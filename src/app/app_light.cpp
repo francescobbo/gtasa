@@ -17,6 +17,8 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "RpLight.h"
+#include "unit_5483f0.h"
+#include "app_light.h"
 float gDirCol_d13c0c[3]; // 0xd13c0c
 RpLight* gAmbientLight; // 0xd13c40
 RpLight* gDirLight; // 0xd13c44
@@ -92,7 +94,7 @@ void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, flo
 
 // the six point lights off
 // 0x762880
-void Func_762880() {
+void Func_762880(void*) { // the argument is not read (0x73f080 passes the world)
     for (int i = 0; i < 6; i++)
         gExtraLights[i]->object.flags = 0;
     gNumPointLights_d13c60 = 0;
@@ -335,9 +337,6 @@ void CMemoryHeap::IntegrityCheck() {
     }
 }
 
-int FileOpenWrite(const char* name);                   // 0x5488b0
-void FileWrite(int fd, const void* buf, int size); // 0x548910
-void FileClose(int fd);                            // 0x548970
 void StreamingDisableTimer();                                  // 0x57a8b0
 void StreamingEnableTimer();                                  // 0x57a920
 
@@ -346,7 +345,7 @@ void StreamingEnableTimer();                                  // 0x57a920
 void CMemoryHeap::ParseHeap() {
     unsigned count = 0;
     char label[16];
-    int fd = FileOpenWrite("heap.txt");
+    FILE* fd = FileOpenWrite("heap.txt");
     StreamingDisableTimer();
     HeapBlockDesc* blk = m_FirstBlock;
     if ((uintptr_t)blk < (uintptr_t)m_LastBlock) {
@@ -716,12 +715,11 @@ void __stdcall Func_762fd0(HeapFreeBlockDesc* p) {
     q->m_PrevBlock = p;
 }
 
-void* Memmove_855f40(void* dst, const void* src, unsigned size); // 0x855f40
 
 // Tail jump to the overlap-safe CRT copy.
 // 0x7632d0
 // Thunk: this CRT copy is distinct from memmove at 0x856580.
-void* __cdecl Func_7632d0(void* dst, const void* src, unsigned n) { return Memmove_855f40(dst, src, n); }
+void* __cdecl Func_7632d0(void* dst, const void* src, unsigned n) { return memcpy(dst, src, n); } // 0x855f40: the CRT's memcpy (overlap-safe in libcmt)
 
 // 0x7633e0
 void __fastcall Func_7633e0(void** p) {
@@ -729,8 +727,6 @@ void __fastcall Func_7633e0(void** p) {
     *p = 0;
 }
 
-// 0x7637e0 (free function here; the member MoveHeapBlock above is thiscall) (declcheck-ok: the original calls it with the ecx WhereShouldMemoryMove leaves behind, no mov ecx before the call at 0x763876)
-void* __stdcall Func_7637e0(void* dst, void* src);
 
 // 0x7632e0
 // Find in the size-sorted list at this+0x18; float test against this+0x3c. Thiscall, ret 4.
@@ -762,9 +758,10 @@ HeapFreeBlockDesc* CMemoryHeap::WhereShouldMemoryMove(void* p) {
 }
 
 // 0x763860
+// no `mov ecx` before the MoveHeapBlock call: the compiler knows WhereShouldMemoryMove (same unit) keeps ecx
 void* CMemoryHeap::MoveMemory(void* p) {
     HeapFreeBlockDesc* r = WhereShouldMemoryMove(p);
     if (r != 0)
-        return Func_7637e0(((void*)r), (void*)((HeapBlockDesc*)p - 1));
+        return MoveHeapBlock(r, (HeapFreeBlockDesc*)((HeapBlockDesc*)p - 1));
     return p;
 }

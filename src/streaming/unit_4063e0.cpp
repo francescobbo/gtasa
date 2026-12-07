@@ -38,7 +38,7 @@ unsigned g_95c490; // 0x95c490 end of the last request (pos + count)
 int gField_95bc04; // 0x95bc04 channel count
 int gField_95bc88; // 0x95bc88
 
-void* RwMallocAlign(int size, int align, int unused); // 0x778710
+void* RwMallocAlign(unsigned int size, unsigned int align, unsigned int hint); // 0x778710 (rw_api.h: RwUInt32)
 void RwFreeAlign(void* p);                            // 0x778740
 
 

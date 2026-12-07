@@ -61,33 +61,32 @@ extern char g_c07783;                                // 0xc07783
 float g_ca6da4[7]; // 0xca6da4
 extern CText gText;           // 0x949960
 
-extern void SetIplExtraPos(void* pos);                                                                                                                        // 0x4045f0
-extern void SetPopulationEnabled(int v);                                                                                                                            // 0x407cd0
-extern void ClearStreamingFlags(int v);                                                                                                                            // 0x407ce0
+void SetIplExtraPos(const CVector* pos); // 0x4045f0
+void SetPopulationEnabled(char on); // 0x407cd0
+void ClearStreamingFlags(unsigned char mask); // 0x407ce0
 extern void AddModelsToRequestList_40e5a0(float* pos, int flags);                                                                                                                 // 0x40e5a0
 extern void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                                                                            // 0x40fc00
 extern void LoadScene_40fd60(float* pos);                                                                                                                        // 0x40fd60
-extern void Func_41b0f0(void* pos);                                                                                                                        // 0x41b0f0
+void Func_41b0f0(CVector* param_1); // 0x41b0f0
 extern void Func_440e00(CEntryExit* ee);                                                                                                                        // 0x440e00
 extern void Func_441770();                                                                                                                                 // 0x441770
 extern void Func_441810();                                                                                                                                 // 0x441810
-extern int FindEntryExit(void* p, int a, int b);                                                                                                             // 0x441a80
+int FindEntryExit(const char* name, unsigned char want, unsigned char reject); // 0x441a80
 extern void RemoveEntryExit(int idx);                                                                                                                          // 0x4428b0
 extern void Func_44d3c0();                                                                                                                                 // 0x44d3c0
 extern void ProcessScripts();                                                                                                                                 // 0x46ef30
 extern void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);                                                                                                             // 0x48bfe0
 extern void Func_4a0db0();                                                                                                                                 // 0x4a0db0
 extern void Func_4a1b80(char* ee);                                                                                                                         // 0x4a1b80
-extern void* EventNew(unsigned int size);                                                                                                               // 0x4bd3d0
 extern void SetCamPositionForFixedMode(void* pos, void* look);                                                                                                            // 0x518640 (gta-reversed, by behaviour)
 extern void TakeControlNoEntity(void* pos, int a, int b);                                                                                                          // 0x519060 (gta-reversed, by behaviour)
-extern char GetIsTimeInRange(unsigned char a, unsigned char b);                                                                                                 // 0x53aff0
-extern void Func_54c2f0(int a, int b);                                                                                                                     // 0x54c2f0
+bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
+void Func_54c2f0(int unused, bool flush); // 0x54c2f0
 extern float LimitAngle(float angle);                                                                                                                     // 0x54ca40
 extern float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                                                                            // 0x54cae0
-extern void Func_5788f0(int a, int b);                                                                                                                     // 0x5788f0
+void Func_5788f0(int v, char instant); // 0x5788f0
 extern void Func_578940(char a);                                                                                                                           // 0x578940
-extern float Func_57a4c0(float x, float y, float z);                                                                                                       // 0x57a4c0
+float Func_57a4c0(CVector pos); // 0x57a4c0 (TimeCycle.cpp; the callers copy a CVector)
 extern void SuspendCounter();                                                                                                                                 // 0x57a7e0
 extern void ResumeCounter();                                                                                                                                 // 0x57a810
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
@@ -173,7 +172,7 @@ void __stdcall Func_441550(CVector* outPos) {
 
 // 0x441b00
 void Func_441b00(CEntryExit* entryExit) {
-    int idx = FindEntryExit(entryExit, 0, 4);
+    int idx = FindEntryExit(entryExit->m_Name, 0, 4);
     if (idx != -1) {
         CEntryExit* slot;
         if (gEntryExits->flags[idx].free) {
@@ -359,7 +358,7 @@ void Func_442910(CEntryExit* entryExit) {
 
 // 0x442a00
 void Func_442a00(void* arg) {
-    int idx = FindEntryExit(arg, 0, 4);
+    int idx = FindEntryExit((const char*)arg, 0, 4);
     if (idx != -1) {
         CEntryExit* slot;
         if (gEntryExits->flags[idx].free) {
@@ -483,8 +482,8 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
     }
     char* textKey = m_Name; // 0x441080 returns the object itself as the text key
     if (((this->m_Flags) & 0x202) == 0 && (ped->m_nPedFlags & 0x100u) == 0) {
-        Func_41b0f0(destPos);
-        SetIplExtraPos(destPos);
+        Func_41b0f0((CVector*)destPos);
+        SetIplExtraPos((CVector*)destPos);
         if (g_9e2211 != 0) {
             g_c07783 = 0;
             AddModelsToRequestList_40e5a0(destPos, 0x20);
@@ -499,7 +498,8 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
             if (h == 0) {
                 return false;
             }
-            void** ev = (void**)EventNew(0x10);
+            // `new CEventLeaderEntryExit(ped)` is the original's form (EH state around the ctor) but scores lower here for now
+            void* ev = CEvent::operator new(sizeof(CEventLeaderEntryExit));
             if (ev) {
                 ::new (ev) CEventLeaderEntryExit(ped);
             }
@@ -541,7 +541,8 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         g_9e22a4 = 2;
         CPedGroup* h = FindPedGroupOf(ped);
         if (h != 0) {
-            void** ev = (void**)EventNew(0x10);
+            // `new CEventLeaderEntryExit(ped)` is the original's form (EH state around the ctor) but scores lower here for now
+            void* ev = CEvent::operator new(sizeof(CEventLeaderEntryExit));
             if (ev) {
                 ::new (ev) CEventLeaderEntryExit(ped);
             }
@@ -589,8 +590,7 @@ finish_transition:
     LoadAllRequestedModels_40fc00(0);
     SuspendCounter();
     if (gCurrArea == 0) {
-        float waterLvl = Func_57a4c0(destPos[0], destPos[1], destPos[2]);
-        RwCameraSetFarClipPlane(g_bfcd9c, waterLvl);
+        RwCameraSetFarClipPlane(g_bfcd9c, Func_57a4c0(*(CVector*)destPos));
     }
     g_9e229c->RequestObjectsInFrustum();
     LoadScene_40fd60(destPos);
@@ -657,7 +657,8 @@ finish_transition:
         RemoveEntryExit(((intptr_t)g_9e229c - (intptr_t)gEntryExits->objects) / (int)sizeof(CEntryExit));
     }
     ((CTaskComplexFacial*)ped->m_intelligence->m_TaskMgr.GetTaskSecondary(3))->StopAll();
-    Func_54c2f0(1, 1);
+    Func_54c2f0(1, true);
+
     return true;
 }
 

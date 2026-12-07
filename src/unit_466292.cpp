@@ -65,7 +65,7 @@ int ChooseGangCarModel_6322b0();                                                
 bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
 void JoinCarWithRoadSystem(CVehicle* v);                                                    // 0x4314d0
 void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
-float GroundZ(float x, float y, float z, char* found, void* entity); // 0x582a50
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 (World.cpp)
 
 // 0x466360
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
@@ -249,7 +249,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     float heightAboveRoad = veh->GetHeightAboveRoad();
                     mat.pos.z += (float)(heightAboveRoad - 0.6000000238418579);
 
-                    veh->m_matrix->Func_5b1e10(&mat);
+                    veh->m_matrix->CMatrix::operator=(mat);
                     veh->AutomobileSetup();
                     veh->SetIsStatic(0);
 
@@ -331,7 +331,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     }
                 } else {
                     CObject* obj = new CObject(g_93fe08, true);
-                    obj->m_matrix->Func_5b1e10(&mat);
+                    obj->m_matrix->CMatrix::operator=(mat);
                     CMatrix* oMat = obj->m_matrix;
                     if (!oMat) {
                         obj->m_placement.x = mat.pos.x;
@@ -396,7 +396,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
             mat.pos.y += (float)(rand() & 0xf) * (float)0.05000000074505806;
 
             char found = 0;
-            mat.pos.z = GroundZ(mat.pos.x, mat.pos.y, mat.pos.z + (float)2.0, &found, 0);
+            mat.pos.z = GroundZ(mat.pos.x, mat.pos.y, mat.pos.z + (float)2.0, (bool*)&found, 0);
             if (found) {
                 mat.pos.z -= bbMin.z;
                 CVector tmpMin, tmpMax;
@@ -414,7 +414,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                 if (IsAreaClearForRoadBlock(worldMin, worldMax)) {
                     CObject* obj = new CObject(barrierModel, true);
-                    obj->m_matrix->Func_5b1e10(&mat);
+                    obj->m_matrix->CMatrix::operator=(mat);
                     CMatrix* oMat = obj->m_matrix;
                     if (!oMat) {
                         obj->m_placement.x = mat.pos.x;
@@ -610,19 +610,19 @@ template void ObjectPool<CPatrolRoute>::Delete(CPatrolRoute* p);
 // 0x4680b0 target: ?Delete@?$ObjectPool@UCNodeRoute@@@@QAEXPAUCNodeRoute@@@Z
 template void ObjectPool<CNodeRoute>::Delete(CNodeRoute* p);
 
-// 0x4680e0
-void* AllocateObjectDetourRoute() { return g_c018c8->New(); }
+// 0x4680e0 target: ??2CPointRoute@@SAPAXI@Z
+void* CPointRoute::operator new(size_t size) { return g_c018c8->New(); }
 
 // frees a route (pool 0xc018c8, 100 bytes)
 // 0x4680f0
 void Func_4680f0(CPointRoute* route) { g_c018c8->Delete(route); }
 
-// 0x468130
-void* Func_468130() { return g_c018cc->New(); }
+// 0x468130 target: ??2CPatrolRoute@@SAPAXI@Z
+void* CPatrolRoute::operator new(size_t size) { return g_c018cc->New(); }
 
-// 0x468140
-void FreeRoute420(CPatrolRoute* route) {
-    g_c018cc->Delete(route);
+// 0x468140 target: ??3CPatrolRoute@@SAXPAX@Z
+void CPatrolRoute::operator delete(void* p) {
+    g_c018cc->Delete((CPatrolRoute*)p);
 }
 
 // 0x468180

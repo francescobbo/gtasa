@@ -309,7 +309,6 @@ void CAutomobile::HydraulicControl() {
 short g_94a404 = 2500; // 0x94a404 (per-frame steer cap, as short)
 extern float g_94b3a4;               // 0x94b3a4
 extern float g_94b3ec;               // 0x94b3ec
-short __fastcall GetCarGunUpDown(void* pad, int);                // 0x5505d0 CPad member
 short _ftol2_sse();                                         // 0x853e30 (pad value; ECX not recovered)
 float Min(float a, float b);                                 // 0x404350 (smaller of two)
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
@@ -345,13 +344,13 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             return false;
         }
         if (pad != 0) {
-            if ((double)GetCarGunUpDown(((void*)pad), 0) < -10.0) {
-                short d = (short)(2 * (int)GetCarGunUpDown(((void*)pad), 0) * 10.0 * gTimeStep * 0.0078125);
+            if ((double)pad->GetCarGunUpDown() < -10.0) {
+                short d = (short)(2 * (int)pad->GetCarGunUpDown() * 10.0 * gTimeStep * 0.0078125);
                 this->m_wMiscComponentAngle = (short)RoundDraft_6cef(Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)d)));
                 return false;
             }
             if (this->m_wMiscComponentAngle != 0) {
-                float f = (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)(int)((GetCarGunUpDown(((void*)pad), 0) + 100) * 10.0 * gTimeStep * 0.0078125));
+                float f = (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)(int)((pad->GetCarGunUpDown() + 100) * 10.0 * gTimeStep * 0.0078125));
                 if (f < 0.0)
                     f = 0.0f;
                 this->m_wMiscComponentAngle = (short)RoundDraft_6cef(f);
@@ -367,7 +366,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     CColData* psVar2 = gColModel[slot].m_pColData;
     if (a0 < 0.0f) {
         bool skip = pad == 0;
-        if (!skip && fabsf((float)(int)GetCarGunUpDown(((void*)pad), 0)) <= 10.0f)
+        if (!skip && fabsf((float)(int)pad->GetCarGunUpDown()) <= 10.0f)
             skip = true;
         if (skip) {
             this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
@@ -378,14 +377,14 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     if (a0 != a0 || ((0.0f < a0) == (a0 == 0.0f))) {
         float k = 10.0f; // 0x8bc368; the model 0x212 picks -10 / -20 by the sign of the pad's gun up-down
         if (model == 0x212)
-            k = ((double)GetCarGunUpDown(((void*)pad), 0) < 0.0) ? -10.0f : -20.0f;
+            k = ((double)pad->GetCarGunUpDown() < 0.0) ? -10.0f : -20.0f;
         float ts = gTimeStep;
-        short t = (short)(int)((double)GetCarGunUpDown(((void*)pad), 0) * k * ts * 0.0078125);
+        short t = (short)(int)((double)pad->GetCarGunUpDown() * k * ts * 0.0078125);
         if ((int)(t + (unsigned short)this->m_wMiscComponentAngle) < 0) {
             this->m_wMiscComponentAngle = 0;
         } else {
             ts = gTimeStep;
-            this->m_wMiscComponentAngle = (short)((short)(int)((double)GetCarGunUpDown(((void*)pad), 0) * k * ts * 0.0078125) +
+            this->m_wMiscComponentAngle = (short)((short)(int)((double)pad->GetCarGunUpDown() * k * ts * 0.0078125) +
                                                   (unsigned short)this->m_wMiscComponentAngle);
         }
         if ((int)g_94a404 < (int)(unsigned short)this->m_wMiscComponentAngle)

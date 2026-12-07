@@ -3,8 +3,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x66b2f0
-CTaskSimplePickUpBike* PickUpAnimFinished(int a0, CTaskSimplePickUpBike* p1) {
-    p1->m_anim = 0;
-    p1->m_hasAnimFinished = 1;
-    return p1;
+void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* data) {
+    CTaskSimplePickUpBike* t = (CTaskSimplePickUpBike*)data;
+    t->m_anim = 0;
+    t->m_hasAnimFinished = 1;
 }

@@ -6,10 +6,9 @@
 #include "Weapon.h"
 #include "AnimBlendAssoc.h"
 #include "AnimStaticAssoc.h"
+#include "AnimManager.h"
 
 CAnimBlendAssociation* GetAssociation(RwObject*, int);          // 0x4e07c0
-CAnimBlendStaticAssociation* GetAnimAssociation(int, int);      // 0x4ddbd0
-CAnimBlendAssociation* AddAnimation(void*, int, int);           // 0x4ddc10
 
 // 0x6261d0
 void CPlayerPed::UpdatePlayerInfo() {
@@ -29,9 +28,9 @@ void CPlayerPed::UpdatePlayerInfo() {
         iVar1 = local_1c[local_1c[5]];
         pvVar2 = GetAssociation(this->m_rwObject, (int)(iVar1));
         if (pvVar2 != (void*)0x0) {
-            pvVar3 = GetAnimAssociation((int)(this->m_animGroup), (int)(iVar1));
+            pvVar3 = CAnimManager::GetAnimAssociation((int)(this->m_animGroup), (int)(iVar1));
             if (pvVar2->hier->hash != pvVar3->hier->hash) {
-                pvVar4 = AddAnimation((void*)(this->m_rwObject), (int)(this->m_animGroup), (int)(iVar1));
+                pvVar4 = CAnimManager::AddAnimation((void*)(this->m_rwObject), (int)(this->m_animGroup), (int)(iVar1));
                 pvVar4->blendDelta = pvVar2->blendDelta;
                 pvVar4->blendAmount = pvVar2->blendAmount;
                 pvVar2->flags = pvVar2->flags | 4;

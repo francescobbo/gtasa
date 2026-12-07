@@ -803,7 +803,7 @@ void CAEScriptAudioEntity::Reset() {
 }
 
 // keeps event 0x3fb's sound (bank 0x28 sfx 0x2c) going on the entity +0x110
-bool Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
+int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 // 0x4f7b50
 void CAEScriptAudioEntity::PreloadMissionAudio(int slot, int id) {
     unsigned char i = (unsigned char)slot;

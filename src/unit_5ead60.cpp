@@ -169,7 +169,7 @@ float g_c8fb30 = g_943fcc * 10.0; // 0xc8fb30
 
 // ---- save game (0x5ec310-): the work buffer, the block loop and the per-block save / load
 
-int GetUppercaseKey(const char* s);                 // 0x54d060
+unsigned GetUppercaseKey(const char* str);          // 0x54d060
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int FileWrite(FILE* f, const void* buf, int size);  // 0x548910
@@ -177,7 +177,6 @@ int FileClose(FILE* f);                             // 0x548970
 int FileGetSize(FILE* f);                           // 0x548980
 int FileError(FILE* stream);                        // 0x548a00
 void* operator_new_852ef2(unsigned size);                  // 0x852ef2
-void operator_delete_arr(void* p);                  // 0x8533b5 (operator delete[])
 extern char gSaveFilePrefix[260];                      // 0xca3c98: "<user files dir>\\GTASAsf"
 
 // the save work buffer (names from behaviour)
@@ -282,7 +281,7 @@ bool Func_5ec7e0() {
 // 0x5ec840
 bool Func_5ec840(bool unused) {
     if (gSaveBuffer) {
-        operator_delete_arr(gSaveBuffer);
+        delete[] gSaveBuffer;
         gSaveBuffer = 0;
     }
     return FileClose(gSaveFile) == 0;
@@ -330,7 +329,7 @@ bool Func_5ec990(bool checksum) {
         if (FileError(gSaveFile) || written != gSaveBufferPos) {
             gPcSave.error = 11;
             if (gSaveBuffer) {
-                operator_delete_arr(gSaveBuffer);
+                delete[] gSaveBuffer;
                 gSaveBuffer = 0;
             }
             if (FileClose(gSaveFile))
@@ -402,7 +401,7 @@ bool Func_5ecb70(int slot, const char* path) {
         ok = sum - (end[-4] + end[-3] + end[-2] + end[-1]) == stored;
     }
     if (gSaveBuffer) {
-        operator_delete_arr(gSaveBuffer);
+        delete[] gSaveBuffer;
         gSaveBuffer = 0;
     }
     FileClose(gSaveFile);
@@ -520,7 +519,7 @@ extern unsigned char gPlayerIndex; // 0xc100bc
 
 // the save: "BLOCK" + each block, padded to 0x317fc bytes, then the checksum
 // 0x5ece00
-bool Func_5ece00() {
+bool Func_5ece00(int) { // the argument is not read (the caller pushes a 0)
     CSimpleVariablesSaveStructure vars;
     gSaveFailed = false;
     if (!Func_5ec7e0())
@@ -564,7 +563,7 @@ bool Func_5ece00() {
         }
         if (gSaveFailed) {
             if (gSaveBuffer) {
-                operator_delete_arr(gSaveBuffer);
+                delete[] gSaveBuffer;
                 gSaveBuffer = 0;
             }
             FileClose(gSaveFile);
@@ -581,7 +580,7 @@ bool Func_5ece00() {
         gSaveBufferPos = 0xc800;
         if (!Func_5ec990(false)) {
             if (gSaveBuffer) {
-                operator_delete_arr(gSaveBuffer);
+                delete[] gSaveBuffer;
                 gSaveBuffer = 0;
             }
             FileClose(gSaveFile);
@@ -590,7 +589,7 @@ bool Func_5ece00() {
     }
     if (Func_5ec990(true)) {
         if (gSaveBuffer) {
-            operator_delete_arr(gSaveBuffer);
+            delete[] gSaveBuffer;
             gSaveBuffer = 0;
         }
         int r = FileClose(gSaveFile);
@@ -603,7 +602,7 @@ bool Func_5ece00() {
     }
 fail:
     if (gSaveBuffer) {
-        operator_delete_arr(gSaveBuffer);
+        delete[] gSaveBuffer;
         gSaveBuffer = 0;
     }
     FileClose(gSaveFile);
@@ -637,7 +636,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
     for (;;) {
         if (!Func_5ecd30(tag, 5)) {
             if (gSaveBuffer) {
-                operator_delete_arr(gSaveBuffer);
+                delete[] gSaveBuffer;
                 gSaveBuffer = 0;
             }
             FileClose(gSaveFile);
@@ -697,7 +696,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
             Func_5ec310(block, 1);
         close:
             if (gSaveBuffer) {
-                operator_delete_arr(gSaveBuffer);
+                delete[] gSaveBuffer;
                 gSaveBuffer = 0;
             }
             FileClose(gSaveFile);
@@ -709,7 +708,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
     }
     gSaveLoading = false;
     if (gSaveBuffer) {
-        operator_delete_arr(gSaveBuffer);
+        delete[] gSaveBuffer;
         gSaveBuffer = 0;
     }
     if (FileClose(gSaveFile))
@@ -721,9 +720,9 @@ bool Func_5ed1d0(bool* versionMismatch) {
 char gStatsC[8]; // 0xc0bc28 (a mission pack name, or empty)
 extern unsigned char g_bffbe0;                   // 0xbffbe0
 extern CText gText;                              // 0x949960
-void GxtStrcpy(const char* ascii, void* out);    // 0x735c40: ASCII to GXT
-void GxtCopy(void* dst, const void* src); // 0x6cd2e0 GXT string copy
-int GxtStrlen_735ce0(const void* s);             // 0x735ce0
+void GxtStrcpy(const char* src, char* dst);      // 0x735c40: ASCII to GXT
+void GxtCopy(char* out, const char* in); // 0x6cd2e0 GXT string copy
+int GxtStrlen_735ce0(const char* s);             // 0x735ce0
 int g_bffbdc; // 0xbffbdc
 CVector gCamSource_bfcdec; // 0xbfcdec
 extern int g_bfd4d0;                             // 0xbfd4d0
@@ -762,8 +761,8 @@ extern char gFlag_bffeda;                        // 0xbffeda
 extern char gFlag_bffed8;                        // 0xbffed8
 int g_c33964; // 0xc33964
 char gJackHelpShown_661; // 0xc98f99
-extern void (*g_914444)();                       // 0x914444 (called instead of toggling 0x9e0cb3 when set)
-extern void (*g_914440)();                       // 0x914440 (likewise for 0x9e0cb2)
+extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8 the cheat functions: [91] (0x914444) is called instead of toggling
+                                           // 0x9e0cb3 when set, [90] (0x914440) likewise for 0x9e0cb2
 
 // 0x5ed5f0
 void CSimpleVariablesSaveStructure::Construct() {
@@ -896,14 +895,14 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
     g_c33964 = field_130;
     gJackHelpShown_661 = field_134;
     if (field_135) {
-        if (g_914444)
-            g_914444();
+        if (gCheatFuncs_9142d8[91])
+            gCheatFuncs_9142d8[91]();
         else
             gCheatActive[91] = !gCheatActive[91];
     }
     if (field_136) {
-        if (g_914440) {
-            g_914440();
+        if (gCheatFuncs_9142d8[90]) {
+            gCheatFuncs_9142d8[90]();
             return;
         }
         gCheatActive[90] = !gCheatActive[90];
@@ -971,7 +970,7 @@ void CObjectSaveStructure::Extract(CObject* o) {
 
 // 0x5eddd0
 void CVehicleSaveStructure::Construct(CVehicle* v) {
-    m_matrix.Func_5b1e10(v->m_matrix);
+    m_matrix = *v->m_matrix;
     m_nPrimaryColor = v->m_nPrimaryColor;
     m_nSecondaryColor = v->m_nSecondaryColor;
     m_nTertiaryColor = v->m_nTertiaryColor;
@@ -1170,7 +1169,7 @@ bool Func_5ee520() {
 
 void RequestModel_408b00(int id, int flags);    // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-void UpdateCarCount(CVehicle* v, int a);        // 0x4257d0
+void UpdateCarCount(CVehicle* vehicle, char remove); // 0x4257d0
 void WorldAdd(CEntity* e);                      // 0x57c410
 void WorldRemove(CEntity* e);                   // 0x57c480
 
@@ -1636,7 +1635,7 @@ bool CPlayerInfo::Func_5ef770() {
 
 float Func_56f540(unsigned short stat);           // 0x56f540
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
-void SetStatValue(int stat, float v);             // 0x570900
+void SetStatValue(unsigned short stat, float v);  // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
 extern float g_c0c5a8[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
 extern int gIntStats_c0c228[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)

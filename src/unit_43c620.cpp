@@ -2,6 +2,8 @@
 #include "Maths.h"
 #include "Trailer.h"
 #include "Darkel.h"
+#include "World.h"
+#include "TheScripts.h"
 #include "MonsterTruck.h"
 #include "QuadBike.h"
 #include "Boat.h"
@@ -55,9 +57,6 @@ void RequestModel_408b00(int model, int flags);                           // 0x4
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                    // 0x40fc00
 void SetModelIsDeletable_40a060(int model);                               // 0x40a060
 void SetModelTxdIsDeletable(int model);                            // 0x40a0c0
-void* VehicleNew(unsigned size);                                   // 0x71d270
-void WorldAdd(void* entity);                                       // 0x57c410
-void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, void* entity); // 0x48bfe0
 
 // 0x43c620
 CVehicle* SpawnVehicleCheat_43c620(int model) {
@@ -89,54 +88,35 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
     }
 
     CVehicle* veh = 0;
-    void* mem = 0;
     switch (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType) {
         case 1:
-            mem = VehicleNew(0x99c);
-            if (mem)
-                veh = (CVehicle*)(::new (mem) CMonsterTruck(model, 1));
+            veh = new CMonsterTruck(model, 1);
             break;
         case 2:
-            mem = VehicleNew(0x9bc);
-            if (mem)
-                veh = (CVehicle*)(::new (mem) CQuadBike(model, 1));
+            veh = new CQuadBike(model, 1);
             break;
         case 3:
-            mem = VehicleNew(0xa18);
-            if (mem)
-                veh = (CVehicle*)(::new (mem) CHeli(model, 1));
+            veh = new CHeli(model, 1);
             break;
         case 4:
-            mem = VehicleNew(0xa04);
-            if (mem)
-                veh = (CVehicle*)(::new (mem) CPlane(model, 1));
+            veh = new CPlane(model, 1);
             break;
         case 5:
-            mem = VehicleNew(0x7e8);
-            if (mem)
-                veh = ::new (mem) CBoat(model, 1);
+            veh = new CBoat(model, 1);
             break;
         case 9:
-            mem = VehicleNew(0x814);
-            if (mem)
-                veh = ::new (mem) CBike(model, 1);
+            veh = new CBike(model, 1);
             ((CBike*)veh)->m_bikeFlags |= 0x10;
             break;
         case 10:
-            mem = VehicleNew(0x838);
-            if (mem)
-                veh = ::new (mem) CBmx(model, 1);
+            veh = new CBmx(model, 1);
             ((CBike*)veh)->m_bikeFlags |= 0x10;
             break;
         case 11:
-            mem = VehicleNew(0x9f4);
-            if (mem)
-                veh = (CVehicle*)(::new (mem) CTrailer(model, 1));
+            veh = new CTrailer(model, 1);
             break;
         default:
-            mem = VehicleNew(0x988);
-            if (mem)
-                veh = (CVehicle*)(::new (mem) CAutomobile(model, 1, true));
+            veh = new CAutomobile(model, 1, true);
             break;
     }
 
@@ -156,8 +136,8 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
         veh->SetOrientation(0.0f, 0.0f, heading);
         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
         veh->m_nDoorLock = 1;
-        WorldAdd(((void*)veh));
-        ClearSpaceForMissionEntity_48bfe0(&pos, ((void*)veh));
+        WorldAdd(veh);
+        ClearSpaceForMissionEntity_48bfe0(&pos, veh);
 
         int subClass = veh->m_nVehicleType;
         if (subClass == 9) {
@@ -182,8 +162,7 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     if (gStreamingInfo[0x248].loadState != 1)
         return;
 
-    void* mem = VehicleNew(0x9f4);
-    CTrailer* trailer = mem ? ::new (mem) CTrailer(0x248, 1) : 0;
+    CTrailer* trailer = new CTrailer(0x248, 1);
     if (!trailer)
         return;
 
@@ -193,7 +172,7 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     ((CVehicle*)trailer)->SetPosnV(cabPos);
     ((CVehicle*)trailer)->SetOrientation(0.0f, 0.0f, 3.4906585f);
     trailer->m_typeStatus = (trailer->m_typeStatus & 7) | 0x20;
-    WorldAdd(((void*)trailer));
+    WorldAdd(trailer);
     trailer->SetTowLink((CAutomobile*)cab, 1); // the virtual at slot 61 (0xf4), CTrailer::SetTowLink
 }
 
@@ -380,7 +359,6 @@ int g_9e1530_43d; // 0x9e1530 ped pool scan index
 extern float gWind;                                        // 0xd0d040 (rain)
 extern unsigned char gClockHours;                          // 0xbfd4c7
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-float DotProduct(const CVector* a, const CVector* b);  // 0x410150
 float Func_56f540(unsigned short stat);                    // 0x56f540
 int RandomRange(int lo, int hi);                           // 0x407320
 bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
@@ -569,14 +547,14 @@ void UpdatePedToPlayerConversations() {
                 d.x = q->x - pp->x;
                 d.y = q->y - pp->y;
                 d.z = q->z - pp->z;
-                if (!(DotProduct(ped->GetForward(&f), &d) > 0.0f))
+                if (!(DotProduct(*ped->GetForward(&f), d) > 0.0f))
                     continue;
                 pp = PosOf_43d(ped);
                 q = player->GetPosition();
                 d.x = pp->x - q->x;
                 d.y = pp->y - q->y;
                 d.z = pp->z - q->z;
-                if (!(DotProduct(player->GetForward(&f), &d) > 0.0f))
+                if (!(DotProduct(*player->GetForward(&f), d) > 0.0f))
                     continue;
                 pp = PosOf_43d(ped);
                 CVector t;
@@ -848,8 +826,8 @@ extern char gStatNameBuf[356];                                                //
 extern const unsigned short g_8a2a38_43e = 0x59;                       // 0x8a2a38 ("Y", NUL)
 extern const unsigned short g_8a2a3c_43e = 0x4e;                       // 0x8a2a3c ("N", NUL)
 void ClearScriptTimers();                                              // 0x6cb870
-void PrintMessage(const char* t, int time, int a, int b);              // 0x6ccbd0
-void PrintMessageNow(const char* t, int time, int a, int b);           // 0x6ccaa0
+void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0 (unit_6cb669.cpp)
+void PrintMessageNow(const char* text, int time, short style, char brief);  // 0x6ccaa0 (unit_6cb669.cpp)
 extern CText gText; // 0x949960
 // a conversation (ped +8, node +4, timers +0xc / +0x10, status +0x14, active +0x18, silent +0x19): the
 // node's line, then after 400 ms the player's yes / no picks the next node
@@ -1071,6 +1049,10 @@ void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da,
     speed->y = (total * (db->y * t + da->y * (1.0f - t))) / ((float)time * k);
     speed->z = 0.0f;
 }
+
+// defined here, not in Darkel.cpp: a short defined there makes Update (0x440380) load it with another
+// instruction sequence (see the note in Darkel.cpp)
+short CDarkel::Status; // 0x9e21f4
 
 // 0x43f6f0
 void Func_43f6f0() { CDarkel::Status = 0; } // CDarkel::Init (name from gta-reversed)

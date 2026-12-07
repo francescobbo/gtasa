@@ -387,7 +387,7 @@ void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float 
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
 extern unsigned char __cdecl Func_760860();                                                                                            // 0x760860
-extern class CPed* __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
+class CPed* Func_7715e0(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget draft name; pos by value: the callers copy a CVector)
 extern CEntity* __cdecl Func_772c40(float, float, float, float, float, float, float, CEntity*, int, CEntity*);                              // 0x772c40
 extern void __cdecl Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);                   // 0x775f30
 extern int __cdecl DraftCall_00853e0c(...);                                                                                             // 0x853e0c

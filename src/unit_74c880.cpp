@@ -34,6 +34,10 @@
 #include "List.h"
 #include "RGBA.h"
 #include "MirrorZone.h"
+#include "unit_4ce300.h"
+#include "unit_734240.h"
+#include "unit_636ad0.h"
+#include "unit_74c880.h"
 #include "C3dMarker.h"
 #include "Skidmark.h"
 #include "RpAtomic.h"
@@ -421,8 +425,6 @@ void Font_736e80(unsigned char a);                           // 0x736e80
 void Font_736ef0(unsigned char a);                           // 0x736ef0
 void FontSetColor(CRGBA c);                              // 0x736ca0 (font colour)
 void Font_736d30(unsigned char a);                           // 0x736d30
-void GxtStrcpy(const char* s, unsigned short* out);          // 0x735c40
-void PrintString(float x, float y, const unsigned short* s); // 0x738180
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c);          // 0x758150
 // scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
@@ -456,8 +458,8 @@ void RenderScreenEffects() {
         FontSetColor(CRGBA(0, 0xff, 0, 200));
         Font_736d30(1);
         sprintf(gStatNameBuf, "%d", gFrameCounter & 0x3f);
-        GxtStrcpy(gStatNameBuf, (unsigned short*)gGxtBuf);
-        PrintString((float)(gScreenW * 8 / 10), (float)(gScreenH * 8 / 10), (unsigned short*)gGxtBuf);
+        GxtStrcpy(gStatNameBuf, gGxtBuf);
+        PrintString((float)(gScreenW * 8 / 10), (float)(gScreenH * 8 / 10), gGxtBuf);
         ScanLines_74d(0, 100, 100, 0x3c);
     }
     if (g_ce94ea) {
@@ -607,7 +609,7 @@ void Func_74f7e0(int weaponType) {
     RwObject* obj = (RwObject*)FindPlayerPed(-1)->m_pWeaponObject;
     CVector a, b, l;
     if (weaponType == 5) {
-        m.Func_5b1e10(&CMatrix(RwFrameGetLTM(obj->parent), false));
+        m = CMatrix(RwFrameGetLTM(obj->parent), false);
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -617,7 +619,7 @@ void Func_74f7e0(int weaponType) {
         l.z = 0.796f;
         MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 2) {
-        m.Func_5b1e10(&CMatrix(RwFrameGetLTM(obj->parent), false));
+        m = CMatrix(RwFrameGetLTM(obj->parent), false);
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -627,7 +629,7 @@ void Func_74f7e0(int weaponType) {
         l.z = 0.796f;
         MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 8) {
-        m.Func_5b1e10(&CMatrix(RwFrameGetLTM(obj->parent), false));
+        m = CMatrix(RwFrameGetLTM(obj->parent), false);
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -935,7 +937,6 @@ float gArrowU_94d3f4[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f}; // 0x94d3f4
 short gArrowIdx_94d40c[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5}; // 0x94d40c
 float gDiscRadius_94d4a8 = 0.1f; // 0x94d4a8
 extern float g_bfc538;                              // 0xbfc538
-extern int __cdecl DraftCall_00853e0c(...);         // 0x853e0c (as include/ControllerCameraDrafts.h)
 // queues a marker when type is set, fewer than 32 are queued and it is within 60 (fov scaled)
 // 0x750d70
 void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,
@@ -994,7 +995,7 @@ void RenderQueuedMarkers() {
         CQueuedMarker* m = &gQueuedMarkers_ce9920[i];
         if ((gNumTempIndices > 0xfd8 || gNumTempVerts > 0x7d8) && gNumTempIndices)
             FlushMarkerBatch_750();
-        float rf = (float)((DraftCall_00853e0c() & 0xff) * 0.2);
+        float rf = (float)((rand() & 0xff) * 0.2);
         unsigned char r = 0, g = 0, b = 0, a;
         switch (m->type) {
             case 1:
@@ -1167,14 +1168,13 @@ void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, 
 int gNumActiveMarkers; // 0xce94bc
 extern float gMarkerPhase;                           // 0xce94e4
 void SetDir(const char* dir);                        // 0x5486c0
-void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 void RequestModel_408b00(int id, int flags);         // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 // a marker clump: the model's atomic (cloned instance) in a new clump sharing its frame
 // 0x74ec00
 RpClump* MakeMarkerClump_751(const char* model) {
     int id;
-    CBaseModelInfo* mi = (CBaseModelInfo*)GetModelInfoByName(model, &id);
+    CBaseModelInfo* mi = GetModelInfoByName(model, &id);
     RequestModel_408b00(id, 2);
     LoadAllRequestedModels_40fc00(false);
     RpAtomic* atomic = (RpAtomic*)mi->CreateInstance();
@@ -2060,7 +2060,6 @@ extern RwRaster* gMirrorRaster;                              // 0xce94f8
 extern RwRaster* gMirrorZRaster;                             // 0xce94fc
 extern char gRenderingMirror;                            // 0xce9504
 bool Func_7587a0();                                      // 0x7587a0
-void* RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Func_7612a0();                                      // 0x7612a0
 void Func_54e2b0();                                      // 0x54e2b0
 void RenderPedWeapons();                                  // 0x7676a0
@@ -2070,7 +2069,7 @@ void RenderPedWeapons();                                  // 0x7676a0
 #pragma fenv_access(on)
 // 0x752240
 void PlaceMarkerSet(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
-                    unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac) {
+                    unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotateRate) {
     PlaceMarker_751860(id, type, pos, size, r, g, b, (unsigned char)(int)(a / 3.0f), pulse, pulseFrac, 1, 0.0f,
                        0.0f, 0.0f, false);
 }
@@ -2160,7 +2159,7 @@ void RenderMirror() {
     }
 }
 
-CMirrorZone* Func_7603b0(CVector p);                     // 0x7603b0 the mirror zone containing p
+struct CCullZoneReflection* Func_7603b0(CVector p); // 0x7603b0 the mirror zone containing p
 extern char g_bfcdb8;                                    // 0xbfcdb8
 extern char gCamMat[72];                            // 0xbfce94
 extern char gCamMatrix2[192];                               // 0xbfcedc
@@ -2202,7 +2201,7 @@ void SetupMirrors() {
         goto none;
     {
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-        z = Func_7603b0(*c);
+        z = (CMirrorZone*)Func_7603b0(*c); // CMirrorZone: this unit's copy of CCullZoneReflection
     }
     if (!z)
         goto none;

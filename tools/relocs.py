@@ -165,7 +165,7 @@ def _scan(path, out, lo, hi):
              for l in lines]
     for i, line in enumerate(lines):
         code = re.sub(r"//.*", "", line)
-        m = re.match(r"\s*(?:template\s*<.*>\s*)?(?:class|struct|union)\s+(\w+)[^;]*$", code)
+        m = re.match(r"\s*(?:template\s*<.*>\s*)?(?:class|struct|union|namespace)\s+(\w+)[^;]*$", code)
         if m:
             pending = m.group(1)
         d = DECL.match(re.sub(r"\b(new|delete)\s*\[\]", r"\1_arr", line))

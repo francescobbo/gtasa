@@ -409,7 +409,7 @@ CTaskAllocator* Func_6171a0(CPedGroup* group, CPed* target, CPed* p, int) {
 
 // every member kills target on foot when the group can, else they flee
 // 0x617280
-CTaskAllocator* Func_617280(CPedGroup* group, CPed* target, CPed* p) {
+CTaskAllocator* Func_617280(CPedGroup* group, CPed* target, CPed* p, int unused) { // the callers (0x617c5f, 0x617d2c) push a 4th argument (1)
     if (!target)
         return 0;
     if (!Func_6135b0(group, target))

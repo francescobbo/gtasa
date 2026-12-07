@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "VisibilityPlugins.h"
 #include "Common.h"
 #include "ColourSet_577.h"
@@ -232,7 +233,7 @@ void CPed::RemoveHeadClump() {
 // 0x5fb2d0
 int CPed::GetWeaponSlot(int a0) { return GetWeaponInfo_7771e0(a0, 1)->slot; }
 
-char* GetFirstObject(void* frame);            // 0x761730
+void* GetFirstObject(void* frame);            // 0x761730
 void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
 unsigned short g_944198 = 10000; // 0x944198 flash duration
 int g_94507c_5fb4 = 350; // 0x94507c flash alpha scale
@@ -246,7 +247,7 @@ void CPed::SetGunFlashAlpha(char left) {
         return;
     if (this->field_504 < 0 && this->field_508 < 0)
         return;
-    char* a = GetFirstObject(fr);
+    char* a = (char*)GetFirstObject(fr);
     if (a) {
         float v = (float)(t * g_94507c_5fb4 / (int)g_944198);
         if (v > 255.0)
@@ -271,7 +272,7 @@ void CPed::ResetGunFlashAlpha() {
     void* fr = this->m_pGunflashObject;
     if (!fr)
         return;
-    char* a = GetFirstObject(fr);
+    char* a = (char*)GetFirstObject(fr);
     if (!a)
         return;
     a[2] = 0;
@@ -393,10 +394,10 @@ CEntity* CPed::GetHeldEntity() {
 bool CPed::IsAlive() { return m_pedState != 54 && m_pedState != 55; }
 
 // 0x5fbed0
-void Func_5fbed0() {}
+void CPed::Func_5fbed0() {}
 
 // 0x5fbee0
-void Func_5fbee0() {}
+void CPed::Func_5fbee0() {}
 
 // 0x5fbfa0
 void CPed::Func_5fbfa0() {
@@ -573,7 +574,6 @@ void CPed::Func_5fb360(unsigned int param_2, int param_3) {
     return;
 }
 
-unsigned int DraftCall_00853e0c();    // 0x853e0c
 
 // 0x5fba70
 void CPed::Func_5fba70() {
@@ -584,7 +584,7 @@ void CPed::Func_5fba70() {
     if ((((this->m_pedType != 0) && (this->m_pedType != 1)) &&
          (this->m_pVehicle != 0)) &&
         (this->m_pVehicle->m_driver == this)) {
-        iVar2 = DraftCall_00853e0c();
+        iVar2 = rand();
         if (iVar2 < 0x3fff) {
             this->m_pVehicle->m_vehicleAudio.m_AuSettings.RadioStation = iVar1->m_nRadio1;
             return;
@@ -687,14 +687,12 @@ bool CPed::Func_5fb420(int a0, char a1) {
         (ped->field_504) = g_944198;
         (ped->field_506) = (unsigned short)((int)g_944198 / a0);
     }
-    float t = (float)((int)DraftCall_00853e0c() / 32767.0);
+    float t = (float)((int)rand() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);
     RwMatrixRotate(&((RwFrame*)ped->m_pGunflashObject)->modelling, &gAxisX, angle, (RwOpCombineType)1);
     return true;
 }
 
-void* Multiply3x3_MV(void* out, void* m, void* v);        // 0x5b3260
-void __fastcall UpdateMatrix(CSimpleTransform* self, int, CMatrix* v); // 0x5600f0
 float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
 float LimitAngle(float a);                               // 0x54ca40
 // 0x5fbad0
@@ -714,9 +712,9 @@ void CPed::PositionOnAttachedEntity() {
         m_attachOffset.z < -900.0) {
         if (att->m_matrix == 0) {
             ((CPlaceable*)att)->AllocateMatrix();
-            UpdateMatrix(&att->m_placement, 0, att->m_matrix);
+            att->m_placement.UpdateMatrix(att->m_matrix);
         }
-        ((CMatrix*)mat)->Func_5b1e10(att->m_matrix);
+        *(CMatrix*)mat = *att->m_matrix;
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
         off[2] = m_attachOffset.z;
@@ -727,10 +725,10 @@ void CPed::PositionOnAttachedEntity() {
         off[1] = m_attachOffset.y;
         off[2] = (float)(m_attachOffset.z + 1000.0);
     }
-    float* d = (float*)Multiply3x3_MV(out, mat, off);
-    acc[0] = d[0];
-    acc[1] = d[1];
-    acc[2] = d[2];
+    CVector* d = Multiply3x3_MV((CVector*)out, (CMatrix*)mat, (CVector*)off);
+    acc[0] = d->x;
+    acc[1] = d->y;
+    acc[2] = d->z;
     float* mf = (float*)mat;
     h = (float)atan2(-mf[4], mf[5]);
     float x = (float)LimitAngle(h);

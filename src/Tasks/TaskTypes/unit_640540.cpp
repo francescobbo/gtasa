@@ -37,6 +37,7 @@
 #include "DataGlobals.h"
 #include "unit_40ff50.h"
 #include "events/EventGlobalGroup.h"
+#include "Glass.h"
 CColPoint g_c2e008[32]; // 0xc2e008
 CMeleeCombo gMeleeCombos[13]; // 0xca4908
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
@@ -48,7 +49,6 @@ int RandomRange(int lo, int hi);                                                
 extern CAudioEngine AudioEngine;                                                                                                                         // 0x93c998
 float GetStatModifier(int stat);                                                                                                                        // 0x570260
 void RequestModel_408b00(int id, int flags);                                                                                                        // 0x408b00
-void Func_73aa80(CVector pos, float r);                                                                                                             // 0x73aa80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 extern CColModel gColModel_ca505c;                                                                                                             // 0xca505c the strike's col model (unit_6452b8.cpp)
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
@@ -2137,7 +2137,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
     unused.m_attached = 0;
     unused.m_ownsAttached = 0;
     if (ped == FindPlayerPed(-1) &&ped->m_weapons[ped->m_currentWeaponSlot].type)
-        Func_73aa80(*pos, radius[field_25]);
+        Func_73aa80(pos->x, pos->y, pos->z, radius[field_25]);
     CPedIntelligence* intel = ped->m_intelligence;
     short count = 0;
     CPed* hitPed = 0;

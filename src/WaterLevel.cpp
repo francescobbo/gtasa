@@ -55,7 +55,6 @@ RwTexture* g_cbef4c; // 0xcbef4c
 unsigned short gTempIndices[0x1000]; // 0xced2a8
 void Func_7218c0(int, int, float, float, float*);               // 0x7218c0
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
-double d6c_853c10(double x);                                                        // 0x853c10 (floor)
 
 // Unit 0x71fe90-0x7296c0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): water level (blocks,
 // vertices, triangles, quads).
@@ -497,8 +496,8 @@ void Func_721d50() { gWaterWaveStart_721 = gTimeMs; }
 
 // 0x721d60
 bool BulkCall_721d60(float* p, int r) {
-    int x = (int)(float)d6c_853c10((float)(p[0] / 50.0 + 60.0));
-    int y = (int)(float)d6c_853c10((float)(p[1] / 50.0 + 60.0));
+    int x = (int)(float)floor((float)(p[0] / 50.0 + 60.0));
+    int y = (int)(float)floor((float)(p[1] / 50.0 + 60.0));
     if (x >= r && x < 0x78 - r && y >= r && y < 0x78 - r)
         return 0;
     return 1;
@@ -701,8 +700,6 @@ CVector gWaterVertexNormal; // 0xcbef84 (normal scratch of the lighting call)
 void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, float* height,
                                   float* diffuse, float* glare, CVector* normal); // 0x721500
 void FlushWater_721cf0();                                                         // 0x721cf0
-int DraftCall_00853e0c();                                                           // 0x853e0c
-void* Func_5b90b0(unsigned size);                                                 // 0x5b90b0 CObject::operator new
 // CObject(int, bool) at 0x5b8f40: see Object.h                   // 0x5b8f40 CObject::CObject (ret 8)
 // CSimpleTransform::UpdateRwMatrix at 0x560070: see Placeable.h                         // 0x560070 (ecx = the placement at +4; ret 4)
 // CMatrix::UpdateRwMatrix at 0x5b11d0: see Matrix.h                            // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
@@ -761,14 +758,14 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
     if (p19 == 0) {
         float fx = (float)(int)baseX * (float)0.07999999821186066 + gWaterU1;
         float fy = (float)0.07999999821186066 * (float)baseYi + gWaterV1;
-        p13 = fx - (float)d6c_853c10(fx);
-        fy = fy - (float)d6c_853c10(fy);
+        p13 = fx - (float)floor((double)fx);
+        fy = fy - (float)floor((double)fy);
         rowZ = fy; // reused as the fraction
     } else if (p19 == 1) {
         float fx = (float)(int)baseX * (float)0.03999999910593033 + gWaterU2;
         float fy = (float)0.03999999910593033 * (float)baseYi + gWaterV2;
-        p13 = fx - (float)d6c_853c10(fx);
-        fy = fy - (float)d6c_853c10(fy);
+        p13 = fx - (float)floor((double)fx);
+        fy = fy - (float)floor((double)fy);
         rowZ = fy;
     }
     float* camOff = ((gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
@@ -893,15 +890,15 @@ void Func_7234a0(int x0, int y0, CRenPar pa, int x1, int y1, CRenPar pb, int x2,
     if (mode == 0) {
         fx = gWaterU1 + (float)x0 * (float)0.07999999821186066;
         fy = (float)0.07999999821186066 * (float)y0 + gWaterV1;
-        fracX = fx - (float)d6c_853c10(fx);
-        fracY = fy - (float)d6c_853c10(fy);
+        fracX = fx - (float)floor((double)fx);
+        fracY = fy - (float)floor((double)fy);
         scale = 0.08f;
         alpha = (unsigned char)gWaterAlpha2;
     } else if (mode == 1) {
         fx = gWaterU2 + (float)x0 * (float)0.03999999910593033;
         fy = (float)0.03999999910593033 * (float)y0 + gWaterV2;
-        fracX = fx - (float)d6c_853c10(fx);
-        fracY = fy - (float)d6c_853c10(fy);
+        fracX = fx - (float)floor((double)fx);
+        fracY = fy - (float)floor((double)fy);
         scale = 0.04f;
         alpha = (unsigned char)gWaterAlpha;
     } else {
@@ -1484,7 +1481,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
         return 0;
     int variant = 0;
     if (kind == 5) {
-        switch (DraftCall_00853e0c() & 7) {
+        switch (rand() & 7) {
             case 1:
             case 7:
                 kind = 2;
@@ -1500,7 +1497,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
     } else if (kind == 0xb) {
         if ((short)gNumTempObjects > 0x90)
             return 0;
-        switch (DraftCall_00853e0c() & 7) {
+        switch (rand() & 7) {
             case 1:
             case 7:
                 kind = 8;
@@ -1559,10 +1556,10 @@ CEntity* Func_725200(CVector* pos, int kind) {
             model = 0;
             break;
     }
-    CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
+    void* mem = CObject::operator new(sizeof(CObject)); // `new CObject` (the original's EH form) scores lower here for now
     CObject* obj = 0;
     if (mem != 0)
-        obj = ::new ((void*)mem) CObject((int)(unsigned short)model, true);
+        obj = ::new (mem) CObject((int)(unsigned short)model, true);
     if (obj == 0)
         return 0;
     obj->SetPosnV(pos);
@@ -2109,9 +2106,9 @@ void RenderWater() {
 
 // per-surface plant / properties entry (0 past 0xb2)
 // 0x729660
-void* GetSurfaceEntry(unsigned short surface) {
+CPlantSurfProp* GetSurfaceEntry(unsigned short surface) {
     if (surface < 0xb2)
-        return gPlantSurfBySurface[surface];
+        return (CPlantSurfProp*)gPlantSurfBySurface[surface];
     return 0;
 }
 
@@ -2401,8 +2398,8 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar a, int x1, int y1, C
     int vi = gNumTempVerts;
     float u = (float)(gWaterU2 + (float)x0 * (float)0.03999999910593033);
     float v = (float)((float)0.03999999910593033 * (float)y0 + gWaterV2);
-    float flu = (float)d6c_853c10(u);
-    float flv = (float)d6c_853c10(v);
+    float flu = (float)floor((double)u);
+    float flv = (float)floor((double)v);
     v = v - flv;
     float half = (float)7.0;
     u = (u - flu) - half;

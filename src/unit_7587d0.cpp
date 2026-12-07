@@ -880,8 +880,6 @@ CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float __CIatan2();                                           // 0x8547ea
 float __CIcos();                                           // 0x854350 (cos, per unit_5b0b80.cpp)
-float Func_854480();                                           // 0x854480 (sin, per unit_5b0b80.cpp)
-int DraftCall_00853e0c();                                             // 0x853e0c
 
 // wrap an angle a by whole turns to within half a turn of ref (the asm's two-sided test)
 static float WrapAngleNear(float a, float ref) {
@@ -915,7 +913,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         if (step <= fabsf(d))
             a = d <= 0.0f ? this->m_fDoomVerticalRotation - step : this->m_fDoomVerticalRotation + step;
         this->m_fDoomVerticalRotation = a;
-        this->m_fDoomHorizontalRotation = Func_854480() * 0.15000000596046448 + 0.0;
+        this->m_fDoomHorizontalRotation = sinf((float)((float)(gTimeMs & 0xfff) * (double)6.28f * (1.0 / 4096))) * 0.15000000596046448 + 0.0;
     } else {
         unsigned idx = gActiveCam;
         CVector* fb = &gCamera.m_cams[idx].m_vecFront;
@@ -992,11 +990,11 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         pos.z = m->pos.z;
     }
     float c1 = (float)cos(this->m_fDoomHorizontalRotation);
-    float s1 = Func_854480();
+    float s1 = (float)sin(this->m_fDoomVerticalRotation);
     float x0 = -s1 * c1;
     float c2 = (float)cos(this->m_fDoomVerticalRotation);
     float y0 = c2 * c1;
-    float z0 = Func_854480();
+    float z0 = (float)sin(this->m_fDoomHorizontalRotation);
     CVector dir = {x0, y0, z0};
     CVector rot;
     CVector* pr = Multiply3x3_MV(&rot, this->m_matrix, &dir);
@@ -1019,7 +1017,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
     float bz = this->m_moveSpeed[2] * 0.30000001192092896;
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
-    r.z = bz + fr * ((float)(DraftCall_00853e0c() & 0xf) * 0.0010000000474974513 + r.z);
+    r.z = bz + fr * ((float)(rand() & 0xf) * 0.0010000000474974513 + r.z);
     Func_75b160(this, &pos, &r);
 }
 
@@ -1184,10 +1182,13 @@ unsigned char gLightningBurst_d0d002; // 0xd0d002
 unsigned gLightningStartTime_d0d010; // 0xd0d010
 unsigned gLightningFlashLength; // 0xd0d018 (int view)
 unsigned gLightningStartFrame_d0d01c; // 0xd0d01c
-extern float g_d0cffc, g_d0d020, g_d0d028, g_d0d02c, gSunGlare, g_d0d034, g_d0d038, g_d0d03c, g_d0d040; // see below
-extern float g_d0d044, g_d0d048, g_d0d04c, g_d0d050, g_d0d054, g_d0d058, g_d0d074, gUnderWaterness, g_d0d084;
-extern float g_d0d088, g_d0d0c8, g_d0d0fc, g_d0d100;
-extern char g_d0d0f8;
+extern float g_d0cffc, gWetRoads_72f, gHeatHazeTcAmount_d0d028, gHeatHazeTc_d0d02c, gSunGlare, gRainbow_d0d034, gWaterWobble, gWind_d0d03c, gWind; // see below
+extern float g_d0d044, gWeatherC_d0d048, gLowFog, gWeatherA, gWeatherB, g_d0d058, g_d0d074, gUnderWaterness, g_d0d084;
+extern float gWaterFogDensity_d0d088;
+float g_d0d0c8; // 0xd0d0c8
+char g_d0d0f8;  // 0xd0d0f8
+float g_d0d0fc; // 0xd0d0fc
+float g_d0d100; // 0xd0d100
 int g_d0d078; // 0xd0d078
 extern int g_94d56c; // 0x94d56c
 float gWindPerType_94d510[23] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f, 0.4f, 0.0f, 0.3f, 0.7f, 1.0f, 0.0f, 0.3f, 1.5f}; // 0x94d510
@@ -1206,7 +1207,7 @@ extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
 void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
 signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region
 void Func_75ce50();                                   // 0x75ce50
-float DistToLine(CVector* a, CVector* b, CVector* p); // 0x415cd0
+float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 __declspec(noinline) bool WheelEffectsInterior();     // 0x7608d0 (above)
 __declspec(noinline) bool PlayerNoRain();             // 0x7608e0 (above)
 static inline CVector* CamPos_75d() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
@@ -1250,9 +1251,9 @@ void Func_75ce50() {
     float py = 10.0 * gCamFront_bfcdcc.y + pf[1];
     float pz = pf[2];
     CVector pos;
-    pos.x = px + ((float)DraftCall_00853e0c() / 32767.0 * 40.0 - 20.0);
-    pos.y = py + ((float)DraftCall_00853e0c() / 32767.0 * 40.0 - 20.0);
-    pos.z = pz + ((float)DraftCall_00853e0c() / 32767.0 * 7.0 - 2.0);
+    pos.x = px + ((float)rand() / 32767.0 * 40.0 - 20.0);
+    pos.y = py + ((float)rand() / 32767.0 * 40.0 - 20.0);
+    pos.z = pz + ((float)rand() / 32767.0 * 7.0 - 2.0);
     float s = 25.0;
     CVector vel = {gWindDir.x * s, gWindDir.y * s, gWindDir.z * s};
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, false);
@@ -1287,7 +1288,7 @@ void Func_75d000() {
             g_94d56c = 800;
         }
     }
-    if (1.01f < g_d0d040 && !WheelEffectsInterior() && !PlayerNoRain() && !(0.0f < gUnderWaterness))
+    if (1.01f < gWind && !WheelEffectsInterior() && !PlayerNoRain() && !(0.0f < gUnderWaterness))
         Func_75ce50();
     if (!(g_d0d074 > 0.1) && g_d0d0c8 == 0.0f)
         return;
@@ -1431,7 +1432,7 @@ void RenderRainStreaks() {
             gStreakZ_d0d0d0[i] = (int)(b + r);
             gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
         }
-        float f = (i & 1) ? (float)(g_d0d040 * 0.10000000149011612) : (float)(g_d0d074 * 0.10000000149011612 * g_d0d040);
+        float f = (i & 1) ? (float)(gWind * 0.10000000149011612) : (float)(g_d0d074 * 0.10000000149011612 * gWind);
         float bx = (float)gStreakX_d0d0d8[i] - gWindDir.x * f;
         float by = (float)gStreakY_d0d0d4[i] - gWindDir.y * f;
         float bz = (float)gStreakZ_d0d0d0[i] - f * gWindDir.z;
@@ -1636,26 +1637,26 @@ void UpdateWeather_75df20() {
     t = t * wobble;
     g_d0d044 = MoveTowards_75d(g_d0d044, t, step);
 
-    g_d0d054 = IsSunnyish_75d(oldT) ? 0.0f : 1.0f - interp;
+    gWeatherB = IsSunnyish_75d(oldT) ? 0.0f : 1.0f - interp;
     if (!IsSunnyish_75d(newT))
-        g_d0d054 += interp;
-    g_d0d050 = IsType_75d(oldT, 9, 0x13) ? 1.0f - interp : 0.0f;
+        gWeatherB += interp;
+    gWeatherA = IsType_75d(oldT, 9, 0x13) ? 1.0f - interp : 0.0f;
     if (IsType_75d(newT, 9, 0x13))
-        g_d0d050 += interp;
-    g_d0d04c = oldT == 9 ? 1.0f - interp : 0.0f;
+        gWeatherA += interp;
+    gLowFog = oldT == 9 ? 1.0f - interp : 0.0f;
     if (newT == 9)
-        g_d0d04c += interp;
-    g_d0d048 = IsGroup0_75d(oldT) ? 1.0f - interp : 0.0f;
+        gLowFog += interp;
+    gWeatherC_d0d048 = IsGroup0_75d(oldT) ? 1.0f - interp : 0.0f;
     if (IsGroup0_75d(newT))
-        g_d0d048 += interp;
+        gWeatherC_d0d048 += interp;
     if ((oldT == 4 || oldT == 15 || oldT == 12 || oldT == 7) && IsGroup1_75d(newT) && interp < 0.5f &&
         (unsigned char)(gClockHours - 7) <= 13) {
         float a = interp - 0.25;
         if (a < 0.0f)
             a = -a;
-        g_d0d034 = 1.0f - a * 4.0;
+        gRainbow_d0d034 = 1.0f - a * 4.0;
     } else
-        g_d0d034 = 0.0f;
+        gRainbow_d0d034 = 0.0f;
     gSunGlare = IsSunnyish_75d(oldT) ? 1.0f - interp : 0.0f;
     if (IsSunnyish_75d(newT))
         gSunGlare += interp;
@@ -1676,21 +1677,21 @@ void UpdateWeather_75df20() {
 
     // sandstorm (types 18 17 11 0) fading in during the configured hours
     if (oldT == 0x12 || oldT == 0x11 || oldT == 0xb || oldT == 0)
-        g_d0d02c = 1.0f - interp;
+        gHeatHazeTc_d0d02c = 1.0f - interp;
     else
-        g_d0d02c = 0.0f;
+        gHeatHazeTc_d0d02c = 0.0f;
     if (newT == 0x12 || newT == 0x11 || newT == 0xb || newT == 0)
-        g_d0d02c += interp;
-    if (0.0f < g_d0d02c) {
+        gHeatHazeTc_d0d02c += interp;
+    if (0.0f < gHeatHazeTc_d0d02c) {
         unsigned minute = gClockMinutes;
         int hour = gClockHours;
         bool minuteChanged = minute != gLastMinute_94d7f0;
-        g_d0d028 = 0.0f;
+        gHeatHazeTcAmount_d0d028 = 0.0f;
         float amount = gSandIn_94d20c;
         bool fadeIn = hour >= gSandHourFrom_94d204 && hour < gSandHourTo_94d208;
         bool out = hour >= gSandHourTo_94d208;
         if (gCurrArea == 0) {
-            g_d0d028 = 0.0f;
+            gHeatHazeTcAmount_d0d028 = 0.0f;
             CPlayerPed* ped = FindPlayerPed(-1);
             if (ped->m_areaCode || WheelEffectsInterior() || PlayerNoRain()) {
                 amount = gSandOut_94d210;
@@ -1701,7 +1702,7 @@ void UpdateWeather_75df20() {
                         g_d0d100 += gSandIn_94d20c;
                     if (1.0f < g_d0d100)
                         g_d0d100 = 1.0f;
-                    g_d0d028 = g_d0d100;
+                    gHeatHazeTcAmount_d0d028 = g_d0d100;
                 }
             }
         } else {
@@ -1713,14 +1714,14 @@ void UpdateWeather_75df20() {
                 g_d0d100 -= amount;
             if (g_d0d100 < 0.0f)
                 g_d0d100 = 0.0f;
-            g_d0d028 = g_d0d100;
+            gHeatHazeTcAmount_d0d028 = g_d0d100;
         }
-        g_d0d028 = g_d0d028 * g_d0d02c;
+        gHeatHazeTcAmount_d0d028 = gHeatHazeTcAmount_d0d028 * gHeatHazeTc_d0d02c;
         gLastMinute_94d7f0 = minute;
     }
 
     // heat haze from 0xc0f740 (percent), latched above 94 until it falls to 0
-    g_d0d088 = 0.0f;
+    gWaterFogDensity_d0d088 = 0.0f;
     float heat = gCurColours_c0f6a0.field_a0_32 / 100.0;
     if (gCurColours_c0f6a0.field_a0_32 == 0 || gCurColours_c0f6a0.field_a0_32 < 0x5f) {
         if (gCurColours_c0f6a0.field_a0_32 == 0)
@@ -1740,19 +1741,19 @@ heatDone:
     {
         float h = g_d0d0fc * 1.4;
         if (0.0f <= h) {
-            g_d0d088 = h;
+            gWaterFogDensity_d0d088 = h;
             if (1.0f < h)
-                g_d0d088 = 1.0f;
+                gWaterFogDensity_d0d088 = 1.0f;
         }
     }
 
     // wind
-    g_d0d040 = (1.0f - interp) * gWindPerType_94d510[oldT] + gWindPerType_94d510[newT] * interp;
-    g_d0d03c = g_d0d040;
-    if (1.0f < g_d0d040)
-        g_d0d03c = 1.0f;
+    gWind = (1.0f - interp) * gWindPerType_94d510[oldT] + gWindPerType_94d510[newT] * interp;
+    gWind_d0d03c = gWind;
+    if (1.0f < gWind)
+        gWind_d0d03c = 1.0f;
     unsigned time = gTimeMs;
-    gWindDir.x = (float)(g_d0d03c * 0.7);
+    gWindDir.x = (float)(gWind_d0d03c * 0.7);
     gWindDir.y = gWindDir.x;
     {
         unsigned i = time >> 10 & 0xf;
@@ -1761,11 +1762,11 @@ heatDone:
         float c = cosf(x);
         float f = (float)(0.5 - c * 0.5);
         float g = 1.0f - f;
-        float s = (float)(g_d0d03c * 0.4);
+        float s = (float)(gWind_d0d03c * 0.4);
         gWindDir.x = (gWindTable_94d7b0[i] * g + gWindTable_94d7b0[(i + 1) & 0xf] * f) * s + gWindDir.x;
         gWindDir.y = gWindDir.y + (gWindTable_94d7b0[(i + 3) & 0xf] * g + gWindTable_94d7b0[(i + 4) & 0xf] * f) * s;
-        gWindDir.z = (float)(0.2 * g_d0d03c * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
-        float strong = (float)(0.4 * (g_d0d03c - 0.5));
+        gWindDir.z = (float)(0.2 * gWind_d0d03c * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
+        float strong = (float)(0.4 * (gWind_d0d03c - 0.5));
         if (0.0f < strong) {
             unsigned j = time >> 8 & 0xf;
             float a = (float)((time & 0xff) * 0.00390625);
@@ -1784,9 +1785,9 @@ heatDone:
         gWindDir.y = m * gWindDir.y;
         gWindDir.z = m * gWindDir.z;
     }
-    g_d0d038 = (float)(g_d0d03c + 0.3);
-    if (1.0f < g_d0d038)
-        g_d0d038 = 1.0f;
+    gWaterWobble = (float)(gWind_d0d03c + 0.3);
+    if (1.0f < gWaterWobble)
+        gWaterWobble = 1.0f;
     {
         float lim = 1.0f - gUnderWaterness;
         if (g_d0d074 < lim)
@@ -1806,17 +1807,17 @@ heatDone:
         g_d0cffc = 1.0f;
     {
         float m = g_d0d074;
-        if (g_d0d074 < g_d0d050)
-            m = g_d0d050;
+        if (g_d0d074 < gWeatherA)
+            m = gWeatherA;
         if (!(m <= 1.0f))
-            g_d0d020 = 1.0f;
+            gWetRoads_72f = 1.0f;
         else
-            g_d0d020 = g_d0d074 < g_d0d050 ? g_d0d050 : g_d0d074;
+            gWetRoads_72f = g_d0d074 < gWeatherA ? gWeatherA : g_d0d074;
     }
     if (!(g_d0d058 < g_d0cffc))
         g_d0cffc = g_d0d058;
-    if (!(g_d0d050 < g_d0cffc))
-        g_d0cffc = g_d0d050;
+    if (!(gWeatherA < g_d0cffc))
+        g_d0cffc = gWeatherA;
     if (!(g_d0d074 < g_d0cffc))
         g_d0cffc = g_d0d074;
 

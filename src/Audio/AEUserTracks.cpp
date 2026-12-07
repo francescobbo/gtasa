@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <new>
+
 #include <stdlib.h>
 #include "AEDataStream.h"
 #include "AEQTDecoder.h"
@@ -48,7 +49,6 @@ unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 void SetUserFilesWorkDir();              // 0x548800
-void* RwMalloc(unsigned size, int hint); // 0x778660
 
 // 0x4ff2e0
 const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, character); }
@@ -315,11 +315,10 @@ CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
 }
 
 // 0x4ffcb0 target: ?Allocate@CUserTrackStorageAllocator@@QAEPAXI@Z
-void* operator_new_8535ae(unsigned size); // 0x8535ae (cdecl, 12-byte entries)
 __declspec(noinline) void* CUserTrackStorageAllocator::Allocate(unsigned int count) {
     void* p = 0;
     if (count != 0) {
-        if (count > (unsigned)-1 / sizeof(UserTrackEntry*) || !(p = operator_new_8535ae(count * sizeof(UserTrackEntry*))))
+        if (count > (unsigned)-1 / sizeof(UserTrackEntry*) || !(p = operator new(count * sizeof(UserTrackEntry*))))
             throw std::bad_alloc((const char*)0);
     }
     return p;
@@ -371,12 +370,19 @@ void CUserTrackEntryVector::ReleaseStorage() {
     end = 0;
 }
 
-__declspec(noreturn) void ThrowLengthError_853034(const char* msg); // 0x853034
+
+// the C++ library's vector<T> length check (libcpmt xthrow.cpp: throws length_error; the code at 0x853034
+// builds exception(const char* const&) and stores the length_error vtable 0x8d4be8)
+namespace std {
+__declspec(noreturn) void __cdecl _Xlength_error(const char* msg); // 0x853034
+}
+
 
 // 0x4ffe30
-void CUserTrackEntryVector::Reserve(unsigned int count) {
+void CUserTrackEntryVector::Reserve(
+unsigned int count) {
     if (count > (unsigned)-1 / sizeof(UserTrackEntry*)) {
-        ThrowLengthError_853034("vector<T> too long");
+        std::_Xlength_error("vector<T> too long");
     }
     unsigned int cap = (unsigned int)(end - first);
     if (cap < count) {
@@ -407,7 +413,7 @@ CUserTrackEntryVector::~CUserTrackEntryVector() {
 void CUserTrackEntryVector::ReserveForAppend(unsigned int count) {
     unsigned int size = (unsigned int)(last - first);
     if (0x3fffffff - count < size) {
-        ThrowLengthError_853034("vector<T> too long");
+        std::_Xlength_error("vector<T> too long");
     }
     size += count;
     unsigned int cap = (unsigned int)(end - first);
@@ -444,7 +450,7 @@ void CUserTrackEntryVector::PushBack(UserTrackEntry* const* value) {
 }
 
 int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
-void* operator_new_8535ae(unsigned size);                // 0x8535ae (cdecl, 12-byte entries)
+
 
 // Write the packed path and index files in the same traversal order.
 // The original calls strlen/strcpy/strcat out of line (through their import slots).
@@ -497,7 +503,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
                 }
                 if (this->GetDecoder(target)) {
                     size = (unsigned short)lstrlenA(target);
-                    offset = (int*)operator_new_8535ae(sizeof(UserTrackEntry));
+                    offset = (int*)operator new(sizeof(UserTrackEntry));
                     ((UserTrackEntry*)offset)->offset = *total;
                     ((UserTrackEntry*)offset)->length = size;
                     ((UserTrackEntry*)offset)->decoder = this->GetDecoder(target);
@@ -518,7 +524,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         lstrcatA(path, "\\");
         lstrcatA(path, data.cFileName);
         size = (unsigned short)lstrlenA(path);
-        offset = (int*)operator_new_8535ae(sizeof(UserTrackEntry));
+        offset = (int*)operator new(sizeof(UserTrackEntry));
         ((UserTrackEntry*)offset)->offset = *total;
         ((UserTrackEntry*)offset)->length = size;
         ((UserTrackEntry*)offset)->decoder = this->GetDecoder(path);

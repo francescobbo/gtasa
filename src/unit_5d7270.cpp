@@ -1,4 +1,7 @@
 #include "Common.h"
+#include "RwD3D9Raster.h"
+#include "AnimAssocDefinition.h"
+
 #include "Maths.h"
 #include "IKBone.h"
 #include "AnimAssocDefinition.h"
@@ -176,17 +179,17 @@ void FontSetScale(float a, float b);      // 0x736c00
 void Func_736c70(float a, float b);       // 0x736c70
 void Func_736c90(float a);                // 0x736c90
 void FontSetColor(CRGBA c);        // 0x736ca0
-void Font_736ef0(int a);                  // 0x736ef0
-void FontSetBackground(int a);            // 0x736ee0
+void Font_736ef0(unsigned char a); // 0x736ef0
+void FontSetBackground(unsigned char a); // 0x736ee0
 void Font_736d70(float a);                // 0x736d70
 void Font_736d80(float a);                // 0x736d80
-void Font_736e90(int a, int b);           // 0x736e90
+void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
 void Func_736eb0(CRGBA c);         // 0x736eb0
-void Font_736e80(int a);                  // 0x736e80
-void Font_736d30(int a);                  // 0x736d30
+void Font_736e80(unsigned char a); // 0x736e80
+void Font_736d30(unsigned char a); // 0x736d30
 void Font_736d90(float a);                // 0x736d90
 void Func_736da0(float a);                // 0x736da0
-void Func_736e40(int a);                  // 0x736e40
+void Func_736e40(unsigned char a); // 0x736e40
 extern bool gFontsLoaded;                 // 0xcd1c56
 int AddTxdSlot(const char* name);         // 0x7662c0
 bool LoadTxd(int slot, const char* path); // 0x7666f0
@@ -219,7 +222,7 @@ void Func_764a50();                                                     // 0x764
 void Func_766560();                                                     // 0x766560
 void Func_768300();                                                     // 0x768300
 void Func_763e50(RwCamera* cam);                                            // 0x763e50: camera destroy
-void CameraSize(void* cam, void* rect, float viewWindow, float aspect); // 0x763d50
+void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); // 0x763d50
 RpWorld* CreateSceneLights(RpWorld* world);                                   // 0x5d7950
 void Func_761260();                                                     // 0x761260
 bool LoadFonts(bool force);                                             // 0x5d7ad0
@@ -338,7 +341,7 @@ void InitLights();                              // 0x738350
 void InitGarages();                             // 0x44bb60
 void InitScripts();                             // 0x46dbb0
 int Func_5fa680();                              // 0x5fa680
-void Func_53ae90(int n);                        // 0x53ae90
+char Func_53ae90(int a0); // 0x53ae90
 int Func_6f8e10();                              // 0x6f8e10
 void Func_6f52c0();                             // 0x6f52c0
 void InitObjGroups();                           // 0x735310
@@ -434,10 +437,10 @@ bool Func_5d75c0(const char*) {
     return true;
 }
 
-void Func_764d40(int a);                 // 0x764d40
+void Func_764d40(char on); // 0x764d40
 // "Load scene": both pads cleared, then the procedural interiors and three more inits
 // 0x5d7830
-bool Func_5d7830() {
+bool Func_5d7830(const char* dat) { // dat: the caller (0x54ba3a) pushes it; not read
     LoadingScreen("Loading the Game", "Load scene", 0);
     CPad::GetPad(0)->Clear(true, true);
     CPad::GetPad(1)->Clear(true, true);
@@ -1369,8 +1372,8 @@ void CCamera::Func_5d99d0() {
     m_bResetOldMatrix = 0x1;
 }
 
-void* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, int count, void* defs); // 0x4ddd20
-void AddAnimToGroup_4dde00(void* desc, const char* anim);                                                  // 0x4dde00
+AnimAssocDefinition* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, unsigned count, void* defs); // 0x4ddd20
+void AddAnimToGroup_4dde00(AnimAssocDefinition* d, const char* anim); // 0x4dde00
 extern AnimDescriptor gAnimDefs_917830[191];                                                                 // 0x917830 191 entries: gap to 0x917e28 (another table, string pointers) / sizeof 8
 char* gPedAnimNames_943c38[191] = { // 0x943c38 animation names of the "default" (ped) group; owner: the .data after the cutscene unit's (0x9436e8) and before this unit's 0x943f40, provisional
     "Walk_civi",
@@ -1571,7 +1574,7 @@ void Func_5d9dd0() {
     bool inGroup = false;
     char group[32], block[32], type[32], anim[32];
     int count;
-    void* desc = 0;
+    AnimAssocDefinition* desc = 0;
     SetWorkDir("");
     FILE* f = FileOpen("DATA\\ANIMGRP.DAT", "rb");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
@@ -2569,10 +2572,10 @@ void Func_5da210(); // 0x5da210
 void Func_450b90();             // 0x450b90
 void Func_5dc450();             // 0x5dc450
 void Func_43a850();             // 0x43a850
-void Func_764d40(int a);                     // 0x764d40
+void Func_764d40(char on); // 0x764d40
 bool Func_5f9900();                          // 0x5f9900
 bool Func_732ea0();                          // 0x732ea0
-void Func_6cc7a0(int a);                     // 0x6cc7a0
+void Func_6cc7a0(bool keep); // 0x6cc7a0
 void CreateEmptyTxd(int slot);               // 0x765fe0
 char g_bffbbc_5dd[32]; // 0xbffbbc level list file name (32 bytes: next global g_bffbdc at +0x20, original ref at +0x1c)
 extern int g_bffbdc;                     // 0xbffbdc

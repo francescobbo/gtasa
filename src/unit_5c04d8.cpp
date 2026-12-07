@@ -28,6 +28,8 @@
 #include "Object.h"
 #include "PlayerPed.h"
 #include <new>
+#include "unit_4ce300.h"
+#include "unit_586ad0.h"
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "OctTree.h"
@@ -253,7 +255,6 @@ void SetIplExtraPos(const CVector* pos);                       // 0x4045f0
 void SetPopulationEnabled(char on);                            // 0x407cd0
 void LoadScene_40fd60(float* pos);                             // 0x40fd60
 void Func_4dfc30(const char* name);                            // 0x4dfc30 (uncompress an animation)
-void* GetModelInfoByName(const char* name, int* id);           // 0x4cf9a0
 void RequestModel_408b00(int id, int flags);                   // 0x408b00
 void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
 void LoadAllRequestedModels_40fc00(bool priorityOnly);        // 0x40fc00
@@ -273,7 +274,6 @@ struct CCutsceneObject;
 int gNumCutObjects_c51054; // 0xc51054
 void* GetFirstAtomic(void* clump);                     // 0x761690
 void* GetAnimHierarchyFromSkinClump(void* clump);      // 0x761890
-void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 CCutsceneObject* Func_5cb180(int model);                          // 0x5cb180 creates a cutscene object, returns it
 void Func_5cb260(const char* anim, CCutsceneObject* object);      // 0x5cb260
 
@@ -3845,11 +3845,10 @@ void CCutsceneCamState::Func_5ca870(CCutsceneCamState* p0) {
 // loads <name>.IFP (animations) and <name>.DAT (camera splines) from ANIM\CUTS.IMG, state 2
 CEntity* gCutRemoved_c4f9d8[50]; // 0xc4f9d8
 // hides the "remove" entities (model by name within 1.5 of the point) that are visible, keeping a reference
-void Func_8534c8(); // 0x8534c8 (the jmp target of 0x5ca8f0)
 
 // 0x5ca8f0
 // shortcut: original is a tail jmp to 0x8534c8, this draft calls it
-void Func_5ca8f0() { Func_8534c8(); }
+int Func_5ca8f0(const char* a, const char* b, size_t n) { return strncmp(a, b, n); }
 
 // 0x5ca990
 void Func_5ca990() {
@@ -4477,8 +4476,7 @@ void Func_5cc3e0(const char* name) {
 }
 
 int g_c51050; // 0xc51050
-void SetHelpMessage(int a0, int a1, int a2, int a3); // 0x594cb0
-void Func_5f8ea0(float* pos);                        // 0x5f8ea0
+bool Func_5f8ea0(CVector* cam);                      // 0x5f8ea0 (render/unit_5f1820.cpp)
 void Func_552b40();                                  // 0x552b40
 // 0x5cc460
 void Func_5cc460() {
@@ -4489,7 +4487,7 @@ void Func_5cc460() {
     gCamera.TakeControlWithSpline(2);
     gCamera.SetWideScreenOn();
     SetHelpMessage(0, 1, 0, 0);
-    Func_5f8ea0(gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x);
+    Func_5f8ea0(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     Func_552b40();
 }
 

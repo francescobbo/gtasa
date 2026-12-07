@@ -18,6 +18,8 @@
 #include "AnimBlendAssocGroupArray.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimBlendSequence.h"
+#include "unit_763a90.h"
+#include "unit_4d9422.h"
 #include "KeyFrame.h"
 #include "KeyFrameTrans.h"
 #include "KeyFrameCompressed.h"
@@ -44,6 +46,7 @@
 #include "Weapon.h"
 #include "rw_api.h"
 #include "StreamingInfo_407.h"
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890 (unit_760c90.cpp)
 CAnimBlendAssocGroup* gAnimAssocGroups; // 0xbc612c
 #include "AnimManagerData.inc" // gAnimAssocDefinitions (0x91a640) and its tables (0x917830-0x91a640)
 enum { ANIM_NAME_SIZE = 0x18 }; // an animation name in an association definition, with its terminator
@@ -52,8 +55,6 @@ enum { ANIM_NAME_SIZE = 0x18 }; // an animation name in an association definitio
 int g_bc6120; // 0xbc6120 first slot to look at
 extern int gCutsceneState;                                // 0xbd6f38
 void Func_5cc740();                                 // 0x5cc740
-void GetFrameNodeName(int);                              // 0x763c00
-void GetAnimHierarchyFromSkinClump(int);                              // 0x761890
 void Func_763bd0(char*, const char*);               // 0x763bd0
 
 
@@ -141,7 +142,10 @@ void EncodeAnimTranslationVector(short* out, const CVector* translation) {
     out[2] = (short)(translation->z * 1024.0);
 }
 
+
 // 0x4db7d0
+// sic: a free function here; the member CAnimBlendSequence::Func_4db7d0 (AnimBlendSequence.h) defined in this unit
+// makes the compiler drop 0x4d9d70's calls to it (the original calls it: another object, not split yet)
 void Func_4db7d0() {}
 
 // 0x4db910
@@ -404,7 +408,7 @@ void Func_4e0060() {
 }
 
 // 0x4e0080
-void Func_4e0080(int a0) { GetFrameNodeName(a0); }
+void Func_4e0080(void* frame) { GetFrameNodeName(frame); }
 
 // 0x4e0090
 char* Func_4e0090(char* a0, const char* a1) {
@@ -467,10 +471,7 @@ int RpAnimBlendPluginAttach() {
 void CAnimBlendClumpData::Func_4e03c0(int a0) { SetNumFrames(a0); }
 
 // 0x4e0560
-CAnimBlendFrameData* ClearFrameFlagsCB(CAnimBlendFrameData* p0) {
-    p0->flags = 0;
-    return p0;
-}
+void ClearFrameFlagsCB(CAnimBlendFrameData* p0, void*) { p0->flags = 0; }
 
 // the clump's first association with any of the flags (+0x2e)
 // 0x4e09a0
@@ -527,7 +528,7 @@ void* Func_4e0b10(RwObject* clump) {
 RpSkin* Func_4e0b40(RpAtomic* p0) { return RpSkinGeometryGetSkin(p0->geometry); }
 
 // 0x4e0b60
-void Func_4e0b60(int a0) { GetAnimHierarchyFromSkinClump(a0); }
+void Func_4e0b60(void* clump) { GetAnimHierarchyFromSkinClump(clump); }
 
 // ---- animation file loading (exe bring-up). Hierarchies (0x18 at 0xbc6130): name hash +0,
 // sequences +4, count +8, compressed +0xa, +0xb, block +0xc, total time +0x10. Sequences (0xc):
@@ -990,14 +991,11 @@ CAnimBlendHierarchy* CAnimManager::GetAnimation(const char* name, CAnimBlock* b)
             return a;
     return 0;
 }
-void* operator_new_8535ae(unsigned size); // 0x8535ae
 __declspec(noinline) void CreateClumpAnimData_4e0100(RwObject* clump);
 // 0x4e0100
 void CreateClumpAnimData_4e0100(RwObject* clump) {
-    void* p = operator_new_8535ae(0x14);
-    *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim) = p ? new (p) CAnimBlendClumpData() : 0;
+    *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim) = new CAnimBlendClumpData();
 }
-const char* GetFrameNodeName(void* frame); // 0x763c00
 // 0x4e03d0
 void FindByBoneNameText(CAnimBlendFrameData* frame, void* name) {
     const char* boneName = GetBoneName_4df7a0(frame->nodeId);
@@ -1036,7 +1034,6 @@ CAnimBlendFrameData* FindFrameFromBoneId(RwObject* clump, int bone) {
     return gFoundFrame_bd6f50;
 }
 int PedNodeToBoneTag_4dfa10(int node);                   // 0x4dfa10
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 // ForAllFrames callback: frames[node id of the frame] = f
 // 0x4e04f0
 void StoreFrameByNodeIdCB_4e04f0(CAnimBlendFrameData* f, void* out) {
@@ -1050,8 +1047,6 @@ static void StoreSkinnedFrames_4e0510(RwObject* clump, CAnimBlendFrameData** out
     for (int i = 1; i < 19; i++)
         out[i] = &d->frames[RpHAnimIDGetIndex((RpHAnimHierarchy *)h, PedNodeToBoneTag_4dfa10(i))];
 }
-// 0x4e0560 is the flags-clearing callback (above, harvest)
-void ClearFrameFlagsCB(CAnimBlendFrameData* f, void*);                       // 0x4e0560
 // 0x4e0570
 RwFrame* CountFramesCB_4e0570(RwFrame* frame, void* count) {
     (*(int*)count)++;
@@ -1074,7 +1069,6 @@ RwFrame* FillFramesCB_4e05c0(RwFrame* frame, void* cursor) {
     return frame;
 }
 void* GetFirstAtomic(void* clump);                // 0x761690
-void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 void GetSkinBonePositions(RwObject* clump, float* out);   // 0x7621d0
 // 0x4e0b70
 CAnimBlendFrameData* FindFrameFromName(RwObject* clump, const char* name) {
@@ -3165,7 +3159,7 @@ void RemoveModel_408cd0(int id);                         // 0x408cd0
 void* g_bd6240; // 0xbd6240
 void Func_54c670(int a0);                              // 0x54c670
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
-void Func_583470(void* centre, float radius, bool a3); // 0x583470
+void Func_583470(CVector* centre, float radius, bool a3); // 0x583470 (World.cpp)
 void RemoveUnusedCollision();                                    // 0x41bbb0
 extern char g_c100b5;                                  // 0xc100b5
 void RemoveAllPedModels();                                    // 0x40be70

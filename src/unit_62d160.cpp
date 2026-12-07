@@ -58,6 +58,7 @@
 #include "Zone.h"
 #include "Brains.h"
 #include "ZoneInfo.h"
+#include "AnimManager.h"
 #include "PopulationCounts.h"
 #include "PopCycleGroups.h"
 #include "DataGlobalsC.h"
@@ -437,7 +438,7 @@ bool Func_62e100(int model) {
 extern unsigned char gClockDayOfWeek;                                      // 0xbfd4c3
 extern unsigned char gClockHours;                               // 0xbfd4c7
 extern char g_c98fcc;                                                      // 0xc98fcc
-char* GetZoneInfo(CVector* p, int* out);                                   // 0x585e90 the zone info at a point
+CZoneInfo* GetZoneInfo(float* pos, CZone** zone);                                   // 0x585e90 the zone info at a point
 void Func_62e150();                                                        // 0x62e150
 void Func_62de90();                                                        // 0x62de90
 void Func_62df60();                                                        // 0x62df60
@@ -550,7 +551,7 @@ void Func_62e5a0() {
     g_c98fe4 = h >> 1;
     CVector p = *FindPlayerCoors_560f20(gPlayerIndex);
     if (p.z < 950.0 || !gCurrentZoneInfo) {
-        gCurrentZoneInfo = (CZoneInfo*)GetZoneInfo(&p, &g_c98fd4);
+        gCurrentZoneInfo = GetZoneInfo(&p.x, &g_c98fd4);
         g_c98fdc = gCurrentZoneInfo->m_popFlags & 0x1f;
     }
     Func_62e150();
@@ -1292,7 +1293,7 @@ placed:
 }
 
 __declspec(noinline) bool Func_62e100(int model); // 0x62e100
-bool Func_62eac0(int a, char* name);              // 0x62eac0
+bool Func_62eac0(int model, const char* name);              // 0x62eac0
 bool Func_62e930(int a, int b);                   // 0x62e930
 extern int g_945cbc;                              // 0x945cbc
 extern float g_d0d074;                            // 0xd0d074
@@ -1356,10 +1357,9 @@ void WorldRemove(CEntity* e);                                                   
 void SetClumpPluginInt(void* rw, int a);                                                                                                                       // 0x767200
                                                                                                                                        // DraftCall_00853e0c: ControllerCameraDrafts.h
 int GetLoadedCopCar(int noFifth);                                                                                                                                  // 0x407ef0 (draft)
-void* VehicleNew(int size);                                                                                                                             // 0x71d270 the vehicle pool operator new (cdecl)
                                                                                                                   void SetPosnV(float* v);                                                                                                                              // 0x4259e0 (draft)
 void AutomobileSetup();                                                                                                                                      // 0x6ddb50 (draft)
-                                                                                                                                                                                                                                                              void JoinCarWithRoadSystem(void* a);                                                                                                                               // 0x4314d0 (draft)
+                                                                                                                                                                                                                                                              void JoinCarWithRoadSystem(CVehicle* v);                                                                                                                               // 0x4314d0 (draft)
 char UsesSiren();                                                                                                                                      // 0x7124a0 (draft)
 float __CIcos();                                                                                                                                     // 0x854350 (draft)
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80                                      // 0x57dc80 (draft)
@@ -1573,7 +1573,7 @@ void Func_630f60(CVector pos, float param_4) {
                         vp->m_placement.UpdateRwMatrix(rwm);
                 }
                 JoinCarWithRoadSystem(veh);
-                if (((CVehicle*)veh)->UsesSiren() && (DraftCall_00853e0c() & 1))
+                if (((CVehicle*)veh)->UsesSiren() && (rand() & 1))
                     veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                 WorldAdd((CEntity*)veh);
                 tier--;
@@ -1585,10 +1585,10 @@ void Func_630f60(CVector pos, float param_4) {
     int step = 0;
     do {
         if (lvl != 0) {
-            float a = (float)((double)DraftCall_00853e0c() / 32767.0);
+            float a = (float)((double)rand() / 32767.0);
             float c = (float)(a + a + 8.0);
             float r = (float)(fan * 0.20000000298023224);
-            float b = (float)((double)DraftCall_00853e0c() / 32767.0);
+            float b = (float)((double)rand() / 32767.0);
             CVector tgt = {pos.x, pos.y, pos.z};
             float s = (float)(step * 0.20000000298023224);
             float ang1 = (r + (s - r) * b);
@@ -1756,7 +1756,6 @@ CPedAttractorManager* GetPedAttractorManager();             // 0x608cd0
 void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f); // 0x607180 registers the ped at the attractor
 // draft callees and constants for 0x631af0 (see its Ghidra draft; thiscall ones take no `this` here)
 extern float g_ca6dc4;                                                                         // 0xca6dc4
-float __fastcall GetWalkAnimationSpeed(void* self, int);                                                 // 0x5fc1e0 thiscall (draft: this = ped)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                           // 0x62d4d0 the next ped type / model
 bool IsPlayerInSpecialArea();                                                                      // 0x4449a0
 
@@ -1788,8 +1787,8 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     CVector p2 = {param_5, param_6, z};
     CPed* ped2 = AddPed(5, param_4, &p2, true);
     if (ped2 == nullptr) return;
-    float fA = GetWalkAnimationSpeed(ped1, 0);
-    float fB = GetWalkAnimationSpeed(ped2, 0);
+    float fA = ped1->GetWalkAnimationSpeed();
+    float fB = ped2->GetWalkAnimationSpeed();
     if (!(0.75f <= fA && 0.75f <= fB)) return;
     if (!(fabsf(fA - fB) <= 0.44999998807907104)) return;
     // the two peds swap their tasks: the slower one leaves first
@@ -1906,7 +1905,7 @@ void Func_6319b0(CVector* param_1) {
     }
     int base = g_8b7348_62d;
     unsigned type = (unsigned)((CPedModelInfo*)gModelInfos[slot])->m_nPedType;
-    float rr = (float)((DraftCall_00853e0c() & 0xffff) * 0.000030517578125);
+    float rr = (float)((rand() & 0xffff) * 0.000030517578125);
     int r = (int)((float)(g_8b734c_62d - base) * rr);
     CPlacer_6196d0 placer;
     placer.Func_6196d0((int)type, r + base, param_1, 2);
@@ -2717,17 +2716,16 @@ void Func_634220() {
 // draft callees and constants for 0x6343d0 (its Ghidra draft is in the unit's notes)
 extern int g_bc6120;                         // 0xbc6120 model-info count (scan limit)
 void Func_62fd70();                          // 0x62fd70
-void LoadCollisionAt(CVector pos, int area); // 0x41b5f0
-void LoadAllRequestedModels_40fc00(int a);              // 0x40fc00
-const char* GetAnimGroupName(int i); // 0x4ddb70 (anim group name)
+void LoadCollisionAt(CVector pos, char noLookAhead); // 0x41b5f0
+void LoadAllRequestedModels_40fc00(bool onlyPriority);              // 0x40fc00
 
 // 0x6343d0
-void Func_6343d0(int count, float x, float y, float z) {
-    if ((double)z < 900.0) return;
-    CVector start = {x, y, z};
+void Func_6343d0(int count, CVector at) { // at by value: the caller copies a CVector
+    if ((double)at.z < 900.0) return;
+    CVector start = at;
     Func_62fd70();
     LoadCollisionAt(start, 1);
-    LoadAllRequestedModels_40fc00(0);
+    LoadAllRequestedModels_40fc00(false);
     if (count <= 0) return;
     int n = Func_6337f0(start, 0.0f, 150.0f, 0.0f, 150.0f, 7,
                         (int)((double)count * 0.949999988079071));
@@ -2738,7 +2736,7 @@ void Func_6343d0(int count, float x, float y, float z) {
         CVector pos;
         short sa = -1, sb = -1;
         float ex;
-        if (!gPaths.Func_4527c0(x, y, &pos, &sa, &sb, &ex)) continue;
+        if (!gPaths.Func_4527c0(at.x, at.y, &pos, &sa, &sb, &ex)) continue;
         int type = 0, model = 0;
         if (!Func_62d4d0(&type, &model, true, true)) continue;
         pos.z += (float)0.8999999761581421;
@@ -2751,7 +2749,7 @@ void Func_6343d0(int count, float x, float y, float z) {
         if (g_bc6120 > 0) {
             do {
                 if (hit) break;
-                const char* nm = GetAnimGroupName(idx);
+                const char* nm = CAnimManager::GetAnimGroupName(idx);
                 if (_stricmp("jogger", nm) == 0) hit = true;
                 else idx++;
             } while (idx < g_bc6120);
@@ -2762,7 +2760,7 @@ void Func_6343d0(int count, float x, float y, float z) {
             if (g_bc6120 > 0) {
                 do {
                     if (hit) break;
-                    const char* nm = GetAnimGroupName(idx);
+                    const char* nm = CAnimManager::GetAnimGroupName(idx);
                     if (_stricmp("man", nm) == 0) hit = true;
                     else idx++;
                 } while (idx < g_bc6120);

@@ -36,6 +36,7 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 #include "ColModel.h"
+#include "unit_734240.h"
 CPlaneTrail gPlaneTrails_cd1950[3]; // 0xcd1950
 CFontRun gRunState_cd2078; // 0xcd2078
 unsigned short gModelId_93fefc = 65535; // 0x93fefc
@@ -468,7 +469,7 @@ void CEscalator::Update() {
             pos.x = p[2].x - t * dir.x;
             pos.y = p[2].y - t * dir.y;
             pos.z = p[2].z - t * dir.z;
-            o->m_matrix->Func_5b1e10(&matrix);
+            o->m_matrix->CMatrix::operator=(matrix);
             o->m_matrix->pos = pos;
             o->m_moveSpeed[0] = sx;
             o->m_moveSpeed[1] = sy;
@@ -497,7 +498,7 @@ void CEscalator::Update() {
             pos.y = t * dir.y + p[0].y;
             pos.z = t * dir.z + p[0].z;
             CObject* o = objects[n];
-            o->m_matrix->Func_5b1e10(&matrix);
+            o->m_matrix->CMatrix::operator=(matrix);
             o->m_matrix->pos = pos;
             o->m_moveSpeed[0] = sx;
             o->m_moveSpeed[1] = sy;
@@ -526,7 +527,7 @@ void CEscalator::Update() {
             pos.y = t * dir.y + p[2].y;
             pos.z = t * dir.z + p[2].z;
             CObject* o = objects[n];
-            o->m_matrix->Func_5b1e10(&matrix);
+            o->m_matrix->CMatrix::operator=(matrix);
             o->m_matrix->pos = pos;
             o->m_moveSpeed[0] = sx;
             o->m_moveSpeed[1] = sy;

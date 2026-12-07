@@ -66,7 +66,7 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern CPedStat* gPedStats_c98f84; // 0xc98f84
 extern float g_c98fa0; // 0xc98fa0
 extern float g_c98fb0; // 0xc98fb0
-extern int g_c98fd4; // 0xc98fd4
+extern struct CZone* g_c98fd4; // 0xc98fd4 the zone GetZoneInfo found the player in (unit_62d160.cpp)
 extern int g_c98fe0; // 0xc98fe0
 extern unsigned char gPedGroupChances[8640]; // 0xc98fe8 12 * 2 * 20 * 18 bytes: gap to gPedCountTable (0xc9b1a8) = 0x21c0; unit_5d7270:1222 indexes [slot][day][zone][18]
 extern unsigned char gPedCountTable[12][2][20]; // 0xc9b1a8

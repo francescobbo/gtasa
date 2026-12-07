@@ -380,7 +380,6 @@ int gModeNamesSub = -1; // 0x94db98 subsystem the list was made for
 // 0x779910
 void Func_779910() {}
 
-void Func_853aab(const char*, ...); // 0x853aab (printf-style)
 
 // Adds each video mode that is at least 640x480 with a known aspect to the combo box, with its
 // "W x H x D (FULLSCREEN|WIDESCREEN)" text and the mode index as item data.
@@ -392,7 +391,7 @@ void Func_779990(HWND combo) {
         RwEngineGetVideoModeInfo(&vm, i);
         if ((vm.flags & 1) && vm.width > 0x27f && vm.height > 0x1df) {
             float aspect = (float)vm.height / (float)vm.width;
-            Func_853aab("%f\n", aspect);
+            printf("%f\n", aspect);
             if (aspect == 0.75f || aspect == 0.6f || aspect == 0.625f || aspect == 0.5625f) {
                 char buf[100];
                 const char* suffix = aspect == 0.75f ? "(FULLSCREEN)" : "(WIDESCREEN)";

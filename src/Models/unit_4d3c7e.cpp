@@ -15,9 +15,9 @@
 #include "RpAtomic.h"
 #include "CQuadVertex.h"
 #include "RwResEntry.h"
+#include "unit_4ce300.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int g_b26098;                 // 0xb26098
-int GetModelInfoByName(int, int);    // 0x4cf9a0
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 IDirect3DSurface9* gBackBuffer; // 0xd23770
@@ -99,8 +99,7 @@ void CWeaponModelInfo::Init() {
 
 RpAtomic* Fn_lit(RpAtomic* atomic, void* cb);                                // 0x4cf2e0
 RpAtomic* RenderWeaponCB(RpAtomic* atomic);                                                    // 0x767e90
-void* GetFrameFromName(void* clump, const char* name);                    // 0x4cf460
-char* GetFirstObject(void* frame);                                        // 0x761730
+void* GetFirstObject(void* frame);                                        // 0x761730 (unit_760c90.cpp)
 void SetAtomicAlpha(void* atomic, int alpha);                             // 0x70caf0
 // weapon SetClump: weapon render callback; the gun flash starts invisible
 // 0x4d3ca0
@@ -111,7 +110,7 @@ void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
     void* f = GetFrameFromName(clump, "gunflash");
     if (!f)
         return;
-    char* a = GetFirstObject(f);
+    char* a = (char*)GetFirstObject(f);
     if (!a)
         return;
     SetAtomicAlpha(a, 0);
@@ -120,10 +119,10 @@ void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
     material->surfaceProps.ambient = 16.0f;
 }
 
-HRESULT CreateIndexBuffer_764880(int n, int unused, void** out); // 0x764880
+HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out); // 0x764880 (D3DResourceSystem.cpp)
 // a 16-bit index buffer for n indices (from the pool)
 // 0x4d3d10
-bool Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, out) >= 0; }
+bool Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, (IDirect3DIndexBuffer9**)out) >= 0; }
 
 void ReleaseIndexBuffer(IDirect3DIndexBuffer9* ib);               // 0x764fd0 (D3DResourceSystem.cpp)
 // resource entry destroy callback (instanced mesh): the owner (geometry, or an atomic's geometry)
@@ -860,7 +859,7 @@ int CreateCameraTextureRaster(RwRaster* r, CRasterExt* ext) {
 
 void* RwD3D9GetStoredTexture_8326a0(unsigned stage);       // 0x8326a0: RW D3D9 driver internal, no SDK name: the texture stored for a stage (0xd26048 + 24 * stage)
 int RwD3D9SetTexture_832520(void* raster, unsigned stage); // 0x832520: RW D3D9 driver internal, no SDK name: binds a raster's texture to a stage through the raster plugin (0xbc60f0)
-void ReleasePooledTexture_764df0(void* tex);               // 0x764df0 (platform/unit_70a21d.cpp)
+void ReleasePooledTexture_764df0(IDirect3DTexture9* t);    // 0x764df0 (D3DResourceSystem.cpp)
 // Raster destroy: unbinds it, then frees its D3D resources by type (sub-rasters own nothing).
 // 0x4d5b90
 int DestroyRaster_4d5b90(void* unused, RwRaster* r) {
@@ -887,7 +886,7 @@ int DestroyRaster_4d5b90(void* unused, RwRaster* r) {
                 RemoveRasterFromList(r);
             if (r->type == 4) {
                 if (ext->texture)
-                    ReleasePooledTexture_764df0(ext->texture);
+                    ReleasePooledTexture_764df0((IDirect3DTexture9*)ext->texture);
                 return 1;
             }
             break;
@@ -1477,9 +1476,9 @@ __declspec(noinline) CAnimBlendAssocGroup::CAnimBlendAssocGroup() {
 }
 
 // 0x4d8030
-int Func_4d8030(int a0) {
+CBaseModelInfo* Func_4d8030(const char* name) {
     g_b26098 = 0;
-    return GetModelInfoByName(a0, 0);
+    return GetModelInfoByName(name, 0);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

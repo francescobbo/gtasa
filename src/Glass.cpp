@@ -122,8 +122,9 @@ CFallingGlassPane* Func_738710() {
 void* gList_cd20f0[31]; // 0xcd20f0
 unsigned gCount_cd2170; // 0xcd2170
 // appends to the list (at most 31)
+class CEntity;
 // 0x738740
-void Func_738740(void* e) {
+void Func_738740(CEntity* e) {
     if (gCount_cd2170 < 31)
         gList_cd20f0[gCount_cd2170++] = e;
 }

@@ -7,10 +7,9 @@
 #include "AEStreamingDecoder.h"
 #include "utils.h"
 #include "AEWMADecoder.h"
+#include "AEAudioPlatform.h"
 
 // 0x778660 / 0x778680 (other unit): thin wrappers around malloc / free (second arg unused).
-void* Malloc_778660(size_t size, int hint);
-void Free_778680(void* p);
 
 typedef HRESULT(STDMETHODCALLTYPE* tWMCreateSyncReader)(IUnknown*, DWORD, IWMSyncReader**);
 static HMODULE g_hWMVCore;                        // 0xbfb098
@@ -208,7 +207,7 @@ bool CAEWMADecoder::Initialise() {
                     if (SUCCEEDED(m_pReader->GetOutputProps(outputNum, &pProps))) {
                         DWORD cbType;
                         pProps->GetMediaType(NULL, &cbType);
-                        WM_MEDIA_TYPE* pType = (WM_MEDIA_TYPE*)Malloc_778660(cbType, 0);
+                        WM_MEDIA_TYPE* pType = (WM_MEDIA_TYPE*)RwMalloc(cbType, 0);
                         pProps->GetMediaType(pType, &cbType);
                         WAVEFORMATEX* pFormat = (WAVEFORMATEX*)pType->pbFormat;
                         if (pFormat && pFormat->nChannels == 2 && pFormat->wBitsPerSample == 16) {
@@ -231,7 +230,7 @@ bool CAEWMADecoder::Initialise() {
                                     result = true;
                             }
                         }
-                        Free_778680(pType);
+                        RwFree(pType);
                     }
                     pProps->Release();
                 }

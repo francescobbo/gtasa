@@ -140,9 +140,9 @@ extern float gTimeStep;                                                         
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
-bool Func_56bf50(int rope, float t, CVector* out, int a);                         // 0x56bf50 a point along a rope
+bool Func_56bf50(int id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
-bool Func_60f820(CPed* ped, CVector* pos, float r);                               // 0x60f820
+bool Func_60f820(CEntity* e, CVector* p, float r);                                // 0x60f820
 
 // the matrix position, else the placement's (inlined everywhere)
 static CVector* PosOf(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -395,7 +395,7 @@ CTaskComplexExtinguishFireOnFoot::CTaskComplexExtinguishFireOnFoot(CVector* pos)
 CTask* CTaskComplexExtinguishFireOnFoot::CreateNextSubTask(CPed* ped) {
     switch (m_pSubTask->GetTaskType()) {
         case 0x387:
-            return new CTaskSimpleGunControl(0, &field_c, 0, 4, 1, -1);
+            return new CTaskSimpleGunControl(0, &field_c, (CVector*)0, (unsigned char)4, (short)1, -1);
         case 0x3fc:
             return CreateFirstSubTask(ped);
     }

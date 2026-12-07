@@ -620,16 +620,14 @@ void CPlayerPed::ResetPlayerBreath() {
 }
 
 // 0x6269c0
-unsigned int Func_6269c0(CEntity* e) {
-    CPed* param_1 = (CPed*)e;
-    CVehicle* iVar1;
-
-    if (((param_1->m_nPedFlags & 0x100) != 0) &&
-        ((iVar1 = param_1->m_pVehicle, iVar1 == 0 ||
-                                                ((iVar1->m_nVehicleType != 9 && ((iVar1->m_vehicleLowerFlagBytes[1] & 4) == 0)))))) {
-        return 0;
-    }
-    return 1;
+bool Func_6269c0(CEntity* e) { // callers test al
+    CPed* ped = (CPed*)e;
+    if (!(ped->m_nPedFlags & 0x100))
+        return true;
+    CVehicle* v = ped->m_pVehicle;
+    if (v && (v->m_nVehicleType == 9 || (v->m_vehicleLowerFlagBytes[1] & 4)))
+        return true;
+    return false;
 }
 
 // CPlayerPed destructor body: vptr store, anim block refs, group, CPed base dtor (no SEH frame here).

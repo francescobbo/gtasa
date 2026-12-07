@@ -118,7 +118,6 @@ CTask* CTaskComplexFleeEntity::CreateFirstSubTask(CPed* ped) {
 
 // Callees of 0x6837b0 and 0x683a90 (their stack/register arguments are read from the asm; not verified).
 void* __fastcall Func_654f40_682(void* mem, int /* unused edx */);                      // 0x654f40 sequence ctor, returns mem
-void __fastcall AddTask(void* seq, int, void* task);                            // 0x6550a0 sequence add
 
 // Flee target position: the ped's node +0x30 when it has one, else the ped's +4 (shared by 0x6837b0).
 static float* FleeTargetPos_682(CTaskComplexFleeEntity* s) {
@@ -211,8 +210,8 @@ CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, CPed* ped) {
     }
     if (type == 0xf4 && this->m_moveState == 6) {
         CTaskComplexSequence* seq = new CTaskComplexSequence();
-        AddTask(((void*)seq), 0, new CTaskSimpleRunAnim(0, 0xa5, 4.0f, 0));
-        AddTask(((void*)seq), 0, new CTaskSimpleTired(2000));
+        seq->AddTask(new CTaskSimpleRunAnim(0, 0xa5, 4.0f, 0));
+        seq->AddTask(new CTaskSimpleTired(2000));
         return seq;
     }
     return 0;
@@ -815,7 +814,7 @@ CTask* CTaskComplexFleePoint::CreateNextSubTask(CPed* p0) {
 CTaskComplex* CTaskComplexFleeAnyMeans::Func_685610(int type, CPed* ped) {
     if (type < 0x391) {
         if (type == 0x390) {
-            unsigned short rnd = DraftCall_00853e0c();
+            unsigned short rnd = rand();
             int v = (int)((float)rnd * 0.000030517578125 * 8.0 + 0.5f) & 0xff;
             return new CTaskComplexWanderFlee(7, (unsigned char)v);
         } else if (type == 0x2be) {
@@ -841,9 +840,7 @@ CTaskComplex* CTaskComplexFleeAnyMeans::Func_685610(int type, CPed* ped) {
 // 0x685580 target: ??_GCTaskComplexFleeAnyMeans@@UAEPAXI@Z
 
 // Draft callees for 0x6858a0-0x685cb0 (placeholders; thiscall targets are called as free functions).
-void __fastcall RegisterReference(void* self, int, void* slot); // 0x568e60 CEntity::RegisterReference (attach); kept: the member call lowers the percentage of 0x685cb0
 bool Func_6776b0(CVehicle* veh, CPed* ped);                                    // 0x6776b0
-void __fastcall Normalise(float* v, int);                                 // 0x5b3380 (normalise)
 
 // 0x6858a0
 CTask* CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed* ped) {
@@ -919,7 +916,7 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* ped) {
     float dist = d[0] * k * d[0] + d[1] * d[1] + d[2] * d[2];
     if (dist <= 0.0f)
         return this->m_pSubTask;
-    Normalise(d, 0);
+    ((CVector*)d)->Normalise();
     CMatrix* pm = p->m_matrix; // 0x685df3: the ped's matrix (esi + 0x14), its up (+0x10) dotted with the offset
     float dot = pm->up.y * d[1] + pm->up.x * d[0] +
                 pm->up.z * d[2];
@@ -931,7 +928,8 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* ped) {
     if (*slot)
         (*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = tgt;
-    RegisterReference(tgt, 0, slot);
+    tgt->RegisterReference(slot);
+
 
     int evType;
     if (this->m_shootWhileFleeing) {

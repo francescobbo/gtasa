@@ -112,7 +112,7 @@ CTask* CTaskComplexUseEffect::CreateFirstSubTask(CPed* ped) {
 // cops drop the effect when the player is wanted and 0x57c1b0 agrees (and the sub task aborts)
 // 0x654890
 CTask* CTaskComplexUseEffect::ControlSubTask(CPed* ped) {
-    if (ped->m_pedType == 6 && FindPlayerWanted(-1)->m_WantedLevel && FindPlayerWanted(-1)->CanCopJoinPursuit(((void*)ped)) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
+    if (ped->m_pedType == 6 && FindPlayerWanted(-1)->m_WantedLevel && FindPlayerWanted(-1)->CanCopJoinPursuit(ped) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
         GetPedAttractorManager()->Func_60a630(ped, m_PedAttractor);
         return 0;
     }

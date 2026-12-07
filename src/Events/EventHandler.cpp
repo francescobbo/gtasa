@@ -34,9 +34,11 @@
 #include "ColModel.h"
 #include "RpGeometry.h"
 #include "rw_min.h"
+#include "unit_4d9422.h"
+#include "unit_60ba50.h"
+#include <string.h>
 extern float g_bfc538; // 0xbfc538
 
-void Func_8551a0(int); // 0x8551a0
 
 bool Func_6399d0(CTask* t); // 0x6399d0
 static CVector* EntityPos_4cb(CPlaceable* p) {
@@ -267,7 +269,6 @@ done:
 
 char Func_6c7c70(CTask* t);                                                            // 0x6c7c70 (a move state from the task's type)
 bool Func_4bacc0(CEntity* building);                                                      // 0x4bacc0
-bool Func_60f140(void* ped, void* building, CVector* a, CVector* b);                   // 0x60f140
 bool Func_60da60(CEntity* a, CPed* b, char c);                                         // 0x60da60
 bool IsInPedGroup(CPed* p);                                                            // 0x613a80
 CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
@@ -311,7 +312,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
     }
     CPed* entA = tA ? ((CTaskComplexKillPedOnFoot*)tA)->m_PedToKill : 0;
     if (!s && !entA) {
-        if (headOn && !Func_60f140(ped, ((void*)building), a, b) && mode > 4) {
+        if (headOn && !Func_60f140(ped, building, a, b) && mode > 4) {
             m_EventResponseTask = new CTaskSimpleHitHead();
             return;
         }
@@ -342,7 +343,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
         m_EventResponseTask = new CTaskComplexWalkRoundBuildingAttempt((char)mode, &pos, b, a, headOn);
         return;
     }
-    if (Func_60f140(ped, ((void*)building), a, b)) {
+    if (Func_60f140(ped, building, a, b)) {
         if (mode > 4) {
             m_EventResponseTask = new CTaskComplexMoveBackAndJump();
         } else {
@@ -516,7 +517,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
             return;
         case 0x3fc: {
             TASK_NEW(0x3c);
-            if (t) ::new (t) CTaskSimpleGunControl((CEntity*)other, 0, 0, 0, 1, 10000);
+            if (t) ::new (t) CTaskSimpleGunControl((CEntity*)other, (CVector*)0, (CVector*)0, (unsigned char)0, (short)1, 10000);
             m_EventResponseTask = t;
             return;
         }
@@ -1133,7 +1134,7 @@ done:
 }
 
 // 0x4ce280
-void Func_4ce280(int a0) { Func_8551a0(a0); }
+const char* Func_4ce280(const char* s, const char* sub) { return strstr(s, sub); } // a tail jump to strstr (0x8551a0)
 
 // 0x4ce290
 void CBaseModelInfo::Func_4ce290(int a0) {
@@ -1488,7 +1489,6 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
 }
 
 CVector* Func_67a1a0(CVector* out, CPed* ped, CEntity* vehicle);     // 0x67a1a0 (unit_679480.cpp)
-bool Func_60d900(CPed* ped, CEntity* vehicle);                       // 0x60d900
 // a vehicle (+0x14) hit this ped (damage +0x10, normal +0x18, move state +0x30, side +0x31): fast
 // (> 0.05) a hit-by-car task (players: damage less the ped's speed into the normal, at most 20),
 // slow: a jump onto / walk round the car, a look and shake fist for players
@@ -1925,7 +1925,6 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
     }
 }
 
-void* FirstAssocWithFlag(void* clump, int flags);                    // 0x4e09a0 first anim association with the flags
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's anim by id
 unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b);      // 0x6a4e50
 void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b);         // 0x4c23f0 (unit_4c12b0.cpp)

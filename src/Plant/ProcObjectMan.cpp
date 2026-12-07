@@ -1,3 +1,4 @@
+#include "unit_4ce300.h"
 #include "Object.h"
 #include "Maths.h"
 #include "SurfaceInfos.h"
@@ -95,7 +96,6 @@ CProcSurfaceInfo::CProcSurfaceInfo() {}
 // 0x5ba0b0 target: ??1CProcSurfaceInfo@@QAE@XZ
 
 extern CSurfaceInfos gSurfaceInfos;                  // 0xc0c750
-void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 // false when the model is unknown
 // 0x5ba0c0
 bool CProcSurfaceInfo::Init(const char* surfaceName, const char* modelName, float sp, float maxDist, int rot0, int rot1,
@@ -198,7 +198,7 @@ void CProcObjectMan::Func_5bb340() {
 }
 
 // 0x5ba320
-void Func_5ba320() {}
+void CProcObjectMan::Func_5ba320() {}
 
 // SetCreating of the object pool's ObjectPool instantiation (+0x11, Pool.h); no caller in the exe
 // 0x5ba510 target: ?SetCreating@?$ObjectPool@VCObject@@@@QAEX_N@Z

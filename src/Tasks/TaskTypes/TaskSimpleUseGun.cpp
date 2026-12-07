@@ -15,6 +15,7 @@
 #include "PlayerPed.h"
 #include "Camera.h"
 #include "IkMgr.h"
+#include <math.h>
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 extern float gTimeStep;            // 0xc0fd50
 
@@ -197,15 +198,8 @@ unsigned int g_946744 = 0x3f000000; // 0x946744 (raw bits, default 1.0f)
 unsigned int g_946748 = 250; // 0x946748 (raw bits)
 
 void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
-void* __fastcall GetTaskDuck(void* self, int, int a);                      // 0x61d440
-void __fastcall ForceStopMove(void* self, int);                              // 0x6c07e0 (gta-reversed, by behaviour)
-bool __fastcall Func_5fbea0(void* self, int /* unused edx */);             // 0x5fbea0
 void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
-void __fastcall GetTransformedBonePosition(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
 void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
-void __fastcall RotateTorsoForArm(void* self, int, void* pos);                   // 0x619f90 (gta-reversed, by behaviour)
-float __CIsqrt(float x);                                                // 0x853d40 (CRT sqrt-like, x87 in and out)
-void* AddAnimation(void* clump, int group, int id);                         // 0x4ddc10
 bool Func_63dd30(CPed* ped, CEntity* target);                              // 0x63dd30
 
 // the entity's reference point: its +0x14 sub-object (+0x30) or the entity itself (+4)
@@ -235,7 +229,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
         }
         float buf[3];
         c->GetBonePosition_600510((CVector*)buf, 5, false);
-        if (!Func_5fbea0(c, 0)) continue;
+        if (!c->IsAlive()) continue;
         CVector* ref = ((CPlaceable*)p)->GetPosition();
         if (!(ref->z < buf[2] && ref->z + (float)1.5 > buf[2])) continue;
         if (c->field_474 & 0x100000) {
@@ -250,7 +244,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
         ep = DraftEntityPoint((CEntity*)c);
         r0 = ((CPlaceable*)p)->GetPosition();
         float ex = ep->x - r0->x, ey = ep->y - r0->y;
-        float len = __CIsqrt(ex * ex + ey * ey);
+        float len = (float)sqrt(ex * ex + ey * ey);
         if (!(len < (float)g_94673c)) continue;
         ep = DraftEntityPoint((CEntity*)c);
         r0 = ((CPlaceable*)p)->GetPosition();
@@ -272,9 +266,10 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
     CAnimBlendAssociation* h34 = GetAssociation(clump, 0x34);
     CAnimBlendAssociation* h35 = GetAssociation(clump, 0x35);
     if (ped->m_nPedFlags & 0x4000000) {
-        char* intel = (char*)GetTaskDuck(ped->m_intelligence, 0, 1);
+        CTaskSimpleDuck* duck = (CTaskSimpleDuck*)ped->m_intelligence->GetTaskDuck(1);
         char kind = this->field_10;
-        if (intel && (kind == 2 || kind == 3 || kind == 4)) ::ForceStopMove(intel, 0);
+        if (duck && (kind == 2 || kind == 3 || kind == 4))
+            duck->ForceStopMove();
         field_14 = 0.0f;
         field_18 = 0.0f;
         m_HasMoveControl = 0;
@@ -287,7 +282,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
         local_c = 0.0f;
     } else {
         local_93f578 = (field_18 < 0 ? -field_18 : field_18) + (field_14 < 0 ? -field_14 : field_14);
-        local_c = __CIsqrt(local_93f578);
+        local_c = (float)sqrt(local_93f578);
     }
     float fVar3 = local_93f578;
     if ((float)0.10000000149011612 <= local_93f578) {
@@ -315,7 +310,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                         h35->blendAmount = 0.0f;
                         h35->blendDelta = 0.0f;
                     }
-                    if (!h33) h33 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x33);
+                    if (!h33) h33 = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x33);
                     h33->blendAmount = -fx;
                     h33->blendDelta = 0.0f;
                     h33->flags |= 1;
@@ -326,7 +321,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                     h33->blendAmount = 0.0f;
                     h33->blendDelta = 0.0f;
                 }
-                if (!h35) h35 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x35);
+                if (!h35) h35 = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x35);
                 h35->blendAmount = fx;
                 h35->blendDelta = 0.0f;
                 h35->flags |= 1;
@@ -338,7 +333,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                         h32->blendAmount = 0.0f;
                         h32->blendDelta = 0.0f;
                     }
-                    if (!h34) h34 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x34);
+                    if (!h34) h34 = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x34);
                     h34->blendAmount = fy;
                     h34->blendDelta = 0.0f;
                     h34->speed = this->field_30->m_fMoveSpeed * local_c;
@@ -349,7 +344,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                     h34->blendAmount = 0.0f;
                     h34->blendDelta = 0.0f;
                 }
-                if (!h32) h32 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x32);
+                if (!h32) h32 = CAnimManager::AddAnimation(ped->m_rwObject, 0, 0x32);
                 h32->blendAmount = -fy;
                 h32->blendDelta = 0.0f;
                 h32->speed = this->field_30->m_fMoveSpeed * local_c;
@@ -605,7 +600,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                 v[0] = p480->m_vecTargetBoneOffset[0];
                 v[1] = p480->m_vecTargetBoneOffset[1];
                 v[2] = p480->m_vecTargetBoneOffset[2];
-                GetTransformedBonePosition(p480, 0, v, (int)p480->m_nTargetBone, false);
+                ((CPed*)tgt)->GetTransformedBonePosition((CVector*)v, (int)p480->m_nTargetBone, false);
             }
         } else {
             CVector* pf = DraftEntityPoint(tgt);
@@ -634,7 +629,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     this->field_39 = 1;
                 }
             }
-            RotateTorsoForArm(&p->m_member50c, 0, DraftEntityPoint(tgt));
+            p->m_member50c.RotateTorsoForArm(DraftEntityPoint(tgt));
         }
         DraftUseGunTail(this, p);
         return;
@@ -671,7 +666,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             !(ped->field_474 & 0x20000))
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, 100.0f);
         this->field_39 = 1;
-        RotateTorsoForArm(&p->m_member50c, 0, lv);
+        p->m_member50c.RotateTorsoForArm((CVector*)lv);
         DraftUseGunTail(this, p);
         return;
     }

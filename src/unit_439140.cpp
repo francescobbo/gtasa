@@ -27,6 +27,10 @@
 #include "BaseModelInfo.h"
 #include <math.h>
 #include "Task.h"
+#include "unit_586ad0.h"
+#include "Streaming.h"
+#include "unit_623985.h"
+#include "unit_7587d0.h"
 void Func_43b630();    // 0x43b630
 void Func_43bb10();    // 0x43bb10
 void Func_43c4e0();    // 0x43c4e0 (no arguments: cdecl, never reads [ebp+8])
@@ -670,7 +674,6 @@ unsigned gCheatHashes_914448[0x5c] = {0xde4b237d, 0xb22a28d1, 0x5a783fae, 0xeecc
 extern char gCheated;                                       // 0x9e0cb4
 unsigned GetUppercaseKey(const char* s);                    // 0x54d060
 extern CText gText;                                         // 0x949960
-void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 void IncrementStat_572cd0(unsigned short stat, float v);     // 0x572cd0
 // keys pressed this frame go to the front of the cheat string; every suffix (6 keys or more) of it is
 // hashed against the cheat list: a hit shows CHEAT1 / CHEAT8, counts the stat 0x89 and runs (or toggles)
@@ -842,12 +845,12 @@ void RequestModel_408b00(int, int);    // 0x408b00
 void SetPedSlots(int* models); // 0x40ce10
 
 void ResortCarLists();    // 0x40bc10
-void LoadAllRequestedModels_40fc00(int); // 0x40fc00
 
 // 0x43c3d0
 void Func_43c3d0() {
-    struct {
+    union {
         int v;
+        bool b; // the same zero register as the bool argument of 0x40fc00 (an int converted would be tested)
     } zero = {}; // sic: zero kept in a register, see matching-patterns
     gCheatActive[44] = gCheatActive[44] == (char)zero.v;
     if (gCheatActive[44] != (char)zero.v) {
@@ -874,7 +877,7 @@ void Func_43c3d0() {
             gCheatActive[33] = 1;
         }
         RequestModel_408b00(0x153, 2);
-        LoadAllRequestedModels_40fc00(zero.v);
+        LoadAllRequestedModels_40fc00(zero.b);
         ((CPed*)FindPlayerPed(-1))->GiveWeapon(8, zero.v, 1);
         ((CPed*)FindPlayerPed(-1))->SetCurrentWeapon(8);
         return;
@@ -933,9 +936,7 @@ void Func_43c4e0() {
 
 void SetModelIsDeletable_40a060(int);    // 0x40a060
 void ResortCarLists();              // 0x40bc10
-unsigned int GetPedTypeBit(int);   // 0x6251d0
-void SetPedRelationship(int, int, int); // 0x625890
-void ForceWeatherNow(int);           // 0x75cb50
+int GetPedTypeBit(int a0);   // 0x6251d0
 
 // 0x43a880
 void Func_43a880(char key) {

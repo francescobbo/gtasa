@@ -655,7 +655,7 @@ void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(int pedType,
 }
 
 // 0x46a070
-bool FindChunk() { return true; }
+bool FindChunk(void* stream, const char* name) { return true; }
 
 extern char gFadeInAfterMission; // 0xabb8f7
 // the mission's pending fade-in (0xabb8f7): a 0.5 s fade in unless player 0's state is 1 or 2, and pad bit 5
@@ -707,8 +707,8 @@ static CVehicle* GetVehicle_46a(int h) {
 static CVector* EntityPos_46a(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
-bool HasCollisionLoaded(CVector* pos, int area); // 0x41baa0
-bool HasIplLoaded(CVector* pos, int area);       // 0x4056f0
+bool HasCollisionLoaded(float* pos, int area); // 0x41baa0 (unit_41b0e0.cpp)
+bool HasIplLoaded(float* pos, int area);       // 0x4056f0 (IplStore.cpp)
 template <class P>
 static char* PoolAt_46a3(P* p, int h, int size) {
     int i = h >> 8;
@@ -743,7 +743,7 @@ void CMissionCleanup::CheckCollisionLoaded() {
         CPhysical* ent = e;
         if (!e || !(ent->m_flags & 0x40000))
             continue;
-        if (!HasCollisionLoaded(EntityPos_46a(ent), ent->m_areaCode) || !HasIplLoaded(EntityPos_46a(ent), ent->m_areaCode))
+        if (!HasCollisionLoaded(&EntityPos_46a(ent)->x, ent->m_areaCode) || !HasIplLoaded(&EntityPos_46a(ent)->x, ent->m_areaCode))
             continue;
         ent->m_flags &= 0xfffbffff;
         if (!ent->IsStaticOrWaitingForCollision())
@@ -1028,7 +1028,7 @@ void CStuckCarCheck::RemoveCarFromCheck(int handle) {
 extern char g_bfcdb8;                                                                                                   // 0xbfcdb8
 extern char gCamMat[72];                                                                                                 // 0xbfce94
 extern char gCamMatrix2[192];                                                                                                 // 0xbfcedc
-void Func_5825a0(CVector* minPos, CVector* maxPos, short* outCount, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
+void Func_5825a0(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x5825a0 (World.cpp)
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                                              // 0x4367a0
 
 // 0x468960
@@ -1108,15 +1108,14 @@ CRunningScript* StartNewScriptAtIndex_469d10(char* ip, unsigned short index) {
     return s;
 }
 
-bool __stdcall IsCarUpsideDown(CVehicle* v); // 0x468750
 // 0x46a650
 bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
     ObjectPool<CVehiclePoolSlot>* p = gVehiclePool;
     int i = handle >> 8;
     if ((char)p->GetFlagsByte(i) == (char)handle)
-        return IsCarUpsideDown(&p->objects[i]);
+        return CUpsideDownCarCheck::IsCarUpsideDown((CVehicle*)&p->objects[i]);
     else
-        return IsCarUpsideDown(0);
+        return CUpsideDownCarCheck::IsCarUpsideDown(0);
 }
 
 // 0x46aad0

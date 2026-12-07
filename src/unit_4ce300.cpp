@@ -30,20 +30,19 @@
 #include "rw_api.h"
 #include "RpHAnimHierarchy.h"
 #include "RwMatrixWeights.h"
-void CompareName(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
 void AddTxdRef(int);                   // 0x766060
 int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
-void GetFirstAtomic(int);                 // 0x761690
+void* GetFirstAtomic(void* clump);                // 0x761690
 void* GetAnimHierarchyFromClump(void* clump);        // 0x761960
+
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x766fb0
 
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
 int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
-int SetupMatFxAtomic(RpAtomic* atomic);             // 0x5f18f0
-int SetupMatFxAtomic(RpAtomic* atomic, int unused); // 0x5f18f0
+RpAtomic* SetupMatFxAtomic(RpAtomic* atomic, void* data); // 0x5f18f0 (an RpClumpForAllAtomics callback: callers push 2 args)
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 unsigned HashKeyUpper(const char* s); // 0x54d090
 // the day/night twin (name with _nt <-> _dy): links this one to it and returns its time info
@@ -92,14 +91,14 @@ void CDamageAtomicModelInfo::SetDamagedAtomic(RpAtomic* atomic) {
 }
 
 // 0x4cee00
-void Func_4cee00(int a0) { GetFirstAtomic(a0); }
+void* Func_4cee00(void* clump) { return GetFirstAtomic(clump); }
 
 // 0x4cee10
 void Func_4cee10(RwObject* a0) { GetAnimHierarchyFromClump(a0); }
 
 // CClumpModelInfo init: base init, no anim file (+0x20)
 // 0x4cee50
-void Func_4cee50(int a0) { CompareName(a0); }
+int Func_4cee50(const char* a, const char* b) { return _stricmp(a, b); }
 
 // 0x4cee70
 void CClumpModelInfo::Init() {
@@ -531,11 +530,11 @@ found:
 
 // model id by name into *id (0 when there is no such model)
 // 0x4cfa50
-void GetModelId_4cfa50(const char* name, short* id) {
+void GetModelId_4cfa50(const char* name, unsigned short* id) {
     int i = 0;
     GetModelInfoByName(name, &i);
     if (id)
-        *id = (short)i;
+        *id = (unsigned short)i;
 }
 
 // vehicle upgrade part flags (+0x12) from the model name prefix: 0x8000 | slot << 10 for parts, and
@@ -627,7 +626,7 @@ RpAtomic* SetAtomicHierarchyCB_4cef30(RpAtomic* atomic, void* h) {
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                                       // 0x7616f0
 void* GetFirstAtomic(void* clump);                                         // 0x761690
 void* GetAnimHierarchyFromClump(void* clump);                              // 0x761960
-void SetClumpModelInfo(RpClump* clump, void* mi);                                  // 0x767fb0
+void SetClumpModelInfo(RpClump* clump, CBaseModelInfo* mi);                               // 0x767fb0
 RpAtomic* Func_4cef70(RpAtomic* a0, void* a1);                                 // 0x4cef70
 // takes the clump: 2d effect count follows its effect atomic, model info / txd / anim block refs,
 // atomic setup; skinned peds get one hierarchy (bounding sphere * 1.2, bone weights normalised)
@@ -675,6 +674,8 @@ void CClumpModelInfo::SetClump(RpClump* clumpArg) {
 }
 
 const char* GetFrameNodeName(void* frame);                                      // 0x763c00
+
+
 // searches the frame tree (frames without an id yet) for the frame named data[0], stored in data[1]
 // 0x4cf350
 RwFrame* FindFrameByNameCB(RwFrame* frame, void* data) {
@@ -889,7 +890,7 @@ RwFrame* GetFrameById(void* clump, int id) {
 }
 
 // 0x4cf460
-void* GetFrameFromName(char* clump, const char* name) {
+void* GetFrameFromName(void* clump, const char* name) {
     void* d[2] = {(void*)name, 0};
     RwFrameForAllChildren(((RpClump*)clump)->object.parent, FindFrameByNameAnyCB_4cf300, d);
     return d[1];

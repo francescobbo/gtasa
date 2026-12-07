@@ -785,7 +785,6 @@ void CBoat::SetModelIndex(int param_2) {
 // stores are in the original's order, the float maths and the branch details are approximate.
 extern float gTimeStep;  // 0xc0fd50
 
-float __CIsqrt(float x); // 0x853d40
 
 // 0x6f2270
 void CBoat::PreRender() {
@@ -799,7 +798,7 @@ void CBoat::PreRender() {
     // speed-like ramp of +0x5a4, wrapped into [0, 1) (branch shape approximate)
     float ramp = (this->m_EngineSpeed * 2.0f) / (float)0.39269909262657166;
     if (1.0f < ramp) ramp = ramp - 1.0f;
-    (void)__CIsqrt(ramp * (float)255.0);
+    (void)ramp; // the original's __CIsqrt here takes the speed magnitude, not this ramp (draft)
 
     // slot list at +0x5b0: each non-null entry gets a 0x715b80 update (argument mapping approximate)
     for (int slot = 8; slot < 10; slot++) {
@@ -811,7 +810,7 @@ void CBoat::PreRender() {
     // 0x5b20b0 / 0x5b1e00) is not written yet: unwritten branches are left out of this draft
 
     float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
-    m_BoatDoor.Process(this, &field_610, &field_61c, local44);
+    m_BoatDoor.Process((CAutomobile*)this, &field_610, &field_61c, (CVector*)local44);
     ((CVehicle*)this)->DoBoatSplashes(this->m_fContactSurfaceBrightness);
 }
 
@@ -898,7 +897,7 @@ void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 const CVector* FindMapPlayerPosition(int player); // 0x560fe0
 float Func_56f8c0();                        // 0x56f8c0
 unsigned Func_41cbe0();                     // 0x41cbe0
-void* GetEventGlobalGroup();                // 0x4b31c0
+class CEventGlobalGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 // 0x6f2860
 void CBoat::ProcessControl() {
@@ -1108,22 +1107,14 @@ void CBoat::ProcessControl() {
 // stores follow the original's order; the SEH frame, the x87 branch details and the pushed
 // argument blocks of the 0x769940 / 0x4408d0 calls are approximate.
 extern float gWakeLifetime;
-extern float g_94a620;
-extern float g_8b3cd4;
-extern float g_8bc5c0;
-extern float g_8bc634;
-extern float g_8bc630;
-extern float g_8bccdc;
-extern float g_8bccd8;
-extern float g_8a30e4;
-extern int g_c0fd74;
+float g_94a620 = 2.0f; // 0x94a620 (before gWakeLifetime 0x94a624, defined here)
 
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 void d6c_766980(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
-void AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
+bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int time, unsigned char makeSound, float camShake,
+                  char invisible); // 0x769940
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                                                     // 0x766fb0
 RwObject* Func_6f0fa0(RwObject* param_1, void* param_2);                                                                   // 0x6f0fa0 (callback)
-void* Func_5b90b0(unsigned size);                                                                              // 0x5b90b0 (object pool new)
 
 // the position block of a vehicle-like object: its frame's +0x30 when it has one, else own +4
 static CVector* Pos_6f3290(CPlaceable* p) {
@@ -1149,7 +1140,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     ((CVehicle*)this)->ChangeLawEnforcerState(0);
 
     P = PosOf_6f3(this);
-    AddExplosion(this, damager, 6, P->x, P->y, P->z, 0, 1, -1.0f, noEffect);
+    AddExplosion(this, damager, 6, *P, 0, 1, -1.0f, noEffect);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
     RwFrame* h = m_BoatNodes[1];
@@ -1158,9 +1149,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     RwFrameForAllObjects(h, Func_6f0fa0, &out);
     if (out == 0) return;
 
-    CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
-    CObject* obj = 0;
-    if (mem) obj = ::new ((void*)mem) CObject();
+    CObject* obj = new CObject();
     if (!obj) return;
 
     obj->SetModelIndexNoCreate(0x17b);
@@ -1177,14 +1166,14 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     obj->m_mass = 10.0f;
     obj->m_flags |= 0x80000;
     obj->m_turnMass = 25.0f;
-    obj->m_airResistance = g_8b3cd4;
+    obj->m_airResistance = 0.99f;
     obj->m_elasticity = 0.1f;
-    obj->m_buoyancyConstant = g_8bc5c0;
+    obj->m_buoyancyConstant = 0.10666668f;
     gNumTempObjects++;
     obj->m_objectType = 3;
     obj->SetIsStatic(0);
     obj->m_objectFlags &= 0xfffffffeu;
-    obj->m_removalTime = g_c0fd74 + 0x4e20;
+    obj->m_removalTime = gTimeMs + 0x4e20;
     obj->m_moveSpeed[0] = m_moveSpeed[0];
     obj->m_moveSpeed[1] = m_moveSpeed[1];
     obj->m_moveSpeed[2] = m_moveSpeed[2];
@@ -1223,7 +1212,7 @@ void CBoat::AddWakePoint(float a0, float a1, float a2) {
     float A = this->m_vecMoveSpeed.y;
     float B = this->m_vecMoveSpeed.x;
     float C = this->m_vecMoveSpeed.z;
-    float len = __CIsqrt(A * A + B * B + C * C);
+    float len = (float)sqrt((double)(A * A + B * B + C * C));
     unsigned char bl = (unsigned char)(int)(len * 100.0);
 
     if (this->m_WakePtCounters[0] <= 0.0f) {
@@ -1290,7 +1279,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     field_61c.y = 0.0f;
     field_61c.z = 0.0f;
     this->m_PadNum = 0;
-    this->m_NextTalkTimer = g_c0fd74;
+    this->m_NextTalkTimer = gTimeMs;
     CVehicle::SetModelIndex(model);
     for (int i = 0; i < 12; i++) m_BoatNodes[i] = 0;
 
@@ -1320,7 +1309,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_fRawSteerAngle = 0.0f;
     this->m_CurrentField = 0;
     this->m_NumWakeCoords = 0;
-    this->m_PrevVolume = g_8a30e4;
+    this->m_PrevVolume = 7.0f;
     this->m_TimeOfLastParticle = 0;
     this->m_pKiller = 0;
     this->m_LockedHeading = -9999.99f;
@@ -1331,13 +1320,13 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
 
     float pending;
     if ((unsigned short)this->m_modelIndex == 0x1e4) {
-        this->m_BoatDoor.m_openAngle = g_8bc634;
+        this->m_BoatDoor.m_openAngle = 0.31415927f;
         this->m_BoatDoor.m_dirn = 4;
-        pending = g_8bc630;
+        pending = -0.31415927f;
     } else {
-        this->m_BoatDoor.m_openAngle = g_8bccdc;
+        this->m_BoatDoor.m_openAngle = 0.62831855f;
         this->m_BoatDoor.m_dirn = 3;
-        pending = g_8bccd8;
+        pending = -0.62831855f;
     }
     this->m_BoatDoor.m_closedAngle = pending;
 

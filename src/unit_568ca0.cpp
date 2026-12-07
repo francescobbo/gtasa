@@ -38,6 +38,10 @@
 #include "RwCamera.h"
 #include "ColourSet_577.h"
 #include "StaticObjects.h"
+#include "Sector.h"
+#include "VisibilityPlugins.h"
+#include "unit_586ad0.h"
+#include "unit_568ca0.h"
 #include "RGBA.h"
 #include "Timer.h"
 #include "Sector.h"
@@ -459,7 +463,7 @@ bool CCutsceneObject::SetupLighting() {
 }
 
 bool AddToRenderList(CEntity* e, float a); // 0x768c10
-void* GetSector(int x, int y);             // 0x407410 (two lists)
+CSector* GetSector(int x, int y);          // 0x407410 (two lists; Streaming.cpp)
 CEntity* gListA[1008]; // 0xc07b40
 int gNumListA; // 0xc0779c
 CEntity* gListB[1000]; // 0xc08b00
@@ -494,12 +498,12 @@ void Func_5694f0(CEntity* e, float a) {
 __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
     char* rep = ((char(*)[12])&gRepeatSectors)[(y & 0xf) * 0x10 + (x & 0xf)];
     if (x >= 0 && y >= 0 && x < 120 && y < 120) {
-        char* sector = (char*)GetSector(x, y);
+        CSector* sector = GetSector(x, y);
         gColPluginBuf.ptrs[2] = rep;
-        gColPluginBuf.ptrs[0] = sector;
+        gColPluginBuf.ptrs[0] = &sector->buildings;
         gColPluginBuf.ptrs[3] = rep + 4;
         gColPluginBuf.ptrs[1] = rep + 8;
-        gColPluginBuf.ptrs[4] = sector + 4;
+        gColPluginBuf.ptrs[4] = &sector->dummies;
         return;
     }
     gColPluginBuf.ptrs[2] = rep;
@@ -664,7 +668,6 @@ void Func_569a80() {
 
 // ---- the main entity render pass (slice3 round 3)
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
-bool Func_768410(CEntity* e, float d); // 0x768410
 extern unsigned char gActiveCam;  // 0xbfc4a1
 float gF_940158 = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
 CVector gStreamPos; // 0xc09aac
@@ -1407,7 +1410,7 @@ void Func_56bb20(RwMatrix* m, int flags) {
 
 // the same for a point and heading (a matrix looking down 90 degrees, turned by the heading)
 // 0x56be00
-void Func_56be00(CVector* pos, float heading) {
+void Func_56be00(CVector* pos, float heading, int unused) { // unused: every caller pushes a third int (0x20)
     float m[16];
     m[0] = 1.0f;
     m[1] = 0.0f;
@@ -1568,8 +1571,8 @@ void Func_56cdc0() {
 }
 
 // 0x56d120
-int SetupChain(intptr_t id, unsigned char type, CVector pos, char timed, unsigned char count,
-               unsigned char flag, CEntity* attached, int timeOffset) {
+int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count,
+               unsigned char flag, CEntity* attached, int timeOffset) { // type: 0x70ddb0 pushes a dword; only the low byte is read
     int i;
     for (i = 0; i < 8; i++) {
         if (gChains[i].type && gChains[i].id == id) {
@@ -1872,7 +1875,7 @@ void CChain::Func_56da80() {
                 }
             }
             if (c->held) {
-                c->object->m_matrix->Func_5b1e10(c->held->m_matrix);
+                c->object->m_matrix->CMatrix::operator=(*c->held->m_matrix);
                 *Speed_56d(c->object) = *Speed_56d(c->held);
                 CVector up;
                 up.x = 0;
@@ -2169,7 +2172,6 @@ float g_94083c = -99.0f; // 0x94083c
 float g_940838 = -99.0f; // 0x940838
 char Func_594c10();                                                                           // 0x594c10
 extern CText gText;                                                                           // 0x949960
-void SetHelpMessage(const char* text, int, int, int);                                         // 0x594cb0
 char g_940296 = 1; // 0x940296
 extern char g_bd6f3e;                                                                         // 0xbd6f3e
 extern char g_c3647b;                                                                         // 0xc3647b

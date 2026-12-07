@@ -31,3 +31,8 @@ struct CWaterFileVertex {
 };
 extern CRGBA gWaterColour_723;   // 0xcbd800 (time-cycle water colour, bytes r, g, b, a)
 extern CRGBA gWaterColour_cbbffc; // 0xcbbffc (copy of it; the colour of the mode-1 vertices)
+struct CVector;
+struct CPlantSurfProp;
+// the water level at (x, y) with the waves; without `waves`, a level more than 3 above z counts as none
+bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
+CPlantSurfProp* GetSurfaceEntry(unsigned short surface); // 0x729660 the plant properties of a surface (0 past 0xb2)

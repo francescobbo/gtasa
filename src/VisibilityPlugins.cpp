@@ -135,8 +135,8 @@ CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic) {
 
 // sets atomic flags
 // 0x766920
-void SetUpgradeAtomicFlags(RpAtomic* atomic, short flags) {
-    RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags = flags;
+void SetUpgradeAtomicFlags(RpAtomic* atomic, unsigned flags) { // unsigned: 0x70d9c0 passes a dword (and eax,-4; push); the low word is stored
+    RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags = (short)flags;
 }
 
 // 0x766940
@@ -894,20 +894,19 @@ float Func_767400(CVector* a) {
     return dx * dx + dy * dy + dz * dz;
 }
 
-void operator_delete_arr(void* p); // 0x8533b5 (operator delete[])
 
 
 // Draft: frees the buffer at +0x50 and clears the pointer.
 // 0x7674b0
 void __fastcall Func_7674b0(BufferOwner* obj) {
-    operator_delete_arr(obj->field_50);
+    operator delete[](obj->field_50);
     obj->field_50 = 0;
 }
 
 // Draft: frees the buffer at +0x30 and clears the pointer.
 // 0x7674d0
 void __fastcall Func_7674d0(BufferOwner* obj) {
-    operator_delete_arr(obj->field_30);
+    operator delete[](obj->field_30);
     obj->field_30 = 0;
 }
 

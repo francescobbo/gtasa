@@ -39,8 +39,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x7
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
 int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
-int SetupMatFxAtomic(RpAtomic* atomic);             // 0x5f18f0
-int SetupMatFxAtomic(RpAtomic* atomic, int unused); // 0x5f18f0
+RpAtomic* SetupMatFxAtomic(RpAtomic* atomic, void* data); // 0x5f18f0 (an RpClumpForAllAtomics callback: callers push 2 args)
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
 // graffiti-tag models (flags 0x3000) get their tag setup
@@ -61,7 +60,8 @@ void CAtomicModelInfo::SetAtomic(RpAtomic* atomicArg) {
     if (IsBuildingAtomic(a))
         SetupBuildingAtomic(a);
     else if (IsMatFxAtomic(a))
-        SetupMatFxAtomic(a);
+        SetupMatFxAtomic(a, 0);
+
     unsigned short f = m_nFlags;
     if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
         SetupTagAtomic(a);

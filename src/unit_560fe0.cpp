@@ -43,6 +43,8 @@
 #include "PedAttractor.h"
 #include "PoolClasses.h"
 #include "StreamingInfo_407.h"
+#include "unit_568ca0.h"
+#include "unit_586ad0.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
@@ -95,10 +97,8 @@ extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hou
 char g_c017fc; // 0xc017fc
 unsigned char g_c017fd; // 0xc017fd
 extern CText gText;                                   // 0x949960
-void SetHelpMessage(const char* text, int, int, int); // 0x594cb0
 float Func_56f540(unsigned short a0);                // 0x56f540
 void DecrementStat(int stat, float v);                // 0x570810
-void DisplayStatUpdate(int how, int stat, float v);   // 0x572370
 // once per hour change while the player walks free: a counter (+0x144); past 48 it burns fat (stat 0x15)
 // or muscle (0x17), else health (ped +0x540), with a one-time "NOTEAT" message
 // 0x561310
@@ -1393,14 +1393,13 @@ CObject* GetObject(int handle) {
 }
 
 bool Func_76cd00(CObject* obj);      // 0x76cd00
-void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new (pool slot)
 void WorldRemove(class CEntity* e);        // 0x57c480
 void WorldAdd(class CEntity* e);           // 0x57c410
 
 // 0x565280
 // Draft-faithful: a non-free slot in state 3 is deleted; otherwise it is moved into a fresh
 // object of the same model (the copy keeps 0x19c bytes), and the old slot is deleted.
-void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
+void MakeSureSlotInObjectPoolIsEmpty(int slot) {
     if (gObjectPool->flags[slot].free)
         return;
     CObject* obj = &gObjectPool->objects[slot];
@@ -1411,8 +1410,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     }
     if (Func_76cd00(obj))
         return;
-    CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
-    CObject* dst = mem ? ::new ((void*)mem) CObject(obj->m_modelIndex, false) : 0;
+    CObject* dst = new CObject(obj->m_modelIndex, false);
     WorldRemove((CEntity*)(obj));
     memcpy(((void*)dst), obj, sizeof(CCutsceneObject)); // the whole pool slot: slots are 0x19c, the size of the largest CObject subclass (CCutsceneObject), though dst is built as a 0x17c CObject
     WorldAdd((CEntity*)dst);

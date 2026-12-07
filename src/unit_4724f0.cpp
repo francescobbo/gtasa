@@ -19,6 +19,9 @@
 #include "PedGroup.h"
 #include "TheScriptsData.h"
 #include "Task.h"
+#include "Glass.h"
+#include "unit_623985.h"
+#include "unit_43c620.h"
 #include "MissionCleanup.h"
 #include "PatrolRoute.h"
 #include "BreakManager.h"
@@ -155,7 +158,6 @@ void ProcessWaitingForScriptBrain() {
 }
 
 int GetPedTypeBit(int pedType);                              // 0x6251d0
-void SetPedRelationship(int how, int pedType, int otherBit); // 0x625890
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);             // 0x5bc1d0 rebuilds the player clump from its clothes
 void Func_462c70();                                          // 0x462c70
 int Func_586840(const char* name, int type);                 // 0x586840 navigation zone index by name (type 2), -1
@@ -165,7 +167,6 @@ CDecisionMakers* GetDecisionMakers();                        // 0x46d320
 CPS2Keyboard g_c019a8_lb8; // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
 void Func_43cde0_lb8(CPed* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
-bool IsConversationAtNode(const char* name, CPed* ped); // 0x43d630
 void Func_4a1850_lb8(const char* name); // 0x4a1850
 void Func_4a1b80(char* name);           // 0x4a1b80
 extern int g_b12038;                // 0xb12038
@@ -173,10 +174,9 @@ extern int g_b11b60[300];                  // 0xb11b60
 int Func_4a0cd0(int key);               // 0x4a0cd0
 void Func_45f2b0(CVehiclePoolSlot* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
-                  bool objects, bool dummies);                              // 0x582770
+CEntity* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
+                     bool objects, bool dummies);                           // 0x582770 (World.cpp)
 bool IsGlassModel(CEntity* e);                                       // 0x46f6c0
-void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
 int Func_6758b0(CVehicle* veh, int i);                                      // 0x6758b0
 void Func_407fb0(char a0); // 0x407fb0
 void AddToListA_4705e0(int value); // 0x4705e0
@@ -185,10 +185,8 @@ int Func_46f730();                 // 0x46f730
 // commands 1800-1899; written lazily: a command not written yet stops at its original case label
 // part 2 of commands 1800-1899 (0x734 .. 0x76b)
 bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
-void Func_6253b0(int a, int b, int c);                     // 0x6253b0
 extern const int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
-void* GetAnimation(const char* name, void* block);                        // 0x4de4f0
 bool Func_4e0670(RwObject* clump);                                                // 0x4e0670
 void InitClumpAnimData(RwObject* clump);                                          // 0x4e0da0
 extern unsigned short gScriptRectIndex;                                     // 0xabc4cc
@@ -474,7 +472,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int time = gScriptParams[2].iParam;
             void* t = CTask::operator new(0x3c);
             if (t)
-                ::new (t) CTaskSimpleGunControl((CEntity*)target, 0, 0, 3, 1, time);
+                ::new (t) CTaskSimpleGunControl((CEntity*)target, (CVector*)0, (CVector*)0, (unsigned char)3, (short)1, time);
             GivePedScriptedTask(h, t, command);
             return 0;
         }
@@ -531,7 +529,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             ReadTextLabel(block, 0x10);
             CollectParameters(3);
             float speed = gScriptParams[0].fParam;
-            CAnimBlendHierarchy* hier = (CAnimBlendHierarchy*)GetAnimation(name, CAnimManager::GetAnimationBlock(block));
+            CAnimBlendHierarchy* hier = CAnimManager::GetAnimation(name, CAnimManager::GetAnimationBlock(block));
             int flags = 0;
             if (gScriptParams[1].iParam)
                 flags = 2;
@@ -678,7 +676,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int model = gScriptParams[4].iParam;
             if (model < 0)
                 model = gUsedObjects[-model].nModelIndex;
-            CEntity* e = (CEntity*)Func_582770(model, &pos, rad, false, false, false, false, true, true);
+            CEntity* e = Func_582770(model, &pos, rad, false, false, false, false, true, true);
             char r = 0;
             if (e && ((char)e->m_typeStatus & 7) == 4) {
                 if ((((CObject*)e)->m_objectFlags & 0x400) && gScriptParams[5].iParam)
@@ -707,7 +705,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 float* p = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
                 CVector zero = {0.0f, 0.0f, 0.0f};
                 CVector pos = {p[0], p[1], p[2]};
-                Func_739910((CEntity*)e, 99999.9f, zero, pos, 0);
+                Func_739910((CObject*)e, 99999.9f, zero, pos, 0);
                 e->m_objectFlags |= 0x400;
                 return 0;
             }

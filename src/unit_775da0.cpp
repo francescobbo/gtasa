@@ -96,7 +96,7 @@ void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, fl
 float Min(float a, float b);                                                                             // 0x404350 (the smaller)
 int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000 (two players)
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                                             // 0x7771e0
-void* FindTarget(float sx, float sy, float range, CVector pos, int a, int b);                 // 0x7715e0
+CPed* Func_7715e0(float sx, float sy, float radius, CVector pos, float* outX, float* outY); // 0x7715e0 (FindTarget; unit_768cb0.cpp; pos by value: this caller copies a CVector)
 // 0x775f00
 unsigned char Func_775f00(int index) {
     int v = (int)gCrossHair[index].m_IsLockedOn;
@@ -336,7 +336,7 @@ void RenderWeaponEffects() {
             CWeaponInfo* info = GetWeaponInfo_7771e0(type, who->GetCurrentWeaponSkill());
             CVector* wp = EntityPos_776(who);
             float range = info->range;
-            target = (CPlaceable*)FindTarget(cross[0], cross[1], range + range, *wp, 0, 0);
+            target = (CPlaceable*)Func_7715e0(cross[0], cross[1], range + range, *wp, 0, 0);
         }
         if ((void*)target != gLockTarget_d162d4) {
             gLockTarget_d162d4 = (void*)target;

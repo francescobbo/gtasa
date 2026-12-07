@@ -253,9 +253,9 @@ float* CRect::Func_568ab0(float* out) {
     double fh = top - bottom;
     if (fh < 0)
         fh = -fh;
-    out[0] = (float)(DraftCall_00853e0c() % w) + left;
+    out[0] = (float)(rand() % w) + left;
     int h = (int)fh;
-    out[1] = (float)(DraftCall_00853e0c() % h) + bottom;
+    out[1] = (float)(rand() % h) + bottom;
     return out;
 }
 
@@ -311,9 +311,9 @@ float* CBox::Func_568be0(float* out) {
     int iy = (int)(max.y - min.y < 0 ? min.y - max.y : max.y - min.y);
     double fz = max.z - min.z;
     int iz = (int)(fz < 0 ? -fz : fz);
-    out[0] = (float)(DraftCall_00853e0c() % ix) + min.x;
-    out[1] = (float)(DraftCall_00853e0c() % iy) + min.y;
-    out[2] = (float)(DraftCall_00853e0c() % iz) + min.z;
+    out[0] = (float)(rand() % ix) + min.x;
+    out[1] = (float)(rand() % iy) + min.y;
+    out[2] = (float)(rand() % iz) + min.z;
     return out;
 }
 

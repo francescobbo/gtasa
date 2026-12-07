@@ -319,6 +319,10 @@ void CSprite2d::Delete() {
     }
 }
 
+// The destructor: the same code as Delete, and the original's linker folded the two (both at 0x757d70);
+// no address of its own here (0x757d70 is Delete's annotation).
+CSprite2d::~CSprite2d() { Delete(); }
+
 // 0x757d90
 void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3) {

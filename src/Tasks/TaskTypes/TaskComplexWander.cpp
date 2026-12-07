@@ -1,5 +1,6 @@
 // units.txt rows 0x693530-0x693738 (CTaskComplexWander and trivial overrides) and 0x6939c0-0x69fea9: one original object
 // (0x69d210 inlines ~CTaskComplexWander 0x693530). Class names from RTTI; slot names are placeholders.
+#include "World.h"
 #include "Ped.h"
 #include <float.h>
 #include "Maths.h"
@@ -115,7 +116,7 @@ void CTaskComplexWander::UpdatePathNodes(CPed* p, unsigned char dir, int* prevNo
     *prevNode = *curNode;
     *(unsigned short*)curNode = 0xffff;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    gPaths.FindNextNodeWandering(1, *pos, prevNode, curNode, dir, outDir);
+    gPaths.FindNextNodeWandering(1, *pos, (unsigned*)prevNode, (unsigned*)curNode, dir, (char*)outDir);
 }
 
 // 0x693540
@@ -171,7 +172,6 @@ extern float gTimeStep;                                        // 0xc0fd50
 bool Func_6776b0(CVehicle* veh, CPed* ped);                    // 0x6776b0
 void Func_4680f0(CPointRoute*);                              // 0x4680f0
 void Func_468190(CNodeRoute*);                              // 0x468190
-bool FindSphereDetour(int, int, int*, int*, int*, int*); // 0x60d670
 // ---- AvoidOtherPedWhileWandering
 bool FindSphereDetour(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out); // 0x60d670
 bool Func_6399d0(CTask* t);                                                                                      // 0x6399d0 type 900 or 926
@@ -457,7 +457,7 @@ CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity() {
 }
 
 // 0x694580
-bool CWanderAvoidanceState::Func_694580(int a0, int a1) { return FindSphereDetour(a0, a1, &field_14, &field_20, &field_38, &field_2c); }
+bool CWanderAvoidanceState::Func_694580(CEntity* e, CColSphere* s) { return FindSphereDetour(e, s, &field_14, &field_20, &field_38, &field_2c); }
 
 // the ped's active task, when of this task's kind, gets +0x34 = now + 100 s
 // two ordinary, non-gang (types 7..16), non-player peds that respect / like each other
@@ -775,8 +775,6 @@ bool CTaskComplexUseEntryExit::Func_695c70(CPed* a, int b, CEvent* c) {
     return false;
 }
 
-void WorldRemove(CPed* e);  // 0x57c480
-void WorldAdd(CPed* e);     // 0x57c410
 // 0x695ca0
 void CTaskComplexUseEntryExit::Func_695ca0(CPed* ped) {
     CEntryExit* s = exit;
@@ -926,14 +924,13 @@ bool CTaskComplexInvestigateDisturbance::MakeAbortable(CPed* a, int b, CEvent* c
 
 // The probe's type (0x3e or 0x3f) picks a reaction line, then the task turns to the disturbance
 // (entity if set, else the coord) and may warn the ped when it is behind it.
-int DraftCall_00853e0c();           // 0x853e0c
 // 0x6961b0
 CTask* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed* p) {
     if (CEvent* probe = p->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent()) {
         int type = probe->GetEventType();
         if (type == 0x3e || type == 0x3f) {
             int say = (type == 0x3e) ? 0xca : 0xcb;
-            if (!(0.20000000298023224 <= (float)DraftCall_00853e0c() / 32767.0))
+            if (!(0.20000000298023224 <= (float)rand() / 32767.0))
                 say = 0xcc;
             p->Say(say, 0, 1.0f, 0, 0, 0);
         }
@@ -4062,7 +4059,7 @@ CTask* Func_69eee0(int type) {
         default: {
             m = CTask::operator new(sizeof(CTaskComplexWanderStandard));
             if (!m) return 0;
-            float f = (float)(unsigned short)DraftCall_00853e0c() * 0.000030517578125 * 8.0;
+            float f = (float)(unsigned short)rand() * 0.000030517578125 * 8.0;
             return (CTask*)::new (m) CTaskComplexWanderStandard(4, (unsigned char)((int)(f + 0.5f) & 0xff) /* ROUND, f >= 0 */, true);
         }
     }

@@ -17,6 +17,7 @@
 #include "PlayerPed.h"
 #include "Wanted.h"
 #include "Object.h"
+#include "unit_440b90.h"
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
 extern unsigned char gPlayerIndex; // 0xc100bc: current player index
@@ -61,7 +62,7 @@ void CPlaceable::SetMatrix_560620(CMatrix* m) {
         }
         AllocateMatrix();
     }
-    m_matrix->Func_5b1e10(m);
+    m_matrix->CMatrix::operator=(*m);
 }
 
 // QueryPerformanceCounter, returned as a 64-bit value.
@@ -297,12 +298,11 @@ CVector* FindPlayerCoors_560f20(int player) {
     return PositionOf((CPlaceable*)gPlayerInfos[player].m_ped);
 }
 
-void TransformEntryExitPosition(float* pos); // 0x441c00
 
 // 0x5610d0
 float* Func_5610d0(float* out, int player) {
     *(CVector*)out = *FindPlayerCoors_560f20(player);
-    TransformEntryExitPosition(out);
+    TransformEntryExitPosition((CVector*)out);
     return out;
 }
 

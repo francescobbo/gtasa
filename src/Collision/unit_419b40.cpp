@@ -29,7 +29,6 @@ void* ColPluginDestructCB(void* obj, RwInt32, RwInt32);                         
 void* ColPluginCopy(void* dst, const void* src, RwInt32, RwInt32);                   // 0x419b50
 RwInt32 Func_419cf0(const void* obj, RwInt32 offset, RwInt32 size);                  // 0x419cf0 (the stream size callback)
 int gPlugin_9e0544; // 0x9e0544
-void ColDataFreePlanes_414ab0(CColData* d);                                          // (unit_40ff50.cpp)
 
 // collision plugin: constructor / destructor / copy do nothing (0x419d00 registers 0x419b60 as the destructor and
 // 0x419b50 as the copy: the RpClumpRegisterPlugin argument order)
@@ -70,6 +69,10 @@ RwStream* ReadColPlugin(RwStream* s, RwInt32 len, void*, RwInt32, RwInt32) {
 // 0x419ce0
 RwStream* ColPluginStreamWriteCB(RwStream* stream, RwInt32, const void*, RwInt32, RwInt32) { return stream; }
 
+// the stream size callback: -1
+// 0x419cf0
+RwInt32 Func_419cf0(const void* obj, RwInt32 offset, RwInt32 size) { return -1; }
+
 // 0x419d00
 bool Func_419d00() {
     gPlugin_9e0544 = RpClumpRegisterPlugin(0, 0x253f2fa, ColPluginConstructCB_419b40, ColPluginDestructCB, ColPluginCopy);
@@ -79,7 +82,6 @@ bool Func_419d00() {
 
 // Allocates a collision model's data block: 0x30-byte header, then spheres (0x14), boxes (0x20, or
 // 0x24 with disks), lines (0x1c), vertices (6 bytes, padded to 4) and triangles (8).
-void ColDataFreePlanes(void* data); // 0x414ab0
 // 0x419d40
 void SetColModelInfo(CClumpModelInfo* mi) { gColPluginModelInfo_419 = (CBaseModelInfo*)mi; }
 
@@ -112,7 +114,7 @@ void CColData::RemoveVolumes() {
     if (m_pTriangles) RwFree(m_pTriangles);
     if (m_pShadowTriangles) RwFree(m_pShadowTriangles);
     if (m_pShadowVertices) RwFree(m_pShadowVertices);
-    ColDataFreePlanes_414ab0(this);
+    ColDataFreePlanes(this);
     field_6 = 0;
     m_pSpheres = 0;
     m_pLines = 0;
@@ -340,7 +342,6 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     m_pColData->field_7 = (m_pColData->field_7 & ~1) | (disks & 1);
 }
 
-void ColDataFreePlanes(void* d); // 0x414ab0
 // frees the collision data (+0x2c): one block, or the separate arrays
 // 0x41a750
 void CColModel::RemoveCollisionVolumes() {

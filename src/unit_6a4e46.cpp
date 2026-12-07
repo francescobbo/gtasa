@@ -1,6 +1,7 @@
 // units.txt row 0x6a4e46-0x6a51e0: unit not yet named (draft, generated from Ghidra output).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Ped.h"
+#include <stdlib.h>
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "ControllerCameraDrafts.h"
@@ -39,8 +40,8 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     // shuffle the four indices with pairs of random picks
     iVar8 = 8;
     do {
-        unsigned int r0 = DraftCall_00853e0c();
-        unsigned int r1 = DraftCall_00853e0c();
+        unsigned int r0 = rand();
+        unsigned int r1 = rand();
         int t = perm[r0 & 3];
         iVar8 = iVar8 - 1;
         perm[r0 & 3] = perm[r1 & 3];

@@ -46,7 +46,7 @@ void RemovePed_62e8f0(CEntity* e);                                              
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                             // 0x54cae0 angle between points
 void SetClumpPluginInt(void* obj, int v);                                                                     // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
-void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
+void ClearBlip(unsigned type, int entity);                                       // 0x5a52d0 (Radar.cpp; blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
 char g_c96770; // 0xc96770
@@ -87,7 +87,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p);              
 class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p);                  // 0x616500
 class CTaskAllocator* Func_616720(CEvent* e, CPedGroup* g, CPed* p);                // 0x616720
 class CTaskAllocator* Func_6171a0(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x6171a0
-class CTaskAllocator* Func_617280(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x617280
+class CTaskAllocator* Func_617280(CPedGroup* group, CPed* target, CPed* p, int unused); // 0x617280 (unit_614eb0.cpp)
 int RandomRange(int lo, int hi);                                                    // 0x407320 random int in [lo, hi)
 static inline CPedGroup* PlayerGroup_617() {
     return &gPedGroups[FindPlayerPed(-1)->m_playerData->m_nPlayerGroup];
@@ -1492,10 +1492,6 @@ extern char gCamMat[72];                                                 // 0xbf
 extern char gCamMatrix2[192];                                                 // 0xbfcedc (area)
 extern char g_bfcdb8;                                                   // 0xbfcdb8 (flag)
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
-void __fastcall SetPosn(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)
-void __fastcall SetPosnV(CPed* ped, int, float* v);                  // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
-void __fastcall SetTask(CPed* ped, int, void* t, int slot, int b);  // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
-int DraftCall_00853e0c();                                               // 0x853e0c random int
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
 static CVector* EntityPos_617(CPed* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1545,7 +1541,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
         float ox = gGangFollowerOffsets.xy[2 * k], oy = gGangFollowerOffsets.xy[2 * k + 1];
         CVector* cam = first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
         float v[3] = {cam->x + ox, cam->y + oy, cam->z + 0.0};
-        SetPosnV(np, 0, v);
+        np->SetPosnV((CVector*)v);
         CVector* ep = EntityPos_617(np);
         float ps[3] = {ep->x, ep->y, ep->z};
         bool onGround = false;
@@ -1567,7 +1563,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
             RemovePed_62e8f0((CEntity*)np);
             continue;
         }
-        SetPosn(np, 0, ps[0], ps[1], h);
+        np->SetPosn(ps[0], ps[1], h);
         peds[n++] = np;
         SetClumpPluginInt(np->m_rwObject, 0);
     }
@@ -1579,13 +1575,13 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     grp->intel.Process();
     CTask* t = 0;
     t = new CTaskComplexBeInGroup(g, 1);
-    SetTask(peds[0], 0, t, 3, 0);
+    peds[0]->m_intelligence->m_TaskMgr.SetTask(t, 3, 0);
     for (int i = 1; i < n; i++) {
         grp->membership.AddFollower(peds[i]);
         grp->membership.Process();
         grp->intel.Process();
         t = new CTaskComplexBeInGroup(g, 0);
-        SetTask(peds[i], 0, t, 3, 0);
+        peds[i]->m_intelligence->m_TaskMgr.SetTask(t, 3, 0);
     }
     return 1;
 }
@@ -1613,7 +1609,7 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
     int groupCount = 0;
     CPed* peds[8];
     for (int i = 0; i < a1 && placed < 8; i++) { // shortcut: capped at 8 peds (local array size)
-        float dist = len * (((float)DraftCall_00853e0c() / 32767.0) * 0.4000000059604645 - 0.20000000298023224) * spacing;
+        float dist = len * (((float)rand() / 32767.0) * 0.4000000059604645 - 0.20000000298023224) * spacing;
         float ca = (float)cos(0.0f /* x87 operand lost in the draft */); // _CIcos
         float sa = (float)sin(0.0f /* x87 operand lost in the draft */); // _CIsin
         float px = p->x + ca * dist;
@@ -1649,13 +1645,13 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
     grp->membership.Process();
     grp->intel.Process();
     CTask* t = new CTaskComplexBeInGroup(g, 1);
-    SetTask(peds[0], 0, t, 3, 0);
+    peds[0]->m_intelligence->m_TaskMgr.SetTask(t, 3, 0);
     for (int i = 1; i < placed; i++) {
         grp->membership.AddFollower(peds[i]);
         grp->membership.Process();
         grp->intel.Process();
         t = new CTaskComplexBeInGroup(g, 0);
-        SetTask(peds[i], 0, t, 3, 0);
+        peds[i]->m_intelligence->m_TaskMgr.SetTask(t, 3, 0);
     }
     return 1;
 }

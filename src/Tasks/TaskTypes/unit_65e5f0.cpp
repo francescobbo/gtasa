@@ -18,6 +18,7 @@
 #include "Matrix.h"
 #include "IkMgr.h"
 #include "Timer.h"
+#include "CarEnterExit.h"
 // the IK chain manager at 0xca21e0 (unit_6355d0.cpp)
 int RandomRange(int lo, int hi); // 0x407320
 void Func_4680f0(CPointRoute* route); // 0x4680f0 (CPointRoute pool delete)
@@ -171,10 +172,9 @@ CTaskComplexLeaveCar::~CTaskComplexLeaveCar() {
         delete field_1c;
 }
 
-int Func_674d30(void* veh, int door, bool b); // 0x674d30 the anim flags of a door
 // 0x65f210
 void CTaskComplexLeaveCar::Func_65f210(CPed* ped) {
-    unsigned char d = (unsigned char)Func_674d30((void*)m_pTargetVehicle, m_nTargetDoor, true);
+    unsigned char d = (unsigned char)Func_674d30(m_pTargetVehicle, m_nTargetDoor, true);
     m_nDoorFlagsSet = d;
     m_pTargetVehicle->SetGettingOutFlags(d);
     m_nNumGettingInSet = 1;
@@ -400,7 +400,7 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
 // the finish callback of the car-drive start anim (0x666e40): flag 0x20 and the anim cleared, the
 // vehicle's 0x70d1f0(1), and its driver gets the vehicle's 0x182 anim of its group
 // 0x660030
-void Func_660030(void* assoc, void* data) {
+void Func_660030(CAnimBlendAssociation* assoc, void* data) {
     CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)data;
     t->field_5c &= ~0x20;
     t->m_pAnimCloseDoorRolling = 0;
@@ -634,10 +634,6 @@ CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAn
 // ---- the slots and ctors written in the bulk pass (address order)
 class CEvent;
 char Func_4c5610(CEvent* e);                  // 0x4c5610 event types that are stored separately (temporary)
-int Func_675900(CVehicle* veh, int door);     // 0x675900 seat index for the door
-bool Func_6755e0(void* veh);                  // 0x6755e0
-int Func_675600(void* ped);                   // 0x675600
-CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world position
 extern float g_9484cc;                        // 0x9484cc
 extern const int g_8ba79c;                          // 0x8ba79c
 
@@ -1089,7 +1085,7 @@ CTask* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* p) {
 CTask* CTaskComplexShuffleSeats::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     sub->GetTaskType();
-    if (!m_Veh || !Func_6755e0(m_Veh) || !Func_675600(((void*)p))) {
+    if (!m_Veh || !Func_6755e0(m_Veh) || !Func_675600(p)) {
         m_bAbort = true;
         m_pSubTask->MakeAbortable(p, 0, 0);
     }

@@ -1,3 +1,4 @@
+#include "CarEnterExit.h"
 #include <new>
 #include <stdlib.h>
 #include <float.h>
@@ -410,15 +411,13 @@ CTask* CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
 
 // Drafts for 0x6ba090, 0x6ba470 and 0x6baa60 (CTaskComplexArrestPed sub-task factories and the
 // per-frame state picker). EH state writes (local_8) are not reproduced; the logic follows the asm.
-float __fastcall MagnitudeSqr(float* v, int); // 0x406f30 (2D length of v, ecx = v)
 static inline CTask* FindTask_6b8810(CPed* ped, int type) { return (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(type); }
 static float DistXY_6b8810(CPed* a, CPed* b) { // the asm builds pos(a) - pos(b) and takes its 2D length
     float* pa = (intptr_t)a->m_matrix == 0 ? &a->m_placement.x : &a->m_matrix->pos.x;
     float* pb = (intptr_t)b->m_matrix == 0 ? &b->m_placement.x : &b->m_matrix->pos.x;
     float d[3] = {pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]};
-    return MagnitudeSqr(d, 0);
+    return ((CVector*)d)->MagnitudeSqr();
 }
-char Func_676ba0(void* veh, int a, int b); // 0x676ba0 (defined in unit_6452b8.cpp with void* veh)
 // 0x76dcb0 is CWeapon::Func_76dcb0 (thiscall, bool) on the ped's current weapon slot
 static inline bool CurWeapon_76dcb0(CPed* ped) {
     CPed* p = (CPed*)(intptr_t)ped;
@@ -916,7 +915,7 @@ static float DistSqr_6badf0(CPlaceable* a, CPlaceable* b) {
     float* pa = PosOf_6b8810(a);
     float* pb = PosOf_6b8810(b);
     float d[3] = {pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]};
-    return MagnitudeSqr(d, 0);
+    return ((CVector*)d)->MagnitudeSqr();
 }
 // the criminal as seen from the car chase: drive to it (0x37) or to its vehicle (0x35 / 0x12), speed + 10
 static CTask* Chase_6badf0(CPed* ped, CPed* crim) {

@@ -3,8 +3,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x66adc0
-CTaskSimpleCarAlign* AlignAnimFinished(int a0, CTaskSimpleCarAlign* p1) {
-    p1->m_anim = 0;
-    p1->field_8 = 1;
-    return p1;
+void AlignAnimFinished(CAnimBlendAssociation* assoc, void* data) {
+    CTaskSimpleCarAlign* t = (CTaskSimpleCarAlign*)data;
+    t->m_anim = 0;
+    t->field_8 = 1;
 }

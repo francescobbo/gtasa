@@ -12,6 +12,8 @@
 #include "Timer.h"
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
+#include "Pad.h"
+#include "TheZones.h"
 extern char g_abbe21[6]; // 0xabbe21
 CZone gMapZones_c2eb10[39]; // 0xc2eb10
 CZoneInfo gZoneInfos[380]; // 0xc2eff8
@@ -332,7 +334,7 @@ void Func_586900() {
 void CZoneByteSetter::Func_586990(char a0) { field_1 = a0; }
 
 // 0x5869a0
-bool Func_5869a0() {
+bool CPad::Func_5869a0() {
     if (g_c00748 && !g_c004d8) {
         return true;
     }

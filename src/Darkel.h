@@ -26,7 +26,7 @@ public:
     static void DrawMessages();                                       // 0x43f700
     static short ReadStatus();                                        // 0x43fa50
     static int FrenzyOnGoing();                                       // 0x43fa60
-    static void RegisterKillNotByPlayer(CPed* killedPed);             // 0x43fa80
+    static void RegisterKillNotByPlayer(CPed* killedPed, int weaponType); // 0x43fa80 (the weapon unused)
     static bool ThisPedShouldBeKilledForFrenzy(CPed* ped);            // 0x43fb70
     static bool ThisVehicleShouldBeKilledForFrenzy(CVehicle* vehicle); // 0x43fbd0
     static void StartFrenzy(int weaponType, int timeLimit, unsigned short killsNeeded, int modelToKill,

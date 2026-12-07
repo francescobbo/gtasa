@@ -152,7 +152,6 @@ public:
     bool CanWeRunAndFireWithWeapon();                                                                                      // 0x604db0  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
     void PositionOnAttachedEntity();                                                                         // 0x5fbad0  (from World.cpp) (name from behaviour)
     float GetCrosshairScale();                                                                               // 0x6268d0  (from unit_586ad0.cpp) (name from behaviour)
-    bool IsHidden();                                                                                      // 0x6261a0  (from Radar.cpp) (gta-reversed, by behaviour)
     void SayScript(int a, unsigned char b, unsigned char c, unsigned char d);                              // 0x60bcd0  (from TheScripts.cpp) (gta-reversed, by behaviour)
     void RemoveBodyPart(int a0, int a1);                                                                        // 0x60be60 marks bone frame a0 for removal (gta-reversed, by behaviour)
     char Func_60bec0(struct CVector* p);                                                                     // 0x60bec0 the head bone against p's height

@@ -50,6 +50,11 @@
 #include "PlayerInfo.h"
 #include "CWeaponModelInfo.h"
 #include "rw_api.h"
+#include "unit_734240.h"
+#include "Radar.h"
+#include "unit_586ad0.h"
+#include "WaterLevel.h"
+#include "unit_768cb0.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short gModel_93fe54 = 65535; // 0x93fe54
 unsigned short gModel_93fe78 = 65535; // 0x93fe78
@@ -135,7 +140,7 @@ bool CPickups::IsPickUpPickedUp(int v) {
 extern char g_bd6f3d;                           // 0xbd6f3d
 bool Func_469de0();                             // 0x469de0
 char Func_54d7c0();                             // 0x54d7c0
-char Func_54d720();                             // 0x54d720
+bool Func_54d720();                             // 0x54d720
 int CGameLogic_IsCoopGameGoingOn();                              // 0x444000
 char Func_76dd30(int a);                        // 0x76dd30
 unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 4, 4, 30, 10, 10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1}; // 0x914878
@@ -206,15 +211,9 @@ bool CPickup::PickUpShouldBeInvisible() {
 
 extern char gStatNameBuf[356];                                                                                       // 0xbfe9b0
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-void GxtStrcpy(const char* s, unsigned short* out);                                                           // 0x735c40
-void Font_736e80(int a);                                                                                      // 0x736e80
-void Font_736e90(int a, int b);                                                                               // 0x736e90
 void FontSetScale(float w, float h);                                                                          // 0x736c00
-void Font_736ef0(int a);                                                                                      // 0x736ef0
 void Font_736d80(float a);                                                                                    // 0x736d80
 void FontSetColor(CRGBA c);                                                                            // 0x736ca0
-void Font_736d30(int a);                                                                                      // 0x736d30
-void PrintString(float x, float y, const unsigned short* s);                                                  // 0x738180
 // draws and clears the queued pickup texts ("$value" for money)
 // 0x4593a0
 void CPickups::RenderPickUpText() {
@@ -234,7 +233,7 @@ void CPickups::RenderPickUpText() {
                 s = (const unsigned short*)t->Text;
         } else {
             sprintf(gStatNameBuf, "$%d", t->Price);
-            GxtStrcpy(gStatNameBuf, (unsigned short*)gGxtBuf);
+            GxtStrcpy(gStatNameBuf, gGxtBuf);
             s = (unsigned short*)gGxtBuf;
         }
         {
@@ -252,7 +251,7 @@ void CPickups::RenderPickUpText() {
             Font_736d80((float)gScreenW);
             FontSetColor(CRGBA(t->r, t->g, t->b, t->a));
             Font_736d30(3);
-            PrintString(t->x, t->y, s);
+            PrintString(t->x, t->y, (const char*)s);
         }
         n = ms_NumMessages;
     }
@@ -273,7 +272,6 @@ int CPickups::GetActualPickupIndex(int handle) {
     return i;
 }
 
-void ClearBlip(int type, int handle); // 0x5a52d0
 
 // 0x459540
 CPickup* CPickups::FindPickUpForThisObject(CEntity* object) {
@@ -469,8 +467,7 @@ void CPickups::DoPickUpEffects(CEntity* object) {
 }
 
 extern int gCutsceneState;           // 0xbd6f38 (== 2: no objects)
-CEntity* CreateObject(int model, bool b);               // 0x5b9160
-void MakeSureSlotInObjectPoolIsEmpty(int slot);     // 0x565280 (CPools::MakeSureSlotInObjectPoolIsEmpty in Pools.h; not included: its gVehiclePool clashes with VehPool.h)
+CObject* CreateObject(int model, bool unused);          // 0x5b9160 (Object.cpp)
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
 // 0x45aa40
 void CPickups::RemoveUnnecessaryPickups(const CVector* pos, float r) {
@@ -575,7 +572,6 @@ have:
     }
 }
 
-void ClearBlip(int type, int handle); // 0x5a52d0
 // every type 0x16 pickup removed: its blip cleared, its object taken out of the world and deleted
 // 0x45b550
 void CPickups::RemoveMissionPickUps() {
@@ -689,10 +685,6 @@ int g_9f505c; // 0x9f505c
 int g_9f5058; // 0x9f5058
 extern unsigned char gPlayerIndex;              // 0xc100bc
 extern float gTimeStep;                               // 0xc0fd50
-extern unsigned short gPickupModel_93fe24, gPickupModel_93fe48, gPickupModel_93fe50, gPickupModel_93fe58,
-    gPickupModel_93fe5c, gPickupModel_93fe60, gPickupModel_93fe6c, gPickupModel_93fe70, gPickupModel_93fe74,
-    gPickupModel_93fe7c, gPickupModel_93fe80;
-// 0x93fe24, 0x93fe48, 0x93fe50, 0x93fe58, 0x93fe5c, 0x93fe60, 0x93fe6c, 0x93fe70, 0x93fe74, 0x93fe7c, 0x93fe80
 extern unsigned short gDefaultAmmo_914878[48];                                                                // 0x914878: per weapon type
 extern unsigned char gPlayerIndex;                                                                    // 0xc100bc
 extern int g_9f505c; // 0x9f505c
@@ -703,11 +695,8 @@ CVector g_9f5064_45b; // 0x9f5064
 unsigned g_9f0030_45b; // 0x9f0030
 CVector g_9e244c; // 0x9e244c
 float g_9e2300; // 0x9e2300
-void SetHelpMessage(const char* text, int a, int b, int c);                                                 // 0x594cb0
 char Func_594c10();                                                                                         // 0x594c10
-bool GetWaterLevel(float x, float y, float z, float* out, int a, int b);                                    // 0x725b30
-void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f);         // 0x769940
-char Func_458cd0(int slot);                                                                                 // 0x458cd0
+int Func_458cd0(int slot);                                                                                  // 0x458cd0
 char Func_54d7c0();                                                                                         // 0x54d7c0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                  // 0x560ce0
 static inline CVector* PosOf_45b(CPlayerPed* e) {
@@ -819,7 +808,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 }
                 if (boom) {
                     CVector* q = PosOf_45b((CPlayerPed*)m_pObject);
-                    AddExplosion(0, 0, 8, q->x, q->y, q->z, 0, 1, -1.0f, 0);
+                    AddExplosion(0, 0, 8, *q, 0, 1, -1.0f, 0);
                     Remove();
                 }
                 break;
@@ -881,14 +870,14 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         int m = obj->m_modelIndex;
         bool touch = false;
         bool pedTest = false;
-        if (m == gPickupModel_93fe58) {
+        if (m == gModelId_93fe58) {
             if (vehicle)
                 touch = vehicle->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f) != 0;
             else
                 pedTest = true;
-        } else if (m == gPickupModel_93fe60)
+        } else if (m == gModelId_93fe60)
             touch = false;
-        else if ((m != gPickupModel_93fe6c && m != gPickupModel_93fe7c && m != gPickupModel_93fe80) || pedp->Func_626110())
+        else if ((m != g_93fe6c && m != gModel_93fe7c && m != g_93fe80) || pedp->Func_626110())
             pedTest = !vehicle && pedp->IsAlive();
         if (pedTest) {
             CVector* pp = PosOf_45b(ped);
@@ -958,17 +947,17 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         if (!touch)
             goto done;
         m = ((CEntity*)m_pObject)->m_modelIndex;
-        if (m == gPickupModel_93fe48 && pedp->m_fArmour > gPlayerInfos[player].m_nMaxArmour - 0.2)
+        if (m == gModel_93fe48 && pedp->m_fArmour > gPlayerInfos[player].m_nMaxArmour - 0.2)
             goto done;
-        if (m == gPickupModel_93fe50 && pedp->m_fHealth > gPlayerInfos[player].m_nMaxHealth - 0.2)
+        if (m == gModel_93fe50 && pedp->m_fHealth > gPlayerInfos[player].m_nMaxHealth - 0.2)
             goto done;
-        if (m == gPickupModel_93fe58) {
+        if (m == gModelId_93fe58) {
             CPlayerPed* p0 = FindPlayerPed(0);
             CWanted* wanted = p0->m_playerData ? p0->m_playerData->m_pWanted : 0;
             if (!wanted->m_WantedLevel)
                 goto done;
         }
-        if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
+        if (((CEntity*)m_pObject)->m_modelIndex == gModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
             goto done;
         if (((CEntity*)m_pObject)->m_modelIndex == 0x172 && pedp->m_intelligence->GetTaskJetPack())
             goto done;
@@ -977,7 +966,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         if (m_nPickupType == 0x15 && Func_469de0())
             goto done;
         m = ((CEntity*)m_pObject)->m_modelIndex;
-        if (m != gPickupModel_93fe70 && m != gPickupModel_93fe74 && m_nPickupType != 0x15 && m != gPickupModel_93fe24)
+        if (m != gModelId_93fe70 && m != gPickupModel && m_nPickupType != 0x15 && m != g_93fe24)
             CPad::GetPad(0)->StartShake(0x78, 100, 0);
         wt = CPickups::WeaponForModel(((CEntity*)m_pObject)->m_modelIndex);
         const char* key;
@@ -995,7 +984,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                         if ((char)pd->m_nChosenWeapon == pedp->GetWeaponSlot(0))
                             pedp->m_playerData->m_nChosenWeapon = (char)pedp->GetWeaponSlot(wt);
                         AudioEngine.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
-                    } else if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe60 && vehicle) {
+                    } else if (((CEntity*)m_pObject)->m_modelIndex == gModelId_93fe60 && vehicle) {
                         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
                         g_9f0038_45b = 1;
                         g_9f0034_45b = FindPlayerVehicle(-1, false);
@@ -1006,7 +995,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 if (m_nPickupType == 2)
                     m_nRegenerationTime = gTimeMs + 30000;
                 else if (m_nPickupType == 0xf)
-                    m_nRegenerationTime = gTimeMs + (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe58 ? 300000 : 360000);
+                    m_nRegenerationTime = gTimeMs + (((CEntity*)m_pObject)->m_modelIndex == gModelId_93fe58 ? 300000 : 360000);
                 collected = true;
                 GetRidOfObjects();
                 m_nFlags |= 1;
@@ -1029,7 +1018,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                         if ((char)pd->m_nChosenWeapon == pedp->GetWeaponSlot(0))
                             pedp->m_playerData->m_nChosenWeapon = (char)pedp->GetWeaponSlot(wt);
                     }
-                    if (((CEntity*)m_pObject)->m_modelIndex != gPickupModel_93fe6c) {
+                    if (((CEntity*)m_pObject)->m_modelIndex != g_93fe6c) {
                         SetHelpMessage(0, 1, 0, 0);
                         AudioEngine.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
                     }
@@ -1380,7 +1369,7 @@ void StopPlayback_45dd00(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
 void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* frame, float t); // 0x45e1b0
-void MarkPlaybackArea(CVector pos, float r, CPhysical* v, int a); // 0x706960
+void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
 // 0x45ec20
 void UpdateCarRecordings() {
     if (gReplayMode == 1)
@@ -1623,7 +1612,7 @@ void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t
     from.pos.z *= complement;
     CMatrix sum;
     AddMatrices_5b26e0(&sum, &to, &from);
-    ((CMatrix*)v->m_matrix)->Func_5b1e10(&sum);
+    v->m_matrix->CMatrix::operator=(sum);
     float* velocity = &v->m_moveSpeed[0];
     for (int i = 0; i < 3; ++i)
         velocity[i] = t * ((float)frame->velocity[i] / 16383.0f) + velocity[i] * complement;
@@ -1711,7 +1700,6 @@ store:
     }
 }
 
-bool AddExplosion(int, int, int, CVector, int, unsigned char, float, char); // 0x769940 (CVector by value)
 
 // Field offsets follow the original object layout.
 
@@ -1804,7 +1792,7 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
             } else {
                 puVar3 = m_pObject->m_placement.GetPos();
             }
-            AddExplosion((int)(0), (int)(0), (int)(8), *puVar3, (int)(0), (unsigned char)(1), -1.0f, (char)('\0'));
+            AddExplosion(0, 0, 8, *puVar3, 0, 1, -1.0f, 0);
             Remove();
         }
     }
@@ -1907,7 +1895,7 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
                     } else {
                         pdVar4 = &obj->m_matrix->pos.x;
                     }
-                    AddExplosion((int)(0), (int)(0), (int)(8), pdVar4[0], pdVar4[1], pdVar4[2], (int)(0), (unsigned char)(1), (float)(-1.0f), (char)('\0'));
+                    AddExplosion(0, 0, 8, *(CVector*)pdVar4, 0, 1, -1.0f, 0);
                     piVar5->Remove();
                 }
             }
@@ -1952,13 +1940,12 @@ extern char gCamMatrix2[192];                 // 0xbfcedc
 void IncrementStat_572cd0(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
 float Func_56f540(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
 void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
-void StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0 (unit_73eab0.cpp)
 void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
 bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
 bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
-void* VehicleNew(unsigned size);                                                                                                                                                                                                                              // 0x71d270
 void JoinCarWithRoadSystem(CVehicle* veh);                                                                                                                                                                                                                         // 0x4314d0
 
 // The matrix is re-checked before every store (the original inlines the lazy allocation each time).
@@ -2180,7 +2167,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         AudioEngine.ReportFrontendAudioEvent(9, 0.0f, 1.0f);
         return 1;
     }
-    if (model == (short)gPickupModel_93fe48) {
+    if (model == (short)gModel_93fe48) {
         ped->m_fArmour = (float)gPlayerInfos[player].m_nMaxArmour;
         AudioEngine.ReportFrontendAudioEvent(10, 0.0f, 1.0f);
         return 1;
@@ -2189,7 +2176,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
-    if (model == (short)gPickupModel_93fe50) {
+    if (model == (short)gModel_93fe50) {
         unsigned delta = (unsigned)((float)gPlayerInfos[player].m_nMaxHealth - ped->m_fHealth);
         Func_573e70(delta);
         ped->m_fHealth = (float)gPlayerInfos[player].m_nMaxHealth;
@@ -2200,7 +2187,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
-    if (model == (short)gPickupModel_93fe58) {
+    if (model == (short)gModelId_93fe58) {
         // the original asks the player ped twice (the second time only when the level is not below 0)
         int lvl = ((CPed*)FindPlayerPed(-1))->GetWantedLevel() - 1;
         if (lvl < 0)
@@ -2212,7 +2199,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
-    if (model == (short)gPickupModel_93fe5c) {
+    if (model == (short)gModel_93fe5c) {
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
@@ -2306,7 +2293,7 @@ void CPickups::CreateSomeMoney(CVector pos, int money) {
         pos.z = GroundZ(pos.x, pos.y, pos.z, &found, 0) + 0.5f;
         if (found) {
             int bonus = rand() & 3;
-            CPickups::GenerateNewOne(pos, gPickupModel_93fe24, 8, perPickup + bonus, 0, false, 0);
+            CPickups::GenerateNewOne(pos, g_93fe24, 8, perPickup + bonus, 0, false, 0);
         }
     }
 }
@@ -2535,17 +2522,11 @@ void Func_45eb10(CVehiclePoolSlot* vehicle) {
 void Func_45f0a0(float x, float y, float z, float angle, short model) {
     CVehicle* veh = 0;
     if (IsVehicleClass3_4cfb90(model)) {
-        void* mem = VehicleNew(0xa18);
-        if (mem)
-            veh = ::new (mem) CHeli(model, 2);
+        veh = new CHeli(model, 2);
     } else if (IsVehicleClass4_4cfbd0(model)) {
-        void* mem = VehicleNew(0xa04);
-        if (mem)
-            veh = ::new (mem) CPlane(model, 2); // sic: the model test is IsBikeModel (0x4cfbd0), the ctor is the plane's (0x6fdb00)
+        veh = new CPlane(model, 2); // sic: the model test is IsBikeModel (0x4cfbd0), the ctor is the plane's (0x6fdb00)
     } else {
-        void* mem = VehicleNew(0x988);
-        if (mem)
-            veh = ::new (mem) CAutomobile(model, 2, true);
+        veh = new CAutomobile(model, 2, true);
     }
     bool found = false;
     float groundZ = GroundZ(x, y, z + 1.0f, &found, 0);

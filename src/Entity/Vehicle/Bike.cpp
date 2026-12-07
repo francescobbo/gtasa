@@ -1,6 +1,9 @@
 // Static initializers (and their globals) of unit 0x6eb39e, whose file is being split:
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
+#include "unit_73eab0.h"
+#include "CarCtrl.h"
+#include "unit_768cb0.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "Maths.h"
@@ -279,7 +282,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
 }
 
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
-void* RwMalloc(unsigned size, int hint);       // 0x778660
+void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
 
 
 
@@ -369,7 +372,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     (this->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
     this->m_typeStatus = (this->m_typeStatus & 7) | 0x10;
     this->m_nNumPassengers = this->m_bLeanMatrixCalculated = 0;
-    GetLeanMatrix().Func_5b1e10(this->m_matrix);
+    GetLeanMatrix() = *this->m_matrix;
     this->m_previousMoveSpeed.x = this->m_previousMoveSpeed.y = this->m_previousMoveSpeed.z = 0.0f;
     GetVehicleAudio().Initialise((CVehicle*)this);
 }
@@ -664,13 +667,11 @@ void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
 // Drafts: callee conventions not verified yet.
 float g_94a558 = 0.02f; // 0x94a558
 void d6c_766980(RwObject* clump, int flags); // 0x766980
-void SlowVehicleAtPathNode(void* v);                // 0x425790
 float __CIcos();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
 float __CIasin();                                                                                // 0x8545b0
 float RandomFloat(float lo, float hi);                                                              // 0x41cc40
-void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940 (pos by value)
-void UpdateBmxVehicleShadow(void* b, int a);                                                                   // 0x74b5d0 (unverified)
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                     // 0x74b5d0 (unit_73eab0.cpp)
 
 // thiscall helpers of other classes, called on the bike (this is passed in ecx)
 
@@ -764,8 +765,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 
 // the bike before drawing: suspension heights, wheel effects (0x718b30), lean matrix, exhaust (0x718490),
 // model 0x20b's siren coronas and light, lights and shadow, the wheel spins, then the frames: forks steered
@@ -853,7 +852,9 @@ void CBike::PreRender() {
         float lx = (float)(m_matrix->at.x * 0.5) + (p.x + m_matrix->up.x);
         float ly = (float)(m_matrix->at.y * 0.5) + (m_matrix->up.y + p.y);
         float lz = (float)(m_matrix->at.z * 0.5) + (m_matrix->up.z + p.z);
-        AddLight(0, lx, ly, lz, 0.0f, 0.0f, 0.0f, 10.0f, (float)(red * 0.0009765625), 0.0f, (float)(blue * 0.0009765625),
+        CVector l = {lx, ly, lz};
+        CVector dir = {0.0f, 0.0f, 0.0f};
+        AddLight(0, l, dir, 10.0f, (float)(red * 0.0009765625), 0.0f, (float)(blue * 0.0009765625),
                  0, 1, 0);
     }
     DoVehicleLights(&GetLeanMatrix(), 4);

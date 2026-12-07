@@ -281,7 +281,6 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
 // ---- bulk: the remaining functions of the row ----
 extern const int g_8b764c;                                                                               // 0x8b764c
 bool Func_6399d0(CTask* t);                                                                              // 0x6399d0 type 900 or 926
-void* AllocateObjectDetourRoute(int size);                                                               // 0x4680e0 a route from the pool (0xc018c8)
 
 static inline CVector V3(float x, float y, float z) {
     CVector v;
@@ -343,11 +342,7 @@ CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed* ped) {
     m_PointRoute = 0;
     if (ped)
         ((CEntity*)ped)->RegisterReference((CEntity**)&m_TargetPed);
-    CPointRoute* r = (CPointRoute*)AllocateObjectDetourRoute(100);
-    if (r)
-        r->count = 0;
-    else
-        r = 0;
+    CPointRoute* r = new CPointRoute; // CPointRoute::operator new: the route pool (0xc018c8)
     m_PointRoute = r;
     if (r)
         r->count = 0;

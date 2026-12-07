@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "unit_73eab0.h"
 #include "ColourSet_577.h"
 #include "ColPoint.h"
 #include "Entity.h"
@@ -337,6 +338,10 @@ extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
 // 0x729d60
 RwStream* ColPluginConstructCB_729d60(RwStream* stream, RwInt32, const void*, RwInt32, RwInt32) { return stream; }
 
+// the plugin's stream size: -1, nothing is written
+// 0x729d70
+RwInt32 Func_729d70(const void* obj, RwInt32 offset, RwInt32 size) { return -1; }
+
 // 0x729e50
 void InitScriptEffects() {
     for (int i = 0; i < 0x40; i++)
@@ -659,7 +664,7 @@ extern float gTimeStep;                                           // 0xc0fd50
 float gCloudShift; // 0xcca0a0
 unsigned gCloudRot_cca09c; // 0xcca09c
 CVector gBirdKilledPos_cca078; // 0xcca078 where the last shot bird was
-bool TestLineSphere(const CColLine* line, const CSphere* sphere); // 0x415ae0
+bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0 (the line's two points, the sphere's centre and radius)
 // a shot along start-end kills the first bird its line passes within 0.5 of
 // 0x72b260
 void Func_72b260(const CVector& start, const CVector& end) {
@@ -670,7 +675,7 @@ void Func_72b260(const CVector& start, const CVector& end) {
             CSphere sphere;
             sphere.m_center = bird.pos;
             sphere.m_radius =0.5f;
-            if (TestLineSphere(&line, &sphere)) {
+            if (TestLineSphere(&line.start.x, &sphere.m_center.x)) {
                 gBirdKilledPos_cca078 = bird.pos;
                 gNumBirds_cc9edc--;
                 g_cc9ed8_72a = 1;
@@ -1883,7 +1888,6 @@ float Func_72f4d0() {
 }
 
 extern int gNumCoronas; // 0xccdfd0
-CVector* MultiplyMatrixWithVector(CVector* out, void* m, CVector* v); // 0x5b3320
 extern CRegisteredCorona gCoronas_ccdfd8[64];                    // 0xccdfd8
 extern float gTimeStep;                                    // 0xc0fd50
 extern float gLightMult;                                   // 0x94c614 (screen flare strength)
@@ -1979,7 +1983,7 @@ void RenderCoronas() {
         if (!e)
             pos = c->pos;
         else if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleSubType == 9)
-            pos = *MultiplyMatrixWithVector(&pos, ((CBike*)e)->m_mLeanMatrixStorage, &c->pos);
+            pos = *MultiplyMatrixWithVector(&pos, &((CBike*)e)->GetLeanMatrix(), &c->pos);
         else {
             if (!e->m_matrix) {
                 e->AllocateMatrix();
@@ -2358,8 +2362,6 @@ extern float g_d0d058;                      // 0xd0d058
 extern float g_d0d074;                      // 0xd0d074
 bool IsPlayerInSpecialArea();               // 0x4449a0
 unsigned char Func_41cae0();            // 0x41cae0 (returns false)
-void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
@@ -2590,6 +2592,7 @@ void CEntity::ProcessLightsForEntity() {
     if (et == 2 && (((CPhysical*)this)->m_physicalFlags & 0x20000000))
         return;
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
+    CVector zero;
     for (int u = 0; u < mi->m_n2dfxCount; u++) {
         C2dEffect* fe = mi->Get2dEffect(u);
         C2dEffectLight* fx = &fe->u.light;
@@ -2807,21 +2810,24 @@ void CEntity::ProcessLightsForEntity() {
         } else if (update)
             UpdateCoronaCoors_731010(((uintptr_t)eb + u), &pos, fx->farClip, 0.0f);
     lights:
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
         if (fx->range != 0.0f && on) {
             if (fx->r == 0 && fx->g == 0 && fx->b == 0)
-                AddLight(2, pos.x, pos.y, pos.z, 0.0f, 0.0f, 0.0f, fx->range, 0.0f, 0.0f, 0.0f, 0, 1, 0);
+                AddLight(2, pos, zero, fx->range, 0.0f, 0.0f, 0.0f, 0, 1, 0);
             else {
                 float b2 = (float)(bright * intensity * 0.00390625);
-                AddLight(0, pos.x, pos.y, pos.z, 0.0f, 0.0f, 0.0f, fx->range, fx->r * b2, fx->g * b2,
+                AddLight(0, pos, zero, fx->range, fx->r * b2, fx->g * b2,
                          fx->b * b2, (fx->flags >> 1) & 3, 1, 0);
                 goto shadow;
             }
         }
         if (fl & 4)
-            AddLight(3, pos.x, pos.y, pos.z, 0.0f, 0.0f, 0.0f, 0.0f, (float)(fx->r * 0.00390625),
+            AddLight(3, pos, zero, 0.0f, (float)(fx->r * 0.00390625),
                      (float)(fx->g * 0.00390625), (float)(fx->b * 0.00390625), 2, 1, 0);
         else if ((fl & 2) && on && fx->range == 0.0f)
-            AddLight(4, pos.x, pos.y, pos.z, 0.0f, 0.0f, 0.0f, 0.0f, (float)(fx->r * 0.00390625),
+            AddLight(4, pos, zero, 0.0f, (float)(fx->r * 0.00390625),
                      (float)(fx->g * 0.00390625), (float)(fx->b * 0.00390625), 1, 1, 0);
     shadow:
         if (fx->shadowSize != 0.0f) {
@@ -3454,7 +3460,7 @@ float g_94cbec = 0.0004f; // 0x94cbec
 float g_ccdfd4 = g_94cbec * 10.0; // 0xccdfd4
 
 // 0x729d80
-unsigned int Func_729d80(unsigned short id) {
+unsigned short Func_729d80(unsigned short id) {
     switch (id & 3) {
         case 1: return 1;
         case 2: return 2;
@@ -3464,7 +3470,7 @@ unsigned int Func_729d80(unsigned short id) {
 }
 
 // 0x729db0
-unsigned int Func_729db0(unsigned short id) {
+unsigned short Func_729db0(unsigned short id) {
     switch ((id >> 2) & 3) {
         case 1: return 2;
         case 2: return 4;
@@ -3474,7 +3480,7 @@ unsigned int Func_729db0(unsigned short id) {
 }
 
 // 0x729df0
-unsigned int Func_729df0(unsigned short id) {
+unsigned short Func_729df0(unsigned short id) {
     switch ((id >> 4) & 3) {
         case 1: return 1;
         case 2: return 2;

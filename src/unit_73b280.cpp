@@ -80,7 +80,8 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
 
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
 CIm2DVertex gLine2D_cd41b8[2]; // 0xcd41b8 two 2d vertices
-int RwIm2DRenderLine(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
+struct RwIm2DVertex;
+int RwIm2DRenderLine(RwIm2DVertex* vertices, int numVertices, int vert1, int vert2); // 0x761d30 Im2D line (rw_api.h's SDK prototype)
 // a 2d line (x1, y1)-(x2, y2) with two colours
 // 0x73b640
 void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1,
@@ -98,7 +99,7 @@ void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char
     gLine2D_cd41b8[1].y = (float)y2;
     gLine2D_cd41b8[0].color = (unsigned)a1 << 24 | (unsigned)r1 << 16 | (unsigned)g1 << 8 | b1;
     gLine2D_cd41b8[1].color = (unsigned)a2 << 24 | (unsigned)r2 << 16 | (unsigned)g2 << 8 | b2;
-    RwIm2DRenderLine(gLine2D_cd41b8, 2, 0, 1);
+    RwIm2DRenderLine((RwIm2DVertex*)gLine2D_cd41b8, 2, 0, 1);
     RwRenderStateSet(0xc, 0);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(8, 1);
@@ -106,8 +107,9 @@ void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char
 
 // Unit 0x73b280-0x73be00 (split from platform/unit_70a21d.cpp; start: high objmap boundary).
 // Returns 1 (called with the main RenderWare camera by 0x518880).
+// empty; the caller (0x518880) passes the RenderWare camera and the six blur values
 // 0x73b7b0
-void Func_73b7b0() {}
+void Func_73b7b0(void* rwCam, int a, int b, int c, int d, int e, int f) {}
 
 // 0x73b7c0
 int Func_73b7c0(RwCamera* cam) { return 1; }

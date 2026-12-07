@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include "Streaming.h"
 #include "RwTexture.h"
 #include <string.h>
 #include "Directory.h"
@@ -27,7 +29,7 @@
 int Func_5bbe40();                             // 0x5bbe40 the player's body type: 54 normal, 55 fat, 56 muscular
 void RequestModel_408b00(int, int);                   // 0x408b00
 void SetModelIsDeletable_40a060(int);                 // 0x40a060
-void SetStatValue(int, float);                 // 0x570900
+void SetStatValue(unsigned short stat, float v); // 0x570900 (unit_568ca0.cpp)
 void Func_5bc1d0(CPed* ped, char keepFatMuscle); // 0x5bc1d0
 
 // the colour quantiser's octree root: the constructor (0x5c0300) and the destructor (0x5c0160) are in unit_5bfb00.cpp, called from here
@@ -426,7 +428,6 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
     Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
-int Func_854fa2(const char* s); // 0x854fa2 atoi: strtol(s, 0, 10)
 // sets the player's clothes texture key for the texture slot parsed from slotStr (1..8; the slot
 // is stored as texture key slot + 3) and clears the model slot it replaces, then rebuilds the player
 // 0x5bc7c0
@@ -434,7 +435,7 @@ void Func_5bc7c0(const char* tex, const char* slotStr) {
     CPlayerPedData* pd = gPlayerInfos[0].m_ped->m_playerData;
     if (strcmp(tex, "-") == 0)
         tex = NULL;
-    int k = Func_854fa2(slotStr);
+    int k = atoi(slotStr);
     if ((unsigned)(k - 1) > 7)
         return;
     CClothes* desc = pd->m_pPedClothesDesc;
@@ -461,7 +462,6 @@ RwBool Func_5bc8b0(RwRaster* raster, const RwChar* name) {
 int GetClothesTxdSlot(int i);                                       // 0x765d00
 unsigned AppendKey(unsigned key, const char* s);                    // 0x54d0d0 key of name + s
 extern CDirectory gPlayerImgDir;                                    // 0xc4ed14
-void RequestFile(int id, int offset, int size, int img, int flags); // 0x40a520
 extern int gPlayerImg;                                              // 0xc49938
 int gNextClothesTxd_c4ed24; // 0xc4ed24 (cycles 0-3)
 // requests the clothes model key.DFF of model id from the player image, with its flags 0x200 set

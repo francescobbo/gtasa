@@ -2,6 +2,8 @@
 #include <new>
 #include "RGBA.h"
 #include "Pad.h"
+#include "Sprite2d.h"
+
 #include "Placeable.h"
 #include "AEAudioPlatform.h"
 #include "RdataConsts.h"
@@ -33,7 +35,7 @@
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
 // 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
 RwTexture* Func_7650c0(RwTexture* tex, void* data);                                         // 0x7650c0: destroy callback
-unsigned TimerRead();                                                                    // 0x57a890: time counter
+DWORD TimerRead();                                                                       // 0x57a890: time counter
 unsigned TimerFreq();                                                                    // 0x57a840: its frequency
 extern int gField_d19020;  // 0xd19020: WinMain state
 int gTexReadCount; // 0xd14000
@@ -217,12 +219,11 @@ int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int FileClose(FILE* f);                             // 0x548970
 
 // Callees and data of Func_765890 (draft; placeholders, addresses in comments).
-bool Func_54da10(int a, int b, int c, int d, int e, int f, int g);             // 0x54da10
+bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a);           // 0x54da10
 void Func_77aa40();                                                            // 0x77aa40
 void Func_737110();                                                            // 0x737110
 void Func_7615a0();                                                            // 0x7615a0
 void Func_59c870();                                                            // 0x59c870
-void DrawRect(float* f, void* obj);                                         // 0x757690
 void Font_736e90(unsigned char a, unsigned char b);                                                // 0x736e90
 void Font_736e80(unsigned char a);                                                       // 0x736e80
 void FontSetScale(float x, float y);                                            // 0x736c00
@@ -250,7 +251,7 @@ void Func_765890(int a, int b, const char* c) {
     fc = (float)240.0 * ((float)gScreenH / (float)448.0);
     f10 = ((float)gScreenW / (float)640.0) * (float)440.0;
     f14 = ((float)gScreenH / (float)448.0) * (float)248.0;
-    DrawRect(&f18, ::new (&tmpc) CRGBA(0x40, 0x40, 0x40, 0xff));
+    DrawRect(*(CRect*)&f18, *::new (&tmpc) CRGBA(0x40, 0x40, 0x40, 0xff));
     f18 = ((float)gScreenW / (float)640.0) * (float)200.0;
     fc = ((float)gScreenH / (float)448.0) * (float)240.0;
     f8 = (float)(unsigned)a;
@@ -258,13 +259,13 @@ void Func_765890(int a, int b, const char* c) {
     f8 = f8 / fx;
     f10 = ((float)240.0 * f8 + (float)200.0) * ((float)gScreenW / (float)640.0);
     f14 = ((float)gScreenH / (float)448.0) * (float)248.0;
-    DrawRect(&f18, ::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
+    DrawRect(*(CRect*)&f18, *::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
     f18 = ((float)gScreenW / (float)640.0) * (float)120.0;
     f8 = (float)gScreenH;
     fc = (float)150.0 * (f8 / (float)448.0);
     f10 = (float)gScreenW - f18;
     f14 = f8 - (f8 / (float)448.0) * (float)220.0;
-    DrawRect(&f18, ::new (&tmpc) CRGBA(0x32, 0x32, 0x32, 0xd2));
+    DrawRect(*(CRect*)&f18, *::new (&tmpc) CRGBA(0x32, 0x32, 0x32, 0xd2));
     Font_736e90(0, 0);
     Font_736e80(1);
     f8 = ((float)gScreenW / (float)640.0) * (float)0.45;
@@ -315,7 +316,7 @@ void Func_765b40(int a, int b, const char* c) {
 
 // 0x765bc0
 bool Func_765bc0() {
-    operator_new_8535ae(0x800);
+    operator new(0x800);
     new CDirectory(5000);
     return true;
 }

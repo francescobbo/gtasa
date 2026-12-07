@@ -22,6 +22,7 @@
 #include "RwTexDictionary.h"
 #include "RwStream.h"
 #include "BoneTableEntry.h"
+#include "unit_760c90.h"
 float gAmbientCol2[3]; // 0xd13c1c
 float gAmbientCol[4]; // 0xd13c2c
 
@@ -351,7 +352,7 @@ int Im2DRenderPrimitive(int type, void* verts, int n) {
 
 // RwIm2DRenderLine through the engine table (+0x28): verts, count, the two vertex indices
 // 0x761d30
-int RwIm2DRenderLine(void* verts, int n, int v1, int v2) {
+RwBool RwIm2DRenderLine(RwIm2DVertex* verts, RwInt32 n, RwInt32 v1, RwInt32 v2) {
     return gRwEngineInstance->dOpenDevice.fpIm2DRenderLine(verts, n, v1, v2);
 }
 
@@ -509,11 +510,10 @@ float Func_578dc0();                                             // 0x578dc0
 float Func_578de0();                                             // 0x578de0
 float Func_578df0();                                             // 0x578df0
 float Func_578e00();                                             // 0x578e00
-CVector* CrossProduct(CVector* out, CVector* a, CVector* b); // 0x5b3220
 // the ambient light colours from the time cycle (white while lightning flashes) and the directional
 // light's colour and orientation
 // 0x762380
-void SetLightsFromTimeCycle() {
+void SetLightsFromTimeCycle(void*) { // the argument is not read (the caller passes the world)
     if (gAmbientLight) {
         float f;
         f = Func_578d80();

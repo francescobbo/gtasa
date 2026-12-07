@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "unit_73eab0.h"
 #include "Maths.h"
 #include "Ped.h"
 #include "RdataConsts.h"
@@ -62,6 +63,9 @@
 #include "rw_api.h"
 #include "Shadows.h"
 #include "events/EventGlobalGroup.h"
+#include "unit_768cb0.h"
+#include "unit_7296c0.h"
+#include "unit_4d9422.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 CBulletInfo gBulletInfos_d14260[8]; // 0xd14260
 CExplosion g_d143d8[16]; // 0xd143d8
@@ -104,7 +108,6 @@ CVector* Func_7696f0(unsigned char i) { return &g_d143d8[i].pos; }
 // 0x76ced0
 void Func_76ced0() {}
 
-extern int __cdecl DraftCall_00853e0c(...);     // 0x853e0c (random), as include/ControllerCameraDrafts.h
 
 // 0x76cee0
 // CShotInfo::AddShot (gta-reversed): the creator, the weapon type, the start and the end of the shot
@@ -133,16 +136,16 @@ bool Func_76cee0(CEntity* p1, int p2, float p3, float p4, float p5, float p6, fl
     s->radius = ent->m_fRadius;
     if (ent->m_fSpread != 0.0f) {
         float k = ent->m_fSpread;
-        s->vel.x = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] * k + s->vel.x;
-        s->vel.y = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] * k + s->vel.y;
-        s->vel.z = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] + s->vel.z;
+        s->vel.x = gShotRandTab_d150a0[rand() % 20] * k + s->vel.x;
+        s->vel.y = gShotRandTab_d150a0[rand() % 20] * k + s->vel.y;
+        s->vel.z = gShotRandTab_d150a0[rand() % 20] + s->vel.z;
     }
     s->vel.Normalise(); // 0x5b3380
     float f;
     if ((ent->flags & 0x20000) == 0)
         f = ent->m_Speed;
     else
-        f = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] + ent->m_Speed;
+        f = gShotRandTab_d150a0[rand() % 20] + ent->m_Speed;
     s->vel.x = f * s->vel.x;
     s->vel.y = s->vel.y * f;
     s->vel.z = f * s->vel.z;
@@ -180,12 +183,11 @@ unsigned short gScanCode; // 0xc100c0
 extern char g_c100b9;              // 0xc100b9
 void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapon, CVector* from, CVector* to); // 0x7727f0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir);                 // 0x76d6f0
-void ReportCrime(int type, CEntity* victim, CEntity* by);                                                        // 0x541920
+void ReportCrime(int type, CEntity* victim, CPed* by);                                                           // 0x541920
 bool BloodOn();                                                                                                // 0x54d750
-void* FirstAssocWithFlag(void* clump, int flags);                                                                // 0x4e09a0
 float Func_5b5f80(unsigned char packed, float scale);     // 0x5b5f80
 void WasGlassHitByBullet(CObject* o, CVector centre); // 0x739d60
-void AddBulletTrace_768(CVector* from, CVector* to); // 0x6fb110
+unsigned char Func_6fb110(float* from, float* to); // 0x6fb110 (Heli.cpp: the segment against the two helicopter slots)
 CVector gSniperFrom_d14254; // 0xd14254
 CVector gSniperTo_d143c0; // 0xd143c0
 // 0x768d80
@@ -260,7 +262,7 @@ void UpdateBullets_768e40() {
                     dir[1] = hp->y - cp.point.y;
                     unsigned char ld = (unsigned char)((CPed*)hit)->GetDirectionQuadrant(dir);
                     GenerateDamageEvent((CPed*)hit, r->owner, r->weapon, r->damage, cp.field_24[0], ld);
-                    ReportCrime(((CPed*)hit)->m_pedType == 6 ? 5 : 4, hit, r->owner);
+                    ReportCrime(((CPed*)hit)->m_pedType == 6 ? 5 : 4, hit, (CPed*)r->owner);
                     to = cp.point;
                 }
                 if (BloodOn()) {
@@ -345,7 +347,7 @@ void UpdateBullets_768e40() {
         if (r->weapon == 0x22) {
             gSniperFrom_d14254 = r->pos;
             gSniperTo_d143c0 = to;
-            AddBulletTrace_768(&gSniperFrom_d14254, &gSniperTo_d143c0);
+            Func_6fb110(&gSniperFrom_d14254.x, &gSniperTo_d143c0.x);
         }
         r->pos = to;
         if (hit)
@@ -413,7 +415,6 @@ void Func_7697b0(float x, float y, float z, float r) {
 __declspec(noinline) void InitFxRecordsThunk_769930() { InitFxRecords_769590(); }
 
 // the explosion records (gta-reversed CExplosion), callees of AddExplosion
-void ReportCrime(int type, CEntity* victim, CEntity* by);                                      // 0x541920
 extern CFxManager gFxManager;                                                           // 0xb12650 keep extern: the class has a constructor, its initializer is not written yet
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                         // 0x582a50
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
@@ -447,7 +448,7 @@ static CFxSystem* ExplosionFx_76a(const char* name, CEntity* victim, float x, fl
 // 0x769940
 // a new explosion (false: all 16 records busy, or a molotov over water); its fx, sound, shadow, fires,
 // the blast (0x5847d0, unless delayed by `time`) and the camera / pad shake
-bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y, float z, int time, unsigned char makeSound,
+bool AddExplosion(CEntity* victim, CEntity* creator, int type, CVector at, int time, unsigned char makeSound,
                   float camShake, char invisible) {
     if (creator == FindPlayerPed(-1)) {
         gPlayerInfos[gPlayerIndex].m_nHavocCaused += 5; // havoc
@@ -459,13 +460,13 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
     if (i == 16)
         return false;
     CExplosion* e = &g_d143d8[i];
-    e->pos.x = x;
+    e->pos.x = at.x;
     e->radius = 1.0f;
     e->type = type;
     e->damage = 0.0f;
     e->groundZ = 0.0f;
-    e->pos.y = y;
-    e->pos.z = z;
+    e->pos.y = at.y;
+    e->pos.z = at.z;
     e->f24 = 1.0f;
     if (e->creator)
         e->creator->CleanUpOldReference(&e->creator);
@@ -482,12 +483,12 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
     e->makeSound = makeSound;
     e->fuelTime = 0;
     for (int k = 0; k < 3; k++) {
-        if (k == 0 || DraftCall_00853e0c() < 0x3fff) {
-            e->fuelDir[k].x = (float)DraftCall_00853e0c() / 32767.0f * 2.0f - 1.0f;
-            e->fuelDir[k].y = (float)DraftCall_00853e0c() / 32767.0f * 2.0f - 1.0f;
-            e->fuelDir[k].z = (float)DraftCall_00853e0c() / 32767.0f * 0.8 + 0.2;
-            e->fuelOffset[k] = (float)DraftCall_00853e0c() / 32767.0f * 1.5 + 0.5;
-            e->fuelSpeed[k] = (float)DraftCall_00853e0c() / 32767.0f * 10.0 + 20.0;
+        if (k == 0 || rand() < 0x3fff) {
+            e->fuelDir[k].x = (float)rand() / 32767.0f * 2.0f - 1.0f;
+            e->fuelDir[k].y = (float)rand() / 32767.0f * 2.0f - 1.0f;
+            e->fuelDir[k].z = (float)rand() / 32767.0f * 0.8 + 0.2;
+            e->fuelOffset[k] = (float)rand() / 32767.0f * 1.5 + 0.5;
+            e->fuelSpeed[k] = (float)rand() / 32767.0f * 10.0 + 20.0;
         } else {
             e->fuelOffset[k] = 0.0f;
         }
@@ -498,7 +499,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
     const char* fx = 0;
     float vol = 0.0f;
     bool noFire = false;
-    float fx_x = x, fx_y = y, fx_z = z;
+    float fx_x = at.x, fx_y = at.y, fx_z = at.z;
     switch (type) {
         case 0: // grenade
             e->radius = invisible ? 0.0f : 9.0f;
@@ -513,16 +514,16 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
             e->expireTime = (float)(gTimeMs + 3000 + time);
             e->expansion = 0.5f;
             bool found;
-            float g = GroundZ(x, y, z + 3.0, &found, 0);
+            float g = GroundZ(at.x, at.y, at.z + 3.0, &found, 0);
             if (found)
-                z = g;
+                at.z = g;
             float water;
-            if (GetWaterLevelNoWaves_722bc0(x, y, z, &water, 0, 0) && z < water) {
+            if (GetWaterLevelNoWaves_722bc0(at.x, at.y, at.z, &water, 0, 0) && at.z < water) {
                 noFire = true;
                 break;
             }
             fx = "explosion_molotov";
-            fx_z = z;
+            fx_z = at.z;
             vol = -36.0f;
             break;
         }
@@ -579,7 +580,7 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
             e->damage = invisible ? 0.0f : 150.0f;
             e->expireTime = (float)(gTimeMs + 750 + time);
             e->expansion = 0.5f;
-            GroundZ(x, y, z + 4.0, 0, 0); // result unused
+            GroundZ(at.x, at.y, at.z + 4.0, 0, 0); // result unused
             if (e->makeSound)
                 gExplosionAudio_76a.AddAudioEvent_4e76c0(0x81, &e->pos, 0.0f);
             break;
@@ -632,12 +633,12 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
     unsigned n;
     switch (type) {
         case 1:
-            n = DraftCall_00853e0c() - 2;
+            n = rand() - 2;
             break;
         case 2:
         case 3:
         case 9:
-            n = DraftCall_00853e0c() + 1;
+            n = rand() + 1;
             break;
         default:
             n = 0;
@@ -648,13 +649,13 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
         for (int k = 0; k < (int)n; k++) {
             CVector p = e->pos;
             if (k) {
-                p.x += (float)DraftCall_00853e0c() / 32767.0f * 8.0 - 4.0;
-                p.y += (float)DraftCall_00853e0c() / 32767.0f * 8.0 - 4.0;
+                p.x += (float)rand() / 32767.0f * 8.0 - 4.0;
+                p.y += (float)rand() / 32767.0f * 8.0 - 4.0;
             }
             bool found;
             p.z = GroundZ(p.x, p.y, p.z + 3.0, &found, 0);
             if (found && fabsf(p.z - e->pos.z) < 10.0f) {
-                int t = (int)(((float)DraftCall_00853e0c() / 32767.0f * 0.4000000357627869 + 0.800000011920929) * 7000.0);
+                int t = (int)(((float)rand() / 32767.0f * 0.4000000357627869 + 0.800000011920929) * 7000.0);
                 gFireManager.StartFireAt(p, 0.8f, k != 0, e->creator, t, 3, 1);
             }
         }
@@ -663,29 +664,25 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
     }
 
     CVector sp;
-    sp.x = x;
-    sp.y = y;
-    sp.z = z + 5.0;
+    sp.x = at.x;
+    sp.y = at.y;
+    sp.z = at.z + 5.0;
     AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[2], &sp, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
-    CVector pos;
-    pos.x = x;
-    pos.y = y;
-    pos.z = z;
     if (e->damage != 0.0f && e->startTime == 0)
-        TriggerExplosion(&pos, e->radius, e->damage, victim, creator,
+        TriggerExplosion(&at, e->radius, e->damage, victim, creator,
                                     type == 2 || type == 5 || type == 8 || type == 9 || type == 10, e->f24);
     if (type == 1) {
         if (camShake == -1.0)
             camShake = 0.2f;
-        gCamera.CamShake(camShake, x, y, z);
+        gCamera.CamShake(camShake, at.x, at.y, at.z);
         return true;
     }
     if (camShake == -1.0)
         camShake = 0.6f;
-    gCamera.CamShake(camShake, x, y, z);
-    CPad::GetPad(0)->StartShake_Distance(300, 0x80, x, y, z);
+    gCamera.CamShake(camShake, at.x, at.y, at.z);
+    CPad::GetPad(0)->StartShake_Distance(300, 0x80, at.x, at.y, at.z);
     if (CGameLogic_IsCoopGameGoingOn())
-        CPad::GetPad(1)->StartShake_Distance(300, 0x80, x, y, z);
+        CPad::GetPad(1)->StartShake_Distance(300, 0x80, at.x, at.y, at.z);
     return true;
 }
 
@@ -703,7 +700,7 @@ void InitFxRecords_76acc0() {
 }
 
 extern CFxManager gFxManager;         // 0xb12650
-void ClearBlip(int type, int handle);        // 0x5a52d0
+void ClearBlip(unsigned type, int entity); // 0x5a52d0
 void WorldRemove(CEntity* e);                // 0x57c480
 // 0x76ad90
 void CProjectileInfo::Func_76ad90(bool destroy) {
@@ -728,7 +725,6 @@ void Func_76add0() {
 // 0x76ae00
 CProjectileInfo* Func_76ae00(int i) { return &gFxRecords_d14c20[i]; }
 // the 0x769940 call takes the position by value (3 dwords, copied into its argument block)
-void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940
 // 0x76ae20
 // the explosion kind for the fx type 0x10 / 0x27 (0), 0x12 (1) or 0x13 / 0x14 (2); other types make none.
 // The 0, 1, -1.0f and 0 arguments are constants of the original call.
@@ -846,8 +842,6 @@ void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim,
 void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator);   // 0x57e8f0
 float RandomFloat(float lo, float hi);                                      // 0x41cc40
 char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
-void AddLight(char type, CVector pos, CVector dir, float range, float r, float g, float b, char fog, char shadows,
-              void* entity); // 0x73f180
 extern CFxManager gFxManager;                   // 0xb12650
 // the explosions: delayed ones start (0x5847d0) when due; running ones grow, light up, set fires,
 // molotovs (type 7) chain, type 1 has its special effects; the fuel jets of types 4-7 for 200 ms
@@ -887,7 +881,7 @@ void UpdateExplosions_76a6d0() {
                     AddLight(0, e->pos, zero, 20.0f, 1.0f, 1.0f, 0.5f, 0, 1, 0);
                 if (e->type == 7 && (int)((rand() & 0xffff) * 3.0517578125e-05 * 100.0) < 5 && e->victim) {
                     CVector* vp = EntPos_76d(e->victim);
-                    AddExplosion(e->victim, e->creator, 2, vp->x, vp->y, vp->z, 0, 1, -1.0f, 0);
+                    AddExplosion(e->victim, e->creator, 2, *vp, 0, 1, -1.0f, 0);
                 }
                 break;
             case 1:
@@ -979,17 +973,17 @@ void RemoveProjectile_76ba80(CProjectileInfo* r, CPhysical* obj) {
     int t = r->type;
     CVector* p = EntPos_76d(obj);
     if (t == 0x10 || t == 0x15)
-        AddExplosion(0, r->owner, 0, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+        AddExplosion(0, r->owner, 0, *p, 0, 1, -1.0f, 0);
     else if (t == 0x12) {
-        AddExplosion(0, r->owner, 1, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+        AddExplosion(0, r->owner, 1, *p, 0, 1, -1.0f, 0);
         AudioEngine.ReportObjectDestruction((CObject*)obj); // 0x513030
     } else if (t == 0x13) {
         CEntity* by = r->owner;
         if (by && (by->m_typeStatus & 7) == 2)
             by = ((CVehicle*)by)->m_driver;
-        AddExplosion(0, by, 2, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+        AddExplosion(0, by, 2, *p, 0, 1, -1.0f, 0);
     } else if (t == 0x14)
-        AddExplosion(0, r->owner, r->owner == FindPlayerPed(-1) ? 2 : 3, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+        AddExplosion(0, r->owner, r->owner == FindPlayerPed(-1) ? 2 : 3, *p, 0, 1, -1.0f, 0);
     r->active = 0;
     if (r->fx) {
         ((CFxSystem*)r->fx)->Kill();
@@ -1467,11 +1461,11 @@ void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirA
     float v[3];
     v[0] = (float)(dir[0] * 20.0 * 0.05000000074505806);
     v[1] = (float)(20.0 * dir[1] * 0.05000000074505806);
-    int r = DraftCall_00853e0c();
+    int r = rand();
     float t = (float)((double)r / 32767.0);
     t = (float)(t * 0.05999999865889549 + 0.019999999552965164);
     v[2] = (float)(t * 20.0);
-    DraftCall_00853e0c(); // sic: the second call's result is dropped
+    rand(); // sic: the second call's result is dropped
     CFxPrtMult w(0.5f, 0.5f, 0.5f, 1.0f, a, 1.0f, 1.0f);
     if (type == 0x19 || type == 0x1b) {
         w.m_mult[0] = 0.6f;
@@ -1522,7 +1516,7 @@ bool CWeapon::Func_76edb0(CPed* ped, int a2, int a3) { // a2, a3: unused (ret 0x
     }
     unsigned char mt = ped->m_typeStatus & 7;
     if (mt == 3 || (mt == 2 && ((CVehicle*)ped)->m_driver)) // sic: the owner is a vehicle for type 2
-        ReportCrime(1, ped, mt == 3 ? (CEntity*)ped : (CEntity*)((CVehicle*)ped)->m_driver);
+        ReportCrime(1, ped, mt == 3 ? ped : ((CVehicle*)ped)->m_driver);
     int flag = (type & ~0xff) | ((type == 0x17 || type == 0x11) ? 1 : 0);
     float a0[3] = {from[0] + dir[0] * 40.0, from[1] + dir[1] * 40.0, from[2] + dir[2] * 40.0};
     CEventGunShot ev1((CEntity*)ped, *(CVector*)from, *(CVector*)a0, flag & 1); // the constructor at 4b3e20 (local at ebp-0xac, dtor 0x4b3f40)
@@ -1659,7 +1653,7 @@ void __fastcall Func_76fb50(CWeapon* self, int, float a2, float a3, float a4, fl
 }
 
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-float DistToLine(CVector* a, CVector* b, CVector* p);                                                                                               // 0x415cd0
+float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // 0x76fd20
 // draft: the 0x57dc80 query arguments and the 0x5fc460 flags are read from the callers' pushes, not checked;
 // the entity type test and the z snap are a first reading of the asm (not matching yet)
@@ -2081,7 +2075,6 @@ void Func_76d640() {
 }
 
 bool Func_54d790();                                                          // 0x54d790
-void* FirstAssocWithFlag(void* clump, int flags);                            // 0x4e09a0
 
 // 0x76d6f0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir) {
@@ -2106,7 +2099,7 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
         CTask* task = intel->GetSimplestActiveTask();
         if (task->GetTaskType() != 0xda) goto L832;
         clump = ped->m_rwObject;
-        assoc = (CAnimBlendAssociation*)FirstAssocWithFlag(clump, 0x800);
+        assoc = FirstAssocWithFlag(clump, 0x800);
         anim = CAnimManager::BlendAnimation(clump, 0,assoc ? 0x27 : 0x24, 8.0f);
         if (!anim) goto END;
         anim->SetCurrentTime(0.0f);
@@ -2122,7 +2115,7 @@ L832:
     if (!evt.AffectsPed(ped)) return false;
 
     // 0x76d87b: the event is taken; a crime report when the attacker is the player
-    if (by == FindPlayerPed(-1)) ReportCrime(2, ped, by);
+    if (by == FindPlayerPed(-1)) ReportCrime(2, ped, (CPed*)by);
     calc.Func_4bdb30((CEntity*)ped, &evt.response, true);
     {
         CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, 1);
@@ -2272,8 +2265,7 @@ bool CWeapon::HasWeaponAmmoToBeUsed() {
 }
 
 // 0x76de00 (a wrapper around ProcessLineOfSight; the owner is unknown)
-void Func_72b260(const CVector& start, const CVector& end);
-void Func_746ca0(CVector* a, CVector* b);
+void Func_746ca0(CVector* a, CVector* b); // 0x746ca0
 // 0x76de00
 void Func_76de00(CVector* a, CVector* b, CColPoint* c, CEntity** d, int e, int f, int g, int h, int i, int j, int k, int l, int m) {
     Func_72b260(*a, *b);
@@ -2314,7 +2306,6 @@ bool CWeapon::Func_771290() {
 
 // ---- 0x770fe0 / 0x7715e0 (draft): callees and constants not yet resolved, names are placeholders.
 // 0x73f180 (args not checked; the original's constants are placeholders below)
-void Func_73f180_770(int, float, float, float, int, int, int, float, float, float, int, int, int, CVehicle*);
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
 extern int gScreenH;                                                          // 0xca3db4 (screen height)
@@ -2334,7 +2325,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
     CVector zero = {0.0f, 0.0f, 0.0f};
     CEntity* hitEnt = 0;
     float tmp[3];
-    Func_73f180_770(0, a->x, a->y, a->z, 0, 0, 0, 3.0f, 0.25f, 0.22f, 0, 0, 0, 0);
+    AddLight(0, *a, zero, 3.0f, 0.25f, 0.22f, 0.0f, 0, 0, 0);
     ProcessLineOfSight(a, b, &hit, &hitEnt, 1, 1, 1, 1, 1, 1, 0, 0);
     float* target = hitEnt != 0 ? &hit.point.x : &b->x;
     AddBulletLine(a, (CVector*)target, 0.02f, 0x2ee, 0x96);
@@ -2381,7 +2372,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
 // 0x7715e0
 // draft: nearest entity of the two pools (0x7c4 and 0xa18 entries) within radius p3 of (p4, p5, p6) whose
 // screen position is nearer than the best so far; writes the normalised screen offset to p7 / p8
-CPed* Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, float* outX, float* outY) {
+CPed* Func_7715e0(float sx, float sy, float radius, CVector centre, float* outX, float* outY) { // centre by value: every caller copies a CVector
     ObjectPool<CPed>* pool = gPedPool;
     float screenW = gScreenW;
     float screenH = gScreenH;
@@ -2410,8 +2401,8 @@ CPed* Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz
                     float d = sqrtf(dx * dx + dy * dy);
                     if (d < best) {
                         float* p = e->m_matrix == 0 ? &e->m_placement.x : &e->m_matrix->pos.x;
-                        float r2 = (p[2] - cz) * (p[2] - cz) + (p[0] - cx) * (p[0] - cx) +
-                                   (p[1] - cy) * (p[1] - cy);
+                        float r2 = (p[2] - centre.z) * (p[2] - centre.z) + (p[0] - centre.x) * (p[0] - centre.x) +
+                                   (p[1] - centre.y) * (p[1] - centre.y);
                         if (r2 < radius * radius && outX != 0) {
                             *outX = ox / (screenW * 0.5) - 1.0f;
                             *outY = oy / (screenH * 0.5) - 1.0f;
@@ -2539,13 +2530,13 @@ int CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* ai
     Func_76cee0(owner, type, ox, oy, oz, l20.x, l20.y, l20.z);
     CVector org = {ox, oy, oz};
     Func_771a90(org, dv);
-    if (type == 0x25 && (DraftCall_00853e0c() & 3) == 2) {
-        float f = ((float)DraftCall_00853e0c() / 32767.0) * 2.5 + 3.5;
+    if (type == 0x25 && (rand() & 3) == 2) {
+        float f = ((float)rand() / 32767.0) * 2.5 + 3.5;
         CVector p = {f * dv.x + ox, f * dv.y + oy, f * dv.z + oz + 0.5};
         if (StartFireAt(p, 0, 1, 0, 2.3f))
             IncrementStat_572cd0(0xd8, 1.0f);
     }
-    ReportCrime(1, 0, owner);
+    ReportCrime(1, 0, (CPed*)owner);
     return 1;
 }
 
@@ -2573,18 +2564,18 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
         // aiming with no held object: the bone's position, the hand offset from the table
         if (!left && !right) {
             CColModel* e = ((CEntity*)ped)->GetColModel();
-            unsigned char r = (unsigned char)DraftCall_00853e0c();
+            unsigned char r = (unsigned char)rand();
             l3c.y = e->m_vecMax.y + bone->y + 0.20000000298023224;
             l3c.z = bone->z + 0.550000011920929;
             l3c.x = (float)r * 0.0010000000474974513 - 0.4000000059604645;
         } else if (!left) {
-            unsigned char r = (unsigned char)DraftCall_00853e0c();
+            unsigned char r = (unsigned char)rand();
             CColModel* e = ((CEntity*)ped)->GetColModel();
             l3c.y = (bone->y - 0.18000000715255737) + (float)r * 0.0010000000474974513;
             l3c.z = bone->z + 0.5199999809265137;
             l3c.x = e->m_vecMax.x + 0.25;
         } else {
-            unsigned char r = (unsigned char)DraftCall_00853e0c();
+            unsigned char r = (unsigned char)rand();
             CColModel* e = ((CEntity*)ped)->GetColModel();
             l3c.y = (bone->y - 0.05000000074505806) + (float)r * 0.0010000000474974513;
             l3c.z = bone->z + 0.6299999952316284;
@@ -2659,9 +2650,9 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
     }
 
     // the random jitter on the aim point
-    unsigned char b2 = (unsigned char)DraftCall_00853e0c();
-    unsigned char b3 = (unsigned char)DraftCall_00853e0c();
-    unsigned char b4 = (unsigned char)DraftCall_00853e0c();
+    unsigned char b2 = (unsigned char)rand();
+    unsigned char b3 = (unsigned char)rand();
+    unsigned char b4 = (unsigned char)rand();
     float f1 = 0.009999999776482582;
     float k = 1.2799999713897705;
     l24.x = ((float)b4 * f1 - k) + l24.x;
@@ -2702,9 +2693,9 @@ void CVehicle::Func_7712e0() {
             to.x = ox + from.x;
             to.y = oy + from.y;
             to.z = from.z + 0.0;
-            int u4 = DraftCall_00853e0c();
-            int u5 = DraftCall_00853e0c();
-            int u6 = DraftCall_00853e0c();
+            int u4 = rand();
+            int u5 = rand();
+            int u6 = rand();
             to.x = to.x + (float)((u6 & 0xff) - 0x80) * 0.014999999664723873;
             to.y = to.y + 0.014999999664723873 * (float)((u5 & 0xff) - 0x80);
             to.z = to.z + (float)((u4 & 0xff) - 0x80) * 0.019999999552965164;
@@ -2878,13 +2869,10 @@ unsigned char CWeapon::Func_774610(CVehicle* owner, CVector* pos, int target, in
 
 // Draft-level externs for 0x774e80 / 0x775590 (callees and data, names by address).
 extern unsigned char gActiveCam; // 0xbfc4a1 current camera index (CCamera::m_cams, stride 0x238)
-extern double k_8a2220, k_8a2248, k_8a1d50, k_8a1bd0, k_8be4e8, k_8be4f0, k_8be4f4, k_8adcb0, k_8bc650;
 extern float k_8a1fc8, k_8a23c4, k_8a1e10, k_8a251c;                      // dword reads
-extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a1b28, k_8a2228; // qword reads
+extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a2228; // qword reads
 extern float gTimeStep;                                                   // 0xc0fd50
 
-void Func_72b260(float* a, float* b);                                                                                   // 0x72b260
-void Func_746ca0(float* a, float* b);                                                                                   // 0x746ca0
 float Func_76de70(CEntity* hit, CEntity* owner);                                                                        // 0x76de70
 void Func_76e1d0(CEntity* owner, CEntity* hit, float* a, float* b, float* c, int d);                                              // 0x76e1d0
 int _ftol2_sse();                                                                                               // 0x853e30
@@ -2906,9 +2894,9 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
     from[1] = cam.m_vecSource.y;
     from[2] = cam.m_vecSource.z;
     float range = info->range;
-    dir[0] = range * cam.m_vecFront.x * k_8a2220;
-    dir[1] = cam.m_vecFront.y * k_8a2220 * range;
-    dir[2] = range * k_8a2220 * cam.m_vecFront.z;
+    dir[0] = range * cam.m_vecFront.x * 3.0;
+    dir[1] = cam.m_vecFront.y * 3.0 * range;
+    dir[2] = range * 3.0 * cam.m_vecFront.z;
     to[0] = from[0] + dir[0];
     to[1] = from[1] + dir[1];
     to[2] = from[2] + dir[2];
@@ -2919,8 +2907,8 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
     g_c100b7 = 1;
     gIgnoredEntity = owner;
 
-    Func_72b260(from, to);
-    Func_746ca0(from, to);
+    Func_72b260(*(CVector*)from, *(CVector*)to);
+    Func_746ca0((CVector*)from, (CVector*)to);
     bool got = ProcessLineOfSight((CVector*)from, (CVector*)to, (CColPoint*)hitp, &hitEnt, true, true, true, true, true, false, false, true);
     if (got)
         CheckForShootingVehicleOccupant_768(&hitEnt, (CColPoint*)hitp, this->type, (CVector*)from, (CVector*)to);
@@ -2944,26 +2932,26 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
 
     int mode = ((CPed*)owner)->m_pedType; // +0x598, read as a ped's type (the draft does not check owner is a ped)
     if (mode == 0 || mode == 1) {
-        float fp = k_8be4f0;
+        float fp = 0.00015f;
         if (this->type != 0x1e && this->type != 0x1f)
-            fp = k_8adcb0;
+            fp = 0.0002f;
         else if (this->type == 0x1f)
-            fp = k_8be4f4;
+            fp = 0.0003f;
         CPed* pl = (CPed*)(FindPlayerPed(-1));
         if ((pl->m_nPedFlags & 0x4000000) != 0 || ((FindPlayerPed(-1))->m_attachedTo) != 0)
-            fp *= k_8a2248;
+            fp *= 0.30000001192092896;
 
-        int r = (DraftCall_00853e0c() & 0x7f) - 0x40;
+        int r = (rand() & 0x7f) - 0x40;
         cam.m_fHorizontalAngle = (float)r * fp + cam.m_fHorizontalAngle;
-        r = (DraftCall_00853e0c() & 0x7f) - 0x40;
+        r = (rand() & 0x7f) - 0x40;
         cam.m_fVerticalAngle = (float)r * fp + cam.m_fVerticalAngle;
 
-        double t = (k_8a1d50 - (double)(int)(((double)info->m_fAnimLoopEnd - info->m_fAnimLoopStart) * k_8a1b28)) / k_8a1bd0;
+        double t = (20.0 - (double)(int)(((double)info->m_fAnimLoopEnd - info->m_fAnimLoopStart) * 900.0)) / 80.0;
         double clamped = 0.0;
         if (t > 1.0) clamped = 1.0;
         else if (t > 0.0) clamped = t;
-        unsigned amp = (unsigned)(int)(k_8a1bd0 * (float)clamped + k_8be4e8 + 0.5f) & 0xff;
-        unsigned period = (unsigned)(int)((gTimeStep * k_8bc650) / (float)amp + 0.5f) & 0xffff;
+        unsigned amp = (unsigned)(int)(80.0 * (float)clamped + 130.0 + 0.5f) & 0xff;
+        unsigned period = (unsigned)(int)((gTimeStep * 20000.0) / (float)amp + 0.5f) & 0xffff;
         CPad::GetPad(((CPed*)owner)->m_pedType)->StartShake((short)period, (unsigned char)amp, 0); // 0x550530 then 0x550480
     }
     return 1;

@@ -15,7 +15,7 @@ public:
     void SetInitialState(bool groupMember);        // 0x629e50
     void ClearAdrenaline();                            // 0x626cd0 (gta-reversed, by behaviour)
     void MakeGroupRespondToPlayerTakingDamage(class CEventDamage* e);       // 0x626d70 (a damage event the player took from a ped) (gta-reversed, by behaviour)
-    bool IsHidden();
+    bool IsHidden();                                                        // 0x6261a0
     void RenderAimedAtPedMarker();
     void ResetPlayerBreath();                                    // 0x6275f0 name: gta-reversed CPlayerPed::ResetPlayerBreath (player data +0x44 = air-in-lung stat 8, clears flag bit 7 at +0x34)
     void Func_62a550(CPad* pad);                                 // 0x62a550 the group recruit / disband buttons

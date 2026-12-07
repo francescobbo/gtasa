@@ -1,4 +1,5 @@
 // units.txt row 0x65da60-0x65e40c: CTaskComplexEnterCar (class name from RTTI; slot names are placeholders)
+#include "CarEnterExit.h"
 #include <math.h>
 #include "Maths.h"
 #include "Pad.h"
@@ -146,7 +147,6 @@ CVehicle* CTaskComplexEnterCar::GetCameraAvoidVehicle() {
     return 0;
 }
 
-bool Func_675530(void* veh, int door); // 0x675530 the door is usable
 
 // urgent (priority 2): the subtask aborts urgently and the ped is put out at the door (stand still,
 // 0x66c9a0 set out, the door closed when usable); otherwise only a 0x320 subtask decides
@@ -173,11 +173,7 @@ bool CTaskComplexEnterCar::MakeAbortable(CPed* ped, int priority, CEvent* event)
     return false;
 }
 
-bool Func_675960(CPed* ped, CVehicle* veh, unsigned startTime, CTask* sub); // 0x675960 (player gave up entering)
-CPed* Func_675780(CVehicle* veh, int door);                                  // 0x675780 the ped at the door's seat
 bool IsGroupLeader(CPed* p);                                              // 0x6139b0
-bool Func_6755e0(void* veh);                                              // 0x6755e0
-int Func_675600(void* ped);                                               // 0x675600
 // the group of a leader entering as driver hears that the leader quit (CEventLeaderQuitEnteringCarAsDriver)
 static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);

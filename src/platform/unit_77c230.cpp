@@ -3,6 +3,7 @@
 // WinMain (one store-order difference).
 // 0x77ce10 is static: MSVC gave it a custom convention (hInstance in esi), which WinMain's code depends on.
 // WinMain is called by the CRT startup at 0x858e50 as WinMain(0x400000, NULL, cmdline, nShow).
+#include "GammaControl.h"
 #include <windows.h>
 #include "Maths.h"
 #include "AudioEngine.h"
@@ -36,31 +37,31 @@ int gField_d1dc48; // 0xd1dc48
 struct IMediaControl* gPtr_d1dc38; // 0xd1dc38 (DataGlobalsC.h; that header clashes with this unit's own globals)
 
 // ---- Functions (all cdecl unless noted) ----
-void Func_421900(const char* s);                             // 0x421900 (gets "Active"/"Inactive")
+void Func_421900(const char* fmt, ...);                           // 0x421900 (gets "Active"/"Inactive")
 void ReleaseMovieObject();                                   // 0x77ae90
 void Func_54b9c0();                                          // 0x54b9c0
-void Func_77a820();                                          // 0x77a820
+int Func_77a820();                                           // 0x77a820
 void Func_77a010(int a);                                     // 0x77a010
-void Func_77a040();                                          // 0x77a040
+int Func_77a040();                                           // 0x77a040
 void Func_7437b0();                                          // 0x7437b0
 void Func_5cc720();                                          // 0x5cc720
 bool Func_77b850(LPARAM* out, LPARAM lParam, WPARAM wParam); // 0x77b850, al
-void SendKeyboardEvent(int msg, void* arg);                  // 0x6373c0
+int SendKeyboardEvent(int msg, void* arg);                   // 0x6373c0
 void Func_77bd20(LPARAM* key, int down);                     // 0x77bd20
-void InitPads();                                             // 0x77b7f0
-void Func_77bf30(int pad, XINPUT_STATE* state);              // 0x77bf30
-void SendKeyboardEvent_637400(int msg, void* arg);           // 0x637400
+HRESULT InitPads();                                          // 0x77b7f0
+int Func_77bf30(int pad, XINPUT_STATE* state);               // 0x77bf30
+int SendKeyboardEvent_637400(int msg, void* arg);            // 0x637400
 BOOL IsAlreadyRunning();                                     // 0x77aab0 (unit_77aab0.cpp): single-instance guard
 int Func_637a10(int msg, void* arg);                           // 0x637a10, eax
 // noalias only to match: lets argc live in a register and its stack slot be shared (frame 0x1ac);
 // the original probably knew this from the callee being in the same file.
 __declspec(noalias) char** ParseCommandLine(char* cmdLine, int* argc); // 0x77a520, returns argv
 HWND CreateMainWindow(HINSTANCE hInstance);                       // 0x779560
-void CreateMouseDevice(bool b);                                   // 0x77ab60
+HRESULT CreateMouseDevice(bool b);                                // 0x77ab60
 void Func_77cd20();                                               // 0x77cd20 (same unit)
 void SetUserFilesWorkDir();                                       // 0x548800
 FILE* FileOpen(const char* name, const char* mode);               // 0x5488a0, jmp to CRT 0x856e69 (fopen-like)
-void FileClose(FILE* f);                                          // 0x548970, jmp to CRT 0x856b31 (fclose-like)
+int FileClose(FILE* f);                                           // 0x548970, jmp to CRT 0x856b31 (fclose-like)
 void SetWorkDir(const char* s);                                   // 0x548760
 void Func_6372f0(CVector2D* v);                             // 0x6372f0, jmp 0x7793e0
 void Func_77b5d0(int nShow, const char* movie);                   // 0x77b5d0, plays a movie (strings)
@@ -69,10 +70,10 @@ void Func_552d70();                                               // 0x552d70
 void InitLoadingScreen(int a);                                    // 0x59cba0
 void Func_59d160(int a);                                          // 0x59d160
 bool Func_5d7580();                                               // 0x5d7580, al
-void Func_5dd290();                                               // 0x5dd290
+bool Func_5dd290();                                               // 0x5dd290
 void Func_59d2b0(int a);                                          // 0x59d2b0
 void Func_54e920();                                               // 0x54e920
-unsigned TimerRead();                                             // 0x57a890
+DWORD TimerRead();                                                // 0x57a890
 unsigned TimerFreq();                                             // 0x57a840
 void Func_43a850();                                               // 0x43a850
 void Func_552b40();                                               // 0x552b40 (empty)
@@ -80,7 +81,7 @@ void StreamingDisableTimer();                                     // 0x57a8b0
 void Draft_54c3a0();                                              // 0x54c3a0
 void Draft_54c4d0();                                              // 0x54c4d0
 bool Draft_54c7c0();                                              // 0x54c7c0
-void FreeVideoModeNames();                                        // 0x779ad0
+int FreeVideoModeNames();                                         // 0x779ad0
 void Func_778600();                                               // 0x778600 (empty)
 
 // ---- Globals ----
@@ -91,48 +92,44 @@ extern int g_ca3dbc;      // 0xca3dbc quit flag
 extern int gField_94db14;
 extern int gField_94db20;
 extern int gVideoMode;
-extern unsigned char gField_abaa48;
-extern unsigned char g_c3396b;
-extern unsigned char gField_c33984;
-extern unsigned char g_c33994;
-extern unsigned char gField_c33998;
-extern int gField_c339b4; // language? (7 and 12 pick GTAtitlesGER.mpg)
-extern unsigned char gField_c33a04;
+extern char gReplayMode; // 0xabaa48 (unit_45f3e0.cpp)
+extern char g_c3396b; // 0xc3396b (unit_5483f0.cpp)
+extern bool gField_c33984; // 0xc33984 (unit_778f60.cpp)
+extern char g_c33994; // 0xc33994 (unit_5483f0.cpp)
+extern char g_c33998; // 0xc33998 load a saved game (unit_5483f0.cpp)
+extern int gSystemLanguage; // 0xc339b4 PRIMARYLANGID of the system LCID (7 and 12 pick GTAtitlesGER.mpg)
+extern char g_c33a04_a4b; // 0xc33a04 (unit_516ff4.cpp)
 extern int gField_c33a08;
 extern int gField_c33a0c;
-extern unsigned char gField_d1400c;
+extern bool gField_d1400c; // 0xd1400c (unit_7650c0.cpp)
 extern int gField_d19020; // state machine
-extern unsigned char gField_d1dc28;
-extern int gField_d1dc2c;
+extern bool gField_d1dc28; // 0xd1dc28 32-bit mode (unit_778f60.cpp)
+int gField_d1dc2c; // 0xd1dc2c (bss; defined nowhere else)
 extern int gField_d1dc48;
-extern int gField_d1dc4c;
+extern int gAppActive_d1dc4c; // 0xd1dc4c (unit_778f60.cpp)
 extern int gField_d1dc78;
-extern int gField_d1dc80;
-extern float gField_d1dc84;
-extern float gField_d1dc88;
-extern float gField_d1dc8c;
 
-extern unsigned char gField_bd6f3d;
-extern unsigned char gField_c0fd39; // set while waiting for the audio DVD
-extern unsigned char gField_c33990;
-extern unsigned char gField_d1dc29;
-extern int gField_d1dfb4;
-extern int gField_c33a14;              // mouse x (WM_MOUSEMOVE)
-extern int gField_c33a18;              // mouse y
-extern D3DGAMMARAMP gGammaRamp_d19028; // SetGammaRamp on deactivation
-extern D3DGAMMARAMP gGammaRamp_d19628; // SetGammaRamp on activation
-extern unsigned char gField_bfd70c;
-extern unsigned char g_c007a0;
-extern unsigned char gField_c339e5; // negate axis X
-extern unsigned char gField_c339e6; // negate axis Y
-extern unsigned char gField_c339e7; // negate axis Z
-extern unsigned char gField_c339e8; // negate axis Rz
-extern unsigned char gField_c339e9; // swap X/Y targets
-extern unsigned char gField_c339ea; // swap Z/Rz targets
-extern float gField_d18b10;
-extern float gField_d18b14;
-extern float gField_d18b18;
-extern float gField_d18b1c;
+extern char g_bd6f3d; // 0xbd6f3d (unit_73eab0.cpp)
+extern unsigned char gCodePause; // 0xc0fd39 set while waiting for the audio DVD (AERadioTrackManager.cpp)
+unsigned char gField_c33990; // 0xc33990 (bss; defined nowhere else)
+extern bool gGammaSaved; // 0xd1dc29 (unit_5483f0.cpp)
+int gField_d1dfb4; // 0xd1dfb4 (bss; defined nowhere else)
+int gMouseX; // 0xc33a14 (bss; defined nowhere else) mouse x (WM_MOUSEMOVE; name from behaviour)
+int gMouseY; // 0xc33a18 (bss; defined nowhere else) mouse y (name from behaviour)
+extern D3DGAMMARAMP gSavedGamma; // 0xd19028 SetGammaRamp on deactivation (unit_5483f0.cpp)
+extern D3DGAMMARAMP gGammaRamp; // 0xd19628 SetGammaRamp on activation (unit_77ab10.cpp)
+extern char gPadValid; // 0xbfd70c (unit_77ab10.cpp)
+extern char g_c007a0; // 0xc007a0 (unit_5483f0.cpp)
+unsigned char gPadInvertLX; // 0xc339e5 (bss; defined nowhere else) negate axis X (name from behaviour)
+unsigned char gPadInvertLY; // 0xc339e6 (bss; defined nowhere else) negate axis Y (name from behaviour)
+unsigned char gPadInvertRX; // 0xc339e7 (bss; defined nowhere else) negate axis Z (name from behaviour)
+unsigned char gPadInvertRY; // 0xc339e8 (bss; defined nowhere else) negate axis Rz (name from behaviour)
+unsigned char gPadSwapLXY; // 0xc339e9 (bss; defined nowhere else) swap X/Y targets (name from behaviour)
+unsigned char gPadSwapRXY; // 0xc339ea (bss; defined nowhere else) swap Z/Rz targets (name from behaviour)
+extern float gPadRX_d18b10; // 0xd18b10 (unit_77ab10.cpp)
+extern float gPadRY_d18b14; // 0xd18b14
+extern float gPadLX_d18b18; // 0xd18b18
+extern float gPadLY_d18b1c; // 0xd18b1c
 
 extern const char* gWindowClassName; // 0x94db28 "Grand theft auto San Andreas" (see unit_77aab0.cpp)
 
@@ -192,13 +189,13 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             gField_94db20 = 1;
             break;
         case WM_ACTIVATEAPP:
-            if (gField_d1dc29) {
+            if (gGammaSaved) {
                 IDirect3DDevice9* dev = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
                 if (!wParam) {
                     if (dev)
-                        dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp_d19028);
+                        dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gSavedGamma);
                 } else if (dev) {
-                    dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp_d19628);
+                    dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp);
                 }
             }
             switch (gField_d19020) {
@@ -270,8 +267,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             SetCapture(hWnd);
             return 0;
         case WM_MOUSEMOVE:
-            gField_c33a14 = (short)LOWORD(lParam);
-            gField_c33a18 = (short)HIWORD(lParam);
+            gMouseX = (short)LOWORD(lParam);
+            gMouseY = (short)HIWORD(lParam);
             return 0;
         case WM_LBUTTONUP:
         case WM_RBUTTONUP:
@@ -287,8 +284,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                     unsigned char drive = AEAudioHardware.GetDVDDriveLetter();
                     if (drive >= 'A' && (vol->dbcv_unitmask & (1 << (drive - 'A')))) {
                         OutputDebugStringA("About to check CD drive...");
-                        gField_c0fd39 = 1;
-                        if (gField_bd6f3d == 1)
+                        gCodePause = 1;
+                        if (g_bd6f3d == 1)
                             Func_5cc720();
                         gMenu.Func_590410();
                         for (;;) {
@@ -298,7 +295,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                             }
                             if (AEAudioHardware.CheckDVD()) {
                                 OutputDebugStringA("GTA Audio DVD has been inserted");
-                                gField_c0fd39 = 0;
+                                gCodePause = 0;
                                 break;
                             }
                             gMenu.Func_590410();
@@ -330,7 +327,7 @@ HRESULT Func_77c950(int pad) {
     } else {
         if (!*dev)
             return S_OK;
-        gField_bfd70c = 1;
+        gPadValid = 1;
         HRESULT hr = (*dev)->Poll();
         if (FAILED(hr)) {
             hr = (*dev)->Acquire();
@@ -356,17 +353,17 @@ HRESULT Func_77c950(int pad) {
     }
     SendKeyboardEvent_637400(0x20, &pad);
     if (!isXInput && *dev) {
-        gField_d18b18 = js.lX / 2000.0;
-        gField_d18b1c = js.lY / 2000.0;
+        gPadLX_d18b18 = js.lX / 2000.0;
+        gPadLY_d18b1c = js.lY / 2000.0;
         if (LOWORD(js.rgdwPOV[0]) != 0xFFFF) {
             float a = (float)js.rgdwPOV[0] / 100.0;
             a = a * PI / 180.0;
-            gField_d18b18 = sin(a);
-            gField_d18b1c = cos(a) * -1.0;
+            gPadLX_d18b18 = sin(a);
+            gPadLY_d18b1c = cos(a) * -1.0;
         }
         if (AllValidWinJoys.JoyStickNum[pad].bZRotPresent && AllValidWinJoys.JoyStickNum[pad].bZAxisPresent) {
-            gField_d18b10 = js.lZ / 2000.0;
-            gField_d18b14 = js.lRz / 2000.0;
+            gPadRX_d18b10 = js.lZ / 2000.0;
+            gPadRY_d18b14 = js.lRz / 2000.0;
         }
     }
     pad = g_c007a0 != 0; // the original reuses the parameter
@@ -374,37 +371,37 @@ HRESULT Func_77c950(int pad) {
     SendKeyboardEvent_637400(0x1f, &pad);
     pad = g_c007a0 != 0;
     CPad* p = CPad::GetPad(pad);
-    if (fabs(gField_d18b18) > 0.3f) {
-        if (gField_c339e5)
-            gField_d18b18 = -gField_d18b18;
-        if (!gField_c339e9)
-            p->field_a8 = (short)(gField_d18b18 * 128.0);
+    if (fabs(gPadLX_d18b18) > 0.3f) {
+        if (gPadInvertLX)
+            gPadLX_d18b18 = -gPadLX_d18b18;
+        if (!gPadSwapLXY)
+            p->field_a8 = (short)(gPadLX_d18b18 * 128.0);
         else
-            p->field_aa = (short)(gField_d18b18 * 128.0);
+            p->field_aa = (short)(gPadLX_d18b18 * 128.0);
     }
-    if (fabs(gField_d18b1c) > 0.3f) {
-        if (gField_c339e6)
-            gField_d18b1c = -gField_d18b1c;
-        if (!gField_c339e9)
-            p->field_aa = (short)(gField_d18b1c * 128.0);
+    if (fabs(gPadLY_d18b1c) > 0.3f) {
+        if (gPadInvertLY)
+            gPadLY_d18b1c = -gPadLY_d18b1c;
+        if (!gPadSwapLXY)
+            p->field_aa = (short)(gPadLY_d18b1c * 128.0);
         else
-            p->field_a8 = (short)(gField_d18b1c * 128.0);
+            p->field_a8 = (short)(gPadLY_d18b1c * 128.0);
     }
-    if (fabs(gField_d18b10) > 0.3f) {
-        if (gField_c339e7)
-            gField_d18b10 = -gField_d18b10;
-        if (!gField_c339ea)
-            p->field_ac = (short)(gField_d18b10 * 128.0);
+    if (fabs(gPadRX_d18b10) > 0.3f) {
+        if (gPadInvertRX)
+            gPadRX_d18b10 = -gPadRX_d18b10;
+        if (!gPadSwapRXY)
+            p->field_ac = (short)(gPadRX_d18b10 * 128.0);
         else
-            p->field_ae = (short)(gField_d18b10 * 128.0);
+            p->field_ae = (short)(gPadRX_d18b10 * 128.0);
     }
-    if (fabs(gField_d18b14) > 0.3f) {
-        if (gField_c339e8)
-            gField_d18b14 = -gField_d18b14;
-        if (!gField_c339ea)
-            p->field_ae = (short)(gField_d18b14 * 128.0);
+    if (fabs(gPadRY_d18b14) > 0.3f) {
+        if (gPadInvertRY)
+            gPadRY_d18b14 = -gPadRY_d18b14;
+        if (!gPadSwapRXY)
+            p->field_ae = (short)(gPadRY_d18b14 * 128.0);
         else
-            p->field_ac = (short)(gField_d18b14 * 128.0);
+            p->field_ac = (short)(gPadRY_d18b14 * 128.0);
     }
     return S_OK;
 }
@@ -488,7 +485,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         Func_77cd20();
     }
     {
-        gControls.Func_53d9f0(gMouseSettings.Func_54fd90(), gField_c33a04 == 0);
+        gControls.Func_53d9f0(gMouseSettings.Func_54fd90(), g_c33a04_a4b == 0);
     }
     if (!Func_637a10(0x15, gp_ca3dc0->hWnd)) {
         DestroyWindow(gp_ca3dc0->hWnd);
@@ -541,11 +538,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         gField_d1dc48 = 1;
         v.y = gScreenH * 0.5;
         Func_6372f0(&v);
-        gField_d1dc84 = 0.5f;
+        gGammaControl.field_4 = 0.5f;
         wp.length = sizeof(wp);
-        gField_d1dc80 = 1;
-        gField_d1dc88 = -1000.0f;
-        gField_d1dc8c = 1000.0f;
+        gGammaControl.m_enabled = 1;
+        gGammaControl.m_applied = -1000.0f;
+        gGammaControl.m_requested = 1000.0f;
         D3DCAPS9 caps;
         IDirect3DDevice9* dev = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
         int n = 0;
@@ -558,7 +555,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         if (caps.Caps2 & D3DCAPS2_CANCALIBRATEGAMMA)
             n++;
         if (n == 0)
-            gField_d1dc80 = 0;
+            gGammaControl.m_enabled = 0;
         // (one mismatch above: the original stores gField_d1dc48 after the first fmul, not before)
 
         while (!g_ca3dbc && !gMenu.m_bStartGameLoading) {
@@ -581,7 +578,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                         if (gPtr_d1dc38)
                             gPtr_d1dc38->Stop();
                         ReleaseMovieObjects();
-                        if (gField_c339b4 == 12 || gField_c339b4 == 7)
+                        if (gSystemLanguage == 12 || gSystemLanguage == 7)
                             Func_77b5d0(nCmdShow, "movies\\GTAtitlesGER.mpg");
                         else
                             Func_77b5d0(nCmdShow, "movies\\GTAtitles.mpg");
@@ -620,10 +617,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                         GetWindowPlacement(gp_ca3dc0->hWnd, &wp);
                         if (wp.showCmd != SW_SHOWMINIMIZED)
                             Func_637a10(0x1b, 0);
-                        if (g_c33994 && !gField_c33998)
+                        if (g_c33994 && !g_c33998)
                             break;
                         gField_d19020 = 8;
-                        if (!gField_c33998)
+                        if (!g_c33998)
                             break;
                         // fall through
                     case 8:
@@ -635,16 +632,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                         break;
                     case 9: {
                         float r = (float)TimerRead() / (float)TimerFreq();
-                        if (gField_d1dc48 && (!(gField_c33984 || gField_abaa48 == 1 || AudioEngine.IsBeatInfoPresent()) || r > 1000.0 / gField_ca3db8))
+                        if (gField_d1dc48 && (!(gField_c33984 || gReplayMode == 1 || AudioEngine.IsBeatInfoPresent()) || r > 1000.0 / gField_ca3db8))
                             Func_637a10(0x1a, (void*)1);
                         break;
                     }
                 }
-                if (!gField_d1dc4c)
-                    gField_d1dc4c = 1;
+                if (!gAppActive_d1dc4c)
+                    gAppActive_d1dc4c = 1;
             } else {
-                if (gField_d1dc4c == 1)
-                    gField_d1dc4c = 0;
+                if (gAppActive_d1dc4c == 1)
+                    gAppActive_d1dc4c = 0;
                 Sleep(100);
             }
         }
@@ -655,10 +652,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         Func_43a850();
         Func_552b40();
         StreamingDisableTimer();
-        if (gField_c33998) {
+        if (g_c33998) {
             Draft_54c3a0();
             Draft_54c4d0();
-            gField_c33998 = 0;
+            g_c33998 = 0;
         } else if (bFirst) {
             StreamingDisableTimer();
             gField_d19020 = gMenu.field_5e == 1 ? 6 : 8;

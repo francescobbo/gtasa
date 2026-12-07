@@ -185,7 +185,7 @@ template int ObjectPool<CEntryExit>::GetIndex(CEntryExit*);
 // entry exits (0x3c each, pool at 0x9e22b0): name (8 chars) +0, flags +0x30
 // sets or clears flag bits on every entry exit with this name
 // 0x4419d0
-void SetEntryExitFlagByName(const char* name, unsigned short flag, char on) {
+void SetEntryExitFlagByName(const char* name, int flag, char on) { // int: the callers push the full dword, ~flag reads it
     int n = gEntryExits->size;
     for (int i = 0; i < n; i++) {
         if (gEntryExits->flags[i].free)
@@ -372,8 +372,8 @@ void SetEntryExitFlag4000(int i, char on) {
 
 // 0x442610
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                 float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
-                 const char* name) {
+                 float ez, float eangle, int area, unsigned flags, char c1, char c2, int c3, char c4,
+                 const char* name) { // int area: 0x5430a0 pushes a sign-extended short; only the low byte is read
     CEntryExit* e = gEntryExits->New();
     if (!e)
         return 0;
@@ -500,7 +500,7 @@ CEventLeaderEntryExit::CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {
 
 unsigned int gGlobalDraft_9e2214; // 0x9e2214
 CEntity* g_9e2218[32]; // 0x9e2218
-void Func_56be00(void*, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
+void Func_56be00(CVector* pos, float heading, int a2); // 0x56be00 (every caller pushes a third int, 0x20)
 
 // 0x4410c0
 void CEntryExit::RequestObjectsInFrustum() {
@@ -510,7 +510,7 @@ void CEntryExit::RequestObjectsInFrustum() {
     v[0] = g_9e229c->m_ExitPos[0];
     v[1] = t1;
     v[2] = t2;
-    Func_56be00(v, m_ExitAngle, 0x20);
+    Func_56be00((CVector*)v, m_ExitAngle, 0x20);
 }
 
 // 0x441810
@@ -600,8 +600,8 @@ void CEntryExit::RequestAmbientPeds() {
 }
 
 extern int g_945cbc;                 // 0x945cbc
-void BranchBulkCall_630f60(CVector v, float f); // 0x630f60 (the vector is copied as three dwords)
-void Func_6343d0(int c, CVector v);   // 0x6343d0
+void Func_630f60(CVector pos, float param_4);           // 0x630f60 (the vector is copied as three dwords)
+void Func_6343d0(int count, CVector pos);               // 0x6343d0 (the vector is copied as three dwords: the original takes a CVector by value)
 
 // 0x4412c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -613,7 +613,7 @@ void CEntryExit::Func_4412c0(float* param_2) {
     g_c9d00e_d = 0;
     if (gCurrArea == 0) {
         g_945cbc = 0;
-        BranchBulkCall_630f60(*(CVector*)param_2, (float)(g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0));
+        Func_630f60(*(CVector*)param_2, (float)(g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0));
         return;
     }
     iVar2 = _stricmp((const char*)("POLICE1"), (const char*)(param_1));

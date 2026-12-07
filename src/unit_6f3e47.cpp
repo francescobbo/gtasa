@@ -23,6 +23,7 @@
 #include <stdlib.h>
 #include "Vector.h"
 #include "Matrix.h"
+#include "ZoneInfo.h"
 #include "Pool.h"
 #include "Door.h"
 #include "Automobile.h"
@@ -238,7 +239,7 @@ void CCarGenerator::SwitchOn() {
     m_nNextGenTime = gTimeMs + 4;
 }
 
-void FindObjectsInRange(CVector* pos, float radius, bool a2, short* count, short max, char** out,
+void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 static inline CVector* EntityPos_6f4(CEntity* e) {
     CPlaceable* pl = (CPlaceable*)e;
@@ -255,10 +256,10 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
     pos.y = field_6 * 0.125;
     pos.z = field_8 * 0.125;
     short n;
-    char* list[8];
+    CEntity* list[8];
     FindObjectsInRange(&pos, radius, true, &n, 8, list, false, true, true, false, false);
     for (int i = 0; i < n; i++) {
-        CEntity* e = (CEntity*)list[i];
+        CEntity* e = list[i];
         CColModel* ecol = gModelInfos[e->m_modelIndex]->m_pColModel;
         if (gModelInfos[modelId]->m_pColModel) {
             CColModel* mcol = gModelInfos[modelId]->m_pColModel;
@@ -284,10 +285,9 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
 extern CIdList gAppropriateCars;            // 0xc9bd50
-int GetZoneInfo(CVector* p, int a);         // 0x585e90
+CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
 void RequestModel_408b00(int id, int flags);       // 0x408b00
 bool IsBoatModel(int model);                // 0x4cfad0
-void* VehicleNew(unsigned size);                             // 0x71d270
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
 extern CPathNode* gPathNodes[64];                                          // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
 extern CAutoPilotNodeAddress* gPathLinks[64];                                   // 0x9e74d4
@@ -311,7 +311,7 @@ void CCarGenerator::DoInternalProcessing() {
         } else {
             CVector pp;
             FindPlayerCoors_560ce0(&pp, -1);
-            GetZoneInfo(&pp, 0);
+            GetZoneInfo(&pp.x, 0);
             mi = gAppropriateCars.ChooseModel(1, 1);
             if (mi < 0)
                 return;
@@ -1117,7 +1117,7 @@ unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, CAutomobi
                 param_1->m_aDoorsStatus[uVar3] = 3;
                 return 1;
             case '\x03':
-                uVar1 = (unsigned int)DraftCall_00853e0c();
+                uVar1 = (unsigned int)rand();
                 if ((uVar1 & 7) != 0) {
                     return 0;
                 }
@@ -1316,7 +1316,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
             out[1] -= q->y;
             out[2] -= q->z;
         }
-        t = (float)DraftCall_00853e0c() /(float)32767.0 * (float)0.0 + (float)0.0;
+        t = (float)rand() /(float)32767.0 * (float)0.0 + (float)0.0;
         (void)t;
         gFx.prt_watersplash->AddParticle((CVector*)out, (CVector*)dir, 0.0f, 0, 0.0f, 0.0f, 0.0f, true);
         (void)tmp;
@@ -1540,9 +1540,9 @@ unsigned int CDamageManager::ProgressPanelDamage(char a0) {
     unsigned char v = (unsigned char)((*flags >> (s & 0x1f)) & 0xf);
     if (v == 2) {
         if (a0 == 4) {
-            if ((unsigned int)DraftCall_00853e0c() & 1) return 0;
+            if ((unsigned int)rand() & 1) return 0;
         } else {
-            if ((unsigned int)DraftCall_00853e0c() & 7) return 0;
+            if ((unsigned int)rand() & 7) return 0;
         }
     } else if (v == 3) {
         return 0;
@@ -1738,9 +1738,7 @@ void CDamageManager::FuckCarCompletely(bool skip) {
 }
 
 // ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----
-float* Multiply3x3_MV(void* out, void* m, float* buf); // 0x5b3260
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-float* Multiply3x3_VM(void* out, float* v, void* m);   // 0x5b32c0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 float g_94a6c0 = 0.1f; // 0x94a6c0
 float g_94a6bc = 0.1f; // 0x94a6bc
@@ -1773,7 +1771,7 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
     float f;
 
     CMatrix m(&a3->modelling, false);
-    Multiply3x3_MV(local_2c, p2->m_matrix, &m.pos.x);
+    Multiply3x3_MV((CVector*)local_2c, p2->m_matrix, &m.pos);
     CVector at;
     at.x = local_2c[0];
     at.y = local_2c[1];
@@ -1784,7 +1782,7 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
     r[1] = local_38[1] - (pf[1] + va.y);
     r[2] = local_38[2] - (pf[2] + va.z);
     r[3] = r[2];
-    pf = Multiply3x3_VM(local_44, r, p2->m_matrix);
+    pf = &Multiply3x3_VM((CVector*)local_44, (CVector*)r, p2->m_matrix)->x;
     r[0] = pf[0];
     r[1] = pf[1];
     r[2] = pf[2];
@@ -1957,7 +1955,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                 float fl = SimpleSumBuoyancyData((CVector*)s48, (tWaterLevel)hit);
                 float fVar3 = this->m_fBuoyancy * (fl * sc) * gTimeStep;
                 float q[3] = {y, z, 0.0f};
-                float* pq = Multiply3x3_MV(q, p2->m_matrix, q);
+                float* pq = &Multiply3x3_MV((CVector*)q, p2->m_matrix, (CVector*)q)->x;
                 float rr[3];
                 CVector at;
                 at.x = pq[0];
@@ -1971,7 +1969,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                 a5[2] = fVar2 + a5[2];
                 if (a6 == 0) {
                     float imp[3] = {fVar2 * n[0], fVar2 * n[1], n[2] * fVar2};
-                    float* pw = (float*)Multiply3x3_MV(imp, &m_EntityMatrix, s48);
+                    float* pw = &Multiply3x3_MV((CVector*)imp, &m_EntityMatrix, (CVector*)s48)->x;
                     CVector impV, pwV;
                     impV.x = imp[0];
                     impV.y = imp[1];
@@ -1992,7 +1990,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
     } while (outer != 0);
 
     this->m_fEntityWaterImmersion = this->m_fEntityWaterImmersion * sc;
-    float* pa = Multiply3x3_MV(pos, &m_EntityMatrix, &m_vecTurnPoint.x);
+    float* pa = &Multiply3x3_MV((CVector*)pos, &m_EntityMatrix, &m_vecTurnPoint)->x;
     a4->x = pa[0];
     a4->y = pa[1];
     a4->z = pa[2];

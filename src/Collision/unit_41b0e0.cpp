@@ -1,4 +1,5 @@
 #include "Common.h"
+#include <stdlib.h>
 #include "Maths.h"
 #include "ColDef.h"
 #include "ColPool.h"
@@ -51,7 +52,6 @@ char g_9e0554; // 0x9e0554
 CQuadTreeNode* gColQuadTree; // 0x9e0558
 extern float gFarClip; // 0xccef28 : y range of the view
 extern float gNearClip; // 0xccef2c : y range of the view
-void Func_853dfa(int); // 0x853dfa
 
 // Unit 0x41b0e0-0x422040 (split from unit_40418d.cpp; start: low, objmap's 0x41b0f0 moved down to
 // FindColSlot): collision store (slots, required cols, quad tree) and the global col models; the tail
@@ -819,7 +819,7 @@ void Func_41d610_41e(CVehicle* v) {
             void* obj = CTask::operator new(0x34);
             CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
-            DraftCall_00853e0c();
+            rand();
         }
     }
 }
@@ -831,13 +831,13 @@ unsigned char Func_41d880() {
     if (level > 6) return 4;
     switch (level) {
         case 2:
-            return (unsigned char)(((signed char)(DraftCall_00853e0c() & 3) < 3) * 2 + 2);
+            return (unsigned char)(((signed char)(rand() & 3) < 3) * 2 + 2);
         case 3:
-            return (unsigned char)(((signed char)(DraftCall_00853e0c() & 3) < 2) * 2 + 2);
+            return (unsigned char)(((signed char)(rand() & 3) < 2) * 2 + 2);
         case 4:
         case 5:
         case 6:
-            return (unsigned char)(((signed char)(DraftCall_00853e0c() & 3) < 1) * 2 + 2);
+            return (unsigned char)(((signed char)(rand() & 3) < 1) * 2 + 2);
         case 0:
         case 1:
         default:
@@ -1780,7 +1780,7 @@ CVector* CAutoPilotNodeAddress::ToVector(CVector* out) {
 }
 
 // 0x421c60
-void Func_421c60(int a0) { Func_853dfa(a0); }
+void Func_421c60(int a0) { srand(a0); }
 
 // 0x421c80
 void CVector::Func_421c80(float a0, float a1, float a2) {
@@ -2251,7 +2251,6 @@ void FreeColSlot_41c0c0(int slot) {
     gColPool->Delete(gColPool->flags[slot].free ? 0 : &gColPool->objects[slot]);
 }
 
-void CrtFree(void* p); // 0x8534bd
 
 // frees every used col slot, then the col pool and the quad tree (name from the caller's unit_40ff50.cpp)
 // 0x41c260
@@ -2265,7 +2264,7 @@ void Func_41c260_4149() {
     CColPool* pool = gColPool;
     if (pool) {
         pool->Flush();
-        CrtFree(pool);
+        operator delete(pool);
     }
     CQuadTreeNode* q = gColQuadTree;
     gColPool = 0;

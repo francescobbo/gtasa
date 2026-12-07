@@ -38,6 +38,7 @@
 #include "World.h"
 #include "Task.h"
 #include "events/EventGlobalGroup.h"
+#include "TheZones.h"
 int gNumTrackNodes_cb91c8[4]; // 0xcb91c8
 CTrainNode* gTrackNodes_cb91d8[4]; // 0xcb91d8
 char gTrain; // 0xcb91b9
@@ -322,11 +323,8 @@ RwObject* Func_4d1eb0(RwObject* object, void* data);                            
 RwObject* Func_4d1e90(RwObject* obj, void* data);                                                 // 0x4d1e90
 void SetTranslate(float, float, float);                                                // 0x5b1390
 void UpdateRW();                                                                   // 0x5b1e00
-void __fastcall CleanUpOldReference(void* ent, int, void* ref); // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity); kept: the member call worsens 0x706b10
-void __fastcall RegisterReference(CEntity* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
 int RandomRange(int lo, int hi);                                                      // 0x407320
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570
-void __fastcall SetTask(CTaskManager* mgr, int, CTask* task, int slot, int b); // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
 
 // 0x7066c0
 void CTrain::OpenDoor(CPed* ped, int component, int slot, float dt, bool playSound) {
@@ -389,12 +387,12 @@ void __fastcall Func_706b10(CTrain* train) {
             if (((CTaskComplexEnterCar*)piVar2)->m_Car == train) return;
         }
     }
-    unsigned char bVar1 = (unsigned char)train->field_5b8 >> 6;
+    int dir = ((unsigned char)train->field_5b8 >> 6) & 1;
     pl = (CPed*)FindPlayerPed(-1);
     if ((pl->m_nPedFlags & 0x100) && pl->m_pVehicle == train) {
-        if ((bVar1 & 1) == 1) {
+        if (dir == 1) {
             if (train->m_driver == pl) return;
-        } else if (train->m_driver != pl) {
+        } else if (dir == 0 && train->m_driver != pl) {
             return;
         }
     }
@@ -402,25 +400,22 @@ void __fastcall Func_706b10(CTrain* train) {
         CPed** slot = &train->m_pTemporaryPassenger;
         if (*slot) {
             if ((*slot)->m_nPedFlags & 0x100) return;
-            CleanUpOldReference(*slot, 0, slot);
+            (*slot)->CleanUpOldReference((CEntity**)slot);
             *slot = 0;
         }
         int r = RandomRange(0, 0xc);
         if (r == 0xc) r = 0xb;
-        unsigned short u = (unsigned short)DraftCall_00853e0c();
-        int kind = 0x19;
-        if (u > 99) kind = r;
-        CPed* veh = Func_631570(train, (bVar1 & 1) == 0, kind, 0, 0, 0);
+        CPed* veh = Func_631570(train, dir == 0, (rand() & 0xffff) < 100 ? 0x19 : r, 0, 0, 0);
         if (veh) {
             veh->field_478 |= 0x40000;
             unsigned char b = train->m_nPassengerCounts;
             *slot = veh;
             train->m_nPassengerCounts = (unsigned char)((((unsigned char)(b - 1)) ^ b) & 0xf ^ b);
-            RegisterReference(veh, 0, slot);
+            veh->RegisterReference((CEntity**)slot);
             CTaskComplexLeaveCarAndWander* task = 0;
             void* tmem = CTask::operator new(0x1c);
             if (tmem) task = ::new (tmem) CTaskComplexLeaveCarAndWander((CVehicle*)train, 0, 0, true);
-            SetTask(&veh->m_intelligence->m_TaskMgr, 0, task, 3, 0);
+            veh->m_intelligence->m_TaskMgr.SetTask(task, 3, 0);
         }
     }
 }
@@ -564,11 +559,9 @@ int gTrain_cb91c0; // 0xcb91c0
 extern float gTrackLengths[4];                                    // 0xcb91a0
 extern float gFloatTable[6];                              // 0xcb91e8
 float Func_56f540(unsigned short a0);                              // 0x56f540
-int extended(const CVector* pos);                              // 0x585c80
 void Func_7061e0(char flag, float a, float* outVal, int* outIdx); // 0x7061e0
-void LoadScene_40fd60(CVector* pos);                              // 0x40fd60
+void LoadScene_40fd60(float* pos);                              // 0x40fd60
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-float __CIsqrt(float x);                                       // 0x853d40
 void CGameLogic_PassTime(int minutes);                                      // 0x444150
 
 // 0x707630
@@ -580,7 +573,7 @@ void Func_707630(CTrain* v) {
     float fd;
     do {
         Func_7061e0((((unsigned char)t->field_5b8) >> 6) & 1, outVal, &outVal, &idx);
-        fd = (float)extended(&gTrainStations_94b940[idx]);
+        fd = (float)GetLevelFromPosition_585c80(&gTrainStations_94b940[idx].x);
     } while (fd > Func_56f540(0xb5) + 1.0); // asm 707670-7076cd
     if (t->field_5b8 & 0x40) {
         t->m_fCurrentRailDistance = (float)(outVal - 20.0);
@@ -589,12 +582,12 @@ void Func_707630(CTrain* v) {
         t->m_fCurrentRailDistance = (float)(outVal + 20.0);
         t->m_fTrainSpeed = -0.1f;
     }
-    LoadScene_40fd60(&gTrainStations_94b940[idx]);
+    LoadScene_40fd60(&gTrainStations_94b940[idx].x);
     LoadAllRequestedModels_40fc00(0);
     float* tp = t->m_matrix ? &t->m_matrix->pos.x : &t->m_placement.x;
     float dx = gTrainStations_94b940[idx].x - tp[0];
     float dy = gTrainStations_94b940[idx].y - tp[1];
-    float dist = __CIsqrt(dx * dx + dy * dy);
+    float dist = sqrtf(dx * dx + dy * dy);
     CGameLogic_PassTime((int)(dist / 20.0 + 23.0));
 }
 
@@ -661,7 +654,6 @@ bool CTrain::Func_705e30(float* maxSpeed) {
     return nearest < 5.0f;
 }
 
-void* VehicleNew(unsigned size); // 0x71d270
 void WorldAdd(class CEntity* e);                                          // 0x57c410
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver)
 // a train of config's carriages (models 0x94b528) at track node (nearest to p when node < 0); the first
@@ -675,7 +667,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** 
     int n = 0;
     CTrain* prev = 0;
     for (int* m = gTrainModels_94b528[config]; *m; m++) {
-        void* mem = VehicleNew(0x6ac);
+        void* mem = CVehicle::operator new(sizeof(CTrain)); // `new CTrain` (the original's EH form) scores lower here for now
         CTrain* t = mem ? ::new (mem) CTrain(*m, 4) : 0;
         t->m_matrix->SetTranslate(0.0f, 0.0f, 0.0f);
         t->m_fCurrentRailDistance = dist;
@@ -1103,11 +1095,8 @@ static float ClampTrainSpeedComponent_708(float value, float low, float high) {
 // 0x708510 draft: nearest track-side ped/vehicle lookup that hands the train a seek task.
 // Control flow follows the asm; the x87 float chains and many callees are placeholders.
 CPedGroup* FindPedGroupOf(CPed* ped);                                                                                              // 0x6139f0
-float __fastcall MagnitudeSqr(const float* v, int);                                                                             // 0x406f30 (length of v)
 float DotProduct(const float* a, const float* b);                                                                              // 0x410150
 bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor); // 0x678d90
-float* MultiplyMatrixWithVector(float* out, float* m, float* v);                                                                            // 0x5b3320
-void __fastcall AddTask(void* self, int, void* task);                                                                      // 0x6550a0
 void RemovePed_62e8f0(CEntity* ped);                                                                                               // 0x62e8f0
 
 // 0x708510
@@ -1180,7 +1169,7 @@ void CTrain::Func_708510() {
         CVector* pC = sub ? &sub->pos : (CVector*)&e->m_placement;
         CVector* pT = ((CPlaceable*)train)->GetPosition();
         float vec[3] = {pC->x - pT->x, pC->y - pT->y, pC->z - pT->z};
-        float dist = MagnitudeSqr(vec, 0);
+        float dist = ((CVector*)vec)->MagnitudeSqr();
         if (dist > 625.0f)
             continue;
         float s = DotProduct(*pC, pA->right) + dotNeg;
@@ -1201,7 +1190,7 @@ void CTrain::Func_708510() {
     float m[16];
     InvertMatrix(best->m_matrix, (CMatrix*)m);
     float rel[3];
-    MultiplyMatrixWithVector(rel, m, pos);
+    MultiplyMatrixWithVector((CVector*)rel, (CMatrix*)m, (CVector*)pos);
     float* bp = &best->m_matrix->right.x;
     float np[3];
     for (int k = 0; k < 3; k++)
@@ -1224,7 +1213,7 @@ void CTrain::Func_708510() {
         ::new (seqMem) CTaskComplexSequence();
         seq = (CTaskComplexSequence*)seqMem;
     }
-    AddTask(seq, 0, seek);
+    seq->AddTask((CTask*)seek);
     void* altMem = CTask::operator new(0x50);
     void* alt = 0;
     if (altMem) {
@@ -1234,8 +1223,8 @@ void CTrain::Func_708510() {
             ::new (altMem) CTaskComplexEnterCarAsPassenger((CVehicle*)best, 0, false);
         alt = altMem;
     }
-    AddTask(seq, 0, alt);
-    SetTask(&best->m_intelligence->m_TaskMgr, 0, seq, 3, 0);
+    seq->AddTask((CTask*)alt);
+    best->m_intelligence->m_TaskMgr.SetTask(seq, 3, 0);
     unsigned char b = this->m_nPassengerCounts;
     this->m_nPassengerCounts = (((b + 1) ^ b) & 0xf) ^ b;
     *slot = best;
@@ -1570,7 +1559,6 @@ void Func_705b50() {
 float CTrain::GetDooorAngleOpenRatio(int idx) { return m_aDoors[idx].GetAngleOpenRatio(); }
 
 float Func_56f540(unsigned short a0); // 0x56f540
-int extended(const CVector* pos); // 0x585c80
 
 // 0x7073a0
 // the nearest in-use train (+0x590 == 6) to pos; with a1 set only trains with +0x5b8 bit 3 count
@@ -1608,7 +1596,7 @@ char Func_7075a0_a06(CTrain* v) {
     float outVal;
     int idx;
     Func_7061e0(((unsigned char)t->field_5b8 >> 6) & 1, a, &outVal, &idx);
-    int d = extended(&gTrainStations_94b940[idx]);
+    int d = GetLevelFromPosition_585c80(&gTrainStations_94b940[idx].x);
     double lim = (double)d;
     if ((double)Func_56f540(0xb5) + 1.0 < lim)
         return 0;

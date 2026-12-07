@@ -187,6 +187,26 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, CAnimBlendFrameDat
 // 0x635bc0
 void IKChain_c::UpdateTarget(char c) { m_UpdateFlag = c; }
 
+// true when the effector's direction in the first bone's frame points at the target (cosine >= 0.95) and the
+// blend (+0x18) is above 0.98
+// 0x635bd0
+bool IKChain_c::Func_635bd0() {
+    CIKBone* first = m_Bones[0];
+    CVector origin = first->matrix.pos;
+    CVector dir;
+    RwV3dTransformVector(&dir, &m_EffectorPos, &first->matrix);
+    RwV3dNormalize(&dir, &dir);
+    CVector d;
+    d.x = m_OffsetPosWS.x - origin.x;
+    d.y = m_OffsetPosWS.y - origin.y;
+    d.z = m_OffsetPosWS.z - origin.z;
+    RwV3dNormalize(&d, &d);
+    float dot = dir.y * d.y + dir.x * d.x + dir.z * d.z;
+    if (dot >= 0.949999988079071 && this->m_Blend > 0.9800000190734863)
+        return true;
+    return false;
+}
+
 // 0x635c90
 // distance from the first bone's origin (+0x6c..+0x74) to the target (+0x48); stored to *out when given.
 // true when range >= distance and the blend (+0x18) is above 0.98

@@ -183,6 +183,10 @@ void CAEPoliceScannerAudioEntity::PrepSlots() {
     } while (--n);
 }
 
+// clears the flag DisableScanner (0x4f2420) sets
+// 0x4f2040
+void CAEPoliceScannerAudioEntity::EnableScanner() { g_bf1309 = 0; }
+
 // a report going on is cut (its sound stopped when stopNow)
 // 0x4f2050
 void CAEPoliceScannerAudioEntity::StopScanner(int stopNow) {
@@ -225,7 +229,7 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) 
     g_bf1314 = now + g_938390;
 }
 
-struct CZone* FindSmallestZone(CVector* pos, int a); // 0x585d70 (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
+struct CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70 (TheZones.cpp) (a zone: +0x8 its 8-char label, +0x10 x1 y1 z1 x2 y2 shorts)
 // a crime report (event 0xa4, crimes 2..0x16): "a crime" + the crime, the zone (with a direction for
 // big ones), then the suspect: on foot / in a vehicle of a kind and colour
 // 0x4f2460
@@ -241,7 +245,7 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent_4f2460(int ev, int crime, CVecto
     a[0][1] = gScannerRand_9383a8[RandomTrackIndex(0, 3)];
     a[1][0] = 0x97;
     a[1][1] = gScannerCrime_9383b0[crime];
-    CZone* z = FindSmallestZone(pos, 1);
+    CZone* z = FindSmallestZone(&pos->x, 1);
     if (!z)
         return;
     int* label = (int*)z->label;

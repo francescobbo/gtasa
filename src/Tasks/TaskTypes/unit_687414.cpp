@@ -81,7 +81,6 @@ float Func_687620(int a0) {
 }
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                         // 0x4e07c0
-CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                  // 0x4ddc10
 
 // not original source: forces the argument through a float temp as the original does (see AngleArg_679)
 inline float Arg_687670(float a) { return a; }
@@ -128,7 +127,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
     }
     if (m_fMoveRatio <= 1.0f) {
         if (!a0) {
-            a0 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
+            a0 = CAnimManager::AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
             a0->blendAmount = 0.0f;
             a0->speed = 1.0f;
         }
@@ -144,7 +143,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
     }
     if (!(2.0f < m_fMoveRatio)) {
         if (!a0) {
-            a0 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
+            a0 = CAnimManager::AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
             a0->blendAmount = 0.0f;
             a0->speed = 1.0f;
         }
@@ -152,7 +151,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         a0->blendAmount = (float)(2.0 - m_fMoveRatio);
         a0->blendDelta = 0.0f;
         if (!a1) {
-            a1 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 1);
+            a1 = CAnimManager::AddAnimation(ped->m_rwObject, ped->m_animGroup, 1);
             a1->blendAmount = 0.0f;
             a1->speed = 1.0f;
         }
@@ -169,7 +168,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         return;
     if (a0) delete a0;
     if (!a1) {
-        a1 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 1);
+        a1 = CAnimManager::AddAnimation(ped->m_rwObject, ped->m_animGroup, 1);
         a1->blendAmount = 0.0f;
         a1->speed = 1.0f;
     }
@@ -177,7 +176,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
     a1->blendAmount = (float)(3.0 - m_fMoveRatio);
     a1->blendDelta = 0.0f;
     if (!a2) {
-        a2 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 2);
+        a2 = CAnimManager::AddAnimation(ped->m_rwObject, ped->m_animGroup, 2);
         a2->blendAmount = 0.0f;
         a2->speed = 1.0f;
     }

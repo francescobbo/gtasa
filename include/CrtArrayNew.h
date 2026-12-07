@@ -6,5 +6,6 @@
 // declared once here and the arrays' element types derive from it (empty base: no size change, the
 // element types carry size checks). Not a class of the original: a source-level device that only exists to match.
 struct CrtArrayNew {
-    static void* operator new[](size_t size); // 0x8535ae
+    // inline: the call binds to the CRT's operator new (0x8535ae) itself
+    static void* operator new[](size_t size) { return ::operator new(size); }
 };

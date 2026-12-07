@@ -20,6 +20,7 @@
 #include "ColModel.h"
 #include <math.h>
 #include "PointRoute.h"
+#include "unit_60ba50.h"
 #include "PedIntelligence.h"
 #include "Event.h"
 #include <stdlib.h>
@@ -438,7 +439,6 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar() {
     }
 }
 
-int Func_60f510(CPed* ped, CEntity* veh); // 0x60f510
 
 // 0x67a5f0
 bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed* p) {
@@ -697,7 +697,6 @@ CTaskComplexWalkRoundBuildingAttempt::~CTaskComplexWalkRoundBuildingAttempt() {
     }
 }
 
-void* AllocateObjectDetourRoute(); // 0x4680e0
 
 // the subtask gave in: the ped's +0x478 bit 6 off
 // 0x67afb0
@@ -759,7 +758,7 @@ CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(int moveState, CVector*
     timerReset = 0;
     if (m_object)
         m_object->RegisterReference(&m_object);
-    CPointRoute* route = (CPointRoute*)AllocateObjectDetourRoute();
+    CPointRoute* route = (CPointRoute*)CPointRoute::operator new(sizeof(CPointRoute));
     if (route)
         route->count = 0;
     m_pointRoute = route;

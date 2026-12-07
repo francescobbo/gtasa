@@ -288,8 +288,8 @@ CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {
             return new CTaskComplexGoToPointAndStandStill(m_moveState, &m_movePos, m_moveTargetRadius, m_slowDownDistance, 0, 0);
         case 0x3fc:
             if (GetTaskType() == 0x385)
-                return new CTaskSimpleGunControl(m_aimAtEntity, &m_aimPos, 0, 3, 1, 600000);
-            return new CTaskSimpleGunControl(m_aimAtEntity, &m_aimPos, 0, 0, 1, 600000);
+                return new CTaskSimpleGunControl(m_aimAtEntity, &m_aimPos, (CVector*)0, (unsigned char)3, (short)1, 600000);
+            return new CTaskSimpleGunControl(m_aimAtEntity, &m_aimPos, (CVector*)0, (unsigned char)0, (short)1, 600000);
     }
     return 0;
 }

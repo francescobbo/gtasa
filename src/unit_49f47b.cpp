@@ -32,6 +32,7 @@
 #include "VehicleModelInfo.h"
 #include "Wanted.h"
 #include "Fx.h"
+#include "unit_73eab0.h"
 #include "FxManager.h"
 #include "RwGlobals.h"
 #include "StaticObjects.h"
@@ -134,7 +135,6 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 void WorldAdd(class CEntity* e);                                                                        // 0x57c410
 void WorldRemove(class CEntity* e);                                                                     // 0x57c480
 int GetLoadedCopCar(int noFifth);                                                              // 0x407ef0
-void* VehicleNew(unsigned size);                                                               // 0x71d270
 
 // a cop on the ground at (x, y) when nothing stands there
 // 0x49f600
@@ -179,8 +179,7 @@ CVehicle* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2)
     int model = GetLoadedCopCar(1);
     if (model < 0)
         return 0;
-    void* mem = VehicleNew(0x988);
-    CVehicle* veh = mem ? ::new (mem) CAutomobile(model, 1, true) : 0;
+    CVehicle* veh = new CAutomobile(model, 1, true);
     CVector p;
     p.x = x1;
     p.y = y1;
@@ -629,7 +628,7 @@ FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
 int FileClose(FILE* f);                              // 0x548970
 unsigned HashKeyUpper(const char* s);                // 0x54d090
 int FindWeaponType(const char* name);                // 0x7772a0
-void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
+CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 int gNumShopPrices_b11b58; // 0xb11b58
 signed char gShopItemStats_b0ed18[0x230][4]; // 0xb0ed18 stat, value, stat, value
 
@@ -648,7 +647,6 @@ int Func_4a09d0(const char* tok, int n);        // 0x4a09d0
 void Func_4a1ef0(int a, int b);                 // 0x4a1ef0
 void Func_4a1f60(int a, char b);                // 0x4a1f60
 void Func_4a1850_lb8(const char* name);         // 0x4a1850
-int _ftol2_sse();                              // 0x853e30
 int Func_5bbd20(int a);                         // 0x5bbd20
 
 // 0x4a1b80
@@ -699,7 +697,7 @@ extern int g_c3099c;          // 0xc3099c
 // 0x4a1fe0
 // Applies the purchase of layout entry `id`: charges the player, applies the item's stat
 // modifiers, then does the per-category effect (switch on gNextDraft_b12010).
-void Func_4a1fe0(int id) {
+void Func_4a1fe0(int id, int unused) { // the script caller (0x4711e8) pushes a second argument (0)
     int slotIdx = 0;
     if (g_b12014_4a2 > 0) {
         ShopLayoutEntry* p = g_b0ff38_ent;
@@ -1089,7 +1087,6 @@ bool IsGlassBreakable(CEntity* e) {
 // 0x4a31b0
 void Func_4a31b0(RwObject* a0) { Func_766a40((void*)a0); }
 
-void SetAtomicFlags(void* atomic, short flags); // 0x766a20
 static inline tTagDesc* FindPreRender_4a31(CEntity* e) {
     for (int i = gPreRenderCount; i;) {
         i--;
@@ -1098,20 +1095,20 @@ static inline tTagDesc* FindPreRender_4a31(CEntity* e) {
     }
     return 0;
 }
+void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 // the entity's atomic gets the flags saved for it in the pre-render list
 // 0x4a31c0
 void SetupBreakableGlass(CEntity* e) {
     RwObject* atomic = e->m_rwObject;
     if (!atomic)
         return;
-    SetAtomicFlags(((void*)atomic), FindPreRender_4a31(e)->Alpha); // sic: null when the entity isn't listed
+    SetAtomicFlags((RpAtomic*)atomic, FindPreRender_4a31(e)->Alpha); // sic: null when the entity isn't listed
 }
 
 // 0x4a3220
 int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)gPreRenderCount * 100.0); }
 
 int gTagMaterialColour_b12590; // 0xb12590
-void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
 // 0x4a3290
 void SetupTagAtomic(RpAtomic* atomic) {
@@ -1327,8 +1324,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
 void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,
                         float wx, float wy, float wz, unsigned char type, unsigned char b35, unsigned char b36,
                         unsigned char b37); // 0x750d70
-void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                        short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
                        float drawDist, char temporary, float upDist); // 0x74b1d0
@@ -1397,7 +1392,8 @@ void Func_4a4050(CPlaceable* e) {
                 int b = gLightB_b12598[state] < 50 ? 50 : gLightB_b12598[state];
                 int g = gLightG_915270[state] < 50 ? 50 : gLightG_915270[state];
                 int r = gLightR_91526c[state] < 50 ? 50 : gLightR_91526c[state];
-                AddLight(0, sum.x, sum.y, sum.z, 0.0f, 0.0f, 0.0f, 14.0f, (float)(0.0015686275f * r),
+                CVector dir = {0.0f, 0.0f, 0.0f};
+                AddLight(0, sum, dir, 14.0f, (float)(0.0015686275f * r),
                          (float)(0.0015686275f * g), (float)(0.0015686275f * b), 1, 1, 0);
             }
             if (g_d0cffc > 0.05) {
@@ -1881,7 +1877,6 @@ void CFx::Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightn
     VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.25f, 0.12f, 0.06f);
 }
 
-int DraftCall_00853e0c();      // 0x853e0c (rand-like CRT call)
 
 // Shared body of 0x4a6dd0 / 0x4a71a0. The originals differ only in the three 0x4b2990 constants k1..k3.
 // self54 is the CFx object's +0x54 word: its sign and the frame-counter phase decide whether a burst is emitted.
@@ -1939,9 +1934,9 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     double spread = (double)((scale + (float)0.800000011920929) - (float)0.20000000298023224);
     for (int i = 0; i < n; i++) {
         CVector dir;
-        dir.x = absZ * vehicle->m_moveSpeed[0] * (float)-40.0 * ((float)DraftCall_00853e0c() / (float)32767.0);
-        dir.y = absZ * vehicle->m_moveSpeed[1] * (float)-40.0 * ((float)DraftCall_00853e0c() / (float)32767.0);
-        dir.z = ((float)DraftCall_00853e0c() / (float)32767.0) * (float)spread + (float)0.20000000298023224;
+        dir.x = absZ * vehicle->m_moveSpeed[0] * (float)-40.0 * ((float)rand() / (float)32767.0);
+        dir.y = absZ * vehicle->m_moveSpeed[1] * (float)-40.0 * ((float)rand() / (float)32767.0);
+        dir.z = ((float)rand() / (float)32767.0) * (float)spread + (float)0.20000000298023224;
         float frac = 1.0f - (float)i / (float)n;
         CVector pos;
         pos.x = point.x - frac * step.x;
@@ -2249,8 +2244,8 @@ void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
     out->z = (k * x * z - sn * y) * in->x + (sn * x + k * y * z) * in->y + (k * z * z + c) * in->z;
 }
 
-// 0x4a81c0
-void* Func_4a81c0(int a0) { return gFxManager.m_pool.GetMem(a0, 4); }
+// 0x4a81c0 target: ??_UCFxParticle@@SAPAXI@Z
+void* CFxParticle::operator new[](size_t size) { return gFxManager.m_pool.GetMem(size, 4); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -2340,12 +2335,10 @@ unsigned int Func_4a39a0(float param_1) {
     return 2;
 }
 
-void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
+CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 int FindWeaponType(const char* name);         // 0x7772a0
 unsigned int HashKeyUpper(unsigned char*); // 0x54d090
 void SetModelIsDeletable_40a060(int);                    // 0x40a060
-void AddSignedStatDelta(unsigned int, float);    // 0x573ee0
-void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 
 // 0x4a0910
 void Func_4a0910(int param_1) {
@@ -2378,7 +2371,7 @@ void Func_4a0f50(int param_1, int param_2) {
         if ((param_1 == 0x42) || (param_1 == 0x50)) {
             param_2 = param_2 * 10;
         }
-        AddSignedStatDelta((unsigned int)(param_1), (float)((float)param_2));
+        AddSignedStatDelta((int)(param_1), (float)((float)param_2));
     }
     return;
 }
@@ -2401,7 +2394,7 @@ void Func_4a1ef0(int param_1, int param_2) {
             if ((iVar1 == 0x42) || (iVar1 == 0x50)) {
                 param_1 = param_2 * 10;
             }
-            AddSignedStatDelta((unsigned int)(iVar1), (float)((float)param_1));
+            AddSignedStatDelta((int)(iVar1), (float)((float)param_1));
         }
     }
     return;
@@ -2505,7 +2498,6 @@ CFx* CFx::Func_4a4bc0() {
 }
 
 void Func_4a1ef0(int, int);            // 0x4a1ef0
-void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 
 // 0x4a1f60
 void Func_4a1f60(int param_1, char param_2) {
@@ -2708,7 +2700,6 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
 bool BloodOn(); // 0x54d750
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned char gBranchAddress_b0eae2; // 0xb0eae2
-int DraftCall_00853e0c();                   // 0x853e0c
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
 void Func_4a0c50(int);               // 0x4a0c50
 void Func_4a1dc0(int, unsigned int); // 0x4a1dc0
@@ -2887,20 +2878,20 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             new (local_3c) CFxPrtMult((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
             if (0 < param_4) {
                 do {
-                    iVar4 = DraftCall_00853e0c();
+                    iVar4 = rand();
                     local_2c = (float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.30000001192092896 +
                                (float)0.699999988079071;
                     local_93f578 = (float)1.5;
                     local_20 = *param_3 * local_93f578;
                     local_1c = param_3[1] * local_93f578;
                     local_93f578 = local_93f578 * param_3[2];
-                    iVar4 = DraftCall_00853e0c();
+                    iVar4 = rand();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_20 = ((fVar1 + fVar1) - (float)1.0) + local_20;
-                    iVar4 = DraftCall_00853e0c();
+                    iVar4 = rand();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_1c = ((fVar1 + fVar1) - (float)1.0) + local_1c;
-                    iVar4 = DraftCall_00853e0c();
+                    iVar4 = rand();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_93f578 = ((fVar1 + fVar1) - (float)1.0) + local_93f578;
                     gFx.prt_blood->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
@@ -2915,11 +2906,11 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_93f584 = *param_2 + local_20;
             local_10 = param_2[1] + local_1c;
             local_c = param_2[2] + local_93f578;
-            iVar4 = DraftCall_00853e0c();
+            iVar4 = rand();
             local_93f584 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
                         (float)0.10000000149011612) +
                        local_93f584;
-            iVar4 = DraftCall_00853e0c();
+            iVar4 = rand();
             param_1->field_50 = param_1->field_50 + 1;
             uVar5 = (unsigned int)param_1->field_50 & 7;
             local_10 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
@@ -2927,12 +2918,12 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                        local_10;
             local_c = local_c + (float)1.0;
             if (uVar5 == 5) {
-                uVar5 = DraftCall_00853e0c();
+                uVar5 = rand();
                 (gta_missing_at(0x4a53d1, "unwritten call in bulk reconstruction"));
                 return;
             }
             if (uVar5 == 2) {
-                uVar5 = DraftCall_00853e0c();
+                uVar5 = rand();
                 (gta_missing_at(0x4a53d1, "unwritten call in bulk reconstruction"));
             }
         }
@@ -2941,7 +2932,6 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
 }
 
 void ShowGarageMessage_44aa80(const char* key, short a, unsigned short time, short b); // 0x44aa80
-void SetAtomicFlags(void*, short);                                 // 0x766a20
 
 // 0x4a3100
 tTagDesc* Func_4a3100(CEntity* param_1) {
@@ -2962,7 +2952,7 @@ tTagDesc* Func_4a3100(CEntity* param_1) {
 void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetAlpha
     bool justTagged = false;
     if (param_1->m_rwObject != (void*)0x0) {
-        SetAtomicFlags((void*)(param_1->m_rwObject), (short)((unsigned short)param_2));
+        SetAtomicFlags((RpAtomic*)(param_1->m_rwObject), (short)((unsigned short)param_2));
     }
     tTagDesc* tag = FindPreRender_4a31(param_1); // sic: null when the entity isn't listed
     if ((0xe4 < param_2) && (tag->Alpha < 0xe5)) {
@@ -3070,7 +3060,6 @@ void Func_4a15d0() {
     memset(gShopItemFlags_b0eae8, 0, 0x230);
 }
 
-int CompareName(const char* a, const char* b); // 0x8559f4 (0 = equal)
 void SuspendCounter();                                // 0x57a7e0
 void ResumeCounter();                                 // 0x57a810
 void RequestModel_408b00(int id, int flags);          // 0x408b00
@@ -3084,7 +3073,7 @@ void Func_4a1630() {
     for (const char* sec = NextShopSection_4a0e90(f); sec; sec = NextShopSection_4a0e90(f)) {
         int type = -1;
         for (int i = 0; i < 11; i++) {
-            if (!CompareName(sec, gShopTypeNames_9151f0[i])) {
+            if (!_stricmp(sec, gShopTypeNames_9151f0[i])) {
                 type = i;
                 break;
             }
@@ -3132,7 +3121,7 @@ void Func_4a1630() {
 void Func_4a1850_lb8(const char* name) {
     int type = -1;
     for (int i = 0; i < 11; i++) {
-        if (!CompareName(name, gShopTypeNames_9151f0[i])) {
+        if (!_stricmp(name, gShopTypeNames_9151f0[i])) {
             type = i;
             break;
         }

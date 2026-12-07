@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <float.h>
 #include "Common.h"
 #include "RpAtomic.h"
@@ -232,7 +233,6 @@ char CPed::Func_60bfd0(float a) {
     return pos->z + a < v.z;
 }
 
-int DraftCall_00853e0c();                                  // 0x853e0c (rand)
 bool Func_54d7b0();                                        // 0x54d7b0
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 float g_945304 = 1600.0f; // 0x945304 1600: mass cap of the knock-back impulse
@@ -288,7 +288,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     CVector& ms = *(CVector*)m_moveSpeed;
     if (impulse > 12.0f && !IsPlayer()) {
         unsigned char hitKind = 0; // 1: thrown over the vehicle, 2: front, 3 / 4: side
-        unsigned char r = DraftCall_00853e0c() & 3;
+        unsigned char r = rand() & 3;
         int weapon = 0x31;
         if (veh == FindPlayerVehicle(-1, false)) { // rumble
             float f = vs.Magnitude() * 100.0 * 2000.0 / veh->m_mass + 80.0 < 250.0
@@ -360,7 +360,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 }
                 float time = (float)((double)len / vs.Magnitude());
                 float lift = (z - Pos_60c(this)->z) / time;
-                lift = (float)(((DraftCall_00853e0c() & 0xff) * 0.002 + 1.5) * lift);
+                lift = (float)(((rand() & 0xff) * 0.002 + 1.5) * lift);
                 CVector n = vs;
                 n.Normalise();
                 float k = (float)(0.2 * lift);
@@ -375,7 +375,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                     if (bonnet) {
                         CMatrix* vm = veh->m_matrix;
                         CVector v;
-                        if (DraftCall_00853e0c() & 1) {
+                        if (rand() & 1) {
                             v.x = (float)(ms.x + vm->right.x * 0.1) + (float)(vm->at.x * 0.5);
                             v.y = (float)(ms.y + vm->right.y * 0.1) + (float)(vm->at.y * 0.5);
                             v.z = (float)(ms.z + vm->right.z * 0.1) + (float)(vm->at.z * 0.5);
@@ -414,7 +414,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             ReportCrime(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
         CDamageCalc calc(veh, 1000.0f, weapon, 3, false);
         CEventDamage ev((CEntity*)veh, gTimeMs, weapon, 3, quadrant, false, (m_nPedFlags >> 8) & 1);
-        unsigned char r3 = DraftCall_00853e0c() & 3;
+        unsigned char r3 = rand() & 3;
         switch (quadrant) {
             case 0:
                 if (hitKind == 3)

@@ -410,7 +410,7 @@ char g_bfd138; // 0xbfd138
 int g_93ea18 = -1; // 0x93ea18
 int gD_bfc064; // 0xbfc064
 
-void Func_73b7c0(RwCamera* cam); // 0x73b7c0
+int Func_73b7c0(RwCamera* cam); // 0x73b7c0
 
 // Mouse binding in slot 2 with priority = (bindings used) + 1; no renumbering (inlined in the original).
 static void SetMouseBinding(CControllerConfig* c, int action, int button) {
@@ -689,7 +689,7 @@ void CCamera::DealWithMirrorBeforeConstructRenderList(bool on, float x, float y,
         return;
     CMatrix* mm = &field_adc;
     if (m)
-        mm->Func_5b1e10(m);
+        *mm = *m;
     else
         Draft_517a80(v.x, v.y, v.z, w, &field_974, &mm->right.x);
     field_a94 = Func_5b2530(mm);
@@ -3103,7 +3103,7 @@ extern char g_bfd0d4;                                 // 0xbfd0d4
 float g_bfd0c8_534[3]; // 0xbfd0c8
 float GetATanOfXY(float x, float y);                      // 0x54cbd0
 void Func_775fd0_534(int a);                              // 0x775fd0
-CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
+CVector* DivideVector(CVector* out, const CVector* v, float f); // 0x4102e0 out = v / f
 // the CCam mode functions (target, heading, +0xd4, speed[, flag])
 // the matrix of a placeable, allocated from its placement on first use
 static CMatrix* Matrix_534(CEntity* e) {
@@ -3951,7 +3951,7 @@ bool IsPointInsideAnyGarage_44cc60(float x, float y, float z); // 0x44cc60
 char Func_44b520();                                            // 0x44b520
 bool Func_760840();                                            // 0x760840
 bool Func_760850();                                            // 0x760850
-char* Func_760500();                                           // 0x760500
+CCullZone* Func_760500();                                      // 0x760500
 void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
 short gMode_bfd4b8_536; // 0xbfd4b8 the mode chosen this frame
 unsigned char g_bfc070; // 0xbfc070
@@ -3980,7 +3980,7 @@ extern char g_94d1bb;                                                           
 static float* EntPos_536(CEntity* e) { // the entity's matrix position, else its placement
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
 }
-#define ZABS_536(i) (((short*)zone)[i] < 0 ? -((short*)zone)[i] : ((short*)zone)[i]) /* the zone's extents, re-read at each use */
+#define ZABS_536(f) (zone->f < 0 ? -zone->f : zone->f) /* the zone's edge vectors, re-read at each use */
 
 // switches the active sub-camera to gMode (inlined three times in the original)
 __forceinline void CCamera::ApplyMode_536(char b176) {
@@ -4106,7 +4106,7 @@ void CCamera::Func_536010() {
                 } else if (cls == 0 || cls == 9)
                     check = true;
                 if (check) {
-                    char* zone = 0; // ebp-0x4c
+                    CCullZone* zone = 0; // ebp-0x4c
                     if (cls == 9 && Func_760850() && (zone = Func_760500()) != 0)
                         cullZone = 1;
                     float* p = EntPos_536(this_->field_958);
@@ -4159,10 +4159,10 @@ void CCamera::Func_536010() {
                                     W.z = 0.0f;
                                     W.Normalise();
                                     int w;
-                                    if (ZABS_536(2) + ZABS_536(4) > ZABS_536(3) + ZABS_536(5))
-                                        w = ZABS_536(2) + ZABS_536(4);
+                                    if (ZABS_536(ax) + ZABS_536(bx) > ZABS_536(ay) + ZABS_536(by))
+                                        w = ZABS_536(ax) + ZABS_536(bx);
                                     else
-                                        w = ZABS_536(3) + ZABS_536(5);
+                                        w = ZABS_536(ay) + ZABS_536(by);
                                     float r = (float)w;
                                     r = r + r;
                                     CVector V2;
@@ -4369,7 +4369,7 @@ void CCamera::Func_536010() {
                 Func_516050(pedTarget, &this->m_cams[this->m_nActiveCam].m_fCloseInPedHeightOffset, &this->m_cams[this->m_nActiveCam].m_fCloseInPedHeightOffsetSpeed, 0.1f, 0.025f, false);
             }
             {
-                char* zone = 0;
+                CCullZone* zone = 0;
                 if (Func_760850() && (zone = Func_760500()) != 0)
                     cullZone = 1;
                 float* p = EntPos_536(this_->field_958);
@@ -4411,17 +4411,17 @@ void CCamera::Func_536010() {
                                 mode = 1;
                                 if (zone) {
                                     CVector tmp;
-                                    C = *((CCullZone*)zone)->Func_75fea0(&tmp);
+                                    C = *zone->Func_75fea0(&tmp);
                                     float* q = EntPos_536(this_->field_958);
                                     W.x = q[0] - C.x;
                                     W.y = q[1] - C.y;
                                     W.z = 0.0f;
                                     W.Normalise();
                                     int w;
-                                    if (ZABS_536(2) + ZABS_536(4) > ZABS_536(3) + ZABS_536(5))
-                                        w = ZABS_536(2) + ZABS_536(4);
+                                    if (ZABS_536(ax) + ZABS_536(bx) > ZABS_536(ay) + ZABS_536(by))
+                                        w = ZABS_536(ax) + ZABS_536(bx);
                                     else
-                                        w = ZABS_536(3) + ZABS_536(5);
+                                        w = ZABS_536(ay) + ZABS_536(by);
                                     float r = (float)w;
                                     r = r + r;
                                     CVector V2;
@@ -4487,11 +4487,10 @@ void CCamera::Func_536010() {
                                 if (!garage && cullZone) {
                                     Dd.Normalise();
                                     if (zone) {
-                                        short* zs = (short*)zone;
-                                        int a4 = zs[2] < 0 ? -zs[2] : zs[2];
-                                        int a8 = zs[4] < 0 ? -zs[4] : zs[4];
-                                        int a6 = zs[3] < 0 ? -zs[3] : zs[3];
-                                        int aa = zs[5] < 0 ? -zs[5] : zs[5];
+                                        int a4 = zone->ax < 0 ? -zone->ax : zone->ax;
+                                        int a8 = zone->bx < 0 ? -zone->bx : zone->bx;
+                                        int a6 = zone->ay < 0 ? -zone->ay : zone->ay;
+                                        int aa = zone->by < 0 ? -zone->by : zone->by;
                                         int w;
                                         if (a8 + a4 > aa + a6)
                                             w = a4 + a8;
@@ -6841,7 +6840,6 @@ void CControllerConfig::Func_53e3c0(int action, int slot) {
 unsigned char ToGameChar(unsigned char c);                                                    // 0x736be0
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 int GxtStrlen(const char* s);                                                                 // 0x6cb670
-void GxtStrncpy(char* dst, const char* src, int n);                                       // 0x6cb690 (n is 16-bit there; 0x53ea30 passes it unextended)
 char gKeyName_bfe80c[0x32]; // 0xbfe80c
 char gKeyName_bfe7ec[0x20]; // 0xbfe7ec
 extern char g_bfe7cc[0x20];                                                            // 0xbfe7cc
@@ -6958,7 +6956,8 @@ void CControllerConfig::Func_53ea30(unsigned short action, char* out, int size) 
             s = Func_53d620(action);
         }
     }
-    GxtStrncpy(out, s, size - (unsigned short)GxtStrlen(s)); // sic: size minus the name's length
+    unsigned short len = (unsigned short)GxtStrlen(s);
+    GxtStrncpy(out, s, size - len); // sic: size minus the name's length
 }
 
 // Binds key to slot of action, with priority = (bindings already used) + 1, after renumbering.
@@ -7146,7 +7145,7 @@ void CControllerConfig::Func_53ed00() {
     }
 }
 
-void Func_77bd20(void* out, int a);   // 0x77bd20
+void Func_77bd20(LPARAM* key, int down); // 0x77bd20
 extern char g_c007a0;                 // 0xc007a0
 extern unsigned char gActiveCam;      // 0xbfc4a1: current camera index
 
@@ -7451,9 +7450,9 @@ float Func_5418d0(int type) {
 }
 
 bool Func_625400(int pedType);                        // 0x625400 (used as a bool)
-bool IsPedPointerValid(CEntity* ped);                 // 0x604f30
+bool IsPedPointerValid(CPed* ped);                    // 0x604f30
 int Func_57b710(CVector pos, float radius);           // 0x57b710
-char Func_54d720();                                   // 0x54d720
+bool Func_54d720();                                   // 0x54d720
 extern unsigned char gPlayerIndex;                // 0xc100bc
 // CPlaceable::GetPosition (0x404b30), inlined here
 static inline CVector* PosOf_541(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -7470,7 +7469,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
     if (victim && ((char)victim->m_typeStatus & 7) == 3)
         policeVictim = Func_625400(((CPed*)victim)->m_pedType);
     if (type == 2) {
-        if (((char)victim->m_typeStatus & 7) == 3 && IsPedPointerValid(victim)) {
+        if (((char)victim->m_typeStatus & 7) == 3 && IsPedPointerValid((CPed*)victim)) {
             CWanted* w = by->m_playerData ? by->m_playerData->m_pWanted : 0;
             if (w->m_WantedLevel == 0 && (((CPed*)victim)->m_nPedFlags & 0x800000)) {
                 int state = ((CPed*)victim)->m_pedState;
@@ -7505,7 +7504,7 @@ int Func_541b50() {
 }
 
 // 0x541b60
-void Func_541b60() {}
+void Func_541b60(const char* str) {} // str: the callers push 0xbfffd0; not read
 
 // 0x541b70
 void Func_541b70() {}
@@ -7620,8 +7619,8 @@ CDirectory::~CDirectory() {
 
 // 0x527bf0
 void CCamera::SetCameraUpForMirror() {
-    g_bfd1c0.Func_5b1e10(&field_974);
-    field_974.Func_5b1e10(&field_adc);
+    g_bfd1c0 = field_974;
+    field_974 = field_adc;
     CopyCameraMatrixToRWCam(1);
     CalculateDerivedValues(1, 0);
 }
@@ -7815,23 +7814,23 @@ void CCamera::Func_51a9c0() {
     double t; // sic: a double local (each assignment is cast to float first); a float local with the literal constants swaps the fmul operands
 
     // every step is double arithmetic, each intermediate rounded to float (fstp DWORD)
-    iVar1 = DraftCall_00853e0c();
+    iVar1 = rand();
     t = (float)((double)iVar1 / 32767.0);
     t = (float)((double)t * 1.3999999985098839 + (double)0.1f);
     s->field_18 = t * s->field_18;
-    iVar1 = DraftCall_00853e0c();
+    iVar1 = rand();
     t = (float)((double)iVar1 / 32767.0);
     t = (float)(0.5 + (double)t * 0.5);
     s->field_1c = t * s->field_1c;
-    iVar1 = DraftCall_00853e0c();
+    iVar1 = rand();
     t = (float)((double)iVar1 / 32767.0);
     t = (float)(0.5 + (double)t * 0.5);
     s->field_20 = t * s->field_20;
-    iVar1 = DraftCall_00853e0c();
+    iVar1 = rand();
     t = (float)((double)iVar1 / 32767.0);
     t = (float)(0.5 + (double)t * 0.5);
     s->field_24 = t * s->field_24;
-    iVar1 = DraftCall_00853e0c();
+    iVar1 = rand();
     t = (float)((double)iVar1 / 32767.0);
     t = (float)((double)t * 1.5 + 0.5);
     s->field_28 = t * s->field_28;
@@ -8412,7 +8411,7 @@ void CControllerConfig::RemoveBindingConflicts(int action, int key, int slot) {
     }
 }
 
-bool VectorsDiffer(float*, float*); // 0x46fd70
+bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gActiveCam;  // 0xbfc4a1
 extern unsigned char gPlayerIndex;  // 0xc100bc
@@ -8475,7 +8474,7 @@ void CCamera::TakeControlAttachToEntity(CEntity* param_2, CEntity* param_3, floa
         }
         if (param_2 == 0) {
             this->m_bLookingAtVector = 1;
-            bVar2 = VectorsDiffer((float*)(param_5), (float*)(param_4));
+            bVar2 = VectorsDiffer((const CVector*)(param_5), (const CVector*)(param_4));
             if (bVar2) {
                 this->field_944.x = param_5[0];
                 this->field_944.y = param_5[1];
@@ -8874,12 +8873,16 @@ double Draft_519e30(CEntity* param_1) {
     return;
 }
 
-// 0x51abe0 target: ?Draft_51abe0@@YANMMM@Z
-double Draft_51abe0(float a, float b, float c) {
+// sin of (a - b) / (c - b) * d turns, in radians
+// 0x51abe0
+double Draft_51abe0(float a, float b, float c, float d) {
     float t = a - b;
     a = c - b;
     a = t / a;
-    return (double)a;
+    a = a * d * 360.0;
+    a = a * 3.1415927f / 180.0;
+    a = (float)sin(a);
+    return a;
 }
 
 // 0x51b130
@@ -9719,7 +9722,7 @@ LAB_0051c752:
     }
     iVar9 = 0;
     gIgnoredEntity = 0;
-    fVar11 = (double)DraftCall_00857060();
+    fVar11 = (double)tan((float)(param_1->m_fFOV * (float)3.1415927410125732 / 180.0 * 0.5));
     fVar3 = g_ccef30 * (float)1.100000023841858 * (float)fVar11;
     local_34 = gRwCamera->nearPlane;
     local_40 = local_34 * param_1->m_vecFront.x;
@@ -9777,7 +9780,7 @@ LAB_0051c752:
             param_1->m_vecSource.z = local_80;
         }
         local_34 = gRwCamera->nearPlane;
-        fVar11 = (double)DraftCall_00857060();
+        fVar11 = (double)tan((float)(param_1->m_fFOV * (float)3.1415927410125732 / 180.0 * 0.5));
         local_4c = local_34 * param_1->m_vecFront.x;
         local_48 = local_34 * param_1->m_vecFront.y;
         local_44 = local_34 * param_1->m_vecFront.z;
@@ -11228,7 +11231,7 @@ LAB_0051f616:
 
     target = subject;
     if (param_3 != '\0') {
-        iVar5 = DraftCall_00853e0c();
+        iVar5 = rand();
         local_8 = ((float)iVar5 / (float)32767.0) * 1.0 + 0.0;
         if (0.65f < local_8) {
             return 0;
@@ -11802,13 +11805,13 @@ LAB_00520a85:
     } else {
         pfPos = &iVar9->m_matrix->pos.x;
     }
-    local_8 = iVar4->range + iVar4->range;
-    local_10 = FindTarget(this->m_fX_Targetting, this->m_fY_Targetting, local_8,
-                                  pfPos[0], pfPos[1], pfPos[2], 0, 0);
+    local_8 = iVar4->range;
+    local_8 += local_8;
+    local_10 = Func_7715e0(this->m_fX_Targetting, this->m_fY_Targetting, local_8, *(CVector*)pfPos, 0, 0);
     if (local_10 == 0) {
         CrossProduct((CVector*)(&local_28), (const CVector*)(&param_1->m_vecFront.x), (const CVector*)(&param_1->m_vecUp.x));
         local_8 = param_1->m_fFOV * (float)0.01745329238474369 * (float)0.5;
-        fVar10 = (double)DraftCall_00857060();
+        fVar10 = (double)tan(local_8);
         local_c = (float)fVar10;
         fVar2 = (local_c * param_1->m_fY_Targetting) / g_ccef30;
         fVar6 = param_1->m_vecUp.y;
@@ -11967,7 +11970,7 @@ LAB_00520a85:
             RwCameraSetNearClipPlane(gRwCamera, fVar7);
         }
     }
-    fVar5 = (double)DraftCall_00857060();
+    fVar5 = (double)tan((float)(param_5 * (float)3.1415927410125732 / 180.0 * 0.5));
     local_34 = gRwCamera->nearPlane;
     fVar1 = local_34 * g_ccef30 * gDraft__DAT_0093eea4 * (float)fVar5;
     local_3c = local_30 * local_34;
@@ -12079,7 +12082,6 @@ LAB_005216c9:
 
 // 0x521880
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCamera::Func_521880(float param_2, CVector at, float* param_6, float* param_7) {
-    float param_3 = at.x, param_4 = at.y, param_5 = at.z;
     CCamera* param_1 = this;
     CCam* pCam = &param_1->m_cams[param_1->m_nActiveCam];
     float fVar1;
@@ -12096,16 +12098,16 @@ LAB_005216c9:
 
     local_8 = (pCam->m_fFOV * (float)0.5 * (float)3.1415927410125732) /
               (float)180.0;
-    fVar8 = (double)DraftCall_00857060();
+    float tn = (float)tan(local_8);
     fVar3 = g_ccef30;
     fVar1 = (float)2.0;
-    local_8 = (float)fVar8 * (g_bfc054 - (float)0.5) * fVar1;
+    local_8 = tn * (g_bfc054 - (float)0.5) * fVar1;
     fVar2 = (float)0.5 - g_bfc050;
     *param_6 = pCam->m_vecSource.x;
     param_6[1] = pCam->m_vecSource.y;
     param_6[2] = pCam->m_vecSource.z;
     pCam = &param_1->m_cams[param_1->m_nActiveCam];
-    local_c = (1.0 / fVar3) * fVar2 * fVar1 * (float)fVar8;
+    local_c = (1.0 / fVar3) * fVar2 * fVar1 * tn;
     *param_7 = pCam->m_vecFront.x;
     param_7[1] = pCam->m_vecFront.y;
     param_7[2] = pCam->m_vecFront.z;
@@ -12127,8 +12129,8 @@ LAB_005216c9:
         param_7[2] = local_10 + param_7[2];
         ((CVector*)(intptr_t)(param_7))->Normalise();
     }
-    fVar3 = (param_5 - param_6[2]) * param_7[2] +
-            *param_7 * (param_3 - *param_6) + param_7[1] * (param_4 - param_6[1]);
+    fVar3 = (at.z - param_6[2]) * param_7[2] +
+            *param_7 * (at.x - *param_6) + param_7[1] * (at.y - param_6[1]);
     fVar1 = param_7[1];
     fVar2 = param_7[2];
     fVar4 = *param_6 + fVar3 * *param_7;
@@ -13024,21 +13026,15 @@ LAB_00524ec9:
     cVar5 = (int)(GetWaterLevel(this->m_vecSource.x, this->m_vecSource.y, this->m_vecSource.z, (float*)(&local_8), 1, (CVector*)0));
     if ((cVar5 != '\0') && (param_1->m_vecSource.z < local_8 - (float)0.30000001192092896)) {
         fVar15 = sqrt((double)(float)(gCurColours_c0f6a0.m_fWater[1] * gCurColours_c0f6a0.m_fWater[1] + gCurColours_c0f6a0.m_fWater[0] * gCurColours_c0f6a0.m_fWater[0] + gCurColours_c0f6a0.m_fWater[2] * gCurColours_c0f6a0.m_fWater[2]));
-        uVar17 = 2;
         if (g_93ee2c_52a < (float)fVar15) {
-            uVar16 = g_93ec84_52a;
-            uVar11 = _ftol2_sse(g_93ec84_52a);
-            uVar12 = _ftol2_sse(uVar11);
-            uVar13 = _ftol2_sse(uVar12);
-            gCamera.SetMotionBlur(uVar13, uVar12, uVar11, uVar16, uVar17);
+            float k = g_93ee2c_52a / (float)fVar15;
+            gCamera.SetMotionBlur((int)(k * gCurColours_c0f6a0.m_fWater[0]), (int)(k * gCurColours_c0f6a0.m_fWater[1]),
+                                  (int)(k * gCurColours_c0f6a0.m_fWater[2]), g_93ec84_52a, 2);
             m_bResetStatics = 0;
             return;
         }
-        uVar16 = g_93ec84_52a;
-        uVar11 = _ftol2_sse(g_93ec84_52a, 2);
-        uVar12 = _ftol2_sse(uVar11);
-        uVar13 = _ftol2_sse(uVar12);
-        gCamera.SetMotionBlur(uVar13, uVar12, uVar11, uVar16, uVar17);
+        gCamera.SetMotionBlur((int)gCurColours_c0f6a0.m_fWater[0], (int)gCurColours_c0f6a0.m_fWater[1],
+                              (int)gCurColours_c0f6a0.m_fWater[2], g_93ec84_52a, 2);
         m_bResetStatics = 0;
         return;
     }
@@ -13310,7 +13306,7 @@ LAB_00525746:
             pCop = FindPlayerPed(0xffffffff)->m_playerData->m_pArrestingCop;
             pSubject = pCop;
             if (pSubject != 0) {
-                iVar12 = DraftCall_00853e0c();
+                iVar12 = rand();
                 local_20 = ((float)iVar12 / (float)32767.0) * 1.0 + 0.0;
                 if (0.5f < local_20) {
                     local_74[0] = 1;
@@ -13349,7 +13345,7 @@ LAB_00525746:
             pCop = FindPlayerPed(0xffffffff)->m_playerData->m_pArrestingCop;
             pSubject = pCop;
             if (pSubject != 0) {
-                iVar12 = DraftCall_00853e0c();
+                iVar12 = rand();
                 local_20 = ((float)iVar12 / (float)32767.0) * 1.0 + 0.0;
                 if (0.65f < local_20) {
                     local_74[0] = 2;
@@ -13411,7 +13407,7 @@ LAB_00525971:
                 if (gTimeMs < 0) {
                     gDraft__DAT_00bfc094 = gDraft__DAT_00bfc094 + 4294967300.0f;
                 }
-                iVar12 = DraftCall_00853e0c();
+                iVar12 = rand();
                 local_18 = ((float)iVar12 / (float)32767.0) * 1.0 + 0.0;
                 pEntity = gDraft_DAT_00bfc090;
                 if (((local_18 <= 0.65f) && ((gCamera.field_958->m_typeStatus & 7) == 3)) &&
@@ -13579,7 +13575,7 @@ LAB_00525971:
             gDraft_DAT_00bfc08c = local_74[(int)local_20];
             local_20 = fVar6;
             if (gDraft_DAT_00bfc08c == 3) {
-                iVar12 = DraftCall_00853e0c();
+                iVar12 = rand();
                 local_1c = ((float)5.0 - 0.0) * ((float)iVar12 / (float)32767.0) + 0.0;
                 if (1.0 <= local_1c) {
                     if (2.0f <= local_1c) {
@@ -13958,7 +13954,7 @@ LAB_00525971:
             puVar13 = &iVar14->m_matrix->pos;
         }
         local_1c = pWeaponInfo->range + pWeaponInfo->range;
-        pTarget = FindTarget(this->m_fX_Targetting, this->m_fY_Targetting, local_1c, puVar13->x, puVar13->y, puVar13->z, &local_60, &local_64);
+        pTarget = Func_7715e0(this->m_fX_Targetting, this->m_fY_Targetting, local_1c, *puVar13, &local_60, &local_64);
         if (((pTarget != 0) && (local_58 < (float)120.0)) &&
             (local_24 = v54.z, v54.z < (float)120.0)) {
             fVar15 = pow(0.85f, gTimeStep);
@@ -14156,13 +14152,13 @@ LAB_00525971:
                 CrossProduct((CVector*)(&local_70), pFront, &param_1->m_vecUp);
                 local_20 = param_1->m_fFOV * (float)0.01745329238474369 * (float)0.5;
                 local_1c = local_20;
-                fVar15 = (double)DraftCall_00857060();
+                fVar15 = (double)tan(local_1c);
                 fVar1 = ((float)fVar15 * param_1->m_fY_Targetting) / g_ccef30;
                 local_28 = fVar1 * param_1->m_vecUp.x;
                 local_2c = param_1->m_vecUp.y * fVar1;
                 local_20 = local_1c;
                 v54.z = fVar1 * param_1->m_vecUp.z;
-                fVar15 = (double)DraftCall_00857060();
+                fVar15 = (double)tan(local_20);
                 fVar1 = (float)fVar15;
                 fVar2 = param_1->m_fX_Targetting;
                 local_1c = fVar2 * local_68;
@@ -14279,7 +14275,7 @@ extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527d
 
     gDraft_DAT_00bfc479 = 0;
     local_90 = (CCam*)(intptr_t)param_1;
-    uVar6 = DraftCall_00853e0c();
+    uVar6 = rand();
     local_30 = (float)uVar6 * (float)0.000030517578125;
     iVar7 = (int)((double)local_30 * -0.0); // sic: the multiplier in the exe (0x8adce0) is -0.0, so the random pick always lands on record 0
     CCamSettings* settings = &gCamSettings_bfd238[-iVar7]; // sic: the records are indexed downwards from 0xbfd238 (0x9c bytes each)
@@ -14334,8 +14330,8 @@ extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527d
                 settings->field_8 = local_98;
                 settings->field_14 = settings->field_20 + settings->field_14;
                 settings->field_8 = settings->field_20 + settings->field_8;
-                iVar8 = DraftCall_00853e0c();
-                iVar9 = DraftCall_00853e0c();
+                iVar8 = rand();
+                iVar9 = rand();
                 local_c = 1.0;
                 local_20 = 1.0;
                 if (iVar8 < 0x3fff) {
@@ -14373,9 +14369,9 @@ extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527d
                     cVar5 = (int)(ProcessLineOfSight(&entPos, (CVector*)(pfVar1), (CColPoint*)(local_f8), (CEntity**)(local_94), 1, 1, 0, 0, 0, 0, 0, 0));
                     gIgnoredEntity = 0;
                     if (cVar5 == '\0') {
-                        iVar8 = DraftCall_00853e0c();
+                        iVar8 = rand();
                         settings->field_81 = iVar8 < 0x3fff;
-                        iVar8 = DraftCall_00853e0c();
+                        iVar8 = rand();
                         settings->field_88 = iVar8 < 0x3fff;
                         goto LAB_00528218;
                     }
@@ -14976,7 +14972,7 @@ LAB_005287ba:
                     local_54 = pfVar3->z;
                     pColModel = pEnt6->GetColModel();
                     local_10 = pColModel->m_vecMax.z - pColModel->m_vecMin.z * (float)0.5;
-                    iVar6 = DraftCall_00853e0c();
+                    iVar6 = rand();
                     local_4c = (float)iVar6 / (float)32767.0;
                     local_10 = local_4c * (local_10 - 1.0) + 1.0;
                     local_54 = local_54 - local_10;
@@ -15017,7 +15013,7 @@ LAB_005287ba:
                                     local_14 = pfVar3->z;
                                     pColModel = pEnt6->GetColModel();
                                     local_4c = pColModel->m_vecMax.z - pColModel->m_vecMin.z * (float)0.5;
-                                    iVar6 = DraftCall_00853e0c();
+                                    iVar6 = rand();
                                     local_10 = ((float)iVar6 / (float)32767.0) * (local_4c - 1.0) + 1.0;
                                     local_14 = local_14 - local_10;
                                     cVar1 = (int)(IsLineOfSightClear((CVector*)(&local_5c), (CVector*)(&local_1c), 1, 0, 0, 0, 0, 1, 1));
@@ -15171,12 +15167,12 @@ LAB_00529602:
                 savedSrc.y = entPos.y;
                 local_c = (float)0.5 * gDraft__DAT_0093f4d4;
                 local_14 = gDraft__DAT_0093f4d4;
-                iVar6 = DraftCall_00853e0c();
+                iVar6 = rand();
                 local_c = local_c + ((float)iVar6 / (float)32767.0) * (local_14 - local_c);
                 savedSrc.x = local_c + savedSrc.x;
                 local_14 = (float)0.5 * gDraft__DAT_0093f4d4;
                 local_10 = gDraft__DAT_0093f4d4;
-                iVar6 = DraftCall_00853e0c();
+                iVar6 = rand();
                 gIgnoredEntity = camEntity1;
                 local_c = local_14 + ((float)iVar6 / (float)32767.0) * (local_10 - local_14);
                 savedSrc.y = local_c + savedSrc.y;
@@ -15193,7 +15189,7 @@ LAB_00529602:
             gDraft_DAT_00bfd420 = local_6c;
             gDraft_DAT_00bfd424 = local_68;
         }
-        iVar8 = DraftCall_00853e0c();
+        iVar8 = rand();
         gDraft_DAT_00bfd41c = iVar8 < 0x3fff;
     }
     local_10 = (float)(iVar7 - gDraft_DAT_0093f21c) / (float)(gDraft_DAT_0093f220 - gDraft_DAT_0093f21c);
@@ -15340,11 +15336,11 @@ LAB_00529602:
             return 0;
         }
         gDraft__DAT_00bfd438 = 1.0;
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         if (iVar4 < 0x3fff) {
             gDraft__DAT_00bfd438 = gDraft__DAT_00bfd438 * (float)-1.0;
         }
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         if (iVar4 < 0x3fff) {
             gDraft__DAT_0093f4fc = -1.0f;
         }
@@ -15473,16 +15469,16 @@ LAB_00529602:
             return 0;
         }
         gDraft__DAT_00bfd448 = 1.0;
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         if (iVar4 < 0x3fff) {
             gDraft__DAT_00bfd448 = gDraft__DAT_00bfd448 * (float)-1.0;
         }
         gDraft__DAT_00bfd444 = 1.0;
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         if (iVar4 < 0x3fff) {
             gDraft__DAT_00bfd444 = gDraft__DAT_00bfd444 * (float)-1.0;
         }
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         if (iVar4 < 0x3fff) {
             gDraft__DAT_0093f520 = -1.0f;
         }
@@ -17837,16 +17833,16 @@ LAB_0052e64a:
     } else {
         local_28 = (param_1->m_fFOV * (float)0.5 * (float)3.1415927410125732) /
                    (float)180.0;
-        fVar17 = (double)DraftCall_00857060();
+        fVar17 = (double)tan(local_28);
         local_20 = (float)fVar17;
         local_28 = ((g_bfc054 - (float)0.5) + (g_bfc054 - (float)0.5)) *
                    local_20;
-        fVar17 = (double)DraftCall_00854700();
+        fVar17 = (double)atan(local_28);
         local_8 = (float)fVar17;
         local_28 = (1.0 / g_ccef30) *
                    (((float)0.5 - g_bfc050) + ((float)0.5 - g_bfc050)) *
                    local_20;
-        fVar17 = (double)DraftCall_00854700();
+        fVar17 = (double)atan(local_28);
         local_28 = (float)fVar17;
         gDraft__DAT_00bfd46c = 0.0;
         local_1c = local_28;

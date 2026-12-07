@@ -1,4 +1,5 @@
 #include "DamageMgr.h"
+#include "unit_586ad0.h"
 #include "HandlingMgr.h"
 #include "MenuMgr.h"
 #include "Text.h"
@@ -447,7 +448,6 @@ void Func_6cc7a0(bool keep) {
     Func_594b00(keep);
 }
 
-void SetBigMessage(const char* s, int style); // 0x5950f0
 void SetHelpMessage_595090(const char* s);    // 0x595090
 extern char g_abb8eb;                         // 0xabb8eb
 // clears every message slot

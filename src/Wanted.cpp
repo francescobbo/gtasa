@@ -33,6 +33,10 @@ CPlaceName gPauseMapZone; // 0xc0fed8
 CCurrentVehicle g_c0fee0; // 0xc0fee0
 int gMaxChaos = 9200; // 0x940884
 char g_c0fee4; // 0xc0fee4
+// CDarkel's state (.bss) lives in Darkel.cpp's block; defined here because a definition in Darkel.cpp changes
+// Update's code there (see the note in Darkel.cpp)
+short CDarkel::Status; // 0x9e21f4
+
 
 
 // 0x57abf0
@@ -43,7 +47,7 @@ void Func_57abf0() {
     g_c0fee0.m_pVehicle = 0;
 }
 
-void TransformEntryExitPosition(float* pos);          // 0x441c00
+void TransformEntryExitPosition(CVector* pos); // 0x441c00
 CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 void Func_594c80(const char* a, int b);              // 0x594c80
 void Func_595080(const char* a0);                     // 0x595080
@@ -65,7 +69,8 @@ void CPlaceName::Process() {
         pos[0] = v[0];
         pos[1] = v[1];
         pos[2] = v[2];
-        TransformEntryExitPosition(pos);
+        TransformEntryExitPosition((CVector*)pos);
+
     }
     CZone* zone = FindSmallestZone(pos, 0);
     if (!zone) {
@@ -307,7 +312,7 @@ void CWanted::CheatWantedLevel(int a0) {
 }
 
 // 0x57b710
-int Func_57b710(float x, float y, float z, float radius) {
+int Func_57b710(CVector pos, float radius) {
     ObjectPool<CPed>* pool = gPedPool;
     int n = 0;
     for (int i = pool->size; i;) {
@@ -320,7 +325,7 @@ int Func_57b710(float x, float y, float z, float radius) {
         if (!e->IsAlive())
             continue;
         CVector* v = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement.x;
-        float dx = x - v->x, dy = y - v->y, dz = z - v->z;
+        float dx = pos.x - v->x, dy = pos.y - v->y, dz = pos.z - v->z;
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
     }
@@ -340,7 +345,7 @@ int Func_57b710(float x, float y, float z, float radius) {
         if (st == 4 || st == 5)
             continue;
         float* v = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
-        float dx = x - v[0], dy = y - v[1], dz = z - v[2];
+        float dx = pos.x - v[0], dy = pos.y - v[1], dz = pos.z - v[2];
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
     }
@@ -456,7 +461,7 @@ void CWanted::Func_57beb0() {
             } else {
                 CVector tmp;
                 CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
-                if (!Func_57b710(p->x, p->y, p->z, 18.0f)) {
+                if (!Func_57b710(*p, 18.0f)) {
                     this->m_LastTimeWantedDecreased = gTimeMs;
                     if (calm)
                         m_ChaosLevel -= 2;
@@ -599,7 +604,7 @@ unsigned int Func_57c160(CPlaceable* param_1, unsigned char param_2, CPed** para
 
 // Fields of CWanted used here: +0x18 count, +0x19 limit, +0x1e flags, +0x1f4 int[10] (see Wanted.h).
 // 0x57c1b0
-bool CWanted::CanCopJoinPursuit(void* ped) {
+bool CWanted::CanCopJoinPursuit(CPed* ped) {
     CPed* copy[10];
     unsigned char flag;
     int i;
@@ -615,7 +620,7 @@ bool CWanted::SetPursuitCop(CPlaceable* ped) {
     CPed** arr = m_CopsInPursuit;
     int i;
 
-    if (!CanCopJoinPursuit(((void*)ped))) return false;
+    if (!CanCopJoinPursuit((CPed*)ped)) return false;
     while (m_MaxCopsInPursuit <= m_NumCopsInPursuit) {
         CPed* victim = Func_57bce0(ped, arr);
         for (i = 0; i < 10; i++) {

@@ -218,7 +218,7 @@ extern float g_948e18;                                // 0x948e18
 float g_949068_6ac = -0.05f; // 0x949068
 float g_94906c_6ac = 0.02f; // 0x94906c
 extern float g_ca66b4;                                // 0xca66b4
-CVector* DivideVector(CVector* out, CVector* in, float d); // 0x4102e0
+CVector* DivideVector(CVector* out, const CVector* v, float f); // 0x4102e0 out = v / f
 
 // 0x6acd70
 bool CTaskSimpleJump::ProcessPed(CPed* p) {

@@ -568,7 +568,6 @@ done:
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
 void Func_6139a0();                                // 0x6139a0
 void IncrementStat_572cd0(unsigned short stat, float v);  // 0x572cd0
-void RegisterKillNotByPlayer(void* a, int b);                  // 0x43fa80
 
 // 0x4c23f0
 void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
@@ -587,7 +586,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             return;
         }
     }
-    RegisterKillNotByPlayer(victim, c);
+    CDarkel::RegisterKillNotByPlayer(victim, c);
 }
 
 // 0x4c24b0

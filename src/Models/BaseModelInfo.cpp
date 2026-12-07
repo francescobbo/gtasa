@@ -36,8 +36,6 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x7
 int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
 int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910
-int SetupMatFxAtomic(RpAtomic* atomic);             // 0x5f18f0
-int SetupMatFxAtomic(RpAtomic* atomic, int unused); // 0x5f18f0
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 int FindTxdSlot(const char* name);          // 0x765ea0
 int AddTxdSlot(const char* name);           // 0x7662c0

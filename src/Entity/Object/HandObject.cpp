@@ -18,7 +18,7 @@ void CHandObject::ProcessControl() {
     RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     RwMatrix* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
     CMatrix hand(matrices + m_boneIndex, false);
-    m_matrix->Func_5b1e10(&hand);
+    m_matrix->CMatrix::operator=(hand);
     hand.~CMatrix();
     m_flags |= 0x20;
     UpdateSectorEntries();
@@ -32,7 +32,7 @@ void CHandObject::PreRender() {
     RwMatrix* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
     RwMatrix* boneMatrix = matrices + m_boneIndex;
     CMatrix hand(boneMatrix, false);
-    m_matrix->Func_5b1e10(&hand);
+    m_matrix->CMatrix::operator=(hand);
     hand.~CMatrix();
 
     if (m_firstFrame) {

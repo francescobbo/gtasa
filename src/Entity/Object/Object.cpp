@@ -38,6 +38,9 @@
 #include "DataGlobalsC.h"
 #include "World.h"
 #include "Shadows.h"
+#include "Radar.h"
+#include "unit_768cb0.h"
+#include "unit_40ff50.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short g_93fe90 = 65535; // 0x93fe90
 unsigned short g_93febc = 65535; // 0x93febc
@@ -179,7 +182,6 @@ void ClearModelFlag4(int id);                          // 0x40a130
 void RemoveFromWaitingForBrain(CEntity* o, short brain); // 0x46fc20
 void RemoveColRef(int slot);                           // 0x41b560
 void AddColRef(int slot);                              // 0x41b530
-void ClearBlip(int type, int handle);                  // 0x5a52d0
 void RemoveTxdRef_766090(int slot);                    // 0x766090
 // list node {object, next, prev} of the object list headed at 0xc2e000
 extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
@@ -535,7 +537,7 @@ void CObject::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* 
                 *skip = true;
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
             } else {
-                inv.Func_5b1e10(InvertMatrix(e->m_matrix, &inv)); // sic: assigns the inverse to itself
+                inv = *InvertMatrix(e->m_matrix, &inv); // sic: assigns the inverse to itself
                 if (MultiplyMatrixWithVector(&q, &inv, &p)->z < 0.0f) {
                     *skip = true;
                     m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
@@ -970,7 +972,6 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
 
 void WorldRemove(CEntity* e);                            // 0x57c480
 void WorldAdd(CEntity* e);                               // 0x57c410
-void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940 (pos by value)
 // an explosion (type 9) half a metre above the object (from the player); then damage effects 200 / 202 take
 // 10000 damage, others not static get a random push up; object data +0x20 == 2: its effect (+0x30) at +0x24
 // 0x5b8490
@@ -1279,7 +1280,8 @@ void CObject::operator delete(void* p) { gObjectPool->Delete((CCutsceneObject*)p
 // a new object of the model (not created yet); when the pool is full, frees some (0x5b8980, 0x71e840)
 // and tries once more
 // 0x5b9160
-CObject* CreateObject(int model) {
+// the second argument is never read (every caller pushes it: `push 0; push model; call; add esp, 8`)
+CObject* CreateObject(int model, bool unused) {
     gObjectPool->creating = true;
     CObject* o = new CObject(model, false);
     gObjectPool->creating = false;
@@ -1307,11 +1309,10 @@ CObject* Func_5b9260(CDummyObject* d) {
 
 // the chain records at 0xc09ae0 (unit_568ca0.cpp): +0x308, +0x30c segment length, +0x31c
 int FindRecord(intptr_t key); // 0x56c110 index of the chain with this id, else -1
-int SetupChain(intptr_t id, unsigned char type, CVector pos, char timed, unsigned char count, unsigned char flag,
+int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag,
                CEntity* attached, int timeOffset);        // 0x56d120 (pos by value: the callers copy a struct)
 bool Func_5b5f10(int model);                              // 0x5b5f10
 bool Func_56c090(CEntity* e);                             // 0x56c090 e is the held entity of a chain
-CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
 float g_9435e4 = 0.3f; // 0x9435e4 0.3 the largest heading step of a swinging object
 float g_9435e0 = 0.02f; // 0x9435e0 0.02 its largest turn speed
 float g_9435dc = 0.002f; // 0x9435dc 0.002 its turn rate

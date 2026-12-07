@@ -48,7 +48,6 @@ static float* PosPtr_63d7e0(CEntity* e) {
     return m ? &m->pos.x : &e->m_placement.x;
 }
 
-float DotProduct(const CVector* a, const CVector* b); // 0x410150
 
 // 0x63d7e0
 bool CTaskSimpleFightingControl::MakeAbortable(CPed* a, int b, CEvent* c) {
@@ -77,7 +76,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed* a, int b, CEvent* c) {
         d.y = t[1] - s[1];
         d.z = t[2] - s[2];
         d.Normalise();
-        float dot = DotProduct(&((CEventVehicleCollision*)c)->m_impactNormal, &d) /* the vehicle, object and building collision events (types 1, 5, 6) all keep the normal at +0x18 */;
+        float dot = DotProduct(((CEventVehicleCollision*)c)->m_impactNormal, d) /* the vehicle, object and building collision events (types 1, 5, 6) all keep the normal at +0x18 */;
         if (-dot < 0.707f)
             return false;
     }

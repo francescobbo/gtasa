@@ -798,22 +798,21 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
 
 // 0x6a2d90 target: ?Func_6a2d90@CTaskInteriorSitAtDesk@@QAEXPAVCPed@@M@Z
 // Draft: the anim is started with the desk callback; the timer comes from two random rolls (853e0c/853e30).
-int DraftCall_00853e0c(); // 0x853e0c
 int _ftol2_sse(); // 0x853e30
 void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
         t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     // random in 0..0xffff, scaled by 1/32768 (float), then by 100 / -3000 / -5000
-    int roll = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * 100.0);
+    int roll = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0);
     int anim, dur;
     if (roll < 0x29) {
         anim = roll < 0xb ? 0x14c : 0x14a;
-        roll = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * -3000.0);
+        roll = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -3000.0);
         dur = 2000;
     } else {
         anim = 0x14b;
-        roll = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * -5000.0);
+        roll = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -5000.0);
         dur = 7000;
     }
     t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, anim, blend);

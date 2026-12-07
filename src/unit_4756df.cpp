@@ -58,6 +58,7 @@
 #include "Task.h"
 #include "World.h"
 #include "events/EventGlobalGroup.h"
+#include "TheZones.h"
 tScriptConnectLodsObject ScriptConnectLodsObjects[10]; // 0xabc170
 unsigned short gModel = 65535; // 0x93fff8
 unsigned short g_abb8e8; // 0xabb8e8
@@ -505,7 +506,7 @@ unsigned HashKeyUpper(const char* s);        // 0x54d090
 void Func_4a15a0(int id);                    // 0x4a15a0
 void Func_4a0db0();                          // 0x4a0db0
 void Func_53b1c0(int param_1);               // 0x53b1c0
-void Func_45e6d0_873(int a);                 // 0x45e6d0
+void Func_45e6d0(int param_1);               // 0x45e6d0 (unit_458e20.cpp)
 extern unsigned char gClockMonth;            // 0xbfd4c9
 extern unsigned char gClockDay;              // 0xbfd4c8
 int GetActualScriptThingIndex(int handle, unsigned char type);        // 0x488d00
@@ -1113,7 +1114,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x873: // 0x45e6d0 (param)
             CollectParameters(1);
-            Func_45e6d0_873(gScriptParams[0].iParam);
+            Func_45e6d0(gScriptParams[0].iParam);
             return 0;
         case 0x878: // vehicle (handle) +0x4b0 = param 1 (float)
             CollectParameters(2);
@@ -1225,9 +1226,8 @@ extern char g_abbe20;                                                        // 
 int CGameLogic_IsCoopGameGoingOn();                                                           // 0x444000
 CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                  // 0x5b3260 rotation only
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-CVector operator/(const CVector& v, float f);                                // 0x4102e0
 float FindGroundZFor2DCoord(float x, float y);                               // 0x5829f0
-void MarkPlaybackArea(CVector pos, float r, CPhysical* e, int a);                 // 0x706960
+void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);     // 0x48bfe0
 extern float gTimeStep;                                                      // 0xc0fd50
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
@@ -1237,11 +1237,10 @@ static int VehHandle_478(CVehicle* v) {
 }
 // ---- commands 2010..2046 (part 1) ----
 static inline float PF_s0(int i) { return gScriptParams[i].fParam; }
-char HasModelCdSize(int model);                              // 0x407a10 (condition on a model id)
+bool HasModelCdSize(int model);                              // 0x407a10 (Streaming.cpp)
 void Func_746ac0(float x0, float x1, float y0, float y1); // 0x746ac0 (cdecl, sorted box)
 unsigned int Func_625390(int a, int b);                      // 0x625390
 int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped type's bit
-int extended(const CVector* pos);                      // 0x585c80
 void Func_74ed20(int id, CVector* p);                        // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
 extern CText gText;         // 0x949960
@@ -1250,7 +1249,7 @@ char g_bfc48d; // 0xbfc48d
 extern int g_bfc4fc;      // 0xbfc4fc
 extern int g_bffbb0;      // 0xbffbb0
 extern float g_9408b8[6]; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
-char IsBoatModel(int model);  // 0x4cfad0 (boat model)
+bool IsBoatModel(int id);  // 0x4cfad0 (unit_4ce300.cpp)
 bool IsVehicleClass4_4cfbd0(int id);  // 0x4cfbd0 (bike model)
 bool IsVehicleClass3_4cfb90(int id);  // 0x4cfb90 (heli model)
 extern CPatrolRoute gScriptPatrolRoute; // 0xca6508
@@ -1657,7 +1656,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7ef: { // (x, y, z) -> 0x585c80
             CollectParameters(3);
             CVector pos = {PF_s0(0), PF_s0(1), PF_s0(2)};
-            gScriptParams[0].iParam = extended(&pos);
+            gScriptParams[0].iParam = GetLevelFromPosition_585c80(&pos.x);
             StoreParameters(1);
             return 0;
         }
@@ -2130,11 +2129,10 @@ float CCameraFieldAccessors::Func_479e80() { return *(float*)&field_c; }
 // 0x479e90
 char CCameraFieldAccessors::Func_479e90(int a0) { return (1 << a0 & field_32) != 0; }
 
-void operator_delete_arr(void* buffer); // 0x8533b5
 
 // 0x4760e0
 void CStreamedScripts::Remove(int index) {
     char*& buffer = entries[index].m_StreamedScriptMemory;
-    operator_delete_arr(buffer);
+    delete[] buffer;
     buffer = 0;
 }

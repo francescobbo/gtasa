@@ -1,4 +1,6 @@
 #include <string.h>
+#include "unit_440b90.h"
+#include "unit_73eab0.h"
 #include "ColourSet_577.h"
 #include "rw_min.h"
 #include "C2dEffect.h"
@@ -33,6 +35,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
+#include "unit_7296c0.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 float gWindTable_93f738[35] = {0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f, 0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f, 0.0f, -0.1f, -0.17f, -0.12f, 0.0003125f, 0.02f, 27.777779f}; // 0x93f738
 unsigned short g_93fda0 = 65535; // 0x93fda0
@@ -50,7 +53,7 @@ unsigned short g_93ffa4 = 65535; // 0x93ffa4
 unsigned short g_93ffc8 = 65535; // 0x93ffc8
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
-bool IsGlassModel(void* entity);               // 0x46f6c0
+bool IsGlassModel(CEntity* e);                 // 0x46f6c0
 bool IsTrafficLight(int model);                // 0x4a3ae0
 void AddPreRenderEntity_4a30d0(CEntity* e);       // 0x4a30d0
 
@@ -286,7 +289,8 @@ void CEntity::SetRwObjectAlpha(int a) {
     }
 }
 
-bool IsBuildingPointerValid(CEntity* entity);   // 0x4040f0
+class CBuilding;
+bool IsBuildingPointerValid(CBuilding* p);      // 0x4040f0
 bool IsPedPointerValid(CPed* ped);              // 0x604f30
 bool IsValidPoolObject_5b9e10(CEntity* entity); // 0x5b9e10
 bool IsValidPoolDummy_542030(CEntity* entity);  // 0x542030
@@ -296,7 +300,7 @@ bool IsEntityPointerValid(CEntity* entity) {
     if (entity) {
         switch (entity->m_type) {
             case 0: return false;
-            case 1: return IsBuildingPointerValid(entity);
+            case 1: return IsBuildingPointerValid((CBuilding*)entity);
             case 2: return IsVehiclePointerValid((CVehicle*)entity);
             case 3: return IsPedPointerValid((CPed*)entity);
             case 4: return IsValidPoolObject_5b9e10(entity);
@@ -457,13 +461,7 @@ void CEntity::SetModelIndexNoCreate(int id) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-unsigned char Func_729df0(unsigned short id);                                                                                     // 0x729df0
-unsigned short Func_729db0(unsigned short id);                                                                                    // 0x729db0
-unsigned short Func_729d80(unsigned short id);                                                                                    // 0x729d80
 RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
-int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                 float ez, float eangle, int area, unsigned flags, char c1, char c2, int c3, char c4,
-                 const char* name); // 0x442610
 extern unsigned char gClockHours;                                                          // 0xbfd4c7
 extern unsigned char gClockDay;                                                            // 0xbfd4c8
 void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity* entity); // 0x734fe0
@@ -491,7 +489,7 @@ void CEntity::Process2dEffects() {
                 RpAtomic* atomic = Func_7340b0(fx->u.t7.f[0], fx->u.t7.f[1],
                                            Func_729d80((unsigned short)fx->u.t7.w24), lines, lines + 0x10,
                                            lines + 0x20, lines + 0x30, Func_729db0((unsigned short)fx->u.t7.w24),
-                                           Func_729df0((unsigned short)fx->u.t7.w24));
+                                           (unsigned char)Func_729df0((unsigned short)fx->u.t7.w24)); // the caller reads al
                 RwFrame* frame = atomic->parent;
                 RwFrameSetIdentity(frame);
                 float ax[3] = {1.0f, 0.0f, 0.0f}, ay[3] = {0.0f, 1.0f, 0.0f}, az[3] = {0.0f, 0.0f, 1.0f};
@@ -563,7 +561,7 @@ CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);                                     
 void* GetAnimHierarchy(void* clump);                                              // 0x4dbc50
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
 int IsBuildingAtomic(RpAtomic* atomic);                                               // 0x5f3a10
-int FindNearestEntryExit(float* pos2d, float radius, int a); // 0x441ff0
+int FindNearestEntryExit(const float* pos, float r, int area); // 0x441ff0
 void RemoveEntryExit(int i);                                 // 0x4428b0
 // undoes 0x5430a0 for the model's 2d effects: escalators (3, kind 5), fx systems (1), road-sign
 // atomics (7) and entry/exits near the effect (6; marked 0x8000 instead when flagged 0x2000)
@@ -1251,13 +1249,11 @@ void CEntity::UpdateAnim() {
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                                         // 0x5426f0
 void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline);                                       // 0x5f2dc0
 float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
-void Func_4a4050(void* e);                                                                             // 0x4a4050
+void Func_4a4050(CPlaceable* e);                                                                       // 0x4a4050
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
-void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -1278,7 +1274,8 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
                                       float lr, float lg, float lb, unsigned char cr, unsigned char cg, unsigned char cb) {
     CVector p = *EntPos_545(e);
     StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[5], &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
-    AddLight(0, p.x, p.y, p.z, 0.0f, 0.0f, 0.0f, lightRange, lr, lg, lb, 0, 1, 0);
+    CVector zero = {0.0f, 0.0f, 0.0f};
+    AddLight(0, p, zero, lightRange, lr, lg, lb, 0, 1, 0);
     RegisterCorona_730ca0((uintptr_t)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTextures[0], 0, 1, 0, 0, 0.0f, 0,
                           1.5f, 0, 15.0f, 0, 0);
 }

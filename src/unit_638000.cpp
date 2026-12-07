@@ -18,6 +18,7 @@
 #include "PtrListDouble.h"
 #include "CoverPoint.h"
 #include "Timer.h"
+#include "unit_6c7ba2.h"
 #include "Sector.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
@@ -36,7 +37,6 @@ class CTask;
 extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
 char* Func_6c7bf0(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears both flags
 
 
@@ -241,7 +241,6 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     return out;
 }
 
-float __CIsqrt(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 
 // 0x638f60
 // draft: for record r (owner `who`), writes the point of its entity (type 1), the nearest of two
@@ -275,8 +274,8 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             CVector* p = who->m_matrix ? &who->m_matrix->pos : (CVector*)&who->m_placement;
             float dx1 = rr.points[0].x - p->x, dy1 = rr.points[0].y - p->y;
             float dx2 = rr.points[1].x - p->x, dy2 = rr.points[1].y - p->y;
-            float d1 = __CIsqrt(dx1 * dx1 + dy1 * dy1);
-            float d2 = __CIsqrt(dx2 * dx2 + dy2 * dy2);
+            float d1 = sqrtf(dx1 * dx1 + dy1 * dy1);
+            float d2 = sqrtf(dx2 * dx2 + dy2 * dy2);
             float* src = d2 <= d1 ? &rr.points[1].x : &rr.points[0].x;
             out[0] = src[0];
             out[1] = src[1];
@@ -481,13 +480,13 @@ void CPedSlots::Update(CPed* ped) {
     CTask* t = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
     if (!t)
         return;
-    char a = 0, b = 0;
+    bool a = false, b = false;
     Func_6c7bc0(t, &a, &b);
     if (!b) {
         char c = 0, d = 0;
         Func_6c7bf0(t, &c, &d);
         if (!d) {
-            char e = 0, f = 0;
+            bool e = false, f = false;
             Func_6c7bc0(t, &e, &f);
             if (f && slots[0].ped) { // sic: slot 0, not a free slot
                 slots[0].state = 7;

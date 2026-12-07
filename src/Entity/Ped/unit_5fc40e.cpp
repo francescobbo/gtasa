@@ -25,6 +25,7 @@
 #include "AEAudioGameState.h"
 #include "AEAudioPlatform.h"
 #include "World.h"
+#include "unit_623985.h"
 
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
@@ -269,7 +270,6 @@ float Draft_54ced0(float x1, float y1, float x2, float y2);
 extern int __cdecl _ftol2_sse(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
 CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in the sphere
-void Func_624a40(CVector* p);                                                                   // 0x624a40
 
 static float Wrap_5fc40e(float v, float pi) {
     if (v <= pi) {

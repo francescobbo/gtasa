@@ -809,7 +809,7 @@ CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
 // +0x9b frontend, +0x9c a flag for the slot, +0xa0 the playing sound, +0xa4 / +0xa6 sfx / bank,
 // +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
 float Func_56f540(unsigned short a0); // 0x56f540
-int GetCollectableArea_4448b0(CVector v);    // 0x4448b0 (1: gang territory)
+int Func_4448b0(CVector v);    // 0x4448b0 (1: gang territory)
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,
 // +0x46c bit 0x8000 / +0x754 2); ended, the slot is freed (or handed back to a conversation, state 4)
@@ -969,7 +969,9 @@ bool IsCJDressedInForGangSpeech() {
     int hat = clothes->field_0[26];
     int extra = clothes->field_0[25];
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-    if (GetCollectableArea_4448b0(*pos) != 1)
+    if (Func_4448b0(*pos) != 1)
+
+
         return false;
     if (torso == HashKeyUpper("hoodyagreen") || torso == HashKeyUpper("shirtbgang") || legs == HashKeyUpper("tracktrgang") || legs == HashKeyUpper("denimsgang") || hat == HashKeyUpper("bandgang") || hat == HashKeyUpper("hockey") || hat == HashKeyUpper("capgang") || hat == HashKeyUpper("capgangback") || hat == HashKeyUpper("capgangside") || hat == HashKeyUpper("capgangover") || hat == HashKeyUpper("capgangup") || extra == HashKeyUpper("bandred3") || extra == HashKeyUpper("bandblue3") || extra == HashKeyUpper("bandgang3"))
         return true;

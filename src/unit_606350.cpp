@@ -355,7 +355,7 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
-        m.Func_5b1e10(e->m_matrix);
+        m = *e->m_matrix;
     }
     CVector wpos;
     wpos.FromMultiply(&m, &fx->pos);
@@ -925,7 +925,7 @@ CPedAttractor::CPedAttractor(C2dEffectAttractor* fx, CEntity* e, int a3, int max
             ent->AllocateMatrix();
             ent->m_placement.UpdateMatrix(ent->m_matrix);
         }
-        m.Func_5b1e10(ent->m_matrix);
+        m = *ent->m_matrix;
     } else
         m.Func_5b1320(1.0f);
     m_Pos.FromMultiply(&m, (CVector*)fx);
@@ -996,7 +996,10 @@ bool CPedAttractorManager::Func_609b40(CPed* ped, CPedAttractor* a, std::vector<
 CPedAtmAttractor::CPedAtmAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
     : CPedAttractor(fx, e, a3, 5, 1.0f, 30000.0f, 3000.0f, 0.2f, 0.15f, 0.1f, 0.1f) {}
 
-// 0x609db0 target: ??$_Val_type@PAPAVCPed@@@std@@YAPAPAVCPed@@PAPAV1@@Z
+// CPedAtmAttractor's GetType (vtable 0x8b71b8 slot 0) and std::_Val_type<CPed**> share this code (xor eax, eax;
+// ret: identical COMDATs folded by the linker)
+// 0x609db0
+int CPedAtmAttractor::GetType() { return 0; }
 
 // 0x609dd0 target: ??_GCPedAtmAttractor@@UAEPAXI@Z
 

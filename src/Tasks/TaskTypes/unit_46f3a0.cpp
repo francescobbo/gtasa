@@ -49,6 +49,7 @@
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
 #include "StreamingInfo_407.h"
+#include "TheScripts.h"
 CWaitingForBrain gWaitingEntities[0x96]; // 0xabf020
 int gListA_abc2b0[0x28]; // 0xabc2b0
 int gListB_abc260[0x14]; // 0xabc260
@@ -345,10 +346,10 @@ void RemoveFromWaitingForBrain(CEntity* e, short brain) {
 // 0x46fc70 target: ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE@PAVCEntity@@HHMMM_N1@Z
 
 // 0x46fd30
-int Func_46fd30(CParamRecord_46f3a0* p0, CParamRecord_46f3a0* p1) {
-    if (p0->field_0 == p1->field_0) {
-        if (p0->field_4 == p1->field_4) {
-            if (p0->field_8 == p1->field_8) {
+int Func_46fd30(const CVector* p0, const CVector* p1) { // the two vectors are equal
+    if (p0->x == p1->x) {
+        if (p0->y == p1->y) {
+            if (p0->z == p1->z) {
                 return 1;
             }
             return 0;
@@ -602,7 +603,6 @@ void AddToListB_470640(int value) {
 // 0x4706a0
 CBrains::CBrains() { Func_46f930(); }
 
-int GetScriptHandle(int index, int type); // 0x486550
 // the script brains (CBrains, Brains.h)
 char gScriptBrainUsers[82][0x20]; // 0xabf4d4
 
@@ -713,7 +713,7 @@ extern CAudioEngine AudioEngine;                  // 0x93c998
 int Func_586840(const char* name, int type); // 0x586840 navigation zone index by name
 unsigned int Func_4a0d60(int a, int b);                   // 0x4a0d60
 unsigned char* Func_4a0d20(int key);                      // 0x4a0d20
-void Func_4a1fe0_lb9(int a, int b);                       // 0x4a1fe0
+void Func_4a1fe0(int id, int unused);                     // 0x4a1fe0 (unit_49f47b.cpp)
 void Func_4a11d0();                                       // 0x4a11d0
 extern int gChainControl;         // 0xc09ad8
 extern char g_94bd45;             // 0x94bd45
@@ -1246,7 +1246,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x790: // 0x4a1fe0 (param, 0)
             CollectParameters(1);
-            Func_4a1fe0_lb9(gScriptParams[0].iParam, 0);
+            Func_4a1fe0(gScriptParams[0].iParam, 0);
             return 0;
         case 0x794: // 0x4a11d0
             Func_4a11d0();

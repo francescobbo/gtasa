@@ -2,7 +2,7 @@
 #include <string.h>
 #include "rw_api.h"
 
-void* MemCalloc(unsigned n, unsigned size, int hint); // 0x7786b0
+void* MemCalloc(size_t n, size_t size, RwUInt32 hint); // 0x7786b0
 
 // a cleared block (a library's malloc hook)
 // 0x50dfa0

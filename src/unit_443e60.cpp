@@ -1,4 +1,5 @@
 #include "Common.h"
+#include <stdlib.h>
 #include "rw_min.h"
 #include "Maths.h"
 #include "PlayerPed.h"
@@ -225,32 +226,33 @@ float TrainScriptProximity_444580(CVector position, CVector velocity, char bothD
 // the player is outside, not above 950 m, and either 0x9e0c9d is set or (with 0xbffc14) he is in one of
 // two rectangles (1620..2824 x -2178..-1067, 157..1630 x -1950..-1192)
 // 0x4448b0
-// a2 is a scratch slot of the caller's (the original stores the third distance into it)
-int Func_4448b0(float a0, float a1, float a2) {
+// p.z is a scratch slot of the caller's (the original stores the third distance into it)
+int Func_4448b0(CVector p) {
     float d1;
     float d2;
     struct {
         float x, y, z;
     } v;
     int r;
-    v.x = (float)(a0 - -1810.0);
-    v.y = (float)(a1 - 884.0);
+    v.x = (float)(p.x - 1670.0);
+    v.y = (float)(p.y - -1137.0);
     d1 = v.x * v.x + v.y * v.y;
     d1 = (float)sqrt(d1);
     r = 1;
-    v.x = (float)(a0 - 2161.0);
-    v.y = (float)(a1 - 2140.0);
+    v.x = (float)(p.x - 2161.0);
+    v.y = (float)(p.y - 2140.0);
     d2 = v.x * v.x + v.y * v.y;
     d2 = (float)sqrt(d2);
     if (d2 < d1) {
         r = 3;
         d1 = d2;
     }
-    v.x = (float)(a0 - 1670.0);
-    v.y = (float)(a1 - -1137.0);
-    float d3 = (float)(v.x * v.x + v.y * v.y);
-    a2 = (float)sqrt(d3);
-    if (a2 < d1)
+    v.x = (float)(p.x - -1810.0);
+    v.y = (float)(p.y - 884.0);
+    float& z = p.z;
+    z = (float)(v.x * v.x + v.y * v.y);
+    z = (float)sqrt((double)z);
+    if (z < d1)
         return 2;
     return r;
 }
@@ -324,7 +326,7 @@ extern float g_bfc574;                                                 // 0xbfc5
 extern char g_9e0c00;                                                  // 0x9e0c00
 extern char g_c9bd1f;                                                  // 0xc9bd1f
 extern CText gText;                                                    // 0x949960
-void SetHelpMessage(const char* text, int a, int b, int c);            // 0x594cb0
+void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void Func_572640(int a);                                               // 0x572640
 void Func_572980();                                                    // 0x572980
@@ -417,7 +419,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48b
 void SuspendCounter();                                           // 0x57a7e0
 void ResumeCounter();                                            // 0x57a810
 void LoadSceneCollision(CVector* pos);                              // 0x40ff50
-void LoadScene_40fd60(CVector* pos);                             // 0x40fd60
+void LoadScene_40fd60(float* pos);                               // 0x40fd60
 float FindGroundZFor2DCoord(float x, float y);                   // 0x5829f0
 void SetHelpMessage_595090(const char* s);                       // 0x595090
 // 0x444dd0
@@ -471,7 +473,7 @@ sw:
                 return;
             SuspendCounter();
             LoadSceneCollision(&gSkipPos_9e2374);
-            LoadScene_40fd60(&gSkipPos_9e2374);
+            LoadScene_40fd60(&gSkipPos_9e2374.x);
             CVector t;
             CVector* p = FindPlayerCoors_560ce0(&t, -1);
             float dx = gSkipPos_9e2374.x - p->x, dy = gSkipPos_9e2374.y - p->y;
@@ -933,7 +935,7 @@ void AddGangWarZone(int zone) {
     Func_585ee0(false);
 }
 
-void ClearBlip(int type, int handle);     // 0x5a52d0
+void ClearBlip(unsigned type, int entity); // 0x5a52d0
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 // mission peds (+0x474 bit 12) become random peds (blip removed; with wander, a wander task and their type's
 // decision maker); with blips, the blips of flagged (bit 13) peds go too; returns the count
@@ -1029,14 +1031,14 @@ bool AttackWaveOvercome();                                                      
 bool MakePlayerGainInfluenceInZone(float f);                                                                   // 0x448d70
 void DoStuffWhenPlayerVictorious();                                                                          // 0x449300
 void StartDefensiveGangWar();                                                                          // 0x447220
-bool Func_448290_4495(int a);                                                                     // 0x448290 (alias: CreateDefendingGroup is defined below in this unit)
+bool CreateDefendingGroup(int unused);                                                            // 0x448290 (the callers push an argument it never reads)
 void StrengthenPlayerInfluenceInZone(int a);                                                                     // 0x448e50
 void DecrementStat(int stat, float v);                                                            // 0x570810
 unsigned Func_41cbe0();                                                                  // 0x41cbe0 the frame time in ms
-void ChangeBlipDisplay(int blip, int a);                                                                // 0x5a0f00
+void ChangeBlipDisplay(int handle, unsigned char display);                                              // 0x5a0f00
 void Func_5a5520(int blip);                                                                       // 0x5a5520
 void StreamGangs(CVector*);                                                                            // 0x40b630
-void PrintMessageNow(const char* t, int time, int a, int b);                                      // 0x6ccaa0
+void PrintMessageNow(const char* text, int time, short style, char brief);                          // 0x6ccaa0
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 
 // a message both shown now and added to the brief (the brief gets `brief`)
@@ -1167,7 +1169,7 @@ void UpdateGangWars() {
             CVector* p = FindPlayerCoors_560ce0(&c4, -1);
             float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
             if ((float)sqrt(dy * dy + dx * dx) < 70.0f) {
-                if (Func_448290_4495(0)) {
+                if (CreateDefendingGroup(0)) {
                     g_9e25e4 += 30000;
                     g_9e25ec = 2;
                 }
@@ -1218,7 +1220,10 @@ void UpdateGangWars() {
                 sh = 9;
             else if (g_9e25e4 > 30000)
                 sh = 8;
-            ChangeBlipDisplay(g_9e2638, (gTimeMs >> sh) & 1 ? 0 : 2);
+            if ((gTimeMs >> sh) & 1)
+                ChangeBlipDisplay(g_9e2638, 0);
+            else
+                ChangeBlipDisplay(g_9e2638, 2);
         }
     }
     if (!g_9e25ec)
@@ -1475,19 +1480,18 @@ CVector g_9e2648; // 0x9e2648 the player's position when the offensive gang war 
 void WorldRemove(class CEntity* e);                                                   // 0x57c480
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);                                            // 0x5bc1d0
 void StreamingDisableTimer();                                                        // 0x57a8b0
-float Func_57a4c0(CVector);                                                // 0x57a4c0
+float Func_57a4c0(CVector pos);                                            // 0x57a4c0
 RwCamera* RwCameraSetFarClipPlane(RwCamera* camera, float farClip);                                // 0x822ab0
 void RemoveRequestedModels();                                                        // 0x40f6e0
-void DeleteRwObjectsAwayFrom(void*);                                                   // 0x409580
+void DeleteRwObjectsAwayFrom(float* pos);                                              // 0x409580
 void Func_407d60();                                                        // 0x407d60
 void Func_54c670(int);                                                     // 0x54c670
-void Func_56be00(void*, float, int);                                       // 0x56be00
+void Func_56be00(CVector* pos, float heading, int unused);                 // 0x56be00 (every caller pushes a third int)
 void StreamingEnableTimer();                                                        // 0x57a920
 void IncrementStat_572cd0(unsigned short stat, float v);                                              // 0x572cd0
-void SetTimeOfDay(unsigned int, unsigned int, unsigned int);                // 0x53b260
-void PassTime(int);                                                     // 0x459580
+void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260
 // GetWeaponInfo_7771e0 (0x7771e0) is declared in Weapon.h                                        // 0x7771e0
-void __stdcall Call_573df0_d();                                              // 0x573df0 CBranchBulkView::Func_573df0 (never reads ecx: a plain stdcall)
+void __stdcall Func_573df0();                                                // 0x573df0 (never reads ecx: a plain stdcall)
 void DeleteRwObjectsNotInArea(int);                                                     // 0x409870
 void Func_44d000();                                                        // 0x44d000
 void Func_4a0db0();                                                        // 0x4a0db0
@@ -1501,24 +1505,24 @@ void Func_724300();                                                        // 0x
 void InitRandomOrder(int);                                                     // 0x422900
 int GetRandomOrderItem(int);                                                      // 0x422930
 float Func_586140(CZone* a, CZone* b);                                           // 0x586140
-int DraftCall_00853e0c();                                                         // 0x853e0c
 int _ftol2_sse();                                                         // 0x853e30
 int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
 void SetBlipSprite(int handle, char v);                                                // 0x5a0f50
 void RequestModel_408b00(int id, int flags);                                                                                          // 0x408b00
-char FindSpawnPoint(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
-float GroundZ(float, float, float, int, int);                                                                    // 0x582a50
+char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range, CVector* out, CNodeAddress* nodeA,
+                    CNodeAddress* nodeB, float* t, bool cars, int noClosest); // 0x425a60
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                           // 0x582a50
 float RandomFloat(float, float);                                                                                     // 0x41cc40
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName);                                                           // 0x5a0b70
 void ChangeBlipScale(int, int);                                                                                          // 0x5a0ea0
-void ChangeBlipColour(int, unsigned int);                                                                                 // 0x5a0c80
+void ChangeBlipColour(unsigned handle, int colour);                                                                      // 0x5a0c80
 int Func_632290(int);                                                                                                // 0x632290
 CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z);                                                                           // 0x42d630
 char Func_4317b0_41e(CEntity*, CVector*, int, int);                                                                       // 0x4317b0
 void SetUpCarOccupants(CVehicle*, int, int, int, int, int);                                                                      // 0x422980
-unsigned GetPedTypeBit(int);                                                                                           // 0x6251d0
-CVehicle* CreateCar(int, float, float, float, int);                                                                     // 0x434170
-unsigned char* GetZoneInfo(CVector*, CZone**);                                                                        // 0x585e90
+int GetPedTypeBit(int a0);                                                                                              // 0x6251d0
+CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);                                                      // 0x434170
+CZoneInfo* GetZoneInfo(float* pos, CZone** zone);                                                                     // 0x585e90
 
 void Func_73b830(); // 0x73b830
 
@@ -1543,12 +1547,12 @@ void SortOutStreamingAndMemory(CVector* pos, float heading) {
     float f = Func_57a4c0(*pos);
     RwCameraSetFarClipPlane(g_bfcd9c, f);
     RemoveRequestedModels();
-    DeleteRwObjectsAwayFrom(pos);
+    DeleteRwObjectsAwayFrom(&pos->x);
     Func_407d60();
     Func_54c670(1);
     LoadSceneCollision(pos);
     Func_56be00(pos, heading, 0x20);
-    LoadScene_40fd60(pos);
+    LoadScene_40fd60(&pos->x);
     StreamingEnableTimer();
 }
 
@@ -1575,7 +1579,7 @@ void CGameLogic_PassTime(int minutes) {
         } while (addDays != 0);
     }
     SetTimeOfDay(hours, mins, day);
-    PassTime(minutes * 1000);
+    CPickups::PassTime(minutes * 1000);
 }
 
 // 0x444ac0
@@ -1604,7 +1608,7 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     gGameLogicState = 0;
     (CPad::GetPad(0))->field_10e &= 0xfeff;
     if (ped->m_fHealth <= 0.0f) {
-        Call_573df0_d();
+        Func_573df0();
     }
     CPlayerInfo* info = ped->GetPlayerInfoForThisPlayerPed();
     unsigned char maxHealth = info->m_nMaxHealth;
@@ -1839,7 +1843,7 @@ bool PickZoneToAttack() {
 
 // 0x446c80
 unsigned int CalculateTimeTillNextAttack() {
-    int r = DraftCall_00853e0c();
+    int r = rand();
     float f = (float)(r / 32767.0);
     f = (float)(f * 0.8999999761581421 + 0.6000000238418579);
     double v = f * 1080000.0;
@@ -2085,8 +2089,8 @@ bool CreateAttackWave(int difficulty, int wave) {
             unsigned short nodeB[2] = {0xffff, 0};
             int tmpNode = 0;
             CVector cand;
-            if (FindSpawnPoint(playerPos.x, playerPos.y, playerPos.z, 1.0f, 0, -1.0f, 1,
-                              5e+01f, 5e+01f, &cand, nodeA, nodeB, &tmpNode, 0, 1)) {
+            if (FindSpawnPoint(playerPos, 1.0f, 0.0f, -1.0f, 1, 5e+01f, 5e+01f, &cand, (CNodeAddress*)nodeA,
+                               (CNodeAddress*)nodeB, (float*)&tmpNode, false, 1)) {
                 if (!gCamera.IsSphereVisible(&cand, 7.0f)) {
                     spawnPos = cand;
                     foundNode = true;
@@ -2118,9 +2122,9 @@ bool CreateAttackWave(int difficulty, int wave) {
                 for (int k = 0; k < count; k++, offset += 2) {
                     CVector pos;
                     pos.x = (float)offset * perp.x + spawnPos.x +
-                            (((float)DraftCall_00853e0c() / (float)32767.0) * (float)3.0 - (float)1.5);
+                            (((float)rand() / (float)32767.0) * (float)3.0 - (float)1.5);
                     pos.y = (float)offset * perp.y + spawnPos.y +
-                            (((float)DraftCall_00853e0c() / (float)32767.0) * (float)3.0 - (float)1.5);
+                            (((float)rand() / (float)32767.0) * (float)3.0 - (float)1.5);
                     pos.z = (float)offset * perp.z + spawnPos.z;
                     unsigned int pedModel = 0;
                     if (PickStreamedInPedForThisGang(curGang, &pedModel)) {
@@ -2153,8 +2157,8 @@ bool CreateAttackWave(int difficulty, int wave) {
                 }
             }
             CVector pickupPos = spawnPos;
-            pickupPos.x += ((float)DraftCall_00853e0c() / (float)32767.0) * (float)4.0 - (float)2.0;
-            pickupPos.y += ((float)DraftCall_00853e0c() / (float)32767.0) * (float)4.0 - (float)2.0;
+            pickupPos.x += ((float)rand() / (float)32767.0) * (float)4.0 - (float)2.0;
+            pickupPos.y += ((float)rand() / (float)32767.0) * (float)4.0 - (float)2.0;
             pickupPos.z = GroundZ(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
             if ((wave == 0 || wave == 1) && side == 0) {
                 int pickupModel = (wave == 0) ? gModel_93fe50 : gModel_93fe48;
@@ -2220,7 +2224,7 @@ bool CreateAttackWave(int difficulty, int wave) {
 }
 
 // 0x448290
-bool CreateDefendingGroup() {
+bool CreateDefendingGroup(int unused) {
     int gang = g_9e2624;
     if (!PedStreamedInForThisGang(gang)) {
         RequestModel_408b00(gPedGroupModels[gPedTypeGroups[gang * 3]][0], 8);
@@ -2229,10 +2233,9 @@ bool CreateDefendingGroup() {
     if (!gPaths.ArePathsLoaded(gAttackPos_9e2654.x, gAttackPos_9e2654.x, gAttackPos_9e2654.y, gAttackPos_9e2654.y)) {
         return false;
     }
-    unsigned int nodeAddr = 0;
     // this = gPaths (0x9e6a90; the view had the node table 0x9e7294 here)
-    unsigned int* res = (unsigned int*)gPaths.FindNodeClosestToCoors((int*)&nodeAddr, gAttackPos_9e2654, 0, 4e+02f, 0, 0, 0, 0, 1);
-    unsigned int packed = *res;
+    CNodeAddress node = gPaths.FindNodeClosestToCoors(gAttackPos_9e2654, 0, 4e+02f, false, false, false, false, true);
+    unsigned int packed = node.Raw();
     if ((short)packed == -1) {
         return false;
     }
@@ -2256,8 +2259,8 @@ bool CreateDefendingGroup() {
         unsigned int pedModel = 0;
         if (PickStreamedInPedForThisGang(g_9e2624, &pedModel)) {
             float angle = ((float)i * (float)TWO_PI) / (float)count;
-            float rx = ((float)DraftCall_00853e0c() / (float)32767.0) * (float)3.0 + (float)2.0;
-            float ry = ((float)DraftCall_00853e0c() / (float)32767.0) * (float)3.0 + (float)2.0;
+            float rx = ((float)rand() / (float)32767.0) * (float)3.0 + (float)2.0;
+            float ry = ((float)rand() / (float)32767.0) * (float)3.0 + (float)2.0;
             CVector pos;
             pos.x = rx * (float)sin((double)angle) + nodePos.x;
             pos.y = ry * (float)cos((double)angle) + nodePos.y;
@@ -2318,7 +2321,7 @@ bool CreateDefendingGroup() {
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector dir = {cPos.y - nodePos.y, nodePos.x - cPos.x, 0.0f};
                 dir.Normalise();
-                CVehicle* veh = CreateCar(carModel, cPos.x, cPos.y, cPos.z, 0);
+                CVehicle* veh = CreateCar(carModel, cPos, false);
                 veh->m_matrix->up = dir;
                 veh->m_matrix->right.x = dir.y;
                 veh->m_matrix->right.y = -dir.x;
@@ -2332,10 +2335,10 @@ bool CreateDefendingGroup() {
     }
 
     CVector pickupPos = nodePos;
-    pickupPos.x += ((float)DraftCall_00853e0c() / (float)32767.0) * (float)4.0 - (float)2.0;
-    pickupPos.y += ((float)DraftCall_00853e0c() / (float)32767.0) * (float)4.0 - (float)2.0;
+    pickupPos.x += ((float)rand() / (float)32767.0) * (float)4.0 - (float)2.0;
+    pickupPos.y += ((float)rand() / (float)32767.0) * (float)4.0 - (float)2.0;
     pickupPos.z = GroundZ(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
-    unsigned short pickupModel = (DraftCall_00853e0c() & 1) ? gModel_93fe50 : gModel_93fe48;
+    unsigned short pickupModel = (rand() & 1) ? gModel_93fe50 : gModel_93fe48;
     CPickups::GenerateNewOne(pickupPos, pickupModel, 5, 0, 0, false, 0);
     return true;
 }
@@ -2437,7 +2440,7 @@ void StartOffensiveGangWar() {
     CVector tmp;
     CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
     g_9e2648 = *p;
-    CZoneInfo* info = (CZoneInfo*)GetZoneInfo(&g_9e2648, &g_9e2628);
+    CZoneInfo* info = GetZoneInfo(&g_9e2648.x, &g_9e2628);
     g_9e2620 = g_9e263c;
     g_9e262c = info->GangStrength; // the record's bytes (the g_9e262c users index them up to 0xf)
     if (!IsZoneInfoListed(info)) {

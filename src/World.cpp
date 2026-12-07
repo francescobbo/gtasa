@@ -1052,10 +1052,10 @@ float gFloat_9408d0 = 3000.0f; // 0x9408d0
 extern float gTimeStep;                                                                    // 0xc0fd50
 bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
-void SlowVehicleAtPathNode(CEntity* v);                                                       // 0x425790
+CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
 bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* minDistSq);        // 0x410a70
-float DotProduct(const CVector* a, const CVector* b);                                         // 0x410150
-void ReportCrime(int type, CEntity* target, CEntity* creator);                                // 0x541920
+float DotProduct(const CVector& a, const CVector& b); // 0x410150
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 
 // 0x580a90
@@ -1151,7 +1151,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 GenerateDamageEvent(driver, e, 0x33,(int)(scale * 1100.0 * a7), 3, quad); // 0x853e30 = _ftol
             }
             if ((e->m_typeStatus & 0xf8) == 0x10)
-                SlowVehicleAtPathNode(e);
+                SlowVehicleAtPathNode((CVehicle*)e);
             CVector zero;
             zero.x = 0.0f;
             zero.y = 0.0f;
@@ -1281,9 +1281,9 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             }
             if (creator != 0 && (creator->m_typeStatus & 7) == 3) {
                 if (((CPed*)e)->m_pedType == 6)
-                    ReportCrime(5, e, creator);
+                    ReportCrime(5, e, (CPed*)creator);
                 else
-                    ReportCrime(4, e, creator);
+                    ReportCrime(4, e, (CPed*)creator);
             }
         } else if (type == 4) {
             if ((*(unsigned char*)&((CPhysical*)e)->m_physicalFlags & 0x84) == 0) {
@@ -1293,7 +1293,8 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 dirVec.x = dirX;
                 dirVec.y = dirY;
                 dirVec.z = dirZ;
-                float proj = DotProduct(&((CPhysical*)e)->m_vecMoveSpeed, &dirVec) * mass;
+                float proj = DotProduct(((CPhysical*)e)->m_vecMoveSpeed, dirVec) * mass;
+
                 if (0.0f * impulse < proj) {
                     impulse -= proj;
                     if (impulse < 0.0f)
@@ -1623,8 +1624,8 @@ CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, b
     return 0;
 }
 
-bool IsPointInsideAnyGarage(CVector* p);                   // 0x44b7e0 (visible on screen)
-bool IsKeptCar(CVehicle* v);                                   // 0x425660
+bool IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0 (visible on screen)
+char IsKeptCar(CVehicle* v); // 0x425660
 void Func_44d740(CVehicle* param_1);                             // 0x44d740
 void RemoveKeptCar(CEntity* v);                               // 0x425690
 void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0

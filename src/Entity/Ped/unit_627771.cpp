@@ -55,7 +55,6 @@ float GetStatModifier(int stat);                                                
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                                                                                         // 0x4e07c0
 void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
-CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);                                                                                   // 0x4de870
 extern float gTimeScale;                                                                                                                                   // 0xc0fd58
 float g_945c58_627 = 1.0f; // 0x945c58 (1.0f; the pad turn anim speed is scaled by it)
 void Func_5fba50(CAnimBlendAssociation* assoc, void* ped);                                                                                                                 // 0x5fba50 anim delete callback (ResetTurnSpeed)
@@ -109,7 +108,7 @@ void CPlayerPed::Func_627780() {
         }
         ((CPed*)this)->ResetTurnSpeed();
         if (!idle)
-            idle = BlendAnimation(clump, this->m_animGroup, 3, 8.0f);
+            idle = CAnimManager::BlendAnimation(clump, this->m_animGroup, 3, 8.0f);
         idle->blendAmount = 0.0f;
         idle->blendDelta = 8.0f;
         goto tail;
@@ -199,11 +198,11 @@ void CPlayerPed::Func_627780() {
                     if (walk->blendAmount == 1.0f && run->blendAmount == 1.0f)
                         walk->blendAmount = 1.0f;
                     if (!(1.0f < run->blendDelta))
-                        run = BlendAnimation(clump, group, 1, 4.0f);
+                        run = CAnimManager::BlendAnimation(clump, group, 1, 4.0f);
                     pd->m_fMoveBlendRatio = (float)(run->blendDelta + 1.0);
                     goto tail;
                 }
-                sprint = BlendAnimation(clump, group, 2, 2.0f);
+                sprint = CAnimManager::BlendAnimation(clump, group, 2, 2.0f);
             } else if (sprint->blendDelta < 1.0f) {
                 sprint->blendDelta = 2.0f;
                 run->blendDelta = -2.0f;
@@ -241,18 +240,18 @@ void CPlayerPed::Func_627780() {
                 turn = a89;
                 if (!a89 || a89->blendDelta < 0.0f ||
                     (a89->blendAmount < 1.0f && !(a89->blendDelta > 0.0f)))
-                    turn = a89 = BlendAnimation(clump, 0, 0x89, 16.0f);
+                    turn = a89 = CAnimManager::BlendAnimation(clump, 0, 0x89, 16.0f);
             } else {
                 turn = a8a;
                 if (!a8a || a8a->blendDelta < 0.0f ||
                     (a8a->blendAmount < 1.0f && !(a8a->blendDelta > 0.0f)))
-                    turn = a8a = BlendAnimation(clump, 0, 0x8a, 16.0f);
+                    turn = a8a = CAnimManager::BlendAnimation(clump, 0, 0x8a, 16.0f);
             }
             turn->speed = (float)(fabsf((float)GetPad()->AimWeaponLeftRight(0)) * g_945c58_627 * 0.0078125);
             if (idle && idle->blendAmount <= 0.01f)
                 DeleteAssociation_627(idle);
         } else if (!idle)
-            BlendAnimation(clump, this->m_animGroup, 3, 4.0f);
+            CAnimManager::BlendAnimation(clump, this->m_animGroup, 3, 4.0f);
         if (pd->m_fTimeCanRun < 0.0f) {
             CPedIntelligence* in = this->GetIntelligence();
             if (!in->GetTaskFighting() && !in->GetTaskUseGun() && !in->GetTaskDuck(1) &&
@@ -260,7 +259,7 @@ void CPlayerPed::Func_627780() {
                 CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
                 if (!TestSphereAgainstWorld(*p, 0.5f, 0, true, false, false, false, false, false)) {
                     if (!a10) {
-                        CAnimBlendAssociation* a = BlendAnimation(clump, Func_5bc0b0() == 0x37 ? 0x4c : 0, 10, 4.0f);
+                        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(clump, Func_5bc0b0() == 0x37 ? 0x4c : 0, 10, 4.0f);
                         a->flags |= 1;
                     }
                     moveState = 1;
@@ -1160,8 +1159,7 @@ void CPlayerPed::Func_62a0f0(int param_2) {
 // Constants are the original's float/double literals (names unproven).
 extern CVector gCamFront_bfcdcc;                                  // 0xbfcdcc (camera front: x, y read here)
 CVector* FindPlayerCoors_560ce0(CVector*, int);                       // 0x560ce0
-char __fastcall Func_5fbea0(void* ped, int /* unused edx */); // 0x5fbea0
-float DistToLine(float* a, float* b, float* c);              // 0x415cd0
+float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // 0x629540
 CPed* CPed::Func_629540() {
     CPlayerPedData* pd = this->m_playerData;
@@ -1180,12 +1178,12 @@ CPed* CPed::Func_629540() {
         CPed* ped = &pool->objects[i];
         if (pool->flags[i].free || ped == 0) // 0x6295dd: the null test of the slot pointer (pool base + offset)
             continue;
-        if (ped->IsPlayer() || !Func_5fbea0(ped, 0) || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
+        if (ped->IsPlayer() || !ped->IsAlive() || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
             continue;
         if (ped->m_pedType == 8)
             continue;
         float* pos = (intptr_t)ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
-        float dist = DistToLine(&origin.x, probe, pos);
+        float dist = DistToLine(&origin, (CVector*)probe, (CVector*)pos);
         float dx = pos[0] - origin.x;
         float dy = pos[1] - origin.y;
         float len = sqrtf(dx * dx + dy * dy);
@@ -1206,14 +1204,14 @@ CPed* CPed::Func_629540() {
 
 // draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one
 // to take over, plays the short event branch. Callee roles are inferred from their use only.
-void SetCJMood(int, int, int, int, int);             // 0x4eed60
+void SetCJMood(short mood, int time, short a, short b, short c); // 0x4eed60
 int Func_5701b0();                                     // 0x5701b0
 float Func_56f540(unsigned short a0);                           // 0x56f540
 void IncrementStat_572cd0(unsigned short stat, float v);                          // 0x572cd0
-void DisplayStatUpdate(int, int, float);                     // 0x572370
+void DisplayStatUpdate(int how, unsigned stat, float value); // 0x572370
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
 void ChangeBlipScale(int handle, int scale);                            // 0x5a0ea0
-void ChangeBlipColour(int, unsigned);                       // 0x5a0c80
+void ChangeBlipColour(unsigned handle, int colour);                       // 0x5a0c80
 void Func_5a10a0(int handle, char on);                            // 0x5a10a0
 
 // 0x629930

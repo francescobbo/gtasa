@@ -186,7 +186,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
         if (type == 704)
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     } else if (type == 1020) {
-        return new CTaskSimpleGunControl(m_aggressor, 0, 0, 1, 100, 2000);
+        return new CTaskSimpleGunControl(m_aggressor, (CVector*)0, (CVector*)0, (unsigned char)1, (short)100, 2000);
     }
     return 0;
 }
@@ -331,7 +331,7 @@ CTask* CTaskComplexWaitForBackup::CreateNextSubTask(CPed* p) {
         if (type == 902) {
             CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
             if (GetWeaponInfo_7771e0(w->type, 1)->fireType == 1)
-                return new CTaskSimpleGunControl(m_aggressor, 0, 0, 1, 100, 2000);
+                return new CTaskSimpleGunControl(m_aggressor, (CVector*)0, (CVector*)0, (unsigned char)1, (short)100, 2000);
         } else {
             if (type == 202) {
                 if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
@@ -371,7 +371,7 @@ CTask* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
             if (m_fireToExt == fire) {
                 CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
                 if (w && w->type == 42) // the extinguisher
-                    return new CTaskSimpleGunControl(0, &fire->pos, 0, 5, 1, -1);
+                    return new CTaskSimpleGunControl(0, &fire->pos, (CVector*)0, (unsigned char)5, (short)1, -1);
                 return new CTaskSimpleStandStill(2000, false, false, 8.0f);
             }
             return CreateFirstSubTask(ped);

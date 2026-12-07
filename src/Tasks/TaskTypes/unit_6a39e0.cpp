@@ -99,7 +99,7 @@ void Func_6a3de0(CAnimBlendAssociation* a0, void* d) {
     p1->m_bIsFinished = 1;
 }
 
-// 0x6a3e00
+// 0x6a3e00 target: ??0CTaskComplexFallAndGetUp@@QAE@HHH@Z
 CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
     m_nFallAnimId = a0;
     m_nFallAnimGroup = a1;
@@ -108,6 +108,19 @@ CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
 
 // 0x6a3e30
 int CTaskComplexFallAndGetUp::GetTaskType() { return 208; }
+
+// the fall anim by direction (0x18-0x1b, group 0); other directions leave the anim id unset
+// 0x6a3e40 target: ??0CTaskComplexFallAndGetUp@@QAE@HH@Z
+CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int direction, int downTime) {
+    m_nFallDownTime = downTime;
+    switch (direction) {
+        case 0: m_nFallAnimId = 0x18; break;
+        case 2: m_nFallAnimId = 0x1a; break;
+        case 1: m_nFallAnimId = 0x19; break;
+        case 3: m_nFallAnimId = 0x1b; break;
+    }
+    m_nFallAnimGroup = 0;
+}
 
 // 0x6a3ee0
 void CTaskComplexFallAndGetUp::SetDownTime(int a) {

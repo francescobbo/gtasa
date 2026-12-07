@@ -16,6 +16,8 @@
 #include "Pool.h"
 #include "LinkList.h"
 #include "AnimManager.h"
+#include "unit_4d9422.h"
+#include "unit_4ce300.h"
 #include "ControllerCameraDrafts.h"
 #include <stdlib.h>
 #include "FxQuality.h"
@@ -840,7 +842,7 @@ void CPed::SetPositionInVehicle() {
         off = *front;
     if (v->m_nVehicleType == 9) {
         ((CBike*)v)->CalculateLeanMatrix();
-        m.Func_5b1e10((CMatrix*)((CBike*)v)->m_mLeanMatrixStorage);
+        m = *(CMatrix*)((CBike*)v)->m_mLeanMatrixStorage;
     } else if (v->m_modelIndex == 0x214) {
         float h = 0.0f;
         if (((CAutomobile*)v)->m_aCarNodes[1]) {
@@ -875,7 +877,7 @@ void CPed::SetPositionInVehicle() {
             m_fCurrentRotation = (float)(((CPlaceable*)v)->GetHeading() + HALF_PI);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
             tmp.RotateZ(HALF_PI);
-            m.Func_4105d0(&tmp);
+            m *= tmp;
         } else
             m_fCurrentRotation = ((CPlaceable*)v)->GetHeading();
     } else
@@ -885,7 +887,7 @@ void CPed::SetPositionInVehicle() {
     tmp.~CMatrix();
 }
 
-void ClearBlip(int type, int handle); // 0x5a52d0
+void ClearBlip(unsigned type, int entity); // 0x5a52d0
 // ped state; dying / dead (0x36, 0x37) drop +0x788 and (flag 0x2000 at +0x474) the ped's blip
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890 the skin's anim hierarchy
 int RpHAnimIDGetIndex(void* h, int bone); // 0x7f99a0 bone index
@@ -1003,8 +1005,8 @@ void CPed::SetPedState(int s) {
 }
 
 void InitClumpAnimData(RwObject* clump);              // 0x4e0da0
-void GetPedNodeFrames(RwObject* clump, void* frames); // 0x4e0c50
-char IsModelInGroupOfType(int model, int group);  // 0x62dbf0
+void GetPedNodeFrames(RwObject* clump, CAnimBlendFrameData** out); // 0x4e0c50
+bool IsModelInGroupOfType(int model, int type);  // 0x62dbf0
 extern int gPluginAnim;                           // 0xbd6f4c
 // the ped's model: entity part, anim clump data and bone frames, stats from the model info, decision
 // maker, a random shock value (20..69, 0..24 for two model groups, 400 with 3%), idle anim group
@@ -1014,7 +1016,7 @@ void CPed::SetModelIndex(int id) {
     m_flags |= 0x80;
     CPhysical::SetModelIndex(id);
     InitClumpAnimData(m_rwObject);
-    GetPedNodeFrames(m_rwObject, (void*)m_apBones);
+    GetPedNodeFrames(m_rwObject, (CAnimBlendFrameData**)m_apBones);
     CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[m_modelIndex];
     CPedStat* stats = gPedStats_c98f84 + mi->m_nStatType;
     m_pedStats = stats;
@@ -1050,9 +1052,6 @@ void CPed::SetModelIndex(int id) {
 }
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                       // 0x4e07c0
-void* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
-void* FirstAssocWithFlag(void* clump, int flags);                  // 0x4e09a0
-void* NextAssocWithFlag(void* assoc, int flags);                   // 0x4e0a00
 bool IsInPedGroup(CPed* p);                                        // 0x613a80
 // blends the move anim for the move state (+0x534) when it changed (+0x538 the last one)
 // 0x600cb0
@@ -1082,7 +1081,7 @@ void CPed::Vfunc23() {
     int group = m_animGroup;
     field_538 = ms;
     if (ms == 4 || ms == 6 || ms == 7) {
-        for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)FirstAssocWithFlag(m_rwObject, 0x10); a; a = (CAnimBlendAssociation*)NextAssocWithFlag(a, 0x10)) {
+        for (CAnimBlendAssociation* a = FirstAssocWithFlag(m_rwObject, 0x10); a; a = NextAssocWithFlag(a, 0x10)) {
             unsigned short fl = a->flags;
             if (!((fl >> 3) & 1) && !((fl >> 10) & 1)) {
                 a->blendDelta = -2.0f;
@@ -1094,22 +1093,22 @@ void CPed::Vfunc23() {
     }
     CAnimBlendAssociation* a;
     switch (m_nMoveState) {
-        case 1: a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 3, 4.0f); break;
-        case 2: a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, 0, 0x89, 16.0f); break;
-        case 3: a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, 0, 0x8a, 16.0f); break;
-        case 4: a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 0, 1.0f); break;
+        case 1: a = CAnimManager::BlendAnimation(m_rwObject, group, 3, 4.0f); break;
+        case 2: a = CAnimManager::BlendAnimation(m_rwObject, 0, 0x89, 16.0f); break;
+        case 3: a = CAnimManager::BlendAnimation(m_rwObject, 0, 0x8a, 16.0f); break;
+        case 4: a = CAnimManager::BlendAnimation(m_rwObject, group, 0, 1.0f); break;
         case 6:
             if (m_pedState == 9)
-                a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 1, 3.0f);
+                a = CAnimManager::BlendAnimation(m_rwObject, group, 1, 3.0f);
             else
-                a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 1, 1.0f);
+                a = CAnimManager::BlendAnimation(m_rwObject, group, 1, 1.0f);
             break;
         case 7:
             CPed* leader;
             if (IsInPedGroup(this) && (&(FindPedGroupOf(this))->membership)->GetLeader() && (leader = (&(FindPedGroupOf(this))->membership)->GetLeader(), leader->m_nMoveState >= 6))
-                a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, 0x36, 2, 1.0f);
+                a = CAnimManager::BlendAnimation(m_rwObject, 0x36, 2, 1.0f);
             else
-                a = (CAnimBlendAssociation*)BlendAnimation(m_rwObject, group, 2, 1.0f);
+                a = CAnimManager::BlendAnimation(m_rwObject, group, 2, 1.0f);
             break;
         default:
             return;
@@ -1118,7 +1117,6 @@ void CPed::Vfunc23() {
         SetMoveAnimSpeed(a);
 }
 
-void* GetFrameFromName(void* clump, const char* name); // 0x4cf460 frame by name
 void* GetAnimHierarchyFromSkinClump(void* clump);                    // 0x761890 the skin's anim hierarchy
 int RpHAnimIDGetIndex(void* h, int bone);                // 0x7f99a0 bone index
 RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);                        // 0x7f9920 bone matrices
@@ -1387,7 +1385,6 @@ void CPed::AddFootstepEffects(int foot, int moving) {
 }
 
 void* GetAnimHierarchy(void* clump); // 0x4dbc50
-void* GetNextAnim(void* assoc);      // 0x4e09e0
 // a footstep: player loudness event, footstep sound (0x36 left / 0x37 right) and 0x601700; the fat
 // stats (record +0x820) walk with other sounds (0x38 / 0x39); landing (task 0xf2) also steps
 // 0x601ba0
@@ -1414,7 +1411,7 @@ void CPed::ProcessFootsteps() {
             sumWalk = a->blendAmount + sumWalk;
         } else if (!((fl >> 10) & 1) && a->animId != 0xdf && (((unsigned char)fl >> 4) & 1 || !(m_nPedFlags & 0x4000000)))
             sumOther = a->blendAmount + sumOther;
-        a = (CAnimBlendAssociation*)GetNextAnim(a);
+        a = GetNextAnim(a);
     } while (a);
     if (!walk || !(0.5f < sumWalk) || !(1.0f > sumOther))
         goto land;
@@ -1745,7 +1742,6 @@ void CPed::RestoreSavedWeaponSlot_602940() {
 // 0x602970
 unsigned char CPed::GetCurrentWeaponSkill() { return GetWeaponSkill(m_weapons[m_currentWeaponSlot].type); }
 
-void* GetFrameFromName(void* clump, const char* name);                               // 0x4cf460
 void* RwMatrixRotate(void* m, const CVector* axis, float angle, int combine);        // 0x8267f0
 void* RwMatrixScale(void* m, const CVector* scale, int combine);                     // 0x826ae0
 void* GetAnimHierarchyFromSkinClump(void* clump);                               // 0x761890
@@ -2140,7 +2136,7 @@ void RecordPedDeleted(CPed* p);                       // 0x463450
 void ClearModelFlag4(int id);                         // 0x40a130
 void RemoveFromWaitingForBrain(CEntity* p, short brain); // 0x46fc20
 void WorldRemove(CEntity* e);                     // 0x57c480
-void ClearBlip(int type, int handle);                 // 0x5a52d0
+void ClearBlip(unsigned type, int entity);                 // 0x5a52d0
 void ClearConversationsForPed(CPed* p);               // 0x43cef0
 void PedStatsInit(CPed* ped, char remove);            // 0x62ef40
 int g_c9d010_604; // 0xc9d010 (peds with flag 0x470 bit 16)

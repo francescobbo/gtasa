@@ -19,6 +19,7 @@
 #include "PoolBase.h"
 #include "Pools.h"
 #include "PtrNode.h"
+#include "PtrListDouble.h"
 #include "Pool.h"
 #include "Ped.h"
 #include "Vehicle.h"
@@ -221,7 +222,6 @@ int ChooseCarModelFromGroup(int group) {
 static CPathNode* Node_4234(unsigned a);
 extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
-float* __fastcall GetPos(CPathNode* node, int, float* buf); // 0x421b80 (draft: the original is thiscall, the call convention is not modelled)
 // 0x423730
 // draft: the two path-node ids of a vehicle at +0x390/+0x394 (0xffff = none); height-weighted blend of the
 // two nodes by their distance from the vehicle's point (+0x14 entity, else +4); 0 when a node is unloaded
@@ -233,18 +233,15 @@ float Func_423730(CEntity* e) {
     unsigned ib = ((CVehicle*)e)->m_autoPilot.m_startingRouteNode.Raw();
     if (gPaths.m_pPathNodes[ia & 0xffff] == 0 || gPaths.m_pPathNodes[ib & 0xffff] == 0)
         return 0.0f;
-    float buf[3];
-    float* pa = GetPos(Node_4234(ia), 0, buf);
-    float ha = pa[2];
-    float* pb = GetPos(Node_4234(ib), 0, buf);
-    float hb = pb[2];
+    float ha = Node_4234(ia)->GetPos().z;
+    float hb = Node_4234(ib)->GetPos().z;
     float* p = e->m_matrix ? &e->m_matrix->pos.x : &v->m_placement.x;
-    pa = GetPos(Node_4234(ia), 0, buf);
-    float dx = pa[0] - p[0], dy = pa[1] - p[1];
+    CVector pa = Node_4234(ia)->GetPos();
+    float dx = pa.x - p[0], dy = pa.y - p[1];
     float d1 = sqrtf(dx * dx + dy * dy);
-    pb = GetPos(Node_4234(ib), 0, buf);
-    dx = pb[0] - p[0];
-    dy = pb[1] - p[1];
+    CVector pb = Node_4234(ib)->GetPos();
+    dx = pb.x - p[0];
+    dy = pb.y - p[1];
     float d2 = sqrtf(dx * dx + dy * dy);
     return (d2 * ha + d1 * hb) / (d1 + d2);
 }
@@ -344,7 +341,7 @@ void Ext_423bf0(CBmx* vehicle, unsigned short link, char dir, float* angle, floa
     }
 }
 
-float* FindPlayerSpeed(int player); // 0x560d60
+CVector* FindPlayerSpeed(int player); // 0x560d60
 CPhysical* Func_560df0_41e(int player);       // 0x560df0
 // 0x5b3380 CVector::Normalise on a vector held in three scalar locals
 static inline void Norm3(float& x, float& y, float& z) {
@@ -363,8 +360,8 @@ float g_9142a8[6] = {0.10471976f, 0.05235988f, 0.0f, -0.34906587f, -0.69813174f,
 void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3) {
     *out0 = 0;
     *out3 = 0;
-    float* spd = FindPlayerSpeed(-1);
-    float vx = spd[0], vy = spd[1], vz = spd[2];
+    CVector* spd = FindPlayerSpeed(-1);
+    float vx = spd->x, vy = spd->y, vz = spd->z;
     CPlaceable* pe = (CPlaceable*)Func_560df0_41e(-1);
     if (pe->m_matrix == 0) {
         pe->AllocateMatrix();
@@ -508,7 +505,6 @@ float g_9142cc = 0.5f; // 0x9142cc
 float g_9142c8 = 30.0f; // 0x9142c8
 float g_9142c4 = -1.0f; // 0x9142c4
 float g_9142c0 = 0.23f; // 0x9142c0
-int DraftCall_00853e0c();                                                                   // 0x853e0c
 float __CIatan2();                                                                          // 0x8547ea (x87 result)
 
 // 0x424610
@@ -754,7 +750,7 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
     double dVar5 = 5.0;
     if (0.0f < p1) dVar5 = 10.0;
     v->m_fAccelerationBreakStatus = p1 / (float)dVar5 + (float)0.0;
-    fVar3 = ((float)(DraftCall_00853e0c() & 0xf) - 7.0) * 0.0020000000949949026 + v->m_fAccelerationBreakStatus;
+    fVar3 = ((float)(rand() & 0xf) - 7.0) * 0.0020000000949949026 + v->m_fAccelerationBreakStatus;
     v->m_fAccelerationBreakStatus = fVar3;
     p1 = fVar3;
     if (1.0f <= fVar3) p1 = 1.0f;
@@ -1012,7 +1008,7 @@ float SteeringAngleSpeedFactor_4238e0(float angle, float start, float end, float
 // the vehicle's route nodes (+0x3a4 / +0x3a6: area in the top 6 bits; +0x390 / +0x394: areas) are all
 // in loaded areas; else flag 1 of +0x3dc is set and 1 returned
 // 0x4239c0
-int CheckRouteNodesLoaded(CVehicle* vehicle) {
+bool CheckRouteNodesLoaded(CVehicle* vehicle) {
     CVehicle* v = vehicle; // typed view; the caller passes char*
     unsigned short a = v->m_autoPilot.m_nCurrentPathNodeInfo, b = v->m_autoPilot.m_nNextPathNodeInfo;
     if (a != 0xffff && gPaths.m_pPathNodes[a >> 10] && b != 0xffff && gPaths.m_pPathNodes[b >> 10] && (short)v->m_autoPilot.m_currentAddress.m_wAreaId != -1 && gPaths.m_pPathNodes[v->m_autoPilot.m_currentAddress.m_wAreaId] && (short)v->m_autoPilot.m_startingRouteNode.m_wAreaId != -1 && gPaths.m_pPathNodes[v->m_autoPilot.m_startingRouteNode.m_wAreaId])
@@ -1120,21 +1116,21 @@ CVehicle* SlowVehicleAtPathNode(CVehicle* p0) {
 }
 
 // the counters are gCarCounts[0..4] (0x9e0bd4, +4 each)
-// counts per vehicle status (+0x4a4: 1..4; +0x428 bit 0 a sub-count of status 1), added or (remove) taken
+// counts per vehicle status (m_nCreatedBy: 1..4; m_vehicleFlagBytes[0] bit 0 a sub-count of status 1), added or (remove) taken
 // off with a floor of 0
 // 0x4257d0
-void UpdateCarCount(char* v, char remove) {
-    int t = (unsigned char)v[0x4a4] - 1;
+void UpdateCarCount(CVehicle* v, char remove) {
+    int t = v->m_nCreatedBy - 1;
     if (!remove) {
         switch (t) {
             case 0:
-                if (v[0x428] & 1)
+                if (v->m_vehicleFlagBytes[0] & 1)
                     gCarCounts[1]++;
                 gCarCounts[0]++;
                 return;
             case 1:
-                if (v[0x428] & 1) {
-                    v[0x428] &= 0xfe;
+                if (v->m_vehicleFlagBytes[0] & 1) {
+                    v->m_vehicleFlagBytes[0] &= 0xfe;
                     gCarCounts[1]--;
                 }
                 gCarCounts[2]++;
@@ -1150,7 +1146,7 @@ void UpdateCarCount(char* v, char remove) {
     }
     switch (t) {
         case 0:
-            if ((v[0x428] & 1) && --gCarCounts[1] < 0)
+            if ((v->m_vehicleFlagBytes[0] & 1) && --gCarCounts[1] < 0)
                 gCarCounts[1] = 0;
             if (--gCarCounts[0] < 0)
                 gCarCounts[0] = 0;
@@ -1215,7 +1211,7 @@ float g_c98fac; // 0xc98fac
 char g_c9d00a; // 0xc9d00a
 extern char g_c9d00c; // 0xc9d00c
 extern int g_abbe10;                                // 0xabbe10: a forced car model (-1 none)
-char GangWarFightingGoingOn();                                 // 0x446950
+int GangWarFightingGoingOn();                                 // 0x446950
 int Func_632290(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
@@ -1486,7 +1482,7 @@ extern float g_bfcdd4;                         // 0xbfcdd4
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
 bool Func_6f5300(CVehicle* v);                 // 0x6f5300
 int GetClumpPluginInt(void* rw);               // 0x767220
-char IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
+bool IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
 char IsKeptCar(CVehicle* v);                // 0x425660
 char Func_4a3b60(CVehicle* v, char a);             // 0x4a3b60
 char Func_4a38e0(CVehicle* v);                     // 0x4a38e0
@@ -1579,12 +1575,12 @@ void RemoveDistantCar(CVehicle* v) {
 
 extern unsigned short gScanCode;                                                   // 0xc100c0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
-float DotProduct(const CVector* a, const CVector* b);                          // 0x410150
+float DotProduct(const CVector& a, const CVector& b);                          // 0x410150
 
 // a car slows for the peds of one sector list in the box (x1, y1)-(x2, y2) in its way (same height,
 // within its width), sets the speed cap and the brake / horn temp action, and warns peds it may run over
 // 0x426e70
-void SlowCarDownForPeds(CPtrNode** list, CVehicle* vehicle, float x1, float y1, float x2, float y2,
+void SlowCarDownForPeds(CPtrListDouble* list, CVehicle* vehicle, float x1, float y1, float x2, float y2,
                         float* speed, float cruise) {
     CVehicle* v = vehicle; // the caller (unit_427520.cpp) passes char*
     CColModel* bb = gModelInfos[v->m_modelIndex]->m_pColModel;
@@ -1601,7 +1597,7 @@ void SlowCarDownForPeds(CPtrNode** list, CVehicle* vehicle, float x1, float y1, 
     else
         warn = (v->m_typeStatus & 0xf8) == 0x18;
     float length = gModelInfos[v->m_modelIndex]->m_pColModel->m_vecMax.y;
-    for (CPtrNode* n = *list; n;) {
+    for (CPtrNodeDouble* n = list->first; n;) {
         CPed* ped = (CPed*)n->item;
         n = n->next;
         if (ped->m_ScanCode == gScanCode || !ped->m_flagBits.bit0)
@@ -1637,7 +1633,7 @@ void SlowCarDownForPeds(CPtrNode** list, CVehicle* vehicle, float x1, float y1, 
         if ((ap == 0 || ap == 4 || ap == 1 || ap == 6) && ((CEntity*)ped != (CEntity*)FindPlayerPed(-1) || gPlayerInfos[gPlayerIndex].m_pLastTargetVehicle != v) && length < fwd) {
             double gap = fwd - length;
             if (gap < look) {
-                float side = fabs(DotProduct((CVector*)v->m_matrix, &d));
+                float side = fabs(DotProduct(*(CVector*)v->m_matrix, d));
                 if (v->m_nVehicleType == 9)
                     width = (float)(width * 1.600000023841858);
                 if (!(width + 0.5 < side) && gap < 13.0) {
@@ -1679,7 +1675,7 @@ void SlowCarDownForPeds(CPtrNode** list, CVehicle* vehicle, float x1, float y1, 
         float af = fabs(fwd);
         if (!(length < af) || !(0.05f < absSpeed) || !(af - length < warnDist))
             continue;
-        if (width + 0.3499999940395355 < fabs(DotProduct((CVector*)v->m_matrix, &d)))
+        if (width + 0.3499999940395355 < fabs(DotProduct(*(CVector*)v->m_matrix, d)))
             continue;
         CEventPotentialGetRunOver ev(v);
         ped->m_intelligence->GetEventGroup()->Add(&ev, 0);

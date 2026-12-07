@@ -166,6 +166,8 @@ void CPointList::Func_6c7e70(CVector p) {
 float g_949728 = 0.0004f; // 0x949728
 // 0x89c330 target: ??__Eg_ca6e28@@YAXXZ
 float g_ca6e28 = g_949728 * 10.0; // 0xca6e28
+int CFormation::m_aFinalPedLinkToDestinations[8]; // 0xca6e30 (bss)
+int CFormation::m_aPedLinkToDestinations[8];      // 0xca6e50 (bss)
 float g_94973c = 0.0004f; // 0x94973c
 // 0x89c350 target: ??__Eg_ca6e70@@YAXXZ
 float g_ca6e70 = g_94973c * 10.0; // 0xca6e70

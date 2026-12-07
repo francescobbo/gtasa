@@ -722,7 +722,6 @@ public:
     } // inline: some callers inline it; out-of-line copy 0x66b860
     ~CTaskSimpleCarShuffle();         // 0x66b8e0 (deleting 0x670d80)
     void StartAnim_670e00(CPed* ped); // 0x670e00
-    bool SetPedPosition(CPed* ped);      // 0x66b980
     int GetTaskType();
     bool MakeAbortable(CPed*, int, CEvent*);
     CTask* Clone();

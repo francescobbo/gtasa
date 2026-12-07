@@ -14,6 +14,9 @@
 #include <math.h>
 #include "Interior.h"
 #include "Pickups.h"
+#include "unit_62d160.h"
+#include "unit_516ff4.h"
+#include "Building.h"
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
@@ -89,8 +92,8 @@ void Interior_c::AddPickups() {
     int spawned = 0;
     for (int tries = 0; tries < 100; ++tries) {
         if (spawned > 0) return;
-        int x = (int)((float)DraftCall_00853e0c() * (float)0.000030517578125);
-        int y = (int)((float)DraftCall_00853e0c() * (float)0.000030517578125);
+        int x = (int)((float)(rand() & 0xffff) * (float)0.000030517578125);
+        int y = (int)((float)(rand() & 0xffff) * (float)0.000030517578125);
         signed char cell = param_1->m_tiles[y + x * 0x1e];
         if (!(x < cfg->m_width && y < cfg->m_depth && x >= 0 && y >= 0 &&
               (cell == 0 || cell == 3 || cell == 4)))
@@ -101,18 +104,18 @@ void Interior_c::AddPickups() {
         pos.y = (float)(-(int)cfg->m_depth) * d + (float)y + d;
         pos.z = d * (float)(-(int)cfg->m_height);
         RwV3dTransformPoints(&pos, &pos, 1, &param_1->m_matrix);
-        int h = (int)((float)DraftCall_00853e0c() * (float)0.000030517578125);
+        int h = (int)((float)(rand() & 0xffff) * (float)0.000030517578125);
         if (h < 0x4b) {
-            float size = (float)DraftCall_00853e0c() * (float)0.000030517578125 * (float)40.0;
+            float size = (float)(rand() & 0xffff) * (float)0.000030517578125 * (float)40.0;
             CPickups::GenerateNewOne(pos, g_93fe24, 8, (int)(size + 0.5f) + 10, 0, false, 0);
         } else {
             pos.z = pos.z + d;
-            int h2 = (int)((float)DraftCall_00853e0c() * (float)0.000030517578125);
+            int h2 = (int)((float)(rand() & 0xffff) * (float)0.000030517578125);
             int type;
             if (h2 < 0x28) type = 5;
             else if (h2 < 0x50) type = 0x16;
             else type = (h2 > 0x59) ? 25 : 4;
-            float len = (float)DraftCall_00853e0c() * (float)0.000030517578125 * (float)15.0;
+            float len = (float)(rand() & 0xffff) * (float)0.000030517578125 * (float)15.0;
             CPickups::GenerateNewOne_WeaponType(pos, type, 3, (int)(len + 0.5f) + 3, 0, 0);
         }
         spawned++;
@@ -476,14 +479,13 @@ void InteriorGroup_c::RemovePed(CPed* param_2) {
     return;
 }
 
-void RemovePickUpsInArea(float, float, float, float, float, float); // 0x45b480
 
 // 0x5a77d0
 void Interior_c::Exit() {
     float fVar1;
 
     fVar1 = (float)50.0;
-    RemovePickUpsInArea((float)(m_matrix.pos.x - fVar1), (float)(m_matrix.pos.x + fVar1), (float)(m_matrix.pos.y - fVar1), (float)(m_matrix.pos.y + fVar1), (float)(m_matrix.pos.z - fVar1), (float)(m_matrix.pos.z + fVar1));
+    CPickups::RemovePickUpsInArea((float)(m_matrix.pos.x - fVar1), (float)(m_matrix.pos.x + fVar1), (float)(m_matrix.pos.y - fVar1), (float)(m_matrix.pos.y + fVar1), (float)(m_matrix.pos.z - fVar1), (float)(m_matrix.pos.z + fVar1));
     this->Unfurnish();
     return;
 }
@@ -751,7 +753,7 @@ static float BitsFloat(int i) {
 unsigned int Interior_c::Office_PlaceEdgeFillers(int p1, int p2, int p3, int p4, int p5) {
     (void)p1;
     (void)p4;
-    float rnd = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+    float rnd = (float)(rand() & 0xffff) * (float)0.000030517578125;
     int local_c = (int)(rnd * (float)100.0);
     int dir = (p5 == 2 || p5 == 0) ? 1 : 2;
     int count = this->GetNumEmptyTiles(p3, p4, dir, 1);
@@ -822,15 +824,15 @@ unsigned int Interior_c::Office_PlaceDesk(int p1, float p2, float p3, unsigned i
 unsigned int Interior_c::Office_PlaceEdgeDesks(int p1, int p2, int p3, int p4, int p5) {
     (void)p1;
     (void)p2;
-    int r1 = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * 100.0);
-    int r2 = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * -40.0);
+    int r1 = (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 100.0);
+    int r2 = (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * -40.0);
     int dir = (p5 == 2 || p5 == 0) ? 1 : 2;
     int count = this->GetNumEmptyTiles(p3, p4, dir, 1);
     if (count < 2) return 1;
     int half = count / 2;
-    int r3 = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * -2.0);
+    int r3 = (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * -2.0);
     if (2 - r3 <= half) {
-        half = 2 - (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * -2.0);
+        half = 2 - (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * -2.0);
     }
     int total = 0;
     if (0x1e - r2 < r1) return 1;
@@ -922,7 +924,7 @@ void Interior_c::Office_FurnishEdges() {
     if (0 < n) {
         do {
             local_c = 1;
-            local_10 = (float)(int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * 100.0);
+            local_10 = (float)(int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 100.0);
             iVar2 = this->GetNumEmptyTiles(0, local_8, 2, 1);
             if (iVar2 < 1) {
                 iVar2 = 1;
@@ -938,7 +940,7 @@ void Interior_c::Office_FurnishEdges() {
                             if (obj != 0) (this)->AddInteriorInfo(7, 1.0f, (float)local_8, 3, 0);
                         }
                     } else {
-                        local_c = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * 5.0);
+                        local_c = (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 5.0);
                         obj = g_furnitureMan.GetFurniture(8, 0, -1, this->m_box->m_status);
                     }
                 } else {
@@ -1083,7 +1085,7 @@ int Interior_c::Shop_PlaceEdgeUnits(int param_1, int param_2, int param_3, int p
     int iVar3, iVar4, iVar5;
 
     if (iVar2 < 2) return 1;
-    iVar3 = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * -3.0);
+    iVar3 = (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * -3.0);
     iVar5 = -iVar3 + 2;
     if (iVar2 != 3 && (iVar4 = iVar2 - iVar5, iVar4 >= 0) && (iVar2 = iVar5, iVar4 == 1)) {
         iVar2 = -iVar3 + 1;
@@ -1387,9 +1389,8 @@ static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
 }
 int Func_62d160();                                             // 0x62d160
-int Func_62ef20(int);                                          // 0x62ef20
+int Func_62ef20(short type);                                   // 0x62ef20 (unit_62d160.cpp)
 int GetLoadedPedModel(int start);                                    // 0x4082b0
-CPed* AddPed(int pedType, int model, float* pos, int flag); // 0x6301e0
 
 // 0x5aafe0
 // Box of the entry's six floats (x0,y0,z0,x1,y1,z1), eight corners moved by the object matrix, then the
@@ -1483,7 +1484,7 @@ void InteriorGroup_c::SetupHousePeds() {
     local_30.y = puVar2->y;
     local_30.z = puVar2->z;
 
-    local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+    local_20 = (float)(rand() & 0xffff) * (float)0.000030517578125;
     iVar3 = (int)(local_20 * 100.0);
     local_11 = 0;
     local_1c = (iVar3 < 0x33) + 1;
@@ -1491,10 +1492,10 @@ void InteriorGroup_c::SetupHousePeds() {
     if (gCurrentZoneInfo != 0 && (fVar4 = Func_62d160(), local_20 = fVar4, fVar4 != 0.0f) &&
         (iVar3 = Func_62ef20((int)fVar4 - 7), iVar3 >= 0)) {
         local_11 = 1;
-        local_18 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_18 = (float)(rand() & 0xffff) * (float)0.000030517578125;
         iVar3 = (int)(local_18 * 100.0);
         if (iVar3 < 0x10) {
-            iVar3 = DraftCall_00853e0c();
+            iVar3 = rand();
             local_1c = (0x3ffe < iVar3) + 3;
         } else {
             local_11 = 0;
@@ -1507,7 +1508,7 @@ void InteriorGroup_c::SetupHousePeds() {
                 // the original pushes this value as an int (0 or 1), not as float bits: a start index
                 int pedStart = (int)local_18;
                 if (local_1c == 1) {
-                    iVar3 = DraftCall_00853e0c();
+                    iVar3 = rand();
                     pedStart = (iVar3 < 0x3fff) ? 0 : 1;
                 }
                 iVar3 = GetLoadedPedModel(pedStart);
@@ -1516,7 +1517,7 @@ void InteriorGroup_c::SetupHousePeds() {
             }
             iVar7 = (int)this->m_numPeds;
             CPed* ped = AddPed(((CPedModelInfo*)gModelInfos[iVar3])->m_nPedType, iVar3,
-                                &local_30.x, 0);
+                                &local_30, false);
             param_1->m_peds[iVar7] = ped;
             if (ped != 0) {
                 this->m_numPeds = this->m_numPeds + 1;
@@ -1626,9 +1627,9 @@ void Interior_c::Kitchen_FurnishEdges() {
     if ((int)local_10 < 1) {
         if ((int)uVar11 < 1) {
             local_c = (float)local_1c;
-            local_10 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+            local_10 = (float)rand() * (float)0.000030517578125;
             uVar11 = (unsigned int)(int)(local_10 * local_c);
-            local_10 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+            local_10 = (float)rand() * (float)0.000030517578125;
             local_10 = (float)(int)(local_10 * local_c);
         } else {
             local_10 = 0.0f;
@@ -1706,7 +1707,7 @@ LAB_5ac762:
         } while (iVar7 <= local_1c);
     }
     obj = g_furnitureMan.GetFurniture(4, 10, -1, cfg->m_status);
-    iVar7 = DraftCall_00853e0c();
+    iVar7 = rand();
     if (iVar7 < 0x3fff && local_12) {
         local_8 = (float)cfg->m_depth - (float)0.5;
         ((Interior_c*)(intptr_t)param_1)->PlaceObject(1, obj, 0.5f, local_8, 1.05f, 45.0f);
@@ -1719,17 +1720,17 @@ LAB_5ac762:
         // draft: the decomp's random-slot selection; the exact draw order is not matched yet
         int iSlot;
         local_8 = (float)local_18;
-        local_c = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_c = (float)rand() * (float)0.000030517578125;
         iSlot = (int)(local_c * local_8);
         local_ac[iSlot] = 1.0f;
         local_10 = (float)iSlot;
-        local_c = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_c = (float)rand() * (float)0.000030517578125;
         iSlot = (int)(local_c * local_8);
         iVar9b = 0;
         if (local_ac[iSlot] == 1.0f) {
             do {
                 if (0x1d < iVar9b) break;
-                local_c = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+                local_c = (float)rand() * (float)0.000030517578125;
                 iSlot = (int)(local_c * local_8);
                 iVar9b = iVar9b + 1;
             } while (local_ac[iSlot] == 1.0f);
@@ -1739,28 +1740,28 @@ LAB_5ac762:
             unsigned char bVar2 = cfg->m_status;
             if (bVar2 < 0x4b) {
                 if (bVar2 < 0x32) {
-                    local_8 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+                    local_8 = (float)rand() * (float)0.000030517578125;
                     iVar9b = (int)(local_8 * -50.0);
                     iVar10b = 0x32;
                 } else {
-                    local_8 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+                    local_8 = (float)rand() * (float)0.000030517578125;
                     iVar9b = (int)(local_8 * -30.0);
                     iVar10b = 0x14;
                 }
                 local_8 = (float)(iVar10b - iVar9b);
             } else {
-                local_8 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+                local_8 = (float)rand() * (float)0.000030517578125;
                 local_8 = (float)(int)(local_8 * 20.0);
             }
         }
         iVar9b = 0;
         do {
             if (local_ac[iVar9b] == 0.0f) {
-                local_c = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+                local_c = (float)rand() * (float)0.000030517578125;
                 iVar10b = (int)(local_c * 100.0);
                 if (iVar10b < (int)local_8) {
                     unsigned char kind;
-                    iVar10b = DraftCall_00853e0c();
+                    iVar10b = rand();
                     kind = iVar10b < 0x3fff ? 3 : 4;
                     Furniture_c* fur = g_furnitureMan.GetFurniture(8, kind, -1, cfg->m_status);
                     if (fur != 0) {
@@ -1869,7 +1870,7 @@ LAB_5ad1d2:
     uVar2 = g_furnitureMan.GetFurniture(2, 3, -1, cfg->m_status);
     fVar1 = (float)uVar4 * (float)90.0;
     PlaceObject(1, uVar2, local_8, p2f, 0.5f, fVar1 + 45.0);
-    if (DraftCall_00853e0c() < 0x3fff) {
+    if (rand() < 0x3fff) {
         uVar2 = g_furnitureMan.GetFurniture(2, 7, -1, cfg->m_status);
     } else {
         uVar2 = g_furnitureMan.GetFurniture(2, 9, -1, cfg->m_status);
@@ -1891,7 +1892,7 @@ int Interior_c::Shop_PlaceCounter(int param_2) {
 
     uVar1 = g_furnitureMan.GetFurniture(0, 0xc, -1, param_1->m_box->m_status);
     uVar2 = g_furnitureMan.GetFurniture(0, 0xd, -1, param_1->m_box->m_status);
-    uVar3 = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * 4.0);
+    uVar3 = (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 4.0);
     if (param_2 != 0) {
         iVar4 = param_1->m_box->m_door;
         Func_5a82c0(uVar1, iVar4 - 5, 1, 0.0f, 1, 0.0f, (float*)&local_8, (float*)local_c, 0);
@@ -1924,7 +1925,7 @@ void Interior_c::Shop_PlaceFixedUnits() {
         if (a - 2 < 6) {
             iVar1 = param_1->Shop_PlaceCounter(0);
         } else {
-            iVar1 = param_1->Shop_PlaceCounter((int)DraftCall_00853e0c() < 0x3fff);
+            iVar1 = param_1->Shop_PlaceCounter((int)rand() < 0x3fff);
         }
     } else if (a - 2 >= 6) {
         iVar1 = param_1->Shop_PlaceCounter(1);
@@ -1941,7 +1942,7 @@ void Interior_c::Shop_AddShelfInfo(int param_2, int param_3, int param_4) {
     int iVar1;
 
     if (1 < gBranchDraft_9433f8) {
-        float fRnd = (float)(DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05; // 1/32768, stored as float
+        float fRnd = (float)(rand() & 0xffff) * 3.0517578125e-05; // 1/32768, stored as float
         iVar1 = (int)(fRnd * 100.0);
         if (0x3c < iVar1) {
             ((Interior_c*)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(8), (float)((float)param_2), (float)((float)param_3), (int)(param_4), 0);
@@ -1975,7 +1976,7 @@ void Interior_c::FurnishShop(unsigned char param_2) {
 
 // Ghidra's ladder `((iVar2 < 0xb) - 1 & 0xfffffffd) + 9` gives 9 below 0xb, 6 below 0x1a.
 static int BranchKind_5b04a0() {
-    int r = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * 100.0);
+    int r = (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 100.0);
     if (r >= 0x33) return 0;
     if (r >= 0x1a) return 3;
     return r < 0xb ? 9 : 6;
@@ -2025,7 +2026,7 @@ void Interior_c::Shop_FurnishEdges() {
             cVar1 = param_1->m_box->m_tDoorStart;
             if (cVar1 == -1 || local_c < cVar1 || param_1->m_box->m_tDoorEnd < local_c) {
                 if (1 < gBranchDraft_9433f8) {
-                    if (0x3c < (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * 100.0)) {
+                    if (0x3c < (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 100.0)) {
                         bs->AddInteriorInfo(8, (float)local_c, (float)iVar6, 2, 0);
                         gBranchDraft_9433f8 = 0;
                     }
@@ -2045,7 +2046,7 @@ void Interior_c::Shop_FurnishEdges() {
             cVar1 = param_1->m_box->m_lDoorStart;
             if (cVar1 == -1 || local_c < cVar1 || param_1->m_box->m_lDoorEnd < local_c) {
                 if (1 < gBranchDraft_9433f8) {
-                    if (0x3c < (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * 100.0)) {
+                    if (0x3c < (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 100.0)) {
                         bs->AddInteriorInfo(8, 1.0f, (float)local_c, 3, 0);
                         gBranchDraft_9433f8 = 0;
                     }
@@ -2055,7 +2056,7 @@ void Interior_c::Shop_FurnishEdges() {
             cVar1 = param_1->m_box->m_rDoorStart;
             if (cVar1 == -1 || local_c < cVar1 || param_1->m_box->m_rDoorEnd < local_c) {
                 if (1 < gBranchDraft_9433f8) {
-                    if (0x3c < (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * 100.0)) {
+                    if (0x3c < (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 100.0)) {
                         bs->AddInteriorInfo(8, (float)iVar2, (float)local_c, 1, 0);
                         gBranchDraft_9433f8 = 0;
                     }
@@ -2229,12 +2230,10 @@ void InteriorGroup_c::SetupOfficePeds() {
 }
 
 int GetLoadedPedModel(int start);                       // 0x4082b0
-CPed* AddPed(int pedType, int model, float* pos, int flag); // 0x6301e0
 // (redeclaration of Func_600a80 dropped: stubbed above)
 // (redeclaration of SetPedDecisionMakerType dropped: stubbed above)
 // (redeclaration of SetTask dropped: stubbed above)
 int RandomRange(int lo, int hi);                                                         // 0x407320
-char GetIsTimeInRange(unsigned char a, unsigned char b);                                      // 0x53aff0
 
 // (redeclaration of Func_560570 dropped: stubbed above)
 // (redeclaration of UpdateMatrix dropped: stubbed above)
@@ -2251,12 +2250,12 @@ void InteriorGroup_c::SetupShopPeds() {
     StreamSpecialPeds(1);
     LoadAllRequestedModels_40fc00(false);
     m_numPeds = 0;
-    count = (2 - (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-5) * -3.0)) * (int)this->m_numInteriors + 1;
+    count = (2 - (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * -3.0)) * (int)this->m_numInteriors + 1;
     for (i = 0; i < count; i++) {
         if (i == 0) {
             model = 0;
         } else {
-            float r = (float)(DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05;
+            float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
             model = 1 - (int)(r * -7.0);
         }
         model = GetLoadedPedModel(model);
@@ -2270,7 +2269,7 @@ void InteriorGroup_c::SetupShopPeds() {
         pos[2] = pos[2] + (float)1.0;
         {
             char slot = m_numPeds;
-            CPed* obj = AddPed(pedType, model, pos, 0);
+            CPed* obj = AddPed(pedType, model, (CVector*)pos, false);
             m_peds[slot] = obj;
             if (obj != 0) {
                 m_numPeds = m_numPeds + 1;
@@ -2328,12 +2327,12 @@ void InteriorGroup_c::UpdateOfficePeds() {
         if (n > 0xf) n = 0x10;
         if (n < 1) return;
         do {
-            float r = (float)(DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05;
+            float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
             mdl = (int)(r * 8.0);
             mdl = GetLoadedPedModel(mdl);
             {
                 char slot = m_numPeds;
-                CPed* obj = AddPed(((CPedModelInfo*)gModelInfos[mdl])->m_nPedType, mdl, &posBuf.x, 0);
+                CPed* obj = AddPed(((CPedModelInfo*)gModelInfos[mdl])->m_nPedType, mdl, &posBuf, false);
                 m_peds[slot] = obj;
                 if (obj != 0) {
                     m_numPeds = m_numPeds + 1;
@@ -2483,11 +2482,8 @@ unsigned int Interior_c::IsVisible() {
 
 // 0x5a82c0 (draft: matrix helpers and the object creation are placeholders named after their address;
 // the stack matrices are the decompiler's local_* blocks)
-void* Func_4040a0(unsigned int size);                          // 0x4040a0
-void* __fastcall Func_403e00(void* mem, int /* unused edx */); // 0x403e00
 void WorldAdd(void* ent);                                   // 0x57c410
 // (redeclaration of Func_5a6ba0 dropped: stubbed above)
-void __fastcall SetUnity(void* m, int);      // 0x5b12d0
 // CMatrix::~CMatrix (0x5b1130) and operator= (0x5b1e10) as the original calls them, on a raw matrix buffer
 static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
 
@@ -2500,7 +2496,6 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
     unsigned char m1[72], m2[72], m3[72], m4[72], m5[72], m6[72], m7[72], m8[72], m9[72], m10[72]; // CMatrix is 0x48 bytes
     FurnitureItem* entry;
     int cell_x;
-    void* obj_mem;
     CEntity* obj;
     float fVar3, fVar7, fVar8, local_18, local_1c, local_20, local_14, cell_y, px, py, pz, one;
     unsigned char b;
@@ -2523,19 +2518,19 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
 
     fVar3 = (float)0.5;
     if (cfg->m_nMaxAng == 0) {
-        SetUnity(m1, 0);
+        ((CMatrix*)m1)->SetUnity();
     } else {
         fVar7 = fVar3 - local_18 * fVar3;
         local_20 = fVar3 - local_20 * fVar3;
-        SetUnity(m6, 0);
+        ((CMatrix*)m6)->SetUnity();
         ((CMatrix*)m6)->SetTranslate(fVar7, local_20, 0.0f);
-        SetUnity(m5, 0);
+        ((CMatrix*)m5)->SetUnity();
         b = cfg->m_nMaxAng;
         local_18 = (float)(b * 2);
-        local_14 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_14 = (float)(rand() & 0xffff) * (float)0.000030517578125;
         local_14 = (float)((int)((float)(b * 2) * local_14) - b) * (float)0.01745329238474369;
         ((CMatrix*)m6)->RotateZ(local_14);
-        SetUnity(m4, 0);
+        ((CMatrix*)m4)->SetUnity();
         local_14 = -fVar7;
         ((CMatrix*)m4)->SetTranslate(local_14, -local_20, -0.0f);
         *(CMatrix*)m1 = *(CMatrix*)m4 * *(CMatrix*)m5 * *(CMatrix*)m6; // 0x5b2590 twice, 0x5b1e10
@@ -2545,7 +2540,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
         fVar7 = local_1c;
     }
     new ((void*)m8) CMatrix((RwMatrix*)&this->m_matrix.right.x, false); // the matrix at ebp-0x218 (CMatrix::CMatrix(float*, bool), wraps the rw matrix at +0x18)
-    SetUnity(m7, 0);
+    ((CMatrix*)m7)->SetUnity();
     ((CMatrix*)m7)->RotateZ((float)param_5 * (float)3.1415927410125732 * (float)0.5);
 
     cell_x = 0;
@@ -2580,8 +2575,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
 
     entry = (FurnitureItem*)g_furnitureMan.m_freeList.RemoveHead();
     if (entry == 0) goto fail;
-    obj_mem = Func_4040a0(0x38);
-    obj = obj_mem ? (CEntity*)Func_403e00(obj_mem, 0) : (CEntity*)0;
+    obj = new CBuilding;
     entry->m_pObject = (CObject*)obj;
     obj->m_areaCode = param_1->m_bCanPlaceInFrontOfWindow;
     obj->m_flags |= 0x10000u;
@@ -2625,18 +2619,18 @@ CEntity* Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6
     while (true) {
         // draft: the original draws one value through 0x853e0c/0x853e30 here; the exact use is not recovered
         if (local_c == -1) {
-            p7 = (int)((float)(DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05 * 4.0);
+            p7 = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * 4.0);
         }
         if (p7 == 1 || p7 == 3) {
             if (iVar1 == -1) {
-                p8 = (int)((float)(DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05 * (float)((int)cfg->m_depth - (int)(unsigned char)ob->m_nWidthY));
+                p8 = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * (float)((int)cfg->m_depth - (int)(unsigned char)ob->m_nWidthY));
             }
             iVar4 = p9;
             iVar5 = p8;
             if (p7 != 1) iVar4 = ((int)cfg->m_width - (int)(unsigned char)ob->m_nWidthY) - p9;
         } else {
             if (iVar1 == -1) {
-                p8 = (int)((float)(DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05 * (float)((int)cfg->m_width - (int)(unsigned char)ob->m_nWidthY));
+                p8 = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * (float)((int)cfg->m_width - (int)(unsigned char)ob->m_nWidthY));
             }
             iVar4 = p8;
             iVar5 = p9;
@@ -2677,7 +2671,7 @@ CEntity* Interior_c::PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, in
     Furniture_c* ob = obj;
     while (count < limit) {
         if (p7 == -1) {
-            mode = (int)((float)(DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05 * 4.0);
+            mode = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * 4.0);
         }
         if (mode == 1) {
             edi = p8;
@@ -2725,7 +2719,7 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
         local_30 = 0;
         local_7c = 0;
         local_78 = 0;
-        SetUnity(local_bc, 0);
+        ((CMatrix*)local_bc)->SetUnity();
         ((CMatrix*)local_bc)->RotateZ((param_7 * (float)3.1415927410125732) / (float)180.0);
         local_44 = local_44 + local_20;
         local_40 = local_40 + local_1c;
@@ -3119,20 +3113,20 @@ void Interior_c::FurnishLounge() {
     unsigned char bVar1 = d->m_status;
     if (bVar1 < 0x4b) {
         if (bVar1 < 0x32) {
-            local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+            local_20 = (float)(rand() & 0xffff) * (float)0.000030517578125;
             iVar8 = (int)(local_20 * 20.0);
             iVar4 = 0x32;
         } else {
-            local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+            local_20 = (float)(rand() & 0xffff) * (float)0.000030517578125;
             iVar8 = (int)(local_20 * -30.0);
             iVar4 = 0x14;
         }
         iVar4 = iVar4 - iVar8;
     } else {
-        local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_20 = (float)(rand() & 0xffff) * (float)0.000030517578125;
         iVar4 = (int)(local_20 * -50.0);
     }
-    local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+    local_20 = (float)(rand() & 0xffff) * (float)0.000030517578125;
     iVar8 = (int)(local_20 * 60.0);
     if (iVar8 < iVar4 && p->FindEmptyTiles(2, 2, &local_10, &local_14)) {
         Furniture_c* uVar5 = g_furnitureMan.GetFurniture(8, 2, -1, d->m_status);
@@ -3140,7 +3134,7 @@ void Interior_c::FurnishLounge() {
         p->PlaceObject(0, uVar5, local_20, (float)local_14 + (float)0.5, 0.05f, 0);
         p->SetTilesStatus(local_10, local_14, 2, 2, 2, 0);
     }
-    local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+    local_20 = (float)(rand() & 0xffff) * (float)0.000030517578125;
     iVar8 = (int)(local_20 * 100.0);
     if (iVar8 < iVar4 && p->FindEmptyTiles(1, 1, &local_10, &local_14)) {
         Furniture_c* uVar5 = g_furnitureMan.GetFurniture(8, 5, -1, d->m_status);
@@ -3148,7 +3142,7 @@ void Interior_c::FurnishLounge() {
         p->PlaceObject(0, uVar5, local_20, (float)local_14 + (float)0.5, 0.05f, 0);
         p->SetTilesStatus(local_10, local_14, 1, 1, 2, 0);
     }
-    local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+    local_20 = (float)(rand() & 0xffff) * (float)0.000030517578125;
     iVar8 = (int)(local_20 * 100.0);
     if (iVar8 < iVar4 && p->FindEmptyTiles(1, 1, &local_10, &local_14)) {
         Furniture_c* uVar5 = g_furnitureMan.GetFurniture(8, 4, -1, d->m_status);
@@ -3341,7 +3335,6 @@ extern float g_945314; // 0x945314
 int gDraft_c40a2c; // 0xc40a2c
 int gDraft_c40a30[64]; // 0xc40a30
 void* gDraft_c40ec4; // 0xc40ec4
-void Func_853dfa(int);                   // 0x853dfa
 // (redeclaration of Func_560570 dropped: stubbed above)
 // (redeclaration of UpdateMatrix dropped: stubbed above)
 // (redeclaration of Func_5a66b0 dropped: stubbed above)
@@ -3370,7 +3363,7 @@ void Interior_c::Init(C2dEffectInterior* p) {
             local_18 = (int)(g[6] + 0.5f) * (int)(g[5] + 0.5f) * (int)(g[2] + 0.5f);
             local_18 += (int)(local_28 + 0.5f) * (int)(local_2c + 0.5f) * (int)(local_30 + 0.5f) + cfg->m_seed;
         }
-        Func_853dfa(local_18);
+        srand(local_18);
     }
     this->field_40c = 0;
     this->m_interiorInfosCount = 0;
@@ -3522,7 +3515,7 @@ void Interior_c::FurnishBedroom() {
     }
     v->PlaceFurnitureOnWall(3, 3, kind, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
     v->PlaceFurnitureOnWall(3, 2, kind, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
-    local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+    local_20 = (float)rand() * (float)0.000030517578125;
     int roll = (int)(local_20 * 100.0);
     int uVar14;
     if (roll < 0x19) {
@@ -3544,50 +3537,50 @@ LAB_5a9cfc:
         int iVar5, iVar7;
         if (bVar1 < 0x4b) {
             if (bVar1 < 0x32) {
-                local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+                local_20 = (float)rand() * (float)0.000030517578125;
                 iVar7 = (int)(local_20 * 20.0);
                 iVar5 = 0x32;
             } else {
-                local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+                local_20 = (float)rand() * (float)0.000030517578125;
                 iVar7 = (int)(local_20 * -30.0);
                 iVar5 = 0x14;
             }
             iVar5 = iVar5 - iVar7;
         } else {
-            local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+            local_20 = (float)rand() * (float)0.000030517578125;
             iVar5 = (int)(local_20 * -50.0);
         }
         int cx = 0, cy = 0;
         /* five placement attempts, each preceded by a random draw; the cell pick is 0x5a70f0 */
-        local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_20 = (float)rand() * (float)0.000030517578125;
         iVar7 = (int)(local_20 * 60.0);
         if (iVar7 < iVar5 && ((Interior_c*)(intptr_t)param_1)->FindEmptyTiles(2, 2, &cx, &cy)) {
             Furniture_c* obj2 = g_furnitureMan.GetFurniture(8, 2, -1, cfg->m_status);
             ((Interior_c*)(intptr_t)param_1)->PlaceObject(0, obj2, (float)cx + (float)0.5, (float)cy + (float)0.5, 0.05f, 0);
             ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(cx, cy, 2, 2, 2, 0);
         }
-        local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_20 = (float)rand() * (float)0.000030517578125;
         iVar7 = (int)(local_20 * 100.0);
         if (iVar7 < iVar5 && ((Interior_c*)(intptr_t)param_1)->FindEmptyTiles(1, 1, &cx, &cy)) {
             Furniture_c* obj2 = g_furnitureMan.GetFurniture(8, 5, -1, cfg->m_status);
             ((Interior_c*)(intptr_t)param_1)->PlaceObject(0, obj2, (float)cx + (float)0.5, (float)cy + (float)0.5, 0.05f, 0);
             ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(cx, cy, 1, 1, 2, 0);
         }
-        local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_20 = (float)rand() * (float)0.000030517578125;
         iVar7 = (int)(local_20 * 100.0);
         if (iVar7 < iVar5 && ((Interior_c*)(intptr_t)param_1)->FindEmptyTiles(1, 1, &cx, &cy)) {
             Furniture_c* obj2 = g_furnitureMan.GetFurniture(8, 4, -1, cfg->m_status);
             ((Interior_c*)(intptr_t)param_1)->PlaceObject(0, obj2, (float)cx + (float)0.5, (float)cy + (float)0.5, 0.05f, 0);
             ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(cx, cy, 1, 1, 2, 0);
         }
-        local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_20 = (float)rand() * (float)0.000030517578125;
         iVar7 = (int)(local_20 * 100.0);
         if (iVar7 < iVar5 && ((Interior_c*)(intptr_t)param_1)->FindEmptyTiles(1, 1, &cx, &cy)) {
             Furniture_c* obj2 = g_furnitureMan.GetFurniture(8, 3, -1, cfg->m_status);
             ((Interior_c*)(intptr_t)param_1)->PlaceObject(0, obj2, (float)cx + (float)0.5, (float)cy + (float)0.5, 0.05f, 0);
             ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(cx, cy, 1, 1, 2, 0);
         }
-        local_20 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
+        local_20 = (float)rand() * (float)0.000030517578125;
         iVar7 = (int)(local_20 * 100.0);
         if (iVar7 < iVar5 && ((Interior_c*)(intptr_t)param_1)->FindEmptyTiles(2, 2, &cx, &cy)) {
             Furniture_c* obj2 = g_furnitureMan.GetFurniture(8, 6, -1, cfg->m_status);

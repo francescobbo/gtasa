@@ -16,6 +16,8 @@
 #include "MemoryHeap.h"
 #include "DataGlobalsC.h"
 #include "tMemBlockHeader.h"
+#include "rw_api.h"
+#include "unit_5483f0.h"
 char g_d189e4; // 0xd189e4
 char g_d18a2c; // 0xd18a2c
 int* g_d18988; // 0xd18988
@@ -44,16 +46,16 @@ void* PoolAlloc(unsigned size) {
 
 // malloc; second argument (RenderWare's memory hint?) unused.
 // 0x778660
-void* RwMalloc(size_t size, int hint) { return malloc(size); }
+void* RwMalloc(size_t size, RwUInt32 hint) { return malloc(size); }
 
 // 0x778680
 void RwFree(void* p) { free(p); }
 
 // 0x778690
-void* RwRealloc(void* p, size_t size, unsigned int hint) { return realloc(p, size); }
+void* RwRealloc(void* p, size_t size, RwUInt32 hint) { return realloc(p, size); }
 
 // 0x7786b0
-void* MemCalloc(size_t n, size_t size, int hint) { return calloc(n, size); }
+void* MemCalloc(size_t n, size_t size, RwUInt32 hint) { return calloc(n, size); }
 
 // 0x7786d0
 void Func_7786d0() { gPool_d18a38.Init(gColPluginBuf.bytes,0x4000, 0); }
@@ -63,13 +65,15 @@ void Func_7786d0() { gPool_d18a38.Init(gColPluginBuf.bytes,0x4000, 0); }
 void Func_7786f0() {}
 
 // Empty.
+CScratchBuf_ColPlugin gColPluginBuf; // 0xd19c28 (.bss; the 0x4000 bytes 0x7786d0 hands to the pool at 0xd18a38)
+
 // 0x778700
 void Func_778700() {}
 
 // malloc(size + align), rounded up to a multiple of align (a power of two); the raw pointer is
 // stored just below the result for RwFreeAlign. Third argument unused.
 // 0x778710
-void* RwMallocAlign(int size, int align, int unused) {
+void* RwMallocAlign(RwUInt32 size, RwUInt32 align, RwUInt32 unused) {
     char* raw = (char*)malloc(size + align);
     char* p = (char*)((intptr_t)(raw + align) & ~(align - 1));
     ((void**)p)[-1] = raw;
@@ -192,7 +196,6 @@ int g_d189a4; // 0xd189a4 live block bytes (incl. 0x10 header)
 unsigned* g_d189dc; // 0xd189dc
 extern char g_bd6f3e;                     // 0xbd6f3e
 void MakeSpaceFor(unsigned bytes); // 0x40f2e0
-void Func_54c2f0(int a, int b);           // 0x54c2f0
 void Func_4dfc70();                       // 0x4dfc70
 
 // 0x7788f0

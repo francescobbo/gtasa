@@ -340,7 +340,6 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
     m_typeStatus = (m_typeStatus & 7) | 0x20;
 }
 
-void __fastcall Assign(void* dst, int, void* src);                                                             // 0x41aa00 CColPoint::operator= (ret 4)
 
 // 0x705160
 int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
@@ -399,7 +398,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
             if (v < 1.0f && v < f7d4[i]) {
                 local_93f584++;
                 f7d4[i] = v; // decomp shows an int store here; kept as float, check
-                Assign(wp, 0, cp);
+                wp->Assign(cp);
                 m_anCollisionLighting[i] = wp->field_24[1];
                 bVar6 = other->m_typeStatus & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
@@ -439,7 +438,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
             if (v < 1.0f && v < f9e0[i]) {
                 f9e0[i] = v;
                 local_93f584++;
-                Assign(dst2, 0, cp2);
+                dst2->Assign(cp2);
             }
             cp2++;
             dst2++;
@@ -465,7 +464,7 @@ float g_94b4f4 = 0.4f; // 0x94b4f4
 float g_94b4f8 = 1.0f; // 0x94b4f8
 
 // (redeclaration of Func_545010 dropped: stubbed above)
-char IsPlaybackGoingOnForCar(void* ent);                                                                                                                        // 0x45dd80
+bool IsPlaybackGoingOnForCar(CVehicle* veh);                                                                                                                        // 0x45dd80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
 // 0x704110
@@ -481,7 +480,7 @@ void CTrailer::ScanForTowLink() {
     char cVar2;
 
     if (m_pTowingVehicle != 0) return;
-    cVar2 = IsPlaybackGoingOnForCar(param_1);
+    cVar2 = IsPlaybackGoingOnForCar(this);
     if (cVar2 != 0) return;
     if (m_modelIndex == 0x262) return;
 

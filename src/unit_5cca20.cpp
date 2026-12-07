@@ -78,11 +78,11 @@ static void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
             o->m_attachTo->UpdateRpHAnim();
         void* hier = GetAnimHierarchyFromClump(o->m_attachTo->m_rwObject);
         CMatrix t(&RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[o->m_attachBone], false);
-        m->Func_5b1e10(&t);
+        *m = t;
         t.~CMatrix();
     } else {
         CMatrix t(RwFrameGetLTM(o->m_attachFrame), false);
-        m->Func_5b1e10(&t);
+        *m = t;
         t.~CMatrix();
     }
 }

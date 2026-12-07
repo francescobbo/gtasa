@@ -23,6 +23,9 @@
 #include "ColTriangle.h"
 #include "CompressedVector.h"
 #include "Im3DVertex.h"
+#include "unit_636ad0.h"
+#include "app_light.h"
+#include "unit_74c880.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -407,7 +410,6 @@ void NightVision_740370(int unused) {
     RestoreRenderStates();
 }
 
-void* RsCameraBeginUpdate(RwCamera* cam);                // 0x6372a0
 // copies the camera raster into the post-effect raster at 0xcdb208
 static void GrabScreen_pfx() {
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSCLAMP);
@@ -442,7 +444,6 @@ void ScanLines_742220() {
     }
     RestoreRenderStates();
 }
-void Func_762880(void* a); // 0x762880 (takes nothing; the caller passes one)
 // 0x73f080
 void Func_73f080() { Func_762880(gWorld); }
 
@@ -507,34 +508,35 @@ float Func_73eec0(CVector* p) {
 
 // adds a light near enough to the camera (range + 15), dimmed over the outer quarter
 // 0x73f180
-void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
-              float b, char fog, char shadows, CVehicle* entity) {
+// the position and direction by value (the callers copy CVectors into the argument block)
+void AddLight(char type, CVector pos, CVector dir, float range, float r, float g, float b, char fog, char shadows,
+              CVehicle* entity) {
     CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    float ox = x - c->x;
+    float ox = pos.x - c->x;
     double lim = range + 15.0;
     if (!(ox < lim) || !(-lim < ox))
         return;
     c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    float oy = y - c->y;
+    float oy = pos.y - c->y;
     if (!(oy < lim) || !(-lim < oy))
         return;
     int n = gNumPointLights;
     if (n >= 0x20)
         return;
     c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    float oz = z - c->z;
+    float oz = pos.z - c->z;
     float d = sqrtf(ox * ox + oy * oy + oz * oz);
     if (!(lim > d))
         return;
     CPointLight* l = &gPointLights_cda010[n];
     l->type = type;
     l->fog = fog;
-    l->pos.x = x;
-    l->pos.y = y;
-    l->pos.z = z;
-    l->dir.x = dx;
-    l->dir.y = dy;
-    l->dir.z = dz;
+    l->pos.x = pos.x;
+    l->pos.y = pos.y;
+    l->pos.z = pos.z;
+    l->dir.x = dir.x;
+    l->dir.y = dir.y;
+    l->dir.z = dir.z;
     l->range = range;
     l->generateShadows = shadows;
     l->entity = (void*)entity;
@@ -1319,8 +1321,8 @@ void InfraredVision_7432b0(unsigned c, unsigned c2) {
 }
 
 int gNoiseSeedCount_cdb23c; // 0xcdb23c
-unsigned TimerRead();                                 // 0x57a890
-int TimerFreq();                                      // 0x57a840
+DWORD TimerRead();                                    // 0x57a890
+unsigned TimerFreq();                                 // 0x57a840
 // grain: when `refill`, the 256x256 noise raster gets new grey noise; then it is drawn over the screen
 // with alpha a (tiled 1.5 times per 640 pixels)
 // 0x742a50
@@ -1491,7 +1493,7 @@ void ResumeCounter();                       // 0x57a810
 void RenderPedWeapons();                    // 0x7676a0
 void SetUserFilesWorkDir();                 // 0x548800
 void SetWorkDir(const char* dir);           // 0x548760
-void SaveScreenJpeg(RwCamera* cam, char* path); // 0x5ec1a0
+void SaveScreenJpeg(RwCamera* camera, const char* path); // 0x5ec1a0
 static inline unsigned char ClampByte_pfx(float v) {
     if (!(v >= 255.0) && !(v > 0.0f))
         v = 0.0f;
@@ -4340,8 +4342,6 @@ void UpdatePermanentShadows() {
             gPermShadows_ce5b30[i].type = 5;
 }
 
-void PlaceMarkerSet(intptr_t id, short type, float* pos, float size, unsigned char r, unsigned char g,
-                    unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
 // three red markers (type 1) at pos for id, sized 0.8, 0.9 and 1 times max(x0, -y1) (other arguments
 // unused)
 // 0x74c740
@@ -4349,11 +4349,11 @@ void Func_74c740(intptr_t id, int type, int a, CVector* pos, float x0, float x1,
     float p[3] = {pos->x, pos->y, pos->z};
     float ny = -y1;
     float s = ny >= x0 ? ny : x0;
-    PlaceMarkerSet(id, 1, p, (float)(s * 0.800000011920929), 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
+    PlaceMarkerSet(id, 1, (CVector*)p, (float)(s * 0.800000011920929), 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
     s = ny >= x0 ? ny : x0;
-    PlaceMarkerSet(id, 1, p, (float)(s * 0.8999999761581421), 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
+    PlaceMarkerSet(id, 1, (CVector*)p, (float)(s * 0.8999999761581421), 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
     s = ny >= x0 ? ny : x0;
-    PlaceMarkerSet(id, 1, p, s, 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
+    PlaceMarkerSet(id, 1, (CVector*)p, s, 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

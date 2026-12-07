@@ -65,6 +65,8 @@
 #include "MenuPanel.h"
 #include "unit_753ae0.h"
 #include "rw_api.h"
+#include "unit_568ca0.h"
+#include "unit_734240.h"
 int gSaveSlotState[8]; // 0xca3c54
 char gBigMsg0_c35e68[128]; // 0xc35e68
 char gBigMsg3_c35fe8[128]; // 0xc35fe8
@@ -512,7 +514,6 @@ extern float gTimeStep_c0fd4c;    // 0xc0fd4c: frame time / 20 ms
 extern char g_ce94eb;             // 0xce94eb
 void Func_57a6a0(float ticks);    // (Timer.cpp)
 void StreamingEnableTimer();      // (Timer.cpp)
-bool Func_5869a0();               // (TheZones.cpp)
 
 extern int gScreenH;                      // 0xca3db4: screen height
 void StreamingDisableTimer();             // 0x57a8b0
@@ -1873,7 +1874,7 @@ char* GxtToAnsi(const char* s, unsigned char skip);           // 0x6cd190
 char* SaveSlotName(int slot);                                 // 0x5ec940
 char* SaveSlotDate_636ae0(int slot);                          // 0x636ae0
 char** GetVideoModeNames();                                   // 0x779b40
-void* MemCalloc(unsigned n, unsigned size, int hint);         // 0x7786b0
+void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (MemoryMgr.cpp: RwUInt32 hint)
 void RwFree(void* p);                                         // 0x778680
 // static initializer of the HUD colours (red, green, dark blue, light blue, light grey, black, gold,
 // purple, dark grey, dark red, dark green, cream, nightvision green, blue, yellow; 0xAABBGGRR)
@@ -2596,7 +2597,7 @@ void CMenuMgr::Func_5900c0() {
 }
 
 // 0x590230
-bool Func_590230() {
+bool CPad::Func_590230() {
     if (g_c007bb && !g_c007cf) {
         return true;
     }
@@ -2604,7 +2605,7 @@ bool Func_590230() {
 }
 
 // 0x590250
-bool Func_590250() {
+bool CPad::Func_590250() {
     if (g_c007bc && !g_c007d0) {
         return true;
     }
@@ -2612,7 +2613,7 @@ bool Func_590250() {
 }
 
 // 0x590270
-bool Func_590270() {
+bool CPad::Func_590270() {
     if (g_c007bd && !g_c007d1) {
         return true;
     }
@@ -2620,7 +2621,7 @@ bool Func_590270() {
 }
 
 // 0x590290
-bool Func_590290() {
+bool CPad::Func_590290() {
     if (g_c007be && !g_c007d2) {
         return true;
     }
@@ -2826,7 +2827,7 @@ unsigned g_c354a4; // 0xc354a4
 extern char gMapDrawing;                                                            // 0xc33991
 unsigned gMapLastInput; // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
-int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display); // 0x5a09f0
+int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display, const char* name); // 0x5a09f0
 void SetBlipSprite(int handle, char sprite);                                          // 0x5a0f50
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
@@ -2850,7 +2851,7 @@ void CMenuMgr::MapPageInput_58b040() {
         if (!this->m_nTargetBlipIndex) {
             AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
             const CVector position = {this->m_vMousePosX, this->m_vMousePosY, 0.0f};
-            this->m_nTargetBlipIndex = SetCoordBlip(4, position, 0, 2);
+            this->m_nTargetBlipIndex = SetCoordBlip(4, position, 0, 2, "CODEWAY"); // 0x8b0120
             SetBlipSprite(this->m_nTargetBlipIndex, 0x29);
         } else {
             AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
@@ -7449,8 +7450,6 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
 
 extern char gStatsC[8];                     // 0xc0bc28 the last mission's text key ("" at the start)
 extern short gCurrStatId;                      // 0xc0c6f4 (the value is a percentage when set)
-int Func_570ae0();                          // 0x570ae0 the criminal rating
-void Func_735cb0(char* out, int n);         // 0x735cb0 a number into a GXT string
 int Func_56f710();                          // 0x56f710 the criminal rating's rank
 int Func_571120(int i, unsigned char page); // 0x571120 stat line i of a page into 0xca7c48 / 0xca7a20 (99999: the line count)
 // the stats page written to stats.html (in the user files), then the page's "saved" message state

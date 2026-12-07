@@ -786,7 +786,8 @@ char CAERadioTrackManager::ChooseMusicTrackIndex(char station) {
     }
 }
 
-bool IsWeatherInUpcomingCycle(int weather, int a); // 0x75cbf0
+bool Func_75cbf0_4f5(int weather, int a); // 0x75cbf0 is weather type `weather` in the upcoming cycle window
+
 // the news story, the station's mission / weather / time-of-day specials, else a random advert
 // 0x4f59f0
 int CAERadioTrackManager::ChooseDJBanterIndex(char station) {
@@ -819,11 +820,11 @@ int CAERadioTrackManager::ChooseDJBanterIndex(char station) {
     if (!RandomBool(0.6f) || gCurrArea != 0)
         return r;
     int* t = 0;
-    if (IsWeatherInUpcomingCycle(0x10, 3) || IsWeatherInUpcomingCycle(8, 3)) {
+    if (Func_75cbf0_4f5(0x10, 3) || Func_75cbf0_4f5(8, 3)) {
         if (RandomBool(0.5f))
             t = gRadioWeatherBanterTrackRanges1;
-    } else if ((!IsWeatherInUpcomingCycle(0, 3) && !IsWeatherInUpcomingCycle(2, 3) && !IsWeatherInUpcomingCycle(0xd, 3) && !IsWeatherInUpcomingCycle(6, 3) && !IsWeatherInUpcomingCycle(0xb, 3) && !IsWeatherInUpcomingCycle(0x11, 3)) || hour < 8 || hour > 5) {
-        if (IsWeatherInUpcomingCycle(9, 3) && RandomBool(0.5f))
+    } else if ((!Func_75cbf0_4f5(0, 3) && !Func_75cbf0_4f5(2, 3) && !Func_75cbf0_4f5(0xd, 3) && !Func_75cbf0_4f5(6, 3) && !Func_75cbf0_4f5(0xb, 3) && !Func_75cbf0_4f5(0x11, 3)) || hour < 8 || hour > 5) {
+        if (Func_75cbf0_4f5(9, 3) && RandomBool(0.5f))
             t = gRadioWeatherBanterTrackRanges3;
     } else if (RandomBool(0.5f))
         t = gRadioWeatherBanterTrackRanges2;

@@ -109,6 +109,10 @@ RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32) {
     return s;
 }
 
+// the plugin's stream size callback: a constant 0x34
+// 0x5b3bd0
+RwInt32 Func_5b3bd0(const void* object, RwInt32 offsetInObject, RwInt32 sizeInObject) { return 0x34; }
+
 // Plugin 0x253f2fd (4 bytes) with stream callbacks.
 // 0x5b3be0
 int Func_5b3be0() {
@@ -192,7 +196,7 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
 bool CBreakManager::Func_5b5110() { return true; }
 
 // 0x5b5120
-void Func_5b5120() {}
+void CBreakManager::Func_5b5120() {}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -428,7 +432,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 float gBranchDraft_943534 = 0.8f; // 0x943534
 float gBranchDraft_943538 = 0.05f; // 0x943538
 float gBranchDraft_94353c = 0.85f; // 0x94353c
-extern int __cdecl DraftCall_00853e0c(...);        // 0x853e0c (as include/ControllerCameraDrafts.h)
 
 // Field offsets follow the original object layout.
 // 0x5b3f40
@@ -449,38 +452,38 @@ void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_
             this->Func_5b3c70(piece);
             if (param_3 == 0) {
                 fVar2 = -param_4;
-                iVar4 = DraftCall_00853e0c();
+                iVar4 = rand();
                 fVar3 = param_4 - fVar2;
                 piece->speed.x = fVar3 * ((float)iVar4 / (float)32767.0) + fVar2;
-                iVar4 = DraftCall_00853e0c();
+                iVar4 = rand();
                 piece->speed.y = ((float)iVar4 / (float)32767.0) * fVar3 + fVar2;
-                iVar4 = DraftCall_00853e0c();
+                iVar4 = rand();
                 piece->speed.z = ((float)iVar4 / (float)32767.0) * fVar3 + fVar2;
             } else {
                 piece->speed = *param_3;
                 if (param_4 != 0.0) {
                     fVar2 = -param_4;
-                    iVar4 = DraftCall_00853e0c();
+                    iVar4 = rand();
                     pfVar1 = &piece->speed.x;
                     fVar3 = param_4 - fVar2;
                     *pfVar1 = fVar3 * ((float)iVar4 / (float)32767.0) + fVar2 + *pfVar1;
-                    iVar4 = DraftCall_00853e0c();
+                    iVar4 = rand();
                     pfVar1 = &piece->speed.y;
                     *pfVar1 = ((float)iVar4 / (float)32767.0) * fVar3 + fVar2 + *pfVar1;
-                    iVar4 = DraftCall_00853e0c();
+                    iVar4 = rand();
                     pfVar1 = &piece->speed.z;
                     *pfVar1 = ((float)iVar4 / (float)32767.0) * fVar3 + fVar2 + *pfVar1;
                 }
             }
-            iVar4 = DraftCall_00853e0c();
+            iVar4 = rand();
             piece->spin = (float)3.0 + ((float)iVar4 / (float)32767.0) * (float)3.0;
-            iVar4 = DraftCall_00853e0c();
+            iVar4 = rand();
             piece->spinAxis.x = ((float)iVar4 / (float)32767.0 + (float)iVar4 / (float)32767.0) -
                 (float)1.0;
-            iVar4 = DraftCall_00853e0c();
+            iVar4 = rand();
             piece->spinAxis.y = ((float)iVar4 / (float)32767.0 + (float)iVar4 / (float)32767.0) -
                 (float)1.0;
-            iVar4 = DraftCall_00853e0c();
+            iVar4 = rand();
             piece->spinAxis.z = ((float)iVar4 / (float)32767.0 + (float)iVar4 / (float)32767.0) -
                 (float)1.0;
             RwV3dNormalize(&piece->spinAxis, &piece->spinAxis);
@@ -493,7 +496,6 @@ void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_
 
 // Draft: builds the per-group vertex buffers (0x48-byte records: pos, pos, pos,
 // uv pairs, lit colour bytes) from the source mesh; group records are 0x74 bytes.
-void* operator_new_8535ae(unsigned size); // 0x8535ae
 bool PickupSpecialCoronaZone();               // 0x742760
 float gFlt_943528 = 32.0f; // 0x943528
 float gFlt_94352c = 32.0f; // 0x94352c
@@ -511,7 +513,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
     else
         self->numPieces = src->m_nNumMaterials;
     unsigned long long bytes = (unsigned long long)(unsigned)self->numPieces * 0x74;
-    self->pieces = (CBreakPiece*)operator_new_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    self->pieces = (CBreakPiece*)operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
     CBreakPiece* base = self->pieces;
     int groups = self->numPieces;
     unsigned short* table = src->m_pFaceMaterials;
@@ -528,8 +530,8 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
                 if (table[k] == (unsigned)g) uVar13++;
         }
         unsigned long long vb = (unsigned long long)uVar13 * 0x48;
-        grp->tris = (CBreakTriangle*)operator_new_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
-        float t = (float)((DraftCall_00853e0c() & 0xffff) * 0.000030517578125); // rand() / 32768
+        grp->tris = (CBreakTriangle*)operator new((vb >> 32) ? 0xffffffffu : (unsigned)vb);
+        float t = (float)((rand() & 0xffff) * 0.000030517578125); // rand() / 32768
         int r = (int)(t * -32.0);
         grp->life = 0x100 - r;
     }
@@ -672,13 +674,13 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     local_93f584 = piece->speed.x - fVar1 * normalArg->x;
     local_10 = piece->speed.y - normalArg->y * fVar1;
     local_c = piece->speed.z - fVar1 * normalArg->z;
-    iVar3 = DraftCall_00853e0c();
+    iVar3 = rand();
     local_20 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
-    iVar3 = DraftCall_00853e0c();
+    iVar3 = rand();
     local_1c = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
-    iVar3 = DraftCall_00853e0c();
+    iVar3 = rand();
     local_93f578 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
     RwV3dNormalize((RwV3d *)((float*)(&local_20)), (const RwV3d *)((float*)(&local_20)));
@@ -704,7 +706,7 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     if (fVar1 < (float)0.05000000074505806) {
         piece->stopped = 1;
         if (brightAlpha == '\0') goto LAB_005b4a9c;
-        iVar3 = (int)((float)((DraftCall_00853e0c() & 0xffff) * 3.0517578125e-05) * -32.0); // rand() in [0, 2) * -32
+        iVar3 = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -32.0); // rand() in [0, 2) * -32
         piece->life = 0x20 - iVar3;
     }
     if (brightAlpha != '\0') {
@@ -717,13 +719,13 @@ LAB_005b4a9c:
         local_2c = piece->pos.x;
         local_28 = piece->pos.y;
         local_24 = param_2->pos.z;
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         local_2c = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c;
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         local_28 = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_28;
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         local_38 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
-        iVar4 = DraftCall_00853e0c();
+        iVar4 = rand();
         local_34 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
         local_30 = 0;
         gFx.prt_smokeII_3_expand->AddParticle((CVector*)(&local_2c), (CVector*)(&local_38), (float)(0.0), (CFxPrtMult*)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));

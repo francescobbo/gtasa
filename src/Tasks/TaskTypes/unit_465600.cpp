@@ -32,6 +32,10 @@
 #include "ColModel.h"
 #include <new>
 #include "GangInfo.h"
+#include "Matrix.h"
+#include "Placeable.h"
+#include "unit_623985.h"
+#include <stdlib.h>
 
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
@@ -172,12 +176,8 @@ void Func_4657f0(float param_1, float param_2, float param_3, float param_4, flo
 }
 
 
-int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
 int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0
-unsigned int* MultiplyMatrixWithVector(unsigned char*, CMatrixLink*, float*);                                 // 0x5b3320
 void SetCurrentWeapon(int);                                                                                        // 0x602660
-void Func_624a40(unsigned int*);                                                                              // 0x624a40
-unsigned short DraftCall_00853e0c();                                                                         // 0x853e0c
 void SetTask(void*, int, int);                                                                            // 0x6add10
 void SetClumpPluginInt(void*, int);                                                                         // 0x767200
 void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
@@ -308,10 +308,7 @@ LAB_00465da0:
                     uVar5 = veh->m_matrix;
                     puVar12 = local_118;
                 }
-                unsigned int* puVar4 = MultiplyMatrixWithVector(puVar12, uVar5, pfVar15);
-                unsigned int local_3c = puVar4[0];
-                unsigned int local_38 = puVar4[1];
-                unsigned int local_34 = puVar4[2];
+                CVector pos = *MultiplyMatrixWithVector((CVector*)puVar12, uVar5, (CVector*)pfVar15);
                 CPed* obj;
                 if (param_3 == 6) {
                     if (local_28 != 0 && gStreamingInfo[local_24].loadState != '\x01') {
@@ -327,15 +324,15 @@ LAB_00465da0:
                     obj = new CCivilianPed(param_3, local_24); // CPed::operator new (0x600990)
                     obj->SetCurrentWeapon(0x16);
                 }
-                Func_624a40(&local_3c);
+                Func_624a40(&pos);
                 if (obj->m_matrix == 0) {
-                    obj->m_placement.x = *(float*)&local_3c;
-                    obj->m_placement.y = *(float*)&local_38;
-                    obj->m_placement.z = *(float*)&local_34;
+                    obj->m_placement.x = pos.x;
+                    obj->m_placement.y = pos.y;
+                    obj->m_placement.z = pos.z;
                 } else {
-                    obj->m_matrix->pos.x = *(float*)&local_3c;
-                    obj->m_matrix->pos.y = *(float*)&local_38;
-                    obj->m_matrix->pos.z = *(float*)&local_34;
+                    obj->m_matrix->pos.x = pos.x;
+                    obj->m_matrix->pos.y = pos.y;
+                    obj->m_matrix->pos.z = pos.z;
                 }
                 CMatrix* iVar8 = obj->m_matrix;
                 if (iVar8 == 0) {
@@ -352,7 +349,7 @@ LAB_00465da0:
                 }
                 if (param_3 == 6) {
                     obj->field_79c_byte = 1; // the original stores the low byte only
-                    unsigned short uVar2 = DraftCall_00853e0c();
+                    unsigned short uVar2 = rand() & 0xffff;
                     float f1 = (float)uVar2 * 0.000030517578125;
                     unsigned char dir = (unsigned char)(int)(f1 * 8.0);
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
@@ -380,7 +377,7 @@ LAB_00465da0:
                 obj->field_470 = obj->field_470 | 0x40;
                 SetClumpPluginInt(obj->m_rwObject, 0);
                 if (param_3 != 6) {
-                    unsigned short uVar2 = DraftCall_00853e0c();
+                    unsigned short uVar2 = rand() & 0xffff;
                     float fa = (float)uVar2 * 0.000030517578125;
                     int iVar7 = (int)(fa * 100.0);
                     int iVar8b = gGangs[param_3 - 7].m_nGangWeapons[2];

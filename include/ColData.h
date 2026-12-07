@@ -61,4 +61,5 @@ typedef char CColData_size_check[sizeof(CColData) == 0x30 || sizeof(void*) != 4 
 typedef char CColData_spheres_offset_check[offsetof(CColData, m_pSpheres) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CColData_triangles_offset_check[offsetof(CColData, m_pTriangles) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 
+void ColDataFreePlanes(CColData* d); // 0x414ab0 gives the triangle planes' link back to the free list, then frees them (unit_40ff50.cpp)
 extern CLinkList<CColData*> gColDataPlanesList; // 0x9dd494: used head/tail, free head 0x9dd4ac, free tail; node: +4 prev, +8 next

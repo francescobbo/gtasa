@@ -666,9 +666,6 @@ class CEventPassObject : public CEvent { // vtable 0x8baa0c
 public:
     CEventPassObject(CPed* e, bool b); // 0x686230
     ~CEventPassObject();                        // 0x6862b0
-    // the original builds it in a stack buffer and calls ctor and dtor out of line (TaskComplexGangFollower.cpp)
-    void* Func_686230(CPed* ped, int a);
-    void Func_6862b0();
     CEvent* Clone();                            // 0x686330
     bool IsValid(CPed* p);                       // 0x4b9020
     CPed* m_giver;                // +0xc (gta-reversed, by use)

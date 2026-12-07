@@ -397,11 +397,7 @@ extern float g_bfc598;             // 0xbfc598
 int gLayoutDraft_949384 = 5000; // 0x949384
 int gLayoutDraft_949388 = 8000; // 0x949388
 void RequestModel_408b00(int id, int flags);  // 0x408b00
-short __fastcall Func_550650(void* pad, int); // 0x550650 CPad member
-short __fastcall Func_550700(void* pad, int); // 0x550700 CPad member
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-char __fastcall Func_5511a0(void* pad, int);                                      // 0x5511a0 CPad member
-char __fastcall SprintJustDown(void* pad, int);                                      // 0x551220 CPad member (gta-reversed, by behaviour)
 
 // 0x6bfd60
 CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
@@ -480,8 +476,8 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
             }
             CPad* pad;
             if (ped->m_playerData != 0 && (pad = ped->GetPad()) != 0) {
-                short padX = Func_550650(((void*)pad), 0);
-                short padY = Func_550700(((void*)pad), 0);
+                short padX = pad->Func_550650();
+                short padY = pad->Func_550700();
                 float padXY[2] = {(float)padX, (float)padY};
                 float fVar11 = ((CVector2D*)padXY)->Magnitude();
                 float fVar3 = 0.0078125;
@@ -495,7 +491,7 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
                 } else {
                     angle -= 6.2831854820251465;
                 }
-                if (Func_5511a0(((void*)pad), 0) != 0 || SprintJustDown(((void*)pad), 0) != 0 ||
+                if (pad->Func_5511a0() != 0 || pad->SprintJustDown() != 0 ||
                     (0.75f < fVar11 * fVar3 && 0.7853981852531433 < angle - fVar1)) {
                     m_pSubTask->MakeAbortable(p, 1, nullptr);
                     return nullptr;
@@ -1248,7 +1244,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
             h->AllocateMatrix();
             h->m_placement.UpdateMatrix(h->m_matrix);
         }
-        h->m_matrix->Func_5b1e10(m);
+        h->m_matrix->CMatrix::operator=(*m);
         m_pEntityToHold->SetPosnV(&v);
         m->~CMatrix();
     }

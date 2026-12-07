@@ -17,18 +17,16 @@
 #ifdef GetObject
 #undef GetObject // the Win32 macro (GetObjectA); the name is gta-reversed's
 #endif
-// Handle <-> pointer helpers of the three entity pools (names from gta-reversed's CPools; the same order
-// and behaviour: a handle is (slot << 8) + the slot's flags byte).
-class CPools {
-public:
-    static int GetPedRef(CPed* ped);                // 0x565160
-    static CPed* GetPed(int handle);                // 0x565190
-    static int GetVehicleRef(CVehicle* vehicle);    // 0x5651c0
-    static CVehicle* GetVehicle(int handle);        // 0x5651f0
-    static int GetObjectRef(CObject* object);       // 0x565220
-    static CObject* GetObject(int handle);          // 0x565250
-    static void MakeSureSlotInObjectPoolIsEmpty(int slot); // 0x565280
-};
+// Handle <-> pointer helpers of the three entity pools (names from gta-reversed's CPools statics; the same
+// order and behaviour: a handle is (slot << 8) + the slot's flags byte). Free functions here, as unit_560fe0.cpp
+// defines them (a static and a free cdecl function are the same code).
+int GetPedRef(CPed* ped);                       // 0x565160
+CPed* GetPed(int handle);                       // 0x565190
+int GetVehicleRef(CVehicle* v);                 // 0x5651c0
+CVehicle* GetVehicle(int handle);               // 0x5651f0
+int GetObjectRef(CObject* o);                   // 0x565220
+CObject* GetObject(int handle);                 // 0x565250
+void MakeSureSlotInObjectPoolIsEmpty(int slot); // 0x565280
 
 extern ObjectPool<CPed>* gPedPool;              // 0xc018a8
 extern ObjectPool<CVehiclePoolSlot>* gVehiclePool; // 0xc018ac

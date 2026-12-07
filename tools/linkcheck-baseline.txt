@@ -1,0 +1,6 @@
+# tools/linkcheck.py: undefined names per kind (lower only)
+code 33
+data 1
+code-noaddr 2
+data-noaddr 2
+crt-code 0

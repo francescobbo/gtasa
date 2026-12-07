@@ -38,6 +38,9 @@
 #include "PtrListDouble.h"
 #include "EventEditableResponse.h"
 #include "PedScriptedTaskRecord.h"
+#include "unit_73eab0.h"
+#include "unit_568ca0.h"
+#include <stdlib.h>
 #include "OnscreenTimer.h"
 #include "TheScriptsData.h"
 #include "Scripted2dEffects.h"
@@ -72,8 +75,6 @@ int g_945740 = 6; // 0x945740
 void Func_570a10(unsigned short a, int b);                        // 0x570a10
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
 void SetClumpPluginInt(void* obj, int v);                         // 0x767200
-void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
-int DraftCall_00853e0c();                                                                                                // 0x853e0c (rand)
 extern float gTimeStep;                                                                                              // 0xc0fd50
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 int gOpenSequence = -1; // 0x946bb8
@@ -409,7 +410,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 for (int j = 0; j < gScriptParams[0].iParam; j++) {
                     int lim = remaining;
                     remaining--;
-                    float r = (float)((DraftCall_00853e0c() & 0xffff) * (1.0 / 32768));
+                    float r = (float)((rand() & 0xffff) * (1.0 / 32768));
                     short idx = (short)(int)(r * lim);
                     gShuffle_abbba0_lb[pool[idx]] = (short)pass;
                     for (int k = idx; k < lim; k++)
@@ -835,7 +836,6 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
 }
 
 void SetStatValue(unsigned short stat, float v);              // 0x570900
-void DisplayStatUpdate(int how, int stat, float v);               // 0x572370
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef80
 bool IsPlaybackGoingOnForCar(CVehicle* veh);                         // 0x45dd80
 float GetATanOfXY(float x, float y);                              // 0x54cbd0
@@ -851,7 +851,6 @@ int FindFreeSequence(char missionCleanup);                        // 0x655200
 extern int gOpenSequence;                                         // 0x946bb8
 int GetScriptedTaskStatus(CPed* ped, int a1);                                 // 0x625070
 int RandomRange(int lo, int hi);                                  // 0x407320
-void DisplayStatUpdate(int how, int stat, float v);               // 0x572370
 void DecrementStat(int stat, float v);                            // 0x570810
 // commands 1500-1599; written lazily: a command not written yet stops at its original case label
 #pragma inline_depth()
@@ -1306,7 +1305,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            CTaskSimpleGunControl* t = new CTaskSimpleGunControl((CEntity*)target, (CVector*)0, 0, 0, 1, gScriptParams[2].iParam);
+            CTaskSimpleGunControl* t = new CTaskSimpleGunControl((CEntity*)target, (CVector*)0, (CVector*)0, (unsigned char)0, (short)1, gScriptParams[2].iParam);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }

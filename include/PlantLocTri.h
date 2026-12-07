@@ -1,7 +1,7 @@
 #pragma once
 #include "Vector.h"
 
-class CVector;
+struct CVector;
 // Procedural plants: one triangle record (0x54 bytes), in the free / used lists linked by next / prev (free list
 // 0xc908d4, used lists per plant type 0xc908d8; the array at 0xc90998 has 256 of them). Class name and layout
 // from gta-reversed (CPlantLocTri: 4 vectors, radius, 3 seeds, 3 max plant counts, surface, lighting, flags, links),

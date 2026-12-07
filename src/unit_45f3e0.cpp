@@ -31,6 +31,8 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
+#include "unit_734240.h"
+#include "TheZones.h"
 #include "HashSlotAccessors.h"
 #include "RealTimeShadowManager.h"
 #include "MissionCleanup.h"
@@ -53,6 +55,7 @@
 #include "tReplayPedBlock.h"
 #include "tReplayBulletBlock.h"
 #include "World.h"
+extern char gStatNameBuf[356]; // 0xbfe9b0 (unit_568ca0.cpp)
 extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 char gReplayMode; // 0xabaa48
 int g_9f7534_462; // 0x9f7534
@@ -231,12 +234,8 @@ void tReplayVehicleBlock::Func_4605d0(CAutomobile* v, float a1) { ExtractVehicle
 
 unsigned int g_ababf0_460; // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
 void FontSetScale(float w, float h);                         // 0x736c00
-void Font_736ef0(int a);                                     // 0x736ef0
-void Font_736e90(int a, int b);                              // 0x736e90
 void Font_736d80(float a);                                   // 0x736d80
-void Font_736e80(int a);                                     // 0x736e80
 void FontSetColor(CRGBA c);                           // 0x736ca0
-void Font_736d30(int a);                                     // 0x736d30
 void PrintString(float x, float y, const char* s);           // 0x738180
 extern CText gText; // 0x949960
 // the blinking "REPLAY" text while a replay plays
@@ -1083,23 +1082,23 @@ float g_9f7490_45f; // 0x9f7490
 extern int g_bffbdc;            // 0xbffbdc
 int g_9f748c_45f; // 0x9f748c
 
-void Func_5b34c0(int a0, CAutomobile* a1, int a2);                                                                                   // 0x5b34c0
+void Func_5b34c0(unsigned int param_1, CAutomobile* param_2, unsigned int param_3);                                                  // 0x5b34c0 (unit_5b0b80.cpp)
 void WorldRemove(void* ent);                                                                                                // 0x57c480
 void WorldAdd(void* ent);                                                                                                // 0x57c410
 void SetUserFilesWorkDir();                                                                                                         // 0x548800
-int FileOpenWrite(const char* name);                                                                                          // 0x5488b0
-void FileWrite(int fd, const void* buf, int size);                                                                        // 0x548910
-void FileClose(int fd);                                                                                                   // 0x548970
+FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0 (unit_5483f0.cpp)
+FILE* FileOpenWrite(const char* name);                // 0x5488b0
+int FileRead(FILE* f, void* buf, int size);          // 0x5488f0
+int FileWrite(FILE* f, const void* buf, int size);   // 0x548910
+int FileClose(FILE* f);                              // 0x548970
 void SetWorkDir(const char* dir);                                                                                          // 0x548760
 void RequestModel_408b00(int model, int flags);                                                                                     // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                                                 // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(CPed* ped, char a1);                                                                                     // 0x5bc1d0
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                // 0x5b3220
-void CrtFree(void* p);                                                                                                  // 0x8534bd
 void* operator_new_852ef2(unsigned int sz);                                                                                         // 0x852ef2
-void SetTimeOfDay(int h, int m, int s);                                                                                      // 0x53b260
-int extended(void* pos);                                                                                                 // 0x585c80
+void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek);                                               // 0x53b260 (unit_516ff4.cpp)
 void LoadCollisionAroundCamera();                                                                                                         // 0x410790
 void LoadScene_40fd60(float* pos);                                                                                              // 0x40fd60
 void Func_74e1a0();                                                                                                         // 0x74e1a0
@@ -1163,7 +1162,7 @@ void tReplayVehicleBlock::ExtractVehicleUpdateData(CAutomobile* v, float a1) {
     m2.Func_45f4a0(1.0f - a1);
     m1.Func_45f4a0(a1);
     m2.Func_5b1250(&m1);
-    v->m_matrix->Func_5b1e10(&m2);
+    v->m_matrix->CMatrix::operator=(m2);
 
     float noTurn[3] = {0.0f, 0.0f, 0.0f}; // the inlined CPhysical::SetTurnSpeed(0, 0, 0) (copied through a local)
     memcpy(v->m_turnSpeed, noTurn, sizeof noTurn);
@@ -1267,8 +1266,8 @@ void tReplayBmxBlock::ExtractBmxUpdateData(CBike* v, float interp) {
 // 0x4609b0
 void Func_4609b0() {
     SetUserFilesWorkDir();
-    int fd = FileOpenWrite("replay.rep");
-    if (fd >= 0) {
+    FILE* fd = FileOpenWrite("replay.rep");
+    if ((intptr_t)fd >= 0) { // sic: the original tests the sign (js), not for 0
         FileWrite(fd, "GtaSA29", 8);
         int i = 0;
         while (i < 8 && gReplayBufferState[i] != 2)
@@ -1301,7 +1300,7 @@ void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3) {
         m2.Func_45f4a0(1.0f - param_2);
         m1.Func_45f4a0(param_2);
         m2.Func_5b1250(&m1);
-        p->m_matrix->Func_5b1e10(&m2);
+        p->m_matrix->CMatrix::operator=(m2);
 
         CVehicle** vehRef = &p->m_pVehicle;
         if (rec->vehicleIndex == 0) {
@@ -1814,7 +1813,7 @@ void Func_463580() {
         }
     }
     memcpy(&gCamera, g_9f74c4_45f, sizeof(CCamera));
-    CrtFree(g_9f74c4_45f);
+    operator delete(g_9f74c4_45f);
     g_9f74c4_45f = 0;
     gPlayerInfos[0].Func_462910(&g_abaa60_45f);
     gTimeScale = g_9f7500_45f;
@@ -1893,7 +1892,7 @@ void Func_463900() {
     gReplayMode = 0;
     if (g_9f7047_462 != 0) {
         float pos[3] = {g_9f7498_45f, g_9f7494_45f, g_9f7490_45f};
-        g_bffbdc = extended(pos);
+        g_bffbdc = GetLevelFromPosition_585c80(pos);
         LoadCollisionAroundCamera();
         LoadScene_40fd60((float*)pos);
     }
@@ -2346,7 +2345,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
         CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         g_9f7490_45f = camPos->z;
         Func_461eb0(&pos);
-        g_bffbdc = extended(&pos);
+        g_bffbdc = GetLevelFromPosition_585c80(&pos.x);
         LoadCollisionAroundCamera();
         LoadScene_40fd60(&pos.x);
     } else {
@@ -2374,6 +2373,40 @@ bool Func_464bd0(unsigned int param_1) {
         } while (t < param_1);
     }
     return 1;
+}
+
+// the replay buffers from replay.rep (user files folder): the "GtaSA29" header, then 100000-byte buffers, the
+// last one read current; then the playback starts (0x464970) with the camera from the replay
+// 0x464c20
+void Func_464c20() {
+    SetUserFilesWorkDir();
+    FILE* f = FileOpen("replay.rep", "rb");
+    if (f) {
+        FileRead(f, gStatNameBuf, 8);
+        if (strncmp(gStatNameBuf, "GtaSA29", 8)) {
+            FileClose(f);
+            SetWorkDir("");
+            return;
+        }
+        int i = 0;
+        if (FileRead(f, g_9f7548_462, 100000)) {
+            char* buf = g_9f7548_462;
+            do {
+                buf += 100000;
+                gReplayBufferState[i++] = 1;
+            } while (FileRead(f, buf, 100000));
+        }
+        gReplayBufferState[i - 1] = 2; // sic: [-1] when no buffer was read
+        if (i < 8)
+            memset(&gReplayBufferState[i], 0, 8 - i);
+        FileClose(f);
+        SetWorkDir("");
+        Func_464970(0, 0.0f, 0.0f, 0.0f, 0);
+        g_9f74ad_462 = 1;
+        g_9f74ac_45f = 1;
+        Func_461a70();
+    }
+    SetWorkDir("");
 }
 
 // 0x464d40

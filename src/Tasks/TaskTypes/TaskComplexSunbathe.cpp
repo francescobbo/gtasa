@@ -71,7 +71,6 @@ bool CTaskComplexSunbathe::Func_6544a0() {
     return false;
 }
 
-void RemoveAnimBlockRef(int);        // 0x4de160
 
 // 0x654360
 CTaskComplexSunbathe::~CTaskComplexSunbathe() {
@@ -80,11 +79,11 @@ CTaskComplexSunbathe::~CTaskComplexSunbathe() {
         m_pTowel->m_objectType = 3;
     }
     if (m_bBeachAnimsReferenced != '\0') {
-        RemoveAnimBlockRef(m_BeachAnimBlockIndex);
+        CAnimManager::RemoveAnimBlockRef(m_BeachAnimBlockIndex);
         m_bBeachAnimsReferenced = 0;
     }
     if (m_bSunbatheAnimsReferenced != '\0') {
-        RemoveAnimBlockRef(m_SunbatheAnimBlockIndex);
+        CAnimManager::RemoveAnimBlockRef(m_SunbatheAnimBlockIndex);
         m_bSunbatheAnimsReferenced = 0;
     }
 }

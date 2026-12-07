@@ -54,7 +54,8 @@ CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
 
 
 // 0x66b980
-bool CTaskSimpleCarShuffle::SetPedPosition(CPed* ped) {
+bool CTaskSimpleCarShuffle::SetPedPosition(void* p) {
+    CPed* ped = (CPed*)p;
     CAnimAssoc* assoc = m_Anim; // CAnimAssoc: the same object under another declaration (AnimAssoc.h)
     if (ped->m_nPedFlags & 0x100) {
         // negated form: the original branches on ah&0x41 == 0 (ordered >), NaN falls through

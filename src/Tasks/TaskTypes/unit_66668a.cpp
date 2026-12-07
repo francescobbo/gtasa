@@ -1,4 +1,5 @@
 // units.txt row 0x66668a-0x667c00 (car drive task helpers). Placeholder names.
+#include "CarEnterExit.h"
 #include "Common.h"
 #include "Maths.h"
 #include "ColModel.h"
@@ -25,8 +26,6 @@
 #include "rw_api.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
-int Func_675820(CVehicle* veh, CPed* ped);                                                  // 0x675820 the ped's door
-bool Func_675530(void* veh, int door);                                                  // 0x675530
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
 extern float g_d0d074;                                                                  // 0xd0d074

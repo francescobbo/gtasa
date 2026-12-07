@@ -5,8 +5,7 @@
 #include "Entity.h"
 #include "Vehicle.h"
 #include "tasks/TaskSimpleClasses.h"
-
-float* Func_674f20(float*, CVehicle*, int); // 0x674f20
+float* Func_674f20(float*, CVehicle*, int); // 0x674f20 (link: the definition returns CVector by value; that form copies the result here, the original reads &local_28)
 
 // 0x66c000
 void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector* p_param_2) {

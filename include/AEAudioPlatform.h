@@ -6,7 +6,7 @@
 
 // Shared function interfaces; one declaration per compatible signature.
 void RwFree(void* p);                               // 0x778680
-void* RwMalloc(size_t size, int hint);              // 0x778660
+void* RwMalloc(size_t size, unsigned int hint);     // 0x778660 (rw_api.h: RwUInt32 hint)
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int FileClose(FILE* f);                             // 0x548970

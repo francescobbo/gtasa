@@ -1,3 +1,4 @@
+#include "unit_623985.h"
 #include "tasks/TaskComplexClasses.h"
 #define CEVENTESCALATOR_CTOR_INLINE // the original inlines the CEventEscalator ctor here
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) from these
@@ -42,7 +43,7 @@ CAcquaintance* gPedRelations_c98f80; // 0xc98f80
 ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
-int GetScriptedBrainTask(CPed* ped);                                             // 0x657d00
+CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (unit_656b20.cpp)
 int g_c97e80; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
@@ -608,7 +609,7 @@ void ProcessScriptedTaskRecords() {
                 if (!r->m_task)
                     continue;
                 if (r->m_status == 5) {
-                    if (GetScriptedBrainTask(ped) == (intptr_t)r->m_task)
+                    if (GetScriptedBrainTask(ped) == r->m_task)
                         continue;
                 } else if (r->m_status == 4) {
                     CPedGroup* g = FindPedGroupOf(ped);
@@ -735,21 +736,8 @@ void Func_6253b0(int how, int pedType, unsigned bits) {
 void Func_6253e0(int how, int pedType) { ((unsigned(*)[5])gPedRelations_c98f80)[pedType][how] = 0; }
 
 // 0x625400
-int Func_625400(int a0) {
-    if (a0 >= 7) {
-        if (a0 > 16) {
-            if (a0 != 20 && a0 != 17) {
-                return 0;
-            }
-            return 1;
-        } else {
-            return 1;
-        }
-    }
-    if (a0 != 20 && a0 != 17) {
-        return 0;
-    }
-    return 1;
+bool Func_625400(int a0) {
+    return (a0 >= 7 && a0 <= 16) || a0 == 20 || a0 == 17;
 }
 
 // ped relationships (0x14 per ped type at 0xc98f80): respect +0, like +4, neutral +8, dislike +0xc,

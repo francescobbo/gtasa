@@ -1,4 +1,5 @@
 // Unit 0x64cec0–0x64d340: reconstructed game code.
+#include "PedIntelligence.h"
 #include <new>
 #include "Task.h"
 #include "RdataConsts.h"
@@ -35,11 +36,7 @@ static CVector* Func_64cf70_pos(CPlaceable* o) {
 }
 
 extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
-void __fastcall Normalise(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
 bool Func_60da60(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
-float __fastcall CanSeeEntityWithLights(CPedIntelligence* intel, int, CEntity* ped, int a);              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
-void* __fastcall CTaskSimpleStandStill(void* self, int, int time, char a, char b, float r);              // 0x651550
-void __fastcall AddTask(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
 
 // 0x64cf70
 CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
@@ -61,8 +58,8 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
         float v[3] = {pa->x - pp->x, pa->y - pp->y, pa->z - pp->z};
         CMatrix* m = P->m_matrix;
         float dot = m->up.z * v[2] + m->up.x * v[0] + m->up.y * v[1];
-        Normalise(v, 0);
-        float dist = CanSeeEntityWithLights(P->m_intelligence, 0, ped, 1);
+        ((CVector*)v)->Normalise();
+        float dist = P->m_intelligence->CanSeeEntityWithLights(ped, 1);
         if (0.0f < dist && g_c97e7c < dot)
             reset = true;
     }
@@ -92,11 +89,11 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
             void* a = CTask::operator new(0x40);
             CTaskComplexSequence* ta = (CTaskComplexSequence*)(a ? (void*)::new (a) CTaskComplexSequence() : 0);
             void* b = CTask::operator new(0x20);
-            void* tb = b ? CTaskSimpleStandStill(b, 0, 1000, 0, 0, 8.0f) : 0;
-            AddTask(((void*)ta), 0, tb);
+            CTask* tb = b ? ::new (b) CTaskSimpleStandStill(1000, false, false, 8.0f) : 0;
+            ta->AddTask(tb);
             void* c = CTask::operator new(0x20);
             CTaskSimpleRunAnim* tc = (CTaskSimpleRunAnim*)(c ? (void*)::new (c) CTaskSimpleRunAnim(4, P->m_animGroup, -9999.9f, 0) : 0);
-            AddTask(((void*)ta), 0, ((void*)tc));
+            ta->AddTask(tc);
             return 0;
         }
     }

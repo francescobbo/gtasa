@@ -560,8 +560,6 @@ void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
     }
 }
 
-void CrtFree(void* p);        // 0x8534bd
-void* operator_new_8535ae(unsigned size); // 0x8535ae
 
 // Releases every texture, then empties the list (keeps the array).
 // 0x763f90
@@ -585,7 +583,7 @@ void D3DTextureBuffer::Destroy() {
     m_NumTextures = 0;
     m_NumTexturesCounter = 0;
     if (arr) {
-        CrtFree(arr);
+        operator delete(arr);
         m_Textures = 0;
     }
 }
@@ -638,7 +636,7 @@ void D3DIndexDataBuffer::Setup(D3DFORMAT a, int b, unsigned n) {
     m_Format = a;
     m_MaxNumIndices = b;
     unsigned long long bytes = (unsigned long long)n * 4;
-    m_IndexBuffers = (IDirect3DIndexBuffer9**)operator_new_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    m_IndexBuffers = (IDirect3DIndexBuffer9**)operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
     m_Capacity = (int)n;
     m_NumIndexBuffers = 0;
     m_NumIndexBuffersCounter = 0;
@@ -666,7 +664,7 @@ void D3DIndexDataBuffer::Destroy() {
     m_NumIndexBuffers = 0;
     m_NumIndexBuffersCounter = 0;
     if (arr) {
-        CrtFree(arr);
+        operator delete(arr);
         m_IndexBuffers = 0;
     }
 }
@@ -730,10 +728,10 @@ void CGrowableIntArray::Func_7645b0(int n) {
     if (n == m_Capacity)
         return;
     unsigned long long bytes = (unsigned long long)(unsigned)n * 4;
-    int* p = (int*)operator_new_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    int* p = (int*)operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
     for (int i = 0; i < m_Count && i < n; i++)
         p[i] = m_Data[i];
-    CrtFree(m_Data);
+    operator delete(m_Data);
     m_Data = p;
     m_Capacity = n;
 }
@@ -741,7 +739,7 @@ void CGrowableIntArray::Func_7645b0(int n) {
 // 0x764550 target: ??1CGrowableIntArray@@QAE@XZ
 CGrowableIntArray::~CGrowableIntArray() {
     if (m_Data) {
-        CrtFree(m_Data);
+        operator delete(m_Data);
         m_Data = 0;
     }
     m_Count = 0;

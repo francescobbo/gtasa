@@ -42,12 +42,9 @@ void RequestModel_408b00(int id, int flags);       // 0x408b00
 
 // creation callees
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
-void* VehicleNew(unsigned size);                                                                        // 0x71d270
 void JoinCarWithRoadSystem(CVehicle* v);            // 0x4314d0
 void WorldAdd(CEntity* e);                        // 0x57c410
 CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
-char* Func_57ff10_702(CVector a, CVector b);      // 0x57ff10
-char* Func_580060_702(CVector a, CVector b);      // 0x580060
 void SetModelIsDeletable_40a060(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
 static CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
@@ -57,7 +54,7 @@ extern CVector gCamFront_bfcdcc;                                                
 extern unsigned short gScanCode;                                                                         // 0xc100c0
 void ClearScanCodes();                                                                                   // 0x57c660
 float GetATanOfXY(float x, float y);                                                                     // 0x54cbd0
-char TestSphereSectorBuildings(int x, int y, void* buf, void* a, void* b, void* c);                                    // 0x419230 cdecl (the asm pushes the sphere three times)
+bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, void* a, void* b); // 0x419230 cdecl (the asm pushes the sphere three times)
 
 // 0x701f90
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military) {
@@ -105,7 +102,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         sphere.Set_41aa80(15.0f, *pos, 0, 0, 0xff);
         if (IsLineOfSightClear(pos, (CVector*)far, 1, 0, 0, 0, 0, 0, 0)) {
             char b1[28];
-            if (!TestSphereSectorBuildings((int)pos->x, (int)pos->y, b1, &sphere, &sphere, &sphere)) // 0x853e30 = _ftol
+            if (!TestSphereSectorBuildings((int)pos->x, (int)pos->y, b1, &sphere.m_center.x, &sphere, &sphere)) // 0x853e30 = _ftol
                 break;
         }
     }
@@ -145,7 +142,8 @@ static void CreateAircraft_702() {
             qv.x = q->x;
             qv.y = q->y;
             qv.z = q->z;
-            CEntity* t = (CEntity*)Func_57ff10_702(EntPos_702(h), qv);
+            CVector e = EntPos_702(h);
+            CEntity* t = (CEntity*)Func_57ff10(e.x, e.y, e.z, qv.x, qv.y, qv.z);
             if (t) {
                 h->m_autoPilot.m_TargetEntity = t;
                 h->m_autoPilot.m_nCarMission = 0x27;
@@ -160,7 +158,8 @@ static void CreateAircraft_702() {
             qv.x = q->x;
             qv.y = q->y;
             qv.z = q->z;
-            CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(h), qv));
+            CVector e = EntPos_702(h);
+            CEntity* t = (CEntity*)Func_580060(e.x, e.y, e.z, qv.x, qv.y, qv.z);
             if (t) {
                 h->m_autoPilot.m_nCarMission = 0x27;
                 h->m_autoPilot.m_TargetEntity = t;

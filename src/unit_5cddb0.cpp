@@ -1,10 +1,13 @@
 #include "RpAtomic.h"
+#include "unit_440b90.h"
 #include "Entity.h"
 #include "Pickups.h"
 #include "AnimManager.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "PathFind.h"
+#include "FileCarGenerator.h"
+
 #include "UpgradeLinks.h"
 #include "StreamingInfo_407.h"
 #include "StreamingChannel.h"
@@ -93,7 +96,7 @@ const char* GetFrameNodeName(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                       // 0x766fb0
-void SetAtomicModelId(void* atomic, int id);                        // 0x7668b0
+void SetAtomicModelId(RpAtomic* atomic, short id); // 0x7668b0
 
 // clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
 // 0x5cdf90
@@ -114,13 +117,13 @@ RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
         }
         RpClumpRemoveAtomic((RpClump *)clump, atomic);
         RpAtomicSetFrame(atomic, RwFrameCreate());
-        SetAtomicModelId(((void*)atomic), id);
+        SetAtomicModelId(atomic, id);
     }
     return atomic;
 }
 void* ReadTxdFromStream(void* stream);                                      // 0x765230
 void LoadingScreen(const char* a, const char* b, const char* c);     // 0x54e240
-void AddImageToList(const char* name, bool notPlayer);                      // 0x4077f0
+int AddImageToList(const char* name, bool notPlayer); // 0x4077f0
 void LoadingScreenFile_5cddb0(const char* name);                            // 0x5cddb0
 void LoadCollisionFile_5cf4d0(const char* name, int slot);                  // 0x5cf4d0
 void LoadAtomicFile(const char* name);                               // 0x5ce030
@@ -152,15 +155,16 @@ void Load2dEffect_5d2050(const char* l);                               // 0x5d20
 void LoadTxdParent_5d1fc0(const char* l);                              // 0x5d1fc0: txdp
 // base model info flags (+0x12) from the IDE flags
 // 0x5ce030
-int LoadAtomicFile(int a0) {
-    RwStream* r0 = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, (const void *)(intptr_t)a0);
-    if (RwStreamFindChunk(r0, 16, 0, 0)) {
-        if (RpClumpStreamRead(r0)) {
-            RpClumpForAllAtomics(RpClumpStreamRead(r0), Func_5cdf90,RpClumpStreamRead(r0));
-            RpClumpDestroy(RpClumpStreamRead(r0));
+void LoadAtomicFile(const char* name) {
+    RwStream* s = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, name);
+    if (RwStreamFindChunk(s, 16, 0, 0)) {
+        RpClump* c = RpClumpStreamRead(s);
+        if (c) {
+            RpClumpForAllAtomics(c, Func_5cdf90, c);
+            RpClumpDestroy(c);
         }
     }
-    return RwStreamClose(r0, 0);
+    RwStreamClose(s, 0);
 }
 
 
@@ -220,8 +224,8 @@ void SetAtomicModelInfoFlags_5ce1b0(CBaseModelInfo* m, unsigned f) {
     if (f & 0x80000) *p = (*p & 0xd7ff) | 0x5000;
 }
 
-char* AddAtomicModel_4d0810(int id);       // 0x4d0810
-char* AddDamageAtomicModel_4d0850(int id); // 0x4d0850
+CAtomicModelInfo* AddAtomicModel_4d0810(int id); // 0x4d0810
+CDamageAtomicModelInfo* AddDamageAtomicModel_4d0850(int id); // 0x4d0850
 unsigned HashKeyUpper(const char* s);      // 0x54d090
 // objs line: "id model txd [count] dist.. flags"; 0x1000 = damage atomic
 // 0x5ce340
@@ -248,8 +252,10 @@ int LoadObject_5ce340(const char* l) {
     return id;
 }
 
-char* AddWeaponModel_4d0950(int id); // 0x4d0950
-char* AddTimeModel_4d08d0(int id); // 0x4d08d0
+class CWeaponModelInfo;
+class CTimeModelInfo;
+CWeaponModelInfo* AddWeaponModel_4d0950(int id); // 0x4d0950
+CTimeModelInfo* AddTimeModel_4d08d0(int id); // 0x4d08d0
 // tobj line: like objs plus the on / off hours; links the _nt / _dy twin
 // 0x5ce4a0
 int LoadTimeObject_5ce4a0(const char* l) {
@@ -298,7 +304,7 @@ int LoadWeaponObject_5ce640(const char* l) {
     return id;
 }
 
-char* AddClumpModel_4d0990(int id); // 0x4d0990
+CClumpModelInfo* AddClumpModel_4d0990(int id); // 0x4d0990
 // hier line: "id model txd"
 // 0x5ce6c0
 int LoadClumpObject_5ce6c0(const char* l) {
@@ -351,14 +357,7 @@ unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2
 // grge line: "x1 y1 z1 x2 y2 x3 y3 ztop flags type name"
 // 0x450ba0..0x450bd0 are empty functions (`ret N`) of the object at 0x9e6a90: the path node storers of the
 // original's debug build; the loaders still compute and push their arguments (thiscall, ecx = 0x9e6a90).
-void __fastcall Func_450ba0_5ce(CPathFind* paths, int, int id, int i, int a0, int a1, unsigned x, unsigned y, unsigned z,
-                                float r, int a3, int a4, int b0, int b2, int a5, int b1, int water, int q, int flag); // 0x450ba0 ret 0x44
-void __fastcall Func_450bb0_5ce(CPathFind* paths, int, int id, int i, int a0, int a1, unsigned x, unsigned y, unsigned z,
-                                float r, int a2nz, int q, int flagnz, int zero); // 0x450bb0 ret 0x30
-void __fastcall Func_450bc0_5ce(CPathFind* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a2nz,
-                                int b0, int b2, int q, int b11, int flag, int zero); // 0x450bc0 ret 0x38
-void __fastcall Func_450bd0_5ce(CPathFind* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a3,
-                                int a4, int b0, int b2, int a5, int b1, int water, int q, int zero, int flag); // 0x450bd0 ret 0x44
+// (CPathFind::Func_450ba0..Func_450bd0, PathFind.h; the loaders pass the node ids)
 
 // ped path node line: "a b c x y z r f f f f rad flag" (the 4 ints after r are flags/ids)
 // 0x5ce880
@@ -369,11 +368,11 @@ void LoadPedPathNode_5ce880(const char* l, int id, int i) {
            &a0, &a1, &a2, &x, &y, &z, &r, &a3, &a4, &a5, &a6, &rad, &flag);
     unsigned char q = (unsigned char)(int)(rad * 15.0);
     if (id == -1) {
-        Func_450bc0_5ce(&gPaths, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a2 != 0,
+        gPaths.Func_450bc0(i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a2 != 0,
                         a6 & 1, (a6 >> 2) & 1, q, (a6 >> 11) & 1, flag, 0);
         return;
     }
-    Func_450bb0_5ce(&gPaths, 0, id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r,
+    gPaths.Func_450bb0(id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r,
                     a2 != 0, q, flag != 0, 0);
 }
 
@@ -387,11 +386,11 @@ void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water) {
     unsigned char q = (unsigned char)(int)(rad * 15.0);
     int b0 = a6 & 1, b1 = (a6 >> 1) & 1, b2 = (a6 >> 2) & 1;
     if (id == -1) {
-        Func_450bd0_5ce(&gPaths, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a3, a4, b0,
+        gPaths.Func_450bd0(i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a3, a4, b0,
                         b2, a5, b1, water, q, 0, flag);
         return;
     }
-    Func_450ba0_5ce(&gPaths, 0, id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r, a3, a4,
+    gPaths.Func_450ba0(id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r, a3, a4,
                     b0, b2, a5, b1, water, q, flag);
 }
 
@@ -603,7 +602,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
     FileClose(f);
 }
 
-void GetModelId_4cfa50(const char* name, void* id); // 0x4cfa50 (out: a 16-bit model id; globals of both signs are passed)
+void GetModelId_4cfa50(const char* name, unsigned short* id); // 0x4cfa50 (out: a 16-bit model id)
 unsigned short gModelId_93fe88 = 65535; // 0x93fe88
 unsigned short gModelId_93fe8c = 65535; // 0x93fe8c
 unsigned short gModelId_93fe94 = 65535; // 0x93fe94
@@ -617,9 +616,9 @@ extern unsigned short gModelId_93ff74;               // 0x93ff74
 extern unsigned short gModelId_93ff78;               // 0x93ff78
 unsigned short gModelId_93ff98 = 65535; // 0x93ff98
 unsigned short g_93ffa0 = 65535; // 0x93ffa0
-short gModelId_93ffa8 = -1; // 0x93ffa8
-short gModelId_93ffcc = -1; // 0x93ffcc
-short gModelId_93ffd8 = -1; // 0x93ffd8
+unsigned short gModelId_93ffa8 = 0xffff; // 0x93ffa8
+unsigned short gModelId_93ffcc = 0xffff; // 0x93ffcc
+unsigned short gModelId_93ffd8 = 0xffff; // 0x93ffd8
 unsigned short g_93ffe8 = 65535; // 0x93ffe8
 // Object data (OBJECT.DAT, CObjectInfo), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
 void SetWorkDir(const char* dir);     // 0x548760
@@ -684,7 +683,7 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
 
 void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
 void ColAccelFinish_5cd550(void** ents, int n);                // 0x5cd550
-void WorldAdd(void* entity);                                   // 0x57c410
+void WorldAdd(CEntity* e); // 0x57c410
 extern float g_bfc538;                                         // 0xbfc538
 int gNumInstances; // 0xc590f0
 void* gInstances[4096]; // 0xc590f8
@@ -739,7 +738,7 @@ void Func_5cf8a0(int extra) { // extra: the number of entities SetupIplEntities 
     }
     ColAccelFinish_5cd550(gInstances, n);
     for (int i = 0; i < gNumInstances; i++)
-        WorldAdd(gInstances[i]);
+        WorldAdd((CEntity*)gInstances[i]);
 }
 
 // object data: five defaults, then OBJECT.DAT lines (identical records shared); each named model gets
@@ -1541,9 +1540,6 @@ int AddColSlot_41bed0(const char* name);                   // 0x41bed0
 int FindIplSlot(const char* name);                         // 0x404ba0
 int AddIplSlot_405b90(const char* name);                   // 0x405b90
 int RegisterCarRecording_45e5b0(const char* name);         // 0x45e5b0
-int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                 float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
-                 const char* name); // 0x442610
 // enex line: "x y z angle w h unused ex ey ez eangle area flags "name" c1 c2 c3 c4"
 // 0x5d2980
 void LoadEntryExit_5d2980(const char* l) {
@@ -1567,7 +1563,7 @@ void LoadEntryExit_5d2980(const char* l) {
             e->m_Flags |= bit;
 }
 
-void AddTimeCycleBox(const CBox* box, short farClip, int extraColour, float strength, float falloff,
+void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,
                      float lodDistMult); // 0x578960
 // tcyc line: "x1 y1 z1 x2 y2 z2 farclip extracolour strength falloff [unused lodmult]"
 // 0x5d2b10
@@ -1581,7 +1577,7 @@ void LoadTimeCycleModifier_5d2b10(const char* l) {
         lodMult = unused;
     CVector mx = b, mn = a;
     box.Set(mn, mx);
-    AddTimeCycleBox(&box, (short)farClip, extra, strength, falloff, lodMult);
+    AddTimeCycleBox(&box.min.x, (short)farClip, extra, strength, falloff, lodMult);
 }
 
 // reads the directories of the not-player images: each entry becomes the streaming info of its
@@ -2136,8 +2132,7 @@ int LoadPathHeader_5ce850(const char* l, int* type) {
     return id;
 }
 
-struct CFileCarGenerator_405;
-void AddCarGenerator_547920(CFileCarGenerator_405* c, int slot); // 0x547920
+void AddCarGenerator_547920(CFileCarGenerator* c, int ipl); // 0x547920
 
 // 0x5cedc0
 void LoadCarGenerator_5cedc0(const char* l, int ipl) {
@@ -2145,7 +2140,7 @@ void LoadCarGenerator_5cedc0(const char* l, int ipl) {
     if (sscanf(l, "%f %f %f %f %d %d %d %d %d %d %d %d",
                (float*)&buf[0], (float*)&buf[1], (float*)&buf[2], (float*)&buf[3],
                &buf[4], &buf[5], &buf[6], &buf[7], &buf[8], &buf[9], &buf[10], &buf[11]) == 12)
-        AddCarGenerator_547920((CFileCarGenerator_405*)buf, ipl);
+        AddCarGenerator_547920((CFileCarGenerator*)buf, ipl);
 }
 
 // 0x5d1400

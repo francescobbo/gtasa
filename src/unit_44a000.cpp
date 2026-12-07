@@ -74,6 +74,8 @@
 #include "rw_api.h"
 #include "CPathSearchLink.h"
 #include "RunningScript.h"
+#include "unit_734240.h"
+#include "unit_586ad0.h"
 CGarage* gPrevGarageInside; // 0x9e3a68
 int g_9e3a70_44a; // 0x9e3a70
 unsigned int gNumGarages_9e3ab4; // 0x9e3ab4
@@ -251,13 +253,8 @@ int gMsgNum1; // 0x9e3aa0
 int gMsgNum2; // 0x9e3a9c
 extern CText gText;                                                                                  // 0x949960
 void FontSetScale(float w, float h);                                                                        // 0x736c00
-void Font_736e80(int a);                                                                                    // 0x736e80
-void Font_736e90(int a, int b);                                                                             // 0x736e90
 void Font_736d80(float a);                                                                                  // 0x736d80
-void Font_736ef0(int a);                                                                                    // 0x736ef0
-void Font_736d30(int a);                                                                                    // 0x736d30
 void FontSetColor(CRGBA c);                                                                          // 0x736ca0
-void Font_736e60(int a);                                                                                    // 0x736e60
 void Font_736db0(CRGBA c);                                                                           // 0x736db0
 void InsertNumbers(const char* s, int a, int b, int c, int d, int e, int f, char* out);                       // 0x6cb9c0
 void PrintString(float x, float y, const char* s);                                                          // 0x738180
@@ -454,7 +451,6 @@ void WorldAdd(class CEntity* e);                        // 0x57c410
 void RequestModel_408b00(int id, int flags);     // 0x408b00
 void RequestVehicleUpgrade(int id, int flags); // 0x409010
 bool HasVehicleUpgradeLoaded(int id);          // 0x407a30
-void* VehicleNew(unsigned size);               // 0x71d270
 // a stored car back as a vehicle once its model and upgrades are loaded (else requested, 0 returned): type
 // by the model's vehicle type, position, forward, flags, upgrades and colours from the record
 // 0x44ad30
@@ -1510,7 +1506,6 @@ void IncrementStat_572cd0(unsigned short stat, float v);                        
 float Func_56f540(unsigned short stat);                                            // 0x56f540
 void SetStatValue(unsigned short stat, float v);                                    // 0x570900
 void RequestModel_408b00(int id, int flags);                                           // 0x408b00
-void SetHelpMessage(const char* text, int a, int b, int c);                         // 0x594cb0
 float RandomFloat(float lo, float hi);                                              // 0x41cc40
 void Func_57fcb0(float x0, float y0, float x1, float y1);                       // 0x57fcb0
 void DraftFunc_70ad60_70c3a0(CVehicle* v);                                                      // 0x70c3a0
@@ -1547,8 +1542,8 @@ static void TakeMoney_44d(int amount) {
     }
 }
 
-void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, char** list, bool b,
-                                      bool v, bool p, bool o, bool d); // 0x582110
+void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
+                                 bool peds, bool objects, bool dummies); // 0x582110 (World.cpp)
 // no vehicle or ped (of up to 16 in the garage's box) has a col sphere inside the garage
 // 0x44dd90
 bool CGarage::IsGarageEmpty() {
@@ -1563,7 +1558,7 @@ bool CGarage::IsGarageEmpty() {
     mn.x = m_fLeftCoord;
     mn.y = m_fFrontCoord;
     mn.z = m_vPosn.z;
-    FindObjectsIntersectingCube(&mn, &mx, &count, 16, list, false, true, true, false, false);
+    FindObjectsIntersectingCube(&mn, &mx, &count, 16, (CEntity**)list, false, true, true, false, false);
     for (int i = 0; (short)i < count; i++) {
         CEntity* v = (CEntity*)(list[(short)i]);
         float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphereRadius;
@@ -2588,16 +2583,16 @@ void CPathFind::RemoveNodeFromList(CPathNode* node) {
 void Func_450b90() {}
 
 // 0x450ba0
-void CPathFind::Func_450ba0(CPathFind* a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
+void CPathFind::Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450bb0
-void CPathFind::Func_450bb0(CPathFind* a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11) {}
+void CPathFind::Func_450bb0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, float a7, int a8, int a9, int a10, int a11) {}
 
 // 0x450bc0
-void CPathFind::Func_450bc0(CPathFind* a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {}
+void CPathFind::Func_450bc0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {}
 
 // 0x450bd0
-void CPathFind::Func_450bd0(CPathFind* a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
+void CPathFind::Func_450bd0(int a0, int a1, int a2, float a3, float a4, float a5, float a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
 
 // 0x450cb0
 void CPathFind::TidyUpNodeSwitchesAfterMission() { m_nNumNodeSwitches = m_nNumNodeSwitches >= 54 ? 54 : m_nNumNodeSwitches; }
@@ -2920,7 +2915,7 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player);                      
 void RequestModel_408b00(int id, int flags);                                       // 0x408b00
 void RemoveModel_408cd0(int id);                                                       // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
-float GroundZ(float x, float y, float z, bool* found, void* e);                 // 0x582a50
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           // 0x582a50 (World.cpp)
 // a ped spawn point on a random link of a random node of the area around (px, py): up to 300 nodes
 // (spawn rate above a random density), 5 points on each link; a visible point lies between minR and maxR,
 // an unseen one (half the time) between minOff and maxOff; then placed on the ground (within 3 m)
@@ -3552,8 +3547,9 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, CAu
 // and its allowed link most in line with the heading octant; dir is that link's compass octant; a dead end turns
 // back to the node's first loaded link
 // 0x4557c0
-void CPathFind::FindNextNodeWandering(unsigned type, float x, float y, float z, unsigned* cur, unsigned* next,
-                                      unsigned char heading, char* dir) {
+void CPathFind::FindNextNodeWandering(unsigned type, CVector pos, unsigned* cur, unsigned* next, unsigned char heading,
+                                      char* dir) {
+    float x = pos.x, y = pos.y, z = pos.z;
     CPathNode** nodes = m_pPathNodes;
     unsigned** links = (unsigned**)m_pNodeLinks;
     unsigned orig = 0xffff;
@@ -4681,12 +4677,10 @@ extern unsigned short gScanCode;   // 0xc100c0
 extern unsigned int g_9ef5f4;     // 0x9ef5f4
 
 extern unsigned int _ftol2_sse();                                      // 0x853e30
-extern int DraftCall_00853e0c();                                               // 0x853e0c
 extern float __CIatan2();                                     // 0x8547ea
 void SuspendCounter();                                                // 0x57a7e0
 void ResumeCounter();                                                // 0x57a810
 void ClearScanCodes();                                                // 0x57c660
-extern double d6c_853c10(double a0);                              // 0x853c10
 extern void FuncD44a_456e00(SearchGridCell* a0, short a1, SearchGridCell* a2); // 0x456e00
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);            // 0x4e07c0
 void Func_458260(CAnimBlendAssociation* param_1, void* data);        // 0x458260
@@ -4897,7 +4891,7 @@ void COnscreenTimerEntry::Process() {
 }
 
 // 0x450b10
-bool __stdcall Func_450b10(unsigned int param_1, CNodeAddress param_2) {
+bool __stdcall CPathFind::Func_450b10(unsigned int param_1, CNodeAddress param_2) {
     unsigned short idx = (unsigned short)param_1;
     CPathNode* iVar1 = gPathNodes[idx] + (param_1 >> 16);
     int iVar4 = 0;
@@ -5168,7 +5162,7 @@ char CPathFind::Func_4527c0(float param_2, float param_3, CVector* param_4, shor
     do {
         if ((param_1->m_pPathNodes[iVar1] != 0) &&
             (param_1->m_anNumPedNodes[iVar1] != 0)) {
-            int rnd = DraftCall_00853e0c();
+            int rnd = rand();
             CPathNode* iVar7 = param_1->m_pPathNodes[iVar1];
             int iVar19 = ((rnd >> 6) % param_1->m_anNumPedNodes[iVar1]) +
                          param_1->m_anNumVehicleNodes[iVar1];
@@ -5186,7 +5180,7 @@ char CPathFind::Func_4527c0(float param_2, float param_3, CVector* param_4, shor
                             iVar7 = param_1->m_pPathNodes[(link & 0xffff)] + (link >> 16);
                             int local_8 = 0;
                             do {
-                                unsigned char bVar15 = (unsigned char)DraftCall_00853e0c();
+                                unsigned char bVar15 = (unsigned char)rand();
                                 fVar12 = (float)bVar15 * (float)0.00390625;
                                 *param_7 = fVar12;
                                 short sVar3 = iVar7->field_a;
@@ -5256,12 +5250,10 @@ unsigned int* CPathFind::Func_4533f0(unsigned int* param_2, CVector pos, unsigne
     unsigned int* puVar2;
     while (true) {
         if (iVar3 < 1) {
-            this->FindNodeClosestToCoors((int*)param_2, pos, (unsigned char)param_6, param_7, param_8 != 0, param_9 != 0, true, param_11 != 0, false);
+            *(CNodeAddress*)param_2 = this->FindNodeClosestToCoors(pos, (unsigned char)param_6, param_7, param_8 != 0, param_9 != 0, true, param_11 != 0, false);
             return param_2;
         }
-        unsigned int tmp = 0;
-        puVar2 = (unsigned int*)this->FindNodeClosestToCoors((int*)&tmp, pos, (unsigned char)param_6, param_7, param_8 != 0, param_9 != 0, true, param_11 != 0, param_12 != 0);
-        uVar6 = *puVar2;
+        uVar6 = this->FindNodeClosestToCoors(pos, (unsigned char)param_6, param_7, param_8 != 0, param_9 != 0, true, param_11 != 0, param_12 != 0).Raw();
         if (param_13 != 0) {
             *param_13 = uVar6;
         }
@@ -6038,13 +6030,13 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
                 ClearScanCodes();
                 gScanCode = 1;
             }
-            int minSecX = (int)(float)d6c_853c10((double)(origin[0] / (float)50.0 + (float)60.0));
+            int minSecX = (int)(float)floor((double)(origin[0] / (float)50.0 + (float)60.0));
             if (minSecX < 0) minSecX = 0;
-            int minSecY = (int)(float)d6c_853c10((double)(origin[1] / (float)50.0 + (float)60.0));
+            int minSecY = (int)(float)floor((double)(origin[1] / (float)50.0 + (float)60.0));
             if (minSecY < 0) minSecY = 0;
-            int maxSecX = (int)(float)d6c_853c10((double)(maxX / (float)50.0 + (float)60.0));
+            int maxSecX = (int)(float)floor((double)(maxX / (float)50.0 + (float)60.0));
             if (0x76 < maxSecX) maxSecX = 0x77;
-            int maxSecY = (int)(float)d6c_853c10((double)(maxY / (float)50.0 + (float)60.0));
+            int maxSecY = (int)(float)floor((double)(maxY / (float)50.0 + (float)60.0));
             if (0x76 < maxSecY) maxSecY = 0x77;
             if (param_1 != '\x01') {
                 for (int sy = minSecY; sy <= maxSecY; sy++) {
@@ -6265,7 +6257,7 @@ void CPhoneBoothList::Func_4586d0() {
                     case 5:
                     case 6: {
                         if ((gD44a_9ef5ec == '\0') && (((gTimeMs / 0x758) & 1) != 0)) {
-                            unsigned int uStack_14 = (unsigned int)DraftCall_00853e0c() & 0x3ff;
+                            unsigned int uStack_14 = (unsigned int)rand() & 0x3ff;
                             CPlaceable* obj = booth->object;
                             if ((intptr_t)obj->m_matrix == 0) {
                                 ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
@@ -6344,7 +6336,7 @@ void CPhoneBoothList::Func_4586d0() {
                             }
                             obj->m_matrix->at.z = 1.0f;
                         } else {
-                            unsigned int uStack_14 = (unsigned int)DraftCall_00853e0c() & 0x3ff;
+                            unsigned int uStack_14 = (unsigned int)rand() & 0x3ff;
                             CPlaceable* obj = booth->object;
                             if ((intptr_t)obj->m_matrix == 0) {
                                 ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();

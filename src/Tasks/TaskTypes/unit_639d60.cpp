@@ -459,7 +459,7 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(CPed* p) {
 
 // 0x63b720 target: ??_GCTaskSimpleRunNamedAnim@@UAEPAXI@Z
 
-CAnimBlendAssociation* GetAssoc(RwObject* clump, int a, void* hier); // 0x4e07f0 the clump's anim of a hierarchy
+CAnimBlendAssociation* GetAssoc(RwObject* clump, int a, CAnimBlendHierarchy* hier); // 0x4e07f0 the clump's anim of a hierarchy (unit_4d9422.cpp)
 // 0x63b750
 bool CTaskSimpleRunNamedAnim::ProcessPed(CPed* p) {
     CPed* ped = p;

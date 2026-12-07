@@ -147,7 +147,9 @@
 00586ad0 0059f8b0    154  wip   menu/unit_586ad0.cpp  (105 annotated) frontend menu, HUD colours, loading screens; pause-map drawing and navigation at 0x588dc0 and 0x58b040 implemented; blip filter submenu remains; start: low objmap boundary (behaviour agrees); trace: 23 hit, not ours; slice3 bring-up (mostly behavioural): settings save 0x590490, slider draw 0x58a400 and footer draw 0x5920a0 reconstructed from disassembly; not written: 597b40 598c10; boot menu sliders, language reload, controls, radio, scan progress and quit confirmation; script-menu getters and setters match
 0059f8b0 005a6240     65  wip   Radar.cpp  radar map, tiles, masks, coordinate blips; pause-map streaming wrappers, tile drawing, and legend drawing implemented; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2c80 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; not written: 5a16b0 (and 757890 outside)
 005a6240 005a74b0     33  wip   unit_5a6240.cpp  (7 annotated) start: high objmap boundary; trace: 5 hit, not ours; slice3 bring-up (mostly behavioural)
-005a74b0 005b0b80     88  wip   unit_5a74b0.cpp  (13 annotated) start: medium objmap boundary; trace: 7 hit, not ours; slice3 bring-up (mostly behavioural)
+005a74b0 005b0410     84  wip   unit_5a74b0.cpp  (13 annotated) start: medium objmap boundary; trace: 7 hit, not ours; slice3 bring-up (mostly behavioural); also row 0x5b0420
+005b0410 005b0420      1  done  unit_5b0410.cpp  Interior_c::Shop_FurnishCeiling (empty, MATCH): FurnishOffice (0x5afdb0) calls it, our build inlined it inside unit_5a74b0.cpp, so it is a unit boundary
+005b0420 005b0b80      4  wip   unit_5a74b0.cpp  (same file as the 0x5a74b0 row: split only by 0x5b0410)
 005b0b80 005b3620     65  wip   Core/unit_5b0b80.cpp  CMatrix/CVector math; start: medium objmap boundary; Normalise and NormaliseAndMag match; axis rotations and RW matrix attachment helpers match; the animation callback table 0x943410 (by index) and its empty callback 0x5b3470 match
 005b3620 005b3642      1  class CBugstarNetwork  CBugstarNetwork
 005b3642 005b3730      2  ?     unit_5b3642

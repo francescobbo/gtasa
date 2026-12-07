@@ -53,6 +53,8 @@
 #include "unit_40ff50.h"
 #include "events/EventGlobalGroup.h"
 #include "StreamingInfo_407.h"
+#include "unit_4d9422.h"
+#include <stdlib.h>
 extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
 float g_948e1c = 1.4f; // 0x948e1c
@@ -221,7 +223,6 @@ float g_948e14 = 1.0f; // 0x948e14
 float g_948e18 = 0.5f; // 0x948e18
 extern float g_ca66b0;                                                  // 0xca66b0
 float g_ca66b4; // 0xca66b4
-float __CIatan2(float a, float b);                             // 0x8547ea (x87 pair in, float out)
 CVector* MultiplyMatrixWithVector(CVector* out, void* obj, CVector* v); // 0x5b3320
 // 0x6a5aa0
 void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
@@ -274,7 +275,7 @@ void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
         CEntity* c = (((this->m_ClimbEntity)));
         float q;
         if (c->m_matrix) {
-            q = __CIatan2(-c->m_matrix->up.x, c->m_matrix->up.y);
+            q = (float)atan2(-c->m_matrix->up.x, c->m_matrix->up.y);
         } else {
             q = c->m_placement.heading;
         }
@@ -635,7 +636,6 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 extern float g_bfc598;                                                            // 0xbfc598 the camera heading
-unsigned int DraftCall_00853e0c();                                                // 0x853e0c
 // 0x6a7350
 CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
     if (taskId < 0xd4) {
@@ -667,7 +667,7 @@ CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
     v[0] = from[0] - in->up.x * k;
     v[1] = from[1] - in->up.y * k;
     v[2] = from[2] - k * in->up.z;
-    unsigned int flags = DraftCall_00853e0c();
+    unsigned int flags = rand();
     float d2 = k * in->right.z;
     if ((flags & 1) == 0) {
         v[0] -= in->right.x * k;
@@ -861,7 +861,6 @@ CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 CEntity* Func_624b60(CPed* ped);                                                                                    // 0x624b60 a vehicle touching the ped, or 0
 CColPoint g_ca66c0_6a8[32]; // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = gColModel_ca6c40)
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
-void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
 void Func_6a3770(CAnimBlendAssociation* assoc, void* data);                                              // 0x6a3770 (unit_6a35d0.cpp)
 void Func_6a3de0(CAnimBlendAssociation* a0, void* d);                                                               // 0x6a3de0 CTaskSimpleFall's anim finish callback
 static CTask* StandStillFor_6a75e0(CPed* p) {
@@ -1157,7 +1156,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
 extern CSurfaceInfos gSurfaceInfos;                                   // 0xc0c750
 bool Func_444bb0(CPed* ped, CVector dir, float f); // 0x444bb0
 void Func_6a5740(CAnimBlendAssociation* a0, void* d);                  // 0x6a5740 the anim callback (unit_6a35d0.cpp)
-char IsInPedGroup(void* ped);                                          // 0x613a80
+bool IsInPedGroup(CPed* p);                                            // 0x613a80 (unit_611790.cpp)
 
 // 0x6a94c0
 bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
@@ -1215,7 +1214,7 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
         void* jumpMem = CTask::operator new(0x2c);
         CTaskSimpleJump* obj = jumpMem ? ::new (jumpMem) CTaskSimpleJump(m_ForceClimb == 1) : nullptr;
         // draft: the original sets m_bHighJump without a null check; guarded here
-        if (obj && (m_UsePlayerLaunchForce != 0 || IsInPedGroup(((void*)ped)))) obj->m_bHighJump = 1;
+        if (obj && (m_UsePlayerLaunchForce != 0 || IsInPedGroup(ped))) obj->m_bHighJump = 1;
         return obj;
     }
     if (ev != 0xfe) {
@@ -1618,7 +1617,6 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
 }
 
 // ---- 0x6a9c80..0x6aadd0 (draft): callees, globals. Types are guesses from the draft. ----
-float DotProduct(void* a, void* b);                   // 0x410150
 void* GetMatrix(void* m);                            // 0x410120
 float __CIpow();                            // 0x854b20 (x87 result)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
@@ -1766,9 +1764,9 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                                 n.y = n.y * -1.0;
                                 n.z = n.z * -1.0;
                             }
-                            if (DotProduct(&ped->m_matrix->up, &n) > 0.3f) {
+                            if (DotProduct(ped->m_matrix->up, n) > 0.3f) {
                                 *outPos = cp->point;
-                                *outHeading = __CIatan2(-n.x, n.y);
+                                *outHeading = (float)atan2(-n.x, n.y);
                                 *outKind = cp->surfaceB;
                                 found = e;
                             }
@@ -1779,7 +1777,7 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                             found = e;
                         }
                         // the same contact once more with the probe moved to the contact point (ca6cd0)
-                        mat.Func_5b1e10(ped->m_matrix);
+                        mat = *ped->m_matrix;
                         mat.SetTranslationFromVector(&cp->point);
                         if (ProcessColModels_417140(&mat, &gColModel_ca6cd0, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
                             n = cp->normal;
@@ -1793,9 +1791,9 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                                     n.y = n.y * -1.0;
                                     n.z = n.z * -1.0;
                                 }
-                                if (DotProduct(&ped->m_matrix->up, &n) > 0.3f) {
+                                if (DotProduct(ped->m_matrix->up, n) > 0.3f) {
                                     *outPos = cp->point;
-                                    *outHeading = __CIatan2(-n.x, n.y);
+                                    *outHeading = (float)atan2(-n.x, n.y);
                                     *outKind = cp->surfaceB;
                                     found = e;
                                 }

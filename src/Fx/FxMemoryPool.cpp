@@ -1,6 +1,7 @@
 #include <string.h>
 #include "Fx.h"
 #include "FxManager.h"
+#include "rw_api.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // CFxMemoryPool (0x4b1260-0x4b1330): an object file of its own (gta-reversed: FxMemoryPool.cpp). The effects manager
 // calls Init, Reset and Exit and never inlines them.
@@ -12,8 +13,6 @@ CFxMemoryPool::CFxMemoryPool() {}
 // 0x4b1270
 CFxMemoryPool::~CFxMemoryPool() {}
 
-void* RwMalloc(int size, int hint);               // 0x778660
-void* RwRealloc(void* mem, size_t newSize, unsigned int hint); // 0x778690
 // 0x4b1280 target: ?Init@CFxMemoryPool@@QAE_NXZ
 bool CFxMemoryPool::Init() {
     m_size = 0x100000;
@@ -29,7 +28,6 @@ bool CFxMemoryPool::Init() {
 void CFxMemoryPool::Reset() { m_used = 0; }
 
 // name from gta-reversed FxMemoryPool_c::Exit
-void RwFree(void* mem); // 0x778680
 // 0x4b12c0
 void CFxMemoryPool::Exit() {
     if ((void*)m_data != (void*)0x0) {

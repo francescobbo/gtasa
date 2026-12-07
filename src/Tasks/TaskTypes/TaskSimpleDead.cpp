@@ -17,8 +17,8 @@
 #include "DataGlobalsC.h"
 #include "Shadows.h"
 #include "events/EventGlobalGroup.h"
+#include "CarEnterExit.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
-int Func_675820(void* veh, CPed* ped);                                                         // 0x675820 the ped's door
 bool BloodOn();                                                                                // 0x54d750
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
@@ -48,7 +48,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
     bool fallen = false;
     if (field_c & 1) {
         if (ped->m_nPedFlags & 0x100) {
-            int door = Func_675820((void*)ped->m_pVehicle, ped);
+            int door = Func_675820(ped->m_pVehicle, ped);
             if (door == 10 || door == 11)
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbb, 4.0f);
             else

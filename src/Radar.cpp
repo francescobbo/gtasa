@@ -42,6 +42,8 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Pools.h"
+#include "PlayerPed.h"
+#include "unit_74c880.h"
 tRadarTrace gBlips_c36858[175]; // 0xc36858
 int gRadarTxds_c365f8[12*12]; // 0xc365f8
 
@@ -169,7 +171,7 @@ void Func_5a07b0(CVector2D* p0, CVector2D* p1, int a2, int a3) {
 }
 
 // 0x5a09f0
-int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display) {
+int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name) { // name: the callers push the script name (or a code), never read
     unsigned i = 0;
     if (gBlips_c36858[0].m_flags & 2) {
         do {
@@ -203,7 +205,7 @@ int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char disp
 // the same, marked short range (sic: with a stale handle it marks index -1)
 // 0x5a0af0
 int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, intptr_t a5) {
-    int h = SetCoordBlip(type, pos, unused, display);
+    int h = SetCoordBlip(type, pos, unused, display, (const char*)a5);
     if (h == -1)
         return -1;
     gBlips_c36858[GetActualBlipArrayIndex(h)].m_flags |= 4;
@@ -403,8 +405,6 @@ void Func_5a2e50() {
 bool Func_469de0();                   // 0x469de0
 void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
-void PlaceMarkerSet(intptr_t id, short type, float* pos, float size, unsigned char r, unsigned char g,
-                    unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
 static CVector* EntPos_5a2(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
@@ -481,7 +481,7 @@ void DrawBlipMarkers() {
                     continue;
                 bool inside = FindPlayerPed(-1)->m_areaCode != 0;
                 if (b->m_entryExit ? inside : !inside)
-                    PlaceMarkerSet(id, 1, &b->m_vPosition.x, 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
+                    PlaceMarkerSet(id, 1, &b->m_vPosition, 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
                 continue;
             }
             default:
@@ -1751,7 +1751,7 @@ void Func_5a55a0() {
     }
     if (!g_c36484_5a5) {
         CVector position = {gRadarRunways_5a5[g_c36480_5a5][0], gRadarRunways_5a5[g_c36480_5a5][1], 0.0f};
-        g_c36484_5a5 = SetCoordBlip(8, position, 0, 2);
+        g_c36484_5a5 = SetCoordBlip(8, position, 0, 2, "CODEAIR"); // 0x8b1b40
     }
 }
 
@@ -1969,7 +1969,7 @@ void Func_5a59f0() {
         Func_5610d0(p, 0); // player 0 for both (as the original)
         WorldToScreen_5a5(scr, p);
         float h = Func_561100(i);
-        CRGBA c = ((CPed*)gPlayerInfos[i].m_ped)->IsHidden()
+        CRGBA c = gPlayerInfos[i].m_ped->IsHidden()
                              ? CRGBA(0x32, 0x32, 0x50, 0xff)
                              : CRGBA(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);

@@ -1,3 +1,4 @@
+#include "TheZones.h"
 #include "Placeable.h"
 #include "RdataConsts.h"
 #include <math.h>
@@ -101,7 +102,6 @@ void Func_465150() { g_ababf8 = 0; }
 
 CVector gPos; // 0xabadb4
 extern float gFloat_abac04;               // 0xabac04
-int extended(const CVector* pos);     // 0x585c80
 float Func_56f540(unsigned short stat); // 0x56f540
 
 // 0x465160
@@ -128,7 +128,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
             return;
         }
     }
-    int posZone = extended(&pos);
+    int posZone = GetLevelFromPosition_585c80(&pos.x);
     float bestDist = 1e+07f;
     for (unsigned short i = 0; i < gNumListA_abac14; i++) {
         if ((double)gListAValue[i] <= Func_56f540(0xb5)) {
@@ -136,7 +136,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
             float dy = pos.y - gListAPos[i].y;
             float dz = pos.z - gListAPos[i].z;
             float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-            if (posZone != 0 && posZone != extended(&gListAPos[i])) {
+            if (posZone != 0 && posZone != GetLevelFromPosition_585c80(&gListAPos[i].x)) {
                 dist = dist * (float)6.0;
             }
             if (dist < bestDist) {
@@ -178,7 +178,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
             return;
         }
     }
-    int posZone = extended(&pos);
+    int posZone = GetLevelFromPosition_585c80(&pos.x);
     float bestDist = 99999.9f;
     for (unsigned short i = 0; i < gNumListB_abac10; i++) {
         if ((float)gListBValue[i] <= Func_56f540(0xb5)) {
@@ -186,7 +186,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
             float dy = pos.y - gListBPos[i].y;
             float dz = pos.z - gListBPos[i].z;
             float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-            if (posZone != 0 && posZone != extended(&gListBPos[i])) {
+            if (posZone != 0 && posZone != GetLevelFromPosition_585c80(&gListBPos[i].x)) {
                 dist = dist * (float)6.0;
             }
             if (dist < bestDist) {

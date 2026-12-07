@@ -26,6 +26,7 @@
 #include "PointRoute.h"
 #include "DamageMgr.h"
 #include "events/EventGlobalGroup.h"
+#include "CarEnterExit.h"
 
 extern unsigned char gPlayerIndex;                                              // 0xc100bc
 void Func_66ca90(CPed* ped, CVehicle* veh, int door);                               // 0x66ca90
@@ -200,18 +201,13 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
 // ---- 0x662780 CTaskComplexEnterCar::CreateNextSubTask (CreateNextSubTask), for src/Tasks/TaskTypes/unit_661d07.cpp ----
 // (needs "Task.h", "tasks/TaskComplexClasses.h", "Placeable.h", "PedIntelligence.h", "PedGroup.h",
 // "events/EventClasses.h")
-bool Func_6755e0(void* veh);                           // 0x6755e0
-int Func_675600(void* ped);                            // 0x675600
 extern unsigned char gPlayerIndex;                // 0xc100bc
-bool Func_6753b0(void* veh, int doorA, int doorB);     // 0x6753b0 either door marked in use
 bool Func_6754b0(CVehicle* veh, int door);             // 0x6754b0
 bool Func_675590(CVehicle* veh, int door);             // 0x675590
 bool Func_675530(CVehicle* veh, int door);            // 0x675530 the door is usable
-bool Func_675680(CVehicle* veh, int door, CPed* ped);  // 0x675680 the seat behind the door is taken (ped unused)
 CPed* Func_675780(CVehicle* veh, int door);           // 0x675780 the ped in that seat
 int Func_675820(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
 int Func_675900(CVehicle* veh, int door);         // 0x675900 seat index for the door
-void Func_675c90(void* veh, void* exclude, CPed* ped); // 0x675c90 tells the passengers
 extern int gGameLogicState; // 0x9e2358
 
 static inline CPedIntelligence* Intel_6627(CPed* ped) { return (ped)->m_intelligence; }
@@ -333,7 +329,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                 m_Car->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
             return CreateSubTask(0xcb, ped);
         case 0x331:
-            Func_675c90(m_Car, (void*)field_40, ped);
+            Func_675c90(m_Car, field_40, ped);
             return CreateSubTask(0x32c, ped);
         case 0x322:
         case 0x324: {
@@ -428,7 +424,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             }
             return CreateSubTask(0x327, ped);
         case 0x327: {
-            Func_675c90(m_Car, (void*)field_40, ped);
+            Func_675c90(m_Car, field_40, ped);
             bool pushed = false;
             veh = m_Car;
             if (flag_10_0 && ped->IsPlayer() && veh->m_nVehicleType == 0 && veh->m_nVehicleSubType != 4 && veh->m_nVehicleSubType != 3 && (!((double)gPads[0].GetAccelerate() < 255.0) || !((double)gPads[0].GetBrake() < 255.0))) {
@@ -495,7 +491,6 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
 bool Func_6754f0(CVehicle* veh, int door);            // 0x6754f0 the door is free
 char Func_675570(CVehicle* veh, int door, CPed* ped); // 0x675570
 bool Func_675620(CVehicle* veh, int door, CPed* ped); // 0x675620 (always false)
-bool Func_675680(CVehicle* veh, int door, CPed* ped); // 0x675680 the door's seat is taken
 CPed* Func_675780(CVehicle* veh, int door);      // 0x675780 the ped in the door's seat
 int Func_675900(CVehicle* veh, int door);    // 0x675900 seat index or -1
 bool Func_675530(CVehicle* veh, int door);       // 0x675530 the door is usable

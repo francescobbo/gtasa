@@ -1,5 +1,7 @@
 #define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
+#include "unit_73eab0.h"
 #include "VisibilityPlugins.h"
+#include "AnimManager.h"
 #include "PosWithFixedPoint.h"
 #include "ColourSet_577.h"
 #include "Maths.h"
@@ -941,7 +943,7 @@ void CVehicle::ClearWindowOpenFlag(int window) {
         RwFrameForAllObjects(frame, Func_4d1eb0, (void*)0x1000);
 }
 
-CBaseModelInfo* GetAtomicModelInfo(void* atomic); // 0x7668f0 the atomic's model info
+CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic); // 0x7668f0 the atomic's model info
 int GetAtomicModel(void* atomic);       // 0x7668d0 (-1 none)
 // atomic callback: the first upgrade atomic (flag 0x800) whose model's kind (+0x12 bits 10-14) is data's
 
@@ -1030,7 +1032,7 @@ RpAtomic* Func_70d680(RpAtomic* atomic, void*) {
     return atomic;
 }
 
-void SetUpgradeAtomicFlags(void* atomic, unsigned flags);                                // 0x766920
+void SetUpgradeAtomicFlags(RpAtomic* atomic, unsigned flags);                                // 0x766920
 void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flags);                          // 0x766940
 RpMaterial* HasAlphaMaterialCB_4d1a40(RpMaterial* mat, void* data);                                  // 0x4d1a40
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                           // 0x766fb0
@@ -1690,7 +1692,7 @@ void CVehicle::ProcessOpenDoor(CPed* ped, int component, int group, int animatio
     }
 }
 
-void UpdateCarCount(CVehicle* v, int a); // 0x4257d0
+void UpdateCarCount(CVehicle* vehicle, char remove); // 0x4257d0
 
 // 0x70ff60
 bool CVehicle::CanPedLeanOut(CPed* ped) {
@@ -2002,7 +2004,7 @@ void CVehicle::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char*
                     if (w.z < mp->z)
                         *p5 = 1;
                     else {
-                        m.Func_5b1e10(InvertMatrix(this->m_matrix, &m));
+                        m = *InvertMatrix(this->m_matrix, &m);
                         if (0.0f > MultiplyMatrixWithVector(&t, &m, &w)->z)
                             *p5 = 1;
                     }
@@ -2033,7 +2035,7 @@ void CVehicle::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char*
 }
 
 extern unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
-char Func_4d2ca0(int id);       // 0x4d2ca0
+int Func_4d2ca0(int id);        // 0x4d2ca0
 // model, plate texture, colours from 0xbc5b34/5, +0x488 from the model; flag 0x80 at +0x42c for models
 // 441 464 465 501 564; +0x513 1 / 2 / 3 for 476 513 / 511 / 520 576
 // 0x710b50
@@ -2552,7 +2554,7 @@ void CVehicle::Func_718490() {
     bool dual = (handling->m_nModelFlags & 0x2000) != 0;
     if (this->m_nVehicleSubType == 9) {
         ((CBike*)this)->CalculateLeanMatrix();
-        exhaustMatrix.Func_5b1e10((CMatrix*)((CBike*)this)->m_mLeanMatrixStorage);
+        exhaustMatrix = *(CMatrix*)((CBike*)this)->m_mLeanMatrixStorage;
         unsigned char variant = m_anExtras[0];
         switch (vehicle->m_modelIndex) {
             case 0x209:
@@ -2824,7 +2826,6 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
 
 // ---- the driver's steering / idle anims (0x719710)
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                         // 0x4e07c0
-CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
 float Func_56f540(unsigned short a0);                              // 0x56f540
 int gDriveAnimSets_94ba54[10][4] = {61, 68, 69, 78, 81, 82, 83, 84, 62, 70, 71, 79, 62, 87, 88, 79, 60, 66, 67, 78, 60, 85, 86, 78, 63, 72, 73, 80, 63, 89, 90, 80, 91, 92, 93, 94, 95, 96, 97, 98}; // 0x94ba54 (sets of 4 anim ids, 0x10 each): 10 sets, indices 0..9 used by ProcessDrivingAnims (0x719710), floats follow at +0xa0
 extern unsigned char gActiveCam;                                   // 0xbfc4a1
@@ -2839,7 +2840,7 @@ void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
     RwObject* clump = ped->m_rwObject;
     CAnimBlendAssociation* a = GetAssociation(clump, 0xbd);
     if ((char)a1)
-        a = BlendAnimation(ped->m_rwObject, 0, 0xbd, 4.0f);
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbd, 4.0f);
     if (a)
         return;
     float sp = sqrtf(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
@@ -2868,7 +2869,7 @@ void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
     CAnimBlendAssociation* a3n = GetAssociation(ped->m_rwObject, set[3]);
     if (!a0n) {
         if (GetAssociation(ped->m_rwObject, 0x3c))
-            BlendAnimation(ped->m_rwObject, 0, set[0], 4.0f);
+            CAnimManager::BlendAnimation(ped->m_rwObject, 0, set[0], 4.0f);
         return;
     }
     if (1.0f > a0n->blendAmount)
@@ -2895,7 +2896,7 @@ void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
             if (0.0f < a3n->blendDelta)
                 return;
         }
-        BlendAnimation(ped->m_rwObject, 0, set[3], 4.0f);
+        CAnimManager::BlendAnimation(ped->m_rwObject, 0, set[3], 4.0f);
         return;
     }
     float s = this->m_steerAngle;
@@ -2922,7 +2923,7 @@ void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
             a1n->blendAmount = t;
             a1n->blendDelta = 0.0f;
         } else
-            BlendAnimation(ped->m_rwObject, 0, set[1], 4.0f);
+            CAnimManager::BlendAnimation(ped->m_rwObject, 0, set[1], 4.0f);
     } else {
         float t = (float)(s / -0.6100000143051147);
         if (t < 0.0f)
@@ -2937,7 +2938,7 @@ void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
             a2n->blendAmount = t;
             a2n->blendDelta = 0.0f;
         } else
-            BlendAnimation(ped->m_rwObject, 0, set[2], 4.0f);
+            CAnimManager::BlendAnimation(ped->m_rwObject, 0, set[2], 4.0f);
     }
     if (a3n)
         a3n->blendDelta = -4.0f;
@@ -2969,7 +2970,7 @@ bool IsVehiclePoolPointerValid_71d360(CVehiclePoolSlot* vehicle) {
 // ---- CVehicle dtor (callees by address, layout by offset)
 void RecordVehicleDeleted(CVehicle* v);           // 0x4633e0
 void RemoveTxdRef_766090(int slot);               // 0x766090
-void ClearBlip(int type, int handle);             // 0x5a52d0
+void ClearBlip(unsigned type, int entity);             // 0x5a52d0
 int FindRecord(intptr_t key);                          // 0x56c110
 extern CChain gChains[8];                        // 0xc09ae0
 // 0x70deb0
@@ -3052,8 +3053,8 @@ CVehicle::~CVehicle() {
         CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 }
 // CVehicle's operator new: a vehicle pool slot
-// 0x71d270
-void* VehicleNew(unsigned size) { return gVehiclePool->New(); }
+// 0x71d270 target: ??2CVehicle@@SAPAXI@Z
+void* CVehicle::operator new(size_t size) { return gVehiclePool->New(); }
 
 
 // whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
@@ -3151,7 +3152,7 @@ tWaterCreatureInfo gEntryTypes_94bbf8[7] = { // 0x94bbf8: by type, ids 0..6 from
     {&gModelId_93feec, 1, 2, {0, 0}, {6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f}},
     {&gModelId_93fef0, 1, 1, {0, 0}, {8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f}},
 };
-bool Func_724f70_71e(CVector* p, float* level, float* b, int c); // 0x724f70
+bool Func_724f70_71e(CVector* p, float* depth, float* waterZ, float* groundZ); // 0x724f70
 int RandomRange(int lo, int hi);                                 // 0x407320
 // every second (player stat +0x8e above 50, free entries left): a group placed 25..40 ahead in deep
 // water out of view; every used entry updated, finished ones (+0xd) freed with their object
@@ -3506,8 +3507,6 @@ extern char g_cb92e8;                  // 0xcb92e8
 float gVehicleBrakeLightR_71b = 0.1f; // 0x94bbec
 float gVehicleBrakeLightG_71b = 0.02f; // 0x94bbf0
 float gVehicleBrakeLightB_71b = 0.02f; // 0x94bbf4
-void AddLight(char type, float x, float y, float z, float dx, float dy, float dz,
-              float distance, float r, float g, float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 
 // 0x71be90
 void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
@@ -3642,12 +3641,12 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     if (headLeft || headRight) {
         float* velocity = vehicle->m_moveSpeed;
         bool stationary = velocity[0] * velocity[0] + velocity[1] * velocity[1] < 0.20249998569488525;
-        AddLight(1, position.x, position.y, position.z, front.x, front.y, front.z,
-                 20.0f, 1.0f, 1.0f, 1.0f, stationary, 0, 0);
+        AddLight(1, position, front, 20.0f, 1.0f, 1.0f, 1.0f, stationary, 0, 0);
     }
     if ((rearRight || rearLeft) && this->m_brakePedal > 0.0f && !(flags & 0x20) && this->m_driver) {
+        CVector back = {-front.x, -front.y, -front.z};
         CVector point = position - (4.0f * front);
-        AddLight(1, point.x, point.y, point.z, -front.x, -front.y, -front.z, 10.0f,
+        AddLight(1, point, back, 10.0f,
                  gVehicleBrakeLightR_71b, gVehicleBrakeLightG_71b, gVehicleBrakeLightB_71b, 0, 0, vehicle);
     }
 }
@@ -3786,8 +3785,6 @@ float CVehicleAnimGroup::GetAnimTime_71e3d0(int animation) {
     }
 }
 
-CAnimBlendStaticAssociation* GetAnimAssociation(int group, int id); // 0x4ddbd0
-void UncompressAnimation(CAnimBlendHierarchy* hier);        // 0x4de380
 // the entry point offset (+0x40, 12 bytes each); a zero one is taken first from the end of the
 // first sequence of its anim (index 0..6: 0x167, 0x169, 0x16b, 0x175, 0x177, 0x17a, 0x17b)
 // 0x71e460
@@ -3807,9 +3804,9 @@ CVector CVehicleAnimGroup::GetEntryPoint_71e460(int index) {
             default: anim = 0; break; // sic: the original reads its spilled sum (0.0f here) back
         }
         int group = Func_71e250(anim);
-        CAnimBlendHierarchy* hier = GetAnimAssociation(group, anim)->hier;
+        CAnimBlendHierarchy* hier = CAnimManager::GetAnimAssociation(group, anim)->hier;
         CAnimBlendSequence* seq = hier->seqs;
-        UncompressAnimation(hier);
+        CAnimManager::UncompressAnimation(hier);
         short n = seq->numFrames;
         if (n > 0) {
             union {
@@ -4655,7 +4652,6 @@ void CVehicle::DeleteRwObject() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-unsigned int DraftCall_00853e0c();                // 0x853e0c
 
 // Field offsets follow the original object layout.
 // 0x7181a0
@@ -4747,10 +4743,10 @@ void CVehicle::Func_7181a0() {
                     local_94 = 1.0 - 0.0;
                     local_c = (float)(1 - iVar4);
                     do {
-                        iVar4 = DraftCall_00853e0c();
+                        iVar4 = rand();
                         local_8 = (float)iVar4 / (float)32767.0;
                         local_1c = local_8 * (float)local_94 + (float)0.0;
-                        iVar4 = DraftCall_00853e0c();
+                        iVar4 = rand();
                         local_8 = (float)iVar4 / (float)32767.0;
                         fVar1 = (local_1c - 0.0) * local_8 + 0.0;
                         local_5c = fVar1 * local_50;
@@ -5076,7 +5072,8 @@ void CVehicle::RemoveReplacementUpgrade(unsigned int param_2) {
     RwFrameForAllObjects(uVar2, CloneAtomicOntoFrame_70d600, (void*)uVar1);
 }
 
-extern int __cdecl SetupChain(intptr_t, int, CVector, int, int, int, CEntity*, int); // 0x56d120 SetupChain: x, y, z passed as a 12-byte CVector by value
+int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag, CEntity* attached,
+               int timeOffset); // 0x56d120 x, y, z passed as a 12-byte CVector by value
 // 0x70ddb0
 void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
     unsigned char bVar1 = param_1->m_bombFlags >> 5 & 3;
@@ -5296,10 +5293,8 @@ LAB_0070eea4:
         local_8 = 0.1f;
         ((CWeapon*)param_2)->FireAreaEffect_76e050(param_1, param_4, &local_c, 0.5f);
     }
-    local_10 = 0;
-    local_c = 0;
-    local_8 = 0;
-    AddLight(0, ((float*)param_4)[0], ((float*)param_4)[1], ((float*)param_4)[2], 0, 0, 0, 3.0f, 0.5f, 0.4f, 0, 0, 0, (CVehicle*)0);
+    CVector dir = {0.0f, 0.0f, 0.0f};
+    AddLight(0, *(CVector*)param_4, dir, 3.0f, 0.5f, 0.4f, 0, 0, 0, (CVehicle*)0);
     return;
 }
 
@@ -8485,7 +8480,7 @@ void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
     }
 }
 
-void SetStatValue(int stat, float v); // 0x570900
+void SetStatValue(unsigned short stat, float v); // 0x570900
 // 0x71cd90
 void CVehicle::Func_71cd90(char param_2) {
     CVehicle* param_1 = this;
@@ -8535,8 +8530,9 @@ void CVehicle::Func_71cd90(char param_2) {
 // 0x71cfb0 target: ?IsValidPointer@?$ObjectPool@UCVehiclePoolSlot@@@@QAE_NPAUCVehiclePoolSlot@@@Z
 template bool ObjectPool<CVehiclePoolSlot>::IsValidPointer(CVehiclePoolSlot*);
 
-// 0x71d280
-CVehiclePoolSlot* DraftFunc_70ad60_71d280(unsigned int param_1, int param_2) {
+// the vehicle pool slot of a handle (loading a save)
+// 0x71d280 target: ??2CVehicle@@SAPAXIH@Z
+void* CVehicle::operator new(size_t param_1, int param_2) {
     ObjectPool<CVehiclePoolSlot>* piVar3;
     int iVar4;
     int iVar5;

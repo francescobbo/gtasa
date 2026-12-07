@@ -48,6 +48,8 @@
 #include "DataGlobalsC.h"
 #include "GeometryExtraColours.h"
 #include "rw_api.h"
+#include "WaterLevel.h"
+#include "unit_760c90.h"
 CPlantSurfProp g_cc4230_5f[57]; // 0xcc4230
 D3DLIGHT9 gLight_c8fc10; // 0xc8fc10
 CustomEnvMapPipeMaterialData gDefaultEnvMat_5f4; // 0xc8fc78
@@ -159,7 +161,7 @@ RpClump* SetVehicleAtomicRender(RpClump* a0) {
 }
 
 // 0x5f18f0
-RpAtomic* SetupMatFxAtomic(RpAtomic* a0) {
+RpAtomic* SetupMatFxAtomic(RpAtomic* a0, void* data) { // data: an RpClumpForAllAtomics-style callback; both callers push 2 args
     SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)a0);
     return a0;
 }
@@ -1967,7 +1969,6 @@ CPlantColEntEntry* FindPlantRecordForEntity(CEntity* entity) {
 }
 
 struct CPlantSurfProp;
-CPlantSurfProp* GetSurfaceEntry(unsigned short surface); // 0x729660
 
 // unlink r from (head, prev/next) and put it at the front of to
 template <class T>
@@ -2127,7 +2128,6 @@ bool SetProcObjFlag(CBaseModelInfo* mi) {
 // ---- Procedural plants (PLANTS.DAT, models\grass): the init path 0x5f9030-0x5f9b40. RenderWare
 // calls by address (placeholder names; the comments give the RW API the arguments fit).
 void* GetFirstAtomic(void* clump);                                                       // 0x761690
-void Func_761be0(RpAtomic* atomic, int a1);                                                  // 0x761be0
 void MakeSpaceFor(unsigned size);                                                        // 0x40f2e0: make streaming space
 void Func_407e80();                                                                      // 0x407e80
 void Func_407e90();                                                                      // 0x407e90
@@ -2151,7 +2151,6 @@ void** gGrassAtomicSets_c90980[4]; // 0xc90980
 void* gGrassShadowTex_c960c4; // 0xc960c4 gras07Si
 __declspec(noinline) bool Func_5f6890(int a0, void* a1);   // 0x5f6890
 __declspec(noinline) void Func_5f67a0(float a0, float a1); // 0x5f67a0
-CPlantSurfProp* GetSurfaceEntry(unsigned short surface);   // 0x729660 (0 past 0xb2)
 
 extern char gCamMat[72]; // 0xbfce94
 extern char gCamMatrix2[192]; // 0xbfcedc
@@ -2453,7 +2452,7 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
 }
 
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20 n points through m
-bool TestSphereBox(CSphere* s, CBox* b);                               // 0x4109f0
+bool TestSphereBox(const float* s, const float* b); // 0x4109f0 (the sphere's centre and radius, the box's min and max)
 void Func_5f7d40(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last); // 0x5f7d40
 void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
 // takes triangle records for first..last (frame slot a2, or all for 0xfafafafa) that have none, when a
@@ -2559,7 +2558,7 @@ bool Func_5f8d20(CVector* cam, int a2) {
                     box.Recalc();
                     CSphere s;
                     s.Set(100.0f, *cam);
-                    if (TestSphereBox(&s, &box))
+                    if (TestSphereBox(&s.m_center.x, &box.min.x))
                         Func_5f86e0(r, cam, a2, grp->m_nFirstTriangle, grp->m_nLastTriangle);
                     k++;
                 } while (--n != 0);
@@ -3045,7 +3044,6 @@ RwStream* Func_5f48a0(RwStream* param_1, RwInt32 param_2, const void* param_3, R
 }
 
 
-void* CrtMemcpy_854880(void* dst, const void* src, unsigned int n); // 0x854880
 // 0x5f4950
 RwStream* Func_5f4950(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32, RwInt32) {
     struct {
@@ -3063,7 +3061,7 @@ RwStream* Func_5f4950(RwStream* param_1, RwInt32 param_2, const void* param_3, R
     if (puVar1) {
         s.f = puVar1->Specularity;
         if (puVar1->Texture) {
-            CrtMemcpy_854880(s.b, puVar1->Texture->name, 0x18); // the texture's name
+            strncpy((char*)s.b, puVar1->Texture->name, 0x18); // the texture's name
         }
     }
     RwStreamWrite(param_1, &s, (unsigned int)(param_2));
@@ -3140,7 +3138,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot); // 0x5f50e0
 
 // Field offsets follow the original object layout.
-void CrtFree(void* p); // 0x8534bd
 // 0x5f2ab0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void Func_5f2ab0(RpMaterial* param_1, float a, float b) {
@@ -3739,7 +3736,6 @@ int Func_5f3bf0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
     return 1;
 }
 
-void CrtFree(void* p);     // 0x8534bd
 
 // 0x5f5ca0
 void Func_5f5ca0() {
@@ -3747,15 +3743,15 @@ void Func_5f5ca0() {
     if (pool != 0) {
         if (pool->size > 0) {
             if (pool->ownsArrays) {
-                CrtFree(pool->objects);
-                CrtFree(pool->flags);
+                operator delete(pool->objects);
+                operator delete(pool->flags);
             }
             pool->objects = 0;
             pool->flags = 0;
             pool->size = 0;
             pool->firstFree = 0;
         }
-        CrtFree(pool);
+        operator delete(pool);
     }
     gEnvMatPool_5f4 = 0;
 
@@ -3763,15 +3759,15 @@ void Func_5f5ca0() {
     if (atmPool != 0) {
         if (atmPool->size > 0) {
             if (atmPool->ownsArrays) {
-                CrtFree(atmPool->objects);
-                CrtFree(atmPool->flags);
+                operator delete(atmPool->objects);
+                operator delete(atmPool->flags);
             }
             atmPool->objects = 0;
             atmPool->flags = 0;
             atmPool->size = 0;
             atmPool->firstFree = 0;
         }
-        CrtFree(atmPool);
+        operator delete(atmPool);
     }
     gEnvAtmPool_5f4 = 0;
 
@@ -3779,15 +3775,15 @@ void Func_5f5ca0() {
     if (specPool != 0) {
         if (specPool->size > 0) {
             if (specPool->ownsArrays) {
-                CrtFree(specPool->objects);
-                CrtFree(specPool->flags);
+                operator delete(specPool->objects);
+                operator delete(specPool->flags);
             }
             specPool->objects = 0;
             specPool->flags = 0;
             specPool->size = 0;
             specPool->firstFree = 0;
         }
-        CrtFree(specPool);
+        operator delete(specPool);
     }
     g_c8fc90_5f = 0;
 
@@ -3993,7 +3989,7 @@ int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
                         boxOut.Set(vec2[0], vec2[1]);
                         boxOut.Recalc();
                         sphere.Set(100.0f, *param_2);
-                        if (TestSphereBox(&sphere, &boxOut) != 0) {
+                        if (TestSphereBox(&sphere.m_center.x, &boxOut.min.x) != 0) {
                             Func_5f86e0(param_1, param_2, param_3, (int)box->m_nFirstTriangle, (int)box->m_nLastTriangle);
                         }
                         k++;

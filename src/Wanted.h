@@ -43,7 +43,6 @@ public:
     void Func_57b580(int level);                                                      // 0x57b580 (sets the level; called by 0x57b660, 0x57b690)
     bool IsClosestCop(CPed* a0, int a1);                                               // 0x57b930 is the entity (a0) among the a1 pursuit cops nearest the player (gta-reversed, by behaviour)
     void RemovePursuitCop(CPed* cop);                                                        // 0x57be20 a cop taken off the pursuit list (+0x1f4) (gta-reversed, by behaviour)
-    bool CanCopJoinPursuit(void* ped);                                                      // 0x57c1b0 (from Wanted.cpp) (gta-reversed, by behaviour)
     bool SetPursuitCop(CPlaceable* ped);                                                      // 0x57c250 (from Wanted.cpp) (gta-reversed, by behaviour)
     int m_ChaosLevel;                                                                      // +0x0 (saved with the player, 0x5edef0) (gta-reversed, by use)
     union {

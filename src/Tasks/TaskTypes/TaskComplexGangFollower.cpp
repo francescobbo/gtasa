@@ -274,12 +274,9 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
                 else
                     ped->Say(0xc8, 0x5dc, 1.0f, 0, 0, 0);
             }
-            char ev[0x40];
-            ((CEventPassObject*)ev)->Func_686230(ped, 0);
-            partner->GetIntelligence()->GetEventGroup()->Add((CEvent*)ev, 0);
-            CTask* t = new CTaskComplexPassObject(partner, 1);
-            ((CEventPassObject*)ev)->Func_6862b0();
-            return t;
+            CEventPassObject ev(ped, false);
+            partner->GetIntelligence()->GetEventGroup()->Add(&ev, 0);
+            return new CTaskComplexPassObject(partner, 1);
         }
         if (RandomRange(0, 100) == 50) {
             CTask* hs = tm->FindActiveTaskByType(0x133);

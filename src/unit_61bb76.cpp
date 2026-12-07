@@ -10,6 +10,8 @@
 #include "Clothes.h"
 #include "Common.h"
 #include <new>
+#include "unit_4d9422.h"
+#include "unit_60ba50.h"
 #include "DamageCalc.h"
 #include "AttractorScanner.h"
 #include "EntityScanner.h"
@@ -270,7 +272,7 @@ void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* pe
     m.m_attached = 0;
     m.m_ownsAttached = 0;
     if (e)
-        m.Func_5b1e10(e->GetMatrix());
+        m = *e->GetMatrix();
     else
         m.Func_5b1320(1.0f);
     if (Func_606ff0(fx, &m, 0, ped)) {
@@ -643,13 +645,11 @@ CTask* CPedIntelligence::GetTaskClimb() {
     return 0;
 }
 
-void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim association with the flags
-void* GetNextAnim(void* assoc);                   // 0x4e09e0 the next one
 // 0x61d550
 bool CPedIntelligence::GetUsingParachute() {
     CPed* p = m_pPed;
     if (p->m_weapons[p->m_currentWeaponSlot].type == 0x2e && !(p->m_nPedFlags & 1) && !(p->m_physicalFlags & 0x100)) {
-        for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)FirstAssocWithFlag(p->m_rwObject, 0x10); a; a = (CAnimBlendAssociation*)GetNextAnim(a)) {
+        for (CAnimBlendAssociation* a = FirstAssocWithFlag(p->m_rwObject, 0x10); a; a = GetNextAnim(a)) {
             char* name = gAnimBlocks[a->hier->block].name;
             if (!_stricmp(name, "parachute"))
                 return true;
@@ -1699,10 +1699,8 @@ void CPedIntelligence::FlushIntelligence() {
 
 // behavioural: a timer at now + random 0..3000 ms, the rest cleared
 // ---- collision events (0x620a50)
-CVector operator/(const CVector& v, float f);                                                 // 0x4102e0
 float DotProduct(const CVector& a, const CVector& b);                                         // 0x410150
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
-int Func_60f510(CPed* a0, void* p1);                                                            // 0x60f510
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 float g_9459b0 = 3.0f; // 0x9459b0
 float g_9459b4 = 1.0f; // 0x9459b4
@@ -1808,7 +1806,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     break;
                 }
                 if (fc && fc->m_type == 2) {
-                    int r = Func_60f510(ped, e);
+                    int r = Func_60f510(ped, (CPhysical*)e);
                     float dmg = d8;
                     CDamageResponse resp;
                     CDamageCalc calc(e, dmg, 0x31, 3, false);
@@ -1821,7 +1819,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 break;
             }
             if (fc && fc->m_type == 2) {
-                int r = Func_60f510(ped, e);
+                int r = Func_60f510(ped, (CPhysical*)e);
                 float dmg = d8;
                 CDamageResponse resp;
                 CDamageCalc calc(e, dmg, 0x31, 3, false);
@@ -1835,9 +1833,11 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             {
                 int r = (ped->m_intelligence)->GetMoveStateFromGoToTask();
                 char ev[0x40];
-                ((CEventVehicleCollision*)ev)->Func_4b4070(ped->m_collisionPiece, d8, e, normal, point, r, 0);
+                // explicit ctor / dtor calls on a raw buffer (MSVC extension): the original's code has no null check
+                // (placement new) and no EH state for it (a local object)
+                ((CEventVehicleCollision*)ev)->CEventVehicleCollision::CEventVehicleCollision(ped->m_collisionPiece, d8, e, *normal, *point, r, 0);
                 events->Add((CEvent*)ev, 0);
-                ((CEventVehicleCollision*)ev)->Func_4b4150();
+                ((CEventVehicleCollision*)ev)->CEventVehicleCollision::~CEventVehicleCollision();
             }
             break;
         }
@@ -1913,9 +1913,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
         }
         case 1: { // a building
             char ev[0x40];
-            ((CEventBuildingCollision*)ev)->Func_4b4700(ped->m_collisionPiece, d8, e, normal, point, (short)mode);
+            ((CEventBuildingCollision*)ev)->CEventBuildingCollision::CEventBuildingCollision(ped->m_collisionPiece, d8, e, &normal->x, &point->x, (short)mode);
             events->Add((CEvent*)ev, 0);
-            ((CEventBuildingCollision*)ev)->Func_4b47e0();
+            ((CEventBuildingCollision*)ev)->CEventBuildingCollision::~CEventBuildingCollision();
             break;
         }
     }
@@ -1943,9 +1943,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             CVector zero;
             zero.x = zero.y = zero.z = 0.0f;
             char ev[0x40];
-            ((CEventSoundQuiet*)ev)->Func_5fc2f0(ped, level, -1, &zero);
+            ((CEventSoundQuiet*)ev)->CEventSoundQuiet::CEventSoundQuiet(ped, level, -1, &zero);
             GetEventGlobalGroup()->Add((CEvent*)ev, 0);
-            ((CEventSoundQuiet*)ev)->Func_5faa00();
+            ((CEventSoundQuiet*)ev)->CEventSoundQuiet::~CEventSoundQuiet();
         }
     }
 out:
@@ -2313,7 +2313,6 @@ void CInterestingEvents::InvalidateEvent(TInterestingEvent* e) {
 
 // 0x61f000 target: ??_GCEventEscalator@@UAEPAXI@Z
 
-int DraftCall_00853e0c();              // 0x853e0c
 
 // 0x61eca0
 TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
@@ -2332,7 +2331,7 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
     do {
         if (s->entity != 0 && now < (unsigned int)times[s->field_0] + s->field_4) {
             int rank = bytes[s->field_0];
-            if (rank > bestRank || (int)(DraftCall_00853e0c() & 0xffff) < 0x80) {
+            if (rank > bestRank || (int)(rand() & 0xffff) < 0x80) {
                 bestRank = bytes[s->field_0];
                 best = i;
             }

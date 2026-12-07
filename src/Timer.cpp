@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Timer.h"
+#include "unit_440b90.h"
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
@@ -25,7 +26,7 @@ int g_c0fd70; // 0xc0fd70
 unsigned gTimeMs; // 0xc0fd74 game time in ms
 
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
-extern __int64 (*g_pfnReadCounter)();  // 0xc0fd20
+__int64 (*g_pfnReadCounter)();  // 0xc0fd20
 __int64 g_counterAtSuspend; // 0xc0fd28
 __int64 gCounterStart; // 0xc0fd30 , total counter ticks spent suspended
 bool g_counterSuspendEnabled; // 0xc0fd38
@@ -43,7 +44,6 @@ extern int g_c0fd64;                  // 0xc0fd64
 extern int g_c0fd68;                  // 0xc0fd68
 extern int g_c0fd5c;                  // 0xc0fd5c
 extern int g_c0fd70;                  // 0xc0fd70
-extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 extern __int64 gCounterStart;         // 0xc0fd30
 __int64 GetPerformanceCounter();      // 0x57a570
 __int64 Func_57a590();                // 0x57a590: fallback counter (no performance counter)
@@ -130,7 +130,7 @@ void ResumeCounter() {
 
 // QueryPerformanceCounter minus the suspended ticks (low 32 bits).
 // 0x57a840
-int TimerFreq() { return gCounterPerMs; }
+unsigned TimerFreq() { return gCounterPerMs; } // unsigned: callers convert it as unsigned (0x765120, 0x77ce70: jns / fadd 2^32)
 
 // 0x57a890
 DWORD TimerRead() {
@@ -184,7 +184,6 @@ void StreamingEnableTimer() {
 }
 
 extern unsigned char gPlayerIndex;                    // 0xc100bc
-void TransformEntryExitPosition(float* pos);          // 0x441c00
 CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 
 // 0x57aaa0
@@ -195,7 +194,7 @@ const char* CPlaceName::GetForMap(float x, float y) {
     CVector* pos = entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement;
     float playerPosition[3] = {pos->x, pos->y, pos->z};
     if (!inVehicle)
-        TransformEntryExitPosition(playerPosition);
+        TransformEntryExitPosition((CVector*)playerPosition);
     float mapPosition[3] = {x, y, playerPosition[2]};
     CZone* zone = FindSmallestZone(mapPosition, 0);
     return zone->Func_585a00();

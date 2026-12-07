@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "unit_73eab0.h"
 #include "ColourSet_577.h"
 #include "RwFileFunctions.h"
 #include "CColFileHeader.h"
@@ -93,6 +94,9 @@
 #include "PtrListDouble.h"
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
+#include "unit_5483f0.h"
+#include "unit_6cb669.h"
+#include "unit_760c90.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 CKeyboardState gOldKeyState; // 0xc002c0
 CMouseControllerState gMouseNew; // 0xc007a4
@@ -204,7 +208,8 @@ int AttachPlugins();                                      // 0x54dbf0
 void Func_54dc90();                                       // 0x54dc90
 void Func_54ecc0(void* arg);                              // 0x54ecc0
 int Func_5dca20(HWND arg);                               // 0x5dca20
-void CameraSize(void* p, void* rect, float f, float aspect); // 0x763d50
+struct RwRect;
+void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect); // 0x763d50
 int InstallInputHandlers();                               // 0x7780e0 (platform/unit_70a21d.cpp)
 int Func_637460();                                        // 0x637460 (unit_627771.cpp): settings defaults
 
@@ -212,7 +217,7 @@ float gFov = 45.0f; // 0x94cc04 , an angle in degrees (times pi/360, then tan)
 
 extern CColPool* gColPool;                 // 0x9e055c
 unsigned HashKeyUpper(const char* s);                                            // 0x54d090
-char* GetModelInfoInRange(const char* name, int minId, int maxId);                   // 0x4cfa80
+CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId);         // 0x4cfa80
 bool SetProcObjFlag(CBaseModelInfo* mi);                                                       // 0x5f7390
 // a streamed .col (after the first time): each entry reloads the col model of its model (found by
 // id, else by name within the slot's id range)
@@ -239,7 +244,7 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
         if (!mi || mi->m_nKey != HashKeyUpper(name)) {
             int minId = gColPool->flags[slot].free ? 0 : gColPool->objects[slot].minId;
             int maxId = gColPool->flags[slot].free ? 0 : gColPool->objects[slot].maxId;
-            mi = (CBaseModelInfo*)GetModelInfoInRange(name, minId, maxId);
+            mi = GetModelInfoInRange(name, minId, maxId);
         }
         if (mi && ((mi->m_nFlags >> 7) & 1)) {
             CColModel* col = mi->m_pColModel;
@@ -551,9 +556,7 @@ CFire::CFire() {
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
 // towards 3), generations +0x20 (signed byte), visibility radius +0x21, fx system +0x24
 extern float gTimeStep;        // 0xc0fd50
-CVector* MultiplyMatrixWithVector(CVector* out, CVector* m, CVector* v);                                                 // 0x5b3320
 char StartFireAt(CVector pos, int gen, int a, char script, float strength);                                              // 0x54a170
-void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static void SetOnFireFromPlayerNear_54a2(CFire* f) {
     ((CPed*)FindPlayerPed(-1))->Func_626c80();
@@ -602,7 +605,7 @@ void CFire::ProcessFire() {
                 CVector o = *eng;
                 o.z = (float)(o.z + 0.15000000596046448);
                 CVector out;
-                pos = *MultiplyMatrixWithVector(&out, (CVector*)((CPlaceable*)v)->GetMatrix(), &o);
+                pos = *MultiplyMatrixWithVector(&out, ((CPlaceable*)v)->GetMatrix(), &o);
             }
         }
         if (field_24) {
@@ -995,16 +998,16 @@ void Func_54b9c0() {
 
 void Func_7646e0(int n);                                             // 0x7646e0
 void Func_764920(int n);                                             // 0x764920
-void Func_5dd000(const char* dat);                                   // 0x5dd000
+bool Func_5dd000(const char* dat);                                   // 0x5dd000
 void Func_5cd7d0();                                                  // 0x5cd7d0
 void LoadLevel_5d3d30(const char* dat);                              // 0x5d3d30: IDE / IPL / ... list file
 void EndColAccelCache();                                             // 0x5cd110
-void Func_5d75c0(const char* dat);                                   // 0x5d75c0
-void Func_7587d0();                                                  // 0x7587d0
+bool Func_5d75c0(const char* dat);                                   // 0x5d75c0
+bool Func_7587d0();                                                  // 0x7587d0
 void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240 (alias: LoadingScreen is defined below in this unit, which would inline it)
 void Func_469dd0();                                                  // 0x469dd0
 void ProcessScripts();                                               // 0x46ef30
-void Func_5d7830(const char* dat);                                   // 0x5d7830
+bool Func_5d7830(const char* dat);                                   // 0x5d7830
 // new game: loads the level list (DEFAULT.DAT, then dat) and starts the scripts
 // 0x54b9e0
 bool Func_54b9e0(const char* dat) {
@@ -1025,7 +1028,7 @@ bool Func_54b9e0(const char* dat) {
 
 // ---- game process (placeholders for the subsystems it updates, by address)
 DWORD TimerRead();      // 0x57a890
-int TimerFreq();      // 0x57a840
+unsigned TimerFreq(); // 0x57a840
 void Func_552d70();            // 0x552d70
 void Func_7569a0();            // 0x7569a0
 void Sprite2dInitPerFrame();   // 0x756aa0
@@ -1048,7 +1051,7 @@ void UpdatePieces();                             // 0x738ba0
 void Func_57b460();                             // 0x57b460
 void Func_549960();                             // 0x549960
 void Func_4a0890();                             // 0x4a0890
-void Func_6345c0(int a);                        // 0x6345c0
+void Func_6345c0(char generate);                // 0x6345c0
 void Func_76d670();                             // 0x76d670
 extern char g_bd6f3d;                           // 0xbd6f3d
 void Process_6f5240();                          // 0x6f5240
@@ -1071,7 +1074,7 @@ void Func_743ac0();                             // 0x743ac0
 void Func_57a530();                             // 0x57a530
 void Func_62e5a0();                             // 0x62e5a0
 extern unsigned char g_c97fb4;                  // 0xc97fb4
-bool Func_460aa0();                          // 0x460aa0
+char Func_460aa0();                          // 0x460aa0
 void Func_7609e0();                          // 0x7609e0
 void UpdateGameLogic();                          // 0x445920
 void UpdateGangWars();                          // 0x449510
@@ -1701,7 +1704,6 @@ void Func_7612a0();                                    // 0x7612a0
 void Func_7782d0();                                    // 0x7782d0
 void Func_54e9a0();                                    // 0x54e9a0
 void Func_599b80();                                    // 0x599b80
-void Func_6cc9a0(int a);                               // 0x6cc9a0
 void FontRender();                                     // 0x737b80
 void Func_5c0870();                                    // 0x5c0870
 void Func_541b70();                                    // 0x541b70
@@ -1751,7 +1753,7 @@ void Func_5f7860();                                 // 0x5f7860
 void RenderCloudBottoms();                          // 0x72d710
 void RenderRainStreaks();                           // 0x75d610
 void RenderSunReflection();                         // 0x7305b0
-void RenderStencilShadows();                        // 0x75a140
+bool RenderStencilShadows();                        // 0x75a140
 extern int gMirrorsOn;                              // 0xce9500
 char gRenderingMirror; // 0xce9504
 float g_93fd70_54e = 5.9604645e-8f; // 0x93fd70
@@ -1866,7 +1868,7 @@ void Func_54e510() {
     }
     RenderWeaponEffects();
     if (gReplayMode != 1 && !(*(short*)&(CPad::GetPad(0))->field_10e))
-        ((CPed*)FindPlayerPed(-1))->RenderAimedAtPedMarker();
+        FindPlayerPed(-1)->RenderAimedAtPedMarker();
     Func_7531a0();
     Func_45e5a0();
     RenderFogEffect_73f370();
@@ -1880,7 +1882,6 @@ extern char g_c33983;                        // 0xc33983
 extern int gScreenH;                         // 0xca3db4
 void Func_59c440();                          // 0x59c440
 void RenderScreenEffects();                  // 0x74d9f0
-void Func_6cc9a0(int a);                  // 0x6cc9a0
 void PrintGarageMessages();               // 0x44a660
 void FontRender();                        // 0x737b80
 // the 2d pass: render states, then the bars of the sniper / camera scope modes, the hud and menus
@@ -2043,7 +2044,6 @@ unsigned g_bfff48_54ec; // 0xbfff48 last frame time
 unsigned g_93fd78_54ec = 10; // 0x93fd78 minimum frame time
 extern int gNumPointLights;           // 0xcda008
 void Func_54bc50();                   // 0x54bc50
-void SetLightsFromTimeCycle(void* a); // 0x762380 (lights from the time cycle; the argument is unused)
 void Func_6372f0(CVector2D* v);          // 0x6372f0
 void Func_56b890();                      // 0x56b890 (the game-world update)
 void Func_569980();                      // 0x569980
@@ -2172,7 +2172,7 @@ int Func_54f000(int msg, void* arg) {
             return Func_637460() != 0;
         case 0x00:
             // tan of half the angle; 4:3 aspect
-            CameraSize(gRwCamera, arg, tanf(gFov * (PI / 360.0f)), 4.0f / 3.0f);
+            CameraSize(gRwCamera, (RwRect*)arg, tanf(gFov * (PI / 360.0f)), 4.0f / 3.0f);
         case 0x26:
             return 1;
         case 0x15: return Func_5dca20((HWND)arg) != 0;
@@ -2438,8 +2438,8 @@ void CPad::Func_550510(int) {}
 
 // &gPads[i] (pads, by the WinMain unit's use).
 // noinline: the original's callers call it
-// 0x550530 target: ?GetPad@@YAPAVCPad@@H@Z
-__declspec(noinline) CPad* GetPad(int i) { return &gPads[i]; }
+// 0x550530 target: ?GetPad@CPad@@SAPAV1@H@Z
+__declspec(noinline) CPad* CPad::GetPad(int i) { return &gPads[i]; }
 
 // the left stick x (+0x0) stored as the newest +0x60 entry; returns the entry the +0x74 index picks
 // 0x550550
@@ -3711,13 +3711,13 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
                 local_18 = rec->pos.y;
                 local_14 = rec->pos.z;
                 rec->field_1c = rec->field_1c - (param_6 / (float)50.0) * gTimeStep;
-                uVar3 = DraftCall_00853e0c();
+                uVar3 = rand();
                 local_c = (float)((uVar3 & 0xff) - 0x80);
                 local_1c = (float)(int)local_c * (float)0.009999999776482582 + local_1c;
-                uVar3 = DraftCall_00853e0c();
+                uVar3 = rand();
                 local_c = (float)((uVar3 & 0xff) - 0x80);
                 local_18 = (float)(int)local_c * (float)0.009999999776482582 + local_18;
-                uVar3 = DraftCall_00853e0c();
+                uVar3 = rand();
                 local_c = (float)(uVar3 & 0xff);
                 local_14 = (float)(int)local_c * (float)0.004999999888241291 + local_14;
                 local_28 = 0;
@@ -3833,7 +3833,7 @@ void InitRoadBlocks();                     // 0x465b10
 void InitCheckpoints();                    // 0x752ff0
 void Func_56bed0();                        // 0x56bed0
 void InitScriptSounds();                   // 0x75b090
-void DraftCall_624350();                   // 0x624350
+void Func_624350();                        // 0x624350
 void Func_45dbd0();                        // 0x45dbd0
 void ReleasePedSlots();             // 0x40c220
 void Func_6f52c0();                        // 0x6f52c0
@@ -3867,7 +3867,6 @@ void Func_636c50();                        // 0x636c50
 void Func_77aa40();                        // 0x77aa40
 void StreamingDisableTimer();              // 0x57a8b0
 void LoadCollisionAroundCamera();   // 0x410790
-void Func_5b5120();                        // 0x5b5120
 void ReleaseAllRecs_75a0a0();            // 0x75a0a0
 void Func_5f76c0();                        // 0x5f76c0
 void Func_5f6750();                        // 0x5f6750
@@ -3884,7 +3883,7 @@ void ShutdownAnimManager_4de2f0();         // 0x4de2f0
 void ReleaseCutsceneAnimTable();           // 0x4dfff0
 void Func_4d2a50();                        // 0x4d2a50
 void Func_4d2ab0();                        // 0x4d2ab0
-void DraftCall_5a2c00();                   // 0x5a2c00
+void Func_5a2c00();                        // 0x5a2c00
 void ShutdownStreaming_408850();           // 0x408850
 void FreeUnreferencedTxdSlots();                   // 0x7666a0
 void ShutdownCollision_414960();           // 0x414960
@@ -3899,7 +3898,7 @@ void FlushAllGroups_617520();              // 0x617520
 void DraftCall_6551a0();                   // 0x6551a0
 void Func_4b3c00();                        // 0x4b3c00
 void Func_4b3a70();                        // 0x4b3a70
-void DraftCall_567600();                   // 0x567600
+void ShutdownPools_567600();               // 0x567600
 void Func_5f1850();                        // 0x5f1850
 void Func_5f39b0();                        // 0x5f39b0
 void Func_4d1690();                        // 0x4d1690
@@ -4118,7 +4117,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
             p->pos.y = y;
             p->pos.z = z;
             int now = gTimeMs;
-            int rnd = DraftCall_00853e0c();
+            int rnd = rand();
             float fTime = (float)time;
             if (time < 0)
                 fTime += 4.2949673e+09f;
@@ -4377,7 +4376,7 @@ void Draft_54ba50() {
     InitCheckpoints();
     Func_56bed0();
     InitScriptSounds();
-    DraftCall_624350();
+    Func_624350();
     Func_45dbd0();
     gFireManager.Init();
     g_interiorMan.Init();
@@ -4636,7 +4635,7 @@ bool Draft_54c7c0() {
     ReleaseCutsceneAnimTable();
     Func_4d2a50();
     Func_4d2ab0();
-    DraftCall_5a2c00();
+    Func_5a2c00();
     ShutdownStreaming_408850();
     FreeUnreferencedTxdSlots();
     ShutdownCollision_414960();
@@ -4652,7 +4651,7 @@ bool Draft_54c7c0() {
     DraftCall_6551a0();
     Func_4b3c00();
     Func_4b3a70();
-    DraftCall_567600();
+    ShutdownPools_567600();
     Func_5f1850();
     Func_5f39b0();
     Func_4d1690();

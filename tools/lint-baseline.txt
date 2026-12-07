@@ -7,7 +7,7 @@ no-address-class-names 18
 class-in-header 2
 no-global-view 1
 no-pad-access 0
-no-raw-new 87
+no-raw-new 79
 no-byte-offset 0
 no-address-literal 0
 no-manual-vcall 0
@@ -20,8 +20,8 @@ no-this-offset-math 0
 no-pointer-int-cast 0
 one-owner 1
 one-global-type 0
-one-function-name 7
-no-address-function-names 3913
+one-function-name 6
+no-address-function-names 3872
 global-defined 0
 global-overlap 0
-no-address-global-names 2367
+no-address-global-names 2392

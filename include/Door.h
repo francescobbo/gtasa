@@ -12,8 +12,7 @@ struct CDoor {
     bool Func_6f6a90();            // 0x6f6a90
     bool Func_6f6ae0();            // 0x6f6ae0
     void Open(float ratio);        // 0x6f6270 (gta-reversed CDoor::Open)
-    void Process(void* veh, void* a, void* b, void* pos); // 0x6f5ab0 (the door's motion, thiscall)
-    bool Process(class CAutomobile* automobile, struct CVector* previousMove, struct CVector* previousTurn, struct CVector* position); // 0x6f5ab0 swung shut (the typed form; the void* one above is Boat's call)
+    bool Process(class CAutomobile* automobile, struct CVector* previousMove, struct CVector* previousTurn, struct CVector* position); // 0x6f5ab0 swung shut
     bool ProcessImpact(class CAutomobile* automobile, struct CVector* previousMove, struct CVector* previousTurn, struct CVector* position); // 0x6f5ff0 knocked open
     float m_openAngle;             // +0x0 open angle
     float m_closedAngle;           // +0x4

@@ -34,6 +34,7 @@
 #include "AnimManager.h"
 #include "Pad.h"
 #include "World.h"
+#include "AEPedSpeechAudioEntity.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
 unsigned short gModelId = 65535; // 0x93ffb4
@@ -1023,10 +1024,12 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
 static int SlotCall4_688(CTask* obj) {
     return obj->GetTaskType();
 }
+// 0x674f20 (CarEnterExit.h: CVector Func_674f20(CVehicle*, int)) through its hidden result pointer: the by-value call
+// copies the result out of a temporary (CVector is an aggregate here), 0x68f7d0 loses bytes; link name differs
 void Func_674f20(CVector* out, CEntity* obj, int bone);     // 0x674f20 bone position of obj
-void ClearPrints(int a);                                    // 0x6cb810
+void ClearPrints(bool keep);                                // 0x6cb810
 extern CText gText;                                         // 0x949960
-void PrintMessageNow(const char* text, int time, int a, int b); // 0x6ccaa0
+void PrintMessageNow(const char* text, int time, short style, char brief); // 0x6ccaa0
 
 // 0x68d3a0
 CTask* CTaskGoToVehicleAndLean::CreateNextSubTask(CPed* p) {
@@ -1820,8 +1823,6 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
 extern float gTimeStep;                                                                            // 0xc0fd50 (time step)
 extern int g_bfc4f8;                                                                              // 0xbfc4f8 (mode flag)
-int DraftCall_00853e0c();                                                                                // 0x853e0c (time value)
-void SetCJMood(int a, int b, int c, int d, int e);                                              // 0x4eed60
 // 0x551c60 is CPad::Func_551c60 (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
 void IncrementStat_572cd0(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 
@@ -1958,7 +1959,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         IncrementStat_572cd0(0xbe, 1.0f);
     }
     bool pad = gPads[0].GetAccelerate() != 0 || gPads[0].GetBrake() != 0;
-    unsigned t = DraftCall_00853e0c();
+    unsigned t = rand();
     bool los_hit = false;
     if ((F & 0x20) && player && player->m_WantedLevel < 1) {
         (FindPlayerWanted(-1))->Func_57b580(1);

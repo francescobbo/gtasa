@@ -133,7 +133,7 @@ public:
     CTaskComplexWander(int, char, char, float); // 0x699480
     ~CTaskComplexWander();                      // 0x693530
     int GetTaskType();
-    CTask* Clone();
+    CTask* Clone() = 0; // _purecall in its vtable (0x8bb02c)
     CTask* CreateNextSubTask(CPed*);  // 0x69f210
     CTask* CreateFirstSubTask(CPed*); // 0x69f0e0
     CTask* ControlSubTask(CPed*);     // 0x69feb0
@@ -2083,12 +2083,12 @@ public:
     char pad_72[2];
 };
 
+void Func_4f0270(); // 0x4f0270 ends the conversation, see 0x4f00a0 (AEPedSpeechAudioEntity.cpp)
 class CTaskComplexPartnerChat : public CTaskComplexPartner { // vtable 0x8bba78
 public:
     int GetTaskType();
     CTaskComplexPartnerChat(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b74, bool b75, CVector pt); // 0x6b08c0
     ~CTaskComplexPartnerChat();                                                                                                     // 0x6b0980 (deleting: 0x6b19c0)
-    static void Func_4f0270();                                                                                                      // 0x4f0270 (ends the conversation, see 0x4f00a0)
     CTask* Clone();                                                                                                                 // 0x6b1800
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                                                    // 0x6af070
     CTaskComplexSequence* GetPartnerSequence();                                                                                                     // 0x6b09e0

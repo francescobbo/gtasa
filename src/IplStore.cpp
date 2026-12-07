@@ -318,7 +318,7 @@ extern char gIplLoadingDisabled;                         // 0x95c796
 // IPLs: those around pos (ahead of the player's vehicle), the pending extra position and every mission
 // entity are required; required ones are requested, unrequired loaded ones removed
 // 0x405270
-void LoadIpls(float x, float y, float z, char noLookAhead) {
+void LoadIpls(CVector pos, char noLookAhead) {
     if (gIplLoadingDisabled)
         return;
     if (FindPlayerPed(-1) && !noLookAhead) {
@@ -327,15 +327,15 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
             float d = (float)(v->m_moveSpeed[0] * 80.0);
             if (40.0 < d)
                 d = 40.0f;
-            x = d + x;
+            pos.x = d + pos.x;
             d = (float)(v->m_moveSpeed[1] * 80.0);
             if (40.0 < d)
                 d = 40.0f;
-            y = d + y;
+            pos.y = d + pos.y;
         }
     }
-    float pos[3] = {x, y, z};
-    SetIplsRequired_404760(pos, -1);
+    float xyz[3] = {pos.x, pos.y, pos.z};
+    SetIplsRequired_404760(xyz, -1);
     if (gIplExtraPosPending_95bb14)
         SetIplsRequired_404760(&gIplExtraPosV_95bbc8.x, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {

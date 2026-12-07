@@ -249,6 +249,16 @@ CVector* DivideVector(CVector* out, const CVector* v, float f) {
     return out;
 }
 
+// operator/: the by-value view of 0x4102e0 (Vector.h: the original declared it so; one function there). A
+// definition of its own so that both declarations link without the original's code (the 64-bit port: there the
+// two forms are not the same ABI); on x86 the ABI is the same (the result through a hidden pointer, returned),
+// and the original's callers resolve to 0x4102e0 by address.
+CVector operator/(const CVector& v, float f) {
+    CVector r;
+    DivideVector(&r, &v, f);
+    return r;
+}
+
 // compressed vector (shorts, 1/128 units) to floats
 // 0x4101a0
 void UncompressVector_4101a0(CVector* out, const short* in) {
@@ -1406,8 +1416,8 @@ CStoredCollPoly gStoredTri_9dd564; // 0x9dd564
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 bool ProcessLineBox_411bd0(const float* line, const CColBox* box, CColPoint* cp, float* minT);                                                       // 0x411bd0
 bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
-CVector* Multiply3x3_MV(CVector* out, const CMatrix* m, const CVector* v);                                                                   // 0x5b3260 rotation only
-CVector* MultiplyMatrixWithVector(CVector* out, const CMatrix* m, const CVector* v);                                                                   // 0x5b3320
+CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260 rotation only
+CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
 extern CSurfaceInfos gSurfaceInfos;                                                                                                        // 0xc0c750
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 // 0x415ae0
@@ -1431,8 +1441,8 @@ bool TestLineSphere(const float* line, const float* sphere) {
     return t >= 0.0f && t <= 1.0f;
 }
 bool TestLineBox(const float* line, const char* box);                   // 0x411720 (alias: called)
-CVector* MultiplyMatrixWithVector(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3320
-CVector* Multiply3x3_MV(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3260
+CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
+CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260
 // the line in the col model's space (the inverse of m); shortcut: the original keeps the inverse in a
 // function static at 0x9dd4c8 (0x9dd518 for 0x416040), a local here; upgrade if anything reads it there
 static CColLine LineToModel_415(const CColLine* line, const CMatrix* m) {
@@ -1441,8 +1451,8 @@ static CColLine LineToModel_415(const CColLine* line, const CMatrix* m) {
     inv.m_ownsAttached = 0;
     InvertMatrix((CMatrix*)m, &inv);
     CVector t1, t2;
-    CVector* e = MultiplyMatrixWithVector(&t1, &inv, &line->end);
-    return CColLine(*MultiplyMatrixWithVector(&t2, &inv, &line->start), *e);
+    CVector* e = MultiplyMatrixWithVector(&t1, &inv, (CVector*)&line->end);
+    return CColLine(*MultiplyMatrixWithVector(&t2, &inv, (CVector*)&line->start), *e);
 }
 
 // distance of p from the segment a-b
@@ -1526,8 +1536,8 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CCol
     if (!(t < *minT))
         return false;
     CVector tmp;
-    cp->point = *MultiplyMatrixWithVector(&tmp, m, &cp->point);
-    cp->normal = *Multiply3x3_MV(&tmp, m, &cp->normal);
+    cp->point = *MultiplyMatrixWithVector(&tmp, (CMatrix*)m, &cp->point);
+    cp->normal = *Multiply3x3_MV(&tmp, (CMatrix*)m, &cp->normal);
     *minT = t;
     return true;
 }
@@ -1576,14 +1586,14 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
     if (!(t < *minT))
         return false;
     CVector tmp;
-    cp->point = *MultiplyMatrixWithVector(&tmp, m, &cp->point);
-    cp->normal = *Multiply3x3_MV(&tmp, m, &cp->normal);
+    cp->point = *MultiplyMatrixWithVector(&tmp, (CMatrix*)m, &cp->point);
+    cp->normal = *Multiply3x3_MV(&tmp, (CMatrix*)m, &cp->normal);
     if (gStoredTriSet_9dd588 && stored) {
         CStoredCollPoly* out = stored;
         *out = gStoredTri_9dd564;
-        out->verts[0] = *MultiplyMatrixWithVector(&tmp, m, &out->verts[0]);
-        out->verts[1] = *MultiplyMatrixWithVector(&tmp, m, &out->verts[1]);
-        out->verts[2] = *MultiplyMatrixWithVector(&tmp, m, &out->verts[2]);
+        out->verts[0] = *MultiplyMatrixWithVector(&tmp, (CMatrix*)m, &out->verts[0]);
+        out->verts[1] = *MultiplyMatrixWithVector(&tmp, (CMatrix*)m, &out->verts[1]);
+        out->verts[2] = *MultiplyMatrixWithVector(&tmp, (CMatrix*)m, &out->verts[2]);
     }
     *minT = t;
     return true;
@@ -1920,14 +1930,14 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
     if (!dA || !dB)
         return 0;
     CVector t;
-    gColMatAtoB_9e04f0.Func_5b1e10(InvertMatrix(mB, &gColMatAtoB_9e04f0));
+    gColMatAtoB_9e04f0 = *InvertMatrix(mB, &gColMatAtoB_9e04f0);
     gColMatAtoB_9e04f0 = gColMatAtoB_9e04f0 * *mA;
     float sA[4]; // A's bounding sphere in B's space
     sA[3] = cmA->m_boundSphereRadius;
     *(CVector*)sA = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, &cmA->m_boundSphereCenter);
     if (!TestSphereBox(sA, &cmB->m_vecMin.x))
         return 0;
-    gColMatBtoA_9e04a8.Func_5b1e10(InvertMatrix(mA, &gColMatBtoA_9e04a8));
+    gColMatBtoA_9e04a8 = *InvertMatrix(mA, &gColMatBtoA_9e04a8);
     gColMatBtoA_9e04a8 = gColMatBtoA_9e04a8 * *mB;
 
     for (int i = 0; i < (short)dA->m_nNumSpheres; i++)
@@ -2641,9 +2651,9 @@ float g_9dd160 = g_914130 * 10.0; // 0x9dd160
 
 // ---- written by the second bulk pass (address order) ----
 
-void LoadCollisionAt(CVector pos, int area);    // 0x41b5f0
+void LoadCollisionAt(CVector pos, char noLookAhead); // 0x41b5f0
 void LoadIpls(CVector pos, char noLookAhead);   // 0x405270
-void LoadAllRequestedModels_40fc00(int a); // 0x40fc00
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 // collision and IPLs around pos requested, then everything loaded
 // 0x40ff50
 void LoadSceneCollision(CVector* pos) {

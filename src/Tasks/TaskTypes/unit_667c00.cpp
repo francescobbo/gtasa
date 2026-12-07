@@ -29,15 +29,15 @@
 #include "events/EventClasses.h"
 #include "Camera.h"
 #include "events/EventGlobalGroup.h"
+#include "CarEnterExit.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 void Func_4680f0(CPointRoute*);                     // 0x4680f0
-void* AllocateObjectDetourRoute(int size); // 0x4680e0
 
 // 0x667c00
 // the second argument is a list: a count, then 3-int items, copied into a 100-byte pool block
 CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(CVehicle* a0, CPointRoute* list, float f0, int a1, int a2, float f1, int a3) {
     m_veh = a0;
-    CPointRoute* block = (CPointRoute*)AllocateObjectDetourRoute(100);
+    CPointRoute* block = (CPointRoute*)CPointRoute::operator new(sizeof(CPointRoute)); // the copy is inline, not a constructor
     if (block) {
         block->count = list->count;
         if (block->count > 0) {
@@ -74,8 +74,6 @@ CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
 
 // 0x66a1e0 target: ??_GCTaskComplexDrivePointRoute@@UAEPAXI@Z
 
-bool Func_6755e0(void* veh); // 0x6755e0
-int Func_675600(void* ped);  // 0x675600
 
 // draft: the ped's vehicle scanner (16 entities) and its closest vehicle give the nearest
 // car the ped can use (0x6776b0); none gives a CTaskSimpleNone
@@ -115,7 +113,7 @@ CTask* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(CPed* p) {
 CTask* CTaskComplexShuffleSeats::CreateFirstSubTask(CPed* p) {
     if (m_Veh) {
         if (Func_6755e0(m_Veh)) {
-            if (Func_675600(((void*)p))) {
+            if (Func_675600(p)) {
                 Func_661020(p);
                 return new CTaskSimpleCarShuffle(m_Veh, field_10, (CLineUp*)(intptr_t)field_24);
             }
@@ -157,10 +155,7 @@ static bool PadIdle_669(CPad* pad) {
     return !pad || (0.0f == (float)(pad)->GetAccelerate() && 0.0f == (float)(pad)->GetSteeringLeftRight() && 0.0f == (float)(pad)->GetBrake());
 }
 
-bool Func_6755e0(void* veh);                                               // 0x6755e0
-int Func_675600(void* ped);                                                // 0x675600
 bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
-void* EventNew(int size);                                                  // 0x4bd3d0 CEvent operator new (event pool)
 // first subtask: 0x516 when the vehicle can't be entered (none, +0x490 set, 0x6755e0 / 0x675600, not
 // as driver without +0x488, a train with +0x5b9 bit 0); a group leader entering as driver tells the
 // group; in a vehicle 0x2cf (this one) / 0x2c0; boats 0x2cb; else 0x320, which for models 0x1cc /
@@ -177,7 +172,7 @@ CTask* CTaskComplexEnterCar::CreateFirstSubTask(CPed* p) {
         return CreateSubTask(0x516, ped);
     CPedGroup* g = FindPedGroupOf(ped);
     if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.IsLeader(ped)) {
-        void* m = EventNew(0x18);
+        void* m = CEvent::operator new(sizeof(CEventLeaderEnteredCarAsDriver)); // `new` (the original's EH form) scores lower here for now
         CEvent* lev = m ? ::new (m) CEventLeaderEnteredCarAsDriver(m_Car) : 0;
         CEventGroupEvent ge(ped, lev);
         g->intel.AddEvent((CEvent*)&ge);
@@ -200,7 +195,6 @@ CTask* CTaskComplexEnterCar::CreateFirstSubTask(CPed* p) {
 }
 
 // draft: the dragged ped's car (+0x50 -> +0x58c) becomes the enter car at +0xc; flags at +0x10; else subtask 200
-int Func_675820(void* veh, CPed* ped); // 0x675820
 
 // 0x6686c0
 CTask* CTaskComplexDragPedFromCar::CreateFirstSubTask(CPed* p) {
@@ -476,9 +470,9 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
             m_nTimePassedSinceCarUpSideDown += Func_41cbe0();
             if ((unsigned)m_nTimePassedSinceCarUpSideDown > 2000) {
                 char ev[0x20];
-                ((CEventCarUpsideDown*)ev)->Func_4b9600(*veh);
+                ::new (ev) CEventCarUpsideDown(*veh);
                 ped->m_intelligence->GetEventGroup()->Add((CEvent*)ev, 0);
-                ((CEventCarUpsideDown*)ev)->Func_4b9690();
+                ((CEventCarUpsideDown*)ev)->~CEventCarUpsideDown();
             }
         }
     } else

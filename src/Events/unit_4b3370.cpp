@@ -42,6 +42,9 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "World.h"
+#include "unit_4d9422.h"
+#include "unit_60ba50.h"
+#include "unit_62d160.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 float g_c97e7c; // 0xc97e7c (a facing threshold)
@@ -49,10 +52,7 @@ double g_9158ac = 4.890937649986092e-31; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int Func_4b36b0();                         // 0x4b36b0
-bool PedsInSameGroup(void* a, void* b);                         // 0x613ac0
 bool Func_6399d0(CTask* t);                                     // 0x6399d0
-bool Func_60dae0(void* ped);                                    // 0x60dae0
-bool Func_62eac0(int model, void* pos);                         // 0x62eac0
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
 extern const int g_8b764c;                                      // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
@@ -1147,7 +1147,7 @@ bool CEventAcquaintancePed::AffectsPed(void* ped) {
         return false;
     if (((CPed*)ped)->field_730 || !ALIVE(ped) || !m_AcquaintancePed->IsAlive())
         return false;
-    return !PedsInSameGroup(ped, m_AcquaintancePed);
+    return !PedsInSameGroup((CPed*)ped, m_AcquaintancePed);
 }
 
 // 0x4b7410
@@ -1161,7 +1161,7 @@ bool CEventSeenCop::AffectsPed(void* ped) {
     if (!m_AcquaintancePed->IsAlive())
         return false;
     // The ternary keeps MSVC from clearing ECX before the final test.
-    return PedsInSameGroup(ped, m_AcquaintancePed) ? false : true;
+    return PedsInSameGroup((CPed*)ped, m_AcquaintancePed) ? false : true;
 }
 
 // 0x4b74e0
@@ -1328,7 +1328,7 @@ bool CEventInAir::AffectsPed(void* ped) {
         return false;
     if (((CPed*)ped)->m_collisionEntity || !(((CPed*)ped)->m_flags & 1) || ((CPed*)ped)->m_attachedTo)
         return false;
-    if (!Func_60dae0(ped))
+    if (!Func_60dae0((CPed*)ped))
         return false;
     return ALIVE(ped);
 }
@@ -1787,9 +1787,7 @@ static void PushAway_4bb(CPed* p, CEntity* by, float k) {
     ((CPhysical*)p)->ApplyMoveForce(f);
 }
 float GetStatModifier(int which);                                                                                                            // 0x570260
-void* FirstAssocWithFlag(void* clump, int flags);                                                                                            // 0x4e09a0
 int RandomRange(int lo, int hi);                                                                                                             // 0x407320
-bool PedsInSameGroup(CPed* a, CPed* b);                                                                                                      // 0x613ac0
 static inline CTaskManager* TaskMgrOf_4bb(CPed* ped) { return ped->GetIntelligence()->GetTaskManager(); } // +0x4 of the intelligence
 
 // 0x4bb140
@@ -3893,8 +3891,10 @@ bool CEventGunAimedAt::IsCriminalEvent() {
     return false;
 }
 
-bool Func_625400(int pedType); // 0x625400
 
+// the definition returns int (mov eax, 1) and every caller reads only al as a bool: kept as bool here (no
+// single prototype gives both; link name differs from the definition)
+bool Func_625400(int pedType); // 0x625400
 // 0x4b82a0
 void CEventGunAimedAt::ReportCriminalEvent(CPed* p) {
     if (IsCriminalEvent())

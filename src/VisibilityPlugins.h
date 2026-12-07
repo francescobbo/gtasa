@@ -8,6 +8,7 @@ class CBaseModelInfo;
 CBaseModelInfo* GetClumpModelInfo(RpClump* clump); // 0x7671c0 the model of the clump (its root frame's plugin, set by 0x767fb0)
 void SetFrameHierarchyId(RwFrame* frame, int id);   // 0x7670f0
 int GetFrameHierarchyId(RwFrame* frame);            // 0x767110
+bool Func_768410(void* a, float key);               // 0x768410 an entity into the alpha entity list (key: its distance)
 unsigned GetAtomicFlags(RpAtomic* atomic); // 0x766a00 the atomic's visibility flags (word +2 of plugin 0x94d87c)
 // The alpha lists of CVisibilityPlugins: entities / atomics drawn after the opaque pass, each a sorted
 // CLinkList of AlphaObjectInfo (0x54 bytes, 0x58 apart; sizes 20, 20, 200, 100, 50, set by 0x768300, keys 0..1e8).

@@ -42,6 +42,8 @@
 #include "ScriptModelList.h"
 #include "TheScriptsData.h"
 #include "CShortArrayHolder.h"
+#include "TheScripts.h"
+#include "unit_623985.h"
 tScriptCheckpoint gScrN[0x14]; // 0xabba00
 tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0
 tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0
@@ -654,7 +656,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 }
             }
             if (!t) {
-                t = new CTaskSimpleGunControl(0, &pos, 0, 3, 5, gScriptParams[4].iParam);
+                t = new CTaskSimpleGunControl(0, &pos, (CVector*)0, (unsigned char)3, (short)5, gScriptParams[4].iParam);
             }
             GivePedScriptedTask(h, ((void*)t), command);
             return 0;
@@ -831,7 +833,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(5);
             int ped = gScriptParams[0].iParam;
             float pos[3] = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
-            CTaskSimpleGunControl* t = new CTaskSimpleGunControl(0, (CVector*)pos, 0, 0, 500, gScriptParams[4].iParam);
+            CTaskSimpleGunControl* t = new CTaskSimpleGunControl(0, (CVector*)pos, (CVector*)0, (unsigned char)0, (short)500, gScriptParams[4].iParam);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
@@ -957,8 +959,9 @@ CEntitySeekPosCalculatorRadiusAngleOffset* CTaskComplexSeekEntity<CEntitySeekPos
     return p0;
 }
 
-// 0x499200
-unsigned int Func_499200() {
+// 0x499200 target: ?GetTaskType@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEHXZ
+template <>
+int CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::GetTaskType() {
     return 0x38b;
 }
 
@@ -973,7 +976,6 @@ CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOf
 // ped and the ped's +0xc reference), the ped at +0xc, an int at +0x4c and a flag byte at +0x50.
 // Ctors are placeholders: each takes the new block as its first argument (thiscall) and returns it.
 // Vtable stores, SEH frames and the exact argument order are not reproduced yet.
-void __fastcall AddTask(void* seq, int, void* task);                                                             // 0x6550a0 (sequence add)
 
 // 0x49ba80 target: ?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCTask@@HPAVCPed@@@Z
 // per-type task factory: type -> new task with the ped's vehicle or sequence (draft, see above)
@@ -992,9 +994,9 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             if (bit1) {
                 void* m2 = CTask::operator new(0x28);
                 CTaskComplexTurnToFaceEntityOrCoord* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f) : 0;
-                AddTask(((void*)t), 0, ((void*)sub));
+                t->AddTask(sub);
             }
-            AddTask(((void*)t), 0, new CTaskSimpleStandStill(100, false, false, 8.0f));
+            t->AddTask(new CTaskSimpleStandStill(100, false, false, 8.0f));
             return (CTask*)(t);
         }
         case 0xcb:
@@ -1100,8 +1102,6 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
 // Draft helpers for 0x49c220 / 0x49c560 (the callees' conventions are not all confirmed yet).
 static int SubType_49c(CTask* sub) { return sub->GetTaskType(); }                          // sub slot 4
 static char SubCheck_49c(CTask* sub, CPed* ped) { return sub->MakeAbortable(ped, 1, 0); } // slot 6
-char PedsInSameGroup(void* ped, void* target);             // 0x613ac0 (ped, target)
-char Func_624a40(void* vec);                           // 0x624a40
 CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                  // 0x5b1b70
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float x);                            // 0x54ca40
@@ -1167,7 +1167,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
     CEntity* target = entity;
     CPed* targetPed = (CPed*)target; // the entity type 3 (ped) test below proves it
     CVehicle* other = 0;             // an entity of type 2 (vehicle), tested before use
-    if (target != 0 && (target->m_typeStatus & 7) == 3 && PedsInSameGroup(ped, target)) {
+    if (target != 0 && (target->m_typeStatus & 7) == 3 && PedsInSameGroup(ped, (CPed*)target)) {
         if ((targetPed->m_physicalFlags & 0x100) == 0) {
             other = (CVehicle*)targetPed->m_standingOnEntity;
             if (other == 0 || (other->m_typeStatus & 7) != 2 ||
@@ -1205,7 +1205,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                 base[0] = pb[0] - (dir.x - lx);
                 base[1] = pb[1] - (dir.y - ly);
                 base[2] = pb[2] - (dir.z - lz);
-                if (Func_624a40(base)) {
+                if (Func_624a40((CVector*)base)) {
                     /* snapped onto the other object's line (the call's result is what the original reads) */
                 }
                 float* pe = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;
@@ -1328,7 +1328,6 @@ int IsPointWithinSearchLight(CVector* p, int idx) {
     return u * u + v * v <= 1.0;
 }
 
-unsigned int GetActualScriptThingIndex(unsigned int, unsigned char); // 0x488d00
 
 // 0x4993c0
 unsigned int Func_4993c0(unsigned int param_1, CPed* param_2) {

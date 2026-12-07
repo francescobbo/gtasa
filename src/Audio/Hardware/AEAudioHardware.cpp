@@ -183,13 +183,13 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
                 forwardOffset = 0.0f;
             else
                 forwardOffset = gListenerMaxForwardOffset <= forwardDistance ? gListenerMaxForwardOffset : forwardDistance;
-            cameraMatrix.Func_5b1e10(&gCamera.field_974);
+            cameraMatrix = gCamera.field_974;
             CVector* cameraPosition = camera->m_matrix ? &camera->m_matrix->pos : (CVector*)&camera->m_placement;
             cameraOffset.x = worldPosition->x - (cameraPosition->x + forwardOffset * cameraMatrix.up.x);
             cameraOffset.y = worldPosition->y - (cameraPosition->y + cameraMatrix.up.y * forwardOffset);
             cameraOffset.z = worldPosition->z - (cameraPosition->z + cameraMatrix.up.z * forwardOffset);
         } else {
-            cameraMatrix.Func_5b1e10(&gCamera.field_974);
+            cameraMatrix = gCamera.field_974;
             CVector* cameraPosition = camera->m_matrix ? &camera->m_matrix->pos : (CVector*)&camera->m_placement;
             cameraOffset.x = worldPosition->x - (cameraPosition->x - gListenerRearOffset * cameraMatrix.up.x);
             cameraOffset.y = worldPosition->y - (cameraPosition->y - cameraMatrix.up.y * gListenerRearOffset);

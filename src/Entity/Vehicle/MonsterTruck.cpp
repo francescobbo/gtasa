@@ -15,7 +15,7 @@ extern float gTimeStep;                                                     // 0
 extern float g_94b3a4;                                                     // 0x94b3a4
 float g_94b3e0 = -0.05f; // 0x94b3e0
 float g_94b3e4 = 0.05f; // 0x94b3e4
-void* RwMalloc(unsigned size, int hint);                                   // 0x778660
+void* RwMalloc(size_t size, unsigned int hint);                             // 0x778660 (rw_api.h: RwUInt32 hint)
 void RwFree(void* p);                                                      // 0x778680
 
 // 0x6fc670

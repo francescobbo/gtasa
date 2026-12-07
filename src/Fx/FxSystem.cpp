@@ -68,8 +68,8 @@ int CFxFrustum::IsCollision(CFxSphere* s) {
 // 0x4b16f0
 CFxSystemBP::CFxSystemBP() { m_sphere = 0; }
 
-// 0x4b1720
-void* Func_4b1720(int a0) { return gFxManager.m_pool.GetMem(a0, 4); }
+// 0x4b1720 target: ??2CFxSystemBP@@SAPAXI@Z
+void* CFxSystemBP::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, 4); }
 
 // 0x4b1750
 int CFxSystemBP::Update(float dt) {

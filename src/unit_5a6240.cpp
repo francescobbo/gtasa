@@ -530,14 +530,14 @@ Furniture_c* FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char para
     if (param_2 < 0) {
         if (param_3 == 0xffffffff) {
             m_list.Func_4b03d0();
-            DraftCall_00853e0c();
+            rand();
             iVar0 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
             pvVar2 = m_list.GetAt((bool)(true), (int)(iVar0));
             return (Furniture_c*)pvVar2;
         }
         for (iVar1 = (Furniture_c*)m_list.head; iVar1 != 0; iVar1 = (Furniture_c*)iVar1->m_pair.next) {
         }
-        DraftCall_00853e0c();
+        rand();
         iVar3 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
         iVar4 = 0;
         for (iVar1 = (Furniture_c*)m_list.head; iVar1 != 0; iVar1 = (Furniture_c*)iVar1->m_pair.next) {

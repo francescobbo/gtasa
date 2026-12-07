@@ -36,6 +36,8 @@
 #include "events/EventClasses.h"
 #include "Vector.h"
 #include "Task.h"
+#include "unit_586ad0.h"
+#include "unit_623985.h"
 #include "Vehicle.h"
 #include "StaticObjects.h"
 #include "tasks/TaskComplexClasses.h"
@@ -545,15 +547,17 @@ char CRunningScript::ProcessCommands0To99(int command) {
     return -1;
 }
 
-void SetTimeOfDay(int hours, int minutes, int seconds);                     // 0x53b260
+void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260 (unit_516ff4.cpp)
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a, char b); // 0x4367a0
 extern CText gText;                                                     // 0x949960
 char gSubtitles; // 0xc3397c (menu: subtitles on)
-void PrintMessageNow(const char* t, int time, int a, int b);                // 0x6ccaa0
+// 0x6ccaa0 (unit_6cb669.cpp: PrintMessageNow(const char*, int, short, char)): declared with int arguments here, the
+// definition's prototype costs 0x46bcf0 bytes (register allocation, 32.0% -> 31.9%); link name differs
+void PrintMessageNow(const char* t, int time, int a, int b); // 0x6ccaa0
 extern float gTimeStep;                                                     // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y);                              // 0x5829f0
 extern tUsedObject gUsedObjects[395]; // 0xabc4e0
-CObject* CreateObject(int model);         // 0x5b9160
+CObject* CreateObject(int model, bool unused); // 0x5b9160 (Object.cpp; the callers push 0 as a 2nd argument)
 typedef CVector CVec_46e2;
 extern CText gText;                                                       // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
@@ -1108,7 +1112,6 @@ void SetSpecialCharDeletable(int slot);                     // 0x40c440
 void Func_74ec70(char a0);                                  // 0x74ec70
 void ResetGameLogicState(char keep);                        // 0x4441f0
 void Func_465150();                                         // 0x465150
-void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 void CleanUpThisVehicle(CVehicle* veh);                      // 0x48bba0
 void CleanUpThisPed(CPed* ped);                             // 0x48b840
 void ReleaseMissionObject(CObject* o);                         // 0x48bbe0
@@ -1120,7 +1123,6 @@ void RemoveScriptSearchLight(int h);                                    // 0x498
 void RemoveScriptCheckpoint(int h);                                    // 0x4990c0
 void Func_46ab90();                                         // 0x46ab90
 int GetPedTypeBit(int a0);                                  // 0x6251d0
-void Func_6253b0(int a, int b, int c);                      // 0x6253b0
 void Func_6253e0(int a, int b);                             // 0x6253e0
 char gFadeInAfterMission; // 0xabb8f7
 extern char g_9e2631;                       // 0x9e2631
@@ -1895,7 +1897,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 model = gUsedObjects[-model].nModelIndex;
             CBaseModelInfo* mi = gModelInfos[model];
             mi->m_nAlpha = 0xff;
-            CObject* obj = CreateObject(model);
+            CObject* obj = CreateObject(model, false);
             obj->m_objectType = !external && brainType == 0xff ? 2 : 6;
             float x = ScriptParamF(1), y = ScriptParamF(2), z = ScriptParamF(3);
             if (z <= -100.0)

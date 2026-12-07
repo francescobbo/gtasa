@@ -43,7 +43,6 @@ public:
     void Rotate(float x, float y, float z);                    // 0x5b16b0 rotated by the angles x, y, z (sin / cos of each) (gta-reversed, by behaviour)
     void RotateX(float a);                                      // 0x5b13f0 rotated by the angle a (sin / cos, multiplied in) (gta-reversed, by behaviour)
     void RotateZ(float a);                                          // 0x5b15d0 a rotation about another axis, likewise
-    void Func_4105d0(CMatrix* m);                                   // 0x4105d0 this = this * m (through a temporary)
     void ScaleRotation_45db80(float s);                             // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
     void ScaleXYZ(float x, float y, float z);                       // 0x5ba060 right, up, at: x, y, z scaled by the three factors (name from gta-reversed)
     void Reorthogonalise();                                          // 0x5b1920 (two sqrt: re-orthonormalises the rows) (gta-reversed, by behaviour)
@@ -52,7 +51,6 @@ public:
     CMatrix* Func_5b1e10(CMatrix* m);                               // 0x5b1e10 declaration only: the placeholder spelling of operator= that callers still use
     CMatrix& operator=(const CMatrix& m);                           // 0x5b1e10 the definition; the original declared it operator= (gta-reversed)
     CMatrix& operator*=(const CMatrix& m);                          // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)
-    void RotateByVector(CVector* v);                                   // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
     void CopyOnlyMatrix(CMatrix* m);                                   // 0x5b1230 copies the first 0x40 bytes (gta-reversed, by behaviour)
     void ForceUpVector(CVector v);                                    // 0x5b1ab0 (0x55ee80 passes (0, 0, 1)) (gta-reversed, by behaviour)
     void Func_5b22d0(float* q);                                     // 0x5b22d0 rotation rows from the quaternion q (x, y, z, w; src/Core/unit_5b0b80.cpp)

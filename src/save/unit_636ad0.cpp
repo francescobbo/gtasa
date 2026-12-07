@@ -15,8 +15,13 @@
 #include "DataGlobalsC.h"
 #include "GameTimeStamp.h"
 #include "SimpleVariablesSaveStructure.h"
+#include "unit_6cb669.h"
+#include "unit_734240.h"
+#include "unit_778f60.h"
+#include "unit_5483f0.h"
+#include "TheZones.h"
+#include "unit_5ead60.h"
 char gSaveSlotNames[8][0x104]; // 0xca3100
-void SetMainWindowText(int); // 0x779190
 void Func_779920(int);       // 0x779920
 void ShowMouseCursor(BOOL);  // 0x7793d0
 
@@ -56,9 +61,6 @@ bool FileSeek(FILE* f, int off, int origin);                                    
 int FileClose(FILE* f);                                                                   // 0x548970
 bool Func_5ecb70(int slot, const char* path);                                             // 0x5ecb70: check a save file
 extern CText gText;                                                                       // 0x949960
-void InsertNumbers(const char* fmt, int n, int a, int b, int c, int d, int e, void* out); // 0x6cb9c0: insert numbers
-char* Func_6cd280(const char* s);                                                         // 0x6cd280: GXT to ASCII
-void GxtStrcpy(const char* ascii, void* out);                                             // 0x735c40: ASCII to GXT
 extern char gSaveSlotDates[8][0x46];                                                      // 0xca2ed0
 
 // scans the eight save files: name (+4) and SYSTEMTIME (+0x11e) of each
@@ -95,7 +97,7 @@ void C_PcSave::PopulateSlotInfo() {
             static const char* const months[12] = {"MONTH1", "MONTH2", "MONTH3", "MONTH4", "MONTH5", "MONTH6",
                                                    "MONTH7", "MONTH8", "MONTH9", "MONTH10", "MONTH11", "MONTH12"};
             if (t->wMonth >= 1 && t->wMonth <= 12)
-                month = Func_6cd280(gText.Get(months[t->wMonth - 1]));
+                month = Func_6cd280((const unsigned char*)gText.Get(months[t->wMonth - 1]));
             char date[76];
             sprintf(date, "%02d %s %04d %02d:%02d:%02d", t->wDay, month, t->wYear, t->wHour, t->wMinute, t->wSecond);
             GxtStrcpy(date, gSaveSlotDates[slot]);
@@ -109,7 +111,7 @@ DWORD Func_637260() { return GetTimeMsPrecise(); }
 RwCamera* ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
 
 // 0x637270
-void Func_637270(int a0) { SetMainWindowText(a0); }
+void Func_637270(const char* a0) { SetMainWindowText(a0); }
 
 // 0x637290
 void Func_637290(RwCamera* cam) { ShowCameraRaster(cam); }
@@ -187,14 +189,12 @@ void LoadCollisionAroundCamera();                             // 0x410790
 void LoadSceneCollision(CVector* pos);                   // 0x40ff50
 void LoadScene_40fd60(float* pos);              // 0x40fd60
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-void Func_54c2f0(int a, int b);                 // 0x54c2f0
 void ProcessScripts();                          // 0x46ef30
 void Func_4a3260();                             // 0x4a3260
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);// 0x5bc1d0
 void Func_62e5a0();                             // 0x62e5a0
 void ReleasePedSlots();                             // 0x40c220
 void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
-void Func_585ee0(int off);                      // 0x585ee0
 void Func_56d0b0();                             // 0x56d0b0
 void EndGangWar(char);                         // 0x4493d0
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
@@ -218,7 +218,7 @@ void Func_636c70() {
     ReleasePedSlots();
     ClearSpecificZonesToTriggerGangWar();
     g_9e2631 = 0;
-    Func_585ee0(g_9e2630);
+    Func_585ee0((bool&)g_9e2630); // the flag is a bool here: passed as is (movzx, no test)
 }
 
 // 0x636d30
@@ -270,7 +270,6 @@ char* Func_636e10(int arg0) {
 void Func_636d30();         // 0x636d30
 void Func_5ec890(int slot); // 0x5ec890
 char* GetUserFilesDir();    // 0x778fa0
-char Func_5ece00(int);      // 0x5ece00 (the caller pushes one 0 arg; the definition in unit_5ead60.cpp takes none; its result is read as char)
 
 // 0x636e50
 // asm: pops 1 byte, runs the save, returns 0 when it succeeded, else 2 (matches menu caller, which treats it as bool)

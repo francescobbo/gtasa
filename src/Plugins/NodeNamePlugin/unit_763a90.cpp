@@ -72,7 +72,8 @@ int Func_763b80() {
 
 // the frame's node name (frame plugin at 0xd13c6c), 0 without the plugin
 // 0x763c00
-char* GetFrameNodeName(char* frame) { return gPlugin_d13c6c > 0 ? frame + gPlugin_d13c6c : 0; }
+const char* GetFrameNodeName(void* frame) { return gPlugin_d13c6c > 0 ? (const char*)frame + gPlugin_d13c6c : 0; }
+
 
 // set the frame's node name: copy up to 0x17 chars, always NUL-terminated at [0x17].
 // 0x763bd0

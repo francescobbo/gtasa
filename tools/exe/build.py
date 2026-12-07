@@ -815,6 +815,30 @@ def main():
         else:
             data_labels[name] = a
 
+    # every name our objects use and none defines, by what would have to define it (tools/linkcheck.py: the
+    # names a link without the original's code and data (the 64-bit port) cannot resolve)
+    with open(os.path.join(B, "libnames.txt"), "w") as f:  # names a library or import resolves (linkcheck --file)
+        f.write("".join(n + "\n" for n in sorted(undefined) if n in libsyms or n.startswith("__imp_") or n in iat_alias))
+    with open(os.path.join(B, "unresolved.tsv"), "w") as f:
+        for name in sorted(undefined):
+            if name in libsyms or name in pinned or name.startswith("__imp_") or name in iat_alias:
+                continue
+            a, _ = address_of(name)
+            if a is None:
+                kind = "code-noaddr" if name in nameonly_code else "data-noaddr"
+            elif orig.import_at(a):
+                continue
+            elif in_lib(a):
+                kind = "lib-code"
+            elif CRT[0] <= a < CRT[1]:
+                kind = "crt-code"
+            elif is_code(a):
+                kind = "code"
+            else:
+                kind = "data"
+            users = ",".join(sorted(os.path.basename(o) for o in undefined[name]))
+            f.write(f"{kind}\t{'' if a is None else hex(a)}\t{name}\t{users}\n")
+
     # our data symbols with a known original address: blob relocations to it go to ours
     our_data = {}
     for name in defined:
