@@ -194,11 +194,10 @@ Status of layer 3 (`rw/rw_pipeline.cpp`, both builds; step 4.3):
 - The test links the game units it runs (`src/render/unit_5f1820.cpp`, `RenderWare/D3DResourceSystem.cpp`,
   `Core/unit_5b0b80.cpp`, `VisibilityPlugins.cpp`); every other game symbol they reference is a stand-in
   (`tests/game_standins.cpp`, regenerate with `python3 -I port/macos/tests/standins.py <build> gta_rw_test`):
-  a function aborts with its name, a variable is zero bytes. `rw_test.cpp` defines the few the path needs:
-  `src/` declares but does not yet define `Func_5f49c0`, `Func_763c90` and `GetAtomicFlags` (0x766a00).
-- 64-bit: librw rounds each plugin slot to `sizeof(void*)`, so a 4-byte slot that holds one pointer works. Two
-  game plugins do not: the extra vertex colours (`0x253f2f9`: pointers at +0 and +4) and the clump visibility
-  data (a function pointer in an `int`).
+  a function aborts with its name, a variable is zero bytes. `rw_test.cpp` defines the few the path needs
+  (`CRGBA::CRGBA`, `CFx::GetFxQuality`: one-liners of units too large to link).
+- 64-bit: librw rounds each plugin slot to `sizeof(void*)`; the game's plugin data is typed (no pointer in a
+  4-byte field).
 
 ### Phase 3 notes
 

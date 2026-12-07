@@ -160,105 +160,99 @@ void standin_f74() __asm__("__Z11Func_762b10v");
 void standin_f74() { Missing("Func_762b10()"); }
 void standin_f75() __asm__("__Z11Func_762be0v");
 void standin_f75() { Missing("Func_762be0()"); }
-void standin_f76() __asm__("__Z11Func_767130v");
-void standin_f76() { Missing("Func_767130()"); }
-void standin_f77() __asm__("__Z29GetAnimHierarchyFromSkinClumpPv");
-void standin_f77() { Missing("GetAnimHierarchyFromSkinClump(void*)"); }
-void standin_f78() __asm__("__Z28GetExtraColours_5f2940_aliasP10RpGeometry");
-void standin_f78() { Missing("GetExtraColours_5f2940_alias(RpGeometry*)"); }
-void standin_f79() __asm__("__Z14GetFirstAtomicPv");
-void standin_f79() { Missing("GetFirstAtomic(void*)"); }
-void standin_f80() __asm__("__Z17GetInAnimFinishedP21CAnimBlendAssociationPv");
-void standin_f80() { Missing("GetInAnimFinished(CAnimBlendAssociation*, void*)"); }
-void standin_f81() __asm__("__Z15GetSurfaceEntryt");
-void standin_f81() { Missing("GetSurfaceEntry(unsigned short)"); }
-void standin_f82() __asm__("__Z20GetWeaponInfo_7771e0ic");
-void standin_f82() { Missing("GetWeaponInfo_7771e0(int, char)"); }
-void standin_f83() __asm__("__Z8LoadLineP7__sFILE");
-void standin_f83() { Missing("LoadLine(__sFILE*)"); }
-void standin_f84() __asm__("__Z7LoadTxdiPKc");
-void standin_f84() { Missing("LoadTxd(int, char const*)"); }
-void standin_f85() __asm__("__Z12MakeSpaceForj");
-void standin_f85() { Missing("MakeSpaceFor(unsigned int)"); }
-void standin_f86() __asm__("__Z26OpenLockedDoorAnimFinishedP21CAnimBlendAssociationPv");
-void standin_f86() { Missing("OpenLockedDoorAnimFinished(CAnimBlendAssociation*, void*)"); }
-void standin_f87() __asm__("__Z18PickUpAnimFinishedP21CAnimBlendAssociationPv");
-void standin_f87() { Missing("PickUpAnimFinished(CAnimBlendAssociation*, void*)"); }
-void standin_f88() __asm__("__Z13PopCurrentTxdv");
-void standin_f88() { Missing("PopCurrentTxd()"); }
-void standin_f89() __asm__("__Z14PushCurrentTxdv");
-void standin_f89() { Missing("PushCurrentTxd()"); }
-void standin_f90() __asm__("__Z13RemoveTxdSloti");
-void standin_f90() { Missing("RemoveTxdSlot(int)"); }
-void standin_f91() __asm__("__Z22RenderOneEntity_569290P7CEntity");
-void standin_f91() { Missing("RenderOneEntity_569290(CEntity*)"); }
-void standin_f92() __asm__("__Z15RwCameraDestroyP8RwCamera");
-void standin_f92() { Missing("RwCameraDestroy(RwCamera*)"); }
-void standin_f93() __asm__("__Z25RwCameraFrustumTestSpherePK8RwCameraPK8RwSphere");
-void standin_f93() { Missing("RwCameraFrustumTestSphere(RwCamera const*, RwSphere const*)"); }
-void standin_f94() __asm__("__Z27RwEngineGetCurrentVideoModev");
-void standin_f94() { Missing("RwEngineGetCurrentVideoMode()"); }
-void standin_f95() __asm__("__Z24RwEngineGetVideoModeInfoP11RwVideoModei");
-void standin_f95() { Missing("RwEngineGetVideoModeInfo(RwVideoMode*, int)"); }
-void standin_f96() __asm__("__Z6RwFreePv");
-void standin_f96() { Missing("RwFree(void*)"); }
-void standin_f97() __asm__("__Z32SetBuildingPipeline_5f3910_aliasP8RpAtomic");
-void standin_f97() { Missing("SetBuildingPipeline_5f3910_alias(RpAtomic*)"); }
-void standin_f98() __asm__("__Z13SetCurrentTxdi");
-void standin_f98() { Missing("SetCurrentTxd(int)"); }
-void standin_f99() __asm__("__Z28SetVcolPipeline_5f2c90_aliasP8RpAtomic");
-void standin_f99() { Missing("SetVcolPipeline_5f2c90_alias(RpAtomic*)"); }
-void standin_f100() __asm__("__Z10SetWorkDirPKc");
-void standin_f100() { Missing("SetWorkDir(char const*)"); }
-void standin_f101() __asm__("__Z19ShuffleAnimFinishedP21CAnimBlendAssociationPv");
-void standin_f101() { Missing("ShuffleAnimFinished(CAnimBlendAssociation*, void*)"); }
-void standin_f102() __asm__("__Z27SlowDragAnimFinished_66d250P21CAnimBlendAssociationPv");
-void standin_f102() { Missing("SlowDragAnimFinished_66d250(CAnimBlendAssociation*, void*)"); }
-void standin_f103() __asm__("__Z19TestClumpVisibilityi");
-void standin_f103() { Missing("TestClumpVisibility(int)"); }
-void standin_f104() __asm__("__Z13TestSphereBoxP7CSphereP4CBox");
-void standin_f104() { Missing("TestSphereBox(CSphere*, CBox*)"); }
-void standin_f105() __asm__("__Z17ThrowAnimFinishCBP21CAnimBlendAssociationPv");
-void standin_f105() { Missing("ThrowAnimFinishCB(CAnimBlendAssociation*, void*)"); }
-void standin_f106() __asm__("__Z15TransformPointsP7CVectoriP7CMatrixS0_");
-void standin_f106() { Missing("TransformPoints(CVector*, int, CMatrix*, CVector*)"); }
-void standin_f107() __asm__("__Z15TransformSimpleP7CVectorPK16CSimpleTransformPKS_");
-void standin_f107() { Missing("TransformSimple(CVector*, CSimpleTransform const*, CVector const*)"); }
-void standin_f108() __asm__("__Z18UseGunAnimFinishCBP21CAnimBlendAssociationPv");
-void standin_f108() { Missing("UseGunAnimFinishCB(CAnimBlendAssociation*, void*)"); }
-void standin_f109() __asm__("__Z15VehicleRenderCBv");
-void standin_f109() { Missing("VehicleRenderCB()"); }
-alignas(16) char standin_d110[0x10000] __asm__("_RwMatrixDestroy");  // RwMatrixDestroy
-alignas(16) char standin_d111[0x10000] __asm__("_gCamMat");  // gCamMat
-alignas(16) char standin_d112[0x10000] __asm__("_gCamMatrix2");  // gCamMatrix2
-alignas(16) char standin_d113[0x10000] __asm__("_gCamera");  // gCamera
-alignas(16) char standin_d114[0x10000] __asm__("_gClockHours");  // gClockHours
-alignas(16) char standin_d115[0x10000] __asm__("_gClockMinutes");  // gClockMinutes
-alignas(16) char standin_d116[0x10000] __asm__("_gClockSeconds");  // gClockSeconds
-alignas(16) char standin_d117[0x10000] __asm__("_gCurrArea");  // gCurrArea
-alignas(16) char standin_d118[0x10000] __asm__("_gEvictBigScale");  // gEvictBigScale
-alignas(16) char standin_d119[0x10000] __asm__("_gFx");  // gFx
-alignas(16) char standin_d120[0x10000] __asm__("_gModelC");  // gModelC
-alignas(16) char standin_d121[0x10000] __asm__("_gModelInfos");  // gModelInfos
-alignas(16) char standin_d122[0x10000] __asm__("_gPlayerInfos");  // gPlayerInfos
-alignas(16) char standin_d123[0x10000] __asm__("_gScanCode");  // gScanCode
-alignas(16) char standin_d124[0x10000] __asm__("_gScreenH");  // gScreenH
-alignas(16) char standin_d125[0x10000] __asm__("_gScreenW");  // gScreenW
-alignas(16) char standin_d126[0x10000] __asm__("_gSectors");  // gSectors
-alignas(16) char standin_d127[0x10000] __asm__("_gSinTable_c40ef0");  // gSinTable_c40ef0
-alignas(16) char standin_d128[0x10000] __asm__("_gStreamRange");  // gStreamRange
-alignas(16) char standin_d129[0x10000] __asm__("_gSurfaceInfos");  // gSurfaceInfos
-alignas(16) char standin_d130[0x10000] __asm__("_gTimeMs");  // gTimeMs
-alignas(16) char standin_d131[0x10000] __asm__("_gWind");  // gWind
-alignas(16) char standin_d132[0x10000] __asm__("_g_9456e8");  // g_9456e8
-alignas(16) char standin_d133[0x10000] __asm__("_g_bfc538");  // g_bfc538
-alignas(16) char standin_d134[0x10000] __asm__("_g_bfc53c");  // g_bfc53c
-alignas(16) char standin_d135[0x10000] __asm__("_g_bfcdb8");  // g_bfcdb8
-alignas(16) char standin_d136[0x10000] __asm__("_g_c44d20");  // g_c44d20
-void standin_f137() __asm__("__Z33_rpAtomicResyncInterpolatedSphereP8RpAtomic");
-void standin_f137() { Missing("_rpAtomicResyncInterpolatedSphere(RpAtomic*)"); }
-void standin_f138() __asm__("__Z19operator_delete_arrPv");
-void standin_f138() { Missing("operator_delete_arr(void*)"); }
-void standin_f139() __asm__("__Z19operator_new_8535aej");
-void standin_f139() { Missing("operator_new_8535ae(unsigned int)"); }
+void standin_f76() __asm__("__Z29GetAnimHierarchyFromSkinClumpPv");
+void standin_f76() { Missing("GetAnimHierarchyFromSkinClump(void*)"); }
+void standin_f77() __asm__("__Z28GetExtraColours_5f2940_aliasP10RpGeometry");
+void standin_f77() { Missing("GetExtraColours_5f2940_alias(RpGeometry*)"); }
+void standin_f78() __asm__("__Z14GetFirstAtomicPv");
+void standin_f78() { Missing("GetFirstAtomic(void*)"); }
+void standin_f79() __asm__("__Z17GetInAnimFinishedP21CAnimBlendAssociationPv");
+void standin_f79() { Missing("GetInAnimFinished(CAnimBlendAssociation*, void*)"); }
+void standin_f80() __asm__("__Z15GetSurfaceEntryt");
+void standin_f80() { Missing("GetSurfaceEntry(unsigned short)"); }
+void standin_f81() __asm__("__Z20GetWeaponInfo_7771e0ic");
+void standin_f81() { Missing("GetWeaponInfo_7771e0(int, char)"); }
+void standin_f82() __asm__("__Z8LoadLineP7__sFILE");
+void standin_f82() { Missing("LoadLine(__sFILE*)"); }
+void standin_f83() __asm__("__Z7LoadTxdiPKc");
+void standin_f83() { Missing("LoadTxd(int, char const*)"); }
+void standin_f84() __asm__("__Z12MakeSpaceForj");
+void standin_f84() { Missing("MakeSpaceFor(unsigned int)"); }
+void standin_f85() __asm__("__Z26OpenLockedDoorAnimFinishedP21CAnimBlendAssociationPv");
+void standin_f85() { Missing("OpenLockedDoorAnimFinished(CAnimBlendAssociation*, void*)"); }
+void standin_f86() __asm__("__Z18PickUpAnimFinishedP21CAnimBlendAssociationPv");
+void standin_f86() { Missing("PickUpAnimFinished(CAnimBlendAssociation*, void*)"); }
+void standin_f87() __asm__("__Z13PopCurrentTxdv");
+void standin_f87() { Missing("PopCurrentTxd()"); }
+void standin_f88() __asm__("__Z14PushCurrentTxdv");
+void standin_f88() { Missing("PushCurrentTxd()"); }
+void standin_f89() __asm__("__Z13RemoveTxdSloti");
+void standin_f89() { Missing("RemoveTxdSlot(int)"); }
+void standin_f90() __asm__("__Z22RenderOneEntity_569290P7CEntity");
+void standin_f90() { Missing("RenderOneEntity_569290(CEntity*)"); }
+void standin_f91() __asm__("__Z15RwCameraDestroyP8RwCamera");
+void standin_f91() { Missing("RwCameraDestroy(RwCamera*)"); }
+void standin_f92() __asm__("__Z25RwCameraFrustumTestSpherePK8RwCameraPK8RwSphere");
+void standin_f92() { Missing("RwCameraFrustumTestSphere(RwCamera const*, RwSphere const*)"); }
+void standin_f93() __asm__("__Z27RwEngineGetCurrentVideoModev");
+void standin_f93() { Missing("RwEngineGetCurrentVideoMode()"); }
+void standin_f94() __asm__("__Z24RwEngineGetVideoModeInfoP11RwVideoModei");
+void standin_f94() { Missing("RwEngineGetVideoModeInfo(RwVideoMode*, int)"); }
+void standin_f95() __asm__("__Z6RwFreePv");
+void standin_f95() { Missing("RwFree(void*)"); }
+void standin_f96() __asm__("__Z32SetBuildingPipeline_5f3910_aliasP8RpAtomic");
+void standin_f96() { Missing("SetBuildingPipeline_5f3910_alias(RpAtomic*)"); }
+void standin_f97() __asm__("__Z13SetCurrentTxdi");
+void standin_f97() { Missing("SetCurrentTxd(int)"); }
+void standin_f98() __asm__("__Z28SetVcolPipeline_5f2c90_aliasP8RpAtomic");
+void standin_f98() { Missing("SetVcolPipeline_5f2c90_alias(RpAtomic*)"); }
+void standin_f99() __asm__("__Z10SetWorkDirPKc");
+void standin_f99() { Missing("SetWorkDir(char const*)"); }
+void standin_f100() __asm__("__Z19ShuffleAnimFinishedP21CAnimBlendAssociationPv");
+void standin_f100() { Missing("ShuffleAnimFinished(CAnimBlendAssociation*, void*)"); }
+void standin_f101() __asm__("__Z27SlowDragAnimFinished_66d250P21CAnimBlendAssociationPv");
+void standin_f101() { Missing("SlowDragAnimFinished_66d250(CAnimBlendAssociation*, void*)"); }
+void standin_f102() __asm__("__Z13TestSphereBoxP7CSphereP4CBox");
+void standin_f102() { Missing("TestSphereBox(CSphere*, CBox*)"); }
+void standin_f103() __asm__("__Z17ThrowAnimFinishCBP21CAnimBlendAssociationPv");
+void standin_f103() { Missing("ThrowAnimFinishCB(CAnimBlendAssociation*, void*)"); }
+void standin_f104() __asm__("__Z15TransformPointsP7CVectoriP7CMatrixS0_");
+void standin_f104() { Missing("TransformPoints(CVector*, int, CMatrix*, CVector*)"); }
+void standin_f105() __asm__("__Z15TransformSimpleP7CVectorPK16CSimpleTransformPKS_");
+void standin_f105() { Missing("TransformSimple(CVector*, CSimpleTransform const*, CVector const*)"); }
+void standin_f106() __asm__("__Z18UseGunAnimFinishCBP21CAnimBlendAssociationPv");
+void standin_f106() { Missing("UseGunAnimFinishCB(CAnimBlendAssociation*, void*)"); }
+alignas(16) char standin_d107[0x10000] __asm__("_RwMatrixDestroy");  // RwMatrixDestroy
+alignas(16) char standin_d108[0x10000] __asm__("_gCamMat");  // gCamMat
+alignas(16) char standin_d109[0x10000] __asm__("_gCamMatrix2");  // gCamMatrix2
+alignas(16) char standin_d110[0x10000] __asm__("_gCamera");  // gCamera
+alignas(16) char standin_d111[0x10000] __asm__("_gClockHours");  // gClockHours
+alignas(16) char standin_d112[0x10000] __asm__("_gClockMinutes");  // gClockMinutes
+alignas(16) char standin_d113[0x10000] __asm__("_gClockSeconds");  // gClockSeconds
+alignas(16) char standin_d114[0x10000] __asm__("_gCurrArea");  // gCurrArea
+alignas(16) char standin_d115[0x10000] __asm__("_gEvictBigScale");  // gEvictBigScale
+alignas(16) char standin_d116[0x10000] __asm__("_gFx");  // gFx
+alignas(16) char standin_d117[0x10000] __asm__("_gModelC");  // gModelC
+alignas(16) char standin_d118[0x10000] __asm__("_gModelInfos");  // gModelInfos
+alignas(16) char standin_d119[0x10000] __asm__("_gPlayerInfos");  // gPlayerInfos
+alignas(16) char standin_d120[0x10000] __asm__("_gScanCode");  // gScanCode
+alignas(16) char standin_d121[0x10000] __asm__("_gScreenH");  // gScreenH
+alignas(16) char standin_d122[0x10000] __asm__("_gScreenW");  // gScreenW
+alignas(16) char standin_d123[0x10000] __asm__("_gSectors");  // gSectors
+alignas(16) char standin_d124[0x10000] __asm__("_gSinTable_c40ef0");  // gSinTable_c40ef0
+alignas(16) char standin_d125[0x10000] __asm__("_gStreamRange");  // gStreamRange
+alignas(16) char standin_d126[0x10000] __asm__("_gSurfaceInfos");  // gSurfaceInfos
+alignas(16) char standin_d127[0x10000] __asm__("_gTimeMs");  // gTimeMs
+alignas(16) char standin_d128[0x10000] __asm__("_gWind");  // gWind
+alignas(16) char standin_d129[0x10000] __asm__("_g_9456e8");  // g_9456e8
+alignas(16) char standin_d130[0x10000] __asm__("_g_bfc538");  // g_bfc538
+alignas(16) char standin_d131[0x10000] __asm__("_g_bfc53c");  // g_bfc53c
+alignas(16) char standin_d132[0x10000] __asm__("_g_bfcdb8");  // g_bfcdb8
+alignas(16) char standin_d133[0x10000] __asm__("_g_c44d20");  // g_c44d20
+void standin_f134() __asm__("__Z33_rpAtomicResyncInterpolatedSphereP8RpAtomic");
+void standin_f134() { Missing("_rpAtomicResyncInterpolatedSphere(RpAtomic*)"); }
+void standin_f135() __asm__("__Z19operator_delete_arrPv");
+void standin_f135() { Missing("operator_delete_arr(void*)"); }
+void standin_f136() __asm__("__Z19operator_new_8535aej");
+void standin_f136() { Missing("operator_new_8535ae(unsigned int)"); }
 }
