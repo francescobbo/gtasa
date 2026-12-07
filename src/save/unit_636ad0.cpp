@@ -43,7 +43,7 @@ void Func_636c50() {}
 bool Func_636de0() { return false; }
 
 // 0x636e00
-int Func_636e00(int a0) { return a0 * 4 + (intptr_t)gSaveSlotState; }
+int* Func_636e00(int a0) { return &gSaveSlotState[a0]; }
 
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
@@ -254,7 +254,7 @@ unsigned char Func_637230(unsigned char param_1, int param_2) {
     return (&gIndexedDraft_9463d0)[param_1];
 }
 
-int SaveSlotName(int);   // 0x5ec940
+char* SaveSlotName(int slot); // 0x5ec940
 
 // 0x636ad0
 void* Func_636ad0(int arg0) {
@@ -263,7 +263,7 @@ void* Func_636ad0(int arg0) {
 }
 
 // 0x636e10
-int Func_636e10(int arg0) {
+char* Func_636e10(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x5ec940.
     return SaveSlotName(arg0);
 }

@@ -185,7 +185,7 @@ CTask* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
                 off.x -= vp->x;
                 off.y -= vp->y;
                 off.z -= vp->z;
-                CCamMatrix inv; // not a plain CMatrix: that changes ControlSubTask's frame (0x94 vs 0x98)
+                CMatrix inv;
                 InvertMatrix(veh->m_matrix, &inv);
                 CVector local;
                 local.FromMultiply3x3(&inv, &off);

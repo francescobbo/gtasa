@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "IntArrayDraft.h"
 #include "ColPoint.h"
 #include "Maths.h"
@@ -479,7 +480,6 @@ __declspec(noinline) static float SphereDistObj_759db0(CEntity* e, CVector* p) {
 __declspec(noinline) static float SphereDistVeh_759ea0(CEntity* e, CVector* p) { return SphereDist_75(e, p); }
 
 extern int gScreenH;                      // 0xca3db4
-extern int gRtShadowIntensity;            // 0xc0f6e8
 void Sprite2dInitPerFrame();              // 0x756aa0
 // stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
@@ -559,7 +559,7 @@ bool RenderStencilShadows() {
     CRect r;
     r.left = 0.0f;
     r.top = 0.0f;
-    c.a = (unsigned char)((gRtShadowIntensity * c.a) >> 8);
+    c.a = (unsigned char)((gCurColours_c0f6a0.field_48_32 * c.a) >> 8);
     r.right = (float)gScreenW;
     r.bottom = (float)gScreenH;
     DrawRect(r, c);
@@ -1198,7 +1198,6 @@ int gSandHourTo_94d208 = 19; // 0x94d208
 float gSandIn_94d20c = 0.05f; // 0x94d20c
 float gSandOut_94d210 = 0.5f; // 0x94d210
 unsigned gLastMinute_94d7f0 = 0xffffffff; // 0x94d7f0
-int gHeat_c0f740; // 0xc0f740
 extern float gWindSpeeds_c0fc60[][3];              // 0xc0fc60 keep extern: 16 rows by the index mask 15 (TimeCycle.cpp:335), but row 15 is cut by gOldWeather_c0fd18 at 0xc0fd18 (184 bytes), so [16][3] would overlap it
 unsigned g_d0d0f4; // 0xd0d0f4 (static guards)
 CVector gStaticA_d0d0e8; // 0xd0d0e8
@@ -1724,9 +1723,9 @@ void UpdateWeather_75df20() {
 
     // heat haze from 0xc0f740 (percent), latched above 94 until it falls to 0
     g_d0d088 = 0.0f;
-    float heat = gHeat_c0f740 / 100.0;
-    if (gHeat_c0f740 == 0 || gHeat_c0f740 < 0x5f) {
-        if (gHeat_c0f740 == 0)
+    float heat = gCurColours_c0f6a0.field_a0_32 / 100.0;
+    if (gCurColours_c0f6a0.field_a0_32 == 0 || gCurColours_c0f6a0.field_a0_32 < 0x5f) {
+        if (gCurColours_c0f6a0.field_a0_32 == 0)
             g_d0d0fc = 0.0f;
         if (!g_d0d0f8) {
             if (g_d0d0fc < heat)

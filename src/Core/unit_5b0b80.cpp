@@ -113,7 +113,7 @@ AnimBlendCallback g_943410[45] = { // 0x943410 (45 entries: FindIndexIn943410 se
 // then owner +0x48, prev +0x4c, next +0x50) and the list object at 0xc01600: used head/tail at
 // +0x0/+0x54, a second list at +0xa8/+0xfc, free head/tail at +0x150/+0x1a4, the array at +0x1f8.
 // matrix links and their list: include/Placeable.h
-int RwMatrixDestroy(void* m); // 0x827260 (RenderWare): matrix destroy
+extern "C" int RwMatrixDestroy(void* m); // 0x827260 (RenderWare): matrix destroy
 
 extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // Euler angles in the rotation order coded by `order` (bit 0 frame, bit 1 repetition, bit 2 parity,
@@ -774,20 +774,9 @@ void CMatrix::AttachAndUpdateRwMatrix(RwMatrix* rw, bool owns) {
 
 // out =the inverse of m (through a local built by 0x5b1b70), returned by value
 // 0x5b2530
-CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
-    // raw storage, no dtor call (the original destroys it inline, no EH frame)
-    float raw[0x13];
-    CMatrix& t = *(CMatrix*)raw;
-    *(int*)&raw[0x12] = 0; // trailing 4 bytes of the original's 0x4c local
-    t.m_attached = 0;
-    t.m_ownsAttached = 0;
-    CMatrix* r = InvertMatrix(m, &t);
-    out->m_attached = 0;
-    out->m_ownsAttached = 0;
-    memcpy(out, r, sizeof(RwMatrix));
-    if (t.m_ownsAttached && t.m_attached)
-        RwMatrixDestroy(t.m_attached);
-    return out;
+CMatrix Func_5b2530(CMatrix* m) {
+    CMatrix t;
+    return *InvertMatrix(m, &t);
 }
 
 // a * b (b's rows and position through a), returned by value

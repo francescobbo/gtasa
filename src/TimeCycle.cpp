@@ -21,14 +21,6 @@ extern char g_bd6f3d; // 0xbd6f3d
 
 // Unit 0x578960-0x57a570 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
 extern float g_93f8ac; // 0x93f8ac
-float g_c0f6a4; // 0xc0f6a4
-float g_c0f6a8; // 0xc0f6a8
-float g_c0f6b8; // 0xc0f6b8
-float g_c0f6bc; // 0xc0f6bc
-float g_c0f6c0; // 0xc0f6c0
-float g_c0f6ac; // 0xc0f6ac
-float g_c0f6b0; // 0xc0f6b0
-float g_c0f6b4; // 0xc0f6b4
 float g_c0d054; // 0xc0d054
 int g_c0f694; // 0xc0f694
 
@@ -89,7 +81,7 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox** best, fl
     }
 }
 
-extern CColourSet gCurColours_c0f6a0; // 0xc0f6a0 keep extern: the class has a constructor, its initializer is not written yet
+CColourSet gCurColours_c0f6a0; // 0xc0f6a0 the current colours (no static initializer: CColourSet() is empty)
 extern char g_cdb1e6;                     // 0xcdb1e6
 extern char g_cdb1e7;                     // 0xcdb1e7
 bool PickupSpecialCoronaZone();           // 0x742760
@@ -142,28 +134,28 @@ void Func_578c80() {
 float Func_578d80() { return gCurColours_c0f6a0.m_fAmbientRed * g_93f8ac; }
 
 // 0x578da0
-float Func_578da0() { return g_c0f6a4 * g_93f8ac; }
+float Func_578da0() { return gCurColours_c0f6a0.m_fAmbientGreen * g_93f8ac; }
 
 // 0x578dc0
-float Func_578dc0() { return g_c0f6a8 * g_93f8ac; }
+float Func_578dc0() { return gCurColours_c0f6a0.m_fAmbientBlue * g_93f8ac; }
 
 // 0x578de0
-float Func_578de0() { return g_c0f6ac; }
+float Func_578de0() { return gCurColours_c0f6a0.m_fAmbientRed_Obj; }
 
 // 0x578df0
-float Func_578df0() { return g_c0f6b0; }
+float Func_578df0() { return gCurColours_c0f6a0.m_fAmbientGreen_Obj; }
 
 // 0x578e00
-float Func_578e00() { return g_c0f6b4; }
+float Func_578e00() { return gCurColours_c0f6a0.m_fAmbientBlue_Obj; }
 
 // 0x578e10
-float Func_578e10() { return g_c0f6b8 * g_93f8ac; }
+float Func_578e10() { return gCurColours_c0f6a0.field_18[0] * g_93f8ac; }
 
 // 0x578e30
-float Func_578e30() { return g_c0f6bc * g_93f8ac; }
+float Func_578e30() { return gCurColours_c0f6a0.field_18[1] * g_93f8ac; }
 
 // 0x578e50
-float Func_578e50() { return g_c0f6c0 * g_93f8ac; }
+float Func_578e50() { return gCurColours_c0f6a0.field_18[2] * g_93f8ac; }
 
 extern unsigned char gClockHours; // 0xbfd4c7
 extern unsigned char gClockMinutes; // 0xbfd4c6
@@ -304,23 +296,23 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     out->Interpolate(&oldMix, &newMix, wa, wb, false);
 
     float bright = (float)((1.0f / gLightMult + 3.0) * 0.25);
-    unsigned short a24 = (unsigned short)(int)(out->field_24 * bright);
-    out->field_24 = a24;
+    unsigned short a24 = (unsigned short)(int)(out->m_nSkyTopRed * bright);
+    out->m_nSkyTopRed = a24;
     unsigned short a26 = (unsigned short)(int)(out->m_nSkyTopGreen * bright);
     out->m_nSkyTopGreen = a26;
-    unsigned short a28 = (unsigned short)(int)(out->field_28 * bright);
-    out->field_28 = a28;
+    unsigned short a28 = (unsigned short)(int)(out->m_nSkyTopBlue * bright);
+    out->m_nSkyTopBlue = a28;
     unsigned short a2a = (unsigned short)(int)(out->m_nSkyBottomRed * bright);
     out->m_nSkyBottomRed = a2a;
-    unsigned short a2c = (unsigned short)(int)(out->field_2c * bright);
-    out->field_2c = a2c;
+    unsigned short a2c = (unsigned short)(int)(out->m_nSkyBottomGreen * bright);
+    out->m_nSkyBottomGreen = a2c;
     unsigned short a2e = (unsigned short)(int)(out->m_nSkyBottomBlue * bright);
     out->m_nSkyBottomBlue = a2e;
-    out->field_24 = a24 < 0xff ? a24 : 0xff;
+    out->m_nSkyTopRed = a24 < 0xff ? a24 : 0xff;
     out->m_nSkyTopGreen = a26 < 0xff ? a26 : 0xff;
-    out->field_28 = a28 < 0xff ? a28 : 0xff;
+    out->m_nSkyTopBlue = a28 < 0xff ? a28 : 0xff;
     out->m_nSkyBottomRed = a2a < 0xff ? a2a : 0xff;
-    out->field_2c = a2c < 0xff ? a2c : 0xff;
+    out->m_nSkyBottomGreen = a2c < 0xff ? a2c : 0xff;
     out->m_nSkyBottomBlue = a2e < 0xff ? a2e : 0xff;
     if (g_c0d060) {
         float f50 = out->m_fFarClip;
@@ -346,20 +338,20 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         int i = exHour * 23 + exType;
         // sic: the bytes are compared with -1 after zero extension, so every block below always runs
         if ((int)gTcTable_c0f188[i] != -1) {
-            out->field_24 = Mix16_578e(gTcTable_c0f188[i], s, out->field_24, inv);
+            out->m_nSkyTopRed = Mix16_578e(gTcTable_c0f188[i], s, out->m_nSkyTopRed, inv);
             out->m_nSkyTopGreen = Mix16_578e(gTcTable_c0f0d0[i], s, out->m_nSkyTopGreen, inv);
-            out->field_28 = Mix16_578e(gTcTable_c0f018[i], s, out->field_28, inv);
+            out->m_nSkyTopBlue = Mix16_578e(gTcTable_c0f018[i], s, out->m_nSkyTopBlue, inv);
         }
         if ((int)gTcTable_c0ef60[i] != -1) {
             out->m_nSkyBottomRed = Mix16_578e(gTcTable_c0ef60[i], s, out->m_nSkyBottomRed, inv);
-            out->field_2c = Mix16_578e(gTcTable_c0eea8[i], s, out->field_2c, inv);
+            out->m_nSkyBottomGreen = Mix16_578e(gTcTable_c0eea8[i], s, out->m_nSkyBottomGreen, inv);
             out->m_nSkyBottomBlue = Mix16_578e(gTcTable_c0edf0[i], s, out->m_nSkyBottomBlue, inv);
         }
         if ((int)gTcTable_c0dcb0[i] != -1) {
-            out->m_fWaterRed = (float)(out->m_fWaterRed * inv) + (float)(gTcTable_c0dcb0[i] * s);
-            out->m_fWaterGreen = (float)(gTcTable_c0dbf8[i] * s) + (float)(out->m_fWaterGreen * inv);
-            out->m_fWaterBlue = (float)(gTcTable_c0db40[i] * s) + (float)(inv * out->m_fWaterBlue);
-            out->m_fWaterAlpha = (float)(gTcTable_c0da88[i] * s) + (float)(out->m_fWaterAlpha * inv);
+            out->m_fWater[0] = (float)(out->m_fWater[0] * inv) + (float)(gTcTable_c0dcb0[i] * s);
+            out->m_fWater[1] = (float)(gTcTable_c0dbf8[i] * s) + (float)(out->m_fWater[1] * inv);
+            out->m_fWater[2] = (float)(gTcTable_c0db40[i] * s) + (float)(inv * out->m_fWater[2]);
+            out->m_fWater[3] = (float)(gTcTable_c0da88[i] * s) + (float)(out->m_fWater[3] * inv);
         }
         if ((int)gTcTable_c0f5d8[i] != -1) {
             out->m_fAmbientRed = (float)(gTcTable_c0f5d8[i] * s) + (float)(inv * out->m_fAmbientRed);
@@ -380,16 +372,16 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         if (fs != -1)
             out->m_fFogStart = (float)(fs * s) + (float)(out->m_fFogStart * inv);
         if ((int)gTcTable_c0d9d0[i] != -1) {
-            out->m_fPostFx1Red = (float)(gTcTable_c0d9d0[i] * s) + (float)(out->m_fPostFx1Red * inv);
-            out->m_fPostFx1Green = (float)(gTcTable_c0d918[i] * s) + (float)(out->m_fPostFx1Green * inv);
-            out->m_fPostFx1Blue = (float)(gTcTable_c0d860[i] * s) + (float)(out->m_fPostFx1Blue * inv);
-            out->m_fPostFx1Alpha = (float)(gTcTable_c0d7a8[i] * s) + (float)(inv * out->m_fPostFx1Alpha);
+            out->m_fPostFx[0] = (float)(gTcTable_c0d9d0[i] * s) + (float)(out->m_fPostFx[0] * inv);
+            out->m_fPostFx[1] = (float)(gTcTable_c0d918[i] * s) + (float)(out->m_fPostFx[1] * inv);
+            out->m_fPostFx[2] = (float)(gTcTable_c0d860[i] * s) + (float)(out->m_fPostFx[2] * inv);
+            out->m_fPostFx[3] = (float)(gTcTable_c0d7a8[i] * s) + (float)(inv * out->m_fPostFx[3]);
         }
         if ((int)gTcTable_c0d6f0[i] != -1) {
-            out->m_fPostFx2Red = (float)(inv * out->m_fPostFx2Red) + (float)(gTcTable_c0d6f0[i] * s);
-            out->m_fPostFx2Green = (float)(gTcTable_c0d638[i] * s) + (float)(out->m_fPostFx2Green * inv);
-            out->m_fPostFx2Blue = (float)(gTcTable_c0d580[i] * s) + (float)(out->m_fPostFx2Blue * inv);
-            out->m_fPostFx2Alpha = (float)(gTimeCyc[i] * s) + (float)(out->m_fPostFx2Alpha * inv);
+            out->m_fPostFx[4] = (float)(inv * out->m_fPostFx[4]) + (float)(gTcTable_c0d6f0[i] * s);
+            out->m_fPostFx[5] = (float)(gTcTable_c0d638[i] * s) + (float)(out->m_fPostFx[5] * inv);
+            out->m_fPostFx[6] = (float)(gTcTable_c0d580[i] * s) + (float)(out->m_fPostFx[6] * inv);
+            out->m_fPostFx[7] = (float)(gTimeCyc[i] * s) + (float)(out->m_fPostFx[7] * inv);
         }
     }
     if (lodBox) {
@@ -479,7 +471,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         float inv = one - gUnderWaterness;
         float a = b * inv;
         gFogCol[0] = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
-        gFogCol[1] = (unsigned char)(int)((float)(gCurColours_c0f6a0.field_2c * gUnderWaterness) + a);
+        gFogCol[1] = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomGreen * gUnderWaterness) + a);
         gFogCol[2] = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
     }
     out->field_18[0] = out->m_fAmbientRed;

@@ -1,4 +1,5 @@
 #include "PlayerInfo.h"
+#include "ColourSet_577.h"
 #include "Maths.h"
 #include "Common.h"
 #include <stdlib.h>
@@ -397,7 +398,6 @@ void CPhysical::ApplyMoveSpeed() {
 float Func_578e10();                                   // 0x578e10
 float Func_578e30();                                   // 0x578e30
 float Func_578e50();                                   // 0x578e50
-extern float gTcPostFx[8]; // 0xc0f718
 float g_940060_555 = 0.5f; // 0x940060
 // rotates the matrix by the turn speed (+0x50) times the time step (zeroed with flag 0x2000),
 // about the centre of mass (+0xa4) unless flags 0x60
@@ -905,8 +905,8 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
 // 0x555210
 void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool push) {
     CEntity* to = m_attachedTo;
-    CCamMatrix rot;
-    CCamMatrix m;
+    CMatrix rot;
+    CMatrix m;
     if (m_type == 2 && to && to->m_type == 2) {
         CColModel* col = (GetColModel());
         CColData* data = col->m_pColData;
@@ -963,7 +963,8 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     }
     if (!(m_physicalFlags & 4)) {
         CPhysical* p = (CPhysical*)m_attachedTo;
-        if (p->m_type > 1 && p->m_type < 5) {
+        unsigned char type = p->m_type; // a local only for the code order (0x555210 matches with it)
+        if (type > 1 && p->m_type < 5) {
             CVector* ms = (CVector*)m_moveSpeed;
             *ms = *(CVector*)p->m_moveSpeed;
             ms->x += v.x;
@@ -1027,9 +1028,9 @@ float CPhysical::GetLighting(bool interior) {
     float a = (float)((Func_578e50() + s) * 0.33333298563957214);
     l += a;
     if (!interior) {
-        float c1 = (float)((gTcPostFx[1] + gTcPostFx[0] + gTcPostFx[2]) / 765.0);
+        float c1 = (float)((gCurColours_c0f6a0.m_fPostFx[1] + gCurColours_c0f6a0.m_fPostFx[0] + gCurColours_c0f6a0.m_fPostFx[2]) / 765.0);
         float o = (g_940060_555 * c1 + (1.0f - g_940060_555)) * l;
-        float c2 = (float)((gTcPostFx[5] + gTcPostFx[4] + gTcPostFx[6]) / 765.0);
+        float c2 = (float)((gCurColours_c0f6a0.m_fPostFx[5] + gCurColours_c0f6a0.m_fPostFx[4] + gCurColours_c0f6a0.m_fPostFx[6]) / 765.0);
         l = g_940060_555 * c2 + o;
     }
     return l;
@@ -1756,8 +1757,8 @@ void CPhysical::UpdateAttachedPosition() {
     CPhysical* to = (CPhysical*)m_attachedTo;
     if (!to)
         return;
-    CCamMatrix newMat;
-    CCamMatrix rot;
+    CMatrix newMat;
+    CMatrix rot;
     if (!to->m_matrix) {
         to->AllocateMatrix();
         to->m_placement.UpdateMatrix(to->m_matrix);
@@ -3060,7 +3061,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 ((CObject*)e)->TakeDamage(maxB, cps, &cps->normal, this, 0x32);
                             else if (c >= 0x14) {
                                 // crushed (0x5b7ee0, 50) unless this vehicle is above the object's box
-                                CCamMatrix inv;
+                                CMatrix inv;
                                 CColModel* box = gModelInfos[e->m_modelIndex]->m_pColModel;
                                 float dx = box->m_vecMax.x - box->m_vecMin.x, dy = box->m_vecMax.y - box->m_vecMin.y, dz = box->m_vecMax.z - box->m_vecMin.z;
                                 CVector d = {dx, dy, dz};
@@ -3078,7 +3079,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             if (((CObject*)this)->m_damageEffect && 20.0f < maxB)
                                 ((CObject*)this)->TakeDamage(maxB, cps, &cps->normal, e, 0x32);
                             else if (((CVehicle*)e)->m_vehicleAudio.m_Sound.field_4_lo >= 0x14) { // sic: the vehicle's byte +0x144
-                                CCamMatrix inv;
+                                CMatrix inv;
                                 CColModel* box = gModelInfos[m_modelIndex]->m_pColModel;
                                 float dx = box->m_vecMax.x - box->m_vecMin.x, dy = box->m_vecMax.y - box->m_vecMin.y, dz = box->m_vecMax.z - box->m_vecMin.z;
                                 CVector d = {dx, dy, dz};
@@ -3378,7 +3379,7 @@ CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float
         memcpy(&m_attachQuatX, quat, 16); // the quaternion copied as raw bits
 
     } else {
-        CCamMatrix inv;
+        CMatrix inv;
         Invert(m, inv);
         static_cast<CMatrix&>(inv) = inv * *m_matrix;
 

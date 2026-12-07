@@ -99,7 +99,7 @@ void CParamBlock_5fa438::Func_5fa740(float a0) { field_14 = a0; }
 int Func_5fa770(int a0, int a1) { return GetWeaponInfo_7771e0(a0, a1)->m_nReqStatLevel; }
 
 // 0x5fa7c0
-int Func_5fa7c0(int a0) { return a0 * 52 + (intptr_t)gPedStats_c98f84; }
+CPedStat* Func_5fa7c0(int a0) { return &gPedStats_c98f84[a0]; }
 
 // 0x5fa820
 void CFlagParamBlock_5fa438::Func_5fa820(int a0) { field_8 = a0; }

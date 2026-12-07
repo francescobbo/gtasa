@@ -7,7 +7,7 @@ struct RwMatrix; // rw_min.h
 class CMatrix {
 public:
     void RotateByVector(const CVector* angles); // 0x552eb0
-    CMatrix() {}
+    CMatrix() { m_attached = 0; m_ownsAttached = 0; } // inline: guarded statics (ProcessColModels, Func_6a9c80) and locals (InterpolateFrame_45e1b0, Func_5b2530) clear +0x40/+0x44
     explicit CMatrix(float s) { Func_5b1320(s); }                   // inline: the uniform scale only (the static initializer 0x89ac70 at 0xc015b8; 0x55fc00 is another copy that also clears the attached rw matrix)
     CMatrix(RwMatrix* rw, bool owns);                                 // 0x5b2770 (attached = 0, then Attach)
     CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0)
@@ -90,14 +90,5 @@ inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v)
 inline CVector operator*(const CMatrix& m, const CVector& v) { return MultiplyMatrixWithVector(m, v); }
 CMatrix* InvertMatrix(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
 inline void Invert(const CMatrix& m, CMatrix& out) { InvertMatrix((CMatrix*)&m, &out); }
-CMatrix* Func_5b2530(CMatrix* out, CMatrix* m); // 0x5b2530 the inverse returned by value
+CMatrix Func_5b2530(CMatrix* m); // 0x5b2530 the inverse returned by value
 CMatrix operator*(const CMatrix& a, const CMatrix& b);      // 0x5b2590 the same function as the original declared it (gta-reversed: operator*)
-// A CMatrix whose ctor clears the attached rw matrix. Its copy and destructor are CMatrix's (0x5b2440, 0x5b1130):
-// the implicit ones of this class call them, so they are not declared here.
-// (The name is from its first use, the camera; the task units use it for locals too.)
-struct CCamMatrix : CMatrix {
-    CCamMatrix() {
-        m_attached = 0;
-        m_ownsAttached = 0;
-    }
-};

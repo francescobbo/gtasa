@@ -301,9 +301,9 @@ static inline float* PosOf_6b8810(CPlaceable* e) {
 // 0x6b9570
 // Nearest of the 5 entries in the pool at *(this + 0x10) + 0x7ac to `ped`, measured from ped's position.
 // `flag` == 0 also takes the current target (this+0xc) as the first candidate. Returns the chosen entry or 0.
-intptr_t CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
+CPed* CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
     float bestDist = 0.0f;
-    void* best = 0;
+    CPed* best = 0;
     CPed* cur = this->m_Criminal;
     if (flag == 0 && cur && 0.0f < cur->m_fHealth) {
         float* from = &((CPlaceable*)ped)->GetPosition()->x;
@@ -312,7 +312,7 @@ intptr_t CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
         float dy = at[1] - from[1];
         float dz = at[2] - from[2];
         bestDist = dz * dz + dy * dy + dx * dx;
-        best = (void*)cur;
+        best = cur;
     }
     void** pool = (void**)this->field_10->field_7ac;
     for (int i = 5; i != 0; --i, ++pool) {
@@ -324,9 +324,9 @@ intptr_t CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
         float dy = at[1] - from[1];
         float dz = at[2] - from[2];
         float d2 = dz * dz + dy * dy + dx * dx;
-        if (d2 < bestDist || bestDist == 0.0f) best = cand;
+        if (d2 < bestDist || bestDist == 0.0f) best = (CPed*)cand;
     }
-    return (intptr_t)best;
+    return best;
 }
 
 // 0x6b96c0
@@ -1261,6 +1261,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
     CPed* fVar2 = 0;
     char* t = 0;
     int iVar6 = 0, iVar7 = 0, idx = 0;
+    CPed* nearest;
     unsigned int uVar9 = 0;
     float fVar3 = 0.0f, f12 = 0.0f;
     bool bVar4 = false;
@@ -1305,7 +1306,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
         if (((intptr_t)this->m_Criminal) == 0 || this->m_Criminal->m_fHealth <= 0.0f) {
             iVar6 = owner->GetTaskType();
             if (iVar6 == 1000 ||
-                ((iVar6 = Func_6b9570(ped, 1)) != 0 && Func_6b96c0((CPed*)(intptr_t)iVar6)) ||
+                ((nearest = Func_6b9570(ped, 1)) != 0 && Func_6b96c0(nearest)) ||
                 owner->GetTaskType() == 700 || owner->GetTaskType() == 0x2bd)
                 goto LAB_006bceec;
             if (ped->m_pVehicle == 0) {

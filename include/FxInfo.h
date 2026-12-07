@@ -5,6 +5,7 @@
 #include "FxInterpInfo.h"
 #include "FxMemoryPool.h"
 #include "FxInfoBase.h"
+#include "Fx.h"
 #include "Vector.h"
 
 // GetValue (slot 2) arguments, as the three CFxInfoList processors pass them:
@@ -13,84 +14,9 @@
 //   dt    the frame time
 //   life  the particle's lifetime (the system blueprint's length +0xc for emission)
 //   flag  (emission: the system's +0x52 byte, EmRate then takes its plain rate * dt)
-// Out structs: placeholder names; fields named after the info class that writes them.
+// Out structs (CFxEmitterValues, CFxMovementValues, CFxRenderValues) and CFxInfoList: Fx.h.
 
-// emission (0x1000 infos), 0x68 bytes; defaults from 0x4ab5f0
-struct FxEmissionInfo {
-    float m_count;      // +0x00 EmRate: particles to emit this frame (default dt * 10)
-    float m_radius;     // +0x04 EmSize curve 0
-    CVector m_sizeMin;  // +0x08 EmSize curves 1, 3, 5
-    CVector m_sizeMax;  // +0x14 EmSize curves 2, 4, 6
-    float m_speed;      // +0x20 EmSpeed curve 0
-    float m_speedBias;  // +0x24 EmSpeed curve 1
-    CVector m_dir;      // +0x28 EmDir (default 0, 0, 1)
-    float m_angleMin;   // +0x34 EmAngle curve 0
-    float m_angleMax;   // +0x38 EmAngle curve 1
-    float m_life;       // +0x3c EmLife curve 0 (default 1)
-    float m_lifeBias;   // +0x40 EmLife curve 1
-    CVector m_pos;      // +0x44 EmPos
-    float m_rotMin;     // +0x50 EmRotation curve 0
-    float m_rotMax;     // +0x54 EmRotation curve 1
-    float m_weather[4]; // +0x58 EmWeather curves 0..3 (default 0, 2, 0, 2)
-};
-typedef char FxEmissionInfo_size_check[sizeof(FxEmissionInfo) == 0x68 || sizeof(void*) != 4 ? 1 : -1];
-
-// movement (0x2000 infos): the particle's position and velocity in and out
-struct FxMovementInfo {
-    CVector m_pos;       // +0x00 (Jitter adds to it, GroundCollide clamps z)
-    CVector m_vel;       // +0x0c (Force, Friction, AttractPt/Line, Wind, Noise, GroundCollide)
-    float m_rotSpeed[4]; // +0x18 RotSpeed curves 0..3 (cleared by 0x4ab6b0)
-    bool m_float;        // +0x28 a Float info is present
-    bool m_underwater;   // +0x29 an Underwater info is present
-    char pad_2a[2];
-};
-
-// render (0x4000/0x8000 infos), 0xa4 bytes; defaults from 0x4ab730
-struct FxRenderInfo {
-    unsigned char m_colour[4];    // +0x00 r g b a: Colour; ColourRange the minima (curves 0,2,4,6); ColourBright curves 0..3 (default ff ff ff ff)
-    unsigned char m_colourMax[3]; // +0x04 ColourRange maxima (curves 1,3,5)
-    unsigned char m_bright;       // +0x07 ColourBright curve 4
-    int m_colourMode;             // +0x08 0 plain, 1 range, 2 bright
-    float m_sizeX;                // +0x0c Size curve 0 (default 0.1)
-    float m_sizeY;                // +0x10 Size curve 1 (default 0.1)
-    float m_sizeXBias;            // +0x14 Size curve 2 when it has 4 curves, else 0
-    float m_sizeYBias;            // +0x18 Size curve 3 likewise
-    float m_rect[4];              // +0x1c SpriteRect curves 0..3 (default 0.5, -0.5, 0.5, -0.5)
-    int m_trailMode;              // +0x2c Trail: 1, or 2 when curve 1 > 0.1 (default 0)
-    float m_trail;                // +0x30 Trail curve 0
-    // +0x34..+0x37 and +0x78..+0x7b are 8-bit bitfields: the float -> frame / smoke conversions call
-    // _ftol2_sse and store al, which only an int bitfield gives (a char member inlines a fistp)
-    int m_animTex : 8;      // +0x34 AnimTexture present
-    int m_animFrame : 8;    // +0x35 AnimTexture curve 0 (int)
-    int m_heatHaze : 8;     // +0x36 HeatHaze present
-    int m_selfLit : 8;      // +0x37 SelfLit present
-    float m_flatMatrix[16]; // +0x38 Flat: RwMatrix right = curves 0..2, up 3..5, at 6..8 (RwMatrixUpdate'd)
-    int m_flat : 8;         // +0x78 Flat present
-    int m_hasDir : 8;       // +0x79 Dir present
-    int m_dirZero : 8;      // +0x7a Dir length < 0.001
-    int m_smoke : 8;        // +0x7b Smoke curve 0 (int; default 0xff)
-    CVector m_dir;          // +0x7c Dir curves 0..2
-    float m_smokeVals[7];   // +0x88 Smoke curves 1..7
-};
-typedef char FxRenderInfo_size_check[sizeof(FxRenderInfo) == 0xa4 || sizeof(void*) != 4 ? 1 : -1];
-
-// FxInfo_c (vtable 0x8a4180) and gFxMemoryPool (0xb126fc): FxInfoBase.h
-
-// the info list of an emitter blueprint (+0x2c in FxPrimBP_c)
-struct CFxInfoList {
-    ~CFxInfoList();                 // 0x4ab5e0 (empty)
-    FxInfo_c* CreateInfo(int type); // 0x4af040
-    // the emission infos (all before field_8 with type 0x1000): out reset first
-    void ProcessEmission(float time, float dt, float life, bool flag, FxEmissionInfo* out); // 0x4ab5f0
-    // the movement infos [field_8, field_9) with type 0x2000; out's pos/vel are in and out
-    void ProcessMovement(float time, float sysTime, float dt, float life, bool flag, FxMovementInfo* out); // 0x4ab6b0
-    // the render infos [field_9, m_num) with type 0x4000 or 0x8000: out reset first
-    void ProcessRender(float time, float sysTime, float dt, float life, bool flag, FxRenderInfo* out); // 0x4ab730
-    int m_num;                                                                                         // +0x0
-    FxInfo_c** m_infos;                                                                                // +0x4
-    signed char field_8;                                                                               // +0x8 first 0x2000 info
-    signed char field_9;                                                                               // +0x9 first 0x4000/0x8000 info
-};
+// FxInfo_c (vtable 0x8a4180): FxInfoBase.h; the effects memory pool (0xb126fc) is gFxManager.m_pool (Fx.h)
 
 class FxInfoEmRate_c : public FxInfo_c { // vtable 0x8a4380
 public:

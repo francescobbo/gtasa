@@ -25,7 +25,6 @@ void PopCurrentTxd();                                    // 0x765ce0
 void* RwTextureRead(const char* name, const char* mask); // 0x828300
 unsigned HashKeyUpper(const char* s);                    // 0x54d090
 
-extern CFxMemoryPool gFxMemoryPool; // 0xb126fc
 
 // 0x5d4d60
 bool CFxSystemBP::Load(char* name, FILE* f, int version) {
@@ -71,7 +70,7 @@ bool CFxSystemBP::Load(char* name, FILE* f, int version) {
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &n);
     m_numPrims = (signed char)n;
-    m_prims = (FxPrimBP_c**)gFxMemoryPool.GetMem(m_numPrims * 4, 4);
+    m_prims = (FxPrimBP_c**)gFxManager.m_pool.GetMem(m_numPrims * 4, 4);
     for (int i = 0; i < m_numPrims; i++) {
         Func_4b2950(f, line, 256);
         sscanf(line, "%s", word);
@@ -167,7 +166,7 @@ void CFxInfoList::Load(FILE* f, int version) {
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &m_num);
     *(short*)&field_8 = -1;
-    m_infos = (FxInfo_c**)gFxMemoryPool.GetMem(m_num * 4, 4);
+    m_infos = (FxInfo_c**)gFxManager.m_pool.GetMem(m_num * 4, 4);
     for (int i = 0; i < m_num; i++) {
         int flag = 1;
         Func_4b2950(f, line, 256);
@@ -221,8 +220,8 @@ void FxInterpInfoFloat_c::Load(FILE* f) {
         sscanf(line, "%s %d", word, &n);
         m_numKeys = (signed char)n;
         if (c == 0)
-            m_times = (short*)gFxMemoryPool.GetMem((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxMemoryPool.GetMem(m_numKeys * 4, 4);
+            m_times = (short*)gFxManager.m_pool.GetMem((signed char)n * 2, 2);
+        m_values[c] = (void*)gFxManager.m_pool.GetMem(m_numKeys * 4, 4);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -253,8 +252,8 @@ void FxInterpInfoU255_c::Load(FILE* f) {
         sscanf(line, "%s %d", word, &n);
         m_numKeys = (signed char)n;
         if (c == 0)
-            m_times = (short*)gFxMemoryPool.GetMem((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxMemoryPool.GetMem(m_numKeys * 2, 2);
+            m_times = (short*)gFxManager.m_pool.GetMem((signed char)n * 2, 2);
+        m_values[c] = (void*)gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -286,8 +285,8 @@ void FxInterpInfo32_c::Load(FILE* f) {
         sscanf(line, "%s %d", word, &n);
         m_numKeys = (signed char)n;
         if (c == 0)
-            m_times = (short*)gFxMemoryPool.GetMem((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxMemoryPool.GetMem(m_numKeys * 2, 2);
+            m_times = (short*)gFxManager.m_pool.GetMem((signed char)n * 2, 2);
+        m_values[c] = (void*)gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -319,8 +318,8 @@ void FxInterpInfo255_c::Load(FILE* f) {
         sscanf(line, "%s %d", word, &n);
         m_numKeys = (signed char)n;
         if (c == 0)
-            m_times = (short*)gFxMemoryPool.GetMem((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxMemoryPool.GetMem(m_numKeys * 2, 2);
+            m_times = (short*)gFxManager.m_pool.GetMem((signed char)n * 2, 2);
+        m_values[c] = (void*)gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -351,7 +350,7 @@ bool FxPrimBP_c::Func_5d6ba0(FILE* f, int version, char* textures) {
         m[6] == 0.0 && m[7] == 0.0 && m[8] == 1.0 && m[9] == 0.0 && m[10] == 0.0 && m[11] == 0.0) {
         m_matrix = 0;
     } else {
-        m_matrix = (short*)gFxMemoryPool.GetMem(0x18, 2);
+        m_matrix = (short*)gFxManager.m_pool.GetMem(0x18, 2);
         float* p = m;
         for (int i = 0; i < 12; i++)
             m_matrix[i] = (short)(int)(*p++ * 32767.0);

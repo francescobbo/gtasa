@@ -23,8 +23,7 @@ struct HeapBlockDesc {
     }
     // the data size of this block when next is the block after it (the inverse of After)
     unsigned SizeUntil(HeapBlockDesc* next) {
-        uintptr_t size = (uintptr_t)next - (uintptr_t)this - 0x10;
-        return size;
+        return (uintptr_t)next - (uintptr_t)this - 0x10; // a byte distance
     }
 };
 typedef char HeapBlockDesc_size_check[sizeof(HeapBlockDesc) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

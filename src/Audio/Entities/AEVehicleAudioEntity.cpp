@@ -3467,7 +3467,7 @@ void CAEVehicleAudioEntity::Service() {
 // +0x5a4; everything stops when the bit is clear
 // 0x50b3e0
 void CAEVehicleAudioEntity::ProcessDummySeaPlane(tVehicleAudioParams* params) {
-    CCamMatrix unused; // sic: an unused local matrix (its dtor runs)
+    CMatrix unused; // sic: an unused local matrix (its dtor runs)
     if (!(params->Vehicle->m_vehicleFlagBytes[0] & 0x10)) {
         for (short i = 0; i < 12; i++)
             CancelVehicleEngineSound(i);
@@ -3542,7 +3542,7 @@ static inline CVector* GetAircraftAudioPosition(CEntity* v) {
 // 0x50b510
 void CAEVehicleAudioEntity::ProcessGenericJet(bool on, tVehicleAudioParams* params, float rev, float gas, float brake, float extraVol,
                                               float speedMul) {
-    CCamMatrix cam;
+    CMatrix cam;
     if (!AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     float base1, base2, base3, vol4;
@@ -3839,7 +3839,7 @@ play:
 // (slots 2 / 4), the rev loop (3) and a distant drone (1) by the camera's distance; the sputter as 0x50d220
 // 0x508d40
 void CAEVehicleAudioEntity::ProcessPlayerProp(tVehicleAudioParams* params) {
-    CCamMatrix cam;
+    CMatrix cam;
     if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     CVehicle* v = params->Vehicle;
@@ -4007,7 +4007,7 @@ static float EaseEngineFrequency(float& cur, float speed) {
 // own gas / brake (+0x49c / +0x4a0), the sputter by height band only
 // 0x5093f0
 void CAEVehicleAudioEntity::ProcessAIProp(tVehicleAudioParams* params) {
-    CCamMatrix cam;
+    CMatrix cam;
     float pedal = 0.0f;
     if (!AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13) || !AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28))
         return;
@@ -4102,7 +4102,7 @@ static float GetVehicleDistanceFromCamera(CEntity* veh) {
 // drone (sfx 0) in slot 1 by the camera's distance
 // 0x509b30
 void CAEVehicleAudioEntity::ProcessDummyProp(tVehicleAudioParams* params) {
-    CCamMatrix unused; // sic: an unused local matrix (its dtor runs)
+    CMatrix unused; // sic: an unused local matrix (its dtor runs)
     if (m_DummyEngineBank == -1 || !IsEngineBankReady(this) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     CVehicle* v = params->Vehicle;
@@ -4146,7 +4146,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(tVehicleAudioParams* params) {
 // when low (+0x4c0 < 390) and eases faster at low rotor speed
 // 0x509fd0
 void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
-    CCamMatrix cam;
+    CMatrix cam;
     if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
@@ -4205,7 +4205,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
 // as 0x509fd0 without the pedals (an AI or remote helicopter)
 // 0x50a500
 void CAEVehicleAudioEntity::ProcessAIHeli(tVehicleAudioParams* params) {
-    CCamMatrix cam;
+    CMatrix cam;
     if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
@@ -4263,7 +4263,7 @@ void CAEVehicleAudioEntity::ProcessAIHeli(tVehicleAudioParams* params) {
 // loops and the distant drone as 0x50a500
 // 0x50a9e0
 void CAEVehicleAudioEntity::ProcessDummyHeli(tVehicleAudioParams* params) {
-    CCamMatrix cam;
+    CMatrix cam;
     if ((m_PlayerEngineBank == 0xc && !AEAudioHardware.IsSoundBankLoaded(0xd, 0x12)) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
@@ -4323,7 +4323,7 @@ drone:
 // back loops (slots 2 / 4) eased by the tilt and pedals, a rev loop (3) and the drone (1)
 // 0x50af40
 void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(tVehicleAudioParams* params) {
-    CCamMatrix cam;
+    CMatrix cam;
     float pedal = 0.0f;
     if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;

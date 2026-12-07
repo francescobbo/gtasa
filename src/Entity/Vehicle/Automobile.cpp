@@ -2,6 +2,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #define CEVENT_VEHDMGCOLL_INLINE // 0x6d5600 inlines the Collision event ctor/dtor
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "Maths.h"
 #include "Automobile.h"
 #include "rw_min.h"
@@ -2365,7 +2366,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, CVehicle* entity); // 0x73f180
-extern float g_c0f6e4;                                        // 0xc0f6e4
 extern float g_bfc538;                                        // 0xbfc538
 extern float g_d0d074;                                        // 0xd0d074
 extern short g_94a404;                                        // 0x94a404
@@ -2568,7 +2568,7 @@ void CAutomobile::PreRender() {
                 lp.z = lp.z + (float)(lm->at.z * 2.0);
                 AddLight(0, lp.x, lp.y, lp.z, 0.0f, 0.0f, 0.0f, 10.0f, (float)(lr / 200.0), (float)(lg / 200.0),
                          (float)(lb / 200.0), 0, 1, 0);
-                float br = (float)(g_c0f6e4 / 10.0);
+                float br = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0);
                 r1 = (unsigned char)(r1 * br);
                 unsigned char z1 = (unsigned char)(0.0f * br); // the first colour's green and blue
                 r2 = (unsigned char)(r2 * br);
@@ -2606,7 +2606,7 @@ void CAutomobile::PreRender() {
                 off.z = m_modelIndex == 0x1a4 ? 0.95f : 0.85f;
                 CVector p;
                 MultiplyMatrixWithVector(&p, m_matrix, &off);
-                unsigned char c = (unsigned char)(int)((float)(g_c0f6e4 / 10.0) * 100.0);
+                unsigned char c = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0) * 100.0);
                 float farClip = (float)(g_bfc538 * 150.0);
                 RegisterCorona((uintptr_t)this + 0x11, this, c, c, 0, 0xff, &off, 0.8f, farClip, 1, 0, 1, 0, 0, 0.0f, 0,
                                1.5f, 0, 15.0f, 0, 1);

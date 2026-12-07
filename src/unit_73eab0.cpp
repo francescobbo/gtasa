@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "ColPoint.h"
 #include "Maths.h"
 #include "Ped.h"
@@ -1375,7 +1376,6 @@ void Grain_742a50(int a, char refill) {
     RestoreRenderStates();
 }
 
-extern unsigned short gSkyBot[3];     // 0xc0f6ca (rgb)
 float gSpeedFxRadius_cdb214; // 0xcdb214
 float gSpeedFxAngle_cdb20c; // 0xcdb20c
 CVector* FindPlayerSpeed(int player); // 0x560d60
@@ -1402,7 +1402,7 @@ void Func_743490() {
         if (gSpeedFxRadius_cdb214 > 160.0f)
             gSpeedFxRadius_cdb214 = 160.0f;
     }
-    unsigned char r = (unsigned char)gSkyBot[0], g = (unsigned char)gSkyBot[1], b = (unsigned char)gSkyBot[2];
+    unsigned char r = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed, g = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen, b = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
     for (int i = 0; i < 10; i++) {
         float a = (float)((gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * PI / 180.0);
         float y = (float)(sin(a) * (float)(gSpeedFxRadius_cdb214 + hh * 0.5) + hh - h * 0.5);
@@ -1429,7 +1429,6 @@ float g_94d298 = 1.0f; // 0x94d298
 float gPfxCol1Scale_94d288 = 1.0f; // 0x94d288
 float gPfxCol2Scale_94d28c = 1.0f; // 0x94d28c
 char gPfxSpeedRing_cdb1f4; // 0xcdb1f4
-float gTcPostFx[8]; // 0xc0f718 colour 1 rgba, colour 2 rgba
 extern char g_cdb1e6;                      // 0xcdb1e6
 extern char g_cdb1e7;                      // 0xcdb1e7
 extern float g_93f8ac;                     // 0x93f8ac
@@ -1452,7 +1451,6 @@ int gInfraredGrain_94d1e4 = 64; // 0x94d1e4
 char g_cdb1f6; // 0xcdb1f6
 char gRadUseTc_cdb1fc; // 0xcdb1fc
 unsigned gRadLimitA_94d240 = 220; // 0x94d240
-unsigned gRadLimitTc_c0f73c; // 0xc0f73c
 int gRadArg2_94d238 = 2; // 0x94d238
 int gRadArg3_94d23c = 1; // 0x94d23c
 int gRadArg4_94d244 = 35; // 0x94d244
@@ -1527,8 +1525,8 @@ void RenderPostEffects() {
         Func_743490();
     unsigned char c1[4], c2[4];
     for (int i = 0; i < 4; i++) {
-        c1[i] = (unsigned char)(int)gTcPostFx[i];
-        c2[i] = (unsigned char)(int)gTcPostFx[4 + i];
+        c1[i] = (unsigned char)(int)gCurColours_c0f6a0.m_fPostFx[i];
+        c2[i] = (unsigned char)(int)gCurColours_c0f6a0.m_fPostFx[4 + i];
     }
     if (g_cdb1e6) {
         c1[0] = c1[1] = c1[2] = 0x40;
@@ -1618,7 +1616,7 @@ after:
         Grain_742a50(gInfraredGrain_94d1e4, 1);
     }
     if (g_cdb1f6 && !gPfxFade)
-        Radiosity_741220(gRadUseTc_cdb1fc ? gRadLimitA_94d240 : gRadLimitTc_c0f73c, gRadArg2_94d238, gRadArg3_94d23c,
+        Radiosity_741220(gRadUseTc_cdb1fc ? gRadLimitA_94d240 : gCurColours_c0f6a0.m_nHighLightMinIntensity, gRadArg2_94d238, gRadArg3_94d23c,
                          gRadArg4_94d244);
     if (g_cdb1ff || gRainGrainLevel_cdb248) {
         if ((float)gRainGrainLevel_cdb248 < g_d0d074 * 128.0)
@@ -3217,7 +3215,6 @@ void RenderFogEffect_73f370() {
 }
 
 bool Func_7587a0();                      // 0x7587a0
-short gPoleShadowStrength_c0f6ec; // 0xc0f6ec
 extern float gSunDirs[16][3];       // 0xc0fc58
 extern float gTc_c0d128[16];               // 0xc0d128
 extern float gTc_c0d0e8[16];               // 0xc0d0e8
@@ -3227,7 +3224,7 @@ extern float gTc_c0d0e8[16];               // 0xc0d0e8
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id) {
     if (Func_7587a0())
         return;
-    short s = gPoleShadowStrength_c0f6ec;
+    short s = gCurColours_c0f6a0.m_nPoleShadowStrength;
     if (!s)
         return;
     CMatrixLink* m = e->m_matrix;
@@ -3743,13 +3740,12 @@ void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float 
     d->realTime = realTime;
 }
 
-short gLightShadowIntensity_c0f6ea; // 0xc0f6ea
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // shadows of the player's car cast by this frame's shadow-generating point lights (not for the rc
 // bandit, bikes, bmx or type 5 vehicles)
 // 0x747730
 void StoreCarLightShadows() {
-    if (!gLightShadowIntensity_c0f6ea)
+    if (!gCurColours_c0f6a0.m_nLightShadowStrength)
         return;
     CVehicle* v = FindPlayerVehicle(-1, false);
     if (!v || v->m_modelIndex == 0x1b9 || v->Func_70b040() == 2)
@@ -3770,7 +3766,7 @@ void StoreCarLightShadows() {
         float len = d.Magnitude();
         if (!(len < l.range))
             continue;
-        int full = gLightShadowIntensity_c0f6ea * 5 / 8;
+        int full = gCurColours_c0f6a0.m_nLightShadowStrength * 5 / 8;
         unsigned short a;
         if (!(len < (float)(l.range * 0.5)))
             a = (unsigned short)(int)((1.0f - (len + len - l.range) / l.range) * full);
@@ -3939,15 +3935,14 @@ void RenderStoredShadows() {
 
 float gRtShadowRange2; // 0xcdb32c (squared)
 float gRtShadowFade_94d39c = 15.0f; // 0x94d39c
-int gRtShadowIntensity; // 0xc0f6e8 (int; read here as its low short)
 extern float g_bfc538;             // 0xbfc538
 
 // 0x74b5d0
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
-    if (Func_7587a0() || (short)gRtShadowIntensity == 0)
+    if (Func_7587a0() || (short)gCurColours_c0f6a0.field_48_32 == 0)
         return;
 
-    short intensity = (short)gRtShadowIntensity;
+    short intensity = (short)gCurColours_c0f6a0.field_48_32;
     CVector position = *vehicle->GetPosition();
     CVector displacement = position - *gCamera.GetPosition();
     float distanceSquared = displacement.x * displacement.x + displacement.y * displacement.y;
@@ -4030,7 +4025,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
             if (vehicle == playerVehicle)
                 height = 50.0f;
             if (kind != 2)
-                intensity = (short)gRtShadowIntensity;
+                intensity = (short)gCurColours_c0f6a0.field_48_32;
             break;
         case 4:
             length *= 1.5f;
@@ -4127,9 +4122,9 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
     const double halfRange = gRtShadowFade_94d39c * 0.5;
     short intensity;
     if (distance < halfRange)
-        intensity = (short)gRtShadowIntensity;
+        intensity = (short)gCurColours_c0f6a0.field_48_32;
     else
-        intensity = (short)(int)((1.0 - (distance - halfRange) / halfRange) * (short)gRtShadowIntensity);
+        intensity = (short)(int)((1.0 - (distance - halfRange) / halfRange) * (short)gCurColours_c0f6a0.field_48_32);
     const unsigned char color = (unsigned char)intensity;
     pos.x += offsetX;
     pos.y += offsetY;
@@ -4158,9 +4153,9 @@ void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, fl
     float half = (float)(gRtShadowFade_94d39c * 0.5);
     short in;
     if (d < half)
-        in = (short)gRtShadowIntensity;
+        in = (short)gCurColours_c0f6a0.field_48_32;
     else
-        in = (short)(int)((1.0f - (d - half) / half) * (short)gRtShadowIntensity);
+        in = (short)(int)((1.0f - (d - half) / half) * (short)gCurColours_c0f6a0.field_48_32);
     unsigned short i2 = (unsigned short)(int)(sh->field_5 / 100.0 * in);
     void* tex = sh->GetTexture();
     unsigned char black[4] = {0, 0, 0, 0xff};
@@ -4352,12 +4347,12 @@ void UpdatePermanentShadows() {
             gPermShadows_ce5b30[i].type = 5;
 }
 
-void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
+void PlaceMarkerSet(intptr_t id, short type, float* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
 // three red markers (type 1) at pos for id, sized 0.8, 0.9 and 1 times max(x0, -y1) (other arguments
 // unused)
 // 0x74c740
-void Func_74c740(int id, int type, int a, CVector* pos, float x0, float x1, float y0, float y1, int b) {
+void Func_74c740(intptr_t id, int type, int a, CVector* pos, float x0, float x1, float y0, float y1, int b) {
     float p[3] = {pos->x, pos->y, pos->z};
     float ny = -y1;
     float s = ny >= x0 ? ny : x0;

@@ -158,7 +158,7 @@ extern struct RxPipeline* g_c8fb80; // 0xc8fb80
 void Func_5f1890() { Func_5f4440(); }
 
 // 0x5f18a0
-void Func_5f18a0(RpAtomic* a0) { SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)a0); }
+void Func_5f18a0(RpAtomic* a0) { SetVehiclePipeline_5f61c0(a0); }
 
 // 0x5f18b0
 // returns whatever the callee left in eax (the original has no return of its own)
@@ -167,8 +167,8 @@ RpAtomic* SetVehiclePipelineCB_5f18b0(RpAtomic* atomic, void*) {
 }
 
 // 0x5f18d0
-int SetVehicleAtomicRender(int a0) {
-    RpClumpForAllAtomics((RpClump *)(intptr_t)a0, SetVehiclePipelineCB_5f18b0, 0);
+RpClump* SetVehicleAtomicRender(RpClump* a0) {
+    RpClumpForAllAtomics(a0, SetVehiclePipelineCB_5f18b0, 0);
     return a0;
 }
 

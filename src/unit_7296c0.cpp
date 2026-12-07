@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "ColPoint.h"
 #include "Entity.h"
 #include "RdataConsts.h"
@@ -770,7 +771,7 @@ void RenderBirds() {
         unsigned char* col = b->colours;
         if (!b->active)
             continue;
-        CCamMatrix m;
+        CMatrix m;
         m.SetTranslate(b->pos.x, b->pos.y, b->pos.z);
         unsigned period = (unsigned)b->wingPeriod;
         float size = b->size;
@@ -889,8 +890,6 @@ void RenderBirds() {
 
 float gWeatherA; // 0xd0d050
 unsigned char gFogCol[4]; // 0xc0f69c (r, g, b, a)
-extern unsigned short gSkyTop_c0f6c4[3]; // 0xc0f6c4 (rgb)
-extern unsigned short gSkyBot[3];        // 0xc0f6ca (rgb)
 void Func_74e580();                      // 0x74e580 renders the buffered triangles
 static inline void SkyVert_72c(float* out, CVector* cam, float fx, float fy, float fz) {
     out[0] = fx * 30.0f + cam->x;
@@ -953,9 +952,9 @@ void RenderSkyBackdrop() {
     if (!(gWeatherA < t))
         t = gWeatherA;
     float s = 1.0f - t;
-    unsigned char mr = (unsigned char)(int)(gFogCol[0] * s + gSkyBot[0] * t);
-    unsigned char mg = (unsigned char)(int)(gFogCol[1] * s + gSkyBot[1] * t);
-    unsigned char mb = (unsigned char)(int)(gFogCol[2] * s + gSkyBot[2] * t);
+    unsigned char mr = (unsigned char)(int)(gFogCol[0] * s + gCurColours_c0f6a0.m_nSkyBottomRed * t);
+    unsigned char mg = (unsigned char)(int)(gFogCol[1] * s + gCurColours_c0f6a0.m_nSkyBottomGreen * t);
+    unsigned char mb = (unsigned char)(int)(gFogCol[2] * s + gCurColours_c0f6a0.m_nSkyBottomBlue * t);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
@@ -972,10 +971,10 @@ void RenderSkyBackdrop() {
     float l0[3] = {f.x - R[0], f.y - R[1], 0.0f}, r0[3] = {f.x + R[0], f.y + R[1], 0.0f};
     float l1[3] = {f.x - R[0], f.y - R[1], -0.1f}, r1[3] = {f.x + R[0], f.y + R[1], -0.1f};
     float l3[3] = {f.x - R[0], f.y - R[1], -0.3f}, r3[3] = {f.x + R[0], f.y + R[1], -0.3f};
-    unsigned char tr = (unsigned char)gSkyTop_c0f6c4[0], tg = (unsigned char)gSkyTop_c0f6c4[1],
-                  tb = (unsigned char)gSkyTop_c0f6c4[2];
-    unsigned char br = (unsigned char)gSkyBot[0], bg = (unsigned char)gSkyBot[1],
-                  bb = (unsigned char)gSkyBot[2];
+    unsigned char tr = (unsigned char)gCurColours_c0f6a0.m_nSkyTopRed, tg = (unsigned char)gCurColours_c0f6a0.m_nSkyTopGreen,
+                  tb = (unsigned char)gCurColours_c0f6a0.m_nSkyTopBlue;
+    unsigned char br = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed, bg = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen,
+                  bb = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
     SkyQuad_72c(&cam, l5, r5, l0, r0, tr, tg, tb, br, bg, bb);
     SkyQuad_72c(&cam, l0, r0, l1, r1, br, bg, bb, br, bg, bb);
     SkyQuad_72c(&cam, l1, r1, l3, r3, br, bg, bb, mr, mg, mb);
@@ -1016,7 +1015,6 @@ float gLowCloudZ_94c068[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1
 unsigned char gRainbowR_94bfe8[6] = {30, 30, 30, 10, 0, 15}; // 0x94bfe8
 unsigned char gRainbowG_94bff0[6] = {0, 15, 30, 30}; // 0x94bff0
 unsigned char gRainbowB_94bff8[6] = {0, 0, 0, 10, 30, 30}; // 0x94bff8
-unsigned short gLowCloudCol_c0f6fc[3]; // 0xc0f6fc (rgb)
 float gLowCloudAngle_cca094; // 0xcca094
 short gLineIndices_94c418[2] = {0, 1}; // 0x94c418
 static inline CVector* CamPos_72b() {
@@ -1114,9 +1112,9 @@ clouds:
         float v = gWeatherA < gWeatherB ? gWeatherB : gWeatherA;
         float x = v < gWeatherC_d0d048 ? gWeatherC_d0d048 : v;
         float s = 1.0f - x;
-        unsigned char r = (unsigned char)(int)(s * gLowCloudCol_c0f6fc[0]);
-        unsigned char g = (unsigned char)(int)(gLowCloudCol_c0f6fc[1] * s);
-        unsigned char b = (unsigned char)(int)(gLowCloudCol_c0f6fc[2] * s);
+        unsigned char r = (unsigned char)(int)(s * gCurColours_c0f6a0.m_nLowCloudsRed);
+        unsigned char g = (unsigned char)(int)(gCurColours_c0f6a0.m_nLowCloudsGreen * s);
+        unsigned char b = (unsigned char)(int)(gCurColours_c0f6a0.m_nLowCloudsBlue * s);
         RwRenderStateSet(1, *(int*)*(void**)gCloudTex_cca0a8);
         CMatrixLink* m = gCamera.m_matrix;
         if (m) {
@@ -1288,8 +1286,6 @@ float gCloudTable_94c2c0[80] = {0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f,
 float gCloudBotX_94c498[30] = {100.0f, 50.0f, 156.0f, 123.0f, 232.0f, 12.0f, 76.0f, 203.0f, 164.0f, 120.0f, 64.0f, 164.0f, 94.0f, 195.0f, 125.0f, 71.0f, 243.0f, 123.0f, 176.0f, 65.0f, 132.0f, 54.0f, 94.0f, 12.0f, 234.0f, 167.0f, 165.0f, 200.0f, 100.0f, 40.0f}; // 0x94c498
 float gCloudBotY_94c420[30] = {54.0f, 105.0f, 203.0f, 65.0f, 213.0f, 154.0f, 169.0f, 54.0f, 76.0f, 10.0f, 119.0f, 204.0f, 176.0f, 154.0f, 132.0f, 190.0f, 200.0f, 37.0f, 193.0f, 154.0f, 71.0f, 111.0f, 234.0f, 12.0f, 195.0f, 165.0f, 104.0f, 94.0f, 23.0f, 222.0f}; // 0x94c420
 float gCloudScroll_ccdf74; // 0xccdf74
-unsigned short gLowCloudsCol_c0f702[3]; // 0xc0f702 (rgb)
-float gCloudAlpha_c0f738; // 0xc0f738
 // the flat cloud bottoms seen from below (camera above -90): 28 quads wrapped into a 512 grid around the
 // camera at heights between the bottom levels (raised as the camera climbs past 200), brighter at one
 // corner, fading with height above the camera and towards the grid edge; then 30 sprites wrapped into
@@ -1297,7 +1293,7 @@ float gCloudAlpha_c0f738; // 0xc0f738
 // (cf. re3 CClouds::RenderBottomFromHeight)
 // 0x72d710
 void RenderCloudBottoms() {
-    int r = gLowCloudsCol_c0f702[0], g = gLowCloudsCol_c0f702[1], b = gLowCloudsCol_c0f702[2];
+    int r = gCurColours_c0f6a0.m_nFluffyCloudsBottomRed, g = gCurColours_c0f6a0.m_nFluffyCloudsBottomGreen, b = gCurColours_c0f6a0.m_nFluffyCloudsBottomBlue;
     double rr = r + r + 20.0, gg = g * 1.5, bb = b * 1.5;
     int r2 = (int)(255.0 < rr ? 255.0 : rr);
     int g2 = (int)(255.0 < gg ? 255.0 : gg);
@@ -1319,7 +1315,7 @@ void RenderCloudBottoms() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)(5));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCloudMaskedTex));
-    int alpha = (int)gCloudAlpha_c0f738;
+    int alpha = (int)gCurColours_c0f6a0.m_fCloudAlpha;
     double range = (double)(hi - lo);
     if (alpha) {
         gNumTempIndices = 0;
@@ -1587,11 +1583,11 @@ void RenderLowFog() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCloudMaskedTex));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
-    unsigned r = gSkyBot[0] + 0x84;
+    unsigned r = gCurColours_c0f6a0.m_nSkyBottomRed + 0x84;
     if (r > 0xff) r = 0xff;
-    unsigned g = gSkyBot[1] + 0x84;
+    unsigned g = gCurColours_c0f6a0.m_nSkyBottomGreen + 0x84;
     if (g > 0xff) g = 0xff;
-    unsigned b = gSkyBot[2] + 0x84;
+    unsigned b = gCurColours_c0f6a0.m_nSkyBottomBlue + 0x84;
     if (b > 0xff) b = 0xff;
     int n = 0;
     CIm3DVertex* v = gTempVerts;
@@ -1742,8 +1738,8 @@ void RenderVolumetricClouds() {
         p.z = RandomFloat(-50.0f, 50.0f) + p.z;
         CreateClouds_72e1e0(&p);
     }
-    int grey = (gSkyBot[2] + gSkyBot[1] + gSkyBot[0] + gSkyTop_c0f6c4[2] + gSkyTop_c0f6c4[1] +
-                gSkyTop_c0f6c4[0]) /
+    int grey = (gCurColours_c0f6a0.m_nSkyBottomBlue + gCurColours_c0f6a0.m_nSkyBottomGreen + gCurColours_c0f6a0.m_nSkyBottomRed + gCurColours_c0f6a0.m_nSkyTopBlue + gCurColours_c0f6a0.m_nSkyTopGreen +
+                gCurColours_c0f6a0.m_nSkyTopRed) /
                    6 +
                0x40;
     if (grey > 0xff)
@@ -1845,10 +1841,9 @@ char gCoronaTexNames_94c510[10][0x1a] = {99, 111, 114, 111, 110, 97, 115, 116, 9
 char gCoronaTexMasks_94c618[10][0x1a] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99, 111, 114, 111, 110, 97, 114, 101, 102, 108, 101, 99, 116, 109}; // 0x94c618
 int gNumCoronas; // 0xccdfd0
 CRegisteredCorona gCoronas_ccdfd8[64]; // 0xccdfd8
-float gSunSize_c0f6dc; // 0xc0f6dc
 // 0x72f390
 float Func_72f390() {
-    return gSunSize_c0f6dc / 10.0;
+    return gCurColours_c0f6a0.m_fSunSize / 10.0;
 }
 
 // corona textures from the particle dictionary; every corona slot free
@@ -2326,9 +2321,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
 }
 
 float gSunDirs[16][3]; // 0xc0fc58 (sun direction per time-cycle index)
-unsigned short gSunCore_c0f6d0[3]; // 0xc0f6d0 (rgb)
-short gSunCorona_c0f6d6[3]; // 0xc0f6d6 (rgb)
-extern float gSunSize_c0f6dc;                                                                       // 0xc0f6dc
 float gSunScreenX_ccdfc0; // 0xccdfc0
 float gSunScreenY_ccdfc4; // 0xccdfc4
 bool Func_54c250();                                                                                 // 0x54c250
@@ -2347,14 +2339,14 @@ void Func_731140() {
     if (!Func_54c250())
         return;
     if (-0.1 < gSunDirs[gTimeCycleIndex][2]) {
-        float size = (float)(gSunSize_c0f6dc / 10.0 * 27.334999084472656);
-        RegisterCorona_730ca0(1, 0, (unsigned char)gSunCore_c0f6d0[0], (unsigned char)gSunCore_c0f6d0[1],
-                              (unsigned char)gSunCore_c0f6d0[2], 0xff, &p, size, 999999.9f, gCoronaTextures[0], 0, 0,
+        float size = (float)(gCurColours_c0f6a0.m_fSunSize / 10.0 * 27.334999084472656);
+        RegisterCorona_730ca0(1, 0, (unsigned char)gCurColours_c0f6a0.m_nSunCoreRed, (unsigned char)gCurColours_c0f6a0.m_nSunCoreGreen,
+                              (unsigned char)gCurColours_c0f6a0.m_nSunCoreBlue, 0xff, &p, size, 999999.9f, gCoronaTextures[0], 0, 0,
                               0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
         if (0.0f < gSunDirs[gTimeCycleIndex][2] && gCurrArea == 0) {
-            size = (float)(gSunSize_c0f6dc / 10.0 * 60.0);
-            RegisterCorona_730ca0(2, 0, (unsigned char)gSunCorona_c0f6d6[0], (unsigned char)gSunCorona_c0f6d6[1],
-                                  (unsigned char)gSunCorona_c0f6d6[2], 0xff, &p, size, 999999.9f, gCoronaTextures[0],
+            size = (float)(gCurColours_c0f6a0.m_fSunSize / 10.0 * 60.0);
+            RegisterCorona_730ca0(2, 0, (unsigned char)gCurColours_c0f6a0.m_nSunCoronaRed, (unsigned char)gCurColours_c0f6a0.m_nSunCoronaGreen,
+                                  (unsigned char)gCurColours_c0f6a0.m_nSunCoronaBlue, 0xff, &p, size, 999999.9f, gCoronaTextures[0],
                                   1, 0, 1, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
         }
     }
@@ -2374,7 +2366,6 @@ unsigned short gLightKeys_94cbf4[8] = {0, 27034, 43861, 52326, 64495, 38437, 219
 extern float gSunGlare;                     // 0xd0d030
 extern float g_d0d058;                      // 0xd0d058
 extern float g_d0d074;                      // 0xd0d074
-extern float g_c0f6e4;                      // 0xc0f6e4
 bool IsPlayerInSpecialArea();               // 0x4449a0
 unsigned char Func_41cae0();            // 0x41cae0 (returns false)
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
@@ -2497,9 +2488,9 @@ void RenderSunReflection() {
     f = FadeByCameraDist_730510(2372.0f, -1854.0f, 0.0f, 350.0f) * f;
     f = FadeByCameraDist_730510(-1633.0f, 106.0f, 0.0f, 250.0f) * f;
     f = (float)(f * 0.25);
-    unsigned char r = (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[0] + (unsigned short)gSunCorona_c0f6d6[0]) * f);
-    unsigned char g = (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[1] + (unsigned short)gSunCorona_c0f6d6[1]) * f);
-    unsigned char b = (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[2] + (unsigned short)gSunCorona_c0f6d6[2]));
+    unsigned char r = (unsigned char)(int)(((unsigned short)gCurColours_c0f6a0.m_nSunCoreRed + (unsigned short)gCurColours_c0f6a0.m_nSunCoronaRed) * f);
+    unsigned char g = (unsigned char)(int)(((unsigned short)gCurColours_c0f6a0.m_nSunCoreGreen + (unsigned short)gCurColours_c0f6a0.m_nSunCoronaGreen) * f);
+    unsigned char b = (unsigned char)(int)(f * ((unsigned short)gCurColours_c0f6a0.m_nSunCoreBlue + (unsigned short)gCurColours_c0f6a0.m_nSunCoronaBlue));
     CVector* cp = CamPos_72b();
     float px = (float)(sun[0] * 40.0) + cp->x;
     float py = cp->y + (float)(sun[1] * 40.0);
@@ -2650,9 +2641,9 @@ void CEntity::ProcessLightsForEntity() {
                     pos.y = tc.y + pos.y;
                     pos.z = tc.z + pos.z;
                     RegisterCorona(((uintptr_t)eb + u + 0x21), 0,
-                                   (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[0] + 0x1fe) / 3.0),
-                                   (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[1] + 0x1fe) * f / 3.0),
-                                   (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[2] + 0x1fe) / 3.0),
+                                   (unsigned char)(int)(f * ((unsigned short)gCurColours_c0f6a0.m_nSunCoreRed + 0x1fe) / 3.0),
+                                   (unsigned char)(int)(((unsigned short)gCurColours_c0f6a0.m_nSunCoreGreen + 0x1fe) * f / 3.0),
+                                   (unsigned char)(int)(f * ((unsigned short)gCurColours_c0f6a0.m_nSunCoreBlue + 0x1fe) / 3.0),
                                    0xff, &pos, (float)(sqrtf(dist) * (gSunGlare * 0.5)), 120.0f, 0, 0, 0,
                                    0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
                 }
@@ -2813,7 +2804,7 @@ void CEntity::ProcessLightsForEntity() {
                 intensity = (float)(intensity * 1.9);
                 sizeMul = 2.0f;
             }
-            float lm = (float)(g_c0f6e4 / 10.0);
+            float lm = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0);
             intensity = lm * intensity;
             RegisterCorona_730ca0(((uintptr_t)eb + u), 0, (unsigned char)(int)(fx->r * intensity),
                                   (unsigned char)(int)(fx->g * intensity), (unsigned char)(int)(intensity * fx->b),

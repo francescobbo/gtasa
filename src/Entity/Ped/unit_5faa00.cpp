@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "Maths.h"
 #include <math.h>
 #include "RdataConsts.h"
@@ -28,7 +29,6 @@
 #include "rw_api.h"
 #include "RpAtomic.h"
 #include "KeyFrameTrans.h"
-float g_c0f744; // 0xc0f744
 void InitPedRelations();        // 0x6258b0
 void InitInteriorAnimOffsets(); // 0x675fc0
 
@@ -59,13 +59,13 @@ bool CEventSoundQuiet::CanBeInterruptedBySameEvent() { return true; }
 int CEventSoundQuiet::GetEventPriority() { return 8; }
 
 // 0x5fab30
-float Func_5fab30() { return g_c0f744 * 255.0 * 0.00390625; }
+float Func_5fab30() { return gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625; }
 
 // 0x5fab50
-float Func_5fab50() { return g_c0f744 * 255.0 * 0.00390625; }
+float Func_5fab50() { return gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625; }
 
 // 0x5fab70
-float Func_5fab70() { return (float)(g_c0f744 * 255.0 * 0.00390625); }
+float Func_5fab70() { return (float)(gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625); }
 
 // 0x5fabf0
 void CPed::Func_5fabf0(float a0) { m_vecTurnSpeed.y = a0; }
@@ -319,19 +319,13 @@ void Func_5fb660(RwObject* clump) {
     memcpy(tw, BoneMatrix_5fb(hier, 0x20), 0x40);
     CMatrix a(tw, false);
     CMatrix ref(BoneMatrix_5fb(hier, 0x1f), false);
-    CMatrix refInv;
-    Func_5b2530(&refInv, &ref);
+    CMatrix refInv = Func_5b2530(&ref);
     TwistPass_5fb(a, ref, refInv);
     tw = BoneMatrix_5fb(hier, 0x12d);
     memcpy(tw, BoneMatrix_5fb(hier, 0x16), 0x40);
     a.Attach(tw, false);
     ref.Attach(BoneMatrix_5fb(hier, 0x15), false);
-    {
-        CMatrix t;
-        Func_5b2530(&t, &ref);
-        refInv.Func_5b1e10(&t);
-        t.~CMatrix();
-    }
+    refInv = Func_5b2530(&ref);
     TwistPass_5fb(a, ref, refInv);
     refInv.~CMatrix();
     ref.~CMatrix();
@@ -605,12 +599,12 @@ int GetAnimHierarchy(int);              // 0x4dbc50
 int GetNextAnim(int);              // 0x4e09e0
 
 // 0x5fb9c0
-void Func_5fb9c0(RwObject* param_1, unsigned int param_2) {
+void Func_5fb9c0(RwObject* param_1, const char* param_2) {
     int iVar1;
     CAnimBlock* pbVar2;
     CAnimBlendAssociation* iVar3;
 
-    pbVar2 = CAnimManager::GetAnimationBlock((const char*)(intptr_t)param_2);
+    pbVar2 = CAnimManager::GetAnimationBlock(param_2);
     for (iVar3 = (CAnimBlendAssociation*)GetAnimHierarchy(param_1); iVar3 != 0; iVar3 = GetNextAnim(iVar3)) {
         iVar1 = (int)(iVar3->hier - gAnimations);
         if ((pbVar2->firstAnimIdx <= iVar1) &&

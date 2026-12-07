@@ -18,18 +18,20 @@ public:
     float field_74;                                                      // +0x74
 };
 typedef char CClothes_size_check[sizeof(CClothes) == 0x78 || sizeof(void*) != 4 ? 1 : -1];
-// the texture keys and the two body stats of the clothes at 0xc4a2d0: the same layout as CClothes from +0x28 on (field_0[10..27], field_70, field_74),
-// zeroed by the static initializer 0x89b6c0 (the model keys in front of it, 0xc4a2a8..0xc4a2d0, are not)
-struct CClothesTextureKeys {
-    CClothesTextureKeys() {
-        for (int i = 0; i < 18; i++)
+// The player's previous clothes description at 0xc4a2a8 (0x5bc1c0 passes it to 0x5bc0e0 as the old one, then
+// copies the new one over it): CClothes' 0x78-byte layout, but not a CClothes: its static initializer 0x89b6c0
+// clears only the texture keys and the two stats (an inline ctor; the model keys keep .bss's zeros), where
+// CClothes() (0x5bbeb0) clears all 28 keys through Init. Name ours.
+struct CClothesPrev {
+    CClothesPrev() {
+        for (int i = 10; i < 28; i++)
             keys[i] = 0;
         fat = 0.0f;
         muscle = 0.0f;
     }
-    int keys[18];  // +0x0
-    float fat;     // +0x48
-    float muscle;  // +0x4c
+    int keys[28]; // +0x0 model keys [0, 10), texture keys [10, 28) (CClothes::field_0)
+    float fat;    // +0x70 (CClothes::field_70)
+    float muscle; // +0x74 (CClothes::field_74)
 };
-typedef char CClothesTextureKeys_size_check[sizeof(CClothesTextureKeys) == 0x50 || sizeof(void*) != 4 ? 1 : -1];
-extern CClothesTextureKeys gClothesSlots_c4a2d0; // 0xc4a2d0 (overlaps CClothes gClothesModels_c4a2a8 from its field_0[10] on)
+typedef char CClothesPrev_size_check[sizeof(CClothesPrev) == 0x78 || sizeof(void*) != 4 ? 1 : -1];
+extern CClothesPrev gClothesModels_c4a2a8; // 0xc4a2a8

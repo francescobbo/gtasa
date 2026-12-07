@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "Maths.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "ColModel.h"
@@ -1763,7 +1764,6 @@ float RandomFloat(float lo, float hi);                                          
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
 extern char gFlag_c0fd7d;                                                            // 0xc0fd7d
 extern float gTimeStep;                                                              // 0xc0fd50
-extern int gRtShadowIntensity;                                                       // 0xc0f6e8 (the original tests its low word)
 extern float gRtShadowRange2;                                                        // 0xcdb32c
 extern float gTc_c0d068[16];                                                           // 0xc0d068
 extern float gTc_c0d0a8[16];                                                           // 0xc0d0a8
@@ -1826,7 +1826,7 @@ void CPed::DoPreRender() {
             RwMatrixRotate(f + 0x10, &gAxisX, a, 1);
         }
     }
-    if ((m_flags & 0x80) && (short)gRtShadowIntensity) {
+    if ((m_flags & 0x80) && (short)gCurColours_c0f6a0.field_48_32) {
         char task2bd = 0, inCarTask = 0;
         CTask* t2bd = 0;
         CTaskManager* tm = &m_intelligence->m_TaskMgr;

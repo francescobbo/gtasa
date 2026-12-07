@@ -330,12 +330,12 @@ public:
     unsigned char field_970; // +0x970 the mirror flag (0x517c50 stores its bool argument; when set, +0xadc and +0xa94 are used)
     unsigned char m_bResetOldMatrix; // +0x971 (gta-reversed, by use)
     char pad_972[2];
-    CCamMatrix field_974; // +0x974 (the placeable's matrix; written each frame by 0x5397c0)
-    CCamMatrix field_9bc; // +0x9bc (six separate members: the ctors are unrolled)
-    CCamMatrix m_mViewMatrix; // +0xa04 (attached to the rw camera's frame, 0x518880) (gta-reversed, by use)
-    CCamMatrix field_a4c; // +0xa4c the inverse of +0x974 (0x521f00)
-    CCamMatrix field_a94; // +0xa94
-    CCamMatrix field_adc; // +0xadc
+    CMatrix field_974; // +0x974 (the placeable's matrix; written each frame by 0x5397c0)
+    CMatrix field_9bc; // +0x9bc (six separate members: the ctors are unrolled)
+    CMatrix m_mViewMatrix; // +0xa04 (attached to the rw camera's frame, 0x518880) (gta-reversed, by use)
+    CMatrix field_a4c; // +0xa4c the inverse of +0x974 (0x521f00)
+    CMatrix field_a94; // +0xa94
+    CMatrix field_adc; // +0xadc
     CVector m_avecFrustumNormals[4]; // +0xb24 gta-reversed (paired by offset: then the world normals +0xb54, mirror +0xb84, offsets +0xbb4 / +0xbc4, as 0x521d00 lays them out)
     CVector field_b54[4]; // +0xb54 the frustum normals in world space (0x521d00)
     CVector field_b84[4]; // +0xb84 the same, the mirror (second) set
@@ -432,7 +432,7 @@ struct CCamShakeEntry_94 {
     CVector field_18;                        // +0x18 random push range (x, y, z: +0x18, +0x1c, +0x20)
     float field_24, field_28, field_2c;      // +0x24 angular speed
     CVector field_30;                        // +0x30 damping (x, y, z: +0x30, +0x34, +0x38)
-    CCamMatrix field_3c;                     // +0x3c the shake rotation (0x51a240); the first entry's is 0xbfc0fc
+    CMatrix field_3c;                     // +0x3c the shake rotation (0x51a240); the first entry's is 0xbfc0fc
     float field_84;                          // +0x84
     float field_88;                          // +0x88
     int field_8c;                            // +0x8c

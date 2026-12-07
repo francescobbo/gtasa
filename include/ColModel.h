@@ -12,7 +12,7 @@ public:
     CVector m_vecMin; // +0x0 gta-reversed: m_boundBox.m_vecMin
     CVector m_vecMax; // +0xc gta-reversed: m_boundBox.m_vecMax
     union {
-        CColSphere m_boundSphere; // +0x18 (0x14 bytes: centre, radius, surface; Set at 0x41aa60 in the bound sphere)
+        CSphere m_boundSphere; // +0x18 (0x10 bytes: centre, radius; Set at 0x41aa60 in the bound sphere; CColSphere has a ctor: no union member)
         struct {
             CVector m_boundSphereCenter; // +0x18 gta-reversed m_boundSphere (CSphere: centre, radius)
             float m_boundSphereRadius;   // +0x24

@@ -2,6 +2,7 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "Maths.h"
 #include "Vector.h"
 #include "Darkel.h"
@@ -768,7 +769,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, CVehicle* entity); // 0x73f180
-extern float g_c0f6e4;                                        // 0xc0f6e4 (the siren lights' brightness, / 10 * 255 below)
 
 // the bike before drawing: suspension heights, wheel effects (0x718b30), lean matrix, exhaust (0x718490),
 // model 0x20b's siren coronas and light, lights and shadow, the wheel spins, then the frames: forks steered
@@ -839,7 +839,7 @@ void CBike::PreRender() {
         redAt.z = 0.3f;
         unsigned t = gTimeMs & 0x1ff;
         unsigned char red, blue = 0xff;
-        unsigned char level = (unsigned char)(int)(g_c0f6e4 / 10.0 * 255.0);
+        unsigned char level = (unsigned char)(int)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0 * 255.0);
         if (t < 0x100) {
             red = (unsigned char)t;
             blue -= red;

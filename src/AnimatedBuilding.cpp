@@ -199,10 +199,10 @@ placed:
     CBaseModelInfo* emi = gModelInfos[e->m_modelIndex];
     CColModel* col = emi->m_pColModel;
     if (col) {
-        if (!((char)col->m_boundSphere.m_Surface.m_nPiece & 1))
+        if (!((char)col->m_flags & 1))
             e->m_flags &= 0xfffffffe;
         else {
-            unsigned char slot = (unsigned char)(char)col->m_boundSphere.m_Surface.m_nMaterial;
+            unsigned char slot = (unsigned char)col->m_colSlot;
             if (slot) {
                 CRect r;
                 GetColDef_41b590(slot)->Include(e->GetBoundRect(&r));

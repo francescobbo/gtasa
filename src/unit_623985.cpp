@@ -95,10 +95,10 @@ void* CPedIntelligence::operator new(size_t size) { return gPedIntelPool->New();
 // pool: [0] slot base, [1] flag bytes, [3] scan counter. Marks the slot of handle (handle >> 8)
 // in use with the low 7 bits of handle, then counts the flag bytes until the first one with bit 7
 // set. Returns the slot address.
-int Func_623aa0(int unused, int handle) {
+CPedIntelligence* Func_623aa0(int unused, int handle) {
     ObjectPool<CPedIntelligence>* pool = gPedIntelPool;
     int slot = handle >> 8;
-    int base = slot * 0x294 + (intptr_t)pool->objects;
+    CPedIntelligence* base = &pool->objects[slot];
     pool->flags[slot].free = 0; // flags[slot] &= 0x7f (bit 7 is free)
     unsigned char c = pool->flags[slot].id ^ (unsigned char)handle;
     c &= 0x7f;

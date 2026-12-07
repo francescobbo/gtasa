@@ -691,7 +691,7 @@ void* gInstances[4096]; // 0xc590f8
 // links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
 // far / lod entities big buildings, shares col models with single-child lods, adds them to the world
 // 0x5cf8a0
-void Func_5cf8a0(void* extra) {
+void Func_5cf8a0(int extra) { // extra: the number of entities SetupIplEntities added
     int n = gNumInstances;
     for (int i = 0; i < n; i++) {
         CEntity* e = (CEntity*)gInstances[i];
@@ -704,7 +704,7 @@ void Func_5cf8a0(void* extra) {
             l->m_numLodChildren++;
         }
     }
-    int total = n + (intptr_t)extra;
+    int total = n + extra;
     for (unsigned i = 0; total && i < (unsigned)total; i++) {
         if (!ColAccelIsCached()) {
             if ((int)i >= gNumInstances)
@@ -735,7 +735,7 @@ void Func_5cf8a0(void* extra) {
             } else
                 mi->m_fDrawDistance = 400.0f;
         }
-        total = n + (intptr_t)extra;
+        total = n + extra;
     }
     ColAccelFinish_5cd550(gInstances, n);
     for (int i = 0; i < gNumInstances; i++)
@@ -1786,8 +1786,8 @@ void LoadTimeCycleModifier_5d2b10(const char* l);                 // 0x5d2b10
 void LoadAudioZone_5cf3d0(const char* l);                         // 0x5cf3d0
 int NewLodArray_404810(int count);                                // 0x404810
 void** GetLodArray_404850(int slot);                              // 0x404850
-void* SetupIplEntities(const char* file, int lod, void** end);    // 0x404f00
-void Func_5cf8a0(void* p);                                        // 0x5cf8a0
+int SetupIplEntities(const char* file, int lod, void** end);      // 0x404f00
+void Func_5cf8a0(int extra);                                      // 0x5cf8a0
 void RemoveRelatedIpls(int lod);                                  // 0x405210
 extern int gNumInstances;                                         // 0xc590f0
 extern void* gInstances[4096];                                        // 0xc590f8

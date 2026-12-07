@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 #include "Matrix.h"
 #include "Vector.h"
 #include "RGBA.h"
@@ -13,7 +14,7 @@ struct C3dMarker {
     short type;          // +0x50 0x101 = free (read as a signed short by Render)
     bool placed;         // +0x52 placed this frame
     bool m_IsActive;     // +0x53 gta-reversed name (same offset, after placed; by use: set after the frame update, tested by the render loop, cleared with placed)
-    int id;                   // +0x54
+    intptr_t id;              // +0x54 the owner's id: often an address (a script's this + ip, an entity) as a number
     CRGBA m_colour;           // +0x58 (r, g, b, a; copied whole into the material's colour at +4 by Render)
     unsigned short pulse;     // +0x5c
     short rotRate;            // +0x5e degrees per time step
@@ -30,7 +31,7 @@ struct C3dMarker {
     CVector roofTestPos;   // +0x90
     unsigned roofTestTime; // +0x9c
     void Render();         // 0x74e7d0
-    bool Init(int id, unsigned short type, float size, unsigned char r, unsigned char g, unsigned char b,
+    bool Init(intptr_t id, unsigned short type, float size, unsigned char r, unsigned char g, unsigned char b,
               unsigned char a, unsigned short pulse, float pulseFrac, short rotRate); // 0x74e660
     void FixGroundZ(float px, float py, float pz, float size);                        // 0x751420
     void DeleteMarkerObject();                                                        // 0x74e7a0

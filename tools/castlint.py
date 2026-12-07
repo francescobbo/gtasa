@@ -173,12 +173,27 @@ def from_pointer(c, depth=0):
         if not ch:
             return False
         ft = strip(ch[-1]).type.get_canonical()
-        if ft.kind == T.POINTER or ft.kind == T.CONSTANTARRAY:
+        o = strip(ch[-1])
+        if ft.kind == T.POINTER and ft.get_pointee().kind == T.VOID and o.kind == K.DECL_REF_EXPR \
+                and o.referenced is not None and o.referenced.kind == K.PARM_DECL:
+            return False  # a callback's `void* data` parameter carrying a small value (RwRenderState-style): not an address
+        if ft.kind in (T.POINTER, T.CONSTANTARRAY, T.FUNCTIONPROTO, T.FUNCTIONNOPROTO):  # a function decays too
             return c.type.spelling.replace("const ", "") in PTR_INTS
         return from_pointer(ch[-1], depth + 1)
     if c.kind == K.BINARY_OPERATOR:
         ch = list(c.get_children())
-        return bool(ch) and from_pointer(ch[0], depth + 1)
+        if len(ch) != 2:
+            return False
+        if c.binary_operator == ci.BinaryOperator.Add:  # the pointer on either side: `(i << 5) + (intptr_t)base`
+            return from_pointer(ch[0], depth + 1) or from_pointer(ch[1], depth + 1)
+        if c.binary_operator == ci.BinaryOperator.Sub:  # `(intptr_t)a - (intptr_t)b` is a distance, `(intptr_t)p - 4` an address
+            return from_pointer(ch[0], depth + 1) and not from_pointer(ch[1], depth + 1)
+        return from_pointer(ch[0], depth + 1)
+    if c.kind == K.CONDITIONAL_OPERATOR:  # `p ? (intptr_t)p->x + 0x10 : 0`
+        ch = list(c.get_children())
+        return any(from_pointer(x, depth + 1) for x in ch[1:])
+    if c.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR, K.CALL_EXPR):  # a variable / field / result declared as a pointer holder
+        return c.type.spelling.replace("const ", "").replace("volatile ", "").strip() in ("intptr_t", "uintptr_t")
     return False
 
 
@@ -385,6 +400,14 @@ def classify(cast):
         elif frm.kind in INTS:
             o = strip(op)
             if op.type.spelling.replace("const ", "") in PTR_INTS or o.type.spelling.replace("const ", "") in PTR_INTS:
+                # `(CPed*)(intptr_t)i` with `int i`: the intptr_t cast widens a 32-bit integer, it does not make it a pointer
+                if o.kind in (K.CSTYLE_CAST_EXPR, K.CXX_STATIC_CAST_EXPR, K.CXX_FUNCTIONAL_CAST_EXPR):
+                    inner = [k for k in o.get_children() if k.kind != K.TYPE_REF]
+                    # (`(void*)(intptr_t)v` stays allowed: RenderWare passes render-state values through void*)
+                    lit = inner and (int_literal(inner[-1]) is not None or strip(inner[-1]).kind == K.INTEGER_LITERAL)
+                    if inner and not lit and narrow_int(strip(inner[-1]).type) and not from_pointer(inner[-1]) \
+                            and tp.get_canonical().kind != T.VOID:
+                        return "int-as-pointer"
                 return None
             if o.kind == K.INTEGER_LITERAL:
                 try:
@@ -479,7 +502,8 @@ def scan(entry):
                 _src[st.file.name] = open(st.file.name, "rb").read()
             except OSError:
                 _src[st.file.name] = b""
-        return _src[st.file.name][st.offset:st.offset + 16].startswith((b"RWPLUGINOFFSET(", b"rwLLLinkGetData(", b"va_start(", b"va_arg("))
+        return _src[st.file.name][st.offset:st.offset + 16].startswith((b"RWPLUGINOFFSET(", b"rwLLLinkGetData(", b"va_start(", b"va_arg(",
+                                                                        b"HKEY_", b"MAKEINTRESOURCE", b"IDC_", b"IDI_"))  # Windows SDK handle constants
 
     def flag(rule, at, text):
         loc = at.location

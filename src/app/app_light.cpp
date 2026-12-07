@@ -229,9 +229,9 @@ char* Func_762e80(char* p) { return p + 0x10; }
 // 0x762e90
 char* Func_762e90(char* p) { return p - 0x10; }
 
-// gta-reversed HeapBlockDesc::_GetNextLocatedBlock (as an int)
+// gta-reversed HeapBlockDesc::_GetNextLocatedBlock
 // 0x762e60
-int Func_762e60(HeapBlockDesc* p0) { return p0->m_nSize + (intptr_t)p0 + 16; }
+HeapBlockDesc* Func_762e60(HeapBlockDesc* p0) { return p0->After(p0->m_nSize); }
 
 // 0x762ea0
 void CommonSize::Init(unsigned sz) {

@@ -890,7 +890,7 @@ CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(CVehicle* veh, int door, CDriveTarg
 // 0x671b90
 void CTaskSimpleCarJumpOut::Func_671b90(CPed* p) {
     CPed* ped = p;
-    intptr_t anim;
+    int anim; // sic: no value for another door (the original reads whatever is there)
     switch (m_door) {
         case 8:
         case 9:
@@ -901,7 +901,6 @@ void CTaskSimpleCarJumpOut::Func_671b90(CPed* p) {
             anim = 0x180;
             break;
         default:
-            anim = (intptr_t)(void*)p; // sic: uninitialised in the original (its argument slot is read)
             break;
     }
     unsigned char g = field_10->m_pHandling->m_nAnimGroup;
@@ -1092,14 +1091,14 @@ void CTaskSimplePickUpBike::StartAnim_6706d0(CPed* ped) {
 // 10 becomes 0x58 when slot 37 (door 10) or not slot 35 (door); blend 4.0, its end calls 0x66b830
 // 0x670c80
 void CTaskSimpleCarGetIn::StartAnim_670c80(CPed* ped) {
-    intptr_t anim;
+    int anim; // sic: no value for another door (the original reads whatever is there)
     switch (m_door) {
         case 8: anim = 0x168; break;
         case 9: anim = 0x16a; break;
         case 10: anim = 0x167; break;
         case 0xb: anim = 0x169; break;
         case 0x12: anim = 0x16b; break;
-        default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
+        default: break;
     }
     int group = AnimGroup_66e(m_veh, anim);
     if (group == 0x6b && m_door == 10) {
@@ -2177,13 +2176,13 @@ bool CTaskSimpleCarOpenDoorFromOutside::MakeAbortable(CPed* a, int b, CEvent* c)
 
 // 0x6704b0
 void CTaskSimpleCarOpenDoorFromOutside::StartAnim_6704b0(CPed* ped) {
-    intptr_t anim;
+    int anim; // sic: no value for another door (the original reads whatever is there)
     switch (m_door) {
         case 10: anim = 0x163; break;
         case 0xb: anim = 0x165; break;
         case 8: anim = 0x164; break;
         case 9: anim = 0x166; break;
-        default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
+        default: break;
     }
     int group = AnimGroup_66e(m_veh, anim);
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 4.0f);
@@ -2226,13 +2225,13 @@ bool CTaskSimpleCarCloseDoorFromInside::MakeAbortable(CPed* a2, int a3, CEvent* 
 // the close-door anim by door (8: 0x170, 9: 0x172, 10: 0x16f, 0xb: 0x171); blend 1000.0, its end calls 0x66b4a0
 // 0x670850
 void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
-    intptr_t anim;
+    int anim; // sic: no value for another door (the original reads whatever is there)
     switch (field_14) {
         case 10: anim = 0x16f; break;
         case 0xb: anim = 0x171; break;
         case 8: anim = 0x170; break;
         case 9: anim = 0x172; break;
-        default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
+        default: break;
     }
     int group = AnimGroup_66e(field_10, anim);
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);
@@ -2325,7 +2324,7 @@ bool CTaskSimpleCarSlowDragPedOut::MakeAbortable(CPed* a, int b, CEvent* c) {
 // the slow-drag anim by door (8/9: 0x16d, 10/0xb: 0x16c, 0x12: 0x16e); blend 1000.0, its end calls 0x66d250
 // 0x671df0
 void CTaskSimpleCarSlowDragPedOut::StartAnim_671df0(CPed* ped) {
-    intptr_t anim;
+    int anim; // sic: no value for another door (the original reads whatever is there)
     switch (m_TargetDoor) {
         case 10:
         case 0xb: anim = 0x16c; break;
@@ -2338,7 +2337,7 @@ void CTaskSimpleCarSlowDragPedOut::StartAnim_671df0(CPed* ped) {
         case 0xf:
         case 0x10:
         case 0x11:
-        default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
+        default: break;
     }
     int group = AnimGroup_66e(m_Vehicle, anim);
     CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);
@@ -2389,13 +2388,13 @@ bool CTaskSimpleCarSlowBeDraggedOut::SetPedPosition(void* p) {
 // 0x672040
 void CTaskSimpleCarSlowBeDraggedOut::StartAnim_672040(CPed* ped) {
     Func_675dc0(ped);
-    intptr_t anim;
+    int anim; // sic: no value for another door (the original reads whatever is there)
     switch (m_Door) {
         case 10:
         case 11: anim = 0x17a; break;
         case 8:
         case 9: anim = 0x17b; break;
-        default: anim = (intptr_t)ped; // sic: the asm falls back to the ped pointer as the anim id
+        default: break;
     }
     int group = VehAnimGroup_66c(field_10)->Func_71e250(anim);
     field_c = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);

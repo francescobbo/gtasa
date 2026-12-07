@@ -8,12 +8,12 @@ class CEntity;
 class CPhoneBooth {
 public:
     CVector pos;      // +0x0 position copied from the object (0x458560); x, y read by 0x4582f0 / 0x458340 / 0x458620
-    int field_c;      // +0xc  six values set by 0x458420 / 0x458470 (a1..a6)
-    int field_10;     // +0x10
-    int field_14;     // +0x14
-    int field_18;     // +0x18
-    int field_1c;     // +0x1c
-    int field_20;     // +0x20
+    const char* field_c;  // +0xc  six message texts set by 0x458420 / 0x458470 (a1..a6); 0x458160 prints the non-null ones
+    const char* field_10; // +0x10
+    const char* field_14; // +0x14
+    const char* field_18; // +0x18
+    const char* field_1c; // +0x1c
+    const char* field_20; // +0x20
     unsigned int field_24; // +0x24 a time: 0x4586d0 compares gTimeMs with it (state 8 times out after 60 s)
     CEntity* object;  // +0x28 the pool object (0x458560 stores it; 0x4586d0 reads it as a CEntity: m_rwObject, UpdateRwFrame)
     int state;        // +0x2c 3, 4 or 5 (set by 0x458340 / 0x458420 / 0x458470); 6, 7 or 8 read by 0x4584c0
@@ -25,8 +25,8 @@ typedef char CPhoneBooth_size_check[sizeof(CPhoneBooth) == 0x34 || sizeof(void*)
 // CPhoneBoothList: the table 0x458560 fills (count at +0, records from +8). Its global address is not proven.
 class CPhoneBoothList {
 public:
-    void Func_458420(int a0, int a1, int a2, int a3, int a4, int a5, int a6); // 0x458420
-    void Func_458470(int a0, int a1, int a2, int a3, int a4, int a5, int a6); // 0x458470
+    void Func_458420(int a0, const char* a1, const char* a2, const char* a3, const char* a4, const char* a5, const char* a6); // 0x458420
+    void Func_458470(int a0, const char* a1, const char* a2, const char* a3, const char* a4, const char* a5, const char* a6); // 0x458470
     bool Func_4584c0(int a0);                                                 // 0x4584c0
     bool Func_4582f0(float x, float y, float unused);                         // 0x4582f0 ret 0xc: third arg never read
     int Func_458340(float x, float y);                                        // 0x458340

@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "ColourSet_577.h"
 #include "rw_min.h"
 #include "RdataConsts.h"
 #include "Fire.h"
@@ -967,7 +968,6 @@ CFallingGlassPane::CFallingGlassPane() {
 // 0x89e020 target: ??__FgGlassPanes@@YAXXZ
 CFallingGlassPane gGlassPanes[45]; // 0xcd2178
 
-extern unsigned short gSkyBot[3]; // 0xc0f6ca (rgb; gSkyG, gSkyB follow it)
 // renders the 45 records at 0xcd2178 that are on (+0x6d), with fog in the sky colour, then the
 // three batches
 // 0x73a930
@@ -981,7 +981,7 @@ void Func_73a930() {
     RwRenderStateSet(8, 0);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyBot[1]) << 8 | gSkyBot[2]);
+    RwRenderStateSet(0xf, (((unsigned)gCurColours_c0f6a0.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours_c0f6a0.m_nSkyBottomGreen) << 8 | gCurColours_c0f6a0.m_nSkyBottomBlue);
     RwRenderStateSet(10, 2);
     RwRenderStateSet(0xb, 2);
     RwRenderStateSet(0xc, 1);

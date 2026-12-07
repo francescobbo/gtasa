@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "RwFileFunctions.h"
 #include "CColFileHeader.h"
 #include "ColPoint.h"
@@ -538,12 +539,11 @@ CFire::CFire() {
     this->pos = zero;
     this->field_1c = 1.0f;
     unsigned char f = this->field_0 & 0xf4 | 0x14;
-    int z = 0;
-    this->field_18 = z;
-    this->field_10 = (CEntity*)(intptr_t)z;
-    this->m_EntityStartedFire = (CEntity*)(intptr_t)z;
+    this->field_18 = 0;
+    this->field_10 = 0;
+    this->m_EntityStartedFire = 0;
     this->field_0 = f;
-    this->field_24 = (CFxSystem*)(intptr_t)z;
+    this->field_24 = 0;
     this->field_20 = 0x64; // two byte stores: the compiler merges them into the original's single imm16 store
     this->field_21 = 0x3c;
 }
@@ -2060,20 +2060,16 @@ void Func_56b890();                      // 0x56b890 (the game-world update)
 void Func_569980();                      // 0x569980
 void Func_57c620();                      // 0x57c620
 void RenderMirror();                     // 0x7538c0
-unsigned short gSkyTop_c0f6c4[3]; // 0xc0f6c4 (rgb)
-unsigned short gSkyBot[3]; // 0xc0f6ca (rgb)
 
 // 0x54d8d0
-void Func_54d8d0(unsigned short red) { gSkyBot[0] = red; }
+void Func_54d8d0(unsigned short red) { gCurColours_c0f6a0.m_nSkyBottomRed = red; }
 
 // 0x54d8e0
-void Func_54d8e0(unsigned short green) { gSkyBot[1] = green; }
+void Func_54d8e0(unsigned short green) { gCurColours_c0f6a0.m_nSkyBottomGreen = green; }
 
 // 0x54d8f0
-void Func_54d8f0(unsigned short blue) { gSkyBot[2] = blue; }
+void Func_54d8f0(unsigned short blue) { gCurColours_c0f6a0.m_nSkyBottomBlue = blue; }
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
-float g_c0f6f0; // 0xc0f6f0 far clip
-float g_c0f6f4; // 0xc0f6f4 fog distance (camera +0x88)
 void DrawMirror();                                                                                                                        // 0x7527d0
 void Func_54e2b0();                                                                                                                       // 0x54e2b0
 void RenderPedWeapons();                                                                                                                  // 0x7676a0
@@ -2122,17 +2118,18 @@ void Func_54ecc0(void* arg) {
                 RenderMirror();
                 bool ok;
                 if (gLightningFlash) {
-                    *(int*)gSkyBot = 0xff00ff;
-                    gSkyBot[2] = 0xff;
+                    gCurColours_c0f6a0.m_nSkyBottomRed = 0xff;
+                    gCurColours_c0f6a0.m_nSkyBottomGreen = 0xff;
+                    gCurColours_c0f6a0.m_nSkyBottomBlue = 0xff;
                     ok = Func_54db10(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
                 } else
-                    ok = Func_54db10(gSkyTop_c0f6c4[0], gSkyTop_c0f6c4[1], gSkyTop_c0f6c4[2], gSkyBot[0],
-                                     gSkyBot[1], gSkyBot[2], 0xff);
+                    ok = Func_54db10(gCurColours_c0f6a0.m_nSkyTopRed, gCurColours_c0f6a0.m_nSkyTopGreen, gCurColours_c0f6a0.m_nSkyTopBlue, gCurColours_c0f6a0.m_nSkyBottomRed,
+                                     gCurColours_c0f6a0.m_nSkyBottomGreen, gCurColours_c0f6a0.m_nSkyBottomBlue, 0xff);
                 if (!ok)
                     return;
                 Func_7612a0();
-                RwCameraSetFarClipPlane(gRwCamera, g_c0f6f0);
-                gRwCamera->fogPlane = g_c0f6f4;
+                RwCameraSetFarClipPlane(gRwCamera, gCurColours_c0f6a0.m_fFarClip);
+                gRwCamera->fogPlane = gCurColours_c0f6a0.m_fFogStart;
                 DrawMirror();
                 Func_54e2b0();
                 RenderPedWeapons();
@@ -3402,12 +3399,11 @@ void CFire::Func_548b00() {
     this->pos = zero;
     this->field_1c = 1.0f;
     unsigned char flags = this->field_0 & 0xf4 | 0x14; // the ctor's flags store (+0x0)
-    int z = 0;
-    this->field_18 = z;
-    this->field_10 = (CEntity*)(intptr_t)z;
-    this->m_EntityStartedFire = (CEntity*)(intptr_t)z;
+    this->field_18 = 0;
+    this->field_10 = 0;
+    this->m_EntityStartedFire = 0;
     this->field_0 = flags;
-    this->field_24 = (CFxSystem*)(intptr_t)z;
+    this->field_24 = 0;
     // two byte stores: matches the original's single imm16 store
     this->field_20 = 0x64;
     this->field_21 = 0x3c;
@@ -3802,8 +3798,6 @@ extern short g_c0078a;           // 0xc0078a
 extern char g_c007a2;            // 0xc007a2
 short gDraft_c007ec; // 0xc007ec
 short gDraft_c007ee; // 0xc007ee
-extern float g_c0f6f0;           // 0xc0f6f0
-extern float g_c0f6f4;           // 0xc0f6f4
 char g_c100bb; // 0xc100bb
 extern char gVibration;            // 0xc33958
 char gDraft_c33985; // 0xc33985
@@ -4737,55 +4731,55 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
             } else if (rect[2] <= rect[1]) {
                 rect[1] = rect[2];
             }
-            g_bfff40[6] = (unsigned char)gSkyBot[2];
-            g_bfff40[5] = (unsigned char)gSkyBot[1];
-            g_bfff40[4] = (unsigned char)gSkyBot[0];
-            g_bfff40[2] = (unsigned char)gSkyTop_c0f6c4[2];
-            g_bfff40[1] = (unsigned char)gSkyTop_c0f6c4[1];
-            g_bfff40[0] = (unsigned char)gSkyTop_c0f6c4[0];
+            g_bfff40[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+            g_bfff40[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+            g_bfff40[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+            g_bfff40[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopBlue;
+            g_bfff40[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopGreen;
+            g_bfff40[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopRed;
             Func_757730(rect, (g_bfff40 + 4), (g_bfff40 + 4), g_bfff40, g_bfff40);
-            g_bfff40[0] = (unsigned char)gSkyBot[0];
-            g_bfff40[1] = (unsigned char)gSkyBot[1];
-            g_bfff40[2] = (unsigned char)gSkyBot[2];
-            g_bfff40[4] = (unsigned char)gSkyBot[0];
-            g_bfff40[5] = (unsigned char)gSkyBot[1];
-            g_bfff40[6] = (unsigned char)gSkyBot[2];
+            g_bfff40[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+            g_bfff40[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+            g_bfff40[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+            g_bfff40[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+            g_bfff40[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+            g_bfff40[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
         } else {
-            g_bfff40[0] = (unsigned char)gSkyTop_c0f6c4[0];
-            g_bfff40[1] = (unsigned char)gSkyTop_c0f6c4[1];
+            g_bfff40[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopRed;
+            g_bfff40[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopGreen;
             rect[2] = (float)gScreenW;
-            g_bfff40[2] = (unsigned char)gSkyTop_c0f6c4[2];
+            g_bfff40[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopBlue;
             rect[1] = gDraft_bfff24;
-            g_bfff40[4] = (unsigned char)gSkyBot[0];
-            g_bfff40[5] = (unsigned char)gSkyBot[1];
-            g_bfff40[6] = (unsigned char)gSkyBot[2];
+            g_bfff40[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+            g_bfff40[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+            g_bfff40[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
             Func_757730(rect, (g_bfff40 + 4), (g_bfff40 + 4), g_bfff40, g_bfff40);
         }
     } else {
         rect[2] = (float)gScreenW;
-        g_bfff40[2] = (unsigned char)gSkyBot[2];
+        g_bfff40[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
         rect[1] = (float)gScreenH;
-        g_bfff40[6] = (unsigned char)gSkyBot[2];
-        g_bfff40[0] = (unsigned char)gSkyBot[0];
-        g_bfff40[1] = (unsigned char)gSkyBot[1];
-        g_bfff40[4] = (unsigned char)gSkyBot[0];
-        g_bfff40[5] = (unsigned char)gSkyBot[1];
+        g_bfff40[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+        g_bfff40[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+        g_bfff40[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+        g_bfff40[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+        g_bfff40[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
         Func_757730(rect, (g_bfff40 + 4), (g_bfff40 + 4), g_bfff40, g_bfff40);
     }
     Func_7612a0();
-    RwCameraSetFarClipPlane(gRwCamera, g_c0f6f0);
-    gRwCamera->fogPlane = g_c0f6f4;
+    RwCameraSetFarClipPlane(gRwCamera, gCurColours_c0f6a0.m_fFarClip);
+    gRwCamera->fogPlane = gCurColours_c0f6a0.m_fFogStart;
     RenderPlaneTrails();
     RenderSky();
     Func_569a80();
     RenderCoronaReflections();
     Func_7612a0();
-    RwCameraSetFarClipPlane(gRwCamera, g_c0f6f0);
-    gRwCamera->fogPlane = g_c0f6f4;
+    RwCameraSetFarClipPlane(gRwCamera, gCurColours_c0f6a0.m_fFarClip);
+    gRwCamera->fogPlane = gCurColours_c0f6a0.m_fFogStart;
     RwRenderStateSetFunction setRenderState = gRwEngineInstance->dOpenDevice.fpRenderStateSet;
     setRenderState(0xe, (void*)1);
     setRenderState(0x10, (void*)1);
-    setRenderState(0xf, (void*)(intptr_t)((((unsigned int)gSkyBot[0] | 0xffffff00u) << 8 | (unsigned int)gSkyBot[1]) << 8 | (unsigned int)gSkyBot[2]));
+    setRenderState(0xf, (void*)(intptr_t)((((unsigned int)gCurColours_c0f6a0.m_nSkyBottomRed | 0xffffff00u) << 8 | (unsigned int)gCurColours_c0f6a0.m_nSkyBottomGreen) << 8 | (unsigned int)gCurColours_c0f6a0.m_nSkyBottomBlue));
     Func_569b30();
     Func_7612a0();
     RenderWater();

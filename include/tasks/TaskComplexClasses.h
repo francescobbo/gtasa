@@ -1684,7 +1684,7 @@ public:
     CTask* CreateNextSubTask(CPed*);
     CTask* CreateFirstSubTask(CPed*);
     CTask* ControlSubTask(CPed*);
-    int Func_6b9570(CPed* ped, char flag); // 0x6b9570 nearest of the cop's 5 criminals to ped
+    CPed* Func_6b9570(CPed* ped, char flag); // 0x6b9570 nearest of the cop's 5 criminals to ped
     bool Func_6b96c0(CPed* ped);           // 0x6b96c0 makes ped the current target when it qualifies
     CTask* Func_6b9200(int taskType, CPed* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = m_Criminal: its flag 0x100 and vehicle +0x58c are read as a CPed's)
     CPed* m_Criminal; // +0xc the criminal (gta-reversed, by use)

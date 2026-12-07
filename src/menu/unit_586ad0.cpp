@@ -3477,9 +3477,9 @@ bool CMenuMgr::Func_592560() {
                 this->field_1b04 = 0, this->field_1b05 = 0;
                 return false;
             }
-            intptr_t kind = 3;
-            if (!joy)
-                kind = (intptr_t)this; // the original reads an uninitialised local here (it holds `this`)
+            int kind; // sic: uninitialised when joy is 0
+            if (joy)
+                kind = 3;
             if (this->field_1adc)
                 kind = 2;
             if (*this->field_ec != 0x420)

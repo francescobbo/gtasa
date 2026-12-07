@@ -7612,7 +7612,7 @@ short CRunningScript::GetPadState(unsigned short pad, unsigned short button) {
 void Func_48b350() {}
 
 float FindGroundZFor2DCoord(float x, float y);                                                          // 0x5829f0
-void Func_74c740(int id, int type, int a, CVector* pos, float f0, float f1, float f2, float f3, int b); // 0x74c740
+void Func_74c740(intptr_t id, int type, int a, CVector* pos, float f0, float f1, float f2, float f3, int b); // 0x74c740
 // the area (x1, y1)-(x2, y2) at z (<= -100: 2 m above the ground at its centre) highlighted by marker id
 // 0x48b370
 void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z) {
@@ -10832,10 +10832,10 @@ void AddToBuildingSwapArray(CEntity* param_1, unsigned int param_2, int param_3)
 
 
 float FindGroundZFor2DCoord(float, float);                                         // 0x5829f0
-void Func_74c740(int id, int type, int a, CVector* pos, float x0, float x1, float y0, float y1, int b); // 0x74c740
+void Func_74c740(intptr_t id, int type, int a, CVector* pos, float x0, float x1, float y0, float y1, int b); // 0x74c740
 
 // 0x48b440
-void HighlightImportantAngledArea(unsigned int param_1, float param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8, float param_9, float param_10) {
+void HighlightImportantAngledArea(intptr_t param_1, float param_2, float param_3, float param_4, float param_5, float param_6, float param_7, float param_8, float param_9, float param_10) {
     float fVar1;
     float fVar2;
     float fVar3;
@@ -10893,7 +10893,7 @@ void HighlightImportantAngledArea(unsigned int param_1, float param_2, float par
         fVar5 = (long double)FindGroundZFor2DCoord((float)(local_18), (float)(local_14));
     }
     local_10 = (float)fVar5;
-    Func_74c740((int)(param_1), (int)(2), (int)(0), (CVector*)(&local_18), (float)(param_5 - local_18), (float)(0.0), (float)(0.0), (float)(local_14 - param_4), (int)(0));
+    Func_74c740(param_1, (int)(2), (int)(0), (CVector*)(&local_18), (float)(param_5 - local_18), (float)(0.0), (float)(0.0), (float)(local_14 - param_4), (int)(0));
     return;
 }
 

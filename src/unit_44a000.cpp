@@ -3905,7 +3905,7 @@ float CAnimBlendAssociation::Func_458140() { return blendAmount; }
 void CAnimBlendAssociation::Func_458150(float a0) { blendDelta = a0; }
 
 // 0x458420
-void CPhoneBoothList::Func_458420(int a0, int a1, int a2, int a3, int a4, int a5, int a6) {
+void CPhoneBoothList::Func_458420(int a0, const char* a1, const char* a2, const char* a3, const char* a4, const char* a5, const char* a6) {
     if (a1) {
         booths[a0].field_c = a1;
         booths[a0].field_10 = a2;
@@ -3920,7 +3920,7 @@ void CPhoneBoothList::Func_458420(int a0, int a1, int a2, int a3, int a4, int a5
 }
 
 // 0x458470
-void CPhoneBoothList::Func_458470(int a0, int a1, int a2, int a3, int a4, int a5, int a6) {
+void CPhoneBoothList::Func_458470(int a0, const char* a1, const char* a2, const char* a3, const char* a4, const char* a5, const char* a6) {
     if (a1) {
         booths[a0].field_c = a1;
         booths[a0].field_10 = a2;
@@ -4298,7 +4298,7 @@ void CPathFind::StartNewInterior(unsigned int param_2) {
 // 0x458160
 void Func_458160(CAnimBlendAssociation* param_1, void* data) {
     CPhoneBooth* param_2 = (CPhoneBooth*)data;
-    int* puVar4;
+    const char** puVar4;
     CPlayerPed* iVar3;
     unsigned int uVar5;
     int counter;
@@ -4308,7 +4308,7 @@ void Func_458160(CAnimBlendAssociation* param_1, void* data) {
     counter = 6;
     do {
         if (*puVar4 != 0) {
-            PrintMessageNow((const char*)(intptr_t)(*puVar4), 3000, (short)(0), (char)('\x01'));
+            PrintMessageNow(*puVar4, 3000, (short)(0), (char)('\x01'));
             uVar5 = uVar5 + 3000;
         }
         puVar4 = puVar4 + 1;
@@ -5421,11 +5421,12 @@ uintptr_t CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, un
     // the three arguments are float bits; the result is written over the first one (the out pointer)
     CVector pos = {*(float*)&x, *(float*)&y, *(float*)&z};
     CNodeAddress na = FindNodeClosestToCoors(pos, 0, 999999.9f, false, false, false, false, false);
-    uintptr_t node = na.Raw();
+    // eax: the flag byte's address, or the raw node address when there is none (no caller reads it)
+    unsigned node = na.Raw();
     if ((unsigned short)node != 0xffff) {
         CPathNode* iVar2 = m_pPathNodes[(unsigned short)node] + (node >> 16);
         iVar2->f19_2 = 1;
-        node = (uintptr_t)iVar2 + 0x19;
+        return (uintptr_t)iVar2 + 0x19;
     }
     return node;
 }

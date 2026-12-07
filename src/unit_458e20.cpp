@@ -1593,7 +1593,7 @@ CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* ri
 // 0x45e1b0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t) {
     const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
-    CCamMatrix to;
+    CMatrix to;
     CMatrix from(*(CMatrix*)v->m_matrix);
     DecodeRecordingMatrix_45e000(&to, frame);
     to.right.x *= t;

@@ -8,8 +8,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 RwTexture* g_bc5dc8; // 0xbc5dc8
 RwTexture* g_bc5dcc; // 0xbc5dcc
-intptr_t g_bc5ddc; // 0xbc5ddc (holds a texture find callback address)
-void Func_827d10(int);     // 0x827d10
+RwTextureCallBackFind g_bc5ddc; // 0xbc5ddc the texture find callback before UseVehicleTextures
+void Func_827d10(RwTextureCallBackFind cb); // 0x827d10 (RenderWare: sets the texture find callback)
 
 // 0x4d1690
 void Func_4d1690() {
@@ -48,8 +48,8 @@ extern void* gVehicleTxd_bc5dc4;                                     // 0xbc5dc4
 // texture-read callback while vehicles load: the common vehicle dictionary first, then the current
 // one; "remap*" textures fall back to "#..." and are flagged '#' (+0x10)
 // 0x4d1740
-void* FindVehicleTexture_4d1740(const char* name) {
-    void* t = RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, name);
+RwTexture* FindVehicleTexture_4d1740(const char* name) {
+    RwTexture* t = RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, name);
     if (t)
         return t;
     t = RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(), name);
@@ -60,7 +60,7 @@ void* FindVehicleTexture_4d1740(const char* name) {
             buf[0] = '#';
             return RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(), buf);
         }
-        ((RwTexture*)t)->name[0] = '#';
+        t->name[0] = '#';
     }
     return t;
 }
@@ -68,8 +68,8 @@ void* FindVehicleTexture_4d1740(const char* name) {
 // installs the vehicle texture lookup (the previous one kept in 0xbc5ddc)
 // 0x4d17d0
 void UseVehicleTextures() {
-    g_bc5ddc = (intptr_t)(RwTextureGetFindCallBack());
-    Func_827d10((intptr_t)FindVehicleTexture_4d1740);
+    g_bc5ddc = RwTextureGetFindCallBack();
+    Func_827d10(FindVehicleTexture_4d1740);
 }
 
 // 0x4d17f0

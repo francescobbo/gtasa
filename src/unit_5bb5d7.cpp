@@ -230,8 +230,8 @@ int Func_5bbe40() {
 CClothes::CClothes() { Init(); }
 
 int AddImageToList(const char* name, bool notPlayerImg); // 0x4077f0
-// 0x89b6c0 target: ??__EgClothesSlots_c4a2d0@@YAXXZ
-CClothesTextureKeys gClothesSlots_c4a2d0; // 0xc4a2d0
+// 0x89b6c0 target: ??__EgClothesModels_c4a2a8@@YAXXZ
+CClothesPrev gClothesModels_c4a2a8; // 0xc4a2a8
 extern int gNumClothesRules;                             // 0xc4993c
 int gPlayerImg; // 0xc49938
 // texture key and model key of a texture slot
@@ -274,9 +274,9 @@ void InitClothes() {
             case 0x11: m = 9; break;
             default: m = 10; break;
         }
-        gClothesSlots_c4a2d0.keys[i] = -1;
+        gClothesModels_c4a2a8.keys[10 + i] = -1;
         if (m != 10)
-            gClothesModels_c4a2a8.field_0[m] = -1;
+            gClothesModels_c4a2a8.keys[m] = -1;
     }
     gNumClothesRules = 0;
     gPlayerImg = AddImageToList("MODELS\\PLAYER.IMG", false);
@@ -314,11 +314,11 @@ int Func_5bc0b0() {
 
 void SuspendCounter(); // 0x57a7e0
 void ResumeCounter();  // 0x57a810
-void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4); // 0x5bf730
+void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int a4); // 0x5bf730
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 // rebuilds the model's clump from the clothes description desc (old: the previous one)
 // 0x5bc0e0
-void Func_5bc0e0(int model, CClothes* desc, CClothes* old, int a3) {
+void Func_5bc0e0(int model, CClothes* desc, CClothesPrev* old, int a3) {
     SuspendCounter();
     CClumpModelInfo* mi = ((CClumpModelInfo*)gModelInfos[model]);
     short slot = mi->m_nTxdIndex;
@@ -1041,7 +1041,7 @@ RwTexture* Func_5beb10(RwTexture* tex, int slot, unsigned key, int* nextSlot) {
 CDirEntry gPlayerImgEntries_c4a820[550]; // 0xc4a820 550 entries: Init(0x226) at the use, gap to 0xc4ece0 = 550 * 0x20
 char* gDefaultClothes_943634[5] = {"torso", "head", "hands", "legs", "feet"}; // 0x943634 model names for empty slots 0-4
 char* gClothesTexNames_943678[10] = {"torso", "head", "torso", "legs", "feet", "necklace", "watch", "glasses", "hat", "extra1"}; // 0x943678 texture names of the 10 materials
-CClothes* gOldDesc_c4ece0; // 0xc4ece0
+CClothesPrev* gOldDesc_c4ece0; // 0xc4ece0 (the previous description: gClothesModels_c4a2a8 or null)
 char gRebuildFatMuscle_9436a0 = 1; // 0x9436a0
 char gRebuildModels_9436a1 = 1; // 0x9436a1
 char gRebuildTextures_9436a2 = 1; // 0x9436a2
@@ -1434,7 +1434,7 @@ void Func_5bf5e0(RwRaster** param_1, int param_2) {
 // a new skinned player clump from the clothes description desc (0 when nothing differs from old):
 // the clothes models blended by fat / muscle into one geometry with the textures of txd
 // 0x5bf730
-void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4) {
+void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int a4) {
     CClothes local;
     gPlayerImgDir.Init(0x226, gPlayerImgEntries_c4a820);
     gPlayerImgDir.ReadDirFile("MODELS\\PLAYER.IMG");
@@ -1449,19 +1449,19 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4)
     } else {
         gRebuildModels_9436a1 = 0;
         gRebuildTextures_9436a2 = 0;
-        if (desc->field_70 == old->field_70 && desc->field_74 == old->field_74)
+        if (desc->field_70 == old->fat && desc->field_74 == old->muscle)
             gRebuildFatMuscle_9436a0 = 0;
         else {
             gRebuildFatMuscle_9436a0 = 1;
             gRebuildModels_9436a1 = 1;
         }
         for (int i = 0; i < 10; i++)
-            if (desc->field_0[i] != old->field_0[i]) {
+            if (desc->field_0[i] != old->keys[i]) {
                 gRebuildModels_9436a1 = 1;
                 break;
             }
         for (int i = 0; i < 18; i++)
-            if (desc->field_0[10 + i] != old->field_0[10 + i]) {
+            if (desc->field_0[10 + i] != old->keys[10 + i]) {
                 gRebuildTextures_9436a2 = 1;
                 break;
             }

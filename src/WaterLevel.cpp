@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "Maths.h"
 #include "Scripted2dEffects.h"
 #include "WaterLevel.h"
@@ -1943,7 +1944,6 @@ extern float gWaterRandU;                // 0xcbd808
 extern float gWaterRandV;                // 0xcbd804
 float gWaterRandMax_94be98 = 0.01f; // 0x94be98
 extern float gWaterRandWobble;           // 0x94bd9c
-extern float gWaterCol[4];                      // 0xc0f708 (time-cycle water r, g, b, a)
 extern int gWaterAlpha;                         // 0x94bd78
 extern int gWaterAlpha2;                        // 0x94bd74
 char gWaterDebugColours_cbef6c; // 0xcbef6c
@@ -2050,11 +2050,11 @@ void RenderWater() {
     float r2 = (float)(rand() / 32767.0);
     gWaterRandU = gWaterRandWobble * sinf(t2) + gWaterRandU;
     gWaterRandV = c2 * gWaterRandWobble + ((w - 0.0f) * r2 + 0.0f);
-    gWaterColour_723.r = (unsigned char)(int)gWaterCol[0];
-    gWaterColour_723.g = (unsigned char)(int)gWaterCol[1];
-    gWaterColour_723.b = (unsigned char)(int)gWaterCol[2];
+    gWaterColour_723.r = (unsigned char)(int)gCurColours_c0f6a0.m_fWater[0];
+    gWaterColour_723.g = (unsigned char)(int)gCurColours_c0f6a0.m_fWater[1];
+    gWaterColour_723.b = (unsigned char)(int)gCurColours_c0f6a0.m_fWater[2];
     gWaterColour_cbbffc = gWaterColour_723;
-    gWaterAlpha = (int)(gWaterCol[3] * 0.5);
+    gWaterAlpha = (int)(gCurColours_c0f6a0.m_fWater[3] * 0.5);
     int q = (gWaterAlpha << 8) / (0x100 - gWaterAlpha);
     gWaterAlpha2 = 0xff;
     if (q <= 0xff)
@@ -2082,7 +2082,7 @@ void RenderWater() {
             gWaterColour_723.r = (unsigned char)(int)((i & 0xf) * 0.0625 * 255.0);
             gWaterColour_723.g = (unsigned char)(int)((i / 16 & 0xf) * 0.0625 * 255.0);
             gWaterColour_723.b = (unsigned char)(int)((i / 256 & 0xf) * 0.0625 * 255.0);
-            gWaterColour_723.a = (unsigned char)(int)gWaterCol[3];
+            gWaterColour_723.a = (unsigned char)(int)gCurColours_c0f6a0.m_fWater[3];
             gWaterColour_cbbffc = gWaterColour_723;
         }
         CWaterVertex &v0 = gWaterVertices_cbef90[qd.v[0]], &v1 = gWaterVertices_cbef90[qd.v[1]],

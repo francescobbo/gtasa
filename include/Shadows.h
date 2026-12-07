@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 #include "Vector.h"
 // Shadow records (class names from gta-reversed, matched by size and use; field names are ours).
 // polygon bunch of a static shadow (gta-reversed CPolyBunch), 0x68 bytes
@@ -13,7 +14,7 @@ typedef char CPolyBunch_size_check[sizeof(CPolyBunch) == 0x68 || sizeof(void*) !
 // static shadows (48 of 0x40 at 0xce4f30)
 struct CStaticShadow {
     __declspec(noinline) void Free(); // 0x746dd0 its polygons back to the free list
-    unsigned id;                      // +0x0 the key of the shadow's owner: an address plus a small slot number (gta-reversed: uint32 id)
+    uintptr_t id;                     // +0x0 the key of the shadow's owner: an address plus a small slot number, as a number (gta-reversed: uint32 id)
     CPolyBunch* polys;                // +0x4 (0: slot free)
     unsigned time;                    // +0x8
     CVector pos;                      // +0xc

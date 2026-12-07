@@ -187,7 +187,7 @@ void WorldAdd(CEntity* e);                                                      
 
 // 0x465b80
 bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
-    CCamMatrix cam; // sic: unused local (its dtor runs)
+    CMatrix cam; // sic: unused local (its dtor runs)
     unsigned char local_124[12];
     unsigned char local_118[12];
     float local_f4[18];

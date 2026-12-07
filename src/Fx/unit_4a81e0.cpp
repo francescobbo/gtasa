@@ -80,12 +80,12 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
         m->right.x = 1.0f;
         m->up.x = m->right.z = m->right.y = m->at.y = m->at.x = m->up.z = m->pos.z = m->pos.y = m->pos.x = 0.0f;
         CVector at;
-        if (!rv.m_dir) {
+        if (!rv.m_hasDir) {
             RwMatrix_fx* src = rv.m_flat ? (RwMatrix_fx*)rv.m_flatMatrix : camMat; // the flat matrix is an RwMatrix (16 words, see FxInfo.h)
             memcpy(m, src, sizeof(RwMatrix_fx));
             at = V3_4a9(src->at.x, src->at.y, src->at.z);
         } else {
-            CVector dir = rv.m_dirFromVel ? p->m_vel : rv.m_dirVec;
+            CVector dir = rv.m_dirZero ? p->m_vel : rv.m_dir;
             RwV3dNormalize(&dir, &dir);
             CVector toCam = V3_4a9(pos.x - camMat->pos.x, pos.y - camMat->pos.y, pos.z - camMat->pos.z);
             RwV3dNormalize(&toCam, &toCam);
@@ -129,8 +129,8 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
             up = V3_4a9(right.z * at.y - right.y * at.z, right.x * at.z - at.x * right.z, at.x * right.y - right.x * at.y);
         }
         gFxManager.FxRwMatrixDestroy(m);
-        rv.m_sizeX = rv.m_sizeX + rv.m_sizeBiasX * (p->m_rand[0] / 255.0f - 0.5);
-        rv.m_sizeY = rv.m_sizeY + rv.m_sizeBiasY * ((int)p->m_rand[1] / 255.0f - 0.5);
+        rv.m_sizeX = rv.m_sizeX + rv.m_sizeXBias * (p->m_rand[0] / 255.0f - 0.5);
+        rv.m_sizeY = rv.m_sizeY + rv.m_sizeYBias * ((int)p->m_rand[1] / 255.0f - 0.5);
         if (p->m_mult[4] != 0xff) {
             rv.m_sizeX = p->m_mult[4] / 255.0f * rv.m_sizeX;
             rv.m_sizeY = (int)p->m_mult[4] / 255.0f * rv.m_sizeY;
@@ -193,10 +193,10 @@ bool FxEmitterBP_c::UpdateParticle(float dt, CFxParticle* p) {
     m_infos.ProcessMovement(sys->m_time, ratio, dt, sys->m_bp->m_fLength, 0, &mv);
     p->m_pos = mv.m_pos;
     p->m_vel = mv.m_vel;
-    if (mv.m_onWater || mv.m_underwater) {
+    if (mv.m_float || mv.m_underwater) {
         float level;
         bool found = GetWaterLevel(p->m_pos.x, p->m_pos.y, p->m_pos.z, &level, true, 0);
-        if (mv.m_onWater && found && p->m_pos.z < level)
+        if (mv.m_float && found && p->m_pos.z < level)
             p->m_pos.z = level;
         if (mv.m_underwater) {
             if (!found)
@@ -205,22 +205,22 @@ bool FxEmitterBP_c::UpdateParticle(float dt, CFxParticle* p) {
                 return true;
         }
     }
-    if ((0.0f < mv.m_rotCwMin || 0.0f < mv.m_rotCwMax) && (0.0f < mv.m_rotCcwMin || 0.0f < mv.m_rotCcwMax)) {
+    if ((0.0f < mv.m_rotSpeed[0] || 0.0f < mv.m_rotSpeed[1]) && (0.0f < mv.m_rotSpeed[2] || 0.0f < mv.m_rotSpeed[3])) {
         unsigned char r = p->m_rand[0];
         if (r < 0x80) {
-            p->m_rotation = p->m_mult[5] * (mv.m_rotCwMin + r * (1.0f / 128.0f) * (mv.m_rotCwMax - mv.m_rotCwMin)) * dt / 255.0f + p->m_rotation;
+            p->m_rotation = p->m_mult[5] * (mv.m_rotSpeed[0] + r * (1.0f / 128.0f) * (mv.m_rotSpeed[1] - mv.m_rotSpeed[0])) * dt / 255.0f + p->m_rotation;
             return false;
         }
-        p->m_rotation = p->m_rotation - p->m_mult[5] * ((r - 128.0f) * (1.0f / 128.0f) * (mv.m_rotCcwMax - mv.m_rotCcwMin) + mv.m_rotCcwMin) * dt / 255.0f;
+        p->m_rotation = p->m_rotation - p->m_mult[5] * ((r - 128.0f) * (1.0f / 128.0f) * (mv.m_rotSpeed[3] - mv.m_rotSpeed[2]) + mv.m_rotSpeed[2]) * dt / 255.0f;
         return false;
     }
-    if (0.0f < mv.m_rotCwMin || 0.0f < mv.m_rotCwMax) {
-        p->m_rotation = p->m_mult[5] * (p->m_rand[0] / 255.0f * (mv.m_rotCwMax - mv.m_rotCwMin) + mv.m_rotCwMin) * dt / 255.0f + p->m_rotation;
+    if (0.0f < mv.m_rotSpeed[0] || 0.0f < mv.m_rotSpeed[1]) {
+        p->m_rotation = p->m_mult[5] * (p->m_rand[0] / 255.0f * (mv.m_rotSpeed[1] - mv.m_rotSpeed[0]) + mv.m_rotSpeed[0]) * dt / 255.0f + p->m_rotation;
         return false;
     }
-    if (mv.m_rotCcwMin <= 0.0f && mv.m_rotCcwMax <= 0.0f)
+    if (mv.m_rotSpeed[2] <= 0.0f && mv.m_rotSpeed[3] <= 0.0f)
         return false;
-    p->m_rotation = p->m_rotation - p->m_mult[5] * (p->m_rand[0] / 255.0f * (mv.m_rotCcwMax - mv.m_rotCcwMin) + mv.m_rotCcwMin) * dt / 255.0f;
+    p->m_rotation = p->m_rotation - p->m_mult[5] * (p->m_rand[0] / 255.0f * (mv.m_rotSpeed[3] - mv.m_rotSpeed[2]) + mv.m_rotSpeed[2]) * dt / 255.0f;
     return false;
 }
 
@@ -285,9 +285,9 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
         m_bp->GetRwMatrix(mat);
     float x, y, z;
     if (fabs(ev->m_radius) < 0.001f) {
-        x = (ev->m_boxMax.x - ev->m_boxMin.x) * Rand01_4a8() + ev->m_boxMin.x;
-        y = (ev->m_boxMax.y - ev->m_boxMin.y) * Rand01_4a8() + ev->m_boxMin.y;
-        z = (ev->m_boxMax.z - ev->m_boxMin.z) * Rand01_4a8() + ev->m_boxMin.z;
+        x = (ev->m_sizeMax.x - ev->m_sizeMin.x) * Rand01_4a8() + ev->m_sizeMin.x;
+        y = (ev->m_sizeMax.y - ev->m_sizeMin.y) * Rand01_4a8() + ev->m_sizeMin.y;
+        z = (ev->m_sizeMax.z - ev->m_sizeMin.z) * Rand01_4a8() + ev->m_sizeMin.z;
     } else {
         float rx = RandPm1_4a8();
         float ry = RandPm1_4a8();
@@ -299,9 +299,9 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
         y = f * ry;
         z = f * rz;
     }
-    x = ev->m_offset.x + x;
-    y = ev->m_offset.y + y;
-    z = ev->m_offset.z + z;
+    x = ev->m_pos.x + x;
+    y = ev->m_pos.y + y;
+    z = ev->m_pos.z + z;
     p->m_pos.x = mat->pos.x + x * mat->right.x + y * mat->up.x + z * mat->at.x;
     p->m_pos.y = mat->at.y * z + mat->up.y * y + mat->right.y * x + mat->pos.y;
     p->m_pos.z = z * mat->at.z + mat->pos.z + mat->right.z * x + mat->up.z * y;
@@ -412,18 +412,18 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         float ratio = p->m_time / p->m_life;
         m_infos.ProcessRender(p->m_system->m_time, ratio, 0.0f, p->m_system->m_bp->m_fLength, 0, &rv);
         if (rv.m_smoke >= 0) {
-            float range = rv.m_smokeBrightRange;
+            float range = rv.m_smokeVals[4];
             float lo = -range;
             float r = rand() / 32767.0f;
             float f = ((range - lo) * r + lo) / 255.0;
             CFxPrtMult mult;
-            mult.m_mult[0] = Clamp01_4a9(f + rv.m_smokeColour[0] / 255.0);
-            mult.m_mult[1] = Clamp01_4a9(rv.m_smokeColour[1] / 255.0 + f);
-            mult.m_mult[2] = Clamp01_4a9(rv.m_smokeColour[2] / 255.0 + f);
-            mult.m_mult[3] = rv.m_smokeColour[3] / 255.0;
-            mult.m_mult[4] = rv.m_smokeSize;
+            mult.m_mult[0] = Clamp01_4a9(f + rv.m_smokeVals[0] / 255.0);
+            mult.m_mult[1] = Clamp01_4a9(rv.m_smokeVals[1] / 255.0 + f);
+            mult.m_mult[2] = Clamp01_4a9(rv.m_smokeVals[2] / 255.0 + f);
+            mult.m_mult[3] = rv.m_smokeVals[3] / 255.0;
+            mult.m_mult[4] = rv.m_smokeVals[5];
             mult.m_mult[5] = 1.0f;
-            mult.m_life = rv.m_smokeLife;
+            mult.m_life = rv.m_smokeVals[6];
             CVector spos = p->m_pos;
             CVector svel = V3_4a9(0.0f, 0.0f, 0.0f);
             gFxSmoke->AddParticle(&spos, &svel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
@@ -437,16 +437,16 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         CVector at;
         CVector dir, toCam;
         CVector trail;
-        if (rv.m_trailType < 1) {
-            if (!rv.m_dir) {
+        if (rv.m_trailMode < 1) {
+            if (!rv.m_hasDir) {
                 RwMatrix_fx* src = rv.m_flat ? (RwMatrix_fx*)rv.m_flatMatrix : camMat;
                 memcpy(m, src, sizeof(RwMatrix_fx));
                 at.x = src->at.x;
                 at.y = src->at.y;
                 at.z = src->at.z;
             } else {
-                if (!rv.m_dirFromVel)
-                    dir = rv.m_dirVec;
+                if (!rv.m_dirZero)
+                    dir = rv.m_dir;
                 else {
                     dir = p->m_vel;
                     if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f)
@@ -460,17 +460,17 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
                 goto basis;
             }
         } else {
-            if (rv.m_trailType == 2) {
+            if (rv.m_trailMode == 2) {
                 float k = gTimeStep / 50.0;
                 CVector rel = V3_4a9(p->m_pos.x - camMat->pos.x, p->m_pos.y - camMat->pos.y, p->m_pos.z - camMat->pos.z);
                 CVector prev = V3_4a9(p->m_pos.x - k * p->m_vel.x - gCamMove_bfce34.x, p->m_pos.y - p->m_vel.y * k - gCamMove_bfce34.y,
                                       p->m_pos.z - k * p->m_vel.z - gCamMove_bfce34.z);
-                trail.x = rv.m_trailLength * (rel.x - prev.x);
-                trail.y = (rel.y - prev.y) * rv.m_trailLength;
-                trail.z = rv.m_trailLength * (rel.z - prev.z);
+                trail.x = rv.m_trail * (rel.x - prev.x);
+                trail.y = (rel.y - prev.y) * rv.m_trail;
+                trail.z = rv.m_trail * (rel.z - prev.z);
             } else {
-                CVector prev = V3_4a9(p->m_pos.x - rv.m_trailLength * p->m_vel.x, p->m_pos.y - p->m_vel.y * rv.m_trailLength,
-                                      p->m_pos.z - p->m_vel.z * rv.m_trailLength);
+                CVector prev = V3_4a9(p->m_pos.x - rv.m_trail * p->m_vel.x, p->m_pos.y - p->m_vel.y * rv.m_trail,
+                                      p->m_pos.z - p->m_vel.z * rv.m_trail);
                 trail.x = p->m_pos.x - prev.x;
                 trail.y = p->m_pos.y - prev.y;
                 trail.z = p->m_pos.z - prev.z;
@@ -535,17 +535,17 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             up.z = at.x * right.y - right.x * at.y;
         }
         gFxManager.FxRwMatrixDestroy(m);
-        rv.m_sizeX = rv.m_sizeX + rv.m_sizeBiasX * (p->m_rand[0] / 255.0f - 0.5);
-        rv.m_sizeY = rv.m_sizeY + rv.m_sizeBiasY * (p->m_rand[1] / 255.0f - 0.5);
+        rv.m_sizeX = rv.m_sizeX + rv.m_sizeXBias * (p->m_rand[0] / 255.0f - 0.5);
+        rv.m_sizeY = rv.m_sizeY + rv.m_sizeYBias * (p->m_rand[1] / 255.0f - 0.5);
         if (p->m_mult[4] != 0xff) {
             rv.m_sizeX = p->m_mult[4] / 255.0f * rv.m_sizeX;
             rv.m_sizeY = p->m_mult[4] / 255.0f * rv.m_sizeY;
         }
         float r = rv.m_colour[0], g = rv.m_colour[1], b = rv.m_colour[2], a = rv.m_colour[3];
         if (rv.m_colourMode == 1) {
-            r = r + p->m_rand[0] / 255.0f * (rv.m_colour2[0] - r);
-            g = g + p->m_rand[1] / 255.0f * (rv.m_colour2[1] - g);
-            b = b + p->m_rand[2] / 255.0f * (rv.m_colour2[2] - b);
+            r = r + p->m_rand[0] / 255.0f * (rv.m_colourMax[0] - r);
+            g = g + p->m_rand[1] / 255.0f * (rv.m_colourMax[1] - g);
+            b = b + p->m_rand[2] / 255.0f * (rv.m_colourMax[2] - b);
         } else if (rv.m_colourMode == 2) {
             float d = rv.m_bright * (p->m_rand[0] * 0.0078125f - 1.0f);
             r = d + r;
@@ -601,7 +601,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             curRaster = raster;
             FxRenderBegin(raster, 0, 1);
         }
-        if (rv.m_trailType > 0) {
+        if (rv.m_trailMode > 0) {
             rv.m_rect[0] = RwV3dLength(&trail);
             rv.m_rect[1] = 0.0f;
         }
@@ -707,8 +707,8 @@ void FxEmitter_c::CreateParticles(float time, float dt) {
         fade = 0.0f;
     else
         fade = 1.0f - (m_system->m_camDist - nearDist) / (farDist - nearDist);
-    m_emitted = ev.m_rate * fade * rateMult + m_emitted;
-    if (ev.m_windMin > gWind || ev.m_windMax < gWind || ev.m_rainMin > g_d0d074 || ev.m_rainMax < g_d0d074 ||
+    m_emitted = ev.m_count * fade * rateMult + m_emitted;
+    if (ev.m_weather[0] > gWind || ev.m_weather[1] < gWind || ev.m_weather[2] > g_d0d074 || ev.m_weather[3] < g_d0d074 ||
         m_emitted < 1.0f)
         return;
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();

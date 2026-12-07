@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 #include "Vector.h"
 #include "RGBA.h"
 // CRegisteredMotionBlurStreak (name and field names from gta-reversed, paired by the behaviour of 0x74e200 / 0x74e3a0 /
@@ -6,7 +7,7 @@
 class CRegisteredMotionBlurStreak {
 public:
     void Render(); // 0x74e3a0
-    int m_nId;                     // +0x0 0 = free
+    intptr_t m_nId;                // +0x0 0 = free; the address of the object that owns the streak, as a number (an id)
     CRGBA m_color;                 // +0x4
     CVector m_avecLeftPoints[3];   // +0x8 this / last / previous frame
     CVector m_avecRightPoints[3];  // +0x2c

@@ -191,7 +191,7 @@ bool Func_411b30(const float* a0, const float* a1) { return TestLineBox(a0, a1);
 // 0x4148a0 target: ?Insert@?$CLinkList@PAVCColData@@@@QAEPAU?$CLinkNode@PAVCColData@@@@ABQAVCColData@@@Z
 template CLinkNode<CColData*>* CLinkList<CColData*>::Insert(CColData* const&);
 
-// 0x4100f0
+// 0x4100f0 target: ??0CColLine@@QAE@ABUCVector@@0@Z
 CColLine::CColLine(const CVector& a_, const CVector& b_) {
     start = a_;
     end = b_;
@@ -1842,22 +1842,9 @@ void ColModelGetTrianglePlanes(CColModel* m) {
 
 // ProcessColModels scratch (statics of 0x417140; names from use). Sphere records are 0x14 bytes
 // (centre, radius, surface +0x10, piece +0x11, light +0x12).
-// shortcut: the two matrices are function statics in the original (init guard 0x9e0538 bits 8/0x10 clear
-// their attached rw matrix and register atexit dtors 0x89d170/0x89d160; bits 1/2/4 guard trivially
-// constructed ones); here they are used in place without the guard, which only matters for the dtors.
-extern CMatrix gColMatAtoB_9e04f0;  // 0x9e04f0 inverse(B) * A keep extern: the class has a constructor, its initializer is not written yet
-extern CMatrix gColMatBtoA_9e04a8;  // 0x9e04a8 inverse(A) * B keep extern: the class has a constructor, its initializer is not written yet
-CColSphere gColSpheresA_9dfaa8[128]; // 0x9dfaa8 A's spheres (or disks) in B's space, 128 records (gap to 0x9e04a8 = 0xa00 = 128 * 0x14)
-int gColSphereIdxA_9df8a8[128]; // 0x9df8a8 A's spheres touching B's box (128)
-CColSphere gColSpheresB_9deea8[128]; // 0x9deea8 B's spheres, then B's disks, in A's space (128 records; gap to 0x9df8a8 = 0xa00 = 128 * 0x14)
-int gColSphereIdxB_9deca8[128]; // 0x9deca8 B's spheres touching A's box (128)
-int gColBoxIdxB_9deba8[64]; // 0x9deba8 B's boxes touching A's bounding sphere (64)
-int gColTriIdxB_9de248[600]; // 0x9de248 B's triangles touching A's bounding sphere (600)
-char gColLineHit_9de238[16]; // 0x9de238 per line of A: hit
-extern CColLine gColLinesA_9de038[16]; // 0x9de038 A's lines in B's space (start +0, end +0x10; 16; gap to 0x9de238 = 16 * 0x20) keep extern: the class has a constructor
-int gColLineIdx_9ddff8[16]; // 0x9ddff8 A's lines tested (all of them)
-int gColTriIdxA_9dd698[600]; // 0x9dd698 A's triangles touching B's bounding sphere (600)
-int gColBoxIdxA_9dd598[64]; // 0x9dd598 A's boxes touching B's bounding sphere
+// They are function statics of 0x417140 (in its body): init guard 0x9e0538, bits 1/2/4 for the CColSphere /
+// CColLine arrays (empty ctors), bits 8/0x10 for the two matrices (attached rw matrix cleared, atexit dtors
+// 0x89d170/0x89d160). The plain int / char arrays have no guard; they sit with the others in .bss.
 // a sphere / disk record (centre, radius, surface) copied with its centre moved by m
 static void SphereToSpace_417(CColSphere* out, CColSphere* in, CMatrix* m) {
     CVector t;
@@ -1910,8 +1897,23 @@ void Func_417120(CColModel* p0) {
     }
 }
 
+// 0x89d170 target: ??__FgColMatAtoB_9e04f0@?1??ProcessColModels_417140@@YAHPAVCMatrix@@PAVCColModel@@01PAVCColPoint@@2PAM_N@Z@YAXXZ
+// 0x89d160 target: ??__FgColMatBtoA_9e04a8@?1??ProcessColModels_417140@@YAHPAVCMatrix@@PAVCColModel@@01PAVCColPoint@@2PAM_N@Z@YAXXZ
 // 0x417140
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split) {
+    static CColSphere gColSpheresA_9dfaa8[128]; // 0x9dfaa8 A's spheres (or disks) in B's space (guard 0x9e0538 bit 1)
+    static CColSphere gColSpheresB_9deea8[128]; // 0x9deea8 B's spheres, then B's disks, in A's space (bit 2)
+    static CColLine gColLinesA_9de038[16];      // 0x9de038 A's lines in B's space (bit 4)
+    static CMatrix gColMatAtoB_9e04f0;          // 0x9e04f0 inverse(B) * A (bit 8, atexit dtor 0x89d170)
+    static CMatrix gColMatBtoA_9e04a8;          // 0x9e04a8 inverse(A) * B (bit 0x10, atexit dtor 0x89d160)
+    static int gColSphereIdxA_9df8a8[128];      // 0x9df8a8 A's spheres touching B's box
+    static int gColSphereIdxB_9deca8[128];      // 0x9deca8 B's spheres touching A's box
+    static int gColBoxIdxB_9deba8[64];          // 0x9deba8 B's boxes touching A's bounding sphere
+    static int gColTriIdxB_9de248[600];         // 0x9de248 B's triangles touching A's bounding sphere
+    static char gColLineHit_9de238[16];         // 0x9de238 per line of A: hit
+    static int gColLineIdx_9ddff8[16];          // 0x9ddff8 A's lines tested (all of them)
+    static int gColTriIdxA_9dd698[600];         // 0x9dd698 A's triangles touching B's bounding sphere
+    static int gColBoxIdxA_9dd598[64];          // 0x9dd598 A's boxes touching B's bounding sphere
     CColData* dA = cmA->m_pColData;
     CColData* dB = cmB->m_pColData;
     if (!dA || !dB)

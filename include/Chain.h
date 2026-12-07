@@ -2,6 +2,7 @@
 // CChain: shared class of the units' copies CChain_5b9, CChain_c09ae0 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is a copy's size check.
+#include <stdint.h>
 #include "Vector.h"
 class CEntity;
 class CObject;
@@ -17,7 +18,7 @@ public:
     void Func_56cc70(CEntity* entity);                  // 0x56cc70
     CVector pos[32];         // +0x0
     CVector speed[32];       // +0x180
-    int id;                  // +0x300
+    intptr_t id;             // +0x300 the owner's address as a number (SetupChain 0x56d120 compares it)
     float field_304;         // +0x304
     float field_308;         // +0x308
     float segLength;         // +0x30c

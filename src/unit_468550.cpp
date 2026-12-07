@@ -551,7 +551,7 @@ CRunningScript* StartNewScript_469cb0(char* ip) {
     if (next)
         next->prev = prev;
     s->Init();
-    s->ip = (char*)(intptr_t)ip;
+    s->ip = ip;
     next = gActiveScripts;
     prev = 0;
     if (gActiveScripts)
@@ -1076,7 +1076,7 @@ void CRunningScript::ReadArrayInformation(int advanceIp, unsigned short* outOffs
 }
 
 // 0x469d10
-CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
+CRunningScript* StartNewScriptAtIndex_469d10(char* ip, unsigned short index) {
     CRunningScript* target = &gScripts_b02da0[(unsigned int)index];
     CRunningScript* s = gIdleScripts;
     if (s) {
@@ -1099,7 +1099,7 @@ CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
     if (next)
         next->prev = prev;
     s->Init();
-    s->ip = (char*)(intptr_t)ip;
+    s->ip = ip;
     next = gActiveScripts;
     prev = 0;
     if (gActiveScripts)

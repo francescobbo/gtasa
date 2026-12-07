@@ -63,9 +63,8 @@ CTaskSimpleFight::~CTaskSimpleFight() {
     if (field_1c) field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     if (field_20) field_20->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     if (field_a != 0 && field_c != 0x21) {
-        intptr_t blk = (intptr_t)gAnimAssocGroups[field_c].block;
-        blk -= (intptr_t)gAnimBlocks;
-        RemoveAnimBlockRef(blk >> 5);
+        CAnimBlock* blk = gAnimAssocGroups[field_c].block;
+        RemoveAnimBlockRef(blk - gAnimBlocks);
         field_a = 0;
     }
 }

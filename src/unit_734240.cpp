@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "ColourSet_577.h"
 #include "rw_min.h"
 #include "DataGlobals.h"
 #include "Placeable.h"
@@ -202,7 +203,6 @@ void Func_7346d0() {
 extern float g_d0d074;         // 0xd0d074
 extern float gWeatherA;        // 0xd0d050
 extern float gWeatherB;        // 0xd0d054
-extern unsigned short gSkyBot[3]; // 0xc0f6ca (rgb)
 // the three plane trails, as bright as the weather and the sky colour allow
 // 0x734590
 void RenderPlaneTrails() {
@@ -213,11 +213,11 @@ void RenderPlaneTrails() {
     float f3 = 1.0f - g_d0d074;
     if (!(f2 < f3))
         f2 = f3;
-    unsigned short m = gSkyBot[0] > gSkyBot[1] ? gSkyBot[0] : gSkyBot[1];
-    if (m > gSkyBot[2])
-        m = gSkyBot[0] > gSkyBot[1] ? gSkyBot[0] : gSkyBot[1];
+    unsigned short m = gCurColours_c0f6a0.m_nSkyBottomRed > gCurColours_c0f6a0.m_nSkyBottomGreen ? gCurColours_c0f6a0.m_nSkyBottomRed : gCurColours_c0f6a0.m_nSkyBottomGreen;
+    if (m > gCurColours_c0f6a0.m_nSkyBottomBlue)
+        m = gCurColours_c0f6a0.m_nSkyBottomRed > gCurColours_c0f6a0.m_nSkyBottomGreen ? gCurColours_c0f6a0.m_nSkyBottomRed : gCurColours_c0f6a0.m_nSkyBottomGreen;
     else
-        m = gSkyBot[2];
+        m = gCurColours_c0f6a0.m_nSkyBottomBlue;
     float s = (float)(m * 0.00390625);
     if (!(s > f2))
         f2 = s;

@@ -10,8 +10,6 @@ class CAnimBlendAssociation;
 class CLineUp {
 public:
     void Func_677940(CPed* ped, CVehicle* veh, void* assoc); // 0x677940  (from TaskSimpleCarAlign.cpp)
-    // compat for a unit that still passes (void*, int, int) (TaskSimpleCarOpenDoorFromOutside.cpp, not ours to edit): inline, no address of its own
-    void Func_677940(void* ped, int veh, int assoc) { Func_677940((CPed*)ped, (CVehicle*)(intptr_t)veh, (void*)(intptr_t)assoc); }
     // Same object as CDriveTarget (DriveTarget.h: ctor 0x676300, same 0x1c layout, ctor arguments mode / door);
     // merging the two names is a tree-wide rename of the task headers (left).
     CVector Func_676350(CVehicle* veh, float scale, CAnimBlendAssociation* assoc); // 0x676350

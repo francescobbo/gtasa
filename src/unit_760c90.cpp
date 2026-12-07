@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "ColourSet_577.h"
 #include "DraftArg.h"
 #include "IntArrayDraft.h"
 #include "Vector.h"
@@ -39,7 +40,6 @@ void Func_761270() {}
 // 0x761290
 void Func_761290() {}
 
-extern unsigned short gSkyBot[3]; // 0xc0f6ca: timecycle fog colour (r, g, b)
 // default render states for a frame (fog colour from the timecycle)
 // 0x7612a0
 void Func_7612a0() {
@@ -54,7 +54,7 @@ void Func_7612a0() {
     SetRenderState(0xb, 6);
     SetRenderState(0xd, 0xff000000);
     SetRenderState(0xe, 0);
-    SetRenderState(0xf, (((gSkyBot[0] | 0xffffff00) << 8 | gSkyBot[1]) << 8) | gSkyBot[2]);
+    SetRenderState(0xf, (((gCurColours_c0f6a0.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours_c0f6a0.m_nSkyBottomGreen) << 8) | gCurColours_c0f6a0.m_nSkyBottomBlue);
     SetRenderState(0x10, 1);
     SetRenderState(0x14, 1);
     SetRenderState(0x1d, 5);
@@ -285,10 +285,10 @@ void Func_7619f0(void* dst, int index) {
     memcpy(m, RpSkinGetSkinToBoneMatrices((RpSkin*)skin) + index, 0x40);
     RwMatrixInvert((RwMatrix *)((float*)dst), (const RwMatrix *)m);
 }
-// material callback: the texture's filter mode (+0x50) to the data's low byte
 // 0x761ab0
-void Func_761ab0(int a0) { RpSkinAtomicGetHAnimHierarchy((const RpAtomic *)(intptr_t)a0); }
+RpHAnimHierarchy* Func_761ab0(RpAtomic* a0) { return RpSkinAtomicGetHAnimHierarchy(a0); }
 
+// material callback: the texture's filter mode (+0x50) to the data's low byte (the data is a value, not a pointer)
 // 0x761bc0
 RpMaterial* Func_761bc0(RpMaterial* mat, void* data) {
     RwTexture* tex = mat->texture;
@@ -503,7 +503,6 @@ RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* atomic, void*) {
 }
 
 float gLightMult = 1.0f; // 0x94c614
-extern float g_c0f744;                                           // 0xc0f744
 extern CVector gTimeCycVec;                                      // 0xc0f74c
 float Func_578d80();                                             // 0x578d80
 float Func_578da0();                                             // 0x578da0
@@ -537,7 +536,7 @@ void SetLightsFromTimeCycle() {
         RpLightSetColor(gAmbientLight, (const RwRGBAReal *)gAmbientCol);
     }
     if (gDirLight) {
-        float c = (float)(g_c0f744 * 255.0 * 0.00390625);
+        float c = (float)(gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625);
         c = c * gLightMult;
         gDirCol_d13c0c[0] = c;
         gDirCol_d13c0c[1] = c;

@@ -1,4 +1,5 @@
 #include "PathNode.h"
+#include "ColourSet_577.h"
 #include <float.h>
 #include "Common.h"
 #include "ColPoint.h"
@@ -85,10 +86,6 @@ int g_b12648; // 0xb12648
 CIm3DVertex* g_b1264c; // 0xb1264c the next vertex of gTempVerts (gta-reversed Fx_c::m_pVerts)
 const char* gShopTypeNames_9151f0[11] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"}; // 0x9151f0 None, CarMods, ... Property
 unsigned short Func_766a40(void* atomic); // 0x766a40
-float g_c0f6e0; // 0xc0f6e0
-float g_c0f6e4; // 0xc0f6e4
-float g_c0f6f8; // 0xc0f6f8
-extern CFxMemoryPool gFxMemoryPool;            // 0xb126fc (= gFxManager.m_pool)
 int g_b0eae4; // 0xb0eae4
 char g_b120c0; // 0xb120c0
 
@@ -1138,13 +1135,13 @@ void RenderBreakableGlass_543(RwObject* atomic) {
 }
 
 // 0x4a3680
-float Func_4a3680() { return g_c0f6e0 / 10.0; }
+float Func_4a3680() { return gCurColours_c0f6a0.m_fSpriteSize / 10.0; }
 
 // 0x4a36a0
-float Func_4a36a0() { return g_c0f6e4 / 10.0; }
+float Func_4a36a0() { return gCurColours_c0f6a0.m_fSpriteBrightness / 10.0; }
 
 // 0x4a36c0
-float Func_4a36c0() { return g_c0f6f8 / 10.0; }
+float Func_4a36c0() { return gCurColours_c0f6a0.m_fLightsOnGroundBrightness / 10.0; }
 
 bool IsPlayerInSpecialArea();     // 0x4449a0
 
@@ -1379,9 +1376,9 @@ void Func_4a4050(CPlaceable* e) {
         unsigned c = fx->u.light.r > 200 ? (fx->u.light.g > 100 ? 1 : 2) : 0;
         if ((0.0f < fx->pos.y) == facing || c != state)
             continue;
-        float k = (float)(g_c0f6e4 / 10.0) * 0.7;
+        float k = (float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0) * 0.7;
         RegisterCorona((uintptr_t)e + i, 0, (unsigned char)(int)(gLightR_91526c[c] * k), (unsigned char)(int)(gLightG_915270[c] * k),
-                       (unsigned char)(int)(gLightB_b12598[c] * k), 0xff, &lp, (float)((float)(g_c0f6e0 / 10.0) * 1.75), 50.0f, 0, 0,
+                       (unsigned char)(int)(gLightB_b12598[c] * k), 0xff, &lp, (float)((float)(gCurColours_c0f6a0.m_fSpriteSize / 10.0) * 1.75), 50.0f, 0, 0,
                        1, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
@@ -1404,7 +1401,7 @@ void Func_4a4050(CPlaceable* e) {
                          (float)(0.0015686275f * g), (float)(0.0015686275f * b), 1, 1, 0);
             }
             if (g_d0cffc > 0.05) {
-                float k = (float)(g_c0f6f8 / 10.0);
+                float k = (float)(gCurColours_c0f6a0.m_fLightsOnGroundBrightness / 10.0);
                 StoreStaticShadow((uintptr_t)e, 2, gShadowTextures_cdb2f0[5], &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
                                   (unsigned char)(int)(gLightR_91526c[state] * g_d0cffc * k * 0.125),
                                   (unsigned char)(int)(gLightG_915270[state] * g_d0cffc * k * 0.125),
@@ -2250,7 +2247,7 @@ void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
 }
 
 // 0x4a81c0
-void* Func_4a81c0(int a0) { return gFxMemoryPool.GetMem(a0, 4); }
+void* Func_4a81c0(int a0) { return gFxManager.m_pool.GetMem(a0, 4); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

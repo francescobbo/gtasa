@@ -45,7 +45,9 @@ struct RwCamera_fx {
 typedef RwMatrix RwMatrix_fx; // the RenderWare matrix (was float[16])
 
 class FxInfo_c;
-// the info list of a prim blueprint (+0x2c; filled by 0x5d5350)
+// the info list of a prim blueprint (+0x2c in FxPrimBP_c; filled by 0x5d5350). Process*: the emission infos
+// (all before field_8, type 0x1000; out reset first), the movement infos [field_8, field_9) (type 0x2000; out's
+// pos/vel are in and out), the render infos [field_9, m_num) (type 0x4000 or 0x8000; out reset first)
 struct CFxInfoList {
     ~CFxInfoList();                                                                                                       // 0x4ab5e0 (empty)
     void Load(FILE* f, int version);                                                                                      // 0x5d5350
@@ -177,67 +179,66 @@ struct CFxParticle : CFxListItem {            // 0x3c bytes, 1000 of them in the
 };
 typedef char CFxParticle_size_check[sizeof(CFxParticle) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
 
-// the emission infos' values (0x4ab5f0 fills it; 0x68 bytes)
+// The three CFxInfoList processors' out structs (names ours; fields named after the info class
+// (FxInfo.h) that writes them; FxEmitter_c (0x4a81e0...) reads them).
+// emission (0x1000 infos), 0x68 bytes; defaults from 0x4ab5f0
 struct CFxEmitterValues {
-    float m_rate;      // +0x0 particles per second
-    float m_radius;    // +0x4 sphere (0: box)
-    CVector m_boxMin;  // +0x8
-    CVector m_boxMax;  // +0x14
-    float m_speed;     // +0x20
-    float m_speedBias; // +0x24
-    CVector m_dir;     // +0x28 (x > 10: none)
-    float m_angleMin;  // +0x34 degrees
-    float m_angleMax;  // +0x38
-    float m_life;      // +0x3c
-    float m_lifeBias;  // +0x40
-    CVector m_offset;  // +0x44
-    float m_rotMin;    // +0x50
-    float m_rotMax;    // +0x54
-    float m_windMin;   // +0x58 emits only while 0xd0d040 is inside [min, max]
-    float m_windMax;   // +0x5c
-    float m_rainMin;   // +0x60 and 0xd0d074 inside [min, max]
-    float m_rainMax;   // +0x64
+    float m_count;      // +0x00 EmRate: particles to emit this frame (default dt * 10)
+    float m_radius;     // +0x04 EmSize curve 0: sphere (0: box)
+    CVector m_sizeMin;  // +0x08 EmSize curves 1, 3, 5 (box min)
+    CVector m_sizeMax;  // +0x14 EmSize curves 2, 4, 6 (box max)
+    float m_speed;      // +0x20 EmSpeed curve 0
+    float m_speedBias;  // +0x24 EmSpeed curve 1
+    CVector m_dir;      // +0x28 EmDir (default 0, 0, 1; x > 10: none)
+    float m_angleMin;   // +0x34 EmAngle curve 0 (degrees)
+    float m_angleMax;   // +0x38 EmAngle curve 1
+    float m_life;       // +0x3c EmLife curve 0 (default 1)
+    float m_lifeBias;   // +0x40 EmLife curve 1
+    CVector m_pos;      // +0x44 EmPos (offset)
+    float m_rotMin;     // +0x50 EmRotation curve 0
+    float m_rotMax;     // +0x54 EmRotation curve 1
+    float m_weather[4]; // +0x58 EmWeather curves 0..3 (default 0, 2, 0, 2): emits only while 0xd0d040 is in [0, 1]
+                        //       and 0xd0d074 in [2, 3]
 };
-// the movement infos' values (0x4ab6b0; 0x2c bytes)
+typedef char CFxEmitterValues_size_check[sizeof(CFxEmitterValues) == 0x68 || sizeof(void*) != 4 ? 1 : -1];
+
+// movement (0x2000 infos): the particle's position and velocity in and out (0x2c bytes)
 struct CFxMovementValues {
-    CVector m_pos;     // +0x0
-    CVector m_vel;     // +0xc
-    float m_rotCwMin;  // +0x18
-    float m_rotCwMax;  // +0x1c
-    float m_rotCcwMin; // +0x20
-    float m_rotCcwMax; // +0x24
-    char m_onWater;    // +0x28 keep above the water level
-    char m_underwater; // +0x29 dies above the water level
+    CVector m_pos;       // +0x00 (Jitter adds to it, GroundCollide clamps z)
+    CVector m_vel;       // +0x0c (Force, Friction, AttractPt/Line, Wind, Noise, GroundCollide)
+    float m_rotSpeed[4]; // +0x18 RotSpeed curves 0..3: clockwise min, max, counter-clockwise min, max (cleared by 0x4ab6b0)
+    bool m_float;        // +0x28 a Float info is present: keep above the water level
+    bool m_underwater;   // +0x29 an Underwater info is present: dies above the water level
     char pad_2a[2];
 };
-// the render infos' values (0x4ab730; filled on 0x4a99f0's stack)
+typedef char CFxMovementValues_size_check[sizeof(CFxMovementValues) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
+
+// render (0x4000/0x8000 infos), 0xa4 bytes; defaults from 0x4ab730 (filled on 0x4a99f0's stack)
 struct CFxRenderValues {
-    unsigned char m_colour[4];  // +0x0 r, g, b, a
-    unsigned char m_colour2[3]; // +0x4 colour range target
-    unsigned char m_bright;     // +0x7 colour bright range
-    int m_colourMode;           // +0x8 0 plain, 1 range (by the particle's random bytes), 2 bright
-    float m_sizeX;              // +0xc
-    float m_sizeY;              // +0x10
-    float m_sizeBiasX;          // +0x14
-    float m_sizeBiasY;          // +0x18
-    float m_rect[4];            // +0x1c sprite rect (up+, up-, right+, right-)
-    int m_trailType;            // +0x2c 0 none, 1 by velocity, 2 by velocity and camera movement
-    float m_trailLength;        // +0x30
-    char m_animTex;             // +0x34
-    char m_animFrame;           // +0x35 1..4
-    char pad_36;
-    char m_selfLit;           // +0x37
-    float m_flatMatrix[16];   // +0x38
-    char m_flat;              // +0x78
-    char m_dir;               // +0x79
-    char m_dirFromVel;        // +0x7a
-    signed char m_smoke;      // +0x7b >= 0: leaves smoke
-    CVector m_dirVec;         // +0x7c
-    float m_smokeColour[4];   // +0x88 r, g, b, a (0..255)
-    float m_smokeBrightRange; // +0x98
-    float m_smokeSize;        // +0x9c
-    float m_smokeLife;        // +0xa0
+    unsigned char m_colour[4];    // +0x00 r g b a: Colour; ColourRange the minima (curves 0,2,4,6); ColourBright curves 0..3 (default ff ff ff ff)
+    unsigned char m_colourMax[3]; // +0x04 ColourRange maxima (curves 1,3,5)
+    unsigned char m_bright;       // +0x07 ColourBright curve 4
+    int m_colourMode;             // +0x08 0 plain, 1 range (by the particle's random bytes), 2 bright
+    float m_sizeX;                // +0x0c Size curve 0 (default 0.1)
+    float m_sizeY;                // +0x10 Size curve 1 (default 0.1)
+    float m_sizeXBias;            // +0x14 Size curve 2 when it has 4 curves, else 0
+    float m_sizeYBias;            // +0x18 Size curve 3 likewise
+    float m_rect[4];              // +0x1c SpriteRect curves 0..3 (default 0.5, -0.5, 0.5, -0.5: up+, up-, right+, right-)
+    int m_trailMode;              // +0x2c Trail: 1 by velocity, or 2 (also camera movement) when curve 1 > 0.1 (default 0)
+    float m_trail;                // +0x30 Trail curve 0 (length)
+    char m_animTex;         // +0x34 AnimTexture present
+    char m_animFrame;       // +0x35 AnimTexture curve 0 (1..4)
+    char m_heatHaze;        // +0x36 HeatHaze present
+    char m_selfLit;         // +0x37 SelfLit present
+    float m_flatMatrix[16]; // +0x38 Flat: RwMatrix right = curves 0..2, up 3..5, at 6..8 (RwMatrixUpdate'd)
+    char m_flat;            // +0x78 Flat present
+    char m_hasDir;          // +0x79 Dir present
+    char m_dirZero;         // +0x7a Dir length < 0.001 (the direction then comes from the velocity)
+    signed char m_smoke;    // +0x7b Smoke curve 0 (default -1; >= 0: leaves smoke)
+    CVector m_dir;          // +0x7c Dir curves 0..2
+    float m_smokeVals[7];   // +0x88 Smoke curves 1..7: colour r, g, b, a (0..255), bright range, size, life
 };
+typedef char CFxRenderValues_size_check[sizeof(CFxRenderValues) == 0xa4 || sizeof(void*) != 4 ? 1 : -1];
 
 // the multipliers a creator passes for a particle (7 floats; ctor 0x4b2970 sets all 1.0)
 struct CFxPrtMult {

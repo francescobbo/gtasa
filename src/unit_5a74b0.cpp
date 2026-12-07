@@ -2983,14 +2983,13 @@ void InteriorGroup_c::ReferenceAnims() {
     InteriorGroup_c* param_1 = this;
     if (param_1->m_animBlockReferenced == 0) {
         char cVar1 = param_1->m_groupType;
-        intptr_t iVar2;
+        int iVar2; // sic: no block for another group type (the original reads whatever its register holds)
         if (cVar1 == 0) {
             iVar2 = CAnimManager::GetAnimationBlockIndex("int_house");
         } else if (cVar1 == 1) {
             iVar2 = CAnimManager::GetAnimationBlockIndex("int_shop");
-        } else {
-            iVar2 = (intptr_t)param_1;
-            if (cVar1 == 2) iVar2 = CAnimManager::GetAnimationBlockIndex("int_office");
+        } else if (cVar1 == 2) {
+            iVar2 = CAnimManager::GetAnimationBlockIndex("int_office");
         }
         if (gAnimBlocks[iVar2].isLoaded != 1) {
             RequestModel_408b00(iVar2 + 0x63e7, 8);
@@ -3037,14 +3036,13 @@ void InteriorGroup_c::Exit() {
     gPaths.RemoveInterior(this->m_id);
     if (this->m_animBlockReferenced != 0) {
         char cVar1 = this->m_groupType;
-        intptr_t iVar4;
+        int iVar4; // sic: no block for another group type (the original reads whatever its register holds)
         if (cVar1 == 0) {
             iVar4 = CAnimManager::GetAnimationBlockIndex("int_house");
         } else if (cVar1 == 1) {
             iVar4 = CAnimManager::GetAnimationBlockIndex("int_shop");
-        } else {
-            iVar4 = (intptr_t)param_1;
-            if (cVar1 == 2) iVar4 = CAnimManager::GetAnimationBlockIndex("int_office");
+        } else if (cVar1 == 2) {
+            iVar4 = CAnimManager::GetAnimationBlockIndex("int_office");
         }
         CAnimManager::RemoveAnimBlockRef(iVar4);
         this->m_animBlockReferenced = 0;

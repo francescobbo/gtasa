@@ -32,7 +32,7 @@ extern char gCamMat[72]; // 0xbfce94
 extern char gCamMatrix2[192]; // 0xbfcedc
 int CGameLogic_IsCoopGameGoingOn();                                           // 0x444000
 bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
-void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
+void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 void operator_delete_arr(void* p);                                                           // 0x8533b5
 void CrtFree(void* p);                                                               // 0x8534bd

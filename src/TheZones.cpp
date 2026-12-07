@@ -183,7 +183,7 @@ void Func_585ee0(bool off) {
 }
 
 // 0x586120
-int Func_586120(unsigned short a0) { return (a0 << 5) + (intptr_t)gMapZones_c2eb10; }
+CZone* Func_586120(unsigned short a0) { return &gMapZones_c2eb10[a0]; }
 
 static void ClearZone_586(CZone& z, char type) {
     memset(z.name, 0, 16);

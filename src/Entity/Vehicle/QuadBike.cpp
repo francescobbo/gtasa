@@ -276,7 +276,7 @@ float g_cb9198 = g_94b4bc * 10.0; // 0xcb9198
 bool CQuadBike::Vfunc66(int* flags) {
     float& param_2 = *(float*)&flags; // the original reuses the argument slot as a float local
     if (this->m_typeStatus & 0xf8)
-        return CAutomobile::Vfunc66((int*)(intptr_t)*(int*)&param_2); // the flags pointer is passed through bit for bit
+        return CAutomobile::Vfunc66(*(int**)&param_2); // the slot param_2 reuses still holds the flags pointer
     ((CEntity*)this)->GetColModel(); // the original's result is dead here (ret is never read)
     signed char cVar4 = this->m_autoPilot.m_vehicleRecordingId;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;

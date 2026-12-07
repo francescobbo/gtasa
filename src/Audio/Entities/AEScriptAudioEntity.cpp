@@ -723,13 +723,9 @@ void CAEScriptAudioEntity::ReportMissionAudioEvent(int ev, CEntity* entity, floa
 // 0x4f7980
 int CAEScriptAudioEntity::GetMissionAudioEvent(unsigned char slot) { return m_aMissionAudioSlots[slot].m_Event; }
 // 0x4f7a20
-int CAEScriptAudioEntity::SetMissionAudioPosition(unsigned char index, void* position) {
-    CAEMissionAudioSlot& slot = m_aMissionAudioSlots[index];
-    (int&)slot.m_Position.x = ((int*)position)[0];
-    (int&)slot.m_Position.y = ((int*)position)[1];
-    (int&)slot.m_Position.z = ((int*)position)[2];
-    slot.m_Entity = 0;
-    return (index << 5) + (intptr_t)this; // sic: the original returns this + index*0x20, without +0x90.
+void CAEScriptAudioEntity::SetMissionAudioPosition(unsigned char index, void* position) {
+    m_aMissionAudioSlots[index].m_Position = *(CVector*)position;
+    m_aMissionAudioSlots[index].m_Entity = 0;
 }
 
 // an audio entity owning 4 sound slots (0x20 each at +0x90) and an entity at +0x110 (class unknown)

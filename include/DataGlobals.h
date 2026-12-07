@@ -246,7 +246,6 @@ extern float g_94bbd0; // 0x94bbd0
 extern float g_94bbd4; // 0x94bbd4
 extern float g_94bbd8; // 0x94bbd8
 extern float g_c09de8[1648]; // 0xc09de8 float table of 0x328-byte records: 8 records of 0xca floats (index = FindRecord 0..7, its loop is over gChains[8], unit_568ca0.cpp); fields at +0x0, +0x4 and +0x14 (0xc09dfc, was g_c09dfc) keep extern: the table overlaps gChains (0xc09ae0, 8 x 0x328) and the global at 0xc09e05
-extern unsigned short gSunCore_c0f6d0[3]; // 0xc0f6d0 (rgb; read as words by the sun corona code, unit_7296c0)
 extern float gSunDirs[16][3]; // 0xc0fc58 sun direction per time-cycle index (TimeCycle.cpp's table; was g_c0fc58/5c/60)
 extern float gTimeStep; // 0xc0fd50
 extern unsigned char gPlayerIndex; // 0xc100bc

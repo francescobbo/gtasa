@@ -141,7 +141,7 @@ bool FileSeek(FILE* file, int offset, int origin); // 0x548930
 
 // 0x4ff470
 char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
-    int idx = (int)track;
+    int idx = (int)track; // the slot holds the int track index here; it is pointer-sized for the FILE* later
     if (idx >= (unsigned short)m_nTracks) // sic: a negative track is not rejected
         return 0;
     SetUserFilesWorkDir();

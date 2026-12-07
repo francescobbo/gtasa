@@ -655,9 +655,9 @@ void Func_4d2ab0() {
 }
 
 // 0x4d2af0
-int Func_4d2af0(int a0, int* p1) {
-    if (RpMatFXMaterialGetEffects((const RpMaterial *)(intptr_t)a0)) {
-        *p1 = RpMatFXMaterialGetEffects((const RpMaterial *)(intptr_t)a0);
+RpMaterial* Func_4d2af0(RpMaterial* a0, int* p1) {
+    if (RpMatFXMaterialGetEffects(a0)) {
+        *p1 = RpMatFXMaterialGetEffects(a0);
         return 0;
     }
     return a0;
@@ -695,11 +695,11 @@ RpMaterial* Func_4d2b90(RpMaterial* mat, void* data) {
 // 0x4d2be0
 RpAtomic* Func_4d2be0(RpAtomic* a0, int) { return a0; }
 
-void SetVehicleAtomicRender(void* clump);                                   // 0x5f18d0
+RpClump* SetVehicleAtomicRender(RpClump* clump);                                   // 0x5f18d0
 // vehicle pipeline atomics; the shared wheel-mirror frame (60 degrees about x) is made once
 // 0x4d2bf0
 void CVehicleModelInfo::SetupPipelinesAndMirror() {
-    SetVehicleAtomicRender(m_pRwObject);
+    SetVehicleAtomicRender((RpClump*)m_pRwObject);
     if (g_bc5df4)
         return;
     float axis[3] = {1.0f, 0.0f, 0.0f};

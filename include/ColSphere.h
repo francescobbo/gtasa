@@ -8,6 +8,8 @@
 class CColSphere : public CSphere { // Set 0x41aa60 is CSphere's (it writes +0..+0xf only)
 public:
     CColSurface m_Surface;                                                                                       // +0x10
+    // empty: ProcessColModels' static CColSphere arrays take init-guard bits (0x9e0538 bits 1/2/4) and no code
+    CColSphere() {}
     void Set_41aa80(float r, const CVector& c, unsigned char surface, unsigned char piece, unsigned char light); // 0x41aa80
     bool IntersectSphere(const CColSphere* o); // 0x41ad60
     bool IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out); // 0x41aba0

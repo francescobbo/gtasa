@@ -361,10 +361,9 @@ void CPed::UpdateAimedAtPed(bool b) {
     if (b) {
         gCamera.Func_521880(range, *(CVector*)posBase, &start.x, &end.x);
     } else {
-        // the active camera (stride 0x238): source at 0xbfc758, front at 0xbfc74c
-        unsigned camOff = (unsigned)gActiveCam * 0x238;
-        start = *(CVector*)(uintptr_t)(0xbfc758u + camOff);
-        CVector front = *(CVector*)(uintptr_t)(0xbfc74cu + camOff);
+        // the active camera's source and front
+        start = gCamera.m_cams[gActiveCam].m_vecSource;
+        CVector front = gCamera.m_cams[gActiveCam].m_vecFront;
         float dot = front.y * (start.y - src.y) + front.x * (start.x - src.x) + front.z * (start.z - src.z);
         if (dot < 0.0f) { // the camera behind the ped: start level with it
             start.x -= dot * front.x;

@@ -1289,7 +1289,6 @@ extern float gEvictBigScale; // 0x940134
 float gF_940138 = 80.0f; // 0x940138
 float gF_94013c = 250.0f; // 0x94013c
 float gF_940140 = 2.2f; // 0x940140
-float gF_c0f748; // 0xc0f748
 extern int gNumLodList; // 0xc07798
 extern int gNumListA; // 0xc0779c
 extern int gNumListB; // 0xc077a0
@@ -1328,7 +1327,7 @@ void Func_56b890() {
             gEvictBigScale = (gF_940140 - 1.0f) * t + 1.0f;
         }
     }
-    gEvictBigScale = gF_c0f748 * gEvictBigScale;
+    gEvictBigScale = gCurColours_c0f6a0.m_fLodDistMult * gEvictBigScale;
     SetupMirrors();
     UpdateOccluders();
     gNumListB = 0;
@@ -3650,11 +3649,11 @@ CColourSet::CColourSet(int hour, int weather) {
     m_fAmbientRed_Obj = gTimeCyc_c0f3b0[hour][weather];
     m_fAmbientGreen_Obj = gTimeCyc_c0f2f8[hour][weather];
     m_fAmbientBlue_Obj = gTimeCyc_c0f240[hour][weather];
-    field_24 = gTimeCyc[hour][weather];
+    m_nSkyTopRed = gTimeCyc[hour][weather];
     m_nSkyTopGreen = gTimeCyc_c0f0d0[hour][weather];
-    field_28 = gTimeCyc_c0f018[hour][weather];
+    m_nSkyTopBlue = gTimeCyc_c0f018[hour][weather];
     m_nSkyBottomRed = gTimeCyc_c0ef60[hour][weather];
-    field_2c = gTimeCyc_c0eea8[hour][weather];
+    m_nSkyBottomGreen = gTimeCyc_c0eea8[hour][weather];
     m_nSkyBottomBlue = gTimeCyc_c0edf0[hour][weather];
     m_nSunCoreRed = gTimeCyc_c0ed38[hour][weather];
     m_nSunCoreGreen = gTimeCyc_c0ec80[hour][weather];
@@ -3677,18 +3676,18 @@ CColourSet::CColourSet(int hour, int weather) {
     m_nFluffyCloudsBottomRed = gTimeCyc_c0ded8[hour][weather];
     m_nFluffyCloudsBottomGreen = gTimeCyc_c0de20[hour][weather];
     m_nFluffyCloudsBottomBlue = gTimeCyc_c0dd68[hour][weather];
-    m_fWaterRed = gTimeCyc_c0dcb0[hour][weather];
-    m_fWaterGreen = gTimeCyc_c0dbf8[hour][weather];
-    m_fWaterBlue = gTimeCyc_c0db40[hour][weather];
-    m_fWaterAlpha = gTimeCyc_c0da88[hour][weather];
-    m_fPostFx1Red = gTimeCyc_c0d9d0[hour][weather];
-    m_fPostFx1Green = gTimeCyc_c0d918[hour][weather];
-    m_fPostFx1Blue = gTimeCyc_c0d860[hour][weather];
-    m_fPostFx1Alpha = gTimeCyc_c0d7a8[hour][weather];
-    m_fPostFx2Red = gTimeCyc_c0d6f0[hour][weather];
-    m_fPostFx2Green = gTimeCyc_c0d638[hour][weather];
-    m_fPostFx2Blue = gTimeCyc_c0d580[hour][weather];
-    m_fPostFx2Alpha = gTimeCyc_c0d4c8[hour][weather];
+    m_fWater[0] = gTimeCyc_c0dcb0[hour][weather];
+    m_fWater[1] = gTimeCyc_c0dbf8[hour][weather];
+    m_fWater[2] = gTimeCyc_c0db40[hour][weather];
+    m_fWater[3] = gTimeCyc_c0da88[hour][weather];
+    m_fPostFx[0] = gTimeCyc_c0d9d0[hour][weather];
+    m_fPostFx[1] = gTimeCyc_c0d918[hour][weather];
+    m_fPostFx[2] = gTimeCyc_c0d860[hour][weather];
+    m_fPostFx[3] = gTimeCyc_c0d7a8[hour][weather];
+    m_fPostFx[4] = gTimeCyc_c0d6f0[hour][weather];
+    m_fPostFx[5] = gTimeCyc_c0d638[hour][weather];
+    m_fPostFx[6] = gTimeCyc_c0d580[hour][weather];
+    m_fPostFx[7] = gTimeCyc_c0d4c8[hour][weather];
     m_fCloudAlpha = gTimeCyc_c0d410[hour][weather];
     m_nHighLightMinIntensity = gTimeCyc_c0d358[hour][weather];
     m_nWaterFogAlpha = gTimeCyc_c0d2a0[hour][weather];
@@ -3720,11 +3719,11 @@ int Func_577fe0(int a, float fa, int b, float fb) {
 // 0x578010
 void CColourSet::Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, bool skipSome) {
     if (!skipSome) {
-        field_24 = (unsigned short)((float)(a->field_24 * fa) + (float)(b->field_24 * fb));
+        m_nSkyTopRed = (unsigned short)((float)(a->m_nSkyTopRed * fa) + (float)(b->m_nSkyTopRed * fb));
         m_nSkyTopGreen = (unsigned short)((float)(a->m_nSkyTopGreen * fa) + (float)(b->m_nSkyTopGreen * fb));
-        field_28 = (unsigned short)((float)(a->field_28 * fa) + (float)(b->field_28 * fb));
+        m_nSkyTopBlue = (unsigned short)((float)(a->m_nSkyTopBlue * fa) + (float)(b->m_nSkyTopBlue * fb));
         m_nSkyBottomRed = (unsigned short)((float)(a->m_nSkyBottomRed * fa) + (float)(b->m_nSkyBottomRed * fb));
-        field_2c = (unsigned short)((float)(a->field_2c * fa) + (float)(b->field_2c * fb));
+        m_nSkyBottomGreen = (unsigned short)((float)(a->m_nSkyBottomGreen * fa) + (float)(b->m_nSkyBottomGreen * fb));
         m_nSkyBottomBlue = (unsigned short)((float)(a->m_nSkyBottomBlue * fa) + (float)(b->m_nSkyBottomBlue * fb));
         m_nSunCoreRed = (unsigned short)((float)(a->m_nSunCoreRed * fa) + (float)(b->m_nSunCoreRed * fb));
         m_nSunCoreGreen = (unsigned short)((float)(a->m_nSunCoreGreen * fa) + (float)(b->m_nSunCoreGreen * fb));
@@ -3753,24 +3752,24 @@ void CColourSet::Interpolate(CColourSet* a, CColourSet* b, float fa, float fb, b
     m_nPoleShadowStrength = (short)((float)(a->m_nPoleShadowStrength * fa) + (float)(b->m_nPoleShadowStrength * fb));
     m_fFarClip = (float)(a->m_fFarClip * fa) + (float)(b->m_fFarClip * fb);
     m_fFogStart = (float)(a->m_fFogStart * fa) + (float)(b->m_fFogStart * fb);
-    m_fPostFx1Red = (float)(a->m_fPostFx1Red * fa) + (float)(b->m_fPostFx1Red * fb);
-    m_fPostFx1Green = (float)(a->m_fPostFx1Green * fa) + (float)(b->m_fPostFx1Green * fb);
-    m_fPostFx1Blue = (float)(a->m_fPostFx1Blue * fa) + (float)(b->m_fPostFx1Blue * fb);
-    m_fPostFx1Alpha = (float)(a->m_fPostFx1Alpha * fa) + (float)(b->m_fPostFx1Alpha * fb);
-    m_fPostFx2Red = (float)(a->m_fPostFx2Red * fa) + (float)(b->m_fPostFx2Red * fb);
-    m_fPostFx2Green = (float)(a->m_fPostFx2Green * fa) + (float)(b->m_fPostFx2Green * fb);
-    m_fPostFx2Blue = (float)(a->m_fPostFx2Blue * fa) + (float)(b->m_fPostFx2Blue * fb);
-    m_fPostFx2Alpha = (float)(a->m_fPostFx2Alpha * fa) + (float)(b->m_fPostFx2Alpha * fb);
+    m_fPostFx[0] = (float)(a->m_fPostFx[0] * fa) + (float)(b->m_fPostFx[0] * fb);
+    m_fPostFx[1] = (float)(a->m_fPostFx[1] * fa) + (float)(b->m_fPostFx[1] * fb);
+    m_fPostFx[2] = (float)(a->m_fPostFx[2] * fa) + (float)(b->m_fPostFx[2] * fb);
+    m_fPostFx[3] = (float)(a->m_fPostFx[3] * fa) + (float)(b->m_fPostFx[3] * fb);
+    m_fPostFx[4] = (float)(a->m_fPostFx[4] * fa) + (float)(b->m_fPostFx[4] * fb);
+    m_fPostFx[5] = (float)(a->m_fPostFx[5] * fa) + (float)(b->m_fPostFx[5] * fb);
+    m_fPostFx[6] = (float)(a->m_fPostFx[6] * fa) + (float)(b->m_fPostFx[6] * fb);
+    m_fPostFx[7] = (float)(a->m_fPostFx[7] * fa) + (float)(b->m_fPostFx[7] * fb);
     m_fLightsOnGroundBrightness = (float)(a->m_fLightsOnGroundBrightness * fa) + (float)(b->m_fLightsOnGroundBrightness * fb);
     m_fCloudAlpha = (float)(a->m_fCloudAlpha * fa) + (float)(b->m_fCloudAlpha * fb);
     m_nHighLightMinIntensity = (int)(float)((float)(a->m_nHighLightMinIntensity * fa) + (float)(b->m_nHighLightMinIntensity * fb));
     m_nWaterFogAlpha = (unsigned short)((float)(a->m_nWaterFogAlpha * fa) + (float)(b->m_nWaterFogAlpha * fb));
     m_fIllumination = (float)(a->m_fIllumination * fa) + (float)(b->m_fIllumination * fb);
     m_fLodDistMult = (float)(a->m_fLodDistMult * fa) + (float)(b->m_fLodDistMult * fb);
-    m_fWaterRed = (float)(a->m_fWaterRed * fa) + (float)(b->m_fWaterRed * fb);
-    m_fWaterGreen = (float)(a->m_fWaterGreen * fa) + (float)(b->m_fWaterGreen * fb);
-    m_fWaterBlue = (float)(a->m_fWaterBlue * fa) + (float)(b->m_fWaterBlue * fb);
-    m_fWaterAlpha = (float)(a->m_fWaterAlpha * fa) + (float)(b->m_fWaterAlpha * fb);
+    m_fWater[0] = (float)(a->m_fWater[0] * fa) + (float)(b->m_fWater[0] * fb);
+    m_fWater[1] = (float)(a->m_fWater[1] * fa) + (float)(b->m_fWater[1] * fb);
+    m_fWater[2] = (float)(a->m_fWater[2] * fa) + (float)(b->m_fWater[2] * fb);
+    m_fWater[3] = (float)(a->m_fWater[3] * fa) + (float)(b->m_fWater[3] * fb);
 }
 
 extern int g_c0d05c; // 0xc0d05c

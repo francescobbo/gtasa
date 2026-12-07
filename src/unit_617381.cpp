@@ -1276,7 +1276,7 @@ void CPedIK::PitchForSlope() {
     if (whole) {
         RwObject* clump = ped->m_rwObject;
         CMatrix m(clump ? &clump->parent->modelling : 0, false);
-        CCamMatrix r;
+        CMatrix r;
         r.SetTranslate(0.0f, 0.0f, 1.0f);
         r.RotateX(-m_fSlopePitch);
         r.RotateY(m_fSlopeRoll);
@@ -1315,7 +1315,7 @@ void CPedIK::PitchForSlope() {
                 }
                 RwObject* clump = m_ped->m_rwObject;
                 CMatrix m(clump ? &clump->parent->modelling : 0, false);
-                CCamMatrix r;
+                CMatrix r;
                 r.SetTranslate(0.0f, 0.0f, 0.0f);
                 r.RotateX((float)(-m_fSlopePitch * 0.5));
                 m = m * r;

@@ -2,6 +2,7 @@
 // Data records of the script engine (CTheScripts): their layouts and member names are from gta-reversed's
 // CTheScripts.h (tUsedObject, tScriptSphere, tScriptText, tScriptRectangle), paired by offset and size with the
 // accesses in TheScripts.cpp. Only the 32-bit layout is claimed (size checks skip 64-bit).
+#include <stdint.h>
 #include "Vector.h"
 #include "Checkpoint.h"
 
@@ -16,7 +17,7 @@ struct tScriptSphere { // 0xb08bc0 [16]
     bool m_bUsed;      // +0x0
     char m_f1;         // +0x1
     unsigned short m_nUniqueId; // +0x2 the reference counter of the script handle (1..0xfffe)
-    unsigned m_nId;    // +0x4
+    uintptr_t m_nId;   // +0x4 the marker id: the script's this + ip as a number (0x488ea0)
     CVector m_vCoords; // +0x8
     float m_fRadius;   // +0x14
 };

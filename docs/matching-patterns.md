@@ -1102,6 +1102,15 @@ COFF data; do not assume the same representation with multiple/virtual inheritan
   addresses swapped. Swap the statements.
 - **An unwind funclet calls the destructor out of line** even when the normal path inlines it: the function the
   funclet jumps to IS the class's destructor (0x4ffeb0 for the user-track vector).
+- **A function returning a class by value with no EH frame** where ours has one (the returned object must be
+  destroyed if a later dtor throws): the later dtor's callee is C code. `extern "C"` on that RenderWare
+  declaration makes it nothrow under /EHsc: `CMatrix Func_5b2530(CMatrix* m) { CMatrix t; return *InvertMatrix(m, &t); }`
+  matches only with `extern "C" RwMatrixDestroy` in its unit.
+- **Adjacent 16-bit constant stores merge into one dword store** (`mov dword ptr [0xc0f6ca], 0xff00ff` from
+  two `unsigned short` fields set to 0xff): write the fields, not `*(int*)&field = ...`.
+- **CMatrix's default ctor clears the attached rw matrix (+0x40, +0x44).** A local `CMatrix m;` the original
+  does not clear is a by-value return written as an out-pointer call: `CMatrix inv = Func_5b2530(m)` /
+  `x = Func_5b2530(m)`, not `CMatrix inv; Func_5b2530(&inv, m)`.
 
 ## `delete[]` / `new[]`: ??3 / ??2 or ??_V / ??_U is chosen by `<new>`
 

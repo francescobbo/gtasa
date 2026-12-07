@@ -2052,8 +2052,7 @@ CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
         }
-        CMatrix inv;
-        Func_5b2530(&inv, e->m_matrix);
+        CMatrix inv = Func_5b2530(e->m_matrix);
         *pos = *MultiplyMatrixWithVector(&saved, &inv, pos); // saved is reused as the output
         float h = e->m_matrix ? (float)atan2(-e->m_matrix->up.x, e->m_matrix->up.y) : e->m_placement.heading;
         *f -= h;

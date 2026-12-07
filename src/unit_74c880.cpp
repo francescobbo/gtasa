@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "ColourSet_577.h"
 #include "ColPoint.h"
 #include "Maths.h"
 #include "Entity.h"
@@ -744,7 +745,6 @@ void CRegisteredMotionBlurStreak::Render() {
     }
 }
 
-extern unsigned short gSkyBot[3];                                     // 0xc0f6ca (rgb)
 void Func_551d80();                                                  // 0x551d80
 // each used record as two quads (a[i], b[i], a[i+1], b[i+1]) in its colour (+4..+6), alpha (+7) fading
 // from 1/3 at the newest to 0 at the oldest pair, fogged with the sky colour
@@ -761,7 +761,7 @@ void RenderFrameRecs() {
             RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
             RwRenderStateSet(
-                0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyBot[1]) << 8 | gSkyBot[2]);
+                0xf, (((unsigned)gCurColours_c0f6a0.m_nSkyBottomRed | 0xffffff00) << 8 | gCurColours_c0f6a0.m_nSkyBottomGreen) << 8 | gCurColours_c0f6a0.m_nSkyBottomBlue);
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
@@ -1391,7 +1391,7 @@ RpAtomic* GetAtomic_74e650(RpAtomic* atomic, void* data) {
 }
 // a copy of the type's atomic on its own frame, with the marker's colour, size and pulse
 // 0x74e660
-bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, unsigned char g,
+bool C3dMarker::Init(intptr_t id, unsigned short type, float size, unsigned char r, unsigned char g,
                          unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate) {
     this->id = id;
     mat.SetUnity();
@@ -1513,7 +1513,7 @@ static inline void SizeAndAlpha_751(C3dMarker* m, unsigned short type, float dis
 // 0, 3, 5, 6 the farthest one beyond this distance); types 5 / 6 bob (pos is changed), types 0 / 5 shrink
 // under a roof; 0 for an unknown type or no marker
 // 0x751860
-C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float size, unsigned char r,
+C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r,
                                   unsigned char g, unsigned char b, unsigned char a, unsigned short pulse,
                                   float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck) {
     CVector player = *FindPlayerCoors_560f20(0);
@@ -2075,7 +2075,7 @@ void RenderPedWeapons();                                  // 0x7676a0
 // under the default /fp:precise MSVC widens it to a double divide (fdiv QWORD)
 #pragma fenv_access(on)
 // 0x752240
-void PlaceMarkerSet(int id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
+void PlaceMarkerSet(intptr_t id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac) {
     PlaceMarker_751860(id, type, pos, size, r, g, b, (unsigned char)(int)(a / 3.0f), pulse, pulseFrac, 1, 0.0f,
                        0.0f, 0.0f, false);
@@ -2123,7 +2123,7 @@ void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter) {
 }
 
 // 0x753480
-void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
+void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e) {
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector d;

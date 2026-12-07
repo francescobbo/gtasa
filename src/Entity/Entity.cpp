@@ -1,4 +1,5 @@
 #include <string.h>
+#include "ColourSet_577.h"
 #include "rw_min.h"
 #include "C2dEffect.h"
 #include "Maths.h"
@@ -516,7 +517,7 @@ void CEntity::Process2dEffects() {
                     unsigned day = gClockDay;
                     if ((unsigned char)fx->u.t6.b38 > (unsigned char)fx->u.t6.b39 && gClockHours < (unsigned char)fx->u.t6.b39)
                         day--;
-                    srand(day + (uintptr_t)this);
+                    srand(day + (uintptr_t)this); // a seed: the day plus the entity's address as a number (its low 32 bits)
                 }
                 int idx = AddEntryExit(pos.x, pos.y, pos.z,
                                        (float)(GetHeading() * 180.0 / PI + fx->u.t6.f[0]),
@@ -1268,7 +1269,6 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
 void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 // 0xbfcdbc: gCamera.field_974.right (AEAudioGameState.h declares the CMatrix)
-extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
 // the camera's and the entity's positions, inlined in the original at every use
 static __forceinline CVector* CamPos_545() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
 static __forceinline CVector* EntPos_545(CEntity* e) {
@@ -1389,7 +1389,7 @@ void CEntity::PreRender() {
             d1 = VecSub_545(*CamPos_545(), *EntPos_545(this));
             if (d1.Magnitude() < 50.0f) {
                 p1 = *EntPos_545(this);
-                short in = (short)gRtShadowIntensity;
+                short in = (short)gCurColours_c0f6a0.field_48_32;
                 StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[1], &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
                                         (unsigned char)in, (unsigned char)in, 20.0f, 0, 1.0f, 0, 0);
             }

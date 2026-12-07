@@ -572,7 +572,7 @@ public:
     ~CAEScriptAudioEntity() {}                                            // inline; out-of-line copy 0x512b80 (AudioEngine.cpp)
     virtual void UpdateParameters(CAESound* sound, short playPos);        // 0x4f8340
     int GetMissionAudioEvent(unsigned char slot);                         // 0x4f7980 (a mission audio slot's state)
-    int SetMissionAudioPosition(unsigned char slot, void* pos);           // 0x4f7a20 (the slot's position)
+    void SetMissionAudioPosition(unsigned char slot, void* pos);           // 0x4f7a20 (the slot's position)
     void* GetMissionAudioPosition(unsigned char slot);                    // 0x4f7e70
     void ReportMissionAudioEvent(int ev, CEntity* entity, float a, float b); // 0x4fa510
     // mission audio slots (4 x 0x20 at +0x90: position, +0xc the entity, +0x10 the playing sound, +0x14 the

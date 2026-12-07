@@ -1,5 +1,6 @@
 #define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
 #include "PosWithFixedPoint.h"
+#include "ColourSet_577.h"
 #include "Maths.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -5544,7 +5545,8 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
     float fVar3;
     char cVar4;
     unsigned short uVar5;
-    intptr_t iVar6;
+    int iVar6;
+    CEntity* player;
     unsigned int uVar7;
     CVector* pvDummy;
     CEntity** piVar9;
@@ -5575,8 +5577,8 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
         param_4 = param_4 * (float)0.5;
     }
     if ((10.0f < param_4) &&
-        (((iVar6 = (intptr_t)FindPlayerPed(0xffffffff), (intptr_t)param_2 == iVar6 ||
-                                                            (iVar6 = (intptr_t)FindPlayerVehicle(0xffffffff, false), (intptr_t)param_2 == iVar6)) &&
+        (((player = FindPlayerPed(0xffffffff), param_2 == player ||
+                                                            (player = FindPlayerVehicle(0xffffffff, false), param_2 == player)) &&
           ((m_typeStatus & 0xf8) != 0x28)))) {
         iVar6 = (unsigned int)gPlayerIndex * 400;
         g_c10210[iVar6] = g_c10210[iVar6] + 2;
@@ -5675,8 +5677,8 @@ LAB_00711f18:
         }
         if (m_fHealth <= param_4) {
             m_fHealth = 0;
-            iVar6 = (intptr_t)FindPlayerPed(0xffffffff);
-            if ((intptr_t)param_2 == iVar6) {
+            player = FindPlayerPed(0xffffffff);
+            if (param_2 == player) {
                 if ((m_nVehicleSubType == 3) && (((this->m_vehicleLowerFlagBytes[0]) & 0x80) == 0)) {
                     uVar12 = 0xc;
                 } else if ((m_nVehicleSubType == 4) && (((this->m_vehicleLowerFlagBytes[0]) & 0x80) == 0)) {
@@ -5733,7 +5735,7 @@ LAB_00711f18:
     }
 LAB_007122a8:
     if (((this->m_vehicleFlagBytes[0] & 1) != 0) &&
-        (iVar6 = (intptr_t)FindPlayerPed(0xffffffff), (intptr_t)param_2 == iVar6)) {
+        (player = FindPlayerPed(0xffffffff), param_2 == player)) {
         uVar12 = 1;
         (FindPlayerPed(-1))->RaiseWantedLevel(1);
     }
@@ -7904,10 +7906,10 @@ void __fastcall DraftFunc_70ad60_7179b0(CVehicle* param_1) {
         local_10 = local_10 * (float)0.800000011920929;
         fVar4 = gSunGlare * local_10;
         fVar5 = (float)3.0;
-        colR = (unsigned char)(int)RoundDraft(((float)(gSunCore_c0f6d0[0] + 0x1fe) * fVar4) / fVar5);
-        colG = (unsigned char)(int)RoundDraft(((float)(gSunCore_c0f6d0[1] + 0x1fe) * fVar4) / fVar5);
+        colR = (unsigned char)(int)RoundDraft(((float)(gCurColours_c0f6a0.m_nSunCoreRed + 0x1fe) * fVar4) / fVar5);
+        colG = (unsigned char)(int)RoundDraft(((float)(gCurColours_c0f6a0.m_nSunCoreGreen + 0x1fe) * fVar4) / fVar5);
         local_10 = (float)CONCAT22(in_FPUControlWord, SUB42(local_10, 0));
-        iVar11 = (int)RoundDraft(((float)(gSunCore_c0f6d0[2] + 0x1fe) * fVar4) / fVar5);
+        iVar11 = (int)RoundDraft(((float)(gCurColours_c0f6a0.m_nSunCoreBlue + 0x1fe) * fVar4) / fVar5);
         colB = (unsigned char)iVar11;
         pCol = ((CEntity*)param_1)->GetColModel()->m_pColData;
         ColDataGetTrianglePlanes_4149b0(pCol);

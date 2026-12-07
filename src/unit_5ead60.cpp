@@ -90,7 +90,7 @@ bool Func_5ecd30(void* data, int size); // 0x5ecd30
 void CAnimGroupSlotWrapper::Func_5ec2f0(int a0) { field_0 = a0; }
 
 // 0x5ec940
-int SaveSlotName(int a0) { return a0 * 260 + (intptr_t)gSaveSlotNames[0]; }
+char* SaveSlotName(int a0) { return gSaveSlotNames[a0]; }
 
 // 0x5edf70
 void CPlayerInfoSaveStructure::Construct(CPlayerInfo* p0) {
@@ -2074,7 +2074,7 @@ extern short gNumExclusive;                                            // 0xabbe
 int gLargestExclusive_abbe30; // 0xabbe30
 extern CRunningScript* gActiveScripts;                                 // 0xb02d98
 int GetRunningScriptIndex(CRunningScript* script);                     // 0x469da0
-CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index); // 0x469d10
+CRunningScript* StartNewScriptAtIndex_469d10(char* ip, unsigned short index); // 0x469d10
 void InitScripts();                                                    // 0x46dbb0
 bool SetModelAnimFile(int model, const char* name);                    // 0x47a0a0
 
