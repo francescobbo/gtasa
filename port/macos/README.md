@@ -48,7 +48,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
-| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1, 4.2a done (the game's RW API draws textured models in a GL3 window; a D3D9 device on GL draws beside librw). Now 4.2b: RW's D3D9 driver functions on the device (see "Rendering") |
+| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1, 4.2a, 4.2b done (the game's RW API draws textured models in a GL3 window; a D3D9 device on GL draws beside librw; RW's D3D9 driver functions run on it). Now 4.3: the game's RW D3D9 pipelines (see "Rendering") |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
 
@@ -153,6 +153,21 @@ Status of layer 1 (`d3d/`, GL3 builds only; step 4.2a):
   calls `gl3::invalidateGlState()` (a local librw change, `third_party/librw/GTA.md`).
 - Tested by `gta_rw_test` on GL3: 14 pixel checks (lighting, culling, depth against librw's wheels, point
   sampling, a render target and its orientation, `GetRenderTargetData`).
+
+Status of layer 2 (`rw/rw_internals.cpp`, both builds; step 4.2b; on `RW_NULL` there is no device and the
+caches alone run):
+- 46 driver functions from `0x829d40`–`0x832c70`: render and texture-stage states, RW render states (the
+  port's `RwRenderStateSet` sends librw its state and the device RW's D3D9 mapping, `0x832c70`; `Get` reads
+  RW's caches, `0x832060`), the defaults RW sets at open (`0x831310`), `RwD3D9SetTexture` and texture samplers,
+  shared static vertex buffers per stride, vertex declarations by element list, streams, indices, transforms,
+  lights, the material from RW surface properties (`0x830d20`), Im2D primitives through a dynamic vertex buffer
+  (`0x830350`), render targets, scene begin/end, multisample level (1), raster plugin registration/destroy.
+- RW's driver sends render states from dirty lists before each draw (`0x830a50`); the port sends each at once
+  (the device keeps the value a `Get` returns).
+- Stops with `GTA_PORT_TODO`: a librw raster as render target (`0x82e6e0`), video mode change (`0x82ce90`).
+- Still undefined in the range: the image/raster colour conversions `0x8335c0`, `0x833670`, `0x8338c0`.
+- Open: librw's own render-state defaults are librw's, not RW's driver ones (`0x831310`: cull back, alpha test
+  GREATER, blend SRCALPHA/INVSRCALPHA) until the game sets them.
 
 ### Phase 3 notes
 
