@@ -48,7 +48,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
-| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a done; step 4.1 done: the game's RW API draws textured models in a GL3 window (`tests/rw_test.cpp`). Next: 4.2, the RW D3D9-driver calls and the D3D9 device the game uses directly; 3b (main names ~155 RW internals) in parallel |
+| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1 done (the game's RW API draws textured models in a GL3 window). Now 4.2: D3D9 on GL (see "Rendering") |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
 
@@ -114,6 +114,27 @@ changed the struct, and the port header needs the same field.
   GL3 (`-DGTA_LIBRW_GL3=ON`) it opens the game's window and draws `wheels.DFF` with `wheels.txd`.
 - Checked on real data: `wheels.DFF` and `vehicle.txd` loaded by librw, read through the game's types, match field
   for field.
+
+### Rendering (phase 4 step 4): D3D9 on GL
+
+The game's own render pipelines (`src/render/unit_5f1820.cpp`: buildings, vehicles, env maps, vertex colours)
+instance geometry into RW's D3D9 layout (`RxD3D9ResEntryHeader`) and draw with D3D9 calls; the raster code
+(`Models/unit_4d3c7e.cpp`) and `D3DResourceSystem` use D3D9 textures, surfaces and buffers. librw's GL3 backend
+cannot serve them, so the port runs them as written on three layers, `src/` unchanged:
+
+1. `d3d/`: an `IDirect3DDevice9` (and textures, surfaces, buffers, vertex declarations) on OpenGL 3, in librw's
+   GL context. Fixed-function T&L, texture stages, fog and alpha test are one GL3 shader.
+2. `rw/rw_internals.cpp`: RW's D3D9 driver functions the game calls (state caches `0x830b20`/`0x830b90`,
+   samplers, `RwD3D9SetTexture`, vertex buffers, declarations, lights, draw calls) on that device. Each one's
+   asm evidence is in its comment; `tools/rwasm.py` decodes device calls by vtable slot (Windows SDK 7.1 order).
+3. RW D3D9 pipelines: a game `RxPipeline` is an `rw::ObjPipeline` whose render step is RW's D3D9 all-in-one
+   node (instance into `RxD3D9ResEntryHeader`, then the game's instance and render callbacks). librw keeps
+   rendering atomics; the game's pipelines plug into it. librw's own pipelines (default, skin) stay librw's.
+
+Shaders: none to translate. `src/` creates no D3D9 shaders; its pipelines are fixed-function. The only shader
+blobs in the exe are six ps_1_1 of RW's MatFX plugin (`0x8d10d8`–`0x8d1300`, created at `0x84a800` when the caps
+report ps >= 1.1), and MatFX atomics render through librw on the port. A shader the port does need is decompiled
+by hand and rewritten in GLSL (no bytecode translator).
 
 ### Phase 3 notes
 
