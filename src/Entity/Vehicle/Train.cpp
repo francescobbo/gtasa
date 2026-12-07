@@ -412,9 +412,7 @@ void __fastcall Func_706b10(CTrain* train) {
             *slot = veh;
             train->m_nPassengerCounts = (unsigned char)((((unsigned char)(b - 1)) ^ b) & 0xf ^ b);
             veh->RegisterReference((CEntity**)slot);
-            CTaskComplexLeaveCarAndWander* task = 0;
-            void* tmem = CTask::operator new(0x1c);
-            if (tmem) task = ::new (tmem) CTaskComplexLeaveCarAndWander((CVehicle*)train, 0, 0, true);
+            CTaskComplexLeaveCarAndWander* task = new CTaskComplexLeaveCarAndWander((CVehicle*)train, 0, 0, true);
             veh->m_intelligence->m_TaskMgr.SetTask(task, 3, 0);
         }
     }
@@ -1197,6 +1195,8 @@ void CTrain::Func_708510() {
         np[k] = mode == 0 ? rel[k] - bp[k] : bp[k] + rel[k];
 
     // seek task (0x58) carrying the target position at +0x44
+    // placement form kept: the original's `new` expressions here (EH states 1-5, with a temporary
+    // CEntitySeekPosCalculatorXYOffset that has a dtor) score lower (28.8% -> 27.3%) until that temporary is modelled
     void* seekMem = CTask::operator new(0x58);
     CTaskComplexSeekEntityXYOffset* seek = 0;
     if (seekMem) {

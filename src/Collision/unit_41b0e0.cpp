@@ -801,8 +801,7 @@ void Func_41d610_41e(CVehicle* v) {
         if (t) {
             ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
-            void* obj = CTask::operator new(0x34);
-            CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
+            CTaskComplexLeaveCar* task = new CTaskComplexLeaveCar(v, 0, 0, 1, 0);
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
         }
     }
@@ -816,8 +815,7 @@ void Func_41d610_41e(CVehicle* v) {
         if (t) {
             ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
-            void* obj = CTask::operator new(0x34);
-            CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
+            CTaskComplexLeaveCar* task = new CTaskComplexLeaveCar(v, 0, 0, 1, 0);
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
             rand();
         }

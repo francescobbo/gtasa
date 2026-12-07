@@ -543,13 +543,11 @@ void CRunningScript::Func_470360(int command) {
     bool hold = !strcmp(anim, "NULL") || !strcmp(block, "NULL");
     CollectParameters(1);
     int animFlags = gScriptParams[0].iParam ? 0x10 : 0x18;
-    void* t = CTask::operator new(0x3c);
-    if (t) {
-        if (hold)
-            ::new (t) CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, 0xbf, 0, 0);
-        else
-            ::new (t) CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, anim, block, animFlags);
-    }
+    CTaskSimpleHoldEntity* t;
+    if (hold)
+        t = new CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, 0xbf, 0, 0);
+    else
+        t = new CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, anim, block, animFlags);
     if (pedHandle != -1) {
         CPed* ped = gPedPool->GetAtRef(pedHandle);
         ped->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
@@ -558,10 +556,7 @@ void CRunningScript::Func_470360(int command) {
     }
     if (command != 0x70a)
         return;
-    void* s = CTask::operator new(0x14);
-    if (s)
-        ::new (s) CTaskSimpleAffectSecondaryBehaviour(1, 4, (CTask*)t);
-    gSequences[gOpenSequence].AddTask((CTask*)s);
+    gSequences[gOpenSequence].AddTask(new CTaskSimpleAffectSecondaryBehaviour(1, 4, (CTask*)t));
 }
 
 // 0x4705e0

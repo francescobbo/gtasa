@@ -7,7 +7,7 @@ no-address-class-names 18
 class-in-header 2
 no-global-view 1
 no-pad-access 0
-no-raw-new 79
+no-raw-new 13
 no-byte-offset 0
 no-address-literal 0
 no-manual-vcall 0

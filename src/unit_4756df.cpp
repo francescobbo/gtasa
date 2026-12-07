@@ -856,8 +856,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             if (h > 0.0f)
                 return 0;
             ped->m_fHealth = 0.0f;
-            void* m = CTask::operator new(0x28);
-            CTaskComplexDie* t = (CTaskComplexDie*)(m ? (void*)::new (m) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0);
+            CTaskComplexDie* t = new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
             CEventScriptCommand ev(3, (CTask*)t, false);
             ped->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
             return 0;
@@ -1077,16 +1076,16 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(2);
             CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerFireWeapon = gScriptParams[1].iParam ? false : true;
             return 0;
-        case 0x859:
-        case 0x850: { // ped (param 0) task: walk alongside / follow the footsteps of ped (param 1)
+        case 0x850: { // ped (param 0) task: follow the footsteps of ped (param 1)
             CollectParameters(2);
             CPed* other = (gPedPool->GetAtRef(gScriptParams[1].iParam));
-            CTask* t;
-            if (command == 0x859)
-                t = new CTaskComplexWalkAlongsidePed(other, 50.0f);
-            else
-                t = new CTaskComplexFollowPedFootsteps(other);
-            GivePedScriptedTask(gScriptParams[0].iParam, t, command);
+            GivePedScriptedTask(gScriptParams[0].iParam, new CTaskComplexFollowPedFootsteps(other), command);
+            return 0;
+        }
+        case 0x859: { // ped (param 0) task: walk alongside ped (param 1)
+            CollectParameters(2);
+            CPed* other = (gPedPool->GetAtRef(gScriptParams[1].iParam));
+            GivePedScriptedTask(gScriptParams[0].iParam, new CTaskComplexWalkAlongsidePed(other, 50.0f), command);
             return 0;
         }
         case 0x883: { // script fx (param 0) attached to ped (param 1) bone (param 2)

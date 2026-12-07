@@ -30,19 +30,33 @@ void Func_655800(CPed* ped, float* out) {
 extern float g_9484d4;                                                                                     // 0x9484d4
 extern const int g_8ba7a8;                                                                                       // 0x8ba7a8
 
+// This unit inlines the CTaskComplexDie ctor (0x6558a0) where others call 0x652310: it saw an inline definition.
+inline CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8) {
+    m_fBlendDelta = a3;
+    m_fAnimSpeed = a4;
+    m_nWeaponType = a0;
+    m_nAnimGroup = a1;
+    m_nAnimID = a2;
+    m_nFlags = ((a8 & 1) + (a8 & 1) | a6 & 1) + ((a8 & 1) + (a8 & 1) | a6 & 1) | a5 & 1 | m_nFlags & -8;
+    m_nFallToDeathDir = a7;
+}
+
 // 0x6558a0
-// draft: the asm's SEH state (local_8) and the explicit vtable store are not modelled
+// the subtask of a type (a CreateSubTask with a preset result: the case order is the order of the EH states)
 void* CTaskComplexOnFire::Func_6558a0(int type) {
-    if (type == 0xd9) {
-        return new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
-    } else if (type == 0x38f) {
-        void* mem = CTask::operator new(0x40);
-        if (mem) {
-            ::new (mem) CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, 1000.0f, 100000, g_8ba7a8, g_9484d4); // draft: the asm also leaves 5 stack args, not modelled
-            return mem;
-        }
+    CTask* result = 0;
+    switch (type) {
+        case 0x38f:
+            result = new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, 1000.0f, 100000, g_8ba7a8, g_9484d4);
+            break;
+        case 0xd9:
+            result = new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
+            break;
+        case 0x516:
+            result = 0;
+            break;
     }
-    return nullptr;
+    return result;
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

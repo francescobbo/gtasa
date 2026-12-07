@@ -319,9 +319,7 @@ CTask* CTaskComplexStealCar::CreateNextSubTask(CPed* p) {
     if (ev > 0x2d6) {
         if (ev != 0x33b)
             return 0;
-        void* m = CTask::operator new(0x2c);
-        if (m)
-            r = (CTask*)::new (m) CTaskComplexCarDriveMissionFleeScene(field_c);
+        r = new CTaskComplexCarDriveMissionFleeScene(field_c);
         if (ped->m_pedType == 0x14)
             ped->field_478 |= 0x800;
         if (ped->m_pedType == 0x14) {
@@ -345,9 +343,7 @@ CTask* CTaskComplexStealCar::CreateNextSubTask(CPed* p) {
         return 0;
     if (!ped->m_pVehicle || !(ped->m_nPedFlags & 0x100))
         return 0;
-    void* m = CTask::operator new(0xc);
-    if (m)
-        r = new CTaskSimpleSetPedAsAutoDriver(field_c);
+    r = new CTaskSimpleSetPedAsAutoDriver(field_c);
     if (ped->m_pedType == 0x14) {
         p->Say(0x92, 0, 1.0f, 0, 0, 0);
     }

@@ -43,9 +43,7 @@ CTask* CTaskComplexCrossRoadLookAndAchieveHeading::CreateNextSubTask(CPed* p) {
 // 0x653eb0 target: ?CreateFirstSubTask@CTaskComplexCrossRoadLookAndAchieveHeading@@UAEPAVCTask@@PAVCPed@@@Z
 
 CTask* CTaskComplexCrossRoadLookAndAchieveHeading::CreateFirstSubTask(CPed* p) {
-    void* mem = CTask::operator new(0x18);
-    if (!mem) return 0;
-    return ::new (mem) CTaskSimpleAchieveHeading(m_fTargetHeading, 0.5f, 0.2f);
+    return new CTaskSimpleAchieveHeading(m_fTargetHeading, 0.5f, 0.2f);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

@@ -40,62 +40,49 @@ bool Func_60da60(CEntity* e, CPed* ped, char facing);                           
 
 // 0x64cf70
 CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
-    CPed* P = p;
     CPed* ped = m_PedToKill;
     if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
 
     char inRange = Func_60da60(p, ped, 1);
     bool reset = false;
     if (this->field_44 == -1) {
-        if (!inRange) {
+        if (inRange)
+            reset = true;
+        else
             this->field_44 = gTimeMs;
-            return 0;
-        }
-        reset = true;
     } else if (inRange) {
-        CVector* pa = Func_64cf70_pos(ped);
-        CVector* pp = Func_64cf70_pos(P);
-        float v[3] = {pa->x - pp->x, pa->y - pp->y, pa->z - pp->z};
-        CMatrix* m = P->m_matrix;
-        float dot = m->up.z * v[2] + m->up.x * v[0] + m->up.y * v[1];
-        ((CVector*)v)->Normalise();
-        float dist = P->m_intelligence->CanSeeEntityWithLights(ped, 1);
-        if (0.0f < dist && g_c97e7c < dot)
+        CVector* pp = Func_64cf70_pos(p);
+        CVector* pa = Func_64cf70_pos(m_PedToKill);
+        CVector v = {pa->x - pp->x, pa->y - pp->y, pa->z - pp->z};
+        v.Normalise();
+        CMatrix* m = p->m_matrix;
+        float dot = m->up.y * v.y + m->up.x * v.x + m->up.z * v.z;
+        if (p->m_intelligence->CanSeeEntityWithLights(m_PedToKill, 1) > 0.0f && dot > g_c97e7c)
             reset = true;
     }
     if (reset) {
         this->field_44 = -1;
-        CVector* pos = Func_64cf70_pos(ped);
-        this->field_38.x = pos->x;
-        this->field_38.y = pos->y;
-        this->field_38.z = pos->z;
-        return 0;
+        this->field_38 = *Func_64cf70_pos(m_PedToKill);
     }
 
-    int t = this->field_44;
-    if (t == -1 || gTimeMs - t <= 5000) return 0;
-    p->Say(0xce, 0, 1.0f, 0, 0, 0);
-
-    CTask* sub = m_pSubTask;
-    if (-9999.9f < this->field_38.z && sub) {
-        if (sub->GetTaskType() != 0x3a7 && sub->MakeAbortable(p, 1, 0)) {
-            void* n = CTask::operator new(0x1c);
-            if (n) ::new (&field_38) CTaskComplexInvestigateDisturbance((CVector*)ped, (CEntity*)n);
-            return 0;
+    if (this->field_44 != -1) {
+        if (gTimeMs - this->field_44 > 5000) {
+            p->Say(0xce, 0, 1.0f, 0, 0, 0);
+            if (-9999.9f < this->field_38.z && m_pSubTask && m_pSubTask->GetTaskType() != 0x3a7 &&
+                m_pSubTask->MakeAbortable(p, 1, 0))
+                return new CTaskComplexInvestigateDisturbance(&field_38, m_PedToKill);
+            if (this->field_38.z <= -9999.9f && m_pSubTask && m_pSubTask->GetTaskType() != 0xf4 &&
+                m_pSubTask->MakeAbortable(p, 1, 0)) {
+                CTaskComplexSequence* seq = new CTaskComplexSequence();
+                seq->AddTask(new CTaskSimpleStandStill(1000, false, false, 8.0f));
+                seq->AddTask(new CTaskSimpleRunAnim(p->m_animGroup, 4, 4.0f, 0));
+                seq->AddTask(new CTaskSimpleScratchHead());
+                return seq;
+            }
         }
+    } else if (m_pSubTask && (m_pSubTask->GetTaskType() == 0x3a7 || m_pSubTask->GetTaskType() == 0xf4) &&
+               m_pSubTask->MakeAbortable(p, 1, 0)) {
+        return CTaskComplexKillPedOnFoot::CreateFirstSubTask(p);
     }
-    if (this->field_38.z <= -9999.9f && sub) {
-        if (sub->GetTaskType() != 0xf4 && sub->MakeAbortable(p, 1, 0)) {
-            void* a = CTask::operator new(0x40);
-            CTaskComplexSequence* ta = (CTaskComplexSequence*)(a ? (void*)::new (a) CTaskComplexSequence() : 0);
-            void* b = CTask::operator new(0x20);
-            CTask* tb = b ? ::new (b) CTaskSimpleStandStill(1000, false, false, 8.0f) : 0;
-            ta->AddTask(tb);
-            void* c = CTask::operator new(0x20);
-            CTaskSimpleRunAnim* tc = (CTaskSimpleRunAnim*)(c ? (void*)::new (c) CTaskSimpleRunAnim(4, P->m_animGroup, -9999.9f, 0) : 0);
-            ta->AddTask(tc);
-            return 0;
-        }
-    }
-    return (CTask*)(intptr_t)(m_pSubTask != 0);
+    return m_pSubTask;
 }

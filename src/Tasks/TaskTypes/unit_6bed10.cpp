@@ -1427,9 +1427,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     CVector tmp;
     CVector* out = MultiplyMatrixWithVector(&tmp, e->m_matrix, (CVector*)pf1c);
     float dir[3] = {out->x, out->y, out->z};
-    void* obj = CTask::operator new(0x28);
-    if (obj == 0) return 0;
-    return ::new (obj) CTaskComplexGoToPointAndStandStill(4, (CVector*)dir, 0.2f, 0.0f, 0, 1);
+    return new CTaskComplexGoToPointAndStandStill(4, (CVector*)dir, 0.2f, 0.0f, 0, 1);
 }
 
 // 0x6c1fb0 target: ??_GCTaskSimpleDuck@@UAEPAXI@Z

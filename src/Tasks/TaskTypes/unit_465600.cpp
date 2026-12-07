@@ -355,13 +355,7 @@ LAB_00465da0:
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
                     obj->m_intelligence->m_TaskMgr.SetTask((CTask*)task, 3, 0);
                 }
-                void* p20 = CTask::operator new(0x20);
-                CTaskSimpleStandStill* pvVar5;
-                if (p20 == 0) {
-                    pvVar5 = 0;
-                } else {
-                    pvVar5 = ::new (p20) CTaskSimpleStandStill(0, true, false, 8.0f);
-                }
+                CTaskSimpleStandStill* pvVar5 = new CTaskSimpleStandStill(0, true, false, 8.0f);
                 obj->m_intelligence->m_TaskMgr.SetTask((CTask*)pvVar5, 4, 0);
                 obj->m_nPedFlags = obj->m_nPedFlags | 0x1200000;
                 obj->m_nTimeTillWeNeedThisPed = gTimeMs + 10000;
@@ -398,13 +392,7 @@ LAB_00465da0:
                     }
                 }
                 WorldAdd(obj);
-                void* p38 = CTask::operator new(0x38);
-                CTaskComplexKillPedOnFoot* uVar5b;
-                if (p38 == 0) {
-                    uVar5b = 0;
-                } else {
-                    uVar5b = ::new (p38) CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
-                }
+                CTaskComplexKillPedOnFoot* uVar5b = new CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
                 CEventScriptCommand ev(3, (CTask*)(intptr_t)uVar5b, false);
                 obj->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
                 local_30 = local_30 + 0xc;

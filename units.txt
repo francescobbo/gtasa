@@ -14,8 +14,8 @@
 00422467 004224e0      1  wip   unit_422467.cpp  (1 annotated) objmap: 0x422340-0x4224e0 is one object (may belong to Tasks/TaskTypes/unit_422340.cpp); trace: 0 hit, not ours
 004224e0 00427520     48  wip   CarCtrl.cpp  kept-car registration, road collision availability, and steering speed and footprint checks
 00427520 00439140     72  wip   unit_427520.cpp  car generation, path steering, nearby road-link search, and obstacle avoidance, including traffic collision prediction and the vehicle autopilot mission scan at 0x42e090
-00439140 0043c620     29  wip   unit_439140.cpp  (9 annotated) vehicle AI inputs (0x43a050), mission steering dispatch (0x439140: every mission mode written, unmatched ~21%), and cheat input; additional vehicle AI helpers match
-0043c620 0043f700     31  wip   unit_43c620.cpp  (25 annotated) scripted pedestrian conversations and related vehicle placement logic; additional scripted conversation helper matches; conversation node cleanup and record lookup match
+00439140 0043c620     29  wip   unit_439140.cpp  (63 annotated, 56 MATCH) vehicle AI inputs (0x43a050, 18%), mission steering dispatch (0x439140: every mission mode written, 21%), cheats and cheat input (DoCheats 0x43bf50 74%); near: 0x43bee0 96%, 0x43b160 86%, 0x43c0a0 84%, 0x43c1f0 54%
+0043c620 0043f700     31  wip   unit_43c620.cpp  (49 annotated, 35 MATCH) vehicle spawn cheat (0x43c620, 26%), scripted pedestrian conversations and related vehicle placement logic; near: 0x43ec60 99%, 0x43ee00 97%, 0x43d1a0 97%, 0x43cd50 83%
 0043f700 00440b90     27  wip   Darkel.cpp  (18 annotated) start: low objmap boundary; trace: 2 hit, not ours; additional world-logic helpers match
 00440b90 004437ab     65  class CEventLeaderEntryExit  CEventLeaderEntryExit,CTaskSimple,CTaskSimpleUninterruptable; additional task helpers match; entry/exit pool and flag helpers match
 004437ab 00443e60      8  wip   unit_4437ab.cpp  (6 annotated) end: low objmap boundary; trace: 2 hit, not ours
@@ -84,8 +84,10 @@
 004d1810 004d3c7e     77  class CVehicleModelInfo  CVehicleModelInfo
 004d3c7e 004d8050     68  wip   Models/unit_4d3c7e.cpp  raster tracking shutdown at 0x4d5620 and 0x4d6240
 004d8050 004d9422     43  class CAnimBlendAssociation  CAnimBlendAssociation,CAnimBlendStaticAssociation
-004d9422 004db1c0     46  wip   unit_4d9422.cpp  animation aggregate; ambience methods extracted; provisional boundary (also holds 0x4db910-0x4e0e80)
-004db1c0 004db910     16  wip   unit_4db1c0.cpp  CAnimBlendSequence members and frame encoders; own object: 0x4d9d70 calls the empty 0x4db7d0 in a loop (ours dropped the calls in one unit), every member is called, never inlined, from 0x4d9422-0x4d9d70 and 0x4dedcd-0x4df5b3, nothing here calls back; start: after the CAnimBlendNode functions; end: 0x4db910 starts CInterpFrame
+004d9422 004d9540      4  wip   unit_4d9422.cpp  animation aggregate (CAnimBlendClumpData here); ambience methods extracted; provisional boundary (also holds 0x4d9e60-0x4db1c0 and 0x4db910-0x4e0e80)
+004d9540 004d9e60     17  wip   AnimBlendHierarchy.cpp  CAnimBlendHierarchy (20 annotated, 12 MATCH); own object: 0x4d9db0 calls CAnimManager::RemoveFromUncompressedCache 0x4de4a0 (72 bytes), which the aggregate inlined, and every call into or out of the range is kept; start: the uncalled sequence frame getters 0x4d9540/0x4d9570 that CalcTotalTime inlines; end: 0x4d9e60-0x4da020 are uncalled inline copies used by CAnimBlendSequence/CAnimBlendNode
+004d9e60 004db1c0     25  wip   unit_4d9422.cpp  see the first row (CInterpFrame helpers, quaternion encoders, CAnimBlendNode)
+004db1c0 004db910     16  wip   unit_4db1c0.cpp  CAnimBlendSequence members and frame encoders; own object: 0x4d9d70 calls the empty 0x4db7d0 in a loop (ours dropped the calls in one unit), every member is called, never inlined, from AnimBlendHierarchy.cpp and 0x4dedcd-0x4df5b3, nothing here calls back; start: after the CAnimBlendNode functions; end: 0x4db910 starts CInterpFrame
 004db910 004e0e80    137  wip   unit_4d9422.cpp  see the first row
 004e0e80 004e1ae0     11  wip   Audio/Managers/AEAmbienceTrackManager.cpp  shared 0x2c layout; ambience state machine; 0x4e1ad0 hardware helper remains in AEAudioHardware.cpp
 004e1ae0 004e20f2     17  wip   Audio/Hardware/AEAudioChannel.cpp  CAEAudioChannel (14/17; SDK interfaces, current/original frequency, shared 0x60 layout; Steam virtual SetVolume slot 8)

@@ -69,8 +69,7 @@ CInterpFrame* RpAnimBlendKeyFrameInterpolate(CInterpFrame* p0);                 
 int gPluginAnim; // 0xbd6f4c
 
 
-// 0x4d95a0
-float Func_4d95a0(short a0) { return a0 * 0.01666666753590107; }
+// 0x4d9540-0x4d9e60 (CAnimBlendHierarchy): AnimBlendHierarchy.cpp
 
 // 0x4d9e60
 CInterpFrame* CInterpFrame::Func_4d9e60(CInterpFrame* p0) {
@@ -521,52 +520,6 @@ void Func_4e0b60(void* clump) { GetAnimHierarchyFromSkinClump(clump); }
 int gNumAnimations; // 0xbc6124
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 
-// 0x4d95c0
-CAnimBlendHierarchy::CAnimBlendHierarchy() {
-    seqs = 0;
-    numSeqs = 0;
-    compressed = 0;
-    field_b = 0;
-    block = -1;
-    totalTime = 0.0f;
-    field_14 = 0;
-}
-
-// 0x4d95e0
-CAnimBlendSequence* CAnimBlendHierarchy::FindSequenceByName(const char* name) {
-    unsigned key = HashKeyUpper(name);
-    for (int i = 0; i < numSeqs; i++) {
-        if (seqs[i].hash == key)
-            return &seqs[i];
-    }
-    return 0;
-}
-
-// 0x4d9630
-void CAnimBlendHierarchy::SetName(const char* n) { hash = HashKeyUpper(n); }
-// 0x4d9980
-void CAnimBlendHierarchy::RemoveQuaternionFlips() {
-    for (int i = 0; i < numSeqs; i++)
-        seqs[i].RemoveQuaternionFlips();
-}
-// total time = the longest sequence; frame times become deltas
-// 0x4d9650
-void CAnimBlendHierarchy::CalcTotalTime() {
-    totalTime = 0.0f;
-    for (int s = 0; s < numSeqs; s++) {
-        CAnimBlendSequence& q = seqs[s];
-        int stride = (q.flags >> 1 & 1) ? 0x20 : 0x14;
-        char* f = q.frames + (q.numFrames - 1) * stride;
-        float t = ((KeyFrame*)f)->deltaTime;
-        if (totalTime < t)
-            totalTime = t;
-        for (int i = q.numFrames - 1; i > 0; i--) {
-            char* fi = q.frames + i * stride;
-            char* fp = q.frames + (i - 1) * stride;
-            ((KeyFrame*)fi)->deltaTime -= ((KeyFrame*)fp)->deltaTime;
-        }
-    }
-}
 // 0x4dd8c0
 void CAnimBlendHierarchy::Func_4dd8c0(int a0) { block = a0; }
 // 0x4dd920
@@ -581,14 +534,6 @@ void CAnimBlendHierarchy::Func_4dd950(char a0) { compressed = a0; }
 void CAnimBlendHierarchy::Func_4dd970(char a0) { field_b = a0; }
 // 0x4dd990
 void CAnimBlendHierarchy::Func_4dd990(void* a0) { field_14 = a0; }
-// 0x4d9e40
-CAnimBlendHierarchy::~CAnimBlendHierarchy() { RemoveAnimSequences(); }
-
-// 0x4d9e50
-void CAnimBlendHierarchy::Func_4d9e50() {
-    RemoveAnimSequences();
-    compressed = 0;
-}
 // 0x4dd9e0
 void CAnimBlock::SetName_4dd9e0(const char* n) { strncpy(name, n, 16); }
 static void ReadChunk_4de(void* st, AnimFileChunkHeader* hdr, unsigned* size) {
@@ -1282,69 +1227,6 @@ void CAnimManager::RemoveAnimBlockRefWithoutDelete(int i) {
     --block->refCnt;
 }
 
-// one block for all sequences' frames
-// 0x4d99b0
-char* CAnimBlendHierarchy::AllocSequenceBlock(bool compressed) {
-    int n = 0;
-    for (int i = 0; i < numSeqs; i++)
-        n += seqs[i].GetDataSize(compressed);
-    return (char*)RwMalloc(n, 0);
-}
-// 0x4d9a90
-void CAnimBlendHierarchy::Uncompress() {
-    char* b = AllocSequenceBlock(false);
-    char* old = (seqs[0].flags >> 3 & 1) ? seqs[0].frames : 0;
-    for (int i = 0; i < numSeqs; i++) {
-        seqs[i].Uncompress(b);
-        b += seqs[i].GetDataSize(false);
-    }
-    if (old)
-        RwFree(old);
-    compressed = 0;
-    if (totalTime == 0.0f) {
-        for (int i = 0; i < numSeqs; i++)
-            seqs[i].RemoveQuaternionFlips();
-        CalcTotalTime();
-    }
-}
-// 0x4d9c10
-void CAnimBlendHierarchy::RemoveUncompressedData() {
-    char* b = AllocSequenceBlock(true);
-    char* old = 0;
-    if (seqs[0].flags >> 3 & 1)
-        old = seqs[0].frames;
-    for (int i = 0; i < numSeqs; i++) {
-        seqs[i].CompressIfAny(b);
-        b += seqs[i].GetDataSize(true);
-    }
-    if (old)
-        RwFree(old);
-    compressed = 1;
-}
-// total time from compressed frames; frame times become deltas
-// 0x4d9880
-void CAnimBlendHierarchy::CalcTotalTimeCompressed() {
-    totalTime = 0.0f;
-    for (int s = 0; s < numSeqs; s++) {
-        CAnimBlendSequence& q = seqs[s];
-        // the frame records: 0x10 bytes with translation (KeyFrameTransCompressed), else 10 bytes; time at +8 in both
-        if (q.flags >> 1 & 1) {
-            KeyFrameTransCompressed* f = (KeyFrameTransCompressed*)q.frames;
-            float t = f[q.numFrames - 1].deltaTime * 0.01666666753590107;
-            if (totalTime < t)
-                totalTime = t;
-            for (int i = q.numFrames - 1; i > 0; i--)
-                f[i].deltaTime -= f[i - 1].deltaTime;
-        } else {
-            KeyFrameCompressed* f = (KeyFrameCompressed*)q.frames;
-            float t = f[q.numFrames - 1].deltaTime * 0.01666666753590107;
-            if (totalTime < t)
-                totalTime = t;
-            for (int i = q.numFrames - 1; i > 0; i--)
-                f[i].deltaTime -= f[i - 1].deltaTime;
-        }
-    }
-}
 // uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies
 CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
 // 0x4de200 target: ?InsertAfter@?$CLinkNode@PAVCAnimBlendHierarchy@@@@QAEXPAU1@@Z
@@ -1404,23 +1286,6 @@ void CAnimManager::RemoveFromUncompressedCache(CAnimBlendHierarchy* h) {
     h->field_14 = (void*)(intptr_t)(0);
 }
 
-// ~sequences: out of the cache, the sequences freed (and the block of their frames when they share
-// one, flag 8)
-// 0x4d9db0
-void CAnimBlendHierarchy::RemoveAnimSequences() {
-    CAnimBlendSequence* s = seqs;
-    void* frameBlock = 0;
-    if (s && (s->flags & 8))
-        frameBlock = s->frames;
-    CAnimManager::RemoveFromUncompressedCache(this);
-    if (seqs)
-        delete[] seqs;
-    totalTime = 0.0f;
-    seqs = 0;
-    numSeqs = 0;
-    if (frameBlock)
-        RwFree(frameBlock);
-}
 
 // the last anim file's block unloaded: its anims shut down
 // 0x4de060
@@ -2985,70 +2850,6 @@ int g_bd6280[13]; // 0xbd6280
 int g_bd624c[13]; // 0xbd624c
 void Func_40e580();                                    // 0x40e580
 void Func_40a5b0();                                    // 0x40a5b0
-
-// 0x4d9540
-void* CAnimBlendSequence::GetUncompressedFrame_4d9540(int i) {
-    unsigned char f = (unsigned char)flags;
-    if ((f >> 1) & 1)
-        return frames + i * 0x20;
-    return frames + i * 5 * 4;
-}
-
-// 0x4d9570
-void* CAnimBlendSequence::GetCompressedFrame_4d9570(int i) {
-    if ((flags >> 1) & 1)
-        return frames + i * 0x10;
-    return frames + i * 5 * 2;
-}
-
-// the compiler's vector deleting destructor, emitted for the `delete[] seqs` in CAnimBlendHierarchy::RemoveAnimSequences
-// 0x4d9a30 target: ??_ECAnimBlendSequence@@QAEPAXI@Z
-
-// 0x4d9b70
-void CAnimBlendHierarchy::Compress_4d9b70() {
-    char* data = AllocSequenceBlock(true);
-    void* oldBlock = 0;
-    if (seqs->flags & 8)
-        oldBlock = seqs->frames;
-    for (int i = 0; i < numSeqs; i++) {
-        seqs[i].Compress(data);
-        data += seqs[i].GetDataSize(true);
-    }
-    if (oldBlock)
-        RwFree(oldBlock);
-}
-
-// 0x4d9cc0
-bool CAnimBlendHierarchy::MoveMemory_4d9cc0() {
-    if (!seqs)
-        return false;
-    bool moved = false;
-    if (!(seqs->flags & 8)) {
-        for (int i = 0; i < numSeqs; i++) {
-            if (seqs[i].MoveMemory_4db7a0())
-                moved = true;
-        }
-    } else {
-        char* oldPtr = seqs->frames;
-        if (oldPtr) {
-            char* newPtr = (char*)RwMemoryMove(oldPtr);
-            if (newPtr != oldPtr) {
-                int delta = (int)(newPtr - oldPtr);
-                for (int i = 0; i < numSeqs; i++)
-                    seqs[i].frames += delta;
-                return true;
-            }
-        }
-    }
-    return moved;
-}
-
-// 0x4d9d70
-void CAnimBlendHierarchy::Func_4d9d70() {
-    CAnimManager::UncompressAnimation(this);
-    for (int i = 0; i < numSeqs; i++)
-        seqs[i].Func_4db7d0();
-}
 
 // 0x4da040
 bool CAnimBlendNode::NextKeyFrameNoCalc() {

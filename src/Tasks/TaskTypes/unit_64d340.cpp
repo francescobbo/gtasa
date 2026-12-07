@@ -92,20 +92,14 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed* p) {
         }
         if ((ped->m_nPedFlags & 0x200000) == 0) {
             m_pauseTimer = -1;
-            void* obj = CTask::operator new(0x4c);
-            if (obj != 0) {
-                return 0; // draft: ctor call on obj (CTaskComplexSeekEntity-like, 0x46fc70 with 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1)
-            }
-            return 0;
+            return new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(m_target, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
         }
-        // draft: remaining branch (0x651550/0x6515b0/0x6515a0 sequence, timer set, new 0x18, 0x494050)
+        CTaskSimpleStandStill st(0, false, false, 8.0f);
+        st.ProcessPed(ped);
         if (m_pauseTimer == -1) {
             m_pauseTimer = gTimeMs;
         }
-        void* obj = CTask::operator new(0x18);
-        if (obj != 0) {
-            return 0;
-        }
+        return new CTaskSimplePause(100);
     }
     return 0;
 }
@@ -247,35 +241,19 @@ CTask* CTaskComplexDestroyCar::CreateNextSubTask(CPed* p) {
     if (r > 0x2c0) {
         return 0;
     }
-    void* t;
     if (r == 0x2c0) {
-        if (!CurWeapon_64d340(p)->Func_76dcb0()) {
-            t = CTask::operator new(100);
-            if (t == 0) {
-                return 0;
-            }
-            return ::new (t) CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
+        if (!CurWeapon_64d340(p)->Func_76dcb0())
+            return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
                                this->field_18, this->field_1c);
-        }
-        t = CTask::operator new(0x34);
-    } else {
-        if (r == 0xd0 || r != 0x2bf) {
-            return 0;
-        }
-        if (!CurWeapon_64d340(p)->Func_76dcb0()) {
-            t = CTask::operator new(100);
-            if (t == 0) {
-                return 0;
-            }
-            return ::new (t) CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
-                               this->field_18, this->field_1c);
-        }
-        t = CTask::operator new(0x34);
+        return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
     }
-    if (t == 0) {
+    if (r == 0xd0 || r != 0x2bf) {
         return 0;
     }
-    return ::new (t) CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
+    if (!CurWeapon_64d340(p)->Func_76dcb0())
+        return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
+                           this->field_18, this->field_1c);
+    return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
 }
 
 // 0x64f4e0
@@ -286,25 +264,12 @@ CTask* CTaskComplexDestroyCar::CreateFirstSubTask(CPed* p) {
     }
     CPed* ped = p;
     if ((intptr_t)ped->m_pVehicle == 0 || (ped->m_nPedFlags & 0x100) == 0) {
-        if (!CurWeapon_64d340(p)->Func_76dcb0()) {
-            void* t = CTask::operator new(100);
-            if (t != 0) {
-                return ::new (t) CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
-                                   this->field_18, this->field_1c);
-            }
-        } else {
-            void* t = CTask::operator new(0x34);
-            if (t != 0) {
-                return ::new (t) CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
-            }
-        }
-    } else {
-        void* t = CTask::operator new(0x34);
-        if (t != 0) {
-            return (CTask*)::new (t) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
-        }
+        if (!CurWeapon_64d340(p)->Func_76dcb0())
+            return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
+                               this->field_18, this->field_1c);
+        return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
     }
-    return 0;
+    return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
 }
 
 // 0x64f610
@@ -502,12 +467,7 @@ CTask* CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed* p) {
         if (m_bGotoPointAndStandStill == 0) {
             return (CTask*)SpawnVehicleTask_64d340(this->m_VehToDestroy);
         }
-        void* obj = CTask::operator new(0x28);
-        if (obj == 0) {
-            return 0;
-        }
-        ::new (obj) CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], 0.5f, 2.0f, 0, 0);
-        return (CTask*)obj;
+        return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], 0.5f, 2.0f, 0, 0);
     }
     float ang = GetRadianAngleBetweenPoints_54cae0(this->field_14[3], this->field_14[4],
                             this->field_14[0], this->field_14[1]);
@@ -552,6 +512,8 @@ CTask* CTaskComplexRoadRage::CreateFirstSubTask(CPed* p) {
     if ((tgt->m_nPedFlags & 0x100) == 0) {
         return (CTask*)Func_649fe0(this, 0, 1000, ped);
     }
+    // placement form kept: `new CTaskComplexLeaveCar(...)` gives the original's code and EH state here, but the
+    // draft's % drops (19.7% -> 19.6%: the pop order of the unmatched rest)
     void* t = CTask::operator new(0x34);
     if (t != 0) {
         return ::new (t) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
@@ -594,20 +556,12 @@ CTask* CTaskComplexRoadRage::CreateNextSubTask(CPed* p) {
                 return (CTask*)Func_649fe0(this, 0, 0x3eb, ped);
             }
         }
-        void* t = CTask::operator new(0x38);
-        if (t != 0) {
-            return ::new (t) CTaskComplexKillPedOnFoot(tgt, -1, 0, 0, 0, 1);
-        }
-        return 0;
+        return new CTaskComplexKillPedOnFoot(tgt, -1, 0, 0, 0, 1);
     }
     if (r != 0x398) {
         return 0;
     }
-    void* t = CTask::operator new(0x10);
-    if (t != 0) {
-        return ::new (t) CTaskSimpleShakeFist();
-    }
-    return 0;
+    return new CTaskSimpleShakeFist();
 }
 
 // Draft helpers for 0x650420 / 0x650840 / 0x650a30 (placeholder signatures; thiscall callees take the object as the first arg).
@@ -643,9 +597,7 @@ CTask* CTaskComplexRoadRage::ControlSubTask(CPed* ped) {
         }
     } else if (r == 0x3eb) {
         if ((tgt->m_nPedFlags & 0x100) == 0) {
-            void* o = CTask::operator new(0x38);
-            if (o == 0) return 0;
-            return ::new (o) CTaskComplexKillPedOnFoot(tgt, -1, 0, 0, 0, 1);
+            return new CTaskComplexKillPedOnFoot(tgt, -1, 0, 0, 0, 1);
         }
         if (p->m_pVehicle != 0) {
             float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));

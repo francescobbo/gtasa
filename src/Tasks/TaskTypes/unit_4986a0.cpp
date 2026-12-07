@@ -902,63 +902,13 @@ CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOf
     return this; // eax = this in the asm (0x49b9b3)
 }
 
-// Draft (0x49ba80 and 0x49be20): one object with a sub-object at +0x40 (vtable slot 0 called with the
-// ped and the ped's +0xc reference), the ped at +0xc, an int at +0x4c and a flag byte at +0x50.
-// Ctors are placeholders: each takes the new block as its first argument (thiscall) and returns it.
-// Vtable stores, SEH frames and the exact argument order are not reproduced yet.
+// This unit inlines the ctor (0x49ba80) where others call the out-of-line copy 0x46fe80: it saw an inline definition.
+inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
 
+// CreateSubTask is the template's (include/tasks/TaskComplexSeekEntity.h): the EH states follow its case order
 // 0x49ba80 target: ?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCTask@@HPAVCPed@@@Z
-// per-type task factory: type -> new task with the ped's vehicle or sequence (draft, see above)
-template <>
-CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateSubTask(int type, CPed* pedPtr) {
-    CPed* ped = pedPtr;
-    CTaskComplexSequence* t = 0;
-    switch (type) {
-        case 0x2cf: { // CTaskSimpleCarDriveTimed (vtable store omitted)
-            void* mem = CTask::operator new(0x70);
-            if (mem) return (CTask*)::new (mem) CTaskSimpleCarDrive(pedPtr->m_pVehicle, 0, 0);
-            return 0;
-        }
-        case 0xf4: { // sequence (+ optional sub-task when flag 2 set) + standstill
-            t = new CTaskComplexSequence();
-            if (bit1) {
-                void* m2 = CTask::operator new(0x28);
-                CTaskComplexTurnToFaceEntityOrCoord* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f) : 0;
-                t->AddTask(sub);
-            }
-            t->AddTask(new CTaskSimpleStandStill(100, false, false, 8.0f));
-            return (CTask*)(t);
-        }
-        case 0xcb:
-            return new CTaskSimpleStandStill(2000, false, false, 8.0f);
-        case 0xdb:
-            return new CTaskSimpleTired(1000);
-        case 0x2c0: {
-            void* mem = CTask::operator new(0x34);
-            if (mem) return (CTask*)::new (mem) CTaskComplexLeaveCar(pedPtr->m_pVehicle, 0, 0, 1, 0);
-            return 0;
-        }
-        case 0x398: {
-            void* mem = CTask::operator new(0x28);
-            if (mem) return (CTask*)(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f));
-            return 0;
-        }
-        case 0x387: {
-            CVector vec;
-            CEntitySeekPosCalculator* seek = &calc;
-            seek->Compute(ped, entity, &vec);
-            return new CTaskComplexGoToPointAndStandStill(moveState, &vec, radius, radius2, 0, 0);
-        }
-        case 0x38a: {
-            CVector vec;
-            CEntitySeekPosCalculator* seek = &calc;
-            seek->Compute(ped, entity, &vec);
-            return new CTaskComplexFollowNodeRoute(moveState, &vec, radius, radius2, field_24, 0, -1, 1);
-        }
-        default:
-            return 0;
-    }
-}
+template CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateSubTask(int type, CPed* ped);
 
 // declared before its first use below
 template <>

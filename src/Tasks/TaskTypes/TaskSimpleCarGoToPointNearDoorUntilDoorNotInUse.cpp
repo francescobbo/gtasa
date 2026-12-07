@@ -44,11 +44,7 @@ CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::~CTaskSimpleCarGoToPointNearDo
 
 // 0x66bf80
 CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
-    void* t = CTask::operator new(0x10);
-    if (t) {
-        return (CTask*)::new (t) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, &m_TaskGoToPoint->m_vecTargetPoint, m_TaskGoToPoint->field_8 /* the owned go-to-point task's move state */);
-    }
-    return 0;
+    return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, &m_TaskGoToPoint->m_vecTargetPoint, m_TaskGoToPoint->field_8 /* the owned go-to-point task's move state */);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

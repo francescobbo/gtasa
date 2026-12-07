@@ -2275,15 +2275,11 @@ void InteriorGroup_c::SetupShopPeds() {
                 m_numPeds = m_numPeds + 1;
                 ((CPed*)(intptr_t)obj)->SetCharCreatedBy(2);
                 ((CPedIntelligence*)(intptr_t)obj->m_intelligence)->SetPedDecisionMakerType(7);
-                void* mem;
                 CTask* task;
-                if (i == 0) {
-                    mem = CTask::operator new(0x20);
-                    task = mem ? ::new (mem) CTaskInteriorShopKeeper(this, 0) : 0;
-                } else {
-                    mem = CTask::operator new(0x34);
-                    task = mem ? ::new (mem) CTaskInteriorBeInShop(this) : 0;
-                }
+                if (i == 0)
+                    task = new CTaskInteriorShopKeeper(this, 0);
+                else
+                    task = new CTaskInteriorBeInShop(this);
                 ((CPedIntelligence*)(intptr_t)obj->m_intelligence)->GetTaskManager()->SetTask((CTask*)(intptr_t)task, 4, 0);
             }
         }
@@ -2338,6 +2334,8 @@ void InteriorGroup_c::UpdateOfficePeds() {
                     m_numPeds = m_numPeds + 1;
                     ((CPed*)(intptr_t)obj)->SetCharCreatedBy(2);
                     obj->m_intelligence->SetPedDecisionMakerType(7);
+                    // placement form kept: `new CTaskInteriorBeInOffice(this)` (the original's form, EH state 0) lowers
+                    // this function's % (24.5% -> 24.2%: its branch layout differs from the original's)
                     void* mem = CTask::operator new(0x18);
                     CTask* task = mem ? ::new (mem) CTaskInteriorBeInOffice(this) : 0;
                     obj->m_intelligence->GetTaskManager()->SetTask((CTask*)(intptr_t)task, 4, 0);

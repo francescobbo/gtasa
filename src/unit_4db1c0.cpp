@@ -1,7 +1,7 @@
 // 0x4db1c0-0x4db910: CAnimBlendSequence (sequence frames: flags, names, (de)compression). Its own object:
 // 0x4d9d70 calls the empty 0x4db7d0 in a loop (a caller that saw the body would drop the calls), and every
-// other member here is called, never inlined, from 0x4d9422-0x4d9d70 and 0x4dedcd-0x4df5b3; nothing here calls
-// back into unit_4d9422.cpp. Start: after the CAnimBlendNode functions (to 0x4dae90+); end: 0x4db910 starts
+// other member here is called, never inlined, from AnimBlendHierarchy.cpp (0x4d9540-0x4d9e60) and 0x4dedcd-0x4df5b3;
+// nothing here calls back into either. Start: after the CAnimBlendNode functions (to 0x4dae90+); end: 0x4db910 starts
 // CInterpFrame. Unit name inferred.
 #include "VisibilityPlugins.h"
 #include "StaticObjects.h"

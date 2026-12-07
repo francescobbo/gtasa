@@ -420,11 +420,7 @@ static CVector* PosOf_43d(CPed* e) {
 static void AttackPlayer_43d(CPed* player) {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
     seq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
-    void* m = CTask::operator new(0x38);
-    CTaskComplexKillPedOnFoot* kill = (CTaskComplexKillPedOnFoot*)m;
-    if (m)
-        ::new (m) CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0);
-    seq->AddTask((CTask*)kill);
+    seq->AddTask(new CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0));
     CEventScriptCommand ev(3, seq, false);
     ((CPed*)g_9e0cd0_43d)->m_intelligence->GetEventGroup()->Add(&ev, 0);
 }

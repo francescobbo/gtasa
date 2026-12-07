@@ -1391,8 +1391,7 @@ void* Func_630840(float* param_1, CEntity* param_2) {
 
     float at[3] = {param_1[0], param_1[1], z};
     CPed* ped = (AddPed(4, 7, (CVector*)at, false));
-    void* alloc = CTask::operator new(0x28);
-    CTaskComplexDie* task = alloc ? ::new (alloc) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0;
+    CTaskComplexDie* task = new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
     CEventScriptCommand ev(4, (CTask*)task, false);
     ped->m_intelligence->GetEventGroup()->Add(&ev, false);
     ped->field_470 |= 0x400000;
@@ -1795,17 +1794,13 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     CTask* t1;
     CTask* t2;
     if (fA <= fB) {
-        void* a = CTask::operator new(0x20);
-        t1 = a ? (CTask*)::new (a) CTaskComplexBeInCouple(ped1, 0, 1, 1, 10.0f) : nullptr;
+        t1 = new CTaskComplexBeInCouple(ped1, 0, 1, 1, 10.0f);
         (&ped2->m_intelligence->m_TaskMgr)->SetTask(t1, 3, 0); // each ped gets the task about the other
-        void* b = CTask::operator new(0x20);
-        t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped2, 1, 1, 1, 10.0f) : nullptr;
+        t2 = new CTaskComplexBeInCouple(ped2, 1, 1, 1, 10.0f);
     } else {
-        void* a = CTask::operator new(0x20);
-        t1 = a ? (CTask*)::new (a) CTaskComplexBeInCouple(ped2, 0, 1, 1, 10.0f) : nullptr;
+        t1 = new CTaskComplexBeInCouple(ped2, 0, 1, 1, 10.0f);
         (&ped1->m_intelligence->m_TaskMgr)->SetTask(t1, 3, 0);
-        void* b = CTask::operator new(0x20);
-        t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped1, 1, 1, 1, 10.0f) : nullptr;
+        t2 = new CTaskComplexBeInCouple(ped1, 1, 1, 1, 10.0f);
     }
     (&((fA <= fB ? ped1 : ped2)->m_intelligence)->m_TaskMgr)->SetTask(t2, 3, 0);
     CPed* base = ped1; // iVar5 in the original is now the new ped

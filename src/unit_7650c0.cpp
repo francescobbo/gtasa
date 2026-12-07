@@ -316,6 +316,8 @@ void Func_765b40(int a, int b, const char* c) {
 
 // 0x765bc0
 bool Func_765bc0() {
+    // kept as a raw call: a scalar `new` (??2, no ctor, no EH state) of a 0x800-byte type without a constructor
+    // that the binary does not name; `new char[0x800]` would call operator new[] here (<new> is included)
     operator new(0x800);
     new CDirectory(5000);
     return true;

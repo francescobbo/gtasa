@@ -93,7 +93,6 @@ CTask* CTaskInteriorBeInShop::Clone() { return new CTaskInteriorBeInShop(m_CurrI
 int RandomRange(int lo, int hi); // 0x407320
 
 // 0x6a0840
-// Draft: the probe and the final field_2c store follow the asm; the event/task construction is approximate.
 void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
     if (!m_bScanForStuff) return;
     CMatrixLink* tgt = ped->m_matrix;
@@ -109,11 +108,11 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
             CEventInteriorUseInfo e(ptrA, ptrB, 0, false);
             ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         } else {
-            void* t = CTask::operator new(0x60);
-            (void)t;
+            gIkMgr.Func_636750("TaskBeInShop", ped, 0, 3000, -1, &ptrA->pos, true, 0.25f, 500, 3, 0);
         }
     } else if (kind == 9) {
         if (RandomRange(0, 100) > 80) {
+            m_bScanForStuff = 0;
             CEventInteriorUseInfo e(ptrA, ptrB, 0, false);
             ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         }

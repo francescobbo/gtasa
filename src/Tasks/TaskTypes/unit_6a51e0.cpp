@@ -1200,47 +1200,45 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
 }
 
 // 0x6a96e0
+// a CreateSubTask with a preset result: the case order is the order of the EH states of the `new`s
 CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
-    CPed* p = ped;
-    if (ev >= 0xff) {
-        if (ev == 500) {
-            if (void* hit = CTask::operator new(0x10)) return ::new (hit) CTaskSimpleHitHead();
-            return nullptr;
+    CTask* result = 0;
+    switch (ev) {
+        case 0xd2: {
+            CTaskSimpleJump* jump = new CTaskSimpleJump(m_ForceClimb == 1);
+            result = jump;
+            if (m_UsePlayerLaunchForce != 0 || IsInPedGroup(ped))
+                jump->m_bHighJump = 1; // sic: no null check
+            break;
         }
-        if (ev == 0x516) p->m_nPedFlags &= ~0x200u;
-        return nullptr;
+        case 0xf0: {
+            CTaskComplexInAirAndLand* land = new CTaskComplexInAirAndLand(1, 0);
+            result = land;
+            if (m_pSubTask && m_pSubTask->GetTaskType() == 0xfe && ((CTaskSimpleClimb*)m_pSubTask)->field_c != 0)
+                land->m_bInvalidClimb = 1; // sic: no null check
+            break;
+        }
+        case 500:
+            result = new CTaskSimpleHitHead();
+            break;
+        case 0xfe: {
+            if (m_pSubTask && m_pSubTask->GetTaskType() == 0xd2) {
+                unsigned char how = 1;
+                CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
+                CTaskSimpleJump* jump = (CTaskSimpleJump*)m_pSubTask;
+                if (jump->field_8.z - pos->z < g_948e1c) how = 2;
+                result = new CTaskSimpleClimb(jump->m_pClimbEntity, &jump->field_8.x, jump->field_14,
+                                              (unsigned char)jump->field_18, (unsigned char)how, m_ForceClimb == 1);
+            } else {
+                result = new CTaskComplexInAirAndLand(1, 0);
+            }
+            break;
+        }
+        case 0x516:
+            ped->m_nPedFlags &= ~0x200u;
+            break;
     }
-    if (ev == 0xd2) {
-        void* jumpMem = CTask::operator new(0x2c);
-        CTaskSimpleJump* obj = jumpMem ? ::new (jumpMem) CTaskSimpleJump(m_ForceClimb == 1) : nullptr;
-        // draft: the original sets m_bHighJump without a null check; guarded here
-        if (obj && (m_UsePlayerLaunchForce != 0 || IsInPedGroup(ped))) obj->m_bHighJump = 1;
-        return obj;
-    }
-    if (ev != 0xfe) {
-        if (ev != 0xf0) return nullptr;
-        void* m = CTask::operator new(0x10);
-        CTaskComplexInAirAndLand* obj = m ? ::new (m) CTaskComplexInAirAndLand(1, 0) : nullptr;
-        CTask* sub = m_pSubTask;
-        if (sub && sub->GetTaskType() == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0 && obj)
-            obj->m_bInvalidClimb = 1;
-        return (CTask*)obj;
-    }
-    CTask* sub = m_pSubTask;
-    if (!sub || sub->GetTaskType() != 0xd2) {
-        void* m = CTask::operator new(0x10);
-        if (!m) return nullptr;
-        return ::new (m) CTaskComplexInAirAndLand(1, 0);
-    }
-    int how = 1;
-    CVector* pos = p->m_matrix ? &p->m_matrix->pos : p->m_placement.GetPos();
-    CTaskSimpleJump* jump = (CTaskSimpleJump*)sub; // sub's type is 0xd2 (tested above)
-    if (jump->field_8.z - pos->z < g_948e1c) how = 2;
-    int iVar1 = m_ForceClimb;
-    void* m = CTask::operator new(0x30);
-    if (!m) return nullptr;
-    return ::new (m) CTaskSimpleClimb(jump->m_pClimbEntity, &jump->field_8.x, jump->field_14,
-                                      (unsigned char)jump->field_18, (unsigned char)how, iVar1 == 1);
+    return result;
 }
 
 // 0x6a9960 target: ??_GCTaskSimpleClimb@@UAEPAXI@Z
@@ -1936,9 +1934,7 @@ CTask* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
         if (((CTaskSimpleJump*)sub)->field_23 != 0) { // type 0xd2: CTaskSimpleJump
             if (((CTaskSimpleJump*)sub)->field_21 != 0) {
                 pp->m_nPedFlags |= 0x400;
-                void* mem = CTask::operator new(0x10);
-                if (!mem) return 0;
-                return ::new (mem) CTaskSimpleHitHead();
+                return new CTaskSimpleHitHead();
             }
             if (((CTaskSimpleJump*)sub)->m_pClimbEntity != 0 && m_ForceClimb != -1) {
                 pp->m_nPedFlags |= 0x200;

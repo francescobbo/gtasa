@@ -3284,6 +3284,8 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
                     return 0;
                 if (ped->GetIntelligence()->m_TaskMgr.primary[3] != 0)
                     return 0;
+                // placement form kept: `new CTaskComplexUseGoggles()` gives the original's code and EH state 1 here,
+                // but the whole function's % drops (40.4% -> 39.9%: alignment noise in the unmatched rest)
                 void* m = CTask::operator new(0xc);
                 if (m)
                     ::new (m) CTaskComplexUseGoggles();
@@ -4819,8 +4821,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             CollectParameters(2);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam == 0) {
-                void* m = CTask::operator new(0x28);
-                CTaskComplexDie* t = m ? ::new (m) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0;
+                CTaskComplexDie* t = new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
                 CEventScriptCommand ev(3, (CTask*)t, false);
                 (ped->GetIntelligence()->GetEventGroup())->Add((CEvent*)(&ev), false);
                 return 0;

@@ -110,10 +110,7 @@ CTask* CTaskComplexFleeEntity::CreateFirstSubTask(CPed* ped) {
     this->field_10[0] = src[0];
     this->field_10[1] = src[1];
     this->field_10[2] = src[2];
-    void* m = CTask::operator new(0x3c);
-    if (m)
-        return ::new (m) CTaskComplexFleePoint((CVector*)field_10, this->m_pedScream, this->m_safeDistance, this->m_time);
-    return 0;
+    return new CTaskComplexFleePoint((CVector*)field_10, this->m_pedScream, this->m_safeDistance, this->m_time);
 }
 
 // Callees of 0x6837b0 and 0x683a90 (their stack/register arguments are read from the asm; not verified).
@@ -778,6 +775,8 @@ CTask* CTaskComplexFleePoint::CreateFirstSubTask(CPed* p0) {
 }
 
 // 0x6851f0
+// placement forms kept: the original inlines the factory 0x683010 here (EH states 1, 8, 0xd of its `new`s);
+// plain `new` expressions or calls to Func_683010 score lower (25.6% -> 21.2%) until that inlining is reproduced
 CTask* CTaskComplexFleePoint::CreateNextSubTask(CPed* p0) {
     CTask* sub = this->m_pSubTask;
     sub->GetTaskType();

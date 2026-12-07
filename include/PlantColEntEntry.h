@@ -16,7 +16,7 @@ public:
     char pad_a[2];
     CPlantColEntEntry* m_next;                                       // +0xc
     CPlantColEntEntry* m_prev;                                       // +0x10
-    __declspec(noinline) CPlantColEntEntry* AddEntry(CEntity* e); // 0x5f7540 takes it for e (0 without col triangles)
+    CPlantColEntEntry* AddEntry(CEntity* e);                      // 0x5f7540 takes it for e (0 without col triangles)
     void ReleaseEntry();                                              // 0x5f7610 back to the free list (gta-reversed, by behaviour)
 };
 typedef char CPlantColEntEntry_size_check[sizeof(CPlantColEntEntry) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
