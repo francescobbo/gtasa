@@ -620,14 +620,21 @@ BOOL GetDiskFreeSpaceA(LPCSTR root, LPDWORD sectorsPerCluster, LPDWORD bytesPerS
     return TRUE;
 }
 
-// ---- modules: no DLLs on macOS (the callers then go without the optional component, e.g. WMA decoding) ----
+// ---- modules: no DLLs on macOS, except the DirectX ones whose API the port provides (the game checks its DirectX
+// version by loading them, 0x779640). The rest fail: the callers go without the optional component (WMA decoding).
 static char gModuleSelf;
-HMODULE LoadLibraryA(LPCSTR) {
+static char gModuleDirectX[4];  // ddraw, d3d8, dpnhpast, d3d9: handles only
+HMODULE LoadLibraryA(LPCSTR name) {
+    static const char* const kDirectX[] = {"ddraw.dll", "d3d8.dll", "dpnhpast.dll", "d3d9.dll"};
+    for (int i = 0; i < 4; i++)
+        if (name && !strcasecmp(name, kDirectX[i])) return (HMODULE)&gModuleDirectX[i];
     tLastError = 126;  // ERROR_MOD_NOT_FOUND
     return NULL;
 }
 BOOL FreeLibrary(HMODULE) { return TRUE; }
-FARPROC GetProcAddress(HMODULE, LPCSTR) {
+extern "C" HRESULT DirectDrawCreateEx(GUID* guid, LPVOID* dd, REFIID iid, IUnknown* outer);  // d3d9.cpp
+FARPROC GetProcAddress(HMODULE m, LPCSTR name) {
+    if (m == (HMODULE)&gModuleDirectX[0] && name && !strcmp(name, "DirectDrawCreateEx")) return (FARPROC)DirectDrawCreateEx;
     tLastError = 127;  // ERROR_PROC_NOT_FOUND
     return NULL;
 }
