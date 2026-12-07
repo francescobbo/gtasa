@@ -48,7 +48,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
-| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1, 4.2a, 4.2b, 4.3 done (the game's RW API draws textured models in a GL3 window; a D3D9 device on GL draws beside librw; RW's D3D9 driver functions run on it; the game's pipelines draw atomics through RW's D3D9 all-in-one node; the game's vehicle pipeline draws in `gta_rw_test`). Next: the building and vertex colour pipelines in the test, then in `gta_sa` once it links (see "Rendering") |
+| 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1, 4.2a, 4.2b, 4.3 done (the game's RW API draws textured models in a GL3 window; a D3D9 device on GL draws beside librw; RW's D3D9 driver functions run on it; the game's pipelines draw atomics through RW's D3D9 all-in-one node; the game's vehicle, building and vertex colour pipelines draw in `gta_rw_test`). Next: the same in `gta_sa` once it links (see "Rendering") |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
 
@@ -189,7 +189,9 @@ Status of layer 3 (`rw/rw_pipeline.cpp`, both builds; step 4.3):
 - Tested by `gta_rw_test` on GL3: the wheels render through such a pipeline; a pixel check counts wheel pixels.
   `RW_TEST_PIPELINE` picks it: `rw` (default: RW's node with its default callbacks), `vehicle` (the game's own:
   its plugins, `Func_5f3990`/`Func_5f1840` create the pipelines, `SetVehicleAtomicRender` sets them, the render
-  callback `0x5f5490` draws) or `librw`. The test must run with the display on (`caffeinate -u`): with the
+  callback `0x5f5490` draws), `building` (`sw_trailer03.dff` from `gta3.img` on `SetBuildingPipeline_5f3910`),
+  `vcol` (the same model through `SetupBuildingAtomic`: its night colours pick the vertex colour pipeline,
+  `0x5f2dc0` blends night and day into the prelit colours) or `librw`. The building's textures are not loaded. The test must run with the display on (`caffeinate -u`): with the
   display asleep the vsync present blocks.
 - The test links the game units it runs (`src/render/unit_5f1820.cpp`, `RenderWare/D3DResourceSystem.cpp`,
   `Core/unit_5b0b80.cpp`, `VisibilityPlugins.cpp`); every other game symbol they reference is a stand-in
