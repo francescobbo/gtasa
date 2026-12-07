@@ -264,7 +264,7 @@ FILE* FileOpen(const char* name, const char* mode);                      // 0x54
 char* LoadLine(FILE* f);                                                 // 0x547000
 int FileClose(FILE* f);                                                  // 0x548970
 extern char gGridRefNames_cd3530[][0x20];                                // 0xcd3530
-extern float gLightShapes[5][6];                                  // 0x94d078 three 2d corners per shape
+float gLightShapes[5][6] = {0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f, 0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f, 0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f, 0.7f, 0.0f, 1.0f, 1.0f, 1.0f}; // 0x94d078 three 2d corners per shape
 extern float gLightCentres_cd20c8[10];                                   // 0xcd20c8
 int gNumVerts_cd20c0; // 0xcd20c0
 int gNumIndices_cd20c4; // 0xcd20c4

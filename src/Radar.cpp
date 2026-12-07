@@ -1403,7 +1403,7 @@ legend:
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = 3;
 }
 
-extern float gRadarRunways_5a5[4][4];                                                              // 0x943118: x, y, heading (degrees), approach length
+float gRadarRunways_5a5[4][4] = {1750.0f, -2494.0f, 180.0f, 1000.0f, -1373.0f, 120.0f, 315.0f, 1500.0f, 1478.0f, 1461.0f, 90.0f, 1200.0f, 175.0f, 2502.0f, 180.0f, 1000.0f}; // 0x943118 x, y, heading (degrees), approach length
 char g_abbe22; // 0xabbe22
 char gRunwayApproachHidden_5a4; // 0xc384d8
 unsigned gRunwayApproachLast_5a4; // 0xc384dc

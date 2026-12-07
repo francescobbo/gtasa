@@ -965,7 +965,7 @@ unsigned char FontMapChar(unsigned char c, char mode) {
     return c;
 }
 
-extern unsigned short gCharRemap_94cf70[0x80]; // 0x94cf70: for characters 0x80..0xff (low byte used)
+unsigned short gCharRemap_94cf70[0x80] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 176, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 177, 0, 0, 0, 0, 0, 95, 0, 0, 0, 0, 175, 128, 129, 130, 0, 131, 0, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 0, 173, 142, 143, 144, 0, 145, 0, 0, 146, 147, 148, 149, 0, 0, 150, 151, 152, 153, 0, 154, 0, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 0, 174, 165, 166, 167, 0, 168, 0, 0, 169, 170, 171, 172}; // 0x94cf70 for characters 0x80..0xff (low byte used)
 // character -> font character: 0x80 and up through the table, the rest unchanged
 // 0x736be0
 unsigned char ToGameChar(unsigned char c) {

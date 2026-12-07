@@ -158,8 +158,8 @@ int IsPointWithinLineArea(const float* v, int n, float x, float y, float) {
 }
 
 float Func_56f540(unsigned short stat); // 0x56f540
-extern float gArea1_914730[10][3];       // 0x914730
-extern float gArea2_9146c0[9][3];        // 0x9146c0
+float gArea1_914730[10][3] = {3000.0f, 535.0f, 0.0f, 1759.0f, 576.0f, 0.0f, 989.0f, 693.0f, 0.0f, -128.0f, 490.0f, 0.0f, -845.0f, 707.0f, 0.0f, -1477.0f, 1677.0f, 0.0f, -2154.0f, 2497.0f, 0.0f, -2971.0f, 2180.0f, 0.0f, -3000.0f, 3000.0f, 0.0f, 3000.0f, 3000.0f}; // 0x914730
+float gArea2_9146c0[9][3] = {28.0f, -3000.0f, 0.0f, -30.0f, -1280.0f, 0.0f, -148.0f, -911.0f, 0.0f, -487.0f, -372.0f, 0.0f, -1028.0f, -424.0f, 0.0f, -1145.0f, 479.0f, 0.0f, -1461.0f, 1488.0f, 0.0f, -3000.0f, 1668.0f, 0.0f, -3000.0f, -3000.0f}; // 0x9146c0
 // (forced, or every 32 frames) a player below 950 m, not busy (0x61d410) and with a wanted level under 4
 // gets wanted level 4 inside polygon 0x914730 while stat 0xb5 < 1, inside 0x9146c0 while it is <= 0
 // 0x444410

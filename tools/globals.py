@@ -6,6 +6,7 @@
                                         that storage for a literal of the original source (`x * 0.5f`); an
                                         `extern float g_8a1d68` is not source. Uses are replaced by the value read
                                         from the exe, declarations nothing uses any more are removed.
+                                        `--strings`: also .rdata text (`extern char g_8ae6f8[]` -> "splash1").
                                         `--only FILE...` limits the files edited; `--skip-lines FILE:LO-HI,...`
                                         keeps the uses in those line ranges (functions that lose their match).
 
@@ -17,6 +18,7 @@
 
   tools/globals.py sizes [--apply]      `extern T g[];` gets its element count where the original shows the end of the
                                         array (the next address the exe refers to is the next global of ours).
+  tools/globals.py peek ADDR [BYTES]    what the original holds there: text, dwords, floats, addresses and their names.
   tools/globals.py revert-objects       after a build: class objects whose definition made a dynamic initializer go
                                         back to `extern`, marked `keep extern`.
 
@@ -122,6 +124,13 @@ def spell(v, is_float):
     return s + ("f" if is_float else "")
 
 
+def cstr(z):
+    """bytes -> C string literal, or None when it is not plain text."""
+    if not all(32 <= c < 127 or c in (9, 10, 13) for c in z):
+        return None
+    return '"' + z.decode().replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t").replace("\r", "\\r") + '"'
+
+
 def strip_code(l):
     """The line without its // comment and with string contents blanked (same length)."""
     out, i, q = [], 0, None
@@ -158,6 +167,7 @@ def literals(args):
             f, r = part.rsplit(":", 1)
             lo, hi = r.split("-")
             skip[os.path.abspath(f)].append((int(lo), int(hi)))
+    strings = "--strings" in args
     exe = Exe()
     by = decls()
     value = {}  # name -> literal
@@ -166,6 +176,15 @@ def literals(args):
         if exe.section(a) != ".rdata":
             continue
         kinds = {kind(t, arr) for _, _, _, _, t, arr in ds}
+        if any("keep extern" in _lines(f)[i] or "kept as a named constant" in _lines(f)[i] for f, i, _, _, _, _ in ds):
+            continue
+        if strings and kinds == {"char[]"} and all(e for _, _, _, e, _, _ in ds):
+            raw = exe.read(a, 1024) or b""
+            lit = cstr(raw.split(b"\0")[0]) if b"\0" in raw else None
+            if lit and len(lit) > 2:
+                for _, _, name, _, _, _ in ds:
+                    value[name] = lit
+            continue
         if kinds - {"float", "double"} or len(kinds) != 1 or not all(e for _, _, _, e, _, _ in ds):
             continue
         is_float = kinds == {"float"}
@@ -208,7 +227,8 @@ def literals(args):
             for m in names.finditer(code):
                 before = code[:m.start()].rstrip()
                 after = code[m.end():].lstrip()
-                if before.endswith("&") and not before.endswith("&&") or after.startswith(("=", "[", "++", "--")) and not after.startswith("=="):
+                if before.endswith("&") and not before.endswith("&&") or after.startswith(("=", "[", "++", "--")) and not after.startswith("==") \
+                        or before.endswith(("sizeof(", "sizeof")) or value[m.group(1)].startswith('"') and after.startswith(("+", "-")):
                     kept[m.group(1)] += 1  # address taken, written or indexed: not a literal
                     continue
                 lit = value[m.group(1)]
@@ -322,9 +342,19 @@ def defs(args):
             if k.startswith("pointer"):
                 raw = exe.read(a, 4 * count)
                 if raw is None or any(raw):
-                    why["pointer with an initial value"] += 1
-                    continue
-                init = "" if not dims else ""
+                    strs = []
+                    ok = raw is not None and len(raw) == 4 * count and re.fullmatch(r"(const )?char ?\*", typ) is not None
+                    for i, v in enumerate(struct.unpack("<%dI" % count, raw) if ok else ()):
+                        t = exe.read(v, 512) if v and a + 4 * i in sites else None
+                        lit = cstr(t.split(b"\0")[0]) if t and b"\0" in t else None
+                        if v and not lit:
+                            ok = False
+                            break
+                        strs.append(lit or "0")
+                    if not ok:
+                        why["pointer with an initial value"] += 1
+                        continue
+                    init = " = " + (strs[0] if not dims else "{" + ", ".join(strs) + "}")
             else:
                 size, code = SIZES.get(base, (None, None))
                 if size is None:
@@ -349,8 +379,8 @@ def defs(args):
                     init = ""
                 elif base == "char" and len(dims) == 1 and all(32 <= b < 127 for b in raw.rstrip(b"\0")) and b"\0" in raw:
                     init = ' = "%s"' % raw.rstrip(b"\0").decode().replace("\\", "\\\\").replace('"', '\\"')
-                elif count > 64 or len(dims) > 1:
-                    why["table over 64 elements or 2-d"] += 1
+                elif count > 20000:
+                    why["table over 20000 elements"] += 1
                     continue
                 else:
                     last = max(i for i, v in enumerate(vals) if v != 0)
@@ -574,6 +604,38 @@ def sizes(args):
         print("%6d  %s" % (v, k))
 
 
+def peek(args):
+    """What the original holds at an address: section, bytes as dwords / floats / text, which dwords are addresses
+    (relocated) and our name for their target, the next address the original refers to and the next global of ours."""
+    import bisect
+    exe = Exe()
+    sites = reloc_sites(exe)
+    by = decls()
+    A = sorted(by)
+    T = reloc_targets(exe)
+    a = int(args[0], 16)
+    n = int(args[1], 0) if len(args) > 1 else 64
+    print("0x%x %s; next address the original refers to: 0x%x; next global of ours: 0x%x"
+          % (a, exe.section(a), T[min(bisect.bisect_right(T, a), len(T) - 1)], A[min(bisect.bisect_right(A, a), len(A) - 1)]))
+    raw = exe.read(a, n)
+    if raw is None:
+        print("no bytes in the file (.bss: zero)")
+        return
+    z = raw.split(b"\0")[0]
+    if len(z) >= 2 and all(32 <= c < 127 or c in (9, 10, 13) for c in z):
+        print("text: %r" % z.decode())
+    for o in range(0, len(raw) - 3, 4):
+        v = struct.unpack_from("<I", raw, o)[0]
+        f = struct.unpack_from("<f", raw, o)[0]
+        note = ""
+        if a + o in sites:
+            ds = by.get(v)
+            t = exe.read(v, 48)
+            tz = t.split(b"\0")[0] if t else b""
+            note = "  ADDRESS -> %s %s" % (exe.section(v), ds[0][2] if ds else ("%r" % tz.decode() if len(tz) >= 2 and all(32 <= c < 127 for c in tz) else "(no global of ours; code: grep '^// 0x%x' src)" % v))
+        print("  +0x%02x  %08x  %-14s %s%s" % (o, v, spell(f, True) if math.isfinite(f) and (f == 0 or 1e-6 < abs(f) < 1e9) else "", " ".join("%02x" % b for b in raw[o:o + 4]), note))
+
+
 def report():
     exe = Exe()
     by = decls()
@@ -592,6 +654,8 @@ if __name__ == "__main__":
         literals(a[1:])
     elif a and a[0] == "defs":
         defs(a[1:])
+    elif a and a[0] == "peek":
+        peek(a[1:])
     elif a and a[0] == "sizes":
         sizes(a[1:])
     elif a and a[0] == "revert-objects":
