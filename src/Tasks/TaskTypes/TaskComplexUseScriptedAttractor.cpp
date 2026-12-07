@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x655760
-CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(CPedAttractor* a0) { m_attractor = (CPedAttractor*)(intptr_t)(intptr_t)a0; }
+CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(CPedAttractor* a0) { m_attractor = (CPedAttractor*)(intptr_t)a0; }
 
 // 0x655780
 int CTaskComplexUseScriptedAttractor::GetTaskType() { return 249; }

@@ -24,7 +24,7 @@ void* TaskNew_6a14f0(unsigned size);               // 0x639c00
 
 // 0x6a0300
 CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(InteriorGroup_c* a0) {
-    m_IntGrp = (InteriorGroup_c*)(intptr_t)(intptr_t)a0;
+    m_IntGrp = (InteriorGroup_c*)(intptr_t)a0;
     m_Int = 0;
     m_IntInfo = 0;
 }
@@ -82,7 +82,7 @@ static unsigned char ShopDir_6a0730() {
 }
 // 0x6a0730
 CTaskInteriorBeInShop::CTaskInteriorBeInShop(InteriorGroup_c* a0) : CTaskComplexWander(4, ShopDir_6a0730(), 1, 0.2f) {
-    m_CurrIntGrp = (InteriorGroup_c*)(intptr_t)(intptr_t)a0;
+    m_CurrIntGrp = (InteriorGroup_c*)(intptr_t)a0;
     m_CurrIntInfo = 0;
     m_bScanForStuff = 1;
 }
@@ -153,8 +153,8 @@ CTask* CTaskInteriorShopKeeper::ControlSubTask(CPed* p) {
 
 // 0x6a0b50
 CTaskInteriorGoToInfo::CTaskInteriorGoToInfo(InteriorInfo_t* a0, Interior_c* a1, char a2) {
-    m_IntInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)a0;
-    m_Int = (Interior_c*)(intptr_t)(intptr_t)a1;
+    m_IntInfo = (InteriorInfo_t*)(intptr_t)a0;
+    m_Int = (Interior_c*)(intptr_t)a1;
     m_bDoInstantly = a2;
 }
 

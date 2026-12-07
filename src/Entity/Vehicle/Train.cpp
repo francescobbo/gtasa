@@ -1535,7 +1535,7 @@ void CTrain::Teleport(CVector pos, char param_5) {
         m_matrix->pos.z = pos.z;
     }
     if (param_5 != '\0') {
-        ((CPlaceable*)(intptr_t)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
+        ((CPlaceable*)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
     }
     m_moveSpeed[0] = 0;
     m_moveSpeed[1] = 0;

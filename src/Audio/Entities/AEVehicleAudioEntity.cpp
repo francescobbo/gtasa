@@ -3686,6 +3686,10 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(tVehicleAudioParams* params) {
     UpdateGenericVehicleSound(1, m_DummySlot, m_DummyEngineBank, 0, speed, vol, 2.0f);
 }
 
+// float min / max helpers (inlined arguments are stored through temporaries, as in the original)
+static inline float HoverMin(float a, float b) { return a > b ? b : a; }
+static inline float HoverMax(float a, float b) { return a > b ? a : b; }
+
 // a rotor engine (slot 1): volume from the rotor speed (+0x9c4), pitch also from the blade turn
 // (+0x988) and pad 0's pedals when the player drives, eased by 0.00533 a frame (+0x22c)
 // 0x50cb40
@@ -3698,9 +3702,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) 
             return;
     }
     if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot)) {
-        unsigned short i = m_DummySlot - 7;
-        bool same = i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank;
-        if (same)
+        if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
             return;
         m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);
         m_State = VEHICLE_ENGINE_OFF;
@@ -3712,29 +3714,31 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) 
             CancelVehicleEngineSound(i);
         return;
     }
-    float t = (float)(((CPlane*)v)->m_fLeftRightSkid / 1.5);
-    float turn = (float)fabs(t);
-    turn = 1.0f < turn ? 1.0f : (0.0f > turn ? 0.0f : turn);
-    float pedal = 0.0f; // sic: uninitialised in the original (the dead vehicle pointer's slot)
+#define TURN_ABS (((CPlane*)v)->m_fLeftRightSkid / 1.5 < 0.0 ? -(((CPlane*)v)->m_fLeftRightSkid / 1.5) : ((CPlane*)v)->m_fLeftRightSkid / 1.5)
+#define TURN_MIN (1.0 < TURN_ABS ? 1.0 : TURN_ABS)
+    float turn = (float)(0.0 > TURN_MIN ? 0.0 : TURN_MIN);
+#undef TURN_MIN
+#undef TURN_ABS
+    float pedal; // sic: uninitialised in the original when neither pedal is pressed (it shares the dead vehicle pointer's slot)
     short gas, brake;
     if ((v->m_typeStatus & 0xf8) == 0) {
-        if (0.001f > params->Speed) {
-            gas = pad->GetAccelerate();
-            gas = gas - pad->GetBrake();
+        if (params->Speed < 0.001f) {
             brake = 0;
+            gas = (short)(pad->GetAccelerate() - pad->GetBrake());
         } else {
             brake = pad->GetBrake();
             gas = pad->GetAccelerate();
         }
     } else {
-        gas = brake = (short)(intptr_t)params; // sic: both read the argument slot's low word
+        // sic: uninitialised in the original: gas and brake read the dead argument slot
+        ;
     }
     if (gas > 0)
         pedal = 0.1f;
     if (brake > 0)
         pedal = -0.05f;
     float r = (float)(((CPlane*)v)->m_fPropSpeed / 0.3400000035762787);
-    r = 1.0f < r ? 1.0f : (0.0f > r ? 0.0f : r);
+    r = HoverMax(HoverMin(1.0f, r), 0.0f);
     float vol = gHovercraftVolumeRange * r + gHovercraftBaseVolume;
     float speed = r * gHovercraftSpeedRange + gHovercraftBaseSpeed + gHovercraftTurnSpeedFactor * turn + pedal;
     if (0.0f > m_CurrentRotorFrequency)

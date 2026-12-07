@@ -84,7 +84,7 @@ L_63fc7c:
         field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, arg, 8.0f);
         goto L_63fd26;
     }
-    ((CAnimBlendAssociation*)(intptr_t)(intptr_t)esi)->SetCurrentTime(0.0f);
+    ((CAnimBlendAssociation*)(intptr_t)esi)->SetCurrentTime(0.0f);
     esi->flags |= 1;
     esi->blendAmount = 0.0f;
     esi->blendDelta = 8.0f;

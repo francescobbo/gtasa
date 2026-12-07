@@ -755,7 +755,7 @@ CTask* CTaskComplexWalkRoundBuildingAttempt::CreateFirstSubTask(CPed* p) {
 CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(int moveState, CVector* destination, CEntity* object) {
     m_moveState = moveState;
     m_vecTargetPoint = *destination;
-    m_object = (CEntity*)(intptr_t)(intptr_t)object;
+    m_object = (CEntity*)(intptr_t)object;
     timerStart = 0;
     timerDuration = 0;
     timerStarted = 0;

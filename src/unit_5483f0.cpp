@@ -3675,7 +3675,6 @@ void CPtrVec::Func_54c750() {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gTimeStep;        // 0xc0fd50
 
 // 0x549300
@@ -4224,7 +4223,7 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     (entity)->RegisterReference(&p->field_10);
     if (p->m_EntityStartedFire != 0)
         p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
-    p->m_EntityStartedFire = (CEntity*)(intptr_t)(intptr_t)creator;
+    p->m_EntityStartedFire = (CEntity*)(intptr_t)creator;
     if (creator != 0)
         (creator)->RegisterReference(&p->m_EntityStartedFire);
     p->field_0 |= 4;
@@ -4818,7 +4817,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     gFx.Func_4a4c00((RwCamera_fx*)g_bfcd9c, 0);
     RwCameraEndUpdate(gRwCamera);
     RemoveWorldCamera_54b(gWorld, (void*)gRwCamera);
-    gRwCamera = (RwCamera*)(intptr_t)(intptr_t)prevCam;
+    gRwCamera = (RwCamera*)(intptr_t)prevCam;
     return param_1;
 }
 

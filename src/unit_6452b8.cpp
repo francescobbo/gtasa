@@ -1624,7 +1624,7 @@ inline CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle* veh, i
     field_54 = -1;
     field_60 = c;
     if (veh)
-        ((CEntity*)(intptr_t)(intptr_t)veh)->RegisterReference((CEntity**)&veh); // sic
+        ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)&veh); // sic
 }
 inline CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed() {
     if (m_VehToDestroy) {

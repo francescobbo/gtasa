@@ -100,7 +100,7 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
                 continue;
         }
         float f = (float)((unsigned short)rand() * 3.0517578125e-05);
-        CTaskComplexLeaveCar task((CVehicle*)(intptr_t)(intptr_t)v, 0, delay - (int)(f * -500.0) + 250, 0, 0);
+        CTaskComplexLeaveCar task((CVehicle*)(intptr_t)v, 0, delay - (int)(f * -500.0) + 250, 0, 0);
         CTaskSimpleNone unused;
         intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
     }

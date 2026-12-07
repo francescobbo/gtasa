@@ -451,7 +451,7 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, CEntity* handle
     m_HoverTime = a;
     m_CruiseHeight = f;
     this->field_5c = 0;
-    m_TargetEntity = (CEntity*)(intptr_t)(intptr_t)handle;
+    m_TargetEntity = (CEntity*)(intptr_t)handle;
     this->m_ThrustStrafe = 0.0f;
     this->m_ThrustStop = 0;
     this->m_ThrustFwd = 0;
@@ -546,7 +546,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
         if (iVar5 != 0) {
             if (this->m_ThrusterFX == 0) {
                 unsigned int init[3] = {0, 0, 0};
-                CFxSystem* r = gFxManager.CreateFxSystemByName("jetpack", (CVector*)init, (RwMatrix_fx*)(intptr_t)(intptr_t)iVar5, false);
+                CFxSystem* r = gFxManager.CreateFxSystemByName("jetpack", (CVector*)init, (RwMatrix_fx*)(intptr_t)iVar5, false);
                 this->m_ThrusterFX = r;
                 if (r != 0) {
                     r->Play();
@@ -557,7 +557,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
             }
             if (this->field_68 == 0) {
                 unsigned int init[3] = {0, 0, 0};
-                CFxSystem* r = gFxManager.CreateFxSystemByName("jetpack", (CVector*)init, (RwMatrix_fx*)(intptr_t)(intptr_t)iVar5, false);
+                CFxSystem* r = gFxManager.CreateFxSystemByName("jetpack", (CVector*)init, (RwMatrix_fx*)(intptr_t)iVar5, false);
                 this->field_68 = r;
                 if (r != 0) {
                     r->Play();

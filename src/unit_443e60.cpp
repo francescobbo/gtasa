@@ -301,7 +301,6 @@ CWeapon::CWeapon() {
     m_pFxSystem = 0;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 char g_9146a2 = 1; // 0x9146a2
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
@@ -1365,7 +1364,7 @@ void Func_4467b0(int param_1) {
 // 0x444a90
 void Func_444a90(CPed* param_1) {
     CWeapon* dst = gSavedWeapons;
-    CWeapon* src = ((CPed*)(intptr_t)(intptr_t)param_1)->m_weapons;
+    CWeapon* src = ((CPed*)(intptr_t)param_1)->m_weapons;
     do {
         *dst = *src; // 28-byte block copy (rep movsd)
         dst++;
@@ -1420,7 +1419,6 @@ void Func_4456e0(char param_1) {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float g_9e25e8;         // 0x9e25e8
 unsigned int CalculateTimeTillNextAttack();     // 0x446c80
 void EndGangWar(char);         // 0x4493d0
@@ -1510,7 +1508,7 @@ float RandomFloat(float, float);                                                
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName);                                                           // 0x5a0b70
 void ChangeBlipScale(int, int);                                                                                          // 0x5a0ea0
 void ChangeBlipColour(int, unsigned int);                                                                                 // 0x5a0c80
-void GenerateNewOne(float, float, float, unsigned short, int, int, int, int, int);                                      // 0x45b650
+void GenerateNewOne(float, float, float, int, int, int, int, int, int);                                      // 0x45b650
 int Func_632290(int);                                                                                                // 0x632290
 CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z);                                                                           // 0x42d630
 char Func_4317b0_41e(CEntity*, CVector*, int, int);                                                                       // 0x4317b0
@@ -2156,10 +2154,10 @@ bool CreateAttackWave(int difficulty, int wave) {
             pickupPos.y += ((float)DraftCall_00853e0c() / (float)32767.0) * (float)4.0 - (float)2.0;
             pickupPos.z = GroundZ(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
             if ((wave == 0 || wave == 1) && side == 0) {
-                unsigned short pickupModel = (wave == 0) ? gModel_93fe50 : gModel_93fe48;
+                int pickupModel = (wave == 0) ? gModel_93fe50 : gModel_93fe48;
                 GenerateNewOne(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
             } else if (wave == 2) {
-                unsigned short pickupModel = (side == 0) ? gModel_93fe50 : gModel_93fe48;
+                int pickupModel = (side == 0) ? gModel_93fe50 : gModel_93fe48;
                 GenerateNewOne(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
             }
         }

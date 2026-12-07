@@ -1360,7 +1360,7 @@ int Func_498940(CFxSystem* param_1) {
         cVar1 = gScriptFx[uVar2].m_bUsed;
     }
     gScriptFx[uVar2].m_bUsed = 1;
-    gScriptFx[uVar2].m_pFxSystem = (void*)(intptr_t)(intptr_t)param_1;
+    gScriptFx[uVar2].m_pFxSystem = (void*)(intptr_t)param_1;
     return (int)GetScriptThingHandle_488ad0((unsigned int)(uVar2), (unsigned char)(1));
 }
 
@@ -1549,8 +1549,8 @@ void MoveSearchLightToEntity(int handle, CPed* a1, float a2) {
     CEntity* cur = *slot;
     e.m_fPathSpeed = a2;
     if (cur != 0) cur->CleanUpOldReference(slot);
-    *slot = (CEntity*)(intptr_t)(intptr_t)a1;
-    ((CEntity*)(intptr_t)(intptr_t)a1)->RegisterReference(slot);
+    *slot = (CEntity*)(intptr_t)a1;
+    ((CEntity*)(intptr_t)a1)->RegisterReference(slot);
 }
 
 // 0x498ea0
@@ -1591,9 +1591,9 @@ void AttachSearchlightToSearchlightObject(int handle, CCutsceneObject* a, CCutsc
     o[1] = y;
     o[2] = z;
     SetScriptRef_498f00(&e.m_AttachedEntity, 0);
-    SetScriptRef_498f00(&e.m_Tower, (CEntity*)(intptr_t)(intptr_t)a);
-    SetScriptRef_498f00(&e.m_Housing, (CEntity*)(intptr_t)(intptr_t)b);
-    SetScriptRef_498f00(&e.m_Bulb, (CEntity*)(intptr_t)(intptr_t)c);
+    SetScriptRef_498f00(&e.m_Tower, (CEntity*)(intptr_t)a);
+    SetScriptRef_498f00(&e.m_Housing, (CEntity*)(intptr_t)b);
+    SetScriptRef_498f00(&e.m_Bulb, (CEntity*)(intptr_t)c);
 }
 
 // Draft: CTaskComplexSeekEntity<RadiusAngleOffset> (vtable 0x8a3c4c), layout from the template.

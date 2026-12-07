@@ -200,12 +200,10 @@ void SlowCarDownForPeds(void* list, CVehicle* veh, float x1, float y1, float x2,
 void ScanForPedDanger(CVehicle* veh) {
     float r = veh == FindPlayerVehicle(-1, false) ? 44.0f : 11.0f;
     unsigned char keep = veh->m_autoPilot.m_nCarCtrlFlags >> 1 & 1;
-#define FUNC_42ECB0_POS(veh) (veh->m_matrix ? &veh->m_matrix->pos : veh->m_placement.GetPos())
-    float x1 = FUNC_42ECB0_POS(veh)->x - r;
-    float x2 = FUNC_42ECB0_POS(veh)->x + r;
-    float y1 = FUNC_42ECB0_POS(veh)->y - r;
-    float y2 = FUNC_42ECB0_POS(veh)->y + r;
-#undef FUNC_42ECB0_POS
+    float x1 = PLACEABLE_POS(veh)->x - r;
+    float x2 = PLACEABLE_POS(veh)->x + r;
+    float y1 = PLACEABLE_POS(veh)->y - r;
+    float y2 = PLACEABLE_POS(veh)->y + r;
     int sx1 = (int)(float)floor((float)(x1 / 50.0 + 60.0));
     sx1 = sx1 <= 0 ? 0 : sx1;
     int sy1 = (int)(float)floor((float)(y1 / 50.0 + 60.0));

@@ -35,9 +35,8 @@ public:
     static bool TryToMerge_WeaponType(float x, float y, float z, int weaponType, char pickupType, int ammo, int unk); // 0x4599e0
     static bool TestForPickupsInBubble(float x, float y, float z, float radius);  // 0x45ab50
     static char GivePlayerGoodiesWithPickUpMI(short modelId, int playerId);       // 0x45ac00
-    static int GenerateNewOne(CVector pos, short model, unsigned char type, int ammo, short money, bool forced, const char* name); // 0x45b650
-    static void GenerateNewOne_WeaponType(CVector pos, unsigned int weaponType,
-                                          unsigned int pickupType, unsigned int ammo, unsigned int isEmpty, const char* message); // 0x45ba10
+    static int GenerateNewOne(CVector pos, int model, unsigned char type, int ammo, short money, bool forced, const char* name); // 0x45b650
+    static void GenerateNewOne_WeaponType(CVector pos, int weaponType, unsigned char pickupType, int ammo, bool isEmpty, const char* message); // 0x45ba10
     static void RemovePickUp(int handle);                                         // 0x45ba60
     static void RemovePickUpsInArea(float minX, float maxX, float minY, float maxY, float minZ, float maxZ); // 0x45b480
     static void Update();                                                         // 0x45d540

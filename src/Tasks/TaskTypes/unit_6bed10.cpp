@@ -1321,7 +1321,7 @@ void CTaskSimpleShakeFist::Func_6c1240(CPed* param_2) {
     piVar2->flags = piVar2->flags | 8;
     puVar1 = &this->m_anim->flags;
     *puVar1 = *puVar1 | 4;
-    this->m_anim->SetDeleteCallback(Func_6bee00, (CTaskSimple*)(intptr_t)(intptr_t)param_1);
+    this->m_anim->SetDeleteCallback(Func_6bee00, (CTaskSimple*)(intptr_t)param_1);
     return;
 }
 
@@ -1482,7 +1482,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
 // 0x6c2ce0
 bool CTaskSimpleDuckWhileShotsWhizzing::ProcessPed(CPed* p) {
     if (m_DuckAnim == 0) {
-        CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t)(intptr_t)p->m_rwObject, 0, 0x8d, 4.0f);
+        CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t)p->m_rwObject, 0, 0x8d, 4.0f);
         m_DuckAnim = assoc;
         m_DuckAnim->SetDeleteCallback(Func_6c0880, this);
     }

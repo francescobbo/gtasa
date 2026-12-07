@@ -1994,13 +1994,13 @@ unsigned int CBulkView_41b0e0::Func_41cd40(int param_2) {
 
 // 0x41ce10
 long double Func_41ce10(CVehicle* param_1) {
-    CVehicle* cv = (CVehicle*)(intptr_t)(intptr_t)param_1;
+    CVehicle* cv = (CVehicle*)(intptr_t)param_1;
     return (long double)cv->m_autoPilot.m_nStraightLineDistance;
 }
 
 // 0x41ce30
 long double Func_41ce30(CVehicle* param_1) {
-    CVehicle* cv = (CVehicle*)(intptr_t)(intptr_t)param_1;
+    CVehicle* cv = (CVehicle*)(intptr_t)param_1;
     if ((cv->m_vehicleFlagBytes[0] & 1) != 0) {
         return (long double)50.0f;
     }
@@ -2082,7 +2082,7 @@ void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
 
 // 0x41ce70
 void Func_41ce70(CVehicle* param_1) {
-    CVehicle* cv = (CVehicle*)(intptr_t)(intptr_t)param_1;
+    CVehicle* cv = (CVehicle*)(intptr_t)param_1;
     char cVar1;
     CWanted* w;
 
@@ -2149,7 +2149,7 @@ void CPedIntelligence::Func_41cd70(CTask* param_2, int param_3) {
 
 // 0x41da40
 void Func_41da40(CVehicle* param_1) {
-    CVehicle* cv = (CVehicle*)(intptr_t)(intptr_t)param_1;
+    CVehicle* cv = (CVehicle*)(intptr_t)param_1;
     CWanted* pvVar1;
 
     pvVar1 = FindPlayerWanted((int)(-1));

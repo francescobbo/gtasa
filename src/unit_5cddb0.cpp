@@ -497,7 +497,7 @@ void LoadPickup_5cee20(const char* l) {
         default: return;
     }
     CVector pos = {x, y, z};
-    CPickups::GenerateNewOne(pos, (short)m, 2, 0, 0, false, 0);
+    CPickups::GenerateNewOne(pos, m, 2, 0, 0, false, 0);
 }
 
 // zone line: "name type x1 y1 z1 x2 y2 z2 level text"

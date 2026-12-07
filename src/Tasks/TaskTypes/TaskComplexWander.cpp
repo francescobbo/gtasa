@@ -3485,8 +3485,8 @@ CTask* CTaskComplexGoToPointAnyMeans::ControlSubTask(CPed* p) {
     if (dz * dz + dy * dy + dx * dx <= 2500.0f)
         return sub;
     CEntity* v = (ped->m_intelligence)->m_vehicleScanner.GetClosestVehicleInRange();
-    if (v && (CVehicle*)(intptr_t)(intptr_t)v != m_Vehicle && Func_6776b0((CVehicle*)v, ped)) {
-        m_Vehicle = (CVehicle*)(intptr_t)(intptr_t)v;
+    if (v && (CVehicle*)(intptr_t)v != m_Vehicle && Func_6776b0((CVehicle*)v, ped)) {
+        m_Vehicle = (CVehicle*)(intptr_t)v;
         CTask* t = new CTaskComplexEnterCarAsDriver(m_Vehicle);
         m_Vehicle->RegisterReference((CEntity**)&m_Vehicle);
         return t;

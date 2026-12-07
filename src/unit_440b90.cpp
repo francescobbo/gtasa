@@ -599,7 +599,6 @@ void CEntryExit::RequestAmbientPeds() {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern int g_945cbc;                 // 0x945cbc
 void BranchBulkCall_630f60(CVector v, float f); // 0x630f60 (the vector is copied as three dwords)
 void Func_6343d0(int c, CVector v);   // 0x6343d0

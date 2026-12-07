@@ -154,7 +154,7 @@ RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes) { return RwFrameForAll
 void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
 
 // 0x4cf550
-void Func_4cf550(int a0, CBaseModelInfo* a1) { gModelInfos[a0] = (CBaseModelInfo*)(intptr_t)(intptr_t)a1; }
+void Func_4cf550(int a0, CBaseModelInfo* a1) { gModelInfos[a0] = (CBaseModelInfo*)(intptr_t)a1; }
 
 // 0x4cf590
 CAtomicModelInfo* CAtomicModelInfo::AsAtomicModelInfoPtr() { return this; }
@@ -792,9 +792,9 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
 // 0x4d13b0
 CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(RwObject* clump) {
     if (!m_pHitColModel)
-        CreateHitColModelSkinned((void*)(intptr_t)(intptr_t)clump);
+        CreateHitColModelSkinned((void*)(intptr_t)clump);
     CColData* data = m_pHitColModel->m_pColData;
-    void* h = GetAnimHierarchyFromSkinClump((void*)(intptr_t)(intptr_t)clump);
+    void* h = GetAnimHierarchyFromSkinClump((void*)(intptr_t)clump);
     for (int i = 0; i < 12; i++) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};

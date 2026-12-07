@@ -883,7 +883,7 @@ CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle* veh, int a, i
     field_54 = -1;
     field_60 = c;
     if (veh)
-        ((CEntity*)(intptr_t)(intptr_t)veh)->RegisterReference((CEntity**)&veh); // sic: registers the argument, not field_10
+        ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)&veh); // sic: registers the argument, not field_10
 }
 
 // 0x642040

@@ -378,7 +378,6 @@ extern double g_8a1dd0; // 0x8a1dd0 kept as a named constant: a literal changes 
 extern double g_8a1f20; // 0x8a1f20 kept as a named constant: a literal changes the code here
 float g_93f564[12] = {0.0f, 1.0f, 1.0f, -1.0f, -1.0f, -1.0f, 0.6f, 0.6f, 0.6f, 0.6f}; // 0x93f564 12 entries: 0x93f564..0x93f594 is the table (the next object of ours starts at 0x93f594, 48 bytes on); the swim code reads it at byte offsets 0 and +12 from 0x93f564, indexes up to g_bfc510 + 8 (g_bfc510 1..3)
 CEntity* gIgnoredEntity; // 0xc100b0 the entity the line tests skip
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern char g_ccef35;          // 0xccef35
 extern char g_ccef36;          // 0xccef36
@@ -14132,12 +14131,12 @@ LAB_00525971:
         local_20 = local_38;
         local_18 = local_34;
         ((CCam*)(intptr_t)(this))->GetVectorsReadyForRW();
-        cVar8 = ((CVehicle*)(intptr_t)(((intptr_t)iVar14->m_pVehicle)))->CanPedLeanOut((CPed*)(intptr_t)(intptr_t)iVar14);
+        cVar8 = ((CVehicle*)(intptr_t)(((intptr_t)iVar14->m_pVehicle)))->CanPedLeanOut((CPed*)(intptr_t)iVar14);
         if (cVar8 == '\0') {
             iVar14->m_weapons[iVar14->m_currentWeaponSlot].Update(iVar14);
         }
         sVar9 = ((CPad*)(intptr_t)((intptr_t)local_5c))->Func_5509a0();
-        if ((((sVar9 != 0) && (cVar8 = ((CVehicle*)(intptr_t)(((intptr_t)iVar14->m_pVehicle)))->CanPedLeanOut((CPed*)(intptr_t)(intptr_t)iVar14), cVar8 == '\0')) &&
+        if ((((sVar9 != 0) && (cVar8 = ((CVehicle*)(intptr_t)(((intptr_t)iVar14->m_pVehicle)))->CanPedLeanOut((CPed*)(intptr_t)iVar14), cVar8 == '\0')) &&
              (cVar8 = iVar14->m_weapons[iVar14->m_currentWeaponSlot].Func_76dcb0(), cVar8 == '\0')) &&
             (iVar14->m_weapons[iVar14->m_currentWeaponSlot].state == 0)) {
             if (pTarget == 0) {
@@ -14201,7 +14200,7 @@ LAB_00525971:
             local_8 = 0;
             uVar7 = ((CPed*)(intptr_t)((intptr_t)iVar14))->GetCurrentWeaponSkill();
             GetWeaponInfo_7771e0(uVar4, uVar7);
-            ((CTaskSimpleGangDriveBy*)(intptr_t)((evt_641740)))->Func_648900((CPed*)(intptr_t)(intptr_t)iVar14);
+            ((CTaskSimpleGangDriveBy*)(intptr_t)((evt_641740)))->Func_648900((CPed*)(intptr_t)iVar14);
             Func_517000(&gCamera, gDraft__DAT_0093f460);
             local_8 = 0xffffffff;
             ((CTaskSimpleGangDriveBy*)evt_641740)->~CTaskSimpleGangDriveBy(); // 0x641820
@@ -15098,7 +15097,7 @@ LAB_00529602:
                 return 0;
             }
         }
-        ((CCam*)(intptr_t)(intptr_t)local_8c)->Finalise_DW_CineyCams((float*)&savedSrc.x, (float*)&entPos.x, 0.0f, 70.0f, 0.3f, 0.0f);
+        ((CCam*)(intptr_t)local_8c)->Finalise_DW_CineyCams((float*)&savedSrc.x, (float*)&entPos.x, 0.0f, 70.0f, 0.3f, 0.0f);
         return 1;
     }
     gDraft_DAT_00bfc0a6 = 1;
@@ -18474,7 +18473,7 @@ LAB_005306ba:
         CVector* pos;
         if (((gPlayerInfos[0].m_ped->m_nPedFlags & 0x100) != 0) &&
             (iVar9 = (CPlayerPed*)gPlayerInfos[0].m_ped->m_pVehicle, iVar9 != 0)) {
-            this->m_pCamTargetEntity = (CEntity*)(intptr_t)(intptr_t)iVar9;
+            this->m_pCamTargetEntity = (CEntity*)(intptr_t)iVar9;
             if (((intptr_t)iVar9->m_matrix) == 0) {
                 pos = iVar9->m_placement.GetPos();
             } else {
@@ -18497,7 +18496,7 @@ LAB_005306ba:
     if (g_9146a8 == 1) {
         if (((gPlayerInfos[1].m_ped->m_nPedFlags & 0x100) != 0) &&
             (iVar9 = (CPlayerPed*)gPlayerInfos[1].m_ped->m_pVehicle, iVar9 != 0)) {
-            this->m_pCamTargetEntity = (CEntity*)(intptr_t)(intptr_t)iVar9;
+            this->m_pCamTargetEntity = (CEntity*)(intptr_t)iVar9;
             CVector* pos;
             if (((intptr_t)iVar9->m_matrix) == 0) {
                 pos = iVar9->m_placement.GetPos();

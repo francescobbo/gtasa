@@ -1687,11 +1687,11 @@ void CDecisionMakers::Remove(int i) {
 void CPedIntelligence::FlushIntelligence() {
     GetTaskManager()->Flush();
     CTask* zero = 0;
-    GetEventHandler()->m_PhysicalResponseTask = (CTask*)(intptr_t)(intptr_t)zero;
-    GetEventHandler()->m_EventResponseTask = (CTask*)(intptr_t)(intptr_t)zero;
-    GetEventHandler()->m_AttackTask = (CTask*)(intptr_t)(intptr_t)zero;
-    GetEventHandler()->m_SayTask = (CTask*)(intptr_t)(intptr_t)zero;
-    GetEventHandler()->m_PartialAnimTask = (CTask*)(intptr_t)(intptr_t)zero;
+    GetEventHandler()->m_PhysicalResponseTask = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_EventResponseTask = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_AttackTask = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_SayTask = (CTask*)(intptr_t)zero;
+    GetEventHandler()->m_PartialAnimTask = (CTask*)(intptr_t)zero;
     GetEventHandler()->history.Flush();
     GetEventGroup()->Flush(((intptr_t)zero));
     m_vehicleScanner.Clear();

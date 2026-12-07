@@ -63,6 +63,7 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 #include "Common.h"
+#include "Placer_6196d0.h"
 #include "CarCounts.h"                                                                                                                    // 0x9e0bd4
 int gPedTypeCounts_c9bf78[21]; // 0xc9bf78 live peds per category (indexed by ped type)
 extern char gCheatActive[0x5c]; // 0x9e0c58
@@ -785,10 +786,10 @@ bool Func_62f140(int model) {
     return t == 0x26 || t == 0x27;
 }
 
-char __stdcall Func_6196d0(int a0, int a1, CVector* a2, int type); // 0x6196d0
 // 0x62f1c0
 char Func_62f1c0(int a0, int a1, CVector* a2) {
-    return Func_6196d0(a0, a1, a2, 5);
+    CPlacer_6196d0 placer;
+    return placer.Func_6196d0(a0, a1, a2, 5);
 }
 
 // requests the models (peds) a special vehicle needs
@@ -1917,7 +1918,8 @@ void Func_6319b0(CVector* param_1) {
     unsigned type = (unsigned)((CPedModelInfo*)gModelInfos[slot])->m_nPedType;
     float rr = (float)((DraftCall_00853e0c() & 0xffff) * 0.000030517578125);
     int r = (int)((float)(g_8b734c_62d - base) * rr);
-    Func_6196d0((int)type, r + base, param_1, 2);
+    CPlacer_6196d0 placer;
+    placer.Func_6196d0((int)type, r + base, param_1, 2);
 }
 
 // the distance from pos to the nearest ped of the type (1e7 for none)
@@ -2024,7 +2026,6 @@ float Func_6321b0(int type, CVector pos);                                       
 bool Func_62ee90(CVector* p);                                                                                                               // 0x62ee90
 int Func_654450();                                                                                                                          // 0x654450
 CPed* AddPed(int type, int model, CVector* pos, bool b);                                                                                    // 0x6301e0 creates a ped
-char __stdcall Func_6196d0(int a0, int a1, CVector* a2, int type);                                                                          // 0x6196d0 a gang group (type 5)
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                               // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                       // 0x582a50 ground z
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
@@ -2168,7 +2169,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     }
     gPaths.AddLaneOffset(nodeA, nodeB, (short)rand(), &pos.x, &pos.y);
     if ((unsigned)(type - 7) <= 9) {
-        Func_6196d0(type, count, &pos, 5);
+        CPlacer_6196d0 placer;
+        placer.Func_6196d0(type, count, &pos, 5);
         return underBudget;
     }
     if (model1 >= 0 && model2 >= 0) {

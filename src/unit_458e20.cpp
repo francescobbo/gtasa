@@ -354,82 +354,87 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char flare, char reflection, char checkObstacles, char unk, float angle, char longDistance,
                     float nearClip, char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 
+// CPlaceable::GetPosition (0x404b30) as the original inlines it (too many uses for the inliner's budget in DoPickUpEffects)
 // 0x459c10
 void CPickups::DoPickUpEffects(CEntity* object) {
-    CEntity* entity = object;
-    CObject* data = (CObject*)object;
     CPickup* pickup = CPickups::FindPickUpForThisObject(object);
-    int model = entity->m_modelIndex;
+    int model = object->m_modelIndex;
     if (model == gModelId_93fe60) {
         if (gCamera.m_cams[gActiveCam].GetMode() == 0x2e)
-            data->m_objectFlags &= ~0x2000000u;
+            ((CObject*)object)->m_objectFlagBits.bit25 = 0;
         else {
-            data->m_objectFlags |= 0x2000000;
+            ((CObject*)object)->m_objectFlagBits.bit25 = 1;
             if (gClockHours < 5 || PickupSpecialCoronaZone()) {
                 float random = (float)((rand() & 0xffff) * 0.000030517578125);
                 int red = 100 - (int)(random * -50.0);
-                unsigned char colour = (unsigned char)(int)(red * (double)0.7f);
                 float phase = (float)((gTimeMs & 0x1fff) * 0.0007666015881113708);
                 float size = (float)((sinf(phase) + (double)1.7f) * (double)3.7f);
-                RegisterCorona((uintptr_t)&object + 1, 0, (unsigned char)red, colour, colour,
-                               255, entity->GetPosition(), size, 100.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+                unsigned char colour = (unsigned char)(int)(red * (double)0.7f);
+                RegisterCorona((uintptr_t)&colour + 1, 0, (unsigned char)red, colour, colour,
+                               255, PLACEABLE_POS(object), size, 100.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
             }
         }
     } else {
-        if (pickup->PickUpShouldBeInvisible())
-            data->m_objectFlags |= 0x2000000;
-        else
-            data->m_objectFlags &= ~0x2000000u;
+        ((CObject*)object)->m_objectFlagBits.bit25 = pickup->PickUpShouldBeInvisible();
     }
-    if (data->m_objectFlags & 0x2000000)
+    if (((CObject*)object)->m_objectFlagBits.bit25)
         return;
 
-    short colourIndex = (short)(uintptr_t)(void*)object; // sic: several original model branches keep the input word
-    if (model == gModel_93fe44 || model == gModel_93fe50 || model == gModel_93fe54 ||
-        model == gPickupModel || model == gModel_93fe78)
+    short colourIndex; // sic: several original model branches leave it unset (uninitialised read)
+    if (model == gModel_93fe44)
         colourIndex = 0x2f;
     else if (model == gModel_93fe48)
         colourIndex = 0x30;
+    else if (model == gModelId_93fe58 || model == g_93fe4c || model == gModel_93fe5c) {
+    } else if (model == gModel_93fe50 || model == gModel_93fe54)
+        colourIndex = 0x2f;
+    else if (model == gModelId_93fe70) {
+    } else if (model == gPickupModel)
+        colourIndex = 0x2f;
     else if (model == gPickupModel_93fe68)
         colourIndex = 0x35;
-    else if (model != gModelId_93fe58 && model != g_93fe4c &&
-             model != gModel_93fe5c && model != gModelId_93fe70 &&
-             model != g_93fe6c)
+    else if (model == g_93fe6c) {
+    } else if (model == gModel_93fe78)
+        colourIndex = 0x2f;
+    else
         colourIndex = (short)CPickups::WeaponForModel(model);
 
-    if ((data->m_objectFlags & 0xc) || data->m_pickupAmmo || data->m_wCostValue) {
-        const CVector& camera = *gCamera.GetPosition();
-        const CVector& position = *entity->GetPosition();
-        float x = camera.x - position.x, y = camera.y - position.y;
-        float distance = sqrtf(x * x + y * y);
-        if (distance < 14.0 && ms_NumMessages <= 15) {
-            CVector label = position;
-            label.z = (float)(label.z + (double)0.7f);
+    if ((((CObject*)object)->m_objectFlags & 0xc) || ((CObject*)object)->m_pickupAmmo || ((CObject*)object)->m_wCostValue) {
+        float distance = sqrtf((PLACEABLE_POS(&gCamera)->y - PLACEABLE_POS(object)->y) * (PLACEABLE_POS(&gCamera)->y - PLACEABLE_POS(object)->y) +
+                               (PLACEABLE_POS(&gCamera)->x - PLACEABLE_POS(object)->x) * (PLACEABLE_POS(&gCamera)->x - PLACEABLE_POS(object)->x));
+        if (distance < 14.0 && ms_NumMessages < 16) {
+            CVector label;
+            label.x = PLACEABLE_POS(object)->x;
+            label.y = PLACEABLE_POS(object)->y;
+            label.z = (float)(PLACEABLE_POS(object)->z + (double)0.7f);
             CVector screen;
             float width, height;
             if (CalcScreenCoors(&label, &screen, &width, &height, true, true)) {
-                tPickupMessage& entry = ms_Messages[ms_NumMessages];
-                entry.x = screen.x;
-                entry.y = screen.y;
-                entry.Width = width;
-                entry.Height = height;
-                entry.WeaponType = CPickups::WeaponForModel(model);
-                entry.r = gPickupColours_459[colourIndex][0];
-                entry.g = gPickupColours_459[colourIndex][1];
-                entry.b = gPickupColours_459[colourIndex][2];
-                entry.a = (unsigned char)(int)((1.0 - distance / 14.0) * 255.0);
-                entry.Flags = (entry.Flags & ~1) | ((data->m_objectFlags >> 3) & 1);
-                entry.Bonus = data->m_pickupAmmo;
-                entry.Price = data->m_wCostValue * 5;
-                if (model == gModelId_93fe70 || model == gPickupModel) {
-                    unsigned property = CPickups::FindPickUpForThisObject(object)->m_nFlags >> 4 & 7;
-                    entry.Text = gText.Get(CPickups::FindStringForTextIndex(property));
-                } else
-                    entry.Text = 0;
-                if (model == gPickupModel)
-                    entry.Flags |= 2;
+                ms_Messages[ms_NumMessages].x = screen.x;
+                ms_Messages[ms_NumMessages].y = screen.y;
+                ms_Messages[ms_NumMessages].Width = width;
+                ms_Messages[ms_NumMessages].Height = height;
+                ms_Messages[ms_NumMessages].WeaponType = CPickups::WeaponForModel(model);
+                ms_Messages[ms_NumMessages].r = gPickupColours_459[colourIndex][0];
+                ms_Messages[ms_NumMessages].g = gPickupColours_459[colourIndex][1];
+                ms_Messages[ms_NumMessages].b = gPickupColours_459[colourIndex][2];
+                ms_Messages[ms_NumMessages].a = (unsigned char)(int)((1.0 - distance / 14.0) * 255.0);
+                if (((CObject*)object)->m_objectFlags & 8)
+                    ms_Messages[ms_NumMessages].Flags |= 1;
                 else
-                    entry.Flags &= ~2;
+                    ms_Messages[ms_NumMessages].Flags &= ~1;
+                ms_Messages[ms_NumMessages].Bonus = ((CObject*)object)->m_pickupAmmo;
+                ms_Messages[ms_NumMessages].Price = ((CObject*)object)->m_wCostValue * 5;
+                if (model == gPickupModel) {
+                    ms_Messages[ms_NumMessages].Text = gText.Get(CPickups::FindStringForTextIndex(CPickups::FindPickUpForThisObject(object)->m_nFlags >> 4 & 7));
+                    ms_Messages[ms_NumMessages].Flags |= 2;
+                } else {
+                    if (model == gModelId_93fe70)
+                        ms_Messages[ms_NumMessages].Text = gText.Get(CPickups::FindStringForTextIndex(CPickups::FindPickUpForThisObject(object)->m_nFlags >> 4 & 7));
+                    else
+                        ms_Messages[ms_NumMessages].Text = 0;
+                    ms_Messages[ms_NumMessages].Flags &= ~2;
+                }
                 ++ms_NumMessages;
             }
         }
@@ -450,7 +455,7 @@ void CPickups::DoPickUpEffects(CEntity* object) {
     float angle = (float)((gTimeMs & 0x7ff) * 0.003056640736758709);
     float cosine = cosf(angle) * scale;
     float sine = sinf(angle) * scale;
-    CMatrixLink* matrix = entity->GetMatrix();
+    CMatrixLink* matrix = object->GetMatrix();
     matrix->right.x = cosine;
     matrix->right.y = sine;
     matrix->right.z = 0.0f;
@@ -593,7 +598,7 @@ void CPickups::RemoveMissionPickUps() {
 // a new pickup in a free slot (types 0xb / 0xd and forced ones from the top); replaces the oldest
 // type 8, then type 4 / 5 one when full. Returns the handle (reference << 16 | slot) or -1.
 // 0x45b650
-int CPickups::GenerateNewOne(CVector pos, short model, unsigned char type, int ammo,
+int CPickups::GenerateNewOne(CVector pos, int model, unsigned char type, int ammo,
                              short money, bool forced, const char* name) {
     int i;
     if (type == 0xd || type == 0xb || forced) {
@@ -1771,13 +1776,9 @@ void ModifyStringLabelForControlSetting(char* param_1) {
 }
 
 // 0x45ba10
-void CPickups::GenerateNewOne_WeaponType(CVector pos, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, const char* param_8) {
-    CWeaponInfo* pvVar1;
-
-    pvVar1 = GetWeaponInfo_7771e0((int)(param_4), (char)('\x01'));
-    // the original call site passes every argument as a full dword (an int-typed prototype): view GenerateNewOne that way
-    ((int (*)(CVector, int, int, int, int, int, const char*))CPickups::GenerateNewOne)(pos, (int)pvVar1->model, (int)param_5, (int)param_6, 0, (int)param_7, param_8);
-    return;
+void CPickups::GenerateNewOne_WeaponType(CVector pos, int weaponType, unsigned char pickupType, int ammo, bool isEmpty, const char* message) {
+    CWeaponInfo* info = GetWeaponInfo_7771e0(weaponType, 1);
+    GenerateNewOne(pos, info->model, pickupType, ammo, 0, isEmpty, message);
 }
 
 // 0x45d000
@@ -1915,8 +1916,6 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
     } while (&piVar5->m_pObject < &gPickups[620].m_pObject);
     return;
 }
-
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x45dcc0
 // frees every car recording slot still holding data and removes its streaming entry
@@ -2308,7 +2307,7 @@ void CPickups::CreateSomeMoney(CVector pos, int money) {
         pos.z = GroundZ(pos.x, pos.y, pos.z, &found, 0) + 0.5f;
         if (found) {
             int bonus = rand() & 3;
-            CPickups::GenerateNewOne(pos, (short)gPickupModel_93fe24, 8, perPickup + bonus, 0, false, 0);
+            CPickups::GenerateNewOne(pos, gPickupModel_93fe24, 8, perPickup + bonus, 0, false, 0);
         }
     }
 }

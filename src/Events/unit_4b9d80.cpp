@@ -426,7 +426,7 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
         ((CVector*)diff)->Normalise();
         CEntity* ent = Func_442170(this, 10.0f);
         if (ent != 0) {
-            CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)(intptr_t)ent);
+            CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)ent);
             CEventScriptCommand ev(3, task, false);
             pd->GetIntelligence()->GetEventGroup()->Add(&ev, false);
             float* entPos = (ent->m_matrix == 0) ? &ent->m_placement.x : &ent->m_matrix->pos.x;

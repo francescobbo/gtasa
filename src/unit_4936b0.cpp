@@ -229,7 +229,6 @@ CTaskSimpleHandsUp* CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
     return param_1;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44
 
 // 0x493a90

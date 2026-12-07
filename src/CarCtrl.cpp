@@ -1702,7 +1702,7 @@ float GetATanOfXY(float, float); // 0x54cbd0
 
 // 0x424ea0
 void Func_424ea0(CVehicle* param_1) {
-    CPlane* plane = (CPlane*)(intptr_t)(intptr_t)param_1; // the plane goto mission (the dispatcher passes an int)
+    CPlane* plane = (CPlane*)(intptr_t)param_1; // the plane goto mission (the dispatcher passes an int)
     CMatrixLink* iVar1;
     CVector* pfVar2;
     CVector* iVar3;
@@ -1724,7 +1724,7 @@ void Func_424ea0(CVehicle* param_1) {
 
 // 0x424f10
 void Func_424f10(CVehicle* param_1) {
-    CPlane* plane = (CPlane*)(intptr_t)(intptr_t)param_1; // the plane follow mission (the dispatcher passes an int)
+    CPlane* plane = (CPlane*)(intptr_t)param_1; // the plane follow mission (the dispatcher passes an int)
     CEntity* iVar1;
     CMatrixLink* iVar2;
     CMatrixLink* iVar3;

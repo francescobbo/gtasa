@@ -1515,161 +1515,194 @@ bool CVehicle::Func_70f900() {
 
 // 0x70fa00
 void CVehicle::ProcessOpenDoor(CPed* ped, int component, int group, int animation, float progress) {
-    int door = (intptr_t)ped;
+    int door; // sic: only components 8-11 set it
     switch (component) {
-        case 8: door = 3; break;
-        case 9: door = 5; break;
         case 10: door = 2; break;
         case 11: door = 4; break;
+        case 8: door = 3; break;
+        case 9: door = 5; break;
     }
     if (IsDoorMissing(door))
         return;
 
-    float amount;
-    int sound = 1;
-    int timingIndex;
-    bool closing;
+    // sic: for groups the inner switches do not list, the original reads these uninitialised
+    float start, end, closeStart, closeEnd, amount;
     switch (animation) {
         case 0x163:
         case 0x164:
         case 0x165:
         case 0x166:
-            timingIndex = 0;
-            closing = false;
+            {
+                CVehicleAnimGroup* g = &gVehicleAnimGroups[m_pHandling->m_nAnimGroup];
+                start = g->field_20[0];
+                end = g->field_30[0];
+            }
+            if (progress > start && progress < end) {
+                float duration = end - start;
+                amount = (progress - start) / duration;
+                if (GetDooorAngleOpenRatio(door) < amount)
+                    OpenDoor(ped, component, door, amount, true);
+            } else if (progress > end) {
+                OpenDoor(ped, component, door, 1.0f, true);
+            } else if (progress < start) {
+                OpenDoor(ped, component, door, 0.0f, false);
+            }
             break;
         case 0x16f:
         case 0x170:
         case 0x171:
         case 0x172:
-            timingIndex = 1;
-            closing = true;
-            break;
+            {
+                CVehicleAnimGroup* g = &gVehicleAnimGroups[m_pHandling->m_nAnimGroup];
+                closeStart = g->field_20[1];
+                closeEnd = g->field_30[1];
+            }
+            if (progress > closeStart && progress < closeEnd) {
+                float duration = closeEnd - closeStart;
+                amount = 1.0f - (progress - closeStart) / duration;
+                if (GetDooorAngleOpenRatio(door) > amount)
+                    OpenDoor(ped, component, door, amount, true);
+            } else if (progress > closeEnd) {
+                OpenDoor(ped, component, door, 0.0f, true);
+            } else if (progress < closeStart) {
+                OpenDoor(ped, component, door, 1.0f, true);
+            }
+            return; // not break: only so the shared "progress < closeStart" block is laid out in case 0x17c, as in the original
         case 0x175:
         case 0x176:
         case 0x177:
         case 0x178:
-            timingIndex = 2;
-            closing = false;
+            {
+                CVehicleAnimGroup* g = &gVehicleAnimGroups[m_pHandling->m_nAnimGroup];
+                start = g->field_20[2];
+                end = g->field_30[2];
+            }
+            if (progress > start && progress < end) {
+                float duration = end - start;
+                amount = (progress - start) / duration;
+                if (GetDooorAngleOpenRatio(door) < amount)
+                    OpenDoor(ped, component, door, amount, true);
+            } else if (progress > end) {
+                OpenDoor(ped, component, door, 1.0f, true);
+            } else if (progress < start) {
+                OpenDoor(ped, component, door, 0.0f, true);
+            }
+            break;
+        case 0x17a:
+        case 0x17b:
+            if (progress > (double)0.1f && progress < (double)0.4f) {
+                OpenDoor(ped, component, door, (float)((progress - (double)0.1f) / (double)0.3f), true);
+            } else if (progress > (double)0.4f) {
+                OpenDoor(ped, component, door, 1.0f, true);
+            } else if (progress < (double)0.1f) {
+                OpenDoor(ped, component, door, 0.0f, true);
+            }
             break;
         case 0x17c:
         case 0x17d:
         case 0x17e:
         case 0x17f:
-            timingIndex = 3;
-            closing = true;
-            break;
-        default:
-            timingIndex = -1;
-            closing = false;
-            break;
-    }
-
-    if (timingIndex >= 0) {
-        const int handlingGroup = this->m_pHandling->m_nAnimGroup;
-        const float* timing = gVehicleAnimGroups[handlingGroup].field_20; // field_30 follows field_20: [4 + i] is its entry
-        const float begin = timing[timingIndex];
-        const float end = timing[4 + timingIndex];
-        if (begin < progress && progress < end) {
-            const float duration = end - begin;
-            if (closing) {
-                amount = 1.0f - (progress - begin) / duration;
-                if (timingIndex == 1 && !(amount < GetDooorAngleOpenRatio(door)))
-                    return;
-            } else {
-                amount = (progress - begin) / duration;
-                if (!(amount > GetDooorAngleOpenRatio(door)))
-                    return;
+            {
+                CVehicleAnimGroup* g = &gVehicleAnimGroups[m_pHandling->m_nAnimGroup];
+                closeStart = g->field_20[3];
+                closeEnd = g->field_30[3];
             }
-        } else if (progress > end) {
-            amount = closing ? 0.0f : 1.0f;
-        } else if (progress < begin) {
-            amount = closing ? 1.0f : 0.0f;
-            if (timingIndex == 0)
-                sound = 0;
-        } else {
-            return;
-        }
-    } else if (animation >= 0x16c && animation <= 0x16e) {
-        switch (group) {
-            case 88:
-            case 89:
-            case 90:
-            case 103:
-            case 104:
-            case 107:
-            case 108:
-            case 110:
-            case 113:
-                amount = 1.0f;
-                break;
-            default:
-                return;
-        }
-    } else if (animation == 0x17a || animation == 0x17b ||
-               animation == 0x183 || animation == 0x184) {
-        if ((double)0.1f < progress && progress < (double)0.4f)
-            amount = (float)((progress - (double)0.1f) / (double)0.3f);
-        else if (progress > 0.4f)
-            amount = 1.0f;
-        else if (progress < 0.1f)
-            amount = 0.0f;
-        else
-            return;
-    } else if (animation >= 0x180 && animation <= 0x182) {
-        // Unrecognized groups reuse incoming stack words for the original thresholds.
-        CVehicle* vehicleBits = this;
-        float begin = *(float*)&group;
-        float end = *(float*)&component;
-        float closeBegin = *(float*)&animation;
-        float closeEnd = *(float*)&vehicleBits; // the prologue pushes incoming ECX
-        switch (group) {
-            case 88:
-            case 89:
-            case 90:
-            case 102:
-            case 103:
-            case 107:
-            case 108:
-            case 110:
-            case 113:
-                begin = animation == 0x182 ? 0.05f : 0.01f;
-                end = animation == 0x182 ? 0.2f : 0.1f;
-                closeBegin = 0.3f;
-                closeEnd = 0.475f;
-                break;
-        }
-        if (animation == 0x182) {
-            if (begin < progress && progress < closeBegin) {
-                const float duration = end - begin;
-                amount = (progress - begin) / duration;
-                if (!(amount > GetDooorAngleOpenRatio(door)))
-                    return;
-            } else if (closeBegin < progress && progress < closeEnd) {
-                const float duration = closeEnd - closeBegin;
-                amount = 1.0f - (progress - closeBegin) / duration;
-                if (!(amount < GetDooorAngleOpenRatio(door)))
-                    return;
+            if (progress > closeStart && progress < closeEnd) {
+                float duration = closeEnd - closeStart;
+                amount = 1.0f - (progress - closeStart) / duration;
+                OpenDoor(ped, component, door, amount, true);
             } else if (progress > closeEnd) {
-                amount = 0.0f;
-            } else {
-                return;
+                OpenDoor(ped, component, door, 0.0f, true);
+            } else if (progress < closeStart) {
+                OpenDoor(ped, component, door, 1.0f, true);
             }
-        } else if (begin < progress && progress < end) {
-            const float duration = end - begin;
-            amount = (progress - begin) / duration;
-            if (!(amount > GetDooorAngleOpenRatio(door)))
-                return;
-        } else if (progress > end) {
-            amount = 1.0f;
-        } else if (progress < begin) {
-            amount = 0.0f;
-        } else {
-            return;
-        }
-    } else {
-        return;
+            break;
+        case 0x16c:
+        case 0x16d:
+        case 0x16e:
+            switch (group) {
+                case 0x58:
+                case 0x59:
+                case 0x5a:
+                case 0x67:
+                case 0x68:
+                case 0x6b:
+                case 0x6c:
+                case 0x6e:
+                case 0x71:
+                    OpenDoor(ped, component, door, 1.0f, true);
+                    break;
+            }
+            break;
+        case 0x180:
+        case 0x181:
+            switch (group) {
+                case 0x58:
+                case 0x59:
+                case 0x5a:
+                case 0x66:
+                case 0x67:
+                case 0x6b:
+                case 0x6c:
+                case 0x6e:
+                case 0x71:
+                    start = 0.01f;
+                    end = 0.1f;
+                    break;
+            }
+            if (progress > start && progress < end) {
+                float duration = end - start;
+                amount = (progress - start) / duration;
+                if (GetDooorAngleOpenRatio(door) < amount)
+                    OpenDoor(ped, component, door, amount, true);
+            } else if (progress > end) {
+                OpenDoor(ped, component, door, 1.0f, true);
+            } else if (progress < start) {
+                OpenDoor(ped, component, door, 0.0f, true);
+            }
+            break;
+        case 0x182:
+            switch (group) {
+                case 0x58:
+                case 0x59:
+                case 0x5a:
+                case 0x66:
+                case 0x67:
+                case 0x6b:
+                case 0x6c:
+                case 0x6e:
+                case 0x71:
+                    start = 0.05f;
+                    end = 0.2f;
+                    closeStart = 0.3f;
+                    closeEnd = 0.475f;
+                    break;
+            }
+            if (progress < closeStart && start < progress) {
+                float duration = end - start;
+                amount = (progress - start) / duration;
+                if (GetDooorAngleOpenRatio(door) < amount)
+                    OpenDoor(ped, component, door, amount, true);
+            } else if (closeStart < progress && progress < closeEnd) {
+                float duration = closeEnd - closeStart;
+                amount = 1.0f - (progress - closeStart) / duration;
+                if (GetDooorAngleOpenRatio(door) > amount)
+                    OpenDoor(ped, component, door, amount, true);
+            } else if (progress > closeEnd) {
+                OpenDoor(ped, component, door, 0.0f, true);
+            }
+            break;
+        case 0x183:
+        case 0x184:
+            if (progress > (double)0.1f && progress < (double)0.4f) {
+                OpenDoor(ped, component, door, (float)((progress - (double)0.1f) / (double)0.3f), true);
+            } else if (progress > (double)0.4f) {
+                OpenDoor(ped, component, door, 1.0f, true);
+            } else if (progress < (double)0.1f) {
+                OpenDoor(ped, component, door, 0.0f, true);
+            }
+            break;
     }
-    OpenDoor(ped, component, door, amount, sound);
 }
 
 void UpdateCarCount(CVehicle* v, int a); // 0x4257d0
@@ -4381,7 +4414,7 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
     unsigned int uVar9;
     CVector* pfVar10;
 
-    iVar6 = FindPlayerByPedVehicle((CVehicle*)(intptr_t)(intptr_t)param_1);
+    iVar6 = FindPlayerByPedVehicle((CVehicle*)(intptr_t)param_1);
     pvVar7 = CPad::GetPad((int)(iVar6));
     switch (this->m_modelIndex) {
         case 0x1a9:
@@ -7087,8 +7120,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
             cVar9 = this->m_driver->IsPlayer();
             if (cVar9 == '\0') {
                 {
-                    CDamageCalc calc((CEntity*)(intptr_t)(intptr_t)param_1, gTimeStep, 0x35, 3, false);             // the constructor at 4b4bf0
-                    CEventDamage evd((CEntity*)(intptr_t)(intptr_t)param_1, gTimeMs, 0x35, 3, 0, false, true); // the constructor at 4b5070
+                    CDamageCalc calc((CEntity*)(intptr_t)param_1, gTimeStep, 0x35, 3, false);             // the constructor at 4b4bf0
+                    CEventDamage evd((CEntity*)(intptr_t)param_1, gTimeMs, 0x35, 3, 0, false, true); // the constructor at 4b5070
                     if (!evd.AffectsPed(this->m_driver)) {
                         evd.response.field_a = 1;
                     } else {
@@ -8933,7 +8966,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
         this->m_pObject->m_flags = this->m_pObject->m_flags | 0x4000;
     }
     this->m_nCreatureType = (unsigned char)param_2;
-    this->m_pFollowedCreature = (WaterCreature_c*)(intptr_t)(intptr_t)param_4;
+    this->m_pFollowedCreature = (WaterCreature_c*)(intptr_t)param_4;
     this->m_bShouldBeDeleted = 0;
     if (param_4 == 0) {
         this->m_vecOffsetFromFollowed.z = 0;

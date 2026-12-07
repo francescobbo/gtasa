@@ -23,12 +23,12 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty 
 CTask* CTaskSimpleAbseil::Clone() { return new CTaskSimpleAbseil(); }
 
 // 0x67f980
-void CTaskSimpleGiveCPR::Func_67f980(CAccident* a0) { m_pAccident = (CAccident*)(intptr_t)(intptr_t)a0; }
+void CTaskSimpleGiveCPR::Func_67f980(CAccident* a0) { m_pAccident = (CAccident*)(intptr_t)a0; }
 
 // 0x67faa0
 CTaskSimpleGiveCPR::CTaskSimpleGiveCPR(CAccident* a0) {
     field_8 = field_8 & 253 | 1;
-    m_pAccident = (CAccident*)(intptr_t)(intptr_t)a0;
+    m_pAccident = (CAccident*)(intptr_t)a0;
     m_pAnim = 0;
 }
 
@@ -50,7 +50,7 @@ void Func_67fbd0(CAnimBlendAssociation* a0, void* data) {
 }
 
 // 0x67fd00
-CTaskComplexTreatAccident::CTaskComplexTreatAccident(CAccident* a0) { m_pAccident = (CAccident*)(intptr_t)(intptr_t)a0; }
+CTaskComplexTreatAccident::CTaskComplexTreatAccident(CAccident* a0) { m_pAccident = (CAccident*)(intptr_t)a0; }
 
 // 0x67fd20
 int CTaskComplexTreatAccident::GetTaskType() { return 101; }

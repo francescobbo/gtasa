@@ -17,7 +17,7 @@ static inline CVector* EntityPos(CPlaceable* e) { return e->m_matrix ? &e->m_mat
 
 // 0x63ff80
 CTaskSimpleChoking::CTaskSimpleChoking(CPed* attacker, unsigned char b) {
-    m_Attacker = (CPed*)(intptr_t)(intptr_t)attacker;
+    m_Attacker = (CPed*)(intptr_t)attacker;
     field_c = 0;
     m_IsTeargas = b;
     field_19 = 0;

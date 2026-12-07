@@ -22,9 +22,9 @@ void CloseDoorInAnimFinished_66b4a0(CAnimBlendAssociation* assoc, void* task) {
     CTaskSimpleCarCloseDoorFromInside* t = (CTaskSimpleCarCloseDoorFromInside*)task;
     t->field_8 = 1;
     if (t->field_10) {
-        int group;
-        t->GetAnimIds_66b420(&group, (int*)&task); // sic: the anim id lands in the task parameter's slot, as in the original
-        (t->field_10)->ProcessOpenDoor(0, t->field_14, group, (intptr_t)task, 1.0f);
+        int group, anim;
+        t->GetAnimIds_66b420(&group, &anim);
+        (t->field_10)->ProcessOpenDoor(0, t->field_14, group, anim, 1.0f);
     }
     if (t->field_c) {
         t->field_c->blendDelta = -1000.0f;

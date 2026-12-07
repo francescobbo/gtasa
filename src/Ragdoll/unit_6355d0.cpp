@@ -294,7 +294,7 @@ bool IKChain_c::Func_636130(const char* name, int a2, CPed* a3, int a4, CVector 
     this->m_Blend = 0.0f;
     this->m_EffectorBone = (short)a4;
     this->m_EffectorPos = v1;
-    this->m_Target = (CEntity*)(intptr_t)(intptr_t)a7;
+    this->m_Target = (CEntity*)(intptr_t)a7;
     if (a7)
         (a7)->RegisterReference(&m_Target);
     this->m_OffsetBone = a8;

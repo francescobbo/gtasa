@@ -559,7 +559,7 @@ CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed* a) {
     field_28 = 0x352;
     field_2a = 0;
     field_2c = (field_2c & 0xe2c0) | 0x2c0;
-    field_c = (CPed*)(intptr_t)(intptr_t)a;
+    field_c = (CPed*)(intptr_t)a;
     field_c->RegisterReference((CEntity**)&field_c);
 }
 #pragma auto_inline(on)
@@ -1752,7 +1752,7 @@ CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* p_param_2) {
 CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
     if (this->field_c == 0) return (CTask*)(intptr_t)(0);
-    if ((char)Func_68a4a0((CPed*)(intptr_t)(intptr_t)param_2, this->field_c) == 0) this->field_2c |= 4;
+    if ((char)Func_68a4a0((CPed*)(intptr_t)param_2, this->field_c) == 0) this->field_2c |= 4;
     int id = SlotCall4_688(this->m_pSubTask);
     if (id < 0x2d6) {
         if (id != 0x2d5) {
@@ -1770,7 +1770,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
                 }
             } else {
                 if (id == 700) {
-                    ((CPed*)(intptr_t)(intptr_t)param_2)->Say(0xc5, 0, 1.0f, 0, 0, 0);
+                    ((CPed*)(intptr_t)param_2)->Say(0xc5, 0, 1.0f, 0, 0, 0);
                     CVehicle* obj = this->field_c->m_pVehicle;
                     CMatrixLink* b = obj->m_matrix;
                     float* pu = b == 0 ? &obj->m_placement.x : &b->pos.x;
@@ -1793,7 +1793,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
         return new CTaskComplexTurnToFaceEntityOrCoord(this->field_c, 0.5f, 0.2f);
     }
     if (id != 0x398) return (CTask*)(intptr_t)(0);
-    ((CPed*)(intptr_t)(intptr_t)param_2)->Say(0xc0, 0, 1.0f, 0, 0, 0);
+    ((CPed*)(intptr_t)param_2)->Say(0xc0, 0, 1.0f, 0, 0, 0);
     PrintMessageNow(gText.Get("PROS_04"), 5000, 1, 1);
     return new CTaskSimpleStandStill(5000, 0, 0, 8.0f);
 }
@@ -1822,7 +1822,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     // flags bit 8 follows bit 1 (sic: this is how the original sets it)
     if (F & 2) F |= 0x100;
     else F &= ~0x100;
-    if (!(char)Func_68a4a0((CPed*)(intptr_t)(intptr_t)param_2, ped)) F = (F & 0xfeff) | 4;
+    if (!(char)Func_68a4a0((CPed*)(intptr_t)param_2, ped)) F = (F & 0xfeff) | 4;
 
     float tf = (float)(gTimeStep / 50.0);
     int dt = (int)(tf * 1000.0);
@@ -1833,7 +1833,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             TM = (unsigned short)(TM - dt);
             if ((short)TM <= 0) {
                 SetCJMood(9, 0x1d4c0, -1, -1, -1);
-                ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xb, 0, 1.0f, 0, 0, 0); // ecx = ped in the original
+                ((CPed*)(intptr_t)ped)->Say(0xb, 0, 1.0f, 0, 0, 0); // ecx = ped in the original
                 TM = 0;
             }
             return this->m_pSubTask;
@@ -1846,11 +1846,11 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     if (SlotCall4_688(sub) == 0xcb) {
         if (gPads[0].Func_551c30()) {
             F |= 0x400;
-            if (ped) ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
+            if (ped) ((CPed*)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
             return self->CreateNextSubTask(param_2);
         }
         if (!gPads[0].Func_551c60()) return this->m_pSubTask;
-        if (ped) ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xc3, 0, 1.0f, 0, 0, 0);
+        if (ped) ((CPed*)(intptr_t)ped)->Say(0xc3, 0, 1.0f, 0, 0, 0);
         F |= 4;
         return this->m_pSubTask;
     }
@@ -1982,7 +1982,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     }
     if ((unsigned)(now - this->field_24) <= 0x3e8) return this->m_pSubTask;
     this->field_24 = now;
-    CPlayerInfo* b = ((CPlayerPed*)(intptr_t)(intptr_t)ped)->GetPlayerInfoForThisPlayerPed();
+    CPlayerInfo* b = ((CPlayerPed*)(intptr_t)ped)->GetPlayerInfoForThisPlayerPed();
     if (gCheatActive[90]) {
         b->m_nMoney += 2;
     } else if (b->m_nMoney >= 2) {

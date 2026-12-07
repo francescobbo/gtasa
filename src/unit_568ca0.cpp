@@ -2181,7 +2181,6 @@ char* LoadLine(FILE* f); // 0x547000
 
 float g_94083c = -99.0f; // 0x94083c
 float g_940838 = -99.0f; // 0x940838
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 char Func_594c10();                                                                           // 0x594c10
 extern CText gText;                                                                           // 0x949960
 void SetHelpMessage(const char* text, int, int, int);                                         // 0x594cb0

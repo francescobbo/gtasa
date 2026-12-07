@@ -1133,7 +1133,7 @@ void Func_5b34c0(unsigned int param_1, CAutomobile* param_2, unsigned int param_
     unsigned int uVar1;
     char cVar2;
 
-    CAutomobile* a = (CAutomobile*)(intptr_t)(intptr_t)param_2;
+    CAutomobile* a = (CAutomobile*)(intptr_t)param_2;
     cVar2 = (char)param_3;
     if ((a->m_damageManager.m_nPanelsStatus & 0xf) != (param_1 & 0xf)) {
         a->m_damageManager.m_nPanelsStatus = a->m_damageManager.m_nPanelsStatus & 0xfffffff0 | param_1 & 0xf;

@@ -181,7 +181,7 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
     unsigned char bVar12;
 
     CEntity* tgt = this->m_toTrack;
-    CEntity* ped = (CEntity*)(intptr_t)(intptr_t)param_2;
+    CEntity* ped = (CEntity*)(intptr_t)param_2;
     if (tgt->m_matrix == 0) {
         puVar10 = tgt->m_placement.GetPos();
     } else {

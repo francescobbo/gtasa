@@ -72,7 +72,7 @@ extern float gTimeStep;  // 0xc0fd50
 
 // 0x703db0
 void CTrailer::ProcessControl() {
-    CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
+    CTrailer* param_1 = (CTrailer*)(intptr_t)this;
     float fVar1;
     unsigned char bVar2;
 
@@ -139,7 +139,7 @@ CTrailer::~CTrailer() {}
 // 0x7046e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 bool CTrailer::Vfunc66(int* param_2) {
-    CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
+    CTrailer* param_1 = (CTrailer*)(intptr_t)this;
     float fVar1;
     float fVar2;
     bool bVar3;
@@ -280,7 +280,7 @@ float __CIatan2(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(oth
 
 // 0x704fa0
 bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
-    CEntity* other = (CEntity*)(intptr_t)(intptr_t)a0;
+    CEntity* other = (CEntity*)(intptr_t)a0;
     char flag = (char)a1;
     if (other == 0) return false;
     unsigned char type = m_typeStatus >> 3;

@@ -207,7 +207,7 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
                                                        : (CVector*)&r->entity->m_placement;
                     z = ent->z;
                 }
-                CVector* ref = ((CEntity*)(intptr_t)(intptr_t)param_1)->GetPosition();
+                CVector* ref = ((CEntity*)(intptr_t)param_1)->GetPosition();
                 float dz = ref->z - z;
                 if (dz < 0.0f) dz = -dz;
                 if (dz < 4.0) {
@@ -229,13 +229,13 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     if (bestIdx < 0) return 0;
     CCoverPoint* out = &gCoverPoints[bestIdx];
     CPed** s = &out->m_CoveredPeds[0];
-    if (out->m_CoveredPeds[0] == (CPed*)(intptr_t)(intptr_t)param_1) return out;
+    if (out->m_CoveredPeds[0] == (CPed*)(intptr_t)param_1) return out;
     if (out->m_CoveredPeds[0] == 0) {
-        out->m_CoveredPeds[0] = (CPed*)(intptr_t)(intptr_t)param_1;
-        ((CEntity*)(intptr_t)(intptr_t)param_1)->RegisterReference((CEntity**)(s));
+        out->m_CoveredPeds[0] = (CPed*)(intptr_t)param_1;
+        ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s));
     } else if (out->m_CoveredPeds[1] == 0) {
-        out->m_CoveredPeds[1] = (CPed*)(intptr_t)(intptr_t)param_1;
-        ((CEntity*)(intptr_t)(intptr_t)param_1)->RegisterReference((CEntity**)(s + 1));
+        out->m_CoveredPeds[1] = (CPed*)(intptr_t)param_1;
+        ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s + 1));
     }
     return out;
 }

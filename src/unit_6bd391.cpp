@@ -472,7 +472,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
 
 // The 0x20-byte object of 0x6be720's last two arms: new, then 641bc0(ped's vehicle, 0, 0, 0).
 static void* Tail20_6be(CTaskComplexArrestPed* t) {
-    return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)(intptr_t)t->m_PedToArrest->m_pVehicle, 0, 0, 0);
+    return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)t->m_PedToArrest->m_pVehicle, 0, 0, 0);
 }
 
 // 0x6be720

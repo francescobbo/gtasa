@@ -4783,9 +4783,9 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
                 iVar1->pos.x = local_10;
                 param_2->m_matrix->pos.y = local_c;
             }
-            cVar3 = this->IsEntityEntirelyInside3D((CEntity*)(intptr_t)(intptr_t)param_2, 0.3f);
+            cVar3 = this->IsEntityEntirelyInside3D((CEntity*)(intptr_t)param_2, 0.3f);
             if (cVar3 == '\0') {
-                ((CPlaceable*)(intptr_t)(intptr_t)param_2)->SetPosnV((CVector*)local_28);
+                ((CPlaceable*)(intptr_t)param_2)->SetPosnV((CVector*)local_28);
             }
         }
     }
@@ -4821,7 +4821,7 @@ void Func_44d740(CVehicle* param_1) {
         if ((unsigned char)(g->m_nType - 0x21) < 3) {
             float x0 = g->m_vPosn.x;
             float y0 = g->m_vPosn.y;
-            CVector* p = ((CPlaceable*)(intptr_t)(intptr_t)param_1)->GetPosition();
+            CVector* p = ((CPlaceable*)(intptr_t)param_1)->GetPosition();
             float dx = p->x - x0;
             float dy = p->y - y0;
             float d2 = dx * dx + dy * dy;
@@ -5490,8 +5490,8 @@ CVector* CPathFind::Func_4542d0(CVector* param_2, unsigned int param_3, unsigned
     }
     if (param_6 != 0)
         *param_6 = 1;
-    CPathNode* node1 = (CPathNode*)((char*)(intptr_t)(intptr_t)pf->m_pPathNodes[(param_3 & 0xffff)] + (param_3 >> 16) * sizeof(CPathNode));
-    char* node2 = (char*)(intptr_t)(intptr_t)pf->m_pPathNodes[(param_4 & 0xffff)] + (param_4 >> 16) * 0x1c;
+    CPathNode* node1 = (CPathNode*)((char*)(intptr_t)pf->m_pPathNodes[(param_3 & 0xffff)] + (param_3 >> 16) * sizeof(CPathNode));
+    char* node2 = (char*)(intptr_t)pf->m_pPathNodes[(param_4 & 0xffff)] + (param_4 >> 16) * 0x1c;
     float dx = -(((CPathNode*)node2)->GetPos().x - node1->GetPos().x);
     float dy = ((CPathNode*)node2)->GetPos().y - node1->GetPos().y;
     float ang = (float)atan2(dx, dy);
@@ -5772,8 +5772,8 @@ void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
     float local_20 = param_1->GetColModel()->m_vecMin.y - (float)0.30000001192092896;
     float local_93f578 = param_1->GetColModel()->m_vecMax.x + (float)0.30000001192092896;
     if ((intptr_t)param_1->m_matrix == 0) {
-        ((CPlaceable*)(intptr_t)(intptr_t)param_1)->AllocateMatrix();
-        ((CPlaceable*)(intptr_t)(intptr_t)param_1)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)param_1)->m_matrix);
+        ((CPlaceable*)(intptr_t)param_1)->AllocateMatrix();
+        ((CPlaceable*)(intptr_t)param_1)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)param_1)->m_matrix);
     }
     CMatrix* mat = param_1->m_matrix;
     float local_38 = mat->up.x;
@@ -6228,7 +6228,7 @@ void CPhoneBoothList::Func_4586d0() {
         } else {
             CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x92, 8.0f);
             assoc->flags = assoc->flags & 0xfffb;
-            assoc->SetFinishCallback(Func_458260, (CTaskSimple*)(intptr_t)(intptr_t)iVar8);
+            assoc->SetFinishCallback(Func_458260, (CTaskSimple*)(intptr_t)iVar8);
         }
     }
     CVehicle* iVar9 = FindPlayerVehicle(-1, false);
@@ -6270,16 +6270,16 @@ void CPhoneBoothList::Func_4586d0() {
                             unsigned int uStack_14 = (unsigned int)DraftCall_00853e0c() & 0x3ff;
                             CPlaceable* obj = booth->object;
                             if ((intptr_t)obj->m_matrix == 0) {
-                                ((CPlaceable*)(intptr_t)(intptr_t)obj)->AllocateMatrix();
-                                ((CPlaceable*)(intptr_t)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)obj)->m_matrix);
+                                ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
+                                ((CPlaceable*)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)obj)->m_matrix);
                             }
                             obj->m_matrix->at.z =
                                 (float)uStack_14 / (float)16000.0 + (float)1.0;
                         } else {
                             CPlaceable* obj = booth->object;
                             if ((intptr_t)obj->m_matrix == 0) {
-                                ((CPlaceable*)(intptr_t)(intptr_t)obj)->AllocateMatrix();
-                                ((CPlaceable*)(intptr_t)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)obj)->m_matrix);
+                                ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
+                                ((CPlaceable*)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)obj)->m_matrix);
                             }
                             obj->m_matrix->at.z = 1.0f;
                         }
@@ -6294,7 +6294,7 @@ void CPhoneBoothList::Func_4586d0() {
                             }
                         }
                         booth->object->UpdateRwFrame();
-                        if (bVar6 && (gD44a_9ef5ec == '\0') && (((CPed*)(intptr_t)(intptr_t)iVar8)->IsPedInControl() != '\0')) {
+                        if (bVar6 && (gD44a_9ef5ec == '\0') && (((CPed*)(intptr_t)iVar8)->IsPedInControl() != '\0')) {
                             float fVar4 = local_10 - booth->pos.x;
                             if (fabsf(fVar4) < 1.0f) {
                                 float fVar5 = fVar1 - booth->pos.y;
@@ -6316,8 +6316,8 @@ void CPhoneBoothList::Func_4586d0() {
                                         }
                                         iVar8->m_fCurrentRotation = ang;
                                         iVar8->m_fAimingRotation = ang;
-                                        ((CPlaceable*)(intptr_t)(intptr_t)iVar8)->SetHeading(ang);
-                                        ((CPed*)(intptr_t)(intptr_t)iVar8)->SetPedState(0x13);
+                                        ((CPlaceable*)(intptr_t)iVar8)->SetHeading(ang);
+                                        ((CPed*)(intptr_t)iVar8)->SetPedState(0x13);
                                         CPad* pad = CPad::GetPad(0);
                                         pad->field_10e = pad->field_10e | 0x40;
                                         gCamera.SetWideScreenOn();
@@ -6341,16 +6341,16 @@ void CPhoneBoothList::Func_4586d0() {
                         if (((gTimeMs / 0x758) & 1) == 0) {
                             CPlaceable* obj = booth->object;
                             if ((intptr_t)obj->m_matrix == 0) {
-                                ((CPlaceable*)(intptr_t)(intptr_t)obj)->AllocateMatrix();
-                                ((CPlaceable*)(intptr_t)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)obj)->m_matrix);
+                                ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
+                                ((CPlaceable*)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)obj)->m_matrix);
                             }
                             obj->m_matrix->at.z = 1.0f;
                         } else {
                             unsigned int uStack_14 = (unsigned int)DraftCall_00853e0c() & 0x3ff;
                             CPlaceable* obj = booth->object;
                             if ((intptr_t)obj->m_matrix == 0) {
-                                ((CPlaceable*)(intptr_t)(intptr_t)obj)->AllocateMatrix();
-                                ((CPlaceable*)(intptr_t)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)(intptr_t)obj)->m_matrix);
+                                ((CPlaceable*)(intptr_t)obj)->AllocateMatrix();
+                                ((CPlaceable*)(intptr_t)obj)->m_placement.UpdateMatrix(((CPlaceable*)(intptr_t)obj)->m_matrix);
                             }
                             obj->m_matrix->at.z =
                                 (float)uStack_14 / (float)16000.0 + (float)1.0;

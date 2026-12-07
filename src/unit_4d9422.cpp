@@ -191,7 +191,7 @@ void* GetAnimHierarchy(void* clump) {
 }
 
 // 0x4dd8b0
-void CAnimBlendAssociation::Func_4dd8b0(CAnimBlendNode* a0) { nodes = (CAnimBlendNode*)(intptr_t)(intptr_t)a0; }
+void CAnimBlendAssociation::Func_4dd8b0(CAnimBlendNode* a0) { nodes = (CAnimBlendNode*)(intptr_t)a0; }
 // 0x4dd9a0
 unsigned short CAnimBlendStaticAssociation::Func_4dd9a0(unsigned short a0) {
     flags |= a0;
@@ -2321,7 +2321,6 @@ void FrameUpdateCompressedCB_4dd0a0(CAnimBlendFrameData* frame, void* list) {
 }
 
 static void FrameUpdateRoot3_4dc060(CAnimBlendNode** nodes, CAnimBlendFrameData* frame);
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // the frame update callback (skinned clumps): frames with root motion (flag 8, while 0xbc6118 +0xc
 // is set) go to 0x4dbd20 / 0x4dc060 (flag 0x10); others get the blended rotation and the
 // translation blended with the frame's own position by the moving associations' total blend

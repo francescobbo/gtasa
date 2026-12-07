@@ -663,83 +663,123 @@ CDriveTarget::~CDriveTarget() {}
 CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, CAnimBlendAssociation* assoc) {
     CBike* veh = (CBike*)vehicle;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
-    CVector out;
-    float add = ((char)veh->m_vehicleFlagBytes[1] & 1) && (door == 0xb || door == 9) ? 0.0f
+    CVector o;
+    // the original keeps the seat offset in the scale argument's slot
+    scale = ((char)veh->m_vehicleFlagBytes[1] & 1) && (door == 0xb || door == 9) ? 0.0f
                                                                         : veh->m_pHandling->m_fSeatOffsetDistance * scale;
     int index;
     if (!assoc)
         index = 0;
     else {
-        short id = assoc->animId;
-        if (id == 0x6c || id == 0x6d || (id >= 0x175 && id <= 0x178) || (id >= 0x17c && id <= 0x17f) || id == 0x183 || id == 0x184)
-            index = 3;
-        else if ((id >= 0x15f && id <= 0x174) || id == 0x185 || id == 0x186)
-            index = 0;
-        else if (id == 0x17a || id == 0x17b)
-            index = 5;
-        else
-            index = (intptr_t)&out; // sic: uninitialised in the original (its register holds the result pointer)
+        switch (assoc->animId) {
+            case 0x6c: case 0x6d:
+            case 0x175: case 0x176: case 0x177: case 0x178:
+            case 0x17c: case 0x17d: case 0x17e: case 0x17f:
+            case 0x183: case 0x184:
+                index = 3;
+                break;
+            case 0x15f: case 0x160: case 0x161: case 0x162: case 0x163: case 0x164: case 0x165: case 0x166:
+            case 0x167: case 0x168: case 0x169: case 0x16a: case 0x16b: case 0x16c: case 0x16d: case 0x16e:
+            case 0x16f: case 0x170: case 0x171: case 0x172: case 0x173: case 0x174:
+            case 0x185: case 0x186:
+                index = 0;
+                break;
+            case 0x17a: case 0x17b:
+                index = 5;
+                break;
+        } // sic: other ids leave index uninitialised
     }
-    if (index == 0 || index == 3) {
-        if (door == 10 || door == 8)
+    switch (index) {
+        case 0:
+        case 3:
+            if (door == 10 || door == 8)
+                index = 0;
+            else if (door == 0xb || door == 9)
+                index = 1;
+            else if (door == 0x12)
+                index = 2;
+            break;
+        case 5:
             index = 0;
-        else if (door == 0xb || door == 9)
-            index = 1;
-        else if (door == 0x12)
-            index = 2;
-    } else if (index == 5)
-        index = 0;
-    unsigned char g = veh->m_pHandling->m_nAnimGroup;
+            break;
+    }
     CVector e;
-    if (assoc && (assoc->animId == 0x185 || assoc->animId == 0x186) && ((gVehicleAnimGroups[g].flags >> 5) & 1)) {
-        CVector a = gVehicleAnimGroups[g].GetEntryPoint_71e460(index);
-        float k = 1.0f - assoc->blendAmount;
+    if (assoc && (assoc->animId == 0x185 || assoc->animId == 0x186) && Func_674cd0(veh->m_pHandling->m_nAnimGroup)) {
+        CVector a = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetEntryPoint_71e460(index);
+        float f = 1.0f - assoc->blendAmount;
+        CVector ak;
+        ak.x = a.x * f;
+        ak.y = a.y * f;
+        ak.z = a.z * f;
         CVector b = gVehicleAnimGroups[0].GetEntryPoint_71e460(index); // sic: group 0
-        float t = assoc->blendAmount;
-        e.x = b.x * t + a.x * k;
-        e.y = b.y * t + a.y * k;
-        e.z = b.z * t + a.z * k;
+        f = assoc->blendAmount;
+        e.x = b.x * f;
+        e.y = b.y * f;
+        e.z = b.z * f;
+        CVector sum;
+        sum.x = e.x + ak.x;
+        sum.y = e.y + ak.y;
+        sum.z = e.z + ak.z;
+        e = sum;
     } else
-        e = gVehicleAnimGroups[g].GetEntryPoint_71e460(index);
-    CVector* seats = mi->m_pVehicleStruct->m_avDummyPos;
-    CVector* front = mi->m_nVehicleType != 5 ? seats + 4 : seats;
+        e = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].GetEntryPoint_71e460(index);
     CVector seat;
     switch (door) {
-        case 8:
+        case 8: {
+            CVector* front = mi->m_nVehicleType != 5 ? mi->m_pVehicleStruct->m_avDummyPos + 4 : mi->m_pVehicleStruct->m_avDummyPos;
             seat = *front;
-            seat.x = seat.x + add;
+            seat.x = seat.x + scale;
             e.x = -e.x;
+            o.x = seat.x - e.x;
+            o.y = seat.y - e.y;
+            o.z = seat.z - e.z;
             break;
+        }
         case 9:
-            seat = seats[5];
-            seat.x = seat.x + add;
+            seat = mi->m_pVehicleStruct->m_avDummyPos[5];
+            seat.x = seat.x + scale;
             e.x = -e.x;
+            o.x = seat.x - e.x;
+            o.y = seat.y - e.y;
+            o.z = seat.z - e.z;
             break;
-        case 10:
+        case 10: {
+            CVector* front = mi->m_nVehicleType != 5 ? mi->m_pVehicleStruct->m_avDummyPos + 4 : mi->m_pVehicleStruct->m_avDummyPos;
             seat = *front;
-            seat.x = -(seat.x + add);
+            scale = seat.x + scale;
+            seat.x = -scale;
+            o.x = seat.x - e.x;
+            o.y = seat.y - e.y;
+            o.z = seat.z - e.z;
             break;
+        }
         case 0xb:
-            seat = seats[5];
-            seat.x = -(seat.x + add);
+            seat = mi->m_pVehicleStruct->m_avDummyPos[5];
+            scale = seat.x + scale;
+            seat.x = -scale;
+            o.x = seat.x - e.x;
+            o.y = seat.y - e.y;
+            o.z = seat.z - e.z;
             break;
-        case 0x12:
+        case 0x12: {
+            CVector* front = mi->m_nVehicleType != 5 ? mi->m_pVehicleStruct->m_avDummyPos + 4 : mi->m_pVehicleStruct->m_avDummyPos;
             seat = *front;
+            o.x = e.x + seat.x;
+            o.y = seat.y + e.y;
+            o.z = seat.z + e.z;
             break;
-        default:
+        }
+        default: {
+            CVector* front = mi->m_nVehicleType != 5 ? mi->m_pVehicleStruct->m_avDummyPos + 4 : mi->m_pVehicleStruct->m_avDummyPos;
             seat = *front;
             e.x = e.y = e.z = 0.0f;
+            o.x = seat.x - e.x;
+            o.y = seat.y - e.y;
+            o.z = seat.z - e.z;
             break;
+        }
     }
-    if (door == 0x12) {
-        out.x = e.x + seat.x;
-        out.y = seat.y + e.y;
-        out.z = seat.z + e.z;
-    } else {
-        out.x = seat.x - e.x;
-        out.y = seat.y - e.y;
-        out.z = seat.z - e.z;
-    }
+    CVector out = o;
     if (vehicle->m_nVehicleType == 9 && door != 0x12) {
         out = veh->GetCorrectedWorldDoorPosition(e, seat);
         CVector* vp = PosOf_6749((CPlaceable*)veh);
@@ -1492,8 +1532,8 @@ void Func_675d50(CEntity* param_1, CEntity* param_2) {
     try {
         CPed* driver;
 
-        driver = ((CVehicle*)(intptr_t)(intptr_t)param_1)->m_driver;
-        CEventDraggedOutCar ev((CEntity*)(intptr_t)(intptr_t)param_1, (CEntity*)(intptr_t)(intptr_t)param_2, true);
+        driver = ((CVehicle*)(intptr_t)param_1)->m_driver;
+        CEventDraggedOutCar ev((CEntity*)(intptr_t)param_1, (CEntity*)(intptr_t)param_2, true);
         driver->GetIntelligence()->GetEventGroup()->Add(&ev, false);
         return;
     } catch (...) {

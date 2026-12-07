@@ -239,6 +239,21 @@ pattern was proven.
 - **Branch layout:** `if (ok) {...} else {...}` vs early return changes block order; nested
   success-ifs merge all failure returns into one block (`0x512720`, `0x512870`).
 - Equivalent `if`/ternary/early-return spellings can each give different layouts – script variants.
+- **A jump table that lands inside another case's code is the compiler sharing identical tails, not a
+  shared source block.** `CVehicle::ProcessOpenDoor` (`0x70fa00`, 14% -> MATCH): each case was written out
+  in full (load the two timings, test, compute, call), and cases that end in the same instructions jump
+  into one copy. A draft that factors the cases into one block after the switch gets the wrong shape.
+  Which copy survives is layout: `return` instead of `break` at the end of one case moved the shared
+  block into the later case, as in the original.
+- **A local that one path never sets reads whatever stack slot the compiler gave it.** `mov edi,[ebp+8]`
+  on the default path of `switch (component)` was not `door = (int)ped`: it was `int door;` with no default,
+  stored in the dead slot of the first argument. The same holds for floats set only for some groups of an
+  inner switch (`float start, end;`). Write the uninitialised local and mark it `// sic`.
+- **Cases that store their values in different slots use different locals.** The opening cases kept
+  start / end in `[ebp+0x10]` / `[ebp+0xc]`, the closing ones in `[ebp+0x14]` / `[ebp-0x4]`: two pairs of
+  locals (`start, end` and `closeStart, closeEnd`), shared across cases, took the slot score to 100%.
+- **`fstp [mem]; fdiv [mem]` is a float divisor:** `float duration = end - start; x / duration;`.
+  The divisor written inline divides at full precision (`fdivp`).
 
 ## Statement order and locals
 

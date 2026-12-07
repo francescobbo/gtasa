@@ -172,7 +172,7 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                     }
                 }
                 if (grp->pos.z - grp->height < param_1->groundZ) {
-                    ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b48c0(grp, dt, &param_1->normal, param_1->groundZ);
+                    ((CBreakObject*)(intptr_t)param_1)->Func_5b48c0(grp, dt, &param_1->normal, param_1->groundZ);
                 }
             }
             int* piVar2 = &grp->life;
@@ -186,7 +186,7 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
             pfVar9 = pfVar10;
         } while (idx < count);
     }
-    if (allDead) ((CBreakObject*)(intptr_t)(intptr_t)param_1)->Func_5b4850();
+    if (allDead) ((CBreakObject*)(intptr_t)param_1)->Func_5b4850();
     param_1->frames += 1;
 }
 

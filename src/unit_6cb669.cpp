@@ -672,7 +672,6 @@ bool CData::Load(unsigned size, FILE* f, int* offset, int skipRead) {
 // 0x6cd030
 void CMissionTextOffsets::Load(unsigned size, FILE* f, int* offset, int unused) {
     unsigned n = size / 12;
-    int* cnt = offset;
     for (unsigned short i = 0; i < n; i++) {
         Entry* e = &m_offsets[i];
         char* name = e->name;
@@ -681,16 +680,16 @@ void CMissionTextOffsets::Load(unsigned size, FILE* f, int* offset, int unused) 
             unsigned char b;
             FileRead(f, &b, 1);
             *name++ = b;
-            (*cnt)++;
+            (*offset)++;
         } while (--k);
-        // the 4 offset bytes are read into the offset parameter's own slot (sic)
-        char* p = (char*)&offset;
+        int value;
+        char* p = (char*)&value;
         int m = 4;
         do {
             FileRead(f, p++, 1);
-            (*cnt)++;
+            (*offset)++;
         } while (--m);
-        e->offset = (intptr_t)offset;
+        e->offset = value;
     }
     m_size = (unsigned short)n;
 }

@@ -159,7 +159,7 @@ extern struct RxPipeline* g_c8fb80; // 0xc8fb80
 void Func_5f1890() { Func_5f4440(); }
 
 // 0x5f18a0
-void Func_5f18a0(RpAtomic* a0) { SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)(intptr_t)a0); }
+void Func_5f18a0(RpAtomic* a0) { SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)a0); }
 
 // 0x5f18b0
 // returns whatever the callee left in eax (the original has no return of its own)
@@ -175,12 +175,12 @@ int SetVehicleAtomicRender(int a0) {
 
 // 0x5f18f0
 RpAtomic* SetupMatFxAtomic(RpAtomic* a0) {
-    SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)(intptr_t)a0);
+    SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)a0);
     return a0;
 }
 
 // 0x5f1910
-int IsMatFxAtomic(RpAtomic* a0) { return GetPipelineId((RpAtomic*)(intptr_t)(intptr_t)a0) == 0x53f2009a; }
+int IsMatFxAtomic(RpAtomic* a0) { return GetPipelineId((RpAtomic*)(intptr_t)a0) == 0x53f2009a; }
 
 // 0x5f1930
 void Func_5f1930(float a0) { g_944004 = a0; }
@@ -1579,7 +1579,7 @@ void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex) {
             e = &gDefaultEnvMat_5f4;
         }
     } else
-        e->Texture = (RwTexture*)(intptr_t)(intptr_t)tex;
+        e->Texture = (RwTexture*)(intptr_t)tex;
     if (e->Texture)
         e->Texture->filterAddressing = (e->Texture->filterAddressing & 0xffff0000) | 0x1102; // low 16 bits only, as the short store
 }

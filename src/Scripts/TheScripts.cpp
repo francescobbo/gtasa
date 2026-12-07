@@ -932,7 +932,7 @@ extern CAudioEngine AudioEngine;                       // 0x93c998
 int Func_5701b0();                                    // 0x5701b0
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 float FindGroundZFor2DCoord(float x, float y);        // 0x5829f0
-int GenerateNewPickup_47b(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+int GenerateNewPickup_47b(float px, float py, float pz, int model, unsigned char type, int ammo, short money,
                           bool forced, const char* name); // 0x45b650
 void Func_59f150_90e(unsigned char a, unsigned char b);   // 0x59f150
 void UpdateMoneyPerDay(int a, unsigned short b);            // 0x459ae0
@@ -3649,7 +3649,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a5
 extern unsigned short gScriptRectIndex;                               // 0xabc4cc
 unsigned short gScriptTextIndex; // 0xabc4d8
 float FindGroundZFor2DCoord(float x, float y);                        // 0x5829f0
-int GenerateNewPickup_la(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+int GenerateNewPickup_la(float px, float py, float pz, int model, unsigned char type, int ammo, short money,
                          bool forced, const char* name); // 0x45b650
 void Func_5788f0(int v, char instant);                                            // 0x5788f0
 void Func_578940(char a0);                                                        // 0x578940
@@ -4560,7 +4560,7 @@ void Func_483740(CVector* p0) {
 
 extern tUsedObject gUsedObjects[395];      // 0xabc4e0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+int GenerateNewPickup_492(float px, float py, float pz, int model, unsigned char type, int ammo, short money,
                           bool forced, const char* name);       // 0x45b650
 extern CPlayerInfo gPlayerInfos[2];                             // 0xc100d0
 void RequestModel_408b00(int id, int flags);                    // 0x408b00
@@ -10787,7 +10787,7 @@ void AddToBuildingSwapArray(CEntity* param_1, unsigned int param_2, int param_3)
     unsigned int uVar2;
     unsigned short uVar3;
 
-    if (((CEntity*)(intptr_t)(intptr_t)param_1)->m_IplIndex == '\0') {
+    if (((CEntity*)(intptr_t)param_1)->m_IplIndex == '\0') {
         uVar3 = 0;
         bVar1 = false;
         do {

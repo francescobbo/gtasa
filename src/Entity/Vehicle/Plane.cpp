@@ -1047,7 +1047,7 @@ float g_cb9190 = g_94b428 * 10.0; // 0xcb9190
 
 // 0x6ff950
 void CPlane::Fix() {
-    CPlane* param_1 = (CPlane*)(intptr_t)(intptr_t)this;
+    CPlane* param_1 = (CPlane*)(intptr_t)this;
     (&param_1->m_damageManager)->Reset();
     if ((param_1->m_pHandling->m_nModelFlags & 0x100) != 0) {
         (&param_1->m_damageManager)->SetDoorStatus(2, 4);

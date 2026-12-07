@@ -197,7 +197,7 @@ bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
     int local_28;
     int local_24 = 0;
     char local_11 = '\0';
-    CVehicle* veh = (CVehicle*)(intptr_t)(intptr_t)param_1; // the caller passes a vehicle (0x427520: the law enforcement test)
+    CVehicle* veh = (CVehicle*)(intptr_t)param_1; // the caller passes a vehicle (0x427520: the law enforcement test)
 
     local_ac[0] = -1.5f;
     local_ac[1] = 1.9f;
@@ -410,7 +410,7 @@ LAB_00465da0:
                 } else {
                     uVar5b = ::new (p38) CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
                 }
-                CEventScriptCommand ev(3, (CTask*)(intptr_t)(intptr_t)uVar5b, false);
+                CEventScriptCommand ev(3, (CTask*)(intptr_t)uVar5b, false);
                 obj->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
                 local_30 = local_30 + 0xc;
                 local_2c_i = local_2c_i + 1;

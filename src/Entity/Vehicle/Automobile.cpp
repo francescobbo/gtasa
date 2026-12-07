@@ -6541,7 +6541,7 @@ void CAutomobile::Func_6e28b0() {
 
 // 0x6e2a70
 bool CAutomobile::SetTowLink(CAutomobile* a0, int a1) {
-    CVehicle* towed = (CVehicle*)(intptr_t)(intptr_t)a0;
+    CVehicle* towed = (CVehicle*)(intptr_t)a0;
     CVehicle** pTow = &m_pTowingVehicle;
     char param_3 = (char)a1;
     if (towed == 0) return false;
