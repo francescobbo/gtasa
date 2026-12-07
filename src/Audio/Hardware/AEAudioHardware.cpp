@@ -37,6 +37,7 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "PsGlobal.h"
+#include "utils.h"
 // the DirectSound / EAX interface and property set ids (IIDs in .rdata: 0x8a279c, 0x8a8af4, 0x8a8b04)
 extern const GUID gIID_IDirectSound3DListener = {0x279afa84, 0x4981, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}}; // 0x8a279c
 extern const GUID gEaxContextPropertySet = {0x1d4870ad, 0x0def, 0x43c0, {0xa4, 0x0c, 0x52, 0x36, 0x32, 0x29, 0x63, 0x42}}; // 0x8a8af4
@@ -284,10 +285,8 @@ void CAEAudioHardware::Query3DSoundEffects() {
         if (!m_n3dEffectsQueryResult)
             m_n3dEffectsQueryResult = 2;
     }
-    if (buffer3D)
-        buffer3D->Release();
 release_buf:
-    buffer3D = 0;
+    SAFE_RELEASE(buffer3D);
     if (buf)
         buf->Release();
 }

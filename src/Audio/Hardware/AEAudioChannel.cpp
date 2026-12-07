@@ -11,6 +11,7 @@
 #include <math.h>
 #include "Vector.h"
 #include "AEAudioUtility.h"
+#include "utils.h"
 int gEaxEnvironments[48] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 3}; // 0x91c258
 
 // the GUIDs the channel queries and sets (.rdata 0x8a27fc / 0x8a8b44; the values are the SDK's IID_IKsPropertySet and DSPROPSETID_EAX_SourceProperties)
@@ -48,12 +49,9 @@ int gNumSoundChannelsUsed; // 0xbd6f58
 CAEAudioChannel::~CAEAudioChannel() {
     if (m_pBuffer)
         --gNumSoundChannelsUsed;
-    if (m_pBuffer)
-        m_pBuffer->Release();
-    m_pBuffer = 0;
-    if (m_pDirectSound3DBuffer)
-        m_pDirectSound3DBuffer->Release();
-    m_pDirectSound3DBuffer = 0;
+
+    SAFE_RELEASE(m_pBuffer);
+    SAFE_RELEASE(m_pDirectSound3DBuffer);
 }
 
 // 0x4e1bb0

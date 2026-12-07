@@ -10,6 +10,7 @@
 #include "AEAudioChannel.h"
 #include "AEStreamingDecoder.h"
 #include "AESmoothFadeThread.h"
+#include "utils.h"
 
 // GUIDs in .rdata, read from the exe (the GUID's Data1..Data4 fields in order)
 extern const GUID gGuidAllObjects = {0xaa114de5, 0xc262, 0x4169, {0xa1, 0xc8, 0x23, 0xd6, 0x98, 0xcc, 0x73, 0xb5}};  // 0x8a278c
@@ -350,12 +351,8 @@ CAEStreamingChannel::~CAEStreamingChannel() {
     m_nPlayTime = 0;
     if (m_pBuffer)
         ((IDirectSoundBuffer8*)m_pBuffer)->SetFX(0, 0, 0);
-    if (m_pSilenceBuffer)
-        m_pSilenceBuffer->Release();
-    m_pSilenceBuffer = 0;
-    if (m_pBuffer)
-        m_pBuffer->Release();
-    m_pBuffer = 0;
+    SAFE_RELEASE(m_pSilenceBuffer);
+    SAFE_RELEASE(m_pBuffer);
     if (m_pDecoder) {
         delete m_pDecoder;
         m_pDecoder = 0;

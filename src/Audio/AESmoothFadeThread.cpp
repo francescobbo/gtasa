@@ -1,4 +1,5 @@
 #include "AEAudioUtility.h"
+#include "utils.h"
 #include "AESmoothFadeThread.h"
 // Provisional source split by class ownership; original object boundaries are not established.
 #include <dsound.h>
@@ -167,7 +168,7 @@ void CAESmoothFadeThread::Service() {
             if (f->buffer)
                 f->buffer->Release();
             f->state = 0;
-            f->buffer = 0;
+            f->buffer = 0; // after state, so not SAFE_RELEASE: the original stores state first
         }
     }
 }
@@ -203,7 +204,7 @@ DWORD RunSmoothFadeThread(void* param) { // sic: cdecl (plain ret) passed to Cre
                     if (f->buffer)
                         f->buffer->Release();
                     f->state = 0;
-                    f->buffer = 0;
+                    f->buffer = 0; // after state, so not SAFE_RELEASE: the original stores state first
                 } else {
                     float e = (float)(f->delta / 20.0);
                     float p = (float)pow(10.0, (double)e);
@@ -217,9 +218,7 @@ DWORD RunSmoothFadeThread(void* param) { // sic: cdecl (plain ret) passed to Cre
                 }
             } else if (f->state == 2) {
                 gNumSoundChannelsUsed--;
-                if (f->buffer)
-                    f->buffer->Release();
-                f->buffer = 0;
+                SAFE_RELEASE(f->buffer);
                 f->state = 0;
             }
         }

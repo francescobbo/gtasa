@@ -6,6 +6,7 @@
 #include <string.h>
 #include "AEAudioChannel.h"
 #include "Timer.h"
+#include "utils.h"
 
 // the DirectSound 3D buffer interface id {279AFA86-4981-11CE-A521-0020AF0BE560}
 const GUID gIID_IDirectSound3DBuffer = {0x279afa86, 0x4981, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}}; // 0x8a27ac
@@ -22,12 +23,9 @@ CAEStaticChannel::CAEStaticChannel(IDirectSound8* directSound, short channelId, 
 CAEStaticChannel::~CAEStaticChannel() {
     if (m_pBuffer)
         --gNumSoundChannelsUsed;
-    if (m_pBuffer)
-        m_pBuffer->Release();
-    m_pBuffer = 0;
-    if (m_pDirectSound3DBuffer)
-        m_pDirectSound3DBuffer->Release();
-    m_pDirectSound3DBuffer = 0;
+
+    SAFE_RELEASE(m_pBuffer);
+    SAFE_RELEASE(m_pDirectSound3DBuffer);
 }
 
 // Stage playback at the requested offset; a zero frequency factor keeps it paused.
@@ -49,15 +47,11 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
         return false;
     if (m_pBuffer)
         gNumSoundChannelsUsed--;
-    if (m_pBuffer)
-        m_pBuffer->Release();
-    m_pBuffer = 0;
-    if (m_pDirectSound3DBuffer)
-        m_pDirectSound3DBuffer->Release();
+    SAFE_RELEASE(m_pBuffer);
+    SAFE_RELEASE(m_pDirectSound3DBuffer);
     m_pSampleData = sampleData;
     m_nSoundId = soundId;
     m_nBankSlotId = bankSlotId;
-    m_pDirectSound3DBuffer = 0;
     m_nLoopStartOffset = 0;
     m_nLoopEndOffset = 0;
     m_bLooped = 0;
@@ -104,9 +98,7 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
     void* lockedData;
     DWORD lockedBytes;
     if (m_pBuffer->Lock(0, m_nLengthInBytes, &lockedData, &lockedBytes, 0, 0, DSBLOCK_ENTIREBUFFER) < 0) {
-        if (m_pBuffer)
-            m_pBuffer->Release();
-        m_pBuffer = 0;
+        SAFE_RELEASE(m_pBuffer);
         return false;
     }
     unsigned introLength = m_nLoopStartOffset;
@@ -173,9 +165,7 @@ void CAEStaticChannel::Service() {
         if (!m_bPaused && !(m_nBufferStatus & DSBSTATUS_PLAYING)) {
             if (m_pBuffer)
                 gNumSoundChannelsUsed--;
-            if (m_pBuffer)
-                m_pBuffer->Release();
-            m_pBuffer = 0;
+            SAFE_RELEASE(m_pBuffer);
         }
     } else
         m_nBufferStatus = 0;
@@ -211,12 +201,8 @@ void CAEStaticChannel::Stop() {
     }
     if (m_pBuffer)
         gNumSoundChannelsUsed--;
-    if (m_pBuffer)
-        m_pBuffer->Release();
-    m_pBuffer = 0;
-    if (m_pDirectSound3DBuffer)
-        m_pDirectSound3DBuffer->Release();
-    m_pDirectSound3DBuffer = 0;
+    SAFE_RELEASE(m_pBuffer);
+    SAFE_RELEASE(m_pDirectSound3DBuffer);
     m_bPaused = 0;
 }
 

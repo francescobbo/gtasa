@@ -5,6 +5,7 @@
 #include <wmsdk.h>
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
+#include "utils.h"
 #include "AEWMADecoder.h"
 
 // 0x778660 / 0x778680 (other unit): thin wrappers around malloc / free (second arg unused).
@@ -110,9 +111,7 @@ HRESULT CAEWMADecoder::FindAudioStream(IWMProfile* pProfile) {
             m_nStreamNumber = num;
             break;
         }
-        if (pConfig)
-            pConfig->Release();
-        pConfig = NULL;
+        SAFE_RELEASE(pConfig);
     }
     if (m_nStreamNumber == 0)
         hr = E_INVALIDARG;
@@ -197,9 +196,8 @@ bool CAEWMADecoder::Initialise() {
         if (SUCCEEDED(m_pReader->OpenStream((IStream*)m_dataStream))) {
             if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMProfile, (void**)&pProfile))) {
                 HRESULT hr = FindAudioStream(pProfile);
-                if (pProfile)
-                    pProfile->Release();
-                pProfile = NULL;
+                SAFE_RELEASE(pProfile);
+                
                 if (SUCCEEDED(hr)) {
                     m_pReader->SetStreamsSelected(1, &m_nStreamNumber, &selection);
                     m_pReader->SetReadStreamSamples(m_nStreamNumber, FALSE);
@@ -239,9 +237,7 @@ bool CAEWMADecoder::Initialise() {
                 }
             }
         } else {
-            if (m_pReader)
-                m_pReader->Release();
-            m_pReader = NULL;
+            SAFE_RELEASE(m_pReader);
         }
     }
     m_bInitialised = result;
