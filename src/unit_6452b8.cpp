@@ -42,7 +42,7 @@ CTask* CTaskComplexReactToAttack::CreateNextSubTask(CPed* p0) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_946768; // 0x946768
+float g_946768 = 0.0004f; // 0x946768
 // 0x89bf20 target: ??__Eg_ca4ff0@@YAXXZ
 float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
 
@@ -65,7 +65,7 @@ bool Func_6755e0(void* veh);                                                    
 void Func_687090(CPed* ped, CPed* target);                                                               // 0x687090
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 extern int g_8b89c4;                                                                                     // 0x8b89c4 (20000) the armed kill's stand-still time
-extern int g_94674c;                                                                                     // 0x94674c (2000) the gun control's burst interval (ms)
+int g_94674c = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -887,7 +887,7 @@ static inline float VehicleHeading(CEntity* veh) {
 }
 
 // drive-by helpers (0x648750-0x648fd0), addresses per the original
-extern float g_946750;                     // 0x946750 anim time for SetCurrentTime
+float g_946750 = 0.2667f; // 0x946750 anim time for SetCurrentTime
 void RequestModel_408b00(int id, int flags); // 0x408b00
 void Func_641ba0(void* assoc, void* task); // 0x641ba0 anim-finished callback
 
@@ -1087,7 +1087,7 @@ void CTaskSimpleGangDriveBy::SetupStaticAnimForNPC(CPed* ped) {
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb420
+unsigned short g_946bb0 = 250; // 0x946bb0 the word passed to 0x5fb420
 
 // 0x648900
 // draft: the shot's aim point. Muzzle, target and the vehicle-plane offset are translated from the
@@ -1507,7 +1507,7 @@ void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* pe
 
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
 void Func_642750(void);                                    // 0x642750 callback of the anim finish
-extern float g_9158a8;                                     // 0x9158a8 (a float in the 0x4b4bf0 call)
+float g_9158a8 = 5555.55f; // 0x9158a8 (a float in the 0x4b4bf0 call)
 
 // 0x64a550
 CTask* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(CPed* p) {

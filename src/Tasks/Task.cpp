@@ -1,6 +1,7 @@
 // CTask unit (units.txt row 0x6399c0-0x639d37): out-of-line parts of the task bases
 // (include/Task.h) and the task pool (0xc018c0, 0x80-byte slots).
 #include "Task.h"
+ObjectPool<CTaskPoolSlot>* g_taskPool; // 0xc018c0
 
 // 0x6399c0
 CTask::~CTask() {}

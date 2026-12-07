@@ -32,6 +32,19 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
+unsigned short g_93fda0 = 65535; // 0x93fda0
+unsigned short g_93fda4 = 65535; // 0x93fda4
+unsigned short g_93fda8 = 65535; // 0x93fda8
+unsigned short g_93fdac = 65535; // 0x93fdac
+unsigned short g_93fe20 = 65535; // 0x93fe20
+unsigned short g_93fe28 = 65535; // 0x93fe28
+unsigned short g_93fe2c = 65535; // 0x93fe2c
+unsigned short g_93fe34 = 65535; // 0x93fe34
+unsigned short g_93fec0 = 65535; // 0x93fec0
+unsigned short g_93ff84 = 65535; // 0x93ff84
+unsigned short g_93ff88 = 65535; // 0x93ff88
+unsigned short g_93ffa4 = 65535; // 0x93ffa4
+unsigned short g_93ffc8 = 65535; // 0x93ffc8
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 bool IsGlassModel(void* entity);               // 0x46f6c0
@@ -539,7 +552,7 @@ void CEntity::Process2dEffects() {
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 void* AtomicRemoveAnimFromSkin(void*, void*);                                         // 0x762330
 void RemoveTxdRef_409b50(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
-extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
+int gNumBuildingsWithRw; // 0xbfeb1c
 extern CPtrListDouble gAnimatedBuildings_c100cc;                                      // 0xc100cc
 extern char gCreatingDamaged;                                                         // 0xb12810
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
@@ -918,8 +931,8 @@ bool CEntity::IsOnScreen() {
 
 extern CVector gFrustumNormals_bfcf9c[2];  // 0xbfcf9c (camera; placeholder)
 extern CVector gFrustumNormals2_bfcfcc[2]; // 0xbfcfcc (the second matrix's)
-extern float gFrustumDist_bfcffc[8];       // 0xbfcffc (the second matrix's from +0x10)
-extern int gNumCulled_bfeb20;              // 0xbfeb20
+float gFrustumDist_bfcffc[8]; // 0xbfcffc (the second matrix's from +0x10)
+int gNumCulled_bfeb20; // 0xbfeb20
 // false (and 0xbfeb20 counted) when the col box lies wholly beyond one of the two planes
 // 0x544210
 bool CEntity::GetIsBoundingBoxOnScreen() {
@@ -1037,7 +1050,7 @@ void CEntity::Remove() {
         }
 }
 
-extern float gWind; // 0xd0d040 wind strength
+float gWind; // 0xd0d040 wind strength
 // trees sway in the wind: the frame's at vector gets an x / y lean (a table walk in strong wind,
 // else a sine of time), stronger for model kind 0x1000, plus the local wind sources
 // 0x544b50
@@ -1238,7 +1251,7 @@ void CEntity::UpdateAnim() {
 int Func_846460_545(void* atomic);                                                                     // 0x846460
 void* Func_5426f0_545(void* material, void* data);                                                     // 0x5426f0
 void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline);                                       // 0x5f2dc0
-extern float gNearestTreeDist_9435c0;                                                                  // 0x9435c0
+float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
 void Func_4a4050(void* e);                                                                             // 0x4a4050
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
@@ -1252,7 +1265,7 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
 void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
-extern void* gShadowTex;                                                                                                   // 0xcdb2f4
+void* gShadowTex; // 0xcdb2f4
 // 0xbfcdbc: gAudioCameraMatrix.right (AEAudioGameState.h declares the CMatrix)
 extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
 // the camera's and the entity's positions, inlined in the original at every use
@@ -1441,9 +1454,9 @@ float CEntity::GetDistanceFromCentreOfMassToBase() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_93f6ec; // 0x93f6ec
+float g_93f6ec = 0.0004f; // 0x93f6ec
 // 0x89aa90 target: ??__Eg_bfeb18@@YAXXZ
 float g_bfeb18 = g_93f6ec * 10.0; // 0xbfeb18
-extern float g_93f7c4;            // 0x93f7c4
+float g_93f7c4 = 0.0004f; // 0x93f7c4
 // 0x89aab0 target: ??__Eg_bfeb24@@YAXXZ
 float g_bfeb24 = g_93f7c4 * 10.0; // 0xbfeb24

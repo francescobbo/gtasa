@@ -55,19 +55,38 @@
 #include "C2dEffect.h"
 #include "rw_api.h"
 #include "ShopLayoutEntry.h"
-extern int g_b12638;                     // 0xb12638
-extern int g_b1263c;                      // 0xb1263c
-extern int g_b12640;                      // 0xb12640
-extern int g_b12648;                      // 0xb12648
-extern CIm3DVertex* g_b1264c;             // 0xb1264c the next vertex of gTempVerts (gta-reversed Fx_c::m_pVerts)
+unsigned short g_93fd7c = 65535; // 0x93fd7c
+unsigned short g_93fd84 = 65535; // 0x93fd84
+unsigned short g_93fd90 = 65535; // 0x93fd90
+unsigned short g_93fd94 = 65535; // 0x93fd94
+unsigned short g_93fd98 = 65535; // 0x93fd98
+unsigned short g_93fd9c = 65535; // 0x93fd9c
+char g_b0d058; // 0xb0d058
+int g_b0d05c; // 0xb0d05c
+int g_b12014_4a2; // 0xb12014
+unsigned int g_b12018_4a2; // 0xb12018
+ObjectPool<CStuntJump>* gPool_b120b8; // 0xb120b8
+CStuntJump* gUSJCurrent_b120bc; // 0xb120bc
+char gUSJLanded_b120c1; // 0xb120c1
+int gUSJTimer_b120c4; // 0xb120c4
+int gUSJState_b120c8; // 0xb120c8
+int gUSJCount; // 0xb120cc
+unsigned int gUSJDone_b120d0; // 0xb120d0
+unsigned int gPreRenderCount; // 0xb12588
+int g_b1258c; // 0xb1258c
+int g_b12638; // 0xb12638
+int g_b1263c; // 0xb1263c
+int g_b12640; // 0xb12640
+int g_b12648; // 0xb12648
+CIm3DVertex* g_b1264c; // 0xb1264c the next vertex of gTempVerts (gta-reversed Fx_c::m_pVerts)
 extern const char* gShopTypeNames_9151f0[11]; // 0x9151f0: None, CarMods, ... Property
 unsigned short Func_766a40(void* atomic); // 0x766a40
-extern float g_c0f6e0;                    // 0xc0f6e0
-extern float g_c0f6e4;                    // 0xc0f6e4
-extern float g_c0f6f8;                    // 0xc0f6f8
+float g_c0f6e0; // 0xc0f6e0
+float g_c0f6e4; // 0xc0f6e4
+float g_c0f6f8; // 0xc0f6f8
 extern CFxMemoryPool g_b126fc;            // 0xb126fc (= gFxManager.m_pool)
-extern int g_b0eae4;                      // 0xb0eae4
-extern char g_b120c0;                     // 0xb120c0
+int g_b0eae4; // 0xb0eae4
+char g_b120c0; // 0xb120c0
 
 extern float gWind;    // 0xd0d040 wind strength
 
@@ -529,9 +548,9 @@ void Func_4a1060() {
 // 0x4a1180
 void Func_4a1180(int a0) { g_b0eae4 = a0; }
 
-extern char g_b0eac1_4a2;                 // 0xb0eac1
-extern int gShopItemIds_b0f5d8[0x230];    // 0xb0f5d8
-extern char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
+char g_b0eac1_4a2; // 0xb0eac1
+int gShopItemIds_b0f5d8[0x230]; // 0xb0f5d8
+char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc)
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
@@ -543,8 +562,8 @@ void Func_4a1190() {
     g_b0eac1_4a2 = 1;
 }
 
-extern short g_b0eac4[15];                                         // 0xb0eac4: 15 model slots (-1 = none)
-extern signed char g_b0eaa8[25];                                   // 0xb0eaa8: 25 flags (> 0 = set)
+short g_b0eac4[15]; // 0xb0eac4 15 model slots (-1 = none)
+signed char g_b0eaa8[25]; // 0xb0eaa8 25 flags (> 0 = set)
 void SetModelIsDeletable_40a060(int modelId);                                 // 0x40a060
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                        // 0x40fc00
 void RequestVehicleUpgrade(int id, int flags);                     // 0x409010
@@ -611,14 +630,14 @@ int FileClose(FILE* f);                              // 0x548970
 unsigned HashKeyUpper(const char* s);                // 0x54d090
 int FindWeaponType(const char* name);                // 0x7772a0
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-extern int gNumShopPrices_b11b58;                    // 0xb11b58
-extern signed char gShopItemStats_b0ed18[0x230][4];  // 0xb0ed18: stat, value, stat, value
+int gNumShopPrices_b11b58; // 0xb11b58
+signed char gShopItemStats_b0ed18[0x230][4]; // 0xb0ed18 stat, value, stat, value
 
 // forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
 extern char g_b12020[32];                       // 0xb12020: current shop name
 extern int g_b12038;                            // 0xb12038: count of entries written to g_b11b60
 extern int g_b11b60[];                          // 0xb11b60: result list
-extern unsigned int gNextDraft_b12010;          // 0xb12010
+unsigned int gNextDraft_b12010; // 0xb12010
 extern ShopLayoutEntry g_b0ff38_ent[];            // 0xb0ff38: layout table, 0x18-byte entries (id first, value at +4)
 extern int g_b0fe98[][2];                       // 0xb0fe98: 8-byte entries (id, value)
 extern int g_c10188[];                          // 0xc10188: per-player money, 100 ints per player
@@ -1090,7 +1109,7 @@ void SetupBreakableGlass(CEntity* e) {
 // 0x4a3220
 int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)gPreRenderCount * 100.0); }
 
-extern int gTagMaterialColour_b12590;               // 0xb12590
+int gTagMaterialColour_b12590; // 0xb12590
 void SetAtomicFlags(RpAtomic* atomic, short flags); // 0x766a20
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
 // 0x4a3290
@@ -1133,7 +1152,7 @@ char Func_4a38c0() {
         return 2;
     return phase >= 15384;
 }
-extern char g_9e0c76; // 0x9e0c76
+char g_9e0c76; // 0x9e0c76
 // light state by time (0 off/green, 1, 2), 0 in the special area; same-unit helper of 0x4a3b60
 // 0x4a3790
 char Func_4a3790() {
@@ -1556,7 +1575,7 @@ void CFx::Func_4a5080() {
 }
 
 extern float gTimeStep;             // 0xc0fd50
-extern CFxSystem* gSparkSystem_4a5; // 0xb1260c (prt_spark_2)
+CFxSystem* gSparkSystem_4a5; // 0xb1260c (prt_spark_2)
 
 
 // 0x4a53f0
@@ -1693,9 +1712,9 @@ void CFx::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
 }
 
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
-extern int g_b125d4;                                                      // 0xb125d4 (particle ring index, 0..3)
-extern CFxSystem* gPrtDebris_b125ec;                                      // 0xb125ec (CFx::prt_cardebris)
-extern CFxSystem* gPrtGlass_b12620;                                       // 0xb12620 (CFx::prt_glass)
+int g_b125d4; // 0xb125d4 (particle ring index, 0..3)
+CFxSystem* gPrtDebris_b125ec; // 0xb125ec (CFx::prt_cardebris)
+CFxSystem* gPrtGlass_b12620; // 0xb12620 (CFx::prt_glass)
 
 // 0x4a5de0
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
@@ -1797,7 +1816,7 @@ near_camera:
 }
 
 // Constants of 0x4a6600..0x4a6b30 (values not yet named by evidence).
-extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
+void* g_b1261c; // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 // 0x4b1a90 as the spray calls it: ecx = g_b1261c, eight stack arguments (the 6-argument Func_4b1a90 above is another shape).
 
 // Shared body of 0x4a6600 / 0x4a68a0 / 0x4a6b30: a splash-like spray of three particles at `point`,
@@ -2114,7 +2133,7 @@ void CFx::Func_4a7bb0() {
 // 0x4a7be0
 float Func_4a7be0(float a0) { return sqrt(a0); }
 
-extern void* g_b12644;               // 0xb12644 the raster of the current batch (0: no uvs)
+void* g_b12644; // 0xb12644 the raster of the current batch (0: no uvs)
 typedef int (*RwRenderState_4a7)(int state, void* value);
 // starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
 // 0x4a7cb0
@@ -2234,28 +2253,28 @@ int Func_4a81c0(int a0) { return (intptr_t)g_b126fc.GetMem(a0, 4); }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9151b0; // 0x9151b0
+float g_9151b0 = 0.0004f; // 0x9151b0
 // 0x899840 target: ??__Eg_b0d054@@YAXXZ
 float g_b0d054 = g_9151b0 * 10.0; // 0xb0d054
-extern float g_9151e8;            // 0x9151e8
+float g_9151e8 = 0.0004f; // 0x9151e8
 // 0x899860 target: ??__Eg_b0d060@@YAXXZ
 float g_b0d060 = g_9151e8 * 10.0; // 0xb0d060
-extern float g_915238;            // 0x915238
+float g_915238 = 0.0004f; // 0x915238
 // 0x8998a0 target: ??__Eg_b1203c@@YAXXZ
 float g_b1203c = g_915238 * 10.0; // 0xb1203c
-extern float g_91524c;            // 0x91524c
+float g_91524c = 0.0004f; // 0x91524c
 // 0x8998d0 target: ??__Eg_b120d4@@YAXXZ
 float g_b120d4 = g_91524c * 10.0; // 0xb120d4
-extern float g_915264;            // 0x915264
+float g_915264 = 0.0004f; // 0x915264
 // 0x8998f0 target: ??__Eg_b12594@@YAXXZ
 float g_b12594 = g_915264 * 10.0; // 0xb12594
-extern float g_915280;            // 0x915280
+float g_915280 = 0.0004f; // 0x915280
 // 0x899910 target: ??__Eg_b1259c@@YAXXZ
 float g_b1259c = g_915280 * 10.0; // 0xb1259c
-extern float g_9152a8;            // 0x9152a8
+float g_9152a8 = 0.0004f; // 0x9152a8
 // 0x899930 target: ??__Eg_b125d8@@YAXXZ
 float g_b125d8 = g_9152a8 * 10.0; // 0xb125d8
-extern float g_915838;            // 0x915838
+float g_915838 = 0.0004f; // 0x915838
 // 0x8999f0 target: ??__Eg_b1270c@@YAXXZ
 float g_b1270c = g_915838 * 10.0; // 0xb1270c
 
@@ -2686,7 +2705,7 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
 
 bool BloodOn(); // 0x54d750
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char gBranchAddress_b0eae2;    // 0xb0eae2
+unsigned char gBranchAddress_b0eae2; // 0xb0eae2
 int DraftCall_00853e0c();                   // 0x853e0c
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
 void Func_4a0c50(int);               // 0x4a0c50

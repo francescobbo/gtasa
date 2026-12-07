@@ -24,12 +24,13 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "DataGlobalsC.h"
+int gLastPlaneTime; // 0xcb918c
 
 extern char g_94b3e8;                              // 0x94b3e8 (generation enabled)
-extern int gPlaneState;                            // 0xcb9188 (1: a model is chosen, create when loaded)
-extern int gPlaneModel_cb9184;                     // 0xcb9184
+int gPlaneState; // 0xcb9188 (1: a model is chosen, create when loaded)
+int gPlaneModel_cb9184; // 0xcb9184
 extern char g_bd6f3e;                              // 0xbd6f3e
-extern char g_c98fcc;                              // 0xc98fcc
+char g_c98fcc; // 0xc98fcc
 extern short gWeatherRegion;                       // 0xd0d064
 int CountAircraft_7018c0();                        // 0x7018c0
 bool Func_701910();                                // 0x701910

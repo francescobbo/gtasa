@@ -12,6 +12,9 @@
 #include "Timer.h"
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
+unsigned int g_c2eff4; // 0xc2eff4
+unsigned short g_c30934; // 0xc30934
+char g_c30938_586[100]; // 0xc30938
 
 // Unit 0x585a10-0x586ad0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): zones.
 extern short g_c004d8;       // 0xc004d8

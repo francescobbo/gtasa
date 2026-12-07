@@ -54,6 +54,10 @@
 #include "AEAudioPlatform.h"
 #include "World.h"
 #include "rw_api.h"
+unsigned short gModel_93ff50 = 65535; // 0x93ff50
+unsigned short gModel_93ff54 = 65535; // 0x93ff54
+unsigned short gModel_93ff58 = 65535; // 0x93ff58
+unsigned short gModel_93ff60 = 65535; // 0x93ff60
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -68,15 +72,15 @@ void Func_762be0();                  // 0x762be0
 void Func_768040();                  // 0x768040
 extern float g_c0d054;               // 0xc0d054
 extern int g_c0f694;                 // 0xc0f694
-extern int gChainControl;            // 0xc09ad8
-extern char g_c09e05;                // 0xc09e05
-extern char g_c0a12d;                // 0xc0a12d
-extern char g_c0a455;                // 0xc0a455
-extern char g_c0a77d;                // 0xc0a77d
-extern char g_c0aaa5;                // 0xc0aaa5
-extern char g_c0adcd;                // 0xc0adcd
-extern char g_c0b0f5;                // 0xc0b0f5
-extern char g_c0b41d;                // 0xc0b41d
+int gChainControl; // 0xc09ad8
+char g_c09e05; // 0xc09e05
+char g_c0a12d; // 0xc0a12d
+char g_c0a455; // 0xc0a455
+char g_c0a77d; // 0xc0a77d
+char g_c0aaa5; // 0xc0aaa5
+char g_c0adcd; // 0xc0adcd
+char g_c0b0f5; // 0xc0b0f5
+char g_c0b41d; // 0xc0b41d
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
@@ -85,8 +89,8 @@ void SetWorkDir(const char* dir);                   // 0x548760
 void SetWorkDir(const char* dir); // 0x548760
 
 extern CReference gNodes_c019b8[3000]; // 0xc019b8
-extern CReference* gFreeReferences_568; // 0xc07778
-extern int g_c07770;                     // 0xc07770
+CReference* gFreeReferences_568; // 0xc07778
+int g_c07770; // 0xc07770
 // chains the 3000 nodes into the free list (the last one points past the array, sic)
 // 0x568ca0
 void Func_568ca0() {
@@ -364,7 +368,7 @@ void CCutsceneObject::RemoveLighting(int a0) {
     Func_762b10();
 }
 
-extern float g_bfc538;                                      // 0xbfc538
+float g_bfc538; // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 // an entity of this area (or area 13) visible now and within range of pos and its lod distance
 extern CEntity* gEntity_c07790; // 0xc07790
@@ -463,9 +467,9 @@ bool CCutsceneObject::SetupLighting() {
 bool AddToRenderList(CEntity* e, float a); // 0x768c10
 void* GetSector(int x, int y);             // 0x407410 (two lists)
 extern CEntity* gListA[];                  // 0xc07b40
-extern int gNumListA;                      // 0xc0779c
+int gNumListA; // 0xc0779c
 extern CEntity* gListB[];                  // 0xc08b00
-extern int gNumListB;                      // 0xc077a0
+int gNumListB; // 0xc077a0
 // 0x569450
 float Func_569450(const float* from, const float* to) {
     return (float)((to[0] - from[0]) / (to[1] - from[1]));
@@ -490,10 +494,10 @@ void Func_5694f0(CEntity* e, float a) {
     gListB[gNumListB++] = e;
 }
 
-extern void* gCurSectorB_d19c38;         // 0xd19c38 (the sector's second list)
-extern void* gCurRepA_d19c30;            // 0xd19c30
-extern void* gCurRepB_d19c34;            // 0xd19c34
-extern void* gCurRepC_d19c2c;            // 0xd19c2c
+void* gCurSectorB_d19c38; // 0xd19c38 (the sector's second list)
+void* gCurRepA_d19c30; // 0xd19c30
+void* gCurRepB_d19c34; // 0xd19c34
+void* gCurRepC_d19c2c; // 0xd19c2c
 // the lists of sector (x, y) (sector ones 0 outside the map) for the scan
 // 0x569590 target: ?SetCurrentSector_569590@@YAXHH@Z
 __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
@@ -525,12 +529,12 @@ extern int gNumListA;            // 0xc0779c
 extern CEntity* gListB[];        // 0xc08b00
 extern int gNumListB;            // 0xc077a0
 extern CEntity* gListC_c07a40[]; // 0xc07a40
-extern int gNumListC_c07794;     // 0xc07794
+int gNumListC_c07794; // 0xc07794
 extern CEntity* gListD[];        // 0xc077c0
 extern int gNumListD_5697;       // 0xc07798
-extern AlphaObjectNode* gRenderListA_d14128;   // 0xd14128 (head; sentinel 0xd1412c)
+AlphaObjectNode* gRenderListA_d14128; // 0xd14128 (head; sentinel 0xd1412c)
 extern AlphaObjectNode gRenderListAEnd_d1412c; // 0xd1412c
-extern AlphaObjectNode* gRenderListB_d14180;   // 0xd14180 (head; sentinel 0xd14184)
+AlphaObjectNode* gRenderListB_d14180; // 0xd14180 (head; sentinel 0xd14184)
 extern AlphaObjectNode gRenderListBEnd_d14184; // 0xd14184
 void Func_767260(CEntity* e, float dist);      // 0x767260 (a render callback, compared by address)
 void Func_6f9070();                            // 0x6f9070
@@ -538,8 +542,8 @@ void StoreCarLightShadows();                   // 0x747730
 void RequestModel_408b00(int id, int flags);   // 0x408b00
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
 
-extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs)
-extern char** gLodPairs_c07788; // 0xc07788
+char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs)
+char** gLodPairs_c07788; // 0xc07788
 // 0x569780
 void Func_569780(CEntity* entity, float distance) {
     *(CEntity**)gLodPairs_c0778c = entity;
@@ -672,7 +676,7 @@ void Func_569a80() {
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
 bool Func_768410(CEntity* e, float d); // 0x768410
 extern unsigned char gActiveCam_569b;  // 0xbfc4a1
-extern float gF_940158;                // 0x940158 (-100: z shift for the lod list pass)
+float gF_940158 = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
 extern CVector gStreamPos;             // 0xc09aac
 // list B (the opaque entities; vehicles and peds with alpha go through 0x768c10 / 0x768410 first),
 // then list A (lod parents) with the camera z shifted by 0x940158
@@ -775,25 +779,25 @@ bool CObject::SetupLighting() {
 extern unsigned short gScanCode;             // 0xc100c0
 extern float gStreamRange;                   // 0xc077a4
 extern CVector gStreamPos;                   // 0xc09aac
-extern int gStreamFlags_c07784;              // 0xc07784
+int gStreamFlags_c07784; // 0xc07784
 // ---- render list setup (slice3 round 3); model info virtuals: +4 atomic info, +0x10 type, +0x14 time info
 void Func_569780(CEntity* e, float d);              // 0x569780
 extern int gMirrorsOn;                              // 0xce9500
 extern char g_bfc060; // 0xbfc060
 extern char g_abaa48; // 0xabaa48
-extern char g_bfc46a; // 0xbfc46a
+char g_bfc46a; // 0xbfc46a
 extern char g_bfc4a1; // 0xbfc4a1
 extern CEntity* gListD[];                           // 0xc077c0 (up to 0x95)
 extern int gNumLodList_c07798;                      // 0xc07798
 extern char gIplLoadingDisabled; // 0x95c796
 extern char g_c07783; // 0xc07783
 extern int gNumRequests;                            // 0x95c89c
-extern char g_c09aa0;                               // 0xc09aa0
+char g_c09aa0; // 0xc09aa0
 extern char g_c07780_56a; // 0xc07780
-extern char g_c07781; // 0xc07781
+char g_c07781; // 0xc07781
 extern float gStreamRange;                          // 0xc077a4
 extern float gF_940134_56a;                         // 0x940134
-extern float gCamHeading;                           // 0xc077a8
+float gCamHeading; // 0xc077a8
 extern CEntity* gEntity_c07790_56a;                 // 0xc07790
 float LimitAngle(float a);                          // 0x54ca40
 static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return mi->AsAtomicModelInfoPtr(); }
@@ -1163,7 +1167,7 @@ void ClearScanCodes();                                                        //
 void ScanPolygon(float* poly, int n, void (*cb)(int x, int y));               // 0x75f180 (calls cb for every grid cell the polygon covers)
 void Func_56a9b0(int x, int y);                                               // 0x56a9b0
 void Func_56acc0(int x, int y);                                               // 0x56acc0
-extern char g_c07782; // 0xc07782
+char g_c07782; // 0xc07782
 extern char g_c07783; // 0xc07783
 extern CVector gPrevCamPos_c09ac4;                                            // 0xc09ac4
 extern CVector gPrevCamFwd_c09ab8;                                            // 0xc09ab8
@@ -1282,10 +1286,10 @@ extern char g_c07780; // 0xc07780
 extern char g_c07781; // 0xc07781
 extern char g_c09aa0; // 0xc09aa0
 extern float gF_940134; // 0x940134
-extern float gF_940138; // 0x940138
-extern float gF_94013c; // 0x94013c
-extern float gF_940140; // 0x940140
-extern float gF_c0f748; // 0xc0f748
+float gF_940138 = 80.0f; // 0x940138
+float gF_94013c = 250.0f; // 0x94013c
+float gF_940140 = 2.2f; // 0x940140
+float gF_c0f748; // 0xc0f748
 extern int g_c07798; // 0xc07798
 extern int gNumListA; // 0xc0779c
 extern int gNumListB; // 0xc077a0
@@ -1680,11 +1684,11 @@ extern int gChainControl;                                                       
 extern char gChainUp;                                                                                           // 0xabb9ff
 extern char gChainDown;                                                                                         // 0xabb9fe
 extern char g_abb9fb;                                                                                           // 0xabb9fb
-extern float gChainK0_9401f4;                                                                                   // 0x9401f4
-extern float gChainK1_9401f8;                                                                                   // 0x9401f8
-extern unsigned short gModel_93ffbc; // 0x93ffbc
-extern unsigned short gModel_93ffc0; // 0x93ffc0
-extern unsigned short gModel_93ffc4; // 0x93ffc4
+float gChainK0_9401f4 = 0.06f; // 0x9401f4
+float gChainK1_9401f8 = 0.13f; // 0x9401f8
+unsigned short gModel_93ffbc = 65535; // 0x93ffbc
+unsigned short gModel_93ffc0 = 65535; // 0x93ffc0
+unsigned short gModel_93ffc4 = 65535; // 0x93ffc4
 // declared one per line for the address resolver
 extern unsigned short gModel_93ffbc; // 0x93ffbc
 extern unsigned short gModel_93ffc0; // 0x93ffc0
@@ -2175,17 +2179,17 @@ bool Func_56fd40(short a0) {
 // {tyre grip byte, wet grip byte, flags (+4), audio/other flags (+8)}. Field names follow the files.
 char* LoadLine(FILE* f); // 0x547000
 
-extern float g_94083c;                                                                        // 0x94083c
-extern float g_940838;                                                                        // 0x940838
+float g_94083c = -99.0f; // 0x94083c
+float g_940838 = -99.0f; // 0x940838
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 char Func_594c10();                                                                           // 0x594c10
 extern CText gText;                                                                           // 0x949960
 void SetHelpMessage(const char* text, int, int, int);                                         // 0x594cb0
-extern char g_940296;                                                                         // 0x940296
+char g_940296 = 1; // 0x940296
 extern char g_bd6f3e;                                                                         // 0xbd6f3e
 extern char g_c3647b;                                                                         // 0xc3647b
-extern unsigned gNumStatMessages_c0c6f8;                                                      // 0xc0c6f8
-extern char gStatMessageShown_c0c6fc;                                                         // 0xc0c6fc
+unsigned gNumStatMessages_c0c6f8; // 0xc0c6f8
+char gStatMessageShown_c0c6fc; // 0xc0c6fc
 // STATDISP.DAT records (0x10): stat +0, shown +2, more-than +3, threshold +4, text key +8
 extern CStatDisplayEntry gStatMessages_c0b428[0x80]; // 0xc0b428
 // stat-threshold messages ("lessthan" / "morethan" in STATDISP.DAT), shown once each
@@ -2280,33 +2284,33 @@ int Func_5701b0() {
     return v < 800.0 ? 6 : 7;
 }
 
-extern float g_9407cc; // 0x9407cc
-extern float g_9407d0; // 0x9407d0
-extern float g_9407d4; // 0x9407d4
-extern float g_9407d8; // 0x9407d8
-extern float g_9407dc; // 0x9407dc
-extern float g_9407e0; // 0x9407e0
-extern float g_9407e4; // 0x9407e4
-extern float g_9407e8; // 0x9407e8
-extern float g_9407ec; // 0x9407ec
-extern float g_9407f0; // 0x9407f0
-extern float g_9407f4; // 0x9407f4
-extern float g_9407f8; // 0x9407f8
-extern float g_9407fc; // 0x9407fc
-extern float g_940800; // 0x940800
-extern float g_940804; // 0x940804
-extern float g_940808; // 0x940808
-extern float g_94080c; // 0x94080c
-extern float g_940810; // 0x940810
-extern float g_940814; // 0x940814
-extern float g_940818; // 0x940818
-extern float g_94081c; // 0x94081c
-extern float g_940820; // 0x940820
-extern float g_940824; // 0x940824
-extern float g_940828; // 0x940828
-extern float g_94082c; // 0x94082c
-extern float g_940830; // 0x940830
-extern float g_940834; // 0x940834
+float g_9407cc = 0.5f; // 0x9407cc
+float g_9407d0 = -0.25f; // 0x9407d0
+float g_9407d4 = -0.5f; // 0x9407d4
+float g_9407d8 = 0.5f; // 0x9407d8
+float g_9407dc = 0.5f; // 0x9407dc
+float g_9407e0 = 0.25f; // 0x9407e0
+float g_9407e4 = 0.3f; // 0x9407e4
+float g_9407e8 = 0.5f; // 0x9407e8
+float g_9407ec = 176.0f; // 0x9407ec
+float g_9407f0 = 3000.0f; // 0x9407f0
+float g_9407f4 = 3000.0f; // 0x9407f4
+float g_9407f8 = 1.0f; // 0x9407f8
+float g_9407fc = -0.5f; // 0x9407fc
+float g_940800 = 1.0f; // 0x940800
+float g_940804 = 0.5f; // 0x940804
+float g_940808 = 0.5f; // 0x940808
+float g_94080c = -1.0f; // 0x94080c
+float g_940810 = 1.0f; // 0x940810
+float g_940814 = 0.5f; // 0x940814
+float g_940818 = -0.1f; // 0x940818
+float g_94081c = -0.2f; // 0x94081c
+float g_940820 = -0.1f; // 0x940820
+float g_940824 = -0.2f; // 0x940824
+float g_940828 = 0.2f; // 0x940828
+float g_94082c = 50.0f; // 0x94082c
+float g_940830 = -0.4f; // 0x940830
+float g_940834 = 200.0f; // 0x940834
 // a multiplier (or value) derived from the player's stats; which = 0..15 picks the formula
 // 0x570260
 float GetStatModifier(int which) {
@@ -2557,7 +2561,7 @@ extern int gIntStats_c0c228[0xdf];            // 0xc0c228
 extern float g_9e263c_568d;                   // 0x9e263c
 extern unsigned char gPlayerIndex;            // 0xc100bc
 extern int gPlayerMoney_c10188[];             // 0xc10188 (stride 0x190: the player infos)
-extern char g_9e0ca7;                         // 0x9e0ca7 (rating forced to 1000 while set)
+char g_9e0ca7; // 0x9e0ca7 (rating forced to 1000 while set)
 int Func_4a3220();                            // 0x4a3220
 unsigned char Func_56fd00(float* p, float v); // 0x56fd00
 // with reset: both rating values to the "unset" value (-99), else float stat 64 from a weighted sum of stats
@@ -2620,11 +2624,11 @@ extern int gStatsA_c0bef0[100];                            // 0xc0bef0
 extern int gStatsB_c0c0b8[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern char gStatsC_c0bc28[8];                             // 0xc0bc28 (a mission pack name, or empty)
 extern int gRadioStats_c0c080[14];                         // 0xc0c080 (to 0xc0c0b8)
-extern int gStatsD_c0c700[11];                             // 0xc0c700 (to 0xc0c72c; +8 / +0x10 kept)
+int gStatsD_c0c700[11]; // 0xc0c700 (to 0xc0c72c; +8 / +0x10 kept)
 extern CAudioEngine gAudioEngine_572;                      // 0x93c998
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-extern CEntity* gLastVehicle_c0c744;                       // 0xc0c744 (registered reference)
-extern char g_9e0ca8_572;                                  // 0x9e0ca8 (stat 25 forced to 1000 while set)
+CEntity* gLastVehicle_c0c744; // 0xc0c744 (registered reference)
+char g_9e0ca8_572; // 0x9e0ca8 (stat 25 forced to 1000 while set)
 // float stat 25 from stat 80 and the condition (+0x4c0) of the player's last vehicle, if within 35 m,
 // scaled by its vehicle class (model info +0x4d); 0..1000
 // 0x572980
@@ -2767,19 +2771,19 @@ void Func_572f40(unsigned short stat, float v) {
     CheckStatMessages_56fed0();
 }
 
-extern unsigned gExerciseTime_573;         // 0xc0c724
-extern unsigned gRunStatTime_573;          // 0xc0c728
-extern unsigned gLungStatTime_573;         // 0xc0c734
-extern unsigned char gExerciseMessage_573; // 0xc0c748
-extern float gRunExerciseRate_573;         // 0xc0c1b4
-extern float gRunStatInterval_573;         // 0xc0c1c8
-extern float gExerciseInterval_573;        // 0xc0c1e0
-extern float gLungStatInterval_573;        // 0xc0c1ec
-extern float gRunStatAmount_573;           // 0xc0c144
-extern float gExerciseMuscleGain_573;      // 0xc0c15c
+unsigned gExerciseTime_573; // 0xc0c724
+unsigned gRunStatTime_573; // 0xc0c728
+unsigned gLungStatTime_573; // 0xc0c734
+unsigned char gExerciseMessage_573; // 0xc0c748
+float gRunExerciseRate_573; // 0xc0c1b4
+float gRunStatInterval_573; // 0xc0c1c8
+float gExerciseInterval_573; // 0xc0c1e0
+float gLungStatInterval_573; // 0xc0c1ec
+float gRunStatAmount_573; // 0xc0c144
+float gExerciseMuscleGain_573; // 0xc0c15c
 extern float gLungStatAmount_573;          // 0xc0c164
-extern float gExerciseFatLoss_573;         // 0xc0c194
-extern float gExerciseMuscleLoss_573;      // 0xc0c198
+float gExerciseFatLoss_573; // 0xc0c194
+float gExerciseMuscleLoss_573; // 0xc0c198
 extern float gTimeStep;                    // 0xc0fd50
 
 static unsigned ExerciseFrameMilliseconds_573() {
@@ -2839,13 +2843,13 @@ void UpdateRunningStats_627() {
     }
 }
 
-extern unsigned gCyclingRunTime_c0c704;         // 0xc0c704
-extern unsigned gCyclingStatTime_c0c708;        // 0xc0c708
-extern float gCyclingExerciseRate_c0c1a0;       // 0xc0c1a0
-extern float gCyclingSprintExerciseRate_c0c1a4; // 0xc0c1a4
-extern float gCyclingRunInterval_c0c1bc;        // 0xc0c1bc
-extern float gCyclingStatInterval_c0c1d4;       // 0xc0c1d4
-extern float gCyclingStatAmount_c0c150;         // 0xc0c150
+unsigned gCyclingRunTime_c0c704; // 0xc0c704
+unsigned gCyclingStatTime_c0c708; // 0xc0c708
+float gCyclingExerciseRate_c0c1a0; // 0xc0c1a0
+float gCyclingSprintExerciseRate_c0c1a4; // 0xc0c1a4
+float gCyclingRunInterval_c0c1bc; // 0xc0c1bc
+float gCyclingStatInterval_c0c1d4; // 0xc0c1d4
+float gCyclingStatAmount_c0c150; // 0xc0c150
 extern float gTimeStep;                         // 0xc0fd50
 
 // the rider's stats per frame: pedalling (gas) or sprinting counts as exercise and towards stat 0x16
@@ -2889,15 +2893,15 @@ void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
     gCyclingStatTime_c0c708 += (unsigned)(__int64)elapsed;
 }
 
-extern unsigned gDrivingStatTime_c0c714;              // 0xc0c714
-extern float gDrivingStatInterval_c0c1cc;             // 0xc0c1cc
-extern float gDrivingStatAmount_c0c148;               // 0xc0c148
-extern unsigned gFlyingStatTime_c0c718;               // 0xc0c718
-extern float gFlyingStatInterval_c0c1d0;              // 0xc0c1d0
-extern float gFlyingStatAmount_c0c14c;                // 0xc0c14c
-extern unsigned gBikeStatTime_c0c720;                 // 0xc0c720
-extern float gBikeStatInterval_c0c1d8;                // 0xc0c1d8
-extern float gBikeStatAmount_c0c154;                  // 0xc0c154
+unsigned gDrivingStatTime_c0c714; // 0xc0c714
+float gDrivingStatInterval_c0c1cc; // 0xc0c1cc
+float gDrivingStatAmount_c0c148; // 0xc0c148
+unsigned gFlyingStatTime_c0c718; // 0xc0c718
+float gFlyingStatInterval_c0c1d0; // 0xc0c1d0
+float gFlyingStatAmount_c0c14c; // 0xc0c14c
+unsigned gBikeStatTime_c0c720; // 0xc0c720
+float gBikeStatInterval_c0c1d8; // 0xc0c1d8
+float gBikeStatAmount_c0c154; // 0xc0c154
 unsigned Func_41cbe0();                               // 0x41cbe0
 
 // 0x5737b0
@@ -3800,22 +3804,22 @@ void Func_578940(char a0) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_940114; // 0x940114
+float g_940114 = 0.0004f; // 0x940114
 // 0x89ace0 target: ??__Eg_c019ac@@YAXXZ
 float g_c019ac = g_940114 * 10.0; // 0xc019ac
-extern float g_940128;            // 0x940128
+float g_940128 = 0.0004f; // 0x940128
 // 0x89ad00 target: ??__Eg_c0777c@@YAXXZ
 float g_c0777c = g_940128 * 10.0; // 0xc0777c
-extern float g_940150;            // 0x940150
+float g_940150 = 0.0004f; // 0x940150
 // 0x89ad20 target: ??__Eg_c09aa8@@YAXXZ
 float g_c09aa8 = g_940150 * 10.0; // 0xc09aa8
-extern float g_9401ec;            // 0x9401ec
+float g_9401ec = 0.0004f; // 0x9401ec
 // 0x89ad40 target: ??__Eg_c09adc@@YAXXZ
 float g_c09adc = g_9401ec * 10.0; // 0xc09adc
-extern float g_9407c4;            // 0x9407c4
+float g_9407c4 = 0.0004f; // 0x9407c4
 // 0x89ad60 target: ??__Eg_c0c740@@YAXXZ
 float g_c0c740 = g_9407c4 * 10.0; // 0xc0c740
-extern float g_940858;            // 0x940858
+float g_940858 = 0.0004f; // 0x940858
 // 0x89ad90 target: ??__Eg_c0f698@@YAXXZ
 float g_c0f698 = g_940858 * 10.0; // 0xc0f698
 // 0x89ade0 target: ??__EgOldWeather_c0fd18@@YAXXZ
@@ -3846,8 +3850,8 @@ void Func_569470(float* param_1, float* param_2, float param_3) {
     param_1[2] = z;
 }
 
-extern unsigned int gDraft_c0b420;                                                                // 0xc0b420
-extern int gDraft_c0c2dc;                                                                         // 0xc0c2dc
+unsigned int gDraft_c0b420; // 0xc0b420
+int gDraft_c0c2dc; // 0xc0c2dc
 
 // 0x56f430
 int Func_56f430(unsigned int* param_1) {
@@ -3892,7 +3896,7 @@ unsigned char Func_56fd00(float* param_1, float param_2) {
     return r;
 }
 
-extern int gLayoutDraft_c0c088;          // 0xc0c088
+int gLayoutDraft_c0c088; // 0xc0c088
 
 // 0x56f630
 int Func_56f630() {
@@ -3951,16 +3955,16 @@ int Func_56f6a0() {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_c0c164;                               // 0xc0c164
-extern float gBranchDraft_c0c168;                               // 0xc0c168
-extern float gBranchDraft_c0c19c;                               // 0xc0c19c
-extern float gBranchDraft_c0c1f0;                               // 0xc0c1f0
-extern float gBranchDraft_c0c21c;                               // 0xc0c21c
-extern float gBranchDraft_c0c220;                               // 0xc0c220
+float gBranchDraft_c0c168; // 0xc0c168
+float gBranchDraft_c0c19c; // 0xc0c19c
+float gBranchDraft_c0c1f0; // 0xc0c1f0
+float gBranchDraft_c0c21c; // 0xc0c21c
+float gBranchDraft_c0c220; // 0xc0c220
 extern float gBranchDraft_c0c608;                               // 0xc0c608
-extern unsigned int gBranchDraft_c0c72c;                        // 0xc0c72c
-extern unsigned int gBranchDraft_c0c730;                        // 0xc0c730
-extern unsigned int gBranchDraft_c0c738;                        // 0xc0c738
-extern unsigned int gBranchDraft_c0c73c;                        // 0xc0c73c
+unsigned int gBranchDraft_c0c72c; // 0xc0c72c
+unsigned int gBranchDraft_c0c730; // 0xc0c730
+unsigned int gBranchDraft_c0c738; // 0xc0c738
+unsigned int gBranchDraft_c0c73c; // 0xc0c73c
 int CGameLogic_IsCoopGameGoingOn();                             // 0x444000
 int Func_777250(int);                                           // 0x777250
 
@@ -4119,7 +4123,7 @@ void UpperGxtStr(char* dst);                                               // 0x
 void GxtStrcpy(const char* src, char* dst);                               // 0x735c40
 extern CAudioEngine gAudio_568d;                                                // 0x93c998
 
-extern CEntity** gEntityOut_c09aa4;          // 0xc09aa4
+CEntity** gEntityOut_c09aa4; // 0xc09aa4
 extern float gTimeStep_c0fd50;               // 0xc0fd50
 extern char gCamFrustumA_bfce94[];           // 0xbfce94
 extern char g_bfcdb8_568d;                   // 0xbfcdb8
@@ -4131,19 +4135,19 @@ extern int gIntStats_c0c080[];               // 0xc0c080
 extern int gPlayerMoney_c10188[];            // 0xc10188
 extern unsigned char gPlayerId_c100bc;       // 0xc100bc
 extern char gCheated_9e0cb4;                 // 0x9e0cb4
-extern int gStat_c0c25c;                     // 0xc0c25c
-extern int gStat_c0c264;                     // 0xc0c264
-extern int gStat_c0c238;                     // 0xc0c238
-extern int gStat_c0c2a4;                     // 0xc0c2a4
-extern int gStat_c0c2a8;                     // 0xc0c2a8
-extern int gStat_c0c2c0;                     // 0xc0c2c0
-extern int gStat_c0c2c4;                     // 0xc0c2c4
-extern int gStat_c0c30c;                     // 0xc0c30c
-extern float gStat_c0c26c;                   // 0xc0c26c
-extern float gStat_c0c240;                   // 0xc0c240
-extern float gStat_c0c248;                   // 0xc0c248
-extern float gStat_c0c5ac;                   // 0xc0c5ac
-extern int gStat_c0c2ec;                     // 0xc0c2ec
+int gStat_c0c25c; // 0xc0c25c
+int gStat_c0c264; // 0xc0c264
+int gStat_c0c238; // 0xc0c238
+int gStat_c0c2a4; // 0xc0c2a4
+int gStat_c0c2a8; // 0xc0c2a8
+int gStat_c0c2c0; // 0xc0c2c0
+int gStat_c0c2c4; // 0xc0c2c4
+int gStat_c0c30c; // 0xc0c30c
+float gStat_c0c26c; // 0xc0c26c
+float gStat_c0c240; // 0xc0c240
+float gStat_c0c248; // 0xc0c248
+float gStat_c0c5ac; // 0xc0c5ac
+int gStat_c0c2ec; // 0xc0c2ec
 extern char gGxtBuf2_ca7a20[];               // 0xca7a20
 extern short gCurrStatId_c0c6f4;             // 0xc0c6f4
 extern CStatLineEntry gStatCat0_940200[]; // 0x940200
@@ -4154,34 +4158,34 @@ extern CStatLineEntry gStatCat4_9403d0[]; // 0x9403d0
 extern CStatLineEntry gStatCat5_940428[]; // 0x940428
 extern CStatLineEntry gStatCat6_940558[]; // 0x940558
 extern CStatLineEntry gStatCat7_940768[]; // 0x940768
-extern float gStat_c0c300;                   // 0xc0c300
-extern float gStat_c0c288;                   // 0xc0c288
-extern float gStat_c0c28c;                   // 0xc0c28c
-extern float gStat_c0c304;                   // 0xc0c304
-extern float gStat_c0c39c;                   // 0xc0c39c
-extern float gStat_c0c3e4;                   // 0xc0c3e4
-extern float gStat_c0c3e8;                   // 0xc0c3e8
-extern float gStat_c0c40c;                   // 0xc0c40c
-extern float gStat_c0c410;                   // 0xc0c410
-extern float gStat_c0c414;                   // 0xc0c414
-extern float gStat_c0c418;                   // 0xc0c418
+float gStat_c0c300; // 0xc0c300
+float gStat_c0c288; // 0xc0c288
+float gStat_c0c28c; // 0xc0c28c
+float gStat_c0c304; // 0xc0c304
+float gStat_c0c39c; // 0xc0c39c
+float gStat_c0c3e4; // 0xc0c3e4
+float gStat_c0c3e8; // 0xc0c3e8
+float gStat_c0c40c; // 0xc0c40c
+float gStat_c0c410; // 0xc0c410
+float gStat_c0c414; // 0xc0c414
+float gStat_c0c418; // 0xc0c418
 extern unsigned int gGangKills_c0c0d4[];     // 0xc0c0d4
 extern int gStat_c0c108;                     // 0xc0c108
 extern int gGangTopIdx_9e20ac[];             // 0x9e20ac
 extern int gGangTopVal_9e20a0[];             // 0x9e20a0
 extern float g_9e263c_568d;                  // 0x9e263c
-extern float g_c0c1b0_568d;                  // 0xc0c1b0
-extern float g_c0c1c4_568d;                  // 0xc0c1c4
-extern float g_c0c140_568d;                  // 0xc0c140
-extern float g_c0c1ac_568d;                  // 0xc0c1ac
-extern float g_c0c1a8_568d;                  // 0xc0c1a8
-extern int g_c0c70c_568d;                    // 0xc0c70c
-extern float g_c0c1c0_568d;                  // 0xc0c1c0
-extern float g_c0c13c_568d;                  // 0xc0c13c
-extern int g_c0c710_568d;                    // 0xc0c710
-extern float g_c0c1e8_568d;                  // 0xc0c1e8
-extern float g_c0c160_568d;                  // 0xc0c160
-extern float g_c0c1b8_568d;                  // 0xc0c1b8
+float g_c0c1b0_568d; // 0xc0c1b0
+float g_c0c1c4_568d; // 0xc0c1c4
+float g_c0c140_568d; // 0xc0c140
+float g_c0c1ac_568d; // 0xc0c1ac
+float g_c0c1a8_568d; // 0xc0c1a8
+int g_c0c70c_568d; // 0xc0c70c
+float g_c0c1c0_568d; // 0xc0c1c0
+float g_c0c13c_568d; // 0xc0c13c
+int g_c0c710_568d; // 0xc0c710
+float g_c0c1e8_568d; // 0xc0c1e8
+float g_c0c160_568d; // 0xc0c160
+float g_c0c1b8_568d; // 0xc0c1b8
 
 // 0x568dc0
 void Func_568dc0() {

@@ -34,8 +34,10 @@
 #include "DataGlobalsC.h"
 #include "PedSlots.h"
 #include "Fire.h"
+CDecisionMakers* gDecisionMakers; // 0xc97e78
+CAcquaintance* gPedRelations_c98f80; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
-extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
+ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 int GetScriptedBrainTask(CPed* ped);                                             // 0x657d00
@@ -44,9 +46,9 @@ extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7
 extern int g_c97e80_623;                                                // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-extern int g_94571c_623;                                                // 0x94571c scan interval (ms)
-extern int g_945720_623;                                                // 0x945720
-extern int g_945724_623;                                                // 0x945724
+int g_94571c_623 = 500; // 0x94571c scan interval (ms)
+int g_945720_623 = 3000; // 0x945720
+int g_945724_623 = 200; // 0x945724
 extern float g_c97e7c_623;                                              // 0xc97e7c
 bool IsPlayerInSpecialArea();                                           // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                               // 0x620010
@@ -836,13 +838,13 @@ void CPed::Func_6259f0(float a0) { m_fHeadingChangeRate = a0; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_945a30; // 0x945a30
+float g_945a30 = 0.0004f; // 0x945a30
 // 0x89bc40 target: ??__Eg_c97fe8@@YAXXZ
 float g_c97fe8 = g_945a30 * 10.0; // 0xc97fe8
-extern float g_945a44;            // 0x945a44
+float g_945a44 = 0.0004f; // 0x945a44
 // 0x89bc60 target: ??__Eg_c98570@@YAXXZ
 float g_c98570 = g_945a44 * 10.0; // 0xc98570
-extern float g_945a58;            // 0x945a58
+float g_945a58 = 0.0004f; // 0x945a58
 // 0x89bc80 target: ??__Eg_c98578@@YAXXZ
 float g_c98578 = g_945a58 * 10.0; // 0xc98578
 

@@ -29,6 +29,7 @@
 #include "VisibilityPluginData.h"
 #include "CallbackList.h"
 #include "rw_api.h"
+struct CVector* g_d14058; // 0xd14058
 void TestClumpVisibility(int);                      // 0x767140
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
@@ -36,9 +37,9 @@ void TestClumpVisibility(int);                      // 0x767140
 int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x825a70
 int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590
 int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0
-extern int gPlugin_94d87c;                                                           // 0x94d87c
-extern int gPlugin_94d880;                                                           // 0x94d880
-extern int gPlugin_94d884;                                                           // 0x94d884
+int gPlugin_94d87c = -1; // 0x94d87c
+int gPlugin_94d880 = -1; // 0x94d880
+int gPlugin_94d884 = -1; // 0x94d884
 // Plugin data accessors (VisibilityPluginData.h): the plugin offset says where the registry put the block in the object.
 
 // ---- Callbacks of plugins 0x253f200 (two shorts: -1, 0), 0x253f202 (an int), 0x253f201 (a
@@ -46,7 +47,7 @@ extern int gPlugin_94d884;                                                      
 // 0x7674f0 target: ?InsertAfter@?$CLinkNode@UAlphaObjectInfo@@@@QAEXPAU1@@Z
 template void CLinkNode<AlphaObjectInfo>::InsertAfter(CLinkNode<AlphaObjectInfo>* n);
 
-extern float g_d1404c; // 0xd1404c
+float g_d1404c; // 0xd1404c
 
 // 0x767530
 void Func_767530(RpAtomic* atomic, float f) {
@@ -109,13 +110,13 @@ typedef bool (*ClumpBoolRenderFn)(char*);
 extern float g_bfc538;        // 0xbfc538: draw distance factor
 extern float g_bfc53c;        // 0xbfc53c
 extern void* g_d14054;        // 0xd14054: current camera
-extern float g_d14030;        // 0xd14030
-extern float g_d14034;        // 0xd14034
-extern float g_d14038;        // 0xd14038
-extern float g_d1403c;        // 0xd1403c
-extern float g_d14040;        // 0xd14040
-extern float g_d14044;        // 0xd14044
-extern float g_d14048;        // 0xd14048
+float g_d14030; // 0xd14030
+float g_d14034; // 0xd14034
+float g_d14038; // 0xd14038
+float g_d1403c; // 0xd1403c
+float g_d14040; // 0xd14040
+float g_d14044; // 0xd14044
+float g_d14048; // 0xd14048
 extern float g_d1404c;        // 0xd1404c
 extern int gPlugin_94d87c;    // 0x94d87c: plugin offset of the model id in an atomic
 // 0x7668b0
@@ -306,7 +307,7 @@ int Func_766f60(int a0, int a1) {
     return a0;
 }
 
-extern void* gPlugin_c10254;                                            // 0xc10254: callback data for the geometry material walk
+void* gPlugin_c10254; // 0xc10254 callback data for the geometry material walk
 // runs Func_766f60 over the atomic's geometry materials if the global is set, then the default render callback
 // 0x766f80
 RpAtomic* Func_766f80(RpAtomic* atomic) {
@@ -421,8 +422,8 @@ int Func_7675a0() {
 // sorted by the distance: the sentinels' distances are set to 0 and 1e8) and the peds that hold weapons
 // (gWeaponPedsForPC, 0x768240).
 
-extern float gVehicleElevationAngle_d14028;        // 0xd14028
-extern float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
+float gVehicleElevationAngle_d14028; // 0xd14028
+float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
 
 // 0x766a70
 RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic) {
@@ -746,12 +747,12 @@ extern CVector gLeftGunAxis_94d8a8;                     // 0x94d8a8
 extern CVector gLeftGunOffset_94d89c;                   // 0x94d89c
 // renders the weapons the peds on list 0xd1421c hold: at the right hand bone (the parachute at the
 // spine, turned 90 degrees), and twin weapons (info flag 0x800) again at the left hand
-extern char* gRenderBuffer_d140b8; // 0xd140b8
-extern char* gRenderBuffer_d14110; // 0xd14110
-extern char* gRenderBuffer_d14168; // 0xd14168
-extern char* gRenderBuffer_d141c0; // 0xd141c0
-extern char* gRenderBuffer_d14218; // 0xd14218
-extern char* gRenderBuffer_d1424c; // 0xd1424c
+char* gRenderBuffer_d140b8; // 0xd140b8
+char* gRenderBuffer_d14110; // 0xd14110
+char* gRenderBuffer_d14168; // 0xd14168
+char* gRenderBuffer_d141c0; // 0xd141c0
+char* gRenderBuffer_d14218; // 0xd14218
+char* gRenderBuffer_d1424c; // 0xd1424c
 
 // 0x767620
 void FreeRenderBuffers_54b() {
@@ -846,7 +847,7 @@ bool AddToRenderList(CEntity* e, float dist) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94d894; // 0x94d894
+float g_94d894 = 0.0004f; // 0x94d894
 // 0x89cf30 target: ??__Eg_d14060@@YAXXZ
 float g_d14060 = g_94d894 * 10.0; // 0xd14060
 

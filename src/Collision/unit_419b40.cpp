@@ -29,7 +29,7 @@ int Func_780660(unsigned id, void* read, void* write, void* getSize);           
 void* ColPluginCopy(void*, int, int);                                                  // 0x419b60
 void* ColPluginDestructCB(void*, int, int);                                                  // 0x419b50
 void Func_419cf0();                                                                  // 0x419cf0
-extern int gPlugin_9e0544;                                                           // 0x9e0544
+int gPlugin_9e0544; // 0x9e0544
 void ColDataFreePlanes_414ab0(CColData* d);                                          // (unit_40ff50.cpp)
 
 // collision plugin: constructor / destructor / copy do nothing
@@ -40,7 +40,7 @@ void* ColPluginDestructCB(void* obj, int, int) { return obj; }
 // 0x419b60
 void* ColPluginCopy(void* obj, int, int) { return obj; }
 
-extern CBaseModelInfo* gColPluginModelInfo_419;                                             // 0x9e0548
+CBaseModelInfo* gColPluginModelInfo_419; // 0x9e0548
 void Func_7786f0();                                                                  // 0x7786f0
 void Func_778700();                                                                  // 0x778700
 int RwStreamRead(void* s, void* buf, int len);                                       // 0x8211e0
@@ -385,7 +385,7 @@ CColModel::CColModel() {
     m_flags = (m_flags & 0xfc) | 4;
 }
 
-extern ObjectPool<CColModel>* gColModelPool_c018bc; // 0xc018bc
+ObjectPool<CColModel>* gColModelPool_c018bc; // 0xc018bc
 // col model pool New (see include/Pool.h)
 // 0x41a920 target: ?New@?$ObjectPool@VCColModel@@@@QAEPAVCColModel@@XZ
 template CColModel* ObjectPool<CColModel>::New();

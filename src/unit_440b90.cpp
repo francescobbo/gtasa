@@ -18,6 +18,8 @@
 #include <new>
 #include "Zone.h"
 #include "DataGlobalsC.h"
+ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0
+unsigned int g_9e22b4; // 0x9e22b4
 extern CEntryExit* gEntryExitStack_9e2200[]; // 0x9e2200 (0x9e21fc is the element before it)
 extern CEntryExit* g_9e229c;              // 0x9e229c
 extern int g_9e22a4;                      // 0x9e22a4
@@ -315,7 +317,7 @@ template void ObjectPool<PoolSlot_4422e0>::Flush(); // a second Flush instance: 
 
 extern int g_9e22a4;  // 0x9e22a4
 extern char g_9e2212; // 0x9e2212
-extern char g_9e2210; // 0x9e2210
+char g_9e2210; // 0x9e2210
 // pool New (see include/Pool.h)
 // 0x442320 target: ?New@?$ObjectPool@VCEntryExit@@@@QAEPAVCEntryExit@@XZ
 template CEntryExit* ObjectPool<CEntryExit>::New();
@@ -453,7 +455,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9145ec; // 0x9145ec
+float g_9145ec = 0.0004f; // 0x9145ec
 // deletes entry exit i (out of the quad tree, back to the pool) when in use
 // 0x442380 target: ?Delete@?$ObjectPool@VCEntryExit@@@@QAEXPAVCEntryExit@@@Z
 template void ObjectPool<CEntryExit>::Delete(CEntryExit*);
@@ -495,7 +497,7 @@ CEventLeaderEntryExit::CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {
 
 // 0x440c70 target: ??_GCEventLeaderEntryExit@@UAEPAXI@Z
 
-extern unsigned int gGlobalDraft_9e2214;              // 0x9e2214
+unsigned int gGlobalDraft_9e2214; // 0x9e2214
 extern CEntity* gGlobalDraft_9e2218[32];              // 0x9e2218
 void Func_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
 

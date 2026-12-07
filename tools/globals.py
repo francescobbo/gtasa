@@ -66,7 +66,8 @@ def sources():
 def decls():
     """{addr: [(file, line index, name, is_extern, type, array suffix)]}"""
     by = {}
-    for f in sources():
+    inc = sorted(glob.glob(os.path.join(ROOT, "src/**/*.inc"), recursive=True))  # data tables: definitions live there too
+    for f in sources() + inc:
         for i, l in enumerate(open(f, errors="replace").read().split("\n")):
             if "0x" not in l or "(" in l.split("//")[0].split("=")[0]:
                 continue
@@ -260,6 +261,15 @@ def fmt(v, t):
     return str(v)
 
 
+_LINES = {}
+
+
+def _lines(f):
+    if f not in _LINES:
+        _LINES[f] = open(f, errors="replace").read().split("\n")
+    return _LINES[f]
+
+
 def defs(args):
     apply = "--apply" in args
     exe = Exe()
@@ -356,6 +366,12 @@ def defs(args):
             why["no use in a .cpp"] += 1
             continue
         line = next((i for f, i in cpp_decl if f == owner), None)
+        raw_lines = _lines(owner)
+        if line is not None and not raw_lines[line].startswith("extern"):
+            line = None  # declared inside a function or a block: the definition goes to the top of the file
+        if any('"C"' in _lines(f)[i] for f, i, _, _, _, _ in ds):
+            why['extern "C"'] += 1
+            continue
         const = "extern " if re.match(r"const\b", typ) and "*" not in typ else ""
         plan[owner].append((line, "%s%s %s%s%s; // 0x%x" % (const, typ, name, arr, init, a), sec, k))
     done = collections.Counter()

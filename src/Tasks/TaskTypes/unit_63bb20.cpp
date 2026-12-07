@@ -90,7 +90,7 @@ bool CTaskSimpleDuck::StopFireGun() {
     return 1;
 }
 
-extern unsigned char gMoreDraft_ca495d; // 0xca495d
+unsigned char gMoreDraft_ca495d; // 0xca495d
 
 // 0x63bbd0 target: ??_GCEventVehicleDamageWeapon@@UAEPAXI@Z
 
@@ -239,7 +239,7 @@ extern unsigned int gDraft_ca4964[];                                          //
 extern unsigned int gDraft_ca4968[];                                          // 0xca4968
 extern unsigned int gDraft_ca4978[];                                          // 0xca4978
 extern int gDraft_946710[];                                                   // 0x946710
-extern unsigned int gDraft_946714;                                            // 0x946714
+unsigned int gDraft_946714 = 400; // 0x946714
 int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
 char GenerateDamageEvent(int a, int b, unsigned int c, int d, int e, unsigned int f); // 0x76d6f0
 CEventGroup* GetEventGlobalGroup();                                                   // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)

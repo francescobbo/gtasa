@@ -15,7 +15,7 @@
 
 // Unit 0x566000-0x567fe0 (split from unit_56061a.cpp; start: low objmap boundary): pools, ptr node pools.
 class CPS2Keyboard;
-extern CUntypedPool* gPools_c0189c[17]; // 0xc0189c: ptr nodes, double nodes, entry info, peds, vehicles,
+CUntypedPool* gPools_c0189c[17]; // 0xc0189c ptr nodes, double nodes, entry info, peds, vehicles,
                                            // buildings, objects, dummies, col models, tasks, events, point
                                            // routes, patrol routes, node routes, task allocators, ped
                                            // intelligence, ped attractors
@@ -505,7 +505,7 @@ void CPtrListDouble::Flush() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9400fc; // 0x9400fc
+float g_9400fc = 0.0004f; // 0x9400fc
 // 0x567f90
 bool CRect::OverlapsWith(CRect* p0) {
     if (!(left > p0->right) && !(right < p0->left) && !(top > p0->bottom) && !(bottom < p0->top)) {
@@ -556,10 +556,10 @@ void CUntypedPool::Func_567e00(void* param_2) {
 }
 
 // Drafts for 0x567a60 / 0x567bc0 (names are placeholders; the owning class is unknown).
-extern float g_c01900[7]; // 0xc01900
-extern float g_c01954[7]; // 0xc01954
-extern float g_c01970[7]; // 0xc01970
-extern float g_c018e4[7]; // 0xc018e4
+float g_c01900[7]; // 0xc01900
+float g_c01954[7]; // 0xc01954
+float g_c01970[7]; // 0xc01970
+float g_c018e4[7]; // 0xc018e4
 extern float g_c0198c[];  // 0xc0198c
 
 // 0x567a60

@@ -73,6 +73,19 @@
 #include "rw_api.h"
 #include "CPathSearchLink.h"
 #include "RunningScript.h"
+CGarage* gPrevGarageInside; // 0x9e3a68
+int g_9e3a70_44a; // 0x9e3a70
+unsigned int gNumGarages_9e3ab4; // 0x9e3ab4
+int g_9e6518; // 0x9e6518
+unsigned int gD44a_9e651c; // 0x9e651c
+unsigned int gD44a_9e69e0; // 0x9e69e0
+unsigned char gD44a_9e6a88; // 0x9e6a88
+CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8
+unsigned char gD44a_9ef5ec; // 0x9ef5ec
+char g_9ef5ed; // 0x9ef5ed
+int g_9ef5f0; // 0x9ef5f0
+CGarage* gGarageInside; // 0xbfcc64
+CGarage* gGarageNotOutside; // 0xbfcc68
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
@@ -81,24 +94,24 @@ extern int gScreenH; // 0xca3db4
 // Note: `return f == 0;` does NOT match (MSVC emits xor/cmp reg); if/return does.
 extern int g_9e64f8[]; // 0x9e64f8
 extern CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc (defined below); also read as dwords
-extern char g_9e3a74;            // 0x9e3a74
-extern char g_9e6a6f;            // 0x9e6a6f
-extern float gPathExtraPos_9ef5b0[3]; // 0x9ef5b0
+char g_9e3a74; // 0x9e3a74
+char g_9e6a6f; // 0x9e6a6f
+float gPathExtraPos_9ef5b0[3]; // 0x9ef5b0
 
 
 
 extern unsigned int g_9e3aac_44a;    // 0x9e3aac
 extern unsigned int g_9e3ab0_44a;    // 0x9e3ab0
-extern char g_9e3a98_44a;            // 0x9e3a98
-extern char gNoBombCharge;           // 0x9e3a77
+char g_9e3a98_44a; // 0x9e3a98
+char gNoBombCharge; // 0x9e3a77
 extern int g_9e3a94_44a;             // 0x9e3a94
 extern int g_9e3a90_44a;             // 0x9e3a90
 extern int g_9e3a8c_44a;             // 0x9e3a8c
 extern int g_9e3a7c_44a[4];          // 0x9e3a7c
-extern int g_9e3a78_44a;             // 0x9e3a78
-extern int gLastResprayGarage;       // 0x9e3a6c
-extern char g_9e3a75;                // 0x9e3a75
-extern short g_9e267a[20][0x80]; // 0x9e267a: 20 rows of 0x100 bytes; 4 shorts per row at 0x40 bytes apart (stored cars)
+int g_9e3a78_44a; // 0x9e3a78
+int gLastResprayGarage; // 0x9e3a6c
+char g_9e3a75; // 0x9e3a75
+short g_9e267a[20][0x80]; // 0x9e267a 20 rows of 0x100 bytes; 4 shorts per row at 0x40 bytes apart (stored cars)
 // 0x44a000
 void Func_44a000() {
     gNumGarages_9e3ab4 = 0;
@@ -236,8 +249,8 @@ bool CGarage::RightModTypeForThisGarage(CVehicle* v) {
 extern char gMsg_44a6[];                                                                                    // 0x9e3aa4
 extern unsigned gMsgStart_44a6;                                                                             // 0x9e3ab0
 extern unsigned gMsgEnd_44a6;                                                                               // 0x9e3aac
-extern int gMsgNum1;                                                                                        // 0x9e3aa0
-extern int gMsgNum2;                                                                                        // 0x9e3a9c
+int gMsgNum1; // 0x9e3aa0
+int gMsgNum2; // 0x9e3a9c
 extern CText gText_949960;                                                                                  // 0x949960
 void FontSetScale(float w, float h);                                                                        // 0x736c00
 void Font_736e80(int a);                                                                                    // 0x736e80
@@ -1493,7 +1506,7 @@ extern char g_9e3a75;                                                           
 extern int gLastResprayGarage;                                                      // 0x9e3a6c
 extern unsigned char gCurrentPlayer_44d;                                            // 0xc100bc
 extern int gPlayerMoney[];                                                          // 0xc10188 (player info stride 0x190)
-extern char gModel16cLoadState_95e520;                                              // 0x95e520 (streaming info of model 0x16c, load state)
+char gModel16cLoadState_95e520; // 0x95e520 (streaming info of model 0x16c, load state)
 extern unsigned gCarColours[];                                                      // 0xbc5bc0 (RGBA)
 extern CFxSystem* gFxSmoke;                                                         // 0xb12600
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                             // 0x560ce0
@@ -2266,7 +2279,7 @@ opening:
 
 int CGameLogic_IsCoopGameGoingOn();                   // 0x444000 two players
 extern char g_9e3a74;                // 0x9e3a74
-extern unsigned g_9e64f0_450;        // 0x9e64f0 garage checked this frame
+unsigned g_9e64f0_450; // 0x9e64f0 garage checked this frame
 // every active garage updates; every 16 frames one garage clears wrecked cars (all of them inside when the
 // camera is within 40 m, else the wrecked / tipped ones)
 // 0x450010
@@ -2522,7 +2535,7 @@ bool CIntList8::Func_4508f0(CIntList8* p0) {
 // 0x450920
 void RequestPathDataModel(int area, int flags) { RequestModel_408b00(area + 0x63a7, flags); }
 
-extern int g_9e6a84_450; // 0x9e6a84
+int g_9e6a84_450; // 0x9e6a84
 // clears the object at 0x9e6a90 (seven 0x48-int tables, eight ids -1); fields by offset
 // 0x450940
 void CPathFind::Func_450940() {
@@ -2658,7 +2671,7 @@ void CPathFind::FindStartPointOfRegion(int xi, int yi, float* x, float* y) {
     *y = (float)(yi * 750.0 - 3000.0);
 }
 
-extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
+char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
 static int PathAreaD_4514(double v) {
     int a = (int)v;
     a = a > 0 ? a : 0;
@@ -2903,7 +2916,7 @@ void CPathFind::TrimRouteStart(CVector position, CAutoPilotNodeAddress* route, s
     }
 }
 
-extern char gPathAreaPriority_9e69e8[8][8];                   // 0x9e69e8
+char gPathAreaPriority_9e69e8[8][8]; // 0x9e69e8
 extern char g_9e6a6f;                                         // 0x9e6a6f: extra position pending
 extern unsigned gPrevTimeInMs; // 0xc0fd6c
 extern unsigned gTimeInMs_454; // 0xc0fd74
@@ -3976,19 +3989,19 @@ float CPickup::GetZCoord() { return m_vecPos.z * 0.125; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9147b8; // 0x9147b8
+float g_9147b8 = 0.0004f; // 0x9147b8
 // 0x899360 target: ??__Eg_9e2644@@YAXXZ
 float g_9e2644 = g_9147b8 * 10.0; // 0x9e2644
-extern float g_914810;            // 0x914810
+float g_914810 = 0.0004f; // 0x914810
 // 0x899380 target: ??__Eg_9e3abc@@YAXXZ
 float g_9e3abc = g_914810 * 10.0; // 0x9e3abc
-extern float g_914824;            // 0x914824
+float g_914824 = 0.0004f; // 0x914824
 // 0x8993d0 target: ??__Eg_9e64f4@@YAXXZ
 float g_9e64f4 = g_914824 * 10.0; // 0x9e64f4
-extern float g_914838;            // 0x914838
+float g_914838 = 0.0004f; // 0x914838
 // 0x8993f0 target: ??__Eg_9e6a8c@@YAXXZ
 float g_9e6a8c = g_914838 * 10.0; // 0x9e6a8c
-extern float g_914850;            // 0x914850
+float g_914850 = 0.0004f; // 0x914850
 // 0x899490 target: ??__Eg_9ef5e0@@YAXXZ
 float g_9ef5e0 = g_914850 * 10.0; // 0x9ef5e0
 
@@ -4433,7 +4446,7 @@ void Func_44d000() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned int gBranchDraft_9ef5dc;  // 0x9ef5dc
+unsigned int gBranchDraft_9ef5dc; // 0x9ef5dc
 
 
 // 0x44ab30
@@ -4658,8 +4671,8 @@ extern CNodeAddress* gD44a_9e75d4[];   // 0x9e75d4 per area: link records (area,
 extern unsigned char* gD44a_9e76f4[];  // 0x9e76f4 per area: one byte per link
 extern unsigned char* gD44a_9e7814[];  // 0x9e7814 per area: one flag byte per link
 extern CPathNode* gD44a_9e7394[];      // 0x9e7394 per area: CPathNode records
-extern short gD44a_9e6a68;            // 0x9e6a68
-extern unsigned short gD44a_9ef5be;   // 0x9ef5be
+short gD44a_9e6a68; // 0x9e6a68
+unsigned short gD44a_9ef5be; // 0x9ef5be
 extern char gD44a_9e6521[];           // 0x9e6521
 extern char gD44a_bfe9b0[];           // 0xbfe9b0
 extern unsigned short gD44a_c100c0;   // 0xc100c0

@@ -94,6 +94,29 @@
 #include "KeyFrameTrans.h"
 #include "Common.h"
 #include "rw_api.h"
+unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4
+unsigned short gModel_93ffec = 65535; // 0x93ffec
+float g_94ba14 = 0.006f; // 0x94ba14
+float g_94ba18 = 0.25f; // 0x94ba18
+float g_94ba20 = 4.5f; // 0x94ba20
+float g_94ba24 = 0.75f; // 0x94ba24
+float g_94ba28 = 0.25f; // 0x94ba28
+float g_94ba2c = 0.05f; // 0x94ba2c
+unsigned int g_94ba30 = 150; // 0x94ba30
+unsigned int g_94ba34 = 250; // 0x94ba34
+float g_94bbd0 = 0.5f; // 0x94bbd0
+float g_94bbd4 = 0.85f; // 0x94bbd4
+float g_94bbd8 = 0.25f; // 0x94bbd8
+int gTimeCycleIndex; // 0xc0d064
+unsigned short gNumTempObjects; // 0xc41b10
+float g_cac9f4; // 0xcac9f4
+unsigned int g_cb9048; // 0xcb9048
+unsigned int g_cb9228; // 0xcb9228
+CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8
+unsigned int g_cb92e9; // 0xcb92e9
+unsigned int g_cb92ec; // 0xcb92ec
+float g_d0d09c; // 0xd0d09c
+float g_d0d0a0; // 0xd0d0a0
 extern double g_8a1d70; // 0x8a1d70 kept as a named constant: a literal changes the code here
 extern float g_8a1dc8; // 0x8a1dc8 kept as a named constant: a literal changes the code here
 extern double g_8a1ee0; // 0x8a1ee0 kept as a named constant: a literal changes the code here
@@ -648,7 +671,7 @@ void CVehicle::ProcessCarAlarm() {
     this->m_nAlarmState = t - (short)d;
 }
 
-extern int gCount_9e0bd8_70c; // 0x9e0bd8 vehicles with +0x428 bit 0
+int gCount_9e0bd8_70c; // 0x9e0bd8 vehicles with +0x428 bit 0
 // +0x428 bit 0 set / cleared, counted in 0x9e0bd8
 // 0x70c480
 void CVehicle::ChangeLawEnforcerState(int on) {
@@ -1029,7 +1052,7 @@ void RenderVehicleHiDetail_7679e0();                                            
 void RenderVehicleHiDetailAlpha_7685e0();                                                // 0x7685e0
 RpAtomic* Func_4d2be0(RpAtomic* atomic, int);                                                        // 0x4d2be0 (second argument: callers push 0, never read)
 bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char type);         // 0x732d20
-extern char gCreatingDamaged;                                                            // 0xb12810
+char gCreatingDamaged; // 0xb12810
 
 // 0x70c730
 bool CVehicle::CarHasRoof() {
@@ -1464,7 +1487,7 @@ float CVehicle::GetDooorAngleOpenRatio(int a0) { return 0.0f; }
 extern unsigned char gClockHours;             // 0xbfd4c7
 extern unsigned char gClockMinutes;           // 0xbfd4c6
 extern float gWeatherA;                       // 0xd0d050
-extern float g_d0d058;                        // 0xd0d058
+float g_d0d058; // 0xd0d058
 extern char g_c98fcc;                         // 0xc98fcc
 bool WheelEffectsInterior();                  // 0x7608d0
 
@@ -2029,14 +2052,14 @@ void CVehicle::SetModelIndex(int id) {
 
 // ---- one wheel's friction / drive force (0x710d00); flags 0xcb9458 / 0xcb9459 / 0xcb945a are
 // static bools of the original (0xcb9458 only ever set here)
-extern char g_cb9458_710;                                        // 0xcb9458
-extern char g_cb9459_710;                                        // 0xcb9459 (driving: no brake, some thrust)
-extern char g_cb945a_710;                                        // 0xcb945a (braking)
-extern float gWheelSlipK_94ba04;                                 // 0x94ba04
-extern float gWheelSkidK_94ba00;                                 // 0x94ba00
-extern float gWheelRandA_94b9f4;                                 // 0x94b9f4
-extern float gWheelRandMax_94b9f8;                               // 0x94b9f8
-extern float gBrakeBase_caca14;                                  // 0xcaca14
+char g_cb9458_710; // 0xcb9458
+char g_cb9459_710; // 0xcb9459 (driving: no brake, some thrust)
+char g_cb945a_710; // 0xcb945a (braking)
+float gWheelSlipK_94ba04 = 0.2f; // 0x94ba04
+float gWheelSkidK_94ba00 = 0.3f; // 0x94ba00
+float gWheelRandA_94b9f4 = 0.13f; // 0x94b9f4
+float gWheelRandMax_94b9f8 = 0.3f; // 0x94b9f8
+float gBrakeBase_caca14; // 0xcaca14
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 // 0x710d00
 void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
@@ -2212,13 +2235,13 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
     ((CPhysical*)this)->ApplyTurnForce(tf, *point);
 }
 
-extern char gBikeWheelSkidding_711;   // 0xcb945b
-extern char gBikeWheelReversing_711;  // 0xcb945c
-extern char gBikeWheelDriving_711;    // 0xcb945d
-extern char gBikeWheelBraking_711;    // 0xcb945e
-extern float gBikeWheelRand_711;      // 0x94ba08
-extern float gBikeWheelRandMax_711;   // 0x94ba0c
-extern float gBikeWheelTurnScale_711; // 0x94ba10
+char gBikeWheelSkidding_711; // 0xcb945b
+char gBikeWheelReversing_711; // 0xcb945c
+char gBikeWheelDriving_711; // 0xcb945d
+char gBikeWheelBraking_711; // 0xcb945e
+float gBikeWheelRand_711 = 0.05f; // 0x94ba08
+float gBikeWheelRandMax_711 = 0.12f; // 0x94ba0c
+float gBikeWheelTurnScale_711 = 2.0f; // 0x94ba10
 
 // 0x711490
 void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point,
@@ -2442,7 +2465,7 @@ void CVehicle::UpdateComponentTilt(RwFrame* frame, float heightA, float heightB,
 }
 
 extern CColModel gColModel[4];                         // 0xcb9338
-extern float gSpecialColVals_cb9238[4][10];            // 0xcb9238 (+0 100, +0x10..+0x1c zeroed)
+float gSpecialColVals_cb9238[4][10]; // 0xcb9238 (+0 100, +0x10..+0x1c zeroed)
 void Func_417120(CColModel* c);                        // 0x417120
 // a special col model slot for the vehicle (+0x48b; flag 0x4000000 of +0x40): kept if it has one, else the
 // first free of 4 gets a copy of its model's col model; false when all are used
@@ -2482,10 +2505,10 @@ bool WheelEffectsInterior();                                                    
 void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float dirY, int state, char* flags,
                                float size); // 0x74cd20
 
-extern float gExhaustIdleVelocity_718;                  // 0xcb9460
-extern unsigned gExhaustIdleInit_718;                   // 0xcb9464
-extern float gExhaustChanceThreshold_718;               // 0x94bbe0
-extern float gExhaustThrottleThreshold_718;             // 0x94bbdc
+float gExhaustIdleVelocity_718; // 0xcb9460
+unsigned gExhaustIdleInit_718; // 0xcb9464
+float gExhaustChanceThreshold_718 = 2.5f; // 0x94bbe0
+float gExhaustThrottleThreshold_718 = 0.5f; // 0x94bbdc
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 
 // 0x718490
@@ -3179,8 +3202,8 @@ void WaterCreatureManager_c::Update(float t) {
 
 extern unsigned char gActiveCam;                               // 0xbfc4a1
 extern float g_bfc538;                                         // 0xbfc538
-extern float gHeadlampCoronaScale_71ad;                        // 0x94bbe4
-extern float gTaillampCoronaScale_71ad;                        // 0x94bbe8
+float gHeadlampCoronaScale_71ad = 0.4f; // 0x94bbe4
+float gTaillampCoronaScale_71ad = 0.2f; // 0x94bbe8
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b,
                     unsigned char alpha, CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -3386,7 +3409,7 @@ void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)2);
 }
 
-extern void* gSingleHeadlightShadow_71b; // 0xcdb30c
+void* gSingleHeadlightShadow_71b; // 0xcdb30c
 void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* texture, CVector* pos,
                                     float frontX, float frontY, float sideX, float sideY, unsigned char r, unsigned char g,
                                     unsigned char b, float rearRange); // 0x74bdc0
@@ -3460,9 +3483,9 @@ void CVehicle::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool l
 }
 
 extern char g_cb92e8;                  // 0xcb92e8
-extern float gVehicleBrakeLightR_71b;  // 0x94bbec
-extern float gVehicleBrakeLightG_71b;  // 0x94bbf0
-extern float gVehicleBrakeLightB_71b;  // 0x94bbf4
+float gVehicleBrakeLightR_71b = 0.1f; // 0x94bbec
+float gVehicleBrakeLightG_71b = 0.02f; // 0x94bbf0
+float gVehicleBrakeLightB_71b = 0.02f; // 0x94bbf4
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz,
               float distance, float r, float g, float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 
@@ -3609,8 +3632,8 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     }
 }
 
-extern unsigned char gSirenInputHistory_71a[5]; // 0xc008f9
-extern unsigned char gSirenInputIndex_71a;      // 0xc008fe
+unsigned char gSirenInputHistory_71a[5]; // 0xc008f9
+unsigned char gSirenInputIndex_71a; // 0xc008fe
 
 // 0x71ab90
 void CVehicle::ProcessSirenAndHorn(bool enabled) {
@@ -3793,10 +3816,10 @@ CVector CVehicleAnimGroup::GetEntryPoint_71e460(int index) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94b9c8; // 0x94b9c8
+float g_94b9c8 = 0.0004f; // 0x94b9c8
 // 0x89c830 target: ??__Eg_cb9220@@YAXXZ
 float g_cb9220 = g_94b9c8 * 10.0; // 0xcb9220
-extern float g_94bb2c;            // 0x94bb2c
+float g_94bb2c = 0.0004f; // 0x94bb2c
 // 0x89c850 target: ??__Eg_cb9320@@YAXXZ
 float g_cb9320 = g_94bb2c * 10.0; // 0xcb9320
 
@@ -4104,42 +4127,42 @@ void CVehicle::Func_70bd20() {
 }
 
 void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1); // 0x70eff0 (the call's ecx is the object; was a view class's Call())
-extern float gNextDraft_94bb7c;                                                             // 0x94bb7c
-extern float gNextDraft_94bb80;                                                             // 0x94bb80
-extern float gNextDraft_94bb84;                                                             // 0x94bb84
+float gNextDraft_94bb7c = 0.2f; // 0x94bb7c
+float gNextDraft_94bb80; // 0x94bb80
+float gNextDraft_94bb84; // 0x94bb84
 extern float gNextDraft_d1629c;                                                             // 0xd1629c
 extern unsigned char gNextDraft_d1628e;                                                     // 0xd1628e
 extern CVector gNextDraft_94bb34;                                                           // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
-extern unsigned int gNextDraft_94bb38;                                                      // 0x94bb38
-extern unsigned int gNextDraft_94bb3c;                                                      // 0x94bb3c
+unsigned int gNextDraft_94bb38 = 0x408d1eb8; // 0x94bb38
+unsigned int gNextDraft_94bb3c = 0xbfa28f5c; // 0x94bb3c
 extern CVector gNextDraft_94bb40;                                                           // 0x94bb40 (a vector)
-extern unsigned int gNextDraft_94bb44;                                                      // 0x94bb44
-extern unsigned int gNextDraft_94bb48;                                                      // 0x94bb48
+unsigned int gNextDraft_94bb44 = 0x40366666; // 0x94bb44
+unsigned int gNextDraft_94bb48 = 0xbf000000; // 0x94bb48
 extern CVector gNextDraft_94bb4c;                                                           // 0x94bb4c (a vector)
-extern unsigned int gNextDraft_94bb50;                                                      // 0x94bb50
-extern unsigned int gNextDraft_94bb54;                                                      // 0x94bb54
+unsigned int gNextDraft_94bb50 = 0x40366666; // 0x94bb50
+unsigned int gNextDraft_94bb54 = 0xbf000000; // 0x94bb54
 extern CVector gNextDraft_94bb58;                                                           // 0x94bb58 (a vector)
-extern unsigned int gNextDraft_94bb5c;                                                      // 0x94bb5c
-extern unsigned int gNextDraft_94bb60;                                                      // 0x94bb60
+unsigned int gNextDraft_94bb5c = 0x4019999a; // 0x94bb5c
+unsigned int gNextDraft_94bb60 = 0xbf48f5c3; // 0x94bb60
 extern CVector gNextDraft_94bb64;                                                           // 0x94bb64 (a vector)
-extern unsigned int gNextDraft_94bb68;                                                      // 0x94bb68
-extern unsigned int gNextDraft_94bb6c;                                                      // 0x94bb6c
+unsigned int gNextDraft_94bb68 = 0x40dbd70a; // 0x94bb68
+unsigned int gNextDraft_94bb6c = 0xbfd33333; // 0x94bb6c
 extern CVector gNextDraft_94bb70;                                                           // 0x94bb70 (a vector)
-extern unsigned int gNextDraft_94bb74;                                                      // 0x94bb74
-extern unsigned int gNextDraft_94bb78;                                                      // 0x94bb78
+unsigned int gNextDraft_94bb74 = 0x3fc00000; // 0x94bb74
+unsigned int gNextDraft_94bb78 = 0xbf147ae1; // 0x94bb78
 extern CVector gNextDraft_94bb88;                                                           // 0x94bb88 (a vector)
-extern unsigned int gNextDraft_94bb8c;                                                      // 0x94bb8c
-extern unsigned int gNextDraft_94bb90;                                                      // 0x94bb90
+unsigned int gNextDraft_94bb8c = 0x3ee147ae; // 0x94bb8c
+unsigned int gNextDraft_94bb90 = 0xbf051eb8; // 0x94bb90
 extern CVector gNextDraft_94bb94;                                                           // 0x94bb94 (a vector)
-extern unsigned int gNextDraft_94bb98;                                                      // 0x94bb98
-extern unsigned int gNextDraft_94bb9c;                                                      // 0x94bb9c
+unsigned int gNextDraft_94bb98 = 0x3ee66666; // 0x94bb98
+unsigned int gNextDraft_94bb9c; // 0x94bb9c
 extern CVector gNextDraft_94bba0;                                                      // 0x94bba0 (a vector)
 extern CVector gNextDraft_94bbac;                                                      // 0x94bbac (a vector)
 extern CVector gNextDraft_94bbb8;                                                      // 0x94bbb8 (a vector)
 extern CVector gNextDraft_94bbc4;                                                      // 0x94bbc4 (a vector)
 extern CVector gNextDraft_cb92f0;                                                           // 0xcb92f0 (a vector)
-extern unsigned int gNextDraft_cb92f4;                                                      // 0xcb92f4
-extern unsigned int gNextDraft_cb92f8;                                                      // 0xcb92f8
+unsigned int gNextDraft_cb92f4; // 0xcb92f4
+unsigned int gNextDraft_cb92f8; // 0xcb92f8
 extern CVector gNextDraft_cb92fc;                                                      // 0xcb92fc (a vector)
 extern CVector gNextDraft_cb9308;                                                      // 0xcb9308 (a vector)
 extern CVector gNextDraft_cb9314;                                                      // 0xcb9314 (a vector)

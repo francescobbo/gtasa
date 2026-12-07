@@ -162,7 +162,7 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94a570; // 0x94a570
+float g_94a570 = 0.0004f; // 0x94a570
 // 0x89c5e0 target: ??__EgBikeGripScale@@YAXXZ
 float gBikeGripScale = g_94a570 * 10.0; // 0xca8898
 
@@ -187,7 +187,7 @@ void CBike::Render() {
 
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points,
                             CColPoint* linePoints, float* lineDists, bool split); // 0x417140
-extern unsigned gBikeRiderCollisionInit_ca8890;                              // 0xca8890
+unsigned gBikeRiderCollisionInit_ca8890; // 0xca8890
 extern CColPoint gBikeRiderCollisionPoints_ca8310[32];                       // 0xca8310
 
 // 0x6ecb00
@@ -498,7 +498,7 @@ bool CBike::ProcessAI(int* flags) {
 extern char g_cb92d2;                  // 0xcb92d2
 extern float g_c007c4;                 // 0xc007c4 (mouse x)
 extern float g_c007c8;                 // 0xc007c8 (mouse y)
-extern float gBikeSteerSquared_ca8894; // 0xca8894
+float gBikeSteerSquared_ca8894; // 0xca8894
 extern int gGameLogicState;            // 0x9e2358
 
 // the player's pad into steering (+0x58c), lean (+0x650), gas / brake and handbrake
@@ -665,7 +665,7 @@ void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
 }
 
 // Drafts: callee conventions not verified yet.
-extern float g_94a558;                    // 0x94a558
+float g_94a558 = 0.02f; // 0x94a558
 void d6c_766980(RwObject* clump, int flags); // 0x766980
 void SlowVehicleAtPathNode(void* v);                // 0x425790
 float __CIcos();                                                                                // 0x854350
@@ -761,7 +761,7 @@ bool CBike::BurstTyre(int a0, int a1) {
 }
 
 extern float g_c0fd50;  // 0xc0fd50 (time step)
-extern float g_94a574;  // 0x94a574
+float g_94a574 = 0.00555556f; // 0x94a574
 // thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,

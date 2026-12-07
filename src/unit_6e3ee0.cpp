@@ -660,11 +660,11 @@ void CBike::DoBurstAndSoftGroundRatios() {
 }
 
 extern float gBikeGripScale;       // 0xca8898
-extern int gBikeWheelStates_6e[2]; // 0xca82fc
+int gBikeWheelStates_6e[2]; // 0xca82fc
 static float gBikeWheelDrive_6e;   // 0xca830c
-extern float gBikeStoppieDamping_94a5d4;   // 0x94a5d4
-extern float gBikeWheelieLean_94a5d8;      // 0x94a5d8
-extern float gBikeWheelieMoveScale_94a5dc; // 0x94a5dc
+float gBikeStoppieDamping_94a5d4 = 0.05f; // 0x94a5d4
+float gBikeWheelieLean_94a5d8 = -0.1f; // 0x94a5d8
+float gBikeWheelieMoveScale_94a5dc = 0.01f; // 0x94a5dc
 void ScanForPedDanger(CVehicle* vehicle);      // 0x42ecb0
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 

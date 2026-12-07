@@ -280,7 +280,7 @@ CTask* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(CPed* actor) {
 // 0x63acc0
 CTask* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(CPed* p) { return 0; }
 
-extern int gHandSignalAnimBlock_946644;      // 0x946644
+int gHandSignalAnimBlock_946644 = -1; // 0x946644
 void RequestModel_408b00(int model, int flags); // 0x408b00
 // 0x63a9d0
 CTask* CTaskComplexPlayHandSignalAnim::CreateSubTask(int type) {

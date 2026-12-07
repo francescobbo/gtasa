@@ -37,6 +37,15 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "PsGlobal.h"
+float gAudioHardwareInitScaleBase = 0.0004f; // 0x91c214
+float gDirectionalMikeFrontLimit = 0.707f; // 0x91c338
+float gDirectionalMikeRearLimit = -0.707f; // 0x91c33c
+float gDirectionalMikeMaxAttenuation = -6.0f; // 0x91c340
+float gListenerMaxForwardOffset = 0.5f; // 0x91c344
+float gListenerMinPlayerDistance = 0.5f; // 0x91c348
+float gListenerRearOffset = 2.0f; // 0x91c34c
+float gCollisionAudioInitScaleBase = 0.0004f; // 0x91d97c
+char gAutoScanUserTracks; // 0xc339f9
 class CAEMP3BankLoader;
 class CAEMP3TrackLoader;
 

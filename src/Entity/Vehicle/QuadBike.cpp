@@ -24,10 +24,10 @@ static inline float AbsF(float x) { return x < 0.0f ? -x : x; }
 
 // Globals read by 0x702bf0 / 0x702f70 / 0x703420. Names are addresses; types guessed from the asm
 // (double where the asm does an 8-byte x87 load, float otherwise).
-extern char g_94b4a8;   // 0x94b4a8
-extern float g_94b4c4;  // 0x94b4c4
-extern float g_94b4c8;  // 0x94b4c8
-extern float g_94b4cc;  // 0x94b4cc
+char g_94b4a8 = 1; // 0x94b4a8
+float g_94b4c4 = 0.995f; // 0x94b4c4
+float g_94b4c8 = 0.995f; // 0x94b4c8
+float g_94b4cc = 1.0f; // 0x94b4cc
 extern char g_cb92d2;   // 0xcb92d2
 extern float g_c0fd50;  // 0xc0fd50
 extern float g_c007c4;  // 0xc007c4
@@ -265,7 +265,7 @@ CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, f
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94b4bc; // 0x94b4bc
+float g_94b4bc = 0.0004f; // 0x94b4bc
 // 0x89c7d0 target: ??__Eg_cb9198@@YAXXZ
 float g_cb9198 = g_94b4bc * 10.0; // 0xcb9198
 

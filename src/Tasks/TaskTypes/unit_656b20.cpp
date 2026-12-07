@@ -367,12 +367,12 @@ bool CTaskSimpleSitDown::ProcessPed(CPed* p0) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_946bc8; // 0x946bc8
+float g_946bc8 = 0.0004f; // 0x946bc8
 // 0x65d3d0 target: ??_GCTaskComplexSequence@@UAEPAXI@Z
 
 // 0x89bf70 target: ??__Eg_ca5100@@YAXXZ
 float g_ca5100 = g_946bc8 * 10.0; // 0xca5100
-extern float g_94759c;            // 0x94759c
+float g_94759c = 0.0004f; // 0x94759c
 // 0x89c000 target: ??__Eg_ca6408@@YAXXZ
 float g_ca6408 = g_94759c * 10.0; // 0xca6408
 

@@ -17,7 +17,7 @@
 // Unit 0x763a90-0x763c20 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x825a70
 int Func_83bdd0(unsigned id, void* read, void* write, void* getSize);                // 0x83bdd0
-extern int gPlugin_d13c6c;                                                           // 0xd13c6c
+int gPlugin_d13c6c; // 0xd13c6c
 
 // ---- Plugin 0x253f2fe: a 0x18-byte name string (callbacks below, then the registration).
 void* RwStreamWrite(void* stream, const void* buf, int len); // 0x821340 (RenderWare): stream write

@@ -27,7 +27,7 @@
 #include "FireMgr.h"
 #include "DataGlobalsC.h"
 #include "Pools.h"
-extern char g_94b3e8;      // 0x94b3e8
+char g_94b3e8 = 1; // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
@@ -42,7 +42,7 @@ void UpdateRW();                   // 0x5b1e00
 void* GetFirstObject(void* frame);       // 0x761730
 
 // Constant and global placeholders (names by address; float unless noted).
-extern short g_94b3f0;  // 0x94b3f0
+short g_94b3f0 = 5000; // 0x94b3f0
 extern float g_c0fd50;  // 0xc0fd50
 extern float g_94b3ec;  // 0x94b3ec
 
@@ -1042,7 +1042,7 @@ void CPlane::BlowUpCar(CEntity* damager, bool noEffect) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94b428; // 0x94b428
+float g_94b428 = 0.0004f; // 0x94b428
 // 0x89c7b0 target: ??__Eg_cb9190@@YAXXZ
 float g_cb9190 = g_94b428 * 10.0; // 0xcb9190
 
@@ -1063,7 +1063,7 @@ void CPlane::Fix() {
 // 0x6ffb50 target: ??_GCPlane@@UAEPAXI@Z
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char gEhDraft_cb9194; // 0xcb9194
+unsigned char gEhDraft_cb9194; // 0xcb9194
 
 // 0x6ffa40
 void CPlane::OpenDoor(CPed* param_2, int param_3, int param_4, float param_5, bool param_6) {

@@ -21,6 +21,8 @@
 #include "RwTexDictionary.h"
 #include "RwStream.h"
 #include "BoneTableEntry.h"
+float gAmbientCol2[3]; // 0xd13c1c
+float gAmbientCol[4]; // 0xd13c2c
 
 // Unit 0x760c90-0x762390 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): RenderWare helpers
 // (first atomic / object / child, anim hierarchy, skin).
@@ -215,7 +217,7 @@ void* GetFirstTexture(void* txd) {
     return t;
 }
 
-extern char g_94d814_761;                                                  // 0x94d814
+char g_94d814_761 = 1; // 0x94d814
 // atomic callback: adds the atomic's bounding-sphere centre (world: LTM or modelling matrix of the
 // clump's frame) to *sum
 // 0x7617e0
@@ -352,7 +354,7 @@ int RwIm2DRenderLine(void* verts, int n, int v1, int v2) {
     return ((int (*)(void*, int, int, int))gRwEngineInstance->dOpenDevice.fpIm2DRenderLine)(verts, n, v1, v2);
 }
 
-extern DWORD g_lastPhysUsed; // 0xd137ac, previous result of GetPhysMemoryUsedDelta
+DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
 
 // RenderWare engine table +0x34: indexed 2D primitive
 // 0x761d10 target: ?Im2DRenderIndexed@@YAHHPAXH0H@Z
@@ -497,7 +499,7 @@ void* AtomicRemoveAnimFromSkin(char* atomic, void*) {
     return atomic;
 }
 
-extern float gLightMult;                                         // 0x94c614
+float gLightMult = 1.0f; // 0x94c614
 extern float g_c0f744;                                           // 0xc0f744
 extern CVector gTimeCycVec;                                      // 0xc0f74c
 float Func_578d80();                                             // 0x578d80
@@ -570,8 +572,8 @@ void SetLightsFromTimeCycle() {
 // Array object: IntArrayDraft.h
 extern IntArrayDraft gIntArr_d137a4;                 // 0xd137a4
 extern IntArrayDraft gMutex_d13798;                  // 0xd13798
-extern int gIndex_94d810;                            // 0x94d810
-extern int gFlag_d1379c;                             // 0xd1379c
+int gIndex_94d810 = -1; // 0x94d810
+int gFlag_d1379c; // 0xd1379c
 RpGeometry* Func_781980(void* s);                   // 0x781980 (RpGeometry stream read: the loaders store its result in the geometry array)
 void Func_83bf70(IntArrayDraft* p);                  // 0x83bf70 (called only with the IntArrayDraft lock objects of this unit)
 
@@ -638,8 +640,8 @@ IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
 }
 
 int Func_83c1c0(void* stream, IntArrayDraft* p);                   // 0x83c1c0
-extern unsigned gBuf_d1378c[3];                                    // 0xd1378c: 12-byte header read by Func_761070
-extern unsigned gValue_d137a0;                                     // 0xd137a0: set from the stream by Func_761070
+unsigned gBuf_d1378c[3]; // 0xd1378c 12-byte header read by Func_761070
+unsigned gValue_d137a0; // 0xd137a0 set from the stream by Func_761070
 
 // Draft: the original takes the stream in eax, the frame array in ebx and the geometry array as its stack argument.
 // 0x760db0
@@ -676,7 +678,7 @@ RpAtomic* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms)
 // Callees and globals for the drafts 0x760ee0, 0x761120 and 0x761fd0 (defined elsewhere).
 IntArrayDraft* Func_760be0(IntArrayDraft* arr, void* stream); // 0x760be0 (written in unit_7587d0.cpp; the original takes arr in ebx, stream in edi)
 extern BoneTableEntry gRec_d137b0[];              // 0xd137b0: 0x10-byte records (parent index, position)
-extern char gBuilt_d13bb0;                        // 0xd13bb0: set once by Func_761fd0
+char gBuilt_d13bb0; // 0xd13bb0 set once by Func_761fd0
 
 // 0x760ee0
 void* Func_760ee0(void* stream) {

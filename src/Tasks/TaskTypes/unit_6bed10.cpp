@@ -392,8 +392,8 @@ static inline float* PosOf_6bed10(CEntity* o) {
     return m ? &m->pos.x : &o->m_placement.x;
 }
 extern float gLayoutDraft_bfc598;             // 0xbfc598
-extern int gLayoutDraft_949384;               // 0x949384
-extern int gLayoutDraft_949388;               // 0x949388
+int gLayoutDraft_949384 = 5000; // 0x949384
+int gLayoutDraft_949388 = 8000; // 0x949388
 void RequestModel_408b00(int id, int flags);  // 0x408b00
 short __fastcall Func_550650(void* pad, int); // 0x550650 CPad member
 short __fastcall Func_550700(void* pad, int); // 0x550700 CPad member
@@ -1266,15 +1266,15 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_949398; // 0x949398
+float g_949398 = 0.0004f; // 0x949398
 // 0x6c15a0 target: ??_GCTaskSimpleHoldEntity@@UAEPAXI@Z
 
 // 0x89c2b0 target: ??__Eg_ca6d90@@YAXXZ
 float g_ca6d90 = g_949398 * 10.0; // 0xca6d90
-extern float g_949650;            // 0x949650
+float g_949650 = 0.0004f; // 0x949650
 // 0x89c2d0 target: ??__Eg_ca6d98@@YAXXZ
 float g_ca6d98 = g_949650 * 10.0; // 0xca6d98
-extern float g_949714;            // 0x949714
+float g_949714 = 0.0004f; // 0x949714
 // 0x89c310 target: ??__Eg_ca6e24@@YAXXZ
 float g_ca6e24 = g_949714 * 10.0; // 0xca6e24
 

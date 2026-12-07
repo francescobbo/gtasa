@@ -22,6 +22,8 @@
 #include "PedGroup.h"
 #include "MaskedByteArray.h"
 #include "VectorOutOfLineCalls.h"
+ObjectPool<CPedAttractorSlot>* gPedAttractorPool; // 0xc018dc
+CPedAttractorManager* gPedAttractorManager; // 0xc96714
 
 // The std::vector<T> the attractor code uses (MSVC 2010, iterator debugging off: first, last, end, then the
 // empty allocator at +0xc): the compiler emits their out-of-line members here, the `target:` lines name them.
@@ -1434,7 +1436,7 @@ CPedAttractor* CPedAttractorManager::Func_60b760(CPed* ped, C2dEffectAttractor* 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94522c; // 0x94522c
+float g_94522c = 0.0004f; // 0x94522c
 // place a0: the shelter's point a0 (0x60b1c0) around the effect
 // 0x60ba00
 void CPedShelterAttractor::ComputeAttractPos(int a0, CVector* a1) {

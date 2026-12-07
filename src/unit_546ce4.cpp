@@ -29,7 +29,7 @@
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (unit_5483f0.cpp)
-extern char gLineBuffer[0x200];                  // 0xbfeb38
+char gLineBuffer[0x200]; // 0xbfeb38
 
 
 // the pool members, out of line (explicit instantiation of ObjectPool<CEntryInfoNode> below)
@@ -41,7 +41,7 @@ extern char gLineBuffer[0x200];                  // 0xbfeb38
 // the entry info node pool (0x14-byte slots, pool pointer 0xc018a4)
 template struct ObjectPool<CEntryInfoNode>;
 // 0x546dd0 target: ?New@?$ObjectPool@VCEntryInfoNode@@@@QAEPAVCEntryInfoNode@@XZ
-extern ObjectPool<CEntryInfoNode>* gEntryInfoPool_546; // 0xc018a4
+ObjectPool<CEntryInfoNode>* gEntryInfoPool_546; // 0xc018a4
 
 // 0x546e60
 CEntryInfoNode* EntryInfoNodeNew(unsigned size) { return gEntryInfoPool_546->New(); } // operator new of the entry info nodes
@@ -152,7 +152,7 @@ void GetNameAndDamage_547130(const char* node, char* name, bool* damaged) {
     }
 }
 
-extern int gLoadingModelId_bfeb30;                   // 0xbfeb30
+int gLoadingModelId_bfeb30; // 0xbfeb30
 const char* GetFrameNodeName(void* frame);           // 0x763c00
 void SetAtomicRenderCB(RpAtomic* atomic, void (*cb)(RpAtomic*)); // 0x766fb0
 void SetAtomicModelId(RpAtomic* atomic, short id);              // 0x7668b0
@@ -302,7 +302,7 @@ void AddCarGenerator_547920(CFileCarGenerator* c, int ipl) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_93f7d8; // 0x93f7d8
+float g_93f7d8 = 0.0004f; // 0x93f7d8
 // 0x89aad0 target: ??__Eg_bfeb28@@YAXXZ
 float g_bfeb28 = g_93f7d8 * 10.0; // 0xbfeb28
 

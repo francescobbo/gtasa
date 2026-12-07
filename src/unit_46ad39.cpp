@@ -65,6 +65,12 @@
 
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
+unsigned char g_9435be = 1; // 0x9435be
+short g_abc4d0; // 0xabc4d0
+short g_abc4d4; // 0xabc4d4
+char g_c41b12_p2; // 0xc41b12
+char g_cb92d0; // 0xcb92d0
+char g_cb92d1; // 0xcb92d1
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
 extern int gScriptLocals_ac02d0[0x400];   // 0xac02d0
@@ -77,7 +83,7 @@ extern tScriptRectangle gScrI[0x80];      // 0xb0a6c0 (0x3c each, to 0xb0c4de)
 extern tBuildingSwap gScrJ_abc3a0[25];    // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];             // 0xabc350 invisible entities
 extern char g_abb9fa;                          // 0xabb9fa
-extern int gScrMisc2_abf010[4];           // 0xabf010
+int gScrMisc2_abf010[4]; // 0xabf010
 extern unsigned short gScriptTextIndex;    // 0xabc4d8 (declared the same in unit_734240.cpp)
 extern unsigned short g_abc4dc;            // 0xabc4dc
 extern unsigned short g_abc4cc;            // 0xabc4cc
@@ -539,7 +545,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
 void SetTimeOfDay(int hours, int minutes, int seconds);                     // 0x53b260
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a, char b); // 0x4367a0
 extern CText gText_46c;                                                     // 0x949960
-extern char gSubtitles;                                                     // 0xc3397c (menu: subtitles on)
+char gSubtitles; // 0xc3397c (menu: subtitles on)
 void PrintMessageNow(const char* t, int time, int a, int b);                // 0x6ccaa0
 extern float gTimeStep;                                                     // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y);                              // 0x5829f0
@@ -1114,7 +1120,7 @@ void Func_46ab90();                                         // 0x46ab90
 int GetPedTypeBit(int a0);                                  // 0x6251d0
 void Func_6253b0(int a, int b, int c);                      // 0x6253b0
 void Func_6253e0(int a, int b);                             // 0x6253e0
-extern char gFadeInAfterMission;            // 0xabb8f7
+char gFadeInAfterMission; // 0xabb8f7
 extern char g_c101ac;                       // 0xc101ac
 extern char g_9e2631;                       // 0x9e2631
 extern float g_945cb0;                      // 0x945cb0
@@ -1124,8 +1130,8 @@ extern char g_c9d00c;                       // 0xc9d00c
 extern char g_9e3a75;                       // 0x9e3a75
 extern char g_d13785;                       // 0xd13785
 extern char g_bffc44_46d3;                  // 0xbffc44
-extern int g_bfc48e_46d3;                   // 0xbfc48e
-extern int g_bfc492_46d3;                   // 0xbfc492
+int g_bfc48e_46d3; // 0xbfc48e
+int g_bfc492_46d3; // 0xbfc492
 extern char g_bfc48d_46d3;                  // 0xbfc48d
 extern char g_bfd138;                       // 0xbfd138
 extern float g_93f200;                      // 0x93f200
@@ -1138,7 +1144,7 @@ extern int g_bffbb0_46d3;                   // 0xbffbb0
 extern int g_abbe10;                        // 0xabbe10
 extern char gIplLoadingDisabled;            // 0x95c796
 extern short gFlashItem;                    // 0xc36300
-extern char g_c3396c;                       // 0xc3396c
+char g_c3396c; // 0xc3396c
 extern char g_abbe22;                       // 0xabbe22
 extern float g_abbe1c_46d3;                 // 0xabbe1c
 extern float g_abbe18_46d3;                 // 0xabbe18
@@ -1148,7 +1154,7 @@ extern char gChainDown;                     // 0xabb9fe
 extern char g_abb9fb;                       // 0xabb9fb
 extern char g_c0fed1_46d3;                  // 0xc0fed1
 extern char g_abbe37;                       // 0xabbe37
-extern char g_abb8f6;                       // 0xabb8f6
+char g_abb8f6; // 0xabb8f6
 extern char g_abb8eb;                       // 0xabb8eb
 extern char g_abbe2a;                       // 0xabbe2a
 extern char g_abbe2b;                       // 0xabbe2b
@@ -1157,17 +1163,17 @@ extern int gLargestMission_abbe3c;          // 0xabbe3c
 extern short gNumMissions_abbe38;           // 0xabbe38
 extern short gNumExclusive;                 // 0xabbe34
 extern int gLargestExclusive_abbe30;        // 0xabbe30
-extern char g_abbe29;                       // 0xabbe29
+char g_abbe29; // 0xabbe29
 extern char g_abbe27;                       // 0xabbe27
-extern int g_abbe2c;                        // 0xabbe2c
+int g_abbe2c; // 0xabbe2c
 extern char g_abbe3a;                       // 0xabbe3a
-extern char g_abbe21[6]; // 0xabbe21: six flags, cleared by the loop in InitScripts
+char g_abbe21[6]; // 0xabbe21 six flags, cleared by the loop in InitScripts
 // 0xc967ac (+ group * 0x2d4): gPedGroups (PedGroup.h)
-extern short g_c10115_46d3;                 // 0xc10115
-extern char g_c10223_46d3;                  // 0xc10223
-extern char g_abbe25_46d3;                  // 0xabbe25
-extern int g_abbe44_46d3;                   // 0xabbe44
-extern char g_abbe36_46d3;                  // 0xabbe36
+short g_c10115_46d3; // 0xc10115
+char g_c10223_46d3; // 0xc10223
+char g_abbe25_46d3; // 0xabbe25
+int g_abbe44_46d3; // 0xabbe44
+char g_abbe36_46d3; // 0xabbe36
 extern char g_940296;                       // 0x940296
 extern float g_9158a4_46d3;                 // 0x9158a4
 extern char g_cb92e8;                       // 0xcb92e8
@@ -1639,11 +1645,11 @@ loaded:
         gDecisionMakers = new CDecisionMakers;
 }
 
-extern short gCommandsThisFrame_abc168;        // 0xabc168
-extern short gScriptsThisFrame_abc16c;         // 0xabc16c
+short gCommandsThisFrame_abc168; // 0xabc168
+short gScriptsThisFrame_abc16c; // 0xabc16c
 extern float gTimeStep_c0fd4c;                 // 0xc0fd4c
-extern int gScriptTimerA_ac0350;               // 0xac0350
-extern int gScriptTimerB_ac0354;               // 0xac0354
+int gScriptTimerA_ac0350; // 0xac0350
+int gScriptTimerB_ac0354; // 0xac0354
 void DrawScriptSpheres();                      // 0x486570
 void ProcessAllSearchLights();                   // 0x4994b0
 void ProcessWaitingForScriptBrain();           // 0x472670

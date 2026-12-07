@@ -23,6 +23,10 @@
 #include "AudioEngine.h"
 #include "Entity.h"
 #include "Timer.h"
+float gCollisionUnitHeaderScaleBase = 0.0004f; // 0x91da0c
+float gCollisionUnitSecondHeaderScaleBase = 0.0004f; // 0x91e654
+float gCollisionUnitThirdHeaderScaleBase = 0.0004f; // 0x91e684
+unsigned short gModelC = 65535; // 0x93ff7c
 
 // a random sound of the range for kind k (0x91da18), not the one played last (+0x7c)
 // 0x4e51d0

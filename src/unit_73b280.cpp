@@ -113,7 +113,7 @@ void Func_73b7b0() {}
 int Func_73b7c0(RwCamera* cam) { return 1; }
 
 extern float gTimeScale; // 0xc0fd58
-extern float g_cd4240;   // 0xcd4240
+float g_cd4240; // 0xcd4240
 // 0x73b7d0
 int Func_73b7d0() { return 1; }
 

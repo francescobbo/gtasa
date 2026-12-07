@@ -49,11 +49,31 @@
 #include "PlayerInfo.h"
 #include "CWeaponModelInfo.h"
 #include "rw_api.h"
+unsigned short gModel_93fe44 = 65535; // 0x93fe44
+unsigned short g_93fe4c = 65535; // 0x93fe4c
+unsigned short gModel_93fe5c = 65535; // 0x93fe5c
+unsigned short gModelId_93fe70 = 65535; // 0x93fe70
+unsigned short gPickupModel = 65535; // 0x93fe74
+unsigned short gModel_93ffdc = 65535; // 0x93ffdc
+unsigned short ms_CollectedPickUpIndex; // 0x9f003c
+unsigned short ms_NumMessages; // 0x9f0090
+int gPlayBackStreamingIndex[16]; // 0x9f5070
+char gPlaybackPaused[16]; // 0x9f50d0
+char gPlaybackLooped[16]; // 0x9f50e0
+char gPlaybackGoingOn[16]; // 0x9f50f0
+float gPlaybackSpeed[16]; // 0x9f5100
+float gPlaybackRunningTime[16]; // 0x9f5140
+int gPlaybackBufferSize[16]; // 0x9f5180
+unsigned gPlaybackIndex[16]; // 0x9f51c0
+CVehicleStateEachFrame* gPlaybackBuffer[16]; // 0x9f5200
+CVehicle* gVehicleForPlayback[16]; // 0x9f5240
+int gNumPlayBackFiles; // 0x9f7030
+void* gTex; // 0xcdb304
 
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
 // accessors): pickups (0x459b80..0x45b650), car recordings (0x45e5b0).
-extern int ms_PickUpsCollected[20];          // 0x9f0040
-extern char g_914870_458;             // 0x914870
+int ms_PickUpsCollected[20]; // 0x9f0040
+char g_914870_458 = 10; // 0x914870
 // 0x458e20
 void CPickups::Init() {
     ms_NumMessages = 0;
@@ -667,12 +687,12 @@ extern unsigned short gDefaultAmmo_914878[];                                    
 extern unsigned char gCurrentPlayer_45b;                                                                    // 0xc100bc
 extern int g_9f505c_45b; // 0x9f505c
 extern int g_9f5058_45b; // 0x9f5058
-extern char g_9f0038_45b;                                                                                   // 0x9f0038
-extern CVehicle* g_9f0034_45b;                                                                              // 0x9f0034
+char g_9f0038_45b; // 0x9f0038
+CVehicle* g_9f0034_45b; // 0x9f0034
 extern CVector g_9f5064_45b;                                                                                // 0x9f5064
-extern unsigned g_9f0030_45b;                                                                               // 0x9f0030
+unsigned g_9f0030_45b; // 0x9f0030
 extern CVector g_9e244c;                                                                                    // 0x9e244c
-extern float g_9e2300;                                                                                      // 0x9e2300
+float g_9e2300; // 0x9e2300
 void SetHelpMessage(const char* text, int a, int b, int c);                                                 // 0x594cb0
 char Func_594c10();                                                                                         // 0x594c10
 bool GetWaterLevel(float x, float y, float z, float* out, int a, int b);                                    // 0x725b30
@@ -1343,7 +1363,7 @@ stop:
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_914864; // 0x914864
+float g_914864 = 0.0004f; // 0x914864
 // car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
 extern unsigned gPrevTimeInMs_c0fd60, gTimeInMs_45e;         // 0xc0fd60 (the previous frame's), 0xc0fd74
 void StopPlayback_45dd00(int slot);                          // 0x45dd00
@@ -1465,10 +1485,10 @@ found_rec:
 
 // 0x8994b0 target: ??__Eg_9ef5f8@@YAXXZ
 float g_9ef5f8 = g_914864 * 10.0; // 0x9ef5f8
-extern float g_914a94;            // 0x914a94
+float g_914a94 = 0.0004f; // 0x914a94
 // 0x899500 target: ??__Eg_9f5060@@YAXXZ
 float g_9f5060 = g_914a94 * 10.0; // 0x9f5060
-extern float g_914aa8;            // 0x914aa8
+float g_914aa8 = 0.0004f; // 0x914aa8
 // 0x899520 target: ??__Eg_9f7034@@YAXXZ
 float g_9f7034 = g_914aa8 * 10.0; // 0x9f7034
 

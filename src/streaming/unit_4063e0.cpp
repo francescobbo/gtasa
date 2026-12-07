@@ -23,20 +23,20 @@ extern HANDLE g_fileHandles[]; // 0x95bc08
 extern char g_fileNames[][64]; // 0x95bc90, cleared per slot on close (name inferred: 64-byte strings)
 
 // Streaming state set up by 0x406c40 (names from usage).
-extern DWORD g_fileFlags; // 0x95bbd8: CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)
-extern int gField_95bbdc; // 0x95bbdc
-extern int gField_95bbe0; // 0x95bbe0: overlapped reads work
-extern CStreamChannel* gp_95bbf4; // 0x95bbf4
-extern int* gp_95bbe4;            // 0x95bbe4: ring of queued channel numbers
-extern int gField_95bbe8;         // 0x95bbe8: ring read index
-extern int gField_95bbec;         // 0x95bbec: ring write index
-extern int gField_95bbf0;         // 0x95bbf0: ring size
+DWORD g_fileFlags; // 0x95bbd8 CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)
+int gField_95bbdc; // 0x95bbdc
+int gField_95bbe0; // 0x95bbe0 overlapped reads work
+CStreamChannel* gp_95bbf4; // 0x95bbf4
+int* gp_95bbe4; // 0x95bbe4 ring of queued channel numbers
+int gField_95bbe8; // 0x95bbe8 ring read index
+int gField_95bbec; // 0x95bbec ring write index
+int gField_95bbf0; // 0x95bbf0 ring size
 extern HANDLE gField_95bbfc;      // 0x95bbfc: semaphore signalled per queued request
-extern DWORD gField_95bbf8;       // 0x95bbf8: reader thread id
+DWORD gField_95bbf8; // 0x95bbf8 reader thread id
 extern HANDLE gField_95bc00;      // 0x95bc00: reader thread
-extern unsigned g_95c490;         // 0x95c490: end of the last request (pos + count)
-extern int gField_95bc04;         // 0x95bc04: channel count
-extern int gField_95bc88;         // 0x95bc88
+unsigned g_95c490; // 0x95c490 end of the last request (pos + count)
+int gField_95bc04; // 0x95bc04 channel count
+int gField_95bc88; // 0x95bc88
 
 void* RwMallocAlign(int size, int align, int unused); // 0x778710
 void RwFreeAlign(void* p);                            // 0x778740

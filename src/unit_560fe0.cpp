@@ -45,7 +45,7 @@
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
 
-extern char g_9e0c01;        // 0x9e0c01
+char g_9e0c01; // 0x9e0c01
 
 static const CVector* MapEntityPosition(CPhysical* entity) {
     CMatrixLink* matrix = entity->m_matrix;
@@ -87,12 +87,12 @@ char CPlayerInfo::IsWasted() { return m_nPlayerState == 1; }
 // 0x561260
 char CPlayerInfo::IsBusted() { return m_nPlayerState == 2; }
 
-extern char g_9e0c9c;                                 // 0x9e0c9c
+char g_9e0c9c; // 0x9e0c9c
 extern char g_c3647b;                                 // 0xc3647b
 extern char g_bd6f3d;                                 // 0xbd6f3d
 extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
-extern char g_c017fc;                                 // 0xc017fc
-extern unsigned char g_c017fd;                        // 0xc017fd
+char g_c017fc; // 0xc017fc
+unsigned char g_c017fd; // 0xc017fd
 extern CText gText;                                   // 0x949960
 void SetHelpMessage(const char* text, int, int, int); // 0x594cb0
 float Func_56f540(unsigned short a0);                // 0x56f540
@@ -270,7 +270,7 @@ void CPlayerInfo::StreamParachuteWeapon(int a) {
     }
 }
 
-extern char g_95e5ac_561; // 0x95e5ac
+char g_95e5ac_561; // 0x95e5ac
 // with the +0x18c field set and 0x95e5ac == 1: weapon 0x2e (1 round) for the ped, also stored at ped +0x70c
 // 0x5619e0
 void CPlayerInfo::GivePlayerParachute() {
@@ -535,8 +535,8 @@ void CPlayerInfo::LoadPlayerSkin() {
 
 // player data: creates the wanted object (0x29c, police scanner audio entity at +0x21c) and the
 // clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
-extern char g_9400d8;                                  // 0x9400d8
-extern char g_9400d9;                                  // 0x9400d9
+char g_9400d8 = 1; // 0x9400d8
+char g_9400d9 = 1; // 0x9400d9
 extern CVector gLastPos_c0188c;                        // 0xc0188c
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 bool Func_469de0();                                    // 0x469de0
@@ -549,7 +549,7 @@ void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
 void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
 void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
 bool Func_41cb00(int model);                           // 0x41cb00 (always false)
-extern char g_9e2366_562;                              // 0x9e2366
+char g_9e2366_562; // 0x9e2366
 static inline CTaskManager* TaskMgr_562(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 static inline CPedIntelligence* Intel_562(CPed* ped) { return ped->m_intelligence; }
 // The enter/exit vehicle button part of 0x5626e0 (0x563249..0x563a10; every return rejoins at 0x563a17),

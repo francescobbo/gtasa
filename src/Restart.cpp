@@ -6,11 +6,11 @@
 #include "DataGlobals.h"
 
 // Unit 0x464ef0-0x465600 (split from unit_44ac20.cpp; start: high objmap boundary).
-extern char g_ababfb; // 0xababfb
-extern char g_ababf8; // 0xababf8
+char g_ababfb; // 0xababfb
+char g_ababf8; // 0xababf8
 extern CVector g_abadcc;  // 0xabadcc (a position: x 0xabadcc, y 0xabadd0, z 0xabadd4; the original copies it as dwords)
 
-extern float g_abac0c_464;        // 0xabac0c
+float g_abac0c_464; // 0xabac0c
 extern float gFloat;              // 0xabac08
 extern float gFloat_abac00;       // 0xabac00
 extern char g_ababfb;             // 0xababfb
@@ -204,7 +204,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_914ad4; // 0x914ad4
+float g_914ad4 = 0.0004f; // 0x914ad4
 // 0x899560 target: ??__Eg_abaa58@@YAXXZ
 float g_abaa58 = g_914ad4 * 10.0; // 0xabaa58
 

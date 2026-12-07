@@ -29,6 +29,10 @@
 #include "Vector2D.h"
 #include "PsGlobal.h"
 #include "rw_api.h"
+char gLanguage; // 0xc339bc
+IMediaEventEx* gMovie_d1dc3c; // 0xd1dc3c
+IVideoWindow* gMovie_d1dc40; // 0xd1dc40
+IMediaSeeking* gMovie_d1dc44; // 0xd1dc44
 
 extern unsigned int g_77a9e5[]; // 0x77a9e5: code bytes, range start of Func_77a9d0 (read as words)
 extern unsigned int g_77aa18[]; // 0x77aa18: code bytes, range end of Func_77a9d0
@@ -38,7 +42,7 @@ extern int g_8a00d8;            // 0x8a00d8: call target read through the asm ca
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
 // WinMain object starts at or before 0x778fa0): small Windows API wrappers. Names from the API semantics.
 // Same objects as in unit_77aab0.cpp (shared header once unit_77c230.cpp is finished).
-extern const char* gWindowTitle; // 0xca3dac
+const char* gWindowTitle; // 0xca3dac
 void Func_7437b0();              // (unit_73eab0.cpp)
 // Opens the path for reading with FILE_FLAG_BACKUP_SEMANTICS (works for directories); if that
 // fails, CreateDirectoryA creates it.
@@ -53,9 +57,9 @@ void EnsureDirectoryExists(const char* path) {
     CloseHandle(h);
 }
 
-extern char gUserFilesDir[256];  // 0xd1deb0
-extern char gGalleryDir[256];    // 0xd1ddb0
-extern char gUserTracksDir[256]; // 0xd1dcb0
+char gUserFilesDir[256]; // 0xd1deb0
+char gGalleryDir[256]; // 0xd1ddb0
+char gUserTracksDir[256]; // 0xd1dcb0
 
 // "My Documents" (Explorer Shell Folders\Personal) + "\\GTA San Andreas User Files", created if
 // missing, plus its "\\Gallery" and "\\User Tracks" subfolders; "data" if the registry lookup fails.
@@ -97,7 +101,7 @@ int ShowErrorMessageBox(const char* text) { return MessageBoxA(NULL, text, gWind
 int ShowWarningMessageBox(const char* text) { return MessageBoxA(NULL, text, gWindowTitle, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST); }
 
 int Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): camera show raster
-extern bool gField_c33984;                       // 0xc33984: frame limiter / vsync setting?
+bool gField_c33984; // 0xc33984 frame limiter / vsync setting?
 extern bool gLoadingInited;                      // 0xc36428
 
 int Func_637a10(int msg, void* arg);    // 0x637a10: event dispatcher
@@ -323,7 +327,7 @@ unsigned GetDirectXVersion() {
 }
 
 void Func_421900(const char* fmt, ...); // 0x421900: empty debug printf
-extern char gCpuVendor[13];             // 0x94db88: CPUID leaf 0 vendor string (ebx, edx, ecx)
+char gCpuVendor[13] = "UnknownVendr"; // 0x94db88 CPUID leaf 0 vendor string (ebx, edx, ecx)
 
 // CPUID: vendor string and MMX / SSE / 3DNow! flags, only reported through the debug printf.
 // 0x779800
@@ -381,8 +385,8 @@ int NumVideoModes();                              // 0x827500: number of video m
 void Func_827530(CVideoMode* vm, int i);          // 0x827530: video mode info
 void Func_827530(RwVideoMode* vm, int i);         // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
 extern DWORD gVideoMem;                           // 0xd18ae0: total video memory (0x7795e0)
-extern char** gModeNames;                         // 0xd1dc30: per video mode, its "W X H X D" name or NULL if unusable
-extern int gModeNamesSub;                         // 0x94db98: subsystem the list was made for
+char** gModeNames; // 0xd1dc30 per video mode, its "W X H X D" name or NULL if unusable
+int gModeNamesSub = -1; // 0x94db98 subsystem the list was made for
 void* MemCalloc(size_t n, size_t size, int hint); // 0x7786b0 (below)
 
 // Frees the mode name list.
@@ -484,20 +488,20 @@ void Func_82cd40(int a);                                  // 0x82cd40
 void Func_82cdd0(int refRate);                            // 0x82cdd0
 int FindRefreshRate(int w, int h, int depth);             // 0x77a130 (below)
 INT_PTR CALLBACK Func_779ee0(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
-extern int gField_d1dc5c;                                 // 0xd1dc5c: selection done before
-extern int gNumSubSystems;                                // 0xd1dc50
-extern char gSubSystems[16][0x50];                        // 0xd18b20
-extern int gCurSubSystem;                                 // 0xd1dc54
-extern unsigned gTsc_d1dc64;                              // 0xd1dc64: rdtsc high
-extern unsigned gTsc_d1dc68;                              // 0xd1dc68: rdtsc low
-extern int gField_d1dc78;                                 // 0xd1dc78: more than one subsystem
-extern int gVideoMode;                                    // 0x94db24
+int gField_d1dc5c; // 0xd1dc5c selection done before
+int gNumSubSystems; // 0xd1dc50
+char gSubSystems[16][0x50]; // 0xd18b20
+int gCurSubSystem; // 0xd1dc54
+unsigned gTsc_d1dc64; // 0xd1dc64 rdtsc high
+unsigned gTsc_d1dc68; // 0xd1dc68 rdtsc low
+int gField_d1dc78; // 0xd1dc78 more than one subsystem
+int gVideoMode = -1; // 0x94db24
 extern int gField_94db14;                                 // 0x94db14: insist on 800x600x32 fullscreen
-extern int gField_c33a0c;                                 // 0xc33a0c: saved video mode
-extern int gField_c33a08;                                 // 0xc33a08
-extern int gField_c3398c;                                 // 0xc3398c
-extern int gField_c339fc;                                 // 0xc339fc
-extern bool gField_d1dc28;                                // 0xd1dc28: 32-bit mode
+int gField_c33a0c; // 0xc33a0c saved video mode
+int gField_c33a08; // 0xc33a08
+int gField_c3398c; // 0xc3398c
+int gField_c339fc; // 0xc339fc
+bool gField_d1dc28; // 0xd1dc28 32-bit mode
 
 extern int gField_94db20;     // 0x94db20: window active (set by the window procedure)
 extern int gVideoMode;        // 0x94db24: current video mode
@@ -553,7 +557,7 @@ void Func_779d30() {
 // 0x77a0f0
 bool IsForegroundApp() { return gField_94db20 != 0; }
 
-extern int gAppActive_d1dc4c; // 0xd1dc4c
+int gAppActive_d1dc4c; // 0xd1dc4c
 // 0x77a100
 bool IsAppActive() { return gAppActive_d1dc4c != 0; }
 
@@ -715,7 +719,7 @@ void Func_54d6c0();           // 0x54d6c0
 void Func_54d6e0();           // 0x54d6e0
 void Func_54d700();           // 0x54d700
 extern CText gText;           // 0x949960
-extern int gSystemLanguage;   // 0xc339b4: PRIMARYLANGID of the system LCID
+int gSystemLanguage; // 0xc339b4 PRIMARYLANGID of the system LCID
 extern int gKeyboardLanguage; // 0xc339b8: 0 other, 1 French, 2 German, 3 Italian, 4 Spanish
 
 // Language detection from GetSystemDefaultLCID / GetUserDefaultLCID / GetKeyboardLayout (primary
@@ -776,10 +780,10 @@ void ReleaseMovieObjects() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94db04; // 0x94db04
+float g_94db04 = 0.0004f; // 0x94db04
 // 0x89d0c0 target: ??__Eg_d187fc@@YAXXZ
 float g_d187fc = g_94db04 * 10.0; // 0xd187fc
-extern float g_94db70;            // 0x94db70
+float g_94db70 = 0.0004f; // 0x94db70
 // 0x89d110 target: ??__Eg_d1dc7c@@YAXXZ
 float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
 
@@ -888,7 +892,7 @@ void Func_77aa40() {
     }
 }
 
-extern int g_94db10; // 0x94db10: one-time init flag for the call through 0x8a00d8
+int g_94db10 = 32; // 0x94db10 one-time init flag for the call through 0x8a00d8
 
 // Sums the 24-bit words of its own code bytes [0x77a9e5, 0x77aa18) via Func_77a960 (the compiler emitted
 // the range bounds as code addresses, so this reads this function's own code: a self-check).

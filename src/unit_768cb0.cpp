@@ -59,6 +59,8 @@
 #include "ProjectileInfo.h"
 #include "FireMgr.h"
 #include "rw_api.h"
+CObject* gFxState_d14b98[32]; // 0xd14b98
+float gShotRandTab_d150a0[20]; // 0xd150a0
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // clears an owner reference (ped, type 3) once that ped is no longer alive
@@ -163,7 +165,7 @@ void InitFxRecords_768cb0() {
 }
 extern float gTimeStep;           // 0xc0fd50
 extern char g_c100b7;              // 0xc100b7
-extern char g_c100b8;              // 0xc100b8
+char g_c100b8; // 0xc100b8
 extern char g_c100b9;              // 0xc100b9
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* cp, CEntity** hit, bool bld, bool veh, bool peds,
                         bool obj, bool dummies, bool seeThrough, bool camIgnore, bool shootThrough);             // 0x584a90
@@ -1001,7 +1003,7 @@ void Func_57eaf0(float x, float y, float z, float radius, CEntity* by); // 0x57e
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                             // 0x5b3220
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 float EvaluateTargetForHeatSeekingMissile_76b(CEntity* e, CVector* pos, CVector* dir, float a, char b, CEntity* c);
-extern float gHeatSeekDamp_94d988;                           // 0x94d988
+float gHeatSeekDamp_94d988 = 0.95f; // 0x94d988
 // the projectiles: smoke trails, satchel / grenade settling, remote detonation, rocket thrust and line
 // of sight hits, heat-seeking steering towards the best target (flares count), molotov hits; and the
 // timer for the others (re3 CProjectileInfo::Update)
@@ -1339,7 +1341,7 @@ void Func_76d130() {
 }
 
 void InitWeaponInfo();           // 0x5dcf10
-extern char g_d16228_76d;        // 0xd16228
+char g_d16228_76d; // 0xd16228
 extern char g_d16229;            // 0xd16229
 // 0x76d610
 void Func_76d610() {
@@ -1899,7 +1901,7 @@ void CWeapon::Update(CPed* ped) {
     }
 }
 
-extern char g_bfc477_775;                                                          // 0xbfc477
+char g_bfc477_775; // 0xbfc477
 
 // the drive-by of a bike's (or other open vehicle's) player driver with a slot 4 weapon: the look
 // left / right (or, with the vehicle's own ride anims, slot 47, the fire button) aim anims, firing
@@ -2004,19 +2006,19 @@ void CVehicle::DoDriveByShootings() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94d8e8; // 0x94d8e8
+float g_94d8e8 = 0.0004f; // 0x94d8e8
 // 0x89cf50 target: ??__Eg_d14250@@YAXXZ
 float g_d14250 = g_94d8e8 * 10.0; // 0xd14250
-extern float g_94d8fc;            // 0x94d8fc
+float g_94d8fc = 0.0004f; // 0x94d8fc
 // 0x89cf70 target: ??__Eg_d143d0@@YAXXZ
 float g_d143d0 = g_94d8fc * 10.0; // 0xd143d0
-extern float g_94d99c;            // 0x94d99c
+float g_94d99c = 0.0004f; // 0x94d99c
 // 0x89cfa0 target: ??__Eg_d14c18@@YAXXZ
 float g_d14c18 = g_94d99c * 10.0; // 0xd14c18
-extern float g_94d9b0;            // 0x94d9b0
+float g_94d9b0 = 0.0004f; // 0x94d9b0
 // 0x89cfc0 target: ??__Eg_d150f0@@YAXXZ
 float g_d150f0 = g_94d9b0 * 10.0; // 0xd150f0
-extern float g_94d9f8;            // 0x94d9f8
+float g_94d9f8 = 0.0004f; // 0x94d9f8
 // 0x89cfe0 target: ??__Eg_d1622c@@YAXXZ
 float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
 

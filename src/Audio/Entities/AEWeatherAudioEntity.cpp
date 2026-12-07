@@ -21,6 +21,18 @@
 #include "VecMag.h"
 #include "Entity.h"
 #include "Zone.h"
+char gAmbOn_93c64c = 1; // 0x93c64c
+float gAmbSpeed_93c650 = 1.0f; // 0x93c650
+float gAmbFlip_93c658 = 0.07f; // 0x93c658
+float g_93c68c[3] = {1.15f, 1.0f, 0.85f}; // 0x93c68c
+float gRainAudioVolume = -100.0f; // 0x93c698
+short g_93c69c = 2; // 0x93c69c
+short g_93c740; // 0x93c740
+short g_93c7e8; // 0x93c7e8
+float gWindAddB_bfb088; // 0xbfb088
+CEntity* gWindHitB_bfb08c; // 0xbfb08c
+float gWindAddA_bfb090; // 0xbfb090
+CEntity* gWindHitA_bfb094; // 0xbfb094
 
 // two thunder pairs at (-0.906, 0.423, 0) / (0.906, 0.423, 0): the first silent (events 1), the second
 // at the volume of the frontend's 0x8d plus 20 log10 of the flash length (at most 0 dB; events 2)

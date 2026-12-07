@@ -17,9 +17,9 @@
 
 // Placeholder globals of the fight code (names from the addresses; no evidence for more).
 extern void* g_ca5088;     // 0xca5088 init flag: &g_ca508c once set
-extern short g_ca508c;     // 0xca508c
+short g_ca508c; // 0xca508c
 extern void* g_ca5094;     // 0xca5094 the CColSphere the fight uses
-extern char g_ca4ff4;      // 0xca4ff4
+char g_ca4ff4; // 0xca4ff4
 extern CColModel gColModel_ca505c; // 0xca505c (the col model owner's type; the fight writes its bound box and sphere)
 
 // callees (this-call with the object in ecx): member calls on the class that declares the address.
@@ -37,7 +37,7 @@ static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { 
 // 0x5fbea0 is CPed::IsAlive (Ped.h); the caller tests the target as a ped (see the type test above)
 static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive(); }
 static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
-extern float g_ca5024;  // 0xca5024
+float g_ca5024; // 0xca5024
 
 extern int g_ca4744[];    // 0xca4744 sounds by (+0x24, +0x25)
 extern float g_ca4944[];  // 0xca4944 table of 0x88-byte rows; the fight reads the first float of the row

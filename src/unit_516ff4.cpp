@@ -67,6 +67,299 @@
 #include "World.h"
 #include "PsGlobal.h"
 #include "rw_api.h"
+unsigned char g_914117 = 1; // 0x914117
+unsigned char g_91411c = 1; // 0x91411c
+unsigned char g_91411e = 1; // 0x91411e
+int g_9146a8 = 2; // 0x9146a8
+unsigned char g_93ea10 = 1; // 0x93ea10
+signed char gB_93ea11 = 2; // 0x93ea11
+signed char gDraft_DAT_0093ea13 = 1; // 0x93ea13
+int g_93ea14 = 3; // 0x93ea14
+float gDraft__DAT_0093ea1c = 0.5f; // 0x93ea1c
+float gDraft__DAT_0093ea20 = 0.15f; // 0x93ea20
+float gDraft__DAT_0093eb00 = 1.121e-42f; // 0x93eb00
+float gDraft__DAT_0093eb04 = 8.41e-43f; // 0x93eb04
+float gDraft__DAT_0093eb0c = 0.1f; // 0x93eb0c
+unsigned int g_93eb14_534 = 0xffffffff; // 0x93eb14
+float gDraft__DAT_0093eb20 = 0.2f; // 0x93eb20
+float gDraft__DAT_0093eb24 = 0.7f; // 0x93eb24
+float gDraft__DAT_0093eb28 = 0.3f; // 0x93eb28
+float gDraft__DAT_0093eb30 = 0.1f; // 0x93eb30
+float gDraft__DAT_0093eb34 = 0.1f; // 0x93eb34
+float gDraft__DAT_0093eb38 = 0.25f; // 0x93eb38
+float gDraft__DAT_0093eb3c = 0.17453294f; // 0x93eb3c
+float gDraft__DAT_0093eb40 = 50.0f; // 0x93eb40
+float gDraft__DAT_0093eb44 = 35.0f; // 0x93eb44
+float gDraft__DAT_0093ebb8 = -1001.0f; // 0x93ebb8
+unsigned int gDraft_DAT_0093ebbc = 5000; // 0x93ebbc
+unsigned int gDraft_DAT_0093ebc0 = 2000; // 0x93ebc0
+float gDraft__DAT_0093ec6c = 0.1f; // 0x93ec6c
+float gDraft__DAT_0093ec70 = 0.1f; // 0x93ec70
+float gDraft__DAT_0093ec74 = 0.02f; // 0x93ec74
+unsigned int g_93ec84_52a = 20; // 0x93ec84
+float gDraft__DAT_0093ec90 = 0.4f; // 0x93ec90
+float gDraft__DAT_0093ee38 = 0.15f; // 0x93ee38
+float gDraft__DAT_0093ee3c = 0.18f; // 0x93ee3c
+float gDraft__DAT_0093ee40 = 0.5f; // 0x93ee40
+float gDraft__DAT_0093ee44 = 1.7f; // 0x93ee44
+float gDraft__DAT_0093ee48 = 2.0f; // 0x93ee48
+float gDraft__DAT_0093ee4c = 3.0f; // 0x93ee4c
+float gDraft__DAT_0093ee50 = 0.01f; // 0x93ee50
+float gDraft__DAT_0093ee54 = 0.8f; // 0x93ee54
+unsigned int gDraft_DAT_0093ee58 = 45; // 0x93ee58
+float gDraft__DAT_0093ee5c = -0.22f; // 0x93ee5c
+float gDraft__DAT_0093ee60 = 0.33f; // 0x93ee60
+float gDraft__DAT_0093ee64 = 0.2f; // 0x93ee64
+float gDraft__DAT_0093ee68 = 0.1f; // 0x93ee68
+float gDraft__DAT_0093ee6c = 0.05f; // 0x93ee6c
+float gDraft__DAT_0093ee70 = 0.1f; // 0x93ee70
+float gDraft__DAT_0093ee74 = 5.0f; // 0x93ee74
+float gDraft__DAT_0093ee78 = 10.0f; // 0x93ee78
+float gDraft__DAT_0093ee7c = 0.7f; // 0x93ee7c
+float gDraft__DAT_0093ee80 = 10.0f; // 0x93ee80
+float gDraft__DAT_0093ee84 = 0.1f; // 0x93ee84
+float gDraft__DAT_0093ee88 = 2.0f; // 0x93ee88
+float gDraft__DAT_0093ee8c = 0.04f; // 0x93ee8c
+float gDraft__DAT_0093ee90 = 2.0f; // 0x93ee90
+float gDraft__DAT_0093ee94 = 600.0f; // 0x93ee94
+float gDraft__DAT_0093ee98 = -0.35f; // 0x93ee98
+float gDraft__DAT_0093eea4 = 1.15f; // 0x93eea4
+unsigned int gDraft_DAT_0093eeac = 20; // 0x93eeac
+unsigned int gDraft_DAT_0093eed8 = 6; // 0x93eed8
+unsigned int gDraft_DAT_0093eedc = 20; // 0x93eedc
+unsigned int gDraft_DAT_0093eef4; // 0x93eef4
+unsigned int gDraft_DAT_0093eef8 = 26; // 0x93eef8
+unsigned int gDraft_DAT_0093ef18 = 26; // 0x93ef18
+unsigned int gDraft_DAT_0093ef34 = 20; // 0x93ef34
+float gDraft__DAT_0093ef44 = 1.0f; // 0x93ef44
+float gDraft__DAT_0093ef48 = -2.0f; // 0x93ef48
+float gDraft__DAT_0093ef4c = 5.0f; // 0x93ef4c
+float gDraft__DAT_0093ef50 = 3.0f; // 0x93ef50
+float gDraft__DAT_0093ef58 = 8.0f; // 0x93ef58
+float gDraft__DAT_0093ef5c = 17.0f; // 0x93ef5c
+unsigned int gDraft_DAT_0093f218 = 0xffffffff; // 0x93f218
+unsigned int gDraft_DAT_0093f21c = 0xffffffff; // 0x93f21c
+unsigned int gDraft_DAT_0093f220 = 0xffffffff; // 0x93f220
+unsigned int gDraft_DAT_0093f224 = 20000; // 0x93f224
+unsigned int gDraft_DAT_0093f228 = 10000; // 0x93f228
+unsigned int gDraft_DAT_0093f22c = 5000; // 0x93f22c
+unsigned int gDraft_DAT_0093f230 = 10000; // 0x93f230
+unsigned int gDraft_DAT_0093f23c = 12000; // 0x93f23c
+unsigned int gDraft_DAT_0093f240 = 7000; // 0x93f240
+unsigned int gDraft_DAT_0093f244 = 5000; // 0x93f244
+float gDraft_DAT_0093f248[18] = {3.0f, 3.0f, 1.0f, 3.0f, 5.0f, 3.0f, 3.0f, 3.0f, 3.0f, 185.0f, 100.0f, 100.0f, 100.0f, 30.0f, 30.0f, 100.0f, 100.0f, 100.0f}; // 0x93f248
+unsigned int gDraft_DAT_0093f384 = 0x3d75c28f; // 0x93f384
+unsigned int gDraft_DAT_0093f388 = 0x3d4ccccd; // 0x93f388
+unsigned int gDraft_DAT_0093f38c; // 0x93f38c
+float gDraft__DAT_0093f390 = -0.5f; // 0x93f390
+float gDraft__DAT_0093f394 = -0.8f; // 0x93f394
+float gDraft__DAT_0093f398 = 0.3f; // 0x93f398
+float gDraft__DAT_0093f39c = 0.2f; // 0x93f39c
+float gDraft__DAT_0093f3a0 = -0.2f; // 0x93f3a0
+float gDraft__DAT_0093f3a4 = -0.3f; // 0x93f3a4
+float gDraft__DAT_0093f3cc = 0.25f; // 0x93f3cc
+float gDraft__DAT_0093f3d8 = 1.2f; // 0x93f3d8
+float gDraft__DAT_0093f3dc = 0.5f; // 0x93f3dc
+float gDraft__DAT_0093f3e0 = 0.8f; // 0x93f3e0
+float gDraft__DAT_0093f3e4 = 0.15f; // 0x93f3e4
+float gDraft__DAT_0093f3e8 = 1.0f; // 0x93f3e8
+float gDraft__DAT_0093f3ec = -1.0f; // 0x93f3ec
+float gDraft__DAT_0093f3f0 = 0.5f; // 0x93f3f0
+float gDraft__DAT_0093f3f4 = -0.06f; // 0x93f3f4
+float gDraft__DAT_0093f3f8 = 1000.0f; // 0x93f3f8
+float gDraft__DAT_0093f3fc = 0.04f; // 0x93f3fc
+float gDraft__DAT_0093f400 = 0.4f; // 0x93f400
+float gDraft__DAT_0093f454 = 1.0f; // 0x93f454
+float gDraft__DAT_0093f458 = 3000.0f; // 0x93f458
+float gDraft__DAT_0093f45c = -1.0f; // 0x93f45c
+float gDraft__DAT_0093f460 = 0.03f; // 0x93f460
+float gDraft__DAT_0093f464 = 0.3f; // 0x93f464
+float gDraft__DAT_0093f468 = 0.5f; // 0x93f468
+unsigned int gDraft_DAT_0093f46c = 100; // 0x93f46c
+float gDraft__DAT_0093f470 = 15.0f; // 0x93f470
+float gDraft__DAT_0093f474 = 0.2f; // 0x93f474
+float gDraft__DAT_0093f478 = 8.0f; // 0x93f478
+float gDraft__DAT_0093f47c = 70.0f; // 0x93f47c
+float gDraft__DAT_0093f480 = 0.1f; // 0x93f480
+float gDraft__DAT_0093f484 = 70.0f; // 0x93f484
+float gDraft__DAT_0093f488 = 15.0f; // 0x93f488
+float gDraft__DAT_0093f48c = 30.0f; // 0x93f48c
+float gDraft__DAT_0093f490 = 1.0f; // 0x93f490
+float gDraft__DAT_0093f494 = 6.0f; // 0x93f494
+float gDraft__DAT_0093f498 = 5.0f; // 0x93f498
+float gDraft__DAT_0093f49c = 50.0f; // 0x93f49c
+unsigned int gDraft_DAT_0093f4a0 = 100; // 0x93f4a0
+float gDraft__DAT_0093f4a4 = 1.0f; // 0x93f4a4
+float gDraft__DAT_0093f4a8 = 6.0f; // 0x93f4a8
+float gDraft__DAT_0093f4ac = 1.0f; // 0x93f4ac
+float gDraft__DAT_0093f4b0 = 50.0f; // 0x93f4b0
+float gDraft__DAT_0093f4b4 = 2.0f; // 0x93f4b4
+float gDraft__DAT_0093f4b8 = 50.0f; // 0x93f4b8
+unsigned int gDraft_DAT_0093f4bc = 30; // 0x93f4bc
+unsigned int gDraft_DAT_0093f4c0 = 100; // 0x93f4c0
+float gDraft__DAT_0093f4c4 = 0.1f; // 0x93f4c4
+float gDraft__DAT_0093f4c8 = 70.0f; // 0x93f4c8
+float gDraft__DAT_0093f4cc = 12.0f; // 0x93f4cc
+float gDraft__DAT_0093f4d0 = 100.0f; // 0x93f4d0
+float gDraft__DAT_0093f4d4 = 100.0f; // 0x93f4d4
+float gDraft__DAT_0093f4d8 = 100.0f; // 0x93f4d8
+unsigned int gDraft_DAT_0093f4dc = 8; // 0x93f4dc
+unsigned int gDraft_DAT_0093f4e0 = 100; // 0x93f4e0
+float gDraft__DAT_0093f4e4 = 0.5f; // 0x93f4e4
+float gDraft__DAT_0093f4e8 = 6.0e-45f; // 0x93f4e8
+float gDraft__DAT_0093f4ec = -150.0f; // 0x93f4ec
+float gDraft__DAT_0093f4f0 = 15.0f; // 0x93f4f0
+float gDraft__DAT_0093f4f4 = 30.0f; // 0x93f4f4
+float gDraft__DAT_0093f4f8 = 10.0f; // 0x93f4f8
+float gDraft__DAT_0093f4fc = 1.0f; // 0x93f4fc
+float gDraft__DAT_0093f500 = 30.0f; // 0x93f500
+float gDraft__DAT_0093f504 = 80.0f; // 0x93f504
+unsigned int gDraft_DAT_0093f508 = 100; // 0x93f508
+float gDraft__DAT_0093f50c = 0.5f; // 0x93f50c
+float gDraft__DAT_0093f510 = 6.0e-45f; // 0x93f510
+float gDraft__DAT_0093f514 = 5.0f; // 0x93f514
+float gDraft__DAT_0093f518 = 30.0f; // 0x93f518
+float gDraft__DAT_0093f51c = 30.0f; // 0x93f51c
+float gDraft__DAT_0093f520 = 1.0f; // 0x93f520
+float gDraft__DAT_0093f524 = 80.0f; // 0x93f524
+unsigned int gDraft_DAT_0093f528 = 100; // 0x93f528
+float gDraft__DAT_0093f52c = 5.0f; // 0x93f52c
+float gDraft__DAT_0093f530 = 15.0f; // 0x93f530
+float gDraft__DAT_0093f534 = 80.0f; // 0x93f534
+float gDraft__DAT_0093f538 = 15000.0f; // 0x93f538
+char gDraft_DAT_0093f53c = 1; // 0x93f53c
+float gDraft__DAT_0093f540 = 20000.0f; // 0x93f540
+float gDraft__DAT_0093f594 = 2.0f; // 0x93f594
+float gDraft__DAT_0093f598 = 0.05f; // 0x93f598
+float gDraft__DAT_0093f59c = 500.0f; // 0x93f59c
+float gDraft__DAT_0093f5a8 = 0.75f; // 0x93f5a8
+char gDraft_DAT_0093f5ac = 1; // 0x93f5ac
+int gDraft_DAT_0093f634 = -1; // 0x93f634
+int gDraft_DAT_0093f638 = -1; // 0x93f638
+int gDraft_DAT_0093f63c = 14; // 0x93f63c
+int gDraft_DAT_0093f640 = -1; // 0x93f640
+int gDraft_DAT_0093f644 = 14; // 0x93f644
+char g_bfc063; // 0xbfc063
+unsigned int gDraft_DAT_00bfc068; // 0xbfc068
+char gDraft_DAT_00bfc072; // 0xbfc072
+float gDraft_DAT_00bfc078; // 0xbfc078
+int g_bfc07c; // 0xbfc07c
+unsigned int gDraft_DAT_00bfc080; // 0xbfc080
+float gDraft__DAT_00bfc084; // 0xbfc084
+unsigned int gDraft_DAT_00bfc08c; // 0xbfc08c
+CEntity* gDraft_DAT_00bfc090; // 0xbfc090
+float gDraft__DAT_00bfc094; // 0xbfc094
+char gDraft_DAT_00bfc099; // 0xbfc099
+float gDraft__DAT_00bfc09c; // 0xbfc09c
+char gDraft_DAT_00bfc0a4; // 0xbfc0a4
+char gDraft_DAT_00bfc0a5; // 0xbfc0a5
+char gDraft_DAT_00bfc0a6; // 0xbfc0a6
+unsigned int gDraft_DAT_00bfc0a7; // 0xbfc0a7
+unsigned int gDraft_DAT_00bfc0aa; // 0xbfc0aa
+unsigned int gDraft_DAT_00bfc0ab; // 0xbfc0ab
+unsigned int gDraft_DAT_00bfc0ac; // 0xbfc0ac
+char gDraft_DAT_00bfc474; // 0xbfc474
+unsigned int gDraft_DAT_00bfc475; // 0xbfc475
+unsigned char gDraft_DAT_00bfc479; // 0xbfc479
+unsigned char gDraft_DAT_00bfc486; // 0xbfc486
+char gDraft_DAT_00bfc487; // 0xbfc487
+float gDraft__DAT_00bfc4b4; // 0xbfc4b4
+float gDraft__DAT_00bfc4cc; // 0xbfc4cc
+float gDraft__DAT_00bfc4d0; // 0xbfc4d0
+float gDraft__DAT_00bfc4d4; // 0xbfc4d4
+float gDraft__DAT_00bfc4e8; // 0xbfc4e8
+float gDraft__DAT_00bfc568; // 0xbfc568
+float gDraft__DAT_00bfc594; // 0xbfc594
+float gDraft__DAT_00bfc5ac; // 0xbfc5ac
+float gDraft__DAT_00bfcd98; // 0xbfcd98
+float gDraft__DAT_00bfd068; // 0xbfd068
+unsigned int gDraft_DAT_00bfd078; // 0xbfd078
+float gDraft__DAT_00bfd33c; // 0xbfd33c
+float gDraft__DAT_00bfd340; // 0xbfd340
+float gDraft__DAT_00bfd344; // 0xbfd344
+float gDraft__DAT_00bfd348; // 0xbfd348
+float gDraft__DAT_00bfd34c; // 0xbfd34c
+float gDraft__DAT_00bfd350; // 0xbfd350
+unsigned int gDraft_DAT_00bfd354; // 0xbfd354
+unsigned int gDraft__DAT_00bfd358; // 0xbfd358
+float gDraft__DAT_00bfd35c; // 0xbfd35c
+float gDraft__DAT_00bfd360; // 0xbfd360
+float gDraft__DAT_00bfd364; // 0xbfd364
+float gDraft__DAT_00bfd368; // 0xbfd368
+char gDraft_DAT_00bfd36c; // 0xbfd36c
+float gDraft__DAT_00bfd370; // 0xbfd370
+float gDraft__DAT_00bfd374; // 0xbfd374
+unsigned int gDraft_DAT_00bfd378; // 0xbfd378
+float gDraft__DAT_00bfd37c; // 0xbfd37c
+float gDraft__DAT_00bfd380; // 0xbfd380
+float gDraft__DAT_00bfd384; // 0xbfd384
+float gDraft__DAT_00bfd388; // 0xbfd388
+float gDraft__DAT_00bfd38c; // 0xbfd38c
+float gDraft__DAT_00bfd390; // 0xbfd390
+unsigned int gDraft_DAT_00bfd394; // 0xbfd394
+char gDraft_DAT_00bfd398; // 0xbfd398
+float gDraft__DAT_00bfd39c; // 0xbfd39c
+float gDraft__DAT_00bfd3c4; // 0xbfd3c4
+float gDraft__DAT_00bfd3c8; // 0xbfd3c8
+float gDraft__DAT_00bfd3cc; // 0xbfd3cc
+float gDraft__DAT_00bfd3d0; // 0xbfd3d0
+float gDraft__DAT_00bfd3d4; // 0xbfd3d4
+float gDraft__DAT_00bfd3d8; // 0xbfd3d8
+unsigned int gDraft__DAT_00bfd3dc; // 0xbfd3dc
+unsigned int gDraft_DAT_00bfd3e0; // 0xbfd3e0
+unsigned int gDraft_DAT_00bfd3e4; // 0xbfd3e4
+unsigned int gDraft_DAT_00bfd3e8; // 0xbfd3e8
+unsigned int gDraft_DAT_00bfd3ec; // 0xbfd3ec
+unsigned int gDraft_DAT_00bfd3f0; // 0xbfd3f0
+unsigned int gDraft_DAT_00bfd3f4; // 0xbfd3f4
+unsigned int gDraft_DAT_00bfd3f8; // 0xbfd3f8
+unsigned int gDraft_DAT_00bfd3fc; // 0xbfd3fc
+unsigned int gDraft_DAT_00bfd400; // 0xbfd400
+unsigned int gDraft_DAT_00bfd404; // 0xbfd404
+unsigned int gDraft_DAT_00bfd408; // 0xbfd408
+unsigned int gDraft_DAT_00bfd40c; // 0xbfd40c
+unsigned int gDraft_DAT_00bfd410; // 0xbfd410
+unsigned int gDraft_DAT_00bfd414; // 0xbfd414
+float gDraft__DAT_00bfd418; // 0xbfd418
+char gDraft_DAT_00bfd41c; // 0xbfd41c
+unsigned int gDraft_DAT_00bfd420; // 0xbfd420
+unsigned int gDraft_DAT_00bfd424; // 0xbfd424
+unsigned int gDraft_DAT_00bfd428; // 0xbfd428
+unsigned int gDraft__DAT_00bfd42c; // 0xbfd42c
+unsigned int gDraft_DAT_00bfd430; // 0xbfd430
+unsigned int gDraft__DAT_00bfd434; // 0xbfd434
+float gDraft__DAT_00bfd438; // 0xbfd438
+unsigned int gDraft_DAT_00bfd43c; // 0xbfd43c
+unsigned int gDraft__DAT_00bfd440; // 0xbfd440
+float gDraft__DAT_00bfd444; // 0xbfd444
+float gDraft__DAT_00bfd448; // 0xbfd448
+unsigned int gDraft_DAT_00bfd44c; // 0xbfd44c
+unsigned int gDraft__DAT_00bfd450; // 0xbfd450
+float gDraft__DAT_00bfd46c; // 0xbfd46c
+float gDraft__DAT_00bfd470; // 0xbfd470
+float gDraft__DAT_00bfd474; // 0xbfd474
+float gDraft__DAT_00bfd478; // 0xbfd478
+float gDraft__DAT_00bfd47c; // 0xbfd47c
+float gDraft__DAT_00bfd480; // 0xbfd480
+float gDraft__DAT_00bfd484; // 0xbfd484
+unsigned int gDraft_DAT_00bfd488; // 0xbfd488
+unsigned int gDraft_DAT_00bfd498; // 0xbfd498
+unsigned int gDraft_DAT_00bfd49c; // 0xbfd49c
+unsigned int gDraft_DAT_00bfd4a0; // 0xbfd4a0
+unsigned int gDraft_DAT_00bfd4a4; // 0xbfd4a4
+unsigned int gDraft_DAT_00bfd4a8; // 0xbfd4a8
+char gDraft_DAT_00bffc16; // 0xbffc16
+char gDraft_DAT_00c007ba; // 0xc007ba
+float gDraft_DAT_00c007c0; // 0xc007c0
+char gDraft_DAT_00c007ce; // 0xc007ce
+float gDraft__DAT_00c0f70c; // 0xc0f70c
+float gDraft__DAT_00c0f710; // 0xc0f710
+unsigned gFrameCounter; // 0xc0fd40
+unsigned int gDraft_DAT_00c2e598; // 0xc2e598
+unsigned int gDraft_DAT_00c2e59c; // 0xc2e59c
+unsigned int gDraft_DAT_00c2e5a0; // 0xc2e5a0
+char g_c33a04_a4b; // 0xc33a04
+char gHudOn; // 0xc3552a
 extern double g_8a1d10; // 0x8a1d10 kept as a named constant: a literal changes the code here
 extern double g_8a1dd0; // 0x8a1dd0 kept as a named constant: a literal changes the code here
 extern double g_8a1f20; // 0x8a1f20 kept as a named constant: a literal changes the code here
@@ -82,12 +375,12 @@ extern CText g_949960;         // 0x949960
 extern unsigned char g_bfd4bd; // 0xbfd4bd
 extern char g_bfd4be;          // 0xbfd4be
 extern char g_bfd4bf;          // 0xbfd4bf
-extern short g_bfd4c0;         // 0xbfd4c0
+short g_bfd4c0; // 0xbfd4c0
 extern unsigned char g_bfd4c2; // 0xbfd4c2
-extern short g_bfe848;         // 0xbfe848
+short g_bfe848; // 0xbfe848
 extern char g_bfd4bc;          // 0xbfd4bc
 extern int g_bfd4cc;           // 0xbfd4cc
-extern int g_bfd4d0;           // 0xbfd4d0
+int g_bfd4d0; // 0xbfd4d0
 
 // The original calls these two across a unit boundary: through a separate declaration of the same address the
 // compiler cannot see their bodies, which are defined in this unit (docs/matching-patterns.md, same-TU callee).
@@ -96,9 +389,9 @@ extern int g_bfd4d0;           // 0xbfd4d0
 // 0x89aa00 target: ??__EgControls@@YAXXZ
 CControllerConfig gControls;        // 0xbfd4e0
 extern CIdleCam gObj_93f2d0;    // 0x93f2d0
-extern char g_bfd138;           // 0xbfd138
-extern int g_93ea18;            // 0x93ea18
-extern int gD_bfc064;           // 0xbfc064
+char g_bfd138; // 0xbfd138
+int g_93ea18 = -1; // 0x93ea18
+int gD_bfc064; // 0xbfc064
 
 void Func_73b7c0(RwCamera* cam); // 0x73b7c0
 
@@ -126,11 +419,11 @@ static void SetMouseBindingLast(CControllerConfig* c, int action, int button) {
 int FileRead(FILE* f, void* buf, int size);      // 0x5488f0
 bool FileSeek(FILE* f, int offset, int origin); // 0x548930
 
-extern int gKeyboardLanguage; // 0xc339b8: 1 French, 2 German (see 0x77a670)
+int gKeyboardLanguage; // 0xc339b8 1 French, 2 German (see 0x77a670)
 
-extern bool gPad0HasDevice;        // 0xd1dc94
-extern DWORD gPad0VendorId;        // 0xd1dc98
-extern DWORD gPad0ProductId;       // 0xd1dc9c
+bool gPad0HasDevice; // 0xd1dc94
+DWORD gPad0VendorId; // 0xd1dc98
+DWORD gPad0ProductId; // 0xd1dc9c
 
 // 0x515d10 target: ??0CCamPathSplines@@QAE@XZ
 // 0x515d20 target: ??1CCamPathSplines@@QAE@XZ
@@ -300,13 +593,13 @@ bool CCamera::GetArrPosForVehicleType(int type, int* idx) {
 // 0x5176a0
 float CCamera::GetPositionAlongSpline() { return m_fPositionAlongSpline; }
 
-extern float g_93f3c4_5176;               // 0x93f3c4: position snap distance
-extern float g_93f3c0_5176;               // 0x93f3c0: direction snap distance
-extern unsigned g_bfd338_5176;            // 0xbfd338: init flags of the four statics below
-extern float g_bfd308_5176[3];            // 0xbfd308: last right
-extern float g_bfd314_5176[3];            // 0xbfd314: last up
-extern float g_bfd320_5176[3];            // 0xbfd320: last at
-extern float g_bfd32c_5176[3];            // 0xbfd32c: last position
+float g_93f3c4_5176 = 0.00001f; // 0x93f3c4 position snap distance
+float g_93f3c0_5176 = 0.00001f; // 0x93f3c0 direction snap distance
+unsigned g_bfd338_5176; // 0xbfd338 init flags of the four statics below
+float g_bfd308_5176[3]; // 0xbfd308 last right
+float g_bfd314_5176[3]; // 0xbfd314 last up
+float g_bfd320_5176[3]; // 0xbfd320 last at
+float g_bfd32c_5176[3]; // 0xbfd32c last position
 // keeps row (x, y, z) at last when it moved less than r, then stores it as last
 static void Snap_5176(float* row, float* last, float r2) {
     float dx = last[0] - row[0], dy = last[1] - row[1], dz = last[2] - row[2];
@@ -753,7 +1046,7 @@ char CCamera::Func_518a30(char a0) {
 }
 
 int CGameLogic_IsCoopGameGoingOn();                                     // 0x444000
-extern float g_93f3c8_518b;         // 0x93f3c8: squared speed above which +0x27 is set
+float g_93f3c8_518b = 0.3f; // 0x93f3c8 squared speed above which +0x27 is set
 // reference helpers: drop the old reference in *ref, store e and register it
 static void SetRef_518b(CEntity** ref, CEntity* e) {
     if (*ref)
@@ -877,8 +1170,8 @@ void CCam::DoCamBump(float horz, float vert) {
     m_nCamBumpedTime = gTimeMs;
 }
 
-extern unsigned char g_93eb11;         // 0x93eb11
-extern float g_93f200;                 // 0x93f200
+unsigned char g_93eb11 = 5; // 0x93eb11
+float g_93f200 = 1.0f; // 0x93f200
 // selects table entry i if it isn't the current one
 // 0x519310
 void Func_519310(int i) {
@@ -948,8 +1241,8 @@ void CCamera::Func_5195a0(CPed* p0) {
     }
 }
 
-extern float g_93f3d0_519; // 0x93f3d0
-extern float g_914120;     // 0x914120
+float g_93f3d0_519 = 0.2f; // 0x93f3d0
+float g_914120 = 0.010000001f; // 0x914120
 // collision flags for the vehicle camera: slow (speed <= 0x93f3d0) sets 0x91411c / 0x91411e and
 // 0x914120 = 0.01, else clears them and 0x914120 = 1; the vehicle's trailer (+0x4c8) goes in the
 // entity list +0xc4c
@@ -976,8 +1269,8 @@ void CCamera::CameraVehicleModeSpecialCases(CEntity* veh) {
     }
 }
 
-extern float g_93f210_519; // 0x93f210
-extern float g_93f214_519; // 0x93f214
+float g_93f210_519 = 0.3f; // 0x93f210
+float g_93f214_519 = 0.3f; // 0x93f214
 extern float gTimeStep;    // 0xc0fd50
 // the height offset (+0xc54) for a ped in the 0x19f task (flag 0x4000000): moving or still
 static float PedHeightOffset_519(CEntity* ped, bool moving) {
@@ -1381,11 +1674,11 @@ void CCamera::FinishCutscene() {
 
 bool Func_5807f0_521(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
-extern unsigned g_bfd3b8_521;                                                   // 0xbfd3b8: init guard of the static position below
+unsigned g_bfd3b8_521; // 0xbfd3b8 init guard of the static position below
 extern CVector g_bfd3ac_521;                                                    // 0xbfd3ac: the position of the last probe
-extern float g_bfd3a0_521;                                                      // 0xbfd3a0: ground z (hit z, or the bbox bottom of a small hit model), >= 0
-extern float g_bfd3a4_521;                                                      // 0xbfd3a4: the hit model's bbox top
-extern float g_bfd3a8_521;                                                      // 0xbfd3a8: the hit z
+float g_bfd3a0_521; // 0xbfd3a0 ground z (hit z, or the bbox bottom of a small hit model), >= 0
+float g_bfd3a4_521; // 0xbfd3a4 the hit model's bbox top
+float g_bfd3a8_521; // 0xbfd3a8 the hit z
 // heights under this entity from a vertical line test (redone after it moved more than 20 on
 // an axis): which 2 = the hit model's bbox top, 1 = the hit z, else the ground z
 // 0x521af0
@@ -1485,12 +1778,12 @@ void CCamera::CalculateDerivedValues(bool second, bool setHeading) {
     this_->field_e0 = y / len;
 }
 
-extern float gCamTransitionStart_522;       // 0x93f404
-extern int gCamTransitionTime_522;          // 0x93f408
-extern float gCamTransitionEnd_522;         // 0x93f40c
-extern int gCamTransitionTimeFrom23_522;    // 0x93f410
-extern float gCamTransitionStartFrom23_522; // 0x93f414
-extern float gCamTransitionStartTo35_522;   // 0xbfd3bc
+float gCamTransitionStart_522 = 1.0f; // 0x93f404
+int gCamTransitionTime_522 = 400; // 0x93f408
+float gCamTransitionEnd_522 = 0.8f; // 0x93f40c
+int gCamTransitionTimeFrom23_522 = 1000; // 0x93f410
+float gCamTransitionStartFrom23_522 = 0.2f; // 0x93f414
+float gCamTransitionStartTo35_522; // 0xbfd3bc
 
 static bool CameraModeUsesTargetHeading_522(short mode) {
     switch (mode) {
@@ -1737,7 +2030,7 @@ void CCamera::Func_5234b0() {
         this->m_bFOVLerpProcessed = 1;
 }
 
-extern char g_bfd3c0_5235;                                       // 0xbfd3c0: the table below set up
+char g_bfd3c0_5235; // 0xbfd3c0 the table below set up
 extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[];                    // 0xbfc0c0: five CCamShakeEntry_94 entries (see 0x51a240)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
 static void SetEntry_5235(int i, float c14, int n, float kick) {
@@ -1803,22 +2096,22 @@ bool RemovePedsFromSweep(const CVector* pos, const CVector* dir);               
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
 
 extern float g_93f200;           // 0x93f200
-extern float g_93f418_523;       // 0x93f418
-extern float g_93f41c_523;       // 0x93f41c
-extern float g_93f420_523;       // 0x93f420
-extern float g_93f424_523;       // 0x93f424
-extern float g_93f428_523;       // 0x93f428
-extern float g_93f42c_523;       // 0x93f42c
-extern float g_93f430_523;       // 0x93f430
-extern float g_93f434_523;       // 0x93f434
-extern float g_93f438_523;       // 0x93f438
-extern float g_93f43c_523;       // 0x93f43c
-extern float g_93f440_523;       // 0x93f440
-extern float g_93f444_523;       // 0x93f444
-extern float g_93f448_523;       // 0x93f448
-extern float g_93f44c_523;       // 0x93f44c
-extern float g_93f450_523;       // 0x93f450
-extern float g_bfc0a0;           // 0xbfc0a0
+float g_93f418_523 = 0.3f; // 0x93f418
+float g_93f41c_523 = 0.02f; // 0x93f41c
+float g_93f420_523 = 1.0f; // 0x93f420
+float g_93f424_523 = 0.3f; // 0x93f424
+float g_93f428_523 = 2.0f; // 0x93f428
+float g_93f42c_523 = 0.1f; // 0x93f42c
+float g_93f430_523 = 0.1f; // 0x93f430
+float g_93f434_523 = 0.3f; // 0x93f434
+float g_93f438_523 = 0.1f; // 0x93f438
+float g_93f43c_523 = 0.1f; // 0x93f43c
+float g_93f440_523 = 5.0f; // 0x93f440
+float g_93f444_523 = 10.0f; // 0x93f444
+float g_93f448_523 = 0.3f; // 0x93f448
+float g_93f44c_523 = 1.0f; // 0x93f44c
+float g_93f450_523 = 10.0f; // 0x93f450
+float g_bfc0a0; // 0xbfc0a0
 extern unsigned char gActiveCam; // 0xbfc4a1: the camera's active sub-camera (0xbfc448 + 0x59)
 // 0x523a00
 float CCamera::GetSourceHeightAboveGround_523a00() {
@@ -2022,7 +2315,7 @@ void CCamera::Func_527d90() {
 
 extern char g_bfc061;                                                                         // 0xbfc061: collision check of the fixed camera
 extern float gWaterCol[3];                                                                    // 0xc0f708: water colour (r, g, b)
-extern float g_93ee2c_52a;                                                                    // 0x93ee2c: its maximum length
+float g_93ee2c_52a = 10.0f; // 0x93ee2c its maximum length
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 // mode 0xf: fixed at +0x160 looking at t, up from +0x16c; under water the screen colour is set
 // 0x52aac0
@@ -2085,21 +2378,21 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
 }
 
 extern unsigned char g_93eb11;            // 0x93eb11 (compared with 10 / 4)
-extern int g_bfd468_52d;                  // 0xbfd468: model the bottom below was computed for
-extern float g_bfd464_52d;                // 0xbfd464: lowest (centre z - radius) of its col spheres
-extern unsigned g_bfd460_52d;             // 0xbfd460: init guard of the position below
+int g_bfd468_52d; // 0xbfd468 model the bottom below was computed for
+float g_bfd464_52d; // 0xbfd464 lowest (centre z - radius) of its col spheres
+unsigned g_bfd460_52d; // 0xbfd460 init guard of the position below
 extern CVector g_bfd454_52d;              // 0xbfd454: a at the last call
 extern float g_bfc0a0;                    // 0xbfc0a0: the sphere radius of the last call
 extern float g_93f200;                    // 0x93f200: the fraction of a - b kept (eased back up to 1)
-extern float g_93f20c_52d;                // 0x93f20c
-extern float g_93f544_52d;                // 0x93f544
-extern float g_93f548_52d;                // 0x93f548
-extern float g_93f54c_52d;                // 0x93f54c
-extern float g_93f550_52d;                // 0x93f550
-extern float g_93f554_52d;                // 0x93f554
-extern float g_93f558_52d;                // 0x93f558
-extern float g_93f55c_52d;                // 0x93f55c
-extern float g_93f560_52d;                // 0x93f560
+float g_93f20c_52d = 0.2939f; // 0x93f20c
+float g_93f544_52d = 0.05f; // 0x93f544
+float g_93f548_52d = 0.5f; // 0x93f548
+float g_93f54c_52d = 0.05f; // 0x93f54c
+float g_93f550_52d = 0.01f; // 0x93f550
+float g_93f554_52d = 0.05f; // 0x93f554
+float g_93f558_52d = 0.18f; // 0x93f558
+float g_93f55c_52d = 0.3f; // 0x93f55c
+float g_93f560_52d = 0.65f; // 0x93f560
 extern float gTimeStep;                   // 0xc0fd50
 // pulls the camera position a towards the target b when a sphere swept from b to a hits (0x527c60);
 // the kept fraction 0x93f200 eases back towards 1 once a moves; radius from the record at 0xbfc444
@@ -2223,7 +2516,7 @@ bool CCamera::Func_52d7c0(CVector* a, CVector* b) {
     return hit;
 }
 
-extern unsigned char g_c97fb4;       // 0xc97fb4
+unsigned char g_c97fb4; // 0xc97fb4
 extern unsigned char gActiveCam;     // 0xbfc4a1: the camera's active sub-camera (0xbfc448 + 0x59)
 // while +0x28 < +0x94: points +0x98 at the active sub-camera; unless it ran last frame (+0x30),
 // resets (0x516700), stamps +0x2c with the time and restarts with the player (0x516850);
@@ -2256,42 +2549,42 @@ float Max(float a, float b);         // 0x421950 (returns the larger)
 int CGameLogic_IsCoopGameGoingOn();                   // 0x444000
 extern float g_93ebd0_530[];         // 0x93ebd0: two rows of 15 (outdoors, interiors)
 extern unsigned int g_bfc510_530;    // 0xbfc510 (camera +0xc8)
-extern float g_bfc514_530;           // 0xbfc514
-extern float g_bfc518_530;           // 0xbfc518
-extern float g_bfc51c;               // 0xbfc51c
-extern float g_bfc088_530;           // 0xbfc088: the distance of the last call
+float g_bfc514_530; // 0xbfc514
+float g_bfc518_530; // 0xbfc518
+float g_bfc51c; // 0xbfc51c
+float g_bfc088_530; // 0xbfc088 the distance of the last call
 extern char g_bfc4a0;                // 0xbfc4a0 (camera +0x58)
 extern char g_bfc462_530;            // 0xbfc462 (camera +0x1a)
 extern char g_bfc463_530;            // 0xbfc463 (camera +0x1b)
-extern unsigned char g_bfc470_530;   // 0xbfc470 (camera +0x28)
+unsigned char g_bfc470_530; // 0xbfc470 (camera +0x28)
 extern char g_bfc499;                // 0xbfc499 (camera +0x51)
 extern int g_bfc4f8_530;             // 0xbfc4f8 (camera +0xb0)
-extern unsigned char g_bfc073_530;   // 0xbfc073
+unsigned char g_bfc073_530; // 0xbfc073
 extern float g_bfc05c;               // 0xbfc05c
 extern CVector g_bfc0b0_530;         // 0xbfc0b0
 extern CVector g_93f36c_530;         // 0x93f36c
-extern int g_93f364;                 // 0x93f364
-extern float g_93eb2c_530;           // 0x93eb2c
+int g_93f364; // 0x93f364
+float g_93eb2c_530 = 0.007f; // 0x93eb2c
 extern float g_c007c4;               // 0xc007c4 (mouse x)
 extern float g_c007c8;               // 0xc007c8 (mouse y)
 extern char g_bfd0fd_530;            // 0xbfd0fd
 extern char g_bfd134_530;            // 0xbfd134
 extern char g_bfd0d4_530;            // 0xbfd0d4
-extern float g_93f5b0_530;           // 0x93f5b0
-extern float g_93f5b4_530;           // 0x93f5b4: the heading of the last call
-extern float g_93f5b8_530;           // 0x93f5b8
-extern float g_93f5bc_530;           // 0x93f5bc: the pitch of the last call
-extern float g_93f5c0_530;           // 0x93f5c0
-extern float g_93f5c4_530;           // 0x93f5c4
-extern float g_93f5c8_530;           // 0x93f5c8
-extern float g_93f5cc_530;           // 0x93f5cc
-extern float g_93f5d0_530;           // 0x93f5d0
-extern float g_93f5d4_530;           // 0x93f5d4
-extern float g_93f5d8_530;           // 0x93f5d8
-extern float g_93f5dc_530;           // 0x93f5dc
-extern float g_93f5e0_530;           // 0x93f5e0
-extern float g_93f5e4_530;           // 0x93f5e4
-extern float g_93f5e8_530;           // 0x93f5e8
+float g_93f5b0_530 = 0.0001f; // 0x93f5b0
+float g_93f5b4_530 = -9999.0f; // 0x93f5b4 the heading of the last call
+float g_93f5b8_530 = 0.0001f; // 0x93f5b8
+float g_93f5bc_530 = -9999.0f; // 0x93f5bc the pitch of the last call
+float g_93f5c0_530 = 0.0001f; // 0x93f5c0
+float g_93f5c4_530 = 0.0001f; // 0x93f5c4
+float g_93f5c8_530 = 4.0f; // 0x93f5c8
+float g_93f5cc_530 = 1.0f; // 0x93f5cc
+float g_93f5d0_530 = 0.9f; // 0x93f5d0
+float g_93f5d4_530 = 0.34906587f; // 0x93f5d4
+float g_93f5d8_530 = 1.5707964f; // 0x93f5d8
+float g_93f5dc_530 = 2.0f; // 0x93f5dc
+float g_93f5e0_530 = 0.5f; // 0x93f5e0
+float g_93f5e4_530 = 2.9670596f; // 0x93f5e4
+float g_93f5e8_530 = 0.01f; // 0x93f5e8
 
 // -asin of (ped +0x578) . (its matrix up), clamped to [-1, 1]
 static float SlopePitch_530(CPed* ped) {
@@ -2747,24 +3040,24 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
 }
 
 extern int g_93f364;                                      // 0x93f364
-extern float g_93f2f8_534;                                // 0x93f2f8
+float g_93f2f8_534 = 90000.0f; // 0x93f2f8
 extern unsigned char g_c97fb4;                            // 0xc97fb4
-extern char g_d162a0_534;                                 // 0xd162a0
+char g_d162a0_534; // 0xd162a0
 extern int g_93ea18;                                      // 0x93ea18: the last mode run
 extern float g_93f200;                                    // 0x93f200
-extern char g_94d1bb;                                     // 0x94d1bb
+char g_94d1bb = 1; // 0x94d1bb
 extern unsigned char g_bfc060;                            // 0xbfc060
-extern char g_93f648_534;                                 // 0x93f648
-extern float g_93ea24_534;                                // 0x93ea24
-extern float g_93ea28_534;                                // 0x93ea28
-extern float g_93ea2c_534;                                // 0x93ea2c
+char g_93f648_534 = 1; // 0x93f648
+float g_93ea24_534 = 0.6f; // 0x93ea24
+float g_93ea28_534 = 0.8f; // 0x93ea28
+float g_93ea2c_534 = 0.9f; // 0x93ea2c
 extern float gTimeStep;                                   // 0xc0fd50
 extern char g_bfd0fd_534;                                 // 0xbfd0fd
-extern float g_bfd100_534;                                // 0xbfd100
+float g_bfd100_534; // 0xbfd100
 extern char g_bfd134_534;                                 // 0xbfd134
-extern float g_bfd128_534[3];                             // 0xbfd128
+float g_bfd128_534[3]; // 0xbfd128
 extern char g_bfd0d4_534;                                 // 0xbfd0d4
-extern float g_bfd0c8_534[3];                             // 0xbfd0c8
+float g_bfd0c8_534[3]; // 0xbfd0c8
 float GetATanOfXY(float x, float y);                      // 0x54cbd0
 void Func_775fd0_534(int a);                              // 0x775fd0
 CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
@@ -2791,43 +3084,43 @@ static CVector* Pos_534(CEntity* e) {
 }
 // ---- 0x5321c0 (vehicle follow camera; placeholder names) ----
 extern float g_93ec88_532[][15];   // 0x93ec88: per vehicle kind (0..6) camera tuning rows of 15
-extern float g_bfc508_532;         // 0xbfc508
+float g_bfc508_532; // 0xbfc508
 extern float g_93eaac_532[];       // 0x93eaac: by vehicle-type index, zoom 1
 extern float g_93eac0_532[];       // 0x93eac0: zoom 2
 extern float g_93ead4_532[];       // 0x93ead4: zoom 3
 extern int g_bfc4fc_532;           // 0xbfc4fc (camera +0xb4, the vehicle zoom)
-extern short g_94b3f4_532;         // 0x94b3f4
-extern float g_bfd494_532;         // 0xbfd494: 0..1 blend for a trailer / passenger
-extern float g_93f630_532;         // 0x93f630
-extern float g_93f62c_532;         // 0x93f62c
-extern float g_93f628_532;         // 0x93f628
-extern float g_bfd190_532;         // 0xbfd190
-extern float g_bfd194_532;         // 0xbfd194
-extern float g_bfd198_532;         // 0xbfd198
-extern float g_93ebc4_532;         // 0x93ebc4
-extern float g_93f624_532;         // 0x93f624
-extern float g_93ebc8_532;         // 0x93ebc8
-extern float g_93ebcc_532;         // 0x93ebcc
-extern unsigned char g_bfcdb9_532; // 0xbfcdb9
-extern float g_93f61c_532;         // 0x93f61c
-extern float g_93f620_532;         // 0x93f620
-extern float g_93f618_532;         // 0x93f618
+short g_94b3f4_532 = 3000; // 0x94b3f4
+float g_bfd494_532; // 0xbfd494 0..1 blend for a trailer / passenger
+float g_93f630_532 = 0.02f; // 0x93f630
+float g_93f62c_532 = 0.5f; // 0x93f62c
+float g_93f628_532 = 0.4f; // 0x93f628
+float g_bfd190_532; // 0xbfd190
+float g_bfd194_532; // 0xbfd194
+float g_bfd198_532; // 0xbfd198
+float g_93ebc4_532 = 0.6f; // 0x93ebc4
+float g_93f624_532 = 0.3f; // 0x93f624
+float g_93ebc8_532 = 0.4f; // 0x93ebc8
+float g_93ebcc_532 = 0.98f; // 0x93ebcc
+unsigned char g_bfcdb9_532; // 0xbfcdb9
+float g_93f61c_532 = 1.5f; // 0x93f61c
+float g_93f620_532 = 1.2f; // 0x93f620
+float g_93f618_532 = 1.2f; // 0x93f618
 extern char g_cb92d2;              // 0xcb92d2
-extern float g_bfd490_532;         // 0xbfd490
-extern float g_93f614_532;         // 0x93f614
-extern float g_93f610_532;         // 0x93f610
-extern float g_93f60c_532;         // 0x93f60c
-extern float g_93f608_532;         // 0x93f608
-extern char g_bfd48c_532;          // 0xbfd48c
-extern float g_93f604_532;         // 0x93f604
-extern float g_93f600_532;         // 0x93f600
-extern float g_93f5fc_532;         // 0x93f5fc
-extern float g_93f5f8_532;         // 0x93f5f8: the pitch of the last call
-extern float g_93f5f4_532;         // 0x93f5f4
-extern float g_93f5f0_532;         // 0x93f5f0: the heading of the last call
-extern float g_93f5ec_532;         // 0x93f5ec
+float g_bfd490_532; // 0xbfd490
+float g_93f614_532 = 1.0f; // 0x93f614
+float g_93f610_532 = 0.1f; // 0x93f610
+float g_93f60c_532 = 0.0035f; // 0x93f60c
+float g_93f608_532 = 0.05f; // 0x93f608
+char g_bfd48c_532; // 0xbfd48c
+float g_93f604_532 = 0.0001f; // 0x93f604
+float g_93f600_532 = 0.075f; // 0x93f600
+float g_93f5fc_532 = 0.0001f; // 0x93f5fc
+float g_93f5f8_532 = -9999.0f; // 0x93f5f8 the pitch of the last call
+float g_93f5f4_532 = 0.0001f; // 0x93f5f4
+float g_93f5f0_532 = -9999.0f; // 0x93f5f0 the heading of the last call
+float g_93f5ec_532 = 0.0001f; // 0x93f5ec
 extern unsigned int g_bfd090_532;  // 0xbfd090
-extern unsigned char g_9dd15d_532; // 0x9dd15d
+unsigned char g_9dd15d_532; // 0x9dd15d
 #define T_532(i) (g_93ec88_532[kind][i])
 // the first non-null primary task of ped's task manager (intelligence +0x47c, +4)
 static CTask* Task_532(CPed* ped) {
@@ -3621,28 +3914,28 @@ char* Func_760500();                                           // 0x760500
 bool ProcessLineOfSight(float* s, float* e, CColPoint* colPoint, void** hit, bool b, bool v, bool p, bool o, bool d,
                         bool a11, bool a12, bool a13);                                           // 0x584a90 line of sight
 void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
-extern short gMode_bfd4b8_536;                                                                   // 0xbfd4b8 the mode chosen this frame
+short gMode_bfd4b8_536; // 0xbfd4b8 the mode chosen this frame
 extern unsigned char g_bfc070_536;                                                               // 0xbfc070
-extern int g_93eea8_536;                                                                         // 0x93eea8
+int g_93eea8_536 = -1; // 0x93eea8
 extern float g_93ea70_536[];                                                                     // 0x93ea70
 extern float g_93ea84_536[];                                                                     // 0x93ea84
 extern float g_93ea98_536[];                                                                     // 0x93ea98
 extern float gTimeStep;                                                                          // 0xc0fd50
-extern float g_93f65c_536;                                                                       // 0x93f65c
-extern float g_93f664_536;                                                                       // 0x93f664 -10
-extern float g_93f660_536;                                                                       // 0x93f660 2
-extern float g_93f658_536;                                                                       // 0x93f658 -10
-extern float g_93f654_536;                                                                       // 0x93f654 2
-extern float g_93f650_536;                                                                       // 0x93f650
-extern float g_93f64c_536;                                                                       // 0x93f64c
-extern float g_93eafc_536;                                                                       // 0x93eafc
+float g_93f65c_536 = 0.5f; // 0x93f65c
+float g_93f664_536 = -10.0f; // 0x93f664 -10
+float g_93f660_536 = 2.0f; // 0x93f660 2
+float g_93f658_536 = -10.0f; // 0x93f658 -10
+float g_93f654_536 = 2.0f; // 0x93f654 2
+float g_93f650_536 = 3.0f; // 0x93f650
+float g_93f64c_536 = 4.0f; // 0x93f64c
+float g_93eafc_536 = 30.0f; // 0x93eafc
 extern float g_bfc51c;                                                                           // 0xbfc51c
-extern char g_bfd4b5_536;                                                                        // 0xbfd4b5
-extern char g_bfd4b4_536;                                                                        // 0xbfd4b4
-extern int g_bfd4b0_536;                                                                         // 0xbfd4b0
-extern int g_bfd4ac_536;                                                                         // 0xbfd4ac
-extern char g_bfc062_536;                                                                        // 0xbfc062
-extern char g_c33928;                                                                            // 0xc33928
+char g_bfd4b5_536; // 0xbfd4b5
+char g_bfd4b4_536; // 0xbfd4b4
+int g_bfd4b0_536; // 0xbfd4b0
+int g_bfd4ac_536; // 0xbfd4ac
+char g_bfc062_536; // 0xbfc062
+char g_c33928; // 0xc33928
 extern char g_94d1bb;                                                                            // 0x94d1bb
 
 static float* EntPos_536(CEntity* e) { // the entity's matrix position, else its placement
@@ -4795,17 +5088,17 @@ bool Func_760850();                                    // 0x760850
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, void** hit, bool a4, bool a5, bool a6, bool a7,
                         bool a8, bool a9, bool a10, bool a11);                        // 0x584a90 line of sight
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level
-extern float g_93f668_5397;                                                           // 0x93f668: radius kept around the target while blending
-extern char g_bfd4ba_5397;                                                            // 0xbfd4ba
-extern char g_bfd4bb_5397;                                                            // 0xbfd4bb
+float g_93f668_5397 = 1.3f; // 0x93f668 radius kept around the target while blending
+char g_bfd4ba_5397; // 0xbfd4ba
+char g_bfd4bb_5397; // 0xbfd4bb
 extern float g_cd4240;                                                                // 0xcd4240: shake strength
-extern float g_bfc06c_5397;                                                           // 0xbfc06c: shake angle (degrees)
+float g_bfc06c_5397; // 0xbfc06c shake angle (degrees)
 extern char g_bd6f3d;                                                                 // 0xbd6f3d
 extern char g_bd6f3f;                                                                 // 0xbd6f3f
 extern float gFov;                                                                    // 0x94cc04
 extern float g_940130;                                                                // 0x940130
 extern float gNearClip;                                                               // 0xccef2c
-extern float g_d0d080;                                                                // 0xd0d080: camera depth under water
+float g_d0d080; // 0xd0d080 camera depth under water
 
 // 0x518a40
 void CCamera::Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov) {
@@ -5266,9 +5559,9 @@ bool GetIsTimeInRange(unsigned char on, unsigned char off) {
     return false;
 }
 
-extern char g_9e0c63_53b;                         // 0x9e0c63: advance a minute every frame
-extern char g_9e0c8f_53b;                         // 0x9e0c8f: clock stopped
-extern char g_9e0c90_53b;                         // 0x9e0c90: clock stopped
+char g_9e0c63_53b; // 0x9e0c63 advance a minute every frame
+char g_9e0c8f_53b; // 0x9e0c8f clock stopped
+char g_9e0c90_53b; // 0x9e0c90 clock stopped
 extern unsigned char gDaysInMonth_93f66b[];       // 0x93f66b (indexed by month)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 // advances the game clock: a minute per 0xbfd4d0 ms (or every frame with 0x9e0c63), carrying into
@@ -6517,8 +6810,8 @@ unsigned char ToGameChar(unsigned char c);                                      
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 int GxtStrlen(const char* s);                                                                 // 0x6cb670
 void GxtStrncpy(char* dst, const char* src, int n);                                       // 0x6cb690 (n is 16-bit there; 0x53ea30 passes it unextended)
-extern char gKeyName_bfe80c[0x32];                                                            // 0xbfe80c
-extern char gKeyName_bfe7ec[0x20];                                                            // 0xbfe7ec
+char gKeyName_bfe80c[0x32]; // 0xbfe80c
+char gKeyName_bfe7ec[0x20]; // 0xbfe7ec
 extern char gKeyName_bfe7cc[0x20];                                                            // 0xbfe7cc
 // the key is re-read for each use (an accessor in the original?); reading it once into a local doesn't match
 static inline int GetKey_53e(CControllerConfig* c, int action, int type) { return c->field_b78[action][type].key; }
@@ -7255,22 +7548,22 @@ void CDirectory::Add(const CDirEntry* e) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_93e9a0; // 0x93e9a0
+float g_93e9a0 = 0.0004f; // 0x93e9a0
 // 0x89a870 target: ??__Eg_bfc044@@YAXXZ
 float g_bfc044 = g_93e9a0 * 10.0; // 0xbfc044
-extern float g_93f2c4;            // 0x93f2c4
+float g_93f2c4 = 0.0004f; // 0x93f2c4
 // 0x89a890 target: ??__Eg_bfc0bc@@YAXXZ
 float g_bfc0bc = g_93f2c4 * 10.0; // 0xbfc0bc
-extern float g_93f684;            // 0x93f684
+float g_93f684 = 0.0004f; // 0x93f684
 // 0x89a9c0 target: ??__Eg_bfd4d4@@YAXXZ
 float g_bfd4d4 = g_93f684 * 10.0; // 0xbfd4d4
-extern float g_93f698;            // 0x93f698
+float g_93f698 = 0.0004f; // 0x93f698
 // 0x89a9e0 target: ??__Eg_bfd4dc@@YAXXZ
 float g_bfd4dc = g_93f698 * 10.0; // 0xbfd4dc
-extern float g_93f6ac;            // 0x93f6ac
+float g_93f6ac = 0.0004f; // 0x93f6ac
 // 0x89aa50 target: ??__Eg_bfe840@@YAXXZ
 float g_bfe840 = g_93f6ac * 10.0; // 0xbfe840
-extern float g_93f6c0;            // 0x93f6c0
+float g_93f6c0 = 0.0004f; // 0x93f6c0
 // 0x89aa70 target: ??__Eg_bfeb14@@YAXXZ
 float g_bfeb14 = g_93f6c0 * 10.0; // 0xbfeb14
 
@@ -7515,8 +7808,8 @@ void CCamera::Func_51a9c0() {
 }
 
 extern float gGlobalDraft_8a1ef8;                   // 0x8a1ef8
-extern float gGlobalDraft_bfc048;                   // 0xbfc048
-extern float gGlobalDraft_bfc04c;                   // 0xbfc04c
+float gGlobalDraft_bfc048; // 0xbfc048
+float gGlobalDraft_bfc04c; // 0xbfc04c
 extern CVector g_bfd208; // 0xbfd208 (copy of the camera source, 0x51a0c0)
 extern CVector g_bfd214; // 0xbfd214 (copy of the up vector)
 extern CVector g_bfd220; // 0xbfd220 (front x up)
@@ -8093,7 +8386,7 @@ bool VectorsDiffer(float*, float*); // 0x46fd70
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gBranchDraft_bfc4a1;  // 0xbfc4a1
 extern unsigned char gBranchDraft_c100bc;  // 0xc100bc
-extern unsigned int gBranchDraft_bfc7d8;   // 0xbfc7d8
+unsigned int gBranchDraft_bfc7d8; // 0xbfc7d8
 float GetATanOfXY(float, float); // 0x54cbd0
 
 // The active-cam index (0xbfc4a1) and the CCam array belong to one object (TheCamera): the original reads the
@@ -8656,7 +8949,7 @@ double Draft_51abe0(float a, float b, float c) {
     return;
 }
 
-extern float gDraft_93f3d4;  // 0x93f3d4
+float gDraft_93f3d4 = 0.1f; // 0x93f3d4
 // 0x51b4e0
 void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
     CVector* puVar1;

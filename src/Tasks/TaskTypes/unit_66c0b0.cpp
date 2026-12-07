@@ -1035,9 +1035,9 @@ CVector Func_674f20(CVehicle* veh, int door);                                   
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
 void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
 void GetInAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66b830
-extern char gCheat_9e0c8c;                                                       // 0x9e0c8c
-extern float g_9479ac_66e;                                                       // 0x9479ac (0.01)
-extern float g_9479b0_66e;                                                       // 0x9479b0 (10.0)
+char gCheat_9e0c8c; // 0x9e0c8c
+float g_9479ac_66e = 0.01f; // 0x9479ac (0.01)
+float g_9479b0_66e = 10.0f; // 0x9479b0 (10.0)
 extern float gTimeStep;                                                          // 0xc0fd50
 static inline int AnimGroup_66e(CVehicle* veh, int anim) {
     return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
@@ -1192,7 +1192,7 @@ bool CTaskSimpleCarGetIn::ProcessPed(CPed* p) {
 }
 
 // ---- bulk pass (helper A): the rest of the row ----
-extern float gSeatOffset_ca6418[3];                                                                           // 0xca6418
+float gSeatOffset_ca6418[3]; // 0xca6418
 int DraftCall_00853e0c();                                                                                            // 0x853e0c rand
 unsigned char Func_674df0(CVehicle* veh, int door, bool b);                                                   // 0x674df0 the door's seat mask
 int Func_674d30(CVehicle* veh, int door, bool b);                                                             // 0x674d30 the anim flags of a door

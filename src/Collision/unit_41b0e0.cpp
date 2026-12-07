@@ -47,6 +47,8 @@
 #include "PathFind.h"
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
+char g_9e0554; // 0x9e0554
+CQuadTreeNode* gColQuadTree; // 0x9e0558
 extern float gFarClip; // 0xccef28 : y range of the view
 extern float gNearClip; // 0xccef2c : y range of the view
 void Func_853dfa(int); // 0x853dfa
@@ -67,7 +69,7 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority);                        //
 void RemoveModel_408cd0(int id);                                              // 0x408cd0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot);  // 0x5cf6a0
 bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
-extern int gColRequestArea_9e0550;                                            // 0x9e0550
+int gColRequestArea_9e0550; // 0x9e0550
 // a collision slot (rect +0, required +0x29, interior +0x2b) is required if pos is inside it
 // 0x41b120
 void SetIfCollisionIsRequired_41b120(float* pos, void* item) {
@@ -1878,16 +1880,16 @@ CColModel gColModel_9e0970; // 0x9e0970: ped models' col model (0x5d1e20)
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_91414c; // 0x91414c
+float g_91414c = 0.0004f; // 0x91414c
 // 0x899020 target: ??__Eg_9e054c@@YAXXZ
 float g_9e054c = g_91414c * 10.0; // 0x9e054c
-extern float g_914160;            // 0x914160
+float g_914160 = 0.0004f; // 0x914160
 // 0x899040 target: ??__Eg_9e0564@@YAXXZ
 float g_9e0564 = g_914160 * 10.0; // 0x9e0564
-extern float g_914170;            // 0x914170
+float g_914170 = 0.0004f; // 0x914170
 // 0x899060 target: ??__Eg_9e0578@@YAXXZ
 float g_9e0578 = g_914170 * 10.0; // 0x9e0578
-extern float g_914188;            // 0x914188
+float g_914188 = 0.0004f; // 0x914188
 // 0x899230 target: ??__Eg_9e0ba8@@YAXXZ
 float g_9e0ba8 = g_914188 * 10.0; // 0x9e0ba8
 

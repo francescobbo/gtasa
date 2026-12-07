@@ -16,16 +16,16 @@
 #include "MemoryHeap.h"
 #include "DataGlobalsC.h"
 #include "tMemBlockHeader.h"
-extern char g_d189e4;  // 0xd189e4
-extern char g_d18a2c;  // 0xd18a2c
-extern int* g_d18988;  // 0xd18988
-extern int* g_d18984;  // 0xd18984
-extern short g_c00516; // 0xc00516
-extern short g_c00786; // 0xc00786
-extern short g_c00526; // 0xc00526
-extern short g_c00528; // 0xc00528
-extern short g_c00796; // 0xc00796
-extern short g_c00798; // 0xc00798
+char g_d189e4; // 0xd189e4
+char g_d18a2c; // 0xd18a2c
+int* g_d18988; // 0xd18988
+int* g_d18984; // 0xd18984
+short g_c00516; // 0xc00516
+short g_c00786; // 0xc00786
+short g_c00526; // 0xc00526
+short g_c00528; // 0xc00528
+short g_c00796; // 0xc00796
+short g_c00798; // 0xc00798
 
 // Unit 0x778630-0x778f60 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): memory
 // allocation wrappers.
@@ -187,9 +187,9 @@ int Func_778d90() {
     return 0;
 }
 
-extern int g_d189a0;                      // 0xd189a0: live block count
-extern int g_d189a4;                      // 0xd189a4: live block bytes (incl. 0x10 header)
-extern unsigned* g_d189dc;                // 0xd189dc
+int g_d189a0; // 0xd189a0 live block count
+int g_d189a4; // 0xd189a4 live block bytes (incl. 0x10 header)
+unsigned* g_d189dc; // 0xd189dc
 extern char g_bd6f3e;                     // 0xbd6f3e
 void MakeSpaceFor(unsigned bytes); // 0x40f2e0
 void Func_54c2f0(int a, int b);           // 0x54c2f0
@@ -238,11 +238,11 @@ void Func_7789b0(char* p) {
     }
 }
 
-extern int g_d1898c;     // 0xd1898c
-extern int g_d189ec;     // 0xd189ec
-extern int g_d18a34;     // 0xd18a34
-extern int g_d18a80[16]; // 0xd18a80: pushed values
-extern int g_d18ac0;     // 0xd18ac0: pushed count
+int g_d1898c; // 0xd1898c
+int g_d189ec; // 0xd189ec
+int g_d18a34; // 0xd18a34
+int g_d18a80[16]; // 0xd18a80 pushed values
+int g_d18ac0; // 0xd18ac0 pushed count
 
 // 0x7789f0
 void Func_7789f0(int a0) {

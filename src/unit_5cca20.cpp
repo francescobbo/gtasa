@@ -37,9 +37,9 @@ RpAtomic* Func_5ccae0(RpAtomic* a0) {
     return a0;
 }
 
-extern char g_c510b4;                // 0xc510b4 (hashes made)
+char g_c510b4; // 0xc510b4 (hashes made)
 extern const char* gNames_943bdc[6]; // 0x943bdc
-extern unsigned gHashes_c5109c[6];   // 0xc5109c
+unsigned gHashes_c5109c[6]; // 0xc5109c
 // for the 6 named models: 0x5f18a0 on every atomic of the clump
 // 0x5ccb00
 void Func_5ccb00(int model, RwObject* clump) {

@@ -2,7 +2,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Dummy.h"
 #include "Pool.h"
-extern ObjectPool<CDummy>* gDummyPool; // 0xc018b8
+ObjectPool<CDummy>* gDummyPool; // 0xc018b8
 
 // CDummy: an entity of type 5
 // 0x541e50

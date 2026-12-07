@@ -202,10 +202,10 @@ template void ObjectPool<CObject>::SetCreating(bool v);
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9435b4; // 0x9435b4
+float g_9435b4 = 0.0004f; // 0x9435b4
 // 0x89b5c0 target: ??__Eg_c41b0c@@YAXXZ
 float g_c41b0c = g_9435b4 * 10.0; // 0xc41b0c
-extern float g_9435d0;            // 0x9435d0
+float g_9435d0 = 0.0004f; // 0x9435d0
 // 0x89b5e0 target: ??__Eg_c41b14@@YAXXZ
 float g_c41b14 = g_9435d0 * 10.0; // 0xc41b14
 

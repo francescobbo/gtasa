@@ -17,9 +17,9 @@
 #include "InterestingEvents.h"
 #include "Common.h"
 
-extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
+ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char g_ca70b4;                                                          // 0xca70b4 forces the place-around-cover path of 0x6c96c0
+char g_ca70b4; // 0xca70b4 forces the place-around-cover path of 0x6c96c0
 extern float g_8a3e6c;                                                         // 0x8a3e6c FLT_MAX
 __declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
 int RandomRange(int lo, int hi);                                               // 0x407320

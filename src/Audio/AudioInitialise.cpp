@@ -29,6 +29,11 @@
 #include "AEAmbienceTrackManager.h"
 #include "AECutsceneTrackManager.h"
 #include "Timer.h"
+float g_bd87a8; // 0xbd87a8
+float g_bd87ac; // 0xbd87ac
+float g_bd87b0; // 0xbd87b0
+float g_bd87b4; // 0xbd87b4
+float g_bd87b8[48][2]; // 0xbd87b8
 
 // Audio initialisation helpers and engine startup (0x5d4090-0x5d4d60).
 

@@ -26,6 +26,10 @@
 #include "MouseState.h"
 #include "MenuMgr.h"
 #include "JoyStruct.h"
+int gField_94db14 = 1; // 0x94db14
+int gField_94db20 = 1; // 0x94db20
+int gField_d19020; // 0xd19020
+int gField_d1dc48; // 0xd1dc48
 
 extern IMediaControl* gPtr_d1dc38; // 0xd1dc38 (DataGlobalsC.h; that header clashes with this unit's own globals)
 
@@ -82,7 +86,7 @@ void Func_778600();                                               // 0x778600 (e
 // ---- Globals ----
 extern CAudioEngine gAudio;
 extern int gScreenH;      // 0xca3db4 (height?)
-extern int gField_ca3db8; // 0xca3db8 (fild)
+int gField_ca3db8; // 0xca3db8 (fild)
 extern int g_ca3dbc;      // 0xca3dbc quit flag
 extern int gField_94db14;
 extern int gField_94db20;

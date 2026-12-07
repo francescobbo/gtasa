@@ -46,6 +46,9 @@
 #include "QueuedMarker.h"
 #include "C3dMarker.h"
 #include "rw_api.h"
+void* gMarkerClumps[7]; // 0xce94c0
+unsigned int g_ce94f0; // 0xce94f0
+bool gMirrorsInit; // 0xce9505
 extern float gFlt_8a1d44_752;  // 0x8a1d44: 3.0f
 
 // Unit 0x74c880-0x753ae0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): skidmarks, marker
@@ -54,7 +57,7 @@ int FindTxdSlot(const char* name);                       // 0x765ea0
 void PushCurrentTxd();                                   // 0x765cd0
 void SetCurrentTxd(int slot);                            // 0x766020
 void PopCurrentTxd();                                    // 0x765ce0
-extern void* gSkidTexture_ce6888;                        // 0xce6888
+void* gSkidTexture_ce6888; // 0xce6888
 extern short gSkidIndices_ce67c8[];                      // 0xce67c8 (to 0xce6888)
 
 // skidmark texture, no skids, the strip index list
@@ -126,7 +129,7 @@ void UpdateSkidmarks() {
     }
 }
 extern float gTimeStep;                   // 0xc0fd50
-extern float gMarkerPhase;                // 0xce94e4 (gMarkerPhase)
+float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
 void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float dirY, int type, char* flags,
                                float size); // 0x74cd20
 // the skid type from the two flags: bloody 3, else muddy 1, else 0
@@ -151,7 +154,7 @@ bool CCamera::Func_74d2b0(CVector* c, float r) {
     return IsSphereVisibleM(c, r, &field_a4c) != 0;
 }
 
-extern char g_ce94eb;    // 0xce94eb
+char g_ce94eb; // 0xce94eb
 extern float gTimeScale; // 0xc0fd58
 // 0x74e180
 void Func_74e180() {
@@ -182,11 +185,11 @@ void Func_74ebb0() {
     }
 }
 
-extern char g_ce94e8; // 0xce94e8
+char g_ce94e8; // 0xce94e8
 // 0x74ec70
 void Func_74ec70(char a0) { g_ce94e8 = a0; }
 
-extern int g_ce94b8_74e;                  // 0xce94b8
+int g_ce94b8_74e; // 0xce94b8
 // 32 marker records (0x38) reset
 // 0x74ec80
 void InitMarkerRecs_74ec80() {
@@ -395,7 +398,7 @@ void UpdateMovingMarkers_74ee20() {
         }
     }
 }
-extern char g_ce94ea;                    // 0xce94ea
+char g_ce94ea; // 0xce94ea
 extern char g_ce94eb;                    // 0xce94eb
 extern int gScreenH;                     // 0xca3db4
 extern float gTimeScale;                 // 0xc0fd58
@@ -521,8 +524,8 @@ void FlushMarkerBuffer_74e5f0() {
     gNumTempIndices = 0;
 }
 
-extern void* gMirrorRaster;                                   // 0xce94f8
-extern void* gMirrorZRaster;                                  // 0xce94fc
+void* gMirrorRaster; // 0xce94f8
+void* gMirrorZRaster; // 0xce94fc
 void RasterDestroy(void* r);                              // 0x82f870
 // the mirror rasters (once): 1024 x 512 with good effects, else (or when that fails) 512 x 256
 // 0x74f480
@@ -562,9 +565,9 @@ void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, f
 }
 
 void ShutdownMarkers3d_74eb10();    // 0x74eb10
-extern void* gFinishFlagTex_ce94f4; // 0xce94f4
-extern int gMirrorFlags;            // 0xce9400
-extern int gMirrorsOn;              // 0xce9500
+void* gFinishFlagTex_ce94f4; // 0xce94f4
+int gMirrorFlags; // 0xce9400
+int gMirrorsOn; // 0xce9500
 // markers, the finish flag texture and the mirror rasters released
 // 0x74f780
 void Func_74f780() {
@@ -662,7 +665,7 @@ void Func_750400() {
 }
 
 extern CIm3DVertex gFrameQuad_ce9410[4]; // 0xce9410
-extern short gFrameQuadIdx_ce94a0[12];       // 0xce94a0 (12 indices; 0x752ff0 stores them as 6 dwords)
+short gFrameQuadIdx_ce94a0[12]; // 0xce94a0 (12 indices; 0x752ff0 stores them as 6 dwords)
 // this frame's two vectors and colour for record id (found, else a free one, cleared history)
 // 0x74e200
 void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
@@ -921,12 +924,12 @@ void RenderTimedLines() {
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLBACK);
 }
 
-extern int g_ce94e0_752; // 0xce94e0
-extern int g_ce94dc_752; // 0xce94dc
-extern float gArrowV_94d3dc[6];                     // 0x94d3dc
-extern float gArrowU_94d3f4[6];                     // 0x94d3f4
-extern short gArrowIdx_94d40c[12];                  // 0x94d40c
-extern float gDiscRadius_94d4a8;                    // 0x94d4a8
+int g_ce94e0_752; // 0xce94e0
+int g_ce94dc_752; // 0xce94dc
+float gArrowV_94d3dc[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f}; // 0x94d3dc
+float gArrowU_94d3f4[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f}; // 0x94d3f4
+short gArrowIdx_94d40c[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5}; // 0x94d40c
+float gDiscRadius_94d4a8 = 0.1f; // 0x94d4a8
 extern float g_bfc538;                              // 0xbfc538
 extern int __cdecl DraftCall_00853e0c(...);         // 0x853e0c (as include/ControllerCameraDrafts.h)
 // queues a marker when type is set, fewer than 32 are queued and it is within 60 (fov scaled)
@@ -1064,7 +1067,7 @@ void RenderQueuedMarkers() {
     g_ce94e0_752 = 0;
 }
 
-extern int* gQuadTex_cdb314;                  // 0xcdb314
+int* gQuadTex_cdb314; // 0xcdb314
 // draws and clears the queued quads of type 1
 // 0x750ec0
 void RenderQueuedQuads() {
@@ -1157,7 +1160,7 @@ void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, 
     g_ce94dc_752 = n + 1;
 }
 
-extern int gNumActiveMarkers;                        // 0xce94bc
+int gNumActiveMarkers; // 0xce94bc
 extern float gMarkerPhase;                           // 0xce94e4
 void SetDir(const char* dir);                        // 0x5486c0
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
@@ -1228,10 +1231,10 @@ void InitMarkers3d_751540() {
 }
 
 // five bobbing user diamond markers (tUser3dMarker, include/C3dMarker.h)
-extern unsigned char gMarkerColour_ce9408[4];                 // 0xce9408 (used by 0x74d490)
-extern int gSavedRs_cdb1bc;                                   // 0xcdb1bc
-extern int gSavedRs_cdb1c0;                                   // 0xcdb1c0
-extern int gSavedRs_cdb1c4;                                   // 0xcdb1c4
+unsigned char gMarkerColour_ce9408[4]; // 0xce9408 (used by 0x74d490)
+int gSavedRs_cdb1bc; // 0xcdb1bc
+int gSavedRs_cdb1c0; // 0xcdb1c0
+int gSavedRs_cdb1c4; // 0xcdb1c4
 void* SetAtomicColour_74d490(void* atomic, void* data);       // 0x74d490
 // a diamond marker at (x, y, z) in hud colour `colour` in the first free slot; its index or -1
 // 0x74d390
@@ -1304,8 +1307,8 @@ void RenderDiamonds_74f600() {
 }
 
 extern int gNumActiveMarkers;                 // 0xce94bc
-extern float gMarkerAmbient_ced20c[4];        // 0xced20c
-extern float gMarkerDirectional_ced1fc[4];    // 0xced1fc
+float gMarkerAmbient_ced20c[4]; // 0xced20c
+float gMarkerDirectional_ced1fc[4]; // 0xced1fc
 extern char g_ce94e8;                         // 0xce94e8
 void Func_762b20();                           // 0x762b20 (directional light on)
 void SetAmbientColour(const float* rgba);     // 0x762c00
@@ -1652,7 +1655,7 @@ C3dMarker* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float s
 
 void Func_762a80(float brightness);           // 0x762a80 (marker light colours)
 void Func_762ae0();                           // 0x762ae0 (lights back)
-extern unsigned char gLastMarkerAlpha_94d4a4; // 0x94d4a4
+unsigned char gLastMarkerAlpha_94d4a4 = 255; // 0x94d4a4
 // renders this 3D marker's atomic with its matrix (turned to its normal for types 3 and 4) scaled
 // by its size (type 2 stretched 20 high); its alpha is nudged when equal to the last one rendered
 // 0x74e7d0
@@ -1739,7 +1742,7 @@ void Func_74d500(float x, float y, float z, float size, int r, int g, int b, int
     }
 }
 
-extern int gSavedRs_cdb1cc; // 0xcdb1cc
+int gSavedRs_cdb1cc; // 0xcdb1cc
 // renders the active direction arrows (the clump at 0xce94d4 turned to the arrow's direction,
 // scaled by its size): black, then 0.8 times as big in its colour
 // 0x74d5a0
@@ -1829,14 +1832,14 @@ void DirectionArrowsDraw_74d5a0() {
     }
 }
 
-extern float g_ce942c_752;                                                                // 0xce942c
-extern float g_ce9430_752;                                                                // 0xce9430
-extern float g_ce9450_752;                                                                // 0xce9450
-extern float g_ce9498_752;                                                                // 0xce9498
-extern float g_ce9454_752;                                                                // 0xce9454
-extern float g_ce9474_752;                                                                // 0xce9474
-extern float g_ce9478_752;                                                                // 0xce9478
-extern float g_ce949c_752;                                                                // 0xce949c
+float g_ce942c_752; // 0xce942c
+float g_ce9430_752; // 0xce9430
+float g_ce9450_752; // 0xce9450
+float g_ce9498_752; // 0xce9498
+float g_ce9454_752; // 0xce9454
+float g_ce9474_752; // 0xce9474
+float g_ce9478_752; // 0xce9478
+float g_ce949c_752; // 0xce949c
 extern int gMirrorFlags;                                                                  // 0xce9400
 extern int gMirrorsOn;                                                                    // 0xce9500
 extern char g_ce94ea;                                                                     // 0xce94ea
@@ -2074,7 +2077,7 @@ void PlaceMarkerSet(int id, unsigned short type, CVector* pos, float size, unsig
                        0.0f, 0.0f, false);
 }
 
-extern unsigned char g_94d3db_753; // 0x94d3db: marker cone alpha
+unsigned char g_94d3db_753 = 255; // 0x94d3db marker cone alpha
 // a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
 // 0x94d3db and rot is unused
 extern unsigned char gActiveCam_753;                                                                          // 0xbfc4a1
@@ -2163,9 +2166,9 @@ extern char g_bfcdb8;                                    // 0xbfcdb8
 extern char gCamMat_bfce94[];                            // 0xbfce94
 extern char gCamMatrix2[];                               // 0xbfcedc
 extern CVector gMirrorQuads_94d430[2][4];                // 0x94d430
-extern char gMirrorMatrix_ce9506;                        // 0xce9506
+char gMirrorMatrix_ce9506; // 0xce9506
 extern int gMirrorFlags;                                 // 0xce9400
-extern float gMirrorDist_ce9404;                         // 0xce9404
+float gMirrorDist_ce9404; // 0xce9404
 extern CVector gMirrorNormal_ced1a0;                     // 0xced1a0
 void RasterDestroy(void* r);                         // 0x82f870
 void CreateMirrorRasters_74f480();                       // 0x74f480
@@ -2246,7 +2249,7 @@ set:
 }
 
 extern CIm2DVertex gMirrorScreenQuad_ce9390[4];                          // 0xce9390
-extern short gQuadIndices_94d424[6];                                     // 0x94d424
+short gQuadIndices_94d424[6] = {0, 1, 2, 0, 2, 3}; // 0x94d424
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 // four white Im3D vertices with u, v (0, 0) (1, 0) (1, 1) (0, 1), as two triangles
 static void DrawQuad_752(const CVector* q) {
@@ -2356,7 +2359,7 @@ void DrawMirror() {
 #undef RS_752
 }
 
-extern unsigned gSkidColours_94d3b4[4]; // 0x94d3b4: types 0, 2, 1, 3 at +0, +4, +8, +0xc
+unsigned gSkidColours_94d3b4[4] = {0xff000000, 0xff3d4545, 0xff041f2d, 0xff000020}; // 0x94d3b4 types 0, 2, 1, 3 at +0, +4, +8, +0xc
 extern float g_943ff0;                        // 0x943ff0
 void Func_551d80();                           // 0x551d80
 // each skidmark as a strip 0.1 above its points, darker by 0x943ff0, alpha 128 inside (0 at the ends
@@ -2558,10 +2561,10 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94d3d0; // 0x94d3d0
+float g_94d3d0 = 0.0004f; // 0x94d3d0
 // 0x89cdb0 target: ??__Eg_ce688c@@YAXXZ
 float g_ce688c = g_94d3d0 * 10.0; // 0xce688c
-extern float g_94d49c;            // 0x94d49c
+float g_94d49c = 0.0004f; // 0x94d49c
 // 0x89cdd0 target: ??__Eg_ce9508@@YAXXZ
 float g_ce9508 = g_94d49c * 10.0; // 0xce9508
 

@@ -21,6 +21,24 @@
 #include "AEAudioEntity.h"
 #include "Placeable.h"
 #include "Timer.h"
+float g_91e7b8 = 0.0004f; // 0x91e7b8
+float g_91e7c0 = -100.0f; // 0x91e7c0
+float g_91e7c4 = -17.0f; // 0x91e7c4
+float g_91e7d0 = -100.0f; // 0x91e7d0
+float g_91e7d4 = -15.0f; // 0x91e7d4
+float g_91e7e0 = 2.0f; // 0x91e7e0
+float g_91e7e4 = 11.0f; // 0x91e7e4
+float g_91e7e8 = 0.4f; // 0x91e7e8
+float g_91e7ec = 0.71f; // 0x91e7ec
+float g_91e7f0 = 0.2f; // 0x91e7f0
+float g_91e7f4 = 0.3f; // 0x91e7f4
+float g_91e7f8 = 0.3f; // 0x91e7f8
+float g_91e7fc = 0.031f; // 0x91e7fc
+float g_91e800 = 0.031f; // 0x91e800
+float g_91e804 = 7.1f; // 0x91e804
+float g_91e808 = 6.0f; // 0x91e808
+float g_91e80c = 5.0f; // 0x91e80c
+float g_91e810 = 15.0f; // 0x91e810
 class CAESound;
 
 // ---- CAEPedAudioEntity (fields by offset: +0x94 the ped, +0x9c/+0xa0/+0xa4 sounds, +0xa8 the wind loop,

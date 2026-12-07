@@ -63,6 +63,29 @@
 #include "Vehicle.h"
 #include "Wanted.h"
 #include "MenuPanel.h"
+char gCameraWideScreenOn; // 0xbfc485
+unsigned gTime2; // 0xc0fd78
+char g_c354bb; // 0xc354bb
+unsigned short gTimerFlash_c354bc[4]; // 0xc354bc
+char g_c354d2_9b9; // 0xc354d2
+char g_c354d3; // 0xc354d3
+float gArr_c3550c[7]; // 0xc3550c
+char g_c35528; // 0xc35528
+unsigned char gB_c35529; // 0xc35529
+char gField_c3552b; // 0xc3552b
+int gField_c35574; // 0xc35574
+const char* g_c35588; // 0xc35588
+short gW_c35594; // 0xc35594
+char gField_c35596; // 0xc35596
+short gW_c35598; // 0xc35598
+char gArr_c355a8[0x190]; // 0xc355a8
+char gArr_c35738[0x190]; // 0xc35738
+char gArr_c358c8[0x190]; // 0xc358c8
+char g_c35de8; // 0xc35de8
+char g_c36068_595[0x80]; // 0xc36068
+char gArr_c36168[0x190]; // 0xc36168
+const char* gField_c362fc; // 0xc362fc
+unsigned char g_cb92d3; // 0xcb92d3
 extern char g_9e3aa4_594[]; // 0x9e3aa4
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
@@ -80,8 +103,8 @@ extern char g_c007bd;             // 0xc007bd
 extern char g_c007d1;             // 0xc007d1
 extern char g_c007be;             // 0xc007be
 extern char g_c007d2;             // 0xc007d2
-extern int gHelpState;            // 0xc3559c
-extern float g_c35514;            // 0xc35514
+int gHelpState; // 0xc3559c
+float g_c35514; // 0xc35514
 extern char g_c35ee8;             // 0xc35ee8
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
@@ -92,10 +115,10 @@ extern CAudioEngine gObj_93c998;          // 0x93c998
 extern MenuPage gMenuPages[]; // 0x940a28: pages of 0xe2 bytes (title, previous screen and item, 12 rows of 0x12)
 extern unsigned char g_bffbe0;            // 0xbffbe0
 extern CText gObj_949960;                 // 0x949960
-extern float g_bfc05c;                    // 0xbfc05c
-extern char gField_c33931;                // 0xc33931
+float g_bfc05c; // 0xbfc05c
+char gField_c33931; // 0xc33931
 extern char g_cb92d2;                     // 0xcb92d2
-extern float g_940130;                    // 0x940130
+float g_940130 = 1.2f; // 0x940130
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText_949960;      // 0x949960
 extern int gSaveSlots_ca3c50[]; // 0xca3c50
@@ -121,53 +144,53 @@ void SetWorkDir(const char* dir);                // 0x548760
 void SetUserFilesWorkDir();                      // 0x548800
 
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern unsigned char gB_c354ba;    // 0xc354ba
-extern int gD_c354c0;              // 0xc354c0
-extern unsigned char gCounterOn_c354c4[4]; // 0xc354c4
-extern float g_c35510;             // 0xc35510
+unsigned char gB_c354ba; // 0xc354ba
+int gD_c354c0; // 0xc354c0
+unsigned char gCounterOn_c354c4[4]; // 0xc354c4
+float g_c35510; // 0xc35510
 extern float g_c35514;             // 0xc35514
-extern int gD_c35518;              // 0xc35518
-extern int gD_c3551c;              // 0xc3551c
-extern int gD_c35520;              // 0xc35520
-extern int gD_c35524;              // 0xc35524
-extern unsigned g_c3552c_59b;      // 0xc3552c (last time the breath bar was due)
-extern int gD_c35530;              // 0xc35530
-extern int g_c35534;               // 0xc35534
-extern int g_c35538;               // 0xc35538
-extern int g_c3553c;               // 0xc3553c
-extern int g_c35540;               // 0xc35540
-extern int gD_c35544;              // 0xc35544
-extern int gD_c35548;              // 0xc35548
-extern int gD_c3554c;              // 0xc3554c
-extern int gD_c35550;              // 0xc35550
-extern int g_c35554;               // 0xc35554
-extern int g_c35558;               // 0xc35558
-extern int g_c3555c;               // 0xc3555c
-extern int g_c35560;               // 0xc35560
-extern int g_c35564;               // 0xc35564
-extern int g_c35568;               // 0xc35568
-extern int g_c3556c;               // 0xc3556c
-extern int g_c35570;               // 0xc35570
-extern int gVehNameState;          // 0xc35578
-extern int gVehNameFade;           // 0xc3557c
-extern int gVehNameTime;           // 0xc35580
-extern const char* gVehNameLast_c35584; // 0xc35584
+int gD_c35518; // 0xc35518
+int gD_c3551c; // 0xc3551c
+int gD_c35520; // 0xc35520
+int gD_c35524; // 0xc35524
+unsigned g_c3552c_59b; // 0xc3552c (last time the breath bar was due)
+int gD_c35530; // 0xc35530
+int g_c35534; // 0xc35534
+int g_c35538; // 0xc35538
+int g_c3553c; // 0xc3553c
+int g_c35540; // 0xc35540
+int gD_c35544; // 0xc35544
+int gD_c35548; // 0xc35548
+int gD_c3554c; // 0xc3554c
+int gD_c35550; // 0xc35550
+int g_c35554; // 0xc35554
+int g_c35558; // 0xc35558
+int g_c3555c; // 0xc3555c
+int g_c35560; // 0xc35560
+int g_c35564; // 0xc35564
+int g_c35568; // 0xc35568
+int g_c3556c; // 0xc3556c
+int g_c35570; // 0xc35570
+int gVehNameState; // 0xc35578
+int gVehNameFade; // 0xc3557c
+int gVehNameTime; // 0xc35580
+const char* gVehNameLast_c35584; // 0xc35584
 extern int gHelpState;             // 0xc3559c
-extern int gHelpFade;              // 0xc355a0
-extern int gHelpTime;              // 0xc355a4
-extern int g_c35a58;               // 0xc35a58
-extern int g_c35a60;               // 0xc35a60
-extern const char* g_c362f8_596;   // 0xc362f8: last one
-extern float g_9409e8;             // 0x9409e8
-extern float gHelpYOff;            // 0x9409ec
-extern float g_c354c8;             // 0xc354c8
-extern float gF_c354cc;            // 0xc354cc
-extern float gHelpLines;           // 0xc3558c
-extern float g_c35590;             // 0xc35590
-extern short gW_c354b8;            // 0xc354b8
-extern short gW_c354d0;            // 0xc354d0
-extern short gFlashItem;           // 0xc36300
-extern short g_c36304;             // 0xc36304
+int gHelpFade; // 0xc355a0
+int gHelpTime; // 0xc355a4
+int g_c35a58; // 0xc35a58
+int g_c35a60; // 0xc35a60
+const char* g_c362f8_596; // 0xc362f8 last one
+float g_9409e8 = 200.0f; // 0x9409e8
+float gHelpYOff = 150.0f; // 0x9409ec
+float g_c354c8; // 0xc354c8
+float gF_c354cc; // 0xc354cc
+float gHelpLines; // 0xc3558c
+float g_c35590; // 0xc35590
+short gW_c354b8; // 0xc354b8
+short gW_c354d0; // 0xc354d0
+short gFlashItem; // 0xc36300
+short g_c36304; // 0xc36304
 
 extern int g_c35a60;              // 0xc35a60
 extern int g_c35a58;              // 0xc35a58
@@ -184,12 +207,12 @@ void Sprite2dInitPerFrame();                           // 0x756aa0
 extern CSprite2d gLoadingSprites[7];                   // 0xc36454
 extern CSprite2d gFistSprite[6];                       // 0xc3630c
 extern int gScreenH;                                   // 0xca3db4
-extern int gLoadingScreenIndex;                        // 0x940a04
-extern bool gLoadingFading;                            // 0xc3642c
-extern bool gField_c3642e;                             // 0xc3642e
-extern bool gField_c3642f;                             // 0xc3642f
-extern bool gField_c36432;                             // 0xc36432
-extern unsigned char gLoadingAlpha;                    // 0xc36430
+int gLoadingScreenIndex = -1; // 0x940a04
+bool gLoadingFading; // 0xc3642c
+bool gField_c3642e; // 0xc3642e
+bool gField_c3642f; // 0xc3642f
+bool gField_c36432; // 0xc36432
+unsigned char gLoadingAlpha; // 0xc36430
 void SetWorkDir(const char* dir);                      // 0x548760
 int AddTxdSlot(const char* name);                      // 0x7662c0
 bool LoadTxd(int slot, const char* path);              // 0x7666f0
@@ -198,8 +221,8 @@ void PushCurrentTxd();                                 // 0x765cd0
 void SetCurrentTxd(int slot);                          // 0x766020
 void PopCurrentTxd();                                  // 0x765ce0
 DWORD Func_637260();                                   // 0x637260: time in ms
-extern bool gLoadingInited;                            // 0xc36428
-extern float gLoadingLastTime;                         // 0xc3644c: seconds
+bool gLoadingInited; // 0xc36428
+float gLoadingLastTime; // 0xc3644c seconds
 
 // RenderWare calls (library code): 0x8229a0 camera begin update, 0x822990 end update,
 // engine table +0x20 render state set (shapes from memory, unverified).
@@ -293,7 +316,7 @@ void Func_572640(int a);                               // 0x572640
 __declspec(noinline) void Func_594c80(const char* a, int b);   // 0x594c80
 extern CAudioEngine gAudio_93c998_586;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
-extern char g_c35454;                                  // 0xc35454: background set in use (0 = frontend2)
+char g_c35454; // 0xc35454 background set in use (0 = frontend2)
 extern tSpriteNameMask gFrontendSprites3_940988[2]; // 0x940988: "back8_top", "back8_right" (FRONTEN3.TXD)
 // swaps the background textures: frontend2 (8 at +0x128) or frontend3 (2 at +0x148)
 // 0x586cb0
@@ -397,7 +420,7 @@ float CMenuMgr::Func_587080(float y) {
     return y * gScreenH;
 }
 
-extern float gMouseSensitivityMin_9409a8; // 0x9409a8
+float gMouseSensitivityMin_9409a8 = 0.0003125f; // 0x9409a8
 
 // Adjusts the selected slider and saves its new value.
 // 0x5870c0
@@ -702,8 +725,8 @@ void CMenuMgr::Func_587960(char b) {
 
 void Func_764920(int a);       // 0x764920
 void Func_7646e0(int a);       // 0x7646e0
-extern int g_9409bc;           // 0x9409bc: page counted last time
-extern unsigned char g_c35455; // 0xc35455: its entry count
+int g_9409bc = -99; // 0x9409bc page counted last time
+unsigned char g_c35455; // 0xc35455 its entry count
 // selectable entries on the current page (2 for the map and the stats pages); cached
 // 0x587ad0
 unsigned char CMenuMgr::Func_587ad0() {
@@ -768,7 +791,7 @@ void Func_736e40(unsigned char a);                                              
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
 void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-extern char gCdMessageOverride_949982;                                                        // 0x949982
+char gCdMessageOverride_949982; // 0x949982
 extern char gCdMessage_94998c[];                                                              // 0x94998c
 
 // 0x587c90
@@ -818,9 +841,9 @@ void Func_57a910();                                                           //
 void StreamingEnableTimer();                                                  // 0x57a920: timer update
 bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a); // 0x54da10: begin a cleared frame
 void Func_54dbc0();                                                           // 0x54dbc0: end the frame
-extern unsigned g_c35470;                                                     // 0xc35470
-extern short g_c3546c;                                                        // 0xc3546c
-extern char g_c35468;                                                         // 0xc35468
+unsigned g_c35470; // 0xc35470
+short g_c3546c; // 0xc3546c
+char g_c35468; // 0xc35468
 extern char g_9e0cb4;                                                         // 0x9e0cb4
 #define PADD(p, o) (*(int*)((char*)(p) + (o)))
 void Func_779cc0(int mode);             // 0x779cc0
@@ -908,12 +931,12 @@ void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 void Func_59f6f0(int sprite);                        // 0x59f6f0
 void Func_736e40(unsigned char enable);              // 0x736e40
 extern CPlaceName gPauseMapZone;                     // 0xc0fed8
-extern unsigned short gMapKey_c005fc;                // 0xc005fc
-extern unsigned short gMapKey_c0063c;                // 0xc0063c
-extern char gMapTilesVisible;                        // 0xc3545c
-extern unsigned gMapTilesStart;                      // 0xc35460
+unsigned short gMapKey_c005fc; // 0xc005fc
+unsigned short gMapKey_c0063c; // 0xc0063c
+char gMapTilesVisible; // 0xc3545c
+unsigned gMapTilesStart; // 0xc35460
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
-extern char g_abbe24;                                // 0xabbe24
+char g_abbe24; // 0xabbe24
 extern short gRadarLegendSprites_5a3[175];           // 0xc36498
 extern unsigned short gRadarLegendCount_5a3;         // 0xc36838
 
@@ -1470,9 +1493,9 @@ char __stdcall Func_636e50(char s);                 // 0x636e50: save slot
 void SetUserFilesWorkDir();                         // 0x548800
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
-extern char g_c35478;                               // 0xc35478
-extern char g_c35479;                               // 0xc35479
-extern char g_c3547a;                               // 0xc3547a
+char g_c35478; // 0xc35478
+char g_c35479; // 0xc35479
+char g_c3547a; // 0xc3547a
 extern char g_bfe9b0[];                             // 0xbfe9b0
 // page 13 load / 14 delete / 18 save: the action runs on the frame after the page shows
 // 0x58c9c0
@@ -2071,15 +2094,15 @@ void Sprite2dInitPerFrame();           // 0x756aa0
 void Func_737110();                    // 0x737110
 void Func_7615a0();                    // 0x7615a0
 extern CAudioEngine gAudio_93c998_590; // 0x93c998
-extern unsigned char g_c3548c;         // 0xc3548c: background sprite of the page
-extern unsigned g_c35488;              // 0xc35488
-extern unsigned g_c35484;              // 0xc35484
-extern unsigned g_c3547c_m;            // 0xc3547c
-extern char g_c35480;                  // 0xc35480
-extern int g_9409cc;                   // 0x9409cc
-extern int g_9409c8;                   // 0x9409c8
-extern char g_9409c6;                  // 0x9409c6
-extern int gUserTrackState;            // 0xbfaf44
+unsigned char g_c3548c; // 0xc3548c background sprite of the page
+unsigned g_c35488; // 0xc35488
+unsigned g_c35484; // 0xc35484
+unsigned g_c3547c_m; // 0xc3547c
+char g_c35480; // 0xc35480
+int g_9409cc = 320; // 0x9409cc
+int g_9409c8 = -1; // 0x9409c8
+char g_9409c6 = 1; // 0x9409c6
+int gUserTrackState; // 0xbfaf44
 int RsCameraBeginUpdate(RwCamera* cam);    // 0x6372a0
 void Func_7569a0();                    // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
@@ -2505,14 +2528,14 @@ void CMenuMgr::Func_590b50() {
     field_1ae8 = 300;
 }
 
-extern char g_9409d0;              // 0x9409d0
-extern char g_9409d1;              // 0x9409d1
-extern unsigned g_c354b0;          // 0xc354b0
-extern int g_c354ac;               // 0xc354ac
-extern unsigned g_c354a8;          // 0xc354a8
-extern unsigned g_c354a4;          // 0xc354a4
+char g_9409d0 = -99; // 0x9409d0
+char g_9409d1 = -99; // 0x9409d1
+unsigned g_c354b0; // 0xc354b0
+int g_c354ac; // 0xc354ac
+unsigned g_c354a8; // 0xc354a8
+unsigned g_c354a4; // 0xc354a4
 extern char gMapDrawing;                                                            // 0xc33991
-extern unsigned gMapLastInput;                                                      // 0xc35474
+unsigned gMapLastInput; // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
 int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display); // 0x5a09f0
 void SetBlipSprite(int handle, char sprite);                                          // 0x5a0f50
@@ -2957,8 +2980,8 @@ void CMenuMgr::Func_5916e0() {
     Func_637a10(0x1e, 0);
 }
 
-extern unsigned gBindingPromptTime_c35490; // 0xc35490
-extern bool gBindingPromptVisible_c3548d;  // 0xc3548d
+unsigned gBindingPromptTime_c35490; // 0xc35490
+bool gBindingPromptVisible_c3548d; // 0xc3548d
 
 // 0x591750
 void CMenuMgr::Func_591750(int y) {
@@ -3065,7 +3088,7 @@ void CMenuMgr::Func_591980(int kind) {
         Func_590490();
 }
 
-extern unsigned gHelpTextFadeTime_c35494;                           // 0xc35494
+unsigned gHelpTextFadeTime_c35494; // 0xc35494
 void PrintStringFromBottom_738290(float x, float y, const char* s); // 0x738290
 
 // Draws an explicit help label or the context-sensitive help text at the bottom of the page.
@@ -3183,8 +3206,8 @@ bool CMenuMgr::Func_592560() {
 
 extern const int gFootBindingLabels_8b0318[];    // 0x8b0318
 extern const int gVehicleBindingLabels_8b0388[]; // 0x8b0388
-extern unsigned gControlsBlinkTime_c3549c;       // 0xc3549c
-extern bool gControlsBlink_c35498;               // 0xc35498
+unsigned gControlsBlinkTime_c3549c; // 0xc3549c
+bool gControlsBlink_c35498; // 0xc35498
 
 // The menu's row labels use a separate order from the binding manager's actions.
 static int BindingActionForRow(int label, bool vehicle, bool pad) {
@@ -3276,7 +3299,7 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
     }
 }
 
-extern unsigned gBindingRepeatTime_c354a0; // 0xc354a0
+unsigned gBindingRepeatTime_c354a0; // 0xc354a0
 
 // 0x592ff0
 void CMenuMgr::Func_592ff0(char* enter, char* back) {
@@ -3841,7 +3864,7 @@ void SetHelpMessage_595090(const char* s) {
 }
 
 extern char g_c35a68_595[];       // 0xc35a68 (parallel to 0xc35de8)
-extern char g_c35ce8_595[0x80];   // 0xc35ce8
+char g_c35ce8_595[0x80]; // 0xc35ce8
 extern float g_c354c8;            // 0xc354c8
 extern short g_c36304;            // 0xc36304
 // text into a free slot (5: also 0xc35ce8 / 0xc36068, restarting 0xc354c8 when it changed; other
@@ -3968,12 +3991,12 @@ void Func_5985a0(int a);                // 0x5985a0
 void Func_598790();                     // 0x598790
 void Func_5998d0();                     // 0x5998d0
 void Func_5992a0(int a);                // 0x5992a0
-extern const char* g_c35a64_596;        // 0xc35a64: name being shown
+const char* g_c35a64_596; // 0xc35a64 name being shown
 extern int g_c35a58;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
-extern int g_c35a5c_596;                // 0xc35a5c: fade (0..1000)
+int g_c35a5c_596; // 0xc35a5c fade (0..1000)
 extern int g_c35a60;                    // 0xc35a60: time shown (ms)
 extern char g_abbe24;                   // 0xabbe24
-extern char g_abbe20;                   // 0xabbe20
+char g_abbe20; // 0xabbe20
 extern int g_9e22a4;                    // 0x9e22a4
 extern int gVehNameState;               // 0xc35578
 extern float g_c35510;                  // 0xc35510
@@ -3982,7 +4005,7 @@ extern int gScreenH;                    // 0xca3db4
 unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 
-extern int g_c3395c;                // 0xc3395c: radar mode (1 no frame, 2 off)
+int g_c3395c; // 0xc3395c radar mode (1 no frame, 2 off)
 extern CSprite2d g_c36318_596; // 0xc36318: radar disc quarter
 extern CSprite2d g_c3631c_596; // 0xc3631c: plane horizon
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
@@ -4283,7 +4306,7 @@ void Func_597240() {
     Func_736c90(0.0f);
 }
 
-extern unsigned char g_c103af_597;                           // 0xc103af
+unsigned char g_c103af_597; // 0xc103af
 float Func_594c20(unsigned char player, float y, char a); // 0x594c20
 void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress,
                       signed char shadow, char showPercent, char border, CRGBA color,
@@ -4611,9 +4634,9 @@ void Func_5985a0(int beforeFade) {
 int CGameLogic_IsCoopGameGoingOn();              // 0x444000
 extern char gSubtitles;         // 0xc3397c
 extern char g_bd6f3d;           // 0xbd6f3d
-extern char g_c36324_598;       // 0xc36324 (the subtitle was drawn in a cutscene)
+char g_c36324_598; // 0xc36324 (the subtitle was drawn in a cutscene)
 extern char g_abbe37;           // 0xabbe37 (script-set subtitle position)
-extern char g_c36302;           // 0xc36302 (a wider HUD element shown)
+char g_c36302; // 0xc36302 (a wider HUD element shown)
 // the subtitle (0xc36168): grey on black-shadowed font 1, centred; in cutscenes (0xbfc485) wide near the
 // bottom, else above the radar row (narrower with 0xc36302) or at the script-set position; a subtitle shown
 // in a cutscene is cleared once it ends
@@ -4677,8 +4700,8 @@ void Func_598790() {
 }
 
 extern float gTimeStep;                // 0xc0fd50
-extern float g_c354f0_598;             // 0xc354f0 (slide position)
-extern float g_c354d4_598;             // 0xc354d4 (alpha)
+float g_c354f0_598; // 0xc354f0 (slide position)
+float g_c354d4_598; // 0xc354d4 (alpha)
 extern char gBigMsg2[];                // 0xc35f68 (text slot 2)
 // the slot 0 text (0xc35de8) at the screen centre (10 of 448 above the middle; 25 lower with a slot 2 / 4
 // text, 15 higher when it takes several lines): placed on its first frame, then it slides / fades in,
@@ -4737,7 +4760,7 @@ void Func_598c10() {
     PrintString((float)(w / 2), y, &g_c35de8);
 }
 
-extern float g_c354dc_599; // 0xc354dc (text alpha)
+float g_c354dc_599; // 0xc354dc (text alpha)
 extern float gTimeStep;    // 0xc0fd50
 // the slot 2 text (0xc35ee8) fading in at the screen centre, 30 (of 448) above the middle
 // 0x599020
@@ -4866,8 +4889,8 @@ void Func_5992a0(int a) {
     PrintString((float)(SW / 2), (float)(SH / 448.0 * 217.0), g_c36068_595);
 }
 
-extern float g_c354f4_599;  // 0xc354f4 (slide position)
-extern float g_c354d8_599;  // 0xc354d8 (alpha)
+float g_c354f4_599; // 0xc354f4 (slide position)
+float g_c354d8_599; // 0xc354d8 (alpha)
 // the text at 0xc35e68, bottom right: on its first frame the help box is cleared; it slides in from -60,
 // shows 120 frames (0xc35510 counts the time step), then fades by the frame time and ends
 // 0x5998d0
@@ -4975,8 +4998,8 @@ void Func_599ee0(CPed* ped, int x, int y, float alpha) {
     }
 }
 
-extern char gStarsShown_c36338;              // 0xc36338
-extern unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
+char gStarsShown_c36338; // 0xc36338
+unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 // the wanted stars (top right): the 6 stars fade in when the level changes, hold 10 s and fade out; a star of
 // the level flashes during the 2 s after the last crime; stars above it flash in the "chaos" colour (up to
 // +0x30) or show as a faint outline
@@ -5091,10 +5114,10 @@ extern unsigned char gActiveCam;                       // 0xbfc4a1
 extern char g_bfc4a0;                                  // 0xbfc4a0
 extern float g_bfc054;                                 // 0xbfc054 (the scope centre, screen fraction)
 extern float g_bfc050;                                 // 0xbfc050
-extern int g_abbe14;                                   // 0xabbe14 (crosshair forced: 2 the textured one)
+int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
 extern CSprite2d gScopeSprite_c36310_59a;         // 0xc36310
-extern char** g_c36314_59a;                            // 0xc36314 (the default crosshair texture)
+char** g_c36314_59a; // 0xc36314 (the default crosshair texture)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
@@ -5459,10 +5482,10 @@ void Func_59b2f0() {
 #undef FADECLAMP_59B
 
 extern char g_c3396b;         // 0xc3396b
-extern char g_c33959_59c;     // 0xc33959
+char g_c33959_59c; // 0xc33959
 extern char g_c36302;         // 0xc36302
-extern char g_c36339_59c;     // 0xc36339
-extern char g_c3647b;         // 0xc3647b
+char g_c36339_59c; // 0xc36339
+char g_c3647b; // 0xc3647b
 void Func_59a7f0();           // 0x59a7f0
 void Func_59b2f0();           // 0x59b2f0
 void Func_59a0f0();           // 0x59a0f0
@@ -5643,8 +5666,8 @@ void LoadLoadingScreens() {
     SetWorkDir("");
 }
 
-extern char gLoadingTitle_c363d8[0x50]; // 0xc363d8
-extern char gLoadingText_c36388[0x50];  // 0xc36388
+char gLoadingTitle_c363d8[0x50]; // 0xc363d8
+char gLoadingText_c36388[0x50]; // 0xc36388
 // loading screen texts (GXT copies)
 // 0x59cb00
 void SetLoadingText_59cb00(const char* title, const char* text) {
@@ -5674,10 +5697,10 @@ void InitLoadingScreen(int unused) {
 void Func_59cbe0() {}
 
 extern bool gLoadingInited; // 0xc36428
-extern char g_c36429;       // 0xc36429
-extern char g_c3642a;       // 0xc3642a
-extern float g_c36438;      // 0xc36438
-extern float g_c3643c;      // 0xc3643c
+char g_c36429; // 0xc36429
+char g_c3642a; // 0xc3642a
+float g_c36438; // 0xc36438
+float g_c3643c; // 0xc3643c
 
 // once after loading: adds the time since 0xc36438 (s) to 0xc3643c
 // 0x59cbf0
@@ -5695,9 +5718,9 @@ void CdStreamRead() {
 void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char height, float progress,
                          signed char shadow, char showPercent, char border, CRGBA color,
                          CRGBA bg); // 0x758200
-extern char g_c3642d_59c;                  // 0xc3642d
-extern float gLoadingProgress;             // 0xc36440
-extern float gLoadingBarTime_c36448;       // 0xc36448: when the bar first showed
+char g_c3642d_59c; // 0xc3642d
+float gLoadingProgress; // 0xc36440
+float gLoadingBarTime_c36448; // 0xc36448 when the bar first showed
 extern float g_c3643c;                     // 0xc3643c
 // loading progress bar (HUD colour 4) at the bottom left
 // 0x59cc50
@@ -5826,8 +5849,8 @@ void NextLoadingScreen_59d3f0(int last) {
     }
 }
 
-extern int gLoadingCount_940a08; // 0x940a08: loading steps so far (0x8c in all)
-extern int gLoadingFirst_940a0c; // 0x940a0c: step of the first screen change, -1 before
+int gLoadingCount_940a08 = -1; // 0x940a08 loading steps so far (0x8c in all)
+int gLoadingFirst_940a0c = -1; // 0x940a0c step of the first screen change, -1 before
 extern float gLoadingProgress;   // 0xc36440: percent
 extern float gLoadingLastTime;   // 0xc3644c: seconds
 DWORD GetTimeMsPrecise();        // 0x779260
@@ -5861,12 +5884,12 @@ void LoadingScreenStep() {
 // +0x224 / +0x2e4 per-row numbers, +0x3a4 column headers (10 each), +0x3cc title, +0x3e2 row flags,
 // +0x3ee / +0x3f2 per-column alignment / colour, +0x3f6 rows, +0x3f7 columns, +0x3f8 interactive,
 // +0x3f9, +0x3fc column widths, +0x40c / +0x410 position, +0x414 background, +0x415, +0x416
-extern CMenuPanel* gMenus_c36470[2]; // 0xc36470
-extern char gMenuUsed_c36478[2]; // 0xc36478
+CMenuPanel* gMenus_c36470[2]; // 0xc36470
+char gMenuUsed_c36478[2]; // 0xc36478
 void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l); // 0x59ea50 (rows enabled)
 void Func_59f170_59f(unsigned char menu);     // 0x59f170
-extern char gActiveScriptMenu;                // 0xc3647a
+char gActiveScriptMenu; // 0xc3647a
 
 // 0x59d750
 void Func_59d750(unsigned char menu) {
@@ -6060,16 +6083,16 @@ char Func_59f3d0(unsigned char type, const char* title, float x, float y, float 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9409b4; // 0x9409b4
+float g_9409b4 = 0.0004f; // 0x9409b4
 // 0x89af40 target: ??__Eg_c3392c@@YAXXZ
 float g_c3392c = g_9409b4 * 10.0; // 0xc3392c
-extern float g_9409e0;            // 0x9409e0
+float g_9409e0 = 0.0004f; // 0x9409e0
 // 0x89b130 target: ??__Eg_c354b4@@YAXXZ
 float g_c354b4 = g_9409e0 * 10.0; // 0xc354b4
-extern float g_9409fc;            // 0x9409fc
+float g_9409fc = 0.0004f; // 0x9409fc
 // 0x89b150 target: ??__Eg_c36308@@YAXXZ
 float g_c36308 = g_9409fc * 10.0; // 0xc36308
-extern float g_940a1c;            // 0x940a1c
+float g_940a1c = 0.0004f; // 0x940a1c
 // 0x89b260 target: ??__Eg_c36450@@YAXXZ
 float g_c36450 = g_940a1c * 10.0; // 0xc36450
 
@@ -6082,8 +6105,8 @@ CSprite2d gLoadingSprites[7]; // 0xc36454
 
 // ---- bulk pass (agent 5): the rest of the unit, address order ----
 extern char g_bfe9b0[]; // 0xbfe9b0 scratch string buffer
-extern short g_c0076c;  // 0xc0076c (pad state, see 0x591590)
-extern short g_c004fc;  // 0xc004fc
+short g_c0076c; // 0xc0076c (pad state, see 0x591590)
+short g_c004fc; // 0xc004fc
 extern short g_c0078a;  // 0xc0078a
 extern short g_c0051a;  // 0xc0051a
 void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
@@ -6458,7 +6481,7 @@ void Func_59cdb0() {
     gLoadingScreenIndex++;
 }
 
-extern float g_c36434; // 0xc36434 fade start time
+float g_c36434; // 0xc36434 fade start time
 // the loading screens start fading out
 // 0x59ce10
 void Func_59ce10() {
@@ -6467,8 +6490,8 @@ void Func_59ce10() {
     g_c36434 = (float)Func_637260() / 1000.0 - g_c3643c;
 }
 
-extern float g_c36444;         // 0xc36444 loading start
-extern bool gField_c36431_59c; // 0xc36431
+float g_c36444; // 0xc36444 loading start
+bool gField_c36431_59c; // 0xc36431
 // the loading screens' step: progress from the bar time, the next screen when due, the fade in / out
 // and the music volume following it
 // 0x59ced0
@@ -7253,8 +7276,8 @@ void CMenuMgr::Func_591c50() {
 void InsertString(char* s, const char* sub); // 0x6cbb40 the string inserted into s
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c); // 0x758150
-extern char gBriefArrowOn_9409c5;            // 0x9409c5
-extern unsigned gBriefArrowTime_c35464;      // 0xc35464
+char gBriefArrowOn_9409c5 = 1; // 0x9409c5
+unsigned gBriefArrowTime_c35464; // 0xc35464
 // the briefs page: the four messages up to the selected one (+8), newest at the top, with blinking arrows
 // when there are older (above) / newer (below) ones
 // 0x589ee0
@@ -7314,9 +7337,9 @@ void CMenuMgr::Func_589ee0() {
     }
 }
 
-extern unsigned char gStatsPage_9409c4;  // 0x9409c4 the page the scroll belongs to
-extern float gStatsScroll_9409c0;        // 0x9409c0
-extern unsigned gStatsScrollTime_c35458; // 0xc35458
+unsigned char gStatsPage_9409c4 = 15; // 0x9409c4 the page the scroll belongs to
+float gStatsScroll_9409c0 = -120.0f; // 0x9409c0
+unsigned gStatsScrollTime_c35458; // 0xc35458
 float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
 // the stats page (+0x54, at most 8): its lines scrolling (+4 speed, +0 direction) and wrapping, faded in
 // and out at the top and bottom, values as text or as a bar; the criminal rating at the top right

@@ -68,7 +68,7 @@ void CPed::RaiseWantedLevel(int param_2) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_c0fd50;                                                    // 0xc0fd50
-extern unsigned char gBranchDraft_9e0c96;                                            // 0x9e0c96
+unsigned char gBranchDraft_9e0c96; // 0x9e0c96
 float GetStatModifier(int which);                                                    // 0x570260
 bool GenerateDamageEvent(CPed* ped_, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
@@ -117,9 +117,9 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     return;
 }
 
-extern float gCastDraft_945c4c;               // 0x945c4c
-extern float gCastDraft_945c50;               // 0x945c50
-extern float gCastDraft_945c54;               // 0x945c54
+float gCastDraft_945c4c = 1.0f; // 0x945c4c
+float gCastDraft_945c50 = 0.5f; // 0x945c50
+float gCastDraft_945c54 = 15.0f; // 0x945c54
 
 // 0x6268d0
 float CPed::GetCrosshairScale() {

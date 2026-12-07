@@ -20,14 +20,14 @@ extern int g_b26098;                 // 0xb26098
 int GetModelInfoByName(int, int);    // 0x4cf9a0
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-extern IDirect3DSurface9* gBackBuffer; // 0xd23770
+IDirect3DSurface9* gBackBuffer; // 0xd23770
 
 // RenderWare engine plugin call (0x82f900 is called like RwEngineRegisterPlugin(size, id, ctor,
 // dtor, copy); RW 3.6 is statically linked, see binary-facts). RW's own function at 0x82a7a0 is a
 // `jmp` to 0x4d3e60, so the game replaces it.
 int Func_82f900(int size, unsigned id, void* (*ctor)(void*, int, int), void* (*dtor)(void*, int, int), void* copy); // 0x82f900
 
-extern int gRasterExtOffset;              // 0xbc60f0: plugin data offset
+int gRasterExtOffset; // 0xbc60f0 plugin data offset
 // One 4-byte entry of the table at 0xbc5ef0 (name follows behaviour). 0x4d3e60 fills .flags by raster format
 // index; the display code reads the bytes by D3DFORMAT: [0] alpha, [1] depth, [2..3] the raster format word.
 union CRasterFormatEntry {
@@ -49,28 +49,28 @@ extern CRasterFormatEntry gFormatEntries[0x80]; // 0xbc5ef0
 
 extern int gRasterExtOffset;                  // 0xbc60f0
 extern CFormatInfo gFormatTable[16];          // 0x8a6218: by raster format index
-extern IDirect3D9* gD3D;                      // 0xd23760
+IDirect3D9* gD3D; // 0xd23760
 extern UINT gAdapter;                         // 0xd23764
 extern D3DDEVTYPE gDeviceType;                // 0x959d68
 extern D3DFORMAT gAdapterFormat;              // 0xd283b0
-extern int gDisplayDepth;                     // 0xd283b4
-extern int gZBufferDepth;                     // 0xd283bc
-extern DWORD gCaps2;                          // 0xd283cc
-extern unsigned char gTextureCapsByte;        // 0xd283fc
+int gDisplayDepth; // 0xd283b4
+int gZBufferDepth; // 0xd283bc
+DWORD gCaps2; // 0xd283cc
+unsigned char gTextureCapsByte; // 0xd283fc
 extern D3DFORMAT gDisplayFormat;              // 0xd28508
 extern D3DMULTISAMPLE_TYPE gMultiSample;      // 0xd28510
-extern DWORD gMultiSampleQuality;             // 0xd28514
+DWORD gMultiSampleQuality; // 0xd28514
 extern D3DFORMAT gDepthFormat;                // 0xd28528
-extern IDirect3DDevice9* gDevice;             // 0xd23768
+IDirect3DDevice9* gDevice; // 0xd23768
 extern HWND gDeviceWindow;                    // 0xd2375c
-extern void* gDefaultDepthSurface;            // 0xd2376c
-extern void* gRasterNodeList;                 // 0xbc6110: free list of CListNode
-extern CListNode* gRasterList;                // 0xbc610c
-extern void* gPaletteFreeList;                // 0xbc6108
-extern unsigned gFreeIdCount;                 // 0xbc60f8
-extern unsigned gFreeIdCapacity;              // 0xbc60fc
-extern unsigned gNextPaletteId;               // 0xbc6100
-extern unsigned short* gFreeIds;              // 0xbc6104
+void* gDefaultDepthSurface; // 0xd2376c
+void* gRasterNodeList; // 0xbc6110 free list of CListNode
+CListNode* gRasterList; // 0xbc610c
+void* gPaletteFreeList; // 0xbc6108
+unsigned gFreeIdCount; // 0xbc60f8
+unsigned gFreeIdCapacity; // 0xbc60fc
+unsigned gNextPaletteId; // 0xbc6100
+unsigned short* gFreeIds; // 0xbc6104
 
 void* Func_8361d0(int size, int perBlock, int align, unsigned hint);              // 0x8361d0 (RenderWare): free list create
 void Func_8335c0(int* width, int* height, unsigned typeAndFormat);                // 0x8335c0 (RenderWare): adjust size
@@ -436,8 +436,8 @@ static IDirect3DSurface9* RasterSurface_4d4(CRaster* top) {
 // ---- raster-to-raster copies (the game's replacements called from RenderWare through 0x82bcbd).
 // The original passes the source raster / rect in esi / ebx (0x4d4780) and in ecx/edx/eax
 // (0x4d4ee0); here they are static functions with ordinary arguments.
-extern CRaster* gDestRaster_bc60f4;                            // 0xbc60f4 the destination raster (camera or texture)
-extern DWORD gCaps_d284b4;                                     // 0xd284b4 StretchRect filter caps
+CRaster* gDestRaster_bc60f4; // 0xbc60f4 the destination raster (camera or texture)
+DWORD gCaps_d284b4; // 0xd284b4 StretchRect filter caps
 extern CQuadVertex gQuadVerts_bc5e80[4];                       // 0xbc5e80 x, y, z, rhw, colour, u, v
 int SetRenderTargetRaster_82e6e0(int i, CRaster* r);           // 0x82e6e0
 void SetRenderTarget_82a760(int i, void* surface);             // 0x82a760
@@ -1329,7 +1329,7 @@ int RasterCreate(void* unused, CRaster* r, unsigned flags) {
 void RasterDestroy(CRaster* r);                                                          // 0x82f870 (RenderWare): raster destroy
 void Func_828150(RwTexture* t, const char* mask);                                  // 0x828150 (RenderWare): set mask name
 CRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags);                       // 0x4d71b0: raster for a D3D format
-extern DWORD gCubeTextureCaps;                                                           // 0xd28404: & 0x30000 = mipmapped cube textures
+DWORD gCubeTextureCaps; // 0xd28404 & 0x30000 = mipmapped cube textures
 
 // Reads one native texture: headers, raster (compressed / cube / plain / by D3D format), palette,
 // every face and level, then the texture with its filter mode and names. 0 on any mismatch.
@@ -1484,7 +1484,7 @@ int Func_4d8030(int a0) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9177b8; // 0x9177b8
+float g_9177b8 = 0.0004f; // 0x9177b8
 // 0x899d20 target: ??__Eg_bc5e7c@@YAXXZ
 float g_bc5e7c = g_9177b8 * 10.0; // 0xbc5e7c
 

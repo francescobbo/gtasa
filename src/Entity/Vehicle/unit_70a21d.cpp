@@ -22,6 +22,7 @@
 #include "VehicleAnimGroup.h"
 #include "DataGlobals.h"
 #include "RideAnimData.h"
+char g_bc5b35_710; // 0xbc5b35
 
 // Unit 0x70a21d-0x70ad60 (no RTTI; end: low objmap boundary): car transmission.
 
@@ -30,8 +31,8 @@
 
 // 0x70a220
 CTransmission::CTransmission() {}
-extern float* gGearCur_cb9210;  // 0xcb9210
-extern float* gGearPrev_cb920c; // 0xcb920c
+float* gGearCur_cb9210; // 0xcb9210
+float* gGearPrev_cb920c; // 0xcb920c
 // 0x70a230
 void CTransmission::InitGears() {
     memset(this, 0, 0x48);
@@ -74,16 +75,16 @@ void CTransmission::CalcGear(float speed, unsigned char& gear) {
     }
 }
 
-extern float gDriveAcceleration_cb9214;    // 0xcb9214
-extern float gDriveSpeedMultiplier_cb9218; // 0xcb9218
-extern float gDriveSpeed_cb921c;           // 0xcb921c
-extern float gDriveInAirProgress_94b9a8;   // 0x94b9a8
-extern float gDriveDampingBlend_94b9ac;    // 0x94b9ac
-extern float gDriveBoostSpeed_94b9b0;      // 0x94b9b0
-extern float gDriveBoostPower_94b9b4;      // 0x94b9b4
-extern float gDriveBoostShift_94b9b8;      // 0x94b9b8
-extern float gDriveBoostDamping_94b9bc;    // 0x94b9bc
-extern float gDriveSpeedLimitBand_94b9d4;  // 0x94b9d4
+float gDriveAcceleration_cb9214; // 0xcb9214
+float gDriveSpeedMultiplier_cb9218; // 0xcb9218
+float gDriveSpeed_cb921c; // 0xcb921c
+float gDriveInAirProgress_94b9a8 = 0.1f; // 0x94b9a8
+float gDriveDampingBlend_94b9ac = 0.85f; // 0x94b9ac
+float gDriveBoostSpeed_94b9b0 = 1.2f; // 0x94b9b0
+float gDriveBoostPower_94b9b4 = 2.0f; // 0x94b9b4
+float gDriveBoostShift_94b9b8 = 0.75f; // 0x94b9b8
+float gDriveBoostDamping_94b9bc = 0.5f; // 0x94b9bc
+float gDriveSpeedLimitBand_94b9d4 = 0.05f; // 0x94b9d4
 extern float gTimeStep;                    // 0xc0fd50
 
 // 0x70a3d0

@@ -30,10 +30,10 @@ extern int gPluginAnim;                           // 0xbd6f4c the skin plugin's 
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
-extern char g_ca21d4_636;                         // 0xca21d4
+char g_ca21d4_636; // 0xca21d4
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 void* RwFrameRotate_81ffd0(void* q, const CVector* axis, float angle, int combine);           // 0x81ffd0 (RenderWare)
-extern char g_946362_636;                                                                     // 0x946362 clamp to the joint limits
+char g_946362_636 = 1; // 0x946362 clamp to the joint limits
 // one CCD pass: the target (+0x48) from the entity (+0x30; its bone +0x34 or matrix, offset +0x38) when +0x54,
 // then each bone turned so the end effector (+0x20 in the first bone's frame) points at the target
 // (by acos of the dot, scaled by +0x44 and the bone's weight; skipped when nearly aligned)
@@ -233,7 +233,7 @@ void CIkMgr::Func_635ed0(IKChain_c* chain) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_945e58; // 0x945e58
+float g_945e58 = 0.0004f; // 0x945e58
 // 0x635f30
 bool CIkMgr::Func_635f30(CPed* ped) {
     CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
@@ -491,7 +491,7 @@ void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5,
 
 // 0x89bd30 target: ??__Eg_c9d018@@YAXXZ
 float g_c9d018 = g_945e58 * 10.0; // 0xc9d018
-extern float g_946370;            // 0x946370
+float g_946370 = 0.0004f; // 0x946370
 // 0x89bdc0 target: ??__Eg_ca21d8@@YAXXZ
 float g_ca21d8 = g_946370 * 10.0; // 0xca21d8
 

@@ -2532,7 +2532,7 @@ CTask* CTaskComplexWanderProstitute::Clone() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_948824; // 0x948824
+float g_948824 = 0.0004f; // 0x948824
 // 0x89c100 target: ??__Eg_ca6498@@YAXXZ
 float g_ca6498 = g_948824 * 10.0; // 0xca6498
 
@@ -3948,8 +3948,8 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::Clone() {
 }
 
 // ---- 0x69b7e0 .. 0x69eee0 drafts (task factories; init stand-ins are defined above)
-extern int g_948810_699;                      // 0x948810 the game time for a new sub task
-extern int g_948814_699;                      // 0x948814 the game time for a repeated sub task
+int g_948810_699 = 6000; // 0x948810 the game time for a new sub task
+int g_948814_699 = 1500; // 0x948814 the game time for a repeated sub task
 // sic: the original also stores bit 3 of the factory's +0x54 flags into +0x24 of the new task
 static void SetFlag8_699(CTaskComplexWander* t, unsigned char flags) {
     unsigned char* f = &t->m_nFlags;

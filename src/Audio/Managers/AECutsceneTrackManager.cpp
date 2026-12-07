@@ -2,6 +2,7 @@
 #include "AEAudioData.h"
 #include "AEAudioHardware.h"
 #include "AECutsceneTrackManager.h"
+int g_91e6c0 = -1; // 0x91e6c0
 // 0x4e66e0
 void CAECutsceneTrackManager::PlayPreloadedCutsceneTrack() {
     m_bPlayRequest = 1;

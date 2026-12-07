@@ -10,11 +10,11 @@
 #include "ColModel.h"
 #include "ColData.h"
 #include "HandlingData.h"
-extern float g_94b3a8;                                                     // 0x94b3a8
+float g_94b3a8 = 0.1f; // 0x94b3a8
 extern float g_c0fd50;                                                     // 0xc0fd50
 extern float g_94b3a4;                                                     // 0x94b3a4
-extern float g_94b3e0;                                                     // 0x94b3e0
-extern float g_94b3e4;                                                     // 0x94b3e4
+float g_94b3e0 = -0.05f; // 0x94b3e0
+float g_94b3e4 = 0.05f; // 0x94b3e4
 void* RwMalloc(unsigned size, int hint);                                   // 0x778660
 void RwFree(void* p);                                                      // 0x778680
 
@@ -40,7 +40,7 @@ void CMonsterTruck::ResetSuspension() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94b3b8; // 0x94b3b8
+float g_94b3b8 = 0.0004f; // 0x94b3b8
 // 0x6fc6f0
 void CMonsterTruck::Func_6fc6f0() {
     m_wheelPosition[0] = (float)(m_wheelPosition[0] - field_998 * g_94b3a8 * g_c0fd50);
@@ -549,7 +549,7 @@ void CMonsterTruck::SetupSuspensionLines() {
 // 0x89c790 target: ??__Eg_cb9180@@YAXXZ
 float g_cb9180 = g_94b3b8 * 10.0; // 0xcb9180
 
-extern unsigned char gTypedDraft_94b3dc; // 0x94b3dc
+unsigned char gTypedDraft_94b3dc = 1; // 0x94b3dc
 
 // Field offsets follow the original object layout.
 

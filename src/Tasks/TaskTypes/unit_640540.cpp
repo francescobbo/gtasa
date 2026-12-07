@@ -38,7 +38,7 @@
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
-extern int g_bffc3c;     // 0xbffc3c
+int g_bffc3c; // 0xbffc3c
 // melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (unit_5d7270.cpp)
 int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
 extern CAudioEngine gAudio;                                                                                                                         // 0x93c998
@@ -52,11 +52,11 @@ CEventGroup* GetEventGlobalGroup();                                             
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
 extern float gMeleeLevels_ca5008[5][3];                                                                                                             // 0xca5008 hit offsets per hit level
 extern float g_bfc74c[];                                                                                                                         // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
-extern float g_946738;                                                                                   // 0x946738 (0.96)
+float g_946738 = 0.96f; // 0x946738 (0.96)
 unsigned Func_41cbe0();                                                                                  // 0x41cbe0 the time step in ms
-extern int g_94671c;                                                                                     // 0x94671c (2) combo retries
-extern float g_946bac;                                                                                   // 0x946bac (2.0) the turn-to range of a targetless fight
-extern float g_946734;                                                                                   // 0x946734 (15 degrees) the facing tolerance of the fighting control
+int g_94671c = 2; // 0x94671c (2) combo retries
+float g_946bac = 2.0f; // 0x946bac (2.0) the turn-to range of a targetless fight
+float g_946734 = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of the fighting control
 void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
 int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000
@@ -306,7 +306,7 @@ CTask* CTaskComplexKillAllThreats::Clone() { return new CTaskComplexKillAllThrea
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_946654; // 0x946654
+float g_946654 = 0.0004f; // 0x946654
 // 0x89bf00 target: ??__Eg_ca4904@@YAXXZ
 float g_ca4904 = g_946654 * 10.0; // 0xca4904
 

@@ -14,13 +14,14 @@
 #include <math.h>
 #include "RwPluginCB.h"
 #include "rw_api.h"
+CTxdPool* gTxdPool; // 0xd14018
 
 // Unit 0x765c20-0x7667c0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): txd store.
 int Func_828450(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x828450
 void* Func_765c20(void*, int, int);                                                  // 0x765c20
 void* Func_765c40(void*, int, int);                                                  // 0x765c40
 void* Func_765c50(void*, int, int);                                                  // 0x765c50
-extern int gPlugin_d14024;                                                           // 0xd14024
+int gPlugin_d14024; // 0xd14024
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
 // the txd pool's (gTxdPool, ObjectPool<CTxdDef>) out-of-line members
 // 0x765db0 target: ?GetIndex@?$ObjectPool@UCTxdDef@@@@QAEHPAUCTxdDef@@@Z
@@ -88,7 +89,7 @@ bool Func_765c70() {
     return gPlugin_d14024 != -1;
 }
 
-extern void* gSavedTxd;                    // 0xd1401c
+void* gSavedTxd; // 0xd1401c
 
 // texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
 // 0x765ca0
@@ -111,7 +112,7 @@ void PopCurrentTxd() {
     gSavedTxd = 0;
 }
 
-extern short gTxdSlots[4]; // 0xd14010: four slots named "*"
+short gTxdSlots[4]; // 0xd14010 four slots named "*"
 
 // 0x765d00
 int GetClothesTxdSlot(int i) { return gTxdSlots[i]; }
@@ -140,7 +141,7 @@ void* FindTextureInTxdChain(const char* name) {
 }
 
 unsigned HashKeyUpper(const char* s); // 0x54d090 (unit_5483f0.cpp)
-extern int gLastTxdFound_d14020;      // 0xd14020
+int gLastTxdFound_d14020; // 0xd14020
 // slot of a named dictionary (searched outwards from the last hit), -1 if none
 // 0x765ea0
 int FindTxdSlot(const char* name) {
@@ -354,7 +355,7 @@ bool LoadTxd(int slot, const char* path) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94d85c; // 0x94d85c
+float g_94d85c = 0.0004f; // 0x94d85c
 // 0x89cf10 target: ??__Eg_d13c64@@YAXXZ
 float g_d13c64 = g_94d85c * 10.0; // 0xd13c64
 

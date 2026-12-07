@@ -30,7 +30,7 @@
 #include "AnimBlendHierarchy.h"
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
 void Func_775fa0(int);                  // 0x775fa0
-extern float g_945b18; // 0x945b18
+float g_945b18 = 5.0f; // 0x945b18
 void WorldRemove(int); // 0x57c480
 void WorldAdd(int);    // 0x57c410
 class CCamera;
@@ -367,7 +367,7 @@ void CPlayerPed::ClearAdrenaline() {
     }
 }
 
-extern unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
+unsigned char g_c98f8c_627[8]; // 0xc98f8c (one byte per group member slot)
 
 // 0x626d00
 void CPlayerPed::DisbandPlayerGroup() {
@@ -586,7 +586,7 @@ float CPlayerPed::GetButtonSprintResults(int a0) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_945aec; // 0x945aec
+float g_945aec = 0.0004f; // 0x945aec
 // 0x89bcd0 target: ??__Eg_c98f88@@YAXXZ
 float g_c98f88 = g_945aec * 10.0; // 0xc98f88
 

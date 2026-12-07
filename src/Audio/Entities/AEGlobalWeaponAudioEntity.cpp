@@ -17,6 +17,14 @@
 #include "Placeable.h"
 #include <math.h>
 #include "Timer.h"
+float gSpeeds_91e754[3] = {1.08f, 1.0f, 0.92f}; // 0x91e754
+float g_91e76c = 0.0004f; // 0x91e76c
+unsigned gTimes_91e778[4] = {6500, 0x40533333, 5000, 5000}; // 0x91e778
+float gF_91e77c = 3.3f; // 0x91e77c
+int gCount_bf0980; // 0xbf0980
+int gType_bf0984; // 0xbf0984
+int gDelay_bf0988; // 0xbf0988
+int gState_bf098c; // 0xbf098c
 // units.txt row 0x4e9a90 (class CAEGlobalWeaponAudioEntity, RTTI; vtable 0x8ad824): its sound callback.
 // a finished sound (pos -1) is dropped from the four tracked sounds
 // 0x4e9a90

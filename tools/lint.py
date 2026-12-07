@@ -571,7 +571,9 @@ ADDR_GLOBAL = re.compile(r"^(?:g[A-Za-z]{0,6}_[0-9a-fA-F]{5,8}(?:_\w*)?|gD_\w+|D
 def _global_decls(files):
     """{addr: [(file, line, name, is_extern)]} of the address-annotated global declarations (one-global-type's parse)."""
     by_addr = {}
-    for f in files:
+    import glob as _glob
+    inc = [os.path.relpath(x, ROOT) for x in _glob.glob(os.path.join(ROOT, "src/**/*.inc"), recursive=True)]  # data tables
+    for f in list(files) + sorted(inc):
         for i, l in enumerate(open(os.path.join(ROOT, f), errors="replace").read().split("\n")):
             if "0x" not in l or "(" in l.split("//")[0].split("=")[0]:
                 continue

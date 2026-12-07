@@ -32,29 +32,29 @@
 #include "ControllerCameraDrafts.h"
 
 extern void* g_8a2ab4[];                             // 0x8a2ab4
-extern float g_914680;                               // 0x914680
-extern float g_914684;                               // 0x914684
-extern float g_914688;                               // 0x914688
+float g_914680 = 1.0f; // 0x914680
+float g_914684 = 1.0f; // 0x914684
+float g_914688 = 3.0f; // 0x914688
 extern CEntryExit* gEntryExitStack_9e2200[];         // 0x9e2200 (the entry/exit stack, defined in unit_5ead60.cpp)
 extern char g_9e2210;                                // 0x9e2210
-extern char g_9e2211;                                // 0x9e2211
-extern int g_9e2298;                                 // 0x9e2298
-extern CEntryExit* g_9e229c;                         // 0x9e229c (the owner's type: unit_440b90.cpp)
-extern int g_9e22a4;                                 // 0x9e22a4
+char g_9e2211; // 0x9e2211
+int g_9e2298; // 0x9e2298
+CEntryExit* g_9e229c; // 0x9e229c (the owner's type: unit_440b90.cpp)
+int g_9e22a4; // 0x9e22a4
 extern CEntryExit* g_9e22ac;                               // 0x9e22ac
 extern char g_9e22c0[];                              // 0x9e22c0
-extern float g_9e22c8;                               // 0x9e22c8
-extern float g_9e22cc;                               // 0x9e22cc
-extern float g_9e22d0;                               // 0x9e22d0
-extern float g_9e22d4;                               // 0x9e22d4
-extern float g_9e22e0;                               // 0x9e22e0
-extern float g_9e22e4;                               // 0x9e22e4
-extern float g_9e22e8;                               // 0x9e22e8
-extern unsigned short g_9e22f0;                      // 0x9e22f0
-extern unsigned char g_9e22f2;                       // 0x9e22f2
-extern unsigned char g_9e22f3;                       // 0x9e22f3
-extern CEntryExit* g_9e22f8;                         // 0x9e22f8
-extern unsigned int g_9e22fc;                        // 0x9e22fc
+float g_9e22c8; // 0x9e22c8
+float g_9e22cc; // 0x9e22cc
+float g_9e22d0; // 0x9e22d0
+float g_9e22d4; // 0x9e22d4
+float g_9e22e0; // 0x9e22e0
+float g_9e22e4; // 0x9e22e4
+float g_9e22e8; // 0x9e22e8
+unsigned short g_9e22f0; // 0x9e22f0
+unsigned char g_9e22f2; // 0x9e22f2
+unsigned char g_9e22f3; // 0x9e22f3
+CEntryExit* g_9e22f8; // 0x9e22f8
+unsigned int g_9e22fc; // 0x9e22fc
 extern char g_c07783;                                // 0xc07783
 extern float g_ca6da4[];                             // 0xca6da4
 extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c

@@ -56,6 +56,86 @@
 #include "AnimManager.h"
 #include "LinkList.h"
 #include "rw_api.h"
+unsigned short g_93fd80 = 65535; // 0x93fd80
+unsigned short g_93fd88 = 65535; // 0x93fd88
+unsigned short g_93fd8c = 65535; // 0x93fd8c
+unsigned short g_93fdb0 = 65535; // 0x93fdb0
+unsigned short g_93fdb4 = 65535; // 0x93fdb4
+unsigned short g_93fdb8 = 65535; // 0x93fdb8
+unsigned short gModelId_93fdbc = 65535; // 0x93fdbc
+unsigned short gModelId_93fdc0 = 65535; // 0x93fdc0
+unsigned short gModelId_93fdc4 = 65535; // 0x93fdc4
+unsigned short gModelId_93fdc8 = 65535; // 0x93fdc8
+unsigned short g_93fdcc = 65535; // 0x93fdcc
+unsigned short gModelId_93fdd8 = 65535; // 0x93fdd8
+unsigned short gModelId_93fddc = 65535; // 0x93fddc
+unsigned short g_93fde0 = 65535; // 0x93fde0
+unsigned short g_93fde4 = 65535; // 0x93fde4
+unsigned short g_93fde8 = 65535; // 0x93fde8
+unsigned short g_93fdec = 65535; // 0x93fdec
+unsigned short gModelId_93fdf0 = 65535; // 0x93fdf0
+unsigned short g_93fdf4 = 65535; // 0x93fdf4
+unsigned short g_93fdf8 = 65535; // 0x93fdf8
+unsigned short g_93fdfc = 65535; // 0x93fdfc
+unsigned short g_93fe00 = 65535; // 0x93fe00
+unsigned short gModelId_93fe10 = 65535; // 0x93fe10
+unsigned short g_93fe14 = 65535; // 0x93fe14
+unsigned short g_93fe18 = 65535; // 0x93fe18
+unsigned short gModelId_93fe38 = 65535; // 0x93fe38
+unsigned short gModelId_93fe3c = 65535; // 0x93fe3c
+unsigned short gModelId_93fe58 = 65535; // 0x93fe58
+unsigned short gModelId_93fe60 = 65535; // 0x93fe60
+unsigned short gModelId_93fe64 = 65535; // 0x93fe64
+unsigned short gPickupModel_93fe68 = 65535; // 0x93fe68
+unsigned short g_93fe6c = 65535; // 0x93fe6c
+unsigned short gModel_93fe7c = 65535; // 0x93fe7c
+unsigned short g_93fe80 = 65535; // 0x93fe80
+unsigned short g_93fe84 = 65535; // 0x93fe84
+unsigned short g_93fe98 = 65535; // 0x93fe98
+unsigned short g_93fe9c = 65535; // 0x93fe9c
+unsigned short gModelId_93fea0 = 65535; // 0x93fea0
+unsigned short gModelId_93fea4 = 65535; // 0x93fea4
+unsigned short g_93fea8 = 65535; // 0x93fea8
+unsigned short g_93feac = 65535; // 0x93feac
+unsigned short gModelId_93feb0 = 65535; // 0x93feb0
+unsigned short gModelId_93feb4 = 65535; // 0x93feb4
+unsigned short g_93feb8 = 65535; // 0x93feb8
+unsigned short gModelId_93fec4 = 65535; // 0x93fec4
+unsigned short gModelId_93fec8 = 65535; // 0x93fec8
+unsigned short gModelId_93fecc = 65535; // 0x93fecc
+unsigned short gModelId_93fed0 = 65535; // 0x93fed0
+unsigned short gModelId_93fed4 = 65535; // 0x93fed4
+unsigned short g_93fed8 = 65535; // 0x93fed8
+unsigned short g_93fedc = 65535; // 0x93fedc
+unsigned short g_93fee0 = 65535; // 0x93fee0
+unsigned short g_93fee4 = 65535; // 0x93fee4
+unsigned short gModelId_93fee8 = 65535; // 0x93fee8
+unsigned short gModelId_93feec = 65535; // 0x93feec
+unsigned short gModelId_93fef0 = 65535; // 0x93fef0
+unsigned short g_93fef4 = 65535; // 0x93fef4
+unsigned short g_93fef8 = 65535; // 0x93fef8
+unsigned short gModelId_93ff04 = 65535; // 0x93ff04
+unsigned short gModelId_93ff08 = 65535; // 0x93ff08
+unsigned short gModelId_93ff0c = 65535; // 0x93ff0c
+unsigned short gModelId_93ff10 = 65535; // 0x93ff10
+unsigned short gModelId_93ff18 = 65535; // 0x93ff18
+unsigned short g_93ff1c = 65535; // 0x93ff1c
+unsigned short g_93ff24 = 65535; // 0x93ff24
+unsigned short gModelId_93ff28 = 65535; // 0x93ff28
+unsigned short g_93ff2c = 65535; // 0x93ff2c
+unsigned short gModelId_93ff30 = 65535; // 0x93ff30
+unsigned short g_93ffd0 = 65535; // 0x93ffd0
+unsigned short gModelId_93ffd4 = 65535; // 0x93ffd4
+unsigned short g_93ffe0 = 65535; // 0x93ffe0
+unsigned short gModel_93fffc = 65535; // 0x93fffc
+unsigned short gModelA = 65535; // 0x940000
+unsigned short g_940004 = 65535; // 0x940004
+unsigned short gModelB = 65535; // 0x940008
+unsigned short gModelD = 65535; // 0x94000c
+unsigned short g_currFurnitureId; // 0xc384f0
+unsigned short g_currSubGroupId; // 0xc384f4
+CPedStat* gPedStats_c98f84; // 0xc98f84
+RpLight* gExtraLights[6]; // 0xd13c48
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
@@ -71,10 +151,10 @@ int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 bool FileSeek(FILE* f, int offset, int origin);    // 0x548930
 int FileClose(FILE* f);                             // 0x548970
 void LoadingScreen_54e240(const char* title, const char* text, const char*);    // 0x54e240: error message
-extern char gVersionString[0x40];                   // 0xbffee0
+char gVersionString[0x40]; // 0xbffee0
 
 extern void (*gPrevResetCallback)(); // 0xc5d104: the callback that was installed before (0x5dac70)
-extern bool gField_cdb261;           // 0xcdb261
+bool gField_cdb261; // 0xcdb261
 
 extern CText gText; // 0x949960
 int Func_5f1840();  // 0x5f1840
@@ -155,7 +235,7 @@ void Func_5d7540();                                                     // 0x5d7
 extern int gScreenH;                                                    // 0xca3db4: height
 extern RwMatrix* gTmpMatrixA;                                            // 0xbffbf0
 extern RwMatrix* gTmpMatrixB;                                            // 0xbffbf4
-extern int gField_c5d104;                                               // 0xc5d104
+int gField_c5d104; // 0xc5d104
 
 int Func_637b20(HWND hWnd); // 0x637b20 (app/platform/platform.cpp)
 bool Func_5dac70();        // 0x5dac70
@@ -482,47 +562,47 @@ void LoadHudTextures() {
 // as CVector a, b; the gD_ globals are CColData views of the fields the code uses: field_6, m_pSpheres,
 // m_pLines; gD_9e0b4c's m_pSpheres is the same dword as gColModel_9e0b50.m_vecMin.y), behaviour, not matched.
 extern char gO_9e0594[];        // 0x9e0594
-extern unsigned char gB_9e05a4; // 0x9e05a4
+unsigned char gB_9e05a4; // 0x9e05a4
 extern char gO_9e05c8[];        // 0x9e05c8
-extern unsigned char gB_9e05d8; // 0x9e05d8
+unsigned char gB_9e05d8; // 0x9e05d8
 extern char gO_9e05f8[];        // 0x9e05f8
-extern unsigned char gB_9e0608; // 0x9e0608
+unsigned char gB_9e0608; // 0x9e0608
 extern char gO_9e0628[];        // 0x9e0628
-extern unsigned char gB_9e0638; // 0x9e0638
+unsigned char gB_9e0638; // 0x9e0638
 extern char gO_9e0658[];        // 0x9e0658
-extern unsigned char gB_9e0668; // 0x9e0668
+unsigned char gB_9e0668; // 0x9e0668
 extern char gO_9e0688[];        // 0x9e0688
-extern unsigned char gB_9e0698; // 0x9e0698
+unsigned char gB_9e0698; // 0x9e0698
 extern char gO_9e0988[];        // 0x9e0988
-extern unsigned char gB_9e0998; // 0x9e0998
+unsigned char gB_9e0998; // 0x9e0998
 extern CColData gD_9e099c; // 0x9e099c
 extern char gO_9e09b8[];        // 0x9e09b8
-extern unsigned char gB_9e09c8; // 0x9e09c8
+unsigned char gB_9e09c8; // 0x9e09c8
 extern char gO_9e09e8[];        // 0x9e09e8
-extern unsigned char gB_9e09f8; // 0x9e09f8
+unsigned char gB_9e09f8; // 0x9e09f8
 extern CColData gD_9e09fc; // 0x9e09fc
 extern char gO_9e0a18[];        // 0x9e0a18
-extern unsigned char gB_9e0a28; // 0x9e0a28
+unsigned char gB_9e0a28; // 0x9e0a28
 extern CColData gD_9e0a2c; // 0x9e0a2c
 extern char gO_9e0a48[];        // 0x9e0a48
-extern unsigned char gB_9e0a58; // 0x9e0a58
+unsigned char gB_9e0a58; // 0x9e0a58
 extern CColData gD_9e0a5c; // 0x9e0a5c
 extern char gO_9e0a78[];        // 0x9e0a78
-extern unsigned char gB_9e0a88; // 0x9e0a88
+unsigned char gB_9e0a88; // 0x9e0a88
 extern CColData gD_9e0a8c; // 0x9e0a8c
 extern char gO_9e0aa8[];        // 0x9e0aa8
-extern unsigned char gB_9e0ab8; // 0x9e0ab8
+unsigned char gB_9e0ab8; // 0x9e0ab8
 extern CColData gD_9e0abc; // 0x9e0abc
 extern char gO_9e0ad8[];        // 0x9e0ad8
-extern unsigned char gB_9e0ae8; // 0x9e0ae8
+unsigned char gB_9e0ae8; // 0x9e0ae8
 extern CColData gD_9e0aec; // 0x9e0aec
 extern char gO_9e0b08[];        // 0x9e0b08
-extern unsigned char gB_9e0b18; // 0x9e0b18
+unsigned char gB_9e0b18; // 0x9e0b18
 extern CColData gD_9e0b1c; // 0x9e0b1c
 extern char gO_9e0b38[];        // 0x9e0b38
-extern unsigned char gB_9e0b48; // 0x9e0b48
+unsigned char gB_9e0b48; // 0x9e0b48
 extern CColData gD_9e0b4c; // 0x9e0b4c
-extern float gF_9e0b74;         // 0x9e0b74
+float gF_9e0b74; // 0x9e0b74
 #define LF(o) (*(float*)(frame + 0x100 - (o)))
 #define LD(o) (*(int*)(frame + 0x100 - (o)))
 
@@ -982,55 +1062,55 @@ void CDecisionMakers::LoadEventMap(int* map, const char* name) {
 }
 
 // ---- 0x5d8f70: DATA\\TIMECYC.DAT, 23 weathers x 8 hours per field (arrays [hour][weather]).
-extern unsigned char gTimeCyc_c0f5d8[8][23]; // 0xc0f5d8
-extern unsigned char gTimeCyc_c0f520[8][23]; // 0xc0f520
-extern unsigned char gTimeCyc_c0f468[8][23]; // 0xc0f468
-extern unsigned char gTimeCyc_c0f3b0[8][23]; // 0xc0f3b0
-extern unsigned char gTimeCyc_c0f2f8[8][23]; // 0xc0f2f8
-extern unsigned char gTimeCyc_c0f240[8][23]; // 0xc0f240
-extern unsigned char gTimeCyc[8][23];        // 0xc0f188
-extern unsigned char gTimeCyc_c0f0d0[8][23]; // 0xc0f0d0
-extern unsigned char gTimeCyc_c0f018[8][23]; // 0xc0f018
-extern unsigned char gTimeCyc_c0ef60[8][23]; // 0xc0ef60
-extern unsigned char gTimeCyc_c0eea8[8][23]; // 0xc0eea8
-extern unsigned char gTimeCyc_c0edf0[8][23]; // 0xc0edf0
-extern unsigned char gTimeCyc_c0ed38[8][23]; // 0xc0ed38
-extern unsigned char gTimeCyc_c0ec80[8][23]; // 0xc0ec80
-extern unsigned char gTimeCyc_c0ebc8[8][23]; // 0xc0ebc8
-extern unsigned char gTimeCyc_c0eb10[8][23]; // 0xc0eb10
-extern unsigned char gTimeCyc_c0ea58[8][23]; // 0xc0ea58
-extern unsigned char gTimeCyc_c0e9a0[8][23]; // 0xc0e9a0
-extern signed char gTimeCyc_c0e8e8[8][23];   // 0xc0e8e8
-extern signed char gTimeCyc_c0e830[8][23];   // 0xc0e830
-extern signed char gTimeCyc_c0e778[8][23];   // 0xc0e778
-extern unsigned char gTimeCyc_c0e6c0[8][23]; // 0xc0e6c0
-extern unsigned char gTimeCyc_c0e608[8][23]; // 0xc0e608
-extern unsigned char gTimeCyc_c0e550[8][23]; // 0xc0e550
+unsigned char gTimeCyc_c0f5d8[8][23]; // 0xc0f5d8
+unsigned char gTimeCyc_c0f520[8][23]; // 0xc0f520
+unsigned char gTimeCyc_c0f468[8][23]; // 0xc0f468
+unsigned char gTimeCyc_c0f3b0[8][23]; // 0xc0f3b0
+unsigned char gTimeCyc_c0f2f8[8][23]; // 0xc0f2f8
+unsigned char gTimeCyc_c0f240[8][23]; // 0xc0f240
+unsigned char gTimeCyc[8][23]; // 0xc0f188
+unsigned char gTimeCyc_c0f0d0[8][23]; // 0xc0f0d0
+unsigned char gTimeCyc_c0f018[8][23]; // 0xc0f018
+unsigned char gTimeCyc_c0ef60[8][23]; // 0xc0ef60
+unsigned char gTimeCyc_c0eea8[8][23]; // 0xc0eea8
+unsigned char gTimeCyc_c0edf0[8][23]; // 0xc0edf0
+unsigned char gTimeCyc_c0ed38[8][23]; // 0xc0ed38
+unsigned char gTimeCyc_c0ec80[8][23]; // 0xc0ec80
+unsigned char gTimeCyc_c0ebc8[8][23]; // 0xc0ebc8
+unsigned char gTimeCyc_c0eb10[8][23]; // 0xc0eb10
+unsigned char gTimeCyc_c0ea58[8][23]; // 0xc0ea58
+unsigned char gTimeCyc_c0e9a0[8][23]; // 0xc0e9a0
+signed char gTimeCyc_c0e8e8[8][23]; // 0xc0e8e8
+signed char gTimeCyc_c0e830[8][23]; // 0xc0e830
+signed char gTimeCyc_c0e778[8][23]; // 0xc0e778
+unsigned char gTimeCyc_c0e6c0[8][23]; // 0xc0e6c0
+unsigned char gTimeCyc_c0e608[8][23]; // 0xc0e608
+unsigned char gTimeCyc_c0e550[8][23]; // 0xc0e550
 extern short gTimeCyc_c0e3e0[8][23];         // 0xc0e3e0
 extern short gTimeCyc_c0e270[8][23];         // 0xc0e270
-extern unsigned char gTimeCyc_c0e1b8[8][23]; // 0xc0e1b8
-extern unsigned char gTimeCyc_c0e100[8][23]; // 0xc0e100
-extern unsigned char gTimeCyc_c0e048[8][23]; // 0xc0e048
-extern unsigned char gTimeCyc_c0df90[8][23]; // 0xc0df90
-extern unsigned char gTimeCyc_c0ded8[8][23]; // 0xc0ded8
-extern unsigned char gTimeCyc_c0de20[8][23]; // 0xc0de20
-extern unsigned char gTimeCyc_c0dd68[8][23]; // 0xc0dd68
-extern unsigned char gTimeCyc_c0dcb0[8][23]; // 0xc0dcb0
-extern unsigned char gTimeCyc_c0dbf8[8][23]; // 0xc0dbf8
-extern unsigned char gTimeCyc_c0db40[8][23]; // 0xc0db40
-extern unsigned char gTimeCyc_c0da88[8][23]; // 0xc0da88
-extern unsigned char gTimeCyc_c0d9d0[8][23]; // 0xc0d9d0
-extern unsigned char gTimeCyc_c0d918[8][23]; // 0xc0d918
-extern unsigned char gTimeCyc_c0d860[8][23]; // 0xc0d860
-extern unsigned char gTimeCyc_c0d6f0[8][23]; // 0xc0d6f0
-extern unsigned char gTimeCyc_c0d638[8][23]; // 0xc0d638
-extern unsigned char gTimeCyc_c0d580[8][23]; // 0xc0d580
-extern unsigned char gTimeCyc_c0d7a8[8][23]; // 0xc0d7a8
-extern unsigned char gTimeCyc_c0d4c8[8][23]; // 0xc0d4c8
-extern unsigned char gTimeCyc_c0d410[8][23]; // 0xc0d410
-extern unsigned char gTimeCyc_c0d358[8][23]; // 0xc0d358
-extern unsigned char gTimeCyc_c0d2a0[8][23]; // 0xc0d2a0
-extern unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
+unsigned char gTimeCyc_c0e1b8[8][23]; // 0xc0e1b8
+unsigned char gTimeCyc_c0e100[8][23]; // 0xc0e100
+unsigned char gTimeCyc_c0e048[8][23]; // 0xc0e048
+unsigned char gTimeCyc_c0df90[8][23]; // 0xc0df90
+unsigned char gTimeCyc_c0ded8[8][23]; // 0xc0ded8
+unsigned char gTimeCyc_c0de20[8][23]; // 0xc0de20
+unsigned char gTimeCyc_c0dd68[8][23]; // 0xc0dd68
+unsigned char gTimeCyc_c0dcb0[8][23]; // 0xc0dcb0
+unsigned char gTimeCyc_c0dbf8[8][23]; // 0xc0dbf8
+unsigned char gTimeCyc_c0db40[8][23]; // 0xc0db40
+unsigned char gTimeCyc_c0da88[8][23]; // 0xc0da88
+unsigned char gTimeCyc_c0d9d0[8][23]; // 0xc0d9d0
+unsigned char gTimeCyc_c0d918[8][23]; // 0xc0d918
+unsigned char gTimeCyc_c0d860[8][23]; // 0xc0d860
+unsigned char gTimeCyc_c0d6f0[8][23]; // 0xc0d6f0
+unsigned char gTimeCyc_c0d638[8][23]; // 0xc0d638
+unsigned char gTimeCyc_c0d580[8][23]; // 0xc0d580
+unsigned char gTimeCyc_c0d7a8[8][23]; // 0xc0d7a8
+unsigned char gTimeCyc_c0d4c8[8][23]; // 0xc0d4c8
+unsigned char gTimeCyc_c0d410[8][23]; // 0xc0d410
+unsigned char gTimeCyc_c0d358[8][23]; // 0xc0d358
+unsigned char gTimeCyc_c0d2a0[8][23]; // 0xc0d2a0
+unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
 extern CVector gTimeCycVec;                    // 0xc0f74c: direction from the two angles below, normalised
 extern int g_c0d060;                         // 0xc0d060
 extern int g_c0f694;                         // 0xc0f694
@@ -1355,7 +1435,7 @@ void Func_5d9dd0() {
 }
 
 // model ids reset to -1 (0x74 shorts, in the original store order)
-extern unsigned short g_93fe40_5d9;        // 0x93fe40
+unsigned short g_93fe40_5d9 = 65535; // 0x93fe40
 // 0x5d9f00
 void Func_5d9f00() {
     g_93fd7c = 0xffff;
@@ -1477,16 +1557,16 @@ void Func_5d9f00() {
 }
 
 extern int g_914078;      // 0x914078: streamed vehicles
-extern char g_9e6a6e_5da; // 0x9e6a6e: don't build paths
+char g_9e6a6e_5da; // 0x9e6a6e don't build paths
 extern float g_94d290;    // 0x94d290
 extern float gPfxPedMax;  // 0x94d294
 extern float g_94d298;    // 0x94d298
-extern int g_94d278_5da;  // 0x94d278
-extern int g_94d27c_5da;  // 0x94d27c
-extern int g_94d280_5da;  // 0x94d280
-extern int g_94d284_5da;  // 0x94d284
+int g_94d278_5da = 8; // 0x94d278
+int g_94d27c_5da = 8; // 0x94d27c
+int g_94d280_5da = 8; // 0x94d280
+int g_94d284_5da = 8; // 0x94d284
 extern char g_cdb1f6;     // 0xcdb1f6
-extern int g_c33974;      // 0xc33974
+int g_c33974; // 0xc33974
 // stream.ini (game folder): memory, devkit_memory (wins over memory), vehicles and post effect values
 // 0x5da210
 void Func_5da210() {
@@ -1961,7 +2041,7 @@ void CHandlingMgr::Func_5daeb0() {
     FileClose(f);
 }
 
-extern float gMeleeLevels_ca5008[5][3];                 // 0xca5008
+float gMeleeLevels_ca5008[5][3]; // 0xca5008
 char MeleeHitLevel_5da970(const char* s);               // 0x5da970
 short MeleeAnimId_5da9c0(int v);                        // 0x5da9c0
 extern int g_bc6120;                                    // 0xbc6120: anim groups in use
@@ -2731,10 +2811,10 @@ bool InteriorManager_c::Init() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_943f40; // 0x943f40
+float g_943f40 = 0.0004f; // 0x943f40
 // 0x89b820 target: ??__Eg_c5d100@@YAXXZ
 float g_c5d100 = g_943f40 * 10.0; // 0xc5d100
-extern float g_943f88;            // 0x943f88
+float g_943f88 = 0.0004f; // 0x943f88
 // 0x89b840 target: ??__Eg_c5d108@@YAXXZ
 float g_c5d108 = g_943f88 * 10.0; // 0xc5d108
 

@@ -141,7 +141,7 @@ void InitRoadBlocks() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_914b34; // 0x914b34
+float g_914b34 = 0.0004f; // 0x914b34
 // 0x8995a0 target: ??__Eg_abaf28@@YAXXZ
 float g_abaf28 = g_914b34 * 10.0; // 0xabaf28
 

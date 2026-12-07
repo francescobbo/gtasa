@@ -65,7 +65,7 @@ bool CTrailer::BreakTowLink() {
     return true;
 }
 
-extern float gTypedDraft_94b4f0;  // 0x94b4f0
+float gTypedDraft_94b4f0 = 0.9f; // 0x94b4f0
 extern float gTypedDraft_c0fd50;  // 0xc0fd50
 
 // Field offsets follow the original object layout.
@@ -465,9 +465,9 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
 
 // ---- Drafts (0x704110, 0x704290, 0x704800). Placeholders where names are unknown. ----
 
-extern float g_94b4e8;     // 0x94b4e8
-extern float g_94b4f4;     // 0x94b4f4
-extern float g_94b4f8;     // 0x94b4f8
+float g_94b4e8 = 1.5f; // 0x94b4e8
+float g_94b4f4 = 0.4f; // 0x94b4f4
+float g_94b4f8 = 1.0f; // 0x94b4f8
 
 // (redeclaration of Func_545010 dropped: stubbed above)
 char IsPlaybackGoingOnForCar(void* ent);                                                                                                                        // 0x45dd80

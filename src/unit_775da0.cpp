@@ -32,9 +32,9 @@ void PopCurrentTxd();                                    // 0x765ce0
 char* RwTextureRead(const char* name, const char* mask); // 0x828300
 
 extern const char* gWeaponNames_94da20[0x31]; // 0x94da20: "UNARMED", ...
-extern void* gTargetTex_d16270;               // 0xd16270
-extern void* gLockonTex_d16268;               // 0xd16268
-extern void* gLockonFireTex_d1626c;           // 0xd1626c
+void* gTargetTex_d16270; // 0xd16270
+void* gLockonTex_d16268; // 0xd16268
+void* gLockonFireTex_d1626c; // 0xd1626c
 // the two lock-on records reset (size 1, colour 0x7f0000ff), crosshair textures
 // 0x775da0
 void InitWeaponEffects() {
@@ -79,16 +79,16 @@ void ShutdownWeaponEffects() {
 void Func_775fa0(int i) { gCrossHair[i].m_TimeWhenToDeactivate = gTimeMs + 400; }
 
 extern int gScreenH;                                                                                // 0xca3db4
-extern float gCrosshairExtra_d162e0[2];                                                             // 0xd162e0: per record ring growth
-extern char gCrosshairPulse_94da04[2];                                                              // 0x94da04
-extern float gLockonOffX_d162dc;                                                                    // 0xd162dc
-extern float gLockonOffY_d162d8;                                                                    // 0xd162d8
-extern float gArrowSize_94da00;                                                                     // 0x94da00
-extern float gSpreadScale_94da08;                                                                   // 0x94da08
+float gCrosshairExtra_d162e0[2]; // 0xd162e0 per record ring growth
+char gCrosshairPulse_94da04[2] = {1, 1}; // 0x94da04
+float gLockonOffX_d162dc; // 0xd162dc
+float gLockonOffY_d162d8; // 0xd162d8
+float gArrowSize_94da00 = 15.0f; // 0x94da00
+float gSpreadScale_94da08 = 30.0f; // 0x94da08
 extern CMatrix gCamMatrix_bfcdbc;                                                                   // 0xbfcdbc: the camera matrix (right, up, at, pos)
 extern unsigned char gActiveCam;                                                                    // 0xbfc4a1
-extern void* gLockTarget_d162d4;                                                                    // 0xd162d4
-extern unsigned gLockTime_d162d0;                                                                   // 0xd162d0
+void* gLockTarget_d162d4; // 0xd162d4
+unsigned gLockTime_d162d0; // 0xd162d0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                        unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
@@ -440,10 +440,10 @@ int CWeaponInfo::GetWeaponReloadTime() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94da18; // 0x94da18
+float g_94da18 = 0.0004f; // 0x94da18
 // 0x89d020 target: ??__Eg_d16274@@YAXXZ
 float g_d16274 = g_94da18 * 10.0; // 0xd16274
-extern float g_94daf0;            // 0x94daf0
+float g_94daf0 = 0.0004f; // 0x94daf0
 // 0x89d070 target: ??__Eg_d164e0@@YAXXZ
 float g_d164e0 = g_94daf0 * 10.0; // 0xd164e0
 

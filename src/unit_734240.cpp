@@ -34,6 +34,11 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 #include "ColModel.h"
+unsigned short gModelId_93fefc = 65535; // 0x93fefc
+unsigned short gModelId_93ff00 = 65535; // 0x93ff00
+char gFontBuffer_cd1c58[0x1cc]; // 0xcd1c58
+unsigned char gFontCentre_cd2051[2]; // 0xcd2051
+unsigned char gFont_cd2073[2]; // 0xcd2073
 // RenderWare: RwRenderStateSet(state, (void*)value), through the device
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
@@ -45,9 +50,9 @@ FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
 void SetWorkDir(const char* dir);                   // 0x548760
 char* LoadLine(FILE* f);                            // 0x547000
-extern unsigned char gFontProps[2][0xd2];           // 0xcd1e58
+unsigned char gFontProps[2][0xd2]; // 0xcd1e58
 
-extern char g_c33983;  // 0xc33983: widescreen
+char g_c33983; // 0xc33983 widescreen
 extern float g_ccef30; // 0xccef30: aspect ratio used for the camera
 
 // 0x734240
@@ -180,8 +185,8 @@ extern float g_d0d074;         // 0xd0d074
 extern float gWeatherA;        // 0xd0d050
 extern float gWeatherB;        // 0xd0d054
 extern unsigned short gSkyBot[3]; // 0xc0f6ca (rgb)
-extern unsigned short gSkyG;   // 0xc0f6cc
-extern unsigned short gSkyB;   // 0xc0f6ce
+unsigned short gSkyG; // 0xc0f6cc
+unsigned short gSkyB; // 0xc0f6ce
 // the three plane trails, as bright as the weather and the sky colour allow
 // 0x734590
 void RenderPlaneTrails() {
@@ -206,7 +211,7 @@ void RenderPlaneTrails() {
         gPlaneTrails_cd1950[i].Render(f2);
 }
 
-extern int gRoadsignRecords_cd1a10[3][0x40]; // 0xcd1a10 (0x100 each, first 0x40 bytes cleared)
+int gRoadsignRecords_cd1a10[3][0x40]; // 0xcd1a10 (0x100 each, first 0x40 bytes cleared)
 // 0x734540
 void ClearRoadsigns_734540() {
     for (int r = 0; r < 3; r++)
@@ -215,7 +220,7 @@ void ClearRoadsigns_734540() {
 }
 
 void WorldRemove(class CEntity* e);    // 0x57c480
-extern char gDeletingObjects; // 0xccef44
+char gDeletingObjects; // 0xccef44
 // 0x734ac0
 void Func_734ac0() {}
 
@@ -604,14 +609,14 @@ void StrUpper(char* s) {
 // ---- Text rendering. Strings are queued in 0xcd1c58 as runs: a 0x30-byte header (the font state)
 // then the characters, 4-aligned; 0x737150 draws the queue as glyph quads (0xd012a8 vertices,
 // 0xced2a8 indices, flushed by 0x756b20). Fields by offset; names from behaviour.
-extern char* gFontBufferPtr;                           // 0xcd1c50
-extern unsigned char gFontToken;                       // 0xcd1c54: icon of the current token
-extern unsigned char gFontNewLine;                     // 0xcd1c55
-extern unsigned char gFontIsShadow_cd2056;             // 0xcd2056
-extern unsigned char gFontDropColor[4];                // 0xcd206f
-extern unsigned char gFontColor[4];                    // 0xcd2038
-extern float gFontScaleX;                              // 0xcd203c
-extern float gFontScaleY;                              // 0xcd2040
+char* gFontBufferPtr; // 0xcd1c50
+unsigned char gFontToken; // 0xcd1c54 icon of the current token
+unsigned char gFontNewLine; // 0xcd1c55
+unsigned char gFontIsShadow_cd2056; // 0xcd2056
+unsigned char gFontDropColor[4]; // 0xcd206f
+unsigned char gFontColor[4]; // 0xcd2038
+float gFontScaleX; // 0xcd203c
+float gFontScaleY; // 0xcd2040
 extern float gFont_cd2044, gFont_cd2048, gFont_cd204c; // slant
 extern float gFont_cd2060, gFont_cd2064, gFont_cd2068; // wrap x, centre size, right wrap
 extern unsigned char gFont_cd2050, gFont_cd2053, gFont_cd2054, gFont_cd2055;
@@ -619,8 +624,8 @@ extern unsigned char gFont_cd205c[4]; // background colour
 extern unsigned char gFont_cd206c[2]; // style, char set
 extern unsigned char gFont_cd206e;    // shadow
 extern unsigned char gFont_cd2073[2]; // edge
-extern short g_cd20a4;                // 0xcd20a4: style of the queued runs
-extern unsigned char gRunColor[4];    // 0xcd208c (= gRunState_cd2078.color)
+short g_cd20a4; // 0xcd20a4 style of the queued runs
+unsigned char gRunColor[4]; // 0xcd208c (= gRunState_cd2078.color)
 void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3);                                // 0x757d90
 void FlushSpriteBuffer_756b20();                                                                  // 0x756b20
@@ -687,20 +692,20 @@ bool LoadFontValues() {
 extern unsigned char gFontColor[4];   // 0xcd2038
 extern float gFontScaleX;             // 0xcd203c
 extern float gFontScaleY;             // 0xcd2040
-extern float gFont_cd2044;            // 0xcd2044
-extern float gFont_cd2048;            // 0xcd2048
-extern float gFont_cd204c;            // 0xcd204c
-extern unsigned char gFont_cd2050;    // 0xcd2050
-extern unsigned char gFont_cd2053;    // 0xcd2053
-extern unsigned char gFont_cd2054;    // 0xcd2054
-extern unsigned char gFont_cd2055;    // 0xcd2055
-extern float gFontAlphaScale;         // 0xcd2058: color alpha is scaled by this / 255 below 255
-extern unsigned char gFont_cd205c[4]; // 0xcd205c
-extern float gFont_cd2060;            // 0xcd2060
-extern float gFont_cd2064;            // 0xcd2064
-extern float gFont_cd2068;            // 0xcd2068
-extern unsigned char gFont_cd206c[2]; // 0xcd206c
-extern unsigned char gFont_cd206e;    // 0xcd206e
+float gFont_cd2044; // 0xcd2044
+float gFont_cd2048; // 0xcd2048
+float gFont_cd204c; // 0xcd204c
+unsigned char gFont_cd2050; // 0xcd2050
+unsigned char gFont_cd2053; // 0xcd2053
+unsigned char gFont_cd2054; // 0xcd2054
+unsigned char gFont_cd2055; // 0xcd2055
+float gFontAlphaScale; // 0xcd2058 color alpha is scaled by this / 255 below 255
+unsigned char gFont_cd205c[4]; // 0xcd205c
+float gFont_cd2060; // 0xcd2060
+float gFont_cd2064; // 0xcd2064
+float gFont_cd2068; // 0xcd2068
+unsigned char gFont_cd206c[2]; // 0xcd206c
+unsigned char gFont_cd206e; // 0xcd206e
 
 // one glyph quad (or the token's button icon) at (x, y) in the current run state
 // 0x736170
@@ -967,7 +972,7 @@ unsigned char ToGameChar(unsigned char c) {
     return c;
 }
 
-extern bool gFontsLoaded;                        // 0xcd1c56
+bool gFontsLoaded; // 0xcd1c56
 int FindTxdSlot(const char* name);               // 0x765ea0
 void RemoveTxdSlot(int slot);                    // 0x766310
 
@@ -1173,7 +1178,7 @@ float ScriptTextCharWidth(unsigned char c) {
     return ((float)edge + gFontProps[style][0xd1]) * scale;
 }
 
-extern unsigned char gFontCharSet_cd206d; // 0xcd206d (= gFont_cd206c[1])
+unsigned char gFontCharSet_cd206d; // 0xcd206d (= gFont_cd206c[1])
 // glyph width of a character in the current font settings
 // 0x737050
 float FontCharWidth(unsigned char c) {
@@ -1593,7 +1598,7 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
 // 0x738050
 short GetNumberLines_738050(float x, float y, const char* s) { return (short)ProcessString_737b90(0, x, y, s); }
 
-extern unsigned char gFontRight_cd2052;                                // 0xcd2052 (= gFont_cd2051[1])
+unsigned char gFontRight_cd2052; // 0xcd2052 (= gFont_cd2051[1])
 extern unsigned char gFontRight_cd2052;                                // 0xcd2052 (= gFont_cd2051[1])
 int ProcessString_737b90(char draw, float x0, float y, const char* s); // 0x737b90
 // draws the string
@@ -1660,7 +1665,7 @@ void PrintStringFromBottom_738290(float x, float y, const char* s) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94cf64; // 0x94cf64
+float g_94cf64 = 0.0004f; // 0x94cf64
 // 0x89ca90 target: ??__Eg_ccef48@@YAXXZ
 float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
 

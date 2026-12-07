@@ -31,7 +31,7 @@ int Func_7805f0(unsigned id, void* read, void* write, void* getSize);           
 void* Func_763c20(void*, int, int);                                                  // 0x763c20
 void* Func_763c40(void*, int, int);                                                  // 0x763c40
 void Func_763c90();                                                                  // 0x763c90
-extern int gPlugin_94d868;                                                           // 0x94d868
+int gPlugin_94d868 = -1; // 0x94d868
 
 // The growable int array of 0x764510 / 0x7645b0 / 0x764db0 (see GrowableIntArray.h).
 
@@ -146,7 +146,7 @@ void Func_763e50(RwCamera* camera) {
 // square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
 // (D3DTextureBuffer.h; entry 0 of the table holds the textures of any format and size)
 extern D3DTextureBuffer gTexPools_d13c78[17]; // 0xd13c78
-extern int gNumTexPools;            // 0xd13c70
+int gNumTexPools; // 0xd13c70
 extern IDirect3DDevice9* gDevice;   // 0xd23768
 
 // 0x763f40
@@ -233,7 +233,7 @@ create:
 // The index buffer lists (D3DIndexDataBuffer.h): 16 size classes of 100 indices and the one for the bigger ones;
 // each starts with room for 16.
 extern int gNumTexPools;                         // 0xd13c70
-extern char g_94d86c;                            // 0x94d86c
+char g_94d86c = 1; // 0x94d86c
 extern D3DIndexDataBuffer gEntries_d13e58[17];   // 0xd13e58
 
 // 0x764420
@@ -280,7 +280,7 @@ IDirect3DIndexBuffer9* D3DIndexDataBuffer::Pop(int n) {
     return r;
 }
 
-extern int gTexPoolCursor_d13ff0; // 0xd13ff0
+int gTexPoolCursor_d13ff0; // 0xd13ff0
 // releases up to n pooled textures, round robin over the pools
 // 0x7646e0
 void Func_7646e0(int n) {
@@ -393,7 +393,7 @@ HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out)
     return gDevice->CreateIndexBuffer(size * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED, out, 0);
 }
 
-extern int gPoolCursor_d13ff4; // 0xd13ff4
+int gPoolCursor_d13ff4; // 0xd13ff4
 // releases up to n pooled resources: the last list first, then the 16 others round robin
 // 0x764920
 void Func_764920(int n) {

@@ -52,15 +52,20 @@
 #include "tReplayClothesBlock.h"
 #include "tReplayPedBlock.h"
 #include "tReplayBulletBlock.h"
+int g_9f7534_462; // 0x9f7534
+char* g_9f7538_462; // 0x9f7538
+unsigned char g_c33987_45f; // 0xc33987
+unsigned char g_c33988_45f; // 0xc33988
+int gPopulationCounts[20]; // 0xc9bf7c
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 extern char g_ccef37; // 0xccef37 (debug replay keys)
-extern char g_914ac4; // 0x914ac4 (debug replay keys)
+char g_914ac4 = 1; // 0x914ac4 (debug replay keys)
 extern float gUnderWaterness; // 0xd0d07c
 extern float gInterp; // 0xd0d05c
 extern short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
 extern short gNewWeather; // 0xd0d06c (the record keeps the low bytes)
-extern char g_ce94e9; // 0xce94e9
+char g_ce94e9; // 0xce94e9
 extern char g_ce94ea; // 0xce94ea
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
@@ -218,7 +223,7 @@ void tReplayVehicleBlock::StoreAutomobile(CVehicle* v, int index) {
 // 0x4605d0
 void tReplayVehicleBlock::Func_4605d0(CAutomobile* v, float a1) { ExtractVehicleUpdateData(v, a1); }
 
-extern unsigned int g_ababf0_460;                            // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
+unsigned int g_ababf0_460; // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
 void FontSetScale(float w, float h);                         // 0x736c00
 void Font_736ef0(int a);                                     // 0x736ef0
 void Font_736e90(int a, int b);                              // 0x736e90
@@ -290,14 +295,14 @@ bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
 // 0x460af0
 bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
 extern tReplayCursor g_9f7528_462; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
-extern int g_9f74c0_462[7];     // 0x9f74c0 (+0, +4, +0xc .. +0x18)
-extern int g_9f7544_462;        // 0x9f7544
-extern char g_9f753c_462;       // 0x9f753c
+int g_9f74c0_462[7]; // 0x9f74c0 (+0, +4, +0xc .. +0x18)
+int g_9f7544_462; // 0x9f7544
+char g_9f753c_462; // 0x9f753c
 extern char g_9f7540_462[8];    // 0x9f7540
 extern char g_9f7548_462[];     // 0x9f7548
-extern char g_9f74ad_462;       // 0x9f74ad
-extern char g_9f7047_462;       // 0x9f7047
-extern int g_9f749c_462;        // 0x9f749c
+char g_9f74ad_462; // 0x9f74ad
+char g_9f7047_462; // 0x9f7047
+int g_9f749c_462; // 0x9f749c
 extern char g_914ac4;           // 0x914ac4
 // 0x460db0
 void MakeRecord13_460db0(const CClothes* src, tReplayClothesBlock* out) {
@@ -433,11 +438,11 @@ void Func_462c70() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_914abc;                                  // 0x914abc
+float g_914abc = 0.0004f; // 0x914abc
 extern char g_bd6f3e; // 0xbd6f3e
 extern char g_c33994; // 0xc33994
 extern int g_9e22a4;                                    // 0x9e22a4
-extern unsigned gLastRecord_9f7504;                     // 0x9f7504
+unsigned gLastRecord_9f7504; // 0x9f7504
 void Func_464d40();                                        // 0x464d40 playback step
 void RecordThisFrame_462de0();                             // 0x462de0
 void Func_464970(int a, float b, float c, float d, int e); // 0x464970
@@ -449,8 +454,8 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState_9f7540[8];                  // 0x9f7540: 1 full, 2 current
 extern CMatrix gCamMatrix_bfcdbc;                          // 0xbfcdbc
 extern unsigned char gPlayerIndex;                         // 0xc100bc
-extern int g_bfc4a4_462;                                   // 0xbfc4a4
-extern float g_bfc574;                                     // 0xbfc574
+int g_bfc4a4_462; // 0xbfc4a4
+float g_bfc574; // 0xbfc574
 void Func_4619f0();                                        // 0x4619f0 (below)
 // the vehicle's virtual at vtable +0xbc (slot 47 = CVehicle::GetRideAnimData, 0x6d4180); this unit reads its result as a vector
 static CVector* CallVfunc_bc_462(CVehicle* v) { return (CVector*)v->GetRideAnimData(); }
@@ -1023,22 +1028,22 @@ extern float g_c007c4_45f;        // 0xc007c4
 extern float g_c007c8_45f;        // 0xc007c8
 extern char g_c007b9_45f;           // 0xc007b9
 extern int g_9f7054_45f[];          // 0x9f7054
-extern char g_9f74b7_45f;           // 0x9f74b7
-extern float g_9f7050_45f;          // 0x9f7050
-extern float g_9f704c_45f;          // 0x9f704c
-extern float g_9f7048_45f;          // 0x9f7048
-extern float g_9f74f4_45f;          // 0x9f74f4
-extern float g_9f74f0_45f;          // 0x9f74f0
-extern float g_9f74ec_45f;          // 0x9f74ec
-extern float g_bfcd50_45f[3];       // 0xbfcd50
+char g_9f74b7_45f; // 0x9f74b7
+float g_9f7050_45f; // 0x9f7050
+float g_9f704c_45f; // 0x9f704c
+float g_9f7048_45f; // 0x9f7048
+float g_9f74f4_45f; // 0x9f74f4
+float g_9f74f0_45f; // 0x9f74f0
+float g_9f74ec_45f; // 0x9f74ec
+float g_bfcd50_45f[3]; // 0xbfcd50
 extern CMatrix gCamMatrix_bfcdbc;   // 0xbfcdbc
-extern char g_9f74ac_45f;           // 0x9f74ac
-extern char g_9f7045_45f;           // 0x9f7045
-extern char g_9f7046_45f;           // 0x9f7046
-extern float g_9f74a0_45f;          // 0x9f74a0
-extern float g_9f74a4_45f;          // 0x9f74a4
-extern float g_9f74a8_45f;          // 0x9f74a8
-extern CCamera* g_9f74c4_45f;  // 0x9f74c4 the saved copy of gCamera
+char g_9f74ac_45f; // 0x9f74ac
+char g_9f7045_45f; // 0x9f7045
+char g_9f7046_45f; // 0x9f7046
+float g_9f74a0_45f; // 0x9f74a0
+float g_9f74a4_45f; // 0x9f74a4
+float g_9f74a8_45f; // 0x9f74a8
+CCamera* g_9f74c4_45f; // 0x9f74c4 the saved copy of gCamera
 extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
 extern float g_c0fd58_45f;          // 0xc0fd58
 extern float g_c0fd50_45f;          // 0xc0fd50
@@ -1047,28 +1052,28 @@ extern float g_c0fd4c_45f;          // 0xc0fd4c
 extern int g_c0fd68_45f;            // 0xc0fd68
 extern int g_c0fd70_45f;            // 0xc0fd70
 extern int g_c0fd64_45f;            // 0xc0fd64
-extern float g_9f7500_45f;          // 0x9f7500
-extern unsigned int g_9f751c_45f;   // 0x9f751c
-extern float g_9f74fc_45f;          // 0x9f74fc
-extern unsigned int g_9f7510_45f;   // 0x9f7510
-extern float g_9f74f8_45f;          // 0x9f74f8
-extern unsigned int g_9f7524_45f;   // 0x9f7524
-extern unsigned int g_9f7518_45f;   // 0x9f7518
-extern unsigned int g_9f7520_45f;   // 0x9f7520
-extern unsigned int g_9f750c_45f;   // 0x9f750c
-extern unsigned int g_9f7514_45f;   // 0x9f7514
-extern unsigned int g_9f7508_45f;   // 0x9f7508
-extern char g_9f74ae_45f;           // 0x9f74ae
-extern char g_9f74af_45f;           // 0x9f74af
-extern float g_9f74b0_45f;          // 0x9f74b0
-extern short g_9f74b8_45f;          // 0x9f74b8
-extern short g_9f74b4_45f;          // 0x9f74b4
+float g_9f7500_45f; // 0x9f7500
+unsigned int g_9f751c_45f; // 0x9f751c
+float g_9f74fc_45f; // 0x9f74fc
+unsigned int g_9f7510_45f; // 0x9f7510
+float g_9f74f8_45f; // 0x9f74f8
+unsigned int g_9f7524_45f; // 0x9f7524
+unsigned int g_9f7518_45f; // 0x9f7518
+unsigned int g_9f7520_45f; // 0x9f7520
+unsigned int g_9f750c_45f; // 0x9f750c
+unsigned int g_9f7514_45f; // 0x9f7514
+unsigned int g_9f7508_45f; // 0x9f7508
+char g_9f74ae_45f; // 0x9f74ae
+char g_9f74af_45f; // 0x9f74af
+float g_9f74b0_45f; // 0x9f74b0
+short g_9f74b8_45f; // 0x9f74b8
+short g_9f74b4_45f; // 0x9f74b4
 extern unsigned int g_9f7440_45f[]; // 0x9f7440
-extern float g_9f7498_45f;          // 0x9f7498
-extern float g_9f7494_45f;          // 0x9f7494
-extern float g_9f7490_45f;          // 0x9f7490
+float g_9f7498_45f; // 0x9f7498
+float g_9f7494_45f; // 0x9f7494
+float g_9f7490_45f; // 0x9f7490
 extern int g_bffbdc_45f;            // 0xbffbdc
-extern int g_9f748c_45f;            // 0x9f748c
+int g_9f748c_45f; // 0x9f748c
 extern char g_8a1d6c_45f[];         // 0x8a1d6c
 
 void Func_5b34c0(int a0, CAutomobile* a1, int a2);                                                                                   // 0x5b34c0

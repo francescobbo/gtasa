@@ -9,8 +9,8 @@ void ClosestPointOnLine(CVector* out, CVector* a, CVector* b, CVector* p); // 0x
 class CEntity;
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool seeThrough, int* poly); // 0x5807f0 vertical line test
-extern CVector* gFxWindDir_b1267c;                                                           // 0xb1267c the effects manager's wind direction
-extern float* gFxWindStrength_b12680;                                                        // 0xb12680 and strength
+CVector* gFxWindDir_b1267c; // 0xb1267c the effects manager's wind direction
+float* gFxWindStrength_b12680; // 0xb12680 and strength
 // a random unit-cube component in [-1, 1)
 #define FX_RAND1() ((rand() % 10000) * 0.0002f - 1.0)
 // the lookup time: the system time, or the particle's age over its life

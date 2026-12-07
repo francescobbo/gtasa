@@ -25,11 +25,12 @@
 #include "Pools.h"
 #include "PlayerInfo.h"
 #include "OnscreenTimer.h"
+int g_940880 = 6; // 0x940880
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
 extern CPlaceName g_c0fed8;      // 0xc0fed8
 extern CCurrentVehicle g_c0fee0; // 0xc0fee0
-extern int gMaxChaos;            // 0x940884
+int gMaxChaos = 9200; // 0x940884
 extern char g_c0fee4;            // 0xc0fee4
 
 
@@ -515,7 +516,7 @@ void CWanted::Func_57beb0() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_940878; // 0x940878
+float g_940878 = 0.0004f; // 0x940878
 // 0x89ae00 target: ??__Eg_c0fed4@@YAXXZ
 float g_c0fed4 = g_940878 * 10.0; // 0xc0fed4
 

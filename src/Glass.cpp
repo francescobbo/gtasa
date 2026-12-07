@@ -35,39 +35,40 @@
 #include "Sector.h"
 #include "Camera.h"
 #include "DataGlobalsC.h"
+void* gTex_cdb308; // 0xcdb308
 
 // Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
 extern char gPointLights_cd21e0[][0x70]; // 0xcd21e0 (to 0xcd3590)
-extern float gLightCentres_cd20c8[10];   // 0xcd20c8
-extern float gLc_94d07c;                 // 0x94d07c
-extern float gLc_94d080;                 // 0x94d080
-extern float gLc_94d084;                 // 0x94d084
-extern float gLc_94d088;                 // 0x94d088
-extern float gLc_94d08c;                 // 0x94d08c
-extern float gLc_94d090;                 // 0x94d090
-extern float gLc_94d094;                 // 0x94d094
-extern float gLc_94d098;                 // 0x94d098
-extern float gLc_94d09c;                 // 0x94d09c
-extern float gLc_94d0a0;                 // 0x94d0a0
-extern float gLc_94d0a4;                 // 0x94d0a4
-extern float gLc_94d0a8;                 // 0x94d0a8
-extern float gLc_94d0ac;                 // 0x94d0ac
-extern float gLc_94d0b0;                 // 0x94d0b0
-extern float gLc_94d0b4;                 // 0x94d0b4
-extern float gLc_94d0b8;                 // 0x94d0b8
-extern float gLc_94d0bc;                 // 0x94d0bc
-extern float gLc_94d0c0;                 // 0x94d0c0
-extern float gLc_94d0c4;                 // 0x94d0c4
-extern float gLc_94d0c8;                 // 0x94d0c8
-extern float gLc_94d0cc;                 // 0x94d0cc
-extern float gLc_94d0d0;                 // 0x94d0d0
-extern float gLc_94d0d4;                 // 0x94d0d4
-extern float gLc_94d0d8;                 // 0x94d0d8
-extern float gLc_94d0dc;                 // 0x94d0dc
-extern float gLc_94d0e0;                 // 0x94d0e0
-extern float gLc_94d0e4;                 // 0x94d0e4
-extern float gLc_94d0e8;                 // 0x94d0e8
-extern float gLc_94d0ec;                 // 0x94d0ec
+float gLightCentres_cd20c8[10]; // 0xcd20c8
+float gLc_94d07c; // 0x94d07c
+float gLc_94d080; // 0x94d080
+float gLc_94d084 = 1.0f; // 0x94d084
+float gLc_94d088 = 0.4f; // 0x94d088
+float gLc_94d08c = 0.5f; // 0x94d08c
+float gLc_94d090; // 0x94d090
+float gLc_94d094 = 1.0f; // 0x94d094
+float gLc_94d098 = 1.0f; // 0x94d098
+float gLc_94d09c = 1.0f; // 0x94d09c
+float gLc_94d0a0 = 0.4f; // 0x94d0a0
+float gLc_94d0a4 = 0.5f; // 0x94d0a4
+float gLc_94d0a8; // 0x94d0a8
+float gLc_94d0ac; // 0x94d0ac
+float gLc_94d0b0 = 0.4f; // 0x94d0b0
+float gLc_94d0b4 = 0.5f; // 0x94d0b4
+float gLc_94d0b8 = 0.7f; // 0x94d0b8
+float gLc_94d0bc; // 0x94d0bc
+float gLc_94d0c0 = 0.7f; // 0x94d0c0
+float gLc_94d0c4; // 0x94d0c4
+float gLc_94d0c8 = 0.4f; // 0x94d0c8
+float gLc_94d0cc = 0.5f; // 0x94d0cc
+float gLc_94d0d0 = 1.0f; // 0x94d0d0
+float gLc_94d0d4 = 1.0f; // 0x94d0d4
+float gLc_94d0d8 = 0.7f; // 0x94d0d8
+float gLc_94d0dc; // 0x94d0dc
+float gLc_94d0e0 = 1.0f; // 0x94d0e0
+float gLc_94d0e4 = 1.0f; // 0x94d0e4
+float gLc_94d0e8 = 1.0f; // 0x94d0e8
+float gLc_94d0ec; // 0x94d0ec
 // light records cleared; the averages of the three corner points of five light shapes
 // 0x738350
 void InitLights() {
@@ -147,8 +148,8 @@ CFallingGlassPane* Func_738710() {
     return 0;
 }
 
-extern void* gList_cd20f0[31]; // 0xcd20f0
-extern unsigned gCount_cd2170; // 0xcd2170
+void* gList_cd20f0[31]; // 0xcd20f0
+unsigned gCount_cd2170; // 0xcd2170
 // appends to the list (at most 31)
 // 0x738740
 void Func_738740(void* e) {
@@ -265,10 +266,10 @@ int FileClose(FILE* f);                                                  // 0x54
 extern char gGridRefNames_cd3530[][0x20];                                // 0xcd3530
 extern float gLightShapes_94d078[5][6];                                  // 0x94d078 three 2d corners per shape
 extern float gLightCentres_cd20c8[10];                                   // 0xcd20c8
-extern int gNumVerts_cd20c0;                                             // 0xcd20c0
-extern int gNumIndices_cd20c4;                                           // 0xcd20c4
-extern int gNumVerts_cd20b8;                                             // 0xcd20b8
-extern int gNumIndices_cd20bc;                                           // 0xcd20bc
+int gNumVerts_cd20c0; // 0xcd20c0
+int gNumIndices_cd20c4; // 0xcd20c4
+int gNumVerts_cd20b8; // 0xcd20b8
+int gNumIndices_cd20bc; // 0xcd20bc
 void Func_738840();                                                      // 0x738840
 void Func_7388d0();                                                      // 0x7388d0
 unsigned char Func_738760(const CVector* n);                             // 0x738760
@@ -732,7 +733,7 @@ bool Func_73a6d0(float x, float y, float z) {
     return false;
 }
 
-extern unsigned gLastGlassHit_cd3528;                                                           // 0xcd3528
+unsigned gLastGlassHit_cd3528; // 0xcd3528
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
 // a sphere (radius r) at (x, y, z): every glass object (model kinds 4/5, collision on) whose triangles it
 // touches is hit: the first time marked with a sound, else broken into falling pieces; at most every 1000 ms
@@ -914,7 +915,7 @@ extern char gTempVerts_cf82a8[];    // 0xcf82a8 (vertex 0x400 of the buffer)
 extern short gTempIndices_cee2a8[]; // 0xcee2a8 (index 0x800)
 extern int gNumVerts_cd20b8;        // 0xcd20b8
 extern int gNumIndices_cd20bc;      // 0xcd20bc
-extern int* gTex_cdb318;            // 0xcdb318
+int* gTex_cdb318; // 0xcdb318
 // the same for the alpha-blended batch starting at vertex 0x400 / index 0x800
 // 0x7388d0
 void Func_7388d0() {
@@ -933,8 +934,8 @@ void Func_7388d0() {
 
 extern char gTempVerts_cfcaa8[];    // 0xcfcaa8 (vertex 0x600)
 extern short gTempIndices_ceeaa8[]; // 0xceeaa8 (index 0xc00)
-extern int gNumVerts_cd20b0;        // 0xcd20b0
-extern int gNumIndices_cd20b4;      // 0xcd20b4
+int gNumVerts_cd20b0; // 0xcd20b0
+int gNumIndices_cd20b4; // 0xcd20b4
 // and for the batch starting at vertex 0x600 / index 0xc00
 // 0x738970
 void Func_738970() {
@@ -954,7 +955,7 @@ void Func_738970() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94d0fc; // 0x94d0fc
+float g_94d0fc = 0.0004f; // 0x94d0fc
 // 0x89cb60 target: ??__Eg_cd2174@@YAXXZ
 float g_cd2174 = g_94d0fc * 10.0; // 0xcd2174
 

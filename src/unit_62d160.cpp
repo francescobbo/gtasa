@@ -64,19 +64,32 @@
 #include "Pools.h"
 #include "Common.h"
 #include "CarCounts.h"                                                                                                                    // 0x9e0bd4
+unsigned short g_93fe04 = 65535; // 0x93fe04
+unsigned short g_93fe08 = 65535; // 0x93fe08
+unsigned short g_93fe0c = 65535; // 0x93fe0c
+unsigned short g_93fe30 = 65535; // 0x93fe30
+unsigned short g_93ff14 = 65535; // 0x93ff14
+unsigned short g_93ff20 = 65535; // 0x93ff20
+unsigned short g_93ff34 = 65535; // 0x93ff34
+unsigned short g_93ff38 = 65535; // 0x93ff38
+CBaseModelInfo* gModelInfos[20000]; // 0xb12818
+int gCurrArea; // 0xbffbe4
+CZoneInfo* gCurrentZoneInfo; // 0xc98fd8
+unsigned char gPedCountTable[12][2][20]; // 0xc9b1a8
+unsigned char g_c9d00e_d; // 0xc9d00e
 extern float gDraft_8a1d40;          // 0x8a1d40
 extern float gDraft_8aea58;          // 0x8aea58
 extern float g_c98fb0_62d4; // 0xc98fb0 quotas
 extern float g_c98fb4_62d4; // 0xc98fb4 quotas
-extern float g_c98fb8; // 0xc98fb8 quotas
-extern float g_c9bce8; // 0xc9bce8 quotas
+float g_c98fb8; // 0xc98fb8 quotas
+float g_c9bce8; // 0xc9bce8 quotas
 extern float g_c98fb0_62e1; // 0xc98fb0
 extern float g_c98fb4_62e1; // 0xc98fb4
 extern float g_c98fb8; // 0xc98fb8
 extern float g_c9bce8; // 0xc9bce8
-extern char g_c9d00b; // 0xc9d00b
+char g_c9d00b; // 0xc9d00b
 extern char g_c9d00c; // 0xc9d00c
-extern char g_c9d00d;           // 0xc9d00d
+char g_c9d00d; // 0xc9d00d
 extern int g_c9bfc0_62d4; // 0xc9bfc0
 extern int g_c9bfc4_62d4; // 0xc9bfc4
 extern int g_c9bfc8_62d4; // 0xc9bfc8
@@ -91,9 +104,9 @@ extern float g_c9bce8; // 0xc9bce8
 extern float g_ca6dc0_632; // 0xca6dc0 the partner offset
 extern float g_ca6dc4_632; // 0xca6dc4 the partner offset
 extern int gPedModelSlots[8];            // 0x95c7e8 eight ped model slots
-extern int g_c98fdc; // 0xc98fdc (population table indices)
-extern int g_c98fe0; // 0xc98fe0 (population table indices)
-extern int g_c98fe4; // 0xc98fe4 (population table indices)
+int g_c98fdc; // 0xc98fdc (population table indices)
+int g_c98fe0; // 0xc98fe0 (population table indices)
+int g_c98fe4; // 0xc98fe4 (population table indices)
 extern ObjectPool<CDummy>* gDummyPool;                                  // 0xc018b8
 extern unsigned char gPlayerIndex;                                              // 0xc100bc
 CVector* FindPlayerCoors_560f20(int player);                                    // 0x560f20 (int: the callee tests the sign of the dword, slice3)
@@ -101,9 +114,9 @@ void Func_633c40(CEntity* obj, CVector* player);                                
 void Func_633ef0(CEntity* dummy, CVector* player);                              // 0x633ef0
 void Func_62fa50(CPed* ped, CVector* player);                                   // 0x62fa50
 extern short gWeatherRegion;                                                    // 0xd0d064
-extern int g_c9d014;                                                            // 0xc9d014
+int g_c9d014; // 0xc9d014
 extern char g_bd6f3e;                                                           // 0xbd6f3e
-extern float g_bfc53c;                                                          // 0xbfc53c
+float g_bfc53c; // 0xbfc53c
 void Func_6340c0();                                                             // 0x6340c0
 bool AnySpecialCarFlag_4075e0();                                                // 0x4075e0
 void RequestModel_408b00(int id, int flags);                                    // 0x408b00
@@ -120,8 +133,8 @@ float Func_62f090();                                                            
 bool Func_632500(float a, float b, float c, float d);                           // 0x632500
 int Func_6337f0(CVector pos, float a, float b, float c, float d, int e, int f); // 0x6337f0
 extern float g_945cb0;            // 0x945cb0
-extern char g_c9bd1e_62e;         // 0xc9bd1e
-extern char g_c9bd1f;             // 0xc9bd1f
+char g_c9bd1e_62e; // 0xc9bd1e
+char g_c9bd1f; // 0xc9bd1f
 extern int g_945cb4;              // 0x945cb4
 extern int g_945cb8;              // 0x945cb8
 extern int g_945cbc;              // 0x945cbc
@@ -138,7 +151,7 @@ extern int gGroupCursor[];                   // 0x95c7a0 next model per group ki
 // a gang ped type (7..16) for the zone: the gang furthest below its share of the zone's gang
 // densities (zone bytes 0..9), 0 when the zone has none; random with the gangs cheat
 extern char g_9e0c83;                   // 0x9e0c83
-extern int gGangCounts_c9bf94_62d1[10]; // 0xc9bf94 live gang peds per gang
+int gGangCounts_c9bf94_62d1[10]; // 0xc9bf94 live gang peds per gang
 extern float g_c98fb8;                  // 0xc98fb8 the gang quota
 // 0x62d160
 int Func_62d160() {
@@ -171,8 +184,8 @@ int Func_62d160() {
 }
 
 // ---- 0x62d4d0: which kind of ped to add next (the furthest below its quota)
-extern int gPopCounts_c9bf90_62d4[11];                                                                                         // 0xc9bf90 dealers, then the gangs 0xc9bf94..0xc9bfb8
-extern int g_945e10;                                                                                                           // 0x945e10 the dealer model group
+int gPopCounts_c9bf90_62d4[11]; // 0xc9bf90 dealers, then the gangs 0xc9bf94..0xc9bfb8
+int g_945e10 = 52; // 0x945e10 the dealer model group
 int Func_62d160();                                                                                                             // 0x62d160 a gang ped type (0: none)
 __declspec(noinline) int Func_62e920();                                                                                        // 0x62e920 a cop model (always 0)
 __declspec(noinline) int Func_62ef20(short type);                                                                              // 0x62ef20 a model for the ped type
@@ -375,7 +388,7 @@ int ChooseCarGroup() {
     return i;
 }
 
-extern float g_945c5c_62d[15];     // 0x945c5c chance per counter value
+float g_945c5c_62d[15] = {0.05f, 0.2f, 0.3f, 0.35f, 0.4f, 0.5f, 0.55f, 0.6f, 0.65f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f}; // 0x945c5c chance per counter value
 // once a minute: each record with a level above 10 may raise its counter (up to 15)
 // 0x62de90
 void Func_62de90() {
@@ -395,7 +408,7 @@ void Func_62de90() {
     }
 }
 
-extern float g_c98fd0_62d; // 0xc98fd0
+float g_c98fd0_62d; // 0xc98fd0
 // the zone's ped density factor: its 10 type bytes at 0.01 each plus byte 10 at 0.07, up to 1
 // 0x62df60
 void Func_62df60() {
@@ -429,17 +442,17 @@ char* GetZoneInfo(CVector* p, int* out);                                   // 0x
 void Func_62e150();                                                        // 0x62e150
 void Func_62de90();                                                        // 0x62de90
 void Func_62df60();                                                        // 0x62df60
-extern float g_c98fbc_62e1; // 0xc98fbc shares
-extern float g_c98fc0_62e1; // 0xc98fc0 shares
-extern float g_c98fc4_62e1; // 0xc98fc4 shares
-extern float g_c98fc8_62e1; // 0xc98fc8 shares
+float g_c98fbc_62e1; // 0xc98fbc shares
+float g_c98fc0_62e1; // 0xc98fc0 shares
+float g_c98fc4_62e1; // 0xc98fc4 shares
+float g_c98fc8_62e1; // 0xc98fc8 shares
 extern unsigned char gPopCyc_c9b388[]; // 0xc9b388
 extern unsigned char gPopCyc_c9b568[]; // 0xc9b568
 extern unsigned char gPopCyc_c9b748[]; // 0xc9b748
 extern unsigned char gPopCyc_c9b928[]; // 0xc9b928
 extern unsigned char gPopCyc[]; // 0xc9bb08
 extern float g_943ff0;                                                     // 0x943ff0
-extern float g_93f8ac;                                                     // 0x93f8ac
+float g_93f8ac = 1.0f; // 0x93f8ac
 int Func_62dcf0();                                                         // 0x62dcf0
 bool IsPlayerInSpecialArea();                                              // 0x4449a0
 // the population quotas from the zone (shares of dealers, gangs, cops and civilians) and the
@@ -584,7 +597,7 @@ void InitPopulation() {
     LoadCarGroups();
 }
 
-extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78: live peds per category (indexed by ped type)
+int gPedTypeCounts_c9bf78[21]; // 0xc9bf78 live peds per category (indexed by ped type)
 // 0x62e920
 int Func_62e920() { return 0; }
 
@@ -1065,7 +1078,7 @@ static void GiveWeapon_630(CPed* ped, int w) {
 }
 // ---- 0x62fe50
 extern unsigned short gScanCode;                                                                                    // 0xc100c0
-extern unsigned gStaticInit_c9d5c0;                                                                                 // 0xc9d5c0 (the colpoint array's init guard)
+unsigned gStaticInit_c9d5c0; // 0xc9d5c0 (the colpoint array's init guard)
 extern CColPoint gColPoints_c9d040[];                                                                               // 0xc9d040
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 static inline int SectorIndex_62f(float v, float r, bool hi) {
@@ -1348,7 +1361,7 @@ int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_945bac;       // 0x945bac
+float g_945bac = 0.0004f; // 0x945bac
 extern short gWeatherRegion; // 0xd0d064
 // a couple's two models (the second picked to go with the first); both -1 unless both or
 // neither are of kind 0x28
@@ -2036,7 +2049,7 @@ bool DontCreateCivilians();                                                     
 bool Func_7608b0();                                                                                                                         // 0x7608b0
 extern CSurfaceInfos gSurfaceInfos_632;                                                                                                     // 0xc0c750
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                                                                                    // 0x7771e0
-extern char g_9e0ca2;                                                                                                                       // 0x9e0ca2
+char g_9e0ca2; // 0x9e0ca2
 /* gCarCounts[1] */                                                                                                                    // 0x9e0bd8
 /* gCarCounts[2] */                                                                                                                    // 0x9e0bdc
 /* gCarCounts[3] */                                                                                                                    // 0x9e0be0
@@ -2044,7 +2057,7 @@ extern char g_9e0ca2;                                                           
 /* gCarCounts[6] */                                                                                                                    // 0x9e0bec
 extern float g_9141a4;                                                                                                                      // 0x9141a4
 extern int g_9141a8;                                                                                                                        // 0x9141a8
-extern int g_c9bf80_632;                                                                                                                    // 0xc9bf80 peds in the world
+int g_c9bf80_632; // 0xc9bf80 peds in the world
 extern char g_95def4_632; // 0x95def4
 extern char g_95df08_632; // 0x95df08
 extern char g_95df1c_632; // 0x95df1c
@@ -2827,7 +2840,7 @@ void Func_6345c0(char generate) {
 
 // 0x89bcf0 target: ??__Eg_c98f9c@@YAXXZ
 float g_c98f9c = g_945bac * 10.0; // 0xc98f9c
-extern float g_945ca4;            // 0x945ca4
+float g_945ca4 = 0.0004f; // 0x945ca4
 // 0x89bd10 target: ??__Eg_c9bcec@@YAXXZ
 float g_c9bcec = g_945ca4 * 10.0; // 0xc9bcec
 

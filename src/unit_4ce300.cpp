@@ -489,7 +489,7 @@ CPedModelInfo* AddPedModel_4d0a10(int id) {
     return m;
 }
 
-extern int g_b26098; // 0xb26098: last model found
+int g_b26098; // 0xb26098 last model found
 // model info by name (searched up from the last hit, then down); index in *id
 // 0x4cf9a0
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id) {
@@ -703,7 +703,7 @@ void CClumpModelInfo::SetFrameIds(void* table) {
 // ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4 (PedHitSphere.h)
 extern PedHitSphere gPedHitSpheres_9162f4[12]; // 0x9162f4
 extern RwMatrix* gTmpMatrixA;                         // 0xbffbf0
-extern RwMatrix* gTmpMatrixB;                          // 0xbffbf4
+RwMatrix* gTmpMatrixB; // 0xbffbf4
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 // the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
 // 0x4d1040
@@ -870,7 +870,7 @@ void* GetFrameFromName(char* clump, const char* name) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_916104; // 0x916104
+float g_916104 = 0.0004f; // 0x916104
 // 0x899af0 target: ??__Eg_b1280c@@YAXXZ
 float g_b1280c = g_916104 * 10.0; // 0xb1280c
 

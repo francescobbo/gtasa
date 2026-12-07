@@ -18,6 +18,8 @@
 #include "GammaControl.h"
 #include "JoyStruct.h"
 #include "ControllerConfig.h"
+PsGlobal* gp_ca3dc0; // 0xca3dc0
+IGraphBuilder* gMovie_d1dc34; // 0xd1dc34
 
 // The COM out-parameter of CoCreateInstance / QueryInterface: the address of an interface pointer as void**.
 template <class T> static inline void** ComOut(T*& p) { return (void**)&p; }
@@ -77,7 +79,7 @@ int SetPadAxisRanges(IDirectInputDevice8A* dev, int pad) {
     return 0;
 }
 
-extern int gPadCount; // 0xd1dfb0
+int gPadCount; // 0xd1dfb0
 
 // mouse state (DIMOUSESTATE2); reacquires while the device reports E_ACCESSDENIED... (0x8007001e)
 // 0x77ad30
@@ -185,14 +187,14 @@ HRESULT GetVideoMemory(DWORD* total, DWORD* avail); // 0x7795e0 (unit_70a21d.cpp
 int HaveSoundCard();                                // 0x7798b0 (unit_70a21d.cpp): no sound card = WIN_NSC
 
 extern int gField_d19020;    // 0xd19020: WinMain state
-extern int gOsType;          // 0xd18ac8: 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
-extern unsigned gDxVersion;  // 0xd18acc
+int gOsType; // 0xd18ac8 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
+unsigned gDxVersion; // 0xd18acc
 extern SIZE_T gTotalPhys;    // 0xd18ad0
 extern SIZE_T gAvailPhys;    // 0xd18ad4
 extern SIZE_T gTotalVirtual; // 0xd18ad8
 extern SIZE_T gAvailVirtual; // 0xd18adc
-extern DWORD gVideoMem;      // 0xd18ae0
-extern DWORD gAvailVideoMem; // 0xd18ae4
+DWORD gVideoMem; // 0xd18ae0
+DWORD gAvailVideoMem; // 0xd18ae4
 
 IDirect3DDevice9* Func_82e5a0(); // 0x82e5a0: the D3D device
 extern bool gGammaSaved;         // 0xd1dc29
@@ -561,13 +563,13 @@ void Func_77be10(float v) {
 }
 
 extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
-extern unsigned gPadPrev_bfd704;       // 0xbfd704: flags of the previous poll
-extern unsigned gPadCur_bfd708;        // 0xbfd708: flags of this poll
+unsigned gPadPrev_bfd704; // 0xbfd704 flags of the previous poll
+unsigned gPadCur_bfd708; // 0xbfd708 flags of this poll
 extern char gPadValid_bfd70c; // 0xbfd70c: set once polled (char, as g_bfd70c in unit_586ad0.cpp)
-extern float gPadRX_d18b10;            // 0xd18b10
-extern float gPadRY_d18b14;            // 0xd18b14
-extern float gPadLX_d18b18;            // 0xd18b18
-extern float gPadLY_d18b1c;            // 0xd18b1c
+float gPadRX_d18b10; // 0xd18b10
+float gPadRY_d18b14; // 0xd18b14
+float gPadLX_d18b18; // 0xd18b18
+float gPadLY_d18b1c; // 0xd18b1c
 
 // Flag bit set by each mask in gPadMask_94db2c, in table order.
 static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x20, 0x1000, 0x4000, 0x8000, 0x2000, 0x200, 0x400};

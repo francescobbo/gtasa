@@ -35,7 +35,9 @@
 #include "Pools.h"
 #include "HandlingMgr.h"
 #include "PedGroup.h"
-extern char gTrain; // 0xcb91b9
+int gNumTrackNodes_cb91c8[4]; // 0xcb91c8
+CTrainNode* gTrackNodes_cb91d8[4]; // 0xcb91d8
+char gTrain; // 0xcb91b9
 
 // 0x705740
 void CVehicle::ProcessControlInputs(int a0) {}
@@ -511,7 +513,7 @@ int FindClosestTrackNode_706e90(CVector p, int* track) {
     return node;
 }
 
-extern float gTrackLengths[4];                        // 0xcb91a0
+float gTrackLengths[4]; // 0xcb91a0
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 // (behavioural) the train placed on its track (+0x5c0) from its position: on the first segment whose
 // projection falls inside it, within 3 of the line: the distance along the track (+0x5a8, less half the
@@ -561,7 +563,7 @@ void CTrain::Func_706f90() {
 }
 
 extern char gTrain;                                               // 0xcb91b9
-extern int gTrain_cb91c0;                                         // 0xcb91c0
+int gTrain_cb91c0; // 0xcb91c0
 extern float gTrackLengths[4];                                    // 0xcb91a0
 extern float gStationDist_cb91e8[6];                              // 0xcb91e8
 float Func_56f540(unsigned short a0);                              // 0x56f540
@@ -621,12 +623,12 @@ void InitTrains() {
 }
 
 // ---- train generation and removal (callees by address, layouts by offset)
-extern char gNearStation_cb9208;                  // 0xcb9208
-extern int gTrainTrack_cb91b0;                    // 0xcb91b0
-extern int gTrainConfig_cb91b4;                   // 0xcb91b4
-extern unsigned char gTrainDir_cb91b8;            // 0xcb91b8
-extern int gTrainNode_cb91bc;                     // 0xcb91bc
-extern int gLastTrainConfig_cb9204;               // 0xcb9204
+char gNearStation_cb9208; // 0xcb9208
+int gTrainTrack_cb91b0; // 0xcb91b0
+int gTrainConfig_cb91b4; // 0xcb91b4
+unsigned char gTrainDir_cb91b8; // 0xcb91b8
+int gTrainNode_cb91bc; // 0xcb91bc
+int gLastTrainConfig_cb9204; // 0xcb9204
 extern short gWeatherRegion;                      // 0xd0d064
 extern int gTrainModels_94b528[][16];             // 0x94b528 (0-terminated model lists, one per config)
 CVector* FindPlayerCoors_560ce0(CVector* out, int n); // 0x560ce0
@@ -926,10 +928,10 @@ void TrainGeneration() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94b508; // 0x94b508
+float g_94b508 = 0.0004f; // 0x94b508
 // 0x89c7f0 target: ??__Eg_cb919c@@YAXXZ
 float g_cb919c = g_94b508 * 10.0; // 0xcb919c
-extern float g_94b934;            // 0x94b934
+float g_94b934 = 0.0004f; // 0x94b934
 // 0x89c810 target: ??__Eg_cb9200@@YAXXZ
 float g_cb9200 = g_94b934 * 10.0; // 0xcb9200
 

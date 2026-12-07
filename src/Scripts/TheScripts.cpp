@@ -110,6 +110,10 @@
 #include "Sprite2d.h"
 #include "IdVector.h"
 #include "IntTriple.h"
+ObjectPool<CPed>* gPedPool; // 0xc018a8
+ObjectPool<CVehiclePoolSlot>* gVehiclePool; // 0xc018ac
+ObjectPool<CCutsceneObject>* gObjectPool; // 0xc018b4
+unsigned short gGroupIds_c96758[8]; // 0xc96758
 extern char gCheat_9e0cb3; // 0x9e0cb3
 extern char g_9e0c58[];              // 0x9e0c58
 
@@ -185,7 +189,7 @@ void Func_594c80(const char* v, int force);                                     
 void Func_59eca0(unsigned char menu, unsigned char row, char flag);      // 0x59eca0
 void Func_43d3e0(int a);                                                 // 0x43d3e0
 extern char g_c3396c;                                                    // 0xc3396c
-extern char g_abbe27;                                                    // 0xabbe27
+char g_abbe27; // 0xabbe27
 extern char g_c33983;                                                    // 0xc33983
 extern int g_abbe14;                                                     // 0xabbe14
 // commands 2200-2299; written lazily: a command not written yet stops at its original case label
@@ -913,8 +917,8 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
 
 char Func_594c10();                                   // 0x594c10
 void ClearStreamedScriptFlag(int script);             // 0x4758c0
-extern char gByte_bfd137_47b;                         // 0xbfd137
-extern char gByte_bfd136_47b;                         // 0xbfd136
+char gByte_bfd137_47b; // 0xbfd137
+char gByte_bfd136_47b; // 0xbfd136
 short FindGarageIndex(const char* name);              // 0x44a550
 extern CAudioEngine gAudio_47b;                       // 0x93c998
 int Func_5701b0();                                    // 0x5701b0
@@ -937,7 +941,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 extern char g_abbe37_912;                                                                                        // 0xabbe37
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);                    // 0x725b30
-extern char g_bfd135_931;                                                                                        // 0xbfd135
+char g_bfd135_931; // 0xbfd135
 extern unsigned short gScriptRectIndex;                                                                          // 0xabc4cc
 extern char gFlags_941[][0x7c];                                                                                  // 0xb0c6c1 (stride 0x7c, +1 of the record at 0xb0c6c0)
 void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940
@@ -1643,7 +1647,7 @@ void SetEntryExitFlag(int i, unsigned short flag, char on);        // 0x441a40
 void SetStatValue(unsigned short stat, float v); // 0x570900
 int Func_586840(const char* name, int type);         // 0x586840 navigation zone index by name
 extern CIdList gAppropriateCars;                     // 0xc9bd50
-extern char gFlag;                                   // 0xabbe28
+char gFlag; // 0xabbe28
 extern CAudioEngine gAudio_f;                        // 0x93c998
 extern char g_abb8f6;                                            // 0xabb8f6
 int AddDiamond(float x, float y, float z, int a);                // 0x74d390
@@ -2482,7 +2486,7 @@ void ToggleCheat(int a);        // 0x43a770
 extern char g_9e0cb2_a3d;           // 0x9e0cb2
 extern char g_9e2306_a3f;           // 0x9e2306
 extern float g_94b9ec_a45;          // 0x94b9ec
-extern float g_94b9f0_a45;          // 0x94b9f0
+float g_94b9f0_a45 = 0.003f; // 0x94b9f0
 extern float g_c007c4_a4a;                  // 0xc007c4
 extern float g_c007c8_a4a;                  // 0xc007c8
 
@@ -2848,10 +2852,10 @@ void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g
 void Func_441cc0(char flag);                                                                                                 // 0x441cc0
 void* TaskNew_9eb(unsigned size);                                                                                            // 0x639c00
 extern char g_bfc061_9ec;                                                                                                    // 0xbfc061
-extern int g_bfd17c_9ef;                                                                                                     // 0xbfd17c
-extern float g_bfd180_9ef;                                                                                                   // 0xbfd180
-extern float g_bfd184_9ef;                                                                                                   // 0xbfd184
-extern float g_bfd188_9ef;                                                                                                   // 0xbfd188
+int g_bfd17c_9ef; // 0xbfd17c
+float g_bfd180_9ef; // 0xbfd180
+float g_bfd184_9ef; // 0xbfd184
+float g_bfd188_9ef; // 0xbfd188
 // commands 2548-2599 (part 2); suffix _x1 = this block's declarations
 extern unsigned char gActiveCam_x1;                                                   // 0xbfc4a1
 extern char gThings_x1[];                                                             // 0xb0c6c2 (0x7c bytes each, indexed by GetScriptThingIndex type 2)
@@ -3638,7 +3642,7 @@ short FindGarageIndex(const char* name);                              // 0x44a55
 void ClearGarageFlag2(short garage);                                  // 0x44abc0
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 extern unsigned short gScriptRectIndex;                               // 0xabc4cc
-extern unsigned short gScriptTextIndex;                               // 0xabc4d8
+unsigned short gScriptTextIndex; // 0xabc4d8
 float FindGroundZFor2DCoord(float x, float y);                        // 0x5829f0
 int GenerateNewPickup_la(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
                          bool forced, const char* name); // 0x45b650
@@ -3650,12 +3654,12 @@ int SetEntityBlip(int type, int handle, int colour, int display, const char* nam
 void ChangeBlipScale(int blip, int scale);                                            // 0x5a0ea0
 void StoreClock();                                                            // 0x53b130
 void Func_53b180();                                                               // 0x53b180
-extern char g_bfc46d_la;                                                          // 0xbfc46d
-extern float gCamPos_bfcbc8_la[3];                                                // 0xbfcbc8
+char g_bfc46d_la; // 0xbfc46d
+float gCamPos_bfcbc8_la[3]; // 0xbfcbc8
 extern CAudioEngine gAudio_la;                                                    // 0x93c998
 extern CAudioEngine gAudioY_la;                                                   // 0x93c998
 bool IsPedStopped(CPed* ped);                                                  // 0x48b640
-extern float g_bfcbbc_la[3];                                                      // 0xbfcbbc (added to the camera position 0xbfcbc8 by 0x463)
+float g_bfcbbc_la[3]; // 0xbfcbbc (added to the camera position 0xbfcbc8 by 0x463)
 void Func_746350(int a0);                                                         // 0x746350
 bool Func_43cc30(int pedType);                                                    // 0x43cc30 (the definition returns int: callers here test al)
 extern char g_bd6f3e;                                                             // 0xbd6f3e
@@ -5276,7 +5280,7 @@ bool Func_5cb480();                                                             
 void Func_4e0060();                                                                               // 0x4e0060
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);                           // 0x48bfe0
 extern CSurfaceInfos gSurfaceInfos;                                                               // 0xc0c750
-extern char gNoPhoto;                                                                             // 0xc33997
+char gNoPhoto; // 0xc33997
 extern short gFlashItem;                                                                          // 0xc36300
 void Func_6cbe50_c7(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6,
                     bool flag);                      // 0x6cbe50 (print with numbers, big)
@@ -5314,7 +5318,7 @@ char Func_4317b0_41e(CEntity* v, CVector* destination, int a, int water);       
 bool __stdcall Func_48edb0(int type, int a, int b, int c);                                // 0x48edb0
 bool Func_586790(CVector* pos, CZoneName name, int type);                                      // 0x586790
 float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found);              // 0x582ad0
-extern int g_abf014;                                                                      // 0xabf014 (the last ped taken over by 0x2dd)
+int g_abf014; // 0xabf014 (the last ped taken over by 0x2dd)
 unsigned int Func_5cb440();                                                               // 0x5cb440
 bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int a);      // 0x76cae0
 void Func_48bfc0(float x1, float y1, float z1, float x2, float y2, float z2);         // 0x48bfc0
@@ -7654,7 +7658,7 @@ bool IsPedStopped(CPed* ped_) {
 
 void RemoveReferencesToDeletedObject(CEntity* e);       // 0x57e7e0
 extern float gTimeStep;                                    // 0xc0fd50
-extern float gTimeStepMin;                                 // 0xc0fd48
+float gTimeStepMin; // 0xc0fd48
 // a vehicle is stopped: its speed (+0xd4) at most 0.01 of the (smaller of the two) time steps
 // 0x48b730
 bool IsVehicleStopped(CVehicle* veh) {
@@ -7786,7 +7790,7 @@ void CleanUpThisVehicle(CVehicle* v) {
 
 // SCM header (main.scm at 0xac12d0): each segment starts with a jump whose target is at +3; segment
 // data at target + 8
-extern int gScriptJump;                       // 0xac12d3
+int gScriptJump; // 0xac12d3
 extern unsigned short gNumUsedObjects_abc4dc; // 0xabc4dc
 extern tUsedObject gUsedObjects_abc4e0[];     // 0xabc4e0
 // a mission object (created by 2 or 6) is handed back to the world as a temp object (created by 3, removed
@@ -7828,7 +7832,7 @@ void ResolveUsedObjects() {
 extern int gMainScriptSize_abbe40;      // 0xabbe40
 extern int gLargestMission_abbe3c;      // 0xabbe3c
 extern short gNumMissions_abbe38;       // 0xabbe38
-extern short gNumExclusive;             // 0xabbe34
+short gNumExclusive; // 0xabbe34
 extern int gLargestExclusive_abbe30;    // 0xabbe30
 extern int gMissionOffsets_abbe48[200]; // 0xabbe48
 // the mission segment (second jump): sizes and mission offsets
@@ -7880,7 +7884,7 @@ void DrawDebugSquare(float x1, float y1, float x2, float y2) {
 // 0x48bfc0
 void Func_48bfc0(float, float, float, float, float, float) {} // cdecl, the caller pops the six floats
 
-extern int gColPointsGuard_b0d040;             // 0xb0d040: init guard of the function static below
+int gColPointsGuard_b0d040; // 0xb0d040 init guard of the function static below
 extern CColPoint gColPoints_b0cac0[];             // 0xb0cac0: static col points (32 x 0x2c)
 void FindObjectsInRange(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies);                                                         // 0x581ea0
@@ -8428,7 +8432,7 @@ CRunningScript* StartNewScript_469cb0(int ip);       // 0x469cb0
 extern short gNumExclusive;                          // 0xabbe34
 extern int gMissionOffsets_48f[];                    // 0xabbe48
 extern unsigned char g_bffbe0;                       // 0xbffbe0
-extern char gMissionSpace_af2010[0x10d88];           // 0xaf2010
+char gMissionSpace_af2010[0x10d88]; // 0xaf2010
 extern char g_bfe9b0[];                              // 0xbfe9b0
 extern char gMissionActive;                          // 0xabbe2a
 static void StartMission_48f() {
@@ -8455,7 +8459,7 @@ extern CAudioEngine gAudio_d10;                                                 
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570 (creates a driver)
 bool IsMetric();                                                                                  // 0x54d740 language byte 0xc339bc != 0
 extern char gCheat_9e0c7a;                                                                           // 0x9e0c7a
-extern char gCheat_9e0c7b_d10;                                                                       // 0x9e0c7b
+char gCheat_9e0c7b_d10; // 0x9e0c7b
 extern CText gText_d10;                                                                              // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                 // 0x594cb0 help message
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s);    // 0x6cb890 add to brief
@@ -10682,43 +10686,43 @@ int CTaskSimpleRunAnim::GetTaskType() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_914b48; // 0x914b48
+float g_914b48 = 0.0004f; // 0x914b48
 // 0x8995e0 target: ??__Eg_abb608@@YAXXZ
 float g_abb608 = g_914b48 * 10.0; // 0xabb608
-extern float g_914b60;            // 0x914b60
+float g_914b60 = 0.0004f; // 0x914b60
 // 0x899600 target: ??__Eg_b081a0@@YAXXZ
 float g_b081a0 = g_914b60 * 10.0; // 0xb081a0
-extern float g_914d8c;            // 0x914d8c
+float g_914d8c = 0.0004f; // 0x914d8c
 // 0x8996e0 target: ??__Eg_b0caa0@@YAXXZ
 float g_b0caa0 = g_914d8c * 10.0; // 0xb0caa0
-extern float g_914da0;            // 0x914da0
+float g_914da0 = 0.0004f; // 0x914da0
 // 0x899700 target: ??__Eg_b0caa4@@YAXXZ
 float g_b0caa4 = g_914da0 * 10.0; // 0xb0caa4
-extern float g_914dec;            // 0x914dec
+float g_914dec = 0.0004f; // 0x914dec
 // 0x899720 target: ??__Eg_b0caa8@@YAXXZ
 float g_b0caa8 = g_914dec * 10.0; // 0xb0caa8
-extern float g_914e00;            // 0x914e00
+float g_914e00 = 0.0004f; // 0x914e00
 // 0x899740 target: ??__Eg_b0cab0@@YAXXZ
 float g_b0cab0 = g_914e00 * 10.0; // 0xb0cab0
-extern float g_914e14;            // 0x914e14
+float g_914e14 = 0.0004f; // 0x914e14
 // 0x899760 target: ??__Eg_b0cab4@@YAXXZ
 float g_b0cab4 = g_914e14 * 10.0; // 0xb0cab4
-extern float g_914e28;            // 0x914e28
+float g_914e28 = 0.0004f; // 0x914e28
 // 0x899780 target: ??__Eg_b0cab8@@YAXXZ
 float g_b0cab8 = g_914e28 * 10.0; // 0xb0cab8
-extern float g_914e3c;            // 0x914e3c
+float g_914e3c = 0.0004f; // 0x914e3c
 // 0x8997a0 target: ??__Eg_b0cabc@@YAXXZ
 float g_b0cabc = g_914e3c * 10.0; // 0xb0cabc
-extern float g_914e54;            // 0x914e54
+float g_914e54 = 0.0004f; // 0x914e54
 // 0x8997c0 target: ??__Eg_b0d044@@YAXXZ
 float g_b0d044 = g_914e54 * 10.0; // 0xb0d044
-extern float g_914e68;            // 0x914e68
+float g_914e68 = 0.0004f; // 0x914e68
 // 0x8997e0 target: ??__Eg_b0d048@@YAXXZ
 float g_b0d048 = g_914e68 * 10.0; // 0xb0d048
-extern float g_914e7c;            // 0x914e7c
+float g_914e7c = 0.0004f; // 0x914e7c
 // 0x899800 target: ??__Eg_b0d04c@@YAXXZ
 float g_b0d04c = g_914e7c * 10.0; // 0xb0d04c
-extern float g_915074;            // 0x915074
+float g_915074 = 0.0004f; // 0x915074
 // 0x899820 target: ??__Eg_b0d050@@YAXXZ
 float g_b0d050 = g_915074 * 10.0; // 0xb0d050
 

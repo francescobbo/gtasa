@@ -15,6 +15,7 @@
 #include <math.h>
 #include "Timer.h"
 #include "DataGlobalsC.h"
+void* gTex_cdb310; // 0xcdb310
 int Func_675820(void* veh, CPed* ped);                                                         // 0x675820 the ped's door
 CEventGroup* GetEventGlobalGroup();                                                            // 0x4b31c0
 bool BloodOn();                                                                                // 0x54d750

@@ -39,17 +39,17 @@ extern const char* gWindowTitle; // 0xca3dac
 extern int gScreenH;             // 0xca3db4 (height?)
 extern int gField_ca3db8;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
 extern int g_ca3dbc;             // 0xca3dbc quit flag
-extern int gField_ca3dc4;        // 0xca3dc4
-extern int gField_ca3dd0;        // 0xca3dd0
-extern int gField_ca3ddc;        // 0xca3ddc
-extern int gField_946604;        // 0x946604, cleared by the "-vms" command-line option
+int gField_ca3dc4; // 0xca3dc4
+int gField_ca3dd0; // 0xca3dd0
+int gField_ca3ddc; // 0xca3ddc
+int gField_946604 = 1; // 0x946604 , cleared by the "-vms" command-line option
 
 typedef int (*InputHandler)(int event, void* param);
-extern int gField_ca3dc8;          // 0xca3dc8: keyboard handler set
+int gField_ca3dc8; // 0xca3dc8 keyboard handler set
 extern InputHandler gField_ca3dcc; // 0xca3dcc: keyboard handler
-extern int gField_ca3dd4;          // 0xca3dd4: mouse handler set
+int gField_ca3dd4; // 0xca3dd4 mouse handler set
 extern InputHandler gField_ca3dd8; // 0xca3dd8: mouse handler
-extern int gField_ca3de0;          // 0xca3de0: pad handler set
+int gField_ca3de0; // 0xca3de0 pad handler set
 extern InputHandler gField_ca3de4; // 0xca3de4: pad handler
 
 
@@ -139,11 +139,11 @@ int Func_637460() {
     return Func_77b340();
 }
 
-extern float gVec_9465d0[3];                   // 0x9465d0 (see below)
-extern float gVec_9465dc[3];                   // 0x9465dc (see below)
+float gVec_9465d0[3] = {1.0f}; // 0x9465d0 (see below)
+float gVec_9465dc[3] = {0.0f, 1.0f}; // 0x9465dc (see below)
 char Func_779500();                            // 0x779500
 void Func_8376f0(char* path);                  // 0x8376f0
-extern float gVec_9465e8[3];                   // 0x9465e8
+float gVec_9465e8[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8
 extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
 extern const char s_r_8a3e08[];                // 0x8a3e08 ("r")
 
@@ -281,16 +281,16 @@ int Func_637b20(HWND hWnd) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9463c4; // 0x9463c4
+float g_9463c4 = 0.0004f; // 0x9463c4
 // 0x89be70 target: ??__Eg_ca3d9c@@YAXXZ
 float g_ca3d9c = g_9463c4 * 10.0; // 0xca3d9c
-extern float g_946614;            // 0x946614
+float g_946614 = 0.0004f; // 0x946614
 // 0x89be90 target: ??__Eg_ca3e00@@YAXXZ
 float g_ca3e00 = g_946614 * 10.0; // 0xca3e00
-extern float g_946628;            // 0x946628
+float g_946628 = 0.0004f; // 0x946628
 // 0x89bec0 target: ??__Eg_ca48fc@@YAXXZ
 float g_ca48fc = g_946628 * 10.0; // 0xca48fc
-extern float g_94663c;            // 0x94663c
+float g_94663c = 0.0004f; // 0x94663c
 // 0x89bee0 target: ??__Eg_ca4900@@YAXXZ
 float g_ca4900 = g_94663c * 10.0; // 0xca4900
 
@@ -302,9 +302,9 @@ extern InputHandler gField_ca3de4; // 0xca3de4
 // 0x89dd30 target: ??__FgListHead@@YAXXZ
 CPtrListDouble gListHead; // 0xca3e04 (src/unit_638000.cpp: the entities near the player, refreshed every 8 frames)
 
-extern unsigned int gGlobalDraft_946600; // 0x946600
+unsigned int gGlobalDraft_946600 = 0xffffffff; // 0x946600
 extern int gGlobalDraft_ca3dec; // 0xca3dec
-extern CViewPreset* gField_ca3de8;                                                    // 0xca3de8
+CViewPreset* gField_ca3de8; // 0xca3de8
 extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
 extern float gVec_9465dc[3];                                                         // 0x9465dc (rotation axis)
 

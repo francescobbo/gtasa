@@ -26,8 +26,8 @@
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
 void Func_6a45d0(CAnimBlendAssociation* anim, void* data); // 0x6a45d0 delete callback: clears the task's +0x1c (src/unit_6a45cf.cpp)
 extern float gTimeStep;                                    // 0xc0fd50
-extern float g_948de4;                                     // 0x948de4 (-0.05)
-extern int g_948de0;                                       // 0x948de0 (10)
+float g_948de4 = -0.05f; // 0x948de4 (-0.05)
+int g_948de0 = 10; // 0x948de0 (10)
 struct CEntity_6ac;
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
@@ -216,8 +216,8 @@ extern float g_948e08_6ac;                                // 0x948e08
 extern float g_948e10_6ac;                                // 0x948e10
 extern float g_948e14_6ac;                                // 0x948e14
 extern float g_948e18_6ac;                                // 0x948e18
-extern float g_949068_6ac;                                // 0x949068
-extern float g_94906c_6ac;                                // 0x94906c
+float g_949068_6ac = -0.05f; // 0x949068
+float g_94906c_6ac = 0.02f; // 0x94906c
 extern float g_ca66b4_6ac;                                // 0xca66b4
 CEventGroup* GetEventGlobalGroup();                       // 0x4b31c0
 CVector* DivideVector(CVector* out, CVector* in, float d); // 0x4102e0
@@ -884,6 +884,6 @@ secondaries:
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94907c; // 0x94907c
+float g_94907c = 0.0004f; // 0x94907c
 // 0x89c230 target: ??__Eg_ca6d5c@@YAXXZ
 float g_ca6d5c = g_94907c * 10.0; // 0xca6d5c

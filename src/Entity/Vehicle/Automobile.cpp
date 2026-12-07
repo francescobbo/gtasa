@@ -66,16 +66,17 @@
 #include "ColData.h"
 #include "PlayerInfo.h"
 #include "rw_api.h"
+unsigned char gCheat; // 0x9e0c74
 bool BloodOn();                // 0x54d750 (no this: a plain function returning true)
 bool GetIsOnScreenComplex();   // 0x54d7a0 (no this: reads the byte at 0xbffed8)
 extern char gCheat_9e0cb3; // 0x9e0cb3
 extern unsigned short d6c_93ff6c; // 0x93ff6c
-extern int g_ca8080;                         // 0xca8080
+int g_ca8080; // 0xca8080
 void Func_8464b0(int, int);                  // 0x8464b0
-extern char g_ca8078;                        // 0xca8078
+char g_ca8078; // 0xca8078
 
-extern float g_94b3a4;                                                                        // 0x94b3a4
-extern float g_94b3ec;                                                                        // 0x94b3ec
+float g_94b3a4 = 0.0002f; // 0x94b3a4
+float g_94b3ec = 0.00015f; // 0x94b3ec
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 
 extern void* gCAutomobileVtbl_8bc49c[]; // 0x8bc49c
@@ -85,17 +86,17 @@ void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
 
 // --- ProcessControl (0x6dfe40) and its callees ---
 extern float gTimeStep;                                          // 0xc0fd50
-extern char gCheat_9e0c8d;                                       // 0x9e0c8d
+char gCheat_9e0c8d; // 0x9e0c8d
 extern char gCheat_9e0c7a;                                       // 0x9e0c7a
 extern char bForceProcessControl;                                // 0xc100b6
 extern float g_ca8084;                                           // 0xca8084 (dynamically initialised at the end of this file)
-extern float g_94a538;                                           // 0x94a538
-extern float g_94a53c;                                           // 0x94a53c
-extern float g_94a540;                                           // 0x94a540
-extern float g_94b9d8;                                           // 0x94b9d8
-extern float g_94b9dc;                                           // 0x94b9dc
-extern float g_94b9e0;                                           // 0x94b9e0
-extern float g_94b9e4;                                           // 0x94b9e4
+float g_94a538 = 5.0f; // 0x94a538
+float g_94a53c = 0.985f; // 0x94a53c
+float g_94a540 = 4.0f; // 0x94a540
+float g_94b9d8 = 1.0f; // 0x94b9d8
+float g_94b9dc = 10.0f; // 0x94b9dc
+float g_94b9e0 = 0.95f; // 0x94b9e0
+float g_94b9e4 = 0.7f; // 0x94b9e4
 extern float g_d0d090;                                           // 0xd0d090
 extern float gVehVals[][10];                                     // 0xcb9248 (+0x28 per entry, indexed by the byte at vehicle +0x48b)
 extern unsigned char gActiveCam;                                 // 0xbfc4a1
@@ -117,7 +118,7 @@ extern char gUseCarAI[];                                         // 0x9f50c0 (in
 extern float g_c007c4;                                          // 0xc007c4
 extern float g_c007c8;                                          // 0xc007c8
 extern float g_d0d058;                                          // 0xd0d058
-extern float g_94a3f0;                                          // 0x94a3f0
+float g_94a3f0 = 0.08f; // 0x94a3f0
 extern float g_94b9ec;                                          // 0x94b9ec
 extern unsigned char gPlayerIndex;                              // 0xc100bc
 CVector* FindPlayerSpeed(int player);                           // 0x560d60
@@ -135,14 +136,14 @@ void MoveSimpleBike(CVehicle* v);                              // 0x438c50
 
 // --- slot 22 (0x6db560): collision with another entity ---
 extern CColPoint gWheelColPoints_6db[4];                                                                                        // 0xca8088 the suspension lines' col points
-extern float g_ca82a4;                                                                                                          // 0xca82a4
+float g_ca82a4; // 0xca82a4
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
-extern unsigned short g_94a3f4;                                                                                                 // 0x94a3f4 tow arm: fully up
-extern unsigned short g_94a3f8;                                                                                                 // 0x94a3f8 tow arm: lowest while towing
+unsigned short g_94a3f4 = 20000; // 0x94a3f4 tow arm: fully up
+unsigned short g_94a3f8 = 10000; // 0x94a3f8 tow arm: lowest while towing
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // --- effects ---
-extern CFxSystem* gFxSmoke;        // 0xb12600 (a particle system)
+CFxSystem* gFxSmoke; // 0xb12600 (a particle system)
 extern unsigned gCarColours[];     // 0xbc5bc0 (rgba by colour index)
 void* GetEventGlobalGroup();                                                                                                // 0x4b31c0
 int RandomRange(int lo, int hi);                                                                                            // 0x407320
@@ -155,15 +156,15 @@ float Func_578df0();                                                            
 float Func_578e00();                                                                                                              // 0x578e00
 CVector* DivideVector(CVector* out, CVector* v, float f);                                                                         // 0x4102e0 out = v / f
 // --- slot 70 (0x6de250): suspension springs ---
-extern float g_94a428;                                                       // 0x94a428
+float g_94a428 = 0.0025f; // 0x94a428
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 // --- slot 56 (0x6d5600): collision damage ---
 extern char gCheat_9e0c8c;                                                                              // 0x9e0c8c
-extern float g_94a408;                                                                                  // 0x94a408
-extern float g_94a40c;                                                                                  // 0x94a40c
-extern float g_94a410;                                                                                  // 0x94a410
-extern float g_94a4f0;                                                                                  // 0x94a4f0
-extern float g_94a4f4;                                                                                  // 0x94a4f4
+float g_94a408 = 0.3f; // 0x94a408
+float g_94a40c = 0.2f; // 0x94a40c
+float g_94a410 = 0.35f; // 0x94a410
+float g_94a4f0 = 0.1f; // 0x94a4f0
+float g_94a4f4 = 0.4f; // 0x94a4f4
 extern void* gCEventVehicleDamageCollisionVtbl_6d5[];                                                   // 0x8bc434
 bool ApplyBikeImpact(CAutomobile* v, float imp, int piece, CEntity* by, CVector* pos, CVector* normal); // 0x6e4170
 float Func_56f8c0();                                                                                    // 0x56f8c0
@@ -1706,7 +1707,7 @@ notBuilding:
     }
 }
 
-extern char g_9e0c88;   // 0x9e0c88
+char g_9e0c88; // 0x9e0c88
 extern float gTimeStep; // 0xc0fd50
 // 0x6d65d0
 void CAutomobile::Vfunc68() {
@@ -2041,7 +2042,7 @@ void CAutomobile::ProcessBuoyancy() {
 }
 
 // --- 0x6d7f30 / 0x6d84f0: doors and wheels of PreRender (0x6d8e40) ---
-extern float g_94a4f8; // 0x94a4f8
+float g_94a4f8 = 0.05f; // 0x94a4f8
 
 // a door (node a0, door a1): shut ones knocked open by a hard hit, open ones swung (the bonnet catches the
 // wind and may fly off: door 0 with +0x5c3 == 1 above 0.4 forward speed)
@@ -2156,8 +2157,8 @@ CPhysical* CAutomobile::DetachBonnet() {
 }
 
 extern char gCheat_9e0c7a;        // 0x9e0c7a
-extern float g_94a500;            // 0x94a500
-extern float g_94a4fc;            // 0x94a4fc
+float g_94a500 = 1.7f; // 0x94a500
+float g_94a4fc = 0.45f; // 0x94a4fc
 
 // a wheel frame (node a0: 2 / 5 the front, 3 / 4 / 6 / 7 the rear wheels, right / left): scaled to the wheel
 // size, spun (+0x828) and steered (+0x494, +0x498), placed at the suspension height (+0x838), cambered;
@@ -2374,14 +2375,14 @@ extern float g_c0f6e4;                                        // 0xc0f6e4
 extern float g_bfc538;                                        // 0xbfc538
 extern float g_d0d074;                                        // 0xd0d074
 extern short g_94a404;                                        // 0x94a404
-extern float g_94a3fc;                                        // 0x94a3fc
-extern float g_94a43c;                                        // 0x94a43c
-extern float g_94a400;                                        // 0x94a400
-extern float g_94a514;                                        // 0x94a514
-extern float g_94a518;                                        // 0x94a518
-extern int g_94a504[4];                                       // 0x94a504 frame nodes (0x238 / 0x1b2)
-extern int g_94a51c[3];                                       // 0x94a51c frame nodes (0x1a8)
-extern tB13060* g_b13060;                                     // 0xb13060
+float g_94a3fc = 0.4f; // 0x94a3fc
+float g_94a43c = 0.00555556f; // 0x94a43c
+float g_94a400 = 1.0f; // 0x94a400
+float g_94a514 = 0.95f; // 0x94a514
+float g_94a518 = 0.5235988f; // 0x94a518
+int g_94a504[4] = {20, 22, 21, 23}; // 0x94a504 frame nodes (0x238 / 0x1b2)
+int g_94a51c[3] = {21, 0, 22}; // 0x94a51c frame nodes (0x1a8)
+tB13060* g_b13060; // 0xb13060
 RwFrame* GetFrameById(void* clump, int id);                      // 0x4cf420 a clump's frame by id
 
 // 0x6d8e40
@@ -4658,7 +4659,7 @@ flagsDone:
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94a438; // 0x94a438
+float g_94a438 = 0.0004f; // 0x94a438
 // 0x89c580 target: ??__Eg_ca8084@@YAXXZ
 float g_ca8084 = g_94a438 * 10.0; // 0xca8084
 
@@ -4882,19 +4883,19 @@ bool CAutomobile::GetTowHitchPos(CVector* param_2, bool param_3, CVehicle*) {
 // Rough first drafts of 31 unstarted CAutomobile functions
 // ============================================================================
 
-extern float d6c_94a420;          // 0x94a420
-extern unsigned int d6c_94a424;   // 0x94a424
-extern float d6c_94a440;          // 0x94a440
-extern float d6c_94a444;          // 0x94a444
-extern float d6c_94a448;          // 0x94a448
-extern float d6c_94a45c;          // 0x94a45c
-extern float d6c_94a460;          // 0x94a460
-extern float d6c_94a470;          // 0x94a470
-extern float d6c_94a474;          // 0x94a474
-extern float d6c_94a478;          // 0x94a478
-extern float d6c_94a4b8;          // 0x94a4b8
-extern float d6c_94a530;          // 0x94a530
-extern float d6c_94a534;          // 0x94a534
+float d6c_94a420 = 0.03f; // 0x94a420
+unsigned int d6c_94a424 = 60; // 0x94a424
+float d6c_94a440; // 0x94a440
+float d6c_94a444; // 0x94a444
+float d6c_94a448 = 2.0f; // 0x94a448
+float d6c_94a45c = -1.394f; // 0x94a45c
+float d6c_94a460 = 2.296f; // 0x94a460
+float d6c_94a470; // 0x94a470
+float d6c_94a474 = 0.5f; // 0x94a474
+float d6c_94a478 = 0.2f; // 0x94a478
+float d6c_94a4b8 = 2.0f; // 0x94a4b8
+float d6c_94a530 = 0.9f; // 0x94a530
+float d6c_94a534 = 0.9f; // 0x94a534
 extern char d6c_95c4ce;           // 0x95c4ce
 extern int d6c_9e0be8;            // 0x9e0be8
 extern int d6c_9e0bec;            // 0x9e0bec
@@ -4903,9 +4904,9 @@ extern char d6c_c0fee4;           // 0xc0fee4
 extern unsigned int d6c_c101bc[]; // 0xc101bc (the first dword of each 400-byte player record)
 extern int d6c_c10210[];          // 0xc10210 (0x190 bytes per player)
 extern float d6c_c10218[];        // 0xc10218 (a float per slot, as DataGlobals.h)
-extern float d6c_ca829c;          // 0xca829c
-extern float d6c_ca82a0;          // 0xca82a0
-extern float d6c_ca82a8;          // 0xca82a8
+float d6c_ca829c; // 0xca829c
+float d6c_ca82a0; // 0xca82a0
+float d6c_ca82a8; // 0xca82a8
 extern char d6c_cb92d2;           // 0xcb92d2
 extern float d6c_bfc74c[];        // 0xbfc74c
 

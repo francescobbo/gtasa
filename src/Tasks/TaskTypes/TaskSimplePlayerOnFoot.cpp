@@ -51,8 +51,8 @@ bool Func_6c0940(CPed* ped);                                                    
 extern float g_bfc598;                                                            // 0xbfc598 camera orientation
 extern float gTimeStep;                                                           // 0xc0fd50 time step
 extern unsigned char gActiveCam;                                                  // 0xbfc4a1 the active camera
-extern int g_949288;                                          // 0x949288 the last idle anim
-extern int g_ca6d64;                                          // 0xca6d64 time of the last idle anim
+int g_949288 = -1; // 0x949288 the last idle anim
+int g_ca6d64; // 0xca6d64 time of the last idle anim
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
 void SetModelIsDeletable_40a060(int id);                             // 0x40a060
@@ -131,8 +131,8 @@ bool Func_6269c0(CEntity* e);                                        // 0x6269c0
 bool Func_54d790();                                                  // 0x54d790
 void ReportCrime(int a, CEntity* b, CEntity* c);                     // 0x541920
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
-extern char g_bfc468;                                                // 0xbfc468
-extern char g_949286;                                                // 0x949286
+char g_bfc468; // 0xbfc468
+char g_949286 = 1; // 0x949286
 extern unsigned char gActiveCam;                                     // 0xbfc4a1 the active camera
 extern float g_94d9b8;                                               // 0x94d9b8
 static inline CVector* PosOf_6b26(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }

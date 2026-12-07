@@ -15,6 +15,7 @@
 #include "Rect.h"
 #include "Box.h"
 #include "ControllerCameraDrafts.h"
+CQuadTreePool* gQuadTreePool; // 0xc019b0
 
 // Unit 0x567fe0-0x568ca0 (split from unit_56061a.cpp; start: medium objmap boundary): quad tree.
 

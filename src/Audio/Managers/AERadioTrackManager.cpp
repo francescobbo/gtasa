@@ -26,6 +26,12 @@
 #include "StaticObjects.h"
 #include "Timer.h"
 #include "Zone.h"
+float g_938dd8 = 0.0004f; // 0x938dd8
+float g_93b9d0 = 0.0004f; // 0x93b9d0
+unsigned char gDaysInMonth[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; // 0x93f66c
+unsigned short gUserTrackCount; // 0xbfaf4e
+float gCameraAverageSpeed; // 0xbfc56c
+unsigned char gCodePause; // 0xc0fd39
 
 // Radio manager and inline emissions; original object boundaries remain provisional.
 // The pad query at 0x4f3260 is emitted here but belongs to CPad.

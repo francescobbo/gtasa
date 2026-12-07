@@ -33,6 +33,7 @@
 #include "Matrix.h"
 #include "CullZones.h"
 #include "Timer.h"
+float gPlayerBicyclePreviousCrankAngle; // 0xbfb074
 // Vehicle audio entity and its emitted inline helpers.
 // Shared v3.0 layouts; original object ownership of inline helpers remains provisional.
 

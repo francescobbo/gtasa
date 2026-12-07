@@ -25,6 +25,7 @@
 #include "ColModel.h"
 #include "PedIntelligence.h"
 #include "C2dEffect.h"
+int g_ca3df4_638; // 0xca3df4
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
@@ -455,7 +456,7 @@ void Func_6391f0() {
     }
 }
 
-extern CPedSlots* gPedSlots_ca48f8; // 0xca48f8
+CPedSlots* gPedSlots_ca48f8; // 0xca48f8
 
 // 0x6397c0
 void CPedSlots::Remove(CPed* ped) {

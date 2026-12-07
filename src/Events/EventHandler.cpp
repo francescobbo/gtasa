@@ -44,7 +44,7 @@ static CVector* EntityPos_4cb(CPlaceable* p) {
 }
 // task ctors the responses call (thiscall on the new task's storage); classes in
 // tasks/TaskComplexClasses.h, abstract there
-extern float g_9484c8_4ca; // 0x9484c8
+float g_9484c8_4ca = 60.0f; // 0x9484c8
 extern float g_9484d0_4ca; // 0x9484d0
 extern float g_9484d4; // 0x9484d4
 extern int g_8ba790_4ca; // 0x8ba790
@@ -276,7 +276,7 @@ bool IsInPedGroup(CPed* p);                                                     
 CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 int RandomRange(int lo, int hi);                                                     // 0x407320
 extern float g_948e1c;                                                                 // 0x948e1c 1.4
-extern int g_9484d8_4c8;                                                               // 0x9484d8
+int g_9484d8_4c8 = 1; // 0x9484d8
 
 // response to a building collision (event 6, CEventBuildingCollision): walk round the object or
 // the building (round the target of tasks 1000/0x38b/0x2ce or the simplest task's), jump, climb

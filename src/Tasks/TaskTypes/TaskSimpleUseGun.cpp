@@ -190,10 +190,10 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 
 // Drafts (0x63dd30, 0x63df70, 0x63e8d0): structure from ./decomp and the asm, not matched yet.
 // Callee conventions are guessed from the call sites; the names are placeholders.
-extern float g_94673c;        // 0x94673c
-extern float g_946740;        // 0x946740
-extern unsigned int g_946744; // 0x946744 (raw bits, default 1.0f)
-extern unsigned int g_946748; // 0x946748 (raw bits)
+float g_94673c = 1.0f; // 0x94673c
+float g_946740 = 0.5773f; // 0x946740
+unsigned int g_946744 = 0x3f000000; // 0x946744 (raw bits, default 1.0f)
+unsigned int g_946748 = 250; // 0x946748 (raw bits)
 
 void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
 void* __fastcall GetTaskDuck(void* self, int, int a);                      // 0x61d440
@@ -476,7 +476,7 @@ void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned short gBranchDraft_946804; // 0x946804
+unsigned short gBranchDraft_946804 = 250; // 0x946804
 
 // 0x63e6f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.

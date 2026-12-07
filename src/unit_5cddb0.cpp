@@ -43,6 +43,16 @@
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+unsigned short g_93fe24 = 65535; // 0x93fe24
+unsigned short gModel_93ff5c = 65535; // 0x93ff5c
+unsigned short gModel_93ff64 = 65535; // 0x93ff64
+unsigned short gModel_93ff8c = 65535; // 0x93ff8c
+unsigned short gModel_93ff90 = 65535; // 0x93ff90
+unsigned short gModel_93ff94 = 65535; // 0x93ff94
+unsigned short gModel_93ff9c = 65535; // 0x93ff9c
+unsigned short gModel_93ffac = 65535; // 0x93ffac
+unsigned short gModel_93fff0 = 65535; // 0x93fff0
+unsigned short gModel_93fff4 = 65535; // 0x93fff4
 
 // Unit 0x5cddb0-0x5d4090 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): data file
 // loading (loading screen file, IDE/IPL sections, car mods / colours, cd directory, LoadLevel).
@@ -605,9 +615,9 @@ extern unsigned short gModelId_93ff74;               // 0x93ff74
 extern unsigned short gModelId_93ff78;               // 0x93ff78
 extern unsigned short gModelId_93ff98;               // 0x93ff98
 extern unsigned short g_93ffa0;                      // 0x93ffa0
-extern short gModelId_93ffa8;                        // 0x93ffa8
-extern short gModelId_93ffcc;                        // 0x93ffcc
-extern short gModelId_93ffd8;                        // 0x93ffd8
+short gModelId_93ffa8 = -1; // 0x93ffa8
+short gModelId_93ffcc = -1; // 0x93ffcc
+short gModelId_93ffd8 = -1; // 0x93ffd8
 extern unsigned short g_93ffe8;                      // 0x93ffe8
 // Object data (OBJECT.DAT, CObjectInfo), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
 void SetWorkDir(const char* dir);     // 0x548760
@@ -674,7 +684,7 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
 void ColAccelFinish_5cd550(void** ents, int n);                // 0x5cd550
 void WorldAdd(void* entity);                                   // 0x57c410
 extern float g_bfc538;                                         // 0xbfc538
-extern int gNumInstances;                                      // 0xc590f0
+int gNumInstances; // 0xc590f0
 extern void* gInstances[];                                     // 0xc590f8
 // links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
 // far / lod entities big buildings, shares col models with single-child lods, adds them to the world
@@ -1517,7 +1527,7 @@ void Load2dEffect_5d2050(const char* l) {
     PopCurrentTxd();
 }
 
-extern CDirectory* g_95c4c8;                               // 0x95c4c8: directory entries without a model
+CDirectory* g_95c4c8; // 0x95c4c8 directory entries without a model
 extern CStreamedScripts gStreamedScripts_abf4d0;           // 0xabf4d0
 extern unsigned gImgPositions_95c874[6];                   // 0x95c874: same declaration as Streaming.cpp
 extern unsigned g_95c850_5d2;                              // 0x95c850: size of GTA3.IMG (bytes, then sectors)
@@ -1732,7 +1742,7 @@ void LoadCarMods_5d0c70();                                          // 0x5d0c70:
 void LoadVehicleExtras();                                           // 0x4d2a60
 void LoadingScreenStep();                                           // 0x59d660
 void Func_5f1950();                                                 // 0x5f1950
-extern void* gVehicleTxd_bc5dc4;                                    // 0xbc5dc4
+void* gVehicleTxd_bc5dc4; // 0xbc5dc4
 extern RwTexture* g_bc5dc8;                                                // 0xbc5dc8
 extern RwTexture* g_bc5dcc;                                                // 0xbc5dcc
 extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
@@ -1741,26 +1751,26 @@ extern CIdList gLoadedVehicles;                   // 0x95c80c
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
 extern CStreamingInfo* gLoadedList; // 0x95c848
 extern CStreamingInfo* g_95c844;    // 0x95c844
-extern int g_95c788_5d3;           // 0x95c788
-extern int g_95c784_5d3;           // 0x95c784
+int g_95c788_5d3; // 0x95c788
+int g_95c784_5d3; // 0x95c784
 extern char gIplLoadingDisabled;   // 0x95c796
 extern int gChannelError;          // 0x95c780
 extern char gLoadingBigModel;      // 0x95c4cc
 extern char g_95c4cd_40c6;         // 0x95c4cd
 extern char g_95c4ce_40c6;         // 0x95c4ce
 extern char g_95c4cf;              // 0x95c4cf
-extern int g_95c6d0_5d3;           // 0x95c6d0
-extern int g_95c768_5d3;           // 0x95c768
+int g_95c6d0_5d3; // 0x95c6d0
+int g_95c768_5d3; // 0x95c768
 extern int gNumPedModels;          // 0x95c79c
 extern int gPedModelSlots[8];      // 0x95c7e8
 extern int gGroupCursor[18];       // 0x95c7a0
 extern int g_95c808;               // 0x95c808
 extern short gGangPedsLoaded;      // 0x95c798
-extern int g_95c790_5d3;           // 0x95c790
+int g_95c790_5d3; // 0x95c790
 extern int gNumPriorityRequests;   // 0x95c78c
-extern char* g_95c894_5d3;         // 0x95c894
+char* g_95c894_5d3; // 0x95c894
 extern int g_914078;               // 0x914078
-extern int g_9dd094_5d3;           // 0x9dd094
+int g_9dd094_5d3; // 0x9dd094
 extern CLinkList<CEntity*> gRwObjectList;             // 0x9dd0b8
 void LoadCdDirectory_5d2be0();                        // 0x5d2be0
 CEntity* LoadObjectInstance(const char* line);                       // 0x548620: inst line -> entity
@@ -2066,10 +2076,10 @@ void LoadLevel_5d3d30(const char* file) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_943c1c; // 0x943c1c
+float g_943c1c = 0.0004f; // 0x943c1c
 // 0x89b7e0 target: ??__Eg_c510e8@@YAXXZ
 float g_c510e8 = g_943c1c * 10.0; // 0xc510e8
-extern float g_943c30;            // 0x943c30
+float g_943c30 = 0.0004f; // 0x943c30
 // 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
 float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
 

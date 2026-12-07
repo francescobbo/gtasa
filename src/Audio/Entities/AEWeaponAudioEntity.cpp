@@ -14,6 +14,10 @@
 #include <math.h>
 #include "Timer.h"
 #include "Zone.h"
+float g_93c614[2] = {1.08f, 1.0f}; // 0x93c614
+float g_93c628 = 0.0004f; // 0x93c628
+float g_93c6ac = 0.0004f; // 0x93c6ac
+float g_93c98c = 0.0004f; // 0x93c98c
 // 0x50e9c0
 // called from CAEPedWeaponAudioEntity::Initialise 0x4f1d20; requests sound bank 0x8f into slot 5
 void CAEWeaponAudioEntity::Initialise() {

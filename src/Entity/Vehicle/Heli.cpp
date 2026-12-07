@@ -28,23 +28,24 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "PlayerPed.h"
-extern int g_cb9040;   // 0xcb9040
-extern float g_cb9054; // 0xcb9054
-extern float g_cb9058; // 0xcb9058
-extern float g_cb905c; // 0xcb905c
-extern float g_cb9060; // 0xcb9060
-extern float g_cb9064; // 0xcb9064
-extern float g_cb9068; // 0xcb9068
-extern float g_cb906c; // 0xcb906c
-extern float g_cb909c; // 0xcb909c
-extern float g_cb90a0; // 0xcb90a0
-extern float g_cb90a4; // 0xcb90a4
-extern float g_cb90a8; // 0xcb90a8
-extern float g_cb90ac; // 0xcb90ac
-extern float g_cb90b0; // 0xcb90b0
-extern float g_cb90b4; // 0xcb90b4
-extern float g_cb90b8; // 0xcb90b8
-extern char g_94b360;  // 0x94b360
+int d6c_cb92d4; // 0xcb92d4
+int g_cb9040; // 0xcb9040
+float g_cb9054; // 0xcb9054
+float g_cb9058; // 0xcb9058
+float g_cb905c; // 0xcb905c
+float g_cb9060; // 0xcb9060
+float g_cb9064; // 0xcb9064
+float g_cb9068; // 0xcb9068
+float g_cb906c; // 0xcb906c
+float g_cb909c; // 0xcb909c
+float g_cb90a0; // 0xcb90a0
+float g_cb90a4; // 0xcb90a4
+float g_cb90a8; // 0xcb90a8
+float g_cb90ac; // 0xcb90ac
+float g_cb90b0; // 0xcb90b0
+float g_cb90b4; // 0xcb90b4
+float g_cb90b8; // 0xcb90b8
+char g_94b360 = 1; // 0x94b360
 
 void* FindRenderableComponentAtomic(void* a, void* b); // 0x6ce120 (callback for 0x825a10)
 // 0x6f8bd0
@@ -175,7 +176,7 @@ void Func_6f9120(char a0) { g_94b360 = a0; }
 extern float g_94b354; // 0x94b354
 // 0x89c710 target: ??__Eg_caca0c@@YAXXZ
 float g_caca0c = g_94b354 * 10.0; // 0xcaca0c
-extern float g_94b374;            // 0x94b374
+float g_94b374 = 0.0004f; // 0x94b374
 // 0x89c770 target: ??__Eg_cb904c@@YAXXZ
 float g_cb904c = g_94b374 * 10.0; // 0xcb904c
 
@@ -585,7 +586,7 @@ LAB_6f9b1d:
 }
 
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
-extern float g_94b39c;                        // 0x94b39c
+float g_94b39c = 1.66f; // 0x94b39c
 // Callees of 0x6f9d40 and 0x6fa220 / 0x6fad60 (draft signatures from the Ghidra call sites).
 char GetIsTimeInRange(int a, int b);                                                                                                // 0x53aff0
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                                                // 0x74b5d0

@@ -60,26 +60,32 @@
 #include "Pools.h"
 #include "StencilShadowObject.h"
 #include "rw_api.h"
+struct CStencilShadowObject* gRecUsed_d0bba4; // 0xd0bba4
+float g_d0cffc; // 0xd0cffc
+unsigned char gLightningFlash; // 0xd0d001
+int g_d0d014; // 0xd0d014
+int g_d13770; // 0xd13770
+int gUnderWaterFlags_75d; // 0xd13774
 
 // Unit 0x7587d0-0x760c90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): script sounds, cull /
 // attribute / mirror zones and more; likely several objects.
-extern short g_d0d068;         // 0xd0d068
-extern float gInterp;          // 0xd0d05c
-extern float g_d0d074;         // 0xd0d074
-extern float g_d0d044;         // 0xd0d044
-extern float g_d0d084;         // 0xd0d084
+short g_d0d068; // 0xd0d068
+float gInterp; // 0xd0d05c
+float g_d0d074; // 0xd0d074
+float g_d0d044; // 0xd0d044
+float g_d0d084; // 0xd0d084
 extern short gWeatherRegion;   // 0xd0d064
-extern int gWeatherCycleIndex; // 0xd0d060
-extern int gNumRainStreaks;    // 0xd0d004
-extern int g_d0d00c;           // 0xd0d00c
-extern int g_d0d008;           // 0xd0d008
-extern int g_94d56c;           // 0x94d56c
+int gWeatherCycleIndex; // 0xd0d060
+int gNumRainStreaks; // 0xd0d004
+int g_d0d00c; // 0xd0d00c
+int g_d0d008; // 0xd0d008
+int g_94d56c = 800; // 0x94d56c
 extern short g_d0d068;         // 0xd0d068
 
 extern CWaterCannon gScriptSounds_d0c498[3]; // 0xd0c498
-extern int gSoundIdx_d0c470[9];             // 0xd0c470
+int gSoundIdx_d0c470[9]; // 0xd0c470
 void Rw_82e580(int a);                      // 0x82e580 (RenderWare)
-extern CStencilShadowObject* gFreeRecs_d0bba0; // 0xd0bba0
+CStencilShadowObject* gFreeRecs_d0bba0; // 0xd0bba0
 void Func_75a4c0(char kind);      // 0x75a4c0
 
 // 0x75a5f0
@@ -149,9 +155,9 @@ __declspec(noinline) static void ToggleEdge_758860(short* edges, unsigned short*
 
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
 extern CVector gDir;                                                // 0x94d4c8 (shadow light direction, 0x759800)
-extern short* gShadowEdges_d0bba8;                                  // 0xd0bba8
-extern CVector* gShadowLocal_d0bbac;                                // 0xd0bbac
-extern CVector* gShadowWorld_d0bbb0;                                // 0xd0bbb0
+short* gShadowEdges_d0bba8; // 0xd0bba8
+CVector* gShadowLocal_d0bbac; // 0xd0bbac
+CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
 // the shadow volume of the record's entity (`vehicle`: bikes use their lean matrix) as triangles
 // into rec->data: lit triangles (and their silhouette edges, by toggling) at the mesh, the others
 // pushed len along the light; then each silhouette edge as a quad
@@ -733,8 +739,8 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     return true;
 }
 
-extern unsigned char gShadowFrame_d0c2b9;   // 0xd0c2b9
-extern unsigned char gShadowObjTurn_d0c2b8; // 0xd0c2b8
+unsigned char gShadowFrame_d0c2b9; // 0xd0c2b9
+unsigned char gShadowObjTurn_d0c2b8; // 0xd0c2b8
 // stencil shadows for this frame (fx quality >= 1, 32-bit frame buffer): records refreshed (fully
 // every 8th frame), vehicle volumes every frame, object volumes a quarter per frame
 // 0x75ad60
@@ -1121,11 +1127,11 @@ void ForceWeatherNow(short t) {
 // 0x75cb70
 void Func_75cb70() { g_d0d068 = -1; }
 
-extern signed char gWeatherCycle0_94d570[0x40]; // 0x94d570 (region 0 and any other)
-extern signed char gWeatherCycle1_94d5b0[0x40]; // 0x94d5b0
-extern signed char gWeatherCycle2_94d5f0[0x40]; // 0x94d5f0
-extern signed char gWeatherCycle3_94d630[0x40]; // 0x94d630
-extern signed char gWeatherCycle4_94d670[0x40]; // 0x94d670
+signed char gWeatherCycle0_94d570[0x40] = {13, 13, 13, 13, 13, 13, 13, 13, 14, 15, 9, 9, 15, 14, 13, 14, 14, 13, 13, 13, 13, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 15, 9, 9, 15, 16, 16, 16, 16, 15, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13}; // 0x94d570 (region 0 and any other)
+signed char gWeatherCycle1_94d5b0[0x40] = {2, 2, 0, 0, 0, 2, 2, 2, 3, 0, 3, 2, 0, 0, 3, 3, 3, 4, 4, 0, 0, 1, 1, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 0, 0, 16, 0, 4, 1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2}; // 0x94d5b0
+signed char gWeatherCycle2_94d5f0[0x40] = {5, 5, 5, 5, 5, 7, 7, 9, 9, 7, 5, 5, 5, 5, 5, 7, 7, 7, 8, 8, 7, 7, 5, 5, 5, 5, 6, 6, 5, 7, 9, 9, 7, 5, 5, 7, 5, 5, 6, 6, 5, 5, 5, 7, 7, 8, 8, 7, 7, 9, 9, 5, 5, 6, 6, 6, 5, 5, 6, 7, 7, 6, 6, 5}; // 0x94d5f0
+signed char gWeatherCycle3_94d630[0x40] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 11, 11, 11, 11, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 12, 12, 10, 12, 10, 10}; // 0x94d630
+signed char gWeatherCycle4_94d670[0x40] = {17, 17, 17, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17}; // 0x94d670
 // the weather cycle of the current region (0xd0d064)
 // 0x75cb80
 signed char* Func_75cb80() {
@@ -1170,27 +1176,27 @@ extern char g_ce94eb;                                                           
 extern short g_d0d068;                                                                                 // 0xd0d068
 extern int gWeatherCycleIndex;                                                                         // 0xd0d060
 extern float gInterp;                                                                                  // 0xd0d05c
-extern unsigned char gLightningBurst_d0d002;                                                           // 0xd0d002
-extern unsigned gLightningStartTime_d0d010;                                                            // 0xd0d010
-extern unsigned gLightningFlashLength;                                                                 // 0xd0d018 (int view)
-extern unsigned gLightningStartFrame_d0d01c;                                                           // 0xd0d01c
+unsigned char gLightningBurst_d0d002; // 0xd0d002
+unsigned gLightningStartTime_d0d010; // 0xd0d010
+unsigned gLightningFlashLength; // 0xd0d018 (int view)
+unsigned gLightningStartFrame_d0d01c; // 0xd0d01c
 extern float g_d0cffc, g_d0d020, g_d0d028, g_d0d02c, g_d0d030, g_d0d034, g_d0d038, g_d0d03c, g_d0d040; // see below
 extern float g_d0d044, g_d0d048, g_d0d04c, g_d0d050, g_d0d054, g_d0d058, g_d0d074, gUnderWaterness, g_d0d084;
 extern float g_d0d088, g_d0d0c8, g_d0d0fc, g_d0d100;
 extern char g_d0d0f8;
-extern int g_d0d078; // 0xd0d078
+int g_d0d078; // 0xd0d078
 extern int g_94d56c; // 0x94d56c
 extern float gWindPerType_94d510[];                // 0x94d510
-extern float gWindTable_94d7b0[16];                // 0x94d7b0
-extern float gWindScaleTable_94d770[16];           // 0x94d770
-extern int gSandHourFrom_94d204;                   // 0x94d204
-extern int gSandHourTo_94d208;                     // 0x94d208
-extern float gSandIn_94d20c;                       // 0x94d20c
-extern float gSandOut_94d210;                      // 0x94d210
-extern unsigned gLastMinute_94d7f0;                // 0x94d7f0
-extern int gHeat_c0f740;                           // 0xc0f740
+float gWindTable_94d7b0[16] = {0.5f, -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f, -0.9f, -0.5f, 0.7f, 0.7f, 0.3f, 0.7f, 0.0f, -0.5f}; // 0x94d7b0
+float gWindScaleTable_94d770[16] = {1.0f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 1.0f, 1.0f, 1.0f, 0.8f, 0.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f}; // 0x94d770
+int gSandHourFrom_94d204 = 10; // 0x94d204
+int gSandHourTo_94d208 = 19; // 0x94d208
+float gSandIn_94d20c = 0.05f; // 0x94d20c
+float gSandOut_94d210 = 0.5f; // 0x94d210
+unsigned gLastMinute_94d7f0 = 0xffffffff; // 0x94d7f0
+int gHeat_c0f740; // 0xc0f740
 extern float gWindSpeeds_c0fc60[][3];              // 0xc0fc60
-extern unsigned g_d0d0f4;                          // 0xd0d0f4 (static guards)
+unsigned g_d0d0f4; // 0xd0d0f4 (static guards)
 extern CVector gStaticA_d0d0e8;                    // 0xd0d0e8
 extern CVector gStaticB_d0d0dc;                    // 0xd0d0dc
 extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
@@ -1252,8 +1258,8 @@ float RandomFloat(float lo, float hi); // 0x41cc40
 bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hit, bool b, bool v, bool pd,
                          bool o, bool d, bool a9, int* a10); // 0x5807f0
 extern float g_bfc598;                                       // 0xbfc598
-extern float gWindScale_94d76c;                              // 0x94d76c
-extern CFxSystem* gFxRain_b125fc;                            // 0xb125fc
+float gWindScale_94d76c = 1.0f; // 0x94d76c
+CFxSystem* gFxRain_b125fc; // 0xb125fc
 // rain splashes and lightning around the camera when it rains outdoors (state part; the particle
 // part is not written yet)
 // 0x75d000
@@ -1359,11 +1365,11 @@ void Func_75d000() {
 
 extern int g_c0d060;                   // 0xc0d060
 extern int gNumRainStreaks;            // 0xd0d004
-extern int* gStreakX_d0d0d8;           // 0xd0d0d8
-extern int* gStreakY_d0d0d4;           // 0xd0d0d4
-extern int* gStreakZ_d0d0d0;           // 0xd0d0d0
-extern unsigned char* gStreakA_d0d0cc; // 0xd0d0cc
-extern float g_bfcdd4;                 // 0xbfcdd4
+int* gStreakX_d0d0d8; // 0xd0d0d8
+int* gStreakY_d0d0d4; // 0xd0d0d4
+int* gStreakZ_d0d0d0; // 0xd0d0d0
+unsigned char* gStreakA_d0d0cc; // 0xd0d0cc
+float g_bfcdd4; // 0xbfcdd4
 void* operator_new(unsigned n);        // 0x852ef2 (allocation)
 int RandomRange(int lo, int hi);       // 0x407320
 static inline float Rnd_75d() { return (float)(rand() / 32767.0); }
@@ -1824,7 +1830,7 @@ heatDone:
     gWeatherAudio_94d6c8.Func_510a00();
 }
 
-extern int g_d0d108;                          // 0xd0d108
+int g_d0d108; // 0xd0d108
 // the push of the type-1 wind sources (within 40 vertically of z + 15, 50 around; fading from 20)
 // added to *dx / *dy with a little noise; false when none applies
 // 0x75efd0
@@ -1868,9 +1874,9 @@ bool Func_75efd0(CVector pos, float* dx, float* dy) {
 // passed to cb(x, y); cells queued in 0xd0d250/0xd0d260 that the scan did not reach are passed at
 // the end. Gift-wrapping hull (at most 5 points), then a scan between the left and right edges.
 float GetATanOfXY(float x, float y); // 0x54cbd0
-extern int gExtraCellsY_d0d250[4];   // 0xd0d250
-extern int gExtraCellsX_d0d260[4];   // 0xd0d260
-extern int gNumExtraCells_d0d270;    // 0xd0d270
+int gExtraCellsY_d0d250[4]; // 0xd0d250
+int gExtraCellsX_d0d260[4]; // 0xd0d260
+int gNumExtraCells_d0d270; // 0xd0d270
 static inline int Fl_75f(float v) { return (int)floorf(v); }
 // 0x75f180
 void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
@@ -2078,7 +2084,7 @@ void Func_75fd80(float x0, float x1, float y0, float y1) {
         }
 }
 
-extern int gNumCullZones; // 0xd13780
+int gNumCullZones; // 0xd13780
 // 0x75fe80
 void Func_75fe80() {
     gNumCullZones = 0;
@@ -2092,9 +2098,9 @@ void Func_75fe80() {
 extern CCullZone gCullZones_d0dc08[];     // 0xd0dc08
 extern int gNumCullZones;                     // 0xd13780
 extern CCullZone gAttribZones_d0d938[];   // 0xd0d938
-extern int gNumAttribZones_d13778;            // 0xd13778
+int gNumAttribZones_d13778; // 0xd13778
 extern CCullZoneReflection gMirrorZones_d0d278[]; // 0xd0d278
-extern int gNumMirrorZones_d1377c;            // 0xd1377c
+int gNumMirrorZones_d1377c; // 0xd1377c
 // 0x75ff20 target: ?Func_75ff20@CCullZone@@QAEXPAUCVector@@0@Z
 void CCullZone::Func_75ff20(CVector* lo, CVector* hi) {
     float* out0 = &lo->x;
@@ -2269,7 +2275,7 @@ bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, flo
     return v >= 0.0f;
 }
 int Func_760130(CVector p);                         // 0x760130 the cull-zone attribute bits at p
-extern char g_d13785;                               // 0xd13785
+char g_d13785; // 0xd13785
 // every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
 // 0x7609e0
 void Func_7609e0() {
@@ -2305,13 +2311,13 @@ void AddCullZone(const CVector* c, float ax, float ay, float zb, float bx, float
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94d4c0; // 0x94d4c0
+float g_94d4c0 = 0.0004f; // 0x94d4c0
 // 0x89ce20 target: ??__Eg_d0bbb4@@YAXXZ
 float g_d0bbb4 = g_94d4c0 * 10.0; // 0xd0bbb4
-extern float g_94d508;            // 0x94d508
+float g_94d508 = 0.0004f; // 0x94d508
 // 0x89ce70 target: ??__Eg_d0c494@@YAXXZ
 float g_d0c494 = g_94d508 * 10.0; // 0xd0c494
-extern float g_94d6bc;            // 0x94d6bc
+float g_94d6bc = 0.0004f; // 0x94d6bc
 // 0x89cec0 target: ??__Eg_d0d094@@YAXXZ
 float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
 

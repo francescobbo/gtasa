@@ -91,6 +91,10 @@
 #include "PtrListDouble.h"
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
+char g_c33994; // 0xc33994
+void* gWorld; // 0xca3da4
+RwCamera* gRwCamera; // 0xca3da8
+char g_ccef34; // 0xccef34
 
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 class CEntity;
@@ -175,11 +179,11 @@ bool Func_779d00();                       // 0x779d00: current video mode is exc
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/unit_77ab10.cpp)
 
 // 0x134-byte records (CPad), two of them at 0xc007e8, cleared by 0x552b60 (every byte but padding).
-extern char g_c007a0;          // 0xc007a0
-extern char gField_c007a1;     // 0xc007a1
+char g_c007a0; // 0xc007a0
+char gField_c007a1; // 0xc007a1
 
 extern char gCurrentDir[128];   // 0xbfedc0: _getcwd + "\\"
-extern char gWorkDir[128];      // 0xbfed40: gCurrentDir + subdirectory, chdir'ed to
+char gWorkDir[128]; // 0xbfed40 gCurrentDir + subdirectory, chdir'ed to
 void Func_7785f0();             // 0x7785f0 (empty)
 void Func_406c40(int channels); // 0x406c40 (unit_40418d.cpp): file/stream setup
 void Func_552b60();             // 0x552b60
@@ -195,7 +199,7 @@ void CameraSize(void* p, void* rect, float f, float aspect); // 0x763d50
 int InstallInputHandlers();                               // 0x7780e0 (platform/unit_70a21d.cpp)
 int Func_637460();                                        // 0x637460 (unit_627771.cpp): settings defaults
 
-extern float gFov;      // 0x94cc04, an angle in degrees (times pi/360, then tan)
+float gFov = 45.0f; // 0x94cc04 , an angle in degrees (times pi/360, then tan)
 
 extern CColPool* gColPool;                 // 0x9e055c
 unsigned HashKeyUpper(const char* s);                                            // 0x54d090
@@ -721,9 +725,9 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
                     float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 extern float gCamHeading_54a2;                                                  // 0xbfc458
-extern unsigned char g_93f814_54a;                                              // 0x93f814
-extern unsigned char g_93f815_54a;                                              // 0x93f815
-extern unsigned char g_93f816_54a;                                              // 0x93f816
+unsigned char g_93f814_54a = 64; // 0x93f814
+unsigned char g_93f815_54a = 50; // 0x93f815
+unsigned char g_93f816_54a = 32; // 0x93f816
 static inline float RandRange_54a(float lo, float hi) {
     float r = (float)(rand() / 32767.0);
     return (hi - lo) * r + lo;
@@ -973,8 +977,8 @@ void Func_54b990() {
 
 extern unsigned gCrcTable[256]; // 0x93f8c0: CRC-32 table
 
-extern char g_c33a1d; // 0xc33a1d
-extern char g_c3396b; // 0xc3396b
+char g_c33a1d; // 0xc33a1d
+char g_c3396b; // 0xc3396b
 
 // Sets 0xc3396b unless 0xc33a1d or 0xc33994 (called from the window procedure).
 // 0x54b9c0
@@ -1049,7 +1053,7 @@ void Func_75c8c0();                             // 0x75c8c0
 void Func_57adb0();                             // 0x57adb0
 void UpdateReplay();                             // 0x464da0
 void Func_581770();                             // 0x581770
-extern char gFlag_c0fd7d;                       // 0xc0fd7d
+char gFlag_c0fd7d; // 0xc0fd7d
 void Update_4256d0();                           // 0x4256d0
 void UpdateGarages_450010();                      // 0x450010
 void UpdateEntryExits();                             // 0x443960
@@ -1212,8 +1216,8 @@ void Func_54c2f0(int unused, bool flush) {
 }
 
 extern char g_bfe9b0[];    // 0xbfe9b0
-extern float g_93f8b4_54c; // 0x93f8b4
-extern float g_93f8b8_54c; // 0x93f8b8
+float g_93f8b4_54c = 1.0f; // 0x93f8b4
+float g_93f8b8_54c = 1.0f; // 0x93f8b8
 extern int g_9141a8;       // 0x9141a8
 extern int g_945cb8;       // 0x945cb8
 // x clamped to [-25, 25], then wrapped into [-pi, pi)
@@ -1360,9 +1364,9 @@ unsigned HashKeyUpper(const char* s) {
 
 // Three flags set together by 0x54d6a0..0x54d700 (0x77a670 picks one from the system languages:
 // German -> 0x54d700, French -> 0x54d6e0).
-extern char gFlag_bffed8; // 0xbffed8
-extern char gFlag_bffed9; // 0xbffed9
-extern char gFlag_bffeda; // 0xbffeda
+char gFlag_bffed8; // 0xbffed8
+char gFlag_bffed9; // 0xbffed9
+char gFlag_bffeda; // 0xbffeda
 
 extern unsigned gCrcTable[256]; // 0x93f8c0 crc table
 // the key extended by the characters of s
@@ -1523,7 +1527,7 @@ void Func_54d700() {
 bool Func_54d720() { return gFlag_bffed9 ? true : false; }
 
 IDirect3DDevice9* Func_82e5a0(); // 0x82e5a0
-extern bool gGammaSaved;         // 0xd1dc29
+bool gGammaSaved; // 0xd1dc29
 extern D3DGAMMARAMP gSavedGamma; // 0xd19028
 void Func_637440();              // 0x637440
 
@@ -1626,7 +1630,7 @@ bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
 void Func_7612a0();         // 0x7612a0
 extern CMatrix gViewMatrix; // 0xbfce4c
 void RenderSkyBackdrop();   // 0x72c930
-extern char g_bfff40[8];    // 0xbfff40 the clear colour, then a second colour at +4
+char g_bfff40[8]; // 0xbfff40 the clear colour, then a second colour at +4
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
 // 0x54db10
 bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, short) {
@@ -1709,19 +1713,19 @@ void Func_637290(RwCamera* cam);                           // 0x637290: show ras
 extern char g_c3396b;                                  // 0xc3396b
 extern int g_ca3dbc;                                   // 0xca3dbc
 extern float g_ccef30;                                 // 0xccef30: aspect ratio
-extern char g_ccef35;                                  // 0xccef35 (fade colour g)
-extern char g_ccef36;                                  // 0xccef36 (fade colour b)
+char g_ccef35; // 0xccef35 (fade colour g)
+char g_ccef36; // 0xccef36 (fade colour b)
 extern char g_cceee0;                                  // 0xcceee0
 
 extern char g_ca3c74_54e;                                        // 0xca3c74
 extern char g_ca3c75_54e;                                        // 0xca3c75
-extern unsigned g_ca3c78_54e;                                    // 0xca3c78
-extern unsigned g_946378_54e;                                    // 0x946378: 1750
-extern char g_bfc49d_54e;                                        // 0xbfc49d
+unsigned g_ca3c78_54e; // 0xca3c78
+unsigned g_946378_54e = 1750; // 0x946378 1750
+char g_bfc49d_54e; // 0xbfc49d
 extern int gScreenH;                                             // 0xca3db4
-extern short g_bfff20_54e;                                       // 0xbfff20
+short g_bfff20_54e; // 0xbfff20
 extern char g_c33998_54e;                                        // 0xc33998: load a saved game
-extern char g_c33995;                                            // 0xc33995
+char g_c33995; // 0xc33995
 extern CAudioEngine gAudio_93c998_54e9;                          // 0x93c998
 void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00
 void LoadingScreenStep();                                        // 0x59d660
@@ -1753,8 +1757,8 @@ void RenderSunReflection();                         // 0x7305b0
 void RenderStencilShadows();                        // 0x75a140
 extern int gMirrorsOn;                              // 0xce9500
 extern char gRenderingMirror;                       // 0xce9504
-extern float g_93fd70_54e;                          // 0x93fd70
-extern float g_93fd74_54e;                          // 0x93fd74
+float g_93fd70_54e = 5.9604645e-8f; // 0x93fd70
+float g_93fd74_54e = 2.0f; // 0x93fd74
 extern unsigned char gActiveCam;                    // 0xbfc4a1
 // the 3d scene: the world, then (with the near plane pulled in) the effects drawn close up
 // 0x54e2b0
@@ -2038,8 +2042,8 @@ void Func_54eaf0() {
     Func_637290(gRwCamera);
 }
 
-extern unsigned g_bfff48_54ec;        // 0xbfff48 last frame time
-extern unsigned g_93fd78_54ec;        // 0x93fd78 minimum frame time
+unsigned g_bfff48_54ec; // 0xbfff48 last frame time
+unsigned g_93fd78_54ec = 10; // 0x93fd78 minimum frame time
 extern int gNumPointLights;           // 0xcda008
 void Func_54bc50();                   // 0x54bc50
 void SetLightsFromTimeCycle(void* a); // 0x762380 (lights from the time cycle; the argument is unused)
@@ -2048,8 +2052,8 @@ void Func_56b890();                      // 0x56b890 (the game-world update)
 void Func_569980();                      // 0x569980
 void Func_57c620();                      // 0x57c620
 void RenderMirror();                     // 0x7538c0
-extern unsigned short gSkyTop_c0f6c4[3]; // 0xc0f6c4 (rgb)
-extern unsigned short gSkyBot[3];        // 0xc0f6ca (rgb)
+unsigned short gSkyTop_c0f6c4[3]; // 0xc0f6c4 (rgb)
+unsigned short gSkyBot[3]; // 0xc0f6ca (rgb)
 
 // 0x54d8d0
 void Func_54d8d0(unsigned short red) { gSkyBot[0] = red; }
@@ -2077,7 +2081,7 @@ template void CLinkList<CPed*>::RemoveAll();
 void Func_54e510();                       // 0x54e510
 void Func_54e5d0();                       // 0x54e5d0
 extern unsigned int g_bfc4d8_54ec;        // 0xbfc4d8
-extern float g_bfc58c_54ec;               // 0xbfc58c
+float g_bfc58c_54ec; // 0xbfc58c
 // Game frame (dispatcher event 0x1a): frame limiter, timers and updates; with arg, the world update
 // and render (or the menu frame while the front end or a save load is up), then the 2d layers.
 // 0x54ecc0
@@ -2322,7 +2326,7 @@ CMouseControllerState CMouseSettings::Func_54fd90() {
     return r;
 }
 
-extern IDirectInputDevice8A* gMouseDevice_d18b04; // 0xd18b04 (= window state +0x1c)
+IDirectInputDevice8A* gMouseDevice_d18b04; // 0xd18b04 (= window state +0x1c)
 HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
 // reads the mouse into 0xc007a4 and shifts the current/old states; +0x120: time of last mouse input
 // 0x54fe60
@@ -2489,10 +2493,10 @@ short CPad::Func_550650() {
     }
 }
 
-extern short g_c00a80;             // 0xc00a80
-extern short g_c00a84;             // 0xc00a84
-extern short g_c00a88;             // 0xc00a88
-extern short g_c00a8c;             // 0xc00a8c
+short g_c00a80; // 0xc00a80
+short g_c00a84; // 0xc00a84
+short g_c00a88; // 0xc00a88
+short g_c00a8c; // 0xc00a8c
 // pad state words: new state +0x0, old +0x30 (shorts), mode +0x10a, disabled +0x10e
 // 0x550700
 short CPad::Func_550700() {
@@ -3051,7 +3055,7 @@ bool CPad::Func_551c10() {
 // Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
 // +0x10e and +0x119..+0x11f (only with a); also the three keyboard states and 7-byte groups.
 // Behaviourally equal, not matched.
-extern int g_c00a98_551; // 0xc00a98 a counter
+int g_c00a98_551; // 0xc00a98 a counter
 // 0x551d80
 void Func_551d80() { g_c00a98_551++; }
 
@@ -3328,22 +3332,22 @@ void CEntryInfoNode::InsertAtHead(CEntryInfoNode** head) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_93f80c; // 0x93f80c
+float g_93f80c = 0.0004f; // 0x93f80c
 // 0x89aaf0 target: ??__Eg_bfed38@@YAXXZ
 float g_bfed38 = g_93f80c * 10.0; // 0xbfed38
-extern float g_93f824;            // 0x93f824
+float g_93f824 = 0.0004f; // 0x93f824
 // 0x89ab10 target: ??__Eg_bff248@@YAXXZ
 float g_bff248 = g_93f824 * 10.0; // 0xbff248
-extern float g_93f8a4;            // 0x93f8a4
+float g_93f8a4 = 0.0004f; // 0x93f8a4
 // 0x89ab60 target: ??__Eg_bffbf8@@YAXXZ
 float g_bffbf8 = g_93f8a4 * 10.0; // 0xbffbf8
-extern float g_93fccc;            // 0x93fccc
+float g_93fccc = 0.0004f; // 0x93fccc
 // 0x89ab80 target: ??__Eg_bffc20@@YAXXZ
 float g_bffc20 = g_93fccc * 10.0; // 0xbffc20
-extern float g_93fd50;            // 0x93fd50
+float g_93fd50 = 0.0004f; // 0x93fd50
 // 0x89abc0 target: ??__Eg_bfff3c@@YAXXZ
 float g_bfff3c = g_93fd50 * 10.0; // 0xbfff3c
-extern float g_940024;            // 0x940024
+float g_940024 = 0.0004f; // 0x940024
 // 0x89ac00 target: ??__Eg_c007e0@@YAXXZ
 float g_c007e0 = g_940024 * 10.0; // 0xc007e0
 
@@ -3363,8 +3367,8 @@ CFireMgr g_bff250; // 0xbff250
 // 0x89d6a0 target: ??__Fg_bffc28@@YAXXZ
 CLoadMonitor g_bffc28; // 0xbffc28
 
-extern unsigned char gDraft_940014; // 0x940014
-extern unsigned char gDraft_c007a3; // 0xc007a3
+unsigned char gDraft_940014 = 1; // 0x940014
+unsigned char gDraft_c007a3; // 0xc007a3
 
 // 0x548ac0
 void Func_548ac0(float* dst, float* src) {
@@ -3602,7 +3606,7 @@ void __fastcall Func_552e50(char* self, int, float param_2, float param_3, float
     d[2] = u[2];
 }
 
-extern unsigned int gDraft_bffbb4;          // 0xbffbb4
+unsigned int gDraft_bffbb4; // 0xbffbb4
 void* RwMemoryMove(void* a0); // 0x778760
 
 // 0x54bfe0
@@ -3751,8 +3755,8 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
 
 // ---- Rough first drafts for 41 unstarted functions in unit_5483f0.cpp ----
 
-extern float gDraft_93fd5c;           // 0x93fd5c
-extern float gDraft_93fd58;           // 0x93fd58
+float gDraft_93fd5c = 2.0f; // 0x93fd5c
+float gDraft_93fd58 = 5.9604645e-8f; // 0x93fd58
 extern short gDraft_b02d9c;           // 0xb02d9c
 extern char gDraft_bd6f3d;            // 0xbd6f3d
 extern unsigned char gDraft_bfc4a1;   // 0xbfc4a1
@@ -3764,38 +3768,38 @@ extern int gDraft_bffbdc;             // 0xbffbdc
 extern unsigned char gDraft_bffbe0;   // 0xbffbe0
 extern char gDraft_bffc14;            // 0xbffc14
 extern char gDraft_bffc15;            // 0xbffc15
-extern float gDraft_bfff24;           // 0xbfff24
-extern char gDraft_bfff50[128];       // 0xbfff50
-extern char gDraft_bfffd0[128];       // 0xbfffd0
+float gDraft_bfff24; // 0xbfff24
+char gDraft_bfff50[128]; // 0xbfff50
+char gDraft_bfffd0[128]; // 0xbfffd0
 extern char gDraft_8ae758[];          // 0x8ae758
-extern short gDraft_c00318;           // 0xc00318
+short gDraft_c00318; // 0xc00318
 extern short gDraft_c00338[];         // 0xc00338
 extern short gDraft_c0035a[];         // 0xc0035a
 extern short gDraft_c0039a[];         // 0xc0039a
-extern short gDraft_c004dc;           // 0xc004dc
+short gDraft_c004dc; // 0xc004dc
 extern short gDraft_c004e6;           // 0xc004e6
 extern short gDraft_c004e8;           // 0xc004e8
-extern short gDraft_c00514;           // 0xc00514
+short gDraft_c00514; // 0xc00514
 extern short gDraft_c0051a;           // 0xc0051a
-extern short gDraft_c00588;           // 0xc00588
+short gDraft_c00588; // 0xc00588
 extern short gDraft_c005a8[];         // 0xc005a8
 extern short gDraft_c005ca[];         // 0xc005ca
 extern short gDraft_c0060a[];         // 0xc0060a
-extern short gDraft_c0074c;           // 0xc0074c
+short gDraft_c0074c; // 0xc0074c
 extern short gDraft_c00756;           // 0xc00756
 extern short gDraft_c00758;           // 0xc00758
-extern short gDraft_c00784;           // 0xc00784
+short gDraft_c00784; // 0xc00784
 extern short gDraft_c0078a;           // 0xc0078a
 extern char gDraft_c007a2;            // 0xc007a2
-extern short gDraft_c007ec;           // 0xc007ec
-extern short gDraft_c007ee;           // 0xc007ee
+short gDraft_c007ec; // 0xc007ec
+short gDraft_c007ee; // 0xc007ee
 extern float gDraft_c0f6f0;           // 0xc0f6f0
 extern float gDraft_c0f6f4;           // 0xc0f6f4
 extern char gDraft_c100bb;            // 0xc100bb
 extern char gDraft_c33958;            // 0xc33958
-extern char gDraft_c33985;            // 0xc33985
-extern char gDraft_c33989;            // 0xc33989
-extern unsigned char gDraft_c3398a;   // 0xc3398a
+char gDraft_c33985; // 0xc33985
+char gDraft_c33989; // 0xc33989
+unsigned char gDraft_c3398a; // 0xc3398a
 extern char gDraft_c33998;            // 0xc33998
 extern std::vector<CTask*> g_c9671c; // 0xc9671c (the attractor code's task list, unit_606350.cpp)
 extern int gDraft_c97e80;             // 0xc97e80

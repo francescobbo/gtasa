@@ -14,28 +14,28 @@
 #include "AEAudioGameState.h"
 extern short gOldWeather; // 0xd0d070
 extern short gNewWeather; // 0xd0d06c
-extern float gUnderWaterness; // 0xd0d07c
+float gUnderWaterness; // 0xd0d07c
 extern float g_d0d084; // 0xd0d084
-extern char g_d0d000; // 0xd0d000
+char g_d0d000; // 0xd0d000
 extern char g_bd6f3d; // 0xbd6f3d
 
 // Unit 0x578960-0x57a570 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
 extern float g_93f8ac; // 0x93f8ac
-extern float g_c0f6a4; // 0xc0f6a4
-extern float g_c0f6a8; // 0xc0f6a8
-extern float g_c0f6b8; // 0xc0f6b8
-extern float g_c0f6bc; // 0xc0f6bc
-extern float g_c0f6c0; // 0xc0f6c0
-extern float g_c0f6ac; // 0xc0f6ac
-extern float g_c0f6b0; // 0xc0f6b0
-extern float g_c0f6b4; // 0xc0f6b4
+float g_c0f6a4; // 0xc0f6a4
+float g_c0f6a8; // 0xc0f6a8
+float g_c0f6b8; // 0xc0f6b8
+float g_c0f6bc; // 0xc0f6bc
+float g_c0f6c0; // 0xc0f6c0
+float g_c0f6ac; // 0xc0f6ac
+float g_c0f6b0; // 0xc0f6b0
+float g_c0f6b4; // 0xc0f6b4
 extern float g_c0d054; // 0xc0d054
 extern int g_c0f694;   // 0xc0f694
 
 // Time cycle boxes (0x28 each at 0xc0f758, count 0xc0f690): box, far clip +0x18 (short), lod
 // distance multiplier byte +0x1a, extra colour +0x1c, strength +0x20, falloff +0x24. Fields by offset.
 extern CTimeCycleBox gTimeCycleBoxes_c0f758[]; // 0xc0f758
-extern int gNumTimeCycleBoxes_c0f690;              // 0xc0f690
+int gNumTimeCycleBoxes_c0f690; // 0xc0f690
 // 0x578960
 void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,
                      float lodDistMult) {
@@ -170,12 +170,12 @@ extern unsigned char gClockMinutes; // 0xbfd4c6
 extern unsigned short gClockSeconds;                                                                  // 0xbfd4c4 (read as a byte and as a word)
 extern unsigned char gTimeCycleHours_940840[];                                                        // 0x940840 the hours of the 8 time-cycle entries
 extern unsigned char gTable_940860[];                                                                 // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
-extern int g_940868;                                                                                  // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
+int g_940868 = 9; // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
 extern short gOldWeather_c0fd18; // 0xc0fd18
 extern short gNewWeather_c0fd1c; // 0xc0fd1c
 extern float gInterp;                                                                                 // 0xd0d05c
 extern float gLightMult;                                                                              // 0x94c614
-extern int g_c0d060; // 0xc0d060
+int g_c0d060; // 0xc0d060
 extern int gTimeCycleIndex; // 0xc0d064
 extern float gSunDirs[16][3];                                                                         // 0xc0fc58
 extern float gTc_c0d068[16]; // 0xc0d068
@@ -185,15 +185,15 @@ extern float gTc_c0d128[16]; // 0xc0d128
 extern float gTc_c0d168[16]; // 0xc0d168
 extern float gTc[16]; // 0xc0d1a8
 extern float gTcAmbBase; // 0xc0d048
-extern float g_c0d04c; // 0xc0d04c
-extern float g_c0d050; // 0xc0d050
+float g_c0d04c; // 0xc0d04c
+float g_c0d050; // 0xc0d050
 extern float g_c0d054; // 0xc0d054
 extern int g_c0d058; // 0xc0d058
 extern int g_c0d05c; // 0xc0d05c
 extern int g_c0f694; // 0xc0f694
 extern unsigned char gFogCol; // 0xc0f69c
-extern unsigned char g_c0f69d; // 0xc0f69d
-extern unsigned char g_c0f69e; // 0xc0f69e
+unsigned char g_c0f69d; // 0xc0f69d
+unsigned char g_c0f69e; // 0xc0f69e
 extern int g_c33974;                                                                                  // 0xc33974
 extern float g_bfcdd4;                                                                                // 0xbfcdd4
 extern float gTimeStep;                                                                               // 0xc0fd50

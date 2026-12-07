@@ -32,6 +32,27 @@
 #include "Timer.h"
 #include "Common.h"
 #include "SpecialPedVoice.h"
+float g_91e7c8 = 0.56f; // 0x91e7c8
+float g_91e7cc = 0.56f; // 0x91e7cc
+float g_91e7d8 = 1.0f; // 0x91e7d8
+float g_91e7dc = 0.93f; // 0x91e7dc
+float g_91e828 = 0.8f; // 0x91e828
+float g_91e82c = 1.2f; // 0x91e82c
+float g_91e838 = 0.8f; // 0x91e838
+float g_91e83c = 1.6f; // 0x91e83c
+float g_91e84c = 0.8f; // 0x91e84c
+float g_91e850 = 1.2f; // 0x91e850
+float g_91e85c = 1.0f; // 0x91e85c
+float g_91e860 = 1.6f; // 0x91e860
+float g_91e86c = 0.5f; // 0x91e86c
+float g_91e884 = 0.0004f; // 0x91e884
+float gSpeech_9382b8 = 3.0f; // 0x9382b8
+float gSpeech_9382bc = 3.0f; // 0x9382bc
+float gSpeech_9382c0 = 3.0f; // 0x9382c0
+float gSpeech_9382c4 = 2.0f; // 0x9382c4
+float gSpeech_938304 = 3.5f; // 0x938304
+float gSpeechVolPositioned_938308 = 12.0f; // 0x938308
+float g_938318 = 0.0004f; // 0x938318
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 

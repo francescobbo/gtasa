@@ -30,6 +30,7 @@
 #include "UserTrackEntry.h"
 #include "UserTrackExtension.h"
 #include "CUserTrackStorageAllocator.h"
+int g_93beb4 = 4; // 0x93beb4
 
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
 typedef char CUserTracks_size_check[sizeof(CUserTracks) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

@@ -313,7 +313,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     }
 }
 
-extern int gCarDriveAnims_947560[12];       // 0x947560..0x947590 anim ids looked for on the driver
+int gCarDriveAnims_947560[12] = {359, 360, 361, 362, 363, 367, 368, 369, 370, 371, 372, 386}; // 0x947560 ..0x947590 anim ids looked for on the driver
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's association with the id
 // on missions 2..6 (5%) the driver looks at the player; on 0xf / 0x10 (5%) at the target car's
 // driver (bone 5), or the car, when the target car is driven (status 2)

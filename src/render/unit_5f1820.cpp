@@ -47,6 +47,18 @@
 #include "RwGlobals.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+int gPlugin_943ff8 = -1; // 0x943ff8
+int gPlugin_943ffc = -1; // 0x943ffc
+struct RwTexture* gDirtTextures_c8fb38[16]; // 0xc8fb38
+void* gPipeVehicle_c8fc84; // 0xc8fc84
+struct CustomSpecMapPipeMaterialDataPool* g_c8fc90_5f; // 0xc8fc90
+void* g_c8fd20; // 0xc8fd20
+class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8
+class CPlantColEntEntry* g_c908ec_5f; // 0xc908ec
+void* gGrassTex_c908f0[16]; // 0xc908f0
+void* gGrassAtomics0_c90940[4]; // 0xc90940
+void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
+int gPluginMatFx_d266ac; // 0xd266ac
 
 // Unit 0x5f1820-0x5f9b50 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): custom
 // render pipelines (vehicle, building, env map / specular materials and their pools); likely several objects.
@@ -66,22 +78,22 @@ __declspec(noinline) void Func_5f25b0(int a0);                        // 0x5f25b
 __declspec(noinline) void Func_5f4820(CustomEnvMapPipeMaterialData* param_1, float* param_2); // 0x5f4820 (kept out of line: the original calls it)
 __declspec(noinline) int Func_5f3850();          // 0x5f3850 (kept out of line: the original calls it)
 __declspec(noinline) int Func_5f2bd0();          // 0x5f2bd0 (kept out of line: the original calls it)
-extern struct RxPipeline* g_c8fb80;              // 0xc8fb80
-extern int gPlugin;                              // 0x943fec
-extern int g_c8fb78;                             // 0xc8fb78
-extern int g_c8fb7c;                             // 0xc8fb7c
+struct RxPipeline* g_c8fb80; // 0xc8fb80
+int gPlugin = -1; // 0x943fec
+int g_c8fb78; // 0xc8fb78
+int g_c8fb7c; // 0xc8fb7c
 __declspec(noinline) void Func_5f2e80();         // 0x5f2e80
 void Func_83a070(void* pipe);                    // 0x83a070
 __declspec(noinline) void Func_5f1d60();         // 0x5f1d60
 int Func_830d20(int, int, int);                  // 0x830d20
 void SetupAtomicPipeline(RpAtomic* atomic, int force); // 0x5f2cd0
 void Func_5f4440();                              // 0x5f4440
-extern float g_944004;                           // 0x944004
+float g_944004 = 1.0f; // 0x944004
 extern float g_943ff0;                           // 0x943ff0
-extern short g_944068;                           // 0x944068
-extern float g_c8fd18;                           // 0xc8fd18
-extern float g_944064;                           // 0x944064
-extern float g_c8fd1c;                           // 0xc8fd1c
+short g_944068 = -1; // 0x944068
+float g_c8fd18; // 0xc8fd18
+float g_944064 = 10.0f; // 0x944064
+float g_c8fd1c; // 0xc8fd1c
 extern CVector gPlantCam_c8fd28;                 // 0xc8fd28 (+4, +8: the next two floats)
 
 int Func_5f5b90();            // 0x5f5b90
@@ -118,7 +130,7 @@ void* ReadSpecMat(void* s, int len, char* mat);                                 
 void Func_5f4950();                                                                  // 0x5f4950
 void Func_5f49c0();                                                                  // 0x5f49c0
 extern int gPlugin;                                                                  // 0x943fec
-extern int gPlugin_944000;                                                           // 0x944000
+int gPlugin_944000 = -1; // 0x944000
 
 // (pool names from the strings). RenderWare pipeline calls are library code; their shapes match
 // RxPipelineCreate / Lock / AddFragment / Unlock / FindNodeByName and the D3D9 all-in-one node
@@ -136,7 +148,7 @@ int Func_5f1840() { return Func_5f5b90() != 0; }
 int Func_5f1880() { return Func_5f5ff0() != 0; }
 
 int Func_5f5b90();        // 0x5f5b90
-extern struct RxPipeline* gPipeBuilding; // 0xc8fbc8
+struct RxPipeline* gPipeBuilding; // 0xc8fbc8
 extern struct RxPipeline* g_c8fb80; // 0xc8fb80
 
 // 0x5f1890
@@ -284,7 +296,7 @@ int Func_5f2160(void*, char*, int (*)(void*, char*, int));                      
 void Func_5f2200(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags); // 0x5f2200
 int Func_5f3260(void*, char*, int (*)(void*, char*, int));                          // 0x5f3260
 void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags); // 0x5f3290
-extern int gField_c8fb84;                                                           // 0xc8fb84
+int gField_c8fb84; // 0xc8fb84
 
 void Func_78b580(void* object, unsigned char type); // 0x78b580
 __declspec(noinline) int Func_5f6200(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1); // 0x5f6200
@@ -295,10 +307,10 @@ void Func_82ea10(int decl);                                                 // 0
 void Func_82e8e0(void* streams, int a);                                     // 0x82e8e0
 void Func_82e7c0(int indices);                                              // 0x82e7c0
 void SetAlpha(int alpha);                                                   // 0x8328f0
-extern float g_c8fb88; // 0xc8fb88 (env-map texture matrix)
-extern float g_c8fb9c; // 0xc8fb9c (env-map texture matrix)
-extern float g_c8fbb0; // 0xc8fbb0 (env-map texture matrix)
-extern float g_c8fbc4; // 0xc8fbc4 (env-map texture matrix)
+float g_c8fb88; // 0xc8fb88 (env-map texture matrix)
+float g_c8fb9c; // 0xc8fb9c (env-map texture matrix)
+float g_c8fbb0; // 0xc8fbb0 (env-map texture matrix)
+float g_c8fbc4; // 0xc8fbc4 (env-map texture matrix)
 // 0x5f2160
 int Func_5f2160(void* atomic, char* object, int (*callback)(void*, char*, int)) {
     if (callback && !callback(atomic, object + 0x18, 1))
@@ -444,7 +456,7 @@ void* Func_5f27a0(void* obj, int, int) {
 // ---- custom pipelines (exe bring-up): pipeline ids 0x53f20098 (vertex colours), 0x53f2009a
 // (vehicle), 0x53f2009c (building); per-material env-map data (plugin 0x943ff8, 0xc-byte pool
 // entries, default 0xc8fc78), per-geometry extra colours (0x943fec), specular data (0x944000).
-extern CustomEnvMapPipeMaterialDataPool* gEnvMatPool_5f4;                                            // 0xc8fc88
+CustomEnvMapPipeMaterialDataPool* gEnvMatPool_5f4; // 0xc8fc88
 extern struct RxPipeline* g_c8fb80;                                                  // 0xc8fb80
 extern struct RxPipeline* gPipeBuilding;                                             // 0xc8fbc8
 void SetPipelineId(RpAtomic* atomic, int id);                                            // 0x763d30
@@ -1136,7 +1148,7 @@ CustomEnvMapPipeAtomicDataPool::CustomEnvMapPipeAtomicDataPool(int n, const char
     }
 }
 
-extern CustomEnvMapPipeAtomicDataPool* gEnvAtmPool_5f4; // 0xc8fc8c
+CustomEnvMapPipeAtomicDataPool* gEnvAtmPool_5f4; // 0xc8fc8c
 // pool New (see include/Pool.h)
 // 0x5f4dd0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4dd0@@@@QAEXXZ
 struct PoolSlot_5f4dd0;
@@ -1336,8 +1348,8 @@ unsigned GetAtomicFlags(void* atomic);                                          
 void Func_82eeb0(int index, void* light);                                                          // 0x82eeb0 (RwD3D9SetLight)
 void Func_82f0b0(int index, int enable);                                                           // 0x82f0b0 (RwD3D9EnableLight)
 void Func_82ebe0(int state, void* matrix);                                                         // 0x82ebe0 (RwD3D9SetTransform)
-extern float gEnvMatrix_c8fcd8[16];                                                                // 0xc8fcd8 texture matrix of the env map stage
-extern float gEnvMatrix_c8fc98[16];                                                                // 0xc8fc98 texture matrix of the moving env map stage
+float gEnvMatrix_c8fcd8[16]; // 0xc8fcd8 texture matrix of the env map stage
+float gEnvMatrix_c8fc98[16]; // 0xc8fc98 texture matrix of the moving env map stage
 bool Func_5f6350(float* surf, unsigned char* colour, unsigned flags, float specular, float power); // 0x5f6350
 __declspec(noinline) int Func_5f6650();                                                            // 0x5f6650
 // the vehicle pipeline's render callback: per mesh the env map (flag 1), the moving env map (flag 2,
@@ -1670,8 +1682,8 @@ int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, RwTexture* a3
 
 extern char g_lit_944054[];        // 0x944054
 extern char g_lit_944060[];        // 0x944060
-extern float gMaterial_944010[17]; // 0x944010 a D3DMATERIAL9: diffuse, ambient, specular, emissive, power
-extern float gAmbient_959d58[3];   // 0x959d58 the ambient light colour
+float gMaterial_944010[17] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f}; // 0x944010 a D3DMATERIAL9: diffuse, ambient, specular, emissive, power
+float gAmbient_959d58[3]; // 0x959d58 the ambient light colour
 void Func_830c80(void* material);  // 0x830c80 (RwD3D9SetMaterial)
 // the D3D material for an env/specular mesh from the surface properties (ambient, specular, diffuse)
 // and the colour: plain white diffuse (ambient light scaled) unless flag 0x40 with a colour, then
@@ -1983,8 +1995,8 @@ extern CSurfaceInfos gSurfaceInfos_c0c750; // 0xc0c750
 // ---- Procedural plants, per-frame part. Two kinds of records, each in free/used lists linked by
 // next/prev: 0x54-byte triangle records (free list 0xc908d4, used lists per plant type 0xc908d8) and
 // 0x14-byte entity records (free 0xc908e8, used 0xc908ec) holding one triangle record per col triangle.
-extern CPlantLocTri* gPlantFree54_c908d4;     // 0xc908d4
-extern CPlantLocTri* gPlantLists_c908d8[4];   // 0xc908d8
+CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
+CPlantLocTri* gPlantLists_c908d8[4]; // 0xc908d8
 extern CPlantLocTri g_c90998[256];            // 0xc90998 (defined below)
 extern CPlantColEntEntry g_c95d98[40];        // 0xc95d98 (defined below)
 
@@ -2021,7 +2033,7 @@ static __forceinline void MoveRec_5f7(T*& from, T*& to, T* r) {
 }
 
 // the plant colours from the time cycle's ambient colour (x 2.5 x 255 + 64, at most 255)
-extern unsigned char gPlantColour_c90990[3]; // 0xc90990
+unsigned char gPlantColour_c90990[3]; // 0xc90990
 float Func_578d80();                         // 0x578d80
 float Func_578da0();                         // 0x578da0
 float Func_578dc0();                         // 0x578dc0
@@ -2175,10 +2187,10 @@ int FileClose(FILE* f);                                                         
 extern CSurfaceInfos gSurfaceInfos2_c0c750;                                              // 0xc0c750
 
 extern int gNumPlantSurfs_cc5dcc;                          // 0xcc5dcc
-extern void** gGrassTexSets_c90930[4];                     // 0xc90930
-extern void* gGrassAtomics1_c90950[4];                     // 0xc90950
-extern void** gGrassAtomicSets_c90980[4];                  // 0xc90980
-extern void* gGrassShadowTex_c960c4;                       // 0xc960c4 gras07Si
+void** gGrassTexSets_c90930[4]; // 0xc90930
+void* gGrassAtomics1_c90950[4]; // 0xc90950
+void** gGrassAtomicSets_c90980[4]; // 0xc90980
+void* gGrassShadowTex_c960c4; // 0xc960c4 gras07Si
 __declspec(noinline) bool Func_5f6890(int a0, int a1);     // 0x5f6890
 __declspec(noinline) void Func_5f67a0(float a0, float a1); // 0x5f67a0
 CPlantSurfProp* GetSurfaceEntry(unsigned short surface);   // 0x729660 (0 past 0xb2)
@@ -2600,9 +2612,9 @@ bool Func_5f8d20(CVector* cam, int a2) {
     return true;
 }
 
-extern unsigned short gPlantFrame_c908d0;           // 0xc908d0
-extern unsigned char g_c960c0;                      // 0xc960c0
-extern unsigned char g_c960c1;                      // 0xc960c1
+unsigned short gPlantFrame_c908d0; // 0xc908d0
+unsigned char g_c960c0; // 0xc960c0
+unsigned char g_c960c1; // 0xc960c1
 __declspec(noinline) void Func_5f6760(short a0);    // 0x5f6760
 __declspec(noinline) void Func_5f6770(CVector* p0); // 0x5f6770
 __declspec(noinline) void Func_5f67c0(float a0);    // 0x5f67c0
@@ -2940,16 +2952,16 @@ bool Func_5f9690() { return true; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_943fe0; // 0x943fe0
+float g_943fe0 = 0.0004f; // 0x943fe0
 // 0x89b8c0 target: ??__Eg_c8fb34@@YAXXZ
 float g_c8fb34 = g_943fe0 * 10.0; // 0xc8fb34
-extern float g_944078;            // 0x944078
+float g_944078 = 0.0004f; // 0x944078
 // 0x89b8e0 target: ??__Eg_c8fd24@@YAXXZ
 float g_c8fd24 = g_944078 * 10.0; // 0xc8fd24
-extern float g_9440c4;            // 0x9440c4
+float g_9440c4 = 0.0004f; // 0x9440c4
 // 0x89b9a0 target: ??__Eg_c960c8@@YAXXZ
 float g_c960c8 = g_9440c4 * 10.0; // 0xc960c8
-extern float g_9440e8;            // 0x9440e8
+float g_9440e8 = 0.0004f; // 0x9440e8
 // 0x89b9c0 target: ??__Eg_c960cc@@YAXXZ
 float g_c960cc = g_9440e8 * 10.0; // 0xc960cc
 
@@ -3394,7 +3406,7 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
     return 1;
 }
 
-extern float g_959d64_5f;      // 0x959d64
+float g_959d64_5f = 1.0f; // 0x959d64
 int Func_78aa50_5f(RpLight* light); // 0x78aa50 (reads the light's fields at +0x18..+0x20)
 void Func_78adf0_5f(int, int); // 0x78adf0
 
@@ -3571,10 +3583,10 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
     return 1;
 }
 
-extern float g_c8fbd0_5f; // 0xc8fbd0
-extern float g_c8fbe4_5f; // 0xc8fbe4
-extern float g_c8fbf8_5f; // 0xc8fbf8
-extern float g_c8fc0c_5f; // 0xc8fc0c
+float g_c8fbd0_5f; // 0xc8fbd0
+float g_c8fbe4_5f; // 0xc8fbe4
+float g_c8fbf8_5f; // 0xc8fbf8
+float g_c8fc0c_5f; // 0xc8fc0c
 
 // 0x5f3290
 void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags) {

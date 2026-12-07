@@ -20,15 +20,16 @@
 #include "DataGlobalsC.h"
 #include "Sprite2d.h"
 #include "rw_api.h"
+float gFarClip; // 0xccef28
 
 // Unit 0x753ae0-0x756aa0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): sprites.
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 
-extern float g_ced228;                                                   // 0xced228
-extern float g_ced224;                                                   // 0xced224
-extern int gBatchCount_d0baa8;                                           // 0xd0baa8
-extern int gBatchFlag_d0baac;                                            // 0xd0baac
+float g_ced228; // 0xced228
+float g_ced224; // 0xced224
+int gBatchCount_d0baa8; // 0xd0baa8
+int gBatchFlag_d0baac; // 0xd0baac
 extern CIm2DVertex gQuadVerts[];                                         // 0xd012a8
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
@@ -58,7 +59,7 @@ __declspec(noinline) void Func_753b70() { // the original jumps here from 0x7371
 }
 
 extern CIm2DVertex gSpriteVerts_ced230[4];             // 0xced230
-extern float gNearClip;                                // 0xccef2c
+float gNearClip; // 0xccef2c
 extern int gScreenH;                                   // 0xca3db4
 int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00
 static void ClipSpriteCoord_753(float& c, float& t, float half, float lim) {
@@ -384,9 +385,9 @@ void DrawSpriteGradient_7548d0(float x, float y, float z, float w, float h, unsi
 }
 
 extern CMatrix gViewMatrix;     // 0xbfce4c
-extern float gCamFrontX;        // 0xbfc524
-extern float gCamFrontY_bfc528; // 0xbfc528
-extern float g_ced220;          // 0xced220 (screen rhw)
+float gCamFrontX; // 0xbfc524
+float gCamFrontY_bfc528; // 0xbfc528
+float g_ced220; // 0xced220 (screen rhw)
 static inline unsigned Rgba_754(const unsigned char* c) { return (((unsigned)c[3] << 8 | c[0]) << 8 | c[1]) << 8 | c[2]; }
 // writes four explicit screen vertices (corners given as x/y pairs, colours as rgba bytes), z and rhw from the globals
 // 0x755120

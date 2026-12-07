@@ -11,24 +11,24 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Weapon.h" // CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) // 0x7771e0
 extern int g_c960ec[][4]; // 0xc960ec (the same array as unit_62d160's: three weapons per gang, 0x10 each; g_c960f0 / g_c960f4 are its [0][1] / [0][2])
-extern int g_c960fc; // 0xc960fc
-extern int g_c96100; // 0xc96100
-extern int g_c96104; // 0xc96104
-extern int g_c9610c; // 0xc9610c
-extern int g_c96110; // 0xc96110
-extern int g_c96114; // 0xc96114
-extern int g_c9612c; // 0xc9612c
-extern int g_c96130; // 0xc96130
-extern int g_c96134; // 0xc96134
-extern int g_c9613c; // 0xc9613c
-extern int g_c96140; // 0xc96140
-extern int g_c96144; // 0xc96144
-extern int g_c9614c; // 0xc9614c
-extern int g_c96150; // 0xc96150
-extern int g_c96154; // 0xc96154
-extern int g_c9615c; // 0xc9615c
-extern int g_c96160; // 0xc96160
-extern int g_c96164; // 0xc96164
+int g_c960fc; // 0xc960fc
+int g_c96100; // 0xc96100
+int g_c96104; // 0xc96104
+int g_c9610c; // 0xc9610c
+int g_c96110; // 0xc96110
+int g_c96114; // 0xc96114
+int g_c9612c; // 0xc9612c
+int g_c96130; // 0xc96130
+int g_c96134; // 0xc96134
+int g_c9613c; // 0xc9613c
+int g_c96140; // 0xc96140
+int g_c96144; // 0xc96144
+int g_c9614c; // 0xc9614c
+int g_c96150; // 0xc96150
+int g_c96154; // 0xc96154
+int g_c9615c; // 0xc9615c
+int g_c96160; // 0xc96160
+int g_c96164; // 0xc96164
 
 
 
@@ -134,10 +134,10 @@ void CParamBlock_5fa438::Func_5fa8c0(float a0) { field_18 = a0; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94412c; // 0x94412c
+float g_94412c = 0.0004f; // 0x94412c
 // 0x89b9e0 target: ??__Eg_c960d0@@YAXXZ
 float g_c960d0 = g_94412c * 10.0; // 0xc960d0
-extern float g_94415c;            // 0x94415c
+float g_94415c = 0.0004f; // 0x94415c
 // 0x89ba00 target: ??__Eg_c960d4@@YAXXZ
 float g_c960d4 = g_94415c * 10.0; // 0xc960d4
 
@@ -168,7 +168,7 @@ bool CPed::Func_5fa440(CEntity* e) {
     return true;
 }
 
-extern unsigned char g_c960d8[10]; // 0xc960d8 (indexed 7..16)
+unsigned char g_c960d8[10]; // 0xc960d8 (indexed 7..16)
 // 0x5fa4e0
 void Func_5fa4e0(int i, unsigned char v) {
     if ((unsigned)(i - 7) <= 9)

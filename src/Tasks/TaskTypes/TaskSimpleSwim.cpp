@@ -25,7 +25,7 @@
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
-extern float g_949224;            // 0x949224 (15.0)
+float g_949224 = 15.0f; // 0x949224 (15.0)
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 float GetStatModifier(int which); // 0x570260
 
@@ -139,14 +139,14 @@ static inline float __CIcos(float x) { return (float)cos((double)x); }          
 static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
 char GetWaterLevel(float x, float y, float z, float* level, bool waves, int normal);                                        // 0x725b30 water level
 float Min(float a, float b);                                                                                              // 0x404350
-extern CFxSystem* gFxSys_b12614;                                                                                          // 0xb12614
+CFxSystem* gFxSys_b12614; // 0xb12614
 float Draft_54ced0(float x1, float y1, float x2, float y2);                                                                      // 0x54ced0 (x87 result)
 float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
 void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)
 void __fastcall PlayAndKill(void* fx, int);                                                                               // 0x4b19f0 (ECX = fx)
 int RandomRange(int lo, int hi);                                                                                          // 0x407320 random in range
 extern float g_ca6d68[];                                                                                                  // 0xca6d68 (a 3-float vector)
-extern unsigned char g_ca6d84;                                                                                            // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
+unsigned char g_ca6d84; // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
 static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 
 // 0x6b7190
@@ -473,13 +473,13 @@ CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim((CVector*)&field_14
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9491f0; // 0x9491f0
+float g_9491f0 = 0.0004f; // 0x9491f0
 // 0x89c250 target: ??__Eg_ca6d60@@YAXXZ
 float g_ca6d60 = g_9491f0 * 10.0; // 0xca6d60
-extern float g_949258;            // 0x949258
+float g_949258 = 0.0004f; // 0x949258
 // 0x89c270 target: ??__Eg_ca6d88@@YAXXZ
 float g_ca6d88 = g_949258 * 10.0; // 0xca6d88
-extern float g_94937c;            // 0x94937c
+float g_94937c = 0.0004f; // 0x94937c
 // 0x89c290 target: ??__Eg_ca6d8c@@YAXXZ
 float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c
 

@@ -38,9 +38,9 @@ int Func_77d740(void* tex);                                                     
 int Func_77d710();                                                                       // 0x77d710 (RenderWare anisotropy)
 void Func_77d720(void* tex, int a);                                                      // 0x77d720 (RenderWare anisotropy)
 extern int gField_d19020;  // 0xd19020: WinMain state
-extern int gTexReadCount;  // 0xd14000
-extern float gTexReadAvg;  // 0xd13ffc: average seconds per texture (state 8 only)
-extern bool gField_d1400c; // 0xd1400c: anisotropic filtering wanted
+int gTexReadCount; // 0xd14000
+float gTexReadAvg; // 0xd13ffc average seconds per texture (state 8 only)
+bool gField_d1400c; // 0xd1400c anisotropic filtering wanted
 
 
 // 0x7650c0
@@ -161,8 +161,8 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
     return true;
 }
 
-extern int gTxdTexturesLeft_94d870; // 0x94d870
-extern int gTxdStreamPos_d13ff8;    // 0xd13ff8
+int gTxdTexturesLeft_94d870 = -1; // 0x94d870
+int gTxdStreamPos_d13ff8; // 0xd13ff8
 // first half of a big dictionary: textures down to half the count; the rest and the stream position
 // are kept for 0x765620
 // 0x765410
@@ -211,9 +211,9 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
 void Func_552d70();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
 void LoadingScreen_54e240(const char* title, const char* text, const char*);              // 0x54e240
-extern int g_ca3dbc;                                // 0xca3dbc: wait-loop done flag
-extern short g_c00748;                              // 0xc00748
-extern short g_c004d8;                              // 0xc004d8
+int g_ca3dbc; // 0xca3dbc wait-loop done flag
+short g_c00748; // 0xc00748
+short g_c004d8; // 0xc004d8
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int FileClose(FILE* f);                             // 0x548970

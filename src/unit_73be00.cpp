@@ -20,14 +20,14 @@
 #include "Zone.h"
 #include "AEAudioGameState.h"
 #include "Occluder.h"
-extern short gOccluderListHead_94d168; // 0x94d168
+short gOccluderListHead_94d168 = -1; // 0x94d168
 
 // Unit 0x73be00-0x73e810 (split from platform/unit_70a21d.cpp; start: low objmap boundary): occluders.
-extern int gNumOccluders;         // 0xcd4578
-extern int gNumInteriorOccluders; // 0xcd42a4
-extern short gNearOccluders_94d16c;   // 0x94d16c
-extern short gFarCursor_94d170;       // 0x94d170
-extern short gFarCursorPrev_94d174;   // 0x94d174
+int gNumOccluders; // 0xcd4578
+int gNumInteriorOccluders; // 0xcd42a4
+short gNearOccluders_94d16c = -1; // 0x94d16c
+short gFarCursor_94d170 = -1; // 0x94d170
+short gFarCursorPrev_94d174 = -1; // 0x94d174
 // 0x73be00
 void Func_73be00() {
     gNumOccluders = 0;
@@ -100,7 +100,7 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
 }
 
 extern CActiveOccluder gActiveOccluders_cd8bd8[28];           // 0xcd8bd8
-extern int gNumActiveOccluders_cd42a0;                            // 0xcd42a0
+int gNumActiveOccluders_cd42a0; // 0xcd42a0
 bool Func_73c210(CActiveOccluder* a, CActiveOccluder* b); // 0x73c210 (a hidden behind b)
 static inline short NextOccluder_73e(int i) { return (short)(gOccluders_cd4580[i].flagsAndNext << 1) >> 1; }
 static inline void SetNextOccluder_73e(int i, unsigned short n) {
@@ -126,14 +126,14 @@ bool COccluder::IsNearCamera() {
     return sqrtf(dx * dx + dy * dy + dz * dz) - r * 0.5 < 250.0;
 }
 
-extern char gCornerOnScreen_cd4290[8];                                       // 0xcd4290
+char gCornerOnScreen_cd4290[8]; // 0xcd4290
 extern CVector gCorners_cd9ea8[8];                                           // 0xcd9ea8 the occluder's corners (world)
 extern CVector gCornersScreen_cd9f18[8];                                     // 0xcd9f18 and on screen
 extern CVector gOccCentreScreen_cd9f08;                                      // 0xcd9f08
-extern float gOccMinX_cd428c;                                                // 0xcd428c
-extern float gOccMaxX_cd4288;                                                // 0xcd4288
-extern float gOccMinY_cd4284;                                                // 0xcd4284
-extern float gOccMaxY_cd4280;                                                // 0xcd4280
+float gOccMinX_cd428c; // 0xcd428c
+float gOccMaxX_cd4288; // 0xcd4288
+float gOccMinY_cd4284; // 0xcd4284
+float gOccMaxY_cd4280; // 0xcd4280
 extern CMatrix gViewMatrix;                                                  // 0xbfce4c
 extern int gScreenH;                                                         // 0xca3db4
 bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy); // 0x73bb20
@@ -593,6 +593,6 @@ void UpdateOccluders() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94d110; // 0x94d110
+float g_94d110 = 0.0004f; // 0x94d110
 // 0x89cbb0 target: ??__Eg_cd41b4@@YAXXZ
 float g_cd41b4 = g_94d110 * 10.0; // 0xcd41b4

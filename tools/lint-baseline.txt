@@ -22,5 +22,5 @@ one-owner 0
 one-global-type 30
 one-function-name 7
 no-address-function-names 4082
-global-defined 4954
+global-defined 1235
 no-address-global-names 3161

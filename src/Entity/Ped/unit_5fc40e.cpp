@@ -138,7 +138,7 @@ apply:
     m_moveSpeed[1] = m_moveSpeed[1] + d.y;
 }
 
-extern float gWaterLevel_5fd; // 0xcac99c (set by 0x6f8240)
+float gWaterLevel_5fd; // 0xcac99c (set by 0x6f8240)
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 float Func_578d80();                                                                      // 0x578d80

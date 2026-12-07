@@ -28,10 +28,10 @@ void Font_736e80(unsigned char a);                 // (unit_734240.cpp)
 void Font_736ef0(unsigned char a);                 // (unit_734240.cpp)
 void PrintString(float x, float y, const char* s); // (unit_734240.cpp)
 
-extern int gTriggerA_d18880[16]; // 0xd18880: debug trigger display counters
-extern int gTriggerB_d188c0[16]; // 0xd188c0
-extern int gTrapA_d18800[16];    // 0xd18800
-extern int gTrapB_d18840[16];    // 0xd18840
+int gTriggerA_d18880[16]; // 0xd18880 debug trigger display counters
+int gTriggerB_d188c0[16]; // 0xd188c0
+int gTrapA_d18800[16]; // 0xd18800
+int gTrapB_d18840[16]; // 0xd18840
 static void PrintCounter_7782d0(int* counters, int i, const char* fmt, int n, float x, unsigned y) {
     char s[256], g[256];
     if (!counters[i])

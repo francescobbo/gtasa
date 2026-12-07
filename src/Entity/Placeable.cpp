@@ -84,7 +84,7 @@ void CPlaceable::FreeMatrix() {
     LinkAfter_560(l, &gMatrixLinks.freeHead);
 }
 
-extern int g_c015b0_560;         // 0xc015b0
+int g_c015b0_560; // 0xc015b0
 extern CMatrixLink g_c015b8_560; // 0xc015b8
 // ~CPlaceable: the matrix is given back (sic: the pointer is then left at 0xc015b8)
 // 0x5604a0
@@ -143,7 +143,7 @@ void CPlaceable::AllocateMatrix() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_940078; // 0x940078
+float g_940078 = 0.0004f; // 0x940078
 // 0x89ac50 target: ??__Eg_c015ac@@YAXXZ
 float g_c015ac = g_940078 * 10.0; // 0xc015ac
 
@@ -155,6 +155,6 @@ float g_c015ac = g_940078 * 10.0; // 0xc015ac
 CMatrixLinkList gMatrixLinks; // 0xc01600
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
-extern float g_9400e8; // 0x9400e8
+float g_9400e8 = 0.0004f; // 0x9400e8
 // 0x89aca0 target: ??__Eg_c01888@@YAXXZ
 float g_c01888 = g_9400e8 * 10.0; // 0xc01888

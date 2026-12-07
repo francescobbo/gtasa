@@ -99,7 +99,7 @@ char* LoadLine(FILE* f);                            // 0x547000
 int FileClose(FILE* f);                             // 0x548970
 unsigned HashKeyUpper(const char* s);               // 0x54d090
 extern int gClothesRules_c49940[];                  // 0xc49940
-extern int gNumClothesRules;                        // 0xc4993c
+int gNumClothesRules; // 0xc4993c
 static void Push_5bb(int v) { gClothesRules_c49940[gNumClothesRules++] = v; }
 // DATA\CLOTHES.DAT "rule" blocks: each rule (cuts, setc, tex, hide, ignore, exclusive, ...) as an
 // opcode followed by its hashed names / component numbers
@@ -226,9 +226,9 @@ int Func_5bbe40() {
 CClothes::CClothes() { Init(); }
 
 int AddImageToList(const char* name, bool notPlayerImg); // 0x4077f0
-extern int gClothesSlots_c4a2d0[18];                     // 0xc4a2d0
+int gClothesSlots_c4a2d0[18]; // 0xc4a2d0
 extern int gNumClothesRules;                             // 0xc4993c
-extern int gPlayerImg;                                   // 0xc49938
+int gPlayerImg; // 0xc49938
 // texture key and model key of a texture slot
 // 0x5bbec0
 void CClothes::Func_5bbec0(int tex, int model, int slot) {
@@ -469,7 +469,7 @@ unsigned AppendKey(unsigned key, const char* s);                    // 0x54d0d0 
 extern CDirectory gPlayerImgDir;                                    // 0xc4ed14
 void RequestFile(int id, int offset, int size, int img, int flags); // 0x40a520
 extern int gPlayerImg;                                              // 0xc49938
-extern int gNextClothesTxd_c4ed24;                                  // 0xc4ed24 (cycles 0-3)
+int gNextClothesTxd_c4ed24; // 0xc4ed24 (cycles 0-3)
 // requests the clothes model key.DFF of model id from the player image, with its flags 0x200 set
 // 0x5bc920
 void Func_5bc920(int id, unsigned key) {
@@ -994,7 +994,7 @@ void Func_5bea30(int a0) {
 // 0x5bea70
 void Func_5bea70(int a0) { g_c4ece4.ReduceBranches(a0); }
 
-extern int g_c4ed10; // 0xc4ed10
+int g_c4ed10; // 0xc4ed10
 
 // 0x5bea90
 void Func_5bea90(unsigned char* p) {
@@ -1008,7 +1008,7 @@ void Func_5beac0(int a0) { g_c4ece4.FillPalette(a0); }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9435f8; // 0x9435f8
+float g_9435f8 = 0.0004f; // 0x9435f8
 // 0x89b600 target: ??__Eg_c44d18@@YAXXZ
 float g_c44d18 = g_9435f8 * 10.0; // 0xc44d18
 
@@ -1045,10 +1045,10 @@ RwTexture* Func_5beb10(RwTexture* tex, int slot, unsigned key, int* nextSlot) {
 extern CDirEntry gPlayerImgEntries_c4a820[];                                                                                     // 0xc4a820
 extern char* gDefaultClothes_943634[5];                                                                                     // 0x943634 model names for empty slots 0-4
 extern char* gClothesTexNames_943678[10];                                                                                   // 0x943678 texture names of the 10 materials
-extern CClothes* gOldDesc_c4ece0;                                                                                           // 0xc4ece0
-extern char gRebuildFatMuscle_9436a0;                                                                                       // 0x9436a0
-extern char gRebuildModels_9436a1;                                                                                          // 0x9436a1
-extern char gRebuildTextures_9436a2;                                                                                        // 0x9436a2
+CClothes* gOldDesc_c4ece0; // 0xc4ece0
+char gRebuildFatMuscle_9436a0 = 1; // 0x9436a0
+char gRebuildModels_9436a1 = 1; // 0x9436a1
+char gRebuildTextures_9436a2 = 1; // 0x9436a2
 void Func_5bcc10(CClothes* desc, int a1);                                                                                   // 0x5bcc10
 void Func_5bebe0(void* txd, unsigned* texKeys, float wNormal, float wFat, float wMuscle);                                   // 0x5bebe0
 void* GetFirstAtomic(void* clump);                                                                                          // 0x761690

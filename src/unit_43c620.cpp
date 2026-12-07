@@ -44,7 +44,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 class CAudioEngine;
 extern CAudioEngine g_93c998; // 0x93c998
-extern int g_9e0cd4;          // 0x9e0cd4
+int g_9e0cd4; // 0x9e0cd4
 
 extern unsigned char gStreamingInfo_95c8a6[];                             // 0x95c8a6
 void RequestModel_408b00(int model, int flags);                           // 0x408b00
@@ -206,7 +206,7 @@ CEvent* CPedIntelligence::GetEventOfType(int type) {
     return GetEventGroup()->GetEventOfType(type);
 }
 
-extern char g_9e0cc2_43c;            // 0x9e0cc2 (CConversations::m_SettingUpConversation)
+char g_9e0cc2_43c; // 0x9e0cc2 (CConversations::m_SettingUpConversation)
 extern int g_9e0cd4;                 // 0x9e0cd4 (CConversations::m_AwkwardSayStatus)
 // clears the node and (first) its yes / no subtrees
 // 0x43cca0
@@ -263,9 +263,9 @@ void Func_43cdb0(int a0, CPed* a1) {
     g_9e0cd4 = 1;
 }
 
-extern int g_9e1528_43d;          // 0x9e1528
-extern int g_9e0cc4_43d;          // 0x9e0cc4
-extern CEntity* g_9e0cd0_43d;     // 0x9e0cd0 (the conversation partner, a registered reference)
+int g_9e1528_43d; // 0x9e1528
+int g_9e0cc4_43d; // 0x9e0cc4
+CEntity* g_9e0cd0_43d; // 0x9e0cd0 (the conversation partner, a registered reference)
 void ReleasePlayerConversation(); // 0x4ee7d0
 // the conversations of a ped (records at 0x9e0ce0) are cleared with their node trees
 // 0x43cef0
@@ -368,11 +368,11 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
 
 // ped-to-player conversations (state 0x9e1528, partner 0x9e0cd0, topic 0x9e0ccc, the ped's line was a
 // question 0x9e0cc1, timers 0x9e0cc4 / 0x9e0cc8, the player's last vehicle 0x9e1534)
-extern int g_9e0ccc_43d;                                   // 0x9e0ccc
-extern int g_9e0cc8_43d;                                   // 0x9e0cc8
-extern char g_9e0cc1_43d;                                  // 0x9e0cc1
-extern CEntity* g_9e1534_43d;                              // 0x9e1534 (the player's last vehicle, a registered reference)
-extern int g_9e1530_43d;                                   // 0x9e1530 ped pool scan index
+int g_9e0ccc_43d; // 0x9e0ccc
+int g_9e0cc8_43d; // 0x9e0cc8
+char g_9e0cc1_43d; // 0x9e0cc1
+CEntity* g_9e1534_43d; // 0x9e1534 (the player's last vehicle, a registered reference)
+int g_9e1530_43d; // 0x9e1530 ped pool scan index
 extern float gWind;                                        // 0xd0d040 (rain)
 extern unsigned char gClockHours;                          // 0xbfd4c7
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
@@ -690,8 +690,8 @@ void UpdatePedToPlayerConversations() {
         gIkMgr.Func_636020(player, 0xfa);
 }
 
-extern int gSettingUpConversationNumNodes;                  // 0x9e0cd8 CConversations::m_SettingUpConversationNumNodes
-extern CEntity* gSettingUpConversationPed;                  // 0x9e0cdc CConversations::m_SettingUpConversationPed (a registered reference)
+int gSettingUpConversationNumNodes; // 0x9e0cd8 CConversations::m_SettingUpConversationNumNodes
+CEntity* gSettingUpConversationPed; // 0x9e0cdc CConversations::m_SettingUpConversationPed (a registered reference)
 void StrUpper(char* key);                                   // 0x735d70
 
 // 0x43cde0
@@ -1075,7 +1075,7 @@ void Func_43f6f0() { CDarkel::Status = 0; } // CDarkel::Init (name from gta-reve
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9145c4; // 0x9145c4
+float g_9145c4 = 0.0004f; // 0x9145c4
 // 0x899290 target: ??__Eg_9e0cbc@@YAXXZ
 float g_9e0cbc = g_9145c4 * 10.0; // 0x9e0cbc
 

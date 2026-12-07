@@ -53,8 +53,9 @@
 #include "KeptCars.h"
 #include "Wanted.h"
 #include "VehicleRecording.h"
+int gLastCopCar_9e0bf8; // 0x9e0bf8
 extern double g_8a2270; // 0x8a2270 kept as a named constant: a literal changes the code here
-extern int g_c98fd4; // 0xc98fd4
+int g_c98fd4; // 0xc98fd4
 extern int g_c98fdc; // 0xc98fdc
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 
@@ -146,8 +147,8 @@ void Func_42d290(CVehicle* v_) {
 }
 
 extern char g_bd6f3d;                             // 0xbd6f3d
-extern char g_9e0c00;                             // 0x9e0c00: frames until the initial burst of cars
-extern float g_9e0bfc;                            // 0x9e0bfc: a countdown in seconds
+char g_9e0c00; // 0x9e0c00 frames until the initial burst of cars
+float g_9e0bfc; // 0x9e0bfc a countdown in seconds
 extern float gTimeStep;                           // 0xc0fd50
 extern unsigned gPrevTimeInMs_436; // 0xc0fd6c
 extern unsigned gTimeInMs_436; // 0xc0fd74
@@ -918,15 +919,15 @@ extern unsigned short* gPathCarLinks[];  // 0x9e7834 (+0xda4): car path link ind
 extern CCarPathLink* gCarPathLinks_9e73b4[]; // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
 extern unsigned char gCurrentPlayer_431; // 0xc100bc
 extern float g_9141a4;                   // 0x9141a4
-extern int g_9141a8;                     // 0x9141a8
+int g_9141a8 = 12; // 0x9141a8
 extern int g_9e0be8; // 0x9e0be8
 extern int g_9e0bec; // 0x9e0bec
 void gta_missing_at(unsigned addr, const char* what);
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
 extern char gFlag_9141ac;                                      // 0x9141ac
 extern int g_c3099c;                                           // 0xc3099c
-extern unsigned g_9e0bf0;                                      // 0x9e0bf0
-extern unsigned g_9e0bf4;                                      // 0x9e0bf4
+unsigned g_9e0bf0; // 0x9e0bf0
+unsigned g_9e0bf4; // 0x9e0bf4
 char GangWarFightingGoingOn();                                            // 0x446950
 bool StreamCopModels_40a780(char load);                        // 0x40a780
 bool StreamCopModels2_40ac30(char load);                       // 0x40ac30
@@ -1055,8 +1056,8 @@ extern float g_bfcdd4;                                // 0xbfcdd4
 extern float gCamFrontX; // 0xbfc524
 extern float gCamFrontY_bfc528; // 0xbfc528
 extern float g_bfc53c;                                // 0xbfc53c
-extern char g_9e0c77_431; // 0x9e0c77
-extern char g_9e0c02; // 0x9e0c02
+char g_9e0c77_431; // 0x9e0c77
+char g_9e0c02; // 0x9e0c02
 CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
 CVector* FindPlayerSpeed(int player);                 // 0x560d60
 char Func_7608a0();                                   // 0x7608a0

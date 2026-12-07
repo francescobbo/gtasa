@@ -36,6 +36,11 @@
 #include "Timer.h"
 #include "Brains.h"
 #include "DataGlobalsC.h"
+unsigned short g_93fe90 = 65535; // 0x93fe90
+unsigned short g_93febc = 65535; // 0x93febc
+unsigned short gModelId_93ff3c = 65535; // 0x93ff3c
+unsigned short g_93ff40 = 65535; // 0x93ff40
+unsigned short gModelId_93ff80 = 65535; // 0x93ff80
 extern CAudioEngine gAudio; // 0x93c998
 
 // 0x5b5ff0
@@ -351,7 +356,7 @@ void CObject::Init() {
 
 float Func_548aa0(float f); // 0x548aa0 (rounds up)
 extern float gTimeStep;     // 0xc0fd50
-extern float g_9435d8;      // 0x9435d8 0.5
+float g_9435d8 = 0.5f; // 0x9435d8 0.5
 bool ProcessVerticalLine(CVector* pos, float zMin, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
                          bool a8, bool a9, int* a10);        // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
 float Func_5b5f80(unsigned char packed, float scale);        // 0x5b5f80
@@ -1310,9 +1315,9 @@ int SetupChain(int id, unsigned char type, CVector pos, char timed, unsigned cha
 bool Func_5b5f10(int model);                              // 0x5b5f10
 bool Func_56c090(CEntity* e);                             // 0x56c090 e is the held entity of a chain
 CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
-extern float g_9435e4;                                    // 0x9435e4 0.3 the largest heading step of a swinging object
-extern float g_9435e0;                                    // 0x9435e0 0.02 its largest turn speed
-extern float g_9435dc;                                    // 0x9435dc 0.002 its turn rate
+float g_9435e4 = 0.3f; // 0x9435e4 0.3 the largest heading step of a swinging object
+float g_9435e0 = 0.02f; // 0x9435e0 0.02 its largest turn speed
+float g_9435dc = 0.002f; // 0x9435dc 0.002 its turn rate
 // a square through a double, as the original inlines it (a float parameter copy, then x * x in double)
 static inline float Sqr_5b9(float x) {
     double d = x;

@@ -12,6 +12,7 @@
 #include "Matrix.h"
 #include "Timer.h"
 #include "Camera.h"
+float gSlowMotionFrequencyScale = 0.5f; // 0x93bd68
 
 static inline bool IsSoundManagerPaused(CAESoundManager* m) { return gUserPause || gCodePause || m->m_bManuallyPaused; }
 static inline void FollowSoundEntity(CAESound* s) {

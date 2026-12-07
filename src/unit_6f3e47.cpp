@@ -105,7 +105,7 @@ void CCarGenerator::Func_6f40a0() { count = 0; }
 // Car generators (0x20 each at 0xca8a70, 500): model +0, colours +2/+3, position * 8 +4..+8, angle
 // byte +0xa, alarm +0xb, door lock +0xc, flags +0xd, delays +0xe/+0x10, timer +0x14, vehicle +0x18,
 // count +0x1a, ipl +0x1c, in use +0x1d. Fields by offset.
-extern int gNumCarGenerators;                 // 0xca8974
+int gNumCarGenerators; // 0xca8974
 
 extern unsigned char gPlayerIndex;             // 0xc100bc
 extern float g_bfc53c;                         // 0xbfc53c (camera range scale)
@@ -277,8 +277,8 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
-extern int gNumParkedCars_9e0be0;                                                             // 0x9e0be0
-extern char g_95d5d0_6f4;                                                                     // 0x95d5d0
+int gNumParkedCars_9e0be0; // 0x9e0be0
+char g_95d5d0_6f4; // 0x95d5d0
 extern CIdList gAppropriateCars;            // 0xc9bd50
 int GetZoneInfo(CVector* p, int a);         // 0x585e90
 void RequestModel_408b00(int id, int flags);       // 0x408b00
@@ -292,7 +292,7 @@ extern CAutoPilotNodeAddress* gPathLinks[];                                   //
 void WorldAdd(class CEntity* e);                                               // 0x57c410
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
 CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
-extern unsigned gStaticGuard_cac900;        // 0xcac900
+unsigned gStaticGuard_cac900; // 0xcac900
 extern CVector gStaticOffs_cac8f4;          // 0xcac8f4
 int RandomRange(int lo, int hi);            // 0x407320
 void SetClumpPluginInt(void* clump, int a); // 0x767200
@@ -617,8 +617,8 @@ void CDamageManager::SetEngineStatus(int state) {
 int CDamageManager::GetEngineStatus() { return m_nEngineStatus; }
 
 extern float gTimeStep;              // 0xc0fd50
-extern float gDoorMaxSpeed_6f5;      // 0x94a6b4
-extern float gDoorOpenThreshold_6f5; // 0x94a6e0
+float gDoorMaxSpeed_6f5 = 0.5f; // 0x94a6b4
+float gDoorOpenThreshold_6f5 = 0.1f; // 0x94a6e0
 void gta_missing_at(unsigned address, const char* reason);
 
 // 0x6f5ab0
@@ -1006,25 +1006,25 @@ bool Func_6f89f0(short a0) { return a0 == 19; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94a640; // 0x94a640
+float g_94a640 = 0.0004f; // 0x94a640
 // 0x89c620 target: ??__Eg_ca8964@@YAXXZ
 float g_ca8964 = g_94a640 * 10.0; // 0xca8964
 extern float gWakeLifetime;       // 0x94a624
 // 0x89c640 target: ??__Eg_ca8968@@YAXXZ
 float g_ca8968 = 1.2000000476837158 / gWakeLifetime; // 0xca8968
-extern float g_94a668;                               // 0x94a668
+float g_94a668 = 0.0004f; // 0x94a668
 // 0x89c660 target: ??__Eg_cac8f0@@YAXXZ
 float g_cac8f0 = g_94a668 * 10.0; // 0xcac8f0
-extern float g_94a67c;            // 0x94a67c
+float g_94a67c = 0.0004f; // 0x94a67c
 // 0x89c680 target: ??__Eg_cac904@@YAXXZ
 float g_cac904 = g_94a67c * 10.0; // 0xcac904
-extern float g_94a6ac;            // 0x94a6ac
+float g_94a6ac = 0.0004f; // 0x94a6ac
 // 0x89c6a0 target: ??__Eg_cac908@@YAXXZ
 float g_cac908 = g_94a6ac * 10.0; // 0xcac908
-extern float g_94a6d8;            // 0x94a6d8
+float g_94a6d8 = 0.0004f; // 0x94a6d8
 // 0x89c6c0 target: ??__Eg_cac90c@@YAXXZ
 float g_cac90c = g_94a6d8 * 10.0; // 0xcac90c
-extern float g_94a7b8;            // 0x94a7b8
+float g_94a7b8 = 0.0004f; // 0x94a7b8
 // 0x89c6e0 target: ??__Eg_cac930@@YAXXZ
 float g_cac930 = g_94a7b8 * 10.0; // 0xcac930
 
@@ -1222,8 +1222,8 @@ void CBuoyancy::FindWaterLevelNorm(const CVector* vecInitialZPos, CVector* outVe
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern float gBranchDraft_94a684;  // 0x94a684
-extern float gBranchDraft_94a6f0;  // 0x94a6f0
+float gBranchDraft_94a684 = 2.5f; // 0x94a684
+float gBranchDraft_94a6f0 = 1.0f; // 0x94a6f0
 
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2); // 0x6f5330
 // component comp of vehicle param_2 takes damage param_4 (scaled by its per-component factor at 0x94a684,
@@ -1272,7 +1272,7 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
 // Samples count points along the segment; each point is fed to the fx system and the audio object.
 float Draft_54ced0(float x1, float y1, float x2, float y2);         // 0x54ced0 (atan2-like)
 float Func_54c9d0(float param_1);                              // 0x54c9d0
-extern float g_94a7c4;                                     // 0x94a7c4 (max length clamp)
+float g_94a7c4 = 0.1f; // 0x94a7c4 (max length clamp)
 // 0x6f78a0
 void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB, CVector argV, unsigned char argFlag) {
     float x0 = argA.x, y0 = argA.y, z0 = argA.z, x1 = argB.x, y1 = argB.y, z1 = argB.z;
@@ -1659,7 +1659,7 @@ bool CDoor::Func_6f6a90() {
 }
 
 extern float g_94b354_6f3;  // 0x94b354
-extern float g_94b358_6f3;  // 0x94b358
+float g_94b358_6f3 = 0.00555556f; // 0x94b358
 
 // 0x6f6ae0
 bool CDoor::Func_6f6ae0() {
@@ -1794,21 +1794,21 @@ float* Multiply3x3_MV(void* out, void* m, float* buf); // 0x5b3260
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 float* Multiply3x3_VM(void* out, float* v, void* m);   // 0x5b32c0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-extern float g_94a6c0;                                                                    // 0x94a6c0
-extern float g_94a6bc;                                                                    // 0x94a6bc
-extern float g_94a6c8;                                                                    // 0x94a6c8
+float g_94a6c0 = 0.1f; // 0x94a6c0
+float g_94a6bc = 0.1f; // 0x94a6bc
+float g_94a6c8 = 0.02f; // 0x94a6c8
 extern float g_94a784[];                                                                  // 0x94a784
 extern float g_94a6f4[];                                                                  // 0x94a6f4
 extern float g_94a760[];                                                                  // 0x94a760
 extern float g_94a73c[];                                                                  // 0x94a73c
-extern float g_94a7c0;                                                                    // 0x94a7c0
-extern float g_cac910;                                                                    // 0xcac910
-extern float g_cac914;                                                                    // 0xcac914
-extern float g_cac918;                                                                    // 0xcac918
-extern float g_cac91c;                                                                    // 0xcac91c
-extern float g_cac920;                                                                    // 0xcac920
-extern float g_cac924;                                                                    // 0xcac924
-extern unsigned int g_cac928;                                                             // 0xcac928
+float g_94a7c0 = 2.0f; // 0x94a7c0
+float g_cac910; // 0xcac910
+float g_cac914; // 0xcac914
+float g_cac918; // 0xcac918
+float g_cac91c; // 0xcac91c
+float g_cac920; // 0xcac920
+float g_cac924; // 0xcac924
+unsigned int g_cac928; // 0xcac928
 
 static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : v); }
 

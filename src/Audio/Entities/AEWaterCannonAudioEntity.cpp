@@ -6,6 +6,7 @@
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "WaterCannon.h"
+float gWaterCannon_93c5cc[9] = {6.0f, 1.78f, 2.0f, -9.0f, 0.5f, 2.0f, -3.0f, 1.0f, 2.0f}; // 0x93c5cc
 // the water cannon's audio entity (CAEWaterCannonAudioEntity, vtable 0x8ad83c's neighbour; RTTI row 0x50e3e0):
 // its owner +4, the tempSound +8, a flag +0x7c, a second sound on/off +0x7d with its position +0x80, four
 // sounds +0x90..+0x9c (the manager's copies)

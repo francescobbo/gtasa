@@ -43,6 +43,7 @@
 #include "tCastDraftRecord.h"
 #include "TheScriptsData.h"
 #include "CShortArrayHolder.h"
+short gNumScriptThings3_abb9f8_4990; // 0xabb9f8
 
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset> CSeekRadiusAngle_4986; // vtable 0x8a3c4c
 

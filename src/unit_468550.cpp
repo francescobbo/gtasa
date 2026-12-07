@@ -37,6 +37,7 @@
 #include "Rect.h"
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
+char gScriptSpace[0x41ac8]; // 0xac12d0
 extern int gMissionLocals[];           // 0xac02d0
 extern CRunningScript* gActiveScripts; // 0xb02d98
 extern CRunningScript* gIdleScripts;   // 0xac02cc

@@ -79,12 +79,12 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
 
 class CAnimBlendAssociation;
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-extern float gBmxHopPhase_94a5e0;                // 0x94a5e0
-extern float gBmxHop_94a5e4;                     // 0x94a5e4
-extern float gBmxLean_94a5e8;                    // 0x94a5e8
-extern float gBmxHop510_94a5ec;                  // 0x94a5ec
-extern float gBmxLean510_94a5f0;                 // 0x94a5f0
-extern float gBmxLeanPhase_ca889c;               // 0xca889c
+float gBmxHopPhase_94a5e0 = 1.5707964f; // 0x94a5e0
+float gBmxHop_94a5e4 = 0.3f; // 0x94a5e4
+float gBmxLean_94a5e8 = 0.07f; // 0x94a5e8
+float gBmxHop510_94a5ec = 0.087f; // 0x94a5ec
+float gBmxLean510_94a5f0 = 0.02f; // 0x94a5f0
+float gBmxLeanPhase_ca889c; // 0xca889c
 
 static float BmxAnimationSine_6ee(CAnimBlendAssociation* animation, float phase) {
     float time = animation->currentTime;
@@ -291,7 +291,7 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
 
 // the player's pad (0x6260e0); its stick / button readers (unit_5483f0.cpp)
 float GetStatModifier(int kind);      // 0x570260
-extern char g_9e0c89_6ef;             // 0x9e0c89 (multiplies the hop by 5)
+char g_9e0c89_6ef; // 0x9e0c89 (multiplies the hop by 5)
 
 // the bunny hop anim's (0xce) finish callback (set in 0x6ef340): with both wheels down, the bike
 // is pushed along its up axis by the charge (+0x814) and turned about it
@@ -392,7 +392,7 @@ void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
 void MoveSimpleBike(CVehicle* bike);     // 0x438c50
 void DriveBikeAI(CVehicle* bike);        // 0x43a050
 void gta_missing_at(unsigned addr, const char* what);
-extern char gBmxSuspensionRenderMode_ca88a4;              // 0xca88a4
+char gBmxSuspensionRenderMode_ca88a4; // 0xca88a4
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 
 // 0x6ef610

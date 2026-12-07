@@ -30,8 +30,8 @@ void ResumeCounter();                                                           
 bool FileSeek(FILE* f, int offset, int origin);                                                  // 0x548930
 char* GxtToAnsi(const char* text, unsigned char skip);                                            // 0x6cd190
 unsigned HashKeyUpper(const char* s);                                                             // 0x54d090 (unit_5483f0.cpp)
-extern char gGxtAnsiBuf[256];                                                                     // 0xca7e78
-extern char gMissingText[0x19];                                                                   // 0xca7a00: returned for unknown keys
+char gGxtAnsiBuf[256]; // 0xca7e78
+char gMissingText[0x19]; // 0xca7a00 returned for unknown keys
 extern unsigned char g_bffbe0;                                                                    // 0xbffbe0
 void Func_6cc5e0(char* text);                                                                     // 0x6cc5e0
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
@@ -142,7 +142,7 @@ void ClearPrints(bool keep) {
 }
 
 // key name
-extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
+char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
 void GxtStrcpy(const char* src, char* dst);  // 0x735c40
 // 0x6cb870
 void ClearScriptTimers() {
@@ -1012,15 +1012,15 @@ CParamBlock* CParamBlock::Func_6cdf70(CParamBlock* p0, CParamBlock* p1, CParamBl
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9497fc; // 0x9497fc
+float g_9497fc = 0.0004f; // 0x9497fc
 // 0x89c500 target: ??__Eg_ca70b8@@YAXXZ
 float g_ca70b8 = g_9497fc * 10.0; // 0xca70b8
-extern float g_949954;            // 0x949954
+float g_949954 = 0.0004f; // 0x949954
 // 0x89c520 target: ??__Eg_ca7e70@@YAXXZ
 float g_ca7e70 = g_949954 * 10.0; // 0xca7e70
 
 // ---- bulk: the remaining functions of the row ----
-extern char g_ca7f78[256];                                                                    // 0xca7f78
+char g_ca7f78[256]; // 0xca7f78
 extern unsigned char g_949848[256];                                                           // 0x949848 upper case of 0x80-0xff (French)
 extern unsigned char g_9497c8[256];                                                           // 0x9497c8 the same for German, Italian, Spanish
 void SetUserFilesWorkDir();                                                                           // 0x548800

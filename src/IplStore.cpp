@@ -24,12 +24,14 @@
 #include "Pools.h"
 #include "IplPool.h"
 #include "IplBinaryHeader.h"
+CQuadTreeNode* gIplQuadTree; // 0x95bbb8
+CIplPool* gIplPool; // 0x95bbbc
 
 // Unit 0x4045f0-0x4063e0 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees): IPL store
 // (slots, lod arrays, required IPLs, loading).
 // IPL file slots (0x34 bytes, from 0x405b90): bounds, name +0x10, building / dummy id ranges, flags.
 extern void** gLodArrays_95bb18[]; // 0x95bb18
-extern int gNumLodArrays;          // 0x95bb10
+int gNumLodArrays; // 0x95bb10
 
 extern CVector gIplExtraPosV_95bbc8; // 0x95bbc8
 // file-static: the flag store does not alias the read through pos, so it is scheduled after the z load
@@ -45,7 +47,7 @@ void ClearIplExtraPos() { gIplExtraPosPending_95bb14 = false; }
 
 // IPL def (0x34): rect +0, interior +0x2c, loaded +0x2d, required +0x2e, ignore +0x2f, ignore when
 // deleted +0x30
-extern int gIplRequestArea_95bb08; // 0x95bb08
+int gIplRequestArea_95bb08; // 0x95bb08
 // 0x404630
 void SetIfIplIsRequired_404630(float* pos, void* item) {
     CIplDef* d = (CIplDef*)item;
@@ -158,7 +160,7 @@ bool ColAccelIsCached();                        // 0x5cd100
 void RequestModel_408b00(int id, int flags);    // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
-extern void** gIplEntityEnd_95bb0c;                                      // 0x95bb0c: where the streamed IPLs append entities
+void** gIplEntityEnd_95bb0c; // 0x95bb0c where the streamed IPLs append entities
 void WorldRemove(class CEntity* e);                         // 0x57c480
 void WorldAdd(class CEntity* e);                            // 0x57c410
 void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
@@ -764,6 +766,6 @@ void RequestModel_408b00(int id, int flags); // 0x408b00
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_914058; // 0x914058
+float g_914058 = 0.0004f; // 0x914058
 // 0x898fa0 target: ??__Eg_95bb00@@YAXXZ
 float g_95bb00 = g_914058 * 10.0; // 0x95bb00

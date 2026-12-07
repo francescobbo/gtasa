@@ -47,68 +47,69 @@
 #include "tasks/TaskComplexClasses.h"
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
-extern int gListA_abc2b0[0x28]; // 0xabc2b0
-extern int gListB_abc260[0x14]; // 0xabc260
-extern int g_abc2b4;   // 0xabc2b4
-extern int g_abc2b8;   // 0xabc2b8
-extern int g_abc2bc;   // 0xabc2bc
-extern int g_abc2c0;   // 0xabc2c0
-extern int g_abc2c4;   // 0xabc2c4
-extern int g_abc2c8;   // 0xabc2c8
-extern int g_abc2cc;   // 0xabc2cc
-extern int g_abc2d0;   // 0xabc2d0
-extern int g_abc2d4;   // 0xabc2d4
-extern int g_abc2d8;   // 0xabc2d8
-extern int g_abc2dc;   // 0xabc2dc
-extern int g_abc2e0;   // 0xabc2e0
-extern int g_abc2e4;   // 0xabc2e4
-extern int g_abc2e8;   // 0xabc2e8
-extern int g_abc2ec;   // 0xabc2ec
-extern int g_abc2f0;   // 0xabc2f0
-extern int g_abc2f4;   // 0xabc2f4
-extern int g_abc2f8;   // 0xabc2f8
-extern int g_abc2fc;   // 0xabc2fc
-extern int g_abc300;   // 0xabc300
-extern int g_abc304;   // 0xabc304
-extern int g_abc308;   // 0xabc308
-extern int g_abc30c;   // 0xabc30c
-extern int g_abc310;   // 0xabc310
-extern int g_abc314;   // 0xabc314
-extern int g_abc318;   // 0xabc318
-extern int g_abc31c;   // 0xabc31c
-extern int g_abc320;   // 0xabc320
-extern int g_abc324;   // 0xabc324
-extern int g_abc328;   // 0xabc328
-extern int g_abc32c;   // 0xabc32c
-extern int g_abc330;   // 0xabc330
-extern int g_abc334;   // 0xabc334
-extern int g_abc338;   // 0xabc338
-extern int g_abc33c;   // 0xabc33c
-extern int g_abc340;   // 0xabc340
-extern int g_abc344;   // 0xabc344
-extern int g_abc348;   // 0xabc348
-extern int g_abc34c;   // 0xabc34c
-extern int g_abc264;   // 0xabc264
-extern int g_abc268;   // 0xabc268
-extern int g_abc26c;   // 0xabc26c
-extern int g_abc270;   // 0xabc270
-extern int g_abc274;   // 0xabc274
-extern int g_abc278;   // 0xabc278
-extern int g_abc27c;   // 0xabc27c
-extern int g_abc280;   // 0xabc280
-extern int g_abc284;   // 0xabc284
-extern int g_abc288;   // 0xabc288
-extern int g_abc28c;   // 0xabc28c
-extern int g_abc290;   // 0xabc290
-extern int g_abc294;   // 0xabc294
-extern int g_abc298;   // 0xabc298
-extern int g_abc29c;   // 0xabc29c
-extern int g_abc2a0;   // 0xabc2a0
-extern int g_abc2a4;   // 0xabc2a4
-extern int g_abc2a8;   // 0xabc2a8
-extern int g_abc2ac;   // 0xabc2ac
+char gPedGroupIntel_p2[8][0x2d4]; // 0xc967b0
+int gListA_abc2b0[0x28]; // 0xabc2b0
+int gListB_abc260[0x14]; // 0xabc260
+int g_abc2b4; // 0xabc2b4
+int g_abc2b8; // 0xabc2b8
+int g_abc2bc; // 0xabc2bc
+int g_abc2c0; // 0xabc2c0
+int g_abc2c4; // 0xabc2c4
+int g_abc2c8; // 0xabc2c8
+int g_abc2cc; // 0xabc2cc
+int g_abc2d0; // 0xabc2d0
+int g_abc2d4; // 0xabc2d4
+int g_abc2d8; // 0xabc2d8
+int g_abc2dc; // 0xabc2dc
+int g_abc2e0; // 0xabc2e0
+int g_abc2e4; // 0xabc2e4
+int g_abc2e8; // 0xabc2e8
+int g_abc2ec; // 0xabc2ec
+int g_abc2f0; // 0xabc2f0
+int g_abc2f4; // 0xabc2f4
+int g_abc2f8; // 0xabc2f8
+int g_abc2fc; // 0xabc2fc
+int g_abc300; // 0xabc300
+int g_abc304; // 0xabc304
+int g_abc308; // 0xabc308
+int g_abc30c; // 0xabc30c
+int g_abc310; // 0xabc310
+int g_abc314; // 0xabc314
+int g_abc318; // 0xabc318
+int g_abc31c; // 0xabc31c
+int g_abc320; // 0xabc320
+int g_abc324; // 0xabc324
+int g_abc328; // 0xabc328
+int g_abc32c; // 0xabc32c
+int g_abc330; // 0xabc330
+int g_abc334; // 0xabc334
+int g_abc338; // 0xabc338
+int g_abc33c; // 0xabc33c
+int g_abc340; // 0xabc340
+int g_abc344; // 0xabc344
+int g_abc348; // 0xabc348
+int g_abc34c; // 0xabc34c
+int g_abc264; // 0xabc264
+int g_abc268; // 0xabc268
+int g_abc26c; // 0xabc26c
+int g_abc270; // 0xabc270
+int g_abc274; // 0xabc274
+int g_abc278; // 0xabc278
+int g_abc27c; // 0xabc27c
+int g_abc280; // 0xabc280
+int g_abc284; // 0xabc284
+int g_abc288; // 0xabc288
+int g_abc28c; // 0xabc28c
+int g_abc290; // 0xabc290
+int g_abc294; // 0xabc294
+int g_abc298; // 0xabc298
+int g_abc29c; // 0xabc29c
+int g_abc2a0; // 0xabc2a0
+int g_abc2a4; // 0xabc2a4
+int g_abc2a8; // 0xabc2a8
+int g_abc2ac; // 0xabc2ac
 extern int g_b11b60[]; // 0xb11b60
-extern char g_94bd45;  // 0x94bd45
+char g_94bd45 = 1; // 0x94bd45
 
 
 

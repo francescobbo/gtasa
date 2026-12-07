@@ -11,6 +11,7 @@
 #define SEMITONES_3 1.18921f
 #include "Fx.h"
 #include <math.h>
+float gExplosionSpeeds_91e734[3] = {1.12f, 1.0f, 0.88f}; // 0x91e734
 
 // fades a playing explosion sound out by 1 dB a frame (not below 0)
 // 0x4e7670

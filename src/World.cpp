@@ -53,19 +53,20 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 #include "World.h"
+unsigned short g_93fe1c = 65535; // 0x93fe1c
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
-extern char g_c100b4;             // 0xc100b4
-extern char g_c100b5;             // 0xc100b5
-extern char bForceProcessControl; // 0xc100b6 name: gta-reversed CWorld::bForceProcessControl (set around the second pass over postponed moving entities)
+char g_c100b4; // 0xc100b4
+char g_c100b5; // 0xc100b5
+char bForceProcessControl; // 0xc100b6 name: gta-reversed CWorld::bForceProcessControl (set around the second pass over postponed moving entities)
 extern char g_c100ba;             // 0xc100ba
 extern char g_c100bb;             // 0xc100bb
 void Func_405f90();               // 0x405f90
 extern CText gText;               // 0x949960
-extern float g_c100ac;            // 0xc100ac
+float g_c100ac; // 0xc100ac
 extern char g_c100b7;             // 0xc100b7
 extern char g_c100b8;             // 0xc100b8
-extern char g_c100b9;             // 0xc100b9
+char g_c100b9; // 0xc100b9
 
 // 0x57c310
 CEntity* Func_57c310(int a0) { return g_c50f88[a0]; }
@@ -128,7 +129,7 @@ void WorldRemove(CEntity* e) {
 
 extern unsigned short gScanCode;    // 0xc100c0
 extern CEntity* gIgnoredEntity_57c; // 0xc100b0 (skipped by the line tests)
-extern int gLineTests;              // 0xc100a8 (sum of 0x9dd148 per hit)
+int gLineTests; // 0xc100a8 (sum of 0x9dd148 per hit)
 extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
 inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEntity +0x2c as a short
 // the list heads of sector i: buildings, dummies (the sector scans take a double list as a single one: both start with the head)
@@ -1015,7 +1016,7 @@ extern char g_c100b5;                   // 0xc100b5
 extern char bForceProcessControl;       // 0xc100b6
 extern char g_c100ba;                   // 0xc100ba
 extern float gTimeStep;                 // 0xc0fd50
-extern float g_94089c_581;              // 0x94089c (base of the per-step speed damping)
+float g_94089c_581 = 0.707f; // 0x94089c (base of the per-step speed damping)
 // one entity of the moving list in the control pass: flagged for removal (0x800) it goes (peds other
 // than the player's through 0x62e8f0, the player's only out of the world), else slot 10 runs and
 // static / 0x40000 entities leave the moving list
@@ -1038,8 +1039,8 @@ static inline void ControlOne_581(CEntity* e) {
             ((CPhysical*)e)->RemoveFromMovingList();
     }
 }
-extern float gFloat_9408d4;                                                                       // 0x9408d4
-extern float gFloat_9408d0;                                                                       // 0x9408d0
+float gFloat_9408d4 = 0.2f; // 0x9408d4
+float gFloat_9408d0 = 3000.0f; // 0x9408d0
 extern float gTimeStep_c0fd50;                                                                    // 0xc0fd50
 bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
@@ -1853,10 +1854,10 @@ const char* CZone::Func_585a00() { return gText.Get(label); }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_940894; // 0x940894
+float g_940894 = 0.0004f; // 0x940894
 // 0x89ae20 target: ??__Eg_c0fee8@@YAXXZ
 float g_c0fee8 = g_940894 * 10.0; // 0xc0fee8
-extern float g_9408b0;            // 0x9408b0
+float g_9408b0 = 0.0004f; // 0x9408b0
 // 0x89ae40 target: ??__Eg_c100c8@@YAXXZ
 float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
 
@@ -1885,7 +1886,7 @@ CSector::~CSector() {} // the members' destructors flush the lists
 
 // bulk pass (agent 5): the rest of the unit, address order
 
-extern int gNumColPoints_c100c4;       // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
+int gNumColPoints_c100c4; // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
 extern int gCutsceneState_57d;         // 0xbd6f38
 extern char g_bfe9b0[];                // 0xbfe9b0 debug message buffer
 void ShutdownIplStore();                    // 0x406060
@@ -2383,7 +2384,7 @@ void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short
 bool IsGlassBreakable(CEntity* e);                                                                                                                 // 0x4a3130
 int Func_4a3410(CEntity* e);                                                                                                                        // 0x4a3410 the glass's alpha
 void Func_4a3340(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
-extern short g_9408a0;                                                                                                                              // 0x9408a0 alpha step
+short g_9408a0 = 8; // 0x9408a0 alpha step
 // glass objects within radius of pos: out = the last one's matrix up vector, alpha raised by the
 // step when fade; 2 when one reached 0xff, 1 when there was glass, else 0
 // 0x57ee60

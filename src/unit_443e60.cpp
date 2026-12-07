@@ -48,18 +48,27 @@
 #include "DataGlobalsC.h"
 #include "RwCamera.h"
 #include "Pools.h"
+unsigned short gModel_93fe48 = 65535; // 0x93fe48
+unsigned short gModel_93fe50 = 65535; // 0x93fe50
+unsigned char g_9e2307; // 0x9e2307
+int g_9e2360; // 0x9e2360
+unsigned int g_9e2368; // 0x9e2368
+unsigned int g_9e236c; // 0x9e236c
+unsigned char g_9e2630; // 0x9e2630
+char g_9e2632; // 0x9e2632
+int g_9e2634; // 0x9e2634
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);           // 0x560ce0
-extern int g_9e25ec;        // 0x9e25ec
+int g_9e25ec; // 0x9e25ec
 extern float g_9e25fc;      // 0x9e25fc
-extern int g_9e2604;        // 0x9e2604
-extern char g_9e2640;       // 0x9e2640
+int g_9e2604; // 0x9e2604
+char g_9e2640; // 0x9e2640
 extern char g_9e2306;       // 0x9e2306
 extern int g_9e230c;        // 0x9e230c
 extern int gGameLogicState; // 0x9e2358
-extern char g_9e2364;       // 0x9e2364
+char g_9e2364; // 0x9e2364
 
 // 0x443e60
 void InitAtStartOfGame() {
@@ -97,7 +106,7 @@ void ResetGameLogicState(char keep) {
 }
 
 extern char g_bfc499_4442;                             // 0xbfc499
-extern CEntity* gSkipVehicle_9e2350_4442;              // 0x9e2350 (0: any)
+CEntity* gSkipVehicle_9e2350_4442; // 0x9e2350 (0: any)
 // the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
 // 0x444250
@@ -126,7 +135,7 @@ bool IsSkipWaitingForScriptToFadeIn() {
     return false;
 }
 
-extern char g_9e0c9d_4449;                                                                           // 0x9e0c9d
+char g_9e0c9d_4449; // 0x9e0c9d
 extern char g_bffc14;                                                                                // 0xbffc14
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 // the 2D point is inside the polygon (n vertices of 3 floats): odd number of crossings of a ray along x
@@ -293,11 +302,11 @@ CWeapon::CWeapon() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char g_9146a2;    // 0x9146a2
+char g_9146a2 = 1; // 0x9146a2
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
 extern char g_bd6f3e;                                                  // 0xbd6f3e
-extern float g_9e25c4_445;                                             // 0x9e25c4 last two-player distance
+float g_9e25c4_445; // 0x9e25c4 last two-player distance
 extern float g_9146a4_445;                                             // 0x9146a4 two-player max distance (20)
 extern char gByte;                                                     // 0x9146a0 wasted costs money
 extern char gByte_9146a1;                                              // 0x9146a1 busted costs money
@@ -397,10 +406,10 @@ CAEDoorAudioEntity* CAEDoorAudioEntity::Func_449f10() {
 
 // 0x9e235c in degrees): offered (1 / 4) until 25 m from the destination or 35 s; on the skip button the
 // screen fades (2), the player (or their vehicle) is moved there (3: fade in; 5 when 0x9e2305)
-extern unsigned gSkipTimer_9e2354;                               // 0x9e2354
+unsigned gSkipTimer_9e2354; // 0x9e2354
 extern CVector gSkipPos_9e2374;                                  // 0x9e2374
-extern float gSkipHeading_9e235c;                                // 0x9e235c
-extern char g_9e2305_445;                                        // 0x9e2305
+float gSkipHeading_9e235c; // 0x9e235c
+char g_9e2305_445; // 0x9e2305
 extern unsigned char gActiveCam;                                 // 0xbfc4a1
 extern char gCams_bfc678[][0x238];                               // 0xbfc678 (TheCamera's cams, a heading at +0)
 bool SkipCanBeActivated();                                          // 0x444250
@@ -842,8 +851,8 @@ char DoesPlayerControlThisZone(const unsigned char* fields) {
 extern int g_9147a8_446;        // 0x9147a8
 extern int g_9e2608_446[];      // 0x9e2608: zone indices
 
-extern int gTerritoryCounts_446[3];                  // 0x9e25cc
-extern int gTerritoryFactions_446[3];                // 0x9e25d8
+int gTerritoryCounts_446[3]; // 0x9e25cc
+int gTerritoryFactions_446[3]; // 0x9e25d8
 extern float g_9e263c;                               // 0x9e263c
 void SetStatValue(unsigned short stat, float value); // 0x570900
 
@@ -1257,10 +1266,10 @@ void Func_449f80(char a0, char a1) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_914698; // 0x914698
+float g_914698 = 0.0004f; // 0x914698
 // 0x8992f0 target: ??__Eg_9e22bc@@YAXXZ
 float g_9e22bc = g_914698 * 10.0; // 0x9e22bc
-extern float g_9146b8;            // 0x9146b8
+float g_9146b8 = 0.0004f; // 0x9146b8
 // 0x899310 target: ??__Eg_9e2370@@YAXXZ
 float g_9e2370 = g_9146b8 * 10.0; // 0x9e2370
 
@@ -1451,14 +1460,14 @@ extern int g_9e22a0_d;                          // 0x9e22a0
 extern float g_bfc52c_d;                        // 0xbfc52c
 extern int g_945d98_d[];                        // 0x945d98
 extern short g_c9c018_d[];                      // 0xc9c018
-extern int g_9e2660_d;                          // 0x9e2660
+int g_9e2660_d; // 0x9e2660
 extern unsigned char* g_9e262c_d;               // 0x9e262c
 extern float g_9e2620_d;                        // 0x9e2620
 extern unsigned char g_944164_d[];              // 0x944164
 extern unsigned char g_944170_d[];              // 0x944170
 extern unsigned char g_94417c_d[];              // 0x94417c
 extern int g_9e25f0_d;                          // 0x9e25f0
-extern CVehicle* g_9e25c8_d;                    // 0x9e25c8 the vehicle 0x42d630 makes from a car model (SetUpCarOccupants fills its driver / passengers)
+CVehicle* g_9e25c8_d; // 0x9e25c8 the vehicle 0x42d630 makes from a car model (SetUpCarOccupants fills its driver / passengers)
 extern CVector g_9e2648_d;                      // 0x9e2648
 
 extern const char gStr_8a30a0_d[]; // 0x8a30a0 "CODEGW1"

@@ -34,6 +34,8 @@
 #include "DataGlobalsC.h"
 #include "Pools.h"
 #include "rw_api.h"
+char gPedGroupActive[8]; // 0xc96768
+char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type);                                       // 0x619130
 float Func_62f090();                                                                                          // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
@@ -48,8 +50,8 @@ extern char gPedGroupAllocator_94565c[4];                                       
 void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
-extern char g_c96770;                                                            // 0xc96770
-extern int g_c96774;                                                             // 0xc96774
+char g_c96770; // 0xc96770
+int g_c96774; // 0xc96774
 __declspec(noinline) class CTaskAllocator* Func_617e50(CEvent* e, CPedGroup* g); // 0x617e50 (kept out of line: 0x618090 calls it) the task allocator for a group event
 char __stdcall Func_6186a0(int a0, int a1, CVector* a2, int type);               // 0x6186a0
 char __stdcall Func_618be0(int a0, int a1, CVector* a2, int type);               // 0x618be0
@@ -1024,7 +1026,7 @@ void* GetAnimHierarchyFromSkinClump(void* clump);                               
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
 float LimitAngle(float a);                                                              // 0x54ca40
 extern int gPluginAnim;                                                                 // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
-extern char g_c97e20;                                                                   // 0xc97e20
+char g_c97e20; // 0xc97e20
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 // the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
 #define BONE_FRAME_61A(data, hier, id) ((data)->frames[RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, id)].frame)
@@ -1129,7 +1131,7 @@ int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
 
 float LimitAngle(float a);                                                           // 0x54ca40
 void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
-extern float g_945694[6];                                                            // 0x945694 the arm limits (0x619950)
+float g_945694[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
 extern CVector g_9456dc;                                                             // 0x9456dc (1, 0, 0)
 // 0x619b30
 char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
@@ -1206,7 +1208,7 @@ void CPedIK::Func_619de0(CVector* target, float s) {
     Func_619b30(yaw, pitch, false, s);
 }
 
-extern char g_945718;   // 0x945718
+char g_945718 = 1; // 0x945718
 // 0x619f90
 void CPedIK::RotateTorsoForArm(CVector* target) {
     CPed* p = m_ped;
@@ -1684,12 +1686,12 @@ bool CPedIntelligence::Func_61aeb0(CEvent* e) { return GetEventGroup()->Func_4b2
 CPedGroup gPedGroups[8]; // 0xc96780
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_945324; // 0x945324
+float g_945324 = 0.0004f; // 0x945324
 // 0x89bb10 target: ??__Eg_c96750@@YAXXZ
 float g_c96750 = g_945324 * 10.0; // 0xc96750
-extern float g_945644;            // 0x945644
+float g_945644 = 0.0004f; // 0x945644
 // 0x89bb30 target: ??__Eg_c96778@@YAXXZ
 float g_c96778 = g_945644 * 10.0; // 0xc96778
-extern float g_945710;            // 0x945710
+float g_945710 = 0.0004f; // 0x945710
 // 0x89bbe0 target: ??__Eg_c97e24@@YAXXZ
 float g_c97e24 = g_945710 * 10.0; // 0xc97e24

@@ -16,7 +16,7 @@
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
 void Func_634d80(RtQuat* src, CVector* out);      // 0x634d80
 void Func_635230(CVector* angles, RtQuat* quat); // 0x635230
-extern char g_946361_635;                       // 0x946361
+char g_946361_635 = 1; // 0x946361
 // 0x6347f0
 CIKBone::CIKBone() {}
 
@@ -316,7 +316,7 @@ void CPedIntelligence::Func_6355b0(CTask* t) { m_TaskMgr.SetTaskSecondary(t, 5);
 // 0x634840
 CIKBone::~CIKBone() {}
 
-extern unsigned char gLayoutDraft_946360;   // 0x946360
+unsigned char gLayoutDraft_946360 = 1; // 0x946360
 
 // 0x635030
 void CIKBonePool::Func_635030() { list.Func_4b03c0(); }

@@ -19,14 +19,15 @@
 #include "Pool.h"
 #include "Zone.h"
 #include "AEAudioGameState.h"
+CQuadTreeNode* gEntryExitTree; // 0x9e22a8
 
 extern int g_9e22a4;                                         // 0x9e22a4
 extern CEntryExit* gEntryExitActive_9e22ac;                        // 0x9e22ac (the entry exit being used)
 extern char g_bd6f3e;                                        // 0xbd6f3e
-extern char g_9e2212;                                        // 0x9e2212
+char g_9e2212; // 0x9e2212
 extern char g_bfcdb8;                                        // 0xbfcdb8
 extern CVector gCamFront_bfcdcc;                             // 0xbfcdcc (camera front vector)
-extern float gCamFrontY;                                     // 0xbfcdd0 (its y)
+float gCamFrontY; // 0xbfcdd0 (its y)
 extern char gCamMat[]; // 0xbfce94
 extern char gCamMatrix2[]; // 0xbfcedc
 int CGameLogic_IsCoopGameGoingOn();                                           // 0x444000

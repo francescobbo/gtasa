@@ -32,18 +32,18 @@
 #include "QueuedRoadBlock.h"
 #include "NodeAddress.h"
 #include "RGBA.h"
-extern ObjectPool<CPointRoute>* g_c018c8;   // 0xc018c8
-extern ObjectPool<CPatrolRoute>* g_c018cc;  // 0xc018cc
-extern ObjectPool<CNodeRoute>* g_c018d0;    // 0xc018d0
+ObjectPool<CPointRoute>* g_c018c8; // 0xc018c8
+ObjectPool<CPatrolRoute>* g_c018cc; // 0xc018cc
+ObjectPool<CNodeRoute>* g_c018d0; // 0xc018d0
 
 // road blocks while wanted in a vehicle: a 16th of the road block nodes (0xabaf30, count 0xabaf20, done
 // flags 0xabadd8) per frame within 90 m get a block across the road (two around a median, or one spanning
 // to a matching node within 30 m with no line-of-sight hit); then one of the 16 queued blocks (0xabb448,
 // 0x1c each) is placed once the player is back within 90 m
-extern int gNumRoadBlockNodes_abaf20; // 0xabaf20
+int gNumRoadBlockNodes_abaf20; // 0xabaf20
 extern CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed RoadBlockNodes)
-extern char gRoadBlockDone[0x145];    // 0xabadd8
-extern char gRoadBlocksActive;        // 0xabaf24
+char gRoadBlockDone[0x145]; // 0xabadd8
+char gRoadBlocksActive; // 0xabaf24
 extern CQueuedRoadBlock gQueuedRoadBlocks_abb448[16];                // 0xabb448
 extern CPathNode* gPathNodes[];                                           // 0x9e7294 (ThePaths +0x804)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0

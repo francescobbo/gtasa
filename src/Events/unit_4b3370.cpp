@@ -42,9 +42,10 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "World.h"
-extern char g_9e0c9b;                                                                                    // 0x9e0c9b (a cheat: weapons 0, 1, 0x2e do the ped's whole health)
+ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
+char g_9e0c9b; // 0x9e0c9b (a cheat: weapons 0, 1, 0x2e do the ped's whole health)
 extern float g_c97e7c; // 0xc97e7c (a facing threshold)
-extern double g_9158ac; // 0x9158ac
+double g_9158ac = 4.890937649986092e-31; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
@@ -2831,10 +2832,10 @@ void CEventDamage::Func_4c1060(int a0, int a1, float a2, float a3) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9158bc; // 0x9158bc
+float g_9158bc = 0.0004f; // 0x9158bc
 // 0x899a50 target: ??__Eg_b12720@@YAXXZ
 float g_b12720 = g_9158bc * 10.0; // 0xb12720
-extern float g_915f00;            // 0x915f00
+float g_915f00 = 0.0004f; // 0x915f00
 // 0x899ad0 target: ??__Eg_b12808@@YAXXZ
 float g_b12808 = g_915f00 * 10.0; // 0xb12808
 
@@ -3040,7 +3041,7 @@ CEventVehicleCollision::CEventVehicleCollision(short piece, float impulse, CEnti
 extern float g_9158a8;             // 0x9158a8
 int Func_61e110(CPed* a, CPed* b); // 0x61e110 either respects / likes the other
 bool Func_54d7e0();                // 0x54d7e0 (the flag at 0xbffed8)
-extern char g_9e0c95;              // 0x9e0c95 (a cheat: the player takes no damage from most weapons)
+char g_9e0c95; // 0x9e0c95 (a cheat: the player takes no damage from most weapons)
 
 // 0x4b4c30
 void CDamageCalc::Func_4b4c30(CPed* ped, CDamageResponse* resp) {

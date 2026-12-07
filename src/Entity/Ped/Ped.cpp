@@ -65,11 +65,11 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);     // 0x4e07c0
 class CPed;
 
 extern unsigned char gActiveCam; // 0xbfc4a1
-extern CColData* gPlayerColData;   // 0x9e09cc
+CColData* gPlayerColData; // 0x9e09cc
 int ProcessColModels_5fe(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists,
                          bool split);                                                     // 0x417140
 float Func_5b5f80(unsigned char packed, float scale);                                     // 0x5b5f80
-extern float gF_945084_5fe;                                                               // 0x945084 (0.1: lighting blend per step)
+float gF_945084_5fe = 0.1f; // 0x945084 (0.1: lighting blend per step)
 extern CSurfaceInfos gSurfaceInfos_5fe; // 0xc0c750
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
@@ -1211,7 +1211,7 @@ bool WheelEffectsInterior();                                    // 0x7608d0
 bool PlayerNoRain();                                            // 0x7608e0
 char Func_440df0();                                             // 0x440df0
 extern CSurfaceInfos gSurfaceInfos_5ff;                         // 0xc0c750
-extern char g_bfff22;                                           // 0xbfff22 (no footstep particles)
+char g_bfff22; // 0xbfff22 (no footstep particles)
 static inline float Jitter_5ff(double k, double c) {
     float r = (float)(rand() / 32767.0);
     return (float)(r * k - c);
@@ -1264,8 +1264,8 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
             gFx.prt_smokeII_3_expand->AddParticle(&pos, &vel, 0.0f, (&mult), -1.0f, 1.2f, 0.6f, 0);
     }
 }
-extern float gF_94508c_601;                                                               // 0x94508c
-extern float gF_945088_601;                                                               // 0x945088
+float gF_94508c_601 = 0.3f; // 0x94508c
+float gF_945088_601 = -0.2f; // 0x945088
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 // a footstep of foot (1 left, 0 right): footprint / blood / dust particles, 0x5ff2b0 / 0x5ff490 at the
 // foot, the step timers when moving, and a splash in water
@@ -1737,13 +1737,13 @@ extern float gTc_c0d0e8[];                                                      
 extern float gTc_c0d128[];                                                           // 0xc0d128
 extern float gTc_c0d168[];                                                           // 0xc0d168
 extern float gTc[];                                                                  // 0xc0d1a8
-extern float gF_9441a0_6029;                                                         // 0x9441a0
-extern float gF_9441a4_6029;                                                         // 0x9441a4
-extern float gF_9441a8_6029;                                                         // 0x9441a8
-extern float gF_945090_6029;                                                         // 0x945090
-extern float g_d0d090;                                                               // 0xd0d090
+float gF_9441a0_6029 = 0.2f; // 0x9441a0
+float gF_9441a4_6029 = 0.1f; // 0x9441a4
+float gF_9441a8_6029 = 0.2f; // 0x9441a8
+float gF_945090_6029 = 5.0f; // 0x945090
+float g_d0d090; // 0xd0d090
 extern float g_d0d074;                                                               // 0xd0d074
-extern float gF_bfc5a0_6029;                                                         // 0xbfc5a0
+float gF_bfc5a0_6029; // 0xbfc5a0
 extern CVector gAxisX;                                                               // 0x9456dc (1, 0, 0)
 
 static CVector* Pos_6029(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -2112,7 +2112,7 @@ void WorldRemove(CEntity* e);                     // 0x57c480
 void ClearBlip(int type, int handle);                 // 0x5a52d0
 void ClearConversationsForPed(CPed* p);               // 0x43cef0
 void PedStatsInit(CPed* ped, char remove);            // 0x62ef40
-extern int g_c9d010_604;                              // 0xc9d010 (peds with flag 0x470 bit 16)
+int g_c9d010_604; // 0xc9d010 (peds with flag 0x470 bit 16)
 void PedIntelligenceDelete(CPedIntelligence* p);                  // 0x623b00
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
 // 0x603f80
@@ -2343,10 +2343,10 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9441c0; // 0x9441c0
+float g_9441c0 = 0.0004f; // 0x9441c0
 // 0x89ba50 target: ??__Eg_c96188@@YAXXZ
 float g_c96188 = g_9441c0 * 10.0; // 0xc96188
-extern float g_9450a0;            // 0x9450a0
+float g_9450a0 = 0.0004f; // 0x9450a0
 // 0x89ba70 target: ??__Eg_c96710@@YAXXZ
 float g_c96710 = g_9450a0 * 10.0; // 0xc96710
 

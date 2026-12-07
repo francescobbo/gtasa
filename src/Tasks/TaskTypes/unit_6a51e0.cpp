@@ -50,7 +50,7 @@
 #include "rw_min.h"
 #include "rw_api.h"
 unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
-extern float g_948e1c;                                     // 0x948e1c
+float g_948e1c = 1.4f; // 0x948e1c
 void Func_6a4720(CAnimBlendAssociation* anim, CTaskSimpleLand* data); // 0x6a4720
 float GetStatModifier(int which);                          // 0x570260
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
@@ -66,7 +66,7 @@ extern char gVtbl_8bb6d4[]; // 0x8bb6d4 vtable (CTaskComplexInAirAndLand)
 // 0x6a5210
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
-extern unsigned char g_9e0c94; // 0x9e0c94 (flag)
+unsigned char g_9e0c94; // 0x9e0c94 (flag)
 void Func_6a52c0_IK_guard_placeholder();
 // 0x6a52c0
 void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
@@ -492,8 +492,8 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
 }
 
 // names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
-extern unsigned char g_95e598;                                                          // 0x95e598 (flag, 1 = the factory at 0xb12de0 is usable)
-extern CBaseModelInfo* g_b12de0;                                                        // 0xb12de0 the jetpack's model info (model 0x172), CreateInstance (slot 11) makes the object stored at +0x40
+unsigned char g_95e598; // 0x95e598 (flag, 1 = the factory at 0xb12de0 is usable)
+CBaseModelInfo* g_b12de0; // 0xb12de0 the jetpack's model info (model 0x172), CreateInstance (slot 11) makes the object stored at +0x40
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 extern CVector g_9456e8;                                                                // 0x9456e8 an axis
 void RequestModel_408b00(int id, int flags);                                            // 0x408b00
@@ -537,7 +537,7 @@ void CTaskSimpleJetPack::Func_6a6fd0(CPed* ped) {
 }
 
 extern CVector gJetballPos_ca6d00; // 0xca6d00 (the position given to the jet pack effects; 3 words)
-extern unsigned int g_ca6d0c; // 0xca6d0c init flag (bit 0)
+unsigned int g_ca6d0c; // 0xca6d0c init flag (bit 0)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 // 0x6a70c0
 void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
@@ -748,7 +748,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
 CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(m_nAnimId, m_nAnimGroup, m_nTotalDownTime); }
 
 extern float gTimeStep;          // 0xc0fd50 time step
-extern int g_948ddc;             // 0x948ddc 500
+int g_948ddc = 500; // 0x948ddc 500
 
 // 0x6abaa0
 bool CTaskSimpleFall::ProcessPed(CPed* p) {
@@ -774,7 +774,7 @@ bool CTaskSimpleFall::ProcessPed(CPed* p) {
 }
 
 extern float gTimeStep;  // 0xc0fd50 time step
-extern float g_948e38;   // 0x948e38 -0.05f
+float g_948e38 = -0.05f; // 0x948e38 -0.05f
 
 static inline float LerpF_6ac2f0(float lo, float hi, float t) { return lo + (hi - lo) * t; } // name from behaviour
 // 0x6ac2f0
@@ -1329,9 +1329,9 @@ extern CVector gAxisX;               // 0x9456dc an axis
 extern CVector g_9456e8;             // 0x9456e8 an axis
 extern char g_str_jetball1_8bb860[]; // 0x8bb860 "jetball1"
 extern char g_str_jetball2_8bb854[]; // 0x8bb854 "jetball2"
-extern float g_949064_6ab;           // 0x949064 0.2
-extern float g_949060_6ab;           // 0x949060 10
-extern float g_94905c_6ab;           // 0x94905c 79.58
+float g_949064_6ab = 0.2f; // 0x949064 0.2
+float g_949060_6ab = 10.0f; // 0x949060 10
+float g_94905c_6ab = 79.57747f; // 0x94905c 79.58
 // one jet ball frame turned: idle (+0xd) by the time's sine / cosine, else by +0x14 (degrees, plus or
 // minus the lean) clamped to +-90 and +0x10 * 45 clamped to one side of 0; its position kept
 static void JetBall_6ab(CTaskSimpleJetPack* t, RwObject* clump, const char* name, float lean, bool second) {
@@ -1438,10 +1438,10 @@ flag:
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_948dd4; // 0x948dd4
+float g_948dd4 = 0.0004f; // 0x948dd4
 // 0x89c170 target: ??__Eg_ca66ac@@YAXXZ
 float g_ca66ac = g_948dd4 * 10.0; // 0xca66ac
-extern float g_948e74;            // 0x948e74
+float g_948e74 = 0.0004f; // 0x948e74
 // 0x89c190 target: ??__Eg_ca66b8@@YAXXZ
 float g_ca66b8 = g_948e74 * 10.0; // 0xca66b8
 
@@ -1638,14 +1638,14 @@ static inline int ClampSector_6abe(int v) {
     return r;
 }
 static inline int SectorOf_6abe(double v) { return (int)floorf((float)(v / 50.0 + 60.0)); }
-extern float g_948e20; // 0x948e20
-extern float g_948e24; // 0x948e24
-extern float g_948e28; // 0x948e28
-extern float g_948e2c; // 0x948e2c
-extern float g_948e30; // 0x948e30
-extern unsigned int g_948e40; // 0x948e40
-extern unsigned int g_948e44; // 0x948e44
-extern unsigned int g_948e48; // 0x948e48
+float g_948e20 = 0.8f; // 0x948e20
+float g_948e24 = 0.6f; // 0x948e24
+float g_948e28 = 0.3f; // 0x948e28
+float g_948e2c = 0.5f; // 0x948e2c
+float g_948e30 = 1.308997f; // 0x948e30
+unsigned int g_948e40 = 0x3f490fdb; // 0x948e40
+unsigned int g_948e44 = 0xbe4ccccd; // 0x948e44
+unsigned int g_948e48 = 0x3c23d70a; // 0x948e48
 
 // Scans one sector list (list->first = {entity, next} nodes) for an entity the ped's probe model touches
 // (the probe is gColModel_ca6c40, or ca6c70 for wantC, ca6ca0 for wantA). wantC / wantA: return the first
@@ -1904,7 +1904,7 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
 }
 
 // ---- 0x6abbb0..0x6abe20 (draft): CTaskComplexJump::CreateNextSubTask and the probe it reads. ----
-extern unsigned int g_ca6c6c;                       // 0xca6c6c init flag for Func_6a5ff0
+unsigned int g_ca6c6c; // 0xca6c6c init flag for Func_6a5ff0
 void* Func_6abbb0_TaskNew(unsigned size);           // 0x639c00 operator new (TaskNew)
 
 // 0x6abbb0

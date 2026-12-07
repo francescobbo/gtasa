@@ -28,7 +28,7 @@
 #include "rw_api.h"
 #include "RpAtomic.h"
 #include "KeyFrameTrans.h"
-extern float g_c0f744;          // 0xc0f744
+float g_c0f744; // 0xc0f744
 void InitPedRelations();        // 0x6258b0
 void InitInteriorAnimOffsets(); // 0x675fc0
 
@@ -235,7 +235,7 @@ int CPed::GetWeaponSlot(int a0) { return GetWeaponInfo_7771e0(a0, 1)->slot; }
 char* GetFirstObject(void* frame);            // 0x761730
 void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
 extern unsigned short g_944198_5fb4;          // 0x944198 flash duration
-extern int g_94507c_5fb4;                     // 0x94507c flash alpha scale
+int g_94507c_5fb4 = 350; // 0x94507c flash alpha scale
 // the muzzle flash atomic (+0x4f8) for the left (+0x508) or right (+0x504) hand: alpha from the time
 // left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
 // 0x5fb4e0
@@ -293,7 +293,7 @@ float CPed::GetBikeRidingSkill() {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
-extern char g_945080;                             // 0x945080 (halves the first angle)
+char g_945080 = 1; // 0x945080 (halves the first angle)
 static inline RwMatrix* BoneMatrix_5fb(void* hier, int tag) {
     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, tag);
     return RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + i;

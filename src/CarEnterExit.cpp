@@ -379,9 +379,9 @@ CPed* Func_675780(CVehicle* veh, int door) {
 
 void RequestModel_408b00(int id, int flags);   // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-extern char gSeatOffsetsDone_ca6410;            // 0xca6410
+char gSeatOffsetsDone_ca6410; // 0xca6410
 extern float gSeatOffset_ca6418[3];             // 0xca6418
-extern float gSitOffset_ca6424[3];              // 0xca6424
+float gSitOffset_ca6424[3]; // 0xca6424
 extern float gAnimOffsets_ca6430[4][3];         // 0xca6430
 // root translation of an anim: last frame minus first
 static void AnimDelta_675(int group, int id, float* out) {
@@ -801,7 +801,7 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9479c0; // 0x9479c0
+float g_9479c0 = 0.0004f; // 0x9479c0
 // puts the ped straight into the vehicle (as driver, or into the door's seat), with its drive task
 // 0x676970
 bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
@@ -1455,16 +1455,16 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
 
 // 0x89c020 target: ??__Eg_ca640c@@YAXXZ
 float g_ca640c = g_9479c0 * 10.0; // 0xca640c
-extern float g_947f50;            // 0x947f50
+float g_947f50 = 0.0004f; // 0x947f50
 // 0x89c040 target: ??__Eg_ca6414@@YAXXZ
 float g_ca6414 = g_947f50 * 10.0; // 0xca6414
-extern float g_9481c8;            // 0x9481c8
+float g_9481c8 = 0.0004f; // 0x9481c8
 // 0x89c060 target: ??__Eg_ca6460@@YAXXZ
 float g_ca6460 = g_9481c8 * 10.0; // 0xca6460
-extern float g_9481dc;            // 0x9481dc
+float g_9481dc = 0.0004f; // 0x9481dc
 // 0x89c080 target: ??__Eg_ca6464@@YAXXZ
 float g_ca6464 = g_9481dc * 10.0; // 0xca6464
-extern float g_948390;            // 0x948390
+float g_948390 = 0.0004f; // 0x948390
 // 0x89c0a0 target: ??__Eg_ca6468@@YAXXZ
 float g_ca6468 = g_948390 * 10.0; // 0xca6468
 

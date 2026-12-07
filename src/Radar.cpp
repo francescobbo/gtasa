@@ -42,6 +42,8 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Pools.h"
+char g_abbe23; // 0xabbe23
+int gRadarTxds_c365f8[12*12]; // 0xc365f8
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
 extern unsigned char gPlayerIndex; // 0xc100bc: current player index
@@ -58,11 +60,11 @@ float Func_5a0420(float* v);                  // 0x5a0420
 extern char g_c33991;                         // 0xc33991
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
 extern char g_abbe24;                         // 0xabbe24
-extern float g_c339a8;                        // 0xc339a8
-extern float g_c339ac;                        // 0xc339ac
-extern float g_c3399c;                        // 0xc3399c
-extern float g_c339a0;                        // 0xc339a0
-extern float g_c339a4;                        // 0xc339a4
+float g_c339a8; // 0xc339a8
+float g_c339ac; // 0xc339ac
+float g_c3399c; // 0xc3399c
+float g_c339a0; // 0xc339a0
+float g_c339a4; // 0xc339a4
 
 extern RadarBlipTextureName gRadarBlipNames_943158[64]; // 0x943158
 extern CSprite2d g_c383b8[64];               // 0xc383b8: radar sprites
@@ -521,8 +523,8 @@ void Func_5a5520(int handle) {
     b->m_flags = 1;
 }
 
-extern int g_c36480_5a5;                    // 0xc36480
-extern int g_c36484_5a5;                    // 0xc36484
+int g_c36480_5a5; // 0xc36480
+int g_c36484_5a5; // 0xc36484
 extern float gRadarRange_c36494;            // 0xc36494
 // radar init: blips cleared, the radar tile dictionaries ("radarNN")
 // 0x5a5800
@@ -558,16 +560,16 @@ char Func_5a0d20(int sprite, char layer);                                       
 void Func_5a1bf0(float x, float y);                                                               // 0x5a1bf0
 void Func_5a1ac0(CSprite2d* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
 float Func_561100(int player);                                                                    // 0x561100: heading
-extern char g_c339b0_5a5;                                                                         // 0xc339b0
-extern int g_c339f0_5a5;                                                                          // 0xc339f0: map cursor x
-extern int g_c339f4_5a5;                                                                          // 0xc339f4: map cursor y
-extern char g_c339ec_5a5;                                                                         // 0xc339ec
-extern char g_c3397d_5a5;                                                                         // 0xc3397d
-extern char g_c3397e_5a5;                                                                         // 0xc3397e
-extern char g_c33980_5a5;                                                                         // 0xc33980
+char g_c339b0_5a5; // 0xc339b0
+int g_c339f0_5a5; // 0xc339f0 map cursor x
+int g_c339f4_5a5; // 0xc339f4 map cursor y
+char g_c339ec_5a5; // 0xc339ec
+char g_c3397d_5a5; // 0xc3397d
+char g_c3397e_5a5; // 0xc3397e
+char g_c33980_5a5; // 0xc33980
 extern float g_c36488_5a5;                                                                        // 0xc36488: radar rotation (cos?)
 extern float g_c3648c_5a5;                                                                        // 0xc3648c: radar rotation (sin?)
-extern float g_c36490_5a5;                                                                        // 0xc36490: radar angle
+float g_c36490_5a5; // 0xc36490 radar angle
 extern unsigned char gActiveCam;                                                                  // 0xbfc4a1
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
@@ -656,10 +658,10 @@ void Func_5a0810() {
     g_c36490_5a5 = angle;
 }
 
-extern float gRadarTileLeft_5a1;   // 0x94336c
-extern float gRadarTileTop_5a1;    // 0x943370
-extern float gRadarTileRight_5a1;  // 0x943374
-extern float gRadarTileBottom_5a1; // 0x943378
+float gRadarTileLeft_5a1 = 1000000.0f; // 0x94336c
+float gRadarTileTop_5a1 = -1000000.0f; // 0x943370
+float gRadarTileRight_5a1 = -1000000.0f; // 0x943374
+float gRadarTileBottom_5a1 = 1000000.0f; // 0x943378
 
 // 0x5a1d60
 void UpdateRadarTileBounds_5a1d60(int x, int y) {
@@ -857,9 +859,9 @@ void DrawRadarTile_5a3570(int x, int y) {
         Im2DRenderPrimitive(5, gSpriteVerts, count);
 }
 
-extern char gRadarTerritoriesVisible_5a3;      // 0xc33981
-extern float gRadarTerritoryBounds_5a3[4];     // 0xc384c4
-extern unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
+char gRadarTerritoriesVisible_5a3; // 0xc33981
+float gRadarTerritoryBounds_5a3[4]; // 0xc384c4
+unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
 
 // 0x5a3a80
 void DrawRadarTerritories_5a3a80(int) {
@@ -1001,8 +1003,8 @@ char Func_5a0d20(int sprite, char layer) {
     return !spriteLayer || spriteLayer == layer || (layer < 0 && RadarLayerEnabled(spriteLayer));
 }
 
-extern short gRadarLegendSprites_5a3[175];   // 0xc36498
-extern unsigned short gRadarLegendCount_5a3; // 0xc36838
+short gRadarLegendSprites_5a3[175]; // 0xc36498
+unsigned short gRadarLegendCount_5a3; // 0xc36838
 
 // 0x5a32f0
 void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
@@ -1077,13 +1079,13 @@ unsigned char RadarBlipAlpha_5a0580(float distance) {
 }
 
 extern char gDbgScriptAreas;                                                           // 0x8a3648
-extern char gRadarHeightMarkersVisible_5a4;                                            // 0xc3397f
+char gRadarHeightMarkersVisible_5a4; // 0xc3397f
 void Func_5a16b0(float param_1, float param_2, float param_3, unsigned int param_4, float param_5); // 0x5a16b0
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c); // 0x758150
 
-extern char gMapPlayerBlink_94337c;         // 0x94337c: the player marker shown (blinks: 500 ms on, 200 ms off)
-extern unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
+char gMapPlayerBlink_94337c = 1; // 0x94337c the player marker shown (blinks: 500 ms on, 200 ms off)
+unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
 // a blip's height marker at (x, y) (map page: 640x448 coordinates): a black outline (size + 1..3) under
 // the coloured shape (size .. size + 1): height 0 a triangle pointing down (the blip below the player),
 // 1 pointing up (above), 2 a square (level)
@@ -1152,8 +1154,8 @@ extern CRGBAOutOfLine g_c36840[6]; // 0xc36840: legend colours of the blip marke
 
 extern CText gRadarText;                              // 0x949960
 void PrintString(float x, float y, const char* text); // 0x738180
-extern unsigned char gRadarLegendPhase;               // 0xc384b8
-extern unsigned gRadarLegendPhaseTime;                // 0xc384bc
+unsigned char gRadarLegendPhase; // 0xc384b8
+unsigned gRadarLegendPhaseTime; // 0xc384bc
 
 // 0x59f980
 void DrawRadarLegendEntry(int x, int y, int sprite) {
@@ -1402,11 +1404,11 @@ legend:
 
 extern float gRadarRunways_5a5[4][4];                                                              // 0x943118: x, y, heading (degrees), approach length
 extern char g_abbe22;                                                                              // 0xabbe22
-extern char gRunwayApproachHidden_5a4;                                                             // 0xc384d8
-extern unsigned gRunwayApproachLast_5a4;                                                           // 0xc384dc
-extern short gRunwayApproachMark_5a4;                                                              // 0xc384e0 (function static)
-extern short gRunwayApproachDist_5a4;                                                              // 0xc384e4 (function static)
-extern unsigned gRunwayApproachInit_5a4;                                                           // 0xc384e8: the two statics' guard bits
+char gRunwayApproachHidden_5a4; // 0xc384d8
+unsigned gRunwayApproachLast_5a4; // 0xc384dc
+short gRunwayApproachMark_5a4; // 0xc384e0 (function static)
+short gRunwayApproachDist_5a4; // 0xc384e4 (function static)
+unsigned gRunwayApproachInit_5a4; // 0xc384e8 the two statics' guard bits
 int GetActualScriptThingIndex(int handle, unsigned char type);                                           // 0x488d00
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int segments); // 0x757890
 
@@ -1916,22 +1918,22 @@ void Func_5a59f0() {
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_94310c; // 0x94310c
+float g_94310c = 0.0004f; // 0x94310c
 // 0x89b2b0 target: ??__Eg_c3647c@@YAXXZ
 float g_c3647c = g_94310c * 10.0; // 0xc3647c
-extern float g_943364;            // 0x943364
+float g_943364 = 0.0004f; // 0x943364
 // 0x89b2d0 target: ??__Eg_c3683c@@YAXXZ
 float g_c3683c = g_943364 * 10.0; // 0xc3683c
-extern float g_94338c;            // 0x94338c
+float g_94338c = 0.0004f; // 0x94338c
 // 0x89b430 target: ??__Eg_c3c770@@YAXXZ
 float g_c3c770 = g_94338c * 10.0; // 0xc3c770
-extern float g_9433a0;            // 0x9433a0
+float g_9433a0 = 0.0004f; // 0x9433a0
 // 0x89b450 target: ??__Eg_c3c774@@YAXXZ
 float g_c3c774 = g_9433a0 * 10.0; // 0xc3c774
-extern float g_9433b4;            // 0x9433b4
+float g_9433b4 = 0.0004f; // 0x9433b4
 // 0x89b470 target: ??__Eg_c3c778@@YAXXZ
 float g_c3c778 = g_9433b4 * 10.0; // 0xc3c778
-extern float g_9433c8;            // 0x9433c8
+float g_9433c8 = 0.0004f; // 0x9433c8
 // 0x89b490 target: ??__Eg_c3c77c@@YAXXZ
 float g_c3c77c = g_9433c8 * 10.0; // 0xc3c77c
 

@@ -409,7 +409,7 @@ CTask* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed* p) {
     return 0;
 }
 
-extern float g_9484cc; // 0x9484cc
+float g_9484cc = 60.0f; // 0x9484cc
 extern int g_8ba79c;   // 0x8ba79c
 // The original inlines a copy of CreateSubTask (0x65f8a0) with the constant 0x2c0 here: its table has
 // 4 states, only the first `new` live (the other cases' states keep a null action). Shape of the copy

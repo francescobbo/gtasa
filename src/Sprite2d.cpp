@@ -25,14 +25,14 @@
 #include "Sprite2d.h"
 #include "FxManager.h"
 #include "AEAudioGameState.h"
-extern float g_d0bad4;            // 0xd0bad4
-extern float g_d0bad8;            // 0xd0bad8
-extern float g_d0baf0;            // 0xd0baf0
-extern float g_d0baf4;            // 0xd0baf4
-extern float g_d0bb0c;            // 0xd0bb0c
-extern float g_d0bb10;            // 0xd0bb10
-extern float g_d0bb28;            // 0xd0bb28
-extern float g_d0bb2c;            // 0xd0bb2c
+float g_d0bad4; // 0xd0bad4
+float g_d0bad8; // 0xd0bad8
+float g_d0baf0; // 0xd0baf0
+float g_d0baf4; // 0xd0baf4
+float g_d0bb0c; // 0xd0bb0c
+float g_d0bb10; // 0xd0bb10
+float g_d0bb28; // 0xd0bb28
+float g_d0bb2c; // 0xd0bb2c
 void RwTextureDestroy(void* tex); // 0x828060
 
 // Unit 0x756aa0-0x7587d0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
@@ -53,10 +53,10 @@ int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x76
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
 extern CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
-extern float gSpriteNearZ;          // 0xd0bab8
-extern float gSpriteRecipZ;         // 0xd0babc
-extern int gField_d0bab0;           // 0xd0bab0
-extern int gField_d0bab4;           // 0xd0bab4
+float gSpriteNearZ; // 0xd0bab8
+float gSpriteRecipZ; // 0xd0babc
+int gField_d0bab0; // 0xd0bab0
+int gField_d0bab4; // 0xd0bab4
 
 // Per-frame values: screen z and 1 / near plane of the main camera.
 // 0x756aa0

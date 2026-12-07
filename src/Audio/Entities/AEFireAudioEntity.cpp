@@ -10,6 +10,8 @@
 #include "AESound.h"
 #include "Fx.h"
 #include <math.h>
+float gFireSpeeds_91e740[5] = {1.16f, 1.08f, 1.0f, 0.92f, 0.84f}; // 0x91e740
+char gFireSpeedIndex_bf0968; // 0xbf0968
 // 0x4e7a50
 void CAEFireAudioEntity::Initialise(CFxSystem* system) {
     m_FxSystem = system;

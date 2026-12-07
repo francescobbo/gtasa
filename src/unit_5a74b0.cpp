@@ -67,15 +67,15 @@ void InteriorManager_c::ActivatePeds(char v) { m_ArePedsEnabled = v; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_9433dc; // 0x9433dc
+float g_9433dc = 0.0004f; // 0x9433dc
 // 0x89b4b0 target: ??__Eg_c3c780@@YAXXZ
 float g_c3c780 = g_9433dc * 10.0; // 0xc3c780
-extern float g_9433f0;            // 0x9433f0
+float g_9433f0 = 0.0004f; // 0x9433f0
 // 0x89b4f0 target: ??__Eg_c40ee4@@YAXXZ
 float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
 
 // 0x5a74b0 (draft: the random cell pick and spawn calls are Ghidra's reading; not matched yet)
-extern unsigned int gLastSpawnTime_c40edc;                                                      // 0xc40edc
+unsigned int gLastSpawnTime_c40edc; // 0xc40edc
 void RwV3dTransformPoints(float* out, const float* in, int n, void* m);                                  // 0x8225a0
 void GenerateNewOne(float x, float y, float z, int model, int a4, int a5, int a6, int a7, int a8); // 0x45b650
 
@@ -726,8 +726,8 @@ Interior_c* InteriorManager_c::GetPedsInterior(CPed* param_2) {
 // stack arguments are guessed from Ghidra; the asm reads most of them as ints, so they go through bit casts) ----
 // (Func_5a82c0 is now a method of Interior_c: Interior.h)
 int RandomRange(int lo, int hi);                                                  // 0x407320
-extern unsigned char gFlag_c40ee0;                                                // 0xc40ee0
-extern int g_c40ee8;                                                              // 0xc40ee8
+unsigned char gFlag_c40ee0; // 0xc40ee0
+int g_c40ee8; // 0xc40ee8
 
 static int FloatBits(float f) {
     union {
@@ -1560,8 +1560,8 @@ void InteriorGroup_c::SetupHousePeds() {
 
 void StreamSpecialPeds(int a0);                       // 0x40cc20
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char gBranchDraft_c40eda; // 0xc40eda
-extern unsigned int gBranchDraft_9433f8;  // 0x9433f8
+unsigned char gBranchDraft_c40eda; // 0xc40eda
+unsigned int gBranchDraft_9433f8 = 2; // 0x9433f8
 
 // 0x5ac560
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -3366,9 +3366,9 @@ void Interior_c::FurnishOffice() {
 // ---- drafts: 0x5a93b0, 0x5a95f0, 0x5a9920 (Ghidra reading; receivers and some callees are placeholders) ----
 extern float g_945314; // 0x945314
 // (redeclaration of Func_5a70f0 dropped: stubbed above)
-extern int gDraft_c40a2c;                // 0xc40a2c
-extern int gDraft_c40a30[64];            // 0xc40a30
-extern void* gDraft_c40ec4;              // 0xc40ec4
+int gDraft_c40a2c; // 0xc40a2c
+int gDraft_c40a30[64]; // 0xc40a30
+void* gDraft_c40ec4; // 0xc40ec4
 void Func_853dfa(int);                   // 0x853dfa
 // (redeclaration of Func_560570 dropped: stubbed above)
 // (redeclaration of UpdateMatrix dropped: stubbed above)

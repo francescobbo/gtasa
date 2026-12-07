@@ -3,9 +3,9 @@
 #include <stddef.h> // intptr_t
 #include "Pool.h"
 #include "OctTree.h"
-extern int g_c4ed34;                 // 0xc4ed34 the depth of the insertion in progress
+int g_c4ed34; // 0xc4ed34 the depth of the insertion in progress
 extern char g_c4ed30;                // 0xc4ed30
-extern int g_c4ed28;                 // 0xc4ed28 the smallest colour count of a merge candidate
+int g_c4ed28; // 0xc4ed28 the smallest colour count of a merge candidate
 extern COctTreeBase* g_c4ed2c;       // 0xc4ed2c the merge candidate
 
 // the octree node pool is gOctTreePool (OctTree.h; 0x28-byte slots whose objects get the COctTree vtable

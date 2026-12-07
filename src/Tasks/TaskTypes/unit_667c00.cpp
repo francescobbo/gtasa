@@ -142,7 +142,7 @@ CTask* CTaskComplexEnterCarAsPassenger::Clone() {
 extern CUpsideDownCarCheck gScrB;   // 0xac029c
 unsigned Func_41cbe0();    // 0x41cbe0 the frame's time step (ms)
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
-extern char g_9e0ca1_669;           // 0x9e0ca1
+char g_9e0ca1_669; // 0x9e0ca1
 int Func_65d7f0(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000

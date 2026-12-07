@@ -72,6 +72,8 @@
 #include "C3dMarker.h"
 #include "SpecialPlateHandler.h"
 #include "Pools.h"
+unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
+unsigned short g_c2eff0; // 0xc2eff0
 extern char g_ca8971; // 0xca8971
 extern char g_ca8970; // 0xca8970
 
@@ -150,13 +152,13 @@ void* CVehicleModelInfo::Func_5f1800(int a0) { return m_apDirtMaterials[a0]; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_943fa4; // 0x943fa4
+float g_943fa4 = 0.0004f; // 0x943fa4
 // 0x89b860 target: ??__Eg_c5d10c@@YAXXZ
 float g_c5d10c = g_943fa4 * 10.0; // 0xc5d10c
-extern float g_943fb8;            // 0x943fb8
+float g_943fb8 = 0.0004f; // 0x943fb8
 // 0x89b880 target: ??__Eg_c8fb2c@@YAXXZ
 float g_c8fb2c = g_943fb8 * 10.0; // 0xc8fb2c
-extern float g_943fcc;            // 0x943fcc
+float g_943fcc = 0.0004f; // 0x943fcc
 // 0x89b8a0 target: ??__Eg_c8fb30@@YAXXZ
 float g_c8fb30 = g_943fcc * 10.0; // 0xc8fb30
 
@@ -174,15 +176,15 @@ void operator_delete_arr(void* p);                  // 0x8533b5 (operator delete
 extern char gSaveFilePrefix[];                      // 0xca3c98: "<user files dir>\\GTASAsf"
 
 // the save work buffer (names from behaviour)
-extern unsigned char* gSaveBuffer; // 0xca3c80 0xc801 bytes
-extern unsigned gSaveBufferPos;    // 0xca3c84
-extern FILE* gSaveFile;            // 0xca3c88
-extern unsigned gSaveFilePos;      // 0xca3c8c bytes of the file done
-extern unsigned gSaveFileSize;     // 0xca3c90
-extern unsigned gSaveBufferFill;   // 0x946384 bytes in the buffer when loading
-extern bool gSaveFailed;           // 0xca3c76
-extern bool gSaveLoading;          // 0xca3c77
-extern unsigned gSaveChecksum;     // 0xca2d5c
+unsigned char* gSaveBuffer; // 0xca3c80 0xc801 bytes
+unsigned gSaveBufferPos; // 0xca3c84
+FILE* gSaveFile; // 0xca3c88
+unsigned gSaveFilePos; // 0xca3c8c bytes of the file done
+unsigned gSaveFileSize; // 0xca3c90
+unsigned gSaveBufferFill = 51200; // 0x946384 bytes in the buffer when loading
+bool gSaveFailed; // 0xca3c76
+bool gSaveLoading; // 0xca3c77
+unsigned gSaveChecksum; // 0xca2d5c
 extern char gSaveLoadPath[];       // 0xca2d60
 extern char gSaveLoadName[];       // 0xca2cf8
 extern char gSavePath[];           // 0xca3b50
@@ -727,11 +729,11 @@ extern unsigned char gClockDay;                  // 0xbfd4c8
 extern unsigned char gClockHours;                // 0xbfd4c7
 extern unsigned char gClockMinutes;              // 0xbfd4c6
 extern unsigned char gClockDayOfWeek;            // 0xbfd4c3
-extern unsigned char g_bfd4c2;                   // 0xbfd4c2
-extern char g_bfd4bf;                            // 0xbfd4bf
-extern char g_bfd4be;                            // 0xbfd4be
-extern unsigned char g_bfd4bd;                   // 0xbfd4bd
-extern char g_bfd4bc;                            // 0xbfd4bc
+unsigned char g_bfd4c2; // 0xbfd4c2
+char g_bfd4bf; // 0xbfd4bf
+char g_bfd4be; // 0xbfd4be
+unsigned char g_bfd4bd; // 0xbfd4bd
+char g_bfd4bc; // 0xbfd4bc
 extern char g_9e0cb4;                            // 0x9e0cb4
 extern float gTimeScale;                         // 0xc0fd58
 extern float g_c0fd50;                           // 0xc0fd50
@@ -743,10 +745,10 @@ extern float g_d0d074;                           // 0xd0d074
 extern int g_bfc4fc_532;                         // 0xbfc4fc
 extern unsigned int g_bfc510_530;                // 0xbfc510
 extern char g_c007a2;                            // 0xc007a2
-extern int g_c0d05c;                             // 0xc0d05c
+int g_c0d05c; // 0xc0d05c
 extern int g_c0f694;                             // 0xc0f694
 extern float g_c0d054;                           // 0xc0d054
-extern int g_c0d058;                             // 0xc0d058
+int g_c0d058; // 0xc0d058
 extern int gWaterFile_cbef30;                    // 0xcbef30
 extern char g_bffc14;                            // 0xbffc14
 extern char g_bffc15_431;                        // 0xbffc15
@@ -754,9 +756,9 @@ extern int gMaxChaos;                            // 0x940884
 extern char gFlag_bffed9;                        // 0xbffed9
 extern char gFlag_bffeda;                        // 0xbffeda
 extern char gFlag_bffed8;                        // 0xbffed8
-extern int g_c33964;                             // 0xc33964
-extern char gJackHelpShown_661;                  // 0xc98f99
-extern char gCheat_9e0cb3;                       // 0x9e0cb3
+int g_c33964; // 0xc33964
+char gJackHelpShown_661; // 0xc98f99
+char gCheat_9e0cb3; // 0x9e0cb3
 extern char g_9e0cb2;                            // 0x9e0cb2
 extern void (*g_914444)();                       // 0x914444 (called instead of toggling 0x9e0cb3 when set)
 extern void (*g_914440)();                       // 0x914440 (likewise for 0x9e0cb2)
@@ -1018,8 +1020,8 @@ extern int g_9e2600; // 0x9e2600
 extern unsigned char* g_9e262c;                                                            // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
 extern CZone* g_9e2628;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
 extern int g_9e2648; // 0x9e2648
-extern int g_9e264c; // 0x9e264c
-extern int g_9e2650; // 0x9e2650
+int g_9e264c; // 0x9e264c
+int g_9e2650; // 0x9e2650
 extern int g_9e2624; // 0x9e2624
 extern int g_9e25f0; // 0x9e25f0
 extern int g_9e25f8; // 0x9e25f8
@@ -1318,12 +1320,12 @@ void CSaveGarage::Func_5eebe0(CGarage* g) {
 
 void Func_44d3c0();                                  // 0x44d3c0
 extern char gNoBombCharge;                           // 0x9e3a77
-extern char gNoResprayCharge_9e3a76;                 // 0x9e3a76
+char gNoResprayCharge_9e3a76; // 0x9e3a76
 extern char g_9e3a75;                                // 0x9e3a75
-extern int g_9e3a94_44a; // 0x9e3a94
-extern int g_9e3a90_44a; // 0x9e3a90
-extern int g_9e3a8c_44a; // 0x9e3a8c
-extern int g_9e3a7c_44a[4];                          // 0x9e3a7c
+int g_9e3a94_44a; // 0x9e3a94
+int g_9e3a90_44a; // 0x9e3a90
+int g_9e3a8c_44a; // 0x9e3a8c
+int g_9e3a7c_44a[4]; // 0x9e3a7c
 extern CStoredCar gStoredCars[][4];                  // 0x9e2668 (4 records of 0x40 per garage type)
 extern int g_9e3aac_44a; // 0x9e3aac
 extern int g_9e3ab0_44a; // 0x9e3ab0
@@ -1399,9 +1401,9 @@ bool Func_5eeff0() {
     return true;
 }
 
-extern int g_9e230c;       // 0x9e230c restart count
-extern char gByte;         // 0x9146a0 wasted costs money
-extern char gByte_9146a1;  // 0x9146a1 busted costs money
+int g_9e230c; // 0x9e230c restart count
+char gByte = 1; // 0x9146a0 wasted costs money
+char gByte_9146a1 = 1; // 0x9146a1 busted costs money
 extern int g_9e2310[];     // 0x9e2310
 extern CVector g_9e2380[]; // 0x9e2380
 
@@ -1488,8 +1490,8 @@ extern CVector g_abad30[];                   // 0xabad30
 extern float g_abac40[];                     // 0xabac40
 extern int g_abac18[];                       // 0xabac18
 extern char g_ababfb; // 0xababfb
-extern char g_ababfa; // 0xababfa
-extern char g_ababf9; // 0xababf9
+char g_ababfa; // 0xababfa
+char g_ababf9; // 0xababf9
 extern CVector g_abada8; // 0xabada8
 extern CVector g_abadb4; // 0xabadb4
 extern CVector g_abadc0; // 0xabadc0
@@ -1645,7 +1647,7 @@ extern int g_c0c228[0xdf];                        // 0xc0c228 (int stats, 0x37c 
 extern int g_c0c0b8[32];                          // 0xc0c0b8 (0x80 bytes)
 extern int g_c0c080[14];                          // 0xc0c080 (0x38 bytes)
 extern int g_c0bef0[100];                         // 0xc0bef0 (400 bytes)
-extern char g_c0b42a[0x80][0x10];                 // 0xc0b42a (byte 0 of each)
+char g_c0b42a[0x80][0x10]; // 0xc0b42a (byte 0 of each)
 
 // 0x5ef7b0
 bool Func_5ef7b0() {
@@ -2067,15 +2069,15 @@ bool Func_5f0880() {
 
 extern int g_abf01c; // 0xabf01c
 extern int g_abf018; // 0xabf018
-extern CEntity* gObjects[20];                                          // 0xabc350 invisible entities
+CEntity* gObjects[20]; // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260
-extern char g_abbe2b; // 0xabbe2b
-extern char g_abbe26; // 0xabbe26
-extern int gMainScriptSize_abbe40;                                     // 0xabbe40
-extern int gLargestMission_abbe3c;                                     // 0xabbe3c
-extern short gNumMissions_abbe38;                                      // 0xabbe38
+char g_abbe2b; // 0xabbe2b
+char g_abbe26; // 0xabbe26
+int gMainScriptSize_abbe40; // 0xabbe40
+int gLargestMission_abbe3c; // 0xabbe3c
+short gNumMissions_abbe38; // 0xabbe38
 extern short gNumExclusive;                                            // 0xabbe34
-extern int gLargestExclusive_abbe30;                                   // 0xabbe30
+int gLargestExclusive_abbe30; // 0xabbe30
 extern CRunningScript* gActiveScripts;                                 // 0xb02d98
 int GetRunningScriptIndex(CRunningScript* script);                     // 0x469da0
 CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index); // 0x469d10

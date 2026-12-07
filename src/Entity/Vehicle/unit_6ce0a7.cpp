@@ -71,10 +71,10 @@ extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +
                                       // lowered) then four pump values
 extern CHydraulicsSlot gHydraulicsCol_6ce[]; // 0xcb9364
 extern float gTimeStep; // 0xc0fd50
-extern float g_94a4a8;  // 0x94a4a8
-extern float g_94a4ac;  // 0x94a4ac
-extern float g_94a4b0;  // 0x94a4b0
-extern float g_94a4b4;  // 0x94a4b4
+float g_94a4a8 = 0.025f; // 0x94a4a8
+float g_94a4ac = 0.05f; // 0x94a4ac
+float g_94a4b0 = 0.05f; // 0x94a4b0
+float g_94a4b4 = -0.7853982f; // 0x94a4b4
 
 // hydraulics: the suspension lines of the slot's col data moved between the normal, raised and per-wheel pumped
 // heights (pad: hop button / stick), with the pump sounds
@@ -308,7 +308,7 @@ void CAutomobile::HydraulicControl() {
 
 // --- 0x6cef60: wheel / suspension-point update of the vehicle's col data and hydraulic slot (draft) ---
 // Ghidra does not recover ECX for the thiscall callees here; they are declared by address and not yet matched.
-extern short g_94a404;               // 0x94a404 (per-frame steer cap, as short)
+short g_94a404 = 2500; // 0x94a404 (per-frame steer cap, as short)
 extern float g_94b3a4;               // 0x94b3a4
 extern float g_8a4168;               // 0x8a4168
 extern float g_8bc480;               // 0x8bc480

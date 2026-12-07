@@ -13,9 +13,11 @@
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
+unsigned gCounterPerMs; // 0xc0fd24
+unsigned g_counterSuspendDepth; // 0xc0fd3c
 
 // Unit 0x57a570-0x57abf0 (split from unit_56061a.cpp; start: high objmap boundary): performance-counter timing.
-extern int g_c0fd5c;    // 0xc0fd5c
+int g_c0fd5c; // 0xc0fd5c
 extern int g_c0fd60;    // 0xc0fd60
 extern int g_c0fd64;    // 0xc0fd64
 extern int g_c0fd68;    // 0xc0fd68
@@ -25,16 +27,16 @@ extern int g_c0fd70;    // 0xc0fd70
 extern __int64 (*g_pfnReadCounter)();  // 0xc0fd20
 extern __int64 g_counterAtSuspend;     // 0xc0fd28
 extern __int64 gCounterStart;          // 0xc0fd30, total counter ticks spent suspended
-extern bool g_counterSuspendEnabled;   // 0xc0fd38
+bool g_counterSuspendEnabled; // 0xc0fd38
 
 extern float gTimeScale;              // 0xc0fd58
 extern float gTimeStep;               // 0xc0fd50
 extern float gTimeStepMin;            // 0xc0fd48
-extern float gF_c0fd54;               // 0xc0fd54
-extern float gF_c0fd44;               // 0xc0fd44
+float gF_c0fd54; // 0xc0fd54
+float gF_c0fd44; // 0xc0fd44
 extern unsigned char gB_c0fd3a;       // 0xc0fd3a
 extern unsigned char gCodePause;      // 0xc0fd39
-extern char g_c0fd7c;                 // 0xc0fd7c
+char g_c0fd7c; // 0xc0fd7c
 extern char gFlag_c0fd7d;             // 0xc0fd7d
 extern int gD_c0fd60;                 // 0xc0fd60
 extern int g_c0fd64;                  // 0xc0fd64

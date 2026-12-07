@@ -56,11 +56,14 @@
 #include "ScriptModelList.h"
 #include "DataGlobalsC.h"
 #include "ScriptConnectLodsObject.h"
+unsigned short gModel = 65535; // 0x93fff8
+unsigned short g_abb8e8; // 0xabb8e8
+short g_abb8f4; // 0xabb8f4
 
 extern const char g_8a3838[]; // 0x8a3838
-extern char gSwitchFlag;   // 0xabb8ea
-extern int gSwitchDefault; // 0xabb8ec
-extern int gSwitchValue;   // 0xabb8f0
+char gSwitchFlag; // 0xabb8ea
+int gSwitchDefault; // 0xabb8ec
+int gSwitchValue; // 0xabb8f0
 
 
 

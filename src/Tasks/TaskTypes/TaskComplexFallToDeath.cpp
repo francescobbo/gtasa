@@ -54,9 +54,9 @@ bool CTaskComplexFallToDeath::MakeAbortable(CPed* param_2_, int param_3, CEvent*
 }
 
 // Draft bodies (haiku drafting pass). Raw offsets; callee signatures are placeholders.
-extern float gFallScale_948e00;                                          // 0x948e00
-extern float gFallZPos_948dfc;                                           // 0x948dfc
-extern float gFallZNeg_948df8;                                           // 0x948df8
+float gFallScale_948e00 = 6.0f; // 0x948e00
+float gFallZPos_948dfc = 9.0f; // 0x948dfc
+float gFallZNeg_948df8 = 4.5f; // 0x948df8
 void* TaskNew(unsigned size);                                            // 0x639c00
 void __fastcall ApplyMoveForce(void* self, CEntity*, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
 void ClearTasks(void* self, int a, int b);                              // 0x61d810

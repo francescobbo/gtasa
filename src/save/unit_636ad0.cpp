@@ -15,6 +15,7 @@
 #include "DataGlobalsC.h"
 #include "GameTimeStamp.h"
 #include "SimpleVariablesSaveStructure.h"
+char gSaveSlotNames[8][0x104]; // 0xca3100
 void SetMainWindowText(int); // 0x779190
 void Func_779920(int);       // 0x779920
 void ShowMouseCursor(BOOL);  // 0x7793d0
@@ -22,7 +23,7 @@ void ShowMouseCursor(BOOL);  // 0x7793d0
 // Unit 0x636ad0-0x637310 (split from unit_627771.cpp; start: medium objmap boundary): save files.
 extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
 
-extern char gSaveSlotDates[8][0x46]; // 0xca2ed0
+char gSaveSlotDates[8][0x46]; // 0xca2ed0
 
 // 0x636ae0
 char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates[slot]; }
@@ -131,7 +132,7 @@ void Func_6372f0(CVector2D* v) { SetMousePosition(v); }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-extern float g_946394; // 0x946394
+float g_946394 = 0.0004f; // 0x946394
 // 0x89be50 target: ??__Eg_ca3c94@@YAXXZ
 float g_ca3c94 = g_946394 * 10.0; // 0xca3c94
 
@@ -180,7 +181,7 @@ void CGameTimeStamp::Func_636c10(unsigned char* a0, unsigned char* a1, unsigned 
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
 extern char g_ca3c74;                           // 0xca3c74
 extern char g_ca3c75;                           // 0xca3c75
-extern unsigned char g_c1021f;                  // 0xc1021f
+unsigned char g_c1021f; // 0xc1021f
 extern unsigned char g_c100bc;                  // 0xc100bc: current player index
 extern char g_c10214[];                         // 0xc10214
 extern char g_9e2631;                           // 0x9e2631
@@ -242,8 +243,8 @@ void Func_636d30() {
     Func_54c2f0(1, 0);
 }
 
-extern unsigned char gIndexedDraft_9463d0; // 0x9463d0
-extern unsigned char gIndexedDraft_9464d0; // 0x9464d0
+unsigned char gIndexedDraft_9463d0 = 32; // 0x9463d0
+unsigned char gIndexedDraft_9464d0 = 32; // 0x9464d0
 
 // 0x637230
 unsigned char Func_637230(unsigned char param_1, int param_2) {

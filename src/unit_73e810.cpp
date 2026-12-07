@@ -16,7 +16,7 @@
 #include "TxdPool.h"
 #include "RpAtomic.h"
 #include "rw_api.h"
-extern int gSkinTxdSlot; // 0xcd9f78
+int gSkinTxdSlot; // 0xcd9f78
 void RemoveTxdSlot(int); // 0x766310
 
 // Unit 0x73e810-0x73eab0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): player skin txd.
@@ -44,9 +44,9 @@ extern char g_bfe9b0[];                                                         
 // 0x73e840
 void Func_73e840() { RemoveTxdSlot(gSkinTxdSlot); }
 
-extern RpClump* gSkinClump_cd9f7c;                                                   // 0xcd9f7c the player skin preview clump
-extern float gSkinAngle_cd9f80;                                                      // 0xcd9f80 degrees
-extern unsigned gSkinTime_cd9f84;                                                    // 0xcd9f84
+RpClump* gSkinClump_cd9f7c; // 0xcd9f7c the player skin preview clump
+float gSkinAngle_cd9f80; // 0xcd9f80 degrees
+unsigned gSkinTime_cd9f84; // 0xcd9f84
 void SetAmbientColour(const float* rgba);                                            // 0x762c00
 // the skin preview: the clump in front of the camera, turned 2 degrees every 8 ms (wrapping past 360),
 // lit grey
