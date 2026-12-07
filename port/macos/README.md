@@ -10,7 +10,11 @@ source.
 python3 -I port/macos/check.py [--errors]          # syntax check of every unit, build/macos/check.tsv
 cmake -S port/macos -B build/macos/cmake -G Ninja
 ninja -C build/macos/cmake                          # -> build/macos/cmake/libgta_game.a (arm64)
+ninja -C build/macos/cmake gta_sa                   # the executable: lists what is still undefined
 ```
+
+Needs `brew install sdl3 libvorbis`. libjpeg is built from `third_party/jpeg-6b` (the system one is another
+version and rejects 6b's struct layout).
 
 ## Rules for source changes (the MSVC build must not change)
 
@@ -45,7 +49,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
 | 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
 | 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | not started |
-| 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | not started |
+| 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
 
 ### Phase 2 notes
@@ -66,6 +70,25 @@ Dry run on this tree (29,530 sites): 6,146 rewritable (2,088 exact, 3,683 retype
 read from an int field: that field must become a pointer); a trial `--apply` rewrote 6,143 and all 416
 units still passed both gates. Left: 6,598 no-field (header work, `--why`), 10,876 + 3,390 through char*/int
 variables with no class (give them their type first), vtable-slot calls by offset, file buffers (keep).
+
+### Platform layer (`platform/`)
+
+The Win32 / DirectX / QuickTime functions `src/` calls, implemented once on POSIX instead of `#ifdef`s at each
+call site: `src/` keeps calling `CreateFileA`, the port answers.
+
+- `kernel32.cpp`: files (backslash paths, drive letters dropped; overlapped reads complete at once), threads
+  (`CREATE_SUSPENDED`, priorities as hints), events, semaphores, mutexes, critical sections, time (QPC at 10 MHz),
+  memory status (capped at 2 GB, as a 32-bit process sees it), no DLLs (`LoadLibraryA` fails), no drive letters.
+- `advapi32.cpp`: the registry as `~/Library/Application Support/GTA San Andreas/registry.txt`, seeded with
+  `HKCU\Software` and `Shell Folders\Personal` = `~/Documents`.
+- `com_media.cpp`: COM (no classes registered: `CoCreateInstance` fails, the callers skip the intro movies and
+  shortcut resolving), WinSock, QuickTime (`InitializeQTML` fails as when it is not installed; Memory Manager real).
+- `user32_dx.cpp`: message boxes through SDL3, XInput reports no pads, the GUIDs (checked against the exe's data).
+  Window, messages, input, D3D9, DirectDraw, DirectSound: `PORT_UNIMPLEMENTED` until phases 4/5.
+- `runtime.cpp`: `gta_port_todo`, `gta_missing_at`, MSVC CRT names, `GetCommandLineA`; `main.cpp` calls `WinMain`.
+
+Answers that differ from a Windows box are the ones a Windows box without the component gives (no QuickTime, no
+DirectShow filter, no CD drive), so the game's own fallbacks run.
 
 ### Phase 3 notes
 

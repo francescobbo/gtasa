@@ -38,3 +38,28 @@ target_compile_options(gta_game PRIVATE
     -Wno-c++11-narrowing   # C++03 (MSVC 2010): narrowing in braces is allowed
     -Wno-address-of-temporary  # MSVC extension: &Func() on a returned temporary
     -w)
+
+# libjpeg 6b as the game links it (third_party/jpeg-6b/GTA.md): the system libjpeg is another version, and
+# jpeg_CreateDecompress rejects a caller built against 6b's struct layout. /J in the original = unsigned char.
+file(GLOB GTA_JPEG_SOURCES CONFIGURE_DEPENDS "${GTA_ROOT}/third_party/jpeg-6b/*.c")
+add_library(gta_jpeg STATIC ${GTA_JPEG_SOURCES})
+target_compile_options(gta_jpeg PRIVATE -funsigned-char -w)
+
+# The platform layer: the Win32 / DirectX / QuickTime surface of src/ on POSIX and SDL3 (README.md, "Platform layer").
+find_package(SDL3 REQUIRED CONFIG)
+file(GLOB GTA_PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/platform/*.cpp")
+list(REMOVE_ITEM GTA_PLATFORM_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/platform/main.cpp")
+add_library(gta_platform STATIC ${GTA_PLATFORM_SOURCES})
+target_include_directories(gta_platform PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat")
+target_compile_options(gta_platform PRIVATE -fms-extensions -include "${CMAKE_CURRENT_SOURCE_DIR}/compat/msvc.h"
+    -Wno-microsoft-anon-tag)
+target_link_libraries(gta_platform PUBLIC SDL3::SDL3)
+
+# The game executable. Not built by default until it links: `ninja -C build/macos/cmake gta_sa` lists what is
+# still undefined.
+find_library(VORBISFILE_LIB vorbisfile REQUIRED)
+add_executable(gta_sa EXCLUDE_FROM_ALL "${CMAKE_CURRENT_SOURCE_DIR}/platform/main.cpp")
+target_include_directories(gta_sa PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat")
+target_compile_options(gta_sa PRIVATE -fms-extensions -include "${CMAKE_CURRENT_SOURCE_DIR}/compat/msvc.h")
+target_link_libraries(gta_sa PRIVATE -Wl,-all_load gta_game gta_platform gta_jpeg ${VORBISFILE_LIB}
+    "-framework CoreFoundation")
