@@ -113,10 +113,14 @@ static void ApiChecks(RpClump* clump) {
     RwFrameDestroy(f);
 }
 
-#ifdef RW_GL3
+#include <windows.h>
 #include <d3d9.h>
+// the game's globals the RW layer uses (rw_internals.cpp); without the game's units the test defines them
+IDirect3DDevice9* gDevice;  // src/Models/unit_4d3c7e.cpp (0xd23768); set by RwEngineStart (stays null on RW_NULL)
+float gAmbient_959d58[3];  // src/render/unit_5f1820.cpp (0x959d58): the ambient light colour RW's material setup reads
+
+#ifdef RW_GL3
 #include "../d3d/d3d9consts.h"
-IDirect3DDevice9* gDevice;  // src/Models/unit_4d3c7e.cpp (0xd23768); set by RwEngineStart
 
 static DWORD Pixel(IDirect3DSurface9* s, int x, int y) {  // A8R8G8B8 of a system-memory surface
     D3DLOCKED_RECT lr;
@@ -226,6 +230,14 @@ struct D3DTest {
         d->SetRenderState(D3DRS_LIGHTING, FALSE);
         d->SetRenderState(D3DRS_ZENABLE, FALSE);
         d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+        // texture times vertex colour (RW's driver leaves stage 0 at SELECTARG2 DIFFUSE when it opens, 0x831310)
+        d->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+        d->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        d->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        d->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+        d->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+        d->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+        d->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
         d->SetTexture(0, checker);
         ScreenQuad(d, 0, 0, 100, 100, 0xFFFFFFFF);
         // a render target: blue, a yellow quad in its top-left quarter; then shown top right on the screen

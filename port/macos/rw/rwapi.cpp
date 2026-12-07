@@ -84,11 +84,13 @@ static RwGlobals gPortRwGlobals;
 
 // RW 3.6 render states (rw_api.h RwRenderState) on librw's. Values with the same meaning have the same numbers in
 // both (blend, cull, filter, address, stencil), except the alpha test function and the fog colour.
-// Get returns what Set stored, as RW's D3D9 driver does from its cache (librw's NULL backend keeps nothing).
-static void* gRenderState[32];
+// The same state also goes to the port's D3D9 device as RW's D3D9 driver sets it (rw_internals.cpp), which keeps
+// what Get returns.
+int PortD3D9RenderStateSet(int state, void* param);  // rw_internals.cpp
+int PortD3D9RenderStateGet(int state, void* out);
+void PortD3D9RenderStateOpen();
 static RwBool PortRenderStateSet(int state, void* param) {
     if (state < 0 || state >= 32) return 0;
-    gRenderState[state] = param;
     uint32_t v = (uint32_t)(uintptr_t)param;
     switch (state) {
     case rwRENDERSTATETEXTURERASTER: rw::SetRenderStatePtr(rw::TEXTURERASTER, param); break;
@@ -132,14 +134,9 @@ static RwBool PortRenderStateSet(int state, void* param) {
     case rwRENDERSTATEALPHATESTFUNCTIONREF: rw::SetRenderState(rw::ALPHATESTREF, v); break;
     default: break;  // TEXTUREPERSPECTIVE, SHADEMODE, BORDERCOLOR, FOGTYPE, FOGDENSITY: no librw state
     }
-    return 1;
+    return PortD3D9RenderStateSet(state, param);
 }
-static RwBool PortRenderStateGet(int state, void* out) {
-    if (state < 0 || state >= 32) return 0;
-    if (state == rwRENDERSTATETEXTURERASTER) *(void**)out = gRenderState[state];
-    else *(uint32_t*)out = (uint32_t)(uintptr_t)gRenderState[state];
-    return 1;
-}
+static RwBool PortRenderStateGet(int state, void* out) { return PortD3D9RenderStateGet(state, out); }
 
 // Im2D/Im3D: the game's vertices have the D3D9 driver's layout (RwIm2DVertex 28 bytes, RwIm3DVertex 36), the same
 // sizes as librw GL3's; the colour is a D3DCOLOR (B,G,R,A in memory) where GL3 wants R,G,B,A: phase 4 step 4.
@@ -313,6 +310,7 @@ RwBool RwEngineStart() {
         gDevice = port::d3d::CreateDevice(*gPortWindowSlot, w, h);
     }
 #endif
+    PortD3D9RenderStateOpen();  // RW's driver sets its default states when it opens (0x831310)
     return 1;
 }
 RwBool RwEngineStop() {
