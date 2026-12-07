@@ -85,7 +85,6 @@ float gLockonOffX_d162dc; // 0xd162dc
 float gLockonOffY_d162d8; // 0xd162d8
 float gArrowSize_94da00 = 15.0f; // 0x94da00
 float gSpreadScale_94da08 = 30.0f; // 0x94da08
-extern CMatrix gCamMatrix_bfcdbc;                                                                   // 0xbfcdbc: the camera matrix (right, up, at, pos)
 extern unsigned char gActiveCam;                                                                    // 0xbfc4a1
 void* gLockTarget_d162d4; // 0xd162d4
 unsigned gLockTime_d162d0; // 0xd162d0
@@ -213,7 +212,7 @@ void RenderWeaponEffects() {
         if (sc.x > W || sc.x < 0.0f || sc.y > H || sc.y < 0.0f || sc.z < 0.0f) {
             // off screen: in two-player mode an arrow at the screen edge towards the target
             if (CGameLogic_IsCoopGameGoingOn()) {
-                CMatrix& cm = gCamMatrix_bfcdbc;
+                CMatrix& cm = gCamera.field_974;
                 CVector d;
                 d.x = t->m_Pos.x - cm.pos.x;
                 d.y = t->m_Pos.y - cm.pos.y;

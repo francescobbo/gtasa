@@ -167,7 +167,6 @@ float g_94a570 = 0.0004f; // 0x94a570
 float gBikeGripScale = g_94a570 * 10.0; // 0xca8898
 
 // 0x6ee0a0 constructs a bike in a vehicle-pool slot.
-extern void* gCBikeVtbl_8bc76c[];     // 0x8bc76c keep extern: CBike's vtable (build/classes.tsv), the fix is a real constructor
 
 
 // 0x6eca70

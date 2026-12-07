@@ -48,7 +48,6 @@
 #include "rw_api.h"
 extern int gSavedRS_cdb1b0[10]; // 0xcdb1b0
 CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020
-extern float gFlt_8a1d44_752; // 0x8a1d44 the pooled 3.0f: the original divides the int alpha by it with fdiv DWORD (0x752277); every literal shape tried (a / 3.0f, (int)a / 3.0f, (float)3, * 1.0f) compiles to fdiv QWORD
 CSkidmark gSkidmarks[32]; // 0xce6890
 CBulletTrace gBulletTraces[16]; // 0xce9510
 CRegisteredMotionBlurStreak gMotionBlurStreaks[4]; // 0xce97d0
@@ -800,7 +799,6 @@ void RenderFrameRecs() {
 }
 
 extern CAudioEngine AudioEngine;       // 0x93c998
-extern CMatrix gCamMatrix_bfcdbc;       // 0xbfcdbc the camera's rows (right, front, up)
 // a bullet line (start, end, width, duration ms, alpha) in a free slot (the duration halved with more
 // than 4 active, quartered with 10 or more); a whoosh when it passes within 2 of the camera
 // 0x74fb10
@@ -834,15 +832,15 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
     d1.x = start->x - cam->x;
     d1.y = start->y - cam->y;
     d1.z = start->z - cam->z;
-    float f1 = d1.y * gCamMatrix_bfcdbc.up.y + d1.x * gCamMatrix_bfcdbc.up.x + d1.z * gCamMatrix_bfcdbc.up.z;
-    float r1 = d1.y * gCamMatrix_bfcdbc.right.y + d1.x * gCamMatrix_bfcdbc.right.x + d1.z * gCamMatrix_bfcdbc.right.z;
-    float a1 = d1.y * gCamMatrix_bfcdbc.at.y + d1.x * gCamMatrix_bfcdbc.at.x + d1.z * gCamMatrix_bfcdbc.at.z;
+    float f1 = d1.y * gCamera.field_974.up.y + d1.x * gCamera.field_974.up.x + d1.z * gCamera.field_974.up.z;
+    float r1 = d1.y * gCamera.field_974.right.y + d1.x * gCamera.field_974.right.x + d1.z * gCamera.field_974.right.z;
+    float a1 = d1.y * gCamera.field_974.at.y + d1.x * gCamera.field_974.at.x + d1.z * gCamera.field_974.at.z;
     d2.x = end->x - cam->x;
     d2.y = end->y - cam->y;
     d2.z = end->z - cam->z;
-    float f2 = d2.y * gCamMatrix_bfcdbc.up.y + d2.x * gCamMatrix_bfcdbc.up.x + d2.z * gCamMatrix_bfcdbc.up.z;
-    float r2 = d2.y * gCamMatrix_bfcdbc.right.y + d2.x * gCamMatrix_bfcdbc.right.x + d2.z * gCamMatrix_bfcdbc.right.z;
-    float a2 = d2.y * gCamMatrix_bfcdbc.at.y + d2.x * gCamMatrix_bfcdbc.at.x + d2.z * gCamMatrix_bfcdbc.at.z;
+    float f2 = d2.y * gCamera.field_974.up.y + d2.x * gCamera.field_974.up.x + d2.z * gCamera.field_974.up.z;
+    float r2 = d2.y * gCamera.field_974.right.y + d2.x * gCamera.field_974.right.x + d2.z * gCamera.field_974.right.z;
+    float a2 = d2.y * gCamera.field_974.at.y + d2.x * gCamera.field_974.at.x + d2.z * gCamera.field_974.at.z;
     if (!(f1 * f2 < 0.0))
         return;
     float af1 = f1 < 0.0f ? -f1 : f1;
@@ -2073,12 +2071,16 @@ void Func_7612a0();                                      // 0x7612a0
 void Func_54e2b0();                                      // 0x54e2b0
 void RenderPedWeapons();                                  // 0x7676a0
 // a marker with the alpha divided by 3, rotation rate 1 and no normal
+// fenv_access: the only setting that keeps `a / 3.0f` a float divide by the float literal (fdiv DWORD 0x8a1d44, 0x752277);
+// under the default /fp:precise MSVC widens it to a double divide (fdiv QWORD)
+#pragma fenv_access(on)
 // 0x752240
 void PlaceMarkerSet(int id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac) {
-    PlaceMarker_751860(id, type, pos, size, r, g, b, (unsigned char)(int)(a / gFlt_8a1d44_752), pulse, pulseFrac, 1, 0.0f,
+    PlaceMarker_751860(id, type, pos, size, r, g, b, (unsigned char)(int)(a / 3.0f), pulse, pulseFrac, 1, 0.0f,
                        0.0f, 0.0f, false);
 }
+#pragma fenv_access(off)
 
 unsigned char g_94d3db_753 = 255; // 0x94d3db marker cone alpha
 // a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
@@ -2526,7 +2528,6 @@ void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float 
     mark.type = *flags ? 3 : type;
 }
 
-extern CMatrix gViewMatrix;                                       // 0xbfce4c (camera view matrix)
 extern float gNearClip;                                           // 0xccef2c
 extern int gScreenH;                                              // 0xca3db4
 extern float gFov;                                                // 0x94cc04
@@ -2548,7 +2549,7 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
     float nearZ = gNearClip;
     float farZ = gFarClip;
     CVector t;
-    *out = *MultiplyMatrixWithVector(&t, &gViewMatrix, in);
+    *out = *MultiplyMatrixWithVector(&t, &gCamera.m_mViewMatrix, in);
     if (!(out->z > nearZ + 1.0f) && checkNear)
         return false;
     if (!(farZ > out->z) && checkFar)

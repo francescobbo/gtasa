@@ -281,7 +281,21 @@ int Func_4d1010(RpAtomic* p0, float* p1) {
     return 0;
 }
 
-extern RwObjectNameIdAssocation g_lit_916250[]; // 0x916250 keep extern: no count in the code (12-byte entries: name, id, flags)
+RwObjectNameIdAssocation g_lit_916250[13] = { // 0x916250 (12-byte entries: name, id, flags; ends with a null name)
+    {"Smid", 1, 0},
+    {"Shead", 2, 0},
+    {"Supperarml", 3, 0},
+    {"Supperarmr", 4, 0},
+    {"SLhand", 5, 0},
+    {"SRhand", 6, 0},
+    {"Supperlegl", 7, 0},
+    {"Supperlegr", 8, 0},
+    {"Sfootl", 9, 0},
+    {"Sfootr", 10, 0},
+    {"Slowerlegl", 12, 0},
+    {"Slowerlegr", 11, 0},
+    {0, 0, 0},
+};
 RpAtomic* Fn_lit_767db0(RpAtomic* atomic);       // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510

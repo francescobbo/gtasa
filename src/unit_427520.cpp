@@ -3046,7 +3046,6 @@ extern unsigned char gPlayerIndex;    // 0xc100bc
 extern short gWeatherRegion;              // 0xd0d064
 unsigned int gForbiddenNode = 65535; // 0x914840
 extern float g_c98fa8;                         // 0xc98fa8
-extern void* gVtbl_CTaskComplexLeaveAnyCar;    // 0x8b6c00 keep extern: vtable of CTaskComplexLeaveAnyCar (a real constructor is needed, not this wave)
 
 // .rdata float/double constants
 

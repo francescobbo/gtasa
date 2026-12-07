@@ -3146,9 +3146,15 @@ bool WaterCreatureManager_c::Init() {
 }
 
 void WorldRemove(class CEntity* e); // 0x57c480
-extern char gEntryTypes_94bbf8[7][0x2c];                         // 0x94bbf8 (+4: count range, low / high byte): 7 entries, ids 0..6 from GetRandomWaterCreatureId, 7 entries of peek before the floats
-extern CList gEntryFree_cbbfc8;                           // 0xcbbfc8 (this pool's free list) keep extern: the class has a constructor, its initializer is not written yet
-extern CList gEntryUsed_cbbfd4;                           // 0xcbbfd4 (this pool's used list) keep extern: the class has a constructor, its initializer is not written yet
+tWaterCreatureInfo gEntryTypes_94bbf8[7] = { // 0x94bbf8: by type, ids 0..6 from GetRandomWaterCreatureId
+    {&gModelId_93fed4, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&g_93fedc, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&g_93fee4, 1, 20, {0, 0}, {4.0f, 10.0f, 0.5f, 3.0f, 1.0f, 3.5f, 0.1f, 0.005f, 8.0f}},
+    {&gModelId_93fecc, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+    {&gModelId_93fed0, 10, 25, {0, 0}, {0.0f, 20.0f, 0.5f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+    {&gModelId_93feec, 1, 2, {0, 0}, {6.0f, 20.0f, 3.0f, 6.0f, 2.0f, 5.0f, 0.07f, 0.005f, 12.0f}},
+    {&gModelId_93fef0, 1, 1, {0, 0}, {8.0f, 30.0f, 8.0f, 10.0f, 4.0f, 7.0f, 0.05f, 0.005f, 20.0f}},
+};
 bool Func_724f70_71e(CVector* p, float* level, float* b, int c); // 0x724f70
 int RandomRange(int lo, int hi);                                 // 0x407320
 // every second (player stat +0x8e above 50, free entries left): a group placed 25..40 ahead in deep
@@ -3179,9 +3185,8 @@ void WaterCreatureManager_c::Update(float t) {
         if (!gCamera.IsSphereVisible(&p, 3.0f) && Func_724f70_71e(&p, &level, &b, 0) && level > 4.5f) {
             int type = GetRandomWaterCreatureId();
             if (CanAddWaterCreatureAtPos(type, p)) {
-                char info[0x2c];
-                memcpy(info, gEntryTypes_94bbf8[type], 0x2c);
-                int n = RandomRange((unsigned char)info[4], (unsigned char)info[5]);
+                tWaterCreatureInfo info = gEntryTypes_94bbf8[type];
+                int n = RandomRange(info.minCount, info.maxCount);
                 if (freeList.Func_4b03d0() < n)
                     n = freeList.Func_4b03d0();
                 CListLink* leader = 0;
@@ -3208,8 +3213,8 @@ void WaterCreatureManager_c::Update(float t) {
         CListLink* next = e->next;
         WaterCreature_c* r = (WaterCreature_c*)e;
         if (r->m_bShouldBeDeleted) {
-            gEntryUsed_cbbfd4.Remove(e);
-            gEntryFree_cbbfc8.AddToFront(e);
+            g_waterCreatureMan.usedList.Remove(e);
+            g_waterCreatureMan.freeList.AddToFront(e);
             WorldRemove(r->m_pObject);
             if (r->m_pObject)
                 delete r->m_pObject;
@@ -8763,8 +8768,8 @@ void WorldRemove(class CEntity* e); // 0x57c480
 // world entity and clears the entry's slot count
 // 0x71e5a0
 void __fastcall DraftFunc_70ad60_71e5a0(CListLink* e, int unused) {
-    gEntryUsed_cbbfd4.Remove(e);
-    gEntryFree_cbbfc8.AddToFront(e);
+    g_waterCreatureMan.usedList.Remove(e);
+    g_waterCreatureMan.freeList.AddToFront(e);
     // e is a WaterCreature_c (the manager's lists link them; the ctor 0x71e570 clears +0x8)
     WaterCreature_c* n = (WaterCreature_c*)e;
     WorldRemove((CEntity*)n->m_pObject);
@@ -8787,8 +8792,8 @@ void WaterCreatureManager_c::Exit() {
     CListLink* node = usedList.head;
     while (node != 0) {
         CListLink* next = node->next;
-        gEntryUsed_cbbfd4.Remove(node);
-        gEntryFree_cbbfc8.AddToFront(node);
+        g_waterCreatureMan.usedList.Remove(node);
+        g_waterCreatureMan.freeList.AddToFront(node);
         WorldRemove((CEntity*)((WaterCreature_c*)node)->m_pObject);
         CObject* code = ((WaterCreature_c*)node)->m_pObject;
         if (code)
@@ -8834,8 +8839,8 @@ int WaterCreatureManager_c::TryToFreeUpWaterCreatures(int numToFree) {
         WaterCreature_c* n = (WaterCreature_c*)cur;
         if ((n->m_pObject->m_flags & 0x20000) != 0 &&
             n->m_pFollowedCreature != 0) {
-            gEntryUsed_cbbfd4.Remove(cur);
-            gEntryFree_cbbfc8.AddToFront(cur);
+            g_waterCreatureMan.usedList.Remove(cur);
+            g_waterCreatureMan.freeList.AddToFront(cur);
             WorldRemove(n->m_pObject);
             if (n->m_pObject != 0)
                 delete n->m_pObject;
@@ -8859,15 +8864,8 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     float fVar3;
     CObject* uVar4;
     int iVar5;
-    unsigned char** ppuVar6;
-    unsigned short** ppuVar7;
     double fVar8;
-    unsigned short* local_54[2];
-    float local_4c;
-    unsigned int local_44;
-    unsigned int local_40;
-    unsigned int local_3c;
-    float local_38;
+    tWaterCreatureInfo info;
     float local_28;
     float local_24;
     float local_20;
@@ -8878,27 +8876,21 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     if (0x95 < gNumTempObjects) {
         return 0;
     }
-    ppuVar6 = (unsigned char**)gEntryTypes_94bbf8[param_2];
-    ppuVar7 = local_54;
-    for (iVar5 = 0xb; iVar5 != 0; iVar5 = iVar5 + -1) {
-        *ppuVar7 = (unsigned short*)*ppuVar6;
-        ppuVar6 = ppuVar6 + 1;
-        ppuVar7 = ppuVar7 + 1;
-    }
+    info = gEntryTypes_94bbf8[param_2];
     if (param_4 == 0) {
         fVar3 = (param_5 - param_6) + (float)2.0;
         fVar2 = param_5 - (float)50.0;
         if (fVar2 < fVar3) {
             fVar2 = fVar3;
         }
-        if (param_5 - local_4c < fVar2) {
+        if (param_5 - info.params[0] < fVar2) {
             return 0;
         }
         iVar5 = rand();
-        param_3->z = fVar2 + ((float)iVar5 / (float)32767.0) * ((param_5 - local_4c) - fVar2);
+        param_3->z = fVar2 + ((float)iVar5 / (float)32767.0) * ((param_5 - info.params[0]) - fVar2);
     }
     gObjectPool->creating = true;
-    uVar4 = new CObject(*local_54[0], false);
+    uVar4 = new CObject(*info.modelId, false);
     this->m_pObject = uVar4;
     gObjectPool->creating = false;
     if (this->m_pObject == 0) {
@@ -8933,7 +8925,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
                    (float)1.0;
         iVar5 = rand();
         local_93f584 = (float)iVar5 / (float)32767.0 - (float)0.5;
-        fVar8 = (double)RandomFloat(*(float*)&local_44, *(float*)&local_40);
+        fVar8 = (double)RandomFloat(info.params[2], info.params[3]);
         fVar2 = (float)fVar8;
         local_1c = param_3->x + fVar2 * local_1c;
         local_93f578 = fVar2 * local_93f578 + param_3->y;
@@ -8949,14 +8941,14 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
         WaterCreature_c* pLeader = (WaterCreature_c*)param_4;
         if (pLeader->m_pObject->m_matrix == 0) {
             this->m_fHeading = pLeader->m_pObject->m_placement.heading;
-            local_38 = pLeader->m_fDefaultSpeed;
+            info.params[5] = pLeader->m_fDefaultSpeed;
         } else {
             fVar8 = (double)__CIatan2();
             this->m_fHeading = (float)fVar8;
-            local_38 = pLeader->m_fDefaultSpeed;
+            info.params[5] = pLeader->m_fDefaultSpeed;
         }
     }
-    fVar8 = (double)RandomFloat(*(float*)&local_3c, local_38);
+    fVar8 = (double)RandomFloat(info.params[4], info.params[5]);
     this->m_fDefaultSpeed = (float)fVar8;
     this->m_ucTargetSwimSpeed = 0;
     this->m_bChangedDir = 1;
@@ -8986,21 +8978,12 @@ bool WaterCreatureManager_c::CanAddWaterCreatureAtPos(int type, CVector p) {
     int iVar2;
     float fVar3;
     float fVar4;
-    float* pfVar5;
-    int iVar6;
     WaterCreature_c* node;
     CVector* pv;
-    unsigned char** ppuVar7;
-    float local_3c[14];
+    tWaterCreatureInfo info;
 
     iVar1 = (CFxListItem*)this->usedList.head;
-    ppuVar7 = (unsigned char**)gEntryTypes_94bbf8[param_2];
-    pfVar5 = local_3c;
-    for (iVar6 = 0xb; iVar6 != 0; iVar6 = iVar6 + -1) {
-        *pfVar5 = draft_p2f(*ppuVar7);
-        ppuVar7 = ppuVar7 + 1;
-        pfVar5 = pfVar5 + 1;
-    }
+    info = gEntryTypes_94bbf8[param_2];
     do {
         do {
             node = (WaterCreature_c*)iVar1;
@@ -9016,7 +8999,7 @@ bool WaterCreatureManager_c::CanAddWaterCreatureAtPos(int type, CVector p) {
         }
         fVar4 = (p.y - pv->y) * (p.y - pv->y) +
                 (p.x - pv->x) * (p.x - pv->x) + 0.0;
-        fVar3 = local_3c[3] * local_3c[3];
+        fVar3 = info.params[1] * info.params[1];
     } while (fVar4 >= fVar3);
     return 0; // inside the radius (the draft returned the x87 flags)
 }
@@ -9041,19 +9024,11 @@ void WaterCreature_c::Update(float param_2) {
     RwObject* rwo;
     RwMatrix* rwm;
     unsigned short wStep;
-    int iVar10;
-    unsigned char** ppuVar11;
-    unsigned char** puVar12;
     double fVar13;
     unsigned char local_98[16];
     unsigned int local_88;
     unsigned int local_84;
-    unsigned char* local_6c[11];
-    float local_58;
-    float local_54;
-    float local_4c;
-    float local_48;
-    float local_44;
+    tWaterCreatureInfo info;
     unsigned char local_40[12];
     float local_34;
     float local_30;
@@ -9070,13 +9045,7 @@ void WaterCreature_c::Update(float param_2) {
     bool turned; // a new heading was drawn this frame
 
     follow = this->m_pFollowedCreature;
-    ppuVar11 = (unsigned char**)gEntryTypes_94bbf8[(unsigned int)(this->m_nCreatureType)];
-    puVar12 = local_6c;
-    for (iVar10 = 0xb; iVar10 != 0; iVar10 = iVar10 + -1) {
-        *puVar12 = *ppuVar11;
-        ppuVar11 = ppuVar11 + 1;
-        puVar12 = puVar12 + 1;
-    }
+    info = gEntryTypes_94bbf8[(unsigned int)(this->m_nCreatureType)];
     if (follow != 0) {
         fobj = follow->m_pObject;
         if (fobj->m_matrix == 0) {
@@ -9118,7 +9087,7 @@ void WaterCreature_c::Update(float param_2) {
             local_8 = this->m_pFollowedCreature->m_fDefaultSpeed;
             iVar7 = rand();
             this->m_fDefaultSpeed =
-                (local_8 - local_54) * ((float)iVar7 / (float)32767.0) + local_54;
+                (local_8 - info.params[4]) * ((float)iVar7 / (float)32767.0) + info.params[4];
         }
         local_c = this->m_fDefaultSpeed;
         if ('\0' < this->m_pFollowedCreature->m_ucTargetSwimSpeed) {
@@ -9162,7 +9131,7 @@ void WaterCreature_c::Update(float param_2) {
             obj->m_matrix->pos.y = local_93f578;
             obj->m_matrix->pos.z = local_93f584;
         }
-        if (local_58 * (float)5.0 < local_10) {
+        if (info.params[3] * (float)5.0 < local_10) {
             this->m_pFollowedCreature = 0;
         }
         goto LAB_0071f629;
@@ -9171,7 +9140,7 @@ void WaterCreature_c::Update(float param_2) {
     if ((this->m_bChangedDir == '\0') && (this->m_ucTargetSwimSpeed == '\0')) {
         iVar7 = rand();
         local_8 = ((float)iVar7 / (float)32767.0) * 1.0 + 0.0;
-        if (local_8 < local_48) {
+        if (local_8 < info.params[7]) {
             fVar13 = (double)RandomFloat(-3.1415927f, 3.1415927f);
             this->m_fHeading = (float)fVar13;
             turned = true;
@@ -9188,7 +9157,7 @@ void WaterCreature_c::Update(float param_2) {
     local_93f584 = pos->z;
     uVar5 = rand();
     local_8 = (float)uVar5 * (float)0.000030517578125;
-    if ((0.0 < local_44) &&
+    if ((0.0 < info.params[8]) &&
         (((local_8 = (float)_ftol2_sse(), (float)(int)local_8 < 10.0f ||
                                                            turned) ||
           (this->m_bChangedDir != '\0')))) {
@@ -9199,9 +9168,9 @@ void WaterCreature_c::Update(float param_2) {
         } else {
             pos2 = &obj->m_matrix->pos;
         }
-        local_24 = pos2->y + fwd->y * local_44;
-        local_20 = pos2->z + local_44 * fwd->z;
-        local_28 = local_44 * fwd->x + pos2->x;
+        local_24 = pos2->y + fwd->y * info.params[8];
+        local_20 = pos2->z + info.params[8] * fwd->z;
+        local_28 = info.params[8] * fwd->x + pos2->x;
         local_10 = local_20;
         local_8 = local_24;
         cVar4 = ProcessLineOfSight((CVector*)(&local_1c), (CVector*)(&local_28), (CColPoint*)local_98, (CEntity**)(&local_10), 1, 0, 0, 0, 0, 0, 0, 0);
@@ -9237,11 +9206,11 @@ void WaterCreature_c::Update(float param_2) {
     if (local_8 < 0.0) {
         local_10 = -local_8;
     }
-    if (local_4c < local_10) {
+    if (info.params[6] < local_10) {
         if (local_8 < 0.0) {
-            local_c = local_c - local_4c;
+            local_c = local_c - info.params[6];
         } else {
-            local_c = local_4c + local_c;
+            local_c = info.params[6] + local_c;
         }
     }
     if (obj->m_matrix == 0) {

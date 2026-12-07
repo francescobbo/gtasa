@@ -2280,9 +2280,10 @@ float g_915838 = 0.0004f; // 0x915838
 // 0x8999f0 target: ??__Eg_b1270c@@YAXXZ
 float g_b1270c = g_915838 * 10.0; // 0xb1270c
 
-// 0x899950 target: ??__Eg_b12624@@YAXXZ
-// 0x89d330 target: ??__Fg_b12624@@YAXXZ
-CList g_b12624; // 0xb12624
+// the implicit ctor/dtor: only m_entityFx (+0x44, 0xb12624) has them
+// 0x899950 target: ??__EgFx@@YAXXZ
+// 0x89d330 target: ??__FgFx@@YAXXZ
+CFx gFx; // 0xb125e0
 
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
 // 0x899880 target: ??__Eg_b0d068@@YAXXZ
@@ -2497,7 +2498,7 @@ CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
 
 // 0x4a4bc0
 CFx* CFx::Func_4a4bc0() {
-    // the out-of-line copy of the ctor (the static initializer of g_b12624 inlines it); MSVC explicit constructor call
+    // the out-of-line copy of the ctor (the static initializer of gFx inlines it); MSVC explicit constructor call
     // (no null check of placement new)
     m_entityFx.CList::CList();
     return this;

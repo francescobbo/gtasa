@@ -612,5 +612,3 @@ typedef char CAEPedWeaponAudioEntity_size_check[sizeof(CAEPedWeaponAudioEntity) 
 typedef char CAETwinLoopSoundEntity_size_check[sizeof(CAETwinLoopSoundEntity) == 0xa8 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CAEPedAudioEntity_size_check[sizeof(CAEPedAudioEntity) == 0x15c || sizeof(void*) != 4 ? 1 : -1];
 
-// Address alias for legacy destructor bodies; the vtable itself is emitted by CAEAudioEntity.
-extern void* gAudioEntityVtable[]; // 0x8a3170

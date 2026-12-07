@@ -72,7 +72,6 @@ bool CTaskComplexSunbathe::Func_6544a0() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8b8fe8[]; // 0x8b8fe8 vtable of CTaskComplexSunbathe; keep extern: needs the real constructor
 void RemoveAnimBlockRef(int);        // 0x4de160
 
 // 0x654360

@@ -1707,7 +1707,6 @@ float DotProduct(const CVector& a, const CVector& b);                           
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
 int Func_60f510(CPed* a0, void* p1);                                                            // 0x60f510
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-extern char gVtbl_CEventAcquaintancePedHate[];                                                // 0x8a2194 vtable of CEventAcquaintancePedHate; keep extern: needs the real constructor
 CEventGroup* GetEventGlobalGroup();                                                           // 0x4b31c0
 float g_9459b0 = 3.0f; // 0x9459b0
 float g_9459b4 = 1.0f; // 0x9459b4
@@ -1859,12 +1858,8 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 (ped->m_intelligence)->IncrementAngerAtPlayer(1);
                 ped->Say(0x1c, 0, 1.0f, 0, 0, 0);
                 if (ped->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(op->m_pedType)) {
-                    char h[0x20];
-                    ((CEventAcquaintancePed*)h)->Func_4b7090(op);
-                    *(void**)h = gVtbl_CEventAcquaintancePedHate;
-                    events->Add((CEvent*)h, 0);
-                    *(void**)h = gVtbl_CEventAcquaintancePedHate;
-                    ((CEventAcquaintancePed*)h)->Func_4b7100();
+                    CEventAcquaintancePedHate h(op);
+                    events->Add(&h, 0);
                 }
             } else {
                 CEventPedCollisionWithPed ev(ped->m_collisionPiece, d8, (CPed*)e, normal, point, (short)mode, (short)r);
@@ -1886,13 +1881,8 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 oe->Add(&ev, 0);
                 (op->m_intelligence)->IncrementAngerAtPlayer(1);
                 if (op->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(ped->m_pedType)) {
-                    // kept: the real CEventAcquaintancePedHate here makes Func_620a50 worse (24.4% -> 22.3%)
-                    char h[0x20];
-                    ((CEventAcquaintancePed*)h)->Func_4b7090(ped);
-                    *(void**)h = gVtbl_CEventAcquaintancePedHate;
-                    oe->Add((CEvent*)h, 0);
-                    *(void**)h = gVtbl_CEventAcquaintancePedHate;
-                    ((CEventAcquaintancePed*)h)->Func_4b7100();
+                    CEventAcquaintancePedHate h(ped);
+                    oe->Add(&h, 0);
                 }
             } else {
                 CEventPedCollisionWithPed ev(ped->m_collisionPiece, d8, ped, &n, point, (short)mode, (short)r);

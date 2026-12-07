@@ -853,7 +853,7 @@ template void ObjectPool<CVehicleStructure>::SetFreeAt(int i, bool v);
 // 0x4d30a0 target: ?SetIdAt@?$ObjectPool@UCVehicleStructure@@@@QAEXHE@Z
 template void ObjectPool<CVehicleStructure>::SetIdAt(int i, unsigned char id);
 
-extern void* gVehicleFrameIds_917730[12];                                              // 0x917730: frame id tables by vehicle type; keep extern: initial values are addresses of unnamed .data tables
+#include "VehicleModelInfoFrameIds.inc" // gVehicleFrameIds_917730 and the tables it points to (0x916458-0x917730)
 RwFrame* Func_4d31a0(RwFrame* a0, void* a1);                                         // 0x4d31a0
 RwFrame* FindFrameByNameCB(RwFrame* frame, void* data);                                    // 0x4cf350
 RwFrame* FindFrameByIdCB(RwFrame* frame, void* data);                                      // 0x4cf3b0
@@ -868,7 +868,7 @@ float gWheelMirrorOffset_9177a8 = 1.15f; // 0x9177a8
 // 0x4d31e0
 void CVehicleModelInfo::SetupComponents_4d31e0() {
     unsigned hflags =gHandling_caca24[(unsigned char)m_nHandlingId].m_nModelFlags;
-    RwObjectNameIdAssocation* t = (RwObjectNameIdAssocation*)gVehicleFrameIds_917730[m_nVehicleType];
+    RwObjectNameIdAssocation* t = gVehicleFrameIds_917730[m_nVehicleType];
     CVehicleStructure* vs = this->m_pVehicleStruct;
     RpClump* clump = (RpClump*)m_pRwObject;
     RwFrame* clumpFrame = clump->object.parent;
@@ -1045,7 +1045,6 @@ void CVehicleModelInfo::SetEnvMapCoeff(float light) {
     }
 }
 
-extern void* gVehicleFrameIds_917730[12]; // 0x917730: frame id tables by vehicle type; keep extern: initial values are addresses of unnamed .data tables
 bool GeneratePlateText(char* s, int len);                                  // 0x7322a0
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x732e60
 // vehicle SetClump: a vehicle structure, the clump, frame ids by type, pipelines, the component

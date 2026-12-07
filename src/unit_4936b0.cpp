@@ -40,8 +40,6 @@ typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x3
 // 0x4939b0
 bool CTaskSimpleLookAbout::IsInterruptable(void*) { return false; }
 
-extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44 keep extern: vtable of CEventLeaderEnteredCarAsDriver (a real ctor is the fix)
-
 // Runs the base ctor 0x4b3c50, sets vtable 0x8a3a44, stores the vehicle and registers the slot
 // with it when it is not null.
 // 0x493a30
@@ -229,8 +227,6 @@ CTaskSimpleHandsUp* CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
     return param_1;
 }
 
-extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44
-
 // 0x493a90
 CEventLeaderEnteredCarAsDriver::~CEventLeaderEnteredCarAsDriver() {
     if (m_vehicle != 0) {
@@ -273,36 +269,13 @@ void CPointRoute::Add_4939e0(const CVector* p) {
 }
 
 // 0x493b10 target: ?CloneEditable@CEventLeaderEnteredCarAsDriver@@UAEPAVCEvent@@XZ
-// Draft: the original's EH frame is not reproduced; field_14 is the vehicle (+0x14), referenced.
-extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44 (declared above)
 CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
-    void** p = (void**)CEventLeaderEnteredCarAsDriver::operator new(sizeof(CEventLeaderEnteredCarAsDriver));
-    if (p == 0) return 0;
-    ((CEventEditableResponse*)p)->CEventEditableResponse::CEventEditableResponse();
-    p[0] = gEnteredCarDriverVtbl;
-    p[5] = m_vehicle;
-    CEventLeaderEnteredCarAsDriver* ev = (CEventLeaderEnteredCarAsDriver*)p;
-    if (p[5] != 0) {
-        ev->m_vehicle->RegisterReference(&ev->m_vehicle);
-    }
-    return (CEvent*)p;
+    return new CEventLeaderEnteredCarAsDriver((CVehicle*)m_vehicle);
 }
 
-extern char gTaskVtbl_8a3b34[]; // 0x8a3b34 keep extern: vtable of CTaskSimplePause (a real ctor is the fix)
 // 0x494090 target: ?Clone@CTaskSimplePause@@UAEPAVCTask@@XZ
 CTask* CTaskSimplePause::Clone() {
-    int vehicleOrDuration = m_PauseIntervalMs;
-    unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(sizeof(CTaskSimplePause));
-    if (p == 0) return 0;
-    ((CTaskSimple*)p)->CTaskSimple::CTaskSimple();
-    p[0] = (uintptr_t)gTaskVtbl_8a3b34;
-    p[2] = 0;
-    p[3] = 0;
-    CTaskSimplePause* t = (CTaskSimplePause*)p;
-    t->field_10 = 0;
-    t->field_11 = 0;
-    p[5] = (unsigned int)vehicleOrDuration;
-    return (CTask*)p;
+    return new CTaskSimplePause(m_PauseIntervalMs);
 }
 
 // Out-of-line entry of the CTaskSimpleHandsUp(int) ctor (the header has the inline copy).

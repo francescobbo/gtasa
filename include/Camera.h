@@ -432,15 +432,13 @@ struct CCamShakeEntry_94 {
     CVector field_18;                        // +0x18 random push range (x, y, z: +0x18, +0x1c, +0x20)
     float field_24, field_28, field_2c;      // +0x24 angular speed
     CVector field_30;                        // +0x30 damping (x, y, z: +0x30, +0x34, +0x38)
-    char field_3c[0x40];                     // +0x3c CMatrix (kept as bytes): right, up, at, pos
-    RwMatrix* field_7c;                      // +0x7c the CMatrix's m_attached (CMatrix at +0x3c)
-    int field_80;                            // +0x80 the CMatrix's m_ownsAttached
+    CCamMatrix field_3c;                     // +0x3c the shake rotation (0x51a240); the first entry's is 0xbfc0fc
     float field_84;                          // +0x84
     float field_88;                          // +0x88
     int field_8c;                            // +0x8c
     float field_90;                          // +0x90
     CCamShakeEntry_94();                     // 0x5247a0
-    ~CCamShakeEntry_94();                    // 0x515d70 the CMatrix at +0x3c (kept as bytes) is destroyed
+    ~CCamShakeEntry_94();                    // 0x515d70 (only the matrix at +0x3c is destroyed)
     void Func_524370();                      // 0x524370 sets the defaults
     __declspec(noinline) void Func_51a180(); // 0x51a180 clears the angles, picks the speed at random
     void Func_51a240(float t);               // 0x51a240

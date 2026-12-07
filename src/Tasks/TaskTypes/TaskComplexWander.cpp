@@ -55,7 +55,19 @@
 #include "WanderAvoidanceState.h"
 #include "ColModel.h"
 
-extern char gVtbl_8a399c[40];   // 0x8a399c CTaskSimpleScratchHead vtable
+// This unit inlines these two ctors (0x69c650, 0x695bb0) where other units call the out-of-line copies 0x46fe80 /
+// 0x691390: it saw inline definitions, theirs a declaration only.
+inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+inline CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(int moveState, CVector* target, float radius, bool a3, bool a4)
+    : CTaskSimpleGoTo(moveState, target, radius) {
+    bit0 = a3;
+    bit1 = 0;
+    bit2 = 0;
+    bit3 = a4;
+    bit4 = 0;
+}
+
 extern CPathNode* gPathNodes[64]; // 0x9e7294 path nodes per area (0x1c each)
 
 // 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z
@@ -163,7 +175,6 @@ bool FindSphereDetour(int, int, int*, int*, int*, int*); // 0x60d670
 bool FindSphereDetour(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out); // 0x60d670
 bool Func_6399d0(CTask* t);                                                                                      // 0x6399d0 type 900 or 926
 extern float g_ca649c;                                                                                           // 0xca649c
-extern char gCarDriveTimedVtbl_8a37b8[];                                                                         // 0x8a37b8 CTaskSimpleCarDriveTimed vtable; keep extern: vtable (a real constructor is needed)
 
 
 // on an abort by a bump (events 1 / 0x38) into a ped standing on the next point, the go-to's radius
@@ -741,7 +752,6 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CEntity* p) {
 int CTaskComplexGotoDoorAndOpen::GetTaskType() { return 932; }
 
 // the entry/exit's entrance rect at +0x8 and z at +0x18 (CEntryExit)
-extern char gGoToPointVtbl_8baedc[]; // 0x8baedc CTaskSimpleGoToPoint vtable; keep extern: vtable (a real constructor is needed)
 
 // the GoToPoint task to the middle of the entrance (radius 0.5f)
 // 0x695bb0
@@ -750,19 +760,11 @@ CTaskSimpleGoToPoint* CTaskComplexUseEntryExit::Func_695bb0(void* unused) {
     float cx = (a->m_entranceRect.right + a->m_entranceRect.left) * 0.5f;
     float cy = (a->m_entranceRect.top + a->m_entranceRect.bottom) * 0.5f;
     float cz = a->m_entranceZ;
-    CTaskSimpleGoToPoint* t = (CTaskSimpleGoToPoint*)CTask::operator new(sizeof(CTaskSimpleGoToPoint));
-    if (t) {
-        ((CTaskSimple*)t)->CTaskSimple::CTaskSimple();
-        t->field_18 = 0.5f;
-        t->m_GoToFlags &= 0xc0;
-        t->bit0 = t->bit1 = t->bit2 = t->bit3 = t->bit4 = 0; // &= 0xe0 on the flag byte at +0x20 (bits 0-4)
-        t->m_vecTargetPoint.x = cx;
-        t->m_vecTargetPoint.y = cy;
-        t->field_8 = 6;
-        t->m_vecTargetPoint.z = cz;
-        *(char**)t = gGoToPointVtbl_8baedc;
-    }
-    return t;
+    CVector p;
+    p.x = cx;
+    p.y = cy;
+    p.z = cz;
+    return new CTaskSimpleGoToPoint(6, &p, 0.5f, false, false);
 }
 
 // 0x695c70
@@ -2062,18 +2064,7 @@ CTask* CTaskComplexWander::Func_69c650(CPed* ped, int type) {
             return new CTaskSimpleGoToPoint(m_nMoveState, &p, m_fTargetRadius, 0, 0);
         }
         case 0x2cf: {
-            // shortcut: CTaskSimpleCarDriveTimed has no ctor in the headers yet; built from the CarDrive one
-            CTaskSimpleCarDriveTimed* t = (CTaskSimpleCarDriveTimed*)CTask::operator new(sizeof(CTaskSimpleCarDriveTimed));
-            if (!t)
-                return 0;
-            ::new (t) CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
-            *(char**)t = gCarDriveTimedVtbl_8a37b8;
-            t->duration = 2000;
-            t->startTime = 0;
-            t->interval = 0;
-            t->timerStarted = false;
-            t->timerReset = false;
-            return (CTask*)t;
+            return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
         }
         case 0x516:
             return 0;
@@ -3202,10 +3193,7 @@ CTask* CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed* arg) {
     int t = src->GetTaskType();
     if (t == 0x190) {
         arg->Say(0xce, 0, 1.0f, 0, 0, 0);
-        CTaskSimpleRunAnim* r = new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, "ScratchHead", 0);
-        if (!r) return 0;
-        *(void**)r = (void*)gVtbl_8a399c; // vtable store after the ctor, as in the asm
-        return (CTask*)r;
+        return new CTaskSimpleScratchHead();
     }
     if (t == 0x387 || t == 0x38b)
         return new CTaskSimpleRunAnim(arg->m_animGroup, 4, 4.0f, 0);

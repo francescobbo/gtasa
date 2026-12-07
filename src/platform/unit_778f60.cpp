@@ -193,11 +193,12 @@ void SetMousePosition(CVector2D* v) {
     gp_ca3dc0->field_10 = (float)y;
 }
 
-extern char gField_94db78[16]; // 0x94db78 keep extern: holds addresses in the original, so the declared type is wrong (passed to 0x8279b0 by 0x637b20)
+void* MemCalloc(size_t n, size_t size, RwUInt32 hint); // 0x7786b0
+RwMemoryFunctions gField_94db78 = {RwMalloc, RwFree, RwRealloc, MemCalloc}; // 0x94db78 the engine's memory functions (passed to 0x8279b0 by 0x637b20)
 void Func_82e480();          // 0x82e480
 
 // 0x779510
-void* Func_779510() { return gField_94db78; }
+void* Func_779510() { return &gField_94db78; }
 
 // 0x779520
 int Func_779520() { return 1; }
@@ -382,7 +383,6 @@ void Func_827530(RwVideoMode* vm, int i);         // 0x827530 (RenderWare): vide
 extern DWORD gVideoMem;                           // 0xd18ae0: total video memory (0x7795e0)
 char** gModeNames; // 0xd1dc30 per video mode, its "W X H X D" name or NULL if unusable
 int gModeNamesSub = -1; // 0x94db98 subsystem the list was made for
-void* MemCalloc(size_t n, size_t size, int hint); // 0x7786b0 (below)
 
 // Frees the mode name list.
 // 0x779910

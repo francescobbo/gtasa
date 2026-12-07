@@ -674,7 +674,6 @@ void CTaskComplexFleePoint::ComputeTargetPoint(CEntity* arg) {
     this->field_18[2] = (float)(pf[2] + 0.0);
 }
 
-extern char gVtbl_CTaskComplexFleeEntity[]; // 0x8ba844 keep extern: vtable of CTaskComplexFleeEntity (build/classes.tsv); needs a real constructor
 
 // 0x683500
 CTaskComplexFleeEntity::CTaskComplexFleeEntity(CEntity* e, bool a, float b, int c, int d, float f) : CTaskComplex() {

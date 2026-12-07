@@ -171,6 +171,9 @@ void InitFxRecords_768cb0() {
 extern float gTimeStep;           // 0xc0fd50
 extern char g_c100b7;              // 0xc100b7
 char g_c100b8; // 0xc100b8
+// Defined here, not in World.cpp (its users): a definition in World.cpp turns 0x57c580's `mov dx, [gScanCode]`
+// into movzx, so the original's World unit saw it extern. Owner by .bss position (g_c100b8 before it), not proven.
+unsigned short gScanCode; // 0xc100c0
 extern char g_c100b9;              // 0xc100b9
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* cp, CEntity** hit, bool bld, bool veh, bool peds,
                         bool obj, bool dummies, bool seeThrough, bool camIgnore, bool shootThrough);             // 0x584a90

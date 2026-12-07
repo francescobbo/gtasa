@@ -953,6 +953,7 @@ typedef char CTaskSimpleDie_size_check[sizeof(CTaskSimpleDie) == 0x28 || sizeof(
 class CTaskSimpleDieInCar : public CTaskSimpleDie { // vtable 0x8b8cbc
 public:
     CTaskSimpleDieInCar(int group, int id); // 0x651e40
+    ~CTaskSimpleDieInCar();                 // 0x651ea0
     int GetTaskType();
     CTask* Clone();             // 0x6584c0
     bool ProcessPed(CPed* ped); // 0x65cd70
@@ -972,6 +973,7 @@ public:
 class CTaskSimpleDrown : public CTaskSimpleDie { // vtable 0x8b8d14 (0x2c)
 public:
     CTaskSimpleDrown(); // 0x652150
+    ~CTaskSimpleDrown(); // 0x6521a0
     int GetTaskType();
     CTask* Clone();             // 0x658430
     bool ProcessPed(CPed* ped); // 0x65cd80

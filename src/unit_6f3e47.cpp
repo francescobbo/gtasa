@@ -1032,9 +1032,10 @@ float g_94a7b8 = 0.0004f; // 0x94a7b8
 // 0x89c6e0 target: ??__Eg_cac930@@YAXXZ
 float g_cac930 = g_94a7b8 * 10.0; // 0xcac930
 
-// 0x89c700 target: ??__Eg_cac944@@YAXXZ
-// 0x89de70 target: ??__Fg_cac944@@YAXXZ
-CMatrix g_cac944; // 0xcac944
+// the implicit ctor/dtor: only the matrix at +0xc (0xcac944) has a dtor, its ctor is empty
+// 0x89c700 target: ??__EgBuoyancy@@YAXXZ
+// 0x89de70 target: ??__FgBuoyancy@@YAXXZ
+CBuoyancy gBuoyancy; // 0xcac938
 
 // 0x89c730 target: ??__EgHandlingMgr@@YAXXZ
 CHandlingMgr gHandlingMgr; // 0xcaca10

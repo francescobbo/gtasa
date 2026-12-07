@@ -1256,7 +1256,7 @@ extern CText gText;         // 0x949960
 char g_bfc48d; // 0xbfc48d
 extern int g_bfc4fc;      // 0xbfc4fc
 extern int g_bffbb0;      // 0xbffbb0
-extern float g_9408b8[6]; // 0x9408b8 (3 floats), 0x9408c4 (3 floats) keep extern: overlaps g_9408bc_558, g_9408c4_558, g_9408c8_558, g_9408cc_558 (defined in Physical.cpp)
+extern float g_9408b8[6]; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
 char IsBoatModel(int model);  // 0x4cfad0 (boat model)
 bool IsVehicleClass4_4cfbd0(int id);  // 0x4cfbd0 (bike model)
 bool IsVehicleClass3_4cfb90(int id);  // 0x4cfb90 (heli model)

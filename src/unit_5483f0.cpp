@@ -895,7 +895,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 RegisterCorona((uintptr_t)rec + 1, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
-                CVector rt = gCamMatrix_bfcdbc.right;
+                CVector rt = gCamera.field_974.right;
                 cp.z = (float)(cp.z - 2.0);
                 rt.z = 0.0f;
                 rt.Normalise();
@@ -1637,7 +1637,6 @@ bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
 }
 
 void Func_7612a0();         // 0x7612a0
-extern CMatrix gViewMatrix; // 0xbfce4c
 void RenderSkyBackdrop();   // 0x72c930
 char g_bfff40[8]; // 0xbfff40 the clear colour, then a second colour at +4
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
@@ -1651,7 +1650,7 @@ bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short,
     if (!RsCameraBeginUpdate(gRwCamera))
         return false;
     Func_7612a0();
-    gViewMatrix.Func_5b1db0();
+    gCamera.m_mViewMatrix.Func_5b1db0();
     RenderSkyBackdrop();
     return true;
 }
@@ -1851,9 +1850,9 @@ void Func_45e5a0();            // 0x45e5a0
 void RenderFogEffect_73f370(); // 0x73f370
 void Func_569dd0();            // 0x569dd0
 void RenderPostEffects();      // 0x743b00
-extern int g_93fd60[4]; // 0x93fd60 keep extern: holds addresses in the original, so the declared type is wrong
+const char* g_93fd60[4] = {0, "splash1", "splash2", "splash3"}; // 0x93fd60 the splash texture names by index
 // 0x54e230
-int Func_54e230(int index) { return g_93fd60[index]; }
+const char* Func_54e230(int index) { return g_93fd60[index]; }
 
 // the effects drawn after the scene
 // 0x54e510

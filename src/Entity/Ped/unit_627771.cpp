@@ -518,8 +518,6 @@ void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
 void* TaskNew(int size);                 // 0x639c00
 void* EventNew(int size);                // 0x4bd3d0
 extern float gTimeScale;                                      // 0xc0fd58
-extern void* gVtbl_CEventPlayerCommandToGroupAttack_8b739c[]; // 0x8b739c keep extern: vtable of CEventPlayerCommandToGroupAttack (build/classes.tsv); the fix is a real constructor
-extern void* g_CTaskSimpleUninterruptable_vftable[18]; // 0x8b7e6c
 char gGroupUsed_c96784[4]; // 0xc96784 (stride 0x2d4)
 // player data +0x34 flag 0x200 set / cleared; set (without 0x400) makes the player's group active
 // (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
@@ -1497,3 +1495,8 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     self->m_playerData->m_bDontAllowWeaponChange = 1;
     return;
 }
+
+// The random range 0x62e760 / 0x631af0 (unit_62d160.cpp) loads from memory: named constants defined outside that
+// unit. Owner inferred from the .rdata position (after this unit's data, before unit_62d160's), not proven.
+extern const int g_8b7348_62d = 1; // 0x8b7348
+extern const int g_8b734c_62d = 5; // 0x8b734c

@@ -124,7 +124,6 @@ extern unsigned int gDraft_DAT_00bfc0a7;    // 0xbfc0a7
 extern unsigned int gDraft_DAT_00bfc0aa;    // 0xbfc0aa
 extern unsigned int gDraft_DAT_00bfc0ab;    // 0xbfc0ab
 extern unsigned int gDraft_DAT_00bfc0ac;    // 0xbfc0ac
-extern CMatrix gDraft_DAT_00bfc0fc;         // 0xbfc0fc keep extern: the class has a constructor, its initializer is not written yet
 extern CVector g_bfc438;                    // 0xbfc438: the target of the last call (0xbfc438..0xbfc440)
 extern char gDraft_DAT_00bfc474;            // 0xbfc474
 extern unsigned int gDraft_DAT_00bfc475;    // 0xbfc475
@@ -211,7 +210,6 @@ extern float gDraft__DAT_0093ebb8;          // 0x93ebb8
 extern float gDraft__DAT_0093ec6c;          // 0x93ec6c
 extern float gDraft__DAT_0093ec70;          // 0x93ec70
 extern float gDraft__DAT_0093ec74;          // 0x93ec74
-extern float gDraft__DAT_0093ec90;          // 0x93ec90
 extern float gDraft__DAT_0093ee38;          // 0x93ee38
 extern float gDraft__DAT_0093ee3c;          // 0x93ee3c
 extern float gDraft__DAT_0093ee40;          // 0x93ee40

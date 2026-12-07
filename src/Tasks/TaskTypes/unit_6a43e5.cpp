@@ -12,5 +12,3 @@ CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
 
 // 0x6a4420
 int CTaskComplexInAirAndLand::GetTaskType() { return 240; }
-
-// 0x6a88c0 target: ??_GCTaskComplexInAirAndLand@@UAEPAXI@Z

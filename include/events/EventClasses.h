@@ -894,8 +894,13 @@ public:
 
 class CEventScriptedAttractor : public CEventAttractor { // vtable 0x8b76f4
 public:
-    CEventScriptedAttractor(C2dEffect* effect, CEntity* entity); // 0x61b0f0
+#ifdef CEVENTSCRIPTEDATTRACTOR_OUT_OF_LINE
+    CEventScriptedAttractor(C2dEffect* effect, CEntity* entity); // 0x61b0f0: the unit that has the out-of-line copies defines this macro
     ~CEventScriptedAttractor();                                 // 0x61b120
+#else
+    CEventScriptedAttractor(C2dEffect* effect, CEntity* entity) : CEventAttractor(effect, entity, false) {} // inlined: vtable store after the base ctor call (0x622aa5)
+    ~CEventScriptedAttractor() {}                                                                         // inlined: vtable store, then the base dtor (0x622ad4)
+#endif
     CEvent* CloneEditable();                                    // 0x61b140
     int GetEventType();
 };

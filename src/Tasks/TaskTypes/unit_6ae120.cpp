@@ -1154,7 +1154,6 @@ void CTaskComplexPartner::Func_6ae660(unsigned char p0) {
         m_firstToTargetFlag = p0;
 }
 
-extern void* gDraftVtable_8bbab4[]; // 0x8bbab4 keep extern: vtable of CTaskComplexPartnerShove (build/classes.tsv); the fix is a real constructor
 
 // 0x6b1a30 target: ??_GCTaskComplexPartnerShove@@UAEPAXI@Z
 

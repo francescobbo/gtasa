@@ -29,7 +29,7 @@ struct CIKBoneRec {
     float lo0, hi0, lo1, hi1, lo2, hi2;
 };
 typedef char CIKBoneRec_size_check[sizeof(CIKBoneRec) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
-extern CIKBoneRec g_945e60[32]; // 0x945e60 the bone table keep extern: 320 values (over 200)
+extern CIKBoneRec g_945e60[32]; // 0x945e60 the bone table (defined in src/Ragdoll/unit_6347f0.cpp)
 // one bone of an IK chain (0x98 bytes)
 struct CIKBone {
     CIKBone();

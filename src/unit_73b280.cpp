@@ -137,7 +137,6 @@ void Func_73b830() {
     g_cd4240 = 0.0f;
 }
 
-extern CMatrix gViewMatrix; // 0xbfce4c the camera's view matrix
 extern int gScreenH;        // 0xca3db4
 extern float gFov;          // 0x94cc04 field of view (degrees)
 // p in screen pixels (out.x, out.y; out.z the depth) and the pixel size of one unit at that depth scaled
@@ -200,7 +199,7 @@ void CPackedPosAngles::Func_73bad0(float a) { field_c = (unsigned char)(int)(a *
 // 0x73bb20
 bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy) {
     CVector t;
-    *out = *MultiplyMatrixWithVector(&t, &gViewMatrix, in);
+    *out = *MultiplyMatrixWithVector(&t, &gCamera.m_mViewMatrix, in);
     if (!(out->z > 1.0f))
         return false;
     float r = 1.0f / out->z;

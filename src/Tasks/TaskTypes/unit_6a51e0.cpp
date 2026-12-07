@@ -63,7 +63,17 @@ extern CColModel gColModel_ca6cd0;                 // 0xca6cd0
 
 bool BloodOn(); // 0x54d750
 
-extern char gVtbl_8bb6d4[]; // 0x8bb6d4 vtable (CTaskComplexInAirAndLand) keep extern: vtable, needs a real constructor (not this wave)
+// This unit inlines the ctor (0x6abd07, 0x6abd8b); other units call the out-of-line copy 0x6a43f0 (unit_6a43e5.cpp),
+// so this unit saw an inline definition and theirs a declaration only.
+inline CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
+    m_bUsingJumpGlide = a0;
+    m_bUsingFallGlide = a1;
+    m_bInvalidClimb = 0;
+}
+
+// deleting dtor: this unit emits the class's vtable
+// 0x6a88c0 target: ??_GCTaskComplexInAirAndLand@@UAEPAXI@Z
+
 // 0x6a5210
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
@@ -1649,12 +1659,12 @@ unsigned int g_948e48 = 0x3c23d70a; // 0x948e48
 // (the probe is gColModel_ca6c40, or ca6c70 for wantC, ca6ca0 for wantA). wantC / wantA: return the first
 // entity touched. Otherwise the contact is turned into outPos / *outHeading / *outKind (found = the entity)
 // and 1 is returned when the contact is a blocking one (the ped's own piece 0..3, 4, 0xa, see below).
-// The function-local static CMatrix (g_ca6d10) and its init guard are not reproduced.
-extern CMatrix g_ca6d10;            // 0xca6d10 (a function-local static of Func_6a9c80) keep extern: the class has a constructor, its initializer is not written yet
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
+// 0x89de00 target: ??__Fmat@?1??Func_6a9c80@@YAPAVCEntity@@PAVCPtrList@@PAVCPed@@PAUCVector@@PAMPAEDDD@Z@YAXXZ
 // 0x6a9c80
 CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,
                 char wantB, char wantC, char wantA) {
+    static CMatrix mat; // 0xca6d10 (guard 0xca6d58 bit 1, atexit dtor 0x89de00)
     CEntity* found = 0;
     bool swimming = (ped->m_intelligence)->GetTaskSwim() != 0;
     int skill = 0;
@@ -1772,9 +1782,9 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                             found = e;
                         }
                         // the same contact once more with the probe moved to the contact point (ca6cd0)
-                        g_ca6d10.Func_5b1e10(ped->m_matrix);
-                        g_ca6d10.SetTranslationFromVector(&cp->point);
-                        if (ProcessColModels_417140(&g_ca6d10, &gColModel_ca6cd0, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
+                        mat.Func_5b1e10(ped->m_matrix);
+                        mat.SetTranslationFromVector(&cp->point);
+                        if (ProcessColModels_417140(&mat, &gColModel_ca6cd0, e->GetMatrix(), e->GetColModel(), g_c2e008, 0, 0, false) > 0) {
                             n = cp->normal;
                             if (n.x > 0.05f || n.x < -0.05f || n.y > 0.05f || n.y < -0.05f) {
                                 CVector* pp = ped->GetPosition();
@@ -1924,16 +1934,7 @@ CTask* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
             return 0;
         }
         // 0x6abd07: allocate and build CTaskComplexInAirAndLand when the flag was set
-        void* mem = Func_6abbb0_TaskNew(0x10);
-        CTaskComplexInAirAndLand* t = 0;
-        if (mem) {
-            ((CTaskComplex*)mem)->CTaskComplex::CTaskComplex();
-            t = (CTaskComplexInAirAndLand*)mem;
-            *(void**)t = (void*)gVtbl_8bb6d4; // vtable CTaskComplexInAirAndLand
-            t->m_bUsingJumpGlide = 1;
-            t->m_bUsingFallGlide = 0; // the short store also cleared +0xd
-            t->m_bInvalidClimb = 0;
-        }
+        CTaskComplexInAirAndLand* t = new CTaskComplexInAirAndLand(1, 0);
         if (sub && sub->GetTaskType() == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0) t->m_bInvalidClimb = 1;
         return t;
     }
@@ -1950,16 +1951,7 @@ CTask* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
                 return CreateSubTask(0xfe, ped);
             }
             pp->m_nPedFlags |= 0x200;
-            void* mem = Func_6abbb0_TaskNew(0x10);
-            CTaskComplexInAirAndLand* t = 0;
-            if (mem) {
-                ((CTaskComplex*)mem)->CTaskComplex::CTaskComplex();
-                t = (CTaskComplexInAirAndLand*)mem;
-                *(void**)t = (void*)gVtbl_8bb6d4;
-                t->m_bUsingJumpGlide = 1;
-                t->m_bUsingFallGlide = 0; // the short store also cleared +0xd
-                t->m_bInvalidClimb = 0;
-            }
+            CTaskComplexInAirAndLand* t = new CTaskComplexInAirAndLand(1, 0);
             if (sub && sub->GetTaskType() == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0) t->m_bInvalidClimb = 1;
             return t;
         }

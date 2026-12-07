@@ -52,6 +52,25 @@ float gDirectionalMikeMaxAttenuation = -6.0f; // 0x91c340
 float gListenerMaxForwardOffset = 0.5f; // 0x91c344
 float gListenerMinPlayerDistance = 0.5f; // 0x91c348
 float gListenerRearOffset = 2.0f; // 0x91c34c
+tAudioZoneReverb gAudioZoneReverbTable[68] = { // 0x91d750 (environment, depth) by audio zone
+    {23, {0, 0, 0}, -100}, {19, {0, 0, 0}, -100}, {15, {0, 0, 0}, -100}, {16, {0, 0, 0}, -100},
+    {4, {0, 0, 0}, -12}, {23, {0, 0, 0}, -100}, {4, {0, 0, 0}, -12}, {23, {0, 0, 0}, -100},
+    {10, {0, 0, 0}, -30}, {23, {0, 0, 0}, -100}, {23, {0, 0, 0}, -100}, {23, {0, 0, 0}, -100},
+    {23, {0, 0, 0}, -100}, {23, {0, 0, 0}, -100}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12},
+    {4, {0, 0, 0}, -12}, {5, {0, 0, 0}, -30}, {2, {0, 0, 0}, -20}, {10, {0, 0, 0}, -30},
+    {10, {0, 0, 0}, -30}, {4, {0, 0, 0}, -12}, {2, {0, 0, 0}, -20}, {10, {0, 0, 0}, -30},
+    {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {2, {0, 0, 0}, -20},
+    {2, {0, 0, 0}, -20}, {5, {0, 0, 0}, -30}, {4, {0, 0, 0}, -12}, {23, {0, 0, 0}, -100},
+    {4, {0, 0, 0}, -12}, {5, {0, 0, 0}, -30}, {2, {0, 0, 0}, -20}, {4, {0, 0, 0}, -12},
+    {1, {0, 0, 0}, -12}, {2, {0, 0, 0}, -20}, {23, {0, 0, 0}, -100}, {2, {0, 0, 0}, -20},
+    {4, {0, 0, 0}, -12}, {9, {0, 0, 0}, -20}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12},
+    {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12},
+    {5, {0, 0, 0}, -20}, {2, {0, 0, 0}, -20}, {10, {0, 0, 0}, -30}, {23, {0, 0, 0}, -100},
+    {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12},
+    {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12},
+    {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12},
+    {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {2, {0, 0, 0}, -20}, {4, {0, 0, 0}, -12},
+};
 float gCollisionAudioInitScaleBase = 0.0004f; // 0x91d97c
 char gAutoScanUserTracks; // 0xc339f9
 class CAEMP3BankLoader;
@@ -164,13 +183,13 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
                 forwardOffset = 0.0f;
             else
                 forwardOffset = gListenerMaxForwardOffset <= forwardDistance ? gListenerMaxForwardOffset : forwardDistance;
-            cameraMatrix.Func_5b1e10(&gCamMatrix_bfcdbc);
+            cameraMatrix.Func_5b1e10(&gCamera.field_974);
             CVector* cameraPosition = camera->m_matrix ? &camera->m_matrix->pos : (CVector*)&camera->m_placement;
             cameraOffset.x = worldPosition->x - (cameraPosition->x + forwardOffset * cameraMatrix.up.x);
             cameraOffset.y = worldPosition->y - (cameraPosition->y + cameraMatrix.up.y * forwardOffset);
             cameraOffset.z = worldPosition->z - (cameraPosition->z + cameraMatrix.up.z * forwardOffset);
         } else {
-            cameraMatrix.Func_5b1e10(&gCamMatrix_bfcdbc);
+            cameraMatrix.Func_5b1e10(&gCamera.field_974);
             CVector* cameraPosition = camera->m_matrix ? &camera->m_matrix->pos : (CVector*)&camera->m_placement;
             cameraOffset.x = worldPosition->x - (cameraPosition->x - gListenerRearOffset * cameraMatrix.up.x);
             cameraOffset.y = worldPosition->y - (cameraPosition->y - cameraMatrix.up.y * gListenerRearOffset);

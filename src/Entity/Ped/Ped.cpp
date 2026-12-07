@@ -888,7 +888,40 @@ void ClearBlip(int type, int handle); // 0x5a52d0
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890 the skin's anim hierarchy
 int RpHAnimIDGetIndex(void* h, int bone); // 0x7f99a0 bone index
 RwMatrix* RpHAnimHierarchyGetMatrixArray(void* h);         // 0x7f9920 bone matrices
-extern CVector gBoneOffsets_9441e0[303]; // 0x9441e0 (CVector per bone id, used before the skin is updated; 303 entries: peek)
+CVector gBoneOffsets_9441e0[303] = { // 0x9441e0 (CVector per bone id (ids above 31 zero), used before the skin is updated; 303 entries: the next object starts at 0x945014)
+    {0.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 0.4f},
+    {0.0f, 0.0f, 0.6f},
+    {0.0f, 0.0f, 0.7f},
+    {0.0f, 0.0f, 0.8f},
+    {0.0f, 0.0f, 0.8f},
+    {0.0f, 0.0f, 0.7f},
+    {0.1f, 0.0f, 0.6f},
+    {0.2f, 0.0f, 0.6f},
+    {0.2f, 0.0f, 0.4f},
+    {0.2f, 0.0f, 0.0f},
+    {0.2f, 0.0f, 0.0f},
+    {0.2f, 0.0f, 0.0f},
+    {-0.1f, 0.0f, 0.6f},
+    {-0.2f, 0.0f, 0.6f},
+    {-0.2f, 0.0f, 0.4f},
+    {-0.2f, 0.0f, 0.0f},
+    {-0.2f, 0.0f, 0.0f},
+    {-0.2f, 0.0f, 0.0f},
+    {-0.1f, 0.0f, -0.3f},
+    {-0.1f, 0.0f, -0.5f},
+    {-0.1f, 0.0f, -0.9f},
+    {-0.1f, 0.0f, -0.9f},
+    {0.1f, 0.0f, -0.3f},
+    {0.1f, 0.0f, -0.5f},
+    {0.1f, 0.0f, -0.9f},
+    {0.1f, 0.0f, -0.9f},
+    {0.0f, 0.0f, 0.2f},
+    {0.1f, 0.0f, 0.5f},
+    {-0.1f, 0.0f, 0.5f},
+};
 // the bone's position: from the skin's matrices (updated first when update), else from the offset table
 // 0x600510
 void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {

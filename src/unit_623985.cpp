@@ -41,8 +41,6 @@ ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 int GetScriptedBrainTask(CPed* ped);                                             // 0x657d00
-extern char gVtblCEventOnFire_8b79c4[72];                                 // 0x8b79c4 keep extern: vtable of CEventOnFire (build/classes.tsv); the fix is a real constructor
-extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c keep extern: vtable of CEventEscalator (build/classes.tsv); the fix is a real constructor
 int g_c97e80; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0

@@ -560,8 +560,8 @@ void LoadHudTextures() {
 
 // ---- 0x5d7d50: temporary collision models (spheres 0x41aa60/0x41aa80, boxes 0x40ffa0/0x4100c0,
 // data allocation 0x41a600 on the col models at 0x9e0... ). Transcribed literally (stack temporaries
-// as CVector a, b; the gD_ globals are CColData views of the fields the code uses: field_6, m_pSpheres,
-// m_pLines; gD_9e0b4c's m_pSpheres is the same dword as gColModel_9e0b50.m_vecMin.y), behaviour, not matched.
+// as CVector a, b; each model's data is read through its m_pColData, the dword at +0x2c that the original
+// loads, e.g. mov esi, [0x9e099c]), behaviour, not matched.
 char gO_9e0594[16]; // 0x9e0594
 unsigned char gB_9e05a4; // 0x9e05a4
 extern char gO_9e05c8[0x14];    // 0x9e05c8 keep extern: CColSphere object (0x14 bytes, ColSphere.h) and gB_9e05d8 (+0x10) lies inside it
@@ -576,33 +576,24 @@ char gO_9e0688[16]; // 0x9e0688
 unsigned char gB_9e0698; // 0x9e0698
 char gO_9e0988[16]; // 0x9e0988
 unsigned char gB_9e0998; // 0x9e0998
-extern CColData gD_9e099c; // 0x9e099c keep extern: the class has a constructor, its initializer is not written yet
 char gO_9e09b8[16]; // 0x9e09b8
 unsigned char gB_9e09c8; // 0x9e09c8
 char gO_9e09e8[16]; // 0x9e09e8
 unsigned char gB_9e09f8; // 0x9e09f8
-extern CColData gD_9e09fc; // 0x9e09fc keep extern: the class has a constructor, its initializer is not written yet
 char gO_9e0a18[16]; // 0x9e0a18
 unsigned char gB_9e0a28; // 0x9e0a28
-extern CColData gD_9e0a2c; // 0x9e0a2c keep extern: the class has a constructor, its initializer is not written yet
 char gO_9e0a48[16]; // 0x9e0a48
 unsigned char gB_9e0a58; // 0x9e0a58
-extern CColData gD_9e0a5c; // 0x9e0a5c keep extern: the class has a constructor, its initializer is not written yet
 char gO_9e0a78[16]; // 0x9e0a78
 unsigned char gB_9e0a88; // 0x9e0a88
-extern CColData gD_9e0a8c; // 0x9e0a8c keep extern: the class has a constructor, its initializer is not written yet
 char gO_9e0aa8[16]; // 0x9e0aa8
 unsigned char gB_9e0ab8; // 0x9e0ab8
-extern CColData gD_9e0abc; // 0x9e0abc keep extern: the class has a constructor, its initializer is not written yet
 char gO_9e0ad8[16]; // 0x9e0ad8
 unsigned char gB_9e0ae8; // 0x9e0ae8
-extern CColData gD_9e0aec; // 0x9e0aec keep extern: the class has a constructor, its initializer is not written yet
 char gO_9e0b08[16]; // 0x9e0b08
 unsigned char gB_9e0b18; // 0x9e0b18
-extern CColData gD_9e0b1c; // 0x9e0b1c keep extern: the class has a constructor, its initializer is not written yet
 char gO_9e0b38[16]; // 0x9e0b38
 unsigned char gB_9e0b48; // 0x9e0b48
-extern CColData gD_9e0b4c; // 0x9e0b4c keep extern: the class has a constructor, its initializer is not written yet
 float gF_9e0b74; // 0x9e0b74
 #define LF(o) (*(float*)(frame + 0x100 - (o)))
 #define LD(o) (*(int*)(frame + 0x100 - (o)))
@@ -610,6 +601,7 @@ float gF_9e0b74; // 0x9e0b74
 // 0x5d7d50
 void Func_5d7d50() {
     CVector a, b; // a: frame+0xe8, b: frame+0xf4 (the two CVectors of the original's stack)
+    CColData* d; // the model's data, loaded once per model (esi)
     b.x = 0.0f;
     b.y = 0.0f;
     b.z = 0.0f;
@@ -683,36 +675,37 @@ void Func_5d7d50() {
     gCutColModels[4].SetBox(&b, &a);
     gB_9e0698 = 0;
     gColModel_9e0970.AllocateData(0x3, 0, 0x2, 0, 0, 0);
+    d = gColModel_9e0970.m_pColData;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = -0.19999999f;
-    gD_9e099c.m_pSpheres->Set_41aa80(0.35f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.35f, a, 0x3e, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.20000005f;
-    gD_9e099c.m_pSpheres[1].Set_41aa80(0.35f, a, 0x3e, 0x1, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.35f, a, 0x3e, 0x1, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.6f;
-    gD_9e099c.m_pSpheres[2].Set_41aa80(0.35f, a, 0x3e, 0x2, 0xff);
+    d->m_pSpheres[2].Set_41aa80(0.35f, a, 0x3e, 0x2, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = -1.0f;
     b.x = 0.0f;
     b.y = 0.0f;
     b.z = 0.0f;
-    gD_9e099c.m_pLines->Set(b, a);
+    d->m_pLines->Set(b, a);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 1.0f;
     b.x = 0.0f;
     b.y = 0.0f;
     b.z = 0.0f;
-    gD_9e099c.m_pLines[1].Set(b, a);
+    d->m_pLines[1].Set(b, a);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gD_9e099c.field_6 = 0;
+    d->field_6 = 0;
     ((CColSphere*)(gO_9e0988))->Set(1.0f, a);
     a.x = 0.35f;
     a.y = 0.35f;
@@ -723,60 +716,61 @@ void Func_5d7d50() {
     gColModel_9e0970.SetBox(&b, &a);
     gB_9e0998 = 0;
     gColModel_9e09a0.AllocateData(0x9, 0, 0x2, 0, 0, 0);
+    d = gColModel_9e09a0.m_pColData;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = -0.19999999f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[0].Set_41aa80(0.35f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres[0].Set_41aa80(0.35f, a, 0x3e, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.20000005f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[1].Set_41aa80(0.35f, a, 0x3e, 0x1, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.35f, a, 0x3e, 0x1, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.6f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[2].Set_41aa80(0.35f, a, 0x3e, 0x2, 0xff);
+    d->m_pSpheres[2].Set_41aa80(0.35f, a, 0x3e, 0x2, 0xff);
     a.x = 0.18f;
     a.y = 0.35f;
     a.z = 0.75f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[3].Set_41aa80(0.13f, a, 0x3e, 0x6, 0xff);
+    d->m_pSpheres[3].Set_41aa80(0.13f, a, 0x3e, 0x6, 0xff);
     a.x = 0.18f;
     a.y = 0.5f;
     a.z = 0.75f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[4].Set_41aa80(0.13f, a, 0x3e, 0x6, 0xff);
+    d->m_pSpheres[4].Set_41aa80(0.13f, a, 0x3e, 0x6, 0xff);
     a.x = -0.18f;
     a.y = 0.35f;
     a.z = 0.75f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[5].Set_41aa80(0.13f, a, 0x3e, 0x5, 0xff);
+    d->m_pSpheres[5].Set_41aa80(0.13f, a, 0x3e, 0x5, 0xff);
     a.x = -0.18f;
     a.y = 0.5f;
     a.z = 0.75f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[6].Set_41aa80(0.13f, a, 0x3e, 0x5, 0xff);
+    d->m_pSpheres[6].Set_41aa80(0.13f, a, 0x3e, 0x5, 0xff);
     a.x = 0.0f;
     a.y = 0.5f;
     a.z = 0.45000005f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[7].Set_41aa80(0.2f, a, 0x3e, 0x8, 0xff);
+    d->m_pSpheres[7].Set_41aa80(0.2f, a, 0x3e, 0x8, 0xff);
     a.x = 0.0f;
     a.y = 0.55f;
     a.z = 0.20000005f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[8].Set_41aa80(0.35f, a, 0x3e, 0x4, 0xff);
+    d->m_pSpheres[8].Set_41aa80(0.35f, a, 0x3e, 0x4, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = -1.0f;
     b.x = 0.0f;
     b.y = 0.0f;
     b.z = 0.0f;
-    gColModel_9e09a0.m_pColData->m_pLines[0].Set(b, a);
+    d->m_pLines[0].Set(b, a);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 1.0f;
     b.x = 0.0f;
     b.y = 0.0f;
     b.z = 0.0f;
-    gColModel_9e09a0.m_pColData->m_pLines[1].Set(b, a);
+    d->m_pLines[1].Set(b, a);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gColModel_9e09a0.m_pColData->field_6 = 0;
+    d->field_6 = 0;
     ((CColSphere*)(gO_9e09b8))->Set(1.0f, a);
     a.x = 0.35f;
     a.y = 0.9f;
@@ -787,18 +781,19 @@ void Func_5d7d50() {
     gColModel_9e09a0.SetBox(&b, &a);
     gB_9e09c8 = 0;
     gColModel_9e09d0.AllocateData(0x3, 0, 0, 0, 0, 0);
+    d = gColModel_9e09d0.m_pColData;
     a.x = 0.0f;
     a.y = -0.25f;
     a.z = -0.35f;
-    gD_9e09fc.m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = -0.95f;
     a.z = -0.35f;
-    gD_9e09fc.m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = -0.6f;
     a.z = 0.25f;
-    gD_9e09fc.m_pSpheres[2].Set_41aa80(0.25f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set_41aa80(0.25f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = -0.6f;
     a.z = 0.0f;
@@ -812,22 +807,23 @@ void Func_5d7d50() {
     gColModel_9e09d0.SetBox(&b, &a);
     gB_9e09f8 = 0;
     gColModel_9e0a00.AllocateData(0x4, 0, 0, 0, 0, 0);
+    d = gColModel_9e0a00.m_pColData;
     a.x = 0.85f;
     a.y = -0.05f;
     a.z = 0.0f;
-    gD_9e0a2c.m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = 0.05f;
     a.z = 0.0f;
-    gD_9e0a2c.m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = -0.4f;
     a.y = 0.05f;
     a.z = 0.0f;
-    gD_9e0a2c.m_pSpheres[2].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = -0.85f;
     a.y = -0.05f;
     a.z = 0.0f;
-    gD_9e0a2c.m_pSpheres[3].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[3].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
@@ -841,22 +837,23 @@ void Func_5d7d50() {
     gColModel_9e0a00.SetBox(&b, &a);
     gB_9e0a28 = 0;
     gColModel_9e0a30.AllocateData(0x4, 0, 0, 0, 0, 0);
+    d = gColModel_9e0a30.m_pColData;
     a.x = 0.15f;
     a.y = 0.45f;
     a.z = 0.0f;
-    gD_9e0a5c.m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.15f;
     a.y = -0.45f;
     a.z = 0.0f;
-    gD_9e0a5c.m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = -0.15f;
     a.y = -0.45f;
     a.z = 0.0f;
-    gD_9e0a5c.m_pSpheres[2].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = -0.15f;
     a.y = 0.45f;
     a.z = 0.0f;
-    gD_9e0a5c.m_pSpheres[3].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[3].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
@@ -870,22 +867,23 @@ void Func_5d7d50() {
     gColModel_9e0a30.SetBox(&b, &a);
     gB_9e0a58 = 0;
     gColModel_9e0a60.AllocateData(0x4, 0, 0, 0, 0, 0);
+    d = gColModel_9e0a60.m_pColData;
     a.x = -0.4f;
     a.y = 0.1f;
     a.z = 0.0f;
-    gD_9e0a8c.m_pSpheres->Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.2f, a, 0x40, 0, 0xff);
     a.x = -0.4f;
     a.y = 0.9f;
     a.z = 0.0f;
-    gD_9e0a8c.m_pSpheres[1].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = 0.1f;
     a.z = 0.0f;
-    gD_9e0a8c.m_pSpheres[2].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = 0.9f;
     a.z = 0.0f;
-    gD_9e0a8c.m_pSpheres[3].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[3].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.5f;
     a.z = 0.0f;
@@ -899,22 +897,23 @@ void Func_5d7d50() {
     gColModel_9e0a60.SetBox(&b, &a);
     gB_9e0a88 = 0;
     gColModel_9e0a90.AllocateData(0x4, 0, 0, 0, 0, 0);
+    d = gColModel_9e0a90.m_pColData;
     a.x = -0.4f;
     a.y = -0.1f;
     a.z = 0.0f;
-    gD_9e0abc.m_pSpheres->Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.2f, a, 0x40, 0, 0xff);
     a.x = -0.4f;
     a.y = -0.6f;
     a.z = 0.0f;
-    gD_9e0abc.m_pSpheres[1].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = -0.1f;
     a.z = 0.0f;
-    gD_9e0abc.m_pSpheres[2].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[2].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.4f;
     a.y = -0.6f;
     a.z = 0.0f;
-    gD_9e0abc.m_pSpheres[3].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    d->m_pSpheres[3].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
     a.x = 0.0f;
     a.y = -0.4f;
     a.z = 0.0f;
@@ -928,14 +927,15 @@ void Func_5d7d50() {
     gColModel_9e0a90.SetBox(&b, &a);
     gB_9e0ab8 = 0;
     gColModel_9e0ac0.AllocateData(0x2, 0, 0, 0, 0, 0);
+    d = gColModel_9e0ac0.m_pColData;
     a.x = -0.3f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gD_9e0aec.m_pSpheres->Set_41aa80(0.35f, a, 0x3c, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.35f, a, 0x3c, 0, 0xff);
     a.x = 0.3f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gD_9e0aec.m_pSpheres[1].Set_41aa80(0.35f, a, 0x3c, 0, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.35f, a, 0x3c, 0, 0xff);
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
@@ -949,14 +949,15 @@ void Func_5d7d50() {
     gColModel_9e0ac0.SetBox(&b, &a);
     gB_9e0ae8 = 0;
     gColModel_9e0af0.AllocateData(0x2, 0, 0, 0, 0, 0);
+    d = gColModel_9e0af0.m_pColData;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gD_9e0b1c.m_pSpheres->Set_41aa80(0.2f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.2f, a, 0x3e, 0, 0xff);
     a.x = 0.8f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gD_9e0b1c.m_pSpheres[1].Set_41aa80(0.2f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.2f, a, 0x3e, 0, 0xff);
     a.x = 0.4f;
     a.y = 0.0f;
     a.z = 0.0f;
@@ -970,14 +971,15 @@ void Func_5d7d50() {
     gColModel_9e0af0.SetBox(&b, &a);
     gB_9e0b18 = 0;
     gColModel_9e0b20.AllocateData(0x2, 0, 0, 0, 0, 0);
+    d = gColModel_9e0b20.m_pColData;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gD_9e0b4c.m_pSpheres->Set_41aa80(0.15f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres->Set_41aa80(0.15f, a, 0x3e, 0, 0xff);
     a.x = 0.5f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gD_9e0b4c.m_pSpheres[1].Set_41aa80(0.15f, a, 0x3e, 0, 0xff);
+    d->m_pSpheres[1].Set_41aa80(0.15f, a, 0x3e, 0, 0xff);
     a.x = 0.25f;
     a.y = 0.0f;
     a.z = 0.0f;
@@ -1409,6 +1411,199 @@ void CCamera::Func_5d99d0() {
 void* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, int count, void* defs); // 0x4ddd20
 void AddAnimToGroup_4dde00(void* desc, const char* anim);                                                  // 0x4dde00
 extern AnimDescriptor gAnimDefs_917830[191];                                                                 // 0x917830 191 entries: gap to 0x917e28 (another table, string pointers) / sizeof 8
+char* gPedAnimNames_943c38[191] = { // 0x943c38 animation names of the "default" (ped) group; owner: the .data after the cutscene unit's (0x9436e8) and before this unit's 0x943f40, provisional
+    "Walk_civi",
+    "run_civi",
+    "sprint_panic",
+    "idle_stance",
+    "roadcross",
+    "walk_start",
+    "run_stop",
+    "run_stopR",
+    "idle_hbhb",
+    "idle_hbhb",
+    "idle_tired",
+    "idle_armed",
+    "idle_chat",
+    "idle_taxi",
+    "Swim_Tread",
+    "KO_shot_front",
+    "KO_shot_front",
+    "KO_shot_front",
+    "KO_shot_front",
+    "KO_shot_face",
+    "KO_shot_stom",
+    "gas_cwr",
+    "KD_left",
+    "KD_right",
+    "KO_skid_front",
+    "KO_spin_R",
+    "KO_skid_back",
+    "KO_spin_L",
+    "SHOT_partial",
+    "SHOT_leftP",
+    "Shot_partial_B",
+    "SHOT_rightP",
+    "HIT_front",
+    "HIT_L",
+    "HIT_back",
+    "HIT_R",
+    "FLOOR_hit",
+    "HIT_walk",
+    "HIT_wall",
+    "FLOOR_hit_f",
+    "HIT_behind",
+    "FightSH_FWD",
+    "FightSH_Left",
+    "FightSH_BWD",
+    "FightSH_Right",
+    "FightShF",
+    "FightShB",
+    "FIGHT2IDLE",
+    "bomber",
+    "Gun_stand",
+    "GunMove_FWD",
+    "GunMove_L",
+    "GunMove_BWD",
+    "GunMove_R",
+    "Gun_2_Idle",
+    "WEAPON_crouch",
+    "GunCrouchFwd",
+    "Crouch_Roll_L",
+    "GunCrouchBwd",
+    "Crouch_Roll_R",
+    "CAR_sit",
+    "CAR_Lsit",
+    "CAR_sit_weak",
+    "CAR_sit_pro",
+    "CAR_sitp",
+    "CAR_sitpLO",
+    "DRIVE_L",
+    "Drive_R",
+    "Drive_LO_l",
+    "Drive_LO_R",
+    "Drive_L_weak",
+    "Drive_R_weak",
+    "Drive_L_pro",
+    "Drive_R_pro",
+    "Driveby_L",
+    "Driveby_R",
+    "DrivebyL_L",
+    "DrivebyL_R",
+    "CAR_LB",
+    "CAR_LB_weak",
+    "CAR_LB_pro",
+    "DRIVE_BOAT",
+    "DRIVE_BOAT_L",
+    "DRIVE_BOAT_R",
+    "DRIVE_BOAT_back",
+    "Drive_L_slow",
+    "Drive_R_slow",
+    "Drive_L_weak_slow",
+    "Drive_R_weak_slow",
+    "Drive_L_pro_slow",
+    "Drive_R_pro_slow",
+    "Drive_truck",
+    "Drive_truck_L",
+    "Drive_truck_R",
+    "Drive_truck_back",
+    "Kart_drive",
+    "Kart_L",
+    "Kart_R",
+    "Kart_LB",
+    "BIKE_pickupR",
+    "BIKE_pickupL",
+    "BIKE_pullupR",
+    "BIKE_pullupL",
+    "BIKE_elbowL",
+    "BIKE_elbowR",
+    "BIKE_fall_off",
+    "BIKE_fallR",
+    "car_hookertalk",
+    "CAR_crawloutRHS",
+    "CAR_crawloutRHS",
+    "CAR_rollout_LHS",
+    "CAR_rollout_RHS",
+    "Getup",
+    "Getup",
+    "Getup",
+    "Getup_front",
+    "JUMP_launch",
+    "JUMP_launch_R",
+    "JUMP_glide",
+    "JUMP_land",
+    "FALL_fall",
+    "FALL_glide",
+    "FALL_land",
+    "FALL_collapse",
+    "FALL_back",
+    "FALL_front",
+    "EV_step",
+    "EV_dive",
+    "CLIMB_jump",
+    "CLIMB_idle",
+    "CLIMB_Pull",
+    "CLIMB_Stand",
+    "CLIMB_Stand_finish",
+    "CLIMB_jump_B",
+    "CLIMB_jump2fall",
+    "XPRESSscratch",
+    "TURN_180",
+    "Turn_L",
+    "Turn_R",
+    "ARRESTgun",
+    "DROWN",
+    "DUCK_cower",
+    "handsup",
+    "handsCOWER",
+    "FUCKU",
+    "PHONE_in",
+    "PHONE_out",
+    "PHONE_talk",
+    "SEAT_down",
+    "SEAT_up",
+    "SEAT_idle",
+    "ATM",
+    "abseil",
+    "walk_doorpartial",
+    "facsurp",
+    "facsurpm",
+    "facurios",
+    "facanger",
+    "facanger",
+    "facanger",
+    "factalk",
+    "facgum",
+    "Tap_hand",
+    "tap_handP",
+    "Shove_Partial",
+    "flee_lkaround_01",
+    "endchat_01",
+    "endchat_02",
+    "endchat_03",
+    "Smoke_in_car",
+    "pass_Smoke_in_car",
+    "dam_arml_frmbk",
+    "dam_arml_frmft",
+    "dam_arml_frmlt",
+    "dam_armr_frmbk",
+    "dam_armr_frmft",
+    "dam_armr_frmrt",
+    "dam_legl_frmbk",
+    "dam_legl_frmft",
+    "dam_legl_frmlt",
+    "dam_legr_frmbk",
+    "dam_legr_frmft",
+    "dam_legr_frmrt",
+    "dam_stomach_frmbk",
+    "dam_stomach_frmft",
+    "dam_stomach_frmlt",
+    "dam_stomach_frmrt",
+    "CAR_Dead_LHS",
+    "CAR_Dead_RHS",
+    "Car_tune_radio",
+    "gang_gunstand",
+};
 // DATA\ANIMGRP.DAT: "group block type count" then the animation names until "end"
 // 0x5d9dd0
 void Func_5d9dd0() {

@@ -1192,7 +1192,7 @@ bool IsTxdUsedByRequests_409ef0(int txd) {
     return false;
 }
 
-extern char gUVAnimSchema_956690[];                                    // 0x956690 keep extern: RenderWare RtDictSchema object, size not proven (peek: next referenced 0x9566c4 = +0x34)
+extern char gUVAnimSchema_956690[];                                    // 0x956690 keep extern: RenderWare library data (the "UVAnim" RtDictSchema of the RpUVAnim plugin: its callbacks 0x800910.. are RenderWare code, linked, not reconstructed)
 bool LoadAtomicFromStream_547280(void* stream, int id);                // 0x547280
 bool LoadClumpFromStream_547360(void* stream, int id);                 // 0x547360
 void* GetTxdOfSlot_4086a0(int slot);                                   // 0x4086a0

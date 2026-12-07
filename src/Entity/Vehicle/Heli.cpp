@@ -213,7 +213,6 @@ void CHeli::Fix() {
 // 0x6f9130 target: ??_GCHeli@@UAEPAXI@Z
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8bcdc4[];  // 0x8bcdc4 keep extern: vtable of CHeli, needs a real constructor (not this wave)
 int DraftCall_00853e0c();           // 0x853e0c (rand)
 
 // 0x6f8a10

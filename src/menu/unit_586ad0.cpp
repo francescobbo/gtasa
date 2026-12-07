@@ -117,7 +117,271 @@ extern bool g_counterSuspendEnabled;  // 0xc0fd38
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 extern CAudioEngine AudioEngine;          // 0x93c998
-extern MenuPage gMenuPages[44]; // 0x940a28: pages of 0xe2 bytes (title, previous screen and item, 12 rows of 0x12); 44 entries: the highest screen the code uses is 0x2b, and the gap to the next global is 44 * 0xe2 + 12
+MenuPage gMenuPages[44] = { // 0x940a28: pages of 0xe2 bytes (title, previous screen and item, 12 rows of 0x12); 44 entries: the highest screen the code uses is 0x2b, and the gap to the next global is 44 * 0xe2 + 12
+    {"FEP_STA", 42, 3, { // 0
+        {21, "FES_PLA", 12, 0, 0, 57, 120, 1, 0},
+        {21, "FES_MON", 12, 0, 0, 0, 0, 1, 0},
+        {21, "FES_WEA", 12, 0, 0, 0, 0, 1, 0},
+        {21, "FES_CRI", 12, 0, 0, 0, 0, 1, 0},
+        {21, "FES_GAN", 12, 0, 0, 0, 0, 1, 0},
+        {21, "FES_ACH", 12, 0, 0, 0, 0, 1, 0},
+        {21, "FES_MIS", 12, 0, 0, 0, 0, 1, 0},
+        {21, "FES_MSC", 12, 0, 0, 0, 0, 1, 0},
+        {2, "FEDS_TB", 11, 42, 0, 320, 380, 3, 0},
+    }},
+    {"FEH_LOA", 42, 1, { // 1
+        {10, "FES_NGA", 11, 6, 0, 80, 150, 1, 0},
+        {5, "FES_LOA", 11, 9, 0, 0, 0, 1, 0},
+        {5, "FES_DEL", 11, 10, 0, 0, 0, 1, 0},
+        {2, "FEDS_TB", 11, 0, 0, 490, 380, 1, 0},
+    }},
+    {"FEH_BRI", 42, 4, { // 2
+        {2, "FEDS_TB", 11, 42, 0, 57, 410, 1, 0},
+    }},
+    {"FEH_AUD", 33, 1, { // 3
+        {28, "FEA_MUS", 12, 3, 0, 57, 100, 1, 0},
+        {29, "FEA_SFX", 12, 3, 0, 0, 0, 1, 0},
+        {30, "FEA_BAS", 12, 3, 0, 0, 0, 1, 0},
+        {31, "FEA_ART", 12, 3, 0, 0, 0, 1, 0},
+        {5, "FEA_TIT", 11, 26, 0, 320, 225, 3, 0},
+        {32, "FEA_RSS", 12, 3, 0, 57, 260, 1, 0},
+        {5, "FET_DEF", 11, 24, 0, 320, 367, 3, 0},
+        {2, "FEDS_TB", 11, 42, 0, 0, 0, 3, 0},
+    }},
+    {"FEH_DIS", 33, 2, { // 4
+        {27, "FED_BRI", 12, 4, 0, 57, 127, 1, 0},
+        {33, "MAP_LEG", 12, 4, 0, 0, 0, 1, 0},
+        {34, "FED_RDR", 12, 4, 0, 0, 0, 1, 0},
+        {35, "FED_HUD", 12, 4, 0, 0, 0, 1, 0},
+        {25, "FED_SUB", 12, 4, 0, 0, 0, 1, 0},
+        {65, "FED_GLS", 12, 4, 0, 0, 0, 1, 0},
+        {5, "FED_ADV", 11, 27, 0, 320, 320, 3, 0},
+        {5, "FET_DEF", 11, 23, 0, 320, 365, 3, 0},
+        {2, "FEDS_TB", 11, 33, 0, 0, 0, 3, 0},
+    }},
+    {"FEH_MAP", 42, 2, { // 5
+        {2, "FEDS_TB", 11, 42, 0, 57, 410, 1, 0},
+    }},
+    {"FES_NGA", 1, 0, { // 6
+        {1, "FESZ_QR", 0, 0, 0, 0, 0, 0, 0},
+        {4, "FEM_NO", 11, 1, 0, 320, 215, 3, 0},
+        {14, "FEM_YES", 11, 6, 0, 320, 240, 3, 0},
+    }},
+    {"FES_NGA", 1, 0, { // 7
+        {1, "FEN_NGS", 0, 0, 0, 0, 0, 1, 0},
+        {5, "FEN_NGX", 11, 6, 0, 320, 150, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+        {11, "FEN_MPX", 9, 0, 0, 0, 0, 3, 0},
+    }},
+    {"FES_LMI", 1, 0, { // 8
+        {1, "FESZ_QM", 0, 0, 0, 0, 0, 0, 0},
+        {4, "FEM_NO", 11, 1, 0, 320, 215, 3, 0},
+        {12, "FEM_YES", 11, 0, 0, 320, 240, 3, 0},
+    }},
+    {"FET_LG", 1, 1, { // 9
+        {1, "FES_SEL", 0, 0, 0, 0, 0, 1, 0},
+        {13, "FEM_SL1", 1, 0, 0, 80, 150, 1, 0},
+        {13, "FEM_SL2", 2, 0, 0, 80, 170, 1, 0},
+        {13, "FEM_SL3", 3, 0, 0, 80, 190, 1, 0},
+        {13, "FEM_SL4", 4, 0, 0, 80, 210, 1, 0},
+        {13, "FEM_SL5", 5, 0, 0, 80, 230, 1, 0},
+        {13, "FEM_SL6", 6, 0, 0, 80, 250, 1, 0},
+        {13, "FEM_SL7", 7, 0, 0, 80, 270, 1, 0},
+        {13, "FEM_SL8", 8, 0, 0, 80, 290, 1, 0},
+        {2, "FEDS_TB", 11, 0, 0, 490, 380, 3, 0},
+    }},
+    {"FES_DEL", 1, 2, { // 10
+        {1, "FES_SED", 0, 0, 0, 0, 0, 1, 0},
+        {13, "FEM_SL1", 1, 0, 0, 80, 150, 1, 0},
+        {13, "FEM_SL2", 2, 0, 0, 80, 170, 1, 0},
+        {13, "FEM_SL3", 3, 0, 0, 80, 190, 1, 0},
+        {13, "FEM_SL4", 4, 0, 0, 80, 210, 1, 0},
+        {13, "FEM_SL5", 5, 0, 0, 80, 230, 1, 0},
+        {13, "FEM_SL6", 6, 0, 0, 80, 250, 1, 0},
+        {13, "FEM_SL7", 7, 0, 0, 80, 270, 1, 0},
+        {13, "FEM_SL8", 8, 0, 0, 80, 290, 1, 0},
+        {2, "FEDS_TB", 11, 0, 0, 490, 380, 3, 0},
+    }},
+    {"FET_LG", 9, 0, { // 11
+        {1, "FESZ_QL", 0, 0, 0, 0, 0, 0, 0},
+        {4, "FEM_NO", 11, 9, 0, 320, 215, 3, 0},
+        {3, "FEM_YES", 11, 13, 0, 320, 240, 3, 0},
+    }},
+    {"FES_DEL", 10, 0, { // 12
+        {1, "FESZ_QD", 0, 0, 0, 0, 0, 0, 0},
+        {4, "FEM_NO", 11, 10, 0, 320, 215, 3, 0},
+        {3, "FEM_YES", 11, 14, 0, 320, 240, 3, 0},
+    }},
+    {"FET_LG", 9, 0, { // 13
+    }},
+    {"FES_DEL", 10, 0, { // 14
+    }},
+    {"FES_DEL", 1, 0, { // 15
+        {1, "FES_DSC", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEM_OK", 11, 1, 0, 320, 240, 3, 0},
+    }},
+    {"FET_SG", 255, 0, { // 16
+        {1, "FES_SES", 0, 0, 0, 0, 0, 1, 0},
+        {18, "FEM_SL1", 1, 17, 0, 80, 150, 1, 0},
+        {18, "FEM_SL2", 2, 17, 0, 80, 170, 1, 0},
+        {18, "FEM_SL3", 3, 17, 0, 80, 190, 1, 0},
+        {18, "FEM_SL4", 4, 17, 0, 80, 210, 1, 0},
+        {18, "FEM_SL5", 5, 17, 0, 80, 230, 1, 0},
+        {18, "FEM_SL6", 6, 17, 0, 80, 250, 1, 0},
+        {18, "FEM_SL7", 7, 17, 0, 80, 270, 1, 0},
+        {18, "FEM_SL8", 8, 17, 0, 80, 290, 1, 0},
+        {15, "FESZ_CA", 11, 0, 0, 470, 380, 3, 0},
+    }},
+    {"FET_SG", 16, 0, { // 17
+        {1, "FESZ_QZ", 0, 0, 0, 0, 0, 0, 0},
+        {4, "FEM_NO", 11, 16, 0, 320, 215, 3, 0},
+        {3, "FEM_YES", 11, 18, 0, 320, 240, 3, 0},
+    }},
+    {"FET_SG", 16, 0, { // 18
+    }},
+    {"FET_SG", 16, 0, { // 19
+        {1, "FES_SSC", 0, 0, 0, 0, 0, 0, 0},
+        {54, "FEM_OK", 11, 0, 0, 320, 240, 3, 0},
+    }},
+    {"FET_SG", 42, 0, { // 20
+        {1, "", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEM_OK", 11, 0, 0, 320, 270, 3, 0},
+    }},
+    {"FET_LG", 42, 0, { // 21
+        {1, "", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEM_OK", 11, 0, 0, 320, 270, 3, 0},
+    }},
+    {"FET_SG", 1, 0, { // 22
+        {1, "FES_CHE", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEM_OK", 11, 16, 0, 320, 240, 3, 0},
+    }},
+    {"FEH_DIS", 4, 7, { // 23
+        {1, "FED_RDP", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEM_NO", 11, 4, 0, 320, 215, 3, 0},
+        {57, "FEM_YES", 11, 4, 0, 320, 240, 3, 0},
+    }},
+    {"FEH_AUD", 3, 6, { // 24
+        {1, "FED_RDP", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEM_NO", 11, 3, 0, 320, 215, 3, 0},
+        {57, "FEM_YES", 11, 3, 0, 320, 240, 3, 0},
+    }},
+    {"FET_CTL", 36, 3, { // 25
+        {1, "FED_RDP", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEM_NO", 11, 36, 0, 320, 215, 3, 0},
+        {57, "FEM_YES", 11, 36, 0, 320, 240, 3, 0},
+    }},
+    {"FEA_TIT", 3, 4, { // 26
+        {1, "FEA_SUB", 0, 0, 0, 0, 0, 0, 0},
+        {63, "FEA_MPM", 12, 26, 0, 57, 190, 1, 0},
+        {64, "FEA_AMS", 12, 26, 0, 0, 0, 1, 0},
+        {6, "FEA_SCN", 11, 26, 0, 0, 0, 1, 0},
+        {2, "FEDS_TB", 11, 3, 0, 320, 360, 3, 0},
+    }},
+    {"FEH_DIS", 4, 3, { // 27
+        {61, "FEM_LOD", 12, 27, 0, 57, 127, 1, 0},
+        {24, "FEM_FRM", 12, 27, 0, 0, 0, 1, 0},
+        {26, "FED_WIS", 12, 27, 0, 0, 0, 1, 0},
+        {42, "FED_FXQ", 12, 27, 0, 0, 0, 1, 0},
+        {43, "FED_MIP", 12, 27, 0, 0, 0, 1, 0},
+        {44, "FED_AAS", 12, 27, 0, 0, 0, 1, 0},
+        {56, "FED_RES", 12, 27, 0, 0, 0, 1, 0},
+        {2, "FEDS_TB", 11, 4, 0, 320, 360, 3, 0},
+    }},
+    {"FEH_LAN", 33, 3, { // 28
+        {37, "FEL_ENG", 11, 28, 0, 320, 132, 3, 0},
+        {38, "FEL_FRE", 11, 28, 0, 0, 0, 3, 0},
+        {39, "FEL_GER", 11, 28, 0, 0, 0, 3, 0},
+        {40, "FEL_ITA", 11, 28, 0, 0, 0, 3, 0},
+        {41, "FEL_SPA", 11, 28, 0, 0, 0, 3, 0},
+        {2, "FEDS_TB", 11, 4, 0, 490, 380, 1, 0},
+    }},
+    {"FET_SG", 1, 0, { // 29
+        {1, "FED_LWR", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEC_OKK", 11, 16, 0, 0, 0, 0, 0},
+    }},
+    {"FET_SG", 16, 0, { // 30
+        {1, "FEC_SVU", 0, 0, 0, 0, 0, 0, 0},
+        {5, "FEC_OKK", 11, 16, 0, 0, 0, 0, 0},
+    }},
+    {"FET_LG", 16, 0, { // 31
+        {1, "FEC_SVU", 0, 0, 0, 0, 0, 0, 0},
+        {0, "", 11, 0, 0, 0, 0, 0, 0},
+    }},
+    {"FET_LG", 1, 0, { // 32
+        {1, "FEC_LUN", 0, 0, 0, 0, 0, 0, 0},
+        {2, "FEDS_TB", 11, 1, 0, 0, 0, 0, 0},
+    }},
+    {"FET_OPT", 42, 5, { // 33
+        {5, "FEO_CON", 11, 36, 0, 210, 152, 3, 0},
+        {5, "FEO_AUD", 11, 3, 0, 0, 0, 3, 0},
+        {5, "FEO_DIS", 11, 4, 0, 0, 0, 3, 0},
+        {5, "FEH_LAN", 11, 28, 0, 0, 0, 3, 0},
+        {2, "FEDS_TB", 11, 0, 0, 490, 380, 1, 0},
+    }},
+    {"FEM_MM", 255, 0, { // 34
+        {5, "FEP_STG", 11, 1, 0, 320, 170, 3, 0},
+        {5, "FEP_OPT", 11, 33, 0, 0, 0, 3, 0},
+        {5, "FEP_QUI", 11, 35, 0, 0, 0, 3, 0},
+    }},
+    {"FET_QG", 42, 6, { // 35
+        {1, "FEQ_SRE", 0, 0, 0, 0, 0, 0, 0},
+        {55, "FEM_NO", 11, 42, 0, 320, 215, 3, 0},
+        {53, "FEM_YES", 11, 42, 0, 320, 240, 3, 0},
+    }},
+    {"FET_CTL", 33, 0, { // 36
+        {58, "FEC_CFG", 12, 36, 0, 57, 150, 1, 0},
+        {5, "FEC_RED", 11, 37, 0, 320, 195, 3, 0},
+        {7, "FEC_CFG", 10, 36, 0, 0, 0, 3, 0},
+        {5, "FET_DEF", 11, 25, 0, 320, 275, 3, 0},
+        {2, "FEDS_TB", 11, 0, 0, 0, 0, 3, 0},
+    }},
+    {"FET_CTL", 36, 1, { // 37
+        {8, "FET_CFT", 11, 38, 0, 320, 190, 3, 0},
+        {9, "FET_CCR", 11, 38, 0, 0, 0, 3, 0},
+        {2, "FEDS_TB", 11, 36, 0, 320, 270, 3, 0},
+    }},
+    {"FET_CTL", 37, 0, { // 38
+    }},
+    {"FEC_MOU", 36, 2, { // 39
+        {62, "FEC_MSH", 12, 39, 0, 40, 130, 1, 0},
+        {46, "FEC_IVV", 12, 39, 0, 0, 0, 1, 0},
+        {59, "FET_MST", 12, 39, 0, 0, 0, 1, 0},
+        {60, "FET_MFL", 12, 39, 0, 0, 0, 1, 0},
+        {2, "FEDS_TB", 11, 0, 0, 320, 290, 3, 0},
+    }},
+    {"FEJ_TIT", 36, 2, { // 40
+        {47, "FEJ_INX", 12, 40, 0, 40, 130, 1, 0},
+        {48, "FEJ_INY", 12, 40, 0, 0, 0, 1, 0},
+        {51, "FEJ_INA", 12, 40, 0, 0, 0, 1, 0},
+        {49, "FEJ_RNX", 12, 40, 0, 40, 245, 1, 0},
+        {50, "FEJ_RNY", 12, 40, 0, 0, 0, 1, 0},
+        {52, "FEJ_RNA", 12, 40, 0, 0, 0, 1, 0},
+        {2, "FEDS_TB", 11, 0, 0, 320, 370, 3, 0},
+    }},
+    {"FET_PAU", 255, 0, { // 41
+        {54, "FEP_RES", 11, 0, 0, 320, 140, 3, 0},
+        {5, "FEH_SGA", 11, 1, 0, 0, 0, 3, 0},
+        {5, "FEH_MAP", 11, 5, 0, 0, 0, 3, 0},
+        {5, "FEP_STA", 11, 0, 0, 0, 0, 3, 0},
+        {5, "FEH_BRI", 11, 2, 0, 0, 0, 3, 0},
+        {5, "FEP_OPT", 11, 33, 0, 0, 0, 3, 0},
+        {5, "FEP_QUI", 11, 35, 0, 0, 0, 3, 0},
+    }},
+    {"", 0, 0, { // 42
+        {0, "", 11, 0, 0, 0, 0, 0, 0},
+    }},
+    {"", 0, 0, { // 43
+        {0, "", 11, 0, 0, 0, 0, 0, 0},
+    }},
+};
 unsigned char g_bffbe0; // 0xbffbe0
 extern CText gText;                 // 0x949960
 float g_bfc05c; // 0xbfc05c
@@ -4042,8 +4306,6 @@ unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 
 int g_c3395c; // 0xc3395c radar mode (1 no frame, 2 off)
-extern CSprite2d g_c36318_596; // 0xc36318: radar disc quarter keep extern: the class has a constructor, its initializer is not written yet
-extern CSprite2d g_c3631c_596; // 0xc3631c: plane horizon keep extern: the class has a constructor, its initializer is not written yet
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
 void Func_5a59f0();                 // 0x5a59f0: radar blips
 static CVector* EntPos_5966(CPlaceable* e) {
@@ -4082,7 +4344,7 @@ void Func_5966f0() {
                 c[i][0] = (float)((s + k * 0.0f) * rx + cx);
                 c[i][1] = (float)((k - s * 0.0f) * ry + cy);
             }
-            g_c3631c_596.Func_7580c0(c[1][0], c[1][1], c[0][0], c[0][1], c[2][0], c[2][1], c[3][0], c[3][1],
+            gFistSprite[4].Func_7580c0(c[1][0], c[1][1], c[0][0], c[0][1], c[2][0], c[2][1], c[3][0], c[3][1],
                                      CRGBA(0xff, 0xff, 0xff, 0xff));
         }
         if (VEH_5966 && (VEH_5966->m_nVehicleSubType == 4 || VEH_5966->m_nVehicleSubType == 3) &&
@@ -4126,22 +4388,22 @@ void Func_5966f0() {
         r.top = (float)(y0 - h * 4.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        g_c36318_596.Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
+        gFistSprite[3].Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 + w * 4.0 + w * 94.0);
         r.top = (float)(y0 - h * 4.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        g_c36318_596.Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
+        gFistSprite[3].Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 - w * 4.0);
         r.top = (float)(h * 4.0 + y0 + h * 76.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        g_c36318_596.Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
+        gFistSprite[3].Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 + w * 4.0 + w * 94.0);
         r.top = (float)(h * 4.0 + y0 + h * 76.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        g_c36318_596.Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
+        gFistSprite[3].Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
     }
     Func_5a59f0();
 }
@@ -5152,7 +5414,6 @@ extern float g_bfc054;                                 // 0xbfc054 (the scope ce
 extern float g_bfc050;                                 // 0xbfc050
 int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
-extern CSprite2d gScopeSprite_c36310_59a;         // 0xc36310 keep extern: the class has a constructor, its initializer is not written yet
 char** g_c36314_59a; // 0xc36314 (the default crosshair texture)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
@@ -5217,13 +5478,13 @@ void Func_59a7f0() {
         float r = l + w * 0.5;
         float b = h * 0.5 + t;
         Set_59a(rc, l, t, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l, t + h, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t + h, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
     } else if (g_abbe14 == 2 || (CAMMODE_59A != 0x22 && CAMMODE_59A != 0x2a && CAMMODE_59A != 0x29 &&
                                  CAMMODE_59A != 0x2d)) {
         RwRenderStateSet(9, 2);
@@ -5281,13 +5542,13 @@ void Func_59a7f0() {
         float r = w * 0.5 + l;
         float b = t + h * 0.5;
         Set_59a(rc, l, t, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l, t + h, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t + h, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[1].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
     }
 done:
     RwRenderStateSet(10, 5);
@@ -6381,7 +6642,6 @@ void Func_5952f0(int player, int x, int y) {
                      *gHudColours.GetRGBA((CRGBA*)cbuf, 3), CRGBA(0, 0, 0, 0));
 }
 
-extern CSprite2d gSprite_c36320; // 0xc36320 keep extern: the class has a constructor, its initializer is not written yet
 // the "FEC_TSK" box at the bottom left
 // 0x596520
 void Func_596520() {
@@ -6391,7 +6651,7 @@ void Func_596520() {
         r.top = gScreenH - 104.0 * (gScreenH / 448.0) - 85.0 * (gScreenH / 448.0);
         r.right = gScreenW / 640.0 * 54.0 + gScreenW / 640.0 * 64.0;
         r.bottom = gScreenH - 104.0 * (gScreenH / 448.0) - 85.0 * (gScreenH / 448.0) + 64.0 * (gScreenH / 448.0);
-        gSprite_c36320.Func_757ee0(r, CRGBA(0xff, 0xff, 0xff, 0xff));
+        gFistSprite[5].Func_757ee0(r, CRGBA(0xff, 0xff, 0xff, 0xff));
     }
     Font_736e90(0, 0);
     FontSetScale(gScreenW / 640.0 * 0.3, gScreenH / 448.0 * 0.7);

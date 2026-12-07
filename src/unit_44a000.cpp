@@ -100,8 +100,8 @@ float gPathExtraPos_9ef5b0[3]; // 0x9ef5b0
 
 
 
-extern unsigned int gGarageMsgEnd;    // 0x9e3aac
-extern unsigned int gGarageMsgStart;    // 0x9e3ab0
+unsigned int gGarageMsgEnd;   // 0x9e3aac
+unsigned int gGarageMsgStart; // 0x9e3ab0
 char g_9e3a98_44a; // 0x9e3a98
 char gNoBombCharge; // 0x9e3a77
 extern int g_9e3a94_44a;             // 0x9e3a94

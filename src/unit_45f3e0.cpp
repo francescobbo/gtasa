@@ -457,7 +457,6 @@ void Func_463900();                                        // 0x463900 finish pl
 void Func_462c70();                                        // 0x462c70
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState[8];                  // 0x9f7540: 1 full, 2 current
-extern CMatrix gCamMatrix_bfcdbc;                          // 0xbfcdbc keep extern: the class has a constructor, its initializer is not written yet
 extern unsigned char gPlayerIndex;                         // 0xc100bc
 int g_bfc4a4_462; // 0xbfc4a4
 float g_bfc574; // 0xbfc574
@@ -525,7 +524,7 @@ void RecordThisFrame_462de0() {
     }
     tReplayCameraFrameBlock* cf = ReplayWriteCur<tReplayCameraFrameBlock>();
     cf->type = 5;
-    cf->matrix.CopyOnlyMatrix(&gCamMatrix_bfcdbc);
+    cf->matrix.CopyOnlyMatrix(&gCamera.field_974);
     CVector t;
     cf->playerX = FindPlayerCoors_560ce0(&t, -1)->x;
     cf->playerY = FindPlayerCoors_560ce0(&t, -1)->y;
@@ -1041,7 +1040,6 @@ float g_9f74f4_45f; // 0x9f74f4
 float g_9f74f0_45f; // 0x9f74f0
 float g_9f74ec_45f; // 0x9f74ec
 float g_bfcd50_45f[3]; // 0xbfcd50
-extern CMatrix gCamMatrix_bfcdbc;   // 0xbfcdbc
 char g_9f74ac_45f; // 0x9f74ac
 char g_9f7045_45f; // 0x9f7045
 char g_9f7046_45f; // 0x9f7046
@@ -1420,22 +1418,22 @@ CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock*
 void Func_4616c0() {
     RwFrame* frame = g_bfcd9c->object.object.parent;
     if (g_9f74b7_45f == 1) {
-        gCamMatrix_bfcdbc.pos.x = g_9f7050_45f;
-        gCamMatrix_bfcdbc.pos.y = g_9f704c_45f;
-        gCamMatrix_bfcdbc.pos.z = g_9f7048_45f + 15.0f;
-        gCamMatrix_bfcdbc.up.x = 0.0f;
-        gCamMatrix_bfcdbc.up.y = 0.0f;
-        gCamMatrix_bfcdbc.up.z = -1.0f;
-        gCamMatrix_bfcdbc.at.x = 0.0f;
-        gCamMatrix_bfcdbc.at.y = 1.0f;
-        gCamMatrix_bfcdbc.at.z = 0.0f;
-        gCamMatrix_bfcdbc.right.x = 1.0f;
-        gCamMatrix_bfcdbc.right.y = 0.0f;
-        gCamMatrix_bfcdbc.right.z = 0.0f;
+        gCamera.field_974.pos.x = g_9f7050_45f;
+        gCamera.field_974.pos.y = g_9f704c_45f;
+        gCamera.field_974.pos.z = g_9f7048_45f + 15.0f;
+        gCamera.field_974.up.x = 0.0f;
+        gCamera.field_974.up.y = 0.0f;
+        gCamera.field_974.up.z = -1.0f;
+        gCamera.field_974.at.x = 0.0f;
+        gCamera.field_974.at.y = 1.0f;
+        gCamera.field_974.at.z = 0.0f;
+        gCamera.field_974.right.x = 1.0f;
+        gCamera.field_974.right.y = 0.0f;
+        gCamera.field_974.right.z = 0.0f;
     } else if (g_9f74b7_45f == 2) {
-        gCamMatrix_bfcdbc.pos.x = g_9f74f4_45f;
-        gCamMatrix_bfcdbc.pos.y = g_9f74f0_45f;
-        gCamMatrix_bfcdbc.pos.z = g_9f74ec_45f;
+        gCamera.field_974.pos.x = g_9f74f4_45f;
+        gCamera.field_974.pos.y = g_9f74f0_45f;
+        gCamera.field_974.pos.z = g_9f74ec_45f;
         CVector fwd;
         fwd.x = g_9f7050_45f - g_9f74f4_45f;
         fwd.y = g_9f704c_45f - g_9f74f0_45f;
@@ -1453,29 +1451,29 @@ void Func_4616c0() {
         up.y = u->y;
         up.z = u->z;
         up.Normalise();
-        gCamMatrix_bfcdbc.up.x = fwd.x;
-        gCamMatrix_bfcdbc.up.y = fwd.y;
-        gCamMatrix_bfcdbc.up.z = fwd.z;
-        gCamMatrix_bfcdbc.at.x = up.x;
-        gCamMatrix_bfcdbc.at.y = up.y;
-        gCamMatrix_bfcdbc.at.z = up.z;
-        gCamMatrix_bfcdbc.right.x = right.x;
-        gCamMatrix_bfcdbc.right.y = right.y;
-        gCamMatrix_bfcdbc.right.z = right.z;
+        gCamera.field_974.up.x = fwd.x;
+        gCamera.field_974.up.y = fwd.y;
+        gCamera.field_974.up.z = fwd.z;
+        gCamera.field_974.at.x = up.x;
+        gCamera.field_974.at.y = up.y;
+        gCamera.field_974.at.z = up.z;
+        gCamera.field_974.right.x = right.x;
+        gCamera.field_974.right.y = right.y;
+        gCamera.field_974.right.z = right.z;
     }
     if (g_9f74b7_45f == 1 || g_9f74b7_45f == 2) {
-        frame->modelling.pos.x = gCamMatrix_bfcdbc.pos.x;
-        frame->modelling.pos.y = gCamMatrix_bfcdbc.pos.y;
-        frame->modelling.pos.z = gCamMatrix_bfcdbc.pos.z;
-        frame->modelling.at.x = gCamMatrix_bfcdbc.up.x;
-        frame->modelling.at.y = gCamMatrix_bfcdbc.up.y;
-        frame->modelling.at.z = gCamMatrix_bfcdbc.up.z;
-        frame->modelling.up.x = gCamMatrix_bfcdbc.at.x;
-        frame->modelling.up.y = gCamMatrix_bfcdbc.at.y;
-        frame->modelling.up.z = gCamMatrix_bfcdbc.at.z;
-        frame->modelling.right.x = gCamMatrix_bfcdbc.right.x;
-        frame->modelling.right.y = gCamMatrix_bfcdbc.right.y;
-        frame->modelling.right.z = gCamMatrix_bfcdbc.right.z;
+        frame->modelling.pos.x = gCamera.field_974.pos.x;
+        frame->modelling.pos.y = gCamera.field_974.pos.y;
+        frame->modelling.pos.z = gCamera.field_974.pos.z;
+        frame->modelling.at.x = gCamera.field_974.up.x;
+        frame->modelling.at.y = gCamera.field_974.up.y;
+        frame->modelling.at.z = gCamera.field_974.up.z;
+        frame->modelling.up.x = gCamera.field_974.at.x;
+        frame->modelling.up.y = gCamera.field_974.at.y;
+        frame->modelling.up.z = gCamera.field_974.at.z;
+        frame->modelling.right.x = gCamera.field_974.right.x;
+        frame->modelling.right.y = gCamera.field_974.right.y;
+        frame->modelling.right.z = gCamera.field_974.right.z;
     }
     CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     g_bfcd50_45f[0] = camPos->x;
@@ -1648,30 +1646,30 @@ void Func_461ff0() {
                 up.y = u->y;
                 up.z = u->z;
                 up.Normalise();
-                gCamMatrix_bfcdbc.pos.x = cam.x;
-                gCamMatrix_bfcdbc.pos.y = cam.y;
-                gCamMatrix_bfcdbc.pos.z = cam.z;
-                gCamMatrix_bfcdbc.up.x = fwd.x;
-                gCamMatrix_bfcdbc.up.y = fwd.y;
-                gCamMatrix_bfcdbc.up.z = fwd.z;
-                gCamMatrix_bfcdbc.at.x = up.x;
-                gCamMatrix_bfcdbc.at.y = up.y;
-                gCamMatrix_bfcdbc.at.z = up.z;
-                gCamMatrix_bfcdbc.right.x = right.x;
-                gCamMatrix_bfcdbc.right.y = right.y;
-                gCamMatrix_bfcdbc.right.z = right.z;
-                frame->modelling.pos.x = gCamMatrix_bfcdbc.pos.x;
-                frame->modelling.pos.y = gCamMatrix_bfcdbc.pos.y;
-                frame->modelling.pos.z = gCamMatrix_bfcdbc.pos.z;
-                frame->modelling.at.x = gCamMatrix_bfcdbc.up.x;
-                frame->modelling.at.y = gCamMatrix_bfcdbc.up.y;
-                frame->modelling.at.z = gCamMatrix_bfcdbc.up.z;
-                frame->modelling.up.x = gCamMatrix_bfcdbc.at.x;
-                frame->modelling.up.y = gCamMatrix_bfcdbc.at.y;
-                frame->modelling.up.z = gCamMatrix_bfcdbc.at.z;
-                frame->modelling.right.x = gCamMatrix_bfcdbc.right.x;
-                frame->modelling.right.y = gCamMatrix_bfcdbc.right.y;
-                frame->modelling.right.z = gCamMatrix_bfcdbc.right.z;
+                gCamera.field_974.pos.x = cam.x;
+                gCamera.field_974.pos.y = cam.y;
+                gCamera.field_974.pos.z = cam.z;
+                gCamera.field_974.up.x = fwd.x;
+                gCamera.field_974.up.y = fwd.y;
+                gCamera.field_974.up.z = fwd.z;
+                gCamera.field_974.at.x = up.x;
+                gCamera.field_974.at.y = up.y;
+                gCamera.field_974.at.z = up.z;
+                gCamera.field_974.right.x = right.x;
+                gCamera.field_974.right.y = right.y;
+                gCamera.field_974.right.z = right.z;
+                frame->modelling.pos.x = gCamera.field_974.pos.x;
+                frame->modelling.pos.y = gCamera.field_974.pos.y;
+                frame->modelling.pos.z = gCamera.field_974.pos.z;
+                frame->modelling.at.x = gCamera.field_974.up.x;
+                frame->modelling.at.y = gCamera.field_974.up.y;
+                frame->modelling.at.z = gCamera.field_974.up.z;
+                frame->modelling.up.x = gCamera.field_974.at.x;
+                frame->modelling.up.y = gCamera.field_974.at.y;
+                frame->modelling.up.z = gCamera.field_974.at.z;
+                frame->modelling.right.x = gCamera.field_974.right.x;
+                frame->modelling.right.y = gCamera.field_974.right.y;
+                frame->modelling.right.z = gCamera.field_974.right.z;
                 gCamera.CalculateDerivedValues(false, true);
                 RwMatrixUpdate(&frame->modelling);
                 RwFrameUpdateObjects(frame);
@@ -2085,7 +2083,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 5: {
                 float inv = 1.0f - param_2;
-                float* camRows = &gCamMatrix_bfcdbc.right.x;
+                float* camRows = &gCamera.field_974.right.x;
                 for (int k = 0; k < 4; k++) {
                     camRows[k * 4 + 0] *= inv;
                     camRows[k * 4 + 1] *= inv;
@@ -2099,20 +2097,20 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                     mRows[k * 4 + 1] *= param_2;
                     mRows[k * 4 + 2] *= param_2;
                 }
-                gCamMatrix_bfcdbc.Func_5b1250(&m);
+                gCamera.field_974.Func_5b1250(&m);
                 RwFrame* frame = g_bfcd9c->object.object.parent;
-                frame->modelling.pos.x = gCamMatrix_bfcdbc.pos.x;
-                frame->modelling.pos.y = gCamMatrix_bfcdbc.pos.y;
-                frame->modelling.pos.z = gCamMatrix_bfcdbc.pos.z;
-                frame->modelling.at.x = gCamMatrix_bfcdbc.up.x;
-                frame->modelling.at.y = gCamMatrix_bfcdbc.up.y;
-                frame->modelling.at.z = gCamMatrix_bfcdbc.up.z;
-                frame->modelling.up.x = gCamMatrix_bfcdbc.at.x;
-                frame->modelling.up.y = gCamMatrix_bfcdbc.at.y;
-                frame->modelling.up.z = gCamMatrix_bfcdbc.at.z;
-                frame->modelling.right.x = gCamMatrix_bfcdbc.right.x;
-                frame->modelling.right.y = gCamMatrix_bfcdbc.right.y;
-                frame->modelling.right.z = gCamMatrix_bfcdbc.right.z;
+                frame->modelling.pos.x = gCamera.field_974.pos.x;
+                frame->modelling.pos.y = gCamera.field_974.pos.y;
+                frame->modelling.pos.z = gCamera.field_974.pos.z;
+                frame->modelling.at.x = gCamera.field_974.up.x;
+                frame->modelling.at.y = gCamera.field_974.up.y;
+                frame->modelling.at.z = gCamera.field_974.up.z;
+                frame->modelling.up.x = gCamera.field_974.at.x;
+                frame->modelling.up.y = gCamera.field_974.at.y;
+                frame->modelling.up.z = gCamera.field_974.at.z;
+                frame->modelling.right.x = gCamera.field_974.right.x;
+                frame->modelling.right.y = gCamera.field_974.right.y;
+                frame->modelling.right.z = gCamera.field_974.right.z;
                 g_9f7050_45f = g_9f7050_45f * inv + cr->playerX * param_2;
                 g_9f704c_45f = g_9f704c_45f * inv + cr->playerY * param_2;
                 g_9f7048_45f = g_9f7048_45f * inv + cr->playerZ * param_2;

@@ -689,7 +689,7 @@ def resolver(objs, info, orig):
                 return next(iter(v)), "vtable"
         if len(seen.get(name, ())) == 1:
             return next(iter(seen[name])), "reloc analysis"
-        m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", k[1] if k else name)
+        m = None if re.match(r"\?[^@?]+@\?\d+\?\?", name) else re.search(r"_([0-9a-f]{6,8})(?:@|$)", k[1] if k else name)  # a function-local static carries its function's suffix
         if m and orig.in_image(int(m.group(1), 16)):
             return int(m.group(1), 16), "name suffix"
         return None, None

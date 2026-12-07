@@ -384,7 +384,6 @@ void DrawSpriteGradient_7548d0(float x, float y, float z, float w, float h, unsi
     Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
 }
 
-extern CMatrix gViewMatrix;     // 0xbfce4c
 float gCamFrontX; // 0xbfc524
 float gCamFrontY_bfc528; // 0xbfc528
 float g_ced220; // 0xced220 (screen rhw)
@@ -434,7 +433,7 @@ float Func_755250() {
     v.y = v.y + gCamFrontY_bfc528 * 3000.0;
     v.z = 0.0f;
     CVector out;
-    CVector t = *MultiplyMatrixWithVector(&out, &gViewMatrix, &v);
+    CVector t = *MultiplyMatrixWithVector(&out, &gCamera.m_mViewMatrix, &v);
     float w = 1.0f / t.z;
     return w * gScreenH * t.y;
 }

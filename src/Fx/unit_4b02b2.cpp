@@ -171,7 +171,6 @@ CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx
     return sys;
 }
 
-extern CList gFxFreeParticles_b1266c; // 0xb1266c = gFxManager.m_freeParticles keep extern: a member of gFxManager (defined above)
 // the system's particles go back to the free list; each prim blueprint keeps its live particles at +0x20
 // 0x4b0db0
 void CFxManager::DestroyFxSystem(CFxSystem* sys) {
@@ -181,7 +180,7 @@ void CFxManager::DestroyFxSystem(CFxSystem* sys) {
             CFxParticle* next = (CFxParticle*)p->next;
             if (p->m_system == sys) {
                 (&sys->m_bp->m_prims[i]->m_particles)->Remove((CListLink*)p);
-                gFxFreeParticles_b1266c.AddToFront((CListLink*)p);
+                gFxManager.m_freeParticles.AddToFront((CListLink*)p);
             }
             p = next;
         }
@@ -323,7 +322,7 @@ void CFxManager::Func_4b0e40() {
                 CFxParticle* pnext = (CFxParticle*)p->next;
                 if (p->m_system == sys) {
                     sys->m_bp->m_prims[i]->m_particles.Remove((CListLink*)p);
-                    gFxFreeParticles_b1266c.AddToFront((CListLink*)p);
+                    gFxManager.m_freeParticles.AddToFront((CListLink*)p);
                 }
                 p = pnext;
             }

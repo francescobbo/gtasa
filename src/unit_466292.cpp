@@ -60,7 +60,6 @@ static CVector Add_467(const CVector& p, const CVector& d, float s) {
     return r;
 }
 
-extern CFireMgr gFireMgr_bc9770;                     // 0xbc9770 keep extern: the class has a constructor, its initializer is not written yet
 
 
 int GetLoadedCopCar(int a0);                                                  // 0x407ef0
@@ -325,7 +324,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         }
 
                         if (onFire) {
-                            gFireMgr_bc9770.StartFire((CPhysical*)veh, 0, 2.8f, 1, 60000, 2);
+                            gFireManager.StartFire((CPhysical*)veh, 0, 2.8f, 1, 60000, 2);
                             CFire* fire = veh->m_pFire;
                             if (fire) {
                                 fire->field_21 = 0x5c;
@@ -348,7 +347,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     obj->m_objectType = 3;
                     obj->m_removalTime = gTimeMs + 600000;
                     WorldAdd((CEntity*)obj);
-                    gFireMgr_bc9770.StartFire((CPhysical*)obj, 0, 2.8f, 1, 60000, 2);
+                    gFireManager.StartFire((CPhysical*)obj, 0, 2.8f, 1, 60000, 2);
                     CFire* fire = obj->m_fire;
                     if (fire) {
                         fire->field_21 = 0x5c;

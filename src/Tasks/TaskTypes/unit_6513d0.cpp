@@ -310,15 +310,10 @@ bool CTaskSimpleDie::MakeAbortable(CPed* ped, int b, CEvent* ev) {
     return false;
 }
 
-extern void* CTaskSimpleDie_vftable_8b8c94; // 0x8b8c94 keep extern: vtable of CTaskSimpleDie (needs a real constructor)
 void SlowVehicleAtPathNode(void* v);              // 0x425790
 
 // 0x651ea0
-void __fastcall Func_651ea0(CTaskSimpleDie* self) {
-    *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->m_animAssociation) self->m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-    self->CTaskSimple::~CTaskSimple();
-}
+CTaskSimpleDieInCar::~CTaskSimpleDieInCar() {}
 
 // 0x651f40
 bool CTaskComplexDieInCar::MakeAbortable(CPed* a, int b, CEvent* c) {
@@ -361,11 +356,7 @@ CTask* CTaskComplexDieInCar::Func_651fd0(int type, CPed* ped) {
 }
 
 // 0x6521a0
-void __fastcall Func_6521a0(CTaskSimpleDie* self) {
-    *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->m_animAssociation) self->m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-    self->CTaskSimple::~CTaskSimple();
-}
+CTaskSimpleDrown::~CTaskSimpleDrown() {}
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x659e30 target: ??_GCTaskSimpleSetStayInSamePlace@@UAEPAXI@Z

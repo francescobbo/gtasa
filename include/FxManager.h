@@ -71,4 +71,4 @@ public:
     int field_5c; // +0x5c (the base 0x4a0930 adds to)
 };
 
-extern CFx gFx; // 0xb125e0 keep extern: the class has a constructor, its initializer is not written yet
+extern CFx gFx; // 0xb125e0 (defined in unit_49f47b.cpp)

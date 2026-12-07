@@ -239,7 +239,6 @@ unsigned char CTrainNode::GetLightingFromCollision() {
     return light;
 }
 
-extern void* gCTrainVtbl_8bd524[];          // 0x8bd524 keep extern: vtable of CTrain (build/classes.tsv); the fix is a real constructor
 extern tHandlingData gHandling_caca24[];       // 0xcaca24 vehicle handling records
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 // the train ctor: CVehicle, vehicle type 6, handling, model, colours, physics from the handling and

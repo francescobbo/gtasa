@@ -22,6 +22,7 @@ unsigned gPrevTimeInMs_c0fd60; // 0xc0fd60
 int g_c0fd64; // 0xc0fd64
 int g_c0fd68; // 0xc0fd68
 int g_c0fd70; // 0xc0fd70
+unsigned gTimeMs; // 0xc0fd74 game time in ms
 
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)();  // 0xc0fd20

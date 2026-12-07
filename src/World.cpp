@@ -136,7 +136,7 @@ void WorldRemove(CEntity* e) {
         ((CPhysical*)e)->RemoveFromMovingList();
 }
 
-extern unsigned short gScanCode; // 0xc100c0 keep extern: a definition in this unit changes the code of 0x57c580
+extern unsigned short gScanCode; // 0xc100c0 defined in unit_768cb0.cpp: a definition here changes the code of 0x57c580
 extern CEntity* gIgnoredEntity; // 0xc100b0 (skipped by the line tests)
 int gLineTests; // 0xc100a8 (sum of 0x9dd148 per hit)
 extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
@@ -1869,6 +1869,7 @@ float g_c0fee8 = g_940894 * 10.0; // 0xc0fee8
 float g_9408b0 = 0.0004f; // 0x9408b0
 // 0x89ae40 target: ??__Eg_c100c8@@YAXXZ
 float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
+float g_9408b8[6] = {2497.7925f, -1670.3999f, 13.19f, 2495.8525f, -1671.4099f, 12.9f}; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (script command 0x830 sets it; CPhysical 0x558b70 keeps entities inside)
 
 // 0x57d240
 CSector::CSector() {} // the members' constructors, inlined

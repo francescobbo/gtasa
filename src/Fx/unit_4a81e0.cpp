@@ -19,7 +19,10 @@ void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem
 
 // 0x4a8230 target: ??0FxEmitter_c@@QAE@XZ
 
-extern int gFxBlendModes_9157dc[23];            // 0x9157dc RwBlendFunction by the prim's src/dst blend index
+int gFxBlendModes_9157dc[11] = { // 0x9157dc RwBlendFunction by the prim's src/dst blend index (11 entries: an RTTI type descriptor follows at 0x915808)
+    rwBLENDZERO, rwBLENDONE, rwBLENDSRCCOLOR, rwBLENDINVSRCCOLOR, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA,
+    rwBLENDDESTALPHA, rwBLENDINVDESTALPHA, rwBLENDDESTCOLOR, rwBLENDINVDESTCOLOR, rwBLENDSRCALPHASAT,
+};
 extern CFxSystem* gFxSmoke;                     // 0xb12600 (the front end's prt_smoke_huge)
 extern float gTimeStep;                         // 0xc0fd50 frame time step (50 = 1 s)
 CVector gCamMove_bfce34; // 0xbfce34 (the camera's movement this frame)

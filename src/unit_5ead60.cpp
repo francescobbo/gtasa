@@ -72,6 +72,7 @@
 #include "C3dMarker.h"
 #include "SpecialPlateHandler.h"
 #include "Pools.h"
+#include "Camera.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern char g_abbe21[6]; // 0xabbe21
 extern int gScrMisc2_abf010[4]; // 0xabf010
@@ -725,7 +726,6 @@ void GxtCopy(void* dst, const void* src); // 0x6cd2e0 GXT string copy
 int GxtStrlen_735ce0(const void* s);             // 0x735ce0
 int g_bffbdc; // 0xbffbdc
 CVector gCamSource_bfcdec; // 0xbfcdec
-extern CMatrix gCamMatrix_bfcdbc;                // 0xbfcdbc
 extern int g_bfd4d0;                             // 0xbfd4d0
 extern int gClockLastTick;                             // 0xbfd4cc
 extern unsigned char gClockMonth;                // 0xbfd4c9
@@ -846,7 +846,7 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
     *version = m_nVersionId;
     g_bffbe0 = field_68;
     g_bffbdc = field_6c;
-    gCamMatrix_bfcdbc.SetTranslate(field_70, field_74, field_78);
+    gCamera.field_974.SetTranslate(field_70, field_74, field_78);
     g_bfd4d0 = field_7c;
     gClockLastTick = m_nLastClockTick;
     gClockMonth = m_nGameMonth;
@@ -1021,9 +1021,7 @@ extern int g_9e2604; // 0x9e2604
 extern unsigned g_9e2600; // 0x9e2600 (unsigned: the timer is unsigned in unit_443e60.cpp)
 extern unsigned char* g_9e262c;                                                            // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
 extern CZone* g_9e2628;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
-extern int g_9e2648; // 0x9e2648 keep extern: CVector in unit_443e60 (x dword read as int here, bits); g_9e264c/g_9e2650 are ints inside it
-int g_9e264c; // 0x9e264c
-int g_9e2650; // 0x9e2650
+extern CVector g_9e2648; // 0x9e2648 (unit_443e60.cpp)
 extern int g_9e2624; // 0x9e2624
 extern int g_9e25f0; // 0x9e25f0
 extern int g_9e25f8; // 0x9e25f8
@@ -1059,15 +1057,13 @@ void CGangWarsSaveStructure::Construct() {
             }
         }
     }
-    field_14[0] = g_9e2648;
-    field_14[1] = g_9e264c;
-    field_14[2] = g_9e2650;
-    field_14[3] = g_9e2624;
-    field_14[4] = g_9e25f0;
-    field_14[5] = g_9e25f8;
-    field_14[6] = g_9e25f4;
-    field_14[7] = g_9e25ec;
-    field_14[8] = g_9e25e8;
+    StartCoors = g_9e2648;
+    field_20[0] = g_9e2624;
+    field_20[1] = g_9e25f0;
+    field_20[2] = g_9e25f8;
+    field_20[3] = g_9e25f4;
+    field_20[4] = g_9e25ec;
+    field_20[5] = g_9e25e8;
     PointOfAttack = gAttackPos_9e2654;
     field_44 = g_9e25e4;
     RadarBlip = g_9e2638;
@@ -1083,15 +1079,13 @@ void CGangWarsSaveStructure::Extract() {
     g_9e2600 = field_8;
     g_9e262c = field_c == -1 ? 0 : (unsigned char*)((unsigned char(*)[0x11])&gZoneInfos)[field_c];
     g_9e2628 = field_10 == -1 ? 0 : &gNavigZones_c309a0[field_10];
-    g_9e2648 = field_14[0];
-    g_9e264c = field_14[1];
-    g_9e2650 = field_14[2];
-    g_9e2624 = field_14[3];
-    g_9e25f0 = field_14[4];
-    g_9e25f8 = field_14[5];
-    g_9e25f4 = field_14[6];
-    g_9e25ec = field_14[7];
-    g_9e25e8 = field_14[8];
+    g_9e2648 = StartCoors;
+    g_9e2624 = field_20[0];
+    g_9e25f0 = field_20[1];
+    g_9e25f8 = field_20[2];
+    g_9e25f4 = field_20[3];
+    g_9e25ec = field_20[4];
+    g_9e25e8 = field_20[5];
     gAttackPos_9e2654 = PointOfAttack;
     g_9e25e4 = field_44;
     g_9e2638 = RadarBlip;

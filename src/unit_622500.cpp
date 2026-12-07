@@ -31,7 +31,6 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 CPedSlots* GetPedSlots(); // 0x639950
 
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
-extern char gScriptedAttractorVtbl_8b76f4[];                                                                                     // 0x8b76f4 CEventScriptedAttractor vtable keep extern: a vtable (its real constructor is not in this wave)
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
 static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
@@ -118,13 +117,11 @@ void CAttractorScanner::Func_622610(CPed* ped) {
     if (fx[0x34] == 7) {
         if (GetAttractorPed(fx) != ped)
             return;
-        CEventAttractor ev((C2dEffect*)fx, e, 0);
-        *(void**)&ev = gScriptedAttractorVtbl_8b76f4; // a CEventScriptedAttractor (vtable stored over the base's)
+        CEventScriptedAttractor ev((C2dEffect*)fx, e);
         if (ped->m_intelligence->GetEventGroup()->Add(&ev, 0)) {
             b->field_14 = e;
             b->m_pEffectInUse = fx;
         }
-        *(void**)&ev = gScriptedAttractorVtbl_8b76f4;
     } else {
         CEventAttractor ev((C2dEffect*)fx, e, 0);
         if (ped->m_intelligence->GetEventGroup()->Add(&ev, 0)) {

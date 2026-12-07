@@ -1267,7 +1267,7 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
 void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
-// 0xbfcdbc: gCamMatrix_bfcdbc.right (AEAudioGameState.h declares the CMatrix)
+// 0xbfcdbc: gCamera.field_974.right (AEAudioGameState.h declares the CMatrix)
 extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
 // the camera's and the entity's positions, inlined in the original at every use
 static __forceinline CVector* CamPos_545() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
@@ -1370,13 +1370,13 @@ void CEntity::PreRender() {
             UpdateRW();
             UpdateRwFrame();
         } else if ((short)id == 0x156) {
-            d = VecScale_545(0.07f, gCamMatrix_bfcdbc.right);
+            d = VecScale_545(0.07f, gCamera.field_974.right);
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
                 Func_74e200((intptr_t)this, 100, 100, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
         } else if ((short)id == 0x158) {
-            d = VecScale_545(0.07f, gCamMatrix_bfcdbc.right);
+            d = VecScale_545(0.07f, gCamera.field_974.right);
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f) {

@@ -53,8 +53,6 @@ extern const int g_8ba7a4; // 0x8ba7a4
 extern const int g_8ba7a8; // 0x8ba7a8
 extern const int g_8ba7b4_4ca; // 0x8ba7b4
 extern const int g_8ba7b8_4ca; // 0x8ba7b8
-extern char gVtbl[40];                                                                  // 0x8a3968 keep extern: vtable of CTaskSimpleCower
-extern void* gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca[];                         // 0x8a54c0 keep extern: vtable of CTaskComplexCarDriveMissionFleeScene
 bool Func_4c5680(CPed* ped, CEntity* other, CEvent* e);                                 // 0x4c5680
 #define TASK_NEW(sz) CTask* t = (CTask*)CTask::operator new(sz)
 static CTask* Flee_4ca(CEntity* other) {
@@ -75,7 +73,6 @@ static bool CopFleeCase_4ca(CPed* ped, CEntity* other) {
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
 unsigned char BuildObjectDetour(CPed* a, CEntity* b, void* c, void* pts, int d); // 0x611710
 int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                             // 0x60fa40
-extern void* gSayTaskVtbl[];                                                  // 0x8a3a8c keep extern: vtable of CTaskSimpleSay
 static CVector* Pos_4c6(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
@@ -448,10 +445,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
             return;
         }
         case 0x19c: {
-            CTask* t = new CTaskSimpleRunAnim(0, 0x8f, 4.0f, 0x19c, "Cower", 0);
-            if (t) {
-                *(void**)t = gVtbl;
-            }
+            CTask* t = new CTaskSimpleCower();
             m_EventResponseTask = t;
             return;
         }
@@ -514,8 +508,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
                 return;
             }
             if ((ped->m_nPedFlags & 0x100) && veh && veh->IsDriver((ped))) {
-                CTask* t = new CTaskComplexCarDriveMission(veh, 0, 1, 2, 40.0f);
-                *(void**)t = gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca;
+                CTask* t = new CTaskComplexCarDriveMissionFleeScene(veh);
                 m_EventResponseTask = t;
                 return;
             }
@@ -1384,11 +1377,7 @@ leave:
 }
 
 static CTask* FleeScene_4cca(CVehicle* veh) {
-    CTask* t = new CTaskComplexCarDriveMission(veh, 0, 1, 2, 40.0f);
-    if (t) {
-        *(void**)t = gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca;
-    }
-    return t;
+    return new CTaskComplexCarDriveMissionFleeScene(veh);
 }
 // an event about this ped's vehicle (+0x14) and an entity (+0x18) by the response task (+0xe)
 // 0x4cca10
@@ -2182,10 +2171,7 @@ void CEventHandler::ComputeGunAimedAtResponse(CEvent* ev, CTask* active, CTask* 
             return;
         }
         case 0x19c: {
-            CTask* t = new CTaskSimpleRunAnim(0, 0x8f, 4.0f, 0x19c, "Cower", 0);
-            if (t) {
-                *(void**)t = gVtbl;
-            }
+            CTask* t = new CTaskSimpleCower();
             m_EventResponseTask = t;
             return;
         }

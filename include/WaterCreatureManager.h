@@ -48,3 +48,15 @@ struct WaterCreatureManager_c {
     int count;                    // +0x1a18 (m_lastUpdateTime)
 };
 extern WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8
+// A creature type (0x2c bytes, 7 at 0x94bbf8 by GetRandomWaterCreatureId's id; name inferred). The floats by use:
+// [0] Init: bounds the spawn height; [1] CanAddWaterCreatureAtPos: radius kept free around a leader of the type;
+// [2], [3] Init: range of a follower's distance from its leader; [4], [5] Init: speed range; [3], [4], [6]..[8] Update.
+struct tWaterCreatureInfo {
+    unsigned short* modelId; // +0x0 the model id global of the creature
+    unsigned char minCount;  // +0x4 group size range (RandomRange in WaterCreatureManager_c::Update)
+    unsigned char maxCount;  // +0x5
+    unsigned char pad[2];    // +0x6
+    float params[9];         // +0x8
+};
+typedef char tWaterCreatureInfo_size_check[sizeof(tWaterCreatureInfo) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
+extern tWaterCreatureInfo gEntryTypes_94bbf8[7]; // 0x94bbf8

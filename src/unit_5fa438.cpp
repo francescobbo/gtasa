@@ -192,8 +192,6 @@ void Func_5fa550(short i, int a, int b, int c) {
         gGangs[i].m_nGangWeapons[2] = c;
 }
 
-extern void* gAudioEntityVtable[];    // 0x8a3170 vtable of CAEAudioEntity (build/classes.tsv); keep extern: needs the real constructor
-extern void* gVtbl_CAEPedAudioEntity_8b6e90[]; // 0x8b6e90 vtable of CAEPedAudioEntity; keep extern: needs the real constructor
 // the destructor (vtable, the twin loop at +0xa8, then the base's)
 // 0x5fa920
 CAEPedAudioEntity::~CAEPedAudioEntity() {}

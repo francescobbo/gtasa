@@ -40,7 +40,12 @@ void RemoveGroup(int i); // 0x617430
 int CGameLogic_IsCoopGameGoingOn();                 // 0x444000
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
-extern float g_945b20_626[][8]; // 0x945b20 (8 floats, 0x20 bytes per move type) keep extern: no row count proven (gap 0x8c to g_945bac is not whole rows)
+float g_945b20_626[4][8] = { // 0x945b20 (8 floats, 0x20 bytes per move type; 4 rows: 0x945ba0 holds the 0.0003125f, 0.02f, 27.777779f run that recurs after many units' data)
+    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.5f, 0.3f},
+    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.4f, 1.0f},
+    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f},
+    {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
+};
 extern unsigned char gActiveCam;         // 0xbfc4a1
 CBaseModelInfo* GetAtomicHierarchyId(void* clump); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0

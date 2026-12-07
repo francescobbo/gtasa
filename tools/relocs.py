@@ -341,7 +341,7 @@ class Checker:
             # static (file-local) symbols of the same name in two units are different things
             self.seen[f"{name} [{os.path.basename(unit.src)}]" if sym["cls"] == 3 and sym["sec"] > 0 and not name.startswith(".") else name][target].append(f"{fn['addr']:#x}{where}")
         addrs, src = self.known_addr(name, unit.src)
-        if not addrs and not (name.startswith("__") and "$" in name):  # placeholder names carry their address: gField_d18b1c, sub_4b3370 (compiler-made EH symbols embed their parent's name)
+        if not addrs and not (name.startswith("__") and "$" in name) and not re.match(r"\?[^@?]+@\?\d+\?\?", name):  # (not a function-local static `?x@?1??Func_6a9c80@@...`: the suffix is its function's) placeholder names carry their address: gField_d18b1c, sub_4b3370 (compiler-made EH symbols embed their parent's name)
             m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", name_key(name)[1] if name_key(name) else name)
             if m and self.exe.read(int(m.group(1), 16), 1) is not None:
                 addrs, src = {int(m.group(1), 16)}, "name suffix"

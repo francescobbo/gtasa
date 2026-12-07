@@ -112,7 +112,15 @@ float gDraft__DAT_0093ec6c = 0.1f; // 0x93ec6c
 float gDraft__DAT_0093ec70 = 0.1f; // 0x93ec70
 float gDraft__DAT_0093ec74 = 0.02f; // 0x93ec74
 unsigned int g_93ec84_52a = 20; // 0x93ec84
-float gDraft__DAT_0093ec90 = 0.4f; // 0x93ec90
+float g_93ec88_532[7][15] = { // 0x93ec88: camera tuning rows of 15 by vehicle kind (0..6) for 0x5321c0; 0x93ee2c follows
+    {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, 0.7853982f, 1.553343f},
+    {1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, 0.7853982f, 1.553343f},
+    {1.1f, 1.0f, 0.2f, 10.0f, 15.0f, 0.05f, 0.05f, 0.0f, 0.9f, 0.05f, 0.01f, 0.05f, 1.0f, 0.17453294f, 1.2217306f},
+    {1.1f, 3.5f, 0.2f, 10.0f, 25.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 1.553343f, 1.553343f},
+    {1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 0.0f, 0.9f, 0.05f, 0.005f, 0.05f, 1.0f, 0.34906587f, 1.2217306f},
+    {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.7853982f, 1.553343f},
+    {1.1f, 1.0f, 0.2f, 10.0f, 5.0f, 0.5f, 1.0f, 1.0f, 0.75f, 0.1f, 0.005f, 0.2f, 1.0f, 0.34906587f, 1.2217306f},
+};
 float gDraft__DAT_0093ee38 = 0.15f; // 0x93ee38
 float gDraft__DAT_0093ee3c = 0.18f; // 0x93ee3c
 float gDraft__DAT_0093ee40 = 0.5f; // 0x93ee40
@@ -1178,6 +1186,36 @@ void CCam::DoCamBump(float horz, float vert) {
 }
 
 unsigned char g_93eb11 = 5; // 0x93eb11
+CCamZoomRecord g_93ef60[28] = { // 0x93ef60 (28 entries: the next object starts at 0x93f200)
+    {1.0f, 3.0f, 0.1f, 0.75f, 0.04f, 0.2f},
+    {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},
+    {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},
+    {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},
+    {0.65f, 3.0f, 0.1f, 0.5f, 0.05f, 0.2f},
+    {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},
+    {0.65f, 3.0f, 0.05f, 0.3f, 0.05f, 0.2f},
+    {0.65f, 3.0f, 0.1f, 0.5f, 0.05f, 0.2f},
+    {0.65f, 3.0f, 0.1f, 0.3f, 0.05f, 0.2f},
+    {0.65f, 3.0f, 0.05f, 0.3f, 0.05f, 0.2f},
+    {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.07f, 0.3f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.05f, 0.3f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.02f, 0.3f, 0.05f, 0.1f},
+    {0.65f, 3.0f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 3.0f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 3.0f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 3.0f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 3.0f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 3.0f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.25f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
+    {0.65f, 0.65f, 0.1f, 0.1f, 0.05f, 0.1f},
+};
 float g_93f200 = 1.0f; // 0x93f200
 // selects table entry i if it isn't the current one
 // 0x519310
@@ -1500,7 +1538,7 @@ void CCamShakeEntry_94::Func_51a240(float t) {
         else if (-lim > a)
             angles[i] = -lim;
     }
-    ((CMatrix*)this_->field_3c)->SetRotateXYZ(this_->field_0 * t, this_->field_4 * t, this_->field_8 * t);
+    this_->field_3c.SetRotateXYZ(this_->field_0 * t, this_->field_4 * t, this_->field_8 * t);
 }
 
 // defaults (0x51aaf0)
@@ -2074,7 +2112,7 @@ void CCamera::Func_523520(float t) {
     CVector* front = &m_cams[this->m_nActiveCam].m_vecFront;
     CVector* up = &m_cams[this->m_nActiveCam].m_vecUp;
     CVector tmp, side;
-    *front = *Multiply3x3_VM(&tmp, front, (CMatrix*)e->field_3c);
+    *front = *Multiply3x3_VM(&tmp, front, &e->field_3c);
     front->Normalise();
     up->x = (float)sin(roll);
     up->y = 0.0f;
@@ -2253,13 +2291,11 @@ void CCamShakeEntry_94::Func_524370() {
 
 // 0x5247a0
 CCamShakeEntry_94::CCamShakeEntry_94() {
-    field_7c = 0;
-    field_80 = 0;
     Func_524370();
 }
 
 // 0x515d70
-CCamShakeEntry_94::~CCamShakeEntry_94() { ((CMatrix*)field_3c)->~CMatrix(); }
+CCamShakeEntry_94::~CCamShakeEntry_94() {}
 
 // 0x5247c0
 CIdleCam* CIdleCam::Func_5247c0() {
@@ -2575,8 +2611,7 @@ unsigned char g_bfc073_530; // 0xbfc073
 extern float g_bfc05c;               // 0xbfc05c
 CVector g_bfc0b0_530; // 0xbfc0b0
 CVector g_93f36c_530 = {0.0f, 0.0f, 10000.0f}; // 0x93f36c
-// 0x93eb48 the four aim records (CCam::Process_AimWeapon reads record iVar10 at 0x93eb48 + i * 0x1c)
-CCamAimRecord gCamAimRecords[4] = {
+CCamAimRecord gCamAimRecords[4] = { // 0x93eb48 the four aim records (CCam::Process_AimWeapon reads record iVar10 at 0x93eb48 + i * 0x1c)
     {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
     {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, 0.6108653f, 1.2217306f},
     {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, 0.6108653f, 1.2217306f},
@@ -3102,7 +3137,6 @@ static CVector* Pos_534(CEntity* e) {
     return m ? &m->pos : (CVector*)&p->m_placement;
 }
 // ---- 0x5321c0 (vehicle follow camera; placeholder names) ----
-extern float g_93ec88_532[][15];   // 0x93ec88: per vehicle kind (0..6) camera tuning rows of 15 keep extern: the row count is not proved, the rows cover 0x93ec90 (gDraft__DAT_0093ec90)
 float g_bfc508_532; // 0xbfc508
 float g_93eaac_532[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f}; // 0x93eaac by vehicle-type index, zoom 1
 float g_93eac0_532[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f}; // 0x93eac0 zoom 2
@@ -8816,7 +8850,7 @@ double Draft_519e30(CEntity* param_1) {
     this->Func_51a0c0();
     gDraft_DAT_0093f218 = gFrameCounter;
     gCamTable_bfc0c0_5235[0].Func_51a240(*(float*)&param_7);
-    Multiply3x3_VM((CVector*)(&local_28), (CVector*)(pfVar5), &gDraft_DAT_00bfc0fc);
+    Multiply3x3_VM((CVector*)(&local_28), (CVector*)(pfVar5), &gCamTable_bfc0c0_5235[0].field_3c);
     *pfVar5 = local_28;
     this->m_vecFront.y = local_24;
     this->m_vecFront.z = local_20;
@@ -8900,7 +8934,7 @@ double Draft_51abe0(float a, float b, float c) {
     param_1->m_LastIdlePos.z = local_24.z;
     gCamTable_bfc0c0_5235[0].Func_51a240(param_4 * param_1->m_DegreeShakeIdleCam);
     param_3 = gCamTable_bfc0c0_5235[0].field_8 * param_1->m_DegreeShakeIdleCam * param_4;
-    Multiply3x3_VM(&local_30, &this->m_Cam->m_vecFront, &gDraft_DAT_00bfc0fc);
+    Multiply3x3_VM(&local_30, &this->m_Cam->m_vecFront, &gCamTable_bfc0c0_5235[0].field_3c);
     iVar1 = this->m_Cam;
     iVar1->m_vecFront.x = local_30.x;
     iVar1->m_vecFront.y = local_30.y;
@@ -14029,7 +14063,7 @@ LAB_00525971:
             local_34 = pMatrix->at.y * g_93ebc4_532 * local_28 + local_34;
             local_30 = local_28 * g_93ebc4_532 * pMatrix->at.z + local_30;
         } else {
-            fVar1 = g_93ec88_532[0][0] * local_28 - gDraft__DAT_0093ec90;
+            fVar1 = g_93ec88_532[0][0] * local_28 - g_93ec88_532[0][2];
             if (0.0 < fVar1) {
                 local_30 = local_30 + fVar1;
                 local_24 = fVar1 + local_24;

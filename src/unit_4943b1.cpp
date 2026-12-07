@@ -65,7 +65,6 @@ void SetStatValue(unsigned short stat, float v);            // 0x570900
 short gShuffle_abbba0_lb[0x138]; // 0xabbba0
 short gShuffleNext_abb9fc_lb; // 0xabb9fc
 CVector* Multiply3x3_VM(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
-extern char gVtbl[40];                                        // 0x8a3968 (the run-anim task's vtable for 0x5c3)
 extern const int gTime_8b9664_lb = 20000; // 0x8b9664
 int g_945740 = 6; // 0x945740
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
@@ -83,7 +82,6 @@ int gOpenSequence = -1; // 0x946bb8
 extern const int g_8ba794;                   // 0x8ba794
 extern const int g_8b9668 = 10000;    // 0x8b9668
 extern const unsigned short g_8bbd8c = 20000; // 0x8bbd8c
-extern char gVtbl_8a399c[40];            // 0x8a399c CTaskSimpleScratchHead vtable; keep extern: vtable of CTaskSimpleScratchHead (a real constructor is needed)
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {

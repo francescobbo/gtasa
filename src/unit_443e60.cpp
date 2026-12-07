@@ -1470,7 +1470,7 @@ unsigned char gGangColG[12] = {0, 200, 200, 0, 220, 200, 140, 200, 255, 255}; //
 unsigned char gGangColB[12] = {200, 0, 0, 200, 190, 200, 240, 255, 255, 255}; // 0x94417c
 int g_9e25f0; // 0x9e25f0
 CVehicle* g_9e25c8_d; // 0x9e25c8 the vehicle 0x42d630 makes from a car model (SetUpCarOccupants fills its driver / passengers)
-extern CVector g_9e2648;                      // 0x9e2648
+CVector g_9e2648; // 0x9e2648 the player's position when the offensive gang war started (0x448f50)
 
 
 void WorldRemove(class CEntity* e);                                                   // 0x57c480

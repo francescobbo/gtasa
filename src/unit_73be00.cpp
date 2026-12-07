@@ -134,7 +134,6 @@ float gOccMinX_cd428c; // 0xcd428c
 float gOccMaxX_cd4288; // 0xcd4288
 float gOccMinY_cd4284; // 0xcd4284
 float gOccMaxY_cd4280; // 0xcd4280
-extern CMatrix gViewMatrix;                                                  // 0xbfce4c keep extern: the class has a constructor, its initializer is not written yet
 extern int gScreenH;                                                         // 0xca3db4
 bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy); // 0x73bb20
 bool LineCrossesScreen_73bcb0(float px, float py, float dx, float dy);       // 0x73bcb0
@@ -145,8 +144,8 @@ static bool EdgeEnd_73c(int i, int j, CVector* out) {
         return true;
     }
     CVector t;
-    float zi = MultiplyMatrixWithVector(&t, &gViewMatrix, &gCorners_cd9ea8[i])->z - 1.1;
-    float zj = fabsf(MultiplyMatrixWithVector(&t, &gViewMatrix, &gCorners_cd9ea8[j])->z - 1.1);
+    float zi = MultiplyMatrixWithVector(&t, &gCamera.m_mViewMatrix, &gCorners_cd9ea8[i])->z - 1.1;
+    float zj = fabsf(MultiplyMatrixWithVector(&t, &gCamera.m_mViewMatrix, &gCorners_cd9ea8[j])->z - 1.1);
     float f = zj / (fabsf(zi) + zj);
     float g = 1.0f - f;
     CVector p;
@@ -380,7 +379,7 @@ __declspec(noinline) bool ToScreen_73bbd0(CVector* in, CVector* out);
 // 0x73bbd0
 bool ToScreen_73bbd0(CVector* in, CVector* out) {
     CVector view;
-    *out = *MultiplyMatrixWithVector(&view, &gViewMatrix, in);
+    *out = *MultiplyMatrixWithVector(&view, &gCamera.m_mViewMatrix, in);
     if (!(out->z > 1.0f))
         return false;
     float scale = 1.0f / out->z;

@@ -1656,7 +1656,35 @@ bool IsSkipPressed();                          // 0x4dfea0
 void ResetCommandState();                      // 0x475b50
 // ProcessCommandsNtoN+99 member functions, one per hundred opcodes (data at 0x914bb0)
 typedef char (CRunningScript::*CommandFn_46e)(int command);
-extern CommandFn_46e gCommandHandlers_914bb0[27]; // 0x914bb0 27 handlers: index cmd / 100 (ProcessCommandsNtoN); peek: 27 entries, then a .rdata pointer at +0x6c
+CommandFn_46e gCommandHandlers_914bb0[27] = { // 0x914bb0 27 handlers: index cmd / 100 (ProcessCommandsNtoN); peek: 27 entries, then a .rdata pointer at +0x6c
+    &CRunningScript::ProcessCommands0To99,
+    &CRunningScript::ProcessCommands100To199,
+    &CRunningScript::ProcessCommands200To299,
+    &CRunningScript::ProcessCommands300To399,
+    &CRunningScript::ProcessCommands400To499,
+    &CRunningScript::ProcessCommands500To599,
+    &CRunningScript::ProcessCommands600To699,
+    &CRunningScript::ProcessCommands700To799,
+    &CRunningScript::ProcessCommands800To899,
+    &CRunningScript::ProcessCommands900To999,
+    &CRunningScript::ProcessCommands1000To1099,
+    &CRunningScript::ProcessCommands1100To1199,
+    &CRunningScript::ProcessCommands1200To1299,
+    &CRunningScript::ProcessCommands1300To1399,
+    &CRunningScript::ProcessCommands1400To1499,
+    &CRunningScript::ProcessCommands1500To1599,
+    &CRunningScript::ProcessCommands1600To1699,
+    &CRunningScript::ProcessCommands1700To1799,
+    &CRunningScript::ProcessCommands1800To1899,
+    &CRunningScript::ProcessCommands1900To1999,
+    &CRunningScript::ProcessCommands2000To2099,
+    &CRunningScript::ProcessCommands2100To2199,
+    &CRunningScript::ProcessCommands2200To2299,
+    &CRunningScript::ProcessCommands2300To2399,
+    &CRunningScript::ProcessCommands2400To2499,
+    &CRunningScript::ProcessCommands2500To2599,
+    &CRunningScript::ProcessCommands2600To2699,
+};
 
 // commands 200-299; written lazily: a command not written yet stops at its original case label
 void RemoveKeptCar(CEntity* v); // 0x425690

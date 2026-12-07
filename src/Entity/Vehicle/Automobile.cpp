@@ -81,7 +81,6 @@ float g_94b3a4 = 0.0002f; // 0x94b3a4
 float g_94b3ec = 0.00015f; // 0x94b3ec
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 
-extern void* gCAutomobileVtbl_8bc49c[]; // 0x8bc49c keep extern: vtable of CAutomobile (a real ctor is the fix)
 extern tHandlingData gHandling_caca24[];    // 0xcaca24 handling records (+0xcc model flags, +0xd0 handling flags) keep extern: index is a byte, the exe shows no end; it is gHandlingMgr.m_aVehicleHandling (0xcaca10 + 0x14, 210 records in CHandlingMgr), and the manager has a constructor
 void* GetFirstObject(void* frame);      // 0x761730
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
@@ -164,7 +163,6 @@ float g_94a40c = 0.2f; // 0x94a40c
 float g_94a410 = 0.35f; // 0x94a410
 float g_94a4f0 = 0.1f; // 0x94a4f0
 float g_94a4f4 = 0.4f; // 0x94a4f4
-extern void* gCEventVehicleDamageCollisionVtbl_6d5[];                                                   // 0x8bc434 keep extern: vtable of CEventVehicleDamageCollision (a real ctor is the fix)
 bool ApplyBikeImpact(CAutomobile* v, float imp, int piece, CEntity* by, CVector* pos, CVector* normal); // 0x6e4170
 float Func_56f8c0();                                                                                    // 0x56f8c0
 
