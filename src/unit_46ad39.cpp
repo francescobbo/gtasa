@@ -551,7 +551,8 @@ void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); /
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void ClearPrints(bool keep);                                                   // 0x6cb810
 int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   // 0x53afb0
-extern unsigned char gClockHours, gClockMinutes;                               // 0xbfd4c7 0xbfd4c6
+extern unsigned char gClockHours; // 0xbfd4c7
+extern unsigned char gClockMinutes; // 0xbfd4c6
 extern char gSubtitles;                                                        // 0xc3397c (menu: subtitles on)
 CVehicle* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
 void RemoveThisPed(CPed* ped_);                                                // 0x48b780

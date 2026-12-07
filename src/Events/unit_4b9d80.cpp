@@ -32,11 +32,6 @@
 #include "ControllerCameraDrafts.h"
 
 extern void* g_8a2ab4[];                             // 0x8a2ab4
-extern float g_8a1b0c;                               // 0x8a1b0c
-extern double g_8a1f48;                              // 0x8a1f48
-extern double g_8a1ed8;                              // 0x8a1ed8
-extern float g_8a1f80;                               // 0x8a1f80
-extern float g_8a2b70;                               // 0x8a2b70
 extern float g_914680;                               // 0x914680
 extern float g_914684;                               // 0x914684
 extern float g_914688;                               // 0x914688
@@ -137,7 +132,7 @@ void __stdcall Func_4413c0(CPed* ped) {
 
 // 0x4414e0
 int Func_4414e0(void* p1, CVector* p2) {
-    if (TestSphereAgainstWorld(*p2, g_8a2b70, 0, true, true, true, true, true, false) == 0) {
+    if (TestSphereAgainstWorld(*p2, 0.35f, 0, true, true, true, true, true, false) == 0) {
         if (IsLineOfSightClear(p1, p2, 1, 1, 0, 1, 1, 0, 0) != 0) {
             return 1;
         }
@@ -249,7 +244,7 @@ void __stdcall Func_441d30(CPed* ped) {
                 CVector* basePos = ped->GetPosition();
                 target.x = basePos->x + ox;
                 target.y = basePos->y + oy;
-                target.z = basePos->z + g_8a1dd8;
+                target.z = basePos->z + 0.0;
                 nextOffsetY += 2;
                 CVector* p = ped->GetPosition();
                 if (Func_4414e0(p, &target) != 0) {
@@ -289,8 +284,8 @@ void __stdcall Func_441d30(CPed* ped) {
 CEntity* Func_442170(CEntryExit* ee, float radius) {
     float bestDist = radius;
     float center[3];
-    center[0] = (ee->m_entranceRect.right + ee->m_entranceRect.left) * g_8a1dd0;
-    center[1] = (ee->m_entranceRect.top + ee->m_entranceRect.bottom) * g_8a1dd0;
+    center[0] = (ee->m_entranceRect.right + ee->m_entranceRect.left) * 0.5;
+    center[1] = (ee->m_entranceRect.top + ee->m_entranceRect.bottom) * 0.5;
     center[2] = ee->m_entranceZ;
     CEntity* entities[100];
     CEntity* best = 0;
@@ -337,10 +332,10 @@ ObjectPool<CEntryExit>* __fastcall Func_442280(ObjectPool<CEntryExit>* self, int
 void Func_442910(CEntryExit* entryExit) {
     if ((g_9e22fc & 1) == 0) {
         g_9e22fc |= 1;
-        g_9e22c8 = g_8a1b10;
-        g_9e22d4 = g_8a1b10;
-        g_9e22d0 = g_8a1b0c;
-        g_9e22cc = g_8a1b0c;
+        g_9e22c8 = 1000000.0f;
+        g_9e22d4 = 1000000.0f;
+        g_9e22d0 = -1000000.0f;
+        g_9e22cc = -1000000.0f;
     }
     if (g_9e22ac == 0) {
         g_9e22a0 = 0;
@@ -413,8 +408,8 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
     }
     g_9e229c = target;
     float center[3];
-    center[0] = (this->m_entranceRect.right + this->m_entranceRect.left) * g_8a1dd0;
-    center[1] = (this->m_entranceRect.top + this->m_entranceRect.bottom) * g_8a1dd0;
+    center[0] = (this->m_entranceRect.right + this->m_entranceRect.left) * 0.5;
+    center[1] = (this->m_entranceRect.top + this->m_entranceRect.bottom) * 0.5;
     center[2] = this->m_entranceZ;
     float diff[3];
     diff[0] = g_9e229c->m_ExitPos[0] - center[0];
@@ -427,9 +422,9 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
     g_9e2298 = 0;
     pd->field_474 &= 0xfbffffffu;
     if (((this->m_Flags) & 0x202) == 0 && (pd->m_nPedFlags & 0x100) == 0) {
-        g_9e2211 = (g_8a1f80 < ((CVector*)diff)->Magnitude()) ? 1 : 0;
+        g_9e2211 = (10.0f < ((CVector*)diff)->Magnitude()) ? 1 : 0;
         ((CVector*)diff)->Normalise();
-        CEntity* ent = Func_442170(this, g_8a1f80);
+        CEntity* ent = Func_442170(this, 10.0f);
         if (ent != 0) {
             CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)(intptr_t)ent);
             CEventScriptCommand ev(3, task, false);
@@ -446,9 +441,9 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
                 return true;
             }
             float dest[3];
-            dest[0] = diff[0] * g_8a1de8 + center[0];
-            dest[1] = center[1] + diff[1] * g_8a1de8;
-            dest[2] = center[2] + g_8a1de8 * diff[2];
+            dest[0] = diff[0] * 4.0 + center[0];
+            dest[1] = center[1] + diff[1] * 4.0;
+            dest[2] = center[2] + 4.0 * diff[2];
             CTask* task = new CTaskComplexGotoDoorAndOpen((CVector*)center, (CVector*)dest);
             CEventScriptCommand ev(3, task, false);
             pd->GetIntelligence()->GetEventGroup()->Add(&ev, false);
@@ -465,7 +460,7 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
         gCamera.SetCamPositionForFixedMode(camPos, zero);
         gCamera.TakeControlNoEntity((CVector*)lookAt, 2, 1);
     } else {
-        if (g_8a1f80 < ((CVector*)diff)->Magnitude()) {
+        if (10.0f < ((CVector*)diff)->Magnitude()) {
             g_9e2211 = 1;
         }
     }

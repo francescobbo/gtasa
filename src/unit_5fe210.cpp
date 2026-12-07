@@ -78,9 +78,6 @@ void CPed::Func_604fc0() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a3520;                  // 0x8a3520
-extern float gBranchDraft_8a4448;                   // 0x8a4448
-extern float gBranchDraft_8b6e88;                   // 0x8b6e88
 
 // Field offsets follow the original object layout.
 
@@ -103,7 +100,7 @@ void CPed::Func_603eb0(CEntity* param_2) {
         }
         *puVar1 = (CEntity*)(uintptr_t)(intptr_t)param_2;
         ((CEntity*)(uintptr_t)(intptr_t)param_2)->RegisterReference(puVar1);
-        this->field_73c = gBranchDraft_8a4448;
+        this->field_73c = 999999.0f;
         this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
             ((this->m_nPedFlags & 0x4000000) == 0)) {
@@ -126,19 +123,19 @@ void CPed::DetachFromEntity() {
     this->m_attachedTo = 0;
     if (this->m_pedState == 0x36) {
         this->m_ignoredCollisionEntity = pvVar4;
-        fVar2 = (float)g_8a1de8;
+        fVar2 = (float)4.0;
         if (pvVar4->m_matrix == 0) {
             pvVar4->AllocateMatrix();
             pvVar4->m_placement.UpdateMatrix((CMatrix*)pvVar4->m_matrix);
         }
         iVar1 = (intptr_t)pvVar4->m_matrix;
-        fVar3 = (float)gBranchDraft_8a3520;
+        fVar3 = (float)-4.0;
         (gta_missing_at(0x6043c3, "unwritten call in bulk reconstruction"));
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffffe;
         return;
     }
     if (this->m_pedState != 0x37) {
-        CAnimManager::BlendAnimation((void*)(this->m_rwObject),(int)(this->m_animGroup), (int)(3), (float)(gBranchDraft_8b6e88));
+        CAnimManager::BlendAnimation((void*)(this->m_rwObject),(int)(this->m_animGroup), (int)(3), (float)(1000.0f));
         this->m_flags = this->m_flags | 1;
         if (this->m_nSavedWeapon != 0x37) {
             this->m_weapons[this->m_currentWeaponSlot].inClip = 0;

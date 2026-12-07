@@ -500,9 +500,6 @@ extern float g_c007c4;                 // 0xc007c4 (mouse x)
 extern float g_c007c8;                 // 0xc007c8 (mouse y)
 extern float gBikeSteerSquared_ca8894; // 0xca8894
 extern int gGameLogicState;            // 0x9e2358
-extern float gBikeSpeedLimit_8bc5e0;   // 0x8bc5e0
-extern double gBikeSpeedLimit_8bc5d8;  // 0x8bc5d8
-extern double gBikeMouseScale_8bc5f0;  // 0x8bc5f0
 
 // the player's pad into steering (+0x58c), lean (+0x650), gas / brake and handbrake
 // 0x6ecef0
@@ -536,9 +533,9 @@ void CBike::ProcessControlInputs(int a0) {
             d6c_cb92d4 = 2;
             if (!CPad::GetPad(padIndex)->field_2c) {
                 CPad::GetPad(padIndex);
-                steer = (float)(steer - g_c007c4 * gBikeMouseScale_8bc5f0);
+                steer = (float)(steer - g_c007c4 * 0.0035000001080334187);
                 CPad::GetPad(padIndex);
-                lean = (float)(lean - g_c007c8 * gBikeMouseScale_8bc5f0);
+                lean = (float)(lean - g_c007c8 * 0.0035000001080334187);
             }
             if (fabsf(steer) < 0.35f || CPad::GetPad(padIndex)->field_2c)
                 steer *= (float)pow((double)0.98f, (double)gTimeStep);
@@ -606,8 +603,8 @@ clamp:
         gas = 0.0f;
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
         float magnitude = sqrtf(speed.MagnitudeSqrInline());
-        if (magnitude > gBikeSpeedLimit_8bc5e0) {
-            float scale = (float)(gBikeSpeedLimit_8bc5d8 / magnitude);
+        if (magnitude > 0.28f) {
+            float scale = (float)(0.2800000011920929 / magnitude);
             speed.x = scale * speed.x;
             speed.y = speed.y * scale;
             speed.z = scale * speed.z;
@@ -668,8 +665,6 @@ void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
 }
 
 // Drafts: callee conventions not verified yet.
-extern double g_8a2558;                   // 0x8a2558
-extern float g_8a2290;                    // 0x8a2290
 extern float g_94a558;                    // 0x94a558
 void d6c_766980(RwObject* clump, int flags); // 0x766980
 void SlowVehicleAtPathNode(void* v);                // 0x425790
@@ -686,14 +681,14 @@ void UpdateBmxVehicleShadow(void* b, int a);                                    
 void CBike::BlowUpCar(CEntity* damager, bool noEffect) {
     if ((m_vehicleFlagBytes[2] & 0x20) == 0) return;
     m_physicalFlags |= 0x20000000;
-    m_vecMoveSpeed.z += (float)g_8a2558;
+    m_vecMoveSpeed.z += (float)0.12999999523162842;
     m_typeStatus = (m_typeStatus & 7) | 0x28;
     d6c_766980(m_rwObject, 0x4000);
     CMatrixLink* mat = m_matrix;
     m_fHealth = 0;
     m_wBombTimer = 0;
     float* p = mat != 0 ? &mat->pos.x : &m_placement.x;
-    gCamera.CamShake(g_8a2290, p[0], p[1], p[2]);
+    gCamera.CamShake(0.4f, p[0], p[1], p[2]);
     this->Func_70bd20();
     m_bombFlags &= 0xe7;
     m_vehicleFlagBytes[0] &= 0xaf;
@@ -703,7 +698,7 @@ void CBike::BlowUpCar(CEntity* damager, bool noEffect) {
     at.x = p[0];
     at.y = p[1];
     at.z = p[2];
-    AddExplosion(this, damager, 4, at, 0, 1, g_8a1dc8, noEffect);
+    AddExplosion(this, damager, 4, at, 0, 1, -1.0f, noEffect);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 }
 
@@ -765,11 +760,8 @@ bool CBike::BurstTyre(int a0, int a1) {
     return result;
 }
 
-extern double g_8a30c0; // 0x8a30c0 (lerp factor)
 extern float g_c0fd50;  // 0xc0fd50 (time step)
 extern float g_94a574;  // 0x94a574
-extern float g_8bc5d4;  // 0x8bc5d4
-extern double g_8a1f60; // 0x8a1f60
 // thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
@@ -778,14 +770,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, CVehicle* entity); // 0x73f180
 extern float g_c0f6e4;                                        // 0xc0f6e4 (the siren lights' brightness, / 10 * 255 below)
-extern float g_8bc5e0;                                        // 0x8bc5e0 0.28
-extern float g_8bc6b0;                                        // 0x8bc6b0 0.6
-extern float g_8bc730;                                        // 0x8bc730 0.3
-extern float g_8bc8f0;                                        // 0x8bc8f0 -0.28
-extern float g_8a3120;                                        // 0x8a3120 30
-extern float g_8bc6bc;                                        // 0x8bc6bc 1.5
-extern float g_8a1bc4;                                        // 0x8a1bc4 40
-extern float g_8bc6a0;                                        // 0x8bc6a0 10
 
 // the bike before drawing: suspension heights, wheel effects (0x718b30), lean matrix, exhaust (0x718490),
 // model 0x20b's siren coronas and light, lights and shadow, the wheel spins, then the frames: forks steered
@@ -804,14 +788,14 @@ void CBike::PreRender() {
         float target = lines[0].start.z;
         if (a > 0.0f)
             target -= m_springLength[0] * a;
-        m_aWheelSuspensionHeights[0] = (float)((target - m_aWheelSuspensionHeights[0]) * g_8a30c0 + m_aWheelSuspensionHeights[0]);
+        m_aWheelSuspensionHeights[0] = (float)((target - m_aWheelSuspensionHeights[0]) * 0.75 + m_aWheelSuspensionHeights[0]);
         a = 1.0f - m_springLength[2] / m_lineLength[2];
         lo = m_suspensionCompression[2] <= m_suspensionCompression[3] ? m_suspensionCompression[2] : m_suspensionCompression[3];
         a = (lo - a) / (1.0f - a);
         target = lines[2].start.z;
         if (a > 0.0f)
             target -= m_springLength[2] * a;
-        m_aWheelSuspensionHeights[1] = (float)((target - m_aWheelSuspensionHeights[1]) * g_8a30c0 + m_aWheelSuspensionHeights[1]);
+        m_aWheelSuspensionHeights[1] = (float)((target - m_aWheelSuspensionHeights[1]) * 0.75 + m_aWheelSuspensionHeights[1]);
     }
     unsigned char status = m_typeStatus >> 3;
     if (status == 3 || status == 0 || status == 1 || status == 2) {
@@ -826,7 +810,7 @@ void CBike::PreRender() {
                 line = (m_previousCompression[3] >= 1.0f && m_previousCompression[2] < 1.0f) ? 2 : 3;
             int effects = (wheel == 0 && !rearState2) ? 4 : 0;
             CColModel* wheelCol = GetColModel();
-            float side = (float)(wheelCol->m_vecMin.z * g_8a1f60 * (float)sin(m_leanAngle));
+            float side = (float)(wheelCol->m_vecMin.z * 0.800000011920929 * (float)sin(m_leanAngle));
             CVector pos = m_wheelColPoints[line].point;
             pos.x = side * m_matrix->right.x + pos.x;
             pos.y = m_matrix->right.y * side + pos.y;
@@ -835,45 +819,45 @@ void CBike::PreRender() {
                 effects++;
             if (m_bMoreSkidMarks[wheel])
                 effects += 2;
-            float leanSide = m_leanAngle <= 0.0f ? 1.0f : g_8a1dc8;
+            float leanSide = m_leanAngle <= 0.0f ? 1.0f : -1.0f;
             this->Func_718b30(m_wheelState[wheel], m_wheelStatus[wheel], m_previousCompression[line], speed, &m_wheelColPoints[line], &pos, leanSide, wheel, m_wheelSurface[wheel], (char*)&m_bWheelBloody[wheel], effects);
         }
     }
     m_bLeanMatrixCalculated = 0;
     CalculateLeanMatrix();
     float fwdSpeed = (m_matrix->up.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_matrix->up.x + m_matrix->up.z * m_vecMoveSpeed.z) / g_94a574;
-    if ((m_vehicleFlagBytes[0] & 0x10) && !(m_pHandling->m_nModelFlags & 0x1000) && fwdSpeed < g_8bc5d4 && !(m_vehicleFlagBytes[3] & 0x40))
+    if ((m_vehicleFlagBytes[0] & 0x10) && !(m_pHandling->m_nModelFlags & 0x1000) && fwdSpeed < 130.0f && !(m_vehicleFlagBytes[3] & 0x40))
         Func_718490();
     AddDamagedVehicleParticles();
     if (m_modelIndex == 0x20b && (m_vehicleLowerFlagBytes[1] & 0x80) && (m_vehicleFlagBytes[0] & 0x10) && !(m_physicalFlags & 0x20000000)) {
         // the siren: a red and a blue corona alternating every 0x100 ms, and a light mixing both
         CVector blueAt, redAt;
-        blueAt.x = g_8bc5e0;
-        blueAt.y = g_8bc6b0;
-        blueAt.z = g_8bc730;
-        redAt.x = g_8bc8f0;
-        redAt.y = g_8bc6b0;
-        redAt.z = g_8bc730;
+        blueAt.x = 0.28f;
+        blueAt.y = 0.6f;
+        blueAt.z = 0.3f;
+        redAt.x = -0.28f;
+        redAt.y = 0.6f;
+        redAt.z = 0.3f;
         unsigned t = gTimeMs & 0x1ff;
         unsigned char red, blue = 0xff;
-        unsigned char level = (unsigned char)(int)(g_c0f6e4 / g_8a17c8 * 255.0);
+        unsigned char level = (unsigned char)(int)(g_c0f6e4 / 10.0 * 255.0);
         if (t < 0x100) {
             red = (unsigned char)t;
             blue -= red;
             // the corona ids are the bike's address plus 0x15 / 0x16, as in the original
-            RegisterCorona((uintptr_t)this + 0x15, this, level, 0, 0, 0xff, &redAt, g_8a2290, g_8a1bc4, 0, 0, 0, 0, 0, 0.0f,
-                           0, g_8bc6bc, 0, g_8a3120, 0, 1);
+            RegisterCorona((uintptr_t)this + 0x15, this, level, 0, 0, 0xff, &redAt, 0.4f, 40.0f, 0, 0, 0, 0, 0, 0.0f,
+                           0, 1.5f, 0, 30.0f, 0, 1);
         } else {
             red = (unsigned char)-(int)t;
             blue -= red;
-            RegisterCorona((uintptr_t)this + 0x16, this, 0, 0, level, 0xff, &blueAt, g_8a2290, g_8a1bc4, 0, 0, 0, 0, 0, 0.0f,
-                           0, g_8bc6bc, 0, g_8a3120, 0, 1);
+            RegisterCorona((uintptr_t)this + 0x16, this, 0, 0, level, 0xff, &blueAt, 0.4f, 40.0f, 0, 0, 0, 0, 0, 0.0f,
+                           0, 1.5f, 0, 30.0f, 0, 1);
         }
         const CVector& p = *GetPosition();
-        float lx = (float)(m_matrix->at.x * g_8a1dd0) + (p.x + m_matrix->up.x);
-        float ly = (float)(m_matrix->at.y * g_8a1dd0) + (m_matrix->up.y + p.y);
-        float lz = (float)(m_matrix->at.z * g_8a1dd0) + (m_matrix->up.z + p.z);
-        AddLight(0, lx, ly, lz, 0.0f, 0.0f, 0.0f, g_8bc6a0, (float)(red * 0.0009765625), 0.0f, (float)(blue * 0.0009765625),
+        float lx = (float)(m_matrix->at.x * 0.5) + (p.x + m_matrix->up.x);
+        float ly = (float)(m_matrix->at.y * 0.5) + (m_matrix->up.y + p.y);
+        float lz = (float)(m_matrix->at.z * 0.5) + (m_matrix->up.z + p.z);
+        AddLight(0, lx, ly, lz, 0.0f, 0.0f, 0.0f, 10.0f, (float)(red * 0.0009765625), 0.0f, (float)(blue * 0.0009765625),
                  0, 1, 0);
     }
     DoVehicleLights(&GetLeanMatrix(), 4);
@@ -893,25 +877,25 @@ void CBike::PreRender() {
     CVector at, wheelSpeed;
     if (m_contactTime[0] > 0.0f || m_contactTime[1] > 0.0f) {
         at.x = 0.0f;
-        at.y = (float)((lines[1].start.y + lines[0].start.y) * g_8a1dd0);
+        at.y = (float)((lines[1].start.y + lines[0].start.y) * 0.5);
         float lo = m_previousCompression[1] < m_previousCompression[0] || m_previousCompression[1] == m_previousCompression[0]
                        ? m_previousCompression[1]
                        : m_previousCompression[0];
-        at.z = lines[0].start.z - m_springLength[0] * lo - (float)(mi->m_fWheelSizeFront * g_8a1dd0);
+        at.z = lines[0].start.z - m_springLength[0] * lo - (float)(mi->m_fWheelSizeFront * 0.5);
         wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
-        float spin = ProcessWheelRotation(0, &steerDir, &wheelSpeed, (float)(mi->m_fWheelSizeFront * g_8a1dd0));
+        float spin = ProcessWheelRotation(0, &steerDir, &wheelSpeed, (float)(mi->m_fWheelSizeFront * 0.5));
         m_wheelSpeed[0] = spin;
         m_wheelRotation[0] = spin * g_c0fd50 + m_wheelRotation[0];
     }
     if (m_contactTime[2] > 0.0f || m_contactTime[3] > 0.0f) {
         at.x = 0.0f;
-        at.y = (float)((lines[3].start.y + lines[2].start.y) * g_8a1dd0);
+        at.y = (float)((lines[3].start.y + lines[2].start.y) * 0.5);
         float lo = m_previousCompression[3] < m_previousCompression[2] || m_previousCompression[3] == m_previousCompression[2]
                        ? m_previousCompression[3]
                        : m_previousCompression[2];
-        at.z = lines[2].start.z - m_springLength[2] * lo - (float)(mi->m_fWheelSizeFront * g_8a1dd0); // sic: the front size
+        at.z = lines[2].start.z - m_springLength[2] * lo - (float)(mi->m_fWheelSizeFront * 0.5); // sic: the front size
         wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
-        float spin = ProcessWheelRotation(m_wheelState[1], &rearDir, &wheelSpeed, (float)(mi->m_fWheelSizeRear * g_8a1dd0));
+        float spin = ProcessWheelRotation(m_wheelState[1], &rearDir, &wheelSpeed, (float)(mi->m_fWheelSizeRear * 0.5));
         m_wheelSpeed[1] = spin;
         m_wheelRotation[1] = spin * g_c0fd50 + m_wheelRotation[1];
     }
@@ -976,7 +960,7 @@ void CBike::PreRender() {
     mat.Attach(&m_aBikeNodes[4]->modelling, false);
     saved = mat.pos;
     saved.z = m_aWheelSuspensionHeights[0] - m_fForkZOffset;
-    saved.y = (float)((lines[1].start.y + lines[0].start.y) * g_8a1dd0) - m_fForkYOffset - (m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0]) * m_fSteerAngleTan;
+    saved.y = (float)((lines[1].start.y + lines[0].start.y) * 0.5) - m_fForkYOffset - (m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0]) * m_fSteerAngleTan;
     if (m_wheelStatus[0] == 1)
         mat.SetRotateXYZ(m_wheelRotation[0], 0.0f, (float)((float)sin(m_wheelRotation[0]) * 0.05000000074505806));
     else

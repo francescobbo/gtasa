@@ -286,7 +286,6 @@ CTask* CTaskComplexBeStill::CreateFirstSubTask(CPed* p) {
     return new CTaskSimpleStandStill(0, true, false, 8.0f);
 }
 
-extern float gDieAnimSpeed_8a2478; // 0x8a2478
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);            // 0x4db9e0
 
 // 0x651d50
@@ -298,7 +297,7 @@ CTaskSimpleDie::~CTaskSimpleDie() {
 bool CTaskSimpleDie::MakeAbortable(CPed* ped, int b, CEvent* ev) {
     CPed* p = ped;
     if (b == 2) {
-        if (m_animAssociation) m_animAssociation->blendDelta = gDieAnimSpeed_8a2478;
+        if (m_animAssociation) m_animAssociation->blendDelta = -1000.0f;
         p->SetPedState(1);
         p->SetMoveState(1);
         ped->Vfunc23();

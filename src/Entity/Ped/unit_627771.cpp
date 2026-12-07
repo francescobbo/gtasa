@@ -480,7 +480,7 @@ void CPed::Func_6290b0() {
             if (scriptTask && scriptTask->GetTaskType() == 0x38f) continue;
         }
         // the flee task and the script-command event that hands it to the ped's event group
-        CTaskComplexSmartFleeEntity* nt = new CTaskComplexSmartFleeEntity((CEntity*)this, false, g_8a2444, 100000, g_8ba7a8, g_9484d4);
+        CTaskComplexSmartFleeEntity* nt = new CTaskComplexSmartFleeEntity((CEntity*)this, false, 1000.0f, 100000, g_8ba7a8, g_9484d4);
         nt->m_moveState = 4; // sic: written whether or not the allocation succeeded
         CEventScriptCommand command(3, nt, false);
         pedGroup->GetEventGroup()->Add(&command, false);
@@ -1146,7 +1146,6 @@ void CPlayerPed::ProcessControl() {
         Say(0x152, 0, 1.0f, 0, 0, 0);
 }
 
-extern double gTypedDraft_8a1e18; // 0x8a1e18
 
 // 0x62a0f0
 void CPlayerPed::Func_62a0f0(int param_2) {
@@ -1157,12 +1156,10 @@ void CPlayerPed::Func_62a0f0(int param_2) {
     return;
 }
 
-extern double gNextDraft_8a1e18;                                                                                // 0x8a1e18
 
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
 // Constants are the original's float/double literals (names unproven).
 extern CVector gCamFront_bfcdcc;                                  // 0xbfcdcc (camera front: x, y read here)
-extern float gDistThresh_8a1f7c;                                  // 0x8a1f7c
 CVector* FindPlayerCoors_560ce0(CVector*, int);                       // 0x560ce0
 char __fastcall Func_5fb9a0_629(void* ped, int /* unused edx */); // 0x5fb9a0
 char __fastcall Func_5fbea0_629(void* ped, int /* unused edx */); // 0x5fbea0
@@ -1172,10 +1169,10 @@ CPed* CPed::Func_629540() {
     CPlayerPedData* pd = this->m_playerData;
     CVector origin;
     FindPlayerCoors_560ce0(&origin, -1);
-    float probe[3] = {origin.x + gCamFront_bfcdcc.x * (float)g_8a2228,
-                      origin.y + gCamFront_bfcdcc.y * (float)g_8a2228,
+    float probe[3] = {origin.x + gCamFront_bfcdcc.x * (float)100.0,
+                      origin.y + gCamFront_bfcdcc.y * (float)100.0,
                       0.0f};
-    float best = g_8a2488;
+    float best = 99999.9f;
     ObjectPool<CPed>* pool = gPedPool;
     CPed* bestPed = 0;
     int count = pool->size;
@@ -1194,11 +1191,11 @@ CPed* CPed::Func_629540() {
         float dx = pos[0] - origin.x;
         float dy = pos[1] - origin.y;
         float len = sqrtf(dx * dx + dy * dy);
-        if (len > gDistThresh_8a1f7c)
-            dist += (float)((len - g_8a1d50) * g_8a1fc0);
+        if (len > 20.0f)
+            dist += (float)((len - 20.0) * 0.20000000298023224);
         int type = ped->m_pedType;
         if (type > 6 && type < 0x11) {
-            float f = (float)(dist * g_8a1dd0 - g_8a1f70);
+            float f = (float)(dist * 0.5 - 2.0);
             dist = f > 0.0f ? f : 0.0f;
         }
         if (dist < best) {
@@ -1211,8 +1208,6 @@ CPed* CPed::Func_629540() {
 
 // draft: the player takes over a ped's group (the CODEPLR branch) or, when the ped is not one
 // to take over, plays the short event branch. Callee roles are inferred from their use only.
-extern float gSpeechOk_8a1f38;                             // 0x8a1f38
-extern float gGroupDist_8b7344;                            // 0x8b7344 (stored into the group membership +0x24: followers farther than this from the leader are dropped)
 extern unsigned char gCodeplrR_944165;                     // 0x944165
 extern unsigned char gCodeplrG_944171;                     // 0x944171
 extern unsigned char gCodeplrB_94417d;                     // 0x94417d
@@ -1245,7 +1240,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     int cap = this->m_playerData->m_nScriptLimitToGangSize;
     if (n >= cap)
         n = cap;
-    if (Func_56f540(0xb5) == 1.0f || Func_56f540(0xb5) == gSpeechOk_8a1f38)
+    if (Func_56f540(0xb5) == 1.0f || Func_56f540(0xb5) == 2.0f)
         n = 0;
     if ((gNoJoinA_9e0ca4 == 0 && gNoJoinB_9e0ca5 == 0 && gNoJoinC_9e0ca6 == 0) ||
         gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() > 6) {
@@ -1280,14 +1275,13 @@ void CPlayerPed::Func_629930(CEntity* e) {
     ChangeBlipColour(snd, rgb);
     Func_5a10a0(snd, 1);
     ped->field_474 |= 0x2000;
-    gPedGroups[this->m_playerData->m_nPlayerGroup].membership.m_separationRange = gGroupDist_8b7344;
+    gPedGroups[this->m_playerData->m_nPlayerGroup].membership.m_separationRange = 120.0f;
     ped->Say(0x7e, 0x9c4, 1.0f, 1, 0, 0);
 }
 
 // draft: keeps the best candidate `other` for `self` (ecx): within maxDist, not blocked by the
 // weapon test 0x628f80, scored by the heading difference to `angle`. Ghidra types param_2 as float;
 // it is used as a pointer here. Scoring and the weight formula are reconstructed from the asm shape.
-extern double gAngScale_8a3e88;             // 0x8a3e88
 extern float gAngNorm_945afc;               // 0x945afc
 float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
 bool Func_6283b0(CEntity* param_1, CEntity* param_2); // 0x6283b0
@@ -1308,11 +1302,11 @@ void CPed::Func_62a120(CEntity* other, CEntity** outIdx, float* outBest, float m
         return;
     float heading = GetATanOfXY(dx0, dy0);
     float d = heading - angle;
-    while (d > g_8a1fa8)
-        d -= g_8a1fb0;
-    while (d < g_8a1fb8)
-        d += g_8a1fb0;
-    d = d * gAngScale_8a3e88;
+    while (d > 3.1415927410125732)
+        d -= 6.2831854820251465;
+    while (d < -3.1415927410125732)
+        d += 6.2831854820251465;
+    d = d * 57.2957763671875;
     if (d < 0.0f)
         d = -d;
     float weight = 1.0f - d / gAngNorm_945afc;
@@ -1338,7 +1332,7 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
     if ((param_1->m_typeStatus & 7) == 3) {
         ((CPed*)param_1)->GetBonePosition_600510(&local_10, (int)(4), (bool)(false));
         if ((((CPed*)iVar1)->m_nPedFlags & 0x4000000) != 0) {
-            local_10.z = local_10.z + (float)gNextDraft_8a1e18;
+            local_10.z = local_10.z + (float)0.3499999940395355;
         }
     } else {
         if (param_1->m_matrix == 0) {
@@ -1370,8 +1364,6 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
     return param_1 != iVar1;
 }
 
-extern double gAngCone_8b7f20; // 0x8b7f20 (|heading| limit)
-extern float gAngNone_8b7f58;  // 0x8b7f58 (score when the side is wrong)
 
 // 0x62a330
 void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
@@ -1389,18 +1381,18 @@ void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float m
     if (this->ShouldDropTarget(other, &this->m_weapons[(unsigned char)this->m_currentWeaponSlot]))
         return;
     float d = GetATanOfXY(po[0] - pc[0], po[1] - pc[1]) - angle;
-    while (d > g_8a1fa8)
-        d -= g_8a1fb0;
-    while (d < g_8a1fb8)
-        d += g_8a1fb0;
+    while (d > 3.1415927410125732)
+        d -= 6.2831854820251465;
+    while (d < -3.1415927410125732)
+        d += 6.2831854820251465;
     float a = d < 0.0f ? -d : d;
-    if (a >= gAngCone_8b7f20)
+    if (a >= 0.8726646304130554)
         return;
     float score;
     if (!wantNegative)
-        score = d < 0.0f ? d : gAngNone_8b7f58;
+        score = d < 0.0f ? d : -100000.0f;
     else
-        score = d > 0.0f ? -d : gAngNone_8b7f58;
+        score = d > 0.0f ? -d : -100000.0f;
     if (*outBest < score) {
         *outBest = score;
         *outIdx = other;
@@ -1410,9 +1402,6 @@ void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float m
 // Partial draft of 0x62b200 (2553 bytes; Ped.h calls it AcquireTarget, the decomp returns int). Drafted:
 // the held-target check and the setup. NOT drafted yet: the scans of the three pools (DAT_00c018a8,
 // DAT_00c018ac, DAT_00c018b4) and the probe-based candidate search, so this does not reach the asm.
-extern float gC_8a3910;                   // 0x8a3910 (initial best score)
-extern double gC_8a1d30;                  // 0x8a1d30 (angle limit for the scan)
-extern double gC_8a2448;                  // 0x8a2448 (offset)
 extern float gC_bfc598;                   // 0xbfc598
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);               // 0x54ca40
@@ -1441,7 +1430,7 @@ void CPed::AcquireTarget() {
         }
         return;
     }
-    float bestScore = gC_8a3910;
+    float bestScore = -10000.0f;
     float heading = GetATanOfXY(self->m_matrix->up.x, self->m_matrix->up.y);
     CPad* pad = 0; // sic: the original calls through a null pad for a non-player ped
     if (self->m_pedType == 0)
@@ -1450,14 +1439,14 @@ void CPed::AcquireTarget() {
         pad = CPad::GetPad(1);
     short s = pad->Func_550650();
     float a = (float)s < 0 ? -(float)s : (float)s;
-    if (a <= gC_8a1d30) {
+    if (a <= 60.0) {
         s = pad->Func_550700();
         a = (float)s < 0 ? -(float)s : (float)s;
     }
     (void)bestScore;
     (void)heading;
     (void)a;
-    (void)gC_8a2448;
+    (void)1.5707963705062866;
     (void)gC_bfc598;
     (void)LimitAngle;
     (void)GetRadianAngleBetweenPoints_54cae0;
@@ -1481,7 +1470,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;
     CEntity* chosen = 0;
-    float bestScore = gC_8a3910;
+    float bestScore = -10000.0f;
     float dx = gCamFront_bfcdcc.x;
     float dy = gCamFront_bfcdcc.y;
     (void)b;

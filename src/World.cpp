@@ -1038,11 +1038,6 @@ static inline void ControlOne_581(CEntity* e) {
             ((CPhysical*)e)->RemoveFromMovingList();
     }
 }
-extern float gConst_8a1efc;                                                                       // 0x8a1efc
-extern double gConst_8afbf8;                                                                      // 0x8afbf8 (a double: the asm multiplies with a qword)
-extern float gConst_8a2260;                                                                       // 0x8a2260
-extern float gConst_8a2444;                                                                       // 0x8a2444
-extern float gConst_8a23c4;                                                                       // 0x8a23c4
 extern float gFloat_9408d4;                                                                       // 0x9408d4
 extern float gFloat_9408d0;                                                                       // 0x9408d0
 extern float gTimeStep_c0fd50;                                                                    // 0xc0fd50
@@ -1144,7 +1139,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 driver->m_intelligence->GetEventGroup()->Add(&ev, false); // the event group at +0x68 (the asm 0x580e20)
                 float dir2d[2] = {dirX, dirY};
                 int quad = driver->GetDirectionQuadrant(dir2d);
-                GenerateDamageEvent(driver, e, 0x33,(int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
+                GenerateDamageEvent(driver, e, 0x33,(int)(scale * 1100.0 * a7), 3, quad); // 0x853e30 = _ftol
             }
             if ((e->m_typeStatus & 0xf8) == 0x10)
                 SlowVehicleAtPathNode(e);
@@ -1516,7 +1511,6 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
         }
 }
 
-extern float gF20_8a1f7c; // 0x8a1f7c 20.0 (its own literal in the original; __real@41a00000 is 0x8ba208)
 // ground height at (x, y) from buildings and dummies, down from z 1000 (20 when nothing is hit)
 // 0x5829f0
 float FindGroundZFor2DCoord(float x, float y) {
@@ -1527,7 +1521,7 @@ float FindGroundZFor2DCoord(float x, float y) {
     CColPoint colPoint;
     CEntity* e;
     if (!ProcessVerticalLine(&pos, -1000.0f, &colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
-        return gF20_8a1f7c;
+        return 20.0f;
     return colPoint.point.z;
 }
 
@@ -1555,8 +1549,6 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit) {
 }
 
 CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ignore, bool checkTime); // 0x57f3f0
-extern float gCeilingLineStartZ_8a2478;                                                                   // 0x8a2478 (-1000.0)
-extern float gCeilingLineEndZ_8a2444;                                                                     // 0x8a2444 (1000.0)
 // 0x582ad0
 float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found) {
     CVector pos;
@@ -1565,14 +1557,14 @@ float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found) {
     pos.z = z;
     CColPoint colPoint;
     CEntity* entity;
-    if (!ProcessVerticalLine(&pos, gCeilingLineEndZ_8a2444, &colPoint, &entity, 1, 0, 0, 0, 1, 0, 0)) {
+    if (!ProcessVerticalLine(&pos, 1000.0f, &colPoint, &entity, 1, 0, 0, 0, 1, 0, 0)) {
         if (!found) {
             printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n",
                    pos.x, pos.y, pos.z);
-            return gF20_8a1f7c;
+            return 20.0f;
         }
         *found = false;
-        return gF20_8a1f7c;
+        return 20.0f;
     }
     if (found)
         *found = true;
@@ -1584,11 +1576,11 @@ float FindCeilingZFor2DCoord_582b70(float x, float y) {
     CVector pos;
     pos.x = x;
     pos.y = y;
-    pos.z = gCeilingLineStartZ_8a2478;
+    pos.z = -1000.0f;
     CColPoint colPoint;
     CEntity* e;
-    if (!ProcessVerticalLine(&pos, gCeilingLineEndZ_8a2444, &colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
-        return gF20_8a1f7c;
+    if (!ProcessVerticalLine(&pos, 1000.0f, &colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
+        return 20.0f;
     return colPoint.point.z;
 }
 
@@ -2564,14 +2556,13 @@ void Func_57fcb0(float x1, float y1, float x2, float y2) {
     }
 }
 
-extern float gFar_8a3804; // 0x8a3804 9999.9
 // nearest random (+0x4a4 1) driven (status 2 / 3) vehicle without +0x594 to (x, y), 2d, that faces t
 // (its up vector towards t)
 // 0x57ff10
 // z is not read (the original's 2d distance)
 CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
-    float best = gFar_8a3804;
+    float best = 9999.9f;
     CVehicle* found = 0;
     int i = pool->size;
     if (i != 0) do {
@@ -2610,7 +2601,7 @@ CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
 // 0x580060
 // z is not read (the original's 2d distance)
 CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
-    float best = gFar_8a3804;
+    float best = 9999.9f;
     CPed* found = 0;
     ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {

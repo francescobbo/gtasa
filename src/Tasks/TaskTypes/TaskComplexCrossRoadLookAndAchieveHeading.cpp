@@ -24,14 +24,11 @@ bool CTaskComplexCrossRoadLookAndAchieveHeading::MakeAbortable(CPed* a, int b, C
     return (m_pSubTask)->MakeAbortable(a, b, c);
 }
 
-extern float g_8a24b8; // 0x8a24b8
-extern float g_8badf4; // 0x8badf4
-extern float g_8badf8; // 0x8badf8
 
 // 0x653d20
 CTaskSimple* CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20(int type, CPed* ped) {
-    if (type == 0x190) return new CTaskSimpleRunAnim(ped->m_animGroup, 4, g_8a24b8, 0);
-    if (type == 0x386) return new CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);
+    if (type == 0x190) return new CTaskSimpleRunAnim(ped->m_animGroup, 4, 4.0f, 0);
+    if (type == 0x386) return new CTaskSimpleAchieveHeading(m_fTargetHeading, 0.5f, 0.2f);
     return 0;
 }
 
@@ -39,19 +36,17 @@ CTaskSimple* CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20(int type, C
 CTask* CTaskComplexCrossRoadLookAndAchieveHeading::CreateNextSubTask(CPed* p) {
     int t = m_pSubTask->GetTaskType();
     if (t == 0x190) return 0;
-    if (t == 0x386) return new CTaskSimpleRunAnim(p->m_animGroup, 4, g_8a24b8, 0);
+    if (t == 0x386) return new CTaskSimpleRunAnim(p->m_animGroup, 4, 4.0f, 0);
     return 0;
 }
 
 // 0x653eb0 target: ?CreateFirstSubTask@CTaskComplexCrossRoadLookAndAchieveHeading@@UAEPAVCTask@@PAVCPed@@@Z
-extern float g_8badf4;        // 0x8badf4
-extern float g_8badf8;        // 0x8badf8
 void* TaskNew(unsigned size); // 0x639c00
 
 CTask* CTaskComplexCrossRoadLookAndAchieveHeading::CreateFirstSubTask(CPed* p) {
     void* mem = TaskNew(0x18);
     if (!mem) return 0;
-    return ::new (mem) CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);
+    return ::new (mem) CTaskSimpleAchieveHeading(m_fTargetHeading, 0.5f, 0.2f);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

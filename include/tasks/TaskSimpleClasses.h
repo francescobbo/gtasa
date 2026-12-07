@@ -266,7 +266,6 @@ public:
 };
 typedef char CTaskSimpleBeHit_size_check[sizeof(CTaskSimpleBeHit) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
-extern float g_8a2590;                                 // 0x8a2590 (-4.0f)
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
 public:
@@ -280,7 +279,7 @@ public:
     // the playing animation is faded out and left to delete itself
     ~CTaskSimpleBeHitWhileMoving() {
         if (field_14) {
-            field_14->blendDelta = g_8a2590;
+            field_14->blendDelta = -4.0f;
             field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         }
     }

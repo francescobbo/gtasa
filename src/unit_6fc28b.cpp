@@ -110,7 +110,6 @@ void UpdateHelis() {
     }
 }
 
-extern float g_8a3244_6fc;                                                                                                                                   // 0x8a3244
 void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // calls 0x6fa220 for each of the g_cb9044 entries (per-entry fields +0x00..+0x40)
@@ -123,7 +122,7 @@ void Func_6fc590() {
                         gHeliSearchLights[i].m_fTargetRadius, gHeliSearchLights[i].m_fPower,
                         gHeliSearchLights[i].field_24, gHeliSearchLights[i].m_bDrawShadow,
                         &gHeliSearchLights[i].m_vecUseless[0], &gHeliSearchLights[i].m_vecUseless[1], &gHeliSearchLights[i].m_vecUseless[2],
-                        0, g_8a3244_6fc, 0.0f, 0.0f, 1.0f);
+                        0, 0.05f, 0.0f, 0.0f, 1.0f);
             i = i + 1;
         } while ((unsigned int)i < (unsigned int)g_cb9044);
     }

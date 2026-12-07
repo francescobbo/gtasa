@@ -961,12 +961,11 @@ tScriptText::~tScriptText() {}
 // 0x4686a0
 tScriptRectangle::~tScriptRectangle() {}
 
-extern float g_8a369c; // 0x8a369c (-5000.0f)
 
 // 0x4688a0
 tStuckCar* CStuckCarCheck::ResetArrayElement(unsigned short index) {
     tStuckCar* e = &m_aStuckCars[index];
-    e->m_LastPos.x = e->m_LastPos.y = e->m_LastPos.z = g_8a369c;
+    e->m_LastPos.x = e->m_LastPos.y = e->m_LastPos.z = -5000.0f;
     e->m_StuckRadius = 0.0f;
     e->m_CarHandle = -1;
     e->m_LastChecked = -1;
@@ -982,7 +981,7 @@ tStuckCar* CStuckCarCheck::ResetArrayElement(unsigned short index) {
 
 // 0x468900
 void CStuckCarCheck::Init() {
-    float c = g_8a369c;
+    float c = -5000.0f;
     CVector p = {c, c, c};
     for (int i = 0; i < 16; ++i) {
         tStuckCar* e = &m_aStuckCars[i];
@@ -1009,7 +1008,7 @@ void CStuckCarCheck::RemoveCarFromCheck(int handle) {
     do {
         if (e->m_CarHandle == handle) {
             e->m_CarHandle = -1;
-            CVector p = {g_8a369c, g_8a369c, g_8a369c};
+            CVector p = {-5000.0f, -5000.0f, -5000.0f};
             e->m_LastPos.x = p.x;
             e->m_LastPos.y = p.y;
             e->m_LastPos.z = p.z;
@@ -1027,7 +1026,6 @@ void CStuckCarCheck::RemoveCarFromCheck(int handle) {
     } while (--n);
 }
 
-extern float g_8a24b8;                                                                                                  // 0x8a24b8
 extern char g_bfcdb8;                                                                                                   // 0xbfcdb8
 extern char g_bfce94[];                                                                                                 // 0xbfce94
 extern char g_bfcedc[];                                                                                                 // 0xbfcedc
@@ -1036,19 +1034,19 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6
 
 // 0x468960
 bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle* v,CVector* pos, float heading) {
-    if (!gCamera.IsSphereVisibleM(pos, g_8a24b8, g_bfce94)) {
-        if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM(pos, g_8a24b8, g_bfcedc))
+    if (!gCamera.IsSphereVisibleM(pos, 4.0f, g_bfce94)) {
+        if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM(pos, 4.0f, g_bfcedc))
             return false;
         CVector maxPos;
-        maxPos.x = pos->x + g_8a1de8;
-        maxPos.y = pos->y + g_8a1de8;
-        maxPos.z = pos->z + g_8a1de8;
-        CVector minPos = {pos->x - g_8a1de8, pos->y - g_8a1de8, pos->z - g_8a1de8};
+        maxPos.x = pos->x + 4.0;
+        maxPos.y = pos->y + 4.0;
+        maxPos.z = pos->z + 4.0;
+        CVector minPos = {pos->x - 4.0, pos->y - 4.0, pos->z - 4.0};
         short count;
         Func_5825a0(&minPos, &maxPos, &count, 2, 0, 1, 1, 1);
         if (count == 0) {
             SetCarCoordinates(v, pos->x, pos->y, pos->z, 1, 1);
-            float angle = (float)(heading * g_8a1fa8 / g_8a2b68);
+            float angle = (float)(heading * 3.1415927410125732 / 180.0);
             CMatrix* mat = v->m_matrix;
             if (mat)
                 mat->SetRotateZOnly(angle);

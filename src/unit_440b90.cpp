@@ -611,7 +611,7 @@ void CEntryExit::Func_4412c0(float* param_2) {
     g_c9d00e_d = 0;
     if (gCurrArea == 0) {
         gBranchDraft_945cbc = 0;
-        BranchBulkCall_630f60(*(CVector*)param_2, (float)(g_9e229c->m_ExitAngle * g_8a1fa8 / g_8a2b68));
+        BranchBulkCall_630f60(*(CVector*)param_2, (float)(g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0));
         return;
     }
     iVar2 = _stricmp((const char*)("POLICE1"), (const char*)(param_1));
@@ -636,7 +636,6 @@ LAB_00441375:
     Func_6343d0((int)cVar1, *(CVector*)param_2);
 }
 
-extern float gCastDraft_8a2460;           // 0x8a2460
 extern CEntity* gCastDraft_d19d28[];      // 0xd19d28
 extern CEntity* gCastDraft_9e2218[32];    // 0x9e2218
 int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
@@ -650,7 +649,7 @@ void Func_441770() {
     CEntity** piVar5;
 
     piVar5 = gCastDraft_d19d28;
-    iVar2 = Func_56ae40(piVar5, (float)(gCastDraft_8a2460), (RwMatrix*)(0));
+    iVar2 = Func_56ae40(piVar5, (float)(6.0f), (RwMatrix*)(0));
     pvVar3 = FindPlayerPed(-1);
     iVar4 = 0;
     g_9e22b4 = 0;

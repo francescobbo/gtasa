@@ -641,7 +641,7 @@ void Func_72b260(const CVector& start, const CVector& end) {
             CColLine line(start, end);
             CSphere sphere;
             sphere.m_center = bird.pos;
-            sphere.m_radius =g_8a1e20;
+            sphere.m_radius =0.5f;
             if (TestLineSphere(&line, &sphere)) {
                 gBirdKilledPos_cca078 = bird.pos;
                 gNumBirds_cc9edc--;
@@ -3237,9 +3237,6 @@ RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, 
                                      c ? static_cast<char*>(c) : blank, d ? static_cast<char*>(d) : blank, characters, colour);
 }
 
-extern double gRoadSignFarSq_8bdce0;                                                         // 0x8bdce0
-extern double gRoadSignNearSq_8a2b78;                                                        // 0x8a2b78
-extern double gRoadSignFadeSq_8bdcd8;                                                        // 0x8bdcd8
 
 // 0x734130
 void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
@@ -3247,12 +3244,12 @@ void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
     const CVector& pos = reinterpret_cast<RpAtomic*>(rw)->parent->modelling.pos;
     CVector delta = *camera - pos;
     float distance = delta.z * delta.z + delta.y * delta.y + delta.x * delta.x;
-    if (distance > gRoadSignFarSq_8bdce0)
+    if (distance > 250000.0)
         return (void*)atomic;
     unsigned char alpha;
-    if (distance >= gRoadSignNearSq_8a2b78) {
+    if (distance >= 1600.0) {
         alpha = static_cast<unsigned char>(static_cast<int>(
-            (gRoadSignFarSq_8bdce0 - distance) / gRoadSignFadeSq_8bdcd8 * 254.0));
+            (250000.0 - distance) / 248400.0 * 254.0));
     } else {
         typedef void (*RenderStateSet)(int, int);
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));

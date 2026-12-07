@@ -8,8 +8,6 @@
 #include "Fire.h"
 #include "Common.h"
 
-extern double g_8a1d70; // 0x8a1d70
-extern double g_8a1ee0; // 0x8a1ee0
 extern float gTimeStep; // 0xc0fd50
 
 // 0x6557c0
@@ -24,14 +22,12 @@ void Func_655800(CPed* ped, float* out) {
     if (ped->m_physicalFlags & 0x80000) return;
     CEntity* by = nullptr;
     if (ped->field_730) by = ped->field_730->m_EntityStartedFire;
-    float dmg = ped->field_734 * g_8a1d70 * gTimeStep / g_8a1ee0;
+    float dmg = ped->field_734 * 500.0 * gTimeStep / 1000.0;
     CDamageCalc calc(by, dmg, 0x25, 3, false);
     calc.Func_4bdb30(ped, (CDamageResponse*)out, false);
 }
 
 extern void* Func_639c00(unsigned size);                                                                   // 0x639c00 operator new (TaskNew)
-extern float g_8a24b8;                                                                                     // 0x8a24b8
-extern float g_8b89dc;                                                                                     // 0x8b89dc
 extern float g_9484d4;                                                                                     // 0x9484d4
 extern int g_8ba7a8;                                                                                       // 0x8ba7a8
 
@@ -39,11 +35,11 @@ extern int g_8ba7a8;                                                            
 // draft: the asm's SEH state (local_8) and the explicit vtable store are not modelled
 void* CTaskComplexOnFire::Func_6558a0(int type) {
     if (type == 0xd9) {
-        return new CTaskComplexDie(0, 0, 0xf, g_8a24b8, 0.0f, 0, 0, 0, 0);
+        return new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
     } else if (type == 0x38f) {
         void* mem = Func_639c00(0x40);
         if (mem) {
-            ::new (mem) CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, g_8b89dc, 100000, g_8ba7a8, g_9484d4); // draft: the asm also leaves 5 stack args, not modelled
+            ::new (mem) CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, 1000.0f, 100000, g_8ba7a8, g_9484d4); // draft: the asm also leaves 5 stack args, not modelled
             return mem;
         }
     }

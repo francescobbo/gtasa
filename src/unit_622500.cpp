@@ -34,7 +34,6 @@ extern char gScriptedAttractorVtbl_8b76f4[];                                    
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
 static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
-extern float g_8b7ac0;                                                                                                           // 0x8b7ac0 6.25
 bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
 // 0x622570
@@ -145,7 +144,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
     if (!t || !Func_6399d0(t) || (ped->m_intelligence)->GetMoveStateFromGoToTask() == 1)
         return;
     CVector* target = &((CTaskSimpleGoTo*)t)->m_vecTargetPoint; // Func_6399d0: task type 900 or 926 (go-to family)
-    float best = g_8b7ac0;
+    float best = 6.25f;
     CPed* closest = 0;
     for (int i = 0; i < 16; i++) {
         CPed* o = (CPed*)intel->m_pedScanner.m_apEntities[i];

@@ -126,12 +126,10 @@ void CVec3Record_6c30d0::Func_6c4c90(CVec3Record_6c30d0* p0) {
     field_30 = p0->field_c;
 }
 
-extern float g_8a1f38;                // 0x8a1f38 2.0
-extern float g_8bbf68_6c5;            // 0x8bbf68 8.0
 
 // a seek of the leader at the formation offset (sic: written even when the allocation failed)
 static __forceinline CTask* NewSeek_6c5(CTaskComplexFollowLeaderInFormation* t) {
-    CTaskComplexSeekEntityXYOffset* s = new CTaskComplexSeekEntityXYOffset(t->m_Leader, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 1);
+    CTaskComplexSeekEntityXYOffset* s = new CTaskComplexSeekEntityXYOffset(t->m_Leader, 50000, 1000, 1.0f, 2.0f, 2.0f, 0, 1);
     s->calc.offset = t->m_Offset;
     s->moveState = 7;
     return (CTask*)s;
@@ -156,8 +154,6 @@ static inline float VehicleRadius_6c5(CPed* leader) {
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
-extern float g_8badf4;                                                            // 0x8badf4 0.5
-extern float g_8badf8;                                                            // 0x8badf8 0.2
 
 // 0x6c4cb0 target: ?CreateSubTask@CTaskComplexFollowLeaderInFormation@@QAEPAVCTask@@HPAVCPed@@@Z
 __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(int type, CPed* p) {
@@ -166,7 +162,7 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
         case 907:
             return NewSeek_6c5(this);
         case 203:
-            return new CTaskSimpleStandStill(500, false, false, g_8bbf68_6c5);
+            return new CTaskSimpleStandStill(500, false, false, 8.0f);
         case 700:
             return new CTaskComplexEnterCarAsPassenger((m_Leader)->m_pVehicle, 0, false);
         case 902: {
@@ -179,9 +175,9 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
                 CVector d = Sub_6c5(Pos_6c5(m), Pos_6c5(ped));
                 d.Normalise();
                 float h = GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f);
-                return new CTaskSimpleAchieveHeading(LimitAngle(h), g_8badf4, g_8badf8);
+                return new CTaskSimpleAchieveHeading(LimitAngle(h), 0.5f, 0.2f);
             }
-            return new CTaskSimpleAchieveHeading(ped->m_fCurrentRotation, g_8badf4, g_8badf8);
+            return new CTaskSimpleAchieveHeading(ped->m_fCurrentRotation, 0.5f, 0.2f);
         }
         case 202:
             return new CTaskSimplePause(2000);
@@ -202,7 +198,7 @@ CTask* CTaskComplexFollowLeaderInFormation::CreateNextSubTask(CPed* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 907:
             if (state == 1 || state == 0)
-                t = new CTaskSimpleStandStill(500, false, false, g_8bbf68_6c5);
+                t = new CTaskSimpleStandStill(500, false, false, 8.0f);
             else
                 t = CreateSubTask(907, p);
             break;
@@ -251,7 +247,7 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
             if (m_MaxDist > 0.0f) {
                 CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5(m_Leader));
                 if (d.MagnitudeSqr() > m_MaxDist * m_MaxDist && m_pSubTask->MakeAbortable(ped, 0, 0)) {
-                    CTaskSimpleStandStill s(0, false, false, g_8bbf68_6c5);
+                    CTaskSimpleStandStill s(0, false, false, 8.0f);
                     s.ProcessPed(ped);
                     sub = new CTaskSimplePause(2000);
                 }
@@ -282,16 +278,7 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
 }
 
 // ---- bulk: the remaining functions of the row ----
-extern float g_8bbf50;                                                                                   // 0x8bbf50 squared distance for a go-to (instead of following the steps)
 extern int g_8b764c;                                                                                     // 0x8b764c
-extern double g_8bc030;                                                                                  // 0x8bc030
-extern float g_8a3258;                                                                                   // 0x8a3258
-extern float g_8badf0;                                                                                   // 0x8badf0
-extern double g_8b8008;                                                                                  // 0x8b8008
-extern double g_8a2258;                                                                                  // 0x8a2258
-extern float g_8a31cc;                                                                                   // 0x8a31cc
-extern float g_8bbf58;                                                                                   // 0x8bbf58
-extern float g_8a3120;                                                                                   // 0x8a3120
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 bool Func_6399d0(CTask* t);                                                                              // 0x6399d0 type 900 or 926
 void* AllocateObjectDetourRoute(int size);                                                               // 0x4680e0 a route from the pool (0xc018c8)
@@ -385,7 +372,7 @@ CTask* CTaskComplexFollowPedFootsteps::CreateNextSubTask(CPed* p) {
             CVector* o = Pos_6c3(ped);
             CVector* t = Pos_6c3((CEntity*)m_TargetPed);
             CVector d = V3(t->x - o->x, t->y - o->y, t->z - o->z);
-            if (g_8bbf50 < d.MagnitudeSqrInline())
+            if (1.4f < d.MagnitudeSqrInline())
                 return CreateSubTask(907, ped);
             return CreateSubTask(203, ped);
         }
@@ -553,21 +540,21 @@ void CVehicleSlotPoint::Func_6c4140(CPed* ped, CEntity* veh, CVector* out) {
     float f;
     CVector p;
     if (field_4 < 3) {
-        f = box.m_vecMin.x - g_8a1dd0;
+        f = box.m_vecMin.x - 0.5;
         p = V3(right.x * f + pos.x, pos.y + right.y * f, pos.z + right.z * f);
         if (field_4 == 0)
-            f = g_8a1dd0 * box.m_vecMax.y;
+            f = 0.5 * box.m_vecMax.y;
         else if (field_4 == 2)
-            f = g_8a1dd0 * box.m_vecMin.y;
+            f = 0.5 * box.m_vecMin.y;
         else
             goto done;
     } else {
-        f = box.m_vecMax.x + g_8a1dd0;
+        f = box.m_vecMax.x + 0.5;
         p = V3(right.x * f + pos.x, right.y * f + pos.y, right.z * f + pos.z);
         if (field_4 == 3)
-            f = g_8a1dd0 * box.m_vecMax.y;
+            f = 0.5 * box.m_vecMax.y;
         else if (field_4 == 5)
-            f = g_8a1dd0 * box.m_vecMin.y;
+            f = 0.5 * box.m_vecMin.y;
         else
             goto done;
     }
@@ -595,10 +582,10 @@ CTask* CTaskComplexSeekEntityAiming::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 203) {
         if (m_ToSeek)
-            return (CTask*)(new CSeekStandard(m_ToSeek, 50000, 1000, m_SeekRadius, g_8a1f38, g_8a1f38, true, true));
+            return (CTask*)(new CSeekStandard(m_ToSeek, 50000, 1000, m_SeekRadius, 2.0f, 2.0f, true, true));
     } else if (type == 907) {
         if (m_ToSeek)
-            return new CTaskSimpleStandStill(2000, false, false, g_8bbf68_6c5);
+            return new CTaskSimpleStandStill(2000, false, false, 8.0f);
     }
     return 0;
 }
@@ -606,7 +593,7 @@ CTask* CTaskComplexSeekEntityAiming::CreateNextSubTask(CPed* p) {
 // 0x6c46b0
 CTask* CTaskComplexSeekEntityAiming::CreateFirstSubTask(CPed* p) {
     if (m_ToSeek)
-        return (CTask*)(new CSeekStandard(m_ToSeek, 50000, 1000, m_SeekRadius, g_8a1f38, g_8a1f38, true, true));
+        return (CTask*)(new CSeekStandard(m_ToSeek, 50000, 1000, m_SeekRadius, 2.0f, 2.0f, true, true));
     return 0;
 }
 
@@ -619,15 +606,15 @@ CTask* CTaskComplexFollowPedFootsteps::CreateSubTask(int type, CPed* p) {
         if (type == 900) {
             CVector pt = route->points[0];
             route->Remove_60d120(0);
-            return new CTaskSimpleGoToPoint(m_MoveState, &pt, g_8bbf58, false, false);
+            return new CTaskSimpleGoToPoint(m_MoveState, &pt, 0.01f, false, false);
         }
         if (type == 203)
-            return new CTaskSimpleStandStill(10000, false, false, g_8bbf68_6c5);
+            return new CTaskSimpleStandStill(10000, false, false, 8.0f);
         if (type == 500)
             return new CTaskSimpleHitHead();
     } else if (type == 907) {
-        float r = (m_TargetPed->m_nPedFlags & 0x100) ? (float)g_8a1de8 : 1.0f;
-        return new CSeekStandard((CEntity*)m_TargetPed, 50000, 1000, r, g_8a1f38, g_8a1f38, true, true);
+        float r = (m_TargetPed->m_nPedFlags & 0x100) ? (float)4.0 : 1.0f;
+        return new CSeekStandard((CEntity*)m_TargetPed, 50000, 1000, r, 2.0f, 2.0f, true, true);
     }
     return 0;
 }
@@ -635,7 +622,7 @@ CTask* CTaskComplexFollowPedFootsteps::CreateSubTask(int type, CPed* p) {
 // 0x6c4990 target: ?Clone@?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@UAEPAVCTask@@XZ
 template <class T>
 CTask* CTaskComplexSeekEntityAnyMeans<T>::Clone() {
-    CTaskComplexSeekEntityAnyMeans<T>* t = new CTaskComplexSeekEntityAnyMeans<T>(entity, 1000, g_8bbf68_6c5);
+    CTaskComplexSeekEntityAnyMeans<T>* t = new CTaskComplexSeekEntityAnyMeans<T>(entity, 1000, 8.0f);
     t->calc.offset = calc.offset; // sic: also when the allocation failed
     return t;
 }
@@ -649,7 +636,7 @@ CTask* CTaskComplexSeekEntityAnyMeans<T>::CreateFirstSubTask(CPed* p) {
     timer.start = gTimeMs;
     timer.length = retargetTime;
     timer.set = true;
-    return new CTaskComplexDriveToPoint(0, &pos, g_8a3120, 0, -1, r, 0);
+    return new CTaskComplexDriveToPoint(0, &pos, 30.0f, 0, -1, r, 0);
 }
 
 // 0x6c4b00 target: ?ControlSubTask@?$CTaskComplexSeekEntityAnyMeans@VCEntitySeekPosCalculatorXYOffset@@@@UAEPAVCTask@@PAVCPed@@@Z
@@ -682,7 +669,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, CPed* p) {
     CTask* t = 0;
     if (type > 913) {
         if (type == 922) {
-            CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, g_8bbf68_6c5);
+            CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
             s->calc.offset = m_pos;
             *(int*)((char*)s + 0x50) = 7; // sic: past the end of the 0x34-byte task
             t = s;
@@ -692,9 +679,9 @@ CTask* CTaskComplexFollowLeaderAnyMeans::CreateSubTask(int type, CPed* p) {
         return t;
     }
     if (type == 913)
-        return new CTaskComplexFollowLeaderInFormation(m_group, m_ped, m_pos, g_8a1dc8);
+        return new CTaskComplexFollowLeaderInFormation(m_group, m_ped, m_pos, -1.0f);
     if (type == 203)
-        return new CTaskSimpleStandStill(2000, false, false, g_8bbf68_6c5);
+        return new CTaskSimpleStandStill(2000, false, false, 8.0f);
     if (type == 719)
         return new CTaskSimpleCarDriveTimed(p->m_pVehicle, 2000);
     return 0;
@@ -710,17 +697,17 @@ CTask* CTaskComplexFollowLeaderAnyMeans::CreateNextSubTask(CPed* p) {
         if (type != 203 && type != 719)
             return 0;
         if (m_ped->m_nPedFlags & 0x100) {
-            CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, g_8bbf68_6c5);
+            CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
             s->calc.offset = m_pos;
             *(int*)((char*)s + 0x50) = 7; // sic: past the end of the 0x34-byte task
             return (CTask*)s;
         }
-        return new CTaskComplexFollowLeaderInFormation(m_group, m_ped, m_pos, g_8a1dc8);
+        return new CTaskComplexFollowLeaderInFormation(m_group, m_ped, m_pos, -1.0f);
     }
     if (type != 922)
         return 0;
     if (!(ped->m_nPedFlags & 0x100))
-        return new CTaskSimpleStandStill(2000, false, false, g_8bbf68_6c5);
+        return new CTaskSimpleStandStill(2000, false, false, 8.0f);
     return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
 }
 
@@ -735,7 +722,7 @@ CTask* CTaskComplexFollowLeaderAnyMeans::ControlSubTask(CPed* p) {
         return 0;
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 913 && (m_ped->m_nPedFlags & 0x100)) {
-        CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, g_8bbf68_6c5);
+        CSeekAnyMeansXY* s = new CSeekAnyMeansXY((CEntity*)m_ped, 1000, 8.0f);
         s->calc.offset = m_pos;
         *(int*)((char*)s + 0x50) = 7; // sic: past the end of the 0x34-byte task
         sub = s;

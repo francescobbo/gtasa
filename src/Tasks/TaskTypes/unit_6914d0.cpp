@@ -18,8 +18,6 @@
 #include "PedIntelligence.h"
 #include "Vector2D.h"
 #include "Timer.h"
-extern float g_8b1bd8_691;                            // 0x8b1bd8 1e8
-extern float g_8a1f80_691;                            // 0x8a1f80 10.0
 extern float gTimeStep;                               // 0xc0fd50 time step
 float LimitAngle(float a);                            // 0x54ca40
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
@@ -128,7 +126,7 @@ CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveS
         if (moveState > 4)
             rr = m_fRadius < 1.0 ? 1.0f : m_fRadius;
         else
-            rr = m_fRadius < 0.5 ? g_8a1e20 : m_fRadius;
+            rr = m_fRadius < 0.5 ? 0.5f : m_fRadius;
         m_fRadius = rr;
         m_fMoveStateRadius = 0.0f;
     }
@@ -196,9 +194,9 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
         if (m_bTrackingEntity)
             t->bit4 = 1;
         if (m_moveState == 6)
-            SelectMoveState(t, ped, m_fMoveStateRadius, g_8b1bd8_691);
+            SelectMoveState(t, ped, m_fMoveStateRadius, 100000000.0f);
         else if (m_moveState == 7)
-            SelectMoveState(t, ped, m_fMoveStateRadius, g_8a1f80_691);
+            SelectMoveState(t, ped, m_fMoveStateRadius, 10.0f);
         return t;
     }
     return 0;
@@ -214,9 +212,9 @@ CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
     }
     if (m_pSubTask->GetTaskType() == 0x384) {
         if (m_moveState == 6)
-            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, g_8b1bd8_691);
+            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, 100000000.0f);
         else if (m_moveState == 7)
-            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, g_8a1f80_691);
+            SelectMoveState((CTaskSimpleGoToPoint*)m_pSubTask, ped, m_fMoveStateRadius, 10.0f);
     }
     return m_pSubTask;
 }

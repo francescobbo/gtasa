@@ -15,7 +15,6 @@ float CTaskSimpleCarGetIn::Func_66b7f0() {
     return 0.0f;
 }
 
-extern float g_8a2478; // 0x8a2478
 // the get-in anim's end (finish callback): the task (data) done, the anim's +0x1c set from 0x8a2478
 // and forgotten
 // 0x66b830
@@ -23,6 +22,6 @@ void GetInAnimFinished(void* assoc, void* data) {
     CTaskSimpleCarGetIn* task = (CTaskSimpleCarGetIn*)data;
     task->m_finished = 1;
     if (task->m_anim)
-        task->m_anim->blendDelta = g_8a2478;
+        task->m_anim->blendDelta = -1000.0f;
     task->m_anim = 0;
 }

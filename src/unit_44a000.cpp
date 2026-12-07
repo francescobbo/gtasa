@@ -73,7 +73,8 @@
 #include "rw_api.h"
 #include "CPathSearchLink.h"
 #include "RunningScript.h"
-extern int gScreenW, gScreenH;                                                                              // 0xca3db0, 0xca3db4
+extern int gScreenW; // 0xca3db0
+extern int gScreenH; // 0xca3db4
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
 // 0x44ac20: is the door state of garage i zero?
@@ -83,7 +84,6 @@ extern CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc (defined below); also read as dwor
 extern char g_9e3a74;            // 0x9e3a74
 extern char g_9e6a6f;            // 0x9e6a6f
 extern float gPathExtraPos_9ef5b0[3]; // 0x9ef5b0
-extern double gD44a_8a24b0;      // 0x8a24b0
 
 
 
@@ -2735,20 +2735,19 @@ static int PathArea_451(float v) {
 }
 static int ClampPathCoordinate_4511(float coordinate);
 
-extern double gPathAreaOrigin_8a32a8; // 0x8a32a8
 
 // 0x451690
 bool CPathFind::ArePathsLoaded(float minX, float maxX, float minY, float maxY) {
-    int firstX = (int)((minX - gPathAreaOrigin_8a32a8) / 750.0);
+    int firstX = (int)((minX - (-3000.0)) / 750.0);
     firstX = firstX > 0 ? firstX : 0;
     if (firstX >= 7) firstX = 7;
-    int firstY = (int)((minY - gPathAreaOrigin_8a32a8) / 750.0);
+    int firstY = (int)((minY - (-3000.0)) / 750.0);
     firstY = firstY > 0 ? firstY : 0;
     if (firstY >= 7) firstY = 7;
-    int lastX = (int)((maxX - gPathAreaOrigin_8a32a8) / 750.0);
+    int lastX = (int)((maxX - (-3000.0)) / 750.0);
     lastX = lastX > 0 ? lastX : 0;
     if (lastX >= 7) lastX = 7;
-    int lastY = (int)((maxY - gPathAreaOrigin_8a32a8) / 750.0);
+    int lastY = (int)((maxY - (-3000.0)) / 750.0);
     lastY = lastY > 0 ? lastY : 0;
     if (lastY >= 7) lastY = 7;
     for (int x = firstX; x <= lastX; ++x) {
@@ -2800,10 +2799,9 @@ bool CVehicle::Func_450e40() {
     return area != 0xffff && gPathNodes[area] && HasTrafficLightOnPathLink_450(previous, current);
 }
 
-extern double gPathAreaOrigin_8a32a8; // 0x8a32a8
 
 static int ClampPathCoordinate_4511(float coordinate) {
-    int index = (int)((coordinate - gPathAreaOrigin_8a32a8) / 750.0);
+    int index = (int)((coordinate - (-3000.0)) / 750.0);
     index &= (index <= 0) - 1;
     return index < 7 ? index : 7;
 }
@@ -2907,7 +2905,8 @@ void CPathFind::TrimRouteStart(CVector position, CAutoPilotNodeAddress* route, s
 
 extern char gPathAreaPriority_9e69e8[8][8];                   // 0x9e69e8
 extern char g_9e6a6f;                                         // 0x9e6a6f: extra position pending
-extern unsigned gPrevTimeInMs, gTimeInMs_454;                 // 0xc0fd6c, 0xc0fd74
+extern unsigned gPrevTimeInMs; // 0xc0fd6c
+extern unsigned gTimeInMs_454; // 0xc0fd74
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                         // 0x560ce0
 void RequestModel_408b00(int id, int flags);                                       // 0x408b00
 void RemoveModel_408cd0(int id);                                                       // 0x408cd0
@@ -4004,7 +4003,6 @@ CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc
 // 0x4582d0
 CStatic_4582c0::~CStatic_4582c0() {}
 
-extern double gDraft_8a1ed8; // 0x8a1ed8
 
 // 0x4508c0
 void CVector2D::Func_4508c0(float param_2) {
@@ -4218,7 +4216,6 @@ bool CPathFind::Func_450bf0(CPathNode* node, CPathNode* other) {
     } while (true);
 }
 
-extern float gTypedDraft_8a2478;           // 0x8a2478
 
 // 0x454f40
 void CPathFind::Func_454f40(unsigned int param_2, unsigned int param_3) {
@@ -4314,10 +4311,10 @@ void Func_458160(CAnimBlendAssociation* param_1, CPhoneBooth* param_2) {
     }
     iVar3 = gD44a_9ef5e8;
     gD44a_9ef5e8->m_nMoveState = 1;
-    CAnimManager::BlendAnimation((void*)(intptr_t)((intptr_t)iVar3->m_rwObject),(int)(iVar3->m_animGroup), (int)(3), (float)(g_8a251c));
-    if (g_8a1e20 < param_1->blendAmount) {
+    CAnimManager::BlendAnimation((void*)(intptr_t)((intptr_t)iVar3->m_rwObject),(int)(iVar3->m_animGroup), (int)(3), (float)(8.0f));
+    if (0.5f < param_1->blendAmount) {
         if (gD44a_9ef5e8 != 0) {
-            CAnimManager::BlendAnimation((void*)gD44a_9ef5e8->m_rwObject,(int)(0), (int)(0x93), (float)(g_8a251c));
+            CAnimManager::BlendAnimation((void*)gD44a_9ef5e8->m_rwObject,(int)(0), (int)(0x93), (float)(8.0f));
         }
         gD44a_9ef5e8 = 0;
         return;
@@ -4341,7 +4338,6 @@ void COnscreenTimer::AddCounterCounter(unsigned varId, unsigned maxValue, char* 
     }
 }
 
-extern float gNextDraft_8a2450; // 0x8a2450
 
 // 0x44b770
 void Func_44b770(CAutomobile* param_1) {
@@ -4437,7 +4433,6 @@ void Func_44d000() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a1ed8;        // 0x8a1ed8
 extern unsigned int gBranchDraft_9ef5dc;  // 0x9ef5dc
 
 
@@ -4512,7 +4507,7 @@ float CPathFind::NodeHeading(int node) {
         nodeB = param_1->m_pPathNodes[(uVar6 & 0xffff)];
         if (nodeB != 0) {
             nodeB = nodeB + (uVar6 >> 0x10);
-            fVar4 = (float)gBranchDraft_8a1ed8;
+            fVar4 = (float)0.125;
             local_10 = (int)nodeB->field_c;
             local_1c = (float)(int)nodeB->field_8 * fVar4 -
                        (float)(int)local_8->field_8 * fVar4;
@@ -4521,7 +4516,7 @@ float CPathFind::NodeHeading(int node) {
             local_14 = 0;
             ((CVector*)(&local_1c))->Normalise();
             fVar10 = (long double)(gta_missing_at(0x453fd4, "unwritten call in bulk reconstruction"), (double)0);
-            return (long double)(((float)fVar10 * (float)g_8a2b68) / (float)g_8a1fa8);
+            return (long double)(((float)fVar10 * (float)180.0) / (float)3.1415927410125732);
         }
     }
     return (long double)0;
@@ -4552,7 +4547,7 @@ CVector* CPathFind::Func_455060(CVector* out, float param_3, float param_4, floa
     int local_c;
     char local_5;
 
-    fVar2 = (float)gBranchDraft_8a1ed8;
+    fVar2 = (float)0.125;
     iVar5 = 0;
     bVar3 = false;
     k = 0;
@@ -4573,7 +4568,7 @@ CVector* CPathFind::Func_455060(CVector* out, float param_3, float param_4, floa
                       (iVar6->f1a_hi == 2)))) {
                     if (iVar5 == 0) {
                         puVar4 = (gta_missing_at(0x455179, "unwritten call in bulk reconstruction"), (CVector*)0);
-                        fVar2 = (float)gBranchDraft_8a1ed8;
+                        fVar2 = (float)0.125;
                         local_2c = puVar4->y;
                         local_30 = puVar4->x;
                         local_28 = puVar4->z;
@@ -4582,7 +4577,7 @@ CVector* CPathFind::Func_455060(CVector* out, float param_3, float param_4, floa
                     }
                     if (iVar5 == gBranchDraft_9ef5dc) {
                         puVar4 = (gta_missing_at(0x455179, "unwritten call in bulk reconstruction"), (CVector*)0);
-                        fVar2 = (float)gBranchDraft_8a1ed8;
+                        fVar2 = (float)0.125;
                         local_24 = puVar4->x;
                         local_20 = puVar4->y;
                         local_1c = puVar4->z;
@@ -4653,19 +4648,7 @@ void CPhoneBoothList::Func_458560() {
     return;
 }
 
-extern float gD44a_8a1e10;            // 0x8a1e10
 extern float gD44a_c0fd50;            // 0xc0fd50
-extern double gD44a_8a1d38;           // 0x8a1d38
-extern double gD44a_8a1ee0;           // 0x8a1ee0
-extern double gD44a_8a1ed8;           // 0x8a1ed8
-extern float gD44a_8a1fdc;            // 0x8a1fdc
-extern double gD44a_8a1b28;           // 0x8a1b28
-extern double gD44a_8a32c0;           // 0x8a32c0
-extern float gD44a_8a1d44;            // 0x8a1d44
-extern float gD44a_8a2014;            // 0x8a2014
-extern float gD44a_8a23c0;            // 0x8a23c0
-extern double gD44a_8a32d0;           // 0x8a32d0
-extern double gD44a_8a32c8;           // 0x8a32c8
 extern float gD44a_9e68e0[];   // 0x9e68e0
 extern unsigned char gD44a_9e66a0[];  // 0x9e66a0
 extern float gD44a_9e67e0[];   // 0x9e67e0
@@ -4675,26 +4658,13 @@ extern CNodeAddress* gD44a_9e75d4[];   // 0x9e75d4 per area: link records (area,
 extern unsigned char* gD44a_9e76f4[];  // 0x9e76f4 per area: one byte per link
 extern unsigned char* gD44a_9e7814[];  // 0x9e7814 per area: one flag byte per link
 extern CPathNode* gD44a_9e7394[];      // 0x9e7394 per area: CPathNode records
-extern double gD44a_8a3248;           // 0x8a3248
 extern short gD44a_9e6a68;            // 0x9e6a68
-extern float gD44a_8a1f30;            // 0x8a1f30
-extern float gD44a_8a24c8;            // 0x8a24c8
 extern unsigned short gD44a_9ef5be;   // 0x9ef5be
 extern char gD44a_9e6521[];           // 0x9e6521
 extern char gD44a_bfe9b0[];           // 0xbfe9b0
-extern double gD44a_8a3318;           // 0x8a3318
 extern unsigned short gD44a_c100c0;   // 0xc100c0
-extern float gD44a_8a3320;            // 0x8a3320
-extern double gD44a_8a2580;           // 0x8a2580
-extern double gD44a_8a1d30;           // 0x8a1d30
-extern float gD44a_8a24f0;            // 0x8a24f0
 extern int gD44a_9ef628[];            // 0x9ef628
 extern unsigned int gD44a_9ef5f4;     // 0x9ef5f4
-extern double gD44a_8a3330;           // 0x8a3330
-extern double gD44a_8a3340;           // 0x8a3340
-extern double gD44a_8a3338;           // 0x8a3338
-extern double gD44a_8a2448;           // 0x8a2448
-extern float gD44a_8a24b8;            // 0x8a24b8
 
 extern unsigned int _ftol2_sse();                                      // 0x853e30
 extern int DraftCall_00853e0c();                                               // 0x853e0c
@@ -4773,8 +4743,8 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
             local_28[0] = *puVar6;
             local_28[1] = puVar6[1];
             local_28[2] = puVar6[2];
-            local_10 = (this->m_fRightCoord + this->m_fLeftCoord) * (float)g_8a1dd0;
-            local_c = (this->m_fBackCoord + this->m_fFrontCoord) * (float)g_8a1dd0;
+            local_10 = (this->m_fRightCoord + this->m_fLeftCoord) * (float)0.5;
+            local_c = (this->m_fBackCoord + this->m_fFrontCoord) * (float)0.5;
             if (iVar1 == 0) {
                 local_8 = param_2->m_placement.z;
             } else {
@@ -4790,8 +4760,8 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
             local_14 = local_8 - pfVar5[2];
             fVar8 = sqrtf(local_1c * local_1c + local_18 * local_18 + local_14 * local_14);
             iVar1 = param_2->m_matrix;
-            if ((float)g_8a2238 <= fVar8) {
-                fVar2 = (float)g_8a2238 / fVar8;
+            if ((float)0.4000000059604645 <= fVar8) {
+                fVar2 = (float)0.4000000059604645 / fVar8;
                 iVar1->pos.x = local_1c * fVar2 + iVar1->pos.x;
                 param_2->m_matrix->pos.y =
                     fVar2 * local_18 + param_2->m_matrix->pos.y;
@@ -4799,7 +4769,7 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
                 iVar1->pos.x = local_10;
                 param_2->m_matrix->pos.y = local_c;
             }
-            cVar3 = this->IsEntityEntirelyInside3D((CEntity*)(intptr_t)(intptr_t)param_2, gD44a_8a1e10);
+            cVar3 = this->IsEntityEntirelyInside3D((CEntity*)(intptr_t)(intptr_t)param_2, 0.3f);
             if (cVar3 == '\0') {
                 ((CPlaceable*)(intptr_t)(intptr_t)param_2)->SetPosnV((CVector*)local_28);
             }
@@ -4830,7 +4800,7 @@ void Func_44d3c0() {
 
 // 0x44d740
 void Func_44d740(CVehicle* param_1) {
-    float best = g_8a2488;
+    float best = 99999.9f;
     int nearest = -1;
     for (unsigned int i = 0; i < gNumGarages_9e3ab4; i++) {
         CGarage* g = &gGarages[i];
@@ -4893,7 +4863,7 @@ void COnscreenTimerEntry::Process() {
     int iVar1 = m_nVarId;
     if (iVar1 != 0) {
         int iVar2 = *(int*)(gScriptSpace + iVar1);
-        int local_10 = (int)(long long)(gD44a_c0fd50 / gD44a_8a1d38 * gD44a_8a1ee0);
+        int local_10 = (int)(long long)(gD44a_c0fd50 / 50.0 * 1000.0);
         if (m_nTimerDirection == '\0') {
             *(int*)(gScriptSpace + iVar1) = iVar2 + local_10;
         } else {
@@ -5190,11 +5160,11 @@ char CPathFind::Func_4527c0(float param_2, float param_3, CVector* param_4, shor
             int iVar19 = ((rnd >> 6) % param_1->m_anNumPedNodes[iVar1]) +
                          param_1->m_anNumVehicleNodes[iVar1];
             CPathNode* iVar18 = iVar7 + iVar19;
-            float fVar13 = (float)gD44a_8a1ed8;
+            float fVar13 = (float)0.125;
             float fVar11 = (float)(int)iVar18->field_8 * fVar13 - param_2;
             float fVar12 = (float)(int)iVar18->field_a * fVar13 - param_3;
-            if ((fVar12 * fVar12 + fVar11 * fVar11 < gD44a_8a1fdc) &&
-                ((float)gD44a_8a1b28 < (float)(int)iVar18->field_c * fVar13)) {
+            if ((fVar12 * fVar12 + fVar11 * fVar11 < 2500.0f) &&
+                ((float)900.0 < (float)(int)iVar18->field_c * fVar13)) {
                 if (iVar18->m_nNumLinks != 0) {
                     int local_c = 0;
                     do {
@@ -5204,11 +5174,11 @@ char CPathFind::Func_4527c0(float param_2, float param_3, CVector* param_4, shor
                             int local_8 = 0;
                             do {
                                 unsigned char bVar15 = (unsigned char)DraftCall_00853e0c();
-                                fVar12 = (float)bVar15 * (float)gD44a_8a32c0;
+                                fVar12 = (float)bVar15 * (float)0.00390625;
                                 *param_7 = fVar12;
                                 short sVar3 = iVar7->field_a;
                                 short sVar4 = iVar7->field_c;
-                                fVar13 = (float)gD44a_8a1ed8;
+                                fVar13 = (float)0.125;
                                 short sVar5 = iVar18->field_a;
                                 short sVar6 = iVar18->field_c;
                                 fVar11 = 1.0f - fVar12;
@@ -5219,10 +5189,10 @@ char CPathFind::Func_4527c0(float param_2, float param_3, CVector* param_4, shor
                                 pfVar14->z = fVar11 * (float)(int)sVar6 * fVar13 +
                                              fVar12 * (float)(int)sVar4 * fVar13;
                                 char found = 0;
-                                float fVar20 = GroundZ(pfVar14->x, pfVar14->y, pfVar14->z + (float)g_8a1f70, (bool*)&found, 0);
+                                float fVar20 = GroundZ(pfVar14->x, pfVar14->y, pfVar14->z + (float)2.0, (bool*)&found, 0);
                                 if (found != '\0') {
                                     fVar11 = fabsf(fVar20 - pfVar14->z);
-                                    if (fVar11 < gD44a_8a1d44) {
+                                    if (fVar11 < 3.0f) {
                                         pfVar14->z = fVar20;
                                         return 1;
                                     }
@@ -5425,14 +5395,14 @@ void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char pa
     hv.z = 0.0f;
     hv.Normalise();
     float ang = (float)atan2(-hv.x, hv.y);
-    *param_8 = (float)(ang * g_8a2b68 / g_8a1fa8);
+    *param_8 = (float)(ang * 180.0 / 3.1415927410125732);
 }
 
 // 0x454080
 unsigned int CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, unsigned int z) {
     // the three arguments are float bits; the result is written over the first one (the out pointer)
     CVector pos = {*(float*)&x, *(float*)&y, *(float*)&z};
-    CNodeAddress na = FindNodeClosestToCoors(pos, 0, gD44a_8a23c0, false, false, false, false, false);
+    CNodeAddress na = FindNodeClosestToCoors(pos, 0, 999999.9f, false, false, false, false, false);
     unsigned int node = na.Raw();
     if ((unsigned short)node != 0xffff) {
         CPathNode* iVar2 = m_pPathNodes[(unsigned short)node] + (node >> 16);
@@ -5475,10 +5445,10 @@ CVector* CPathFind::NodeCoors_454110(CVector* out, int address, bool* ok) {
                 d.y = -d.y;
             }
             float ox = -d.y;
-            float scale = (float)(width * gD44a_8a32d0 + gD44a_8a32c8);
+            float scale = (float)(width * 0.0625 + 2.700000047683716);
             ox = ox * scale;
             float oy = d.x * scale;
-            float oz = (float)(scale * g_8a1dd8);
+            float oz = (float)(scale * 0.0);
             CVector p = node->GetPos();
             out->x = p.x + ox;
             out->y = p.y + oy;
@@ -5511,7 +5481,7 @@ CVector* CPathFind::Func_4542d0(CVector* param_2, unsigned int param_3, unsigned
     float dx = -(((CPathNode*)node2)->GetPos().x - node1->GetPos().x);
     float dy = ((CPathNode*)node2)->GetPos().y - node1->GetPos().y;
     float ang = (float)atan2(dx, dy);
-    *param_5 = (float)(ang * g_8a2b68 / g_8a1fa8);
+    *param_5 = (float)(ang * 180.0 / 3.1415927410125732);
     unsigned char width = node1->field_16;
     if (width == 0) {
         *param_2 = node1->GetPos();
@@ -5522,10 +5492,10 @@ CVector* CPathFind::Func_4542d0(CVector* param_2, unsigned int param_3, unsigned
     n.y = ((CPathNode*)node2)->GetPos().y - node1->GetPos().y;
     n.Normalise();
     float nx = -n.x;
-    float scale = (float)(width * gD44a_8a32d0 + gD44a_8a32c8);
+    float scale = (float)(width * 0.0625 + 2.700000047683716);
     float ox = scale * n.y;
     float oy = nx * scale;
-    float oz = (float)(scale * g_8a1dd8);
+    float oz = (float)(scale * 0.0);
     CVector p = node1->GetPos();
     param_2->x = ox + p.x;
     param_2->y = p.y + oy;
@@ -5569,7 +5539,7 @@ CNodeAddress __stdcall Func_454b10(int param_2) {
     pos.x = gD44a_9e68e0[param_2];
     pos.y = gD44a_9e67e0[param_2];
     pos.z = gD44a_9e66e0[param_2];
-    return gPaths.FindNodeClosestToCoors(pos, 1, gD44a_8a1d44, 0, 0, 0, 0, 1);
+    return gPaths.FindNodeClosestToCoors(pos, 1, 3.0f, 0, 0, 0, 0, 1);
 }
 
 // 0x454b80
@@ -5579,8 +5549,8 @@ void Func_454b80(unsigned int param_1, char param_2, unsigned short param_3, uns
     puVar1->m_wAreaId = param_3;
     puVar1->m_wNodeId = param_4;
     float fVar5 = sqrtf(0.0f);
-    float fVar4 = g_8a32dc;
-    if (fVar5 <= (float)gD44a_8a3248) {
+    float fVar4 = 255.0f;
+    if (fVar5 <= (float)255.0) {
         fVar4 = fVar5;
     }
     char len = (char)(int)floorf(fVar4 + 0.5f);
@@ -5626,8 +5596,8 @@ int __fastcall Func_455d20(CPathFind* self, int, float ax, float ay, float az, i
     td.i = type;
     CVector a = {ax, ay, az};
     CVector b = {bx, by, bz};
-    self->DoPathSearch(td.i, a, 0xffff, b, 0, &gD44a_9e6a68, 0, &td.f, gD44a_8a1f30, 0, gD44a_8a24c8, 0, gForbiddenNode, 0, 0);
-    return td.f < g_8a2228;
+    self->DoPathSearch(td.i, a, 0xffff, b, 0, &gD44a_9e6a68, 0, &td.f, 50.0f, 0, 100.0f, 0, gForbiddenNode, 0, 0);
+    return td.f < 100.0;
 }
 
 // 0x455ff0
@@ -5650,9 +5620,9 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
                 float fVar1 = gD44a_9e67e0[iVar8];
                 float fVar2 = gD44a_9e66e0[iVar8];
                 CPathNode* ent = param_1->m_pPathNodes[gD44a_9e69e0 + 64] + iVar8;
-                ent->field_8 = (unsigned short)(int)(gD44a_9e68e0[iVar8] * gD44a_8a24b0);
-                ent->field_a = (unsigned short)(int)(fVar1 * gD44a_8a24b0);
-                ent->field_c = (unsigned short)(int)(fVar2 * gD44a_8a24b0);
+                ent->field_8 = (unsigned short)(int)(gD44a_9e68e0[iVar8] * 8.0);
+                ent->field_a = (unsigned short)(int)(fVar1 * 8.0);
+                ent->field_c = (unsigned short)(int)(fVar2 * 8.0);
                 int iVar2 = gD44a_9e69e0;
                 param_1->m_pPathNodes[gD44a_9e69e0 + 64][iVar8].field_14 = (short)iVar8;
                 param_1->m_pPathNodes[gD44a_9e69e0 + 64][iVar8].field_12 = (short)iVar2 + 0x40;
@@ -5835,11 +5805,11 @@ void Func_457140(CPtrListDouble* param_1, SearchGridCell* param_2, float* param_
         if ((iVar6->m_ScanCode != gD44a_c100c0) && ((iVar6->m_flags & 1) != 0)) {
             iVar6->m_ScanCode = gD44a_c100c0;
             CColModel* cm = iVar6->GetColModel(); 
-            float local_24 = cm->m_vecMax.y + g_8a2248;
+            float local_24 = cm->m_vecMax.y + 0.30000001192092896;
             cm = iVar6->GetColModel();
-            float local_28 = cm->m_vecMin.y - g_8a2248;
+            float local_28 = cm->m_vecMin.y - 0.30000001192092896;
             cm = iVar6->GetColModel();
-            float local_20 = cm->m_vecMax.x + g_8a2248;
+            float local_20 = cm->m_vecMax.x + 0.30000001192092896;
             if (((CPlaceable*)iVar6)->m_matrix == 0) {
                 ((CPlaceable*)iVar6)->AllocateMatrix();
                 ((CPlaceable*)iVar6)->m_placement.UpdateMatrix(((CPlaceable*)iVar6)->m_matrix);
@@ -5855,9 +5825,9 @@ void Func_457140(CPtrListDouble* param_1, SearchGridCell* param_2, float* param_
             CVector* pfVar5 = iVar6->GetBoundCentre(&local_4c);
             if ((*param_3 <= pfVar5->x + fVar1) &&
                 (param_3[1] <= pfVar5->y + fVar1) &&
-                (pfVar5->x - fVar1 <= *param_3 + gD44a_8a3318) &&
-                (pfVar5->y - fVar1 <= param_3[1] + gD44a_8a3318)) {
-                float step = (float)g_8a2270;
+                (pfVar5->x - fVar1 <= *param_3 + 28.0) &&
+                (pfVar5->y - fVar1 <= param_3[1] + 28.0)) {
+                float step = (float)0.699999988079071;
                 SearchGridCell* pcVar7 = param_2;
                 for (int ix = 0; ix < 0x28; ix++) {
                     for (int iy = 0; iy < 0x28; iy++) {
@@ -5886,9 +5856,9 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
     unsigned char local_48[12];
     float local_3c, local_38, local_30, local_2c, local_24, local_20, local_1c, local_14, local_10;
     if ((param_1->m_typeStatus & 7) == 1) {
-        local_20 = param_1->GetColModel()->m_vecMax.y + g_8a2248;
-        local_24 = param_1->GetColModel()->m_vecMin.y - g_8a2248;
-        local_1c = param_1->GetColModel()->m_vecMax.x + g_8a2248;
+        local_20 = param_1->GetColModel()->m_vecMax.y + 0.30000001192092896;
+        local_24 = param_1->GetColModel()->m_vecMin.y - 0.30000001192092896;
+        local_1c = param_1->GetColModel()->m_vecMax.x + 0.30000001192092896;
         if (param_1->m_matrix == 0) {
             param_1->AllocateMatrix();
             param_1->m_placement.UpdateMatrix(param_1->m_matrix);
@@ -5925,11 +5895,11 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphereRadius,
              param_3[1] <= param_1->GetBoundCentre((CVector*)local_48)->y + fVar1) &&
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphereRadius,
-             param_1->GetBoundCentre((CVector*)local_48)->x - fVar1 <= *param_3 + gD44a_8a3318) &&
+             param_1->GetBoundCentre((CVector*)local_48)->x - fVar1 <= *param_3 + 28.0) &&
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphereRadius,
-             param_1->GetBoundCentre((CVector*)local_48)->y - fVar1 <= param_3[1] + gD44a_8a3318)) {
+             param_1->GetBoundCentre((CVector*)local_48)->y - fVar1 <= param_3[1] + 28.0)) {
             int ix = 0;
-            float step = (float)g_8a2270;
+            float step = (float)0.699999988079071;
             int outer = 0x28;
             do {
                 int iy = 0;
@@ -6173,7 +6143,7 @@ bool CPhoneBoothList::Func_4582f0(float param_2, float param_3, float) {
 
 // 0x458340
 int CPhoneBoothList::Func_458340(float param_2, float param_3) {
-    float local_c = gD44a_8a24c8;
+    float local_c = 100.0f;
     int iVar2 = firstFree;
     int iVar4 = -1;
     if (iVar2 < count) {
@@ -6202,7 +6172,7 @@ int CPhoneBoothList::Func_458340(float param_2, float param_3) {
 // 0x458620
 int CPhoneBoothList::Func_458620(const float* pos) {
     int iVar1 = count;
-    float local_8 = gD44a_8a24f0;
+    float local_8 = 60.0f;
     int iVar4 = 0;
     int local_c = -1;
     if (0 < iVar1) {

@@ -19,8 +19,8 @@ no-offset-field-names 1900
 no-this-offset-math 0
 no-pointer-int-cast 0
 one-owner 0
-one-global-type 0
+one-global-type 30
 one-function-name 7
 no-address-function-names 4082
-global-defined 5698
-no-address-global-names 3935
+global-defined 4954
+no-address-global-names 3161

@@ -390,10 +390,6 @@ void* MemCalloc(size_t n, size_t size, int hint); // 0x7786b0 (below)
 void Func_779910() {}
 
 void Func_853aab(const char*, ...); // 0x853aab (printf-style)
-extern float gFloat_8a22e0;         // 0x8a22e0: aspect constant (float; its match also picks "(FULLSCREEN)")
-extern float gFloat_8a1fc8;         // 0x8a1fc8: aspect ratio (float)
-extern float gFloat_8c0088;         // 0x8c0088: aspect ratio (float)
-extern float gFloat_8ad610;         // 0x8ad610: aspect ratio (float)
 
 // Adds each video mode that is at least 640x480 with a known aspect to the combo box, with its
 // "W x H x D (FULLSCREEN|WIDESCREEN)" text and the mode index as item data.
@@ -406,9 +402,9 @@ void Func_779990(HWND combo) {
         if ((vm.flags & 1) && vm.width > 0x27f && vm.height > 0x1df) {
             float aspect = (float)vm.height / (float)vm.width;
             Func_853aab("%f\n", aspect);
-            if (aspect == gFloat_8a22e0 || aspect == gFloat_8a1fc8 || aspect == gFloat_8c0088 || aspect == gFloat_8ad610) {
+            if (aspect == 0.75f || aspect == 0.6f || aspect == 0.625f || aspect == 0.5625f) {
                 char buf[100];
-                const char* suffix = aspect == gFloat_8a22e0 ? "(FULLSCREEN)" : "(WIDESCREEN)";
+                const char* suffix = aspect == 0.75f ? "(FULLSCREEN)" : "(WIDESCREEN)";
                 (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(buf, "%lu x %lu x %lu %s",
                                                                                                  vm.width, vm.height, vm.depth, suffix);
                 WPARAM idx = SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)(intptr_t)buf);

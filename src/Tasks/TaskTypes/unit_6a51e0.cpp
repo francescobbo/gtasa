@@ -51,16 +51,10 @@
 #include "rw_api.h"
 unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
 extern float g_948e1c;                                     // 0x948e1c
-extern float g_8a24c8;                                     // 0x8a24c8
-extern float g_8a1f38;                                     // 0x8a1f38
 void Func_6a4720(CAnimBlendAssociation* anim, CTaskSimpleLand* data); // 0x6a4720
 float GetStatModifier(int which);                          // 0x570260
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
 CEventGroup* GetEventGlobalGroup();                // 0x4b31c0 the global event group
-extern float g_8a3ed4;                             // 0x8a3ed4
-extern float g_8a24f0;                             // 0x8a24f0
-extern float g_8ae620;                             // 0x8ae620
-extern float g_8a4850;                             // 0x8a4850
 extern CColModel gColModel_ca6c40;                 // 0xca6c40
 extern CColModel gColModel_ca6c70;                 // 0xca6c70
 extern CColModel gColModel_ca6ca0;                 // 0xca6ca0
@@ -72,30 +66,25 @@ extern char gVtbl_8bb6d4[]; // 0x8bb6d4 vtable (CTaskComplexInAirAndLand)
 // 0x6a5210
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
-extern double g_8bb7b0;        // 0x8bb7b0
-extern double g_8bb7a8;        // 0x8bb7a8
-extern float g_8bb5b8;         // 0x8bb5b8
-extern float g_8bb5c4;         // 0x8bb5c4
-extern float g_8bb5c8;         // 0x8bb5c8
 extern unsigned char g_9e0c94; // 0x9e0c94 (flag)
 void Func_6a52c0_IK_guard_placeholder();
 // 0x6a52c0
 void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
     CPed* p = ped;
-    float t = g_8bb5b8;
-    float s = g_8bb5c4;
+    float t = 0.1f;
+    float s = 4.5f;
     if (CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 2)) {
-        t = (float)(a->blendAmount * g_8bb7b0 + g_8bb7a8);
+        t = (float)(a->blendAmount * 0.04999999701976776 + 0.17000000178813934);
     } else if (CAnimBlendAssociation* b = GetAssociation(p->m_rwObject, 1)) {
-        t = (float)(b->blendAmount * g_8ae548 + g_8a1d10);
+        t = (float)(b->blendAmount * 0.07000000029802322 + 0.10000000149011612);
     }
     char al = p->IsPlayer();
-    if (al || m_bHighJump != 0) s = g_8bb5c8;
+    if (al || m_bHighJump != 0) s = 8.5f;
     if (p->m_playerData != 0) {
         t = GetStatModifier(2) * t;
         s = GetStatModifier(2) * s;
     }
-    if (g_9e0c94 != 0 && p->IsPlayer()) s = (float)(s * g_8a17c8);
+    if (g_9e0c94 != 0 && p->IsPlayer()) s = (float)(s * 10.0);
     CVector v = {0.0f, 0.0f, s};
     ((CPhysical*)p)->ApplyMoveForce(v);
     if (field_22 != 0) {
@@ -124,7 +113,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
     }
     p->m_nPedFlags = (p->m_nPedFlags & ~1u) | 0x200u;
     if (this->m_pClimbEntity == 0) {
-        float delta = g_8a251c;
+        float delta = 8.0f;
         if (field_22 != 0) {
             CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(p->m_rwObject, 0, 0x80, delta);
             anim->flags |= 8;
@@ -187,21 +176,19 @@ void Func_6a5970() {
     gColModel_ca6cd0.RemoveCollisionVolumes();
 }
 
-extern float g_8a2590; // 0x8a2590
-extern float g_8a62a8; // 0x8a62a8
 
 // 0x6a59a0
 bool CTaskSimpleClimb::MakeAbortable(CPed* ped, int b, CEvent* ev) {
     if (ev && ev->GetEventPriority() < 0x47 && ped->m_fHealth > 0.0f) return false;
     if (m_Anim) {
-        m_Anim->blendDelta = g_8a2590;
+        m_Anim->blendDelta = -4.0f;
         m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         m_Anim = 0;
     }
     CVector v;
     v.x = 0.0f;
     v.y = 0.0f;
-    v.z = g_8a62a8;
+    v.z = -0.05f;
     ped->m_vecMoveSpeed = v;
     m_HasFinished = 1;
     return true;
@@ -303,170 +290,141 @@ void CTaskSimpleClimb::GetCameraStickModifier(CPed* ped, float* pitch, float* he
     }
 }
 
-extern float g_8a1e10;        // 0x8a1e10
-extern float g_8a1fc8;        // 0x8a1fc8
-extern float g_8a2230;        // 0x8a2230
-extern float g_8a227c;        // 0x8a227c
-extern float g_8a2280;        // 0x8a2280
-extern float g_8a2290;        // 0x8a2290
-extern float g_8a22e0;        // 0x8a22e0
-extern float g_8a2318;        // 0x8a2318
-extern float g_8a23c4;        // 0x8a23c4
-extern float g_8a2524;        // 0x8a2524
-extern float g_8a2550;        // 0x8a2550
-extern float g_8a2b70;        // 0x8a2b70
-extern float g_8a301c;        // 0x8a301c
-extern float g_8a3154;        // 0x8a3154
-extern float g_8a3424;        // 0x8a3424
-extern float g_8a906c;        // 0x8a906c
-extern float g_8adaf4;        // 0x8adaf4
-extern float g_8adafc;        // 0x8adafc
-extern float g_8addf0;        // 0x8addf0
-extern float g_8b11dc;        // 0x8b11dc
-extern float g_8b58ac;        // 0x8b58ac
-extern float g_8bb5cc;        // 0x8bb5cc
-extern float g_8bb5d0;        // 0x8bb5d0
-extern float g_8bb810;        // 0x8bb810
-extern float g_8bb818;        // 0x8bb818
-extern float g_8bb81c;        // 0x8bb81c
-extern float g_8bb820;        // 0x8bb820
-extern float g_8bb824;        // 0x8bb824
-extern float g_8bb828;        // 0x8bb828
 // 0x6a5ff0
 int Func_6a5ff0() {
     CVector c, mn, mx;
     gColModel_ca6c40.AllocateData(0x16, 0, 0, 0, 0, 0);
     CColSphere* sp = gColModel_ca6c40.m_pColData->m_pSpheres;
-    c.x = 0; c.y = g_8bb828; c.z = g_8a2550;
-    sp[0].Set_41aa80(g_8a2290, c, 0, 0, 0xff);
-    c.x = 0; c.y = g_8bb828; c.z = g_8b11dc;
-    sp[1].Set_41aa80(g_8a2290, c, 1, 1, 0xff);
-    c.x = 0; c.y = g_8bb828; c.z = g_8b58ac;
-    sp[2].Set_41aa80(g_8a2290, c, 2, 2, 0xff);
-    c.x = 0; c.y = g_8bb828; c.z = g_8a301c;
-    sp[3].Set_41aa80(g_8a2290, c, 3, 3, 0xff);
-    c.x = 0; c.y = g_8a1e20; c.z = g_8adaf4;
-    sp[4].Set_41aa80(g_8a2290, c, 4, 4, 0xff);
-    c.x = 0; c.y = g_8a1e20; c.z = g_8a3424;
-    sp[5].Set_41aa80(g_8a2290, c, 5, 5, 0xff);
-    c.x = 0; c.y = g_8a1e20; c.z = g_8a35e4;
-    sp[6].Set_41aa80(g_8a2290, c, 6, 6, 0xff);
-    c.x = 0; c.y = g_8a1e20; c.z = g_8adcac;
-    sp[7].Set_41aa80(g_8a2290, c, 7, 7, 0xff);
-    c.x = 0; c.y = g_8a1e20; c.z = g_8a227c;
-    sp[8].Set_41aa80(g_8a2290, c, 8, 8, 0xff);
-    c.x = 0; c.y = g_8a1e20; c.z = g_8a2290;
-    sp[9].Set_41aa80(g_8a2290, c, 9, 9, 0xff);
-    c.x = 0; c.y = 1.0f; c.z = g_8adaf4;
-    sp[10].Set_41aa80(g_8a2290, c, 10, 10, 0xff);
-    c.x = 0; c.y = 1.0f; c.z = g_8a3424;
-    sp[11].Set_41aa80(g_8a2290, c, 0xb, 0xb, 0xff);
-    c.x = 0; c.y = 1.0f; c.z = g_8a35e4;
-    sp[12].Set_41aa80(g_8a2290, c, 0xc, 0xc, 0xff);
-    c.x = 0; c.y = 1.0f; c.z = g_8adcac;
-    sp[13].Set_41aa80(g_8a2290, c, 0xd, 0xd, 0xff);
-    c.x = 0; c.y = 1.0f; c.z = g_8a227c;
-    sp[14].Set_41aa80(g_8a2290, c, 0xe, 0xe, 0xff);
-    c.x = 0; c.y = 1.0f; c.z = g_8a2290;
-    sp[15].Set_41aa80(g_8a2290, c, 0xf, 0xf, 0xff);
-    c.x = 0; c.y = g_8a2000; c.z = g_8adaf4;
-    sp[16].Set_41aa80(g_8a2290, c, 0x10, 0x10, 0xff);
-    c.x = 0; c.y = g_8a2000; c.z = g_8a3424;
-    sp[17].Set_41aa80(g_8a2290, c, 0x11, 0x11, 0xff);
-    c.x = 0; c.y = g_8a2000; c.z = g_8a35e4;
-    sp[18].Set_41aa80(g_8a2290, c, 0x12, 0x12, 0xff);
-    c.x = 0; c.y = g_8a2000; c.z = g_8adcac;
-    sp[19].Set_41aa80(g_8a2290, c, 0x13, 0x13, 0xff);
-    c.x = 0; c.y = g_8a2000; c.z = g_8a227c;
-    sp[20].Set_41aa80(g_8a2290, c, 0x14, 0x14, 0xff);
-    c.x = 0; c.y = g_8a2000; c.z = g_8a2290;
-    sp[21].Set_41aa80(g_8a2290, c, 0x15, 0x15, 0xff);
-    c.x = 0; c.y = g_8a22e0; c.z = g_8bb824;
-    gColModel_ca6c40.m_boundSphere.Set(g_8bb820, c);
-    mx.x = g_8a2290; mx.y = g_8a35e4; mx.z = g_8bb81c;
-    mn.x = g_8a2280; mn.y = g_8bb818; mn.z = 0;
+    c.x = 0; c.y = -0.06f; c.z = 1.2f;
+    sp[0].Set_41aa80(0.4f, c, 0, 0, 0xff);
+    c.x = 0; c.y = -0.06f; c.z = 1.7f;
+    sp[1].Set_41aa80(0.4f, c, 1, 1, 0xff);
+    c.x = 0; c.y = -0.06f; c.z = 2.2f;
+    sp[2].Set_41aa80(0.4f, c, 2, 2, 0xff);
+    c.x = 0; c.y = -0.06f; c.z = 2.5f;
+    sp[3].Set_41aa80(0.4f, c, 3, 3, 0xff);
+    c.x = 0; c.y = 0.5f; c.z = 2.9f;
+    sp[4].Set_41aa80(0.4f, c, 4, 4, 0xff);
+    c.x = 0; c.y = 0.5f; c.z = 2.4f;
+    sp[5].Set_41aa80(0.4f, c, 5, 5, 0xff);
+    c.x = 0; c.y = 0.5f; c.z = 1.9f;
+    sp[6].Set_41aa80(0.4f, c, 6, 6, 0xff);
+    c.x = 0; c.y = 0.5f; c.z = 1.4f;
+    sp[7].Set_41aa80(0.4f, c, 7, 7, 0xff);
+    c.x = 0; c.y = 0.5f; c.z = 0.9f;
+    sp[8].Set_41aa80(0.4f, c, 8, 8, 0xff);
+    c.x = 0; c.y = 0.5f; c.z = 0.4f;
+    sp[9].Set_41aa80(0.4f, c, 9, 9, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = 2.9f;
+    sp[10].Set_41aa80(0.4f, c, 10, 10, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = 2.4f;
+    sp[11].Set_41aa80(0.4f, c, 0xb, 0xb, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = 1.9f;
+    sp[12].Set_41aa80(0.4f, c, 0xc, 0xc, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = 1.4f;
+    sp[13].Set_41aa80(0.4f, c, 0xd, 0xd, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = 0.9f;
+    sp[14].Set_41aa80(0.4f, c, 0xe, 0xe, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = 0.4f;
+    sp[15].Set_41aa80(0.4f, c, 0xf, 0xf, 0xff);
+    c.x = 0; c.y = 1.5f; c.z = 2.9f;
+    sp[16].Set_41aa80(0.4f, c, 0x10, 0x10, 0xff);
+    c.x = 0; c.y = 1.5f; c.z = 2.4f;
+    sp[17].Set_41aa80(0.4f, c, 0x11, 0x11, 0xff);
+    c.x = 0; c.y = 1.5f; c.z = 1.9f;
+    sp[18].Set_41aa80(0.4f, c, 0x12, 0x12, 0xff);
+    c.x = 0; c.y = 1.5f; c.z = 1.4f;
+    sp[19].Set_41aa80(0.4f, c, 0x13, 0x13, 0xff);
+    c.x = 0; c.y = 1.5f; c.z = 0.9f;
+    sp[20].Set_41aa80(0.4f, c, 0x14, 0x14, 0xff);
+    c.x = 0; c.y = 1.5f; c.z = 0.4f;
+    sp[21].Set_41aa80(0.4f, c, 0x15, 0x15, 0xff);
+    c.x = 0; c.y = 0.75f; c.z = 1.65f;
+    gColModel_ca6c40.m_boundSphere.Set(2.02f, c);
+    mx.x = 0.4f; mx.y = 1.9f; mx.z = 3.3f;
+    mn.x = -0.4f; mn.y = -0.46f; mn.z = 0;
     gColModel_ca6c40.SetBox(&mn, &mx);
     gColModel_ca6c40.m_colSlot = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6c70.AllocateData(7, 0, 0, 0, 0, 0);
     sp = gColModel_ca6c70.m_pColData->m_pSpheres;
-    c.x = 0; c.y = g_8a1fc8; c.z = g_8bb814;
-    sp[0].Set_41aa80(g_8a2b70, c, 0, 0, 0xff);
-    c.x = 0; c.y = g_8a1fc8; c.z = gConst_8a30e0_d;
-    sp[1].Set_41aa80(g_8a2b70, c, 1, 1, 0xff);
-    c.x = 0; c.y = g_8a1fc8; c.z = g_8a2524;
-    sp[2].Set_41aa80(g_8a2b70, c, 2, 2, 0xff);
-    c.x = 0; c.y = g_8a1e10; c.z = g_8a2318;
-    sp[3].Set_41aa80(g_8a2b70, c, 3, 3, 0xff);
-    c.x = 0; c.y = 0; c.z = g_8a1e20;
-    sp[4].Set_41aa80(g_8a2b70, c, 4, 4, 0xff);
-    c.x = 0; c.y = 0; c.z = g_8bb5b8;
-    sp[5].Set_41aa80(g_8a2b70, c, 5, 5, 0xff);
-    c.x = 0; c.y = 0; c.z = g_8a2230;
-    sp[6].Set_41aa80(g_8a2b70, c, 6, 6, 0xff);
-    c.x = 0; c.y = g_8a1e10; c.z = g_8a1f90;
-    gColModel_ca6c70.m_boundSphere.Set(g_8a2000, c);
-    mx.x = g_8a2b70; mx.y = g_8a906c; mx.z = g_8a3154;
-    mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8addf0;
+    c.x = 0; c.y = 0.6f; c.z = 1.75f;
+    sp[0].Set_41aa80(0.35f, c, 0, 0, 0xff);
+    c.x = 0; c.y = 0.6f; c.z = 1.3f;
+    sp[1].Set_41aa80(0.35f, c, 1, 1, 0xff);
+    c.x = 0; c.y = 0.6f; c.z = 0.85f;
+    sp[2].Set_41aa80(0.35f, c, 2, 2, 0xff);
+    c.x = 0; c.y = 0.3f; c.z = 0.65f;
+    sp[3].Set_41aa80(0.35f, c, 3, 3, 0xff);
+    c.x = 0; c.y = 0; c.z = 0.5f;
+    sp[4].Set_41aa80(0.35f, c, 4, 4, 0xff);
+    c.x = 0; c.y = 0; c.z = 0.1f;
+    sp[5].Set_41aa80(0.35f, c, 5, 5, 0xff);
+    c.x = 0; c.y = 0; c.z = -0.3f;
+    sp[6].Set_41aa80(0.35f, c, 6, 6, 0xff);
+    c.x = 0; c.y = 0.3f; c.z = 0.7f;
+    gColModel_ca6c70.m_boundSphere.Set(1.5f, c);
+    mx.x = 0.35f; mx.y = 0.95f; mx.z = 2.1f;
+    mn.x = -0.35f; mn.y = -0.35f; mn.z = -0.65f;
     gColModel_ca6c70.SetBox(&mn, &mx);
     gColModel_ca6c70.m_colSlot = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6ca0.AllocateData(6, 0, 0, 0, 0, 0);
     sp = gColModel_ca6ca0.m_pColData->m_pSpheres;
-    c.x = 0; c.y = g_8b3390; c.z = d6c_8a2400;
-    sp[0].Set_41aa80(g_8a1e10, c, 0, 0, 0xff);
-    c.x = 0; c.y = g_8b3390; c.z = g_8a23c4;
-    sp[1].Set_41aa80(g_8a1e10, c, 1, 1, 0xff);
-    c.x = 0; c.y = g_8b3390; c.z = g_8a1fc8;
-    sp[2].Set_41aa80(g_8a1e10, c, 2, 2, 0xff);
-    c.x = 0; c.y = g_8a1f90; c.z = g_8a1fc8;
-    sp[3].Set_41aa80(g_8a1e10, c, 3, 3, 0xff);
-    c.x = 0; c.y = g_8a2b70; c.z = g_8a1fc8;
-    sp[4].Set_41aa80(g_8a1e10, c, 4, 4, 0xff);
-    c.x = 0; c.y = 0; c.z = g_8a1fc8;
-    sp[5].Set_41aa80(g_8a1e10, c, 5, 5, 0xff);
-    c.x = 0; c.y = g_8a1e20; c.z = g_8bb5b8;
-    gColModel_ca6ca0.m_boundSphere.Set(g_8bb810, c);
-    mx.x = g_8a2b70; mx.y = gConst_8a30e0_d; mx.z = g_8a2524;
-    mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8bb5d0;
+    c.x = 0; c.y = 1.1f; c.z = -0.2f;
+    sp[0].Set_41aa80(0.3f, c, 0, 0, 0xff);
+    c.x = 0; c.y = 1.1f; c.z = 0.2f;
+    sp[1].Set_41aa80(0.3f, c, 1, 1, 0xff);
+    c.x = 0; c.y = 1.1f; c.z = 0.6f;
+    sp[2].Set_41aa80(0.3f, c, 2, 2, 0xff);
+    c.x = 0; c.y = 0.7f; c.z = 0.6f;
+    sp[3].Set_41aa80(0.3f, c, 3, 3, 0xff);
+    c.x = 0; c.y = 0.35f; c.z = 0.6f;
+    sp[4].Set_41aa80(0.3f, c, 4, 4, 0xff);
+    c.x = 0; c.y = 0; c.z = 0.6f;
+    sp[5].Set_41aa80(0.3f, c, 5, 5, 0xff);
+    c.x = 0; c.y = 0.5f; c.z = 0.1f;
+    gColModel_ca6ca0.m_boundSphere.Set(1.15f, c);
+    mx.x = 0.35f; mx.y = 1.3f; mx.z = 0.85f;
+    mn.x = -0.35f; mn.y = -0.35f; mn.z = -0.6f;
     gColModel_ca6ca0.SetBox(&mn, &mx);
     gColModel_ca6ca0.m_colSlot = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6cd0.AllocateData(0x10, 0, 0, 0, 0, 0);
     sp = gColModel_ca6cd0.m_pColData->m_pSpheres;
-    c.x = 0; c.y = g_8a22c0; c.z = g_8a1e20;
-    sp[0].Set_41aa80(g_8a1e10, c, 0, 0, 0xff);
-    c.x = 0; c.y = g_8a22c0; c.z = g_8a1e10;
-    sp[1].Set_41aa80(g_8a1e10, c, 1, 1, 0xff);
-    c.x = 0; c.y = g_8a22c0; c.z = g_8bb5b8;
-    sp[2].Set_41aa80(g_8a1e10, c, 2, 2, 0xff);
-    c.x = 0; c.y = g_8a22c0; c.z = g_8bb5cc;
-    sp[3].Set_41aa80(g_8a1e10, c, 3, 3, 0xff);
-    c.x = 0; c.y = g_8a2230; c.z = g_8a1e20;
-    sp[4].Set_41aa80(g_8a1e10, c, 4, 4, 0xff);
-    c.x = 0; c.y = g_8a2230; c.z = g_8a1e10;
-    sp[5].Set_41aa80(g_8a1e10, c, 5, 5, 0xff);
-    c.x = 0; c.y = g_8a2230; c.z = g_8bb5b8;
-    sp[6].Set_41aa80(g_8a1e10, c, 6, 6, 0xff);
-    c.x = 0; c.y = g_8a2230; c.z = g_8bb5cc;
-    sp[7].Set_41aa80(g_8a1e10, c, 7, 7, 0xff);
-    c.x = 0; c.y = g_8bb5cc; c.z = g_8a1e20;
-    sp[8].Set_41aa80(g_8a1e10, c, 8, 8, 0xff);
-    c.x = 0; c.y = g_8bb5cc; c.z = g_8a1e10;
-    sp[9].Set_41aa80(g_8a1e10, c, 9, 9, 0xff);
-    c.x = 0; c.y = g_8bb5cc; c.z = g_8bb5b8;
-    sp[10].Set_41aa80(g_8a1e10, c, 10, 10, 0xff);
-    c.x = 0; c.y = g_8bb5cc; c.z = g_8bb5cc;
-    sp[11].Set_41aa80(g_8a1e10, c, 0xb, 0xb, 0xff);
-    c.x = 0; c.y = g_8bb5b8; c.z = g_8a1e20;
-    sp[12].Set_41aa80(g_8a1e10, c, 0xc, 0xc, 0xff);
-    c.x = 0; c.y = g_8bb5b8; c.z = g_8a1e10;
-    sp[13].Set_41aa80(g_8a1e10, c, 0xd, 0xd, 0xff);
-    c.x = 0; c.y = g_8bb5b8; c.z = g_8bb5b8;
-    sp[14].Set_41aa80(g_8a1e10, c, 0xe, 0xe, 0xff);
-    c.x = 0; c.y = g_8bb5b8; c.z = g_8bb5cc;
-    sp[15].Set_41aa80(g_8a1e10, c, 0xf, 0xf, 0xff);
-    c.x = 0; c.y = d6c_8a2400; c.z = g_8a23c4;
-    gColModel_ca6cd0.m_boundSphere.Set(g_8a227c, c);
-    mx.x = g_8a1e10; mx.y = g_8a2290; mx.z = g_8a38d4;
-    mn.x = g_8a2230; mn.y = gFlt_8a2440; mn.z = g_8a2280;
+    c.x = 0; c.y = -0.5f; c.z = 0.5f;
+    sp[0].Set_41aa80(0.3f, c, 0, 0, 0xff);
+    c.x = 0; c.y = -0.5f; c.z = 0.3f;
+    sp[1].Set_41aa80(0.3f, c, 1, 1, 0xff);
+    c.x = 0; c.y = -0.5f; c.z = 0.1f;
+    sp[2].Set_41aa80(0.3f, c, 2, 2, 0xff);
+    c.x = 0; c.y = -0.5f; c.z = -0.1f;
+    sp[3].Set_41aa80(0.3f, c, 3, 3, 0xff);
+    c.x = 0; c.y = -0.3f; c.z = 0.5f;
+    sp[4].Set_41aa80(0.3f, c, 4, 4, 0xff);
+    c.x = 0; c.y = -0.3f; c.z = 0.3f;
+    sp[5].Set_41aa80(0.3f, c, 5, 5, 0xff);
+    c.x = 0; c.y = -0.3f; c.z = 0.1f;
+    sp[6].Set_41aa80(0.3f, c, 6, 6, 0xff);
+    c.x = 0; c.y = -0.3f; c.z = -0.1f;
+    sp[7].Set_41aa80(0.3f, c, 7, 7, 0xff);
+    c.x = 0; c.y = -0.1f; c.z = 0.5f;
+    sp[8].Set_41aa80(0.3f, c, 8, 8, 0xff);
+    c.x = 0; c.y = -0.1f; c.z = 0.3f;
+    sp[9].Set_41aa80(0.3f, c, 9, 9, 0xff);
+    c.x = 0; c.y = -0.1f; c.z = 0.1f;
+    sp[10].Set_41aa80(0.3f, c, 10, 10, 0xff);
+    c.x = 0; c.y = -0.1f; c.z = -0.1f;
+    sp[11].Set_41aa80(0.3f, c, 0xb, 0xb, 0xff);
+    c.x = 0; c.y = 0.1f; c.z = 0.5f;
+    sp[12].Set_41aa80(0.3f, c, 0xc, 0xc, 0xff);
+    c.x = 0; c.y = 0.1f; c.z = 0.3f;
+    sp[13].Set_41aa80(0.3f, c, 0xd, 0xd, 0xff);
+    c.x = 0; c.y = 0.1f; c.z = 0.1f;
+    sp[14].Set_41aa80(0.3f, c, 0xe, 0xe, 0xff);
+    c.x = 0; c.y = 0.1f; c.z = -0.1f;
+    sp[15].Set_41aa80(0.3f, c, 0xf, 0xf, 0xff);
+    c.x = 0; c.y = -0.2f; c.z = 0.2f;
+    gColModel_ca6cd0.m_boundSphere.Set(0.9f, c);
+    mx.x = 0.3f; mx.y = 0.4f; mx.z = 0.8f;
+    mn.x = -0.3f; mn.y = -0.8f; mn.z = -0.4f;
     gColModel_ca6cd0.SetBox(&mn, &mx);
     gColModel_ca6cd0.m_colSlot = 0; // the slot byte (+0x28): a byte store
     return 1;
@@ -536,7 +494,6 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
 // names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
 extern unsigned char g_95e598;                                                          // 0x95e598 (flag, 1 = the factory at 0xb12de0 is usable)
 extern CBaseModelInfo* g_b12de0;                                                        // 0xb12de0 the jetpack's model info (model 0x172), CreateInstance (slot 11) makes the object stored at +0x40
-extern float g_8a24b8;                                                                  // 0x8a24b8
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 extern CVector g_9456e8;                                                                // 0x9456e8 an axis
 void RequestModel_408b00(int id, int flags);                                            // 0x408b00
@@ -557,7 +514,7 @@ bool CTaskSimpleJetPack::ProcessAnims(CPed* ped) {
         if (ped->IsPlayer())
             ((CPlayerPed*)ped)->Func_627780();
     } else {
-        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a24b8);
+        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
         ped->SetMoveState(1);
     }
     return true;
@@ -573,8 +530,8 @@ void CTaskSimpleJetPack::Func_6a6fd0(CPed* ped) {
     for (int i = 0; i < 2; i++) {
         CAnimBlendFrameData* a = ped->m_apBones[i ? 8 : 7];
         void* frame = a->frame;
-        RwFrameRotate_81ffd0(frame, &g_9456f4, (this->m_LegSwingFwd * g_8a2b68) / g_8a1fa8, 2);
-        RwFrameRotate_81ffd0(frame, &g_9456e8, ((this->field_1c) * g_8a2b68) / g_8a1fa8, 2);
+        RwFrameRotate_81ffd0(frame, &g_9456f4, (this->m_LegSwingFwd * 180.0) / 3.1415927410125732, 2);
+        RwFrameRotate_81ffd0(frame, &g_9456e8, ((this->field_1c) * 180.0) / 3.1415927410125732, 2);
     }
     ped->field_470 |= 0x4000;
 }
@@ -615,7 +572,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
         g_ca6d0c |= 1;
         gJetballPos_ca6d00.x = 0.0f;
         gJetballPos_ca6d00.y = 0.0f;
-        gJetballPos_ca6d00.z = d6c_8b58a4;
+        gJetballPos_ca6d00.z = -0.15f;
     }
     if (this->m_ThrusterFX != 0) {
         (this->m_ThrusterFX)->Func_4b1c70((RwMatrix*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball1")));
@@ -629,13 +586,13 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
     float* lean = &this->m_FxKeyTime;
     if ((float)c <= *lean) {
         if ((float)c < *lean) {
-            float f = *lean - (float)g_8a1d10;
+            float f = *lean - (float)0.10000000149011612;
             *lean = f;
             if (f < 0.0f)
                 *lean = 0.0f;
         }
     } else {
-        float f = *lean + (float)g_8a1d10;
+        float f = *lean + (float)0.10000000149011612;
         *lean = f;
         if (1.0f < f)
             *lean = 1.0f;
@@ -668,7 +625,6 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 extern float g_bfc598;                                                            // 0xbfc598 the camera heading
-extern float g_8a2240;                                                            // 0x8a2240
 unsigned int DraftCall_00853e0c();                                                // 0x853e0c
 // 0x6a7350
 CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
@@ -682,7 +638,7 @@ CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
         }
         if (taskId == 0xcb) {
             ped->m_nPedFlags |= 1;
-            return new CTaskSimpleStandStill(5000, false, false, g_8a251c);
+            return new CTaskSimpleStandStill(5000, false, false, 8.0f);
         }
         if (taskId == 0xd0) {
             ped->m_intelligence->m_pedStuckChecker.count = 0;
@@ -695,7 +651,7 @@ CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
         return 0;
     CMatrix* in = ped->m_matrix;
     ped->m_nPedFlags |= 1;
-    float k = (float)g_8a1dd0;
+    float k = (float)0.5;
     float* from = in == 0 ? &ped->m_placement.x : &in->pos.x;
     float v[3];
     v[0] = from[0] - in->up.x * k;
@@ -712,7 +668,7 @@ CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
         v[1] += in->right.y * k;
         v[2] += d2;
     }
-    return new CTaskComplexFleePoint((CVector*)v, false, g_8a2240, 10000);
+    return new CTaskComplexFleePoint((CVector*)v, false, 5.0f, 10000);
 }
 
 // 0x6a7830
@@ -818,7 +774,6 @@ bool CTaskSimpleFall::ProcessPed(CPed* p) {
 }
 
 extern float gTimeStep;  // 0xc0fd50 time step
-extern double g_8a2448;  // 0x8a2448 pi / 2
 extern float g_948e38;   // 0x948e38 -0.05f
 
 static inline float LerpF_6ac2f0(float lo, float hi, float t) { return lo + (hi - lo) * t; } // name from behaviour
@@ -858,7 +813,7 @@ bool CTaskSimpleJetPack::ProcessPed(CPed* p) {
                 t->m_ThrustStrafe = 3.0f;
             else if (t->m_ThrustStrafe < -3.0f)
                 t->m_ThrustStrafe = -3.0f;
-            float arg = (float)(gTimeMs * g_8a2448 / 1000.0);
+            float arg = (float)(gTimeMs * 1.5707963705062866 / 1000.0);
             float s = sinf(arg);
             float r = (float)(rand() / 32767.0);
             float v = LerpF_6ac2f0(0.0f, 1.0f, r);
@@ -897,7 +852,6 @@ CEntity* Func_624b60(CPed* ped);                                                
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 extern CColPoint g_ca66c0_6a8[];                                                                                       // 0xca66c0 col points
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
-extern float g_8a2444;                                                                                              // 0x8a2444 1000
 void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
 void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t);                                                // 0x6a3770 (unit_6a35d0.cpp)
 CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1);                                                          // 0x6a3de0 CTaskSimpleFall's anim finish callback
@@ -971,7 +925,7 @@ bool CTaskSimpleGetUp::Func_6a8370(CPed* p) {
         } else {
             if (!(*(short*)&(CPad::GetPad(0))->field_10e))
                 return false;
-            dmg = g_8a2444;
+            dmg = 1000.0f;
         }
         CDamageCalc calc(veh, dmg, 0x32, 3, false);
         CEventDamage ev(veh, gTimeMs, 0x32, 3, 0, false, (bool)((ped->m_nPedFlags >> 8) & 1));
@@ -986,9 +940,9 @@ getup:
     ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
     CAnimBlendAssociation* a;
     if (FirstAssocWithFlag(ped->m_rwObject, 0x800))
-        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x73, g_8a2444);
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x73, 1000.0f);
     else
-        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x70, g_8a2444);
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x70, 1000.0f);
     field_c = a;
     a->SetFinishCallback((AnimCallback)Func_6a3770, this);
     ped->SetPedState(1);
@@ -1015,18 +969,18 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
     if (a) {
         a->SetCurrentTime(0.0f);
         a->blendAmount = 0.0f;
-        a->blendDelta = g_8a251c;
+        a->blendDelta = 8.0f;
         a->flags |= 5;
         a->flags &= 0xfff7;
         a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
         return;
     }
-    CAnimBlendAssociation* b = CAnimManager::BlendAnimation(((void*)clump), m_nAnimGroup, m_nAnimId, g_8a251c);
+    CAnimBlendAssociation* b = CAnimManager::BlendAnimation(((void*)clump), m_nAnimGroup, m_nAnimId, 8.0f);
     m_pAnim = b;
     b->flags |= 4;
     b->flags &= 0xfff7;
     b->SetFinishCallback((AnimCallback)Func_6a3de0, this);
-    if (m_nAnimId == 0x6a) b->SetCurrentTime(g_8a2290);
+    if (m_nAnimId == 0x6a) b->SetCurrentTime(0.4f);
 }
 
 // 0x6a87f0
@@ -1061,7 +1015,7 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
             if (m_bUsingFallGlide) {
                 if (air->m_pAnim) {
                     air->m_pAnim->flags |= 4;
-                    air->m_pAnim->blendDelta = g_8a3ed4;
+                    air->m_pAnim->blendDelta = -8.0f;
                     air->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                     ((CTaskSimpleInAir*)m_pSubTask)->m_pAnim = 0;
                 }
@@ -1077,9 +1031,9 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
                 ped->m_audio.Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
                 CPlayerPedData* pd = ped->m_playerData;
                 if (pd) {
-                    float v = g_8a24f0;
+                    float v = 60.0f;
                     if ((pd->m_pPedClothesDesc)->Func_5bb690())
-                        v = g_8ae620;
+                        v = 75.0f;
                     CVector zero;
                     zero.x = 0.0f;
                     zero.y = 0.0f;
@@ -1096,7 +1050,7 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
                 CAnimBlendAssociation* anim = ((CTaskSimpleInAir*)m_pSubTask)->m_pAnim;
                 if (anim && anim->animId == 9)
                     t = new CTaskSimpleLand(10);
-                else if (g_8a2000 < ped->m_playerData->m_fMoveBlendRatio && pad && (0.0f != (float)pad->Func_550650() || 0.0f != (float)pad->Func_550700()))
+                else if (1.5f < ped->m_playerData->m_fMoveBlendRatio && pad && (0.0f != (float)pad->Func_550650() || 0.0f != (float)pad->Func_550700()))
                     t = new CTaskSimpleLand(0x77);
                 else
                     t = new CTaskSimpleLand(0x7a);
@@ -1104,9 +1058,9 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
             ped->m_audio.Func_4ed9e0(0x3a, 0.0f, 1.0f, 0, 0, 0, 0);
             CPlayerPedData* pd = ped->m_playerData;
             if (pd) {
-                float v = g_8a4850;
+                float v = 55.0f;
                 if ((pd->m_pPedClothesDesc)->Func_5bb690())
-                    v = g_8a1ff0;
+                    v = 70.0f;
                 CVector zero;
                 zero.x = 0.0f;
                 zero.y = 0.0f;
@@ -1161,7 +1115,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
         return true;
     }
     if (!m_pAnim && !(m_nFlags & 2)) {
-        m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, m_nAnimId, g_8a24c8);
+        m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, m_nAnimId, 100.0f);
         m_pAnim->SetFinishCallback((AnimCallback)Func_6a4720, this);
     }
     if (m_nFlags & 4) {
@@ -1180,7 +1134,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
         if (ped->IsPlayer()) {
             CPad* pad = ped->GetPad();
             if (ped->m_nMoveState == 7 && pad->GetSprint())
-                m_pAnim->speed = g_8a1f38;
+                m_pAnim->speed = 2.0f;
             if (m_nAnimId != 10)
                 m_pAnim->speed = GetStatModifier(2) * m_pAnim->speed;
         }
@@ -1191,7 +1145,6 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
     return false;
 }
 
-extern double g_8bb8a8;                                               // 0x8bb8a8
 extern CSurfaceInfos gSurfaceInfos;                                   // 0xc0c750
 bool Func_444bb0(CPed* ped, CVector dir, float f); // 0x444bb0
 void Func_6a5740();                                                   // 0x6a5740 the anim callback (address only)
@@ -1209,29 +1162,29 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
     if (!gSurfaceInfos.Func_576f10(((char)p->m_nContactSurface))) {
         if (p->IsPlayer()) {
             CMatrixLink* v = p->m_matrix;
-            ok = Func_444bb0(p, v->up, g_8a2240) != 0;
+            ok = Func_444bb0(p, v->up, 5.0f) != 0;
         }
     } else {
         CMatrixLink* v = p->m_matrix;
         float dot = v->up.z * p->field_578.z + v->up.x * p->field_578.x + v->up.y * p->field_578.y;
-        ok = !(dot < g_8a1d68);
+        ok = !(dot < 0.0f);
     }
     if (!ok) {
         p->m_member50c.m_flags |= 8;
         return false;
     }
     CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 2);
-    if (!a || a->blendAmount < g_8a1e10)
+    if (!a || a->blendAmount < 0.3f)
         a = GetAssociation(p->m_rwObject, 1);
-    if (!a || a->blendAmount < g_8a1e10)
+    if (!a || a->blendAmount < 0.3f)
         a = GetAssociation(p->m_rwObject, 0);
     int id = 0x74;
-    if (a && a->blendAmount > g_8a1e10) {
-        float f = a->currentTime / a->hier->totalTime + (float)g_8bb8a8;
-        if (1.0f < f) f = f - (float)g_8a1dc0;
-        if (g_8a1e20 <= f) id = 0x75;
+    if (a && a->blendAmount > 0.3f) {
+        float f = a->currentTime / a->hier->totalTime + (float)0.367000013589859;
+        if (1.0f < f) f = f - (float)1.0;
+        if (0.5f <= f) id = 0x75;
     }
-    m_pAnim = CAnimManager::BlendAnimation(p->m_rwObject, 0, id, g_8a251c);
+    m_pAnim = CAnimManager::BlendAnimation(p->m_rwObject, 0, id, 8.0f);
     if (p->m_playerData != 0)
         m_pAnim->speed = GetStatModifier(2);
     m_pAnim->SetFinishCallback((AnimCallback)Func_6a5740, this);
@@ -1288,7 +1241,6 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
 
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
-extern float g_8a1f5c; // 0x8a1f5c
 
 // 0x6a99f0
 void CTaskSimpleClimb::StartAnim(CPed* ped) {
@@ -1298,12 +1250,12 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
     switch (m_HeightForAnim) {
         case 1:
             if (this->m_Anim == 0) {
-                anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x80, g_8a251c);
+                anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x80, 8.0f);
                 m_HeightForPos = 1;
                 this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             } else {
                 (this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-                anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x81, g_8a24b8);
+                anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x81, 4.0f);
                 m_HeightForPos = 1;
                 this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             }
@@ -1313,13 +1265,13 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
             if (m_HeightForPos == 0) {
                 this->m_HeightForAnim = 0x3;
                 this->m_HeightForPos = 0x3;
-                this->m_Anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x83, g_8a24b8);
+                this->m_Anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x83, 4.0f);
                 this->m_Anim->flags &= 0xfffe;
                 this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             } else {
                 if (this->m_Anim != 0)
                     (this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-                this->m_Anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x82, g_8a2444);
+                this->m_Anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x82, 1000.0f);
                 m_HeightForPos = 2;
                 this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 0;
             }
@@ -1327,20 +1279,20 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
         case 3:
             if (this->m_Anim != 0)
                 (this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x83, g_8a2444);
+            anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x83, 1000.0f);
             this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 1;
             this->m_Anim = anim;
             break;
         case 4:
         case 6:
-            CAnimManager::BlendAnimation(((void*)clump), p->m_animGroup, 3, g_8a2444); // ped+0x4d4 = anim group
+            CAnimManager::BlendAnimation(((void*)clump), p->m_animGroup, 3, 1000.0f); // ped+0x4d4 = anim group
             (p)->SetMoveState(1);
             ped->Vfunc23();
             if (p->m_playerData != 0)
                 p->m_playerData->m_fMoveBlendRatio = 0.0f;
             if (this->m_Anim != 0)
                 (this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            anim = CAnimManager::BlendAnimation(((void*)clump), 0, m_HeightForAnim == 6 ? 0x86 : 0x84, g_8a2444);
+            anim = CAnimManager::BlendAnimation(((void*)clump), 0, m_HeightForAnim == 6 ? 0x86 : 0x84, 1000.0f);
             this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 1;
             this->m_Anim = anim;
             break;
@@ -1349,8 +1301,8 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
                 (this->m_Anim)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             anim = CAnimManager::BlendAnimation(((void*)clump), 0, 0x85,
                                (this->m_Anim == 0 || this->m_Anim->animId != 0x83)
-                                   ? g_8a2444
-                                   : g_8a1f5c);
+                                   ? 1000.0f
+                                   : 16.0f);
             this->m_HasToChangeAnimation = 0; this->m_HasToChangePosition = 1;
             this->m_Anim = anim;
             break;
@@ -1507,13 +1459,12 @@ CColModel gColModel_ca6ca0; // 0xca6ca0
 // 0x89ddf0 target: ??__FgColModel_ca6cd0@@YAXXZ
 CColModel gColModel_ca6cd0; // 0xca6cd0
 
-extern float g_8a2590; // 0x8a2590 (stored as raw bits)
 
 // 0x6a5290
 bool CTaskSimpleJump::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unused0) {
     if (this->m_pAnim != 0) {
         this->m_pAnim->flags |= 4;
-        this->m_pAnim->blendDelta = g_8a2590;
+        this->m_pAnim->blendDelta = -4.0f;
     }
     return param_3 == 2;
 }
@@ -1635,18 +1586,18 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
     CColData* tbl = rec->m_pColModel->m_pColData;
     CMatrix* s = p->m_matrix;
     float* v = s ? &s->pos.x : &p->m_placement.x;
-    float sx = (float)(s->up.x * g_8a23f8);
-    float sy = (float)(s->up.y * g_8a23f8);
-    float sz = (float)(s->up.z * g_8a23f8);
+    float sx = (float)(s->up.x * 0.25);
+    float sy = (float)(s->up.y * 0.25);
+    float sz = (float)(s->up.z * 0.25);
     CVector sphere = {v[0] + sx, v[1] + sy, v[2] + sz};
-    field_22 = TestSphereAgainstWorld(sphere, g_8a1f3c, 0, true, true, false, true, false, false) != 0;
+    field_22 = TestSphereAgainstWorld(sphere, 0.25f, 0, true, true, false, true, false, false) != 0;
     CVector vec = {sx, sy, sz};
-    CVector tb = {0.0f, 0.0f, g_8a22e0};
+    CVector tb = {0.0f, 0.0f, 0.75f};
     tb = *MultiplyMatrixWithVector(&vec, s, &tb);
     ((CPlaceable*)p)->SetPosnV(&tb);
     short n = (short)tbl->m_nNumSpheres;
     for (int i = 0; i < n; i++)
-        tbl->m_pSpheres[i].m_radius = g_8a1e10;
+        tbl->m_pSpheres[i].m_radius = 0.3f;
     if (p->TestCollision(0)) field_21 = 1;
     if (s) {
         (&s->pos.x)[0] = v[0];
@@ -1658,7 +1609,7 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
         (&p->m_placement.x)[2] = v[2];
     }
     for (int i = 0; i < n; i++)
-        tbl->m_pSpheres[i].m_radius = g_8a2b70;
+        tbl->m_pSpheres[i].m_radius = 0.35f;
 }
 
 // ---- 0x6a9c80..0x6aadd0 (draft): callees, globals. Types are guesses from the draft. ----
@@ -1687,11 +1638,14 @@ static inline int ClampSector_6abe(int v) {
     return r;
 }
 static inline int SectorOf_6abe(double v) { return (int)floorf((float)(v / 50.0 + 60.0)); }
-extern float g_948e20, g_948e24, g_948e28, g_948e2c, g_948e30; // 0x948e20 .. 0x948e38
-extern unsigned int g_948e40, g_948e44, g_948e48;                     // 0x948e40 0x948e44 0x948e48
-extern double g_8a1d30;                                               // 0x8a1d30
-extern double g_8a22d8;                                               // 0x8a22d8
-extern double g_8a30c0, g_8bb8b0;                           // 0x8a30c0 0x8bb8b0
+extern float g_948e20; // 0x948e20
+extern float g_948e24; // 0x948e24
+extern float g_948e28; // 0x948e28
+extern float g_948e2c; // 0x948e2c
+extern float g_948e30; // 0x948e30
+extern unsigned int g_948e40; // 0x948e40
+extern unsigned int g_948e44; // 0x948e44
+extern unsigned int g_948e48; // 0x948e48
 
 // Scans one sector list (list->first = {entity, next} nodes) for an entity the ped's probe model touches
 // (the probe is gColModel_ca6c40, or ca6c70 for wantC, ca6ca0 for wantA). wantC / wantA: return the first
@@ -1733,7 +1687,7 @@ CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeadi
                 CVehicle* v = (CVehicle*)e;
                 // the vehicle kind 5 only while the ped swims, 6 only when it hardly moves
                 if (wantC || wantA || (swimming && v->m_nVehicleSubType == 5) ||
-                    (v->m_nVehicleSubType == 6 && v->m_vecMoveSpeed.Magnitude() < g_8a1d10))
+                    (v->m_nVehicleSubType == 6 && v->m_vecMoveSpeed.Magnitude() < 0.10000000149011612))
                     probe = true;
             }
         }
@@ -1877,18 +1831,18 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     float fVar1 = (float)pad->Func_550650();
     float local18 = (float)pad->Func_550700();
     float speed = sqrtf(fVar1 * fVar1 + local18 * local18);
-    float fVar8 = speed / g_8a1d30;
+    float fVar8 = speed / 60.0;
     if (g_bfc063 == 0 || (ped->m_nPedFlags & 1) != 0) {
         if (ped->field_71c == 0 && (ped->m_nPedFlags & 1) == 0 && pad->GetTarget() == 0) {
-            fVar1 = fVar1 * g_8a1db0;
-            local18 = g_8a1db0 * local18;
+            fVar1 = fVar1 * 0.0078125;
+            local18 = 0.0078125 * local18;
             if (fVar1 != 0.0f) {
                 fVar1 = fVar1 * g_948e38 * g_c0fd50 + ped->m_fAimingRotation;
                 ped->m_fAimingRotation = fVar1;
-                if (fVar1 <= g_8a1fa8) {
-                    if (fVar1 < g_8a1fb8) ped->m_fAimingRotation += g_8a1fb0;
+                if (fVar1 <= 3.1415927410125732) {
+                    if (fVar1 < -3.1415927410125732) ped->m_fAimingRotation += 6.2831854820251465;
                 } else {
-                    ped->m_fAimingRotation = fVar1 - g_8a1fb0;
+                    ped->m_fAimingRotation = fVar1 - 6.2831854820251465;
                 }
             }
             float k = __CIpow();
@@ -1898,7 +1852,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
         } else {
             float a = GetRadianAngleBetweenPoints_54cae0(0, 0, -fVar1, local18);
             ped->m_fAimingRotation = LimitAngle(a - g_bfc598);
-            (this->field_14) = g_948e30 * g_8a22d8 * fVar8 * g_8bb8b0;
+            (this->field_14) = g_948e30 * -0.75 * fVar8 * 0.46875;
         }
     }
     // The asm continues with the steering and the vertical-velocity branch; not drafted further.
@@ -1917,9 +1871,9 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
     float fVar14, fVar15, fVar16;
     if (this->m_ThrustStop == 0) {
         float thrust = g_948e20;
-        if (this->m_ThrustFwd < 0) thrust = g_948e20 * g_8a1dd0;
+        if (this->m_ThrustFwd < 0) thrust = g_948e20 * 0.5;
         CMatrix* pm = ped->m_matrix;
-        float fVar1 = g_8ae520;
+        float fVar1 = 0.00800000037997961;
         float fVar16x = ped->m_mass;
         ApplyForce_6aa(ped, g_c0fd50 * fVar16x * thrust * pm->at.x * fVar1,
                        fVar16x * pm->at.y * fVar1 * thrust * g_c0fd50,
@@ -1937,9 +1891,9 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
     } else {
         float fVar16x = ped->m_mass;
         CMatrix* pm = ped->m_matrix;
-        ApplyForce_6aa(ped, g_c0fd50 * fVar16x * pm->at.x * g_8ae520,
-                       fVar16x * pm->at.y * g_8ae520 * g_c0fd50,
-                       g_c0fd50 * fVar16x * g_8ae520 * pm->at.z);
+        ApplyForce_6aa(ped, g_c0fd50 * fVar16x * pm->at.x * 0.00800000037997961,
+                       fVar16x * pm->at.y * 0.00800000037997961 * g_c0fd50,
+                       g_c0fd50 * fVar16x * 0.00800000037997961 * pm->at.z);
         fVar14 = fVar15 = fVar16 = 0.0f;
     }
     ApplyForce_6aa(ped, fVar14, fVar15, fVar16);

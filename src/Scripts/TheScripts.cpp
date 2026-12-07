@@ -937,7 +937,6 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 extern char g_abbe37_912;                                                                                        // 0xabbe37
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);                    // 0x725b30
-extern float gFloat_8a2478_92e;                                                                                  // 0x8a2478
 extern char g_bfd135_931;                                                                                        // 0xbfd135
 extern unsigned short gScriptRectIndex;                                                                          // 0xabc4cc
 extern char gFlags_941[][0x7c];                                                                                  // 0xb0c6c1 (stride 0x7c, +1 of the record at 0xb0c6c0)
@@ -1062,7 +1061,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             else
                 found = GetWaterLevelNoWaves_722bc0(x, y, 0.0f, &level, 0, 0);
             if (!found)
-                level = gFloat_8a2478_92e;
+                level = -1000.0f;
             gScriptParams[0].fParam = level;
             StoreParameters(1);
             return 0;
@@ -2475,8 +2474,6 @@ int Func_47f460(int a0) {
 
 // commands 2600-2699; written lazily: a command not written yet stops at its original case label
 extern char g_abb8eb_a2c;           // 0xabb8eb
-extern float g_8bae1c_a2e;          // 0x8bae1c
-extern float g_8bae20_a2e;          // 0x8bae20
 extern int g_8bae24_a2e;            // 0x8bae24
 bool IsSkipWaitingForScriptToFadeIn(); // 0x444340
 extern char g_cb92e8_a37;           // 0xcb92e8
@@ -2630,7 +2627,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
                 time = g_8bae24_a2e;
             else if (time == -2)
                 time = -1;
-            CTask* t = new CTaskComplexFollowNodeRoute(moveState, &target, r, g_8bae1c_a2e, g_8bae20_a2e, 1, time, 1);
+            CTask* t = new CTaskComplexFollowNodeRoute(moveState, &target, r, 3.0f, 2.0f, 1, time, 1);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -4302,8 +4299,8 @@ char CRunningScript::ProcessCommands400To499(int command) {
             tHandlingData* src = veh->m_pHandling;
             if (gScriptParams[1].iParam) {
                 veh->m_physicalFlags |= 1;
-                veh->m_mass = (float)(src->m_fMass * g_8a2220);
-                veh->m_turnMass = (float)(src->m_fTurnMass * g_8a1f28);
+                veh->m_mass = (float)(src->m_fMass * 3.0);
+                veh->m_turnMass = (float)(src->m_fTurnMass * 5.0);
                 veh->m_buoyancyConstant = src->m_fBuoyancyConstant + src->m_fBuoyancyConstant;
             } else {
                 veh->m_physicalFlags &= ~1u;
@@ -4570,10 +4567,6 @@ int Func_57d1a0(CPed* ped);                                     // 0x57d1a0 the 
 void Func_465110();                 // 0x465110 clears byte 0xababfb
 void Func_57fea0();                 // 0x57fea0
 void Func_44ab30(short a0, CVehiclePoolSlot* a1); // 0x44ab30
-extern double g_8a32a8_500; // 0x8a32a8
-extern double g_8a38c8_500; // 0x8a38c8
-extern float g_8a38d0_500;  // 0x8a38d0
-extern float g_8a250c_500;  // 0x8a250c
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -4711,7 +4704,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             pos.x = gScriptParams[0].fParam;
             pos.y = gScriptParams[1].fParam;
             pos.z = gScriptParams[2].fParam;
-            AddExplosion(0, 0, gScriptParams[3].iParam, pos, 0, 1, g_8a1dc8, 0);
+            AddExplosion(0, 0, gScriptParams[3].iParam, pos, 0, 1, -1.0f, 0);
             return 0;
         }
         case 0x216: { // vehicle (handle) 0x6d14b0 (param 1 != 0)
@@ -4780,14 +4773,14 @@ char CRunningScript::ProcessCommands500To599(int command) {
         case 0x24f: { // corona at (x, y, z) (size, texture, flare, r, g, b), id from the position
             CollectParameters(9);
             float x = gScriptParams[0].fParam, y = gScriptParams[1].fParam, z = gScriptParams[2].fParam;
-            if (z <= g_8a2528)
+            if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
             CVector pos = {x, y, z};
-            unsigned id = (unsigned)(((double)x - g_8a32a8_500) + (double)(unsigned)(((double)y - g_8a32a8_500) * g_8a38c8_500));
+            unsigned id = (unsigned)(((double)x - (-3000.0)) + (double)(unsigned)(((double)y - (-3000.0)) * 12001.0));
             RegisterCorona(id + (uintptr_t)this->ip + (uintptr_t)this, 0, (unsigned char)gScriptParams[6].iParam,
                            (unsigned char)gScriptParams[7].iParam, (unsigned char)gScriptParams[8].iParam, 0xff, &pos,
-                           gScriptParams[3].fParam, g_8a38d0_500, (unsigned char)gScriptParams[4].iParam,
-                           (unsigned char)gScriptParams[5].iParam, 1, 0, 0, 0.0f, 0, g_8a2000, 0, g_8a250c_500, 0, 0);
+                           gScriptParams[3].fParam, 450.0f, (unsigned char)gScriptParams[4].iParam,
+                           (unsigned char)gScriptParams[5].iParam, 1, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
             return 0;
         }
         case 0x1f5: { // get player char (player) -> ped handle
@@ -9118,7 +9111,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             CVector p = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[1].iParam));
-            float rad = (float)(gScriptParams[6].fParam * g_8a1fa8 / g_8a2b68);
+            float rad = (float)(gScriptParams[6].fParam * 3.1415927410125732 / 180.0);
             ped->Func_6040f0((CEntity*)veh, p, (unsigned short)gScriptParams[5].iParam, rad, gScriptParams[7].iParam);
             return 0;
         }
@@ -9167,9 +9160,9 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             float x = gScriptParams[1].fParam;
             float y = gScriptParams[2].fParam;
             float z = gScriptParams[3].fParam;
-            if (z <= g_8a2528)
+            if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
-            Func_45f0a0(x, y, z, (float)(gScriptParams[4].fParam * g_8a1fa8 / g_8a2b68), (short)gScriptParams[5].iParam);
+            Func_45f0a0(x, y, z, (float)(gScriptParams[4].fParam * 3.1415927410125732 / 180.0), (short)gScriptParams[5].iParam);
             return 0;
         }
         case 0x477: { // vehicle (handle) +0x3bb = param 1, +0x3bc = now + param 2
@@ -9228,7 +9221,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
                     CVector pos;
                     CVector* q = pk->GetPosn(&pos);
                     CVector d = {q->x - x, q->y - y, q->z - z};
-                    if (d.Magnitude() <= g_8a1e20)
+                    if (d.Magnitude() <= 0.5f)
                         found = true;
                 }
             }
@@ -9245,7 +9238,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
                 r = 1;
             if (veh->m_nVehicleType == 0 && (unsigned)((CAutomobile*)veh)->m_damageManager.GetEngineStatus() >= 0xe1)
                 r = 1;
-            if (veh->m_fHealth <= g_8a3940)
+            if (veh->m_fHealth <= 250.0)
                 r = 1;
             UpdateCompareFlag(r);
             return 0;
@@ -9693,7 +9686,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         case 0x4f4: { // ped (param 0) 0x6040f0 (object param 1, position params 2-4, param 5 as short, param 6 degrees to radians, param 7)
             CollectParameters(8);
             CVector p = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
-            float rad = (float)(gScriptParams[6].fParam * g_8a1fa8 / g_8a2b68);
+            float rad = (float)(gScriptParams[6].fParam * 3.1415927410125732 / 180.0);
             CObject* obj = (CObject*)(gObjectPool->GetAtRef(gScriptParams[1].iParam));
             (gPedPool->GetAtRef(gScriptParams[0].iParam))
                 ->Func_6040f0((CEntity*)obj, p, (unsigned short)gScriptParams[5].iParam, rad, gScriptParams[7].iParam);
@@ -10152,8 +10145,6 @@ void SetBlipSprite(int handle, char sprite);                                    
 void Func_73b830();            // 0x73b830 (no this, no arguments)
 void ToggleCheat(int index);   // 0x43a770
 extern CVector gVec_94b37c;    // 0x94b37c
-extern float gFloat_8a2564;    // 0x8a2564
-extern float gFloat_8a3954;    // 0x8a3954
 // 0x4925d0
 char CRunningScript::ProcessCommands1300To1399(int command) {
     static const unsigned kCases_4925d0[100] = {
@@ -10386,8 +10377,8 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             w.Func_772e30((CEntity*)v, &a, &a, 0, 0, 0, 0, 1);
             CVector d;
             d.x = 0.0f;
-            d.y = gFloat_8a2564; // d.z stays uninitialised, as in the original
-            w.FireAreaEffect_76e050(v, &a, &d, gFloat_8a3954);
+            d.y = 0.1f; // d.z stays uninitialised, as in the original
+            w.FireAreaEffect_76e050(v, &a, &d, 0.025f);
             gAudio_la.ReportWeaponEvent(0x95, 0x26, (CEntity*)v);
             (v->m_nGunFiringTime) = gTimeMs;
             return 0;
@@ -10477,7 +10468,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             pos.x = gScriptParams[0].fParam;
             pos.y = gScriptParams[1].fParam;
             pos.z = gScriptParams[2].fParam;
-            AddExplosion(0, 0, gScriptParams[3].iParam, pos, 0, 0, g_8a1dc8, 0);
+            AddExplosion(0, 0, gScriptParams[3].iParam, pos, 0, 0, -1.0f, 0);
             return 0;
         }
         case 0x572: // (on): cheat 0x5b when on, else byte 0x9e0cb3 = 0
@@ -10751,8 +10742,6 @@ CSprite2d gScriptSprites[128]; // 0xb0c4c0
 // 0x899620 target: ??__EMissionCleanUp@@YAXXZ
 CMissionCleanup MissionCleanUp; // 0xb081a8
 
-extern float gDraft_8a2444;                                                                     // 0x8a2444
-extern float gDraft_8a2478;                                                                     // 0x8a2478
 bool ProcessVerticalLine(float*, float, float*, float*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
 
 // 0x48be80
@@ -10765,26 +10754,26 @@ void Func_48be80(float x1, float y1, float x2, float y2, float x3, float y3, flo
 
     p1[0] = x1;
     p1[1] = y1;
-    p1[2] = gDraft_8a2478;
-    ProcessVerticalLine(p1, gDraft_8a2444, out, &x1, true, false, false, false, true, false, nullptr);
-    p1[2] = out[2] + g_8a1f70;
+    p1[2] = -1000.0f;
+    ProcessVerticalLine(p1, 1000.0f, out, &x1, true, false, false, false, true, false, nullptr);
+    p1[2] = out[2] + 2.0;
 
     p2[0] = x2;
     p2[1] = y2;
-    p2[2] = gDraft_8a2478;
-    ProcessVerticalLine(p2, gDraft_8a2444, out, &x1, true, false, false, false, true, false, nullptr);
-    p2[2] = out[2] + g_8a1f70;
+    p2[2] = -1000.0f;
+    ProcessVerticalLine(p2, 1000.0f, out, &x1, true, false, false, false, true, false, nullptr);
+    p2[2] = out[2] + 2.0;
 
     p3[0] = x3;
     p3[1] = y3;
-    p3[2] = gDraft_8a2478;
-    ProcessVerticalLine(p3, gDraft_8a2444, out, &x1, true, false, false, false, true, false, nullptr);
-    p3[2] = out[2] + g_8a1f70;
+    p3[2] = -1000.0f;
+    ProcessVerticalLine(p3, 1000.0f, out, &x1, true, false, false, false, true, false, nullptr);
+    p3[2] = out[2] + 2.0;
 
     p4[0] = x4;
     p4[1] = y4;
-    p4[2] = gDraft_8a2478;
-    ProcessVerticalLine(p4, gDraft_8a2444, out, &x1, true, false, false, false, true, false, nullptr);
+    p4[2] = -1000.0f;
+    ProcessVerticalLine(p4, 1000.0f, out, &x1, true, false, false, false, true, false, nullptr);
 }
 
 

@@ -72,7 +72,8 @@
 #include "C3dMarker.h"
 #include "SpecialPlateHandler.h"
 #include "Pools.h"
-extern char g_ca8971, g_ca8970;           // 0xca8971 0xca8970
+extern char g_ca8971; // 0xca8971
+extern char g_ca8970; // 0xca8970
 
 // Unit 0x5ec2c7-0x5f1820 (0x5ead60-0x5ec2c7 is libjpeg: third_party/jpeg-6b) (split from unit_5cd0de.cpp; start: medium objmap boundary).
 bool Func_5eccb0(void* data, int size); // 0x5eccb0
@@ -1012,10 +1013,18 @@ void CPlayerPedDataSaveStructure::Extract(CPlayerData* d) {
     d->field_20 = field_80;
 }
 
-extern int g_9e2604, g_9e2600;                                                             // 0x9e2604 0x9e2600
+extern int g_9e2604; // 0x9e2604
+extern int g_9e2600; // 0x9e2600
 extern unsigned char* g_9e262c;                                                            // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
 extern CZone* g_9e2628;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
-extern int g_9e2648, g_9e264c, g_9e2650, g_9e2624, g_9e25f0, g_9e25f8, g_9e25f4, g_9e25ec; // 0x9e2648..
+extern int g_9e2648; // 0x9e2648
+extern int g_9e264c; // 0x9e264c
+extern int g_9e2650; // 0x9e2650
+extern int g_9e2624; // 0x9e2624
+extern int g_9e25f0; // 0x9e25f0
+extern int g_9e25f8; // 0x9e25f8
+extern int g_9e25f4; // 0x9e25f4
+extern int g_9e25ec; // 0x9e25ec
 extern float g_9e25e8;                                                                     // 0x9e25e8
 extern CVector gAttackPos_9e2654;                                                          // 0x9e2654 the gang war attack target (x, y, z)
 extern int g_9e25e4;                                                                     // 0x9e25e4
@@ -1311,10 +1320,13 @@ void Func_44d3c0();                                  // 0x44d3c0
 extern char gNoBombCharge;                           // 0x9e3a77
 extern char gNoResprayCharge_9e3a76;                 // 0x9e3a76
 extern char g_9e3a75;                                // 0x9e3a75
-extern int g_9e3a94_44a, g_9e3a90_44a, g_9e3a8c_44a; // 0x9e3a94 0x9e3a90 0x9e3a8c
+extern int g_9e3a94_44a; // 0x9e3a94
+extern int g_9e3a90_44a; // 0x9e3a90
+extern int g_9e3a8c_44a; // 0x9e3a8c
 extern int g_9e3a7c_44a[4];                          // 0x9e3a7c
 extern CStoredCar gStoredCars[][4];                  // 0x9e2668 (4 records of 0x40 per garage type)
-extern int g_9e3aac_44a, g_9e3ab0_44a;               // 0x9e3aac 0x9e3ab0
+extern int g_9e3aac_44a; // 0x9e3aac
+extern int g_9e3ab0_44a; // 0x9e3ab0
 extern char g_9e3a74;                                // 0x9e3a74
 
 // 0x5eec90
@@ -1475,8 +1487,12 @@ extern int g_abac68[];                       // 0xabac68
 extern CVector g_abad30[];                   // 0xabad30
 extern float g_abac40[];                     // 0xabac40
 extern int g_abac18[];                       // 0xabac18
-extern char g_ababfb, g_ababfa, g_ababf9;    // 0xababfb 0xababfa 0xababf9
-extern CVector g_abada8, g_abadb4, g_abadc0; // 0xabada8 0xabadb4 0xabadc0
+extern char g_ababfb; // 0xababfb
+extern char g_ababfa; // 0xababfa
+extern char g_ababf9; // 0xababf9
+extern CVector g_abada8; // 0xabada8
+extern CVector g_abadb4; // 0xabadb4
+extern CVector g_abadc0; // 0xabadc0
 extern float g_abac08;                       // 0xabac08
 extern float g_abac04;                       // 0xabac04
 extern float g_abac00;                       // 0xabac00
@@ -2049,10 +2065,12 @@ bool Func_5f0880() {
     return true;
 }
 
-extern int g_abf01c, g_abf018;                                         // 0xabf01c 0xabf018
+extern int g_abf01c; // 0xabf01c
+extern int g_abf018; // 0xabf018
 extern CEntity* gObjects[20];                                          // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260
-extern char g_abbe2b, g_abbe26;                                        // 0xabbe2b 0xabbe26
+extern char g_abbe2b; // 0xabbe2b
+extern char g_abbe26; // 0xabbe26
 extern int gMainScriptSize_abbe40;                                     // 0xabbe40
 extern int gLargestMission_abbe3c;                                     // 0xabbe3c
 extern short gNumMissions_abbe38;                                      // 0xabbe38

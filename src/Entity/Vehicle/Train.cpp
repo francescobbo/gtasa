@@ -196,7 +196,7 @@ void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
             idx += 6;
     }
     float d = (float)fabs(a - gFloatTable_cb91e8[idx]);
-    if (d < g_8a2228) {
+    if (d < 100.0) {
         if (flag)
             idx++;
         else
@@ -316,10 +316,6 @@ CTrain::~CTrain() {
 
 void WorldRemove(class CEntity* e);                    // 0x57c480
 // Draft: callee names are placeholders where the binary gives no name.
-extern float gFlt_8a2564;                                                                 // 0x8a2564
-extern float g_8a2408;                                                                    // 0x8a2408
-extern float g_8a24f0;                                                                    // 0x8a24f0
-extern float g_8a30c8;                                                                    // 0x8a30c8
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                         // 0x825a10
 void* Func_4d1eb0(void* object, void* data);                                              // 0x4d1eb0
 void* Func_4d1e90(void* obj, void* data);                                                 // 0x4d1e90
@@ -353,7 +349,7 @@ void CTrain::OpenDoor(CPed* ped, int component, int slot, float dt, bool playSou
         if (dt != 0.0f || p2 == 0) goto tail;
         off[3] = off[4] = off[5] = 0.0f;
         char ev[92];
-        ::new ((void*)ev) CEventSoundQuiet(p2, g_8a30c8, -1, (CVector*)&off[3]);
+        ::new ((void*)ev) CEventSoundQuiet(p2, 120.0f, -1, (CVector*)&off[3]);
         GetEventGlobalGroup()->Add((CEvent*)ev, false);
         ((CEventSoundQuiet*)ev)->~CEventSoundQuiet();
     } else {
@@ -363,7 +359,7 @@ void CTrain::OpenDoor(CPed* ped, int component, int slot, float dt, bool playSou
         if (p2 == 0) goto tail;
         off[3] = off[4] = off[5] = 0.0f;
         char ev[92];
-        ::new ((void*)ev) CEventSoundQuiet(p2, g_8a24f0, -1, (CVector*)&off[3]);
+        ::new ((void*)ev) CEventSoundQuiet(p2, 60.0f, -1, (CVector*)&off[3]);
         GetEventGlobalGroup()->Add((CEvent*)ev, false);
         ((CEventSoundQuiet*)ev)->~CEventSoundQuiet();
     }
@@ -568,7 +564,6 @@ extern char gTrain;                                               // 0xcb91b9
 extern int gTrain_cb91c0;                                         // 0xcb91c0
 extern float gTrackLengths[4];                                    // 0xcb91a0
 extern float gStationDist_cb91e8[6];                              // 0xcb91e8
-extern double g_8a2350;                                           // 0x8a2350
 float Func_56f540(unsigned short a0);                              // 0x56f540
 int extended(const CVector* pos);                              // 0x585c80
 void Func_7061e0(char flag, float a, float* outVal, int* outIdx); // 0x7061e0
@@ -587,13 +582,13 @@ void Func_707630(CTrain* v) {
     do {
         Func_7061e0((((unsigned char)t->field_5b8) >> 6) & 1, outVal, &outVal, &idx);
         fd = (float)extended(&gTrainStations_94b940[idx]);
-    } while (fd > Func_56f540(0xb5) + g_8a1dc0); // asm 707670-7076cd
+    } while (fd > Func_56f540(0xb5) + 1.0); // asm 707670-7076cd
     if (t->field_5b8 & 0x40) {
-        t->m_fCurrentRailDistance = (float)(outVal - g_8a1d50);
-        t->m_fTrainSpeed = gFlt_8a2564;
+        t->m_fCurrentRailDistance = (float)(outVal - 20.0);
+        t->m_fTrainSpeed = 0.1f;
     } else {
-        t->m_fCurrentRailDistance = (float)(outVal + g_8a1d50);
-        t->m_fTrainSpeed = g_8a2408;
+        t->m_fCurrentRailDistance = (float)(outVal + 20.0);
+        t->m_fTrainSpeed = -0.1f;
     }
     LoadScene_40fd60(&gTrainStations_94b940[idx]);
     LoadAllRequestedModels_40fc00(0);
@@ -601,7 +596,7 @@ void Func_707630(CTrain* v) {
     float dx = gTrainStations_94b940[idx].x - tp[0];
     float dy = gTrainStations_94b940[idx].y - tp[1];
     float dist = __CIsqrt(dx * dx + dy * dy);
-    CGameLogic_PassTime((int)(dist / g_8a1d50 + g_8a2350));
+    CGameLogic_PassTime((int)(dist / 20.0 + 23.0));
 }
 
 // the four track files, and the distance along track 0 of every station
@@ -1108,9 +1103,6 @@ static float ClampTrainSpeedComponent_708(float value, float low, float high) {
 
 // 0x708510 draft: nearest track-side ped/vehicle lookup that hands the train a seek task.
 // Control flow follows the asm; the x87 float chains and many callees are placeholders.
-extern float g_8a4448;                                                                                                             // 0x8a4448
-extern float g_8bd518;                                                                                                             // 0x8bd518
-extern float g_8bbb18;                                                                                                             // 0x8bbb18
 CPedGroup* FindPedGroupOf(CPed* ped);                                                                                              // 0x6139f0
 float __fastcall MagnitudeSqr(const float* v, int);                                                                             // 0x406f30 (length of v)
 float DotProduct(const float* a, const float* b);                                                                              // 0x410150
@@ -1157,7 +1149,7 @@ void CTrain::Func_708510() {
     CMatrix* pA = this->m_matrix;
     CVector* pB = pA ? &pA->pos : (CVector*)&train->m_placement;
     float dotNeg = -(pB->z * pA->right.z + pB->x * pA->right.x + pB->y * pA->right.y);
-    float bestDist = g_8a4448;
+    float bestDist = 999999.0f;
     CPed* best = 0;
     float bestVec[3] = {0.0f, 0.0f, 0.0f};
     ObjectPool<CPed>* mgr = gPedPool;
@@ -1190,7 +1182,7 @@ void CTrain::Func_708510() {
         CVector* pT = ((CPlaceable*)train)->GetPosition();
         float vec[3] = {pC->x - pT->x, pC->y - pT->y, pC->z - pT->z};
         float dist = MagnitudeSqr(vec, 0);
-        if (dist > g_8bd518)
+        if (dist > 625.0f)
             continue;
         float s = DotProduct(*pC, pA->right) + dotNeg;
         bool take = mode == 0 ? s <= 0.0f : (mode != 1 || s >= 0.0f);
@@ -1220,7 +1212,7 @@ void CTrain::Func_708510() {
     void* seekMem = TaskNew(0x58);
     CTaskComplexSeekEntityXYOffset* seek = 0;
     if (seekMem) {
-        ::new (seekMem) CTaskComplexSeekEntityXYOffset((CEntity*)best, 50000, 1000, 1.0f, g_8bbb18, g_8bbb18, true, true);
+        ::new (seekMem) CTaskComplexSeekEntityXYOffset((CEntity*)best, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
         seek = (CTaskComplexSeekEntityXYOffset*)seekMem;
         seek->calc.offset.x = np[0];
         seek->calc.offset.y = np[1];
@@ -1433,7 +1425,6 @@ CTrain* Func_706190(CTrain* param_1, unsigned char param_2) {
     return param_1;
 }
 
-extern double gIndexedDraft_8a1ed8;       // 0x8a1ed8
 
 // 0x705c80
 void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
@@ -1583,7 +1574,6 @@ void Func_705b50() {
 // 0x705c60
 float CTrain::GetDooorAngleOpenRatio(int idx) { return m_aDoors[idx].GetAngleOpenRatio(); }
 
-extern float gFlt_8a2530;            // 0x8a2530 (initial best distance)
 float Func_56f540(unsigned short a0); // 0x56f540
 int extended(const CVector* pos); // 0x585c80
 
@@ -1591,7 +1581,7 @@ int extended(const CVector* pos); // 0x585c80
 // the nearest in-use train (+0x590 == 6) to pos; with a1 set only trains with +0x5b8 bit 3 count
 CEntity* FindNearestTrain_7073a0(CVector pos, int a1) {
     CEntity* best = 0;
-    float bestDist = gFlt_8a2530;
+    float bestDist = 10000000.0f;
     int i = gVehiclePool->size;
     if (i != 0) {
         do {
@@ -1625,7 +1615,7 @@ char Func_7075a0_a06(CTrain* v) {
     Func_7061e0(((unsigned char)t->field_5b8 >> 6) & 1, a, &outVal, &idx);
     int d = extended(&gTrainStations_94b940[idx]);
     double lim = (double)d;
-    if ((double)Func_56f540(0xb5) + g_8a1dc0 < lim)
+    if ((double)Func_56f540(0xb5) + 1.0 < lim)
         return 0;
     return 1;
 }

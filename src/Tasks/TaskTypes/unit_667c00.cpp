@@ -148,7 +148,6 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e
 int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000
 extern unsigned char gActiveCam;                                    // 0xbfc4a1
 int RandomRange(int lo, int hi);                                    // 0x407320
-extern float g_8b965c_669;                                          // 0x8b965c 0.7
 
 static void AddScriptCommand_669(CPed* ped, CTask* t) {
     CEventScriptCommand ev(3, t, false);
@@ -582,7 +581,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         CPed* drv = (*veh)->m_driver;
         if (drv && drv != ped && drv->IsPlayer()) {
             CVector* speed = &(*veh)->m_vecMoveSpeed;
-            if (speed->Magnitude2D() > g_8b965c_669)
+            if (speed->Magnitude2D() > 0.7f)
                 ped->Say(0x20, 0, 1.0f, 0, 0, 0);
             if (speed->Magnitude2D() < 0.1)
                 ped->Say(0x27, 0, 1.0f, 0, 0, 0);

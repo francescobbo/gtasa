@@ -250,13 +250,12 @@ void Func_757770(const CRect& rc, const CRGBA& c0, const CRGBA& c1,
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
 
-extern const double g_8be138; // 0x8be138: z bias added to the near-plane z
 // Same quad as SetSpriteVertices, but z is biased and the texel bias is not applied. Rect as floats
 // (p[0] left, p[1] bottom, p[2] right, p[3] top, from the stores).
 // 0x757b50
 void SetSpriteVertices_757b50(const float* rc, const CRGBA& bl, const CRGBA& br,
                               const CRGBA& tl, const CRGBA& tr) {
-    float z = (float)(gSpriteNearZ + g_8be138), rhw = gSpriteRecipZ;
+    float z = (float)(gSpriteNearZ + 9.999999974752427e-7), rhw = gSpriteRecipZ;
     CIm2DVertex* v = gSpriteVerts;
     v[0].x = rc[0];
     v[0].y = rc[3];

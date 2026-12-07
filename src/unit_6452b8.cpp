@@ -887,8 +887,6 @@ static inline float VehicleHeading(CEntity* veh) {
 }
 
 // drive-by helpers (0x648750-0x648fd0), addresses per the original
-extern double g_8a1e08;                    // 0x8a1e08 (a double in the original compare)
-extern float g_8a24b8;                     // 0x8a24b8 blend-in delta
 extern float g_946750;                     // 0x946750 anim time for SetCurrentTime
 void RequestModel_408b00(int id, int flags); // 0x408b00
 void Func_641ba0(void* assoc, void* task); // 0x641ba0 anim-finished callback
@@ -924,7 +922,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
             prev->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             prev->flags &= ~1;
         }
-        CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, m_nRequiredAnimGroup, m_nRequiredAnimID, g_8a24b8);
+        CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, m_nRequiredAnimGroup, m_nRequiredAnimID, 4.0f);
         m_pAnimAssoc = anim;
         anim->SetDeleteCallback((AnimCallback)Func_641ba0, this);
         if (m_nNextCommand == 3 && m_nBurstShots < 2)
@@ -943,7 +941,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
     }
 
     CAnimBlendAssociation* anim = m_pAnimAssoc;
-    if (anim && anim->blendAmount > g_8a1e08 && anim->blendDelta > 0.0f)
+    if (anim && anim->blendAmount > 0.8999999761581421 && anim->blendDelta > 0.0f)
         return true;
     return false;
 }
@@ -1147,8 +1145,6 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
 }
 
 extern unsigned char g_bfc4a1;                                  // 0xbfc4a1 the active cam
-extern float g_8a1f7c;                                // 0x8a1f7c
-extern double g_8a2448; // 0x8a2448
 
 // the vehicle's heading: atan2(-up.x, up.y) of its matrix, else the placement's
 static inline float VehHeading_6452(CVehicle* v) {
@@ -1163,7 +1159,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     ped->m_member50c.m_flags &= 0xfffffffb;
     float pitch = 0.0f;
     if (ped->IsPlayer()) {
-        float range = g_8a1f7c;
+        float range = 20.0f;
         CCam* cam = &gCamera.m_cams[g_bfc4a1];
         unsigned short mode = cam->m_nMode;
         if (mode == 0x31) {
@@ -1171,12 +1167,12 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
             CVector* src = cam->GetSource();
             CVector d = {pp->x - src->x, pp->y - src->y, pp->z - src->z};
             range = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
-            range = (float)(range + g_8a1d50);
+            range = (float)(range + 20.0);
         } else if (mode != 0x37) {
             return;
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        CVector w = {pp->x, pp->y, (float)(pp->z + g_8a2270)};
+        CVector w = {pp->x, pp->y, (float)(pp->z + 0.699999988079071)};
         gCamera.Func_521880(range, w, &w.x, &off.x);
     } else {
         CEntity* t = m_pTargetEntity;
@@ -1218,24 +1214,24 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         pitch = s * ((CBike*)veh)->m_leanAngle + pitch;
         float c = (float)cos(ang - VehHeading_6452(veh));
         float t = veh->m_matrix->up.z; // sic: no null check, as in the original
-        float v1 = (g_8a1df8 <= t) ? t : g_8a1dc8;
-        float v2 = (v1 <= g_8a1dc0) ? ((t >= g_8a1df8) ? t : g_8a1dc8) : 1.0f;
+        float v1 = (-1.0 <= t) ? t : -1.0f;
+        float v2 = (v1 <= 1.0) ? ((t >= -1.0) ? t : -1.0f) : 1.0f;
         pitch = (float)asin(v2) * c + pitch; // 0x8545b0 (_CIasin: name from its use as the pitch)
     }
     bool flag = false;
     unsigned short anim = (unsigned short)m_pAnimAssoc->animId;
     if (anim == 0xe7 || anim == 0xec) {
         flag = true;
-        ang = (float)(ang - g_8a2448);
-        pitch = (float)(pitch * g_8a1df8);
+        ang = (float)(ang - 1.5707963705062866);
+        pitch = (float)(pitch * -1.0);
     } else if (anim == 0xeb || anim == 0xe8) {
         flag = true;
-        ang = (float)(ang + g_8a2448);
+        ang = (float)(ang + 1.5707963705062866);
     } else if (anim == 0xea || anim == 0xee) {
-        ang = (float)(ang - g_8a1fa8);
-        pitch = (float)(pitch * g_8a1df8);
+        ang = (float)(ang - 3.1415927410125732);
+        pitch = (float)(pitch * -1.0);
     }
-    ped->m_member50c.Func_619b30(ang, pitch, flag, g_8a1dc8);
+    ped->m_member50c.Func_619b30(ang, pitch, flag, -1.0f);
 }
 
 // 0x649510
@@ -1291,7 +1287,6 @@ CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
     return this->Func_649510(next, ped);
 }
 
-extern double g_8a1e18; // 0x8a1e18 (0.35f as a double)
 
 // 0x649740 target: ??_GCTaskComplexDestroyCarMelee@@UAEPAXI@Z
 CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee() {
@@ -1309,7 +1304,6 @@ CTaskComplexDestroyCar::~CTaskComplexDestroyCar() {
     }
 }
 
-extern float g_8a1f38; // 0x8a1f38
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
 
 // 0x649840
@@ -1319,10 +1313,10 @@ CTask* CTaskComplexDestroyCarMelee::Func_649840(int type, CPed* a) {
     switch (type) {
         case 0x387:
             *timeField = -1;
-            return new CTaskComplexGoToPointAndStandStill(6, &m_VehPos, g_8a1f3c, g_8a1e20, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(6, &m_VehPos, 0.25f, 0.5f, 0, 0);
         case 0xca: {
             {
-                CTaskSimpleStandStill stand(0, false, false, g_8a251c);
+                CTaskSimpleStandStill stand(0, false, false, 8.0f);
                 stand.ProcessPed(a);
             }
             if (*timeField == -1)
@@ -1332,7 +1326,7 @@ CTask* CTaskComplexDestroyCarMelee::Func_649840(int type, CPed* a) {
         case 0x38b:
             *timeField = -1;
             // shortcut: the sub-task is returned through a cast, the stand-in struct is not a CTask
-            return (CTask*)new CSeekStandard((CEntity*)this->m_VehToDestroy, 0xc350, 0x3e8, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+            return (CTask*)new CSeekStandard((CEntity*)this->m_VehToDestroy, 0xc350, 0x3e8, 1.0f, 2.0f, 2.0f, 1, 1);
         case 0x3fb: {
             *timeField = -1;
             float fa = this->m_MaxAtkAngleRad;
@@ -1355,18 +1349,12 @@ void CTaskComplexDestroyCarMelee::Func_6497b0(CEntity* e) {
     d.x = p->x - m_VehPos.x;
     d.y = p->y - m_VehPos.y;
     CBaseModelInfo* model = gModelInfos[((CEntity*)m_VehToDestroy)->m_modelIndex];
-    float z = (float)(model->m_pColModel->m_boundSphere.m_radius + g_8a1e18);
+    float z = (float)(model->m_pColModel->m_boundSphere.m_radius + 0.3499999940395355);
     m_MaxAtkRange = z;
     m_MaxArriveRange = z;
     this->m_MaxAtkAngleRad = (float)atan2(d.x, -d.y);
 }
 
-extern double g_8a1f60; // 0x8a1f60
-extern double g_8a2298; // 0x8a2298
-extern float g_8badf4;  // 0x8badf4
-extern float g_8badf8;  // 0x8badf8
-extern float g_8badfc;  // 0x8badfc
-extern float g_8bae00;  // 0x8bae00
 
 // 0x649b00
 void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed* p) {
@@ -1385,11 +1373,11 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed* p) {
     CPed* ped = p;
     int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
-    float range = (float)(info->range * g_8a1dd0);
+    float range = (float)(info->range * 0.5);
     field_14[9] = range;
-    float w = (float)(range * g_8a1e08);
-    m_fWeaponRangeClamped = (w < (float)g_8a1f60) ? (float)g_8a1f60 : w;
-    field_14[9] = (float)(field_14[9] * g_8a2298);
+    float w = (float)(range * 0.8999999761581421);
+    m_fWeaponRangeClamped = (w < (float)0.800000011920929) ? (float)0.800000011920929 : w;
+    field_14[9] = (float)(field_14[9] * 1.100000023841858);
 }
 
 // 0x649c20
@@ -1397,11 +1385,11 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, CPed* p) {
     // the original takes the type first and the ped second
     if (a < 0x38c) {
         if (a == 0x38b)
-            return new CSeekStandard((CEntity*)m_VehToDestroy, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+            return new CSeekStandard((CEntity*)m_VehToDestroy, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1);
         if (a == 0xca)
             return new CTaskSimplePause(100);
         if (a == 0x387)
-            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], g_8badfc, g_8bae00, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], 0.5f, 2.0f, 0, 0);
         return 0;
     }
     if (a != 0x3fc)
@@ -1467,7 +1455,7 @@ CTask* CTaskComplexKillAllThreats::CreateFirstSubTask(CPed* p) {
     int idx;
     scan.Func_6240a0(p, 4, (p->m_intelligence)->m_pedScanner.m_apEntities, 0x10, &p, &idx);
     if (!p)
-        return new CTaskSimpleStandStill(0, false, false, g_8a251c);
+        return new CTaskSimpleStandStill(0, false, false, 8.0f);
     return new CTaskComplexKillPedOnFoot(p, -1, field_c, field_10, field_14, 1);
 }
 
@@ -1488,7 +1476,7 @@ void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* pe
         return 0;
     if (type < 0x399) {
         if (type == 0x398)
-            return new CTaskComplexTurnToFaceEntityOrCoord(target, g_8badf4, g_8badf8);
+            return new CTaskComplexTurnToFaceEntityOrCoord(target, 0.5f, 0.2f);
         if (type < 0x2c1) {
             if (type == 0x2c0)
                 return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
@@ -1504,7 +1492,7 @@ void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* pe
             CEntity* veh = (CEntity*)target->m_pVehicle;
             CBaseModelInfo* model = gModelInfos[veh->m_modelIndex];
             float r = model->m_pColModel->m_boundSphere.m_radius;
-            return new CSeekStandard((CEntity*)target->m_pVehicle, 20000, 1000, r + (float)g_8a1dc0, g_8a1f38, g_8a1f38, 1, 1);
+            return new CSeekStandard((CEntity*)target->m_pVehicle, 20000, 1000, r + (float)1.0, 2.0f, 2.0f, 1, 1);
         }
     } else {
         if (type == 1000)
@@ -1520,8 +1508,6 @@ void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* pe
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
 void Func_642750(void);                                    // 0x642750 callback of the anim finish
 extern float g_9158a8;                                     // 0x9158a8 (a float in the 0x4b4bf0 call)
-extern double g_8a1d38;                                    // 0x8a1d38
-extern double g_8a1ee0;                                    // 0x8a1ee0
 
 // 0x64a550
 CTask* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(CPed* p) {
@@ -1575,9 +1561,9 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
     if (grp != 0 && grp->isLoaded != 0) {
         if (this->m_bKeepTargetAlive == 0) {
             if (this->m_bIsFinished == 0) {
-                this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15d, g_8a251c);
+                this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15d, 8.0f);
             } else {
-                this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, g_8a251c);
+                this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, 8.0f);
                 CPed* ent = this->m_target;
                 int weapon = ent->m_weapons[(signed char)ent->m_currentWeaponSlot].type;
                 CDamageCalc calc((CEntity*)ent, g_9158a8, weapon, 3, false);
@@ -1586,7 +1572,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 CEventDamage ev((CEntity*)ent, gTimeMs, weapon, 3, 0, false, (arg2->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(arg2)) {
                     calc.Func_4bdb30((CEntity*)arg2, &ev.response, true);
-                    ev.m_fAnimBlend = g_8a251c;
+                    ev.m_fAnimBlend = 8.0f;
                     ev.m_nAnimGroup = this->m_animGrpId;
                     ev.m_fAnimSpeed = 1.0f;
                     ev.m_nAnimID = 0x15e;
@@ -1595,13 +1581,13 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 }
             }
         } else {
-            this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15c, g_8a251c);
+            this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15c, 8.0f);
         }
         m_anim->SetFinishCallback((AnimCallback)Func_642750, this);
         this->m_bIsFinished = 1;
         return;
     }
-    int step = (int)(gTimeStep / g_8a1d38 * g_8a1ee0);
+    int step = (int)(gTimeStep / 50.0 * 1000.0);
     this->field_1c = this->field_1c + step;
     if (10000 < this->field_1c)
         this->field_14 = 1;

@@ -116,13 +116,6 @@ void CBmx::ProcessControl() {
 }
 
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
-extern float gBmxBoostThreshold_8bc93c;                                             // 0x8bc93c
-extern float gBmxBoostLimit_8bc940;                                                 // 0x8bc940
-extern float gBmxLeanLimit_8bc924;                                                  // 0x8bc924
-extern float gBmxLeanLimitFast_8bc928;                                              // 0x8bc928
-extern float gBmxPedalRateLimit_8bc938;                                             // 0x8bc938
-extern float gBmxSprintStartA_8bc948;                                               // 0x8bc948
-extern float gBmxSprintStartB_8bc950;                                               // 0x8bc950
 extern float gTimeStep;                                                             // 0xc0fd50
 
 static bool BmxAnimNeedsBlendIn_6ee(CAnimBlendAssociation* anim) {
@@ -163,7 +156,7 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
                 getOff = GetAssociation(ped->m_rwObject, 0xcc);
         }
         float& sprintLevel = this->m_fControlPedaling;
-        float leanLimit = gBmxBoostThreshold_8bc93c < sprintLevel ? gBmxLeanLimitFast_8bc928 : gBmxLeanLimit_8bc924;
+        float leanLimit = 5.0f < sprintLevel ? 0.7f : 0.4f;
         if (leanLimit > fabsf(this->m_leanAngle) && this->m_leanFwd < leanLimit &&
             forward > 0.01f && !getOff) {
             float rate, rateLimit;
@@ -174,13 +167,13 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
                 else
                     rate = (float)(forward * 5.0 /
                                    (gear * this->m_pHandling->m_transmissionData.m_MaxFlatVelocity - 0.25));
-                rateLimit = gBmxBoostLimit_8bc940;
+                rateLimit = 2.0f;
             } else {
                 rate = (float)(forward * 3.0);
-                rateLimit = gBmxPedalRateLimit_8bc938;
+                rateLimit = 2.5f;
             }
             bool blendedIn = false;
-            if (gBmxBoostThreshold_8bc93c < sprintLevel && rateLimit > rate) {
+            if (5.0f < sprintLevel && rateLimit > rate) {
                 if (BmxAnimNeedsBlendIn_6ee(sprint)) {
                     sprint = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_rideAnimGroup, 0xd0, 4.0f);
                     blendedIn = true;
@@ -219,11 +212,11 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
                 float start = -1000.0f;
                 if (blendedIn) {
                     if (animC4 && 0.5f < animC4->blendAmount)
-                        start = gBmxSprintStartA_8bc948;
+                        start = 3.1415927f;
                     else if (animC5 && 0.5f < animC5->blendAmount)
                         start = 0.0f;
                     else if (animC7 && 0.5f < animC7->blendAmount)
-                        start = gBmxSprintStartB_8bc950;
+                        start = 1.5707964f;
                 }
                 if (start > -1000.0) {
                     float phase = (float)((0.0f - start) / TWO_PI);
@@ -297,8 +290,6 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
 }
 
 // the player's pad (0x6260e0); its stick / button readers (unit_5483f0.cpp)
-extern float gBmxHopChargeMax_8bc958; // 0x8bc958
-extern float gBmxHopSpeed_8bc968;     // 0x8bc968
 float GetStatModifier(int kind);      // 0x570260
 extern char g_9e0c89_6ef;             // 0x9e0c89 (multiplies the hop by 5)
 
@@ -362,7 +353,7 @@ void CBmx::Func_6ef340() {
                 if (!(hop->flags & 1)) {
                     charge = (float)(charge + gTimeStep);
                     if (25.0 < charge)
-                        charge = gBmxHopChargeMax_8bc958;
+                        charge = 25.0f;
                     hop->SetCurrentTime((float)(charge * 0.20000000298023224 / 25.0));
                 }
             } else if (!(hop->flags & 1)) {
@@ -372,7 +363,7 @@ void CBmx::Func_6ef340() {
                                                 (float)((hop->hier->totalTime - 0.20000000298023224) * left)));
                 }
                 hop->flags |= 1;
-                hop->speed = gBmxHopSpeed_8bc968;
+                hop->speed = 1.5f;
                 hop->SetFinishCallback((AnimCallback)BmxHopFinished_6ef, (CTaskSimple*)this);
             }
         } else
@@ -396,8 +387,6 @@ void CBmx::Func_6ef340() {
 }
 
 extern float gTimeStep;                  // 0xc0fd50
-extern float gBmxBoostThreshold_8bc93c;  // 0x8bc93c
-extern float gBmxBoostLimit_8bc940;      // 0x8bc940
 float GetStatModifier(int kind);         // 0x570260
 void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
 void MoveSimpleBike(CVehicle* bike);     // 0x438c50
@@ -590,10 +579,6 @@ void CBmx::PreRender() {
 }
 
 void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390
-extern float gBmxSpinLimit_8bc90c;                          // 0x8bc90c
-extern float gBmxSpinLimitNeg_8bca84;                       // 0x8bca84
-extern float gBmxSprintTap_8bc918;                          // 0x8bc918
-extern float gBmxSprint_8bca80;                             // 0x8bca80
 
 // 0x6f0360
 bool CBmx::ProcessAI(int* flags) {

@@ -58,8 +58,6 @@ bool Func_675530(CVehicle* veh, int door);               // 0x675530
 int Func_675820(void* veh, CPed* ped); // 0x675820 the ped's door
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6);          // 0x5807f0
-extern float g_8a8e60_665;                                             // 0x8a8e60 -10
-extern float g_8a2230_665;                                             // 0x8a2230 -0.3
 // 0x6652b0
 bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
     CPed* ped = pp;
@@ -124,13 +122,13 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
                     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                     CColPoint cp;
                     CEntity* hit;
-                    if (ProcessVerticalLine(pos, g_8a8e60_665, &cp, &hit, true, false, false, false, true, false, 0))
+                    if (ProcessVerticalLine(pos, -10.0f, &cp, &hit, true, false, false, false, true, false, 0))
                         return false;
                 }
                 delta = 8.0f;
             } else {
             other:
-                if (e->GetEventType() != 0x42 || !(g_8a2230_665 > ped->m_moveSpeed[2]))
+                if (e->GetEventType() != 0x42 || !(-0.3f > ped->m_moveSpeed[2]))
                     return false;
                 delta = 16.0f;
             }

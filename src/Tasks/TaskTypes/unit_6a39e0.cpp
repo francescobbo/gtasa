@@ -9,14 +9,6 @@
 #include "tasks/TaskPlaceholders.h"
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);                 // 0x4db9e0, an empty function used as a callback
 CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
-extern float Data_8a2478;                                // 0x8a2478
-extern float Data_8a33e8;                                // 0x8a33e8
-extern float Data_8a3ed4;                                // 0x8a3ed4
-extern float Data_8a1e10;                                // 0x8a1e10
-extern float Data_8a1d44;                                // 0x8a1d44
-extern float Data_8bb5a8;                                // 0x8bb5a8
-extern double Data_8a1f60;                               // 0x8a1f60
-extern double Data_8bb668;                               // 0x8bb668
 // Raw field access at a byte offset (draft: the layouts of the anim and the event are not named yet).
 #define DRAFT_AT(T, p, off) (*(T*)((char*)(p) + (off)))
 
@@ -37,8 +29,8 @@ bool CTaskSimpleFall::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (!anim) anim = GetAssociation(ped->m_rwObject, 0x7c);
     if (b == 2) {
         CAnimBlendAssociation* other = GetAssociation(ped->m_rwObject, m_nAnimId);
-        if (other) other->blendDelta = Data_8a2478;
-        if (anim) anim->blendDelta = Data_8a2478;
+        if (other) other->blendDelta = -1000.0f;
+        if (anim) anim->blendDelta = -1000.0f;
         m_bIsFinished = 1;
         m_nCurrentDownTime = 0;
         return true;
@@ -48,8 +40,8 @@ bool CTaskSimpleFall::MakeAbortable(CPed* a, int b, CEvent* c) {
     if ((ev->GetEventType() != 9 || 1.0f <= ped->m_fHealth) &&
         ev->GetEventType() != 0x42 && ev->GetEventPriority() != 0x47 && ev->GetEventType() != 0x5d)
         return false;
-    float v = Data_8a33e8;
-    if (ev->GetEventType() == 0x42 || ev->GetEventType() == 0x5d) v = Data_8a3ed4;
+    float v = -2.0f;
+    if (ev->GetEventType() == 0x42 || ev->GetEventType() == 0x5d) v = -8.0f;
     if (anim) anim->blendDelta = v;
     if (m_pAnim) {
         m_pAnim->blendDelta = v;
@@ -72,19 +64,19 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
         else e = GetAssociation(rw, 0x7c);
         if (!e) e = GetAssociation(rw, 0x7d);
         if (e) {
-            if (!(Data_8a1e10 < e->blendAmount)) return;
+            if (!(0.3f < e->blendAmount)) return;
             if (!(e->blendDelta >= 0.0f)) return;
-            if (!(Data_8bb5a8 < e->currentTime)) return;
-            if (!((double)(e->currentTime - e->timeStep) < Data_8bb668)) return;
+            if (!(0.667f < e->currentTime)) return;
+            if (!((double)(e->currentTime - e->timeStep) < 0.6669999957084656)) return;
             e->SetCurrentTime(0.0f);
             e->flags |= 1;
             return;
         }
         if (!a) return;
-        if (!((double)(a->hier->totalTime) * Data_8a1f60 < (double)a->currentTime)) return;
+        if (!((double)(a->hier->totalTime) * 0.800000011920929 < (double)a->currentTime)) return;
         unsigned short fl = a->flags;
-        if ((fl >> 0xb) & 1) CAnimManager::BlendAnimation(((void*)rw), 0, 0x7d, g_8a251c);
-        else CAnimManager::BlendAnimation(((void*)rw), 0, 0x7c, g_8a251c);
+        if ((fl >> 0xb) & 1) CAnimManager::BlendAnimation(((void*)rw), 0, 0x7d, 8.0f);
+        else CAnimManager::BlendAnimation(((void*)rw), 0, 0x7c, 8.0f);
         return;
     }
     if (((t & 0x10) || (int)t < 0) && (ped->m_nPedFlags & 1) && !((ped->m_nPedFlags >> 1) & 1)) {
@@ -92,7 +84,7 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
         if (!anim) anim = GetAssociation(rw, 0x7d);
         if (anim) {
             ped->field_470 &= ~0x10u;
-            anim->speed = Data_8a1d44;
+            anim->speed = 3.0f;
             return;
         }
         CAnimBlendAssociation* p = FirstAssocWithFlag(((void*)rw), 0x10);

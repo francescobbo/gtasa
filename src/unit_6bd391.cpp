@@ -141,12 +141,7 @@ CTask* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
 
 void* Func_639c00(unsigned int size); // 0x639c00 operator new
 int RandomRange(int lo, int hi);      // 0x407320
-extern float g_8a1f5c;                // 0x8a1f5c
-extern float g_8a1dcc;                // 0x8a1dcc
-extern double g_8a1d38;               // 0x8a1d38
 extern float g_c0fd50;                // 0xc0fd50
-extern float g_8a37f8;                // 0x8a37f8
-extern float g_8a34c8;                // 0x8a34c8
 
 // the entity's position as the original reads it inline: the matrix's, else the placement's
 static CVector* Pos_6bd391(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -237,7 +232,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     if ((pedP->m_nPedFlags & 0x100) != 0) {
         return new CTaskSimpleCarDrive(t->field_c, 0, 0);
     }
-    if (g_8a1f5c <= d) {
+    if (16.0f <= d) {
         HoldSub_6bd510(t);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
@@ -298,10 +293,10 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                 CVector gap = Diff_6bd391(Pos_6bd391(x), Pos_6bd391(P));
                 CVector speed = x->m_vecMoveSpeed;
                 float f = speed.MagnitudeSqr();
-                bool far = g_8a1dcc < f * g_c0fd50 * g_8a1d38;
+                bool far = 1.0f < f * g_c0fd50 * 50.0;
                 if (!far) {
                     f = gap.MagnitudeSqr();
-                    far = g_8a2228 < f;
+                    far = 100.0 < f;
                 }
                 if (far && piVar6->MakeAbortable(P, 1, 0)) {
                     t->field_30_b1 = 0;
@@ -357,9 +352,9 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
     float f8 = d8.MagnitudeSqr();
     CVector sp = x->m_vecMoveSpeed;
     float f9 = sp.MagnitudeSqr();
-    if (f9 * g_c0fd50 * g_8a1d38 <= 1.0f && f8 <= g_8a2228)
+    if (f9 * g_c0fd50 * 50.0 <= 1.0f && f8 <= 100.0)
         return piVar6;
-    if (g_8a1f5c <= f7)
+    if (16.0f <= f7)
         return piVar6;
     if (!piVar6->MakeAbortable(P, 1, 0))
         return piVar6;
@@ -381,7 +376,7 @@ static bool Near_6be(CTaskComplexArrestPed* t, CPed* target, CPed* P) {
         gap = -gap;
     // stand-in: the original passes a local vector (target - ped, z cleared), not the task (matches better)
     float d = ((CVector*)t)->MagnitudeSqr();
-    return gap <= g_8a37f8 && d <= g_8a34c8;
+    return gap <= 2.0f && d <= 9.0f;
 }
 static void* Tail_6be(CTaskComplexArrestPed* t) {
     return new CTaskComplexKillPedOnFoot(t->m_PedToArrest, -1, 0, 0, 0, 1);
@@ -462,7 +457,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         float gap = pb->z - pa->z;
         if (gap < 0.0f)
             gap = -gap;
-        if (gap > g_8a37f8 || ((CVector*)t)->MagnitudeSqr() > g_8a34c8) // stand-in receiver, as in Near_6be
+        if (gap > 2.0f || ((CVector*)t)->MagnitudeSqr() > 9.0f) // stand-in receiver, as in Near_6be
             return (CTask*)(intptr_t)t->Func_6ba090(0x38b, P);
         a->SetDownTime(100000);
         return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));

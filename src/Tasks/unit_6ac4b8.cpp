@@ -211,10 +211,6 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
     return false;
 }
 
-extern float g_8a1fa0_6ac;                                // 0x8a1fa0
-extern float g_8a1f30_6ac;                                // 0x8a1f30
-extern float g_8a3ed4_6ac;                                // 0x8a3ed4
-extern double g_8a8cc8_6ac;                               // 0x8a8cc8
 extern float g_948e04_6ac;                                // 0x948e04
 extern float g_948e08_6ac;                                // 0x948e08
 extern float g_948e10_6ac;                                // 0x948e10
@@ -251,7 +247,7 @@ bool CTaskSimpleJump::ProcessPed(CPed* p) {
     }
     if (ped->IsPlayer()) {
         CVector zero = {0.0f, 0.0f, 0.0f};
-        CEventSoundQuiet ev((CEntity*)p, g_8a1fa0_6ac, -1, &zero);
+        CEventSoundQuiet ev((CEntity*)p, 45.0f, -1, &zero);
         GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
     }
     return true;
@@ -283,7 +279,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
 
     if (targetType == 2) {
         if (((CVehicle*)target)->m_nVehicleSubType == 6 &&
-            ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > g_8a1d10) {
+            ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > 0.10000000149011612) {
             MakeAbortable(p, 1, 0);
             return true;
         }
@@ -383,16 +379,16 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         }
 
         ped->m_nPedFlags &= ~1u;
-        if (distSq >= g_8a1d10) {
+        if (distSq >= 0.10000000149011612) {
             CVector scaled;
-            scaled.x = diff.x * g_8a23f8;
-            scaled.y = diff.y * g_8a23f8;
-            scaled.z = diff.z * g_8a23f8;
+            scaled.x = diff.x * 0.25;
+            scaled.y = diff.y * 0.25;
+            scaled.z = diff.z * 0.25;
             CVector vel;
             ped->m_vecMoveSpeed = *DivideVector(&vel, &scaled, gTimeStep);
             float mag = ped->m_vecMoveSpeed.Magnitude();
-            if (mag > g_8a1fc0) {
-                float s = g_8a1fc0 / mag;
+            if (mag > 0.20000000298023224) {
+                float s = 0.20000000298023224 / mag;
                 ped->m_vecMoveSpeed.x *= s;
                 ped->m_vecMoveSpeed.y *= s;
                 ped->m_vecMoveSpeed.z *= s;
@@ -407,7 +403,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     field_c = 1;
                     MakeAbortable(p, 1, 0);
-                    float f = ped->m_mass * g_8a8cc8_6ac;
+                    float f = ped->m_mass * -0.10000000149011612;
                     CVector impulse;
                     impulse.x = ped->m_matrix->up.x * f;
                     impulse.y = ped->m_matrix->up.y * f;
@@ -445,17 +441,17 @@ check_finish:
             ped->m_vecMoveSpeed.z = m->up.z * g_94906c_6ac + g_949068_6ac;
         } else {
             ped->m_nPedFlags |= 3u;
-            ped->m_vecMoveSpeed.x = m->up.x * g_8a1e28;
-            ped->m_vecMoveSpeed.y = m->up.y * g_8a1e28;
-            ped->m_vecMoveSpeed.z = m->up.z * g_8a1e28 - g_8a1ef0;
+            ped->m_vecMoveSpeed.x = m->up.x * 0.05000000074505806;
+            ped->m_vecMoveSpeed.y = m->up.y * 0.05000000074505806;
+            ped->m_vecMoveSpeed.z = m->up.z * 0.05000000074505806 - 0.009999999776482582;
         }
         if (ped->IsPlayer()) {
             CVector zero = {0.0f, 0.0f, 0.0f};
-            CEventSoundQuiet ev((CEntity*)p, g_8a1f30_6ac, -1, &zero);
+            CEventSoundQuiet ev((CEntity*)p, 50.0f, -1, &zero);
             GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
         }
         if (anim) {
-            anim->blendDelta = g_8a3ed4_6ac;
+            anim->blendDelta = -8.0f;
         }
         if (phys->m_ignoredCollisionEntity == this->m_ClimbEntity) {
             phys->m_ignoredCollisionEntity = 0;

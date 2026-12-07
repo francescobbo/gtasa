@@ -269,7 +269,9 @@ CObject::~CObject() {
 
 void Func_5b9ef0(int model, CObject* o);                                                                        // 0x5b9ef0 object data of the model into o
 bool IsModelGarageDoor(int model);                                                                              // 0x44bae0
-extern unsigned short g_93ff44, g_93ff48, g_93ff4c; // 0x93ff34 0x93ff38 0x93ff3c 0x93ff44 0x93ff48 0x93ff4c
+extern unsigned short g_93ff44; // 0x93ff44
+extern unsigned short g_93ff48; // 0x93ff48
+extern unsigned short g_93ff4c; // 0x93ff4c
 // 0x5b6740
 void CObject::Init() {
     m_typeStatus = (m_typeStatus & 0xfc) | 4;

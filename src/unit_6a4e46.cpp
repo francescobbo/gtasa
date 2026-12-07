@@ -49,7 +49,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     } while (iVar8 != 0);
 
     for (iVar8 = 0; iVar8 < 2; iVar8++) {
-        fVar2 = (float)g_8a1df8;
+        fVar2 = (float)-1.0;
         *a = perm[iVar8];
         switch (perm[iVar8]) {
             case 0:
@@ -90,9 +90,9 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
         local_34 = local_40;
         cVar3 = IsLineOfSightClear(&local_38, &local_44, 1, 1, 0, 1, 0, 0, 0);
         if (cVar3 != 0) {
-            local_1c = local_10 * (float)g_8a2270;
-            local_18 = local_c * (float)g_8a2270;
-            local_14 = (float)g_8a2270 * local_8;
+            local_1c = local_10 * (float)0.699999988079071;
+            local_18 = local_c * (float)0.699999988079071;
+            local_14 = (float)0.699999988079071 * local_8;
             local_94 = local_1c + local_38;
             local_90 = local_18 + local_34;
             local_8c = local_14 + local_30;
@@ -112,9 +112,9 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
                 local_28 = local_c * g_948de8;
                 local_24 = local_8 * g_948de8;
                 pv6 = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&self->m_placement;
-                local_1c = local_10 * (float)g_8a2270;
-                local_18 = local_c * (float)g_8a2270;
-                local_14 = local_8 * (float)g_8a2270;
+                local_1c = local_10 * (float)0.699999988079071;
+                local_18 = local_c * (float)0.699999988079071;
+                local_14 = local_8 * (float)0.699999988079071;
                 local_10 = local_1c + (pv6->x - 0.0f) + local_2c;
                 local_c = local_18 + (pv6->y - 0.0f) + local_28;
                 local_8 = local_14 + (pv6->z - g_948df4) + local_24;

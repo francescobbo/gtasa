@@ -236,13 +236,6 @@ void PrintString(float x, float y, const char* c);                            //
 void FontRender();                                                            // 0x737b80
 void Func_54dbc0();                                                            // 0x54dbc0
 extern CText gText; // 0x949960
-extern const double d_8be320;     // 0x8be320
-extern const double d_8be318;     // 0x8be318
-extern const double d_8be310;     // 0x8be310
-extern const double d_8b5560;     // 0x8b5560
-extern const double d_8a2370;     // 0x8a2370
-extern const double d_8a1b18;     // 0x8a1b18
-extern const double d_8ae550;     // 0x8ae550
 extern int g_ca3db4;              // 0xca3db4: timer tick (int)
 
 // 0x765890
@@ -255,37 +248,37 @@ void Func_765890(int a, int b, const char* c) {
     Func_737110();
     Func_7615a0();
     Func_59c870();
-    f18 = (float)g_8a1c20 * ((float)gScreenW / (float)g_8a2a88);
-    fc = (float)g_8a3e80 * ((float)g_ca3db4 / (float)g_8a2a90);
-    f10 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8be320;
-    f14 = ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8be318;
+    f18 = (float)200.0 * ((float)gScreenW / (float)640.0);
+    fc = (float)240.0 * ((float)g_ca3db4 / (float)448.0);
+    f10 = ((float)gScreenW / (float)640.0) * (float)440.0;
+    f14 = ((float)g_ca3db4 / (float)448.0) * (float)248.0;
     DrawRect(&f18, ::new (&tmpc) CRGBA(0x40, 0x40, 0x40, 0xff));
-    f18 = ((float)gScreenW / (float)g_8a2a88) * (float)g_8a1c20;
-    fc = ((float)g_ca3db4 / (float)g_8a2a90) * (float)g_8a3e80;
+    f18 = ((float)gScreenW / (float)640.0) * (float)200.0;
+    fc = ((float)g_ca3db4 / (float)448.0) * (float)240.0;
     f8 = (float)(unsigned)a;
     fx = (float)(unsigned)b;
     f8 = f8 / fx;
-    f10 = ((float)g_8a3e80 * f8 + (float)g_8a1c20) * ((float)gScreenW / (float)g_8a2a88);
-    f14 = ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8be318;
+    f10 = ((float)240.0 * f8 + (float)200.0) * ((float)gScreenW / (float)640.0);
+    f14 = ((float)g_ca3db4 / (float)448.0) * (float)248.0;
     DrawRect(&f18, ::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
-    f18 = ((float)gScreenW / (float)g_8a2a88) * (float)g_8a1e70;
+    f18 = ((float)gScreenW / (float)640.0) * (float)120.0;
     f8 = (float)g_ca3db4;
-    fc = (float)g_8a24e8 * (f8 / (float)g_8a2a90);
+    fc = (float)150.0 * (f8 / (float)448.0);
     f10 = (float)gScreenW - f18;
-    f14 = f8 - (f8 / (float)g_8a2a90) * (float)d_8ae550;
+    f14 = f8 - (f8 / (float)448.0) * (float)220.0;
     DrawRect(&f18, ::new (&tmpc) CRGBA(0x32, 0x32, 0x32, 0xd2));
     Font_736e90(0, 0);
     Font_736e80(1);
-    f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8be310;
-    FontSetScale(f8, ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8b5560);
-    f8 = (float)gScreenW - ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
+    f8 = ((float)gScreenW / (float)640.0) * (float)0.45;
+    FontSetScale(f8, ((float)g_ca3db4 / (float)448.0) * (float)0.7);
+    f8 = (float)gScreenW - ((float)gScreenW / (float)640.0) * (float)170.0;
     Font_736d70(f8);
     Font_736ef0(1);
     FontSetColor(*::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
     Font_736d30(1);
     const char* u = gText.Get(c);
-    f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
-    PrintString(f8, ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8a1b18, u);
+    f8 = ((float)gScreenW / (float)640.0) * (float)170.0;
+    PrintString(f8, ((float)g_ca3db4 / (float)448.0) * (float)160.0, u);
     FontRender();
     Func_54dbc0();
 }

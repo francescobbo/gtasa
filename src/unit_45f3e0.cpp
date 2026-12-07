@@ -52,11 +52,16 @@
 #include "tReplayClothesBlock.h"
 #include "tReplayPedBlock.h"
 #include "tReplayBulletBlock.h"
-extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
-extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
-extern float gUnderWaterness, gInterp;                     // 0xd0d07c, 0xd0d05c
-extern short gOldWeather, gNewWeather;                     // 0xd0d070, 0xd0d06c (the record keeps the low bytes)
-extern char g_ce94e9, g_ce94ea;                            // 0xce94e9, 0xce94ea
+extern int gScreenW; // 0xca3db0
+extern int gScreenH; // 0xca3db4
+extern char g_ccef37; // 0xccef37 (debug replay keys)
+extern char g_914ac4; // 0x914ac4 (debug replay keys)
+extern float gUnderWaterness; // 0xd0d07c
+extern float gInterp; // 0xd0d05c
+extern short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
+extern short gNewWeather; // 0xd0d06c (the record keeps the low bytes)
+extern char g_ce94e9; // 0xce94e9
+extern char g_ce94ea; // 0xce94ea
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
 extern int g_9f7210[];       // 0x9f7210
@@ -429,7 +434,8 @@ void Func_462c70() {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914abc;                                  // 0x914abc
-extern char g_bd6f3e, g_c33994; // 0xbd6f3e, 0xc33994
+extern char g_bd6f3e; // 0xbd6f3e
+extern char g_c33994; // 0xc33994
 extern int g_9e22a4;                                    // 0x9e22a4
 extern unsigned gLastRecord_9f7504;                     // 0x9f7504
 void Func_464d40();                                        // 0x464d40 playback step
@@ -815,11 +821,6 @@ void Func_460e30(CClothes* dst, const tReplayClothesBlock* src) {
     return;
 }
 
-extern double gTypedDraft_8a34f0;                // 0x8a34f0
-extern double gTypedDraft_8a34f8;                // 0x8a34f8
-extern double gTypedDraft_8a3500;                // 0x8a3500
-extern float gTypedDraft_8a2444;                 // 0x8a2444
-extern float gTypedDraft_8a24c8;                 // 0x8a24c8
 void DeleteClumpAssociationsByFlags(RwObject* clump, int flags); // 0x4e0730
 
 // 0x45fb50
@@ -841,15 +842,15 @@ void Func_45fb50(CPed* ped, tReplayAnimState* param_2) {
         }
     }
     piVar9 = CAnimManager::BlendAnimation(((void*)iVar11), (int)uVar8, (int)uVar10, 100.0f);
-    piVar9->SetCurrentTime((float)(param_2->time * gTypedDraft_8a3500));
-    piVar9->speed = (float)(param_2->speed * gTypedDraft_8a34f8);
+    piVar9->SetCurrentTime((float)(param_2->time * 0.01568627543747425));
+    piVar9->speed = (float)(param_2->speed * 0.0117647061124444);
     piVar9->SetBlend(1.0f, 1.0f);
     piVar9->callback = 0;
     if (param_2->second.blend != 0 && param_2->second.animId != 0) {
         unsigned short w2 = param_2->second.animId;
-        float A = (float)(param_2->second.time * gTypedDraft_8a3500);
-        float B = (float)(param_2->second.speed * gTypedDraft_8a34f8);
-        float C = (float)(param_2->second.blend * gTypedDraft_8a34f0);
+        float A = (float)(param_2->second.time * 0.01568627543747425);
+        float B = (float)(param_2->second.speed * 0.0117647061124444);
+        float C = (float)(param_2->second.blend * 0.007843137718737125);
         bool go = true;
         if (w2 <= 3) {
             uVar10 = ped->m_animGroup;
@@ -870,9 +871,9 @@ void Func_45fb50(CPed* ped, tReplayAnimState* param_2) {
     DeleteClumpAssociationsByFlags(ped->m_rwObject, 0x10);
     unsigned short uVar6b = param_2->partial.animId;
     if (uVar6b != 0) {
-        float A2 = (float)(param_2->partial.time * gTypedDraft_8a3500);
-        float B2 = (float)(param_2->partial.speed * gTypedDraft_8a34f8);
-        float C2 = (float)(param_2->partial.blend * gTypedDraft_8a34f0);
+        float A2 = (float)(param_2->partial.time * 0.01568627543747425);
+        float B2 = (float)(param_2->partial.speed * 0.0117647061124444);
+        float C2 = (float)(param_2->partial.blend * 0.007843137718737125);
         if (0.0f < C2 && uVar6b != 3) {
             unsigned int idx = param_2->partial.groupId;
             CAnimBlock* entry = gAnimAssocGroups[idx].block;

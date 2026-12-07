@@ -525,15 +525,12 @@ void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);           
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                                      // 0x4419a0
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
-extern float g_8a24b8_4762;                                                                                    // 0x8a24b8
 CEventGroup* GetEventGlobalGroup();                                                                            // 0x4b31c0
 extern float g_abbe1c_4762;                                                                                    // 0xabbe1c
 extern float g_abbe18_4762;                                                                                    // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
 void Func_449450(unsigned char param_1);                                                                             // 0x449450
 int Func_446930();                                                                                             // 0x446930
-extern float gFlt_8a1efc;                                                                                      // 0x8a1efc
-extern double gBranchDraft_8a1ee0;                                                                             // 0x8a1ee0
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName);                     // 0x5a0b70
 void ChangeBlipScale(int handle, int scale);                                                                  // 0x5a0ea0
 int GetActualBlipArrayIndex(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
@@ -712,7 +709,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
             float f = gScriptParams[2].fParam;
             ped->m_attachType = (short)gScriptParams[1].iParam;
-            ped->m_attachHeadingRange = (float)(f * g_8a1fa8 / g_8a2b68);
+            ped->m_attachHeadingRange = (float)(f * 3.1415927410125732 / 180.0);
             return 0;
         }
         case 0x888: { // add a blip (type 2, named like the script) to param 0; its index -> param
@@ -735,8 +732,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             if (!h)
                 return 0;
             float g = h[4];
-            if (gFlt_8a1efc < g)
-                veh->m_airResistance = (float)(g * g_8a1dd0 / gBranchDraft_8a1ee0);
+            if (0.01f < g)
+                veh->m_airResistance = (float)(g * 0.5 / 1000.0);
             else
                 veh->m_airResistance = g;
             veh->m_airResistance = veh->m_airResistance * s;
@@ -754,7 +751,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             v.x = gScriptParams[0].fParam;
             v.y = gScriptParams[1].fParam;
             v.z = gScriptParams[2].fParam;
-            if (v.z <= g_8a2528)
+            if (v.z <= -100.0)
                 v.z = FindGroundZFor2DCoord(v.x, v.y);
             float r = gScriptParams[3].fParam;
             float best = r + r;
@@ -863,7 +860,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 return 0;
             ped->m_fHealth = 0.0f;
             void* m = TaskNew_859(0x28);
-            CTaskComplexDie* t = (CTaskComplexDie*)(m ? (void*)::new (m) CTaskComplexDie(0, 0, 0xf, g_8a24b8_4762, 0.0f, 0, 0, 0, 0) : 0);
+            CTaskComplexDie* t = (CTaskComplexDie*)(m ? (void*)::new (m) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0);
             CEventScriptCommand ev(3, (CTask*)t, false);
             ped->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
             return 0;

@@ -46,6 +46,7 @@
 #include "QueuedMarker.h"
 #include "C3dMarker.h"
 #include "rw_api.h"
+extern float gFlt_8a1d44_752;  // 0x8a1d44: 3.0f
 
 // Unit 0x74c880-0x753ae0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): skidmarks, marker
 // records, 3d markers, checkpoints.
@@ -2065,7 +2066,6 @@ void* RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 void Func_7612a0();                                      // 0x7612a0
 void Func_54e2b0();                                      // 0x54e2b0
 void RenderPedWeapons();                                  // 0x7676a0
-extern float gFlt_8a1d44_752;  // 0x8a1d44: 3.0f
 // a marker with the alpha divided by 3, rotation rate 1 and no normal
 // 0x752240
 void PlaceMarkerSet(int id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,

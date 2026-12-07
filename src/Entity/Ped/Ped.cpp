@@ -663,20 +663,20 @@ bool CPed::TurnBody() {
     }
     float targetAngle = LimitAngle(field_73c);
     float curHeading = m_fCurrentRotation;
-    if (targetAngle <= curHeading + (float)g_8a1fa8) {
-        if (targetAngle < curHeading - (float)g_8a1fa8) {
-            targetAngle += (float)g_8a1fb0;
+    if (targetAngle <= curHeading + (float)3.1415927410125732) {
+        if (targetAngle < curHeading - (float)3.1415927410125732) {
+            targetAngle += (float)6.2831854820251465;
         }
     } else {
-        targetAngle -= (float)g_8a1fb0;
+        targetAngle -= (float)6.2831854820251465;
     }
     float diff = curHeading - targetAngle;
     m_fAimingRotation = targetAngle;
     float absDiff = diff < 0.0f ? -diff : diff;
-    float eps = (float)g_8a1e28;
+    float eps = (float)0.05000000074505806;
     bool reached = (absDiff <= eps);
     if (!reached) {
-        curHeading -= diff / (float)g_8a1f28;
+        curHeading -= diff / (float)5.0;
     }
     m_fCurrentRotation = curHeading;
     field_73c = targetAngle;

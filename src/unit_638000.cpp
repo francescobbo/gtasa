@@ -167,13 +167,12 @@ static void AddToListHead_639(CEntity* e) {
     gList_ca3e04_638.InsertItem((CPhysical*)e);
 }
 
-extern const double g_8a3468;                           // 0x8a3468
 // 0x638c60
 // draft: walks gCoverPoints (100 records) and keeps the one with the smallest distance that passes
 // the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
 // 1d/2d distance split and the 0x568e60 slot call are simplified placeholders, not traced yet.
 CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
-    float best = g_8a2488;
+    float best = 99999.9f;
     int bestIdx = -1;
     int slot = 0;
     for (int i = 0; i < 100; i++) {
@@ -195,11 +194,11 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
                     z = r->pos.z;
                     // 0x854480 = sin, 0x854350 = cos of the heading byte * 0x8a3468 (x87 argument)
                     float dx = param_2[0] - r->pos.x, dy = param_2[1] - r->pos.y, dz = param_2[2] - r->pos.z;
-                    float ang = (float)(r->field_2 * g_8a3468);
+                    float ang = (float)(r->field_2 * 0.02454369328916073);
                     float sn = (float)sin(ang);
                     float ns = -sn;
                     float cs = (float)cos(ang);
-                    if (cs * dy + ns * dx + dz * g_8a1dd8 <= g_8a1d68) {
+                    if (cs * dy + ns * dx + dz * 0.0 <= 0.0f) {
                         goto next;
                     }
                 } else {
@@ -210,11 +209,11 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
                 CVector* ref = ((CEntity*)(intptr_t)(intptr_t)param_1)->GetPosition();
                 float dz = ref->z - z;
                 if (dz < 0.0f) dz = -dz;
-                if (dz < g_8a1de8) {
+                if (dz < 4.0) {
                     float dx = ref->x - r->pos.x;
                     float dy = ref->y - r->pos.y;
                     float d = sqrtf(dx * dx + dy * dy);
-                    if (d < g_8a1d60 && (d < best || param_3 != 0)) {
+                    if (d < 15.0 && (d < best || param_3 != 0)) {
                         if (param_3 == 0 || d < best) {
                             bestIdx = i;
                             best = d;
@@ -257,7 +256,7 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
             float c = col->m_vecMax.x;
             float d = col->m_vecMax.y;
-            float h = (c <= d ? d : c) + (float)g_8a2238;
+            float h = (c <= d ? d : c) + (float)0.4000000059604645;
             CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             float v[3] = {from[0] - p->x, from[1] - p->y, 0.0f};
             ((CVector*)v)->Normalise(); // 0x5b3380
@@ -278,7 +277,7 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             } rr;
             Func_6c7e40(&rr, 0);
             Func_6c7f50(&rr.status, from[0], from[1], from[2], e->m_matrix, &col->m_boundSphereCenter,
-                        col, &col->m_vecMax, g_8a1b10);
+                        col, &col->m_vecMax, 1000000.0f);
             if (rr.status != 2) return false;
             CVector* p = who->m_matrix ? &who->m_matrix->pos : (CVector*)&who->m_placement;
             float dx1 = rr.p1[0] - p->x, dy1 = rr.p1[1] - p->y;
@@ -764,7 +763,7 @@ unsigned char Func_638730(CCoverPoint* rec, float x, float y, float z) {
         dy = y - rec->pos.y;
         dz = z - rec->pos.z;
         dir = Func_6386c0(buf, rec->field_2);
-        if (dir[1] * dy + dir[0] * dx + dir[2] * dz > g_8a1d68) {
+        if (dir[1] * dy + dir[0] * dx + dir[2] * dz > 0.0f) {
             return 1;
         }
         return 0;

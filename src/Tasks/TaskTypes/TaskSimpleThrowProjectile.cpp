@@ -20,8 +20,6 @@ static inline CVector* EntityPos(void* e) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
 
-extern float g_8a2478; // 0x8a2478
-extern float g_8a2590; // 0x8a2590
 
 // 0x63f260
 CTaskSimpleThrowProjectile::CTaskSimpleThrowProjectile(CEntity* target, CVector pos) : CTaskSimple() {
@@ -55,7 +53,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2) {
         if (m_Anim) {
             m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            m_Anim->blendDelta = g_8a2478;
+            m_Anim->blendDelta = -1000.0f;
             m_Anim = 0;
         }
         return true;
@@ -66,7 +64,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(CPed* a, int b, CEvent* c) {
         if (r == 9 && (((((CEventDamage*)o)->response.field_8) && ((CEventDamage*)o)->m_bAddToEventGroup) || ((CEventDamage*)o)->m_bFallDown)) {
             if (m_Anim) {
                 m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-                m_Anim->blendDelta = g_8a2590;
+                m_Anim->blendDelta = -4.0f;
                 m_Anim = 0;
             }
             m_bIsFinished = 1;

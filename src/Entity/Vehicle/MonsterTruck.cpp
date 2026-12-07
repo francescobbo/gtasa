@@ -15,7 +15,6 @@ extern float g_c0fd50;                                                     // 0x
 extern float g_94b3a4;                                                     // 0x94b3a4
 extern float g_94b3e0;                                                     // 0x94b3e0
 extern float g_94b3e4;                                                     // 0x94b3e4
-extern float g_8a2b70;                                                     // 0x8a2b70
 void* RwMalloc(unsigned size, int hint);                                   // 0x778660
 void RwFree(void* p);                                                      // 0x778680
 
@@ -500,7 +499,7 @@ void CMonsterTruck::SetupSuspensionLines() {
     int c, k;
     tHandlingData* x;
 
-    field_998 = ((CVehicleModelInfo*)mi)->m_fWheelSizeFront * (float)g_8a1dd0;
+    field_998 = ((CVehicleModelInfo*)mi)->m_fWheelSizeFront * (float)0.5;
     if (d->field_10 == 0) {
         d->field_7 |= 1;
         d->field_6 = 4;
@@ -516,10 +515,10 @@ void CMonsterTruck::SetupSuspensionLines() {
     CColDisk* disks = d->m_pDisks;
     for (c = 0; c < 4; c++) {
         ((CVehicleModelInfo*)mi)->GetWheelPosn(c, (CVector*)v, false);
-        col = g_8a1dc8;
+        col = -1.0f;
         if (c > 1) col = 1.0f;
         colv[0] = col;
-        disks[c].Set(field_998, *(CVector*)v, *(CVector*)colv, field_998 * (float)g_8a23c8, 0x3c, 0xd, 0xff);
+        disks[c].Set(field_998, *(CVector*)v, *(CVector*)colv, field_998 * (float)0.6000000238418579, 0x3c, 0xd, 0xff);
         if (c == 1)
             disks[c].flag = 0xf;
         else if (c == 2)
@@ -530,12 +529,12 @@ void CMonsterTruck::SetupSuspensionLines() {
         this->m_aSuspensionLineLength[c] = v[2] + x->m_fSuspensionLowerLimit;
     }
 
-    fVar1 = (1.0f - 1.0f / (x->m_fSuspensionForceLevel * (float)g_8a1de8)) * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]) - this->m_aSuspensionSpringLength[0] + field_998;
+    fVar1 = (1.0f - 1.0f / (x->m_fSuspensionForceLevel * (float)4.0)) * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]) - this->m_aSuspensionSpringLength[0] + field_998;
     this->m_fFrontHeightAboveRoad = fVar1;
     this->m_fRearHeightAboveRoad = fVar1;
     for (k = 0; k < 4; k++) {
         float f7 = ((CVehicleModelInfo*)mi)->Func_6ce0b0(true);
-        this->m_wheelPosition[k] = f7 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad;
+        this->m_wheelPosition[k] = f7 * (float)0.5 - this->m_fFrontHeightAboveRoad;
         this->m_fWheelsSuspensionCompression[k] = 1.0f;
     }
 
@@ -658,9 +657,9 @@ void CMonsterTruck::Vfunc70() {
     CVector* frame = &this->m_matrix->at;
     CVector* centre = GetPosition();
     for (int i = 0; i < 4; i++) {
-        rest[i][0] = frame->x * (float)g_8a1df8;
-        rest[i][1] = frame->y * (float)g_8a1df8;
-        rest[i][2] = frame->z * (float)g_8a1df8;
+        rest[i][0] = frame->x * (float)-1.0;
+        rest[i][1] = frame->y * (float)-1.0;
+        rest[i][2] = frame->z * (float)-1.0;
         CVector* wheel = &this->m_wheelColPoint[i].point;
         if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
             rel[i][0] = wheel->x - centre->x;
@@ -714,5 +713,5 @@ CMonsterTruck::CMonsterTruck(int model, int createdBy) : CAutomobile(model, crea
     this->field_990 = 1.0f;
     this->field_994 = 1.0f;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
-    this->field_998 = (float)(mi->m_fWheelSizeFront * g_8a1dd0);
+    this->field_998 = (float)(mi->m_fWheelSizeFront * 0.5);
 }

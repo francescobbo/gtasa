@@ -45,7 +45,6 @@ void SetClumpPluginInt(void* obj, int v);                                       
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);      // 0x583820
 extern char gPedGroupAllocator_94565c[4];                                                                     // 0x94565c (a CPedGroupDefaultTaskAllocator object)
-extern float g_8bae28;                                                                                        // 0x8bae28 0.5
 void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
@@ -120,8 +119,6 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
 // original also builds an unused CTaskSimpleNone each time (sic)
 // responses 0x5e5 / 0x5ed: o within 12 of the leader: every member hassles o's car (an automobile
 // with a free seat, only when b is clear) or o (mode 2 when b, else 1; 12-20 s)
-extern float g_8b74dc_615; // 0x8b74dc 144
-extern float g_8a2318_615; // 0x8a2318 0.65
 // 0x615ac0
 class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
     if (!o)
@@ -136,7 +133,7 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
     d.y = op->y - lp->y;
     d.z = op->z - lp->z;
     float d2 = d.z * d.z + d.x * d.x + d.y * d.y;
-    if (d2 > g_8b74dc_615)
+    if (d2 > 144.0f)
         return 0;
     CPed** m = g->membership.members;
     if ((o->m_nPedFlags & 0x100) && o->m_pVehicle && !o->m_pVehicle->m_nVehicleSubType) {
@@ -144,7 +141,7 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
             return 0;
         for (int n = 8; n; n--, m++) {
             if (*m && o->m_pVehicle->FindFreeSeat_70dd10() != -1) {
-                CTaskGangHassleVehicle task(o->m_pVehicle, -1, 0, 0.25f, g_8a2318_615);
+                CTaskGangHassleVehicle task(o->m_pVehicle, -1, 0, 0.25f, 0.65f);
                 {
                     CTaskSimpleNone none; // unused, sic
                     g->intel.SetTask_612fe0(*m, (CTask*)&task, g->intel.pairs_c, -1, false);
@@ -184,7 +181,6 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // and o is not a player: the follower nearest o (4..10 away) gets o's "CompDoDealResp" task, o a
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
 extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
-extern float g_8a4448; // 0x8a4448 999999
 // 0x615fd0
 class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !o->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x390))
@@ -196,7 +192,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!type || type == 1)
         return 0;
     CPed* best = 0;
-    float bestD = g_8a4448;
+    float bestD = 999999.0f;
     CPed** m = g->membership.members;
     for (int n = 7; n; n--, m++) {
         CPed* q = *m;
@@ -249,7 +245,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     if (!type || type == 1)
         return 0;
     CPed* best = 0;
-    float bestD = g_8a4448;
+    float bestD = 999999.0f;
     CPed** m = g->membership.members;
     for (int n = 7; n; n--, m++) {
         CPed* q = *m;
@@ -974,7 +970,7 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
             grp->membership.AddFollower(peds[k]);
         grp->membership.Process();
         grp->intel.Process();
-        CTask* wander = new CTaskComplexWanderGang(4, (unsigned char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 5000, 1, g_8bae28);
+        CTask* wander = new CTaskComplexWanderGang(4, (unsigned char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 5000, 1, 0.5f);
         CPed* p = peds[k];
         p->m_intelligence->m_TaskMgr.SetTask(wander, 4, 0);
         CTask* be = new CTaskComplexBeInGroup(g, 0);
@@ -1210,10 +1206,6 @@ void CPedIK::Func_619de0(CVector* target, float s) {
     Func_619b30(yaw, pitch, false, s);
 }
 
-extern float g_8b751c;  // 0x8b751c
-extern float g_8b7524;  // 0x8b7524
-extern float g_8b7528;  // 0x8b7528
-extern double g_8b7568; // 0x8b7568
 extern char g_945718;   // 0x945718
 // 0x619f90
 void CPedIK::RotateTorsoForArm(CVector* target) {
@@ -1228,13 +1220,13 @@ void CPedIK::RotateTorsoForArm(CVector* target) {
     if (QUARTER_PI < a) {
         a = (float)(a - QUARTER_PI);
         if (a > QUARTER_PI)
-            a = g_8b751c;
+            a = 0.7853982f;
         else if (a == 0.0f)
             return;
-    } else if (g_8b7524 > a) {
-        a = (float)(a - g_8b7568);
-        if (a < g_8b7528)
-            a = g_8b7528;
+    } else if (-1.0471976f > a) {
+        a = (float)(a - (-1.0471975803375244));
+        if (a < -0.34906587f)
+            a = -0.34906587f;
         else if (a == 0.0f)
             return;
     } else {
@@ -1446,10 +1438,9 @@ void CPedGroupIntelligence::SetDefaultTaskAllocatorType(int t) {
     SetDefaultTaskAllocator(a);
 }
 
-extern float gPedGroupFollowRange_8b7340; // 0x8b7340 (60.0)
 // 0x617db0
 CPedGroup::CPedGroup() {
-    membership.m_separationRange = gPedGroupFollowRange_8b7340;
+    membership.m_separationRange = 60.0f;
     for (int i = 0; i < 7; i++)
         membership.members[i] = 0;
     membership.leader = 0;
@@ -1498,9 +1489,6 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
 }
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
-extern float g_8a1d44;                                                  // 0x8a1d44 (float constant, placeholder name)
-extern float g_8a1dcc;                                                  // 0x8a1dcc (float constant, max height difference)
-extern double g_8b7508;                                                 // 0x8b7508 (float constant)
 extern char g_bfce94[];                                                 // 0xbfce94 (area)
 extern char g_bfcedc[];                                                 // 0xbfcedc (area)
 extern char g_bfcdb8;                                                   // 0xbfcdb8 (flag)
@@ -1520,19 +1508,19 @@ char __stdcall Func_6186a0(int a0, int a1, CVector* a2, int type) {
     int g = AddPedGroup();
     if (g < 0)
         return 0;
-    if (gCamera.IsSphereVisibleM(p, g_8a1d44, g_bfce94) || (g_bfcdb8 && gCamera.IsSphereVisibleM(p, g_8a1d44, g_bfcedc))) {
+    if (gCamera.IsSphereVisibleM(p, 3.0f, g_bfce94) || (g_bfcdb8 && gCamera.IsSphereVisibleM(p, 3.0f, g_bfcedc))) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
-        if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
+        if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
             return 0;
     }
-    if (!Func_624980(p, g_8a1d44, -1, 0, 1, 1, 1))
+    if (!Func_624980(p, 3.0f, -1, 0, 1, 1, 1))
         return 0;
     bool found = false;
-    float gz = GroundZ(p->x, p->y, p->z + g_8a1dc0, &found, 0);
+    float gz = GroundZ(p->x, p->y, p->z + 1.0, &found, 0);
     if (!found)
         return 0;
-    float z = gz + g_8a1dc0;
+    float z = gz + 1.0;
     if (z < p->z)
         z = p->z;
     short kind = (short)(a0 - 7);
@@ -1557,13 +1545,13 @@ char __stdcall Func_6186a0(int a0, int a1, CVector* a2, int type) {
         // ring offset around the first point (table at 0xca6da0), placed on the ground
         float ox = gGangFollowerOffsets.xy[2 * k], oy = gGangFollowerOffsets.xy[2 * k + 1];
         CVector* cam = first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
-        float v[3] = {cam->x + ox, cam->y + oy, cam->z + g_8a1dd8};
+        float v[3] = {cam->x + ox, cam->y + oy, cam->z + 0.0};
         SetPosnV(np, 0, v);
         CVector* ep = EntityPos_617(np);
         float ps[3] = {ep->x, ep->y, ep->z};
         bool onGround = false;
-        float gz2 = GroundZ(ps[0], ps[1], ps[2] + g_8a1dc0, &onGround, 0);
-        float h = gz2 + g_8a1dc0;
+        float gz2 = GroundZ(ps[0], ps[1], ps[2] + 1.0, &onGround, 0);
+        float h = gz2 + 1.0;
         if (h < ps[2])
             h = ps[2];
         if (!onGround) {
@@ -1571,7 +1559,7 @@ char __stdcall Func_6186a0(int a0, int a1, CVector* a2, int type) {
             continue;
         }
         float dh = fabs(h - first->GetPosition()->z);
-        if (dh > g_8a1dcc) {
+        if (dh > 1.0f) {
             RemovePed_62e8f0((CEntity*)np);
             continue;
         }
@@ -1611,13 +1599,13 @@ char __stdcall Func_618be0(int a0, int a1, CVector* a2, int type) {
     int g = AddPedGroup();
     if (g < 0)
         return 0;
-    float spacing = g_8a1fb0 / (float)a1;
-    float r = g_8a1dd0 / (1.0f - (float)cos(0.0f /* x87 operand lost in the draft */)) /* _CIcos */;
+    float spacing = 6.2831854820251465 / (float)a1;
+    float r = 0.5 / (1.0f - (float)cos(0.0f /* x87 operand lost in the draft */)) /* _CIcos */;
     float len = (float)sqrt(r);
     if (gCamera.IsSphereVisible(p, len)) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
-        if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * g_8b7508)
+        if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
             return 0;
     }
     if (!Func_624980(p, len, -1, 0, 1, 1, 1))
@@ -1626,15 +1614,15 @@ char __stdcall Func_618be0(int a0, int a1, CVector* a2, int type) {
     int groupCount = 0;
     CPed* peds[8];
     for (int i = 0; i < a1 && placed < 8; i++) { // shortcut: capped at 8 peds (local array size)
-        float dist = len * (((float)DraftCall_00853e0c() / g_8a1f20) * g_8a2238 - g_8a1fc0) * spacing;
+        float dist = len * (((float)DraftCall_00853e0c() / 32767.0) * 0.4000000059604645 - 0.20000000298023224) * spacing;
         float ca = (float)cos(0.0f /* x87 operand lost in the draft */); // _CIcos
         float sa = (float)sin(0.0f /* x87 operand lost in the draft */); // _CIsin
         float px = p->x + ca * dist;
         float py = p->y + sa * dist;
-        float pz = p->z + g_8a1dc0;
+        float pz = p->z + 1.0;
         bool onGround = false;
         float gz2 = GroundZ(px, py, pz, &onGround, 0);
-        float h = gz2 + g_8a1dc0;
+        float h = gz2 + 1.0;
         if (!onGround)
             continue;
         if (h < p->z)

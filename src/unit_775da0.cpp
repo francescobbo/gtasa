@@ -408,7 +408,6 @@ int FindWeaponType(const char* name) {
     return 0;
 }
 
-extern double g_8a4008; // 0x8a4008
 // 0x7772e0
 float __fastcall Func_7772e0(CWeaponInfo* info) {
     int n = info->m_nSkillLevel + 2;

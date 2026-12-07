@@ -387,7 +387,6 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
 
 void SuspendCounter();              // 0x57a7e0
 void ResumeCounter();               // 0x57a810
-extern float gIplLoadMargin_8a1be0; // 0x8a1be0
 // IPLs around pos (in the player's area) that are required and not loaded are loaded right away
 // 0x4054f0
 void LoadIplsNow(float* pos) {
@@ -402,7 +401,7 @@ void LoadIplsNow(float* pos) {
         if (!d || b->disableDynamicStreaming || !b->field_2e)
             continue;
         float v[2] = {pos[0], pos[1]};
-        if (((CRect*)d)->IsPointInside(v, gIplLoadMargin_8a1be0) && gStreamingInfo[i + 0x62a7].loadState != 1) {
+        if (((CRect*)d)->IsPointInside(v, -190.0f) && gStreamingInfo[i + 0x62a7].loadState != 1) {
             RequestModel_408b00(i + 0x62a7, 0x18);
             if (!gCamera.GetScreenFadeStatus())
                 gMenu.ShowMessage("LOADCOL", 0, 0);

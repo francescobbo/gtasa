@@ -21,8 +21,6 @@ extern short g_ca508c;     // 0xca508c
 extern void* g_ca5094;     // 0xca5094 the CColSphere the fight uses
 extern char g_ca4ff4;      // 0xca4ff4
 extern CColModel gColModel_ca505c; // 0xca505c (the col model owner's type; the fight writes its bound box and sphere)
-extern float g_8a2408;     // 0x8a2408
-extern float g_8b84c0;     // 0x8b84c0 (distance threshold, name from address)
 
 // callees (this-call with the object in ecx): member calls on the class that declares the address.
 static inline void Func_5537f0(CEntity* self) { ((CPhysical*)self)->AddToMovingList(); }
@@ -39,7 +37,6 @@ static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { 
 // 0x5fbea0 is CPed::IsAlive (Ped.h); the caller tests the target as a ped (see the type test above)
 static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive(); }
 static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
-extern float g_8a23dc;  // 0x8a23dc
 extern float g_ca5024;  // 0xca5024
 
 extern int g_ca4744[];    // 0xca4744 sounds by (+0x24, +0x25)
@@ -50,8 +47,8 @@ extern float g_ca4944[];  // 0xca4944 table of 0x88-byte rows; the fight reads t
 void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
     CVector n = *normal;
     CEntity* o = obj;
-    float scale = (float)(this->Func_63bfa0(ped) * g_8a17c8);
-    if (((CObject*)o)->m_damageEffect < 200 && !(((CPhysical*)o)->m_physicalFlags & 4) && !(g_8b84c0 <= ((CObject*)obj)->m_objectData->colDamageMultiplier)) {
+    float scale = (float)(this->Func_63bfa0(ped) * 10.0);
+    if (((CObject*)o)->m_damageEffect < 200 && !(((CPhysical*)o)->m_physicalFlags & 4) && !(99.9f <= ((CObject*)obj)->m_objectData->colDamageMultiplier)) {
         unsigned flags = obj->m_flags;
         CObjectInfo* ci = ((CObject*)obj)->m_objectData;
         if (((flags & 4) || (flags & 0x40000)) && !(0.0f < ci->uprootLimit)) {
@@ -60,7 +57,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         }
         flags = obj->m_flags;
         if (!(flags & 4) && !(flags & 0x40000)) {
-            float k = (((CPhysical*)o)->m_physicalFlags & 0x80) ? g_8a2408 : g_8a22c0;
+            float k = (((CPhysical*)o)->m_physicalFlags & 0x80) ? -0.1f : -0.5f;
             CVector* pb = obj->m_matrix ? &obj->m_matrix->pos : obj->m_placement.GetPos();
             Func_553b20(obj, (float)(k * n.x), (float)(k * n.y), (float)(k * n.z),
                         pos->x - pb->x, pos->y - pb->y, pos->z - pb->z, 1);
@@ -102,8 +99,8 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     CPed* ped_c = ped;
     CVector origin = {0.0f, 0.0f, 0.0f};
     float row = g_ca4944[(this->m_nComboSet - 4) * 0x22];
-    float reachLo = (float)(g_8a1fc0 + (row + g_ca5024)); // [ebp-0x18]
-    float reachHi = (float)((row + g_ca5024) + g_8a2238); // [ebp-0x10]
+    float reachLo = (float)(0.20000000298023224 + (row + g_ca5024)); // [ebp-0x18]
+    float reachHi = (float)((row + g_ca5024) + 0.4000000059604645); // [ebp-0x10]
     CEntity* target = this->m_pTargetEntity;
 
     if (target) {
@@ -113,9 +110,9 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         GetBonePosition(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {
             CVector* p = ped->m_matrix ? &ped->m_matrix->pos : ped_c->m_placement.GetPos();
-            if (p->z - (float)g_8a1fc0 > 0.0f) { // unsure: sign test on the ped's z
+            if (p->z - (float)0.20000000298023224 > 0.0f) { // unsure: sign test on the ped's z
                 if (!(((CPed*)target)->m_nPedFlags & 0x4000000)) return false;
-                reachHi = (float)(reachHi - g_8a2238);
+                reachHi = (float)(reachHi - 0.4000000059604645);
             }
         }
         CTask* e = ((CPed*)target)->m_intelligence->m_TaskMgr.GetSimplestActiveTask();

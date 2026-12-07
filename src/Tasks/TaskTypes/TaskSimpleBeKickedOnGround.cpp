@@ -17,13 +17,12 @@ CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
 // 0x63f850
 int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
 
-extern float g_8a2590;                             // 0x8a2590
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x63f860
 CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
     if (m_Anim) {
-        m_Anim->blendDelta = g_8a2590;
+        m_Anim->blendDelta = -4.0f;
         m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
@@ -69,7 +68,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
         return;
     }
     puVar3 = FirstAssocWithFlag(param_2->m_rwObject, 0x800);
-    piVar4 = CAnimManager::BlendAnimation(param_2->m_rwObject,(int)(0), (int)((-(unsigned int)(puVar3 != 0) & 3) + 0x24), (float)(g_8a251c));
+    piVar4 = CAnimManager::BlendAnimation(param_2->m_rwObject,(int)(0), (int)((-(unsigned int)(puVar3 != 0) & 3) + 0x24), (float)(8.0f));
     this->m_Anim = piVar4;
     this->m_Anim->SetCurrentTime((float)(0.0));
     this->m_Anim->flags = this->m_Anim->flags | 1;
@@ -88,7 +87,6 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
     return;
 }
 
-extern float gLayoutDraft_8a2590; // 0x8a2590
 
 // 0x63f8d0
 bool CTaskSimpleBeKickedOnGround::MakeAbortable(CPed* param_2, int param_3, CEvent* unused0) {

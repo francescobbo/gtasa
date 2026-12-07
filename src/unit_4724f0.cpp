@@ -35,7 +35,8 @@
 #include "DataGlobals.h"
 #include "AnimManager.h"
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
-extern int gScreenW, gScreenH;                             // 0xca3db0, 0xca3db4
+extern int gScreenW; // 0xca3db0
+extern int gScreenH; // 0xca3db4
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
 
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
@@ -174,7 +175,6 @@ char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildin
                   bool objects, bool dummies);                              // 0x582770
 bool IsGlassModel(CEntity* e);                                       // 0x46f6c0
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
-extern float g_8bcd04_472;                                                  // 0x8bcd04
 int Func_6758b0(CVehicle* veh, int i);                                      // 0x6758b0
 void Func_407fb0(char a0); // 0x407fb0
 void AddToListA_4705e0(int value); // 0x4705e0
@@ -183,7 +183,6 @@ int Func_46f730();                 // 0x46f730
 // commands 1800-1899; written lazily: a command not written yet stops at its original case label
 // part 2 of commands 1800-1899 (0x734 .. 0x76b)
 bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
-extern float g_8a3804_b2;                                  // 0x8a3804 start of the nearest-distance search
 void Func_6253b0(int a, int b, int c);                     // 0x6253b0
 extern int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
@@ -347,7 +346,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x73c: { // vehicle (handle, component): 0x6f57d0 on its +0x5a0 (component + 5, constant, 1.0)
             CollectParameters(2);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)v, gScriptParams[1].iParam + 5, g_8bcd04_472, 1.0f);
+            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)v, gScriptParams[1].iParam + 5, 150.0f, 1.0f);
             return 0;
         }
         case 0x73f: { // random free ped in sphere (x, y, z, radius, 3 flags for 0x48edb0) -> nearest handle or -1; marks it as created by the script
@@ -355,7 +354,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             float px = gScriptParams[0].fParam, py = gScriptParams[1].fParam, pz = gScriptParams[2].fParam;
             float r = gScriptParams[3].fParam;
             int found = -1;
-            float best = g_8a3804_b2;
+            float best = 9999.9f;
             for (int n = gPedPool->size; n;) {
                 n--;
                 CPed* p = gPedPool->GetAt(n);
@@ -430,21 +429,21 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             float b = gScriptParams[2].fParam;
             unsigned short n = gNumScriptRects_b2;
             tScriptRectangle* e = &IntroRectangles[n];
-            float ca = (float)(gScriptParams[3].fParam * g_8a1dd0);
-            float da = (float)(g_8a1dd0 * gScriptParams[4].fParam);
+            float ca = (float)(gScriptParams[3].fParam * 0.5);
+            float da = (float)(0.5 * gScriptParams[4].fParam);
             e->m_nType = 5;
             e->m_nTextureId = (short)(gScriptParams[0].iParam - 1);
-            double t0 = gScreenW / g_8a2a88;
+            double t0 = gScreenW / 640.0;
             float lx = a - ca;
             e->cornerA[0] = (float)(lx * t0);
-            double t1 = gScreenH / g_8a2a90;
+            double t1 = gScreenH / 448.0;
             float ly = b - da;
             e->cornerA[1] = (float)(ly * t1);
             float rx = a + ca;
             e->cornerB[0] = (float)(t0 * rx);
             float ry = b + da;
             e->cornerB[1] = (float)(t1 * ry);
-            e->m_nAngle = (float)(gScriptParams[5].fParam * g_8a1fa8 / g_8a2b68);
+            e->m_nAngle = (float)(gScriptParams[5].fParam * 3.1415927410125732 / 180.0);
             CRGBA c((unsigned char)gScriptParams[6].iParam, (unsigned char)gScriptParams[7].iParam,
                     (unsigned char)gScriptParams[8].iParam, (unsigned char)gScriptParams[9].iParam);
             unsigned short k = gNumScriptRects_b2;
@@ -707,7 +706,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 float* p = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
                 CVector zero = {0.0f, 0.0f, 0.0f};
                 CVector pos = {p[0], p[1], p[2]};
-                Func_739910((CEntity*)e, g_8a2488, zero, pos, 0);
+                Func_739910((CEntity*)e, 99999.9f, zero, pos, 0);
                 e->m_objectFlags |= 0x400;
                 return 0;
             }
@@ -777,7 +776,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x730: { // vehicle (handle, component): 0x6f57d0 on its +0x5a0 (component + 11, constant, 1.0)
             CollectParameters(2);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)v, gScriptParams[1].iParam + 0xb, g_8bcd04_472, 1.0f);
+            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)v, gScriptParams[1].iParam + 0xb, 150.0f, 1.0f);
             return 0;
         }
         case 0x731: { // vehicle (handle, heading degrees): rebuild its matrix rotation about Z, keep the position

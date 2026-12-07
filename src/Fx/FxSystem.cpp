@@ -487,13 +487,11 @@ int CFxSystem::Func_4b1fe0(void (*cb)(CFxParticle*, int, float**), float* extra)
     return count;
 }
 
-extern float g_8a4448; // 0x8a4448 999999.0
-extern float g_8a32e0; // 0x8a32e0 -999999.0
 // the box starts at the system's origin (when no entry matched) and grows over the entries
 // 0x4b2100
 void CFxSystem::GetBoundingBoxWld(float* out) {
-    out[0] = out[2] = out[4] = g_8a4448;
-    out[1] = out[3] = out[5] = g_8a32e0;
+    out[0] = out[2] = out[4] = 999999.0f;
+    out[1] = out[3] = out[5] = -999999.0f;
     if (Func_4b1fe0(Func_4b2060, out) == 0) {
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
         if (m_parent)

@@ -20,15 +20,13 @@
 extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern char g_ca70b4;                                                          // 0xca70b4 forces the place-around-cover path of 0x6c96c0
-extern float g_8a3120;                                                         // 0x8a3120 30.0
-extern double g_8a8d20;                                                        // 0x8a8d20 -1000.0
 extern float g_8a3e6c;                                                         // 0x8a3e6c FLT_MAX
 __declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
 int RandomRange(int lo, int hi);                                               // 0x407320
 
 static inline CVector* Pos_6c9(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 // a look-about of 1 to 2 s (the original's random number inlined)
-static inline CTask* NewLookAbout_6c9() { return new CTaskSimpleLookAbout(1000 - (int)((float)(rand() & 0xffff) * g_8a1cf8 * g_8a8d20)); }
+static inline CTask* NewLookAbout_6c9() { return new CTaskSimpleLookAbout(1000 - (int)((float)(rand() & 0xffff) * 0.000030517578125 * -1000.0)); }
 
 // 0x6c9550
 CTaskAllocator::~CTaskAllocator() {}
@@ -84,7 +82,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* a0) {
     if (g_ca70b4 || (target && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0())) {
         placed.Func_6c8480(&members);
         CVector* p = Pos_6c9(target);
-        CFormation::FindCoverPoints(p->x, p->y, p->z, g_8a3120);
+        CFormation::FindCoverPoints(p->x, p->y, p->z, 30.0f);
         p = Pos_6c9(target);
         CFormation::DistributeDestinations_CoverPoints(&placed, p->x, p->y, p->z);
         for (int i = 0; i < placed.count; i++) {
@@ -203,7 +201,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence* a0)
         CPed* victim;
         CFormation::ReturnTargetPedForPed(ped, &victim);
         seq.AddTask(new CTaskComplexKillPedOnFoot(victim, -1, 0, 0, 0, 2));
-        seq.AddTask(new CTaskSimpleStandStill(999999, true, false, g_8a251c));
+        seq.AddTask(new CTaskSimpleStandStill(999999, true, false, 8.0f));
         intel->SetTask_612fe0(ped, &seq, intel->pairs_c, -1, false);
     }
 }

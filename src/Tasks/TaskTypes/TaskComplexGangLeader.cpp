@@ -17,9 +17,6 @@
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 #include "Timer.h"
-extern float g_8badf4;              // 0x8badf4
-extern float g_8badf8;              // 0x8badf8
-extern float g_8a3244;              // 0x8a3244
 static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.0); }
 
 // 0x6864f0
@@ -73,18 +70,18 @@ CTask* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
         float f = Rand01_686();
         CPed* m = m_Gang->membership.GetMember((int)(n * f));
         if (m)
-            return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)m, g_8badf4, g_8badf8);
+            return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)m, 0.5f, 0.2f);
     }
     float f = Rand01_686();
     int r = (int)(f * 100.0);
     if (n >= 3 && r <= 95) {
-        return new CTaskSimpleStandStill(5000, false, false, g_8a251c);
+        return new CTaskSimpleStandStill(5000, false, false, 8.0f);
     }
     f = Rand01_686();
     field_10 = gTimeMs;
     field_14 = 15000 - (int)(f * -15000.0);
     field_18 = 1;
-    return new CTaskComplexWanderGang(4, (unsigned char)(Rand01_686() * 8.0), 5000, 1, g_8a3244);
+    return new CTaskComplexWanderGang(4, (unsigned char)(Rand01_686() * 8.0), 5000, 1, 0.05f);
 }
 
 // 0x686850

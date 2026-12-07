@@ -11,7 +11,6 @@ int CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::GetTaskType() { return 828
 // 0x66bf00
 bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
-extern float g_8badf0_66f; // 0x8badf0
 
 // 0x670fc0
 bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed* ped) {
@@ -20,7 +19,7 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed* ped) {
         float r;
     } v; // go-to target (x, y, z, radius) as one 16-byte value
     ComputeTarget(&v.p);
-    v.r = g_8badf0_66f;
+    v.r = 0.5f;
     // inlined target setter of the go-to-point task: only touches it when the target changed
     CTaskSimpleGoToPoint* g = m_TaskGoToPoint;
     if (g->m_vecTargetPoint.x != v.p.x || g->m_vecTargetPoint.y != v.p.y || g->m_vecTargetPoint.z != v.p.z || g->field_18 != v.r) {
@@ -29,7 +28,7 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed* ped) {
         g->m_GoToFlags = (g->m_GoToFlags & 0xf0) | 0x20;
     }
     if (m_TaskGoToPoint->ProcessPed(ped)) {
-        CTaskSimpleStandStill s(-1, false, false, g_8a251c);
+        CTaskSimpleStandStill s(-1, false, false, 8.0f);
         s.ProcessPed(ped);
         return true;
     }

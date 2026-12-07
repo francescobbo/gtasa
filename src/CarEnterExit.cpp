@@ -34,10 +34,7 @@
 #include "ColData.h"
 void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim association with the flags
 void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00 next one
-extern float g_8a2478;                            // 0x8a2478
 unsigned GetPedTypeBit(int pedType);              // 0x6251d0
-extern float g_8a24d4;                                            // 0x8a24d4
-extern float g_8a2444;                // 0x8a2444
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool b1, bool b2, bool b3,
                         bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
 
@@ -50,15 +47,13 @@ CTask* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* p0) {
     return 0;
 }
 
-extern float g_8badfc;        // 0x8badfc 0.5
-extern float g_8bae00;        // 0x8bae00 2.0
 // CreateSubTask (0x672fb0, unit_66c0b0.cpp), inlined here: its two news give the original's EH state 1
 static inline CTask* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int type) {
     if (type == 0xcb)
-        return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
+        return new CTaskSimpleStandStill(-1, false, false, 8.0f);
     if (type == 0x387) {
         t->Func_66e320();
-        return new CTaskComplexGoToPointAndStandStill(4, &t->m_TargetPos, g_8badfc, g_8bae00, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(4, &t->m_TargetPos, 0.5f, 2.0f, 0, 0);
     }
     return 0;
 }
@@ -69,12 +64,11 @@ CTask* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed* p0) {
 }
 
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); // 0x675960
-extern float g_8add80;                                                          // 0x8add80
 // 0x674b00
 CTask* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
     if (p0->IsPlayer() && m_Vehicle != 0) {
         if (Func_675960(p0, m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
-            return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
+            return new CTaskSimpleStandStill(-1, false, false, 8.0f);
         }
     }
     if (m_pSubTask->GetSubTask() != 0 && m_pSubTask->GetSubTask()->GetTaskType() != 0xcb) {
@@ -82,8 +76,8 @@ CTask* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
         float dx = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.x - m_TargetPos.x;
         float dy = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.y - m_TargetPos.y;
         float dz = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.z - m_TargetPos.z;
-        if (g_8add80 < dx * dx + dy * dy + dz * dz) {
-            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&m_TargetPos, g_8badfc, g_8bae00, 0);
+        if (0.040000003f < dx * dx + dy * dy + dz * dz) {
+            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&m_TargetPos, 0.5f, 2.0f, 0);
         }
     }
     return m_pSubTask;
@@ -595,24 +589,24 @@ void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
     CVehicle* v = veh;
     if (inside) {
         if (veh->GetRideAnimData()) {
-            CAnimManager::BlendAnimation(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, g_8a2444);
+            CAnimManager::BlendAnimation(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, 1000.0f);
         } else if (veh->m_nVehicleType == 5) {
             if (v->m_pHandling->m_nModelFlags & 0x400)
-                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3c, g_8a2444);
+                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3c, 1000.0f);
             else
-                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x51, g_8a2444);
+                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x51, 1000.0f);
         } else if ((char)v->m_vehicleFlagBytes[1] & 8) {
-            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3d, g_8a2444);
+            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3d, 1000.0f);
         } else {
-            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3c, g_8a2444);
+            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3c, 1000.0f);
         }
     } else {
         if (veh->GetRideAnimData())
-            CAnimManager::BlendAnimation(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, g_8a2444);
+            CAnimManager::BlendAnimation(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, 1000.0f);
         else if ((char)v->m_vehicleFlagBytes[1] & 8)
-            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x41, g_8a2444);
+            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x41, 1000.0f);
         else
-            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x40, g_8a2444);
+            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x40, 1000.0f);
     }
     ped->StopNonPartialAnims();
 }
@@ -768,12 +762,12 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
     CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)FirstAssocWithFlag(ped->m_rwObject, 0x10);
     while (assoc != 0) {
         assoc->flags |= 4;
-        assoc->blendDelta = g_8a2478;
+        assoc->blendDelta = -1000.0f;
         assoc = (CAnimBlendAssociation*)NextAssocWithFlag(((void*)assoc), 0x10);
     }
     ped->Func_5fadf0();
     if (GetAssociation(ped->m_rwObject, 3) == 0) {
-        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a2444);
+        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
     }
     if (b) {
         veh->m_vehicleFlagBytes[2] &= 0xf7;
@@ -1492,7 +1486,6 @@ unsigned int CTaskSimpleCreateCarAndGetIn::Func_674c60(unsigned char param_2) {
     return (intptr_t)param_1;
 }
 
-extern float gMoreDraft_8ba1e4;                // 0x8ba1e4
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
@@ -1569,7 +1562,6 @@ unsigned char Func_674eb0(CVehicle* param_1, char param_2, char param_3) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern float gBranchDraft_8ba1e4;        // 0x8ba1e4
 
 // 0x6771e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -1599,14 +1591,14 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
     float local_c;
     unsigned char local_5;
 
-    local_20 = gBranchDraft_8ba1e4;
-    local_1c = gBranchDraft_8ba1e4;
+    local_20 = 999.0f;
+    local_1c = 999.0f;
     cVar1 = (char)param_2->m_pHandling->m_nAnimGroup;
-    local_10 = gBranchDraft_8ba1e4;
-    local_c = gBranchDraft_8ba1e4;
-    local_18 = gBranchDraft_8ba1e4;
+    local_10 = 999.0f;
+    local_c = 999.0f;
+    local_18 = 999.0f;
     local_5 = 0;
-    local_14 = gBranchDraft_8ba1e4;
+    local_14 = 999.0f;
     if ((cVar1 == '\x0f') || (cVar1 == '\x10')) {
         if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 4) == 0)) &&
             ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(8), (CVector*)((void*)0x0)), bVar2)))) {

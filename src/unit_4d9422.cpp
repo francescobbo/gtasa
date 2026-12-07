@@ -2078,7 +2078,7 @@ void CAnimBlendNode::GetCurrentTranslationCompressed(float* out, float weight) {
         return;
     float t = 0.0f;
     if (c->deltaTime != 0) {
-        float d = (float)(c->deltaTime * g_8a2468);
+        float d = (float)(c->deltaTime * 0.01666666753590107);
         t = (d - timeLeft) / d;
     }
     float k = (float)kCompTrans_4da;
@@ -2139,7 +2139,7 @@ bool CAnimBlendNode::NextKeyFrameCompressed() {
             looped = true;
         }
         f = frame;
-        timeLeft = (float)(SeqFrameC(seq, f)->deltaTime * g_8a2468) + timeLeft;
+        timeLeft = (float)(SeqFrameC(seq, f)->deltaTime * 0.01666666753590107) + timeLeft;
     }
     prevFrame = frame - 1;
     if (prevFrame < 0)
@@ -2166,7 +2166,7 @@ bool CAnimBlendNode::UpdateCompressed(float* trans, CQuaternion* rot, float weig
     KeyFrameCompressed* c = SeqFrameC(seq, frame);
     float t = 0.0f;
     if (c->deltaTime != 0)
-        t = (float)((c->deltaTime * g_8a2468 - timeLeft) / (c->deltaTime * g_8a2468));
+        t = (float)((c->deltaTime * 0.01666666753590107 - timeLeft) / (c->deltaTime * 0.01666666753590107));
     if (seq->flags & 2) {
         short* ta = ((KeyFrameTransCompressed*)a)->trans;
         short* tc = ((KeyFrameTransCompressed*)c)->trans;
@@ -3165,8 +3165,6 @@ bool RemoveLoadedVehicle_40d220();                             // 0x40d220
 void Func_5a1eb0();                                    // 0x5a1eb0
 void SetModelIsDeletable_40a060(int id);                       // 0x40a060
 void SetModelTxdIsDeletable(int modelId);                         // 0x40a0c0
-extern float g_8a30c8;                                 // 0x8a30c8
-extern float g_8a2478;                                 // 0x8a2478
 extern int g_bd6248;                                   // 0xbd6248
 extern int g_bd6280[];                                 // 0xbd6280
 extern int g_bd624c[];                                 // 0xbd624c
@@ -3337,7 +3335,7 @@ void Func_4dfc70() {
         return;
     }
     CVector pos;
-    Func_583470(FindPlayerCoors_560ce0(&pos, -1), g_8a30c8, true);
+    Func_583470(FindPlayerCoors_560ce0(&pos, -1), 120.0f, true);
     RemoveUnusedCollision();
     g_c100b5 = 1;
     RemoveAllPedModels();
@@ -3352,7 +3350,7 @@ void Func_4dfc70() {
     SetModelIsDeletable_40a060(0x159);
     SetModelTxdIsDeletable(0x159);
     CPlayerPed* ped = FindPlayerPed(-1);
-    ped->Func_60bf60(0, g_8a2478);
+    ped->Func_60bf60(0, -1000.0f);
     int n = 0;
     g_bd6248 = n;
     int* slot = &ped->m_weapons[0].type;

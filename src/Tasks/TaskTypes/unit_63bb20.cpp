@@ -90,8 +90,6 @@ bool CTaskSimpleDuck::StopFireGun() {
     return 1;
 }
 
-extern double gMoreDraft_8a22b0;        // 0x8a22b0
-extern float gMoreDraft_8a1f30;         // 0x8a1f30
 extern unsigned char gMoreDraft_ca495d; // 0xca495d
 
 // 0x63bbd0 target: ??_GCEventVehicleDamageWeapon@@UAEPAXI@Z
@@ -181,8 +179,6 @@ LAB_0063c148:
     return cStack0000000b;
 }
 
-extern double gNextDraft_8a22b0;        // 0x8a22b0
-extern float gNextDraft_8a1f30;         // 0x8a1f30
 float GetStatModifier(int);         // 0x570260
 
 // 0x63bfa0
@@ -242,15 +238,8 @@ extern int gSounds_ca4744[];                                                  //
 extern unsigned int gDraft_ca4964[];                                          // 0xca4964
 extern unsigned int gDraft_ca4968[];                                          // 0xca4968
 extern unsigned int gDraft_ca4978[];                                          // 0xca4978
-extern float gDraft_8a8e58;                                                   // 0x8a8e58
 extern int gDraft_946710[];                                                   // 0x946710
 extern unsigned int gDraft_946714;                                            // 0x946714
-extern float gDraft_8a1ef8;                                                   // 0x8a1ef8
-extern double gDraft_8b84b0;                                                  // 0x8b84b0
-extern float gDraft_8a1f38;                                                   // 0x8a1f38
-extern float gDraft_8a3ed4;                                                   // 0x8a3ed4
-extern float gDraft_8a1e10;                                                   // 0x8a1e10
-extern float gDraft_8a4850;                                                   // 0x8a4850
 int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
 char GenerateDamageEvent(int a, int b, unsigned int c, int d, int e, unsigned int f); // 0x76d6f0
 CEventGroup* GetEventGlobalGroup();                                                   // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)
@@ -283,7 +272,7 @@ unsigned char CTaskSimpleFight::Func_63be90(CPed* param_2, CPed* param_3, char p
     } else if (param_4 == 7 && param_5 == 1) {
         return 0;
     }
-    if (fVar2 >= gDraft_8a1e10) {
+    if (fVar2 >= 0.3f) {
         param_1->field_1c->flags |= 1;
         return 1;
     }
@@ -299,7 +288,7 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     CAnimBlendAssociation* local_8 = GetAssociation(arg2->m_rwObject,0x2b);
     CAnimBlendAssociation* iVar7 = GetAssociation(arg2->m_rwObject,0x2c);
     if ((this->field_26 != 0 || this->m_nComboSet != 0) &&
-        g_8a1d10 <= Func_CIsqrt()) {
+        0.10000000149011612 <= Func_CIsqrt()) {
         float a10 = arg2->m_playerData->m_vecFightMovementY, a0c = arg2->m_playerData->m_vecFightMovementX;
         float fVar2 = (a10 < 0 ? -a10 : a10) + (a0c < 0 ? -a0c : a0c);
         float fVar3 = arg2->m_playerData->m_vecFightMovementX / fVar2;
@@ -331,7 +320,7 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         this->field_26 = 0;
         return;
     }
-    float uVar4 = gDraft_8a3ed4;
+    float uVar4 = -8.0f;
     if (iVar5 != 0) iVar5->blendDelta = uVar4;
     if (iVar6 != 0) iVar6->blendDelta = uVar4;
     if (local_8 != 0) local_8->blendDelta = uVar4;
@@ -361,11 +350,11 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         CTask* fightTask = param_3->m_intelligence->GetTaskFighting();
         if (((CTaskSimpleFight*)fightTask)->Func_63be90(param_3, param_2, uVar5, uVar10)) {
             int idx = this->m_nComboSet - 4;
-            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);
+            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], -9.0f, 1.0f, arg3, 0, 0, 0);
             if (this->m_nComboSet != 5) return 0;
             char cv = this->field_25;
             if (cv < 0 || cv > 2) return 0;
-            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], gDraft_8a8e58, 1.0f, arg3, 0, 0, gDraft_946710[cv]);
+            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], -9.0f, 1.0f, arg3, 0, 0, gDraft_946710[cv]);
             return (CPed*)(0);
         }
     }
@@ -392,9 +381,9 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             arg2->m_audio.Func_4ed9e0(gDraft_ca4968[iVar4 * 0x22], 0.0f, 1.0f, arg3, 0, 0, gDraft_946714);
             int i7 = this->field_25;
             float fVar1 = (float)(int)gDraft_946710[i7];
-            if ((int)gDraft_946710[i7] < 0) fVar1 = fVar1 + gDraft_8a1ef8;
+            if ((int)gDraft_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
             uVar8 = gDraft_ca4964[iVar4 * 0x22 + i7];
-            float scaled = fVar1 * (float)gDraft_8b84b0;
+            float scaled = fVar1 * (float)2.799999952316284;
             local_18 = (long long)(scaled >= 0 ? scaled + 0.5f : scaled - 0.5f);
             uVar6 = (unsigned int)local_18;
         } else {
@@ -414,7 +403,7 @@ skip_final:
 
     float quietPos[3] = {0.0f, 0.0f, 0.0f};
     local_18 = 0;
-    CEventSoundQuiet local_60((CEntity*)arg2, gDraft_8a4850, -1, (CVector*)quietPos); // the stack event (0x5fc2f0); its dtor does the reference cleanup + 0x4b3c80
+    CEventSoundQuiet local_60((CEntity*)arg2, 55.0f, -1, (CVector*)quietPos); // the stack event (0x5fc2f0); its dtor does the reference cleanup + 0x4b3c80
     uVar6 = 0;
     GetEventGlobalGroup()->Add((CEvent*)&local_60, uVar6 != 0);
     cVar2 = this->m_nComboSet;
@@ -441,14 +430,14 @@ skip_final:
         if (!arg3->IsAlive()) {
             local_28.x = 0.0f;
             local_28.y = 0.0f;
-            local_28.z = gDraft_8a1f38;
+            local_28.z = 2.0f;
         }
         cVar2 = this->m_nComboSet;
         uVar6 = 8;
         if (cVar2 >= 8 && cVar2 <= 12) {
             uVar6 = 0x10;
             if (arg3->IsAlive()) {
-                float f = (float)gMoreDraft_8a22b0;
+                float f = (float)1.5;
                 local_28.x *= f;
                 local_28.y *= f;
                 local_28.z *= f;

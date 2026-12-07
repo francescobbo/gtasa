@@ -90,7 +90,6 @@ void RenderWeaponCB();                                                    // 0x7
 void* GetFrameFromName(void* clump, const char* name);                    // 0x4cf460
 char* GetFirstObject(void* frame);                                        // 0x761730
 void SetAtomicAlpha(void* atomic, int alpha);                             // 0x70caf0
-extern float gGunflashRadius_8a1f5c;                                      // 0x8a1f5c
 // weapon SetClump: weapon render callback; the gun flash starts invisible
 // 0x4d3ca0
 void CWeaponModelInfo::SetClump(RpClump* clumpArg) {

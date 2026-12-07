@@ -866,7 +866,10 @@ void BoxFromSphereAndPoint_4136e0(float* box, const float* s, const float* p) {
 extern int gNumTempEntities_9dd154;                                    // 0x9dd154
 extern CEntity* gTempEntities_9dd118[];                                // 0x9dd118
 extern float gPedRadius_93f208;                                        // 0x93f208
-extern int g_9dd108_4139, g_9dd10c_4139, g_9dd110_4139, g_9dd114_4139; // 0x9dd108, 0x9dd10c, 0x9dd110, 0x9dd114
+extern int g_9dd108_4139; // 0x9dd108
+extern int g_9dd10c_4139; // 0x9dd10c
+extern int g_9dd110_4139; // 0x9dd110
+extern int g_9dd114_4139; // 0x9dd114
 extern unsigned short gCurrentScanCode_4139;           // 0xc100c0
 extern CEntity* gIgnoredEntity_4139;                   // 0xc100b0
 double Draft_519e30(CEntity* param_1); // 0x519e30
@@ -2480,7 +2483,10 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
     return hit;
 }
 
-extern int g_9dd108_4196, g_9dd10c_4196, g_9dd110_4196, g_9dd114_4196; // 0x9dd108, 0x9dd10c, 0x9dd110, 0x9dd114
+extern int g_9dd108_4196; // 0x9dd108
+extern int g_9dd10c_4196; // 0x9dd10c
+extern int g_9dd110_4196; // 0x9dd110
+extern int g_9dd114_4196; // 0x9dd114
 extern int g_9dd150_4196;                                              // 0x9dd150
 extern char g_9dd15c_4196;                                             // 0x9dd15c
 extern char gTestBuildings_91411d;                                     // 0x91411d

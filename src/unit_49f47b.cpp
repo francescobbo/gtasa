@@ -204,8 +204,6 @@ CVector* FindPlayerSpeed(int player);                  // 0x560d60
 void Func_41cf20_41b(CVehicle* veh, bool b);               // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
 void* TaskNew(int size);                               // 0x639c00
-extern float g_8badfc;                                 // 0x8badfc (0.5)
-extern float g_8bae00;                                 // 0x8bae00 (2.0)
 
 // a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
 static void SetupCar_49f(CVehicle* veh, char speed, unsigned short mission, float tx, float ty) {
@@ -249,7 +247,7 @@ static void SetupCop_49f(CCopPed* ped, float zx, float zy, float tx, float ty) {
     p.x = tx;
     p.y = ty;
     p.z = z;
-    CTaskComplexGoToPointAndStandStill* go = new CTaskComplexGoToPointAndStandStill(6, &p, g_8badfc, g_8bae00, 0, 0);
+    CTaskComplexGoToPointAndStandStill* go = new CTaskComplexGoToPointAndStandStill(6, &p, 0.5f, 2.0f, 0, 0);
     CTaskComplexBeCop* cop = new CTaskComplexBeCop(4, 0, (CTask*)go);
     cp->m_intelligence->m_TaskMgr.SetTask((CTask*)cop, 3, 0);
 }
@@ -1494,7 +1492,6 @@ void CFx::Func_4a4df0() {
     gFxManager.DestroyFxSystem(prt_glass);
 }
 
-extern float g_8a4000;                                  // 0x8a4000 (distance squared limit, 624.0)
 
 // 0x4a4ef0
 void CFx::Func_4a4ef0(RwMatrix* param_1, CVector* param_2, CVector* param_3) {
@@ -1519,9 +1516,9 @@ void CFx::Func_4a4ef0(RwMatrix* param_1, CVector* param_2, CVector* param_3) {
     param_1->up.y = param_3->y;
     param_1->up.z = param_3->z;
     RwV3dNormalize(&param_1->up, &param_1->up);
-    fVar2 = param_1->up.z * 0.0 - param_1->up.y * g_8a1df8;
+    fVar2 = param_1->up.z * 0.0 - param_1->up.y * -1.0;
     param_1->right.x = fVar2;
-    fVar3 = *pfVar1 * g_8a1df8 - param_1->up.z * 0.0;
+    fVar3 = *pfVar1 * -1.0 - param_1->up.z * 0.0;
     param_1->right.y = fVar3;
     fVar4 = param_1->up.y * 0.0 - *pfVar1 * 0.0;
     param_1->right.z = fVar4;
@@ -1561,10 +1558,6 @@ void CFx::Func_4a5080() {
 extern float gTimeStep;             // 0xc0fd50
 extern CFxSystem* gSparkSystem_4a5; // 0xb1260c (prt_spark_2)
 
-extern float g_8a1e10;                                                                        // 0x8a1e10
-extern double g_8a4028, g_8a4020, g_8a4018, g_8a4010, g_8a4008, g_8a2558; // 0x8a4028 0x8a4020 0x8a4018 0x8a4010 0x8a4008 0x8a2558
-extern double g_8a23f0;                                                                       // 0x8a23f0
-extern float g_8a1fc8;                                                                        // 0x8a1fc8
 
 // 0x4a53f0
 // Particle burst at `pos` (prt_blood: name from the system the call goes to), only when the camera is within
@@ -1574,22 +1567,22 @@ void CFx::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
     float dx = cam.x - pos->x;
     float dy = cam.y - pos->y;
     float dz = cam.z - pos->z;
-    if (!(dx * dx + dy * dy + dz * dz <= g_8a4000))
+    if (!(dx * dx + dy * dy + dz * dz <= 625.0f))
         return;
-    CFxPrtMult mult(g_8a1e20, g_8a1f3c, 0.0f, 1.0f, g_8a1e10, 0.0f, 1.0f);
+    CFxPrtMult mult(0.5f, 0.25f, 0.0f, 1.0f, 0.3f, 0.0f, 1.0f);
     for (int i = 0; i < count; i++) {
-        mult.m_mult[0] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a4028 + g_8a2558);
-        mult.m_mult[1] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a4020 + g_8a4018);
-        mult.m_mult[2] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a4010 + g_8a4008);
-        mult.m_mult[4] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a2248 + g_8a2270);
+        mult.m_mult[0] = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 0.12000000476837158 + 0.12999999523162842);
+        mult.m_mult[1] = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 0.030000008642673492 + 0.11999999731779099);
+        mult.m_mult[2] = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 0.030000001192092896 + 0.03999999910593033);
+        mult.m_mult[4] = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 0.30000001192092896 + 0.699999988079071);
         CVector vel;
-        vel.x = (float)(dir->x * g_8a1de8);
-        vel.y = (float)(dir->y * g_8a1de8);
-        vel.z = (float)(g_8a1de8 * dir->z);
-        vel.x = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.x);
-        vel.y = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.y);
-        vel.z = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.z);
-        gFx.prt_blood->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, speed, g_8a1fc8, false);
+        vel.x = (float)(dir->x * 4.0);
+        vel.y = (float)(dir->y * 4.0);
+        vel.z = (float)(4.0 * dir->z);
+        vel.x = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 4.0 - 2.0 + vel.x);
+        vel.y = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 4.0 - 2.0 + vel.y);
+        vel.z = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 4.0 - 2.0 + vel.z);
+        gFx.prt_blood->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, speed, 0.6f, false);
     }
 }
 
@@ -1621,26 +1614,19 @@ void CFx::AddSparks(CVector* position, CVector* direction, float speed, int coun
 }
 
 // Draft constants for 0x4a58b0..0x4a5cc0 (names are the addresses, values not yet decoded).
-extern float g_8a2290;                                                                                       // 0x8a2290
-extern float g_8a2550;                                                                                       // 0x8a2550
-extern float g_8a2564;                                                                                       // 0x8a2564
-extern float g_8a1fc8;                                                                                       // 0x8a1fc8
-extern float g_8a4030;                                                                                       // 0x8a4030
-extern float g_8a4034;                                                                                       // 0x8a4034
 
 // 0x4a58b0
 void CFx::AddTyreBurst(CVector* pos, CVector* normal) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (!(distSq <= g_8a4000))
+    if (!(distSq <= 625.0f))
         return;
-    CFxPrtMult mult(1.0f, 1.0f, 1.0f, g_8a2290, g_8a4034, 0.0f, g_8a2564);
+    CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.4f, 0.12f, 0.0f, 0.1f);
     for (int i = 0; i < 4; i++)
-        gFx.prt_smokeII_3_expand->AddParticle(pos, normal, (float)(i * g_8a1e28), &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false); // the normal is the velocity
+        gFx.prt_smokeII_3_expand->AddParticle(pos, normal, (float)(i * 0.05000000074505806), &mult, -1.0f, 1.2f, 0.6f, false); // the normal is the velocity
 }
 
-extern float g_8a1d44, g_8a240c, g_8a3c44, g_8a4038, g_8a4040; // 0x8a1d44 0x8a240c 0x8a3c44 0x8a4038 0x8a4040
 
 // 0x4a59c0
 // Impact effect by surface kind (0: none, 1: sparks and smoke, 2/4: sand puffs, 3: particle burst).
@@ -1651,27 +1637,27 @@ void CFx::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, flo
     if (kind == 0)
         return;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (!(distSq <= g_8a4030))
+    if (!(distSq <= 22500.0f))
         return;
     if (kind == 1) {
         CVector zero = {0.0f, 0.0f, 0.0f};
-        AddSparks(pos, normal, g_8a1d44, n, zero, kind, g_8a2290, 1.0f);
-        CFxPrtMult mult(1.0f, 1.0f, 1.0f, g_8a240c, g_8a2290, 0.0f, g_8a3c44);
+        AddSparks(pos, normal, 3.0f, n, zero, kind, 0.4f, 1.0f);
+        CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.15f, 0.4f, 0.0f, 0.075f);
         int count = 2;
         if (n >= 8) {
             count = 1;
             mult.m_mult[3] = mult.m_mult[3] + mult.m_mult[3];
         }
         for (int i = 0; i < count; i++)
-            gFx.prt_smokeII_3_expand->AddParticle(pos, normal, (float)(i * g_8a1e28 + g_8a1dd8), &mult, g_8a1dc8, light, g_8a1fc8, false); // the normal is the velocity
+            gFx.prt_smokeII_3_expand->AddParticle(pos, normal, (float)(i * 0.05000000074505806 + 0.0), &mult, -1.0f, light, 0.6f, false); // the normal is the velocity
         return;
     }
     if (kind == 2 || kind == 4) {
-        CFxPrtMult mult(g_8a4038, g_8a403c, g_8a4040, g_8a240c, g_8a2290, 0.0f, g_8a1e10);
+        CFxPrtMult mult(0.81f, 0.67f, 0.57f, 0.15f, 0.4f, 0.0f, 0.3f);
         if (kind == 4) {
-            mult.m_mult[2] = g_8a1fc8;
-            mult.m_mult[1] = g_8a1fc8;
-            mult.m_mult[0] = g_8a1fc8;
+            mult.m_mult[2] = 0.6f;
+            mult.m_mult[1] = 0.6f;
+            mult.m_mult[0] = 0.6f;
         }
         int count = 4;
         if (n >= 8) {
@@ -1680,18 +1666,17 @@ void CFx::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, flo
         }
         for (int i = 0; i < count; i++) {
             CVector vel;
-            vel.x = (float)(normal->x * g_8a2248);
-            vel.y = (float)(normal->y * g_8a2248);
-            vel.z = (float)(g_8a2248 * normal->z);
-            gFx.prt_sand->AddParticle(pos, &vel, (float)(i * g_8a1e28 + g_8a1dd8), &mult, g_8a1dc8, light, g_8a1fc8, false);
+            vel.x = (float)(normal->x * 0.30000001192092896);
+            vel.y = (float)(normal->y * 0.30000001192092896);
+            vel.z = (float)(0.30000001192092896 * normal->z);
+            gFx.prt_sand->AddParticle(pos, &vel, (float)(i * 0.05000000074505806 + 0.0), &mult, -1.0f, light, 0.6f, false);
         }
         return;
     }
     if (kind == 3)
-        Func_4a53f0(pos, normal, (int)(n * g_8a1dd0), 1.0f);
+        Func_4a53f0(pos, normal, (int)(n * 0.5), 1.0f);
 }
 
-extern float g_8a3244; // 0x8a3244
 
 // 0x4a5cc0
 // Two smoke particles at `pos` with velocity `vel` (the third argument is unused in the original), only when the
@@ -1700,29 +1685,17 @@ void CFx::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (!(distSq <= g_8a4000))
+    if (!(distSq <= 625.0f))
         return;
-    CFxPrtMult mult(1.0f, 1.0f, 1.0f, g_8a2290, g_8a2564, 0.0f, g_8a2564);
-    gFx.prt_smokeII_3_expand->AddParticle(pos, vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
-    gFx.prt_smokeII_3_expand->AddParticle(pos, vel, g_8a3244, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+    CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.4f, 0.1f, 0.0f, 0.1f);
+    gFx.prt_smokeII_3_expand->AddParticle(pos, vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
+    gFx.prt_smokeII_3_expand->AddParticle(pos, vel, 0.05f, &mult, -1.0f, 1.2f, 0.6f, false);
 }
 
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
 extern int g_b125d4;                                                      // 0xb125d4 (particle ring index, 0..3)
-extern double g_8a3248;                                                   // 0x8a3248 (255.0, colour scale)
-extern double g_8a23f0;                                                   // 0x8a23f0
-extern double g_8a4048;                                                   // 0x8a4048
-extern double g_8a1d48;                                                   // 0x8a1d48
-extern double g_8a4060;                                                   // 0x8a4060
-extern float g_8a4050;                                                    // 0x8a4050
-extern float g_8a3258;                                                    // 0x8a3258
-extern float g_8a1efc;                                                    // 0x8a1efc
-extern float g_8a3244;                                                    // 0x8a3244
-extern float g_8a23c4;                                                    // 0x8a23c4
 extern CFxSystem* gPrtDebris_b125ec;                                      // 0xb125ec (CFx::prt_cardebris)
 extern CFxSystem* gPrtGlass_b12620;                                       // 0xb12620 (CFx::prt_glass)
-extern double g_8a4048, g_8a3248; // 0x8a4048 0x8a3248
-extern float g_8a23c4;                                                    // 0x8a23c4
 
 // 0x4a5de0
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
@@ -1730,34 +1703,34 @@ extern float g_8a23c4;                                                    // 0x8
 void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
-    if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
+    if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= 625.0f))
         return;
     CFxPrtMult mult;
-    mult.m_mult[0] = (float)(rgba[0] / g_8a3248);
-    mult.m_mult[1] = (float)(rgba[1] / g_8a3248);
-    mult.m_mult[2] = (float)(rgba[2] / g_8a3248);
-    mult.m_mult[3] = (float)(rgba[3] / g_8a3248);
+    mult.m_mult[0] = (float)(rgba[0] / 255.0);
+    mult.m_mult[1] = (float)(rgba[1] / 255.0);
+    mult.m_mult[2] = (float)(rgba[2] / 255.0);
+    mult.m_mult[3] = (float)(rgba[3] / 255.0);
     mult.m_mult[4] = size;
-    mult.m_mult[5] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1dd0 + g_8a1dd0);
-    mult.m_life = g_8a23c4;
+    mult.m_mult[5] = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 0.5 + 0.5);
+    mult.m_life = 0.2f;
     for (; n > 0; n--) {
         float t;
         CVector vel;
-        t = (float)((double)rand() / g_8a1f20);
-        t = (float)(t * g_8a1dd0 - g_8a23f8);
-        vel.x = (float)(t * g_8a1d50);
-        t = (float)((double)rand() / g_8a1f20);
-        t = (float)(t * g_8a1dd0 - g_8a23f8);
-        vel.y = (float)(t * g_8a1d50);
-        t = (float)((double)rand() / g_8a1f20);
-        t = (float)(t * g_8a4048 + g_8a1d10);
-        vel.z = (float)(t * g_8a1d50);
+        t = (float)((double)rand() / 32767.0);
+        t = (float)(t * 0.5 - 0.25);
+        vel.x = (float)(t * 20.0);
+        t = (float)((double)rand() / 32767.0);
+        t = (float)(t * 0.5 - 0.25);
+        vel.y = (float)(t * 20.0);
+        t = (float)((double)rand() / 32767.0);
+        t = (float)(t * 0.14999999850988388 + 0.10000000149011612);
+        vel.z = (float)(t * 20.0);
         gPrtDebris_b125ec->Func_4b1c50(0, 0);
         gPrtDebris_b125ec->Func_4b1c50(1, 0);
         gPrtDebris_b125ec->Func_4b1c50(2, 0);
         gPrtDebris_b125ec->Func_4b1c50(3, 0);
         gPrtDebris_b125ec->Func_4b1c50(g_b125d4, 1);
-        gPrtDebris_b125ec->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+        gPrtDebris_b125ec->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
         g_b125d4 = (g_b125d4 + 1) & 3;
     }
 }
@@ -1767,30 +1740,30 @@ void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
 void CFx::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
-    if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
+    if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= 625.0f))
         return;
     unsigned char* rgba = (unsigned char*)color;
     CFxPrtMult mult;
-    mult.m_mult[0] = (float)(rgba[0] / g_8a3248);
-    mult.m_mult[1] = (float)(rgba[1] / g_8a3248);
-    mult.m_mult[2] = (float)(rgba[2] / g_8a3248);
-    mult.m_mult[3] = (float)(rgba[3] / g_8a3248);
+    mult.m_mult[0] = (float)(rgba[0] / 255.0);
+    mult.m_mult[1] = (float)(rgba[1] / 255.0);
+    mult.m_mult[2] = (float)(rgba[2] / 255.0);
+    mult.m_mult[3] = (float)(rgba[3] / 255.0);
     mult.m_mult[4] = size;
-    mult.m_mult[5] = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1dd0 + g_8a1dd0);
-    mult.m_life = g_8a23c4;
+    mult.m_mult[5] = (float)((double)(rand() % 10000) * 0.00009999999747378752 * 0.5 + 0.5);
+    mult.m_life = 0.2f;
     for (; n > 0; n--) {
         float t;
         CVector vel;
-        t = (float)((double)rand() / g_8a1f20);
-        t = (float)(t * g_8a1dd0 - g_8a23f8);
-        vel.x = (float)(t * g_8a1d50);
-        t = (float)((double)rand() / g_8a1f20);
-        t = (float)(t * g_8a1dd0 - g_8a23f8);
-        vel.y = (float)(t * g_8a1d50);
-        t = (float)((double)rand() / g_8a1f20);
-        t = (float)(t * g_8a4048 + g_8a1d10);
-        vel.z = (float)(t * g_8a1d50);
-        gPrtGlass_b12620->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+        t = (float)((double)rand() / 32767.0);
+        t = (float)(t * 0.5 - 0.25);
+        vel.x = (float)(t * 20.0);
+        t = (float)((double)rand() / 32767.0);
+        t = (float)(t * 0.5 - 0.25);
+        vel.y = (float)(t * 20.0);
+        t = (float)((double)rand() / 32767.0);
+        t = (float)(t * 0.14999999850988388 + 0.10000000149011612);
+        vel.z = (float)(t * 20.0);
+        gPrtGlass_b12620->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
     }
 }
 
@@ -1804,10 +1777,10 @@ void CFx::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, 
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (distSq > g_8a4000)
+    if (distSq > 625.0f)
         return;
-    if (distSq <= g_8a4060) {
-        if (distSq <= g_8a3258 && playerVehicle)
+    if (distSq <= 400.0) {
+        if (distSq <= 64.0f && playerVehicle)
             goto near_camera;
         if ((vehicle->m_modelIndex + gFrameCounter) & 1)
             return;
@@ -1817,19 +1790,13 @@ void CFx::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, 
 near_camera:
     CVector vel = ent->m_vecMoveSpeed;
     float speed = sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
-    if (!(fabsf(speed) > g_8a1efc || submerged) || force == 0)
+    if (!(fabsf(speed) > 0.01f || submerged) || force == 0)
         return;
     // draft stop: the splash parameters (0x4b2990 calls, the spray loop) are not written yet
     (void)brightness;
 }
 
 // Constants of 0x4a6600..0x4a6b30 (values not yet named by evidence).
-extern float g_8a4074;  // 0x8a4074
-extern float g_8a4070;  // 0x8a4070
-extern float g_8a4078;  // 0x8a4078
-extern double g_8a1cf0; // 0x8a1cf0
-extern double g_8a4068; // 0x8a4068
-extern double g_8a22b0; // 0x8a22b0
 extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 // 0x4b1a90 as the spray calls it: ecx = g_b1261c, eight stack arguments (the 6-argument Func_4b1a90 above is another shape).
 
@@ -1845,10 +1812,10 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (distSq > g_8a4000)
+    if (distSq > 625.0f)
         return;
-    if (distSq <= g_8a4060) {
-        if (!(distSq <= g_8a3258 && playerVehicle) && ((vehicle->m_modelIndex + gFrameCounter) & 1))
+    if (distSq <= 400.0) {
+        if (!(distSq <= 64.0f && playerVehicle) && ((vehicle->m_modelIndex + gFrameCounter) & 1))
             return;
     } else if ((vehicle->m_modelIndex + gFrameCounter) & 3) {
         return;
@@ -1856,53 +1823,46 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
     // buf is the 0x28-byte emitter that 0x4b2990 fills; buf[4] (+0x10) and buf[7..9] (+0x1c, the velocity) are
     // written per particle, as the original does inside the same object.
     float buf[10];
-    new (buf) CFxPrtMult(p1, p2, p3, 1.0f, 0.0f, 0.0f, g_8a3244); // fills the emitter (the constructor at 4b2990)
+    new (buf) CFxPrtMult(p1, p2, p3, 1.0f, 0.0f, 0.0f, 0.05f); // fills the emitter (the constructor at 4b2990)
     CVector* vel = (CVector*)&buf[7];
     for (int i = 0; i < 3; i++) {
         CVector pos = point;
-        float r1 = (float)(rand() / g_8a1f20);
-        buf[4] = (float)(r1 * g_8a1cf0 + g_8a1cf0);
-        float t = (float)(vehicle->m_moveSpeed[0] * g_8a4068);
-        float r2 = (float)(rand() / g_8a1f20);
+        float r1 = (float)(rand() / 32767.0);
+        buf[4] = (float)(r1 * 0.029999999329447746 + 0.029999999329447746);
+        float t = (float)(vehicle->m_moveSpeed[0] * -1.5);
+        float r2 = (float)(rand() / 32767.0);
         vel->x = t * r2;
-        t = (float)(vehicle->m_moveSpeed[1] * g_8a4068);
-        float r3 = (float)(rand() / g_8a1f20);
+        t = (float)(vehicle->m_moveSpeed[1] * -1.5);
+        float r3 = (float)(rand() / 32767.0);
         vel->y = t * r3;
-        float r4 = (float)(rand() / g_8a1f20);
-        vel->z = (float)(r4 * g_8a22b0 + g_8a1f70);
-        float r5 = (float)(rand() / g_8a1f20);
-        pos.x += (float)(r5 * g_8a2238 - g_8a1fc0);
-        float r6 = (float)(rand() / g_8a1f20);
-        pos.y += (float)(r6 * g_8a2238 - g_8a1fc0);
-        ((CFxSystem*)g_b1261c)->AddParticle(&pos, vel, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1fc8, false);
+        float r4 = (float)(rand() / 32767.0);
+        vel->z = (float)(r4 * 1.5 + 2.0);
+        float r5 = (float)(rand() / 32767.0);
+        pos.x += (float)(r5 * 0.4000000059604645 - 0.20000000298023224);
+        float r6 = (float)(rand() / 32767.0);
+        pos.y += (float)(r6 * 0.4000000059604645 - 0.20000000298023224);
+        ((CFxSystem*)g_b1261c)->AddParticle(&pos, vel, 0.0f, (CFxPrtMult*)buf, -1.0f, brightness, 0.6f, false);
     }
 }
 
 // 0x4a6600
 void CFx::Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness) {
     (void)slow;
-    VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a4074, g_8a4070, g_8a4074);
+    VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.03f, 0.09f, 0.03f);
 }
 
 // 0x4a68a0
 void CFx::Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness) {
     (void)slow;
-    VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a1f3c, g_8a1f3c, g_8a1f3c);
+    VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.25f, 0.25f, 0.25f);
 }
 
 // 0x4a6b30
 void CFx::Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness) {
     (void)slow;
-    VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a1f3c, g_8a4034, g_8a4078);
+    VehicleWaterSpray_49f47b(vehicle, point, brightness, 0.25f, 0.12f, 0.06f);
 }
 
-extern float g_8a4038;  // 0x8a4038
-extern float g_8a4040;  // 0x8a4040
-extern float g_8a4088;  // 0x8a4088
-extern float g_8a408c;  // 0x8a408c
-extern float g_8a4090;  // 0x8a4090
-extern double g_8a4080; // 0x8a4080
-extern double g_8a1f60; // 0x8a1f60
 int DraftCall_00853e0c();      // 0x853e0c (rand-like CRT call)
 
 // Shared body of 0x4a6dd0 / 0x4a71a0. The originals differ only in the three 0x4b2990 constants k1..k3.
@@ -1915,7 +1875,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
-    if (distSq > g_8a4000) return;
+    if (distSq > 625.0f) return;
 
     unsigned phase = gFrameCounter + vehicle->m_modelIndex;
     bool emit = false;
@@ -1924,12 +1884,12 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
             emit = true;
         } else {
             if (phase & 3) return;
-            if (distSq <= g_8a3258 && playerVehicle) emit = true;
+            if (distSq <= 64.0f && playerVehicle) emit = true;
             else if ((phase & 7) == 0) emit = true;
         }
     } else {
         if (phase & 1) return;
-        if (distSq <= g_8a3258 && playerVehicle) emit = true;
+        if (distSq <= 64.0f && playerVehicle) emit = true;
         else if ((phase & 3) == 0) emit = true;
     }
     if (!emit) return;
@@ -1946,40 +1906,40 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
 
     // 0x4b2990 fills the emitter `buf` (as in VehicleWaterSpray_49f47b); the spray reads it back as its emitter.
     float buf[10];
-    new (buf) CFxPrtMult(k1, k2, k3, g_8a1e20, 1.0f, 0.0f, 0.0f);
+    new (buf) CFxPrtMult(k1, k2, k3, 0.5f, 1.0f, 0.0f, 0.0f);
 
     // The vehicle-type speed multiplier the original computes here is never read (the decomp drops it).
     int n = _ftol2_sse();
     if (n < 1) n = 1;
-    double spread = (double)((scale + (float)g_8a1f60) - (float)g_8a1fc0);
+    double spread = (double)((scale + (float)0.800000011920929) - (float)0.20000000298023224);
     CVector step;
     step.x = gTimeStep * vehicle->m_moveSpeed[0];
     step.y = gTimeStep * vehicle->m_moveSpeed[1];
     step.z = gTimeStep * vehicle->m_moveSpeed[2];
     for (int i = 0; i < n; i++) {
         CVector dir;
-        dir.x = absZ * vehicle->m_moveSpeed[0] * (float)g_8a4080 * ((float)DraftCall_00853e0c() / (float)g_8a1f20);
-        dir.y = absZ * vehicle->m_moveSpeed[1] * (float)g_8a4080 * ((float)DraftCall_00853e0c() / (float)g_8a1f20);
-        dir.z = ((float)DraftCall_00853e0c() / (float)g_8a1f20) * (float)spread + (float)g_8a1fc0;
+        dir.x = absZ * vehicle->m_moveSpeed[0] * (float)-40.0 * ((float)DraftCall_00853e0c() / (float)32767.0);
+        dir.y = absZ * vehicle->m_moveSpeed[1] * (float)-40.0 * ((float)DraftCall_00853e0c() / (float)32767.0);
+        dir.z = ((float)DraftCall_00853e0c() / (float)32767.0) * (float)spread + (float)0.20000000298023224;
         float frac = 1.0f - (float)i / (float)n;
         CVector pos;
         pos.x = point.x - frac * step.x;
         pos.y = point.y - frac * step.y;
         pos.z = point.z - frac * step.z;
-        (gFx.prt_sand)->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1f90, false);
+        (gFx.prt_sand)->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, -1.0f, brightness, 0.7f, false);
     }
 }
 
 // 0x4a6dd0
 void CFx::Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
     VehicleWaterBurst_49f47b(field_54, vehicle, point, slow, brightness,
-                             g_8a4038, g_8a403c, g_8a4040);
+                             0.81f, 0.67f, 0.57f);
 }
 
 // 0x4a71a0
 void CFx::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
     VehicleWaterBurst_49f47b(field_54, vehicle, point, slow, brightness,
-                             g_8a4088, g_8a408c, g_8a4090);
+                             0.51f, 0.44f, 0.31f);
 }
 
 // 0x4a7570
@@ -1990,7 +1950,7 @@ void CFx::Func_4a7570(CVector* param_1) {
     d[1] = camera.y - param_1->y;
     d[2] = camera.z - param_1->z;
     float d2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-    if (d2 <= g_8a4000) {
+    if (d2 <= 625.0f) {
         CFxSystem* sys = gFxManager.CreateFxSystemByName("water_hydrant", param_1, 0, false);
         if (sys) sys->PlayAndKill();
     }
@@ -2000,7 +1960,7 @@ void CFx::Func_4a7570(CVector* param_1) {
 void CFx::Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, char param_4) {
     const CVector& cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *param_2;
-    if (rel.x * rel.x + rel.y * rel.y + rel.z * rel.z > g_8a4000) return;
+    if (rel.x * rel.x + rel.y * rel.y + rel.z * rel.z > 625.0f) return;
 
     CPlaceable* entity = param_1;
     RwMatrix_fx* parent = nullptr; // 0x4b09e0 matrix when param_1 == 0, else the entity's child matrix
@@ -2051,7 +2011,7 @@ void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
     d[2] = camera.z - param_1->z;
-    if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] <= g_8a4000) {
+    if (d[0] * d[0] + d[1] * d[1] + d[2] * d[2] <= 625.0f) {
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
         Func_4a4ef0(m, param_1, param_2);
         d[0] = 0.0f;
@@ -2307,9 +2267,6 @@ CList g_b12624; // 0xb12624
 // 0x899880 target: ??__Eg_b0d068@@YAXXZ
 CSetPiece g_b0d068[210]; // 0xb0d068
 
-extern double gDraft_8a1d30;        // 0x8a1d30
-extern float gDraft_8a1bf8;         // 0x8a1bf8
-extern float gDraft_8a3e7c;         // 0x8a3e7c
 
 // 0x4a0a30
 unsigned int Func_4a0a30(int param_1) {
@@ -2729,14 +2686,6 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
 
 bool BloodOn(); // 0x54d750
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a22b0;             // 0x8a22b0
-extern double gBranchDraft_8a23f0;             // 0x8a23f0
-extern float gBranchDraft_8a1fc8;              // 0x8a1fc8
-extern float gBranchDraft_8a23c4;              // 0x8a23c4
-extern float gBranchDraft_8a2408;              // 0x8a2408
-extern float gBranchDraft_8a24b8;              // 0x8a24b8
-extern float gBranchDraft_8a2564;              // 0x8a2564
-extern float gBranchDraft_8a4000;              // 0x8a4000
 extern unsigned char gBranchAddress_b0eae2;    // 0xb0eae2
 int DraftCall_00853e0c();                   // 0x853e0c
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0

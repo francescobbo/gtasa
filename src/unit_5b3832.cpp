@@ -122,7 +122,6 @@ int Func_5b3be0() {
 // note below), then either rotates it or runs the RW normal update; groups with
 // no life left return to the shared pass (0x5b4850).
 // Ghidra typed param_2 as float*, but the code reads it as the float step.
-extern float gFlt_8a1efc;                                                    // 0x8a1efc
 // 0x5b4cc0
 void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4; dead (no caller)
     CBreakObject* param_1 = this;
@@ -135,7 +134,7 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
             float* pfVar10 = pfVar9;
             CBreakPiece* grp = &param_1->pieces[idx];
             if (grp->stopped == 0) {
-                grp->speed.z -= dt * g_8ae520;
+                grp->speed.z -= dt * 0.00800000037997961;
                 grp->pos.x += grp->speed.x * dt;
                 grp->pos.y += grp->speed.y * dt;
                 grp->pos.z += grp->speed.z * dt;
@@ -158,14 +157,14 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                     float v1c = param_1->normal.y;
                     float v18 = param_1->normal.z;
                     float localC = (float)acos((float)((pfVar10[0] * v20 + pfVar10[1] * v1c) + v18 * pfVar10[2])); // 0x854db0 = __CIacos
-                    if (gFlt_8a1efc < fabsf(localC)) {
+                    if (0.01f < fabsf(localC)) {
                         float cross[3];
                         cross[0] = v18 * pfVar10[1] - v1c * pfVar10[2];
                         cross[1] = v20 * pfVar10[2] - pfVar10[0] * v18;
                         cross[2] = pfVar10[0] * v1c - v20 * pfVar10[1];
                         RwV3dNormalize((CVector*)cross, (const CVector*)cross);
                         CVector savedPos = grp->pos; // the rotation leaves the position as it was
-                        float angle = ((localC * (float)g_8a2b68) / (float)g_8a1fa8) * (float)g_8a1e28 * dt;
+                        float angle = ((localC * (float)180.0) / (float)3.1415927410125732) * (float)0.05000000074505806 * dt;
                         RwMatrixRotate((RwMatrix *)grp, (const CVector*)cross, angle, (RwOpCombineType)2);
                         grp->pos = savedPos;
                     }
@@ -334,13 +333,11 @@ CBreakObject::~CBreakObject() {}
 
 // Draft: bounding box of the vertex records, recentred on their middle, then
 // the axis of the shortest extent goes to self+0x58 (0,1,2) with its size at +0x5c.
-extern float gFlt_8b1cd4;                                          // 0x8b1cd4 (box min start)
-extern float gFlt_8b1cd0;                                          // 0x8b1cd0 (box max start)
 // 0x5b3c70
 void CBreakObject::Func_5b3c70(CBreakPiece* self) {
-    float minX = gFlt_8b1cd4, minY = gFlt_8b1cd4, minZ = gFlt_8b1cd4;
-    float maxX = gFlt_8b1cd0, maxY = gFlt_8b1cd0, maxZ = gFlt_8b1cd0;
-    float half = (float)g_8a1dd0;
+    float minX = 9999999.0f, minY = 9999999.0f, minZ = 9999999.0f;
+    float maxX = -9999999.0f, maxY = -9999999.0f, maxZ = -9999999.0f;
+    float half = (float)0.5;
     unsigned count = self->numTris;
     if (count != 0) {
         CBreakTriangle* rec = self->tris;
@@ -429,13 +426,6 @@ RwStream* Func_5b38e0(RwStream* param_1, unsigned int param_2, char* param_3) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern float gBranchDraft_8a1e10;                  // 0x8a1e10
-extern float gBranchDraft_8a1f38;                  // 0x8a1f38
-extern float gBranchDraft_8a1fc8;                  // 0x8a1fc8
-extern float gBranchDraft_8a2290;                  // 0x8a2290
-extern float gBranchDraft_8a240c;                  // 0x8a240c
-extern float gBranchDraft_8a2550;                  // 0x8a2550
-extern float gBranchDraft_8a2564;                  // 0x8a2564
 extern float gBranchDraft_943534;                  // 0x943534
 extern float gBranchDraft_943538;                  // 0x943538
 extern float gBranchDraft_94353c;                  // 0x94353c
@@ -463,11 +453,11 @@ void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_
                 fVar2 = -param_4;
                 iVar4 = DraftCall_00853e0c();
                 fVar3 = param_4 - fVar2;
-                piece->speed.x = fVar3 * ((float)iVar4 / (float)g_8a1f20) + fVar2;
+                piece->speed.x = fVar3 * ((float)iVar4 / (float)32767.0) + fVar2;
                 iVar4 = DraftCall_00853e0c();
-                piece->speed.y = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2;
+                piece->speed.y = ((float)iVar4 / (float)32767.0) * fVar3 + fVar2;
                 iVar4 = DraftCall_00853e0c();
-                piece->speed.z = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2;
+                piece->speed.z = ((float)iVar4 / (float)32767.0) * fVar3 + fVar2;
             } else {
                 piece->speed = *param_3;
                 if (param_4 != 0.0) {
@@ -475,26 +465,26 @@ void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_
                     iVar4 = DraftCall_00853e0c();
                     pfVar1 = &piece->speed.x;
                     fVar3 = param_4 - fVar2;
-                    *pfVar1 = fVar3 * ((float)iVar4 / (float)g_8a1f20) + fVar2 + *pfVar1;
+                    *pfVar1 = fVar3 * ((float)iVar4 / (float)32767.0) + fVar2 + *pfVar1;
                     iVar4 = DraftCall_00853e0c();
                     pfVar1 = &piece->speed.y;
-                    *pfVar1 = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2 + *pfVar1;
+                    *pfVar1 = ((float)iVar4 / (float)32767.0) * fVar3 + fVar2 + *pfVar1;
                     iVar4 = DraftCall_00853e0c();
                     pfVar1 = &piece->speed.z;
-                    *pfVar1 = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2 + *pfVar1;
+                    *pfVar1 = ((float)iVar4 / (float)32767.0) * fVar3 + fVar2 + *pfVar1;
                 }
             }
             iVar4 = DraftCall_00853e0c();
-            piece->spin = (float)g_8a2220 + ((float)iVar4 / (float)g_8a1f20) * (float)g_8a2220;
+            piece->spin = (float)3.0 + ((float)iVar4 / (float)32767.0) * (float)3.0;
             iVar4 = DraftCall_00853e0c();
-            piece->spinAxis.x = ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
-                (float)g_8a1dc0;
+            piece->spinAxis.x = ((float)iVar4 / (float)32767.0 + (float)iVar4 / (float)32767.0) -
+                (float)1.0;
             iVar4 = DraftCall_00853e0c();
-            piece->spinAxis.y = ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
-                (float)g_8a1dc0;
+            piece->spinAxis.y = ((float)iVar4 / (float)32767.0 + (float)iVar4 / (float)32767.0) -
+                (float)1.0;
             iVar4 = DraftCall_00853e0c();
-            piece->spinAxis.z = ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
-                (float)g_8a1dc0;
+            piece->spinAxis.z = ((float)iVar4 / (float)32767.0 + (float)iVar4 / (float)32767.0) -
+                (float)1.0;
             RwV3dNormalize(&piece->spinAxis, &piece->spinAxis);
             piece->stopped = 0;
             local_10 = local_10 + 1;
@@ -507,7 +497,6 @@ void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_
 // uv pairs, lit colour bytes) from the source mesh; group records are 0x74 bytes.
 void* Func_8535ae(unsigned size); // 0x8535ae
 bool PickupSpecialCoronaZone();               // 0x742760
-extern double gDraft_8a3248;      // 0x8a3248 (clamp max)
 extern float gFlt_943528;         // 0x943528
 extern float gFlt_94352c;         // 0x94352c
 extern float gFlt_943530;         // 0x943530
@@ -580,12 +569,12 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
             grp->material = (RwTexture*)mat24[mat]; // the texture (its refcount at +0x54 is raised below)
             float nx = nrm[mat * 3], ny = nrm[mat * 3 + 1], nz = nrm[mat * 3 + 2];
             if (PickupSpecialCoronaZone() == 0) {
-                gFlt_943528 = (float)gDraft_8a3248;
+                gFlt_943528 = (float)255.0;
                 gFlt_943530 = gAmbientCol[0] * gFlt_943528;
                 gFlt_94352c = gFlt_d13c30 * gFlt_943528;
                 gFlt_943528 = gFlt_d13c34 * gFlt_943528;
             }
-            float fMax = (float)gDraft_8a3248;
+            float fMax = (float)255.0;
             float r0 = gFlt_943530, g0 = gFlt_94352c, b0 = gFlt_943528;
             rec->rgba[0][0] = Func_5b41e0_byte(r0 + nx * col[a * 4], fMax);
             rec->rgba[0][1] = Func_5b41e0_byte(g0 + ny * col[a * 4 + 1], fMax);
@@ -808,7 +797,6 @@ void CBreakObject::Func_5b4f20(char drawPass) {
 
 float* MultiplyMatrixWithVector(float* a, void* b, float* c);                                                   // 0x5b3320
 char ProcessVerticalLine(float* a, float b, unsigned int* c, void* d, int e, int f, int g, int h, int i, int j, int k); // 0x5807f0
-extern float gFlt_8a2478;                                                                                       // 0x8a2478
 
 // 0x5b55e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -868,7 +856,7 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     if ((*slot)->field_0 == 0) {
         vec[0] = m->pos.x;
         vec[1] = m->pos.y;
-        vec[2] = (float)(st->m_vecMin.z + g_8a23f8 + m->pos.z);
+        vec[2] = (float)(st->m_vecMin.z + 0.25 + m->pos.z);
     } else {
         float P[6]; // local copy of two corners of the box (the callee gets its address)
         P[0] = st->m_vecMin.x;
@@ -877,10 +865,10 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
         P[3] = st->m_vecMax.x;
         P[4] = st->m_vecMax.y;
         P[5] = st->m_vecMax.z;
-        float t = (float)g_8a1dd0;
+        float t = (float)0.5;
         vec[0] = (P[3] - P[0]) * t + P[0];
         vec[1] = (P[4] - P[1]) * t + P[1];
-        vec[2] = (float)(P[2] + (P[5] - P[2]) * t + g_8a23f8);
+        vec[2] = (float)(P[2] + (P[5] - P[2]) * t + 0.25);
         float* r = MultiplyMatrixWithVector(P, o->m_matrix, vec);
         vec[0] = r[0];
         vec[1] = r[1];
@@ -888,20 +876,20 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     }
 
     unsigned int hit[8];
-    char ok = ProcessVerticalLine(vec, gFlt_8a2478, hit, &hit[7], 1, 0, 0, 0, 0, 0, 0);
+    char ok = ProcessVerticalLine(vec, -1000.0f, hit, &hit[7], 1, 0, 0, 0, 0, 0, 0);
     if (ok) {
         float* hf = (float*)hit;
         groundZ = hf[2];
         normal.x = hf[4];
         normal.y = hf[5];
         normal.z = hf[6];
-        if (fabsf(normal.x) < gFlt_8a1efc && fabsf(normal.y) < gFlt_8a1efc && fabsf(normal.z) < gFlt_8a1efc) {
+        if (fabsf(normal.x) < 0.01f && fabsf(normal.y) < 0.01f && fabsf(normal.z) < 0.01f) {
             normal.x = 0.0f;
             normal.y = 0.0f;
             normal.z = 1.0f;
         }
     } else {
-        groundZ = gFlt_8a2478;
+        groundZ = -1000.0f;
         normal.x = 0.0f;
         normal.y = 0.0f;
         normal.z = 1.0f;

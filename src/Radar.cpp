@@ -210,7 +210,6 @@ void Func_5a10a0(int handle, char on) {
         gBlips_c36858[i].m_flags ^= (gBlips_c36858[i].m_flags ^ on << 3) & 8;
 }
 
-extern float g_8a1ef8;                                        // 0x8a1ef8: added to a negative z
 extern int gScreenH;                                          // 0xca3db4
 void Func_5a04b0(float* x, float* y);                         // 0x5a04b0
 static void RadarRenderState(int state, unsigned value);      // render state via ((char*)gRwEngineInstance) (+0x20)
@@ -226,7 +225,7 @@ void Func_5a1130(float x, float y, int z, int r, int g, int b, int a) {
     RadarRenderState(1, 0);
     float fz = (float)z;
     if (z < 0)
-        fz += g_8a1ef8;
+        fz += 4294967300.0f;
     // rects are {left, bottom, right, top}
     float outline[4] = {x - fz - 1.0f, fz + y + 1.0f, fz + x + 1.0f, y - fz - 1.0f};
     float fill[4] = {x - fz, fz + y, fz + x, y - fz};
@@ -2001,24 +2000,24 @@ unsigned int Func_5a20c0(float* param_1, float* param_2, float* param_3) {
     unsigned int uVar5;
     float local_c;
 
-    fVar4 = g_8a1dc8;
+    fVar4 = -1.0f;
     local_c = 1.0;
-    fVar3 = (float)g_8a1df8;
+    fVar3 = (float)-1.0;
     fVar1 = fVar3 - *param_2;
     uVar5 = 0xffffffff;
-    if (fVar1 * (fVar3 - *param_3) < (float)g_8a1dd8) {
+    if (fVar1 * (fVar3 - *param_3) < (float)0.0) {
         fVar1 = fVar1 / (fVar1 - (fVar3 - *param_3));
         fVar2 = param_2[1] + fVar1 * (param_3[1] - param_2[1]);
-        if (((g_8a1dc8 <= fVar2) && (fVar2 < 1.0 != (fVar2 == 1.0))) &&
+        if (((-1.0f <= fVar2) && (fVar2 < 1.0 != (fVar2 == 1.0))) &&
             (fVar1 < 1.0 != (fVar1 == 1.0))) {
             uVar5 = 3;
-            *param_1 = g_8a1dc8;
+            *param_1 = -1.0f;
             param_1[1] = fVar2;
             local_c = fVar1;
         }
     }
     fVar1 = *param_2 - 1.0;
-    if (fVar1 * (*param_3 - 1.0) < (float)g_8a1dd8) {
+    if (fVar1 * (*param_3 - 1.0) < (float)0.0) {
         fVar1 = fVar1 / (fVar1 - (*param_3 - 1.0));
         fVar2 = param_2[1] + fVar1 * (param_3[1] - param_2[1]);
         if (((fVar4 <= fVar2) && (fVar2 < 1.0 != (fVar2 == 1.0))) && (fVar1 <= local_c)) {

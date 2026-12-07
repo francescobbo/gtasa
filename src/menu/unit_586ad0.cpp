@@ -70,7 +70,6 @@ extern char g_9e3aa4_594[]; // 0x9e3aa4
 extern const char g_str_8a2a60[]; // 0x8a2a60
 extern const char g_str_8b0190[]; // 0x8b0190
 extern const char g_str_8b024c[]; // 0x8b024c
-extern const float g_flt_8b1340;  // 0x8b1340
 extern short g_c004d8;            // 0xc004d8
 extern short g_c00748;            // 0xc00748
 extern char g_c007bb;             // 0xc007bb
@@ -2268,7 +2267,7 @@ done:
 void CMenuMgr::Func_5900c0() {
     if (this->m_bDontDrawFrontEnd)
         return;
-    Func_736da0(g_8a32dc);
+    Func_736da0(255.0f);
     Sprite2dInitPerFrame();
     Func_737110();
     Func_7615a0();
@@ -3518,7 +3517,7 @@ void CMenuMgr::Func_593ec0() {
         CPad::GetPad(0);
         if (!gMouseCur.lmb && gMouseOld.lmb && this->field_1afc == 2) {
             if (this->m_nCurrentScreen == 5) {
-                if (Func_587080(g_flt_8b1340) < (double)this->m_nMousePosY)
+                if (Func_587080(388.0f) < (double)this->m_nMousePosY)
                     enter = 1;
             } else if (this->m_DisplayTheMouse)
                 enter = 1;

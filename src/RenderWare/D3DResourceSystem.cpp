@@ -606,7 +606,6 @@ bool D3DTextureBuffer::Push(IDirect3DTexture9* p) {
     return false;
 }
 
-extern float gConst_8ae750;    // 0x8ae750 (2/3)
 
 // Estimated bytes of the list's textures: a sum of width*height per element, each one scaled by 4/3 (unsigned,
 // via the RenderWare fix-up) when GetLevelCount (slot 13) returns 0. With a format set: count * the first element's
@@ -621,7 +620,7 @@ int D3DTextureBuffer::GetTotalDataSize() {
             e->GetLevelDesc(0, &d);
             int area = (int)d.Width * (int)d.Height;
             if (e->GetLevelCount() == 0)
-                total = (int)((double)(unsigned)area * g_8a1de8 / g_8a2220 + (double)total);
+                total = (int)((double)(unsigned)area * 4.0 / 3.0 + (double)total);
             else
                 total += area;
         }
@@ -633,7 +632,7 @@ int D3DTextureBuffer::GetTotalDataSize() {
     e->GetLevelDesc(0, &d);
     int n = m_NumTextures * (int)d.Height * (int)d.Width;
     if (e->GetLevelCount() == 0)
-        return (int)((float)n * gConst_8ae750);
+        return (int)((float)n * 1.3333334f);
     return n;
 }
 
@@ -754,8 +753,6 @@ CGrowableIntArray::~CGrowableIntArray() {
 
 // 0x764760 draft: the original converts st(0) to int in _ftol2_sse without an argument. This
 // draft passes the value as a double argument, so it is not expected to match yet.
-extern float gFlt_8a1ef8;  // 0x8a1ef8 (2^32 as float, unsigned fix-up)
-extern float gFlt_8ae750;  // 0x8ae750
 
 // Sums the pool entries' texture sizes (D3DResourceSystem::GetTotalPixelsSize, gta-reversed, by behaviour: count * w * h,
 // or per-item area in the format-less pool), each entry's body is D3DTextureBuffer::GetTotalDataSize inlined,
@@ -781,8 +778,8 @@ int Func_764760() {
                     int prod = buf.Height * buf.Width;
                     double v = (double)prod;
                     if (prod < 0)
-                        v += gFlt_8a1ef8;
-                    v = v * g_8a1de8 / g_8a2220 + (double)sub;
+                        v += 4294967300.0f;
+                    v = v * 4.0 / 3.0 + (double)sub;
                     sub = (int)v; // 0x853e30 = _ftol
                 } else {
                     sub += buf.Height * buf.Width;
@@ -794,7 +791,7 @@ int Func_764760() {
             sub = pool->m_NumTextures * buf.Height * buf.Width;
             IDirect3DTexture9* obj2 = pool->m_Textures[0];
             if (obj2->GetLevelCount() == 0)
-                sub = (int)((double)sub * gFlt_8ae750); // 0x853e30 = _ftol
+                sub = (int)((double)sub * 1.3333334f); // 0x853e30 = _ftol
         }
         total += sub;
     } while (idx != 0);

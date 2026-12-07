@@ -199,18 +199,16 @@ extern bool gGammaSaved;         // 0xd1dc29
 extern D3DGAMMARAMP gSavedGamma; // 0xd19028: the ramp before the first change
 extern D3DGAMMARAMP gGammaRamp;  // 0xd19628
 
-extern float g_8a2444; // 0x8a2444
-extern float g_8a2478; // 0x8a2478
 D3DCAPS9* Func_82f570();   // 0x82f570 the RenderWare device caps; DeclTypes (+0xec) holds a flag in bit 7 (d3d9caps.h)
 
 // Sets the defaults, then enabled only if the D3D caps report full-screen gamma (0x20000) or
 // gamma calibration (0x100000). The device's caps are read via GetDeviceCaps.
 // 0x77b020
 void CGammaControl::Init() {
-    field_4 = g_8a1e20;
+    field_4 = 0.5f;
     m_enabled = 1;
-    m_applied = g_8a2478;
-    m_requested = g_8a2444;
+    m_applied = -1000.0f;
+    m_requested = 1000.0f;
     D3DCAPS9 caps;
     Func_82e5a0()->GetDeviceCaps(&caps);
     D3DCAPS9* obj = Func_82f570();
@@ -562,9 +560,6 @@ void Func_77be10(float v) {
     gGammaControl.SetBrightness(v, false);
 }
 
-extern double g_8c05d0;                // 0x8c05d0: LY scale
-extern double g_8a3248;                // 0x8a3248: trigger divisor
-extern double g_8a30c0;                // 0x8a30c0: trigger threshold
 extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
 extern unsigned gPadPrev_bfd704;       // 0xbfd704: flags of the previous poll
 extern unsigned gPadCur_bfd708;        // 0xbfd708: flags of this poll
@@ -589,19 +584,19 @@ int Func_77bf30(int, XINPUT_STATE* st) {
         gPadPrev_bfd704 = gPadCur_bfd708;
     gPadValid_bfd70c = 1;
 
-    gPadLX_d18b18 = (float)(st->Gamepad.sThumbLX * g_8a1cf8);
-    gPadLY_d18b1c = (float)(st->Gamepad.sThumbLY * g_8c05d0);
-    gPadRX_d18b10 = (float)(st->Gamepad.sThumbRX * g_8a1cf8);
-    gPadRY_d18b14 = (float)(st->Gamepad.sThumbRY * g_8a1cf8);
+    gPadLX_d18b18 = (float)(st->Gamepad.sThumbLX * 0.000030517578125);
+    gPadLY_d18b1c = (float)(st->Gamepad.sThumbLY * -0.000030517578125);
+    gPadRX_d18b10 = (float)(st->Gamepad.sThumbRX * 0.000030517578125);
+    gPadRY_d18b14 = (float)(st->Gamepad.sThumbRY * 0.000030517578125);
 
     unsigned cur = 0;
     for (int i = 0; i < 14; i++)
         if (gPadMask_94db2c[i] & st->Gamepad.wButtons)
             cur |= kPadFlag[i];
     // triggers: the comparisons as the asm makes them (LT/K1 <= K2 sets 0x40, RT/K1 > K2 sets 0x80)
-    if (g_8a30c0 >= st->Gamepad.bLeftTrigger / g_8a3248)
+    if (0.75 >= st->Gamepad.bLeftTrigger / 255.0)
         cur |= 0x40;
-    if (st->Gamepad.bRightTrigger / g_8a3248 > g_8a30c0)
+    if (st->Gamepad.bRightTrigger / 255.0 > 0.75)
         cur |= 0x80;
     gPadCur_bfd708 = cur;
 

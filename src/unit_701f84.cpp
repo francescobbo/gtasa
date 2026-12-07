@@ -51,12 +51,7 @@ void SetModelTxdIsDeletable(int id); // 0x40a0c0
 static CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
 
 // 0x8a8c68 / 0x8a36c8 (military) or 0x8b0050 / 0x8a2454 (civil) are the scale / base floats
-extern float g_8a8c68;                                                                                   // 0x8a8c68
-extern float g_8a36c8;                                                                                   // 0x8a36c8
-extern float g_8b0050;                                                                                   // 0x8b0050
-extern float g_8a2454;                                                                                   // 0x8a2454
 extern CVector gCamFront_bfcdcc;                                                                         // 0xbfcdcc (camera front vector)
-extern float g_8a250c;                                                                                   // 0x8a250c
 extern unsigned short gScanCode;                                                                         // 0xc100c0
 void ClearScanCodes();                                                                                   // 0x57c660
 float GetATanOfXY(float x, float y);                                                                     // 0x54cbd0
@@ -67,10 +62,10 @@ char TestSphereSectorBuildings(int x, int y, void* buf, void* a, void* b, void* 
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military) {
     float* p = &pos->x;
     float* q = &dir->x;
-    float scale = military ? g_8a8c68 : g_8b0050;
-    float base = military ? g_8a36c8 : g_8a2454;
+    float scale = military ? 340.0f : 140.0f;
+    float base = military ? 200.0f : 25.0f;
     for (int i = 0; i < 500; i += 10) {
-        float t = (float)((double)(rand() % 360) * g_8a1fa8 / g_8a2b68);
+        float t = (float)((double)(rand() % 360) * 3.1415927410125732 / 180.0);
         CVector buf1;
         CVector* src = FindPlayerCoors_560ce0(&buf1, -1);
         p[0] = src->x;
@@ -86,7 +81,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         q[0] = src->x;
         q[1] = src->y;
         q[2] = src->z;
-        float t3 = (float)((double)(rand() & 0x1f) + g_8a1d50);
+        float t3 = (float)((double)(rand() & 0x1f) + 20.0);
         float o0 = t3 * gCamFront_bfcdcc.x;
         float o1 = gCamFront_bfcdcc.y * t3;
         float o2 = t3 * gCamFront_bfcdcc.z;
@@ -106,15 +101,15 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
             gScanCode = 1;
         }
         CColSphere sphere;
-        sphere.Set_41aa80(g_8a250c, *pos, 0, 0, 0xff);
+        sphere.Set_41aa80(15.0f, *pos, 0, 0, 0xff);
         if (IsLineOfSightClear(pos, (CVector*)far, 1, 0, 0, 0, 0, 0, 0)) {
             char b1[28];
             if (!TestSphereSectorBuildings((int)pos->x, (int)pos->y, b1, &sphere, &sphere, &sphere)) // 0x853e30 = _ftol
                 break;
         }
     }
-    *speed = (float)((double)*speed + g_8a1d50);
-    q[2] = (float)((double)q[2] + g_8a1d50);
+    *speed = (float)((double)*speed + 20.0);
+    q[2] = (float)((double)q[2] + 20.0);
 }
 
 // the chosen aircraft created (heli 497: towards a ped or a vehicle's driver, with an event to them)

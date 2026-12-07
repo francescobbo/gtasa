@@ -49,10 +49,10 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
                 bVar4 = true;
             } else {
                 int d = (int)(gTimeMs - ed->m_nStartTime);
-                double t1 = d < 0 ? (double)d + g_8a1ef8 : (double)d;
+                double t1 = d < 0 ? (double)d + 4294967300.0f : (double)d;
                 int r = Func_41cbe0();
-                double t2 = r < 0 ? (double)r + g_8a1ef8 : (double)r;
-                if (t2 * g_8a2220 < t1) bVar3 = true;
+                double t2 = r < 0 ? (double)r + 4294967300.0f : (double)r;
+                if (t2 * 3.0 < t1) bVar3 = true;
             }
         } else {
             int s = c->GetEventPriority();

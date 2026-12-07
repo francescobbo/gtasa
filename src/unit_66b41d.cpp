@@ -3,7 +3,6 @@
 #include "Vehicle.h"
 #include "VehicleAnimGroup.h"
 
-extern float g_8a2478; // 0x8a2478 (float 1.0 bit pattern used as the anim's +0x1c time)
 
 // the close-door anim by door (8: 0x170, 9: 0x172, 10: 0x16f, 0xb: 0x171) and its group
 // 0x66b420
@@ -28,7 +27,7 @@ void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task) {
         (t->field_10)->ProcessOpenDoor(0, t->field_14, group, (intptr_t)task, 1.0f);
     }
     if (t->field_c) {
-        t->field_c->blendDelta = g_8a2478;
+        t->field_c->blendDelta = -1000.0f;
     }
     t->field_c = 0;
 }

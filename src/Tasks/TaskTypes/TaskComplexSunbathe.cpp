@@ -10,7 +10,6 @@
 #include "Entity.h"
 #include "Object.h"
 #include "DataGlobalsC.h"
-extern float g_8add80; // 0x8add80
 
 // 0x6542a0
 CTaskComplexSunbathe::CTaskComplexSunbathe(CObject* t, unsigned char b) {
@@ -68,7 +67,7 @@ bool CTaskComplexSunbathe::Func_6544a0() {
     if (!(p->m_nPedFlags & 0x100) || !v) return true;
     float s = v->m_moveSpeed[1] * v->m_moveSpeed[1] + v->m_moveSpeed[0] * v->m_moveSpeed[0] +
               v->m_moveSpeed[2] * v->m_moveSpeed[2];
-    if (s <= g_8add80) return true;
+    if (s <= 0.040000003f) return true;
     return false;
 }
 

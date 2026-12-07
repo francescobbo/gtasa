@@ -1,17 +1,6 @@
 #pragma once
 // Scalar globals of .data/.bss shared by several units: one type and one declaration per address.
 // Type = what the original does with it (movzx/movsx width, signedness of the compares), else the units' majority.
-extern float g_8a1f90; // 0x8a1f90
-extern float g_8a22c0; // 0x8a22c0
-extern float d6c_8a2400; // 0x8a2400
-extern float gFlt_8a2440; // 0x8a2440
-extern float gConst_8a30e0_d; // 0x8a30e0
-extern float g_8a35e4; // 0x8a35e4
-extern float g_8a38d4; // 0x8a38d4
-extern float g_8adcac; // 0x8adcac
-extern float g_8b3390; // 0x8b3390
-extern float d6c_8b58a4; // 0x8b58a4
-extern float g_8bb814; // 0x8bb814
 extern int g_914074; // 0x914074
 extern unsigned char g_914117; // 0x914117
 extern unsigned char g_91411c; // 0x91411c

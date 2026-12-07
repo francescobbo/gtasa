@@ -37,11 +37,6 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 void Func_7218c0(int, int, float, float, float*);               // 0x7218c0
-extern double gDbl_8a1d30;                                      // 0x8a1d30 (6.0: block grid offset)
-extern double gDbl_8a1d38;                                      // 0x8a1d38 (500.0: block size)
-extern double gDbl_8a1d48;                                      // 0x8a1d48 (added to z before the vertical line test)
-extern float g_8bda18;                                          // 0x8bda18 (z stop of the vertical line test)
-extern float g_8a36b8;                                          // 0x8a36b8 (-100: no ground found)
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
@@ -136,8 +131,8 @@ int Func_720900(float a0, float a1, float a2, float a3, float a4, float a5, floa
         return 0;
     float px = a0 + t * (a3 - a0);
     float py = a1 + t * (a4 - a1);
-    int bx = (int)floor(px / gDbl_8a1d38 + gDbl_8a1d30);
-    int by = (int)floor(py / gDbl_8a1d38 + gDbl_8a1d30);
+    int bx = (int)floor(px / 50.0 + 60.0);
+    int by = (int)floor(py / 50.0 + 60.0);
     if ((unsigned)bx >= 12 || (unsigned)by >= 12)
         return 0;
     unsigned e = gWaterBlocks_cbe200[by + bx * 12];
@@ -488,8 +483,8 @@ void Func_721d50() { gWaterWaveStart_721 = gTimeMs; }
 
 // 0x721d60
 bool BulkCall_721d60(float* p, int r) {
-    int x = (int)(float)d6c_853c10((float)(p[0] / gDbl_8a1d38 + gDbl_8a1d30));
-    int y = (int)(float)d6c_853c10((float)(p[1] / gDbl_8a1d38 + gDbl_8a1d30));
+    int x = (int)(float)d6c_853c10((float)(p[0] / 50.0 + 60.0));
+    int y = (int)(float)d6c_853c10((float)(p[1] / 50.0 + 60.0));
     if (x >= r && x < 0x78 - r && y >= r && y < 0x78 - r)
         return 0;
     return 1;
@@ -683,13 +678,6 @@ extern int gWaterAlpha2;          // 0x94bd74
 extern int gWaterAlpha;           // 0x94bd78 (int; read here as its low byte)
 void FlushWater_721cf0();         // 0x721cf0
 // draft: the constants and water-table globals the next two functions read
-extern double gDbl_8a2538;                                                                             // 0x8a2538 (block scale, mode 0)
-extern double gDbl_8a4008;                                                                             // 0x8a4008 (block scale, mode 1)
-extern double gDbl_8bd9c0;                                                                             // 0x8bd9c0 (colour scale, 1/255)
-extern float g_8a4050;                                                                                 // 0x8a4050 (mode 0 height scale)
-extern float g_8a2004;                                                                                 // 0x8a2004 (mode 1 height scale)
-extern float g_8a22e0;                                                                                 // 0x8a22e0 (near radius threshold)
-extern float g_8bda00;                                                                                 // 0x8bda00
 extern int g_94bd40;                                                                                   // 0x94bd40 (radius)
 extern float g_94bd9c;                                                                                 // 0x94bd9c (block step)
 extern float g_94bd7c;                                                                                 // 0x94bd7c (colour scale for the far layer)
@@ -757,14 +745,14 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
 
     // the cell corner's world position for mode 0 or 1 (the block-grid fraction)
     if (p19 == 0) {
-        float fx = (float)(int)baseX * (float)gDbl_8a2538 + gWaterU1;
-        float fy = (float)gDbl_8a2538 * (float)baseYi + gWaterV1;
+        float fx = (float)(int)baseX * (float)0.07999999821186066 + gWaterU1;
+        float fy = (float)0.07999999821186066 * (float)baseYi + gWaterV1;
         p13 = fx - (float)d6c_853c10(fx);
         fy = fy - (float)d6c_853c10(fy);
         rowZ = fy; // reused as the fraction
     } else if (p19 == 1) {
-        float fx = (float)(int)baseX * (float)gDbl_8a4008 + gWaterU2;
-        float fy = (float)gDbl_8a4008 * (float)baseYi + gWaterV2;
+        float fx = (float)(int)baseX * (float)0.03999999910593033 + gWaterU2;
+        float fy = (float)0.03999999910593033 * (float)baseYi + gWaterV2;
         p13 = fx - (float)d6c_853c10(fx);
         fy = fy - (float)d6c_853c10(fy);
         rowZ = fy;
@@ -809,8 +797,8 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
             float dist = len / (float)g_94bd40;
             float weight = 1.0f;
             if (dist <= 1.0f) {
-                if (g_8a22e0 < dist)
-                    weight = (1.0f - dist) * g_8a1de8;
+                if (0.75f < dist)
+                    weight = (1.0f - dist) * 4.0;
             } else {
                 weight = 0.0f;
             }
@@ -819,14 +807,14 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                                              &cellXfrac, &g_cbef84);
                 // mode-0 vertex: position, height, colour
                 CIm3DVertex* v = &gTempVerts[vi];
-                v->pos.x = p13 + (float)cellXBase * (float)gDbl_8a2538;
-                v->pos.y = (float)gDbl_8a2538 * (float)baseYi + rowZ;
+                v->pos.x = p13 + (float)cellXBase * (float)0.07999999821186066;
+                v->pos.y = (float)0.07999999821186066 * (float)baseYi + rowZ;
                 v->pos.z = wx;
                 v->normal.x = wy;
                 v->u = 0.0f;
-                g_cbc800[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)gWaterColour_723.r) * gDbl_8bd9c0 + 0.5);
-                g_cbd000[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)gWaterColour_723.g) * gDbl_8bd9c0 + 0.5);
-                g_cbc000[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)gWaterColour_723.b) * gDbl_8bd9c0 + 0.5);
+                g_cbc800[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)gWaterColour_723.r) * 0.5770000219345093 + 0.5);
+                g_cbd000[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)gWaterColour_723.g) * 0.5770000219345093 + 0.5);
+                g_cbc000[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)gWaterColour_723.b) * 0.5770000219345093 + 0.5);
                 v->color = ((((unsigned)gWaterAlpha2 & 0xff) << 8 | ((unsigned)g_cbc800[gWaterLightingIndex_cbbff8])) << 8 |
                              g_cbd000[gWaterLightingIndex_cbbff8])
                                 << 8 |
@@ -834,15 +822,15 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                 gWaterLightingIndex_cbbff8++;
             } else if (p19 == 1) {
                 CIm3DVertex* v = &gTempVerts[vi];
-                v->pos.x = p13 + (float)cellXBase * (float)gDbl_8a4008;
-                v->pos.y = (float)gDbl_8a4008 * (float)baseYi + rowZ;
+                v->pos.x = p13 + (float)cellXBase * (float)0.03999999910593033;
+                v->pos.y = (float)0.03999999910593033 * (float)baseYi + rowZ;
                 v->pos.z = wx;
                 gWaterLightingIndex_cbbff8++;
             } else if (p19 == 2) {
                 CIm3DVertex* v = &gTempVerts[vi];
                 v->pos.x = g_cbd808 + g_94bd9c * (float)cellXBase;
                 v->pos.y = g_94bd9c * (float)baseYi + g_cbd804;
-                v->pos.z = wx + (float)g_8a1d10;
+                v->pos.z = wx + (float)0.10000000149011612;
                 unsigned c = (unsigned)(int)((float)g_94bd7c * wz) & 0xff;
                 v->color = ((c | 0xffffff00u) << 8 | c) << 8 | c;
             }
@@ -889,18 +877,18 @@ void Func_7234a0(int x0, int y0, CRenPar pa, int x1, int y1, CRenPar pb, int x2,
     float fx, fy, fracX, fracY, scale, height;
     unsigned char alpha;
     if (mode == 0) {
-        fx = gWaterU1 + (float)x0 * (float)gDbl_8a2538;
-        fy = (float)gDbl_8a2538 * (float)y0 + gWaterV1;
+        fx = gWaterU1 + (float)x0 * (float)0.07999999821186066;
+        fy = (float)0.07999999821186066 * (float)y0 + gWaterV1;
         fracX = fx - (float)d6c_853c10(fx);
         fracY = fy - (float)d6c_853c10(fy);
-        scale = g_8a4050;
+        scale = 0.08f;
         alpha = (unsigned char)gWaterAlpha2;
     } else if (mode == 1) {
-        fx = gWaterU2 + (float)x0 * (float)gDbl_8a4008;
-        fy = (float)gDbl_8a4008 * (float)y0 + gWaterV2;
+        fx = gWaterU2 + (float)x0 * (float)0.03999999910593033;
+        fy = (float)0.03999999910593033 * (float)y0 + gWaterV2;
         fracX = fx - (float)d6c_853c10(fx);
         fracY = fy - (float)d6c_853c10(fy);
-        scale = g_8a2004;
+        scale = 0.04f;
         alpha = (unsigned char)gWaterAlpha;
     } else {
         fracX = 0.0f;
@@ -909,11 +897,11 @@ void Func_7234a0(int x0, int y0, CRenPar pa, int x1, int y1, CRenPar pb, int x2,
         alpha = 0;
     }
     height = 0.0f;
-    float dsx = fracX - (float)g_8a2308;
-    float dsy = (y2 - y0 < 1) ? ((float)g_8a2308 + fracY) : (fracY - (float)g_8a2308);
-    unsigned r = (unsigned)(int)((double)gWaterColour_cbbffc.r * gDbl_8bd9c0 + 0.5);
-    unsigned g = (unsigned)(int)((double)gWaterColour_cbbffc.g * gDbl_8bd9c0 + 0.5);
-    unsigned b = (unsigned)(int)((double)gWaterColour_cbbffc.b * gDbl_8bd9c0 + 0.5);
+    float dsx = fracX - (float)7.0;
+    float dsy = (y2 - y0 < 1) ? ((float)7.0 + fracY) : (fracY - (float)7.0);
+    unsigned r = (unsigned)(int)((double)gWaterColour_cbbffc.r * 0.5770000219345093 + 0.5);
+    unsigned g = (unsigned)(int)((double)gWaterColour_cbbffc.g * 0.5770000219345093 + 0.5);
+    unsigned b = (unsigned)(int)((double)gWaterColour_cbbffc.b * 0.5770000219345093 + 0.5);
     unsigned colour = ((((unsigned)alpha << 8) | r) << 8 | g) << 8 | b;
 
     CIm3DVertex* tv = gTempVerts;
@@ -1290,11 +1278,11 @@ bool Func_724f70_71e(CVector* p, float* depth, float* waterZ, float* groundZ) {
     CVector q;
     q.x = p->x + 0.0f;
     q.y = p->y + 0.0f;
-    q.z = (float)(p->z + gDbl_8a1d48);
+    q.z = (float)(p->z + 30.0);
     CColPoint cp;
     CEntity* entity;
-    bool hit = ProcessVerticalLine(&q, g_8bda18, &cp, &entity, true, false, false, false, true, false, 0);
-    float ground = hit ? cp.point.z : g_8a36b8;
+    bool hit = ProcessVerticalLine(&q, -30.0f, &cp, &entity, true, false, false, false, true, false, 0);
+    float ground = hit ? cp.point.z : -100.0f;
     if (depth)
         *depth = level - ground;
     if (waterZ)
@@ -2293,7 +2281,6 @@ void RenderBoatWakes_7271a0() {
 // 0x729690
 tUserList::~tUserList() {}
 
-extern float gDraft_8a22e0;  // 0x8a22e0
 extern int gDraft_94bd40;    // 0x94bd40
 
 // 0x7214a0
@@ -2302,8 +2289,8 @@ long double Func_7214a0(float param_1) {
     if (1.0 < param_1) {
         return (long double)0.0;
     }
-    if (gDraft_8a22e0 < param_1) {
-        return (long double)((1.0 - param_1) * (float)g_8a1de8);
+    if (0.75f < param_1) {
+        return (long double)((1.0 - param_1) * (float)4.0);
     }
     return (long double)1.0;
 }
@@ -2353,14 +2340,12 @@ bool BulkCall_724eb0(float* param_1, unsigned int* param_2, unsigned char* param
     return false;
 }
 
-extern double gDbl_8a2a40; // 0x8a2a40 (centroid scale, draft)
-extern double gDbl_8bdb60; // 0x8bdb60 (radius scale, draft)
 // draft: centroid visibility test, then either the two triangle leaves (Func_722df0) or a split (not matched)
 // 0x7275e0
 void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
                                    CRenPar c) {
-    CVector centre = {(float)(x0 + x1 + x2) * (float)gDbl_8a2a40, (float)(y0 + y1 + y2) * (float)gDbl_8a2a40, a.z};
-    float radius = (float)(x1 - x0) * (float)gDbl_8bdb60;
+    CVector centre = {(float)(x0 + x1 + x2) * (float)0.3333333134651184, (float)(y0 + y1 + y2) * (float)0.3333333134651184, a.z};
+    float radius = (float)(x1 - x0) * (float)0.7099999785423279;
     if (!gCamera.IsSphereVisibleM(&centre, radius, gCamMat) &&
         !(g_bfcdb8 && gCamera.IsSphereVisibleM(&centre, radius, gCamMatrix2)))
         return;
@@ -2403,20 +2388,20 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar a, int x1, int y1, C
         FlushWater_721cf0();
     int ni = gNumTempIndices;
     int vi = gNumTempVerts;
-    float u = (float)(gWaterU2 + (float)x0 * (float)gDbl_8a4008);
-    float v = (float)((float)gDbl_8a4008 * (float)y0 + gWaterV2);
+    float u = (float)(gWaterU2 + (float)x0 * (float)0.03999999910593033);
+    float v = (float)((float)0.03999999910593033 * (float)y0 + gWaterV2);
     float flu = (float)d6c_853c10(u);
     float flv = (float)d6c_853c10(v);
     v = v - flv;
-    float half = (float)g_8a2308;
+    float half = (float)7.0;
     u = (u - flu) - half;
     v = (y2 - y0 < 1) ? half + v : v - half;
     // colour: R << 24 | alpha << 16 | G << 8 | B, as the original packs it
-    unsigned r = (unsigned)(int)((double)gWaterColour_cbbffc.r * gDbl_8bd9c0 + 0.5);
-    unsigned g = (unsigned)(int)((double)gWaterColour_cbbffc.g * gDbl_8bd9c0 + 0.5);
-    unsigned bl = (unsigned)(int)((double)gWaterColour_cbbffc.b * gDbl_8bd9c0 + 0.5);
+    unsigned r = (unsigned)(int)((double)gWaterColour_cbbffc.r * 0.5770000219345093 + 0.5);
+    unsigned g = (unsigned)(int)((double)gWaterColour_cbbffc.g * 0.5770000219345093 + 0.5);
+    unsigned bl = (unsigned)(int)((double)gWaterColour_cbbffc.b * 0.5770000219345093 + 0.5);
     unsigned col = (((((r & 0xff) | ((unsigned)gWaterAlpha << 8)) << 8) | (g & 0xff)) << 8) | (bl & 0xff);
-    float s = (float)gDbl_8a4008;
+    float s = (float)0.03999999910593033;
 
     CIm3DVertex& p0 = gTempVerts[vi];
     p0.pos.x = (float)x0;

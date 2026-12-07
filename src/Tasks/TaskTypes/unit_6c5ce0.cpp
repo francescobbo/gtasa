@@ -68,20 +68,10 @@ CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishF
 // 0x6c7570 target: ??_GCTaskComplexExtinguishFires@@UAEPAXI@Z
 
 // ---- bulk: the remaining functions of the row ----
-extern float g_8a23c4;                                                            // 0x8a23c4 0.2
-extern float g_8a24b8;                                                            // 0x8a24b8 4.0
-extern float g_8badf0;                                                            // 0x8badf0
-extern float g_8badf4;                                                            // 0x8badf4 0.5
-extern float g_8badf8;                                                            // 0x8badf8 0.2
-extern float g_8badfc;                                                            // 0x8badfc 0.5
-extern float g_8bae00;                                                            // 0x8bae00 2.0
-extern float g_8b762c;                                                            // 0x8b762c 20.0
-extern float g_8a1dcc;                                                            // 0x8a1dcc 1.0
 extern float g_9484d0;                                                            // 0x9484d0 60.0
 extern float g_9484d4;                                                            // 0x9484d4 1.0
 extern int g_8ba7a4;                                                              // 0x8ba7a4 1000000
 extern int g_8ba7a8;                                                              // 0x8ba7a8 1000
-extern double g_8b8ee0;                                                           // 0x8b8ee0 -2000.0
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
@@ -118,7 +108,7 @@ void CTaskComplexInvestigateDeadPed::Func_6c5dd0(CPed* ped, CVector* out) {
     dir.y = p->y - d->y;
     dir.z = 0.0f;
     dir.Normalise();
-    float f = g_8a1f70;
+    float f = 2.0;
     d = Pos_6c5ce0((CEntity*)m_deadPed);
     out->x = d->x + dir.x * f;
     out->y = d->y + dir.y * f;
@@ -129,21 +119,21 @@ void CTaskComplexInvestigateDeadPed::Func_6c5dd0(CPed* ped, CVector* out) {
 CTask* CTaskComplexInvestigateDeadPed::CreateSubTask(int type, CPed* ped) {
     if (type < 903) {
         if (type == 902)
-            return new CTaskSimpleAchieveHeading(m_targetHeading, g_8a1e20, g_8a23c4);
+            return new CTaskSimpleAchieveHeading(m_targetHeading, 0.5f, 0.2f);
         if (type == 203) {
-            CTask* t = new CTaskSimpleStandStill(1000, false, false, g_8a251c);
-            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+            CTask* t = new CTaskSimpleStandStill(1000, false, false, 8.0f);
+            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, 0.25f, 500, 3, 0);
             return t;
         }
         if (type == 400)
-            return new CTaskSimpleRunAnim(ped->m_animGroup, 4, g_8a24b8, 0);
+            return new CTaskSimpleRunAnim(ped->m_animGroup, 4, 4.0f, 0);
         if (type != 900)
             return 0;
-        return new CTaskSimpleGoToPoint(4, &m_pedInitalPos, g_8badf0, false, false);
+        return new CTaskSimpleGoToPoint(4, &m_pedInitalPos, 0.5f, false, false);
     }
     if (type == 903) {
         Func_6c5dd0(ped, &m_targetPos);
-        return new CTaskComplexGoToPointAndStandStill(6, &m_targetPos, g_8badfc, g_8bae00, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(6, &m_targetPos, 0.5f, 2.0f, 0, 0);
     }
     if (type != 1210)
         return 0;
@@ -191,7 +181,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
             CVector* b = Pos_6c5ce0(m_aggressor);
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(b->x - p->x, b->y - p->y, 0.0f, 0.0f));
             ped->m_fAimingRotation = h;
-            return new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
+            return new CTaskSimpleAchieveHeading(h, 0.5f, 0.2f);
         }
         if (type == 704)
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
@@ -209,7 +199,7 @@ CFire* __stdcall Func_6c6530(CPed* ped) {
         float dx = p->x - fire->pos.x;
         float dy = p->y - fire->pos.y;
         float dz = p->z - fire->pos.z;
-        if (g_8b762c * g_8b762c < dz * dz + dy * dy + dx * dx)
+        if (20.0f * 20.0f < dz * dz + dy * dy + dx * dx)
             return 0;
     }
     return fire;
@@ -230,35 +220,35 @@ CTask* CTaskComplexInvestigateDeadPed::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type < 903) {
         if (type == 902) {
-            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, m_lookDurMs, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, m_lookDurMs, 5, 0, 0, 0.25f, 500, 3, 0);
             return new CTaskComplexSignalAtPed(m_deadPed, -1, false);
         }
         if (type == 203) {
             Func_6c5dd0(ped, &m_targetPos);
-            return new CTaskComplexGoToPointAndStandStill(6, &m_targetPos, g_8badfc, g_8bae00, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(6, &m_targetPos, 0.5f, 2.0f, 0, 0);
         }
         if (type == 400)
-            return new CTaskSimpleGoToPoint(4, &m_pedInitalPos, g_8badf0, false, false);
+            return new CTaskSimpleGoToPoint(4, &m_pedInitalPos, 0.5f, false, false);
         return 0;
     }
     if (type == 903) {
         CVector* pp = Pos_6c5ce0(ped);
         CVector* d = Pos_6c5ce0((CEntity*)m_deadPed);
         m_targetHeading = GetRadianAngleBetweenPoints_54cae0(d->x, d->y, pp->x, pp->y);
-        return new CTaskSimpleAchieveHeading(m_targetHeading, g_8a1e20, g_8a23c4);
+        return new CTaskSimpleAchieveHeading(m_targetHeading, 0.5f, 0.2f);
     }
     if (type != 1210)
         return 0;
-    return new CTaskSimpleRunAnim(ped->m_animGroup, 4, g_8a24b8, 0);
+    return new CTaskSimpleRunAnim(ped->m_animGroup, 4, 4.0f, 0);
 }
 
 // 0x6c6b60
 CTask* CTaskComplexInvestigateDeadPed::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     m_pedInitalPos = *Pos_6c5ce0(ped);
-    m_lookDurMs = 5000 - (int)((float)(rand() & 0xffff) * g_8a1cf8 * g_8b8ee0);
-    CTask* t = new CTaskSimpleStandStill(1000, false, false, g_8a251c);
-    gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, g_8a1f3c, 500, 3, 0);
+    m_lookDurMs = 5000 - (int)((float)(rand() & 0xffff) * 0.000030517578125 * -2000.0);
+    CTask* t = new CTaskSimpleStandStill(1000, false, false, 8.0f);
+    gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, 0.25f, 500, 3, 0);
     return t;
 }
 
@@ -282,9 +272,9 @@ CTask* CTaskComplexInvestigateDeadPed::ControlSubTask(CPed* p) {
         float dx = np.x - old.x;
         float dy = np.y - old.y;
         float dz = np.z - old.z;
-        if (g_8a1dcc < dz * dz + dx * dx + dy * dy) {
+        if (1.0f < dz * dz + dx * dx + dy * dy) {
             m_targetPos = np;
-            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&m_targetPos, g_8badfc, g_8bae00, 0);
+            ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&m_targetPos, 0.5f, 2.0f, 0);
             return m_pSubTask;
         }
     } else if (m_pSubTask->GetTaskType() == 400) {
@@ -308,7 +298,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
             CVector* a = Pos_6c5ce0((CEntity*)m_aimedBy);
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(a->x - p->x, a->y - p->y, 0.0f, 0.0f));
             ped->m_fAimingRotation = h;
-            return new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
+            return new CTaskSimpleAchieveHeading(h, 0.5f, 0.2f);
         }
         if (type < 414) {
             if (type == 413)
@@ -382,7 +372,7 @@ CTask* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
                 CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
                 if (w && w->type == 42) // the extinguisher
                     return new CTaskSimpleGunControl(0, &fire->pos, 0, 5, 1, -1);
-                return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
+                return new CTaskSimpleStandStill(2000, false, false, 8.0f);
             }
             return CreateFirstSubTask(ped);
         }
@@ -405,7 +395,7 @@ CTask* CTaskComplexExtinguishFires::CreateFirstSubTask(CPed* p) {
         return 0;
     }
     m_fireToExt = fire;
-    return new CTaskComplexGoToPointAndStandStill(6, &fire->pos, g_8a2000, g_8bae00, 0, 0);
+    return new CTaskComplexGoToPointAndStandStill(6, &fire->pos, 1.5f, 2.0f, 0, 0);
 }
 
 // 0x6c77b0
@@ -418,7 +408,7 @@ CTask* CTaskComplexExtinguishFires::ControlSubTask(CPed* p) {
                 return 0;
             if (m_fireToExt != fire) {
                 m_fireToExt = fire;
-                ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&fire->pos, g_8a2000, g_8bae00, 0);
+                ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&fire->pos, 1.5f, 2.0f, 0);
             }
         }
         return m_pSubTask;

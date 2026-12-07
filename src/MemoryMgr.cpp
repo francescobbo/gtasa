@@ -124,7 +124,6 @@ int Func_7788d0(char* p) { return ((tMemBlockHeader*)p)[-1].size + 0x10; }
 // 0x7788e0
 int Func_7788e0(char* p) { return ((tMemBlockHeader*)p)[-1].idx; }
 
-extern float gFlt_8a1ef8;  // 0x8a1ef8: 2^32 as float, unsigned fix-up
 void Func_778970(char* p); // 0x778970
 
 // 0x778a50
@@ -154,7 +153,7 @@ void* Func_778a50(void* p, unsigned size) {
     // Copy min(new size, old block size). The original truncates via fistp with RC=chop.
     float fSize = (float)(int)size;
     if ((int)size < 0)
-        fSize += gFlt_8a1ef8;
+        fSize += 4294967300.0f;
     float fOld = (float)((tMemBlockHeader*)cp)[-1].size;
     if (fSize < fOld)
         fOld = fSize;

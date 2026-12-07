@@ -331,7 +331,7 @@ int Interior_c::IsPtInside(CVector* p, float e0, float e1, float e2) {
     float dx = p->x - m_matrix.pos.x;
     float dy = p->y - m_matrix.pos.y;
     float dz = p->z - m_matrix.pos.z;
-    float k = (float)g_8a1dd0;
+    float k = (float)0.5;
     float d0 = fabsf(dy * m_matrix.right.y + dx * m_matrix.right.x + dz * m_matrix.right.z);
     e0 = e0 + (float)info->m_width * k;
     if (!(d0 > e0)) {
@@ -402,10 +402,10 @@ bool Interior_c::FindEmptyTiles(int param_1, int param_2, int* param_3, int* par
     do {
         tEffectInterior* info = m_box;
         local_c = (int)info->m_width - param_1;
-        float f = (float)((rand() & 0xffff) * g_8a1cf8);
+        float f = (float)((rand() & 0xffff) * 0.000030517578125);
         int x = (int)((double)f * local_c);
         local_8 = (int)info->m_depth - param_2;
-        f = (float)((rand() & 0xffff) * g_8a1cf8);
+        f = (float)((rand() & 0xffff) * 0.000030517578125);
         int y = (int)((double)f * local_8);
         if (CheckTilesEmpty(x, y, param_1, param_2, 1)) {
             *param_3 = x;
@@ -439,7 +439,7 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
              (-1 < param_3)) &&
             (iVar1 = param_3 + param_2 * 0x1e, m_tiles[iVar1] == '\a')))))) {
         pcVar4 = &m_tiles[iVar1];
-        local_8 = (float)g_8a1dd0;
+        local_8 = (float)0.5;
         local_10 = (float)param_2 + param_4 + (float)(int)-(unsigned int)iVar3->m_width * local_8 +
                    local_8;
         local_c = (float)(int)-(unsigned int)iVar3->m_depth * local_8 + (float)param_3 + param_5 + local_8;
@@ -462,7 +462,6 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
     return;
 }
 
-extern double gMoreDraft_8a1f60;                                                      // 0x8a1f60
 // appends one 0x20-byte entry to the table at +0x590 (type byte, position, direction, extra word) when fewer than 16;
 // dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
 // 0x5a7330
@@ -470,19 +469,19 @@ unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int 
     signed char n = this->m_interiorInfosCount; // +0x40d: the count of the 0x20-byte entries at +0x590
     if (n > 0x0f) return 0;
     const tEffectInterior* info = this->m_box;
-    float k = (float)g_8a1dd0;
+    float k = (float)0.5;
     float pos[3];
     float dirv[3] = {0.0f, 0.0f, 0.0f};
     pos[0] = x + (float)(-(int)info->m_width) * k + k;
     pos[1] = (float)(-(int)info->m_depth) * k + y + k;
     pos[2] = k * (float)(-(int)info->m_height);
     RwV3dTransformPoints(pos, pos, 1, &m_matrix);
-    pos[2] = pos[2] + (float)gMoreDraft_8a1f60;
+    pos[2] = pos[2] + (float)0.800000011920929;
     if (dir != -1) {
-        if (dir == 3) dirv[0] = g_8a1dc8;
+        if (dir == 3) dirv[0] = -1.0f;
         else if (dir == 1) dirv[0] = 1.0f;
         else if (dir == 2) dirv[1] = 1.0f;
-        else if (dir == 0) dirv[1] = g_8a1dc8;
+        else if (dir == 0) dirv[1] = -1.0f;
         RwV3dTransformVectors((RwV3d *)dirv, (const RwV3d *)dirv, 1, &m_matrix);
     }
     InteriorInfo_t* e = &m_aInteriorInfos[n];

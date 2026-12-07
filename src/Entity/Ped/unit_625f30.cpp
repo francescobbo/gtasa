@@ -7,7 +7,6 @@
 #include "AnimBlendAssoc.h"
 #include "AnimStaticAssoc.h"
 
-extern float gNextDraft_8a2478;                // 0x8a2478
 CAnimBlendAssociation* GetAssociation(RwObject*, int);          // 0x4e07c0
 CAnimBlendStaticAssociation* GetAnimAssociation(int, int);      // 0x4ddbd0
 CAnimBlendAssociation* AddAnimation(void*, int, int);           // 0x4ddc10
@@ -98,7 +97,7 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     }
     if ((0.0f < this->m_playerData->m_fBreath) && ((this->field_470 & 0x100000) != 0)) {
         fVar2 = this->m_playerData->m_fBreath - gBranchDraft_c0fd50 * param_3;
-        if (fVar2 < (float)g_8a1dd8) {
+        if (fVar2 < (float)0.0) {
             this->m_playerData->m_fBreath = 0.0f;
             puVar1 = &this->m_playerData->m_nPlayerFlags;
             *puVar1 = *puVar1 & 0xffffff7f;
@@ -118,7 +117,6 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     return;
 }
 
-extern float gCastDraft_8a23c4;               // 0x8a23c4
 extern float gCastDraft_945c4c;               // 0x945c4c
 extern float gCastDraft_945c50;               // 0x945c50
 extern float gCastDraft_945c54;               // 0x945c54
@@ -135,7 +133,7 @@ float CPed::GetCrosshairScale() {
     iVar1 = m_weapons[m_currentWeaponSlot].type;
     bVar3 = ((param_1))->GetCurrentWeaponSkill();
     piVar4 = GetWeaponInfo_7771e0((int)(iVar1), (char)(bVar3));
-    local_8 = (float)g_8a1dd0 / piVar4->m_fAccuracy;
+    local_8 = (float)0.5 / piVar4->m_fAccuracy;
     if (piVar4->fireType != 0) {
         if (((iVar1 == 0x19) || (iVar1 == 0x1a)) || (iVar1 == 0x1b)) {
             local_8 = gCastDraft_945c4c * local_8;
@@ -147,11 +145,11 @@ float CPed::GetCrosshairScale() {
             local_8 = (param_1->m_playerData->m_fAttackButtonCounter * gCastDraft_945c50 + 1.0) *
                       fVar2 * local_8;
             if ((param_1->m_nPedFlags & 0x4000000) != 0) {
-                local_8 = (float)g_8a1dd0 * local_8;
+                local_8 = (float)0.5 * local_8;
             }
         }
-        if (local_8 < (float)g_8a1fc0) {
-            local_8 = gCastDraft_8a23c4;
+        if (local_8 < (float)0.20000000298023224) {
+            local_8 = 0.2f;
         }
         return (long double)local_8;
     }

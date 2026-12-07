@@ -51,8 +51,6 @@ CVector CTaskComplexEnterCar::GetTargetPos() {
 
 extern float gEnterCarCamStep_8b9644[3]; // 0x8b9644 per +0x29 mode
 extern float gEnterCarCamMax_8b9650[3];  // 0x8b9650 per +0x29 mode
-extern float gEnterCarCamAngle_8b9660;   // 0x8b9660 (0.1396 = 8 degrees)
-extern float gEnterCarCamAngle_8b96f0;   // 0x8b96f0 (-0.1396)
 extern float gEnterCarCamPitch_9475fc;   // 0x9475fc (-0.1745 = -10 degrees)
 // Camera steering while the ped (pad 1 for ped type 1, else pad 0) gets on (subtasks 0x322 (sic: tested
 // twice), 0x324, 0x334, 0x327, 0x328) a vehicle with +0x594 != 3: mode +0x29 = 3 when a stick is beyond 20,
@@ -93,9 +91,9 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     a *= 0.7f;
     if (-((CEntity*)veh)->GetColModel()->m_vecMin.y > dist) {
         if (a > 0.0f)
-            a = gEnterCarCamAngle_8b96f0;
+            a = -0.13962634f;
         else
-            a = gEnterCarCamAngle_8b9660;
+            a = 0.13962634f;
     }
     unsigned char mode = field_29;
     if (mode == 1) {

@@ -2,7 +2,6 @@
 #include "Task.h"
 #include "tasks/TaskPlaceholders.h"
 #include "tasks/TaskSimpleClasses.h"
-extern float g_8a36b8; // 0x8a36b8
 
 // anim finish callback (0x6a911f passes it): flags the data record, sets the anim's +0x1c for anims 0x77 / 0xa
 // 0x6a4720
@@ -12,7 +11,7 @@ void Func_6a4720(CAnimBlendAssociation* anim, CTaskSimpleLand* data) {
         data->m_pAnim = 0;
     }
     if (anim && (anim->animId == 0x77 || anim->animId == 10))
-        anim->blendDelta = g_8a36b8;
+        anim->blendDelta = -100.0f;
 }
 
 // 0x6a4760

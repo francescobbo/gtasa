@@ -310,12 +310,7 @@ void CAutomobile::HydraulicControl() {
 // Ghidra does not recover ECX for the thiscall callees here; they are declared by address and not yet matched.
 extern short g_94a404;               // 0x94a404 (per-frame steer cap, as short)
 extern float g_94b3a4;               // 0x94b3a4
-extern float g_8a2444;               // 0x8a2444 (initial low bound)
-extern float g_8a2478;               // 0x8a2478 (initial high bound)
-extern double g_8a24c0;              // 0x8a24c0
 extern float g_8a4168;               // 0x8a4168
-extern float g_8bc368;               // 0x8bc368
-extern float g_8bc478;               // 0x8bc478
 extern float g_8bc480;               // 0x8bc480
 extern float g_94b3ec;               // 0x94b3ec
 short __fastcall GetCarGunUpDown(void* pad, int);                // 0x5505d0 CPad member
@@ -354,7 +349,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             return false;
         }
         if (pad != 0) {
-            if ((double)GetCarGunUpDown(((void*)pad), 0) < g_8a24c0) {
+            if ((double)GetCarGunUpDown(((void*)pad), 0) < -10.0) {
                 GetCarGunUpDown(((void*)pad), 0);
                 short d = _ftol2_sse();
                 this->m_wMiscComponentAngle = (short)RoundDraft_6cef(Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)d)));
@@ -363,7 +358,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             if (this->m_wMiscComponentAngle != 0) {
                 GetCarGunUpDown(((void*)pad), 0);
                 float f = (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)_ftol2_sse());
-                if (f < g_8a1dd8)
+                if (f < 0.0)
                     f = 0.0f;
                 this->m_wMiscComponentAngle = (short)RoundDraft_6cef(f);
             }
@@ -378,7 +373,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     CColData* psVar2 = gHydraulicsCol_6ce[slot].col;
     if (a0 < 0.0f) {
         bool skip = pad == 0;
-        if (!skip && fabsf((float)(int)GetCarGunUpDown(((void*)pad), 0)) <= g_8bc368)
+        if (!skip && fabsf((float)(int)GetCarGunUpDown(((void*)pad), 0)) <= 10.0f)
             skip = true;
         if (skip) {
             this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
@@ -426,7 +421,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         base[2] = m->modelling.pos.z;
     } else if (model != 0x1bb || this->m_aCarNodes[20] == 0) {
         if (model == 0x212 && this->m_aCarNodes[20] != 0)
-            mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)this->m_wMiscComponentAngle * g_8bc478);
+            mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)this->m_wMiscComponentAngle * 2.0f);
     } else {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8bc480);
         RwFrame* m = this->m_aCarNodes[20];
@@ -435,8 +430,8 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         base[2] = m->modelling.pos.z;
     }
     // LAB_6cf41a: the bounds of the col data's z, from the two triangle tables
-    float pHi = g_8a2478;
-    float pLo = g_8a2444;
+    float pHi = -1000.0f;
+    float pLo = 1000.0f;
     if ((short)psVar2->m_nNumTriangles > 0) {
         for (int i = 0; i < (short)psVar2->m_nNumTriangles; i++) {
             CColTriangle* ent = &psVar2->m_pTriangles[i];

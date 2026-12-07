@@ -20,7 +20,7 @@ CTaskComplexTrackEntity::CTaskComplexTrackEntity(CEntity* e, CVector offset, uns
     m_toTrack = e;
     field_2c = a9;
     e->RegisterReference(&m_toTrack); // no null check in the original
-    m_fMoveRatio = g_8a1dc8;
+    m_fMoveRatio = -1.0f;
 }
 
 // 0x687bc0
@@ -54,8 +54,6 @@ CTask* CTaskComplexTrackEntity::Clone() {
 }
 
 void* TaskNew(unsigned size);      // 0x639c00
-extern float gTrackEntityF_8a23c4; // 0x8a23c4
-extern float gTrackEntityF_8bae20; // 0x8bae20
 
 // shortcut: the original's SEH frame (fs:0 push, state in [ebp-4]) is not reproduced, it only matters for unwinding.
 // 0x687d10
@@ -67,17 +65,15 @@ CTask* CTaskComplexTrackEntity::CreateNextSubTask(CPed* p) {
         if (field_50 < m_rangeMin * m_rangeMin) {
             // the target is nearer than the fine radius: a GoToPointFine task
             CVector vec = field_44;
-            return new CTaskSimpleGoToPointFine(this->m_fMoveRatio, vec, g_8a1f3c, 0);
+            return new CTaskSimpleGoToPointFine(this->m_fMoveRatio, vec, 0.25f, 0);
         }
         CEntity* e = m_toTrack;
         CVector* target = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        return new CTaskComplexFollowNodeRoute(6, target,g_8a1e20, gTrackEntityF_8a23c4, gTrackEntityF_8bae20, false, -1, true);
+        return new CTaskComplexFollowNodeRoute(6, target,0.5f, 0.2f, 2.0f, false, -1, true);
     }
-    return new CTaskSimpleStandStill(0x32, false, false, g_8a251c);
+    return new CTaskSimpleStandStill(0x32, false, false, 8.0f);
 }
 
-extern float gTrackEntityF_8a1f38; // 0x8a1f38
-extern float gTrackEntityF_8a1d44; // 0x8a1d44
 
 // 0x687eb0
 CTask* CTaskComplexTrackEntity::CreateFirstSubTask(CPed* p) {
@@ -91,9 +87,9 @@ CTask* CTaskComplexTrackEntity::CreateFirstSubTask(CPed* p) {
     } else if (t == 4) {
         *f = 1.0f;
     } else if (t == 6) {
-        *f = gTrackEntityF_8a1f38;
+        *f = 2.0f;
     } else {
-        *f = gTrackEntityF_8a1d44;
+        *f = 3.0f;
     }
     return CreateNextSubTask(p);
 }

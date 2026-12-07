@@ -35,7 +35,6 @@ void WorldRemove(int); // 0x57c480
 void WorldAdd(int);    // 0x57c410
 class CCamera;
 extern float gTimeScale; // 0xc0fd58
-extern float g_8a2564;   // 0x8a2564
 void RemoveGroup(int i); // 0x617430
 
 int CGameLogic_IsCoopGameGoingOn();                 // 0x444000
@@ -60,7 +59,7 @@ void Func_626020(int a0) {
     if (t && t->m_driver == (CPed*)ped) {
         t->m_typeStatus = (t->m_typeStatus & 7) | 0x18;
         ped->m_pVehicle->m_gasPedal = 0.0f;
-        ped->m_pVehicle->m_brakePedal = g_8a2564;
+        ped->m_pVehicle->m_brakePedal = 0.1f;
     }
     WorldRemove((intptr_t)*slot);
     CPlayerPed* obj = *slot;
@@ -290,25 +289,22 @@ void CPed::ClearAimedAtPed() {
     }
 }
 
-extern float g_8a2564; // 0x8a2564
-extern float g_8a4078; // 0x8a4078
-extern float g_8a3244; // 0x8a3244
 
 // 0x626a10
 float CPlayerPed::FindTargetPriority(CPed* p) {
     CPed* e = p;
-    float r = g_8a2564;
+    float r = 0.1f;
     switch (e->m_typeStatus & 7) {
         case 3:
             if (p->m_createdBy == 2)
-                r = g_8a1f3c;
+                r = 0.25f;
             if (p->m_pedType == 8)
-                r = g_8a4078;
+                r = 0.06f;
             if (PedsInSameGroup((CPed*)this, p))
-                r = g_8a3244;
+                r = 0.05f;
             if (p->m_intelligence->GetTaskManager()->FindActiveTaskByType(1000) ||
                 p->m_intelligence->GetTaskManager()->FindActiveTaskByType(1101))
-                r = g_8a38d4;
+                r = 0.8f;
             if (p->field_470 & 0x20000000)
                 r = 1.0f;
             return r;
@@ -428,8 +424,6 @@ void CPed::Func_627140() {
 }
 
 // Draft (Ghidra + asm). The original's SEH frame and local event lifetimes are simplified here.
-extern float g_8a1d44; // 0x8a1d44
-extern float g_8a1f80; // 0x8a1f80
 // 0x626e40
 void CPlayerPed::TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3) {
     CPlayerPedData* pd = m_playerData;
@@ -460,9 +454,9 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3) {
         if (!a1) {
             id = n < 2 ? 0xa0 : 0x9f;
         } else if (n < 2) {
-            id = f < g_8a1d44 ? 0x9c : (g_8a1f80 <= f ? 0x98 : 0x9a);
+            id = f < 3.0f ? 0x9c : (10.0f <= f ? 0x98 : 0x9a);
         } else {
-            id = f < g_8a1d44 ? 0x9b : (g_8a1f80 <= f ? 0x97 : 0x99);
+            id = f < 3.0f ? 0x9b : (10.0f <= f ? 0x97 : 0x99);
         }
         Say(id, 0, 1.0f, 0, 0, 0);
     }

@@ -18,7 +18,6 @@ extern const GUID gGuidNull;                   // 0x8a29ec
 extern const GUID gEaxContextPropertySet;      // 0x8a8af4
 extern const GUID gEaxFxSlot0PropertySet;      // 0x8a8b04
 extern const GUID gEaxSourcePropertySet;       // 0x8a8b44
-extern double g_8a8d20;                        // 0x8a8d20
 extern char gVtblTwinLoop_8a912c[];            // 0x8a912c
 extern const GUID gShellLinkClass_8d484c;      // 0x8d484c
 extern int gMissionAudioBanks[];               // 0x91bd68

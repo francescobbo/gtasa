@@ -19,7 +19,8 @@ extern char g_ababfa;             // 0xababfa
 extern char g_ababf9;             // 0xababf9
 extern char g_ababf8;             // 0xababf8
 
-extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10 (both counted and cleared as words: 0x464fdc, 0x464fe2)
+extern unsigned short gNumListA_abac14; // 0xabac14 (both counted and cleared as words: 0x464fdc, 0x464fe2)
+extern unsigned short gNumListB_abac10; // 0xabac10 (both counted and cleared as words: 0x464fdc, 0x464fe2)
 extern CVector gListAPos_abacb8[];                        // 0xabacb8
 extern float gListARadius_abac90[];                       // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
 extern int gListAValue_abac68[];                          // 0xabac68
@@ -100,8 +101,6 @@ void Func_465150() { g_ababf8 = 0; }
 
 extern CVector g_abadb4_464;             // 0xabadb4
 extern float g_abac04_464;               // 0xabac04
-extern double g_8a1d58;                  // 0x8a1d58
-extern float g_8a2530;                   // 0x8a2530
 int extended(const CVector* pos);     // 0x585c80
 float Func_56f540(unsigned short stat); // 0x56f540
 

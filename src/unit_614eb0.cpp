@@ -23,7 +23,6 @@ int RandomRange(int lo, int hi); // 0x407320
 extern int g_8ba7a4;             // 0x8ba7a4
 extern int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
-extern float g_8a250c;           // 0x8a250c
 // the members leave their vehicles (the leader's, or the one of their enter task): bikes and the
 // like (handling class 0xf / 0x10) by waiting as passenger, others by leaving with a delay of
 // 500 ms per member; with the vehicle's fx still playing they then flee from it
@@ -52,7 +51,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
             if (v->m_pFireParticle && !v->m_pFireParticle->GetPlayStatus()) {
                 CTaskComplexSequence seq;
                 seq.AddTask(new CTaskComplexLeaveCarAsPassengerWait(v));
-                seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, g_8a250c, g_8ba7a4, g_8ba7a8, g_9484d4));
+                seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, 15.0f, g_8ba7a4, g_8ba7a8, g_9484d4));
                 CTaskSimpleNone unused;
                 intel->SetTask_612fe0(m, &seq, intel->pairs_c, -1, false);
             } else {
@@ -64,7 +63,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
             int d = RandomRange(-250, 250) + delay + 500;
             CTaskComplexSequence seq;
             seq.AddTask(new CTaskComplexLeaveCar(v, 0, d, 0, 0));
-            seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, g_8a250c, g_8ba7a4, g_8ba7a8, g_9484d4));
+            seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, 15.0f, g_8ba7a4, g_8ba7a8, g_9484d4));
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &seq, intel->pairs_c, -1, false);
         } else {
@@ -201,8 +200,6 @@ CTaskAllocator* Func_615940(CPedGroup* group, CPed* target, CPed*, int time, int
     return 0;
 }
 
-extern float g_8a3258; // 0x8a3258
-extern float g_8b7340; // 0x8b7340
 // every member (leader too) flees from target when the leader is near it
 // 0x615e70
 CTaskAllocator* Func_615e70(CPedGroup* group, CPed* target, CPed*, int) {
@@ -232,14 +229,12 @@ CTaskAllocator* Func_615e70(CPedGroup* group, CPed* target, CPed*, int) {
     return 0;
 }
 
-extern float g_8a4448; // 0x8a4448
-extern float g_8a1f80; // 0x8a1f80
 // the follower nearest to target walks alongside it; the group remembers target (+0x0)
 // 0x6165d0
 CTaskAllocator* Func_6165d0(CPedGroup* group, CEntity* target) {
     if (!target)
         return 0;
-    float best = g_8a4448;
+    float best = 999999.0f;
     CPed* found = 0;
     CPed** slot = group->membership.members;
     for (int i = 7; i; i--, slot++) {
@@ -258,7 +253,7 @@ CTaskAllocator* Func_6165d0(CPedGroup* group, CEntity* target) {
         }
     }
     if (found) {
-        CTaskComplexWalkAlongsidePed task((CPed*)target, g_8a1f80);
+        CTaskComplexWalkAlongsidePed task((CPed*)target, 10.0f);
         CTaskSimpleNone unused;
         group->intel.SetTask_612fe0(found, &task, group->intel.pairs_c, -1, false);
         group->field_0 = (CPed*)target;
@@ -293,7 +288,6 @@ CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
     return 0;
 }
 
-extern float g_8a37f8;                         // 0x8a37f8
 // the members (those 0x61e0c0 gives no vehicle) are spread over points around p or p's vehicle
 // (0x6c8750 / 0x6c85e0) and walk there
 // 0x616820
@@ -312,7 +306,7 @@ void CPedGroup::PlayerGaveCommand_Gather(CPed* p) {
         CPed* q = list.peds[i];
         CVector pt;
         if (CFormation::ReturnDestinationForPed(q, &pt)) {
-            CTaskSimpleGoToPoint task(7, &pt, g_8a37f8, true, false);
+            CTaskSimpleGoToPoint task(7, &pt, 2.0f, true, false);
             CTaskSimpleNone unused;
             in->SetTask_612fe0(q, &task, in->pairs_c, -1, false);
         }

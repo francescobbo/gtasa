@@ -144,7 +144,6 @@ extern float gVec_9465dc[3];                   // 0x9465dc (see below)
 char Func_779500();                            // 0x779500
 void Func_8376f0(char* path);                  // 0x8376f0
 extern float gVec_9465e8[3];                   // 0x9465e8
-extern double g_8a30e8;                        // 0x8a30e8
 extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
 extern const char s_r_8a3e08[];                // 0x8a3e08 ("r")
 
@@ -190,11 +189,11 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
     float local_8 = 1.0f;
     if (fVar1 <= 1.0f) {
         local_8 = fVar1;
-        if (fVar1 < g_8a1dc8)
-            local_8 = g_8a1dc8;
+        if (fVar1 < -1.0f)
+            local_8 = -1.0f;
     }
     float local_c = (float)acos(local_8); // 0x854db0 = __CIacos (tools/exe/build.py)
-    *param_1 = (float)g_8a30e8 - (local_c * (float)g_8a2b68) / (float)g_8a1fa8;
+    *param_1 = (float)90.0 - (local_c * (float)180.0) / (float)3.1415927410125732;
     float v[3];
     v[0] = ltm->at.x - local_8 * gVec_9465dc[0];
     v[1] = ltm->at.y - gVec_9465dc[1] * local_8;
@@ -204,14 +203,14 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
     float c2 = 1.0f;
     if (d2 <= 1.0f) {
         c2 = d2;
-        if (d2 < g_8a1dc8)
-            c2 = g_8a1dc8;
+        if (d2 < -1.0f)
+            c2 = -1.0f;
     }
     double t = acos(c2);
-    fVar1 = ((float)t * (float)g_8a2b68) / (float)g_8a1fa8;
+    fVar1 = ((float)t * (float)180.0) / (float)3.1415927410125732;
     *outFloat = fVar1;
     float dot = gVec_9465d0[2] * v[2] + gVec_9465d0[0] * v[0] + gVec_9465d0[1] * v[1];
-    if ((float)g_8a1dd8 <= dot)
+    if ((float)0.0 <= dot)
         return;
     *outFloat = -fVar1;
 }

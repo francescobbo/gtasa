@@ -1745,7 +1745,8 @@ extern int g_945e10;                      // 0x945e10
 extern int g_9dd0f8_40c6;                 // 0x9dd0f8
 extern CIdList gLoadedVehicles_40c6;  // 0x95c80c
 extern int g_914078;                      // 0x914078
-extern char g_95c4ce_40c6, g_95c4cd_40c6; // 0x95c4ce, 0x95c4cd
+extern char g_95c4ce_40c6; // 0x95c4ce
+extern char g_95c4cd_40c6; // 0x95c4cd
 // the four model ids at 0x93ff6c, +4, +8, +c: 16-bit words at 4-byte steps (asm: movzx word ptr; the writer
 // is GetModelId_4cfa50, a 16-bit store). Same names as unit_5cddb0.cpp.
 extern unsigned short g_93ff6c;        // 0x93ff6c

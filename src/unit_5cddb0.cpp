@@ -355,7 +355,7 @@ void LoadPedPathNode_5ce880(const char* l, int id, int i) {
     float x, y, z, r, rad = 1.0f;
     sscanf(l, "%d %d %d %f %f %f %f %d %d %d %d %f %d",
            &a0, &a1, &a2, &x, &y, &z, &r, &a3, &a4, &a5, &a6, &rad, &flag);
-    unsigned char q = (unsigned char)(int)(rad * g_8a1d60);
+    unsigned char q = (unsigned char)(int)(rad * 15.0);
     if (id == -1) {
         Func_450bc0_5ce(&gPaths, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a2 != 0,
                         a6 & 1, (a6 >> 2) & 1, q, (a6 >> 11) & 1, flag, 0);
@@ -372,7 +372,7 @@ void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water) {
     float x, y, z, r, rad = 1.0f;
     sscanf(l, "%d %d %d %f %f %f %f %d %d %d %d %f %d",
            &a0, &a1, &a2, &x, &y, &z, &r, &a3, &a4, &a5, &a6, &rad, &flag);
-    unsigned char q = (unsigned char)(int)(rad * g_8a1d60);
+    unsigned char q = (unsigned char)(int)(rad * 15.0);
     int b0 = a6 & 1, b1 = (a6 >> 1) & 1, b2 = (a6 >> 2) & 1;
     if (id == -1) {
         Func_450bd0_5ce(&gPaths, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a3, a4, b0,

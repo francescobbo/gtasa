@@ -20,17 +20,6 @@
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
-extern double g_8a30c0;                                         // 0x8a30c0 0.75
-extern double g_8a2448;                                         // 0x8a2448 pi / 2
-extern float g_8a301c;                                          // 0x8a301c 2.5
-extern float g_8ad71c;                                          // 0x8ad71c 1.25
-extern float g_8bc16c;                                          // 0x8bc16c 2.125
-extern double g_8a22b0;                                         // 0x8a22b0 1.5
-extern float g_8a2530;                                          // 0x8a2530 1e7
-extern float g_8a23c0;                                          // 0x8a23c0 1e6
-extern float g_8a2290;                                          // 0x8a2290 0.4
-extern float g_8ae860;                                          // 0x8ae860 0.005
-extern double g_8a2258;                                         // 0x8a2258 0.95
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 
 static inline CVector V3(float x, float y, float z) {
@@ -207,7 +196,7 @@ void CFormation::FindCoverPointsBehindBox(CPointList* out, float x, float y, flo
     float dz = z - m->pos.z;
     if (dz < 0.0f)
         dz = -dz;
-    if (dz < g_8a2308) {
+    if (dz < 7.0) {
         CVector c[4];
         CVector v, t;
         v = V3(a->x, a->y, 0.0f);
@@ -246,7 +235,7 @@ void CFormation::FindCoverPointsBehindBox(CPointList* out, float x, float y, flo
                 p = V3(d.x + p.x, d.y + p.y, p.z + d.z);
                 CVector e = V3(p.x - x, p.y - y, 0.0f);
                 e.Normalise();
-                float f = (float)g_8a30c0;
+                float f = (float)0.75;
                 p = V3(e.x * f + p.x, e.y * f + p.y, f * e.z + p.z);
                 if (out->count < 24) {
                     out->points[out->count] = p;
@@ -369,22 +358,22 @@ void CFormation::GenerateGatherDestinations(CPedList* list, CPed* ped) {
     int n = list->count;
     float r;
     switch (n) {
-        case 1: r = g_8ad71c; break;
-        case 2: r = g_8a2000; break;
-        case 3: r = g_8bb814; break;
-        case 4: r = g_8bc16c; break;
-        default: r = g_8a301c; break;
+        case 1: r = 1.25f; break;
+        case 2: r = 1.5f; break;
+        case 3: r = 1.75f; break;
+        case 4: r = 2.125f; break;
+        default: r = 2.5f; break;
     }
     for (int i = 0; i < n; i = i + 1, n = list->count) {
         float a;
         if (n <= 1)
-            a = heading + g_8a2448;
+            a = heading + 1.5707963705062866;
         else
-            a = heading - (float)i / (float)n * g_8a1fb0 + g_8a1fa8 / (float)n;
+            a = heading - (float)i / (float)n * 6.2831854820251465 + 3.1415927410125732 / (float)n;
         float sx = sinf(a) * r;
         float cy = cosf(a) * r;
         CVector* pos = ped->GetPosition();
-        Add_6c7(V3(pos->x + sx, pos->y + cy, pos->z + g_8a1dd8));
+        Add_6c7(V3(pos->x + sx, pos->y + cy, pos->z + 0.0));
     }
 }
 
@@ -392,7 +381,7 @@ void CFormation::GenerateGatherDestinations(CPedList* list, CPed* ped) {
 // 0x6c8750
 void CFormation::GenerateGatherDestinations_AroundCar(CPedList* list, CEntity* veh) {
     CColModel* col = gModelInfos[veh->m_modelIndex]->m_pColModel;
-    float side = col->m_vecMax.x + g_8a22b0;
+    float side = col->m_vecMax.x + 1.5;
     float len = col->m_vecMax.y - col->m_vecMin.y;
     CVector right = veh->m_matrix->right;
     right.Normalise();
@@ -406,7 +395,7 @@ void CFormation::GenerateGatherDestinations_AroundCar(CPedList* list, CEntity* v
         CVector* pos = veh->GetPosition();
         CVector p = V3(pos->x - off.x, pos->y - off.y, pos->z - off.z);
         if (left) {
-            float f = g_8a1dd0 - (float)i / (float)left;
+            float f = 0.5 - (float)i / (float)left;
             p = V3(f * len * fwd.x + p.x, fwd.y * len * f + p.y, f * len * fwd.z + p.z);
         }
         Add_6c7(p);
@@ -415,7 +404,7 @@ void CFormation::GenerateGatherDestinations_AroundCar(CPedList* list, CEntity* v
         CVector* pos = veh->GetPosition();
         CVector p = V3(off.x + pos->x, off.y + pos->y, off.z + pos->z);
         if (rest) {
-            float f = g_8a1dd0 - (float)i / (float)rest;
+            float f = 0.5 - (float)i / (float)rest;
             p = V3(f * len * fwd.x + p.x, fwd.y * len * f + p.y, f * len * fwd.z + p.z);
         }
         Add_6c7(p);
@@ -426,7 +415,7 @@ void CFormation::GenerateGatherDestinations_AroundCar(CPedList* list, CEntity* v
 // 0x6c8a10
 int Func_6c8a10(float x, float y, float z, float* total) {
     int n = CFormation::m_Destinations.count;
-    float best = g_8a2530;
+    float best = 10000000.0f;
     int found = -1;
     for (int i = 0; i < n; i++) {
         if (!CFormation::m_Destinations.taken[i]) {
@@ -497,7 +486,7 @@ void CFormation::DistributeDestinations(CPedList* peds) {
         for (int i = 0; i < n; i++)
             pos[i] = V3((pos[i].x - qc.x) * s + pc.x, (pos[i].y - qc.y) * s + pc.y, (pos[i].z - qc.z) * s + pc.z);
     }
-    float best = g_8a23c0;
+    float best = 999999.9f;
     if (n > 0) {
         float tries = (float)n;
         do {
@@ -536,7 +525,7 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList* peds, float x, flo
         float ay = pt->y - y;
         float dk = sqrtf(ax * ax + ay * ay);
         int found = -1;
-        float best = g_8a2290;
+        float best = 0.4f;
         if (n > 0) {
             for (int i = 0; i < CFormation::m_Peds.count; i++) {
                 if (CFormation::m_aFinalPedLinkToDestinations[i] < 0) {
@@ -544,7 +533,7 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList* peds, float x, flo
                     float bx = pp->x - x;
                     float by = pp->y - y;
                     float d0 = sqrtf(bx * bx + by * by);
-                    if (dk <= d0 + g_8a1dc0) {
+                    if (dk <= d0 + 1.0) {
                         float cx = pp->x - pt->x;
                         float cy = pp->y - pt->y;
                         float d1 = sqrtf(cx * cx + cy * cy);
@@ -580,7 +569,7 @@ void CFormation::DistributeDestinations_PedsToAttack(CPedList* peds) {
         left[i] = per;
     int bestPed, bestEnt;
     for (int done = 0; done < peds->count; done++) {
-        float best = g_8a23c0;
+        float best = 999999.9f;
         for (int i = 0; i < peds->count; i++) {
             if (CFormation::m_aFinalPedLinkToDestinations[i] < 0) {
                 for (int k = 0; k < CFormation::m_DestinationPeds.count; k++) {

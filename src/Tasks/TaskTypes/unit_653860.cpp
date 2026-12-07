@@ -6,8 +6,6 @@
 #include <stdlib.h>
 #include <new>
 char Func_4a38c0();    // 0x4a38c0
-extern float g_8badf4; // 0x8badf4 0.5
-extern float g_8badf8; // 0x8badf8 0.2
 
 // 0x653860
 CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights() {
@@ -69,7 +67,7 @@ bool CTaskComplexObserveTrafficLightsAndAchieveHeading::MakeAbortable(CPed* a, i
 // 0x653aa0
 CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateSubTask(int type) {
     if (type == 0x386)
-        return new CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);
+        return new CTaskSimpleAchieveHeading(m_fTargetHeading, 0.5f, 0.2f);
     if (type == 0xe0)
         return new CTaskComplexObserveTrafficLights();
     return 0;
@@ -89,7 +87,7 @@ CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask(CPed
 // with a null action (0x653c10's table has 2 entries). Case order = state order.
 static CTask* CreateSubTask_653c10(CTaskComplexObserveTrafficLightsAndAchieveHeading* t, int type) {
     if (type == 0x386)
-        return new CTaskSimpleAchieveHeading(t->m_fTargetHeading, g_8badf4, g_8badf8);
+        return new CTaskSimpleAchieveHeading(t->m_fTargetHeading, 0.5f, 0.2f);
     if (type == 0xe0)
         return new CTaskComplexObserveTrafficLights();
     return 0;

@@ -47,8 +47,6 @@ extern CAudioEngine g_93c998; // 0x93c998
 extern int g_9e0cd4;          // 0x9e0cd4
 
 extern unsigned char gStreamingInfo_95c8a6[];                             // 0x95c8a6
-extern double g_8a2448;                                                   // 0x8a2448
-extern float g_8a269c;                                                    // 0x8a269c
 void RequestModel_408b00(int model, int flags);                           // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                    // 0x40fc00
 void SetModelIsDeletable_40a060(int model);                               // 0x40a060
@@ -140,7 +138,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
 
     if (veh) {
         short vehModel = veh->m_modelIndex;
-        float dist = gModelInfos[vehModel]->m_pColModel->m_boundSphereRadius + g_8a1f70;
+        float dist = gModelInfos[vehModel]->m_pColModel->m_boundSphereRadius + 2.0;
         CPed* p = (((CPed*)FindPlayerPed(-1)));
         CVector* pPos = p->m_matrix ? &p->m_matrix->pos : p->m_placement.GetPos();
         CVector pos = *pPos;
@@ -150,7 +148,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
         pos.z += pMat->up.z * dist;
 
         veh->SetPosnV(&pos);
-        float heading = (((CPed*)FindPlayerPed(-1)))->m_fCurrentRotation + g_8a2448;
+        float heading = (((CPed*)FindPlayerPed(-1)))->m_fCurrentRotation + 1.5707963705062866;
         veh->SetOrientation(0.0f, 0.0f, heading);
         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
         veh->m_nDoorLock = 1;
@@ -189,7 +187,7 @@ void SpawnTankerAndTrailerCheat_43caf0() {
                           ? &cab->m_matrix->pos
                           : cab->m_placement.GetPos();
     ((CVehicle*)trailer)->SetPosnV(cabPos);
-    ((CVehicle*)trailer)->SetOrientation(0.0f, 0.0f, g_8a269c);
+    ((CVehicle*)trailer)->SetOrientation(0.0f, 0.0f, 3.4906585f);
     trailer->m_typeStatus = (trailer->m_typeStatus & 7) | 0x20;
     WorldAdd(((void*)trailer));
     trailer->SetTowLink((CAutomobile*)cab, 1); // the virtual at slot 61 (0xf4), CTrailer::SetTowLink

@@ -42,7 +42,6 @@ CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
 // 0x6b2410
 int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
 
-extern float g_8a2444;                                                            // 0x8a2444
 void Func_775fa0(int pedType);                                                    // 0x775fa0
 extern CSurfaceInfos gSurfaceInfos;                                               // 0xc0c750
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
@@ -51,12 +50,9 @@ bool Func_444bb0(CPed* ped, CVector dir, float f);                              
 bool Func_6c0940(CPed* ped);                                                      // 0x6c0940
 extern float g_bfc598;                                                            // 0xbfc598 camera orientation
 extern float gTimeStep;                                                           // 0xc0fd50 time step
-extern float g_8a1dcc;                                                            // 0x8a1dcc
 extern unsigned char gActiveCam;                                                  // 0xbfc4a1 the active camera
 extern int g_949288;                                          // 0x949288 the last idle anim
 extern int g_ca6d64;                                          // 0xca6d64 time of the last idle anim
-extern float g_8a3ed4;                                        // 0x8a3ed4
-extern float g_8a23c4;                                        // 0x8a23c4
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
 void SetModelIsDeletable_40a060(int id);                             // 0x40a060
@@ -75,7 +71,7 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* p, int priority, CEvent* e) {
     bool r = false;
     if (priority == 2) {
         ped->m_playerData->m_fMoveBlendRatio = 0.0f;
-        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a2444);
+        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
         r = true;
     } else if (priority == 1) {
         if (!Secondary_6b2(ped)) {
@@ -607,7 +603,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
             SetModelIsDeletable_40a060(m_PlayerIdlesAnimBlockId + 0x63e7);
             for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a))
                 if ((a->flags >> 9) & 1)
-                    a->blendDelta = g_8a3ed4;
+                    a->blendDelta = -8.0f;
         }
         g_ca6d64 = 0;
         return;
@@ -628,12 +624,12 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
     do
         n = RandomRange(0, 4);
     while (g_949288 == n);
-    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, anims[n * 2 + 1], anims[n * 2], g_8a251c);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, anims[n * 2 + 1], anims[n * 2], 8.0f);
     a->flags |= 0x200;
     g_ca6d64 = idle;
     g_949288 = n;
     if (0.0f != Func_56f540(0x12f) && gTimeMs > 1200000)
-        ped->Say(0x150, 0, g_8a23c4, 0, 0, 0);
+        ped->Say(0x150, 0, 0.2f, 0, 0, 0);
 }
 
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
@@ -650,9 +646,9 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(CPed* p) {
         return;
     CPad* pad = ped->GetPad();
     int wiFirst = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType;
-    float sx = g_8a1db0 * (float)pad->Func_550650();
-    float sy = g_8a1db0 * (float)pad->Func_550700();
-    float maxStep = gTimeStep * g_8ae548;
+    float sx = 0.0078125 * (float)pad->Func_550650();
+    float sy = 0.0078125 * (float)pad->Func_550700();
+    float maxStep = gTimeStep * 0.07000000029802322;
     float mag = sqrtf(sx * sx + sy * sy);
     CMatrix* mtx = ped->m_matrix; // the ped's matrix
     CPlayerPedData* pd = ped->m_playerData;
@@ -713,8 +709,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
         lx = (float)(short)pad->Func_551810(ped);
         ly = (float)(short)pad->GetPedWalkUpDown(ped);
     }
-    lx *= g_8a1db0;
-    ly *= g_8a1db0;
+    lx *= 0.0078125;
+    ly *= 0.0078125;
     float mag = 0.0f;
     float dx = 0.0f, dy = 0.0f;
     if (IsOtherPlayerPed(ped)) {
@@ -752,8 +748,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
     if (!sec)
         return;
     CPad* pad = ped->GetPad();
-    float sx = g_8a1db0 * (float)pad->Func_550650();
-    float sy = g_8a1db0 * (float)pad->Func_550700();
+    float sx = 0.0078125 * (float)pad->Func_550650();
+    float sy = 0.0078125 * (float)pad->Func_550700();
     float speed = sqrtf(sx * sx + sy * sy);
     if (((intptr_t)ped->m_attachedTo) == 0) {
         if (speed > 1.0f)
@@ -831,7 +827,7 @@ weapon:
             if (!in->GetTaskHold(0) || !((CTaskSimpleHoldEntity*)in->GetTaskHold(0))->m_pAnimBlendAssociation) {
                 CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];
                 if (!ped->m_playerData->m_bPlayerSprintDisabled && !gSurfaceInfos.Func_577010(ped->m_nContactSurface) && g->GetAnimation(1)->hier != g->GetAnimation(2)->hier) {
-                    if (((CPlayerPed*)ped)->Func_6272f0(0) >= g_8a1dcc)
+                    if (((CPlayerPed*)ped)->Func_6272f0(0) >= 1.0f)
                         ped->m_nMoveState = 7;
                 } else if (pad->GetSprint()) {
                     ped->m_nMoveState = 6;

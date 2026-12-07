@@ -53,8 +53,6 @@ void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** 
 // --- commands 1701-1731, part 1 (task / script-thing commands) ---
 extern int g_945740_lb8;         // 0x945740
 extern int g_8b89c8_lb8;         // 0x8b89c8
-extern float g_8badf4;           // 0x8badf4
-extern float g_8badf8;           // 0x8badf8
 extern int gOpenSequence_lb8;                                                                       // 0x946bb8
 extern CFireMgr gFireMgr_lb8;                                                                       // 0xbff250
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                         // 0x488ad0
@@ -658,7 +656,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6ba: { // task turn to face coord (ped, x, y, z)
             CollectParameters(4);
             CVector v = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
-            CTaskComplexTurnToFaceEntityOrCoord* t = new CTaskComplexTurnToFaceEntityOrCoord(&v, g_8badf4, g_8badf8);
+            CTaskComplexTurnToFaceEntityOrCoord* t = new CTaskComplexTurnToFaceEntityOrCoord(&v, 0.5f, 0.2f);
             GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             return 0;
         }
@@ -669,7 +667,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (gScriptParams[1].iParam >= 0)
                 veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             float speed = gScriptParams[2].fParam;
-            CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, &gRoute_ca64a0_s0, speed, 2, -1, g_8a1dc8, 0);
+            CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, &gRoute_ca64a0_s0, speed, 2, -1, -1.0f, 0);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

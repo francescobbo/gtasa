@@ -10,7 +10,6 @@
 #include "AnimManager.h"
 #include "GangFollowerOffsets.h"
 extern float gGangOffsets_ca6de0[][2];  // 0xca6de0 follower offsets, leader in a vehicle
-extern float g_8ba984;                  // 0x8ba984
 
 // 0x687420
 CVector CTaskComplexGangFollower::Func_687420() {
@@ -23,7 +22,7 @@ CVector CTaskComplexGangFollower::Func_687420() {
     d.z = pos->z - field_14.z;
     if (!inCar) {
         float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
-        if (d2 > g_8ba984 || !bit4) {
+        if (d2 > 9.0f || !bit4) {
             pos = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
             field_14 = *pos;
             bit4 = 1;
@@ -84,10 +83,6 @@ float Func_687620(int a0) {
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                         // 0x4e07c0
 CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                  // 0x4ddc10
-extern float g_8a24b8;                                                                  // 0x8a24b8 4.0f
-extern float g_8a2590;                                                                  // 0x8a2590
-extern float g_8a1f38;                                                                  // 0x8a1f38 2.0
-extern float g_8a1d44;                                                                  // 0x8a1d44 3.0f
 
 // not original source: forces the argument through a float temp as the original does (see AngleArg_679)
 inline float Arg_687670(float a) { return a; }
@@ -100,7 +95,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
     CAnimBlendAssociation* a2 = GetAssociation(ped->m_rwObject, 2);
     CAnimBlendAssociation* a10 = GetAssociation(ped->m_rwObject, 10);
     if ((ped->m_nPedFlags & 0x4000000) && ped->GetIntelligence()->GetTaskDuck(0)) {
-        float v = (float)(m_fMoveRatio * g_8a1dd0);
+        float v = (float)(m_fMoveRatio * 0.5);
         if (v > 1.0f)
             v = 1.0f;
         v = -v;
@@ -115,7 +110,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
     }
     if (m_fMoveRatio == 0.0f) {
         if (!a3)
-            CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a24b8);
+            CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
         if (a0) delete a0;
         if (a1) delete a1;
         if (a2) delete a2;
@@ -129,7 +124,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         delete a3;
     }
     if (a10) {
-        a10->blendDelta = g_8a2590;
+        a10->blendDelta = -4.0f;
         delete a10;
     }
     if (m_fMoveRatio <= 1.0f) {
@@ -148,14 +143,14 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         field_8 = 4;
         return;
     }
-    if (!(g_8a1f38 < m_fMoveRatio)) {
+    if (!(2.0f < m_fMoveRatio)) {
         if (!a0) {
             a0 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
             a0->blendAmount = 0.0f;
             a0->speed = 1.0f;
         }
         a0->flags |= 1;
-        a0->blendAmount = (float)(g_8a1f70 - m_fMoveRatio);
+        a0->blendAmount = (float)(2.0 - m_fMoveRatio);
         a0->blendDelta = 0.0f;
         if (!a1) {
             a1 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 1);
@@ -163,7 +158,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
             a1->speed = 1.0f;
         }
         a1->flags |= 1;
-        a1->blendAmount = (float)(m_fMoveRatio - g_8a1dc0);
+        a1->blendAmount = (float)(m_fMoveRatio - 1.0);
         a1->blendDelta = 0.0f;
         if (a2) delete a2;
         ped->SetMoveState(6);
@@ -171,7 +166,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         field_8 = 6;
         return;
     }
-    if (!(m_fMoveRatio <= g_8a1d44))
+    if (!(m_fMoveRatio <= 3.0f))
         return;
     if (a0) delete a0;
     if (!a1) {
@@ -180,7 +175,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         a1->speed = 1.0f;
     }
     a1->flags |= 1;
-    a1->blendAmount = (float)(g_8a2220 - m_fMoveRatio);
+    a1->blendAmount = (float)(3.0 - m_fMoveRatio);
     a1->blendDelta = 0.0f;
     if (!a2) {
         a2 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 2);
@@ -188,7 +183,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         a2->speed = 1.0f;
     }
     a2->flags |= 1;
-    a2->blendAmount = (float)(m_fMoveRatio - g_8a1f70);
+    a2->blendAmount = (float)(m_fMoveRatio - 2.0);
     a2->blendDelta = 0.0f;
     ped->SetMoveState(7);
     ped->field_538 = 7;
@@ -198,7 +193,6 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
 // 0x687b10
 void CTaskSimpleGoToPointFine::Func_687b10(float a0) { m_fMoveRatio = a0; }
 
-extern float gDraft_8badf0; // 0x8badf0
 
 // CTaskSimpleGoTo: the target at +0xc, radius at +0x18, flags at +0x1c; the sub task of
 // CTaskComplexTrackEntity calls it (unit_688710.cpp)
@@ -207,8 +201,8 @@ void CTaskSimpleGoTo::Func_687a90(float param_2, float param_3, float param_4) {
     int param_1 = (intptr_t)this;
     if ((((param_2 != this->m_vecTargetPoint.x) || (param_3 != this->m_vecTargetPoint.y)) ||
          (param_4 != this->m_vecTargetPoint.z)) ||
-        (this->field_18 != gDraft_8badf0)) {
-        this->field_18 = gDraft_8badf0;
+        (this->field_18 != 0.5f)) {
+        this->field_18 = 0.5f;
         this->m_vecTargetPoint.x = param_2;
         this->m_vecTargetPoint.y = param_3;
         this->m_vecTargetPoint.z = param_4;

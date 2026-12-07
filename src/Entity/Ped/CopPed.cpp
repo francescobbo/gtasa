@@ -167,7 +167,6 @@ void CCopPed::SetPartner(CCopPed* partner) {
         partner->RegisterReference((CEntity**)&slot);
 }
 
-extern float g_8a1e10_68f; // 0x8a1e10 0.3
 // adds ped to the criminals (dead ones dropped first); its slot, or -1
 // 0x5f9e80
 int CCopPed::AddCriminalToKill(CPed* ped) {
@@ -195,7 +194,7 @@ int CCopPed::AddCriminalToKill(CPed* ped) {
         *s = ped;
         ped->RegisterReference((CEntity**)s);
         ped->field_478 |= 0x800;
-        ped->field_790 = g_8a1e10_68f;
+        ped->field_790 = 0.3f;
         ped->m_nTimeTillWeNeedThisPed = gTimeMs + 300000;
         ped->field_470 |= 0x40;
         if (ped->m_pVehicle) {

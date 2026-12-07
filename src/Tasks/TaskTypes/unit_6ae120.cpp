@@ -596,7 +596,7 @@ int CTaskComplexBeInCouple::GetPartnerSide(CPed* ped) {
     CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float v = mp->y * r.y + mp->x * r.x + mp->z * r.z;
     v = v + d;
-    return v < g_8a1d68 ? 2 : 1;
+    return v < 0.0f ? 2 : 1;
 }
 
 // 0x6afdc0
@@ -985,11 +985,9 @@ CTask* CTaskComplexPartnerShove::Clone() {
 
 // 0x6b19c0 target: ??_GCTaskComplexPartnerChat@@UAEPAXI@Z
 
-extern float g_8bb8f0_6b1; // 0x8bb8f0 5.0
-extern float g_8bbb18_6b1; // 0x8bbb18 2.0
 // a seek of the ped walked with, offset by +0x14 (sic: written even when the allocation failed)
 static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
-    CTaskComplexSeekEntityXYOffset* s = new CTaskComplexSeekEntityXYOffset((CEntity*)t->m_TargetPed, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0);
+    CTaskComplexSeekEntityXYOffset* s = new CTaskComplexSeekEntityXYOffset((CEntity*)t->m_TargetPed, 50000, 1000, 0.5f, 5.0f, 2.0f, 0, 0);
     s->calc.offset = t->field_14;
     s->flags |= 8;
     s->moveState = 7;

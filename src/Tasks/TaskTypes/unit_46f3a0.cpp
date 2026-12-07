@@ -787,10 +787,6 @@ int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int GetScriptedTaskStatus(CPed* ped, int a1);                        // 0x625070
 class CEntity* Func_4a35e0(float* pos);                  // 0x4a35e0
 // declarations for commands 0x7a7-0x7cd (part 2)
-extern float g_8a1f80_p2;                                                                        // 0x8a1f80
-extern float g_8badfc_p2;                                                                        // 0x8badfc
-extern float g_8bae00_p2;                                                                        // 0x8bae00
-extern float g_8a2564_p2;                                                                        // 0x8a2564
 char IsEntityWithinAnySearchLight(CPlaceable* ped, int* out);                                                     // 0x499420
 void Func_706070(class CTrain* p);                                                               // 0x706070
 void Func_7060b0(class CTrain* param_1);                                                         // 0x7060b0
@@ -931,7 +927,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x7a7: { // task jetpack (ped)
             CollectParameters(1);
             int ped = gScriptParams[0].iParam;
-            CTask* t = new CTaskSimpleJetPack((int*)0, g_8a1f80_p2, 0, 0);
+            CTask* t = new CTaskSimpleJetPack((int*)0, 10.0f, 0, 0);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -1059,12 +1055,12 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             pos[0] = gScriptParams[1].fParam;
             pos[1] = gScriptParams[2].fParam;
             pos[2] = gScriptParams[3].fParam;
-            float heading = (float)(gScriptParams[4].fParam * g_8a1fa8 / g_8a2b68);
+            float heading = (float)(gScriptParams[4].fParam * 3.1415927410125732 / 180.0);
             float speed = gScriptParams[5].fParam;
             if (!(0.0f <= speed))
-                speed = g_8a2564_p2;
+                speed = 0.1f;
             CTaskComplexSequence* seq = new CTaskComplexSequence();
-            seq->AddTask(new CTaskComplexGoToPointAndStandStill(4, (CVector*)pos, g_8badfc_p2, g_8bae00_p2, 0, 0));
+            seq->AddTask(new CTaskComplexGoToPointAndStandStill(4, (CVector*)pos, 0.5f, 2.0f, 0, 0));
             seq->AddTask(new CTaskSimpleSlideToCoord((CVector*)pos, heading, speed));
             GivePedScriptedTask(ped, seq, command);
             return 0;

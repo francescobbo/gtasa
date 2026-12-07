@@ -821,13 +821,13 @@ bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* force, CVector* to
         *force = *m;
         torque->x = 0;
         torque->y = 0;
-        float fVar1 = (gTimeStep < g_8a2270) ? g_8a1f90 : gTimeStep;
+        float fVar1 = (gTimeStep < 0.699999988079071) ? 0.7f : gTimeStep;
         fVar1 = this->m_fEntityWaterImmersion * this->m_fBuoyancy * fVar1;
         torque->z = fVar1;
         float fVar2 = entity->m_mass * entity->m_moveSpeed[2];
-        if (fVar1 * g_8a1de8 < fVar2) {
+        if (fVar1 * 4.0 < fVar2) {
             fVar1 = fVar1 - fVar2;
-            if (fVar1 < g_8a1dd8) {
+            if (fVar1 < 0.0) {
                 torque->z = 0.0f;
                 return true;
             }
@@ -1222,8 +1222,6 @@ void CBuoyancy::FindWaterLevelNorm(const CVector* vecInitialZPos, CVector* outVe
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a2358; // 0x8a2358
-extern float gBranchDraft_8bcd04;  // 0x8bcd04
 extern float gBranchDraft_94a684;  // 0x94a684
 extern float gBranchDraft_94a6f0;  // 0x94a6f0
 
@@ -1242,8 +1240,8 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
     int group = comp;
     float dmg = (&gBranchDraft_94a684)[group] * param_4;
     if (part == 0xf)
-        dmg = (float)(dmg * g_8a23c8);
-    if (gBranchDraft_8bcd04 >= dmg)
+        dmg = (float)(dmg * 0.6000000238418579);
+    if (150.0f >= dmg)
         return 0;
     switch (group) {
         case 1:
@@ -1275,13 +1273,6 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
 float Draft_54ced0(float x1, float y1, float x2, float y2);         // 0x54ced0 (atan2-like)
 float Func_54c9d0(float param_1);                              // 0x54c9d0
 extern float g_94a7c4;                                     // 0x94a7c4 (max length clamp)
-extern float g_8a23c4;                                      // 0x8a23c4
-extern float g_8a2564;                                      // 0x8a2564
-extern double g_8a1d30;                                     // 0x8a1d30
-extern float g_8a2550;                                      // 0x8a2550
-extern float g_8a1fc8;                                      // 0x8a1fc8
-extern float g_8a2290;                                      // 0x8a2290
-extern float g_8a36b8;                                      // 0x8a36b8
 // 0x6f78a0
 void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB, CVector argV, unsigned char argFlag) {
     float x0 = argA.x, y0 = argA.y, z0 = argA.z, x1 = argB.x, y1 = argB.y, z1 = argB.z;
@@ -1298,13 +1289,13 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         dir[2] = dir[2] * inv * g_94a7c4;
         speed = g_94a7c4;
     }
-    if ((float)g_8a1e28 >= speed) return;
+    if ((float)0.05000000074505806 >= speed) return;
 
     // Ghidra shows this as FUN_004b2990 (CFxPrtMult ctor with 7 floats), result unused here.
-    (void)g_8a1e20;
+    (void)0.5f;
     if (flag != 0) {
-        dir[0] = dir[0] * (float)g_8a1dd0;
-        dir[1] = dir[1] * (float)g_8a1dd0;
+        dir[0] = dir[0] * (float)0.5;
+        dir[1] = dir[1] * (float)0.5;
     }
     int count = (int)(speed + speed); // 0x853e30 = _ftol
     if (count < 1) count = 1;
@@ -1323,7 +1314,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
             out[1] -= q->y;
             out[2] -= q->z;
         }
-        t = (float)DraftCall_00853e0c() /(float)g_8a1f20 * (float)g_8a1dd8 + (float)g_8a1dd8;
+        t = (float)DraftCall_00853e0c() /(float)32767.0 * (float)0.0 + (float)0.0;
         (void)t;
         gFx.prt_watersplash->AddParticle((CVector*)out, (CVector*)dir, 0.0f, 0, 0.0f, 0.0f, 0.0f, true);
         (void)tmp;
@@ -1332,19 +1323,19 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         CMatrixLink* mat = p->m_matrix;
         float ang = Draft_54ced0(mat->up.x, mat->up.y, 0.0f, 0.0f);
         (void)Func_54c9d0(ang);
-        (void)g_8a2b68;
-        (void)g_8a2290;
-        (void)g_8a2238;
-        (void)g_8a2550;
-        (void)g_8a1fc8;
-        (void)g_8a1dc8;
-        (void)g_8a1d30;
-        (void)g_8a1e70;
-        (void)g_8a1df8;
-        (void)g_8a23c4;
-        (void)g_8a2564;
+        (void)180.0;
+        (void)0.4f;
+        (void)0.4000000059604645;
+        (void)1.2f;
+        (void)0.6f;
+        (void)-1.0f;
+        (void)60.0;
+        (void)120.0;
+        (void)-1.0;
+        (void)0.2f;
+        (void)0.1f;
     }
-    AudioEngine.ReportWaterSplash((CPed*)p, g_8a36b8, 0);
+    AudioEngine.ReportWaterSplash((CPed*)p, -100.0f, 0);
 }
 
 // 0x6f7eb0
@@ -1409,13 +1400,13 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
     fVar1 = this->m_vecBoundingMax.z - this->m_vecBoundingMin.z;
     pfVar5 = local_78;
     local_c = 2;
-    this->m_fEntityWaterImmersion = this->m_fEntityWaterImmersion / (fVar1 * (float)gBranchDraft_8a2358);
-    fVar1 = fVar1 * (float)g_8a1dd0 + this->m_vecBoundingMin.z;
+    this->m_fEntityWaterImmersion = this->m_fEntityWaterImmersion / (fVar1 * (float)9.0);
+    fVar1 = fVar1 * (float)0.5 + this->m_vecBoundingMin.z;
     local_8 = fVar1;
     do {
         if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < this->m_vecBoundingMax.z)) && (fVar1 < *pfVar5)) && (*pfVar5 < this->m_vecBoundingMax.z)) {
             local_1c = 0;
-            local_18 = g_8a1dc8;
+            local_18 = -1.0f;
             local_14 = 0;
             (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
             fVar1 = local_8;
@@ -1436,7 +1427,7 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
     do {
         if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->m_vecBoundingMax.z)) &&
             ((fVar1 < *pfVar5 && (*pfVar5 < this->m_vecBoundingMax.z)))) {
-            local_28 = g_8a1dc8;
+            local_28 = -1.0f;
             local_24 = 0;
             local_20 = 0;
             (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
@@ -1457,19 +1448,6 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
     return;
 }
 
-extern double gCastDraft_8a1e08; // 0x8a1e08
-extern double gCastDraft_8a1f40; // 0x8a1f40
-extern double gCastDraft_8a1f48; // 0x8a1f48
-extern double gCastDraft_8a1f60; // 0x8a1f60
-extern double gCastDraft_8a2298; // 0x8a2298
-extern double gCastDraft_8a3188; // 0x8a3188
-extern double gCastDraft_8ad750; // 0x8ad750
-extern double gCastDraft_8addb8; // 0x8addb8
-extern double gCastDraft_8bb098; // 0x8bb098
-extern double gCastDraft_8bcd70; // 0x8bcd70
-extern double gCastDraft_8bcd78; // 0x8bcd78
-extern double gCastDraft_8bcd80; // 0x8bcd80
-extern double gCastDraft_8bcd88; // 0x8bcd88
 
 // 0x6f6fe0
 void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
@@ -1682,7 +1660,6 @@ bool CDoor::Func_6f6a90() {
 
 extern float g_94b354_6f3;  // 0x94b354
 extern float g_94b358_6f3;  // 0x94b358
-extern double g_8adcc0_6f3; // 0x8adcc0
 
 // 0x6f6ae0
 bool CDoor::Func_6f6ae0() {
@@ -1698,12 +1675,12 @@ void __stdcall Func_6f8540(tHandlingData* o) {
     o->m_fBrakeDeceleration = o->m_fBrakeDeceleration / g_94b354_6f3;
     float v = o->m_transmissionData.m_EngineAcceleration;
     if (o->m_transmissionData.m_nDriveType == '4') {
-        v = v * (float)g_8a1de8;
+        v = v * (float)4.0;
     } else {
         v = v + v;
     }
     o->m_transmissionData.m_EngineAcceleration = v;
-    o->m_fCollisionDamageMultiplier = (o->m_fMass * o->m_fCollisionDamageMultiplier) / (float)g_8adcc0_6f3;
+    o->m_fCollisionDamageMultiplier = (o->m_fMass * o->m_fCollisionDamageMultiplier) / (float)2000.0;
 }
 
 // 0x6f8990
@@ -1722,18 +1699,14 @@ void CAutomobile::Func_6f8990(float angle) {
     m->at.z = 1.0f;
 }
 
-extern double g_8a24b0_6f3; // 0x8a24b0
-extern double g_8adc20_6f3; // 0x8adc20
-extern double g_8b8248_6f3; // 0x8b8248
-extern double g_8a53c0_6f3; // 0x8a53c0
 
 // 0x6f40c0
 void CCarGenerator::Func_6f40c0(float a0, float a1, float a2, float a3, short a4, short a5, short a6, unsigned char a7, unsigned char a8, unsigned char a9, unsigned short a10, unsigned short a11, unsigned char a12, unsigned char a13) {
-    field_4 = (short)(int)(a0 * g_8a24b0_6f3);
-    field_6 = (short)(int)(a1 * g_8a24b0_6f3);
-    field_8 = (short)(int)(a2 * g_8a24b0_6f3);
-    float f = (float)(a3 * g_8adc20_6f3);
-    m_nAngle = (char)(int)(f * g_8b8248_6f3);
+    field_4 = (short)(int)(a0 * 8.0);
+    field_6 = (short)(int)(a1 * 8.0);
+    field_8 = (short)(int)(a2 * 8.0);
+    float f = (float)(a3 * 0.01745329238474369);
+    m_nAngle = (char)(int)(f * 40.7436637878418);
     m_nModelId = a4;
     m_nPrimaryColor = (unsigned short)a5 == 0xffff ? (char)0xff : (char)a5;
     m_nSecondaryColor = (unsigned short)a6 == 0xffff ? (char)0xff : (char)a6;
@@ -1785,8 +1758,8 @@ bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2) {
 // 0x6f5910
 void CDamageManager::FuckCarCompletely(bool skip) {
     if (!skip) {
-        float f = (float)(rand() & 0xffff) * g_8a1cf8;
-        int n = (int)(f * g_8a53c0_6f3);
+        float f = (float)(rand() & 0xffff) * 0.000030517578125;
+        int n = (int)(f * -3.0);
         m_anWheelsStatus[-n] = 2; // sic: the original subtracts the random wheel from this (0x6f5947), not adds it
     }
     for (int k = 0; k < 6; k++)
@@ -1881,7 +1854,7 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
 
     float s8 = a8;
     float s9 = a9;
-    if (a8 <= g_8a1dc8 || a9 <= g_8a1dc8) {
+    if (a8 <= -1.0f || a9 <= -1.0f) {
         float kk = (mode == 2) ? g_94a6c8 : g_94a6bc;
         float t = this->field_c * kk * gTimeStep;
         s8 = gTimeStep * kk * this->field_10;
@@ -1937,11 +1910,11 @@ float CBuoyancy::SimpleSumBuoyancyData(CVector* vecPointRelativeToSurface, tWate
         f8 = g_cac924;
     }
     o->m_fEntityWaterImmersion = o->m_fEntityWaterImmersion + f8;
-    g_cac920 = (o->m_vecBoundingMin.z + v[2]) * (float)g_8a1dd0 * o->m_vecNormalizedCenterOffset.z;
+    g_cac920 = (o->m_vecBoundingMin.z + v[2]) * (float)0.5 * o->m_vecNormalizedCenterOffset.z;
     g_cac918 = o->m_vecNormalizedCenterOffset.x * v[0];
     g_cac91c = o->m_vecNormalizedCenterOffset.y * v[1];
     if (o->m_bFlipUnknVector != 0) {
-        float s = (float)g_8a1df8;
+        float s = (float)-1.0;
         g_cac918 *= s;
         g_cac91c *= s;
         g_cac920 *= s;
@@ -1986,7 +1959,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
 
     k = 0;
     outer = 3;
-    sc = 1.0f / ((this->m_vecBoundingMax.z - this->m_vecBoundingMin.z) * (float)gBranchDraft_8a2358);
+    sc = 1.0f / ((this->m_vecBoundingMax.z - this->m_vecBoundingMin.z) * (float)9.0);
     y = this->m_vecBoundingMin.x;
     do {
         z = this->m_vecBoundingMin.y;
@@ -2000,7 +1973,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
             // the asm pushes the normal [ebp-0xc] (= n), the state [ebp-0x70] (= hit), the offset [ebp-0x44] (= s48), &m_vecInitialZPos
             FindWaterLevelNorm(&m_vecInitialZPos, (CVector*)s48, (tWaterLevel*)&hit, (CVector*)n);
             (void)t;
-            float c3 = (float)g_8a1dd8 * g_94a7c0;
+            float c3 = (float)0.0 * g_94a7c0;
             float c4 = g_94a7c0;
             float v0 = c3 + n[0];
             float v1 = c3 + n[1];

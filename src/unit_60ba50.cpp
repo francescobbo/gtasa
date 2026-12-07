@@ -50,13 +50,9 @@ CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool
 
 // a sphere: centre and radius (0x41a... units)
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
-extern float g_8a240c;
-extern float g_8a1dcc;            // 0x8a1dcc 1.0
 extern float g_945314;            // 0x945314 0.35
-extern float g_8a1fe0;            // 0x8a1fe0 0.001
 extern float g_8a3e6c;            // 0x8a3e6c FLT_MAX
 extern float g_8b7328;            // 0x8b7328 -FLT_MAX
-extern float g_8a1fdc;                                                                                                                                    // 0x8a1fdc 2500
 extern int gLineTests;                                                                                                                                    // 0xc100a8 line test counter (World.cpp)
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
 
@@ -765,7 +761,7 @@ bool Func_60dae0(CPed* ped) {
     bool found = ProcessVerticalLine(&pos, zMin, &colPoint, &hit, 1, 1, 0, 1, 0, 0, 0);
     if (!found && special == found) {
         pos.z = pos.z - 1.0;
-        if (TestSphereAgainstWorld(pos, g_8a240c, ped, 1, 0, 0, 0, 0, 0))
+        if (TestSphereAgainstWorld(pos, 0.15f, ped, 1, 0, 0, 0, 0, 0))
             found = true;
     }
     return !found;
@@ -1090,7 +1086,7 @@ int Func_60edf0(CVector* a, CVector* b, float maxDz, int maxSteps) {
         if (!ProcessVerticalLine(&p, (float)(top - 2.0), &ground, &hit, 1, 0, 0, 0, 0, 0, 0))
             return 3;
         float gz = ground.point.z;
-        if (!(fabsf(gz - top) <= g_8a1dcc))
+        if (!(fabsf(gz - top) <= 1.0f))
             return 3;
         top = gz + 0.5;
     }
@@ -1098,7 +1094,6 @@ int Func_60edf0(CVector* a, CVector* b, float maxDz, int maxSteps) {
 }
 
 extern CSurfaceInfos gSurfaceInfos;                                   // 0xc0c750
-extern float g_8b732c_60f;                                            // 0x8b732c 0.17
 bool IsInPedGroup(CPed* p);                                           // 0x613a80
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 // whether ped, against building with the collision normal n (b unused), should go up (climb or step):
@@ -1694,7 +1689,7 @@ bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len) {
         }
         if (sa > 0) {
             float den = normals[i].y * dir.y + normals[i].x * dir.x + normals[i].z * dir.z;
-            if (fabsf(den) > g_8a1fe0) {
+            if (fabsf(den) > 0.001f) {
                 float t = -(va / den);
                 CVector step;
                 step.x = dir.x * t;
@@ -1706,7 +1701,7 @@ bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len) {
             }
         } else if (sb > 0) {
             float den = normals[i].y * dir.y + normals[i].x * dir.x + normals[i].z * dir.z;
-            if (fabsf(den) > g_8a1fe0) {
+            if (fabsf(den) > 0.001f) {
                 float t = -(va / den);
                 CVector step;
                 step.x = dir.x * t;

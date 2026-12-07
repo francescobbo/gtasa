@@ -1601,7 +1601,7 @@ extern int gScreenH;                                                   // 0xca3d
 // 0x54da10
 bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
     Func_734240();
-    Func_736da0(g_8a32dc);
+    Func_736da0(255.0f);
     unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
     unsigned char fill[4] = {(unsigned char)r2, (unsigned char)g2, (unsigned char)b2, (unsigned char)a};
     float aspect = g_ccef30;
@@ -3363,9 +3363,6 @@ CFireMgr g_bff250; // 0xbff250
 // 0x89d6a0 target: ??__Fg_bffc28@@YAXXZ
 CLoadMonitor g_bffc28; // 0xbffc28
 
-extern double gDraft_8a37f0;        // 0x8a37f0
-extern float gDraft_8ae698;         // 0x8ae698
-extern float gDraft_8ae69c;         // 0x8ae69c
 extern unsigned char gDraft_940014; // 0x940014
 extern unsigned char gDraft_c007a3; // 0xc007a3
 
@@ -3673,12 +3670,6 @@ void CPtrVec::Func_54c750() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a1d38;       // 0x8a1d38
-extern double gBranchDraft_8a3560;       // 0x8a3560
-extern float gBranchDraft_8a1fc8;        // 0x8a1fc8
-extern float gBranchDraft_8a2290;        // 0x8a2290
-extern float gBranchDraft_8a22e0;        // 0x8a22e0
-extern float gBranchDraft_8a2550;        // 0x8a2550
 extern float gBranchDraft_c0fd50;        // 0xc0fd50
 
 // 0x549300
@@ -3760,18 +3751,6 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
 
 // ---- Rough first drafts for 41 unstarted functions in unit_5483f0.cpp ----
 
-extern float gDraft_8a1f38;           // 0x8a1f38
-extern float gDraft_8a1ef8;           // 0x8a1ef8
-extern double gDraft_8ae608;          // 0x8ae608
-extern float gDraft_8a30c8;           // 0x8a30c8
-extern float gDraft_8a2010;           // 0x8a2010
-extern double gDraft_8a3e88;          // 0x8a3e88
-extern float gDraft_8a2504;           // 0x8a2504
-extern double gDraft_8ae768;          // 0x8ae768
-extern double gDraft_8a1d38;          // 0x8a1d38
-extern float gDraft_8a31d0;           // 0x8a31d0
-extern double gDraft_8a30d0;          // 0x8a30d0
-extern double gDraft_8a1d48;          // 0x8a1d48
 extern float gDraft_93fd5c;           // 0x93fd5c
 extern float gDraft_93fd58;           // 0x93fd58
 extern short gDraft_b02d9c;           // 0xb02d9c
@@ -4039,7 +4018,7 @@ static __forceinline void StartFx_5499e0(CFire* f, CVector* pos) {
     }
     CFxSystem* fx;
     if (1.0f < f->field_1c) {
-        if (gDraft_8a1f38 < f->field_1c)
+        if (2.0f < f->field_1c)
             fx = gFxManager.CreateFxSystemByName("fire_large", pos, (RwMatrix_fx*)0, 1);
         else
             fx = gFxManager.CreateFxSystemByName("fire_med", pos, (RwMatrix_fx*)0, 1);
@@ -4344,7 +4323,7 @@ found:
     ret = script;
     startPos.z = colBuf.point.z;
     *cell = 6;
-    CFire* f = g_bff250.StartFireAt(startPos, g_8a38d4, 1, 0, 20000, gen, ret == 0);
+    CFire* f = g_bff250.StartFireAt(startPos, 0.8f, 1, 0, 20000, gen, ret == 0);
     if (!f)
         return 0;
     f->field_0 = ((ret & 1) << 1) | (f->field_0 & 0xed);
@@ -4373,8 +4352,8 @@ void Draft_54ba50() {
     gPaths.Func_451fa0();
     Func_5d8f70(0);
     Func_5d95f0();
-    Func_734230(gDraft_8a30c8);
-    gDraft_ccef24 = gDraft_8a2010;
+    Func_734230(120.0f);
+    gDraft_ccef24 = 500.0f;
     gCurrArea = 0;
     Func_5fac50();
     Func_76d610();
@@ -4704,7 +4683,7 @@ bool Draft_54c7c0() {
 
 // 0x54ced0
 float Draft_54ced0(float x1, float y1, float x2, float y2) {
-    return (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) * gDraft_8a3e88);
+    return (float)(GetRadianAngleBetweenPoints_54cae0(x1, y1, x2, y2) * 57.2957763671875);
 }
 
 // 0x54d990
@@ -5140,13 +5119,13 @@ static inline bool Draft_5518b0_nz(short v) { return v != 0; } // bool temp, mat
 short CPad::Func_5518b0() {
     float f = (float)(int)gDraft_c007ec;
     float af = f < 0.0f ? -f : f;
-    if (g_8a2228 < af && !(this->field_10e == 0 ? Draft_5518b0_nz(this->field_26) : false)) {
-        return (int)(f > 0.0f ? (f - g_8a2228) + gDraft_8a1d38 : (g_8a2228 + f) - gDraft_8a1d38);
+    if (100.0 < af && !(this->field_10e == 0 ? Draft_5518b0_nz(this->field_26) : false)) {
+        return (int)(f > 0.0f ? (f - 100.0) + 50.0 : (100.0 + f) - 50.0);
     }
     if (gCamera.m_cams[0].Using3rdPersonMouseCam() != 0) {
         float af2 = f < 0.0f ? -f : f;
-        if (gDraft_8a1d38 < af2)
-            return (int)((f > 0.0f ? f - gDraft_8a1d38 : gDraft_8a1d38 + f) * g_8a1dd0);
+        if (50.0 < af2)
+            return (int)((f > 0.0f ? f - 50.0 : 50.0 + f) * 0.5);
     }
     return 0;
 }
@@ -5166,8 +5145,8 @@ int CPad::Func_5519c0() {
     }
     if (gCamera.m_cams[0].Using3rdPersonMouseCam() != 0 && absS > 0x32) {
         if (s > 0)
-            return (int)((double)(s - 0x32) * g_8a1dd0); // (int) of st0 = _ftol2_sse
-        return (int)((double)(s + 0x32) * g_8a1dd0);
+            return (int)((double)(s - 0x32) * 0.5); // (int) of st0 = _ftol2_sse
+        return (int)((double)(s + 0x32) * 0.5);
     }
     return 0;
 }

@@ -28,7 +28,6 @@
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
 
-extern double g_8bc5c8_76f190;                // 0x8bc5c8 (double constant; name as in unit_768cb0.cpp)
 
 // 0x6f1060
 void CVehicle::ProcessControlCollisionCheck(int a0) {}
@@ -102,65 +101,6 @@ extern CVehicle* gNearBoats[4];               // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
 // Draft (haiku workflow): not matched yet.
-extern float gD_008a1dc8;                                     // 0x008a1dc8
-extern float gD_008a1e10;                                     // 0x008a1e10
-extern float gD_008a301c;                                     // 0x008a301c
-extern float gD_008a35e4;                                     // 0x008a35e4
-extern float gD_008a4078;                                     // 0x008a4078
-extern float gD_008ae8f8;                                     // 0x008ae8f8
-extern float gD_008bb810;                              // 0x008bb810 (1.15f)
-extern float gD_008bcbbc;                                     // 0x008bcbbc
-extern float gD_008bcbc0;                                     // 0x008bcbc0
-extern float gD_008bcbc4;                                     // 0x008bcbc4
-extern float gD_008bcbc8;                                     // 0x008bcbc8
-extern float gD_008bcbcc;                                     // 0x008bcbcc
-extern float gD_008bcbd0;                                     // 0x008bcbd0
-extern float gD_008bcbd4;                                     // 0x008bcbd4
-extern float gD_008bcbd8;                                     // 0x008bcbd8
-extern float gD_008bcbdc;                                     // 0x008bcbdc
-extern float gD_008bcbe0;                                     // 0x008bcbe0
-extern float gD_008bcbe4;                                     // 0x008bcbe4
-extern float gD_008bcbe8;                                     // 0x008bcbe8
-extern float gD_008bcbec;                                     // 0x008bcbec
-extern float gD_008bcbf0;                                     // 0x008bcbf0
-extern float gD_008bcbf4;                                     // 0x008bcbf4
-extern float gD_008bcbf8;                                     // 0x008bcbf8
-extern float gD_008bcbfc;                                     // 0x008bcbfc
-extern float gD_008bcc00;                                     // 0x008bcc00
-extern float gD_008bcc04;                                     // 0x008bcc04
-extern float gD_008bcc08;                                     // 0x008bcc08
-extern float gD_008bcc0c;                                     // 0x008bcc0c
-extern float gD_008bcc10;                                     // 0x008bcc10
-extern float gD_008bcc14;                                     // 0x008bcc14
-extern float gD_008bcc18;                                     // 0x008bcc18
-extern float gD_008bcc1c;                                     // 0x008bcc1c
-extern float gD_008bcc20;                                     // 0x008bcc20
-extern float gD_008bcc24;                                     // 0x008bcc24
-extern float gD_008bcc28;                                     // 0x008bcc28
-extern float gD_008bcc2c;                                     // 0x008bcc2c
-extern float gD_008bcc30;                                     // 0x008bcc30
-extern float gD_008bcc34;                                     // 0x008bcc34
-extern float gD_008bcc38;                                     // 0x008bcc38
-extern float gD_008bcc3c;                                     // 0x008bcc3c
-extern float gD_008bcc40;                                     // 0x008bcc40
-extern float gD_008bcc44;                                     // 0x008bcc44
-extern float gD_008bcc48;                                     // 0x008bcc48
-extern float gD_008bcc4c;                                     // 0x008bcc4c
-extern float gD_008bcc50;                                     // 0x008bcc50
-extern float gD_008bcc54;                                     // 0x008bcc54
-extern float gD_008bcc58;                                     // 0x008bcc58
-extern float gD_008bcc5c;                                     // 0x008bcc5c
-extern float gD_008bcc60;                                     // 0x008bcc60
-extern float gD_008bcc64;                                     // 0x008bcc64
-extern float gD_008bcc68;                                     // 0x008bcc68
-extern float gD_008bcc6c;                                     // 0x008bcc6c
-extern float gD_008bcc70;                                     // 0x008bcc70
-extern float gD_008bcc74;                                     // 0x008bcc74
-extern float gD_008bcc78;                                     // 0x008bcc78
-extern float gD_008bcc7c;                                     // 0x008bcc7c
-extern float gD_008bcc80;                                     // 0x008bcc80
-extern float gD_008bcc84;                                     // 0x008bcc84
-extern float gD_008bcc88;                                     // 0x008bcc88
 extern char gD_009e0c73;                                      // 0x009e0c73
 extern unsigned int gD_00c0fd74;                              // 0x00c0fd74
 extern float gD_00ca88a8;                                     // 0x00ca88a8
@@ -192,20 +132,8 @@ extern unsigned int gD_00ca893c;                              // 0x00ca893c
 extern unsigned int gD_00ca8940;                              // 0x00ca8940
 struct RwRaster;
 extern RwRaster* gWaterClearRaster_cbef38; // 0xcbef38
-extern double gDf_8a3248;                                     // 0x008a3248
-extern double gDf_8a1d10;                                     // 0x008a1d10
-extern double gDf_8a1e28;                                     // 0x008a1e28
-extern double gDf_8a2248;                                     // 0x008a2248
-extern double gDf_8bc5f0;                                     // 0x008bc5f0
-extern double gDf_8a1db0;                                     // 0x008a1db0
-extern double gDf_8a1fc0;                                     // 0x008a1fc0
-extern double gDf_8a1fa8;                                     // 0x008a1fa8
-extern double gDf_8a2b68;                                     // 0x008a2b68
 extern float gDf_c0fd50;                                      // 0x00c0fd50
 extern float gDf_c007c4;                                      // 0x00c007c4
-extern float gDf_8bcaa4;                                      // 0x008bcaa4
-extern double gDf_8a1dc0;                                     // 0x008a1dc0
-extern double gDf_8a1df8;                                     // 0x008a1df8
 extern float gDf_94a624;                                      // 0x0094a624
 extern float gDf_94a628;                                      // 0x0094a628
 extern float gDf_94a62c;                                      // 0x0094a62c
@@ -233,14 +161,14 @@ void CBoat::Render()
         gD_00ca8940 = 0x30002;
         switch ((unsigned short)param_1->m_modelIndex) {
             case 0x1ae:
-                gD_00ca88a8 = gD_008bcc5c;
-                gD_00ca88cc = gD_008ae8f8;
-                gD_00ca88d0 = gD_008a35e4;
-                gD_00ca88d4 = gD_008bcc58;
-                gD_00ca88f0 = gD_008bcc5c;
-                gD_00ca8918 = gD_008bcc54;
-                gD_00ca891c = gD_008bcc58;
-                gD_00ca8914 = gD_008ae8f8;
+                gD_00ca88a8 = -1.45f;
+                gD_00ca88cc = 1.45f;
+                gD_00ca88d0 = 1.9f;
+                gD_00ca88d4 = 0.96f;
+                gD_00ca88f0 = -1.45f;
+                gD_00ca8918 = -3.75f;
+                gD_00ca891c = 0.96f;
+                gD_00ca8914 = 1.45f;
                 break;
             case 0x1af:
             case 0x1b0:
@@ -408,83 +336,83 @@ void CBoat::Render()
                 gD_00ca8940 = 0x30002;
                 return;
             case 0x1be:
-                gD_00ca88a8 = gD_008bcc18;
-                gD_00ca88cc = gD_008bcc0c;
-                gD_00ca88d0 = gD_008bcc14;
-                gD_00ca88d4 = gD_008bcc10;
-                gD_00ca88f0 = gD_008bcc08;
-                gD_00ca8914 = gD_008bcbfc;
-                gD_00ca8918 = gD_008bcc04;
-                gD_00ca891c = gD_008bcc00;
+                gD_00ca88a8 = -1.222f;
+                gD_00ca88cc = 1.222f;
+                gD_00ca88d0 = 2.004f;
+                gD_00ca88d4 = 1.409f;
+                gD_00ca88f0 = -1.24f;
+                gD_00ca8914 = 1.24f;
+                gD_00ca8918 = -1.367f;
+                gD_00ca891c = 0.846f;
                 break;
             case 0x1c4:
-                gD_00ca88a8 = gD_008bcc80;
-                gD_00ca88cc = gD_008bb810;
-                gD_00ca88d0 = gD_008bcc7c;
-                gD_00ca88d4 = gD_008bcc78;
-                gD_00ca88f0 = gD_008bcc80;
-                gD_00ca8918 = gD_008a4078;
-                gD_00ca891c = gD_008bcc78;
-                gD_00ca8914 = gD_008bb810;
+                gD_00ca88a8 = -1.15f;
+                gD_00ca88cc = 1.15f;
+                gD_00ca88d0 = 3.61f;
+                gD_00ca88d4 = 1.03f;
+                gD_00ca88f0 = -1.15f;
+                gD_00ca8918 = 0.06f;
+                gD_00ca891c = 1.03f;
+                gD_00ca8914 = 1.15f;
                 break;
             case 0x1c5:
-                gD_00ca88f0 = gD_008bcc74;
-                gD_00ca8914 = gD_008a35e4;
-                gD_00ca8918 = gD_008bcc70;
+                gD_00ca88f0 = -1.9f;
+                gD_00ca8914 = 1.9f;
+                gD_00ca8918 = 2.83f;
                 gD_00ca891c = 1.0f;
-                gD_00ca88a8 = gD_008bcc6c;
-                gD_00ca88cc = gD_008bcc60;
-                gD_00ca88d0 = gD_008bcc68;
-                gD_00ca88d4 = gD_008bcc64;
+                gD_00ca88a8 = -1.66f;
+                gD_00ca88cc = 1.66f;
+                gD_00ca88d0 = -4.48f;
+                gD_00ca88d4 = 0.83f;
                 break;
             case 0x1c6:
-                gD_00ca88a8 = gD_008bcbdc;
-                gD_00ca88cc = gD_008bcbd4;
-                gD_00ca88d0 = gD_008bcbd8;
-                gD_00ca88d4 = gD_008bcbf0;
-                gD_00ca88f0 = gD_008bcbdc;
-                gD_00ca891c = gD_008bcbcc;
-                gD_00ca8914 = gD_008bcbd4;
-                gD_00ca8918 = gD_008bcbd0;
+                gD_00ca88a8 = -1.886f;
+                gD_00ca88cc = 1.886f;
+                gD_00ca88d0 = -2.347f;
+                gD_00ca88d4 = 0.787f;
+                gD_00ca88f0 = -1.886f;
+                gD_00ca891c = 0.842f;
+                gD_00ca8914 = 1.886f;
+                gD_00ca8918 = -4.67f;
                 break;
             case 0x1d8:
-                gD_00ca88a8 = gD_008bcc30;
-                gD_00ca88cc = gD_008bcc24;
-                gD_00ca88d0 = gD_008bcc2c;
-                gD_00ca88d4 = gD_008bcc28;
-                gD_00ca88f0 = gD_008bcc20;
-                gD_00ca8914 = gD_008bcc1c;
-                gD_00ca8918 = gD_008bcc88;
-                gD_00ca891c = gD_008bcc84;
+                gD_00ca88a8 = -0.663f;
+                gD_00ca88cc = 0.663f;
+                gD_00ca88d0 = 3.565f;
+                gD_00ca88d4 = 0.382f;
+                gD_00ca88f0 = -1.087f;
+                gD_00ca8914 = 1.087f;
+                gD_00ca8918 = 0.831f;
+                gD_00ca891c = 0.381f;
                 break;
             case 0x1d9:
-                gD_00ca88a8 = gD_008bcc50;
-                gD_00ca88cc = gD_008bcc44;
-                gD_00ca88d0 = gD_008bcc4c;
-                gD_00ca88d4 = gD_008bcc48;
-                gD_00ca88f0 = gD_008bcc40;
-                gD_00ca8914 = gD_008bcc34;
-                gD_00ca8918 = gD_008bcc3c;
-                gD_00ca891c = gD_008bcc38;
+                gD_00ca88a8 = -0.797f;
+                gD_00ca88cc = 0.797f;
+                gD_00ca88d0 = 1.641f;
+                gD_00ca88d4 = 0.573f;
+                gD_00ca88f0 = -0.865f;
+                gD_00ca8914 = 0.865f;
+                gD_00ca8918 = -1.444f;
+                gD_00ca891c = 0.509f;
                 break;
             case 0x1e4:
-                gD_00ca88a8 = gD_008bcbf8;
-                gD_00ca88cc = gD_008bcbec;
-                gD_00ca88d0 = gD_008bcbf4;
-                gD_00ca88d4 = gD_008bcbf0;
-                gD_00ca88f0 = gD_008bcbe8;
-                gD_00ca8914 = gD_008bcbe0;
-                gD_00ca8918 = gD_008bcbe4;
-                gD_00ca891c = gD_008bcbf0;
+                gD_00ca88a8 = -1.246f;
+                gD_00ca88cc = 1.246f;
+                gD_00ca88d0 = -1.373f;
+                gD_00ca88d4 = 0.787f;
+                gD_00ca88f0 = -1.023f;
+                gD_00ca8914 = 1.023f;
+                gD_00ca8918 = -5.322f;
+                gD_00ca891c = 0.787f;
                 break;
             case 0x253:
-                gD_00ca88a8 = gD_008a1dc8;
-                gD_00ca88d4 = gD_008a1e10;
+                gD_00ca88a8 = -1.0f;
+                gD_00ca88d4 = 0.3f;
                 gD_00ca88cc = 1.0f;
-                gD_00ca88d0 = gD_008a301c;
-                gD_00ca88f0 = gD_008a1dc8;
-                gD_00ca8918 = gD_008bcbc8;
-                gD_00ca891c = gD_008a1e10;
+                gD_00ca88d0 = 2.5f;
+                gD_00ca88f0 = -1.0f;
+                gD_00ca8918 = -5.4f;
+                gD_00ca891c = 0.3f;
                 gD_00ca8914 = 1.0f;
                 break;
             default:
@@ -523,18 +451,18 @@ void CBoat::Render()
             }
         }
         if (this->m_modelIndex == 0x1d8) {
-            gD_00ca88a8 = gD_008bcc20;
-            gD_00ca88ac = gD_008bcc88;
-            gD_00ca88b0 = gD_008bcc84;
-            gD_00ca88cc = gD_008bcc1c;
-            gD_00ca88d0 = gD_008bcc88;
-            gD_00ca88d4 = gD_008bcc84;
-            gD_00ca88f0 = gD_008bcbc4;
-            gD_00ca88f4 = gD_008bcbc0;
-            gD_00ca88f8 = gD_008bcc84;
-            gD_00ca8914 = gD_008bcbbc;
-            gD_00ca8918 = gD_008bcbc0;
-            gD_00ca891c = gD_008bcc84;
+            gD_00ca88a8 = -1.087f;
+            gD_00ca88ac = 0.831f;
+            gD_00ca88b0 = 0.381f;
+            gD_00ca88cc = 1.087f;
+            gD_00ca88d0 = 0.831f;
+            gD_00ca88d4 = 0.381f;
+            gD_00ca88f0 = -1.097f;
+            gD_00ca88f4 = -2.977f;
+            gD_00ca88f8 = 0.381f;
+            gD_00ca8914 = 1.097f;
+            gD_00ca8918 = -2.977f;
+            gD_00ca891c = 0.381f;
             gD_00ca88c4 = 0;
             gD_00ca88c8 = 0;
             gD_00ca88e8 = 1.0f;
@@ -569,7 +497,7 @@ void CBoat::ProcessControlInputs(int a0) {
         m_PadNum = 3;
     }
     short sVar4 = CPad::GetPad(param_2)->GetBrake();
-    float fVal = (float)(((double)sVar4 / gDf_8a3248 - (double)m_brakePedal) * gDf_8a1d10 +
+    float fVal = (float)(((double)sVar4 / 255.0 - (double)m_brakePedal) * 0.10000000149011612 +
                          (double)m_brakePedal);
     m_brakePedal = fVal;
     if (fVal <= 0.0f) {
@@ -579,12 +507,12 @@ void CBoat::ProcessControlInputs(int a0) {
     }
     m_brakePedal = fVal;
     float fVar1;
-    if ((float)gDf_8a1e28 <= fVal) {
-        fVar1 = -fVal * (float)gDf_8a2248;
+    if ((float)0.05000000074505806 <= fVal) {
+        fVar1 = -fVal * (float)0.30000001192092896;
     } else {
         m_brakePedal = 0.0f;
         sVar4 = CPad::GetPad(bVar3)->GetAccelerate();
-        fVar1 = (float)sVar4 / (float)gDf_8a3248;
+        fVar1 = (float)sVar4 / (float)255.0;
     }
     m_gasPedal = fVar1;
     float local_8;
@@ -607,26 +535,26 @@ void CBoat::ProcessControlInputs(int a0) {
         } else {
         LAB_stick_zero:
             if (CPad::GetPad(bVar3)->field_2c == 0) {
-                m_fRawSteerAngle = m_fRawSteerAngle - gDf_c007c4 * (float)gDf_8bc5f0;
+                m_fRawSteerAngle = m_fRawSteerAngle - gDf_c007c4 * (float)0.0035000001080334187;
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
-            if (fabsf(m_fRawSteerAngle) < gDf_8bcaa4 || CPad::GetPad(bVar3)->field_2c != 0) {
+            if (fabsf(m_fRawSteerAngle) < 0.5f || CPad::GetPad(bVar3)->field_2c != 0) {
                 m_fRawSteerAngle = (float)__CIpow() * m_fRawSteerAngle;
             }
             goto LAB_6f1c65;
         }
     }
     m_fRawSteerAngle =
-        ((float)-(int)sVar4 * (float)gDf_8a1db0 - m_fRawSteerAngle) * (float)gDf_8a1fc0 * local_8 +
+        ((float)-(int)sVar4 * (float)0.0078125 - m_fRawSteerAngle) * (float)0.20000000298023224 * local_8 +
         m_fRawSteerAngle;
     (*(unsigned int*)&d6c_cb92d4) = 0;
 LAB_6f1c65:
     fVal = m_fRawSteerAngle;
-    if ((float)gDf_8a1dc0 < fVal) {
+    if ((float)1.0 < fVal) {
         fVal = 1.0f;
     }
-    if (fVal < (float)gDf_8a1df8) {
-        fVal = gD_008a1dc8;
+    if (fVal < (float)-1.0) {
+        fVal = -1.0f;
     }
     m_fRawSteerAngle = fVal;
     float fAbs = fVal;
@@ -634,7 +562,7 @@ LAB_6f1c65:
         fAbs = -fVal;
     }
     m_steerAngle =
-        ((m_pHandling->m_fSteeringLock * (float)gDf_8a1fa8) / (float)gDf_8a2b68) * fAbs * fVal;
+        ((m_pHandling->m_fSteeringLock * (float)3.1415927410125732) / (float)180.0) * fAbs * fVal;
 }
 
 // 0x6f1e60
@@ -766,8 +694,6 @@ extern float g_94a628;           // 0x94a628
 extern float g_94a62c;           // 0x94a62c
 extern float g_94a630;           // 0x94a630
 extern float g_ca8968;           // 0xca8968
-extern float g_8a1f7c;           // 0x8a1f7c
-extern float g_8a1f80;           // 0x8a1f80
 
 // 0x6f1f80
 long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoat* param_4, short param_5, char param_6) {
@@ -799,10 +725,10 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoa
             short cur = g_ca895c[param_5];
             short v = cur;
             bool store = true;
-            if (fVar2 <= g_8a1f7c) {
-                if (g_8a1f80 < fVar2) {
+            if (fVar2 <= 20.0f) {
+                if (10.0f < fVar2) {
                     if (v > 2) v = 2;
-                } else if (g_8a1f7c < fVar2) {
+                } else if (20.0f < fVar2) {
                     if (v > 1) v = 1;
                 } // sic: dead as written in the original
                 else
@@ -821,7 +747,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoa
 // 0x6f21c0
 float CVehicle::GetHeightAboveRoad() {
     int param_1 = (intptr_t)this;
-    return (float)(gModelInfos[this->m_modelIndex]->m_pColModel->m_vecMin.z * g_8a1df8);
+    return (float)(gModelInfos[this->m_modelIndex]->m_pColModel->m_vecMin.z * -1.0);
 }
 
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
@@ -852,11 +778,6 @@ void CBoat::SetModelIndex(int param_2) {
 
 // Draft (haiku workflow): not matched yet. Outline of the vehicle update: the calls and field
 // stores are in the original's order, the float maths and the branch details are approximate.
-extern float g_8bcaa4;  // 0x8bcaa4
-extern float g_8bca98;  // 0x8bca98
-extern float g_8bccc8;  // 0x8bccc8
-extern double g_8a3908; // 0x8a3908
-extern double g_8a3248; // 0x8a3248
 extern float g_c0fd50;  // 0xc0fd50
 
 float __CIsqrt(float x); // 0x853d40
@@ -864,16 +785,16 @@ float __CIsqrt(float x); // 0x853d40
 // 0x6f2270
 void CBoat::PreRender() {
     ((CVehicle*)this)->CVehicle::PreRender();
-    this->m_fContactSurfaceBrightness = g_8bcaa4;
+    this->m_fContactSurfaceBrightness = 0.5f;
     float negf494 = -this->m_steerAngle;
     ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[3], 2, negf494, true);
     ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[6], 2, negf494, true);
     ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[7], 2, negf494, true);
 
     // speed-like ramp of +0x5a4, wrapped into [0, 1) (branch shape approximate)
-    float ramp = (this->m_EngineSpeed * 2.0f) / (float)g_8a3908;
+    float ramp = (this->m_EngineSpeed * 2.0f) / (float)0.39269909262657166;
     if (1.0f < ramp) ramp = ramp - 1.0f;
-    (void)__CIsqrt(ramp * (float)g_8a3248);
+    (void)__CIsqrt(ramp * (float)255.0);
 
     // slot list at +0x5b0: each non-null entry gets a 0x715b80 update (argument mapping approximate)
     for (int slot = 8; slot < 10; slot++) {
@@ -979,7 +900,7 @@ void CBoat::ProcessControl() {
     if (this->m_physicalFlags & 0x20000000) {
         // approximate: the two constants and the 0x8c / 0xa0 pair in the original
         float a8c = this->m_mass;
-        if (a8c * 2.0f / (float)g_8bc5c8_76f190 < this->m_buoyancyConstant) {
+        if (a8c * 2.0f / (float)125.0 < this->m_buoyancyConstant) {
             this->m_buoyancyConstant -= a8c;
         }
     }
@@ -1009,24 +930,16 @@ void CBoat::ProcessControl() {
 // Draft (haiku workflow, 0x6f3290 / 0x6f3640 / 0x6f3a90): not matched yet. Calls and field
 // stores follow the original's order; the SEH frame, the x87 branch details and the pushed
 // argument blocks of the 0x769940 / 0x4408d0 calls are approximate.
-extern float g_8a2290;
-extern double g_8a2558;
 extern float g_94a624;
 extern float g_94a620;
-extern float g_8a2454;
-extern float g_8a2564;
-extern float g_8a1f80;
 extern float g_8b3cd4;
 extern float g_8bc5c0;
-extern float g_8bc5bc;
 extern float g_8bc634;
 extern float g_8bc630;
 extern float g_8bccdc;
 extern float g_8bccd8;
 extern float g_8a30e4;
-extern float g_8bcaa4;
 extern int g_c0fd74;
-extern float g_8a1e10; // 0x8a1e10
 
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 void d6c_766980(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
@@ -1044,7 +957,7 @@ static CVector* Pos_6f3290(CPlaceable* p) {
 // 0x6f3290
 void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     if (!(m_vehicleFlagBytes[2] & 0x20)) return;
-    m_moveSpeed[2] = m_moveSpeed[2] + (float)g_8a2558;
+    m_moveSpeed[2] = m_moveSpeed[2] + (float)0.12999999523162842;
     m_typeStatus = (unsigned char)((m_typeStatus & 0x7) | 0x28);
     m_physicalFlags |= 0x20000000;
     d6c_766980(m_rwObject, 0x4000);
@@ -1052,14 +965,14 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     m_wBombTimer = 0;
 
     CVector* P = PosOf_6f3(this);
-    gCamera.CamShake(g_8a2290, P->x, P->y, P->z);
+    gCamera.CamShake(0.4f, P->x, P->y, P->z);
     ((CVehicle*)this)->Func_70bd20();
     m_bombFlags &= 0xe7;
     m_vehicleFlagBytes[0] &= 0xaf;
     ((CVehicle*)this)->ChangeLawEnforcerState(0);
 
     P = PosOf_6f3(this);
-    AddExplosion(this, damager, 6, P->x, P->y, P->z, 0, 1, g_8a1dc8, noEffect);
+    AddExplosion(this, damager, 6, P->x, P->y, P->z, 0, 1, -1.0f, noEffect);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
     RwFrame* h = m_BoatNodes[1];
@@ -1084,11 +997,11 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     SetAtomicRenderCB(((intptr_t)r), 0);
     ((CEntity*)obj)->AttachToRwObject(r, true);
 
-    obj->m_mass = g_8a1f80;
+    obj->m_mass = 10.0f;
     obj->m_flags |= 0x80000;
-    obj->m_turnMass = g_8a2454;
+    obj->m_turnMass = 25.0f;
     obj->m_airResistance = g_8b3cd4;
-    obj->m_elasticity = g_8a2564;
+    obj->m_elasticity = 0.1f;
     obj->m_buoyancyConstant = g_8bc5c0;
     gNumTempObjects++;
     obj->m_objectType = 3;
@@ -1102,10 +1015,10 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     // approximate branch: the x87 test against frame +0x28 picks one of two constants
     CMatrixLink* frm = m_matrix;
     float f28 = frm ? frm->at.z : 0.0f;
-    obj->m_moveSpeed[2] = (0.0f > f28) ? g_8a1e10 : 0.0f;
+    obj->m_moveSpeed[2] = (0.0f > f28) ? 0.3f : 0.0f;
 
-    float k1 = (float)g_8a1f70;
-    obj->m_turnSpeed[0] = g_8bcaa4;
+    float k1 = (float)2.0;
+    obj->m_turnSpeed[0] = 0.5f;
     obj->m_turnSpeed[1] = m_turnSpeed[1] * k1;
     obj->m_turnSpeed[2] = obj->m_turnSpeed[1] * m_turnSpeed[2];
 
@@ -1134,7 +1047,7 @@ void CBoat::AddWakePoint(float a0, float a1, float a2) {
     float B = this->m_vecMoveSpeed.x;
     float C = this->m_vecMoveSpeed.z;
     float len = __CIsqrt(A * A + B * B + C * C);
-    unsigned char bl = (unsigned char)(int)(len * g_8a2228);
+    unsigned char bl = (unsigned char)(int)(len * 100.0);
 
     if (this->m_WakePtCounters[0] <= 0.0f) {
         this->m_WakeFlags[0] = bl;
@@ -1214,11 +1127,11 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     mi->ChooseVehicleColour((char*)&p->m_nPrimaryColor, (char*)&p->m_nSecondaryColor, (char*)&p->m_nTertiaryColor, (char*)&p->m_nQuaternaryColor, 1);
 
     this->m_mass = e->m_fMass;
-    this->m_turnMass = (float)(e->m_fTurnMass * g_8a1dd0);
+    this->m_turnMass = (float)(e->m_fTurnMass * 0.5);
     this->m_centreOfMass = e->m_vecCentreOfMass.x;
     this->m_centreOfMassY = e->m_vecCentreOfMass.y;
     this->m_centreOfMassZ = e->m_vecCentreOfMass.z;
-    this->m_elasticity = g_8a2564;
+    this->m_elasticity = 0.1f;
     this->m_buoyancyConstant = e->m_fBuoyancyConstant;
     this->m_airResistance = e->m_fDragMult; // approximate: the x87 divide branch is not written
 
@@ -1233,7 +1146,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_PrevVolume = g_8a30e4;
     this->m_TimeOfLastParticle = 0;
     this->field_60c = 0;
-    this->m_LockedHeading = g_8bc5bc;
+    this->m_LockedHeading = -9999.99f;
     this->m_BlowUpTimer = 0.0f;
     for (int i = 0; i < 32; i++) m_WakePtCounters[i] = 0.0f;
     this->m_nAmmoInClip = 0x14;

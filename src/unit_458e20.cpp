@@ -439,7 +439,8 @@ void CPickups::DoPickUpEffects(CEntity* object) {
 extern int g_bd6f38;           // 0xbd6f38 (== 2: no objects)
 CEntity* CreateObject(int model, bool b);               // 0x5b9160
 void MakeSureSlotInObjectPoolIsEmpty(int slot);     // 0x565280 (CPools::MakeSureSlotInObjectPoolIsEmpty in Pools.h; not included: its gVehiclePool clashes with VehPool.h)
-extern short gModel_93fe54_45a, gModel_93fe78_45a; // 0x93fe54, 0x93fe78
+extern short gModel_93fe54_45a; // 0x93fe54
+extern short gModel_93fe78_45a; // 0x93fe78
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
 // 0x45aa40
 void CPickups::RemoveUnnecessaryPickups(const CVector* pos, float r) {
@@ -654,7 +655,8 @@ void CPickups::RemovePickUp(int handle) {
         gPickups[idx].Remove();
 }
 
-extern int g_9f505c_45d, g_9f5058_45d;                // 0x9f505c, 0x9f5058
+extern int g_9f505c_45d; // 0x9f505c
+extern int g_9f5058_45d; // 0x9f5058
 extern unsigned char gCurrentPlayer_45d;              // 0xc100bc
 extern float gTimeStep;                               // 0xc0fd50
 extern unsigned short gPickupModel_93fe24, gPickupModel_93fe48, gPickupModel_93fe50, gPickupModel_93fe58,
@@ -663,7 +665,8 @@ extern unsigned short gPickupModel_93fe24, gPickupModel_93fe48, gPickupModel_93f
 // 0x93fe24, 0x93fe48, 0x93fe50, 0x93fe58, 0x93fe5c, 0x93fe60, 0x93fe6c, 0x93fe70, 0x93fe74, 0x93fe7c, 0x93fe80
 extern unsigned short gDefaultAmmo_914878[];                                                                // 0x914878: per weapon type
 extern unsigned char gCurrentPlayer_45b;                                                                    // 0xc100bc
-extern int g_9f505c_45b, g_9f5058_45b;                                                                      // 0x9f505c, 0x9f5058
+extern int g_9f505c_45b; // 0x9f505c
+extern int g_9f5058_45b; // 0x9f5058
 extern char g_9f0038_45b;                                                                                   // 0x9f0038
 extern CVehicle* g_9f0034_45b;                                                                              // 0x9f0034
 extern CVector g_9f5064_45b;                                                                                // 0x9f5064
@@ -1478,7 +1481,6 @@ CStatic_4582c0 g_9ef608[50]; // 0x9ef608
 
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);            // 0x5b3220
 
-extern float g_8a1ef8_45e; // 0x8a1ef8 (2^32 as float, unsigned fix-up)
 
 // 0x45e720 target: ?SmoothCarRecordingTimes_45e720@@YAXH@Z
 __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
@@ -1489,7 +1491,7 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
             int sum = p[-0x10] + *p;
             double d = (double)sum;
             if (sum < 0)
-                d += g_8a1ef8_45e;
+                d += 4294967300.0f;
             p[-8] = (int)(d * 0.5);
             p += 8;
         } while ((unsigned)((char*)p - (char*)base) - 0x20 < (unsigned)gStreamingArray[index].m_nSize - 0x20);
@@ -1680,7 +1682,6 @@ store:
 }
 
 bool AddExplosion(int, int, int, CVector, int, unsigned char, float, char); // 0x769940 (CVector by value)
-extern float gMoreDraft_8a24b8;                                                                        // 0x8a24b8
 
 // Field offsets follow the original object layout.
 
@@ -1712,7 +1713,6 @@ void Func_45df80(CVehiclePoolSlot* param_1) {
 }
 
 bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
-extern float gNextDraft_8a24b8;                                                                                            // 0x8a24b8
 
 // 0x458f90
 void ModifyStringLabelForControlSetting(char* param_1) {
@@ -1770,7 +1770,7 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
         vec[0] = puVar3->x;
         vec[1] = puVar3->y;
         vec[2] = puVar3->z;
-        vec[3] = gNextDraft_8a24b8;
+        vec[3] = 4.0f;
         bVar2 = TestLineSphere(&line.start.x, vec);
         if (bVar2) {
             if (m_pObject->m_matrix != 0) {
@@ -1778,7 +1778,7 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
             } else {
                 puVar3 = m_pObject->m_placement.GetPos();
             }
-            AddExplosion((int)(0), (int)(0), (int)(8), *puVar3, (int)(0), (unsigned char)(1), g_8a1dc8, (char)('\0'));
+            AddExplosion((int)(0), (int)(0), (int)(8), *puVar3, (int)(0), (unsigned char)(1), -1.0f, (char)('\0'));
             Remove();
         }
     }
@@ -1810,8 +1810,6 @@ void Func_45def0(CVehiclePoolSlot* param_1) {
     return;
 }
 
-extern double gLayoutDraft_8a1ed8;                                                               // 0x8a1ed8
-extern float gLayoutDraft_8a24b8;                                                                // 0x8a24b8
 
 // 0x459580
 void CPickups::PassTime(unsigned int param_1) {
@@ -1830,7 +1828,7 @@ void CPickups::PassTime(unsigned int param_1) {
 
 // 0x45b480
 void CPickups::RemovePickUpsInArea(float param_1, float param_2, float param_3, float param_4, float param_5, float param_6) {
-    double scale = gLayoutDraft_8a1ed8; // kept as double: the original multiplies in double
+    double scale = 0.125; // kept as double: the original multiplies in double
     CPickup* p = gPickups;
     do {
         if (p->m_nPickupType != 0) {
@@ -1841,7 +1839,7 @@ void CPickups::RemovePickUpsInArea(float param_1, float param_2, float param_3, 
                     v = (float)((double)(int)p->m_vecPos.z * scale);
                     if (v >= param_5 && v <= param_6) {
                         p->Remove();
-                        scale = gLayoutDraft_8a1ed8;
+                        scale = 0.125;
                     }
                 }
             }
@@ -1874,7 +1872,7 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
                 }
                 local_18.v[0] = pdVar4[0];
                 local_18.v[1] = pdVar4[1];
-                local_18.r = gLayoutDraft_8a24b8;
+                local_18.r = 4.0f;
                 local_18.v[2] = pdVar4[2];
                 bVar2 = TestLineSphere(&line.start.x, local_18.v);
                 if (bVar2) {
@@ -1883,7 +1881,7 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
                     } else {
                         pdVar4 = &obj->m_matrix->pos.x;
                     }
-                    AddExplosion((int)(0), (int)(0), (int)(8), pdVar4[0], pdVar4[1], pdVar4[2], (int)(0), (unsigned char)(1), (float)(g_8a1dc8), (char)('\0'));
+                    AddExplosion((int)(0), (int)(0), (int)(8), pdVar4[0], pdVar4[1], pdVar4[2], (int)(0), (unsigned char)(1), (float)(-1.0f), (char)('\0'));
                     piVar5->Remove();
                 }
             }

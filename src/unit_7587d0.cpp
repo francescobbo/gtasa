@@ -863,21 +863,6 @@ void Func_75bf50() {
 
 extern float gTimeStep;            // 0xc0fd50
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
-extern const float c_8be22c;                                   // 0x8be22c
-extern const float c_8be228;                                   // 0x8be228
-extern const float c_8be238;                                   // 0x8be238
-extern const float c_8be234;                                   // 0x8be234
-extern const float c_8be230;                                   // 0x8be230
-extern const float c_8be23c;                                   // 0x8be23c
-extern const float c_8ad738;                                   // 0x8ad738
-extern const float c_8be250;                                   // 0x8be250
-extern const float c_8be254;                                   // 0x8be254
-extern const float c_8be24c;                                   // 0x8be24c
-extern float c_8a2318;                                   // 0x8a2318
-extern const float c_8affd0;                                   // 0x8affd0
-extern float c_8a23c4;                                   // 0x8a23c4
-extern float c_8a2550;                                   // 0x8a2550
-extern float c_8a1fc8;                                   // 0x8a1fc8
 extern unsigned char g_bfc4a1;                                 // 0xbfc4a1 (index byte)
 extern float g_bfc74c[];                                       // 0xbfc74c (stride 0x8e floats)
 extern CVector gCamFront_bfcdcc;                               // 0xbfcdcc (camera front: x, y read here)
@@ -890,11 +875,11 @@ int DraftCall_00853e0c();                                             // 0x853e0
 
 // wrap an angle a by whole turns to within half a turn of ref (the asm's two-sided test)
 static float WrapAngleNear(float a, float ref) {
-    if (a <= ref + g_8a1fa8) {
-        if (a < ref - g_8a1fa8)
-            a += g_8a1fb0;
+    if (a <= ref + 3.1415927410125732) {
+        if (a < ref - 3.1415927410125732)
+            a += 6.2831854820251465;
     } else {
-        a -= g_8a1fb0;
+        a -= 6.2831854820251465;
     }
     return a;
 }
@@ -916,15 +901,15 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         a = WrapAngleNear(a, b) - b;
         a = WrapAngleNear(a, this->m_fDoomVerticalRotation);
         float d = a - this->m_fDoomVerticalRotation;
-        float step = gTimeStep * g_8a1ef0;
+        float step = gTimeStep * 0.009999999776482582;
         if (step <= fabsf(d))
             a = d <= 0.0f ? this->m_fDoomVerticalRotation - step : this->m_fDoomVerticalRotation + step;
         this->m_fDoomVerticalRotation = a;
-        this->m_fDoomHorizontalRotation = Func_854480() * g_8a4058 + g_8a1dd8;
+        this->m_fDoomHorizontalRotation = Func_854480() * 0.15000000596046448 + 0.0;
     } else {
         unsigned idx = g_bfc4a1;
         float* fb = &g_bfc74c[idx * 0x8e];
-        float fpi = g_8a1fa8;
+        float fpi = 3.1415927410125732;
         if (gCamera.m_cams[idx].m_nMode == 0x12) {
             CVector v = {fb[0], fb[1], fb[2]};
             CVector tmp;
@@ -932,20 +917,20 @@ void CAutomobile::FireTruckControl(CFire* fire) {
             v = *pr;
             float cur = WrapAngleNear(__CIatan2(), this->m_fDoomVerticalRotation);
             float f4 = cur - this->m_fDoomVerticalRotation;
-            float f5 = g_8a1e28 * gTimeStep;
+            float f5 = 0.05000000074505806 * gTimeStep;
             float nv = cur;
             if (f4 <= f5) {
-                if (f4 < gTimeStep * g_8a62b0)
+                if (f4 < gTimeStep * -0.05000000074505806)
                     nv = this->m_fDoomVerticalRotation - f5;
             } else {
                 nv = f5 + this->m_fDoomVerticalRotation;
             }
             this->m_fDoomVerticalRotation = nv;
-            float tgt = (this->m_modelIndex == 0x259 ? c_8be23c : c_8be230) + __CIatan2();
+            float tgt = (this->m_modelIndex == 0x259 ? 0.38397247f : 0.2617994f) + __CIatan2();
             float df = tgt - this->m_fDoomHorizontalRotation;
-            float f6 = g_8a2490 * gTimeStep;
+            float f6 = 0.019999999552965164 * gTimeStep;
             if (df <= f6) {
-                if (gTimeStep * g_8ade08 <= df)
+                if (gTimeStep * -0.019999999552965164 <= df)
                     this->m_fDoomHorizontalRotation = tgt;
                 else
                     this->m_fDoomHorizontalRotation = this->m_fDoomHorizontalRotation - f6;
@@ -955,23 +940,23 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         } else {
             float ts = gTimeStep;
             this->m_fDoomVerticalRotation = this->m_fDoomVerticalRotation -
-                                            ts * g_8a1e28 * (float)CPad::GetPad(0)->GetCarGunLeftRight() * g_8a1db0;
+                                            ts * 0.05000000074505806 * (float)CPad::GetPad(0)->GetCarGunLeftRight() * 0.0078125;
             ts = gTimeStep;
-            this->m_fDoomHorizontalRotation = ts * g_8a2490 * (float)CPad::GetPad(0)->GetCarGunUpDown() * g_8a1db0 +
+            this->m_fDoomHorizontalRotation = ts * 0.019999999552965164 * (float)CPad::GetPad(0)->GetCarGunUpDown() * 0.0078125 +
                                               this->m_fDoomHorizontalRotation;
-            fpi = g_8a1fa8;
+            fpi = 3.1415927410125732;
         }
         float& s94 = this->m_fDoomVerticalRotation;
-        if (g_8a1fb8 <= s94) {
+        if (-3.1415927410125732 <= s94) {
             if (fpi < s94)
-                s94 = s94 - g_8a1fb0;
+                s94 = s94 - 6.2831854820251465;
         } else {
-            s94 = s94 + g_8a1fb0;
+            s94 = s94 + 6.2831854820251465;
         }
-        float lo = c_8be22c, hi = c_8be228;
+        float lo = -0.34906587f, hi = 0.34906587f;
         if (this->m_modelIndex == 0x259) {
-            lo = c_8be238;
-            hi = c_8be234;
+            lo = -0.17453294f;
+            hi = 0.6108653f;
         }
         float& s95 = this->m_fDoomHorizontalRotation;
         if (lo <= s95) {
@@ -986,8 +971,8 @@ void CAutomobile::FireTruckControl(CFire* fire) {
     // LAB_0075c49f: the placement / velocity part, for both branches
     CVector pos;
     if (this->m_aCarNodes[20] == 0) {
-        CVector a = {0.0f, g_8a2000, c_8ad738};
-        CVector b = {0.0f, g_8a2000, c_8ad738};
+        CVector a = {0.0f, 1.5f, 1.8f};
+        CVector b = {0.0f, 1.5f, 1.8f};
         CVector* r = MultiplyMatrixWithVector(&a, this->m_matrix, &b);
         pos = *r;
     } else {
@@ -1007,7 +992,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
     CVector* pr = Multiply3x3_MV(&rot, this->m_matrix, &dir);
     CVector r = *pr;
     if (this->m_aCarNodes[20] != 0) {
-        float f = this->m_modelIndex == 0x259 ? (float)g_8a1f70 : (float)g_8a1f50;
+        float f = this->m_modelIndex == 0x259 ? (float)2.0 : (float)1.2000000476837158;
         pos.x = r.x * f + pos.x;
         pos.y = pos.y + r.y * f;
         pos.z = pos.z + f * r.z;
@@ -1018,13 +1003,13 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         pos.y = gTimeStep * n->y + pos.y;
         pos.z = gTimeStep * n->z + pos.z;
     }
-    float fr = this->m_modelIndex == 0x259 ? c_8be254 : c_8be250;
+    float fr = this->m_modelIndex == 0x259 ? 0.4f : 0.5f;
     float bx = this->m_moveSpeed[0];
     float by = this->m_moveSpeed[1];
-    float bz = this->m_moveSpeed[2] * g_8a2248;
+    float bz = this->m_moveSpeed[2] * 0.30000001192092896;
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
-    r.z = bz + fr * ((float)(DraftCall_00853e0c() & 0xf) * g_8a1fe8 + r.z);
+    r.z = bz + fr * ((float)(DraftCall_00853e0c() & 0xf) * 0.0010000000474974513 + r.z);
     Func_75b160(this, &pos, &r);
 }
 
@@ -1044,7 +1029,7 @@ void CWaterCannon::Func_75c770(int frame) {
             continue;
         CVector* pos = &m_sectionPoint[k];
         CVector* vel = &m_sectionMoveSpeed[k];
-        vel->z = vel->z - ts * g_8a3618;
+        vel->z = vel->z - ts * 0.004000000189989805;
         float fy = vel->y * ts;
         float fz = ts * vel->z;
         pos->x = pos->x + ts * vel->x;
@@ -1053,7 +1038,7 @@ void CWaterCannon::Func_75c770(int frame) {
     }
     for (int k = 0; k < 32; k++)
         if (alive[k])
-            g_bff250.Extinguish(m_sectionPoint[k], c_8be24c, c_8be250);
+            g_bff250.Extinguish(m_sectionPoint[k], 2.0f, 0.5f);
     if (((frame + gFrameCounter) & 3) == 0)
         Func_75ba00();
     int k;
@@ -1250,18 +1235,18 @@ void SetWeatherRegion_75cc60(CVector* p) {
 // 0x75ce50
 void Func_75ce50() {
     char prt[0x1c];
-    ((CFxPrtMult*)prt)->SetUp_4b29d0(g_8a403c, c_8a2318, c_8affd0, g_8a1f3c, 1.0f, 0.0f, c_8a23c4);
+    ((CFxPrtMult*)prt)->SetUp_4b29d0(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f);
     float* pf = (gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
-    float px = pf[0] + gCamFront_bfcdcc.x * g_8a17c8;
-    float py = g_8a17c8 * gCamFront_bfcdcc.y + pf[1];
+    float px = pf[0] + gCamFront_bfcdcc.x * 10.0;
+    float py = 10.0 * gCamFront_bfcdcc.y + pf[1];
     float pz = pf[2];
     CVector pos;
-    pos.x = px + ((float)DraftCall_00853e0c() / g_8a1f20 * g_8a1bc8 - g_8a1d50);
-    pos.y = py + ((float)DraftCall_00853e0c() / g_8a1f20 * g_8a1bc8 - g_8a1d50);
-    pos.z = pz + ((float)DraftCall_00853e0c() / g_8a1f20 * g_8a2308 - g_8a1f70);
-    float s = g_8a2458;
+    pos.x = px + ((float)DraftCall_00853e0c() / 32767.0 * 40.0 - 20.0);
+    pos.y = py + ((float)DraftCall_00853e0c() / 32767.0 * 40.0 - 20.0);
+    pos.z = pz + ((float)DraftCall_00853e0c() / 32767.0 * 7.0 - 2.0);
+    float s = 25.0;
     CVector vel = {gWindDir.x * s, gWindDir.y * s, gWindDir.z * s};
-    gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, g_8a1dc8, c_8a2550, c_8a1fc8, false);
+    gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, false);
 }
 float RandomFloat(float lo, float hi); // 0x41cc40
 bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hit, bool b, bool v, bool pd,

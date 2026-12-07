@@ -147,7 +147,6 @@ bool Func_60f820(CEntity* e, CVector* p, float r);                  // 0x60f820
 float Func_687620(int moveState);                              // 0x687620
 extern CSurfaceInfos gSurfaceInfos_c0c750;                     // 0xc0c750
 extern unsigned char gPlayerIndex;                             // 0xc100bc
-extern float g_8add80;                                         // 0x8add80 0.04
 int IsVeryBusy();                                              // 0x4078a0
 bool IsPlayerInSpecialArea();                                  // 0x4449a0
 int Func_61e110(CPed* a, CPed* b);                             // 0x61e110 either respects / likes the other
@@ -158,10 +157,6 @@ float LimitAngle(float a);                                     // 0x54ca40
 extern float gTimeStep;                                        // 0xc0fd50
 bool Func_6776b0(CVehicle* veh, CPed* ped);                    // 0x6776b0
 extern float g_8a3e6c;                                         // 0x8a3e6c FLT_MAX
-extern float g_8a22e0_697;                                     // 0x8a22e0
-extern float g_8a1f38;                                         // 0x8a1f38 2.0
-extern float g_8a1dcc;                                         // 0x8a1dcc 1.0
-extern float g_8a34c8;                // 0x8a34c8 9.0
 void Func_4680f0(CPointRoute*);                              // 0x4680f0
 void Func_468190(CNodeRoute*);                              // 0x468190
 bool Func_60d670(int, int, int*, int*, int*, int*); // 0x60d670
@@ -418,7 +413,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693fe0(CPed* ped) {
     d.x = m_TargetPt.x - q->x;
     d.y = dy;
     d.z = dz;
-    if (!(d.MagnitudeSqr() > g_8a34c8))
+    if (!(d.MagnitudeSqr() > 9.0f))
         return;
     d.Normalise();
     CMatrixLink* m = ped->m_matrix;
@@ -506,7 +501,7 @@ bool CTaskComplexWanderStandard::LookForSexyCars(CPed* ped) {
             continue;
         CMatrixLink* m = ped->m_matrix;
         float dot = d.z * m->up.z + d.x * m->up.x + m->up.y * d.y;
-        if (!(dot > g_8a1d68))
+        if (!(dot > 0.0f))
             continue;
         if (!IsLineOfSightClear(p, q, 1, 0, 0, 1, 0, 0, 0))
             continue;
@@ -600,7 +595,7 @@ bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
             continue;
         CMatrixLink* m = ped->m_matrix;
         float dot = m->up.y * d.y + d.x * m->up.x + d.z * m->up.z;
-        if (!(dot > g_8a1d68))
+        if (!(dot > 0.0f))
             continue;
         if (!IsLineOfSightClear(pp, op, 1, 0, 0, 1, 0, 0, 0))
             continue;
@@ -788,7 +783,7 @@ void CTaskComplexUseEntryExit::Func_695ca0(CPed* ped) {
     ped->field_78c = entryExit;
     CVector at = {x, y, z};
     ped->Teleport(at, 0);                                                         // slot 14: put at the exit point
-    float heading = (float)((double)exit->m_ExitAngle * g_8a1fa8 / g_8a2b68); // the heading from the exit's angle (degrees)
+    float heading = (float)((double)exit->m_ExitAngle * 3.1415927410125732 / 180.0); // the heading from the exit's angle (degrees)
     ped->m_fCurrentRotation = heading;
     ped->m_fAimingRotation = heading;
     WorldRemove(ped);
@@ -832,7 +827,6 @@ bool CTaskSimpleSlideToCoord::MakeAbortable(CPed* a, int b, CEvent* c) {
 int CTaskSimpleSlideToCoord::GetTaskType() { return 934; }
 
 extern int g_8b89c4_695;    // 0x8b89c4 (20000) the stand-still time
-extern double g_8bb1d8_695; // 0x8bb1d8 (squared distance below which the slide stops)
 // a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
 // slides the ped to the target: its velocity (+0x4d8, +0x4dc) is the way to go in the ped's own axes
 // until it is close; done once the end time has passed, or when it stopped and faces the heading
@@ -863,7 +857,7 @@ bool CTaskSimpleSlideToCoord::ProcessPed(CPed* p) {
     float dz = 0.0f;
     float dist2 = dx * dx + dy * dy + dz * dz;
     float v;
-    if (g_8bb1d8_695 > dist2) {
+    if (0.0025000000745058065 > dist2) {
         ped->field_4d8 = 0.0f;
         v = 0.0f;
     } else {
@@ -882,7 +876,7 @@ bool CTaskSimpleSlideToCoord::ProcessPed(CPed* p) {
     ped->field_4dc = v;
     if (m_EndTime < gTimeMs)
         return true;
-    if (animOk && g_8bb1d8_695 > dist2 && fabsf(LimitAngle(ped->m_fCurrentRotation - ped->m_fAimingRotation)) < g_8a1d10)
+    if (animOk && 0.0025000000745058065 > dist2 && fabsf(LimitAngle(ped->m_fCurrentRotation - ped->m_fAimingRotation)) < 0.10000000149011612)
         return true;
     return false;
 }
@@ -931,16 +925,13 @@ bool CTaskComplexInvestigateDisturbance::MakeAbortable(CPed* a, int b, CEvent* c
 // The probe's type (0x3e or 0x3f) picks a reaction line, then the task turns to the disturbance
 // (entity if set, else the coord) and may warn the ped when it is behind it.
 int DraftCall_00853e0c();           // 0x853e0c
-extern float g_8a2480_6961;  // 0x8a2480
-extern float g_8a1d44_6961;  // 0x8a1d44
-extern float g_8a23c4_6961;  // 0x8a23c4
 // 0x6961b0
 CTask* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed* p) {
     if (CEvent* probe = p->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent()) {
         int type = probe->GetEventType();
         if (type == 0x3e || type == 0x3f) {
             int say = (type == 0x3e) ? 0xca : 0xcb;
-            if (!(g_8a1fc0 <= (float)DraftCall_00853e0c() / g_8a1f20))
+            if (!(0.20000000298023224 <= (float)DraftCall_00853e0c() / 32767.0))
                 say = 0xcc;
             p->Say(say, 0, 1.0f, 0, 0, 0);
         }
@@ -956,13 +947,13 @@ CTask* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed* p) {
     d.z = at->z - q[2];
     d.Normalise();
     float dot = dir->up.z * d.z + d.x * dir->up.x + dir->up.y * d.y;
-    if (g_8a2480_6961 <= dot)
+    if (0.707f <= dot)
         (p)->GetIntelligence()->SetTaskDuckSecondary(5000);
     else
-        gIkMgr.Func_636750("TaskInvDisturb", p, 0, 5000, -1, &m_pos, 0, g_8a1f3c, 500, 3, 0);
+        gIkMgr.Func_636750("TaskInvDisturb", p, 0, 5000, -1, &m_pos, 0, 0.25f, 500, 3, 0);
     if (m_entity == 0)
-        return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)at, g_8a1d44_6961, g_8a23c4_6961);
-    return new CTaskComplexTurnToFaceEntityOrCoord(m_entity, g_8a1d44_6961, g_8a23c4_6961);
+        return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)at, 3.0f, 0.2f);
+    return new CTaskComplexTurnToFaceEntityOrCoord(m_entity, 3.0f, 0.2f);
 }
 
 // copies the string at src into this, then the one at src+0x18 into this+0x18
@@ -1793,8 +1784,6 @@ CTask* CTaskComplexGoToAttractor::CreateFirstSubTask(CPed* p) {
 
 // Sub-task factory: the owner's fields (+0xc pos, +0x18 int/entity, +0x1c float, +0x20, +0x24) feed the
 // sub-task picked by type. Placeholder ctor shapes for the callees.
-extern float g_8a1f38_69a; // 0x8a1f38
-extern float g_8a1d44_69a; // 0x8a1d44
 // (the layout is CTaskComplexGoToPointAnyMeans': +0xc target, +0x18 move state, +0x1c radius, +0x20 vehicle,
 // +0x24 car model; the original's callers 0x69d3f0 / 0x69d650 inline this, this copy has no caller)
 // 0x69a6a0
@@ -1809,13 +1798,13 @@ CTask* CTaskComplexGoToPointAnyMeans::CreateSubTask(int type, CPed* ped) {
         if (type == 0x2c0)
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         if (type == 0x2c6)
-            return new CTaskComplexDriveToPoint(m_Vehicle, &m_Target, g_8a1dc8, 0, -1, g_8a1dc8, 0);
+            return new CTaskComplexDriveToPoint(m_Vehicle, &m_Target, -1.0f, 0, -1, -1.0f, 0);
         return 0;
     }
     if (type == 0x387)
-        return new CTaskComplexGoToPointAndStandStill(m_MoveState, &m_Target, m_Radius, g_8a1f38_69a, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(m_MoveState, &m_Target, m_Radius, 2.0f, 0, 0);
     if (type == 0x38a)
-        return new CTaskComplexFollowNodeRoute(m_MoveState, &m_Target, m_Radius, g_8a1d44_69a, g_8a1f38_69a, 0, -1, 1);
+        return new CTaskComplexFollowNodeRoute(m_MoveState, &m_Target, m_Radius, 3.0f, 2.0f, 0, -1, 1);
     return 0;
 }
 
@@ -2604,7 +2593,7 @@ CTask* CTaskComplexFollowPointRoute::CreateRouteTask(int type, CPed* ped) {
         case 200:
             return new CTaskSimpleNone;
         case 0xcb:
-            return new CTaskSimpleStandStill(20000, 0, 0, g_8a251c);
+            return new CTaskSimpleStandStill(20000, 0, 0, 8.0f);
         case 0x2c0:
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         case 0x39e: {
@@ -2654,11 +2643,6 @@ CVector* CTaskComplexFollowPointRoute::NextRoutePoint(CVector* out, CPed*) {
     return out;
 }
 
-extern float gRouteTurnDot_8a2480;        // 0x8a2480
-extern double gRouteTurnDivisor_8bb280;   // 0x8bb280
-extern double gRouteRunSlow_8a22b0;       // 0x8a22b0
-extern float gRouteSprintDistance_8bae50; // 0x8bae50
-extern float gRouteRunDistance_8a24b8;    // 0x8a24b8
 
 // 0x697f20
 int CTaskComplexFollowPointRoute::UpdateTurnSpeed(CPed* ped, int type) {
@@ -2677,13 +2661,13 @@ int CTaskComplexFollowPointRoute::UpdateTurnSpeed(CPed* ped, int type) {
         from.Normalise();
         to.Normalise();
         float dot = from.x * to.x + from.y * to.y + from.z * to.z;
-        if (dot < gRouteTurnDot_8a2480) {
-            float factor = (float)(1.0 - (dot + 1.0) / gRouteTurnDivisor_8bb280);
+        if (dot < 0.707f) {
+            float factor = (float)(1.0 - (dot + 1.0) / 1.7070000171661377);
             if (factor < 0.0f) factor = 0.0f;
             if (factor > 1.0f) factor = 1.0f;
             bool sprint = moveState == 7;
-            field_2c[2] = factor * (float)(sprint ? g_8a2220 : gRouteRunSlow_8a22b0);
-            field_2c[0] = field_2c[1] = sprint ? gRouteSprintDistance_8bae50 : gRouteRunDistance_8a24b8;
+            field_2c[2] = factor * (float)(sprint ? 3.0 : 1.5);
+            field_2c[0] = field_2c[1] = sprint ? 5.0f : 4.0f;
             field_28 |= 0x10;
         }
     }
@@ -3212,7 +3196,6 @@ CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(int ms, CPatrolRout
     index = 0;
 }
 
-extern float g_8a1f38;     // 0x8a1f38 2.0
 
 // 0x69fc30
 CTask* CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed* arg) {
@@ -3220,17 +3203,17 @@ CTask* CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed* arg) {
     int t = src->GetTaskType();
     if (t == 0x190) {
         arg->Say(0xce, 0, 1.0f, 0, 0, 0);
-        CTaskSimpleRunAnim* r = new CTaskSimpleRunAnim(0, 0x87, gRouteRunDistance_8a24b8, 0x1a5, g_8a39c4, 0);
+        CTaskSimpleRunAnim* r = new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, g_8a39c4, 0);
         if (!r) return 0;
         *(void**)r = (void*)gVtbl_8a399c; // vtable store after the ctor, as in the asm
         return (CTask*)r;
     }
     if (t == 0x387 || t == 0x38b)
-        return new CTaskSimpleRunAnim(arg->m_animGroup, 4, gRouteRunDistance_8a24b8, 0);
+        return new CTaskSimpleRunAnim(arg->m_animGroup, 4, 4.0f, 0);
     if (t == 0x398) {
         if (this->m_entity == 0)
-            return new CTaskComplexGoToPointAndStandStill(4, &m_pos, g_8a1e20, g_8a1f38, 0, 0);
-        CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>* o = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>(this->m_entity, 0xc350, 0x3e8, g_8a1e20, g_8a1f38, g_8a1f38, true, true);
+            return new CTaskComplexGoToPointAndStandStill(4, &m_pos, 0.5f, 2.0f, 0, 0);
+        CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>* o = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>(this->m_entity, 0xc350, 0x3e8, 0.5f, 2.0f, 2.0f, true, true);
         if (!o) return 0; // sic: the asm writes the three fields through the null pointer here
         o->calc.pos = this->m_pos;
         return (CTask*)o;
@@ -3587,7 +3570,7 @@ CTask* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed* p) {
         c.y = m->right.y * 0.75f + dp->y;
         c.z = dp->z + 0.75f * m->right.z;
         CVector a, b;
-        if (up.z * (dp->z - pp->z) + up.y * (dp->y - pp->y) + up.x * (dp->x - pp->x) <= g_8a1d68) {
+        if (up.z * (dp->z - pp->z) + up.y * (dp->y - pp->y) + up.x * (dp->x - pp->x) <= 0.0f) {
             a.x = c.x - -0.5f * up.x;
             a.y = c.y - up.y * -0.5f;
             a.z = c.z - -0.5f * up.z;
@@ -3665,7 +3648,6 @@ abort:
 // 0x69b530 target: ??_GCTaskComplexGotoDoorAndOpen@@UAEPAXI@Z
 
 CEntity* Func_442170(CEntryExit* entryExit, float radius); // defined in unit_4b9d80.cpp
-extern float g_8a1f80;                          // 0x8a1f80
 // 0x69b5c0
 CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
     if (!(flags & 1)) { // +0x14 flag, set once
@@ -3676,7 +3658,7 @@ CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
             exit = sub;
         else
             exit = p;
-        CEntity* door = Func_442170(p, g_8a1f80);
+        CEntity* door = Func_442170(p, 10.0f);
         if (door)
             return new CTaskComplexGotoDoorAndOpen(door);
         Func_695ca0(ped);
@@ -3966,7 +3948,6 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::Clone() {
 }
 
 // ---- 0x69b7e0 .. 0x69eee0 drafts (task factories; init stand-ins are defined above)
-extern double g_8a24b0_699;                   // 0x8a24b0
 extern int g_948810_699;                      // 0x948810 the game time for a new sub task
 extern int g_948814_699;                      // 0x948814 the game time for a repeated sub task
 // sic: the original also stores bit 3 of the factory's +0x54 flags into +0x24 of the new task
@@ -3989,18 +3970,18 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
             CTaskComplexSequence* seq = new CTaskComplexSequence();
             if (!seq) return 0;
             if (flags & 2)
-                seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(((CEntity*)b->m_PedToAvoid), g_8a1e20, g_8a23c4_6961));
-            seq->AddTask(new CTaskSimpleStandStill(100, 0, 0, g_8a251c));
+                seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(((CEntity*)b->m_PedToAvoid), 0.5f, 0.2f));
+            seq->AddTask(new CTaskSimpleStandStill(100, 0, 0, 8.0f));
             return (CTask*)seq;
         }
         case 0xcb:
-            return new CTaskSimpleStandStill(2000, 0, 0, g_8a251c);
+            return new CTaskSimpleStandStill(2000, 0, 0, 8.0f);
         case 0xdb:
             return new CTaskSimpleTired(1000);
         case 0x2c0:
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         case 0x398:
-            return new CTaskComplexTurnToFaceEntityOrCoord(((CEntity*)b->m_PedToAvoid), g_8a1e20, g_8a23c4_6961);
+            return new CTaskComplexTurnToFaceEntityOrCoord(((CEntity*)b->m_PedToAvoid), 0.5f, 0.2f);
         case 0x387: {
             m = CTask::operator new(sizeof(CTaskComplexGoToPointAndStandStill));
             if (!m) return 0;
@@ -4094,7 +4075,7 @@ CTask* Func_69eee0(int type) {
         default: {
             m = CTask::operator new(sizeof(CTaskComplexWanderStandard));
             if (!m) return 0;
-            float f = (float)(unsigned short)DraftCall_00853e0c() * g_8a1cf8 * g_8a24b0_699;
+            float f = (float)(unsigned short)DraftCall_00853e0c() * 0.000030517578125 * 8.0;
             return (CTask*)::new (m) CTaskComplexWanderStandard(4, (unsigned char)((int)(f + 0.5f) & 0xff) /* ROUND, f >= 0 */, true);
         }
     }

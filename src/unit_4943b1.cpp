@@ -51,7 +51,6 @@ void* TaskNew(unsigned size);                               // 0x639c00
 float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
 float Func_56f8c0();                                        // 0x56f8c0
 extern int gStandStillTime_8b89c4;                          // 0x8b89c4
-extern float g_8badfc, g_8bae00;                            // 0x8badfc 0x8bae00
 extern int gGoToTime_8bae04;                                // 0x8bae04
 extern char g_abbe24;                                       // 0xabbe24
 void WorldRemove(class CEntity* e);                                  // 0x57c480
@@ -66,10 +65,6 @@ extern char gVtbl[];                                        // 0x8a3968 (the run
 extern const char gAnimName_8a3990_lb[];                    // 0x8a3990
 extern int gTime_8b9664_lb; // 0x8b9664
 extern int g_945740_lb;     // 0x945740
-extern float g_8badf4;               // 0x8badf4
-extern float g_8badf8;               // 0x8badf8
-extern float g_8bae10;               // 0x8bae10
-extern float g_8bae14;               // 0x8bae14
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth(0)
@@ -82,8 +77,6 @@ int DraftCall_00853e0c();                                                       
 extern float gTimeStep_494;                                                                                              // 0xc0fd50
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 extern int gOpenSequence;              // 0x946bb8
-extern float g_8a24b8;                 // 0x8a24b8
-extern float g_8ba798;                 // 0x8ba798
 extern int g_8ba794;                   // 0x8ba794
 extern int g_8b9668;                   // 0x8b9668
 extern unsigned short g_8bbd8c;        // 0x8bbd8c
@@ -233,11 +226,11 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int how = atVeh ? -1 : 5;
             if (ped != -1) {
                 gIkMgr.Func_636750(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT",
-                                       gPedPool->GetAtRef(ped), target, time, how, 0, false, g_8a1f3c, 500, 6, 1);
+                                       gPedPool->GetAtRef(ped), target, time, how, 0, false, 0.25f, 500, 6, 1);
                 return 0;
             }
             CVector zero = {0.0f, 0.0f, 0.0f};
-            CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(target, time, how, zero, 1, g_8a1f3c, 1000, 3);
+            CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(target, time, how, zero, 1, 0.25f, 1000, 3);
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
         }
@@ -331,7 +324,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0].iParam, c = gScriptParams[3].iParam;
             float b = (float)gScriptParams[2].iParam;
             CPed* e = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            CTaskComplexFleeEntity* t = new CTaskComplexFleeEntity((CEntity*)e, true, b, c, g_8ba794, g_8ba798);
+            CTaskComplexFleeEntity* t = new CTaskComplexFleeEntity((CEntity*)e, true, b, c, g_8ba794, 1.0f);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
@@ -708,7 +701,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
             float h = (float)(gScriptParams[1].fParam * PI / 180.0);
-            CTaskSimpleAchieveHeading* t = new CTaskSimpleAchieveHeading(h, g_8badf4, g_8badf8);
+            CTaskSimpleAchieveHeading* t = new CTaskSimpleAchieveHeading(h, 0.5f, 0.2f);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
@@ -724,7 +717,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5d8: { // task follow point route (ped, move state, mode)
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
-            CTaskComplexFollowPointRoute* t = new CTaskComplexFollowPointRoute(gScriptParams[1].iParam, &gRoute_ca64a0_s0, gScriptParams[2].iParam, g_8bae10, g_8bae14, 0, 1, 1);
+            CTaskComplexFollowPointRoute* t = new CTaskComplexFollowPointRoute(gScriptParams[1].iParam, &gRoute_ca64a0_s0, gScriptParams[2].iParam, 0.5f, 5.0f, 0, 1, 1);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
@@ -822,7 +815,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(6);
             int ped = gScriptParams[0].iParam, ms = gScriptParams[4].iParam, time = gScriptParams[5].iParam;
             float pos[3] = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
-            float r = g_8badfc, r2 = g_8bae00;
+            float r = 0.5f, r2 = 2.0f;
             void* t;
             if (time == -2) {
                 t = new CTaskComplexGoToPointAndStandStill(ms, (CVector*)pos, r, r2, 0, 1);
@@ -869,12 +862,8 @@ void DecrementStat(int stat, float v);                            // 0x570810
 // --- commands 0x5dc.. 0x638 (batch 1500_0): script thing, group and task helpers; placeholder names by address ---
 extern int g_8ba7a8_15;                 // 0x8ba7a8
 extern float g_9484d4_15;               // 0x9484d4
-extern float g_8bae18_15;               // 0x8bae18
-extern float g_8bae1c_15;               // 0x8bae1c
-extern float g_8bae20_15;               // 0x8bae20
 extern int g_8bae24_15;                 // 0x8bae24
 extern float g_94882c_15;               // 0x94882c
-extern float g_8a1efc_15;               // 0x8a1efc
 void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
 void Func_45def0(CVehiclePoolSlot* param_1);          // 0x45def0
 void Func_45df80(CVehiclePoolSlot* param_1);          // 0x45df80
@@ -1055,7 +1044,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 time = -1;
             void* t = TaskNew(0x60);
             if (t)
-                t = ::new (t) CTaskComplexFollowNodeRoute(ms, (CVector*)pos, g_8bae18_15, g_8bae1c_15, g_8bae20_15, 1, time, 1);
+                t = ::new (t) CTaskComplexFollowNodeRoute(ms, (CVector*)pos, 0.5f, 3.0f, 2.0f, 1, time, 1);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -1128,7 +1117,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         case 0x61d: { // script effect (x, y, z, angle, angle, sequence) -> handle (-1 when none free)
             CollectParameters(6);
             GetActualScriptThingIndex(PeekIntParam(), 6); // result unused, as in the original
-            unsigned fx = Func_729fb0(g_8a1dc8);
+            unsigned fx = Func_729fb0(-1.0f);
             unsigned seq = GetActualScriptThingIndex(gScriptParams[5].iParam, 4);
             if (fx > 0x3f || seq > 0x3f) {
                 gScriptParams[0].iParam = -1;
@@ -1136,13 +1125,13 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 return 0;
             }
             float pos[3] = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
-            float a = (float)(gScriptParams[3].fParam * g_8a1fa8 / g_8a2b68);
+            float a = (float)(gScriptParams[3].fParam * 3.1415927410125732 / 180.0);
             float d1[3];
             d1[0] = -sinf(a);
             d1[1] = cosf(a);
             d1[2] = 0.0f;
             ((CVector*)d1)->Normalise();
-            a = (float)(gScriptParams[4].fParam * g_8a1fa8 / g_8a2b68);
+            a = (float)(gScriptParams[4].fParam * 3.1415927410125732 / 180.0);
             float d2[3];
             d2[0] = -sinf(a);
             d2[1] = cosf(a);
@@ -1191,7 +1180,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             ped->SetCharCreatedBy(2);
             ped->m_nPedFlags &= 0x7fffffff;
             char* fxRec = ((char(*)[0x40])&gScriptAttractors)[fx];
-            Func_607180((C2dEffectAttractor*)fxRec, 0, ped, g_8a1efc_15);
+            Func_607180((C2dEffectAttractor*)fxRec, 0, ped, 0.01f);
             float* pp = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
             float pos[3] = {pp[0], pp[1], pp[2]};
             ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)ped);
@@ -1201,7 +1190,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int kind = gScriptParams[3].iParam;
             CTask* t = 0;
             if (kind == 0x5ba) { // stand still
-                t = new CTaskSimpleStandStill(0, true, false, g_8a251c);
+                t = new CTaskSimpleStandStill(0, true, false, 8.0f);
             } else if (kind == 0x5e0) { // wander criminal
                 t = new CTaskComplexWanderCriminal(4, (char)RandomRange(0, 8), 1);
             } else if (kind != 0x5df) { // wander standard (0x5df: no primary task)
@@ -1465,7 +1454,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
             void* t = TaskNew(0x28);
             if (t)
-                ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)target, g_8badf4, g_8badf8);
+                ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)target, 0.5f, 0.2f);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

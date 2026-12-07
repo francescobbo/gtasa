@@ -18,7 +18,6 @@
 #include "Timer.h"
 
 bool BloodOn();        // 0x54d750
-extern float g_8a2478; // 0x8a2478 (-1000.0f)
 
 // the scripted sound events (script commands' audio event ids): mission sounds in bank slots 0x1a.. (0x4f80c0)
 // or as this entity's own sound (0x4f7f30), front-end sounds, door / explosion / ambience sounds; +0x7d the
@@ -778,9 +777,9 @@ void CAEScriptAudioEntity::ClearMissionAudio(int slot) {
         return;
     AESoundManager.CancelSoundsInBankSlot((short)(i + 0x1a), true);
     CVector v;
-    v.x = g_8a2478;
-    v.y = g_8a2478;
-    v.z = g_8a2478;
+    v.x = -1000.0f;
+    v.y = -1000.0f;
+    v.z = -1000.0f;
     m_aMissionAudioSlots[i].m_Position = v;
     m_aMissionAudioSlots[i].m_Sound = 0;
     m_aMissionAudioSlots[i].m_Entity = 0;
@@ -789,9 +788,9 @@ void CAEScriptAudioEntity::ClearMissionAudio(int slot) {
 // 0x4f7a60
 void CAEScriptAudioEntity::AttachMissionAudioToPhysical(unsigned char slot, CPhysical* entity) {
     CVector v;
-    v.x = g_8a2478;
-    v.y = g_8a2478;
-    v.z = g_8a2478;
+    v.x = -1000.0f;
+    v.y = -1000.0f;
+    v.z = -1000.0f;
     m_aMissionAudioSlots[slot].m_Position = v;
     m_aMissionAudioSlots[slot].m_Entity = (CEntity*)entity;
 }
@@ -822,7 +821,7 @@ void CAEScriptAudioEntity::PreloadMissionAudio(int slot, int id) {
     else
         AEAudioHardware.LoadSoundBank((unsigned short)t->m_Bank, (unsigned short)(i + 0x1a));
     CVector v;
-    v.x = v.y = v.z = g_8a2478;
+    v.x = v.y = v.z = -1000.0f;
     m_aMissionAudioSlots[i].m_Event = id;
     m_aMissionAudioSlots[i].m_Position.x = v.x;
     m_aMissionAudioSlots[i].m_Position.y = v.y;
@@ -894,7 +893,7 @@ void* CAEScriptAudioEntity::GetMissionAudioPosition(unsigned char slot) {
         return m ? &m->pos : e->m_placement.GetPos();
     }
     float* p = &m_aMissionAudioSlots[slot].m_Position.x;
-    if (p[0] == g_8a8d20 && p[1] == g_8a8d20 && p[2] == g_8a8d20)
+    if (p[0] == -1000.0 && p[1] == -1000.0 && p[2] == -1000.0)
         return 0;
     if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f)
         return 0;
@@ -1021,7 +1020,7 @@ play:
 
 // 0x4f82c0
 void CAEScriptAudioEntity::Service() {
-    float pos[3] = {g_8a2478, g_8a2478, g_8a2478};
+    float pos[3] = {-1000.0f, -1000.0f, -1000.0f};
     if (this->m_Crane && (short)AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
         Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, (CEntity*)this->m_Crane, 0.0f, 1.0f, 0, 2.5f);
 }

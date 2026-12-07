@@ -34,7 +34,6 @@ static CVector* Func_64cf70_pos(CPlaceable* o) {
     return o->m_matrix ? &o->m_matrix->pos : o->m_placement.GetPos();
 }
 
-extern const float g_8a2540;                                                                   // 0x8a2540
 extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
 void __fastcall Normalise(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
 bool Func_60da60(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
@@ -65,7 +64,7 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
         float dot = m->up.z * v[2] + m->up.x * v[0] + m->up.y * v[1];
         Normalise(v, 0);
         float dist = CanSeeEntityWithLights(P->m_intelligence, 0, ped, 1);
-        if (g_8a1d68 < dist && g_c97e7c < dot)
+        if (0.0f < dist && g_c97e7c < dot)
             reset = true;
     }
     if (reset) {
@@ -82,22 +81,22 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     p->Say(0xce, 0, 1.0f, 0, 0, 0);
 
     CTask* sub = m_pSubTask;
-    if (g_8a2540 < this->field_38.z && sub) {
+    if (-9999.9f < this->field_38.z && sub) {
         if (sub->GetTaskType() != 0x3a7 && sub->MakeAbortable(p, 1, 0)) {
             void* n = Func_639c00(0x1c);
             if (n) ::new (&field_38) CTaskComplexInvestigateDisturbance((CVector*)ped, (CEntity*)n);
             return 0;
         }
     }
-    if (this->field_38.z <= g_8a2540 && sub) {
+    if (this->field_38.z <= -9999.9f && sub) {
         if (sub->GetTaskType() != 0xf4 && sub->MakeAbortable(p, 1, 0)) {
             void* a = Func_639c00(0x40);
             CTaskComplexSequence* ta = (CTaskComplexSequence*)(a ? (void*)::new (a) CTaskComplexSequence() : 0);
             void* b = Func_639c00(0x20);
-            void* tb = b ? CTaskSimpleStandStill(b, 0, 1000, 0, 0, g_8a251c) : 0;
+            void* tb = b ? CTaskSimpleStandStill(b, 0, 1000, 0, 0, 8.0f) : 0;
             AddTask(((void*)ta), 0, tb);
             void* c = Func_639c00(0x20);
-            CTaskSimpleRunAnim* tc = (CTaskSimpleRunAnim*)(c ? (void*)::new (c) CTaskSimpleRunAnim(4, P->m_animGroup, g_8a2540, 0) : 0);
+            CTaskSimpleRunAnim* tc = (CTaskSimpleRunAnim*)(c ? (void*)::new (c) CTaskSimpleRunAnim(4, P->m_animGroup, -9999.9f, 0) : 0);
             AddTask(((void*)ta), 0, ((void*)tc));
             return 0;
         }

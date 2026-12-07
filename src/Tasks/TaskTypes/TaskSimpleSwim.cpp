@@ -35,7 +35,7 @@ void RemoveAnimBlockRef(int i); // 0x4de160
 // Words of this: +0x10 float, +0x14..+0x1c position copied from pos (field_18 and field_1c are its y and z),
 // +0x20 the entity (a reference registered with it), +0x24..+0x34, +0x50, +0x54 floats set to 0.
 CTaskSimpleSwim::CTaskSimpleSwim(CVector* position, CPed* entity) {
-    field_10 = g_8a1dc8;
+    field_10 = -1.0f;
     field_8 = 0;
     m_bAnimBlockRefAdded = 0;
     m_nSwimState = 0;
@@ -103,7 +103,6 @@ void CTaskSimpleSwim::Func_6b57f0(CPed* ped) {
 }
 
 unsigned int Func_853e0c(); // callee at 0x853e0c
-extern double g_8a22b0;     // 0x8a22b0
 
 // 0x6b64c0
 // Draft, not matched. Places the swim target (+0x14..+0x1c) between the ped and its entity
@@ -117,7 +116,7 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
     float* pedPos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
     float* entPos = ent->m_matrix ? &ent->m_matrix->pos.x : &ent->m_placement.x;
     if ((this->m_fRandomMoveBlendRatio) == 0.0f)
-        (this->m_fRandomMoveBlendRatio) = (float)(Func_853e0c() & 3) * (float)g_8a1dd0 + (float)g_8a22b0;
+        (this->m_fRandomMoveBlendRatio) = (float)(Func_853e0c() & 3) * (float)0.5 + (float)1.5;
     float f = (this->m_fRandomMoveBlendRatio);
     (this->field_14) = entPos[0] - f * (entPos[0] - pedPos[0]);
     (this->field_18) = entPos[1] - f * (entPos[1] - pedPos[1]);
@@ -146,25 +145,6 @@ float Func_54c9d0(float a);                                                     
 void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)
 void __fastcall PlayAndKill(void* fx, int);                                                                               // 0x4b19f0 (ECX = fx)
 int RandomRange(int lo, int hi);                                                                                          // 0x407320 random in range
-extern double g_8b1508;                                                                                                   // 0x8b1508
-extern double g_8a8cc8;                                                                                                   // 0x8a8cc8
-extern double g_8bbc38;                                                                                                   // 0x8bbc38
-extern double g_8add88;                                                                                                   // 0x8add88
-extern double g_8a32e8;                                                                                                   // 0x8a32e8
-extern float g_8a3954;                                                                                                    // 0x8a3954
-extern double g_8b7f88;                                                                                                   // 0x8b7f88
-extern double g_8a2258;                                                                                                   // 0x8a2258
-extern float g_8bbb70;                                                                                                    // 0x8bbb70
-extern float g_8bbba0;                                                                                                    // 0x8bbba0
-extern double g_8bbc30;                                                                                                   // 0x8bbc30
-extern double g_8a30c0;                                                                                                   // 0x8a30c0
-extern float g_8bbc28;                                                                                                    // 0x8bbc28
-extern float g_8a23c4;                                                                                                    // 0x8a23c4
-extern float g_8bbb80;                                                                                                    // 0x8bbb80
-extern float g_8a2550;                                                                                                    // 0x8a2550
-extern float g_8a1fc8;                                                                                                    // 0x8a1fc8
-extern float g_8bbb98;                                                                                                    // 0x8bbb98
-extern float g_8a1f38;                                                                                                    // 0x8a1f38
 extern float g_ca6d68[];                                                                                                  // 0xca6d68 (a 3-float vector)
 extern unsigned char g_ca6d84;                                                                                            // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
 static float Abs6b(float f) { return f < 0.0f ? -f : f; }
@@ -176,7 +156,7 @@ static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
     CPed* p = ped;
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
-    float k = (float)g_8a1dc8;
+    float k = (float)-1.0f;
     switch (this->m_nSwimState) {
         case 0:
         case 1:
@@ -186,16 +166,16 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             float w = 1.0f;
             k = 0.0f;
             if (a) {
-                k = a->blendAmount * (float)g_8a2238;
+                k = a->blendAmount * (float)0.4000000059604645;
                 w = 1.0f - a->blendAmount;
             }
             if (b) {
-                k = b->blendAmount * (float)g_8a1fc0 + k;
+                k = b->blendAmount * (float)0.20000000298023224 + k;
                 w = w - b->blendAmount;
             }
             if (w < 0.0f) w = 0.0f;
             CMatrix* m = p->m_matrix;
-            k = w * (float)g_8b1508 + k;
+            k = w * (float)0.550000011920929 + k;
             float sx = p->field_4d8;
             float sy = p->field_4dc;
             vx = sy * m->up.x + sx * m->right.x;
@@ -212,7 +192,7 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             vz = sy * m->up.z + sx * m->right.z;
             CAnimBlendAssociation* a = GetAssociation(p->m_rwObject,0x139);
             if (a)
-                vz = (a->currentTime * (float)g_8a8cc8) / a->hier->totalTime;
+                vz = (a->currentTime * (float)-0.10000000149011612) / a->hier->totalTime;
             break;
         }
         case 4: {
@@ -223,7 +203,7 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             float s0 = Func_854480((this->m_fRotationX));
             vx = sy * c0 * m->up.x + sx * m->right.x;
             vy = m->up.y * c0 * sy + m->right.y * sx;
-            vz = s0 * sy + sy * c0 * m->up.z + sx * m->right.z + (float)g_8a1ef0;
+            vz = s0 * sy + sy * c0 * m->up.z + sx * m->right.z + (float)0.009999999776482582;
             break;
         }
         case 5: {
@@ -237,7 +217,7 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             float f = a->blendAmount;
             if ((f != f || ((1.0f < f) == (f == 1.0f))) && a->blendDelta <= 0.0f)
                 return;
-            p->ApplyMoveForceXYZ(0.0f, 0.0f, p->m_mass * (float)g_8bbc38 * gTimeStep);
+            p->ApplyMoveForceXYZ(0.0f, 0.0f, p->m_mass * (float)0.0024000002093613193 * gTimeStep);
             return;
         }
         default:
@@ -258,33 +238,33 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
     if (inWater) {
         float fVar7 = 0.0f;
         if (this->m_nSwimState == 4 && 0.0f <= (this->m_fStateChanger)) {
-            if ((pos[2] + (float)g_8add88 <= surface) || ((this->m_fRotationX) <= (float)g_8a32e8)) {
+            if ((pos[2] + (float)0.6499999761581421 <= surface) || ((this->m_fRotationX) <= (float)0.7853981852531433)) {
                 if (0.0f <= (this->m_fRotationX)) {
-                    if (pos[2] + (float)g_8add88 <= surface) {
-                        if ((float)g_8bbb70 < (this->m_fStateChanger))
-                            fVar7 = (this->m_fStateChanger) * (float)g_8a2258;
+                    if (pos[2] + (float)0.6499999761581421 <= surface) {
+                        if ((float)0.001f < (this->m_fStateChanger))
+                            fVar7 = (this->m_fStateChanger) * (float)0.949999988079071;
                         (this->m_fStateChanger) = fVar7;
                     } else {
-                        fVar7 = (float)g_8b7f88;
+                        fVar7 = (float)0.02500000037252903;
                         if (fVar7 < (this->m_fStateChanger))
-                            (this->m_fStateChanger) = (this->m_fStateChanger) * (float)g_8a2258;
+                            (this->m_fStateChanger) = (this->m_fStateChanger) * (float)0.949999988079071;
                         if ((this->m_fStateChanger) < fVar7)
-                            (this->m_fStateChanger) = Min((float)g_8a3954,
-                                                                       gTimeStep * (float)g_8a2300 + (this->m_fStateChanger));
+                            (this->m_fStateChanger) = Min((float)0.025f,
+                                                                       gTimeStep * (float)0.0020000000949949026 + (this->m_fStateChanger));
                         fVar7 = (this->m_fStateChanger) * gTimeStep + (this->m_fRotationX);
                         (this->m_fRotationX) = fVar7;
-                        k = (fVar7 / (float)g_8a32e8) * (float)g_8a30c0 * (float)g_8bbc30 + (float)g_8a1fc0;
+                        k = (fVar7 / (float)0.7853981852531433) * (float)0.75 * (float)0.3500000089406967 + (float)0.20000000298023224;
                     }
                 } else {
                     float sn = Func_854480((this->m_fRotationX));
-                    if ((pos[2] - sn) + (float)g_8add88 <= surface) {
-                        fVar7 = ((this->m_fStateChanger) <= (float)g_8bbb70) ? 0.0f : (this->m_fStateChanger) * (float)g_8a2258;
+                    if ((pos[2] - sn) + (float)0.6499999761581421 <= surface) {
+                        fVar7 = ((this->m_fStateChanger) <= (float)0.001f) ? 0.0f : (this->m_fStateChanger) * (float)0.949999988079071;
                         (this->m_fStateChanger) = fVar7;
                     } else {
-                        float v = gTimeStep * (float)g_8a2300 + (this->m_fStateChanger);
+                        float v = gTimeStep * (float)0.0020000000949949026 + (this->m_fStateChanger);
                         (this->m_fStateChanger) = v;
-                        if ((float)g_8a1e28 < v)
-                            (this->m_fStateChanger) = (float)g_8bbba0;
+                        if ((float)0.05000000074505806 < v)
+                            (this->m_fStateChanger) = (float)0.05f;
                     }
                     (this->m_fRotationX) = (this->m_fStateChanger) * gTimeStep + (this->m_fRotationX);
                 }
@@ -295,24 +275,24 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
         }
         if (0.0f < k) {
             float f = (surface - (k + pos[2])) / gTimeStep;
-            if ((float)g_8a1d10 * gTimeStep < f)
-                f = (float)g_8a1d10 * gTimeStep;
-            if (f < (float)g_8a8cc8 * gTimeStep)
-                f = (float)g_8a8cc8 * gTimeStep;
+            if ((float)0.10000000149011612 * gTimeStep < f)
+                f = (float)0.10000000149011612 * gTimeStep;
+            if (f < (float)-0.10000000149011612 * gTimeStep)
+                f = (float)-0.10000000149011612 * gTimeStep;
             f = f - p->m_moveSpeed[2];
-            if ((float)g_8a2490 * gTimeStep < f)
-                f = (float)g_8a2490 * gTimeStep;
-            if (gTimeStep * (float)g_8ade08 <= f)
+            if ((float)0.019999999552965164 * gTimeStep < f)
+                f = (float)0.019999999552965164 * gTimeStep;
+            if (gTimeStep * (float)-0.019999999552965164 <= f)
                 p->m_moveSpeed[2] = p->m_moveSpeed[2] + f;
             else
-                p->m_moveSpeed[2] = p->m_moveSpeed[2] + gTimeStep * (float)g_8ade08;
+                p->m_moveSpeed[2] = p->m_moveSpeed[2] + gTimeStep * (float)-0.019999999552965164;
         }
     }
     // Keep the ped above the bottom of the water test.
-    if ((float)g_8bbc28 <= pos[2])
+    if ((float)-69.0f <= pos[2])
         return;
-    pos[2] = (float)g_8bbc28;
-    if (p->m_moveSpeed[2] < (float)g_8a1dd8)
+    pos[2] = (float)-69.0f;
+    if (p->m_moveSpeed[2] < (float)0.0)
         p->m_moveSpeed[2] = 0.0f;
 }
 
@@ -356,12 +336,12 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         local_2c = mat->up.z;
     }
     float* pfVar6 = mat ? &mat->pos.x : &p->m_placement.x;
-    float fk = (float)g_8a2238;
+    float fk = (float)0.4000000059604645;
     local_34 = pfVar6[0] + local_34 * fk;
     local_30 = pfVar6[1] + local_30 * fk;
     local_18 = pfVar6[2] + fk * local_2c;
     if (p->m_playerData == 0)
-        local_2c = local_18 + (float)g_8a1dd0;
+        local_2c = local_18 + (float)0.5;
     else
         local_2c = p->m_playerData->m_fWaterHeight;
     local_14 = local_30;
@@ -398,10 +378,10 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         float vec[3] = {m->up.x, m->up.y, m->up.z};
         float a = Draft_54ced0(vec[0], vec[1], 0, 0);
         float b = Func_54c9d0(a);
-        CFxPrtMult buf74(1.0f, 1.0f, 1.0f, (float)g_8a23c4, (float)g_8bbb80, 0.0f, (float)g_8a1e20);
+        CFxPrtMult buf74(1.0f, 1.0f, 1.0f, (float)0.2f, (float)0.4f, 0.0f, (float)0.5f);
         float v58[3] = {0.0f, 0.0f, 0.0f};
         float v34[3] = {0.0f, 0.0f, 0.0f};
-        gFxSys_b12614->AddParticle((CVector*)v34, (CVector*)v58, 0.0f, &buf74, b + (float)g_8a2b68, (float)g_8a2550, (float)g_8a1fc8, false);
+        gFxSys_b12614->AddParticle((CVector*)v34, (CVector*)v58, 0.0f, &buf74, b + (float)180.0, (float)1.2f, (float)0.6f, false);
         (&p->m_audio)->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;
@@ -416,7 +396,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         // Bones 0x18, 0x22 and 0x35 each splash when near the water; bone 0x2b decides the last event.
         CVector* near[3] = {b18, b22, b35};
         for (int i = 0; i < 3; i++) {
-            if (Abs6b(near[i]->z - wz) < (float)g_8a1e28) {
+            if (Abs6b(near[i]->z - wz) < (float)0.05000000074505806) {
                 CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", near[i], 0, false);
                 if (fx) {
                     PlayAndKill(fx, 0);
@@ -424,7 +404,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
                 }
             }
         }
-        if ((float)g_8a1e28 <= Abs6b(b2b->z - wz))
+        if ((float)0.05000000074505806 <= Abs6b(b2b->z - wz))
             return;
         CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", b2b, 0, false);
         if (!fx)
@@ -448,10 +428,10 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             float bone[4] = {base[3].pos.x, base[3].pos.y, base[3].pos.z, 0.0f};
             if (!(g_ca6d84 & 1)) {
                 g_ca6d84 |= 1;
-                ::new (g_ca6d68) CFxPrtMult(1.0f, 1.0f, 1.0f, (float)g_8a1f3c, (float)g_8bbb98, 0.0f, (float)g_8a1e20);
+                ::new (g_ca6d68) CFxPrtMult(1.0f, 1.0f, 1.0f, (float)0.25f, (float)0.3f, 0.0f, (float)0.5f);
             }
-            float v40[3] = {0.0f, 0.0f, (float)g_8a1f38};
-            gFx.prt_bubble->AddParticle((CVector*)bone, (CVector*)v40, 0.0f, (CFxPrtMult*)g_ca6d68, (float)g_8a1dc8, (float)g_8a2550, (float)g_8a1fc8, false);
+            float v40[3] = {0.0f, 0.0f, (float)2.0f};
+            gFx.prt_bubble->AddParticle((CVector*)bone, (CVector*)v40, 0.0f, (CFxPrtMult*)g_ca6d68, (float)-1.0f, (float)1.2f, (float)0.6f, false);
             return;
         }
         if (this->m_bTriggerWaterSplash != 0)

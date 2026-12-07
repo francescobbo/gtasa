@@ -26,10 +26,6 @@ static inline CVector Vec_611(float x, float y, float z) {
     return v;
 }
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the seat of passenger i
-extern float g_8badfc;                 // 0x8badfc 0.5
-extern float g_8bae00;                 // 0x8bae00 2.0
-extern float g_8badf4;                 // 0x8badf4 0.5
-extern float g_8badf8;                 // 0x8badf8 0.2
 extern char g_c96770;                  // 0xc96770
 extern int g_c96774;                   // 0xc96774
 
@@ -335,8 +331,8 @@ void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup* a0, CPed
         int i = idx[k];
         CPed* m = members[i];
         CVector* pos = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;
-        seqs[i].AddTask(new CTaskComplexGoToPointAndStandStill(4, pos, g_8badfc, g_8bae00, 0, 0));
-        seqs[i].AddTask(new CTaskSimpleAchieveHeading(m->m_fCurrentRotation, g_8badf4, g_8badf8));
+        seqs[i].AddTask(new CTaskComplexGoToPointAndStandStill(4, pos, 0.5f, 2.0f, 0, 0));
+        seqs[i].AddTask(new CTaskSimpleAchieveHeading(m->m_fCurrentRotation, 0.5f, 0.2f));
         seqs[i].m_RepeatMode = 1;
     }
     if (n > 0) {
@@ -796,7 +792,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         CVector at;
         at.x = pos->x + ((float(*)[2])&gGangFollowerOffsets)[i][0];
         at.y = pos->y + ((float(*)[2])&gGangFollowerOffsets)[i][1];
-        at.z = (float)(pos->z + g_8a1dd8);
+        at.z = (float)(pos->z + 0.0);
         p->Teleport(at, 0);
         p->MoveToNearbyFreeSpot();
         CPedIntelligence* intelp = p->m_intelligence;

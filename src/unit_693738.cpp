@@ -29,7 +29,6 @@ void CTaskComplexWander::ComputeTargetPos(CPed* ped, CVector* out, int* node) {
 }
 
 extern CPathNode* gPathNodes[]; // 0x9e7294
-extern float g_8a4448;     // 0x8a4448
 
 
 // 0x6937d0
@@ -48,7 +47,7 @@ bool CTaskComplexWanderGang::Func_6937d0() {
 
 static float WanderNodeDistanceSquared_693(unsigned short area, unsigned short node, const CVector& ped) {
     if (area == 0xffff || !gPathNodes[area])
-        return g_8a4448;
+        return 999999.0f;
     CPathNode* n = gPathNodes[area] + node;
     CVector delta = {n->field_8 * 0.125f - ped.x, n->field_a * 0.125f - ped.y,
                      n->field_c * 0.125f - ped.z};

@@ -602,7 +602,6 @@ void CPed::Func_5fba70() {
     return;
 }
 
-extern float gGlobalDraft_8a2478;            // 0x8a2478
 int GetAnimHierarchy(int);              // 0x4dbc50
 int GetNextAnim(int);              // 0x4e09e0
 
@@ -631,7 +630,6 @@ void CPedIntelligence::Func_5fabd0(CTask* param_2, int param_3) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern float gBranchDraft_8a4448;        // 0x8a4448
 
 // 0x5faef0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -647,7 +645,7 @@ void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
         }
         *piVar1 = param_2;
         (gta_missing_at(0x5faf35, "unwritten call in bulk reconstruction"));
-        this->field_73c = gBranchDraft_8a4448;
+        this->field_73c = 999999.0f;
         this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
             ((this->m_nPedFlags & 0x4000000) == 0)) {
@@ -709,9 +707,6 @@ void* Multiply3x3_MV(void* out, void* m, void* v);        // 0x5b3260
 void __fastcall UpdateMatrix(CSimpleTransform* self, int, CMatrix* v); // 0x5600f0
 float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
 float LimitAngle(float a);                               // 0x54ca40
-extern double g_8b6ef0;                                   // 0x8b6ef0
-extern double g_8a1ee0;                                   // 0x8a1ee0
-extern double g_8a2448;                                   // 0x8a2448
 // 0x5fbad0
 // Draft, not matched yet. Stack slots and the x87 callee signatures are guesses from Ghidra. The ped's matrix follows
 // the attached entity (model 0x220 with a frame at +0x69c through its LTM), else the attached entity's own matrix.
@@ -726,7 +721,7 @@ void CPed::PositionOnAttachedEntity() {
     float h;
     // sic: the entity is read as an automobile only when its model is 0x220
     if (att->m_modelIndex != 0x220 || ((CAutomobile*)att)->m_aCarNodes[21] == 0 ||
-        m_attachOffset.z < g_8b6ef0) {
+        m_attachOffset.z < -900.0) {
         if (att->m_matrix == 0) {
             ((CPlaceable*)att)->AllocateMatrix();
             UpdateMatrix(&att->m_placement, 0, att->m_matrix);
@@ -740,7 +735,7 @@ void CPed::PositionOnAttachedEntity() {
         ((CMatrix*)mat)->Detach();
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
-        off[2] = (float)(m_attachOffset.z + g_8a1ee0);
+        off[2] = (float)(m_attachOffset.z + 1000.0);
     }
     float* d = (float*)Multiply3x3_MV(out, mat, off);
     acc[0] = d[0];
@@ -754,24 +749,24 @@ void CPed::PositionOnAttachedEntity() {
         short t = m_attachType;
         float tgt;
         if (t == 1)
-            tgt = x + (float)g_8a2448;
+            tgt = x + (float)1.5707963705062866;
         else if (t == 2)
-            tgt = x + (float)g_8a1fa8;
+            tgt = x + (float)3.1415927410125732;
         else {
             tgt = x;
             if (t == 3)
-                tgt = x - (float)g_8a2448;
+                tgt = x - (float)1.5707963705062866;
         }
         h = x;
         float cur = (float)LimitAngle(m_fCurrentRotation);
         tgt = (float)LimitAngle(tgt);
         m_fCurrentRotation = cur;
         float diff = tgt - cur;
-        if (diff <= (float)g_8a1fa8) {
-            if (diff < (float)g_8a1fb8)
-                diff = diff + (float)g_8a1fb0;
+        if (diff <= (float)3.1415927410125732) {
+            if (diff < (float)-3.1415927410125732)
+                diff = diff + (float)6.2831854820251465;
         } else {
-            diff = diff - (float)g_8a1fb0;
+            diff = diff - (float)6.2831854820251465;
         }
         if (diff <= m_attachHeadingRange) {
             if (diff < -m_attachHeadingRange)

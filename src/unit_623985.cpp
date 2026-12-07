@@ -416,11 +416,9 @@ bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicl
 // point 0.1 to the side, when one is above -99
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6);                                                           // 0x5807f0
-extern float g_8a36b8;                                                                                                  // 0x8a36b8 -100
-extern float g_8aef50_624;                                                                                              // 0x8aef50 -99
 CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 (repeated for the order below)
 // 0x624a00
-void Func_624a00(CVector* pos) { TestSphereAgainstWorld(*pos, g_8a1f3c, nullptr, false, true, false, false, false, false); }
+void Func_624a00(CVector* pos) { TestSphereAgainstWorld(*pos, 0.25f, nullptr, false, true, false, false, false, false); }
 
 // 0x624a40
 bool Func_624a40(CVector* pos) {
@@ -453,7 +451,7 @@ extern CColPoint g_c97ff0_624[];                                                
 // 0x624b60
 CEntity* Func_624b60(CPed* ped) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CEntity* e = TestSphereAgainstWorld(*p, g_8a1f3c, 0, false, true, false, false, false, false);
+    CEntity* e = TestSphereAgainstWorld(*p, 0.25f, 0, false, true, false, false, false, false);
     if (!e)
         return 0;
     CVehicle* veh = (CVehicle*)e; // TestSphereAgainstWorld finds vehicles here (comment above)

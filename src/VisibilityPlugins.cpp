@@ -195,7 +195,6 @@ unsigned short Func_766a40(void* atomic) {
 }
 
 void* AtomicDefaultRenderCB(RpAtomic* atomic); // 0x77d9b0
-extern double g_8a22f8;                    // 0x8a22f8 (-0.3)
 
 // 0x766a90
 void* Func_766a90(RpAtomic* atomic) {
@@ -204,7 +203,7 @@ void* Func_766a90(RpAtomic* atomic) {
     CVector d = {m->pos.x - camera->x, m->pos.y - camera->y, m->pos.z - camera->z};
     float len = RwV3dLength(&d);
     float dot = m->up.x * d.x + m->up.y * d.y + m->up.z * d.z;
-    if (dot < g_8a22f8 * len && len > g_8a251c)
+    if (dot < -0.30000001192092896 * len && len > 8.0f)
         return atomic;
     AtomicDefaultRenderCB(atomic);
     return atomic;
@@ -927,11 +926,11 @@ void* RenderVehicleTrainHi_767c00(RpAtomic* atomic) {
         RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags &= ~0x2000;
     unsigned flags = RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags;
     if (gVehicleCameraDistanceSquared_d1402c > g_d14030 && !(flags & 0x400) &&
-        g_8a1fc0 > gVehicleElevationAngle_d14028) {
+        0.20000000298023224 > gVehicleElevationAngle_d14028) {
         CMatrix* atomicLtm = (CMatrix*)RwFrameGetLTM(atomic->parent);
         CMatrix* clumpLtm = (CMatrix*)RwFrameGetLTM(atomic->clump->object.parent);
         float depth = VehicleAtomicViewDepth_766db0(atomicLtm, clumpLtm, flags);
-        if (depth > g_8a1d68)
+        if (depth > 0.0f)
             return atomic;
     }
     AtomicDefaultRenderCB(atomic);

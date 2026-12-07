@@ -269,10 +269,6 @@ void CPed::SetPedDefaultDecisionMaker() {
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).
 float Draft_54ced0(float x1, float y1, float x2, float y2);
 extern int __cdecl _ftol2_sse(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
-extern float gRadius_8a1fc8;                                                                    // 0x8a1fc8
-extern double gOrigin_8a2570;                                                                   // 0x8a2570
-extern double gEps_8b6ef8;                                                                      // 0x8b6ef8
-extern float gRadius_8a23c0;                                                                    // 0x8a23c0
 CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
 char IsLineOfSightClear(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in the sphere
@@ -293,8 +289,8 @@ static float Wrap_5fc40e(float v, float pi) {
 bool CPed::Func_5fc460(CEntity* other, float limit) {
     CVector* a = PosOf_5fd(other);
     CVector* b = PosOf_5fd(this);
-    float pi = (float)g_8a1fb0;
-    float t = (float)(Draft_54ced0(a->x, a->y, b->x, b->y) * g_8a1fa8 / g_8a2b68);
+    float pi = (float)6.2831854820251465;
+    float t = (float)(Draft_54ced0(a->x, a->y, b->x, b->y) * 3.1415927410125732 / 180.0);
     t = Wrap_5fc40e(t, pi);
     float d = t - Wrap_5fc40e(this->m_fCurrentRotation, pi);
     if (d < 0.0f)
@@ -369,16 +365,16 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     } else {
         cur.x = vehPos.x;
         cur.y = vehPos.y;
-        cur.z = vi->m_vecMax.x + (float)g_8a1dc0 + vehPos.z;
+        cur.z = vi->m_vecMax.x + (float)1.0 + vehPos.z;
         ok = ClearAt_5fc40e(this, &vehPos, cur);
     }
 
     if (!ok) {
         // side candidates: the ped's own offset projected on the vehicle's first axis, then the sweep
         float off = -vi->m_vecMin.z < vi->m_vecMax.z ? vi->m_vecMax.z : -vi->m_vecMin.z;
-        float dist = (float)(fabs(m->right.z) * off + (vi->m_vecMin.x - (float)gEps_8b6ef8));
+        float dist = (float)(fabs(m->right.z) * off + (vi->m_vecMin.x - (float)0.35499998927116394));
         if (door == 8 || door == 9)
-            dist = (float)gEps_8b6ef8 + vi->m_vecMax.x;
+            dist = (float)0.35499998927116394 + vi->m_vecMax.x;
         float dot = dist - (m->right.z * (pedPos.z - vehPos.z) + m->right.x * (pedPos.x - vehPos.x) +
                             m->right.y * (pedPos.y - vehPos.y));
         cur.x = pedPos.x + dot * m->right.x;
@@ -387,7 +383,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         ok = ClearAt_5fc40e(this, &vehPos, cur);
 
         if (!ok) {
-            step = (vi->m_vecMax.y - vi->m_vecMin.y) / (float)g_8a2220;
+            step = (vi->m_vecMax.y - vi->m_vecMin.y) / (float)3.0;
             for (k = 0; k < 4 && !ok; k++) {
                 t = (float)k * step + vi->m_vecMin.y;
                 cur.x = vehPos.x + dist * m->right.x + t * m->up.x;
@@ -398,14 +394,14 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             }
         }
         if (!ok) {
-            t = vi->m_vecMin.y - (float)gEps_8b6ef8;
+            t = vi->m_vecMin.y - (float)0.35499998927116394;
             cur.x = vehPos.x + t * m->up.x;
             cur.y = vehPos.y + t * m->up.y;
             cur.z = vehPos.z + t * m->up.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
         }
         if (!ok) {
-            t = vi->m_vecMax.y + (float)gEps_8b6ef8;
+            t = vi->m_vecMax.y + (float)0.35499998927116394;
             cur.x = vehPos.x + t * m->up.x;
             cur.y = vehPos.y + t * m->up.y;
             cur.z = vehPos.z + t * m->up.z;
@@ -431,7 +427,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             CVector c2;
             c2.x = cur.x;
             c2.y = cur.y;
-            c2.z = cur.z + (float)g_8a1dc0;
+            c2.z = cur.z + (float)1.0;
             ok = ClearAt_5fc40e(this, &vehPos, c2);
         }
     }
@@ -458,7 +454,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         *(int*)&((CVehicle*)veh)->m_turnSpeed[0] = 0;
         *(int*)&((CVehicle*)veh)->m_turnSpeed[1] = 0;
         *(int*)&((CVehicle*)veh)->m_turnSpeed[2] = 0;
-        *(float*)&((CVehicle*)veh)->m_moveSpeed[2] = 0.0f - (float)g_8a1e28;
+        *(float*)&((CVehicle*)veh)->m_moveSpeed[2] = 0.0f - (float)0.05000000074505806;
     }
     return true;
 }
@@ -472,19 +468,19 @@ void CPed::MoveToNearbyFreeSpot() {
     bool got1 = false, got2 = false;
     CEntity* lastProbe = (CEntity*)(intptr_t)0xf; // the original keeps the last second-probe result in edi (starts as 0xf)
     CVector* me = PosOf_5fd(this);
-    float y = me->y - (float)gOrigin_8a2570;
+    float y = me->y - (float)3.5;
     float z = me->z;
 
     for (int iy = 15; iy != 0; iy--) {
         CVector* ref = this->GetPosition();
-        CVector p = {ref->x - (float)gOrigin_8a2570, y, z};
+        CVector p = {ref->x - (float)3.5, y, z};
         for (int ix = 15; ix != 0; ix--) {
             Func_624a40(&p);
-            if (TestSphereAgainstWorld(p, (float)gRadius_8a1fc8, this, 1, 0, 0, 1, 0, 0) == 0) {
+            if (TestSphereAgainstWorld(p, (float)0.6f, this, 1, 0, 0, 1, 0, 0) == 0) {
                 ref = this->GetPosition();
                 float d = (p.z - ref->z) * (p.z - ref->z) + (p.x - ref->x) * (p.x - ref->x) +
                           (p.y - ref->y) * (p.y - ref->y);
-                lastProbe = TestSphereAgainstWorld(p, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
+                lastProbe = TestSphereAgainstWorld(p, (float)0.6f, this, 0, 1, 0, 0, 0, 0);
                 if (lastProbe == 0) {
                     if (d < best1) {
                         best1 = (float)_ftol2_sse();
@@ -497,9 +493,9 @@ void CPed::MoveToNearbyFreeSpot() {
                     got2 = true;
                 }
             }
-            p.x = p.x + (float)g_8a1dd0;
+            p.x = p.x + (float)0.5;
         }
-        y = (float)g_8a1dd0 + y;
+        y = (float)0.5 + y;
     }
 
     if (got1) {
@@ -513,13 +509,10 @@ void CPed::MoveToNearbyFreeSpot() {
     *PosOf_5fd(this) = c2;
 }
 
-extern float gNextDraft_8a3410;                        // 0x8a3410
-extern float gNextDraft_8b6f00;                        // 0x8b6f00
 float LimitAngle(float);                      // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // Field offsets follow the original object layout.
-extern float gFlt_8a1bc4;                                                                                                     // 0x8a1bc4
 bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90 (line of sight)
 // 0x5fd2b0
 bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
@@ -530,10 +523,10 @@ bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     float dx = op->x - sp->x;
     float dy = op->y - sp->y;
     if (!flag) {
-        if (dy * up[1] + dx * up[0] < g_8a1d68)
+        if (dy * up[1] + dx * up[0] < 0.0f)
             return false;
         float dist = sqrt(dy * dy + dx * dx);
-        if (gFlt_8a1bc4 <= dist)
+        if (40.0f <= dist)
             return false;
     }
     float from[3] = {sp->x, sp->y, sp->z + 1.0f};

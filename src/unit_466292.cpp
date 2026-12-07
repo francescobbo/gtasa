@@ -62,9 +62,6 @@ static CVector Add_467(const CVector& p, const CVector& d, float s) {
 
 extern CFireMgr gFireMgr_bc9770;                     // 0xbc9770
 
-extern const double g_8a3608; // 0x8a3608
-extern const double g_8a35f0; // 0x8a35f0
-extern const float g_8a35f8;  // 0x8a35f8
 
 int GetLoadedCopCar(int a0);                                                  // 0x407ef0
 int ChooseGangCarModel_6322b0();                                                          // 0x6322b0
@@ -86,7 +83,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
     float dist = (float)sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
 
     CVector dir = diff;
-    float half = (float)g_8a1dd0;
+    float half = (float)0.5;
     CVector mid;
     mid.x = (a.x + b.x) * half;
     mid.y = (a.y + b.y) * half;
@@ -103,8 +100,8 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
     CVector playerPos;
     CVector* pPos = FindPlayerCoors_560ce0(&playerPos, -1);
     float dot = perp.x * (pPos->x - mid.x) + perp.y * (pPos->y - mid.y) + perp.z * (pPos->z - mid.z);
-    if (dot < g_8a1d68) {
-        float neg = (float)g_8a1df8;
+    if (dot < 0.0f) {
+        float neg = (float)-1.0;
         perp.x *= neg;
         perp.y *= neg;
         perp.z *= neg;
@@ -144,10 +141,10 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
     bbMax.y = colBox->m_vecMax.y;
     bbMax.z = colBox->m_vecMax.z;
 
-    float vehWidth = (bbMax.x - bbMin.x) + (float)g_8a1f70;
-    float vehLen = (bbMax.y - bbMin.y) + (float)g_8a1fc0;
+    float vehWidth = (bbMax.x - bbMin.x) + (float)2.0;
+    float vehLen = (bbMax.y - bbMin.y) + (float)0.20000000298023224;
     if (flag) {
-        vehLen += (float)g_8a1dd0;
+        vehLen += (float)0.5;
     }
 
     unsigned char orientedPerp[8];
@@ -173,7 +170,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
     float gap = remDist / (float)(numVehs + 1);
     float offset = gap;
     if (numVehs > 0) {
-        float halfLen = vehLen * (float)g_8a1dd0;
+        float halfLen = vehLen * (float)0.5;
         float stepAfter = gap + halfLen;
         for (int i = 0; i < numVehs; ++i) {
             bool flipped = false;
@@ -201,19 +198,19 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 }
                 if (rand() & 1) {
                     if (flipped) {
-                        mat.RotateY(g_8a3610);
+                        mat.RotateY(3.1415927f);
                     } else {
-                        mat.RotateZ(g_8a3610);
+                        mat.RotateZ(3.1415927f);
                     }
                 }
                 unsigned char r = (unsigned char)rand();
                 if (!flag) {
-                    angle = ((float)r - (float)g_8a1eb8) * (float)g_8a3600;
+                    angle = ((float)r - (float)128.0) * (float)0.003000000026077032;
                 } else {
-                    angle = ((float)r - (float)g_8a1eb8) * (float)g_8a3608;
+                    angle = ((float)r - (float)128.0) * (float)0.006000000052154064;
                 }
             } else {
-                offset += vehWidth * (float)g_8a1dd0;
+                offset += vehWidth * (float)0.5;
                 mat.up = perp;
                 mat.right.x = perp.y;
                 mat.right.y = -perp.x;
@@ -223,15 +220,15 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 mat.at.z = 1.0f;
                 unsigned char r = (unsigned char)rand();
                 if (!flag) {
-                    angle = ((float)r - (float)g_8a1eb8) * (float)g_8a2300;
+                    angle = ((float)r - (float)128.0) * (float)0.0020000000949949026;
                 } else {
-                    angle = ((float)r - (float)g_8a1eb8) * (float)g_8a3618;
+                    angle = ((float)r - (float)128.0) * (float)0.004000000189989805;
                 }
             }
             mat.RotateZ(angle);
             mat.SetTranslateOnly(offset * dir.x + a.x, offset * dir.y + a.y, offset * dir.z + a.z);
             float minZ = flipped ? bbMin.x : bbMin.z;
-            mat.pos.z += ((float)g_8a2248 - minZ);
+            mat.pos.z += ((float)0.30000001192092896 - minZ);
             offset += stepAfter;
 
             CVector tmpMin, tmpMax;
@@ -253,7 +250,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
 
                     float heightAboveRoad = veh->GetHeightAboveRoad();
-                    mat.pos.z += (float)(heightAboveRoad - g_8a23c8);
+                    mat.pos.z += (float)(heightAboveRoad - 0.6000000238418579);
 
                     veh->m_matrix->Func_5b1e10(&mat);
                     veh->AutomobileSetup();
@@ -287,7 +284,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                             veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                         }
                     } else {
-                        int r = (int)((float)(unsigned short)rand() * (float)g_8a1cf8);
+                        int r = (int)((float)(unsigned short)rand() * (float)0.000030517578125);
                         if (r == 0) {
                             veh->SetTotalDamage(1);
                         } else {
@@ -298,7 +295,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     }
 
                     CMatrix* vMat = veh->m_matrix;
-                    if (vMat->at.z <= (float)g_8a35f0) {
+                    if (vMat->at.z <= (float)0.9399999976158142) {
                         delete veh;
                     } else {
                         SetClumpPluginInt(veh->m_rwObject, 0);
@@ -328,7 +325,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         }
 
                         if (onFire) {
-                            gFireMgr_bc9770.StartFire((CPhysical*)veh, 0, g_8a35f8, 1, 60000, 2);
+                            gFireMgr_bc9770.StartFire((CPhysical*)veh, 0, 2.8f, 1, 60000, 2);
                             CFire* fire = veh->m_pFire;
                             if (fire) {
                                 fire->field_21 = 0x5c;
@@ -351,7 +348,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     obj->m_objectType = 3;
                     obj->m_removalTime = gTimeMs + 600000;
                     WorldAdd((CEntity*)obj);
-                    gFireMgr_bc9770.StartFire((CPhysical*)obj, 0, g_8a35f8, 1, 60000, 2);
+                    gFireMgr_bc9770.StartFire((CPhysical*)obj, 0, 2.8f, 1, 60000, 2);
                     CFire* fire = obj->m_fire;
                     if (fire) {
                         fire->field_21 = 0x5c;
@@ -371,7 +368,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
         bbMax.y = bCol->m_vecMax.y;
         bbMax.z = bCol->m_vecMax.z;
 
-        float barrierWidth = (bbMax.x - bbMin.x) + (float)g_8a1dd0;
+        float barrierWidth = (bbMax.x - bbMin.x) + (float)0.5;
         int numBarriers = (int)(dist / barrierWidth);
         if (numBarriers > 8) {
             numBarriers = 8;
@@ -380,7 +377,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
         Func_5b8ae0(mid, dist * 0.5f);
 
         for (int i = 0; i < numBarriers; ++i) {
-            float posAlong = (float)(i + 1) * bGap + ((float)i + (float)g_8a1dd0) * barrierWidth;
+            float posAlong = (float)(i + 1) * bGap + ((float)i + (float)0.5) * barrierWidth;
             mat.SetUnity();
             mat.SetTranslate(0.0f, 0.0f, 0.0f);
             mat.up.x = dir.y;
@@ -391,18 +388,18 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
             mat.at.y = 0.0f;
             mat.at.z = 1.0f;
             unsigned char r = (unsigned char)rand();
-            mat.RotateZ(((float)r - (float)g_8a1eb8) * (float)g_8a3600);
+            mat.RotateZ(((float)r - (float)128.0) * (float)0.003000000026077032);
 
-            float perpOff = (float)g_8a1f28;
+            float perpOff = (float)5.0;
             mat.SetTranslateOnly(
                 perp.x * perpOff + a.x + posAlong * dir.x,
                 perp.y * perpOff + a.y + posAlong * dir.y,
                 perp.z * perpOff + a.z + posAlong * dir.z);
-            mat.pos.x += (float)(rand() & 0xf) * (float)g_8a1e28;
-            mat.pos.y += (float)(rand() & 0xf) * (float)g_8a1e28;
+            mat.pos.x += (float)(rand() & 0xf) * (float)0.05000000074505806;
+            mat.pos.y += (float)(rand() & 0xf) * (float)0.05000000074505806;
 
             char found = 0;
-            mat.pos.z = GroundZ(mat.pos.x, mat.pos.y, mat.pos.z + (float)g_8a1f70, &found, 0);
+            mat.pos.z = GroundZ(mat.pos.x, mat.pos.y, mat.pos.z + (float)2.0, &found, 0);
             if (found) {
                 mat.pos.z -= bbMin.z;
                 CVector tmpMin, tmpMax;

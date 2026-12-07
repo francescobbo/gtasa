@@ -190,7 +190,6 @@ CVector* CTaskSimpleIKChain::Func_656580(CVector* p0) {
     return p0;
 }
 
-extern float g_8a3244; // 0x8a3244
 
 // 0x6565a0
 CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(const char* name, int chain, CEntity* a4, int a5, CVector pos, float a7,
@@ -199,7 +198,7 @@ CTaskSimpleIKPointArm::CTaskSimpleIKPointArm(const char* name, int chain, CEntit
     m_BlendDuration = a8;
     m_IKChain = nullptr;
     m_EffectorBone = (short)(chain == 0 ? 0x18 : 0x22);
-    m_EffectorOffset.x = g_8a3244;
+    m_EffectorOffset.x = 0.05f;
     m_EffectorOffset.y = 0.0f;
     m_EffectorOffset.z = 0.0f;
     m_Speed = a7;

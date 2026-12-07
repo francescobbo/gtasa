@@ -12,9 +12,12 @@
 #include "Camera.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-extern short gOldWeather, gNewWeather;                                                                // 0xd0d070 0xd0d06c
-extern float gUnderWaterness, g_d0d084;                                                               // 0xd0d07c 0xd0d084
-extern char g_d0d000, g_bd6f3d;                                                                       // 0xd0d000 0xbd6f3d
+extern short gOldWeather; // 0xd0d070
+extern short gNewWeather; // 0xd0d06c
+extern float gUnderWaterness; // 0xd0d07c
+extern float g_d0d084; // 0xd0d084
+extern char g_d0d000; // 0xd0d000
+extern char g_bd6f3d; // 0xbd6f3d
 
 // Unit 0x578960-0x57a570 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
 extern float g_93f8ac; // 0x93f8ac
@@ -162,20 +165,35 @@ float Func_578e30() { return g_c0f6bc * g_93f8ac; }
 // 0x578e50
 float Func_578e50() { return g_c0f6c0 * g_93f8ac; }
 
-extern unsigned char gClockHours, gClockMinutes;                                                      // 0xbfd4c7 0xbfd4c6
+extern unsigned char gClockHours; // 0xbfd4c7
+extern unsigned char gClockMinutes; // 0xbfd4c6
 extern unsigned short gClockSeconds;                                                                  // 0xbfd4c4 (read as a byte and as a word)
 extern unsigned char gTimeCycleHours_940840[];                                                        // 0x940840 the hours of the 8 time-cycle entries
 extern unsigned char gTable_940860[];                                                                 // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
 extern int g_940868;                                                                                  // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
-extern short gOldWeather_c0fd18, gNewWeather_c0fd1c;                                                  // 0xc0fd18 0xc0fd1c
+extern short gOldWeather_c0fd18; // 0xc0fd18
+extern short gNewWeather_c0fd1c; // 0xc0fd1c
 extern float gInterp;                                                                                 // 0xd0d05c
 extern float gLightMult;                                                                              // 0x94c614
-extern int g_c0d060, gTimeCycleIndex;                                                                 // 0xc0d060 0xc0d064
+extern int g_c0d060; // 0xc0d060
+extern int gTimeCycleIndex; // 0xc0d064
 extern float gSunDirs[16][3];                                                                         // 0xc0fc58
-extern float gTc_c0d068[16], gTc_c0d0a8[16], gTc_c0d0e8[16], gTc_c0d128[16], gTc_c0d168[16], gTc[16]; // 0xc0d068 0xc0d0a8 0xc0d0e8 0xc0d128 0xc0d168 0xc0d1a8
-extern float gTcAmbBase, g_c0d04c, g_c0d050, g_c0d054;                                                // 0xc0d048 0xc0d04c 0xc0d050 0xc0d054
-extern int g_c0d058, g_c0d05c, g_c0f694;                                                              // 0xc0d058 0xc0d05c 0xc0f694
-extern unsigned char gFogCol, g_c0f69d, g_c0f69e;                                                     // 0xc0f69c 0xc0f69d 0xc0f69e
+extern float gTc_c0d068[16]; // 0xc0d068
+extern float gTc_c0d0a8[16]; // 0xc0d0a8
+extern float gTc_c0d0e8[16]; // 0xc0d0e8
+extern float gTc_c0d128[16]; // 0xc0d128
+extern float gTc_c0d168[16]; // 0xc0d168
+extern float gTc[16]; // 0xc0d1a8
+extern float gTcAmbBase; // 0xc0d048
+extern float g_c0d04c; // 0xc0d04c
+extern float g_c0d050; // 0xc0d050
+extern float g_c0d054; // 0xc0d054
+extern int g_c0d058; // 0xc0d058
+extern int g_c0d05c; // 0xc0d05c
+extern int g_c0f694; // 0xc0f694
+extern unsigned char gFogCol; // 0xc0f69c
+extern unsigned char g_c0f69d; // 0xc0f69d
+extern unsigned char g_c0f69e; // 0xc0f69e
 extern int g_c33974;                                                                                  // 0xc33974
 extern float g_bfcdd4;                                                                                // 0xbfcdd4
 extern float gTimeStep;                                                                               // 0xc0fd50
@@ -184,7 +202,8 @@ extern unsigned char gTcTable_c0f188[], gTcTable_c0f0d0[], gTcTable_c0f018[], gT
     gTcTable_c0f520[], gTcTable_c0f468[], gTcTable_c0f3b0[], gTcTable_c0f2f8[], gTcTable_c0f240[], gTcTable_c0d9d0[],
     gTcTable_c0d918[], gTcTable_c0d860[], gTcTable_c0d7a8[], gTcTable_c0d6f0[], gTcTable_c0d638[], gTcTable_c0d580[],
     gTimeCyc[];                                                                                                // 0xc0f188 0xc0f0d0 0xc0f018 0xc0ef60 0xc0eea8 0xc0edf0 0xc0dcb0 0xc0dbf8 0xc0db40 0xc0da88 0xc0f5d8 0xc0f520 0xc0f468 0xc0f3b0 0xc0f2f8 0xc0f240 0xc0d9d0 0xc0d918 0xc0d860 0xc0d7a8 0xc0d6f0 0xc0d638 0xc0d580 0xc0d4c8
-extern short gTimeCyc_c0e3e0[], gTimeCyc_c0e270[];                                                             // 0xc0e3e0 0xc0e270
+extern short gTimeCyc_c0e3e0[]; // 0xc0e3e0
+extern short gTimeCyc_c0e270[]; // 0xc0e270
 void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
 bool PlayerNoRain();                                                                                           // 0x7608e0
 bool WheelEffectsInterior();                                                                                   // 0x7608d0

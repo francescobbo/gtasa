@@ -894,20 +894,20 @@ void CQuaternion::Func_5b2e80(float* rx, float* ry, float* rz) {
     float az = atan2(m.right.y, m.up.y);
     *rz = az;
     if (az < 0.0f) {
-        *rz = az + g_8a1fb0;
+        *rz = az + 6.2831854820251465;
     }
     float sz = sin(*rz);
     float cz = cos(*rz);
     float s = sz * m.right.y + cz * m.up.y;
     *rx = atan2(-m.at.y, s);
     if (*rx < 0.0f) {
-        *rx = *rx + g_8a1fb0;
+        *rx = *rx + 6.2831854820251465;
     }
     float t = sz * m.up.z - cz * m.right.z;
     float u = cz * m.right.x - sz * m.up.x;
     *ry = atan2(t, u);
     if (*ry < 0.0f) {
-        *ry = *ry + g_8a1fb0;
+        *ry = *ry + 6.2831854820251465;
     }
 }
 
@@ -1170,7 +1170,6 @@ void Func_5b34c0(unsigned int param_1, CAutomobile* param_2, unsigned int param_
     return;
 }
 
-extern double gCastDraft_8a3480;                   // 0x8a3480
 void* CrossProduct(float*, float*, float*); // 0x5b3220
 
 // CCompressedMatrix::Decompress (CompressedMatrix.h)

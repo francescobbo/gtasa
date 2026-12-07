@@ -650,11 +650,10 @@ void Func_43b7f0() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern float gNextDraft_8a2444;        // 0x8a2444
 
 // 0x43b3e0 target: ?Func_43b3e0@@YAXXZ
 void Func_43b3e0() {
-    CDamageCalc a(0, gNextDraft_8a2444, 0, 3, 0);
+    CDamageCalc a(0, 1000.0f, 0, 3, 0);
     CEventDamage b(0, gTimeMs, 0, 3, 0, 0, 0);
     if (b.AffectsPed(FindPlayerPed(-1))) {
         a.Func_4bdb30((CEntity*)FindPlayerPed(-1), &b.response, true);
@@ -767,7 +766,6 @@ extern unsigned char g_c1021f;   // 0xc1021f
 extern char g_8a2618[];          // 0x8a2618 (a string)
 extern char g_8a2634[];          // 0x8a2634 (a string)
 extern char g_8a2670[];          // 0x8a2670 (a string)
-extern float g_8a1f80;           // 0x8a1f80
 extern unsigned char g_9e0c66;   // 0x9e0c66
 void SetModelIsDeletable_40a060(int);    // 0x40a060
 void ResortCarLists();              // 0x40bc10
@@ -916,7 +914,7 @@ void MoreBulkCall_43b160() {
     ped->m_fHealth = value;
     // the original calls FindPlayerVehicle(-1, false) again for every access below (no value is kept)
     if (FindPlayerVehicle(-1, false)) {
-        FindPlayerVehicle(-1, false)->m_fHealth = gNextDraft_8a2444;
+        FindPlayerVehicle(-1, false)->m_fHealth = 1000.0f;
         if (FindPlayerVehicle(-1, false)->m_nVehicleType != 0) {
             if (FindPlayerVehicle(-1, false)->m_nVehicleType != 9)
                 return;
@@ -976,7 +974,7 @@ void Func_43b9a0() {
 void Func_43b9f0() {
     CPlayerPed* ped = FindPlayerPed(-1);
     if (((CPed*)ped)->GetIntelligence()->GetTaskJetPack() == 0) {
-        CTask* task = new CTaskSimpleJetPack(0, g_8a1f80, 0, 0);
+        CTask* task = new CTaskSimpleJetPack(0, 10.0f, 0, 0);
         CEventScriptCommand ev(3, task, false);
         CPlayerPed* p = FindPlayerPed(-1);
             CPedIntelligence* q = p->m_intelligence;

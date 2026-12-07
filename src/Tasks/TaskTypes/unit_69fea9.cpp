@@ -9,7 +9,6 @@
 #include "Timer.h"
 
 // the go-to-point subtask (type 900)
-extern float g_8bae8c; // 0x8bae8c
 extern int g_8b764c;   // 0x8b764c
 
 // 0x69feb0
@@ -28,7 +27,7 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
         self->flags &= ~4;
         CVector target;
         self->ComputeTargetPos(ped, &target, &self->node);
-        ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&target, g_8a1e20, 0);
+        ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&target, 0.5f, 0);
         sub = m_pSubTask;
     } else {
         self->ScanForBlockedNodes(ped);
@@ -37,7 +36,7 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
     if (m_pSubTask->GetTaskType() == 900) {
         ((CTaskSimpleGoTo*)m_pSubTask)->field_8 = self->m_nMoveState;
         if (self->m_nMoveState <= 4)
-            (ped)->Say(45, 0, g_8bae8c, 0, 0, 0);
+            (ped)->Say(45, 0, 0.1f, 0, 0, 0);
     }
     if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0))

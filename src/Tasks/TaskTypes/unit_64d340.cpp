@@ -15,8 +15,6 @@
 #include "Weapon.h"
 #include "Timer.h"
 #include <math.h>
-extern float g_8a2478;                                             // 0x8a2478
-extern float g_8a3ed4;                                             // 0x8a3ed4
 bool __fastcall IsPlayer(void* self, int /* unused edx */);     // 0x5fb9a0 (thiscall, placeholder signature)
 
 // Drafts for the Melee/Armed KillPedOnFoot virtuals (Ghidra-based, not matched yet).
@@ -27,7 +25,6 @@ char __fastcall Func_76dcb0(void* weapon, int);                                 
 static inline CWeapon* CurWeapon_64d340(CPed* ped) { return &ped->m_weapons[ped->m_currentWeaponSlot]; }
 void* __fastcall Func_46fc70_on(void* obj, int, void* target, int a, int b, float c, float d, float e, int f, int g); // 0x46fc70 (placeholder)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
-extern float g_8a1f38;                                                                                                // 0x8a1f38
 
 // 0x64d340
 CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
@@ -63,7 +60,7 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
             return CreateFirstSubTask(p);
         }
         m_pauseTimer = -1;
-        return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
+        return new CTaskSimpleStandStill(2000, false, false, 8.0f);
     }
     // r == 0xca: ped distance check
     Func_640ff0(ped);
@@ -220,7 +217,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* a, int b, CEvent* c) {
         m_nLastCommand = m_nNextCommand;
         CAnimBlendAssociation* sub = this->m_pAnimAssoc;
         if (b == 2) {
-            sub->blendDelta = g_8a2478;
+            sub->blendDelta = -1000.0f;
         } else if (!(sub->flags & 1)) {
             sub->flags |= 1;
         }
@@ -238,7 +235,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* a, int b, CEvent* c) {
             float f1c = sub->blendDelta;
             float f18 = sub->blendAmount;
             if (f1c > 0.0f || (f18 > 0.0f && f1c == 0.0f)) {
-                sub->blendDelta = g_8a3ed4;
+                sub->blendDelta = -8.0f;
             }
         }
         sub->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -340,7 +337,7 @@ CTask* CTaskComplexDestroyCarMelee::CreateFirstSubTask(CPed* p) {
     this->m_PauseTimer = -1;
     void* t = Func_639c00(0x4c);
     if (t != 0) {
-        return (CTask*)Func_46fc70_on(t, 0, this->m_VehToDestroy, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+        return (CTask*)Func_46fc70_on(t, 0, this->m_VehToDestroy, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1);
     }
     return 0;
 }
@@ -372,7 +369,7 @@ static void* SpawnVehicleTask_64d340(CVehicle* veh) {
     if (obj == 0) {
         return 0;
     }
-    return Func_46fc70_on(obj, 0, ((void*)veh), 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+    return Func_46fc70_on(obj, 0, ((void*)veh), 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1);
 }
 
 // 0x64f850
@@ -440,7 +437,7 @@ CTask* CTaskComplexDestroyCarMelee::ControlSubTask(CPed* p) {
     float range = this->m_MaxAtkRange;
     if (r == 0x3fb) {
         float dist = sqrtf(d2);
-        if ((double)range + g_8a23c8 < (double)dist) {
+        if ((double)range + 0.6000000238418579 < (double)dist) {
             return Func_649840(0x38b, ped);
         }
         // holder is the fighting-control sub-task (type 0x3fb, see Func_649840)
@@ -498,8 +495,6 @@ CTask* CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed* p) {
 int RandomRange(int lo, int hi); // 0x407320
 
 void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* ped);                             // 0x649fe0 (member, ret 8)
-extern float g_8bae00;                                                                          // 0x8bae00
-extern float g_8badfc;                                                                          // 0x8badfc
 
 // 0x64fee0
 CTask* CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed* p) {
@@ -523,7 +518,7 @@ CTask* CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed* p) {
         if (obj == 0) {
             return 0;
         }
-        ::new (obj) CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], g_8badfc, g_8bae00, 0, 0);
+        ::new (obj) CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], 0.5f, 2.0f, 0, 0);
         return (CTask*)obj;
     }
     float ang = GetRadianAngleBetweenPoints_54cae0(this->field_14[3], this->field_14[4],
@@ -628,9 +623,6 @@ CTask* CTaskComplexRoadRage::CreateNextSubTask(CPed* p) {
 }
 
 // Draft helpers for 0x650420 / 0x650840 / 0x650a30 (placeholder signatures; thiscall callees take the object as the first arg).
-extern double g_8a4060;                                                                                            // 0x8a4060
-extern float g_8badf4;                                                                                             // 0x8badf4
-extern float g_8badf8;                                                                                             // 0x8badf8
 void* __fastcall Func_664120_on(void* obj, int /* unused edx */, void* a);                                         // 0x664120 (thiscall, placeholder)
 void* __fastcall Func_499130_on(void* obj, int, void* ref, int a, int b, float c, float d, float e, int f, int g); // 0x499130 (thiscall, placeholder)
 void __fastcall AddTask(void* obj, int, void* task);                                                        // 0x6550a0 sequence add (thiscall, placeholder)
@@ -662,7 +654,7 @@ CTask* CTaskComplexRoadRage::ControlSubTask(CPed* ped) {
     if (r == 1000) {
         if (p->m_pVehicle != 0) {
             float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
-            if (g_8a4060 < d2) {
+            if (400.0 < d2) {
                 void* o = Func_639c00(0x50);
                 ret = (CTask*)(o ? Func_664120_on(o, 0, p->m_pVehicle) : 0);
             }
@@ -675,7 +667,7 @@ CTask* CTaskComplexRoadRage::ControlSubTask(CPed* ped) {
         }
         if (p->m_pVehicle != 0) {
             float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
-            if (g_8a4060 < d2) {
+            if (400.0 < d2) {
                 void* o = Func_639c00(0x50);
                 ret = (CTask*)(o ? Func_664120_on(o, 0, p->m_pVehicle) : 0);
             }
@@ -703,14 +695,14 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(CPed* a_) {
         if (so != 0) ret = ::new (so) CTaskComplexSequence(); // draft: sequence object
         void* m = Func_639c00(0x54);
         // the seek sub-task (RadiusAngleOffset instance, 0x54 bytes): calc (+0x40) holds radius (+0x44) and angle (+0x48)
-        CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>* seq = m ? (CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>*)Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
-        seq->calc.radius = g_8a2000;
-        seq->calc.angle = g_8a3610;
+        CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>* seq = m ? (CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>*)Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1) : 0;
+        seq->calc.radius = 1.5f;
+        seq->calc.angle = 3.1415927f;
         AddTask(((void*)self), 0, seq);
         void* t = Func_639c00(0x28);
-        CTaskComplexTurnToFaceEntityOrCoord* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord(*ref1, g_8badf4, g_8badf8) : 0;
+        CTaskComplexTurnToFaceEntityOrCoord* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord(*ref1, 0.5f, 0.2f) : 0;
         AddTask(((void*)self), 0, ((void*)v));
-        AddTask(((void*)self), 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
+        AddTask(((void*)self), 0, new CTaskSimpleStandStill(2000, false, false, 8.0f));
         return (CTask*)ret;
     }
     return 0;
@@ -730,7 +722,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
         if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
             if (holder->MakeAbortable(p, 1, 0)) {
-                return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
+                return new CTaskSimpleStandStill(-1, false, false, 8.0f);
             }
         }
     }
@@ -740,21 +732,21 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
     if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
         if (holder->MakeAbortable(p, 1, 0)) {
-            return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
+            return new CTaskSimpleStandStill(-1, false, false, 8.0f);
         }
     } else if (holder->MakeAbortable(p, 1, 0)) {
         void* so = Func_639c00(0x40);
         CTaskComplexSequence* uVar5 = so ? ::new (so) CTaskComplexSequence() : 0; // draft: sequence object
         void* m = Func_639c00(0x54);
         // the seek sub-task (RadiusAngleOffset instance, 0x54 bytes): calc (+0x40) holds radius (+0x44) and angle (+0x48)
-        CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>* seq = m ? (CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>*)Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
-        seq->calc.radius = g_8a2000;
-        seq->calc.angle = g_8a3610;
+        CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>* seq = m ? (CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>*)Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1) : 0;
+        seq->calc.radius = 1.5f;
+        seq->calc.angle = 3.1415927f;
         AddTask(((void*)self), 0, seq);
         void* t = Func_639c00(0x28);
-        CTaskComplexTurnToFaceEntityOrCoord* v = (CTaskComplexTurnToFaceEntityOrCoord*)(t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord(*ref1, g_8badf4, g_8badf8) : 0);
+        CTaskComplexTurnToFaceEntityOrCoord* v = (CTaskComplexTurnToFaceEntityOrCoord*)(t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord(*ref1, 0.5f, 0.2f) : 0);
         AddTask(((void*)self), 0, ((void*)v));
-        AddTask(((void*)self), 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
+        AddTask(((void*)self), 0, new CTaskSimpleStandStill(2000, false, false, 8.0f));
         return (CTask*)uVar5;
     }
     return holder;

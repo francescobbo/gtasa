@@ -962,8 +962,6 @@ CEntitySeekPosCalculatorRadiusAngleOffset* CEntitySeekPosCalculatorRadiusAngleOf
 // ped and the ped's +0xc reference), the ped at +0xc, an int at +0x4c and a flag byte at +0x50.
 // Ctors are placeholders: each takes the new block as its first argument (thiscall) and returns it.
 // Vtable stores, SEH frames and the exact argument order are not reproduced yet.
-extern float gDraft_8badf4;                                                                                              // 0x8badf4
-extern float gDraft_8badf8;                                                                                              // 0x8badf8
 void __fastcall AddTask(void* seq, int, void* task);                                                             // 0x6550a0 (sequence add)
 
 // 0x49ba80 target: ?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCTask@@HPAVCPed@@@Z
@@ -982,14 +980,14 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             t = new CTaskComplexSequence();
             if (bit1) {
                 void* m2 = TaskNew(0x28);
-                CTaskComplexTurnToFaceEntityOrCoord* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8) : 0;
+                CTaskComplexTurnToFaceEntityOrCoord* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f) : 0;
                 AddTask(((void*)t), 0, ((void*)sub));
             }
-            AddTask(((void*)t), 0, new CTaskSimpleStandStill(100, false, false, g_8a251c));
+            AddTask(((void*)t), 0, new CTaskSimpleStandStill(100, false, false, 8.0f));
             return (CTask*)(t);
         }
         case 0xcb:
-            return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
+            return new CTaskSimpleStandStill(2000, false, false, 8.0f);
         case 0xdb:
             return new CTaskSimpleTired(1000);
         case 0x2c0: {
@@ -999,7 +997,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
         }
         case 0x398: {
             void* mem = TaskNew(0x28);
-            if (mem) return (CTask*)(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8));
+            if (mem) return (CTask*)(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f));
             return 0;
         }
         case 0x387: {
@@ -1043,10 +1041,10 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             if (type == 0xcb) {
                 if (ped->m_attachedTo == 0)
                     return CreateFirstSubTask(ped); // vtable slot 9
-                return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
+                return new CTaskSimpleStandStill(2000, false, false, 8.0f);
             }
             if (type == 0xdb) {
-                CTaskSimpleStandStill st(-1, false, false, g_8a251c);
+                CTaskSimpleStandStill st(-1, false, false, 8.0f);
                 st.ProcessPed(ped);
                 return 0;
             }
@@ -1072,7 +1070,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             bit2 = 1;
             if (!seekFlag)
                 return 0;
-            return new CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8);
+            return new CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f);
         }
         if (radius3 == 0.0f) {
             seek->Compute(ped, entity, &vec);
@@ -1089,7 +1087,6 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
 }
 
 // Draft helpers for 0x49c220 / 0x49c560 (the callees' conventions are not all confirmed yet).
-extern float gDraft_8a23c4;     // 0x8a23c4
 static int SubType_49c(CTask* sub) { return sub->GetTaskType(); }                          // sub slot 4
 static char SubCheck_49c(CTask* sub, CPed* ped) { return sub->MakeAbortable(ped, 1, 0); } // slot 6
 char PedsInSameGroup(void* ped, void* target);             // 0x613ac0 (ped, target)
@@ -1189,7 +1186,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                 dir.y = pb[1] - pa[1];
                 dir.z = pb[2] - pa[2];
                 dir.Normalise();
-                float k = (float)g_8a23f8;
+                float k = (float)0.25;
                 float lx = dir.x * k;
                 float ly = dir.y * k;
                 float lz = dir.z * k;
@@ -1209,8 +1206,8 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                 float ang = GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0, 0);
                 ang = LimitAngle(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
-                ped->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, ped->m_weapons[ped->m_currentWeaponSlot].type);
-                return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
+                ped->Func_6040f0((CEntity*)other, off, ai, 0.2f, ped->m_weapons[ped->m_currentWeaponSlot].type);
+                return new CTaskSimpleStandStill(2000, false, false, 8.0f);
             }
         } else if (other == 0) {
             ped->DetachFromEntity();
@@ -1257,7 +1254,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                 int st = SubType_49c(m_pSubTask);
                 float r = radius3;
                 if (st == 0x38a) {
-                    float rr = r - (float)g_8a1dc0;
+                    float rr = r - (float)1.0;
                     if (r == 0.0f || rr * rr <= d2) {
                         ((CTaskComplexFollowNodeRoute*)(intptr_t)m_pSubTask)->Func_69bf60(ped, &out, radius, radius2, field_24, false);
                     } else if (SubCheck_49c(m_pSubTask, ped)) {
@@ -1270,7 +1267,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                         return t;
                     }
                 } else if (((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_24_10 == 0) {
-                    float rr = r + (float)g_8a1dc0;
+                    float rr = r + (float)1.0;
                     if (r == 0.0f || d2 <= rr * rr) {
                         ((CTaskComplexGoToPointAndStandStill*)(intptr_t)m_pSubTask)->SetTarget(&out, radius, radius2, 0);
                     } else if (SubCheck_49c(m_pSubTask, ped)) {
@@ -1381,7 +1378,6 @@ CEntitySeekPosCalculatorRadiusAngleOffset::CEntitySeekPosCalculatorRadiusAngleOf
 
 // 0x498910 target: ??1CEntitySeekPosCalculator@@QAE@XZ
 
-extern float gCastDraft_8a3c44;                                                                                                                                      // 0x8a3c44
 extern tCastDraftRecord gCastDraft_b0c704[];                                                                                                                         // 0xb0c704
 CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
@@ -1441,7 +1437,7 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
     param_3 = 0;
     param_4 = 0xff;
 switchD_00499040_default:
-    pCheckpoint = Func_74f0c0(fVar2, (short)((short)param_8), (CVector*)(&local_28), (CVector*)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(gCastDraft_8a3c44), (short)(0));
+    pCheckpoint = Func_74f0c0(fVar2, (short)((short)param_8), (CVector*)(&local_28), (CVector*)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(0.075f), (short)(0));
     gNumScriptThings3_abb9f8_4990 = gNumScriptThings3_abb9f8_4990 + 1;
     gScrN[uVar4].m_Checkpoint = pCheckpoint;
     return (unsigned int)fVar2;

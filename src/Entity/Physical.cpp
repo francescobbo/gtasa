@@ -392,8 +392,12 @@ void CPhysical::ApplyMoveSpeed() {
 float Func_578e10();                                   // 0x578e10
 float Func_578e30();                                   // 0x578e30
 float Func_578e50();                                   // 0x578e50
-extern float gTcPostFx, g_c0f71c_555, g_c0f720_555;    // 0xc0f718 0xc0f71c 0xc0f720
-extern float g_c0f728_555, g_c0f72c_555, g_c0f730_555; // 0xc0f728 0xc0f72c 0xc0f730
+extern float gTcPostFx; // 0xc0f718
+extern float g_c0f71c_555; // 0xc0f71c
+extern float g_c0f720_555; // 0xc0f720
+extern float g_c0f728_555; // 0xc0f728
+extern float g_c0f72c_555; // 0xc0f72c
+extern float g_c0f730_555; // 0xc0f730
 extern float g_940060_555;                             // 0x940060
 // rotates the matrix by the turn speed (+0x50) times the time step (zeroed with flag 0x2000),
 // about the centre of mass (+0xa4) unless flags 0x60
@@ -1431,7 +1435,8 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
     return false;
 }
 
-extern float g_9400a0_556, g_94009c_556; // 0x9400a0 0x94009c (slow normal speed: their product)
+extern float g_9400a0_556; // 0x9400a0 (slow normal speed: their product)
+extern float g_94009c_556; // 0x94009c (slow normal speed: their product)
 extern float g_940098_556;               // 0x940098 (adhesion factor then)
 // friction between this and the physical other at cp (point +0, normal +0x10), limited by
 // adhesion: both tangential speeds move to their mass-weighted common speed. Bodies with flag 0x10
@@ -1931,8 +1936,13 @@ attached:
 }
 
 // a collision point (point, normal) as far as 0x5563b0 reads it here
-extern float g_9400b8_558, g_9400bc_558;                                           // 0x9400b8 0x9400bc (swing limit, rebound)
-extern float g_9408b8_558, g_9408bc_558, g_9408c4_558, g_9408c8_558, g_9408cc_558; // 0x9408b8 0x9408bc 0x9408c4 0x9408c8 0x9408cc
+extern float g_9400b8_558; // 0x9400b8 (swing limit, rebound)
+extern float g_9400bc_558; // 0x9400bc (swing limit, rebound)
+extern float g_9408b8_558; // 0x9408b8
+extern float g_9408bc_558; // 0x9408bc
+extern float g_9408c4_558; // 0x9408c4
+extern float g_9408c8_558; // 0x9408c8
+extern float g_9408cc_558; // 0x9408cc
 // b put at the point offset in a's frame plus a's move speed over 0.9 of the time step, with a's
 // matrix and move speed (out of the world and back in around it)
 // 0x557ce0

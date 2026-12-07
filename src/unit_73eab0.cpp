@@ -2625,7 +2625,12 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* e) {
     return sh;
 }
 
-extern float gTc_c0d0a8[], gTc_c0d068[], gTc[], gTc_c0d168[], gTc_c0d128[], gTc_c0d0e8[];             // 0xc0d0a8 0xc0d068 0xc0d1a8 0xc0d168 0xc0d128 0xc0d0e8
+extern float gTc_c0d0a8[]; // 0xc0d0a8
+extern float gTc_c0d068[]; // 0xc0d068
+extern float gTc[]; // 0xc0d1a8
+extern float gTc_c0d168[]; // 0xc0d168
+extern float gTc_c0d128[]; // 0xc0d128
+extern float gTc_c0d0e8[]; // 0xc0d0e8
 void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7); // 0x747400
 // the 16 shadows deleted, the cameras released
 // 0x746170

@@ -7,7 +7,6 @@
 #include "Ped.h"
 #include "Timer.h"
 
-extern float gFloat_8a24b8;      // 0x8a24b8 blend time passed to Func_4de870
 int Func_5bc0b0();               // 0x5bc0b0
 
 // 0x652fe0
@@ -46,9 +45,9 @@ void CTaskSimpleTired::Func_653000(CPed* ped) {
     m_AnimHasStarted = 1;
     if ((void*)ped == FindPlayerPed(-1)) {
         if (Func_5bc0b0() == 0x37) {
-            m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0x4c, 10, gFloat_8a24b8);
+            m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0x4c, 10, 4.0f);
             return;
         }
     }
-    m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0, 10, gFloat_8a24b8);
+    m_TiredAnim = CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0, 10, 4.0f);
 }

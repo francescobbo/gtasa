@@ -11,7 +11,6 @@
 #include "PedIntelligence.h"
 // the IK manager at 0xca21e0 (class in unit_6355d0.cpp)
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
-extern float g_8a34c8;                                // 0x8a34c8 9.0
 extern float g_ca649c;                                // 0xca649c
 
 // 0x691060 target: ??0CTaskSimpleGoTo@@QAE@HPAUCVector@@M@Z

@@ -65,7 +65,6 @@ void Func_4658a0() {
 
 extern CPathNode* gPathNodes_9e7294[];            // 0x9e7294
 extern unsigned short* gPathCarLinks_9e7834[]; // 0x9e7834
-extern double g_8a1ed8;                        // 0x8a1ed8
 
 // 0x4658c0
 bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDir) {
@@ -85,8 +84,8 @@ bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDi
             unsigned char lanes1 = (unsigned char)(((b1 >> 3) & 7) + (b1 & 7));
             unsigned char lanes2 = (unsigned char)(((b2 >> 3) & 7) + (b2 & 7));
             unsigned char b = (lanes2 < lanes1) ? b1 : b2;
-            *outWidth = (float)(g_8a1f28 + (double)(int)(((b >> 3) & 7) + (b & 7)) * g_8a1f28);
-            double scale = g_8a1ed8;
+            *outWidth = (float)(5.0 + (double)(int)(((b >> 3) & 7) + (b & 7)) * 5.0);
+            double scale = 0.125;
             outDir->x = (float)((double)(float)((double)p2->y * scale) - (double)(float)((double)p1->y * scale));
             outDir->y = -(float)((double)(float)((double)p2->x * scale) - (double)(float)((double)p1->x * scale));
             outDir->z = 0.0f;
@@ -171,12 +170,6 @@ void Func_4657f0(float param_1, float param_2, float param_3, float param_4, flo
     }
 }
 
-extern float gDraft_8a35e8;  // 0x8a35e8
-extern float gDraft_8a35e0;  // 0x8a35e0
-extern float gDraft_8a35dc;  // 0x8a35dc
-extern float gDraft_8a35d8;  // 0x8a35d8
-extern float gDraft_8a3410;  // 0x8a3410
-extern double gDraft_8a24b0; // 0x8a24b0
 extern int g_c960ec[][4]; // 0xc960ec three weapons per gang (0x10 each)
 
 int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
@@ -206,41 +199,41 @@ bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
     char local_11 = '\0';
     CVehicle* veh = (CVehicle*)(intptr_t)(intptr_t)param_1; // the caller passes a vehicle (0x427520: the law enforcement test)
 
-    local_ac[0] = gDraft_8a35e8;
-    local_ac[1] = g_8a35e4;
+    local_ac[0] = -1.5f;
+    local_ac[1] = 1.9f;
     local_ac[2] = 0.0f;
-    local_ac[3] = gDraft_8a35e8;
-    local_ac[4] = gDraft_8a35e0;
+    local_ac[3] = -1.5f;
+    local_ac[4] = -2.6f;
     local_ac[5] = 0.0f;
-    local_ac[6] = g_8a2000;
-    local_ac[7] = g_8a35e4;
+    local_ac[6] = 1.5f;
+    local_ac[7] = 1.9f;
     local_ac[8] = 0.0f;
-    local_ac[9] = g_8a2000;
-    local_ac[10] = gDraft_8a35e0;
+    local_ac[9] = 1.5f;
+    local_ac[10] = -2.6f;
     local_ac[11] = 0.0f;
-    local_ac[12] = gDraft_8a35e8;
+    local_ac[12] = -1.5f;
     local_ac[13] = 0.0f;
     local_ac[14] = 0.0f;
-    local_ac[15] = g_8a2000;
+    local_ac[15] = 1.5f;
     local_ac[16] = 0.0f;
     local_ac[17] = 0.0f;
 
     local_f4[0] = 0.0f;
-    local_f4[1] = gDraft_8a35dc;
+    local_f4[1] = 3.2f;
     local_f4[2] = 0.0f;
-    local_f4[3] = g_8a2000;
-    local_f4[4] = gDraft_8a35d8;
+    local_f4[3] = 1.5f;
+    local_f4[4] = -1.8f;
     local_f4[5] = 0.0f;
     local_f4[6] = 0.0f;
-    local_f4[7] = gDraft_8a35dc;
+    local_f4[7] = 3.2f;
     local_f4[8] = 0.0f;
-    local_f4[9] = gDraft_8a35e8;
-    local_f4[10] = gDraft_8a35d8;
+    local_f4[9] = -1.5f;
+    local_f4[10] = -1.8f;
     local_f4[11] = 0.0f;
-    local_f4[12] = gDraft_8a35e8;
+    local_f4[12] = -1.5f;
     local_f4[13] = 0.0f;
     local_f4[14] = 0.0f;
-    local_f4[15] = g_8a2000;
+    local_f4[15] = 1.5f;
     local_f4[16] = 0.0f;
     local_f4[17] = 0.0f;
 
@@ -347,12 +340,12 @@ LAB_00465da0:
                 }
                 CMatrix* iVar8 = obj->m_matrix;
                 if (iVar8 == 0) {
-                    obj->m_placement.heading = gDraft_8a3410;
+                    obj->m_placement.heading = -1.5707964f;
                 } else {
                     float local_4c = iVar8->pos.x;
                     float local_48 = iVar8->pos.y;
                     float local_44 = iVar8->pos.z;
-                    iVar8->SetRotateXYZ(0.0f, 0.0f, gDraft_8a3410);
+                    iVar8->SetRotateXYZ(0.0f, 0.0f, -1.5707964f);
                     iVar8 = obj->m_matrix;
                     iVar8->pos.x = local_4c + iVar8->pos.x;
                     iVar8->pos.y = local_48 + iVar8->pos.y;
@@ -361,8 +354,8 @@ LAB_00465da0:
                 if (param_3 == 6) {
                     obj->field_79c_byte = 1; // the original stores the low byte only
                     unsigned short uVar2 = DraftCall_00853e0c();
-                    float f1 = (float)uVar2 * g_8a1cf8;
-                    unsigned char dir = (unsigned char)(int)(f1 * gDraft_8a24b0);
+                    float f1 = (float)uVar2 * 0.000030517578125;
+                    unsigned char dir = (unsigned char)(int)(f1 * 8.0);
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
                     obj->m_intelligence->m_TaskMgr.SetTask((CTask*)task, 3, 0);
                 }
@@ -371,7 +364,7 @@ LAB_00465da0:
                 if (p20 == 0) {
                     pvVar5 = 0;
                 } else {
-                    pvVar5 = ::new (p20) CTaskSimpleStandStill(0, true, false, g_8a251c);
+                    pvVar5 = ::new (p20) CTaskSimpleStandStill(0, true, false, 8.0f);
                 }
                 obj->m_intelligence->m_TaskMgr.SetTask((CTask*)pvVar5, 4, 0);
                 obj->m_nPedFlags = obj->m_nPedFlags | 0x1200000;
@@ -389,8 +382,8 @@ LAB_00465da0:
                 SetClumpPluginInt(obj->m_rwObject, 0);
                 if (param_3 != 6) {
                     unsigned short uVar2 = DraftCall_00853e0c();
-                    float fa = (float)uVar2 * g_8a1cf8;
-                    int iVar7 = (int)(fa * g_8a2228);
+                    float fa = (float)uVar2 * 0.000030517578125;
+                    int iVar7 = (int)(fa * 100.0);
                     // g_c960ec rows hold weapon type ids (ints), not pointers: [r][0..2] = g_c960ec + 0x10 * r + 4 * k
                     int iVar8b = g_c960ec[param_3 - 7][2];
                     if (iVar8b == 0) {

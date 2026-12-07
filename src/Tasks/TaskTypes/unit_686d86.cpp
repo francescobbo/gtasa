@@ -9,7 +9,6 @@
 #include <stdlib.h>
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern CPlayerInfo gPlayers[];     // 0xc100d0 player infos (the ped at +0)
-extern float g_8add80;             // 0x8add80
 int IsVeryBusy();                  // 0x4078a0
 
 int RandomRange(int lo, int hi);       // 0x407320
@@ -75,7 +74,7 @@ bool Func_686ed0() {
     if ((ped->m_nPedFlags & 0x100) && veh) {
         float sx = veh->m_vecMoveSpeed.x, sy = veh->m_vecMoveSpeed.y, sz = veh->m_vecMoveSpeed.z;
         float s2 = sy * sy + sx * sx + sz * sz;
-        if (s2 > g_8add80)
+        if (s2 > 0.040000003f)
             return false;
     }
     if (IsVeryBusy())

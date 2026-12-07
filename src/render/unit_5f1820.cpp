@@ -295,7 +295,10 @@ void Func_82ea10(int decl);                                                 // 0
 void Func_82e8e0(void* streams, int a);                                     // 0x82e8e0
 void Func_82e7c0(int indices);                                              // 0x82e7c0
 void SetAlpha(int alpha);                                                   // 0x8328f0
-extern float g_c8fb88, g_c8fb9c, g_c8fbb0, g_c8fbc4;                        // 0xc8fb88 0xc8fb9c 0xc8fbb0 0xc8fbc4 (env-map texture matrix)
+extern float g_c8fb88; // 0xc8fb88 (env-map texture matrix)
+extern float g_c8fb9c; // 0xc8fb9c (env-map texture matrix)
+extern float g_c8fbb0; // 0xc8fbb0 (env-map texture matrix)
+extern float g_c8fbc4; // 0xc8fbc4 (env-map texture matrix)
 // 0x5f2160
 int Func_5f2160(void* atomic, char* object, int (*callback)(void*, char*, int)) {
     if (callback && !callback(atomic, object + 0x18, 1))
@@ -2180,7 +2183,8 @@ __declspec(noinline) bool Func_5f6890(int a0, int a1);     // 0x5f6890
 __declspec(noinline) void Func_5f67a0(float a0, float a1); // 0x5f67a0
 CPlantSurfProp* GetSurfaceEntry(unsigned short surface);   // 0x729660 (0 past 0xb2)
 
-extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94 0xbfcedc
+extern char gCamMat[]; // 0xbfce94
+extern char gCamMatrix2[]; // 0xbfcedc
 extern char g_bfcdb8;                                        // 0xbfcdb8 (the second frustum is tested too)
 __declspec(noinline) void Func_5f6e80(CPPTriPlant* plant, int set); // 0x5f6e80
 // draws the four plant lists: each visible placement (3 plant kinds of its surface, 0x28 each from
@@ -2974,8 +2978,6 @@ CPlantLocTri::~CPlantLocTri() {}
 // 0x5f6f60
 CPlantColEntEntry::~CPlantColEntEntry() {}
 
-extern double gDraft_8a1ed8;       // 0x8a1ed8
-extern double gDraft_8afa50;       // 0x8afa50
 
 // 0x5f29f0
 RwTexture* Func_5f29f0(RpMaterial* param_1) {
@@ -4014,7 +4016,6 @@ void Func_5f7d10(CEntity* e) {
     }
 }
 
-extern float g_8a24c8_5f;                      // 0x8a24c8
 
 // 0x5f8bc0
 int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
@@ -4045,7 +4046,7 @@ int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
                         TransformPoints(vec2, 2, entity->m_matrix, boxData);
                         boxOut.Set(vec2[0], vec2[1]);
                         boxOut.Recalc();
-                        sphere.Set(g_8a24c8_5f, *param_2);
+                        sphere.Set(100.0f, *param_2);
                         if (TestSphereBox(&sphere, &boxOut) != 0) {
                             Func_5f86e0(param_1, param_2, param_3, (int)box->m_nFirstTriangle, (int)box->m_nLastTriangle);
                         }

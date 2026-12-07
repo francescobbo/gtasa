@@ -190,6 +190,10 @@ def literals(args):
             code = strip_code(l)
             if not names.search(code):
                 continue
+            if re.match(r"\s*extern\b[^;(]*;", code):  # a declaration without an address comment
+                m = names.search(code)
+                decl_lines[f][i] = m.group(1)
+                continue
             if only is not None and f not in only or any(lo <= i + 1 <= hi for lo, hi in skip.get(f, ())):
                 for m in names.finditer(code):
                     kept[m.group(1)] += 1

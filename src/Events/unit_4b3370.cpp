@@ -44,14 +44,6 @@
 #include "World.h"
 extern char g_9e0c9b;                                                                                    // 0x9e0c9b (a cheat: weapons 0, 1, 0x2e do the ped's whole health)
 extern float g_c97e7c; // 0xc97e7c (a facing threshold)
-extern float g_8a1f5c; // 0x8a1f5c
-extern float g_8a1f7c; // 0x8a1f7c
-extern float g_8a24b8; // 0x8a24b8
-extern float g_8a3258; // 0x8a3258 64.0 (the bytes after it are a string: not a double)
-extern double g_8a4060; // 0x8a4060
-extern float g_8a4560; // 0x8a4560
-extern double g_8a53c0; // 0x8a53c0
-extern double g_8a53c8; // 0x8a53c8
 extern double g_9158ac; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
@@ -446,8 +438,6 @@ bool CEventBuildingCollision::TakesPriorityOver(CEvent* other) {
     return type != GetEventType();
 }
 
-extern float g_8b7608;                              // 0x8b7608
-extern double gBuildingCollisionFacingLimit_8a4798; // 0x8a4798
 extern char g_c1021d[];                              // 0xc1021d (400-byte stride by gPlayerIndex)
 extern unsigned short g_ca498c[];                    // 0xca498c (0x44 bytes per entry: 0x22 shorts)
 
@@ -456,7 +446,7 @@ bool CEventBuildingCollision::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->IsPlayer() || !ped->IsAlive() || m_moveState == 1)
         return false;
-    if (!(m_impactNormal[2] <= g_8b7608) &&
+    if (!(m_impactNormal[2] <= 0.707f) &&
         !(m_building->m_flags & 0x400000))
         return false;
     if (ped->m_attachedTo)
@@ -465,7 +455,7 @@ bool CEventBuildingCollision::AffectsPed(void* p) {
     normal.Normalise();
     const CVector& forward = ped->m_matrix->up;
     float facing = forward.x * normal.x + forward.y * normal.y + forward.z * normal.z;
-    if (facing > gBuildingCollisionFacingLimit_8a4798)
+    if (facing > -0.421999990940094)
         return false;
     CPedIntelligence* intelligence = ped->m_intelligence;
     CEventHandler* handler = intelligence->GetEventHandler();
@@ -1796,7 +1786,7 @@ static void PushAway_4bb(CPed* p, CEntity* by, float k) {
     CVector f;
     f.x = k * d.x;
     f.y = k * d.y;
-    f.z = g_8a4560;
+    f.z = 5.0f;
     ((CPhysical*)p)->ApplyMoveForce(f);
 }
 float GetStatModifier(int which);                                                                                                            // 0x570260
@@ -1879,7 +1869,7 @@ bool CEventDamage::AffectsPed(void* p) {
             d[2] = pf5[2] - pf6[2];
             ((CVector*)d)->Normalise();
             float f = ((CPed*)ped)->m_intelligence->CanSeeEntityWithLights(by, 0);
-            if (f <= g_8a1d68)
+            if (f <= 0.0f)
                 return false;
             dot = DotProduct(ped->m_matrix->up, *(CVector*)d);
             if (dot < g_c97e7c)
@@ -1919,7 +1909,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     unsigned char cc;
     int t;
     CTask* vt;
-    ev->m_fAnimBlend = g_8a24b8;
+    ev->m_fAnimBlend = 4.0f;
     ev->m_fAnimSpeed = 1.0f;
     ev->m_nAnimGroup = 0;
     ev->m_nAnimID = 0xf;
@@ -1940,7 +1930,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     p->GetBonePosition_600510((CVector*)vec, 5, false);
     {
         float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-        if (vec[2] < pp[2] - g_8a1fc0 && (TaskMgrOf_4bb(p))->GetSimplestActiveTask()) {
+        if (vec[2] < pp[2] - 0.20000000298023224 && (TaskMgrOf_4bb(p))->GetSimplestActiveTask()) {
             CTask* tk = (TaskMgrOf_4bb(p))->GetSimplestActiveTask();
             if (tk->GetTaskType() == 0xcf || tk->GetTaskType() == 0xcd) {
                 ev->m_bFallDown = 1;
@@ -1953,7 +1943,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     if (cc == 0 && iv7 && ((CTaskSimpleFight*)iv7)->Func_4b3510() && ((CTaskSimpleFight*)iv7)->m_nComboSet > 3 &&
         ((CTaskSimpleFight*)iv7)->field_25 < 3) {
         ev->m_nAnimGroup = ((CTaskSimpleFight*)iv7)->GetComboAnimGroup();
-        ev->m_fAnimBlend = g_8a1f5c;
+        ev->m_fAnimBlend = 16.0f;
         local_8 = 1.0f;
         ev->m_nAnimID = (int)((CTaskSimpleFight*)iv7)->field_25 + 0xdb;
         goto switch_13;
@@ -1964,7 +1954,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         case 3:
         case 9:
         case 0x2e:
-            local_8 = g_8a1e20;
+            local_8 = 0.5f;
             /* fall through */
         case 4:
         case 0xb:
@@ -1992,7 +1982,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
                     if ((intel->m_nPlayerFlags & 2) == 0)
                         local_8 = GetStatModifier(4) * local_8;
                     else
-                        local_8 = (float)(local_8 * g_8a1f28);
+                        local_8 = (float)(local_8 * 5.0);
                 }
             }
             break;
@@ -2002,7 +1992,7 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         case 7:
         case 8:
         case 10:
-            local_8 = g_8a2000;
+            local_8 = 1.5f;
             goto case_4;
         case 0x10:
         case 0x23:
@@ -2037,11 +2027,11 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
         case 0x1a:
         case 0x1b:
         case 0x26:
-            local_8 = g_8a1f38;
+            local_8 = 2.0f;
             goto case_16;
         case 0x1e:
         case 0x1f:
-            local_8 = g_8a1e20;
+            local_8 = 0.5f;
         case_16:
             if (ev->response.field_9 == 0) {
                 if (local_8 <= 0.0f)
@@ -2079,10 +2069,10 @@ switch_13:
     if (g_9e0c9b != 0) {
         t = ev->m_weaponType;
         if (t == 0 || t == 1 || t == 0x2e)
-            local_8 = (float)(local_8 * g_8a1d50);
+            local_8 = (float)(local_8 * 20.0);
     }
     if (0.0f < local_8 && ev->m_pSourceEntity) {
-        PushAway_4bb(p, ev->m_pSourceEntity, (float)(local_8 * g_8a53b8));
+        PushAway_4bb(p, ev->m_pSourceEntity, (float)(local_8 * -5.0));
     }
     return;
 set_bf:
@@ -2131,9 +2121,9 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
         intel = ((CPed*)ev->m_pSourceEntity)->m_playerData;
         if (intel) {
             if ((intel->m_nPlayerFlags & 2) == 0)
-                mult = (float)(GetStatModifier(4) * g_8a1dd0 + g_8a1dd0);
+                mult = (float)(GetStatModifier(4) * 0.5 + 0.5);
             else
-                mult = g_8a1f38;
+                mult = 2.0f;
         }
     }
     cc = ev->m_ucDirection;
@@ -2156,13 +2146,13 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
                 }
                 if ((p->field_478 & 4) == 0 && (p->m_nPedFlags & 0x4000000) == 0 &&
                     (intptr_t)p->m_attachedTo == 0 && bVar14 && ev->m_pSourceEntity != 0) {
-                    strength = g_8a4560;
-                } else if (t > 8 || g_8a1d60 <= p->m_fHealth) {
+                    strength = 5.0f;
+                } else if (t > 8 || 15.0 <= p->m_fHealth) {
                     if ((t != 0x36 || ev->m_pSourceEntity == 0 || ((char)ev->m_pSourceEntity->m_typeStatus & 7) != 4) &&
                         ((c == 0 || c->field_25 != 4) || p->IsPlayer() || hi534 < 5))
                         goto L_bdcd;
                 } else {
-                    strength = (float)(mult * g_8a1f28);
+                    strength = (float)(mult * 5.0);
                 }
                 ev->m_bFallDown = 1;
             }
@@ -2190,14 +2180,14 @@ L_bdcd:
     if (cc == 0) {
         if (c && c->m_nComboSet > 3 && c->field_25 < 3) {
             ev->m_nAnimGroup = c->GetComboAnimGroup();
-            ev->m_fAnimBlend = g_8a1f5c;
+            ev->m_fAnimBlend = 16.0f;
             ev->m_nAnimID = (int)c->field_25 + 0xdb;
             if (c->Func_4b3510())
                 ev->m_bFallDown = 1;
             goto L_c28d;
         }
         if (tk18 && tk18->field_10 == 5) {
-            ev->m_fAnimBlend = g_8a1f5c;
+            ev->m_fAnimBlend = 16.0f;
             ev->m_nAnimGroup = gMeleeCombos[0].animGroup;
             ev->m_nAnimID = 0xdc;
             goto L_c28d;
@@ -2212,14 +2202,14 @@ L_bdcd:
             intel = p->m_playerData;
             if (gTimeMs <= intel->m_nHitAnimDelayTimer || p->m_pedState == 0x32)
                 goto L_c087;
-            intel->m_nHitAnimDelayTimer = (unsigned)(__int64)(gTimeMs + g_8a3050);
+            intel->m_nHitAnimDelayTimer = (unsigned)(__int64)(gTimeMs + 2500.0);
         }
         iVar6 = t;
         if (iVar6 < 0x16 || iVar6 > 0x2f) {
             ev->m_nAnimID = cc + 0x20;
             if (cc == 0) {
                 fVal = ev->response.field_4 + ev->response.field_0;
-                if (g_8a1f7c < fVal) {
+                if (20.0f < fVal) {
                     ev->m_nAnimID = 0x25;
                     goto L_c28d;
                 }
@@ -2235,8 +2225,8 @@ L_bdcd:
             if (iVar9 == 5) {
                 ev->m_nAnimID = cc == 2 ? 0xab : (cc == 1 ? 0xad : 0xac);
                 while (ev->m_nAnimID == iVar6) {
-                    float r = (float)((rand() & 0xffff) * g_8a1cf8);
-                    ev->m_nAnimID = 0xab - (int)(r * g_8a53c0);
+                    float r = (float)((rand() & 0xffff) * 0.000030517578125);
+                    ev->m_nAnimID = 0xab - (int)(r * -3.0);
                 }
             } else if (iVar9 == 6) {
                 ev->m_nAnimID = cc == 2 ? 0xae : (cc == 3 ? 0xb0 : 0xaf);
@@ -2262,14 +2252,14 @@ L_bdcd:
             }
         }
     } else {
-        ev->m_fAnimBlend = g_8a251c;
+        ev->m_fAnimBlend = 8.0f;
         ev->m_nAnimGroup = 0;
         ev->m_nAnimID = cc + 0x1c;
         if (!p->IsPlayer())
             goto L_c28d;
         intel = p->m_playerData;
         if (gTimeMs > intel->m_nHitAnimDelayTimer && p->m_pedState != 0x32) {
-            double k = (t == 0x1f) ? g_8a3050 : g_8a53c8;
+            double k = (t == 0x1f) ? 2500.0 : 1500.0;
             intel->m_nHitAnimDelayTimer = (unsigned)(__int64)(gTimeMs + k);
             goto L_c28d;
         }
@@ -2319,11 +2309,11 @@ bool CEventDeadPed::AffectsPed(void* ped) {
     float d[3] = {dp[0] - pp[0], dp[1] - pp[1], dp[2] - pp[2]};
     float dist2 = d[2] * d[2] + d[1] * d[1] + d[0] * d[0];
     if (!(dead->field_474 & 0x100))
-        return dist2 < (float)g_8a4060;
+        return dist2 < (float)400.0;
     // dead's flagged case: the ped's entity must face the dead one, then the distance band
     float dot = DotProduct(((CPed*)ped)->m_matrix->up, *(CVector*)d);
-    if (dot >= g_8a1d68 && g_8a3258 >= dist2)
-        return dist2 < (float)g_8a4060;
+    if (dot >= 0.0f && 64.0f >= dist2)
+        return dist2 < (float)400.0;
     return false;
 }
 
@@ -2381,7 +2371,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
     if (0.0f <= bm->at.z)
         h = bh;
     else
-        h = LimitAngle((float)(bh + g_8a1fa8));
+        h = LimitAngle((float)(bh + 3.1415927410125732));
     p->m_fAimingRotation = h;
     p->m_fCurrentRotation = p->m_fAimingRotation;
     if (p->m_matrix)
@@ -2392,7 +2382,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
     if (((CVehicle*)bike)->m_nVehicleType == 9 && !field_35_b0) {
         CMatrixLink* pm = p->m_matrix;
         CMatrixLink* bm2 = bike->m_matrix;
-        float k = (float)((1.0f - fabsf(bm2->up.y * pm->up.y + bm2->up.x * pm->up.x + bm2->up.z * pm->up.z)) * g_8a1f60);
+        float k = (float)((1.0f - fabsf(bm2->up.y * pm->up.y + bm2->up.x * pm->up.x + bm2->up.z * pm->up.z)) * 0.800000011920929);
         CVector off;
         off.x = pm->up.x * k;
         off.y = pm->up.y * k;
@@ -2417,14 +2407,14 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
     if (!CallVt34_4bc(p) &&
         IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)p), true, false, false, true, false, false, false)) {
         if (field_36 == '1') {
-            p->m_matrix->pos.z = (float)(p->m_matrix->pos.z + g_8a1dd0);
+            p->m_matrix->pos.z = (float)(p->m_matrix->pos.z + 0.5);
             if (CallVt34_4bc(p) ||
                 !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)p), true, false, false, true, false, false, false))
                 ped->SetPosnV(&cur);
         }
         goto done;
     }
-    p->m_matrix->pos.z = (float)(p->m_matrix->pos.z + g_8a23c8);
+    p->m_matrix->pos.z = (float)(p->m_matrix->pos.z + 0.6000000238418579);
     if (CallVt34_4bc(p) ||
         !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)p), true, false, false, true, false, false, false)) {
         CMatrixLink* pm = p->m_matrix;
@@ -2437,7 +2427,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
             p->m_placement.y = cur.y;
             p->m_placement.z = cur.z;
         }
-        p->m_matrix->pos.z = (float)(p->m_matrix->pos.z - g_8a23c8);
+        p->m_matrix->pos.z = (float)(p->m_matrix->pos.z - 0.6000000238418579);
         if (CallVt34_4bc(p) ||
             !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc((CEntity*)p), true, false, false, true, false, false, false)) {
             result = ped->PlaceClearOfVehicle((int)(signed char)field_37, (CVehicle*)bike, b);
@@ -4457,7 +4447,7 @@ bool CEventVehicleOnFire::AffectsPed(void* p) {
     d.y = pb->y - pa->y;
     d.z = pb->z - pa->z;
     float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
-    if (d2 > g_8a2228)
+    if (d2 > 100.0)
         return false;
     return true;
 }
@@ -4485,7 +4475,7 @@ bool CEventEditableResponse::Func_4bd090(CPed* p) {
     if (!GetSourceEntity())
         return false;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    if (Func_4ba280(0, pos) < g_8a1ff0)
+    if (Func_4ba280(0, pos) < 70.0f)
         return false;
     return true;
 }
@@ -4504,7 +4494,7 @@ bool CEventSeenPanickedPed::AffectsPed(void* p) {
     CVector* b = m2 ? &m2->pos : ped->m_placement.GetPos();
     float dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
     float d2 = dz * dz + dy * dy + dx * dx;
-    return d2 < g_8a2228;
+    return d2 < 100.0;
 }
 
 // 0x4bd1e0

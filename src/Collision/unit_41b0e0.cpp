@@ -47,7 +47,8 @@
 #include "PathFind.h"
 #include "UnidentifiedObjects.h"
 #include "ControllerCameraDrafts.h"
-extern float gFarClip, gNearClip;                                                  // 0xccef28, 0xccef2c: y range of the view
+extern float gFarClip; // 0xccef28 : y range of the view
+extern float gNearClip; // 0xccef2c : y range of the view
 void Func_853dfa(int); // 0x853dfa
 
 // Unit 0x41b0e0-0x422040 (split from unit_40418d.cpp; start: low, objmap's 0x41b0f0 moved down to
@@ -676,9 +677,6 @@ static void StopCar_41e(CVehicle* v) {
 
 // ---- drafts for 0x41cf20, 0x41d350, 0x41d4b0 (SEH frames and temp-object ctors not reproduced) ----
 void* Func_639c00(unsigned int size); // 0x639c00 operator new
-extern float gDat_8a1d44_41b;         // 0x8a1d44 (type and value not known yet)
-extern float gDat_8a1f34_41b;         // 0x8a1f34
-extern float gDat_8a1f38_41b;         // 0x8a1f38
 int RandomRange(int lo, int hi);      // 0x407320
 
 // 0x41cf20
@@ -702,9 +700,9 @@ void Func_41cf20_41b(CVehicle* v, bool flag) {
                 out.ProcessPed(driver);
                 CVector offset;
                 offset.x = 0.0f;
-                offset.y = gDat_8a1d44_41b;
-                offset.z = gDat_8a1f38_41b;
-                driver->Func_6040f0((CEntity*)v, offset, 0, gDat_8a1f34_41b, 0x16);
+                offset.y = 3.0f;
+                offset.z = 2.0f;
+                driver->Func_6040f0((CEntity*)v, offset, 0, 6.2831855f, 0x16);
                 driver->m_nPedFlags |= 0x200000;
                 CTask* kill = new CTaskComplexKillPedFromBoat((CPed*)FindPlayerPed(-1));
                 (&driver->m_intelligence->m_TaskMgr)->SetTask(kill, 3, 0);
@@ -724,9 +722,9 @@ void Func_41cf20_41b(CVehicle* v, bool flag) {
             if (((w ? w->m_pWanted : 0)->m_WantedLevel) > 1) {
                 CPed* pass = veh->SetupPassenger(0, -1, 0, 0);
                 if (WantedLevel_41e() > 2) {
-                    if (RandomFloat(0.0f, 1.0f) < g_8a1f3c)
+                    if (RandomFloat(0.0f, 1.0f) < 0.25f)
                         driver->SetPendingWeapon(0x19, 1000);
-                    else if (RandomFloat(0.0f, 1.0f) < g_8a1f3c)
+                    else if (RandomFloat(0.0f, 1.0f) < 0.25f)
                         pass->SetPendingWeapon(0x19, 1000);
                 }
                 (driver->m_intelligence)->ClearTasks(true, true);
@@ -948,11 +946,6 @@ float Func_41df00(CEntity* veh, CVector* target, int style, int setCruise) {
     return sqrtf(x * x + y * y);
 }
 
-extern float g_8a1f78;  // 0x8a1f78
-extern float g_8a1f7c;  // 0x8a1f7c
-extern float g_8a1f80;  // 0x8a1f80
-extern float g_8a1bc4;  // 0x8a1bc4
-extern double g_8a1d48; // 0x8a1d48
 
 // 0x41e040
 // Target-point update (kept while both axes stay within 0x8a1f70, for mission 0x0c/0x0d), else a new
@@ -961,7 +954,7 @@ float Func_41e040(CEntity* veh, CVector* target, int style, int a3) {
     CEntity* v = veh;
     CVehicle* cv = (CVehicle*)v;
     if (cv->m_autoPilot.m_nCarMission == 0x0c || cv->m_autoPilot.m_nCarMission == 0x0d) {
-        if (fabsf(target->x - cv->m_autoPilot.m_vecDestinationCoors.x) > (float)g_8a1f70 || fabsf(target->y - cv->m_autoPilot.m_vecDestinationCoors.y) > (float)g_8a1f70) {
+        if (fabsf(target->x - cv->m_autoPilot.m_vecDestinationCoors.x) > (float)2.0 || fabsf(target->y - cv->m_autoPilot.m_vecDestinationCoors.y) > (float)2.0) {
             cv->m_autoPilot.m_vecDestinationCoors.x = target->x;
             cv->m_autoPilot.m_vecDestinationCoors.y = target->y;
             cv->m_autoPilot.m_vecDestinationCoors.z = target->z;
@@ -988,7 +981,7 @@ float Func_41e180(CEntity* veh, CVector* target, int style, int a3) {
     CEntity* v = veh;
     CVehicle* cv = (CVehicle*)v;
     if (cv->m_autoPilot.m_nCarMission == 0x21 || cv->m_autoPilot.m_nCarMission == 0x09) {
-        if (fabsf(target->x - cv->m_autoPilot.m_vecDestinationCoors.x) > (float)g_8a1f70 || fabsf(target->y - cv->m_autoPilot.m_vecDestinationCoors.y) > (float)g_8a1f70) {
+        if (fabsf(target->x - cv->m_autoPilot.m_vecDestinationCoors.x) > (float)2.0 || fabsf(target->y - cv->m_autoPilot.m_vecDestinationCoors.y) > (float)2.0) {
             cv->m_autoPilot.m_vecDestinationCoors.x = target->x;
             cv->m_autoPilot.m_vecDestinationCoors.y = target->y;
             cv->m_autoPilot.m_vecDestinationCoors.z = target->z;
@@ -1036,20 +1029,20 @@ void Func_41e360_41e(CVehicle* v) {
         float dx = p->x - q->x, dy = p->y - q->y, dz = p->z - q->z;
         float d = sqrtf(dz * dz + dx * dx + dy * dy);
         if (FindPlayerVehicle(-1, false) == 0) {
-            if (d < g_8a1f7c) {
+            if (d < 20.0f) {
                 cv->m_autoPilot.m_nCruiseSpeed = 5;
                 goto tail;
             }
-            if (d < g_8a1bc4) {
+            if (d < 40.0f) {
                 cv->m_autoPilot.m_nCruiseSpeed = 0x12;
                 goto tail;
             }
         } else {
-            if (d < g_8a1f80) {
+            if (d < 10.0f) {
                 cv->m_autoPilot.m_nCruiseSpeed = 0x1b;
                 goto tail;
             }
-            if (d < g_8a1f7c) {
+            if (d < 20.0f) {
                 cv->m_autoPilot.m_nCruiseSpeed = 0x1e;
                 goto tail;
             }
@@ -1061,20 +1054,20 @@ void Func_41e360_41e(CVehicle* v) {
         float dx = p->x - q->x, dy = p->y - q->y, dz = p->z - q->z;
         float d = sqrtf(dz * dz + dx * dx + dy * dy);
         if (FindPlayerVehicle(-1, false) == 0) {
-            if (d < g_8a1f7c) {
+            if (d < 20.0f) {
                 cv->m_autoPilot.m_nCruiseSpeed = 5;
                 goto tail;
             }
-            if (d < g_8a1bc4) {
+            if (d < 40.0f) {
                 cv->m_autoPilot.m_nCruiseSpeed = 0xd;
                 goto tail;
             }
         } else {
-            if (d < g_8a1f80) {
+            if (d < 10.0f) {
                 cv->m_autoPilot.m_nCruiseSpeed = 0xf;
                 goto tail;
             }
-            if (d < g_8a1f7c) {
+            if (d < 20.0f) {
                 cv->m_autoPilot.m_nCruiseSpeed = 0x16;
                 goto tail;
             }
@@ -1085,11 +1078,11 @@ tail:
     if (FindPlayerVehicle(-1, false) == 0) {
         float* sp = &(FindPlayerPed(-1))->m_moveSpeed[0];
         float speed = sqrtf(sp[0] * sp[0] + sp[1] * sp[1] + sp[2] * sp[2]);
-        if (speed < g_8a1f78) {
+        if (speed < 0.07f) {
             CVector* p = Pos_41e((CEntity*)v);
             q = FindPlayerCoors_560ce0(&tmp, -1);
             float dx = q->x - p->x, dy = q->y - p->y, dz = q->z - p->z;
-            if (sqrtf(dz * dz + dx * dx + dy * dy) < (float)g_8a1d48) {
+            if (sqrtf(dz * dz + dx * dx + dy * dy) < (float)30.0) {
                 unsigned char b = (unsigned char)cv->m_autoPilot.m_nCruiseSpeed;
                 if (b > 9)
                     b = 10;
@@ -1099,9 +1092,6 @@ tail:
     }
 }
 
-extern double gDbl_8a1f60;      // 0x8a1f60
-extern double gDbl_8a1f88;      // 0x8a1f88
-extern double gDbl_8a1f98;      // 0x8a1f98
 
 // 0x41e650
 // Scans the vehicle pool for cars close to v that are beside or behind it on its path (only while v moves)
@@ -1109,7 +1099,7 @@ extern double gDbl_8a1f98;      // 0x8a1f98
 void Func_41e650(CVehicle* veh) {
     CVehicle* v = veh;
     float speed = sqrtf(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] + veh->m_moveSpeed[1] * veh->m_moveSpeed[1]);
-    if (speed < (float)g_8a1d10) return;
+    if (speed < (float)0.10000000149011612) return;
     float dirX = veh->m_moveSpeed[0] / speed;
     float dirY = veh->m_moveSpeed[1] / speed;
     unsigned now = gTimeMs;
@@ -1130,20 +1120,20 @@ void Func_41e650(CVehicle* veh) {
         CVector* op = Pos_41e((CEntity*)o);
         float dz = vp->z - op->z;
         if (dz < 0.0f) dz = -dz;
-        if (dz >= (float)g_8a1f28) continue;
+        if (dz >= (float)5.0) continue;
         float dx = op->x - vp->x;
         float dy = op->y - vp->y;
         float dist = sqrtf(dx * dx + dy * dy);
-        if (!(dist < speed * (float)gDbl_8a1f98 + (float)g_8a1bc8)) continue;
+        if (!(dist < speed * (float)45.0 + (float)40.0)) continue;
         float oSpeed = sqrtf(o->m_moveSpeed[0] * o->m_moveSpeed[0] + o->m_moveSpeed[1] * o->m_moveSpeed[1]);
-        if (!((float)g_8a1e28 < oSpeed)) continue;
+        if (!((float)0.05000000074505806 < oSpeed)) continue;
 
         float along = (dirY * dy + dirX * dx) / dist;
         float ovx = o->m_moveSpeed[0], ovy = o->m_moveSpeed[1];
         char act = o->m_autoPilot.m_nTempAction;
         // ahead of v's motion: the other car is moving toward v
-        bool closing = dx * ovx + ovy * dy < (float)g_8a1dd8;
-        if (along <= (float)gDbl_8a1f60) {
+        bool closing = dx * ovx + ovy * dy < (float)0.0;
+        if (along <= (float)0.800000011920929) {
             if (closing && act != 1 && act != 0x18) {
                 o->m_autoPilot.m_nTempAction = 1;
                 o->m_autoPilot.m_nTempActionTime = now + 2000;
@@ -1151,9 +1141,9 @@ void Func_41e650(CVehicle* veh) {
         } else {
             CMatrix* om = o->m_matrix;
             float fwd = om->up.x * dirX + om->up.y * dirY;
-            if (fwd > g_8a1f90 || fwd < (float)gDbl_8a1f88) {
+            if (fwd > 0.7f || fwd < (float)-0.8999999761581421) {
                 if (act != 0x14 && act != 0x15) {
-                    if (dx * dirY - dy * dirX <= (float)g_8a1dd8)
+                    if (dx * dirY - dy * dirX <= (float)0.0)
                         act = 0x15;
                     else
                         act = 0x14;
@@ -1927,8 +1917,6 @@ void FreeSharedCollision() {
         gCutColModels[i].RemoveCollisionVolumes();
 }
 
-extern double gDraft_8a1d38; // 0x8a1d38
-extern float gDraft_8a1f30;  // 0x8a1f30
 extern float gDraft_c0fd50;  // 0xc0fd50
 
 // Field offsets follow the original object layout.
@@ -2013,9 +2001,9 @@ long double Func_41ce10(CVehicle* param_1) {
 long double Func_41ce30(CVehicle* param_1) {
     CVehicle* cv = (CVehicle*)(intptr_t)(intptr_t)param_1;
     if ((cv->m_vehicleFlagBytes[0] & 1) != 0) {
-        return (long double)gDraft_8a1f30;
+        return (long double)50.0f;
     }
-    return (long double)((float)cv->m_autoPilot.m_nStraightLineDistance + (float)g_8a1f28);
+    return (long double)((float)cv->m_autoPilot.m_nStraightLineDistance + (float)5.0);
 }
 
 // 0x41d8f0
@@ -2059,7 +2047,7 @@ CPathNode* CPathFind::GetPathNode(CNodeAddress address) {
 
 // 0x421d50
 long double Func_421d50() {
-    return (long double)(gDraft_c0fd50 / (float)gDraft_8a1d38);
+    return (long double)(gDraft_c0fd50 / (float)50.0);
 }
 
 // 0x421f70
@@ -2355,12 +2343,6 @@ void Func_41d800(CVehicle* cv, CVehicle* ref, float f) {
     cv->m_autoPilot.m_ucCarFollowDist = (unsigned char)(int)f;
 }
 
-extern float gFlt_8a1f58;  // 0x8a1f58
-extern float gFlt_8a1f5c;  // 0x8a1f5c
-extern double gDbl_8a1d30; // 0x8a1d30
-extern double gDbl_8a1e08; // 0x8a1e08
-extern double gDbl_8a1f48; // 0x8a1f48
-extern double gDbl_8a1f40; // 0x8a1f40
 // 0x41d940
 // picks a value by the player's wanted mode (FindPlayerWanted(-1) +0x2c): 0 = RandomFloat(12, 16), 1 and 2 = 25
 // and 34, 3..6 = the vehicle's (+0x384) float at +0x88 times a constant. Every float case is truncated to int
@@ -2368,19 +2350,19 @@ extern double gDbl_8a1f40; // 0x8a1f40
 int Func_41d940(CVehicle* veh) {
     switch ((FindPlayerWanted(-1))->m_WantedLevel) {
         case 0:
-            return (int)RandomFloat(gFlt_8a1f58, gFlt_8a1f5c);
+            return (int)RandomFloat(12.0f, 16.0f);
         case 1:
             return 0x19;
         case 2:
             return 0x22;
         case 3:
-            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * gDbl_8a1d30 * gDbl_8a1e08);
+            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * 60.0 * 0.8999999761581421);
         case 4:
-            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * gDbl_8a1d30 * g_8a1f50);
+            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * 60.0 * 1.2000000476837158);
         case 5:
-            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * gDbl_8a1d30 * gDbl_8a1f48);
+            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * 60.0 * 1.25);
         case 6:
-            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * gDbl_8a1d30 * gDbl_8a1f40);
+            return (int)((double)veh->m_pHandling->m_transmissionData.m_MaxFlatVelocity * 60.0 * 1.2999999523162842);
         default:
             return 0;
     }

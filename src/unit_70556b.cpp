@@ -26,7 +26,6 @@ void CTrainNode::SetDistanceFromStart(float a0) { dist = (int)(a0 * 3.0); }
 // 0x7056c0
 float CTrainNode::GetDistanceFromStart() { return dist / 3.0; }
 
-extern double gDraft_8a1ed8; // 0x8a1ed8
 
 // 0x705640
 void CTrainNode::Func_705640(float* param_2) {

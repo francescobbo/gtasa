@@ -16,7 +16,6 @@
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
 
-extern float gTypedDraft_8a2478;  // 0x8a2478
 
 // 0x703f50
 void CTrailer::ResetSuspension() {
@@ -36,8 +35,8 @@ bool CTrailer::GetTowHitchPos(CVector* out, bool flag, CVehicle* other) {
     if (out->x == 0.0f && out->y == 0.0f && out->z == 0.0f) {
         if (flag == 0) return false;
         out->x = 0.0f;
-        out->y = info->m_pColModel->m_vecMax.y + g_8a1dc0; // colmodel +0x10 (gta-reversed m_vecMax.y)
-        out->z = g_8a1dd0 - this->m_fFrontHeightAboveRoad;
+        out->y = info->m_pColModel->m_vecMax.y + 1.0; // colmodel +0x10 (gta-reversed m_vecMax.y)
+        out->z = 0.5 - this->m_fFrontHeightAboveRoad;
     }
     CVector* r = MultiplyMatrixWithVector(&tmp, (CMatrix*)m_matrix, out);
     out->x = r->x;
@@ -66,8 +65,6 @@ bool CTrailer::BreakTowLink() {
     return true;
 }
 
-extern double gTypedDraft_8a3158; // 0x8a3158
-extern double gTypedDraft_8a8d20; // 0x8a8d20
 extern float gTypedDraft_94b4f0;  // 0x94b4f0
 extern float gTypedDraft_c0fd50;  // 0xc0fd50
 
@@ -84,13 +81,13 @@ void CTrailer::ProcessControl() {
     if ((param_1->m_flags >> 6 & 1) != 0) {
         return;
     }
-    if ((float)gTypedDraft_8a8d20 == this->field_9ec) {
+    if ((float)-1000.0 == this->field_9ec) {
         return;
     }
     if (this->m_pTowingVehicle != 0) {
         if (0.0 < this->field_9ec) {
-            fVar1 = this->field_9ec - gTypedDraft_c0fd50 * (float)g_8a2300;
-            if ((float)g_8a1dd8 <= fVar1) {
+            fVar1 = this->field_9ec - gTypedDraft_c0fd50 * (float)0.0020000000949949026;
+            if ((float)0.0 <= fVar1) {
                 this->field_9ec = fVar1;
             } else {
                 this->field_9ec = 0.0f;
@@ -100,12 +97,12 @@ void CTrailer::ProcessControl() {
         if (this->m_pTowingVehicle != 0) goto LAB_00703ef1;
     }
     if (this->field_9ec < 1.0) {
-        if (this->field_9ec <= (float)g_8a1d10) {
+        if (this->field_9ec <= (float)0.10000000149011612) {
             this->m_restFrames = 0;
-            this->field_9ec = fVar1 * (float)gTypedDraft_8a3158 + this->field_9ec;
+            this->field_9ec = fVar1 * (float)0.0005000000237487257 + this->field_9ec;
         } else {
-            fVar1 = gTypedDraft_c0fd50 * (float)g_8a2300 + this->field_9ec;
-            if (fVar1 <= (float)g_8a1dc0) {
+            fVar1 = gTypedDraft_c0fd50 * (float)0.0020000000949949026 + this->field_9ec;
+            if (fVar1 <= (float)1.0) {
                 this->m_restFrames = 0;
                 this->field_9ec = fVar1;
             } else {
@@ -131,8 +128,6 @@ LAB_00703ef1:
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a8d20;       // 0x8a8d20
-extern float gBranchDraft_8a2564;        // 0x8a2564
 extern float gBranchDraft_c0fd50;        // 0xc0fd50
 
 // the trailer's destructor body is inlined into its deleting destructor (the vehicle destructor 0x6d40e0 runs, then the free)
@@ -154,13 +149,13 @@ bool CTrailer::Vfunc66(int* param_2) {
     bVar3 = CAutomobile::Vfunc66(param_2);
     bVar4 = param_1->m_typeStatus >> 3;
     if ((bVar4 == 4) &&
-        ((g_8a1e20 < this->field_9ec ||
-          (gBranchDraft_8a8d20 == (double)this->field_9ec)))) {
+        ((0.5f < this->field_9ec ||
+          (-1000.0 == (double)this->field_9ec)))) {
         ScanForTowLink();
         return bVar3;
     }
     if ((bVar4 == 10) && (this->m_pTowingVehicle != 0)) {
-        if ((double)this->field_9ec != gBranchDraft_8a8d20) {
+        if ((double)this->field_9ec != -1000.0) {
             this->m_brakePedal = this->m_pTowingVehicle->m_brakePedal;
             return bVar3;
         }
@@ -168,12 +163,12 @@ bool CTrailer::Vfunc66(int* param_2) {
         fVar1 = (float)fVar5;
         fVar5 = (long double)(gta_missing_at(0x70476b, "unwritten call in bulk reconstruction"), (double)0);
         fVar2 = (float)fVar5;
-        if (fVar2 + (float)g_8a1fa8 < fVar1) {
-            this->m_steerAngle = (fVar1 - (float)g_8a1fb0) - fVar2;
+        if (fVar2 + (float)3.1415927410125732 < fVar1) {
+            this->m_steerAngle = (fVar1 - (float)6.2831854820251465) - fVar2;
             return bVar3;
         }
-        if (fVar1 < fVar2 - (float)g_8a1fa8) {
-            fVar1 = fVar1 + (float)g_8a1fb0;
+        if (fVar1 < fVar2 - (float)3.1415927410125732) {
+            fVar1 = fVar1 + (float)6.2831854820251465;
         }
         this->m_steerAngle = fVar1 - fVar2;
         return bVar3;
@@ -306,7 +301,7 @@ bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
         ((CVehicle*)other)->UpdateTractorLink(1, 0);
     } else {
         // the original stores 0.0 here when the sentinel compare says "above -1000.0"
-        if ((double)this->field_9ec > gTypedDraft_8a8d20) this->field_9ec = 0.0f;
+        if ((double)this->field_9ec > -1000.0) this->field_9ec = 0.0f;
         float local_c;
         if (other->m_matrix != 0) {
             local_c = __CIatan2();
@@ -344,7 +339,7 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
     field_9ec = 1.0f;
     field_9f0 = 1.0f;
     this->m_nVehicleSubType = 11;
-    if (m_modelIndex == 0x25e || m_modelIndex == 0x25f) field_9ec = gTypedDraft_8a2478;
+    if (m_modelIndex == 0x25e || m_modelIndex == 0x25f) field_9ec = -1000.0f;
     SetupSuspensionLines();
     m_typeStatus = (m_typeStatus & 7) | 0x20;
 }
@@ -354,7 +349,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
 
 // 0x705160
 int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
-    if (this->field_9ec == (float)gTypedDraft_8a8d20) {
+    if (this->field_9ec == (float)-1000.0) {
         return ((CAutomobile*)this)->CAutomobile::ProcessEntityCollision(other, param3);
     }
     if ((m_typeStatus & 0xf8) != 0x10) {
@@ -500,7 +495,7 @@ void CTrailer::ScanForTowLink() {
     cVar2 = GetTowHitchPos(&a, false, this);
     if (cVar2 == 0) return;
 
-    FindObjectsInRange_57dc80(&a, g_8a1f80, true, local_8, 0x10, local_70, false, true, false, false, false);
+    FindObjectsInRange_57dc80(&a, 10.0f, true, local_8, 0x10, local_70, false, true, false, false, false);
     sVar3 = 0;
     if (0 < local_8[0]) {
         do {
@@ -536,7 +531,7 @@ void CTrailer::SetupSuspensionLines() {
     float fVar1, fVar3, fVar4;
     float local_20;
 
-    if (gTypedDraft_8a8d20 == this->field_9ec) {
+    if (-1000.0 == this->field_9ec) {
         CAutomobile::SetupSuspensionLines();
         return;
     }
@@ -553,7 +548,7 @@ void CTrailer::SetupSuspensionLines() {
         lines[i].start = wheel;
         double span = (double)(mp->m_fSuspensionLowerLimit - mp->m_fSuspensionUpperLimit);
         float t = info->Func_6ce0b0(true);
-        wheel.z = (float)(span - (double)t * g_8a1dd0 + (double)wheel.z);
+        wheel.z = (float)(span - (double)t * 0.5 + (double)wheel.z);
         lines[i].end = wheel;
         this->m_aSuspensionSpringLength[i] = mp->m_fSuspensionUpperLimit - mp->m_fSuspensionLowerLimit;
         this->m_aSuspensionLineLength[i] = lines[i].start.z - lines[i].end.z;
@@ -589,7 +584,7 @@ void CTrailer::SetupSuspensionLines() {
     lines[4].start = corner;
     corner.z = col->m_vecMin.z;
     lines[4].end = corner;
-    corner.x = (float)(corner.x * g_8a1df8);
+    corner.x = (float)(corner.x * -1.0);
     corner.z = col->m_vecMax.z;
     lines[5].start = corner;
     corner.z = col->m_vecMin.z;
@@ -598,12 +593,12 @@ void CTrailer::SetupSuspensionLines() {
     float fz = lines[0].start.z;
     float ay = lines[4].start.y;
     fVar3 = (ay < 0 ? -ay : ay) /
-            ((lines[1].start.y + lines[0].start.y < 0 ? -(lines[1].start.y + lines[0].start.y) : (lines[1].start.y + lines[0].start.y)) * (float)g_8a1dd0 +
+            ((lines[1].start.y + lines[0].start.y < 0 ? -(lines[1].start.y + lines[0].start.y) : (lines[1].start.y + lines[0].start.y)) * (float)0.5 +
              (ay < 0 ? -ay : ay));
     fVar4 = (this->m_aSuspensionSpringLength[0] *
-                 (1.0f - fVar3 / (this->m_pHandling->m_fSuspensionForceLevel * (float)g_8a1de8)) -
+                 (1.0f - fVar3 / (this->m_pHandling->m_fSuspensionForceLevel * (float)4.0)) -
              fz) +
-            info->m_fWheelSizeFront * (float)g_8a1dd0; // gta-reversed m_fWheelSizeFront (+0x40)
+            info->m_fWheelSizeFront * (float)0.5; // gta-reversed m_fWheelSizeFront (+0x40)
     this->m_fFrontHeightAboveRoad = fVar4;
     this->m_fRearHeightAboveRoad = fVar4;
     fVar1 = lines[4].start.z;
@@ -613,7 +608,7 @@ void CTrailer::SetupSuspensionLines() {
 
     for (int i = 0; i < 4; i++) {
         float t2 = info->Func_6ce0b0(true);
-        this->m_wheelPosition[i] = (float)(t2 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad);
+        this->m_wheelPosition[i] = (float)(t2 * (float)0.5 - this->m_fFrontHeightAboveRoad);
     }
 }
 
@@ -621,6 +616,6 @@ void CTrailer::SetupSuspensionLines() {
 // Partial reconstruction: the entry call and the early-exit test are written; the body is unread and stops at gta_missing_at.
 void CTrailer::Vfunc70() {
     ((CAutomobile*)this)->CAutomobile::Vfunc70();
-    if (gTypedDraft_8a8d20 == this->field_9ec) return;
+    if (-1000.0 == this->field_9ec) return;
     gta_missing_at(0x704829, "unwritten 0x704800 body");
 }
