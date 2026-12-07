@@ -223,6 +223,7 @@ void bindFramebuffer(uint32 fbo);
 uint32 bindTexture(uint32 texid);
 
 void flushCache(void);
+void invalidateGlState(void);	// GTA port: GL state was changed outside librw
 
 #endif
 

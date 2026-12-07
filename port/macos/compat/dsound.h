@@ -65,7 +65,10 @@ typedef struct _DSBUFFERDESC {
 typedef const DSBUFFERDESC* LPCDSBUFFERDESC;
 typedef struct _DSEFFECTDESC { DWORD dwSize, dwFlags; GUID guidDSFXClass; DWORD_PTR dwReserved1, dwReserved2; } DSEFFECTDESC, *LPDSEFFECTDESC;
 typedef struct _DSFXParamEq { float fCenter, fBandwidth, fGain; } DSFXParamEq, *LPDSFXParamEq;
+#ifndef D3DVECTOR_DEFINED  // the SDK's guard: d3d9.h and dsound.h both declare it
+#define D3DVECTOR_DEFINED
 typedef struct _D3DVECTOR { float x, y, z; } D3DVECTOR;
+#endif
 typedef float D3DVALUE;
 
 struct IDirectSoundBuffer : public IUnknown {
