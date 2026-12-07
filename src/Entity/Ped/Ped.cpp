@@ -1731,12 +1731,12 @@ extern char gFlag_c0fd7d;                                                       
 extern float gTimeStep;                                                              // 0xc0fd50
 extern int gRtShadowIntensity;                                                       // 0xc0f6e8 (the original tests its low word)
 extern float gRtShadowRange2;                                                        // 0xcdb32c
-extern float gTc_c0d068[];                                                           // 0xc0d068
-extern float gTc_c0d0a8[];                                                           // 0xc0d0a8
-extern float gTc_c0d0e8[];                                                           // 0xc0d0e8
-extern float gTc_c0d128[];                                                           // 0xc0d128
-extern float gTc_c0d168[];                                                           // 0xc0d168
-extern float gTc[];                                                                  // 0xc0d1a8
+extern float gTc_c0d068[16];                                                           // 0xc0d068
+extern float gTc_c0d0a8[16];                                                           // 0xc0d0a8
+extern float gTc_c0d0e8[16];                                                           // 0xc0d0e8
+extern float gTc_c0d128[16];                                                           // 0xc0d128
+extern float gTc_c0d168[16];                                                           // 0xc0d168
+extern float gTc[16];                                                                  // 0xc0d1a8
 float gF_9441a0_6029 = 0.2f; // 0x9441a0
 float gF_9441a4_6029 = 0.1f; // 0x9441a4
 float gF_9441a8_6029 = 0.2f; // 0x9441a8

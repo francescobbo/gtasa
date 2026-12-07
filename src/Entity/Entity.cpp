@@ -32,6 +32,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
+float gWindTable_93f738[35] = {0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f, 0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f, 0.0f, -0.1f, -0.17f, -0.12f, 0.0003125f, 0.02f, 27.777779f}; // 0x93f738
 unsigned short g_93fda0 = 65535; // 0x93fda0
 unsigned short g_93fda4 = 65535; // 0x93fda4
 unsigned short g_93fda8 = 65535; // 0x93fda8
@@ -909,8 +910,8 @@ bool CEntity::IsPointInBoundSphere(CVector* p, float r) {
 
 // is the bounding sphere visible to the camera (0xbfc448), with its first matrix (0xbfce94) or,
 // while 0xbfcdb8 is set, the second (0xbfcedc)?
-extern char gCamMat[];     // 0xbfce94
-extern char gCamMatrix2[]; // 0xbfcedc
+extern char gCamMat[72];     // 0xbfce94
+extern char gCamMatrix2[192]; // 0xbfcedc
 extern char g_bfcdb8;      // 0xbfcdb8
 // 0x544140
 bool CEntity::IsOnScreen() {

@@ -123,12 +123,12 @@ void CCutsceneObject::ProcessControl() {
 
 void* GetFirstAtomic(void* clump);         // 0x761690
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
-extern float gTc_c0d0a8[];                                                           // 0xc0d0a8
-extern float gTc_c0d068[];                                                           // 0xc0d068
-extern float gTc[];                                                                  // 0xc0d1a8
-extern float gTc_c0d168[];                                                           // 0xc0d168
-extern float gTc_c0d128[];                                                           // 0xc0d128
-extern float gTc_c0d0e8[];                                                           // 0xc0d0e8
+extern float gTc_c0d0a8[16];                                                           // 0xc0d0a8
+extern float gTc_c0d068[16];                                                           // 0xc0d068
+extern float gTc[16];                                                                  // 0xc0d1a8
+extern float gTc_c0d168[16];                                                           // 0xc0d168
+extern float gTc_c0d128[16];                                                           // 0xc0d128
+extern float gTc_c0d0e8[16];                                                           // 0xc0d0e8
 void Func_5fb660(RwObject* clump);                                                       // 0x5fb660
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)

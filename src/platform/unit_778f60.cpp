@@ -198,7 +198,7 @@ void SetMousePosition(CVector2D* v) {
     gp_ca3dc0->field_10 = (float)y;
 }
 
-extern char gField_94db78[]; // 0x94db78: passed to 0x8279b0 by 0x637b20
+extern char gField_94db78[16]; // 0x94db78 keep extern: holds addresses in the original, so the declared type is wrong (passed to 0x8279b0 by 0x637b20)
 void Func_82e480();          // 0x82e480
 
 // 0x779510

@@ -301,7 +301,7 @@ void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
 }
 
 RwFrame* GetFrameById(void* clump, int id);               // 0x4cf420
-extern int gComponentIds_917760[];                     // 0x917760 frame ids by component
+int gComponentIds_917760[7] = {5, 7, 2, 4, 0x39a3d70a, 0x3ca3d70a, 0x41de38e4}; // 0x917760 frame ids by component
 // the position of component i's frame: its modelling translation, or (vehicle class 4 unless
 // local) the full transform up the frame hierarchy
 // 0x4d2040
@@ -850,7 +850,7 @@ template void ObjectPool<CVehicleStructure>::SetFreeAt(int i, bool v);
 // 0x4d30a0 target: ?SetIdAt@?$ObjectPool@UCVehicleStructure@@@@QAEXHE@Z
 template void ObjectPool<CVehicleStructure>::SetIdAt(int i, unsigned char id);
 
-extern void* gVehicleFrameIds_917730[];                                              // 0x917730: frame id tables by vehicle type
+extern void* gVehicleFrameIds_917730[12];                                              // 0x917730: frame id tables by vehicle type
 int Func_4d31a0(int a0, int a1);                                                     // 0x4d31a0
 void* FindFrameByNameCB(void* frame, void* data);                                    // 0x4cf350
 void* FindFrameByIdCB(void* frame, void* data);                                      // 0x4cf3b0
@@ -1043,7 +1043,7 @@ void CVehicleModelInfo::SetEnvMapCoeff(float light) {
     }
 }
 
-extern void* gVehicleFrameIds_917730[]; // 0x917730: frame id tables by vehicle type
+extern void* gVehicleFrameIds_917730[12]; // 0x917730: frame id tables by vehicle type
 bool GeneratePlateText(char* s, int len);                                  // 0x7322a0
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x732e60
 // vehicle SetClump: a vehicle structure, the clump, frame ids by type, pipelines, the component

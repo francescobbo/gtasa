@@ -61,9 +61,9 @@ unsigned short gModel_93ff60 = 65535; // 0x93ff60
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
-extern int g_c0bef0[];               // 0xc0bef0
-extern int gIntStats[];              // 0xc0c048
-extern float g_c0c5a8[];             // 0xc0c5a8
+extern int g_c0bef0[100];               // 0xc0bef0
+int gIntStats[3]; // 0xc0c048
+extern float g_c0c5a8[0x52];             // 0xc0c5a8
 extern unsigned short gClockSeconds; // 0xbfd4c4
 extern unsigned char gClockMinutes;  // 0xbfd4c6
 extern unsigned char gClockHours;    // 0xbfd4c7
@@ -466,9 +466,9 @@ bool CCutsceneObject::SetupLighting() {
 
 bool AddToRenderList(CEntity* e, float a); // 0x768c10
 void* GetSector(int x, int y);             // 0x407410 (two lists)
-extern CEntity* gListA[];                  // 0xc07b40
+CEntity* gListA[1008]; // 0xc07b40
 int gNumListA; // 0xc0779c
-extern CEntity* gListB[];                  // 0xc08b00
+CEntity* gListB[1000]; // 0xc08b00
 int gNumListB; // 0xc077a0
 // 0x569450
 float Func_569450(const float* from, const float* to) {
@@ -524,13 +524,13 @@ void Func_742740();             // 0x742740
 
 // ---- lod parents (pairs at 0xd19c40 up to 0xc0778c) and the render passes (slice3 round 3)
 extern char gLodPairs[];  // 0xd19c40
-extern CEntity* gListA[];        // 0xc07b40
+extern CEntity* gListA[1008];        // 0xc07b40
 extern int gNumListA;            // 0xc0779c
-extern CEntity* gListB[];        // 0xc08b00
+extern CEntity* gListB[1000];        // 0xc08b00
 extern int gNumListB;            // 0xc077a0
-extern CEntity* gListC_c07a40[]; // 0xc07a40
+CEntity* gListC_c07a40[64]; // 0xc07a40
 int gNumListC_c07794; // 0xc07794
-extern CEntity* gListD[];        // 0xc077c0
+CEntity* gListD[160]; // 0xc077c0
 int gNumLodList; // 0xc07798
 AlphaObjectNode* gRenderListA_d14128; // 0xd14128 (head; sentinel 0xd1412c)
 AlphaObjectNode gRenderListAEnd_d1412c; // 0xd1412c
@@ -787,7 +787,7 @@ extern char g_bfc060; // 0xbfc060
 extern char gReplayMode; // 0xabaa48
 char g_bfc46a; // 0xbfc46a
 extern char g_bfc4a1; // 0xbfc4a1
-extern CEntity* gListD[];                           // 0xc077c0 (up to 0x95)
+extern CEntity* gListD[160];                           // 0xc077c0 (up to 0x95)
 extern int gNumLodList;                      // 0xc07798
 extern char gIplLoadingDisabled; // 0x95c796
 extern char g_c07783; // 0xc07783
@@ -1295,7 +1295,7 @@ extern int gNumListA; // 0xc0779c
 extern int gNumListB; // 0xc077a0
 extern float gCamHeading;                                           // 0xc077a8 (the camera heading)
 extern char gLodPairs[]; // 0xd19c40
-extern char gArr_d1bc28[]; // 0xd1bc28
+char gArr_d1bc28[8192]; // 0xd1bc28
 static inline CVector* CamPos_56b8() {
     CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
@@ -1522,10 +1522,10 @@ void CChain::Func_56c180() {
 }
 
 // sets up (or, for a known id, resets to pos) the chain id; returns 0 when all 8 are in use
-extern char gCamMat[]; // 0xbfce94
-extern char gCamMatrix2[]; // 0xbfcedc
+extern char gCamMat[72]; // 0xbfce94
+char gCamMatrix2[192]; // 0xbfcedc
 char g_bfcdb8; // 0xbfcdb8 (the second matrix is used)
-extern unsigned short gLineIndices[];                      // 0x940160
+extern unsigned short gLineIndices[70];                      // 0x940160
 void Func_7612a0();                                               // 0x7612a0
 // debug outlines of the 8 records near the camera (32 points as a line list; type 6 also a line to
 // a fixed point)
@@ -2247,7 +2247,7 @@ void LoadStatMessages_56ffc0() {
     gNumStatMessages_c0c6f8 = n;
     FileClose(f);
 }
-extern float gStatReactions_c0c138[]; // 0xc0c138
+float gStatReactions_c0c138[1]; // 0xc0c138
 // DATA\AR_STATS.DAT: "<stat> <name> <value>" per-stat reaction values
 // 0x570120
 void LoadStatReactions_570120() {
@@ -2265,8 +2265,8 @@ void LoadStatReactions_570120() {
     FileClose(f);
 }
 
-extern float gStats_c0c5a8_570[]; // 0xc0c5a8
-extern int gIntStats[];           // 0xc0c048 (int stats from 0x52 on, indexed by stat id)
+extern float gStats_c0c5a8_570[0x52]; // 0xc0c5a8
+extern int gIntStats[3];           // 0xc0c048 (int stats from 0x52 on, indexed by stat id)
 // float stat 64 banded: < 10: 0, < 60: 2, < 160: 3, < 330: 4, < 540: 5, < 800: 6, else 7
 // 0x5701b0
 int Func_5701b0() {
@@ -4125,13 +4125,13 @@ extern CAudioEngine AudioEngine;                                                
 
 CEntity** gEntityOut_c09aa4; // 0xc09aa4
 extern float gTimeStep;               // 0xc0fd50
-extern char gCamMat[];           // 0xbfce94
+extern char gCamMat[72];           // 0xbfce94
 extern char g_bfcdb8;                   // 0xbfcdb8
-extern char gCamMatrix2[];           // 0xbfcedc
-extern unsigned short gLineIndices[]; // 0x940160
-extern char gStatNameBuf[];           // 0xbfe9b0
-extern char gStatValBuf_bfe850[];            // 0xbfe850
-extern int gIntStats_c0c080[];               // 0xc0c080
+extern char gCamMatrix2[192];           // 0xbfcedc
+extern unsigned short gLineIndices[70]; // 0x940160
+char gStatNameBuf[356]; // 0xbfe9b0
+char gStatValBuf_bfe850[352]; // 0xbfe850
+extern int gIntStats_c0c080[14];               // 0xc0c080
 extern int gPlayerMoney[];            // 0xc10188
 extern unsigned char gPlayerIndex;       // 0xc100bc
 extern char gCheated;                 // 0x9e0cb4
@@ -4148,7 +4148,7 @@ float gStat_c0c240; // 0xc0c240
 float gStat_c0c248; // 0xc0c248
 float gStat_c0c5ac; // 0xc0c5ac
 int gStat_c0c2ec; // 0xc0c2ec
-extern char gGxtBuf2[];               // 0xca7a20
+char gGxtBuf2[552]; // 0xca7a20
 short gCurrStatId; // 0xc0c6f4
 extern CStatLineEntry gStatCat0_940200[]; // 0x940200
 extern CStatLineEntry gStatCat1_940298[]; // 0x940298
@@ -4172,7 +4172,7 @@ float gStat_c0c418; // 0xc0c418
 extern unsigned int gGangKills_c0c0d4[];     // 0xc0c0d4
 int gStat; // 0xc0c108
 extern int gGangTopIdx_9e20ac[];             // 0x9e20ac
-extern int gGangTopVal_9e20a0[];             // 0x9e20a0
+int gGangTopVal_9e20a0[3]; // 0x9e20a0
 extern float g_9e263c;                  // 0x9e263c
 float g_c0c1b0_568d; // 0xc0c1b0
 float g_c0c1c4_568d; // 0xc0c1c4

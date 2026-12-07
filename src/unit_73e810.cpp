@@ -38,7 +38,7 @@ void CreateSkinTxd() {
 }
 
 extern int gSkinTxdSlot; // 0xcd9f78
-extern char gStatNameBuf[];                                                                // 0xbfe9b0
+extern char gStatNameBuf[356];                                                                // 0xbfe9b0
 // the skin texture from the player dictionary, else skins\<name>.bmp (or the default player.bmp for
 // "$$\"\"" / an empty name) read and added to the player dictionary
 // 0x73e840

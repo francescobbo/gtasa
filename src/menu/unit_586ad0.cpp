@@ -63,6 +63,9 @@
 #include "Vehicle.h"
 #include "Wanted.h"
 #include "MenuPanel.h"
+char gBigMsg0_c35e68[128]; // 0xc35e68
+char gBigMsg3_c35fe8[128]; // 0xc35fe8
+char gGxtBuf[552]; // 0xca7c48
 CMouseControllerState gMouseCur; // 0xc007b8
 CMouseControllerState gMouseOld; // 0xc007cc
 CHudColours gHudColours; // 0xc3633c
@@ -91,7 +94,7 @@ char g_c36068_595[0x80]; // 0xc36068
 char gArr_c36168[0x190]; // 0xc36168
 const char* gField_c362fc; // 0xc362fc
 unsigned char g_cb92d3; // 0xcb92d3
-extern char gMsg[]; // 0x9e3aa4
+extern char gMsg[8]; // 0x9e3aa4
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -126,7 +129,7 @@ char g_cb92d2; // 0xcb92d2
 float g_940130 = 1.2f; // 0x940130
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
-extern int gSaveSlots_ca3c50[]; // 0xca3c50
+int gSaveSlots_ca3c50[1]; // 0xca3c50
 #define gTime2 gTime2
 extern CAudioEngine AudioEngine;           // 0x93c998
 unsigned char gPlayerIndex; // 0xc100bc current player index
@@ -797,7 +800,7 @@ short GetNumberLines_738050(float x, float y, const char* s);                   
 void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 char gCdMessageOverride_949982; // 0x949982
-extern char gCdMessage_94998c[];                                                              // 0x94998c
+char gCdMessage_94998c[2660]; // 0x94998c
 
 // 0x587c90
 void CMenuMgr::Func_587c90(const char* key, int value) {
@@ -1501,7 +1504,7 @@ int FileClose(FILE* f);                             // 0x548970
 char g_c35478; // 0xc35478
 char g_c35479; // 0xc35479
 char g_c3547a; // 0xc3547a
-extern char gStatNameBuf[];                             // 0xbfe9b0
+extern char gStatNameBuf[356];                             // 0xbfe9b0
 // page 13 load / 14 delete / 18 save: the action runs on the frame after the page shows
 // 0x58c9c0
 void CMenuMgr::Func_58c9c0() {
@@ -1601,8 +1604,8 @@ void HudColoursInit_89b1a0() {
     for (int i = 0; i < 15; i++)
         gHudColours.m_colours[i] = c[i];
 }
-extern char gGxtBuf2[];               // 0xca7a20
-extern char gStatNameBuf[];               // 0xbfe9b0
+extern char gGxtBuf2[552];               // 0xca7a20
+extern char gStatNameBuf[356];               // 0xbfe9b0
 extern char g_cb92d2;                 // 0xcb92d2
 extern float g_bfc05c;                // 0xbfc05c
 #define SW gScreenW
@@ -3209,7 +3212,7 @@ bool CMenuMgr::Func_592560() {
     return this->field_e8 || this->field_ec;
 }
 
-extern const int gFootBindingLabels_8b0318[];    // 0x8b0318
+extern const int gFootBindingLabels_8b0318[28];    // 0x8b0318
 extern const int gVehicleBindingLabels_8b0388[]; // 0x8b0388
 unsigned gControlsBlinkTime_c3549c; // 0xc3549c
 bool gControlsBlink_c35498; // 0xc35498
@@ -3868,7 +3871,7 @@ void SetHelpMessage_595090(const char* s) {
     gArr_c36168[i] = 0;
 }
 
-extern char g_c35a68_595[];       // 0xc35a68 (parallel to 0xc35de8)
+char g_c35a68_595[640]; // 0xc35a68 (parallel to 0xc35de8)
 char g_c35ce8_595[0x80]; // 0xc35ce8
 extern float g_c354c8;            // 0xc354c8
 extern short g_c36304;            // 0xc36304
@@ -3942,7 +3945,7 @@ void Func_595410(int player, int x, int y) {
 
 #define WSLOT_595(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
 struct CWeaponInfo;
-extern char gStatNameBuf[];                               // 0xbfe9b0
+extern char gStatNameBuf[356];                               // 0xbfe9b0
 // the ammo count under the weapon icon: "total-clip" for weapons with a clip of 2-999 (tenths for the
 // flamethrower), else the total; shown below 9999 unless a frenzy (0x43fa60) is on, not for melee, thrown or
 // single-shot weapons
@@ -4426,7 +4429,7 @@ extern float gHelpYOff;                    // 0x9409ec
 extern float gTimeStep;                    // 0xc0fd50
 extern char g_bd6f3d;                      // 0xbd6f3d
 extern char g_c33983;                      // 0xc33983
-extern char gStatNameBuf[];                    // 0xbfe9b0
+extern char gStatNameBuf[356];                    // 0xbfe9b0
 void Func_736da0(float a);                 // 0x736da0
 float Func_56f540(unsigned short stat);   // 0x56f540
 void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
@@ -4707,7 +4710,7 @@ void Func_598790() {
 extern float gTimeStep;                // 0xc0fd50
 float g_c354f0_598; // 0xc354f0 (slide position)
 float g_c354d4_598; // 0xc354d4 (alpha)
-extern char gBigMsg2[];                // 0xc35f68 (text slot 2)
+char gBigMsg2[128]; // 0xc35f68 (text slot 2)
 // the slot 0 text (0xc35de8) at the screen centre (10 of 448 above the middle; 25 lower with a slot 2 / 4
 // text, 15 higher when it takes several lines): placed on its first frame, then it slides / fades in,
 // holds 120 frames and fades out
@@ -4807,8 +4810,8 @@ void Func_599020() {
 }
 
 extern char g_abb8f6;                  // 0xabb8f6 (which pass draws the style 3 text)
-extern char gBigMsg2[];                // 0xc35f68
-extern char gBigMsg5_c360e8[];         // 0xc360e8
+extern char gBigMsg2[128];                // 0xc35f68
+char gBigMsg5_c360e8[128]; // 0xc360e8
 static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     Font_736e90(0, 0);
     FontSetBackground(0);
@@ -5751,7 +5754,7 @@ void Func_59cc50() {
 }
 
 // one loading screen frame
-extern char g_c36378[]; // 0xc36378
+char g_c36378[16]; // 0xc36378
 // 0x59cae0
 void Func_59cae0(const char* text) { strcpy(g_c36378, text); }
 
@@ -6109,7 +6112,7 @@ CSprite2d gFistSprite[6]; // 0xc3630c
 CSprite2d gLoadingSprites[7]; // 0xc36454
 
 // ---- bulk pass (agent 5): the rest of the unit, address order ----
-extern char gStatNameBuf[]; // 0xbfe9b0 scratch string buffer
+extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
 short g_c0076c; // 0xc0076c (pad state, see 0x591590)
 short g_c004fc; // 0xc004fc
 short g_c0078a; // 0xc0078a
@@ -7179,7 +7182,7 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
     }
 }
 
-extern char gStatsC[];                     // 0xc0bc28 the last mission's text key ("" at the start)
+extern char gStatsC[8];                     // 0xc0bc28 the last mission's text key ("" at the start)
 extern short gCurrStatId;                      // 0xc0c6f4 (the value is a percentage when set)
 int Func_570ae0();                          // 0x570ae0 the criminal rating
 void Func_735cb0(char* out, int n);         // 0x735cb0 a number into a GXT string
@@ -7451,7 +7454,7 @@ void CMenuMgr::Func_5885a0() {
 
 int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
 extern float gStatLevel_c0c0dc[];                                                                                                          // 0xc0c0dc per stat
-extern float gStatStep_c0c054[];                                                                                                           // 0xc0c054 per stat
+float gStatStep_c0c054[11]; // 0xc0c054 per stat
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)

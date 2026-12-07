@@ -54,9 +54,9 @@
 #include "WanderAvoidanceState.h"
 #include "ColModel.h"
 
-extern const char g_8a39c4[]; // 0x8a39c4
-extern char gVtbl_8a399c[];   // 0x8a399c CTaskSimpleScratchHead vtable
-extern CPathNode* gPathNodes[]; // 0x9e7294 path nodes per area (0x1c each)
+extern const char g_8a39c4[16]; // 0x8a39c4
+extern char gVtbl_8a399c[40];   // 0x8a399c CTaskSimpleScratchHead vtable
+extern CPathNode* gPathNodes[64]; // 0x9e7294 path nodes per area (0x1c each)
 
 // 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z
 
@@ -128,7 +128,7 @@ void CTaskComplexWander::SetPathNodesFrom(CTaskComplexWander* other) {
 }
 
 // ---- FollowNodeRoute internals
-extern CPathNode* gPathNodes[];                                        // 0x9e7294 the nodes of each area (0x1c each)
+extern CPathNode* gPathNodes[64];                                        // 0x9e7294 the nodes of each area (0x1c each)
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 static inline CPathNode* NodeOf_699(int addr) {
     return gPathNodes[addr & 0xffff] + ((unsigned)addr >> 16);

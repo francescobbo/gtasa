@@ -31,18 +31,18 @@
 #include "Pad.h"
 #include "ControllerCameraDrafts.h"
 
-extern void* g_8a2ab4[];                             // 0x8a2ab4
+extern void* g_8a2ab4[17];                             // 0x8a2ab4
 float g_914680 = 1.0f; // 0x914680
 float g_914684 = 1.0f; // 0x914684
 float g_914688 = 3.0f; // 0x914688
-extern CEntryExit* gEntryExitStack_9e2200[];         // 0x9e2200 (the entry/exit stack, defined in unit_5ead60.cpp)
+extern CEntryExit* gEntryExitStack_9e2200[4];         // 0x9e2200 (the entry/exit stack, defined in unit_5ead60.cpp)
 extern char g_9e2210;                                // 0x9e2210
 char g_9e2211; // 0x9e2211
 int g_9e2298; // 0x9e2298
 CEntryExit* g_9e229c; // 0x9e229c (the owner's type: unit_440b90.cpp)
 int g_9e22a4; // 0x9e22a4
 extern CEntryExit* gEntryExitActive;                               // 0x9e22ac
-extern char g_9e22c0[];                              // 0x9e22c0
+char g_9e22c0[8]; // 0x9e22c0
 float g_9e22c8; // 0x9e22c8
 float g_9e22cc; // 0x9e22cc
 float g_9e22d0; // 0x9e22d0
@@ -56,8 +56,8 @@ unsigned char g_9e22f3; // 0x9e22f3
 CEntryExit* g_9e22f8; // 0x9e22f8
 unsigned int g_9e22fc; // 0x9e22fc
 extern char g_c07783;                                // 0xc07783
-extern float g_ca6da4[];                             // 0xca6da4
-extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c
+float g_ca6da4[7]; // 0xca6da4
+extern void* g_CTaskSimpleUninterruptable_vftable[18]; // 0x8b7e6c
 extern void* g_8a2af8[];                             // 0x8a2af8
 extern CText gText;           // 0x949960
 

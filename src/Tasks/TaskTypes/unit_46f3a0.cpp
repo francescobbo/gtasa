@@ -109,7 +109,7 @@ int g_abc2a0; // 0xabc2a0
 int g_abc2a4; // 0xabc2a4
 int g_abc2a8; // 0xabc2a8
 int g_abc2ac; // 0xabc2ac
-extern int g_b11b60[]; // 0xb11b60
+extern int g_b11b60[300]; // 0xb11b60
 char g_94bd45 = 1; // 0x94bd45
 
 
@@ -766,7 +766,7 @@ int FindIplSlot(const char* name);           // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
 int GetPedTypeBit(int a0); // 0x6251d0
 void Func_4a1190();                         // 0x4a1190
-extern char gString[];           // 0xb12020
+extern char gString[32];           // 0xb12020
 void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
 void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded

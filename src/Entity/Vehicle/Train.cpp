@@ -87,7 +87,7 @@ float CTrain::GetDooorAngleOpenRatioU32(int a0) {
 }
 
 int FileLoad(const char* name, char* buf, int size, const char* mode); // 0x548830
-extern char gStatNameBuf[];                                                // 0xbfe9b0
+extern char gStatNameBuf[356];                                                // 0xbfe9b0
 extern CVector gTrainStations_94b940[6];                               // 0x94b940 (filled from tracks.dat)
 // reads a track file ("processed" header optional, node count, then "x y z station" lines) once,
 // then sets every node's distance along the track and the track length

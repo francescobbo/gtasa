@@ -40,7 +40,7 @@ void Func_440ac0(CVector2D* p0, CVector2D* p1, CVector2D* p2) {
 
 // 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro
 extern unsigned char gPlayerIndex;          // 0xc100bc
-extern char gStatNameBuf[];                     // 0xbfe9b0
+extern char gStatNameBuf[356];                     // 0xbfe9b0
 extern CText gText;                                          // 0x949960
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void Font_736e80(int a);                                     // 0x736e80
@@ -389,7 +389,7 @@ LAB_0044019f:
     return;
 }
 
-extern int gStatsB[];                                               // 0xc0c0b8
+extern int gStatsB[32];                                               // 0xc0c0b8
 extern int gStat;                                                 // 0xc0c108
 void DecrementStat(int stat, float value);                       // 0x570810
 void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370

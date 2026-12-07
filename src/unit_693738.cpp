@@ -28,7 +28,7 @@ void CTaskComplexWander::ComputeTargetPos(CPed* ped, CVector* out, int* node) {
     out->z = out->z + 1.0;
 }
 
-extern CPathNode* gPathNodes[]; // 0x9e7294
+extern CPathNode* gPathNodes[64]; // 0x9e7294
 
 
 // 0x6937d0

@@ -469,8 +469,8 @@ void CPedIntelligence::SetPedDecisionMakerType(int a0) {
     }
 }
 
-extern const char* gPedDecisionFiles_945728[];   // 0x945728
-extern const char* gGroupDecisionFiles_94573c[]; // 0x94573c
+extern const char* gPedDecisionFiles_945728[5];   // 0x945728
+extern const char* gGroupDecisionFiles_94573c[1]; // 0x94573c
 
 // 0x61cb80
 void Func_61cb80(int index, char* out) { sprintf(out, gPedDecisionFiles_945728[index]); }
@@ -2446,7 +2446,7 @@ bool Func_620010(CPed* param_1, CPed* param_2) {
 
 float g_94575c = 2.5f; // 0x94575c
 extern float g_8a3e6c;                                        // 0x8a3e6c
-extern char g_cc60f8[];                                       // 0xcc60f8
+char g_cc60f8[2272]; // 0xcc60f8
 void* EventNew(unsigned int size);                   // 0x4bd3d0
 
 // 0x61c5c0

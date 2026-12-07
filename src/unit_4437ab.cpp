@@ -28,8 +28,8 @@ char g_9e2212; // 0x9e2212
 extern char g_bfcdb8;                                        // 0xbfcdb8
 extern CVector gCamFront_bfcdcc;                             // 0xbfcdcc (camera front vector)
 float gCamFrontY; // 0xbfcdd0 (its y)
-extern char gCamMat[]; // 0xbfce94
-extern char gCamMatrix2[]; // 0xbfcedc
+extern char gCamMat[72]; // 0xbfce94
+extern char gCamMatrix2[192]; // 0xbfcedc
 int CGameLogic_IsCoopGameGoingOn();                                           // 0x444000
 bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
 void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,

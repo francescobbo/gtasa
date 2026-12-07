@@ -143,7 +143,7 @@ RpLight* gExtraLights[6]; // 0xd13c48
 class CAnimGroupSlotWrapper;
 void Func_5e31d0(int);          // 0x5e31d0
 void Func_5e3190(int);          // 0x5e3190
-extern short gGroupCounts[];    // 0xc9c018
+extern short gGroupCounts[60];    // 0xc9c018
 extern short gPedGroupCounts[]; // 0xc9bfd0
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
@@ -561,45 +561,45 @@ void LoadHudTextures() {
 // data allocation 0x41a600 on the col models at 0x9e0... ). Transcribed literally (stack temporaries
 // as CVector a, b; the gD_ globals are CColData views of the fields the code uses: field_6, m_pSpheres,
 // m_pLines; gD_9e0b4c's m_pSpheres is the same dword as gColModel_9e0b50.m_vecMin.y), behaviour, not matched.
-extern char gO_9e0594[];        // 0x9e0594
+char gO_9e0594[16]; // 0x9e0594
 unsigned char gB_9e05a4; // 0x9e05a4
 extern char gO_9e05c8[];        // 0x9e05c8
 unsigned char gB_9e05d8; // 0x9e05d8
-extern char gO_9e05f8[];        // 0x9e05f8
+char gO_9e05f8[16]; // 0x9e05f8
 unsigned char gB_9e0608; // 0x9e0608
-extern char gO_9e0628[];        // 0x9e0628
+char gO_9e0628[16]; // 0x9e0628
 unsigned char gB_9e0638; // 0x9e0638
-extern char gO_9e0658[];        // 0x9e0658
+char gO_9e0658[16]; // 0x9e0658
 unsigned char gB_9e0668; // 0x9e0668
-extern char gO_9e0688[];        // 0x9e0688
+char gO_9e0688[16]; // 0x9e0688
 unsigned char gB_9e0698; // 0x9e0698
-extern char gO_9e0988[];        // 0x9e0988
+char gO_9e0988[16]; // 0x9e0988
 unsigned char gB_9e0998; // 0x9e0998
 extern CColData gD_9e099c; // 0x9e099c keep extern: the class has a constructor, its initializer is not written yet
-extern char gO_9e09b8[];        // 0x9e09b8
+char gO_9e09b8[16]; // 0x9e09b8
 unsigned char gB_9e09c8; // 0x9e09c8
-extern char gO_9e09e8[];        // 0x9e09e8
+char gO_9e09e8[16]; // 0x9e09e8
 unsigned char gB_9e09f8; // 0x9e09f8
 extern CColData gD_9e09fc; // 0x9e09fc keep extern: the class has a constructor, its initializer is not written yet
-extern char gO_9e0a18[];        // 0x9e0a18
+char gO_9e0a18[16]; // 0x9e0a18
 unsigned char gB_9e0a28; // 0x9e0a28
 extern CColData gD_9e0a2c; // 0x9e0a2c keep extern: the class has a constructor, its initializer is not written yet
-extern char gO_9e0a48[];        // 0x9e0a48
+char gO_9e0a48[16]; // 0x9e0a48
 unsigned char gB_9e0a58; // 0x9e0a58
 extern CColData gD_9e0a5c; // 0x9e0a5c keep extern: the class has a constructor, its initializer is not written yet
-extern char gO_9e0a78[];        // 0x9e0a78
+char gO_9e0a78[16]; // 0x9e0a78
 unsigned char gB_9e0a88; // 0x9e0a88
 extern CColData gD_9e0a8c; // 0x9e0a8c keep extern: the class has a constructor, its initializer is not written yet
-extern char gO_9e0aa8[];        // 0x9e0aa8
+char gO_9e0aa8[16]; // 0x9e0aa8
 unsigned char gB_9e0ab8; // 0x9e0ab8
 extern CColData gD_9e0abc; // 0x9e0abc keep extern: the class has a constructor, its initializer is not written yet
-extern char gO_9e0ad8[];        // 0x9e0ad8
+char gO_9e0ad8[16]; // 0x9e0ad8
 unsigned char gB_9e0ae8; // 0x9e0ae8
 extern CColData gD_9e0aec; // 0x9e0aec keep extern: the class has a constructor, its initializer is not written yet
-extern char gO_9e0b08[];        // 0x9e0b08
+char gO_9e0b08[16]; // 0x9e0b08
 unsigned char gB_9e0b18; // 0x9e0b18
 extern CColData gD_9e0b1c; // 0x9e0b1c keep extern: the class has a constructor, its initializer is not written yet
-extern char gO_9e0b38[];        // 0x9e0b38
+char gO_9e0b38[16]; // 0x9e0b38
 unsigned char gB_9e0b48; // 0x9e0b48
 extern CColData gD_9e0b4c; // 0x9e0b4c keep extern: the class has a constructor, its initializer is not written yet
 float gF_9e0b74; // 0x9e0b74
@@ -1650,7 +1650,7 @@ static void CleanLine_5da(char* l) {
     }
     l[i] = 0;
 }
-extern short gGroupCounts[];           // 0xc9c018
+extern short gGroupCounts[60];           // 0xc9c018
 // DATA\PEDGRP.DAT: up to 21 ped models per line (one group per line with any token)
 // 0x5da5e0
 void LoadPedGroups() {

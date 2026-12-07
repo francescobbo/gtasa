@@ -30,7 +30,7 @@ CIplPool* gIplPool; // 0x95bbbc
 // Unit 0x4045f0-0x4063e0 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees): IPL store
 // (slots, lod arrays, required IPLs, loading).
 // IPL file slots (0x34 bytes, from 0x405b90): bounds, name +0x10, building / dummy id ranges, flags.
-extern void** gLodArrays_95bb18[]; // 0x95bb18
+void** gLodArrays_95bb18[40]; // 0x95bb18
 int gNumLodArrays; // 0x95bb10
 
 extern CVector gIplExtraPosV_95bbc8; // 0x95bbc8

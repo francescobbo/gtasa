@@ -517,8 +517,8 @@ void* TaskNew(int size);                 // 0x639c00
 void* EventNew(int size);                // 0x4bd3d0
 extern float gTimeScale;                                      // 0xc0fd58
 extern void* gVtbl_CEventPlayerCommandToGroupAttack_8b739c[]; // 0x8b739c
-extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c
-extern char gGroupUsed_c96784[];                              // 0xc96784 (stride 0x2d4)
+extern void* g_CTaskSimpleUninterruptable_vftable[18]; // 0x8b7e6c
+char gGroupUsed_c96784[4]; // 0xc96784 (stride 0x2d4)
 // player data +0x34 flag 0x200 set / cleared; set (without 0x400) makes the player's group active
 // (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
 // behavioural (the original has an EH frame)

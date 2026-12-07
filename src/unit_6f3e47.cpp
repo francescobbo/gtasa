@@ -289,8 +289,8 @@ bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hi
                          bool o, bool d, bool a9, int* a10); // 0x5807f0
 void* VehicleNew(unsigned size);                             // 0x71d270
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
-extern CPathNode* gPathNodes[];                                          // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
-extern CAutoPilotNodeAddress* gPathLinks[];                                   // 0x9e74d4
+extern CPathNode* gPathNodes[64];                                          // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
+extern CAutoPilotNodeAddress* gPathLinks[64];                                   // 0x9e74d4
 void WorldAdd(class CEntity* e);                                               // 0x57c410
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
 CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
@@ -1799,10 +1799,10 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 float g_94a6c0 = 0.1f; // 0x94a6c0
 float g_94a6bc = 0.1f; // 0x94a6bc
 float g_94a6c8 = 0.02f; // 0x94a6c8
-extern float g_94a784[];                                                                  // 0x94a784
-extern float g_94a6f4[];                                                                  // 0x94a6f4
-extern float g_94a760[];                                                                  // 0x94a760
-extern float g_94a73c[];                                                                  // 0x94a73c
+float g_94a784[13] = {0.7f, 0.9f, 0.7f, 0.95f, 1.0f, 0.95f, 0.6f, 0.7f, 0.6f, 3.5f, 0.0003125f, 0.02f, 27.777779f}; // 0x94a784
+float g_94a6f4[18] = {0.75f, 0.9f, 0.75f, 0.95f, 1.0f, 0.95f, 0.4f, 0.7f, 0.4f, 0.9f, 0.3f, 0.9f, 1.0f, 0.5f, 1.0f, 0.95f, 0.4f, 0.95f}; // 0x94a6f4
+float g_94a760[9] = {0.65f, 0.85f, 0.65f, 0.85f, 1.1f, 0.85f, 0.65f, 0.95f, 0.65f}; // 0x94a760
+float g_94a73c[9] = {0.55f, 0.95f, 0.55f, 0.75f, 1.1f, 0.75f, 0.3f, 0.8f, 0.3f}; // 0x94a73c
 float g_94a7c0 = 2.0f; // 0x94a7c0
 float g_cac910; // 0xcac910
 float g_cac914; // 0xcac914

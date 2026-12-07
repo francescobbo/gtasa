@@ -635,9 +635,9 @@ int gNumShopPrices_b11b58; // 0xb11b58
 signed char gShopItemStats_b0ed18[0x230][4]; // 0xb0ed18 stat, value, stat, value
 
 // forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
-extern char gString[32];                       // 0xb12020: current shop name
+char gString[32]; // 0xb12020 current shop name
 int g_b12038; // 0xb12038 count of entries written to g_b11b60
-extern int g_b11b60[];                          // 0xb11b60: result list
+int g_b11b60[300]; // 0xb11b60 result list
 unsigned int gNextDraft_b12010; // 0xb12010
 extern ShopLayoutEntry g_b0ff38_ent[];            // 0xb0ff38: layout table, 0x18-byte entries (id first, value at +4)
 extern int g_b0fe98[][2];                       // 0xb0fe98: 8-byte entries (id, value)
@@ -1229,7 +1229,7 @@ char Func_4a3860() {
     return 2;
 }
 
-extern CPathNode* gPathNodes[]; // 0x9e7294
+extern CPathNode* gPathNodes[64]; // 0x9e7294
 // whether the vehicle's link at +0x3a6 has flag 4 and the one at +0x3a4 hasn't (not vehicle kinds 3/5)
 // 0x4a38e0
 char Func_4a38e0(CVehicle* v) {
@@ -1318,9 +1318,9 @@ bool IsTrafficLight(int a0) {
 
 extern CVector gCamFront_bfcdcc;                                // 0xbfcdcc
 extern float g_d0cffc;                                          // 0xd0cffc
-extern unsigned char gLightR_91526c[];                          // 0x91526c by light state (green, amber, red)
-extern unsigned char gLightG_915270[];                          // 0x915270
-extern unsigned char gLightB_b12598[];                          // 0xb12598
+unsigned char gLightR_91526c[4] = {0, 255, 255}; // 0x91526c by light state (green, amber, red)
+unsigned char gLightG_915270[16] = {255, 128, 0, 0, 10, 215, 163, 57, 10, 215, 163, 60, 228, 56, 222, 65}; // 0x915270
+unsigned char gLightB_b12598[4]; // 0xb12598
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v plus the position
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
@@ -2995,7 +2995,7 @@ float Func_4a7bd0(float arg0) {
     return AudioFloatAbs(arg0);
 }
 
-extern float g_91521c_tbl[]; // 0x91521c
+float g_91521c_tbl[7] = {1.0f, 1.0f, 1.0f, 1.2f, 0.0003125f, 0.02f, 27.777779f}; // 0x91521c
 extern int g_c3099c;         // 0xc3099c
 
 // 0x4a09a0
@@ -3069,10 +3069,10 @@ void Func_4a15d0() {
     memset(gShopItemFlags_b0eae8, 0, 0x230);
 }
 
-extern const char g_8a3df4[];                         // 0x8a3df4: data file name
+extern const char g_8a3df4[20];                         // 0x8a3df4: data file name
 extern const char g_8a3e08[];                         // 0x8a3e08: file mode
-extern const char g_8a3dec[];                         // 0x8a3dec: section name
-extern const char g_8a3de8[];                         // 0x8a3de8: strtok delimiters
+extern const char g_8a3dec[8];                         // 0x8a3dec: section name
+extern const char g_8a3de8[4];                         // 0x8a3de8: strtok delimiters
 int CompareName(const char* a, const char* b); // 0x8559f4 (0 = equal)
 void SuspendCounter();                                // 0x57a7e0
 void ResumeCounter();                                 // 0x57a810

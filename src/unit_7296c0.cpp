@@ -46,6 +46,7 @@
 #include "AEAudioGameState.h"
 #include "ScriptedEffectPairs.h"
 #include "rw_api.h"
+char g_cc6090[64]; // 0xcc6090
 float gScrPos[0x40]; // 0xcc5dd0
 int g_cc60d0; // 0xcc60d0
 char gScriptAttractors[64][0x40]; // 0xcc69d8
@@ -460,8 +461,8 @@ extern CVector gCamFront_bfcdcc;                                                
 int RandomRange(int lo, int hi);                                                               // 0x407320
 float RandomFloat(float lo, float hi);                                                         // 0x41cc40
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-extern float gBirdOffsetX_94bec4[];                                                            // 0x94bec4
-extern float gBirdOffsetY_94bedc[];                                                            // 0x94bedc
+float gBirdOffsetX_94bec4[6] = {0.0f, -1.0f, 2.0f, -3.0f, 1.0f, -2.0f}; // 0x94bec4
+float gBirdOffsetY_94bedc[6] = {0.0f, -1.0f, -2.0f, 1.0f, 1.0f, -2.0f}; // 0x94bedc
 extern float gBirdOffsetZ_94bef4[];                                                            // 0x94bef4
 bool BirdLineClear_72a(CVector* from, CVector* to, bool buildings, bool vehicles, bool peds,
                        bool objects, bool dummies, bool seeThrough, bool cameraIgnore); // 0x583820
@@ -2248,7 +2249,7 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                           reflectionDelay);
 }
 
-extern float gSunDirs[][3];                                                                         // 0xc0fc58 (sun direction per time-cycle index)
+extern float gSunDirs[16][3];                                                                         // 0xc0fc58 (sun direction per time-cycle index)
 unsigned short gSunCore_c0f6d0[3]; // 0xc0f6d0 (rgb)
 short gSunCorona_c0f6d6[3]; // 0xc0f6d6 (rgb)
 extern float gSunSize_c0f6dc;                                                                       // 0xc0f6dc

@@ -234,11 +234,11 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
 CAnimBlendAssociation* AddAnimation(void* obj, int a, int id);                    // 0x4ddc10
 float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
-extern int gSounds[];                                                  // 0xca4744 sounds by (+0x24, +0x25)
+extern int gSounds[109];                                                  // 0xca4744 sounds by (+0x24, +0x25)
 extern unsigned int gDraft_ca4964[];                                          // 0xca4964
-extern unsigned int gDraft_ca4968[];                                          // 0xca4968
-extern unsigned int gDraft_ca4978[];                                          // 0xca4978
-extern int g_946710[];                                                   // 0x946710
+unsigned int gDraft_ca4968[4]; // 0xca4968
+unsigned int gDraft_ca4978[5]; // 0xca4978
+int g_946710[3] = {300, 400, 500}; // 0x946710
 unsigned int gDraft_946714 = 400; // 0x946714
 int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
 char GenerateDamageEvent(int a, int b, unsigned int c, int d, int e, unsigned int f); // 0x76d6f0

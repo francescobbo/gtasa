@@ -246,7 +246,7 @@ bool CGarage::RightModTypeForThisGarage(CVehicle* v) {
     return false;
 }
 
-extern char gMsg[];                                                                                    // 0x9e3aa4
+char gMsg[8]; // 0x9e3aa4
 extern unsigned gMsgStart_44a6;                                                                             // 0x9e3ab0
 extern unsigned gMsgEnd_44a6;                                                                               // 0x9e3aac
 int gMsgNum1; // 0x9e3aa0
@@ -347,7 +347,7 @@ void TiltDoor_44a8e0(CPlaceable* door, float f) {
     MatrixOf_44a(door)->at.z = at.z;
 }
 
-extern char gMsg[];        // 0x9e3aa4 key
+extern char gMsg[8];        // 0x9e3aa4 key
 extern unsigned gGarageMsgStart_9e3ab0; // 0x9e3ab0
 extern unsigned gGarageMsgEnd_9e3aac;   // 0x9e3aac
 extern int gMsgNum1;                    // 0x9e3aa0
@@ -2772,8 +2772,8 @@ bool CPathFind::ArePathsLoaded(float minX, float maxX, float minY, float maxY) {
     return true;
 }
 
-extern CPathNode* gPathNodes[];            // 0x9e7294
-extern CAutoPilotNodeAddress* gPathLinks[];          // 0x9e74d4
+extern CPathNode* gPathNodes[64];            // 0x9e7294
+extern CAutoPilotNodeAddress* gPathLinks[64];          // 0x9e74d4
 extern unsigned short* gPathCarLinks[]; // 0x9e7834
 
 static bool HasTrafficLightOnPathLink_450(unsigned from, unsigned to) {
@@ -2854,7 +2854,7 @@ void CPathFind::AddInteriorLinkToExternalNode(int a0, int a1) {
 }
 
 // to unit length; (1, y) when zero
-extern char gInteriorLinks_9e6520[]; // 0x9e6520 (6 per interior id)
+char gInteriorLinks_9e6520[1]; // 0x9e6520 (6 per interior id)
 // 0x451a60
 void AddPathInteriorLink(char a, char id) {
     int i;
@@ -4662,21 +4662,21 @@ void CPhoneBoothList::Func_458560() {
 }
 
 extern float gTimeStep;            // 0xc0fd50
-extern float gD44a_9e68e0[];   // 0x9e68e0
-extern unsigned char gD44a_9e66a0[];  // 0x9e66a0
-extern float gD44a_9e67e0[];   // 0x9e67e0
-extern float gD44a_9e66e0[];   // 0x9e66e0
+float gD44a_9e68e0[64]; // 0x9e68e0
+unsigned char gD44a_9e66a0[64]; // 0x9e66a0
+float gD44a_9e67e0[64]; // 0x9e67e0
+float gD44a_9e66e0[64]; // 0x9e66e0
 extern unsigned int g_9e69e4;     // 0x9e69e4
-extern CNodeAddress* gD44a_9e75d4[];   // 0x9e75d4 per area: link records (area, node) as in gPathLinks
-extern unsigned char* gD44a_9e76f4[];  // 0x9e76f4 per area: one byte per link
-extern unsigned char* gD44a_9e7814[];  // 0x9e7814 per area: one flag byte per link
-extern CPathNode* gD44a_9e7394[];      // 0x9e7394 per area: CPathNode records
+CNodeAddress* gD44a_9e75d4[72]; // 0x9e75d4 per area: link records (area, node) as in gPathLinks
+unsigned char* gD44a_9e76f4[72]; // 0x9e76f4 per area: one byte per link
+unsigned char* gD44a_9e7814[8]; // 0x9e7814 per area: one flag byte per link
+CPathNode* gD44a_9e7394[8]; // 0x9e7394 per area: CPathNode records
 short gD44a_9e6a68; // 0x9e6a68
 unsigned short gD44a_9ef5be; // 0x9ef5be
 extern char gD44a_9e6521[];           // 0x9e6521
-extern char gStatNameBuf[];           // 0xbfe9b0
+extern char gStatNameBuf[356];           // 0xbfe9b0
 extern unsigned short gScanCode;   // 0xc100c0
-extern int gD44a_9ef628[];            // 0x9ef628
+int gD44a_9ef628[642]; // 0x9ef628
 extern unsigned int g_9ef5f4;     // 0x9ef5f4
 
 extern unsigned int _ftol2_sse();                                      // 0x853e30

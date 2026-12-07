@@ -63,7 +63,7 @@ void Func_4658a0() {
         gQueuedRoadBlocks_abb448[i].used = 0;
 }
 
-extern CPathNode* gPathNodes[];            // 0x9e7294
+extern CPathNode* gPathNodes[64];            // 0x9e7294
 extern unsigned short* gPathCarLinks[]; // 0x9e7834
 
 // 0x4658c0

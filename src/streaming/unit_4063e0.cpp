@@ -13,14 +13,14 @@
 #include "StreamChannel.h"
 extern float g_bfc538;                   // 0xbfc538
 extern short gPedGroupCounts[];          // 0xc9bfd0
-extern int g_945cc0[];                   // 0x945cc0
-extern short gGroupCounts[];             // 0xc9c018
+extern int g_945cc0[54];                   // 0x945cc0
+extern short gGroupCounts[60];             // 0xc9c018
 
 // Unit 0x4063e0-0x4071e0 (split from unit_40418d.cpp; start: high objmap boundary): file-handle table and
 // streaming reads (reader thread, channels, overlapped probe of MODELS\\GTA3.IMG); end: low objmap boundary.
 // HANDLE table indexed by (file id >> 24) (0x406980); entries are closed with CloseHandle.
 extern HANDLE g_fileHandles[]; // 0x95bc08
-extern char g_fileNames[][64]; // 0x95bc90, cleared per slot on close (name inferred: 64-byte strings)
+char g_fileNames[32][64]; // 0x95bc90 , cleared per slot on close (name inferred: 64-byte strings)
 
 // Streaming state set up by 0x406c40 (names from usage).
 DWORD g_fileFlags; // 0x95bbd8 CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)

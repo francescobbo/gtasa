@@ -156,10 +156,10 @@ CTaskAllocatorKillThreatsBasicRandomGroup::CTaskAllocatorKillThreatsBasicRandomG
 
 // 0x611ff0 target: ??_GCTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z
 
-float g_945650 = 1.2806741e-38f; // 0x945650
-float g_945658 = 1.2806775e-38f; // 0x945658
-float g_945660 = 1.2806809e-38f; // 0x945660
-extern char gPedGroupAllocator[]; // 0x94565c (allocator object, see 0x617381)
+extern float g_945650; // 0x945650 keep extern: holds addresses in the original, so the declared type is wrong
+extern float g_945658; // 0x945658 keep extern: holds addresses in the original, so the declared type is wrong
+extern float g_945660; // 0x945660 keep extern: holds addresses in the original, so the declared type is wrong
+extern char gPedGroupAllocator[4]; // 0x94565c (allocator object, see 0x617381)
 extern CPedGroupDefaultTaskAllocator g_94564c[6]; // 0x94564c (6 allocator objects, 4 bytes each; see 0x617381)
 // the group default task allocator type's value (types 0..5): the address of the entry, a float or an allocator
 // 0x612990

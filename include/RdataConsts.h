@@ -3,4 +3,4 @@
 // Type = operand size of the x87 instructions that read it (QWORD: double, DWORD: float).
 extern float gLightShapes[5][6]; // 0x94d078 (five light shapes, three 2d corners each; Glass.cpp gLightShapes)
 // .rdata operands of the vehicle code (Vehicle.cpp)
-extern const char g_8b1f44[]; // 0x8b1f44 (a string in .rdata: passed as const char*)
+extern const char g_8b1f44[8]; // 0x8b1f44 (a string in .rdata: passed as const char*)

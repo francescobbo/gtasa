@@ -174,7 +174,7 @@ int FileGetSize(FILE* f);                           // 0x548980
 int FileError(FILE* stream);                        // 0x548a00
 void* operator_new_852ef2(unsigned size);                  // 0x852ef2
 void operator_delete_arr(void* p);                  // 0x8533b5 (operator delete[])
-extern char gSaveFilePrefix[];                      // 0xca3c98: "<user files dir>\\GTASAsf"
+extern char gSaveFilePrefix[260];                      // 0xca3c98: "<user files dir>\\GTASAsf"
 
 // the save work buffer (names from behaviour)
 unsigned char* gSaveBuffer; // 0xca3c80 0xc801 bytes
@@ -186,11 +186,11 @@ unsigned gSaveBufferFill = 51200; // 0x946384 bytes in the buffer when loading
 bool gSaveFailed; // 0xca3c76
 bool gSaveLoading; // 0xca3c77
 unsigned gSaveChecksum; // 0xca2d5c
-extern char gSaveLoadPath[];       // 0xca2d60
-extern char gSaveLoadName[];       // 0xca2cf8
-extern char gSavePath[];           // 0xca3b50
-extern char gSaveLastPath[];       // 0xca2dc8
-extern char gSaveBlockTag[];       // 0x94637c "BLOCK"
+char gSaveLoadPath[104]; // 0xca2d60
+char gSaveLoadName[100]; // 0xca2cf8
+char gSavePath[256]; // 0xca3b50
+char gSaveLastPath[264]; // 0xca2dc8
+char gSaveBlockTag[8] = "BLOCK"; // 0x94637c "BLOCK"
 
 __declspec(noinline) bool Func_5ec840(bool unused);
 __declspec(noinline) int Func_5ec960(); // 0x5ec960 (called by the original, not inlined)
@@ -714,7 +714,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
     return true;
 }
 
-extern char gStatsC[];                    // 0xc0bc28 (a mission pack name, or empty)
+char gStatsC[8]; // 0xc0bc28 (a mission pack name, or empty)
 extern unsigned char g_bffbe0;                   // 0xbffbe0
 extern CText gText;                              // 0x949960
 void GxtStrcpy(const char* ascii, void* out);    // 0x735c40: ASCII to GXT
@@ -1405,7 +1405,7 @@ bool Func_5eeff0() {
 int g_9e230c; // 0x9e230c restart count
 char gByte = 1; // 0x9146a0 wasted costs money
 char gByte_9146a1 = 1; // 0x9146a1 busted costs money
-extern int g_9e2310[];     // 0x9e2310
+int g_9e2310[16]; // 0x9e2310
 extern CVector g_9e2380[]; // 0x9e2380
 
 // 0x5ef020
@@ -1486,10 +1486,10 @@ bool Func_5ef200() {
 extern unsigned short gNumListA_abac14;              // 0xabac14
 extern CVector gListAPos[];                   // 0xabacb8
 extern float gListARadius[];                     // 0xabac90
-extern int gListAValue[];                       // 0xabac68
+int gListAValue[10]; // 0xabac68
 extern CVector gListBPos[];                   // 0xabad30
 extern float gListBRadius[];                     // 0xabac40
-extern int gListBValue[];                       // 0xabac18
+int gListBValue[10]; // 0xabac18
 extern char g_ababfb; // 0xababfb
 char g_ababfa; // 0xababfa
 char g_ababf9; // 0xababf9
@@ -1645,7 +1645,7 @@ void SetStatValue(int stat, float v);             // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
 extern float gStats[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
 extern int gIntStats_c0c228[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)
-extern int gStatsB[32];                          // 0xc0c0b8 (0x80 bytes)
+int gStatsB[32]; // 0xc0c0b8 (0x80 bytes)
 extern int gRadioStats[14];                          // 0xc0c080 (0x38 bytes)
 extern int gStatsA[100];                         // 0xc0bef0 (400 bytes)
 char g_c0b42a[0x80][0x10]; // 0xc0b42a (byte 0 of each)
@@ -2367,7 +2367,7 @@ bool Func_5f1290() {
     return true;
 }
 
-extern CEntryExit* gEntryExitStack_9e2200[]; // 0x9e2200
+extern CEntryExit* gEntryExitStack_9e2200[4]; // 0x9e2200
 
 // 0x5f12e0
 bool Func_5f12e0() {

@@ -1190,7 +1190,7 @@ extern float g_d0d088, g_d0d0c8, g_d0d0fc, g_d0d100;
 extern char g_d0d0f8;
 int g_d0d078; // 0xd0d078
 extern int g_94d56c; // 0x94d56c
-extern float gWindPerType_94d510[];                // 0x94d510
+float gWindPerType_94d510[23] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f, 0.4f, 0.0f, 0.3f, 0.7f, 1.0f, 0.0f, 0.3f, 1.5f}; // 0x94d510
 float gWindTable_94d7b0[16] = {0.5f, -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f, -0.9f, -0.5f, 0.7f, 0.7f, 0.3f, 0.7f, 0.0f, -0.5f}; // 0x94d7b0
 float gWindScaleTable_94d770[16] = {1.0f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 1.0f, 1.0f, 1.0f, 0.8f, 0.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f}; // 0x94d770
 int gSandHourFrom_94d204 = 10; // 0x94d204

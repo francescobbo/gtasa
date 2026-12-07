@@ -21,7 +21,7 @@ void Func_779920(int);       // 0x779920
 void ShowMouseCursor(BOOL);  // 0x7793d0
 
 // Unit 0x636ad0-0x637310 (split from unit_627771.cpp; start: medium objmap boundary): save files.
-extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
+char gSaveFilePrefix[260]; // 0xca3c98 "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
 
 char gSaveSlotDates[8][0x46]; // 0xca2ed0
 
@@ -183,7 +183,7 @@ extern char g_ca3c74;                           // 0xca3c74
 extern char g_ca3c75;                           // 0xca3c75
 unsigned char g_c1021f; // 0xc1021f
 extern unsigned char gPlayerIndex;                  // 0xc100bc: current player index
-extern char g_c10214[];                         // 0xc10214
+char g_c10214[4]; // 0xc10214
 extern char g_9e2631;                           // 0x9e2631
 void LoadCollisionAroundCamera();                             // 0x410790
 void LoadSceneCollision(CVector* pos);                   // 0x40ff50

@@ -46,7 +46,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 void SetClumpPluginInt(void* obj, int v);                                                                     // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);      // 0x583820
-extern char gPedGroupAllocator[4];                                                                     // 0x94565c (a CPedGroupDefaultTaskAllocator object)
+extern char gPedGroupAllocator[4]; // 0x94565c keep extern: holds addresses in the original, so the declared type is wrong (a CPedGroupDefaultTaskAllocator object)
 void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
@@ -182,7 +182,7 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // response 0x5e2 (a drug deal): when o is doing task 0x390, the group's leader has +0x534 == 1
 // and o is not a player: the follower nearest o (4..10 away) gets o's "CompDoDealResp" task, o a
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
-extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
+extern const char g_str_8b74e0[16]; // 0x8b74e0 "CompDoDealResp"
 // 0x615fd0
 class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !o->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x390))
@@ -1491,8 +1491,8 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
 }
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
-extern char gCamMat[];                                                 // 0xbfce94 (area)
-extern char gCamMatrix2[];                                                 // 0xbfcedc (area)
+extern char gCamMat[72];                                                 // 0xbfce94 (area)
+extern char gCamMatrix2[192];                                                 // 0xbfcedc (area)
 extern char g_bfcdb8;                                                   // 0xbfcdb8 (flag)
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 void __fastcall SetPosn(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)

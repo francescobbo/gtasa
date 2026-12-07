@@ -849,7 +849,7 @@ char DoesPlayerControlThisZone(const unsigned char* fields) {
 }
 
 int g_9147a8 = -1; // 0x9147a8
-extern int g_9e2608_446[];      // 0x9e2608: zone indices
+int g_9e2608_446[6]; // 0x9e2608 zone indices
 
 int gTerritoryCounts_446[3]; // 0x9e25cc
 int gTerritoryFactions_446[3]; // 0x9e25d8
@@ -1302,7 +1302,7 @@ void Func_443e90() {
 bool Func_469de0();               // 0x469de0
 extern float g_9e25fc;           // 0x9e25fc
 extern char g_9e2633;            // 0x9e2633
-extern unsigned char gNextDraft_c2eff1[]; // 0xc2eff1
+unsigned char gNextDraft_c2eff1[3]; // 0xc2eff1
 
 // 0x443ef0
 void Func_443ef0(int param_1, float param_2, float param_3, float param_4) {
@@ -1458,14 +1458,14 @@ extern unsigned char gClockMinutes;    // 0xbfd4c6
 extern unsigned char gClockDayOfWeek;        // 0xbfd4c3
 extern int g_9e22a0;                          // 0x9e22a0
 extern float g_bfc52c;                        // 0xbfc52c
-extern int gPedTypeGroups[];                        // 0x945d98
-extern short gGroupCounts[];                      // 0xc9c018
+extern int gPedTypeGroups[30];                        // 0x945d98
+extern short gGroupCounts[60];                      // 0xc9c018
 int g_9e2660_d; // 0x9e2660
 unsigned char* g_9e262c; // 0x9e262c
 float g_9e2620; // 0x9e2620
-extern unsigned char gGangColR[];              // 0x944164
-extern unsigned char gGangColG[];              // 0x944170
-extern unsigned char gGangColB[];              // 0x94417c
+unsigned char gGangColR[12] = {200, 70, 255, 0, 255, 200, 240, 0, 255, 255}; // 0x944164
+unsigned char gGangColG[12] = {0, 200, 200, 0, 220, 200, 140, 200, 255, 255}; // 0x944170
+unsigned char gGangColB[12] = {200, 0, 0, 200, 190, 200, 240, 255, 255, 255}; // 0x94417c
 int g_9e25f0; // 0x9e25f0
 CVehicle* g_9e25c8_d; // 0x9e25c8 the vehicle 0x42d630 makes from a car model (SetUpCarOccupants fills its driver / passengers)
 extern CVector g_9e2648;                      // 0x9e2648

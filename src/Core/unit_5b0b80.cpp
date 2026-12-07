@@ -15,7 +15,7 @@
 #include <math.h>
 
 // Unit 0x5b0b80-0x5b3620 (split from unit_56061a.cpp; start: medium objmap boundary): CMatrix / CVector / quaternion math.
-extern int g_943410[]; // 0x943410
+extern int g_943410[48]; // 0x943410 keep extern: holds addresses in the original, so the declared type is wrong
 
 // 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
 

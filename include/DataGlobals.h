@@ -254,7 +254,7 @@ extern float gSunDirs[16][3]; // 0xc0fc58 sun direction per time-cycle index (Ti
 extern float gTimeStep; // 0xc0fd50
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned short gScanCode; // 0xc100c0
-extern int g_c10210[]; // 0xc10210 (0x190 bytes per player)
+extern int g_c10210[1]; // 0xc10210 (0x190 bytes per player)
 extern float g_c10218[]; // 0xc10218 (a float per slot, indexed like g_c10210)
 class CPtrListDouble;
 extern CPtrListDouble g_c2c5f8[]; // 0xc2c5f8 list heads, 3 per cell (0x457a40 passes cell * 3 to 0x457140)

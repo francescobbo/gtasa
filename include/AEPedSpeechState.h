@@ -5,20 +5,20 @@
 
 class CPed;
 
-extern short gGenBanks_91f908[];                  // 0x91f908
+extern short gGenBanks_91f908[212];                  // 0x91f908
 extern unsigned char gGenSfx_91fab0[][0xd1][2];   // 0x91fab0
-extern char gVoicesEmg_92a2e0[][0x14];            // 0x92a2e0
-extern short gEmgBanks_92a678[];                  // 0x92a678
+extern char gVoicesEmg_92a2e0[46][0x14];            // 0x92a2e0
+extern short gEmgBanks_92a678[76];                  // 0x92a678
 extern short gEmgSfx_92a710[][0x2e][2];           // 0x92a710
-extern char gVoicesPlayer_92bf80[][0x14];         // 0x92bf80
-extern short gPlayerBanks_92c110[];               // 0x92c110
+extern char gVoicesPlayer_92bf80[20][0x14];         // 0x92bf80
+extern short gPlayerBanks_92c110[20];               // 0x92c110
 extern short gPlayerSfx_92c138[][0x14][2];        // 0x92c138
-extern char gVoicesGang_92e3e8[][0x14];           // 0x92e3e8
-extern short gGangBanks_92e7f8[];                 // 0x92e7f8
+extern char gVoicesGang_92e3e8[52][0x14];           // 0x92e3e8
+extern short gGangBanks_92e7f8[52];                 // 0x92e7f8
 extern short gGangSfx_92e860[][0x34][2];          // 0x92e860
-extern char gVoicesGfd_934360[][0x14];            // 0x934360
+extern char gVoicesGfd_934360[18][0x14];            // 0x934360
 extern short gGfdSfx_9344c8[][0x12][2];           // 0x9344c8
-extern short gSpecialBanks_936688[];              // 0x936688
+extern short gSpecialBanks_936688[4];              // 0x936688
 extern short gSpecialSfx_936690[][3][2];          // 0x936690
 extern char gSpeechModelNames_936798[0x2d][0x14]; // 0x936798
 extern unsigned short gSpeechRows_936c38[][8];    // 0x936c38

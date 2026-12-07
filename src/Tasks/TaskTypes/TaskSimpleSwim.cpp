@@ -145,7 +145,7 @@ float Func_54c9d0(float a);                                                     
 void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)
 void __fastcall PlayAndKill(void* fx, int);                                                                               // 0x4b19f0 (ECX = fx)
 int RandomRange(int lo, int hi);                                                                                          // 0x407320 random in range
-extern float g_ca6d68[];                                                                                                  // 0xca6d68 (a 3-float vector)
+float g_ca6d68[7]; // 0xca6d68 (a 3-float vector)
 unsigned char g_ca6d84; // 0xca6d84 (bit 0: the one-time init of 0x6b7ae0 is done)
 static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 

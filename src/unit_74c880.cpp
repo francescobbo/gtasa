@@ -412,7 +412,7 @@ extern float gTimeScale;                 // 0xc0fd58
 extern unsigned char gActiveCam;         // 0xbfc4a1
 extern char gCamField_bfc66c[];          // 0xbfc66c (+ cam * 0x238)
 extern char gCamField_bfc67c[];          // 0xbfc67c (+ cam * 0x238)
-extern char gStatNameBuf[];                  // 0xbfe9b0
+extern char gStatNameBuf[356];                  // 0xbfe9b0
 void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
 void Font_736e90(unsigned char a, unsigned char b);          // 0x736e90
 void Font_736e80(unsigned char a);                           // 0x736e80
@@ -1433,7 +1433,7 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     return atomic != 0;
 }
 void DirectionArrowsDraw_74d5a0(); // 0x74d5a0
-extern char gCamMat[];      // 0xbfce94
+char gCamMat[72]; // 0xbfce94
 // renders the used 3D markers near enough (or all, or the type 4 ones) that the camera sees, frees
 // the objects of unused ones, then the direction arrows
 // 0x751780
@@ -2170,8 +2170,8 @@ void RenderMirror() {
 
 CMirrorZone* Func_7603b0(CVector p);                     // 0x7603b0 the mirror zone containing p
 extern char g_bfcdb8;                                    // 0xbfcdb8
-extern char gCamMat[];                            // 0xbfce94
-extern char gCamMatrix2[];                               // 0xbfcedc
+extern char gCamMat[72];                            // 0xbfce94
+extern char gCamMatrix2[192];                               // 0xbfcedc
 extern CVector gMirrorQuads_94d430[2][4];                // 0x94d430
 char gMirrorMatrix_ce9506; // 0xce9506
 extern int gMirrorFlags;                                 // 0xce9400

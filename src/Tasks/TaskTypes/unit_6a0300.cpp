@@ -605,7 +605,7 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t* info) {
 }
 // 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAVCTask@@PAVCPed@@@Z
 // Draft: receivers of the ctors (ecx) are taken from the asm.
-extern CPathNode* gPathNodes[];// 0x9e7294 (ThePaths +0x804): the path nodes per area (index in the low word of a node address, record size 0x1c)
+extern CPathNode* gPathNodes[64];// 0x9e7294 (ThePaths +0x804): the path nodes per area (index in the low word of a node address, record size 0x1c)
 CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
     if (m_IntInfo == 0) return 0;
     if (m_bDoInstantly == 0) {

@@ -115,7 +115,7 @@ void ClearScanCodes();                                          // 0x57c660
 CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);             // 0x5b1b70 (the inverse into out)
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 bool TestSphereBox(const float* sphere, const float* box);      // 0x4109f0
-extern char gUseCarAI[];                                         // 0x9f50c0 (indexed by the signed byte at vehicle +0x424)
+extern char gUseCarAI[16];                                         // 0x9f50c0 (indexed by the signed byte at vehicle +0x424)
 extern float gFlt;                                          // 0xc007c4
 extern float gFlt_c007c8;                                          // 0xc007c8
 extern float g_d0d058;                                          // 0xd0d058
@@ -4903,7 +4903,7 @@ extern int gNumFiretrucks;            // 0x9e0bec
 extern int gGameLogicState;            // 0x9e2358
 extern char g_c0fee4;           // 0xc0fee4
 extern unsigned int d6c_c101bc[]; // 0xc101bc (the first dword of each 400-byte player record)
-extern int g_c10210[];          // 0xc10210 (0x190 bytes per player)
+extern int g_c10210[1];          // 0xc10210 (0x190 bytes per player)
 extern float g_c10218[];        // 0xc10218 (a float per slot, as DataGlobals.h)
 float d6c_ca829c; // 0xca829c
 float d6c_ca82a0; // 0xca82a0

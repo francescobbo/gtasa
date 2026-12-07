@@ -1486,7 +1486,7 @@ char gPhotoSave_cdb240; // 0xcdb240
 char gPhotoSaveOn_c33a1c; // 0xc33a1c
 extern char g_c3396b;                      // 0xc3396b
 extern char g_ce94eb;                      // 0xce94eb
-extern char gStatNameBuf[];                    // 0xbfe9b0
+extern char gStatNameBuf[356];                    // 0xbfe9b0
 bool WheelEffectsInterior();                              // 0x7608d0
 bool PlayerNoRain();                                      // 0x7608e0
 void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
@@ -1499,7 +1499,7 @@ void RenderPedWeapons();                    // 0x7676a0
 void SetUserFilesWorkDir();                 // 0x548800
 void SetWorkDir(const char* dir);           // 0x548760
 void SaveScreenJpeg(RwCamera* cam, char* path); // 0x5ec1a0
-extern char g_8a1d6c[];                     // 0x8a1d6c
+extern char g_8a1d6c[4];                     // 0x8a1d6c
 static inline unsigned char ClampByte_pfx(float v) {
     if (!(v >= 255.0) && !(v > 0.0f))
         v = 0.0f;
@@ -2630,12 +2630,12 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* e) {
     return sh;
 }
 
-extern float gTc_c0d0a8[]; // 0xc0d0a8
-extern float gTc_c0d068[]; // 0xc0d068
-extern float gTc[]; // 0xc0d1a8
-extern float gTc_c0d168[]; // 0xc0d168
-extern float gTc_c0d128[]; // 0xc0d128
-extern float gTc_c0d0e8[]; // 0xc0d0e8
+float gTc_c0d0a8[16]; // 0xc0d0a8
+float gTc_c0d068[16]; // 0xc0d068
+float gTc[16]; // 0xc0d1a8
+float gTc_c0d168[16]; // 0xc0d168
+float gTc_c0d128[16]; // 0xc0d128
+float gTc_c0d0e8[16]; // 0xc0d0e8
 void StoreRealTimeShadow_747400(CPhysical* e, float a2, float a3, float a4, float a5, float a6, float a7); // 0x747400
 // the 16 shadows deleted, the cameras released
 // 0x746170
@@ -3222,9 +3222,9 @@ void RenderFogEffect_73f370() {
 
 bool Func_7587a0();                      // 0x7587a0
 short gPoleShadowStrength_c0f6ec; // 0xc0f6ec
-extern float gSunDirs_c0fc58[][3];       // 0xc0fc58
-extern float gTc_c0d128[];               // 0xc0d128
-extern float gTc_c0d0e8[];               // 0xc0d0e8
+extern float gSunDirs_c0fc58[16][3];       // 0xc0fc58
+extern float gTc_c0d128[16];               // 0xc0d128
+extern float gTc_c0d0e8[16];               // 0xc0d0e8
 void* gPoleShadowTex_cdb31c; // 0xcdb31c
 // a static shadow for a pole of the entity at offset (x y z) in its space, cast away from the sun
 // (name and parameters: re3 CShadows::StoreShadowForPole)
@@ -4111,7 +4111,7 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* textu
     }
 }
 
-extern float gSunDir_c0fc58[][3]; // 0xc0fc58 (time cycle)
+extern float gSunDir_c0fc58[16][3]; // 0xc0fc58 (time cycle)
 // 0x747290
 void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
     CVector pos;

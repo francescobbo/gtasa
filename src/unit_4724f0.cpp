@@ -167,7 +167,7 @@ bool IsConversationAtNode(const char* name, CPed* ped); // 0x43d630
 void Func_4a1850_lb8(const char* name); // 0x4a1850
 void Func_4a1b80(char* name);           // 0x4a1b80
 extern int g_b12038;                // 0xb12038
-extern int g_b11b60[];                  // 0xb11b60
+extern int g_b11b60[300];                  // 0xb11b60
 int Func_4a0cd0(int key);               // 0x4a0cd0
 void Func_45f2b0(CVehiclePoolSlot* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0

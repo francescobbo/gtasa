@@ -769,7 +769,7 @@ void Func_43c4e0() {
 }
 
 extern unsigned char g_c1021f;   // 0xc1021f
-extern char g_8a2618[];          // 0x8a2618 (a string)
+extern char g_8a2618[8];          // 0x8a2618 (a string)
 extern char g_8a2634[];          // 0x8a2634 (a string)
 extern char g_8a2670[];          // 0x8a2670 (a string)
 extern unsigned char g_9e0c66;   // 0x9e0c66

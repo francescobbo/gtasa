@@ -49,6 +49,7 @@
 #include "PlayerInfo.h"
 #include "CWeaponModelInfo.h"
 #include "rw_api.h"
+char gUseCarAI[16]; // 0x9f50c0
 CPickup gPickups[620]; // 0x9f02d8
 CPath gStreamingArray[475]; // 0x9f5280
 unsigned short gModel_93fe44 = 65535; // 0x93fe44
@@ -133,7 +134,7 @@ char Func_54d7c0();                             // 0x54d7c0
 char Func_54d720();                             // 0x54d720
 int CGameLogic_IsCoopGameGoingOn();                              // 0x444000
 char Func_76dd30(int a);                        // 0x76dd30
-extern unsigned short gDefaultAmmo_914878[];    // 0x914878
+unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 8, 8, 8, 4, 4, 30, 10, 10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1}; // 0x914878
 // (not for type 1) a weapon pickup of slot 3, 4 or 5 gives the ped its weapon with the stored ammo (or,
 // the first time, the default ammo) and a sound; the ammo is used up
 // 0x459000
@@ -199,7 +200,7 @@ bool CPickup::PickUpShouldBeInvisible() {
     return false;
 }
 
-extern char gStatNameBuf[];                                                                                       // 0xbfe9b0
+extern char gStatNameBuf[356];                                                                                       // 0xbfe9b0
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 void GxtStrcpy(const char* s, unsigned short* out);                                                           // 0x735c40
 void Font_736e80(int a);                                                                                      // 0x736e80
@@ -685,7 +686,7 @@ extern unsigned short gPickupModel_93fe24, gPickupModel_93fe48, gPickupModel_93f
     gPickupModel_93fe5c, gPickupModel_93fe60, gPickupModel_93fe6c, gPickupModel_93fe70, gPickupModel_93fe74,
     gPickupModel_93fe7c, gPickupModel_93fe80;
 // 0x93fe24, 0x93fe48, 0x93fe50, 0x93fe58, 0x93fe5c, 0x93fe60, 0x93fe6c, 0x93fe70, 0x93fe74, 0x93fe7c, 0x93fe80
-extern unsigned short gDefaultAmmo_914878[];                                                                // 0x914878: per weapon type
+extern unsigned short gDefaultAmmo_914878[48];                                                                // 0x914878: per weapon type
 extern unsigned char gPlayerIndex;                                                                    // 0xc100bc
 extern int g_9f505c; // 0x9f505c
 extern int g_9f5058; // 0x9f5058
@@ -1944,8 +1945,8 @@ void Func_45e6d0(int param_1) {
 // ---- Drafted unstarted functions (22) ----
 
 extern char g_bfcdb8;             // 0xbfcdb8
-extern char gCamMat[];                 // 0xbfce94
-extern char gCamMatrix2[];                 // 0xbfcedc
+extern char gCamMat[72];                 // 0xbfce94
+extern char gCamMatrix2[192];                 // 0xbfcedc
 
 void IncrementStat_572cd0(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
 float Func_56f540(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540

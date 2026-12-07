@@ -20,7 +20,7 @@ extern const GUID gEaxFxSlot0PropertySet;      // 0x8a8b04
 extern const GUID gEaxSourcePropertySet;       // 0x8a8b44
 extern char gVtblTwinLoop_8a912c[];            // 0x8a912c
 extern const GUID gShellLinkClass_8d484c;      // 0x8d484c
-extern int gMissionAudioBanks[];               // 0x91bd68
+extern int gMissionAudioBanks[290];               // 0x91bd68
 extern float gAudioHardwareInitScaleBase;      // 0x91c214
 extern int gEaxEnvironments[];                 // 0x91c258
 extern float gDirectionalMikeFrontLimit;       // 0x91c338
@@ -29,7 +29,7 @@ extern float gDirectionalMikeMaxAttenuation;   // 0x91c340
 extern float gListenerMaxForwardOffset;        // 0x91c344
 extern float gListenerMinPlayerDistance;       // 0x91c348
 extern float gListenerRearOffset;              // 0x91c34c
-extern float gAudioDistanceAttenuationTable[]; // 0x91c350
+extern float gAudioDistanceAttenuationTable[1280]; // 0x91c350
 extern tAudioZoneReverb gAudioZoneReverbTable[]; // 0x91d750
 extern float gCollisionAudioInitScaleBase;     // 0x91d97c
 extern float gCollisionUnitHeaderScaleBase;    // 0x91da0c
@@ -42,7 +42,7 @@ struct tCollisionSurfaceSound {
 typedef char tCollisionSurfaceSound_size_check[sizeof(tCollisionSurfaceSound) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 extern tCollisionSurfaceSound gCollisionSurfaceSounds[]; // 0x91da18
 extern float gCollisionUnitSecondHeaderScaleBase;        // 0x91e654
-extern unsigned short gCutsceneTracks_91e65c[];          // 0x91e65c
+extern unsigned short gCutsceneTracks_91e65c[20];          // 0x91e65c
 extern float gCollisionUnitThirdHeaderScaleBase;         // 0x91e684
 extern int g_91e6c0;                                     // 0x91e6c0
 extern float gExplosionSpeeds_91e734[3];                 // 0x91e734
@@ -83,8 +83,8 @@ extern float g_91e85c;                                   // 0x91e85c
 extern float g_91e860;                                   // 0x91e860
 extern float g_91e86c;                                   // 0x91e86c
 extern float g_91e884;                                   // 0x91e884
-extern char gVoicesGen_91e890[][0x14];                   // 0x91e890
-extern short gGfdBanks_91f8e4[];                         // 0x91f8e4
+extern char gVoicesGen_91e890[209][0x14];                   // 0x91e890
+extern short gGfdBanks_91f8e4[18];                         // 0x91f8e4
 extern float g_938318;                                   // 0x938318
 extern float g_938dd8;                                   // 0x938dd8
 extern float g_93b9d0;                                   // 0x93b9d0

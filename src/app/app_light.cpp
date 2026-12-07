@@ -343,7 +343,7 @@ void FileClose(int fd);                            // 0x548970
 void StreamingDisableTimer();                                  // 0x57a8b0
 void StreamingEnableTimer();                                  // 0x57a920
 extern char g_8be2e0[1];                             // 0x8be2e0 (one-char marker written per block)
-extern char g_8be2e4[];                              // 0x8be2e4 "\n%5dK:"
+extern char g_8be2e4[8];                              // 0x8be2e4 "\n%5dK:"
 extern char g_8be2ec[];                              // 0x8be2ec "heap.txt"
 
 // heap dump to heap.txt: a marker per block, '*' for free ones, a "%5dK:" line header every 64 chars

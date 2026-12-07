@@ -42,6 +42,7 @@
 #include "StreamingRequestTable.h"
 #include "rw_min.h"
 #include "rw_api.h"
+unsigned short gPedGroupModels[57][21]; // 0xc9c6b0
 CImgSlot gImgs[8]; // 0x95c4d0
 CStreamingChannel gChannels[2]; // 0x95c650
 CStreamingInfo gStreamingInfo[26316]; // 0x95c8a0
@@ -64,7 +65,7 @@ extern int g_9140c8[];                    // 0x9140c8
 // info, image list, requests, channels, load scene).
 // HANDLE table indexed by (file id >> 24) (0x406980); entries are closed with CloseHandle.
 extern HANDLE g_fileHandles[]; // 0x95bc08
-extern char g_fileNames[][64]; // 0x95bc90, cleared per slot on close (name inferred: 64-byte strings)
+extern char g_fileNames[32][64]; // 0x95bc90, cleared per slot on close (name inferred: 64-byte strings)
 // Streaming state set up by 0x406c40 (names from usage).
 extern DWORD g_fileFlags; // 0x95bbd8: CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)
 
@@ -333,7 +334,7 @@ char gPopulationEnabled = 1; // 0x91407c
 // 0x407cd0
 void SetPopulationEnabled(char on) { gPopulationEnabled = on; }
 
-extern unsigned char gStreamingInfoEnd_9dd096[]; // 0x9dd096 (one past the flags)
+unsigned char gStreamingInfoEnd_9dd096[2]; // 0x9dd096 (one past the flags)
 
 // Clear the selected flags for every streaming entry.
 // 0x407ce0
@@ -498,7 +499,7 @@ bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
     return false;
 }
 
-extern char gSpecialCharInfo_95df58[][0x14]; // 0x95df58: +0 load state (1 loaded)
+char gSpecialCharInfo_95df58[10][0x14]; // 0x95df58 +0 load state (1 loaded)
 // special character slot loaded
 // 0x4081e0
 bool Func_4081e0(int slot) { return gSpecialCharInfo_95df58[slot][0] == 1; }
@@ -833,7 +834,7 @@ void RemoveTxdRef(int slot);                                                    
 void AddTxdRef(int slot);                                                               // 0x766060
 void SetCurrentTxd(int slot);                                                           // 0x766020
 bool FinishLoadTxd_766480(int slot, void* stream);                                      // 0x766480
-extern char g_95c4a4_409[];                                                             // 0x95c4a4: the memory RwStream
+char g_95c4a4_409[36]; // 0x95c4a4 the memory RwStream
 // 0x409010
 void RequestVehicleUpgrade(int id, int flags) {
     RequestModel_408b00(id, flags);
@@ -1433,10 +1434,10 @@ void AddToAppropriateCars(int id);                       // 0x62f1e0
 void AddGangNearPosition(unsigned* mask);                // 0x446c00
 extern CIdList gAppropriateCars;   // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
-extern int gPedTypeGroups[];                  // 0x945d98 3 per entry
-extern short gGroupCounts[];                    // 0xc9c018
+int gPedTypeGroups[30] = {42, 42, 42, 43, 43, 43, 44, 44, 44, 45, 45, 45, 46, 46, 46, 47, 47, 47, 48, 48, 48, 49, 49, 49, 50, 50, 50, 51, 51, 51}; // 0x945d98 3 per entry
+short gGroupCounts[60]; // 0xc9c018
 extern short gCarGroupCounts_c9bff4[];          // 0xc9bff4 (gangs' car groups)
-extern unsigned short gGangCarModels[][23];     // 0xc9c3cc
+unsigned short gGangCarModels[10][23]; // 0xc9c3cc
 short gGangPedsLoaded; // 0x95c798 gang bit mask
 short gGangCarsLoaded_95c794; // 0x95c794 gang bit mask
 extern char g_9e0c83;                           // 0x9e0c83
@@ -2395,7 +2396,7 @@ void Update() {
         RemoveUnflaggedRequests_40d3e0();
 }
 
-extern char gStatNameBuf[]; // 0xbfe9b0
+extern char gStatNameBuf[356]; // 0xbfe9b0
 // 0x40fb50
 void LoadAndFormatStreamingStats_40fb50() {
     float origin[3];

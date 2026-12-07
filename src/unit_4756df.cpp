@@ -500,7 +500,7 @@ void SetObjectLod(int a, int b) {
 
 extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
 extern int g_c3099c;                         // 0xc3099c
-extern char g_8a1d6c[];                      // 0x8a1d6c
+extern char g_8a1d6c[4];                      // 0x8a1d6c
 extern char gZoneInfo[][0x11];               // 0xc2f008
 int Func_586840(const char* name, int type); // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);        // 0x54d090

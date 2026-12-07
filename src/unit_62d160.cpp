@@ -146,9 +146,9 @@ void LoadCarGroups();             // 0x5da7b0
 // 0x62d150
 void Func_62d150() {}
 
-extern int g_945cc0[];                       // 0x945cc0: three model groups per type, flat: [type * 3 + n]
-extern short gGroupCounts[];                 // 0xc9c018
-extern int gGroupCursor[];                   // 0x95c7a0 next model per group kind
+int g_945cc0[54] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 10, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 39, 39, 40, 40, 40, 41, 41, 41}; // 0x945cc0 three model groups per type, flat: [type * 3 + n]
+extern short gGroupCounts[60];                 // 0xc9c018
+int gGroupCursor[18]; // 0x95c7a0 next model per group kind
 // a gang ped type (7..16) for the zone: the gang furthest below its share of the zone's gang
 // densities (zone bytes 0..9), 0 when the zone has none; random with the gangs cheat
 extern char g_9e0c83;                   // 0x9e0c83
@@ -628,15 +628,15 @@ bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity
 // COPSIT / COPLOOK / BROWSE, which only they use; listed models for DANCER, STRIPW and the casino /
 // bar ones (those exclude theirs); STRIPM not for type 5
 extern const char g_str_8b7ffc[]; // 0x8b7ffc "COPSIT"
-extern const char g_str_8b7ff4[]; // 0x8b7ff4 "COPLOOK"
-extern const char g_str_8b7fec[]; // 0x8b7fec "BROWSE"
-extern const char g_str_8b7fe4[]; // 0x8b7fe4 "DANCER"
-extern const char g_str_8b7fdc[]; // 0x8b7fdc "BARGUY"
-extern const char g_str_8b7fd4[]; // 0x8b7fd4 "PEDROUL"
-extern const char g_str_8b7fcc[]; // 0x8b7fcc "PEDCARD"
-extern const char g_str_8b7fc4[]; // 0x8b7fc4 "PEDSLOT"
-extern const char g_str_8b7fbc[]; // 0x8b7fbc "STRIPW"
-extern const char g_str_8b7fb4[]; // 0x8b7fb4 "STRIPM"
+extern const char g_str_8b7ff4[8]; // 0x8b7ff4 "COPLOOK"
+extern const char g_str_8b7fec[8]; // 0x8b7fec "BROWSE"
+extern const char g_str_8b7fe4[8]; // 0x8b7fe4 "DANCER"
+extern const char g_str_8b7fdc[8]; // 0x8b7fdc "BARGUY"
+extern const char g_str_8b7fd4[8]; // 0x8b7fd4 "PEDROUL"
+extern const char g_str_8b7fcc[8]; // 0x8b7fcc "PEDCARD"
+extern const char g_str_8b7fc4[8]; // 0x8b7fc4 "PEDSLOT"
+extern const char g_str_8b7fbc[8]; // 0x8b7fbc "STRIPW"
+extern const char g_str_8b7fb4[8]; // 0x8b7fb4 "STRIPM"
 // 0x62eac0
 bool Func_62eac0(int model, const char* name) {
     if (!name)
@@ -1367,10 +1367,10 @@ extern short gWeatherRegion; // 0xd0d064
 // a couple's two models (the second picked to go with the first); both -1 unless both or
 // neither are of kind 0x28
 // Declarations for the 0x630840 / 0x630f60 / 0x6319b0 drafts (ABIs guessed where marked).
-extern char gCamMat[];                                                                                                                                       // 0xbfce94 (an arg of 0x421df0)
-extern char gCamMatrix2[];                                                                                                                                   // 0xbfcedc (an arg of 0x421df0)
+extern char gCamMat[72];                                                                                                                                       // 0xbfce94 (an arg of 0x421df0)
+extern char gCamMatrix2[192];                                                                                                                                   // 0xbfcedc (an arg of 0x421df0)
 extern char g_bfcdb8;                                                                                                                                    // 0xbfcdb8
-extern CPathNode* gPathNodes[];                                                                                                                                 // 0x9e7294 (pointers, indexed by short)
+extern CPathNode* gPathNodes[64];                                                                                                                                 // 0x9e7294 (pointers, indexed by short)
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                                                // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                        // 0x582a50
 CPed* AddPed(int type, int model, CVector* pos, bool tasks);                                                                                                 // 0x6301e0
@@ -2030,7 +2030,7 @@ int GetLoadedCopPed();                                                          
 bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
 int RandomRange(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
 // ---- 0x632500: the population's add-ped tick
-extern CPathNode* gPathNodes[]; // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
+extern CPathNode* gPathNodes[64]; // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
 CTask* GetWanderTaskByPedType(CPed* ped);                                                                                            // 0x69ece0
 CEntity* Func_725200(CVector* pos, int kind);                                                                                               // 0x725200 (an object at pos)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                                                                    // 0x62d4d0 the next ped type / model

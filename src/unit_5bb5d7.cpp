@@ -395,7 +395,7 @@ void Func_5bc350(float a0) {
     Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
-extern char g_8a2618[]; // 0x8a2618 (a string)
+extern char g_8a2618[8]; // 0x8a2618 (a string)
 extern char g_8a2670[]; // 0x8a2670 (a string)
 extern char g_8a2634[]; // 0x8a2634 (a string)
 extern unsigned char g_8b1f6c[]; // 0x8b1f6c
@@ -697,7 +697,7 @@ char* Func_5bcf80(void* clump, const char* name) {
     return data[1];
 }
 
-extern unsigned short gBoneIds_c4a320[][0x40];                                    // 0xc4a320
+unsigned short gBoneIds_c4a320[10][0x40]; // 0xc4a320
 // the node ids of the "normal" atomic's hierarchy into row i of 0xc4a320 (0xffff-terminated when short)
 // 0x5bd020
 void Func_5bd020(void* clump, int i) {
@@ -984,7 +984,7 @@ void Func_5be6f0(RwTexture* tex, RwTexture* fatTex, RwTexture* rippedTex, float 
 }
 
 void Func_5c01c0(char* p, int n); // 0x5c01c0
-extern char g_d1a028[];           // 0xd1a028
+char g_d1a028[7168]; // 0xd1a028
 // 0x5bea30
 void Func_5bea30(int a0) {
     Func_5c01c0(g_d1a028, 0x3c00);
@@ -1370,7 +1370,7 @@ void Func_778700();                           // 0x778700
 void Func_5bfce0();                           // 0x5bfce0
 void Func_5c01c0(char* buf, int n);           // 0x5c01c0
 extern int g_c4ed10;                              // 0xc4ed10
-extern char g_d1a028[];                           // 0xd1a028
+extern char g_d1a028[7168];                           // 0xd1a028
 
 // 0x5bf5e0
 // Draft (Ghidra-based): rebuilds the 256-entry palette at gColPluginBuf from raster data.

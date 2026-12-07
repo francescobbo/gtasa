@@ -68,7 +68,7 @@ bool LoadTxd(int slot, const char* path); // 0x7666f0
 void AddTxdRef(int slot);                 // 0x766060
 bool ColAccelIsCached();                  // (ColAccel.cpp)
 
-extern char gStatNameBuf[];                                              // 0xbfe9b0
+extern char gStatNameBuf[356];                                              // 0xbfe9b0
 void LoadingScreen(const char* title, const char* text, const char*); // 0x54e240
 // "Loading <file name>" on the loading screen
 // 0x5cddb0
@@ -135,7 +135,7 @@ void LoadMissingIplBounds();                                                // 0
 void SetupColBounds();                                                      // 0x41bc70
 void InitTrains();                                                          // 0x7077a0
 void RemoveUnusedCollision();                                               // 0x41bbb0
-extern char gStatNameBuf[];                                                     // 0xbfe9b0
+extern char gStatNameBuf[356];                                                     // 0xbfe9b0
 int LoadObject_5ce340(const char* l);                                  // 0x5ce340: objs
 int LoadTimeObject_5ce4a0(const char* l);                              // 0x5ce4a0: tobj
 int LoadWeaponObject_5ce640(const char* l);                            // 0x5ce640: weap
@@ -341,7 +341,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
 CVehicleModelInfo* AddVehicleModel_4d09d0(int id); // 0x4d09d0
 int FindTxdSlot(const char* name);    // 0x765ea0
 static bool StrEq_5d1(const char* a, const char* b) { return !strcmp(a, b); }
-extern char gColBuffer_c510f0[];                                                               // 0xc510f0
+char gColBuffer_c510f0[32768]; // 0xc510f0
 void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
                        char level, char* text); // 0x5864d0
 unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
@@ -685,7 +685,7 @@ void ColAccelFinish_5cd550(void** ents, int n);                // 0x5cd550
 void WorldAdd(void* entity);                                   // 0x57c410
 extern float g_bfc538;                                         // 0xbfc538
 int gNumInstances; // 0xc590f0
-extern void* gInstances[];                                     // 0xc590f8
+void* gInstances[4096]; // 0xc590f8
 // links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
 // far / lod entities big buildings, shares col models with single-child lods, adds them to the world
 // 0x5cf8a0
@@ -1790,7 +1790,7 @@ void* SetupIplEntities(const char* file, int lod, void** end);    // 0x404f00
 void Func_5cf8a0(void* p);                                        // 0x5cf8a0
 void RemoveRelatedIpls(int lod);                                  // 0x405210
 extern int gNumInstances;                                         // 0xc590f0
-extern void* gInstances[];                                        // 0xc590f8
+extern void* gInstances[4096];                                        // 0xc590f8
 // a text IPL: inst (entities), zone, cull, occl, path, grge, enex, pick, cars, jump, tcyc, auzo
 // sections; the entities are linked to their lods afterwards
 // 0x5d3370
@@ -2181,13 +2181,13 @@ CVehicleStructurePool::CVehicleStructurePool(int n, int unused) {
 // (dff, txd, col, ipl, ...). Known entries are linked into gStreamingInfo's nextOnCd chain.
 extern char g_lit_8a3568[]; // 0x8a3568: mode string of FileOpen ("rb")
 extern const char g_lit_8b4520[]; // 0x8b4520: extension, 3 chars
-extern const char g_lit_8b451c[]; // 0x8b451c: extension, 3 chars
-extern const char g_lit_8b4518[]; // 0x8b4518: extension, 3 chars
-extern const char g_lit_8b4514[]; // 0x8b4514: extension, 3 chars
-extern const char g_lit_8b4510[]; // 0x8b4510: extension, 3 chars
-extern const char g_lit_8b450c[]; // 0x8b450c: extension, 3 chars
-extern const char g_lit_8b4508[]; // 0x8b4508: extension, 3 chars
-extern const char g_lit_8b4504[]; // 0x8b4504: extension, 3 chars
+extern const char g_lit_8b451c[4]; // 0x8b451c: extension, 3 chars
+extern const char g_lit_8b4518[4]; // 0x8b4518: extension, 3 chars
+extern const char g_lit_8b4514[4]; // 0x8b4514: extension, 3 chars
+extern const char g_lit_8b4510[4]; // 0x8b4510: extension, 3 chars
+extern const char g_lit_8b450c[4]; // 0x8b450c: extension, 3 chars
+extern const char g_lit_8b4508[4]; // 0x8b4508: extension, 3 chars
+extern const char g_lit_8b4504[4]; // 0x8b4504: extension, 3 chars
 extern const char g_str_8a2a60[]; // 0x8a2a60: scanf format for the numeric id
 
 // 0x5d0880

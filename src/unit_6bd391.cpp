@@ -20,7 +20,7 @@
 
 #include "TaskDataSetters.h"
 
-extern const char g_8a39c4[]; // 0x8a39c4
+extern const char g_8a39c4[16]; // 0x8a39c4
 
 // 0x6becd0
 void CTaskDataSetters::Func_6becd0(int a0, int a1, int a2) {

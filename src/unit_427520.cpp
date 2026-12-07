@@ -69,10 +69,10 @@ float Func_429a70_41e(CVehicle* v) {
     return angle > g_8a2270 ? 0.7f : angle;
 }
 
-extern CPathNode* gPathNodes[];                                     // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
-extern CAutoPilotNodeAddress* gPathLinks[];                         // 0x9e74d4 (+0xa44): link addresses per area
+CPathNode* gPathNodes[64]; // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
+CAutoPilotNodeAddress* gPathLinks[64]; // 0x9e74d4 (+0xa44): link addresses per area
 extern unsigned short* gPathCarLinks[];                                 // 0x9e7834 (+0xda4): car path link index per link
-extern int gVehiclePathNodeCount_42d[];                                 // 0x9e7b54 (count per area, used by the directed car-link search)
+int gVehiclePathNodeCount_42d[2799]; // 0x9e7b54 (count per area, used by the directed car-link search)
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 static short FirstLink_42d(unsigned a) { return gPathNodes[a & 0xffff][a >> 16].field_10; }
 static unsigned PackNode(const CAutoPilotNodeAddress& a) { return a.Raw(); }
@@ -188,7 +188,7 @@ void RemoveDistantCars() {
 
 extern unsigned short gScanCode;                      // 0xc100c0
 void ClearScanCodes();                                // 0x57c660
-extern char gRepeatSectorPeds_c2c5f4[];               // 0xc2c5f4 (+4 of the 16x16 repeat sectors, 0xc each)
+char gRepeatSectorPeds_c2c5f4[4]; // 0xc2c5f4 (+4 of the 16x16 repeat sectors, 0xc each)
 void SlowCarDownForPeds(void* list, CVehicle* veh, float x1, float y1, float x2, float y2, float* speed,
                         float cruise); // 0x426e70
 // the vehicle slows down for peds in the repeat sectors around it (11 m, the player's 44 m); bit 1 of
@@ -294,7 +294,7 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
     *to = bestTo;
 }
 
-extern CPathNode* gPathNodes[];  // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
+extern CPathNode* gPathNodes[64];  // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 // 0x42e090
 bool Func_42e090_42f() {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
@@ -524,8 +524,8 @@ bool Func_42f900(CVehicle* v, unsigned prev, unsigned cur, unsigned next, char b
     return blocked == 0;
 }
 
-extern CCarPathLink* gCarPathLinks[];                                                              // 0x9e73b4 (+0x924): 0xe-byte car path links
-extern CAutoPilotNodeAddress* gPathLinks[];                                                                    // 0x9e74d4 (+0xa44): link addresses per area
+CCarPathLink* gCarPathLinks[72]; // 0x9e73b4 (+0x924): 0xe-byte car path links
+extern CAutoPilotNodeAddress* gPathLinks[64];                                                                    // 0x9e74d4 (+0xa44): link addresses per area
 extern unsigned short* gPathCarLinks[];                                                               // 0x9e7834 (+0xda4): car path link index per link
 void InitRandomOrder(int n);                                                                          // 0x422900
 int GetRandomOrderItem(int i);                                                                        // 0x422930
@@ -913,10 +913,10 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
 }
 
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
-extern CPathNode* gPathNodes[];       // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
-extern CAutoPilotNodeAddress* gPathLinks[]; // 0x9e74d4 (+0xa44): link addresses per area (4 bytes each)
+extern CPathNode* gPathNodes[64];       // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
+extern CAutoPilotNodeAddress* gPathLinks[64]; // 0x9e74d4 (+0xa44): link addresses per area (4 bytes each)
 extern unsigned short* gPathCarLinks[];  // 0x9e7834 (+0xda4): car path link index per link
-extern CCarPathLink* gCarPathLinks[]; // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
+extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern float g_9141a4;                   // 0x9141a4
 int g_9141a8 = 12; // 0x9141a8
@@ -3041,9 +3041,9 @@ void Func_42ca30(CVehicle* param_1) {
 
 // --- Rough first drafts for 30 unstarted functions in unit_427520 ---
 
-extern CPathNode* gPathNodes[];           // 0x9e7294
-extern CCarPathLink* gCarPathLinks[];   // 0x9e73b4
-extern CAutoPilotNodeAddress* gPathLinks[];          // 0x9e74d4
+extern CPathNode* gPathNodes[64];           // 0x9e7294
+extern CCarPathLink* gCarPathLinks[72];   // 0x9e73b4
+extern CAutoPilotNodeAddress* gPathLinks[64];          // 0x9e74d4
 extern unsigned short* gPathCarLinks[]; // 0x9e7834
 extern float gTimeStep;                 // 0xc0fd50
 extern unsigned char gPlayerIndex;    // 0xc100bc

@@ -221,7 +221,7 @@ char g_95ea70_422; // 0x95ea70
 char g_95ea84_422; // 0x95ea84
 extern char g_95df1c;           // 0x95df1c
 static CPathNode* Node_4234(unsigned a);
-extern CCarPathLink* gCarPathLinks[]; // 0x9e73b4
+extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
 float* __fastcall GetPos(CPathNode* node, int, float* buf); // 0x421b80 (draft: the original is thiscall, the call convention is not modelled)
 // 0x423730
@@ -1220,16 +1220,16 @@ char g_c9d00a; // 0xc9d00a
 extern char g_c9d00c; // 0xc9d00c
 unsigned short g_c9c598_426; // 0xc9c598 a car model
 extern int g_abbe10;                                // 0xabbe10: a forced car model (-1 none)
-extern unsigned short gGangCarModels[][23];         // 0xc9c3cc
+extern unsigned short gGangCarModels[10][23];         // 0xc9c3cc
 char GangWarFightingGoingOn();                                 // 0x446950
 int Func_632290(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
-extern CAutoPilotNodeAddress* gPathLinks[];                                               // 0x9e74d4 (ThePaths +0xa44: links per area)
+extern CAutoPilotNodeAddress* gPathLinks[64];                                               // 0x9e74d4 (ThePaths +0xa44: links per area)
 extern unsigned short* gPathCarLinks[];                                      // 0x9e7834 (ThePaths +0xda4)
 // 0x9e73b4 gCarPathLinks: CCarPathLink* (declared above)
-extern char gCamMat[];                                                       // 0xbfce94
-extern char gCamMatrix2[];                                                   // 0xbfcedc
+extern char gCamMat[72];                                                       // 0xbfce94
+extern char gCamMatrix2[192];                                                   // 0xbfcedc
 extern char g_bfcdb8;                                                        // 0xbfcdb8
 extern char g_c9d00d;                                                        // 0xc9d00d (the player is near a big road)
 unsigned g_9e0c30_425; // 0x9e0c30 init guard of the statics below
@@ -1239,7 +1239,7 @@ CNodeAddress g_9e0c24_425; // 0x9e0c24
 CNodeAddress g_9e0c20_425; // 0x9e0c20
 CVector g_9e0c14_425; // 0x9e0c14 where they were found
 unsigned g_9e0c10_425; // 0x9e0c10 refresh time
-extern char gStatNameBuf[];                                                      // 0xbfe9b0
+extern char gStatNameBuf[356];                                                      // 0xbfe9b0
 static inline CPathNode* Node_425(CNodeAddress a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
 static inline bool Same_425(CNodeAddress a, CNodeAddress b) { return a.m_wAreaId == b.m_wAreaId && a.m_wNodeId == b.m_wNodeId; }
 static inline float Coord_425(short v) { return (float)(v * 0.125); }

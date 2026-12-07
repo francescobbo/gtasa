@@ -60,14 +60,14 @@ int gNumCutRemoves_c51068; // 0xc51068
 extern CCutAttach gCutAttach_c4fad8[];      // 0xc4fad8
 int gNumCutAttach_c4faa0; // 0xc4faa0
 extern char gCutTextKeys_c50030[][8];          // 0xc50030
-extern unsigned gCutTextStart_c4ff30[];        // 0xc4ff30
-extern int gCutTextDur_c4fe30[];               // 0xc4fe30
+unsigned gCutTextStart_c4ff30[64]; // 0xc4ff30
+int gCutTextDur_c4fe30[64]; // 0xc4fe30
 int gNumCutText_c5105c; // 0xc5105c
 int gNextCutText_c51060; // 0xc51060
 int gCutModelIds_c50230[50]; // 0xc50230 (2: needs a model, 3: same as the previous, 1: csplay)
-extern char gCutModelNames_c50938[][32];       // 0xc50938
-extern char gCutAnimNames_c502f8[][32];        // 0xc502f8
-extern char gCutAnimNotFirst_c4faa4[];         // 0xc4faa4
+char gCutModelNames_c50938[50][32]; // 0xc50938
+char gCutAnimNames_c502f8[50][32]; // 0xc502f8
+char gCutAnimNotFirst_c4faa4[52]; // 0xc4faa4
 int gNumCutModels_c51058; // 0xc51058
 extern int gNumUncompressedAnims;              // 0xc51064
 char g_c4ed68; // 0xc4ed68
@@ -85,7 +85,7 @@ int gNumExtraCutModels; // 0xbd6f44
 extern char gCutsceneAnimNames[][32];  // 0xbd68f8
 extern char gExtraCutAnimNames[][32];   // 0xbd62b8
 extern char gStreamLoaded_95e020[];            // 0x95e020 streaming info of model 300 (+0 per 0x14: 1 = loaded)
-extern char gStatNameBuf[];                        // 0xbfe9b0
+extern char gStatNameBuf[356];                        // 0xbfe9b0
 extern CCutAudioEntry gCutAudio_9436e8[];                   // 0x9436e8 (cutscene name -> audio track)
 extern CAudioEngine AudioEngine;                         // 0x93c998
 extern unsigned char gPlayerIndex;                             // 0xc100bc
@@ -3691,7 +3691,7 @@ void CCutsceneCamState::Func_5ca870(CCutsceneCamState* p0) {
 // loads <name>.IFP (animations) and <name>.DAT (camera splines) from ANIM\CUTS.IMG, state 2
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
-extern CEntity* gCutRemoved_c4f9d8[];                                                   // 0xc4f9d8
+CEntity* gCutRemoved_c4f9d8[50]; // 0xc4f9d8
 // hides the "remove" entities (model by name within 1.5 of the point) that are visible, keeping a reference
 void Func_8534c8(); // 0x8534c8 (the jmp target of 0x5ca8f0)
 
@@ -3774,8 +3774,8 @@ void Func_40e580();                            // 0x40e580
 void Func_40a5b0();                            // 0x40a5b0
 void Func_408200();                            // 0x408200
 int gNumSavedWeapons_c4ed6c; // 0xc4ed6c
-extern int gSavedWeaponTypes_c4eda4[];         // 0xc4eda4
-extern int gSavedWeaponAmmo_c4ed70[];          // 0xc4ed70
+int gSavedWeaponTypes_c4eda4[13]; // 0xc4eda4
+int gSavedWeaponAmmo_c4ed70[13]; // 0xc4ed70
 extern unsigned char gStreamingInfo_95c8a6[];               // 0x95c8a6 (+0x14 per model: flags)
 void SetModelIsDeletable_40a060(int id);       // 0x40a060
 void ClearModelFlag4(int id);                          // 0x40a130

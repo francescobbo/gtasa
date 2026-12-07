@@ -278,7 +278,7 @@ __declspec(noinline) void Func_548680() {
     strcat(gCurrentDir, "\\");
 }
 
-extern char gRootDir_bfedc0[]; // 0xbfedc0: the game's start directory
+extern char gRootDir_bfedc0[128]; // 0xbfedc0: the game's start directory
 // changes into dir: a leading '\' starts from the root directory, otherwise relative to the current one
 // 0x5486c0
 void SetDir(const char* dir) {
@@ -404,7 +404,7 @@ void CFireMgr::Init() {
     field_960 = 999999;
 }
 
-extern unsigned char g_bfee48[]; // 0xbfee48: 32 x 32 bytes
+unsigned char g_bfee48[1024]; // 0xbfee48 32 x 32 bytes
 // steps down one cell (by the frame counter) of the 32 x 32 byte map: 4 -> 0, 5 / 6 -> 4 / 5
 // the active record nearest pos in 2d, without flag 8 / flag 2 as asked, not on a ped (+0x10 type 3)
 // 0x548eb0
@@ -1082,8 +1082,8 @@ void UpdateCoronas();                          // 0x72f7f0
 void UpdatePermanentShadows();                          // 0x74c2a0
 bool Func_5f8f00(CVector* pos);              // 0x5f8f00
 void Func_5f3b40();                          // 0x5f3b40
-extern float gTc[];                          // 0xc0d1a8
-extern float gTc_c0d168[];                   // 0xc0d168
+extern float gTc[16];                          // 0xc0d1a8
+extern float gTc_c0d168[16];                   // 0xc0d168
 bool SetNormalisedDir(CVector* v);           // 0x759800
 bool UpdateStencilShadows(CVector* pos);     // 0x75ad60
 void GenerateRandomCars();                   // 0x4366a0
@@ -1220,7 +1220,7 @@ void Func_54c2f0(int unused, bool flush) {
     }
 }
 
-extern char gStatNameBuf[];    // 0xbfe9b0
+extern char gStatNameBuf[356];    // 0xbfe9b0
 float g_93f8b4_54c = 1.0f; // 0x93f8b4
 float g_93f8b8_54c = 1.0f; // 0x93f8b8
 extern int g_9141a8;       // 0x9141a8
@@ -1847,7 +1847,7 @@ void Func_45e5a0();            // 0x45e5a0
 void RenderFogEffect_73f370(); // 0x73f370
 void Func_569dd0();            // 0x569dd0
 void RenderPostEffects();      // 0x743b00
-extern int g_93fd60[];               // 0x93fd60
+extern int g_93fd60[4]; // 0x93fd60 keep extern: holds addresses in the original, so the declared type is wrong
 // 0x54e230
 int Func_54e230(int index) { return g_93fd60[index]; }
 
@@ -3766,7 +3766,7 @@ short NumberOfScriptSearchLights; // 0xb02d9c
 extern char g_bd6f3d;            // 0xbd6f3d
 extern unsigned char gDraft_bfc4a1;   // 0xbfc4a1
 extern float gDraft_bfc754[];         // 0xbfc754
-extern unsigned char g_bfee48[]; // 0xbfee48
+extern unsigned char g_bfee48[1024]; // 0xbfee48
 int g_bffbb0; // 0xbffbb0
 extern int g_bffbb8;             // 0xbffbb8
 extern int g_bffbdc;             // 0xbffbdc
@@ -3778,7 +3778,7 @@ char gDraft_bfff50[128]; // 0xbfff50
 char gDraft_bfffd0[128]; // 0xbfffd0
 extern char gDraft_8ae758[];          // 0x8ae758
 short gDraft_c00318; // 0xc00318
-extern short gDraft_c00338[];         // 0xc00338
+short gDraft_c00338[17]; // 0xc00338
 extern short gDraft_c0035a[];         // 0xc0035a
 extern short gDraft_c0039a[];         // 0xc0039a
 short gDraft_c004dc; // 0xc004dc
@@ -3787,7 +3787,7 @@ short g_c004e8; // 0xc004e8
 short gDraft_c00514; // 0xc00514
 extern short g_c0051a;           // 0xc0051a
 short gDraft_c00588; // 0xc00588
-extern short gDraft_c005a8[];         // 0xc005a8
+short gDraft_c005a8[17]; // 0xc005a8
 extern short gDraft_c005ca[];         // 0xc005ca
 extern short gDraft_c0060a[];         // 0xc0060a
 short gDraft_c0074c; // 0xc0074c

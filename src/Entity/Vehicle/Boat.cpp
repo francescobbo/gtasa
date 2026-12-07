@@ -687,8 +687,8 @@ void CBoat::PruneWakeTrail() {
 
 
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
-extern short g_ca8954[]; // 0xca8954
-extern short g_ca895c[]; // 0xca895c
+short g_ca8954[4]; // 0xca8954
+short g_ca895c[4]; // 0xca895c
 extern float gWakeLifetime;           // 0x94a624
 extern float g_94a628;           // 0x94a628
 extern float g_94a62c;           // 0x94a62c

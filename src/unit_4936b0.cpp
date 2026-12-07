@@ -40,7 +40,7 @@ typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x3
 // 0x4939b0
 bool CTaskSimpleLookAbout::IsInterruptable(void*) { return false; }
 
-extern void* gEnteredCarDriverVtbl[]; // 0x8a3a44
+extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44
 
 // Runs the base ctor 0x4b3c50, sets vtable 0x8a3a44, stores the vehicle and registers the slot
 // with it when it is not null.
@@ -230,7 +230,7 @@ unsigned int CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gEnteredCarDriverVtbl[]; // 0x8a3a44
+extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44
 
 // 0x493a90
 CEventLeaderEnteredCarAsDriver::~CEventLeaderEnteredCarAsDriver() {
@@ -275,7 +275,7 @@ void CPointRoute::Add_4939e0(const CVector* p) {
 
 // 0x493b10 target: ?CloneEditable@CEventLeaderEnteredCarAsDriver@@UAEPAVCEvent@@XZ
 // Draft: the original's EH frame is not reproduced; field_14 is the vehicle (+0x14), referenced.
-extern void* gEnteredCarDriverVtbl[]; // 0x8a3a44 (declared above)
+extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44 (declared above)
 CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
     unsigned int* p = (unsigned int*)CEventLeaderEnteredCarAsDriver::operator new(sizeof(CEventLeaderEnteredCarAsDriver));
     if (p == 0) return 0;

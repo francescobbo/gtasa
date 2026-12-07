@@ -74,7 +74,7 @@ float Func_734240() {
 
 // 0x7342d0
 void Func_7342d0() {}
-extern short gLineIndices_94cf18[];                              // 0x94cf18 (0 1 1 2 2 3 ...)
+short gLineIndices_94cf18[38] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, -10486, 14755, -10486, 15523, 14564, 16862}; // 0x94cf18 (0 1 1 2 2 3 ...)
 // the trail as a line strip of its recent points, fading over 30 s; points older than that cleared
 // 0x734350
 void CPlaneTrail::Render(float brightness) {
@@ -1452,7 +1452,7 @@ void RenderFontBuffer(); // 0x737150: render the queued text
 // 0x737b80
 void FontRender() { RenderFontBuffer(); }
 
-extern char gStatNameBuf[]; // 0xbfe9b0
+extern char gStatNameBuf[356]; // 0xbfe9b0
 // lays out a string into lines (wrap at 0xcd2060 / centre size 0xcd2064 / right wrap 0xcd2068,
 // justify 0xcd2050); queues them when `draw`; returns the line count
 // 0x737b90

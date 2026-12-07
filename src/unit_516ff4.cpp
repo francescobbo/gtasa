@@ -67,6 +67,7 @@
 #include "World.h"
 #include "PsGlobal.h"
 #include "rw_api.h"
+CEntity* gDraft_DAT_00bfd094[13]; // 0xbfd094
 CVector g_bfc438; // 0xbfc438
 CVector gDraft_DAT_00bfcd80; // 0xbfcd80
 CVector gDraft_DAT_00bfcd8c; // 0xbfcd8c
@@ -3096,9 +3097,9 @@ static CVector* Pos_534(CEntity* e) {
 // ---- 0x5321c0 (vehicle follow camera; placeholder names) ----
 extern float g_93ec88_532[][15];   // 0x93ec88: per vehicle kind (0..6) camera tuning rows of 15
 float g_bfc508_532; // 0xbfc508
-extern float g_93eaac_532[];       // 0x93eaac: by vehicle-type index, zoom 1
-extern float g_93eac0_532[];       // 0x93eac0: zoom 2
-extern float g_93ead4_532[];       // 0x93ead4: zoom 3
+float g_93eaac_532[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f}; // 0x93eaac by vehicle-type index, zoom 1
+float g_93eac0_532[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f}; // 0x93eac0 zoom 2
+float g_93ead4_532[10] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f, 2.419f, -0.052399f, -0.523658f, -0.445058f, -0.5f}; // 0x93ead4 zoom 3
 int g_bfc4fc; // 0xbfc4fc (camera +0xb4, the vehicle zoom)
 short g_94b3f4_532 = 3000; // 0x94b3f4
 float g_bfd494_532; // 0xbfd494 0..1 blend for a trailer / passenger
@@ -3928,9 +3929,9 @@ void Func_516050(float target, float* cur, float* speed, float accel, float damp
 short gMode_bfd4b8_536; // 0xbfd4b8 the mode chosen this frame
 unsigned char g_bfc070; // 0xbfc070
 int g_93eea8_536 = -1; // 0x93eea8
-extern float g_93ea70_536[];                                                                     // 0x93ea70
-extern float g_93ea84_536[];                                                                     // 0x93ea84
-extern float g_93ea98_536[];                                                                     // 0x93ea98
+float g_93ea70_536[5] = {-1.0f, -0.2f, -3.2f, 0.05f, -2.41f}; // 0x93ea70
+float g_93ea84_536[5] = {1.0f, 1.4f, 0.65f, 1.9f, 6.49f}; // 0x93ea84
+float g_93ea98_536[5] = {6.0f, 6.0f, 15.9f, 15.9f, 15.0f}; // 0x93ea98
 extern float gTimeStep;                                                                          // 0xc0fd50
 float g_93f65c_536 = 0.5f; // 0x93f65c
 float g_93f664_536 = -10.0f; // 0x93f664 -10
@@ -5573,7 +5574,7 @@ bool GetIsTimeInRange(unsigned char on, unsigned char off) {
 char g_9e0c63_53b; // 0x9e0c63 advance a minute every frame
 char g_9e0c8f_53b; // 0x9e0c8f clock stopped
 char g_9e0c90_53b; // 0x9e0c90 clock stopped
-extern unsigned char gDaysInMonth_93f66b[];       // 0x93f66b (indexed by month)
+unsigned char gDaysInMonth_93f66b[1] = {63}; // 0x93f66b (indexed by month)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 // advances the game clock: a minute per 0xbfd4d0 ms (or every frame with 0x9e0c63), carrying into
 // hours, days (stat 0x86 += 1), weekday and month; then the seconds from the remainder
@@ -6456,7 +6457,7 @@ char* CControllerConfig::Func_53d620(int action) {
 }
 
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-extern char gControllerButtonLabel_bfe7cc[];                                                  // 0xbfe7cc
+extern char gControllerButtonLabel_bfe7cc[0x20];                                                  // 0xbfe7cc
 
 // 0x53d6f0
 char* CControllerConfig::Func_53d6f0(int action) {

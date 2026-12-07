@@ -32,7 +32,7 @@ extern char g_cb92d2;   // 0xcb92d2
 extern float gTimeStep;  // 0xc0fd50
 extern float gFlt;  // 0xc007c4
 extern float gFlt_c007c8;  // 0xc007c8
-extern char gUseCarAI[]; // 0x9f50c0
+extern char gUseCarAI[16]; // 0x9f50c0
 extern char gCheat_9e0c7a;   // 0x9e0c7a
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).

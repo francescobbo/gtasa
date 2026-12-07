@@ -70,8 +70,8 @@ char g_ce94e9; // 0xce94e9
 extern char g_ce94ea; // 0xce94ea
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
-extern int g_9f7210[];       // 0x9f7210
-extern int g_9f7058[];       // 0x9f7058
+int g_9f7210[140]; // 0x9f7210
+int g_9f7058[110]; // 0x9f7058
 extern char g_914ac4;        // 0x914ac4
 
 // 0x45f570
@@ -300,7 +300,7 @@ int g_9f74c0_462[7]; // 0x9f74c0 (+0, +4, +0xc .. +0x18)
 int g_9f7544_462; // 0x9f7544
 char g_9f753c_462; // 0x9f753c
 char gReplayBufferState[8]; // 0x9f7540
-extern char g_9f7548_462[];     // 0x9f7548
+char g_9f7548_462[800000]; // 0x9f7548
 char g_9f74ad_462; // 0x9f74ad
 char g_9f7047_462; // 0x9f7047
 int g_9f749c_462; // 0x9f749c
@@ -1028,7 +1028,7 @@ extern float gFlt_c007c8;          // 0xc007c8
 extern float gFlt;        // 0xc007c4
 extern float gFlt_c007c8;        // 0xc007c8
 char g_c007b9; // 0xc007b9
-extern int g_9f7054_45f[];          // 0x9f7054
+int g_9f7054_45f[1]; // 0x9f7054
 char g_9f74b7_45f; // 0x9f74b7
 float g_9f7050_45f; // 0x9f7050
 float g_9f704c_45f; // 0x9f704c
@@ -1075,7 +1075,7 @@ float g_9f7494_45f; // 0x9f7494
 float g_9f7490_45f; // 0x9f7490
 extern int g_bffbdc;            // 0xbffbdc
 int g_9f748c_45f; // 0x9f748c
-extern char g_8a1d6c[];         // 0x8a1d6c
+extern char g_8a1d6c[4];         // 0x8a1d6c
 
 void Func_5b34c0(int a0, CAutomobile* a1, int a2);                                                                                   // 0x5b34c0
 void WorldRemove(void* ent);                                                                                                // 0x57c480

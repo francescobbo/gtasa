@@ -39,7 +39,7 @@ void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, uns
     }
 }
 
-extern short gLineIndices_94d11c[];                               // 0x94d11c
+short gLineIndices_94d11c[38] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, -10486, 14755, 0, 1, 2, 0, 2, 3, 1, 0, -32640, -128, 1, 0, -10486, 14755}; // 0x94d11c
 // the same in up to 7 segments (one per 2.5 units) with the colour blended along it
 // 0x73b300
 void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, unsigned c1, unsigned c2) {

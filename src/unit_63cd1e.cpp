@@ -39,7 +39,7 @@ static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive();
 static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
 float g_ca5024; // 0xca5024
 
-extern int gSounds[];    // 0xca4744 sounds by (+0x24, +0x25)
+int gSounds[109]; // 0xca4744 sounds by (+0x24, +0x25)
 extern float g_ca4944[];  // 0xca4944 table of 0x88-byte rows; the fight reads the first float of the row
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;

@@ -1389,7 +1389,7 @@ LAB_005aafce:
 void StreamSpecialPeds(int a0);                       // 0x40cc20
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char gPedFlags[];                                                             // 0xc40eb4
+char gPedFlags[16]; // 0xc40eb4
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
 // kept: SetTask takes CTask*; the caller passes the new CTaskInteriorBeInHouse as an unsigned int
 // kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
@@ -2979,7 +2979,7 @@ bool InteriorGroup_c::FindInteriorInfo(int id, InteriorInfo_t** outEntry, Interi
 }
 
 void RequestModel_408b00(int id, int flags); // 0x408b00
-extern char gPedFlags[];          // 0xc40eb4
+extern char gPedFlags[16];          // 0xc40eb4
 
 // 0x5aacd0
 void InteriorGroup_c::ReferenceAnims() {

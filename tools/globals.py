@@ -15,6 +15,11 @@
                                         value read from the exe. Not done (reported): class objects, arrays without
                                         a size, pointers with a non-null initial value, tables over 64 elements.
 
+  tools/globals.py sizes [--apply]      `extern T g[];` gets its element count where the original shows the end of the
+                                        array (the next address the exe refers to is the next global of ours).
+  tools/globals.py revert-objects       after a build: class objects whose definition made a dynamic initializer go
+                                        back to `extern`, marked `keep extern`.
+
 The exe: ~/Projects/gta-sa/gta-sa.exe (GTA_EXE=...).
 """
 import collections
@@ -273,6 +278,7 @@ def _lines(f):
 def defs(args):
     apply = "--apply" in args
     exe = Exe()
+    sites = reloc_sites(exe)
     by = decls()
     uses = collections.defaultdict(collections.Counter)  # name -> {file: count}
     wanted = {n for ds in by.values() for _, _, n, _, _, _ in ds}
@@ -325,6 +331,9 @@ def defs(args):
                     why["type " + base] += 1
                     continue
                 raw = exe.read(a, size * count)
+                if any(x in sites for x in range(a - 3, a + size * count)):
+                    why["holds addresses, declared as numbers"] += 1
+                    continue
                 if raw is None or len(raw) < size * count:
                     why["spans the end of .data"] += 1
                     continue
@@ -459,6 +468,112 @@ def revert_objects(args):
                 open(f, "w", errors="replace").write("\n".join(lines))
 
 
+def reloc_sites(exe):
+    """The addresses of every relocated dword of the original (places that hold an address)."""
+    d = exe.d
+    pe = struct.unpack_from("<I", d, 0x3c)[0]
+    base = struct.unpack_from("<I", d, pe + 24 + 28)[0]
+    rva, size = struct.unpack_from("<II", d, pe + 24 + 96 + 5 * 8)
+    o = next(ro + base + rva - va for name, va, vs, rs, ro in exe.secs if va <= base + rva < va + rs)
+    end, out = o + size, set()
+    while o < end:
+        page, bs = struct.unpack_from("<II", d, o)
+        if bs == 0:
+            break
+        for i in range((bs - 8) // 2):
+            e = struct.unpack_from("<H", d, o + 8 + 2 * i)[0]
+            if e >> 12 == 3:
+                out.add(base + page + (e & 0xfff))
+        o += bs
+    return out
+
+
+def reloc_targets(exe):
+    """Every absolute address the original's code and data refer to (base relocation table)."""
+    d = exe.d
+    pe = struct.unpack_from("<I", d, 0x3c)[0]
+    base = struct.unpack_from("<I", d, pe + 24 + 28)[0]
+    rva, size = struct.unpack_from("<II", d, pe + 24 + 96 + 5 * 8)
+
+    def off(a):
+        for name, va, vs, rs, ro in exe.secs:
+            if va <= a < va + rs:
+                return ro + a - va
+    out = set()
+    o = off(base + rva)
+    end = o + size
+    while o < end:
+        page, bs = struct.unpack_from("<II", d, o)
+        if bs == 0:
+            break
+        for i in range((bs - 8) // 2):
+            e = struct.unpack_from("<H", d, o + 8 + 2 * i)[0]
+            fo = off(base + page + (e & 0xfff)) if e >> 12 == 3 else None
+            if fo:
+                out.add(struct.unpack_from("<I", d, fo)[0])
+        o += bs
+    return sorted(out)
+
+
+def sizes(args):
+    """`extern T g[];` -> `extern T g[N];` where the original itself shows the end: the next address the original
+    refers to is also the next global of ours, so nothing the exe uses lies inside (N may include alignment padding)."""
+    import bisect
+    apply = "--apply" in args
+    exe = Exe()
+    by = decls()
+    T = reloc_targets(exe)
+    A = sorted(by)
+    n, why, edits = 0, collections.Counter(), collections.defaultdict(dict)
+    for a, ds in sorted(by.items()):
+        if not any(re.match(r"\[\s*\]", x[5]) for x in ds) or not all(x[3] for x in ds):
+            continue
+        typ = {x[4].replace("const ", "").strip() for x in ds}
+        rest = {re.sub(r"^\[[^\]]*\]", "", x[5]) for x in ds}
+        if len(typ) != 1 or len(rest) != 1:
+            why["several types"] += 1
+            continue
+        typ = typ.pop()
+        es = 4 if typ.endswith("*") else SIZES.get(typ, (None,))[0]
+        if es is None:
+            why["element is a class"] += 1
+            continue
+        for dim in re.findall(r"\[([^\]]*)\]", rest.pop()):
+            try:
+                es *= int(dim, 0)
+            except ValueError:
+                es = None
+                break
+        i, j = bisect.bisect_right(T, a), bisect.bisect_right(A, a)
+        if es is None or i >= len(T) or j >= len(A):
+            why["no bound"] += 1
+            continue
+        sized = {re.match(r"\[\s*(\w+)\s*\]", x[5]).group(1) for x in ds if re.match(r"\[\s*\w+\s*\]", x[5])}
+        if len(sized) == 1:
+            count = sized.pop()
+        elif T[i] != A[j]:
+            why["the original refers to an address inside (or to an object of ours we do not declare)"] += 1
+            continue
+        elif (T[i] - a) % es or exe.section(a) != exe.section(T[i] - 1):
+            why["gap is not a whole number of elements"] += 1
+            continue
+        else:
+            count = str((T[i] - a) // es)
+        for f, li, name, _, _, arr in ds:
+            if re.match(r"\[\s*\]", arr):
+                edits[f][li] = (name, count)
+        n += 1
+    for f, m in edits.items():
+        lines = open(f, errors="replace").read().split("\n")
+        for li, (name, count) in m.items():
+            lines[li] = re.sub(r"\b%s\s*\[\s*\]" % re.escape(name), "%s[%s]" % (name, count), lines[li], count=1)
+        if apply:
+            open(f, "w", errors="replace").write("\n".join(lines))
+    print("%d arrays sized in %d files%s" % (n, len(edits), " (applied)" if apply else ""))
+    for k, v in why.most_common():
+        print("%6d  %s" % (v, k))
+
+
 def report():
     exe = Exe()
     by = decls()
@@ -477,6 +592,8 @@ if __name__ == "__main__":
         literals(a[1:])
     elif a and a[0] == "defs":
         defs(a[1:])
+    elif a and a[0] == "sizes":
+        sizes(a[1:])
     elif a and a[0] == "revert-objects":
         revert_objects(a[1:])
     else:

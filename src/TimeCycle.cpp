@@ -169,7 +169,7 @@ extern unsigned char gClockHours; // 0xbfd4c7
 extern unsigned char gClockMinutes; // 0xbfd4c6
 extern unsigned short gClockSeconds;                                                                  // 0xbfd4c4 (read as a byte and as a word)
 extern unsigned char gTimeCycleHours_940840[];                                                        // 0x940840 the hours of the 8 time-cycle entries
-extern unsigned char gTable_940860[];                                                                 // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
+unsigned char gTable_940860[8] = {30, 30, 30, 50, 60, 60, 50, 35}; // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
 int g_940868 = 9; // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
 extern short gOldWeather_c0fd18; // 0xc0fd18
 extern short gNewWeather_c0fd1c; // 0xc0fd1c

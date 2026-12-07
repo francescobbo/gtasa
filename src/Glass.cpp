@@ -858,7 +858,7 @@ void Func_73b180(char* col, char* row) {
     *row = 9 - (char)(int)((3000.0 + y) / 600.0);
 }
 
-extern char g_8a1d6c[]; // 0x8a1d6c ""
+extern char g_8a1d6c[4]; // 0x8a1d6c ""
 // the grid square's name: "" inside the 10x10 grid (sic: not the loaded name), else 0
 // 0x73b220
 char* Func_73b220(unsigned char col, unsigned char row) {
@@ -911,8 +911,8 @@ void Func_738840() {
     gNumVerts_cd20c0 = 0;
 }
 
-extern char gTempVerts_cf82a8[];    // 0xcf82a8 (vertex 0x400 of the buffer)
-extern short gTempIndices_cee2a8[]; // 0xcee2a8 (index 0x800)
+char gTempVerts_cf82a8[18432]; // 0xcf82a8 (vertex 0x400 of the buffer)
+short gTempIndices_cee2a8[1024]; // 0xcee2a8 (index 0x800)
 extern int gNumVerts_cd20b8;        // 0xcd20b8
 extern int gNumIndices_cd20bc;      // 0xcd20bc
 int* gTex_cdb318; // 0xcdb318
@@ -932,8 +932,8 @@ void Func_7388d0() {
     gNumIndices_cd20bc = 0x800;
 }
 
-extern char gTempVerts_cfcaa8[];    // 0xcfcaa8 (vertex 0x600)
-extern short gTempIndices_ceeaa8[]; // 0xceeaa8 (index 0xc00)
+char gTempVerts_cfcaa8[18432]; // 0xcfcaa8 (vertex 0x600)
+short gTempIndices_ceeaa8[1024]; // 0xceeaa8 (index 0xc00)
 int gNumVerts_cd20b0; // 0xcd20b0
 int gNumIndices_cd20b4; // 0xcd20b4
 // and for the batch starting at vertex 0x600 / index 0xc00

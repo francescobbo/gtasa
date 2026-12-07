@@ -6,7 +6,7 @@
 #include "IKChain.h"
 #include "Timer.h"
 
-extern char g_8a1d6c[]; // 0x8a1d6c
+extern char g_8a1d6c[4]; // 0x8a1d6c
 extern float gTimeStep; // 0xc0fd50 time step
 
 // the first argument is unused

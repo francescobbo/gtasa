@@ -777,7 +777,7 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
     return found;
 }
 
-extern int gVehicleSlotModels_c0fef0[]; // 0xc0fef0
+int gVehicleSlotModels_c0fef0[110]; // 0xc0fef0
 // 0x57f6f0
 void ReportChangedVehicleSlots_57f6f0() {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
@@ -1888,7 +1888,7 @@ CSector::~CSector() {} // the members' destructors flush the lists
 
 int gNumColPoints_c100c4; // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
 extern int gCutsceneState;         // 0xbd6f38
-extern char gStatNameBuf[];                // 0xbfe9b0 debug message buffer
+extern char gStatNameBuf[356];                // 0xbfe9b0 debug message buffer
 void ShutdownIplStore();                    // 0x406060
 void Func_634370();                    // 0x634370
 void Func_567550();                    // 0x567550

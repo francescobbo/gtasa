@@ -38,8 +38,8 @@ extern char gArr_c355a8[0x190]; // 0xc355a8
 extern char gArr_c35738[0x190]; // 0xc35738
 extern char gArr_c358c8[0x190]; // 0xc358c8
 extern char g_c35de8; // 0xc35de8
-extern char gBigMsg0_c35e68[]; // 0xc35e68
-extern char gBigMsg3_c35fe8[]; // 0xc35fe8
+extern char gBigMsg0_c35e68[128]; // 0xc35e68
+extern char gBigMsg3_c35fe8[128]; // 0xc35fe8
 extern char g_c36068_595[0x80]; // 0xc36068
 extern char gArr_c36168[0x190]; // 0xc36168
 extern const char* gField_c362fc; // 0xc362fc the zone name the HUD shows next
@@ -86,7 +86,7 @@ extern int g_ca5118_4ca[]; // 0xca5118
 struct CPointRoute;
 extern CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 extern float g_ca6dc0; // 0xca6dc0
-extern char gGxtBuf[]; // 0xca7c48
+extern char gGxtBuf[552]; // 0xca7c48
 extern unsigned char gGeneratorsForced; // 0xca8970
 extern unsigned char g_ca8971_6f4; // 0xca8971
 extern char gBikeHandling_cb5964[][0x40]; // 0xcb5964
@@ -97,9 +97,9 @@ extern char g_cb92d0; // 0xcb92d0
 extern char g_cb92d1; // 0xcb92d1
 extern unsigned char g_cb92d3; // 0xcb92d3
 extern int d6c_cb92d4; // 0xcb92d4
-extern unsigned char g_cbc000[]; // 0xcbc000
-extern unsigned char g_cbc800[]; // 0xcbc800
-extern unsigned char g_cbd000[]; // 0xcbd000
+extern unsigned char g_cbc000[2048]; // 0xcbc000
+extern unsigned char g_cbc800[2048]; // 0xcbc800
+extern unsigned char g_cbd000[2048]; // 0xcbd000
 extern float gWaterBlend_cbef20[2]; // 0xcbef20
 extern unsigned int gWaterWaveStart_721; // 0xcbef34
 struct RwTexture;
@@ -111,8 +111,8 @@ extern RwTexture* g_cbef4c; // 0xcbef4c (the "waterwake" texture)
 extern void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
 extern CPlantSurfProp g_cc4230_5f[]; // 0xcc4230 (the table of plant surface properties; the count is at 0xcc5dcc)
 extern float gScrPos[0x40]; // 0xcc5dd0
-extern int gScrPairs[]; // 0xcc6010
-extern char g_cc6090[]; // 0xcc6090
+extern int gScrPairs[32]; // 0xcc6010
+extern char g_cc6090[64]; // 0xcc6090
 extern int g_cc60d0; // 0xcc60d0 the 2d-effect plugin offset in RpGeometry (set by the plugin registration at 0x7296c0 unit)
 extern char gScriptAttractors[64][0x40]; // 0xcc69d8
 extern int gNumBirds_cc9edc; // 0xcc9edc

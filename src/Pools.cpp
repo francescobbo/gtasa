@@ -560,7 +560,7 @@ float g_c01900[7]; // 0xc01900
 float g_c01954[7]; // 0xc01954
 float g_c01970[7]; // 0xc01970
 float g_c018e4[7]; // 0xc018e4
-extern float g_c0198c[];  // 0xc0198c
+float g_c0198c[7]; // 0xc0198c
 
 // 0x567a60
 void Func_567a60() {

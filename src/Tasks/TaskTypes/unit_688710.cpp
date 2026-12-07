@@ -39,9 +39,9 @@ unsigned short gModelId = 65535; // 0x93ffb4
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
 extern int g_8b764c;                                                                          // 0x8b764c 30
-extern const char g_8badb4[];                                                                 // 0x8badb4 (GXT key)
+extern const char g_8badb4[8];                                                                 // 0x8badb4 (GXT key)
 extern const char g_8badbc[];                                                                 // 0x8badbc (GXT key)
-extern const char g_8badd0[];                                                                 // 0x8badd0 (GXT key)
+extern const char g_8badd0[8];                                                                 // 0x8badd0 (GXT key)
 extern const char g_8badd8[];                                                                 // 0x8badd8 (GXT key)
 
 // 0x688710

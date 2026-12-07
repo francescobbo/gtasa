@@ -2,6 +2,7 @@
 #include "AEAudioData.h"
 #include "AEAudioHardware.h"
 #include "AECutsceneTrackManager.h"
+unsigned short gCutsceneTracks_91e65c[20] = {180, 175, 178, 179, 178, 175, 175, 175, 175, 176, 184, 183, 182, 181, 55050, 14755, 55050, 15523, 14564, 16862}; // 0x91e65c
 int g_91e6c0 = -1; // 0x91e6c0
 // 0x4e66e0
 void CAECutsceneTrackManager::PlayPreloadedCutsceneTrack() {

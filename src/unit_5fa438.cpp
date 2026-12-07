@@ -35,9 +35,9 @@ int g_c96164; // 0xc96164
 // 0x5fa580
 void Func_5fa580(short a0, char a1) { gGangs[a0].m_nPedModelOverride = a1; }
 
-extern int gPedTypeGroups[];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
+extern int gPedTypeGroups[30];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
 extern int g_c9d014;                             // 0xc9d014
-extern short gGroupCounts[];                     // 0xc9c018
+extern short gGroupCounts[60];                     // 0xc9c018
 void InitRandomOrder(int n);                     // 0x422900 shuffles 0..n-1
 int GetRandomOrderItem(int i);                   // 0x422930 the i-th shuffled index
 // the first model of the entry's group whose streaming byte is 1, in shuffled order (-1 when none);

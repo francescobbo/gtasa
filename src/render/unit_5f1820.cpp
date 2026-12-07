@@ -73,7 +73,7 @@ void Func_82e840(int);                           // 0x82e840
 void Func_82e800(int);                           // 0x82e800
 int Func_82eb70(int, int, int, int, int, int);   // 0x82eb70
 int Func_82ebb0(int, int, int);                  // 0x82ebb0
-extern int g_c908c0[];                           // 0xc908c0
+int g_c908c0[4]; // 0xc908c0
 __declspec(noinline) RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic);   // 0x5f61c0 (defined below; kept out of line: the original calls it)
 __declspec(noinline) void Func_5f3a60();                              // 0x5f3a60 (kept out of line: the original calls it)
 __declspec(noinline) void Func_5f25b0(int a0);                        // 0x5f25b0 (kept out of line: the original calls it)
@@ -1682,8 +1682,8 @@ int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, RwTexture* a3
     return Func_82ebb0(p0->field_c, p1->field_14, p1->field_20);
 }
 
-extern char g_lit_944054[];        // 0x944054
-extern char g_lit_944060[];        // 0x944060
+char g_lit_944054[12] = {0, 0, -128, 63}; // 0x944054
+char g_lit_944060[4] = {-1, -1, -1, -1}; // 0x944060
 float gMaterial_944010[17] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f}; // 0x944010 a D3DMATERIAL9: diffuse, ambient, specular, emissive, power
 float gAmbient_959d58[3]; // 0x959d58 the ambient light colour
 void Func_830c80(void* material);  // 0x830c80 (RwD3D9SetMaterial)
@@ -2063,7 +2063,7 @@ void Func_5f6fd0() {
 }
 
 extern float gWind;                 // 0xd0d040
-extern float gWindTable_93f6f8[16]; // 0x93f6f8
+float gWindTable_93f6f8[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f}; // 0x93f6f8
 // the plants' wind bending: an interpolated table walk in strong wind, a slow sine otherwise
 // 0x5f70c0
 float Func_5f70c0() {
@@ -2197,8 +2197,8 @@ __declspec(noinline) bool Func_5f6890(int a0, int a1);     // 0x5f6890
 __declspec(noinline) void Func_5f67a0(float a0, float a1); // 0x5f67a0
 CPlantSurfProp* GetSurfaceEntry(unsigned short surface);   // 0x729660 (0 past 0xb2)
 
-extern char gCamMat[]; // 0xbfce94
-extern char gCamMatrix2[]; // 0xbfcedc
+extern char gCamMat[72]; // 0xbfce94
+extern char gCamMatrix2[192]; // 0xbfcedc
 extern char g_bfcdb8;                                        // 0xbfcdb8 (the second frustum is tested too)
 __declspec(noinline) void Func_5f6e80(CPPTriPlant* plant, int set); // 0x5f6e80
 // draws the four plant lists: each visible placement (3 plant kinds of its surface, 0x28 each from
@@ -3928,9 +3928,9 @@ void Func_5f6800(RpAtomic* atomic, int data, int val) {
     RpGeometryForAllMaterials((RpGeometry *)((intptr_t)(atomic)->geometry), (RpMaterialCallBack)((intptr_t)Func_5f67d0), (void *)((intptr_t)&data));
 }
 
-extern char gCamMat[]; // 0xbfce94
+extern char gCamMat[72]; // 0xbfce94
 extern char g_bfcdb8;   // 0xbfcdb8
-extern char gCamMatrix2[]; // 0xbfcedc
+extern char gCamMatrix2[192]; // 0xbfcedc
 
 // 0x5f7210
 int Func_5f7210(CPlantLocTri* obj) {

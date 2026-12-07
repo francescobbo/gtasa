@@ -90,7 +90,7 @@ extern unsigned short gNumUsedObjects;            // 0xabc4dc
 extern unsigned short gScriptRectIndex;            // 0xabc4cc
 extern unsigned char g_bffbe0;            // 0xbffbe0
 char g_bfc061; // 0xbfc061
-extern char gStatNameBuf[];                   // 0xbfe9b0
+extern char gStatNameBuf[356];                   // 0xbfe9b0
 extern CStreamedScripts gStreamedScripts;           // 0xabf4d0
 extern CText gText;                                 // 0x949960 (the GXT text table; CText::Load 0x6cdba0)
 extern CSprite2d gScriptSprites[0x80];          // 0xb0c4c0
@@ -149,7 +149,7 @@ static void ResetIntroText_46d(tScriptText* e, float wrapX, float centreSize) {
 }
 // a script parameter read or written as a float (the parameters are untyped 4-byte values)
 static inline float& ScriptParamF(int i) { return gScriptParams[i].fParam; }
-extern int gMissionLocals[];                                                                  // 0xac02d0
+extern int gMissionLocals[0x400];                                                                  // 0xac02d0
 extern CRunningScript* gActiveScripts;                                                        // 0xb02d98
 extern CRunningScript* gIdleScripts;                                                          // 0xac02cc
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c

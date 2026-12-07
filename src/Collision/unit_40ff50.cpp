@@ -865,7 +865,7 @@ void BoxFromSphereAndPoint_4136e0(float* box, const float* s, const float* p) {
 }
 
 int gNumTempEntities_9dd154; // 0x9dd154
-extern CEntity* gTempEntities_9dd118[];                                // 0x9dd118
+CEntity* gTempEntities_9dd118[10]; // 0x9dd118
 float gPedRadius_93f208 = 1.0f; // 0x93f208
 int g_9dd108; // 0x9dd108
 int g_9dd10c; // 0x9dd10c
@@ -1847,16 +1847,16 @@ void ColModelGetTrianglePlanes(CColModel* m) {
 extern CMatrix gColMatAtoB_9e04f0;  // 0x9e04f0 inverse(B) * A keep extern: the class has a constructor, its initializer is not written yet
 extern CMatrix gColMatBtoA_9e04a8;  // 0x9e04a8 inverse(A) * B keep extern: the class has a constructor, its initializer is not written yet
 extern CColSphere gColSpheresA_9dfaa8[];  // 0x9dfaa8 A's spheres (or disks) in B's space, 128 records
-extern int gColSphereIdxA_9df8a8[]; // 0x9df8a8 A's spheres touching B's box (128)
+int gColSphereIdxA_9df8a8[128]; // 0x9df8a8 A's spheres touching B's box (128)
 extern CColSphere gColSpheresB_9deea8[];  // 0x9deea8 B's spheres, then B's disks, in A's space (128 records)
-extern int gColSphereIdxB_9deca8[]; // 0x9deca8 B's spheres touching A's box (128)
-extern int gColBoxIdxB_9deba8[];    // 0x9deba8 B's boxes touching A's bounding sphere (64)
-extern int gColTriIdxB_9de248[];    // 0x9de248 B's triangles touching A's bounding sphere (600)
-extern char gColLineHit_9de238[];   // 0x9de238 per line of A: hit
+int gColSphereIdxB_9deca8[128]; // 0x9deca8 B's spheres touching A's box (128)
+int gColBoxIdxB_9deba8[64]; // 0x9deba8 B's boxes touching A's bounding sphere (64)
+int gColTriIdxB_9de248[600]; // 0x9de248 B's triangles touching A's bounding sphere (600)
+char gColLineHit_9de238[16]; // 0x9de238 per line of A: hit
 extern CColLine gColLinesA_9de038[]; // 0x9de038 A's lines in B's space (start +0, end +0x10; 16)
-extern int gColLineIdx_9ddff8[];    // 0x9ddff8 A's lines tested (all of them)
-extern int gColTriIdxA_9dd698[];    // 0x9dd698 A's triangles touching B's bounding sphere (600)
-extern int gColBoxIdxA_9dd598[];    // 0x9dd598 A's boxes touching B's bounding sphere
+int gColLineIdx_9ddff8[16]; // 0x9ddff8 A's lines tested (all of them)
+int gColTriIdxA_9dd698[600]; // 0x9dd698 A's triangles touching B's bounding sphere (600)
+int gColBoxIdxA_9dd598[64]; // 0x9dd598 A's boxes touching B's bounding sphere
 // a sphere / disk record (centre, radius, surface) copied with its centre moved by m
 static void SphereToSpace_417(CColSphere* out, CColSphere* in, CMatrix* m) {
     CVector t;

@@ -3167,8 +3167,8 @@ void Func_5a1eb0();                                    // 0x5a1eb0
 void SetModelIsDeletable_40a060(int id);                       // 0x40a060
 void SetModelTxdIsDeletable(int modelId);                         // 0x40a0c0
 int g_bd6248; // 0xbd6248
-extern int g_bd6280[];                                 // 0xbd6280
-extern int g_bd624c[];                                 // 0xbd624c
+int g_bd6280[13]; // 0xbd6280
+int g_bd624c[13]; // 0xbd624c
 void Func_40e580();                                    // 0x40e580
 void Func_40a5b0();                                    // 0x40a5b0
 extern unsigned char gStreamingInfo_95c8a6[];                       // 0x95c8a6

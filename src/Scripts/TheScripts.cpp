@@ -110,6 +110,7 @@
 #include "Sprite2d.h"
 #include "IdVector.h"
 #include "IntTriple.h"
+int gScrPairs[32]; // 0xcc6010
 tScriptParam gScriptParams[32]; // 0xabb610
 tScriptSequence ScriptSequenceTaskArray[0x40]; // 0xabb8f8
 CScriptModelList gScriptModels; // 0xabff18
@@ -119,7 +120,7 @@ ObjectPool<CVehiclePoolSlot>* gVehiclePool; // 0xc018ac
 ObjectPool<CCutsceneObject>* gObjectPool; // 0xc018b4
 unsigned short gGroupIds_c96758[8]; // 0xc96758
 extern char gCheat_9e0cb3; // 0x9e0cb3
-extern char gCheatActive[];              // 0x9e0c58
+extern char gCheatActive[0x5c];              // 0x9e0c58
 
 
 CStreamedScripts gStreamedScripts; // 0xabf4d0
@@ -1665,7 +1666,7 @@ int GxtStrlen(const char* s);                                    // 0x6cb670
 bool GxtStrncmp(const char* a, const char* b, unsigned short n); // 0x6cb700
 int GetScriptThingHandle_488ad0(int index, unsigned char type);  // 0x488ad0
 CDecisionMakers* GetDecisionMakers();                            // 0x46d320
-extern unsigned gArr_cacaf4_f[];                                                        // 0xcacaf4 (0xe0-byte records)
+unsigned gArr_cacaf4_f[2]; // 0xcacaf4 (0xe0-byte records)
 extern CAudioEngine AudioEngine;                                                        // 0x93c998
 void SetEntryExitFlagByName(const char* name, int a, bool b);                           // 0x4419d0
 void Func_43ce10_9a4(const char* a, const char* b, const char* c, int d, int e, int f); // 0x43ce10
@@ -5317,7 +5318,7 @@ static inline CVector* EntityPos_c7(CEntity* e) {                               
 static inline int ModelParam_c7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
 // commands 700-799; written lazily: a command not written yet stops at its original case label
 // declarations of commands 0x2c0..0x31e (worker 700_0)
-extern CPathNode* gPathNodes[];                                                            // 0x9e7294 (ThePaths +0x804: nodes per area)
+extern CPathNode* gPathNodes[64];                                                            // 0x9e7294 (ThePaths +0x804: nodes per area)
 char Func_4317b0_41e(CEntity* v, CVector* destination, int a, int water);                    // 0x4317b0
 bool __stdcall Func_48edb0(int type, int a, int b, int c);                                // 0x48edb0
 bool Func_586790(CVector* pos, CZoneName name, int type);                                      // 0x586790
@@ -5330,7 +5331,7 @@ void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, floa
 void DrawDebugSquare(float x1, float y1, float x2, float y2);                         // 0x48bd40
 extern char gDbgScriptAreas;                                                              // 0x8a3648
 float Func_56f540(unsigned short stat);                                              // 0x56f540
-extern char gStatsC[];                                                                   // 0xc0bc28
+extern char gStatsC[8];                                                                   // 0xc0bc28
 // 0x484e70
 char CRunningScript::ProcessCommands700To799(int command) {
     static const unsigned kCases_484e70[100] = {
@@ -8434,10 +8435,10 @@ void MissionCleanupInit();                           // 0x469c40
 void ResetGameLogicState(int a);                     // 0x4441f0
 CRunningScript* StartNewScript_469cb0(int ip);       // 0x469cb0
 extern short gNumExclusive;                          // 0xabbe34
-extern int gMissionOffsets_48f[];                    // 0xabbe48
+extern int gMissionOffsets_48f[200];                    // 0xabbe48
 extern unsigned char g_bffbe0;                       // 0xbffbe0
 char gMissionSpace_af2010[0x10d88]; // 0xaf2010
-extern char gStatNameBuf[];                              // 0xbfe9b0
+extern char gStatNameBuf[356];                              // 0xbfe9b0
 extern char gMissionActive;                          // 0xabbe2a
 static void StartMission_48f() {
     MissionCleanupInit();

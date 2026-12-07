@@ -160,7 +160,7 @@ int CTaskComplexPartner::GetPartnerState() {
 // 0x6ae640
 void CTaskComplexPartner::Func_6ae640(CVector* p0) { m_point = *p0; }
 
-extern char g_8a1d6c[];                  // 0x8a1d6c ""
+extern char g_8a1d6c[4];                  // 0x8a1d6c ""
 void RequestModel_408b00(int id, int flags); // 0x408b00
 // 0x6ae680
 void CTaskComplexPartner::StreamRequiredAnims() {

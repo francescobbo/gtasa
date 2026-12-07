@@ -53,7 +53,7 @@ extern int g_8ba7a4; // 0x8ba7a4
 extern int g_8ba7a8; // 0x8ba7a8
 extern int g_8ba7b4_4ca; // 0x8ba7b4
 extern int g_8ba7b8_4ca; // 0x8ba7b8
-extern char gVtbl[];                                                                  // 0x8a3968
+extern char gVtbl[40];                                                                  // 0x8a3968
 extern void* gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca[];                         // 0x8a54c0
 bool Func_4c5680(CPed* ped, CEntity* other, CEvent* e);                                 // 0x4c5680
 #define TASK_NEW(sz) CTask* t = (CTask*)CTask::operator new(sz)

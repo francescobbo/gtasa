@@ -21,7 +21,7 @@
 int g_9e22a0; // 0x9e22a0
 ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0
 unsigned int g_9e22b4; // 0x9e22b4
-extern CEntryExit* gEntryExitStack_9e2200[]; // 0x9e2200 (0x9e21fc is the element before it)
+CEntryExit* gEntryExitStack_9e2200[4]; // 0x9e2200 (0x9e21fc is the element before it)
 extern CEntryExit* g_9e229c;              // 0x9e229c
 extern int g_9e22a4;                      // 0x9e22a4
 
@@ -639,7 +639,7 @@ LAB_00441375:
     Func_6343d0((int)cVar1, *(CVector*)param_2);
 }
 
-extern CEntity* gCastDraft_d19d28[];      // 0xd19d28
+CEntity* gCastDraft_d19d28[192]; // 0xd19d28
 extern CEntity* g_9e2218[32];    // 0x9e2218
 int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
 

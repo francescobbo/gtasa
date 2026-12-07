@@ -2045,10 +2045,10 @@ bool GetProjectilePos_48df(unsigned char i, CVector* out) {
 }
 
 // weapon aim offset records: 0x18 bytes each, indexed by field_6c (0xd162e8 area)
-extern unsigned short g_d162f8[]; // 0xd162f8
-extern unsigned short g_d162fa[]; // 0xd162fa
-extern unsigned short g_d162fc[]; // 0xd162fc
-extern unsigned short g_d162fe[]; // 0xd162fe
+unsigned short g_d162f8[1]; // 0xd162f8
+unsigned short g_d162fa[1]; // 0xd162fa
+unsigned short g_d162fc[1]; // 0xd162fc
+unsigned short g_d162fe[241]; // 0xd162fe
 
 // 0x76d590
 unsigned short CWeaponInfo::Func_76d590(unsigned char a) {

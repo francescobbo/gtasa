@@ -502,8 +502,8 @@ void CColTrianglePlane::Set(const CCompressedVector* verts, const CColTriangle* 
         axis = n.y <= 0.0f ? 3 : 2;
 }
 
-extern CPathNode* gPathNodes[];                                                                       // 0x9e7294
-extern CCarPathLink* gCarPathLinks[];                                                                // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
+extern CPathNode* gPathNodes[64];                                                                       // 0x9e7294
+extern CCarPathLink* gCarPathLinks[72];                                                                // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 
 // 0x41c710
@@ -618,7 +618,7 @@ CVector CPlaceable::GetRight() {
 // ---- the per-frame car AI of 0x41ea40 (callees and fields by offset; names are placeholders) ----
 class CVehicle;
 extern float gTimeStep;                                    // 0xc0fd50
-extern char gUseCarAI[];                                    // 0x9f50c0 per car recording slot: AI stays on while set
+extern char gUseCarAI[16];                                    // 0x9f50c0 per car recording slot: AI stays on while set
 extern char g_c98fcc;                                      // 0xc98fcc
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CVector* FindPlayerSpeed(int player);                      // 0x560d60

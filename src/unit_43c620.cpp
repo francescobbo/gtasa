@@ -844,7 +844,7 @@ char Func_43d6d0_89b(CPed* ped, int checkGroup) {
     return FindConversation_43d(ped)->IsPlayerInPositionForConversation(checkGroup);
 }
 
-extern char gStatNameBuf[];                                                // 0xbfe9b0
+extern char gStatNameBuf[356];                                                // 0xbfe9b0
 extern unsigned short g_8a2a38_43e;                                    // 0x8a2a38 ("Y", NUL)
 extern unsigned short g_8a2a3c_43e;                                    // 0x8a2a3c ("N", NUL)
 void ClearScriptTimers();                                              // 0x6cb870

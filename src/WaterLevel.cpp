@@ -36,6 +36,9 @@
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+unsigned char g_cbc000[2048]; // 0xcbc000
+unsigned char g_cbc800[2048]; // 0xcbc800
+unsigned char g_cbd000[2048]; // 0xcbd000
 CRGBA gWaterColour_cbbffc; // 0xcbbffc
 CRGBA gWaterColour_723; // 0xcbd800
 CIm3DVertex gTempVerts[0x800]; // 0xcef2a8
@@ -1871,8 +1874,8 @@ void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar a, C
     RenderWaterRect_7265a0(x0, x1, at, y1, left, right, c, d);
 }
 
-extern char gCamMat[];              // 0xbfce94
-extern char gCamMatrix2[];          // 0xbfcedc
+extern char gCamMat[72];              // 0xbfce94
+extern char gCamMatrix2[192];          // 0xbfcedc
 extern char g_bfcdb8;               // 0xbfcdb8
 void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
                             CRenPar d, int pass, int numTriangles, int numVertices, int nx, int ny); // 0x7237b0
