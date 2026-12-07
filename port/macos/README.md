@@ -47,7 +47,7 @@ returned temporary (8). It also defines `_MSC_VER`, which the macOS SDK must not
 |---|---|---|
 | 1 | Every `src/` unit compiles for arm64 | **done**: 416/416, `libgta_game.a` |
 | 2 | 64-bit correctness | casts done (wave 1); raw-offset field accesses: `tools/fieldify.py` (below); 403 `operator new(0x..)`, 222 `long` |
-| 3 | Link: one definition per symbol | 15,573 undefined: ~9.2k data/C names, ~6.4k C++ functions (many are per-unit aliases of one address) |
+| 3 | Link: one definition per symbol | 613 undefined in `gta_sa` (from 15,573): 606 are main's (game functions and globals without a definition, declarations whose signature differs from the definition); 7 port names wait for main's prototypes (CRT `0x8533d0`, `0x8534c8`, `0x8551a0`, `0x854480`, `0x854700`, `0x857060`; `RwMatrixDestroy` declared `extern "C"`) |
 | 4 | RenderWare: librw (GL3 backend first) instead of the original's RW bytes | steps 1–3a, 4.1, 4.2a, 4.2b, 4.3 done (the game's RW API draws textured models in a GL3 window; a D3D9 device on GL draws beside librw; RW's D3D9 driver functions run on it; the game's pipelines draw atomics through RW's D3D9 all-in-one node; the game's vehicle, building and vertex colour pipelines draw in `gta_rw_test`). Next: the same in `gta_sa` once it links (see "Rendering") |
 | 5 | Platform layer: SDL3 window/input, OpenAL or SDL audio, file paths, threads | kernel32/registry/COM/QuickTime/WinSock done (`platform/`); window, input, D3D, sound stop with `PORT_UNIMPLEMENTED` |
 | 6 | First frame, then Metal (SDL3 GPU) | not started |
@@ -165,7 +165,10 @@ caches alone run):
 - RW's driver sends render states from dirty lists before each draw (`0x830a50`); the port sends each at once
   (the device keeps the value a `Get` returns).
 - Stops with `GTA_PORT_TODO`: a librw raster as render target (`0x82e6e0`), video mode change (`0x82ce90`).
-- Still undefined in the range: the image/raster colour conversions `0x8335c0`, `0x833670`, `0x8338c0`.
+- The driver's raster helpers for the game's raster code: size rounding `0x8335c0`, RGBA to pixel `0x833670`,
+  pixel to RGBA `0x8338c0`, image/raster standard functions `0x833ac0`/`0x834a30` (librw's image calls).
+- The RW plugin API (`rw/rwapi_plugins.cpp`): anisotropy (its byte drives the sampler in `RwD3D9SetTexture`),
+  MatFX, UV animation, skin, HAnim key frames, RtAnim schemes (through stream thunks), RtQuatRotate.
 - Open: librw's own render-state defaults are librw's, not RW's driver ones (`0x831310`: cull back, alpha test
   GREATER, blend SRCALPHA/INVSRCALPHA) until the game sets them.
 
