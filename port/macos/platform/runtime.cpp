@@ -1,6 +1,5 @@
 // Port runtime: the stop helpers, the MSVC CRT names without a POSIX twin, the command line.
 #include "platform.h"
-#include "../../../include/CrtArrayNew.h"  // the game's class for ??2 (gta_platform has no game include path)
 
 #include <direct.h>
 #include <errno.h>
@@ -103,7 +102,6 @@ void __movsb(unsigned char* dst, const unsigned char* src, size_t n) { memmove(d
 }  // extern "C"
 
 // The game's names for CRT entry points (src/ declares them by address)
-void* CrtArrayNew::operator new[](size_t size) { return ::operator new(size); }  // 0x8535ae: ??2 (operator new)
 void* operator_new_8535ae(unsigned size) { return ::operator new(size); }        // 0x8535ae, by its plain name
 void CrtFree(void* p) { free(p); }                                               // 0x8534bd: free
 void* CrtMemcpy_854880(void* dst, const void* src, unsigned int n) { return memcpy(dst, src, n); }  // 0x854880: memcpy
@@ -119,6 +117,9 @@ void Func_853aab(const char* fmt, ...) {                                        
 void Func_858006(int code) { exit(code); }                                           // 0x858006: exit
 // 0x853034: throws std::length_error with the message (0x85633a builds the exception, 0x856533 throws it)
 void ThrowLengthError_853034(const char* msg) { throw std::length_error(msg); }
+namespace std {
+void _Xlength_error(const char* msg) { throw std::length_error(msg); }  // 0x853034 under MSVC's name
+}
 double d6c_853c10(double x) { return floor(x); }                                     // 0x853c10: floor
 
 // 0x853dfa / 0x853e0c: srand and rand, MSVC's generator (the game's random sequences depend on it)
@@ -147,11 +148,11 @@ int _ftol2_sse(...) {
 
 // The game's allocator pair (src/MemoryMgr.cpp, C++) under the C names third_party/jpeg-6b/jmemnobs.c calls
 // (the exe links by address; here C and C++ names differ). C++ cannot declare both, so the C ones are asm labels.
-void* RwMalloc(size_t size, int hint);  // 0x778660
+void* RwMalloc(size_t size, unsigned int hint);  // 0x778660 (src/MemoryMgr.cpp: RwUInt32 hint)
 void RwFree(void* p);                   // 0x778680
 extern "C" void* RwMalloc_C(size_t size, int hint) __asm__("_RwMalloc");
 extern "C" void RwFree_C(void* p) __asm__("_RwFree");
-void* RwMalloc_C(size_t size, int hint) { return RwMalloc(size, hint); }
+void* RwMalloc_C(size_t size, int hint) { return RwMalloc(size, (unsigned int)hint); }
 void RwFree_C(void* p) { RwFree(p); }
 
 

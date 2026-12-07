@@ -1094,3 +1094,16 @@ RwImage* RtPNGImageWrite(RwImage* i, const RwChar* name) {
     rw::writePNG(I(i), port::Path(name).c_str());
     return i;
 }
+
+// 0x77d9b0: an atomic's default render callback (RW's AtomicDefaultRenderCallBack: the atomic's pipeline)
+RpAtomic* AtomicDefaultRenderCallBack(RpAtomic* a) {
+    rw::Atomic::defaultRenderCB(A(a));
+    return a;
+}
+// 0x956690: the UV animation dictionary schema (rpuvanim.h). The RtDict functions above take librw's
+// UVAnimDictionary whatever schema they get; the game only passes this one's address.
+extern "C" char port_rpUVAnimDictSchema[0x40] __asm__("__rpUVAnimDictSchema");
+char port_rpUVAnimDictSchema[0x40];
+// src/Core/unit_5b0b80.cpp declares RwMatrixDestroy with C linkage (extern "C" int RwMatrixDestroy(void*))
+extern "C" int port_RwMatrixDestroy_C(void* m) __asm__("_RwMatrixDestroy");
+int port_RwMatrixDestroy_C(void* m) { return RwMatrixDestroy((RwMatrix*)m); }
