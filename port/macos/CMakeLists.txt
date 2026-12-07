@@ -45,7 +45,28 @@ file(GLOB GTA_JPEG_SOURCES CONFIGURE_DEPENDS "${GTA_ROOT}/third_party/jpeg-6b/*.
 add_library(gta_jpeg STATIC ${GTA_JPEG_SOURCES})
 target_compile_options(gta_jpeg PRIVATE -funsigned-char -w)
 
-# The platform layer: the Win32 / DirectX / QuickTime surface of src/ on POSIX and SDL3 (README.md, "Platform layer").
+# RenderWare: librw (third_party/librw, see GTA.md there). NULL first (no rendering: loading, frames, clumps,
+# plugins); GTA_LIBRW_GL3=ON for the OpenGL 3 backend on SDL3.
+option(GTA_LIBRW_GL3 "librw with the GL3 backend (SDL3) instead of NULL" OFF)
+file(GLOB GTA_LIBRW_SOURCES CONFIGURE_DEPENDS
+    "${GTA_ROOT}/third_party/librw/src/*.cpp" "${GTA_ROOT}/third_party/librw/src/d3d/*.cpp"
+    "${GTA_ROOT}/third_party/librw/src/gl/*.cpp" "${GTA_ROOT}/third_party/librw/src/gl/glad/glad.c"
+    "${GTA_ROOT}/third_party/librw/src/ps2/*.cpp" "${GTA_ROOT}/third_party/librw/src/lodepng/lodepng.cpp")
+add_library(librw STATIC ${GTA_LIBRW_SOURCES})
+target_include_directories(librw PUBLIC "${GTA_ROOT}/third_party/librw")
+target_compile_definitions(librw PRIVATE LODEPNG_NO_COMPILE_CPP NDEBUG)
+set_target_properties(librw PROPERTIES CXX_STANDARD 11 CXX_EXTENSIONS OFF C_STANDARD 11)
+target_compile_options(librw PRIVATE -w)
+if(GTA_LIBRW_GL3)
+    find_package(SDL3 REQUIRED CONFIG)
+    find_package(OpenGL REQUIRED)
+    target_compile_definitions(librw PUBLIC RW_GL3 LIBRW_SDL3)
+    target_link_libraries(librw PUBLIC SDL3::SDL3 PRIVATE OpenGL::GL)
+else()
+    target_compile_definitions(librw PUBLIC RW_NULL)
+endif()
+
+# The platform layer:the Win32 / DirectX / QuickTime surface of src/ on POSIX and SDL3 (README.md, "Platform layer").
 find_package(SDL3 REQUIRED CONFIG)
 file(GLOB GTA_PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/platform/*.cpp")
 list(REMOVE_ITEM GTA_PLATFORM_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/platform/main.cpp")
