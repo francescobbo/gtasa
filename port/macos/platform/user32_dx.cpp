@@ -86,8 +86,6 @@ INT_PTR DialogBoxParamA(HINSTANCE, LPCSTR, HWND, DLGPROC, LPARAM) { PHASE5_WINDO
 BOOL EndDialog(HWND, INT_PTR) { PHASE5_WINDOW; }
 HWND GetDlgItem(HWND, int) { PHASE5_WINDOW; }
 
-// ---- phase 4: graphics devices (sound: dsound.cpp) ----
-IDirect3D9* Direct3DCreate9(UINT) { PORT_UNIMPLEMENTED("phase 4: renderer (librw)"); }
-HRESULT DirectDrawCreateEx(GUID*, LPVOID*, REFIID, IUnknown*) { PORT_UNIMPLEMENTED("phase 4: renderer (librw)"); }
+// Direct3D 9 and DirectDraw: d3d9.cpp; DirectSound: dsound.cpp
 
 }  // extern "C"
