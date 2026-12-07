@@ -3776,7 +3776,6 @@ extern char g_bffc15;            // 0xbffc15
 float gDraft_bfff24; // 0xbfff24
 char gDraft_bfff50[128]; // 0xbfff50
 char gDraft_bfffd0[128]; // 0xbfffd0
-extern char gDraft_8ae758[];          // 0x8ae758
 short gDraft_c00318; // 0xc00318
 short gDraft_c00338[17]; // 0xc00338
 extern short gDraft_c0035a[];         // 0xc0035a

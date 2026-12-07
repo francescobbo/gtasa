@@ -2328,9 +2328,6 @@ void Func_584a90_770(CVector* s, CVector* e, CColPoint* hit, char** dist, bool a
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
 extern int gScreenH;                                                          // 0xca3db4 (screen height)
-extern char gStrFlamethrower_771[]; // 0x8be4b8
-extern char gStrSpraycan_771[];     // 0x8be4ac
-extern char gStrExtinguisher_771[]; // 0x8be49b
 extern float gTimeStep;         // 0xc0fd50
 float Draft_54ced0(float x1, float y1, float x2, float y2);                                          // 0x54ced0 (result unused here)
 char StartFireAt(CVector pos, int gen, int a5, char script, float dist);                        // 0x54a170
@@ -2451,11 +2448,11 @@ void* GetAnimHierarchyFromSkinClump(void* clump);                               
 void CWeapon::Func_771a90(CVector pos, CVector dir) { // thiscall, ret 0x18
     char* name;
     if (type == 0x25) {
-        name = gStrFlamethrower_771;
+        name = "flamethrower";
     } else if (type == 0x29) {
-        name = gStrSpraycan_771;
+        name = "spraycan";
     } else if (type == 0x2a) {
-        name = gStrExtinguisher_771;
+        name = ">extinguisher";
     } else {
         if (m_pFxSystem == 0 || type == 0x12)
             return;

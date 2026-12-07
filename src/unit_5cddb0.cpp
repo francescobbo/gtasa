@@ -1170,7 +1170,6 @@ char PedClassFromName_5d1360(const char* name) {
     return 0;
 }
 
-extern const char g_8a3e08[]; // 0x8a3e08: mode string of FileOpen
 void Func_450b90();               // 0x450b90
 
 // path file: "path" opens a block of nodes ended by "end"; a header line "type id name" is followed
@@ -1182,7 +1181,7 @@ void Func_5d1440(const char* path) {
     int type = 0;
     int id = 0;
     char buf[84];
-    FILE* f = FileOpen(path, g_8a3e08);
+    FILE* f = FileOpen(path, "r");
     char* line = LoadLine(f);
     while (line) {
         char c = line[0];
@@ -2179,20 +2178,10 @@ CVehicleStructurePool::CVehicleStructurePool(int n, int unused) {
 // IMG directory loader (placed at the end: uses the streaming types defined above).
 // Each 0x20-byte entry is named "<name>.<ext>"; the extension picks the id space
 // (dff, txd, col, ipl, ...). Known entries are linked into gStreamingInfo's nextOnCd chain.
-extern char g_lit_8a3568[]; // 0x8a3568: mode string of FileOpen ("rb")
-extern const char g_lit_8b4520[]; // 0x8b4520: extension, 3 chars
-extern const char g_lit_8b451c[4]; // 0x8b451c: extension, 3 chars
-extern const char g_lit_8b4518[4]; // 0x8b4518: extension, 3 chars
-extern const char g_lit_8b4514[4]; // 0x8b4514: extension, 3 chars
-extern const char g_lit_8b4510[4]; // 0x8b4510: extension, 3 chars
-extern const char g_lit_8b450c[4]; // 0x8b450c: extension, 3 chars
-extern const char g_lit_8b4508[4]; // 0x8b4508: extension, 3 chars
-extern const char g_lit_8b4504[4]; // 0x8b4504: extension, 3 chars
-extern const char g_str_8a2a60[]; // 0x8a2a60: scanf format for the numeric id
 
 // 0x5d0880
 void Func_5d0880(const char* path, int img) {
-    FILE* f = FileOpen(path, g_lit_8a3568);
+    FILE* f = FileOpen(path, "rb");
     if ((intptr_t)f <= 0)
         return;
     int count;
@@ -2215,7 +2204,7 @@ void Func_5d0880(const char* path, int img) {
                 char* ext = dot + 1;
                 *dot = 0;
                 ok = true;
-                if (strncmp(ext, g_lit_8b4520, 3) == 0) {
+                if (strncmp(ext, "DFF", 3) == 0) {
                     int modelId;
                     if (GetModelInfoByName(rec.name, &modelId) == 0) {
                         rec.offset |= img << 24;
@@ -2224,31 +2213,31 @@ void Func_5d0880(const char* path, int img) {
                     } else {
                         id = modelId;
                     }
-                } else if (strncmp(ext, g_lit_8b451c, 3) == 0) {
+                } else if (strncmp(ext, "TXD", 3) == 0) {
                     id = FindTxdSlot(rec.name);
                     if (id == -1) {
                         id = AddTxdSlot(rec.name);
                         AddVehicleRemapTxd_4d36b0(rec.name, id);
                     }
                     id += 0x4e20;
-                } else if (strncmp(ext, g_lit_8b4518, 3) == 0) {
+                } else if (strncmp(ext, "COL", 3) == 0) {
                     id = FindColSlot_41b0e0(rec.name);
                     if (id == -1)
                         id = AddColSlot_41bed0(rec.name);
                     id += 0x61a8;
-                } else if (strncmp(ext, g_lit_8b4514, 3) == 0) {
+                } else if (strncmp(ext, "IPL", 3) == 0) {
                     id = FindIplSlot(rec.name);
                     if (id == -1)
                         id = AddIplSlot_405b90(rec.name);
                     id += 0x62a7;
-                } else if (strncmp(ext, g_lit_8b4510, 3) == 0) {
-                    sscanf(rec.name + 5, g_str_8a2a60, &id);
+                } else if (strncmp(ext, "DAT", 3) == 0) {
+                    sscanf(rec.name + 5, "%d", &id);
                     id += 0x63a7;
-                } else if (strncmp(ext, g_lit_8b450c, 3) == 0) {
+                } else if (strncmp(ext, "IFP", 3) == 0) {
                     id = CAnimManager::RegisterAnimBlock(rec.name) + 0x63e7;
-                } else if (strncmp(ext, g_lit_8b4508, 3) == 0) {
+                } else if (strncmp(ext, "RRR", 3) == 0) {
                     id = RegisterCarRecording_45e5b0(rec.name) + 0x649b;
-                } else if (strncmp(ext, g_lit_8b4504, 3) == 0) {
+                } else if (strncmp(ext, "SCM", 3) == 0) {
                     id = gStreamedScripts.RegisterScript(rec.name) + 0x6676;
                 } else {
                     *dot = '.';

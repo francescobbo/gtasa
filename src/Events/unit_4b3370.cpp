@@ -198,14 +198,13 @@ bool CEventEditableResponse::InformVehicleOccupants(CPed* ped) {
 // 0x4b3c90
 bool CEventEditableResponse::WillRespond() { return 200 != field_e; }
 
-extern const char gEventEditableName_8a4610[]; // 0x8a4610 (the look-at's debug name)
 // the ped looks at the event's source entity for 2 s (at its head, bone 5, when that is a ped)
 // 0x4b3db0
 void CEventEditableResponse::TriggerLookAt(CPed* ped) {
     CEntity* src = GetSourceEntity();
     if (!src)
         return;
-    gIkMgr.Func_636750(gEventEditableName_8a4610, ped, src, 2000, ((char)src->m_typeStatus & 7) == 3 ? 5 : -1, 0, 1,
+    gIkMgr.Func_636750("CEventEditableResponse", ped, src, 2000, ((char)src->m_typeStatus & 7) == 3 ? 5 : -1, 0, 1,
                                 0.25f, 500, 3, 0);
 }
 

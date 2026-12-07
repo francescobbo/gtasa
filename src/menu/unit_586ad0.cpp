@@ -98,9 +98,6 @@ extern char gMsg[8]; // 0x9e3aa4
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
-extern const char g_str_8a2a60[]; // 0x8a2a60
-extern const char g_str_8b0190[]; // 0x8b0190
-extern const char g_str_8b024c[]; // 0x8b024c
 extern short g_c004d8;            // 0xc004d8
 extern short g_c00748;            // 0xc00748
 char g_c007bb; // 0xc007bb
@@ -1765,7 +1762,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 GxtStrcpy(gStatNameBuf, gGxtBuf);
                 text = gGxtBuf;
                 if (GxtStrlen_735ce0(gGxtBuf) > 0xfd) {
-                    GxtStrcpy(g_str_8b024c, gGxtBuf2);
+                    GxtStrcpy("...", gGxtBuf2);
                     GxtStrcat_735c70(gGxtBuf, gGxtBuf2);
                 }
                 value = SaveSlotDate_636ae0(n);
@@ -1819,7 +1816,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                     value = gText.Get("FEM_OFF");
                     RwFree(tmp);
                 } else {
-                    (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(tmp, g_str_8a2a60, this->field_c8 - 1);
+                    (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(tmp, "%d", this->field_c8 - 1);
                     GxtStrcpy(tmp, buf);
                     value = buf;
                     RwFree(tmp);
@@ -1929,13 +1926,13 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         const char* cur = (P + this->m_nCurrentScreenItem)->key;
         if (this->field_d4 == this->field_d0 && !strcmp(cur, "FED_RES") && this->field_1b14 == 1)
             Func_590b50();
-        if (this->field_c8 == this->field_c4 && !strcmp(cur, g_str_8b0190) && this->field_1b14 == 1)
+        if (this->field_c8 == this->field_c4 && !strcmp(cur, "FED_AAS") && this->field_1b14 == 1)
             Func_590b50();
         if (this->field_d4 != this->field_d0 && !strcmp(cur, "FED_RES"))
             Func_590b30(1);
-        if (this->field_c8 != this->field_c4 && !strcmp(cur, g_str_8b0190))
+        if (this->field_c8 != this->field_c4 && !strcmp(cur, "FED_AAS"))
             Func_590b30(1);
-        if (this->field_c8 != this->field_c4 && strcmp(cur, g_str_8b0190) && (page == 4 || page == 0x1b)) {
+        if (this->field_c8 != this->field_c4 && strcmp(cur, "FED_AAS") && (page == 4 || page == 0x1b)) {
             this->field_c8 = this->field_c4;
             Func_590b30(3);
         }

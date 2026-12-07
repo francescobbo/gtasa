@@ -182,7 +182,6 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // response 0x5e2 (a drug deal): when o is doing task 0x390, the group's leader has +0x534 == 1
 // and o is not a player: the follower nearest o (4..10 away) gets o's "CompDoDealResp" task, o a
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
-extern const char g_str_8b74e0[16]; // 0x8b74e0 "CompDoDealResp"
 // 0x615fd0
 class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !o->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x390))
@@ -216,7 +215,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
         return 0;
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
-    CTaskComplexPartnerDeal task(g_str_8b74e0, o, true, 0.0f, zero);
+    CTaskComplexPartnerDeal task("CompDoDealResp", o, true, 0.0f, zero);
     {
         CTaskSimpleNone none; // unused, sic
         g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
@@ -227,7 +226,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIkMgr.Func_636750(g_str_8b74e0, q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750("CompDoDealResp", q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = o;
     return 0;
@@ -235,7 +234,6 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
 
 // response 0x5e3 (a greeting): as 0x615fd0 with "CompGreetResp" and a random greeting 0..5 (the
 // partner event's type is that + 1)
-extern const char g_str_8b74f0[]; // 0x8b74f0 "CompGreetResp"
 // 0x616260
 class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !o->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x390))
@@ -270,7 +268,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     int greet = RandomRange(0, 6);
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
-    CTaskComplexPartnerGreet task(g_str_8b74f0, o, 1, 0.0f, greet, zero);
+    CTaskComplexPartnerGreet task("CompGreetResp", o, 1, 0.0f, greet, zero);
     {
         CTaskSimpleNone none; // unused, sic
         g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
@@ -281,7 +279,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIkMgr.Func_636750(g_str_8b74f0, q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750("CompGreetResp", q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = o;
     return 0;

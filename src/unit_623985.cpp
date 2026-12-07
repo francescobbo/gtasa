@@ -563,7 +563,7 @@ void CPedScriptedTaskRecordData::AssociateWithTask(CTask* task) {
     m_status = 1;
 }
 
-extern const char* gPedTypeNames_945a60[32]; // 0x945a60: "PLAYER1" ... "MISSION8"
+const char* gPedTypeNames_945a60[32] = {"PLAYER1", "PLAYER2", "PLAYER_NETWORK", "PLAYER_UNUSED", "CIVMALE", "CIVFEMALE", "COP", "GANG1", "GANG2", "GANG3", "GANG4", "GANG5", "GANG6", "GANG7", "GANG8", "GANG9", "GANG10", "DEALER", "MEDIC", "FIREMAN", "CRIMINAL", "BUM", "PROSTITUTE", "SPECIAL", "MISSION1", "MISSION2", "MISSION3", "MISSION4", "MISSION5", "MISSION6", "MISSION7", "MISSION8"}; // 0x945a60 "PLAYER1" ... "MISSION8"
 // the first record of ms_scriptedTasks with +0x4, +0x8 and +0xc clear (-1 if none)
 // 0x624ec0
 int GetScriptedTaskSlot() {

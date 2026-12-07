@@ -54,7 +54,6 @@
 #include "WanderAvoidanceState.h"
 #include "ColModel.h"
 
-extern const char g_8a39c4[16]; // 0x8a39c4
 extern char gVtbl_8a399c[40];   // 0x8a399c CTaskSimpleScratchHead vtable
 extern CPathNode* gPathNodes[64]; // 0x9e7294 path nodes per area (0x1c each)
 
@@ -3203,7 +3202,7 @@ CTask* CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed* arg) {
     int t = src->GetTaskType();
     if (t == 0x190) {
         arg->Say(0xce, 0, 1.0f, 0, 0, 0);
-        CTaskSimpleRunAnim* r = new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, g_8a39c4, 0);
+        CTaskSimpleRunAnim* r = new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, "ScratchHead", 0);
         if (!r) return 0;
         *(void**)r = (void*)gVtbl_8a399c; // vtable store after the ctor, as in the asm
         return (CTask*)r;

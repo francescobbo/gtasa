@@ -80,7 +80,7 @@ int g_b1263c; // 0xb1263c
 int g_b12640; // 0xb12640
 int g_b12648; // 0xb12648
 CIm3DVertex* g_b1264c; // 0xb1264c the next vertex of gTempVerts (gta-reversed Fx_c::m_pVerts)
-extern const char* gShopTypeNames_9151f0[11]; // 0x9151f0: None, CarMods, ... Property
+const char* gShopTypeNames_9151f0[11] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"}; // 0x9151f0 None, CarMods, ... Property
 unsigned short Func_766a40(void* atomic); // 0x766a40
 float g_c0f6e0; // 0xc0f6e0
 float g_c0f6e4; // 0xc0f6e4
@@ -3069,10 +3069,6 @@ void Func_4a15d0() {
     memset(gShopItemFlags_b0eae8, 0, 0x230);
 }
 
-extern const char g_8a3df4[20];                         // 0x8a3df4: data file name
-extern const char g_8a3e08[];                         // 0x8a3e08: file mode
-extern const char g_8a3dec[8];                         // 0x8a3dec: section name
-extern const char g_8a3de8[4];                         // 0x8a3de8: strtok delimiters
 int CompareName(const char* a, const char* b); // 0x8559f4 (0 = equal)
 void SuspendCounter();                                // 0x57a7e0
 void ResumeCounter();                                 // 0x57a810
@@ -3081,8 +3077,8 @@ extern int g_b12038;                              // 0xb12038
 
 // 0x4a1630
 void Func_4a1630() {
-    FILE* f = FileOpen(g_8a3df4, g_8a3e08);
-    FindShopSection_4a0df0(f, g_8a3dec);
+    FILE* f = FileOpen("data\\shopping.dat", "r");
+    FindShopSection_4a0df0(f, "prices");
     gNumShopPrices_b11b58 = 0;
     for (const char* sec = NextShopSection_4a0e90(f); sec; sec = NextShopSection_4a0e90(f)) {
         int type = -1;
@@ -3097,7 +3093,7 @@ void Func_4a1630() {
                 continue;
             if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                 break;
-            char* name = strtok(l, g_8a3de8);
+            char* name = strtok(l, " \t,");
             int id = 0; // type 2 leaves it unset in the original
             if (type == 4 || type == 5 || type == 6)
                 id = (int)HashKeyUpper(name);
@@ -3110,17 +3106,17 @@ void Func_4a1630() {
             int n = gNumShopPrices_b11b58;
             gShopItemIds_b0f5d8[n] = id;
             gShopItemFlags_b0eae8[n] = 0;
-            strtok(0, g_8a3de8);
+            strtok(0, " \t,");
             if (type >= 4 && type <= 6) {
-                strtok(0, g_8a3de8);
-                strtok(0, g_8a3de8);
+                strtok(0, " \t,");
+                strtok(0, " \t,");
             } else if (type == 9) {
-                strtok(0, g_8a3de8);
+                strtok(0, " \t,");
             }
-            char* a = strtok(0, g_8a3de8);
-            char* b = strtok(0, g_8a3de8);
-            char* c = strtok(0, g_8a3de8);
-            char* d = strtok(0, g_8a3de8);
+            char* a = strtok(0, " \t,");
+            char* b = strtok(0, " \t,");
+            char* c = strtok(0, " \t,");
+            char* d = strtok(0, " \t,");
             gShopItemStats_b0ed18[n][0] = (signed char)GetShopStatIndex_4a0a70(a);
             gShopItemStats_b0ed18[n][2] = (signed char)GetShopStatIndex_4a0a70(c);
             gShopItemStats_b0ed18[n][1] = (signed char)atoi(b);
@@ -3151,42 +3147,42 @@ void Func_4a1850_lb8(const char* name) {
     g_b12014_4a2 = 0;
     g_b12038 = 0;
     SuspendCounter();
-    FILE* f = FileOpen(g_8a3df4, g_8a3e08);
-    if (FindShopSection_4a0df0(f, g_8a3dec))
+    FILE* f = FileOpen("data\\shopping.dat", "r");
+    if (FindShopSection_4a0df0(f, "prices"))
         FindShopSection_4a0df0(f, name);
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
             continue;
         if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
             break;
-        char* tok = strtok(l, g_8a3de8);
+        char* tok = strtok(l, " \t,");
         int key = Func_4a09d0(tok, (int)gNextDraft_b12010);
         int cnt = g_b12014_4a2;
         ShopLayoutEntry* row = &g_b0ff38_ent[cnt];
         row->id = key;
-        memcpy(row->name, strtok(0, g_8a3de8), 8);
+        memcpy(row->name, strtok(0, " \t,"), 8);
         switch ((int)gNextDraft_b12010) {
             case 4:
-                row->field_8 = atoi(strtok(0, g_8a3de8));
+                row->field_8 = atoi(strtok(0, " \t,"));
                 break;
             case 5: {
-                char* a = strtok(0, g_8a3de8);
-                char* b = strtok(0, g_8a3de8);
+                char* a = strtok(0, " \t,");
+                char* b = strtok(0, " \t,");
                 row->field_8 = (int)HashKeyUpper(a);
                 row->field_c = atoi(b);
                 break;
             }
             case 6: {
-                char* a = strtok(0, g_8a3de8);
-                char* b = strtok(0, g_8a3de8);
+                char* a = strtok(0, " \t,");
+                char* b = strtok(0, " \t,");
                 row->field_8 = (a[0] == '-') ? -1 : atoi(a);
                 row->field_c = (int)HashKeyUpper(b);
                 break;
             }
         }
         for (int i = 0; i < 4; i++)
-            strtok(0, g_8a3de8);
-        row->field_4 = atoi(strtok(0, g_8a3de8));
+            strtok(0, " \t,");
+        row->field_4 = atoi(strtok(0, " \t,"));
         for (int i = 0; i < g_b12018_4a2; i++)
             if (row->id == g_b0fe98[i][0])
                 row->field_4 = g_b0fe98[i][1];

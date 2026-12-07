@@ -469,8 +469,8 @@ void CPedIntelligence::SetPedDecisionMakerType(int a0) {
     }
 }
 
-extern const char* gPedDecisionFiles_945728[5];   // 0x945728
-extern const char* gGroupDecisionFiles_94573c[1]; // 0x94573c
+const char* gPedDecisionFiles_945728[5] = {"m_empty.ped", "m_norm.ped", "m_tough.ped", "m_weak.ped", "m_steal.ped"}; // 0x945728
+const char* gGroupDecisionFiles_94573c[1] = {"MISSION.grp"}; // 0x94573c
 
 // 0x61cb80
 void Func_61cb80(int index, char* out) { sprintf(out, gPedDecisionFiles_945728[index]); }

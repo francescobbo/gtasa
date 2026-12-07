@@ -45,7 +45,6 @@ extern unsigned char gActiveCam;         // 0xbfc4a1
 CBaseModelInfo* GetAtomicHierarchyId(void* clump); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0
 void RequestModel_408b00(int id, int flags);   // 0x408b00
-extern char gVtbl_8b7eb4[];                    // 0x8b7eb4 vtable
 // 0x626010
 void CPlayerPed::Vfunc23() {}
 

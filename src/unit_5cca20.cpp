@@ -38,7 +38,7 @@ RpAtomic* Func_5ccae0(RpAtomic* a0) {
 }
 
 char g_c510b4; // 0xc510b4 (hashes made)
-extern const char* gNames_943bdc[6]; // 0x943bdc
+const char* gNames_943bdc[6] = {"cscopcarla92", "cscopcarsf", "csbravura", "CsFireLa", "csmothership", "CsVoodoo"}; // 0x943bdc
 unsigned gHashes_c5109c[6]; // 0xc5109c
 // for the 6 named models: 0x5f18a0 on every atomic of the clump
 // 0x5ccb00

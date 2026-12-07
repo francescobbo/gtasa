@@ -273,7 +273,6 @@ void Func_636d30();         // 0x636d30
 void Func_5ec890(int slot); // 0x5ec890
 char* GetUserFilesDir();    // 0x778fa0
 char Func_5ece00(int);      // 0x5ece00 (the caller pushes one 0 arg; the definition in unit_5ead60.cpp takes none; its result is read as char)
-extern char g_lit_8a3568[]; // 0x8a3568: mode string of FileOpen
 
 // 0x636e50
 // asm: pops 1 byte, runs the save, returns 0 when it succeeded, else 2 (matches menu caller, which treats it as bool)
@@ -298,7 +297,7 @@ bool __stdcall Func_636ec0(char s) {
     gPcSave.error = 0;
     sprintf(path, "%s%i.b", gSaveFilePrefix, s + 1);
     DeleteFileA(path);
-    FILE* f = FileOpen(path, g_lit_8a3568);
+    FILE* f = FileOpen(path, "rb");
     if (f) {
         FileClose(f);
         return false;

@@ -61,7 +61,6 @@ unsigned short gModel = 65535; // 0x93fff8
 unsigned short g_abb8e8; // 0xabb8e8
 short g_abb8f4; // 0xabb8f4
 
-extern const char g_8a3838[]; // 0x8a3838
 char gSwitchFlag; // 0xabb8ea
 int gSwitchDefault; // 0xabb8ec
 int gSwitchValue; // 0xabb8f0
@@ -1493,9 +1492,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CPed* b = (gPedPool->GetAtRef(gScriptParams[1].iParam));
             float f = PF_s0(2);
             CVector zero = {0.0f, 0.0f, 0.0f};
-            CTask* t = new CTaskComplexPartnerGreet(g_8a3838, b, true, f, gScriptParams[3].iParam, zero);
+            CTask* t = new CTaskComplexPartnerGreet("COMMAND_TASK_GREET_PARTNER", b, true, f, gScriptParams[3].iParam, zero);
             GivePedScriptedTask(gScriptParams[0].iParam, t, command);
-            t = new CTaskComplexPartnerGreet(g_8a3838, a, false, f, gScriptParams[3].iParam, zero);
+            t = new CTaskComplexPartnerGreet("COMMAND_TASK_GREET_PARTNER", a, false, f, gScriptParams[3].iParam, zero);
             GivePedScriptedTask(gScriptParams[1].iParam, t, command);
             return 0;
         }

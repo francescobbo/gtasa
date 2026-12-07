@@ -622,7 +622,6 @@ void Func_43b230() {
     return;
 }
 
-extern char gBulkAddress_8a2620[];                // 0x8a2620 (a string)
 unsigned char g_9e0c85; // 0x9e0c85
 void SetPedSlots(int* models); // 0x40ce10
 void Func_5bc1d0(CPed*, char);                   // 0x5bc1d0
@@ -646,7 +645,7 @@ void Func_43b7f0() {
         local[7] = 0xfffffffe;
         SetPedSlots(local);
         uVar1 = FindPlayerPed(-1);
-        uVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
+        uVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0("gimpleg", "gimpleg", 0x11);
         uVar1 = FindPlayerPed(-1);
         if (uVar1->m_pedState != 0x32) {
             Func_5bc1d0(FindPlayerPed(-1), (char)('\0'));
@@ -769,9 +768,6 @@ void Func_43c4e0() {
 }
 
 extern unsigned char g_c1021f;   // 0xc1021f
-extern char g_8a2618[8];          // 0x8a2618 (a string)
-extern char g_8a2634[];          // 0x8a2634 (a string)
-extern char g_8a2670[];          // 0x8a2670 (a string)
 extern unsigned char g_9e0c66;   // 0x9e0c66
 void SetModelIsDeletable_40a060(int);    // 0x40a060
 void ResortCarLists();              // 0x40bc10
@@ -950,7 +946,7 @@ void Func_43b630() {
         SetPedSlots(models);
 
         CPlayerPed* ped = FindPlayerPed(-1);
-        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0(g_8a2618, (const char*)0, 0);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0("torso", (const char*)0, 0);
         ped = FindPlayerPed(-1);
         ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"shortskhaki", (const char*)"shorts", 2);
         ped = FindPlayerPed(-1);
@@ -1004,15 +1000,15 @@ void Func_43bb10() {
         SetPedSlots(models);
 
         CPlayerPed* ped = FindPlayerPed(-1);
-        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0(g_8a2618, g_8a2618, 0);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0("torso", "torso", 0);
         ped = FindPlayerPed(-1);
-        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"legsheart", g_8a2670, 2);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"legsheart", "legs", 2);
         ped = FindPlayerPed(-1);
         ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"timberhike", (const char*)"bask1", 3);
         ped = FindPlayerPed(-1);
         ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"groucho", (const char*)"grouchos", 0xf);
         ped = FindPlayerPed(-1);
-        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"hairpink", g_8a2634, 1);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbef0((const char*)"hairpink", "head", 1);
 
         ped = FindPlayerPed(-1);
         if (ped->m_pedState != 0x32) {

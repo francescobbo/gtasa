@@ -1470,7 +1470,6 @@ int g_9e25f0; // 0x9e25f0
 CVehicle* g_9e25c8_d; // 0x9e25c8 the vehicle 0x42d630 makes from a car model (SetUpCarOccupants fills its driver / passengers)
 extern CVector g_9e2648;                      // 0x9e2648
 
-extern const char gStr_8a30a0_d[]; // 0x8a30a0 "CODEGW1"
 
 void WorldRemove(class CEntity* e);                                                   // 0x57c480
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);                                            // 0x5bc1d0
@@ -1903,7 +1902,7 @@ void StartDefensiveGangWar() {
              ((unsigned int)gGangColG[g_9e2624] << 16) |
              ((unsigned int)gGangColB[g_9e2624] << 8) |
              0xffu);
-        g_9e2638 = SetCoordBlip(4, gAttackPos_9e2654, 2, color, gStr_8a30a0_d);
+        g_9e2638 = SetCoordBlip(4, gAttackPos_9e2654, 2, color, "CODEGW1");
         int sprite;
         switch (g_9e2624) {
             case 0: sprite = 0x3b; break;

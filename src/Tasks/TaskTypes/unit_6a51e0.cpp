@@ -1327,8 +1327,6 @@ extern CVector g_948e50_6ab;         // 0x948e50 jet pack offset from the bone
 extern CVector g_948e5c_6ab;         // 0x948e5c its rotation axis
 extern CVector gAxisX;               // 0x9456dc an axis
 extern CVector g_9456e8;             // 0x9456e8 an axis
-extern char g_str_jetball1_8bb860[]; // 0x8bb860 "jetball1"
-extern char g_str_jetball2_8bb854[12]; // 0x8bb854 "jetball2"
 float g_949064_6ab = 0.2f; // 0x949064 0.2
 float g_949060_6ab = 10.0f; // 0x949060 10
 float g_94905c_6ab = 79.57747f; // 0x94905c 79.58
@@ -1402,8 +1400,8 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* ped) {
     else if (d < -lim)
         d = -lim;
     float lean = (float)(d * 180.0 / PI * g_949060_6ab);
-    JetBall_6ab(this, (RwObject*)clump, g_str_jetball1_8bb860, lean, false);
-    JetBall_6ab(this, (RwObject*)this->m_JetPackClump, g_str_jetball2_8bb854, lean, true);
+    JetBall_6ab(this, (RwObject*)clump, "jetball1", lean, false);
+    JetBall_6ab(this, (RwObject*)this->m_JetPackClump, "jetball2", lean, true);
     RwFrameUpdateObjects(frame);
     RpClumpRender((RpClump *)this->m_JetPackClump);
     DoJetPackEffect(ped);

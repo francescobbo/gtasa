@@ -8510,7 +8510,7 @@ void CVehicle::Func_71cd90(char param_2) {
     if (param_2 != '\0') {
         param_2 = 0;
         SetStatValue(0x15, 1000.0f);
-        iVar2->m_playerData->m_pPedClothesDesc->Func_5bb660(g_8b1f44, 1);
+        iVar2->m_playerData->m_pPedClothesDesc->Func_5bb660("afro", 1);
         Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
     } else {
         param_2 = 0x5f;

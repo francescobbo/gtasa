@@ -762,14 +762,13 @@ CTask* CTaskComplexPartner::ControlSubTask(CPed* p) {
     return m_pSubTask;
 }
 
-extern const char g_partnerDealAnimBlock[]; // 0x8baa88 "gangs"
 
 // 0x6b0740 target: ??0CTaskComplexPartnerDeal@@QAE@PBDPAVCPed@@_NMUCVector@@@Z
 __declspec(noinline) CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char* name, CPed* partner,
                                                                       bool lead, float distance, CVector point)
     : CTaskComplexPartner(name, partner, lead, distance, true, 1, point) {
     m_taskId = 1202;
-    memcpy(m_animBlockName, g_partnerDealAnimBlock, 6);
+    memcpy(m_animBlockName, "gangs", 6);
 }
 
 // 0x6b07f0

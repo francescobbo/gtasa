@@ -39,10 +39,6 @@ unsigned short gModelId = 65535; // 0x93ffb4
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
 extern int g_8b764c;                                                                          // 0x8b764c 30
-extern const char g_8badb4[8];                                                                 // 0x8badb4 (GXT key)
-extern const char g_8badbc[];                                                                 // 0x8badbc (GXT key)
-extern const char g_8badd0[8];                                                                 // 0x8badd0 (GXT key)
-extern const char g_8badd8[];                                                                 // 0x8badd8 (GXT key)
 
 // 0x688710
 CTaskGangHasslePed::CTaskGangHasslePed(CPed* target, int mode, int minTime, int maxTime)
@@ -1932,13 +1928,13 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         if ((unsigned)(now - this->field_1c) <= 0xfa0) return this->m_pSubTask;
         if (F & 8) {
             if (F & 0x1000) return this->m_pSubTask;
-            PrintMessageNow(gText.Get(g_8badd0), 0xbb8, 1, 1);
+            PrintMessageNow(gText.Get("PROS_01"), 0xbb8, 1, 1);
             F |= 0x1000;
             return this->m_pSubTask;
         }
         F = (F & 0xfffe) | 2;
         this->field_24 = now;
-        PrintMessageNow(gText.Get(g_8badd8), 0x7d0, 1, 1);
+        PrintMessageNow(gText.Get("PROS_02"), 0x7d0, 1, 1);
         return this->m_pSubTask;
     }
 
@@ -1963,7 +1959,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             if (t < 0x1fffffff || (short)TM < 0xbb8) {
                 F |= 4;
                 TM = 0;
-                PrintMessageNow(gText.Get(g_8badb4), 0xbb8, 1, 1);
+                PrintMessageNow(gText.Get("PROS_09"), 0xbb8, 1, 1);
                 return this->m_pSubTask;
             }
             TM = 0x1f40;
@@ -1974,7 +1970,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             TM = 0;
             return this->m_pSubTask;
         }
-        PrintMessageNow(gText.Get(g_8badd0), 0xbb8, 1, 1);
+        PrintMessageNow(gText.Get("PROS_01"), 0xbb8, 1, 1);
         TM = 0x1f40;
         return this->m_pSubTask;
     }
@@ -2002,8 +1998,8 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         F = (F & 0xfffd) | 4;
         TM = 0;
         ClearPrints(0);
-        PrintMessageNow(gText.Get(g_8badbc), 0x7d0, 1, 1);
-        PrintMessageNow(gText.Get(g_8badb4), 0xbb8, 1, 1);
+        PrintMessageNow(gText.Get("PROS_06"), 0x7d0, 1, 1);
+        PrintMessageNow(gText.Get("PROS_09"), 0xbb8, 1, 1);
     }
     if (!(F & 0x800)) b->AddHealth(2);
     return this->m_pSubTask;

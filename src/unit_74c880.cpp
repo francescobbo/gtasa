@@ -46,6 +46,7 @@
 #include "QueuedMarker.h"
 #include "C3dMarker.h"
 #include "rw_api.h"
+extern float gFlt_8a1d44_752; // 0x8a1d44 kept as a named constant: a literal changes the code here
 CSkidmark gSkidmarks[32]; // 0xce6890
 CBulletTrace gBulletTraces[16]; // 0xce9510
 CRegisteredMotionBlurStreak gMotionBlurStreaks[4]; // 0xce97d0
@@ -56,7 +57,6 @@ tDirectionArrow gDirectionArrows[5]; // 0xced0b0
 void* gMarkerClumps[7]; // 0xce94c0
 unsigned int g_ce94f0; // 0xce94f0
 bool gMirrorsInit; // 0xce9505
-extern float gFlt_8a1d44_752;  // 0x8a1d44: 3.0f
 
 // Unit 0x74c880-0x753ae0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): skidmarks, marker
 // records, 3d markers, checkpoints.

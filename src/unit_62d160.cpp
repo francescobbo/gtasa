@@ -64,6 +64,8 @@
 #include "Pools.h"
 #include "Common.h"
 #include "CarCounts.h"                                                                                                                    // 0x9e0bd4
+extern float gDraft_8a1d40; // 0x8a1d40 kept as a named constant: a literal changes the code here
+extern float gDraft_8aea58; // 0x8aea58 kept as a named constant: a literal changes the code here
 CIdList gGangCars[11]; // 0xc9bd80
 unsigned short g_93fe04 = 65535; // 0x93fe04
 unsigned short g_93fe08 = 65535; // 0x93fe08
@@ -78,8 +80,6 @@ int gCurrArea; // 0xbffbe4
 CZoneInfo* gCurrentZoneInfo; // 0xc98fd8
 unsigned char gPedCountTable[12][2][20]; // 0xc9b1a8
 unsigned char g_c9d00e_d; // 0xc9d00e
-extern float gDraft_8a1d40;          // 0x8a1d40
-extern float gDraft_8aea58;          // 0x8aea58
 float g_c98fb0; // 0xc98fb0 quotas
 float g_c98fb4; // 0xc98fb4 quotas
 float g_c98fb8; // 0xc98fb8 quotas
@@ -627,26 +627,16 @@ bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity
 // whether a ped model may use an attractor script: cops (ped type 6 of the model info +0x28) only
 // COPSIT / COPLOOK / BROWSE, which only they use; listed models for DANCER, STRIPW and the casino /
 // bar ones (those exclude theirs); STRIPM not for type 5
-extern const char g_str_8b7ffc[]; // 0x8b7ffc "COPSIT"
-extern const char g_str_8b7ff4[8]; // 0x8b7ff4 "COPLOOK"
-extern const char g_str_8b7fec[8]; // 0x8b7fec "BROWSE"
-extern const char g_str_8b7fe4[8]; // 0x8b7fe4 "DANCER"
-extern const char g_str_8b7fdc[8]; // 0x8b7fdc "BARGUY"
-extern const char g_str_8b7fd4[8]; // 0x8b7fd4 "PEDROUL"
-extern const char g_str_8b7fcc[8]; // 0x8b7fcc "PEDCARD"
-extern const char g_str_8b7fc4[8]; // 0x8b7fc4 "PEDSLOT"
-extern const char g_str_8b7fbc[8]; // 0x8b7fbc "STRIPW"
-extern const char g_str_8b7fb4[8]; // 0x8b7fb4 "STRIPM"
 // 0x62eac0
 bool Func_62eac0(int model, const char* name) {
     if (!name)
         return true;
     int type = ((CPedModelInfo*)gModelInfos[model])->m_nPedType;
-    if (!_stricmp(name, g_str_8b7ffc) || !_stricmp(name, g_str_8b7ff4) || !_stricmp(name, g_str_8b7fec))
+    if (!_stricmp(name, "COPSIT") || !_stricmp(name, "COPLOOK") || !_stricmp(name, "BROWSE"))
         return type == 6;
     if (type == 6)
         return false;
-    if (!_stricmp(name, g_str_8b7fe4)) {
+    if (!_stricmp(name, "DANCER")) {
         switch (model) {
             case 0xc:
             case 0x14:
@@ -665,7 +655,7 @@ bool Func_62eac0(int model, const char* name) {
         }
         return false;
     }
-    if (!_stricmp(name, g_str_8b7fdc) || !_stricmp(name, g_str_8b7fd4) || !_stricmp(name, g_str_8b7fcc) || !_stricmp(name, g_str_8b7fc4)) {
+    if (!_stricmp(name, "BARGUY") || !_stricmp(name, "PEDROUL") || !_stricmp(name, "PEDCARD") || !_stricmp(name, "PEDSLOT")) {
         switch (model) {
             case 0x1b:
             case 0x23:
@@ -695,7 +685,7 @@ bool Func_62eac0(int model, const char* name) {
         }
         return true;
     }
-    if (!_stricmp(name, g_str_8b7fbc)) {
+    if (!_stricmp(name, "STRIPW")) {
         switch (model) {
             case 0x57:
             case 0xf4:
@@ -706,7 +696,7 @@ bool Func_62eac0(int model, const char* name) {
         }
         return false;
     }
-    if (!_stricmp(name, g_str_8b7fb4))
+    if (!_stricmp(name, "STRIPM"))
         return ((CPedModelInfo*)gModelInfos[model])->m_nPedType != 5;
     return true;
 }

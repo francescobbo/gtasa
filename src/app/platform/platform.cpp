@@ -145,7 +145,6 @@ char Func_779500();                            // 0x779500
 void Func_8376f0(char* path);                  // 0x8376f0
 float gVec_9465e8[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8
 extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
-extern const char g_8a3e08[];                // 0x8a3e08 ("r")
 
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
@@ -424,7 +423,7 @@ bool Func_637c00() {
     if (!iface)
         return g_ca3dec != 0;
     char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
-    void* file = iface->fopen(path, g_8a3e08);
+    void* file = iface->fopen(path, "r");
     LayoutBulkCall_7794e0((intptr_t)path);
     if (file) {
         char line[1024];
@@ -470,9 +469,6 @@ bool Func_637c00() {
     return g_ca3dec != 0;
 }
 
-extern const char s_8ae5f4[];     // 0x8ae5f4 (open mode of views.txt)
-extern const char s_fmt_8b8204[]; // 0x8b8204 (view line format)
-extern const char s_8b81a0[];     // 0x8b81a0 (empty-ish %s argument)
 
 // 0x637e30
 // Draft: writes one preset view line for obj (floats at +0x80/+0x84 plus the vector from 0x6377a0)
@@ -483,7 +479,7 @@ int Func_637e30(RwCamera* obj) {
     if (!iface)
         return 0;
     char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
-    void* file = iface->fopen(path, s_8ae5f4);
+    void* file = iface->fopen(path, "a");
     LayoutBulkCall_7794e0((intptr_t)path);
     if (!file) {
         Func_637990("Cannot open preset view file");
@@ -494,9 +490,9 @@ int Func_637e30(RwCamera* obj) {
     float local_10;
     Func_6377a0(obj, &local_4, pos, &local_10);
     char buf[1024];
-    sprintf(buf, s_fmt_8b8204, (double)pos[0], (double)pos[1], (double)pos[2], (double)local_4,
+    sprintf(buf, "%0.6f %0.6f %0.6f  %0.6f %0.6f  %0.6f %0.6f %s%d\n", (double)pos[0], (double)pos[1], (double)pos[2], (double)local_4,
             (double)local_10, (double)obj->nearPlane,
-            (double)obj->farPlane, s_8b81a0, g_ca3dec);
+            (double)obj->farPlane, "View", g_ca3dec);
     strlen(buf); // +0x120 slot of the original (strlen per unit_7650c0); result unused
     if (iface->fputs(buf, file) < 1) {
         Func_637990("Cannot write to preset view file");

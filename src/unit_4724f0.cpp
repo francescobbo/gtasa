@@ -160,7 +160,6 @@ int GetActualScriptThingIndex(int handle, unsigned char type);     // 0x488d00
 CDecisionMakers* GetDecisionMakers();                        // 0x46d320
 void* TaskNew(unsigned size);                                // 0x639c00
 CPS2Keyboard g_c019a8_lb8; // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
-extern const char gUsedInScript_8a3808_lb8[];      // 0x8a3808 "Used in script..."
 void Func_43cde0_lb8(CPed* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
 bool IsConversationAtNode(const char* name, CPed* ped); // 0x43d630
@@ -186,7 +185,6 @@ bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
 void Func_6253b0(int a, int b, int c);                     // 0x6253b0
 extern int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
-extern const char g_8a37fc_b2[]; // 0x8a37fc
 void* GetAnimation(const char* name, void* block);                        // 0x4de4f0
 bool Func_4e0670(RwObject* clump);                                                // 0x4e0670
 void InitClumpAnimData(RwObject* clump);                                          // 0x4e0da0
@@ -512,7 +510,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char block[0x10];
             ReadTextLabel(name, 0x18);
             ReadTextLabel(block, 0x10);
-            if (strcmp(name, g_8a37fc_b2) != 0) {
+            if (strcmp(name, "NONE") != 0) {
                 CPatrolRoute::PointInfo names(name, block);
                 gScriptPatrolRoute.Add(&pos, &names);
             } else {
@@ -801,7 +799,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x736: // IS_PS2_KEYBOARD_KEY_JUST_PRESSED (name: gta-reversed); condition: 0x567bf0 (key, 1, "Used in script") -- always false
             CollectParameters(1);
-            UpdateCompareFlag(g_c019a8_lb8.Func_567bf0((unsigned short)gScriptParams[0].iParam, 1, (intptr_t)gUsedInScript_8a3808_lb8));
+            UpdateCompareFlag(g_c019a8_lb8.Func_567bf0((unsigned short)gScriptParams[0].iParam, 1, (intptr_t)"Used in script"));
             return 0;
         case 0x73e: { // random car in sphere, no save (x, y, z, radius, model; <0 any deletable) -> nearest handle or -1
             CollectParameters(5);
@@ -865,7 +863,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x735: // IS_PS2_KEYBOARD_KEY_PRESSED (name: gta-reversed); condition: 0x567c00 (key, 1, "Used in script") -- always false
             CollectParameters(1);
-            UpdateCompareFlag(g_c019a8_lb8.Func_567c00((unsigned short)gScriptParams[0].iParam, 1, (intptr_t)gUsedInScript_8a3808_lb8));
+            UpdateCompareFlag(g_c019a8_lb8.Func_567c00((unsigned short)gScriptParams[0].iParam, 1, (intptr_t)"Used in script"));
             return 0;
         case 0x73b: { // vehicle (handle) +0x3db bit 6 = !param
             CollectParameters(2);

@@ -448,11 +448,10 @@ int* CRunningScript::GetPointerToScriptVariable(int) {
     return 0;
 }
 
-extern const char gNoName_8a36a0[7]; // 0x8a36a0 "noname"
 
 // 0x469860
 void CRunningScript::Init() {
-    memcpy(name, gNoName_8a36a0, 7);
+    memcpy(name, "noname", 7);
     base = 0;
     prev = 0;
     next = 0;

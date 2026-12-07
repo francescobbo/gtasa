@@ -278,13 +278,11 @@ void InitClothes() {
     LoadClothesRules_5bb9a0();
 }
 
-extern char g_lit_8a3dd4[]; // 0x8a3dd4
-extern char g_lit_8b1ffc[]; // 0x8b1ffc
 // 0x5bc020
 void Func_5bc020() {
     int r0 = Func_5bbe40();
-    int r1 = CAnimManager::GetAnimationBlockIndex(g_lit_8a3dd4);
-    int r2 = CAnimManager::GetAnimationBlockIndex(g_lit_8b1ffc);
+    int r1 = CAnimManager::GetAnimationBlockIndex("fat");
+    int r2 = CAnimManager::GetAnimationBlockIndex("muscular");
     if (r0 == 55) {
         RequestModel_408b00(r1 + 25575, 18);
         SetModelIsDeletable_40a060(r2 + 25575);
@@ -395,9 +393,6 @@ void Func_5bc350(float a0) {
     Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 
-extern char g_8a2618[8]; // 0x8a2618 (a string)
-extern char g_8a2670[]; // 0x8a2670 (a string)
-extern char g_8a2634[]; // 0x8a2634 (a string)
 extern unsigned char g_8b1f6c[]; // 0x8b1f6c
 extern unsigned char g_8b1f4c[]; // 0x8b1f4c
 extern unsigned char g_8a5f58[]; // 0x8a5f58
@@ -420,10 +415,10 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
     if (!strcmp(b, "-"))
         b = 0;
     CClothes* rec = gPlayerInfos[0].m_ped->m_playerData->m_pPedClothesDesc;
-    if (!strcmp(part, g_8a2618)) SetHashPair_5bc380(&rec->field_0[10], &rec->field_0[0], a, b);
-    if (!strcmp(part, g_8a2670)) SetHashPair_5bc380(&rec->field_0[12], &rec->field_0[3], a, b);
+    if (!strcmp(part, "torso")) SetHashPair_5bc380(&rec->field_0[10], &rec->field_0[0], a, b);
+    if (!strcmp(part, "legs")) SetHashPair_5bc380(&rec->field_0[12], &rec->field_0[3], a, b);
     if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380(&rec->field_0[13], &rec->field_0[4], a, b);
-    if (!strcmp(part, g_8a2634)) SetHashPair_5bc380(&rec->field_0[11], &rec->field_0[1], a, b);
+    if (!strcmp(part, "head")) SetHashPair_5bc380(&rec->field_0[11], &rec->field_0[1], a, b);
     if (!strcmp(part, "necklace")) SetHashPair_5bc380(&rec->field_0[23], &rec->field_0[5], a, b);
     if (!strcmp(part, "watch")) SetHashPair_5bc380(&rec->field_0[24], &rec->field_0[6], a, b);
     if (!strcmp(part, "glasses")) SetHashPair_5bc380(&rec->field_0[25], &rec->field_0[7], a, b);
@@ -1043,8 +1038,8 @@ RwTexture* Func_5beb10(RwTexture* tex, int slot, unsigned key, int* nextSlot) {
 
 // RenderWare (and RpSkin / RpHAnim plugin) calls of the builder; placeholder names
 extern CDirEntry gPlayerImgEntries_c4a820[];                                                                                     // 0xc4a820
-extern char* gDefaultClothes_943634[5];                                                                                     // 0x943634 model names for empty slots 0-4
-extern char* gClothesTexNames_943678[10];                                                                                   // 0x943678 texture names of the 10 materials
+char* gDefaultClothes_943634[5] = {"torso", "head", "hands", "legs", "feet"}; // 0x943634 model names for empty slots 0-4
+char* gClothesTexNames_943678[10] = {"torso", "head", "torso", "legs", "feet", "necklace", "watch", "glasses", "hat", "extra1"}; // 0x943678 texture names of the 10 materials
 CClothes* gOldDesc_c4ece0; // 0xc4ece0
 char gRebuildFatMuscle_9436a0 = 1; // 0x9436a0
 char gRebuildModels_9436a1 = 1; // 0x9436a1
@@ -1059,7 +1054,7 @@ void* Func_7f96d0_5bf(RpHAnimHierarchy* hier, int flags, int a2);               
 void Func_7f9930_5bf(void* frame, void* hier);                                                                              // 0x7f9930
 void Func_7fc040_5bf(void* atomic, int type);                                                                               // 0x7fc040
 int Func_5bcbf0(int a0);                                                                                                    // 0x5bcbf0
-extern char* gClothesNames_943648[12];                                                                                      // 0x943648 player_torso, player_legs, player_face, player_feet, then torso / legs / face texture names (normal, fat, ripped)
+char* gClothesNames_943648[12] = {"player_torso", "player_legs", "player_face", "player_feet", "torso", "torso_fat", "torso_ripped", "legs", "legs_fat", "legs_ripped", "face", "face_fat"}; // 0x943648 player_torso, player_legs, player_face, player_feet, then torso / legs / face texture names (normal, fat, ripped)
 static void* Txd_5be(int slot) {
     CTxdDef* t = gTxdPool->GetAt(slot);
     return t->txd; // sic: no check of a free slot

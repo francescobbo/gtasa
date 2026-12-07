@@ -1394,7 +1394,6 @@ struct PoolSlot_565fa0;
 template void ObjectPool<PoolSlot_565fa0>::Flush();
 
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
-extern char gStr_8ae8bc[];                               // 0x8ae8bc: text key for the message
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void Func_45f3e0(unsigned char a);                       // 0x45f3e0
@@ -1410,7 +1409,7 @@ void CPlayerInfo::KillPlayer() {
         return;
     m_nPlayerState = 1;
     CDarkel::ResetOnPlayerDeath();
-    char* text = gText.Get(gStr_8ae8bc);
+    char* text = gText.Get("DEAD");
     PrintBig(text, 4000, 2);
     IncrementStat_572cd0(0x87, 1.0f);
     EndGangWar(0);

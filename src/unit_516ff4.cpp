@@ -375,8 +375,6 @@ char gHudOn; // 0xc3552a
 extern double g_8a1d10; // 0x8a1d10 kept as a named constant: a literal changes the code here
 extern double g_8a1dd0; // 0x8a1dd0 kept as a named constant: a literal changes the code here
 extern double g_8a1f20; // 0x8a1f20 kept as a named constant: a literal changes the code here
-extern double gMoreDraft_8a22b0;    // 0x8a22b0
-extern double gMoreDraft_8adb10;    // 0x8adb10
 extern float g_93f564[]; // 0x93f564 (a float table; the swim code reads it at byte offsets 0 and +12 from 0x93f564)
 CEntity* gIgnoredEntity; // 0xc100b0 the entity the line tests skip
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
@@ -6476,13 +6474,12 @@ int CControllerConfig::BindingKey(int action, int slot) {
 // 0x53d810
 char CControllerConfig::Func_53d810(int a0) { return 0; }
 
-extern char g_lit_8ae2bc[]; // 0x8ae2bc
 // 0x53d820
 const char* CControllerConfig::Func_53d820(int a0) {
     if (a0 != 36) {
         return 0;
     }
-    return gText.Get(g_lit_8ae2bc);
+    return gText.Get("FEC_LBC");
 }
 
 // 0x53d850
@@ -7798,7 +7795,7 @@ void CCamera::Func_51a9c0() {
     // every step is double arithmetic, each intermediate rounded to float (fstp DWORD)
     iVar1 = DraftCall_00853e0c();
     t = (float)((double)iVar1 / g_8a1f20);
-    t = (float)((double)t * gMoreDraft_8adb10 + g_8a1d10);
+    t = (float)((double)t * 1.3999999985098839 + g_8a1d10);
     s->field_18 = t * s->field_18;
     iVar1 = DraftCall_00853e0c();
     t = (float)((double)iVar1 / g_8a1f20);
@@ -7814,12 +7811,11 @@ void CCamera::Func_51a9c0() {
     s->field_24 = t * s->field_24;
     iVar1 = DraftCall_00853e0c();
     t = (float)((double)iVar1 / g_8a1f20);
-    t = (float)((double)t * gMoreDraft_8a22b0 + g_8a1dd0);
+    t = (float)((double)t * 1.5 + g_8a1dd0);
     s->field_28 = t * s->field_28;
     return;
 }
 
-extern float gGlobalDraft_8a1ef8;                   // 0x8a1ef8
 float gGlobalDraft_bfc048; // 0xbfc048
 float gGlobalDraft_bfc04c; // 0xbfc04c
 CVector g_bfd208; // 0xbfd208 (copy of the camera source, 0x51a0c0)

@@ -119,7 +119,7 @@ void LoadColBounds(CColDef* d) {
 FILE* FileOpenWrite(const char* name);             // 0x5488b0
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
 int FileClose(FILE* f);                            // 0x548970
-extern const char* gColAccelFile_943c08;           // 0x943c08: "MODELS\CINFO.BIN"
+const char* gColAccelFile_943c08 = "MODELS\\CINFO.BIN"; // 0x943c08 "MODELS\CINFO.BIN"
 // end of the level-load cache: written out when it was being built (state 1), then freed
 // 0x5cd110
 void EndColAccelCache() {
