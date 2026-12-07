@@ -30,10 +30,8 @@
 
 // ---- the driver (rw_internals.cpp; the SDK-named ones are in rw_api.h) and the game's units ----
 static D3DCAPS9* Caps() { return (D3DCAPS9*)RwD3D9GetCaps(); }
-int Func_82a240(unsigned size, IDirect3DVertexBuffer9** out);  // 0x82a240: RW D3D9 driver internal (dynamic VB)
-int Func_82ed70(const void* matrix);                           // 0x82ed70: RW D3D9 driver internal (world transform)
-void SetAlpha(int on);                                         // 0x8328f0: RW D3D9 driver internal (vertex alpha)
-int Func_8329e0();                                             // 0x8329e0: RW D3D9 driver internal (its state)
+// RwD3D9DynamicVertexBufferCreate, RwD3D9SetTransformWorld, Func_8329e0: rw_api.h
+void SetAlpha(int on);  // 0x8328f0: RW D3D9 driver internal (vertex alpha)
 bool Func_4d3d10(int n, void** out);  // 0x4d3d10: index buffer from the game's pool (src/Models/unit_4d3c7e.cpp)
 void Func_4d3d30(RwResEntry* res);    // 0x4d3d30: the entries' destroy notify (the same unit)
 extern float gAmbient_959d58[3];      // 0x959d58: ambient colour for 0x830d20 (src/render/unit_5f1820.cpp)
@@ -524,7 +522,7 @@ static int DefaultInstance(void* object, RxD3D9ResEntryHeader* h, int reinstance
                 ok = RwD3D9CreateVertexBuffer(s->stride, size, (void**)&s->vertexBuffer, (RwUInt32*)&s->offset);
             } else {
                 s->managed = 0;
-                ok = Func_82a240(size, (IDirect3DVertexBuffer9**)&s->vertexBuffer);
+                ok = RwD3D9DynamicVertexBufferCreate(size, (void**)&s->vertexBuffer);
             }
             if (!ok) return 0;
         }
@@ -663,7 +661,7 @@ static void DefaultLighting(void* object) {
 
 // 0x78b580: D3D clipping off for an atomic whose bounding sphere is inside the camera's frustum (0x82f580); a
 // world sector (its bounding box, 0x82f5e0) is not rendered through these pipelines on the port
-void Func_78b580(void* object, unsigned char type) {
+void _rwD3D9EnableClippingIfNeeded(void* object, RwUInt32 type) {
     int inside = 0;
     rw::Camera* cam = (rw::Camera*)gRwEngineInstance->curCamera;
     if (type == 1)
@@ -698,7 +696,7 @@ static void Draw(RxD3D9ResEntryHeader* h, RxD3D9InstanceData* inst) {
 // texture stages for that combination.
 static void DefaultRender(RwResEntry* entry, void* object, unsigned char type, unsigned flags) {
     _rwD3D9SetPixelShader(nullptr);
-    Func_78b580(object, type);
+    _rwD3D9EnableClippingIfNeeded(object, type);
     RxD3D9ResEntryHeader* h = &entry->header;
     if (h->indexBuffer) _rwD3D9SetIndices(h->indexBuffer);
     _rwD3D9SetStreams(h->vertexStream, h->useOffsets);
@@ -849,7 +847,7 @@ static int AllInOne(PortNodeData* node, rw::Atomic* atomic) {
     if (flags & rw::Geometry::NATIVEINSTANCE) return 1;
     if (node->lighting) node->lighting(atomic);
     rw::Matrix* ltm = atomic->getFrame()->getLTM();
-    Func_82ed70(ltm);
+    RwD3D9SetTransformWorld((const RwMatrix*)ltm);
     int lighting, normalize = 0;
     RwD3D9GetRenderState(D3DRS_LIGHTING, &lighting);
     if (lighting && !(ltm->flags & 0x20001)) {  // neither rwMATRIXTYPENORMAL nor identity

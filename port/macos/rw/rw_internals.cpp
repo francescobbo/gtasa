@@ -68,7 +68,7 @@ static int SetVertexAlpha(int on) {
 }
 
 void SetAlpha(int on) { SetVertexAlpha(on); }  // 0x8328f0 under the game's name
-int Func_8329e0() { return gVertexAlpha; }      // 0x8329e0: the vertex alpha state
+RwBool Func_8329e0() { return gVertexAlpha; }   // 0x8329e0: the vertex alpha state (rw_api.h: no SDK name)
 
 // 0x832520 (first half): a texture with alpha turns blending on as vertex alpha does
 static void SetTextureAlpha(int on) {
@@ -499,7 +499,7 @@ RwBool RwD3D9SetTransform(RwUInt32 state, const void* matrix) {
 
 // 0x82ed70: RwD3D9SetTransformWorld. An RwMatrix (rows right, up, at, pos with the flags in the right row's w) as
 // a D3D matrix; a null or identity-flagged (rwMATRIXINTERNALIDENTITY) matrix sets the identity.
-int Func_82ed70(const void* matrix) {
+RwBool RwD3D9SetTransformWorld(const RwMatrix* matrix) {
     const float* m = (const float*)matrix;
     if (!m || (((const uint32_t*)m)[3] & 0x20000)) {
         RwD3D9SetTransform(D3DTS_WORLD, nullptr);
@@ -634,7 +634,8 @@ struct DynamicVB {
     DynamicVB* next;
 };
 static DynamicVB* gDynamicVBs;  // 0xd236cc
-int Func_82a240(unsigned size, IDirect3DVertexBuffer9** out) {
+RwBool RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void** vertexBuffer) {
+    IDirect3DVertexBuffer9** out = (IDirect3DVertexBuffer9**)vertexBuffer;
     DynamicVB* reuse = nullptr;
     for (DynamicVB* e = gDynamicVBs; e; e = e->next) {
         if (e->inUse) continue;
