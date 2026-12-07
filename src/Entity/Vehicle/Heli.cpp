@@ -514,7 +514,7 @@ LAB_6f9915:
         obj = 0;
         RwFrameForAllObjects(self->m_aCarNodes[12],FindRenderableComponentAtomic, &obj);
         if (obj != 0) {
-            if ((obj->flags & 2) != 0) RpAtomicResyncSphere(obj);
+            if ((obj->flags & 2) != 0) _rpAtomicResyncInterpolatedSphere(obj);
             local_93f578 = obj->radius;
         }
         fv = local_93f578;

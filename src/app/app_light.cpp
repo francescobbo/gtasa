@@ -21,30 +21,28 @@ float gDirCol_d13c0c[3]; // 0xd13c0c
 RpLight* gAmbientLight; // 0xd13c40
 RpLight* gDirLight; // 0xd13c44
 
-void* RemoveLightFromWorld_762(void* world, void* light); // 0x786150
-int DestroyLight(void* light);                        // 0x7868c0
 
 // 0x7625a0
-void* RemoveWorldLights_54b(void* world) {
+RpWorld* RemoveWorldLights_54b(RpWorld* world) {
     if (!world)
         return world;
     if (gAmbientLight) {
-        RemoveLightFromWorld_762(world, gAmbientLight);
-        DestroyLight(gAmbientLight);
+        RpWorldRemoveLight(world, gAmbientLight);
+        RpLightDestroy(gAmbientLight);
         gAmbientLight = 0;
     }
     if (gDirLight) {
-        RemoveLightFromWorld_762(world, gDirLight);
+        RpWorldRemoveLight(world, gDirLight);
         RwFrameDestroy(gDirLight->object.parent);
-        DestroyLight(gDirLight);
+        RpLightDestroy(gDirLight);
         gDirLight = 0;
     }
     for (int i = 0; i < 6; ++i) {
         RpLight*& light = gExtraLights[i];
         if (light) {
-            RemoveLightFromWorld_762(world, light);
+            RpWorldRemoveLight(world, light);
             RwFrameDestroy(light->object.parent);
-            DestroyLight(light);
+            RpLightDestroy(light);
             light = 0;
         }
     }

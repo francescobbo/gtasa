@@ -6,11 +6,16 @@ struct RwTexture;
 struct RwRGBA {
     unsigned char red, green, blue, alpha;
 }; // RW SDK
+struct RwSurfaceProperties { // RW SDK (rwplcore.h)
+    float ambient;  // +0x0
+    float specular; // +0x4
+    float diffuse;  // +0x8
+};
 struct RpMaterial {
     RwTexture* texture;    // +0x0
     RwRGBA color;          // +0x4
     void* pipeline;        // +0x8 RxPipeline*
-    float surfaceProps[3]; // +0xc RwSurfaceProperties: ambient, specular, diffuse
+    RwSurfaceProperties surfaceProps; // +0xc
     short refCount;        // +0x18
     short pad;             // +0x1a
 };

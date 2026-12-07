@@ -1,4 +1,3 @@
-#include "VideoMode.h"
 #include "App.h"
 #include "Text.h"
 #include <windows.h>
@@ -95,7 +94,6 @@ int ShowErrorMessageBox(const char* text) { return MessageBoxA(NULL, text, gWind
 // 0x7791d0
 int ShowWarningMessageBox(const char* text) { return MessageBoxA(NULL, text, gWindowTitle, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST); }
 
-int Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): camera show raster
 bool gField_c33984; // 0xc33984 frame limiter / vsync setting?
 extern bool gLoadingInited;                      // 0xc36428
 
@@ -115,8 +113,8 @@ char Func_779500() { return '\\'; }
 
 // Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
 // 0x779220
-int ShowCameraRaster(RwCamera* cam) {
-    return Func_822b80(((void*)cam), gp_ca3dc0->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
+RwCamera* ShowCameraRaster(RwCamera* cam) {
+    return RwCameraShowRaster(cam, gp_ca3dc0->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
 }
 
 // timeGetTime with the timer resolution raised to its minimum period around the call.
@@ -130,14 +128,13 @@ DWORD GetTimeMsPrecise() {
     return t;
 }
 
-IDirect3DDevice9* Func_82e5a0();          // 0x82e5a0: the D3D device
 
 // Copies the screen-sized surface (32-bit, from 0x82e5a0's raster) into a new image, rotating each
 // pixel's bytes and setting alpha to 0xff. Size is the window client size (0 if no window).
 // Draft: vtable slots are cast by hand (LockRect = slot 13, unverified).
 // 0x7792a0
 RwImage* LayoutBulkCall_7792a0() {
-    IDirect3DDevice9* obj = Func_82e5a0();
+    IDirect3DDevice9* obj = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
     int size[2]; // [0] width, [1] height
     D3DDISPLAYMODE mode;
     obj->GetDisplayMode(0, &mode);
@@ -195,16 +192,15 @@ void SetMousePosition(CVector2D* v) {
 
 void* MemCalloc(size_t n, size_t size, RwUInt32 hint); // 0x7786b0
 RwMemoryFunctions gField_94db78 = {RwMalloc, RwFree, RwRealloc, MemCalloc}; // 0x94db78 the engine's memory functions (passed to 0x8279b0 by 0x637b20)
-void Func_82e480();          // 0x82e480
 
 // 0x779510
-void* Func_779510() { return &gField_94db78; }
+RwMemoryFunctions* Func_779510() { return &gField_94db78; }
 
 // 0x779520
 int Func_779520() { return 1; }
 
 // 0x779530
-void Func_779530() { Func_82e480(); }
+void Func_779530() { RwD3D9DeviceSupportsDXTTexture(); }
 
 
 // Copy of a path (RenderWare engine strlen/strcpy/strchr table) with every '/' turned into '\\'.
@@ -376,10 +372,6 @@ int HaveSoundCard() {
     return ok;
 }
 
-int Func_8274a0();                                // 0x8274a0: current subsystem
-int NumVideoModes();                              // 0x827500: number of video modes
-void Func_827530(CVideoMode* vm, int i);          // 0x827530: video mode info
-void Func_827530(RwVideoMode* vm, int i);         // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
 extern DWORD gVideoMem;                           // 0xd18ae0: total video memory (0x7795e0)
 char** gModeNames; // 0xd1dc30 per video mode, its "W X H X D" name or NULL if unusable
 int gModeNamesSub = -1; // 0x94db98 subsystem the list was made for
@@ -394,10 +386,10 @@ void Func_853aab(const char*, ...); // 0x853aab (printf-style)
 // "W x H x D (FULLSCREEN|WIDESCREEN)" text and the mode index as item data.
 // 0x779990
 void Func_779990(HWND combo) {
-    int count = NumVideoModes();
+    int count = RwEngineGetNumVideoModes();
     for (int i = 0; i < count; i++) {
-        CVideoMode vm;
-        Func_827530(&vm, i);
+        RwVideoMode vm;
+        RwEngineGetVideoModeInfo(&vm, i);
         if ((vm.flags & 1) && vm.width > 0x27f && vm.height > 0x1df) {
             float aspect = (float)vm.height / (float)vm.width;
             Func_853aab("%f\n", aspect);
@@ -413,15 +405,15 @@ void Func_779990(HWND combo) {
     }
 }
 
-// Thunk: tail-jumps to NumVideoModes (0x827500).
+// Thunk: tail-jumps to RwEngineGetNumVideoModes (0x827500).
 // 0x779ac0 target: ?Func_779ac0@@YAHXZ
 __declspec(naked) int Func_779ac0() {
-    __asm { jmp NumVideoModes }
+    __asm { jmp RwEngineGetNumVideoModes }
 }
 
 // 0x779ad0
 int FreeVideoModeNames() {
-    int n = NumVideoModes();
+    int n = RwEngineGetNumVideoModes();
     if (gModeNames) {
         for (int i = 0; i < n; i++)
             (gRwEngineInstance->memoryFuncs.rwfree)(gModeNames[i]);
@@ -436,20 +428,20 @@ int FreeVideoModeNames() {
 // 0x779b40
 char** GetVideoModeNames() {
     if (gModeNames) {
-        if (gModeNamesSub == Func_8274a0())
+        if (gModeNamesSub == RwEngineGetCurrentSubSystem())
             return gModeNames;
         FreeVideoModeNames();
     }
-    gModeNamesSub = Func_8274a0();
-    int n = NumVideoModes();
+    gModeNamesSub = RwEngineGetCurrentSubSystem();
+    int n = RwEngineGetNumVideoModes();
     if (n <= 0)
         return 0;
     gModeNames = (char**)MemCalloc(n, 4, 0);
     if (!gModeNames)
         return 0;
     for (int i = 0; i < n; i++) {
-        CVideoMode vm;
-        Func_827530(&vm, i);
+        RwVideoMode vm;
+        RwEngineGetVideoModeInfo(&vm, i);
         if (!(vm.flags & 1)) {
             gModeNames[i] = 0;
             continue;
@@ -475,17 +467,11 @@ char** GetVideoModeNames() {
 // library calls; their shapes match RwEngineGetNumSubSystems / GetSubSystemInfo /
 // GetCurrentSubSystem / SetSubSystem / GetNumVideoModes / GetVideoModeInfo / SetVideoMode
 // (from memory, unverified), so they stay unnamed.
-int Func_827440();                                        // 0x827440: number of subsystems
-void Func_827470(void* info, int i);                      // 0x827470: subsystem info (0x50 bytes)
-int Func_8274d0(int sub);                                 // 0x8274d0: select subsystem
-int Func_827590(int i);                                   // 0x827590: set video mode
-void Func_82cd40(int a);                                  // 0x82cd40
-void Func_82cdd0(int refRate);                            // 0x82cdd0
 int FindRefreshRate(int w, int h, int depth);             // 0x77a130 (below)
 INT_PTR CALLBACK Func_779ee0(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
 int gField_d1dc5c; // 0xd1dc5c selection done before
 int gNumSubSystems; // 0xd1dc50
-char gSubSystems[16][0x50]; // 0xd18b20
+RwSubSystemInfo gSubSystems[16]; // 0xd18b20
 int gCurSubSystem; // 0xd1dc54
 unsigned gTsc_d1dc64; // 0xd1dc64 rdtsc high
 unsigned gTsc_d1dc68; // 0xd1dc68 rdtsc low
@@ -500,11 +486,10 @@ bool gField_d1dc28; // 0xd1dc28 32-bit mode
 
 extern int gField_94db20;     // 0x94db20: window active (set by the window procedure)
 extern int gVideoMode;        // 0x94db24: current video mode
-void Func_82ce90(int mode);    // 0x82ce90 (RenderWare)
 extern int gScreenH;          // 0xca3db4
 // 0x779cc0
 void Func_779cc0(int mode) {
-    Func_82ce90(mode);
+    RwD3D9ChangeVideoMode(mode);
     Func_7437b0();
     RwCamera* cam = gRwCamera;
     gScreenW = cam->frameBuffer->width;
@@ -515,13 +500,12 @@ void Func_779cc0(int mode) {
 // 0x779d00
 bool Func_779d00() {
     RwVideoMode vm;
-    Func_827530(&vm, gVideoMode);
+    RwEngineGetVideoModeInfo(&vm, gVideoMode);
     return (vm.flags & 1) != 0;
 }
 
 // Device selection dialog init (WM_INITDIALOG). Dialog handle in eax. Fills the subsystem combo (1000)
 // and the video mode combo (0x3e9), selects the saved subsystem and mode, focuses the subsystem combo.
-int Func_827560(); // 0x827560 (RenderWare): current video mode
 // 0x779d30
 void Func_779d30() {
     HWND hDlg;
@@ -529,21 +513,21 @@ void Func_779d30() {
     HWND cbSub = GetDlgItem(hDlg, 1000);
     HWND cbMode = GetDlgItem(hDlg, 0x3e9);
     for (int i = 0; i < gNumSubSystems; i++) {
-        SendMessageA(cbSub, CB_ADDSTRING, 0, (LPARAM)(intptr_t)gSubSystems[i]);
+        SendMessageA(cbSub, CB_ADDSTRING, 0, (LPARAM)(intptr_t)gSubSystems[i].name);
         SendMessageA(cbSub, CB_SETITEMDATA, i, i);
     }
     SendMessageA(cbSub, CB_SETCURSEL, gCurSubSystem, 0);
     Func_779990(cbMode);
     char** names = GetVideoModeNames();
-    if (gVideoMode == -1 && gField_c33a0c < NumVideoModes() && names[gField_c33a0c] != 0) {
-        for (int i = 0; i < NumVideoModes(); i++) {
+    if (gVideoMode == -1 && gField_c33a0c < RwEngineGetNumVideoModes() && names[gField_c33a0c] != 0) {
+        for (int i = 0; i < RwEngineGetNumVideoModes(); i++) {
             if (SendMessageA(cbMode, CB_GETITEMDATA, i, 0) == gField_c33a0c) {
                 gVideoMode = i;
                 break;
             }
         }
     } else {
-        gVideoMode = Func_827560();
+        gVideoMode = RwEngineGetCurrentVideoMode();
     }
     SendMessageA(cbMode, CB_SETCURSEL, gVideoMode, 0);
     SetFocus(cbSub);
@@ -591,14 +575,14 @@ int SelectVideoDevice() {
     if (!gField_d1dc5c) {
         hWnd = gp_ca3dc0->hWnd;
         hInst = gp_ca3dc0->hInstance;
-        gNumSubSystems = Func_827440();
+        gNumSubSystems = RwEngineGetNumSubSystems();
         if (!gNumSubSystems)
             return 0;
         if (gNumSubSystems > 16)
             gNumSubSystems = 16;
         for (int i = 0; i < gNumSubSystems; i++)
-            Func_827470(gSubSystems[i], i);
-        gCurSubSystem = Func_8274a0();
+            RwEngineGetSubSystemInfo(&gSubSystems[i], i);
+        gCurSubSystem = RwEngineGetCurrentSubSystem();
         unsigned hi, lo;
         __asm {
             rdtsc
@@ -608,29 +592,29 @@ int SelectVideoDevice() {
         gTsc_d1dc64 = hi;
         gTsc_d1dc68 = lo;
     }
-    CVideoMode vm;
+    RwVideoMode vm;
     if (gNumSubSystems > 1) {
         gField_d1dc78 = 1;
         if (!gField_d1dc5c && !DialogBoxParamA(hInst, MAKEINTRESOURCEA(0x68), hWnd, Func_779ee0, 0))
             return 0;
-        if (!Func_8274d0(gCurSubSystem))
+        if (!RwEngineSetSubSystem(gCurSubSystem))
             return 0;
     } else {
         gField_d1dc78 = 0;
-        if (!Func_8274d0(gCurSubSystem))
+        if (!RwEngineSetSubSystem(gCurSubSystem))
             return 0;
         if (!gField_d1dc5c) {
             char** usable = GetVideoModeNames();
-            if (usable && gField_c33a0c > 0 && gField_c33a0c < NumVideoModes() && usable[gField_c33a0c]) {
+            if (usable && gField_c33a0c > 0 && gField_c33a0c < RwEngineGetNumVideoModes() && usable[gField_c33a0c]) {
                 gField_c33a08 = gField_c33a0c;
                 gVideoMode = gField_c33a0c;
             } else {
                 for (;;) {
-                    if (gVideoMode >= NumVideoModes()) {
+                    if (gVideoMode >= RwEngineGetNumVideoModes()) {
                         MessageBoxA(NULL, "Cannot find 800x600x32 video mode", "GTA: San Andreas", 0);
                         return 0;
                     }
-                    Func_827530(&vm, gVideoMode);
+                    RwEngineGetVideoModeInfo(&vm, gVideoMode);
                     if (!gField_94db14)
                         break;
                     if (vm.width == 800 && vm.height == 600 && vm.depth == 32 && (vm.flags & 1))
@@ -640,16 +624,16 @@ int SelectVideoDevice() {
             }
         }
     }
-    Func_827530(&vm, gVideoMode);
+    RwEngineGetVideoModeInfo(&vm, gVideoMode);
     gField_c3398c = 0;
-    if (!Func_827590(gVideoMode))
+    if (!RwEngineSetVideoMode(gVideoMode))
         return 0;
     if (vm.flags & 1) {
         Func_421900("%dx%dx%d", vm.width, vm.height, vm.depth);
         int rr = FindRefreshRate(vm.width, vm.height, vm.depth);
         if (rr != -1) {
             Func_421900("refresh %d", rr);
-            Func_82cdd0(rr);
+            RwD3D9EngineSetRefreshRate(rr);
         }
         if (vm.flags & 1) {
             gScreenW = vm.width;
@@ -659,7 +643,7 @@ int SelectVideoDevice() {
     }
     if (vm.depth == 32)
         gField_d1dc28 = true;
-    Func_82cd40(gField_c339fc);
+    RwD3D9EngineSetMultiSamplingLevels(gField_c339fc);
     return 1;
 }
 
@@ -930,7 +914,6 @@ int Func_77a9d0() {
 
 // Declarations for 0x779e40 / 0x77a040 (this unit only).
 void Func_779990(HWND combo); // 0x779990: fills the video mode combo (unit not written yet)
-int Func_827560();            // 0x827560 (RenderWare): current video mode
 extern int gField_d19020;     // 0xd19020: WinMain state
 
 // Subsystem combo (id 1000) and video mode combo (id 0x3e9) of the device selection dialog.
@@ -944,11 +927,11 @@ void Func_779e40() {
     int sel = (int)SendMessageA(cbSub, CB_GETCURSEL, 0, 0);
     if (sel != gCurSubSystem) {
         gCurSubSystem = (int)SendMessageA(cbSub, CB_GETITEMDATA, sel, 0);
-        Func_8274d0(gCurSubSystem);
+        RwEngineSetSubSystem(gCurSubSystem);
         HWND cbMode = GetDlgItem(hDlg, 0x3e9);
         SendMessageA(cbMode, CB_RESETCONTENT, 0, 0);
         Func_779990(cbMode);
-        gVideoMode = Func_827560();
+        gVideoMode = RwEngineGetCurrentVideoMode();
         SendMessageA(cbMode, CB_SETCURSEL, gVideoMode, 0);
     }
 }

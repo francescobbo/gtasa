@@ -5,6 +5,7 @@
 // colours at +0x30, the texture coordinate sets from +0x34, the morph target array at +0x5c).
 // The rest of the RenderWare layout is library code and is not reconstructed here.
 #include "RpMaterialList.h"
+#include "rw_min.h" // RwV3d
 struct RpGeometry;
 struct RpMesh {
     void* indices;      // +0x0 RxVertexIndex*
@@ -22,8 +23,8 @@ struct RpMeshHeader {
 struct RpMorphTarget {
     RpGeometry* parentGeom; // +0x0
     float boundingSphere[4]; // +0x4 RwSphere: centre, radius
-    void* verts;             // +0x14 RwV3d array
-    void* normals;           // +0x18 RwV3d array
+    RwV3d* verts;            // +0x14
+    RwV3d* normals;          // +0x18
 };
 struct RpGeometry {
     char object[8];            // +0x0 RwObject

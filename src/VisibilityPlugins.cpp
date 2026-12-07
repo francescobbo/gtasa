@@ -14,7 +14,6 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "RwPluginCB.h"
 #include "VehicleModelInfo.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
@@ -42,11 +41,6 @@ void TestClumpVisibility(int);                      // 0x767140
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
 // clump helpers (flags, model ids, frame hierarchy ids).
-// plugin copy callback: (dst, src, offset) as the copy functions below take them
-typedef void* (*PluginCopyCB)(void* dst, void* src, int);
-int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCopyCB copy); // 0x825a70
-int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCopyCB copy); // 0x780590
-int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCopyCB copy); // 0x7805c0
 int gPlugin_94d87c = -1; // 0x94d87c
 int gPlugin_94d880 = -1; // 0x94d880
 int gPlugin_94d884 = -1; // 0x94d884
@@ -75,7 +69,7 @@ void* Func_7667c0(void* obj, int, int) {
 }
 
 // 0x7667f0
-void* Func_7667f0(void* dst, void* src, int) {
+void* Func_7667f0(void* dst, const void* src, RwInt32, RwInt32) {
     RWPLUGINOFFSET(AtomicVisibilityData, dst, gPlugin_94d87c)->modelId = RWPLUGINOFFSET(AtomicVisibilityData, src, gPlugin_94d87c)->modelId;
     RWPLUGINOFFSET(AtomicVisibilityData, dst, gPlugin_94d87c)->flags = RWPLUGINOFFSET(AtomicVisibilityData, src, gPlugin_94d87c)->flags;
     return dst;
@@ -91,7 +85,7 @@ void* Func_766830(void* obj, int, int) {
 }
 
 // 0x766850
-void* Func_766850(void* dst, void* src, int) {
+void* Func_766850(void* dst, const void* src, RwInt32, RwInt32) {
     RWPLUGINOFFSET(FrameHierarchyData, dst, gPlugin_94d880)->hierarchyId = RWPLUGINOFFSET(FrameHierarchyData, src, gPlugin_94d880)->hierarchyId;
     return dst;
 }
@@ -100,7 +94,7 @@ void* Func_766850(void* dst, void* src, int) {
 void* Func_766870(void* obj, int, int) { return obj; }
 
 // 0x766880
-void* Func_766880(void* dst, void* src, int) {
+void* Func_766880(void* dst, const void* src, RwInt32, RwInt32) {
     RWPLUGINOFFSET(ClumpVisibilityData, dst, gPlugin_94d884)->field_0 = RWPLUGINOFFSET(ClumpVisibilityData, src, gPlugin_94d884)->field_0;
     return dst;
 }
@@ -119,7 +113,7 @@ typedef bool (*ClumpBoolRenderFn)(char*);
 
 extern float g_bfc538;        // 0xbfc538: draw distance factor
 extern float g_bfc53c;        // 0xbfc53c
-void* gPtr; // 0xd14054 current camera
+RwCamera* gPtr; // 0xd14054 current camera
 float g_d14030; // 0xd14030
 float g_d14034; // 0xd14034
 float g_d14038; // 0xd14038
@@ -205,7 +199,6 @@ unsigned short Func_766a40(void* atomic) {
     return RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags;
 }
 
-RpAtomic* AtomicDefaultRenderCB(RpAtomic* atomic); // 0x77d9b0
 
 // 0x766a90
 RpAtomic* Func_766a90(RpAtomic* atomic) {
@@ -216,7 +209,7 @@ RpAtomic* Func_766a90(RpAtomic* atomic) {
     float dot = m->up.x * d.x + m->up.y * d.y + m->up.z * d.z;
     if (dot < -0.30000001192092896 * len && len > 8.0f)
         return atomic;
-    AtomicDefaultRenderCB(atomic);
+    AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
@@ -234,7 +227,7 @@ void RenderAtomicWithAlpha_766b30(RpAtomic* atomic, int alpha) {
         if (alpha < (int)m->color.alpha)
             m->color.alpha = (unsigned char)alpha;
     }
-    AtomicDefaultRenderCB(atomic);
+    AtomicDefaultRenderCallBack(atomic);
     for (; n != 0; n--)
         geo->matList.materials[n - 1]->color.alpha = saved[n - 1];
     geo->flags = f;
@@ -323,17 +316,17 @@ RpMaterial* Func_766f60(RpMaterial* material, void* texture) {
 RpAtomic* Func_766f80(RpAtomic* atomic) {
     if (gPlayerInfos[0].m_pSkinTexture)
         RpGeometryForAllMaterials(atomic->geometry, Func_766f60, gPlayerInfos[0].m_pSkinTexture);
-    AtomicDefaultRenderCB(atomic);
+    AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
 // 0x766fb0
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb) {
     if (!cb)
-        cb = AtomicDefaultRenderCB;
+        cb = AtomicDefaultRenderCallBack;
     atomic->renderCallBack = cb;
     if (!cb) {
-        RpAtomicCallBackRender def = AtomicDefaultRenderCB;
+        RpAtomicCallBackRender def = AtomicDefaultRenderCallBack;
         atomic->renderCallBack = def;
     }
 }
@@ -342,7 +335,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb) {
 // 0x766fe0
 void Func_766fe0(RwCamera* cam) {
     float a = g_bfc538, b = g_bfc53c;
-    gPtr = (void*)cam;
+    gPtr = cam;
     g_d14058 = &cam->object.object.parent->modelling.pos;
     g_d14034 = (float)((a * 20.0) * (a * 20.0));
     g_d14030 = (float)((a * 50.0) * (a * 50.0));
@@ -422,10 +415,9 @@ void* Func_767570(void* obj, int, int) {
 // Plugins 0x253f200 (4 bytes), 0x253f202 (4), 0x253f201 (8); the second isn't checked.
 // 0x7675a0
 int Func_7675a0() {
-    // the copy callbacks take the source object (void*); the registry's PluginCB types that argument as int
-    gPlugin_94d87c = Func_780590(4, 0x253f200, Func_7667c0, Func_766820, Func_7667f0);
-    gPlugin_94d880 = Func_825a70(4, 0x253f202, Func_766830, Func_766870, Func_766850);
-    gPlugin_94d884 = Func_7805c0(8, 0x253f201, Func_767570, Func_7668a0, Func_766880);
+    gPlugin_94d87c = RpAtomicRegisterPlugin(4, 0x253f200, Func_7667c0, Func_766820, Func_7667f0);
+    gPlugin_94d880 = RwFrameRegisterPlugin(4, 0x253f202, Func_766830, Func_766870, Func_766850);
+    gPlugin_94d884 = RpClumpRegisterPlugin(8, 0x253f201, Func_767570, Func_7668a0, Func_766880);
     return gPlugin_94d87c != -1 && gPlugin_94d884 != -1;
 }
 
@@ -438,14 +430,14 @@ float gVehicleCameraDistanceSquared_d1402c; // 0xd1402c
 
 // 0x766a70
 RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic) {
-    AtomicDefaultRenderCB(atomic);
+    AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
 // 0x766f30
 RpAtomic* RenderVehicleLoDetail_766f30(RpAtomic* atomic) {
     if (g_d14040 <= gVehicleCameraDistanceSquared_d1402c)
-        AtomicDefaultRenderCB(atomic);
+        AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
@@ -478,7 +470,7 @@ RpAtomic* RenderVehicleLoDetailAlpha_767980(RpAtomic* atomic) {
         RpClump* clump = atomic->clump;
         int alpha = RWPLUGINOFFSET(ClumpVisibilityData, clump, gPlugin_94d884)->alpha;
         if (alpha == 255) {
-            AtomicDefaultRenderCB(atomic);
+            AtomicDefaultRenderCallBack(atomic);
             return atomic;
         }
         RenderAtomicWithAlpha_766b30(atomic, alpha);
@@ -514,7 +506,7 @@ static RpAtomic* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic, float lodDist
         if (0.0f < depth && ((flags & 0x80) || gVehicleCameraDistanceSquared_d1402c * 0.10000000149011612 < depth * depth))
             return atomic;
     }
-    AtomicDefaultRenderCB(atomic);
+    AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
@@ -530,7 +522,7 @@ RpAtomic* RenderVehicleBigHi_767af0(RpAtomic* atomic) {
 
 // 0x767240
 void RenderQueuedVehicleAtomic_767240(void* atomic, float) {
-    AtomicDefaultRenderCB((RpAtomic*)atomic);
+    AtomicDefaultRenderCallBack((RpAtomic*)atomic);
 }
 
 static RpAtomic* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDistance, double sortOffset) {
@@ -549,7 +541,7 @@ static RpAtomic* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDista
         else
             data.distance = depth + distance;
         if (!gAlphaList.InsertSorted(&data))
-            AtomicDefaultRenderCB(atomic);
+            AtomicDefaultRenderCallBack(atomic);
     }
     return atomic;
 }
@@ -561,7 +553,7 @@ RpAtomic* RenderBoatLo(RpAtomic* atomic) {
         RpClump* clump = atomic->clump;
         int alpha = RWPLUGINOFFSET(ClumpVisibilityData, clump, gPlugin_94d884)->alpha;
         if (alpha == 255) {
-            AtomicDefaultRenderCB(atomic);
+            AtomicDefaultRenderCallBack(atomic);
             return atomic;
         }
         RenderAtomicWithAlpha_766b30(atomic, alpha);
@@ -592,7 +584,7 @@ RpAtomic* Fn_lit_767db0(RpAtomic* atomic) {
     if (distanceSquared < g_d1403c) {
         int alpha = RWPLUGINOFFSET(ClumpVisibilityData, clump, gPlugin_94d884)->alpha;
         if (alpha == 255)
-            AtomicDefaultRenderCB(atomic);
+            AtomicDefaultRenderCallBack(atomic);
         else
             RenderAtomicWithAlpha_766b30(atomic, alpha);
     }
@@ -604,7 +596,7 @@ RpAtomic* RenderCutsceneAtomic(RpAtomic* atomic) {
     RpClump* clump = atomic->clump;
     int alpha = RWPLUGINOFFSET(ClumpVisibilityData, clump, gPlugin_94d884)->alpha;
     if (alpha == 255)
-        AtomicDefaultRenderCB(atomic);
+        AtomicDefaultRenderCallBack(atomic);
     else
         RenderAtomicWithAlpha_766b30(atomic, alpha);
     return atomic;
@@ -623,25 +615,21 @@ RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
     float range = model->m_fDrawDistance * g_bfc538;
     float distanceSquared = (x * x + y * y) + z * z;
     if (distanceSquared < range * range)
-        AtomicDefaultRenderCB(atomic);
+        AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
-int TestVehicleSphere_767(void* camera, const void* sphere);                               // 0x822ae0
 
 // 0x767140
 bool TestClumpVisibility(char* clump) {
     RwFrame* frame = ((RpClump*)clump)->object.parent;
     CBaseModelInfo* model = *RWPLUGINOFFSET(CBaseModelInfo*, frame, gPlugin_94d880);
     CColModel* col = model->m_pColModel;
-    struct {
-        CVector center;
-        float radius;
-    } sphere;
+    RwSphere sphere;
     sphere.radius = col->m_boundSphereRadius;
     sphere.center = col->m_boundSphereCenter;
     RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetLTM(frame));
-    return TestVehicleSphere_767(gPtr, &sphere) != 0;
+    return RwCameraFrustumTestSphere(gPtr, &sphere) != 0;
 }
 
 // 0x767f30
@@ -878,20 +866,20 @@ void Func_766a60(char* obj, unsigned char v) { *(obj + 7) = v; }
 
 // Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
 // matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
-extern void* gPtr;                                                     // 0xd14054
+extern RwCamera* gPtr;                                                  // 0xd14054
 // 0x767080
 int Func_767080(RpAtomic* obj) {
     RpAtomic* atomic = obj;
     if (atomic->flags & 2)
-        RpAtomicResyncSphere(obj);
-    float s[4];
-    s[1] = atomic->boundingSphereCentre.y;
-    s[0] = atomic->boundingSphereCentre.x;
-    s[2] = atomic->boundingSphereCentre.z;
+        _rpAtomicResyncInterpolatedSphere(obj);
+    RwSphere s;
+    s.center.y = atomic->boundingSphereCentre.y;
+    s.center.x = atomic->boundingSphereCentre.x;
+    s.center.z = atomic->boundingSphereCentre.z;
     RwMatrix* m = &atomic->parent->modelling;
-    s[3] = atomic->radius;
-    RwV3dTransformPoints((RwV3d *)s, (const RwV3d *)s, 1, m);
-    return TestVehicleSphere_767(gPtr, s) != 0;
+    s.radius = atomic->radius;
+    RwV3dTransformPoints(&s.center, &s.center, 1, m);
+    return RwCameraFrustumTestSphere(gPtr, &s) != 0;
 }
 
 typedef void (*ClumpRenderFnClump)(RpClump*);
@@ -944,7 +932,7 @@ RpAtomic* RenderVehicleTrainHi_767c00(RpAtomic* atomic) {
         if (depth > 0.0f)
             return atomic;
     }
-    AtomicDefaultRenderCB(atomic);
+    AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
@@ -956,7 +944,7 @@ RpAtomic* RenderBoatHi_767d40(RpAtomic* atomic) {
         RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags |= 0x2000;
     else
         RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags &= ~0x2000;
-    AtomicDefaultRenderCB(atomic);
+    AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
@@ -1033,7 +1021,7 @@ RpAtomic* Func_768720(RpAtomic* atomic) {
         d.callback = RenderQueuedVehicleAtomic_767240;
         d.distance = (float)(dot * 20.0 + gVehicleCameraDistanceSquared_d1402c);
         if (!gAlphaList.InsertSorted(&d))
-            AtomicDefaultRenderCB(atomic);
+            AtomicDefaultRenderCallBack(atomic);
     }
     return atomic;
 }
@@ -1057,7 +1045,7 @@ RpAtomic* Func_7687e0(RpAtomic* atomic) {
         d.callback = RenderQueuedVehicleAtomic_767240;
         d.distance = (float)(r + gVehicleCameraDistanceSquared_d1402c);
         if (!gAlphaList.InsertSorted(&d))
-            AtomicDefaultRenderCB(atomic);
+            AtomicDefaultRenderCallBack(atomic);
     }
     return atomic;
 }
@@ -1077,7 +1065,7 @@ RpAtomic* RenderVehicleTrainHiAlpha_7689f0(RpAtomic* atomic) {
     float key = (flags & 0x40) ? (float)(distance - 0.00009999999747378752) : depth + distance;
     AlphaObjectInfo d = {atomic, RenderQueuedVehicleAtomic_767240, key};
     if (!gAlphaList.InsertSorted(&d))
-        AtomicDefaultRenderCB(atomic);
+        AtomicDefaultRenderCallBack(atomic);
     return atomic;
 }
 
@@ -1098,9 +1086,9 @@ RpAtomic* RenderBoatHiAlpha(RpAtomic* atomic) {
             d.callback = RenderQueuedVehicleAtomic_767240;
             d.distance = dist;
             if (!gAlphaBoatAtomicList.InsertSorted(&d))
-                AtomicDefaultRenderCB(atomic);
+                AtomicDefaultRenderCallBack(atomic);
         } else {
-            AtomicDefaultRenderCB(atomic);
+            AtomicDefaultRenderCallBack(atomic);
         }
     }
     return atomic;

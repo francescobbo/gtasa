@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "rw_api.h"
 #include "Vector.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -79,7 +80,6 @@ float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
 
 // 0x5a74b0 (draft: the random cell pick and spawn calls are Ghidra's reading; not matched yet)
 unsigned int gLastSpawnTime_c40edc; // 0xc40edc
-void RwV3dTransformPoints(float* out, const float* in, int n, void* m);                                  // 0x8225a0
 
 // 0x5a74b0
 void Interior_c::AddPickups() {
@@ -100,7 +100,7 @@ void Interior_c::AddPickups() {
         pos.x = (float)x + (float)(-(int)cfg->m_width) * d + d;
         pos.y = (float)(-(int)cfg->m_depth) * d + (float)y + d;
         pos.z = d * (float)(-(int)cfg->m_height);
-        RwV3dTransformPoints(&pos.x, &pos.x, 1, &param_1->m_matrix);
+        RwV3dTransformPoints(&pos, &pos, 1, &param_1->m_matrix);
         int h = (int)((float)DraftCall_00853e0c() * (float)0.000030517578125);
         if (h < 0x4b) {
             float size = (float)DraftCall_00853e0c() * (float)0.000030517578125 * (float)40.0;
@@ -1109,12 +1109,8 @@ void Interior_c::CalcExitPts() {
     tEffectInterior* iVar6;
     int iVar7; // -m_height, an int (split out of iVar6)
     CInteriorGotoPt* pcVar7;
-    float local_28;
-    float local_24;
-    float local_20;
-    float local_1c;
-    float local_18;
-    float local_14;
+    CVector p1; // was p1.x/18/14: one point, transformed as a vector
+    CVector p2; // was p2.x/24/20
     int local_10;
     float local_c;
     float local_8;
@@ -1127,7 +1123,7 @@ void Interior_c::CalcExitPts() {
         if (cVar1 < '\x03') {
             this->field_512 = (char)0xff;
             this->field_513 = (char)0xff;
-            ((param_1))->GetTileCentre((float)(local_8), (float)(0.0), (float*)(&local_1c));
+            ((param_1))->GetTileCentre((float)(local_8), (float)(0.0), &p1.x);
         } else {
             iVar5 = 0;
             if (cVar1 < '\x01') {
@@ -1150,27 +1146,27 @@ void Interior_c::CalcExitPts() {
                     this->field_513 = (char)iVar5 + -2;
                 }
             }
-            local_1c = (float)(int)-(unsigned int)iVar6->m_width * fVar4 + local_8 + fVar4;
-            local_18 = (float)(int)-(unsigned int)iVar6->m_depth * fVar4 +
+            p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 + local_8 + fVar4;
+            p1.y = (float)(int)-(unsigned int)iVar6->m_depth * fVar4 +
                        ((float)(int)this->m_gotoPts[0].m_y - (float)0.25) + fVar4;
             local_c = (float)-(unsigned int)iVar6->m_height;
-            local_14 = fVar4 * (float)(int)local_c;
-            RwV3dTransformPoints(&local_1c, &local_1c, 1, &param_1->m_matrix);
+            p1.z = fVar4 * (float)(int)local_c;
+            RwV3dTransformPoints(&p1, &p1, 1, &param_1->m_matrix);
         }
         iVar6 = this->m_box;
-        this->field_514 = local_1c;
-        this->field_518 = local_18;
-        this->field_51c = local_14;
-        local_20 = (float)0.5;
-        local_28 = local_8 + (float)(int)-(unsigned int)iVar6->m_width * local_20 + local_20;
-        local_24 = ((float)(int)-(unsigned int)iVar6->m_depth * local_20 - (float)0.25) +
-                   local_20;
+        this->field_514 = p1.x;
+        this->field_518 = p1.y;
+        this->field_51c = p1.z;
+        p2.z = (float)0.5;
+        p2.x = local_8 + (float)(int)-(unsigned int)iVar6->m_width * p2.z + p2.z;
+        p2.y = ((float)(int)-(unsigned int)iVar6->m_depth * p2.z - (float)0.25) +
+                   p2.z;
         local_c = (float)-(unsigned int)iVar6->m_height;
-        local_20 = local_20 * (float)(int)local_c;
-        RwV3dTransformPoints(&local_28, &local_28, 1, &param_1->m_matrix);
-        this->field_524 = local_28;
-        this->field_528 = local_24;
-        this->field_52c = local_20;
+        p2.z = p2.z * (float)(int)local_c;
+        RwV3dTransformPoints(&p2, &p2, 1, &param_1->m_matrix);
+        this->field_524 = p2.x;
+        this->field_528 = p2.y;
+        this->field_52c = p2.z;
         fVar4 = (float)0.5;
     }
     iVar6 = this->m_box;
@@ -1180,7 +1176,7 @@ void Interior_c::CalcExitPts() {
                   fVar4;
         if (this->field_40c < '\x03') {
             this->field_532 = 0xffff;
-            local_1c = (float)(int)-(unsigned int)iVar6->m_width * fVar4 + (float)0.0;
+            p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 + (float)0.0;
             bVar2 = iVar6->m_depth;
             bVar3 = iVar6->m_height;
         } else {
@@ -1193,30 +1189,30 @@ void Interior_c::CalcExitPts() {
             } else {
                 this->field_532 = 0xff00;
             }
-            local_1c = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
+            p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
                        ((float)(int)this->m_gotoPts[0].m_x - (float)0.25);
             bVar2 = iVar6->m_depth;
             bVar3 = iVar6->m_height;
         }
         local_c = (float)-(unsigned int)bVar3;
-        local_18 = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
-        local_1c = local_1c + fVar4;
-        local_14 = fVar4 * (float)(int)local_c;
-        RwV3dTransformPoints(&local_1c, &local_1c, 1, &param_1->m_matrix);
+        p1.y = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
+        p1.x = p1.x + fVar4;
+        p1.z = fVar4 * (float)(int)local_c;
+        RwV3dTransformPoints(&p1, &p1, 1, &param_1->m_matrix);
         iVar6 = this->m_box;
-        this->field_534 = local_1c;
-        this->field_538 = local_18;
-        this->field_53c = local_14;
-        local_20 = (float)0.5;
-        local_28 = ((float)(int)-(unsigned int)iVar6->m_width * local_20 - (float)0.25) +
-                   local_20;
-        local_24 = (float)(int)-(unsigned int)iVar6->m_depth * local_20 + local_8 + local_20;
+        this->field_534 = p1.x;
+        this->field_538 = p1.y;
+        this->field_53c = p1.z;
+        p2.z = (float)0.5;
+        p2.x = ((float)(int)-(unsigned int)iVar6->m_width * p2.z - (float)0.25) +
+                   p2.z;
+        p2.y = (float)(int)-(unsigned int)iVar6->m_depth * p2.z + local_8 + p2.z;
         local_c = (float)-(unsigned int)iVar6->m_height;
-        local_20 = local_20 * (float)(int)local_c;
-        RwV3dTransformPoints(&local_28, &local_28, 1, &param_1->m_matrix);
-        this->field_544 = local_28;
-        this->field_548 = local_24;
-        this->field_54c = local_20;
+        p2.z = p2.z * (float)(int)local_c;
+        RwV3dTransformPoints(&p2, &p2, 1, &param_1->m_matrix);
+        this->field_544 = p2.x;
+        this->field_548 = p2.y;
+        this->field_54c = p2.z;
         fVar4 = (float)0.5;
     }
     iVar6 = this->m_box;
@@ -1230,7 +1226,7 @@ void Interior_c::CalcExitPts() {
         this->field_553 = -1;
         bVar2 = iVar6->m_width;
         local_c = (float)-(unsigned int)iVar6->m_depth;
-        local_18 = (float)(int)local_c * fVar4 + (float)(int)(iVar6->m_depth - 1);
+        p1.y = (float)(int)local_c * fVar4 + (float)(int)(iVar6->m_depth - 1);
         iVar7 = -(unsigned int)iVar6->m_height;
         local_10 = iVar7;
     } else {
@@ -1256,29 +1252,29 @@ void Interior_c::CalcExitPts() {
             this->field_553 = -1;
         }
         bVar2 = iVar6->m_width;
-        local_18 = (float)(int)-(unsigned int)iVar6->m_depth * fVar4 +
+        p1.y = (float)(int)-(unsigned int)iVar6->m_depth * fVar4 +
                    (float)(int)this->m_gotoPts[1].m_y + (float)0.25;
         iVar7 = -(unsigned int)iVar6->m_height;
         local_c = (float)iVar7;
     }
-    local_18 = local_18 + fVar4;
-    local_1c = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
-    local_14 = fVar4 * (float)iVar7;
-    RwV3dTransformPoints(&local_1c, &local_1c, 1, &param_1->m_matrix);
+    p1.y = p1.y + fVar4;
+    p1.x = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
+    p1.z = fVar4 * (float)iVar7;
+    RwV3dTransformPoints(&p1, &p1, 1, &param_1->m_matrix);
     iVar6 = this->m_box;
-    this->field_554 = local_1c;
-    this->field_558 = local_18;
-    this->field_55c = local_14;
+    this->field_554 = p1.x;
+    this->field_558 = p1.y;
+    this->field_55c = p1.z;
     local_c = (float)(int)(iVar6->m_depth - 1) + (float)0.25;
-    local_20 = (float)0.5;
-    local_28 = local_8 + (float)(int)-(unsigned int)iVar6->m_width * local_20 + local_20;
-    local_24 = (float)(int)-(unsigned int)iVar6->m_depth * local_20 + local_c + local_20;
+    p2.z = (float)0.5;
+    p2.x = local_8 + (float)(int)-(unsigned int)iVar6->m_width * p2.z + p2.z;
+    p2.y = (float)(int)-(unsigned int)iVar6->m_depth * p2.z + local_c + p2.z;
     local_10 = -(unsigned int)iVar6->m_height;
-    local_20 = local_20 * (float)local_10;
-    RwV3dTransformPoints(&local_28, &local_28, 1, &param_1->m_matrix);
-    this->field_564 = local_28;
-    this->field_568 = local_24;
-    this->field_56c = local_20;
+    p2.z = p2.z * (float)local_10;
+    RwV3dTransformPoints(&p2, &p2, 1, &param_1->m_matrix);
+    this->field_564 = p2.x;
+    this->field_568 = p2.y;
+    this->field_56c = p2.z;
     fVar4 = (float)0.5;
 LAB_005a7fe3:
     iVar6 = this->m_box;
@@ -1290,7 +1286,7 @@ LAB_005a7fe3:
         if (cVar1 < '\x03') {
             this->field_572 = (char)0xff;
             this->field_573 = (char)0xff;
-            local_1c = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
+            p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
                        (float)(int)(iVar6->m_width - 1);
             bVar2 = iVar6->m_depth;
             bVar3 = iVar6->m_height;
@@ -1308,30 +1304,30 @@ LAB_005a7fe3:
                 this->field_572 = cVar1 + -2;
                 this->field_573 = 0xff;
             }
-            local_1c = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
+            p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 +
                        (float)(int)this->m_gotoPts[iVar5 - 2].m_x + (float)0.25;
             bVar2 = iVar6->m_depth;
             bVar3 = iVar6->m_height;
         }
         local_10 = -(unsigned int)bVar3;
-        local_18 = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
-        local_1c = local_1c + fVar4;
-        local_14 = fVar4 * (float)local_10;
-        RwV3dTransformPoints(&local_1c, &local_1c, 1, &param_1->m_matrix);
+        p1.y = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
+        p1.x = p1.x + fVar4;
+        p1.z = fVar4 * (float)local_10;
+        RwV3dTransformPoints(&p1, &p1, 1, &param_1->m_matrix);
         iVar6 = this->m_box;
-        this->field_574 = local_1c;
-        this->field_578 = local_18;
-        this->field_57c = local_14;
-        local_20 = (float)0.5;
-        local_28 = (float)(int)(iVar6->m_width - 1) + (float)0.25 +
-                   (float)(int)-(unsigned int)iVar6->m_width * local_20 + local_20;
-        local_24 = (float)(int)-(unsigned int)iVar6->m_depth * local_20 + local_8 + local_20;
+        this->field_574 = p1.x;
+        this->field_578 = p1.y;
+        this->field_57c = p1.z;
+        p2.z = (float)0.5;
+        p2.x = (float)(int)(iVar6->m_width - 1) + (float)0.25 +
+                   (float)(int)-(unsigned int)iVar6->m_width * p2.z + p2.z;
+        p2.y = (float)(int)-(unsigned int)iVar6->m_depth * p2.z + local_8 + p2.z;
         local_10 = -(unsigned int)iVar6->m_height;
-        local_20 = local_20 * (float)local_10;
-        RwV3dTransformPoints(&local_28, &local_28, 1, &param_1->m_matrix);
-        this->field_584 = local_28;
-        this->field_588 = local_24;
-        this->field_58c = local_20;
+        p2.z = p2.z * (float)local_10;
+        RwV3dTransformPoints(&p2, &p2, 1, &param_1->m_matrix);
+        this->field_584 = p2.x;
+        this->field_588 = p2.y;
+        this->field_58c = p2.z;
         return;
     }
     return;
@@ -3410,19 +3406,19 @@ unsigned char Interior_c::GetBoundingBox(FurnitureItem* r, CVector* corners) {
     out[0] = (float)local_14 * fVar5 + (((float)local_18 - fVar5) - fVar6) + fVar5;
     out[1] = (float)(-(int)cfg->m_depth) * fVar5 + (float)local_c + fVar5 + fVar6 + fVar5;
     out[2] = fVar5 * (float)(-(int)cfg->m_height);
-    RwV3dTransformPoints(out, out, 1, &m_matrix);
+    RwV3dTransformPoints(&corners[0], &corners[0], 1, &m_matrix);
     out[3] = (float)(-(int)cfg->m_width) * fVar5 + (((float)local_18 - fVar5) - fVar6) + fVar5;
     out[4] = (float)(-(int)cfg->m_depth) * fVar5 + (((float)local_10 - fVar5) - fVar6) + fVar5;
     out[5] = fVar5 * (float)(-(int)cfg->m_height);
-    RwV3dTransformPoints(out + 3, out + 3, 1, &m_matrix);
+    RwV3dTransformPoints(&corners[1], &corners[1], 1, &m_matrix);
     out[6] = (float)(-(int)cfg->m_width) * fVar5 + fVar6 + (float)local_8 + fVar5 + fVar5;
     out[7] = (float)(-(int)cfg->m_depth) * fVar5 + (((float)local_10 - fVar5) - fVar6) + fVar5;
     out[8] = fVar5 * (float)(-(int)cfg->m_height);
-    RwV3dTransformPoints(out + 6, out + 6, 1, &m_matrix);
+    RwV3dTransformPoints(&corners[2], &corners[2], 1, &m_matrix);
     out[9] = (float)(-(int)cfg->m_width) * fVar5 + fVar6 + (float)local_8 + fVar5 + fVar5;
     out[10] = (float)(-(int)cfg->m_depth) * fVar5 + (float)local_c + fVar5 + fVar6 + fVar5;
     out[11] = fVar5 * (float)(-(int)cfg->m_height);
-    RwV3dTransformPoints(out + 9, out + 9, 1, &m_matrix);
+    RwV3dTransformPoints(&corners[3], &corners[3], 1, &m_matrix);
     return 1;
 }
 

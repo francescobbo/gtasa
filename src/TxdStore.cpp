@@ -13,15 +13,13 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "RwPluginCB.h"
 #include "rw_api.h"
 CTxdPool* gTxdPool; // 0xd14018
 
 // Unit 0x765c20-0x7667c0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): txd store.
-int Func_828450(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x828450
 void* Func_765c20(void*, int, int);                                                  // 0x765c20
 void* Func_765c40(void*, int, int);                                                  // 0x765c40
-void* Func_765c50(void*, int, int);                                                  // 0x765c50
+void* Func_765c50(void* dst, const void* src, RwInt32, RwInt32);                    // 0x765c50
 int gPlugin_d14024; // 0xd14024
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
 // the txd pool's (gTxdPool, ObjectPool<CTxdDef>) out-of-line members
@@ -70,15 +68,15 @@ void* Func_765c40(void* obj, int, int) { return obj; }
 
 // copy (dst, src): the int.
 // 0x765c50
-void* Func_765c50(void* dst, int src, int) {
-    *RWPLUGINOFFSET(int, dst, gPlugin_d14024) = *RWPLUGINOFFSET(int, src, gPlugin_d14024);
+void* Func_765c50(void* dst, const void* src, RwInt32, RwInt32) {
+    *RWPLUGINOFFSET(int, dst, gPlugin_d14024) = *RWPLUGINOFFSET(const int, src, gPlugin_d14024);
     return dst;
 }
 
 // Plugin 0x253f2f5 (4 bytes).
 // 0x765c70
 bool Func_765c70() {
-    gPlugin_d14024 = Func_828450(4, 0x253f2f5, Func_765c20, Func_765c40, Func_765c50);
+    gPlugin_d14024 = RwTexDictionaryRegisterPlugin(4, 0x253f2f5, Func_765c20, Func_765c40, Func_765c50);
     return gPlugin_d14024 != -1;
 }
 
@@ -119,14 +117,14 @@ void* GetTxdParentPtr(void* txd) { return *RWPLUGINOFFSET(void*, txd, gPlugin_d1
 
 // Texture read callback: nothing.
 // 0x765d50
-void* Func_765d50() { return 0; }
+RwTexture* Func_765d50(const RwChar* name, const RwChar* maskName) { return 0; }
 
 
 // Texture find callback: the current dictionary, then its parents.
 // 0x765d60
-void* FindTextureInTxdChain(const char* name) {
+RwTexture* FindTextureInTxdChain(const char* name) {
     for (void* txd = RwTexDictionaryGetCurrent(); txd; txd = GetTxdParentPtr(txd)) {
-        void* t = RwTexDictionaryFindNamedTexture((RwTexDictionary *)txd, name);
+        RwTexture* t = RwTexDictionaryFindNamedTexture((RwTexDictionary *)txd, name);
         if (t)
             return t;
     }
@@ -214,10 +212,8 @@ CTxdPool::CTxdPool(int n, const char* name) {
 }
 
 unsigned HashKeyUpper(const char* s);          // 0x54d090 (unit_5483f0.cpp)
-void Func_827d10(void* cb);                    // 0x827d10 (RenderWare)
-void Func_827d40(void* cb);                    // 0x827d40 (RenderWare)
-void* FindTextureInTxdChain(const char* name); // 0x765d60
-void* Func_765d50();                           // 0x765d50
+RwTexture* FindTextureInTxdChain(const char* name); // 0x765d60
+RwTexture* Func_765d50(const RwChar* name, const RwChar* maskName); // 0x765d50
 
 // Out-of-line ObjectPool<CTxdDef>::New (Pool.h) for the TexDictionary pool.
 // 0x7661d0 target: ?New@?$ObjectPool@UCTxdDef@@@@QAEPAUCTxdDef@@XZ
@@ -307,8 +303,8 @@ void Func_766560() {
         d->hash = HashKeyUpper("*");
         *p = (short)(d - gTxdPool->objects);
     }
-    Func_827d10(FindTextureInTxdChain);
-    Func_827d40(Func_765d50);
+    RwTextureSetFindCallBack(FindTextureInTxdChain);
+    RwTextureSetReadCallBack(Func_765d50);
 }
 
 // 0x766640

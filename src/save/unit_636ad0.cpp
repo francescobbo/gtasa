@@ -106,7 +106,7 @@ void C_PcSave::PopulateSlotInfo() {
 // 0x637260
 DWORD Func_637260() { return GetTimeMsPrecise(); }
 
-int ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
+RwCamera* ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp)
 
 // 0x637270
 void Func_637270(int a0) { SetMainWindowText(a0); }

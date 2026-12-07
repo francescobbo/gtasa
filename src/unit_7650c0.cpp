@@ -24,6 +24,7 @@
 #include "RwGlobals.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
+#include "RwTexture.h"
 #include "RwStream.h"
 
 // Unit 0x7650c0-0x765c20 (split from platform/unit_70a21d.cpp; start: high objmap boundary): txd reading from streams.
@@ -34,9 +35,6 @@
 RwTexture* Func_7650c0(RwTexture* tex, void* data);                                         // 0x7650c0: destroy callback
 unsigned TimerRead();                                                                    // 0x57a890: time counter
 unsigned TimerFreq();                                                                    // 0x57a840: its frequency
-int Func_77d740(void* tex);                                                              // 0x77d740 (RenderWare anisotropy)
-int Func_77d710();                                                                       // 0x77d710 (RenderWare anisotropy)
-void Func_77d720(void* tex, int a);                                                      // 0x77d720 (RenderWare anisotropy)
 extern int gField_d19020;  // 0xd19020: WinMain state
 int gTexReadCount; // 0xd14000
 float gTexReadAvg; // 0xd13ffc average seconds per texture (state 8 only)
@@ -58,7 +56,7 @@ void* Func_7650e0(void* stream) {
         return 0;
     double t0 = (double)TimerRead();
     float start = (float)(t0 / (double)TimerFreq());
-    unsigned char* tex;
+    RwTexture* tex;
     if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
         return 0;
     if (gField_d19020 == 8) {
@@ -71,12 +69,12 @@ void* Func_7650e0(void* stream) {
     }
     if (!tex)
         return 0;
-    if (tex[0x50] == 1)
-        tex[0x50] = 2;
-    else if (tex[0x50] == 3)
-        tex[0x50] = 4;
-    if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.GetFxQuality() >= 2)
-        Func_77d720(tex, (unsigned char)Func_77d710());
+    if (tex->filter == 1)
+        tex->filter = 2;
+    else if (tex->filter == 3)
+        tex->filter = 4;
+    if (gField_d1400c && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
+        RpAnisotTextureSetMaxAnisotropy(tex, (unsigned char)RpAnisotGetMaxSupportedMaxAnisotropy());
     return tex;
 }
 
@@ -102,7 +100,7 @@ void* ReadTxdFromStream(void* stream) {
         {
             double t0 = (double)TimerRead();
             float start = (float)(t0 / (double)TimerFreq());
-            unsigned char* tex;
+            RwTexture* tex;
             if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
                 goto fail;
             if (gField_d19020 == 8) {
@@ -115,13 +113,13 @@ void* ReadTxdFromStream(void* stream) {
             }
             if (!tex)
                 goto fail;
-            if (tex[0x50] == 1)
-                tex[0x50] = 2;
-            else if (tex[0x50] == 3)
-                tex[0x50] = 4;
-            if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.GetFxQuality() >= 2)
-                Func_77d720(tex, (unsigned char)Func_77d710());
-            RwTexDictionaryAddTexture((RwTexDictionary *)txd, (RwTexture *)tex);
+            if (tex->filter == 1)
+                tex->filter = 2;
+            else if (tex->filter == 3)
+                tex->filter = 4;
+            if (gField_d1400c && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
+                RpAnisotTextureSetMaxAnisotropy(tex, (unsigned char)RpAnisotGetMaxSupportedMaxAnisotropy());
+            RwTexDictionaryAddTexture((RwTexDictionary *)txd, tex);
         }
     }
     return txd;
@@ -138,7 +136,7 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
         return false;
     double t0 = (double)TimerRead();
     float start = (float)(t0 / (double)TimerFreq());
-    unsigned char* tex;
+    RwTexture* tex;
     if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
         return false;
     if (gField_d19020 == 8) {
@@ -151,13 +149,13 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
     }
     if (!tex)
         return false;
-    if (tex[0x50] == 1)
-        tex[0x50] = 2;
-    else if (tex[0x50] == 3)
-        tex[0x50] = 4;
-    if (gField_d1400c && Func_77d740(tex) >= 1 && gFx.GetFxQuality() >= 2)
-        Func_77d720(tex, (unsigned char)Func_77d710());
-    RwTexDictionaryAddTexture((RwTexDictionary *)txd, (RwTexture *)tex);
+    if (tex->filter == 1)
+        tex->filter = 2;
+    else if (tex->filter == 3)
+        tex->filter = 4;
+    if (gField_d1400c && RpAnisotTextureGetMaxAnisotropy(tex) >= 1 && gFx.GetFxQuality() >= 2)
+        RpAnisotTextureSetMaxAnisotropy(tex, (unsigned char)RpAnisotGetMaxSupportedMaxAnisotropy());
+    RwTexDictionaryAddTexture((RwTexDictionary *)txd, tex);
     return true;
 }
 

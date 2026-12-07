@@ -154,7 +154,6 @@ int FileClose(FILE* f);                             // 0x548970
 void LoadingScreen(const char* title, const char* text, const char*);    // 0x54e240: error message
 char gVersionString[0x40]; // 0xbffee0
 
-extern void (*gPrevResetCallback)(); // 0xc5d104: the callback that was installed before (0x5dac70)
 bool gField_cdb261; // 0xcdb261
 
 extern CText gText; // 0x949960
@@ -165,8 +164,6 @@ void Func_57a5b0(); // 0x57a5b0
 
 // RenderWare 3.6 (library code); shapes like RpLightCreate / RpLightSetColor / RpLightSetRadius /
 // RwFrameCreate / object set frame / RwFrameRotate / RpWorldAddLight (from memory, unverified).
-void Func_786260(RpLight* l, float radius);                                 // 0x786260
-void Func_786100(void* world, RpLight* l);                                   // 0x786100
 
 // Texture dictionaries and sprites ("fonts", "ps2btns" from the strings); font settings via the
 // setters at 0x736c00..0x736ef0 (placeholders: their meaning isn't established).
@@ -216,9 +213,6 @@ extern float g_bfc05c;                         // 0xbfc05c
 
 // RenderWare 3.6 calls (library code); the comments give the RW API they look like (from memory,
 // unverified), so they keep placeholder names.
-void* Func_783f50(void* bbox);                            // 0x783f50: world create
-int Func_82f680();                                        // 0x82f680
-void Func_82f670(void* cb);                               // 0x82f670
 // game
 void CheckVersion();                                                    // 0x5d7490
 void Func_764a50();                                                     // 0x764a50
@@ -226,7 +220,7 @@ void Func_766560();                                                     // 0x766
 void Func_768300();                                                     // 0x768300
 void Func_763e50(RwCamera* cam);                                            // 0x763e50: camera destroy
 void CameraSize(void* cam, void* rect, float viewWindow, float aspect); // 0x763d50
-void* CreateSceneLights(void* world);                                   // 0x5d7950
+RpWorld* CreateSceneLights(RpWorld* world);                                   // 0x5d7950
 void Func_761260();                                                     // 0x761260
 bool LoadFonts(bool force);                                             // 0x5d7ad0
 void LoadHudTextures();                                                 // 0x5d7ce0
@@ -236,7 +230,7 @@ void Func_5d7540();                                                     // 0x5d7
 extern int gScreenH;                                                    // 0xca3db4: height
 extern RwMatrix* gTmpMatrixA;                                            // 0xbffbf0
 extern RwMatrix* gTmpMatrixB;                                            // 0xbffbf4
-int gField_c5d104; // 0xc5d104
+rwD3D9DeviceRestoreCallBack gPrevResetCallback; // 0xc5d104: the device-restore callback that was installed before (0x5dac70)
 
 int Func_637b20(HWND hWnd); // 0x637b20 (app/platform/platform.cpp)
 bool Func_5dac70();        // 0x5dac70
@@ -459,7 +453,7 @@ bool Func_5d7830() {
 // Scene lights: ambient (0.25, 0.25, 0.2), a directional (1, 0.85, 0.45) rotated 160 degrees about
 // (1, 1, 0), and six more (1, 0.5, 0) with flags 0; all added to the world. Returns the world.
 // 0x5d7950
-void* CreateSceneLights(void* world) {
+RpWorld* CreateSceneLights(RpWorld* world) {
     if (!world)
         return 0;
     float c[3];
@@ -474,13 +468,13 @@ void* CreateSceneLights(void* world) {
     c[1] = 0.85f;
     c[2] = 0.45f;
     RpLightSetColor(gDirLight, (const RwRGBAReal *)c);
-    Func_786260(gDirLight, 2.0f);
+    RpLightSetRadius(gDirLight, 2.0f);
     void* frame = RwFrameCreate();
-    RwObjectSetFrame(gDirLight, (RwFrame *)frame);
+    _rwObjectHasFrameSetFrame(gDirLight, (RwFrame *)frame);
     float axis[3] = {1.0f, 1.0f, 0.0f};
     RwFrameRotate((RwFrame *)frame, (const RwV3d *)axis, 160.0f, (RwOpCombineType)1);
-    Func_786100(world, gAmbientLight);
-    Func_786100(world, gDirLight);
+    RpWorldAddLight(world, gAmbientLight);
+    RpWorldAddLight(world, gDirLight);
     for (int i = 0; i < 6; i++) {
         gExtraLights[i] = RpLightCreate(1);
         gExtraLights[i]->object.flags = 0;
@@ -488,9 +482,9 @@ void* CreateSceneLights(void* world) {
         c[1] = 0.5f;
         c[2] = 0.0f;
         RpLightSetColor(gExtraLights[i], (const RwRGBAReal *)c);
-        Func_786260(gExtraLights[i], 2.0f);
-        RwObjectSetFrame(gExtraLights[i], RwFrameCreate());
-        Func_786100(world, gExtraLights[i]);
+        RpLightSetRadius(gExtraLights[i], 2.0f);
+        _rwObjectHasFrameSetFrame(gExtraLights[i], RwFrameCreate());
+        RpWorldAddLight(world, gExtraLights[i]);
     }
     return world;
 }
@@ -1945,7 +1939,7 @@ bool Func_5dac70() {
     int h = gScreenH, w = gScreenW;
     RwCamera* cam = RwCameraCreate();
     if (cam) {
-        RwObjectSetFrame(cam, RwFrameCreate());
+        _rwObjectHasFrameSetFrame(cam, RwFrameCreate());
         cam->frameBuffer = RwRasterCreate(w, h, 0, 2);
         cam->zBuffer = RwRasterCreate(w, h, 0, 1);
         if (!cam->object.object.parent || !cam->frameBuffer || !*(void**)cam->frameBuffer || !cam->zBuffer || !*(void**)cam->zBuffer) {
@@ -1967,13 +1961,13 @@ bool Func_5dac70() {
     RwBBox box;
     box.sup.z = box.sup.y = box.sup.x = 10000.0f;
     box.inf.z = box.inf.y = box.inf.x = -10000.0f;
-    gWorld = Func_783f50(&box);
+    gWorld = RpWorldCreate(&box);
     if (!gWorld) {
         Func_763e50(gRwCamera);
         gRwCamera = 0;
         return false;
     }
-    RpWorldAddCamera((RpWorld *)gWorld, gRwCamera);
+    RpWorldAddCamera(gWorld, gRwCamera);
     CreateSceneLights(gWorld);
     Func_761260();
     LoadFonts(false);
@@ -1982,8 +1976,8 @@ bool Func_5dac70() {
     Func_743a50();
     gTmpMatrixA = RwMatrixCreate();
     gTmpMatrixB = RwMatrixCreate();
-    gField_c5d104 = Func_82f680();
-    Func_82f670(Func_5d7540);
+    gPrevResetCallback = _rwD3D9DeviceGetRestoreCallback();
+    _rwD3D9DeviceSetRestoreCallback(Func_5d7540);
     return true;
 }
 
@@ -3069,7 +3063,7 @@ RwCamera* Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     pvVar1 = RwCameraCreate();
     if (pvVar1 != (void*)0x0) {
         uVar2 = RwFrameCreate();
-        RwObjectSetFrame(((void*)pvVar1), uVar2);
+        _rwObjectHasFrameSetFrame(((void*)pvVar1), uVar2);
         pvVar1->frameBuffer = RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
         if (param_3 != 0) {
             pvVar1->zBuffer = RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));

@@ -32,7 +32,6 @@ extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
 char g_ca21d4_636; // 0xca21d4
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-void* RwFrameRotate_81ffd0(void* q, const CVector* axis, float angle, int combine);           // 0x81ffd0 (RenderWare)
 char g_946362_636 = 1; // 0x946362 clamp to the joint limits
 // one CCD pass: the target (+0x48) from the entity (+0x30; its bone +0x34 or matrix, offset +0x38) when +0x54,
 // then each bone turned so the end effector (+0x20 in the first bone's frame) points at the target
@@ -101,7 +100,7 @@ void IKChain_c::Func_635630() {
         }
         CVector la;
         RtQuatTransformVectors(&la, &axis, 1, &inv);
-        RwFrameRotate_81ffd0(&bb->pose.quat, &la, ang, 2);
+        RtQuatRotate(&bb->pose.quat, &la, ang, rwCOMBINEPOSTCONCAT);
         if (g_946362_636)
             b->Func_635420(this->m_Blend);
         parent = b->field_2c;

@@ -58,21 +58,12 @@ void Func_763bd0(char*, const char*);               // 0x763bd0
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-typedef void* (*PluginCB)(void* obj, int offset, int size);
-int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
-void Func_801550(void* info);                                                        // 0x801550 (RenderWare; takes a 12-dword descriptor)
 // names of the next five: gta-reversed RpAnimBlend plugin (checked by behaviour)
-void* ClumpAnimConstruct(void*, int, int);                                           // 0x4e00e0
-void* ClumpAnimDestruct(void*, int, int);                                            // 0x4e02d0
-void* ClumpAnimCopy(void*, int, int);                                                // 0x4e0140
-void RtAnimBlendKeyFrameApply();                                                     // 0x4e0150
-void RpAnimBlendKeyFrameInterpolate();                                               // 0x4e0270
-void Func_7fa8c0();                                                                  // 0x7fa8c0 (RenderWare)
-void Func_7faf20();                                                                  // 0x7faf20 (RenderWare)
-void Func_7fadc0();                                                                  // 0x7fadc0 (RenderWare)
-void Func_7facc0();                                                                  // 0x7facc0 (RenderWare)
-void Func_7fad40();                                                                  // 0x7fad40 (RenderWare)
-void Func_7fadb0();                                                                  // 0x7fadb0 (RenderWare)
+void* ClumpAnimConstruct(void* obj, RwInt32 offset, RwInt32 size);                  // 0x4e00e0
+void* ClumpAnimDestruct(void* clump, RwInt32 offset, RwInt32 size);                 // 0x4e02d0
+void* ClumpAnimCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size);      // 0x4e0140
+void RtAnimBlendKeyFrameApply(void* result, void* voidIFrame);                       // 0x4e0150 (the scheme's RtAnimKeyFrameApplyCallBack)
+CInterpFrame* RpAnimBlendKeyFrameInterpolate(CInterpFrame* p0);                     // 0x4e0270 (stored as the scheme's RtAnimKeyFrameInterpolateCallBack; reads only its first argument)
 int gPluginAnim; // 0xbd6f4c
 
 
@@ -431,7 +422,7 @@ CAnimBlendClumpData* CAnimBlendClumpData::Func_4e00b0(char a0) {
 
 // anim blend plugin: constructor of the clump extension (no blend data yet)
 // 0x4e00e0
-void* ClumpAnimConstruct(void* obj, int offset, int) {
+void* ClumpAnimConstruct(void* obj, RwInt32 offset, RwInt32) {
     *RWPLUGINOFFSET(int, obj, offset) = 0;
     return obj;
 }
@@ -451,7 +442,7 @@ CInterpFrame* RpAnimBlendKeyFrameInterpolate(CInterpFrame* p0) {
 // Plugin 0x253f2fb and its descriptor (0x1c / 0x24 sizes).
 // 0x4e0310
 int RpAnimBlendPluginAttach() {
-    gPluginAnim = Func_7805c0(4, 0x253f2fb, ClumpAnimConstruct, ClumpAnimDestruct, ClumpAnimCopy);
+    gPluginAnim = RpClumpRegisterPlugin(4, 0x253f2fb, ClumpAnimConstruct, ClumpAnimDestruct, ClumpAnimCopy);
     if (gPluginAnim < 0)
         return 0;
     RtAnimInterpolatorInfo d;
@@ -459,15 +450,15 @@ int RpAnimBlendPluginAttach() {
     d.interpKeyFrameSize = 0x1c;
     d.animKeyFrameSize = 0x24;
     d.keyFrameApplyCB = RtAnimBlendKeyFrameApply;
-    d.keyFrameBlendCB = Func_7fa8c0;
-    d.keyFrameInterpolateCB = RpAnimBlendKeyFrameInterpolate;
-    d.keyFrameAddCB = Func_7faf20;
-    d.keyFrameMulRecipCB = Func_7fadc0;
-    d.keyFrameStreamReadCB = Func_7facc0;
-    d.keyFrameStreamWriteCB = Func_7fad40;
-    d.keyFrameStreamGetSizeCB = Func_7fadb0;
+    d.keyFrameBlendCB = RpHAnimKeyFrameBlend;
+    d.keyFrameInterpolateCB = (RtAnimKeyFrameInterpolateCallBack)RpAnimBlendKeyFrameInterpolate; // cast kept: 0x4e0270 matches with its CInterpFrame* (out) argument and return value; it reads only the output frame
+    d.keyFrameAddCB = RpHAnimKeyFrameAdd;
+    d.keyFrameMulRecipCB = RpHAnimKeyFrameMulRecip;
+    d.keyFrameStreamReadCB = RpHAnimKeyFrameStreamRead;
+    d.keyFrameStreamWriteCB = RpHAnimKeyFrameStreamWrite;
+    d.keyFrameStreamGetSizeCB = RpHAnimKeyFrameStreamGetSize;
     d.customDataSize = 0;
-    Func_801550(&d);
+    RtAnimRegisterInterpolationScheme(&d);
     return 1;
 }
 
@@ -1338,7 +1329,7 @@ void* CreateRtAnimation(RpHAnimHierarchy* hanim) {
 
 // anim blend plugin copy: not supported (returns 0)
 // 0x4e0140
-void* ClumpAnimCopy(void*, const void*, int, int) { return 0; }
+void* ClumpAnimCopy(void*, const void*, RwInt32, RwInt32) { return 0; }
 
 // ~CAnimBlendClumpData: out of its list, frames freed
 // 0x4d9450
@@ -1366,7 +1357,7 @@ void RemoveAllAssociations(RwObject* clump) {
 }
 // anim blend plugin destructor
 // 0x4e02d0
-void* ClumpAnimDestruct(char* clump, int, int) {
+void* ClumpAnimDestruct(void* clump, RwInt32, RwInt32) {
     CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     if (d) {
         RemoveAllAssociations((RwObject*)clump);
@@ -2939,7 +2930,9 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump_, int group, int i
 // RpHAnim key frame (quaternion x y z w, then position) to a matrix (rows right +0, up +0x10,
 // at +0x20, pos +0x30; flags +0xc = 3); the hierarchy update calls it
 // 0x4e0150
-void RtAnimBlendKeyFrameApply(float* m, const float* f) {
+void RtAnimBlendKeyFrameApply(void* result, void* voidIFrame) {
+    float* m = (float*)result;            // the RwMatrix
+    const float* f = (const float*)voidIFrame; // the key frame
     float x = f[0], y = f[1], z = f[2], w = f[3];
     float xx = x * x, yy = y * y, zz = z * z;
     float yz = z * y, xz = z * x, xy = y * x;

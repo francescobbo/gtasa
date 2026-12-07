@@ -102,7 +102,7 @@ CPad gPads[2]; // 0xc007e8
 CMouseSettings gMouseSettings; // 0xc33930
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 char g_c33994; // 0xc33994
-void* gWorld; // 0xca3da4
+RpWorld* gWorld; // 0xca3da4
 RwCamera* gRwCamera; // 0xca3da8
 char g_ccef34; // 0xccef34
 
@@ -935,10 +935,8 @@ void FreeHudSprites_54b();                              // 0x5948b0
 void FreeFontSprites_54b(bool buttonsOnly);             // 0x7360e0
 void Func_73e840();                                     // 0x73e840
 void Func_761270();                                     // 0x761270
-void* RemoveWorldLights_54b(void* world);               // 0x7625a0
+RpWorld* RemoveWorldLights_54b(RpWorld* world);               // 0x7625a0
 void FreeRenderBuffers_54b();                           // 0x767620
-void* RemoveWorldCamera_54b(void* world, void* camera); // 0x785740
-int DestroyWorld_54b(void* world);                      // 0x783e00
 void Func_763e50(RwCamera* camera);                         // 0x763e50
 void FreeD3dPools_54b();                                // 0x764b60
 void Func_740260();                                     // 0x740260
@@ -958,8 +956,8 @@ void Func_54b8e0() {
     Func_761270();
     RemoveWorldLights_54b(gWorld);
     FreeRenderBuffers_54b();
-    RemoveWorldCamera_54b(gWorld, gRwCamera);
-    DestroyWorld_54b(gWorld);
+    RpWorldRemoveCamera(gWorld, gRwCamera);
+    RpWorldDestroy(gWorld);
     Func_763e50(gRwCamera);
     gWorld = 0;
     gRwCamera = 0;
@@ -1534,7 +1532,6 @@ void Func_54d700() {
 // 0x54d720
 bool Func_54d720() { return gFlag_bffed9 ? true : false; }
 
-IDirect3DDevice9* Func_82e5a0(); // 0x82e5a0
 bool gGammaSaved; // 0xd1dc29
 D3DGAMMARAMP gSavedGamma; // 0xd19028
 void Func_637440();              // 0x637440
@@ -1543,7 +1540,7 @@ void Func_637440();              // 0x637440
 void Func_54dc90() {
     Func_54b8e0();
     if (gGammaSaved) {
-        IDirect3DDevice9* device = Func_82e5a0();
+        IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
         if (device)
             device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gSavedGamma);
         gGammaSaved = false;
@@ -1553,19 +1550,12 @@ void Func_54dc90() {
 
 // Plugin attach calls (event 9, RenderWare RwEngineInit..Open time). RenderWare 3.6 functions
 // (library code): 0x784590, 0x7fb030, 0x8014b0, 0x7f8e00, 0x8452d0, 0x800150, 0x77d760.
-int Func_784590();  // 0x784590
-int Func_7fb030();  // 0x7fb030
-int Func_8014b0();  // 0x8014b0
-int Func_7f8e00();  // 0x7f8e00
 int Func_763b80();  // 0x763b80
 int Func_7675a0();  // 0x7675a0
 int RpAnimBlendPluginAttach(); // 0x4e0310
 bool Func_765c70(); // 0x765c70
-int Func_8452d0();  // 0x8452d0
-int Func_800150();  // 0x800150
 int Func_5f39c0();  // 0x5f39c0
 int Func_5f1880();  // 0x5f1880
-int Func_77d760();  // 0x77d760
 int Func_5b3be0();  // 0x5b3be0
 bool Func_419d00(); // 0x419d00
 bool Func_72a160(); // 0x72a160
@@ -1664,13 +1654,13 @@ void Func_54dbc0() {
 
 // 0x54dbf0
 int AttachPlugins() {
-    if (!Func_784590())
+    if (!RpWorldPluginAttach())
         return 0;
-    if (!Func_7fb030())
+    if (!RpSkinPluginAttach())
         return 0;
-    if (!Func_8014b0())
+    if (!RtAnimInitialize())
         return 0;
-    if (!Func_7f8e00())
+    if (!RpHAnimPluginAttach())
         return 0;
     if (!Func_763b80())
         return 0;
@@ -1680,15 +1670,15 @@ int AttachPlugins() {
         return 0;
     if (!Func_765c70())
         return 0;
-    if (!Func_8452d0())
+    if (!RpMatFXPluginAttach())
         return 0;
-    if (!Func_800150())
+    if (!RpUVAnimPluginAttach())
         return 0;
     if (!Func_5f39c0())
         return 0;
     if (!Func_5f1880())
         return 0;
-    Func_77d760();
+    RpAnisotPluginAttach();
     if (!Func_5b3be0())
         return 0;
     if (!Func_419d00())
@@ -3921,7 +3911,6 @@ void Func_46ab90();                        // 0x46ab90
 void SyncAllChannels();                    // 0x406730
 void Func_764c70();                        // 0x764c70
 RwImage* Func_637980(void* camera);     // 0x637980
-int DraftCall_8031a0(RwImage* a1, char* a2); // 0x8031a0
 float Func_755250();                       // 0x755250
 void RenderPlaneTrails();           // 0x734590
 void Func_541b60(const char* str);         // 0x541b60
@@ -4698,7 +4687,7 @@ bool Draft_54d990(RwCamera* param_1, const char* param_2) {
     int ok = 1;
     if (txd != 0) {
         strcpy(buf, param_2);
-        if (DraftCall_8031a0(txd, buf) == 0)
+        if (RtBMPImageWrite(txd, buf) == 0)
             ok = 0;
         RwImageDestroy(txd);
     }
@@ -4710,7 +4699,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RwCamera* prevCam = gRwCamera;
     gRwCamera = param_1;
     Func_734240();
-    RpWorldAddCamera((RpWorld *)gWorld, gRwCamera);
+    RpWorldAddCamera(gWorld, gRwCamera);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 6);
     RsCameraBeginUpdate(gRwCamera);
@@ -4789,7 +4778,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     if (camVal <= 0.0f)
         f1 = -camVal;
     f1 = (farClip - nearClip) * (((float)0.25 * f2 - f2) * f1 + f2);
-    RwCameraSetNearClipPlane((void*)gRwCamera, nearClip + f1);
+    RwCameraSetNearClipPlane(gRwCamera, nearClip + f1);
     RwCameraSetFarClipPlane(gRwCamera, farClip + f1);
     UpdateStaticShadows();
     if (gRenderingMirror == 0) {
@@ -4797,7 +4786,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
         if (gRenderingMirror == 0)
             RenderStoredShadows();
     }
-    RwCameraSetNearClipPlane((void*)gRwCamera, nearClip);
+    RwCameraSetNearClipPlane(gRwCamera, nearClip);
     RwCameraSetFarClipPlane(gRwCamera, farClip);
     RenderBirds();
     Func_73a930();
@@ -4817,7 +4806,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     Func_7342d0();
     gFx.Func_4a4c00((RwCamera_fx*)g_bfcd9c, 0);
     RwCameraEndUpdate(gRwCamera);
-    RemoveWorldCamera_54b(gWorld, (void*)gRwCamera);
+    RpWorldRemoveCamera(gWorld, gRwCamera);
     gRwCamera = (RwCamera*)(intptr_t)prevCam;
     return param_1;
 }

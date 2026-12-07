@@ -533,9 +533,8 @@ void FlushMarkerBuffer_74e5f0() {
     gNumTempIndices = 0;
 }
 
-void* gMirrorRaster; // 0xce94f8
-void* gMirrorZRaster; // 0xce94fc
-void RasterDestroy(void* r);                              // 0x82f870
+RwRaster* gMirrorRaster; // 0xce94f8
+RwRaster* gMirrorZRaster; // 0xce94fc
 // the mirror rasters (once): 1024 x 512 with good effects, else (or when that fails) 512 x 256
 // 0x74f480
 void CreateMirrorRasters_74f480() {
@@ -548,7 +547,7 @@ void CreateMirrorRasters_74f480() {
             gMirrorZRaster = RwRasterCreate(0x400, 0x200, depth, 1);
             if (gMirrorZRaster)
                 return;
-            RasterDestroy(gMirrorRaster);
+            RwRasterDestroy(gMirrorRaster);
             gMirrorRaster = 0;
         }
     }
@@ -586,11 +585,11 @@ void Func_74f780() {
         gFinishFlagTex_ce94f4 = 0;
     }
     if (gMirrorRaster) {
-        RasterDestroy(gMirrorRaster);
+        RwRasterDestroy(gMirrorRaster);
         gMirrorRaster = 0;
     }
     if (gMirrorZRaster) {
-        RasterDestroy(gMirrorZRaster);
+        RwRasterDestroy(gMirrorZRaster);
         gMirrorZRaster = 0;
     }
     gMirrorsOn = 0; // order swapped: MSVC emits these stores in reverse of source order here
@@ -1844,9 +1843,8 @@ extern int gMirrorsOn;                                                          
 extern char g_ce94ea;                                                                     // 0xce94ea
 extern char g_ce94eb;                                                                     // 0xce94eb
 extern void* gFinishFlagTex_ce94f4;                                                       // 0xce94f4
-extern void* gMirrorRaster;                                                               // 0xce94f8
-extern void* gMirrorZRaster;                                                              // 0xce94fc
-void RasterDestroy(void* r);                                                          // 0x82f870
+extern RwRaster* gMirrorRaster;                                                               // 0xce94f8
+extern RwRaster* gMirrorZRaster;                                                              // 0xce94fc
 void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, float qz); // 0x74f530
 // a scripted camera path by the second of a 32 s cycle: four moving shots, two fixed ones, else a turn
 // 0x752dd0
@@ -1936,11 +1934,11 @@ void InitCheckpoints() {
         gFinishFlagTex_ce94f4 = RwTextureRead("finishFlag", 0);
     PopCurrentTxd();
     if (gMirrorRaster) {
-        RasterDestroy(gMirrorRaster);
+        RwRasterDestroy(gMirrorRaster);
         gMirrorRaster = 0;
     }
     if (gMirrorZRaster) {
-        RasterDestroy(gMirrorZRaster);
+        RwRasterDestroy(gMirrorZRaster);
         gMirrorZRaster = 0;
     }
     gMirrorsOn = 0; // written in this order so MSVC emits the original store order
@@ -2058,8 +2056,8 @@ void Func_7531a0() {
 }
 
 extern int gMirrorsOn;                                   // 0xce9500
-extern void* gMirrorRaster;                              // 0xce94f8
-extern void* gMirrorZRaster;                             // 0xce94fc
+extern RwRaster* gMirrorRaster;                              // 0xce94f8
+extern RwRaster* gMirrorZRaster;                             // 0xce94fc
 extern char gRenderingMirror;                            // 0xce9504
 bool Func_7587a0();                                      // 0x7587a0
 void* RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
@@ -2143,8 +2141,8 @@ void RenderMirror() {
         return;
     RwRaster* r = gRwCamera->frameBuffer;
     RwRaster* z = gRwCamera->zBuffer;
-    gRwCamera->frameBuffer = (RwRaster*)gMirrorRaster;
-    gRwCamera->zBuffer = (RwRaster*)gMirrorZRaster;
+    gRwCamera->frameBuffer = gMirrorRaster;
+    gRwCamera->zBuffer = gMirrorZRaster;
     gCamera.SetCameraUpForMirror();
     unsigned col = 0xff000000;
     RwCameraClear((gRwCamera), (RwRGBA *)(&col), Func_7587a0() ? 7 : 3);
@@ -2173,17 +2171,16 @@ char gMirrorMatrix_ce9506; // 0xce9506
 extern int gMirrorFlags;                                 // 0xce9400
 float gMirrorDist_ce9404; // 0xce9404
 CVector gMirrorNormal_ced1a0; // 0xced1a0
-void RasterDestroy(void* r);                         // 0x82f870
 void CreateMirrorRasters_74f480();                       // 0x74f480
 void Func_752dd0(CMatrix* m);                            // 0x752dd0 the mirror matrix
 static void FreeMirrorRasters_753() {
     gMirrorsOn = 0;
     if (gMirrorRaster) {
-        RasterDestroy(gMirrorRaster);
+        RwRasterDestroy(gMirrorRaster);
         gMirrorRaster = 0;
     }
     if (gMirrorZRaster) {
-        RasterDestroy(gMirrorZRaster);
+        RwRasterDestroy(gMirrorZRaster);
         gMirrorZRaster = 0;
     }
     gMirrorsOn = 0;

@@ -1022,13 +1022,12 @@ CPedIK::CPedIK(CPed* a0) {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
-void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
 float LimitAngle(float a);                                                              // 0x54ca40
 extern int gPluginAnim;                                                                 // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
 char g_c97e20; // 0xc97e20
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 // the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
-#define BONE_FRAME_61A(data, hier, id) ((data)->frames[RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, id)].frame)
+#define BONE_FRAME_61A(data, hier, id) ((data)->frames[RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, id)].hanimFrame)
 // +0xc / +0x14 / +0x18 clamped (outside +-0.01 only; +0xc scaled by +0x10, which eases to 1 or
 // 0.85); in states 0x36 / 0x37 or with +0x474 flag 0x100000 the whole clump frame is turned
 // instead; else bone 2 (or 0x33-0x35 and 0x29-0x2b with the frame) by +0xc, 0x2b / 0x35 by +0x14
@@ -1166,9 +1165,9 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         axis.y = -(float)sin(ang);
         axis.z = (float)cos(ang);
     }
-    void* bone = m_ped->m_apBones[1]->frame;
-    RwFrameRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / (double)PI), 2);
-    RwFrameRotate_81ffd0(bone, &gAxisX, (float)(field_4 * 180.0 / (double)PI), 2);
+    RtQuat* bone = m_ped->m_apBones[1]->hanimFrame;
+    RtQuatRotate(bone, &axis, (float)(field_8 * 180.0 / (double)PI), rwCOMBINEPOSTCONCAT);
+    RtQuatRotate(bone, &gAxisX, (float)(field_4 * 180.0 / (double)PI), rwCOMBINEPOSTCONCAT);
     m_ped->field_470 |= 0x4000;
     return ok;
 }
@@ -1176,9 +1175,9 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
 CVector g_9456f4 = {0.0f, 0.0f, 1.0f}; // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace) {
-    void* m = frame->frame;
-    RwFrameRotate_81ffd0(m, &gAxisX, (float)(ang[0] * 180.0 / (double)PI), replace ? 1 : 0);
-    RwFrameRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), 1);
+    RtQuat* m = frame->hanimFrame;
+    RtQuatRotate(m, &gAxisX, (float)(ang[0] * 180.0 / (double)PI), replace ? rwCOMBINEPRECONCAT : rwCOMBINEREPLACE);
+    RtQuatRotate(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
     m_ped->field_470 |= 0x4000;
 }
 
@@ -1235,10 +1234,10 @@ void CPedIK::RotateTorsoForArm(CVector* target) {
     }
     if (g_945718) {
         double h = a * 0.5;
-        RwFrameRotate_81ffd0(p->m_apBones[17]->frame, &gAxisX, (float)(h * 180.0 / (double)PI), 2);
+        RtQuatRotate(p->m_apBones[17]->hanimFrame, &gAxisX, (float)(h * 180.0 / (double)PI), rwCOMBINEPOSTCONCAT);
         a = (float)h;
     }
-    RwFrameRotate_81ffd0(m_ped->m_apBones[1]->frame, &gAxisX, (float)(a * 180.0 / (double)PI), 2);
+    RtQuatRotate(m_ped->m_apBones[1]->hanimFrame, &gAxisX, (float)(a * 180.0 / (double)PI), rwCOMBINEPOSTCONCAT);
 }
 
 // 0x61a140
@@ -1288,13 +1287,13 @@ void CPedIK::PitchForSlope() {
         m_ped->UpdateRwFrame();
     } else {
         if (m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) {
-            void* frame = BONE_FRAME_61A(data, hier, 2);
+            RtQuat* frame = BONE_FRAME_61A(data, hier, 2);
             CTask* task = m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0();
             if (task && (m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0())->GetTaskType() == 0x403) {
-                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), 1);
+                RtQuatRotate(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
                 m_ped->field_470 |= 0x4000;
             } else {
-                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(-m_fSlopePitch * 180.0 / (double)PI * 0.75), 1);
+                RtQuatRotate(frame, &g_9456f4, (float)(-m_fSlopePitch * 180.0 / (double)PI * 0.75), rwCOMBINEPRECONCAT);
                 m_ped->field_470 |= 0x4000;
                 for (int side = 0; side < 2; side++) {
                     int b = side ? 0x29 : 0x33;
@@ -1303,15 +1302,15 @@ void CPedIK::PitchForSlope() {
                     float v = a;
                     if (g_c97e20)
                         v = (float)fabs(a);
-                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * m_fSlopePitch), 2);
+                    RtQuatRotate(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * m_fSlopePitch), rwCOMBINEPOSTCONCAT);
                     float t = -m_fSlopePitch * a;
                     if (t < 0.0)
                         t = 0.0f;
-                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 1), &g_9456f4, (float)(t * -30.0), 2);
+                    RtQuatRotate(BONE_FRAME_61A(data, hier, b + 1), &g_9456f4, (float)(t * -30.0), rwCOMBINEPOSTCONCAT);
                     t = a;
                     if (t < 0.0)
                         t = 0.0f;
-                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * m_fSlopePitch), 2);
+                    RtQuatRotate(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * m_fSlopePitch), rwCOMBINEPOSTCONCAT);
                 }
                 RwObject* clump = m_ped->m_rwObject;
                 CMatrix m(clump ? &clump->parent->modelling : 0, false);
@@ -1340,12 +1339,12 @@ void CPedIK::PitchForSlope() {
             for (int k = 0; k < 2; k++) {
                 int b = k ? 0x35 : 0x2b;
                 int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, b);
-                void* frame = data->frames[i].frame;
+                RtQuat* frame = data->frames[i].hanimFrame;
                 RwMatrix* mt = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + i;
                 float h = LimitAngle((float)atan2(mt->at.y, mt->at.x) - m_ped->m_fCurrentRotation);
                 axis.y = (float)cos(h);
                 axis.z = (float)sin(h);
-                RwFrameRotate_81ffd0(frame, &axis, (float)(m_fSlopeRoll * 180.0 / (double)PI), 1);
+                RtQuatRotate(frame, &axis, (float)(m_fSlopeRoll * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
             }
             m_ped->field_470 |= 0x4000;
         } else

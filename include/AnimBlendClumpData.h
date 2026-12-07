@@ -3,12 +3,16 @@
 // records CAnimBlendFrameData (0x18 bytes, one per clump frame). Names and layout as in gta-reversed
 // (AnimBlendClumpData.h / AnimBlendFrameData.h), checked against unit_4d9422.cpp's matched code.
 // Replaces the copies CClumpAnimData_4e0 and CAnimFrame_4e0 of unit_4d9422.cpp.
+struct RtQuat; // RenderWare (rtquat.h)
 class CAnimBlendFrameData {
 public:
     unsigned char flags; // +0x0 (8: root motion frame, 0x40: ...)
     char pad_1[3];
     float pos[3];        // +0x4 rest translation
-    void* frame;         // +0x10 the RwFrame
+    union {
+        void* frame;         // +0x10 the RwFrame
+        RtQuat* hanimFrame;  // +0x10 of a skinned clump: its interpolated frame (CInterpFrame), which starts with the orientation quaternion
+    };
     int nodeId;          // +0x14
 };
 typedef char CAnimBlendFrameData_size_check[sizeof(CAnimBlendFrameData) == 0x18 || sizeof(void*) != 4 ? 1 : -1];

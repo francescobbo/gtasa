@@ -4035,10 +4035,10 @@ void Func_5cac20() {
 // 0x5cb000
 RpAtomic* Func_5cb000(RpAtomic* atomic, void* data) {
     if (atomic->flags & 2)
-        RpAtomicResyncSphere(atomic);
+        _rpAtomicResyncInterpolatedSphere(atomic);
     float r = atomic->radius;
     if (atomic->flags & 2)
-        RpAtomicResyncSphere(atomic);
+        _rpAtomicResyncInterpolatedSphere(atomic);
     float c[3] = {atomic->boundingSphereCentre.x, atomic->boundingSphereCentre.y, atomic->boundingSphereCentre.z};
     for (RwFrame* f = atomic->parent; (RwFrame*)f->object[1]; f = (RwFrame*)f->object[1])
         RwV3dTransformPoints((RwV3d *)c, (const RwV3d *)c, 1, &f->modelling);

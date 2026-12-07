@@ -507,7 +507,6 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 CVector g_9456e8 = {0.0f, 1.0f, 0.0f};                                                  // 0x9456e8 an axis
 void RequestModel_408b00(int id, int flags);                                            // 0x408b00
-void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
 
 // 0x6a6e50
 bool CTaskSimpleJetPack::ProcessAnims(CPed* ped) {
@@ -539,9 +538,9 @@ void CTaskSimpleJetPack::Func_6a6fd0(CPed* ped) {
     // the two frames (m_apBones[7], [8]) get the same two rotations
     for (int i = 0; i < 2; i++) {
         CAnimBlendFrameData* a = ped->m_apBones[i ? 8 : 7];
-        void* frame = a->frame;
-        RwFrameRotate_81ffd0(frame, &g_9456f4, (this->m_LegSwingFwd * 180.0) / 3.1415927410125732, 2);
-        RwFrameRotate_81ffd0(frame, &g_9456e8, ((this->field_1c) * 180.0) / 3.1415927410125732, 2);
+        RtQuat* frame = a->hanimFrame;
+        RtQuatRotate(frame, &g_9456f4, (this->m_LegSwingFwd * 180.0) / 3.1415927410125732, rwCOMBINEPOSTCONCAT);
+        RtQuatRotate(frame, &g_9456e8, ((this->field_1c) * 180.0) / 3.1415927410125732, rwCOMBINEPOSTCONCAT);
     }
     ped->field_470 |= 0x4000;
 }

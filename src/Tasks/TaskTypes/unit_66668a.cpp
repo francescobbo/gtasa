@@ -22,11 +22,11 @@
 #include "Timer.h"
 #include "Camera.h"
 #include "DataGlobalsC.h"
+#include "rw_api.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
 int Func_675820(CVehicle* veh, CPed* ped);                                                  // 0x675820 the ped's door
 bool Func_675530(void* veh, int door);                                                  // 0x675530
-void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
 extern float g_d0d074;                                                                  // 0xd0d074
@@ -140,10 +140,10 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
     m_fHeadBoppingOrientation += x;
     if (64.0f > distSq && 0.0f < m_fHeadBoppingOrientation) {
         float ang = m_fRandomHeadBoppingMultiplier * m_fHeadBoppingOrientation;
-        void* frame = ped->m_apBones[2]->frame; // +0x490 the head bone
+        RtQuat* frame = ped->m_apBones[2]->hanimFrame; // +0x490 the head bone
         if (field_38 >= 1)
-            RwFrameRotate_81ffd0(frame, &g_8b9c0c_667, m_nBoppingCompletedTimes ? -ang : ang, 1);
-        RwFrameRotate_81ffd0(frame, &g_8b9c00_667, field_38 == 2 ? ang : -ang, 1);
+            RtQuatRotate(frame, &g_8b9c0c_667, m_nBoppingCompletedTimes ? -ang : ang, rwCOMBINEPRECONCAT);
+        RtQuatRotate(frame, &g_8b9c00_667, field_38 == 2 ? ang : -ang, rwCOMBINEPRECONCAT);
         ped->field_470 |= 0x4000;
     }
 }
@@ -231,7 +231,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         if (!(0.75f > m_fBoppingProgress))
             ang = (float)((m_fBoppingProgress - 0.75) * 45.0);
         CAnimBlendFrameData* bone = anim == 0xa2 ? ped->m_apBones[5] : ped->m_apBones[6]; // +0x49c / +0x4a0
-        RwFrameRotate_81ffd0(bone->frame, &g_8b9c18_667, -ang, 1);
+        RtQuatRotate(bone->hanimFrame, &g_8b9c18_667, -ang, rwCOMBINEPRECONCAT);
         ped->field_470 |= 0x4000;
     }
     if (gTimeMs - field_48 > 5000 && RandomRange(0, 1000) > 995) {

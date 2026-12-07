@@ -18,6 +18,7 @@
 #include "GammaControl.h"
 #include "JoyStruct.h"
 #include "ControllerConfig.h"
+#include "rw_api.h"
 PsGlobal gPlatform; // 0xd18ae8
 PsGlobal* gp_ca3dc0; // 0xca3dc0
 IGraphBuilder* gMovie_d1dc34; // 0xd1dc34
@@ -197,12 +198,10 @@ SIZE_T gAvailVirtual; // 0xd18adc
 DWORD gVideoMem; // 0xd18ae0
 DWORD gAvailVideoMem; // 0xd18ae4
 
-IDirect3DDevice9* Func_82e5a0(); // 0x82e5a0: the D3D device
 extern bool gGammaSaved;         // 0xd1dc29
 extern D3DGAMMARAMP gSavedGamma; // 0xd19028: the ramp before the first change
 D3DGAMMARAMP gGammaRamp; // 0xd19628
 
-D3DCAPS9* Func_82f570();   // 0x82f570 the RenderWare device caps; DeclTypes (+0xec) holds a flag in bit 7 (d3d9caps.h)
 
 // Sets the defaults, then enabled only if the D3D caps report full-screen gamma (0x20000) or
 // gamma calibration (0x100000). The device's caps are read via GetDeviceCaps.
@@ -213,8 +212,8 @@ void CGammaControl::Init() {
     m_applied = -1000.0f;
     m_requested = 1000.0f;
     D3DCAPS9 caps;
-    Func_82e5a0()->GetDeviceCaps(&caps);
-    D3DCAPS9* obj = Func_82f570();
+    ((IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice())->GetDeviceCaps(&caps);
+    D3DCAPS9* obj = (D3DCAPS9*)RwD3D9GetCaps(); // the game edits RenderWare's copy of the caps (the SDK returns const void*)
     unsigned f = obj->DeclTypes;
     if ((signed char)f < 0) {
         f &= 0xffffff7f;
@@ -243,14 +242,14 @@ void CGammaControl::SetBrightness(float v, bool force) {
             return;
     } else
         m_applied = v;
-    IDirect3DDevice9* dev = Func_82e5a0();
+    IDirect3DDevice9* dev = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
     if (!dev)
         return;
     float t = 1.0f - v;
     float e = t + 0.20000000298023224; // (double)0.2f
     if (!gGammaSaved) {
         gGammaSaved = true;
-        Func_82e5a0()->GetGammaRamp(0, &gSavedGamma);
+        ((IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice())->GetGammaRamp(0, &gSavedGamma);
     }
     for (int i = 0; i < 256; i++) {
         float x = (i + 1) * 0.00390625;

@@ -2096,15 +2096,14 @@ void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
     return;
 }
 
-unsigned int CastBulkCall_839240(unsigned int, RwStream*);          // 0x839240
 
 // 0x5cdf10
-void Func_5cdf10(unsigned int param_1, const void* param_2) {
+void Func_5cdf10(const RwTexDictionary* param_1, const void* param_2) {
     RwStream* stream;
 
     stream = RwStreamOpen((RwStreamType)((unsigned int)(2)), (RwStreamAccessType)((int)(2)), param_2);
     if (stream != 0) {
-        CastBulkCall_839240((unsigned int)(param_1), stream);
+        RwTexDictionaryStreamWrite(param_1, stream);
         RwStreamClose(stream, (unsigned int*)(0));
     }
     return;

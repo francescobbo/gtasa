@@ -16,7 +16,6 @@
 #include "RwCamera.h"
 #include "RwRaster.h"
 #include "RwVideoMode.h"
-#include "RwPluginCB.h"
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
 #include "D3DTextureBuffer.h"
@@ -26,45 +25,41 @@
 
 // Unit 0x763c20-0x7650c0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): pipeline ids, camera
 // size, texture pool.
-int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590
-int Func_7805f0(unsigned id, void* read, void* write, void* getSize);                // 0x7805f0
-void* Func_763c20(void*, int, int);                                                  // 0x763c20
-void* Func_763c40(void*, int, int);                                                  // 0x763c40
-void Func_763c90();                                                                  // 0x763c90
+void* Func_763c20(void* obj, RwInt32, RwInt32);                                     // 0x763c20
+void* Func_763c40(void* dst, const void* src, RwInt32, RwInt32);                    // 0x763c40
+RwInt32 Func_763c90(const void* obj, RwInt32 offset, RwInt32 size);                 // 0x763c90 (the stream size callback)
 int gPlugin_94d868 = -1; // 0x94d868
 
 // The growable int array of 0x764510 / 0x7645b0 / 0x764db0 (see GrowableIntArray.h).
 
 // 0x763c20
-void* Func_763c20(void* obj, int, int) {
+void* Func_763c20(void* obj, RwInt32, RwInt32) {
     if (gPlugin_94d868 > 0)
         *RWPLUGINOFFSET(int, obj, gPlugin_94d868) = 0;
     return obj;
 }
 // 0x763c40
-void* Func_763c40(void* dst, const void* src, int, int) {
+void* Func_763c40(void* dst, const void* src, RwInt32, RwInt32) {
     *RWPLUGINOFFSET(int, dst, gPlugin_94d868) = *RWPLUGINOFFSET(const int, src, gPlugin_94d868);
     return dst;
 }
 
 // atomic pipeline id read (plugin 0x94d868)
 // 0x763c60
-void* ReadPipelineId(void* s, int len, char* atomic) {
-    RwStreamRead((RwStream *)s, gPlugin_94d868 + atomic, len);
+RwStream* ReadPipelineId(RwStream* s, RwInt32 len, void* atomic, RwInt32, RwInt32) {
+    RwStreamRead(s, RWPLUGINOFFSET(char, atomic, gPlugin_94d868), len);
     return s;
 }
 
 // Plugin 0x253f2f3 (4 bytes) with stream callbacks; -1 if the stream registration fails.
 // 0x763ca0
 int Func_763ca0() {
-    gPlugin_94d868 = Func_780590(4, 0x253f2f3, Func_763c20, 0, Func_763c40);
-    if (gPlugin_94d868 != -1 && Func_7805f0(0x253f2f3, ReadPipelineId, 0, Func_763c90) < 0)
+    gPlugin_94d868 = RpAtomicRegisterPlugin(4, 0x253f2f3, Func_763c20, 0, Func_763c40);
+    if (gPlugin_94d868 != -1 && RpAtomicRegisterPluginStream(0x253f2f3, ReadPipelineId, 0, Func_763c90) < 0)
         gPlugin_94d868 = -1;
     return gPlugin_94d868 != -1;
 }
 
-int Func_827560();                                         // 0x827560 (RenderWare): current video mode
-void Func_827530(RwVideoMode* vm, int i);                  // 0x827530 (RenderWare): video mode info
 extern int gScreenH;                                       // 0xca3db4: height
 
 // atomic pipeline id (plugin at 0x94d868)
@@ -81,7 +76,7 @@ void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect) {
     if (!cam)
         return;
     RwVideoMode vm;
-    Func_827530(&vm, Func_827560());
+    RwEngineGetVideoModeInfo(&vm, RwEngineGetCurrentVideoMode());
     int w = cam->frameBuffer->width, h = cam->frameBuffer->height;
     RwRect r;
     if (!rect) {
@@ -116,8 +111,6 @@ void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect) {
     gScreenH = rect->h;
 }
 
-int RasterDestroy(void* raster);                  // 0x82f870
-int DestroyCamera(void* camera);              // 0x822cc0
 
 // 0x763e50
 void Func_763e50(RwCamera* camera) {
@@ -126,7 +119,7 @@ void Func_763e50(RwCamera* camera) {
     RwCamera* data = camera;
     RwFrame* frame = data->object.object.parent;
     if (frame) {
-        RwObjectSetFrame(((void*)camera), 0);
+        _rwObjectHasFrameSetFrame(camera, 0);
         RwFrameDestroy(frame);
     }
     RwRaster** rasters = &data->frameBuffer; // +0x60 frameBuffer, +0x64 zBuffer
@@ -134,12 +127,12 @@ void Func_763e50(RwCamera* camera) {
         RwRaster* raster = rasters[i];
         if (raster) {
             RwRaster* parent = raster->parent;
-            RasterDestroy(raster);
+            RwRasterDestroy(raster);
             if (parent && parent != raster)
-                RasterDestroy(parent);
+                RwRasterDestroy(parent);
         }
     }
-    DestroyCamera(((void*)camera));
+    RwCameraDestroy(camera);
 }
 
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released

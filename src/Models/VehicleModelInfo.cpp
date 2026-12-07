@@ -444,7 +444,7 @@ unsigned GetAtomicFlags(void* atomic);                                          
 RwTexture* g_bc5bb8; // 0xbc5bb8
 extern RwTexture* g_bc5dc8;                                                                       // 0xbc5dc8
 extern RwTexture* g_bc5dcc;                                                                       // 0xbc5dcc
-unsigned gLitMaterialProperties_91644c[3] = {0x41800000}; // 0x91644c
+RwSurfaceProperties gLitMaterialProperties_91644c = {16.0f, 0.0f, 0.0f}; // 0x91644c
 unsigned char gVehicleColour1_bc5b30; // 0xbc5b30
 unsigned char gVehicleColour2_bc5b31; // 0xbc5b31
 unsigned char gVehicleColour3_bc5b32; // 0xbc5b32
@@ -455,6 +455,12 @@ extern unsigned gCarColours[128];                                               
 static void RecordMaterialRestore_4d27(tRestoreEntry*& next, unsigned& field) {
     next->m_pAddress = &field;
     next->m_nValue = field;
+    ++next;
+}
+
+static void RecordMaterialRestore_4d27(tRestoreEntry*& next, float& field) {
+    next->m_pAddress = &field;
+    next->m_fValue = field;
     ++next;
 }
 
@@ -471,7 +477,6 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
     RpMaterial* mat = material;
     RwTexture*& texture = mat->texture;
     unsigned& rgba = *(unsigned*)&mat->color; // sic: the colour as one dword (the restore table keeps 32-bit values)
-    unsigned* props = (unsigned*)mat->surfaceProps; // the surface properties saved and set as their bits
     unsigned rgb = rgba & 0xffffff;
     tRestoreEntry*& next = *(tRestoreEntry**)data;
     if (g_bc5bb8 && texture && texture->name[0] == '#') {
@@ -492,11 +497,11 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
         if (light >= 0 && gEditableMaterialLights_bc5b28[light]) {
             RecordMaterialRestore_4d27(next, texture);
             // The original saves only the first component of the surface properties.
-            RecordMaterialRestore_4d27(next, props[0]);
+            RecordMaterialRestore_4d27(next, mat->surfaceProps.ambient);
             texture = g_bc5dcc;
-            props[0] = gLitMaterialProperties_91644c[0];
-            props[1] = gLitMaterialProperties_91644c[1];
-            props[2] = gLitMaterialProperties_91644c[2];
+            mat->surfaceProps.ambient = gLitMaterialProperties_91644c.ambient;
+            mat->surfaceProps.specular = gLitMaterialProperties_91644c.specular;
+            mat->surfaceProps.diffuse = gLitMaterialProperties_91644c.diffuse;
         }
     } else {
         unsigned colour;
@@ -663,23 +668,20 @@ RpMaterial* Func_4d2af0(RpMaterial* a0, int* p1) {
     return a0;
 }
 
-void Func_8464b0(RpMaterial* mat, int a);                   // 0x8464b0
-int Func_846de0_4d2(RpMaterial* mat, RwFrame* frame);       // 0x846de0
-void Func_846eb0_4d2(RpMaterial* mat, float f);             // 0x846eb0
 float g_9177a4_4d2 = 0.25f; // 0x9177a4
 // material callback (data 0xffff: 0x8464b0(mat, 0)); env-mapped materials (0x846970 == 2) get the
 // mirror frame 0xbc5df4, the "white" texture when untextured, and the coefficient 0x9177a4
 // 0x4d2b20
 RpMaterial* Func_4d2b20(RpMaterial* mat, void* data) {
     if ((uintptr_t)data == 0xffff) {
-        Func_8464b0(mat, 0);
+        RpMatFXMaterialSetEffects(mat, 0);
         return mat;
     }
     if (RpMatFXMaterialGetEffects(mat) == 2) {
-        Func_846de0_4d2(mat, g_bc5df4);
+        RpMatFXMaterialSetEnvMapFrame(mat, g_bc5df4);
         if (!mat->texture)
             RpMaterialSetTexture(mat, gVehicleEnvMap_bc5b2c);
-        Func_846eb0_4d2(mat, g_9177a4_4d2);
+        RpMatFXMaterialSetEnvMapCoefficient(mat, g_9177a4_4d2);
     }
     return mat;
 }
@@ -688,7 +690,7 @@ RpMaterial* Func_4d2b20(RpMaterial* mat, void* data) {
 RpMaterial* Func_4d2b90(RpMaterial* mat, void* data) {
     uintptr_t brightness = (uintptr_t)data; // the brightness word, passed as the data pointer
     if (RpMatFXMaterialGetEffects(mat) == 2)
-        Func_846eb0_4d2(mat, (float)((float)brightness / 1000.0));
+        RpMatFXMaterialSetEnvMapCoefficient(mat, (float)((float)brightness / 1000.0));
     return mat;
 }
 
@@ -860,7 +862,6 @@ void* GetFirstObject(void* frame);                                              
 void* GetFirstChild(void* frame);                                                    // 0x761770
 int GetFrameHierarchyId(void* frame);                                                // 0x767110
 RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic);                                                 // 0x766a70
-RpAtomic* AtomicDefaultRenderCB(RpAtomic* atomic);                                        // 0x77d9b0 (RenderWare)
 float gWheelMirrorOffset_9177a8 = 1.15f; // 0x9177a8
 // splits the clump by the frame table: extras taken out, upgrade and dummy positions recorded, doors
 // counted, damage atomics paired, wheels cloned onto the wheel frames (mirrored ones for some)
@@ -943,7 +944,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
             if (pair[0] && pair[1]) {
                 pair[1]->renderCallBack = pair[0]->renderCallBack;
                 if (!pair[1]->renderCallBack)
-                    pair[1]->renderCallBack = AtomicDefaultRenderCB;
+                    pair[1]->renderCallBack = AtomicDefaultRenderCallBack;
                 vs->field_310 |= 1 << (t[i].m_dwHierarchyId & 0x1f);
             }
         }

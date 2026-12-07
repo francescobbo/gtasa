@@ -17,6 +17,7 @@ typedef float RwReal;
 
 #include "RwLinkList.h"
 struct RwMetrics; // RW SDK, only used by pointer
+struct RwFreeList; // RW SDK (rwplcore.h), only used by pointer
 
 typedef RwBool (*RwStandardFunc)(void* pOut, void* pInOut, RwInt32 nI);
 typedef RwBool (*RwSystemFunc)(RwInt32 request, void* pOut, void* pInOut, RwInt32 numIn);
@@ -81,8 +82,8 @@ struct RwGlobals {
     RwLinkList dirtyFrameList;                        // +0xe8
     RwStringFunctions stringFuncs;                    // +0xf0
     RwMemoryFunctions memoryFuncs;                    // +0x134
-    void* (*memoryAlloc)(void* freeList, RwUInt32 hint);     // +0x144 RwMemoryAllocFn: RwFreeList*, hint
-    void* (*memoryFree)(void* freeList, void* data);         // +0x148 RwMemoryFreeFn: returns the RwFreeList*
+    void* (*memoryAlloc)(RwFreeList* freeList, RwUInt32 hint); // +0x144 RwMemoryAllocFn
+    RwFreeList* (*memoryFree)(RwFreeList* freeList, void* data); // +0x148 RwMemoryFreeFn
     RwMetrics* metrics;                               // +0x14c
     int engineStatus;                                 // +0x150 RwEngineStatus
     RwUInt32 resArenaInitSize;                        // +0x154

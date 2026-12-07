@@ -25,7 +25,6 @@
 #include <stdio.h>
 #include <math.h>
 #include "RGBA.h"
-#include "RwPluginCB.h"
 #include "PedAttractorManager.h"
 #include "ColLine.h"
 #include "Sphere.h"
@@ -63,13 +62,11 @@ RwGlobals* gRwEngineInstance; // 0xd23664
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
-int Func_781560(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x781560
-int Func_781590(unsigned id, void* read, void* write, void* getSize);                // 0x781590
-void* Func_729820(void*, int, int);                                                  // 0x729820
-void* Func_729840(void*, int, int);                                                  // 0x729840
-void* Func_729860(void* stream, int len, void* obj, int offset, int size);           // 0x729860
-void* ColPluginConstructCB_729d60(void* obj, int, int);                                                                  // 0x729d60
-void Func_729d70();                                                                  // 0x729d70
+void* Func_729820(void* obj, RwInt32, RwInt32);                                     // 0x729820
+void* Func_729840(void* dst, const void* src, RwInt32, RwInt32);                   // 0x729840 (the copy callback)
+RwStream* Func_729860(RwStream* stream, RwInt32 len, void* obj, RwInt32 offset, RwInt32 size); // 0x729860
+RwStream* ColPluginConstructCB_729d60(RwStream* stream, RwInt32, const void*, RwInt32, RwInt32); // 0x729d60 (registered as plugin 0x253f2f8's stream write callback)
+RwInt32 Func_729d70(const void* obj, RwInt32 offset, RwInt32 size);                 // 0x729d70 (the stream size callback)
 int FindTxdSlot(const char* name);                                                   // 0x765ea0
 void PushCurrentTxd();                                                               // 0x765cd0
 void SetCurrentTxd(int slot);                                                        // 0x766020
@@ -114,14 +111,14 @@ int Func_7297f0(C2dEffectAttractor* fx) {
 }
 
 // 0x729820
-void* Func_729820(void* obj, int, int) {
+void* Func_729820(void* obj, RwInt32, RwInt32) {
     *RWPLUGINOFFSET(int, obj, g_cc60d0) = 0;
     return obj;
 }
 // 0x729840
-void* Func_729840(void* obj, int, int) {
-    *RWPLUGINOFFSET(int, obj, g_cc60d0) = 0;
-    return obj;
+void* Func_729840(void* dst, const void* src, RwInt32, RwInt32) {
+    *RWPLUGINOFFSET(int, dst, g_cc60d0) = 0;
+    return dst;
 }
 
 // One 0x40-byte entry of the geometry plugin 0x253f2f8 (txd slot named "particle"; layout from the reader below).
@@ -129,22 +126,22 @@ int g2dfxTxd_94beac = -1; // 0x94beac (-1 until looked up)
 
 // Stream read callback of plugin 0x253f2f8: count, then per entry position, type byte, size, type data.
 // 0x729860
-void* Func_729860(void* stream, int, void* obj, int, int) {
+RwStream* Func_729860(RwStream* stream, RwInt32, void* obj, RwInt32, RwInt32) {
     if (g2dfxTxd_94beac == -1)
         g2dfxTxd_94beac = FindTxdSlot("particle");
     unsigned count;
-    RwStreamRead((RwStream *)stream, &count, 4);
+    RwStreamRead(stream, &count, 4);
     if (count != 0) {
         C2dEffectStore* block = (C2dEffectStore*)RwMalloc(offsetof(C2dEffectStore, items) + count * sizeof(C2dEffect), 0);
         C2dEffect* entries = block->items;
         for (unsigned i = 0; i < count; i++) {
             C2dEffect* e = &entries[i];
-            RwStreamRead((RwStream *)stream, &e->pos, 0xc);
+            RwStreamRead(stream, &e->pos, 0xc);
             int type;
-            RwStreamRead((RwStream *)stream, &type, 4);
+            RwStreamRead(stream, &type, 4);
             e->type = (char)type;
             unsigned size;
-            RwStreamRead((RwStream *)stream, &size, 4);
+            RwStreamRead(stream, &size, 4);
             char t = e->type;
             if (t == 0) {
                 struct {
@@ -157,7 +154,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     char pad[2];
                 } d; // 0x50 bytes; the 0x4c form ends after hi
                 if (size == 0x50) {
-                    RwStreamRead((RwStream *)stream, &d, size);
+                    RwStreamRead(stream, &d, size);
                     e->u.light.farClip = d.f[0];
                     e->u.light.range = d.f[1];
                     e->u.light.size = d.f[2];
@@ -181,7 +178,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.light.shadowTex = RwTextureRead(d.tex1, 0);
                     PopCurrentTxd();
                 } else if (size == 0x4c) {
-                    RwStreamRead((RwStream *)stream, &d, size);
+                    RwStreamRead(stream, &d, size);
                     e->u.light.farClip = d.f[0];
                     e->u.light.range = d.f[1];
                     e->u.light.size = d.f[2];
@@ -210,7 +207,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                 if (size != 0x18) goto skip;
                 {
                     char name[24];
-                    RwStreamRead((RwStream *)stream, name, size);
+                    RwStreamRead(stream, name, size);
                     strcpy(e->u.t1.name, name);
                 }
             } else if (t == 7) {
@@ -222,7 +219,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                         char data[0x40];
                         char pad[2];
                     } d;
-                    RwStreamRead((RwStream *)stream, &d, size);
+                    RwStreamRead(stream, &d, size);
                     e->u.t7.f[0] = d.f[0];
                     e->u.t7.f[1] = d.f[1];
                     e->u.t7.f[2] = d.f[2];
@@ -245,7 +242,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     d.b28 = 0;
                     d.b29 = 0x18; // default when the 0x28-byte form omits them
                     if (size != 0x2c && size != 0x28) goto skip;
-                    RwStreamRead((RwStream *)stream, &d, size);
+                    RwStreamRead(stream, &d, size);
                     e->u.t6.f[0] = d.f[0];
                     e->u.t6.f[1] = d.f[1];
                     e->u.t6.w2c = d.w;
@@ -268,7 +265,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                         float f[2];
                         char b;
                     } d;
-                    RwStreamRead((RwStream *)stream, &d, size);
+                    RwStreamRead(stream, &d, size);
                     e->u.t9.f[0] = d.f[0];
                     e->u.t9.f[1] = d.f[1];
                     e->u.t9.b = d.b;
@@ -278,7 +275,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                 if (size != 4) goto skip;
                 {
                     int v;
-                    RwStreamRead((RwStream *)stream, &v, size);
+                    RwStreamRead(stream, &v, size);
                     e->u.t8.i = v;
                 }
             } else if (t == 10) {
@@ -288,7 +285,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                         float f[9];
                         char b;
                     } d;
-                    RwStreamRead((RwStream *)stream, &d, size);
+                    RwStreamRead(stream, &d, size);
                     e->u.t10.f[0] = d.f[0];
                     e->u.t10.f[1] = d.f[1];
                     e->u.t10.b34 = d.b;
@@ -304,7 +301,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                         char name[8];
                         char b30, p31[3], b34, p35, b36, p37;
                     } d;
-                    RwStreamRead((RwStream *)stream, &d, size);
+                    RwStreamRead(stream, &d, size);
                     e->u.t3.f[0] = d.f[0];
                     e->u.t3.f[1] = d.f[1];
                     e->u.t3.b35 = d.b30;
@@ -323,7 +320,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
             }
             continue;
         skip: // unknown type or size: skip the data and reuse this entry
-            RwStreamSkip((RwStream *)stream, size);
+            RwStreamSkip(stream, size);
             i--;
             count--;
         }
@@ -338,7 +335,7 @@ int gScrIds[0x40]; // 0xcc5f10
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
 // script-owned effects and decision tables reset
 // 0x729d60
-void* ColPluginConstructCB_729d60(void* obj, int, int) { return obj; }
+RwStream* ColPluginConstructCB_729d60(RwStream* stream, RwInt32, const void*, RwInt32, RwInt32) { return stream; }
 
 // 0x729e50
 void InitScriptEffects() {
@@ -460,8 +457,8 @@ void* Func_72a070(void* obj, int, int) {
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
 bool Func_72a160() {
-    g_cc60d0 = Func_781560(4, 0x253f2f8, Func_729820, Func_72a070, Func_729840);
-    Func_781590(0x253f2f8, Func_729860, ColPluginConstructCB_729d60, Func_729d70);
+    g_cc60d0 = RpGeometryRegisterPlugin(4, 0x253f2f8, Func_729820, Func_72a070, Func_729840);
+    RpGeometryRegisterPluginStream(0x253f2f8, Func_729860, ColPluginConstructCB_729d60, Func_729d70);
     return g_cc60d0 != -1;
 }
 
@@ -3007,7 +3004,6 @@ void* SetPlateBack_732bd0(void* mat, unsigned char type) {
     return mat;
 }
 
-void RasterDestroy(void* r);                      // 0x82f870
 extern RwTexture* gRoadSignFont_ccef0c;           // 0xccef0c: "roadsignfont" texture (particle txd)
 extern void* gRoadSignFontPixels_ccef10;          // 0xccef10: its raster, locked for reading
 void* gRoadSignFontPalette_ccef14; // 0xccef14 its palette, locked
@@ -3197,7 +3193,7 @@ RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count) {
             return texture;
         }
     }
-    RasterDestroy(raster);
+    RwRasterDestroy(raster);
     return 0;
 }
 
@@ -3232,9 +3228,9 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
         RpMaterialSetTexture(material, texture);
         RwTextureDestroy(texture);
         materials[i] = material;
-        float* surface = material->surfaceProps;
-        surface[0] = surface[1] = 0.3f;
-        surface[2] = 0.7f;
+        RwSurfaceProperties* surface = &material->surfaceProps;
+        surface->ambient = surface->specular = 0.3f;
+        surface->diffuse = 0.7f;
     }
     geometry = RpGeometryCreate(count * 4, count * 2, 0x4e);
     if (!geometry)
@@ -3242,7 +3238,7 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
     {
         RpGeometry* geo = geometry;
         RpMorphTarget* target = geo->morphTarget;
-        CVector* vertices = (CVector*)target->verts;
+        CVector* vertices = target->verts;
         float* uv = (float*)geo->texCoords[0];
         RpTriangle* tris = (RpTriangle*)geo->triangles;
         unsigned* prelit = (unsigned*)geo->preLitLum;
@@ -3334,11 +3330,11 @@ RwTexture* CreatePlateTexture(const char* text, char type) {
     if (!r)
         return 0;
     if (!gPlateCharset_cceee4->raster) {
-        RasterDestroy(r);
+        RwRasterDestroy(r);
         return 0;
     }
     if (!RenderPlateText_732b00(text, gPlateCharset_cceee4->raster, r)) {
-        RasterDestroy(r);
+        RwRasterDestroy(r);
         return 0;
     }
     RwTexture* t = RwTextureCreate(r);

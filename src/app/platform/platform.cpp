@@ -21,17 +21,9 @@ int Func_54f000(int msg, void* arg);      // 0x54f000: game-side handler, 2 = no
 int SelectVideoDevice();                // 0x77a220
 void Func_779910();                     // 0x779910
 int Func_77b340();                      // 0x77b340
-void Func_827660();                     // 0x827660
-void Func_827740();                     // 0x827740
-void Func_827970();                     // 0x827970
-void* Func_779510();                    // 0x779510
+RwMemoryFunctions* Func_779510();       // 0x779510
 int Func_779520();                      // 0x779520: returns 1
 void Func_779530();                     // 0x779530
-int Func_8279b0(void* a, int b, int c); // 0x8279b0
-int Func_8277b0(void* params);          // 0x8277b0
-int Func_8276b0();                      // 0x8276b0
-void SetMipmapping(int a);              // 0x827d70
-void Func_827da0(int a);                // 0x827da0
 int Func_637b20(HWND hWnd);             // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see unit_77aab0.cpp); names from usage only.
@@ -114,9 +106,9 @@ char* Func_637430(const char* path) {
 
 // 0x637440
 void Func_637440() {
-    Func_827660();
-    Func_827740();
-    Func_827970();
+    RwEngineStop();
+    RwEngineClose();
+    RwEngineTerm();
 }
 
 // Defaults of the settings block: title, 640x480, 30, flags.
@@ -142,7 +134,6 @@ int Func_637460() {
 float gVec_9465d0[3] = {1.0f}; // 0x9465d0 (see below)
 float gVec_9465dc[3] = {0.0f, 1.0f}; // 0x9465dc (see below)
 char Func_779500();                            // 0x779500
-void Func_8376f0(char* path);                  // 0x8376f0
 float gVec_9465e8[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8
 
 // 0x6374d0
@@ -171,7 +162,7 @@ int Func_6374d0(const char* param_1) {
     sprintf(local_93f584, "textures%c", sep);
     strcat(name, name2);
     strcat(name, local_93f584);
-    Func_8376f0(name);
+    RwImageSetPath(name);
     return 1;
 }
 
@@ -244,11 +235,11 @@ CPointListOwner* CPointListOwner::Func_637fd0() {
     return this;
 }
 
-// 0x77a220), 0x8276b0; on failure undoes with 0x827740 / 0x827970. Same shape as RenderWare's
-// skeleton RwEngineInit/Open/Start (from memory, unverified), so no names.
+// 0x77a220), 0x8276b0; on failure undoes with 0x827740 / 0x827970 (RwEngineInit / Open / Start, Close / Term:
+// the RW 3.6 library functions at those addresses, see include/rw_api.h).
 // 0x637b20
 int Func_637b20(HWND hWnd) {
-    if (!Func_8279b0(Func_779510(), 0, 0x400000))
+    if (!RwEngineInit(Func_779510(), 0, 0x400000))
         return 0;
     Func_54f000(3, 0);
     Func_779520();
@@ -258,21 +249,22 @@ int Func_637b20(HWND hWnd) {
     r = Func_54f000(4, 0);
     if (r != 2 && !r)
         return 0;
-    HWND param = hWnd;
-    if (Func_8277b0(&param)) {
+    RwEngineOpenParams param;
+    param.displayID = hWnd;
+    if (RwEngineOpen(&param)) {
         r = Func_54f000(0x17, hWnd);
         if (r == 2)
             r = SelectVideoDevice() != 0;
-        if (r && Func_8276b0()) {
+        if (r && RwEngineStart()) {
             Func_54f000(0xa, 0);
             Func_779530();
-            SetMipmapping(1);
-            Func_827da0(1);
+            RwTextureSetMipmapping(1);
+            RwTextureSetAutoMipmapping(1);
             return 1;
         }
-        Func_827740();
+        RwEngineClose();
     }
-    Func_827970();
+    RwEngineTerm();
     return 0;
 }
 

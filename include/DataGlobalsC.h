@@ -52,7 +52,8 @@ extern CVector g_c51090_la; // 0xc51090 (0xc51094 and 0xc51098 are its y and z; 
 extern int* g_c510c4_5cd; // 0xc510c4 (ints: one count per IPL file)
 extern struct RwTexture* gDirtTextures_c8fb38[16]; // 0xc8fb38
 extern D3DLIGHT9 gLight_c8fc10; // 0xc8fc10 (the vehicle pipeline's directional light)
-extern void* gPipeVehicle_c8fc84; // 0xc8fc84 (the vehicle pipeline, CreateEnvMapPipeline's result)
+struct RxPipeline; // RenderWare
+extern RxPipeline* gPipeVehicle_c8fc84; // 0xc8fc84 (the vehicle pipeline, CreateEnvMapPipeline's result)
 extern struct CustomSpecMapPipeMaterialDataPool* g_c8fc90_5f; // 0xc8fc90 (the spec map material pool, 0x5f5b90)
 extern void* g_c8fd20; // 0xc8fd20
 extern class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8 free list of the plant entity records
@@ -74,7 +75,8 @@ extern char g_c9d00b; // 0xc9d00b
 extern unsigned char g_c9d00e_d; // 0xc9d00e
 extern char gSaveSlotNames[8][0x104]; // 0xca3100
 extern int gSaveSlotState[8]; // 0xca3c54 (8 slots: PopulateSlotInfo loops i < 8; the gap to the next global is 32)
-extern void* gWorld; // 0xca3da4
+struct RpWorld; // RenderWare
+extern RpWorld* gWorld; // 0xca3da4
 extern int g_ca3df4_638; // 0xca3df4
 extern char gSequenceInUse[0x40]; // 0xca50c0
 struct CPointRoute;

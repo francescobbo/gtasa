@@ -10,48 +10,43 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "RwPluginCB.h"
 #include "RwGlobals.h"
 #include "rw_min.h"
+#include "rw_api.h"
 
 // Unit 0x763a90-0x763c20 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
-typedef void* (*PluginCopyCB)(void* dst, void* src, int); // as VisibilityPlugins.cpp
-int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCopyCB copy); // 0x825a70
-int Func_83bdd0(unsigned id, void* read, void* write, void* getSize);                // 0x83bdd0
 int gPlugin_d13c6c; // 0xd13c6c
 
 // ---- Plugin 0x253f2fe: a 0x18-byte name string (callbacks below, then the registration).
-void* RwStreamWrite(void* stream, const void* buf, int len); // 0x821340 (RenderWare): stream write
-void* RwStreamRead(void* stream, void* buf, int len);      // 0x8211e0 (RenderWare): stream read
 
 // ctor: empty string.
 // 0x763a90
-void* Func_763a90(void* obj, int, int) {
+void* Func_763a90(void* obj, RwInt32, RwInt32) {
     if (gPlugin_d13c6c > 0)
         ((char*)obj)[gPlugin_d13c6c] = 0;
     return obj;
 }
 
 // 0x763ab0
-void* Func_763ab0(void* obj, int, int) { return obj; }
+void* Func_763ab0(void* obj, RwInt32, RwInt32) { return obj; }
 
 // copy (dst, src).
 // 0x763ac0
-void* Func_763ac0(void* dst, void* src, int) {
+void* Func_763ac0(void* dst, const void* src, RwInt32, RwInt32) {
     strncpy(RWPLUGINOFFSET(char, dst, gPlugin_d13c6c), RWPLUGINOFFSET(char, src, gPlugin_d13c6c), 0x17);
     return dst;
 }
 
 // stream write (stream, length, object).
 // 0x763af0
-void* Func_763af0(void* stream, int len, void* obj) {
-    RwStreamWrite(stream, (char*)obj + gPlugin_d13c6c, len);
+RwStream* Func_763af0(RwStream* stream, RwInt32 len, const void* obj, RwInt32, RwInt32) {
+    RwStreamWrite(stream, (const char*)obj + gPlugin_d13c6c, len);
     return stream;
 }
 
 // stream read (stream, length, object), NUL-terminated.
 // 0x763b20
-void* Func_763b20(void* stream, int len, void* obj) {
+RwStream* Func_763b20(RwStream* stream, RwInt32 len, void* obj, RwInt32, RwInt32) {
     char* name = (char*)obj + gPlugin_d13c6c;
     RwStreamRead(stream, name, len);
     name[len] = 0;
@@ -60,8 +55,8 @@ void* Func_763b20(void* stream, int len, void* obj) {
 
 // stream size: the name's length.
 // 0x763b50
-int Func_763b50(void* obj) {
-    char* name = (char*)obj + gPlugin_d13c6c;
+RwInt32 Func_763b50(const void* obj, RwInt32, RwInt32) {
+    const char* name = (const char*)obj + gPlugin_d13c6c;
     if (!name)
         return 0;
     return gRwEngineInstance->stringFuncs.vecStrlen(name);
@@ -70,8 +65,8 @@ int Func_763b50(void* obj) {
 // Plugin 0x253f2fe (0x18 bytes) with stream callbacks.
 // 0x763b80
 int Func_763b80() {
-    gPlugin_d13c6c = Func_825a70(0x18, 0x253f2fe, Func_763a90, Func_763ab0, Func_763ac0);
-    Func_83bdd0(0x253f2fe, Func_763b20, Func_763af0, Func_763b50);
+    gPlugin_d13c6c = RwFrameRegisterPlugin(0x18, 0x253f2fe, Func_763a90, Func_763ab0, Func_763ac0);
+    RwFrameRegisterPluginStream(0x253f2fe, Func_763b20, Func_763af0, Func_763b50);
     return gPlugin_d13c6c != -1;
 }
 

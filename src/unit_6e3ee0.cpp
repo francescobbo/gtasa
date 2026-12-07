@@ -1802,7 +1802,6 @@ void CBike::DoSoftGroundResistance(int* flags) {
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                        // 0x4e07c0
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);             // 0x4de870
-void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
 extern CVector gAxisX;                                                                  // 0x9456dc
 extern CVector g_9456e8;                                                                // 0x9456e8
 extern float gTimeStep_c0fd4c;                                                          // 0xc0fd4c: frame time / 20 ms
@@ -2045,13 +2044,13 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandli
 
     if (forward > 0.3f) {
         float low = (float)(forward * -6.0);
-        void* frame = ped->m_apBones[8]->frame;
+        RtQuat* frame = ped->m_apBones[8]->hanimFrame;
         float random = (float)(rand() / 32767.0);
         float high = (float)(forward * 6.0);
         double range = high - low;
-        RwFrameRotate_81ffd0(frame, &gAxisX, (float)(range * random + low), 2);
+        RtQuatRotate(frame, &gAxisX, (float)(range * random + low), rwCOMBINEPOSTCONCAT);
         random = (float)(rand() / 32767.0);
-        RwFrameRotate_81ffd0(frame, &g_9456e8, (float)(random * range + low), 2);
+        RtQuatRotate(frame, &g_9456e8, (float)(random * range + low), rwCOMBINEPOSTCONCAT);
         ped->field_470 |= 0x4000;
     }
 }

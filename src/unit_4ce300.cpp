@@ -275,7 +275,7 @@ int Func_4d0f90(int a0, CModelInfoSlot* p1) {
 // p1 is only ever stored to (a float), so it is typed as one.
 int Func_4d1010(RpAtomic* p0, float* p1) {
     if ((p0->flags & 2)) {
-        RpAtomicResyncSphere(p0);
+        _rpAtomicResyncInterpolatedSphere(p0);
     }
     *p1 = p0->radius;
     return 0;

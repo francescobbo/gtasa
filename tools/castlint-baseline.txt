@@ -14,6 +14,6 @@ literal-sizeof 0
 helper-no-arg 0
 variadic-cast 0
 float-to-unsigned 287
-fptr-cast 4
+fptr-cast 5
 byte-array-pun 0
 pad-index 0

@@ -27,14 +27,11 @@ int gPlugin_c41300; // 0xc41300
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-typedef void* (*PluginCB)(void* obj, int offset, int size);
-int Func_781560(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x781560 (RenderWare)
-int Func_781590(unsigned id, void* read, void* write, void* getSize);                // 0x781590 (RenderWare)
 void* Func_5b3860(void*, int, int);                                                  // 0x5b3860
 void* Func_5b3880(void*, int, int);                                                  // 0x5b3880
-void* BreakableRead(void* s, int, char* obj, int, int);                                                                  // 0x5b39c0
-RwStream* Func_5b38e0(RwStream* param_1, unsigned int param_2, char* param_3);                                                                  // 0x5b38e0
-void Func_5b3bd0();                                                                  // 0x5b3bd0
+RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32);                                                                  // 0x5b39c0
+RwStream* Func_5b38e0(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32, RwInt32);                                                                  // 0x5b38e0
+RwInt32 Func_5b3bd0(const void* object, RwInt32 offsetInObject, RwInt32 sizeInObject); // 0x5b3bd0
 
 // 0x5b3840
 float Func_5b3840(float a0) { return acos(a0); }
@@ -65,13 +62,13 @@ void* Func_5b3880(void* obj, int, int) {
 // block: positions (0xc), uvs (8), colours (4) per vertex, triangles (6) and material ids (2) per
 // face, per material texture / mask names (0x20 each) and colours (0xc), then the texture pointers
 // 0x5b39c0
-void* BreakableRead(void* s, int, char* obj, int, int) {
+RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32) {
     CBreakGeometry** slot = RWPLUGINOFFSET(CBreakGeometry*, obj, gPlugin_c41300);
-    RwStreamRead((RwStream *)s, slot, 4); // file32: PluginPresent_File32
+    RwStreamRead(s, slot, 4); // file32: PluginPresent_File32
     if (!*slot)
         return s;
     CBreakGeometry hdr;
-    RwStreamRead((RwStream *)s, &hdr, 0x34); // file32: CBreakGeometry_File32
+    RwStreamRead(s, &hdr, 0x34); // file32: CBreakGeometry_File32
     unsigned nv = hdr.m_nNumVertices, nf = hdr.m_nNumFaces, nm = hdr.m_nNumMaterials;
     int oPtr = 0x34 + nv * 0x14 + nv * 4 + nf * 6 + nf * 2 + nm * 0x20 + nm * 0x20 + nm * 0xc;
     char* raw = (char*)operator new(oPtr + nm * sizeof(int));
@@ -80,28 +77,28 @@ void* BreakableRead(void* s, int, char* obj, int, int) {
     *b = hdr;
     char* cur = raw + 0x34; // the arrays follow the header in the one block
     b->m_pVertexPos = (float*)cur;
-    RwStreamRead((RwStream *)s, b->m_pVertexPos, nv * 0xc);
+    RwStreamRead(s, b->m_pVertexPos, nv * 0xc);
     cur += nv * 0xc;
     b->m_pTexCoors = (float*)cur;
-    RwStreamRead((RwStream *)s, b->m_pTexCoors, nv * 8);
+    RwStreamRead(s, b->m_pTexCoors, nv * 8);
     cur += nv * 8;
     b->m_pVertColors = (unsigned char*)cur;
-    RwStreamRead((RwStream *)s, b->m_pVertColors, nv * 4);
+    RwStreamRead(s, b->m_pVertColors, nv * 4);
     cur += nv * 4;
     b->m_pFaces = (unsigned short*)cur;
-    RwStreamRead((RwStream *)s, b->m_pFaces, nf * 6);
+    RwStreamRead(s, b->m_pFaces, nf * 6);
     cur += nf * 6;
     b->m_pFaceMaterials = (unsigned short*)cur;
-    RwStreamRead((RwStream *)s, b->m_pFaceMaterials, nf * 2);
+    RwStreamRead(s, b->m_pFaceMaterials, nf * 2);
     cur += nf * 2;
     b->m_pTextureNames = cur;
-    RwStreamRead((RwStream *)s, b->m_pTextureNames, nm * 0x20);
+    RwStreamRead(s, b->m_pTextureNames, nm * 0x20);
     cur += nm * 0x20;
     b->m_pMaskNames = cur;
-    RwStreamRead((RwStream *)s, b->m_pMaskNames, nm * 0x20);
+    RwStreamRead(s, b->m_pMaskNames, nm * 0x20);
     cur += nm * 0x20;
     b->m_pMaterialColors = (float*)cur;
-    RwStreamRead((RwStream *)s, b->m_pMaterialColors, nm * 0xc);
+    RwStreamRead(s, b->m_pMaterialColors, nm * 0xc);
     cur += nm * 0xc;
     b->m_pTextures = (void**)cur;
     for (int i = 0; i < b->m_nNumMaterials; i++) {
@@ -115,8 +112,8 @@ void* BreakableRead(void* s, int, char* obj, int, int) {
 // Plugin 0x253f2fd (4 bytes) with stream callbacks.
 // 0x5b3be0
 int Func_5b3be0() {
-    gPlugin_c41300 = Func_781560(4, 0x253f2fd, Func_5b3860, Func_5b3880, 0);
-    if (gPlugin_c41300 != -1 && Func_781590(0x253f2fd, BreakableRead, Func_5b38e0, Func_5b3bd0) < 0)
+    gPlugin_c41300 = RpGeometryRegisterPlugin(4, 0x253f2fd, Func_5b3860, Func_5b3880, 0);
+    if (gPlugin_c41300 != -1 && RpGeometryRegisterPluginStream(0x253f2fd, BreakableRead, Func_5b38e0, Func_5b3bd0) < 0)
         gPlugin_c41300 = -1;
     return gPlugin_c41300 != -1;
 }
@@ -406,7 +403,7 @@ void CBreakObject::Func_5b3c70(CBreakPiece* self) {
 
 
 // 0x5b38e0
-RwStream* Func_5b38e0(RwStream* param_1, unsigned int param_2, char* param_3) {
+RwStream* Func_5b38e0(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32, RwInt32) {
     CBreakGeometry* iVar1; // the plugin data at gPlugin_c41300 (BreakGeometry.h)
     CBreakGeometry** piVar2;
 

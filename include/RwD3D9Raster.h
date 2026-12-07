@@ -5,6 +5,7 @@
 #include <d3d9.h>
 #include "CRasterPalette.h"
 #include "RwTexture.h"
+#include "RwRaster.h"
 
 class CRwPluginData { // name inferred: 0x4d5de0 stores its 2nd argument at +0 and returns 1 like a RenderWare plugin constructor callback (object, offset)
 public:
@@ -31,23 +32,6 @@ public:
     char field_23; // +0x23
 };
 
-struct CRaster {             // RenderWare raster (0x34 bytes as used here)
-    CRaster* parent;         // +0x0
-    void* pixels;            // +0x4
-    void* palette;           // +0x8
-    int width;               // +0xc
-    int height;              // +0x10
-    int depth;               // +0x14
-    int stride;              // +0x18
-    short offX, offY;        // +0x1c
-    unsigned char type;      // +0x20: 0 normal, 1 z buffer, 2 camera, 3, 4 texture, 5 camera texture
-    unsigned char flags;     // +0x21: 0x80 = don't allocate
-    unsigned char privFlags; // +0x22
-    unsigned char format;    // +0x23: format bits >> 8
-    void* origPixels;        // +0x24
-    int origWidth;           // +0x28
-    int origHeight;          // +0x2c
-};
 struct CRasterExt {                   // plugin data at gRasterExtOffset (0x4d3e60)
     void* texture;                    // +0x0: IDirect3DTexture9 / cube / surface
     CRasterPalette* palette;          // +0x4: 0x404-byte palette block, id at +0x400 (CRasterPalette.h)
@@ -66,7 +50,7 @@ struct CFormatInfo {
     unsigned char depth, alpha, pad[2];
 };
 struct CListNode {
-    CRaster* raster;
+    RwRaster* raster;
     CListNode* next;
 };
 

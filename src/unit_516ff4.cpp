@@ -2185,7 +2185,7 @@ void CCamera::ImproveNearClip(CEntity* veh, CEntity* ped, CVector* a, CVector* b
                 if (n > m)
                     n = m;
                 if (cur < n)
-                    RwCameraSetNearClipPlane(((void*)rwcam), n);
+                    RwCameraSetNearClipPlane(rwcam, n);
             }
             goto done;
         }
@@ -9018,18 +9018,14 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
     double fVar10;
     double fVar11;
     unsigned char local_54[12];
-    unsigned int local_48;
-    unsigned int local_44;
-    unsigned int local_40;
+    CVector zeroScale; // was local_48/44/40 (unsigned zeros)
     float local_3c;
     float local_38;
     float local_34;
     float local_30;
     float local_2c;
     float local_28;
-    float local_24;
-    float local_20;
-    float local_1c;
+    CVector bodyOffset; // was local_24/20/1c
     float local_18;
     float local_14;
     float local_10;
@@ -9048,19 +9044,19 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
         return;
     }
     if ((pTarget->m_typeStatus & 7) != 3) goto LAB_0051be3e;
-    local_24 = gDraft_DAT_0093f384;
-    local_20 = gDraft_DAT_0093f388;
-    local_1c = gDraft_DAT_0093f38c;
+    bodyOffset.x = gDraft_DAT_0093f384;
+    bodyOffset.y = gDraft_DAT_0093f388;
+    bodyOffset.z = gDraft_DAT_0093f38c;
     pHier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(pTarget->m_rwObject);
     uVar6 = (int)(PedNodeToBoneTag_4dfa10(2));
     iVar7 = RpHAnimIDGetIndex(pHier, uVar6);
     pMatrices = RpHAnimHierarchyGetMatrixArray(pHier);
     pBone = pMatrices + iVar7;
-    RwV3dTransformPoints(&local_24, &local_24, 1, pBone);
-    local_48 = 0;
-    local_44 = 0;
-    local_40 = 0;
-    RwMatrixScale(pBone, &local_48, 1);
+    RwV3dTransformPoints(&bodyOffset, &bodyOffset, 1, pBone);
+    zeroScale.x = 0.0f;
+    zeroScale.y = 0.0f;
+    zeroScale.z = 0.0f;
+    RwMatrixScale(pBone, &zeroScale, rwCOMBINEPRECONCAT);
     fVar2 = (float)1.5707963705062866;
     if (m_bResetStatics != '\0') {
         pTarget = (CPed*)this->m_pCamTargetEntity;
@@ -9078,18 +9074,18 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
             gDraft__DAT_00bfd34c = 0;
         }
         gDraft__DAT_00bfd348 = 0;
-        param_1->m_vecBufferedPlayerBodyOffset.x = local_24;
-        param_1->m_vecBufferedPlayerBodyOffset.y = local_20;
-        param_1->m_vecBufferedPlayerBodyOffset.z = local_1c;
-        gDraft__DAT_00bfd33c = local_24;
-        gDraft__DAT_00bfd340 = local_20;
-        gDraft__DAT_00bfd344 = local_1c;
+        param_1->m_vecBufferedPlayerBodyOffset.x = bodyOffset.x;
+        param_1->m_vecBufferedPlayerBodyOffset.y = bodyOffset.y;
+        param_1->m_vecBufferedPlayerBodyOffset.z = bodyOffset.z;
+        gDraft__DAT_00bfd33c = bodyOffset.x;
+        gDraft__DAT_00bfd340 = bodyOffset.y;
+        gDraft__DAT_00bfd344 = bodyOffset.z;
     }
-    param_1->m_vecBufferedPlayerBodyOffset.y = local_20;
+    param_1->m_vecBufferedPlayerBodyOffset.y = bodyOffset.y;
     if (gDraft_DAT_00bfc487 == '\0') {
         pTarget = (CPed*)this->m_pCamTargetEntity;
-        local_3c = local_24 - gDraft__DAT_00bfd33c;
-        local_38 = local_20 - gDraft__DAT_00bfd340;
+        local_3c = bodyOffset.x - gDraft__DAT_00bfd33c;
+        local_38 = bodyOffset.y - gDraft__DAT_00bfd340;
         if (pTarget->m_matrix == 0) {
             pTarget->AllocateMatrix();
             pTarget->m_placement.UpdateMatrix(pTarget->m_matrix);
@@ -9110,30 +9106,30 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
         } else {
             pfVar9 = &pMatrix->pos.x;
         }
-        local_24 = *pfVar9 + local_3c;
-        local_20 = pfVar9[1] + local_38;
+        bodyOffset.x = *pfVar9 + local_3c;
+        bodyOffset.y = pfVar9[1] + local_38;
         local_28 = pfVar9[2] + local_34;
-        local_1c = local_28 + (float)0.5899999737739563;
-        local_30 = local_24;
-        local_2c = local_20;
+        bodyOffset.z = local_28 + (float)0.5899999737739563;
+        local_30 = bodyOffset.x;
+        local_2c = bodyOffset.y;
     } else {
         pfVar9 = &param_1->m_vecBufferedPlayerBodyOffset.x;
         pTarget = (CPed*)this->m_pCamTargetEntity;
-        *pfVar9 = local_24 * (1.0 - gDraft__DAT_00bfd068) + *pfVar9 * gDraft__DAT_00bfd068;
+        *pfVar9 = bodyOffset.x * (1.0 - gDraft__DAT_00bfd068) + *pfVar9 * gDraft__DAT_00bfd068;
         param_1->m_vecBufferedPlayerBodyOffset.z =
-            gDraft__DAT_00bfd068 * param_1->m_vecBufferedPlayerBodyOffset.z + local_1c * (1.0 - gDraft__DAT_00bfd068);
+            gDraft__DAT_00bfd068 * param_1->m_vecBufferedPlayerBodyOffset.z + bodyOffset.z * (1.0 - gDraft__DAT_00bfd068);
         if (pTarget->m_matrix == 0) {
             pTarget->AllocateMatrix();
             pTarget->m_placement.UpdateMatrix(pTarget->m_matrix);
         }
         pvOut = MultiplyMatrixWithVector((CVector*)(&local_3c), pTarget->m_matrix, (CVector*)(pfVar9));
-        local_24 = pvOut->x;
-        local_20 = pvOut->y;
-        local_1c = pvOut->z;
+        bodyOffset.x = pvOut->x;
+        bodyOffset.y = pvOut->y;
+        bodyOffset.z = pvOut->z;
     }
-    param_1->m_vecSource.x = local_24;
-    param_1->m_vecSource.y = local_20;
-    param_1->m_vecSource.z = local_1c;
+    param_1->m_vecSource.x = bodyOffset.x;
+    param_1->m_vecSource.y = bodyOffset.y;
+    param_1->m_vecSource.z = bodyOffset.z;
     ((CPed*)((this->m_pCamTargetEntity)))->GetBonePosition_600510((CVector*)((void*)local_54), 3, 1);
     CPad::GetPad(0);
     local_14 = gFlt;

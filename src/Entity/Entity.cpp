@@ -159,16 +159,13 @@ bool CEntity::Func_5426b0() {
 }
 
 extern float gTimeStep;                            // 0xc0fd50
-int Func_800d40(void* material);                   // 0x800d40
-void Func_800cc0(void* material, float step);      // 0x800cc0
-void Func_800920(void* material);                  // 0x800920
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data); // 0x5426f0
 // material callback (0x780f80): steps the material by the frame time (seconds) if 0x800d40 says so
 // 0x5426f0
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data) {
-    if (Func_800d40(material)) {
-        Func_800cc0(material, (float)(gTimeStep / 50.0));
-        Func_800920(material);
+    if (RpMaterialUVAnimExists(material)) {
+        RpMaterialUVAnimAddAnimTime(material, (float)(gTimeStep / 50.0));
+        RpMaterialUVAnimApplyUpdate(material);
     }
     return material;
 }
@@ -1251,7 +1248,6 @@ void CEntity::UpdateAnim() {
     UpdateClumpAnim(m_rwObject, (float)(gTimeStep / 50.0), !m_flagBits.bit17);
 }
 
-int Func_846460_545(void* atomic);                                                                     // 0x846460
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                                         // 0x5426f0
 void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline);                                       // 0x5f2dc0
 float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
@@ -1300,7 +1296,7 @@ void CEntity::PreRender() {
     if (!(mi->m_nFlags & 1)) {
         mi->m_nFlags |= 1;
         RpAtomic* atomic;
-        if (ami && (atomic = (RpAtomic*)ami->m_pRwObject) != 0 && Func_846460_545(atomic) && atomic->geometry)
+        if (ami && (atomic = (RpAtomic*)ami->m_pRwObject) != 0 && RpMatFXAtomicQueryEffects(atomic) && atomic->geometry)
             RpGeometryForAllMaterials(atomic->geometry, Func_5426f0_545, 0);
         if (mi->m_nAlpha < 0xef)
             mi->m_nAlpha += 0x10;

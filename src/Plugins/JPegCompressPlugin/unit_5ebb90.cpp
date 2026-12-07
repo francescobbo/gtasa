@@ -6,6 +6,8 @@
 extern "C" {
 #include "../../../third_party/jpeg-6b/jpeglib.h"
 }
+#include "rw_api.h"
+#include "RpMaterial.h" // RwRGBA
 
 // Unit 0x5ebb90-0x5ec1f3: the game's JPEG front end, linked between libjpeg's jmemnobs and jutils.
 // Screen grab -> JPEG (into a memory buffer or a file) and JPEG (memory) -> raster, through jpeg
@@ -28,8 +30,6 @@ int FileWrite(int f, const void* buf, int size);  // 0x548910
 bool FileSeek(int f, int offset, int origin);     // 0x548930
 int FileClose(int f);                             // 0x548970
 RwImage* Func_637980(void* camera);            // 0x637980
-int RwImageDestroy(RwImage* image);            // 0x836f90
-int Func_837f90(CRGBA* rgba, int format);     // 0x837f90
 
 // 0x5ebb90
 void Func_5ebb90(j_decompress_ptr cinfo) {}
@@ -140,12 +140,12 @@ void Func_5ebdd0(RwCamera* camera, jpeg_destination_mgr* dest) {
 // 0x5ebee0
 bool Func_5ebee0(RwRaster* raster, int a1, unsigned int start, unsigned int end) {
     for (unsigned int i = start; i < end; i++) {
-        CRGBA c;
-        c.r = g_c5d120[i * 4];
-        c.g = g_c5d120[i * 4 + 1];
-        c.b = g_c5d120[i * 4 + 2];
-        c.a = 0xff;
-        *g_c5d110++ = Func_837f90(&c, raster->format << 8);
+        RwRGBA c;
+        c.red = g_c5d120[i * 4];
+        c.green = g_c5d120[i * 4 + 1];
+        c.blue = g_c5d120[i * 4 + 2];
+        c.alpha = 0xff;
+        *g_c5d110++ = RwRGBAToPixel(&c, raster->format << 8);
     }
     return true;
 }
@@ -175,12 +175,12 @@ bool Func_5ebf60(RwRaster* raster, jpeg_source_mgr* src) {
         }
         ok = true;
         for (unsigned int x = 64; x < 576; x++) {
-            CRGBA c;
-            c.r = g_c5d120[x * 4];
-            c.g = g_c5d120[x * 4 + 1];
-            c.b = g_c5d120[x * 4 + 2];
-            c.a = 0xff;
-            *g_c5d110++ = Func_837f90(&c, raster->format << 8);
+            RwRGBA c;
+            c.red = g_c5d120[x * 4];
+            c.green = g_c5d120[x * 4 + 1];
+            c.blue = g_c5d120[x * 4 + 2];
+            c.alpha = 0xff;
+            *g_c5d110++ = RwRGBAToPixel(&c, raster->format << 8);
         }
     }
     jpeg_destroy_decompress(&cinfo);

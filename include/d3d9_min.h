@@ -30,7 +30,7 @@ struct IDirect3DVertexBuffer9 {
     virtual unsigned __stdcall GetPriority() = 0;                                         // 8
     virtual void __stdcall PreLoad() = 0;                                                 // 9
     virtual int __stdcall GetType() = 0;                                                  // 10 D3DRESOURCETYPE
-    virtual int __stdcall Lock(unsigned offsetToLock, unsigned sizeToLock, char** ppbData, unsigned flags) = 0; // 11 (SDK: void**; the callbacks pass a byte pointer)
+    virtual int __stdcall Lock(unsigned offsetToLock, unsigned sizeToLock, unsigned char** ppbData, unsigned flags) = 0; // 11 (SDK: void**; the callbacks pass a byte pointer, RwUInt8*)
     virtual int __stdcall Unlock() = 0;                                                   // 12
     virtual int __stdcall GetDesc(void* pDesc) = 0;                                       // 13 D3DVERTEXBUFFER_DESC*
 };

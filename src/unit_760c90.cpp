@@ -228,11 +228,11 @@ RpAtomic* Func_7617e0(RpAtomic* atomic, void* data) {
     CVector c;
     if (g_94d814_761) {
         if (atomic->flags & 2)
-            RpAtomicResyncSphere(atomic);
+            _rpAtomicResyncInterpolatedSphere(atomic);
         RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, RwFrameGetLTM(clump->object.parent));
     } else {
         if (atomic->flags & 2)
-            RpAtomicResyncSphere(atomic);
+            _rpAtomicResyncInterpolatedSphere(atomic);
         RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, &clump->object.parent->modelling);
     }
     sum->x = sum->x + c.x;
@@ -304,7 +304,6 @@ bool Func_761be0(RpAtomic* atomic, int filter) {
 }
 
 // RwIm2DRenderPrimitive through the engine table (+0x30).
-int FindGeometryMaterialIndex_761(void* list, void* material); // 0x782c10
 
 // 0x761c50
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial) {
@@ -318,7 +317,7 @@ bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, voi
             RpMaterial*& material = entry->material;
             if (material == oldMaterial) {
                 RpMaterialList* list = &bytes->matList;
-                int index = FindGeometryMaterialIndex_761(list, material);
+                int index = _rpMaterialListFindMaterialIndex(list, material);
                 RpMaterialDestroy(material);
                 list->materials[index] = (RpMaterial*)newMaterial;
                 material = (RpMaterial*)newMaterial;
@@ -381,15 +380,15 @@ RpAtomic* Func_761d70(RpAtomic* atomic, void* data) {
     float* sphere = (float*)data;
     RpClump* clump = atomic->clump;
     if (atomic->flags & 2)
-        RpAtomicResyncSphere(atomic);
+        _rpAtomicResyncInterpolatedSphere(atomic);
     CVector c;
     if (!g_94d814_761) {
         if (atomic->flags & 2)
-            RpAtomicResyncSphere(atomic);
+            _rpAtomicResyncInterpolatedSphere(atomic);
         RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, &clump->object.parent->modelling);
     } else {
         if (atomic->flags & 2)
-            RpAtomicResyncSphere(atomic);
+            _rpAtomicResyncInterpolatedSphere(atomic);
         RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, RwFrameGetLTM(clump->object.parent));
     }
     CVector o = *(CVector*)sphere;
@@ -573,20 +572,18 @@ void SetLightsFromTimeCycle() {
 // Drafts (behavioural, not matching): the original takes its operands in ebx/edi/esi.
 // Array object: IntArrayDraft.h
 IntArrayDraft gIntArr_d137a4; // 0xd137a4
-IntArrayDraft gMutex_d13798; // 0xd13798
+rwFrameList gMutex_d13798; // 0xd13798 (the frame list of the clump being streamed)
 int gIndex_94d810 = -1; // 0x94d810
 int gFlag_d1379c; // 0xd1379c
-RpGeometry* Func_781980(void* s);                   // 0x781980 (RpGeometry stream read: the loaders store its result in the geometry array)
-void Func_83bf70(IntArrayDraft* p);                  // 0x83bf70 (called only with the IntArrayDraft lock objects of this unit)
 
 // Draft: the original takes the stream in ebx and the array in edi, returns the array or 0.
 // 0x760c90
-IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
+IntArrayDraft* Func_760c90(IntArrayDraft* arr, RwStream* stream) {
     int a, b, n;
     gIndex_94d810 = 0;
-    if (RwStreamFindChunk((RwStream *)stream, 1, (RwUInt32 *)(&a), (RwUInt32 *)(&b)) == 0)
+    if (RwStreamFindChunk(stream, 1, (RwUInt32 *)(&a), (RwUInt32 *)(&b)) == 0)
         return nullptr;
-    if (RwStreamRead((RwStream *)stream, &n, 4) != 4)
+    if (RwStreamRead(stream, &n, 4) != 4)
         return nullptr;
     gIndex_94d810 = n / 2;
     arr->count = n;
@@ -600,9 +597,9 @@ IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
     }
     for (int i = 0; i < gIndex_94d810; i++) {
         int tmp;
-        if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&tmp)) == 0)
+        if (RwStreamFindChunk(stream, 0xf, 0, (RwUInt32 *)(&tmp)) == 0)
             return nullptr;
-        RpGeometry* v = Func_781980(stream);
+        RpGeometry* v = RpGeometryStreamRead(stream);
         arr->data[i] = v;
         if (v == 0)
             return nullptr;
@@ -611,14 +608,14 @@ IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
 }
 
 // 0x760d60
-IntArrayDraft* Func_760d60(IntArrayDraft* arr, void* stream) {
+IntArrayDraft* Func_760d60(IntArrayDraft* arr, RwStream* stream) {
     int i = gIndex_94d810;
     if (i < arr->count) {
         do {
             int found = 0;
-            if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&found)) == 0)
+            if (RwStreamFindChunk(stream, 0xf, 0, (RwUInt32 *)(&found)) == 0)
                 return nullptr;
-            RpGeometry* v = Func_781980(stream);
+            RpGeometry* v = RpGeometryStreamRead(stream);
             arr->data[i] = v;
             if (v == 0)
                 return nullptr;
@@ -641,31 +638,30 @@ IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
     return arr;
 }
 
-int Func_83c1c0(void* stream, IntArrayDraft* p);                   // 0x83c1c0
 unsigned gBuf_d1378c[3]; // 0xd1378c 12-byte header read by Func_761070
 unsigned gValue_d137a0; // 0xd137a0 set from the stream by Func_761070
 
 // Draft: the original takes the stream in eax, the frame array in ebx and the geometry array as its stack argument.
 // 0x760db0
-RpAtomic* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms) {
+RpAtomic* Func_760db0(RwStream* stream, rwFrameList* frames, IntArrayDraft* geoms) {
     int size, version;
     int buf[4];
-    if (RwStreamFindChunk((RwStream *)stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&version)) == 0)
+    if (RwStreamFindChunk(stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&version)) == 0)
         return nullptr;
-    if (RwStreamRead((RwStream *)stream, buf, size) != size)
+    if (RwStreamRead(stream, buf, size) != size)
         return nullptr;
     RpAtomic* atomic = RpAtomicCreate();
     if (atomic == nullptr)
         return nullptr;
     atomic->object.flags = (unsigned char)((unsigned char*)buf)[8];
-    if (frames->count != 0)
-        RpAtomicSetFrame(atomic, (RwFrame *)frames->data[buf[0]]);
+    if (frames->numFrames != 0)
+        RpAtomicSetFrame(atomic, frames->frames[buf[0]]);
     if (geoms->count != 0) {
         RpAtomicSetGeometry(atomic, (RpGeometry *)geoms->data[buf[1]], 0);
         return atomic;
     }
-    if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&version)) != 0) {
-        RpGeometry* geom = Func_781980(stream);
+    if (RwStreamFindChunk(stream, 0xf, 0, (RwUInt32 *)(&version)) != 0) {
+        RpGeometry* geom = RpGeometryStreamRead(stream);
         if (geom != 0) {
             RpAtomicSetGeometry(atomic, geom, 0);
             RpGeometryDestroy(geom);
@@ -678,43 +674,43 @@ RpAtomic* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms)
 
 // Draft: the original takes the stream as its one stack argument and returns a bool in al.
 // Callees and globals for the drafts 0x760ee0, 0x761120 and 0x761fd0 (defined elsewhere).
-IntArrayDraft* Func_760be0(IntArrayDraft* arr, void* stream); // 0x760be0 (written in unit_7587d0.cpp; the original takes arr in ebx, stream in edi)
+IntArrayDraft* Func_760be0(IntArrayDraft* arr, RwStream* stream); // 0x760be0 (written in unit_7587d0.cpp; the original takes arr in ebx, stream in edi)
 BoneTableEntry gRec_d137b0[64]; // 0xd137b0 per bone: parent index, position relative to the parent (built once by Func_761fd0); 64: the gap to gBuilt_d13bb0
 char gBuilt_d13bb0; // 0xd13bb0 set once by Func_761fd0
 
 // 0x760ee0
-void* Func_760ee0(void* stream) {
+void* Func_760ee0(RwStream* stream) {
     int size, version, tmp;
     int hdr[3];
-    IntArrayDraft lock;
-    if (RwStreamFindChunk((RwStream *)stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&version)) == 0)
+    rwFrameList lock;
+    if (RwStreamFindChunk(stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&version)) == 0)
         return nullptr;
-    if (RwStreamRead((RwStream *)stream, hdr, 0xc) != 0xc)
+    if (RwStreamRead(stream, hdr, 0xc) != 0xc)
         return nullptr;
     RpClump* clump = RpClumpCreate();
     if (clump == nullptr)
         return nullptr;
-    if (RwStreamFindChunk((RwStream *)stream, 0xe, 0, (RwUInt32 *)(&tmp)) == 0)
+    if (RwStreamFindChunk(stream, 0xe, 0, (RwUInt32 *)(&tmp)) == 0)
         return nullptr; // sic: the clump is not destroyed on this path
-    if (Func_83c1c0(stream, &lock) == 0) {
+    if (_rwFrameListStreamRead(stream, &lock) == 0) {
         RpClumpDestroy(clump);
         return nullptr;
     }
-    if (RwStreamFindChunk((RwStream *)stream, 0x1a, 0, (RwUInt32 *)(&tmp)) == 0) {
-        Func_83bf70(&lock);
+    if (RwStreamFindChunk(stream, 0x1a, 0, (RwUInt32 *)(&tmp)) == 0) {
+        _rwFrameListDeinitialize(&lock);
         RpClumpDestroy(clump);
         return nullptr;
     }
-    if (Func_760be0(&lock, stream) == 0) {
-        Func_83bf70(&lock);
+    if (Func_760be0((IntArrayDraft*)&lock, stream) == 0) { // draft: the original's geometry list here is not recovered (same 8-byte layout)
+        _rwFrameListDeinitialize(&lock);
         RpClumpDestroy(clump);
         return nullptr;
     }
-    clump->object.parent = (RwFrame*)lock.data[0];
+    clump->object.parent = lock.frames[0];
     for (int i = 0; i < hdr[0]; i++) {
-        if (RwStreamFindChunk((RwStream *)stream, 0x14, 0, (RwUInt32 *)(&tmp)) == 0) {
+        if (RwStreamFindChunk(stream, 0x14, 0, (RwUInt32 *)(&tmp)) == 0) {
             Func_760e90(&gIntArr_d137a4);
-            Func_83bf70(&lock);
+            _rwFrameListDeinitialize(&lock);
             RpClumpDestroy(clump);
             return nullptr;
         }
@@ -722,14 +718,14 @@ void* Func_760ee0(void* stream) {
         RpAtomic* atomic = Func_760db0(stream, &lock, &gIntArr_d137a4);
         if (atomic == nullptr) {
             Func_760e90(&gIntArr_d137a4);
-            Func_83bf70(&lock);
+            _rwFrameListDeinitialize(&lock);
             RpClumpDestroy(clump);
             return nullptr;
         }
         RpClumpAddAtomic(clump, atomic);
     }
     Func_760e90(&gIntArr_d137a4);
-    Func_83bf70(&lock);
+    _rwFrameListDeinitialize(&lock);
     return clump;
 }
 
@@ -742,14 +738,14 @@ char Func_761070(void* stream) {
         return 0;
     if (RwStreamFindChunk((RwStream *)stream, 0xe, 0, (RwUInt32 *)(&c)) == 0)
         return 0;
-    if (Func_83c1c0(stream, &gMutex_d13798) == 0)
+    if (_rwFrameListStreamRead((RwStream *)stream, &gMutex_d13798) == 0)
         return 0;
     if (RwStreamFindChunk((RwStream *)stream, 0x1a, 0, (RwUInt32 *)(&c)) == 0) {
-        Func_83bf70(&gMutex_d13798);
+        _rwFrameListDeinitialize(&gMutex_d13798);
         return 0;
     }
-    if (Func_760c90(&gIntArr_d137a4, stream) == nullptr) {
-        Func_83bf70(&gMutex_d13798);
+    if (Func_760c90(&gIntArr_d137a4, (RwStream *)stream) == nullptr) {
+        _rwFrameListDeinitialize(&gMutex_d13798);
         return 0;
     }
     gValue_d137a0 = ((RwStream *)stream)->memoryPosition;
@@ -762,25 +758,25 @@ void* Func_761120(void* stream) {
     if (clump == nullptr)
         return nullptr;
     RwStreamSkip((RwStream *)stream, (int)gValue_d137a0 - (int)((RwStream *)stream)->memoryPosition);
-    IntArrayDraft* lock = &gMutex_d13798;
-    if (Func_760d60(&gIntArr_d137a4, stream) == nullptr)
+    rwFrameList* lock = &gMutex_d13798;
+    if (Func_760d60(&gIntArr_d137a4, (RwStream *)stream) == nullptr)
         goto fail;
-    clump->object.parent = (RwFrame*)lock->data[0];
+    clump->object.parent = lock->frames[0];
     for (int i = 0; i < (int)gBuf_d1378c[0]; i++) {
         int sz;
         if (RwStreamFindChunk((RwStream *)stream, 0x14, 0, (RwUInt32 *)(&sz)) == 0)
             goto fail;
-        RpAtomic* atomic = Func_760db0(stream, lock, &gIntArr_d137a4);
+        RpAtomic* atomic = Func_760db0((RwStream *)stream, lock, &gIntArr_d137a4);
         if (atomic == nullptr)
             goto fail;
         RpClumpAddAtomic(clump, atomic);
     }
     Func_760e90(&gIntArr_d137a4);
-    Func_83bf70(lock);
+    _rwFrameListDeinitialize(lock);
     return clump;
 fail:
     Func_760e90(&gIntArr_d137a4);
-    Func_83bf70(lock);
+    _rwFrameListDeinitialize(lock);
     RpClumpDestroy(clump);
     return nullptr;
 }
@@ -788,7 +784,7 @@ fail:
 // 0x761230
 void Func_761230() {
     Func_760e90(&gIntArr_d137a4);
-    Func_83bf70(&gMutex_d13798);
+    _rwFrameListDeinitialize(&gMutex_d13798);
     gFlag_d1379c = 0;
 }
 

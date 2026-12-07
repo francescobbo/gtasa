@@ -91,7 +91,6 @@ extern short g_d0d068;         // 0xd0d068
 
 extern CWaterCannon gScriptSounds_d0c498[3]; // 0xd0c498
 int gSoundIdx_d0c470[9]; // 0xd0c470
-void Rw_82e580(int a);                      // 0x82e580 (RenderWare)
 CStencilShadowObject* gFreeRecs_d0bba0; // 0xd0bba0
 void Func_75a4c0(char kind);      // 0x75a4c0
 
@@ -117,7 +116,7 @@ int Func_75cab0(short a) { return a == 9; }
 
 // 0x7587d0
 bool Func_7587d0() {
-    Rw_82e580(0);
+    RwD3D9SetStencilClear(0);
     gFreeRecs_d0bba0 = gStencilShadowObjects;
     gRecUsed_d0bba4 = 0;
     for (int i = 0; i < 64; i++) {
@@ -2447,18 +2446,17 @@ unsigned char Func_760860() { return ((g_d13770 & 0x4) != 0); }
 // 0x760870
 unsigned char Func_760870() { return ((g_d13770 & 0x10) != 0); }
 
-RpGeometry* Func_781980(void* s);                                   // 0x781980
 
-// Reads a count, then that many geometries (each a chunk 0xf + Func_781980) into a new array.
+// Reads a count, then that many geometries (each a chunk 0xf + RpGeometryStreamRead) into a new array.
 // Operands in the original: arr in ebx, stream in edi; returns arr, or 0 on failure.
 // 0x760be0
-IntArrayDraft* Func_760be0(IntArrayDraft* arr, void* stream) {
+IntArrayDraft* Func_760be0(IntArrayDraft* arr, RwStream* stream) {
     int size = 0;
     int ver = 0;
     int count = 0;
-    if (RwStreamFindChunk((RwStream *)stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&ver)) == 0)
+    if (RwStreamFindChunk(stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&ver)) == 0)
         return nullptr;
-    if (RwStreamRead((RwStream *)stream, &count, 4) != 4)
+    if (RwStreamRead(stream, &count, 4) != 4)
         return nullptr;
     void** data = 0;
     arr->count = count;
@@ -2471,9 +2469,9 @@ IntArrayDraft* Func_760be0(IntArrayDraft* arr, void* stream) {
         arr->data = 0;
     }
     for (int i = 0; i < count; i++) {
-        if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&ver)) == 0)
+        if (RwStreamFindChunk(stream, 0xf, 0, (RwUInt32 *)(&ver)) == 0)
             return nullptr;
-        RpGeometry* v = Func_781980(stream);
+        RpGeometry* v = RpGeometryStreamRead(stream);
         data[i] = v;
         if (v == 0)
             return nullptr;

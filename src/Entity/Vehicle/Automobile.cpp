@@ -75,7 +75,6 @@ bool BloodOn();                // 0x54d750 (no this: a plain function returning 
 bool GetIsOnScreenComplex();   // 0x54d7a0 (no this: reads the byte at 0xbffed8)
 extern unsigned short g_93ff6c; // 0x93ff6c
 RwTexture* g_ca8080; // 0xca8080
-void Func_8464b0(int, int);                  // 0x8464b0
 char g_ca8078; // 0xca8078
 
 float g_94b3a4 = 0.0002f; // 0x94b3a4
@@ -241,8 +240,8 @@ void CAutomobile::SetHeliOrientation(float a0) { m_fForcedOrientation = a0; }
 void CAutomobile::ClearHeliOrientation() { m_fForcedOrientation = -1.0f; }
 
 // 0x6d0590
-int Func_6d0590(int a0) {
-    Func_8464b0(a0, 0);
+RpMaterial* Func_6d0590(RpMaterial* a0) { // a material callback (RpMaterialCallBack; the data argument is unused)
+    RpMatFXMaterialSetEffects(a0, 0);
     return a0;
 }
 

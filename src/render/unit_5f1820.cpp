@@ -18,7 +18,6 @@
 #include <stdlib.h>
 #include "CustomCarEnvMapPipeline.h"
 #include "PipeObjectKind.h"
-#include "D3D9DrawRecord.h"
 #include "RxD3D9ResEntryHeader.h"
 #include "RwResEntry.h"
 #include "RpAtomic.h"
@@ -53,7 +52,7 @@ CustomEnvMapPipeMaterialData gDefaultEnvMat_5f4; // 0xc8fc78
 int gPlugin_943ff8 = -1; // 0x943ff8
 int gPlugin_943ffc = -1; // 0x943ffc
 struct RwTexture* gDirtTextures_c8fb38[16]; // 0xc8fb38
-void* gPipeVehicle_c8fc84; // 0xc8fc84
+RxPipeline* gPipeVehicle_c8fc84; // 0xc8fc84
 struct CustomSpecMapPipeMaterialDataPool* g_c8fc90_5f; // 0xc8fc90
 void* g_c8fd20; // 0xc8fd20
 class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8
@@ -66,14 +65,8 @@ int gPluginMatFx_d266ac; // 0xd266ac
 // Unit 0x5f1820-0x5f9b50 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): custom
 // render pipelines (vehicle, building, env map / specular materials and their pools); likely several objects.
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-void Func_8326c0(RwTexture* tex, int stage);     // 0x8326c0 (tex: +0x50 read, 0 = none)
-void Func_830b90(int, int, int);                 // 0x830b90
 CPPTriPlantBuffer g_c8fd38; // 0xc8fd38
 int GetPipelineId(RpAtomic* atomic);                   // 0x763d10
-void Func_82e840(int);                           // 0x82e840
-void Func_82e800(int);                           // 0x82e800
-int Func_82eb70(int, int, int, int, int, int);   // 0x82eb70
-int Func_82ebb0(int, int, int);                  // 0x82ebb0
 void* g_c908c0[4]; // 0xc908c0
 __declspec(noinline) RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic);   // 0x5f61c0 (defined below; kept out of line: the original calls it)
 __declspec(noinline) void Func_5f3a60();                              // 0x5f3a60 (kept out of line: the original calls it)
@@ -86,9 +79,7 @@ int gPlugin = -1; // 0x943fec
 int g_c8fb78; // 0xc8fb78
 int g_c8fb7c; // 0xc8fb7c
 __declspec(noinline) void Func_5f2e80();         // 0x5f2e80
-void Func_83a070(void* pipe);                    // 0x83a070
 __declspec(noinline) void Func_5f1d60();         // 0x5f1d60
-int Func_830d20(void*, void*, int);              // 0x830d20
 void SetupAtomicPipeline(RpAtomic* atomic, int force); // 0x5f2cd0
 void Func_5f4440();                              // 0x5f4440
 float g_944004 = 1.0f; // 0x944004
@@ -101,37 +92,30 @@ CVector gPlantCam_c8fd28; // 0xc8fd28 (+4, +8: the next two floats)
 
 int Func_5f5b90();            // 0x5f5b90
 int Func_5f5ff0();            // 0x5f5ff0
-unsigned char* Func_82f570(); // 0x82f570 (RenderWare): the device's D3DCAPS9
 void PushCurrentTxd();        // 0x765cd0
 void SetCurrentTxd(int slot); // 0x766020
 void PopCurrentTxd();         // 0x765ce0
 
-typedef void* (*PluginCB)(void* obj, int offset, int size);
-int Func_781560(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x781560 (RenderWare)
-int Func_781590(unsigned id, void* read, void* write, void* getSize);                // 0x781590 (RenderWare)
-int Func_7823e0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7823e0 (RenderWare)
-int Func_782410(unsigned id, void* read, void* write, void* getSize);                // 0x782410 (RenderWare)
-int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590 (RenderWare)
-void* Func_5f27a0(void*, int, int);                                                  // 0x5f27a0
-void* Func_5f27c0(void*, int, int);                                                  // 0x5f27c0
-void* Func_5f2820(void* stream, int size, RpGeometry* geometry);                     // 0x5f2820
-int Func_5f2860(RpGeometry* geometry);                                               // 0x5f2860
-void* ReadExtraColours(void* s, int, RpGeometry* geo);                               // 0x5f2880
-void* Func_5f4780(void*, int, int);                                                  // 0x5f4780
-void* EnvMatPluginFree(void*, int, int);                                                  // 0x5f5130
-void* EnvMatCopy(void*, int, int);                                                  // 0x5f5190
-void* ReadEnvMat(void* s, int len, char* mat, int offset);                           // 0x5f51f0
-void Func_5f48a0();                                                                  // 0x5f48a0
-int Func_5f48e0(int data);                                                           // 0x5f48e0
-void* Func_5f4910(void*, int, int);                                                  // 0x5f4910
-void* EnvAtmPluginFree(void*, int, int);                                                  // 0x5f52d0
-void* EnvAtmCopy(void*, int, int);                                                  // 0x5f5320
-void* Func_5f4930(void*, int, int);                                                  // 0x5f4930
-void* SpecMatPluginFree(void*, int, int);                                                  // 0x5f5370
-void* SpecMatCopy(void*, int, int);                                                  // 0x5f53d0
-void* ReadSpecMat(void* s, int len, char* mat);                                      // 0x5f5420
-void Func_5f4950();                                                                  // 0x5f4950
-void Func_5f49c0();                                                                  // 0x5f49c0
+void* Func_5f27a0(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f27a0
+void* Func_5f27c0(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f27c0
+RwStream* Func_5f2820(RwStream* stream, RwInt32 len, const void* object, RwInt32 offset, RwInt32 size);                     // 0x5f2820
+RwInt32 Func_5f2860(const void* object, RwInt32 offset, RwInt32 size);                                               // 0x5f2860
+RwStream* ReadExtraColours(RwStream* stream, RwInt32 len, void* object, RwInt32 offset, RwInt32 size);                               // 0x5f2880
+void* Func_5f4780(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f4780
+void* EnvMatPluginFree(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f5130
+void* EnvMatCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size);                                                  // 0x5f5190
+RwStream* ReadEnvMat(RwStream* stream, RwInt32 len, void* object, RwInt32 offset, RwInt32 size);                           // 0x5f51f0
+RwStream* Func_5f48a0(RwStream* stream, RwInt32 len, const void* object, RwInt32 offset, RwInt32 size);                                                                  // 0x5f48a0
+RwInt32 Func_5f48e0(const void* object, RwInt32 offset, RwInt32 size);                                                           // 0x5f48e0
+void* Func_5f4910(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f4910
+void* EnvAtmPluginFree(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f52d0
+void* EnvAtmCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size);                                                  // 0x5f5320
+void* Func_5f4930(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f4930
+void* SpecMatPluginFree(void* object, RwInt32 offset, RwInt32 size);                                                  // 0x5f5370
+void* SpecMatCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size);                                                  // 0x5f53d0
+RwStream* ReadSpecMat(RwStream* stream, RwInt32 len, void* object, RwInt32 offset, RwInt32 size);                                      // 0x5f5420
+RwStream* Func_5f4950(RwStream* stream, RwInt32 len, const void* object, RwInt32 offset, RwInt32 size);                                                                  // 0x5f4950
+RwInt32 Func_5f49c0(const void* object, RwInt32 offset, RwInt32 size); // 0x5f49c0 (the plugin's stream size: 0x1c, or -1 without the plugin)
 extern int gPlugin;                                                                  // 0x943fec
 int gPlugin_944000 = -1; // 0x944000
 
@@ -275,7 +259,7 @@ float CustomEnvMapPipeMaterialData::Func_5f1ce0() { return shininess * 0.0039215
 // 0x5f1d60
 void Func_5f1d60() {
     if (g_c8fb80) {
-        Func_83a070(g_c8fb80);
+        _rxPipelineDestroy(g_c8fb80);
         g_c8fb80 = 0;
     }
 }
@@ -283,39 +267,23 @@ void Func_5f1d60() {
 // 0x5f1d80
 bool Func_5f1d80(RpAtomic* atomic) { return g_c8fb80 == atomic->pipeline; }
 
-void* Func_83a000();                                                                // 0x83a000 (RenderWare pipeline calls, see 0x5f5af0)
-void* Func_83b1e0(void* pipe);                                                      // 0x83b1e0
-void* Func_78cad0();                                                                // 0x78cad0
-void* Func_83b430(void* locked, int a, void* node, int b);                          // 0x83b430
-void* Func_83a790(void* locked);                                                    // 0x83a790
-void* Func_83b380(void* pipe, void* name, int a, int b);                            // 0x83b380
-int Func_78bb80(void* node);                                                        // 0x78bb80
-void Func_78bb70(void* node, int a);                                                // 0x78bb70
-void Func_78bb90(void* node, void* cb);                                             // 0x78bb90
-void* Func_78bba0(void* node);                                                      // 0x78bba0
-void Func_78bbd0(void* node, void* cb);                                             // 0x78bbd0
-int Func_5f2160(void*, char*, int (*)(void*, char*, int));                          // 0x5f2160
+RwBool Func_5f2160(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack callback);                          // 0x5f2160
 void Func_5f2200(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags); // 0x5f2200
-int Func_5f3260(void*, char*, int (*)(void*, char*, int));                          // 0x5f3260
+RwBool Func_5f3260(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack callback);                          // 0x5f3260
 void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags); // 0x5f3290
 int gField_c8fb84; // 0xc8fb84
 
-void Func_78b580(void* object, unsigned char type); // 0x78b580
-__declspec(noinline) int Func_5f6200(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1); // 0x5f6200
-int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, RwTexture* a3);     // 0x5f6260
-void GetRenderState_830b70(int state, int* value);                          // 0x830b70 (RwD3D9GetRenderState)
-void SetRenderState(int state, unsigned value);                             // 0x830b20 (RwD3D9SetRenderState)
-void Func_82ea10(void* decl);                                               // 0x82ea10
-void Func_82e8e0(void* streams, int a);                                     // 0x82e8e0
-void Func_82e7c0(void* indices);                                            // 0x82e7c0
-void SetAlpha(int alpha);                                                   // 0x8328f0
+void Func_78b580(void* object, unsigned char type); // 0x78b580: RW D3D9 internal, no SDK name: frustum test of the atomic's sphere (0x82f580) or the sector's bbox (0x82f5e0) before the render callback
+__declspec(noinline) void Func_5f6200(RxD3D9ResEntryHeader* p0, RxD3D9InstanceData* p1); // 0x5f6200
+void Func_5f6260(RxD3D9ResEntryHeader* p0, RxD3D9InstanceData* p1, char a2, RwTexture* a3);     // 0x5f6260
+void SetAlpha(int alpha);                                                   // 0x8328f0: RW D3D9 driver internal, no SDK name: the cached alpha-blend enable render state
 float g_c8fb88; // 0xc8fb88 (env-map texture matrix)
 float g_c8fb9c; // 0xc8fb9c (env-map texture matrix)
 float g_c8fbb0; // 0xc8fbb0 (env-map texture matrix)
 float g_c8fbc4; // 0xc8fbc4 (env-map texture matrix)
 // 0x5f2160
-int Func_5f2160(void* atomic, char* object, int (*callback)(void*, char*, int)) {
-    if (callback && !callback(atomic, object + 0x18, 1))
+RwBool Func_5f2160(void* atomic, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack callback) {
+    if (callback && !callback(atomic, &resEntry->header, 1))
         return 0;
     return 1;
 }
@@ -327,91 +295,91 @@ int Func_5f2160(void* atomic, char* object, int (*callback)(void*, char*, int)) 
 void Func_5f2200(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags) {
     int lighting = 0;
     Func_78b580(object, type);
-    GetRenderState_830b70(0x89, &lighting);
+    RwD3D9GetRenderState(0x89, &lighting);
     bool plain;
     if (!lighting && !(flags & 8)) {
         plain = true;
-        Func_8326c0(0, 0);
-        SetRenderState(0x3c, 0xff000000);
-        Func_830b90(0, 1, 3);
-        Func_830b90(0, 3, 3);
-        Func_830b90(0, 4, 3);
-        Func_830b90(0, 6, 3);
+        RwD3D9SetTexture(0, 0);
+        RwD3D9SetRenderState(0x3c, 0xff000000);
+        RwD3D9SetTextureStageState(0, 1, 3);
+        RwD3D9SetTextureStageState(0, 3, 3);
+        RwD3D9SetTextureStageState(0, 4, 3);
+        RwD3D9SetTextureStageState(0, 6, 3);
     } else
         plain = false;
     RxD3D9ResEntryHeader* header = &repEntry->header;
     RxD3D9InstanceData* mesh = header->instData;
     if (header->indexBuffer)
-        Func_82ea10(header->indexBuffer);
-    Func_82e8e0(header->vertexStream, header->useOffsets);
-    Func_82e7c0(header->vertexDeclaration);
+        _rwD3D9SetIndices(header->indexBuffer);
+    _rwD3D9SetStreams(header->vertexStream, header->useOffsets);
+    _rwD3D9SetVertexDeclaration(header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
         CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
-        unsigned char mflags = *(unsigned char*)&mat->surfaceProps[1]; // sic: the specular slot holds the pipeline's flag word
-        Func_830b90(1, 1, 1);
-        Func_830b90(2, 1, 1);
+        unsigned char mflags = *(unsigned char*)&mat->surfaceProps.specular; // sic: the specular slot holds the pipeline's flag word
+        RwD3D9SetTextureStageState(1, 1, 1);
+        RwD3D9SetTextureStageState(2, 1, 1);
         if (mflags & 1) {
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(2, (void*)1);
             g_c8fb88 = (float)(env->scaleX * 0.125);
             g_c8fb9c = (float)(env->scaleY * 0.125);
             g_c8fbc4 = 1.0f;
             g_c8fbb0 = 1.0f;
-            Func_8326c0(env->Texture, 1);
+            RwD3D9SetTexture(env->Texture, 1);
             int f = (int)((float)(env->shininess * 0.003921568859368563) * 254.0);
             if (f > 0xff)
                 f = 0xff;
             unsigned c = (unsigned char)f;
-            SetRenderState(0x3c, ((c | 0xffffff00) << 8 | c) << 8 | c);
-            Func_830b90(1, 1, 0x19);
-            Func_830b90(1, 0x1a, 1);
-            Func_830b90(1, 2, 2);
-            Func_830b90(1, 3, 0);
-            Func_830b90(1, 4, 3);
-            Func_830b90(1, 5, 2);
-            Func_830b90(1, 6, 1);
-            Func_830b90(1, 0xb, 0x10001);
-            Func_830b90(1, 0x18, 0);
-            Func_830b90(2, 1, 1);
+            RwD3D9SetRenderState(0x3c, ((c | 0xffffff00) << 8 | c) << 8 | c);
+            RwD3D9SetTextureStageState(1, 1, 0x19);
+            RwD3D9SetTextureStageState(1, 0x1a, 1);
+            RwD3D9SetTextureStageState(1, 2, 2);
+            RwD3D9SetTextureStageState(1, 3, 0);
+            RwD3D9SetTextureStageState(1, 4, 3);
+            RwD3D9SetTextureStageState(1, 5, 2);
+            RwD3D9SetTextureStageState(1, 6, 1);
+            RwD3D9SetTextureStageState(1, 0xb, 0x10001);
+            RwD3D9SetTextureStageState(1, 0x18, 0);
+            RwD3D9SetTextureStageState(2, 1, 1);
         }
         SetAlpha(mesh->field_c == 0 && mesh->material->color.alpha == 0xff ? 0 : 1);
         if (plain)
-            Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
+            Func_5f6200(header, mesh);
         else {
             if (lighting)
-                Func_830d20(mesh->material->surfaceProps, &mesh->material->color, flags);
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, mesh->material->texture);
+                RwD3D9SetSurfaceProperties(&mesh->material->surfaceProps, &mesh->material->color, flags);
+            Func_5f6260(header, mesh, (char)flags, mesh->material->texture);
         }
     }
-    Func_830b90(1, 1, 1);
-    Func_830b90(1, 4, 1);
-    Func_830b90(1, 0xb, 1);
-    Func_830b90(1, 0x18, 0);
+    RwD3D9SetTextureStageState(1, 1, 1);
+    RwD3D9SetTextureStageState(1, 4, 1);
+    RwD3D9SetTextureStageState(1, 0xb, 1);
+    RwD3D9SetTextureStageState(1, 0x18, 0);
 }
 
 // Pipeline with one all-in-one node; plugin id 0x53f20098. The instance callback is the game's
 // 0x5f2160 when 0xc8fb84 is set, else the node's own (0x78bba0).
 // 0x5f24d0
-void* CreatePipeline_5f24d0() {
-    RxPipeline* pipe = (RxPipeline*)Func_83a000();
-    void** def = (void**)Func_78cad0();
+RxPipeline* CreatePipeline_5f24d0() {
+    RxPipeline* pipe = RxPipelineCreate();
+    RxNodeDefinition* def = RxNodeDefinitionGetD3D9AtomicAllInOne();
     if (pipe) {
-        void* locked = Func_83b1e0(pipe);
-        if (locked && Func_83b430(locked, 0, def, 0) && Func_83a790(locked)) {
-            void* node = Func_83b380(pipe, *def, 0, 0);
+        RxLockedPipe* locked = RxPipelineLock(pipe);
+        if (locked && RxLockedPipeAddFragment(locked, 0, def, 0) && RxLockedPipeUnlock(locked)) {
+            RxPipelineNode* node = RxPipelineFindNodeByName(pipe, def->name, 0, 0);
             if (gField_c8fb84) {
-                Func_78bb70(node, Func_78bb80(node));
-                Func_78bb90(node, Func_5f2160);
+                RxD3D9AllInOneSetInstanceCallBack(node, RxD3D9AllInOneGetInstanceCallBack(node));
+                RxD3D9AllInOneSetReinstanceCallBack(node, Func_5f2160);
             } else {
-                Func_78bb70(node, Func_78bb80(node));
-                Func_78bb90(node, Func_78bba0(node));
+                RxD3D9AllInOneSetInstanceCallBack(node, RxD3D9AllInOneGetInstanceCallBack(node));
+                RxD3D9AllInOneSetReinstanceCallBack(node, RxD3D9AllInOneGetReinstanceCallBack(node));
             }
-            Func_78bbd0(node, Func_5f2200);
+            RxD3D9AllInOneSetRenderCallBack(node, Func_5f2200);
             pipe->field_2c = 0x53f20098;
             pipe->field_30 = 0x53f20098;
             return pipe;
         }
-        Func_83a070(pipe);
+        _rxPipelineDestroy(pipe);
     }
     return 0;
 }
@@ -447,7 +415,7 @@ void Func_5f25d0(RpAtomic* atomic, float balance) {
 }
 
 // 0x5f27a0
-void* Func_5f27a0(void* obj, int, int) {
+void* Func_5f27a0(void* obj, RwInt32, RwInt32) {
     if (gPlugin > 0) {
         int* p = RWPLUGINOFFSET(int, obj, gPlugin);
         memset(p, 0, 12);
@@ -462,13 +430,12 @@ CustomEnvMapPipeMaterialDataPool* gEnvMatPool_5f4; // 0xc8fc88
 extern struct RxPipeline* g_c8fb80;                                                  // 0xc8fb80
 extern struct RxPipeline* gPipeBuilding;                                             // 0xc8fbc8
 void SetPipelineId(RpAtomic* atomic, int id);                                            // 0x763d30
-void RpGeometryLockUnlock_5f(void* geo, int flags);                                  // 0x78d0b0
 CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
 void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex);
 
 // frees the night and day colours
 // 0x5f27c0
-void* Func_5f27c0(char* geo) {
+void* Func_5f27c0(void* geo, RwInt32, RwInt32) {
     void* night = *RWPLUGINOFFSET(void*, geo, gPlugin);
     if (night) {
         RwFree(night);
@@ -484,16 +451,18 @@ void* Func_5f27c0(char* geo) {
 
 
 // 0x5f2820
-void* Func_5f2820(void* stream, int, RpGeometry* geometry) {
+RwStream* Func_5f2820(RwStream* stream, RwInt32, const void* object, RwInt32, RwInt32) {
+    const RpGeometry* geometry = (const RpGeometry*)object;
     const void* const* colours = *RWPLUGINOFFSET(const void* const*, geometry, gPlugin);
-    RwStreamWrite((RwStream *)stream, colours, 4); // file32: PluginPresent_File32
+    RwStreamWrite(stream, colours, 4); // file32: PluginPresent_File32
     if (*colours)
-        RwStreamWrite((RwStream *)stream, *colours, geometry->numVertices * 4);
+        RwStreamWrite(stream, *colours, geometry->numVertices * 4);
     return stream;
 }
 
 // 0x5f2860
-int Func_5f2860(RpGeometry* geometry) {
+RwInt32 Func_5f2860(const void* object, RwInt32, RwInt32) {
+    const RpGeometry* geometry = (const RpGeometry*)object;
     if (!geometry)
         return 0;
     return geometry->numVertices * 8 + 4;
@@ -501,15 +470,15 @@ int Func_5f2860(RpGeometry* geometry) {
 
 // extra vertex colours read: a flag, then the night colours; the day colours start as the prelit ones
 // 0x5f2880
-void* ReadExtraColours(void* s, int, RpGeometry* geo) {
-    RpGeometry* g = geo;
+RwStream* ReadExtraColours(RwStream* s, RwInt32, void* geo, RwInt32, RwInt32) {
+    RpGeometry* g = (RpGeometry*)geo;
     // file32: PluginPresent_File32
-    RwStreamRead((RwStream *)s, &geo, 4); // the flag goes into the geo slot
+    RwStreamRead(s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
         *RWPLUGINOFFSET(void*, g, gPlugin) = RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
         *RWPLUGINOFFSET(void*, g, gPlugin + 4) = RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
         *RWPLUGINOFFSET(float, g, gPlugin + 8) = 1.0f;
-        RwStreamRead((RwStream *)s, *RWPLUGINOFFSET(void*, g, gPlugin), g->numVertices * 4);
+        RwStreamRead(s, *RWPLUGINOFFSET(void*, g, gPlugin), g->numVertices * 4);
         unsigned char* pre = (unsigned char*)g->preLitLum;
         int nv = g->numVertices;
         if (pre) {
@@ -574,14 +543,14 @@ float GetEnvMapShininess_5f2ba0(const char* material) {
 
 // 0x5f2bd0
 int Func_5f2bd0() {
-    g_c8fb80 = (RxPipeline*)CreatePipeline_5f24d0();
+    g_c8fb80 = CreatePipeline_5f24d0();
     return g_c8fb80 != 0;
 }
 
 // material setup for the building pipelines: env map texture from matfx (flagged as wrap), and
 // flag 1 when the material has an env map with a non-zero coefficient
 static void SetupEnvMaterial_5f2(RpMaterial* mat) {
-    *(unsigned*)&mat->surfaceProps[1] = 0; // sic: the specular slot holds the pipeline's flag word
+    *(unsigned*)&mat->surfaceProps.specular = 0; // sic: the specular slot holds the pipeline's flag word
     if (RpMatFXMaterialGetEffects(mat) == 2) {
         CustomEnvMapPipeMaterialData* e = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8));
         if (e) {
@@ -595,7 +564,7 @@ static void SetupEnvMaterial_5f2(RpMaterial* mat) {
     unsigned f = 0;
     if (e && e->shininess * 0.003921569f != 0.0f && e->Texture)
         f = 1;
-    *(unsigned*)&mat->surfaceProps[1] = (*(unsigned*)&mat->surfaceProps[1] & 0xfffffff8) | f; // sic: the specular slot holds the pipeline's flag word
+    *(unsigned*)&mat->surfaceProps.specular = (*(unsigned*)&mat->surfaceProps.specular & 0xfffffff8) | f; // sic: the specular slot holds the pipeline's flag word
 }
 // 0x5f2bf0
 RpMaterial* SetupVcolMaterialCB_5f2bf0(RpMaterial* mat, void*) {
@@ -607,7 +576,7 @@ RpMaterial* SetupVcolMaterialCB_5f2bf0(RpMaterial* mat, void*) {
 RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic) {
     RpGeometry* geo = atomic->geometry;
     RpGeometryForAllMaterials(geo, SetupVcolMaterialCB_5f2bf0, 0);
-    RpGeometryLockUnlock_5f(((void*)geo), 8);
+    RpD3D9GeometrySetUsageFlags(geo, rpD3D9GEOMETRYUSAGE_DYNAMICPRELIT);
     atomic->pipeline = g_c8fb80;
     SetPipelineId(atomic, 0x53f20098);
     return atomic;
@@ -646,8 +615,8 @@ void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline) {
 // 0x5f2de0
 int Func_5f2de0() {
     gPlugin = -1;
-    gPlugin = Func_781560(0xc, 0x253f2f9, Func_5f27a0, Func_5f27c0, 0);
-    if (gPlugin != -1 && Func_781590(0x253f2f9, ReadExtraColours, Func_5f2820, Func_5f2860) < 0)
+    gPlugin = RpGeometryRegisterPlugin(0xc, 0x253f2f9, Func_5f27a0, Func_5f27c0, 0);
+    if (gPlugin != -1 && RpGeometryRegisterPluginStream(0x253f2f9, ReadExtraColours, Func_5f2820, Func_5f2860) < 0)
         gPlugin = -1;
     return gPlugin != -1;
 }
@@ -655,35 +624,35 @@ int Func_5f2de0() {
 // 0x5f2e80
 void Func_5f2e80() {
     if (gPipeBuilding) {
-        Func_83a070(gPipeBuilding);
+        _rxPipelineDestroy(gPipeBuilding);
         gPipeBuilding = 0;
     }
 }
 
 // Pipeline with callbacks 0x5f3260 / 0x5f3290; plugin id 0x53f2009c.
 // 0x5f3560
-void* CreatePipeline_5f3560() {
-    RxPipeline* pipe = (RxPipeline*)Func_83a000();
-    void** def = (void**)Func_78cad0();
+RxPipeline* CreatePipeline_5f3560() {
+    RxPipeline* pipe = RxPipelineCreate();
+    RxNodeDefinition* def = RxNodeDefinitionGetD3D9AtomicAllInOne();
     if (pipe) {
-        void* locked = Func_83b1e0(pipe);
-        if (locked && Func_83b430(locked, 0, def, 0) && Func_83a790(locked)) {
-            void* node = Func_83b380(pipe, *def, 0, 0);
-            Func_78bb70(node, Func_78bb80(node));
-            Func_78bb90(node, Func_5f3260);
-            Func_78bbd0(node, Func_5f3290);
+        RxLockedPipe* locked = RxPipelineLock(pipe);
+        if (locked && RxLockedPipeAddFragment(locked, 0, def, 0) && RxLockedPipeUnlock(locked)) {
+            RxPipelineNode* node = RxPipelineFindNodeByName(pipe, def->name, 0, 0);
+            RxD3D9AllInOneSetInstanceCallBack(node, RxD3D9AllInOneGetInstanceCallBack(node));
+            RxD3D9AllInOneSetReinstanceCallBack(node, Func_5f3260);
+            RxD3D9AllInOneSetRenderCallBack(node, Func_5f3290);
             pipe->field_2c = 0x53f2009c;
             pipe->field_30 = 0x53f2009c;
             return pipe;
         }
-        Func_83a070(pipe);
+        _rxPipelineDestroy(pipe);
     }
     return 0;
 }
 
 // 0x5f3850
 int Func_5f3850() {
-    gPipeBuilding = (RxPipeline*)CreatePipeline_5f3560();
+    gPipeBuilding = CreatePipeline_5f3560();
     return gPipeBuilding != 0;
 }
 
@@ -863,15 +832,15 @@ static bool Func_5f40a0(RpAtomic* atomic, float* out, CustomEnvMapPipeAtomicData
 }
 
 // 0x5f3260
-int Func_5f3260(void* atomic, char* object, int (*callback)(void*, char*, int)) {
-    if (callback && !callback(atomic, object + 0x18, 1))
+RwBool Func_5f3260(void* atomic, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack callback) {
+    if (callback && !callback(atomic, &resEntry->header, 1))
         return 0;
     return 1;
 }
 
 // 0x5f3fa0
-int Func_5f3fa0(void* atomic, char* object, int (*callback)(void*, char*, int)) {
-    if (callback && !callback(atomic, object + 0x18, 1))
+RwBool Func_5f3fa0(void* atomic, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack callback) {
+    if (callback && !callback(atomic, &resEntry->header, 1))
         return 0;
     return 1;
 }
@@ -944,7 +913,7 @@ void Func_5f4440() {
 // bit 9 of +0x38 (TextureOpCaps / blend stages / caps; raw offsets).
 // 0x5f4530 target: ?Func_5f4530@@YAHXZ
 __declspec(noinline) int Func_5f4530() {
-    unsigned* c = (unsigned*)Func_82f570();
+    unsigned* c = (unsigned*)RwD3D9GetCaps();
     if ((int)c[0x94 / 4] > 1) {
         bool ge2 = c[0x98 / 4] >= 2;
         unsigned v = c[0x90 / 4];
@@ -1024,7 +993,7 @@ CustomEnvMapPipeMaterialData* Func_5f4760(CustomEnvMapPipeMaterialData* p0) {
 }
 
 // 0x5f4780
-void* Func_5f4780(void* obj, int offset, int) {
+void* Func_5f4780(void* obj, RwInt32 offset, RwInt32) {
     *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, obj, offset) = &gDefaultEnvMat_5f4;
     return obj;
 }
@@ -1041,18 +1010,18 @@ void PackEnvMat_5f47a0(const EnvMapPipeMaterialDataBuffer* f, CustomEnvMapPipeMa
 }
 
 // 0x5f4910
-void* Func_5f4910(void* obj, int offset, int) {
+void* Func_5f4910(void* obj, RwInt32 offset, RwInt32) {
     *RWPLUGINOFFSET(int, obj, offset) = 0;
     return obj;
 }
 // 0x5f4930
-void* Func_5f4930(void* obj, int, int) {
+void* Func_5f4930(void* obj, RwInt32, RwInt32) {
     *RWPLUGINOFFSET(int, obj, gPlugin_944000) = 0;
     return obj;
 }
 
 // 0x5f48e0
-int Func_5f48e0(int data) { return data ? 0x18 : 0; }
+RwInt32 Func_5f48e0(const void* object, RwInt32, RwInt32) { return object ? 0x18 : 0; }
 
 // 0x5f48f0
 CVector* Func_5f48f0(CVector* p0) {
@@ -1171,19 +1140,8 @@ CustomSpecMapPipeMaterialDataPool::CustomSpecMapPipeMaterialDataPool(int n, cons
     }
 }
 
-void* Func_83a000();                                                                // 0x83a000
-void* Func_83b1e0(void* pipe);                                                      // 0x83b1e0
-void* Func_78cad0();                                                                // 0x78cad0
-void* Func_83b430(void* locked, int a, void* node, int b);                          // 0x83b430
-void* Func_83a790(void* locked);                                                    // 0x83a790
-void* Func_83b380(void* pipe, void* name, int a, int b);                            // 0x83b380
-int Func_78bb80(void* node);                                                        // 0x78bb80
-void Func_78bb70(void* node, int a);                                                // 0x78bb70
-void Func_78bb90(void* node, void* cb);                                             // 0x78bb90
-void Func_78bbd0(void* node, void* cb);                                             // 0x78bbd0
-void Func_83a070(void* pipe);                                                       // 0x83a070: pipeline destroy
-int Func_5f3fa0(void*, char*, int (*)(void*, char*, int));                          // 0x5f3fa0
-void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigned flags); // 0x5f5490
+RwBool Func_5f3fa0(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack callback);                          // 0x5f3fa0
+void Func_5f5490(RwResEntry* repEntry, void* atomic, unsigned char type, unsigned flags); // 0x5f5490
 int Func_5f4530();                                                                  // 0x5f4530: device supports the effect?
 
 // pool New (see include/Pool.h)
@@ -1212,7 +1170,7 @@ CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slo
 
 // env-map material plugin destructor (the shared default stays)
 // 0x5f5130
-void* EnvMatPluginFree(char* mat, int offset, int) {
+void* EnvMatPluginFree(void* mat, RwInt32 offset, RwInt32) {
     CustomEnvMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, offset);
     if (e != &gDefaultEnvMat_5f4 && e) {
         gEnvMatPool_5f4->Delete(e);
@@ -1222,7 +1180,7 @@ void* EnvMatPluginFree(char* mat, int offset, int) {
 }
 // copy
 // 0x5f5190
-void* EnvMatCopy(char* dst, const char* src, int offset, int size) {
+void* EnvMatCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size) {
     void* s = *RWPLUGINOFFSET(void*, src, offset);
     void* d = *RWPLUGINOFFSET(void*, dst, offset);
     if (s) {
@@ -1241,10 +1199,10 @@ void* EnvMatCopy(char* dst, const char* src, int offset, int size) {
 
 // env-map material read: the default data is shared, anything else gets a pool entry
 // 0x5f51f0
-void* ReadEnvMat(void* s, int len, char* mat, int offset) {
+RwStream* ReadEnvMat(RwStream* s, RwInt32 len, void* mat, RwInt32 offset, RwInt32) {
     EnvMapPipeMaterialDataBuffer f;
     CustomEnvMapPipeMaterialData e;
-    RwStreamRead((RwStream *)s, &f, len); // file32: EnvMapPipeMaterialDataBuffer_File32
+    RwStreamRead(s, &f, len); // file32: EnvMapPipeMaterialDataBuffer_File32
     PackEnvMat_5f47a0(&f, &e);
     for (int i = 0; i < 3; i++)
         if (e.dword[i] != gDefaultEnvMat_5f4.dword[i]) {
@@ -1264,7 +1222,7 @@ void* ReadEnvMat(void* s, int len, char* mat, int offset) {
 
 // atomic env-map plugin destructor / copy
 // 0x5f52d0
-void* EnvAtmPluginFree(char* atomic, int offset, int) {
+void* EnvAtmPluginFree(void* atomic, RwInt32 offset, RwInt32) {
     CustomEnvMapPipeAtomicData* e = *RWPLUGINOFFSET(CustomEnvMapPipeAtomicData*, atomic, offset);
     if (e) {
         gEnvAtmPool_5f4->Delete(e);
@@ -1273,7 +1231,7 @@ void* EnvAtmPluginFree(char* atomic, int offset, int) {
     return atomic;
 }
 // 0x5f5320
-void* EnvAtmCopy(char* dst, const char* src, int offset, int size) {
+void* EnvAtmCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size) {
     void* s = *RWPLUGINOFFSET(void*, src, offset);
     if (s) {
         void* d = *RWPLUGINOFFSET(void*, dst, offset);
@@ -1289,7 +1247,7 @@ void* EnvAtmCopy(char* dst, const char* src, int offset, int size) {
 }
 // specular material plugin destructor / copy (the texture is shared, ref counted at +0x54)
 // 0x5f5370
-void* SpecMatPluginFree(char* mat, int, int) {
+void* SpecMatPluginFree(void* mat, RwInt32, RwInt32) {
     int off = gPlugin_944000;
     CustomSpecMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, off);
     if (e) {
@@ -1303,7 +1261,7 @@ void* SpecMatPluginFree(char* mat, int, int) {
     return mat;
 }
 // 0x5f53d0
-void* SpecMatCopy(char* dst, const char* src, int, int) {
+void* SpecMatCopy(void* dst, const void* src, RwInt32, RwInt32) {
     CustomSpecMapPipeMaterialData* s = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, src, gPlugin_944000);
     CustomSpecMapPipeMaterialData** pd = RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, dst, gPlugin_944000);
     CustomSpecMapPipeMaterialData* d = *pd;
@@ -1325,7 +1283,7 @@ void* SpecMatCopy(char* dst, const char* src, int, int) {
 
 // specular material read: level and texture name; an entry only for a non-zero level and a texture
 // 0x5f5420
-void* ReadSpecMat(void* s, int len, char* mat) {
+RwStream* ReadSpecMat(RwStream* s, RwInt32 len, void* mat, RwInt32, RwInt32) {
     CustomSpecMapPipeMaterialData** p = RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gPlugin_944000);
     struct {
         float level;
@@ -1333,7 +1291,7 @@ void* ReadSpecMat(void* s, int len, char* mat) {
     } f;
     RwTexture* t;
     CustomSpecMapPipeMaterialData* e; // pool entry: level, texture (+4)
-    RwStreamRead((RwStream *)s, &f, len);
+    RwStreamRead(s, &f, len);
     if (f.level != 0.0f && (t = RwTextureRead(f.name, 0)) != 0 && (*p = (e = g_c8fc90_5f->New())) != 0) {
         e->Texture = t;
         e->Specularity = f.level;
@@ -1343,46 +1301,43 @@ void* ReadSpecMat(void* s, int len, char* mat) {
 
 // The pipeline: one all-in-one node with two game callbacks; plugin id 0x53f2009a.
 unsigned GetAtomicFlags(void* atomic);                                                             // 0x766a00 (pipeline flags: 0x2000/0x4000 no env map, bit 14)
-void Func_82eeb0(int index, void* light);                                                          // 0x82eeb0 (RwD3D9SetLight)
-void Func_82f0b0(int index, int enable);                                                           // 0x82f0b0 (RwD3D9EnableLight)
-void Func_82ebe0(int state, void* matrix);                                                         // 0x82ebe0 (RwD3D9SetTransform)
 float gEnvMatrix_c8fcd8[16]; // 0xc8fcd8 texture matrix of the env map stage
 float gEnvMatrix_c8fc98[16]; // 0xc8fc98 texture matrix of the moving env map stage
-bool Func_5f6350(float* surf, unsigned char* colour, unsigned flags, float specular, float power); // 0x5f6350
+bool Func_5f6350(const RwSurfaceProperties* surf, unsigned char* colour, unsigned flags, float specular, float power); // 0x5f6350
 __declspec(noinline) int Func_5f6650();                                                            // 0x5f6650
 // the vehicle pipeline's render callback: per mesh the env map (flag 1), the moving env map (flag 2,
 // when the geometry flag 0x80), the specular light (flag 4, with the fx quality >= 2 or else by the
 // flag), then the material (0x5f6350) and 0x5f6260 / 0x5f6200
 // 0x5f5490
-void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigned flags) {
+void Func_5f5490(RwResEntry* repEntry, void* atomic, unsigned char type, unsigned flags) {
     float k = (float)(g_944004 * 1.850000023841858);
     int lighting = 0;
     unsigned geoFlags = ((RpAtomic*)atomic)->geometry->flags;
     char noEnv = (GetAtomicFlags(atomic) & 0x6000) != 0;
     char bit14 = (GetAtomicFlags(atomic) >> 14) & 1;
     Func_78b580(atomic, type);
-    GetRenderState_830b70(0x89, &lighting);
+    RwD3D9GetRenderState(0x89, &lighting);
     char lightOff = !(gDirLight->object.flags & 1) && bit14;
     int plain;
     if (!lighting && !(flags & 8)) {
         plain = 1;
-        Func_8326c0(0, 0);
-        SetRenderState(0x3c, 0xff000000);
-        Func_830b90(0, 1, 3);
-        Func_830b90(0, 3, 3);
-        Func_830b90(0, 4, 3);
-        Func_830b90(0, 6, 3);
+        RwD3D9SetTexture(0, 0);
+        RwD3D9SetRenderState(0x3c, 0xff000000);
+        RwD3D9SetTextureStageState(0, 1, 3);
+        RwD3D9SetTextureStageState(0, 3, 3);
+        RwD3D9SetTextureStageState(0, 4, 3);
+        RwD3D9SetTextureStageState(0, 6, 3);
     } else
         plain = 0;
     RxD3D9ResEntryHeader* header = &repEntry->header;
     RxD3D9InstanceData* mesh = header->instData;
     if (header->indexBuffer)
-        Func_82ea10(header->indexBuffer);
-    Func_82e8e0(header->vertexStream, header->useOffsets);
-    Func_82e7c0(header->vertexDeclaration);
+        _rwD3D9SetIndices(header->indexBuffer);
+    _rwD3D9SetStreams(header->vertexStream, header->useOffsets);
+    _rwD3D9SetVertexDeclaration(header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
-        unsigned mflags = *(unsigned*)&mat->surfaceProps[1]; // sic: the specular slot holds the pipeline's flag word
+        unsigned mflags = *(unsigned*)&mat->surfaceProps.specular; // sic: the specular slot holds the pipeline's flag word
         CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
         char useEnv = (mflags & 1) && !noEnv;
         char useMoving = (mflags & 2) && !noEnv && ((geoFlags >> 7) & 1);
@@ -1394,22 +1349,22 @@ void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigne
             specOn = (mflags & 4) && !noEnv;
         if (specOn && lighting && !lightOff) {
             CustomSpecMapPipeMaterialData* sp = *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, mat, gPlugin_944000);
-            Func_82eeb0(1, &gLight_c8fc10);
-            Func_82f0b0(1, 1);
+            RwD3D9SetLight(1, &gLight_c8fc10);
+            RwD3D9EnableLight(1, 1);
             spec = (sp->Specularity + sp->Specularity) * k;
             if (!(spec < 1.0f))
                 spec = 1.0f;
             power = (float)(sp->Specularity * 100.0);
-            SetRenderState(0x1d, 1);
-            SetRenderState(0x8e, 0);
-            SetRenderState(0x92, 0);
+            RwD3D9SetRenderState(0x1d, 1);
+            RwD3D9SetRenderState(0x8e, 0);
+            RwD3D9SetRenderState(0x92, 0);
         } else {
-            SetRenderState(0x1d, 0);
+            RwD3D9SetRenderState(0x1d, 0);
             spec = 0.0f;
             power = 0.0f;
         }
-        Func_830b90(1, 1, 1);
-        Func_830b90(2, 1, 1);
+        RwD3D9SetTextureStageState(1, 1, 1);
+        RwD3D9SetTextureStageState(2, 1, 1);
         if (useEnv && !lightOff) {
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(2, (void*)1);
             float off[2] = {0.0f, 0.0f};
@@ -1420,23 +1375,23 @@ void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigne
             Func_5f3fd0(env, (RpAtomic*)atomic, off);
             gEnvMatrix_c8fcd8[8] = off[0];
             gEnvMatrix_c8fcd8[9] = off[1];
-            Func_82ebe0(0x11, gEnvMatrix_c8fcd8);
-            Func_8326c0(env->Texture, 1);
+            RwD3D9SetTransform(0x11, gEnvMatrix_c8fcd8);
+            RwD3D9SetTexture(env->Texture, 1);
             int f = (int)((float)(env->shininess * 0.003921568859368563) * 254.0 * k);
             if (f > 0xff)
                 f = 0xff;
             unsigned c = (unsigned char)f;
-            SetRenderState(0x3c, ((c | 0xffffff00) << 8 | c) << 8 | c);
-            Func_830b90(1, 1, 0x19);
-            Func_830b90(1, 0x1a, 1);
-            Func_830b90(1, 2, 2);
-            Func_830b90(1, 3, 3);
-            Func_830b90(1, 4, 3);
-            Func_830b90(1, 5, 2);
-            Func_830b90(1, 6, 1);
-            Func_830b90(1, 0xb, 0x10001);
-            Func_830b90(1, 0x18, 0x103);
-            Func_830b90(2, 1, 1);
+            RwD3D9SetRenderState(0x3c, ((c | 0xffffff00) << 8 | c) << 8 | c);
+            RwD3D9SetTextureStageState(1, 1, 0x19);
+            RwD3D9SetTextureStageState(1, 0x1a, 1);
+            RwD3D9SetTextureStageState(1, 2, 2);
+            RwD3D9SetTextureStageState(1, 3, 3);
+            RwD3D9SetTextureStageState(1, 4, 3);
+            RwD3D9SetTextureStageState(1, 5, 2);
+            RwD3D9SetTextureStageState(1, 6, 1);
+            RwD3D9SetTextureStageState(1, 0xb, 0x10001);
+            RwD3D9SetTextureStageState(1, 0x18, 0x103);
+            RwD3D9SetTextureStageState(2, 1, 1);
         }
         if (useMoving && !lightOff) {
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(2, (void*)1);
@@ -1459,21 +1414,21 @@ void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigne
             gEnvMatrix_c8fc98[0] = 1.0f;
             gEnvMatrix_c8fc98[8] = off[0];
             gEnvMatrix_c8fc98[9] = off[1];
-            Func_82ebe0(0x11, gEnvMatrix_c8fc98);
-            Func_8326c0(env->Texture, 1);
+            RwD3D9SetTransform(0x11, gEnvMatrix_c8fc98);
+            RwD3D9SetTexture(env->Texture, 1);
             int a = (int)(k * 24.0);
             if (a > 0xff)
                 a = 0xff;
-            SetRenderState(0x3c, a << 24 | 0xffffff);
-            Func_830b90(1, 1, 0xe);
-            Func_830b90(1, 2, 2);
-            Func_830b90(1, 3, 1);
-            Func_830b90(1, 4, 3);
-            Func_830b90(1, 5, 2);
-            Func_830b90(1, 6, 1);
-            Func_830b90(1, 0xb, 1);
-            Func_830b90(1, 0x18, 2);
-            Func_830b90(2, 1, 1);
+            RwD3D9SetRenderState(0x3c, a << 24 | 0xffffff);
+            RwD3D9SetTextureStageState(1, 1, 0xe);
+            RwD3D9SetTextureStageState(1, 2, 2);
+            RwD3D9SetTextureStageState(1, 3, 1);
+            RwD3D9SetTextureStageState(1, 4, 3);
+            RwD3D9SetTextureStageState(1, 5, 2);
+            RwD3D9SetTextureStageState(1, 6, 1);
+            RwD3D9SetTextureStageState(1, 0xb, 1);
+            RwD3D9SetTextureStageState(1, 0x18, 2);
+            RwD3D9SetTextureStageState(2, 1, 1);
         }
         SetAlpha(mesh->field_c == 0 && mesh->material->color.alpha == 0xff ? 0 : 1);
         if (!plain) {
@@ -1492,41 +1447,41 @@ void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigne
                         c = (unsigned)mesh->material->color.alpha << 24; // the special (selectable) colours
                         break;
                 }
-                Func_5f6350(mesh->material->surfaceProps, (unsigned char*)&c, flags, spec, power);
+                Func_5f6350(&mesh->material->surfaceProps, (unsigned char*)&c, flags, spec, power);
             }
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, mesh->material->texture);
+            Func_5f6260(header, mesh, (char)flags, mesh->material->texture);
         } else
-            Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
+            Func_5f6200(header, mesh);
         if (specOn && lighting) {
-            SetRenderState(0x1d, 0);
-            Func_82f0b0(1, 0);
+            RwD3D9SetRenderState(0x1d, 0);
+            RwD3D9EnableLight(1, 0);
         }
     }
     Func_5f6650();
-    Func_830b90(1, 1, 1);
-    Func_830b90(1, 4, 1);
-    Func_830b90(1, 0xb, 1);
-    Func_830b90(1, 0x18, 0);
+    RwD3D9SetTextureStageState(1, 1, 1);
+    RwD3D9SetTextureStageState(1, 4, 1);
+    RwD3D9SetTextureStageState(1, 0xb, 1);
+    RwD3D9SetTextureStageState(1, 0x18, 0);
 }
 
 // 0x5f5af0
-void* CreateEnvMapPipeline() {
-    RxPipeline* pipe = (RxPipeline*)Func_83a000();
+RxPipeline* CreateEnvMapPipeline() {
+    RxPipeline* pipe = RxPipelineCreate();
     if (pipe) {
-        void* locked = Func_83b1e0(pipe);
+        RxLockedPipe* locked = RxPipelineLock(pipe);
         if (locked) {
-            void** def = (void**)Func_78cad0();
-            if (Func_83a790(Func_83b430(locked, 0, def, 0))) {
-                void* node = Func_83b380(pipe, *def, 0, 0);
-                Func_78bb70(node, Func_78bb80(node));
-                Func_78bb90(node, Func_5f3fa0);
-                Func_78bbd0(node, Func_5f5490);
+            RxNodeDefinition* def = RxNodeDefinitionGetD3D9AtomicAllInOne();
+            if (RxLockedPipeUnlock(RxLockedPipeAddFragment(locked, 0, def, 0))) {
+                RxPipelineNode* node = RxPipelineFindNodeByName(pipe, def->name, 0, 0);
+                RxD3D9AllInOneSetInstanceCallBack(node, RxD3D9AllInOneGetInstanceCallBack(node));
+                RxD3D9AllInOneSetReinstanceCallBack(node, Func_5f3fa0);
+                RxD3D9AllInOneSetRenderCallBack(node, Func_5f5490);
                 pipe->field_2c = 0x53f2009a;
                 pipe->field_30 = 0x53f2009a;
                 return pipe;
             }
         }
-        Func_83a070(pipe);
+        _rxPipelineDestroy(pipe);
     }
     return 0;
 }
@@ -1544,7 +1499,6 @@ int Func_5f5b90() {
     return 1;
 }
 
-unsigned char* Func_82f570(); // 0x82f570 (RenderWare): the device's D3DCAPS9
 
 // the material's env-map texture (from matfx, or tex); data without a texture or coefficient goes
 // back to the default
@@ -1582,10 +1536,10 @@ void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex) {
 // Plugins 0x253f2fc, 0x253f2f4, 0x253f2f6.
 // 0x5f5ff0
 int Func_5f5ff0() {
-    gPlugin_943ff8 = Func_7823e0(4, 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
+    gPlugin_943ff8 = RpMaterialRegisterPlugin(4, 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
     if (gPlugin_943ff8 < 0)
         return 0;
-    if (Func_782410(0x253f2fc, ReadEnvMat, Func_5f48a0, Func_5f48e0) < 0) {
+    if (RpMaterialRegisterPluginStream(0x253f2fc, ReadEnvMat, Func_5f48a0, Func_5f48e0) < 0) {
         gPlugin_943ff8 = -1;
         return 0;
     }
@@ -1593,13 +1547,13 @@ int Func_5f5ff0() {
     gDefaultEnvMat_5f4.shininess = 0xff;
     gDefaultEnvMat_5f4.Texture = 0;
     gDefaultEnvMat_5f4.renderFrameCount = 0;
-    gPlugin_943ffc = Func_780590(4, 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
+    gPlugin_943ffc = RpAtomicRegisterPlugin(4, 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
     if (gPlugin_943ffc < 0)
         return 0;
-    gPlugin_944000 = Func_7823e0(4, 0x253f2f6, Func_5f4930, SpecMatPluginFree, SpecMatCopy);
+    gPlugin_944000 = RpMaterialRegisterPlugin(4, 0x253f2f6, Func_5f4930, SpecMatPluginFree, SpecMatCopy);
     if (gPlugin_944000 < 0)
         return 0;
-    if (Func_782410(0x253f2f6, ReadSpecMat, Func_5f4950, Func_5f49c0) < 0) {
+    if (RpMaterialRegisterPluginStream(0x253f2f6, ReadSpecMat, Func_5f4950, Func_5f49c0) < 0) {
         gPlugin_944000 = -1;
         return 0;
     }
@@ -1614,7 +1568,7 @@ static __forceinline float SpecCoef_5f60(CustomSpecMapPipeMaterialData* s) { ret
 // vehicle material: env map (flag 1, or 2 for "x..." textures), specular (flag 4)
 // 0x5f60f0
 RpMaterial* SetupVehicleMaterialCB_5f60f0(RpMaterial* mat, void*) {
-    *(unsigned*)&mat->surfaceProps[1] = 0; // sic: the specular slot holds the pipeline's flag word
+    *(unsigned*)&mat->surfaceProps.specular = 0; // sic: the specular slot holds the pipeline's flag word
     if (RpMatFXMaterialGetEffects(mat) == 2)
         SetEnvMapTexture_5f5d90(mat, 0);
     CustomEnvMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
@@ -1632,124 +1586,125 @@ RpMaterial* SetupVehicleMaterialCB_5f60f0(RpMaterial* mat, void*) {
         if (v != 0.0f && s && s->Texture)
             f |= 4;
     }
-    *(unsigned*)&mat->surfaceProps[1] = (*(unsigned*)&mat->surfaceProps[1] & 0xfffffff8) | f; // sic: the specular slot holds the pipeline's flag word
+    *(unsigned*)&mat->surfaceProps.specular = (*(unsigned*)&mat->surfaceProps.specular & 0xfffffff8) | f; // sic: the specular slot holds the pipeline's flag word
     return mat;
 }
 // 0x5f61c0
 RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic) {
     RpGeometryForAllMaterials(atomic->geometry, SetupVehicleMaterialCB_5f60f0, 0);
-    atomic->pipeline = (RxPipeline*)gPipeVehicle_c8fc84;
+    atomic->pipeline = gPipeVehicle_c8fc84;
     SetPipelineId(atomic, 0x53f2009a);
     return atomic;
 }
 
 // 0x5f6200
-int Func_5f6200(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1) {
-    Func_82e840(0);
-    Func_82e800(p1->field_10);
-    if (p0->field_8) {
-        return Func_82eb70(p0->field_c, p1->field_14, 0, p1->field_18, p1->field_1c, p1->field_20);
+void Func_5f6200(RxD3D9ResEntryHeader* p0, RxD3D9InstanceData* p1) {
+    _rwD3D9SetPixelShader(0);
+    _rwD3D9SetVertexShader(p1->vertexShader);
+    if (p0->indexBuffer) {
+        _rwD3D9DrawIndexedPrimitive(p0->primType, p1->field_14, 0, p1->field_18, p1->field_1c, p1->field_20);
+        return;
     }
-    return Func_82ebb0(p0->field_c, p1->field_14, p1->field_20);
+    _rwD3D9DrawPrimitive(p0->primType, p1->field_14, p1->field_20);
 }
 
 // 0x5f6260
-int Func_5f6260(CD3D9DrawRecord* p0, CD3D9DrawRecord* p1, char a2, RwTexture* a3) {
+void Func_5f6260(RxD3D9ResEntryHeader* p0, RxD3D9InstanceData* p1, char a2, RwTexture* a3) {
     if ((a2 & 132)) {
-        Func_8326c0(a3, 0);
-        Func_830b90(0, 1, 4);
-        Func_830b90(0, 2, 2);
-        Func_830b90(0, 3, 0);
-        Func_830b90(0, 4, 4);
-        Func_830b90(0, 5, 2);
-        Func_830b90(0, 6, 0);
+        RwD3D9SetTexture(a3, 0);
+        RwD3D9SetTextureStageState(0, 1, 4);
+        RwD3D9SetTextureStageState(0, 2, 2);
+        RwD3D9SetTextureStageState(0, 3, 0);
+        RwD3D9SetTextureStageState(0, 4, 4);
+        RwD3D9SetTextureStageState(0, 5, 2);
+        RwD3D9SetTextureStageState(0, 6, 0);
     } else {
-        Func_8326c0(0, 0);
-        Func_830b90(0, 1, 3);
-        Func_830b90(0, 3, 0);
-        Func_830b90(0, 4, 3);
-        Func_830b90(0, 6, 0);
+        RwD3D9SetTexture(0, 0);
+        RwD3D9SetTextureStageState(0, 1, 3);
+        RwD3D9SetTextureStageState(0, 3, 0);
+        RwD3D9SetTextureStageState(0, 4, 3);
+        RwD3D9SetTextureStageState(0, 6, 0);
     }
-    Func_82e840(0);
-    Func_82e800(p1->field_10);
-    if (p0->field_8) {
-        return Func_82eb70(p0->field_c, p1->field_14, 0, p1->field_18, p1->field_1c, p1->field_20);
+    _rwD3D9SetPixelShader(0);
+    _rwD3D9SetVertexShader(p1->vertexShader);
+    if (p0->indexBuffer) {
+        _rwD3D9DrawIndexedPrimitive(p0->primType, p1->field_14, 0, p1->field_18, p1->field_1c, p1->field_20);
+        return;
     }
-    return Func_82ebb0(p0->field_c, p1->field_14, p1->field_20);
+    _rwD3D9DrawPrimitive(p0->primType, p1->field_14, p1->field_20);
 }
 
-char g_lit_944054[12] = {0, 0, -128, 63}; // 0x944054
-char g_lit_944060[4] = {-1, -1, -1, -1}; // 0x944060
+RwSurfaceProperties g_lit_944054 = {1.0f, 0.0f, 0.0f}; // 0x944054
+RwRGBA g_lit_944060 = {0xff, 0xff, 0xff, 0xff}; // 0x944060
 float gMaterial_944010[17] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f}; // 0x944010 a D3DMATERIAL9: diffuse, ambient, specular, emissive, power
 float gAmbient_959d58[3]; // 0x959d58 the ambient light colour
-void Func_830c80(void* material);  // 0x830c80 (RwD3D9SetMaterial)
 // the D3D material for an env/specular mesh from the surface properties (ambient, specular, diffuse)
 // and the colour: plain white diffuse (ambient light scaled) unless flag 0x40 with a colour, then
 // coloured; with flag 8 the colour goes to the emissive term and the ambient render state
 // 0x5f6350
-bool Func_5f6350(float* surf, unsigned char* colour, unsigned flags, float specular, float power) {
+bool Func_5f6350(const RwSurfaceProperties* surf, unsigned char* colour, unsigned flags, float specular, float power) {
     float* mat = gMaterial_944010;
     unsigned bits = flags & 0x48;
     mat[10] = mat[9] = mat[8] = specular;
     mat[16] = power;
     if (!(bits & 0x40) || *(int*)colour == -1) {
-        mat[0] = surf[2];
+        mat[0] = surf->diffuse;
         mat[3] = 1.0f;
         mat[1] = mat[0];
         mat[2] = mat[0];
-        SetRenderState(0x8b, 0xffffffff);
-        SetRenderState(0x93, 0);
+        RwD3D9SetRenderState(0x8b, 0xffffffff);
+        RwD3D9SetRenderState(0x93, 0);
         if (!(bits & 8)) {
-            SetRenderState(0x8d, 0);
-            SetRenderState(0x94, 0);
+            RwD3D9SetRenderState(0x8d, 0);
+            RwD3D9SetRenderState(0x94, 0);
             mat[12] = mat[13] = mat[14] = 0.0f;
         } else {
-            SetRenderState(0x8d, 1);
-            SetRenderState(0x94, 1);
+            RwD3D9SetRenderState(0x8d, 1);
+            RwD3D9SetRenderState(0x94, 1);
         }
-        if (surf[0] == 1.0f) {
+        if (surf->ambient == 1.0f) {
             mat[4] = gAmbient_959d58[0];
             mat[5] = gAmbient_959d58[1];
             mat[6] = gAmbient_959d58[2];
         } else {
-            mat[4] = surf[0] * gAmbient_959d58[0];
-            mat[5] = surf[0] * gAmbient_959d58[1];
-            mat[6] = surf[0] * gAmbient_959d58[2];
+            mat[4] = surf->ambient * gAmbient_959d58[0];
+            mat[5] = surf->ambient * gAmbient_959d58[1];
+            mat[6] = surf->ambient * gAmbient_959d58[2];
         }
     } else {
         double k = 0.003921568859368563;
-        float d = surf[2] * k;
+        float d = surf->diffuse * k;
         mat[0] = d * colour[0];
         mat[1] = colour[1] * d;
         mat[2] = colour[2] * d;
         mat[3] = colour[3] * k;
-        float a = k * surf[0];
+        float a = k * surf->ambient;
         if (!(bits & 8)) {
-            SetRenderState(0x8b, 0xffffffff);
-            SetRenderState(0x8d, 0);
-            SetRenderState(0x93, 0);
-            SetRenderState(0x94, 0);
+            RwD3D9SetRenderState(0x8b, 0xffffffff);
+            RwD3D9SetRenderState(0x8d, 0);
+            RwD3D9SetRenderState(0x93, 0);
+            RwD3D9SetRenderState(0x94, 0);
             mat[4] = a * colour[0] * gAmbient_959d58[0];
             mat[5] = colour[1] * gAmbient_959d58[1] * a;
             mat[6] = colour[2] * gAmbient_959d58[2] * a;
             mat[12] = mat[13] = mat[14] = 0.0f;
         } else {
-            SetRenderState(0x8b, (unsigned)colour[3] << 24 | (unsigned)colour[0] << 16 | (unsigned)colour[1] << 8 | colour[2]);
-            SetRenderState(0x8d, 1);
-            SetRenderState(0x93, 1);
-            SetRenderState(0x94, 0);
+            RwD3D9SetRenderState(0x8b, (unsigned)colour[3] << 24 | (unsigned)colour[0] << 16 | (unsigned)colour[1] << 8 | colour[2]);
+            RwD3D9SetRenderState(0x8d, 1);
+            RwD3D9SetRenderState(0x93, 1);
+            RwD3D9SetRenderState(0x94, 0);
             mat[4] = mat[5] = mat[6] = 0.0f;
             mat[12] = a * colour[0] * gAmbient_959d58[0];
             mat[13] = colour[1] * gAmbient_959d58[1] * a;
             mat[14] = colour[2] * gAmbient_959d58[2] * a;
         }
     }
-    Func_830c80(gMaterial_944010);
+    RwD3D9SetMaterial(gMaterial_944010);
     return true;
 }
 
 // 0x5f6650
-int Func_5f6650() { return Func_830d20(g_lit_944054, g_lit_944060, 32); }
+int Func_5f6650() { return RwD3D9SetSurfaceProperties(&g_lit_944054, &g_lit_944060, 32); }
 
 // the point of triangle (a, b, c) at barycentric (u, v), folded back into the triangle when u + v > 1
 // 0x5f6670
@@ -2167,7 +2122,6 @@ bool SetProcObjFlag(CBaseModelInfo* mi) {
 
 // ---- Procedural plants (PLANTS.DAT, models\grass): the init path 0x5f9030-0x5f9b40. RenderWare
 // calls by address (placeholder names; the comments give the RW API the arguments fit).
-void* Func_780f50_5f9(void* geometry, void* triangle);                                   // 0x780f50 (triangle's material)
 void* GetFirstAtomic(void* clump);                                                       // 0x761690
 void Func_761be0(RpAtomic* atomic, int a1);                                                  // 0x761be0
 void MakeSpaceFor(unsigned size);                                                        // 0x40f2e0: make streaming space
@@ -2684,7 +2638,7 @@ void* Func_5f9080(RpAtomic* atomic) {
     if (numTris > 0) {
         int i = numTris;
         do {
-            RpGeometryTriangleSetMaterial(ng, ntri, (RpMaterial *)(Func_780f50_5f9(g, tri)));
+            RpGeometryTriangleSetMaterial(ng, ntri, RpGeometryTriangleGetMaterial(g, tri));
             tri++;
             ntri++;
         } while (--i != 0);
@@ -3073,7 +3027,7 @@ void Func_5f46b0(RpMaterial* param_1, RwTexture* param_2) {
 }
 
 // 0x5f48a0
-RwStream* Func_5f48a0(RwStream* param_1, unsigned int param_2, RpMaterial* param_3, int param_4) {
+RwStream* Func_5f48a0(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32 param_4, RwInt32) {
     float local_1c[6];
     CustomEnvMapPipeMaterialData* p = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, param_3, param_4);
     CustomEnvMapPipeMaterialData* q;
@@ -3089,7 +3043,7 @@ RwStream* Func_5f48a0(RwStream* param_1, unsigned int param_2, RpMaterial* param
 
 void* CrtMemcpy_854880(void* dst, const void* src, unsigned int n); // 0x854880
 // 0x5f4950
-RwStream* Func_5f4950(RwStream* param_1, unsigned int param_2, RpMaterial* param_3) {
+RwStream* Func_5f4950(RwStream* param_1, RwInt32 param_2, const void* param_3, RwInt32, RwInt32) {
     struct {
         float f;
         unsigned int b[6];
@@ -3243,12 +3197,6 @@ void __fastcall Func_5f1d00(char* self, int, float shininess) {
     ((unsigned char*)self)[4] = (unsigned char)(shininess * 255.0);
 }
 
-void Func_829ee0_4d3(int stride, int size, void* vb, unsigned offset);               // 0x829ee0
-int Func_82f280_5f(D3DVERTEXELEMENT9* elems, void* outDecl);                       // 0x82f280
-int Func_829d40_5f(int stride, int size, IDirect3DVertexBuffer9** outVb, unsigned* outOffset);          // 0x829d40
-void Func_7872c0_5f(unsigned char type, void* dst, void* src, int count, int stride); // 0x7872c0
-void Func_788cd0_5f(unsigned char type, void* dst, void* src, int count, int stride); // 0x788cd0
-int Func_7892d0_5f(void* dst, void* src, int count, int stride);                      // 0x7892d0
 
 // 0x5f1da0
 int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int reinstance) {
@@ -3265,7 +3213,7 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         IDirect3DVertexBuffer9** vbPtr = &resEntryHeader->vertexStream[0].vertexBuffer;
         resEntryHeader->totalNumVertex = numVerts;
         if (*vbPtr != 0) {
-            Func_829ee0_4d3(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, *vbPtr, resEntryHeader->vertexStream[0].offset);
+            RwD3D9DestroyVertexBuffer(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, *vbPtr, resEntryHeader->vertexStream[0].offset);
             *vbPtr = 0;
         }
         unsigned short offset = 0xc;
@@ -3324,10 +3272,10 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         elems[idx].Usage = 0;
         elems[idx].UsageIndex = 0;
 
-        if (!Func_82f280_5f(elems, &resEntryHeader->vertexDeclaration))
+        if (!RwD3D9CreateVertexDeclaration(elems, (void**)&resEntryHeader->vertexDeclaration))
             return 0;
         resEntryHeader->vertexStream[0].managed = 1;
-        if (!Func_829d40_5f(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, vbPtr, &resEntryHeader->vertexStream[0].offset))
+        if (!RwD3D9CreateVertexBuffer(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, (void**)vbPtr, &resEntryHeader->vertexStream[0].offset))
             return 0;
 
         int numMeshes = resEntryHeader->numMeshes;
@@ -3345,7 +3293,7 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         decl->GetDeclaration(elems, &numElems);
     }
 
-    char* lockedData = 0;
+    RwUInt8* lockedData = 0;
     unsigned short lockFlags;
     IDirect3DVertexBuffer9* vb = resEntryHeader->vertexStream[0].vertexBuffer;
     if (reinstance == 0) {
@@ -3362,27 +3310,27 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         if ((lockFlags & 2) != 0) {
             int i = 0;
             while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV3d(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasTexCoords && (lockFlags & 0x10) != 0) {
             int i = 0;
             while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV2d(elems[i].Type, lockedData + elems[i].Offset, (const RwV2d*)geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
             while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV3d(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasPrelit && (lockFlags & 8) != 0) {
             int i = 0;
             while (elems[i].Usage != 10 || elems[i].UsageIndex != 0) i++;
-            char* extraColors = *RWPLUGINOFFSET(char*, geo, gPlugin);
+            RwRGBA* extraColors = *RWPLUGINOFFSET(RwRGBA*, geo, gPlugin);
             int numMeshes = resEntryHeader->numMeshes;
             int stride = resEntryHeader->vertexStream[0].stride;
             RxD3D9InstanceData* mesh = resEntryHeader->instData;
             for (int m = 0; m < numMeshes; m++, mesh++) {
-                mesh->field_c = Func_7892d0_5f(lockedData + elems[i].Offset + mesh->field_4 * stride, extraColors + mesh->field_4 * 4, mesh->field_18, stride);
+                mesh->field_c = _rpD3D9VertexDeclarationInstColor(lockedData + elems[i].Offset + mesh->field_4 * stride, extraColors + mesh->field_4, mesh->field_18, stride);
             }
         }
         vb->Unlock();
@@ -3391,8 +3339,6 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
 }
 
 float g_959d64_5f = 1.0f; // 0x959d64
-int Func_78aa50_5f(RpLight* light); // 0x78aa50 (reads the light's fields at +0x18..+0x20)
-void Func_78adf0_5f(int, int); // 0x78adf0
 
 // 0x5f2190
 void Func_5f2190(RpAtomic* atomic) {
@@ -3401,12 +3347,12 @@ void Func_5f2190(RpAtomic* atomic) {
         gAmbient_959d58[1] = gAmbientLight->field_18[1];
         gAmbient_959d58[2] = gAmbientLight->field_18[2];
         g_959d64_5f = 1.0f;
-        int light = Func_78aa50_5f(gDirLight);
-        Func_78adf0_5f(light, 1);
+        int light = _rwD3D9LightDirectionalEnable(gDirLight);
+        _rwD3D9LightsEnable(light, 1);
         return;
     }
-    Func_78adf0_5f(0, 1);
-    SetRenderState(0x8b, 0);
+    _rwD3D9LightsEnable(0, 1);
+    RwD3D9SetRenderState(0x8b, 0);
 }
 
 __declspec(noinline) CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
@@ -3442,7 +3388,7 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         IDirect3DVertexBuffer9** vbPtr = &resEntryHeader->vertexStream[0].vertexBuffer;
         resEntryHeader->totalNumVertex = numVerts;
         if (*vbPtr != 0) {
-            Func_829ee0_4d3(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, *vbPtr, resEntryHeader->vertexStream[0].offset);
+            RwD3D9DestroyVertexBuffer(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, *vbPtr, resEntryHeader->vertexStream[0].offset);
             *vbPtr = 0;
         }
         resEntryHeader->vertexStream[0].offset = 0;
@@ -3501,10 +3447,10 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         elems[idx].Usage = 0;
         elems[idx].UsageIndex = 0;
 
-        if (!Func_82f280_5f(elems, &resEntryHeader->vertexDeclaration))
+        if (!RwD3D9CreateVertexDeclaration(elems, (void**)&resEntryHeader->vertexDeclaration))
             return 0;
         resEntryHeader->vertexStream[0].managed = 1;
-        if (!Func_829d40_5f(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, vbPtr, &resEntryHeader->vertexStream[0].offset))
+        if (!RwD3D9CreateVertexBuffer(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, (void**)vbPtr, &resEntryHeader->vertexStream[0].offset))
             return 0;
 
         int numMeshes = resEntryHeader->numMeshes;
@@ -3522,7 +3468,7 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         decl->GetDeclaration(elems, &numElems);
     }
 
-    char* lockedData = 0;
+    RwUInt8* lockedData = 0;
     unsigned short lockFlags;
     IDirect3DVertexBuffer9* vb = resEntryHeader->vertexStream[0].vertexBuffer;
     if (reinstance == 0) {
@@ -3539,27 +3485,27 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         if ((lockFlags & 2) != 0) {
             int i = 0;
             while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV3d(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasTexCoords && (lockFlags & 0x10) != 0) {
             int i = 0;
             while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV2d(elems[i].Type, lockedData + elems[i].Offset, (const RwV2d*)geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
             while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV3d(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasPrelit && (lockFlags & 8) != 0) {
             int i = 0;
             while (elems[i].Usage != 10 || elems[i].UsageIndex != 0) i++;
-            char* prelit = (char*)geo->preLitLum;
+            const RwRGBA* prelit = (const RwRGBA*)geo->preLitLum;
             int numMeshes = resEntryHeader->numMeshes;
             int stride = resEntryHeader->vertexStream[0].stride;
             RxD3D9InstanceData* mesh = resEntryHeader->instData;
             for (int m = 0; m < numMeshes; m++, mesh++) {
-                mesh->field_c = Func_7892d0_5f(lockedData + elems[i].Offset + mesh->field_4 * stride, prelit + mesh->field_4 * 4, mesh->field_18, stride);
+                mesh->field_c = _rpD3D9VertexDeclarationInstColor(lockedData + elems[i].Offset + mesh->field_4 * stride, prelit + mesh->field_4, mesh->field_18, stride);
             }
         }
         vb->Unlock();
@@ -3576,67 +3522,67 @@ float g_c8fc0c_5f; // 0xc8fc0c
 void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags) {
     int lighting = 0;
     Func_78b580(object, type);
-    GetRenderState_830b70(0x89, &lighting);
+    RwD3D9GetRenderState(0x89, &lighting);
     bool plain;
     if (!lighting && !(flags & 8)) {
         plain = true;
-        Func_8326c0(0, 0);
-        SetRenderState(0x3c, 0xff000000);
-        Func_830b90(0, 1, 3);
-        Func_830b90(0, 3, 3);
-        Func_830b90(0, 4, 3);
-        Func_830b90(0, 6, 3);
+        RwD3D9SetTexture(0, 0);
+        RwD3D9SetRenderState(0x3c, 0xff000000);
+        RwD3D9SetTextureStageState(0, 1, 3);
+        RwD3D9SetTextureStageState(0, 3, 3);
+        RwD3D9SetTextureStageState(0, 4, 3);
+        RwD3D9SetTextureStageState(0, 6, 3);
     } else {
         plain = false;
     }
     RxD3D9ResEntryHeader* header = &repEntry->header;
     RxD3D9InstanceData* mesh = header->instData;
     if (header->indexBuffer)
-        Func_82ea10(header->indexBuffer);
-    Func_82e8e0(header->vertexStream, header->useOffsets);
-    Func_82e7c0(header->vertexDeclaration);
+        _rwD3D9SetIndices(header->indexBuffer);
+    _rwD3D9SetStreams(header->vertexStream, header->useOffsets);
+    _rwD3D9SetVertexDeclaration(header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
         CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
-        unsigned char mflags = *(unsigned char*)&mat->surfaceProps[1]; // sic: the specular slot holds the pipeline's flag word
-        Func_830b90(1, 1, 1);
-        Func_830b90(2, 1, 1);
+        unsigned char mflags = *(unsigned char*)&mat->surfaceProps.specular; // sic: the specular slot holds the pipeline's flag word
+        RwD3D9SetTextureStageState(1, 1, 1);
+        RwD3D9SetTextureStageState(2, 1, 1);
         if (mflags & 1) {
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(2, (void*)1);
             g_c8fbd0_5f = (float)(env->scaleX * 0.125);
             g_c8fbe4_5f = (float)(env->scaleY * 0.125);
             g_c8fc0c_5f = 1.0f;
             g_c8fbf8_5f = 1.0f;
-            Func_8326c0(env->Texture, 1);
+            RwD3D9SetTexture(env->Texture, 1);
             int f = (int)((float)(env->shininess * 0.003921568859368563) * 254.0);
             if (f > 0xff)
                 f = 0xff;
             unsigned c = (unsigned char)f;
-            SetRenderState(0x3c, ((c | 0xffffff00) << 8 | c) << 8 | c);
-            Func_830b90(1, 1, 0x19);
-            Func_830b90(1, 0x1a, 1);
-            Func_830b90(1, 2, 2);
-            Func_830b90(1, 3, 3);
-            Func_830b90(1, 4, 3);
-            Func_830b90(1, 5, 2);
-            Func_830b90(1, 6, 1);
-            Func_830b90(1, 0xb, 0x10001);
-            Func_830b90(1, 0x18, 0);
-            Func_830b90(2, 1, 1);
+            RwD3D9SetRenderState(0x3c, ((c | 0xffffff00) << 8 | c) << 8 | c);
+            RwD3D9SetTextureStageState(1, 1, 0x19);
+            RwD3D9SetTextureStageState(1, 0x1a, 1);
+            RwD3D9SetTextureStageState(1, 2, 2);
+            RwD3D9SetTextureStageState(1, 3, 3);
+            RwD3D9SetTextureStageState(1, 4, 3);
+            RwD3D9SetTextureStageState(1, 5, 2);
+            RwD3D9SetTextureStageState(1, 6, 1);
+            RwD3D9SetTextureStageState(1, 0xb, 0x10001);
+            RwD3D9SetTextureStageState(1, 0x18, 0);
+            RwD3D9SetTextureStageState(2, 1, 1);
         }
         SetAlpha(mesh->field_c == 0 && mesh->material->color.alpha == 0xff ? 0 : 1);
         if (plain)
-            Func_5f6200((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh);
+            Func_5f6200(header, mesh);
         else {
             if (lighting)
-                Func_830d20(mesh->material->surfaceProps, &mesh->material->color, flags);
-            Func_5f6260((CD3D9DrawRecord*)header, (CD3D9DrawRecord*)mesh, (char)flags, mesh->material->texture);
+                RwD3D9SetSurfaceProperties(&mesh->material->surfaceProps, &mesh->material->color, flags);
+            Func_5f6260(header, mesh, (char)flags, mesh->material->texture);
         }
     }
-    Func_830b90(1, 1, 1);
-    Func_830b90(1, 4, 1);
-    Func_830b90(1, 0xb, 1);
-    Func_830b90(1, 0x18, 0);
+    RwD3D9SetTextureStageState(1, 1, 1);
+    RwD3D9SetTextureStageState(1, 4, 1);
+    RwD3D9SetTextureStageState(1, 0xb, 1);
+    RwD3D9SetTextureStageState(1, 0x18, 0);
 }
 
 __declspec(noinline) CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
@@ -3671,7 +3617,7 @@ int Func_5f3bf0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         int numVerts = geo->numVertices;
         resEntryHeader->totalNumVertex = numVerts;
         if (resEntryHeader->vertexStream[0].vertexBuffer != 0) {
-            Func_829ee0_4d3(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, resEntryHeader->vertexStream[0].vertexBuffer, resEntryHeader->vertexStream[0].offset);
+            RwD3D9DestroyVertexBuffer(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, resEntryHeader->vertexStream[0].vertexBuffer, resEntryHeader->vertexStream[0].offset);
             resEntryHeader->vertexStream[0].vertexBuffer = 0;
         }
         unsigned* vbOffsetPtr = &resEntryHeader->vertexStream[0].offset;
@@ -3729,10 +3675,10 @@ int Func_5f3bf0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         elems[idx].Usage = 0;
         elems[idx].UsageIndex = 0;
 
-        if (!Func_82f280_5f(elems, &resEntryHeader->vertexDeclaration))
+        if (!RwD3D9CreateVertexDeclaration(elems, (void**)&resEntryHeader->vertexDeclaration))
             return 0;
         resEntryHeader->vertexStream[0].managed = 1;
-        if (!Func_829d40_5f(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, &resEntryHeader->vertexStream[0].vertexBuffer, vbOffsetPtr))
+        if (!RwD3D9CreateVertexBuffer(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, (void**)&resEntryHeader->vertexStream[0].vertexBuffer, vbOffsetPtr))
             return 0;
 
         int numMeshes = resEntryHeader->numMeshes;
@@ -3751,7 +3697,7 @@ int Func_5f3bf0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
     }
 
     IDirect3DVertexBuffer9* vb = resEntryHeader->vertexStream[0].vertexBuffer;
-    char* lockedData = 0;
+    RwUInt8* lockedData = 0;
     unsigned short lockFlags;
     if (reinstance == 0) {
         lockFlags = 0xfff;
@@ -3767,22 +3713,22 @@ int Func_5f3bf0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         if ((lockFlags & 2) != 0) {
             int i = 0;
             while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV3d(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasTexCoords1 && (lockFlags & 0x10) != 0) {
             int i = 0;
             while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV2d(elems[i].Type, lockedData + elems[i].Offset, (const RwV2d*)geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasTexCoords2 && (lockFlags & 0x20) != 0) {
             int i = 0;
             while (elems[i].Usage != 5 || elems[i].UsageIndex != 1) i++;
-            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, geo->texCoords[1], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV2d(elems[i].Type, lockedData + elems[i].Offset, (const RwV2d*)geo->texCoords[1], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
             while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
+            _rpD3D9VertexDeclarationInstV3d(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         vb->Unlock();
     }
@@ -3842,7 +3788,7 @@ void Func_5f5ca0() {
     g_c8fc90_5f = 0;
 
     if (gPipeVehicle_c8fc84 != 0) {
-        Func_83a070(gPipeVehicle_c8fc84);
+        _rxPipelineDestroy(gPipeVehicle_c8fc84);
         gPipeVehicle_c8fc84 = 0;
     }
 }

@@ -64,6 +64,7 @@
 #include "Wanted.h"
 #include "MenuPanel.h"
 #include "unit_753ae0.h"
+#include "rw_api.h"
 int gSaveSlotState[8]; // 0xca3c54
 char gBigMsg0_c35e68[128]; // 0xc35e68
 char gBigMsg3_c35fe8[128]; // 0xc35fe8
@@ -487,10 +488,6 @@ DWORD Func_637260();                                   // 0x637260: time in ms
 bool gLoadingInited; // 0xc36428
 float gLoadingLastTime; // 0xc3644c seconds
 
-// RenderWare calls (library code): 0x8229a0 camera begin update, 0x822990 end update,
-// engine table +0x20 render state set (shapes from memory, unverified).
-int RwCameraBeginUpdate(RwCamera* cam);  // 0x8229a0
-void* RwCameraEndUpdate(RwCamera* cam);  // 0x822990
 void Func_7615a0();                      // 0x7615a0: default render states
 __declspec(noinline) void Func_59c870(); // 0x59c870: draws the loading screen
 void Func_59cc50();                      // 0x59cc50: loading bar
@@ -1149,7 +1146,6 @@ extern CAudioEngine AudioEngine; // 0x93c998
 
 void Func_57a900(); // 0x57a900: pause the timer
 // state on opening the menu: selection reset, map view kept on screen, start page 0x2a
-void SetMultisampleLevel_82d2e0(int i); // 0x82d2e0 (not RwRasterDestroy: it compares the level with the current one 0x959d70 and resets the D3D device)
 
 // 0x588190
 void CMenuMgr::Func_588190() {
@@ -1158,7 +1154,7 @@ void CMenuMgr::Func_588190() {
     this->m_nCurrentScreenItem = 0;
     this->m_SelectedSlot = 0;
     if (this->field_1ada) {
-        SetMultisampleLevel_82d2e0(this->field_c4);
+        RwD3D9ChangeMultiSamplingLevels(this->field_c4);
         Func_779cc0(this->field_d0);
         this->field_1ada = 0;
     }
@@ -1877,7 +1873,6 @@ char* GxtToAnsi(const char* s, unsigned char skip);           // 0x6cd190
 char* SaveSlotName(int slot);                                 // 0x5ec940
 char* SaveSlotDate_636ae0(int slot);                          // 0x636ae0
 char** GetVideoModeNames();                                   // 0x779b40
-int NumVideoModes();                                          // 0x827500
 void* MemCalloc(unsigned n, unsigned size, int hint);         // 0x7786b0
 void RwFree(void* p);                                         // 0x778680
 // static initializer of the HUD colours (red, green, dark blue, light blue, light grey, black, gold,
@@ -2123,7 +2118,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             case 0x38: {
                 char** modes = GetVideoModeNames();
                 int mode = this->field_d4;
-                if (!modes || mode < 0 || mode >= NumVideoModes() || !modes[mode])
+                if (!modes || mode < 0 || mode >= RwEngineGetNumVideoModes() || !modes[mode])
                     break;
                 GxtStrcpy(modes[mode], buf);
                 int k = 0;
@@ -2655,7 +2650,6 @@ void CMenuMgr::Func_590350() {
 }
 
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
-int Func_8274a0();                                 // 0x8274a0
 extern const int gSettingsVersion_8b0308 = 7;      // 0x8b0308
 
 // Writes the current video selections; the loader reads them into the pending fields.
@@ -2705,7 +2699,7 @@ void CMenuMgr::Func_590490() {
         FileWrite(f, &field_ad[5], 1);
         FileWrite(f, &m_bMapLegend, 1);
         FileWrite(f, &field_a8, 4);
-        int subsystem = Func_8274a0();
+        int subsystem = RwEngineGetCurrentSubSystem();
         FileWrite(f, &subsystem, 4);
         FileWrite(f, &marker3, 1);
         FileClose(f);
@@ -3022,8 +3016,6 @@ static bool IsSliderAction_593ec0(unsigned char a) {
 int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
 // joystick button pressed
 extern char gPadValid;                   // 0xbfd70c
-void SetMipmapping(int on);             // 0x827d70 (RenderWare video, see 0x2b)
-unsigned MaxMultisampleLevel_82cd30();  // 0x82cd30
 void Func_743af0();                     // 0x743af0: apply the video mode
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 // 0x590b70
@@ -3077,19 +3069,19 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             if (!this->field_e5)
                 return true;
             this->field_c0 = !this->field_c0;
-            SetMipmapping(this->field_c0);
+            RwTextureSetMipmapping(this->field_c0);
             Func_590490();
             return true;
         case 0x2c:
             if (!enter) {
                 if (lr < 1) {
                     if (--this->field_c8 < 1)
-                        this->field_c8 = MaxMultisampleLevel_82cd30() > 4 ? 4 : MaxMultisampleLevel_82cd30();
-                } else if (++this->field_c8 > 4 || MaxMultisampleLevel_82cd30() < (unsigned)this->field_c8)
+                        this->field_c8 = RwD3D9EngineGetMaxMultiSamplingLevels() > 4 ? 4 : RwD3D9EngineGetMaxMultiSamplingLevels();
+                } else if (++this->field_c8 > 4 || RwD3D9EngineGetMaxMultiSamplingLevels() < (unsigned)this->field_c8)
                     this->field_c8 = 1;
             } else if (this->field_c8 != this->field_c4) {
                 this->field_c4 = this->field_c8;
-                SetMultisampleLevel_82d2e0(this->field_c8);
+                RwD3D9ChangeMultiSamplingLevels(this->field_c8);
                 Func_779cc0(this->field_d0);
                 Func_590490();
             }
@@ -3126,7 +3118,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             return true;
         case 0x38:
             if (!enter) {
-                int count = NumVideoModes();
+                int count = RwEngineGetNumVideoModes();
                 if (count <= 0)
                     return true;
                 char** modes = GetVideoModeNames();
@@ -3159,7 +3151,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             unsigned char target = gMenuPages[this->m_nCurrentScreen].rows[2].field_a;
             Func_587770(target);
             if (target == 0x1b) {
-                SetMultisampleLevel_82d2e0(this->field_c4);
+                RwD3D9ChangeMultiSamplingLevels(this->field_c4);
                 Func_779cc0(this->field_d0);
             } else if (target == 0x24)
                 gControls.Func_541470();

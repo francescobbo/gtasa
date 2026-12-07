@@ -87,7 +87,6 @@ void Func_742fd0();                                     // 0x742fd0
 void Func_740610();                                     // 0x740610
 __declspec(noinline) void Func_7421d0(unsigned char a); // 0x7421d0
 RwRaster* g_cdb208; // 0xcdb208
-void RasterDestroy(int);                                // 0x82f870
 
 // Unit 0x73eab0-0x74c880 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): shadows and more.
 int FindTxdSlot(const char* name);                       // 0x765ea0
@@ -183,7 +182,6 @@ extern float g_cdb174;      // 0xcdb174
 extern RwRaster* g_cdb208;  // 0xcdb208
 #define RD(p, o) (*(int*)((char*)(p) + (o)))
 #define RF(p, o) (*(float*)((char*)(p) + (o)))
-void RasterDestroy(void* r);                                   // 0x82f870 (RenderWare): raster destroy
 void Func_742fd0();                                            // 0x742fd0 (below)
 void Func_740610();                                            // 0x740610 (above)
 
@@ -288,9 +286,9 @@ void Func_740190(float u0, float v0, float u1, float v1, float u2, float v2, flo
 
 // 0x740260
 void Func_740260() {
-    RasterDestroy(g_cdb1e0);
+    RwRasterDestroy(g_cdb1e0);
     if (g_cdb208) {
-        RasterDestroy(g_cdb208);
+        RwRasterDestroy(g_cdb208);
         g_cdb208 = 0;
     }
 }
@@ -1797,14 +1795,14 @@ void Func_7437b0() {
     int w = (int)IntPow(2.0f, (int)((float)log((double)gRwCamera->frameBuffer->width) / lw2) + 1);
     int h = (int)IntPow(2.0f, (int)((float)log((double)gRwCamera->frameBuffer->height) / lw2) + 1);
     if (g_cdb208 && (w != g_cdb208->width || h != g_cdb208->height)) {
-        RasterDestroy(g_cdb208);
+        RwRasterDestroy(g_cdb208);
         g_cdb208 = 0;
     }
     if (!g_cdb208) {
         g_cdb208 = RwRasterCreate(w, h, gRwCamera->frameBuffer->depth, 5);
         if (!g_cdb208) {
             printf("Error subrastering\n");
-            RasterDestroy(g_cdb208); // sic: NULL
+            RwRasterDestroy(g_cdb208); // sic: NULL
             g_cdb208 = 0;
         }
     }
@@ -1877,7 +1875,6 @@ void Func_743ac0() {
 // shadows that own two of them; layouts from the code below, names are placeholders.
 int gShadowGradientFrom_94d360 = 128; // 0x94d360
 int gShadowGradientTo_94d364 = 64; // 0x94d364
-int DestroyCamera(void* camera);                  // 0x822cc0
 // camera (its frame first), raster and texture released
 // 0x744ae0
 void CShadowCamera::Destroy() {
@@ -1885,20 +1882,20 @@ void CShadowCamera::Destroy() {
         return;
     RwFrame* frame = camera->object.object.parent;
     if (frame) {
-        RwObjectSetFrame(camera, 0);
+        _rwObjectHasFrameSetFrame(camera, 0);
         RwFrameDestroy(frame);
     }
     RwRaster* r = camera->frameBuffer;
     if (r) {
         camera->frameBuffer = 0;
-        RasterDestroy(r);
+        RwRasterDestroy(r);
     }
     if (texture) {
         RwTextureSetRaster(texture, 0);
         RwTextureDestroy(texture);
         texture = 0;
     }
-    DestroyCamera(camera);
+    RwCameraDestroy(camera);
     camera = 0;
 }
 
@@ -1908,7 +1905,7 @@ void CShadowCamera::ReInitRaster() {
     RwRaster* r = camera->frameBuffer;
     int size = r->width;
     camera->frameBuffer = 0;
-    RasterDestroy(r);
+    RwRasterDestroy(r);
     r = RwRasterCreate(size, size, 0, 5);
     camera->frameBuffer = r;
     RwTextureSetRaster(texture, r);
@@ -1926,17 +1923,16 @@ void* CShadowCamera::SetSize(float size) {
     return camera;
 }
 
-RpAtomic* AtomicDefaultRenderCB(RpAtomic* atomic); // 0x77d9b0
 // renders the atomic with the default callback, keeping its own
 // 0x744d00
 RpAtomic* Func_744d00(RpAtomic* atomic, void* data) {
     RpAtomic* at = atomic;
     RpAtomicCallBackRender cb = at->renderCallBack;
-    at->renderCallBack = AtomicDefaultRenderCB;
-    AtomicDefaultRenderCB(atomic);
+    at->renderCallBack = AtomicDefaultRenderCallBack;
+    AtomicDefaultRenderCallBack(atomic);
     at->renderCallBack = cb;
     if (!cb)
-        at->renderCallBack = AtomicDefaultRenderCB;
+        at->renderCallBack = AtomicDefaultRenderCallBack;
     return atomic;
 }
 
@@ -2053,14 +2049,13 @@ void* CShadowCamera::SetFrameFrom(RwObject* obj) {
     return camera;
 }
 
-int DestroyLight(void* light); // 0x7868c0
 // a parallel-projection camera with a framed 2^n x 2^n raster and a texture on it; 0 (destroyed) on failure
 // 0x7451d0
 RwCamera* CShadowCamera::Create(int log2Size) {
     int size = 1 << log2Size;
     camera = RwCameraCreate();
     if (camera) {
-        RwObjectSetFrame(camera, RwFrameCreate());
+        _rwObjectHasFrameSetFrame(camera, RwFrameCreate());
         if (camera->object.object.parent) {
             RwRaster* raster = RwRasterCreate(size, size, 0, 5);
             if (raster) {
@@ -2109,11 +2104,11 @@ RwCamera* CShadowCamera::RenderAtomic(RpAtomic* atomic) {
         unsigned flags = geometry->flags;
         geometry->flags = flags & 0xffffff03;
         RpAtomicCallBackRender cb = at->renderCallBack;
-        at->renderCallBack = AtomicDefaultRenderCB;
-        AtomicDefaultRenderCB(atomic);
+        at->renderCallBack = AtomicDefaultRenderCallBack;
+        AtomicDefaultRenderCallBack(atomic);
         at->renderCallBack = cb;
         if (!cb)
-            at->renderCallBack = AtomicDefaultRenderCB;
+            at->renderCallBack = AtomicDefaultRenderCallBack;
         geometry->flags = flags;
         DrawOutline();
         RwCameraEndUpdate(camera);
@@ -2173,7 +2168,6 @@ void* CShadowCamera::MakeGradientRaster() {
 }
 
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float uv); // below
-void* Func_837270(void* img);                                                          // 0x837270 (RenderWare image)
 // the raster round-tripped through a 32-bit image after drawing the outline
 // 0x745540
 void CShadowCamera::Func_745540() {
@@ -2182,15 +2176,15 @@ void CShadowCamera::Func_745540() {
         return;
     int w = r->width;
     int h = r->height;
-    void* img = RwImageCreate(w, h, 0x20);
+    RwImage* img = RwImageCreate(w, h, 0x20);
     if (!img)
         return;
-    RwImageAllocatePixels((RwImage *)img);
+    RwImageAllocatePixels(img);
     DrawOutline();
-    RwImageSetFromRaster((RwImage *)img, r);
-    Func_837270(img);
-    RwRasterSetFromImage(r, (RwImage *)img);
-    RwImageDestroy((RwImage *)img);
+    RwImageSetFromRaster(img, r);
+    RwImageMakeMask(img);
+    RwRasterSetFromImage(r, img);
+    RwImageDestroy(img);
 }
 
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o); // 0x7450d0
@@ -2308,9 +2302,9 @@ void CRealTimeShadow::Destroy() {
     m_nRwObjectType = -1;
     if (light) {
         RwFrame* frame = ((RwObject*)light)->parent;
-        RwObjectSetFrame(light, 0);
+        _rwObjectHasFrameSetFrame(light, 0);
         RwFrameDestroy(frame);
-        DestroyLight(light);
+        RpLightDestroy(light);
         light = 0;
     }
 }
@@ -2474,7 +2468,7 @@ bool CRealTimeShadow::Create(bool blur_, int blurPasses_, bool extraBlur_) {
     col[0] = col[1] = col[2] = 0.8f;
     col[3] = 0.0f;
     RpLightSetColor(light, (const RwRGBAReal *)col);
-    RwObjectSetFrame(light, RwFrameCreate());
+    _rwObjectHasFrameSetFrame(light, RwFrameCreate());
     if (cam.Create(7)) {
         blurPasses = blurPasses_;
         blur = blur_;
@@ -2505,7 +2499,7 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical* e) {
     if (m_nRwObjectType == 1) {
         RpAtomic* atomic = (RpAtomic*)obj;
         if (atomic->flags & 2)
-            RpAtomicResyncSphere((RpAtomic *)obj);
+            _rpAtomicResyncInterpolatedSphere((RpAtomic *)obj);
         centre = atomic->boundingSphereCentre;
         radius = atomic->radius;
         worldRadius = radius;

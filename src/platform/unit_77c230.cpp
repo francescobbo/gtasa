@@ -26,6 +26,7 @@
 #include "MouseState.h"
 #include "MenuMgr.h"
 #include "JoyStruct.h"
+#include "rw_api.h"
 CJoySticks AllValidWinJoys; // 0xd1dc90
 int gField_94db14 = 1; // 0x94db14
 int gField_94db20 = 1; // 0x94db20
@@ -62,8 +63,6 @@ FILE* FileOpen(const char* name, const char* mode);               // 0x5488a0, j
 void FileClose(FILE* f);                                          // 0x548970, jmp to CRT 0x856b31 (fclose-like)
 void SetWorkDir(const char* s);                                   // 0x548760
 void Func_6372f0(CVector2D* v);                             // 0x6372f0, jmp 0x7793e0
-IDirect3DDevice9* Func_82e5a0();                                  // 0x82e5a0; slot 7 + 0x130-byte arg + D3DCAPS2 bits = GetDeviceCaps
-D3DCAPS9* Func_82f570();                                          // 0x82f570 the RenderWare device caps (D3DCAPS9 at 0xd283c0, as unit_5f1820.cpp reads it)
 void Func_77b5d0(int nShow, const char* movie);                   // 0x77b5d0, plays a movie (strings)
 void ReleaseMovieObjects();                                       // 0x77a8c0
 void Func_552d70();                                               // 0x552d70
@@ -194,7 +193,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             break;
         case WM_ACTIVATEAPP:
             if (gField_d1dc29) {
-                IDirect3DDevice9* dev = Func_82e5a0();
+                IDirect3DDevice9* dev = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
                 if (!wParam) {
                     if (dev)
                         dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp_d19028);
@@ -548,10 +547,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         gField_d1dc88 = -1000.0f;
         gField_d1dc8c = 1000.0f;
         D3DCAPS9 caps;
-        IDirect3DDevice9* dev = Func_82e5a0();
+        IDirect3DDevice9* dev = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
         int n = 0;
         dev->GetDeviceCaps(&caps);
-        D3DCAPS9* p = Func_82f570();
+        D3DCAPS9* p = (D3DCAPS9*)RwD3D9GetCaps(); // the game edits RenderWare's copy of the caps (the SDK returns const void*)
         if (p->NumberOfAdaptersInGroup & 0x80)
             p->NumberOfAdaptersInGroup &= ~0x80;
         if (caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA)
@@ -604,7 +603,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                             g_ca3dbc = 1;
                         Func_5dd290();
                         gField_d19020 = 6;
-                        gField_d1400c = (Func_82f570()->RasterCaps >> 17) & 1; // D3DPRASTERCAPS_ANISOTROPY
+                        gField_d1400c = (((const D3DCAPS9*)RwD3D9GetCaps())->RasterCaps >> 17) & 1; // D3DPRASTERCAPS_ANISOTROPY
                         break;
                     case 6:
                         g_c3396b = 1;

@@ -21,33 +21,31 @@
 #include "StreamingInfo_407.h"
 #include "DataGlobalsC.h"
 #include "AEAudioPlatform.h"
+#include "rw_api.h"
 
 // Unit 0x419b40-0x41b0e0 (split from unit_40418d.cpp; start: medium objmap boundary): collision RW plugin,
 // col model data, col model pool.
-typedef void* (*PluginCB)(void* obj, int offset, int size);
-int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
-int Func_780660(unsigned id, void* read, void* write, void* getSize);                // 0x780660 (RenderWare)
-void* ColPluginCopy(void*, int, int);                                                  // 0x419b60
-void* ColPluginDestructCB(void*, int, int);                                                  // 0x419b50
-void Func_419cf0();                                                                  // 0x419cf0
+void* ColPluginDestructCB(void* obj, RwInt32, RwInt32);                              // 0x419b60
+void* ColPluginCopy(void* dst, const void* src, RwInt32, RwInt32);                   // 0x419b50
+RwInt32 Func_419cf0(const void* obj, RwInt32 offset, RwInt32 size);                  // 0x419cf0 (the stream size callback)
 int gPlugin_9e0544; // 0x9e0544
 void ColDataFreePlanes_414ab0(CColData* d);                                          // (unit_40ff50.cpp)
 
-// collision plugin: constructor / destructor / copy do nothing
+// collision plugin: constructor / destructor / copy do nothing (0x419d00 registers 0x419b60 as the destructor and
+// 0x419b50 as the copy: the RpClumpRegisterPlugin argument order)
 // 0x419b40
-void* ColPluginConstructCB_419b40(void* obj, int, int) { return obj; }
+void* ColPluginConstructCB_419b40(void* obj, RwInt32, RwInt32) { return obj; }
 // 0x419b50
-void* ColPluginDestructCB(void* obj, int, int) { return obj; }
+void* ColPluginCopy(void* dst, const void* src, RwInt32, RwInt32) { return dst; }
 // 0x419b60
-void* ColPluginCopy(void* obj, int, int) { return obj; }
+void* ColPluginDestructCB(void* obj, RwInt32, RwInt32) { return obj; }
 
 CBaseModelInfo* gColPluginModelInfo_419; // 0x9e0548
 void Func_7786f0();                                                                  // 0x7786f0
 void Func_778700();                                                                  // 0x778700
-int RwStreamRead(void* s, void* buf, int len);                                       // 0x8211e0
 // collision chunk in a model file (COLL / COL2 / COL3 / COL4), given to the model info being read
 // 0x419b70
-void* ReadColPlugin(void* s, int len) {
+RwStream* ReadColPlugin(RwStream* s, RwInt32 len, void*, RwInt32, RwInt32) {
     Func_7786f0();
     CColFileHeader* buf = (CColFileHeader*)gColPluginBuf.bytes;
     RwStreamRead(s, buf, len);
@@ -70,12 +68,12 @@ void* ReadColPlugin(void* s, int len) {
 
 // Rockstar RenderWare plugin 0x253f2fa (no data) with stream callbacks.
 // 0x419ce0
-void* ColPluginStreamWriteCB(void* obj, int, int) { return obj; }
+RwStream* ColPluginStreamWriteCB(RwStream* stream, RwInt32, const void*, RwInt32, RwInt32) { return stream; }
 
 // 0x419d00
 bool Func_419d00() {
-    gPlugin_9e0544 = Func_7805c0(0, 0x253f2fa, ColPluginConstructCB_419b40,ColPluginCopy, ColPluginDestructCB);
-    Func_780660(0x253f2fa, ReadColPlugin, ColPluginStreamWriteCB, Func_419cf0);
+    gPlugin_9e0544 = RpClumpRegisterPlugin(0, 0x253f2fa, ColPluginConstructCB_419b40, ColPluginDestructCB, ColPluginCopy);
+    RpClumpRegisterPluginStream(0x253f2fa, ReadColPlugin, ColPluginStreamWriteCB, Func_419cf0);
     return true;
 }
 

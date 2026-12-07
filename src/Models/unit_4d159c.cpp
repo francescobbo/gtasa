@@ -9,7 +9,6 @@
 RwTexture* g_bc5dc8; // 0xbc5dc8
 RwTexture* g_bc5dcc; // 0xbc5dcc
 RwTextureCallBackFind g_bc5ddc; // 0xbc5ddc the texture find callback before UseVehicleTextures
-void Func_827d10(RwTextureCallBackFind cb); // 0x827d10 (RenderWare: sets the texture find callback)
 
 // 0x4d1690
 void Func_4d1690() {
@@ -69,12 +68,12 @@ RwTexture* FindVehicleTexture_4d1740(const char* name) {
 // 0x4d17d0
 void UseVehicleTextures() {
     g_bc5ddc = RwTextureGetFindCallBack();
-    Func_827d10(FindVehicleTexture_4d1740);
+    RwTextureSetFindCallBack(FindVehicleTexture_4d1740);
 }
 
 // 0x4d17f0
 void StopVehicleTextures() {
-    Func_827d10(g_bc5ddc);
+    RwTextureSetFindCallBack(g_bc5ddc);
     g_bc5ddc = 0;
 }
 

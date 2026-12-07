@@ -21,7 +21,7 @@ struct RxD3D9InstanceData {
     int field_4;  // first vertex of the mesh (scaled by the stride to find its bytes)
     RpMaterial* material; // +0x8 (RW SDK name: the mesh's material; 0x5f2200 reads its texture, colour and surface properties)
     int field_c;  // the prelit colours copy's result (0x5f1da0 and the other two callbacks)
-    int field_10;
+    void* vertexShader; // +0x10 (RW SDK name; 0x5f6200 passes it to _rwD3D9SetVertexShader)
     int field_14; // base vertex: the stream offset in vertices plus field_4
     int field_18; // vertex count
     int field_1c;

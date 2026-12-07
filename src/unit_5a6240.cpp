@@ -471,13 +471,13 @@ unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int 
     if (n > 0x0f) return 0;
     const tEffectInterior* info = this->m_box;
     float k = (float)0.5;
-    float pos[3];
+    CVector pos;
     float dirv[3] = {0.0f, 0.0f, 0.0f};
-    pos[0] = x + (float)(-(int)info->m_width) * k + k;
-    pos[1] = (float)(-(int)info->m_depth) * k + y + k;
-    pos[2] = k * (float)(-(int)info->m_height);
-    RwV3dTransformPoints(pos, pos, 1, &m_matrix);
-    pos[2] = pos[2] + (float)0.800000011920929;
+    pos.x = x + (float)(-(int)info->m_width) * k + k;
+    pos.y = (float)(-(int)info->m_depth) * k + y + k;
+    pos.z = k * (float)(-(int)info->m_height);
+    RwV3dTransformPoints(&pos, &pos, 1, &m_matrix);
+    pos.z = pos.z + (float)0.800000011920929;
     if (dir != -1) {
         if (dir == 3) dirv[0] = -1.0f;
         else if (dir == 1) dirv[0] = 1.0f;
@@ -487,9 +487,9 @@ unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int 
     }
     InteriorInfo_t* e = &m_aInteriorInfos[n];
     e->type = c;
-    e->pos.x = pos[0];
-    e->pos.y = pos[1];
-    e->pos.z = pos[2];
+    e->pos.x = pos.x;
+    e->pos.y = pos.y;
+    e->pos.z = pos.z;
     e->inUse = 0;
     e->dir.x = dirv[0];
     e->dir.y = dirv[1];

@@ -6,6 +6,7 @@ struct tRestoreEntry {
     void* m_pAddress; // +0x0
     union {
         unsigned m_nValue; // +0x4 the word's old value when it was a colour
+        float m_fValue;    // +0x4 ... or a surface property (0x4d2550 saves the ambient one)
         void* m_pValue;    // +0x4 ... or a texture pointer (the table keeps one 32-bit word; 0x4d2780 writes it back whole)
     };
 };
