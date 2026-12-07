@@ -38,14 +38,6 @@ RwCamera* RwCameraSetNearClipPlane(void* a0, float a1) { return RwCameraSetNearC
 RwBool RwIm3DRenderIndexedPrimitive(int a0, void* a1, int a2) { return RwIm3DRenderIndexedPrimitive((RwPrimitiveType)a0, (RwImVertexIndex*)a1, (RwInt32)a2); }
 RwMatrix* RpHAnimHierarchyGetMatrixArray(void* a0) { return RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy*)a0); }
 
-// MemoryMgr.cpp defines RwMalloc / RwMallocAlign (game code, 0x778660 / 0x778710) with int parameters
-void* RwMalloc(size_t size, int hint);                 // 0x778660
-void* RwMallocAlign(int size, int align, int hint);    // 0x778710
-void* RwMalloc(size_t size, RwUInt32 hint) { return RwMalloc(size, (int)hint); }
-void* RwMalloc(int size, int hint) { return RwMalloc((size_t)size, hint); }
-void* RwMalloc(unsigned int size, int hint) { return RwMalloc((size_t)size, hint); }
-void* RwMallocAlign(RwUInt32 size, RwUInt32 align, RwUInt32 hint) { return RwMallocAlign((int)size, (int)align, (int)hint); }
-
 // include/ControllerCameraDrafts.h declares these two without parameters (`(...)`). On arm64 a variadic call passes
 // every argument on the stack, 8 bytes each, and C++17 has no va_start without a named parameter: each one is a
 // trampoline that loads the SDK's parameters from the stack into x0-x3 and branches to the SDK function.
