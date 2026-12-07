@@ -13,7 +13,8 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET 13.0)
 
 get_filename_component(GTA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 file(GLOB_RECURSE GTA_GAME_SOURCES CONFIGURE_DEPENDS "${GTA_ROOT}/src/*.cpp")
-list(APPEND GTA_GAME_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/rw/layout_check.cpp")  # RW value types vs librw
+file(GLOB GTA_PORT_RW_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/rw/*.cpp")  # RW on librw
+list(APPEND GTA_GAME_SOURCES ${GTA_PORT_RW_SOURCES})
 
 # The sources are MSVC's C++ dialect (they must compile byte-identically with MSVC 2010). -fms-compatibility
 # accepts it (e.g. goto past initialised locals); it also defines _MSC_VER, which the macOS SDK must not see.
