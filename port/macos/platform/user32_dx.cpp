@@ -1,7 +1,7 @@
 // user32, DirectX (D3D9, DirectDraw, DirectSound, DirectInput) and XInput on macOS.
 // Phase 5 puts the window, input and sound on SDL3 / OpenAL and phase 4 the renderer on librw; until then those
 // calls stop with PORT_UNIMPLEMENTED. Implemented now: what has a plain answer on a Mac (message boxes through
-// SDL3, no other game instance, a US keyboard layout, no accessibility toggles to save, no XInput pads).
+// SDL3, no other game instance, a US keyboard layout, no accessibility toggles to save; XInput pads are SDL gamepads, input.cpp).
 #include "platform.h"
 
 #include <d3d9.h>
@@ -75,8 +75,6 @@ BOOL SystemParametersInfoA(UINT action, UINT, PVOID p, UINT) {
     return TRUE;
 }
 
-DWORD XInputGetState(DWORD, XINPUT_STATE*) { return 1167; }  // ERROR_DEVICE_NOT_CONNECTED
-DWORD XInputSetState(DWORD, XINPUT_VIBRATION*) { return 1167; }
 
 // ---- input: input.cpp ----
 
