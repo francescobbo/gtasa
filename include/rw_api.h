@@ -466,6 +466,10 @@ RwInt32 RwRasterGetNumLevels(RwRaster* raster);                                 
 RwRaster* RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 flags);             // 0x82fa80
 RwUInt8* RwRasterLock(RwRaster* raster, RwUInt8 level, RwInt32 lockMode);                          // 0x82fb20
 void RwD3D9SetRenderState(RwUInt32 state, RwUInt32 value);                                        // 0x830b20 (the tree called it SetRenderState)
+RwBool RwD3D9SetTransformWorld(const RwMatrix* matrix);                                                // 0x82ed70
+RwBool RwD3D9DynamicVertexBufferCreate(RwUInt32 size, void** vertexBuffer);                               // 0x82a240
+RwBool Func_8329e0(void);                                                                              // 0x8329e0 no SDK name: returns the cached alpha-blend enable state (0xd26028, written by 0x8328f0)
+void _rwD3D9EnableClippingIfNeeded(void* object, RwUInt32 type);                                       // 0x78b580 (rpworld.h; the tree called it Func_78b580)
 void RwD3D9GetRenderState(RwUInt32 state, void* value);                                            // 0x830b70
 void RwD3D9SetTextureStageState(RwUInt32 stage, RwUInt32 type, RwUInt32 value);                    // 0x830b90
 RwBool RwD3D9SetMaterial(const void* material);                                                    // 0x830c80

@@ -273,7 +273,6 @@ RwBool Func_5f3260(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCal
 void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags); // 0x5f3290
 int gField_c8fb84; // 0xc8fb84
 
-void Func_78b580(void* object, unsigned char type); // 0x78b580: RW D3D9 internal, no SDK name: frustum test of the atomic's sphere (0x82f580) or the sector's bbox (0x82f5e0) before the render callback
 __declspec(noinline) void Func_5f6200(RxD3D9ResEntryHeader* p0, RxD3D9InstanceData* p1); // 0x5f6200
 void Func_5f6260(RxD3D9ResEntryHeader* p0, RxD3D9InstanceData* p1, char a2, RwTexture* a3);     // 0x5f6260
 void SetAlpha(int alpha);                                                   // 0x8328f0: RW D3D9 driver internal, no SDK name: the cached alpha-blend enable render state
@@ -294,7 +293,7 @@ RwBool Func_5f2160(void* atomic, RwResEntry* resEntry, RxD3D9AllInOneInstanceCal
 // 0x5f2200
 void Func_5f2200(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags) {
     int lighting = 0;
-    Func_78b580(object, type);
+    _rwD3D9EnableClippingIfNeeded(object, type);
     RwD3D9GetRenderState(0x89, &lighting);
     bool plain;
     if (!lighting && !(flags & 8)) {
@@ -1315,7 +1314,7 @@ void Func_5f5490(RwResEntry* repEntry, void* atomic, unsigned char type, unsigne
     unsigned geoFlags = ((RpAtomic*)atomic)->geometry->flags;
     char noEnv = (GetAtomicFlags(atomic) & 0x6000) != 0;
     char bit14 = (GetAtomicFlags(atomic) >> 14) & 1;
-    Func_78b580(atomic, type);
+    _rwD3D9EnableClippingIfNeeded(atomic, type);
     RwD3D9GetRenderState(0x89, &lighting);
     char lightOff = !(gDirLight->object.flags & 1) && bit14;
     int plain;
@@ -3521,7 +3520,7 @@ float g_c8fc0c_5f; // 0xc8fc0c
 // 0x5f3290
 void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigned flags) {
     int lighting = 0;
-    Func_78b580(object, type);
+    _rwD3D9EnableClippingIfNeeded(object, type);
     RwD3D9GetRenderState(0x89, &lighting);
     bool plain;
     if (!lighting && !(flags & 8)) {
