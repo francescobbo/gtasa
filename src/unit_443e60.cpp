@@ -995,7 +995,7 @@ float g_9e25e8; // 0x9e25e8
 extern float g_9e25fc;                                  // 0x9e25fc
 unsigned CalculateTimeTillNextAttack();                             // 0x446c80
 int ReleasePedsInAttackWave(char blips, char wander); // 0x448b40 (count of peds released; defined above)
-void Func_448ed0_449(int gang, int amount);             // 0x448ed0 (alias: MakeEnemyGainInfluenceInZone is defined below in this unit; the original calls it with an int)
+void MakeEnemyGainInfluenceInZone(int gang, int amount); // 0x448ed0
 void Func_585ee0(bool off);                             // 0x585ee0
 // ends the 0x9e25ec state: an active one stores 0x446c80 as a float and gives gang 0x9e2624
 // three times the cleared count; then the war peds / vehicles are released (0x448b40, 0x448d10)
@@ -1005,7 +1005,7 @@ void EndGangWar(char b) {
     if (g_9e25ec) {
         g_9e25ec = 0;
         g_9e25e8 = (float)CalculateTimeTillNextAttack();
-        Func_448ed0_449(g_9e2624, ReleasePedsInAttackWave(1, 0) * 3);
+        MakeEnemyGainInfluenceInZone(g_9e2624, ReleasePedsInAttackWave(1, 0) * 3);
     }
     g_9e25fc = 0.0f;
     Func_585ee0(0);
@@ -1180,7 +1180,7 @@ void UpdateGangWars() {
                 break;
             GangMessage_4495("GW_NOSH", "GW_NOSH");
             g_9e25ec = 0;
-            Func_448ed0_449(g_9e2624, 30);
+            MakeEnemyGainInfluenceInZone(g_9e2624, 30);
             Func_585ee0(0);
             g_9e25e8 = (float)CalculateTimeTillNextAttack();
             DecrementStat(0x44, 30.0f);
@@ -1202,7 +1202,7 @@ void UpdateGangWars() {
             g_9e25ec = 0;
             g_9e25e8 = (float)CalculateTimeTillNextAttack();
             GangMessage_4495("GW_SLOW", "GW_SLOW");
-            Func_448ed0_449(g_9e2624, ReleasePedsInAttackWave(1, 0) * 3);
+            MakeEnemyGainInfluenceInZone(g_9e2624, ReleasePedsInAttackWave(1, 0) * 3);
             Func_585ee0(0);
             DecrementStat(0x44, 30.0f);
             break;
@@ -2420,13 +2420,13 @@ void StrengthenPlayerInfluenceInZone(int amount) {
 }
 
 // 0x448ed0
-void MakeEnemyGainInfluenceInZone(int gang, char amount) {
+void MakeEnemyGainInfluenceInZone(int gang, int amount) {
     unsigned char* z = g_9e262c;
     int ours = z[1];
     bool wasOurs = ours != 0 && ours >= z[2] + z[0];
     if (z[0] + (z[2] + ours) != 0) {
         g_9e262c[gang] += amount;
-        g_9e262c[1] = g_9e262c[1]; // sic: self-assign in the original
+        g_9e262c[1] = g_9e262c[1] < 0 ? 0 : g_9e262c[1]; // sic: clamps the player's entry (1), not the gang's, and an unsigned byte is never < 0
         if (wasOurs) {
             int n = g_9e262c[1];
             if (n == 0 || n < g_9e262c[2] + g_9e262c[0])

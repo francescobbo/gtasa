@@ -35,6 +35,7 @@
 #include "Pad.h"
 #include "World.h"
 #include "AEPedSpeechAudioEntity.h"
+#include "CarEnterExit.h" // 0x674f20 Func_674f20: the door's world position
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
 unsigned short gModelId = 65535; // 0x93ffb4
@@ -1024,9 +1025,6 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
 static int SlotCall4_688(CTask* obj) {
     return obj->GetTaskType();
 }
-// 0x674f20 (CarEnterExit.h: CVector Func_674f20(CVehicle*, int)) through its hidden result pointer: the by-value call
-// copies the result out of a temporary (CVector is an aggregate here), 0x68f7d0 loses bytes; link name differs
-void Func_674f20(CVector* out, CEntity* obj, int bone);     // 0x674f20 bone position of obj
 void ClearPrints(bool keep);                                // 0x6cb810
 extern CText gText;                                         // 0x949960
 void PrintMessageNow(const char* text, int time, short style, char brief); // 0x6ccaa0
@@ -1695,8 +1693,8 @@ CTask* CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, CPed* param_3) {
             CMatrix m;
             CVector a, b, t, out;
             InvertMatrix(obj->m_matrix, &m);
-            Func_674f20(&a, obj, 10);
-            Func_674f20(&b, obj, 8);
+            Func_674f20(&a, (CVehicle*)obj, 10);
+            Func_674f20(&b, (CVehicle*)obj, 8);
             CMatrixLink* tgt = param_3->m_matrix;
             float* tp = tgt == 0 ? &param_3->m_placement.x : &tgt->pos.x;
             float dbx = tp[0] - b.x, dby = tp[1] - b.y, dbz = tp[2] - b.z;

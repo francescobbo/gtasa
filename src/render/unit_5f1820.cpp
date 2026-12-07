@@ -73,17 +73,11 @@ CPPTriPlantBuffer g_c8fd38; // 0xc8fd38
 int GetPipelineId(RpAtomic* atomic);                   // 0x763d10
 void* g_c908c0[4]; // 0xc908c0
 __declspec(noinline) RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic);   // 0x5f61c0 (defined below; kept out of line: the original calls it)
-__declspec(noinline) void Func_5f3a60();                              // 0x5f3a60 (kept out of line: the original calls it)
-__declspec(noinline) void Func_5f25b0(int a0);                        // 0x5f25b0 (kept out of line: the original calls it)
 __declspec(noinline) void Func_5f4820(CustomEnvMapPipeMaterialData* param_1, float* param_2); // 0x5f4820 (kept out of line: the original calls it)
-__declspec(noinline) int Func_5f3850();          // 0x5f3850 (kept out of line: the original calls it)
-__declspec(noinline) int Func_5f2bd0();          // 0x5f2bd0 (kept out of line: the original calls it)
 struct RxPipeline* g_c8fb80; // 0xc8fb80
 int gPlugin = -1; // 0x943fec
 int g_c8fb78; // 0xc8fb78
 int g_c8fb7c; // 0xc8fb7c
-__declspec(noinline) void Func_5f2e80();         // 0x5f2e80
-__declspec(noinline) void Func_5f1d60();         // 0x5f1d60
 void SetupAtomicPipeline(RpAtomic* atomic, int force); // 0x5f2cd0
 void Func_5f4440();                              // 0x5f4440
 float g_944004 = 1.0f; // 0x944004
@@ -672,88 +666,7 @@ RpAtomic* SetBuildingPipeline_5f3910(RpAtomic* atomic) {
     SetPipelineId(atomic, 0x53f2009c);
     return atomic;
 }
-RwRGBA* GetExtraColours_5f2940_alias(RpGeometry* geo); // 0x5f2940 (alias: the original calls it from another object file; defined above it would be inlined, or allocated for)
-RpAtomic* SetVcolPipeline_5f2c90_alias(RpAtomic* atomic);     // 0x5f2c90 (alias: keeps the call)
-RpAtomic* SetBuildingPipeline_5f3910_alias(RpAtomic* atomic); // 0x5f3910 (alias: keeps the call)
-// geometries with extra colours get the vertex-colour pipeline, others the building one
-// 0x5f39d0
-void SetupBuildingAtomic(RpAtomic* atomic) {
-    RpGeometry* geo = atomic->geometry;
-    if (GetExtraColours_5f2940_alias(geo) && geo->preLitLum) {
-        SetVcolPipeline_5f2c90_alias(atomic);
-        return;
-    }
-    SetBuildingPipeline_5f3910_alias(atomic);
-}
-// a building atomic: already on a building pipeline, or has extra colours and prelit colours
-// 0x5f3a10
-int IsBuildingAtomic(RpAtomic* atomic) {
-    int id = GetPipelineId(atomic);
-    RpGeometry* geo = atomic->geometry;
-    if (id == 0x53f2009c || id == 0x53f20098)
-        return 1;
-    return GetExtraColours_5f2940_alias(geo) && geo->preLitLum;
-}
-
-// 0x5f3950
-void Func_5f3950(float a0) { gFlt_943ff0 = a0; }
-
-// 0x5f3960
-void Func_5f3960(float a0) { gFlt_943ff0 = a0; }
-
-// 0x5f3990
-int Func_5f3990() {
-    if (!Func_5f3850())
-        return 0;
-    return Func_5f2bd0() != 0;
-}
-
-// 0x5f39b0
-void Func_5f39b0() {
-    Func_5f2e80();
-    Func_5f1d60();
-}
-
-// 0x5f39c0
-int Func_5f39c0() { return Func_5f2de0() != 0; }
-
-extern unsigned short gClockSeconds; // 0xbfd4c4 clock seconds
-extern unsigned char gClockMinutes;  // 0xbfd4c6 clock minutes
-extern unsigned char gClockHours;    // 0xbfd4c7 clock hours
-// day/night balance from the clock: 1 before 6:00, fading to 0 by 7:00, 0 until 20:00, back to 1 by 21:00
-// an inline helper returning float gives the original's rounding through a stack slot
-static __forceinline float DayNightBalance_5f3() {
-    float t = gClockMinutes + ((gClockHours << 4) - gClockHours) * 4 + gClockSeconds / 60.0;
-    if (!(t < 360.0f)) {
-        if (t < 420.0)
-            return (420.0 - t) / 60.0;
-        if (t < 1200.0f)
-            return 0.0f;
-        if (t < 1260.0f)
-            return 1.0 - (1260.0 - t) / 60.0;
-    }
-    return 1.0f;
-}
-// 0x5f3a60
-void Func_5f3a60() {
-    float r = DayNightBalance_5f3();
-    gFlt_943ff0 = r;
-}
-
-// 0x5f3b40
-void Func_5f3b40() {
-    Func_5f3a60();
-    Func_5f25b0(0);
-}
-
-// 0x5f3b50
-int Func_5f3b50(CMaterialPipeParam* p0) { return p0->field_10; }
-
-// 0x5f3b60
-void Func_5f3b60(CMaterialPipeParam* p0, int a1) { p0->field_10 = a1; }
-
-// 0x5f3b70
-bool Func_5f3b70(CPipeObjectKind* p0) { return p0->field_10 == 120; }
+// 0x5f3950-0x5f3b90: render/unit_5f3950.cpp
 
 static inline RwMatrix* AtomicLTM_5f4(RpAtomic* atomic) {
     RpClump* clump = atomic->clump;
@@ -1959,171 +1872,10 @@ CPlantLocTri* gPlantLists_c908d8[4]; // 0xc908d8
 extern CPlantLocTri g_c90998[256];            // 0xc90998 (defined below)
 extern CPlantColEntEntry g_c95d98[40];        // 0xc95d98 (defined below)
 
-// 0x5f7270
-CPlantColEntEntry* FindPlantRecordForEntity(CEntity* entity) {
-    for (CPlantColEntEntry* record = g_c908ec_5f; record; record = record->m_next) {
-        if (record->m_entity == entity)
-            return record;
-    }
-    return 0;
-}
-
-struct CPlantSurfProp;
-
-// unlink r from (head, prev/next) and put it at the front of to
-template <class T>
-static __forceinline void MoveRec_5f7(T*& from, T*& to, T* r) {
-    if (!r->m_prev) {
-        from = r->m_next;
-        if (from)
-            from->m_prev = 0;
-    } else if (!r->m_next) {
-        r->m_prev->m_next = 0;
-    } else {
-        r->m_next->m_prev = r->m_prev;
-        r->m_prev->m_next = r->m_next;
-    }
-    r->m_next = to;
-    r->m_prev = 0;
-    to = r;
-    if (r->m_next)
-        r->m_next->m_prev = r;
-}
-
-// the plant colours from the time cycle's ambient colour (x 2.5 x 255 + 64, at most 255)
-// 0x89b910 target: ??__EgPlantColour@@YAXXZ
-// 0x89dab0 target: ??__FgPlantColour@@YAXXZ
-CRGBAGlobal gPlantColour(255, 255, 255, 255); // 0xc90990
-float Func_578d80();                         // 0x578d80
-float Func_578da0();                         // 0x578da0
-float Func_578dc0();                         // 0x578dc0
-// 0x5f6fd0
-void Func_5f6fd0() {
-    CVector c;
-    c.x = Func_578d80();
-    c.y = Func_578da0();
-    c.z = Func_578dc0();
-    c.x *= 2.5;
-    c.y *= 2.5;
-    c.z *= 2.5;
-    unsigned short r = (unsigned short)(c.x * 255.0) + 0x40;
-    unsigned short g = (unsigned short)(c.y * 255.0) + 0x40;
-    unsigned short b = (unsigned short)(c.z * 255.0) + 0x40;
-    if (r > 0xff)
-        r = 0xff;
-    if (g > 0xff)
-        g = 0xff;
-    if (b > 0xff)
-        b = 0xff;
-    gPlantColour.r = (unsigned char)r;
-    gPlantColour.g = (unsigned char)g;
-    gPlantColour.b = (unsigned char)b;
-}
-
-extern float gWind;                 // 0xd0d040
-float gWindTable_93f6f8[16] = {1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f, 0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f}; // 0x93f6f8
-// the plants' wind bending: an interpolated table walk in strong wind, a slow sine otherwise
-// 0x5f70c0
-float Func_5f70c0() {
-    static unsigned s_offset = rand();
-    if (gWind >= 0.5f) {
-        unsigned u = s_offset + gTimeMs * 8 & 0xffff;
-        unsigned k = (u >> 12 & 0xf) + 1;
-        float f = (float)((u & 0xfff) * (1.0 / 4096));
-        float w = (1.0f - f) * gWindTable_93f6f8[k - 1] + 1.0f + f * gWindTable_93f6f8[k & 0xf];
-        return w * 0.015 * gWind;
-    }
-    if (gWind >= 0.2)
-        return sin((float)((gTimeMs & 0xfff) * 0.0015332)) * 0.008;
-    return sin((float)((gTimeMs & 0xfff) * 0.0015332)) * 0.005;
-}
-
-// 0x5f72d0
-void Func_5f72d0(CPlantLocTri** from, CPlantLocTri** to, CPlantLocTri* r) {
-    MoveRec_5f7(*from, *to, r);
-}
-
-// 0x5f7440
-void CPlantLocTri::Func_5f7440() {
-    field_40 = 0;
-    field_42 = 0;
-    field_44 = 0;
-    if (m_flags & 4)
-        g_c44d20.Func_5bb430(this);
-    if ((m_flags & 2) && !(m_flags & 1)) {
-        MoveRec_5f7(gPlantLists_c908d8[3], gPlantFree54_c908d4, this);
-        m_flags &= 0xf8;
-        m_surface = 0xfe;
-        return;
-    }
-    CPlantSurfProp* s = GetSurfaceEntry(m_surface);
-    MoveRec_5f7(gPlantLists_c908d8[s->m_SlotId], gPlantFree54_c908d4, this);
-    m_flags &= 0xf8;
-    m_surface = 0xff;
-}
-
-// 0x5f7540
-CPlantColEntEntry* CPlantColEntEntry::AddEntry(CEntity* e) {
-    m_entity = e;
-    e->RegisterReference((CEntity**)this);
-    CColData* tris = e->GetColModel()->m_pColData;
-    if (!tris)
-        return 0;
-    short n = tris->m_nNumTriangles;
-    if (n <= 0)
-        return 0;
-    int count = n;
-    m_numTris = n;
-    m_tris = (CPlantLocTri**)RwMalloc(count * sizeof(CPlantLocTri*), 0);
-    for (int i = 0; i < count; i++)
-        m_tris[i] = 0;
-    MoveRec_5f7(g_c908e8_5f, g_c908ec_5f, this);
-    return this;
-}
-
-// 0x5f7610
-void CPlantColEntEntry::ReleaseEntry() {
-    if (m_tris) {
-        for (int i = 0; i < m_numTris; i++) {
-            CPlantLocTri* t = m_tris[i];
-            if (t)
-                t->Func_5f7440();
-        }
-        RwFree(m_tris);
-        m_tris = 0;
-        m_numTris = 0;
-    }
-    if (m_entity) {
-        m_entity->CleanUpOldReference((CEntity**)this);
-        m_entity = 0;
-    }
-    MoveRec_5f7(g_c908ec_5f, g_c908e8_5f, this);
-}
-
-// flag 0x200 (+0x12) when a collision face has a surface with procedural objects
-// 0x5f7390
-bool SetProcObjFlag(CBaseModelInfo* mi) {
-    mi->m_nFlags &= 0xfdff;
-    CColData* data = mi->m_pColModel->m_pColData;
-    if (!data)
-        return false;
-    short n = data->m_nNumTriangles;
-    if (!n)
-        return false;
-    for (int i = 0; i < n; i++) {
-        CColTriangle* face = data->m_pTriangles + i;
-        // the calls return bool in al (header declares int): test the low byte
-        if ((unsigned char)gSurfaceInfos.IsProcObjSurface1(face->m_nMaterial)) {
-            mi->m_nFlags |= 0x200;
-            return true;
-        }
-        if ((unsigned char)gSurfaceInfos.IsProcObjSurface2(face->m_nMaterial)) {
-            mi->m_nFlags |= 0x200;
-            return true;
-        }
-    }
-    return false;
-}
+// 0x5f6f90-0x5f76c0: render/unit_5f6f90.cpp
+void Func_5f6fd0();                                                         // 0x5f6fd0
+float Func_5f70c0();                                                        // 0x5f70c0
+void Func_5f72d0(CPlantLocTri** from, CPlantLocTri** to, CPlantLocTri* r); // 0x5f72d0
 
 // ---- Procedural plants (PLANTS.DAT, models\grass): the init path 0x5f9030-0x5f9b40. RenderWare
 // calls by address (placeholder names; the comments give the RW API the arguments fit).
@@ -3856,41 +3608,7 @@ void Func_5f6800(RpAtomic* atomic, int data, int val) {
     RpGeometryForAllMaterials((RpGeometry *)((intptr_t)(atomic)->geometry), Func_5f67d0, (void *)&data);
 }
 
-extern char gCamMat[72]; // 0xbfce94
-extern char g_bfcdb8;   // 0xbfcdb8
-extern char gCamMatrix2[192]; // 0xbfcedc
-
-// 0x5f7210
-int Func_5f7210(CPlantLocTri* obj) {
-    float radius = obj->m_radius;
-    if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, gCamMat) != 0)
-        return 1;
-    if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, gCamMatrix2) != 0)
-        return 1;
-    return 0;
-}
-
-// 0x5f7330
-void Func_5f7330(CPlantColEntEntry** srcList, CPlantColEntEntry** dstList, CPlantColEntEntry* node) {
-    // moves the entry from the head-linked list *srcList to the head of *dstList
-    CPlantColEntEntry* prev = node->m_prev;
-    if (prev == 0) {
-        CPlantColEntEntry* next = node->m_next;
-        *srcList = next;
-        if (next != 0)
-            next->m_prev = 0;
-    } else if (node->m_next == 0) {
-        prev->m_next = 0;
-    } else {
-        node->m_next->m_prev = prev;
-        node->m_prev->m_next = node->m_next;
-    }
-    node->m_next = *dstList;
-    node->m_prev = 0;
-    *dstList = node;
-    if (node->m_next != 0)
-        node->m_next->m_prev = node;
-}
+// 0x5f7210, 0x5f7330: render/unit_5f6f90.cpp
 
 void RemoveTxdSlot(int);      // 0x766310
 
@@ -3946,13 +3664,12 @@ CPlantColEntEntry* Func_5f7cc0(CEntity* id, char searchActive) {
 }
 
 
-void __fastcall Func_5f7610_node(CPlantColEntEntry* r); // 0x5f7610 (alias: keeps the call, which is not inlined in the original)
 
 // 0x5f7d10
 void Func_5f7d10(CEntity* e) {
     for (CPlantColEntEntry* r = g_c908ec_5f; r != 0; r = r->m_next) {
         if (r->m_entity == e) {
-            Func_5f7610_node(r);
+            r->ReleaseEntry();
             return;
         }
     }

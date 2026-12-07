@@ -18,6 +18,7 @@
 #include "tMemBlockHeader.h"
 #include "rw_api.h"
 #include "unit_5483f0.h"
+#include "Pad.h"
 char g_d189e4; // 0xd189e4
 char g_d18a2c; // 0xd18a2c
 int* g_d18988; // 0xd18988
@@ -50,6 +51,11 @@ void* RwMalloc(size_t size, RwUInt32 hint) { return malloc(size); }
 
 // 0x778680
 void RwFree(void* p) { free(p); }
+
+// C names of RwMalloc / RwFree for the libjpeg memory glue (third_party/jpeg-6b/jmemnobs.c is C and cannot name
+// the C++ functions; the original's jpeg code calls 0x778660 / 0x778680 directly, so these have no address)
+extern "C" void* RwMalloc_C(size_t size, int hint) { return RwMalloc(size, hint); }
+extern "C" void RwFree_C(void* p) { RwFree(p); }
 
 // 0x778690
 void* RwRealloc(void* p, size_t size, RwUInt32 hint) { return realloc(p, size); }
@@ -173,22 +179,13 @@ void* Func_778a50(void* p, unsigned size) {
 float Func_778d30(float a0, float a1) { return pow(a0, a1); }
 
 // 0x778d50
-int Func_778d50() {
-    if (!g_c00796 || g_c00526) {
-        if (g_c00798 && !g_c00528) {
-            return 1;
-        }
-        return 0;
-    }
-    return 1;
+bool CPad::Func_778d50() { // `this` unused; a bool expression is built in eax (mov eax,1 / xor eax,eax), callers test al
+    return (g_c00796 && !g_c00526) || (g_c00798 && !g_c00528);
 }
 
 // 0x778d90
-int Func_778d90() {
-    if (g_c00786 && !g_c00516) {
-        return 1;
-    }
-    return 0;
+bool CPad::Func_778d90() { // `this` unused
+    return g_c00786 && !g_c00516;
 }
 
 int g_d189a0; // 0xd189a0 live block count

@@ -68,6 +68,7 @@
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 #include "Task.h"
+#include "unit_6cb669.h" // 0x6ccaa0 PrintMessageNow
 extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 CStuckCarCheck gStuckCars; // 0xb08408
 unsigned char g_9435be = 1; // 0x9435be
@@ -551,9 +552,6 @@ void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); /
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a, char b); // 0x4367a0
 extern CText gText;                                                     // 0x949960
 char gSubtitles; // 0xc3397c (menu: subtitles on)
-// 0x6ccaa0 (unit_6cb669.cpp: PrintMessageNow(const char*, int, short, char)): declared with int arguments here, the
-// definition's prototype costs 0x46bcf0 bytes (register allocation, 32.0% -> 31.9%); link name differs
-void PrintMessageNow(const char* t, int time, int a, int b); // 0x6ccaa0
 extern float gTimeStep;                                                     // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y);                              // 0x5829f0
 extern tUsedObject gUsedObjects[395]; // 0xabc4e0

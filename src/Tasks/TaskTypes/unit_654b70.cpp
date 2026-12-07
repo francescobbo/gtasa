@@ -20,24 +20,22 @@ CTask* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {
 }
 
 
-// CTaskSimpleStandStill(1000, false, false, 8.0f) with its ctor body inlined (the original does not call the out-of-line ctor).
-extern char gTaskSimpleStandStillVtbl[]; // StandStill vtable
+// CTaskSimpleStandStill's ctor: the original's body (0x651550, unit_6513d0.cpp) is inlined here (no call); our
+// split units can't share a TU, so it is inline in this one (as in unit_656b20.cpp)
+inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
+    field_8 = time;
+    field_c = 0;
+    field_10 = 0;
+    field_14 = 0;
+    field_15 = 0;
+    field_1c = blend;
+    field_18 = looped;
+    field_19 = idle;
+}
+
 // 0x654be0
 CTask* CTaskComplexWaitForDryWeather::CreateFirstSubTask(CPed* p) {
-    char* b = (char*)CTask::operator new(sizeof(CTaskSimpleStandStill));
-    if (!b) return 0;
-    ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
-    *(char**)b = gTaskSimpleStandStillVtbl;
-    CTaskSimpleStandStill* s = (CTaskSimpleStandStill*)b;
-    s->field_8 = 1000;
-    s->field_c = 0;
-    s->field_10 = 0;
-    s->field_14 = 0;
-    s->field_15 = 0;
-    s->field_18 = 0;
-    s->field_19 = 0;
-    s->field_1c = 8.0f;
-    return (CTask*)b;
+    return new CTaskSimpleStandStill(1000, false, false, 8.0f);
 }
 
 // 0x654c70

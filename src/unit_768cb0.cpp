@@ -1,4 +1,5 @@
 #include "Common.h"
+#define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store) in 0x76e1d0
 #include "unit_73eab0.h"
 #include "Maths.h"
 #include "Ped.h"
@@ -64,6 +65,7 @@
 #include "Shadows.h"
 #include "events/EventGlobalGroup.h"
 #include "unit_768cb0.h"
+#include "Projectile.h"
 #include "unit_7296c0.h"
 #include "unit_4d9422.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
@@ -735,6 +737,240 @@ void AddTypedExplosion_76ae20(CEntity* owner, int type, CVector pos) {
         AddExplosion(0, owner, 1, pos, 0, 1, -1.0f, 0);
     else if (type == 0x13 || type == 0x14)
         AddExplosion(0, owner, 2, pos, 0, 1, -1.0f, 0);
+}
+
+void RequestModel_408b00(int id, int flags);                                             // 0x408b00
+float LimitAngle(float a);                                                               // 0x54ca40
+void WorldAdd(CEntity* e);                                                               // 0x57c410
+int SetEntityBlip(int type, int handle, int colour, int display, const char* name);      // 0x5a0b70
+void ChangeBlipScale(int blip, int scale);                                               // 0x5a0ea0
+void ChangeBlipColour(unsigned handle, int colour);                                      // 0x5a0c80
+extern unsigned short g_93ffe8;                                                          // 0x93ffe8 the flare's model
+static inline CVector V3_76aeb0(float x, float y, float z) {
+    CVector v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+// a projectile of the weapon type: a free record (false when all 32 are busy), its object (a CProjectile)
+// placed and thrown by type (grenades / teargas / molotovs from the creator's heading, rockets along the
+// camera, the direction or the creator's matrix, satchels / flares with the creator), the heat seeker's
+// blip (name: gta-reversed CProjectileInfo::AddProjectile, 1.0 0x737c80: the same 6 parameters and bool result)
+// 0x76aeb0
+bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, CVector* dir, CEntity* target) {
+    CMatrix m;
+    float elasticity = 0.75f;
+    unsigned char gravity = 1;
+    unsigned char objectData = 0;
+    unsigned time;
+    float speed, heading;
+    CVector vel;
+    switch (type) {
+        case 0x11: {
+            time = gTimeMs + 20000;
+            speed = force == 0.0f ? 0.0f : (float)(force * 0.22 + 0.15);
+            heading = creator->GetHeading();
+            m.SetTranslate(0.0f, 0.0f, 0.0f);
+            m.RotateZ(heading);
+            m.pos.x = pos.x + m.pos.x;
+            m.pos.y = pos.y + m.pos.y;
+            m.pos.z = pos.z + m.pos.z;
+            float c = cos((double)heading);
+            float s = sin((double)heading);
+            objectData = 5;
+            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.4 + 0.4) * speed));
+            elasticity = 0.5f;
+            break;
+        }
+        case 0x10:
+        case 0x27: {
+            time = gTimeMs + 2000;
+            speed = force == 0.0f ? 0.0f : (float)(force * 0.22 + 0.15);
+            if (type == 0x27)
+                speed = (float)(speed * 0.5);
+            if (creator->m_matrix)
+                heading = (float)atan2(-creator->m_matrix->up.x, creator->m_matrix->up.y);
+            else
+                heading = creator->m_placement.heading;
+            if ((creator->m_typeStatus & 7) == 2)
+                heading = LimitAngle((float)(heading + 3.1415927410125732));
+            m.SetTranslate(0.0f, 0.0f, 0.0f);
+            m.RotateZ(heading);
+            m.pos.x = pos.x + m.pos.x;
+            m.pos.y = pos.y + m.pos.y;
+            m.pos.z = pos.z + m.pos.z;
+            float c = cos((double)heading);
+            float s = sin((double)heading);
+            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.4 + 0.4) * speed));
+            if (creator->m_modelIndex == 0x195)
+                vel += ((CPhysical*)creator)->m_vecMoveSpeed;
+            elasticity = 0.5f;
+            objectData = 5;
+            if (type == 0x27)
+                elasticity = 0.03f;
+            break;
+        }
+        case 0x12: {
+            time = gTimeMs + 2000;
+            speed = (float)(force * 0.22 + 0.15);
+            if (speed < 0.2)
+                speed = 0.2f;
+            heading = creator->GetHeading();
+            m.SetTranslate(0.0f, 0.0f, 0.0f);
+            m.RotateZ(heading);
+            m.pos.x = pos.x + m.pos.x;
+            m.pos.y = pos.y + m.pos.y;
+            m.pos.z = pos.z + m.pos.z;
+            float c = cos((double)heading);
+            float s = sin((double)heading);
+            vel = V3_76aeb0((float)(-1.0 * speed * s), c * speed, (float)((force * 0.2 + 0.4) * speed));
+            break;
+        }
+        case 0x13:
+        case 0x14: {
+            if (type == 0x13) {
+                time = gTimeMs + 3000;
+                speed = 0.4f;
+            } else {
+                time = gTimeMs + 10000;
+                speed = 0.2f;
+            }
+            if ((creator->m_typeStatus & 7) == 2) {
+                m = *(CMatrix*)creator->GetMatrix();
+                m.pos = pos;
+                speed += ((CPhysical*)creator)->m_vecMoveSpeed.Magnitude();
+            } else if ((creator->m_typeStatus & 7) == 3 && ((CPed*)creator)->IsPlayer()) {
+                CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
+                m.up = cam.m_vecFront;
+                m.at = cam.m_vecUp;
+                m.right = CrossProduct(cam.m_vecUp, cam.m_vecFront);
+                m.pos = pos;
+            } else if (dir) {
+                m.up = *dir;
+                m.right = ((CMatrix*)creator->GetMatrix())->right;
+                m.at = CrossProduct(m.right, m.up);
+                m.pos = pos;
+            } else
+                m = *(CMatrix*)creator->GetMatrix();
+            vel = Multiply3x3_MV(m, V3_76aeb0(0.0f, speed, 0.0f));
+            gravity = 0;
+            break;
+        }
+        case 0x15:
+            time = gTimeMs + 2000000;
+            if ((creator->m_typeStatus & 7) > 1 && (creator->m_typeStatus & 7) < 5)
+                vel = ((CPhysical*)creator)->m_vecMoveSpeed;
+            else
+                vel.x = vel.y = vel.z = 0.0f;
+            if (!creator->m_matrix) {
+                creator->AllocateMatrix();
+                creator->m_placement.UpdateMatrix((CMatrix*)creator->m_matrix);
+            }
+            m = *(CMatrix*)creator->m_matrix;
+            m.pos = pos;
+            break;
+        case 0x3a:
+            RequestModel_408b00(g_93ffe8, 0);
+            time = gTimeMs + 10000;
+            if ((creator->m_typeStatus & 7) > 1 && (creator->m_typeStatus & 7) < 5)
+                vel = ((CPhysical*)creator)->m_vecMoveSpeed;
+            else
+                vel.x = vel.y = vel.z = 0.0f;
+            break;
+    }
+    int i = 0;
+    while (gFxRecords_d14c20[i].active && i < 32)
+        i++;
+    if (i == 32)
+        return false;
+    switch (type) {
+        case 0x10:
+        case 0x11:
+        case 0x12:
+        case 0x27:
+            gFxState_d14b98[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            if (gFxState_d14b98[i]) {
+                CColModel* col = gModelInfos[gFxState_d14b98[i]->m_modelIndex]->m_pColModel;
+                CColData* data = col->m_pColData;
+                if (!data) {
+                    col->AllocateData(1, 0, 0, 0, 0, false);
+                    col->m_pColData->m_pSpheres[0].Set_41aa80((float)(col->m_boundSphereRadius * 0.75),
+                                                                col->m_boundSphereCenter, 0x38, 0, 0xff);
+                } else if (data->m_nNumSpheres == 0 && !data->m_pSpheres) {
+                    data->m_nNumSpheres = 1;
+                    data->m_pSpheres = (CColSphere*)RwMalloc(0x14, 0);
+                    data->m_pSpheres[0].Set_41aa80((float)(col->m_boundSphereRadius * 0.75),
+                                                   col->m_boundSphereCenter, 0x38, 0, 0xff);
+                }
+            }
+            break;
+        case 0x13:
+        case 0x14:
+            gFxState_d14b98[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            break;
+        case 0x15:
+            gFxState_d14b98[i] = new CProjectile(GetWeaponInfo_7771e0(type, 1)->model);
+            break;
+        case 0x3a:
+            gFxState_d14b98[i] = new CProjectile(g_93ffe8);
+            if (gFxState_d14b98[i])
+                gFxState_d14b98[i]->m_airResistance = 0.9f;
+            break;
+    }
+    if (!gFxState_d14b98[i])
+        return false;
+    CProjectileInfo* r = &gFxRecords_d14c20[i];
+    r->type = type;
+    r->owner = creator;
+    creator->RegisterReference(&r->owner);
+    gFxState_d14b98[i]->SetMatrix_560620(&m);
+    gFxState_d14b98[i]->m_vecMoveSpeed = vel;
+    gFxState_d14b98[i]->m_physicalFlags ^= (gravity * 2 ^ gFxState_d14b98[i]->m_physicalFlags) & 2;
+    r->endTime = time;
+    gFxState_d14b98[i]->m_elasticity = elasticity;
+    if (objectData == 5)
+        gFxState_d14b98[i]->m_objectData = &gObjectData[4];
+    r->target = target;
+    if (target)
+        target->RegisterReference(&r->target);
+    r->active = 1;
+    WorldAdd(gFxState_d14b98[i]);
+    CObject** slot = &gFxState_d14b98[i];
+    (*slot)->RegisterReference((CEntity**)slot);
+    CObject* o = gFxState_d14b98[i];
+    r->lastPos = o->m_matrix ? o->m_matrix->pos : *o->m_placement.GetPos();
+    if (type == 0x13 || type == 0x14) {
+    } else if (type == 0x11) {
+        CVector zero;
+        zero.x = zero.y = zero.z = 0.0f;
+        if (gFxState_d14b98[i]->m_rwObject) {
+            RwMatrix* mt = &gFxState_d14b98[i]->m_rwObject->parent->modelling;
+            if (mt) {
+                r->fx = gFxManager.CreateFxSystemByName("teargasAD", &zero, mt, false);
+                if (r->fx)
+                    ((CFxSystem*)r->fx)->Play();
+            }
+        }
+    }
+    gFxState_d14b98[i]->m_physicalFlags |= 0x10000000;
+    gFxState_d14b98[i]->m_ignoredCollisionEntity = creator;
+    if (creator) {
+        int t = creator->m_typeStatus & 7;
+        if ((t == 2 || t == 3 || t == 4) && !((CPhysical*)creator)->m_ignoredCollisionEntity)
+            ((CPhysical*)creator)->m_ignoredCollisionEntity = creator; // sic: the creator itself, as the original
+    }
+    if (type == 0x14) {
+        int idx = (CCutsceneObject*)gFxState_d14b98[i] - gObjectPool->objects;
+        int blip = SetEntityBlip(3, gObjectPool->GetFlagsByte(idx) + (idx << 8), 0xff0000ff, 2, "CODEPRJ");
+        ChangeBlipScale(blip, 1);
+        if (creator == FindPlayerPed(-1) || creator == FindPlayerVehicle(-1, false))
+            ChangeBlipColour(blip, -1);
+        else
+            ChangeBlipColour(blip, 0xff0000ff);
+    }
+    AudioEngine.ReportWeaponEvent(0x94, type, gFxState_d14b98[i]);
+    return true;
 }
 // 0x76cae0
 // projectiles of types 0x10-0x14 with their position in the box (sorted per axis, the strict lower bound
@@ -1477,6 +1713,251 @@ void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirA
 
 int gMoonSize = 3; // 0x94c71c (a 0..7 counter)
 void Func_517000(CCamera* a, float b);            // 0x517000
+
+float Func_56f540(unsigned short stat);                                      // 0x56f540
+void Func_573cb0(unsigned int weapon);                                       // 0x573cb0
+bool PedsInSameGroup(CPed* a, CPed* b);                                      // 0x613ac0
+void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter); // 0x7531f0
+extern int g_bffc3c;                                                         // 0xbffc3c
+// one bullet hit: crime reports and the hit stats, the trace (0x7531f0); a ped: the damage event, its sound and
+// blood; a vehicle: a tyre burst (the occupants told) or damage, impact effect and a push; an object: damage,
+// effect and a push; a building: the impact effect; then the hit sound and the shooting player's pad shake
+// (name: gta-reversed CWeapon::DoBulletImpact, 1.0 0x73b550: the same thiscall and 6 parameters; called by the fire code)
+// 0x76e1d0
+void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CVector* end, CColPoint* cp,
+                             int incremental) {
+    CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
+    if (owner && (owner->m_typeStatus & 7) == 3)
+        info = GetWeaponInfo_7771e0(type, ((CPed*)owner)->GetCurrentWeaponSkill());
+    CPed* player = 0;
+    if (owner && (owner->m_typeStatus & 7) == 3 && ((CPed*)owner)->IsPlayer()) {
+        player = (CPed*)owner;
+        ReportCrime(1, victim, (CPed*)owner);
+    }
+    if (victim) {
+        CVector from;
+        if (incremental) {
+            CVector d;
+            d.x = cp->point.x - start->x;
+            d.y = cp->point.y - start->y;
+            d.z = cp->point.z - start->z;
+            d.x = (float)(d.x * 0.4);
+            d.y = (float)(d.y * 0.4);
+            d.z = (float)(0.4 * d.z);
+            d.x = start->x + d.x;
+            d.y = start->y + d.y;
+            d.z = d.z + start->z;
+            from = V3_76aeb0(d.x, d.y, d.z);
+        } else
+            from = *start;
+        Func_7531f0(&from, &cp->point, type, owner);
+        if ((player && victim != owner) || owner->m_status == 0) {
+            unsigned char vt = victim->m_typeStatus & 7;
+            if (vt == 3 || vt == 2 || vt == 4) {
+                if (Func_56f540(0x80) <= Func_56f540(0x7e))
+                    IncrementStat_572cd0(0x80, 1.0f);
+            }
+            if (type >= 0x16 && type <= 0x20 && (owner->m_typeStatus & 7) == 3) {
+                bool hit = false;
+                CEntity* tgt = ((CPed*)owner)->field_71c;
+                if (!tgt)
+                    tgt = victim;
+                unsigned char tt = tgt->m_typeStatus & 7;
+                if ((tt == 3 && ((CPed*)tgt)->m_fHealth > 0.0f) ||
+                    (tt == 2 && ((CVehicle*)tgt)->m_fHealth > 0.0f && tgt->m_status != 5) ||
+                    (tt == 4 && ((CObject*)tgt)->m_health > 0.0f && ((CObject*)tgt)->m_damageEffect &&
+                     ((CObject*)tgt)->m_objectData->colDamageMultiplier >= 0.5f))
+                    hit = true;
+                if (tt == 2 && (!(((CVehicle*)tgt)->m_vehicleFlagBytes[2] & 0x20) ||
+                                (((CVehicle*)tgt)->m_physicalFlags & 0x40000)))
+                    hit = false;
+                if (tt == 2 && cp->field_24[0] >= 0xd && cp->field_24[0] <= 0x10 &&
+                    !((CVehicle*)tgt)->BurstTyre(cp->field_24[0], 1))
+                    hit = false;
+                if (!((tgt->m_typeStatus & 7) == 3 && PedsInSameGroup((CPed*)tgt, (CPed*)owner)) && hit)
+                    Func_573cb0(type);
+            }
+        }
+        if ((victim->m_typeStatus & 7) == 3) {
+            CPed* ped = (CPed*)victim;
+            CPed* shooter = 0;
+            if ((owner->m_typeStatus & 7) == 3) {
+                shooter = (CPed*)owner;
+                int pt = shooter->m_pedType;
+                if (pt == ped->m_pedType && pt != 4 && pt != 5 && !shooter->IsPlayer())
+                    return;
+            }
+            if (victim == shooter)
+                return;
+            bool damaged = true;
+            if (incremental <= 0) {
+                CVector d;
+                d.x = end->x - start->x;
+                d.y = end->y - start->y;
+                d.z = end->z - start->z;
+                d.Normalise();
+                float dot = DotProductInline(cp->normal, d);
+                if (dot < 0.0f)
+                    AudioEngine.ReportBulletHit(victim, cp->surfaceB, &cp->point,
+                                                (float)((float)asin(-dot) * 180.0 / PI));
+                CVector p = *EntPos_76d(victim);
+                float dir[2];
+                dir[0] = start->x - p.x;
+                dir[1] = start->y - p.y;
+                int quadrant = ped->GetDirectionQuadrant(dir);
+                int damage = info->m_nDamage;
+                if (incremental < 0)
+                    damage = -(damage * incremental);
+                if ((owner->m_typeStatus & 7) == 3 && ((CPed*)owner)->IsPlayer()) {
+                    CVector* vp = EntPos_76d(victim);
+                    CVector r;
+                    r.x = vp->x - start->x;
+                    r.y = vp->y - start->y;
+                    r.z = vp->z - start->z;
+                    if (r.Magnitude() < 1.0f && !(ped->field_470 & 0x1000) && type != 0x19 && type != 0x1b)
+                        damage = 150;
+                }
+                damaged = GenerateDamageEvent(ped, owner, type, damage, cp->field_24[0], quadrant);
+            }
+            if ((owner->m_typeStatus & 7) == 3 && ((CPed*)owner)->IsPlayer())
+                ReportCrime(4, victim, (CPed*)owner);
+            if (BloodOn() && damaged) {
+                unsigned char n = incremental ? 4 : 8;
+                if (cp->field_24[0] == 9) {
+                    n = 0x10;
+                    if (0.0f > ped->m_fHealth)
+                        n = 0x20;
+                }
+                gFx.AddBlood(&cp->point, &cp->normal, n, ((CPhysical*)victim)->m_fContactSurfaceBrightness);
+            }
+        } else {
+            WasGlassHitByBullet((CObject*)victim, cp->point);
+            unsigned char n = incremental ? 2 : 8;
+            switch (victim->m_typeStatus & 7) {
+                case 4: {
+                    if (gCamera.IsSphereVisible(&cp->point, 1.0f))
+                        gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, Func_5b5f80(cp->field_24[1], 0.5f));
+                    CObject* o = (CObject*)victim;
+                    if (o->m_damageEffect >= 200) {
+                        CObjectInfo* oi = o->m_objectData;
+                        if (oi->gunBreakMode == 1) {
+                            o->TakeDamage(151.0f, cp, &cp->normal, owner, type);
+                            break;
+                        }
+                        if (oi->gunBreakMode == 2) {
+                            o->TakeDamage((float)(oi->smashMultiplier * 151.0), cp, &cp->normal, owner, type);
+                            break;
+                        }
+                    } else if (!(o->m_physicalFlags & 4) && !(99.9f <= o->m_objectData->colDamageMultiplier)) {
+                        CObjectInfo* oi = o->m_objectData;
+                        if (o->IsStaticOrWaitingForCollision() && !(0.0f < oi->uprootLimit)) {
+                            o->SetIsStatic(0);
+                            o->AddToMovingList();
+                        }
+                        if (!o->IsStaticOrWaitingForCollision()) {
+                            float f = -2.0f;
+                            if (o->m_physicalFlags & 0xa0)
+                                f = -0.2f;
+                            if (incremental)
+                                f = (float)(f * 0.2);
+                            CVector* op = EntPos_76d(o);
+                            CVector at;
+                            at.x = cp->point.x - op->x;
+                            at.y = cp->point.y - op->y;
+                            at.z = cp->point.z - op->z;
+                            CVector force;
+                            force.x = f * cp->normal.x;
+                            force.y = cp->normal.y * f;
+                            force.z = cp->normal.z * f;
+                            o->ApplyForce(force, at, true);
+                        }
+                    }
+                    o->TakeDamage(50.0f, cp, &cp->normal, owner, type);
+                    break;
+                }
+                case 2: {
+                    CVehicle* veh = (CVehicle*)victim;
+                    if (cp->field_24[0] >= 0xd && cp->field_24[0] <= 0x10) {
+                        veh->BurstTyre(cp->field_24[0], 1);
+                        gFx.AddTyreBurst(&cp->point, &cp->normal);
+                        if (owner && (owner->m_typeStatus & 7) == 3) {
+                            if (veh->m_driver) {
+                                CEventVehicleDamageWeapon ev(veh, owner, type);
+                                veh->m_driver->GetIntelligence()->GetEventGroup()->Add(&ev, false);
+                            }
+                            for (int k = 0; k < veh->m_nMaxPassengers; k++) {
+                                if (veh->m_passengers[k]) {
+                                    CEventVehicleDamageWeapon ev(veh, owner, type);
+                                    veh->m_passengers[k]->GetIntelligence()->GetEventGroup()->Add(&ev, false);
+                                }
+                            }
+                        }
+                    } else {
+                        float dmg = (float)info->m_nDamage;
+                        if (player && gCamera.m_cams[gCamera.m_nActiveCam].m_nMode == 0x31)
+                            dmg = dmg + dmg;
+                        veh->InflictDamage(owner, type, dmg, cp->point);
+                        if (gCamera.IsSphereVisible(&cp->point, 1.0f))
+                            gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, Func_5b5f80(cp->field_24[1], 0.5f));
+                        float f = -10.0f;
+                        switch (type) {
+                            case 0x19:
+                            case 0x1b:
+                                f = -4.0f;
+                                break;
+                            case 0x18:
+                            case 0x26:
+                                f = -20.0f;
+                                break;
+                        }
+                        if (g_bffc3c < 2) {
+                            float k = (float)(veh->m_mass / 1000.0);
+                            if (k > 1.0)
+                                k = 1.0f;
+                            f = k * f;
+                            CVector* vp = EntPos_76d(veh);
+                            CVector at;
+                            at.x = cp->point.x - vp->x;
+                            at.y = cp->point.y - vp->y;
+                            at.z = cp->point.z - vp->z;
+                            CVector force;
+                            force.x = f * cp->normal.x;
+                            force.y = cp->normal.y * f;
+                            force.z = cp->normal.z * f;
+                            veh->ApplyForce(force, at, true);
+                        }
+                    }
+                    break;
+                }
+                case 1:
+                    if (gCamera.IsSphereVisible(&cp->point, 1.0f))
+                        gFx.AddBulletImpact(&cp->point, &cp->normal, cp->surfaceB, n, Func_5b5f80(cp->field_24[1], 0.5f));
+                    if (player && player->m_playerData)
+                        player->m_playerData->m_nModelIndexOfLastBuildingShot = victim->m_modelIndex;
+                    break;
+            }
+            if (incremental <= 0) {
+                CVector d;
+                d.x = end->x - start->x;
+                d.y = end->y - start->y;
+                d.z = end->z - start->z;
+                d.Normalise();
+                float dot = DotProductInline(cp->normal, d);
+                if (dot < 0.0f)
+                    AudioEngine.ReportBulletHit(victim, cp->surfaceB, &cp->point,
+                                                (float)((float)asin(-dot) * 180.0 / PI));
+            }
+        }
+    } else
+        Func_7531f0(start, end, type, owner);
+    if (owner && (owner->m_typeStatus & 7) == 3) {
+        int pt = ((CPed*)owner)->m_pedType;
+        if (pt == 0 || pt == 1)
+            CPad::GetPad(pt)->StartShake_Distance(0xf0, 0x80, EntPos_76d(FindPlayerPed(-1))->x,
+                                                  EntPos_76d(FindPlayerPed(-1))->y,
+                                                  EntPos_76d(FindPlayerPed(-1))->z);
+    }
+}
 
 // 0x76edb0
 // draft: the SEH frame and the destructor order of the two local objects are not modelled
@@ -2874,7 +3355,6 @@ extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a2228; // qword reads
 extern float gTimeStep;                                                   // 0xc0fd50
 
 float Func_76de70(CEntity* hit, CEntity* owner);                                                                        // 0x76de70
-void Func_76e1d0(CEntity* owner, CEntity* hit, float* a, float* b, float* c, int d);                                              // 0x76e1d0
 int _ftol2_sse();                                                                                               // 0x853e30
 void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
 
@@ -2889,7 +3369,8 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
         return 0;
 
     CWeaponInfo* info = GetWeaponInfo_7771e0(this->type, 1);
-    float from[3], to[3], dir[3], hitp[3];
+    float from[3], to[3], dir[3];
+    CColPoint hitp; // the original's 0x2c-byte colpoint at [ebp-0x68]
     from[0] = cam.m_vecSource.x;
     from[1] = cam.m_vecSource.y;
     from[2] = cam.m_vecSource.z;
@@ -2909,9 +3390,9 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
 
     Func_72b260(*(CVector*)from, *(CVector*)to);
     Func_746ca0((CVector*)from, (CVector*)to);
-    bool got = ProcessLineOfSight((CVector*)from, (CVector*)to, (CColPoint*)hitp, &hitEnt, true, true, true, true, true, false, false, true);
+    bool got = ProcessLineOfSight((CVector*)from, (CVector*)to, &hitp, &hitEnt, true, true, true, true, true, false, false, true);
     if (got)
-        CheckForShootingVehicleOccupant_768(&hitEnt, (CColPoint*)hitp, this->type, (CVector*)from, (CVector*)to);
+        CheckForShootingVehicleOccupant_768(&hitEnt, &hitp, this->type, (CVector*)from, (CVector*)to);
     CEntity* hit = hitEnt;
 
     g_c100b9 = 0;
@@ -2920,15 +3401,15 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
     gIgnoredEntity = 0;
 
     if (hit != 0) {
-        dir[0] = hitp[0] - from[0];
-        dir[1] = hitp[1] - from[1];
+        dir[0] = hitp.point.x - from[0];
+        dir[1] = hitp.point.y - from[1];
         range = info->range;
         float dist = sqrtf(dir[0] * dir[0] + dir[1] * dir[1]); // 2D length; x87 sqrt inputs not shown
         if (Func_76de70(hit, owner) * range < dist)
             hit = 0;
     }
 
-    Func_76e1d0(owner, hit, from, to, hitp, 0);
+    DoBulletImpact(owner, hit, (CVector*)from, (CVector*)to, &hitp, 0);
 
     int mode = ((CPed*)owner)->m_pedType; // +0x598, read as a ped's type (the draft does not check owner is a ped)
     if (mode == 0 || mode == 1) {

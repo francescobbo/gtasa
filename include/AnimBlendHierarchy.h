@@ -11,7 +11,7 @@ public:
     __declspec(noinline) void SetName(const char* n);   // 0x4d9630
     __declspec(noinline) void RemoveQuaternionFlips();  // 0x4d9980
     CAnimBlendSequence* FindSequenceByName(const char* name); // 0x4d95e0
-    void CalcTotalTime();                               // 0x4d9650
+    __declspec(noinline) void CalcTotalTime();          // 0x4d9650 (the original calls it from 0x4d9a90, 0x4df266, 0x4df610)
     __declspec(noinline) char* AllocSequenceBlock(bool compressed);
     void Uncompress();
     void RemoveUncompressedData();

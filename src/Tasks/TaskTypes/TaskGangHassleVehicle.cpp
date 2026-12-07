@@ -9,6 +9,17 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "Timer.h"
+#include "AnimBlock.h"
+#include "AnimBlendAssoc.h"
+#include "IkMgr.h"
+#include "TaskManager.h"
+#include "PedIntelligence.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "Matrix.h"
+#include "ColPoint.h"
+#include "unit_40ff50.h"
+#include "World.h"
+#include <math.h>
 
 // 0x6882d0
 CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a, float r1, float r2) {
@@ -105,3 +116,176 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
 
 // (in unit_688710's range; emitted here with the vtable)
 // 0x68c340 target: ??_GCTaskGangHassleVehicle@@UAEPAXI@Z
+
+// callees of ControlSubTask (0x68c370)
+bool Func_686ed0();                                  // 0x686ed0 the gangs anim block is wanted
+void RequestModel_408b00(int id, int flags);         // 0x408b00
+int ChooseStareGesture(CPed* ped, CEntity* held);    // 0x686dd0
+CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
+extern CColModel gColModel_ca505c; // 0xca505c the fight's col model (unit_6452b8.cpp)
+
+// (in unit_688710's range, after the deleting dtor; slot 10 of the vtable emitted here)
+// 0x68c370
+// keeps the gangs anim block referenced; after the timer, a kill-on-foot of the driver (when field_18); a driver
+// who left the vehicle is hassled on foot; near the vehicle a look at the driver; then a small state machine:
+// 0 walk up (a shake-fist now and then), 1 turn to the target heading, 2 gestures and, with the anims, kicks
+// that rock the vehicle (a fight strike against its col model, health kept)
+CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
+    CPed* ped = p;
+    if (m_pSubTask && m_pSubTask->GetTaskType() != 1000 && !m_Vehicle) {
+        if (m_pSubTask->MakeAbortable(ped, 1, 0))
+            return 0;
+        return m_pSubTask;
+    }
+    if (!m_bRemoveAnim) {
+        if (Func_686ed0()) {
+            int i = CAnimManager::GetAnimationBlockIndex("gangs");
+            if (gAnimBlocks[i].isLoaded == 1) {
+                CAnimManager::AddAnimBlockRef(i);
+                m_bRemoveAnim = 1;
+            } else
+                RequestModel_408b00(i + 0x63e7, 8);
+        }
+    } else if (!Func_686ed0()) {
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
+        m_bRemoveAnim = 0;
+    }
+    if (field_40) {
+        if (field_41) {
+            m_nTime = gTimeMs;
+            field_41 = 0;
+        }
+        bool outOfTime = m_nTime + field_3c <= gTimeMs;
+        if (outOfTime && field_18) {
+            if (m_pSubTask->GetTaskType() == 1000)
+                return m_pSubTask;
+            return new CTaskComplexKillPedOnFoot(field_34, -1, 0, 0, 0, 1);
+        }
+    }
+    if (m_Vehicle && !m_Vehicle->m_driver && field_34 && m_pSubTask->GetTaskType() != 0x4bc &&
+        m_pSubTask->MakeAbortable(ped, 1, 0)) {
+        field_31 = 3;
+        if (field_18)
+            return new CTaskGangHasslePed(field_34, 2, 12000, 20000);
+        return new CTaskGangHasslePed(field_34, 1, 12000, 20000);
+    }
+    float distSq = 100.0f;
+    if (m_pSubTask->GetTaskType() == 0x39d)
+        distSq = ((CTaskComplexTrackEntity*)m_pSubTask)->field_50;
+    if (ped->IsVisibleOnScreen() && distSq < 4.0f && !gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 60) {
+        float time = RandomRange(1000, 3000);
+        CPed* driver = m_Vehicle->m_driver;
+        if (driver)
+            gIkMgr.Func_636750("TaskHassleVehicle", ped, driver, (int)time, 5, 0, true, 0.15f, 500, 3, 0);
+    }
+    if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x39d && m_pSubTask->GetTaskType() != 0x38a)
+        return m_pSubTask;
+    if (m_Vehicle->m_fHealth < 250.0 && m_pSubTask->MakeAbortable(ped, 1, 0))
+        return CreateNextSubTask(ped);
+    char state = field_31;
+    if (state == 0) {
+        if (!ped->m_intelligence->m_TaskMgr.GetTaskSecondary(4) && RandomRange(0, 100) > 60)
+            ped->m_intelligence->m_TaskMgr.SetTaskSecondary(new CTaskSimpleShakeFist(), 4);
+        if (distSq <= field_1c * field_1c)
+            field_31 = 1;
+        ped->Say(0x101, 0, 1.0f, 0, 0, 0);
+    } else if (state == 1) {
+        float heading = GetTargetHeading(ped);
+        ped->m_fAimingRotation = heading;
+        float current = ped->GetHeading();
+        if (m_pSubTask->GetTaskType() != 0x39d)
+            return m_pSubTask;
+        if (distSq <= field_1c * field_1c) {
+            if (fabs(current - heading) < 0.05000000074505806)
+                field_31 = 2;
+        } else
+            field_31 = 0;
+    } else if (state == 2) {
+        if (m_pSubTask->GetTaskType() == 0x39d && field_1c * field_1c + 0.05000000074505806 < distSq)
+            field_31 = 0;
+        float heading = GetTargetHeading(ped);
+        float diff = fabs(ped->GetHeading() - heading);
+        if (diff >= 0.10000000149011612)
+            field_31 = 1;
+        int say = RandomRange(0, 3);
+        if (say == 0)
+            ped->Say(0xfe, 0, 1.0f, 0, 0, 0);
+        else if (say == 1)
+            ped->Say(0xff, 0, 1.0f, 0, 0, 0);
+        else if (say == 2)
+            ped->Say(0x100, 0, 1.0f, 0, 0, 0);
+        if (!m_bRemoveAnim || ped->m_nMoveState >= 6)
+            return m_pSubTask;
+        if (!ped->m_intelligence->m_TaskMgr.GetTaskSecondary(4)) {
+            float r = RandomRange(0, 200);
+            CTask* t;
+            if (r > 166.0f)
+                t = new CTaskSimpleRunAnim(0x34, 0x128, 4.0f, 0);
+            else if (r > 133.0f)
+                t = new CTaskSimpleRunAnim(0x34, 0x129, 4.0f, 0);
+            else if (r > 100.0)
+                t = new CTaskSimpleRunAnim(0x34, 0x12a, 4.0f, 0);
+            else if (r > 70.0f)
+                t = new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0);
+            else if (r > 60.0) {
+                if (ped->IsPlayingHandSignalAnim())
+                    return m_pSubTask;
+                t = new CTaskComplexPlayHandSignalAnim(-1, 4.0f);
+            } else {
+                if (r > 40.0f)
+                    field_31 = 0;
+                return m_pSubTask;
+            }
+            ped->m_intelligence->m_TaskMgr.SetTaskSecondary(t, 4);
+            return m_pSubTask;
+        }
+        if (distSq > field_1c * field_1c)
+            m_pSubTask->MakeAbortable(ped, 1, 0);
+        // the kick anims and the time in each that lands the kick
+        float hitTime = 0.5f;
+        CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, 0x128);
+        if (!anim) {
+            hitTime = 0.7f;
+            anim = GetAssociation(ped->m_rwObject, 0x129);
+            if (!anim) {
+                hitTime = 0.5f;
+                anim = GetAssociation(ped->m_rwObject, 0x12a);
+                if (!anim)
+                    return m_pSubTask;
+            }
+        }
+        if (hitTime < anim->currentTime && anim->currentTime - anim->timeStep <= hitTime) {
+            CVector force = {0.0f, 0.0f, m_Vehicle->m_mass * 0.019999999552965164};
+            CVector dir;
+            CMatrixLink* vm;
+            int side = m_nHasslePosId;
+            if (side == 0 || side == 2) {
+                vm = m_Vehicle->m_matrix;
+                CVector n = {-vm->right.x, -vm->right.y, -vm->right.z};
+                dir = n;
+            } else if (side == 1 || side == 3) {
+                dir = m_Vehicle->m_matrix->right;
+            } else if (side == 4) {
+                vm = m_Vehicle->m_matrix;
+                CVector n = {-vm->up.x, -vm->up.y, -vm->up.z};
+                dir = n;
+            } else if (side == 5) {
+                dir = m_Vehicle->m_matrix->up;
+            }
+            m_Vehicle->ApplyTurnForce(force, dir);
+            float health = m_Vehicle->m_fHealth;
+            CTaskSimpleFight fight(m_Vehicle, 0xb, 20000);
+            CMatrix m(*ped->m_matrix);
+            m.pos += ped->m_matrix->up;
+            fight.Func_63cf50(0.5f);
+            fight.m_nComboSet = 4;
+            fight.field_25 = 1;
+            fight.m_nLastCommand = 0xb;
+            if (ProcessColModels_417140(&m, &gColModel_ca505c, m_Vehicle->m_matrix, m_Vehicle->GetColModel(), g_c2e008, 0, 0, 0) > 0)
+                fight.Func_63ca30(ped, m_Vehicle, &g_c2e008[0].point, &g_c2e008[0].normal, g_c2e008[0].field_24[0], g_c2e008[0].surfaceB);
+            m_Vehicle->m_fHealth = health;
+            m_Vehicle->m_vehicleAudio.AddAudioEvent(0x6c, 0.0f);
+        }
+    }
+    return m_pSubTask;
+}

@@ -12,7 +12,7 @@ int Func_674d30(CVehicle* veh, int door, bool b);                               
 float Func_674ca0(int group, int anim);                                         // 0x674ca0
 unsigned int Func_674df0(CVehicle* veh, unsigned int door, char b);             // 0x674df0
 unsigned char Func_674eb0(CVehicle* veh, char a, char b);                       // 0x674eb0
-CVector Func_674f20(CVehicle* vehicle, int door);                               // 0x674f20
+CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door);            // 0x674f20 the door's world position (returns result)
 bool Func_6753b0(CVehicle* veh, int doorA, int doorB);                          // 0x6753b0 either door marked in use
 bool Func_6754b0(CVehicle* veh, int door);                                      // 0x6754b0
 bool Func_6754f0(CVehicle* veh, int door);                                      // 0x6754f0

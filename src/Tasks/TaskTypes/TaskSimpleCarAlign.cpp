@@ -7,6 +7,7 @@
 #include "Vehicle.h"
 #include "Matrix.h"
 #include "AnimBlendAssoc.h"
+#include "CarEnterExit.h" // 0x674f20 Func_674f20: the door's world position
 
 // 0x66aab0
 CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, CLineUp* a) {
@@ -45,11 +46,11 @@ bool CTaskSimpleCarAlign::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     return false;
 }
 
-CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world position
 // the line-up helper (+0x24) moves the ped with the vehicle; the door position is computed and unused (sic)
 // 0x66abf0
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
-    Func_674f20(m_veh, this->m_door);
+    CVector doorPos;
+    Func_674f20(&doorPos, m_veh, this->m_door);
     (this->m_lineUpTask)->Func_677940((CPed*)p, m_veh, this->m_anim);
     return true;
 }

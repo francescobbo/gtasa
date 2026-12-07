@@ -169,7 +169,9 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
         case 0x33c:
             return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Vehicle, m_TargetDoor, 0);
         case 0x389:
-            m_TargetPt = Func_674f20(m_Vehicle, m_TargetDoor);
+            CVector t;
+            Func_674f20(&t, m_Vehicle, m_TargetDoor);
+            m_TargetPt = t;
             ped->field_474 |= 8;
             return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
         case 0x384: {
@@ -199,7 +201,9 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
     if (m_bIsDriver) {
         if (m_TargetSeat) {
             m_TargetDoor = m_TargetSeat;
-            m_TargetPt = Func_674f20(veh, m_TargetSeat);
+            CVector t;
+            Func_674f20(&t, veh, m_TargetSeat);
+            m_TargetPt = t;
         } else if (Func_678d90(ped, veh, &m_TargetPt, &m_TargetDoor)) {
             this->field_28 = gTimeMs;
             this->field_2c = m_MaxSeekTime;
@@ -224,7 +228,9 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
         if (occupant && (occupant->m_nPedFlags & 0x20000000))
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         m_TargetDoor = m_TargetSeat;
-        m_TargetPt = Func_674f20(m_Vehicle, m_TargetSeat);
+        CVector t;
+        Func_674f20(&t, m_Vehicle, m_TargetSeat);
+        m_TargetPt = t;
         this->field_28 = gTimeMs;
         this->field_2c = m_MaxSeekTime;
         field_30 = 1;
@@ -249,12 +255,16 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         return new CTaskSimpleStandStill(1, false, false, 8.0f);
     int type = m_pSubTask->GetTaskType();
     if (type == 0x33c || type == 0xca || type == 0xcb || type == 0x32a) {
-        if (m_TargetDoor)
-            m_TargetPt = Func_674f20(m_Vehicle, m_TargetDoor);
+        if (m_TargetDoor) {
+            CVector t;
+            Func_674f20(&t, m_Vehicle, m_TargetDoor);
+            m_TargetPt = t;
+        }
         return m_pSubTask;
     }
     if (type == 0x389) {
-        CVector door = Func_674f20(m_Vehicle, m_TargetDoor);
+        CVector t;
+        CVector door = *Func_674f20(&t, m_Vehicle, m_TargetDoor);
         if (!IsNearVehicle(ped)) {
             m_TargetPt = door;
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
@@ -275,7 +285,8 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
     }
     if (type != 0x384)
         return 0;
-    CVector door = Func_674f20(m_Vehicle, m_TargetDoor);
+    CVector door;
+    Func_674f20(&door, m_Vehicle, m_TargetDoor);
     CTask* st;
     if (!IsNearVehicle(ped)) {
         m_TargetPt = door;
@@ -306,7 +317,9 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
             }
         }
     } else {
-        m_TargetPt = Func_674f20(m_Vehicle, m_TargetDoor);
+        CVector t;
+        Func_674f20(&t, m_Vehicle, m_TargetDoor);
+        m_TargetPt = t;
         ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&m_TargetPt, m_TargetRadius, 0);
         st = m_pSubTask;
     }

@@ -5419,8 +5419,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
             CVector pos = {x, y, z};
-            int tmp;
-            int node = *gPaths.FindNodeClosestToCoors(&tmp, pos, 1, 999999.875f, true, false, false, false, false);
+            int node = gPaths.FindNodeClosestToCoors(pos, 1, 999999.875f, true, false, false, false, false).Raw();
             char found;
             if ((unsigned short)node == 0xffff) {
                 gScriptParams[1].iParam = gScriptParams[0].iParam = 0;
@@ -5444,8 +5443,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
             CVector pos = {x, y, z};
-            int tmp;
-            int node = *gPaths.FindNodeClosestToCoors(&tmp, pos, 0, 999999.875f, false, true, false, false, false);
+            int node = gPaths.FindNodeClosestToCoors(pos, 0, 999999.875f, false, true, false, false, false).Raw();
             CVector v;
             bool ok;
             gPaths.NodeCoors_454110(&v, node, &ok);
@@ -7145,8 +7143,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
                 z = FindGroundZFor2DCoord(x, y);
             CPathFind* path = &gPaths;
             CVector pos = {x, y, z};
-            int tmp;
-            int node = *path->FindNodeClosestToCoors(&tmp, pos, 0, 999999.9f, false, true, false, false, false);
+            int node = path->FindNodeClosestToCoors(pos, 0, 999999.9f, false, true, false, false, false).Raw();
             CVector np;
             bool ok;
             path->NodeCoors_454110(&np, node, &ok);

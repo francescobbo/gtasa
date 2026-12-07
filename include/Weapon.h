@@ -4,6 +4,7 @@ class CVehicle;
 // Weapons (names ours unless noted). Fields only as far as matched code proves them.
 class CPed;
 class CEntity;
+class CColPoint;
 struct CVector;
 
 // weapon info record: 80 of 0x70 at 0xd164e8 (GetWeaponInfo_7771e0)
@@ -75,6 +76,7 @@ public:
     bool Func_76edb0(CPed* ped, int a2, int a3);                                                                        // 0x76edb0 (from unit_768cb0.cpp; ret 0xc, a2/a3 unused)
     bool Func_76f190(int owner, CVector* ent);                                                                             // 0x76f190 (from unit_768cb0.cpp; ret 8, `this` unused)
     char Func_774e80(CEntity* owner);                                                                                        // 0x774e80 (from unit_768cb0.cpp; ret 4)
+    void DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CVector* end, CColPoint* cp, int incremental); // 0x76e1d0 (ret 0x18; re3 name, by behaviour: damage, blood, sparks, sounds of one hit)
     void Shutdown();                                                                                              // 0x76d690 drops the weapon: model refs released, slot cleared
     void Reload(CPed* ped);                                                                                              // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
     bool Func_76dcb0();                                                                                                  // 0x76dcb0 the weapon info (skill 1) +0 is 0

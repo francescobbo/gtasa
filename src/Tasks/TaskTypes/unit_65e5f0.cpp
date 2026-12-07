@@ -1104,7 +1104,8 @@ void CTaskComplexShuffleSeats::Func_661020(CPed* ped) {
     else
         field_10 = 9;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector door = Func_674f20(veh, field_10);
+    CVector t;
+    CVector door = *Func_674f20(&t, veh, field_10);
     CVector d;
     d.x = door.x - pos->x;
     d.y = door.y - pos->y;

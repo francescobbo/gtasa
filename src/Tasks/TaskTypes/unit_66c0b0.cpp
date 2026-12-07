@@ -1031,7 +1031,6 @@ bool CTaskSimpleCarCloseDoorFromOutside::MakeAbortable(CPed* ped, int priority, 
 }
 
 // ---- car align / pick up bike / get in / set ped in as driver: slots outside their own rows ----
-CVector Func_674f20(CVehicle* veh, int door);                                    // 0x674f20 the door's world position
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
 void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
 void GetInAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66b830
@@ -1054,7 +1053,8 @@ CTask* CTaskSimpleCarAlign::Clone() {
 // 0x670300
 void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
     CVehicle* veh = m_veh;
-    CVector door = Func_674f20(veh, this->m_door);
+    CVector door;
+    Func_674f20(&door, veh, this->m_door);
     float dz = door.z - ((CPlaceable*)ped)->GetPosition()->z;
     if (dz < 0.0f)
         dz = 0.0f;

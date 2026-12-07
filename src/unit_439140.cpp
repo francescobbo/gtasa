@@ -31,6 +31,9 @@
 #include "Streaming.h"
 #include "unit_623985.h"
 #include "unit_7587d0.h"
+#include "unit_43c620.h"
+#include "Pickups.h"
+#include "Wanted.h"
 void Func_43b630();    // 0x43b630
 void Func_43bb10();    // 0x43bb10
 void Func_43c4e0();    // 0x43c4e0 (no arguments: cdecl, never reads [ebp+8])
@@ -1247,3 +1250,294 @@ void BulkCall_43c1f0() {
         }
     }
 }
+
+void SetStatValue(unsigned short stat, float v); // 0x570900 (unit_568ca0.cpp)
+extern char g_c9d00b;                            // 0xc9d00b (unit_62d160.cpp)
+extern float g_d0d074;                           // 0xd0d074 rain (unit_7587d0.cpp)
+extern float gWind;                              // 0xd0d040 wind strength (Entity.cpp)
+extern unsigned short gModel_93fe44;             // 0x93fe44 (unit_458e20.cpp)
+
+// cheat 2: the third weapon set (the same shape as 0x43a9b0 and 0x43ac90)
+// 0x43af30
+void Func_43af30() {
+    RequestModel_408b00(0x155, 2);
+    RequestModel_408b00(0x15b, 2);
+    RequestModel_408b00(0x15f, 2);
+    RequestModel_408b00(0x161, 2);
+    RequestModel_408b00(0x164, 2);
+    RequestModel_408b00(0x168, 2);
+    RequestModel_408b00(0x16b, 2);
+    RequestModel_408b00(0x16c, 2);
+    LoadAllRequestedModels_40fc00(0);
+
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(9, 0, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x27, 5, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x17, 0x28, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x1b, 0x1e, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x1d, 100, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x1f, 0x96, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x24, 200, 1);
+
+    if (FindPlayerPed(1)) {
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(9, 0, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x27, 5, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x17, 0x28, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x1b, 0x1e, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x1d, 100, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x1f, 0x96, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x24, 200, 1);
+    }
+
+    SetModelIsDeletable_40a060(0x155);
+    SetModelIsDeletable_40a060(0x15b);
+    SetModelIsDeletable_40a060(0x15f);
+    SetModelIsDeletable_40a060(0x161);
+    SetModelIsDeletable_40a060(0x164);
+    SetModelIsDeletable_40a060(0x168);
+    SetModelIsDeletable_40a060(0x16b);
+    SetModelIsDeletable_40a060(0x16c);
+}
+
+static inline CWanted* PlayerWanted_43b280(CPlayerPed* p) { return p->m_playerData ? p->m_playerData->m_pWanted : 0; }
+// cheat 4: the wanted level + 2, at most 6 (CWanted::CheatWantedLevel through 0x626b90; the min is a macro:
+// the original reads the level again for the result)
+// 0x43b280
+void WantedLevelUpCheat_43b280() {
+#define MIN_43b280(a, b) ((a) < (b) ? (a) : (b))
+    FindPlayerPed(-1)->Func_626b90(MIN_43b280(PlayerWanted_43b280(FindPlayerPed(-1))->m_WantedLevel + 2, 6));
+#undef MIN_43b280
+}
+
+// cheat 5: wanted level 0 (CWanted::CheatWantedLevel through 0x626b90)
+// 0x43b310
+void WantedLevelClearCheat_43b310() { FindPlayerPed(-1)->Func_626b90(0); }
+
+// cheats 6-10: force a weather type (ForceWeatherNow)
+// 0x43b330
+void ForceWeatherCheat_43b330() { ForceWeatherNow(1); }
+
+// 0x43b340
+void ForceWeatherCheat_43b340() { ForceWeatherNow(0); }
+
+// 0x43b350
+void ForceWeatherCheat_43b350() { ForceWeatherNow(4); }
+
+// 0x43b360
+void ForceWeatherCheat_43b360() { ForceWeatherNow(0x10); }
+
+// 0x43b370
+void ForceWeatherCheat_43b370() { ForceWeatherNow(9); }
+
+// cheat 12: the time scale doubles, up to 4
+// 0x43b380
+void TimeScaleUpCheat_43b380() {
+    if (gTimeScale < 4.0f)
+        gTimeScale = gTimeScale + gTimeScale;
+}
+
+// cheat 13: the time scale halves, down to 0.25
+// 0x43b3b0
+void TimeScaleDownCheat_43b3b0() {
+    if (gTimeScale > 0.25f)
+        gTimeScale = gTimeScale * 0.5;
+}
+
+// cheats 32 and 33 exclude each other
+// 0x43b4c0
+void Func_43b4c0() {
+    gCheatActive[32] = gCheatActive[32] == 0;
+    if (gCheatActive[32])
+        gCheatActive[33] = 0;
+}
+
+// 0x43b4e0
+void Func_43b4e0() {
+    gCheatActive[33] = gCheatActive[33] == 0;
+    if (gCheatActive[33])
+        gCheatActive[32] = 0;
+}
+
+// cheats 36-38: stats 0x15 / 0x17 (SetStatValue), then the player's look is rebuilt
+// 0x43b500
+void Func_43b500() {
+    SetStatValue(0x15, 1000.0f);
+    if (FindPlayerPed(-1)->m_pedState != 0x32)
+        Func_5bc1d0(FindPlayerPed(-1), 0);
+}
+
+// 0x43b540
+void Func_43b540() {
+    SetStatValue(0x17, 1000.0f);
+    if (FindPlayerPed(-1)->m_pedState != 0x32)
+        Func_5bc1d0(FindPlayerPed(-1), 0);
+}
+
+// 0x43b580
+void Func_43b580() {
+    SetStatValue(0x15, 0.0f);
+    SetStatValue(0x17, 0.0f);
+    if (FindPlayerPed(-1)->m_pedState != 0x32)
+        Func_5bc1d0(FindPlayerPed(-1), 0);
+}
+
+// 0x43b7d0
+void Func_43b7d0() {
+    g_c9d00b = (gCheatActive[43] = gCheatActive[43] == 0) != 0;
+}
+
+// 0x43b8a0
+void Func_43b8a0() {
+    gCheatActive[46] = gCheatActive[46] == 0;
+    if (gCheatActive[46]) {
+        Func_43be70(0x2e);
+        ResortCarLists();
+    }
+}
+
+// 0x43b8d0
+void Func_43b8d0() {
+    gCheatActive[47] = gCheatActive[47] == 0;
+    if (gCheatActive[47]) {
+        Func_43be70(0x2f);
+        ResortCarLists();
+    }
+}
+
+// cheat 55: the clock to 00:00:00
+// 0x43b900
+void Func_43b900() {
+    gCheatActive[55] = gCheatActive[55] == 0;
+    if (gCheatActive[55]) {
+        gClockHours = 0;
+        gClockMinutes = 0;
+        gClockSeconds = 0;
+    }
+}
+
+// cheat 56: the clock to 21:00:00
+// 0x43b930
+void Func_43b930() {
+    gCheatActive[56] = gCheatActive[56] == 0;
+    if (gCheatActive[56]) {
+        gClockHours = 0x15;
+        gClockMinutes = 0;
+        gClockSeconds = 0;
+    }
+}
+
+// cheat 57: weather 0x10, rain and wind 1
+// 0x43b960
+void Func_43b960() {
+    ForceWeatherNow(0x10);
+    gWind = g_d0d074 = 1.0f;
+}
+
+// cheat 58
+// 0x43b980
+void ForceWeatherCheat_43b980() { ForceWeatherNow(0x13); }
+
+// cheat 59: empty
+// 0x43b990
+void Func_43b990() {}
+
+// cheat 65: wanted level 0 (CWanted::CheatWantedLevel through 0x626b90), then the flag toggles
+// 0x43bab0
+void Func_43bab0() {
+    FindPlayerPed(-1)->Func_626b90(0);
+    gCheatActive[65] = gCheatActive[65] == 0;
+}
+
+// cheat 66: wanted level 6 (CWanted::CheatWantedLevel through 0x626b90)
+// 0x43bae0
+void WantedLevelMaxCheat_43bae0() { FindPlayerPed(-1)->Func_626b90(6); }
+
+// 0x43bb00
+void Func_43bb00() { gCheatActive[69] = gCheatActive[69] == 0; }
+
+// 0x43bc70
+void Func_43bc70() {
+    gCheatActive[71] = gCheatActive[71] == 0;
+    if (gCheatActive[71]) {
+        CPickups::GivePlayerGoodiesWithPickUpMI(gModel_93fe44, 0);
+        return;
+    }
+    FindPlayerPed(-1)->m_playerData->m_nPlayerFlags &= ~2u;
+}
+
+// 0x43bcb0
+void Func_43bcb0() {
+    gCheatActive[73] = gCheatActive[73] == 0;
+    if (gCheatActive[73] && FindPlayerPed(-1)->m_weapons[4].type == 0) {
+        FindPlayerPed(-1)->SetPendingWeapon(0x1c, 0x96);
+        FindPlayerPed(-1)->SetCurrentWeapon(0x1c);
+    }
+}
+
+// 0x43bd10
+void Func_43bd10() { SetStatValue(0x16, 1000.0f); }
+
+// 0x43bd30
+void Func_43bd30() {
+    SetStatValue(0x45, 1000.0f);
+    SetStatValue(0x46, 1000.0f);
+    SetStatValue(0x47, 1000.0f);
+    SetStatValue(0x48, 1000.0f);
+    SetStatValue(0x49, 1000.0f);
+    SetStatValue(0x4a, 1000.0f);
+    SetStatValue(0x4b, 1000.0f);
+    SetStatValue(0x4c, 1000.0f);
+    SetStatValue(0x4d, 1000.0f);
+    SetStatValue(0x4e, 1000.0f);
+    SetStatValue(0x4f, 1000.0f);
+}
+
+// 0x43be10
+void Func_43be10() {
+    SetStatValue(0xa0, 1000.0f);
+    SetStatValue(0xdf, 1000.0f);
+    SetStatValue(0xe5, 1000.0f);
+    SetStatValue(0xe6, 1000.0f);
+}
+
+// cheat 26: every vehicle in the pool blows up (CVehicle::BlowUpCar, vtable +0xa4)
+// 0x43c300
+void BlowUpCarsCheat_43c300() {
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
+    for (int i = pool->size; i;) {
+        i--;
+        if (!pool->flags[i].free) {
+            CVehicle* v = &pool->objects[i];
+            if (v)
+                v->BlowUpCar(0, false);
+        }
+    }
+}
+
+// ---- the cheat table (0x9142d8, .data): ToggleCheat (0x43a770) and the cheat-string check call entry i; 0 = a cheat
+// without a function (only its gCheatActive flag toggles). Entries from the exe's relocations; 0x43ca20-0x43cc10 are
+// unit_43c620.cpp's (unit_43c620.h).
+void (*gCheatFuncs_9142d8[0x5c])() = { // 0x9142d8
+    Func_43a9b0, Func_43ac90, Func_43af30, Func_43b230,   // 0-3
+    WantedLevelUpCheat_43b280, WantedLevelClearCheat_43b310, ForceWeatherCheat_43b330, ForceWeatherCheat_43b340,   // 4-7
+    ForceWeatherCheat_43b350, ForceWeatherCheat_43b360, ForceWeatherCheat_43b370, 0,   // 8-11
+    TimeScaleUpCheat_43b380, TimeScaleDownCheat_43b3b0, Func_43c0a0, BulkCall_43c1f0,   // 12-15
+    0, SpawnVehicleCheat_43ca20, SpawnVehicleCheat_43ca30, SpawnVehicleCheat_43ca40,   // 16-19
+    SpawnVehicleCheat_43ca50, SpawnVehicleCheat_43ca60, SpawnVehicleCheat_43ca70, SpawnVehicleCheat_43ca80,   // 20-23
+    SpawnVehicleCheat_43ca90, SpawnVehicleCheat_43caa0, BlowUpCarsCheat_43c300, 0,   // 24-27
+    0, Func_43b3e0, 0, 0,   // 28-31
+    Func_43b4c0, Func_43b4e0, 0, 0,   // 32-35
+    Func_43b500, Func_43b540, Func_43b580, Func_43b5d0,   // 36-39
+    Func_43c350, Func_43b630, Func_43b760, Func_43b7d0,   // 40-43
+    Func_43c3d0, Func_43b7f0, Func_43b8a0, Func_43b8d0,   // 44-47
+    0, 0, SpawnVehicleCheat_43cab0, SpawnVehicleCheat_43cac0,   // 48-51
+    0, 0, 0, Func_43b900,   // 52-55
+    Func_43b930, Func_43b960, ForceWeatherCheat_43b980, Func_43b990,   // 56-59
+    0, 0, 0, Func_43b9a0,   // 60-63
+    Func_43b9f0, Func_43bab0, WantedLevelMaxCheat_43bae0, 0,   // 64-67
+    0, Func_43bb00, Func_43bb10, Func_43bc70,   // 68-71
+    0, Func_43bcb0, 0, Func_43c4e0,   // 72-75
+    0, 0, 0, 0,   // 76-79
+    0, Func_43bd10, Func_43bd30, Func_43be10,   // 80-83
+    SpawnVehicleCheat_43cad0, SpawnVehicleCheat_43cae0, SpawnTankerAndTrailerCheat_43caf0, SpawnVehicleCheat_43cbf0,   // 84-87
+    SpawnVehicleCheat_43cc00, SpawnVehicleCheat_43cc10, 0, 0,   // 88-91
+};

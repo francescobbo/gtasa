@@ -97,6 +97,7 @@
 #include "VehiclePoolSlot.h"
 #include "KeyFrameTrans.h"
 #include "Common.h"
+#include "unit_768cb0.h"
 #include "rw_api.h"
 #include "unit_40ff50.h"
 extern int gCarCounts[7]; // 0x9e0bd4
@@ -4105,7 +4106,6 @@ void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c* param_2) {
     return;
 }
 
-unsigned int Ext_76aeb0(CEntity*, int, float, float, float, float, float*, CEntity*); // 0x76aeb0
 
 // Field offsets follow the original object layout.
 
@@ -4370,7 +4370,7 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
         pos.y = delta.y + pos.y;
         pos.z = delta.z + pos.z;
         this->field_4a9 = ((bVar1 == 0) * '\x04' ^ bVar8) & 0xc ^ bVar8;
-        Ext_76aeb0(param_1, (int)(0x15), (float)(pos.x), (float)(pos.y), (float)(pos.z), (float)(0.0), &mtx->up.x, 0);
+        AddProjectile_76aeb0(param_1, 0x15, pos, 0.0f, &mtx->up, 0);
         if (((this->m_driver != 0) &&
              (bVar2 = this->m_driver->IsPlayer(), bVar2)) &&
             ((iVar6 = this->m_driver->m_pedType, iVar6 == 0 || (iVar6 == 1)))) {
@@ -4457,7 +4457,11 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                 pfVar10 = mtx ? &mtx->pos : param_1->m_placement.GetPos();
                 fVar1 = (float)-2.5;
                 fVar2 = (float)-1.0;
-                Ext_76aeb0(param_1, (int)(0x3a),(float)(pfVar10->x + mtx->at.x * fVar2 + mtx->up.x * fVar1), (float)(pfVar10->y + mtx->up.y * fVar1 + mtx->at.y * fVar2), (float)(pfVar10->z + fVar1 * mtx->up.z + fVar2 * mtx->at.z), (float)(0.0), &mtx->up.x, (int)(0));
+                CVector at;
+                at.x = pfVar10->x + mtx->at.x * fVar2 + mtx->up.x * fVar1;
+                at.y = pfVar10->y + mtx->up.y * fVar1 + mtx->at.y * fVar2;
+                at.z = pfVar10->z + fVar1 * mtx->up.z + fVar2 * mtx->at.z;
+                AddProjectile_76aeb0(param_1, 0x3a, at, 0.0f, &mtx->up, 0);
                 (this->m_nGunFiringTime) = gTimeMs;
             }
             sVar4 = ((pvVar7))->GetCarGunFired();
@@ -8430,13 +8434,13 @@ void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
     if (param_4 == 0 || gTimeMs > (unsigned int)(this->GetPlaneOrdnanceRateOfFire(param_3) + iVar6)) {
         CMatrix* m = this->m_matrix;
         CVector* pv = m ? &m->pos : (CVector*)&this->m_placement;
-        float base[3];
+        CVector base;
         float v[3];
         float A[3];
-        float U[3];
-        base[0] = pv->x;
-        base[1] = pv->y;
-        base[2] = pv->z;
+        CVector U;
+        base.x = pv->x;
+        base.y = pv->y;
+        base.z = pv->z;
         this->Func_70e8c0(v, param_3);
         unsigned char b = this->field_4a9;
         unsigned char bv2 = (b >> 2) & 3;
@@ -8452,20 +8456,20 @@ void CVehicle::Func_71a820(CEntity* param_2, int param_3, char param_4) {
         A[0] = s * m->up.x;
         A[1] = m->up.y * s;
         A[2] = s * m->up.z;
-        U[0] = A[0] * gTimeStep;
-        U[1] = A[1] * gTimeStep;
-        U[2] = A[2] * gTimeStep;
+        U.x = A[0] * gTimeStep;
+        U.y = A[1] * gTimeStep;
+        U.z = A[2] * gTimeStep;
         // the original reuses U's slots for the int copy of the matrix row (passed as dir)
-        v[0] = U[0] + v[0];
-        U[0] = m->up.x;
-        v[1] = v[1] + U[1];
-        U[1] = m->up.y;
-        v[2] = v[2] + U[2];
-        U[2] = m->up.z;
-        base[0] = base[0] + v[0];
-        base[1] = base[1] + v[1];
-        base[2] = base[2] + v[2];
-        Ext_76aeb0(this, 0x14, base[0], base[1], base[2], gTimeStep, U, param_2);
+        v[0] = U.x + v[0];
+        U.x = m->up.x;
+        v[1] = v[1] + U.y;
+        U.y = m->up.y;
+        v[2] = v[2] + U.z;
+        U.z = m->up.z;
+        base.x = base.x + v[0];
+        base.y = base.y + v[1];
+        base.z = base.z + v[2];
+        AddProjectile_76aeb0(this, 0x14, base, gTimeStep, &U, param_2);
         if (this->m_driver != 0 && this->m_driver->IsPlayer()) {
             int type = this->m_driver->m_pedType;
             if (type == 0 || type == 1) {

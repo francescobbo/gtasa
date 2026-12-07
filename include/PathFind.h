@@ -37,7 +37,6 @@ public:
     bool IsWaterNodeNearby(CVector pos, float radius);                                                                                          // 0x4549a0  (from Streaming.cpp; the definition returns bool) (gta-reversed, by behaviour)
     float ColumnMin(int column);                                                                                                          // 0x451250  (from unit_427520.cpp)
     float RowMin(int row);                                                                                                                // 0x451270  (from unit_427520.cpp)
-    int* FindNodeClosestToCoors(int* out, CVector pos, unsigned char type, float maxDist, bool a, bool b, bool c, bool d, bool e); // 0x453020 (the node address, a 4-byte class, by hidden pointer; kept for TheScripts: the original reads `mov eax,[eax]` through the returned pointer, the by-value form below makes 0x484e70 worse)
     CVector* NodeCoors_454110(CVector* out, int node, bool* ok);                                                                          // 0x454110
     bool Func_5ef120();                                                                                                                   // 0x5ef120 save the +0x3568 records
     bool Func_5ef160();                                                                                                                   // 0x5ef160 load them

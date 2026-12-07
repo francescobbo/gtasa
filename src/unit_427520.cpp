@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "unit_768cb0.h"
 #include "ZoneInfo.h"
 #include "NodeAddress.h"
 #include "Maths.h"
@@ -3069,7 +3070,6 @@ CPhysical* Func_560df0_41e(int player);                                         
 CVector* FindPlayerCoors_560f20(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
-unsigned Ext_76aeb0(CEntity* v, int type, float x, float y, float z, float force, CVector* dir, CEntity* target);                                                                                  // 0x76aeb0
 
 static float* EntityPos_427520(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
@@ -3668,11 +3668,11 @@ void Draft_42b1d0(CVehicle* veh, CEntity* target) {
             float f1 = (float)3.0;
             float f2 = (float)4.0;
             float* p = m ? &m->pos.x : &veh->m_placement.x;
-            Ext_76aeb0(veh, 0x14,
-                       p[0] + m->up.x * f2 - m->at.x * f1,
-                       p[1] + m->up.y * f2 - m->at.y * f1,
-                       p[2] + m->up.z * f2 - m->at.z * f1,
-                       1.0f, &m->up, target);
+            CVector at;
+            at.x = p[0] + m->up.x * f2 - m->at.x * f1;
+            at.y = p[1] + m->up.y * f2 - m->at.y * f1;
+            at.z = p[2] + m->up.z * f2 - m->at.z * f1;
+            AddProjectile_76aeb0(veh, 0x14, at, 1.0f, &m->up, target);
         }
     }
 }
@@ -4049,11 +4049,11 @@ void Draft_42d070(CHeli* veh, CEntity* target) {
             oz = -oz;
         }
         float fwd = (float)4.0;
-        Ext_76aeb0(veh, 0x13,
-                   vp[0] + ox + m->up.x * fwd,
-                   vp[1] + oy + m->up.y * fwd,
-                   vp[2] + oz + m->up.z * fwd,
-                   1.0f, &m->up, 0);
+        CVector at;
+        at.x = vp[0] + ox + m->up.x * fwd;
+        at.y = vp[1] + oy + m->up.y * fwd;
+        at.z = vp[2] + oz + m->up.z * fwd;
+        AddProjectile_76aeb0(veh, 0x13, at, 1.0f, &m->up, 0);
     }
 }
 

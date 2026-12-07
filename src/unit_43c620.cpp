@@ -151,6 +151,46 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
     return veh;
 }
 
+// cheats 17-25, 50, 51, 84, 85, 87-89 (the table 0x9142d8): each spawns one vehicle model with 0x43c620
+// 0x43ca20
+void SpawnVehicleCheat_43ca20() { SpawnVehicleCheat_43c620(0x1b0); }
+
+// 0x43ca30
+void SpawnVehicleCheat_43ca30() { SpawnVehicleCheat_43c620(0x1f8); }
+
+// 0x43ca40
+void SpawnVehicleCheat_43ca40() { SpawnVehicleCheat_43c620(0x1f9); }
+
+// 0x43ca50
+void SpawnVehicleCheat_43ca50() { SpawnVehicleCheat_43c620(0x1f6); }
+
+// 0x43ca60
+void SpawnVehicleCheat_43ca60() { SpawnVehicleCheat_43c620(0x1f7); }
+
+// 0x43ca70
+void SpawnVehicleCheat_43ca70() { SpawnVehicleCheat_43c620(0x1ba); }
+
+// 0x43ca80
+void SpawnVehicleCheat_43ca80() { SpawnVehicleCheat_43c620(0x199); }
+
+// 0x43ca90
+void SpawnVehicleCheat_43ca90() { SpawnVehicleCheat_43c620(0x198); }
+
+// 0x43caa0
+void SpawnVehicleCheat_43caa0() { SpawnVehicleCheat_43c620(0x1c9); }
+
+// 0x43cab0
+void SpawnVehicleCheat_43cab0() { SpawnVehicleCheat_43c620(0x208); }
+
+// 0x43cac0
+void SpawnVehicleCheat_43cac0() { SpawnVehicleCheat_43c620(0x21b); }
+
+// 0x43cad0
+void SpawnVehicleCheat_43cad0() { SpawnVehicleCheat_43c620(0x1a9); }
+
+// 0x43cae0
+void SpawnVehicleCheat_43cae0() { SpawnVehicleCheat_43c620(0x1d7); }
+
 // 0x43caf0
 void SpawnTankerAndTrailerCheat_43caf0() {
     CVehicle* cab = SpawnVehicleCheat_43c620(0x202);
@@ -175,6 +215,15 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     WorldAdd(trailer);
     trailer->SetTowLink((CAutomobile*)cab, 1); // the virtual at slot 61 (0xf4), CTrailer::SetTowLink
 }
+
+// 0x43cbf0
+void SpawnVehicleCheat_43cbf0() { SpawnVehicleCheat_43c620(0x1e6); }
+
+// 0x43cc00
+void SpawnVehicleCheat_43cc00() { SpawnVehicleCheat_43c620(0x201); }
+
+// 0x43cc10
+void SpawnVehicleCheat_43cc10() { SpawnVehicleCheat_43c620(0x22c); }
 
 // 0x43cc30
 int Func_43cc30(int a0) {

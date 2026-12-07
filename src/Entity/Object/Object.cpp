@@ -663,7 +663,6 @@ void CObject::SetIsStatic(int a0) {
 }
 
 float GetATanOfXY(float x, float y);                                                                   // 0x54cbd0
-bool Ext_76aeb0(CEntity* creator, int type, CVector pos, float force, CVector* dir, CEntity* target); // 0x76aeb0 a projectile
 // turns towards the player's vehicle (not kinds 1 / 2) or the player with task 0x517, when not more than 2
 // below and y < 2100; idles round otherwise; fires a projectile (type 0x14) once a second when within
 // 120 and aimed to 0.1
@@ -746,7 +745,7 @@ void CObject::ProcessSamSite() {
             d.y = 2.0f;
             d.z = 4.0f;
             CVector t;
-            Ext_76aeb0(this, 0x14, *MultiplyMatrixWithVector(&t, m_matrix, &d), 0.0f, &dir, target);
+            AddProjectile_76aeb0(this, 0x14, *MultiplyMatrixWithVector(&t, m_matrix, &d), 0.0f, &dir, target);
         }
     }
 }

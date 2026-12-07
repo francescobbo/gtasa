@@ -63,7 +63,7 @@ def check_files(files, rows):
     lib |= {"__fltused", "__chkstk", "__alloca_probe", "___security_cookie"}  # compiler/linker helpers
     bad = 0
     for f in files:
-        obj = os.path.join(ROOT, "build/match", "src_" + os.path.splitext(f[4:] if f.startswith("src/") else f)[0].replace("/", "_").lower() + ".obj")
+        obj = os.path.join(ROOT, "build/match", os.path.splitext(f)[0].replace("/", "_").lower() + ".obj")  # src_x_y / third_party_x_y
         if not os.path.exists(obj):
             print(f"{f}: no {os.path.relpath(obj, ROOT)}: run ./match --file {f}")
             bad += 1

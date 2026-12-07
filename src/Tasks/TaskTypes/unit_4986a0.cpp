@@ -191,77 +191,7 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMoveS
 template <>
 void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetRadius3(float a0) { radius3 = a0; }
 
-static CVector* EntityPos_499(CEntity* e) {
-    return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-}
-// turns an entity to face dir (heading about z, pitch about x) at position p
-static void Face_499(CEntity* e, float pitch, float heading, CVector p) {
-    e->m_matrix->SetRotateX(pitch);
-    e->m_matrix->RotateZ(heading);
-    CVector* q = &e->m_matrix->pos;
-    q->x += p.x;
-    q->y += p.y;
-    q->z += p.z;
-    if (e->m_rwObject) {
-        RwMatrix* rw = &e->m_rwObject->parent->modelling;
-        if (e->m_matrix)
-            e->m_matrix->UpdateRwMatrix(rw);
-        else
-            e->m_placement.UpdateRwMatrix(rw);
-    }
-    e->UpdateRwFrame();
-}
-// 8 search lights (0x7c): in use, state (0x80 flag | 1 to A, 2 to B, 3 to an entity, 4 to A
-// once), the target point moves along the path, then the bulb and the housing are turned to face it
-// 0x4994b0
-void ProcessAllSearchLights() {
-    for (int i = 0; i < 8; i++) {
-        tScriptSearchlight& E = ScriptSearchLightArray[i];
-        if (!E.m_bUsed || !((signed char)E.m_nCurrentState < 0))
-            continue;
-        CVector* pos = &E.m_Target;
-        CVector* A = &E.m_PathCoord1;
-        CVector* B = &E.m_PathCoord2;
-        float& speed = E.m_fPathSpeed;
-        CVector t;
-        int st = E.m_nCurrentState & 0x7f;
-        if (st >= 1 && st <= 4) {
-            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499(E.m_FollowingEntity)
-                                                 : A;
-            CVector d = {tgt->x - pos->x, tgt->y - pos->y, tgt->z - pos->z};
-            if (speed < (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z)) {
-                d.Normalise();
-                pos->x += speed * d.x;
-                pos->y += speed * d.y;
-                pos->z += speed * d.z;
-            } else {
-                *pos = *tgt;
-                if (st == 1)
-                    E.m_nCurrentState = 0x82;
-                else if (st == 2)
-                    E.m_nCurrentState = 0x81;
-                else if (st == 4) {
-                    E.m_nCurrentState = 0x80;
-                    A->x = A->y = A->z = 0.0f;
-                    speed = 0.0f;
-                }
-            }
-        }
-        CEntity* ea = E.m_Bulb;
-        if (!ea)
-            continue;
-        CVector* p = EntityPos_499(ea);
-        t.x = pos->x - p->x;
-        t.y = pos->y - p->y;
-        t.z = pos->z - p->z;
-        t.Normalise();
-        float heading = (float)atan2(-t.x, t.y);
-        float pitch = (float)atan2(t.z, (float)sqrt(t.x * t.x + t.y * t.y));
-        CVector at = ea->m_matrix->pos;
-        Face_499(ea, pitch, heading, at);
-        Face_499(E.m_Housing, pitch, heading, at); // the original reuses the first entity's position
-    }
-}
+// 0x4994b0: Scripts/unit_4993c0.cpp
 
 float Func_56f540(unsigned short a0);                 // 0x56f540
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
@@ -1315,42 +1245,27 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() {
 // 0x498c60
 // point inside the oriented box of script thing idx: p - origin projected on both axes (each axis
 // normalised, divided by its old length), inside when the squared sum is <= 1
-int IsPointWithinSearchLight(CVector* p, int idx) {
-    tScriptSearchlight& e = ScriptSearchLightArray[idx];
-    CVector o = e.m_TargetSpot;
-    CVector a = e.vf64;
-    CVector b = e.vf70;
-    CVector q = *p - o;
+bool IsPointWithinSearchLight(CVector* p, int idx) {
+    bool inside = false;
+    CVector a = ScriptSearchLightArray[idx].vf64;
+    CVector b = ScriptSearchLightArray[idx].vf70;
     float lenA = a.NormaliseAndMag();
     float lenB = b.NormaliseAndMag();
-    float u = DotProduct(q, a) / lenA;
-    float v = DotProduct(q, b) / lenB;
-    return u * u + v * v <= 1.0;
+    CVector q;
+    q.x = p->x - ScriptSearchLightArray[idx].m_TargetSpot.x;
+    q.y = p->y - ScriptSearchLightArray[idx].m_TargetSpot.y;
+    q.z = p->z - ScriptSearchLightArray[idx].m_TargetSpot.z;
+    float u = a.x * q.x + a.y * q.y + a.z * q.z;
+    u /= lenA;
+    float v = b.x * q.x + b.y * q.y + b.z * q.z;
+    v /= lenB;
+    if (u * u + v * v <= 1.0)
+        inside = true;
+    return inside;
 }
 
 
-// 0x4993c0
-unsigned int Func_4993c0(unsigned int param_1, CPed* param_2) {
-    char cVar1;
-    int iVar2;
-    CVector* puVar3;
-    CVector local_10;
-
-    iVar2 = GetActualScriptThingIndex((unsigned int)(param_1), (unsigned char)(2));
-    if (-1 < iVar2) {
-        if ((intptr_t)param_2->m_matrix == 0) {
-            puVar3 = param_2->m_placement.GetPos();
-        } else {
-            puVar3 = &param_2->m_matrix->pos;
-        }
-        local_10 = *puVar3;
-        cVar1 = IsPointWithinSearchLight(&local_10, (int)(iVar2));
-        if (cVar1 != '\0') {
-            return 1;
-        }
-    }
-    return 0;
-}
+// 0x4993c0: Scripts/unit_4993c0.cpp
 
 int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
@@ -1390,7 +1305,6 @@ CEntitySeekPosCalculatorRadiusAngleOffset::CEntitySeekPosCalculatorRadiusAngleOf
 
 CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
-void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // 0x498fb0
 unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
@@ -1452,54 +1366,7 @@ switchD_00499040_default:
     return (unsigned int)fVar2;
 }
 
-// 0x499910
-void Func_499910() {
-    CVector* pfVar1;
-    CVector* pfVar2;
-    uintptr_t uVar3;
-    tScriptSearchlight* rec;
-    CPlaceable* pvVar5;
-    unsigned char local_20[12];
-    float local_93f584;
-    float local_10;
-    float local_c;
-    int local_8;
-
-    rec = ScriptSearchLightArray; // the original's pointer is biased to +0x44 (0xb0c704)
-    local_8 = 8;
-    uVar3 = 0x216;
-    do {
-        if (rec->m_bUsed != '\0') {
-            pvVar5 = rec->m_AttachedEntity;
-            if ((pvVar5 == 0) && (pvVar5 = rec->m_Bulb, pvVar5 == 0)) {
-                Func_6fa220(uVar3, rec->m_Origin, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
-            } else {
-                local_93f584 = rec->m_Origin.x;
-                local_10 = rec->m_Origin.y;
-                local_c = rec->m_Origin.z;
-                if (pvVar5->m_matrix == 0) {
-                    pvVar5->AllocateMatrix();
-                    pvVar5->m_placement.UpdateMatrix(pvVar5->m_matrix);
-                }
-                pfVar1 = Multiply3x3_MV((CVector*)(local_20), pvVar5->m_matrix, (CVector*)(&local_93f584));
-                if (pvVar5->m_matrix == 0) {
-                    pfVar2 = pvVar5->m_placement.GetPos();
-                } else {
-                    pfVar2 = &pvVar5->m_matrix->pos;
-                }
-                local_93f584 = pfVar2->x + pfVar1->x;
-                local_10 = pfVar2->y + pfVar1->y;
-                local_c = pfVar2->z + pfVar1->z;
-                CVector lv = {local_93f584, local_10, local_c};
-                Func_6fa220(uVar3, lv, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
-            }
-        }
-        rec = rec + 1;
-        uVar3 = uVar3 + 1;
-        local_8 = local_8 + -1;
-    } while (local_8 != 0);
-    return;
-}
+// 0x499910: Scripts/unit_4993c0.cpp
 
 // 0x499270 target: ?MakeAbortable@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE_NPAVCPed@@HPAVCEvent@@@Z
 // the same body as the template's (0x470070, Standard calculator; defined in unit_46f3a0.cpp)
@@ -1653,25 +1520,7 @@ void MoveSearchLightBetweenTwoPoints(int handle, float p2, float p3, float p4, f
     *slot = 0;
 }
 
-// 0x498c60 (alias: the call stays out of line, as in the original; only al is read)
-char IsPointWithinSearchLight_alias(CVector* p, int idx);
-
-// 0x499420
-// point = the 3 dwords at the object's +0x4, or at +0x30 of the object at +0x14 when that is set;
-// the first type 2 script thing whose box holds it gives *out = index | its word at +0x4 << 16
-char IsEntityWithinAnySearchLight(CPlaceable* a0, int* out) {
-    *out = 0xffffffff;
-    CVector* src = a0->m_matrix ? &a0->m_matrix->pos : a0->m_placement.GetPos();
-    CVector p = *src;
-    for (int i = 0; i < 16; i++) {
-        if (ScriptSearchLightArray[i].m_bUsed && IsPointWithinSearchLight_alias(&p, i)) {
-            unsigned v = (unsigned)(unsigned short)ScriptSearchLightArray[i].m_nId << 16;
-            *out = v | i;
-            return 1;
-        }
-    }
-    return 0;
-}
+// 0x499420: Scripts/unit_4993c0.cpp
 
 // 0x49b9d0 target: ?Clone@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@XZ
 // the RadiusAngleOffset instance: a new one from the same arguments (the timers and the flag

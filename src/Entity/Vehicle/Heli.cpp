@@ -31,6 +31,7 @@
 #include "PlayerPed.h"
 #include "World.h"
 #include "StreamingInfo_407.h"
+#include "Im3DVertex.h"
 extern int gCarCounts[7]; // 0x9e0bd4
 int d6c_cb92d4; // 0xcb92d4
 float g_cb9054; // 0xcb9054
@@ -697,6 +698,178 @@ void CHeli::PreRender() {
     }
 
     UpdateBmxVehicleShadow(this, 2);
+}
+
+void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                    char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                             short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                             unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
+extern float gFlt_943ff0;                // 0x943ff0
+extern int gNumTempVerts;                // 0xced22c
+extern int gNumTempIndices;              // 0xced2a0
+
+// 0x6fa220
+// one search light: a corona at the origin (by how much it faces the camera), the light cone from a circle of
+// baseRadius at the origin to a circle of targetRadius around the far point, cut at the target's height, drawn as
+// an Im3D strip; returns the target (clipped by the world), and two rim points relative to it; with drawShadow
+// also the light's spot as a shadow near the camera. clip, a10 and the last three floats are not read.
+void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadius, float power, unsigned char clip,
+                 unsigned char drawShadow, CVector* outTarget, CVector* outRimA, CVector* outRimB, unsigned int a10,
+                 float baseRadius, float a12, float a13, float a14) {
+    CVector dir = {target.x - origin.x, target.y - origin.y, target.z - origin.z};
+    dir.Normalise();
+    CVector ext = {dir.x * 3.0, dir.y * 3.0, dir.z * 3.0};
+    target.x = ext.x + target.x;
+    target.y = ext.y + target.y;
+    target.z = target.z + ext.z;
+    CColPoint cp;
+    CEntity* hit;
+    if (ProcessLineOfSight(&origin, &target, &cp, &hit, true, false, false, false, false, false, false, false))
+        target = cp.point;
+    ext.x = dir.x * 100.0;
+    ext.y = dir.y * 100.0;
+    ext.z = dir.z * 100.0;
+    CVector farEnd = {ext.x + origin.x, ext.y + origin.y, ext.z + origin.z};
+    CVector* cam = PLACEABLE_POS(&gCamera);
+    CVector toCam = {cam->x - origin.x, cam->y - origin.y, cam->z - origin.z};
+    toCam.Normalise();
+    float facing = DotProductInline(toCam, dir);
+    if (facing < 0.0f)
+        facing = 0.0f;
+    facing = facing * facing * facing * facing * facing * facing;
+    RegisterCorona(id, 0, 200, 200, 255, (unsigned char)(int)(facing * 255.0), &origin, facing * 20.0, 100.0f, 0, 0, 1, 0, 0,
+                   0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+
+    gNumTempIndices = 0;
+    float maxShade = 0.0f;
+    gNumTempVerts = 0;
+    float fade[82];
+    float shade[82];
+    CVector rimA, rimB;
+    for (int i = 0; i <= 40; i++) {
+        CVector up = {0.0f, 0.0f, 1.0f};
+        CVector side;
+        CrossProduct(&side, &dir, &up);
+        side.Normalise();
+        CVector side2;
+        CrossProduct(&side2, &side, &dir);
+        side2.Normalise();
+        float angle = i * 0.15707963705062866;
+        float s = sin(angle);
+        float c = cos(angle);
+        CVector a = {side.x * s, side.y * s, side.z * s};
+        CVector ab = {a.x * baseRadius, a.y * baseRadius, a.z * baseRadius};
+        CVector p = {ab.x + origin.x, ab.y + origin.y, ab.z + origin.z};
+        CVector b = {side2.x * c, side2.y * c, side2.z * c};
+        CVector bb = {b.x * baseRadius, b.y * baseRadius, b.z * baseRadius};
+        p.x = bb.x + p.x;
+        p.y = bb.y + p.y;
+        p.z = bb.z + p.z;
+        CVector at = {a.x * targetRadius, a.y * targetRadius, a.z * targetRadius};
+        CVector q = {at.x + farEnd.x, at.y + farEnd.y, at.z + farEnd.z};
+        CVector bt = {b.x * targetRadius, b.y * targetRadius, b.z * targetRadius};
+        q.x = bt.x + q.x;
+        q.y = bt.y + q.y;
+        q.z = bt.z + q.z;
+        // where the edge p..q reaches the target's height
+        float t = (p.z - target.z) / (p.z - q.z);
+        CVector pq = {q.x - p.x, q.y - p.y, q.z - p.z};
+        CVector off = {pq.x * t, pq.y * t, pq.z * t};
+        CVector e = {off.x + p.x, off.y + p.y, off.z + p.z};
+        q = e;
+        switch (i) {
+        case 0:
+        case 10:
+            break;
+        case 20:
+            rimA = e;
+            break;
+        case 30:
+            rimB = e;
+            break;
+        }
+        CVector seg = {e.x - p.x, e.y - p.y, e.z - p.z};
+        if (sqrt(seg.x * seg.x + seg.y * seg.y + seg.z * seg.z) > 100.0) {
+            CVector n = seg;
+            n.Normalise();
+            CVector n100 = {n.x * 100.0, n.y * 100.0, n.z * 100.0};
+            CVector clipped = {p.x + n100.x, p.y + n100.y, p.z + n100.z};
+            q = clipped;
+        }
+        gTempVerts[gNumTempVerts].pos.x = p.x;
+        gTempVerts[gNumTempVerts].pos.y = p.y;
+        gTempVerts[gNumTempVerts].pos.z = p.z;
+        gTempVerts[gNumTempVerts + 1].pos.x = q.x;
+        gTempVerts[gNumTempVerts + 1].pos.y = q.y;
+        gTempVerts[gNumTempVerts + 1].pos.z = q.z;
+        float bright = gFlt_943ff0 * 0.15000000596046448 + 0.10000000149011612;
+        CVector rel = {p.x - origin.x, p.y - origin.y, p.z - origin.z};
+        rel.Normalise();
+        float f = rel.x * toCam.x + rel.y * toCam.y + rel.z * toCam.z;
+        if (f < 0.0f)
+            f = -f;
+        f = f * f;
+        if (maxShade < f)
+            maxShade = f;
+        int n = gNumTempVerts;
+        fade[n] = bright;
+        shade[n] = f;
+        shade[n + 1] = f;
+        fade[n + 1] = 0.0f;
+        if (i != 40) {
+            gTempIndices[gNumTempIndices] = n;
+            gTempIndices[gNumTempIndices + 1] = n + 3;
+            gTempIndices[gNumTempIndices + 2] = n + 1;
+            gNumTempIndices += 3;
+            if (0.0f < baseRadius) {
+                gTempIndices[gNumTempIndices] = n;
+                gTempIndices[gNumTempIndices + 1] = n + 2;
+                gTempIndices[gNumTempIndices + 2] = n + 3;
+                gNumTempIndices += 3;
+            }
+        }
+        gNumTempVerts = n + 2;
+    }
+    for (int k = 0; k < gNumTempVerts; k++) {
+        float v = shade[k] * fade[k] / maxShade;
+        unsigned char rg = (unsigned char)(int)(v * 200.0);
+        unsigned char b = (unsigned char)(int)(v * 255.0);
+        gTempVerts[k].color = (rg << 16) | (rg << 8) | b;
+    }
+    if (gNumTempIndices > 0 && RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
+        RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumTempIndices);
+        RwIm3DEnd();
+    }
+    *outTarget = target;
+    outRimA->x = rimA.x - target.x;
+    outRimA->y = rimA.y - target.y;
+    outRimA->z = rimA.z - target.z;
+    outRimB->x = rimB.x - target.x;
+    outRimB->y = rimB.y - target.y;
+    outRimB->z = rimB.z - target.z;
+    if (drawShadow) {
+        CVector spot = {target.x, target.y, target.z + 5.0};
+        float ax = outRimA->x * 1.2000000476837158;
+        float ay = outRimA->y * 1.2000000476837158;
+        float bx = outRimB->x * 1.2000000476837158;
+        float by = outRimB->y * 1.2000000476837158;
+        if (sqrt(ay * ay + ax * ax) < 100.0 && sqrt(by * by + bx * bx) < 100.0) {
+            CVector* cp2 = PLACEABLE_POS(&gCamera);
+            CVector d = {target.x - cp2->x, target.y - cp2->y, 0.0f};
+            float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+            if (dist <= 25.0) {
+                float strength = (1.0 - dist * 0.03999999910593033) * power;
+                power = strength * 0.5;
+                unsigned char rg = (unsigned char)(int)(power * 200.0);
+                StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[5], &spot, ax, ay, bx, by, (short)(power * 128.0), rg, rg,
+                                        (unsigned char)(int)(power * 255.0), 15.0f, 1, 1.0f, 0, 0);
+            }
+        }
+    }
 }
 
 float FindGroundZFor2DCoord(float a, float b);          // 0x5829f0

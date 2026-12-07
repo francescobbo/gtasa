@@ -48,7 +48,8 @@ void CTaskComplexEnterCar::PreparePedForVehicleEnter(CPed* ped) {
 // 0x65e550
 void CTaskComplexEnterCar::CreateTaskUtilityLineUpPedWithCar(CPed* ped) {
     CVector* p = ped->GetPosition();
-    CVector door = Func_674f20(m_Car, m_TargetDoor);
+    CVector door;
+    Func_674f20(&door, m_Car, m_TargetDoor);
     CVector d;
     d.x = door.x - p->x;
     d.y = door.y - p->y;

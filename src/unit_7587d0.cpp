@@ -63,6 +63,7 @@
 #include "rw_api.h"
 #include "World.h"
 #include "unit_7587d0.h"
+#include "events/EventClasses.h"
 CVector gWindDir; // 0xd0d098
 tWindModifier gWindModifiers_d0d110[16]; // 0xd0d110
 float gSunGlare; // 0xd0d030
@@ -859,6 +860,213 @@ void Func_75b160(CAutomobile* id, const CVector* a, const CVector* b) {
         }
         i = i + 1;
     } while (i < 3);
+}
+
+// the stream's Im3D quad strip: 12 vertices (3 quads of 4), indices at 0xd0c470 (18 shorts, set by Func_75af80)
+CIm3DVertex gWaterCannonVerts_d0c2c0[12]; // 0xd0c2c0
+extern CVector gCamFront_bfcdcc; // 0xbfcdcc (defined below)
+// a random float in [min, max] (the inline rand() / 32767 helper)
+static inline float RandomInRange_75b(float min, float max) {
+    float r = rand() / 32767.0;
+    return r * (max - min) + min;
+}
+
+// 0x75b290
+// draws the stream: walks the points backwards from the newest, one quad strip (three crossed widths, the first
+// facing the camera) per close pair; the first pair whose segment hits the world splashes (two particles, the
+// audio entity's splash info) and ends the walk
+void CWaterCannon::Func_75b290() {
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)1);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)1);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)0);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)5);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
+    rand(); // sic: the result is unused
+    char* alive = (char*)field_30c;
+    short cur = m_nSectionsCount % 32;
+    short prev = cur - 1;
+    if (prev < 0)
+        prev += 32;
+    bool haveWidths = false;
+    bool splashed = false;
+    CVector widths[3];
+    for (short k = 0; k < 31; k++) {
+        if (splashed)
+            break;
+        if (alive[cur] && alive[prev]) {
+            CVector* a = &m_sectionPoint[cur];
+            CVector* b = &m_sectionPoint[prev];
+            CVector d = {b->x - a->x, b->y - a->y, b->z - a->z};
+            if (d.x * d.x + d.y * d.y + d.z * d.z < 25.0) {
+                if (!haveWidths) {
+                    CVector dd = d;
+                    CVector tmp;
+                    widths[0] = *CrossProduct(&tmp, &dd, &gCamFront_bfcdcc);
+                    float len = sqrt(widths[0].x * widths[0].x + widths[0].y * widths[0].y + widths[0].z * widths[0].z);
+                    haveWidths = true;
+                    float f = 0.05000000074505806 / len;
+                    widths[0].x = f * widths[0].x;
+                    widths[0].y = widths[0].y * f;
+                    widths[0].z = f * widths[0].z;
+                    widths[1].x = RandomInRange_75b(0.0f, 1.0f);
+                    widths[1].y = RandomInRange_75b(0.0f, 1.0f);
+                    widths[1].z = RandomInRange_75b(0.0f, 1.0f);
+                    widths[1].Normalise();
+                    widths[1].x = widths[1].x * 0.05000000074505806;
+                    widths[1].y = widths[1].y * 0.05000000074505806;
+                    widths[1].z = widths[1].z * 0.05000000074505806;
+                    widths[2].x = RandomInRange_75b(0.0f, 1.0f);
+                    widths[2].y = RandomInRange_75b(0.0f, 1.0f);
+                    widths[2].z = RandomInRange_75b(0.0f, 1.0f);
+                    widths[2].Normalise();
+                    widths[2].x = widths[2].x * 0.05000000074505806;
+                    widths[2].y = widths[2].y * 0.05000000074505806;
+                    widths[2].z = widths[2].z * 0.05000000074505806;
+                }
+                // the stream widens and fades with the distance from the nozzle
+                float scale = k * k * 0.03125 + 3.0;
+                unsigned colour = (int)(64.0 - k * 0.03125 * 64.0) << 24 | 200 << 16 | 200 << 8 | 255; // the colour (200, 200, 255)
+                for (CIm3DVertex* v = gWaterCannonVerts_d0c2c0; v < &gWaterCannonVerts_d0c2c0[12]; v++)
+                    v->color = colour;
+                CIm3DVertex* v = gWaterCannonVerts_d0c2c0;
+                CVector* w = widths;
+                do {
+                    float wx = w->x * scale;
+                    float wy = w->y * scale;
+                    float wz = w->z * scale;
+                    v[0].pos.x = a->x - wx;
+                    v[0].pos.y = a->y - wy;
+                    v[0].pos.z = a->z - wz;
+                    v[1].pos.x = a->x + wx;
+                    v[1].pos.y = a->y + wy;
+                    v[1].pos.z = a->z + wz;
+                    v[2].pos.x = b->x - wx;
+                    v[2].pos.y = b->y - wy;
+                    v[2].pos.z = b->z - wz;
+                    v[3].pos.x = b->x + wx;
+                    v[3].pos.y = b->y + wy;
+                    v[3].pos.z = b->z + wz;
+                    v += 4;
+                    w++;
+                } while (v < &gWaterCannonVerts_d0c2c0[12]);
+                CColPoint cp;
+                CEntity* hit;
+                if (ProcessLineOfSight(b, a, &cp, &hit, true, true, false, false, false, false, false, false)) {
+                    CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.15f, 0.75f, 1.0f, 0.2f);
+                    CVector vel;
+                    vel.x = cp.normal.x * 3.0;
+                    vel.y = cp.normal.y * 3.0;
+                    vel.z = cp.normal.z * 3.0;
+                    vel.x = RandomInRange_75b(0.2f, 1.8f) * vel.x;
+                    vel.y = RandomInRange_75b(0.2f, 1.8f) * vel.y;
+                    vel.z = RandomInRange_75b(0.2f, 1.8f) * vel.z;
+                    CVector vel2;
+                    vel2.x = vel.x * 0.6000000238418579;
+                    vel2.y = vel.y * 0.6000000238418579;
+                    vel2.z = vel.z * 0.6000000238418579;
+                    for (int i = 0; i < 2; i++) {
+                        float t = i / (float)(unsigned)(int)(gTimeStep / 50.0 * 1000.0);
+                        gFx.prt_watersplash->AddParticle(&cp.point, &vel, t, &mult, -1.0f, 1.2f, 0.6f, false);
+                        gFx.prt_smokeII_3_expand->AddParticle(&cp.point, &vel2, t, &mult, -1.0f, 1.2f, 0.6f, false);
+                    }
+                    m_audio.SetSplashInfo(cp.point, sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z));
+                    splashed = true;
+                }
+                if (RwIm3DTransform(gWaterCannonVerts_d0c2c0, 12, 0, 0x10)) {
+                    RwIm3DRenderIndexedPrimitive(3, gSoundIdx_d0c470, 18);
+                    RwIm3DEnd();
+                }
+            }
+        }
+        cur = prev;
+        prev--;
+        if (prev < 0)
+            prev += 32;
+    }
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)1);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)0);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)0);
+}
+
+// 0x75ba00
+// the live points' bounding box, then every ped inside it: each point within sqrt(5) of the ped gives it a
+// CEventHitByWaterCannon, a push (move speed towards the point's velocity) and two splash particles; one hit per ped
+void CWaterCannon::Func_75ba00() {
+    char* alive = (char*)field_30c;
+    float minX = 10000.0f;
+    float maxX = -10000.0f;
+    float maxY = -10000.0f;
+    float maxZ = -10000.0f;
+    float minY = 10000.0f;
+    float minZ = 10000.0f;
+    for (short k = 0; k < 32; k++) {
+        if (!alive[k])
+            continue;
+        CVector* p = &m_sectionPoint[k];
+        if (minX >= p->x)
+            minX = p->x;
+        if (p->x >= maxX)
+            maxX = p->x;
+        if (minY >= p->y)
+            minY = p->y;
+        if (p->y >= maxY)
+            maxY = p->y;
+        if (minZ >= p->z)
+            minZ = p->z;
+        if (p->z >= maxZ)
+            maxZ = p->z;
+    }
+    ObjectPool<CPed>* pool = gPedPool;
+    for (int i = pool->size; i;) {
+        i--;
+        if (pool->flags[i].free)
+            continue;
+        CPed* ped = &pool->objects[i];
+        if (!ped || !(ped->m_flags & 1))
+            continue;
+        if (minX < PLACEABLE_POS(ped)->x && PLACEABLE_POS(ped)->x < maxX && minY < PLACEABLE_POS(ped)->y &&
+            PLACEABLE_POS(ped)->y < maxY && minZ < PLACEABLE_POS(ped)->z && PLACEABLE_POS(ped)->z < maxZ) {
+            for (int k = 0; k < 32; k++) {
+                if (!alive[k])
+                    continue;
+                CVector* pt = &m_sectionPoint[k];
+                float dist = (pt->x - ped->GetPosition()->x) * (pt->x - ped->GetPosition()->x) +
+                             (pt->y - ped->GetPosition()->y) * (pt->y - ped->GetPosition()->y) +
+                             (pt->z - ped->GetPosition()->z) * (pt->z - ped->GetPosition()->z);
+                if (dist < 5.0f) {
+                    CVector* speed = &m_sectionMoveSpeed[k];
+                    CEventHitByWaterCannon ev(*pt, *speed);
+                    ped->m_intelligence->m_eventGroup.Add(&ev, false);
+                    ped->m_nPedFlags &= ~3;
+                    CVector force = {0.0f, 0.0f, gTimeStep};
+                    ped->ApplyMoveForce(force);
+                    float dx = (speed->x * 0.10000000149011612 - ped->m_vecMoveSpeed.x) * 0.10000000149011612;
+                    if (0.0f < dx * speed->x)
+                        ped->m_vecMoveSpeed.x += dx;
+                    float dy = (speed->y * 0.10000000149011612 - ped->m_vecMoveSpeed.y) * 0.10000000149011612;
+                    if (dy * speed->y > 0.0f)
+                        ped->m_vecMoveSpeed.y += dy;
+                    CVector pos = *ped->GetPosition();
+                    float ux = ped->m_vecMoveSpeed.x * 0.30000001192092896;
+                    float uy = ped->m_vecMoveSpeed.y * 0.30000001192092896;
+                    float uz = ped->m_vecMoveSpeed.z * 0.30000001192092896;
+                    CVector v1 = {ux, uy, uz};
+                    float dx2 = ped->m_vecMoveSpeed.x * -0.30000001192092896;
+                    float dy2 = ped->m_vecMoveSpeed.y * -0.30000001192092896;
+                    float dz2 = ped->m_vecMoveSpeed.z * -0.30000001192092896;
+                    CVector v2 = {dx2 + 0.0f, dy2 + 0.0f, dz2 + 0.5};
+                    CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.2f);
+                    gFx.prt_smokeII_3_expand->AddParticle(&pos, &v1, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
+                    gFx.prt_smokeII_3_expand->AddParticle(&pos, &v2, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
+                    k = 32; // one hit per ped
+                }
+            }
+        }
+    }
 }
 
 // the three 0xd0c498 records: audio update, then the active ones

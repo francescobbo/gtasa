@@ -31,35 +31,37 @@ extern void free JPP((void *ptr));
  * (stock 6b calls malloc() and free()).
  */
 
-extern void * RwMalloc (size_t size, int hint);	/* 0x778660 game allocator (src/MemoryMgr.cpp) */
-extern void RwFree (void * ptr);			/* 0x778680 */
+/* the game allocator RwMalloc 0x778660 / RwFree 0x778680 (src/MemoryMgr.cpp) is C++: this C file calls it
+   through the C-named forwarders there (the original calls 0x778660 / 0x778680 directly) */
+extern void * RwMalloc_C (size_t size, int hint);
+extern void RwFree_C (void * ptr);
 
 // 0x5ebac0 target: _jpeg_get_small
 GLOBAL(void *)
 jpeg_get_small (j_common_ptr cinfo, size_t sizeofobject)
 {
-  return (void *) RwMalloc(sizeofobject, 0);
+  return (void *) RwMalloc_C(sizeofobject, 0);
 }
 
 // 0x5ebae0 target: _jpeg_free_small
 GLOBAL(void)
 jpeg_free_small (j_common_ptr cinfo, void * object, size_t sizeofobject)
 {
-  RwFree(object);
+  RwFree_C(object);
 }
 
 // 0x5ebb00 target: _jpeg_get_large
 GLOBAL(void FAR *)
 jpeg_get_large (j_common_ptr cinfo, size_t sizeofobject)
 {
-  return (void FAR *) RwMalloc(sizeofobject, 0);
+  return (void FAR *) RwMalloc_C(sizeofobject, 0);
 }
 
 // 0x5ebb20 target: _jpeg_free_large
 GLOBAL(void)
 jpeg_free_large (j_common_ptr cinfo, void FAR * object, size_t sizeofobject)
 {
-  RwFree(object);
+  RwFree_C(object);
 }
 
 

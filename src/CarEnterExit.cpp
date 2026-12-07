@@ -131,13 +131,14 @@ float Func_674ca0(int group, int anim) {
 // anim-group entry point): the seat position (model info +0x5c, +0x30 for non-type-5 infos, the rear
 // one at +0x3c) moved out by the handling's +0xd4 and back by the anim group's entry point offset;
 // bikes (and handling flag 0x200) through 0x6ede90 or a full transform
-__declspec(noinline) CVector Func_674f20(CVehicle* vehicle, int door);
+__declspec(noinline) CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door);
 // 0x674f20
-CVector Func_674f20(CVehicle* vehicle, int door) {
+CVector* Func_674f20(CVector* result, CVehicle* vehicle, int door) {
     CBike* veh = (CBike*)vehicle;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     tHandlingData* handling = veh->m_pHandling;
-    CVector seat, off, out;
+    CVector seat, off;
+    CVector& out = *result;
     if (vehicle->m_nVehicleType != 9 && !((handling->m_nModelFlags >> 9) & 1)) {
         float add = handling->m_nAnimGroup == 0x65 && (door == 0xb || door == 9) ? 0.0f : handling->m_fSeatOffsetDistance;
         int index;
@@ -193,7 +194,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         out.y += pos.y;
         out.z += pos.z;
         Multiply3x3_MV(&pos, vehicle->m_matrix, &seat); // sic: result unused
-        return out;
+        return result;
     }
     if (door == 0x12) {
         CVector e = gVehicleAnimGroups[handling->m_nAnimGroup].GetEntryPoint_71e460(2);
@@ -221,7 +222,8 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         if (vehicle->m_nVehicleType == 9) {
             if (door == 9 || door == 8)
                 off.x = (float)(e.x * -1.0);
-            return (veh)->GetCorrectedWorldDoorPosition(off, seat);
+            *result = (veh)->GetCorrectedWorldDoorPosition(off, seat);
+            return result;
         }
         float add = veh->m_pHandling->m_fSeatOffsetDistance;
         if (door == 9 || door == 8) {
@@ -235,7 +237,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
     }
     CVector r;
     out = *MultiplyMatrixWithVector(&r, vehicle->m_matrix, &out);
-    return out;
+    return result;
 }
 
 // the door bit of +0x486 / +0x487 (8: 4, 9: 8, 10: 1, 11: 2, 18: 1)
@@ -918,7 +920,8 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     CMatrix* m = veh->m_matrix;
     CVector tmp;
     CVector seatWorld = *MultiplyMatrixWithVector(&tmp, m, &seat);
-    CVector doorPos = Func_674f20(veh, door);
+    CVector doorPos;
+    Func_674f20(&doorPos, veh, door);
     if (offset) {
         CVector off = *offset;
         if (door == 8 || door == 9)
@@ -1383,8 +1386,10 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     CPed* p = ped;
     CVector* passengerSeat = vehicle->m_passengers[0] ? (CVector*)gSitOffset_ca6424 : 0;
     CVector* driverSeat = vehicle->m_driver ?(CVector*)gSitOffset_ca6424 : 0;
-    CVector p10 = Func_674f20(vehicle, 10);
-    CVector p8 = Func_674f20(vehicle, 8);
+    CVector p10;
+    Func_674f20(&p10, vehicle, 10);
+    CVector p8;
+    Func_674f20(&p8, vehicle, 8);
     if ((vehicle->m_nVehicleType == 9 && vehicle->m_nVehicleSubType != 10) || vehicle->m_nVehicleSubType == 2) {
         driverSeat = 0;
         passengerSeat = 0;
@@ -1412,7 +1417,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
                     rear = true;
                 if (rear && Func_676ba0(vehicle, 0x12, 0)) {
                     *outDoor = 0x12;
-                    *outPos = Func_674f20(vehicle, 0x12);
+                    Func_674f20(outPos, vehicle, 0x12);
                     return true;
                 }
             }
@@ -1633,7 +1638,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
     if ((cVar1 == '\x0f') || (cVar1 == '\x10')) {
         if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 4) == 0)) &&
             ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(8), (CVector*)((void*)0x0)), bVar2)))) {
-            doorPos = Func_674f20(param_2, 8);
+            Func_674f20(&doorPos, param_2, 8);
             pfVar3 = &doorPos.x;
             *param_3 = *pfVar3;
             param_3[1] = pfVar3[1];
@@ -1648,7 +1653,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
         if ((param_5 == '\0') || (param_2->m_passengers[0] == 0)) {
             if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 2) == 0)) &&
                 ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(0xb), (CVector*)((void*)0x0)), bVar2)))) {
-                doorPos = Func_674f20(param_2, 0xb);
+                Func_674f20(&doorPos, param_2, 0xb);
                 pfVar3 = &doorPos.x;
                 local_38 = *pfVar3;
                 local_34 = pfVar3[1];
@@ -1667,7 +1672,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
         if (((param_6 != '\0') && ((param_2->m_nGettingInFlags & 8) != 0)) ||
             ((param_7 != '\0' && (bVar2 = Func_676ba0(param_2, (int)(9), (CVector*)((void*)0x0)), !bVar2))))
             goto LAB_006773f4;
-        doorPos = Func_674f20(param_2, 9);
+        Func_674f20(&doorPos, param_2, 9);
         pfVar3 = &doorPos.x;
         local_44 = *pfVar3;
         local_40 = pfVar3[1];
@@ -1681,7 +1686,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
              ((param_6 != '\0' && ((param_2->m_nGettingInFlags & 4) != 0)))) ||
             ((param_7 != '\0' && (bVar2 = Func_676ba0(param_2, (int)(8), (CVector*)((void*)0x0)), !bVar2))))
             goto LAB_006773f4;
-        doorPos = Func_674f20(param_2, 8);
+        Func_674f20(&doorPos, param_2, 8);
         pfVar3 = &doorPos.x;
         local_50 = *pfVar3;
         local_4c = pfVar3[1];
@@ -1699,7 +1704,7 @@ LAB_006773f4:
              ((param_5 == '\0' || (param_2->m_passengers[1] == 0)))) &&
             (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 2) == 0)) &&
               ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(0xb), (CVector*)((void*)0x0)), bVar2)))))) {
-            doorPos = Func_674f20(param_2, 0xb);
+            Func_674f20(&doorPos, param_2, 0xb);
             pfVar3 = &doorPos.x;
             local_38 = *pfVar3;
             local_34 = pfVar3[1];
@@ -1715,7 +1720,7 @@ LAB_006773f4:
             (((param_5 == '\0' || (param_2->m_passengers[2] == 0)) &&
               (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 8) == 0)) &&
                 ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(9), (CVector*)((void*)0x0)), bVar2)))))))) {
-            doorPos = Func_674f20(param_2, 9);
+            Func_674f20(&doorPos, param_2, 9);
             pfVar3 = &doorPos.x;
             local_44 = *pfVar3;
             local_40 = pfVar3[1];

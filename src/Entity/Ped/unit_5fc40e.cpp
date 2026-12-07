@@ -26,6 +26,7 @@
 #include "AEAudioPlatform.h"
 #include "World.h"
 #include "unit_623985.h"
+#include "CarEnterExit.h" // 0x674f20 Func_674f20
 
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
@@ -268,7 +269,6 @@ void CPed::SetPedDefaultDecisionMaker() {
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).
 float Draft_54ced0(float x1, float y1, float x2, float y2);
 extern int __cdecl _ftol2_sse(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
-CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in the sphere
 
 static float Wrap_5fc40e(float v, float pi) {
@@ -346,13 +346,13 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     // the door spot: the vehicle's own door point, or the boat-special spots
     if (!((CVehicle*)veh)->IsOnItsSide() || ((CVehicle*)veh)->m_nVehicleType == 9) {
         if (param2 != 0.0f) {
-            tmp = Func_674f20((CVehicle*)veh, (int)param2);
+            Func_674f20(&tmp, (CVehicle*)veh, (int)param2);
             cur.x = tmp.x;
             cur.y = tmp.y;
             cur.z = tmp.z;
             ok = ClearAt_5fc40e(this, &vehPos, cur);
             if (!ok && ((CVehicle*)veh)->m_nVehicleType == 9 && (door == 10 || door == 11)) {
-                tmp = Func_674f20((CVehicle*)veh, door == 11 ? 9 : 8);
+                Func_674f20(&tmp, (CVehicle*)veh, door == 11 ? 9 : 8);
                 cur.x = tmp.x;
                 cur.y = tmp.y;
                 cur.z = tmp.z;

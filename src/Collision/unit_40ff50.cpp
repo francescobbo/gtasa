@@ -952,7 +952,6 @@ void ClearTempEntities() {
     gNumTempEntities_9dd154 = 0;
 }
 
-bool TestLineBox(const CColLine* line, const float* box); // 0x411720 (alias: called, not inlined)
 // the sphere moving from its centre to p hits the box (the box grown by the radius against the line)
 // 0x413bf0
 bool TestSphereSweepBox_413bf0(const float* s, const CVector& p, const CColBox* box) {
@@ -966,7 +965,7 @@ bool TestSphereSweepBox_413bf0(const float* s, const CVector& p, const CColBox* 
     b[4] += r;
     b[5] += r;
     CColLine line(*(const CVector*)s, p);
-    return TestLineBox(&line, b) != 0;
+    return TestLineBox(&line.start.x, b) != 0;
 }
 
 // Project onto the plane that drops the normal's dominant coordinate.
@@ -1440,7 +1439,6 @@ bool TestLineSphere(const float* line, const float* sphere) {
     float t = (-b - sqrtf(discriminant)) / (a + a);
     return t >= 0.0f && t <= 1.0f;
 }
-bool TestLineBox(const float* line, const char* box);                   // 0x411720 (alias: called)
 CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3320
 CVector* Multiply3x3_MV(CVector* p0, CMatrix* p1, CVector* p2); // 0x5b3260
 // the line in the col model's space (the inverse of m); shortcut: the original keeps the inverse in a
@@ -2282,7 +2280,6 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
 int g_9dd150_4196; // 0x9dd150 records in the sweep list
 char g_9dd15c_4196; // 0x9dd15c
 CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
-bool TestLineBox(const CColLine* line, const float* box); // 0x411720 (alias: called)
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
 static bool AddSweepHit_4189(CSphereSweepCandidate* list, char& first, CEntity* e, int type,
@@ -2380,7 +2377,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
         bx[4] += r;
         bx[5] = r + bx[5];
         CColLine line(sa.m_center, sb.m_center);
-        if (TestLineBox(&line, bx) && !AddSweepHit_4189(list, first, e, 3, &CSphereSweepCandidate::box, (short)i))
+        if (TestLineBox(&line.start.x, bx) && !AddSweepHit_4189(list, first, e, 3, &CSphereSweepCandidate::box, (short)i))
             return true;
     }
     return first != 0;
