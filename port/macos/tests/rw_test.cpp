@@ -114,6 +114,164 @@ static void ApiChecks(RpClump* clump) {
 }
 
 #ifdef RW_GL3
+#include <d3d9.h>
+#include "../d3d/d3d9consts.h"
+IDirect3DDevice9* gDevice;  // src/Models/unit_4d3c7e.cpp (0xd23768); set by RwEngineStart
+
+static DWORD Pixel(IDirect3DSurface9* s, int x, int y) {  // A8R8G8B8 of a system-memory surface
+    D3DLOCKED_RECT lr;
+    if (s->LockRect(&lr, nullptr, D3DLOCK_READONLY) != D3D_OK) return 0xDEADBEEF;
+    DWORD v = *(DWORD*)((char*)lr.pBits + y * lr.Pitch + x * 4);
+    s->UnlockRect();
+    return v;
+}
+static bool Near(DWORD c, DWORD want) {  // RGB within a few steps
+    for (int sh = 0; sh < 24; sh += 8)
+        if (abs((int)((c >> sh) & 0xff) - (int)((want >> sh) & 0xff)) > 6) return false;
+    return true;
+}
+#define CHECK_PIXEL(surf, x, y, want)                                                                       \
+    do {                                                                                                     \
+        DWORD c_ = Pixel(surf, x, y);                                                                        \
+        if (!Near(c_, want)) { printf("FAIL %s:%d pixel (%d,%d) = %06x, want %06x\n", __FILE__, __LINE__,   \
+                                      x, y, (unsigned)(c_ & 0xffffff), (unsigned)(want & 0xffffff)); bad++; } \
+    } while (0)
+
+struct ScreenVertex { float x, y, z, rhw; DWORD color; float u, v; };
+static void ScreenQuad(IDirect3DDevice9* d, float x0, float y0, float x1, float y1, DWORD color) {
+    ScreenVertex q[4] = {{x0 - 0.5f, y0 - 0.5f, 0, 1, color, 0, 0}, {x1 - 0.5f, y0 - 0.5f, 0, 1, color, 1, 0},
+                         {x0 - 0.5f, y1 - 0.5f, 0, 1, color, 0, 1}, {x1 - 0.5f, y1 - 0.5f, 0, 1, color, 1, 1}};
+    d->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+    d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, q, sizeof(ScreenVertex));
+}
+
+// Draws through the D3D9 device as the game's pipelines do, inside the camera update (view and projection come
+// from RwCameraBeginUpdate), and checks the pixels: lighting, culling, depth, textures, a render target.
+struct D3DTest {
+    IDirect3DVertexBuffer9* vb = nullptr;
+    IDirect3DIndexBuffer9* ib = nullptr;
+    IDirect3DTexture9* checker = nullptr;
+    IDirect3DTexture9* rt = nullptr;
+    IDirect3DSurface9* rtSurf = nullptr;
+    IDirect3DSurface9* rtCopy = nullptr;
+    bool ok = false;
+    // the camera: at = view direction, screenRight = -right (RW's right vector points to the screen's left)
+    void Init(IDirect3DDevice9* d, const RwMatrix& cam) {
+        CHECK(d);
+        if (!d) return;
+        CVector at = cam.at, up = cam.up, sr = {-cam.right.x, -cam.right.y, -cam.right.z};
+        auto P = [&](float a, float r, float u) {
+            return CVector{cam.pos.x + at.x * a + sr.x * r + up.x * u, cam.pos.y + at.y * a + sr.y * r + up.y * u,
+                           cam.pos.z + at.z * a + sr.z * r + up.z * u};
+        };
+        // two triangles 3 units ahead, facing the camera: clockwise on screen (drawn, D3DCULL_CCW keeps it)
+        // at the centre, counter-clockwise (culled) to the left
+        struct V { CVector p, n; } v[6];
+        CVector n = {-at.x, -at.y, -at.z};
+        float s = 0.5f, c = 0.25f;
+        v[0] = {P(3, -s, s), n}; v[1] = {P(3, s, s), n}; v[2] = {P(3, 0, -s), n};
+        v[3] = {P(3, -0.8f - c, c), n}; v[4] = {P(3, -0.8f, -c), n}; v[5] = {P(3, -0.8f + c, c), n};
+        CHECK(d->CreateVertexBuffer(sizeof v, D3DUSAGE_WRITEONLY, D3DFVF_XYZ | D3DFVF_NORMAL, D3DPOOL_MANAGED, &vb, nullptr) == D3D_OK);
+        void* p;
+        CHECK(vb->Lock(0, 0, &p, 0) == D3D_OK);
+        memcpy(p, v, sizeof v);
+        vb->Unlock();
+        WORD idx[6] = {0, 1, 2, 3, 4, 5};
+        CHECK(d->CreateIndexBuffer(sizeof idx, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED, &ib, nullptr) == D3D_OK);
+        CHECK(ib->Lock(0, 0, &p, 0) == D3D_OK);
+        memcpy(p, idx, sizeof idx);
+        ib->Unlock();
+        // 2x2 checker: red, green / blue, white
+        CHECK(d->CreateTexture(2, 2, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &checker, nullptr) == D3D_OK);
+        D3DLOCKED_RECT lr;
+        CHECK(checker->LockRect(0, &lr, nullptr, 0) == D3D_OK);
+        DWORD* row0 = (DWORD*)lr.pBits;
+        DWORD* row1 = (DWORD*)((char*)lr.pBits + lr.Pitch);
+        row0[0] = 0xFFFF0000; row0[1] = 0xFF00FF00; row1[0] = 0xFF0000FF; row1[1] = 0xFFFFFFFF;
+        checker->UnlockRect(0);
+        CHECK(d->CreateTexture(64, 64, 1, D3DUSAGE_RENDERTARGET, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &rt, nullptr) == D3D_OK);
+        CHECK(rt->GetSurfaceLevel(0, &rtSurf) == D3D_OK);
+        CHECK(d->CreateOffscreenPlainSurface(64, 64, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &rtCopy, nullptr) == D3D_OK);
+        ok = vb && ib && checker && rtSurf && rtCopy;
+    }
+    void Draw(IDirect3DDevice9* d, bool check) {
+        if (!ok) return;
+        // the 3D triangles: lit by a directional light along the view direction, material colour only
+        D3DMATRIX id = {{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};
+        d->SetTransform(D3DTS_WORLD, &id);
+        d->SetRenderState(D3DRS_ZENABLE, TRUE);
+        d->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+        d->SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
+        d->SetRenderState(D3DRS_LIGHTING, TRUE);
+        d->SetRenderState(D3DRS_AMBIENT, 0);
+        d->SetRenderState(D3DRS_COLORVERTEX, FALSE);
+        D3DLIGHT9 l = {};
+        l.Type = D3DLIGHT_DIRECTIONAL;
+        l.Diffuse = {1, 1, 1, 1};
+        l.Direction = {lightDir.x, lightDir.y, lightDir.z};
+        d->SetLight(0, &l);
+        d->LightEnable(0, TRUE);
+        D3DMATERIAL9 mat = {};
+        mat.Diffuse = {1.0f, 0.5f, 0.0f, 1.0f};
+        d->SetMaterial(&mat);
+        d->SetTexture(0, nullptr);
+        d->SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL);
+        d->SetStreamSource(0, vb, 0, 24);
+        d->SetIndices(ib);
+        d->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, 3, 0, 1);
+        mat.Diffuse = {0.0f, 1.0f, 0.0f, 1.0f};
+        d->SetMaterial(&mat);
+        d->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 3, 3, 3, 1);
+        // screen-space quads: the checker (point sampled) top left
+        d->SetRenderState(D3DRS_LIGHTING, FALSE);
+        d->SetRenderState(D3DRS_ZENABLE, FALSE);
+        d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+        d->SetTexture(0, checker);
+        ScreenQuad(d, 0, 0, 100, 100, 0xFFFFFFFF);
+        // a render target: blue, a yellow quad in its top-left quarter; then shown top right on the screen
+        IDirect3DSurface9* bb = nullptr;
+        d->GetRenderTarget(0, &bb);
+        d->SetRenderTarget(0, rtSurf);
+        d->Clear(0, nullptr, D3DCLEAR_TARGET, 0xFF0000FF, 1.0f, 0);
+        d->SetTexture(0, nullptr);
+        ScreenQuad(d, 0, 0, 32, 32, 0xFFFFFF00);
+        d->SetRenderTarget(0, bb);
+        if (check) {
+            CHECK(d->GetRenderTargetData(rtSurf, rtCopy) == D3D_OK);
+            CHECK_PIXEL(rtCopy, 8, 8, 0xFFFFFF00);
+            CHECK_PIXEL(rtCopy, 48, 48, 0xFF0000FF);
+        }
+        D3DSURFACE_DESC bd;
+        bb->GetDesc(&bd);
+        d->SetTexture(0, rt);
+        ScreenQuad(d, (float)bd.Width - 100, 0, (float)bd.Width, 100, 0xFFFFFFFF);
+        bb->Release();
+    }
+    void Check(IDirect3DDevice9* d, int w, int h) {
+        if (!ok) return;
+        IDirect3DSurface9 *bb = nullptr, *copy = nullptr;
+        d->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb);
+        CHECK(d->CreateOffscreenPlainSurface(w, h, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &copy, nullptr) == D3D_OK);
+        CHECK(d->GetRenderTargetData(bb, copy) == D3D_OK);
+        CHECK_PIXEL(copy, 25, 25, 0xFFFF0000);  // checker texels
+        CHECK_PIXEL(copy, 75, 25, 0xFF00FF00);
+        CHECK_PIXEL(copy, 25, 75, 0xFF0000FF);
+        CHECK_PIXEL(copy, 75, 75, 0xFFFFFFFF);
+        CHECK_PIXEL(copy, w - 88, 12, 0xFFFFFF00);  // render target, top-left quarter yellow
+        CHECK_PIXEL(copy, w - 12, 88, 0xFF0000FF);
+        // the lit triangle at the centre (its centroid: a sixth of its height above the centre)
+        int cx = w / 2, cy = h / 2 - (int)(0.5f / 3 / (3 * 0.5f) * (w / 2));
+        CHECK_PIXEL(copy, cx, cy, 0xFFFF8000);
+        // the counter-clockwise one is culled: no green there
+        int gx = w / 2 - (int)(0.8f / (3 * 0.5f) * (w / 2)), gy = h / 2 - (int)(0.25f / 3 / (3 * 0.5f) * (w / 2));
+        DWORD g = Pixel(copy, gx, gy);
+        CHECK(!Near(g, 0xFF00FF00));
+        copy->Release();
+        bb->Release();
+    }
+    CVector lightDir;
+};
+
 // The model drawn the way the game draws: a camera with a frame buffer and Z buffer, begin/clear/render/end/show.
 static void Render(RpClump* clump, HWND wnd, const char* shot) {
     RECT rc;
@@ -157,10 +315,13 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
     RwMatrix& cm = cf->modelling;  // the game's field name for the frame's matrix
     cm.at = {-0.97f, 0, -0.24f};    // view direction
     cm.up = {-0.24f, 0, 0.97f};
-    cm.right = {0, 1, 0};
+    cm.right = {0, -1, 0};          // RW matrices are right-handed: right = up x at (the screen's left)
     cm.pos = {dist, (ymin + ymax) / 2, zc + dist * 0.25f};
     RwMatrixUpdate(&cm);
     RwFrameUpdateObjects(cf);
+    D3DTest d3d;
+    d3d.Init(gDevice, cm);
+    d3d.lightDir = cm.at;
     for (int frame = 0; frame < 120; frame++) {
         if (frame % 10 == 0) {  // the window's close button ends the test
             MSG msg;
@@ -172,6 +333,10 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
         RpClumpRender(clump);
+        if (!getenv("RW_TEST_NO_D3D")) {  // RW_TEST_NO_D3D=1: librw's drawing only
+            d3d.Draw(gDevice, frame == 119);
+            if (frame == 119) d3d.Check(gDevice, rc.right, rc.bottom);
+        }
         RwCameraEndUpdate(cam);
         if (frame == 119 && shot) {  // the back buffer before it is shown: RGB, bottom row first
             RwRaster* fb = (RwRaster*)((rw::Camera*)cam)->frameBuffer;

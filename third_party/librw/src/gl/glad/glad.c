@@ -1133,6 +1133,7 @@ static void find_coreGL(void) {
 
 	if(major > requested_major_version) {
 		major = requested_major_version;
+		minor = requested_minor_version;	/* GTA port: 4.1 -> 3.3, not 3.1 (GTA.md) */
 	}
 
 	if(major == requested_major_version && minor > requested_minor_version) {
@@ -1555,6 +1556,7 @@ static void find_coreGLES2(void) {
 
 	if(major > requested_major_version) {
 		major = requested_major_version;
+		minor = requested_minor_version;	/* GTA port: 4.1 -> 3.3, not 3.1 (GTA.md) */
 	}
 
 	if(major == requested_major_version && minor > requested_minor_version) {

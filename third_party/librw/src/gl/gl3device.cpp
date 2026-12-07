@@ -498,6 +498,22 @@ bindFramebuffer(uint32 fbo)
 	}
 }
 
+// GTA port (GTA.md, "Local changes"): code outside librw that drives GL itself (the port's D3D9 device)
+// calls this after its draws, so the next librw draw re-applies its state instead of trusting the cache.
+void
+invalidateGlState(void)
+{
+	memset(&oldGlState, 0xFF, sizeof(oldGlState));
+	glActiveTexture(GL_TEXTURE0);
+	activeTexture = 0;
+	for(int i = 0; i < MAXNUMSTAGES; i++)
+		boundTexture[i] = ~0u;
+	currentFramebuffer = ~0u;
+	currentShader = nil;
+	for(int i = 0; i < RWGL_NUM_STATES; i++)
+		uniformStateDirty[i] = true;
+}
+
 static GLint filterConvMap_NoMIP[] = {
 	0, GL_NEAREST, GL_LINEAR,
 	   GL_NEAREST, GL_LINEAR,

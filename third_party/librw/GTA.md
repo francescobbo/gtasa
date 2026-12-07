@@ -29,3 +29,9 @@ List every edit here (file, why), so that an update from upstream can reapply th
   `Texture::streamReadNative` converts the raster it read to the current platform
   (`Raster::convertTexToCurrentPlatform`). The game's TXDs hold D3D9 rasters; RW 3.6 gives the running driver's
   raster from a native read, and the game reads TXDs through several paths. The port sets it on GL3.
+- `src/gl/gl3device.cpp`, `src/gl/rwgl3.h`: `gl3::invalidateGlState()`. The port's D3D9 device
+  (`port/macos/d3d/`) draws with GL in librw's context and calls it afterwards: librw's cached GL state
+  (blend, depth, cull, stencil, bound textures, framebuffer, program) is then re-applied on the next librw draw.
+- `src/gl/glad/glad.c`, `find_coreGL`: a context newer than the requested version is clamped to the requested
+  major *and* minor version. Upstream keeps the context's minor: macOS's 4.1 became 3.1, so the GL 3.2 and 3.3
+  functions (samplers, `glDrawElementsBaseVertex`) stayed null. librw does not use them; the port's D3D9 device does.

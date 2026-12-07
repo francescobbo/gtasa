@@ -26,6 +26,11 @@
 #include "RwStream.h"
 #include "RwFileFunctions.h"
 #include "IKBone.h"
+#include <windows.h>
+#include <d3d9.h>
+#ifdef RW_GL3
+#include "../d3d/d3d_device.h"
+#endif
 #include "../port/macos/platform/platform.h"
 #ifdef RW_GL3
 #include "src/gl/rwgl3.h"  // EngineOpenParams (SDL3)
@@ -269,6 +274,10 @@ RwBool RpSkinPluginAttach() { rw::registerSkinPlugin(); return 1; }
 RwBool RpHAnimPluginAttach() { rw::registerHAnimPlugin(); return 1; }
 RwBool RpMatFXPluginAttach() { rw::registerMatFXPlugin(); return 1; }
 RwBool RpUVAnimPluginAttach() { rw::registerUVAnimPlugin(); return 1; }
+#ifdef RW_GL3
+static SDL_Window** gPortWindowSlot;  // where librw puts the window it makes at RwEngineStart
+#endif
+extern IDirect3DDevice9* gDevice;     // 0xd23768: RW's D3D9 device (README.md, "Rendering": the port's on GL)
 struct RwEngineOpenParams {
     void* displayID;  // the window (HWND)
 };
@@ -279,6 +288,7 @@ RwBool RwEngineOpen(RwEngineOpenParams* params) {
     static void* sNoWindow;
     static rw::EngineOpenParams op;
     op.window = (SDL_Window**)(w ? &w->sdl : &sNoWindow);
+    gPortWindowSlot = op.window;
     op.fullscreen = 0;
     op.width = w ? w->width : 640;
     op.height = w ? w->height : 480;
@@ -295,9 +305,24 @@ RwBool RwEngineStart() {
     rw::Texture::convertNativeOnRead = rw::platform != rw::PLATFORM_NULL && rw::platform != rw::PLATFORM_D3D9;
     gPortRwGlobals.dOpenDevice.zBufferNear = rw::im2d::GetNearZ();
     gPortRwGlobals.dOpenDevice.zBufferFar = rw::im2d::GetFarZ();
+#ifdef RW_GL3
+    // RW's D3D9 driver creates its device at engine start; the port's draws on librw's GL context
+    if (gPortWindowSlot && *gPortWindowSlot) {
+        int w = 0, h = 0;
+        SDL_GetWindowSizeInPixels(*gPortWindowSlot, &w, &h);
+        gDevice = port::d3d::CreateDevice(*gPortWindowSlot, w, h);
+    }
+#endif
     return 1;
 }
-RwBool RwEngineStop() { rw::Engine::stop(); return 1; }
+RwBool RwEngineStop() {
+#ifdef RW_GL3
+    if (port::d3d::Device* d = port::d3d::TheDevice()) d->Release();
+    gDevice = nullptr;
+#endif
+    rw::Engine::stop();
+    return 1;
+}
 RwBool RwEngineClose() { rw::Engine::close(); return 1; }
 RwBool RwEngineTerm() {
     rw::Engine::term();
@@ -549,6 +574,9 @@ static rw::Camera* C(RwCamera* c) { return (rw::Camera*)c; }
 RwCamera* RwCameraCreate(void) { return (RwCamera*)rw::Camera::create(); }
 RwCamera* RwCameraBeginUpdate(RwCamera* c) {
     C(c)->beginUpdate();
+#ifdef RW_GL3
+    port::d3d::OnCameraBeginUpdate(C(c));  // RW's D3D9 driver: view, projection, viewport
+#endif
     gRwEngineInstance->curCamera = c;
     gRwEngineInstance->renderFrame++;
     return c;
