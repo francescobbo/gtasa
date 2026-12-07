@@ -1631,7 +1631,7 @@ void Interior_c::Kitchen_FurnishEdges() {
         if ((int)uVar11 < 1) {
             local_c = (float)local_1c;
             local_10 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
-            uVar11 = (unsigned int)(local_10 * local_c);
+            uVar11 = (unsigned int)(int)(local_10 * local_c);
             local_10 = (float)DraftCall_00853e0c() * (float)0.000030517578125;
             local_10 = (float)(int)(local_10 * local_c);
         } else {
@@ -1817,9 +1817,9 @@ void Interior_c::FurnishKitchen() {
         // decomp: the record returned by 0x5a6670(8,1,...) is read at +0xc/+0xd
         Furniture_c* rec = g_furnitureMan.GetFurniture(8, 1, -1, cfg->m_status);
         float local_8 = (float)cfg->m_depth * (float)0.5 - (float)(unsigned char)rec->m_nWidthY * (float)0.5;
-        unsigned int uVar2 = (unsigned int)local_8;
+        unsigned int uVar2 = (unsigned int)(int)local_8;
         local_8 = (float)cfg->m_width * (float)0.5 - (float)(unsigned char)rec->m_nWidthX * (float)0.5;
-        unsigned int uVar3 = (unsigned int)local_8;
+        unsigned int uVar3 = (unsigned int)(int)local_8;
         (void)local_8;
         Func_5a82c0(rec, (int)uVar3, (int)uVar2, 0.0f, 0, 0.0f, &local_8, &local_8, 0);
     }

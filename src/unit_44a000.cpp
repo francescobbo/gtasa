@@ -6018,10 +6018,10 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
         origin[2] = (param_4 + param_7) * half - (float)0.0;
         float maxX = origin[0] + (float)28.0;
         float maxY = origin[1] + (float)28.0;
-        unsigned short uVar5 = (unsigned short)((param_2 - origin[0]) / 0.699999988079071);
-        unsigned short uVar6 = (unsigned short)((param_3 - origin[1]) / 0.699999988079071);
-        unsigned short uVar7 = (unsigned short)((param_5 - origin[0]) / 0.699999988079071);
-        unsigned short uVar8 = (unsigned short)((param_6 - origin[1]) / 0.699999988079071);
+        unsigned short uVar5 = (unsigned short)(int)((param_2 - origin[0]) / 0.699999988079071);
+        unsigned short uVar6 = (unsigned short)(int)((param_3 - origin[1]) / 0.699999988079071);
+        unsigned short uVar7 = (unsigned short)(int)((param_5 - origin[0]) / 0.699999988079071);
+        unsigned short uVar8 = (unsigned short)(int)((param_6 - origin[1]) / 0.699999988079071);
         if ((uVar5 != uVar7) || (uVar6 != uVar8)) {
             for (short sVar15 = 0; sVar15 < 0x28; sVar15++) {
                 for (short sVar14 = 0; sVar14 < 0x28; sVar14++) {

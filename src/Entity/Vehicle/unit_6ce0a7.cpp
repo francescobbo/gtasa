@@ -351,7 +351,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
                 return false;
             }
             if (this->m_wMiscComponentAngle != 0) {
-                float f = (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)((GetCarGunUpDown(((void*)pad), 0) + 100) * 10.0 * gTimeStep * 0.0078125));
+                float f = (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)(int)((GetCarGunUpDown(((void*)pad), 0) + 100) * 10.0 * gTimeStep * 0.0078125));
                 if (f < 0.0)
                     f = 0.0f;
                 this->m_wMiscComponentAngle = (short)RoundDraft_6cef(f);

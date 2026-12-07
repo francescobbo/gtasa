@@ -47,6 +47,12 @@ void* GetFirstObject(void* frame);       // 0x761730
 
 // Constant and global placeholders (names by address; float unless noted).
 short g_94b3f0 = 5000; // 0x94b3f0
+// 0x94b3f8-0x94b404: the propeller speed (min, idle, max, change per frame; names from use), used by CBoat
+// (Boat.cpp); they sit in this unit's .data, between 0x94b3f0 and 0x94b428
+float gPropSpeedMin = 0.05f;  // 0x94b3f8
+float gPropSpeedIdle = 0.18f;  // 0x94b3fc
+float gPropSpeedMax = 0.34f;  // 0x94b400
+float gPropSpeedRate = 0.01f;  // 0x94b404
 extern float gTimeStep;  // 0xc0fd50
 extern float g_94b3ec;  // 0x94b3ec
 
@@ -229,15 +235,17 @@ void CPlane::ProcessControl() {
     }
 }
 
-extern short g_94b3f4;  // 0x94b3f4
-extern float g_94b454;  // 0x94b454
-extern float g_94b458;  // 0x94b458
-extern float g_94b45c;  // 0x94b45c
-extern float g_94b460;  // 0x94b460
-extern float g_94b464;  // 0x94b464
-extern float g_94b468;  // 0x94b468
-extern float g_94b46c;  // 0x94b46c
-extern float g_94b470;  // 0x94b470
+extern short gHydraNozzleAngleLimit;  // 0x94b3f4
+// names from use: the panel spring/damping passed to CPanel::Func_6f64d0, then the limits, damping and
+// speed scale of node 23's tilt in PreRender (pitch/roll from the wheel positions, lift from the ride height)
+float gPlanePanelSpring = 0.03f;  // 0x94b454
+float gPlanePanelDamping = 0.98f;  // 0x94b458
+float gPlaneTiltLiftLimit = 1.3f;  // 0x94b45c
+float gPlaneTiltRollLimit = 0.1f;  // 0x94b460
+float gPlaneTiltPitchLimit = 0.1f;  // 0x94b464
+float gPlaneTiltDamping = 0.9f;  // 0x94b468
+float gPlaneTiltSpeedScale = 2.0f;  // 0x94b46c
+float gPlaneTiltSpeedLimit = 0.3f;  // 0x94b470
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                      // 0x825a10
 RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out);                           // 0x6ce120 (callback)
 void SetAtomicAlpha(void* atomic, int alpha);                                                   // 0x70caf0
@@ -509,7 +517,7 @@ afterSurfaces:
         SetComponentRotation(m_aCarNodes[3], 0, rot, true);
         if (m_vehicleFlagBytes[0] & 0x10) {
             float thrust = (float)((m_fAccelerationBreakStatus + 1.0) * 0.5);
-            if ((int)m_wMiscComponentAngle < (int)g_94b3f4) {
+            if ((int)m_wMiscComponentAngle < (int)gHydraNozzleAngleLimit) {
                 if (m_pDustParticle) {
                     m_pDustParticle->Kill();
                     m_heliDustFxTimeConst = 0.0f;
@@ -592,32 +600,32 @@ afterSurfaces:
         mat.Attach(&m_aCarNodes[23]->modelling, false);
         CMatrix* M = m_matrix;
         // clamp(x, -lim, lim) with its argument evaluated again in every expansion, as the original's macros did
-        mat.at.y = PL_MAX(PL_MIN(DotProductInline(M->up, m_vecMoveSpeed) * g_94b46c, g_94b470), -g_94b470);
-        mat.at.x = PL_MAX(PL_MIN(DotProductInline(M->right, m_vecMoveSpeed) * g_94b46c, g_94b470), -g_94b470);
-        float damp = (float)pow(g_94b468, gTimeStep);
+        mat.at.y = PL_MAX(PL_MIN(DotProductInline(M->up, m_vecMoveSpeed) * gPlaneTiltSpeedScale, gPlaneTiltSpeedLimit), -gPlaneTiltSpeedLimit);
+        mat.at.x = PL_MAX(PL_MIN(DotProductInline(M->right, m_vecMoveSpeed) * gPlaneTiltSpeedScale, gPlaneTiltSpeedLimit), -gPlaneTiltSpeedLimit);
+        float damp = (float)pow(gPlaneTiltDamping, gTimeStep);
         CColLine* lines = colData->m_pLines;
         float pitch = ((m_wheelPosition[2] - m_wheelPosition[3]) + (m_wheelPosition[0] - m_wheelPosition[1])) * 0.5 /
                       (lines[0].start.y - lines[1].start.y);
-        if (pitch > g_94b464) {
-            pitch = g_94b464;
-        } else if (pitch < -g_94b464) {
-            pitch = -g_94b464;
+        if (pitch > gPlaneTiltPitchLimit) {
+            pitch = gPlaneTiltPitchLimit;
+        } else if (pitch < -gPlaneTiltPitchLimit) {
+            pitch = -gPlaneTiltPitchLimit;
         }
         mat.up.z = mat.up.z * damp + pitch * (1.0f - damp);
         lines = colData->m_pLines;
         float roll = ((m_wheelPosition[3] - m_wheelPosition[1]) + (m_wheelPosition[2] - m_wheelPosition[0])) * 0.5 /
                      (lines[3].start.x - lines[1].start.x);
-        if (roll > g_94b460) {
-            roll = g_94b460;
-        } else if (roll < -g_94b460) {
-            roll = -g_94b460;
+        if (roll > gPlaneTiltRollLimit) {
+            roll = gPlaneTiltRollLimit;
+        } else if (roll < -gPlaneTiltRollLimit) {
+            roll = -gPlaneTiltRollLimit;
         }
         mat.right.z = mat.right.z * damp + roll * (1.0f - damp);
         float height = (float)((m_wheelPosition[0] + m_wheelPosition[2] + m_wheelPosition[1] + m_wheelPosition[3]) * 0.25);
         float wheelSize = mi->m_fWheelSizeFront;
         float lift = 1.0f - (height - p.z) / (wheelSize * 0.5);
-        if (g_94b45c < lift) {
-            lift = g_94b45c;
+        if (gPlaneTiltLiftLimit < lift) {
+            lift = gPlaneTiltLiftLimit;
         }
         mat.at.z = damp * mat.at.z + lift * (1.0f - damp);
         mat.UpdateRW();
@@ -626,7 +634,7 @@ afterSurfaces:
     CPanel* panel = m_panels;
     for (int k = 3; k != 0; k--) {
         if ((short)panel->field_0 > -1) {
-            panel->Func_6f64d0(this, m_aCarNodes[(short)panel->field_0], m_moveForce, m_turnForce, g_94b454, g_94b458);
+            panel->Func_6f64d0(this, m_aCarNodes[(short)panel->field_0], m_moveForce, m_turnForce, gPlanePanelSpring, gPlanePanelDamping);
         }
         panel += 1;
     }
@@ -767,11 +775,11 @@ extern float g_8bc5b8;
 extern double g_8bc5d8;
 extern float g_8bd078;
 extern float g_8bd08c;
-extern short g_94b3f4;
-extern float g_94b3f8;
-extern float g_94b3fc;
-extern float g_94b400;
-extern float g_94b404;
+extern short gHydraNozzleAngleLimit;
+extern float gPropSpeedMin;
+extern float gPropSpeedIdle;
+extern float gPropSpeedMax;
+extern float gPropSpeedRate;
 extern float g_94b40c;
 extern float g_94b410;
 extern float g_94b414;
@@ -1171,7 +1179,7 @@ void CPlane::Vfunc68() {
             s->m_fPropSpeed = 0.0f;
             return;
         }
-        if (g_94b3fc < s->m_fPropSpeed) {
+        if (gPropSpeedIdle < s->m_fPropSpeed) {
             s->m_restFrames = 0;
             s->m_fPropSpeed = s->m_fPropSpeed - gTimeStep * 0.003000000026077032;
             return;
@@ -1180,11 +1188,11 @@ void CPlane::Vfunc68() {
         s->m_fPropSpeed = s->m_fPropSpeed - fVar4;
         return;
     }
-    float target = g_94b3fc;
+    float target = gPropSpeedIdle;
     if (s->m_fAccelerationBreakStatus > 0.0f)
-        target = (g_94b400 - g_94b3fc) * s->m_fAccelerationBreakStatus + g_94b3fc;
+        target = (gPropSpeedMax - gPropSpeedIdle) * s->m_fAccelerationBreakStatus + gPropSpeedIdle;
     else if (s->m_fAccelerationBreakStatus < 0.0f)
-        target = (g_94b3fc - g_94b3f8) * s->m_fAccelerationBreakStatus + g_94b3fc;
+        target = (gPropSpeedIdle - gPropSpeedMin) * s->m_fAccelerationBreakStatus + gPropSpeedIdle;
     if (bVar11 == 0 || bVar11 == 8) {
         char cVar1 = (s->m_modelIndex != 0x1d0) * 2 + 1;
         float* base = (intptr_t)s->m_matrix == 0 ? &s->m_placement.z : &s->m_matrix->pos.z; // z of the placement or of the matrix position
@@ -1203,7 +1211,7 @@ void CPlane::Vfunc68() {
         }
     }
     bVar5 = (s->m_vehicleFlagBytes[3] >> 6) & 1;
-    s->m_fPropSpeed = (target - s->m_fPropSpeed) * g_94b404 * gTimeStep + s->m_fPropSpeed;
+    s->m_fPropSpeed = (target - s->m_fPropSpeed) * gPropSpeedRate * gTimeStep + s->m_fPropSpeed;
     if (bVar5 != 0) {
         s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] & 0xef;
         s->m_fPropSpeed = 0.0f;
@@ -1215,13 +1223,13 @@ void CPlane::Vfunc68() {
             return;
         }
     } else if ((s->m_vehicleFlagBytes[0] & 0x10) != 0) {
-        if (s->m_fPropSpeed <= g_94b3f8) {
+        if (s->m_fPropSpeed <= gPropSpeedMin) {
             float fVar3 = s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[2] * s->m_moveSpeed[2];
             if (fVar3 <= 0.05)
                 return;
         }
         if (s->m_modelIndex == 0x208 && (s->m_typeStatus & 0xf8) == 0 &&
-            (int)g_94b3f4 <= (int)(unsigned short)(short)s->m_wMiscComponentAngle) {
+            (int)gHydraNozzleAngleLimit <= (int)(unsigned short)(short)s->m_wMiscComponentAngle) {
             tFlyingHandlingData* saved = ((CVehicle*)s)->m_pFlyingHandlingData;
             ((CVehicle*)s)->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0((unsigned char)(short)((CVehicleModelInfo*)gModelInfos[0x1a9])->m_nHandlingId); // model 425 (0xb12ebc = gModelInfos[0x1a9])
             if (s->m_fAccelerationBreakStatus > 0.0f || (s->m_nNumContactWheels < 4 && ((int)s->m_physicalFlags & 0x8000000) == 0)) {

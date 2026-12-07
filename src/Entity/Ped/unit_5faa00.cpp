@@ -636,7 +636,7 @@ void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
             (*piVar1)->CleanUpOldReference(piVar1);
         }
         *piVar1 = param_2;
-        ((CEntity*)param_2)->RegisterReference((CEntity**)piVar1);
+        param_2->RegisterReference(piVar1);
         this->field_73c = 999999.0f;
         this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
@@ -658,7 +658,7 @@ void CPed::Func_5faf80(CEntity* param_2) {
         (*piVar1)->CleanUpOldReference(piVar1);
     }
     *piVar1 = param_2;
-    ((CEntity*)param_2)->RegisterReference((CEntity**)piVar1);
+    param_2->RegisterReference(piVar1);
     this->field_748 = 0;
 }
 

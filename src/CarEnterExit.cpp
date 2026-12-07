@@ -1634,7 +1634,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
         if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 4) == 0)) &&
             ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(8), (CVector*)((void*)0x0)), bVar2)))) {
             doorPos = Func_674f20(param_2, 8);
-            pfVar3 = (float*)&doorPos;
+            pfVar3 = &doorPos.x;
             *param_3 = *pfVar3;
             param_3[1] = pfVar3[1];
             param_3[2] = pfVar3[2];
@@ -1649,7 +1649,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
             if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 2) == 0)) &&
                 ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(0xb), (CVector*)((void*)0x0)), bVar2)))) {
                 doorPos = Func_674f20(param_2, 0xb);
-                pfVar3 = (float*)&doorPos;
+                pfVar3 = &doorPos.x;
                 local_38 = *pfVar3;
                 local_34 = pfVar3[1];
                 local_30 = pfVar3[2];
@@ -1668,7 +1668,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
             ((param_7 != '\0' && (bVar2 = Func_676ba0(param_2, (int)(9), (CVector*)((void*)0x0)), !bVar2))))
             goto LAB_006773f4;
         doorPos = Func_674f20(param_2, 9);
-        pfVar3 = (float*)&doorPos;
+        pfVar3 = &doorPos.x;
         local_44 = *pfVar3;
         local_40 = pfVar3[1];
         local_3c = pfVar3[2];
@@ -1682,7 +1682,7 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
             ((param_7 != '\0' && (bVar2 = Func_676ba0(param_2, (int)(8), (CVector*)((void*)0x0)), !bVar2))))
             goto LAB_006773f4;
         doorPos = Func_674f20(param_2, 8);
-        pfVar3 = (float*)&doorPos;
+        pfVar3 = &doorPos.x;
         local_50 = *pfVar3;
         local_4c = pfVar3[1];
         local_48 = pfVar3[2];
@@ -1700,7 +1700,7 @@ LAB_006773f4:
             (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 2) == 0)) &&
               ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(0xb), (CVector*)((void*)0x0)), bVar2)))))) {
             doorPos = Func_674f20(param_2, 0xb);
-            pfVar3 = (float*)&doorPos;
+            pfVar3 = &doorPos.x;
             local_38 = *pfVar3;
             local_34 = pfVar3[1];
             local_30 = pfVar3[2];
@@ -1716,7 +1716,7 @@ LAB_006773f4:
               (((param_6 == '\0' || ((param_2->m_nGettingInFlags & 8) == 0)) &&
                 ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(9), (CVector*)((void*)0x0)), bVar2)))))))) {
             doorPos = Func_674f20(param_2, 9);
-            pfVar3 = (float*)&doorPos;
+            pfVar3 = &doorPos.x;
             local_44 = *pfVar3;
             local_40 = pfVar3[1];
             local_3c = pfVar3[2];

@@ -889,17 +889,16 @@ void CBoat::DisplayHandlingData() {
 // 0x6f2860 (slot 10): the per-frame update of a boat. Drafted from the asm: the status switch (jump table 0x6f31b8:
 // player / simple / physics / abandoned+wrecked), engine speed, collision damage, fire, then the physics step.
 // Not matched: the x87 evaluation order and the EH state writes are not reproduced.
-extern float g_94b3f8; // 0x94b3f8
-extern float g_94b3fc; // 0x94b3fc
-extern float g_94b400; // 0x94b400
-extern float g_94b404; // 0x94b404
+extern float gPropSpeedMin; // 0x94b3f8
+extern float gPropSpeedIdle; // 0x94b3fc
+extern float gPropSpeedMax; // 0x94b400
+extern float gPropSpeedRate; // 0x94b404
 void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 const CVector* FindMapPlayerPosition(int player); // 0x560fe0
 float Func_56f8c0();                        // 0x56f8c0
 unsigned Func_41cbe0();                     // 0x41cbe0
 void* GetEventGlobalGroup();                // 0x4b31c0
-extern char g_9e0c7b;                       // 0x9e0c7b a cheat flag
 
 // 0x6f2860
 void CBoat::ProcessControl() {
@@ -980,15 +979,15 @@ void CBoat::ProcessControl() {
     unsigned char status = this->m_typeStatus >> 3;
     if (status == 0 || status == 8 || status == 3) {
         float target = 0.0f;
-        float rate = g_94b404;
+        float rate = gPropSpeedRate;
         if (this->m_modelIndex == 0x1cc)
-            target = g_94b3fc;
+            target = gPropSpeedIdle;
         else if (this->m_gasPedal != 0.0f)
-            rate = (float)(g_94b404 * 5.0);
+            rate = (float)(gPropSpeedRate * 5.0);
         if (0.0f < this->m_gasPedal)
-            target = (g_94b400 - g_94b3fc) * this->m_gasPedal + g_94b3fc;
+            target = (gPropSpeedMax - gPropSpeedIdle) * this->m_gasPedal + gPropSpeedIdle;
         else if (this->m_gasPedal < 0.0f)
-            target = (g_94b3fc - g_94b3f8) * this->m_gasPedal + g_94b3fc;
+            target = (gPropSpeedIdle - gPropSpeedMin) * this->m_gasPedal + gPropSpeedIdle;
         this->m_EngineSpeed = (target - this->m_EngineSpeed) * rate * gTimeStep + this->m_EngineSpeed;
     } else if (0.0f < this->m_EngineSpeed) {
         this->m_EngineSpeed = (float)(this->m_EngineSpeed * 0.95);
@@ -1015,7 +1014,7 @@ void CBoat::ProcessControl() {
         }
         if (this->m_fHealth <= 0.0f && 0.0f < oldHealth) {
             this->m_fHealth = 1.0f;
-            this->field_60c = (int)(intptr_t)this->m_collisionEntity;
+            this->m_pKiller = this->m_collisionEntity;
         }
     }
 
@@ -1057,7 +1056,7 @@ void CBoat::ProcessControl() {
                     }
                     this->m_BlowUpTimer = (float)Func_41cbe0() + this->m_BlowUpTimer;
                     if (this->m_BlowUpTimer > 5000.0f)
-                        this->BlowUpCar((CEntity*)(intptr_t)this->field_60c, false);
+                        this->BlowUpCar(this->m_pKiller, false);
                 }
             }
         }
@@ -1077,11 +1076,11 @@ void CBoat::ProcessControl() {
     this->ProcessBoatControl(this->m_BoatHandling, &this->m_PrevVolume, inWater, hit);
 
     if (this->m_modelIndex == 0x1cc) {
-        if (g_94b3f8 < this->m_EngineSpeed ||
+        if (gPropSpeedMin < this->m_EngineSpeed ||
             0.05 < this->m_moveSpeed[0] * this->m_moveSpeed[0] + this->m_moveSpeed[1] * this->m_moveSpeed[1] +
                        this->m_moveSpeed[2] * this->m_moveSpeed[2])
             ((CVehicle*)this)->Func_712740(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
-    } else if (g_9e0c7b) {
+    } else if (gCheatActive[0x23]) {
         ((CVehicle*)this)->Func_712740(5, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
     }
 
@@ -1323,7 +1322,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_NumWakeCoords = 0;
     this->m_PrevVolume = g_8a30e4;
     this->m_TimeOfLastParticle = 0;
-    this->field_60c = 0;
+    this->m_pKiller = 0;
     this->m_LockedHeading = -9999.99f;
     this->m_BlowUpTimer = 0.0f;
     for (int i = 0; i < 32; i++) m_WakePtCounters[i] = 0.0f;

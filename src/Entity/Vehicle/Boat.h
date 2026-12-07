@@ -21,7 +21,7 @@ public:
     int m_NextTalkTimer;         // +0x600
     int m_TimeOfLastParticle;    // +0x604
     float m_BlowUpTimer;         // +0x608
-    int field_60c;               // +0x60c
+    CEntity* m_pKiller;          // +0x60c the entity it collided with as its health reached 0; blamed by BlowUpCar (by use)
     CVector field_610;           // +0x610 zeroed in the ctor; the door's previous-move vector (PreRender: CDoor::Process arg 2)
     CVector field_61c;           // +0x61c zeroed in the ctor; the door's previous-turn vector (CDoor::Process arg 3)
     class CFxSystem* field_628[2]; // +0x628 killed in the dtor 0x6f0fc0 (CFxSystem::Kill), cleared in the ctor

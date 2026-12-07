@@ -290,8 +290,8 @@ unsigned char gDraft_DAT_00bfc479; // 0xbfc479
 unsigned char gDraft_DAT_00bfc486; // 0xbfc486
 char gDraft_DAT_00bfc487; // 0xbfc487
 float gDraft__DAT_00bfc4b4; // 0xbfc4b4
-float g_93f5a0 = 0.5f; // 0x93f5a0
-float g_93f5a4 = 0.8f; // 0x93f5a4
+float gAimSmoothingStill = 0.5f; // 0x93f5a0
+float gAimSmoothingMoving = 0.8f; // 0x93f5a4
 int gDraft__DAT_00bfc4cc; // 0xbfc4cc
 int gDraft__DAT_00bfc4d0; // 0xbfc4d0
 int gDraft__DAT_00bfc4d4; // 0xbfc4d4
@@ -3131,7 +3131,7 @@ float g_93eaac_532[5] = {0.08f, 0.08f, 0.15f, 0.08f, 0.08f}; // 0x93eaac by vehi
 float g_93eac0_532[5] = {0.07f, 0.08f, 0.3f, 0.08f, 0.08f}; // 0x93eac0 zoom 2
 float g_93ead4_532[10] = {0.055f, 0.05f, 0.15f, 0.06f, 0.08f, 2.419f, -0.052399f, -0.523658f, -0.445058f, -0.5f}; // 0x93ead4 zoom 3
 int g_bfc4fc; // 0xbfc4fc (camera +0xb4, the vehicle zoom)
-short g_94b3f4_532 = 3000; // 0x94b3f4
+short gHydraNozzleAngleLimit = 3000; // 0x94b3f4
 float g_bfd494_532; // 0xbfd494 0..1 blend for a trailer / passenger
 float g_93f630_532 = 0.02f; // 0x93f630
 float g_93f62c_532 = 0.5f; // 0x93f62c
@@ -3196,7 +3196,7 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
     else if (cls == 3)
         kind = 2;
     else if (cls == 4) {
-        if (model == 0x208 && ((CAutomobile*)veh)->m_wMiscComponentAngle >= g_94b3f4_532)
+        if (model == 0x208 && ((CAutomobile*)veh)->m_wMiscComponentAngle >= gHydraNozzleAngleLimit)
             kind = 2;
         else
             kind = model == 0x21b ? 0 : 3;
@@ -8511,7 +8511,7 @@ void CCamera::TakeControlAttachToEntity(CEntity* param_2, CEntity* param_3, floa
             (*piVar1)->CleanUpOldReference(piVar1);
         }
         *piVar1 = param_3;
-        ((CEntity*)param_3)->RegisterReference((CEntity**)piVar1);
+        param_3->RegisterReference(piVar1);
         this->m_nModeToGoTo = 0x2f;
         this->m_nTypeOfSwitch = param_7;
         this->m_bLookingAtPlayer = 0;
@@ -18052,7 +18052,7 @@ LAB_0052e64a:
                        fVar1 * (float)0.04285714402794838 *
                        ABS(local_24) * g_93eb2c_530 * g_93eb2c_530 * local_24;
             // the aim smoothing factor: 0.5 when the stick is nearly still, else 0.8 (globals 0x93f5a0 / 0x93f5a4)
-            fVar17 = (double)(float)pow((double)((fabs(local_28) < 2.0f && fabs(local_24) < 2.0f) ? g_93f5a0 : g_93f5a4),
+            fVar17 = (double)(float)pow((double)((fabs(local_28) < 2.0f && fabs(local_24) < 2.0f) ? gAimSmoothingStill : gAimSmoothingMoving),
                                         (double)gTimeStep);
             fVar1 = (float)fVar17;
             local_1c = local_1c * (1.0 - fVar1) + param_1->m_fBetaSpeed * fVar1;

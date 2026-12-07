@@ -1342,97 +1342,58 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
 
 // 0x6f7eb0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
+// A 3x3 grid of water samples over the bounding box (x outer, y inner: pts[3*ix + iy]); then splashes on the
+// edges between neighbouring samples that lie inside the box's upper half. (The draft had the grid as three
+// separate float arrays written across their bounds.)
 void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
-    int param_2;
-    float fVar1;
-    int iVar2;
-    float fVar3;
-    int iVar4;
-    float* pfVar5;
-    float local_a4[5];
-    float local_90[6];
-    float local_78[16];
-    unsigned int local_38;
-    float local_34;
-    float local_30;
-    float local_2c;
-    float local_10;
-    int local_c;
-    float local_8;
-
-    local_10 = this->m_vecBoundingMin.x;
-    pfVar5 = local_a4;
-    local_c = 3;
-    do {
-        iVar4 = 3;
-        local_8 = this->m_vecBoundingMin.y;
-        do {
-            pfVar5[2] = 0.0;
-            pfVar5[1] = 0.0;
-            *pfVar5 = 0.0;
-            local_34 = local_10;
-            local_30 = local_8;
-            local_2c = 0.0;
-            FindWaterLevel(&m_vecInitialZPos, (CVector*)&local_34, (tWaterLevel*)&local_38);
+    CVector pts[9];
+    CVector* pt = pts;
+    float x = this->m_vecBoundingMin.x;
+    for (int ix = 0; ix < 3; ix++) {
+        float y = this->m_vecBoundingMin.y;
+        for (int iy = 0; iy < 3; iy++) {
+            pt->x = pt->y = pt->z = 0.0f;
+            CVector sample = {x, y, 0.0f};
+            unsigned int level;
+            FindWaterLevel(&m_vecInitialZPos, &sample, (tWaterLevel*)&level);
             gBranchDraft_94a6f0 = 1.0f; // the original stores the bits 0x3f800000
-            if (local_38 == 0) {
-                pfVar5[2] = this->m_vecBoundingMin.z;
+            if (level == 0) {
+                pt->z = this->m_vecBoundingMin.z;
             } else {
-                SimpleSumBuoyancyData((CVector*)&local_34, (tWaterLevel)local_38);
-                fVar3 = local_2c;
-                fVar1 = local_30;
-                *pfVar5 = local_34;
-                pfVar5[1] = fVar1;
-                pfVar5[2] = fVar3;
+                SimpleSumBuoyancyData(&sample, (tWaterLevel)level);
+                *pt = sample;
             }
-            pfVar5 = pfVar5 + 3;
-            iVar4 = iVar4 + -1;
-            local_8 = local_8 + this->m_vecCenterOffset.y;
-        } while (iVar4 != 0);
-        local_c = local_c + -1;
-        local_10 = this->m_vecCenterOffset.x + local_10;
-    } while (local_c != 0);
-    fVar1 = this->m_vecBoundingMax.z - this->m_vecBoundingMin.z;
-    pfVar5 = local_78;
-    local_c = 2;
-    this->m_fEntityWaterImmersion = this->m_fEntityWaterImmersion / (fVar1 * (float)9.0);
-    fVar1 = fVar1 * (float)0.5 + this->m_vecBoundingMin.z;
-    local_8 = fVar1;
-    do {
-        if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < this->m_vecBoundingMax.z)) && (fVar1 < *pfVar5)) && (*pfVar5 < this->m_vecBoundingMax.z)) {
-            CVector argV = {0.0f, -1.0f, 0.0f};
-            AddSplashParticles(entity, *(CVector*)(pfVar5 - 11), *(CVector*)(pfVar5 - 2), argV, 0); // 0x6f803e
-            fVar1 = local_8;
+            pt++;
+            y += this->m_vecCenterOffset.y;
         }
-        if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->m_vecBoundingMax.z)) &&
-            ((fVar1 < pfVar5[6] && (pfVar5[6] < this->m_vecBoundingMax.z)))) {
-            CVector argV = {0.0f, 1.0f, 0.0f};
-            AddSplashParticles(entity, *(CVector*)(pfVar5 - 5), *(CVector*)(pfVar5 + 4), argV, 0); // 0x6f80d6
-            fVar1 = local_8;
+        x += this->m_vecCenterOffset.x;
+    }
+    float height = this->m_vecBoundingMax.z - this->m_vecBoundingMin.z;
+    this->m_fEntityWaterImmersion = this->m_fEntityWaterImmersion / (height * (float)9.0);
+    float mid = height * (float)0.5 + this->m_vecBoundingMin.z;
+    float top = this->m_vecBoundingMax.z;
+#define IN_BAND(v) (mid < (v).z && (v).z < top)
+    for (int i = 0; i < 2; i++) {
+        if (IN_BAND(pts[3 * i]) && IN_BAND(pts[3 * i + 3])) {
+            CVector dir = {0.0f, -1.0f, 0.0f};
+            AddSplashParticles(entity, pts[3 * i], pts[3 * i + 3], dir, 0); // 0x6f803e
         }
-        pfVar5 = pfVar5 + 9;
-        local_c = local_c + -1;
-    } while (local_c != 0);
-    pfVar5 = local_90;
-    param_2 = 2;
-    do {
-        if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->m_vecBoundingMax.z)) &&
-            ((fVar1 < *pfVar5 && (*pfVar5 < this->m_vecBoundingMax.z)))) {
-            CVector argV = {-1.0f, 0.0f, 0.0f};
-            AddSplashParticles(entity, *(CVector*)(pfVar5 - 5), *(CVector*)(pfVar5 - 2), argV, 0); // 0x6f8188
-            fVar1 = local_8;
+        if (IN_BAND(pts[3 * i + 2]) && IN_BAND(pts[3 * i + 5])) {
+            CVector dir = {0.0f, 1.0f, 0.0f};
+            AddSplashParticles(entity, pts[3 * i + 2], pts[3 * i + 5], dir, 0); // 0x6f80d6
         }
-        if ((((fVar1 < pfVar5[0xf]) && (pfVar5[0xf] < this->m_vecBoundingMax.z)) &&
-             (fVar1 < pfVar5[0x12])) &&
-            (pfVar5[0x12] < this->m_vecBoundingMax.z)) {
-            CVector argV = {1.0f, 0.0f, 0.0f};
-            AddSplashParticles(entity, *(CVector*)(pfVar5 + 13), *(CVector*)(pfVar5 + 16), argV, 0); // 0x6f8220
-            fVar1 = local_8;
+    }
+    for (int j = 0; j < 2; j++) {
+        if (IN_BAND(pts[j]) && IN_BAND(pts[j + 1])) {
+            CVector dir = {-1.0f, 0.0f, 0.0f};
+            AddSplashParticles(entity, pts[j], pts[j + 1], dir, 0); // 0x6f8188
         }
-        pfVar5 = pfVar5 + 3;
-        param_2 = param_2 + -1;
-    } while (param_2 != 0);
-    return;
+        if (IN_BAND(pts[6 + j]) && IN_BAND(pts[7 + j])) {
+            CVector dir = {1.0f, 0.0f, 0.0f};
+            AddSplashParticles(entity, pts[6 + j], pts[7 + j], dir, 0); // 0x6f8220
+        }
+    }
+#undef IN_BAND
 }
 
 
@@ -1784,8 +1745,8 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 float g_94a6c0 = 0.1f; // 0x94a6c0
 float g_94a6bc = 0.1f; // 0x94a6bc
 float g_94a6c8 = 0.02f; // 0x94a6c8
-float g_94a6c4 = 0.98f; // 0x94a6c4
-float g_94a6b8 = 0.95f; // 0x94a6b8
+float gPanelDampingMode2 = 0.98f; // 0x94a6c4
+float gPanelDamping = 0.95f; // 0x94a6b8
 float g_94a784[13] = {0.7f, 0.9f, 0.7f, 0.95f, 1.0f, 0.95f, 0.6f, 0.7f, 0.6f, 3.5f, 0.0003125f, 0.02f, 27.777779f}; // 0x94a784
 float g_94a6f4[18] = {0.75f, 0.9f, 0.75f, 0.95f, 1.0f, 0.95f, 0.4f, 0.7f, 0.4f, 0.9f, 0.3f, 0.9f, 1.0f, 0.5f, 1.0f, 0.95f, 0.4f, 0.95f}; // 0x94a6f4
 float g_94a760[9] = {0.65f, 0.85f, 0.65f, 0.85f, 1.1f, 0.85f, 0.65f, 0.95f, 0.65f}; // 0x94a760
@@ -1850,7 +1811,7 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
         this->field_14 -= gTimeStep * kk * this->field_8;
         this->field_18 -= t;
         this->field_1c -= s8;
-        f = (float)pow((double)((mode == 2) ? g_94a6c4 : g_94a6b8), (double)gTimeStep); // the drag base by mode
+        f = (float)pow((double)((mode == 2) ? gPanelDampingMode2 : gPanelDamping), (double)gTimeStep); // the drag base by mode
     } else {
         float t1 = this->field_8 * s8;
         float t2 = this->field_c * s8 * gTimeStep;
