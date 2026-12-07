@@ -67,6 +67,9 @@ static int SetVertexAlpha(int on) {
     return 1;
 }
 
+void SetAlpha(int on) { SetVertexAlpha(on); }  // 0x8328f0 under the game's name
+int Func_8329e0() { return gVertexAlpha; }      // 0x8329e0: the vertex alpha state
+
 // 0x832520 (first half): a texture with alpha turns blending on as vertex alpha does
 static void SetTextureAlpha(int on) {
     if (gTextureAlpha == on) return;
@@ -495,6 +498,19 @@ void Func_82ebe0(int state, void* matrix) {
     (void)hr;
 }
 
+// 0x82ed70: RwD3D9SetTransformWorld. An RwMatrix (rows right, up, at, pos with the flags in the right row's w) as
+// a D3D matrix; a null or identity-flagged (rwMATRIXINTERNALIDENTITY) matrix sets the identity.
+int Func_82ed70(const void* matrix) {
+    const float* m = (const float*)matrix;
+    if (!m || (((const uint32_t*)m)[3] & 0x20000)) {
+        Func_82ebe0(D3DTS_WORLD, nullptr);
+        return 1;
+    }
+    D3DMATRIX d = {{{m[0], m[1], m[2], 0}, {m[4], m[5], m[6], 0}, {m[8], m[9], m[10], 0}, {m[12], m[13], m[14], 1}}};
+    Func_82ebe0(D3DTS_WORLD, &d);
+    return 1;
+}
+
 // 0x82eeb0: cached SetLight; the array grows to index + 1, new slots disabled. 0x82f100 compares two lights:
 // the port compares the bytes (a difference it would ignore only costs a SetLight).
 void Func_82eeb0(int index, void* light) {
@@ -604,9 +620,56 @@ void Func_829ee0_4d3(int stride, int size, void* vb, unsigned offset) {
     }
 }
 
-// 0x82a320: marks a dynamic vertex buffer of 0xd236cc's list unused. That list holds the buffers 0x82a350
-// makes; no port code calls 0x82a350 (DrawPrimitiveUP_830350 keeps its own), so the search finds nothing.
-void Func_82a320_4d3(void* vb) { (void)vb; }
+// 0x82a240 / 0x82a320: dynamic vertex buffers (D3DUSAGE_DYNAMIC | WRITEONLY), a list from 0xd236cc of
+// {size, inUse, buffer, owner's pointer, next}. 0x82a240 hands out an unused one of the exact size, else
+// recreates the largest unused one at that size, else adds one; 0x82a320 marks one unused.
+struct DynamicVB {
+    unsigned size;
+    int inUse;
+    IDirect3DVertexBuffer9* vb;
+    IDirect3DVertexBuffer9** owner;
+    DynamicVB* next;
+};
+static DynamicVB* gDynamicVBs;  // 0xd236cc
+int Func_82a240(unsigned size, IDirect3DVertexBuffer9** out) {
+    DynamicVB* reuse = nullptr;
+    for (DynamicVB* e = gDynamicVBs; e; e = e->next) {
+        if (e->inUse) continue;
+        if (e->size == size) {
+            e->inUse = 1;
+            *out = e->vb;
+            e->owner = out;
+            return 1;
+        }
+        if (!reuse || reuse->size < e->size) reuse = e;
+    }
+    if (reuse) {
+        reuse->vb->Release();
+        reuse->vb = nullptr;
+    } else {
+        reuse = new DynamicVB();
+        reuse->next = gDynamicVBs;
+        gDynamicVBs = reuse;
+    }
+    // system memory without hardware T&L (0xd283dc: DevCaps)
+    D3DPOOL pool = (Func_82f570()->DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DPOOL_DEFAULT : D3DPOOL_SYSTEMMEM;
+    if (!gDevice || gDevice->CreateVertexBuffer(size, D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, 0, pool, out, nullptr) != D3D_OK)
+        return 0;
+    reuse->size = size;
+    reuse->inUse = 1;
+    reuse->owner = out;
+    reuse->vb = *out;
+    return 1;
+}
+void Func_82a320_4d3(void* vb) {
+    for (DynamicVB* e = gDynamicVBs; e; e = e->next) {
+        if (e->vb == vb) {
+            e->inUse = 0;
+            e->owner = nullptr;
+            return;
+        }
+    }
+}
 
 // 0x830b20 / 0x830b70: RW's D3D render-state cache (the device keeps it, see the top of the file)
 void SetRenderState(int state, unsigned value) { RS(state, value); }

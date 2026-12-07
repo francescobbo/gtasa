@@ -73,10 +73,13 @@ static void* CopyCtor(void* dst, void* src, int32_t offset, int32_t size) {
     return dst;
 }
 enum : uint32_t { kPortPluginVendor = 0x00fffe00 };  // plugin ids outside RW's and Rockstar's
+void PortRegisterPipelinePlugins(uint32_t vendor);  // rw_pipeline.cpp: resource entries, D3D9 usage, lights
+void PortPipelineDeviceOpen();
 static void RegisterPortPlugins() {
     gPortAtomicExtOffset = rw::Atomic::registerPlugin(sizeof(PortAtomicExt), kPortPluginVendor | 1, ZeroCtor, nil, CopyCtor);
     gPortMaterialExtOffset = rw::Material::registerPlugin(sizeof(PortMaterialExt), kPortPluginVendor | 2, ZeroCtor, nil, CopyCtor);
     gPortRasterExtOffset = rw::Raster::registerPlugin(sizeof(PortRasterExt), kPortPluginVendor | 3, ZeroCtor, nil, nil);
+    PortRegisterPipelinePlugins(kPortPluginVendor);  // ids | 4, 5, 6
 }
 
 // ---- engine instance (RwGlobals.h) ----
@@ -311,6 +314,7 @@ RwBool RwEngineStart() {
     }
 #endif
     PortD3D9RenderStateOpen();  // RW's driver sets its default states when it opens (0x831310)
+    PortPipelineDeviceOpen();   // and its light state (0x78a5e0)
     return 1;
 }
 RwBool RwEngineStop() {
@@ -576,6 +580,7 @@ RwCamera* RwCameraBeginUpdate(RwCamera* c) {
     port::d3d::OnCameraBeginUpdate(C(c));  // RW's D3D9 driver: view, projection, viewport
 #endif
     gRwEngineInstance->curCamera = c;
+    gRwEngineInstance->curWorld = C(c)->world;  // RpWorld's camera begin-update
     gRwEngineInstance->renderFrame++;
     return c;
 }
