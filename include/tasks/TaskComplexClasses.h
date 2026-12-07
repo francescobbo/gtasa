@@ -1693,8 +1693,10 @@ public:
     char m_Randomize;     // +0x18 ctor flag (gta-reversed, by use)
     char field_19;     // +0x19
     char field_1a;     // +0x1a
-    char pad_1b[3]; // +0x1b
-    char field_1e;  // +0x1e, zeroed by the ctor
+    char m_nSavedDrivingStyle; // +0x1b the vehicle's autopilot values, saved by CreateNextSubTask (by use)
+    char m_nSavedCarMission;   // +0x1c
+    char m_nSavedCruiseSpeed;  // +0x1d
+    char field_1e;  // +0x1e, zeroed by the ctor; set once the values above are saved
     char field_1f; // +0x1f
 };
 

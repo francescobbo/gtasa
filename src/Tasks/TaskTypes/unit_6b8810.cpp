@@ -1045,9 +1045,9 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
     }
 LAB_006bb488:
     if (ped->m_pVehicle && field_10->field_7c0 != 0) {
-        pad_1b[0] = ped->m_pVehicle->m_autoPilot.m_nCarDrivingStyle;
-        pad_1b[1] = ped->m_pVehicle->m_autoPilot.m_nCarMission;
-        pad_1b[2] = ped->m_pVehicle->m_autoPilot.m_nCruiseSpeed;
+        m_nSavedDrivingStyle = ped->m_pVehicle->m_autoPilot.m_nCarDrivingStyle;
+        m_nSavedCarMission = ped->m_pVehicle->m_autoPilot.m_nCarMission;
+        m_nSavedCruiseSpeed = ped->m_pVehicle->m_autoPilot.m_nCruiseSpeed;
         field_1e = 1;
     }
     {
