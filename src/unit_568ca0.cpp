@@ -536,7 +536,7 @@ void Func_767260(CEntity* e, float dist);      // 0x767260 (a render callback, c
 void Func_6f9070();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
 void RequestModel_408b00(int id, int flags);   // 0x408b00
-static inline void PreRender_5697(CEntity* e) { ((void(__thiscall*)(CEntity*))(*(void***)e)[17])(e); }
+static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
 
 extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs)
 extern char** gLodPairs_c07788; // 0xc07788
@@ -791,11 +791,9 @@ extern float gF_940134_56a;                         // 0x940134
 extern float gCamHeading;                           // 0xc077a8
 extern CEntity* gEntity_c07790_56a;                 // 0xc07790
 float LimitAngle(float a);                          // 0x54ca40
-static inline void* MiVirt_56a(CBaseModelInfo* mi, int slot) { return (*(void***)mi)[slot]; }
-static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return ((void*(__thiscall*)(void*))MiVirt_56a(mi, 1))(((void*)mi)); }
-static inline char MiType_56a(CBaseModelInfo* mi) { return ((char(__thiscall*)(void*))MiVirt_56a(mi, 4))(((void*)mi)); }
-static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return ((CTimeInfo*(__thiscall*)(void*))MiVirt_56a(mi, 5))(((void*)mi)); }
-static inline void EntVirt_56a(CEntity* e, int slot) { ((void(__thiscall*)(CEntity*))(*(void***)e)[slot])(e); }
+static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return mi->AsAtomicModelInfoPtr(); }
+static inline char MiType_56a(CBaseModelInfo* mi) { return mi->GetModelType(); }
+static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return mi->GetTimeInfo(); }
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {
     CVector d = {p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z};
@@ -841,7 +839,7 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
         }
     } else if (margin + dist - 20.0 < draw) {
         if (!e->m_rwObject) {
-            EntVirt_56a(e, 7);
+            e->CreateRwObject();
             if (!e->m_rwObject)
                 return 0;
         }
@@ -876,11 +874,11 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
         if (!(e->m_flags & 0x80))
             return 0;
         if (!e->m_rwObject)
-            EntVirt_56a(e, 7);
+            e->CreateRwObject();
         return 3;
     }
     if (!e->m_rwObject) {
-        EntVirt_56a(e, 7);
+        e->CreateRwObject();
         if (!e->m_rwObject)
             return 0;
     }
@@ -951,7 +949,7 @@ int Func_56a350(CEntity* e, float* dist) {
         int other = t->otherModel;
         if (!GetIsTimeInRange(t->on, t->off)) {
             if (other == -1 || gModelInfos[other]->m_pRwObject) {
-                EntVirt_56a(e, 8);
+                e->DeleteRwObject();
                 return 0;
             }
             timeOk = false;
@@ -999,7 +997,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
         int other = t->otherModel;
         if (!GetIsTimeInRange(t->on, t->off)) {
             if (other == -1 || gModelInfos[other]->m_pRwObject) {
-                EntVirt_56a(e, 8);
+                e->DeleteRwObject();
                 return 0;
             }
             timeOk = false;
@@ -1025,7 +1023,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
         else
             PushLodPair_56a(e, *dist);
         if (!e->m_rwObject)
-            EntVirt_56a(e, 7);
+            e->CreateRwObject();
         return 3;
     }
     int r = Func_56a060(e, mi, d, timeOk);
@@ -4419,7 +4417,7 @@ void CChain::Func_56c930() {
     if (object) {
         WorldRemove(object);
         if (object)
-            ((void(__thiscall*)(CObject*, int))(*(void***)object)[0])(object, 1);
+            delete object;
         object = 0;
     }
 }
@@ -4503,7 +4501,7 @@ void CChain::Func_56cc70(CEntity* entity) {
     } else if ((ts & 7) == 4) {
         unsigned int flags = held->m_flags;
         if ((flags & 4) || (flags & 0x40000)) {
-            ((void(__thiscall*)(CEntity*, int))(*(void***)held)[4])(held, 0);
+            held->SetIsStatic(0);
             ((CPhysical*)held)->AddToMovingList();
             ((CPhysical*)held)->m_restFrames = 0;
         }
@@ -4527,7 +4525,7 @@ void Func_56d0b0() {
             if (c->object) {
                 WorldRemove(c->object);
                 if (c->object)
-                    ((void(__thiscall*)(CObject*, int))(*(void***)c->object)[0])(c->object, 1);
+                    delete c->object;
                 c->object = 0;
             }
         }

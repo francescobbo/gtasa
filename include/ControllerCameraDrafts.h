@@ -527,7 +527,7 @@ extern bool __cdecl Draft_517f90();                                             
 extern double __cdecl Draft_51abe0(float, float, float, float);                                                                   // 0x51abe0 cdecl
 extern float __cdecl GetATanOfXY(float, float);                                                                                  // 0x54cbd0 GetATanOfXY
 extern int __cdecl TestSphereAgainstWorld(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg);                                // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
-extern void __cdecl PrintBig(DArg, DArg, DArg);                                                                               // 0x6ccc90 PrintBig
+void PrintBig(const char* text, int time, int style);                                                                               // 0x6ccc90 PrintBig
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                              unsigned char drawOnWater, float scale, void* realTime, unsigned char drawOnBuildings); // 0x746960

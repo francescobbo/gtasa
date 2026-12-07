@@ -4570,7 +4570,6 @@ int Func_57d1a0(CPed* ped);                                     // 0x57d1a0 the 
 void Func_465110();                 // 0x465110 clears byte 0xababfb
 void Func_57fea0();                 // 0x57fea0
 void Func_44ab30(short a0, CVehiclePoolSlot* a1); // 0x44ab30
-typedef void(__thiscall* VehVfn2_500)(CVehicle* self, int a, int b);
 extern double g_8a32a8_500; // 0x8a32a8
 extern double g_8a38c8_500; // 0x8a38c8
 extern float g_8a38d0_500;  // 0x8a38d0
@@ -4703,7 +4702,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
         case 0x20b: { // vehicle (handle): virtual +0xa4 (0, 0)
             CollectParameters(1);
             CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            (*(VehVfn2_500**)v)[0xa4 / 4](v, 0, 0);
+            v->BlowUpCar(0, false); // CVehicle slot 41 (0x705770)
             return 0;
         }
         case 0x20c: { // 0x769940 at (x, y, z), type param 3, time 0, 1, float 0x8a1dc8, 0 (no victim, no creator)
@@ -7660,7 +7659,6 @@ bool IsPedStopped(CPed* ped_) {
 }
 
 void RemoveReferencesToDeletedObject(CEntity* e);       // 0x57e7e0
-typedef void(__thiscall* DeleteFn_g1)(void* e, int flags); // vtable +0: deleting destructor
 extern float gTimeStep;                                    // 0xc0fd50
 extern float gTimeStepMin;                                 // 0xc0fd48
 // a vehicle is stopped: its speed (+0xd4) at most 0.01 of the (smaller of the two) time steps
@@ -7693,7 +7691,7 @@ void RemoveThisPed(CPed* ped_) {
         }
     }
     RemoveReferencesToDeletedObject((CEntity*)ped);
-    (*(DeleteFn_g1*)*(char**)ped)(ped_, 1);
+    delete ped; // vtable slot 0 (deleting destructor), as the original
     if (mission)
         gPopulationCounts[0]--;
 }
@@ -8427,7 +8425,7 @@ void SetDir(const char* dir);                        // 0x5486c0
 void SetWorkDir(const char* dir);                    // 0x548760
 void SetUserFilesWorkDir();                          // 0x548800
 FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
-bool FileSeek(FILE* f, long offset, int origin);     // 0x548930
+bool FileSeek(FILE* f, int offset, int origin);      // 0x548930
 int FileRead(FILE* f, void* buf, int size);          // 0x5488f0
 int FileClose(FILE* f);                              // 0x548970
 void MissionCleanupInit();                           // 0x469c40
@@ -9541,7 +9539,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 // commands 1200-1299; written lazily: a command not written yet stops at its original case label
 void SetCJMood(unsigned short a, int b, int c, int d, int e); // 0x4eed60
-typedef void(__thiscall* VehVFn_1200b)(void* self, unsigned char a, int b);
 int Func_56f430(unsigned int* pos);                             // 0x56f430
 char* AddPed(int pedType, int model, float* pos, bool b); // 0x6301e0
 void Func_594f60(const char* text, int number, unsigned char a, char quick); // 0x594f60
@@ -9710,7 +9707,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
                 else if (gScriptParams[1].iParam == 3)
                     gScriptParams[1].iParam = 1;
             }
-            (*(VehVFn_1200b**)veh)[0xb0 / 4](veh, (unsigned char)gScriptParams[1].iParam, 1);
+            veh->BurstTyre((unsigned char)gScriptParams[1].iParam, 1); // CVehicle slot 44 (0x6f1110)
             return 0;
         }
         case 0x501: // player (index) +0x153 = param 1 != 0

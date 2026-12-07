@@ -117,7 +117,7 @@ extern int g_c0fd70;                             // 0xc0fd70
 extern __int64 (*g_pfnReadCounter)();            // 0xc0fd20
 extern __int64 gCounterStart;                    // 0xc0fd30
 int FileRead(FILE* f, void* buf, int size);      // 0x5488f0
-bool FileSeek(FILE* f, long offset, int origin); // 0x548930
+bool FileSeek(FILE* f, int offset, int origin); // 0x548930
 void SetWorkDir(const char* dir);                // 0x548760
 void SetUserFilesWorkDir();                      // 0x548800
 
@@ -813,7 +813,7 @@ void Func_54fcc0();                                                           //
 void Func_5526e0();                                                           // 0x5526e0: clear mouse states
 bool Func_779d00();                                                           // 0x779d00: exclusive video mode
 void Func_77ade0();                                                           // 0x77ade0: release the mouse device
-long CreateMouseDevice(bool exclusive);                                       // 0x77ab60
+HRESULT CreateMouseDevice(bool exclusive);                                    // 0x77ab60
 void Func_59d750(unsigned char i);                                            // 0x59d750
 void Func_57a910();                                                           // 0x57a910
 void StreamingEnableTimer();                                                  // 0x57a920: timer update

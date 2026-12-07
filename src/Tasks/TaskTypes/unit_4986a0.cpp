@@ -679,8 +679,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVector pos = {x, y, z};
             CFxSystem* fx = 0;
             if (!e->m_rwObject) { // no rw object yet: create it (the result stays -1)
-                typedef void(__thiscall * CreateRwObject)(CEntity*);
-                ((CreateRwObject)(*(void***)e)[0x1c / 4])(e);
+                e->CreateRwObject();
             } else {
                 RwMatrix* m = &e->m_rwObject->parent->modelling;
                 if (m) {
@@ -781,8 +780,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             int door = gScriptParams[1].iParam;
             int k = CDamageManager::GetCarNodeIndexFromDoor(door);
-            typedef char(__thiscall * IsDoorMissing)(CVehicle*, int);
-            if (!((IsDoorMissing)(*(void***)v)[0x98 / 4])(v, door) && ((CAutomobile*)v)->m_aCarNodes[k] != 0)
+            if (!v->IsDoorMissing(door) && ((CAutomobile*)v)->m_aCarNodes[k] != 0)
                 v->OpenDoor(0, k, door, 1.0f, true);
             return 0;
         }
@@ -879,8 +877,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             plate[8] = 0;
             if (!mi)
                 return 0;
-            typedef char(__thiscall * GetType)(CBaseModelInfo*);
-            if (((GetType)(*(void***)mi)[0x10 / 4])(mi) == 6 && ((CVehicleModelInfo*)mi)->m_pPlateMaterial)
+            if (mi->GetModelType() == 6 && ((CVehicleModelInfo*)mi)->m_pPlateMaterial)
                 ((CVehicleModelInfo*)mi)->SetCustomCarPlateText(plate);
             return 0;
         }
@@ -969,8 +966,6 @@ extern float gDraft_8badf4;                                                     
 extern float gDraft_8badf8;                                                                                              // 0x8badf8
 void __fastcall AddTask(void* seq, int, void* task);                                                             // 0x6550a0 (sequence add)
 typedef void(__thiscall* SlotFn_49be20)(void* self, CPed* ped, void* ref, void* out);
-typedef int(__thiscall* TypeFn_49be20)(void* self);
-typedef int(__thiscall* PedFn_49be20)(void* self, CPed* ped);
 
 // 0x49ba80 target: ?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@QAEPAVCTask@@HPAVCPed@@@Z
 // per-type task factory: type -> new task with the ped's vehicle or sequence (draft, see above)
@@ -1009,43 +1004,46 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             return 0;
         }
         case 0x387: {
-            char vec[12];
-            SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
-            fn(&calc, ped, entity, vec);
-            return new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)vec, radius, radius2, 0, 0);
+            CVector vec;
+            CEntitySeekPosCalculator* seek = &calc;
+            seek->Compute(ped, entity, &vec);
+            return new CTaskComplexGoToPointAndStandStill(moveState, &vec, radius, radius2, 0, 0);
         }
         case 0x38a: {
-            char vec[12];
-            SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
-            fn(&calc, ped, entity, vec);
-            return new CTaskComplexFollowNodeRoute(moveState, (CVector*)vec, radius, radius2, field_24, 0, -1, 1);
+            CVector vec;
+            CEntitySeekPosCalculator* seek = &calc;
+            seek->Compute(ped, entity, &vec);
+            return new CTaskComplexFollowNodeRoute(moveState, &vec, radius, radius2, field_24, 0, -1, 1);
         }
         default:
             return 0;
     }
 }
 
+// declared before its first use below
+template <>
+CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed* pedPtr);
+
 // 0x49be20 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z
 // per-frame check of a ped against this object's region. Type 0x2cf (or a ped with no flag 0x100) makes the
 // 0x2cf task through 0x49ba80, the 0x387/0x38a branch picks a task from the ped's distance to this object.
-// Draft: the object's own vtable (slot 9, slot 4 on the +8 object) and SEH frame are reproduced by cast.
+// Draft: the SEH frame is not reproduced.
 template <>
 CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateNextSubTask(CPed* pedPtr) {
     CPed* ped = pedPtr;
     if (entity == 0)
         return 0;
-    void* self = this;
     CTask* sub = m_pSubTask;
-    int type = ((TypeFn_49be20)(*(void***)sub)[4])(((void*)sub));
+    int type = sub->GetTaskType();
     if (type < 0x2d0) {
         if (type == 0x2cf)
-            return (CTask*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ped);
+            return CreateFirstSubTask(ped); // vtable slot 9 (CTaskComplex: CreateFirstSubTask)
         if (type < 0xf5) {
             if (type == 0xf4)
                 return 0;
             if (type == 0xcb) {
                 if (ped->m_attachedTo == 0)
-                    return (CTask*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ped);
+                    return CreateFirstSubTask(ped); // vtable slot 9
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
             if (type == 0xdb) {
@@ -1061,12 +1059,12 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
         return 0;
     }
     if (type == 0x387 || type == 0x38a) {
-        char vec[12];
-        SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
-        fn(&calc, ped, entity, vec);
+        CVector vec;
+        CEntitySeekPosCalculator* seek = &calc;
+        seek->Compute(ped, entity, &vec);
         float* pos = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
-        float dx = pos[0] - *(float*)vec;
-        float dy = pos[1] - *((float*)vec + 1);
+        float dx = pos[0] - vec.x;
+        float dy = pos[1] - vec.y;
         float d2 = dx * dx + dy * dy;
         float r1 = radius;
         float r2 = radius2;
@@ -1078,26 +1076,23 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             return new CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8);
         }
         if (radius3 == 0.0f) {
-            fn(&calc, ped, entity, vec);
-            return new CTaskComplexFollowNodeRoute(moveState, (CVector*)vec, r1, r2, field_24, 0, -1, 1);
+            seek->Compute(ped, entity, &vec);
+            return new CTaskComplexFollowNodeRoute(moveState, &vec, r1, r2, field_24, 0, -1, 1);
         }
         if (d2 <= radius3 * radius3) {
-            fn(&calc, ped, entity, vec);
-            return new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)vec, r1, r2, 0, 0);
+            seek->Compute(ped, entity, &vec);
+            return new CTaskComplexGoToPointAndStandStill(moveState, &vec, r1, r2, 0, 0);
         }
-        fn(&calc, ped, entity, vec);
-        return new CTaskComplexFollowNodeRoute(moveState, (CVector*)vec, r1, r2, field_24, 0, -1, 1);
+        seek->Compute(ped, entity, &vec);
+        return new CTaskComplexFollowNodeRoute(moveState, &vec, r1, r2, field_24, 0, -1, 1);
     }
     return 0;
 }
 
 // Draft helpers for 0x49c220 / 0x49c560 (the callees' conventions are not all confirmed yet).
 extern float gDraft_8a23c4;     // 0x8a23c4
-typedef void(__thiscall* VoidThisFn_49c)(void* self);
-typedef int(__thiscall* IntThisFn_49c)(void* self);
-typedef char(__thiscall* SubCheckFn_49c)(void* self, void* ped, int a, int b);
-static int SubType_49c(CTask* sub) { return ((IntThisFn_49c)(*(void***)sub)[4])(sub); }                          // sub slot 4
-static char SubCheck_49c(CTask* sub, CPed* ped) { return ((SubCheckFn_49c)(*(void***)sub)[6])(sub, ped, 1, 0); } // slot 6
+static int SubType_49c(CTask* sub) { return sub->GetTaskType(); }                          // sub slot 4
+static char SubCheck_49c(CTask* sub, CPed* ped) { return sub->MakeAbortable(ped, 1, 0); } // slot 6
 static void CallSlot0_49c(CEntitySeekPosCalculatorRadiusAngleOffset* holder, CPed* ped, CEntity* ref, void* out) {                                      // *holder's slot 0, thiscall
     void* obj = *(void**)holder;
     ((SlotFn_49be20)(*(void***)obj)[0])(obj, ped, ref, out);

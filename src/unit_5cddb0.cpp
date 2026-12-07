@@ -92,13 +92,13 @@ RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
     GetNameAndDamage_547130(GetFrameNodeName(atomic->parent), name, &damaged);
     CBaseModelInfo* mi = GetModelInfoByName(name, &id);
     if (mi) {
-        void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(((void*)mi));
+        CAtomicModelInfo* obj = mi->AsAtomicModelInfoPtr();
         SetAtomicRenderCB(((void*)atomic), 0);
         if (damaged) {
-            CDamageAtomicModelInfo* dmg = (CDamageAtomicModelInfo*)((void*(__thiscall*)(void*))(*(void***)obj)[2])(obj);
+            CDamageAtomicModelInfo* dmg = obj->AsDamageAtomicModelInfoPtr();
             dmg->SetDamagedAtomic(atomic);
         } else {
-            ((void(__thiscall*)(void*, void*))(*(void***)obj)[15])(obj, ((void*)atomic));
+            obj->SetAtomic(atomic);
         }
         RpClumpRemoveAtomic((RpClump *)clump, atomic);
         RpAtomicSetFrame(atomic, RwFrameCreate());
@@ -161,7 +161,7 @@ void LoadClumpFile_5ce090(const char* name) {
             if (clump) {
                 CBaseModelInfo* mi = GetModelInfoByName(GetFrameNodeName(((RpClump*)clump)->object.parent), 0);
                 if (mi) {
-                    ((void(__thiscall*)(void*, void*))(*(void***)mi)[16])(((void*)mi), clump);
+                    ((CClumpModelInfo*)mi)->SetClump((RpClump*)clump);
                 } else {
                     RpClumpDestroy((RpClump *)clump);
                 }
@@ -762,7 +762,7 @@ void LoadObjectData_5cfa50(const char* file, int) {
             continue;
         if (*l == '*')
             break;
-        memset(dst, 0, 0x50);
+        memset(dst, 0, sizeof(*dst));
         char name[256], fx[256];
         float percentSubmerged;
         int b1c, b1d, b1e, b1f, fxType;

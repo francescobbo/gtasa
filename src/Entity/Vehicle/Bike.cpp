@@ -101,8 +101,7 @@ void CBike::PlaceOnRoadProperly() {
     m->at.z = at->z;
     float nx = (float)((fx + rx) * 0.5), ny = (float)((fy + ry) * 0.5);
     float nz = (float)((fz + rz) * 0.5);
-    typedef float(__thiscall * HeightAboveRoad)(CBike*);
-    nz = ((HeightAboveRoad)(*(void***)b)[0xd4 / 4])(b) + nz;
+    nz = b->GetHeightAboveRoad() + nz;
     CMatrixLink* mm = this->m_matrix;
     if (mm) {
         mm->pos.x = nx;
@@ -297,8 +296,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)gModelInfos[model];
     unsigned char handlingId = modelInfo->m_nHandlingId;
     if (modelInfo->m_nVehicleType == 9) {
-        typedef int(__thiscall * GetGroup)(void*);
-        int group = (*(GetGroup**)modelInfo)[14](modelInfo);
+        int group = modelInfo->GetAnimFileIndex();
         int anim = *(int*)gVehicleAnimGroups_bd4bac[group];
         this->m_rideAnimGroup = anim >= 2 && anim <= 6 ? anim : 2;
     }

@@ -2300,8 +2300,7 @@ static float* PosOf_4bc(CEntity* o) {
     return e ? &e->pos.x : &o->m_placement.x;
 }
 static char CallVt34_4bc(CPed* obj) { // (*(code**)(*obj + 0x34))(0)
-    typedef char(__thiscall * F)(void*, int);
-    return ((F)((void**)*(void**)obj)[13])(((void*)obj), 0);
+    return obj->TestCollision(0);
 }
 
 // 0x4bc3b0

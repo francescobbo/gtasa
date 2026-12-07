@@ -53,7 +53,7 @@ void CAEQTDecoder::Shutdown() {
 
 // 0x4f2b20
 unsigned CAEQTDecoder::FillBuffer(void* buf, unsigned size) {
-    unsigned long bytesWritten = 0, framesWritten = 0, outputFlags = 0;
+    unsigned int bytesWritten = 0, framesWritten = 0, outputFlags = 0;
     if (!m_bInitialised)
         return -1;
     SoundConverterFillBuffer(m_converter, m_fillBufferUPP, &m_fillData, buf, size, &bytesWritten, &framesWritten, &outputFlags);
@@ -174,8 +174,8 @@ Boolean SoundConverterFillBufferDataProc(SoundComponentDataPtr* outData, void* i
         pFillData->compData.commonFrameSize = 0;
     }
     if (pFillData->isThereMoreSource) {
-        long sourceBytesReturned;
-        long numberOfSamples;
+        int sourceBytesReturned;
+        int numberOfSamples;
         TimeValue sourceReturnedTime, durationPerSample;
         OSErr err = GetMediaSample(pFillData->sourceMedia, pFillData->hSource, pFillData->maxBufferSize,
                                    &sourceBytesReturned, pFillData->getMediaAtThisTime, &sourceReturnedTime,

@@ -200,7 +200,7 @@ void CMatrix::UpdateRwMatrix(RwMatrix* rw) {
 
 // copies the rows and the two words after them (0x40 bytes)
 // 0x5b1230
-void CMatrix::CopyOnlyMatrix(CMatrix* m) { memcpy(this, m, 0x40); }
+void CMatrix::CopyOnlyMatrix(CMatrix* m) { memcpy(this, m, sizeof(RwMatrix)); }
 
 // 0x5b1250
 CMatrix* CMatrix::Func_5b1250(CMatrix* p0) {
@@ -491,7 +491,7 @@ void CMatrix::UpdateRW() {
 // assignment: rows plus the two words after them, then the attached rw matrix updated
 // 0x5b1e10 target: ??4CMatrix@@QAEAAV0@ABV0@@Z
 CMatrix& CMatrix::operator=(const CMatrix& m) {
-    memcpy(this, &m, 0x40);
+    memcpy(this, &m, sizeof(RwMatrix));
     if (m_attached)
         UpdateRwMatrix(m_attached);
     return *this;
@@ -657,7 +657,7 @@ RwMatrix* CMatrix::CopyToRwMatrix(RwMatrix* rw) {
 CMatrix::CMatrix(const CMatrix& m) {
     m_attached = 0;
     m_ownsAttached = 0;
-    memcpy(this, &m, 0x40);
+    memcpy(this, &m, sizeof(RwMatrix));
 }
 
 // Attaches to a RenderWare matrix (destroying an owned previous one) and copies its rows.
@@ -694,7 +694,7 @@ CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
     CMatrix* r = InvertMatrix(m, &t);
     out->m_attached = 0;
     out->m_ownsAttached = 0;
-    memcpy(out, r, 0x40);
+    memcpy(out, r, sizeof(RwMatrix));
     if (t.m_ownsAttached && t.m_attached)
         RwMatrixDestroy(t.m_attached);
     return out;

@@ -2286,8 +2286,7 @@ static inline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
     CVector out, v;
     v = *e->GetSpeedAtPoint(&out, r);
     if ((e->m_physicalFlags & 0x4000000) && (e->m_typeStatus & 7) == 2 && surf == 0x41) {
-        typedef CVector*(__thiscall * Slot49)(CPhysical*, CVector*, CVector*);
-        CVector* w = ((Slot49)(*(void***)e)[49])(e, &out, &r);
+        CVector* w = ((CVehicle*)e)->AddMovingCollisionSpeed(&out, &r);
         v.x += w->x;
         v.y += w->y;
         v.z += w->z;

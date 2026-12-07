@@ -3217,7 +3217,7 @@ extern float g_8a1f38;     // 0x8a1f38 2.0
 // 0x69fc30
 CTask* CTaskComplexInvestigateDisturbance::CreateNextSubTask(CPed* arg) {
     CTask* src = this->m_pSubTask;
-    int t = ((int(__thiscall*)(void*))(*(void***)src)[4])(((void*)src)); // src->Vfunc4() (task type)
+    int t = src->GetTaskType();
     if (t == 0x190) {
         arg->Say(0xce, 0, 1.0f, 0, 0, 0);
         CTaskSimpleRunAnim* r = new CTaskSimpleRunAnim(0, 0x87, gRouteRunDistance_8a24b8, 0x1a5, g_8a39c4, 0);

@@ -446,8 +446,8 @@ extern unsigned char gPlayerIndex;                         // 0xc100bc
 extern int g_bfc4a4_462;                                   // 0xbfc4a4
 extern float g_bfc574;                                     // 0xbfc574
 void Func_4619f0();                                        // 0x4619f0 (below)
-// the vehicle's virtual at vtable +0xbc (returns a vector; class layout of the slot not declared yet)
-static CVector* CallVfunc_bc_462(CVehicle* v) { return ((CVector * (__thiscall*)(CVehicle*))(*(void***)v)[0xbc / 4])(v); }
+// the vehicle's virtual at vtable +0xbc (slot 47 = CVehicle::GetRideAnimData, 0x6d4180); this unit reads its result as a vector
+static CVector* CallVfunc_bc_462(CVehicle* v) { return (CVector*)v->GetRideAnimData(); }
 void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 // one replay frame: switches to the next 100000-byte buffer when this frame would not fit, then writes
 // the camera / player (5), two state records (6, 7), the time (9), every vehicle by type, every ped (3
@@ -1781,7 +1781,7 @@ void Func_463580() {
                     if (intel != 0)
                         ((CPlayerPedData*)intel)->ClearIntelligence();
                     WorldRemove(p);
-                    ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
+                    delete p;
                 } else {
                     WorldAdd(p);
                 }
@@ -1794,7 +1794,7 @@ void Func_463580() {
             if (v) {
                 if ((v->m_vehicleLowerFlagBytes[3] & 8) != 0) {
                     WorldRemove(v);
-                    ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
+                    delete v;
                 } else {
                     WorldAdd(v);
                 }
@@ -2149,7 +2149,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                     CVehicle* v = &gVehiclePool->objects[slot];
                     if (v) {
                         WorldRemove(v);
-                        ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
+                        delete v;
                     }
                 }
                 param_1->off += 4;
@@ -2161,7 +2161,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                     CPed* p = &gPedPool->objects[slot];
                     if (p) {
                         WorldRemove(p);
-                        ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
+                        delete p;
                     }
                 }
                 param_1->off += 4;

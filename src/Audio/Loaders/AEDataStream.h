@@ -14,7 +14,7 @@ public:
     ~CAEDataStream();                                                                                    // 0x4e6ef0
     unsigned FillBuffer(void* buffer, unsigned size);                                                    // 0x4e6be0, returns bytes read
     unsigned GetCurrentPosition();                                                                       // 0x4e6c40
-    unsigned Seek(long offset, int origin);                                                              // 0x4e6c60
+    unsigned Seek(LONG offset, int origin);                                                              // 0x4e6c60
     int Close();                                                                                         // 0x4e6cb0
     bool Initialise();                                                                                   // 0x4e6cc0, opens the file (CreateFileA...)
     void SetTrackHeader(void* header);                                                                   // 0x4eb6a0

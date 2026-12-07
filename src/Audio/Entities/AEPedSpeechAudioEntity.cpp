@@ -57,7 +57,7 @@ void CAEPedSpeechAudioEntity::Service() {
             if ((unsigned)s->StartPlaybackTime <= gTimeMs) {
                 CAEPedSpeechAudioEntity* e = s->AudioEntity;
                 if (e) {
-                    ((void(__thiscall*)(void*))(*(void***)e)[3])(((void*)e));
+                    e->PlayLoadedSound();
                 } else {
                     st = 0;
                     continue;

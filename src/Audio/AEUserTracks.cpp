@@ -135,7 +135,7 @@ int CUserTracks::GetDecoder(const char* path) {
     return 0;
 }
 
-bool FileSeek(FILE* file, long offset, int origin); // 0x548930
+bool FileSeek(FILE* file, int offset, int origin); // 0x548930
 
 // 0x4ff470
 char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
@@ -448,7 +448,7 @@ void* operator_new_8535ae(unsigned size);                // 0x8535ae (cdecl, 12-
 // The original calls strlen/strcpy/strcat out of line (through their import slots).
 #pragma function(strlen, strcpy, strcat)
 // 0x4fffb0
-int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, long* offset, int depth) {
+int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, int* offset, int depth) {
     if (depth >= 15)
         return 0;
     char* search = (char*)malloc(lstrlenA(directory) + 6);
@@ -459,7 +459,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
     WIN32_FIND_DATAA data;
     HANDLE find = FindFirstFileA(search, &data);
     free(search);
-    long* total;
+    int* total;
     if (find == INVALID_HANDLE_VALUE)
         goto done;
     total = offset; // the caller's offset, kept in ebx
@@ -481,7 +481,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
             lstrcpyA(path, directory);
             lstrcatA(path, "\\");
             lstrcatA(path, data.cFileName);
-            offset = (long*)path; // the original reuses the parameter slot for this
+            offset = (int*)path; // the original reuses the parameter slot for this
             char* target = this->ResolveShortcut(path);
             free(offset);
             if (!target)
@@ -495,7 +495,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
                 }
                 if (this->GetDecoder(target)) {
                     size = (unsigned short)lstrlenA(target);
-                    offset = (long*)operator_new_8535ae(sizeof(UserTrackEntry));
+                    offset = (int*)operator_new_8535ae(sizeof(UserTrackEntry));
                     ((UserTrackEntry*)offset)->offset = *total;
                     ((UserTrackEntry*)offset)->length = size;
                     ((UserTrackEntry*)offset)->decoder = this->GetDecoder(target);
@@ -516,7 +516,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         lstrcatA(path, "\\");
         lstrcatA(path, data.cFileName);
         size = (unsigned short)lstrlenA(path);
-        offset = (long*)operator_new_8535ae(sizeof(UserTrackEntry));
+        offset = (int*)operator_new_8535ae(sizeof(UserTrackEntry));
         ((UserTrackEntry*)offset)->offset = *total;
         ((UserTrackEntry*)offset)->length = size;
         ((UserTrackEntry*)offset)->decoder = this->GetDecoder(path);
@@ -536,7 +536,7 @@ done:
 // 0x5002f0
 DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     CUserTracks* scan = (CUserTracks*)param;
-    long offset = 0;
+    int offset = 0;
     CoInitialize(0);
     // the original's frame has a dead dword after the vector (slot at ebp-0x14, never referenced): CUserTrackEntryVector::field_c
     CUserTrackEntryVector entries;

@@ -7,8 +7,6 @@ struct DArg {
     int v;
     DArg(int x) : v(x) {}
     DArg(unsigned int x) : v((int)x) {}
-    DArg(long x) : v((int)x) {}
-    DArg(unsigned long x) : v((int)x) {}
     DArg(float f) {
         union {
             float f;

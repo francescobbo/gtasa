@@ -205,6 +205,9 @@ def classify(cast):
         if frm_ptr:
             if frm_pointee.kind == T.RECORD and tp.kind in SCALARS and tp.kind != T.VOID:
                 return "object-as-bytes"
+            if frm_pointee.kind == T.POINTER and tp.kind in INTS and tp.kind not in (T.CHAR_S, T.CHAR_U, T.UCHAR, T.SCHAR) \
+                    and to.spelling.replace("const ", "").rstrip(" *") not in PTR_INTS:
+                return "pointer-as-int"  # `(int*)pointerArray`: pointer slots read as 32-bit integers
             if frm_pointee.kind in SCALARS and frm_pointee.kind != T.VOID and tp.kind != T.VOID \
                     and tp.spelling != frm_pointee.spelling and has_arith(op) and not object_base(op):
                 return "bytes-as-typed"

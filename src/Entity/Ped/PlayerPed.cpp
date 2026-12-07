@@ -65,8 +65,7 @@ void Func_626020(int a0) {
     WorldRemove((intptr_t)*slot);
     CPlayerPed* obj = *slot;
     if (obj) {
-        void** vt = *(void***)obj;
-        ((void(__thiscall*)(void*, int))vt[0])(((void*)obj), 1);
+        delete obj;
     }
     *slot = 0;
 }

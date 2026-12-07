@@ -411,14 +411,6 @@ CTask* CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
 
 // Drafts for 0x6ba090, 0x6ba470 and 0x6baa60 (CTaskComplexArrestPed sub-task factories and the
 // per-frame state picker). EH state writes (local_8) are not reproduced; the logic follows the asm.
-static int CallSlot0_6b8810(CTask* obj, int off) { // obj->vtable[off / 4]()
-    void** vt = *(void***)obj;
-    return ((int(__thiscall*)(void*))vt[off / 4])(((void*)obj));
-}
-static int CallSlot3_6b8810(CTask* obj, int off, CPed* a, int b, int c) { // obj->vtable[off / 4](a, b, c)
-    void** vt = *(void***)obj;
-    return ((int(__thiscall*)(void*, void*, int, int))vt[off / 4])(((void*)obj), ((void*)a), b, c);
-}
 extern float g_8a1d44;                        // 0x8a1d44
 extern float g_8a24b8;                        // 0x8a24b8
 extern float g_8a37f8;                        // 0x8a37f8
@@ -519,16 +511,16 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
         goto apply;
     }
     if (field_c != 0) {
-        if (CallSlot3_6b8810(next, 0x18, p, 1, 0))
+        if (next->MakeAbortable(p, 1, 0))
             ret = CreateFirstSubTask(p);
         goto apply;
     }
     if ((ped->field_474 & 0x40) != 0 &&
-        CallSlot0_6b8810(next, 0x10) != 0x44c && CallSlot0_6b8810(next, 0x10) != 0x38b) {
+        next->GetTaskType() != 0x44c && next->GetTaskType() != 0x38b) {
         state = 0x38b;
         goto apply;
     }
-    cur = CallSlot0_6b8810(next, 0x10);
+    cur = next->GetTaskType();
     if (cur < 0x2d9) {
         if (cur != 0x2d8) {
             if (cur == 0x2bf)
@@ -636,7 +628,7 @@ apply:
         else
             ((void (*)(int, int, int))FindPlayerWanted)(-1, 0, 0); // 0x560f00 with three arguments (sic)
     }
-    if (state != 200 && CallSlot3_6b8810(next, 0x18, p, 1, 0) != 0)
+    if (state != 200 && next->MakeAbortable(p, 1, 0) != 0)
         return Func_6ba090(state, p);
     return ret;
 }
@@ -883,27 +875,27 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* a1, int a2, CEvent* ev) {
     if (ev == 0) {
         return m_pSubTask->MakeAbortable(a1, a2, ev);
     }
-    int type = CallSlot0_6b8810((CTask*)ev, 4); // event GetEventType
+    int type = ev->GetEventType();
     CPed* owner = m_Criminal;
-    unsigned int evOwner = (unsigned int)CallSlot0_6b8810((CTask*)ev, 0x28);
+    CEntity* evOwner = ev->GetSourceEntity(); // vtable slot 10 (0x28)
     bool ret = false;
-    if (evOwner == (intptr_t)owner && owner != 0) {
+    if (evOwner == owner && owner != 0) {
         if (type != 9 && type != 0x24 && type != 0x29 && type != 0x49 && type != 0x1f && type != 0xf)
             return m_pSubTask->MakeAbortable(a1, a2, ev);
     } else if (type != 0x24 && type != 0x49) {
         if (type != 9 && type != 0x29 && type != 0x1f && type != 0xf)
             return m_pSubTask->MakeAbortable(a1, a2, ev);
-        if (CallSlot0_6b8810((CTask*)ev, 0x28) != 0) {
+        if (ev->GetSourceEntity() != 0) {
             CEntity* ev28 = ev->GetSourceEntity(); // vtable slot 10 (0x28)
             if ((ev28->m_typeStatus & 7) == 3) {
-                if (((CPed*)(intptr_t)CallSlot0_6b8810((CTask*)ev, 0x28))->IsPlayer() == 0 && field_10 != 0) {
-                    unsigned int r = field_10->AddCriminalToKill((CPed*)(intptr_t)CallSlot0_6b8810((CTask*)ev, 0x28));
+                if (((CPed*)ev->GetSourceEntity())->IsPlayer() == 0 && field_10 != 0) {
+                    unsigned int r = field_10->AddCriminalToKill((CPed*)ev->GetSourceEntity());
                     if (r != 0 && (type == 9 || type == 0x29)) {
                         bool skip = false;
                         if (((intptr_t)m_Criminal) != 0 && DistXY_6b8810(m_Criminal, a1) >= g_8a4000)
                             skip = true;
                         if (!skip)
-                            Func_6b96c0((CPed*)(intptr_t)CallSlot0_6b8810((CTask*)ev, 0x28));
+                            Func_6b96c0((CPed*)ev->GetSourceEntity());
                     }
                 }
             }

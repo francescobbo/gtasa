@@ -351,7 +351,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     CPed* saved = param_2;
     if (arg3->IsPlayer()) {
         CTask* piVar3 = param_3->m_intelligence->GetTaskManager()->Func_6ad8d0();
-        int r = ((int(__thiscall*)(CTask*))((*(void***)piVar3)[4]))(piVar3);
+        int r = piVar3->GetTaskType();
         if (r == 0xcd) return 0;
     }
     if (param_3->m_intelligence->GetTaskFighting() != 0) {
@@ -479,9 +479,7 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         (void)base;
         (void)idx;
     } else {
-        typedef void(__thiscall * HitFn)(void* self, float scale, unsigned char a, CPed* ped, CVector* pos, CVector* normal, int slot);
-        HitFn fn = (HitFn)((void**)(*(void***)veh))[0xe0 / 4];
-        fn(veh, 1.0f, a, ped, pos, normal, slot);
+        vehicle->VehicleDamage(1.0f, a, ped, pos, normal, slot);
     }
     ReportCrime(0x15, this, ped);
     if (vehicle->m_driver != 0) { // the driver is told

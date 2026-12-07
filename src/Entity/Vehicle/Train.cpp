@@ -731,7 +731,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** 
             prev->m_pNextCarriage = t;
             ((CEntity*)t)->RegisterReference((CEntity**)&prev->m_pNextCarriage);
         }
-        ((void(__thiscall*)(void*))((*(void***)t)[10]))(t);
+        t->ProcessControl();
         prev = t;
     }
     for (int i = n - 1; i >= 0; i--) {
@@ -1108,10 +1108,6 @@ static float ClampTrainSpeedComponent_708(float value, float low, float high) {
 
 // 0x708510 draft: nearest track-side ped/vehicle lookup that hands the train a seek task.
 // Control flow follows the asm; the x87 float chains and many callees are placeholders.
-static int VCall10_708(char* obj) {
-    typedef int(__thiscall * VFn)(void*);
-    return ((VFn)(*(void***)obj)[4])(obj);
-}
 extern float g_8a4448;                                                                                                             // 0x8a4448
 extern float g_8bd518;                                                                                                             // 0x8bd518
 extern float g_8bbb18;                                                                                                             // 0x8bbb18

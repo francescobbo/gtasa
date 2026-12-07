@@ -1959,7 +1959,7 @@ void Func_5f6e80(CPPTriPlant* plant, int set) {
     }
     if (count + 1 > 0x20)
         g_c8fd38.Flush();
-    memcpy(&g_c8fd38.m_Buffer[count], plant, 0x5c);
+    memcpy(&g_c8fd38.m_Buffer[count], plant, sizeof(CPPTriPlant));
     if (curSet == set && ++count > 0x1f)
         g_c8fd38.Flush();
 }
@@ -2219,7 +2219,7 @@ void Func_5f7860() {
                 if (def->field_0 == 0xffff)
                     continue;
                 CPPTriPlant rec;
-                memcpy(&rec, e->field_0, 0x24);
+                memcpy(&rec.v1, e->field_0, sizeof(CVector) * 3); // the three corners (v1..v3)
                 memcpy(&rec.centre, e->field_0 + 9, 0xc);
                 rec.model = def->field_0;
                 rec.count = (unsigned short)((&e->field_40)[k] + 8) & 0xfff8;
@@ -3247,7 +3247,7 @@ void __fastcall Func_5f1d00(char* self, int, float shininess) {
 
 void Func_829ee0_4d3(int stride, int size, void* vb, unsigned offset);               // 0x829ee0
 int Func_82f280_5f(D3DVERTEXELEMENT9* elems, void* outDecl);                       // 0x82f280
-int Func_829d40_5f(int stride, int size, void** outVb, unsigned* outOffset);          // 0x829d40
+int Func_829d40_5f(int stride, int size, IDirect3DVertexBuffer9** outVb, unsigned* outOffset);          // 0x829d40
 void Func_7872c0_5f(unsigned char type, void* dst, void* src, int count, int stride); // 0x7872c0
 void Func_788cd0_5f(unsigned char type, void* dst, void* src, int count, int stride); // 0x788cd0
 int Func_7892d0_5f(void* dst, void* src, int count, int stride);                      // 0x7892d0
@@ -3264,7 +3264,7 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
 
     if (reinstance == 0) {
         int numVerts = geo->numVertices;
-        void** vbPtr = &resEntryHeader->vertexStream[0].vertexBuffer;
+        IDirect3DVertexBuffer9** vbPtr = &resEntryHeader->vertexStream[0].vertexBuffer;
         resEntryHeader->totalNumVertex = numVerts;
         if (*vbPtr != 0) {
             Func_829ee0_4d3(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, *vbPtr, resEntryHeader->vertexStream[0].offset);
@@ -3343,23 +3343,21 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         }
     } else {
         unsigned numElems = 0;
-        void* decl = resEntryHeader->vertexDeclaration;
-        (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
+        IDirect3DVertexDeclaration9* decl = resEntryHeader->vertexDeclaration;
+        decl->GetDeclaration(elems, &numElems);
     }
 
     char* lockedData = 0;
     unsigned short lockFlags;
-    void* vb = resEntryHeader->vertexStream[0].vertexBuffer;
+    IDirect3DVertexBuffer9* vb = resEntryHeader->vertexStream[0].vertexBuffer;
     if (reinstance == 0) {
         lockFlags = 0xfff;
-        (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
+        vb->Lock(resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     } else {
         lockFlags = geo->lockedSinceLastInst;
         if (lockFlags != 0xfff && (lockFlags & resEntryHeader->vertexStream[0].geometryFlags) == 0)
             return 1;
-        (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
+        vb->Lock(resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     }
 
     if (lockedData != 0) {
@@ -3389,7 +3387,7 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
                 mesh->field_c = Func_7892d0_5f(lockedData + elems[i].Offset + mesh->field_4 * stride, extraColors + mesh->field_4 * 4, mesh->field_18, stride);
             }
         }
-        (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
+        vb->Unlock();
     }
     return 1;
 }
@@ -3443,7 +3441,7 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
 
     if (reinstance == 0) {
         int numVerts = geo->numVertices;
-        void** vbPtr = &resEntryHeader->vertexStream[0].vertexBuffer;
+        IDirect3DVertexBuffer9** vbPtr = &resEntryHeader->vertexStream[0].vertexBuffer;
         resEntryHeader->totalNumVertex = numVerts;
         if (*vbPtr != 0) {
             Func_829ee0_4d3(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, *vbPtr, resEntryHeader->vertexStream[0].offset);
@@ -3522,23 +3520,21 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         }
     } else {
         unsigned numElems = 0;
-        void* decl = resEntryHeader->vertexDeclaration;
-        (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
+        IDirect3DVertexDeclaration9* decl = resEntryHeader->vertexDeclaration;
+        decl->GetDeclaration(elems, &numElems);
     }
 
     char* lockedData = 0;
     unsigned short lockFlags;
-    void* vb = resEntryHeader->vertexStream[0].vertexBuffer;
+    IDirect3DVertexBuffer9* vb = resEntryHeader->vertexStream[0].vertexBuffer;
     if (reinstance == 0) {
         lockFlags = 0xfff;
-        (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
+        vb->Lock(resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     } else {
         lockFlags = geo->lockedSinceLastInst;
         if (lockFlags != 0xfff && (lockFlags & resEntryHeader->vertexStream[0].geometryFlags) == 0)
             return 1;
-        (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
+        vb->Lock(resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     }
 
     if (lockedData != 0) {
@@ -3568,7 +3564,7 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
                 mesh->field_c = Func_7892d0_5f(lockedData + elems[i].Offset + mesh->field_4 * stride, prelit + mesh->field_4 * 4, mesh->field_18, stride);
             }
         }
-        (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
+        vb->Unlock();
     }
     return 1;
 }
@@ -3752,23 +3748,21 @@ int Func_5f3bf0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         }
     } else {
         unsigned numElems = 0;
-        void* decl = resEntryHeader->vertexDeclaration;
-        (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
+        IDirect3DVertexDeclaration9* decl = resEntryHeader->vertexDeclaration;
+        decl->GetDeclaration(elems, &numElems);
     }
 
-    void* vb = resEntryHeader->vertexStream[0].vertexBuffer;
+    IDirect3DVertexBuffer9* vb = resEntryHeader->vertexStream[0].vertexBuffer;
     char* lockedData = 0;
     unsigned short lockFlags;
     if (reinstance == 0) {
         lockFlags = 0xfff;
-        (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
+        vb->Lock(resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     } else {
         lockFlags = geo->lockedSinceLastInst;
         if (lockFlags != 0xfff && (lockFlags & resEntryHeader->vertexStream[0].geometryFlags) == 0)
             return 1;
-        (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
+        vb->Lock(resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     }
 
     if (lockedData != 0) {
@@ -3792,7 +3786,7 @@ int Func_5f3bf0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
             while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
             Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
-        (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
+        vb->Unlock();
     }
     return 1;
 }

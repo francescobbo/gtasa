@@ -252,14 +252,12 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     CAutomobile* veh = new CAutomobile(modelId, 1, true);
                     veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
 
-                    typedef float(__thiscall * GetHeightFn)(void*);
-                    float heightAboveRoad = ((GetHeightFn)(*(void***)veh)[0xd4 / 4])(veh);
+                    float heightAboveRoad = veh->GetHeightAboveRoad();
                     mat.pos.z += (float)(heightAboveRoad - g_8a23c8);
 
                     veh->m_matrix->Func_5b1e10(&mat);
                     veh->AutomobileSetup();
-                    typedef void(__thiscall * Vfunc10Fn)(void*, int);
-                    ((Vfunc10Fn)(*(void***)veh)[0x10 / 4])(veh, 0);
+                    veh->SetIsStatic(0);
 
                     RwObject* rwObj = veh->m_rwObject;
                     if (rwObj) {
@@ -293,8 +291,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         if (r == 0) {
                             veh->SetTotalDamage(1);
                         } else {
-                            typedef void(__thiscall * VfuncA8Fn)(void*, int, int, int, int);
-                            ((VfuncA8Fn)(*(void***)veh)[0xa8 / 4])(veh, 1, 1, 1, 1);
+                            veh->BlowUpCarCutSceneNoExtras(1, 1, 1, 1);
                             veh->m_nTimeWhenBlowedUp += 1000000;
                             onFire = true;
                         }
@@ -349,8 +346,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     } else {
                         oMat->pos = mat.pos;
                     }
-                    typedef void(__thiscall * Vfunc10Fn)(void*, int);
-                    ((Vfunc10Fn)(*(void***)obj)[0x10 / 4])(obj, 0);
+                    obj->SetIsStatic(0);
                     ++gNumTempObjects;
                     obj->m_objectType = 3;
                     obj->m_removalTime = gTimeMs + 600000;

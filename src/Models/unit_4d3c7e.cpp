@@ -109,7 +109,7 @@ void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
     material->surfaceProps[0] = 16.0f;
 }
 
-long CreateIndexBuffer_764880(int n, int unused, void** out); // 0x764880
+HRESULT CreateIndexBuffer_764880(int n, int unused, void** out); // 0x764880
 // a 16-bit index buffer for n indices (from the pool)
 // 0x4d3d10
 bool Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, out) >= 0; }

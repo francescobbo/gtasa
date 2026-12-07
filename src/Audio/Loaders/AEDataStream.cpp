@@ -42,7 +42,7 @@ unsigned CAEDataStream::GetCurrentPosition() {
 }
 
 // 0x4e6c60 target: ?Seek@CAEDataStream@@QAEIJH@Z
-unsigned CAEDataStream::Seek(long offset, int origin) {
+unsigned CAEDataStream::Seek(LONG offset, int origin) {
     switch (origin) {
         case SEEK_SET:
             offset += m_nStartPosition;

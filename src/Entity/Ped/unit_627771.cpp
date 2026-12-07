@@ -466,8 +466,7 @@ void CPed::Func_6290b0() {
         if (!((CPed*)ped)->IsAlive()) continue;
         if (gPedGroups[0].membership.IsMember((CPed*)ped)) continue;
         if (!((CPed*)ped)->IsOnScreen()) {
-            void** vt = *(void***)ped;
-            ((void(__thiscall*)(void*))vt[0x54 / 4])(ped);
+            ped->MarkForRemoval(); // CEntity slot 21 (0x403eb0; CPed overrides it at 0x603fc0)
             continue;
         }
         if (((CPed*)ped)->field_478 & 0x10) continue;
@@ -476,8 +475,9 @@ void CPed::Func_6290b0() {
         if (task && task->m_fleeFrom == this) continue;
         CEvent* ev = pedGroup->GetEventGroup()->GetEventOfType(0x20);
         if (ev) {
-            void** vt = *(void***)ev;
-            if (((int(__thiscall*)(void*))vt[0x10 / 4])(ev) == 0x38f) continue;
+            // the script-command event (type 0x20) holds the task it hands over (+0x10)
+            CTask* scriptTask = ((CEventScriptCommand*)ev)->m_task;
+            if (scriptTask && scriptTask->GetTaskType() == 0x38f) continue;
         }
         // the flee task and the script-command event that hands it to the ped's event group
         CTaskComplexSmartFleeEntity* nt = new CTaskComplexSmartFleeEntity((CEntity*)this, false, g_8a2444, 100000, g_8ba7a8, g_9484d4);

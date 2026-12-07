@@ -399,14 +399,14 @@ void CAutomobile::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* model) {
 }
 
 // 0x6d0c80
-void CAutomobile::RemoveRefsToVehicle(int a0) {
-    if ((intptr_t)this->m_apWheelCollisionEntity[0] == a0)
+void CAutomobile::RemoveRefsToVehicle(CEntity* a0) {
+    if (this->m_apWheelCollisionEntity[0] == a0)
         this->m_apWheelCollisionEntity[0] = 0;
-    if ((intptr_t)this->m_apWheelCollisionEntity[1] == a0)
+    if (this->m_apWheelCollisionEntity[1] == a0)
         this->m_apWheelCollisionEntity[1] = 0;
-    if ((intptr_t)this->m_apWheelCollisionEntity[2] == a0)
+    if (this->m_apWheelCollisionEntity[2] == a0)
         this->m_apWheelCollisionEntity[2] = 0;
-    if ((intptr_t)this->m_apWheelCollisionEntity[3] == a0)
+    if (this->m_apWheelCollisionEntity[3] == a0)
         this->m_apWheelCollisionEntity[3] = 0;
 }
 
@@ -1803,7 +1803,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
 
     RwFrame* frame = RwFrameCreate();
     atomic = RpAtomicClone((RpAtomic *)atomic);
-    memcpy(&frame->modelling, frameMatrix, 0x40);
+    memcpy(&frame->modelling, frameMatrix, sizeof(RwMatrix)); // the RwMatrix part of the CMatrix (0x40 of 0x48)
     RpAtomicSetFrame((RpAtomic *)atomic, frame);
     SetAtomicRenderCB((char*)atomic, 0);
     component->AttachToRwObject((RwObject*)atomic, true);
@@ -5599,8 +5599,7 @@ void CAutomobile::ProcessHarvester() {
                             if (right < d6c_8a24b8) {
                                 float up = (float)fabs(dx * m->at.x + dy * m->at.y + dz * m->at.z);
                                 if (up < d6c_8a24b8) {
-                                    typedef void(__thiscall * Vfn21)(void*);
-                                    (*(Vfn21*)((*(void***)ped)[0x54 / 4]))(ped);
+                                    ped->MarkForRemoval(); // vtable slot 21 (0x54)
                                     this->m_harvesterParticleCounter = 0x14;
                                     GetVehicleAudio().AddAudioEvent(0x73, 0.0f);
                                 }
@@ -5657,8 +5656,7 @@ void CAutomobile::ProcessHarvester() {
                 }
             }
             obj->UpdateRwFrame();
-            typedef void(__thiscall * Vfn4)(void*, int);
-            (*(Vfn4*)((*(void***)obj)[0x10 / 4]))(obj, 0);
+            obj->SetIsStatic(0); // vtable slot 4 (0x10)
             gNumTempObjects++;
             WorldAdd(obj);
         }

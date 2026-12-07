@@ -115,8 +115,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
             float delta;
             CWeapon* slot = &ped->m_weapons[ped->m_currentWeaponSlot];
             if (slot->type == 0x2e && e->GetEventType() == 0x21) {
-                typedef int(__thiscall * Slot55)(void*);
-                if ((*(Slot55**)m_pTargetVehicle)[55]((void*)m_pTargetVehicle))
+                if (m_pTargetVehicle->GetNumContactWheels())
                     goto other;
                 CVehicle* veh = m_pTargetVehicle;
                 if (!(veh->m_nVehicleSubType == 4 && veh->m_vecMoveSpeed.Magnitude() > 0.2)) {

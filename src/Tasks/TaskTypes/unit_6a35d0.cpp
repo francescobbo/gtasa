@@ -43,8 +43,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     bool bVar3 = false; // the get-up anim is due to be cut
     bool bVar4 = false; // the event says the ped is already down
     if (c) {
-        typedef int(__thiscall * SlotFn)(void*);
-        if (((SlotFn)(*(void***)c)[1])(((void*)c)) == 9) {
+        if (c->GetEventType() == 9) {
             CEventDamage* ed = (CEventDamage*)c; // event type 9 = EVENT_DAMAGE (gta-reversed, by use)
             if (ed->response.field_8 && ed->m_bAddToEventGroup) {
                 bVar4 = true;
@@ -56,7 +55,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
                 if (t2 * g_8a2220 < t1) bVar3 = true;
             }
         } else {
-            int s = ((SlotFn)(*(void***)c)[2])(((void*)c));
+            int s = c->GetEventPriority();
             if (s < 0x3d) return false;
         }
     }

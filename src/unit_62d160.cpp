@@ -1356,8 +1356,7 @@ void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, 
 
 static void DeletePed_62d(CPed* ped) {
     WorldRemove((CEntity*)ped);
-    void** vt = *(void***)ped;
-    ((void(__thiscall*)(void*, int))vt[0])(ped, 1);
+    delete ped; // the deleting destructor (vtable slot 0)
 }
 
 // 0x630840
@@ -1554,7 +1553,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 vm->right.y = rel.x;
                 vm->right.z = 0.0f;
                 veh->AutomobileSetup();                      // 0x6ddb50
-                ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(veh, 0); // vtable +0x10
+                veh->SetIsStatic(0);
                 RwObject* rw = veh->m_rwObject;
                 if (rw) {
                     RwMatrix* rwm = &rw->parent->modelling;
@@ -2988,8 +2987,7 @@ void Func_62fd70() {
         CPed* ped = slot;
         if (ped->CanBeRemoved()) {
             WorldRemove(slot);
-            void** vt = *(void***)slot;
-            ((void(__thiscall*)(void*, int))vt[0])(slot, 1);
+            delete slot;
         }
     }
 }

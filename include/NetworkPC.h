@@ -7,7 +7,7 @@
 struct SockAddrIn { // Winsock sockaddr_in
     short sin_family;
     unsigned short sin_port;
-    unsigned long sin_addr;
+    unsigned int sin_addr; // u_long: 4 bytes on Win32
     char sin_zero[8];
 };
 

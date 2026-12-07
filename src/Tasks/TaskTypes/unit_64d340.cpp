@@ -35,7 +35,7 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
     if (m_target == 0) {
         return 0;
     }
-    int r = ((int(__thiscall*)(void*))((*(void***)this->m_pSubTask)[4]))(this->m_pSubTask);
+    int r = this->m_pSubTask->GetTaskType();
     if (r > 0x38b) {
         if (r != 0x3fb) {
             return 0; // 0x516 and others
@@ -149,7 +149,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed* p) {
     if (m_target == 0) {
         return 0;
     }
-    int r = ((int(__thiscall*)(void*))((*(void***)m_pSubTask)[4]))(m_pSubTask);
+    int r = m_pSubTask->GetTaskType();
     if (r < 0x388) {
         if (r == 0x387) {
             goto ddad;
@@ -207,8 +207,8 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* a, int b, CEvent* c) {
         return false;
     }
     if (c != 0) {
-        // vtable slot 1 (+4) gives the task type
-        if (((int(__thiscall*)(void*))((*(void***)c)[1]))(((void*)c)) == 9) {
+        // GetEventType (CEvent slot 1)
+        if (c->GetEventType() == 9) {
             CEventDamage* dmg = (CEventDamage*)c; // type 9 is CEventDamage (GetEventType)
             if (dmg->response.field_8 == 0 || dmg->m_bAddToEventGroup == 0) {
                 return false;
@@ -250,7 +250,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed* a, int b, CEvent* c) {
 
 // 0x64f320
 CTask* CTaskComplexDestroyCar::CreateNextSubTask(CPed* p) {
-    int r = ((int(__thiscall*)(void*))((*(void***)this->m_pSubTask)[4]))(this->m_pSubTask);
+    int r = this->m_pSubTask->GetTaskType();
     if (r > 0x2c0) {
         return 0;
     }
@@ -382,7 +382,7 @@ CTask* CTaskComplexDestroyCarMelee::CreateNextSubTask(CPed* p) {
         return 0;
     }
     CTask* holder = this->m_pSubTask;
-    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(((void*)holder));
+    int r = holder->GetTaskType();
     if (r == 0xca || r == 0x3fb) {
         if (ped->m_nPedFlags & 0x200000) {
             int* t = &m_PauseTimer;
@@ -431,7 +431,7 @@ CTask* CTaskComplexDestroyCarMelee::ControlSubTask(CPed* p) {
     if (!(0.0f < veh->m_fHealth)) {
         return 0;
     }
-    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(((void*)holder));
+    int r = holder->GetTaskType();
     if (r != 0x387 && r != 0x38b && r != 0x3fb) {
         return holder; // sic: the original returns the holder here
     }
@@ -462,7 +462,7 @@ CTask* CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed* p) {
         return 0;
     }
     CTask* holder = this->m_pSubTask;
-    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(((void*)holder));
+    int r = holder->GetTaskType();
     if (r > 0x38b) {
         if (r != 0x3fc && r != 0x3fd) {
             return 0;
@@ -584,7 +584,7 @@ CTask* CTaskComplexRoadRage::CreateNextSubTask(CPed* p) {
         return 0;
     }
     CTask* holder = this->m_pSubTask;
-    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(((void*)holder));
+    int r = holder->GetTaskType();
     if (r < 0x38c) {
         if (r != 0x38b) {
             if (r == 0x12e) {
@@ -655,10 +655,10 @@ CTask* CTaskComplexRoadRage::ControlSubTask(CPed* ped) {
     CPed* tgt = s->m_rageWith;
     CTask* ret = holder;
     if (tgt == 0) {
-        ((void(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, ped, 0, 0);
+        holder->MakeAbortable(ped, 0, 0);
         return holder;
     }
-    int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
+    int r = holder->GetTaskType();
     if (r == 1000) {
         if (p->m_pVehicle != 0) {
             float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
@@ -729,7 +729,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
         *ref1 = (CEntity*)(self)->Func_642c90();
         if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
-            if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
+            if (holder->MakeAbortable(p, 1, 0)) {
                 return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
             }
         }
@@ -739,10 +739,10 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
     *ref2 = (CEntity*)(self)->Func_642c90();
     if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
-        if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
+        if (holder->MakeAbortable(p, 1, 0)) {
             return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
         }
-    } else if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
+    } else if (holder->MakeAbortable(p, 1, 0)) {
         void* so = Func_639c00(0x40);
         CTaskComplexSequence* uVar5 = so ? ::new (so) CTaskComplexSequence() : 0; // draft: sequence object
         void* m = Func_639c00(0x54);

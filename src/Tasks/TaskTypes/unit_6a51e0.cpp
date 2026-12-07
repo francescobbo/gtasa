@@ -1262,12 +1262,12 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
         void* m = Func_639c00(0x10);
         CTaskComplexInAirAndLand* obj = m ? ::new (m) CTaskComplexInAirAndLand(1, 0) : nullptr;
         CTask* sub = m_pSubTask;
-        if (sub && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0 && obj)
+        if (sub && sub->GetTaskType() == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0 && obj)
             obj->m_bInvalidClimb = 1;
         return (CTask*)obj;
     }
     CTask* sub = m_pSubTask;
-    if (!sub || ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) != 0xd2) {
+    if (!sub || sub->GetTaskType() != 0xd2) {
         void* m = Func_639c00(0x10);
         if (!m) return nullptr;
         return ::new (m) CTaskComplexInAirAndLand(1, 0);
@@ -1335,7 +1335,7 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
         case 6:
             CAnimManager::BlendAnimation(((void*)clump), p->m_animGroup, 3, g_8a2444); // ped+0x4d4 = anim group
             (p)->SetMoveState(1);
-            ((void(__thiscall*)(void*))(*(void***)ped)[0x17])(((void*)ped));
+            ped->Vfunc23();
             if (p->m_playerData != 0)
                 p->m_playerData->m_fMoveBlendRatio = 0.0f;
             if (this->m_Anim != 0)
@@ -1625,7 +1625,6 @@ void* CTaskComplexFallToDeath::Func_6a9230(unsigned char flags) {
 
 // sic: the original returns bool in al; the header says void and the
 // caller ignores it). Draft: the 0x5831a0 / 0x5b3320 / 0x4259e0 argument lists are guessed.
-typedef bool(__thiscall* VFnBool_6a9)(void*, int);                                                                                                         // virtual slot 13 (+0x34) of ped
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
 // 0x6a92e0
 void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
@@ -1648,7 +1647,7 @@ void CTaskSimpleJump::CheckIfJumpBlocked(CPed* ped) { // name from gta-reversed
     short n = (short)tbl->m_nNumSpheres;
     for (int i = 0; i < n; i++)
         tbl->m_pSpheres[i].m_radius = g_8a1e10;
-    if (((VFnBool_6a9)((void**)*(void**)p)[13])(p, 0)) field_21 = 1;
+    if (p->TestCollision(0)) field_21 = 1;
     if (s) {
         (&s->pos.x)[0] = v[0];
         (&s->pos.x)[1] = v[1];
@@ -1868,7 +1867,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     CWeaponInfo* w = GetWeaponInfo_7771e0(handle, wk);
     if (w->fireType == 1 && ((unsigned int)w->flags >> 1 & 1) != 0) {
         CTask* ptr = ped->m_intelligence->m_TaskMgr.primary[4];
-        if (ptr != 0 && ((int(__thiscall*)(void*))((*(void***)ptr)[4]))(ptr) == 0)
+        if (ptr != 0 && ptr->GetTaskType() == 0)
             ((CTaskSimplePlayerOnFoot*)ptr)->ProcessPlayerWeapon(ped);
     }
     if ((ped->m_nPedFlags & 1) != 0 && ped->m_nMoveState < 4 && pad->GetExitVehicle()) {

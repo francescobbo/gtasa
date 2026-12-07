@@ -7,7 +7,7 @@
 extern "C" {
 int __stdcall socket(int af, int type, int protocol);
 unsigned short __stdcall htons(int hostshort);
-unsigned long __stdcall inet_addr(const char* cp);
+unsigned int __stdcall inet_addr(const char* cp);
 int __stdcall connect(int s, const void* name, int namelen);
 int __stdcall closesocket(int s);
 int __stdcall send(int s, const char* buf, int len, int flags);

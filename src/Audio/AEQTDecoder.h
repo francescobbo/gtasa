@@ -11,15 +11,15 @@ struct SCFillBufferData {                // 0x5c
     Media sourceMedia;                   // +0x48
     TimeValue getMediaAtThisTime;        // +0x4c
     TimeValue sourceDuration;            // +0x50
-    unsigned long maxBufferSize;         // +0x54
+    unsigned int maxBufferSize;          // +0x54
     Boolean isThereMoreSource;           // +0x58
     Boolean isSourceVBR;                 // +0x59
 };
 
 // Output of GetSoundDescriptionInfo (0x40 bytes; only the fields it writes are known).
 struct tQTSoundFormat {
-    long field_0;
-    long numChannels;         // +0x04
+    int field_0;
+    int numChannels;          // +0x04
     UnsignedFixed sampleRate; // +0x08
     char pad0c[0x28 - 0x0c];
     OSType format; // +0x28

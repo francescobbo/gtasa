@@ -949,7 +949,8 @@ bool CPedAttractor::DeRegisterPed(CPed* ped) {
     // the inlined erase, written out: the real member compiles with other registers here
     for (CPed** it = field_c; it != field_10; it++) {
         if (*it == ped) {
-            memmove(it, it + 1, (field_10 - (it + 1)) * 4);
+            int nMove = field_10 - (it + 1); // elements after it
+            memmove(it, it + 1, nMove * sizeof(CPed*));
             field_10--;
             return true;
         }
@@ -1249,7 +1250,8 @@ bool CPedAttractor::BroadcastDeparture(CPed* a0) {
         }
     }
     CPed** it = &field_1c[idx];
-    memmove(it, it + 1, (field_20 - (it + 1)) * 4);
+    int nMove = field_20 - (it + 1); // elements after it
+    memmove(it, it + 1, nMove * sizeof(CPed*));
     field_20--;
     int m1 = field_10 - field_c;
     for (int j = 0; j < m1; j++) {
@@ -1323,7 +1325,8 @@ bool CPedShelterAttractor::BroadcastDeparture(CPed* a0) {
         }
     }
     CPed** it = &field_1c[idx];
-    memmove(it, it + 1, (field_20 - (it + 1)) * 4);
+    int nMove = field_20 - (it + 1); // elements after it
+    memmove(it, it + 1, nMove * sizeof(CPed*));
     field_20--;
     int m = field_10 - field_c;
     for (int i = 0; i < m; i++) {
@@ -1364,7 +1367,8 @@ matched:
         ((PedPtrVectorCalls*)&Vec_1c(found))->push_back(&ped);
         for (it = found->field_c; it != found->field_10; it++) {
             if (*it == ped) {
-                memmove(it, it + 1, (found->field_10 - (it + 1)) * 4); // the inlined erase, written out
+                int nMove = found->field_10 - (it + 1); // elements after it; the inlined erase, written out
+                memmove(it, it + 1, nMove * sizeof(CPed*));
                 found->field_10--;
                 break;
             }

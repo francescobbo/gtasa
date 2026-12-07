@@ -63,7 +63,7 @@ CTask* CTaskComplexTrackEntity::CreateNextSubTask(CPed* p) {
     if (m_toTrack == 0)
         return 0;
     CTask* sub = m_pSubTask;
-    if (sub != 0 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) == 0xcb) {
+    if (sub != 0 && sub->GetTaskType() == 0xcb) {
         if (field_50 < m_rangeMin * m_rangeMin) {
             // the target is nearer than the fine radius: a GoToPointFine task
             CVector vec = field_44;

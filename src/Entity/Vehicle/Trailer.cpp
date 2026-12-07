@@ -282,11 +282,7 @@ bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
     return 1;
 }
 
-// Thiscall shims for the 0x704fa0 callees (ecx = object).
 float __CIatan2(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(other->+0x14->+0x10))
-
-typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* who);
-static VSlotFn_704fa0 VSlot_704fa0(CEntity* obj, int off) { return (VSlotFn_704fa0)(*(void***)obj)[off / 4]; }
 
 // 0x704fa0
 bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
@@ -322,16 +318,16 @@ bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
         } else {
             this->m_placement.heading = local_c;
         }
-        float vA[3] = {0.0f, 0.0f, 0.0f};
-        float vB[3] = {0.0f, 0.0f, 0.0f};
-        if (!VSlot_704fa0((CEntity*)this, 0xec)((CEntity*)this, vA, 1, this)) return false;
-        if (!VSlot_704fa0(other, 0xf0)(other, vB, 1, this)) return false;
+        CVector vA = {0.0f, 0.0f, 0.0f};
+        CVector vB = {0.0f, 0.0f, 0.0f};
+        if (!GetTowHitchPos(&vA, true, this)) return false;
+        if (!((CVehicle*)other)->GetTowBarPos(&vB, true, this)) return false;
         CVector* P = (this->m_matrix != 0) ? &this->m_matrix->pos : this->m_placement.GetPos();
-        vA[0] -= P->x;
-        vA[1] -= P->y;
-        vA[2] -= P->z;
-        float tmp[3] = {vB[0] - vA[0], vB[1] - vA[1], vB[2] - vA[2]};
-        ((CPlaceable*)this)->SetPosnV((CVector*)(void*)tmp);
+        vA.x -= P->x;
+        vA.y -= P->y;
+        vA.z -= P->z;
+        CVector tmp = {vB.x - vA.x, vB.y - vA.y, vB.z - vA.z};
+        ((CPlaceable*)this)->SetPosnV(&tmp);
         this->m_moveSpeed[0] = ((CPhysical*)other)->m_moveSpeed[0];
         this->m_moveSpeed[1] = ((CPhysical*)other)->m_moveSpeed[1];
         this->m_moveSpeed[2] = ((CPhysical*)other)->m_moveSpeed[2];
@@ -501,7 +497,7 @@ void CTrailer::ScanForTowLink() {
 
     a.x = a.y = a.z = 0.0f;
     b.x = b.y = b.z = 0.0f;
-    cVar2 = ((char(__fastcall*)(CVector*, int, void*))(*(void***)param_1)[0xec / 4])(&a, 0, param_1);
+    cVar2 = GetTowHitchPos(&a, false, this);
     if (cVar2 == 0) return;
 
     FindObjectsInRange_57dc80(&a, g_8a1f80, true, local_8, 0x10, local_70, false, true, false, false, false);
@@ -510,7 +506,7 @@ void CTrailer::ScanForTowLink() {
         do {
             piVar1 = local_70[sVar3];
             if (piVar1 != param_1 &&
-                (cVar2 = ((char(__fastcall*)(CVector*, int, void*))(*(void***)piVar1)[0xf0 / 4])(&b, 0, param_1), cVar2 != 0)) {
+                (cVar2 = ((CVehicle*)piVar1)->GetTowBarPos(&b, false, this), cVar2 != 0)) {
                 d.x = a.x - b.x;
                 d.y = a.y - b.y;
                 d.z = a.z - b.z;
@@ -518,7 +514,7 @@ void CTrailer::ScanForTowLink() {
                 float dist = sqrtf(dist2);
                 float absz = d.z < 0.0f ? -d.z : d.z;
                 if (dist < g_94b4f4 && absz < g_94b4f8) {
-                    ((void(__thiscall*)(void*, CEntity*, int))(*(void***)param_1)[0xf4 / 4])(param_1, piVar1, 0);
+                    SetTowLink((CAutomobile*)piVar1, 0);
                     return;
                 }
             }

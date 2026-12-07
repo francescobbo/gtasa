@@ -1222,7 +1222,7 @@ void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc) {
             CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
             next = *(char**)l;
             if (a)
-                (*(void(__thiscall**)(void*, int)) * (void***)a)(a, 1);
+                delete a;
             l = next;
         } while (l);
     }
@@ -2473,7 +2473,7 @@ static bool IsSkinned_4dd(RwObject* clump) {
 void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     gCurrentClumpData = data;
-    void** link = *(void***)data;
+    void** link = (void**)data->link[0];
     if (!link)
         return;
     int n = 0;
@@ -2496,7 +2496,7 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
         }
         link = next;
     } while (link);
-    for (link = *(void***)data; link; link = (void**)*link) {
+    for (link = (void**)data->link[0]; link; link = (void**)*link) {
         CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(link);
         if (!(a->flags & 1))
             continue;
@@ -2528,7 +2528,7 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
         data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateRootCB_4dd070, list);
         data->frames->flags |= 0x20;
     }
-    for (link = *(void***)data; link; link = (void**)*link) {
+    for (link = (void**)data->link[0]; link; link = (void**)*link) {
         CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(link);
         a->UpdateTime(ts, totalLength == 0.0f ? 1.0f : totalBlend / totalLength);
     }

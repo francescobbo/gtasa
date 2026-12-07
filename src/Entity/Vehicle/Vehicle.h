@@ -112,7 +112,7 @@ public:
     virtual bool IsDoorMissingU32(int a0);                                                      // 0x6f10e0
     virtual bool IsDoorMissing(int a0);                                                         // 0x6f10a0
     virtual bool IsOpenTopCar();                                                                // 0x6e3f80
-    virtual void RemoveRefsToVehicle(int a0);                                                   // 0x6f10f0
+    virtual void RemoveRefsToVehicle(CEntity* a0);                                                   // 0x6f10f0
     virtual void BlowUpCar(CEntity* damager, bool noEffect);                                                     // 0x705770
     virtual void BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3);                     // 0x6e3f90
     virtual bool SetUpWheelColModel(CColModel* colModel);                                                    // 0x6f1100

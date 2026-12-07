@@ -1578,10 +1578,8 @@ CEntity* Func_725200(CVector* pos, int kind) {
     obj->m_moveSpeed[2] = 0;
     obj->m_turnSpeed[0] = 0;
     obj->m_turnSpeed[1] = 0;
-    typedef void(__thiscall * VFn)(void*, int);
-    VFn setup = (VFn)((void**)(*(void**)obj))[4];
     obj->m_turnSpeed[2] = 0;
-    setup(obj, variant);
+    obj->SetIsStatic(variant);
     gNumTempObjects++;
     obj->m_removalTime = gTimeMs + 43200000;
     WorldAdd((CEntity*)obj);

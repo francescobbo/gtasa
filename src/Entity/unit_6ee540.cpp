@@ -57,8 +57,7 @@ CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
 CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
     this->m_nVehicleSubType = 10;
     CBaseModelInfo* info = gModelInfos[model];
-    typedef int(__thiscall * GetGroup)(void*);
-    int group = (*(GetGroup**)info)[14](info);
+    int group = info->GetAnimFileIndex();
     int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
     this->m_rideAnimGroup = animation >= 7 && animation <= 9 ? animation : 7;
     this->m_nFixLeftHand = 0;

@@ -239,7 +239,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(CPed* p) {
     if (!this->m_Car)
         return 0;
     CTask* ev_obj = this->m_pSubTask;
-    int ev = ((int(__thiscall*)(void*))(*(void***)ev_obj)[4])(((void*)ev_obj));
+    int ev = ev_obj->GetTaskType();
     if (ev < 0x2d0) {
         if (ev == 0x2cf)
             return 0;
@@ -414,7 +414,6 @@ CTask* CTaskComplexScreamInCarThenLeave::CreateFirstSubTask(CPed* p) {
     return new CTaskSimpleCarDrive(field_c, 0, 0);
 }
 
-typedef char(__thiscall* VCallIntChar_669)(void* self, int a);
 // the timer (+0x14) runs out: a car driven by the sub-task (0x2c5) with the ped still able to see
 // it gets the ped's next task (0x2c2) unless the ped's car checks pass; otherwise the ped says 0xe3
 // or 0x15b and the sub-task is returned
@@ -431,9 +430,9 @@ CTask* CTaskComplexScreamInCarThenLeave::ControlSubTask(CPed* p) {
     if (expired && m_pSubTask->GetTaskType() == 0x2c5 && field_c) {
         if ((intptr_t)(field_c)->m_driver == 0)
             return CreateSubTask(0x2c2, p);
-        if (((VCallIntChar_669)(*(void***)field_c)[57])(field_c, 0))
+        if (field_c->CanPedStepOutCar(0))
             return CreateSubTask(0x2c2, p);
-        if (((VCallIntChar_669)(*(void***)field_c)[58])(field_c, (intptr_t)(void*)p))
+        if (field_c->CanPedJumpOutCar(p))
             return CreateSubTask(0x2c2, p);
         p->Say(0x15b, 0, 1.0f, 0, 0, 0);
         return m_pSubTask;

@@ -58,7 +58,7 @@ bool CVehicle::IsDoorClosedU32(int a0) { return false; }
 bool CVehicle::IsDoorMissingU32(int a0) { return false; }
 
 // 0x6f10f0
-void CVehicle::RemoveRefsToVehicle(int a0) {}
+void CVehicle::RemoveRefsToVehicle(CEntity* a0) {}
 
 // 0x6f1100
 bool CVehicle::SetUpWheelColModel(CColModel* colModel) { return false; }
@@ -102,7 +102,6 @@ extern CVehicle* gNearBoats[4];               // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
 // Draft (haiku workflow): not matched yet.
-void DraftVirtCall(const void* obj, int off, ...);           // draft: indirect call of vtable slot at obj+off
 extern float gD_008a1dc8;                                     // 0x008a1dc8
 extern float gD_008a1e10;                                     // 0x008a1e10
 extern float gD_008a301c;                                     // 0x008a301c
@@ -510,11 +509,11 @@ void CBoat::Render()
         gD_00ca88b0 = gD_00ca88d4;
         gD_00ca88f4 = gD_00ca8918;
         gD_00ca88f8 = gD_00ca891c;
-        DraftVirtCall(gRwEngineInstance, 0x20, 1, gWaterClearRaster_cbef38);
-        DraftVirtCall(gRwEngineInstance, 0x20, 0xc, 1);
-        DraftVirtCall(gRwEngineInstance, 0x20, 0xe, 0);
-        DraftVirtCall(gRwEngineInstance, 0x20, 10, 1);
-        DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gWaterClearRaster_cbef38);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, 1);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, 2);
         if (gD_009e0c73 == '\0') {
             ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
             im3dOk = RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1);
@@ -553,9 +552,9 @@ void CBoat::Render()
                 }
             }
         }
-        DraftVirtCall(gRwEngineInstance, 0x20, 0xe, 1);
-        DraftVirtCall(gRwEngineInstance, 0x20, 10, 5);
-        DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 6);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, 5);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, 6);
         return;
     }
     return;

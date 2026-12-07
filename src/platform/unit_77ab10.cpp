@@ -137,7 +137,7 @@ BOOL CALLBACK EnumPadCallback(LPCDIDEVICEINSTANCEA inst, LPVOID) {
 // Left or right shift key (0xa0/0xa1) state equals `down` (GetKeyState high bit): sets *key to
 // 0x416/0x417; otherwise *key stays 0x420 (none) and it returns false. Other VKs: false.
 // 0x77af50
-bool Func_77af50(long* key, int vk, unsigned char down) {
+bool Func_77af50(int* key, int vk, unsigned char down) {
     *key = 0x420;
     switch (vk) {
         case VK_LSHIFT:
@@ -469,7 +469,7 @@ extern int gOsType;                        // 0xd18ac8
 extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
 // Windows virtual key (+ lParam extended bit) to the engine's key code (0x420 = none)
 // 0x77b850
-bool Func_77b850(long* key, long lParam, unsigned vk) {
+bool Func_77b850(LPARAM* key, LPARAM lParam, unsigned vk) {
     bool ext = (lParam & 0x1000000) != 0;
     *key = 0x420;
     if (vk >= 0x70 && vk <= 0x7b) { // F1..F12

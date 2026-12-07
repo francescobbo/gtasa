@@ -1074,7 +1074,7 @@ void CGarage::RemoveCarsBlockingDoorNotInside() {
         if (IsPointInside(*q) ||(v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted())
             continue;
         WorldRemove((CEntity*)v);
-        ((void(__thiscall*)(CVehicle*, int))(**(void***)v))(v, 1);
+        delete v;
         return;
     }
 }
@@ -1160,7 +1160,7 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar* sc, int max) {
         }
         gPlayerInfos[gPlayerIndex_44c9].Func_561580(v);
         WorldRemove(v);
-        ((void(__thiscall*)(CVehicle*, int))(**(void***)v))(v, 1);
+        delete v;
     }
     for (; n < 4; n++)
         sc[n].m_wModelIndex = 0;
@@ -1191,7 +1191,7 @@ void CGarage::StoreAndRemoveCarsForThisImpoundingGarage(CStoredCar* sc, int max)
         }
         gPlayerInfos[gPlayerIndex_44c9].Func_561580(v);
         WorldRemove(v);
-        ((void(__thiscall*)(CVehicle*, int))(**(void***)v))(v, 1);
+        delete v;
     }
     for (; n < 4; n++)
         sc[n].m_wModelIndex = 0;
@@ -1250,7 +1250,7 @@ void CGarage::TidyUpGarage() {
         if (((char)v->m_typeStatus & 0xf8) != 0x28 && !(0.5f > m->at.z))
             continue;
         WorldRemove((CEntity*)v);
-        ((void(__thiscall*)(CVehicle*, int))(**(void***)v))(v, 1);
+        delete v;
     }
 }
 
@@ -1280,7 +1280,7 @@ void CGarage::TidyUpGarageClose() {
                 continue;
         }
         WorldRemove((CEntity*)v);
-        ((void(__thiscall*)(CVehiclePoolSlot*, int))(**(void***)v))(v, 1);
+        delete v;
     }
 }
 
@@ -1793,7 +1793,7 @@ void CGarage::Update(int index) {
                         else
                             ((CBike*)FindPlayerVehicle(-1, false))->m_fireTimer = 0;
                         CVehicle* fv = FindPlayerVehicle(-1, false);
-                        ((void(__thiscall*)(CVehicle*))(*(void***)fv)[0xc8 / 4])(fv);
+                        fv->Fix();
                         IncrementStat_572cd0(0x8a, 1.0f);
                         CMatrix* mtx = FindPlayerVehicle(-1, false)->m_matrix;
                         if (mtx->at.z < 0.0f) {
@@ -3424,7 +3424,7 @@ void CPathFind::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, CAu
             CPathNode* start = nodes[sAddr & 0xffff] + (sAddr >> 16);
             CPathNode* target = nodes[aNode & 0xffff] + (aNode >> 16);
             if (start->field_17 == target->field_17) {
-                memset(buckets, 0, 0x200 * 4);
+                memset(buckets, 0, sizeof(m_pathFindHashTable));
                 start->m_pNext = buckets[0];
                 start->m_ppPrevNext = &buckets[0];
                 if (buckets[0])

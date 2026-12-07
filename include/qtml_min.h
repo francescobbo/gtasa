@@ -128,10 +128,10 @@ Track GetMovieIndTrackType(Movie m, long index, OSType trackType, long flags);  
 Media GetTrackMedia(Track t);                                                      // 0x84e8c0
 TimeValue GetMediaDuration(Media m);                                               // 0x84e960
 void GetMediaSampleDescription(Media m, long index, SoundDescriptionHandle descH); // 0x84eae0
-OSErr GetMediaSample(Media m, Handle dataOut, long maxSizeToGrow, long* size, TimeValue time,
+OSErr GetMediaSample(Media m, Handle dataOut, long maxSizeToGrow, int* size, TimeValue time,
                      TimeValue* sampleTime, TimeValue* durationPerSample,
                      SoundDescriptionHandle sampleDescriptionH, long* sampleDescriptionIndex,
-                     long maxNumberOfSamples, long* numberOfSamples, short* sampleFlags);          // 0x84eba0
+                     long maxNumberOfSamples, int* numberOfSamples, short* sampleFlags);          // 0x84eba0
 OSErr GetSoundDescriptionExtension(SoundDescriptionHandle desc, Handle* extension, OSType idType); // 0x850de0
 
 // Sound Converter
@@ -142,6 +142,6 @@ OSErr SoundConverterBeginConversion(SoundConverter sc);                         
 OSErr SoundConverterSetInfo(SoundConverter sc, OSType selector, void* infoPtr); // 0x84ccf0
 OSErr SoundConverterFillBuffer(SoundConverter sc, SoundConverterFillBufferDataUPP fillBufferDataUPP,
                                void* fillBufferDataRefCon, void* outputBuffer,
-                               unsigned long outputBufferByteSize, unsigned long* bytesWritten,
-                               unsigned long* framesWritten, unsigned long* outputFlags); // 0x84cd50
+                               unsigned long outputBufferByteSize, unsigned int* bytesWritten,
+                               unsigned int* framesWritten, unsigned int* outputFlags); // 0x84cd50
 }

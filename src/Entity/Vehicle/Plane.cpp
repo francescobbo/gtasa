@@ -979,8 +979,7 @@ void Func_701af0(char on) {
             int k = v->m_nVehicleSubType;
             if ((k == 3 || k == 4) && (char)v->m_nCreatedBy == 1) {
                 WorldRemove((CEntity*)(v));
-                typedef void(__thiscall * Del)(CVehiclePoolSlot*, int);
-                (**(Del**)v)(v, 1);
+                delete v;
             }
         }
     }

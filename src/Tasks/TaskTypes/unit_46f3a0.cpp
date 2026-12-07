@@ -780,9 +780,6 @@ extern int g_945740;              // 0x945740
 void* TaskNew_lb9(unsigned size); // 0x639c00
 // commands 1900-1999; written lazily: a command not written yet stops at its original case label
 // declarations for commands 0x770-0x7a6 (part 1)
-typedef char(__thiscall* CharThis_h0)(char*);
-typedef int(__thiscall* IntThis_h0)(char*);
-typedef char*(__thiscall* PtrThis_h0)(char*);
 void RemoveIplAndIgnore(int slot);   // 0x405990
 void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 class CTrain* Func_706190(class CTrain* veh, unsigned char b); // 0x706190
@@ -799,7 +796,6 @@ void Func_706070(class CTrain* p);                                              
 void Func_7060b0(class CTrain* param_1);                                                         // 0x7060b0
 void Func_707480(class CTrain* param_1, float param_2, float param_3, float param_4);         // 0x707480
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
-typedef void(__thiscall* VoidThis_p2)(char*);
 // 0x7c4 / 0x7c6: the entity (object / vehicle) turned to the quaternion in params 1..4, position kept
 static void SetEntityQuat_p2(CPhysical* e, int* p) {
     CQuaternion q;
@@ -977,11 +973,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CVehicle* a = gScriptParams[0].iParam == -1 ? 0 : gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             CVehicle* b = gScriptParams[1].iParam == -1 ? 0 : gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             if (a) {
-                ((void(__thiscall*)(CVehicle*))(*(void***)a)[0xf8 / 4])(a);
+                a->BreakTowLink(); // vtable slot 62 (0xf8)
             } else {
                 CVehicle* t = b->m_pVehicleBeingTowed; // sic: no null check
                 if (t)
-                    ((void(__thiscall*)(CVehicle*))(*(void***)t)[0xf8 / 4])(t);
+                    t->BreakTowLink(); // vtable slot 62 (0xf8)
             }
             return 0;
         }

@@ -263,13 +263,11 @@ void CProcObjectMan::Func_5bb430(CPlantLocTri* r) {
                         }
                         info->m_list.Remove((CListLink*)node);
                         g_c49928.AddToFront((CListLink*)node);
-                        typedef void(__thiscall * VoidThisFn)(void*);
-                        typedef void(__thiscall * DeleteFn)(void*, int);
-                        void* obj = node->m_Obj;
-                        ((VoidThisFn)(*(void***)obj)[8])(obj); // vtable +0x20
+                        CObject* obj = node->m_Obj;
+                        obj->DeleteRwObject(); // vtable +0x20: CEntity slot 8
                         WorldRemove(node->m_Obj);
                         if (node->m_Obj != 0) {
-                            ((DeleteFn)(*(void***)node->m_Obj)[0])(node->m_Obj, 1);
+                            delete node->m_Obj;
                         }
                         node->m_Obj = 0;
                         if (node->field_10 != 0) {

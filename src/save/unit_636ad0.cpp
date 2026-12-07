@@ -51,7 +51,7 @@ DWORD GetTimeMsPrecise(); // 0x779260 (platform/unit_778fa0.cpp)
 
 FILE* FileOpen(const char* name, const char* mode);                                       // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);                                               // 0x5488f0
-bool FileSeek(FILE* f, long off, int origin);                                             // 0x548930
+bool FileSeek(FILE* f, int off, int origin);                                           // 0x548930
 int FileClose(FILE* f);                                                                   // 0x548970
 bool Func_5ecb70(int slot, const char* path);                                             // 0x5ecb70: check a save file
 extern CText gText;                                                                       // 0x949960

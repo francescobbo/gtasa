@@ -55,8 +55,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         unsigned flags = obj->m_flags;
         CObjectInfo* ci = ((CObject*)obj)->m_objectData;
         if (((flags & 4) || (flags & 0x40000)) && !(0.0f < ci->uprootLimit)) {
-            typedef void(__thiscall * VFn)(void*, int);
-            ((VFn)(*(void***)obj)[4])(obj, 0);
+            obj->SetIsStatic(0);
             Func_5537f0(obj);
         }
         flags = obj->m_flags;

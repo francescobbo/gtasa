@@ -81,18 +81,16 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     if (t == -1 || gTimeMs - t <= 5000) return 0;
     p->Say(0xce, 0, 1.0f, 0, 0, 0);
 
-    void** sub = (void**)m_pSubTask;
+    CTask* sub = m_pSubTask;
     if (g_8a2540 < this->field_38.z && sub) {
-        if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0x3a7 &&
-            ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, ((void*)p), 1, 0)) {
+        if (sub->GetTaskType() != 0x3a7 && sub->MakeAbortable(p, 1, 0)) {
             void* n = Func_639c00(0x1c);
             if (n) ::new (&field_38) CTaskComplexInvestigateDisturbance((CVector*)ped, (CEntity*)n);
             return 0;
         }
     }
     if (this->field_38.z <= g_8a2540 && sub) {
-        if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0xf4 &&
-            ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, ((void*)p), 1, 0)) {
+        if (sub->GetTaskType() != 0xf4 && sub->MakeAbortable(p, 1, 0)) {
             void* a = Func_639c00(0x40);
             CTaskComplexSequence* ta = (CTaskComplexSequence*)(a ? (void*)::new (a) CTaskComplexSequence() : 0);
             void* b = Func_639c00(0x20);

@@ -590,7 +590,7 @@ IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
         arr->data = (void**)RwMalloc(n * 4, 0);
         if (arr->data == nullptr)
             return nullptr;
-        memset(arr->data, 0, n * 4);
+        memset(arr->data, 0, n * sizeof(void*));
     } else {
         arr->data = nullptr;
     }

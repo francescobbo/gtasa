@@ -73,7 +73,7 @@ bool CUpsideDownCarCheck::IsCarUpsideDown(CVehicle* veh) {
         wheels = ((CBike*)veh)->m_nNoOfContactWheels;
     CMatrix* m = veh->m_matrix;
     if ((m->at.z < 0.3f && wheels < 4) || m->at.z < 0.0f) {
-        if (((char(__thiscall*)(CVehicle*, int))(*(void***)veh)[0xe4 / 4])(veh, 0))
+        if (veh->CanPedStepOutCar(0))
             return true;
     }
     return false;
@@ -598,7 +598,6 @@ void CRunningScript::UpdatePC(int target) {
 
 float FindGroundZFor2DCoord(float x, float y);                // 0x5829f0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
-typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtable +0x38
 // ped (or the vehicle it is in) placed at pos (z <= -100: on the ground); b: the ped's base offset added;
 // a: a group led by the ped is moved along
 // 0x469e60
@@ -610,7 +609,7 @@ void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) 
     if (veh) {
         pos.z += ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase();
         CVector t = pos;
-        ((TeleportFn_469)(*(void***)veh)[0x38 / 4])(veh, t, 0);
+        veh->Teleport(t.x, t.y, t.z, 0); // vtable slot 14 (0x38)
         CVector c = pos;
         ClearSpaceForMissionEntity_48bfe0(&c, veh);
         return;
@@ -623,7 +622,7 @@ void CRunningScript::SetCharCoordinates(CPed* ped, CVector pos, bool a, bool b) 
         g->Teleport_613630(&pos);
         return;
     }
-    ((TeleportFn_469)(*(void***)ped)[0x38 / 4])(ped, pos, 0);
+    ped->Teleport(pos.x, pos.y, pos.z, 0); // vtable slot 14 (0x38)
 }
 
 // a ped type 6 (cop) model 280..287 turned into its cop kind (0, 2, 4, 5, 7)
@@ -762,7 +761,6 @@ void CMissionCleanup::CheckCollisionLoaded() {
 }
 
 extern float gTimeStep; // 0xc0fd50: frame time step (50 = 1 s)
-typedef char(__thiscall* VehPred_46a)(void* self, int a);
 
 // removes the entry (handle, type); a live entity loses its mission flag 0x40000 and goes back on the
 // moving list unless 0x468240 says no
@@ -814,7 +812,7 @@ void CUpsideDownCarCheck::UpdateTimers() {
         else if (type == 9)
             wheels = ((CBike*)v)->m_nNoOfContactWheels; // type 9: bike
         float upZ = v->m_matrix->at.z; // +0x28: at.z, as the original reads it
-        if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ) || !((VehPred_46a)(*(void***)v)[0xe4 / 4])(v, 0))
+        if (((0.3f <= upZ || wheels >= 4) && 0.0f <= upZ) || !v->CanPedStepOutCar(0))
             e->m_nTime = 0;
         else
             e->m_nTime += ms;

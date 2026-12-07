@@ -556,8 +556,7 @@ void CPickups::RemoveMissionPickUps() {
         if (p->m_pObject) {
             WorldRemove((CEntity*)p->m_pObject);
             if (p->m_pObject) {
-                typedef void(__thiscall * Del)(void*, int);
-                (**(Del**)p->m_pObject)(p->m_pObject == 0 ? 0 : p->m_pObject, 1);
+                delete p->m_pObject;
             }
             p->m_pObject = 0;
         }

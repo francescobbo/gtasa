@@ -1553,7 +1553,7 @@ void Remove2ndPlayerIfPresent() {
         gPlayerInfos[1].m_ped->GetPad()->Func_550510(1); // one expression: the 1 is pushed before the first call
         WorldRemove((CEntity*)gPlayerInfos[1].m_ped);
         if (gPlayerInfos[1].m_ped != 0) {
-            ((void(__thiscall*)(void*, int))(*(void***)gPlayerInfos[1].m_ped)[0])((void*)gPlayerInfos[1].m_ped, 1);
+            delete gPlayerInfos[1].m_ped;
         }
         gPlayerInfos[1].m_ped = 0;
         Func_5bc1d0(gPlayerInfos[0].m_ped, 0);

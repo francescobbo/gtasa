@@ -115,8 +115,6 @@ void WorldAdd(class CEntity* e);                                                
 void WorldRemove(class CEntity* e);                                                                     // 0x57c480
 int GetLoadedCopCar(int noFifth);                                                              // 0x407ef0
 void* VehicleNew(unsigned size);                                                               // 0x71d270
-typedef float(__thiscall* VehHeightFn_49f)(void*);
-typedef void(__thiscall* DeleteFn_49f)(void*, int);
 
 // a cop on the ground at (x, y) when nothing stands there
 // 0x49f600
@@ -170,7 +168,7 @@ CVehicle* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2)
     CColPoint colPoint;
     CEntity* hit;
     if (ProcessVerticalLine(&p, -1000.0f, &colPoint, &hit, true, false, false, false, true, false, 0))
-        p.z = ((VehHeightFn_49f)(*(void***)veh)[0xd4 / 4])(veh) + colPoint.point.z;
+        p.z = veh->GetHeightAboveRoad() + colPoint.point.z; // vtable slot 53 (0xd4)
     CVector dir;
     dir.x = x2 - x1;
     dir.y = y2 - y1;
@@ -193,7 +191,7 @@ CVehicle* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2)
     float radius = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     FindObjectsInRange(&p, radius, false, &count, 16, 0, false, true, true, false, false);
     if (count != 0) {
-        ((DeleteFn_49f)(*(void***)veh)[0])(veh, 1);
+        delete veh;
         return 0;
     }
     veh->ChangeLawEnforcerState(1);
@@ -299,7 +297,7 @@ void CSetPiece::Update() {
             CVehicle* v2 = TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!v2) {
                 WorldRemove((CEntity*)(v1));
-                ((DeleteFn_49f)(*(void***)v1)[0])(v1, 1);
+                delete v1;
                 return;
             }
             char speed = m_nType == 8 ? 0x18 : 4;
@@ -340,7 +338,7 @@ void CSetPiece::Update() {
                 CCopPed* p2 = (CCopPed*)TryToGenerateCopPed(b.x, b.y);
                 if (!p2) {
                     WorldRemove((CEntity*)p1); // sic: the first cop already has its task
-                    ((DeleteFn_49f)(*(void***)p1)[0])(p1, 1);
+                    delete p1;
                     return;
                 }
                 SetupCop_49f(p2, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); // sic: walks to C

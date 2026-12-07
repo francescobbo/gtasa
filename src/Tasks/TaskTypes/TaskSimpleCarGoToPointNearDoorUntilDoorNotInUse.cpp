@@ -28,12 +28,12 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed* ped) {
         g->m_vecTargetPoint = v.p;
         g->m_GoToFlags = (g->m_GoToFlags & 0xf0) | 0x20;
     }
-    if (((bool(__thiscall*)(CTask*, void*))(*(void***)m_TaskGoToPoint)[7])(m_TaskGoToPoint, ((void*)ped))) {
+    if (m_TaskGoToPoint->ProcessPed(ped)) {
         CTaskSimpleStandStill s(-1, false, false, g_8a251c);
         s.ProcessPed(ped);
         return true;
     }
-    return ((bool(__thiscall*)(void*, void*))(*(void***)m_TaskWaitForDoor)[7])(m_TaskWaitForDoor, ((void*)ped)) != 0;
+    return m_TaskWaitForDoor->ProcessPed(ped) != 0;
 }
 
 // 0x66bf10

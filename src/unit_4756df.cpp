@@ -797,7 +797,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CVehicle* a = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             CVehicle* b = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[1].iParam));
             if (a && b)
-                ((void(__thiscall*)(CVehicle*, CVehicle*, int))(*(void***)a)[0xf4 / 4])(a, b, 1);
+                a->SetTowLink((CAutomobile*)b, 1); // the virtual at slot 61 (0xf4), CVehicle::SetTowLink (as in unit_43c620)
             return 0;
         }
         case 0x897: { // condition: vehicle (handle) 0x554450(object (handle))
@@ -1554,8 +1554,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             old.y += r->y;
             old.z += r->z;
             if (v->m_flagBits.bit2) {
-                typedef void(__thiscall * Vf)(CVehicle*, int);
-                ((Vf)(*(void***)v)[4])(v, 0);
+                v->SetIsStatic(0); // the virtual at slot 4 (0x10), CEntity::SetIsStatic (0x403e20)
                 ((CPhysical*)v)->AddToMovingList();
             }
             ts[0] = old.x;
@@ -1571,8 +1570,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CVector* r = Multiply3x3_MV(&t, v->m_matrix, &in);
             CVector p = *r;
             if (v->m_flagBits.bit2) {
-                typedef void(__thiscall * Vf)(CVehicle*, int);
-                ((Vf)(*(void***)v)[4])(v, 0);
+                v->SetIsStatic(0); // the virtual at slot 4 (0x10), CEntity::SetIsStatic (0x403e20)
                 ((CPhysical*)v)->AddToMovingList();
             }
             ((CPhysical*)v)->SetTurnSpeed((float)(p.x / 50.0), (float)(p.y / 50.0), (float)(p.z / 50.0));
@@ -1813,8 +1811,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                     sp[i] = 1.0f;
             }
             MarkPlaybackArea(p, 25.0f, (CPhysical*)o, 0);
-            typedef void(__thiscall * SetPos)(CObject*, CVector, int);
-            ((SetPos)(*(void***)o)[0x38 / 4])(o, p, 0);
+            o->Teleport(p.x, p.y, p.z, 0); // the virtual at slot 14 (0x38), CObject::Teleport (0x5b88f0)
             ClearSpaceForMissionEntity_48bfe0(&p, (CEntity*)o);
             return 0;
         }

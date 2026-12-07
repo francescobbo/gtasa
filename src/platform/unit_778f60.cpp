@@ -131,28 +131,31 @@ DWORD GetTimeMsPrecise() {
     return t;
 }
 
-void* Func_82e5a0();                      // 0x82e5a0: RenderWare object (draft, unnamed)
+IDirect3DDevice9* Func_82e5a0();          // 0x82e5a0: the D3D device
 
 // Copies the screen-sized surface (32-bit, from 0x82e5a0's raster) into a new image, rotating each
 // pixel's bytes and setting alpha to 0xff. Size is the window client size (0 if no window).
 // Draft: vtable slots are cast by hand (LockRect = slot 13, unverified).
 // 0x7792a0
 RwImage* LayoutBulkCall_7792a0() {
-    void* obj = Func_82e5a0();
+    IDirect3DDevice9* obj = Func_82e5a0();
     int size[2]; // [0] width, [1] height
-    ((int(__stdcall*)(void*, int, int*))(*(void***)obj)[8])(obj, 0, size);
-    void* surf = 0;
-    ((int(__stdcall*)(void*, int, int, int, int, void**, int))(*(void***)obj)[36])(obj, size[0], size[1], 0x15, 2, &surf, 0);
-    ((int(__stdcall*)(void*, int, void*))(*(void***)obj)[33])(obj, 0, surf);
+    D3DDISPLAYMODE mode;
+    obj->GetDisplayMode(0, &mode);
+    size[0] = mode.Width;
+    size[1] = mode.Height;
+    IDirect3DSurface9* surf = 0;
+    obj->CreateOffscreenPlainSurface(size[0], size[1], (D3DFORMAT)0x15, D3DPOOL_SYSTEMMEM, &surf, 0);
+    obj->GetFrontBufferData(0, surf);
     D3DLOCKED_RECT locked;
     RECT rc;
     if (gp_ca3dc0->field_8 == 0) {
         GetWindowRect(gp_ca3dc0->hWnd, &rc);
         size[1] = rc.bottom - rc.top;
         size[0] = rc.right - rc.left;
-        ((int(__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, &rc, 0x10);
+        surf->LockRect(&locked, &rc, D3DLOCK_READONLY);
     } else {
-        ((int(__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, 0, 0x10);
+        surf->LockRect(&locked, 0, D3DLOCK_READONLY);
     }
     unsigned char* row = (unsigned char*)locked.pBits;
     RwImage* img = RwImageCreate(size[0], size[1], 0x20);
@@ -992,10 +995,10 @@ INT_PTR CALLBACK Func_779ee0(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) 
 // (declared void in unit_77c230.cpp; the original returns the result in eax)
 // 0x77a040
 int Func_77a040() {
-    long evCode;
+    LONG evCode;
     LONG_PTR p1, p2;
-    long result = 0;
-    long hr = gMovie_d1dc3c->GetEvent(&evCode, &p1, &p2, 0);
+    LONG result = 0;
+    HRESULT hr = gMovie_d1dc3c->GetEvent(&evCode, &p1, &p2, 0);
     while (hr >= 0) {
         result = gMovie_d1dc3c->FreeEventParams(evCode, p1, p2);
         if (evCode == 1) {
@@ -1038,7 +1041,7 @@ int Func_77a490(int param1, int param2) {
 int Func_77a820() {
     RECT rc;
     GetClientRect(gp_ca3dc0->hWnd, &rc);
-    long hr = gMovie_d1dc40->SetWindowPosition(rc.left, rc.top, rc.right, rc.bottom);
+    HRESULT hr = gMovie_d1dc40->SetWindowPosition(rc.left, rc.top, rc.right, rc.bottom);
     if (hr < 0) {
         Func_421900("pVW->SetWindowPosition() failed/n");
         return hr;

@@ -577,7 +577,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(1);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             v->m_vehicleFlagBytes[2] |= 0x20;
-            ((void(__thiscall*)(CVehicle*, int, int))(*(void***)v)[0xa4 / 4])(v, 0, 1);
+            v->BlowUpCar(0, true);
             return 0;
         }
         case 0x70e: { // vehicle (handle): status 0x23 (unless 0x39 / 0x3a), +0x9b0 = param 2
@@ -727,7 +727,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             e->m_turnSpeed[0] = 0.0f;
             e->m_turnSpeed[1] = 0.0f;
             e->m_turnSpeed[2] = 0.0f;
-            ((void(__thiscall*)(CEntity*))(*(void***)e)[0x20 / 4])(e);
+            e->DeleteRwObject();
             return 0;
         }
         case 0x724: { // vehicle (handle): status 0x17 (unless 0x39 / 0x3a), +0x3d0 = 100, +0x9b0 = param 2

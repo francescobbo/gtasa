@@ -173,14 +173,6 @@ extern float g_c0fd50;                // 0xc0fd50
 extern float g_8a37f8;                // 0x8a37f8
 extern float g_8a34c8;                // 0x8a34c8
 
-typedef int(__thiscall* VCall0Fn)(void*);
-typedef CTask*(__thiscall* VCall1Fn)(void*, int);
-typedef int(__thiscall* VCall3Fn)(void*, int, int, int);
-// virtual call through the vtable slot (idx = offset / 4)
-static int VCall0(void* o, int idx) { return ((VCall0Fn)((*(void***)o)[idx]))(o); }
-static CTask* VCall1(CTaskComplexCopInCar* o, int idx, CPed* a) { return ((VCall1Fn)((*(void***)o)[idx]))(((void*)o), ((intptr_t)a)); }
-static int VCall3(void* o, int idx, CPed* a, int b, int c) { return ((VCall3Fn)((*(void***)o)[idx]))(o, ((intptr_t)a), b, c); }
-
 // the entity's position as the original reads it inline: the matrix's, else the placement's
 static CVector* Pos_6bd391(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 // a - b, the vector the original builds in a stack local before calling CVector::MagnitudeSqr (0x406f30)
@@ -207,7 +199,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
     CPed* pedP = p;
     if (t->m_Suspect == 0 || t->m_Suspect->m_pedState == 0x37)
         return 0;
-    int ev = VCall0((void*)t->m_pSubTask, 4);
+    int ev = t->m_pSubTask->GetTaskType();
     if (ev < 0x2c6) {
         if (ev == 0x2c5) {
             t->field_c->m_autoPilot.m_nCarMission = 0;
@@ -286,18 +278,18 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
     CTaskComplexCopInCar* t = this;
     CTask* piVar6 = t->m_pSubTask;
     if (t->m_Suspect == 0 || t->m_Suspect->m_pedState == 0x37)
-        return VCall3(piVar6, 6, P, 1, 0) ? 0 : piVar6;
+        return piVar6->MakeAbortable(P, 1, 0) ? 0 : piVar6;
     CVehicle* car = t->field_c;
     if (car != 0 && car->m_driver == 0 && car->m_autoPilot.m_nCarMission != 0)
         car->m_autoPilot.m_nCarMission = 0;
     if (!t->m_IsDriver && (t->m_Cop == 0 || t->m_Cop->m_pedState == 0x37))
         t->m_IsDriver = 1;
-    int iVar5 = VCall0((void*)t->m_pSubTask, 4);
+    int iVar5 = t->m_pSubTask->GetTaskType();
     if (iVar5 < 0x391) {
         if (iVar5 == 0x390) {
             if (!t->field_24.IsOutOfTime())
                 return piVar6;
-            if (!VCall3(piVar6, 6, P, 1, 0))
+            if (!piVar6->MakeAbortable(P, 1, 0))
                 return piVar6;
             CTaskComplexPolicePursuit* n = new CTaskComplexPolicePursuit();
             if (n) {
@@ -313,10 +305,10 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
             if (!bit1)
                 return piVar6;
             if (!bit0) {
-                if (!VCall3(piVar6, 6, P, 1, 0))
+                if (!piVar6->MakeAbortable(P, 1, 0))
                     return piVar6;
                 t->field_30_b1 = 0;
-                return VCall1(t, 8, P);
+                return t->CreateNextSubTask(P);
             }
             if (t->field_18.set == 0) {
                 int wait = !bit2 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
@@ -336,7 +328,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                     f = gap.MagnitudeSqr();
                     far = g_8a2228 < f;
                 }
-                if (far && VCall3(piVar6, 6, P, 1, 0)) {
+                if (far && piVar6->MakeAbortable(P, 1, 0)) {
                     t->field_30_b1 = 0;
                     t->field_30_b2 = 0;
                     t->field_18.set = 0;
@@ -347,22 +339,22 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
             }
             if (!t->field_18.IsOutOfTime())
                 return piVar6;
-            if (!VCall3(piVar6, 6, P, 1, 0))
+            if (!piVar6->MakeAbortable(P, 1, 0))
                 return piVar6;
             t->field_30_b1 = 0;
             t->field_18.set = 0;
-            return VCall1(t, 8, P);
+            return t->CreateNextSubTask(P);
         }
         if (iVar5 != 0x2d4)
             return piVar6;
         // flag byte +0x30 bit 3 against the suspect's flags bit 8 (the same bit the original xors)
-        if ((((t->m_Suspect->m_nPedFlags >> 8) & 1) != t->field_30_b3) && VCall3(piVar6, 6, P, 1, 0)) {
+        if ((((t->m_Suspect->m_nPedFlags >> 8) & 1) != t->field_30_b3) && piVar6->MakeAbortable(P, 1, 0)) {
             t->field_30_b3 = (t->m_Suspect->m_nPedFlags >> 8) & 1;
             return t->Func_6b99d0(0x2d4, P);
         }
         if (!t->field_30_b1)
             return piVar6;
-        if (!VCall3(piVar6, 6, P, 1, 0))
+        if (!piVar6->MakeAbortable(P, 1, 0))
             return piVar6;
         CTaskSimpleCarDrive* n = new CTaskSimpleCarDrive(t->field_c, 0, 0);
         if (n)
@@ -394,7 +386,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
         return piVar6;
     if (g_8a1f5c <= f7)
         return piVar6;
-    if (!VCall3(piVar6, 6, P, 1, 0))
+    if (!piVar6->MakeAbortable(P, 1, 0))
         return piVar6;
     p_P->m_intelligence->SetPedDecisionMakerType(6);
     CTaskComplexEnterCarAsDriver* n = new CTaskComplexEnterCarAsDriver(t->field_c);
@@ -432,14 +424,14 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
     CPed* P = p;
     if (t->m_PedToArrest == 0)
         return 0;
-    if ((t->m_PedToArrest->field_474 & 0x40) != 0 && VCall0((void*)t->m_pSubTask, 4) != 0x44c) {
-        if (VCall0((void*)t->m_pSubTask, 4) != 0x38b)
+    if ((t->m_PedToArrest->field_474 & 0x40) != 0 && t->m_pSubTask->GetTaskType() != 0x44c) {
+        if (t->m_pSubTask->GetTaskType() != 0x38b)
             return (CTask*)(intptr_t)(t->Func_6ba090(0x38b, P));
         if (((CTaskComplexSeekEntityStandard*)t->m_pSubTask)->bit2 == 0)
             return (CTask*)(intptr_t)(t->Func_6ba090(0x38b, P));
         return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
     }
-    int ev = VCall0((void*)t->m_pSubTask, 4);
+    int ev = t->m_pSubTask->GetTaskType();
     if (ev < 0x38c) {
         if (ev == 0x38b) {
             CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(t->m_PedToArrest, 0xd0);

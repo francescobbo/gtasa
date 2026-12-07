@@ -42,12 +42,6 @@ CTaskSimpleFightingControl::~CTaskSimpleFightingControl() {
     }
 }
 
-// the vtable call helpers below: thiscall through slot `slot` (byte offset / 4)
-static int VCallInt_63d7e0(CEvent* obj, int slot) {
-    typedef int(__thiscall * Fn)(void*);
-    return ((Fn)(*(void***)obj)[slot])(((void*)obj));
-}
-
 // the object's position: its matrix's pos (+0x30) when it has one at +0x14, else its own pos at +4
 static float* PosPtr_63d7e0(CEntity* e) {
     CMatrixLink* m = e->m_matrix;
@@ -64,15 +58,15 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
         return true;
     if (b == 1 && c) {
-        if (VCallInt_63d7e0(c, 2) < 0x16)
+        if (c->GetEventPriority() < 0x16)
             return false;
-        if (VCallInt_63d7e0(c, 1) == 2)
+        if (c->GetEventType() == 2)
             return false;
-        if (VCallInt_63d7e0(c, 1) == 3)
+        if (c->GetEventType() == 3)
             return false;
-        if (VCallInt_63d7e0(c, 1) == 4)
+        if (c->GetEventType() == 4)
             return false;
-        if (VCallInt_63d7e0(c, 1) != 1 && VCallInt_63d7e0(c, 1) != 5 && VCallInt_63d7e0(c, 1) != 6)
+        if (c->GetEventType() != 1 && c->GetEventType() != 5 && c->GetEventType() != 6)
             goto tail;
         CEntity* target = m_target;
         if (!target)

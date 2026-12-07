@@ -27,7 +27,7 @@ int FileClose(FILE* f);                                                         
 void SetWorkDir(const char* dir);                                                                 // 0x548760
 void SuspendCounter();                                                                            // 0x57a7e0
 void ResumeCounter();                                                                             // 0x57a810
-bool FileSeek(FILE* f, long offset, int origin);                                                  // 0x548930
+bool FileSeek(FILE* f, int offset, int origin);                                                  // 0x548930
 char* GxtToAnsi(const char* text, unsigned char skip);                                            // 0x6cd190
 unsigned HashKeyUpper(const char* s);                                                             // 0x54d090 (unit_5483f0.cpp)
 extern char gGxtAnsiBuf[256];                                                                     // 0xca7e78

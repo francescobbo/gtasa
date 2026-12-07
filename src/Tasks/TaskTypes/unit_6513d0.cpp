@@ -301,8 +301,7 @@ bool CTaskSimpleDie::MakeAbortable(CPed* ped, int b, CEvent* ev) {
         if (m_animAssociation) m_animAssociation->blendDelta = gDieAnimSpeed_8a2478;
         p->SetPedState(1);
         p->SetMoveState(1);
-        void* vt = *(void**)ped;
-        ((void(__thiscall*)(void*))(((void**)vt)[23]))(((void*)ped));
+        ped->Vfunc23();
         p->field_478 &= 0xffffffdf;
         return true;
     }

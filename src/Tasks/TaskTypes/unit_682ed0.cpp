@@ -597,8 +597,8 @@ CTask* CTaskComplexFleePoint::Func_683010(int taskType) {
 // 0x683220
 CTask* CTaskComplexFleePoint::ControlSubTask(CPed* ped) {
     CTask* sub = this->m_pSubTask;
-    int t = ((int(__thiscall*)(void*))(*(void***)sub)[4])(((void*)sub));
-    if (t != 900 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(((void*)sub)) != 0x387) {
+    int t = sub->GetTaskType();
+    if (t != 900 && sub->GetTaskType() != 0x387) {
         if (gIkMgr.Func_635f30(ped))
             gIkMgr.Func_636020(ped, 0xfa);
         return this->m_pSubTask;
@@ -858,7 +858,7 @@ void __fastcall Normalise(float* v, int);                                 // 0x5
 CTask* CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed* ped) {
     CPed* p = ped;
     CTask* ev = this->m_pSubTask;
-    int type = ((int(__thiscall*)(void*))(*(void***)ev)[4])(((void*)ev));
+    int type = ev->GetTaskType();
     switch (type) {
         case 0x2be:
             if ((p->m_nPedFlags & 0x100) && p->m_pVehicle) {
@@ -909,7 +909,7 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* ped) {
     CEntity** slot = (CEntity**)&m_stealVeh;
     if (this->m_fleeFrom == 0) {
         CTask* sub = this->m_pSubTask;
-        if (((int(__thiscall*)(void*, void*, int, int))(*(void***)sub)[6])(((void*)sub), ((void*)ped), 0, 0))
+        if (sub->MakeAbortable(ped, 0, 0))
             return 0;
         return this->m_pSubTask;
     }
@@ -917,7 +917,7 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* ped) {
     if (!tgt)
         return this->m_pSubTask;
     CTask* sub = this->m_pSubTask;
-    int type = ((int(__thiscall*)(void*))(*(void***)sub)[4])(((void*)sub));
+    int type = sub->GetTaskType();
     if (type != 0x3a0 && type != 0x390)
         return this->m_pSubTask;
 
@@ -963,13 +963,13 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* ped) {
             }
         }
     } else {
-        CEntity* t = *slot;
-        if (!((int(__thiscall*)(void*, int))(*(void***)t)[57])(((void*)t), 0))
+        CVehicle* t = (CVehicle*)*slot;
+        if (!t->CanPedStepOutCar(0))
             return this->m_pSubTask;
         evType = 0x2be;
     }
     CTask* sub3 = this->m_pSubTask;
-    if (!((int(__thiscall*)(void*, void*, int, int))(*(void***)sub3)[6])(((void*)sub3), ((void*)ped), 0, 0))
+    if (!sub3->MakeAbortable(ped, 0, 0))
         return this->m_pSubTask;
     return (CTask*)this->Func_685610(evType, ped);
 }

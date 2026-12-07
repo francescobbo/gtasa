@@ -70,8 +70,6 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(CPed* ped) {
     CPed* p = ped;
     int group;
     GetAnimIds_66b610(&group, (int*)&ped); // the anim id lands in the argument's slot
-    // slot 28's last argument is a float; Vehicle.h declares it int
-    typedef void(__thiscall * Vfunc28Float)(CVehicle*, CPed*, int, int, int, float);
-    ((Vfunc28Float)(*(void***)m_veh)[28])(m_veh, p, m_door, group, (intptr_t)(void*)ped, m_anim->currentTime);
+    m_veh->ProcessOpenDoor(p, m_door, group, (intptr_t)(void*)ped, m_anim->currentTime);
     return false;
 }

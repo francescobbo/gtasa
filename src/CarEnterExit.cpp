@@ -311,16 +311,11 @@ int Func_675600(CPed* ped) {
     return 0;
 }
 
-typedef bool(__thiscall* VehDoorQuery_6754)(CVehicle* veh, int door);
-static inline bool VehSlot_6754(CVehicle* veh, int offset, int door) {
-    return ((VehDoorQuery_6754)(*(void***)veh)[offset / 4])(veh, door);
-}
-
 // always false (sic: the driver is read but not returned); the queries still run for an automobile's
 // door 10: slot 37 (+0x94) clear, slot 35 (+0x8c), then 0x70bec0(ped)
 // 0x675620
 bool Func_675620(CVehicle* veh, int door, CPed* ped) {
-    if (door == 10 && veh->m_nVehicleType == 0 && !VehSlot_6754(veh, 0x94, 10) && VehSlot_6754(veh, 0x8c, 10) && veh->CanPedOpenLocks(ped))
+    if (door == 10 && veh->m_nVehicleType == 0 && !veh->IsDoorMissingU32(10) && veh->IsDoorClosedU32(10) && veh->CanPedOpenLocks(ped))
         (void)(veh->m_driver);
     return false;
 }

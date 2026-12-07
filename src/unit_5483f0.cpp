@@ -339,7 +339,7 @@ int FileWrite(FILE* f, const void* buf, int size) { return (int)fwrite(buf, 1, s
 
 // fseek; true on failure.
 // 0x548930
-bool FileSeek(FILE* f, long offset, int origin) { return fseek(f, offset, origin) ? true : false; }
+bool FileSeek(FILE* f, int offset, int origin) { return fseek(f, offset, origin) ? true : false; }
 
 // fgets; true if a line was read.
 // 0x548950 target: ?FileReadLine@@YA_NPAU_iobuf@@PADH@Z
@@ -352,16 +352,16 @@ __declspec(noinline) int FileClose(FILE* f) { return fclose(f); }
 // size of an open file; the position is kept
 // 0x548980
 int FileGetSize(FILE* f) {
-    long pos = ((long (*)(FILE*))((void**)RwOsGetFileInterface())[10])(f);
-    ((void (*)(FILE*, long, int))((void**)RwOsGetFileInterface())[8])(f, 0, SEEK_END);
-    long size = ((long (*)(FILE*))((void**)RwOsGetFileInterface())[10])(f);
-    ((void (*)(FILE*, long, int))((void**)RwOsGetFileInterface())[8])(f, pos, SEEK_SET);
+    int pos = ((int (*)(FILE*))((void**)RwOsGetFileInterface())[10])(f);
+    ((void (*)(FILE*, int, int))((void**)RwOsGetFileInterface())[8])(f, 0, SEEK_END);
+    int size = ((int (*)(FILE*))((void**)RwOsGetFileInterface())[10])(f);
+    ((void (*)(FILE*, int, int))((void**)RwOsGetFileInterface())[8])(f, pos, SEEK_SET);
     return size;
 }
 
 // 0x5489d0
-long FileTell(FILE* stream) {
-    return ((long (*)(FILE*))((void**)RwOsGetFileInterface())[10])(stream);
+int FileTell(FILE* stream) {
+    return ((int (*)(FILE*))((void**)RwOsGetFileInterface())[10])(stream);
 }
 
 // 0x548a00
@@ -621,8 +621,7 @@ void CFire::ProcessFire() {
                 if (v->m_nVehicleSubType == 10) {
                     SetOnFireFromPlayerNear_54a2(this);
                     unsigned char w = v->Func_711c40(pos.x, pos.y);
-                    typedef void(__thiscall * BurstFn)(CVehicle*, int, int);
-                    ((BurstFn)(*(void***)v)[0xb0 / 4])(v, (unsigned char)(w + 13), 0);
+                    v->BurstTyre((unsigned char)(w + 13), 0);
                 } else
                     g_bff250.StartFire((CPhysical*)v, m_EntityStartedFire, 0.8f, 1, 7000, 0);
             }
@@ -4253,7 +4252,7 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
 }
 
 // 0x549fb0
-int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, DArg a3, int a4, unsigned char genU, int size) {
+int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a4, unsigned char genU, int size) {
     CVector* pos = posV;
     CEntity* entity = (CEntity*)entityP;
     char gen = (char)genU;

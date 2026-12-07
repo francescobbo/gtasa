@@ -50,8 +50,6 @@ bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) {
     return true;
 }
 
-// slot 28's last argument is a float; Vehicle.h declares it int
-typedef void(__thiscall* Vfunc28Float_673)(CVehicle*, CPed*, int, int, int, float);
 // 0x673d40
 bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {
     CPed* ped = p;
@@ -64,7 +62,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {
     if (!(fl & 1)) {
         int group, anim;
         GetAnimIds_66af20(&group, &anim);
-        ((Vfunc28Float_673)(*(void***)m_veh)[28])(m_veh, ped, m_door, group, anim, 1.0f);
+        m_veh->ProcessOpenDoor(ped, m_door, group, anim, 1.0f);
         return true;
     }
     if (!m_anim) {
@@ -92,6 +90,6 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {
         return false;
     }
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(a->animId);
-    ((Vfunc28Float_673)(*(void***)m_veh)[28])(m_veh, ped, m_door, group, a->animId, a->currentTime);
+    m_veh->ProcessOpenDoor(ped, m_door, group, a->animId, a->currentTime);
     return false;
 }

@@ -575,7 +575,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         if (!v || v == e)
             continue;
         ((CPhysical*)v)->RemoveCollidedEntity(e);
-        ((void(__thiscall*)(CVehiclePoolSlot*, CEntity*))(*(void***)v)[40])(v, e);
+        v->RemoveRefsToVehicle(e);
     }
     ObjectPool<CCutsceneObject>* opool = gObjectPool;
     for (int i = opool->size; i;) {
@@ -938,7 +938,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             if (0.0f < grow)
                 GrowCol_580(col, -grow);
         }
-        if (wheels && ((bool(__thiscall*)(CEntity*, void*))(*(void***)e)[43])(e, &tmpModel)) {
+        if (wheels && ((CVehicle*)e)->SetUpWheelColModel(&tmpModel)) {
             EnsureMatrix_580(e);
             CColPoint cp;
             if (ProcessLineOfSightColModel2(&line->start.x, e->m_matrix, &tmpModel, &cp, &d2, false, a7)) {
@@ -1084,7 +1084,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     int model = e->m_modelIndex;
                     if (objInfo->uprootLimit < force || model == (int)gMI_93fe88_580 || model == (int)gMI_93fe8c_580) {
                         if (!IsGlassModel(e)) {
-                            ((void(__thiscall*)(CEntity*, int))(*(void***)e)[4])(e, 0);
+                            e->SetIsStatic(0);
                             ((CPhysical*)e)->AddToMovingList();
                             if (model == (int)g_93fe1c && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
                                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1109,7 +1109,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     ((CObject*)e)->TakeDamage(scale * 0.0f, 0, 0, creator, 0x33);
                 }
             } else if ((e->m_flags & 1) != 0) {
-                ((void(__thiscall*)(CEntity*, int))(*(void***)e)[4])(e, 0);
+                e->SetIsStatic(0);
                 ((CPhysical*)e)->AddToMovingList();
             }
         }
@@ -1228,7 +1228,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 negNorm.x = -colPoint.normal.x;
                 negNorm.y = -colPoint.normal.y;
                 negNorm.z = -colPoint.normal.z;
-                ((void(__thiscall*)(CEntity*, float, int, CEntity*, CVector*, CVector*, int))(*(void***)e)[56])(e, 1e+03f, 0, creator, &worldHit, &negNorm, 0x33);
+                ((CVehicle*)e)->VehicleDamage(1e+03f, 0, creator, &worldHit, &negNorm, 0x33);
             }
             continue;
         }

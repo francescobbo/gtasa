@@ -1650,7 +1650,7 @@ void LoadingScreenStep();                      // 0x59d660
 bool IsSkipPressed();                          // 0x4dfea0
 void ResetCommandState();                      // 0x475b50
 // ProcessCommandsNtoN+99 member functions, one per hundred opcodes (data at 0x914bb0)
-typedef char(__thiscall* CommandFn_46e)(CRunningScript* self, int command);
+typedef char (CRunningScript::*CommandFn_46e)(int command);
 extern CommandFn_46e gCommandHandlers_914bb0[]; // 0x914bb0
 
 // commands 200-299; written lazily: a command not written yet stops at its original case label
@@ -2019,7 +2019,7 @@ char CRunningScript::Process() {
         ip += 2;
         notFlag = (char)(op >> 15) & 1; // high bit: NOT the condition result
         short cmd = op & 0x7fff;
-        done = gCommandHandlers_914bb0[cmd / 100](this, cmd);
+        done = (this->*gCommandHandlers_914bb0[cmd / 100])(cmd);
     } while (!done);
     return 0;
 }

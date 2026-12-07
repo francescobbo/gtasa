@@ -803,7 +803,7 @@ void Func_430be0(CVehicle* v, CVector* target) {
     p.x = (tx + bx) * 0.5f;
     p.y = (ty + by) * 0.5f;
     float mz = (zr + zf) * 0.5f;
-    p.z = ((float(__thiscall*)(CVehicle*))(*(void***)v_t)[0xd4 / 4])(v_t) + mz;
+    p.z = v_t->GetHeightAboveRoad() + mz;
     v_t->UpdateLightingFromStoredPolys();
     if (v_t->m_matrix)
         v_t->m_matrix->pos = p;
@@ -1088,8 +1088,8 @@ char Draft_42e580(CVehicle* veh, int type);                               // 0x4
 void SetUpCarOccupants(CVehicle* veh, int type, int a, int b, int c, int d); // 0x422980
 void Func_41cf20_41b(CVehicle* veh, bool a);                                     // 0x41cf20
 void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-// the vehicle's virtual at vtable +0xd4 (a height above its base)
-static float VehHeight_431(CVehicle* v) { return ((float(__thiscall*)(CVehicle*))(*(void***)v)[0xd4 / 4])(v); }
+// the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
+static float VehHeight_431(CVehicle* v) { return v->GetHeightAboveRoad(); }
 static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a) { return gPathNodes_9e7294[a.m_wAreaId] + a.m_wNodeId; }
 static CCarPathLink* CarLink_431(unsigned short l) { return gCarPathLinks_9e73b4[l >> 10] + (l & 0x3ff); }
 static void Delete_431(CVehicle* v) { delete v; }
@@ -4228,7 +4228,7 @@ CAutomobile* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
         }
         return veh;
     }
-    ((void(__thiscall*)(void*, int))(*(void***)veh)[0])(veh, 1);
+    delete veh;
     return 0;
 }
 
@@ -4309,7 +4309,7 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
             return 1;
         }
     }
-    ((void(__thiscall*)(void*, int))(*(void***)police)[0])(police, 1);
+    delete police;
     return 0;
 }
 
@@ -4345,7 +4345,7 @@ char Draft_42e580(CVehicle* veh_, int a2) {
                 bestZ = cz;
         }
         if (bestZ <= (float)gDbl_8a2470) {
-            pos[2] = ((float(__thiscall*)(CVehicle*))(*(void***)car)[0x35])(car) + bestZ;
+            pos[2] = car->GetHeightAboveRoad() + bestZ;
             short count = 0;
             FindObjectsInRange(pos, rad, 1, &count, 2, 0, 0, 1, 1, 0, 0);
             if (count == 0) {
@@ -4393,7 +4393,7 @@ char Draft_42e580(CVehicle* veh_, int a2) {
                 continue;
             }
         }
-        ((void(__thiscall*)(void*, int))(*(void***)car)[0])(car, 1);
+        delete car;
     }
     return spawnedAny;
 }

@@ -440,7 +440,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             cur.y = cur.y + res->y;
             cur.z = cur.z + res->z;
             if (o->m_flagBits.bit2) {
-                ((void(__thiscall*)(void*, int))(*(void***)o)[0x10 / 4])(o, 0);
+                o->SetIsStatic(0);
                 o->AddToMovingList();
             }
             o->m_vecTurnSpeed = cur;
@@ -455,7 +455,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CVector r;
             v = *Multiply3x3_MV(&r, o->m_matrix, &v);
             if (o->m_flagBits.bit2) {
-                ((void(__thiscall*)(void*, int))(*(void***)o)[0x10 / 4])(o, 0);
+                o->SetIsStatic(0);
                 o->AddToMovingList();
             }
             o->SetTurnSpeed((float)(v.x / 50.0), (float)(v.y / 50.0), (float)(v.z / 50.0));
@@ -506,7 +506,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                     sp.y = sp.y + cy;
                     sp.z = sp.z + cz;
                     if (o->m_flagBits.bit2) {
-                        ((void(__thiscall*)(void*, int))(*(void***)o)[0x10 / 4])(o, 0);
+                        o->SetIsStatic(0);
                         o->AddToMovingList();
                     }
                     o->m_vecMoveSpeed = sp;

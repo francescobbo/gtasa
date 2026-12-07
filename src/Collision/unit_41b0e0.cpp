@@ -1555,7 +1555,7 @@ common:
                         veh->m_autoPilot.m_nCarDrivingStyle = 2;
                     if ((veh->m_typeStatus & 0xf8) == 0x10)
                         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x18;
-                    ((void(__thiscall*)(CVehicle*))(*(void***)v)[0xd8 / 4])(v);
+                    v->PlayCarHorn();
                 }
             }
         }
@@ -2299,7 +2299,7 @@ double Func_41c330(float x) { return sqrt(x * 4096.0); }
 char CTaskComplexSequence::Func_41cdd0(int id) {
     for (int i = 0; i < 8; i++) {
         CTask* t = tasks[i];
-        if (t && ((int(__thiscall*)(void*))(*(void***)t)[4])(t) == id) return 1;
+        if (t && t->GetTaskType() == id) return 1;
     }
     return 0;
 }

@@ -1025,10 +1025,9 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
 }
 
 // Shared by the drafts 0x68d3a0, 0x68f7d0 and 0x68fc60 (draft pass, callee shapes are guesses).
-// Slot 4 of an object's vtable: the value the original compares with event ids.
+// GetTaskType: the value the original compares with event ids.
 static int SlotCall4_688(CTask* obj) {
-    typedef int(__thiscall * Fn)(void*);
-    return ((Fn)(*(void***)obj)[4])(((void*)obj));
+    return obj->GetTaskType();
 }
 void Func_674f20(CVector* out, int obj, int bone);          // 0x674f20 bone position of obj
 void ClearPrints(int a);                                    // 0x6cb810
@@ -1866,17 +1865,15 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             return this->m_pSubTask;
         }
         if (SlotCall4_688(sub) == 0x2c0) return this->m_pSubTask;
-        typedef char(__thiscall * Fn6)(void*, int, int, int);
-        if (!((Fn6)(*(void***)sub)[6])(((void*)sub), ((intptr_t)param_2), 1, 0)) return this->m_pSubTask;
+        if (!sub->MakeAbortable(param_2, 1, 0)) return this->m_pSubTask;
         return this->Func_68f7d0(0x2c0, param_2);
     }
 
-    typedef unsigned int(__thiscall * Fn8)(void*, int);
     if (SlotCall4_688(sub) == 0xcb) {
         if (gPads[0].Func_551c30()) {
             F |= 0x400;
             if (ped) ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xc4, 0, 1.0f, 0, 0, 0);
-            return (CTask*)(intptr_t)(((Fn8)(*(void***)self)[8])(((void*)self), ((intptr_t)param_2)));
+            return self->CreateNextSubTask(param_2);
         }
         if (!gPads[0].Func_551c60()) return this->m_pSubTask;
         if (ped) ((CPed*)(intptr_t)(intptr_t)ped)->Say(0xc3, 0, 1.0f, 0, 0, 0);
@@ -2039,9 +2036,7 @@ void __stdcall Func_689b40(CPed* p) {
 // 0x68a470
 bool CTaskComplexProstituteSolicit::MakeAbortable(CPed* a, int b, CEvent* c) {
     CTask* obj = this->m_pSubTask;
-    void** vt = *(void***)obj;
-    typedef char(__thiscall * Fn)(void*, void*, int, void*);
-    char r = ((Fn)vt[6])(((void*)obj), ((void*)a), b, ((void*)c));
+    bool r = obj->MakeAbortable(a, b, c);
     if (r) field_2c &= 0xfeff;
     return r;
 }
@@ -2070,10 +2065,9 @@ bool CTaskSimpleGoToPointFine::MakeAbortable(CPed* a, int b, CEvent* c) {
     CPed* ped = a;
     Func_691350(ped);
     ped->SetMoveState(1);
-    typedef void(__thiscall * Fn)(void*);
-    ((Fn)(*(void***)ped)[0x17])(ped);
+    ped->Vfunc23();
     ped->SetMoveState(field_8);
-    ((Fn)(*(void***)ped)[0x17])(ped);
+    ped->Vfunc23();
     return true;
 }
 

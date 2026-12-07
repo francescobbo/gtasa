@@ -388,7 +388,8 @@ public:
     float m_fZoomOutFactor; // +0xcb0 (gta-reversed, by use)
     unsigned char m_nZoomMode; // +0xcb4 (gta-reversed, by use)
     unsigned char m_bFOVLerpProcessed; // +0xcb5 (gta-reversed, by use)
-    char pad_cb6[6];
+    char pad_cb6[2];
+    float field_cb8; // +0xcb8 written by the FOV lerp 0x519da0
     float m_fMoveLinearStartTime; // +0xcbc start time of the vector blend 0x519960 (gta-reversed, by use)
     float m_fMoveLinearEndTime; // +0xcc0 end time of that blend: now + dur (0x519960), compared with the time by 0x47a150
     CVector field_cc4; // +0xcc4 blend start (0x519960)

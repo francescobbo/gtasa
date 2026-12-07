@@ -213,8 +213,8 @@ void CBike::ProcessControlCollisionCheck(int applyVelocity) {
 }
 
 // 0x6e4ec0
-void CBike::RemoveRefsToVehicle(int contact) {
-    int* contacts = (int*)m_aGroundPhysicalPtrs;
+void CBike::RemoveRefsToVehicle(CEntity* contact) {
+    CEntity** contacts = (CEntity**)m_aGroundPhysicalPtrs;
     if (contacts[0] == contact)
         contacts[0] = 0;
     if (contacts[1] == contact)

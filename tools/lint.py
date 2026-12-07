@@ -59,6 +59,13 @@ Rules:
                  4 bytes for MSVC and 8 on a 64-bit Unix. Write `int`, or the Win32 name (`LONG`, `DWORD`, `HRESULT`)
                  where the API has one. The `*_min.h` third-party declarations are exempt.
   no-inline-asm  no `__asm` block and no `__declspec(naked)`: x86 only. Counted: every line.
+  global-defined  every global has a definition in our source: a declaration without `extern`, at file scope,
+                 with the `// 0x` address (`CPool* gPedPool; // 0xb74490`). A global that is only ever `extern`
+                 lives in the data sections lifted from the original exe; real source defines it once, in the
+                 unit that owns it, with its initial value. Counted: the addresses without a definition.
+  no-address-global-names  no global is named after its address: `g_8a3258`, `gD_00cbef38`, `gArr_c36168`,
+                 `DAT_...`. A real name with an address suffix (`gRadarTxds_c365f8`) is not counted. Names need
+                 evidence (a string, gta-reversed by behaviour). Counted: the distinct names.
   no-pad-access  no read or write of a field named `pad_...` (`p->pad_e[2]`, `pad_10 = 0`, `&x.pad_4`,
                  `sizeof(pad_8)`): padding is what no code touches. A use proves a real field at that offset:
                  declare it (type and offset from the access) and split the pad around it.
@@ -294,7 +301,7 @@ def class_bodies(lines):
 
 def check_virtual_is_rtti(path, lines):
     rtti = rtti_classes()
-    if not rtti:
+    if not rtti or path.endswith("_min.h"):  # *_min.h: minimal declarations of third-party (COM) interfaces
         return []
     code = code_lines(lines)
     return [(i + 1, "`%s` declares a virtual function but is not an RTTI class" % name)
@@ -556,6 +563,48 @@ def check_one_global_type(files):
     return sorted(out)
 
 
+# ---------------------------------------------------------------- rules: global-defined, no-address-global-names (whole tree)
+
+ADDR_GLOBAL = re.compile(r"^(?:g[A-Za-z]{0,6}_[0-9a-fA-F]{5,8}(?:_\w*)?|gD_\w+|D_[0-9a-fA-F]{6,8}\w*|DAT_[0-9a-fA-F]{6,8}\w*)$")
+
+
+def _global_decls(files):
+    """{addr: [(file, line, name, is_extern)]} of the address-annotated global declarations (one-global-type's parse)."""
+    by_addr = {}
+    for f in files:
+        for i, l in enumerate(open(os.path.join(ROOT, f), errors="replace").read().split("\n")):
+            if "0x" not in l or "(" in l.split("//")[0].split("=")[0]:
+                continue
+            m = GLOBAL_DECL.match(l)
+            if not m or not m.group(1).strip() or m.group(1).split()[0] in ("return", "typedef", "goto", "case", "using", "delete"):
+                continue
+            ext = bool(re.match(r"\s*extern\b", l))
+            if not ext and l[:1] in (" ", "\t"):  # an indented non-extern line is a local or a field, not a definition
+                continue
+            by_addr.setdefault(m.group(4).lstrip("0"), []).append((f, i + 1, m.group(2), ext))
+    return by_addr
+
+
+def check_global_defined(files):
+    """-> one per address whose global is only ever declared `extern`: its storage is the original exe's."""
+    out = []
+    for addr, decls in _global_decls(files).items():
+        if all(e for _, _, _, e in decls):
+            f, ln, name, _ = min(decls)
+            out.append((f, ln, "0x%s `%s` has no definition: every declaration is `extern` (%d)" % (addr, name, len(decls))))
+    return sorted(out)
+
+
+def check_no_address_global_names(files):
+    """-> one per distinct global named after its address, at its first declaration."""
+    first = {}
+    for addr, decls in _global_decls(files).items():
+        for f, ln, name, _ in decls:
+            if ADDR_GLOBAL.match(name):
+                first.setdefault(name, (f, ln))
+    return [(f, ln, "global `%s` is named after its address" % n) for n, (f, ln) in sorted(first.items(), key=lambda kv: (kv[1], kv[0]))]
+
+
 # ---------------------------------------------------------------- rule: one-owner (whole tree)
 
 def check_one_owner(files):
@@ -702,7 +751,9 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-pointer-int-cast": (check_no_pointer_int_cast, None)}
 TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type,
               "one-function-name": check_one_function_name,
-              "no-address-function-names": check_no_address_function_names}
+              "no-address-function-names": check_no_address_function_names,
+              "global-defined": check_global_defined,
+              "no-address-global-names": check_no_address_global_names}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")
 
 

@@ -25,7 +25,7 @@ unsigned CAEVorbisDecoder::FillBuffer(void* buffer, unsigned size) {
     unsigned bytesWritten = 0;
     int bitstream = -1;
     while (bytesWritten < size) {
-        long bytesRead = ov_read(m_pVorbisFileHandle, (char*)buffer + bytesWritten, size - bytesWritten, 0, 2, 1, &bitstream);
+        int bytesRead = ov_read(m_pVorbisFileHandle, (char*)buffer + bytesWritten, size - bytesWritten, 0, 2, 1, &bitstream);
         if (bytesRead <= 0)
             break;
         bytesWritten += bytesRead;
@@ -40,7 +40,7 @@ unsigned CAEVorbisDecoder::FillBuffer(void* buffer, unsigned size) {
 bool CAEVorbisDecoder::Initialise() {
     struct {
         char* ptr;
-        long count;
+        int count;
         bool flag;
     } zero = {};
     m_pVorbisFileHandle = (OggVorbis_File*)operator_new_8535ae(sizeof(OggVorbis_File));
@@ -74,7 +74,7 @@ static size_t ReadCallback(void* ptr, size_t size, size_t nmemb, void* datasourc
 static int SeekCallback(void* datasource, ogg_int64_t offset, int whence) {
     if (!datasource)
         return -1;
-    return ((CAEDataStream*)datasource)->Seek((long)offset, whence);
+    return ((CAEDataStream*)datasource)->Seek((LONG)offset, whence);
 }
 
 // 0x50e240
@@ -85,7 +85,7 @@ static int CloseCallback(void* datasource) {
 }
 
 // 0x50e260
-static long TellCallback(void* datasource) {
+static LONG TellCallback(void* datasource) {
     if (!datasource)
         return -1;
     return ((CAEDataStream*)datasource)->GetCurrentPosition();

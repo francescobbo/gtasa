@@ -110,7 +110,7 @@ void Func_407e90();                                                   // 0x407e9
 void LoadAnimFile(void* st, bool compress, const char* uncompressed); // 0x4dea80
 extern char gCutAnimsLoaded;                        // 0xbd6f3c
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
-bool FileSeek(FILE* f, long offset, int origin);    // 0x548930
+bool FileSeek(FILE* f, int offset, int origin);    // 0x548930
 int FileClose(FILE* f);                             // 0x548970
 extern char gCutCamLoaded;                          // 0xc51076
 struct CCutsceneObject;

@@ -5,8 +5,10 @@
 // count, +0x10.. two vertex streams of 0x10 bytes, +0x34 an IDirect3DVertexDeclaration9 (GetDeclaration is slot 4 of its
 // vtable), +0x3c the vertex count, the mesh entries 9 dwords each from +0x40.
 #include "RpMaterial.h"
+struct IDirect3DVertexBuffer9;      // d3d9_min.h or the SDK's d3d9.h defines it
+struct IDirect3DVertexDeclaration9; // (the same: d3d9_min.h or d3d9.h)
 struct RxD3D9VertexStream {
-    void* vertexBuffer;            // +0x0 IDirect3DVertexBuffer9 (Lock is slot 0xb, Unlock slot 0xc)
+    IDirect3DVertexBuffer9* vertexBuffer; // +0x0 (Lock is slot 0xb, Unlock slot 0xc)
     unsigned offset;               // +0x4 byte offset of the entry's vertices in the buffer
     unsigned stride;               // +0x8 bytes per vertex
     unsigned short geometryFlags;  // +0xc the rpGEOMETRY* parts in the buffer (2 positions, 0x10 texcoords, 4 normals, 8 prelit)
@@ -32,7 +34,7 @@ struct RxD3D9ResEntryHeader {
     unsigned primType;                     // +0xc
     RxD3D9VertexStream vertexStream[2];    // +0x10
     int useOffsets;                        // +0x30
-    void* vertexDeclaration;               // +0x34
+    IDirect3DVertexDeclaration9* vertexDeclaration; // +0x34
     unsigned totalNumIndex;                // +0x38
     int totalNumVertex;                    // +0x3c
     RxD3D9InstanceData instData[1];        // +0x40 numMeshes entries

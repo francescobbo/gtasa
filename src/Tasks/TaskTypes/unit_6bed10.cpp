@@ -534,11 +534,6 @@ CTaskSimpleDuck::~CTaskSimpleDuck() {
     }
 }
 
-// Virtual call on a foreign object by vtable slot (the slot index is the asm's +0x4 * n).
-static inline int VCall_6bed10(CEvent* obj, int slot) {
-    return ((int(__thiscall*)(void*))(*(void***)obj)[slot])(((void*)obj));
-}
-
 // 0x6c03e0
 bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
     CPed* ped = a;
@@ -564,8 +559,8 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         }
         return finish();
     }
-    if (b == 1 && m_ShotWhizzingCounter >= 0 && c != nullptr && VCall_6bed10(c, 1) == 0x31 &&
-        ((CEventEditableResponse*)c)->field_e == 0x137 && VCall_6bed10(c, 10) != 0)
+    if (b == 1 && m_ShotWhizzingCounter >= 0 && c != nullptr && c->GetEventType() == 0x31 &&
+        ((CEventEditableResponse*)c)->field_e == 0x137 && c->GetSourceEntity() != 0)
         return finish();
     short taskType14 = m_MoveAnim ? m_MoveAnim->animId : 0;
     if (((intptr_t)m_MoveAnim) == 0 || (taskType14 != 0x39 && taskType14 != 0x3b)) {
@@ -669,9 +664,8 @@ int CTaskSimpleDuckWhileShotsWhizzing::GetTaskType() { return 311; }
 bool CTaskSimpleDuckWhileShotsWhizzing::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
         return CTaskSimpleDuck::MakeAbortable(a, 2, c);
-    // sic: the original calls vtable slot 1 (+0x4), not GetTaskType (slot 4)
-    typedef int(__thiscall * VSlot1Fn)(void*);
-    if (c && ((VSlot1Fn)(*(void***)c)[1])(((void*)c)) == 0x31) {
+    // sic: the original calls CEvent slot 1 (GetEventType), not GetTaskType (slot 4)
+    if (c && c->GetEventType() == 0x31) {
         if (m_DuckAnim != 0) {
             m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             m_DuckAnim = 0;
@@ -1049,7 +1043,6 @@ extern float gTaskDraftHold_8bbd70;                                             
 
 // 0x6c1a40
 void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
-    typedef int(__thiscall * GetTypeFn)(void*);
     CMatrix* m = ped->m_matrix;
     float k = (float)g_8add88;
     CVector* p = m ? &m->pos : (CVector*)&ped->m_placement;
@@ -1409,8 +1402,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
         ph->m_moveSpeed[1] = 0;
         ph->m_turnSpeed[0] = 0;
         ph->m_turnSpeed[2] = 0;
-        void** vt = *(void***)e;
-        ((void(__thiscall*)(CEntity*, int))vt[4])(e, 1);
+        e->SetIsStatic(1); // vtable slot 4
     }
     RwObject* t = this->m_EntityToPickUp->m_rwObject;
     if (t != 0) {

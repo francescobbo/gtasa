@@ -552,8 +552,6 @@ bool Func_41cb00(int model);                           // 0x41cb00 (always false
 extern char g_9e2366_562;                              // 0x9e2366
 static inline CTaskManager* TaskMgr_562(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 static inline CPedIntelligence* Intel_562(CPed* ped) { return ped->m_intelligence; }
-typedef bool(__thiscall* VehPedTest_562)(CVehicle* veh, CPed* ped);
-typedef bool(__thiscall* VehIntTest_562)(CVehicle* veh, int a);
 // The enter/exit vehicle button part of 0x5626e0 (0x563249..0x563a10; every return rejoins at 0x563a17),
 // written out of line.
 void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
@@ -582,9 +580,9 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
             ((CPed*)m_ped)->field_470 |= 0x80;
             return;
         }
-        if (!((VehIntTest_562)(*(void***)car)[0xe4 / 4])(car, 0)) {
+        if (!car->CanPedStepOutCar(0)) {
             car = ((CPed*)m_ped)->m_pVehicle;
-            if (!((VehPedTest_562)(*(void***)car)[0xe8 / 4])(car, (CPed*)m_ped)) {
+            if (!car->CanPedJumpOutCar((CPed*)m_ped)) {
                 if (!(((CPed*)m_ped)->m_pVehicle->m_typeStatus & 0xf8))
                     field_d5 = 1;
                 return;
@@ -1420,15 +1418,15 @@ void CPlayerInfo::KillPlayer() {
 
 // 0x5617d0
 void CPlayerInfo::BlowUpRCBuggy(int a) {
-    CEntity* ent = m_pRemoteVehicle;
+    CVehicle* ent = m_pRemoteVehicle;
     if (!ent || (ent->m_flags & 0x800))
         return;
     Func_45f3e0((unsigned char)a);
     if ((char)a) {
         CPlayerPed* player = gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
         ent = m_pRemoteVehicle;
-        void(__thiscall * fn)(void*, int, void*) = (void(__thiscall*)(void*, int, void*))(*(void***)ent)[0xa4 / 4];
-        fn(ent, 0, ((void*)player));
+        // the original pushes the player, then 0 (bHideExplosion = false): BlowUpCar(player, false), slot 41
+        ent->BlowUpCar(player, false);
     }
 }
 

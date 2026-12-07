@@ -1033,8 +1033,7 @@ bool CTaskSimpleCarCloseDoorFromOutside::MakeAbortable(CPed* ped, int priority, 
     if (m_veh) {
         int group;
         GetAnimIds_66b610(&group, &priority);
-        typedef void(__thiscall * DoorAnim)(void* veh, void* ped, int door, int group, int anim, float t);
-        ((DoorAnim)(*(void***)m_veh)[0x70 / 4])(m_veh, ((void*)ped), m_door, group, priority, 1.0f);
+        m_veh->ProcessOpenDoor(ped, m_door, group, priority, 1.0f);
     }
     return true;
 }
@@ -1337,9 +1336,7 @@ bool CTaskSimpleCarGetOut::ProcessPed(CPed* p) {
     if (field_9 && !field_10) {
         int anim, group;
         GetAnimIds_66c3f0(&group, &anim);
-        // slot 28's last argument is a float; Vehicle.h declares it int
-        typedef void(__thiscall * Vfunc28Float)(CVehicle*, CPed*, int, int, int, float);
-        ((Vfunc28Float)(*(void***)m_veh)[28])(m_veh, ped, m_door, group, field_c->animId, field_c->currentTime);
+        m_veh->ProcessOpenDoor(ped, m_door, group, field_c->animId, field_c->currentTime);
     }
     return false;
 }
@@ -1801,7 +1798,6 @@ bool Func_66e9c0(CPed* ped, CPed* other, CVehicle* veh, int a) {
 // ---- Vfunc7 of the drag / fall-out family ----
 extern double g_8a33c8_674; // 0x8a33c8 1.7
 extern float g_8a2444_674;  // 0x8a2444 1000.0
-typedef void(__thiscall* Vfunc28Float_674)(CVehicle*, CPed*, int, int, int, float);
 
 // the ped dragged out says its line (by the vehicle's sound category; the order of the two tries is
 // random) unless the vehicle is of type 0xf / 0x18 (or 0x10 at the door 8); then the vehicle's door
@@ -1840,8 +1836,9 @@ bool CTaskSimpleCarSlowDragPedOut::ProcessPed(CPed* p) {
         }
     }
     int group;
-    GetAnimIds_66d1d0(&group, (int*)&p);
-    ((Vfunc28Float_674)(*(void***)m_Vehicle)[28])(m_Vehicle, ped, m_TargetDoor, group, (intptr_t)(void*)p, m_AnimAssoc->currentTime);
+    int anim;
+    GetAnimIds_66d1d0(&group, &anim);
+    m_Vehicle->ProcessOpenDoor(ped, m_TargetDoor, group, anim, m_AnimAssoc->currentTime);
     return false;
 }
 
@@ -1872,8 +1869,9 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(CPed* p) {
             m_LineUpUtility->mode = 2;
         if (m_IsDraggedBySelf) {
             int group;
-            GetAnimIds_66d400(&group, (int*)&p);
-            ((Vfunc28Float_674)(*(void***)field_10)[28])(field_10, p, m_Door, group, (intptr_t)(void*)p, field_c->currentTime);
+            int anim;
+            GetAnimIds_66d400(&group, &anim);
+            field_10->ProcessOpenDoor(p, m_Door, group, anim, field_c->currentTime);
         }
         return false;
     }
@@ -1907,8 +1905,9 @@ bool CTaskSimpleCarFallOut::ProcessPed(CPed* p) {
     CPed* ped = p;
     if (ped->m_nPedFlags & 0x100) {
         int group;
-        GetAnimIds_66e050(&group, (int*)&p);
-        ((Vfunc28Float_674)(*(void***)field_10)[28])(field_10, ped, m_Door, group, (intptr_t)(void*)p, m_Anim->currentTime);
+        int anim;
+        GetAnimIds_66e050(&group, &anim);
+        field_10->ProcessOpenDoor(ped, m_Door, group, anim, m_Anim->currentTime);
         return false;
     }
     return true;
@@ -2166,8 +2165,6 @@ CTask* CTaskSimpleWaitUntilPedIsOutCar::Clone() { return new CTaskSimpleWaitUnti
 CTask* CTaskSimpleWaitUntilPedIsInCar::Clone() { return new CTaskSimpleWaitUntilPedIsInCar(m_pedToWaitFor); }
 
 extern float g_8a2478; // 0x8a2478
-// vtable slot 28 takes a float last (as in TaskSimpleCarOpenDoorFromOutside.cpp)
-typedef void(__thiscall* Vfunc28Float_670420)(CVehicle*, void*, int, int, int, float);
 // 0x670420
 bool CTaskSimpleCarOpenDoorFromOutside::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2) {
@@ -2176,7 +2173,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::MakeAbortable(CPed* a, int b, CEvent* c)
         if (m_veh) {
             int group;
             GetAnimIds_66af20(&group, &b);
-            ((Vfunc28Float_670420)(*(void***)m_veh)[28])(m_veh, ((void*)a), m_door, group, b, 1.0f);
+            m_veh->ProcessOpenDoor(a, m_door, group, b, 1.0f);
         }
         if (m_hasSetPlayerCanExitCarFlag) {
             m_hasSetPlayerCanExitCarFlag = 0;

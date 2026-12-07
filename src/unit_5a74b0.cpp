@@ -1406,7 +1406,7 @@ static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
 }
 int Func_62d160();                                             // 0x62d160
 int Func_62ef20(int);                                          // 0x62ef20
-int GetLoadedPedModel(DArg);                                         // 0x4082b0
+int GetLoadedPedModel(int start);                                    // 0x4082b0
 CPed* AddPed(int pedType, int model, float* pos, int flag); // 0x6301e0
 void* Func_639c00(unsigned int size);                          // 0x639c00
 
@@ -1523,12 +1523,13 @@ void InteriorGroup_c::SetupHousePeds() {
     if (0 < local_1c) {
         do {
             if (local_11 == 0) {
-                fVar4 = local_18;
+                // the original pushes this value as an int (0 or 1), not as float bits: a start index
+                int pedStart = (int)local_18;
                 if (local_1c == 1) {
                     iVar3 = DraftCall_00853e0c();
-                    fVar4 = (iVar3 < 0x3fff) ? 0.0f : 1.0f;
+                    pedStart = (iVar3 < 0x3fff) ? 0 : 1;
                 }
-                iVar3 = GetLoadedPedModel(fVar4);
+                iVar3 = GetLoadedPedModel(pedStart);
             } else {
                 iVar3 = Func_62ef20((int)fVar4 - 7);
             }

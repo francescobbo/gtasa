@@ -68,7 +68,7 @@ extern short gPedGroupCounts[]; // 0xc9bfd0
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
-bool FileSeek(FILE* f, long offset, int origin);    // 0x548930
+bool FileSeek(FILE* f, int offset, int origin);    // 0x548930
 int FileClose(FILE* f);                             // 0x548970
 void LoadingScreen_54e240(const char* title, const char* text, const char*);    // 0x54e240: error message
 extern char gVersionString[0x40];                   // 0xbffee0
