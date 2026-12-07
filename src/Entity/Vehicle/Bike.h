@@ -68,10 +68,7 @@ public:
     CVector m_groundNormal;      // +0x618 average of active suspension contacts; gta-reversed: m_vecAveGroundNormal
     CVector m_leanAxis;          // +0x624 gta-reversed: m_vecGroundRight
     CVector m_previousMoveSpeed; // +0x630 gta-reversed: m_vecOldSpeedForPlayback
-    union {
-        float* m_bikeHandling;             // +0x63c
-        tBikeHandlingData* m_BikeHandling; // the typed view; name: gta-reversed
-    };
+    tBikeHandlingData* m_BikeHandling; // +0x63c name: gta-reversed
     int m_rideAnimGroup; // +0x640 its AnimGroup (assoc group id); +0x640..+0x65c is gta-reversed's CRideAnimData m_RideAnimData
     float m_leanInput;  // +0x644
     float m_leanAngle;  // +0x648

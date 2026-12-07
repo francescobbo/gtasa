@@ -333,16 +333,11 @@ char gPopulationEnabled = 1; // 0x91407c
 // 0x407cd0
 void SetPopulationEnabled(char on) { gPopulationEnabled = on; }
 
-unsigned char gStreamingInfoEnd_9dd096[2]; // 0x9dd096 (one past the flags)
-
 // Clear the selected flags for every streaming entry.
 // 0x407ce0
 void ClearStreamingFlags(unsigned char mask) {
-    CStreamingInfo* info = gStreamingInfo;
-    do {
-        info->flags &= ~mask;
-        ++info;
-    } while ((intptr_t)&info->flags < (intptr_t)gStreamingInfoEnd_9dd096); // a signed compare in the original
+    for (int i = 0; i < 26316; i++)
+        gStreamingInfo[i].flags &= ~mask;
 }
 
 // 0x407d60
@@ -1191,7 +1186,6 @@ bool IsTxdUsedByRequests_409ef0(int txd) {
     return false;
 }
 
-extern char gUVAnimSchema_956690[];                                    // 0x956690 keep extern: RenderWare library data (the "UVAnim" RtDictSchema of the RpUVAnim plugin: its callbacks 0x800910.. are RenderWare code, linked, not reconstructed)
 bool LoadAtomicFromStream_547280(void* stream, int id);                // 0x547280
 bool LoadClumpFromStream_547360(void* stream, int id);                 // 0x547360
 void* GetTxdOfSlot_4086a0(int slot);                                   // 0x4086a0
@@ -1945,8 +1939,8 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
             RwChunkHeaderInfo h;
             RwStreamReadChunkHeaderInfo((RwStream *)st, &h);
             if (h.type == 0x2b) {
-                dict = RtDictSchemaStreamReadDict((RtDictSchema *)gUVAnimSchema_956690, (RwStream *)st);
-                RtDictSchemaSetCurrentDict((RtDictSchema *)gUVAnimSchema_956690, (RtDict *)dict);
+                dict = RtDictSchemaStreamReadDict(&_rpUVAnimDictSchema, (RwStream *)st);
+                RtDictSchemaSetCurrentDict(&_rpUVAnimDictSchema, (RtDict *)dict);
             }
             RwStreamClose((RwStream *)st, &mem);
             st = _rwStreamInitialize((RwStream *)g_95c4a4_409, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);

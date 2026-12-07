@@ -307,7 +307,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     BikeClumpNodes(this->m_rwObject, m_aBikeNodes);
     tHandlingData* handling = &gHandlingMgr.m_aVehicleHandling[handlingId];
     this->m_pHandling = handling;
-    this->m_bikeHandling = (float*)&gHandlingMgr.m_aBikeHandling[handlingId - 162];
+    this->m_BikeHandling = &gHandlingMgr.m_aBikeHandling[handlingId - 162];
     this->m_nHandlingFlags = handling->m_nHandlingFlags;
     this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(handlingId);
     this->m_fBrakeCount = 20.0f;

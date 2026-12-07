@@ -604,6 +604,7 @@ RwImage* RtBMPImageWrite(RwImage* image, const RwChar* imageName);              
 RtDictSchema* RtDictSchemaSetCurrentDict(RtDictSchema* schema, RtDict* dict);                      // 0x803700
 RwBool RtDictDestroy(RtDict* dictionary);                                                          // 0x803940
 RtDict* RtDictSchemaStreamReadDict(RtDictSchema* schema, RwStream* stream);                        // 0x803a50
+extern RtDictSchema _rpUVAnimDictSchema;                                                         // 0x956690 (rpuvanim.h, RpUVAnimGetDictSchema(); RenderWare library data, defined by the library)
 RwImage* RtPNGImageWrite(RwImage* image, const RwChar* imageName);                                 // 0x803e10
 RwBool RtQuatConvertFromMatrix(RtQuat* qpQuat, const RwMatrix* mpMatrix);                          // 0x81fdd0
 RtQuat* RtQuatRotate(RtQuat* quat, const RwV3d* axis, RwReal angle, RwOpCombineType combineOp);   // 0x81ffd0 (the tree called it RwFrameRotate_81ffd0)

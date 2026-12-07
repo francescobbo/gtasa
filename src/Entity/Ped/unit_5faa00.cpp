@@ -194,7 +194,6 @@ bool CPed::CanBeRemoved() {
     return true;
 }
 
-CBaseModelInfo* GetAtomicHierarchyId(void* clump);                               // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
@@ -218,7 +217,7 @@ void CPed::RemoveHeadClump() {
     void* clump = (void*)m_pGogglesObject;
     if (!clump)
         return;
-    GetAtomicHierarchyId(clump)->RemoveRef();
+    GetClumpModelInfo((RpClump*)clump)->RemoveRef();
     void* a = GetFirstAtomic((void*)m_pGogglesObject);
     if (a && RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0)
         RpClumpForAllAtomics((RpClump *)((void*)m_pGogglesObject), AtomicRemoveAnimFromSkin, 0);

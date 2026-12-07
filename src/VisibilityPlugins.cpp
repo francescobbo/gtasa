@@ -348,13 +348,13 @@ RwBool VehicleRenderCB(RpClump* clump) { return TestClumpVisibility(clump); }
 // the hierarchy id of the atomic's frame
 
 // 0x7671c0
-int GetAtomicHierarchyId(RpAtomic* atomic) { return RWPLUGINOFFSET(FrameHierarchyData, atomic->parent, gPlugin_94d880)->hierarchyId; }
+CBaseModelInfo* GetClumpModelInfo(RpClump* clump) { return RWPLUGINOFFSET(FrameHierarchyData, clump->object.parent, gPlugin_94d880)->modelInfo; }
 
 // frame hierarchy id (frame plugin at 0x94d880)
 // 0x7670f0
-void SetFrameHierarchyId(char* frame, int id) { RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->hierarchyId = id; }
+void SetFrameHierarchyId(RwFrame* frame, int id) { RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->hierarchyId = id; }
 // 0x767110
-int GetFrameHierarchyId(char* frame) { return RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->hierarchyId; }
+int GetFrameHierarchyId(RwFrame* frame) { return RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->hierarchyId; }
 // the default visibility test of a clump: always visible
 // 0x767130
 RwBool Func_767130(RpClump*) { return TRUE; }
@@ -415,7 +415,7 @@ void* Func_767570(void* obj, int, int) {
 // 0x7675a0
 int Func_7675a0() {
     gPlugin_94d87c = RpAtomicRegisterPlugin(4, 0x253f200, Func_7667c0, Func_766820, Func_7667f0);
-    gPlugin_94d880 = RwFrameRegisterPlugin(4, 0x253f202, Func_766830, Func_766870, Func_766850);
+    gPlugin_94d880 = RwFrameRegisterPlugin(sizeof(FrameHierarchyData), 0x253f202, Func_766830, Func_766870, Func_766850);
     gPlugin_94d884 = RpClumpRegisterPlugin(sizeof(ClumpVisibilityData), 0x253f201, Func_767570, Func_7668a0, Func_766880);
     return gPlugin_94d87c != -1 && gPlugin_94d884 != -1;
 }
@@ -605,7 +605,7 @@ RpAtomic* RenderCutsceneAtomic(RpAtomic* atomic) {
 RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
     RpClump* clump = atomic->clump;
     RwFrame* frame = clump->object.parent;
-    CBaseModelInfo* model = *RWPLUGINOFFSET(CBaseModelInfo*, frame, gPlugin_94d880);
+    CBaseModelInfo* model = RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->modelInfo;
     const RwV3d* position = &RwFrameGetLTM(frame)->pos;
     const CVector* camera = g_d14058;
     float x = position->x - camera->x;
@@ -622,7 +622,7 @@ RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
 // 0x767140
 RwBool TestClumpVisibility(RpClump* clump) {
     RwFrame* frame = clump->object.parent;
-    CBaseModelInfo* model = *RWPLUGINOFFSET(CBaseModelInfo*, frame, gPlugin_94d880);
+    CBaseModelInfo* model = RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->modelInfo;
     CColModel* col = model->m_pColModel;
     RwSphere sphere;
     sphere.radius = col->m_boundSphereRadius;
@@ -648,7 +648,7 @@ RwBool VehicleRenderCB_767f30(RpClump* clump) {
 // with vehicle type 6 / 8 the other one)
 // 0x767fb0
 void SetClumpModelInfo(RpClump* clump, CBaseModelInfo* mi) {
-    *RWPLUGINOFFSET(CBaseModelInfo*, (clump)->object.parent, gPlugin_94d880) = mi;
+    RWPLUGINOFFSET(FrameHierarchyData, clump->object.parent, gPlugin_94d880)->modelInfo = mi;
     if (mi->GetModelType() != 6)
         return;
     int vt = ((CVehicleModelInfo*)mi)->m_nVehicleType; // GetModelType() == 6: a vehicle model

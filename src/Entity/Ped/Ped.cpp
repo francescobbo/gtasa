@@ -1,3 +1,4 @@
+#include "VisibilityPlugins.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "Maths.h"
@@ -399,7 +400,6 @@ bool CPed::IsPedInControl() {
 }
 
 extern CFxManager gFxManager;                                                 // 0xb12650
-char* GetAtomicHierarchyId(void* clump);                                          // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 int RpSkinGeometryGetSkin(void* geometry);                                        // 0x7fbd60 (skin)
 void RpClumpForAllAtomics(void* c, RpAtomic* (*cb)(RpAtomic*, void*), void* data); // 0x77e360
@@ -419,10 +419,10 @@ void CPed::RemoveWeaponModel(int model) {
     if (m_pWeaponObject) {
         if (model != -1) {
             CBaseModelInfo* want = gModelInfos[model];
-            if (GetAtomicHierarchyId((void*)m_pWeaponObject) != (void*)want)
+            if (GetClumpModelInfo((RpClump*)m_pWeaponObject) != (void*)want)
                 goto done;
         }
-        ((CBaseModelInfo*)GetAtomicHierarchyId((void*)m_pWeaponObject))->RemoveRef();
+        GetClumpModelInfo((RpClump*)m_pWeaponObject)->RemoveRef();
         void* a = GetFirstAtomic((void*)m_pWeaponObject);
         bool skinned = false;
         if (a)

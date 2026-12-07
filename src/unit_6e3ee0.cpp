@@ -852,11 +852,10 @@ void CBike::ProcessControl() {
     tHandlingData*& handling = m_pHandling;
     // Naming this global here preserves the x87 operand order in the wheelie update.
     if (!(flags & 2) && !(bikeFlags & 0x18)) {
-        // matching only: one float pointer walks both handling structs (typed locals cost 33+ operand orders)
         m_centreOfMass = handling->m_vecCentreOfMass.x;
         m_centreOfMassY = handling->m_vecCentreOfMass.y;
-        float* h = m_bikeHandling;
-        m_centreOfMassZ = h[0x28 / 4];
+        tBikeHandlingData* bikeHandling = m_BikeHandling;
+        m_centreOfMassZ = bikeHandling->m_fNoPlayerCOMz;
     } else {
         float rightDelta;
         float forwardDelta;

@@ -1030,8 +1030,6 @@ RpAtomic* Func_70d680(RpAtomic* atomic, void*) {
     return atomic;
 }
 
-void SetFrameHierarchyId(RwFrame* frame, int id);                                           // 0x7670f0
-int GetFrameHierarchyId(RwFrame* frame);                                                    // 0x767110
 void SetUpgradeAtomicFlags(void* atomic, unsigned flags);                                // 0x766920
 void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flags);                          // 0x766940
 RpMaterial* HasAlphaMaterialCB_4d1a40(RpMaterial* mat, void* data);                                  // 0x4d1a40

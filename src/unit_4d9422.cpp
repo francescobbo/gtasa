@@ -1,3 +1,4 @@
+#include "VisibilityPlugins.h"
 #include "StaticObjects.h"
 #include "AudioEngine.h"
 #include "Pad.h"
@@ -1034,13 +1035,12 @@ CAnimBlendFrameData* FindFrameFromBoneId(RwObject* clump, int bone) {
     d->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)(intptr_t)bone);
     return gFoundFrame_bd6f50;
 }
-int GetFrameHierarchyId(void* rwFrame);               // 0x767110
 int PedNodeToBoneTag_4dfa10(int node);                   // 0x4dfa10
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 // ForAllFrames callback: frames[node id of the frame] = f
 // 0x4e04f0
 void StoreFrameByNodeIdCB_4e04f0(CAnimBlendFrameData* f, void* out) {
-    ((CAnimBlendFrameData**)out)[GetFrameHierarchyId(f->frame)] = f;
+    ((CAnimBlendFrameData**)out)[GetFrameHierarchyId((RwFrame*)f->frame)] = f;
 }
 // skinned clump: out[1..18] = the anim frame of each ped node's bone (the original takes the clump in eax)
 // 0x4e0510

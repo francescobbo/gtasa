@@ -1,3 +1,4 @@
+#include "VisibilityPlugins.h"
 #include "ColModel.h"
 #include "Vector.h"
 #include "ColSphere.h"
@@ -673,8 +674,6 @@ void CClumpModelInfo::SetClump(RpClump* clumpArg) {
     *h = 0x3000;
 }
 
-int GetFrameHierarchyId(void* frame);                                           // 0x767110
-void SetFrameHierarchyId(void* frame, int id);                                  // 0x7670f0
 const char* GetFrameNodeName(void* frame);                                      // 0x763c00
 // searches the frame tree (frames without an id yet) for the frame named data[0], stored in data[1]
 // 0x4cf350
@@ -711,7 +710,7 @@ void CClumpModelInfo::SetFrameIds(void* table) {
         void* d[2] = {(void*)t[i].m_pName, 0};
         RwFrameForAllChildren(((RpClump*)m_pRwObject)->object.parent, FindFrameByNameCB, d);
         if (d[1])
-            SetFrameHierarchyId(d[1], t[i].m_dwHierarchyId);
+            SetFrameHierarchyId((RwFrame*)d[1], t[i].m_dwHierarchyId);
     }
 }
 

@@ -857,7 +857,6 @@ RwFrame* FindFrameByNameCB(RwFrame* frame, void* data);                         
 RwFrame* FindFrameByIdCB(RwFrame* frame, void* data);                                      // 0x4cf3b0
 void* GetFirstObject(void* frame);                                                   // 0x761730
 void* GetFirstChild(void* frame);                                                    // 0x761770
-int GetFrameHierarchyId(void* frame);                                                // 0x767110
 RpAtomic* VehicleAtomicRenderCB_766a70(RpAtomic* atomic);                                                 // 0x766a70
 float gWheelMirrorOffset_9177a8 = 1.15f; // 0x9177a8
 // splits the clump by the frame table: extras taken out, upgrade and dummy positions recorded, doors
@@ -890,7 +889,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                         vs->numExtras++;
                     } else {
                         int idx = t[i].m_dwHierarchyId;
-                        int parent = GetFrameHierarchyId(rf->object[1]);
+                        int parent = GetFrameHierarchyId((RwFrame*)rf->object[1]);
                         CVehicleStructure::Upgrade* up = &vs->upgrades[idx];
                         up->position.x = rf->modelling.pos.x;
                         up->position.y = rf->modelling.pos.y;

@@ -599,6 +599,8 @@ def check_global_defined(files):
     out = []
     for addr, decls in _global_decls(files).items():
         if all(e for _, _, _, e in decls):
+            if all(f == "include/rw_api.h" for f, _, _, _ in decls):
+                continue  # RenderWare library data under its SDK name: the library defines it, as in the SDK headers
             f, ln, name, _ = min(decls)
             out.append((f, ln, "0x%s `%s` has no definition: every declaration is `extern` (%d)" % (addr, name, len(decls))))
     return sorted(out)

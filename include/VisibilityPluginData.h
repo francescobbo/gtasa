@@ -15,6 +15,11 @@ struct ClumpVisibilityData {       // plugin 0x253f201 in an RpClump (8 bytes on
     int alpha;                      // +0x4 (0xff when created)
 };
 typedef char ClumpVisibilityData_size_check[sizeof(ClumpVisibilityData) == 8 || sizeof(void*) != 4 ? 1 : -1];
-struct FrameHierarchyData { // plugin 0x253f202 in an RwFrame (4 bytes)
-    int hierarchyId;        // +0x0
+class CBaseModelInfo;
+struct FrameHierarchyData { // plugin 0x253f202 in an RwFrame (4 bytes on 32-bit)
+    union {
+        int hierarchyId;           // +0x0 a node of a clump's hierarchy (0x7670f0 / 0x767110; 0: none)
+        CBaseModelInfo* modelInfo; // +0x0 in a clump's root frame: the clump's model (0x767fb0 / 0x7671c0)
+    };
 };
+typedef char FrameHierarchyData_size_check[sizeof(FrameHierarchyData) == 4 || sizeof(void*) != 4 ? 1 : -1];
