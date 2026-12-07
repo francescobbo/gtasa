@@ -28,30 +28,12 @@
 #include "src/gl/rwgl3.h"
 #endif
 
-// ---- the driver (rw_internals.cpp) and the game's units ----
-D3DCAPS9* Func_82f570();                                                                  // 0x82f570: device caps
-int Func_829d40_5f(int stride, int size, IDirect3DVertexBuffer9** outVb, unsigned* outOffset);  // 0x829d40
-void Func_829ee0_4d3(int stride, int size, void* vb, unsigned offset);                    // 0x829ee0
-int Func_82a240(unsigned size, IDirect3DVertexBuffer9** out);                             // 0x82a240
-void Func_82a320_4d3(void* vb);                                                           // 0x82a320
-int Func_82f280_5f(D3DVERTEXELEMENT9* elems, void* outDecl);                              // 0x82f280
-int Func_82ed70(const void* matrix);                                                      // 0x82ed70
-void Func_82ea10(void* indices);                                                          // 0x82ea10
-void Func_82e8e0(void* streams, int useOffsets);                                          // 0x82e8e0
-void Func_82e7c0(void* decl);                                                             // 0x82e7c0
-void Func_82e800(int shader);                                                             // 0x82e800
-void Func_82e840(int shader);                                                             // 0x82e840
-int Func_82eb70(int type, int baseVertex, int minIndex, int numVertices, int startIndex, int primCount);  // 0x82eb70
-int Func_82ebb0(int type, int startVertex, int primCount);                                // 0x82ebb0
-void Func_82eeb0(int index, void* light);                                                 // 0x82eeb0
-void Func_82f0b0(int index, int enable);                                                  // 0x82f0b0
-void SetRenderState(int state, unsigned value);                                           // 0x830b20
-void GetRenderState_830b70(int state, int* value);                                        // 0x830b70
-void Func_830b90(int stage, int type, int value);                                         // 0x830b90
-int Func_830d20(void* surfaceProps, void* colour, int flags);                             // 0x830d20
-void Func_8326c0(RwTexture* tex, int stage);                                              // 0x8326c0
-void SetAlpha(int on);                                                                    // 0x8328f0
-int Func_8329e0();                                                                        // 0x8329e0
+// ---- the driver (rw_internals.cpp; the SDK-named ones are in rw_api.h) and the game's units ----
+static D3DCAPS9* Caps() { return (D3DCAPS9*)RwD3D9GetCaps(); }
+int Func_82a240(unsigned size, IDirect3DVertexBuffer9** out);  // 0x82a240: RW D3D9 driver internal (dynamic VB)
+int Func_82ed70(const void* matrix);                           // 0x82ed70: RW D3D9 driver internal (world transform)
+void SetAlpha(int on);                                         // 0x8328f0: RW D3D9 driver internal (vertex alpha)
+int Func_8329e0();                                             // 0x8329e0: RW D3D9 driver internal (its state)
 bool Func_4d3d10(int n, void** out);  // 0x4d3d10: index buffer from the game's pool (src/Models/unit_4d3c7e.cpp)
 void Func_4d3d30(RwResEntry* res);    // 0x4d3d30: the entries' destroy notify (the same unit)
 extern float gAmbient_959d58[3];      // 0x959d58: ambient colour for 0x830d20 (src/render/unit_5f1820.cpp)
@@ -101,7 +83,7 @@ static int32_t gGeometryResOffset = -1, gAtomicResOffset = -1, gLightExtOffset =
 static PortGeometryRes& GeometryRes(void* g) { return *(PortGeometryRes*)((char*)g + gGeometryResOffset); }
 static PortAtomicRes& AtomicRes(void* a) { return *(PortAtomicRes*)((char*)a + gAtomicResOffset); }
 // RxD3D9InstanceData fields by offset (include/RxD3D9ResEntryHeader.h), RW's names: field_0 numIndex, field_4
-// minVert, field_c vertexAlpha, field_10 vertexShader, field_14 baseIndex, field_18 numVertices, field_1c
+// minVert, field_c vertexAlpha, field_14 baseIndex, field_18 numVertices, field_1c
 // startIndex, field_20 numPrimitives; RxD3D9VertexStream field_f dynamicLock
 enum { kMaxDeclLength = 64 };  // MAXD3DDECLLENGTH
 
@@ -120,7 +102,7 @@ static void* ResCopyNone(void* dst, void*, int32_t offset, int32_t size) {  // a
 }
 
 // 0x78d0b0 / 0x78d0d0: RpD3D9GeometrySetUsageFlags / GetUsageFlags
-void RpGeometryLockUnlock_5f(void* geo, int flags) { GeometryRes(geo).usageFlags = flags; }
+void RpD3D9GeometrySetUsageFlags(RpGeometry* geo, RpD3D9GeometryUsageFlag flags) { GeometryRes(geo).usageFlags = flags; }
 static uint32_t GeometryUsageFlags(void* geo) { return GeometryRes(geo).usageFlags; }
 
 // ---- geometries with a dynamic stream (0xd1e068): RW re-instances them after a device reset ----
@@ -131,7 +113,7 @@ static void AddDynamicGeometry(RpGeometry* g) {
         gDynamicGeometries.push_back(g);
 }
 // 0x7831d0
-void Func_7831d0_4d3(RpGeometry* g) {
+void _rpD3D9RemoveDynamicGeometry(RpGeometry* g) {
     auto it = std::find(gDynamicGeometries.begin(), gDynamicGeometries.end(), g);
     if (it != gDynamicGeometries.end()) gDynamicGeometries.erase(it);
 }
@@ -139,32 +121,34 @@ void Func_7831d0_4d3(RpGeometry* g) {
 // ---- vertex data into a locked stream (0x7872c0 positions/normals, 0x788cd0 texcoords, 0x7892d0 colours) ----
 // 0x7872c0: RwV3d to a declaration type. The original handles every D3DDECLTYPE (jump table 0x787964); the
 // port's instance callbacks use FLOAT3 and DEC3N.
-void Func_7872c0_5f(unsigned char type, void* dst, void* src, int count, int stride) {
+RwUInt32 _rpD3D9VertexDeclarationInstV3d(RwUInt32 type, RwUInt8* dst, const RwV3d* src, RwInt32 count, RwUInt32 stride) {
     const float* s = (const float*)src;
     char* d = (char*)dst;
     switch (type) {
     case D3DDECLTYPE_FLOAT3:
         for (int i = 0; i < count; i++, s += 3, d += stride) memcpy(d, s, 12);
-        return;
+        return 0;  // the port's callers ignore the result
     case D3DDECLTYPE_DEC3N:  // three 10-bit signed fields, x lowest, scaled by 511 (0x8c09ec)
         for (int i = 0; i < count; i++, s += 3, d += stride) {
             int x = (int)lrintf(s[0] * 511.0f), y = (int)lrintf(s[1] * 511.0f), z = (int)lrintf(s[2] * 511.0f);
             *(uint32_t*)d = ((((uint32_t)z & 0x3ff) << 10 | ((uint32_t)y & 0x3ff)) << 10) | ((uint32_t)x & 0x3ff);
         }
-        return;
+        return 0;
     default:
         GTA_PORT_TODO("rw: a vector declaration type other than FLOAT3 / DEC3N (0x7872c0)");
     }
+    return 0;
 }
 // 0x788cd0: RwTexCoords to a declaration type (the same table shape)
-void Func_788cd0_5f(unsigned char type, void* dst, void* src, int count, int stride) {
+RwUInt32 _rpD3D9VertexDeclarationInstV2d(RwUInt32 type, RwUInt8* dst, const RwV2d* src, RwInt32 count, RwUInt32 stride) {
     const float* s = (const float*)src;
     char* d = (char*)dst;
     if (type != D3DDECLTYPE_FLOAT2) GTA_PORT_TODO("rw: a texcoord declaration type other than FLOAT2 (0x788cd0)");
     for (int i = 0; i < count; i++, s += 2, d += stride) memcpy(d, s, 8);
+    return 0;  // the port's callers ignore the result
 }
 // 0x7892d0: RwRGBA to D3DCOLOR; returns whether any alpha is not 0xff
-int Func_7892d0_5f(void* dst, void* src, int count, int stride) {
+RwBool _rpD3D9VertexDeclarationInstColor(RwUInt8* dst, const RwRGBA* src, RwInt32 count, RwUInt32 stride) {
     const uint8_t* s = (const uint8_t*)src;
     char* d = (char*)dst;
     uint8_t alpha = 0xff;
@@ -223,7 +207,7 @@ static int LightIndex(PortLightExt& e) {
 }
 static rw::Light* L(RpLight* l) { return (rw::Light*)l; }
 // 0x78aa50: a directional light (template 0xd1e190: specular and ambient black, direction = the frame's at)
-int Func_78aa50_5f(RpLight* light) {
+RwBool _rwD3D9LightDirectionalEnable(RpLight* light) {
     PortLightExt& e = LightExt(light);
     int index = LightIndex(e);
     D3DLIGHT9 d = {};
@@ -232,7 +216,7 @@ int Func_78aa50_5f(RpLight* light) {
     d.Specular.a = d.Ambient.a = 1.0f;
     rw::Matrix* ltm = L(light)->getFrame()->getLTM();
     d.Direction = {ltm->at.x, ltm->at.y, ltm->at.z};
-    Func_82eeb0(index, &d);
+    RwD3D9SetLight(index, &d);
     gLightsNow.push_back(index);
     return 1;
 }
@@ -274,28 +258,28 @@ static int SetLocalLight(rw::Light* light) {
     default:
         return 0;
     }
-    Func_82eeb0(index, &d);
+    RwD3D9SetLight(index, &d);
     gLightsNow.push_back(index);
     return 1;
 }
 // 0x78adf0: with lights, enables the collected ones (at most the device's), disables the last call's others,
 // and turns D3D lighting on; without, turns it off
-void Func_78adf0_5f(int anyLight, int) {
+void _rwD3D9LightsEnable(RwBool anyLight, RwUInt32 type) {
     if (!anyLight) {
-        SetRenderState(D3DRS_LIGHTING, 0);
+        RwD3D9SetRenderState(D3DRS_LIGHTING, 0);
         return;
     }
     if (gMaxLights > 0 && (int)gLightsNow.size() > gMaxLights) gLightsNow.resize(gMaxLights);
     for (int index : gLightsBefore)
-        if (std::find(gLightsNow.begin(), gLightsNow.end(), index) == gLightsNow.end()) Func_82f0b0(index, 0);
+        if (std::find(gLightsNow.begin(), gLightsNow.end(), index) == gLightsNow.end()) RwD3D9EnableLight(index, 0);
     if (!gLightsNow.empty()) {
-        for (int index : gLightsNow) Func_82f0b0(index, 1);
+        for (int index : gLightsNow) RwD3D9EnableLight(index, 1);
         std::swap(gLightsNow, gLightsBefore);
     } else {
         gLightsBefore.clear();
     }
     gLightsNow.clear();
-    SetRenderState(D3DRS_LIGHTING, 1);
+    RwD3D9SetRenderState(D3DRS_LIGHTING, 1);
 }
 
 // ---- the all-in-one node: private data {instance, reinstance, lighting, render} (node +0x14 in RW) ----
@@ -314,19 +298,17 @@ struct PortPipeline : RxPipeline {
     PortNodeData node;
 };
 // 0x94dc88: the node definition; the game reads its name (the first word) to find the node
-struct PortNodeDefinition {
-    const char* name;
-};
-static PortNodeDefinition gAllInOneDefinition = {"nodeD3D9AtomicAllInOne.csl"};
-void* Func_78cad0() { return &gAllInOneDefinition; }  // 0x78cad0: RxNodeDefinitionGetD3D9AtomicAllInOne
+static RwChar gAllInOneName[] = "nodeD3D9AtomicAllInOne.csl";
+static RxNodeDefinition gAllInOneDefinition = {gAllInOneName};
+RxNodeDefinition* RxNodeDefinitionGetD3D9AtomicAllInOne() { return &gAllInOneDefinition; }  // 0x78cad0: RxNodeDefinitionGetD3D9AtomicAllInOne
 
 // 0x78bb70..0x78bbd0: RxD3D9AllInOne{Set,Get}{Instance,Reinstance}CallBack, SetRenderCallBack
 static PortNodeData* Node(void* node) { return (PortNodeData*)node; }
-void Func_78bb70(void* node, void* cb) { Node(node)->instance = (InstanceCB)cb; }
-void* Func_78bb80(void* node) { return (void*)Node(node)->instance; }
-void Func_78bb90(void* node, void* cb) { Node(node)->reinstance = (ReinstanceCB)cb; }
-void* Func_78bba0(void* node) { return (void*)Node(node)->reinstance; }
-void Func_78bbd0(void* node, void* cb) { Node(node)->render = (RenderCB)cb; }
+void RxD3D9AllInOneSetInstanceCallBack(RxPipelineNode* node, RxD3D9AllInOneInstanceCallBack cb) { Node(node)->instance = (InstanceCB)cb; }
+RxD3D9AllInOneInstanceCallBack RxD3D9AllInOneGetInstanceCallBack(RxPipelineNode* node) { return (RxD3D9AllInOneInstanceCallBack)Node(node)->instance; }
+void RxD3D9AllInOneSetReinstanceCallBack(RxPipelineNode* node, RxD3D9AllInOneReinstanceCallBack cb) { Node(node)->reinstance = (ReinstanceCB)cb; }
+RxD3D9AllInOneReinstanceCallBack RxD3D9AllInOneGetReinstanceCallBack(RxPipelineNode* node) { return (RxD3D9AllInOneReinstanceCallBack)Node(node)->reinstance; }
+void RxD3D9AllInOneSetRenderCallBack(RxPipelineNode* node, RxD3D9AllInOneRenderCallBack cb) { Node(node)->render = (RenderCB)cb; }
 
 // ---- instancing ----
 static rw::Atomic* A(void* a) { return (rw::Atomic*)a; }
@@ -428,7 +410,7 @@ static RwResEntry* D3D9Instance(void* object, void* owner, unsigned char type, R
         }
         inst->material = (RpMaterial*)m->material;
         inst->field_c = 0;
-        inst->field_10 = 0;
+        inst->vertexShader = nullptr;
         if (indices) {
             inst->field_1c = startIndex;
             if (toList) {
@@ -486,7 +468,7 @@ static int DefaultInstance(void* object, RxD3D9ResEntryHeader* h, int reinstance
     uint32_t flags = g->flags;
     uint32_t usage = GeometryUsageFlags(g);
     int numTex = g->numTexCoordSets;
-    D3DCAPS9* caps = Func_82f570();
+    D3DCAPS9* caps = Caps();
     D3DVERTEXELEMENT9 el[kMaxDeclLength + 1];
     unsigned numStreams;
     if (!reinstance) {
@@ -495,9 +477,9 @@ static int DefaultInstance(void* object, RxD3D9ResEntryHeader* h, int reinstance
             RxD3D9VertexStream* s = &h->vertexStream[i];
             if (s->vertexBuffer) {
                 if (s->managed)
-                    Func_829ee0_4d3(s->stride, h->totalNumVertex * s->stride, s->vertexBuffer, s->offset);
+                    RwD3D9DestroyVertexBuffer(s->stride, h->totalNumVertex * s->stride, s->vertexBuffer, s->offset);
                 else if (s->offset == 0 && !s->field_f)
-                    Func_82a320_4d3(s->vertexBuffer);
+                    RwD3D9DynamicVertexBufferDestroy(s->vertexBuffer);
             }
             memset(s, 0, sizeof *s);
         }
@@ -532,14 +514,14 @@ static int DefaultInstance(void* object, RxD3D9ResEntryHeader* h, int reinstance
         while (numStreams > 1 && h->vertexStream[numStreams - 1].stride == 0) numStreams--;
         qsort(el, n, sizeof el[0], CompareElements);
         el[n] = {0xff, 0, D3DDECLTYPE_UNUSED, 0, 0, 0};
-        Func_82f280_5f(el, &h->vertexDeclaration);
+        RwD3D9CreateVertexDeclaration(el, (void**)&h->vertexDeclaration);
         for (unsigned i = 0; i < numStreams; i++) {
             RxD3D9VertexStream* s = &h->vertexStream[i];
             int size = h->totalNumVertex * s->stride;
             int ok;
             if (!two || (i != 0 && (caps->DevCaps2 & D3DDEVCAPS2_STREAMOFFSET))) {
                 s->managed = 1;
-                ok = Func_829d40_5f(s->stride, size, (IDirect3DVertexBuffer9**)&s->vertexBuffer, &s->offset);
+                ok = RwD3D9CreateVertexBuffer(s->stride, size, (void**)&s->vertexBuffer, (RwUInt32*)&s->offset);
             } else {
                 s->managed = 0;
                 ok = Func_82a240(size, (IDirect3DVertexBuffer9**)&s->vertexBuffer);
@@ -586,15 +568,15 @@ static int DefaultInstance(void* object, RxD3D9ResEntryHeader* h, int reinstance
     }
     if (g->numMorphTargets != 1) GTA_PORT_TODO("rw: morph target interpolation (0x78c0b0 with 0x788350)");
     rw::MorphTarget* morph = &g->morphTargets[0];
-    auto dst = [&](const D3DVERTEXELEMENT9* e) { return locked[e->Stream] + e->Offset; };
+    auto dst = [&](const D3DVERTEXELEMENT9* e) { return (RwUInt8*)locked[e->Stream] + e->Offset; };
     auto stride = [&](const D3DVERTEXELEMENT9* e) { return (int)h->vertexStream[e->Stream].stride; };
     if (lockFlags & 2) {
         const D3DVERTEXELEMENT9* e = FindElement(el, D3DDECLUSAGE_POSITION, 0);
-        Func_7872c0_5f(e->Type, dst(e), morph->vertices, h->totalNumVertex, stride(e));
+        _rpD3D9VertexDeclarationInstV3d(e->Type, dst(e), (const RwV3d*)morph->vertices, h->totalNumVertex, stride(e));
     }
     if ((flags & rw::Geometry::NORMALS) && (lockFlags & 4)) {
         const D3DVERTEXELEMENT9* e = FindElement(el, D3DDECLUSAGE_NORMAL, 0);
-        Func_7872c0_5f(e->Type, dst(e), morph->normals, h->totalNumVertex, stride(e));
+        _rpD3D9VertexDeclarationInstV3d(e->Type, dst(e), (const RwV3d*)morph->normals, h->totalNumVertex, stride(e));
     }
     if (flags & rw::Geometry::PRELIT) {
         if (lockFlags & 8) {
@@ -602,7 +584,7 @@ static int DefaultInstance(void* object, RxD3D9ResEntryHeader* h, int reinstance
             int st = stride(e);
             for (int i = 0; i < h->numMeshes; i++) {
                 RxD3D9InstanceData* inst = &h->instData[i];
-                inst->field_c = Func_7892d0_5f(dst(e) + inst->field_4 * st, &g->colors[inst->field_4], inst->field_18, st);
+                inst->field_c = _rpD3D9VertexDeclarationInstColor(dst(e) + inst->field_4 * st, (const RwRGBA*)&g->colors[inst->field_4], inst->field_18, st);
             }
         }
     } else if (!reinstance) {
@@ -612,7 +594,7 @@ static int DefaultInstance(void* object, RxD3D9ResEntryHeader* h, int reinstance
         for (int i = 0; i < numTex; i++) {
             if (!(lockFlags & (0x10u << i))) continue;
             const D3DVERTEXELEMENT9* e = FindElement(el, D3DDECLUSAGE_TEXCOORD, (BYTE)i);
-            Func_788cd0_5f(e->Type, dst(e), g->texCoords[i], h->totalNumVertex, stride(e));
+            _rpD3D9VertexDeclarationInstV2d(e->Type, dst(e), (const RwV2d*)g->texCoords[i], h->totalNumVertex, stride(e));
         }
     }
     if ((usage & 0x10000) && numTex && (lockFlags & 0xff2)) GTA_PORT_TODO("rw: tangents (0x789610)");
@@ -645,7 +627,7 @@ static void DefaultLighting(void* object) {
     uint32_t flags = atomic->geometry->flags;
     rw::World* world = (rw::World*)gRwEngineInstance->curWorld;
     if (!(flags & rw::Geometry::LIGHT) || !world) {
-        Func_78adf0_5f(0, 1);
+        _rwD3D9LightsEnable(0, 1);
         return;
     }
     gAmbient_959d58[0] = gAmbient_959d58[1] = gAmbient_959d58[2] = 0.0f;
@@ -656,7 +638,7 @@ static void DefaultLighting(void* object) {
         if (!(l->getFlags() & rw::Light::LIGHTATOMICS)) continue;
         if (l->getType() == rw::Light::DIRECTIONAL) {
             if (!(flags & rw::Geometry::NORMALS)) continue;
-            Func_78aa50_5f((RpLight*)l);
+            _rwD3D9LightDirectionalEnable((RpLight*)l);
         } else {
             gAmbient_959d58[0] += l->color.red;
             gAmbient_959d58[1] += l->color.green;
@@ -664,7 +646,7 @@ static void DefaultLighting(void* object) {
         }
         anyLight = 1;
     }
-    SetRenderState(D3DRS_AMBIENT, anyLight ? 0xffffffff : 0);
+    RwD3D9SetRenderState(D3DRS_AMBIENT, anyLight ? 0xffffffff : 0);
     if (flags & rw::Geometry::NORMALS) {
         rw::Sphere* s = atomic->getWorldBoundingSphere();
         FORLIST(lnk, world->localLights) {
@@ -676,7 +658,7 @@ static void DefaultLighting(void* object) {
             if (r * r > dx * dx + dy * dy + dz * dz) anyLight |= SetLocalLight(l);
         }
     }
-    Func_78adf0_5f(anyLight, 1);
+    _rwD3D9LightsEnable(anyLight, 1);
 }
 
 // 0x78b580: D3D clipping off for an atomic whose bounding sphere is inside the camera's frustum (0x82f580); a
@@ -688,7 +670,7 @@ void Func_78b580(void* object, unsigned char type) {
         inside = cam && cam->frustumTestSphere(A(object)->getWorldBoundingSphere()) == rw::Camera::SPHEREINSIDE;
     else
         GTA_PORT_TODO("rw: a world sector's frustum test (0x82f5e0)");
-    SetRenderState(D3DRS_CLIPPING, !inside);
+    RwD3D9SetRenderState(D3DRS_CLIPPING, !inside);
 }
 
 // 0x4d40b0 on a librw raster: does the texture's raster have alpha?
@@ -704,59 +686,59 @@ static int TextureHasAlpha(RwTexture* tex) {
 }
 
 static void Draw(RxD3D9ResEntryHeader* h, RxD3D9InstanceData* inst) {
-    Func_82e800((int)(intptr_t)inst->field_10);
+    _rwD3D9SetVertexShader(inst->vertexShader);
     if (h->indexBuffer)
-        Func_82eb70(h->primType, inst->field_14, 0, inst->field_18, inst->field_1c, inst->field_20);
+        _rwD3D9DrawIndexedPrimitive(h->primType, inst->field_14, 0, inst->field_18, inst->field_1c, inst->field_20);
     else
-        Func_82ebb0(h->primType, inst->field_14, inst->field_20);
+        _rwD3D9DrawPrimitive(h->primType, inst->field_14, inst->field_20);
 }
 
 // 0x78b5e0: RW's default render callback. Unlit geometry without prelight draws black (texture alpha only);
 // otherwise per mesh the material (lit) or its colour as texture factor (modulated), the texture, and the
 // texture stages for that combination.
 static void DefaultRender(RwResEntry* entry, void* object, unsigned char type, unsigned flags) {
-    Func_82e840(0);
+    _rwD3D9SetPixelShader(nullptr);
     Func_78b580(object, type);
     RxD3D9ResEntryHeader* h = &entry->header;
-    if (h->indexBuffer) Func_82ea10(h->indexBuffer);
-    Func_82e8e0(h->vertexStream, h->useOffsets);
-    Func_82e7c0(h->vertexDeclaration);
+    if (h->indexBuffer) _rwD3D9SetIndices(h->indexBuffer);
+    _rwD3D9SetStreams(h->vertexStream, h->useOffsets);
+    _rwD3D9SetVertexDeclaration(h->vertexDeclaration);
     int lighting;
-    GetRenderState_830b70(D3DRS_LIGHTING, &lighting);
+    RwD3D9GetRenderState(D3DRS_LIGHTING, &lighting);
     if (!lighting && !(flags & rw::Geometry::PRELIT)) {
         int dither, shade;
-        GetRenderState_830b70(D3DRS_DITHERENABLE, &dither);
-        GetRenderState_830b70(D3DRS_SHADEMODE, &shade);
+        RwD3D9GetRenderState(D3DRS_DITHERENABLE, &dither);
+        RwD3D9GetRenderState(D3DRS_SHADEMODE, &shade);
         SetAlpha(0);
-        SetRenderState(D3DRS_TEXTUREFACTOR, 0xff000000);
-        SetRenderState(D3DRS_DITHERENABLE, 0);
-        SetRenderState(D3DRS_SHADEMODE, D3DSHADE_FLAT);
-        Func_830b90(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-        Func_830b90(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-        Func_830b90(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
-        Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
-        Func_830b90(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-        Func_830b90(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
-        Func_8326c0(nullptr, 0);
+        RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR, 0xff000000);
+        RwD3D9SetRenderState(D3DRS_DITHERENABLE, 0);
+        RwD3D9SetRenderState(D3DRS_SHADEMODE, D3DSHADE_FLAT);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+        RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
+        RwD3D9SetTexture(nullptr, 0);
         int textureAlpha = 0;
         for (int i = 0; i < h->numMeshes; i++) {
             RxD3D9InstanceData* inst = &h->instData[i];
             RwTexture* tex = inst->material->texture;
             if ((flags & 0x84) && tex && TextureHasAlpha(tex)) {
-                Func_8326c0(tex, 0);
+                RwD3D9SetTexture(tex, 0);
                 if (!textureAlpha) {
-                    Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
                     textureAlpha = 1;
                 }
             } else if (textureAlpha) {
                 textureAlpha = 0;
-                Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
-                Func_8326c0(nullptr, 0);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                RwD3D9SetTexture(nullptr, 0);
             }
             Draw(h, inst);
         }
-        SetRenderState(D3DRS_DITHERENABLE, dither);
-        SetRenderState(D3DRS_SHADEMODE, shade);
+        RwD3D9SetRenderState(D3DRS_DITHERENABLE, dither);
+        RwD3D9SetRenderState(D3DRS_SHADEMODE, shade);
         return;
     }
     int alpha = Func_8329e0();
@@ -771,59 +753,59 @@ static void DefaultRender(RwResEntry* entry, void* object, unsigned char type, u
             SetAlpha(alpha = 1);
         }
         if (lighting) {
-            Func_830d20(mat->surfaceProps, &mat->color, flags);
+            RwD3D9SetSurfaceProperties(&mat->surfaceProps, &mat->color, flags);
         } else if ((flags & rw::Geometry::MODULATE) && *(uint32_t*)&mat->color != 0xffffffff) {
             RwRGBA c = mat->color;
-            SetRenderState(D3DRS_TEXTUREFACTOR, D3DCOLOR_ARGB(c.alpha, c.red, c.green, c.blue));
+            RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR, D3DCOLOR_ARGB(c.alpha, c.red, c.green, c.blue));
             now = 2;
         }
         if (mat->texture && (flags & 0x84)) {
-            Func_8326c0(mat->texture, 0);
+            RwD3D9SetTexture(mat->texture, 0);
             now |= 1;
         } else {
-            Func_8326c0(nullptr, 0);
+            RwD3D9SetTexture(nullptr, 0);
         }
         if (now != last) {
             if (now & 1) {
                 if (!(last & 1)) {
-                    Func_830b90(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-                    Func_830b90(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-                    Func_830b90(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-                    Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-                    Func_830b90(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-                    Func_830b90(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+                    RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
                 }
             } else if (now & 2) {
-                Func_830b90(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-                Func_830b90(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
-                Func_830b90(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
-                Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-                Func_830b90(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
-                Func_830b90(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
             } else {
-                Func_830b90(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-                Func_830b90(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-                Func_830b90(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
-                Func_830b90(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+                RwD3D9SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+                RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
             }
             if (now == 3) {  // texture, then the texture factor in stage 1
-                Func_830b90(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
-                Func_830b90(1, D3DTSS_COLORARG1, D3DTA_CURRENT);
-                Func_830b90(1, D3DTSS_COLORARG2, D3DTA_TFACTOR);
-                Func_830b90(1, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-                Func_830b90(1, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
-                Func_830b90(1, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
+                RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_CURRENT);
+                RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_TFACTOR);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
             } else if (last == 3) {
-                Func_830b90(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-                Func_830b90(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+                RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+                RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
             }
             last = now;
         }
         Draw(h, inst);
     }
     if (last == 3) {
-        Func_830b90(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-        Func_830b90(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+        RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+        RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
     }
 }
 
@@ -869,7 +851,7 @@ static int AllInOne(PortNodeData* node, rw::Atomic* atomic) {
     rw::Matrix* ltm = atomic->getFrame()->getLTM();
     Func_82ed70(ltm);
     int lighting, normalize = 0;
-    GetRenderState_830b70(D3DRS_LIGHTING, &lighting);
+    RwD3D9GetRenderState(D3DRS_LIGHTING, &lighting);
     if (lighting && !(ltm->flags & 0x20001)) {  // neither rwMATRIXTYPENORMAL nor identity
         const rw::V3d* rows[3] = {&ltm->right, &ltm->up, &ltm->at};
         for (const rw::V3d* v : rows) {
@@ -877,7 +859,7 @@ static int AllInOne(PortNodeData* node, rw::Atomic* atomic) {
             if (l2 > 1.1f || l2 < 0.9f) normalize = 1;
         }
     }
-    SetRenderState(D3DRS_NORMALIZENORMALS, normalize);
+    RwD3D9SetRenderState(D3DRS_NORMALIZENORMALS, normalize);
     if (node->render) node->render(entry, atomic, 1, flags);
     return 1;
 }
@@ -889,7 +871,7 @@ static void PipelineNothing(rw::ObjPipeline*, rw::Atomic*) {}
 
 // ---- pipelines (RW's RxPipeline API, as far as the game uses it: one all-in-one node) ----
 // 0x83a000 RxPipelineCreate
-void* Func_83a000() {
+RxPipeline* RxPipelineCreate() {
     PortPipeline* p = new PortPipeline();
     p->init(rw::platform);
     p->impl.instance = PipelineNothing;
@@ -898,11 +880,11 @@ void* Func_83a000() {
     return (RxPipeline*)p;
 }
 // 0x83a070 RxPipelineDestroy
-void Func_83a070(void* pipe) { delete (PortPipeline*)(RxPipeline*)pipe; }
+void _rxPipelineDestroy(RxPipeline* pipe) { delete (PortPipeline*)(RxPipeline*)pipe; }
 // 0x83b1e0 RxPipelineLock: the locked pipeline is the pipeline
-void* Func_83b1e0(void* pipe) { return pipe; }
+RxLockedPipe* RxPipelineLock(RxPipeline* pipe) { return pipe; }
 // 0x83b430 RxLockedPipeAddFragment(locked, firstIndex, definition, end): the node, with its defaults (0x78c080)
-void* Func_83b430(void* locked, int, void* definition, int) {
+RxLockedPipe* RxLockedPipeAddFragment(RxLockedPipe* locked, RwUInt32* firstIndex, RxNodeDefinition* definition, ...) {
     if (!locked) return nullptr;
     if (definition != &gAllInOneDefinition) GTA_PORT_TODO("rw: a pipeline node other than the D3D9 atomic all-in-one");
     PortPipeline* p = (PortPipeline*)(RxPipeline*)locked;
@@ -911,12 +893,12 @@ void* Func_83b430(void* locked, int, void* definition, int) {
     return locked;
 }
 // 0x83a790 RxLockedPipeUnlock
-void* Func_83a790(void* locked) { return locked; }
+RxPipeline* RxLockedPipeUnlock(RxLockedPipe* locked) { return locked; }
 // 0x83b380 RxPipelineFindNodeByName(pipe, name, start, index)
-void* Func_83b380(void* pipe, void* name, int, int) {
+RxPipelineNode* RxPipelineFindNodeByName(RxPipeline* pipe, const RwChar* name, RxPipelineNode* start, RwInt32* nodeIndex) {
     PortPipeline* p = (PortPipeline*)(RxPipeline*)pipe;
     if (!p || !p->hasNode || strcmp((const char*)name, gAllInOneDefinition.name) != 0) return nullptr;
-    return &p->node;
+    return (RxPipelineNode*)&p->node;
 }
 
 // ---- start-up: the plugins above (rwapi.cpp RegisterPortPlugins), and the light state RW sets when the
@@ -931,7 +913,7 @@ void PortPipelineDeviceOpen() {
     gNextLightIndex = 0;
     gLightsNow.clear();
     gLightsBefore.clear();
-    gMaxLights = Func_82f570()->MaxActiveLights;
+    gMaxLights = Caps()->MaxActiveLights;
     gAmbient_959d58[0] = gAmbient_959d58[1] = gAmbient_959d58[2] = 0.0f;
     g_959d64_5f = 1.0f;
 }

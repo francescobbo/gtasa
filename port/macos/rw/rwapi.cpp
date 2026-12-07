@@ -37,11 +37,7 @@
 #endif
 
 // RW SDK structs rw_api.h only forward-declares (rwplcore.h, rpworld.h)
-struct RwSphere {
-    RwV3d center;
-    RwReal radius;
-};
-RWP_SAME_LAYOUT(RwSphere, rw::Sphere);
+RWP_SAME_LAYOUT(RwSphere, rw::Sphere);  // rw_api.h
 struct RwStreamCustom {  // rwplcore.h
     RwBool (*sfnclose)(void* data);
     RwUInt32 (*sfnread)(void* data, void* buffer, RwUInt32 length);
@@ -188,13 +184,12 @@ struct RwFreeList {  // the port's: every entry is its own allocation
     RwInt32 entrySize;
     RwInt32 alignment;
 };
-static void* FreeListAlloc(void* list, RwUInt32) {
-    RwFreeList* fl = (RwFreeList*)list;
+static void* FreeListAlloc(RwFreeList* fl, RwUInt32) {
     void* p = nullptr;
     if (posix_memalign(&p, fl->alignment < (RwInt32)sizeof(void*) ? sizeof(void*) : fl->alignment, fl->entrySize)) return nullptr;
     return p;
 }
-static void* FreeListFree(void* list, void* data) {
+static RwFreeList* FreeListFree(RwFreeList* list, void* data) {
     free(data);
     return list;
 }
@@ -278,9 +273,6 @@ RwBool RpUVAnimPluginAttach() { rw::registerUVAnimPlugin(); return 1; }
 static SDL_Window** gPortWindowSlot;  // where librw puts the window it makes at RwEngineStart
 #endif
 extern IDirect3DDevice9* gDevice;     // 0xd23768: RW's D3D9 device (README.md, "Rendering": the port's on GL)
-struct RwEngineOpenParams {
-    void* displayID;  // the window (HWND)
-};
 RwBool RwEngineOpen(RwEngineOpenParams* params) {
 #ifdef RW_GL3
     // librw makes the SDL window and its GL context at RwEngineStart, into the game's window (platform/window.cpp)
@@ -569,7 +561,7 @@ RwFrame* RwFrameOrthoNormalize(RwFrame* f) {
     F(f)->updateObjects();
     return f;
 }
-void RwObjectSetFrame(void* object, RwFrame* f) { ((rw::ObjectWithFrame*)object)->setFrame(F(f)); }
+void _rwObjectHasFrameSetFrame(void* object, RwFrame* f) { ((rw::ObjectWithFrame*)object)->setFrame(F(f)); }
 
 // ---- cameras ----
 static rw::Camera* C(RwCamera* c) { return (rw::Camera*)c; }

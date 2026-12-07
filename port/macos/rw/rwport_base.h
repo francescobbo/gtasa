@@ -37,6 +37,12 @@ struct RwRGBAReal {
     void _put_##name(const _t_##name& v) { *(_t_##name*)(&(expr)) = v; }                 \
     __declspec(property(get = _get_##name, put = _put_##name)) _t_##name& name
 
+// A property of game type `T` over a librw field of another width or signedness, converted on each access.
+#define RWP_VALUE(T, name, expr)                                                         \
+    T _get_##name() const { return (T)(expr); }                                          \
+    void _put_##name(T v) { (expr) = v; }                                                \
+    __declspec(property(get = _get_##name, put = _put_##name)) T name
+
 // Same for an array field (T is the element type, N the count).
 // (a reference to the array: a property declared with an array type would be an indexed property)
 #define RWP_ARRAY(T, N, name, expr)                                                      \
