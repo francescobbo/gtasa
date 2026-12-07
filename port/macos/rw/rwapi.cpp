@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <array>
+#include <utility>
 
 #include "rw_api.h"
 #include "RpAtomic.h"
@@ -733,6 +735,102 @@ RpGeometry* RpGeometryTriangleSetMaterial(RpGeometry* g, RpTriangle* t, RpMateri
     ((rw::Triangle*)t)->matId = (uint16_t)idx;
     return g;
 }
+RpMaterial* RpGeometryTriangleGetMaterial(const RpGeometry* g, const RpTriangle* t) {
+    const rw::MaterialList& ml = ((const rw::Geometry*)g)->matList;
+    uint16_t idx = ((const rw::Triangle*)t)->matId;
+    return idx < ml.numMaterials ? (RpMaterial*)ml.materials[idx] : nullptr;
+}
+
+// ---- plugins (rwplcore.h): the game's plugins on librw's plugin lists. The object callbacks have librw's
+// shape. The stream callbacks take an RwStream (port_RwStream.h): librw calls a thunk with its rw::Stream, and
+// the thunk wraps it. librw passes no context, so each registration takes one thunk of a fixed pool. ----
+namespace {
+struct StreamCallbacks {
+    RwPluginDataChunkReadCallBack read;
+    RwPluginDataChunkWriteCallBack write;
+    RwPluginDataChunkGetSizeCallBack getSize;
+};
+const int kMaxStreamPlugins = 32;
+StreamCallbacks gStreamPlugins[kMaxStreamPlugins];
+int gNumStreamPlugins;
+RwStream WrapStream(rw::Stream* s) {
+    RwStream w = {};
+    w.type = rwSTREAMCUSTOM;  // RwStreamRead & co. only use impl
+    w.impl = s;
+    return w;
+}
+template <int N> rw::Stream* ReadThunk(rw::Stream* s, int32_t len, void* object, int32_t offset, int32_t size) {
+    RwStream w = WrapStream(s);
+    return gStreamPlugins[N].read(&w, len, object, offset, size) ? s : nullptr;
+}
+template <int N> rw::Stream* WriteThunk(rw::Stream* s, int32_t len, void* object, int32_t offset, int32_t size) {
+    RwStream w = WrapStream(s);
+    return gStreamPlugins[N].write(&w, len, object, offset, size) ? s : nullptr;
+}
+template <int N> int32_t GetSizeThunk(void* object, int32_t offset, int32_t size) {
+    return gStreamPlugins[N].getSize(object, offset, size);
+}
+struct Thunks {
+    rw::StreamRead read;
+    rw::StreamWrite write;
+    rw::StreamGetSize getSize;
+};
+template <int... N> constexpr std::array<Thunks, sizeof...(N)> MakeThunks(std::integer_sequence<int, N...>) {
+    return {{{ReadThunk<N>, WriteThunk<N>, GetSizeThunk<N>}...}};
+}
+constexpr std::array<Thunks, kMaxStreamPlugins> kThunks = MakeThunks(std::make_integer_sequence<int, kMaxStreamPlugins>());
+template <class T>
+RwInt32 RegisterStream(RwUInt32 id, RwPluginDataChunkReadCallBack read, RwPluginDataChunkWriteCallBack write,
+                       RwPluginDataChunkGetSizeCallBack getSize) {
+    if (gNumStreamPlugins == kMaxStreamPlugins) {
+        GTA_PORT_TODO("rw: more than 32 stream plugins (rwapi.cpp kMaxStreamPlugins)");
+        return -1;
+    }
+    int n = gNumStreamPlugins++;
+    gStreamPlugins[n] = {read, write, getSize};
+    const Thunks& t = kThunks[n];
+    return T::registerPluginStream(id, read ? t.read : nullptr, write ? t.write : nullptr, getSize ? t.getSize : nullptr);
+}
+template <class T>
+RwInt32 RegisterObject(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor ctor, RwPluginObjectDestructor dtor,
+                       RwPluginObjectCopy copy) {
+    return T::registerPlugin(size, id, (rw::Constructor)ctor, (rw::Destructor)dtor, (rw::CopyConstructor)copy);
+}
+}  // namespace
+RwInt32 RpAtomicRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor c, RwPluginObjectDestructor d, RwPluginObjectCopy cp) {
+    return RegisterObject<rw::Atomic>(size, id, c, d, cp);
+}
+RwInt32 RpClumpRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor c, RwPluginObjectDestructor d, RwPluginObjectCopy cp) {
+    return RegisterObject<rw::Clump>(size, id, c, d, cp);
+}
+RwInt32 RpGeometryRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor c, RwPluginObjectDestructor d, RwPluginObjectCopy cp) {
+    return RegisterObject<rw::Geometry>(size, id, c, d, cp);
+}
+RwInt32 RpMaterialRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor c, RwPluginObjectDestructor d, RwPluginObjectCopy cp) {
+    return RegisterObject<rw::Material>(size, id, c, d, cp);
+}
+RwInt32 RwFrameRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor c, RwPluginObjectDestructor d, RwPluginObjectCopy cp) {
+    return RegisterObject<rw::Frame>(size, id, c, d, cp);
+}
+RwInt32 RwTexDictionaryRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor c, RwPluginObjectDestructor d, RwPluginObjectCopy cp) {
+    return RegisterObject<rw::TexDictionary>(size, id, c, d, cp);
+}
+RwInt32 RpAtomicRegisterPluginStream(RwUInt32 id, RwPluginDataChunkReadCallBack r, RwPluginDataChunkWriteCallBack w, RwPluginDataChunkGetSizeCallBack g) {
+    return RegisterStream<rw::Atomic>(id, r, w, g);
+}
+RwInt32 RpClumpRegisterPluginStream(RwUInt32 id, RwPluginDataChunkReadCallBack r, RwPluginDataChunkWriteCallBack w, RwPluginDataChunkGetSizeCallBack g) {
+    return RegisterStream<rw::Clump>(id, r, w, g);
+}
+RwInt32 RpGeometryRegisterPluginStream(RwUInt32 id, RwPluginDataChunkReadCallBack r, RwPluginDataChunkWriteCallBack w, RwPluginDataChunkGetSizeCallBack g) {
+    return RegisterStream<rw::Geometry>(id, r, w, g);
+}
+RwInt32 RpMaterialRegisterPluginStream(RwUInt32 id, RwPluginDataChunkReadCallBack r, RwPluginDataChunkWriteCallBack w, RwPluginDataChunkGetSizeCallBack g) {
+    return RegisterStream<rw::Material>(id, r, w, g);
+}
+RwInt32 RwFrameRegisterPluginStream(RwUInt32 id, RwPluginDataChunkReadCallBack r, RwPluginDataChunkWriteCallBack w, RwPluginDataChunkGetSizeCallBack g) {
+    return RegisterStream<rw::Frame>(id, r, w, g);
+}
+
 const RpMorphTarget* RpMorphTargetCalcBoundingSphere(const RpMorphTarget* mt, RwSphere* sphere) {
     rw::Sphere s = ((const rw::MorphTarget*)mt)->calculateBoundingSphere();
     memcpy(sphere, &s, sizeof(s));
