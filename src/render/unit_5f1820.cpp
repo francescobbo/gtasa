@@ -2031,7 +2031,9 @@ static __forceinline void MoveRec_5f7(T*& from, T*& to, T* r) {
 }
 
 // the plant colours from the time cycle's ambient colour (x 2.5 x 255 + 64, at most 255)
-unsigned char gPlantColour_c90990[3]; // 0xc90990
+// 0x89b910 target: ??__EgPlantColour@@YAXXZ
+// 0x89dab0 target: ??__FgPlantColour@@YAXXZ
+CRGBAGlobal gPlantColour(255, 255, 255, 255); // 0xc90990
 float Func_578d80();                         // 0x578d80
 float Func_578da0();                         // 0x578da0
 float Func_578dc0();                         // 0x578dc0
@@ -2053,9 +2055,9 @@ void Func_5f6fd0() {
         g = 0xff;
     if (b > 0xff)
         b = 0xff;
-    gPlantColour_c90990[0] = (unsigned char)r;
-    gPlantColour_c90990[1] = (unsigned char)g;
-    gPlantColour_c90990[2] = (unsigned char)b;
+    gPlantColour.r = (unsigned char)r;
+    gPlantColour.g = (unsigned char)g;
+    gPlantColour.b = (unsigned char)b;
 }
 
 extern float gWind;                 // 0xd0d040
@@ -2977,10 +2979,6 @@ CPlantColEntEntry::CPlantColEntEntry() {}
 // 0x89b970 target: ??__Eg_c95d98@@YAXXZ
 // 0x89dae0 target: ??__Fg_c95d98@@YAXXZ
 CPlantColEntEntry g_c95d98[40]; // 0xc95d98
-
-// 0x89b910 target: ??__Eg_c90990@@YAXXZ
-// 0x89dab0 target: ??__Fg_c90990@@YAXXZ
-CRGBAGlobal g_c90990(255, 255, 255, 255); // 0xc90990
 
 // 0x5f6f80
 CPlantLocTri::~CPlantLocTri() {}

@@ -42,6 +42,7 @@
 #include "TaskAllocator.h"
 #include "PedAttractor.h"
 #include "PoolClasses.h"
+#include "StreamingInfo_407.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
@@ -270,11 +271,10 @@ void CPlayerInfo::StreamParachuteWeapon(int a) {
     }
 }
 
-char g_95e5ac_561; // 0x95e5ac
 // with the +0x18c field set and 0x95e5ac == 1: weapon 0x2e (1 round) for the ped, also stored at ped +0x70c
 // 0x5619e0
 void CPlayerInfo::GivePlayerParachute() {
-    if ((unsigned)m_nRequireParachuteTimer > 0 && g_95e5ac_561 == 1) {
+    if ((unsigned)m_nRequireParachuteTimer > 0 && gStreamingInfo[371].loadState == 1) {
         CPed* ped = (CPed*)m_ped;
         ped->GiveWeapon(0x2e, 1, 1);
         ((CPed*)m_ped)->m_nSavedWeapon = 0x2e;

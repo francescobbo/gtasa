@@ -181,9 +181,7 @@ void CGameTimeStamp::Func_636c10(unsigned char* a0, unsigned char* a1, unsigned 
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
 extern char g_ca3c74;                           // 0xca3c74
 extern char g_ca3c75;                           // 0xca3c75
-unsigned char g_c1021f; // 0xc1021f
 extern unsigned char gPlayerIndex;                  // 0xc100bc: current player index
-char g_c10214[4]; // 0xc10214
 extern char g_9e2631;                           // 0x9e2631
 void LoadCollisionAroundCamera();                             // 0x410790
 void LoadSceneCollision(CVector* pos);                   // 0x40ff50
@@ -228,8 +226,8 @@ void Func_636d30() {
     Func_56d0b0();
     CPickups::RemovePickupObjects();
     int v;
-    if (g_c1021f < 200) {
-        v = g_c1021f;
+    if (gPlayerInfos[0].m_nMaxHealth < 200) {
+        v = gPlayerInfos[0].m_nMaxHealth;
     } else {
         v = 200;
     }

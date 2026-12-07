@@ -49,6 +49,7 @@
 #include "InterestingEvents.h"
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
+#include "WeaponEffectRecord.h"
 #include "DataGlobals.h"
 #include "Pools.h"
 #include "World.h"
@@ -59,6 +60,8 @@
 #include "ProjectileInfo.h"
 #include "FireMgr.h"
 #include "rw_api.h"
+#include "Shadows.h"
+#include "events/EventGlobalGroup.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 CBulletInfo gBulletInfos_d14260[8]; // 0xd14260
 CExplosion g_d143d8[16]; // 0xd143d8
@@ -175,8 +178,6 @@ char g_c100b8; // 0xc100b8
 // into movzx, so the original's World unit saw it extern. Owner by .bss position (g_c100b8 before it), not proven.
 unsigned short gScanCode; // 0xc100c0
 extern char g_c100b9;              // 0xc100b9
-bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* cp, CEntity** hit, bool bld, bool veh, bool peds,
-                        bool obj, bool dummies, bool seeThrough, bool camIgnore, bool shootThrough);             // 0x584a90
 void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapon, CVector* from, CVector* to); // 0x7727f0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir);                 // 0x76d6f0
 void ReportCrime(int type, CEntity* victim, CEntity* by);                                                        // 0x541920
@@ -418,9 +419,6 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,
                                  float f); // 0x5847d0
-void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
-                               short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
-                               unsigned life, float scale); // 0x746680
 void IncrementStat_572cd0(unsigned short stat, float v);       // 0x572cd0
 int CGameLogic_IsCoopGameGoingOn();                         // 0x444000 gta-reversed CGameLogic::IsCoopGameGoingOn
 extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
@@ -850,8 +848,6 @@ float RandomFloat(float lo, float hi);                                      // 0
 char StartFireAt(CVector pos, int gen, int a, char script, float strength); // 0x54a170
 void AddLight(char type, CVector pos, CVector dir, float range, float r, float g, float b, char fog, char shadows,
               void* entity); // 0x73f180
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, void** hit, bool b, bool v, bool p, bool o,
-                         bool d, bool a9, int* a10); // 0x5807f0
 extern CFxManager gFxManager;                   // 0xb12650
 // the explosions: delayed ones start (0x5847d0) when due; running ones grow, light up, set fires,
 // molotovs (type 7) chain, type 1 has its special effects; the fuel jets of types 4-7 for 200 ms
@@ -904,7 +900,7 @@ void UpdateExplosions_76a6d0() {
                     p.y = y;
                     p.z = (float)(z + 5.0);
                     CColPoint cp;
-                    void* hit;
+                    CEntity* hit;
                     if (ProcessVerticalLine(&p, -1000.0f, &cp, &hit, 1, 0, 0, 0, 1, 0, 0))
                         e->groundZ = cp.point.z;
                     else
@@ -1008,7 +1004,6 @@ void RemoveProjectile_76ba80(CProjectileInfo* r, CPhysical* obj) {
 
 void Func_57eaf0(float x, float y, float z, float radius, CEntity* by); // 0x57eaf0
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                             // 0x5b3220
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 float EvaluateTargetForHeatSeekingMissile_76b(CEntity* e, CVector* pos, CVector* dir, float a, char b, CEntity* c);
 float gHeatSeekDamp_94d988 = 0.95f; // 0x94d988
 // the projectiles: smoke trails, satchel / grenade settling, remote detonation, rocket thrust and line
@@ -1488,7 +1483,6 @@ void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirA
 
 int gMoonSize = 3; // 0x94c71c (a 0..7 counter)
 void Func_517000(CCamera* a, float b);            // 0x517000
-CEventGroup* GetEventGlobalGroup();               // 0x4b31c0
 
 // 0x76edb0
 // draft: the SEH frame and the destructor order of the two local objects are not modelled
@@ -1545,8 +1539,6 @@ bool CWeapon::Func_76edb0(CPed* ped, int a2, int a3) { // a2, a3: unused (ret 0x
 // draft callees of 0x76f190 / 0x76f6f0 / 0x76fb50 (not yet typed)
 void IncrementStat_572cd0(unsigned short stat, float v);                           // 0x572cd0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-bool Func_584a90_76f190(CVector* s, CVector* e, CColPoint* cp, int* hit, bool a, bool b, bool c, bool d, bool e2,
-                        bool f, bool g, bool h);     // 0x584a90
 extern int gScreenH;                          // 0xca3db4
 extern CVector gCamFront_bfcdcc;                     // 0xbfcdcc (camera front vector, x y z)
 
@@ -1564,9 +1556,9 @@ static CVector CamOffset_76f190() {
 }
 // does the line of sight from `from` to `to` reach nothing but `self`
 static bool ClearOrSelf_76f190(CVector& from, CVector& to, CEntity* self) {
-    int hit = 0;
-    bool ok = Func_584a90_76f190(&from, &to, 0, &hit, true, true, true, true, true, true, false, false);
-    return !ok || hit == (intptr_t)self;
+    CEntity* hit = 0;
+    bool ok = ProcessLineOfSight(&from, &to, 0, &hit, true, true, true, true, true, true, false, false);
+    return !ok || hit == self;
 }
 
 // 0x76f190
@@ -2050,24 +2042,20 @@ bool GetProjectilePos_48df(unsigned char i, CVector* out) {
     return false;
 }
 
-// weapon aim offset records: 0x18 bytes each, indexed by field_6c (0xd162e8 area)
-unsigned short g_d162f8[1]; // 0xd162f8
-unsigned short g_d162fa[1]; // 0xd162fa
-unsigned short g_d162fc[1]; // 0xd162fc
-unsigned short g_d162fe[241]; // 0xd162fe
+// weapon aim offset records (gWeaponEffects_d162e8, WeaponEffectRecord.h), indexed by m_nAimOffsetIndex
 
 // 0x76d590
 unsigned short CWeaponInfo::Func_76d590(unsigned char a) {
     if (a != 0)
-        return g_d162fc[m_nAimOffsetIndex * 12];
-    return g_d162f8[m_nAimOffsetIndex * 12];
+        return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_14;
+    return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_10;
 }
 
 // 0x76d5c0
 unsigned short CWeaponInfo::Func_76d5c0(unsigned char a) {
     if (a != 0)
-        return g_d162fe[m_nAimOffsetIndex * 12];
-    return g_d162fa[m_nAimOffsetIndex * 12];
+        return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_16;
+    return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_12;
 }
 
 // the flag byte at +0x25 of a weapon info record (inside m_vecFireOffset), bit 4 set from the argument
@@ -2286,8 +2274,6 @@ bool CWeapon::HasWeaponAmmoToBeUsed() {
 // 0x76de00 (a wrapper around ProcessLineOfSight; the owner is unknown)
 void Func_72b260(const CVector& start, const CVector& end);
 void Func_746ca0(CVector* a, CVector* b);
-bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
-                        bool d, bool a9, bool a10, bool a11); // 0x584a90
 // 0x76de00
 void Func_76de00(CVector* a, CVector* b, CColPoint* c, CEntity** d, int e, int f, int g, int h, int i, int j, int k, int l, int m) {
     Func_72b260(*a, *b);
@@ -2329,8 +2315,6 @@ bool CWeapon::Func_771290() {
 // ---- 0x770fe0 / 0x7715e0 (draft): callees and constants not yet resolved, names are placeholders.
 // 0x73f180 (args not checked; the original's constants are placeholders below)
 void Func_73f180_770(int, float, float, float, int, int, int, float, float, float, int, int, int, CVehicle*);
-void Func_584a90_770(CVector* s, CVector* e, CColPoint* hit, char** dist, bool a, bool b, bool c, bool d, bool e2,
-                     bool f, bool g, bool h);                                      // 0x584a90 (args not checked)
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
 extern int gScreenH;                                                          // 0xca3db4 (screen height)
@@ -2348,10 +2332,10 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
     CColPoint hit; // the 0x2c-byte col point 0x584a90 fills (a bare CVector here overran the frame)
     CVector d;
     CVector zero = {0.0f, 0.0f, 0.0f};
-    char* hitEnt = 0;
+    CEntity* hitEnt = 0;
     float tmp[3];
     Func_73f180_770(0, a->x, a->y, a->z, 0, 0, 0, 3.0f, 0.25f, 0.22f, 0, 0, 0, 0);
-    Func_584a90_770(a, b, &hit, &hitEnt, 1, 1, 1, 1, 1, 1, 0, 0);
+    ProcessLineOfSight(a, b, &hit, &hitEnt, 1, 1, 1, 1, 1, 1, 0, 0);
     float* target = hitEnt != 0 ? &hit.point.x : &b->x;
     AddBulletLine(a, (CVector*)target, 0.02f, 0x2ee, 0x96);
     if (hitEnt == 0) {
@@ -2363,7 +2347,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
             return;
         }
     } else {
-        unsigned char kind = ((CEntity*)hitEnt)->m_typeStatus & 7;
+        unsigned char kind = hitEnt->m_typeStatus & 7;
         if (kind == 3) {
             CPed* ent = (CPed*)hitEnt;
             if (ent->m_pedState != 0x36 && ent->m_pedState != 0x37) {
@@ -2372,7 +2356,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
                 d.y = a->y - pos[1];
                 d.z = 0.0f;
                 int quad = ent->GetDirectionQuadrant(&d.x);
-                CAnimBlendAssociation* clump = CAnimManager::AddAnimation(((CEntity*)hitEnt)->m_rwObject, 0, quad + 0x1c);
+                CAnimBlendAssociation* clump = CAnimManager::AddAnimation(hitEnt->m_rwObject, 0, quad + 0x1c);
                 clump->blendAmount = 0;
                 clump->blendDelta = 8.0f;
                 GenerateDamageEvent(ent, 0, 0x34, c, 0, quad);
@@ -2389,7 +2373,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
         float dot = DotProduct(dir, hit.normal);
         if (dot < 0.0f) {
             float ang = (float)((float)asin(-dot) * 180.0 / PI); // 0x8545b0 is _CIasin
-            AudioEngine.ReportBulletHit((CEntity*)hitEnt, hit.surfaceB, &hit.point, ang);
+            AudioEngine.ReportBulletHit(hitEnt, hit.surfaceB, &hit.point, ang);
         }
     }
 }
@@ -2567,7 +2551,6 @@ int CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* ai
 
 // ---- 0x772770-0x772d40: the ped's fire / aim timers, the heat-seeking target search and the weapon's
 // fire state. Member stubs live in local structs (CWeapon / CPed headers are not edited).
-unsigned char g_9e0ca0; // 0x9e0ca0
 float Func_56f8c0();               // 0x56f8c0
 // 0x772010
 // draft: the shot's origin and direction for this weapon (its type is at +0) fired by ped (left / right pick the hand
@@ -2847,7 +2830,7 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
         return true;
     if (ped->m_driver)
         ped->m_driver->m_weaponAudio.Func_4f1c70(0x91);
-    if (!g_9e0ca0) {
+    if (!gCheatActive[72]) {
         if (w->inClip > 0)
             w->inClip--;
         if (w->total < 25000 && w->total > 0 &&
@@ -2895,8 +2878,6 @@ unsigned char CWeapon::Func_774610(CVehicle* owner, CVector* pos, int target, in
 
 // Draft-level externs for 0x774e80 / 0x775590 (callees and data, names by address).
 extern unsigned char gActiveCam; // 0xbfc4a1 current camera index (CCamera::m_cams, stride 0x238)
-extern unsigned char g_9e0ca0; // 0x9e0ca0
-extern char g_c1021d[];        // 0xc1021d (400-byte stride by gPlayerIndex)
 extern double k_8a2220, k_8a2248, k_8a1d50, k_8a1bd0, k_8be4e8, k_8be4f0, k_8be4f4, k_8adcb0, k_8bc650;
 extern float k_8a1fc8, k_8a23c4, k_8a1e10, k_8a251c;                      // dword reads
 extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a1b28, k_8a2228; // qword reads

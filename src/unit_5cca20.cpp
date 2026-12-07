@@ -8,6 +8,7 @@
 #include "RpAtomic.h"
 #include "AnimBlendClumpData.h"
 #include "rw_api.h"
+#include "World.h"
 
 void Func_5f18a0(RpAtomic*);                                                    // 0x5f18a0
 void* GetAnimHierarchyFromClump(void* clump);                             // 0x761960
@@ -130,8 +131,6 @@ extern float gTc_c0d168[16];                                                    
 extern float gTc_c0d128[16];                                                           // 0xc0d128
 extern float gTc_c0d0e8[16];                                                           // 0xc0d0e8
 void Func_5fb660(RwObject* clump);                                                       // 0x5fb660
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 float Func_5b5f80(unsigned char packed, float scale);                               // 0x5b5f80
 // 0x5cce80
 void CCutsceneObject::PreRender() {

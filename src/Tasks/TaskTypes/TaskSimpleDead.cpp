@@ -15,16 +15,15 @@
 #include <math.h>
 #include "Timer.h"
 #include "DataGlobalsC.h"
+#include "Shadows.h"
+#include "events/EventGlobalGroup.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 int Func_675820(void* veh, CPed* ped);                                                         // 0x675820 the ped's door
-CEventGroup* GetEventGlobalGroup();                                                            // 0x4b31c0
 bool BloodOn();                                                                                // 0x54d750
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
-void AddParticle(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e,
-                     int f, int g, float h, int life, float i); // 0x746680
 
 // 0x6528a0
 CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {
@@ -158,7 +157,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
                     StoreStaticShadow((uintptr_t)this + 0x11, 1, gShadowTextures_cdb2f0[8], &pos, (float)(v * 0.0001500000071246177), 0.0f,
                                       0.0f, (float)(v * -0.0001500000071246177), 0xff, 0xc8, 0, 0, 4.0f, 1.0f, 40.0f, 0, 0.0f);
                 } else {
-                    AddParticle(1, gShadowTextures_cdb2f0[8], &pos, 0.75000012f, 0.0f, 0.0f, -0.75000012f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
+                    AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &pos, 0.75000012f, 0.0f, 0.0f, -0.75000012f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
                     field_c |= 4;
                 }
             }

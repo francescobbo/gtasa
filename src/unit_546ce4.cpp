@@ -269,9 +269,6 @@ unsigned CColData::CountShadowVertices() {
     return m + 1;
 }
 
-int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2,
-                    unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
-                    unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
 // 0x5475f0
 CBoxHolder* CBoxHolder::Func_5475f0() {
     this->CBoundingBox::CBoundingBox();

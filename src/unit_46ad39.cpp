@@ -65,6 +65,7 @@
 
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
+#include "Task.h"
 extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 CStuckCarCheck gStuckCars; // 0xb08408
 unsigned char g_9435be = 1; // 0x9435be
@@ -80,12 +81,12 @@ CRunningScript gScripts_b02da0[0x60]; // 0xb02da0 0x60 running scripts of 0xe0
 extern tUsedObject gUsedObjects[395]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int gMissionOffsets[200];          // 0xabbe48
 extern tScriptSphere gScriptSpheres[16];           // 0xb08bc0 (0x18 each)
-extern tScriptText gScriptText[0x66];     // 0xb08d40 (0x44 each, to 0xb0a6ca)
-extern tScriptRectangle gScrI[0x80];      // 0xb0a6c0 (0x3c each, to 0xb0c4de)
 tBuildingSwap gScrJ_abc3a0[25]; // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];             // 0xabc350 invisible entities
 extern char gHelpFlag;                          // 0xabb9fa
-int gScrMisc2_abf010[4]; // 0xabf010
+int gScrMisc_abf014; // 0xabf014 set to -1 with g_abf018 by 0x46dcc0 (0xabf010 is gUsedObjects[394].nModelIndex)
+int gScrMisc_abf01c; // 0xabf01c a script-space offset (unit_468550.cpp), saved by 0x5ef7b0
+extern unsigned g_abf018; // 0xabf018
 extern unsigned short gScriptTextIndex;    // 0xabc4d8 (declared the same in unit_734240.cpp)
 extern unsigned short gNumUsedObjects;            // 0xabc4dc
 extern unsigned short gScriptRectIndex;            // 0xabc4cc
@@ -572,7 +573,6 @@ static float* EntityPos_46e2(CEntity* e) { return e->m_matrix ? &e->m_matrix->po
 void WorldAdd(class CEntity* e);                                         // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
 static bool PedInVehicle_46e2(CPed* ped) { return (ped->m_nPedFlags & 0x100) && ped->m_pVehicle; }
-void* TaskNew(unsigned size);               // 0x639c00
 // a new ped of the script's type and model (the model resolved by 0x469fd0), as created by 0x9a / 0x129
 static CPed* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
     s->GetCorrectPedModelIndexForEmergencyServiceType(type, model);
@@ -1123,7 +1123,6 @@ int GetPedTypeBit(int a0);                                  // 0x6251d0
 void Func_6253b0(int a, int b, int c);                      // 0x6253b0
 void Func_6253e0(int a, int b);                             // 0x6253e0
 char gFadeInAfterMission; // 0xabb8f7
-char g_c101ac; // 0xc101ac
 extern char g_9e2631;                       // 0x9e2631
 extern float g_945cb0;                      // 0x945cb0
 extern float g_9141a4;                      // 0x9141a4
@@ -1171,7 +1170,6 @@ char gMiscAbbe3a; // 0xabbe3a
 char g_abbe21[6]; // 0xabbe21 six flags, cleared by the loop in InitScripts
 // 0xc967ac (+ group * 0x2d4): gPedGroups (PedGroup.h)
 short g_c10115_46d3; // 0xc10115
-char g_c10223_46d3; // 0xc10223
 int g_abbe44_46d3; // 0xabbe44
 char g_abbe36_46d3; // 0xabbe36
 extern char g_940296;                       // 0x940296
@@ -1180,7 +1178,6 @@ extern char g_cb92e8;                       // 0xcb92e8
 extern float g_9409e8;                      // 0x9409e8
 extern char gFlag;                          // 0xabbe28
 extern unsigned char gPlayerIndex;          // 0xc100bc
-extern CFxSystem* gScriptFx_abbaa4[32][2]; // 0xabbaa4 (8-byte records, the fx system first) 32 rows, see unit_4756df.cpp
 // 0xabb8f8: the sequence table is ScriptSequenceTaskArray (TheScriptsData.h)
 // 0x46d390
 void CMissionCleanup::Process() {
@@ -1189,7 +1186,7 @@ void CMissionCleanup::Process() {
         int v;
     } zero = {};
     if (gFadeInAfterMission) {
-        char s = g_c101ac;
+        char s = gPlayerInfos[0].m_nPlayerState;
         gFadeInAfterMission = zero.v;
         if (s != 2 && s != 1)
             gCamera.Fade(0.5f, 1);
@@ -1288,7 +1285,7 @@ void CMissionCleanup::Process() {
     CPad::GetPad(0)->Func_550470(0);
     for (int k = 0x118; k <= 0x11f; k++)
         (&CPad::GetPad(0)->m_bApplyBrakes)[k - 0x118] = 0; // +0x118..+0x11f: the eight bool flags
-    g_c10223_46d3 = 1;
+    gPlayerInfos[0].m_bCanDoDriveBy = 1;
     CTask* t = gPlayerInfos[0].m_ped->m_intelligence->GetTaskManager()->FindTaskByTypeInSlot(3, 0x640);
     if (t) {
         if (t->GetTaskType() == 0x640)
@@ -1364,8 +1361,8 @@ void CMissionCleanup::Process() {
             }
             case 4: // script fx: killed and freed
                 i = GetActualScriptThingIndex(en->handle, 1);
-                if (i >= 0 && gScriptFx_abbaa4[i][0]) {
-                    (gScriptFx_abbaa4[i][0])->Kill();
+                if (i >= 0 && gScriptFx[i].m_pFxSystem) {
+                    ((CFxSystem*)gScriptFx[i].m_pFxSystem)->Kill();
                     Func_498980(en->handle);
                 }
                 break;
@@ -1500,9 +1497,9 @@ void InitScripts() {
 loaded:
     g_abbe44_46d3 = -1;
     g_abbe36_46d3 = 1;
-    gScrMisc2_abf010[3] = 0; // 0xabf01c
-    gScrMisc2_abf010[2] = -1; // 0xabf018
-    gScrMisc2_abf010[1] = -1; // 0xabf014
+    gScrMisc_abf01c = 0;
+    g_abf018 = 0xffffffff;
+    gScrMisc_abf014 = -1;
     for (tUsedObject* e = gUsedObjects; e < gUsedObjects + 395; e++) {
         memset(e->szModelName, 0, sizeof e->szModelName);
         e->nModelIndex = 0;
@@ -1550,7 +1547,7 @@ loaded:
         e->m_nId = 0;
         e->m_vCoords.z = 0.0f;
     }
-    for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
+    for (tScriptText* e = IntroTextLines; e < IntroTextLines + 96; e++) {
         float w = (float)gScreenW;
         ResetIntroText_46d(e, w, w);
     }
@@ -1559,7 +1556,7 @@ loaded:
     g_abbe37 = 0;
     g_abc4d4 = 0;  // 0xabc4d4
     g_abc4d0 = 0; // 0xabc4d0
-    for (tScriptRectangle* e = gScrI; e < gScrI + 0x80; e++) {
+    for (tScriptRectangle* e = IntroRectangles; e < IntroRectangles + 0x80; e++) {
         e->cornerA[0] = 0.0f;
         e->cornerA[1] = 0.0f;
         e->cornerB[0] = 0.0f;
@@ -2076,11 +2073,11 @@ void ProcessScripts() {
         g_abbe29
     --;
     if (gMiscAbbe3a) {
-        for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
+        for (tScriptText* e = IntroTextLines; e < IntroTextLines + 96; e++) {
             ResetIntroText_46d(e, 182.0f, 640.0f);
         }
         gScriptTextIndex = 0; // 0xabc4d8
-        for (tScriptRectangle* e = gScrI; e < gScrI + 0x80; e++) {
+        for (tScriptRectangle* e = IntroRectangles; e < IntroRectangles + 0x80; e++) {
             e->m_nType = 0;
             e->m_bDrawBeforeFade = 0;
         }

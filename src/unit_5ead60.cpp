@@ -73,12 +73,12 @@
 #include "SpecialPlateHandler.h"
 #include "Pools.h"
 #include "Camera.h"
+#include "StatDisplayEntry.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern char g_abbe21[6]; // 0xabbe21
-extern int gScrMisc2_abf010[4]; // 0xabf010
+extern int gScrMisc_abf01c; // 0xabf01c
 C_PcSave gPcSave; // 0xca3da0
 unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
-unsigned short g_c2eff0; // 0xc2eff0
 extern unsigned char g_ca8971; // 0xca8971
 extern unsigned char gGeneratorsForced; // 0xca8970
 
@@ -1643,7 +1643,7 @@ extern int gIntStats_c0c228[0xdf];                        // 0xc0c228 (int stats
 int gStatsB[32]; // 0xc0c0b8 (0x80 bytes)
 extern int gRadioStats[14];                          // 0xc0c080 (0x38 bytes)
 extern int g_c0bef0[100];                         // 0xc0bef0 (400 bytes)
-char g_c0b42a[0x80][0x10]; // 0xc0b42a (byte 0 of each)
+extern CStatDisplayEntry gStatMessages_c0b428[0x80]; // 0xc0b428 (the shown byte of each is saved)
 
 // 0x5ef7b0
 bool Func_5ef7b0() {
@@ -1657,7 +1657,7 @@ bool Func_5ef7b0() {
     Func_5eccb0(gRadioStats, 0x38);
     Func_5eccb0(g_c0bef0, 400);
     for (int i = 0; i < 0x80; i++)
-        Func_5eccb0(g_c0b42a[i], 1);
+        Func_5eccb0(&gStatMessages_c0b428[i].shown, 1);
     return true;
 }
 
@@ -1670,7 +1670,7 @@ bool Func_5ef860() {
     Func_5ecd30(gRadioStats, 0x38);
     Func_5ecd30(g_c0bef0, 400);
     for (int i = 0; i < 0x80; i++)
-        Func_5ecd30(g_c0b42a[i], 1);
+        Func_5ecd30(&gStatMessages_c0b428[i].shown, 1);
     return true;
 }
 
@@ -2095,7 +2095,7 @@ void Func_5f0980() {
     Func_5eccb0(gScriptSpace + off, rest);
     for (int i = 0; i < 70; i++)
         Func_5eccb0(&gBrains.m_aScriptForBrains[i], 0x14);
-    Func_5eccb0(&gScrMisc2_abf010[3], 4);
+    Func_5eccb0(&gScrMisc_abf01c, 4);
     Func_5eccb0(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;
@@ -2190,7 +2190,7 @@ void Func_5f0d00() {
     Func_5ecd30(gScriptSpace + off, size);
     for (int i = 0; i < 70; i++)
         Func_5ecd30(&gBrains.m_aScriptForBrains[i], 0x14);
-    Func_5ecd30(&gScrMisc2_abf010[3], 4);
+    Func_5ecd30(&gScrMisc_abf01c, 4);
     Func_5ecd30(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;

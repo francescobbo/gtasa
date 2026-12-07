@@ -39,6 +39,8 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "Timer.h"
+#include "unit_43c620.h"
+#include "Task.h"
 CConversationForPed gConversations[14]; // 0x9e0ce0
 CTempConversationNode gTempConversationNodes[12]; // 0x9e0e68
 CConversationNode gConversationNodes[50]; // 0x9e1078
@@ -49,7 +51,6 @@ class CAudioEngine;
 extern CAudioEngine AudioEngine; // 0x93c998
 int g_9e0cd4; // 0x9e0cd4
 
-extern unsigned char gStreamingInfo_95c8a6[];                             // 0x95c8a6
 void RequestModel_408b00(int model, int flags);                           // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                    // 0x40fc00
 void SetModelIsDeletable_40a060(int model);                               // 0x40a060
@@ -76,7 +77,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
             return 0;
     }
 
-    unsigned char flags = gStreamingInfo_95c8a6[model * 0x14];
+    unsigned char flags = gStreamingInfo[model].flags;
     RequestModel_408b00(model, 2);
     LoadAllRequestedModels_40fc00(false);
     if (gStreamingInfo[model].loadState != 1)
@@ -383,7 +384,6 @@ float DotProduct(const CVector* a, const CVector* b);  // 0x410150
 float Func_56f540(unsigned short stat);                    // 0x56f540
 int RandomRange(int lo, int hi);                           // 0x407320
 bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
-void* TaskNew(unsigned size);                              // 0x639c00
 static CVector* PosOf_43d(CPed* e) {
     CPed* c = e;
     return c->m_matrix ? &c->m_matrix->pos : c->m_placement.GetPos();
@@ -393,7 +393,7 @@ static CVector* PosOf_43d(CPed* e) {
 static void AttackPlayer_43d(CPed* player) {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
     seq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
-    void* m = TaskNew(0x38);
+    void* m = CTask::operator new(0x38);
     CTaskComplexKillPedOnFoot* kill = (CTaskComplexKillPedOnFoot*)m;
     if (m)
         ::new (m) CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0);

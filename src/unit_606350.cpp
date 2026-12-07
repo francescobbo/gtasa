@@ -22,6 +22,7 @@
 #include "PedGroup.h"
 #include "MaskedByteArray.h"
 #include "VectorOutOfLineCalls.h"
+#include "World.h"
 ObjectPool<CPedAttractorSlot>* gPedAttractorPool; // 0xc018dc
 CPedAttractorManager* gPedAttractorManager; // 0xc96714
 
@@ -38,7 +39,6 @@ extern Vec3Vector g_c9672c; // 0xc9672c
 static inline std::vector<CPed*>& Vec_0c(CPedAttractor* a) { return *(std::vector<CPed*>*)&a->field_c; }
 static inline std::vector<CPed*>& Vec_1c(CPedAttractor* a) { return *(std::vector<CPed*>*)&a->field_1c; }
 static inline std::vector<CPedTaskPair>& Vec_2c(CPedAttractor* a) { return *(std::vector<CPedTaskPair>*)&a->field_2c; }
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 int Func_60edf0(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
 
 

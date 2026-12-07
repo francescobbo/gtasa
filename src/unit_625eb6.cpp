@@ -5,7 +5,7 @@ extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // 0x625f00
 bool Func_625f00() {
-    if (!gCheatActive[76] && !gNoJoinB && !gNoJoinC) {
+    if (!gCheatActive[76] && !gCheatActive[77] && !gCheatActive[78]) {
         return false;
     }
     return true;

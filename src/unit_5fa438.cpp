@@ -10,25 +10,6 @@
 #include "UnidentifiedObjects.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Weapon.h" // CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) // 0x7771e0
-extern int g_c960ec[10][4]; // 0xc960ec (the same array as unit_62d160's: three weapons per gang, 0x10 each; g_c960f0 / g_c960f4 are its [0][1] / [0][2])
-int g_c960fc; // 0xc960fc
-int g_c96100; // 0xc96100
-int g_c96104; // 0xc96104
-int g_c9610c; // 0xc9610c
-int g_c96110; // 0xc96110
-int g_c96114; // 0xc96114
-int g_c9612c; // 0xc9612c
-int g_c96130; // 0xc96130
-int g_c96134; // 0xc96134
-int g_c9613c; // 0xc9613c
-int g_c96140; // 0xc96140
-int g_c96144; // 0xc96144
-int g_c9614c; // 0xc9614c
-int g_c96150; // 0xc96150
-int g_c96154; // 0xc96154
-int g_c9615c; // 0xc9615c
-int g_c96160; // 0xc96160
-int g_c96164; // 0xc96164
 
 
 
@@ -58,27 +39,27 @@ int Func_5fa5a0(short type) {
 
 // 0x5fa680
 int Func_5fa680() {
-    g_c960ec[0][0] = 22;
-    g_c960ec[0][1] = 28;
-    g_c960ec[0][2] = 0;
-    g_c960fc = 22;
-    g_c96100 = 0;
-    g_c96104 = 0;
-    g_c9610c = 22;
-    g_c96110 = 0;
-    g_c96114 = 0;
-    g_c9612c = 22;
-    g_c96130 = 28;
-    g_c96134 = 0;
-    g_c9613c = 24;
-    g_c96140 = 0;
-    g_c96144 = 0;
-    g_c9614c = 22;
-    g_c96150 = 30;
-    g_c96154 = 0;
-    g_c9615c = 22;
-    g_c96160 = 28;
-    g_c96164 = 0;
+    gGangs[0].m_nGangWeapons[0] = 22;
+    gGangs[0].m_nGangWeapons[1] = 28;
+    gGangs[0].m_nGangWeapons[2] = 0;
+    gGangs[1].m_nGangWeapons[0] = 22;
+    gGangs[1].m_nGangWeapons[1] = 0;
+    gGangs[1].m_nGangWeapons[2] = 0;
+    gGangs[2].m_nGangWeapons[0] = 22;
+    gGangs[2].m_nGangWeapons[1] = 0;
+    gGangs[2].m_nGangWeapons[2] = 0;
+    gGangs[4].m_nGangWeapons[0] = 22;
+    gGangs[4].m_nGangWeapons[1] = 28;
+    gGangs[4].m_nGangWeapons[2] = 0;
+    gGangs[5].m_nGangWeapons[0] = 24;
+    gGangs[5].m_nGangWeapons[1] = 0;
+    gGangs[5].m_nGangWeapons[2] = 0;
+    gGangs[6].m_nGangWeapons[0] = 22;
+    gGangs[6].m_nGangWeapons[1] = 30;
+    gGangs[6].m_nGangWeapons[2] = 0;
+    gGangs[7].m_nGangWeapons[0] = 22;
+    gGangs[7].m_nGangWeapons[1] = 28;
+    gGangs[7].m_nGangWeapons[2] = 0;
     return 0;
 }
 

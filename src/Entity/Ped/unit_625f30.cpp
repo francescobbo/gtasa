@@ -65,7 +65,7 @@ void CPed::RaiseWantedLevel(int param_2) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gTimeStep;                                                    // 0xc0fd50
-unsigned char gBranchDraft_9e0c96; // 0x9e0c96
+extern char gCheatActive[0x5c]; // 0x9e0c58
 float GetStatModifier(int which);                                                    // 0x570260
 bool GenerateDamageEvent(CPed* ped_, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
@@ -81,7 +81,7 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     unsigned int uVar5;
     unsigned int uVar6;
 
-    if ((param_2 == '\0') || (gBranchDraft_9e0c96 != '\0')) {
+    if ((param_2 == '\0') || (gCheatActive[62] != '\0')) {
         fVar2 = this->m_playerData->m_fBreath;
         fVar4 = (long double)GetStatModifier((int)(8));
         if ((long double)fVar2 < fVar4) {

@@ -700,14 +700,13 @@ CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2) {
     return local_c;
 }
 
-unsigned char g_9e0c99; // 0x9e0c99
 
 // 0x57b580
 void CWanted::Func_57b580(int param_2) {
     CCrimeBeingQd* puVar1;
     int iVar2;
 
-    if (g_9e0c99 == '\0') {
+    if (gCheatActive[65] == '\0') {
         if (g_940880 < param_2) {
             param_2 = g_940880;
         }
@@ -753,7 +752,6 @@ void CWanted::Func_57b580(int param_2) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char g_9e0c99; // 0x9e0c99
 int GangWarFightingGoingOn();             // 0x446950
 
 // 0x57b160
@@ -792,7 +790,7 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
 void CWanted::ReportCrimeNow(int crime_, CVector* pos, int seenOnly) {
     unsigned int crime = crime_;
     int oldLevel = m_WantedLevel;
-    if (g_9e0c99)
+    if (gCheatActive[65])
         return;
     float base = m_Multiplier;
     if (CDarkel::Status == 1) // (1: crimes count 0.3 of the base)

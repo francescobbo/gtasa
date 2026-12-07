@@ -1,3 +1,4 @@
+#include "PlayerInfo.h"
 #include "BufferOwner.h"
 #include "Entity.h"
 #include "DataGlobals.h"
@@ -316,12 +317,12 @@ RpMaterial* Func_766f60(RpMaterial* material, void* texture) {
     return material;
 }
 
-void* gPlugin_c10254; // 0xc10254 callback data for the geometry material walk
-// runs Func_766f60 over the atomic's geometry materials if the global is set, then the default render callback
+// runs Func_766f60 over the atomic's geometry materials if player 0 has a skin texture (puts it on every material),
+// then the default render callback
 // 0x766f80
 RpAtomic* Func_766f80(RpAtomic* atomic) {
-    if (gPlugin_c10254)
-        RpGeometryForAllMaterials(atomic->geometry, Func_766f60, gPlugin_c10254);
+    if (gPlayerInfos[0].m_pSkinTexture)
+        RpGeometryForAllMaterials(atomic->geometry, Func_766f60, gPlayerInfos[0].m_pSkinTexture);
     AtomicDefaultRenderCB(atomic);
     return atomic;
 }

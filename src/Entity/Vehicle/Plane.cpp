@@ -30,7 +30,7 @@
 #include "ColModel.h"
 #include "ColData.h"
 #include "ColLine.h"
-extern int gCarCounts[9]; // 0x9e0bd4
+extern int gCarCounts[7]; // 0x9e0bd4
 char g_94b3e8 = 1; // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
 

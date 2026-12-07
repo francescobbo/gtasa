@@ -280,12 +280,12 @@ float gDraft__DAT_00bfc09c; // 0xbfc09c
 char gDraft_DAT_00bfc0a4; // 0xbfc0a4
 char gDraft_DAT_00bfc0a5; // 0xbfc0a5
 char gDraft_DAT_00bfc0a6; // 0xbfc0a6
-unsigned int gDraft_DAT_00bfc0a7; // 0xbfc0a7
-unsigned int gDraft_DAT_00bfc0aa; // 0xbfc0aa
-unsigned int gDraft_DAT_00bfc0ab; // 0xbfc0ab
-unsigned int gDraft_DAT_00bfc0ac; // 0xbfc0ac
+char gDraft_DAT_00bfc0a7; // 0xbfc0a7
+char gDraft_DAT_00bfc0aa; // 0xbfc0aa
+char gDraft_DAT_00bfc0ab; // 0xbfc0ab
+char gDraft_DAT_00bfc0ac; // 0xbfc0ac
 char gDraft_DAT_00bfc474; // 0xbfc474
-unsigned int gDraft_DAT_00bfc475; // 0xbfc475
+char gDraft_DAT_00bfc475; // 0xbfc475 (byte accesses only)
 unsigned char gDraft_DAT_00bfc479; // 0xbfc479
 unsigned char gDraft_DAT_00bfc486; // 0xbfc486
 char gDraft_DAT_00bfc487; // 0xbfc487
@@ -381,9 +381,6 @@ char gDraft_DAT_00c007ba; // 0xc007ba
 float gDraft_DAT_00c007c0; // 0xc007c0
 char gDraft_DAT_00c007ce; // 0xc007ce
 unsigned gFrameCounter; // 0xc0fd40
-unsigned int gDraft_DAT_00c2e598; // 0xc2e598
-unsigned int gDraft_DAT_00c2e59c; // 0xc2e59c
-unsigned int gDraft_DAT_00c2e5a0; // 0xc2e5a0
 char g_c33a04_a4b; // 0xc33a04
 char gHudOn; // 0xc3552a
 float g_93f564[12] = {0.0f, 1.0f, 1.0f, -1.0f, -1.0f, -1.0f, 0.6f, 0.6f, 0.6f, 0.6f}; // 0x93f564 12 entries: 0x93f564..0x93f594 is the table (the next object of ours starts at 0x93f594, 48 bytes on); the swim code reads it at byte offsets 0 and +12 from 0x93f564, indexes up to g_bfc510 + 8 (g_bfc510 1..3)
@@ -1718,8 +1715,6 @@ void CCamera::FinishCutscene() {
     m_bCutsceneFinished = 1;
 }
 
-bool Func_5807f0_521(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                     bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
 unsigned g_bfd3b8_521; // 0xbfd3b8 init guard of the static position below
 CVector g_bfd3ac_521; // 0xbfd3ac the position of the last probe
 float g_bfd3a0_521; // 0xbfd3a0 ground z (hit z, or the bbox bottom of a small hit model), >= 0
@@ -1741,7 +1736,7 @@ float CCamera::CalculateGroundHeight(int which) {
         pos.z = 1000.0f;
         CColPoint colPoint;
         CEntity* hit;
-        if (Func_5807f0_521(&pos, -1000.0f, &colPoint, &hit, true, false, false, false, true, false, false)) {
+        if (ProcessVerticalLine(&pos, -1000.0f, &colPoint, &hit, true, false, false, false, true, false, false)) {
             float z = colPoint.point.z;
             g_bfd3a8_521 = z;
             CEntity* h = hit;
@@ -2013,8 +2008,6 @@ void CCamera::StartTransitionWhenNotFinishedInter(int a0) {
 
 // three timed blends: while now <= end, progress (now - start) / (end - start) to a setter; after
 // the end, a flag when the done-flag is set
-bool Func_5807f0_522b(CVector* pos, float zStop, CColPoint* colPoint, void** hit, bool buildings, bool vehicles,
-                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 // Every 12th frame, the height of the ground above a point ahead of the camera (+0x15c, 20 when
 // none; previous in +0x160), blended over the frames in between into +0x158.
 // 0x522b30
@@ -2036,8 +2029,8 @@ void CCamera::CameraPedModeSpecialCases() {
     if (n == 0) {
         this_->field_160 = this_->field_15c;
         CColPoint col;
-        void* hit;
-        this_->field_15c = Func_5807f0_522b(&p, p.z + 20.0, &col, &hit, true, false, false, false, true, false, false)
+        CEntity* hit;
+        this_->field_15c = ProcessVerticalLine(&p, p.z + 20.0, &col, &hit, true, false, false, false, true, false, false)
                        ? col.point.z - p.z
                        : 20.0f;
     }
@@ -3928,7 +3921,6 @@ void CCam::Process() {
 }
 
 // ---- 0x536010 (camera mode selection; placeholder names) ----
-bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 float GroundZ(float, float, float, bool*, CEntity**);                                  // 0x582a50
 // small vector results by value, as the original's inlined helpers (their temporaries cost stack and moves)
 static __forceinline CVector VecAdd_536(const CVector& a, const CVector& b) {
@@ -3960,8 +3952,6 @@ char Func_44b520();                                            // 0x44b520
 bool Func_760840();                                            // 0x760840
 bool Func_760850();                                            // 0x760850
 char* Func_760500();                                           // 0x760500
-bool ProcessLineOfSight(float* s, float* e, CColPoint* colPoint, void** hit, bool b, bool v, bool p, bool o, bool d,
-                        bool a11, bool a12, bool a13);                                           // 0x584a90 line of sight
 void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
 short gMode_bfd4b8_536; // 0xbfd4b8 the mode chosen this frame
 unsigned char g_bfc070; // 0xbfc070
@@ -4670,19 +4660,19 @@ void CCamera::Func_536010() {
                             goto after_select;
                         {
                             CEntity* t = this->field_958;
-                            void* hit = 0;
+                            CEntity* hit = 0;
                             CColPoint colPoint;
-                            float* tp = EntPos_536(t);
-                            float v[3] = {tp[0], tp[1], tp[2]};
-                            v[0] = cosf(heading) * offset + v[0];
-                            v[1] = sinf(heading) * offset + v[1];
-                            v[2] = (float)(v[2] + 1.15f);
+                            CVector* tp = PLACEABLE_POS(t);
+                            CVector v = {tp->x, tp->y, tp->z};
+                            v.x = cosf(heading) * offset + v.x;
+                            v.y = sinf(heading) * offset + v.y;
+                            v.z = (float)(v.z + 1.15f);
                             float zero[3] = {0.0f, 0.0f, 0.0f};
-                            if (ProcessLineOfSight(EntPos_536(t), v, &colPoint, &hit, true, false, false, true, false, true,
+                            if (ProcessLineOfSight(PLACEABLE_POS(t), &v, &colPoint, &hit, true, false, false, true, false, true,
                                                    true, false))
                                 SetCamPositionForFixedMode(&colPoint.point.x, zero);
                             else
-                                SetCamPositionForFixedMode(v, zero);
+                                SetCamPositionForFixedMode(&v.x, zero);
                             g_bfd4b5_536 = 1;
                         }
                         goto after_select;
@@ -5134,8 +5124,6 @@ void ClearTempEntities();                              // 0x413b90
 float GetATanOfXY(float x, float y);                   // 0x54cbd0
 void Func_734230(float f);                             // 0x734230
 bool Func_760850();                                    // 0x760850
-bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, void** hit, bool a4, bool a5, bool a6, bool a7,
-                        bool a8, bool a9, bool a10, bool a11);                        // 0x584a90 line of sight
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level
 float g_93f668_5397 = 1.3f; // 0x93f668 radius kept around the target while blending
 char g_bfd4ba_5397; // 0xbfd4ba
@@ -5391,7 +5379,7 @@ void CCamera::Func_5397c0() {
         (&this_->m_cams[this->m_nActiveCam])->KeepTrackOfTheSpeed(&pos, &target, &up, &elev, &heading, &fov);
     }
     if (this->m_bTransitionState && !this->m_bLookingAtVector && this->m_bLookingAtPlayer == 1 && !Func_760850() && !this->m_bPlayerIsInGarage) {
-        void* hit = 0;
+        CEntity* hit = 0;
         CMatrix* pm = (*ped)->m_matrix;
         CVector* from = pm ? &pm->pos : (*ped)->m_placement.GetPos();
         CColPoint colPoint;
@@ -5608,7 +5596,6 @@ bool GetIsTimeInRange(unsigned char on, unsigned char off) {
     return false;
 }
 
-unsigned char gDaysInMonth_93f66b[1] = {63}; // 0x93f66b (indexed by month)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 // advances the game clock: a minute per 0xbfd4d0 ms (or every frame with 0x9e0c63), carrying into
 // hours, days (stat 0x86 += 1), weekday and month; then the seconds from the remainder
@@ -5630,7 +5617,7 @@ void Func_53b020() {
                 else
                     gClockDayOfWeek++;
                 IncrementStat_572cd0(0x86, 1.0f);
-                if (gClockDay >= gDaysInMonth_93f66b[gClockMonth]) {
+                if (gClockDay >= gDaysInMonth[gClockMonth - 1]) {
                     gClockDay = 1;
                     gClockMonth++;
                     if (gClockMonth > 12)
@@ -7711,7 +7698,7 @@ void CCamera::AddShake(float duration, int unused0, int unused1, int unused2, in
 void Func_53b1c0(int param_1) {
     if (param_1 != 0) {
         gClockDay = gClockDay + 1;
-        if (gClockDay > (unsigned char)gDaysInMonth_93f66b[gClockMonth]) {
+        if (gClockDay > (unsigned char)gDaysInMonth[gClockMonth - 1]) {
             gClockDay = 1;
             gClockMonth = gClockMonth + 1;
             if (0xc < gClockMonth) {
@@ -7730,7 +7717,7 @@ void Func_53b1c0(int param_1) {
             if (gClockMonth == 0) {
                 gClockMonth = 0xc;
             }
-            gClockDay = gDaysInMonth_93f66b[gClockMonth];
+            gClockDay = gDaysInMonth[gClockMonth - 1];
         }
         gClockDayOfWeek = gClockDayOfWeek - 1;
         if (gClockDayOfWeek == 0) {
@@ -8429,7 +8416,6 @@ bool VectorsDiffer(float*, float*); // 0x46fd70
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gActiveCam;  // 0xbfc4a1
 extern unsigned char gPlayerIndex;  // 0xc100bc
-unsigned int gBranchDraft_bfc7d8; // 0xbfc7d8
 float GetATanOfXY(float, float); // 0x54cbd0
 
 // The active-cam index (0xbfc4a1) and the CCam array belong to one object (TheCamera): the original reads the
@@ -12016,9 +12002,7 @@ LAB_00520a85:
     fVar5 = sqrt((double)(float)(local_3c * local_3c + local_38 * local_38 + local_34 * local_34));
     fVar1 = v24.y - (float)fVar5;
     ((CVector*)(&local_3c))->Normalise();
-    v18.x = gDraft_DAT_00c2e598;
-    v18.y = gDraft_DAT_00c2e59c;
-    v18.z = gDraft_DAT_00c2e5a0;
+    v18 = gColPoints_c2e588[0].normal;
     v18.Normalise();
     if (v18.z * -local_34 + v18.y * -local_38 + v18.x * -local_3c < 0.0) {
         v18.x = -v18.x;

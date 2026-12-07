@@ -5,15 +5,8 @@
 // Identified and moved out: CWeapon (gSavedWeapons), CSprite2d (gFontSprites, gButtonSprites), CList,
 // CDelayedEvent / CDelayedGroupEvent, CAEPedSpeechSlot, CMatrix, CSector / CPtrList / CPtrListDouble (World),
 // CBreakObject, CPlantLocTri / CPlantColEntEntry, CGangInfo, CBrainEntry_657, tUserList,
-// CFallingGlassPane, CStencilShadowObject, CWeaponEffects, CWeaponInfo, CMemoryHeap.
+// CFallingGlassPane, CStencilShadowObject, CWeaponEffects, CWeaponInfo, CMemoryHeap, CPhoneBooth.
 #pragma once
-
-struct CStatic_4582c0 { // 0x34 bytes
-    CStatic_4582c0();   // 0x4582c0
-    ~CStatic_4582c0();  // 0x4582d0
-    char pad_0[0x34];
-};
-typedef char CStatic_4582c0_size_check[sizeof(CStatic_4582c0) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 
 // Provisional: audio unit emits only destructor registration and an empty destructor.
 struct CAudioHardwareLifetimeAnchor {

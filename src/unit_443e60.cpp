@@ -48,6 +48,9 @@
 #include "DataGlobalsC.h"
 #include "RwCamera.h"
 #include "Pools.h"
+#include "World.h"
+#include "Task.h"
+#include "Pickups.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModel_93fe48 = 65535; // 0x93fe48
 unsigned short gModel_93fe50 = 65535; // 0x93fe50
@@ -357,7 +360,6 @@ static CVector* PosOfD_445(CPlayerPed* e) {
 // points towards the other player
 extern float g_9146a4;                                                                               // 0x9146a4 two-player max distance
 extern CPlayerInfo gPlayerInfos[2];                                                                  // 0xc100d0
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 // 0x444bb0
 bool Func_444bb0(CPed* ped, CVector dir, float f) {
     if (!gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped || !g_9146a2)
@@ -410,7 +412,6 @@ CVector gSkipPos_9e2374; // 0x9e2374
 float gSkipHeading_9e235c; // 0x9e235c
 char g_9e2305_445; // 0x9e2305
 extern unsigned char gActiveCam;                                 // 0xbfc4a1
-extern char gCams_bfc678[][0x238];                               // 0xbfc678 (TheCamera's cams, a heading at +0) 3 rows by gActiveCam (CCamera::m_cams[3]); keep extern: the rows would overlap gCamera (0xbfc448, m_cams at +0x174 = 0xbfc5bc) and the global at 0xbfc67c; 0xbfc678 = m_cams[0] + 0xbc
 bool SkipCanBeActivated();                                          // 0x444250
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 void SuspendCounter();                                           // 0x57a7e0
@@ -490,7 +491,7 @@ sw:
                 sp.y = m->up.y * 0.4000000059604645;
                 sp.z = 0.4000000059604645 * m->up.z;
                 (*(CVector*)&(FindPlayerVehicle(-1, false))->m_moveSpeed) = sp;
-                *(float*)gCams_bfc678[gActiveCam] =
+                gCamera.m_cams[gActiveCam].m_fHorizontalAngle =
                     (float)(((CPlaceable*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerPed(-1));
@@ -858,10 +859,10 @@ void UpdateTerritoryUnderControlPercentage() {
     int counts[3] = {0, 0, 0};
     int factions[3] = {1, 0, 2};
     for (int zone = 0; zone < g_c30934; ++zone) {
-        unsigned index = *(unsigned short*)gZones[zone];
+        unsigned index = (unsigned short)gNavigZones_c309a0[zone].m_ZoneInfoIndex;
         if (!index)
             continue;
-        const unsigned char* strengths = (unsigned char*)((char(*)[0x11])&gZoneInfos)[index];
+        const unsigned char* strengths = gZoneInfos[index].GangStrength;
         int rivals = strengths[0] + strengths[2];
         if (!rivals && !strengths[1])
             continue;
@@ -908,7 +909,7 @@ bool IsZoneInfoListed(CZoneInfo* zi) {
         int i = 0;
         if (n > 0) {
             do {
-                if (zi == &gZoneInfos[*(unsigned short*)gZones[g_9e2608_446[i]]])
+                if (zi == &gZoneInfos[(unsigned short)gNavigZones_c309a0[g_9e2608_446[i]].m_ZoneInfoIndex])
                     return true;
                 i++;
             } while (i < n);
@@ -1287,14 +1288,13 @@ template int ObjectPool<CPed>::GetRef(CPed* p);
 extern float g_9e25fc;          // 0x9e25fc
 char g_9e2633; // 0x9e2633
 extern unsigned char gPlayerIndex;  // 0xc100bc
-extern char g_c101ac;           // 0xc101ac
 
 // 0x443e90
 void Func_443e90() {
     int iVar1;
 
     iVar1 = gTimeMs;
-    (&g_c101ac)[(unsigned int)gPlayerIndex * 400] = 1;
+    gPlayerInfos[gPlayerIndex].m_nPlayerState = 1;
     g_9e2307 = 1;
     g_9e2360 = iVar1 + -0xbb9;
     gCamera.RestoreWithJumpCut((char)('\0'), (char)('\0'), (char)('\0'));
@@ -1305,7 +1305,6 @@ void Func_443e90() {
 bool Func_469de0();               // 0x469de0
 extern float g_9e25fc;           // 0x9e25fc
 extern char g_9e2633;            // 0x9e2633
-unsigned char gNextDraft_c2eff1[3]; // 0xc2eff1
 
 // 0x443ef0
 void Func_443ef0(int param_1, float param_2, float param_3, float param_4) {
@@ -1351,7 +1350,7 @@ void Func_4467b0(int param_1) {
             iVar2 = 0;
             if (0 < count) {
                 do {
-                    if (gNextDraft_c2eff1[(unsigned int)(unsigned short)*(unsigned short*)gZones[g_9e2608_446[iVar2]] * 0x11 + param_1] > 0) {
+                    if (gZoneInfos[(unsigned short)gNavigZones_c309a0[g_9e2608_446[iVar2]].m_ZoneInfoIndex].GangStrength[param_1 - 7] > 0) { // ped types 7.. are the gangs
                         g_9e25fc = g_9e25fc + 1.0;
                         return;
                     }
@@ -1506,7 +1505,6 @@ int DraftCall_00853e0c();                                                       
 int _ftol2_sse();                                                         // 0x853e30
 int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
 void SetBlipSprite(int handle, char v);                                                // 0x5a0f50
-void* TaskNew(int);                                                    // 0x639c00
 void RequestModel_408b00(int id, int flags);                                                                                          // 0x408b00
 char FindSpawnPoint(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
 float GroundZ(float, float, float, int, int);                                                                    // 0x582a50
@@ -1514,7 +1512,6 @@ float RandomFloat(float, float);                                                
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName);                                                           // 0x5a0b70
 void ChangeBlipScale(int, int);                                                                                          // 0x5a0ea0
 void ChangeBlipColour(int, unsigned int);                                                                                 // 0x5a0c80
-void GenerateNewOne(float, float, float, int, int, int, int, int, int);                                      // 0x45b650
 int Func_632290(int);                                                                                                // 0x632290
 CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z);                                                                           // 0x42d630
 char Func_4317b0_41e(CEntity*, CVector*, int, int);                                                                       // 0x4317b0
@@ -1797,7 +1794,7 @@ bool PickZoneToAttack() {
     InitRandomOrder(g_c30934);
     for (int i = 0; i < (int)g_c30934; i++) {
         int zoneIdx = GetRandomOrderItem(i);
-        unsigned short zi = *(unsigned short*)gZones[zoneIdx];
+        unsigned short zi = gNavigZones_c309a0[zoneIdx].m_ZoneInfoIndex;
         if (zi != 0) {
             CZoneInfo* info = &gZoneInfos[zi];
             int rivalSum = info->GangStrength[2] + info->GangStrength[0];
@@ -2161,10 +2158,10 @@ bool CreateAttackWave(int difficulty, int wave) {
             pickupPos.z = GroundZ(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
             if ((wave == 0 || wave == 1) && side == 0) {
                 int pickupModel = (wave == 0) ? gModel_93fe50 : gModel_93fe48;
-                GenerateNewOne(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
+                CPickups::GenerateNewOne(pickupPos, pickupModel, 5, 0, 0, false, 0);
             } else if (wave == 2) {
                 int pickupModel = (side == 0) ? gModel_93fe50 : gModel_93fe48;
-                GenerateNewOne(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
+                CPickups::GenerateNewOne(pickupPos, pickupModel, 5, 0, 0, false, 0);
             }
         }
     }
@@ -2339,7 +2336,7 @@ bool CreateDefendingGroup() {
     pickupPos.y += ((float)DraftCall_00853e0c() / (float)32767.0) * (float)4.0 - (float)2.0;
     pickupPos.z = GroundZ(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
     unsigned short pickupModel = (DraftCall_00853e0c() & 1) ? gModel_93fe50 : gModel_93fe48;
-    GenerateNewOne(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
+    CPickups::GenerateNewOne(pickupPos, pickupModel, 5, 0, 0, false, 0);
     return true;
 }
 

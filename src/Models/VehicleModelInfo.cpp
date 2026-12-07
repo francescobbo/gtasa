@@ -22,6 +22,7 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "FrameSearch.h"
+#include "HandlingMgr.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 char g_916448 = -2; // 0x916448
 char g_916449 = -2; // 0x916449
@@ -273,11 +274,10 @@ RwObject* Func_4d1ed0(RwObject* a0, void* p1) { // p1: the damage atomics, [0] t
 
 short gWheelUpgradeCount_bc5bb0[4]; // 0xbc5bb0
 short gWheelUpgrades_bc5b38[4][15]; // 0xbc5b38
-extern tHandlingData gHandling_caca24[];                                     // 0xcaca24: handling records (+0xcc model flags)
 // atomic flags of a vehicle component from its frame-table flags (and the handling model flags)
 // 0x4d1f10
 void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
-    unsigned hf = gHandling_caca24[(unsigned char)m_nHandlingId].m_nModelFlags;
+    unsigned hf = gHandlingMgr.m_aVehicleHandling[(unsigned char)m_nHandlingId].m_nModelFlags;
     if (f & 0x1000)
         RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x80);
     if (f & 0x400000)
@@ -725,13 +725,12 @@ void CVehicleModelInfo::SetCustomCarPlateText(const char* name) {
         m_szPlateText[0] = 0;
 }
 
-extern char gHandling_cacaf0[][0xe0]; // 0xcacaf0 handling records (+0 model flags) keep extern: no count (index is a byte, no bound in the code; next global of ours 0xcacaf4 lies inside element 0)
 // the number of wheels-ish class count of model id (vehicle class +0x3c, handling +0x4a)
 // 0x4d2ca0
 int Func_4d2ca0(int id) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[id];
     int cls = mi->m_nVehicleType;
-    unsigned flags = *(unsigned*)gHandling_cacaf0[(unsigned char)mi->m_nHandlingId];
+    unsigned flags = gHandlingMgr.m_aVehicleHandling[(unsigned char)mi->m_nHandlingId].m_nModelFlags;
     if (cls == 5 || cls == 0xb)
         return 0;
     int n;
@@ -867,7 +866,7 @@ float gWheelMirrorOffset_9177a8 = 1.15f; // 0x9177a8
 // counted, damage atomics paired, wheels cloned onto the wheel frames (mirrored ones for some)
 // 0x4d31e0
 void CVehicleModelInfo::SetupComponents_4d31e0() {
-    unsigned hflags =gHandling_caca24[(unsigned char)m_nHandlingId].m_nModelFlags;
+    unsigned hflags =gHandlingMgr.m_aVehicleHandling[(unsigned char)m_nHandlingId].m_nModelFlags;
     RwObjectNameIdAssocation* t = gVehicleFrameIds_917730[m_nVehicleType];
     CVehicleStructure* vs = this->m_pVehicleStruct;
     RpClump* clump = (RpClump*)m_pRwObject;

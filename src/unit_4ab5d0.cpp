@@ -5,10 +5,9 @@
 #include <math.h>
 #include <string.h>
 #include "rw_api.h"
+#include "World.h"
 void ClosestPointOnLine(CVector* out, CVector* a, CVector* b, CVector* p); // 0x4ab500 (unit_4ab0fb)
 class CEntity;
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool seeThrough, int* poly); // 0x5807f0 vertical line test
 CVector* gFxWindDir_b1267c; // 0xb1267c the effects manager's wind direction
 float* gFxWindStrength_b12680; // 0xb12680 and strength
 // a random unit-cube component in [-1, 1)

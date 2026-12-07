@@ -31,6 +31,7 @@
 #include "PedIntelligence.h"
 #include "ColModel.h"
 #include <new>
+#include "GangInfo.h"
 
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
@@ -170,14 +171,12 @@ void Func_4657f0(float param_1, float param_2, float param_3, float param_4, flo
     }
 }
 
-extern int g_c960ec[10][4]; // 0xc960ec three weapons per gang (0x10 each), 10 rows (see unit_62d160)
 
 int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
 int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0
 unsigned int* MultiplyMatrixWithVector(unsigned char*, CMatrixLink*, float*);                                 // 0x5b3320
 void SetCurrentWeapon(int);                                                                                        // 0x602660
 void Func_624a40(unsigned int*);                                                                              // 0x624a40
-void* TaskNew(int);                                                                                       // 0x639c00
 unsigned short DraftCall_00853e0c();                                                                         // 0x853e0c
 void SetTask(void*, int, int);                                                                            // 0x6add10
 void SetClumpPluginInt(void*, int);                                                                         // 0x767200
@@ -359,7 +358,7 @@ LAB_00465da0:
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
                     obj->m_intelligence->m_TaskMgr.SetTask((CTask*)task, 3, 0);
                 }
-                void* p20 = TaskNew(0x20);
+                void* p20 = CTask::operator new(0x20);
                 CTaskSimpleStandStill* pvVar5;
                 if (p20 == 0) {
                     pvVar5 = 0;
@@ -384,17 +383,16 @@ LAB_00465da0:
                     unsigned short uVar2 = DraftCall_00853e0c();
                     float fa = (float)uVar2 * 0.000030517578125;
                     int iVar7 = (int)(fa * 100.0);
-                    // g_c960ec rows hold weapon type ids (ints), not pointers: [r][0..2] = g_c960ec + 0x10 * r + 4 * k
-                    int iVar8b = g_c960ec[param_3 - 7][2];
+                    int iVar8b = gGangs[param_3 - 7].m_nGangWeapons[2];
                     if (iVar8b == 0) {
-                        iVar8b = g_c960ec[param_3 - 7][1];
+                        iVar8b = gGangs[param_3 - 7].m_nGangWeapons[1];
                         if (iVar8b == 0 || iVar7 < 0x32) {
-                            iVar8b = g_c960ec[param_3 - 7][0];
+                            iVar8b = gGangs[param_3 - 7].m_nGangWeapons[0];
                         }
                     } else if (iVar7 < 0x21) {
-                        iVar8b = g_c960ec[param_3 - 7][0];
+                        iVar8b = gGangs[param_3 - 7].m_nGangWeapons[0];
                     } else if (iVar7 < 0x42) {
-                        iVar8b = g_c960ec[param_3 - 7][1];
+                        iVar8b = gGangs[param_3 - 7].m_nGangWeapons[1];
                     }
                     if (iVar8b != 0) {
                         obj->SetPendingWeapon(iVar8b, 0x61a9);
@@ -403,7 +401,7 @@ LAB_00465da0:
                     }
                 }
                 WorldAdd(obj);
-                void* p38 = TaskNew(0x38);
+                void* p38 = CTask::operator new(0x38);
                 CTaskComplexKillPedOnFoot* uVar5b;
                 if (p38 == 0) {
                     uVar5b = 0;

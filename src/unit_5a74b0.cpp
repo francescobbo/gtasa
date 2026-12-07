@@ -80,7 +80,6 @@ float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
 // 0x5a74b0 (draft: the random cell pick and spawn calls are Ghidra's reading; not matched yet)
 unsigned int gLastSpawnTime_c40edc; // 0xc40edc
 void RwV3dTransformPoints(float* out, const float* in, int n, void* m);                                  // 0x8225a0
-void GenerateNewOne(float x, float y, float z, int model, int a4, int a5, int a6, int a7, int a8); // 0x45b650
 
 // 0x5a74b0
 void Interior_c::AddPickups() {
@@ -105,7 +104,7 @@ void Interior_c::AddPickups() {
         int h = (int)((float)DraftCall_00853e0c() * (float)0.000030517578125);
         if (h < 0x4b) {
             float size = (float)DraftCall_00853e0c() * (float)0.000030517578125 * (float)40.0;
-            GenerateNewOne(pos.x, pos.y, pos.z, g_93fe24, 8, (int)(size + 0.5f) + 10, 0, 0, 0);
+            CPickups::GenerateNewOne(pos, g_93fe24, 8, (int)(size + 0.5f) + 10, 0, false, 0);
         } else {
             pos.z = pos.z + d;
             int h2 = (int)((float)DraftCall_00853e0c() * (float)0.000030517578125);
@@ -1395,7 +1394,6 @@ int Func_62d160();                                             // 0x62d160
 int Func_62ef20(int);                                          // 0x62ef20
 int GetLoadedPedModel(int start);                                    // 0x4082b0
 CPed* AddPed(int pedType, int model, float* pos, int flag); // 0x6301e0
-void* TaskNew(unsigned int size);                          // 0x639c00
 
 // 0x5aafe0
 // Box of the entry's six floats (x0,y0,z0,x1,y1,z1), eight corners moved by the object matrix, then the
@@ -2238,7 +2236,6 @@ int GetLoadedPedModel(int start);                       // 0x4082b0
 CPed* AddPed(int pedType, int model, float* pos, int flag); // 0x6301e0
 // (redeclaration of Func_600a80 dropped: stubbed above)
 // (redeclaration of SetPedDecisionMakerType dropped: stubbed above)
-void* TaskNew(unsigned int size);                                               // 0x639c00 operator new
 // (redeclaration of SetTask dropped: stubbed above)
 int RandomRange(int lo, int hi);                                                         // 0x407320
 char GetIsTimeInRange(unsigned char a, unsigned char b);                                      // 0x53aff0
@@ -2286,10 +2283,10 @@ void InteriorGroup_c::SetupShopPeds() {
                 void* mem;
                 CTask* task;
                 if (i == 0) {
-                    mem = TaskNew(0x20);
+                    mem = CTask::operator new(0x20);
                     task = mem ? ::new (mem) CTaskInteriorShopKeeper(this, 0) : 0;
                 } else {
-                    mem = TaskNew(0x34);
+                    mem = CTask::operator new(0x34);
                     task = mem ? ::new (mem) CTaskInteriorBeInShop(this) : 0;
                 }
                 ((CPedIntelligence*)(intptr_t)obj->m_intelligence)->GetTaskManager()->SetTask((CTask*)(intptr_t)task, 4, 0);
@@ -2346,7 +2343,7 @@ void InteriorGroup_c::UpdateOfficePeds() {
                     m_numPeds = m_numPeds + 1;
                     ((CPed*)(intptr_t)obj)->SetCharCreatedBy(2);
                     obj->m_intelligence->SetPedDecisionMakerType(7);
-                    void* mem = TaskNew(0x18);
+                    void* mem = CTask::operator new(0x18);
                     CTask* task = mem ? ::new (mem) CTaskInteriorBeInOffice(this) : 0;
                     obj->m_intelligence->GetTaskManager()->SetTask((CTask*)(intptr_t)task, 4, 0);
                 }

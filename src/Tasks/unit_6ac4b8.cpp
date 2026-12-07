@@ -22,15 +22,14 @@
 #include "Zone.h"
 #include "ColPoint.h"
 #include "ControllerCameraDrafts.h"
+#include "World.h"
+#include "events/EventGlobalGroup.h"
 
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
 void Func_6a45d0(CAnimBlendAssociation* anim, void* data); // 0x6a45d0 delete callback: clears the task's +0x1c (src/unit_6a45cf.cpp)
 extern float gTimeStep;                                    // 0xc0fd50
 float g_948de4 = -0.05f; // 0x948de4 (-0.05)
 int g_948de0 = 10; // 0x948de0 (10)
-struct CEntity_6ac;
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
 CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
@@ -162,7 +161,7 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
         if (m_fMinZSpeed > ped->m_vecMoveSpeed.z)
             m_fMinZSpeed = ped->m_vecMoveSpeed.z;
         CColPoint col;
-        CEntity_6ac* hitEnt;
+        CEntity* hitEnt;
         bool hit = ped->m_nPedFlags & 1;
         if (!hit)
             hit = ProcessVerticalLine(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
@@ -219,7 +218,6 @@ extern float g_948e18;                                // 0x948e18
 float g_949068_6ac = -0.05f; // 0x949068
 float g_94906c_6ac = 0.02f; // 0x94906c
 extern float g_ca66b4;                                // 0xca66b4
-CEventGroup* GetEventGlobalGroup();                       // 0x4b31c0
 CVector* DivideVector(CVector* out, CVector* in, float d); // 0x4102e0
 
 // 0x6acd70

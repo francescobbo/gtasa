@@ -1443,7 +1443,6 @@ bool CEntity::IsVisibleOnScreen() {
     return false;
 }
 
-extern char gPedBaseOffsets_cb9340[][0x30]; // 0xcb9340 keep extern: no row count evidence (no use in our source; gap 36 bytes to 0xcb9364 is not a whole row)
 // height of the col model's base below the entity's origin (min z of the box, negated)
 // 0x546c30
 float CEntity::GetDistanceFromCentreOfMassToBase() {

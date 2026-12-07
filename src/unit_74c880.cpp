@@ -47,6 +47,8 @@
 #include "QueuedMarker.h"
 #include "C3dMarker.h"
 #include "rw_api.h"
+#include "World.h"
+#include "unit_753ae0.h"
 extern int gSavedRS_cdb1b0[10]; // 0xcdb1b0
 CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020
 CSkidmark gSkidmarks[32]; // 0xce6890
@@ -412,8 +414,6 @@ extern char g_ce94eb;                    // 0xce94eb
 extern int gScreenH;                     // 0xca3db4
 extern float gTimeScale;                 // 0xc0fd58
 extern unsigned char gActiveCam;         // 0xbfc4a1
-extern char gCamField_bfc66c[];          // 0xbfc66c (+ cam * 0x238) keep extern: no uses in our code, so no count
-extern char gCamField_bfc67c[];          // 0xbfc67c (+ cam * 0x238) keep extern: no uses in our code, so no count
 extern char gStatNameBuf[356];                  // 0xbfe9b0
 void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
 void Font_736e90(unsigned char a, unsigned char b);          // 0x736e90
@@ -1072,11 +1072,11 @@ void RenderQueuedMarkers() {
     g_ce94e0_752 = 0;
 }
 
-int* gQuadTex_cdb314; // 0xcdb314
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0 (unit_73eab0.cpp; [9]: the queued quads' texture)
 // draws and clears the queued quads of type 1
 // 0x750ec0
 void RenderQueuedQuads() {
-        int* tex = 0;
+        void* tex = 0;
     if (!g_ce94dc_752)
         return;
     RwRenderStateSet(rwRENDERSTATECULLMODE, rwCULLMODECULLNONE);
@@ -1091,10 +1091,10 @@ void RenderQueuedQuads() {
         CQueuedQuad* q = &gQueuedQuads_cea020[i];
         if (q->type != 1)
             continue;
-        if (tex != gQuadTex_cdb314) {
+        if (tex != gShadowTextures_cdb2f0[9]) {
             FlushMarkerBuffer_74e5f0();
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *gQuadTex_cdb314);
-            tex = gQuadTex_cdb314;
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gShadowTextures_cdb2f0[9]);
+            tex = gShadowTextures_cdb2f0[9];
         }
         unsigned col = (((unsigned)q->r | 0xffffff00) << 8 | q->g) << 8 | q->b;
         int n = gNumTempVerts;
@@ -1485,8 +1485,6 @@ void C3dMarker::FixGroundZ(float px, float py, float pz, float size) {
 
 CVector* FindPlayerCoors_560f20(int player);                                                   // 0x560f20
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p,
-                        bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 
 // the stdSize from size by distance (types 0, 3, 5, 6: down to 70% within 25) and the alpha (not
 // type 3: fades from 12 beyond the size down to 65% at size + 1)
@@ -1964,8 +1962,6 @@ void RenderQueuedMarkers(); // 0x750700
 void RenderQueuedQuads(); // 0x750ec0
 void Render3dMarkers(); // 0x751780
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                    unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                    // 0x560ce0
 // one moving marker: checkpoints (types 0-2, raised to the water surface, type 1 with the finish flag
 // sprite, type 0 with an arrow), type 3 only beyond twice its radius, type 6 with three more rings along

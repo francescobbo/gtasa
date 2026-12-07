@@ -20,6 +20,7 @@
 #include "HandlingMgr.h"
 #include "Transmission.h"
 #include "Camera.h"
+#include "AnimBlock.h"
 #include "EventGroup.h"
 #include "PedIntelligence.h"
 
@@ -37,10 +38,10 @@
 #include "Timer.h"
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
+#include "unit_40ff50.h"
+#include "World.h"
 
 class CEntity;
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);        // 0x5b3220
 // the bike put on the ground: vertical line tests (5 above to 5 below) under its front (col max y) and
 // rear (col min y) ends give the wheels' surfaces (+0x544 / +0x570), the touched entity (+0x48c, its
@@ -185,8 +186,6 @@ void CBike::Render() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)previous);
 }
 
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points,
-                            CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 unsigned gBikeRiderCollisionInit_ca8890; // 0xca8890
 CColPoint gBikeRiderCollisionPoints_ca8310[32]; // 0xca8310
 
@@ -279,8 +278,6 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     return count;
 }
 
-extern tHandlingData gHandling_caca24[];  // 0xcaca24
-extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac (group's bike animation ID) keep extern: no bound in the code (group = anim file index), count not proved
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 void* RwMalloc(unsigned size, int hint);       // 0x778660
 
@@ -297,7 +294,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     unsigned char handlingId = modelInfo->m_nHandlingId;
     if (modelInfo->m_nVehicleType == 9) {
         int group = modelInfo->GetAnimFileIndex();
-        int anim = *(int*)gVehicleAnimGroups_bd4bac[group];
+        int anim = gAnimBlocks[group].groupId;
         this->m_rideAnimGroup = anim >= 2 && anim <= 6 ? anim : 2;
     }
     this->m_fireTimer = 0.0f;
@@ -310,7 +307,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     BikeClumpNodes(this->m_rwObject, m_aBikeNodes);
     tHandlingData* handling = &gHandlingMgr.m_aVehicleHandling[handlingId];
     this->m_pHandling = handling;
-    this->m_bikeHandling = (float*)gBikeHandling_cb5964[handlingId];
+    this->m_bikeHandling = (float*)&gHandlingMgr.m_aBikeHandling[handlingId - 162];
     this->m_nHandlingFlags = handling->m_nHandlingFlags;
     this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(handlingId);
     this->m_fBrakeCount = 20.0f;

@@ -562,39 +562,6 @@ void LoadHudTextures() {
 // data allocation 0x41a600 on the col models at 0x9e0... ). Transcribed literally (stack temporaries
 // as CVector a, b; each model's data is read through its m_pColData, the dword at +0x2c that the original
 // loads, e.g. mov esi, [0x9e099c]), behaviour, not matched.
-char gO_9e0594[16]; // 0x9e0594
-unsigned char gB_9e05a4; // 0x9e05a4
-extern char gO_9e05c8[0x14];    // 0x9e05c8 keep extern: CColSphere object (0x14 bytes, ColSphere.h) and gB_9e05d8 (+0x10) lies inside it
-unsigned char gB_9e05d8; // 0x9e05d8
-char gO_9e05f8[16]; // 0x9e05f8
-unsigned char gB_9e0608; // 0x9e0608
-char gO_9e0628[16]; // 0x9e0628
-unsigned char gB_9e0638; // 0x9e0638
-char gO_9e0658[16]; // 0x9e0658
-unsigned char gB_9e0668; // 0x9e0668
-char gO_9e0688[16]; // 0x9e0688
-unsigned char gB_9e0698; // 0x9e0698
-char gO_9e0988[16]; // 0x9e0988
-unsigned char gB_9e0998; // 0x9e0998
-char gO_9e09b8[16]; // 0x9e09b8
-unsigned char gB_9e09c8; // 0x9e09c8
-char gO_9e09e8[16]; // 0x9e09e8
-unsigned char gB_9e09f8; // 0x9e09f8
-char gO_9e0a18[16]; // 0x9e0a18
-unsigned char gB_9e0a28; // 0x9e0a28
-char gO_9e0a48[16]; // 0x9e0a48
-unsigned char gB_9e0a58; // 0x9e0a58
-char gO_9e0a78[16]; // 0x9e0a78
-unsigned char gB_9e0a88; // 0x9e0a88
-char gO_9e0aa8[16]; // 0x9e0aa8
-unsigned char gB_9e0ab8; // 0x9e0ab8
-char gO_9e0ad8[16]; // 0x9e0ad8
-unsigned char gB_9e0ae8; // 0x9e0ae8
-char gO_9e0b08[16]; // 0x9e0b08
-unsigned char gB_9e0b18; // 0x9e0b18
-char gO_9e0b38[16]; // 0x9e0b38
-unsigned char gB_9e0b48; // 0x9e0b48
-float gF_9e0b74; // 0x9e0b74
 #define LF(o) (*(float*)(frame + 0x100 - (o)))
 #define LD(o) (*(int*)(frame + 0x100 - (o)))
 
@@ -605,7 +572,7 @@ void Func_5d7d50() {
     b.x = 0.0f;
     b.y = 0.0f;
     b.z = 0.0f;
-    ((CColSphere*)(gO_9e0594))->Set(2.0f, b);
+    gColModel_9e057c.m_boundSphere.Set(2.0f, b);
     b.x = 2.0f;
     b.y = 2.0f;
     b.z = 2.0f;
@@ -616,8 +583,8 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gB_9e05a4 = 0;
-    ((CColSphere*)(gO_9e05c8))->Set(2.0f, a);
+    gColModel_9e057c.m_colSlot = 0;
+    gCutColModels[0].m_boundSphere.Set(2.0f, a);
     a.x = 2.0f;
     a.y = 2.0f;
     a.z = 2.0f;
@@ -628,8 +595,8 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gB_9e05d8 = 0;
-    ((CColSphere*)(gO_9e05f8))->Set(2.0f, a);
+    gCutColModels[0].m_colSlot = 0;
+    gCutColModels[1].m_boundSphere.Set(2.0f, a);
     a.x = 2.0f;
     a.y = 2.0f;
     a.z = 2.0f;
@@ -637,11 +604,11 @@ void Func_5d7d50() {
     b.y = -2.0f;
     b.z = -2.0f;
     gCutColModels[1].SetBox(&b, &a);
-    gB_9e0608 = 0;
+    gCutColModels[1].m_colSlot = 0;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e0628))->Set(2.0f, a);
+    gCutColModels[2].m_boundSphere.Set(2.0f, a);
     a.x = 2.0f;
     a.y = 2.0f;
     a.z = 2.0f;
@@ -652,8 +619,8 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gB_9e0638 = 0;
-    ((CColSphere*)(gO_9e0658))->Set(2.0f, a);
+    gCutColModels[2].m_colSlot = 0;
+    gCutColModels[3].m_boundSphere.Set(2.0f, a);
     a.x = 2.0f;
     a.y = 2.0f;
     a.z = 2.0f;
@@ -664,8 +631,8 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    gB_9e0668 = 0;
-    ((CColSphere*)(gO_9e0688))->Set(2.0f, a);
+    gCutColModels[3].m_colSlot = 0;
+    gCutColModels[4].m_boundSphere.Set(2.0f, a);
     a.x = 2.0f;
     a.y = 2.0f;
     a.z = 2.0f;
@@ -673,7 +640,7 @@ void Func_5d7d50() {
     b.y = -2.0f;
     b.z = -2.0f;
     gCutColModels[4].SetBox(&b, &a);
-    gB_9e0698 = 0;
+    gCutColModels[4].m_colSlot = 0;
     gColModel_9e0970.AllocateData(0x3, 0, 0x2, 0, 0, 0);
     d = gColModel_9e0970.m_pColData;
     a.x = 0.0f;
@@ -706,7 +673,7 @@ void Func_5d7d50() {
     a.y = 0.0f;
     a.z = 0.0f;
     d->field_6 = 0;
-    ((CColSphere*)(gO_9e0988))->Set(1.0f, a);
+    gColModel_9e0970.m_boundSphere.Set(1.0f, a);
     a.x = 0.35f;
     a.y = 0.35f;
     a.z = 0.95f;
@@ -714,7 +681,7 @@ void Func_5d7d50() {
     b.y = -0.35f;
     b.z = -1.0f;
     gColModel_9e0970.SetBox(&b, &a);
-    gB_9e0998 = 0;
+    gColModel_9e0970.m_colSlot = 0;
     gColModel_9e09a0.AllocateData(0x9, 0, 0x2, 0, 0, 0);
     d = gColModel_9e09a0.m_pColData;
     a.x = 0.0f;
@@ -771,7 +738,7 @@ void Func_5d7d50() {
     a.y = 0.0f;
     a.z = 0.0f;
     d->field_6 = 0;
-    ((CColSphere*)(gO_9e09b8))->Set(1.0f, a);
+    gColModel_9e09a0.m_boundSphere.Set(1.0f, a);
     a.x = 0.35f;
     a.y = 0.9f;
     a.z = 0.95f;
@@ -779,7 +746,7 @@ void Func_5d7d50() {
     b.y = -0.35f;
     b.z = -1.0f;
     gColModel_9e09a0.SetBox(&b, &a);
-    gB_9e09c8 = 0;
+    gColModel_9e09a0.m_colSlot = 0;
     gColModel_9e09d0.AllocateData(0x3, 0, 0, 0, 0, 0);
     d = gColModel_9e09d0.m_pColData;
     a.x = 0.0f;
@@ -797,7 +764,7 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = -0.6f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e09e8))->Set(1.5f, a);
+    gColModel_9e09d0.m_boundSphere.Set(1.5f, a);
     a.x = 0.3f;
     a.y = -1.2f;
     a.z = 0.6f;
@@ -805,7 +772,7 @@ void Func_5d7d50() {
     b.y = 0.0f;
     b.z = -0.6f;
     gColModel_9e09d0.SetBox(&b, &a);
-    gB_9e09f8 = 0;
+    gColModel_9e09d0.m_colSlot = 0;
     gColModel_9e0a00.AllocateData(0x4, 0, 0, 0, 0, 0);
     d = gColModel_9e0a00.m_pColData;
     a.x = 0.85f;
@@ -827,7 +794,7 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e0a18))->Set(2.2f, a);
+    gColModel_9e0a00.m_boundSphere.Set(2.2f, a);
     a.x = 1.2f;
     a.y = 0.3f;
     a.z = 0.2f;
@@ -835,7 +802,7 @@ void Func_5d7d50() {
     b.y = -0.3f;
     b.z = -0.2f;
     gColModel_9e0a00.SetBox(&b, &a);
-    gB_9e0a28 = 0;
+    gColModel_9e0a00.m_colSlot = 0;
     gColModel_9e0a30.AllocateData(0x4, 0, 0, 0, 0, 0);
     d = gColModel_9e0a30.m_pColData;
     a.x = 0.15f;
@@ -857,7 +824,7 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e0a48))->Set(1.4f, a);
+    gColModel_9e0a30.m_boundSphere.Set(1.4f, a);
     a.x = 0.3f;
     a.y = 0.6f;
     a.z = 0.15f;
@@ -865,7 +832,7 @@ void Func_5d7d50() {
     b.y = -0.6f;
     b.z = -0.15f;
     gColModel_9e0a30.SetBox(&b, &a);
-    gB_9e0a58 = 0;
+    gColModel_9e0a30.m_colSlot = 0;
     gColModel_9e0a60.AllocateData(0x4, 0, 0, 0, 0, 0);
     d = gColModel_9e0a60.m_pColData;
     a.x = -0.4f;
@@ -887,7 +854,7 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.5f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e0a78))->Set(1.7f, a);
+    gColModel_9e0a60.m_boundSphere.Set(1.7f, a);
     a.x = 0.7f;
     a.y = 1.2f;
     a.z = 0.3f;
@@ -895,7 +862,7 @@ void Func_5d7d50() {
     b.y = -0.2f;
     b.z = -0.3f;
     gColModel_9e0a60.SetBox(&b, &a);
-    gB_9e0a88 = 0;
+    gColModel_9e0a60.m_colSlot = 0;
     gColModel_9e0a90.AllocateData(0x4, 0, 0, 0, 0, 0);
     d = gColModel_9e0a90.m_pColData;
     a.x = -0.4f;
@@ -917,7 +884,7 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = -0.4f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e0aa8))->Set(1.4f, a);
+    gColModel_9e0a90.m_boundSphere.Set(1.4f, a);
     a.x = 0.7f;
     a.y = 0.2f;
     a.z = 0.3f;
@@ -925,7 +892,7 @@ void Func_5d7d50() {
     b.y = -0.9f;
     b.z = -0.3f;
     gColModel_9e0a90.SetBox(&b, &a);
-    gB_9e0ab8 = 0;
+    gColModel_9e0a90.m_colSlot = 0;
     gColModel_9e0ac0.AllocateData(0x2, 0, 0, 0, 0, 0);
     d = gColModel_9e0ac0.m_pColData;
     a.x = -0.3f;
@@ -939,7 +906,7 @@ void Func_5d7d50() {
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e0ad8))->Set(1.4f, a);
+    gColModel_9e0ac0.m_boundSphere.Set(1.4f, a);
     a.x = 0.7f;
     a.y = 0.4f;
     a.z = 0.4f;
@@ -947,7 +914,7 @@ void Func_5d7d50() {
     b.y = -0.4f;
     b.z = -0.4f;
     gColModel_9e0ac0.SetBox(&b, &a);
-    gB_9e0ae8 = 0;
+    gColModel_9e0ac0.m_colSlot = 0;
     gColModel_9e0af0.AllocateData(0x2, 0, 0, 0, 0, 0);
     d = gColModel_9e0af0.m_pColData;
     a.x = 0.0f;
@@ -961,7 +928,7 @@ void Func_5d7d50() {
     a.x = 0.4f;
     a.y = 0.0f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e0b08))->Set(0.7f, a);
+    gColModel_9e0af0.m_boundSphere.Set(0.7f, a);
     a.x = 1.1f;
     a.y = 0.3f;
     a.z = 0.3f;
@@ -969,7 +936,7 @@ void Func_5d7d50() {
     b.y = -0.3f;
     b.z = -0.3f;
     gColModel_9e0af0.SetBox(&b, &a);
-    gB_9e0b18 = 0;
+    gColModel_9e0af0.m_colSlot = 0;
     gColModel_9e0b20.AllocateData(0x2, 0, 0, 0, 0, 0);
     d = gColModel_9e0b20.m_pColData;
     a.x = 0.0f;
@@ -983,7 +950,7 @@ void Func_5d7d50() {
     a.x = 0.25f;
     a.y = 0.0f;
     a.z = 0.0f;
-    ((CColSphere*)(gO_9e0b38))->Set(0.5f, a);
+    gColModel_9e0b20.m_boundSphere.Set(0.5f, a);
     a.x = 0.7f;
     a.y = 0.2f;
     a.z = 0.2f;
@@ -991,8 +958,8 @@ void Func_5d7d50() {
     b.y = -0.2f;
     b.z = -0.2f;
     gColModel_9e0b20.SetBox(&b, &a);
-    gF_9e0b74 = 0.25f;
-    gB_9e0b48 = 0;
+    gColModel_9e0b50.m_boundSphereRadius = 0.25f;
+    gColModel_9e0b20.m_colSlot = 0;
     b.x = -0.25f;
     b.y = -0.25f;
     b.z = -0.25f;
@@ -2374,7 +2341,7 @@ void LoadWeaponData_5dbd50() {
             int g = 0;
             while (g < g_bc6120 && strcmp(group, CAnimManager::GetAnimGroupName(g)))
                 g++;
-            WeaponEffectRecord* r = (WeaponEffectRecord*)gWeaponEffects_d162e8[0] + (g - 11);
+            WeaponEffectRecord* r = &gWeaponEffects_d162e8[g - 11];
             r->field_10 = (short)s1;
             r->field_0 = a;
             r->field_4 = b;
@@ -2659,7 +2626,7 @@ void InitWeaponInfo() {
         w->m_fSpread = 0.0f;
     }
     for (int i = 0; i < 21; i++) {
-        WeaponEffectRecord* r = (WeaponEffectRecord*)gWeaponEffects_d162e8[i];
+        WeaponEffectRecord* r = &gWeaponEffects_d162e8[i];
         r->field_0 = 0.0f;
         r->field_4 = 0.0f;
         r->field_10 = 0;

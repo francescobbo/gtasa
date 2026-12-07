@@ -201,7 +201,6 @@ void* __fastcall GetTaskDuck(void* self, int, int a);                      // 0x
 void __fastcall ForceStopMove(void* self, int);                              // 0x6c07e0 (gta-reversed, by behaviour)
 bool __fastcall Func_5fbea0(void* self, int /* unused edx */);             // 0x5fbea0
 void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
-char __fastcall IsPlayer(void* self, int);                              // 0x5fb9a0
 void __fastcall GetTransformedBonePosition(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
 void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
 void __fastcall RotateTorsoForArm(void* self, int, void* pos);                   // 0x619f90 (gta-reversed, by behaviour)
@@ -614,14 +613,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             v[1] = pf->y;
             v[2] = pf->z;
         }
-        if (!IsPlayer(p, 0)) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
+        if (!p->IsPlayer()) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
         if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
             ped->m_member50c.Func_619de0((CVector*)v, this->field_2c->blendAmount);
         } else {
             if (this->field_39 == 0 || this->field_3a == 0) {
                 unsigned int who = 0xffffffff;
                 if ((tgt->m_typeStatus & 7) == 3) {
-                    who = IsPlayer(p, 0) ? ped->m_playerData->m_nTargetBone : 3;
+                    who = p->IsPlayer() ? ped->m_playerData->m_nTargetBone : 3;
                 }
                 if (this->field_3a == 0 && 0.9800000190734863 < this->field_2c->blendAmount) {
                     gIkMgr.Func_636750("TaskUseGun", ped, tgt, 0x98967f, (int)who, 0, 1, 0.25f, 0xfa, 3, 0);
@@ -642,7 +641,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     }
     if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
         if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
-            if (!IsPlayer(p, 0))
+            if (!p->IsPlayer())
                 ped->m_member50c.Func_619b30(ped->field_73c, 0.0f, false, this->field_2c->blendAmount);
             else
                 ped->m_member50c.Func_619b30(ped->m_fCurrentRotation, ped->m_playerData->m_fLookPitch, false,

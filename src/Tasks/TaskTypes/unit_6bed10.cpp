@@ -27,6 +27,8 @@
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
 #include "rw_api.h"
+#include "World.h"
+#include "events/EventGlobalGroup.h"
 
 
 // 0x6bed10
@@ -928,7 +930,6 @@ void CTaskSimpleHoldEntity::Func_6c15d0(CPed* ped) {
 }
 
 // ---- 0x6c16e0
-CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 // lets the entity go (collision back on, ignoring the ped): objects are thrown (a = true: the
 // ped's speed plus a little up / sideways / forward; placed at the ped's feet when that collides,
 // or for fixed objects) or just put down; a player's drop of a +0x140 0x2000 object makes a quiet
@@ -1024,8 +1025,6 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
 
 // priority 1 / 2: the anim faded out and released, the entity dropped (0x6c16e0); else only the fade
 // Draft callees for 0x6c1a40 / 0x6c1c20 / 0x6c1fe0 (thiscall ones take the object as a first argument).
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
-void* TaskNew(unsigned size);                                                                                                                                           // 0x639c00 (operator new)
 
 // 0x6c1a40
 void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
@@ -1432,7 +1431,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     CVector tmp;
     CVector* out = MultiplyMatrixWithVector(&tmp, e->m_matrix, (CVector*)pf1c);
     float dir[3] = {out->x, out->y, out->z};
-    void* obj = TaskNew(0x28);
+    void* obj = CTask::operator new(0x28);
     if (obj == 0) return 0;
     return ::new (obj) CTaskComplexGoToPointAndStandStill(4, (CVector*)dir, 0.2f, 0.0f, 0, 1);
 }

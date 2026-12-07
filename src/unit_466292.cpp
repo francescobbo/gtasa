@@ -49,8 +49,6 @@ extern CPathNode* gPathNodes[64];                                           // 0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
-bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, void** hit, bool a4, bool a5, bool a6,
-                        bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90
 
 static CVector Add_467(const CVector& p, const CVector& d, float s) {
     CVector r;
@@ -516,7 +514,7 @@ void GenerateRoadBlocks() {
                     p2.y += 0.0f;
                     p2.z = (float)(p2.z + 1.0);
                     CColPoint cp;
-                    void* hit;
+                    CEntity* hit;
                     if (ProcessLineOfSight(&p1, &p2, &cp, &hit, true, false, false, false, false, false, false, false))
                         continue;
                     CVector from = node->GetPos();

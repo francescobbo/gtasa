@@ -19,8 +19,11 @@
 #include "Timer.h"
 float gSpeeds_91e754[3] = {1.08f, 1.0f, 0.92f}; // 0x91e754
 float g_91e76c = 0.0004f; // 0x91e76c
-unsigned gTimes_91e778[4] = {6500, 0x40533333, 5000, 5000}; // 0x91e778
+// 0x91e778..0x91e787 are four scalars, not an array: +4 is a float (3.3f) between the times
+unsigned gTime_91e778 = 6500; // 0x91e778
 float gF_91e77c = 3.3f; // 0x91e77c
+unsigned gTime_91e780 = 5000; // 0x91e780
+unsigned gTime_91e784 = 5000; // 0x91e784
 int gCount_bf0980; // 0xbf0980
 int gType_bf0984; // 0xbf0984
 int gDelay_bf0988; // 0xbf0988
@@ -231,7 +234,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             break;
         }
         case 2:
-            if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeMs) {
+            if (gTime_91e784 + gLastTime_bf09cc < gTimeMs) {
                 if (gGateSound)
                     (gGateSound)->StopSound();
                 gState_bf098c = 3;
@@ -239,7 +242,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             }
             goto fade;
         case 3:
-            if (gTimes_91e778[0] + gLastTime_bf09cc < gTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
+            if (gTime_91e778 + gLastTime_bf09cc < gTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
                 s.Initialise(0x11, 0xd, this, gPt_bf09b4, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                 (&s)->m_Speed = gGate_91e774;
                 (&s)->m_RollOffFactor = gGate_91e79c;
@@ -250,14 +253,14 @@ void CAEGlobalWeaponAudioEntity::Service() {
             }
             break;
         case 4:
-            if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeMs) {
+            if (gTime_91e784 + gLastTime_bf09cc < gTimeMs) {
                 if (gGateSound)
                     (gGateSound)->StopSound();
                 gState_bf098c = 0;
                 break;
             }
         fade:
-            if (gTimes_91e778[2] + gLastTime_bf09cc < gTimeMs && gGateSound)
+            if (gTime_91e780 + gLastTime_bf09cc < gTimeMs && gGateSound)
                 gGateSound->m_Volume -= gF_91e77c;
             break;
         case 5:

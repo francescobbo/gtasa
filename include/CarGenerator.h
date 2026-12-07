@@ -43,3 +43,7 @@ public:
 };
 typedef char CCarGenerator_size_check[sizeof(CCarGenerator) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 extern CCarGenerator gCarGenerators[500]; // 0xca8a70
+// a parked car generator in the first free slot (angle in degrees); its index or -1 (unit_6f3e47.cpp)
+int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force,
+                    unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay,
+                    unsigned char ipl, unsigned char flag2); // 0x6f4420

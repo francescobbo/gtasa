@@ -335,7 +335,6 @@ void __stdcall Func_651f80(CVehicle* veh) {
     p->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
 }
 
-void* Func_639c00_651(unsigned size); // 0x639c00 TaskNew
 
 // 0x651fd0
 CTask* CTaskComplexDieInCar::Func_651fd0(int type, CPed* ped) {

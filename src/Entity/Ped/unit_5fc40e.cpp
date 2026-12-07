@@ -24,6 +24,7 @@
 #include "events/EventClasses.h"
 #include "AEAudioGameState.h"
 #include "AEAudioPlatform.h"
+#include "World.h"
 
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
@@ -139,8 +140,6 @@ apply:
 }
 
 float gWaterLevel_5fd; // 0xcac99c (set by 0x6f8240)
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
-                         bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 float Func_578d80();                                                                      // 0x578d80
 float Func_578da0();                                                                      // 0x578da0
 float Func_578dc0();                                                                      // 0x578dc0
@@ -269,7 +268,6 @@ void CPed::SetPedDefaultDecisionMaker() {
 float Draft_54ced0(float x1, float y1, float x2, float y2);
 extern int __cdecl _ftol2_sse(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
 CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
-char IsLineOfSightClear(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in the sphere
 void Func_624a40(CVector* p);                                                                   // 0x624a40
 
@@ -512,7 +510,6 @@ float LimitAngle(float);                      // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // Field offsets follow the original object layout.
-bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90 (line of sight)
 // 0x5fd2b0
 bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     CEntity* self = (CEntity*)this;

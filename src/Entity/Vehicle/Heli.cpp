@@ -28,9 +28,10 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "PlayerPed.h"
-extern int gCarCounts[9]; // 0x9e0bd4
+#include "World.h"
+#include "StreamingInfo_407.h"
+extern int gCarCounts[7]; // 0x9e0bd4
 int d6c_cb92d4; // 0xcb92d4
-int g_cb9040; // 0xcb9040
 float g_cb9054; // 0xcb9054
 float g_cb9058; // 0xcb9058
 float g_cb905c; // 0xcb905c
@@ -113,7 +114,7 @@ int Func_6f8e10() {
     gHeliSearchLights[0].m_vecOrigin.x = 0.0f;
     gHelis[0] = 0;
     g_cb9054 = 0.0f;
-    g_cb9040 = 0;
+    gHelis[1] = 0;
     g_cb9058 = 0.0f;
     g_cb9044 = 0;
     g_cb905c = 0.0f;
@@ -590,7 +591,6 @@ float g_94b39c = 1.66f; // 0x94b39c
 // Callees of 0x6f9d40 and 0x6fa220 / 0x6fad60 (draft signatures from the Ghidra call sites).
 char GetIsTimeInRange(int a, int b);                                                                                                // 0x53aff0
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                                                // 0x74b5d0
-bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 
 // 0x6f9d40
 // shortcut: draft, not matched (13% by bytes). The original's stack frame (local_98 buffer, SEH frame, the
@@ -858,7 +858,7 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
     }
     if (self->field_9b9 == 0) return 0;
     if ((self->m_physicalFlags & 0x100) != 0) return 0;
-    if (g_95def4 != 1) return 0;
+    if (gStreamingInfo[285].loadState != 1) return 0;
     if ((DraftCall_00853e0c() & 0x7f) != 0) return 0;
 
     CMatrixLink* hp = self->m_matrix;

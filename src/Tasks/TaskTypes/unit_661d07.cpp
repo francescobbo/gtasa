@@ -25,13 +25,13 @@
 #include "events/EventClasses.h"
 #include "PointRoute.h"
 #include "DamageMgr.h"
+#include "events/EventGlobalGroup.h"
 
 extern unsigned char gPlayerIndex;                                              // 0xc100bc
 void Func_66ca90(CPed* ped, CVehicle* veh, int door);                               // 0x66ca90
 extern char gJackHelpShown_661;                                                     // 0xc98f99 the "JCK_HLP" help was shown
 extern CText gText;                                                                 // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
-CEventGroup* GetEventGlobalGroup();                                                 // 0x4b31c0
 
 // 0x661d10
 CPointRoute& CPointRoute::CopyFrom_661d10(const CPointRoute& source) {

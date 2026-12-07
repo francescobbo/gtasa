@@ -48,8 +48,10 @@ extern float gExplosionSpeeds_91e734[3];                 // 0x91e734
 extern float gFireSpeeds_91e740[5];                      // 0x91e740
 extern float gSpeeds_91e754[3];                          // 0x91e754
 extern float g_91e76c;                                   // 0x91e76c
-extern unsigned gTimes_91e778[4];                        // 0x91e778
+extern unsigned gTime_91e778;                            // 0x91e778
 extern float gF_91e77c;                                  // 0x91e77c
+extern unsigned gTime_91e780;                            // 0x91e780
+extern unsigned gTime_91e784;                            // 0x91e784
 extern float g_91e7b8;                                   // 0x91e7b8
 extern float g_91e7c0;                                   // 0x91e7c0
 extern float g_91e7c4;                                   // 0x91e7c4

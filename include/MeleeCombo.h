@@ -19,3 +19,4 @@ struct CMeleeCombo {
 };
 typedef char CMeleeCombo_size_check[sizeof(CMeleeCombo) == 0x88 || sizeof(void*) != 4 ? 1 : -1];
 extern CMeleeCombo gMeleeCombos[13]; // 0xca4908
+extern float gMeleeLevels_ca5008[5][3]; // 0xca5008 hit offsets per hit level (START_LEVELS of melee.dat)

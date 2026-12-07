@@ -24,6 +24,7 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "DataGlobalsC.h"
+#include "World.h"
 int gLastPlaneTime; // 0xcb918c
 
 extern char g_94b3e8;                              // 0x94b3e8 (generation enabled)
@@ -56,7 +57,6 @@ extern CVector gCamFront_bfcdcc;                                                
 extern unsigned short gScanCode;                                                                         // 0xc100c0
 void ClearScanCodes();                                                                                   // 0x57c660
 float GetATanOfXY(float x, float y);                                                                     // 0x54cbd0
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 char TestSphereSectorBuildings(int x, int y, void* buf, void* a, void* b, void* c);                                    // 0x419230 cdecl (the asm pushes the sphere three times)
 
 // 0x701f90

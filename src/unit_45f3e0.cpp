@@ -52,6 +52,7 @@
 #include "tReplayClothesBlock.h"
 #include "tReplayPedBlock.h"
 #include "tReplayBulletBlock.h"
+#include "World.h"
 extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 char gReplayMode; // 0xabaa48
 int g_9f7534_462; // 0x9f7534
@@ -300,8 +301,12 @@ bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
 // 0x460af0
 bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
 tReplayCursor g_9f7528_462; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
-int g_9f74c0_462[7]; // 0x9f74c0 (+0, +4, +0xc .. +0x18)
-int g_9f7544_462; // 0x9f7544
+int g_9f74c0_462; // 0x9f74c0 (cleared with g_9f74cc..g_9f74d8 and g_9f74c4_45f by 0x462c70; no other code)
+int g_9f74cc_462; // 0x9f74cc
+int g_9f74d0_462; // 0x9f74d0
+int g_9f74d4_462; // 0x9f74d4
+int g_9f74d8_462; // 0x9f74d8
+extern CCamera* g_9f74c4_45f; // 0x9f74c4 (defined below)
 char g_9f753c_462; // 0x9f753c
 char gReplayBufferState[8]; // 0x9f7540
 char g_9f7548_462[800000]; // 0x9f7548
@@ -407,12 +412,12 @@ void Func_462c70() {
     g_9f7528_462.base = 0;
     g_9f7528_462.bufIdx = 0;
     gReplayMode = 0;
-    g_9f74c0_462[6] = 0;
-    g_9f74c0_462[5] = 0;
-    g_9f74c0_462[4] = 0;
-    g_9f74c0_462[3] = 0;
-    g_9f74c0_462[1] = 0;
-    g_9f74c0_462[0] = 0;
+    g_9f74d8_462 = 0;
+    g_9f74d4_462 = 0;
+    g_9f74d0_462 = 0;
+    g_9f74cc_462 = 0;
+    g_9f74c4_45f = 0;
+    g_9f74c0_462 = 0;
     g_9f753c_462 = 0;
     g_9f7538_462 = g_9f7548_462;
     gReplayBufferState[0] = 2;
@@ -1091,7 +1096,6 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority);                          
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(CPed* ped, char a1);                                                                                     // 0x5bc1d0
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                // 0x5b3220
-bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 void CrtFree(void* p);                                                                                                  // 0x8534bd
 void* operator_new_852ef2(unsigned int sz);                                                                                         // 0x852ef2
 void SetTimeOfDay(int h, int m, int s);                                                                                      // 0x53b260

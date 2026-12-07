@@ -2,7 +2,6 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "DataGlobalsC.h"
-#include "SequenceRecord.h"
 
 // 0x6550a0
 bool CTaskComplexSequence::AddTask(CTask* t) {
@@ -29,22 +28,21 @@ void CTaskComplexSequence::Func_6550e0(int i, CTask* t) {
 }
 
 extern int gOpenSequence;                // 0x946bb8
-SequenceRecord gRecords_ca5114[0x40]; // 0xca5114
-// 64 records: owned objects deleted, counters cleared
+// 64 sequences: owned tasks deleted, index and repeat counters cleared
 // 0x655130
 void Func_655130() {
     gOpenSequence = -1;
     for (int r = 0; r < 0x40; r++) {
         gSequenceInUse[r] = 0;
-        CTask** p = gRecords_ca5114[r].tasks;
+        CTask** p = gSequences[r].tasks;
         for (int k = 0; k < 8; k++) {
             if (p[k])
                 delete p[k];
             p[k] = 0;
         }
-        gRecords_ca5114[r].count = 0;
-        gRecords_ca5114[r].field_24 = 0;
-        gRecords_ca5114[r].field_28 = 0;
+        gSequences[r].m_CurrTaskIdx = 0;
+        gSequences[r].m_RepeatMode = 0;
+        gSequences[r].m_RepeatedCnt = 0;
     }
 }
 
@@ -52,7 +50,7 @@ void Func_655130() {
 // 0x6551a0
 void DraftCall_6551a0() {
     volatile int r = 0; // original keeps the counter in its frame slot
-    SequenceRecord* rec = gRecords_ca5114;
+    CTaskComplexSequence* rec = gSequences;
     do {
         gSequenceInUse[r] = 0;
         CTask** p = rec->tasks;
@@ -62,11 +60,11 @@ void DraftCall_6551a0() {
             *p++ = 0;
         }
         r++;
-        rec->count = 0;
-        rec->field_24 = 0;
-        rec->field_28 = 0;
+        rec->m_CurrTaskIdx = 0;
+        rec->m_RepeatMode = 0;
+        rec->m_RepeatedCnt = 0;
         rec++;
-    } while (rec < gRecords_ca5114 + 0x40);
+    } while (rec < gSequences + 0x40);
 }
 
 // a free sequence slot (flag clear, no first task): 32..63 for a mission, else 0..31; -1 if none
@@ -74,7 +72,7 @@ void DraftCall_6551a0() {
 int FindFreeSequence(char missionCleanup) {
     int i = missionCleanup ? 0x20 : 0, end = missionCleanup ? 0x40 : 0x20;
     for (; i < end; i++)
-        if (!gSequenceInUse[i] && !gRecords_ca5114[i].tasks[0])
+        if (!gSequenceInUse[i] && !gSequences[i].tasks[0])
             return i;
     return -1;
 }

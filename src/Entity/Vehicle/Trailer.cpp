@@ -15,6 +15,7 @@
 #include <math.h>
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
+#include "unit_40ff50.h"
 
 
 // 0x703f50
@@ -340,7 +341,6 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
 }
 
 void __fastcall Assign(void* dst, int, void* src);                                                             // 0x41aa00 CColPoint::operator= (ret 4)
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140 cdecl
 
 // 0x705160
 int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {

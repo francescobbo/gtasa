@@ -172,23 +172,10 @@ extern unsigned char g_9435be; // 0x9435be
 extern int gPlugin_943ff8; // 0x943ff8
 extern int gPlugin_943ffc; // 0x943ffc
 extern int gMemoryUsed; // 0x95c898
-extern char g_95def4; // 0x95def4
 extern int g_9dd09c_40a; // 0x9dd09c
 extern char g_9e0554; // 0x9e0554
 extern int gLastCopCar_9e0bf8; // 0x9e0bf8
-extern unsigned char gCheat; // 0x9e0c74
-extern unsigned char g_9e0c7f; // 0x9e0c7f
-extern unsigned char g_9e0c80; // 0x9e0c80
-extern unsigned char g_9e0c81; // 0x9e0c81
-extern unsigned char g_9e0c82; // 0x9e0c82
-extern unsigned char g_9e0c84; // 0x9e0c84
-extern unsigned char g_9e0c85; // 0x9e0c85
-extern unsigned char g_9e0c86; // 0x9e0c86
-extern unsigned char g_9e0c87; // 0x9e0c87
-extern unsigned char g_9e0c9e; // 0x9e0c9e
-extern unsigned char g_9e0ca3; // 0x9e0ca3
-extern unsigned char gNoJoinB; // 0x9e0ca5
-extern unsigned char gNoJoinC; // 0x9e0ca6
+extern char gCheatActive[0x5c]; // 0x9e0c58 one flag per cheat (cleared at 0x43a850)
 extern int g_9e22a0; // 0x9e22a0
 extern unsigned int g_9e22b4; // 0x9e22b4
 extern unsigned char g_9e2307; // 0x9e2307
@@ -228,7 +215,6 @@ extern int gUSJTimer_b120c4; // 0xb120c4
 extern int gUSJState_b120c8; // 0xb120c8
 extern int gUSJCount; // 0xb120cc
 extern unsigned int gUSJDone_b120d0; // 0xb120d0
-extern char g_bc5b35_710; // 0xbc5b35
 extern int g_bfc07c; // 0xbfc07c
 extern short g_bfcc78; // 0xbfcc78
 // .data / .bss of the vehicle code (Vehicle.cpp)
@@ -245,21 +231,17 @@ extern unsigned int g_94ba34; // 0x94ba34
 extern float g_94bbd0; // 0x94bbd0
 extern float g_94bbd4; // 0x94bbd4
 extern float g_94bbd8; // 0x94bbd8
-extern float g_c09de8[1648]; // 0xc09de8 float table of 0x328-byte records: 8 records of 0xca floats (index = FindRecord 0..7, its loop is over gChains[8], unit_568ca0.cpp); fields at +0x0, +0x4 and +0x14 (0xc09dfc, was g_c09dfc) keep extern: the table overlaps gChains (0xc09ae0, 8 x 0x328) and the global at 0xc09e05
 extern float gSunDirs[16][3]; // 0xc0fc58 sun direction per time-cycle index (TimeCycle.cpp's table; was g_c0fc58/5c/60)
 extern float gTimeStep; // 0xc0fd50
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned short gScanCode; // 0xc100c0
-extern int g_c10210[1]; // 0xc10210 (0x190 bytes per player)
-extern float g_c10218[]; // 0xc10218 (a float per slot, indexed like g_c10210) keep extern: it is the +8 word of the 0x190-byte record array at 0xc10210, player count not provable (g_c10210 is int[1] too)
 class CPtrListDouble;
-extern CPtrListDouble g_c2c5f8[]; // 0xc2c5f8 list heads, 3 per cell (0x457a40 passes cell * 3 to 0x457140) keep extern: no count in the code (no loop bound or end pointer for the cells)
 extern float g_cac9f4; // 0xcac9f4
 extern unsigned int g_cb9048; // 0xcb9048
 extern struct RpClump* g_cb9228; // 0xcb9228
 class CEntity;
 extern CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their own col model copy)
-extern unsigned int g_cb92e9; // 0xcb92e9
+extern char g_cb92e9; // 0xcb92e9
 extern unsigned int g_cb92ec; // 0xcb92ec
 extern float gSunGlare; // 0xd0d030
 extern float g_d0d09c; // 0xd0d09c

@@ -35,6 +35,9 @@
 #include "Pools.h"
 #include "HandlingMgr.h"
 #include "PedGroup.h"
+#include "World.h"
+#include "Task.h"
+#include "events/EventGlobalGroup.h"
 int gNumTrackNodes_cb91c8[4]; // 0xcb91c8
 CTrainNode* gTrackNodes_cb91d8[4]; // 0xcb91d8
 char gTrain; // 0xcb91b9
@@ -218,8 +221,6 @@ void Func_706120(CVehicle* train, float v) { train->m_autoPilot.m_nCruiseSpeed =
 // 0x7061c0
 bool CTrain::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 // the collision lighting byte of the ground below the node (0x48 when nothing is hit), cached in +8
 // with +9 set
 // 0x706260
@@ -239,7 +240,6 @@ unsigned char CTrainNode::GetLightingFromCollision() {
     return light;
 }
 
-extern tHandlingData gHandling_caca24[];       // 0xcaca24 vehicle handling records
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
 // the train ctor: CVehicle, vehicle type 6, handling, model, colours, physics from the handling and
 // the train state (+0x5b8..)
@@ -320,14 +320,12 @@ void WorldRemove(class CEntity* e);                    // 0x57c480
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                         // 0x825a10
 RwObject* Func_4d1eb0(RwObject* object, void* data);                                              // 0x4d1eb0
 RwObject* Func_4d1e90(RwObject* obj, void* data);                                                 // 0x4d1e90
-CEventGroup* GetEventGlobalGroup();                                           // 0x4b31c0
 void SetTranslate(float, float, float);                                                // 0x5b1390
 void UpdateRW();                                                                   // 0x5b1e00
 void __fastcall CleanUpOldReference(void* ent, int, void* ref); // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity); kept: the member call worsens 0x706b10
 void __fastcall RegisterReference(CEntity* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
 int RandomRange(int lo, int hi);                                                      // 0x407320
 CPed* Func_631570(CVehicle* vehicle, bool driver, int pedType, int seat, bool cops, bool mission); // 0x631570
-void* TaskNew(unsigned size);                                                         // 0x639c00
 void __fastcall SetTask(CTaskManager* mgr, int, CTask* task, int slot, int b); // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
 
 // 0x7066c0
@@ -420,7 +418,7 @@ void __fastcall Func_706b10(CTrain* train) {
             train->m_nPassengerCounts = (unsigned char)((((unsigned char)(b - 1)) ^ b) & 0xf ^ b);
             RegisterReference(veh, 0, slot);
             CTaskComplexLeaveCarAndWander* task = 0;
-            void* tmem = TaskNew(0x1c);
+            void* tmem = CTask::operator new(0x1c);
             if (tmem) task = ::new (tmem) CTaskComplexLeaveCarAndWander((CVehicle*)train, 0, 0, true);
             SetTask(&veh->m_intelligence->m_TaskMgr, 0, task, 3, 0);
         }
@@ -1210,7 +1208,7 @@ void CTrain::Func_708510() {
         np[k] = mode == 0 ? rel[k] - bp[k] : bp[k] + rel[k];
 
     // seek task (0x58) carrying the target position at +0x44
-    void* seekMem = TaskNew(0x58);
+    void* seekMem = CTask::operator new(0x58);
     CTaskComplexSeekEntityXYOffset* seek = 0;
     if (seekMem) {
         ::new (seekMem) CTaskComplexSeekEntityXYOffset((CEntity*)best, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
@@ -1221,13 +1219,13 @@ void CTrain::Func_708510() {
         seek->moveState = 7;
     }
     CTaskComplexSequence* seq = 0;
-    void* seqMem = TaskNew(0x40);
+    void* seqMem = CTask::operator new(0x40);
     if (seqMem) {
         ::new (seqMem) CTaskComplexSequence();
         seq = (CTaskComplexSequence*)seqMem;
     }
     AddTask(seq, 0, seek);
-    void* altMem = TaskNew(0x50);
+    void* altMem = CTask::operator new(0x50);
     void* alt = 0;
     if (altMem) {
         if (mode == 0)
@@ -1546,21 +1544,17 @@ void CTrain::Teleport(CVector pos, char param_5) {
     return;
 }
 
-bool ProcessVerticalLine(float*, float, CColPoint*, void*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
 
 // 0x706660
 bool CTrain::IsInTunnel() {
-    bool bVar2;
-    CVector* pvVar3;
-    CColPoint local_34;
-    float local_8;
+    CVector* pos;
+    CColPoint colPoint;
+    CEntity* hit;
 
-    pvVar3 = &m_matrix->pos; // sic: matrix + 0x30 is formed before the null test, as in the original
+    pos = &m_matrix->pos; // sic: matrix + 0x30 is formed before the null test, as in the original
     if (m_matrix == 0)
-        pvVar3 = m_placement.GetPos();
-    local_8 = pvVar3->z + (float)100.0;
-    bVar2 = ProcessVerticalLine(&pvVar3->x, (float)(local_8), &local_34, (void*)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void*)((void*)0x0));
-    return bVar2;
+        pos = m_placement.GetPos();
+    return ProcessVerticalLine(pos, (float)(pos->z + 100.0), &colPoint, &hit, true, false, false, false, false, false, 0);
 }
 
 // 0x705b50

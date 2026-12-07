@@ -16,6 +16,7 @@ extern char g_abbe21[6]; // 0xabbe21
 CZone gMapZones_c2eb10[39]; // 0xc2eb10
 CZoneInfo gZoneInfos[380]; // 0xc2eff8
 CZone gNavigZones_c309a0[380]; // 0xc309a0
+unsigned short g_c2eff0; // 0xc2eff0 zone infos in use (AssignZoneInfo_585ae0 hands out the next)
 unsigned int g_c2eff4; // 0xc2eff4
 unsigned short g_c30934; // 0xc30934
 char g_c30938_586[100]; // 0xc30938

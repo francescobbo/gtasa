@@ -95,7 +95,8 @@
 #include "KeyFrameTrans.h"
 #include "Common.h"
 #include "rw_api.h"
-extern int gCarCounts[9]; // 0x9e0bd4
+#include "unit_40ff50.h"
+extern int gCarCounts[7]; // 0x9e0bd4
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4
 unsigned short gModel_93ffec = 65535; // 0x93ffec
@@ -116,7 +117,7 @@ float g_cac9f4; // 0xcac9f4
 unsigned int g_cb9048; // 0xcb9048
 RpClump* g_cb9228; // 0xcb9228
 CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8
-unsigned int g_cb92e9; // 0xcb92e9
+char g_cb92e9; // 0xcb92e9 a byte (cmp byte ptr at 0x70eea4)
 unsigned int g_cb92ec; // 0xcb92ec
 float g_d0d09c; // 0xd0d09c
 float g_d0d0a0; // 0xd0d0a0
@@ -136,15 +137,12 @@ static inline CVector MakeVector(float x, float y, float z) {
 void RequestModel_408b00(int, int);                                                                            // 0x408b00
 CVector* DivideVector(CVector*, const CVector*, float);                                                        // 0x4102e0
 void ColDataGetTrianglePlanes_4149b0(class CColData*);                                                         // 0x4149b0
-int ProcessColModels_417140(CMatrix*, CColModel*, CMatrix*, CColModel*, CColPoint*, CColPoint*, float*, bool);                   // 0x417140
 void ReportCrime(int, CEntity*, CPed*);                                                                        // 0x541920
 float LimitAngle(float);                                                                                       // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float, float, float, float);                                          // 0x54cae0
 float Func_56f8c0();                                                                                           // 0x56f8c0
 void IncrementStat_572cd0(unsigned short, float);                                                              // 0x572cd0
 void ClearScanCodes();                                                                                         // 0x57c660
-bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool);                         // 0x583820
-bool ProcessLineOfSight(CVector*, CVector*, CColPoint*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 void Func_5bc1d0(CPed*, char);                                                                                // 0x5bc1d0
 CPed* AddPed(int, int, CVector*, bool);                                                                        // 0x6301e0
 int Func_6758b0(CVehicle*, int);                                                                               // 0x6758b0
@@ -1879,7 +1877,6 @@ void CVehicle::PreRender() {
     ((CVehicleModelInfo*)gModelInfos[m_modelIndex])->SetEnvMapCoeff(light);
 }
 
-char gVehicleTxdStreamingStatus_710[5000][0x14]; // 0x9be330 (0x14 bytes per TXD slot): 5000 entries, index is the TXD pool slot m_nRemapTxd (AddTxdRef(currentTxd)), TXD pool holds 5000 slots (TxdStore.cpp:308)
 extern RwTexture* g_bc5bb8;                                // 0xbc5bb8
 void AddTxdRef(int slot);                           // 0x766060
 void RemoveTxdRef_766090(int slot);                 // 0x766090
@@ -1897,7 +1894,7 @@ void CVehicle::SetupRender() {
     short& pendingTxd = this->m_nRemapTxd;
     void*& texture = this->m_pRemapTexture;
     if (pendingTxd >= 0) {
-        if (gVehicleTxdStreamingStatus_710[pendingTxd][0] == 1) {
+        if (gStreamingInfo[20000 + pendingTxd].loadState == 1) {
             if (texture) {
                 texture = 0;
                 RemoveTxdRef_766090(currentTxd);
@@ -2046,7 +2043,7 @@ void CVehicle::SetModelIndex(int id) {
     CEntity::SetModelIndex(id);
     this->CustomCarPlate_TextureCreate(gModelInfos[id]);
     m_anExtras[0] = gChosenExtras[0];
-    m_anExtras[1] = g_bc5b35_710;
+    m_anExtras[1] = gChosenExtras[1];
     m_nMaxPassengers = Func_4d2ca0(id);
     switch (m_modelIndex) {
         case 0x1b9:
@@ -2488,7 +2485,7 @@ void CVehicle::UpdateComponentTilt(RwFrame* frame, float heightA, float heightB,
 }
 
 extern CColModel gColModel[4];                         // 0xcb9338
-float gSpecialColVals_cb9238[4][10]; // 0xcb9238 (+0 100, +0x10..+0x1c zeroed)
+extern float gHydraulics_6ce[4][10]; // 0xcb9230 (unit_6ce0a7.cpp)
 void Func_417120(CColModel* c);                        // 0x417120
 // a special col model slot for the vehicle (+0x48b; flag 0x4000000 of +0x40): kept if it has one, else the
 // first free of 4 gets a copy of its model's col model; false when all are used
@@ -2509,11 +2506,11 @@ bool CVehicle::GetSpecialColModel() {
         if (!c->m_pColData)
             c->AllocateData_41a5a0();
         *c = *gModelInfos[this->m_modelIndex]->m_pColModel;
-        gSpecialColVals_cb9238[i][0] = 100.0f;
-        gSpecialColVals_cb9238[i][4] = 0.0f;
-        gSpecialColVals_cb9238[i][5] = 0.0f;
-        gSpecialColVals_cb9238[i][6] = 0.0f;
-        gSpecialColVals_cb9238[i][7] = 0.0f;
+        gHydraulics_6ce[i][2] = 100.0f;
+        gHydraulics_6ce[i][6] = 0.0f;
+        gHydraulics_6ce[i][7] = 0.0f;
+        gHydraulics_6ce[i][8] = 0.0f;
+        gHydraulics_6ce[i][9] = 0.0f;
         return true;
     }
     return false;
@@ -5092,11 +5089,10 @@ void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
         float local_c = bVar1 == 3 ? -0.2f : -0.6f;
         iVar2 = FindRecord(key);
         if (iVar2 >= 0) {
-            int rec = iVar2 * 0xca; // record in floats (0x328 bytes)
-            double t = (double)g_c09de8[rec + 5] * 32.0;
-            double ba = (double)g_c09de8[rec] * (double)g_c09de8[rec + 5];
-            iVar2 = (int)t;
-            local_c = (float)((ba - g_c09de8[rec + 1] * iVar2) + local_c);
+            double t = (double)gChains[iVar2].field_31c * 32.0;
+            double ba = (double)gChains[iVar2].field_308 * (double)gChains[iVar2].field_31c;
+            int n = (int)t;
+            local_c = (float)((ba - gChains[iVar2].segLength * n) + local_c);
             uVar3 = (unsigned int)t;
         }
         float tmp[3] = {0.0f, 0.0f, local_c};
@@ -5586,9 +5582,8 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
         (((player = FindPlayerPed(0xffffffff), param_2 == player ||
                                                             (player = FindPlayerVehicle(0xffffffff, false), param_2 == player)) &&
           ((m_typeStatus & 0xf8) != 0x28)))) {
-        iVar6 = (unsigned int)gPlayerIndex * 400;
-        g_c10210[iVar6] = g_c10210[iVar6] + 2;
-        g_c10218[iVar6] = g_c10218[iVar6] + (float)1.0;
+        gPlayerInfos[gPlayerIndex].m_nHavocCaused = gPlayerInfos[gPlayerIndex].m_nHavocCaused + 2;
+        gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue = gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue + (float)1.0;
         iVar6 = rand();
         IncrementStat_572cd0(0x7d, (float)(iVar6 % 0x14 + 5));
     }

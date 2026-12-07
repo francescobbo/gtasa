@@ -108,6 +108,9 @@ struct CRunningScript {
 // the SCM image: script code (ip points into it, jumps are read unaligned) followed by the 4-byte
 // global variables at byte offsets, so it stays bytes
 extern char gScriptSpace[0x41ac8]; // 0xac12d0
+// the SCM's segments each start with a jump (opcode 2, type byte, int32 target): the target of the jump at
+// byte `at` (main.scm's first one at 0xac12d0, its target the dword at 0xac12d3)
+static inline int ScmJumpTarget(int at) { return *(int*)(gScriptSpace + at + 3); }
 extern int gMissionLocals[];
 extern CRunningScript* gActiveScripts;
 extern CRunningScript* gIdleScripts;

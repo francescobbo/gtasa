@@ -10,3 +10,6 @@ public:
             m_events[i] = 0;
     }
 };
+
+// the global event group, created on first use (unit_4b31c0.cpp)
+CEventGlobalGroup* GetEventGlobalGroup(); // 0x4b31c0

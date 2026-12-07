@@ -10,6 +10,7 @@
 #include "Ped.h"
 #include "Pad.h"
 #include "AnimBlendAssoc.h"
+#include "AnimBlock.h"
 #include "AnimBlendHierarchy.h"
 #include "tasks/TaskPlaceholders.h"
 #include <math.h>
@@ -51,7 +52,6 @@ void CBmx::GetFrameOffset(float* a0, float* a1) {
     *a1 = angle;
 }
 
-extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac keep extern: no bound in the code (group = anim file index), count not proved
 CVector GetBikeFramePosition(RwFrame* frame, RwFrame* root);
 
 // 0x6ee540
@@ -59,7 +59,7 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
     this->m_nVehicleSubType = 10;
     CBaseModelInfo* info = gModelInfos[model];
     int group = info->GetAnimFileIndex();
-    int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
+    int animation = gAnimBlocks[group].groupId;
     this->m_rideAnimGroup = animation >= 7 && animation <= 9 ? animation : 7;
     this->m_nFixLeftHand = 0;
     this->m_nFixRightHand = 0;

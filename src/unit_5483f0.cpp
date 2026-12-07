@@ -115,7 +115,6 @@ void ResetGameLogicState(char keep);                                            
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                              // 0x488ad0
 char Func_53ae90(int a0);                                                                                                                                                    // 0x53ae90
 void ReportCrime(int type, CEntity* victim, CPed* by);                                                                                                                       // 0x541920
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 void Func_5d8f70(int);                                                                                                                                                       // 0x5d8f70
 bool Func_5ed1d0(bool* versionMismatch);                                                                                                                                     // 0x5ed1d0
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
@@ -3766,7 +3765,6 @@ float gDraft_93fd58 = 5.9604645e-8f; // 0x93fd58
 short NumberOfScriptSearchLights; // 0xb02d9c
 extern char g_bd6f3d;            // 0xbd6f3d
 extern unsigned char gActiveCam;   // 0xbfc4a1
-extern float gDraft_bfc754[];         // 0xbfc754 keep extern: a float field of gCamera.m_cams[] (0x238 stride, gCamera 0xbfc448), a definition would overlap gCamera
 extern unsigned char g_bfee48[1024]; // 0xbfee48
 int g_bffbb0; // 0xbffbb0
 extern int g_bffbb8;             // 0xbffbb8
@@ -4787,7 +4785,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     float nearClip = gRwCamera->nearPlane;
     float farClip = gRwCamera->farPlane;
     float f1 = 0.0f;
-    float camVal = gDraft_bfc754[(unsigned int)gActiveCam * 0x8e];
+    float camVal = gCamera.m_cams[gActiveCam].m_vecFront.z;
     if (camVal <= 0.0f)
         f1 = -camVal;
     f1 = (farClip - nearClip) * (((float)0.25 * f2 - f2) * f1 + f2);

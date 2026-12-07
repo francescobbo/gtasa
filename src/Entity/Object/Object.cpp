@@ -36,6 +36,8 @@
 #include "Timer.h"
 #include "Brains.h"
 #include "DataGlobalsC.h"
+#include "World.h"
+#include "Shadows.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short g_93fe90 = 65535; // 0x93fe90
 unsigned short g_93febc = 65535; // 0x93febc
@@ -181,7 +183,6 @@ void ClearBlip(int type, int handle);                  // 0x5a52d0
 void RemoveTxdRef_766090(int slot);                    // 0x766090
 // list node {object, next, prev} of the object list headed at 0xc2e000
 extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
-CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);       // 0x567e70
 void PtrNodeDoubleFree(CPtrNodeDouble* n);        // 0x567e80
 
 // 0x5b62e0
@@ -358,8 +359,6 @@ void CObject::Init() {
 float Func_548aa0(float f); // 0x548aa0 (rounds up)
 extern float gTimeStep;     // 0xc0fd50
 float g_9435d8 = 0.5f; // 0x9435d8 0.5
-bool ProcessVerticalLine(CVector* pos, float zMin, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
-                         bool a8, bool a9, int* a10);        // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
 float Func_5b5f80(unsigned char packed, float scale);        // 0x5b5f80
 int GetClumpPluginInt(void* obj);                            // 0x767220 (the clump's alpha)
 void SetClumpPluginInt(void* obj, int v);                    // 0x767200
@@ -971,8 +970,6 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
 
 void WorldRemove(CEntity* e);                            // 0x57c480
 void WorldAdd(CEntity* e);                               // 0x57c410
-void AddPermanentShadow_746680(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e, int f, int g,
-                     float h, int life, float i);                                                             // 0x746680
 void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940 (pos by value)
 // an explosion (type 9) half a metre above the object (from the player); then damage effects 200 / 202 take
 // 10000 damage, others not static get a random push up; object data +0x20 == 2: its effect (+0x30) at +0x24

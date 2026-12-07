@@ -16,6 +16,7 @@
 #include "PedGroup.h"
 #include "AEAudioEntity.h"
 #include "events/EventClasses.h"
+#include "World.h"
 
 // 0x664260
 CTaskComplexDragPedFromCar::CTaskComplexDragPedFromCar(CPed* ped, int a) : CTaskComplexEnterCar(0, false, false, true, false) {
@@ -56,8 +57,6 @@ bool Func_675530(CVehicle* veh, int door);               // 0x675530
 // (0xd4, unless the subtask is 0x2cf), a damage event (9, 0x4b33e0) on 0x329 / 0xce, 0x2cf; the
 // 0x32e jump-out on events 0x21 / 0x42 blends anim 0x7d (8 or 16) instead of aborting
 int Func_675820(void* veh, CPed* ped); // 0x675820 the ped's door
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
-                         bool b3, bool b4, bool b5, int* b6);          // 0x5807f0
 // 0x6652b0
 bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
     CPed* ped = pp;

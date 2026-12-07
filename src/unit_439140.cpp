@@ -26,11 +26,7 @@
 #include "ColModel.h"
 #include "BaseModelInfo.h"
 #include <math.h>
-unsigned char g_9e0c81; // 0x9e0c81
-unsigned char g_9e0c86; // 0x9e0c86
-unsigned char g_9e0c87; // 0x9e0c87
-unsigned char g_9e0c9e; // 0x9e0c9e
-unsigned char g_9e0ca3; // 0x9e0ca3
+#include "Task.h"
 void Func_43b630();    // 0x43b630
 void Func_43bb10();    // 0x43bb10
 void Func_43c4e0();    // 0x43c4e0 (no arguments: cdecl, never reads [ebp+8])
@@ -72,7 +68,7 @@ void Func_425020(CHeli* p0);                                                    
 void Draft_42b4a0(CHeli* veh);                                                         // 0x42b4a0
 void Func_431280(CVehicle* param_1);                                                         // 0x431280
 void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
-void Draft_4358d0(char* veh, int a2, float tx, float ty, float vx, float vy,
+void Draft_4358d0(CVehicle* veh, CEntity* target, float tx, float ty, float vx, float vy,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x4358d0
 void Draft_42a420(CVehicle* veh_, float tx, float ty, float vx, float vy,
                   float* steer, float* gas, float* brake, char* handbrake);               // 0x42a420
@@ -243,7 +239,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
             float vy = FindPlayerSpeed(-1)->y;
             CVector c2;
             float ty = FindPlayerCoors_560ce0(&c2, -1)->y;
-            Draft_4358d0((char*)bytes, (int)(intptr_t)Func_560df0_41e(-1), pos1->x, ty, speed1->x, vy,
+            Draft_4358d0(bytes, Func_560df0_41e(-1), pos1->x, ty, speed1->x, vy,
                          steer, gas, brake, handbrake);
             return;
         }
@@ -266,7 +262,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
             float* pos = PosOf_439140(target);
             CPhysical* phys = (CPhysical*)target;
-            Draft_4358d0((char*)bytes, (int)(intptr_t)target, pos[0], pos[1], phys->m_moveSpeed[0], phys->m_moveSpeed[1],
+            Draft_4358d0(bytes, target, pos[0], pos[1], phys->m_moveSpeed[0], phys->m_moveSpeed[1],
                          steer, gas, brake, handbrake);
             return;
         }
@@ -639,19 +635,19 @@ float g_9141bc = 0.0004f; // 0x9141bc
 // rotation from x, y, z (keeping the position), or only the heading without a matrix
 // 0x43be70 target: ?Func_43be70@@YAXH@Z
 __declspec(noinline) void Func_43be70(int a0) {
-    if (g_9e0c81 && a0 != 41) {
+    if (gCheatActive[41] && a0 != 41) {
         Func_43b630();
     }
-    if (g_9e0c86 && a0 != 46) {
-        g_9e0c86 = 0;
+    if (gCheatActive[46] && a0 != 46) {
+        gCheatActive[46] = 0;
     }
-    if (g_9e0c87 && a0 != 47) {
-        g_9e0c87 = 0;
+    if (gCheatActive[47] && a0 != 47) {
+        gCheatActive[47] = 0;
     }
-    if (g_9e0c9e && a0 != 70) {
+    if (gCheatActive[70] && a0 != 70) {
         Func_43bb10();
     }
-    if (g_9e0ca3 && a0 != 75) {
+    if (gCheatActive[75] && a0 != 75) {
         Func_43c4e0();
         return;
     }
@@ -717,10 +713,6 @@ void DoCheats() {
 // 0x899270 target: ??__Eg_9e0c0c@@YAXXZ
 float g_9e0c0c = g_9141bc * 10.0; // 0x9e0c0c
 
-unsigned char g_9e0c68; // 0x9e0c68
-unsigned char g_9e0c7f; // 0x9e0c7f
-unsigned char g_9e0c80; // 0x9e0c80
-unsigned char g_9e0c82; // 0x9e0c82
 void SetPedSlots(int* models); // 0x40ce10
 void BulkCall_43c1f0();             // 0x43c1f0
 
@@ -728,8 +720,8 @@ void BulkCall_43c1f0();             // 0x43c1f0
 void Func_43b5d0() {
     int local[8];
 
-    g_9e0c7f = g_9e0c7f == '\0';
-    if ((bool)g_9e0c7f) {
+    gCheatActive[39] = gCheatActive[39] == '\0';
+    if ((bool)gCheatActive[39]) {
         local[3] = 0xfffffffe;
         local[4] = 0xfffffffe;
         local[5] = 0xfffffffe;
@@ -747,8 +739,8 @@ void Func_43b5d0() {
 void Func_43b760() {
     int local[8];
 
-    g_9e0c82 = g_9e0c82 == '\0';
-    if ((bool)g_9e0c82) {
+    gCheatActive[42] = gCheatActive[42] == '\0';
+    if ((bool)gCheatActive[42]) {
         local[0] = 0x66;
         local[1] = 0x67;
         local[2] = 0x68;
@@ -766,8 +758,8 @@ void Func_43b760() {
 void Func_43c350() {
     int local[8];
 
-    g_9e0c80 = g_9e0c80 == '\0';
-    if ((bool)g_9e0c80) {
+    gCheatActive[40] = gCheatActive[40] == '\0';
+    if ((bool)gCheatActive[40]) {
         local[5] = 0xfffffffe;
         local[6] = 0xfffffffe;
         local[7] = 0xfffffffe;
@@ -778,10 +770,10 @@ void Func_43c350() {
         local[4] = 0xf8;
         SetPedSlots(local);
         BulkCall_43c1f0();
-        g_9e0c68 = 1;
+        gCheatActive[16] = 1;
         return;
     }
-    g_9e0c68 = 0;
+    gCheatActive[16] = 0;
     BulkCall_43c1f0();
     return;
 }
@@ -799,7 +791,6 @@ void Func_43b230() {
     return;
 }
 
-unsigned char g_9e0c85; // 0x9e0c85
 void SetPedSlots(int* models); // 0x40ce10
 void Func_5bc1d0(CPed*, char);                   // 0x5bc1d0
 
@@ -810,8 +801,8 @@ void Func_43b7f0() {
     char cVar3;
     int local[8];
 
-    g_9e0c85 = g_9e0c85 == '\0';
-    if ((bool)g_9e0c85) {
+    gCheatActive[45] = gCheatActive[45] == '\0';
+    if ((bool)gCheatActive[45]) {
         local[0] = 0xf9;
         local[1] = 0x3f;
         local[2] = 0x40;
@@ -847,10 +838,6 @@ void Func_43b3e0() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-unsigned char g_9e0c84; // 0x9e0c84
-extern struct {
-    unsigned char a, b;
-} gBranchDraft_9e0c78;                 // 0x9e0c78
 void RequestModel_408b00(int, int);    // 0x408b00
 void SetPedSlots(int* models); // 0x40ce10
 
@@ -862,29 +849,29 @@ void Func_43c3d0() {
     struct {
         int v;
     } zero = {}; // sic: zero kept in a register, see matching-patterns
-    g_9e0c84 = g_9e0c84 == (unsigned char)zero.v;
-    if (g_9e0c84 != (unsigned char)zero.v) {
+    gCheatActive[44] = gCheatActive[44] == (char)zero.v;
+    if (gCheatActive[44] != (char)zero.v) {
         int ids[8] = {0x75, 0x76, 0x78, -2, -2, -2, -2, -2}; // -2 is 0xfffffffe
         SetPedSlots(ids);
-        if (g_9e0c81 != (unsigned char)zero.v) {
+        if (gCheatActive[41] != (char)zero.v) {
             Func_43b630();
         }
-        if (g_9e0c86 != (unsigned char)zero.v) {
-            g_9e0c86 = (unsigned char)zero.v;
+        if (gCheatActive[46] != (char)zero.v) {
+            gCheatActive[46] = (char)zero.v;
         }
-        if (g_9e0c87 != (unsigned char)zero.v) {
-            g_9e0c87 = (unsigned char)zero.v;
+        if (gCheatActive[47] != (char)zero.v) {
+            gCheatActive[47] = (char)zero.v;
         }
-        if (g_9e0c9e != (unsigned char)zero.v) {
+        if (gCheatActive[70] != (char)zero.v) {
             Func_43bb10();
         }
-        if (g_9e0ca3 != (unsigned char)zero.v) {
+        if (gCheatActive[75] != (char)zero.v) {
             Func_43c4e0();
         }
         ResortCarLists();
-        if (gBranchDraft_9e0c78.b == (unsigned char)zero.v) {
-            gBranchDraft_9e0c78.a = (unsigned char)zero.v;
-            gBranchDraft_9e0c78.b = 1;
+        if (gCheatActive[33] == (char)zero.v) {
+            gCheatActive[32] = (char)zero.v;
+            gCheatActive[33] = 1;
         }
         RequestModel_408b00(0x153, 2);
         LoadAllRequestedModels_40fc00(zero.v);
@@ -892,8 +879,8 @@ void Func_43c3d0() {
         ((CPed*)FindPlayerPed(-1))->SetCurrentWeapon(8);
         return;
     }
-    if (gBranchDraft_9e0c78.b != (unsigned char)zero.v) {
-        gBranchDraft_9e0c78.b = (unsigned char)zero.v;
+    if (gCheatActive[33] != (char)zero.v) {
+        gCheatActive[33] = (char)zero.v;
     }
 }
 
@@ -906,8 +893,8 @@ void Func_43c4e0() {
     char cVar2;
     int local_24[8];
 
-    g_9e0ca3 = g_9e0ca3 == '\0';
-    if ((bool)g_9e0ca3) {
+    gCheatActive[75] = gCheatActive[75] == '\0';
+    if ((bool)gCheatActive[75]) {
         local_24[0] = 0xc4;
         local_24[1] = 0xc5;
         local_24[2] = 0xc6;
@@ -927,16 +914,16 @@ void Func_43c4e0() {
         if (pvVar1->m_pedState != 0x32) {
             Func_5bc1d0(FindPlayerPed(-1), (char)0);
         }
-        if (g_9e0c81 != '\0') {
+        if (gCheatActive[41] != '\0') {
             Func_43b630();
         }
-        if (g_9e0c86 != '\0') {
-            g_9e0c86 = '\0';
+        if (gCheatActive[46] != '\0') {
+            gCheatActive[46] = '\0';
         }
-        if (g_9e0c87 != '\0') {
-            g_9e0c87 = '\0';
+        if (gCheatActive[47] != '\0') {
+            gCheatActive[47] = '\0';
         }
-        if (g_9e0c9e != '\0') {
+        if (gCheatActive[70] != '\0') {
             Func_43bb10();
         }
         ResortCarLists();
@@ -944,13 +931,10 @@ void Func_43c4e0() {
     return;
 }
 
-extern unsigned char g_c1021f;   // 0xc1021f
-unsigned char g_9e0c66; // 0x9e0c66
 void SetModelIsDeletable_40a060(int);    // 0x40a060
 void ResortCarLists();              // 0x40bc10
 unsigned int GetPedTypeBit(int);   // 0x6251d0
 void SetPedRelationship(int, int, int); // 0x625890
-void* TaskNew(unsigned int); // 0x639c00
 void ForceWeatherNow(int);           // 0x75cb50
 
 // 0x43a880
@@ -1088,7 +1072,7 @@ void Func_43ac90() {
 // 0x43b160
 void MoreBulkCall_43b160() {
     // the value is converted before the call (original: movzx, fild, fstp to the same slot)
-    float value = (float)g_c1021f;
+    float value = (float)gPlayerInfos[0].m_nMaxHealth;
     CPlayerPed* ped = FindPlayerPed(-1);
     ped->m_fHealth = value;
     // the original calls FindPlayerVehicle(-1, false) again for every access below (no value is kept)
@@ -1109,8 +1093,8 @@ void MoreBulkCall_43b160() {
 
 // 0x43b630
 void Func_43b630() {
-    g_9e0c81 = (g_9e0c81 == 0);
-    if (g_9e0c81) {
+    gCheatActive[41] = (gCheatActive[41] == 0);
+    if (gCheatActive[41]) {
         int models[8];
         models[0] = 0x12;
         models[1] = 0x2d;
@@ -1163,8 +1147,8 @@ void Func_43b9f0() {
 
 // 0x43bb10
 void Func_43bb10() {
-    g_9e0c9e = (g_9e0c9e == 0);
-    if (g_9e0c9e) {
+    gCheatActive[70] = (gCheatActive[70] == 0);
+    if (gCheatActive[70]) {
         int models[8];
         models[0] = 0xa7;
         models[1] = 0xcd;
@@ -1202,8 +1186,8 @@ void Func_43bb10() {
 
 // 0x43c0a0
 void Func_43c0a0() {
-    g_9e0c66 = (g_9e0c66 == 0);
-    if (g_9e0c66) {
+    gCheatActive[14] = (gCheatActive[14] == 0);
+    if (gCheatActive[14]) {
         int i = 4;
         do {
             SetPedRelationship(4, i, 0xfffff);

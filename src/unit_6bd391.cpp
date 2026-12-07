@@ -134,7 +134,6 @@ CTask* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
     return new CTaskSimpleCarDrive(field_c, 0, 0);
 }
 
-void* TaskNew(unsigned int size); // 0x639c00 operator new
 int RandomRange(int lo, int hi);      // 0x407320
 extern float gTimeStep;                // 0xc0fd50
 

@@ -47,7 +47,6 @@ ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 float g_c97e7c; // 0xc97e7c (a facing threshold)
 double g_9158ac = 4.890937649986092e-31; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
-bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int Func_4b36b0();                         // 0x4b36b0
 bool PedsInSameGroup(void* a, void* b);                         // 0x613ac0
@@ -438,8 +437,6 @@ bool CEventBuildingCollision::TakesPriorityOver(CEvent* other) {
     return type != GetEventType();
 }
 
-extern char g_c1021d[];                              // 0xc1021d (400-byte stride by gPlayerIndex) keep extern: overlaps g_c10220 (one per-player record, not two arrays)
-extern unsigned short g_ca498c[];                    // 0xca498c (0x44 bytes per entry: 0x22 shorts) keep extern: end unknown, 1636-byte gap to next global is not whole 0x44 entries
 
 // 0x4b4870
 bool CEventBuildingCollision::AffectsPed(void* p) {
@@ -1824,7 +1821,7 @@ bool CEventDamage::AffectsPed(void* p) {
         }
     }
     player = FindPlayerPed(-1);
-    if (ped == player && g_c1021d[1 + (unsigned)gPlayerIndex * 400] != 0) {
+    if (ped == player && gPlayerInfos[gPlayerIndex].m_bFireProof != 0) {
         int t = ev->m_weaponType;
         if (t == 0x12 || t == 0x25)
             return false;
@@ -2168,7 +2165,7 @@ L_bdcd:
         if (c) {
             int x = (int)c->m_nComboSet - 4;
             int idx = x < 0 ? 0 : x;
-            tabv = g_ca498c[idx * 0x22];
+            tabv = gMeleeCombos[idx].flags;
         }
         if (ev->m_bFallDown && (cc != 0 || c == 0 ||
                              ((tabv & (0x10u << (c->field_25 & 0x1f))) == 0 && !c->Func_4b3540()))) {
@@ -4186,8 +4183,6 @@ void CDelayedGroupEvent::Process() {
 }
 
 float g_9158a4 = -1.0f; // 0x9158a4 a hearing range override (-1)
-bool GetIsLineOfSightClear_72f(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects,
-                               bool dummies, void* ignore, bool camIgnore); // 0x583820
 
 static inline CVector* EntityPos(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -4233,7 +4228,7 @@ bool CEventGunShot::AffectsPed(void* p) {
     v.y = m_startPoint.y - pp->y;
     v.z = m_startPoint.z - pp->z;
     if (DotProduct(ped->m_matrix->up, v) > 0.0f) {
-        if (GetIsLineOfSightClear_72f(&m_startPoint, EntityPos(ped), true, true, true, true, true, false, false))
+        if (IsLineOfSightClear(&m_startPoint, EntityPos(ped), true, true, true, true, true, false, false))
             return true;
     }
     return false;

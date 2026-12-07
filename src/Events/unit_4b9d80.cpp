@@ -30,6 +30,9 @@
 #include "RwCamera.h"
 #include "Pad.h"
 #include "ControllerCameraDrafts.h"
+#include "World.h"
+#include "Task.h"
+#include "Shadows.h"
 
 float g_914680 = 1.0f; // 0x914680
 float g_914684 = 1.0f; // 0x914684
@@ -88,14 +91,11 @@ extern float Func_57a4c0(float x, float y, float z);                            
 extern void SuspendCounter();                                                                                                                                 // 0x57a7e0
 extern void ResumeCounter();                                                                                                                                 // 0x57a810
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
-extern char IsLineOfSightClear(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g);                                                              // 0x583820
 extern void Func_594c80(const char* text, int v);                                                                                                                // 0x594c80
 extern void Func_5bc2b0(CPed* ped);                                                                                                                     // 0x5bc2b0
 extern void Func_62fd70();                                                                                                                                 // 0x62fd70
 extern void CreatePopulationAround();                                                                                                                                 // 0x633fc0
-extern void* TaskNew(unsigned int size);                                                                                                               // 0x639c00
 extern void Func_724300();                                                                                                                                 // 0x724300
-extern void Func_746350(int v);                                                                                                                            // 0x746350
 extern void RwCameraSetFarClipPlane(RwCamera* a, float b);                                                                                                                 // 0x822ab0
 extern void* operator_new_852ef2(unsigned int size);                                                                                                        // 0x852ef2
 
@@ -128,7 +128,7 @@ void __stdcall Func_4413c0(CPed* ped) {
 }
 
 // 0x4414e0
-int Func_4414e0(void* p1, CVector* p2) {
+int Func_4414e0(CVector* p1, CVector* p2) {
     if (TestSphereAgainstWorld(*p2, 0.35f, 0, true, true, true, true, true, false) == 0) {
         if (IsLineOfSightClear(p1, p2, 1, 1, 0, 1, 1, 0, 0) != 0) {
             return 1;
@@ -138,34 +138,34 @@ int Func_4414e0(void* p1, CVector* p2) {
 }
 
 // 0x441550
-void __stdcall Func_441550(float* outPos) {
+void __stdcall Func_441550(CVector* outPos) {
     CVector pos;
     pos.x = g_9e229c->m_ExitPos[0];
     pos.y = g_9e229c->m_ExitPos[1];
     pos.z = g_9e229c->m_ExitPos[2];
-    *(CVector*)outPos = pos;
+    *outPos = pos;
     if (TestSphereAgainstWorld(pos, 0.35f, 0, true, true, true, true, true, false) == 0) {
         return;
     }
     for (int i = 0; i < 8; ++i) {
         float angle = (float)(i * PI * 2.0 * 0.125);
-        CVector p = *(CVector*)outPos;
+        CVector p = *outPos;
         p.x = p.x + (float)(cosf(angle) * 1.25);
         p.y = p.y + (float)(sinf(angle) * 1.25);
         if (TestSphereAgainstWorld(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
             IsLineOfSightClear(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
-            *(CVector*)outPos = p;
+            *outPos = p;
             return;
         }
     }
     for (int i = 0; i < 8; ++i) {
         float angle = (float)(i * PI * 2.0 * 0.125);
-        CVector p = *(CVector*)outPos;
+        CVector p = *outPos;
         p.x = p.x + (float)(cosf(angle) * 2.0f);
         p.y = p.y + (float)(sinf(angle) * 2.0f);
         if (TestSphereAgainstWorld(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
             IsLineOfSightClear(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
-            *(CVector*)outPos = p;
+            *outPos = p;
             return;
         }
     }
@@ -610,7 +610,7 @@ finish_transition:
     }
     Func_746350(g_9e229c->m_Flags & 1);
     if ((ped->m_nPedFlags & 0x100u) == 0) {
-        Func_441550(destPos);
+        Func_441550((CVector*)destPos);
         CVector pedAt = {destPos[0], destPos[1], destPos[2]};
         ped->Teleport(pedAt, 0);
         float heading = (g_9e229c->m_ExitAngle * 3.689349e+19f) / 0.0f;

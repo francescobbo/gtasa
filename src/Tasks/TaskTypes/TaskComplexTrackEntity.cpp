@@ -53,7 +53,6 @@ CTask* CTaskComplexTrackEntity::Clone() {
     return copy;
 }
 
-void* TaskNew(unsigned size);      // 0x639c00
 
 // shortcut: the original's SEH frame (fs:0 push, state in [ebp-4]) is not reproduced, it only matters for unwinding.
 // 0x687d10

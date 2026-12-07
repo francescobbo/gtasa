@@ -39,6 +39,7 @@
 #include "Pools.h"
 #include "PlayerInfo.h"
 #include "Wanted.h"
+#include "World.h"
 extern unsigned char gGangColR[12]; // 0x944164
 extern unsigned char gGangColG[12]; // 0x944170
 extern unsigned char gGangColB[12]; // 0x94417c
@@ -338,7 +339,6 @@ void CPlayerPed::Func_628270(int type) {
 // (through its group when it has one). Not matched yet.
 void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
 extern unsigned char gActiveCam;                                                                           // 0xbfc4a1
-bool ProcessLineOfSight(CVector*, CVector*, CColPoint*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90 ProcessLineOfSight
 extern CEntity* gIgnoredEntity;                                                                           // 0xc100b0
 extern char g_c100b7;                                                                                       // 0xc100b7
 
@@ -514,10 +514,8 @@ void CPlayerPed::SetPlayerMoveBlendRatio(CVector* target) {
 
 void Func_73b830();                      // 0x73b830
 void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
-void* TaskNew(int size);                 // 0x639c00
 void* EventNew(int size);                // 0x4bd3d0
 extern float gTimeScale;                                      // 0xc0fd58
-char gGroupUsed_c96784[4]; // 0xc96784 (stride 0x2d4)
 // player data +0x34 flag 0x200 set / cleared; set (without 0x400) makes the player's group active
 // (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
 // behavioural (the original has an EH frame)
@@ -531,10 +529,10 @@ void CPed::Func_629740(bool on) {
     CPlayerPedData* data = this->m_playerData;
     if (data->m_nPlayerFlags & 0x400)
         return;
-    gGroupUsed_c96784[data->m_nPlayerGroup * 0x2d4] = 1;
+    gPedGroups[data->m_nPlayerGroup].m_bMembersEnterLeadersVehicle = 1;
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.SetDefaultTaskAllocatorType(5);
     CEventPlayerCommandToGroupAttack ev(0);
-    ev.Func_4bd620(((char(*)[0x2d4])&gPedGroups)[this->m_playerData->m_nPlayerGroup]);
+    ev.Func_4bd620(&gPedGroups[this->m_playerData->m_nPlayerGroup]);
     if (ev.WillRespond()) {
         CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
         e->field_e = ev.field_e;
@@ -550,7 +548,7 @@ void CPed::Func_6298c0(bool on) {
     if (on) {
         p->m_playerData->m_nPlayerFlags |= 0x400;
         if (!(p->m_playerData->m_nPlayerFlags & 0x200)) {
-            gGroupUsed_c96784[p->m_playerData->m_nPlayerGroup * 0x2d4] = 0;
+            gPedGroups[p->m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle = 0;
             gPedGroups[p->m_playerData->m_nPlayerGroup].intel.SetDefaultTaskAllocatorType(5);
         }
     } else
@@ -624,11 +622,11 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     data = this->m_playerData;
     if (!groupMember && !(data->m_nPlayerFlags & 0x400)) {
         int g = data->m_nPlayerGroup;
-        gGroupUsed_c96784[g * 0x2d4] = 1;
+        gPedGroups[g].m_bMembersEnterLeadersVehicle = 1;
         g = this->m_playerData->m_nPlayerGroup;
         gPedGroups[g].intel.SetDefaultTaskAllocatorType(5);
         CEventPlayerCommandToGroupAttack ev(0);
-        ev.Func_4bd620(((char(*)[0x2d4])&gPedGroups)[this->m_playerData->m_nPlayerGroup]);
+        ev.Func_4bd620(&gPedGroups[this->m_playerData->m_nPlayerGroup]);
         if (ev.WillRespond()) {
             CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
             e->field_e = ev.field_e;
@@ -676,10 +674,10 @@ if (pad->Func_551bf0()) {
                     if (!(pd->m_nPlayerFlags & 0x100))
                         (this)->Func_629930(tgt);
                 } else if (!(pd->m_nPlayerFlags & 0x400) && GroupMembers_62a5(pd)->CountFollowers()) {
-                    ((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup][4] = 1;
+                    gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle = 1;
                     GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
                     CEventPlayerCommandToGroupAttack ev(0);
-                    ev.Func_4bd620(((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup]);
+                    ev.Func_4bd620(&gPedGroups[m_playerData->m_nPlayerGroup]);
                     if (ev.WillRespond()) {
                         CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
                         e->field_e = ev.field_e;
@@ -718,7 +716,7 @@ if (pad->Func_551c10()) {
                 if (tgt && tgt->m_type == 3 && ((CPed*)tgt)->m_pedType == 8) {
                     this->Func_629930(tgt);
                 } else if (!(pd->m_nPlayerFlags & 0x200) && GroupMembers_62a5(pd)->CountFollowers()) {
-                    ((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup][4] = 0;
+                    gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle = 0;
                     GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
                     int n = GroupMembers_62a5(m_playerData)->CountFollowers();
                     if (n > 0) {
@@ -1125,7 +1123,7 @@ void CPlayerPed::ProcessControl() {
     // now and then a remark to the group, and its followers answer
     if (!(gFrameCounter & 0x7f) && !FindPlayerVehicle(-1, false)) {
         int g = m_playerData->m_nPlayerGroup;
-        if (((char(*)[0x2d4])&gPedGroups)[g][4]) {
+        if (gPedGroups[g].m_bMembersEnterLeadersVehicle) {
             int n = gPedGroups[g].membership.CountFollowers();
             if (n > 0) {
                 float a = gPedGroups[m_playerData->m_nPlayerGroup].FindDistanceToNearestMember(0);
@@ -1162,7 +1160,6 @@ void CPlayerPed::Func_62a0f0(int param_2) {
 // Constants are the original's float/double literals (names unproven).
 extern CVector gCamFront_bfcdcc;                                  // 0xbfcdcc (camera front: x, y read here)
 CVector* FindPlayerCoors_560ce0(CVector*, int);                       // 0x560ce0
-char __fastcall Func_5fb9a0_629(void* ped, int /* unused edx */); // 0x5fb9a0
 char __fastcall Func_5fbea0(void* ped, int /* unused edx */); // 0x5fbea0
 float DistToLine(float* a, float* b, float* c);              // 0x415cd0
 // 0x629540
@@ -1183,7 +1180,7 @@ CPed* CPed::Func_629540() {
         CPed* ped = &pool->objects[i];
         if (pool->flags[i].free || ped == 0) // 0x6295dd: the null test of the slot pointer (pool base + offset)
             continue;
-        if (Func_5fb9a0_629(ped, 0) || !Func_5fbea0(ped, 0) || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
+        if (ped->IsPlayer() || !Func_5fbea0(ped, 0) || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
             continue;
         if (ped->m_pedType == 8)
             continue;
@@ -1228,7 +1225,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     }
     if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(1000) != 0)
         return;
-    if (ped->m_pedType != 8 && gCheatActive[76] == 0 && gNoJoinB == 0 && gNoJoinC == 0)
+    if (ped->m_pedType != 8 && gCheatActive[76] == 0 && gCheatActive[77] == 0 && gCheatActive[78] == 0)
         return;
     if (gPedGroups[this->m_playerData->m_nPlayerGroup].membership.IsMember(ped))
         return;
@@ -1240,7 +1237,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
         n = cap;
     if (Func_56f540(0xb5) == 1.0f || Func_56f540(0xb5) == 2.0f)
         n = 0;
-    if ((gCheatActive[76] == 0 && gNoJoinB == 0 && gNoJoinC == 0) ||
+    if ((gCheatActive[76] == 0 && gCheatActive[77] == 0 && gCheatActive[78] == 0) ||
         gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() > 6) {
         if (gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() >= n ||
             gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() >= n) {

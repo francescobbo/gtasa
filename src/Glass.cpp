@@ -39,54 +39,24 @@
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 
 // Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
-extern char gPointLights_cd21e0[45][0x70]; // 0xcd21e0 (45 records: loop bound in InitLights; end 0xcd3590) keep extern: record 44 (0xcd3520..0xcd3590) holds gLastGlassHit_cd3528 and gGridRefNames_cd3530, so the definitions would overlap
 float gLightCentres_cd20c8[10]; // 0xcd20c8
-float gLc_94d07c; // 0x94d07c
-float gLc_94d080; // 0x94d080
-float gLc_94d084 = 1.0f; // 0x94d084
-float gLc_94d088 = 0.4f; // 0x94d088
-float gLc_94d08c = 0.5f; // 0x94d08c
-float gLc_94d090; // 0x94d090
-float gLc_94d094 = 1.0f; // 0x94d094
-float gLc_94d098 = 1.0f; // 0x94d098
-float gLc_94d09c = 1.0f; // 0x94d09c
-float gLc_94d0a0 = 0.4f; // 0x94d0a0
-float gLc_94d0a4 = 0.5f; // 0x94d0a4
-float gLc_94d0a8; // 0x94d0a8
-float gLc_94d0ac; // 0x94d0ac
-float gLc_94d0b0 = 0.4f; // 0x94d0b0
-float gLc_94d0b4 = 0.5f; // 0x94d0b4
-float gLc_94d0b8 = 0.7f; // 0x94d0b8
-float gLc_94d0bc; // 0x94d0bc
-float gLc_94d0c0 = 0.7f; // 0x94d0c0
-float gLc_94d0c4; // 0x94d0c4
-float gLc_94d0c8 = 0.4f; // 0x94d0c8
-float gLc_94d0cc = 0.5f; // 0x94d0cc
-float gLc_94d0d0 = 1.0f; // 0x94d0d0
-float gLc_94d0d4 = 1.0f; // 0x94d0d4
-float gLc_94d0d8 = 0.7f; // 0x94d0d8
-float gLc_94d0dc; // 0x94d0dc
-float gLc_94d0e0 = 1.0f; // 0x94d0e0
-float gLc_94d0e4 = 1.0f; // 0x94d0e4
-float gLc_94d0e8 = 1.0f; // 0x94d0e8
-float gLc_94d0ec; // 0x94d0ec
+float gLightShapes[5][6] = {0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f, 0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f, 0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f, 0.7f, 0.0f, 1.0f, 1.0f, 1.0f}; // 0x94d078 three 2d corners per shape
 // light records cleared; the averages of the three corner points of five light shapes
 // 0x738350
 void InitLights() {
-    // 45 records of 0x70 bytes from 0xcd21e5 (+5 in the first) up to 0xcd3595
     for (int i = 0; i < 45; i++)
-        gPointLights_cd21e0[i][5] = 0;
+        gGlassPanes[i].active = 0;
     float k = 3.0f;
-    gLightCentres_cd20c8[0] = (gLc_94d080 + gLightShapes[0][0] + gLc_94d088) / k;
-    gLightCentres_cd20c8[1] = (gLc_94d084 + gLc_94d07c + gLc_94d08c) / k;
-    gLightCentres_cd20c8[2] = (gLc_94d090 + gLc_94d098 + gLc_94d0a0) / k;
-    gLightCentres_cd20c8[3] = (gLc_94d094 + gLc_94d09c + gLc_94d0a4) / k;
-    gLightCentres_cd20c8[4] = (gLc_94d0a8 + gLc_94d0b0 + gLc_94d0b8) / k;
-    gLightCentres_cd20c8[5] = (gLc_94d0ac + gLc_94d0b4 + gLc_94d0bc) / k;
-    gLightCentres_cd20c8[6] = (gLc_94d0c0 + gLc_94d0c8 + gLc_94d0d0) / k;
-    gLightCentres_cd20c8[7] = (gLc_94d0c4 + gLc_94d0cc + gLc_94d0d4) / k;
-    gLightCentres_cd20c8[8] = (gLc_94d0d8 + gLc_94d0e0 + gLc_94d0e8) / k;
-    gLightCentres_cd20c8[9] = (gLc_94d0dc + gLc_94d0e4 + gLc_94d0ec) / k;
+    gLightCentres_cd20c8[0] = (gLightShapes[0][2] + gLightShapes[0][0] + gLightShapes[0][4]) / k;
+    gLightCentres_cd20c8[1] = (gLightShapes[0][3] + gLightShapes[0][1] + gLightShapes[0][5]) / k;
+    gLightCentres_cd20c8[2] = (gLightShapes[1][0] + gLightShapes[1][2] + gLightShapes[1][4]) / k;
+    gLightCentres_cd20c8[3] = (gLightShapes[1][1] + gLightShapes[1][3] + gLightShapes[1][5]) / k;
+    gLightCentres_cd20c8[4] = (gLightShapes[2][0] + gLightShapes[2][2] + gLightShapes[2][4]) / k;
+    gLightCentres_cd20c8[5] = (gLightShapes[2][1] + gLightShapes[2][3] + gLightShapes[2][5]) / k;
+    gLightCentres_cd20c8[6] = (gLightShapes[3][0] + gLightShapes[3][2] + gLightShapes[3][4]) / k;
+    gLightCentres_cd20c8[7] = (gLightShapes[3][1] + gLightShapes[3][3] + gLightShapes[3][5]) / k;
+    gLightCentres_cd20c8[8] = (gLightShapes[4][0] + gLightShapes[4][2] + gLightShapes[4][4]) / k;
+    gLightCentres_cd20c8[9] = (gLightShapes[4][1] + gLightShapes[4][3] + gLightShapes[4][5]) / k;
 }
 extern float gTimeStep;                                                      // 0xc0fd50
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
@@ -265,7 +235,6 @@ FILE* FileOpen(const char* name, const char* mode);                      // 0x54
 char* LoadLine(FILE* f);                                                 // 0x547000
 int FileClose(FILE* f);                                                  // 0x548970
 char gGridRefNames_cd3530[100][0x20]; // 0xcd3530 (100: index col * 10 + row, col < 10 and row < 10 in Func_73b240)
-float gLightShapes[5][6] = {0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f, 0.0f, 0.0f, 0.4f, 0.5f, 0.7f, 0.0f, 0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f, 0.7f, 0.0f, 1.0f, 1.0f, 1.0f}; // 0x94d078 three 2d corners per shape
 extern float gLightCentres_cd20c8[10];                                   // 0xcd20c8
 int gNumVerts_cd20c0; // 0xcd20c0
 int gNumIndices_cd20c4; // 0xcd20c4
@@ -912,20 +881,18 @@ void Func_738840() {
 }
 
 char gTempVerts_cf82a8[18432]; // 0xcf82a8 (vertex 0x400 of the buffer)
-short gTempIndices_cee2a8[1024]; // 0xcee2a8 (index 0x800)
 extern int gNumVerts_cd20b8;        // 0xcd20b8
 extern int gNumIndices_cd20bc;      // 0xcd20bc
-int* gTex_cdb318; // 0xcdb318
 // the same for the alpha-blended batch starting at vertex 0x400 / index 0x800
 // 0x7388d0
 void Func_7388d0() {
     if (gNumVerts_cd20b8 == 0x400)
         return;
-    RwRenderStateSet(1, *gTex_cdb318);
+    RwRenderStateSet(1, *(int*)gShadowTextures_cdb2f0[10]);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(gTempVerts_cf82a8, gNumVerts_cd20b8 - 0x400, 0, 1)) {
-        RwIm3DRenderIndexedPrimitive(3, gTempIndices_cee2a8, gNumIndices_cd20bc - 0x800);
+        RwIm3DRenderIndexedPrimitive(3, &gTempIndices[0x800], gNumIndices_cd20bc - 0x800);
         RwIm3DEnd();
     }
     gNumVerts_cd20b8 = 0x400;
@@ -933,7 +900,6 @@ void Func_7388d0() {
 }
 
 char gTempVerts_cfcaa8[18432]; // 0xcfcaa8 (vertex 0x600)
-short gTempIndices_ceeaa8[1024]; // 0xceeaa8 (index 0xc00)
 int gNumVerts_cd20b0; // 0xcd20b0
 int gNumIndices_cd20b4; // 0xcd20b4
 // and for the batch starting at vertex 0x600 / index 0xc00
@@ -945,7 +911,7 @@ void Func_738970() {
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {
-        RwIm3DRenderIndexedPrimitive(3, gTempIndices_ceeaa8, gNumIndices_cd20b4 - 0xc00);
+        RwIm3DRenderIndexedPrimitive(3, &gTempIndices[0xc00], gNumIndices_cd20b4 - 0xc00);
         RwIm3DEnd();
     }
     gNumVerts_cd20b0 = 0x600;

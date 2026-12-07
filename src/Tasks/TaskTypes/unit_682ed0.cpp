@@ -21,6 +21,7 @@
 #include "Timer.h"
 #include "ControllerCameraDrafts.h"
 #include "ColModel.h"
+#include "events/EventGlobalGroup.h"
 
 // Flee-task times and distances: .rdata ints in this unit's constant block (0x8ba778-0x8ba7bc, right before its
 // first vtable 0x8ba7c4). Other units load them from memory (default arguments of the flee tasks), so they are
@@ -38,7 +39,6 @@ static float* PosOf_685cb0_682(CEntity* e) {
     return m ? &m->pos.x : &e->m_placement.x;
 }
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
-CEventGroup* GetEventGlobalGroup();                              // 0x4b31c0
 static CTask* NewStandStill_682(int time) {
     return new CTaskSimpleStandStill(time, false, false, 8.0f);
 }
@@ -94,8 +94,6 @@ CTask* CTaskComplexFleeEntity::CreateNextSubTask(CPed* p0) {
 }
 
 // Owner class unknown: placeholder. Reads a pointer at +0xc (an entity whose flags sit at +0x36 and whose position is at +0x4 or +0x30 of its +0x14 target).
-void* TaskNew(unsigned size); // 0x639c00 operator new
-CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 // 0x6836a0
 CTask* CTaskComplexFleeEntity::CreateFirstSubTask(CPed* ped) {
@@ -112,7 +110,7 @@ CTask* CTaskComplexFleeEntity::CreateFirstSubTask(CPed* ped) {
     this->field_10[0] = src[0];
     this->field_10[1] = src[1];
     this->field_10[2] = src[2];
-    void* m = TaskNew(0x3c);
+    void* m = CTask::operator new(0x3c);
     if (m)
         return ::new (m) CTaskComplexFleePoint((CVector*)field_10, this->m_pedScream, this->m_safeDistance, this->m_time);
     return 0;
@@ -572,7 +570,6 @@ bool CTaskComplexFleePoint::MakeAbortable(CPed* a, int b, CEvent* c) {
 
 // 0x683010 and 0x683220 share the owner: the factory reads +0x18 as the position, 0x683220 uses the same fields.
 // Owner class unknown: placeholder.
-void* TaskNew(unsigned size);             // 0x639c00 operator new
 
 // 0x683010
 CTask* CTaskComplexFleePoint::Func_683010(int taskType) {
@@ -797,17 +794,17 @@ CTask* CTaskComplexFleePoint::CreateNextSubTask(CPed* p0) {
         float dy = this->field_18[1] - this->field_c.y;
         float dz = this->field_18[2] - this->field_c.z;
         if (dz * dz + dx * dx + dy * dy <= this->field_34 * this->field_34) {
-            if (void* m = TaskNew(0x30))
+            if (void* m = CTask::operator new(0x30))
                 return ::new (m) CTaskSimpleGoToPoint(7, (CVector*)field_18, 0.5f, 0, 0);
         } else {
-            if (void* m = TaskNew(0x28))
+            if (void* m = CTask::operator new(0x28))
                 return ::new (m) CTaskComplexGoToPointAndStandStill(7, (CVector*)field_18, 0.5f, 2.0f, 0, 0);
         }
     } else if (t != 0xf4) {
         if (t != 0x2ca)
             return 0;
         this->ComputeTargetPoint((CEntity*)p0);
-        if (void* m = TaskNew(0x30))
+        if (void* m = CTask::operator new(0x30))
             return ::new (m) CTaskSimpleGoToPoint(7, (CVector*)field_18, 0.5f, 0, 0);
     }
     return 0;

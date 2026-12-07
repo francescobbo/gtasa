@@ -16,6 +16,7 @@
 #include "RideAnimData.h"
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
+#include "HandlingMgr.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 class CQuadBike;
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
@@ -41,7 +42,6 @@ void Multiply3x3_VM(float* out, void* v, void* m);            // 0x5b32c0 (out =
 void* Multiply3x3_MV(void* out, void* m, void* v);            // 0x5b3260 (rotate)
 double __CIpow();                                         // 0x854b20 (x87 result)
 short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
-char __fastcall IsPlayer(void* ped, int /* unused edx */); // 0x5fb9a0 (ped test, ped in ecx)
 unsigned __fastcall FindActiveTaskByType(void* mgr, int, int type);    // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
 
 // 0x702b60
@@ -254,7 +254,7 @@ CQuadBike::CQuadBike(int model, int createdBy) : CAutomobile(model, createdBy, f
     m_RideAnimData.animGroup = 10;
     field_9b4 = field_9b0 = field_9ac = 0.0f;
     int idx = (unsigned char)mi->m_nHandlingId; // low byte of the handling id (+0x4a)
-    m_BikeHandling = (tBikeHandlingData*)gBikeHandling_cb5964[idx];
+    m_BikeHandling = &gHandlingMgr.m_aBikeHandling[idx - 162]; // bike ids start at 162
     field_9a8 = 1.0f;
     m_nVehicleSubType = 2;
     CAutomobile::SetupSuspensionLines();
@@ -287,12 +287,12 @@ bool CQuadBike::Vfunc66(int* flags) {
         this->m_centreOfMassY = com->y;
         this->m_centreOfMassZ = com->z;
         CPed* ped = this->m_driver;
-        if (ped && IsPlayer(((void*)ped), 0)) {
+        if (ped && ped->IsPlayer()) {
             ((CEntity*)this)->PruneReferences();
             if (ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x329) == 0 && ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x337) == 0 && ped->m_intelligence->m_TaskMgr.FindActiveTaskByType(0x339) == 0 &&
                 ped->m_pedState != 0x3f) {
                 CPad* local = 0;
-                if (ped && IsPlayer(((void*)ped), 0)) {
+                if (ped && ped->IsPlayer()) {
                     ProcessControlInputs((unsigned char)ped->m_pedType);
                     local = ped->GetPad();
                 }

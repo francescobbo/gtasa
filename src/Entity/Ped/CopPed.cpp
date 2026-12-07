@@ -11,6 +11,7 @@
 #include "Wanted.h"
 #include "Timer.h"
 #include "CopPed.h"
+#include "World.h"
 
 int GetLoadedCopPed(); // 0x407ea0 (model of a cop for the current zone)
 
@@ -114,8 +115,6 @@ CCopPed::~CCopPed() {
     ClearCriminalsToKill();
 }
 
-bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
-                        bool a11, bool a12, bool a13); // 0x584a90 line of sight
 // slot 10: with a wanted level and intelligence +0xb4 == 7, 0x61ce70(1); CPed's; the current weapon's
 // update; speech 0xdc when +0x71c is set; with +0x79d set, slot 21 when off screen or (every 32nd
 // frame) when the line from the camera to 0.7 above the cop is blocked

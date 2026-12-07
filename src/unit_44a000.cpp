@@ -1,6 +1,7 @@
 #include "Common.h"
 #include "Maths.h"
 #include "Pad.h"
+#include "HandlingMgr.h"
 #include "World.h"
 #include "StaticObjects.h"
 #include "DataGlobals.h"
@@ -84,15 +85,13 @@ CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8
 unsigned char gD44a_9ef5ec; // 0x9ef5ec
 char g_9ef5ed; // 0x9ef5ed
 CPhoneBooth* g_9ef5f0; // 0x9ef5f0
-CGarage* gGarageInside; // 0xbfcc64
-CGarage* gGarageNotOutside; // 0xbfcc68
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
 // 0x44ac20: is the door state of garage i zero?
 // Note: `return f == 0;` does NOT match (MSVC emits xor/cmp reg); if/return does.
-extern int g_9e64f8[]; // 0x9e64f8 keep extern: no element count shown (the index g_9e6518 has no bound in the code)
+int g_9e64f8[8]; // 0x9e64f8 per interior link: the a0 of AddInteriorLinkToExternalNode; 8 as gS_9ef5bc[8] (same index g_9e6518) and the gap to g_9e6518
 extern CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc (defined below); also read as dwords
 char g_9e3a74; // 0x9e3a74
 char g_9e6a6f; // 0x9e6a6f
@@ -111,7 +110,7 @@ extern int g_9e3a7c_44a[4];          // 0x9e3a7c
 int g_9e3a78_44a; // 0x9e3a78
 int gLastResprayGarage; // 0x9e3a6c
 char g_9e3a75; // 0x9e3a75
-short g_9e267a[20][0x80]; // 0x9e267a 20 rows of 0x100 bytes; 4 shorts per row at 0x40 bytes apart (stored cars)
+extern CStoredCar gStoredCars[20][4]; // 0x9e2668 (defined below)
 // 0x44a000
 void Func_44a000() {
     gNumGarages_9e3ab4 = 0;
@@ -130,7 +129,7 @@ void Func_44a000() {
     g_9e3a75 = 0;
     for (int j = 0; j < 4; j++)
         for (int i = 0; i < 20; i++)
-            g_9e267a[i][j * 0x20] = 0;
+            gStoredCars[i][j].m_wModelIndex = 0;
 }
 
 // Garages (0xd8 each at 0x9e3ac0, count 0x9e3ab4): base corner, two edge directions (normalised)
@@ -221,14 +220,13 @@ void SetGarageType(short i, unsigned char type) {
     }
 }
 
-extern tHandlingData gHandling_caca24[]; // 0xcaca24
 // a respray garage ('$' / '%' / '&' types) takes the vehicle by its handling flags (0x2000000, 0x4000000,
 // neither)
 // 0x44a5f0
 bool CGarage::RightModTypeForThisGarage(CVehicle* v) {
     if (!v)
         return false;
-    tHandlingData* h = &gHandling_caca24[(unsigned char)((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->m_nHandlingId];
+    tHandlingData* h = &gHandlingMgr.m_aVehicleHandling[(unsigned char)((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->m_nHandlingId];
     switch (m_nType) {
         case '$':
             if (h->m_nHandlingFlags & 0x2000000)
@@ -880,7 +878,7 @@ void InitGarages() {
     g_9e3a75 = 0;
     for (int k = 0; k < 4; k++)
         for (int j = 0; j < 0x14; j++)
-            g_9e267a[j][k * 0x20] = 0;
+            gStoredCars[j][k].m_wModelIndex = 0;
 }
 
 // the entity's position is inside the garage's bounds (xy rect, z bottom..top) and every col sphere is
@@ -1505,8 +1503,6 @@ extern char gNoResprayCharge_9e3a76;                                            
 extern char g_9e3a75;                                                               // 0x9e3a75
 extern int gLastResprayGarage;                                                      // 0x9e3a6c
 extern unsigned char gPlayerIndex;                                            // 0xc100bc
-extern int gPlayerMoney[200];                                                       // 0xc10188 (player info stride 0x190; 2 x 100 ints)
-char gModel16cLoadState_95e520; // 0x95e520 (streaming info of model 0x16c, load state)
 extern unsigned gCarColours[128];                                                   // 0xbc5bc0 (RGBA)
 extern CFxSystem* gFxSmoke;                                                         // 0xb12600
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                             // 0x560ce0
@@ -1544,7 +1540,7 @@ static float Dist2DSq_44d(CEntity* a, CEntity* b) {
     return (p->x - q->x) * (p->x - q->x) + (p->y - q->y) * (p->y - q->y);
 }
 static void TakeMoney_44d(int amount) {
-    int& m = gPlayerMoney[gPlayerIndex * 100];
+    int& m = gPlayerInfos[gPlayerIndex].m_nMoney;
     if (m > 0) {
         int v = m - amount;
         m = v < 0 ? 0 : v;
@@ -1607,18 +1603,18 @@ void CGarage::Update(int index) {
             e = (CPhysical*)(((CPed*)(FindPlayerPed(-1)))->m_pVehicle);
         if (IsEntityEntirelyInside3D((CEntity*)e, 0.25f) == true) {
             g_9e3a74 = 1;
-            gGarageInside = this;
+            gCamera.m_pToGarageWeAreIn = this;
         }
         if (veh) {
             if (!IsEntityEntirelyOutside((CEntity*)veh, 0.0f))
-                gGarageNotOutside = this;
+                gCamera.m_pToGarageWeAreInForHackAvoidFirstPerson = this;
             if (veh->m_modelIndex == 0x1a7) {
                 CVector* p = PosOf_44b((CEntity*)veh);
                 float x = p->x, y = p->y;
                 float m = 0.5;
                 if (m_fLeftCoord - m < x && x < m_fRightCoord + m && m_fFrontCoord - m < y && y < m_fBackCoord + m) {
                     g_9e3a74 = 1;
-                    gGarageInside = this;
+                    gCamera.m_pToGarageWeAreIn = this;
                 }
             }
         }
@@ -1683,7 +1679,7 @@ void CGarage::Update(int index) {
                 case 0: {
                     if (gTimeMs <= timer)
                         return;
-                    if (type == 4 && gModel16cLoadState_95e520 != 1) {
+                    if (type == 4 && gStreamingInfo[364].loadState != 1) {
                         RequestModel_408b00(0x16c, 2);
                         return;
                     }
@@ -1743,7 +1739,7 @@ void CGarage::Update(int index) {
                         AudioEngine.ReportFrontendAudioEvent(0x11, 0.0f, 1.0f);
                         return;
                     }
-                    if (!gNoBombCharge && gPlayerMoney[gPlayerIndex * 100] < 500) {
+                    if (!gNoBombCharge && gPlayerInfos[gPlayerIndex].m_nMoney < 500) {
                         ShowGarageMessage_44aa80("GA_4", -1, 4000, -1);
                         state = 4;
                         AudioEngine.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
@@ -1892,7 +1888,7 @@ void CGarage::Update(int index) {
                         state = 4;
                         AudioEngine.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
                     } else {
-                        if (gPlayerMoney[gPlayerIndex * 100] < 100 && !gNoResprayCharge_9e3a76) {
+                        if (gPlayerInfos[gPlayerIndex].m_nMoney < 100 && !gNoResprayCharge_9e3a76) {
                             ShowGarageMessage_44aa80("GA_3", -1, 4000, -1);
                             ev = 0xe;
                             goto reject;
@@ -2287,9 +2283,9 @@ void UpdateGarages_450010() {
     if (gReplayMode == 1 || CGameLogic_IsCoopGameGoingOn())
         return;
     g_9e3a74 = 0;
-    gPrevGarageInside = gGarageInside;
-    gGarageInside = 0;
-    gGarageNotOutside = 0;
+    gPrevGarageInside = gCamera.m_pToGarageWeAreIn;
+    gCamera.m_pToGarageWeAreIn = 0;
+    gCamera.m_pToGarageWeAreInForHackAvoidFirstPerson = 0;
     for (int i = 0; i < 50; i++)
         if (gGarages[i].m_nType)
             gGarages[i].Update(i);
@@ -2854,7 +2850,7 @@ void CPathFind::AddInteriorLinkToExternalNode(int a0, int a1) {
 }
 
 // to unit length; (1, y) when zero
-char gInteriorLinks_9e6520[1]; // 0x9e6520 (6 per interior id)
+char gInteriorLinks_9e6520[64 * 6]; // 0x9e6520 (6 per interior id; 64 ids: the gap to gD44a_9e66a0[64], 0x180 bytes)
 // 0x451a60
 void AddPathInteriorLink(char a, char id) {
     int i;
@@ -4018,7 +4014,7 @@ CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc
 CGarage gGarages[50]; // 0x9e3ac0
 
 // 0x4582d0
-CStatic_4582c0::~CStatic_4582c0() {}
+CPhoneBooth::~CPhoneBooth() {}
 
 
 // 0x4508c0
@@ -4680,11 +4676,8 @@ unsigned char* gD44a_9e76f4[72]; // 0x9e76f4 per area: one byte per link
 unsigned char* gD44a_9e7814[8]; // 0x9e7814 per area: one flag byte per link
 CPathNode* gD44a_9e7394[8]; // 0x9e7394 per area: CPathNode records
 short gD44a_9e6a68; // 0x9e6a68
-unsigned short gD44a_9ef5be; // 0x9ef5be
-extern char gD44a_9e6521[];           // 0x9e6521 keep extern: no element count shown (the next address and the next global of ours do not give one)
 extern char gStatNameBuf[356];           // 0xbfe9b0
 extern unsigned short gScanCode;   // 0xc100c0
-int gD44a_9ef628[642]; // 0x9ef628
 extern unsigned int g_9ef5f4;     // 0x9ef5f4
 
 extern unsigned int _ftol2_sse();                                      // 0x853e30
@@ -5543,11 +5536,11 @@ void __stdcall Func_454a80(short* param_1, float param_2, float param_3, float p
     gD44a_9e67e0[gD44a_9e651c] = param_3;
     gInteriorLinks_9e6520[gD44a_9e651c * 6] = (char)param_6;
     gD44a_9e66e0[gD44a_9e651c] = param_4;
-    gD44a_9e6521[gD44a_9e651c * 6] = (char)param_7;
-    gD44a_9e6521[gD44a_9e651c * 6 + 1] = (char)param_8;
-    gD44a_9e6521[gD44a_9e651c * 6 + 2] = (char)param_9;
-    gD44a_9e6521[gD44a_9e651c * 6 + 3] = (char)param_10;
-    gD44a_9e6521[gD44a_9e651c * 6 + 4] = (char)param_11;
+    gInteriorLinks_9e6520[gD44a_9e651c * 6 + 1] = (char)param_7;
+    gInteriorLinks_9e6520[gD44a_9e651c * 6 + 2] = (char)param_8;
+    gInteriorLinks_9e6520[gD44a_9e651c * 6 + 3] = (char)param_9;
+    gInteriorLinks_9e6520[gD44a_9e651c * 6 + 4] = (char)param_10;
+    gInteriorLinks_9e6520[gD44a_9e651c * 6 + 5] = (char)param_11;
     param_1[1] = (short)gD44a_9e651c;
     *param_1 = (short)(gD44a_9e69e0 + 0x40);
     gD44a_9e651c = gD44a_9e651c + 1;
@@ -5629,7 +5622,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
     if (gD44a_9e651c != 0) {
         char cVar7 = (char)gD44a_9e69e0 + 'd';
         if (0 < g_9e6518) {
-            cVar7 = param_1->m_pPathNodes[gS_9ef5bc[0].m_wAreaId][gD44a_9ef5be].field_17;
+            cVar7 = param_1->m_pPathNodes[gS_9ef5bc[0].m_wAreaId][gS_9ef5bc[0].m_wNodeId].field_17;
         }
         param_1->m_interiorIDs[gD44a_9e69e0] = g_9e69e4;
         CPathNode* nodes = (CPathNode*)RwMalloc(gD44a_9e651c * sizeof(CPathNode), 0);
@@ -5701,7 +5694,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
         iVar9 = 0;
         int local_93f584 = 0;
         if (0 < iVar8) {
-            char* pcVar6 = gD44a_9e6521;
+            char* pcVar6 = gInteriorLinks_9e6520 + 1;
             do {
                 if (-1 < pcVar6[-1]) iVar9++;
                 if (-1 < pcVar6[0]) iVar9++;
@@ -6058,7 +6051,7 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
                     for (int sx = minSecX; sx <= maxSecX; sx++) {
                         int iVar11 = (sx & 0xf) + (sy & 0xf) * 0x10;
                         Func_457140(&gRepeatSectors[iVar11].lists[0], grid, origin);
-                        Func_457140(&g_c2c5f8[iVar11 * 3], grid, origin);
+                        Func_457140(&gRepeatSectors[iVar11].lists[2], grid, origin);
                     }
                 }
             }
@@ -6193,8 +6186,9 @@ int CPhoneBoothList::Func_458620(const float* pos) {
     int local_c = -1;
     if (0 < iVar1) {
         float* piVar3 = &booths[0].pos.y; // walks the records by the 0x34 stride (piVar3[-1] is pos.x)
+        CPhoneBooth* g = g_9ef608;
         do {
-            if (*(int*)(((intptr_t)gD44a_9ef628 - (intptr_t)this) + (intptr_t)piVar3) == 0) {
+            if (g->state == 0) { // the global records' state, not this->booths' (the original reads 0x9ef628 - this + &booths[i].pos.y)
                 float d[3];
                 d[0] = piVar3[-1] - pos[0];
                 d[1] = piVar3[0] - pos[1];
@@ -6207,6 +6201,7 @@ int CPhoneBoothList::Func_458620(const float* pos) {
             }
             iVar4 = iVar4 + 1;
             piVar3 = piVar3 + 0xd;
+            g++;
         } while (iVar4 < iVar1);
     }
     return local_c;

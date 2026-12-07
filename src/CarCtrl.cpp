@@ -46,6 +46,7 @@
 #include "CarPathLink.h"
 #include "DataGlobalsC.h"
 #include "KeptCars.h"
+#include "World.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 CPathFind gPaths; // 0x9e6a90
 CVehicle* g_9e0bc4[2]; // 0x9e0bc4
@@ -54,14 +55,14 @@ CVehicle* g_9e0bc4[2]; // 0x9e0bc4
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 int Func_632290(int);             // 0x632290
 void Func_424610(CVehicle*);             // 0x424610
-int g_9e0bc8; // 0x9e0bc8
 
 extern float g_9141a4;                 // 0x9141a4
-int gCarCounts[9]; // 0x9e0bd4
+int gCarCounts[7]; // 0x9e0bd4
+extern unsigned g_9e0bf0;              // 0x9e0bf0
+extern unsigned g_9e0bf4;              // 0x9e0bf4
 char gFlag_9141ac = 1; // 0x9141ac
 extern char g_9e0c01;                  // 0x9e0c01
 extern char g_9e0c00;                  // 0x9e0c00
-extern int g_9e0bc8;                   // 0x9e0bc8
 extern float g_9e0bfc;                 // 0x9e0bfc: random 600..1200
 extern CIdList gAppropriateCars;     // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
@@ -70,15 +71,17 @@ extern CIdList gSpecialCars;       // 0xc9bcf0
 // 0x4224e0
 void Func_4224e0() {
     g_9141a4 = 1.0f;
-    for (int i = 0; i < 9; i++)
+    for (int i = 0; i < 7; i++)
         gCarCounts[i] = 0;
+    g_9e0bf0 = 0;
+    g_9e0bf4 = 0;
     int r = rand();
     gFlag_9141ac = 1;
     g_9e0c01 = 0;
     g_9e0c00 = 2;
     float t = (float)(r / 32767.0);
     g_9e0bc4[0] = 0;
-    g_9e0bc8 = 0;
+    g_9e0bc4[1] = 0;
     g_9e0bfc = (float)(t * 600.0 + 600.0);
     for (int i = 0; i < 11; i++)
         gGangCars[i].Clear();
@@ -101,7 +104,7 @@ void Func_4225b0() {
     gFlag_9141ac = 1;
     g_9e0c00 = 2;
     g_9e0bc4[0] = 0;
-    g_9e0bc8 = 0;
+    g_9e0bc4[1] = 0;
     for (int i = 0; i < 11; i++)
         gGangCars[i].Clear();
     gAppropriateCars.Clear();
@@ -215,12 +218,6 @@ int ChooseCarModelFromGroup(int group) {
     return -1;
 }
 
-char g_95ea0c_422; // 0x95ea0c
-char g_95eef8_422; // 0x95eef8
-extern char g_95df08;           // 0x95df08
-char g_95ea70_422; // 0x95ea70
-char g_95ea84_422; // 0x95ea84
-extern char g_95df1c;           // 0x95df1c
 static CPathNode* Node_4234(unsigned a);
 extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
@@ -358,7 +355,6 @@ static inline void Norm3(float& x, float& y, float& z) {
     z = v.z;
 }
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
-bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90
 float g_9142a8[6] = {0.10471976f, 0.05235988f, 0.0f, -0.34906587f, -0.69813174f, -1.0471976f}; // 0x9142a8
 
 // 0x423fc0
@@ -841,15 +837,15 @@ int GetLoadedCopCar(int noFifth); // 0x407ef0
 // when loaded, else a normal cop car
 // 0x422b70
 int ChoosePoliceCarModel(int noFifth) {
-    if (FindPlayerWanted(-1)->AreSwatRequired() && g_95ea0c_422 == 1 && g_95def4 == 1) {
+    if (FindPlayerWanted(-1)->AreSwatRequired() && gStreamingInfo[427].loadState == 1 && gStreamingInfo[285].loadState == 1) {
         float r = (rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 3.0) == 2)
             return 0x1ab;
         return GetLoadedCopCar(noFifth);
     }
-    if (FindPlayerWanted(-1)->AreFbiRequired() && g_95eef8_422 == 1 && g_95df08 == 1)
+    if (FindPlayerWanted(-1)->AreFbiRequired() && gStreamingInfo[490].loadState == 1 && gStreamingInfo[286].loadState == 1)
         return 0x1ea;
-    if (FindPlayerWanted(-1)->AreArmyRequired() && g_95ea70_422 == 1 && g_95ea84_422 == 1 && g_95df1c == 1)
+    if (FindPlayerWanted(-1)->AreArmyRequired() && gStreamingInfo[432].loadState == 1 && gStreamingInfo[433].loadState == 1 && gStreamingInfo[287].loadState == 1)
         return (rand() < 0x3fff) + 0x1b0;
     return GetLoadedCopCar(noFifth);
 }
@@ -1095,10 +1091,9 @@ void RemoveKeptCar(CEntity* v) {
 // 0x4256c0
 void Func_4256c0() {
     g_9e0bc4[0] = 0;
-    g_9e0bc8 = 0;
+    g_9e0bc4[1] = 0;
 }
 
-extern int g_9e0bc8;                                      // 0x9e0bc8
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // every 64 frames, with the player below 950 m, the two flags expire 3 minutes after they were set
 // 0x4256d0
@@ -1110,8 +1105,8 @@ void Update_4256d0() {
         return;
     if (g_9e0bc4[0] && gKeptCarTimes_4255[0] + 180000 < gTimeMs)
         g_9e0bc4[0] = 0;
-    if (g_9e0bc8 && gKeptCarTimes_4255[1] + 180000 < gTimeMs)
-        g_9e0bc8 = 0;
+    if (g_9e0bc4[1] && gKeptCarTimes_4255[1] + 180000 < gTimeMs)
+        g_9e0bc4[1] = 0;
 }
 
 // 0x425790
@@ -1176,7 +1171,7 @@ void UpdateCarCount(char* v, char remove) {
 }
 
 // 0x4258f0
-bool Func_4258f0() { return false; }
+bool Func_4258f0(float x, float y) { return false; } // the callers push two floats and pop 8 (0x6e0377, 0x6e84e8, 0x70a0a1)
 
 // a factor per value: -1 0.5, 0 0.65, 2 2.3, else 1
 // 0x425920
@@ -1219,9 +1214,7 @@ extern float g_c98fa8;                          // 0xc98fa8
 float g_c98fac; // 0xc98fac
 char g_c9d00a; // 0xc9d00a
 extern char g_c9d00c; // 0xc9d00c
-unsigned short g_c9c598_426; // 0xc9c598 a car model
 extern int g_abbe10;                                // 0xabbe10: a forced car model (-1 none)
-extern unsigned short gGangCarModels[10][23];         // 0xc9c3cc
 char GangWarFightingGoingOn();                                 // 0x446950
 int Func_632290(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
@@ -1438,7 +1431,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
     float t = (float)total;
     if (!(g_c98fac / t <= f) && !gCheatActive[43]) {
         *type = 0x19;
-        int m = g_c9c598_426;
+        int m = gCarGroupModels[28][0];
         if (gStreamingInfo[m].loadState != 1)
             return -1;
         return m;
@@ -1467,9 +1460,9 @@ int ChooseCarModelToLoad_4266d0(int* type) {
             int i;
             do
                 i = (int)(Rand01_426() * 23.0);
-            while (gGangCarModels[gang][i] == 2000);
-            if (gStreamingInfo[gGangCarModels[gang][i]].loadState == 1)
-                return gGangCarModels[gang][i];
+            while (gCarGroupModels[18 + gang][i] == 2000);
+            if (gStreamingInfo[gCarGroupModels[18 + gang][i]].loadState == 1)
+                return gCarGroupModels[18 + gang][i];
         }
         return -1;
     }
@@ -1488,7 +1481,6 @@ int ChooseCarModelToLoad_4266d0(int* type) {
 
 extern unsigned char gPlayerIndex;      // 0xc100bc
 extern unsigned char gActiveCam;               // 0xbfc4a1
-extern char gCams_bfc5c3[3][0x238];             // 0xbfc5c3 (+0, +1, +2 of each camera: flags) 3 cameras (gCamera.m_cams[3]) keep extern: a view of gCamera's cameras at +7 (overlaps the CCamera object)
 extern float g_bfc53c;                         // 0xbfc53c
 extern float g_bfcdd4;                         // 0xbfcdd4
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
@@ -1521,8 +1513,8 @@ void RemoveDistantCar(CVehicle* v) {
         float dx = PosOf_4269(veh)->x - c.x, dy = PosOf_4269(veh)->y - c.y;
         float dist = (float)sqrt(dy * dy + dx * dx);
         float range;
-        char* cam = gCams_bfc5c3[gActiveCam];
-        if (((CEntity*)v)->IsOnScreen() || cam[1] || cam[2] || cam[0] || !gCamera.Func_5175b0() || veh->m_nCreatedBy == 3 || veh->m_modelIndex == 0x1a0 || veh->m_modelIndex == 0x197 || (veh->m_vehicleFlagBytes[0] & 1) || (veh->m_vehicleFlagBytes[3] & 2) || gTimeMs < veh->m_nTimeTillWeNeedThisCar || (veh->m_vehicleLowerFlagBytes[0] & 0x40))
+        CCam* cam = &gCamera.m_cams[gActiveCam];
+        if (((CEntity*)v)->IsOnScreen() || cam->m_bLookingLeft || cam->m_bLookingRight || cam->m_bLookingBehind || !gCamera.Func_5175b0() || veh->m_nCreatedBy == 3 || veh->m_modelIndex == 0x1a0 || veh->m_modelIndex == 0x197 || (veh->m_vehicleFlagBytes[0] & 1) || (veh->m_vehicleFlagBytes[3] & 2) || gTimeMs < veh->m_nTimeTillWeNeedThisCar || (veh->m_vehicleLowerFlagBytes[0] & 0x40))
             range = g_bfc53c * 170.0f;
         else
             range = 45.0f;

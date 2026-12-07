@@ -53,6 +53,8 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 #include "World.h"
+#include "unit_40ff50.h"
+#include "events/EventGlobalGroup.h"
 unsigned short g_93fe1c = 65535; // 0x93fe1c
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
@@ -145,11 +147,10 @@ inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEn
 inline CPtrNode** SectorHeads(int i) { return &gSectors[i].buildings.head; }
 // the list heads of repeat sector i: vehicles, peds, objects
 inline CPtrNode** RepeatHeads(int i) { return &gRepeatSectors[i].lists[0].AsPtrList()->head; }
-bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* col, CColPoint* colPoint, float* dist, char a5, char a6, int* stored); // 0x4162c0 (arg 8: the stored-triangle pointer)
 // line test against the entities of one sector list (new scan code, flag bit 0, not the ignored one):
 // the nearest hit's entity, distance and col point; true when it got nearer
 // 0x57c4b0
-bool Func_57c4b0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, int* stored) {
+bool Func_57c4b0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* dist, CEntity** hit, bool a5, CStoredCollPoly* stored) {
     float best = *dist;
     for (CPtrNode* n = *list; n;) {
         CEntity* e = (CEntity*)n->item;
@@ -362,7 +363,7 @@ bool ProcessSectorLine_57d6b0(CPtrNode** sectors, CPtrNode** repeat, CColLine* l
 // objects (+0, +4, +8); true on a hit (distance below 1)
 // 0x57d780
 bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, CColLine* line, CColPoint* colPoint, CEntity** hit,
-                 bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a10, int* a11) {
+                 bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a10, CStoredCollPoly* a11) {
     float dist = 1.0f;
     if (buildings)
         Func_57c4b0(sector, line, colPoint, &dist, hit, a10, a11);
@@ -687,7 +688,6 @@ void Func_57f140() {
 }
 
 // bit 5 of every vehicle's +0x42a set to on
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 CColPoint gColPoints_c2e588[32]; // 0xc2e588 (32 contact points, ColPoint.h)
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
 void Func_76b9f0();                                                                                                 // 0x76b9f0
@@ -991,7 +991,7 @@ done:
 // line test straight down from pos to z = zStop in pos's sector (see 0x57d780)
 // 0x5807f0
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10) { // a10: passed on to 0x4162c0's stored-triangle pointer
+                         bool peds, bool objects, bool dummies, bool a9, CStoredCollPoly* a10) { // a10: passed on to 0x4162c0's stored-triangle pointer
     NextScanCode_57d();
     gLineTests = 0;
     int x = SectorX_57d(pos->x), y = SectorX_57d(pos->y);
@@ -1011,7 +1011,6 @@ bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity
                        dummies, a9, a10);
 }
 
-CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 void Func_4b3ac0();                 // 0x4b3ac0
 void Func_4ba570();                 // 0x4ba570
 void PruneAllReferences();          // 0x568fb0

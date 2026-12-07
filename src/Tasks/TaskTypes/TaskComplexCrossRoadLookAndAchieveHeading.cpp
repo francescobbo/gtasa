@@ -41,10 +41,9 @@ CTask* CTaskComplexCrossRoadLookAndAchieveHeading::CreateNextSubTask(CPed* p) {
 }
 
 // 0x653eb0 target: ?CreateFirstSubTask@CTaskComplexCrossRoadLookAndAchieveHeading@@UAEPAVCTask@@PAVCPed@@@Z
-void* TaskNew(unsigned size); // 0x639c00
 
 CTask* CTaskComplexCrossRoadLookAndAchieveHeading::CreateFirstSubTask(CPed* p) {
-    void* mem = TaskNew(0x18);
+    void* mem = CTask::operator new(0x18);
     if (!mem) return 0;
     return ::new (mem) CTaskSimpleAchieveHeading(m_fTargetHeading, 0.5f, 0.2f);
 }

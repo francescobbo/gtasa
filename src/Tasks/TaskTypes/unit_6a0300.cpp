@@ -20,7 +20,6 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
-void* TaskNew_6a14f0(unsigned size);               // 0x639c00
 
 // 0x6a0300
 CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(InteriorGroup_c* a0) {
@@ -110,7 +109,7 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
             CEventInteriorUseInfo e(ptrA, ptrB, 0, false);
             ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         } else {
-            void* t = TaskNew_6a14f0(0x60);
+            void* t = CTask::operator new(0x60);
             (void)t;
         }
     } else if (kind == 9) {
@@ -322,7 +321,6 @@ CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
         field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
-void* TaskNew_6a14f0(unsigned size); // 0x639c00
 
 // 0x6a03e0
 // Draft: the roll and branch order follow the asm; the callee's flags are placeholders.

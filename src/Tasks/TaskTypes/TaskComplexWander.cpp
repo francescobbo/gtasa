@@ -54,6 +54,8 @@
 #include "FollowRouteTaskData.h"
 #include "WanderAvoidanceState.h"
 #include "ColModel.h"
+#include "World.h"
+#include "events/EventGlobalGroup.h"
 
 // This unit inlines these two ctors (0x69c650, 0x695bb0) where other units call the out-of-line copies 0x46fe80 /
 // 0x691390: it saw inline definitions, theirs a declaration only.
@@ -145,7 +147,6 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a5
 static inline CPathNode* NodeOf_699(int addr) {
     return gPathNodes[addr & 0xffff] + ((unsigned)addr >> 16);
 }
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820 line of sight
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                           // 0x54cae0
 // the route pools (0x4680e0 / 0x468180 forward to these; called directly here: 0x467f30 / 0x468050 are
 // the pools' New, defined in unit_466292.cpp)
@@ -3483,7 +3484,6 @@ CTask* CTaskComplexGoToPointAnyMeans::ControlSubTask(CPed* p) {
 }
 
 // ---- CTaskComplexGotoDoorAndOpen
-CEventGroup* GetEventGlobalGroup();                                       // 0x4b31c0 the global event group (name from use)
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                      // 0x4e07c0 the clump's anim by id
 
 // 0x6953b0 target: ??0CTaskComplexGotoDoorAndOpen@@QAE@PAVCEntity@@@Z

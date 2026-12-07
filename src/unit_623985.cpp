@@ -34,6 +34,8 @@
 #include "DataGlobalsC.h"
 #include "PedSlots.h"
 #include "Fire.h"
+#include "unit_40ff50.h"
+#include "World.h"
 CDecisionMakers* gDecisionMakers; // 0xc97e78
 CAcquaintance* gPedRelations_c98f80; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
@@ -414,8 +416,6 @@ bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicl
 
 // puts pos 1 above the higher of the ground (buildings, vehicles, dummies) under it and under a
 // point 0.1 to the side, when one is above -99
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
-                         bool b3, bool b4, bool b5, int* b6);                                                           // 0x5807f0
 CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 (repeated for the order below)
 // 0x624a00
 void Func_624a00(CVector* pos) { TestSphereAgainstWorld(*pos, 0.25f, nullptr, false, true, false, false, false, false); }
@@ -444,7 +444,6 @@ bool Func_624a40(CVector* pos) {
 }
 
 CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 CColPoint g_c97ff0_624[32]; // 0xc97ff0 col points (32 entries: the gap to the next global is 32 * 0x2c)
 // the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
 // +0x429 & 4; without that flag it is returned untested), or 0

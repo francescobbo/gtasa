@@ -32,11 +32,10 @@
 #include "DataGlobalsC.h"
 #include "KeyFrameTrans.h"
 #include "ColData.h"
+#include "World.h"
 void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim association with the flags
 void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00 next one
 unsigned GetPedTypeBit(int pedType);              // 0x6251d0
-bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool b1, bool b2, bool b3,
-                        bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
 
 // 0x674a40
 CTask* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* p0) {
@@ -882,11 +881,8 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     return true;
 }
 
-bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, bool d, bool a9, bool a10); // 0x583820 line of sight
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 // the door can be used: clear line from the seat to (just past) the door, no entity in a 0.35 m sphere at
 // the door (except the vehicle's +0xfc one, or model 0x260 for vehicle 0x241), and ground under the door;
 // offset (optional) is added to the door position (x mirrored for doors 8 / 9)

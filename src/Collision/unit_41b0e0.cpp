@@ -678,7 +678,6 @@ static void StopCar_41e(CVehicle* v) {
 }
 
 // ---- drafts for 0x41cf20, 0x41d350, 0x41d4b0 (SEH frames and temp-object ctors not reproduced) ----
-void* TaskNew(unsigned int size); // 0x639c00 operator new
 int RandomRange(int lo, int hi);      // 0x407320
 
 // 0x41cf20
@@ -802,7 +801,7 @@ void Func_41d610_41e(CVehicle* v) {
         if (t) {
             ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
-            void* obj = TaskNew(0x34);
+            void* obj = CTask::operator new(0x34);
             CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
         }
@@ -817,7 +816,7 @@ void Func_41d610_41e(CVehicle* v) {
         if (t) {
             ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
-            void* obj = TaskNew(0x34);
+            void* obj = CTask::operator new(0x34);
             CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
             DraftCall_00853e0c();

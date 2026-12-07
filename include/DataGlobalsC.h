@@ -14,7 +14,6 @@ extern unsigned int g_c2eff4; // 0xc2eff4
 extern unsigned short g_c30934; // 0xc30934
 extern char g_c30938_586[100]; // 0xc30938
 extern CZone gNavigZones_c309a0[380]; // 0xc309a0
-extern char gZones[380][0x20]; // 0xc309bc 380 rows: the +0x1c field of gNavigZones_c309a0[380] (CZone 0x20 bytes); keep extern: overlaps that array (defined in TheZones.cpp)
 extern unsigned char g_c33987_45f; // 0xc33987
 extern unsigned char g_c33988_45f; // 0xc33988
 extern char g_c33994; // 0xc33994
@@ -61,8 +60,6 @@ extern class CPlantColEntEntry* g_c908ec_5f; // 0xc908ec used list
 extern void* gGrassTex_c908f0[16]; // 0xc908f0 (0x40 bytes up to 0xc90930; 0x5f76c0 indexes it to 15)
 extern void* gGrassAtomics0_c90940[4]; // 0xc90940
 extern unsigned short gGroupIds_c96758[8]; // 0xc96758
-extern char gPedGroups_c96788[8][0x2d4]; // 0xc96788 8 entries: index bound `cmp eax, 0x7; ja` at 0x4788d3
-extern char gPedGroupIntel_p2[8][0x2d4]; // 0xc967b0
 extern unsigned short g_c97e3c[20]; // 0xc97e3c (20 entries: CDecisionMakers ctor loops i < 20 over g_c97e3c, g_c97e64, g_c97e28)
 extern unsigned char g_c97e64[20]; // 0xc97e64
 extern CPedStat* gPedStats_c98f84; // 0xc98f84
@@ -80,14 +77,12 @@ extern int gSaveSlotState[8]; // 0xca3c54 (8 slots: PopulateSlotInfo loops i < 8
 extern void* gWorld; // 0xca3da4
 extern int g_ca3df4_638; // 0xca3df4
 extern char gSequenceInUse[0x40]; // 0xca50c0
-extern int g_ca5118_4ca[]; // 0xca5118 keep extern: loop reads row 63 (index 1008, stride 16); 64 rows would pass the next global 0xca6108
 struct CPointRoute;
 extern CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 extern float g_ca6dc0; // 0xca6dc0
 extern char gGxtBuf[552]; // 0xca7c48
 extern unsigned char gGeneratorsForced; // 0xca8970
 extern unsigned char g_ca8971; // 0xca8971
-extern char gBikeHandling_cb5964[][0x40]; // 0xcb5964 keep extern: count not evidenced (gap to 0xcb9038 is 14036 bytes, not a multiple of 0x40; index is unsigned char)
 extern int g_cb9044; // 0xcb9044
 extern int gLastPlaneTime; // 0xcb918c
 extern int gNumTrackNodes_cb91c8[4]; // 0xcb91c8
@@ -122,8 +117,6 @@ extern float gFarClip; // 0xccef28
 extern char g_ccef34; // 0xccef34
 extern unsigned char g_ccef37; // 0xccef37
 extern char gFontBuffer_cd1c58[0x1cc]; // 0xcd1c58
-extern unsigned char gFontCentre_cd2051[2]; // 0xcd2051 (two flags: +0 and +1, see unit_734240.cpp)
-extern unsigned char gFont_cd2073[2]; // 0xcd2073
 extern float gF_cdb008; // 0xcdb008
 extern struct RwRaster* g_cdb1e0; // 0xcdb1e0 (the camera raster, RwRasterCreate in 0x743a50)
 extern char g_cdb1e8; // 0xcdb1e8
@@ -148,13 +141,13 @@ extern RpLight* gAmbientLight; // 0xd13c40
 extern RpLight* gDirLight; // 0xd13c44
 extern RpLight* gExtraLights[6]; // 0xd13c48
 extern struct CVector* g_d14058; // 0xd14058 (the camera position: the translation row of the camera frame's matrix)
-extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
 // the 0x4000-byte scratch buffer (size: the pool it is handed to, 0x7786d0): one object read as bytes (text lines,
 // palette), dwords (a collision chunk header) and pointers (the five lists of a sector scan)
 extern union CScratchBuf_ColPlugin {
     char bytes[0x4000];
     int ints[0x1000];
     void* ptrs[0x1000];
+    char* pairs[0x1000]; // the renderer's lod (entity, distance) pairs from [6] and from [0x800] (unit_568ca0.cpp)
 } gColPluginBuf; // 0xd19c28
 extern struct IMediaControl* gPtr_d1dc38; // 0xd1dc38 the movie's IMediaControl (DirectShow; slots Run/Pause/Stop/GetState)
 extern int gPluginMatFx_d266ac; // 0xd266ac

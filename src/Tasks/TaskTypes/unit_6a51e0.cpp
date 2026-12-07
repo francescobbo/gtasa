@@ -49,13 +49,15 @@
 #include "Clothes.h"
 #include "rw_min.h"
 #include "rw_api.h"
+#include "unit_40ff50.h"
+#include "events/EventGlobalGroup.h"
+#include "StreamingInfo_407.h"
 extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
 float g_948e1c = 1.4f; // 0x948e1c
 void Func_6a4720(CAnimBlendAssociation* anim, void* data); // 0x6a4720
 float GetStatModifier(int which);                          // 0x570260
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
-CEventGroup* GetEventGlobalGroup();                // 0x4b31c0 the global event group
 extern CColModel gColModel_ca6c40;                 // 0xca6c40
 extern CColModel gColModel_ca6c70;                 // 0xca6c70
 extern CColModel gColModel_ca6ca0;                 // 0xca6ca0
@@ -77,7 +79,6 @@ inline CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
 // 0x6a5210
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
-unsigned char g_9e0c94; // 0x9e0c94 (flag)
 void Func_6a52c0_IK_guard_placeholder();
 // 0x6a52c0
 void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
@@ -95,7 +96,7 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
         t = GetStatModifier(2) * t;
         s = GetStatModifier(2) * s;
     }
-    if (g_9e0c94 != 0 && p->IsPlayer()) s = (float)(s * 10.0);
+    if (gCheatActive[60] != 0 && p->IsPlayer()) s = (float)(s * 10.0);
     CVector v = {0.0f, 0.0f, s};
     ((CPhysical*)p)->ApplyMoveForce(v);
     if (field_22 != 0) {
@@ -503,7 +504,6 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
 }
 
 // names: globals and callees of 0x6a6e50 / 0x6a6fd0 (no evidence beyond the asm)
-unsigned char g_95e598; // 0x95e598 (flag, 1 = the factory at 0xb12de0 is usable)
 extern CVector g_9456f4;                                                                // 0x9456f4 (0, 0, 1)
 CVector g_9456e8 = {0.0f, 1.0f, 0.0f};                                                  // 0x9456e8 an axis
 void RequestModel_408b00(int id, int flags);                                            // 0x408b00
@@ -511,7 +511,7 @@ void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int co
 
 // 0x6a6e50
 bool CTaskSimpleJetPack::ProcessAnims(CPed* ped) {
-    if (g_95e598 != 1) {
+    if (gStreamingInfo[370].loadState != 1) {
         RequestModel_408b00(0x172, 8);
     } else if (!this->m_JetPackClump) {
         CBaseModelInfo* obj = gModelInfos[370];
@@ -859,7 +859,6 @@ CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_Targ
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
 CEntity* Func_624b60(CPed* ped);                                                                                    // 0x624b60 a vehicle touching the ped, or 0
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 CColPoint g_ca66c0_6a8[32]; // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = gColModel_ca6c40)
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
 void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
@@ -1158,7 +1157,6 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
 extern CSurfaceInfos gSurfaceInfos;                                   // 0xc0c750
 bool Func_444bb0(CPed* ped, CVector dir, float f); // 0x444bb0
 void Func_6a5740(CAnimBlendAssociation* a0, void* d);                  // 0x6a5740 the anim callback (unit_6a35d0.cpp)
-void* Func_639c00(int size);                                          // 0x639c00 operator new
 char IsInPedGroup(void* ped);                                          // 0x613a80
 
 // 0x6a94c0
@@ -1207,14 +1205,14 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
     CPed* p = ped;
     if (ev >= 0xff) {
         if (ev == 500) {
-            if (void* hit = Func_639c00(0x10)) return ::new (hit) CTaskSimpleHitHead();
+            if (void* hit = CTask::operator new(0x10)) return ::new (hit) CTaskSimpleHitHead();
             return nullptr;
         }
         if (ev == 0x516) p->m_nPedFlags &= ~0x200u;
         return nullptr;
     }
     if (ev == 0xd2) {
-        void* jumpMem = Func_639c00(0x2c);
+        void* jumpMem = CTask::operator new(0x2c);
         CTaskSimpleJump* obj = jumpMem ? ::new (jumpMem) CTaskSimpleJump(m_ForceClimb == 1) : nullptr;
         // draft: the original sets m_bHighJump without a null check; guarded here
         if (obj && (m_UsePlayerLaunchForce != 0 || IsInPedGroup(((void*)ped)))) obj->m_bHighJump = 1;
@@ -1222,7 +1220,7 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
     }
     if (ev != 0xfe) {
         if (ev != 0xf0) return nullptr;
-        void* m = Func_639c00(0x10);
+        void* m = CTask::operator new(0x10);
         CTaskComplexInAirAndLand* obj = m ? ::new (m) CTaskComplexInAirAndLand(1, 0) : nullptr;
         CTask* sub = m_pSubTask;
         if (sub && sub->GetTaskType() == 0xfe && ((CTaskSimpleClimb*)sub)->field_c != 0 && obj)
@@ -1231,7 +1229,7 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
     }
     CTask* sub = m_pSubTask;
     if (!sub || sub->GetTaskType() != 0xd2) {
-        void* m = Func_639c00(0x10);
+        void* m = CTask::operator new(0x10);
         if (!m) return nullptr;
         return ::new (m) CTaskComplexInAirAndLand(1, 0);
     }
@@ -1240,7 +1238,7 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
     CTaskSimpleJump* jump = (CTaskSimpleJump*)sub; // sub's type is 0xd2 (tested above)
     if (jump->field_8.z - pos->z < g_948e1c) how = 2;
     int iVar1 = m_ForceClimb;
-    void* m = Func_639c00(0x30);
+    void* m = CTask::operator new(0x30);
     if (!m) return nullptr;
     return ::new (m) CTaskSimpleClimb(jump->m_pClimbEntity, &jump->field_8.x, jump->field_14,
                                       (unsigned char)jump->field_18, (unsigned char)how, iVar1 == 1);
@@ -1913,7 +1911,6 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
 
 // ---- 0x6abbb0..0x6abe20 (draft): CTaskComplexJump::CreateNextSubTask and the probe it reads. ----
 unsigned int g_ca6c6c; // 0xca6c6c init flag for Func_6a5ff0
-void* Func_6abbb0_TaskNew(unsigned size);           // 0x639c00 operator new (TaskNew)
 
 // 0x6abbb0
 // draft: the asm uses the ped in [ebp+8]; the reused stack slot is a separate local here.
@@ -1942,7 +1939,7 @@ CTask* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
         if (((CTaskSimpleJump*)sub)->field_23 != 0) { // type 0xd2: CTaskSimpleJump
             if (((CTaskSimpleJump*)sub)->field_21 != 0) {
                 pp->m_nPedFlags |= 0x400;
-                void* mem = Func_6abbb0_TaskNew(0x10);
+                void* mem = CTask::operator new(0x10);
                 if (!mem) return 0;
                 return ::new (mem) CTaskSimpleHitHead();
             }

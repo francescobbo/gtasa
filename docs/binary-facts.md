@@ -455,3 +455,18 @@ The audio rev/speed/wheel-state fields fit existing padding: car revs +0x964,
 wheel states +0x968, previous speed +0x8b0; bike revs +0x808, previous speed +0x7b8.
 Vehicle/car/bike sizes remain 0x5a0/0x988/0x814. These views introduce no constructors
 or blanket zeroing, so stored and uninitialised bytes retain their old treatment.
+
+### Globals that turned out to be fields of a neighbour (x4, round 3)
+- `0xd19c28` (`gColPluginBuf`, 0x4000-byte scratch buffer): the renderer's sector scan keeps its five list
+  pointers in pointers 0..4, the lod (entity, distance) pairs start at pointer 6 (`0xd19c40`), the second pair list at
+  `0xd1bc28` (pointer 0x800). Other units' names inside it (`0xd19d28`, `0xd1a028`) are more views of the same buffer.
+- `0xcb9230` hydraulics table: `float[4][10]`, rows indexed by the vehicle's special col index (`+0x48b`); the code
+  reads `+0x0..+0x24`, so `0xcb9238` and `0xcb9248` (script 0x7f5's four values) are columns 2 and 6 of it.
+  `0xcb9364` is `gColModel[i].m_pColData` (`0xcb9338`, 0x30 each).
+- `0xca4908` melee combos (`CMeleeCombo[13]`, 0x88 each): `0xca4944` radius[3], `0xca4964`/`0xca4978` `animA`/`animB` (the fight passes them
+  to the audio as sound ids), `0xca498c` flags. `0xca5024` is `gMeleeLevels_ca5008[2][1]`.
+- `0xca5108` `gSequences[64]` (0x40 each): `0xca5114` / `0xca5118` are sequence 0's index / first task.
+- `0xcd1a10` is `gPlaneTrails_cd1950[0].time` (3 trails of 0x100; 0x734540 clears the time points).
+- `0xcd2038..0xcd2078` font settings: one object (`CFontDetails`): two adjacent bytes are stored with one word
+  store (0x736d30) yet loaded one by one (0x737050); a 2-byte array or struct is loaded as one word by our compiler.
+- `0xcb903c` `gHelis[2]` (indexed `[4*edx + 0xcb903c]`), `0xd137b0` bone records `[64]` (gap to `0xd13bb0`).

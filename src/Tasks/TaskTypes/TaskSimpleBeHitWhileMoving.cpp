@@ -19,7 +19,6 @@ void Func_63fb70(CAnimBlendAssociation* anim, void* data) {
     p1->field_8 = 1;
 }
 
-bool __fastcall IsPlayer(CPed* p, int); // 0x5fb9a0
 unsigned int DraftCall_00853e0c();                // 0x853e0c
 
 // 0x63fb90
@@ -33,7 +32,7 @@ void CTaskSimpleBeHitWhileMoving::Func_63fb90(CPed* p0) {
     float v;
 
     if (field_c != 4 && field_c != 2) goto L_63fe94;
-    if (!IsPlayer(p0, 0)) {
+    if (!p0->IsPlayer()) {
         if (DraftCall_00853e0c() & 1) goto L_63fbd0;
     }
     if (DraftCall_00853e0c() & 7) goto L_63fe94;
@@ -90,12 +89,12 @@ L_63fc7c:
     esi->blendDelta = 8.0f;
     goto L_63fd26;
 L_63fcf7:
-    if (!IsPlayer(p0, 0)) goto L_63fd26;
+    if (!p0->IsPlayer()) goto L_63fd26;
     esi = GetAssociation(pp->m_rwObject, 0x6e);
     if (esi != 0) goto L_63fd26;
     esi = GetAssociation(pp->m_rwObject, 0x6f);
 L_63fd26:
-    if (!IsPlayer(p0, 0)) goto L_63fdf2;
+    if (!p0->IsPlayer()) goto L_63fdf2;
     if (esi == 0) goto L_63fe6a;
     if ((unsigned short)esi->animId == 0x6e || (unsigned short)esi->animId == 0x6f) {
         // 63fd9c branch
@@ -118,7 +117,7 @@ L_63fe6a:
     p0->field_744 = (int)(r + gTimeMs + 1000);
     goto L_63ff32;
 L_63fe94:
-    if (!IsPlayer(p0, 0)) {
+    if (!p0->IsPlayer()) {
         if (DraftCall_00853e0c() & 1) goto L_63feb2;
         DraftCall_00853e0c();
         goto L_63ff32;

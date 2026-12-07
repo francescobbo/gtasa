@@ -63,6 +63,7 @@
 #include "Vehicle.h"
 #include "Wanted.h"
 #include "MenuPanel.h"
+#include "unit_753ae0.h"
 int gSaveSlotState[8]; // 0xca3c54
 char gBigMsg0_c35e68[128]; // 0xc35e68
 char gBigMsg3_c35fe8[128]; // 0xc35fe8
@@ -414,12 +415,7 @@ void SetUserFilesWorkDir();                      // 0x548800
 
 extern unsigned char gPlayerIndex; // 0xc100bc
 unsigned char gB_c354ba; // 0xc354ba
-int gD_c354c0; // 0xc354c0
 unsigned char gCounterOn_c354c4[4]; // 0xc354c4
-int gD_c35518; // 0xc35518
-int gD_c3551c; // 0xc3551c
-int gD_c35520; // 0xc35520
-int gD_c35524; // 0xc35524
 unsigned g_c3552c_59b; // 0xc3552c (last time the breath bar was due)
 int gD_c35530; // 0xc35530
 int g_c35534; // 0xc35534
@@ -4010,13 +4006,11 @@ void Func_5948e0() {
     gF_c354cc = 0.0f;
     gArr_c3550c[1] = 0.0f;
     gArr_c3550c[2] = 0.0f;
-    gD_c35518 = 0;
-    gD_c3551c = 0;
-    gD_c35520 = 0;
-    gD_c35524 = 0;
-    gTimerFlash_c354bc[0] = 0;
-    gTimerFlash_c354bc[1] = 0;
-    gD_c354c0 = 0;
+    gArr_c3550c[3] = 0.0f;
+    gArr_c3550c[4] = 0.0f;
+    gArr_c3550c[5] = 0.0f;
+    gArr_c3550c[6] = 0.0f;
+    memset(gTimerFlash_c354bc, 0, sizeof(gTimerFlash_c354bc));
     gCounterOn_c354c4[0] = 0;
     gCounterOn_c354c4[1] = 0;
     gCounterOn_c354c4[2] = 0;
@@ -4205,15 +4199,13 @@ void Func_5951b0() {
 
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
 float GetStatModifier(int which); // 0x570260
-void DrawBarChart_595(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
-                      char showPercent, char border, CRGBA color, CRGBA bg); // 0x758200
 // the armour bar (flashing while it is the flashing HUD item), shown above 1 armour
 // 0x5951d0
 void Func_5951d0(int player, int x, int y) {
     if ((gFlashItem != 3 || (gFrameCounter & 8)) &&
         gPlayerInfos[player].m_ped->m_fArmour > 1.0f) {
         CRGBA c;
-        DrawBarChart_595((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
+        DrawBarChart((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
                          (float)(gPlayerInfos[player].m_ped->m_fArmour /
                                  (unsigned char)gPlayerInfos[player].m_nMaxArmour * 100.0),
                          0, 0, 1, *gHudColours.GetRGBA(&c, 4), CRGBA(0, 0, 0, 0));
@@ -4232,7 +4224,7 @@ void Func_595410(int player, int x, int y) {
                                                 GetStatModifier(10));
             float progress = gPlayerInfos[player].m_ped->m_fHealth * 100.0 /
                              (unsigned char)gPlayerInfos[player].m_nMaxHealth;
-            DrawBarChart_595(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
+            DrawBarChart(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
                              1, *gHudColours.GetRGBA(&c, 0), CRGBA(0, 0, 0, 0));
         }
     }
@@ -4604,11 +4596,7 @@ void Func_597240() {
     Func_736c90(0.0f);
 }
 
-unsigned char g_c103af_597; // 0xc103af
 float Func_594c20(unsigned char player, float y, char a); // 0x594c20
-void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress,
-                      signed char shadow, char showPercent, char border, CRGBA color,
-                      CRGBA bg); // 0x758200
 // the on-screen timer and counters (0xc0fd80), right aligned under the money; flashing for 50 frames when they
 // start (or a counter flashes); a counter of type 1 is a bar
 // 0x597560
@@ -4663,7 +4651,7 @@ void Func_597560() {
         }
     } else {
         counterY = Func_594c20(pl, (float)(h448 * 148.0), 12);
-        if (!((float)g_c103af_597 >= 101.0))
+        if (!((float)gPlayerInfos[1].m_nMaxHealth >= 101.0))
             counterY = (float)(counterY - h448 * 12.0);
         if (gPlayerInfos[1].m_ped)
             counterY = (float)(counterY + h448 * 72.0);
@@ -4695,7 +4683,7 @@ void Func_597560() {
             CRGBA fg(0, 0, 0, 0);
             gHudColours.GetRGBA(&fg, c->m_nColourId);
             double ww = (float)SW / 640.0;
-            DrawBarChart_597((float)(SW - ww * 32.0 - ww * 61.0), (float)(hh * 6.0 + y), (unsigned short)(int)(ww * 61.0),
+            DrawBarChart((float)(SW - ww * 32.0 - ww * 61.0), (float)(hh * 6.0 + y), (unsigned short)(int)(ww * 61.0),
                              (unsigned char)(int)(hh * 9.0), (float)(v / 100.0 * 100.0), 0, 0, 1, fg, bg);
         }
         if (c->m_szDescriptionTextKey[0])
@@ -4722,8 +4710,6 @@ extern char g_c33983;                      // 0xc33983
 extern char gStatNameBuf[356];                    // 0xbfe9b0
 void Func_736da0(float a);                 // 0x736da0
 float Func_56f540(unsigned short stat);   // 0x56f540
-void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
-                      char showPercent, char border, CRGBA color, CRGBA bg); // 0x758200
 // the help box (top left): a new text fades in (with the help sound), shows (lines + 3) s (3 s when quick;
 // kept while permanent), fades out or into the next; with a stat id the stat name, a +/- bar and the text
 // 0x597b40
@@ -4867,7 +4853,7 @@ void Func_597b40() {
             v = Func_56f540((unsigned short)gW_c35598);
         else {
             int g = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
-            v = (float)((CPedGroupMembership*)gPedGroups_c96788[g])->CountFollowers();
+            v = (float)gPedGroups[g].membership.CountFollowers();
         }
         float maxv = (float)(unsigned short)gW_c35594;
         float r = (float)(g_c35590 / maxv * 100.0);
@@ -4880,7 +4866,7 @@ void Func_597b40() {
         bg = *gHudColours.GetRGB(&bg, gArr_c355a8[0] == gGxtBuf[0] ? 1 : 0, a);
         fg = *gHudColours.GetRGB(&fg, 4, a);
         kh = gScreenH / 448.0;
-        DrawBarChart_597(barX, (float)((155.0 - gHelpYOff) * 0.6000000238418579 + kh * 28.0),
+        DrawBarChart(barX, (float)((155.0 - gHelpYOff) * 0.6000000238418579 + kh * 28.0),
                          (unsigned short)(int)(SW / 640.0 * 62.0), (unsigned char)(int)(kh * 12.0), p, (signed char)(int)r,
                          0, 0, fg, bg);
         PrintString((float)(SW / 640.0 * 65.0 + barX),
@@ -5260,8 +5246,6 @@ void Func_599b80() {
 struct CWeaponInfo;
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
-void DrawSprite_599(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                    unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 extern float gNearClip;                                                                                       // 0xccef2c (sprite near z)
 // the weapon icon (top right): the weapon model's "ICON" texture, or the fist sprite (with the given alpha)
 // 0x599ee0
@@ -5281,7 +5265,7 @@ void Func_599ee0(CPed* ped, int x, int y, float alpha) {
                 float z = gNearClip;
                 float h = SH / 448.0 * 58.0 * 0.5;
                 float w = SW / 640.0 * 47.0 * 0.5;
-                DrawSprite_599(w + x, h + y, z + 1.0f, w, h, 0xff, 0xff, 0xff, 0xff, 1.0f / (z + 1.0f), 0xff, 0, 0);
+                DrawSprite(w + x, h + y, z + 1.0f, w, h, 0xff, 0xff, 0xff, 0xff, 1.0f / (z + 1.0f), 0xff, 0, 0);
                 RwRenderStateSet(8, 0);
             }
         }
@@ -5416,8 +5400,6 @@ int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
 char** g_c36314_59a; // 0xc36314 (the default crosshair texture)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
-void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
-                    unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (gCamera.m_cams[gActiveCam].m_nMode)
 static inline int Weapon_59a(CPlayerPed* p) {
@@ -5524,13 +5506,13 @@ void Func_59a7f0() {
             RwRenderStateSet(2, 3);
             RwRenderStateSet(1, (intptr_t)*tex);
             float z = gNearClip;
-            DrawSprite_59a(SW / 2 - w * 0.5 - ox, SH / 2 - h * 0.5 - oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
+            DrawSprite(SW / 2 - w * 0.5 - ox, SH / 2 - h * 0.5 - oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
                            0.01f, 0xff, 0, 0);
-            DrawSprite_59a(SW / 2 + w * 0.5 + ox, SH / 2 - h * 0.5 - oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
+            DrawSprite(SW / 2 + w * 0.5 + ox, SH / 2 - h * 0.5 - oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
                            0.01f, 0xff, 1, 0);
-            DrawSprite_59a(SW / 2 - w * 0.5 - ox, SH / 2 + h * 0.5 + oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
+            DrawSprite(SW / 2 - w * 0.5 - ox, SH / 2 + h * 0.5 + oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
                            0.01f, 0xff, 0, 1);
-            DrawSprite_59a(SW / 2 + w * 0.5 + ox, SH / 2 + h * 0.5 + oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
+            DrawSprite(SW / 2 + w * 0.5 + ox, SH / 2 + h * 0.5 + oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
                            0.01f, 0xff, 1, 1);
             RwRenderStateSet(8, 0);
         }
@@ -6012,9 +5994,6 @@ void CdStreamRead() {
     }
 }
 
-void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char height, float progress,
-                         signed char shadow, char showPercent, char border, CRGBA color,
-                         CRGBA bg); // 0x758200
 char g_c3642d_59c; // 0xc3642d
 float gLoadingProgress; // 0xc36440
 float gLoadingBarTime_c36448; // 0xc36448 when the bar first showed
@@ -6036,7 +6015,7 @@ void Func_59cc50() {
     c.a = 0xff;
     if (g_c3642d_59c || !(gLoadingProgress > 0.0f) || !(gLoadingProgress < 100.0f))
         return;
-    DrawBarChart_758200(x, y, (unsigned short)w, (unsigned char)h, gLoadingProgress, 0, 0, 1, c,
+    DrawBarChart(x, y, (unsigned short)w, (unsigned char)h, gLoadingProgress, 0, 0, 1, c,
                         CRGBA(0, 0, 0, 0));
     if (gLoadingBarTime_c36448 == 0.0f)
         gLoadingBarTime_c36448 = (float)Func_637260() / (float)1000.0 - g_c3643c;
@@ -6637,7 +6616,7 @@ void Func_5952f0(int player, int x, int y) {
     unsigned char cbuf[4];                                                                     // the original passes the out buffer uninitialised
     double breath = gPlayerInfos[player].m_ped->m_playerData->m_fBreath; // ped's player data, breath
     float f = (float)(breath / GetStatModifier(8));
-    DrawBarChart_595((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
+    DrawBarChart((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 9.0), f * 100.0, 0, 0, 1,
                      *gHudColours.GetRGBA((CRGBA*)cbuf, 3), CRGBA(0, 0, 0, 0));
 }
@@ -7723,7 +7702,7 @@ void CMenuMgr::Func_5885a0() {
             unsigned char h = (unsigned char)(int)(gScreenH / 448.0 * 10.0);
             unsigned short w = (unsigned short)(int)(gScreenW / 640.0 * 100.0);
             float vy = Func_587080(17.0f) + y;
-            DrawBarChart_595(Func_587040(400.0f), vy, w, h, v, 0, 0, 1, c, bg);
+            DrawBarChart(Func_587040(400.0f), vy, w, h, v, 0, 0, 1, c, bg);
         }
     }
     Font_736e60(1);
@@ -7747,13 +7726,13 @@ void CMenuMgr::Func_5885a0() {
 }
 
 int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
-float gStatLevel_c0c0dc[11]; // 0xc0c0dc per stat (11 entries: gap to the next global is 44 bytes, and gStatStep_c0c054[11] is the same stat index)
-float gStatStep_c0c054[11]; // 0xc0c054 per stat
+extern float gBranchDraft_c0c1f0[11]; // 0xc0c1f0 per weapon skill stat 0x45..0x4f (unit_568ca0.cpp)
+extern float gBranchDraft_c0c168[11]; // 0xc0c168 per weapon skill stat 0x45..0x4f (unit_568ca0.cpp)
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
-    DrawBarChart_595((float)barX, (float)(barOff + y), (unsigned short)(int)(gScreenW / 640.0 * 70.0),
+    DrawBarChart((float)barX, (float)(barOff + y), (unsigned short)(int)(gScreenW / 640.0 * 70.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 10.0), value, 0, 0, 1, CRGBA(200, 200, 200, 0xff),
                      CRGBA(0, 0, 0, 0));
 }
@@ -7816,13 +7795,13 @@ void Func_595890() {
     } else if ((unsigned)(weapon - 0x16) <= 10) {
         PrintString(lx, (float)y, gText.Get("CURWSKL"));
         int stat = Func_777250(weapon);
-        float level = gStatLevel_c0c0dc[stat] * gStatStep_c0c054[stat];
+        float level = gBranchDraft_c0c1f0[stat - 0x45] * gBranchDraft_c0c168[stat - 0x45];
         float v = Func_56f540(stat);
         float f;
         if (v > 999.0) {
             f = 1.0f;
         } else {
-            float t = (float)(gStatStep_c0c054[stat] * 0.1 + v) / level;
+            float t = (float)(gBranchDraft_c0c168[stat - 0x45] * 0.1 + v) / level;
             t = (float)floor(t);
             f = (float)(level / 1000.0 * t);
         }

@@ -49,7 +49,8 @@
 #include "Pools.h"
 #include "AudioEngine.h"
 #include "Placeable.h"
-extern int gCarCounts[9]; // 0x9e0bd4
+#include "World.h"
+extern int gCarCounts[7]; // 0x9e0bd4
 unsigned char gGeneratorsForced; // 0xca8970
 unsigned char g_ca8971; // 0xca8971
 CSpecialPlateHandler gSpecialPlateHandler; // 0xca8978
@@ -282,13 +283,10 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
-char g_95d5d0_6f4; // 0x95d5d0
 extern CIdList gAppropriateCars;            // 0xc9bd50
 int GetZoneInfo(CVector* p, int a);         // 0x585e90
 void RequestModel_408b00(int id, int flags);       // 0x408b00
 bool IsBoatModel(int model);                // 0x4cfad0
-bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hit, bool b, bool v, bool pd,
-                         bool o, bool d, bool a9, int* a10); // 0x5807f0
 void* VehicleNew(unsigned size);                             // 0x71d270
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
 extern CPathNode* gPathNodes[64];                                          // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
@@ -344,7 +342,7 @@ void CCarGenerator::DoInternalProcessing() {
     }
     if (gStreamingInfo[mi].loadState != 1)
         return;
-    if (mi == 0x24c && m_nModelId == 0x24c && g_95d5d0_6f4 != 1)
+    if (mi == 0x24c && m_nModelId == 0x24c && gStreamingInfo[168].loadState != 1)
         return;
     CVehicle* v;
     float z;
@@ -374,7 +372,7 @@ void CCarGenerator::DoInternalProcessing() {
         pt.y = field_6 * 0.125;
         pt.z = top <= -100.0 ? 1000.0f : (float)(top + 1.0);
         CColPoint cp;
-        char* hit;
+        CEntity* hit;
         if (!ProcessVerticalLine(&pt, -1000.0f, &cp, &hit, true, false, false, false, false, false, 0))
             return;
         z = cp.point.z;
@@ -456,7 +454,7 @@ void CCarGenerator::DoInternalProcessing() {
     WorldAdd((CEntity*)(vh));
     if (join != -1)
         SetUpCarOccupants(vh, join, 0, 0, 0, 99);
-    if (mi == 0x24c && m_nModelId == 0x24c && g_95d5d0_6f4 == 1) {
+    if (mi == 0x24c && m_nModelId == 0x24c && gStreamingInfo[168].loadState == 1) {
         CMatrix* m = vh->m_matrix;
         CVector r;
         r.x = m->right.x * 3.0;

@@ -37,3 +37,7 @@ struct tSpriteNameMask {
 };
 // untextured filled rectangle in screen space (src/Sprite2d.cpp; a free function in the exe, name from gta-reversed's CSprite2d::DrawRect)
 void DrawRect(const CRect& rc, const CRGBA& c); // 0x757690
+// progress bar: filled part in colour, rest at half brightness, optional shadow edge, border
+// (2 pixels at 640x448) and percentage text (src/Sprite2d.cpp)
+void DrawBarChart(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
+                  char showPercent, char border, CRGBA color, CRGBA bg); // 0x758200

@@ -32,6 +32,11 @@ struct CStaticShadow {
     char pad_3e[2];
 };
 typedef char CStaticShadow_size_check[sizeof(CStaticShadow) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
+// a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5) (unit_73eab0.cpp)
+void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                               short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                               unsigned life, float scale); // 0x746680
+void Func_746350(int a0); // 0x746350 empty (unit_73eab0.cpp)
 // shadows registered for this frame (gta-reversed CRegisteredShadow)
 struct CRegisteredShadow {
     CVector pos;           // +0x0

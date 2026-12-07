@@ -28,6 +28,7 @@
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 #include "Camera.h"
+#include "events/EventGlobalGroup.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 void Func_4680f0(CPointRoute*);                     // 0x4680f0
 void* AllocateObjectDetourRoute(int size); // 0x4680e0
@@ -142,7 +143,6 @@ CTask* CTaskComplexEnterCarAsPassenger::Clone() {
 // ---- 0x669290 CTaskSimpleCarDrive::ProcessPed (process)
 extern CUpsideDownCarCheck gScrB;   // 0xac029c
 unsigned Func_41cbe0();    // 0x41cbe0 the frame's time step (ms)
-CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 int Func_65d7f0(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000
@@ -230,8 +230,7 @@ CTask* CTaskComplexDragPedFromCar::CreateFirstSubTask(CPed* p) {
 }
 
 // draft: the subtask type comes from the event object at +8 (vtable slot 4); 0x387 builds a
-// TaskNew(0x10) object that takes +0x10 (0x66e7e0 is its ctor, owner not shown)
-void* TaskNew(unsigned size); // 0x639c00 operator new (TaskNew)
+// CTask::operator new(0x10) object that takes +0x10 (0x66e7e0 is its ctor, owner not shown)
 
 // 0x6687d0
 CTask* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(CPed* p) {
@@ -326,7 +325,7 @@ CTask* CTaskComplexStealCar::CreateNextSubTask(CPed* p) {
     if (ev > 0x2d6) {
         if (ev != 0x33b)
             return 0;
-        void* m = TaskNew(0x2c);
+        void* m = CTask::operator new(0x2c);
         if (m)
             r = (CTask*)::new (m) CTaskComplexCarDriveMissionFleeScene(field_c);
         if (ped->m_pedType == 0x14)
@@ -352,7 +351,7 @@ CTask* CTaskComplexStealCar::CreateNextSubTask(CPed* p) {
         return 0;
     if (!ped->m_pVehicle || !(ped->m_nPedFlags & 0x100))
         return 0;
-    void* m = TaskNew(0xc);
+    void* m = CTask::operator new(0xc);
     if (m)
         r = new CTaskSimpleSetPedAsAutoDriver(field_c);
     if (ped->m_pedType == 0x14) {

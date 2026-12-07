@@ -7,6 +7,8 @@ class CEntity;
 // Offsets are the record's own (table + 8 + i * 0x34).
 class CPhoneBooth {
 public:
+    CPhoneBooth();  // 0x4582c0 (empty; the static initializer of g_9ef608 calls it)
+    ~CPhoneBooth(); // 0x4582d0 (empty)
     CVector pos;      // +0x0 position copied from the object (0x458560); x, y read by 0x4582f0 / 0x458340 / 0x458620
     const char* field_c;  // +0xc  six message texts set by 0x458420 / 0x458470 (a1..a6); 0x458160 prints the non-null ones
     const char* field_10; // +0x10
@@ -21,6 +23,7 @@ public:
     char pad_31[3];         // +0x31
 };
 typedef char CPhoneBooth_size_check[sizeof(CPhoneBooth) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+extern CPhoneBooth g_9ef608[50]; // 0x9ef608 (static initializer 0x8994d0: 50 records of 0x34 with 0x4582c0 / 0x4582d0)
 
 // CPhoneBoothList: the table 0x458560 fills (count at +0, records from +8). Its global address is not proven.
 class CPhoneBoothList {

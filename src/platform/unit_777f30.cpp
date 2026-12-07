@@ -40,7 +40,6 @@ void __stdcall Draft_53bbc0(int param_1, int param_2); // 0x53bbc0 (stdcall, ret
 void __stdcall Draft_53bde0(int param_1, int param_2); // 0x53bde0 (stdcall, ret 8: no object)
 extern char g_c007a0;            // 0xc007a0: debug pad on the keyboard
 extern unsigned char gActiveCam; // 0xbfc4a1
-char g_bfe044[17]; // 0xbfe044 per-pad byte (index 1..16; loops 1..0x10 at lines 60 and 85 read index 16): 17 entries
 
 // 0x777f70
 int PadDown_777f70(void) {
@@ -57,7 +56,7 @@ int PadDown_777f70(void) {
     }
     gControls.Func_53d7b0(flag);
     for (int i = 1; i < 0x11; i++) {
-        int pad = g_bfe044[i] == 1 ? i : 0;
+        int pad = gControls.field_b65[i - 1] == 1 ? i : 0; // button i - 1 is pad i (0xbfe044 + i)
         if (g_c33994 != 0 || local)
             Draft_53bbc0(pad, flag);
         else
@@ -82,7 +81,7 @@ int PadUp_778000(void) {
         camFlag = true;
     gControls.Func_53d7b0(flag);
     for (int i = 2; i < 0x11; i++) {
-        int pad = g_bfe044[i] == 0 ? i : 0;
+        int pad = gControls.field_b65[i - 1] == 0 ? i : 0;
         if (g_c33994 != 0 || flag || camFlag)
             Draft_53bde0(pad, flag);
         else

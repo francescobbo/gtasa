@@ -21,6 +21,7 @@
 #include "Weapon.h"
 #include "rw_api.h"
 #include "ControllerCameraDrafts.h"
+#include "events/EventGlobalGroup.h"
 
 // 0x63bb20
 CEventVehicleDamageWeapon::CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon)
@@ -89,7 +90,6 @@ bool CTaskSimpleDuck::StopFireGun() {
     return 1;
 }
 
-unsigned char gMoreDraft_ca495d; // 0xca495d
 
 // 0x63bbd0 target: ??_GCEventVehicleDamageWeapon@@UAEPAXI@Z
 
@@ -232,14 +232,9 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
 CAnimBlendAssociation* AddAnimation(void* obj, int a, int id);                    // 0x4ddc10
 extern int gSounds[109];                                                  // 0xca4744 sounds by (+0x24, +0x25)
-extern unsigned int gDraft_ca4964[];                                          // 0xca4964 rows of 0x22 (index iVar4 * 0x22); keep extern: row count not proven (no loop bound in the code; gDraft_ca4968/ca4978 alias the same table)
-unsigned int gDraft_ca4968[4]; // 0xca4968
-unsigned int gDraft_ca4978[5]; // 0xca4978
 int g_946710[3] = {300, 400, 500}; // 0x946710
-unsigned int gDraft_946714 = 400; // 0x946714
 int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-CEventGroup* GetEventGlobalGroup();                                                   // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)
 
 // 0x63be90
 // thiscall (ecx = the fight task), four stack arguments (ret 0x10): the two peds and the opponent's combo / hit counter.
@@ -349,11 +344,11 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         CTask* fightTask = param_3->m_intelligence->GetTaskFighting();
         if (((CTaskSimpleFight*)fightTask)->Func_63be90(param_3, param_2, uVar5, uVar10)) {
             int idx = this->m_nComboSet - 4;
-            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], -9.0f, 1.0f, arg3, 0, 0, 0);
+            arg2->m_audio.Func_4ed9e0(gMeleeCombos[idx].animB[this->field_25], -9.0f, 1.0f, arg3, 0, 0, 0);
             if (this->m_nComboSet != 5) return 0;
             char cv = this->field_25;
             if (cv < 0 || cv > 2) return 0;
-            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], -9.0f, 1.0f, arg3, 0, 0, g_946710[cv]);
+            arg2->m_audio.Func_4ed9e0(gMeleeCombos[idx].animB[cv], -9.0f, 1.0f, arg3, 0, 0, g_946710[cv]);
             return (CPed*)(0);
         }
     }
@@ -372,28 +367,28 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->field_25;
         if (this->m_nComboSet == 5 && cVar2 >= 0 && cVar2 < 3) {
-            arg2->m_audio.Func_4ed9e0(gDraft_ca4964[iVar4 * 0x22 + cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
+            arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animA[cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
             uVar6 = g_946710[this->field_25];
-            uVar8 = gDraft_ca4964[iVar4 * 0x22 + this->field_25];
+            uVar8 = gMeleeCombos[iVar4].animA[this->field_25];
         } else if (this->m_nComboSet == 7 && this->field_25 == 1) {
-            arg2->m_audio.Func_4ed9e0(gDraft_ca4968[iVar4 * 0x22], 0.0f, 1.0f, arg3, 0, 0, gDraft_946714);
+            arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animA[1], 0.0f, 1.0f, arg3, 0, 0, g_946710[1]);
             int i7 = this->field_25;
             float fVar1 = (float)(int)g_946710[i7];
             if ((int)g_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
-            uVar8 = gDraft_ca4964[iVar4 * 0x22 + i7];
+            uVar8 = gMeleeCombos[iVar4].animA[i7];
             float scaled = fVar1 * (float)2.799999952316284;
             local_18 = (long long)(scaled >= 0 ? scaled + 0.5f : scaled - 0.5f);
             uVar6 = (unsigned int)local_18;
         } else {
-            uVar8 = gDraft_ca4964[iVar4 * 0x22 + this->field_25];
+            uVar8 = gMeleeCombos[iVar4].animA[this->field_25];
             uVar6 = 0;
         }
     } else {
-        arg2->m_audio.Func_4ed9e0(gDraft_ca4978[iVar4 * 0x22 + this->field_25], 0.0f, 1.0f, arg3, 0, 0, 0);
+        arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animB[this->field_25], 0.0f, 1.0f, arg3, 0, 0, 0);
         cVar2 = this->field_25;
         if (this->m_nComboSet != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
         uVar6 = g_946710[cVar2];
-        uVar8 = gDraft_ca4978[iVar4 * 0x22 + cVar2];
+        uVar8 = gMeleeCombos[iVar4].animB[cVar2];
     }
     arg2->m_audio.Func_4ed9e0(uVar8, 0.0f, 1.0f, arg3, 0, 0, uVar6);
 skip_final:

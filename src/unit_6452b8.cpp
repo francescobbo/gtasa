@@ -31,6 +31,7 @@
 #include "MeleeCombo.h"
 #include "AnimManager.h"
 #include "rw_api.h"
+#include "World.h"
 
 // 0x6463b0
 CTask* CTaskComplexReactToAttack::CreateNextSubTask(CPed* p0) {
@@ -67,7 +68,6 @@ int Func_675820(CVehicle* veh, CPed* ped);                                      
 bool Func_676ba0(void* veh, int door, int a);                                                            // 0x676ba0
 bool Func_6755e0(void* veh);                                                                             // 0x6755e0
 void Func_687090(CPed* ped, CPed* target);                                                               // 0x687090
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 extern const int gStandStillTime = 20000; // 0x8b89c4 the armed kill's stand-still time (.rdata)
 extern const int g_8b89c8_lb8 = 20000;    // 0x8b89c8 next .rdata int after gStandStillTime (the sit-down time of unit_49ccaf.cpp)
 int g_94674c = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
@@ -1657,7 +1657,6 @@ CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CPed* p) { return new CTaskCom
 // 0x64a4e0 target: ??_GCTaskComplexKillPedGroupOnFoot@@UAEPAXI@Z
 
 // draft (not matched yet): the free-function callees are placeholders
-void* Func_639c00(unsigned size); // 0x639c00 operator new (TaskNew)
 // (redeclaration of IsPlayer dropped: stubbed above)
 unsigned char Func_760870();                    // 0x760870
 void GiveWeapon(int a, int b, int c);          // 0x602450

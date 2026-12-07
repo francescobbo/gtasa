@@ -42,6 +42,7 @@
 #include "RootSums.h"
 #include "Weapon.h"
 #include "rw_api.h"
+#include "StreamingInfo_407.h"
 CAnimBlendAssocGroup* gAnimAssocGroups; // 0xbc612c
 #include "AnimManagerData.inc" // gAnimAssocDefinitions (0x91a640) and its tables (0x917830-0x91a640)
 enum { ANIM_NAME_SIZE = 0x18 }; // an animation name in an association definition, with its terminator
@@ -3184,7 +3185,6 @@ int g_bd6280[13]; // 0xbd6280
 int g_bd624c[13]; // 0xbd624c
 void Func_40e580();                                    // 0x40e580
 void Func_40a5b0();                                    // 0x40a5b0
-extern unsigned char gStreamingInfo_95c8a6[];                       // 0x95c8a6
 
 // 0x4d9540
 void* CAnimBlendSequence::GetUncompressedFrame_4d9540(int i) {
@@ -3390,7 +3390,7 @@ void Func_4dfda0() {
     for (int i = 0; i < g_bd6248; i++) {
         CWeaponInfo* winfo = GetWeaponInfo_7771e0(g_bd6280[i], 1);
         int modelId = winfo->model;
-        unsigned int flags = gStreamingInfo_95c8a6[modelId * 0x14];
+        unsigned int flags = gStreamingInfo[modelId].flags;
         RequestModel_408b00(modelId, 2);
         LoadAllRequestedModels_40fc00(false);
         if ((GetWeaponInfo_7771e0(g_bd6280[i], 1))->model2 != -1) {

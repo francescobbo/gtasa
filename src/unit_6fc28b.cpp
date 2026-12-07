@@ -10,6 +10,7 @@
 #include "DataGlobalsC.h"
 #include "Heli.h"
 #include "World.h"
+#include "StreamingInfo_407.h"
 tHeliLight gHeliSearchLights[4]; // 0xcb9050
 CHeli* gHelis[2]; // 0xcb903c
 int g_cb9044; // 0xcb9044
@@ -17,8 +18,6 @@ int g_cb9044; // 0xcb9044
 unsigned gNextHeliTime_cb9038; // 0xcb9038
 extern char g_94b360;                                  // 0x94b360
 extern char g_c0fee4;                                  // 0xc0fee4
-char g_95ef84_6fc; // 0x95ef84
-char g_95eed0_6fc; // 0x95eed0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CHeli* Func_6fad60(CPlayerPed* ped, bool police);           // 0x6fad60 creates a helicopter
 bool PlayerNoRain();                                   // 0x7608e0
@@ -58,9 +57,9 @@ void UpdateHelis() {
     char enabled;
     if (!g_c0fee4) {
         makePolice = false;
-        enabled = g_95ef84_6fc;
+        enabled = gStreamingInfo[497].loadState;
     } else
-        enabled = makePolice ? g_95eed0_6fc : g_95ef84_6fc;
+        enabled = makePolice ? gStreamingInfo[488].loadState : gStreamingInfo[497].loadState;
     if (enabled == 1 && gTimeMs > gNextHeliTime_cb9038) {
         gNextHeliTime_cb9038 = gTimeMs + 15000;
         if (count < allowed) {

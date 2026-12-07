@@ -171,7 +171,6 @@ void CPedGroupIntelligence::ComputeDefaultTasks(CPed* p) {
 int CountFollowers(void* self);                                                          // 0x6121a0 (CountFollowers, stand-in)
 int Vcall_614(void* obj, int slot);                                                       // virtual call at slot*4 of obj (stand-in)
 void Vcall_614_void(void* obj, int slot, int arg);                                        // virtual call, one int argument (stand-in)
-bool __fastcall IsPlayer(CPed* p, int /* unused edx */);                               // 0x5fb9a0
 
 static inline unsigned char PedFlag484_614(CPed* p) { return (unsigned char)p->m_createdBy; }
 
@@ -208,7 +207,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
             continue;
         if ((int)count < (int)maxN) {
             // the per-type table row for 0x5e9 events
-            if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && g_ca5118_4ca[fieldWord * 16] != 0) {
+            if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && gSequences[fieldWord].tasks[0] != 0) {
                 unsigned flag = 0;
                 if (m->CountFollowers() == 1 && ((intptr_t)src->m_VehDeadInFrontOf) != 9 && src->field_594 != 2) {
                     CPed* pc = src->field_464;
@@ -320,7 +319,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
     }
 
     // the leader's own response, when the group is not held by the player's command
-    if (!IsPlayer(leader, 0) && (leader->field_474 & 0x2000000) == 0) {
+    if (!leader->IsPlayer() && (leader->field_474 & 0x2000000) == 0) {
         leader->field_474 |= 0x2000000;
         CTaskComplexSequence seq3;
         seq3.AddTask(new CTaskSimpleCarDrive((CVehicle*)src, 0, 1));

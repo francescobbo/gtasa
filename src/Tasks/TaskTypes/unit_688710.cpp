@@ -33,6 +33,7 @@
 #include "Timer.h"
 #include "AnimManager.h"
 #include "Pad.h"
+#include "World.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
 unsigned short gModelId = 65535; // 0x93ffb4
@@ -1822,7 +1823,6 @@ extern int g_bfc4f8;                                                            
 int DraftCall_00853e0c();                                                                                // 0x853e0c (time value)
 void SetCJMood(int a, int b, int c, int d, int e);                                              // 0x4eed60
 // 0x551c60 is CPad::Func_551c60 (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
-bool IsLineOfSightClear(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820
 void IncrementStat_572cd0(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 
 // 0x68ff70

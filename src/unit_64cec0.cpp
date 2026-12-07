@@ -38,7 +38,6 @@ extern float g_c97e7c;                                                          
 void __fastcall Normalise(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
 bool Func_60da60(CEntity* e, CPed* ped, char facing);                                          // 0x60da60
 float __fastcall CanSeeEntityWithLights(CPedIntelligence* intel, int, CEntity* ped, int a);              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
-void* TaskNew(unsigned size);                                                              // 0x639c00 operator new
 void* __fastcall CTaskSimpleStandStill(void* self, int, int time, char a, char b, float r);              // 0x651550
 void __fastcall AddTask(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
 
@@ -83,19 +82,19 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     if (-9999.9f < this->field_38.z && sub) {
         if (sub->GetTaskType() != 0x3a7 && sub->MakeAbortable(p, 1, 0)) {
-            void* n = TaskNew(0x1c);
+            void* n = CTask::operator new(0x1c);
             if (n) ::new (&field_38) CTaskComplexInvestigateDisturbance((CVector*)ped, (CEntity*)n);
             return 0;
         }
     }
     if (this->field_38.z <= -9999.9f && sub) {
         if (sub->GetTaskType() != 0xf4 && sub->MakeAbortable(p, 1, 0)) {
-            void* a = TaskNew(0x40);
+            void* a = CTask::operator new(0x40);
             CTaskComplexSequence* ta = (CTaskComplexSequence*)(a ? (void*)::new (a) CTaskComplexSequence() : 0);
-            void* b = TaskNew(0x20);
+            void* b = CTask::operator new(0x20);
             void* tb = b ? CTaskSimpleStandStill(b, 0, 1000, 0, 0, 8.0f) : 0;
             AddTask(((void*)ta), 0, tb);
-            void* c = TaskNew(0x20);
+            void* c = CTask::operator new(0x20);
             CTaskSimpleRunAnim* tc = (CTaskSimpleRunAnim*)(c ? (void*)::new (c) CTaskSimpleRunAnim(4, P->m_animGroup, -9999.9f, 0) : 0);
             AddTask(((void*)ta), 0, ((void*)tc));
             return 0;

@@ -35,6 +35,7 @@
 #include "Timer.h"
 #include "Sector.h"
 #include "Zone.h"
+#include "unit_40ff50.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModel_93fdd0 = 65535; // 0x93fdd0
 unsigned short gModel_93fdd4 = 65535; // 0x93fdd4
@@ -895,7 +896,6 @@ void CPhysical::RemoveCollidedEntity(CEntity* e) {
     }
 }
 
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 
 // detaches the entity (+0xfc) with a push: a vehicle attached to a vehicle whose col models still
 // touch ignores it for collisions (+0x128); the entity is taken out of and put back into the world,

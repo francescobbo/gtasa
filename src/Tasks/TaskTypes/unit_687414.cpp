@@ -9,7 +9,6 @@
 #include "AnimBlendAssoc.h"
 #include "AnimManager.h"
 #include "GangFollowerOffsets.h"
-extern float gGangOffsets_ca6de0[][2];  // 0xca6de0 follower offsets, leader in a vehicle keep extern: a view into gGangFollowerOffsets (xy[16..31]), count not evidenced
 
 // 0x687420
 CVector CTaskComplexGangFollower::Func_687420() {
@@ -32,8 +31,8 @@ CVector CTaskComplexGangFollower::Func_687420() {
         }
     } else {
         CVector off;
-        off.x = gGangOffsets_ca6de0[field_3c][0];
-        off.y = gGangOffsets_ca6de0[field_3c][1];
+        off.x = gGangFollowerOffsets.xy[16 + field_3c * 2]; // pairs 8..15: the offsets behind a leader in a vehicle
+        off.y = gGangFollowerOffsets.xy[17 + field_3c * 2];
         off.z = 0.0f;
         field_20.FromMultiply3x3((CMatrix*)leader->m_matrix, &off);
         bit4 = 0;

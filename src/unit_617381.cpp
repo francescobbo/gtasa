@@ -35,8 +35,9 @@
 #include "DataGlobalsC.h"
 #include "Pools.h"
 #include "rw_api.h"
+#include "World.h"
 char gPedGroupActive[8]; // 0xc96768
-char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
+WeaponEffectRecord gWeaponEffects_d162e8[21]; // 0xd162e8
 float Func_62f090();                                                                                          // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
 int Func_62ef20(short type);                                                                                  // 0x62ef20 a model for the ped type
@@ -45,7 +46,6 @@ void RemovePed_62e8f0(CEntity* e);                                              
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                             // 0x54cae0 angle between points
 void SetClumpPluginInt(void* obj, int v);                                                                     // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);      // 0x583820
 void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
@@ -998,15 +998,15 @@ char CPlacer_6196d0::Func_6196d0(int a0, int a1, CVector* a2, int type) {
 // 0x619750
 float CWeaponInfo::Func_619750(bool duck) {
     if (duck)
-        return ((WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex])->field_8;
-    return ((WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex])->field_0;
+        return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_8;
+    return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_0;
 }
 
 // 0x619790
 float CWeaponInfo::Func_619790(bool duck) {
     if (duck)
-        return ((WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex])->field_c;
-    return ((WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex])->field_4;
+        return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_c;
+    return gWeaponEffects_d162e8[m_nAimOffsetIndex].field_4;
 }
 
 // 0x6197d0
@@ -1191,11 +1191,11 @@ void CPedIK::Func_619de0(CVector* target, float s) {
     CVector o = *pos;
     CMatrix* m = p->m_matrix; // sic: used even when there is none
     bool duck = (p->m_nPedFlags >> 26) & 1;
-    float k = duck ? ((WeaponEffectRecord*)gWeaponEffects_d162e8[wi->m_nAimOffsetIndex])->field_8 : ((WeaponEffectRecord*)gWeaponEffects_d162e8[wi->m_nAimOffsetIndex])->field_0;
+    float k = duck ? gWeaponEffects_d162e8[wi->m_nAimOffsetIndex].field_8 : gWeaponEffects_d162e8[wi->m_nAimOffsetIndex].field_0;
     o.x += m->right.x * k;
     o.y += m->right.y * k;
     o.z += m->right.z * k;
-    k = duck ? ((WeaponEffectRecord*)gWeaponEffects_d162e8[wi->m_nAimOffsetIndex])->field_c : ((WeaponEffectRecord*)gWeaponEffects_d162e8[wi->m_nAimOffsetIndex])->field_4;
+    k = duck ? gWeaponEffects_d162e8[wi->m_nAimOffsetIndex].field_c : gWeaponEffects_d162e8[wi->m_nAimOffsetIndex].field_4;
     o.x += m->at.x * k;
     o.y += m->at.y * k;
     o.z += m->at.z * k;

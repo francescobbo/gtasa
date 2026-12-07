@@ -22,7 +22,6 @@
 #include "VehicleAnimGroup.h"
 #include "DataGlobals.h"
 #include "RideAnimData.h"
-char g_bc5b35_710; // 0xbc5b35
 
 // Unit 0x70a21d-0x70ad60 (no RTTI; end: low objmap boundary): car transmission.
 
@@ -260,7 +259,7 @@ extern unsigned char gChosenExtras[2]; // 0xbc5b34 (the two chosen extras, see V
 // 0x70a930
 void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
     *param_1 = gChosenExtras[0];
-    *param_2 = g_bc5b35_710;
+    *param_2 = gChosenExtras[1];
     return;
 }
 

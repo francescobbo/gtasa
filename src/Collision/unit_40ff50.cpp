@@ -28,6 +28,7 @@
 #include "ColTrianglePlane.h"
 #include "ColFaceGroup.h"
 #include "ColPoint.h"
+#include "unit_40ff50.h"
 #include "ColSphere.h"
 #include "CompressedVector.h"
 #include "Automobile.h"
@@ -1535,7 +1536,7 @@ bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CCol
 // computed first), optionally skipping see-through surfaces; a hit nearer than *minT gives the col point
 // in world space (and the hit triangle, with its vertices transformed, in stored when given)
 // 0x4162c0
-bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, CColPoint* cp, float* minT, char seeThrough, char unused, int* stored) {
+bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, CColPoint* cp, float* minT, char seeThrough, char unused, CStoredCollPoly* stored) {
     CColData* data = cm->m_pColData;
     if (!data)
         return false;
@@ -1578,7 +1579,7 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
     cp->point = *MultiplyMatrixWithVector(&tmp, m, &cp->point);
     cp->normal = *Multiply3x3_MV(&tmp, m, &cp->normal);
     if (gStoredTriSet_9dd588 && stored) {
-        CStoredCollPoly* out = (CStoredCollPoly*)stored; // the caller chain (World.cpp) still passes int*
+        CStoredCollPoly* out = stored;
         *out = gStoredTri_9dd564;
         out->verts[0] = *MultiplyMatrixWithVector(&tmp, m, &out->verts[0]);
         out->verts[1] = *MultiplyMatrixWithVector(&tmp, m, &out->verts[1]);

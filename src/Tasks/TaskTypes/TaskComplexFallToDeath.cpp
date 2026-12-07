@@ -57,8 +57,6 @@ bool CTaskComplexFallToDeath::MakeAbortable(CPed* param_2_, int param_3, CEvent*
 float gFallScale_948e00 = 6.0f; // 0x948e00
 float gFallZPos_948dfc = 9.0f; // 0x948dfc
 float gFallZNeg_948df8 = 4.5f; // 0x948df8
-void* TaskNew(unsigned size);                                            // 0x639c00
-void __fastcall ApplyMoveForce(void* self, CEntity*, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
 void ClearTasks(void* self, int a, int b);                              // 0x61d810
 
 // 0x6a48d0
@@ -68,7 +66,8 @@ CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
     float y = this->field_10 * gFallScale_948e00;
     float z = field_21_b3 ? gFallZPos_948dfc : gFallZNeg_948df8;
     edi->m_nPedFlags &= ~1u;
-    ApplyMoveForce(edi, 0, x, y, z);
+    CVector f = {x, y, z};
+    edi->ApplyMoveForce(f);
     switch (m_nFallToDeathDir) {
         case 0: this->m_nAnimId = 0x18; break;
         case 1: this->m_nAnimId = 0x19; break;
@@ -80,12 +79,7 @@ CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
     if (idx >= 0 && idx < 4) {
         CAnimManager::BlendAnimation(edi->m_rwObject, 0, idx, 1000.0f);
     }
-    void* obj = TaskNew(0x3c);
-    if (obj != 0) {
-        ::new (obj) CTaskSimpleInAir(0, 1, 0);
-        return (CTask*)obj;
-    }
-    return 0;
+    return new CTaskSimpleInAir(0, 1, 0);
 }
 
 // 0x6a4a10
@@ -119,7 +113,5 @@ CTask* CTaskComplexFallToDeath::ControlSubTask(CPed* ped) {
     if (field_21_b1) return 0;
     field_21_b1 = 1;
     edi->field_470 |= 0x80000;
-    void* obj = TaskNew(0x28);
-    if (obj == 0) return 0;
-    return (CTask*)(intptr_t)::new (obj) CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 0.0f, 0, 0, 0, 0);
+    return new CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 0.0f, 0, 0, 0, 0);
 }

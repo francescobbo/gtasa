@@ -436,7 +436,7 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
     sphere[1] = s4[1];
     sphere[2] = s4[2];
 }
-extern BoneTableEntry gBoneTable_d137c0[];                                         // 0xd137c0: 16-byte entries {int matrix index, float x, y, z}; read for k = 0 .. n-2. keep extern: count not proven (same memory as gRec_d137b0[1..]; gap to gBuilt_d13bb0 = 63 entries, no bound in the code)
+extern BoneTableEntry gRec_d137b0[64]; // 0xd137b0
 // repositions the bones of the clump's skinned atomic: each entry k transforms its point by its
 // matrix into the translation of matrix k+1 (the loop starts at matrix 1)
 // 0x762140
@@ -450,7 +450,7 @@ void Func_762140(void* clump) {
     int n = RpSkinGetNumBones((RpSkin*)skin);
     if (n > 1) {
         for (int k = 0; k < n - 1; k++) {
-            const BoneTableEntry* e = &gBoneTable_d137c0[k];
+            const BoneTableEntry* e = &gRec_d137b0[k + 1];
             RwV3dTransformPoints(&matrices[k + 1].pos, &e->pos, 1, &matrices[e->index]);
         }
     }
@@ -679,7 +679,7 @@ RpAtomic* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms)
 // Draft: the original takes the stream as its one stack argument and returns a bool in al.
 // Callees and globals for the drafts 0x760ee0, 0x761120 and 0x761fd0 (defined elsewhere).
 IntArrayDraft* Func_760be0(IntArrayDraft* arr, void* stream); // 0x760be0 (written in unit_7587d0.cpp; the original takes arr in ebx, stream in edi)
-extern BoneTableEntry gRec_d137b0[];              // 0xd137b0: 0x10-byte records (parent index, position). keep extern: count not proven (record k+1 = gBoneTable_d137c0[k]; gap to gBuilt_d13bb0 = 64 records, no bound in the code)
+BoneTableEntry gRec_d137b0[64]; // 0xd137b0 per bone: parent index, position relative to the parent (built once by Func_761fd0); 64: the gap to gBuilt_d13bb0
 char gBuilt_d13bb0; // 0xd13bb0 set once by Func_761fd0
 
 // 0x760ee0

@@ -37,6 +37,8 @@
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+#include "World.h"
+#include "unit_7587d0.h"
 unsigned char g_cbc000[2048]; // 0xcbc000
 unsigned char g_cbc800[2048]; // 0xcbc800
 unsigned char g_cbd000[2048]; // 0xcbd000
@@ -53,8 +55,6 @@ RwTexture* g_cbef4c; // 0xcbef4c
 unsigned short gTempIndices[0x1000]; // 0xced2a8
 void Func_7218c0(int, int, float, float, float*);               // 0x7218c0
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 double d6c_853c10(double x);                                                        // 0x853c10 (floor)
 
 // Unit 0x71fe90-0x7296c0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): water level (blocks,
@@ -461,7 +461,6 @@ void WaterBlockCB_721310(int bx, int by) {
     }
 }
 
-void ScanPolygon(float* pts, int n, void (*cb)(int, int));            // 0x75f180
 // the view frustum (far corners and the eye) in block coordinates, every covered block to 0x721310
 // 0x721380
 void MarkVisibleWater_721380() {
@@ -2333,7 +2332,6 @@ void WaterLevelSetFile(int param_1) {
     }
 }
 
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 
 // 0x724eb0
 bool BulkCall_724eb0(float* param_1, unsigned int* param_2, unsigned char* param_3, float param_4) {

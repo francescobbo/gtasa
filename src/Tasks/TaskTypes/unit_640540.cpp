@@ -35,6 +35,8 @@
 #include "AnimBlendAssocGroup.h"
 #include "World.h"
 #include "DataGlobals.h"
+#include "unit_40ff50.h"
+#include "events/EventGlobalGroup.h"
 CColPoint g_c2e008[32]; // 0xc2e008
 CMeleeCombo gMeleeCombos[13]; // 0xca4908
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
@@ -48,12 +50,8 @@ float GetStatModifier(int stat);                                                
 void RequestModel_408b00(int id, int flags);                                                                                                        // 0x408b00
 void Func_73aa80(CVector pos, float r);                                                                                                             // 0x73aa80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split);                                // 0x417140
 extern CColModel gColModel_ca505c;                                                                                                             // 0xca505c the strike's col model (unit_6452b8.cpp)
-CEventGroup* GetEventGlobalGroup();                                                                                                                 // 0x4b31c0
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
-extern float gMeleeLevels_ca5008[5][3];                                                                                                             // 0xca5008 hit offsets per hit level
-extern float g_bfc74c[3 * 0x8e];                                                                                                                 // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
 float g_946738 = 0.96f; // 0x946738 (0.96)
 unsigned Func_41cbe0();                                                                                  // 0x41cbe0 the time step in ms
 int g_94671c = 2; // 0x94671c (2) combo retries
@@ -63,7 +61,6 @@ void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists)
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
 int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000
 extern CEntity* gIgnoredEntity;                                                                    // 0xc100b0 skipped by the line-of-sight tests
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -1169,7 +1166,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* p) {
             goto done;
         if (!((CPlayerPed*)ped)->GetPad()->GetTarget())
             goto done;
-        heading = atan2f(-g_bfc74c[0], g_bfc74c[1]);
+        heading = atan2f(-gCamera.m_cams[0].m_vecFront.x, gCamera.m_cams[0].m_vecFront.y);
     } else {
         CVector* me = EntityPos(ped);
         CVector* him = EntityPos(m_pTargetEntity);

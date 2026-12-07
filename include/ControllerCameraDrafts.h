@@ -23,8 +23,6 @@ static inline float DBitsF(unsigned int b) {
 CVector* FindPlayerCoors_560ce0(CVector*, int);                                                                    // 0x560ce0
 CVector* FindPlayerSpeed(int);                                                                                 // 0x560d60
 CPhysical* Func_560df0_41e(int);                                                                                    // 0x560df0
-bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool);                         // 0x583820
-bool ProcessLineOfSight(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 float GroundZ(float, float, float, bool*, CEntity**);                                                          // 0x582a50
 float FindCeilingZFor3DCoord_582ad0(float, float, float, bool*);                                               // 0x582ad0
 bool GetWaterLevelNoWaves_722bc0(float, float, float, float*, float*, float*);                                 // 0x722bc0
@@ -120,13 +118,13 @@ extern char gDraft_DAT_00bfc099;            // 0xbfc099
 extern char gDraft_DAT_00bfc0a4;            // 0xbfc0a4
 extern char gDraft_DAT_00bfc0a5;            // 0xbfc0a5
 extern char gDraft_DAT_00bfc0a6;            // 0xbfc0a6
-extern unsigned int gDraft_DAT_00bfc0a7;    // 0xbfc0a7
-extern unsigned int gDraft_DAT_00bfc0aa;    // 0xbfc0aa
-extern unsigned int gDraft_DAT_00bfc0ab;    // 0xbfc0ab
-extern unsigned int gDraft_DAT_00bfc0ac;    // 0xbfc0ac
+extern char gDraft_DAT_00bfc0a7;            // 0xbfc0a7
+extern char gDraft_DAT_00bfc0aa;            // 0xbfc0aa
+extern char gDraft_DAT_00bfc0ab;            // 0xbfc0ab
+extern char gDraft_DAT_00bfc0ac;            // 0xbfc0ac
 extern CVector g_bfc438;                    // 0xbfc438: the target of the last call (0xbfc438..0xbfc440)
 extern char gDraft_DAT_00bfc474;            // 0xbfc474
-extern unsigned int gDraft_DAT_00bfc475;    // 0xbfc475
+extern char gDraft_DAT_00bfc475;            // 0xbfc475
 extern unsigned char gDraft_DAT_00bfc479;   // 0xbfc479
 extern char g_bfc47f;            // 0xbfc47f
 extern unsigned char gDraft_DAT_00bfc486;   // 0xbfc486
@@ -186,9 +184,6 @@ extern char g_c007cf;            // 0xc007cf
 extern char g_c007d0;            // 0xc007d0
 extern char g_c007d1;            // 0xc007d1
 extern char g_c007d2;            // 0xc007d2
-extern unsigned int gDraft_DAT_00c2e598;    // 0xc2e598
-extern unsigned int gDraft_DAT_00c2e59c;    // 0xc2e59c
-extern unsigned int gDraft_DAT_00c2e5a0;    // 0xc2e5a0
 extern char g_c35ee8;            // 0xc35ee8
 extern unsigned int g_d1627c;    // 0xd1627c
 extern unsigned char g_d1628e;   // 0xd1628e

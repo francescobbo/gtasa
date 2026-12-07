@@ -21,6 +21,7 @@
 #include "VecMag.h"
 #include "Entity.h"
 #include "Zone.h"
+#include "World.h"
 char gAmbOn_93c64c = 1; // 0x93c64c
 float gAmbSpeed_93c650 = 1.0f; // 0x93c650
 float gAmbFlip_93c658 = 0.07f; // 0x93c658
@@ -193,8 +194,6 @@ void CAEWeatherAudioEntity::Func_510a00() {
 // ---- 0x511160 and its helpers
 class CEntity;
 int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
-bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
-                        bool d, bool a9, bool a10, bool a11); // 0x584a90
 static inline CVector* CamPos_511() {
     CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;

@@ -48,8 +48,8 @@
 #include "tasks/TaskComplexClasses.h"
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
+#include "StreamingInfo_407.h"
 CWaitingForBrain gWaitingEntities[0x96]; // 0xabf020
-char gPedGroupIntel_p2[8][0x2d4]; // 0xc967b0
 int gListA_abc2b0[0x28]; // 0xabc2b0
 int gListB_abc260[0x14]; // 0xabc260
 extern int g_b11b60[300]; // 0xb11b60
@@ -83,9 +83,8 @@ void RequestModel_408b00(int id, int flags); // 0x408b00
 // 0x46f4b0
 void RequestStreamedScript(int index, int flags) { RequestModel_408b00(index + 0x6676, flags); }
 
-char gStreamedScriptLoaded[82][0x14]; // 0x9dc9e8
 // 0x46f4d0
-bool Func_46f4d0(int a0) { return gStreamedScriptLoaded[a0][0] == 1; }
+bool Func_46f4d0(int a0) { return gStreamingInfo[a0 + 0x6676].loadState == 1; }
 
 // 0x46f500
 int Func_46f500(int a0) { return g_b11b60[a0]; }
@@ -517,7 +516,6 @@ bool CPatrolRoute::Add(const CVector* pos, const PointInfo* namesIn) {
     return false;
 }
 
-void* TaskNew_4703(unsigned size); // 0x639c00
 extern int gOpenSequence;       // 0x946bb8
 // the hold / pick-up object task commands (0x70a, 0x9a0): ped (-1: the open sequence), object, offset, bone,
 // flags, anim / block ("NULL" either: a plain hold), animated pick-up when param 0 of the last read; 0x70a
@@ -544,7 +542,7 @@ void CRunningScript::Func_470360(int command) {
     bool hold = !strcmp(anim, "NULL") || !strcmp(block, "NULL");
     CollectParameters(1);
     int animFlags = gScriptParams[0].iParam ? 0x10 : 0x18;
-    void* t = TaskNew_4703(0x3c);
+    void* t = CTask::operator new(0x3c);
     if (t) {
         if (hold)
             ::new (t) CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, 0xbf, 0, 0);
@@ -559,7 +557,7 @@ void CRunningScript::Func_470360(int command) {
     }
     if (command != 0x70a)
         return;
-    void* s = TaskNew_4703(0x14);
+    void* s = CTask::operator new(0x14);
     if (s)
         ::new (s) CTaskSimpleAffectSecondaryBehaviour(1, 4, (CTask*)t);
     gSequences[gOpenSequence].AddTask((CTask*)s);
@@ -606,7 +604,6 @@ CBrains::CBrains() { Func_46f930(); }
 
 int GetScriptHandle(int index, int type); // 0x486550
 // the script brains (CBrains, Brains.h)
-extern char gStreamedScriptLoaded[82][0x14]; // 0x9dc9e8
 char gScriptBrainUsers[82][0x20]; // 0xabf4d4
 
 // 0x46fa90
@@ -627,7 +624,7 @@ void CBrains::RequestAttractorScriptBrainWithThisName(const char* name) {
 
     tScriptForBrains* brain = &m_aScriptForBrains[index];
     int script = brain->m_StreamedScriptIndex;
-    if (gStreamedScriptLoaded[script][0] != 1)
+    if (gStreamingInfo[script + 0x6676].loadState != 1)
         RequestModel_408b00(script + 0x6676, 0x10);
     ++gScriptBrainUsers[brain->m_StreamedScriptIndex][0];
 }
@@ -637,7 +634,7 @@ char CBrains::HasAttractorScriptBrainWithThisNameLoaded(const char* name) {
     short index = GetIndexOfScriptBrainWithThisName(name, 5);
     if (index >= 0) {
         short script = m_aScriptForBrains[index].m_StreamedScriptIndex;
-        if (gStreamedScriptLoaded[script][0] == 1)
+        if (gStreamingInfo[script + 0x6676].loadState == 1)
             return 1;
     }
     return 0;
@@ -704,12 +701,11 @@ bool CBrains::IsObjectWithinBrainActivationRange(CObject* e, CVector* player) {
 }
 
 int Func_586840(const char* name, int type); // 0x586840 zone index by name
-extern char gZoneInfo[380][0x11];            // 0xc2f008 380 rows, see unit_4756df.cpp (keep extern there)
 int FindIplSlot(const char* name);           // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
 int GetPedTypeBit(int a0); // 0x6251d0
 void Func_4a1190();                         // 0x4a1190
-extern char gString[32];           // 0xb12020
+extern char gString[24];           // 0xb12020
 void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
 void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
@@ -722,7 +718,6 @@ void Func_4a11d0();                                       // 0x4a11d0
 extern int gChainControl;         // 0xc09ad8
 extern char g_94bd45;             // 0x94bd45
 extern int g_945740;              // 0x945740
-void* TaskNew_lb9(unsigned size); // 0x639c00
 // commands 1900-1999; written lazily: a command not written yet stops at its original case label
 // declarations for commands 0x770-0x7a6 (part 1)
 void RemoveIplAndIgnore(int slot);   // 0x405990
@@ -927,7 +922,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             int i = GetActualScriptThingIndex(gScriptParams[0].iParam, 8);
             if ((unsigned)i > 7)
                 return 0;
-            ((CPedGroupIntelligence*)gPedGroupIntel_p2[i])->SetDefaultTaskAllocatorType(gScriptParams[1].iParam);
+            gPedGroups[i].intel.SetDefaultTaskAllocatorType(gScriptParams[1].iParam);
             return 0;
         }
         case 0x7bb: // vehicle (handle) byte +0x3d9 = param
@@ -1220,8 +1215,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             ReadTextLabel(name, 8);
             CollectParameters(1);
             short z = (short)Func_586840(name, 2);
-            unsigned short zi = *(unsigned short*)gZones[z];
-            gScriptParams[0].iParam = ((unsigned char(*)[0x11])&gZoneInfos)[zi][gScriptParams[0].iParam];
+            unsigned short zi = gNavigZones_c309a0[z].m_ZoneInfoIndex;
+            gScriptParams[0].iParam = gZoneInfos[zi].GangStrength[gScriptParams[0].iParam];
             StoreParameters(1);
             return 0;
         }
@@ -1369,7 +1364,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(2);
             short i = (short)Func_586840(name, 2);
             if (i >= 0)
-                gZoneInfo[*(unsigned short*)gZones[i]][gScriptParams[0].iParam - 0x10] = (char)gScriptParams[1].iParam;
+                gZoneInfos[(unsigned short)gNavigZones_c309a0[i].m_ZoneInfoIndex].GangStrength[gScriptParams[0].iParam] = (char)gScriptParams[1].iParam;
             return 0;
         }
         case 0x76f: // is 0xca7340 set

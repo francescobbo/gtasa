@@ -69,6 +69,4 @@ public:
 };
 typedef char CGarage_size_check[sizeof(CGarage) == 0xd8 || sizeof(void*) != 4 ? 1 : -1];
 extern CGarage gGarages[50];         // 0x9e3ac0
-extern CGarage* gGarageInside;       // 0xbfcc64 the garage the player is entirely inside (this frame)
-extern CGarage* gGarageNotOutside;   // 0xbfcc68 a garage the player's vehicle is not entirely outside of
-extern CGarage* gPrevGarageInside;   // 0x9e3a68 gGarageInside of the frame before
+extern CGarage* gPrevGarageInside;   // 0x9e3a68 gCamera.m_pToGarageWeAreIn of the frame before

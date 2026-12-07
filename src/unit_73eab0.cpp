@@ -60,6 +60,7 @@
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+#include "World.h"
 CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
 float gF_cdb008; // 0xcdb008
 struct RwRaster* g_cdb1e0; // 0xcdb1e0
@@ -381,22 +382,22 @@ void Func_740290() {
     g_94bd45 = 1;
 }
 
-extern float gF_cdb21c; // 0xcdb21c
+extern float g_cdb21c; // 0xcdb21c
 extern float gTimeStep; // 0xc0fd50
 // night vision: while 0xcdb21c runs down, additive copies of the screen raster (as many as its value),
 // then the whole screen modulated green
 // 0x740370
 void NightVision_740370(int unused) {
     RwRaster* raster = gD_cdb088;
-    if (gF_cdb21c > 0.0f) {
-        gF_cdb21c -= gTimeStep;
-        if (gF_cdb21c <= 0.0f)
-            gF_cdb21c = 0.0f;
+    if (g_cdb21c > 0.0f) {
+        g_cdb21c -= gTimeStep;
+        if (g_cdb21c <= 0.0f)
+            g_cdb21c = 0.0f;
         SaveRenderStates();
         SetRenderStates();
         RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
-        for (int n = (int)gF_cdb21c; n > 0; n--)
+        for (int n = (int)g_cdb21c; n > 0; n--)
             DrawQuad(0.0f, 0.0f, (float)gD_cdb08c, (float)gD_cdb090, 8, 8, 8, 0xff, (void*)raster);
         RestoreRenderStates();
     }
@@ -447,8 +448,6 @@ void Func_762880(void* a); // 0x762880 (takes nothing; the caller passes one)
 // 0x73f080
 void Func_73f080() { Func_762880(gWorld); }
 
-bool ProcessVerticalLine(CVector* pos, float zMin, CColPoint* colPoint, void** hit, bool b, bool v, bool p, bool o,
-                         bool d, bool a9, int* a10); // 0x5807f0
 // the ground height below (x y z), through a 32-entry cache of exact positions; false when nothing is hit
 // within 20 below
 // 0x73f090
@@ -464,7 +463,7 @@ bool GetGroundZCached_73f090(float x, float y, float z, float* out) {
     pos.y = y;
     pos.z = z;
     CColPoint colPoint;
-    void* hit;
+    CEntity* hit;
     if (!ProcessVerticalLine(&pos, (float)(z - 20.0), &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
         return false;
     float g = colPoint.point.z;
@@ -926,8 +925,8 @@ void HeatHaze_740920(float intensity, bool mask) {
     if (stencil)
         RwRenderStateSet(rwRENDERSTATESTENCILENABLE, 0);
 }
-extern int gRadW_cdb234_741;          // 0xcdb234
-extern int gRadH_cdb238_741;          // 0xcdb238
+extern int gRadW;          // 0xcdb234
+extern int gRadH;          // 0xcdb238
 int gRadUOff_94d248_741 = 2; // 0x94d248
 int gRadVOff_94d24c_741 = 2; // 0x94d24c
 char gRadUseScreen_94d235_741 = 1; // 0x94d235
@@ -938,7 +937,7 @@ char gRadOpaque_cdb1f7_741; // 0xcdb1f7
 // (name and parameters: re3 CPostEffects::Radiosity is the VC counterpart)
 // 0x741220
 void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha) {
-    int w = gRadW_cdb234_741, h = gRadH_cdb238_741;
+    int w = gRadW, h = gRadH;
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
@@ -1605,7 +1604,7 @@ after:
         g_cdb1e5 = 1;
     }
     if (!g_cdb1e6)
-        gF_cdb21c = g_94d1e0;
+        g_cdb21c = g_94d1e0;
     else if (!skip) {
         NightVision_740370(gNightVisionPasses_94d1dc);
         Grain_742a50(gNightVisionGrain_94d1d8, 1);
@@ -3141,7 +3140,7 @@ void RenderFogEffect_73f370() {
                     fc.y = fy;
                     fc.z = (float)(l.pos.z + 10.0);
                     CColPoint colPoint;
-                    void* hit;
+                    CEntity* hit;
                     if (!ProcessVerticalLine(&fc, (float)(fc.z - 20.0), &colPoint, &hit, 1, 0, 0, 0, 1, 0, 0))
                         continue;
                     fc.z = (float)(colPoint.point.z + 1.3);
@@ -3640,7 +3639,7 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* e) {
     }
 }
 // 0x746350
-void Func_746350() {}
+void Func_746350(int) {} // empty; its callers push one argument and pop it (0x443481, 0x489d20)
 
 extern void* gShadowTextures_cdb2f0[12];   // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 extern short gShadowIndices_cdb2b8[24];    // 0xcdb2b8
@@ -4387,10 +4386,10 @@ int g_cdb22c = gScreenH / 448.0 * 24.0; // 0xcdb22c
 extern int g_94d224;                    // 0x94d224
 // 0x89cca0 target: ??__Eg_cdb230@@YAXXZ
 int g_cdb230 = g_94d224; // 0xcdb230
-// 0x89ccb0 target: ??__Eg_cdb234@@YAXXZ
-int g_cdb234 = gScreenW; // 0xcdb234
-// 0x89ccc0 target: ??__Eg_cdb238@@YAXXZ
-int g_cdb238 = gScreenH; // 0xcdb238
+// 0x89ccb0 target: ??__EgRadW@@YAXXZ
+int gRadW = gScreenW; // 0xcdb234
+// 0x89ccc0 target: ??__EgRadH@@YAXXZ
+int gRadH = gScreenH; // 0xcdb238
 float g_94d358 = 0.0004f; // 0x94d358
 // 0x89ccd0 target: ??__Eg_cdb258@@YAXXZ
 float g_cdb258 = g_94d358 * 10.0; // 0xcdb258

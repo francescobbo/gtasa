@@ -37,6 +37,7 @@
 #include "Automobile.h"
 #include "Bike.h"
 #include "VehicleModelInfo.h"
+#include "events/EventGlobalGroup.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
@@ -48,7 +49,6 @@ void Func_675e70(CVehicle* v, CPed* p, int a2); // 0x675e70
 bool Func_624a40(CVector* pos);                 // 0x624a40
 void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
-CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 // 0x66c0b0
 CTaskSimpleCarSetPedInAsPassenger::CTaskSimpleCarSetPedInAsPassenger(CVehicle* veh, int a1, CLineUp* a2)
@@ -225,7 +225,6 @@ CTaskSimpleCarSetPedOut::~CTaskSimpleCarSetPedOut() {
 }
 
 CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
-bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);                // 0x583820 line of sight
 // the ped placed beside the vehicle (or its current one): heading from the vehicle; a boat (type 5)
 // tries the ped's position (0.3 up / down) through slot 13, else the ped falls with the boat's speed;
 // otherwise 0x5fc570 unless the spot is clear (sphere tests 0.2 below / above, line of sight)

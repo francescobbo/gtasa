@@ -1,3 +1,4 @@
+#include "PlayerInfo.h"
 #include "Common.h"
 #include "Pad.h"
 #include "ScriptParam.h"
@@ -37,7 +38,7 @@
 #include "Rect.h"
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
-extern int gScrMisc2_abf010[4]; // 0xabf010
+extern int gScrMisc_abf01c; // 0xabf01c
 char gScriptSpace[0x41ac8]; // 0xac12d0
 int gMissionLocals[0x400]; // 0xac02d0
 CRunningScript* gActiveScripts; // 0xb02d98
@@ -474,11 +475,10 @@ void CRunningScript::Init() {
 }
 
 extern CSprite2d gScriptSprites[0x80];       // 0xb0c4c0
-extern tScriptRectangle gScrI[0x80];       // 0xb0a6c0
 // script draw commands (0x80 of 0x3c at 0xb0a6c0, see TheScriptsData.h) of one fade pass
 // 0x469980
 void DrawScriptSprites(char pass) {
-    tScriptRectangle* d = gScrI;
+    tScriptRectangle* d = IntroRectangles;
     for (int n = 0x80; n; n--, d++) {
         if (d->m_bDrawBeforeFade != pass)
             continue;
@@ -573,7 +573,7 @@ void Func_469dd0() { StartNewScript_469cb0(gScriptSpace); }
 // gOnMissionFlag is used as a byte offset into the table at 0xac12d0
 // 0x469de0
 bool Func_469de0() {
-    if (gScrMisc2_abf010[3] && *(int*)(gScriptSpace + gScrMisc2_abf010[3]) == 1) {
+    if (gScrMisc_abf01c && *(int*)(gScriptSpace + gScrMisc_abf01c) == 1) {
         return true;
     }
     return false;
@@ -658,14 +658,13 @@ void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(int pedType,
 bool FindChunk() { return true; }
 
 extern char gFadeInAfterMission; // 0xabb8f7
-extern char g_c101ac;            // 0xc101ac
-// the mission's pending fade-in (0xabb8f7): a 0.5 s fade in unless 0xc101ac is 1 or 2, and pad bit 5
+// the mission's pending fade-in (0xabb8f7): a 0.5 s fade in unless player 0's state is 1 or 2, and pad bit 5
 // of +0x10e cleared
 // 0x46a080
 void Func_46a080() {
     if (!gFadeInAfterMission)
         return;
-    char s = g_c101ac;
+    char s = gPlayerInfos[0].m_nPlayerState;
     gFadeInAfterMission = 0;
     if (s == 2 || s == 1)
         return;

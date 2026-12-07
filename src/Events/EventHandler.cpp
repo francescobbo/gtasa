@@ -423,7 +423,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
             return;
         case 0xf4: {
             int i = intel->m_NextEventResponseSequence;
-            if (i < 0 || !g_ca5118_4ca[i * 16])
+            if (i < 0 || !gSequences[i].tasks[0])
                 return;
             CTask* t = new CTaskComplexUseSequence(i);
             m_EventResponseTask = t;
@@ -1391,7 +1391,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
     switch (e->field_e) {
         case 0xf4: {
             int i = me->m_intelligence->m_NextEventResponseSequence;
-            if (i < 0 || !g_ca5118_4ca[i * 16])
+            if (i < 0 || !gSequences[i].tasks[0])
                 return;
             t = new CTaskComplexUseSequence(i);
             m_EventResponseTask = t;

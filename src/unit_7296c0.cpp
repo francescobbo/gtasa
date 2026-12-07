@@ -48,6 +48,8 @@
 #include "AEAudioGameState.h"
 #include "ScriptedEffectPairs.h"
 #include "rw_api.h"
+#include "World.h"
+#include "unit_753ae0.h"
 char g_cc6090[64]; // 0xcc6090
 float gScrPos[0x40]; // 0xcc5dd0
 int g_cc60d0; // 0xcc60d0
@@ -485,8 +487,6 @@ bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float*
 float gBirdOffsetX_94bec4[6] = {0.0f, -1.0f, 2.0f, -3.0f, 1.0f, -2.0f}; // 0x94bec4
 float gBirdOffsetY_94bedc[6] = {0.0f, -1.0f, -2.0f, 1.0f, 1.0f, -2.0f}; // 0x94bedc
 float gBirdOffsetZ_94bef4[6] = {0.0f, 0.5f, 1.0f, 0.7f, 2.0f, 1.2f}; // 0x94bef4 (6 floats: X and Y have 6, Z ends where peek's next object starts)
-bool BirdLineClear_72a(CVector* from, CVector* to, bool buildings, bool vehicles, bool peds,
-                       bool objects, bool dummies, bool seeThrough, bool cameraIgnore); // 0x583820
 
 // 0x72a1f0
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine) {
@@ -502,7 +502,7 @@ void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLi
         CVector direction = target - p;
         direction.Normalise();
         target = p + static_cast<float>(radius * 2.4f) * direction;
-        if (checkLine && !BirdLineClear_72a(&bird.pos, &target, true, false, false, false, false, false, false))
+        if (checkLine && !IsLineOfSightClear(&bird.pos, &target, true, false, false, false, false, false, false))
             continue;
         int variation = rand() % 31;
         bird.flag = 1;
@@ -988,8 +988,6 @@ void RenderSkyBackdrop() {
 
 void Func_753b70();      // 0x753b70 sprite batch setup
 void FlushSpriteBatch(); // 0x753ae0
-void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
-                short intensity, float rhw, unsigned char a, unsigned char f1, unsigned char f2); // 0x753be0
 void Sprite_755310(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
                    short intensity, float rhw, unsigned char a); // 0x755310
 void Sprite_755b00(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
@@ -1004,7 +1002,6 @@ float gWeatherB; // 0xd0d054
 float gWeatherC_d0d048; // 0xd0d048
 float gRainbow_d0d034; // 0xd0d034
 float gMoonZOffset_94c41c = -0.1f; // 0x94c41c (added to the far clip: the moon's depth)
-void** gMoonTex_ccdfa0; // 0xccdfa0
 extern int gMoonSize;                  // 0x94c71c
 float gStarX_94c12c[9] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f}; // 0x94c12c
 float gStarZ_94c1e4[9] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f}; // 0x94c1e4
@@ -1054,7 +1051,7 @@ void RenderSky() {
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)*gMoonTex_ccdfa0);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[2]);
                 float size = (float)((float)(unsigned)gMoonSize * 2 + 4.0);
                 DrawSprite(sc.x, sc.y, z, w * size, h * size, a, a, (unsigned char)(int)(a * 0.85), 0xff,
                            1.0f / z, 0xff, 0, 0);
@@ -1960,8 +1957,6 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
 void RenderBufferedSprite2D(float x, float y, float w, float h, unsigned char* rgba, short intensity,
                             unsigned char a); // 0x7564f0
 void FlushSpriteBatch();                      // 0x753ae0
-bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* cp, void** hit, bool bld, bool veh, bool peds, bool obj,
-                        bool dummies, bool seeThrough, bool camIgnore, bool shootThrough); // 0x584a90
 // draws the coronas: a fogged, faded sprite each (pulled towards the camera by nearClip; the sun at
 // 0.95 of the far clip), z test off for those with the obstacle flag, then their lens flares (when not
 // blocked from the camera) and, for sun-type flares on wet roads, red / blue rain fringes
@@ -2059,7 +2054,7 @@ void RenderCoronas() {
             col[2] = (unsigned char)(int)(k * (float)(fl->b * c->b));
             CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
             CColPoint cp;
-            void* hit;
+            CEntity* hit;
             if (!ProcessLineOfSight(&pos, cam, &cp, &hit, 0, 1, 1, 0, 0, 0, 0, 1)) {
                 float s = (float)(fl->size * 4.0);
                 RenderBufferedSprite2D((float)cx + fl->pos * (sc.x - (float)cx), (float)cy + fl->pos * (sc.y - (float)cy),
@@ -2095,8 +2090,6 @@ void RenderCoronas() {
 int gCamChangedFrames_ccdfcc; // 0xccdfcc
 unsigned gCamState_cceed8; // 0xcceed8
 extern unsigned char gActiveCam;     // 0xbfc4a1
-bool GetIsLineOfSightClear_72f(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects,
-                               bool dummies, void* ignore, bool camIgnore); // 0x583820
 // fades the corona's alpha towards its target (out when occluded, below the camera with flag 1, or
 // new); the sun (id 2) dims the flare strength; frees it once faded and not re-registered
 // 0x72f5a0
@@ -2113,7 +2106,7 @@ void CRegisteredCorona::Update() {
         if (!g_ccdfc8 || id != 2) {
             CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
             CVector cp = *c;
-            if (!GetIsLineOfSightClear_72f(&pos, &cp, true, false, false, false, false, 0, false))
+            if (!IsLineOfSightClear(&pos, &cp, true, false, false, false, false, 0, false))
                 fadeOut = true;
         } else
             fadeOut = true;
@@ -2373,10 +2366,7 @@ void AddLight(char type, float x, float y, float z, float dx, float dy, float dz
 bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, void** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 extern float g_d0d058;                                                              // 0xd0d058
-void** gReflTex_ccdfa4; // 0xccdfa4
 // corona reflections on wet roads: each reflective corona's mirror image below its ground point,
 // fading with the height above the ground and the screen depth
 // 0x730110
@@ -2393,7 +2383,7 @@ void RenderCoronaReflections() {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)*gReflTex_ccdfa4);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[3]);
     for (int i = 0; i < 64; i++) {
         CRegisteredCorona* c = &gCoronas_ccdfd8[i];
         if (!c->id || (!c->fadeAlpha && !c->a) || !c->reflection)
@@ -2410,7 +2400,7 @@ void RenderCoronaReflections() {
         } else
             pos = c->pos;
         CColPoint col;
-        void* hit;
+        CEntity* hit;
         if (c->flags36 & 4) {
             if (!((gFrameCounter + i) & 0xf) &&
                 ProcessVerticalLine(&pos, -1000.0f, &col, &hit, true, false, false, false, true, false, 0))
@@ -2465,7 +2455,6 @@ void RenderCoronaReflections() {
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
 }
 
-void** gSunReflTex_ccdfa8; // 0xccdfa8
 // the sun's reflection on the sea: a strip from 60 to 1500 units towards the sun with wobbling
 // width, while the sun is low (best at height 0.25), clear weather, and away from five places
 // 0x7305b0
@@ -2571,7 +2560,7 @@ void RenderSunReflection() {
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)*gSunReflTex_ccdfa8);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[4]);
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, ((short*)gTempIndices), gNumTempIndices);
         RwIm3DEnd();

@@ -57,6 +57,8 @@
 #include "C2dEffect.h"
 #include "rw_api.h"
 #include "ShopLayoutEntry.h"
+#include "World.h"
+#include "Task.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 tTagDesc gTagDesc[150]; // 0xb120d8
@@ -127,8 +129,6 @@ void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, floa
 }
 
 // world / spawn helpers used by the roadblock-style entries below (other slices; signatures from their definitions)
-bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles,
-                         bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                         bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
 void WorldAdd(class CEntity* e);                                                                        // 0x57c410
@@ -223,7 +223,6 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CVector* FindPlayerSpeed(int player);                  // 0x560d60
 void Func_41cf20_41b(CVehicle* veh, bool b);               // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
-void* TaskNew(int size);                               // 0x639c00
 
 // a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
 static void SetupCar_49f(CVehicle* veh, char speed, unsigned short mission, float tx, float ty) {
@@ -635,14 +634,12 @@ int gNumShopPrices_b11b58; // 0xb11b58
 signed char gShopItemStats_b0ed18[0x230][4]; // 0xb0ed18 stat, value, stat, value
 
 // forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
-char gString[32]; // 0xb12020 current shop name
+char gString[24]; // 0xb12020 current shop name (24: the next global is g_b12038)
 int g_b12038; // 0xb12038 count of entries written to g_b11b60
 int g_b11b60[300]; // 0xb11b60 result list
 unsigned int gNextDraft_b12010; // 0xb12010
 ShopLayoutEntry g_b0ff38_ent[300]; // 0xb0ff38 layout table, 0x18-byte entries (id first, value at +4); 300 entries: gap to next global 0xb11b58 = 7200 bytes
 int g_b0fe98[20][2]; // 0xb0fe98 8-byte entries (id, value); 20 entries: gap to next global 0xb0ff38 = 160 bytes
-extern int gPlayerMoney[200];                       // 0xc10188: per-player money, 100 ints per player (2 players)
-extern unsigned char g_c10220[];                // 0xc10220 keep extern: overlaps g_c1021d (3 bytes apart): one per-player record of 400 bytes, not two arrays
 void AddSignedStatDelta(int stat, float value); // 0x573ee0
 void SuspendCounter();                          // 0x57a7e0
 void ResumeCounter();                           // 0x57a810
@@ -722,7 +719,7 @@ void Func_4a1fe0(int id) {
         block = g_b12040.field_0;
 
     int price = (int)((double)slot->field_4 * g_91521c_tbl[g_c3099c]);
-    gPlayerMoney[player * 100] -= price;
+    gPlayerInfos[player].m_nMoney -= price;
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][0], gShopItemStats_b0ed18[shopIdx][1]);
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][2], gShopItemStats_b0ed18[shopIdx][3]);
     AddSignedStatDelta(0x3e, (float)price);
@@ -768,7 +765,7 @@ void Func_4a1fe0(int id) {
         case 9:
             AddSignedStatDelta(0xd, (float)price);
             if (id == 0x30) {
-                ped->m_fArmour = (float)g_c10220[player * 400];
+                ped->m_fArmour = (float)gPlayerInfos[player].m_nMaxArmour;
                 return;
             }
             ((CPed*)ped)->GiveWeapon(id, slot->field_8, 0);

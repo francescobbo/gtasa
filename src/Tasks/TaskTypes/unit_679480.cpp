@@ -30,6 +30,8 @@
 #include "ColSphere.h"
 #include "TaskSimpleHitData.h"
 #include "Wanted.h"
+#include "World.h"
+#include "events/EventGlobalGroup.h"
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(CPointRoute*); // 0x4680f0
@@ -614,11 +616,6 @@ bool CTaskComplexWalkRoundCar::HasDoor() {
     return false;
 }
 
-bool IsLineOfSightClear(CVector* start, CVector* end, bool buildings, bool vehicles,
-                        bool peds, bool objects, bool dummies, bool seeThrough, bool cameraIgnore); // 0x583820
-bool ProcessLineOfSight(CVector* start, CVector* end, CColPoint* point, CEntity** hit,
-                        bool buildings, bool vehicles, bool peds, bool objects, bool dummies,
-                        bool seeThrough, bool cameraIgnore, bool shootThrough); // 0x584a90
 
 // 0x67b1c0
 void CTaskComplexWalkRoundBuildingAttempt::Func_67b1c0(CPed* ped, CVector* out) {
@@ -1169,7 +1166,6 @@ CTaskComplexWalkRoundCar::~CTaskComplexWalkRoundCar() {
 // done (bit 4): none; after the walk round (scratch head / hit wall / 0x384 / 0x1a6): the route
 // (0x386) when bit 1, else 0x1a6; the route: follow it; stand still: done (bit 6 of +0x478 off)
 
-CEventGroup* GetEventGlobalGroup();                       // 0x4b31c0
 bool Func_54d7b0();                                       // 0x54d7b0
 
 static CVector VehicleSpeed_67d(CVehicle* vehicle) {

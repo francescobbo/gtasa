@@ -40,7 +40,6 @@
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
 #include "ScriptModelList.h"
-#include "tCastDraftRecord.h"
 #include "TheScriptsData.h"
 #include "CShortArrayHolder.h"
 tScriptCheckpoint gScrN[0x14]; // 0xabba00
@@ -269,7 +268,6 @@ extern int gOpenSequence;                 // 0x946bb8
 void Func_498980(int handle);        // 0x498980
 extern unsigned char gActiveCam;       // 0xbfc4a1
 int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
-void* TaskNew(unsigned size);          // 0x639c00
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----
 int Func_498940(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
@@ -985,14 +983,14 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
     CTaskComplexSequence* t = 0;
     switch (type) {
         case 0x2cf: { // CTaskSimpleCarDriveTimed (vtable store omitted)
-            void* mem = TaskNew(0x70);
+            void* mem = CTask::operator new(0x70);
             if (mem) return (CTask*)::new (mem) CTaskSimpleCarDrive(pedPtr->m_pVehicle, 0, 0);
             return 0;
         }
         case 0xf4: { // sequence (+ optional sub-task when flag 2 set) + standstill
             t = new CTaskComplexSequence();
             if (bit1) {
-                void* m2 = TaskNew(0x28);
+                void* m2 = CTask::operator new(0x28);
                 CTaskComplexTurnToFaceEntityOrCoord* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f) : 0;
                 AddTask(((void*)t), 0, ((void*)sub));
             }
@@ -1004,12 +1002,12 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
         case 0xdb:
             return new CTaskSimpleTired(1000);
         case 0x2c0: {
-            void* mem = TaskNew(0x34);
+            void* mem = CTask::operator new(0x34);
             if (mem) return (CTask*)::new (mem) CTaskComplexLeaveCar(pedPtr->m_pVehicle, 0, 0, 1, 0);
             return 0;
         }
         case 0x398: {
-            void* mem = TaskNew(0x28);
+            void* mem = CTask::operator new(0x28);
             if (mem) return (CTask*)(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f));
             return 0;
         }
@@ -1391,7 +1389,6 @@ CEntitySeekPosCalculatorRadiusAngleOffset::CEntitySeekPosCalculatorRadiusAngleOf
 
 // 0x498910 target: ??1CEntitySeekPosCalculator@@QAE@XZ
 
-extern tCastDraftRecord gCastDraft_b0c704[];                                                                                                                         // 0xb0c704 keep extern: no count; loop counter says 8, but 8 * 0x7c runs past the next global 0xb0caa0 (g_b0caa0)
 CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
 void Func_6fa220(uintptr_t, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
@@ -1461,7 +1458,7 @@ void Func_499910() {
     CVector* pfVar1;
     CVector* pfVar2;
     uintptr_t uVar3;
-    tCastDraftRecord* rec;
+    tScriptSearchlight* rec;
     CPlaceable* pvVar5;
     unsigned char local_20[12];
     float local_93f584;
@@ -1469,18 +1466,18 @@ void Func_499910() {
     float local_c;
     int local_8;
 
-    rec = gCastDraft_b0c704;
+    rec = ScriptSearchLightArray; // the original's pointer is biased to +0x44 (0xb0c704)
     local_8 = 8;
     uVar3 = 0x216;
     do {
-        if (rec->field_0 != '\0') {
-            pvVar5 = rec->field_44;
-            if ((pvVar5 == 0) && (pvVar5 = rec->field_54, pvVar5 == 0)) {
-                Func_6fa220(uVar3, rec->field_8, rec->field_14, rec->field_2c, 1.0f, rec->field_1, rec->field_2, &rec->field_58, &rec->field_64, &rec->field_70, 1, rec->field_30, 0.0f, 0.0f, 1.0f);
+        if (rec->m_bUsed != '\0') {
+            pvVar5 = rec->m_AttachedEntity;
+            if ((pvVar5 == 0) && (pvVar5 = rec->m_Bulb, pvVar5 == 0)) {
+                Func_6fa220(uVar3, rec->m_Origin, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             } else {
-                local_93f584 = rec->field_8.x;
-                local_10 = rec->field_8.y;
-                local_c = rec->field_8.z;
+                local_93f584 = rec->m_Origin.x;
+                local_10 = rec->m_Origin.y;
+                local_c = rec->m_Origin.z;
                 if (pvVar5->m_matrix == 0) {
                     pvVar5->AllocateMatrix();
                     pvVar5->m_placement.UpdateMatrix(pvVar5->m_matrix);
@@ -1495,7 +1492,7 @@ void Func_499910() {
                 local_10 = pfVar2->y + pfVar1->y;
                 local_c = pfVar2->z + pfVar1->z;
                 CVector lv = {local_93f584, local_10, local_c};
-                Func_6fa220(uVar3, lv, rec->field_14, rec->field_2c, 1.0f, rec->field_1, rec->field_2, &rec->field_58, &rec->field_64, &rec->field_70, 1, rec->field_30, 0.0f, 0.0f, 1.0f);
+                Func_6fa220(uVar3, lv, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             }
         }
         rec = rec + 1;

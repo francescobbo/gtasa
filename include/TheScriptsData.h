@@ -85,7 +85,7 @@ class CEntity;
 struct tScriptSearchlight { // 0xb0c6c0 [8]; names from gta-reversed (tScriptSearchlight), paired by offset and use
     bool m_bUsed;           // +0x0
     bool m_bClipIfColliding; // +0x1
-    bool m_bEnableShadow;   // +0x2
+    unsigned char m_bEnableShadow; // +0x2 a byte, not a bool: script 0xa02 stores the parameter's low byte unnormalised
     unsigned char m_nCurrentState; // +0x3 low 7 bits eScriptSearchLightState, top bit a flag (gta-reversed: bit-fields; a byte here keeps the codegen)
     unsigned short m_nId;   // +0x4 the reference counter of the script handle
     CVector m_Origin;       // +0x8

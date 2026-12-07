@@ -20,6 +20,7 @@
 #include "DataGlobalsC.h"
 #include "Sprite2d.h"
 #include "rw_api.h"
+#include "unit_753ae0.h"
 float gFarClip; // 0xccef28
 
 // Unit 0x753ae0-0x756aa0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): sprites.

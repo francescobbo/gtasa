@@ -15,6 +15,7 @@
 #include "Vehicle.h"
 #include "AnimBlendAssoc.h"
 #include "TaskManager.h"
+#include "MeleeCombo.h"
 
 // Placeholder globals of the fight code (names from the addresses; no evidence for more).
 CColSphere gFightSphere_ca4ff4; // 0xca4ff4 the sphere of the fight's col model (gColModel_ca505c -> gColData_ca508c)
@@ -36,10 +37,8 @@ static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { 
 // 0x5fbea0 is CPed::IsAlive (Ped.h); the caller tests the target as a ped (see the type test above)
 static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive(); }
 static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
-float g_ca5024; // 0xca5024
 
 int gSounds[109]; // 0xca4744 sounds by (+0x24, +0x25)
-extern float g_ca4944[];  // 0xca4944 table of 0x88-byte rows; the fight reads the first float of the row keep extern: next global 0xca495d lies inside row 0, row count unknown
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;
 // the sound index and tail calls use field_24/field_25 of this and the ped's weapon table (stride 28).
@@ -97,9 +96,9 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     if (!Func_54d790()) return false;
     CPed* ped_c = ped;
     CVector origin = {0.0f, 0.0f, 0.0f};
-    float row = g_ca4944[(this->m_nComboSet - 4) * 0x22];
-    float reachLo = (float)(0.20000000298023224 + (row + g_ca5024)); // [ebp-0x18]
-    float reachHi = (float)((row + g_ca5024) + 0.4000000059604645); // [ebp-0x10]
+    float row = gMeleeCombos[this->m_nComboSet - 4].radius[3];
+    float reachLo = (float)(0.20000000298023224 + (row + gMeleeLevels_ca5008[2][1])); // [ebp-0x18]
+    float reachHi = (float)((row + gMeleeLevels_ca5008[2][1]) + 0.4000000059604645); // [ebp-0x10]
     CEntity* target = this->m_pTargetEntity;
 
     if (target) {

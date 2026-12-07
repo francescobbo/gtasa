@@ -36,6 +36,8 @@
 #include "DataGlobals.h"
 #include "AnimManager.h"
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
+#include "StreamingInfo_407.h"
+#include "Task.h"
 extern char g_abbe21[6]; // 0xabbe21
 extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
@@ -43,7 +45,6 @@ extern int gScreenH; // 0xca3db4
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
 
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
-extern char gStreamedScriptLoaded[82][0x14];  // 0x9dc9e8: streaming info of the script models (82 scripts)
 extern CPlayerInfo gPlayerInfos[2];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
 CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
@@ -55,7 +56,7 @@ static __forceinline void StartBrain_472(char type, CEntity* e, unsigned char br
     if (type == 1)
         ((CObject*)e)->m_objectFlags = (flags & 0xffefffff) | 0x200000; // type 1 brains belong to objects
     int script = gBrains.m_aScriptForBrains[brain].m_StreamedScriptIndex;
-    if (gStreamedScriptLoaded[script][0] == 1)
+    if (gStreamingInfo[script + 0x6676].loadState == 1)
         gBrains.StartNewStreamedScriptBrain(brain, e, false);
     else
         RequestModel_408b00(script + 0x6676, 4);
@@ -95,7 +96,7 @@ void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, CEntity*
             obj->m_objectFlags = (obj->m_objectFlags & 0xffefffff) | 0x200000;
     }
     int script = m_aScriptForBrains[brain].m_StreamedScriptIndex;
-    if (gStreamedScriptLoaded[script][0] != 1) {
+    if (gStreamingInfo[script + 0x6676].loadState != 1) {
         RequestModel_408b00(script + 0x6676, 4);
         if ((type == 0 || (type > 2 && type < 5)) && check) {
             ((CPed*)e)->field_474 |= 0x1000000;
@@ -161,7 +162,6 @@ int Func_586840(const char* name, int type);                 // 0x586840 navigat
 int GetActualBlipArrayIndex(int handle);                                 // 0x59f940 blip index of a handle, -1 when stale
 int GetActualScriptThingIndex(int handle, unsigned char type);     // 0x488d00
 CDecisionMakers* GetDecisionMakers();                        // 0x46d320
-void* TaskNew(unsigned size);                                // 0x639c00
 CPS2Keyboard g_c019a8_lb8; // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
 void Func_43cde0_lb8(CPed* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
@@ -472,7 +472,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int h = gScriptParams[0].iParam;
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
             int time = gScriptParams[2].iParam;
-            void* t = TaskNew(0x3c);
+            void* t = CTask::operator new(0x3c);
             if (t)
                 ::new (t) CTaskSimpleGunControl((CEntity*)target, 0, 0, 3, 1, time);
             GivePedScriptedTask(h, t, command);
@@ -951,7 +951,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x762: { // task die (ped)
             CollectParameters(1);
-            void* t = TaskNew(0x28);
+            void* t = CTask::operator new(0x28);
             if (t)
                 t = ::new (t) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
             GivePedScriptedTask(gScriptParams[0].iParam, t, command);

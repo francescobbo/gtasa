@@ -422,7 +422,7 @@ int CWeaponInfo::GetWeaponReloadTime() {
         return 1000 + ((f >> 11) & 1) * 1000;
     if ((f >> 15) & 1)
         return 1000;
-    WeaponEffectRecord* rec = (WeaponEffectRecord*)gWeaponEffects_d162e8[m_nAimOffsetIndex];
+    WeaponEffectRecord* rec = &gWeaponEffects_d162e8[m_nAimOffsetIndex];
     int v = rec->field_10;
     if (v + 100 > 400)
         return v + 100;

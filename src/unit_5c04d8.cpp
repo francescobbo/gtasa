@@ -39,6 +39,8 @@
 #include "ScriptModelList.h"
 #include "rw_api.h"
 #include "RpAtomic.h"
+#include "World.h"
+#include "Shadows.h"
 char g_c4fd30[8][0x20]; // 0xc4fd30
 CVector g_c51090_la; // 0xc51090
 class CEntity* g_c50f88[50]; // 0xc50f88
@@ -85,7 +87,6 @@ float gCutsceneTime_c50f78; // 0xc50f78 seconds
 int gNumExtraCutModels; // 0xbd6f44
 char gCutsceneAnimNames[50][32]; // 0xbd68f8 (50 entries: gap to 0xbd6f38 = 50*32, peek)
 char gExtraCutAnimNames[50][32]; // 0xbd62b8 (50 entries: gap to 0xbd68f8 = 50*32, peek)
-char gStreamLoaded_95e020[0x190]; // 0x95e020 streaming info of models 300..319 (+0 per 0x14: 1 = loaded); 20 elements: model - 300 < 0x14 (line 3922), peek next address 0x95e19c = element 19
 extern char gStatNameBuf[356];                        // 0xbfe9b0
 CCutAudioEntry gCutAudio_9436e8[152] = { // 0x9436e8 (cutscene name -> audio track); 152 entries: null name at entry 151 (peek), the loops at lines 4003/4547 stop there
     {"BCESAR2", 626},
@@ -246,7 +247,6 @@ extern unsigned char gPlayerIndex;                             // 0xc100bc
 CDirectory* gCutDir; // 0xbd62b4
 void RemoveModel_408cd0(int id);                               // 0x408cd0
 unsigned HashKeyUpper(const char* s);                          // 0x54d090
-void Func_746350(int a0);                                      // 0x746350
 void Func_578940(char a0);                                     // 0x578940
 void Func_5788f0(int v, char instant);                         // 0x5788f0
 void SetIplExtraPos(const CVector* pos);                       // 0x4045f0
@@ -3843,8 +3843,6 @@ void CCutsceneCamState::Func_5ca870(CCutsceneCamState* p0) {
 }
 
 // loads <name>.IFP (animations) and <name>.DAT (camera splines) from ANIM\CUTS.IMG, state 2
-void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
-                 bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
 CEntity* gCutRemoved_c4f9d8[50]; // 0xc4f9d8
 // hides the "remove" entities (model by name within 1.5 of the point) that are visible, keeping a reference
 void Func_8534c8(); // 0x8534c8 (the jmp target of 0x5ca8f0)
@@ -3930,7 +3928,6 @@ void Func_408200();                            // 0x408200
 int gNumSavedWeapons_c4ed6c; // 0xc4ed6c
 int gSavedWeaponTypes_c4eda4[13]; // 0xc4eda4
 int gSavedWeaponAmmo_c4ed70[13]; // 0xc4ed70
-extern unsigned char gStreamingInfo_95c8a6[];               // 0x95c8a6 (+0x14 per model: flags) keep extern: it is the flags byte (+6) of gStreamingInfo[26316] (include/StreamingInfo_407.h, 0x95c8a0); the fix is to rewrite the uses in 3 files as gStreamingInfo[model].flags
 void SetModelIsDeletable_40a060(int id);       // 0x40a060
 void ClearModelFlag4(int id);                          // 0x40a130
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
@@ -4009,7 +4006,7 @@ void Func_5cac20() {
         CPlayerPed* ped = FindPlayerPed(-1);
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
             int model = (GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model;
-            unsigned char flags = gStreamingInfo_95c8a6[model * 0x14];
+            unsigned char flags = gStreamingInfo[model].flags;
             RequestModel_408b00(model, 2);
             LoadAllRequestedModels_40fc00(false);
             if ((GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model2 != -1) {
@@ -4161,10 +4158,9 @@ void Func_5cb4b0() {
                 break;
             }
     }
-    char* sl = gStreamLoaded_95e020;
-    for (int i = 300; sl <= gStreamLoaded_95e020 + 0x17c; i++, sl += 0x14) {
+    for (int i = 300; i < 320; i++) {
         if (gModelInfos[i]->m_nRefCount <= 0) {
-            if (*sl == 1)
+            if (gStreamingInfo[i].loadState == 1)
                 RemoveModel_408cd0(i);
             gModelInfos[i]->m_nKey = HashKeyUpper("&*%");
         }
@@ -4398,7 +4394,7 @@ void Func_5cb4b0() {
                 gCutModelIds_c50230[i] = special + 300;
                 RequestSpecialModel(special + 300, name, 0x1c);
                 special++;
-                while (gStreamLoaded_95e020[special * 0x14] == 1)
+                while (gStreamingInfo[300 + special].loadState == 1)
                     special++;
             }
         } else if (gCutModelIds_c50230[i] == 3)

@@ -27,7 +27,6 @@ void Func_655800(CPed* ped, float* out) {
     calc.Func_4bdb30(ped, (CDamageResponse*)out, false);
 }
 
-extern void* Func_639c00(unsigned size);                                                                   // 0x639c00 operator new (TaskNew)
 extern float g_9484d4;                                                                                     // 0x9484d4
 extern const int g_8ba7a8;                                                                                       // 0x8ba7a8
 
@@ -37,7 +36,7 @@ void* CTaskComplexOnFire::Func_6558a0(int type) {
     if (type == 0xd9) {
         return new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
     } else if (type == 0x38f) {
-        void* mem = Func_639c00(0x40);
+        void* mem = CTask::operator new(0x40);
         if (mem) {
             ::new (mem) CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), false, 1000.0f, 100000, g_8ba7a8, g_9484d4); // draft: the asm also leaves 5 stack args, not modelled
             return mem;

@@ -37,6 +37,7 @@
 #include "Timer.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
+#include "events/EventGlobalGroup.h"
 
 // 0x6e3ff0
 float CBike::GetHeightAboveRoad() { return this->m_fHeightAboveRoad; }
@@ -666,7 +667,6 @@ float gBikeStoppieDamping_94a5d4 = 0.05f; // 0x94a5d4
 float gBikeWheelieLean_94a5d8 = -0.1f; // 0x94a5d8
 float gBikeWheelieMoveScale_94a5dc = 0.01f; // 0x94a5dc
 void ScanForPedDanger(CVehicle* vehicle);      // 0x42ecb0
-CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 CVector* DivideVector(CVector* out, const CVector* v, float divisor); // 0x4102e0
 
@@ -1185,7 +1185,7 @@ void CBike::ProcessControl() {
         float grip;
         grip = 0.0f; // matching only: first reference here gives grip its original key (operand order at 0x6e9be7)
         float forwardSpeed = DotProductInline(*reinterpret_cast<const CVector*>(m_moveSpeed), m_matrix->up);
-        drive = handling->m_transmissionData.CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheat);
+        drive = handling->m_transmissionData.CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheatActive[28]);
         drive /= m_fVelocityFrequency;
         const float& kq22 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
         // matching only: redundant parentheses here and in the ground-normal sums below (operand order at 0x6e91e8, 0x6e9261)

@@ -38,6 +38,7 @@
 #include "Darkel.h"
 #include "RGBA.h"
 #include "StaticObjects.h"
+#include "PhoneBooth.h"
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "Wanted.h"
@@ -1375,7 +1376,6 @@ stop:
 float g_914864 = 0.0004f; // 0x914864
 // car recording playback: 16 slots (VehicleRecording.h); frames are 0x20 bytes with the time (ms) at +0
 extern unsigned gPrevTimeInMs_c0fd60;                        // 0xc0fd60 (the previous frame's), unsigned: fild + fadd fix-up at 0x45ec84
-extern unsigned gTimeInMs_45e;                               // 0xc0fd74
 void StopPlayback_45dd00(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
 void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
@@ -1395,10 +1395,10 @@ void UpdateCarRecordings() {
         if (gUseCarAI[i])
             continue;
         if (!gPlaybackPaused[i]) {
-            float dt = (float)(gTimeInMs_45e - gPrevTimeInMs_c0fd60);
+            float dt = (float)(gTimeMs - gPrevTimeInMs_c0fd60);
             if (500.0 < dt * gPlaybackSpeed[i] * 0.25)
                 printf("That's a really big step\n");
-            dt = (float)(gTimeInMs_45e - gPrevTimeInMs_c0fd60);
+            dt = (float)(gTimeMs - gPrevTimeInMs_c0fd60);
             gPlaybackRunningTime[i] = dt * gPlaybackSpeed[i] * 0.25 + gPlaybackRunningTime[i];
         }
         CVehicleStateEachFrame* base = gPlaybackBuffer[i];
@@ -1503,10 +1503,10 @@ float g_914aa8 = 0.0004f; // 0x914aa8
 float g_9f7034 = g_914aa8 * 10.0; // 0x9f7034
 
 // 0x4582c0
-CStatic_4582c0::CStatic_4582c0() {}
+CPhoneBooth::CPhoneBooth() {}
 // 0x8994d0 target: ??__Eg_9ef608@@YAXXZ
 // 0x89d2a0 target: ??__Fg_9ef608@@YAXXZ
-CStatic_4582c0 g_9ef608[50]; // 0x9ef608
+CPhoneBooth g_9ef608[50]; // 0x9ef608
 
 
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);            // 0x5b3220
@@ -1955,7 +1955,6 @@ void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, 
 void StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
 void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
-char IsLineOfSightClear(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool seeThrough, bool ignoreCamera);                                                                                                 // 0x583820
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
 bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
 bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0

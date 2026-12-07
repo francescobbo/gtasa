@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include "DataGlobals.h"
 #include "PedStats.h"
-#include "PlayerStatRecord.h"
+#include "PlayerInfo.h"
 #include "RdataConsts.h"
 #include <math.h>
 #include "PedIntelligence.h"
@@ -566,7 +566,6 @@ done:
 }
 
 extern unsigned char gPlayerIndex;                // 0xc100bc: current player index
-int g_c10210[1]; // 0xc10210 (0x190 bytes per player)
 void Func_6139a0();                                // 0x6139a0
 void IncrementStat_572cd0(unsigned short stat, float v);  // 0x572cd0
 void RegisterKillNotByPlayer(void* a, int b);                  // 0x43fa80
@@ -577,9 +576,8 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
         return;
     if (by) {
         if ((by->m_typeStatus & 7) == 3 && ((CPed*)by)->IsPlayer() && by != (CEntity*)victim) {
-            CPlayerStatRecord* p = (CPlayerStatRecord*)g_c10210 + gPlayerIndex;
-            p->field_0 += 10;
-            p->field_8 = (float)(p->field_8 + 5.0);
+            gPlayerInfos[gPlayerIndex].m_nHavocCaused += 10;
+            gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue = (float)(gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue + 5.0);
             CDarkel::RegisterKillByPlayer(victim, c, d, ((CPed*)by)->m_pedType);
             Func_6139a0();
             return;

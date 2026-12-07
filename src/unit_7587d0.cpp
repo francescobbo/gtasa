@@ -61,6 +61,8 @@
 #include "Pools.h"
 #include "StencilShadowObject.h"
 #include "rw_api.h"
+#include "World.h"
+#include "unit_7587d0.h"
 CVector gWindDir; // 0xd0d098
 tWindModifier gWindModifiers_d0d110[16]; // 0xd0d110
 float gSunGlare; // 0xd0d030
@@ -874,7 +876,6 @@ void Func_75bf50() {
 extern float gTimeStep;            // 0xc0fd50
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
 extern unsigned char gActiveCam;                                 // 0xbfc4a1 (index byte)
-extern float g_bfc74c[3 * 0x8e];                               // 0xbfc74c (stride 0x8e floats)
 CVector gCamFront_bfcdcc; // 0xbfcdcc (camera front: x, y read here)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
@@ -918,10 +919,10 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         this->m_fDoomHorizontalRotation = Func_854480() * 0.15000000596046448 + 0.0;
     } else {
         unsigned idx = gActiveCam;
-        float* fb = &g_bfc74c[idx * 0x8e];
+        CVector* fb = &gCamera.m_cams[idx].m_vecFront;
         float fpi = 3.1415927410125732;
         if (gCamera.m_cams[idx].m_nMode == 0x12) {
-            CVector v = {fb[0], fb[1], fb[2]};
+            CVector v = {fb->x, fb->y, fb->z};
             CVector tmp;
             CVector* pr = Multiply3x3_VM(&tmp, &v, this->m_matrix);
             v = *pr;
@@ -1198,7 +1199,7 @@ int gSandHourTo_94d208 = 19; // 0x94d208
 float gSandIn_94d20c = 0.05f; // 0x94d20c
 float gSandOut_94d210 = 0.5f; // 0x94d210
 unsigned gLastMinute_94d7f0 = 0xffffffff; // 0x94d7f0
-extern float gWindSpeeds_c0fc60[][3];              // 0xc0fc60 keep extern: 16 rows by the index mask 15 (TimeCycle.cpp:335), but row 15 is cut by gOldWeather_c0fd18 at 0xc0fd18 (184 bytes), so [16][3] would overlap it
+extern float gSunDirs[16][3]; // 0xc0fc58 (TimeCycle: sun direction per time-cycle index)
 unsigned g_d0d0f4; // 0xd0d0f4 (static guards)
 CVector gStaticA_d0d0e8; // 0xd0d0e8
 CVector gStaticB_d0d0dc; // 0xd0d0dc
@@ -1258,8 +1259,6 @@ void Func_75ce50() {
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, false);
 }
 float RandomFloat(float lo, float hi); // 0x41cc40
-bool ProcessVerticalLine(CVector* p, float zStop, CColPoint* colPoint, char** hit, bool b, bool v, bool pd,
-                         bool o, bool d, bool a9, int* a10); // 0x5807f0
 extern float g_bfc598;                                       // 0xbfc598
 float gWindScale_94d76c = 1.0f; // 0x94d76c
 CFxSystem* gFxRain_b125fc; // 0xb125fc
@@ -1320,7 +1319,7 @@ void Func_75d000() {
             pt.y = 0.0f + y;
             pt.z = top;
             CColPoint cp;
-            char* hit;
+            CEntity* hit;
             if (!ProcessVerticalLine(&pt, -40.0f, &cp, &hit, true, false, false, false, true, false, 0))
                 continue;
             float z = (float)(cp.point.z + 0.1);
@@ -1662,7 +1661,7 @@ void UpdateWeather_75df20() {
     if (IsSunnyish_75d(newT))
         gSunGlare += interp;
     if (0.0f < gSunGlare) {
-        float w = gWindSpeeds_c0fc60[gTimeCycleIndex][0];
+        float w = gSunDirs[gTimeCycleIndex][2]; // the sun's height
         float f = w * 7.0;
         if (1.0 < w * 7.0)
             f = 1.0f;
