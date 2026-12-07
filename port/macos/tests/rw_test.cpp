@@ -14,7 +14,6 @@
 #include "RpGeometry.h"
 #include "RwRaster.h"
 #include "RGBA.h"
-#include "VisibilityPluginData.h"
 #include "FxManager.h"
 #include "RwStream.h"
 #include "IKBone.h"
@@ -51,20 +50,8 @@ RpClump* SetVehicleAtomicRender(RpClump* clump);  // 0x5f18d0
 int IsMatFxAtomic(RpAtomic* atomic);              // 0x5f1910: on the vehicle pipeline
 RpLight* gAmbientLight;                          // 0xd13c40 (src/ defines it in a unit the test does not link)
 RpLight* gDirLight;                              // 0xd13c44
-// 0x5f49c0: the specular-map plugin's stream size. src/render/unit_5f1820.cpp declares it but has no body yet
-// (main's to add; delete this copy then). mov eax,[0x944000]; inc; neg; sbb; and 0x1d; dec: 0x1c, or -1
-// without the plugin.
-extern int gPlugin_944000;
-RwInt32 Func_5f49c0(const void*, RwInt32, RwInt32) { return gPlugin_944000 != -1 ? 0x1c : -1; }
-// 0x763c90: the pipeline-id plugin's stream size (src/RenderWare/D3DResourceSystem.cpp has no body yet either):
-// mov eax, 4; ret
-RwInt32 Func_763c90(const void*, RwInt32, RwInt32) { return 4; }
 int Func_763ca0();  // 0x763ca0: the pipeline-id plugin (src/RenderWare/D3DResourceSystem.cpp)
 int Func_7675a0();  // 0x7675a0: the visibility plugins (src/VisibilityPlugins.cpp)
-// 0x766a00: an atomic's visibility flags (src/VisibilityPlugins.cpp has no body yet either):
-// movzx eax, word [plugin 0x94d87c + atomic + 2]
-extern int gPlugin_94d87c;
-unsigned GetAtomicFlags(void* atomic) { return RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags; }
 int CFx::GetFxQuality() { return field_54; }  // src/unit_49f47b.cpp (183 more symbols to link); gFx is zero here
 extern int __cdecl RwV3dTransformPoints(...);     // as include/ControllerCameraDrafts.h declares them
 extern int __cdecl RwMatrixScale(...);
@@ -439,9 +426,6 @@ int main(int argc, char** argv) {
     CHECK(RpWorldPluginAttach() && RpSkinPluginAttach() && RpHAnimPluginAttach() && RpMatFXPluginAttach() && RpUVAnimPluginAttach());
     // RW_TEST_PIPELINE: rw (default: RW's all-in-one node with its default callbacks, rw_pipeline.cpp), vehicle
     // (the game's vehicle pipeline, src/render/unit_5f1820.cpp, with the game's plugins) or librw (librw's own).
-    // librw rounds each plugin slot to sizeof(void*), so a 4-byte slot holding one pointer works on 64-bit; the
-    // extra colours (0x253f2f9: pointers at +0 and +4) and the clump visibility data (a function pointer in an
-    // int) do not, and the wheels use neither.
     const char* pipeline = getenv("RW_TEST_PIPELINE") ? getenv("RW_TEST_PIPELINE") : "rw";
     bool game = !strcmp(pipeline, "vehicle");
     if (game) CHECK(Func_7675a0() && Func_763ca0() && Func_5f39c0() && Func_5f1880());  // the game's own plugins, after RW's
