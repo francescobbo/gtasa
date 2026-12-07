@@ -34,6 +34,14 @@ RwBool RpHAnimPluginAttach();
 RwBool RpMatFXPluginAttach();
 RwBool RpUVAnimPluginAttach();
 int Func_822b80(void* cam, HWND wnd, int vsync);  // 0x822b80 RwCameraShowRaster, as platform/unit_778f60.cpp declares it
+struct IDirect3DDevice9;
+IDirect3DDevice9* Func_82e5a0();                  // rw_internals.cpp: resets RW's device caches
+void* Func_83a000();                              // RxPipeline API as src/render/unit_5f1820.cpp declares it
+void* Func_83b1e0(void* pipe);
+void* Func_78cad0();
+void* Func_83b430(void* locked, int a, void* node, int b);
+void* Func_83a790(void* locked);
+void* Func_83b380(void* pipe, void* name, int a, int b);
 extern int __cdecl RwV3dTransformPoints(...);     // as include/ControllerCameraDrafts.h declares them
 extern int __cdecl RwMatrixScale(...);
 
@@ -118,6 +126,15 @@ static void ApiChecks(RpClump* clump) {
 // the game's globals the RW layer uses (rw_internals.cpp); without the game's units the test defines them
 IDirect3DDevice9* gDevice;  // src/Models/unit_4d3c7e.cpp (0xd23768); set by RwEngineStart (stays null on RW_NULL)
 float gAmbient_959d58[3];  // src/render/unit_5f1820.cpp (0x959d58): the ambient light colour RW's material setup reads
+float g_959d64_5f = 1.0f;  // its alpha (0x959d64)
+struct RwResEntry;
+// src/Models/unit_4d3c7e.cpp: RW's D3D9 pipeline (rw_pipeline.cpp) takes index buffers from the game's pool
+// (0x4d3d10) and frees an entry's buffers through the game's destroy notify (0x4d3d30)
+bool Func_4d3d10(int n, void** out) {
+    return gDevice && gDevice->CreateIndexBuffer(n * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED,
+                                                 (IDirect3DIndexBuffer9**)out, nullptr) == D3D_OK;
+}
+void Func_4d3d30(RwResEntry*) {}  // the test frees nothing before it exits
 
 #ifdef RW_GL3
 #include "../d3d/d3d9consts.h"
@@ -278,6 +295,11 @@ struct D3DTest {
         int gx = w / 2 - (int)(0.8f / (3 * 0.5f) * (w / 2)), gy = h / 2 - (int)(0.25f / 3 / (3 * 0.5f) * (w / 2));
         DWORD g = Pixel(copy, gx, gy);
         CHECK(!Near(g, 0xFF00FF00));
+        // the wheels on the row through the centre, left and right of the triangle: drawn, not background
+        int wheel = 0;
+        for (int x = 0; x < w; x++)
+            if ((x < w * 5 / 16 || x > w * 11 / 16) && !Near(Pixel(copy, x, h / 2), 0xFF283C5A)) wheel++;
+        CHECK(wheel > w / 5);
         copy->Release();
         bb->Release();
     }
@@ -331,6 +353,14 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
     cm.pos = {dist, (ymin + ymax) / 2, zc + dist * 0.25f};
     RwMatrixUpdate(&cm);
     RwFrameUpdateObjects(cf);
+    // the game's pipelines: RW's D3D9 all-in-one node with its default callbacks (rw_pipeline.cpp), as
+    // CreatePipeline_5f24d0 builds one; RW_TEST_LIBRW_PIPELINE=1 keeps librw's own
+    if (!getenv("RW_TEST_LIBRW_PIPELINE")) {
+        RxPipeline* pipe = (RxPipeline*)Func_83a000();
+        void** def = (void**)Func_78cad0();
+        CHECK(pipe && Func_83a790(Func_83b430(Func_83b1e0(pipe), 0, def, 0)) && Func_83b380(pipe, *def, 0, 0));
+        FORLIST(lnk, ((rw::Clump*)clump)->atomics) ((RpAtomic*)rw::Atomic::fromClump(lnk))->pipeline = pipe;
+    }
     D3DTest d3d;
     d3d.Init(gDevice, cm);
     d3d.lightDir = cm.at;
@@ -348,6 +378,7 @@ static void Render(RpClump* clump, HWND wnd, const char* shot) {
         if (!getenv("RW_TEST_NO_D3D")) {  // RW_TEST_NO_D3D=1: librw's drawing only
             d3d.Draw(gDevice, frame == 119);
             if (frame == 119) d3d.Check(gDevice, rc.right, rc.bottom);
+            Func_82e5a0();  // the test set the device's transforms itself: RW's caches start again
         }
         RwCameraEndUpdate(cam);
         if (frame == 119 && shot) {  // the back buffer before it is shown: RGB, bottom row first
