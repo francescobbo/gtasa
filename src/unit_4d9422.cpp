@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-#include <new>
+#include "PlacementNew.h"
 #include "Vector.h"
 #include "BaseModelInfo.h"
 #include "AnimBlock.h"
@@ -543,6 +543,17 @@ void Func_4e0b60(int a0) { GetAnimHierarchyFromSkinClump(a0); }
 int gNumAnimations; // 0xbc6124
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 
+// 0x4d95c0
+CAnimBlendHierarchy::CAnimBlendHierarchy() {
+    seqs = 0;
+    numSeqs = 0;
+    compressed = 0;
+    field_b = 0;
+    block = -1;
+    totalTime = 0.0f;
+    field_14 = 0;
+}
+
 // 0x4d95e0
 CAnimBlendSequence* CAnimBlendHierarchy::FindSequenceByName(const char* name) {
     unsigned key = HashKeyUpper(name);
@@ -662,6 +673,9 @@ void CAnimBlendHierarchy::Func_4dd950(char a0) { compressed = a0; }
 void CAnimBlendHierarchy::Func_4dd970(char a0) { field_b = a0; }
 // 0x4dd990
 void CAnimBlendHierarchy::Func_4dd990(void* a0) { field_14 = a0; }
+// 0x4d9e40
+CAnimBlendHierarchy::~CAnimBlendHierarchy() { RemoveAnimSequences(); }
+
 // 0x4d9e50
 void CAnimBlendHierarchy::Func_4d9e50() {
     RemoveAnimSequences();
@@ -1533,10 +1547,6 @@ void CAnimBlendHierarchy::CalcTotalTimeCompressed() {
 }
 // uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies
 CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
-template <>
-struct LinkListFreesScalar<CAnimBlendHierarchy*> {
-    enum { value = 1 };
-};
 // 0x4de200 target: ?InsertAfter@?$CLinkNode@PAVCAnimBlendHierarchy@@@@QAEXPAU1@@Z
 template void CLinkNode<CAnimBlendHierarchy*>::InsertAfter(CLinkNode<CAnimBlendHierarchy*>*);
 
@@ -3447,3 +3457,7 @@ int GetNumMainAssocs_4e0ae0(void* clump) {
     }
     return count;
 }
+
+// 0x899d60 target: ??__EgAnimations@@YAXXZ
+// 0x89d510 target: ??__FgAnimations@@YAXXZ
+CAnimBlendHierarchy gAnimations[2500]; // 0xbc6130

@@ -1,17 +1,10 @@
 #pragma once
-#include <new> // with it `new T[n]` calls operator new[] (??_U, 0x852ef2), as the original's Init does; without it MSVC calls ??2
+// No <new> here: `new T[n]` / `operator delete[]` compile to ??_U / ??_V in units that include it, to ??2 / ??3 in the
+// others (the animation cache's Shutdown 0x4de240 calls ??3): the unit chooses, as in the original.
 // CLinkList<T>: doubly linked list with sentinel nodes and a preallocated free list (name from gta-reversed;
 // the original has one copy of each member per instance and unit, at the addresses noted in the units).
 // Replaces the per-unit copies CLinkList_408, _414800, _5d3, _5dc9a0, _6009, _768140, CObj_d1421c_54ec, CAnimLinkList_4de.
 #include "LinkNode.h"
-void __cdecl operator delete[](void*); // as in Pool.h: ??_V (0x8533b5)
-
-// Shutdown frees the nodes with the array operator delete (0x414880); the animation cache's list
-// (0x4de240) uses the scalar one: specialise this to 1 for it.
-template <class T>
-struct LinkListFreesScalar {
-    enum { value = 0 };
-};
 
 template <class T>
 struct CLinkList {
@@ -47,10 +40,7 @@ struct CLinkList {
         freeHead.InsertAfter(n);
     }
     void Shutdown() {
-        if (LinkListFreesScalar<T>::value)
-            operator delete(nodes);
-        else
-            operator delete[](nodes);
+        operator delete[](nodes);
         nodes = 0;
     }
     // every used node back onto the free list

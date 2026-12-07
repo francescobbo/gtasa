@@ -12,6 +12,8 @@ struct CStoredCar;
 // The first 15 floats are saved as a block (CSaveGarage), so they stay adjacent in this order.
 class CGarage {
 public:
+    CGarage();                                                // 0x449fc0 (the static initializer's element constructor)
+    ~CGarage();                                               // 0x449ff0
     __declspec(noinline) bool IsPointInsideGarage(CVector pos, float margin); // 0x44b6a0 (every caller copies the CVector by value)
     bool RightModTypeForThisGarage(CVehicle* v);                           // 0x44a5f0
     float CalcDistToGarageRectangleSquared(float x, float y);  // 0x44ac70
@@ -66,7 +68,7 @@ public:
     CAEDoorAudioEntity m_GarageAudio; // +0x50 (0x88 bytes)
 };
 typedef char CGarage_size_check[sizeof(CGarage) == 0xd8 || sizeof(void*) != 4 ? 1 : -1];
-extern CGarage gGarages[50];         // 0x9e3ac0 keep extern: the class has a constructor, its initializer is not written yet
+extern CGarage gGarages[50];         // 0x9e3ac0
 extern CGarage* gGarageInside;       // 0xbfcc64 the garage the player is entirely inside (this frame)
 extern CGarage* gGarageNotOutside;   // 0xbfcc68 a garage the player's vehicle is not entirely outside of
 extern CGarage* gPrevGarageInside;   // 0x9e3a68 gGarageInside of the frame before

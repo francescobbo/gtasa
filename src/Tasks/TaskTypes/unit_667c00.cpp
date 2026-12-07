@@ -1,4 +1,5 @@
 #include <new>
+#include <float.h>
 #include "Common.h"
 #include "DataGlobals.h"
 #include "AudioEngine.h"
@@ -78,7 +79,6 @@ int Func_675600(void* ped);  // 0x675600
 // draft: the ped's vehicle scanner (16 entities) and its closest vehicle give the nearest
 // car the ped can use (0x6776b0); none gives a CTaskSimpleNone
 bool Func_6776b0(CVehicle* veh, CPed* ped);       // 0x6776b0 the ped can use this car (CarEnterExit.cpp)
-extern float g_8a3e6c;                        // 0x8a3e6c initial best distance squared
 
 // 0x667d60
 CTask* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(CPed* p) {
@@ -88,7 +88,7 @@ CTask* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(CPed* p) {
         return new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
     }
     CPedIntelligence* intel = ped->GetIntelligence();
-    float best = g_8a3e6c;
+    float best = FLT_MAX;
     CEntity* best_veh = 0;
     for (int i = 0; i < 0x10; i++) {
         CEntity* v = intel->m_vehicleScanner.m_apEntities[i];

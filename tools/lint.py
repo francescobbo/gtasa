@@ -535,6 +535,8 @@ def check_class_in_header(path, lines):
 
 GLOBAL_DECL = re.compile(r"^\s*(?:extern\s+)?(?:static\s+)?([\w:<>,\s\*&]+?)\s*\b(\w+)\s*((?:\[[^\]]*\])*)\s*(?:=[^;]*)?;"
                          r"\s*//\s*0x([0-9a-f]{6,8})\b")
+# `T name[n] = { // 0xADDR`: a definition whose initializer spans lines (the `;` comes later)
+GLOBAL_DEF_OPEN = re.compile(r"^(?:static\s+)?([\w:<>,\s\*&]+?)\s*\b(\w+)\s*((?:\[[^\]]*\])*)\s*=\s*\{\s*//\s*0x([0-9a-f]{6,8})\b")
 
 
 def check_one_global_type(files):
@@ -544,7 +546,7 @@ def check_one_global_type(files):
         for i, l in enumerate(open(os.path.join(ROOT, f), errors="replace").read().split("\n")):
             if "0x" not in l or "(" in l.split("//")[0]:
                 continue
-            m = GLOBAL_DECL.match(l)
+            m = GLOBAL_DECL.match(l) or GLOBAL_DEF_OPEN.match(l)
             if not m or not m.group(1).strip() or m.group(1).split()[0] in ("return", "typedef", "goto", "case", "using", "delete"):
                 continue
             typ = re.sub(r"\s+", " ", m.group(1)).replace(" *", "*").replace("* ", "*").strip()
@@ -552,6 +554,7 @@ def check_one_global_type(files):
                 continue
             typ = re.sub(r"\bunsigned(?! (?:int|char|short|long|__int64))", "unsigned int", typ + " ").strip()
             typ = re.sub(r"\bunsigned int\*", "unsigned int*", typ.replace("unsigned int *", "unsigned int*"))
+            typ = re.sub(r"\s*\b\w+::$", "", typ)  # `CPedList CFormation::m_Peds`: a static member's definition
             typ = re.sub(r"^(?:struct|class) ", "", typ) + ("[]" * m.group(3).count("["))
             by_addr.setdefault(m.group(4).lstrip("0"), []).append((typ, f, i + 1, m.group(2)))
     out = []
@@ -581,10 +584,10 @@ def _global_decls(files):
         for i, l in enumerate(open(os.path.join(ROOT, f), errors="replace").read().split("\n")):
             if "0x" not in l or "(" in l.split("//")[0].split("=")[0]:
                 continue
-            m = GLOBAL_DECL.match(l)
+            m = GLOBAL_DECL.match(l) or GLOBAL_DEF_OPEN.match(l)
             if not m or not m.group(1).strip() or m.group(1).split()[0] in ("return", "typedef", "goto", "case", "using", "delete"):
                 continue
-            ext = bool(re.match(r"\s*extern\b", l))
+            ext = bool(re.match(r"\s*extern\b", l)) and "=" not in l.split("//")[0]  # `extern const T x = {...};` defines x
             if not ext and l[:1] in (" ", "\t"):  # an indented non-extern line is a local or a field, not a definition
                 continue
             by_addr.setdefault(m.group(4).lstrip("0"), []).append((f, i + 1, m.group(2), ext))

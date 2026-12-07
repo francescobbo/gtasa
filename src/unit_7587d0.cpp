@@ -86,7 +86,7 @@ int g_d0d008; // 0xd0d008
 int g_94d56c = 800; // 0x94d56c
 extern short g_d0d068;         // 0xd0d068
 
-extern CWaterCannon gScriptSounds_d0c498[3]; // 0xd0c498 keep extern: the class has a constructor, its initializer is not written yet
+extern CWaterCannon gScriptSounds_d0c498[3]; // 0xd0c498
 int gSoundIdx_d0c470[9]; // 0xd0c470
 void Rw_82e580(int a);                      // 0x82e580 (RenderWare)
 CStencilShadowObject* gFreeRecs_d0bba0; // 0xd0bba0
@@ -1203,7 +1203,7 @@ extern float gWindSpeeds_c0fc60[][3];              // 0xc0fc60 keep extern: 16 r
 unsigned g_d0d0f4; // 0xd0d0f4 (static guards)
 CVector gStaticA_d0d0e8; // 0xd0d0e8
 CVector gStaticB_d0d0dc; // 0xd0d0dc
-extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8 keep extern: class has a constructor (0x511160) and a vtable
+extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
 void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
 signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region
 void Func_75ce50();                                   // 0x75ce50
@@ -2324,6 +2324,9 @@ float g_d0c494 = g_94d508 * 10.0; // 0xd0c494
 float g_94d6bc = 0.0004f; // 0x94d6bc
 // 0x89cec0 target: ??__Eg_d0d094@@YAXXZ
 float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
+// 0x89cee0 target: ??__EgWeatherAudio_94d6c8@@YAXXZ
+// 0x89e0d0 target: ??__FgWeatherAudio_94d6c8@@YAXXZ
+CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
 
 // 0x7586c0
 CStencilShadowObject::CStencilShadowObject() {}
@@ -2370,11 +2373,16 @@ void ReleaseRec_75a5c0(int id) {
 // 0x75aea0
 CAEWaterCannonAudioEntity::~CAEWaterCannonAudioEntity() { Func_50e5c0(); }
 
+// 0x75af00
+CWaterCannon::CWaterCannon() {}
+
 // the water cannon audio entity embedded at +0x32c of a 0x3cc script sound record
 // 0x75af20
-void __fastcall Func_75af20(CWaterCannon* r) {
-    r->m_audio.~CAEWaterCannonAudioEntity();
-}
+CWaterCannon::~CWaterCannon() {}
+
+// 0x89ce90 target: ??__EgScriptSounds_d0c498@@YAXXZ
+// 0x89e0b0 target: ??__FgScriptSounds_d0c498@@YAXXZ
+CWaterCannon gScriptSounds_d0c498[3]; // 0xd0c498
 
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // 0x75cdc0

@@ -22,6 +22,16 @@
 #include "ControllerCameraDrafts.h"
 #include "ColModel.h"
 
+// Flee-task times and distances: .rdata ints in this unit's constant block (0x8ba778-0x8ba7bc, right before its
+// first vtable 0x8ba7c4). Other units load them from memory (default arguments of the flee tasks), so they are
+// defined here once and the callers keep `extern const int`. Values read from the exe.
+extern const int g_8ba790 = 1000000; // 0x8ba790
+extern const int g_8ba794 = 1000;    // 0x8ba794
+extern const int g_8ba7a4 = 1000000; // 0x8ba7a4
+extern const int g_8ba7a8 = 1000;    // 0x8ba7a8
+extern const int g_8ba7b4_4ca = 4000; // 0x8ba7b4
+extern const int g_8ba7b8_4ca = 4000; // 0x8ba7b8
+
 // Position of an entity: matrix translation at +0x30 when +0x14 is set, else the inline vector at +4.
 static float* PosOf_685cb0_682(CEntity* e) {
     CMatrix* m = e->m_matrix;

@@ -71,6 +71,15 @@ char g_c100b9; // 0xc100b9
 // 0x57c310
 CEntity* Func_57c310(int a0) { return g_c50f88[a0]; }
 
+// 0x57c2e0 target: ??1CPtrListDouble@@QAE@XZ
+// 0x57c370 target: ??0CPtrListDouble@@QAE@XZ
+
+// 0x57c380
+CRepeatSector::CRepeatSector() {}
+
+// 0x57c3a0
+CRepeatSector::~CRepeatSector() {}
+
 // 0x57c3b0
 void Func_57c3b0() {
     g_c100ac = 0.0f;
@@ -1862,9 +1871,7 @@ float g_9408b0 = 0.0004f; // 0x9408b0
 float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
 
 // 0x57d240
-CSector::CSector() {
-    dummies.first = 0; // buildings: the CPtrList constructor (0x440de0)
-}
+CSector::CSector() {} // the members' constructors, inlined
 // 0x89ae90 target: ??__EgSectors@@YAXXZ
 // 0x89d790 target: ??__FgSectors@@YAXXZ
 CSector gSectors[14400]; // 0xc103f0
@@ -1873,6 +1880,9 @@ CSector gSectors[14400]; // 0xc103f0
 // 0x89aef0 target: ??__EgLodLists@@YAXXZ
 // 0x89d730 target: ??__FgLodLists@@YAXXZ
 CPtrList gLodLists[900]; // 0xc2d1f0
+// 0x89aec0 target: ??__EgRepeatSectors@@YAXXZ
+// 0x89d7b0 target: ??__FgRepeatSectors@@YAXXZ
+CRepeatSector gRepeatSectors[256]; // 0xc2c5f0
 // names from gta-reversed's CWorld::ms_listMovingEntityPtrs and ms_listObjectsWithControlCode
 // 0x89af20 target: ??__EgListMovingEntityPtrs@@YAXXZ
 // 0x89d750 target: ??__FgListMovingEntityPtrs@@YAXXZ

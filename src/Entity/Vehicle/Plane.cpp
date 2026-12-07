@@ -33,7 +33,7 @@ extern int gPlaneState;    // 0xcb9188
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // Callees of the 0x6fdb00 family (signatures guessed; see each draft).
-double __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2);                       // 0x70c760 (static; the caller's ecx is unused)
+float __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2);                       // 0x70c760 (static; the caller's ecx is unused)
 extern CFxSystem* gFxSmoke;                                                                 // 0xb12600
 class CBaseModelInfo;
 void UpdateWheelMatrix(int, int);           // 0x6d84f0

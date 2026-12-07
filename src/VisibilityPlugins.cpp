@@ -29,6 +29,7 @@
 #include "VisibilityPluginData.h"
 #include "CallbackList.h"
 #include "rw_api.h"
+#include <new> // the CLinkList Init / Shutdown here call operator new[] / delete[] (??_U 0x852ef2, ??_V 0x8533b5)
 CLinkList<AlphaObjectInfo> gAlphaList; // 0xd14068
 CLinkList<AlphaObjectInfo> gAlphaBoatAtomicList; // 0xd140c0
 CLinkList<AlphaObjectInfo> gAlphaEntityList; // 0xd14118

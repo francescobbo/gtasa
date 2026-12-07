@@ -48,7 +48,21 @@ CRasterFormatEntry gFormatEntries[0x80]; // 0xbc5ef0
 // ordinary arguments.
 
 extern int gRasterExtOffset;                  // 0xbc60f0
-extern CFormatInfo gFormatTable[16];          // 0x8a6218: by raster format index. keep extern: 11 entries (0x8a6218-0x8a6270); index 11..15 reads the anim vtables from 0x8a6270 on, a definition would take their bytes
+// Raster format table, indexed by (rasterFlags >> 8) & 0xf: D3D format, bit depth, alpha. Entries 0..10 only; the
+// original's index range ends there (the bytes from 0x8a6270 on belong to the anim vtables).
+extern const CFormatInfo gFormatTable[11] = { // 0x8a6218 (.rdata: const)
+    {D3DFMT_UNKNOWN, 0, 0, {0, 0}},
+    {D3DFMT_A1R5G5B5, 16, 1, {0, 0}},
+    {D3DFMT_R5G6B5, 16, 0, {0, 0}},
+    {D3DFMT_A4R4G4B4, 16, 1, {0, 0}},
+    {D3DFMT_L8, 8, 0, {0, 0}},
+    {D3DFMT_A8R8G8B8, 32, 1, {0, 0}},
+    {D3DFMT_X8R8G8B8, 32, 0, {0, 0}},
+    {D3DFMT_D16, 16, 0, {0, 0}},
+    {D3DFMT_D24X8, 32, 0, {0, 0}},
+    {D3DFMT_D32, 32, 0, {0, 0}},
+    {D3DFMT_X1R5G5B5, 16, 0, {0, 0}},
+};
 IDirect3D9* gD3D; // 0xd23760
 UINT gAdapter; // 0xd23764
 D3DDEVTYPE gDeviceType = (D3DDEVTYPE)1;       // 0x959d68 (value 1 in the exe, D3DDEVTYPE_HAL)
@@ -1035,7 +1049,7 @@ int SelectRasterFormat(CRaster* r, unsigned flags) {
                         return 0;
                     r->depth = 8;
                 } else {
-                    CFormatInfo* fi = &gFormatTable[(fmt >> 8) & 0xf];
+                    const CFormatInfo* fi = &gFormatTable[(fmt >> 8) & 0xf];
                     if ((unsigned)(fi->fmt - 0x46) <= 0xa) {
                         if (!CheckDepthTextureFormat(fi->fmt))
                             return 0;
@@ -1059,7 +1073,7 @@ int SelectRasterFormat(CRaster* r, unsigned flags) {
                     r->depth = 16;
                 }
             } else {
-                CFormatInfo* fi = &gFormatTable[(fmt >> 8) & 0xf];
+                const CFormatInfo* fi = &gFormatTable[(fmt >> 8) & 0xf];
                 int depth = fi->depth;
                 if (!CheckRenderTargetFormat(fi->fmt))
                     return 0;

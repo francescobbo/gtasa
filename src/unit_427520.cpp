@@ -56,7 +56,6 @@
 extern int gCarCounts[9]; // 0x9e0bd4
 extern char gCheatActive[0x5c]; // 0x9e0c58
 int gLastCopCar_9e0bf8; // 0x9e0bf8
-extern double g_8a2270; // 0x8a2270 kept as a named constant: a literal changes the code here
 int g_c98fd4; // 0xc98fd4
 extern int g_c98fdc; // 0xc98fdc
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
@@ -68,7 +67,7 @@ float Func_429a70_41e(CVehicle* v) {
     CVector* velocity = &v->m_vecMoveSpeed;
     float speed = (float)sqrt(velocity->MagnitudeSqrInline());
     float angle = speed > 0.7f ? 0.2f : (float)((double)0.9f - speed);
-    return angle > g_8a2270 ? 0.7f : angle;
+    return 0.7f < angle ? 0.7f : angle;
 }
 
 CPathNode* gPathNodes[64]; // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area

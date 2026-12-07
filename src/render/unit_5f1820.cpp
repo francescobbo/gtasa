@@ -15,7 +15,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "Pool.h"
-#include <new>
 #include <stdlib.h>
 #include "CustomCarEnvMapPipeline.h"
 #include "PipeObjectKind.h"
@@ -1095,12 +1094,7 @@ template void ObjectPool<CustomSpecMapPipeMaterialData>::SetIdAt(int i, unsigned
 
 // These six pools free their arrays with the scalar operator delete (0x8534bd) where the generic
 // ObjectPool::Flush (Pool.h) calls the array one (0x8533b5): same body, other callee.
-#define FLUSH_SCALAR_DELETE(T)  \
-    template <>                 \
-    struct PoolFreesScalar<T> { \
-        enum { value = 1 };     \
-    };                          \
-    template void ObjectPool<T>::Flush();
+#define FLUSH_SCALAR_DELETE(T) template void ObjectPool<T>::Flush();
 
 // Pool constructors (all slots free; the name is unused).
 // 0x5f4b80 target: ?Flush@?$ObjectPool@UPoolSlot_5f4b80@@@@QAEXXZ
@@ -3213,24 +3207,12 @@ void Func_5f3730(RpMaterial* mat, float a, float b) {
 }
 
 // 0x5f4fc0 target: ?ScalarDeleting@?$ObjectPool@VCustomEnvMapPipeMaterialData@@@@QAEPAU1@D@Z
-template <>
-struct PoolFreesScalar<CustomEnvMapPipeMaterialData> {
-    enum { value = 1 };
-};
 template ObjectPool<CustomEnvMapPipeMaterialData>* ObjectPool<CustomEnvMapPipeMaterialData>::ScalarDeleting(char flags);
 
 // 0x5f5020 target: ?ScalarDeleting@?$ObjectPool@UCustomEnvMapPipeAtomicData@@@@QAEPAU1@D@Z
-template <>
-struct PoolFreesScalar<CustomEnvMapPipeAtomicData> {
-    enum { value = 1 };
-};
 template ObjectPool<CustomEnvMapPipeAtomicData>* ObjectPool<CustomEnvMapPipeAtomicData>::ScalarDeleting(char flags);
 
 // 0x5f5080 target: ?ScalarDeleting@?$ObjectPool@UCustomSpecMapPipeMaterialData@@@@QAEPAU1@D@Z
-template <>
-struct PoolFreesScalar<CustomSpecMapPipeMaterialData> {
-    enum { value = 1 };
-};
 template ObjectPool<CustomSpecMapPipeMaterialData>* ObjectPool<CustomSpecMapPipeMaterialData>::ScalarDeleting(char flags);
 
 // 0x5f49d0 target: ?IsFreeAt@?$ObjectPool@UPoolSlot_5f49d0@@@@QAE_NH@Z

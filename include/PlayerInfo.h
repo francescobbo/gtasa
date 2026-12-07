@@ -29,6 +29,7 @@ public:
     CPlayerInfo* Func_462910(const CPlayerInfo* src); // 0x462910 member-wise copy of src (a CPlayerInfo) into this, written as a word copy (src.m_PlayerData: 0x460b10)
     void Func_5626e0(int player);            // 0x5626e0 (from unit_560fe0.cpp, World.cpp 0x57da00)
     CPlayerInfo();                           // 0x5648d0 (from unit_560fe0.cpp)
+    ~CPlayerInfo();                          // 0x45f670 the member's destructor (0x5647f0) at +4 (unit_45f3e0.cpp)
     void WorkOutEnergyFromHunger();                      // 0x561310 (gta-reversed, by behaviour)
     void DestroyTexture();                   // 0x561830
     void StreamParachuteWeapon(int a);                 // 0x5618d0 (gta-reversed, by behaviour)

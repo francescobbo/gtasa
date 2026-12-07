@@ -858,12 +858,11 @@ void Func_73b180(char* col, char* row) {
     *row = 9 - (char)(int)((3000.0 + y) / 600.0);
 }
 
-extern char g_8a1d6c[4]; // 0x8a1d6c ""
 // the grid square's name: "" inside the 10x10 grid (sic: not the loaded name), else 0
 // 0x73b220
 char* Func_73b220(unsigned char col, unsigned char row) {
     if (col < 10 && row < 10)
-        return g_8a1d6c;
+        return "";
     return 0;
 }
 

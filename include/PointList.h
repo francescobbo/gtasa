@@ -5,6 +5,8 @@
 
 class CPointList {
 public:
+    CPointList() { Func_6c7e40(); } // inline: 0x6c9260 inlines the clear into its local, 0x638f60 calls 0x6c7e40
+    ~CPointList() {}                 // the global's atexit dtor 0x89de20 is empty
     void Func_6c7e40();          // 0x6c7e40 clears: count = 0, all taken flags off (name from gta-reversed: Empty)
     void Func_6c7e70(CVector p); // 0x6c7e70 appends p if there is room (name from gta-reversed: AddPoint)
     int count;                   // +0x0

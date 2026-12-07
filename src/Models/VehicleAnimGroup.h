@@ -4,6 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CVehicleAnimGroup {
 public:
+    ~CVehicleAnimGroup() {}                         // 0x5d7260: inline and empty (no call, no EH frame for locals, 0x5daeb0); 0x5d7260 is the copy the array's atexit destructor (0x89deb0) passes to the vector destructor iterator
     CVehicleAnimGroup();                            // 0x5daa30 (the offsets of the two groups, flags and timings cleared)
     CVehicleAnimGroup& operator=(const CVehicleAnimGroup& o); // 0x5dab00
     void CopyAnimGroup(const CVehicleAnimGroup* src); // 0x5d7270 (name from gta-reversed CopyAnimGroup, by behaviour: it copies everything the data file sets, not the door offsets)
@@ -25,4 +26,4 @@ public:
     float* Func_66a4b0(int a0, float* p1, float* p2); // 0x66a4b0 (*p1 = field_20[a0], *p2 = field_30[a0])
 };
 typedef char CVehicleAnimGroup_size_check[sizeof(CVehicleAnimGroup) == 0x94 || sizeof(void*) != 4 ? 1 : -1]; // imul 0x94 at 0xcb9468
-extern CVehicleAnimGroup gVehicleAnimGroups[30];                                                             // 0xcb9468 30 entries: the gap to g_cba5c0 (0xcba5c0) is 30 * 0x94 (index: handling +0xde) keep extern: the class has a constructor, its initializer is not written yet
+extern CVehicleAnimGroup gVehicleAnimGroups[30];                                                             // 0xcb9468 30 entries: the gap to g_cba5c0 (0xcba5c0) is 30 * 0x94 (index: handling +0xde)

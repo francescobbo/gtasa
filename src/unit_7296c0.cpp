@@ -80,14 +80,15 @@ void Func_729710(int i) {
     GetPedAttractorManager()->Func_607cf0((C2dEffectAttractor*)gScriptAttractors[i]);
 }
 
+// 0x7296c0
+CScriptedEffectPair::~CScriptedEffectPair() {}
+
+// 0x7296f0 target: ??1CScriptedEffectPairs@@QAE@XZ
+
 // 0x729740
-CScriptedEffectPairs::CScriptedEffectPairs() {
-    for (int i = 0; i < 4; i++) {
-        // sic: Pairs[i].Effects[1].PartnerTask is not set here (the original leaves that int alone)
-        Pairs[i].Effects[0].Effect = Pairs[i].Effects[0].WaitingTask = Pairs[i].Effects[0].PartnerTask = Pairs[i].Effects[0].PartnerUseMode = -1;
-        Pairs[i].Effects[1].Effect = Pairs[i].Effects[1].WaitingTask = Pairs[i].Effects[1].PartnerUseMode = -1;
-        Pairs[i].UsePartnerImmediately = 0;
-    }
+void CScriptedEffectPairs::Func_729740() {
+    for (int i = 0; i < 4; i++)
+        Pairs[i].CScriptedEffectPair::CScriptedEffectPair();
     NumPairs = 0;
 }
 
@@ -331,7 +332,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
 
 char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 int gScrIds[0x40]; // 0xcc5f10
-extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8 keep extern: the class has a constructor, its initializer is not written yet
+extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
 // script-owned effects and decision tables reset
 // 0x729d60
 void* ColPluginConstructCB_729d60(void* obj, int, int) { return obj; }
@@ -367,7 +368,25 @@ void InitScriptEffects() {
 int Func_4ce2e0(RpGeometry* geo);             // 0x4ce2e0 number of entries of the 2dfx plugin
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
 extern int gScrIds[0x40];              // 0xcc5f10
-extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
+// 0x729f60
+CScriptedEffectPair::CScriptedEffectPair() {
+    Effects[0].Effect = -1;
+    Effects[0].WaitingTask = -1;
+    Effects[0].PartnerUseMode = -1;
+    Effects[1].Effect = -1;
+    Effects[0].PartnerTask = -1;
+    Effects[1].WaitingTask = -1;
+    Effects[1].PartnerUseMode = -1; // sic: Effects[1].PartnerTask stays as it is
+    UsePartnerImmediately = 0;
+}
+
+// 0x729f80
+CScriptedEffectPairs::CScriptedEffectPairs() { Func_729740(); }
+
+// 0x89ca00 target: ??__EgScrRecB_cc79d8@@YAXXZ
+// 0x89df60 target: ??__FgScrRecB_cc79d8@@YAXXZ
+CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
+
 // a free script effect slot (-1 when none): records reset, radius stored
 // 0x729fb0
 int Func_729fb0(float radius) {
@@ -381,7 +400,7 @@ int Func_729fb0(float radius) {
             gScrIds[i] = -1;
             g_cc6090[i] = 1;
             gScriptedUserLists[i].m_bUseList = 0;
-            new (&gScrRecB_cc79d8[i]) CScriptedEffectPairs;
+            gScrRecB_cc79d8[i].Func_729740();
             gScrFlags_cc5ed0[i] = 0;
             gScrPos[i] = radius;
             return i;

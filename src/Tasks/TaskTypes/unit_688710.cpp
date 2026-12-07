@@ -39,7 +39,7 @@ unsigned short gModelId = 65535; // 0x93ffb4
 // 0x4db9e0 DefaultAnimCB_4db9e0 (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature                                                           // 0x4db9e0, an empty function used as a callback
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
-extern const int g_8b764c; // 0x8b764c 30 keep extern: a definition here (= 30) folds the value into the branches and lowers the drafts' scores
+extern const int g_8b764c; // 0x8b764c defined in unit_61bb76.cpp
 
 // 0x688710
 CTaskGangHasslePed::CTaskGangHasslePed(CPed* target, int mode, int minTime, int maxTime)

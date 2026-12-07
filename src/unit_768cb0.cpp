@@ -420,7 +420,7 @@ void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, floa
                                unsigned life, float scale); // 0x746680
 void IncrementStat_572cd0(unsigned short stat, float v);       // 0x572cd0
 int CGameLogic_IsCoopGameGoingOn();                         // 0x444000 gta-reversed CGameLogic::IsCoopGameGoingOn
-extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908 keep extern: class has a vtable (0x8ad82c, CAEExplosionAudioEntity)
+extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
 
 // the explosion's fx: at pos, or relative to the victim's frame (none when the victim has no rw object)
 static CFxSystem* ExplosionFx_76a(const char* name, CEntity* victim, float x, float y, float z) {
@@ -2016,6 +2016,9 @@ float g_d14250 = g_94d8e8 * 10.0; // 0xd14250
 float g_94d8fc = 0.0004f; // 0x94d8fc
 // 0x89cf70 target: ??__Eg_d143d0@@YAXXZ
 float g_d143d0 = g_94d8fc * 10.0; // 0xd143d0
+// 0x89cf90 target: ??__EgExplosionAudio_76a@@YAXXZ
+// 0x89e0f0 target: ??__FgExplosionAudio_76a@@YAXXZ
+CAEExplosionAudioEntity gExplosionAudio_76a; // 0x94d908
 float g_94d99c = 0.0004f; // 0x94d99c
 // 0x89cfa0 target: ??__Eg_d14c18@@YAXXZ
 float g_d14c18 = g_94d99c * 10.0; // 0xd14c18

@@ -92,8 +92,9 @@ CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(int moveState, CVector* target, float
 // 0x6913f0
 int CTaskSimpleGoToPoint::GetTaskType() { return 900; }
 
-// a second out-of-line copy of the CTaskSimpleGoTo dtor
-// 0x691400 target: ??1CTaskSimpleGoTo@@UAE@XZ
+// CTaskSimpleGoToPoint's dtor (CTaskSimpleGoTo's body inlined; the local in 0x616820 calls it)
+// 0x691400
+CTaskSimpleGoToPoint::~CTaskSimpleGoToPoint() {}
 
 // 0x691410
 bool CTaskSimpleGoToPoint::MakeAbortable(CPed* a, int b, CEvent* c) {

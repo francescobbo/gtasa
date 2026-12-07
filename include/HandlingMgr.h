@@ -1,10 +1,12 @@
 #pragma once
 #include "HandlingData.h"
+#include <string.h>
 // CHandlingMgr: shared class of the units' copies CHandlingMgr_5d1, CHandlingMgr_6df, CHandlingMgr_6f8, CHandlingMgr_6f8470 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CHandlingMgr {
 public:
+    CHandlingMgr() { memset(this, 0, sizeof(*this)); } // inlined into the static initializer 0x89c730: the records' CTransmission constructors first, then this
     bool HasFrontWheelDrive(unsigned char id);                                // 0x6cde50 drive type != 'R' (name: gta-reversed cHandlingDataMgr, same test)
     bool HasRearWheelDrive(unsigned char id);                                 // 0x6cde70 drive type != 'F' (name: gta-reversed cHandlingDataMgr, same test)
     short GetHandlingId(const char* name);                                    // 0x6f8500  (from unit_5cddb0.cpp)
@@ -28,4 +30,4 @@ public:
     tBoatHandlingData m_aBoatHandling[12];                                    // +0xc354 0x3c each ('%' lines)
 };
 typedef char CHandlingMgr_size_check[sizeof(CHandlingMgr) == 0xc624 || sizeof(void*) != 4 ? 1 : -1];
-extern CHandlingMgr gHandlingMgr; // 0xcaca10 keep extern: the class has a constructor, its initializer is not written yet
+extern CHandlingMgr gHandlingMgr; // 0xcaca10

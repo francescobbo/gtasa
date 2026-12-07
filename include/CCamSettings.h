@@ -3,6 +3,8 @@
 // CCamera::Func_51aaf0 (0x51aaf0) and scaled by CCamera::Func_51a9c0 (0x51a9c0), both called through a
 // CCamera pointer to 0xbfd238. Field offsets and types from those two functions' stores; names not proved.
 struct CCamSettings {
+    CCamSettings();   // 0x524420 (the static initializer's element constructor: the defaults, CCamera::Func_51aaf0 through a CCamera pointer)
+    ~CCamSettings();  // 0x51a9b0 (empty)
     float field_0;          // +0x0 float by use in 0x527df0 (draft)
     float field_4;          // +0x4 float by use in 0x527df0 (draft)
     float field_8;          // +0x8 float by use in 0x527df0 (draft)

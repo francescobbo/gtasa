@@ -13,7 +13,7 @@ int FileClose(FILE* f);                             // 0x548970
 
 // 0x4b2620
 bool CFxSystem::IsVisible() {
-    CFxSphere s;
+    CFxSphere s(true);
     if (GetBoundingSphereWld(&s) && !gFxManager.GetFrustumInfo()->IsCollision(&s))
         return false;
     return true;

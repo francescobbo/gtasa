@@ -47,4 +47,4 @@ struct WaterCreatureManager_c {
     CList usedList;        // +0x1a0c (m_waterCreatureList)
     int count;                    // +0x1a18 (m_lastUpdateTime)
 };
-extern WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8 keep extern: the class has a constructor, its initializer is not written yet
+extern WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8

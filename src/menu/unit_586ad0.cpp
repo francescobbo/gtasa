@@ -6151,7 +6151,9 @@ void Func_552d70();     // 0x552d70
 
 // the menu manager's ctor
 // 0x588010
-CMenuMgr::CMenuMgr() {
+// __forceinline: the original's initializer of gMenu (0x89af80) has this body inlined; the compiler does not inline it by itself.
+// The out-of-line copy still matches; the initializer is 88.8% (store order differs).
+__forceinline CMenuMgr::CMenuMgr() {
     this->m_nPlayerNumber = 0;
     this->field_1ada = 0;
     this->field_1b06 = 0;
@@ -6252,6 +6254,10 @@ void CMenuMgr::ShowMessage(const char* key, char black, char inFrame) {
 CMenuMgr::~CMenuMgr() {
     Func_5882f0();
 }
+
+// 0x89af80 target: ??__EgMenu@@YAXXZ
+// 0x89d7d0 target: ??__FgMenu@@YAXXZ
+CMenuMgr gMenu; // 0xc33938
 
 extern int g_ca3dbc; // 0xca3dbc (0: no CD)
 // no game disc: the "NO_PCCD" message for a frame; a click sets +0x58 and posts event 0x1e

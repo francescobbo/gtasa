@@ -5,6 +5,7 @@
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "ColModel.h"
+#include "ColData.h"
 #include "Task.h"
 #include "PedIntelligence.h"
 #include "PedGroup.h"
@@ -50,6 +51,9 @@ float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
 // 0x89bf40 target: ??__EgColModel_ca505c@@YAXXZ
 // 0x89dd40 target: ??__FgColModel_ca505c@@YAXXZ
 CColModel gColModel_ca505c; // 0xca505c
+// the collision data the model above points to (+0x2c, set by the fight code at 0x63cf50)
+// 0x89bf60 target: ??__EgColData_ca508c@@YAXXZ
+CColData gColData_ca508c; // 0xca508c
 
 // ---- bulk pass: the rest of the unit, in address order ----
 
@@ -65,6 +69,7 @@ bool Func_6755e0(void* veh);                                                    
 void Func_687090(CPed* ped, CPed* target);                                                               // 0x687090
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 extern const int gStandStillTime = 20000; // 0x8b89c4 the armed kill's stand-still time (.rdata)
+extern const int g_8b89c8_lb8 = 20000;    // 0x8b89c8 next .rdata int after gStandStillTime (the sit-down time of unit_49ccaf.cpp)
 int g_94674c = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;

@@ -6,9 +6,26 @@ class CCam;
 
 // The idle camera, the global object at 0x93f2d0 (TheCamera.m_IdleCam). Name and field names from gta-reversed
 // CIdleCam (size 0x9c); offsets match every access in unit_5154c2.cpp.
+// The original's CVector(x, y, z) constructor, inline (CVector stays an aggregate here): each call builds its own
+// temporary, which the member assignment copies (CIdleCam's ctor below).
+inline CVector IdleCamVector(float x, float y, float z) {
+    CVector v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+
 class CIdleCam {
 public:
-    CIdleCam();                        // 0x5247c0 (gta-reversed CIdleCam::CIdleCam: Init)
+    // Inline: the static initializer of gObj_93f2d0 (0x89a900) zeroes these two vectors through one reused
+    // temporary and calls nothing; the empty dtor is its atexit 0x89d630.
+    CIdleCam() {
+        m_PositionToSlerpFrom = IdleCamVector(0.0f, 0.0f, 0.0f);
+        m_LastIdlePos = IdleCamVector(0.0f, 0.0f, 0.0f);
+    }
+    ~CIdleCam() {}
+    CIdleCam* Func_5247c0();           // 0x5247c0 Init(), returns this: ctor-shaped but not the ctor the global uses, unreferenced
     __declspec(noinline) void Init();  // 0x51b090 the defaults, then Reset(false) (name from gta-reversed)
     void ProcessTarget();              // 0x524900 keeps or picks the target: the interesting event's entity, else the player (name from gta-reversed)
     void Func_516700(bool a);        // 0x516700 Reset(resetControls)

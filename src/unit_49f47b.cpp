@@ -1,4 +1,5 @@
 #include "PathNode.h"
+#include <float.h>
 #include "Common.h"
 #include "ColPoint.h"
 #include "Maths.h"
@@ -555,7 +556,7 @@ char g_b0eac1_4a2; // 0xb0eac1
 int gShopItemIds_b0f5d8[0x230]; // 0xb0f5d8
 char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc) keep extern: the class has a constructor, its initializer is not written yet
+extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc)
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
 // 0x4a1190
 void Func_4a1190() {
@@ -2411,7 +2412,6 @@ void Func_4a3190(RwObject* param_1, unsigned char param_2) {
     return;
 }
 
-extern float g_8a3e6c;        // 0x8a3e6c
 
 // 0x4a0c50
 void Func_4a0c50(int param_1) {
@@ -2474,7 +2474,7 @@ CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
     int iVar7;
 
     iVar4 = -1;
-    fVar5 = g_8a3e6c;
+    fVar5 = FLT_MAX;
     iVar7 = gPreRenderCount;
     while (iVar7 != 0) {
         CEntity* tag = gTagDesc[iVar7 - 1].Entity;
@@ -3236,3 +3236,6 @@ extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 float Func_4a7c40(float angle) {
     return gSinTable_c40ef0[(int)(angle * 256.0 / TWO_PI + 64.0) & 0xff];
 }
+
+// 0x8998c0 target: ??__Eg_b12040@@YAXXZ
+CClothes g_b12040; // 0xb12040

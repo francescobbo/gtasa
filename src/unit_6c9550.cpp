@@ -20,7 +20,6 @@
 ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 char g_ca70b4; // 0xca70b4 forces the place-around-cover path of 0x6c96c0
-extern float g_8a3e6c;                                                         // 0x8a3e6c FLT_MAX
 __declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
 int RandomRange(int lo, int hi);                                               // 0x407320
 
@@ -73,8 +72,6 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* a0) {
     CPedGroupIntelligence* intel = a0;
     CPedList members;
     CPedList placed;
-    members.Empty();
-    placed.Empty();
     CFormation::m_Destinations.Func_6c7e40();
     members.BuildListFromGroup_NoLeader(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
@@ -178,7 +175,6 @@ int CTaskAllocatorPlayerCommandAttack::GetType() { return 6; }
 void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence* a0) {
     CPedGroupIntelligence* intel = a0;
     CPedList members;
-    members.Empty();
     if (m_PedTypeToAttack < 0) {
         if (target)
             CTaskAllocatorAttack::AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
@@ -273,7 +269,7 @@ void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out) {
             }
         }
     }
-    float big = g_8a3e6c;
+    float big = FLT_MAX;
     for (int k = 8; k; k--) {
         int bi = -1;
         int bj = -1;
@@ -293,7 +289,7 @@ void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out) {
                 dist[n][bj] = big;
             }
             out[bi] = mb->GetMember(bj);
-            big = g_8a3e6c;
+            big = FLT_MAX;
         }
     }
     CPed* fallback = mb->GetLeader();

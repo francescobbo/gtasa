@@ -1,6 +1,7 @@
 // units.txt rows 0x693530-0x693738 (CTaskComplexWander and trivial overrides) and 0x6939c0-0x69fea9: one original object
 // (0x69d210 inlines ~CTaskComplexWander 0x693530). Class names from RTTI; slot names are placeholders.
 #include "Ped.h"
+#include <float.h>
 #include "Maths.h"
 #include "tasks/TaskComplexUseEntryExit.h"
 #include "WanderView.h"
@@ -155,7 +156,6 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 float LimitAngle(float a);                                     // 0x54ca40
 extern float gTimeStep;                                        // 0xc0fd50
 bool Func_6776b0(CVehicle* veh, CPed* ped);                    // 0x6776b0
-extern float g_8a3e6c;                                         // 0x8a3e6c FLT_MAX; keep extern: float constant read by 8 units, not made a literal in this wave
 void Func_4680f0(CPointRoute*);                              // 0x4680f0
 void Func_468190(CNodeRoute*);                              // 0x468190
 bool FindSphereDetour(int, int, int*, int*, int*, int*); // 0x60d670
@@ -613,7 +613,7 @@ bool CTaskComplexWanderCop::Func_694b60(CPed* ped) {
 // time in five a CEventVehicleToSteal for it
 // 0x694d80
 void CTaskComplexWanderCriminal::LookForCarsToSteal(CPed* ped) {
-    float best = g_8a3e6c;
+    float best = FLT_MAX;
     CPedIntelligence* in = ped->m_intelligence;
     CEntity* found = 0;
     for (int i = 0; i < 16;) {
@@ -2714,7 +2714,7 @@ CTask* CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed* p) {
     if (mode) {
         CVector position = RoutePedPosition_692(ped);
         int selected = -1;
-        float best = g_8a3e6c;
+        float best = FLT_MAX;
         for (int i = 0; i < count; ++i) {
             int next = (i + 1) % count;
             const CVector& from = m_route->points[i];
@@ -2735,7 +2735,7 @@ CTask* CTaskComplexFollowPointRoute::CreateFirstSubTask(CPed* p) {
             }
         }
         if (selected == -1) {
-            best = g_8a3e6c;
+            best = FLT_MAX;
             for (int i = 0; i < count; ++i) {
                 const CVector& v = m_route->points[i];
                 CVector delta = {v.x - position.x, v.y - position.y, v.z - position.z};
@@ -3102,7 +3102,7 @@ CTask* CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed* p) {
     flags &= ~1;
     if (route->count == 0)
         return new CTaskSimpleNone();
-    float best = g_8a3e6c;
+    float best = FLT_MAX;
     int bestIndex = -1;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     int n = route->count;
@@ -3139,7 +3139,7 @@ CTask* CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed* p) {
             }
         }
     }
-    best = g_8a3e6c;
+    best = FLT_MAX;
     if (bestIndex == -1) {
         for (int i = 0; i < n; i++) {
             CVector f;
@@ -4079,3 +4079,6 @@ CTask* Func_69eee0(int type) {
         }
     }
 }
+
+// 0x8bae54: gTimeMs + 100000 in unit_6ae120.cpp loads it from memory (defined after every use in this unit)
+extern const int g_8bae54_6b0 = 100000; // 0x8bae54

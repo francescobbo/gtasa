@@ -5328,7 +5328,7 @@ bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int
 void Func_48bfc0(float x1, float y1, float z1, float x2, float y2, float z2);         // 0x48bfc0
 void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 void DrawDebugSquare(float x1, float y1, float x2, float y2);                         // 0x48bd40
-extern const char gDbgScriptAreas;                                                              // 0x8a3648 keep extern: a definition here (= 0) folds the flag into the branches and lowers the drafts' scores
+extern const char gDbgScriptAreas; // 0x8a3648 defined in unit_466292.cpp (a definition here folds the flag into the branches)
 float Func_56f540(unsigned short stat);                                              // 0x56f540
 extern char gStatsC[8];                                                                   // 0xc0bc28
 // 0x484e70

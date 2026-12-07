@@ -92,6 +92,7 @@ void Func_5b9ef0(int model, CObject* o) {
 
 // 0x5ba0a0
 CProcSurfaceInfo::CProcSurfaceInfo() {}
+// 0x5ba0b0 target: ??1CProcSurfaceInfo@@QAE@XZ
 
 extern CSurfaceInfos gSurfaceInfos;                  // 0xc0c750
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
@@ -137,6 +138,7 @@ bool CObject::Func_5ba180(float a0, float a1, float a2, float a3, float a4, floa
 
 // 0x5ba280
 CProcObjectListItem::CProcObjectListItem() {}
+// 0x5ba290 target: ??1CProcObjectListItem@@QAE@XZ
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                            // 0x547000
@@ -146,6 +148,10 @@ CProcObjectMan::~CProcObjectMan() {}
 
 // 0x5bb170
 CProcObjectMan::CProcObjectMan() {}
+
+// 0x89b620 target: ??__Eg_c44d20@@YAXXZ
+// 0x89d9b0 target: ??__Fg_c44d20@@YAXXZ
+CProcObjectMan g_c44d20; // 0xc44d20 (its freeNodes is the list at 0xc49928)
 
 // all nodes on the free list, then the types from data\procobj.dat
 // 0x5bb1f0
@@ -172,7 +178,6 @@ bool CProcObjectMan::Init() {
 }
 
 void WorldRemove(CEntity* e); // 0x57c480
-extern CList g_c49928; // 0xc49928 the free list of nodes keep extern: the class has a constructor, its initializer is not written yet
 // 0x5bb340
 void CProcObjectMan::Func_5bb340() {
     for (int i = 0; i < numInfos; i++) {
@@ -180,7 +185,7 @@ void CProcObjectMan::Func_5bb340() {
         while (node) {
             CProcObjectListItem* next = (CProcObjectListItem*)node->m_node.next;
             infos[i].m_list.Remove((CListLink*)node);
-            g_c49928.AddToFront((CListLink*)node);
+            g_c44d20.freeNodes.AddToFront((CListLink*)node);
             CObject* obj = node->m_Obj;
             obj->DeleteRwObject();
             WorldRemove(obj);
@@ -262,7 +267,7 @@ void CProcObjectMan::Func_5bb430(CPlantLocTri* r) {
                             gNumTempObjects = (unsigned short)(gNumTempObjects - 1);
                         }
                         info->m_list.Remove((CListLink*)node);
-                        g_c49928.AddToFront((CListLink*)node);
+                        g_c44d20.freeNodes.AddToFront((CListLink*)node);
                         CObject* obj = node->m_Obj;
                         obj->DeleteRwObject(); // vtable +0x20: CEntity slot 8
                         WorldRemove(node->m_Obj);
@@ -313,13 +318,13 @@ void CProcObjectMan::Func_5ba350() {
 // links the node into this type's list. The original's operand and branch order is not checked yet.
 // 0x5ba580
 CObject* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind) {
-    CProcObjectListItem* node = (CProcObjectListItem*)g_c49928.RemoveHead();
+    CProcObjectListItem* node = (CProcObjectListItem*)g_c44d20.freeNodes.RemoveHead();
     if (!node)
         return 0;
     CObject* obj = 0;
     if ((gModelInfos[model]) && gModelInfos[model]->m_nObjectInfoIndex != -1) {
         if (gNumTempObjects >= 0x96) {
-            g_c49928.AddToFront((CListLink*)node);
+            g_c44d20.freeNodes.AddToFront((CListLink*)node);
             return 0;
         }
         obj = new CObject(model, true);
@@ -327,7 +332,7 @@ CObject* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, float nx, floa
     }
     node->m_Obj = obj;
     if (!obj) {
-        g_c49928.AddToFront((CListLink*)node);
+        g_c44d20.freeNodes.AddToFront((CListLink*)node);
         return 0;
     }
     (void)x;

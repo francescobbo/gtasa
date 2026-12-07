@@ -153,4 +153,4 @@ public:
     int m_TimeLastPickupsGenerated; // +0x4754 time of the last update (0xc0fd74)
 };
 typedef char InteriorManager_c_size_check[sizeof(InteriorManager_c) == 0x4758 || sizeof(void*) != 4 ? 1 : -1];
-extern InteriorManager_c g_interiorMan; // 0xc3c788 (name from gta-reversed) keep extern: the class has a constructor, its initializer is not written yet
+extern InteriorManager_c g_interiorMan; // 0xc3c788 (name from gta-reversed)

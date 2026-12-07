@@ -169,6 +169,16 @@ float g_ca6e28 = g_949728 * 10.0; // 0xca6e28
 float g_94973c = 0.0004f; // 0x94973c
 // 0x89c350 target: ??__Eg_ca6e70@@YAXXZ
 float g_ca6e70 = g_94973c * 10.0; // 0xca6e70
+// 0x89c370 target: ??__E?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
+// 0x89de20 target: ??__F?m_Destinations@CFormation@@2VCPointList@@A@@YAXXZ
+CPointList CFormation::m_Destinations; // 0xca6e78
+// 0x89c3a0 target: ??__E?m_DestinationPeds@CFormation@@2VCPedList@@A@@YAXXZ
+// 0x89de30 target: ??__F?m_DestinationPeds@CFormation@@2VCPedList@@A@@YAXXZ
+CPedList CFormation::m_DestinationPeds; // 0xca6fb8
+// 0x89c450 target: ??__E?m_Peds@CFormation@@2VCPedList@@A@@YAXXZ
+// 0x89de40 target: ??__F?m_Peds@CFormation@@2VCPedList@@A@@YAXXZ
+CPedList CFormation::m_Peds; // 0xca7038
+
 // 0x6c7ea0
 void CFormation::ReturnTargetPedForPed(CPed* ped, CPed** out) {
     for (int i = 0; i < CFormation::m_Peds.count; i++) {
@@ -606,7 +616,6 @@ void CFormation::FindCoverPoints(float x, float y, float z, float maxDist) {
             CColModel* col = gModelInfos[v->m_modelIndex]->m_pColModel;
             if (speed < 0.005f && col->m_vecMax.z < 1.5f) {
                 CPointList pts;
-                pts.count = 0;
                 col = gModelInfos[v->m_modelIndex]->m_pColModel;
                 FindCoverPointsBehindBox(&pts, x, y, z, v->m_matrix, &col->m_boundSphereCenter, &col->m_vecMin, &col->m_vecMax, maxDist);
                 for (int k = 0; k < pts.count; k++)

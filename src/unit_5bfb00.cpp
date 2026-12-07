@@ -3,7 +3,9 @@
 #include <stddef.h> // intptr_t
 #include "Pool.h"
 #include "OctTree.h"
-ObjectPool<COctTree> gOctTreePool; // 0xc4ed38
+// 0x89b770 target: ??__EgOctTreePool@@YAXXZ
+// 0x89da40 target: ??__FgOctTreePool@@YAXXZ
+COctTreePool gOctTreePool; // 0xc4ed38
 int g_c4ed34; // 0xc4ed34 the depth of the insertion in progress
 extern char g_c4ed30;                // 0xc4ed30
 int g_c4ed28; // 0xc4ed28 the smallest colour count of a merge candidate
@@ -13,10 +15,6 @@ extern COctTreeBase* g_c4ed2c;       // 0xc4ed2c the merge candidate
 // 0x8b20ac, see RemoveChildren); a second Flush instance of another pool type also frees its arrays with the
 // scalar operator delete (see Pool.h).
 struct PoolSlot_5c0050;
-template <>
-struct PoolFreesScalar<PoolSlot_5c0050> {
-    enum { value = 1 };
-};
 
 // 0x5bfb40
 int COctTree::NoOfChildren() {
@@ -313,6 +311,9 @@ COctTree::COctTree() {
 
 // 0x5c0300
 COctTreeBase::COctTreeBase() {}
+
+// 0x5c0160
+COctTreeBase::~COctTreeBase() {}
 
 // 0x5c04a0
 bool COctTreeBase::InsertTree(int a0, int a1, int a2) {

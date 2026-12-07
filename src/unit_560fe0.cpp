@@ -1254,7 +1254,7 @@ void CPlayerPedData::ClearIntelligence() {
 
 // 0x5647f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CPlayerPedData::Func_5647f0() {
+CPlayerPedData::~CPlayerPedData() {
     if (m_pWanted != 0) {
         m_pWanted->m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
         (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));

@@ -50,8 +50,8 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
 CTask* CTaskGangHassleVehicle::Clone() { return new CTaskGangHassleVehicle(m_Vehicle, 0, field_18, field_1c, m_fOffsetX); }
 
 extern float g_9484d4; // 0x9484d4 1.0
-extern int g_8ba7a4;   // 0x8ba7a4 (999999)
-extern int g_8ba7a8;   // 0x8ba7a8 (1000)
+extern const int g_8ba7a4;   // 0x8ba7a4 (1000000)
+extern const int g_8ba7a8;   // 0x8ba7a8 (1000)
 // slot 8: none while fleeing (0x38f) or without the vehicle; the vehicle's health (+0x4c0) under 250:
 // flee it; else track it at +0x24 unless already at 0x4bc / 0x39d
 // 0x6884c0

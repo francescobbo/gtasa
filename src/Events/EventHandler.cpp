@@ -49,8 +49,8 @@ extern float g_9484d0; // 0x9484d0
 extern float g_9484d4; // 0x9484d4
 extern const int g_8ba790; // 0x8ba790
 extern const int g_8ba794; // 0x8ba794
-extern int g_8ba7a4; // 0x8ba7a4
-extern int g_8ba7a8; // 0x8ba7a8
+extern const int g_8ba7a4; // 0x8ba7a4
+extern const int g_8ba7a8; // 0x8ba7a8
 extern const int g_8ba7b4_4ca; // 0x8ba7b4
 extern const int g_8ba7b8_4ca; // 0x8ba7b8
 extern char gVtbl[40];                                                                  // 0x8a3968 keep extern: vtable of CTaskSimpleCower

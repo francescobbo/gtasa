@@ -356,7 +356,7 @@ static CVector* PosOfD_445(CPlayerPed* e) {
 // follow-player and off screen / out of sight -> false; within the limit -> true; else only when dir
 // points towards the other player
 extern float g_9146a4;                                                                               // 0x9146a4 two-player max distance
-extern CPlayerInfo gPlayerInfos[2];                                                                  // 0xc100d0 keep extern: the class has a constructor, its initializer is not written yet
+extern CPlayerInfo gPlayerInfos[2];                                                                  // 0xc100d0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 // 0x444bb0
 bool Func_444bb0(CPed* ped, CVector dir, float f) {
@@ -1259,6 +1259,12 @@ void Func_449f80(char a0, char a1) {
     g_916448 = a0;
     g_916449 = a1;
 }
+
+// 0x449fc0
+CGarage::CGarage() {}
+
+// 0x449ff0
+CGarage::~CGarage() {}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

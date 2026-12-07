@@ -8,6 +8,7 @@ class CMatrix {
 public:
     void RotateByVector(const CVector* angles); // 0x552eb0
     CMatrix() {}
+    explicit CMatrix(float s) { Func_5b1320(s); }                   // inline: the uniform scale only (the static initializer 0x89ac70 at 0xc015b8; 0x55fc00 is another copy that also clears the attached rw matrix)
     CMatrix(RwMatrix* rw, bool owns);                                 // 0x5b2770 (attached = 0, then Attach)
     CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0)
     ~CMatrix();                                                     // 0x5b1130 destroys the attached rw matrix it owns

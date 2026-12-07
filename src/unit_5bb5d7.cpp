@@ -31,7 +31,11 @@ void SetModelIsDeletable_40a060(int);                 // 0x40a060
 void SetStatValue(int, float);                 // 0x570900
 void Func_5bc1d0(CPed* ped, char keepFatMuscle); // 0x5bc1d0
 void Func_780730(RpAtomic*);                   // 0x780730
-extern COctTreeBase g_c4ece4;                  // 0xc4ece4 keep extern: the class has a constructor, its initializer is not written yet
+
+// the colour quantiser's octree root: the constructor (0x5c0300) and the destructor (0x5c0160) are in unit_5bfb00.cpp, called from here
+// 0x89b730 target: ??__Eg_c4ece4@@YAXXZ
+// 0x89da30 target: ??__Fg_c4ece4@@YAXXZ
+COctTreeBase g_c4ece4; // 0xc4ece4
 
 // 0x5bb5f0
 void CClothes::Init() {
@@ -226,7 +230,8 @@ int Func_5bbe40() {
 CClothes::CClothes() { Init(); }
 
 int AddImageToList(const char* name, bool notPlayerImg); // 0x4077f0
-int gClothesSlots_c4a2d0[18]; // 0xc4a2d0
+// 0x89b6c0 target: ??__EgClothesSlots_c4a2d0@@YAXXZ
+CClothesTextureKeys gClothesSlots_c4a2d0; // 0xc4a2d0
 extern int gNumClothesRules;                             // 0xc4993c
 int gPlayerImg; // 0xc49938
 // texture key and model key of a texture slot
@@ -269,7 +274,7 @@ void InitClothes() {
             case 0x11: m = 9; break;
             default: m = 10; break;
         }
-        gClothesSlots_c4a2d0[i] = -1;
+        gClothesSlots_c4a2d0.keys[i] = -1;
         if (m != 10)
             gClothesModels_c4a2a8.field_0[m] = -1;
     }

@@ -2937,3 +2937,7 @@ void CHandlingMgr::Func_5dca70() {
     field_0[3] = 0.8f;
     field_0[4] = 0.98f;
 }
+
+// 0x89ae60 target: ??__EgPlayerInfos@@YAXXZ
+// 0x89d770 target: ??__FgPlayerInfos@@YAXXZ
+CPlayerInfo gPlayerInfos[2]; // 0xc100d0

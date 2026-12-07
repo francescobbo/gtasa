@@ -218,6 +218,7 @@ public:
 
     virtual void UpdateParameters(CAESound* sound, short playPos); // 0x50e3e0 (forgets a finished sound)
     void Func_50e5c0();                                            // 0x50e5c0 (stops the four sounds)
+    CAEWaterCannonAudioEntity() { m_bInitialised = 0; }           // inlined into CWaterCannon's constructor (WaterCannon.h)
     ~CAEWaterCannonAudioEntity();                                  // 0x75aea0
     unsigned char m_bInitialised;                                  // +0x7c
     unsigned char m_bSplashInfoEnabled;                            // +0x7d

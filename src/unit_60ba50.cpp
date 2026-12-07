@@ -1,3 +1,4 @@
+#include <float.h>
 #include "Common.h"
 #include "RpAtomic.h"
 #include "ColPoint.h"
@@ -52,8 +53,6 @@ CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool
 // a sphere: centre and radius (0x41a... units)
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
 extern float g_945314;            // 0x945314 0.35
-extern float g_8a3e6c;            // 0x8a3e6c FLT_MAX
-extern float g_8b7328;            // 0x8b7328 -FLT_MAX keep extern: a float constant, a literal changes matched code at line 861
 extern int gLineTests;                                                                                                                                    // 0xc100a8 line test counter (World.cpp)
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight // 0x8a240c 0.15
 
@@ -858,8 +857,8 @@ bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
     bool tall = col->m_vecMax.z - col->m_vecMin.z > 6.0;
     CVector mn, mx;
     if (e->m_type == 4 && data && tall && (data->m_nNumBoxes || data->m_nNumSpheres)) {
-        mn.x = mn.y = mn.z = g_8a3e6c;
-        mx.x = mx.y = mx.z = g_8b7328;
+        mn.x = mn.y = mn.z = FLT_MAX;
+        mx.x = mx.y = mx.z = -3.402823466e+38f;
         float zLo = z - 1.0f;
         float zHi = z + 1.0f;
         CVector wLo, wHi;
@@ -1158,7 +1157,7 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
 // the ped nearest to p
 // 0x60f450
 CPed* Func_60f450(CVector* p) {
-    float best = g_8a3e6c;
+    float best = FLT_MAX;
     CPed* found = 0;
     for (int i = gPedPool->size; i;) {
         i--;
@@ -1397,7 +1396,7 @@ CVector* Func_60e980(float z, CEntity* entity, CVector* normals, float* offsets)
 // Closest point on the outline, using corners if none of the edge projections fall on an edge.
 // 0x60ea20
 bool Func_60ea20(const CVector* point, const CVector* corners, CVector* closest) {
-    float best = g_8a3e6c;
+    float best = FLT_MAX;
     bool found = false;
     for (int i = 0; i < 4; ++i) {
         const CVector& origin = corners[i];

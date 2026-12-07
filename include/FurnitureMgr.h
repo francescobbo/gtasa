@@ -24,9 +24,9 @@ public:
     CList m_freeList;       // +0x206c
 };
 typedef char FurnitureManager_c_size_check[sizeof(FurnitureManager_c) == 0x2078 || sizeof(void*) != 4 ? 1 : -1];
-extern FurnitureManager_c g_furnitureMan; // 0xc384f8 (name from gta-reversed) keep extern: the class has a constructor, its initializer is not written yet
+extern FurnitureManager_c g_furnitureMan; // 0xc384f8 (name from gta-reversed)
 
 extern unsigned short g_currFurnitureId;     // 0xc384f0
 extern unsigned short g_currSubGroupId;         // 0xc384f4 (names of the three globals from gta-reversed FurnitureManager_c: the count of the subgroups handed out)
-extern FurnitureSubGroup_c g_subGroupStore[0x80];  // 0xc3a570 keep extern: the class has a constructor, its initializer is not written yet
-extern Furniture_c gFurnItems_c3b370[0x100];    // 0xc3b370 keep extern: the class has a constructor, its initializer is not written yet
+extern FurnitureSubGroup_c g_subGroupStore[0x80];  // 0xc3a570
+extern Furniture_c gFurnItems_c3b370[0x100];    // 0xc3b370

@@ -30,7 +30,6 @@ extern char g_c96770;                  // 0xc96770
 extern int g_c96774;                   // 0xc96774
 
 
-extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654 keep extern: the class has a vtable (0x8b7408) and a constructor
 
 // 0x611790
 CEventCreatePartnerTask::CEventCreatePartnerTask(int type, CPed* partner, bool leader, float dist) {
@@ -156,21 +155,36 @@ CTaskAllocatorKillThreatsBasicRandomGroup::CTaskAllocatorKillThreatsBasicRandomG
 
 // 0x611ff0 target: ??_GCTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z
 
-extern float g_945650; // 0x945650 keep extern: holds addresses in the original, so the declared type is wrong
-extern float g_945658; // 0x945658 keep extern: holds addresses in the original, so the declared type is wrong
-extern float g_945660; // 0x945660 keep extern: holds addresses in the original, so the declared type is wrong
-extern char gPedGroupAllocator[4]; // 0x94565c (allocator object, see 0x617381)
-extern CPedGroupDefaultTaskAllocator gDefaultAllocators_94564c[6]; // 0x94564c (6 allocator objects, 4 bytes each; see 0x617381)
+// The six default task allocators (one object per type, each with its class's vtable). No constructor code in the
+// original (the vtable pointers are static data); each registers a destructor that stores the base vtable (0x8b73e4).
+// 0x89bb50 target: ??__EgDefaultAllocator_94564c@@YAXXZ
+// 0x89dba0 target: ??__FgDefaultAllocator_94564c@@YAXXZ
+CPedGroupDefaultTaskAllocatorFollowAnyMeans gDefaultAllocator_94564c; // 0x94564c
+// 0x89bb60 target: ??__EgDefaultAllocator_945650@@YAXXZ
+// 0x89dbb0 target: ??__FgDefaultAllocator_945650@@YAXXZ
+CPedGroupDefaultTaskAllocatorFollowLimited gDefaultAllocator_945650; // 0x945650
+// 0x89bb70 target: ??__EgPedGroupAllocStandStill_945654@@YAXXZ
+// 0x89dbc0 target: ??__FgPedGroupAllocStandStill_945654@@YAXXZ
+CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
+// 0x89bb80 target: ??__EgDefaultAllocator_945658@@YAXXZ
+// 0x89dbd0 target: ??__FgDefaultAllocator_945658@@YAXXZ
+CPedGroupDefaultTaskAllocatorChat gDefaultAllocator_945658; // 0x945658
+// 0x89bb90 target: ??__EgPedGroupAllocator@@YAXXZ
+// 0x89dbe0 target: ??__FgPedGroupAllocator@@YAXXZ
+CPedGroupDefaultTaskAllocatorRandom gPedGroupAllocator; // 0x94565c
+// 0x89bba0 target: ??__EgDefaultAllocator_945660@@YAXXZ
+// 0x89dbf0 target: ??__FgDefaultAllocator_945660@@YAXXZ
+CPedGroupDefaultTaskAllocatorSitInLeaderCar gDefaultAllocator_945660; // 0x945660
 // the group default task allocator type's value (types 0..5): the address of the entry, a float or an allocator
 // 0x612990
 void* Func_612990(int type) {
     switch (type) {
-        case 0: return &gDefaultAllocators_94564c;
-        case 1: return &g_945650;
+        case 0: return &gDefaultAllocator_94564c;
+        case 1: return &gDefaultAllocator_945650;
         case 2: return &gPedGroupAllocStandStill_945654;
-        case 3: return &g_945658;
+        case 3: return &gDefaultAllocator_945658;
         case 4: return &gPedGroupAllocator;
-        case 5: return &g_945660;
+        case 5: return &gDefaultAllocator_945660;
     }
     return 0;
 }

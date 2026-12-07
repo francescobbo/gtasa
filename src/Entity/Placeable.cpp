@@ -85,7 +85,10 @@ void CPlaceable::FreeMatrix() {
 }
 
 int g_c015b0_560; // 0xc015b0
-extern CMatrixLink g_c015b8_560; // 0xc015b8 keep extern: the class has a constructor, its initializer is not written yet
+// 0x89ac70 target: ??__Eg_c015b8_560@@YAXXZ
+// 0x89d6f0 target: ??__Fg_c015b8_560@@YAXXZ
+// a plain CMatrix (0x48 bytes: the list at 0xc01600 follows); CPlaceable's destructor points m_matrix at it
+CMatrix g_c015b8_560(1.0f); // 0xc015b8
 // ~CPlaceable: the matrix is given back (sic: the pointer is then left at 0xc015b8)
 // 0x5604a0
 CPlaceable::~CPlaceable() {
@@ -93,7 +96,7 @@ CPlaceable::~CPlaceable() {
         FreeMatrix();
         g_c015b0_560--;
     }
-    m_matrix = &g_c015b8_560;
+    m_matrix = (CMatrixLink*)&g_c015b8_560; // sic: a CMatrix seen as a link
 }
 
 // a matrix on the keep list (never taken back), stealing the least recently used one if needed

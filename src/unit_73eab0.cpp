@@ -1497,7 +1497,6 @@ void RenderPedWeapons();                    // 0x7676a0
 void SetUserFilesWorkDir();                 // 0x548800
 void SetWorkDir(const char* dir);           // 0x548760
 void SaveScreenJpeg(RwCamera* cam, char* path); // 0x5ec1a0
-extern char g_8a1d6c[4];                     // 0x8a1d6c
 static inline unsigned char ClampByte_pfx(float v) {
     if (!(v >= 255.0) && !(v > 0.0f))
         v = 0.0f;
@@ -1713,7 +1712,7 @@ ripples:
                 f = fopen(gStatNameBuf, "r");
             }
             SaveScreenJpeg(g_bfcd9c, gStatNameBuf);
-            SetWorkDir(g_8a1d6c);
+            SetWorkDir("");
         }
         ResumeCounter();
         if (!g_c3396b) {
@@ -2524,8 +2523,9 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical* e) {
     return true;
 }
 
-CShadowCamera gShadowCamA_cdb2a4; // 0xcdb2a4
-CShadowCamera gShadowCamB_cdb2ac; // 0xcdb2ac
+// 0x89ccf0 target: ??__EgRealTimeShadows@@YAXXZ
+// 0x89e040 target: ??__FgRealTimeShadows@@YAXXZ
+CRealTimeShadowManager gRealTimeShadows; // 0xcdb260 (its cameras: 0xcdb2a4 and 0xcdb2ac)
 // re-renders the shadow (camera follows the object, object drawn, optional blur and gradient); the texture
 // 0x745ce0
 void* CRealTimeShadow::Update() {
@@ -2542,9 +2542,9 @@ void* CRealTimeShadow::Update() {
     if (blur)
         r = (RwRaster*)blurCam.Blur(((void*)r));
     if (blurPasses)
-        r = (RwRaster*)gShadowCamA_cdb2a4.BlurPasses(((void*)r), blurPasses);
+        r = (RwRaster*)gRealTimeShadows.camA.BlurPasses(((void*)r), blurPasses);
     if (extraBlur)
-        gShadowCamB_cdb2ac.ApplyGradient(r);
+        gRealTimeShadows.camB.ApplyGradient(r);
     if (blur)
         return blurCam.texture;
     return cam.texture;

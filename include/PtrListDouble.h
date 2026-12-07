@@ -7,7 +7,8 @@
 class CEntity;
 class CPtrListDouble {
 public:
-    ~CPtrListDouble() { Flush(); }    // the address is Flush itself (567f20)
+    CPtrListDouble() { first = 0; }   // 0x57c370 (out of line for the repeat sectors' arrays)
+    ~CPtrListDouble() { Flush(); }    // 0x57c2e0 (out of line: a jump to Flush)
     // a new node for item at the front (inline in 0x555980, 0x553530)
     CPtrNodeDouble* InsertItem(CPhysical* item) {
         CPtrNodeDouble* n = new CPtrNodeDouble((CPhysical*)((void*)item));

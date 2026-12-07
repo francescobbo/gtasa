@@ -38,6 +38,7 @@
 #include "BaseModelInfo.h"
 #include "Sector.h"
 #include "World.h"
+#include <new> // the CLinkList Init / Shutdown here call operator new[] / delete[] (??_U 0x852ef2, ??_V 0x8533b5)
 CLinkList<CColData*> gColDataPlanesList; // 0x9dd494
 bool TestLineBox(const float*, const float*); // 0x411720
 void ColDataFreePlanes(CColData*);               // 0x414ab0

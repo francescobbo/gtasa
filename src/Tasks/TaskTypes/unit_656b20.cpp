@@ -371,6 +371,9 @@ float g_946bc8 = 0.0004f; // 0x946bc8
 
 // 0x89bf70 target: ??__Eg_ca5100@@YAXXZ
 float g_ca5100 = g_946bc8 * 10.0; // 0xca5100
+// 0x89bf90 target: ??__EgSequences@@YAXXZ
+// 0x89dd70 target: ??__FgSequences@@YAXXZ
+CTaskComplexSequence gSequences[0x40]; // 0xca5108
 float g_94759c = 0.0004f; // 0x94759c
 // 0x89c000 target: ??__Eg_ca6408@@YAXXZ
 float g_ca6408 = g_94759c * 10.0; // 0xca6408

@@ -10,7 +10,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 CFxMemoryPool::CFxMemoryPool() {}
 
 // 0x4b1270
-void Func_4b1270() {}
+CFxMemoryPool::~CFxMemoryPool() {}
 
 void* RwMalloc(int size, int hint);               // 0x778660
 void* RwRealloc(void* mem, size_t newSize, unsigned int hint); // 0x778690

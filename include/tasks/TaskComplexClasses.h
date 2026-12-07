@@ -3263,4 +3263,4 @@ public:
     char m_DoInstantly;                         // +0x18 (gta-reversed, by use)
 public:
 };
-extern CTaskComplexSequence gSequences[0x40]; // 0xca5108 keep extern: the class has a constructor, its initializer is not written yet
+extern CTaskComplexSequence gSequences[0x40]; // 0xca5108 (defined in Tasks/TaskTypes/unit_656b20.cpp)

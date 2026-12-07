@@ -40,6 +40,8 @@ ROOT = os.path.dirname(HERE)
 EXE = os.environ.get("GTA_EXE", os.path.expanduser("~/Projects/gta-sa/gta-sa.exe"))
 GLOBAL_DECL = re.compile(r"^\s*(?:extern\s+)?(?:static\s+)?([\w:<>,\s\*&]+?)\s*\b(\w+)\s*((?:\[[^\]]*\])*)\s*(?:=[^;]*)?;"
                          r"\s*//\s*0x([0-9a-f]{6,8})\b")
+# `T name[n] = { // 0xADDR`: a definition whose initializer spans lines (the `;` comes later)
+GLOBAL_DEF_OPEN = re.compile(r"^(?:static\s+)?([\w:<>,\s\*&]+?)\s*\b(\w+)\s*((?:\[[^\]]*\])*)\s*=\s*\{\s*//\s*0x([0-9a-f]{6,8})\b")
 
 
 class Exe:
@@ -81,10 +83,10 @@ def decls():
         for i, l in enumerate(open(f, errors="replace").read().split("\n")):
             if "0x" not in l or "(" in l.split("//")[0].split("=")[0]:
                 continue
-            m = GLOBAL_DECL.match(l)
+            m = GLOBAL_DECL.match(l) or GLOBAL_DEF_OPEN.match(l)
             if not m or not m.group(1).strip() or m.group(1).split()[0] in ("return", "typedef", "goto", "case", "using", "delete"):
                 continue
-            ext = bool(re.match(r"\s*extern\b", l))
+            ext = bool(re.match(r"\s*extern\b", l)) and "=" not in l.split("//")[0]  # `extern const T x = {...};` defines x
             if not ext and l[:1] in " \t":
                 continue
             typ = re.sub(r"\s+", " ", m.group(1)).replace("extern ", "").replace("\"C\" ", "").strip()

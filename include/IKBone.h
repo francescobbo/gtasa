@@ -74,4 +74,4 @@ struct CIKBonePool {
     CIKBone* Func_635070();                // 0x635070 a bone from the free list
     void Func_635080(void* bone);          // 0x635080 back on the free list
 };
-extern CIKBonePool gBonePool; // 0xc9d5c8 keep extern: the class has a constructor, its initializer is not written yet
+extern CIKBonePool gBonePool; // 0xc9d5c8 (defined in Ragdoll/unit_6347f0.cpp)

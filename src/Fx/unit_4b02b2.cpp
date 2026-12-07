@@ -18,12 +18,6 @@ void Emit_CFxParticle_vdtor(CFxParticle* p) { delete[] p; }
 
 // 0x4b0fc0 target: ??_ECFxParticle@@QAEPAXI@Z
 
-// 0x4b05a0
-CFxFrustum* CFxFrustum::Func_4b05a0() {
-    m_sphere.Func_4b1580();
-    return this;
-}
-
 // 0x4b0640
 CFxFrustum* CFxManager::GetFrustumInfo() { return &m_frustum; }
 
@@ -177,7 +171,7 @@ CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx
     return sys;
 }
 
-extern CList gFxFreeParticles_b1266c; // 0xb1266c = gFxManager.m_freeParticles keep extern: the class has a constructor, its initializer is not written yet
+extern CList gFxFreeParticles_b1266c; // 0xb1266c = gFxManager.m_freeParticles keep extern: a member of gFxManager (defined above)
 // the system's particles go back to the free list; each prim blueprint keeps its live particles at +0x20
 // 0x4b0db0
 void CFxManager::DestroyFxSystem(CFxSystem* sys) {
@@ -276,16 +270,24 @@ void* CFxSystem::DeleteSelf(unsigned char flags) {
     return this;
 }
 
+#pragma auto_inline(off)
+// the sphere's constructor (0x4b1580) is implicit
+// 0x4b05a0
+inline CFxFrustum::CFxFrustum() {}
+
+// 0x4b05b0
+inline CFxManager::~CFxManager() {}
+
 // 0x4b0a10
-// (the frustum's own ctor is the 0x4b1580 call; the pool's ctor 0x4b1260 is implicit)
-CFxManager::CFxManager() {
-    m_frustum.m_sphere.Func_4b1580();
+// (the members' constructors are implicit: the lists, the frustum's 0x4b05a0, the pool 0x4b1260)
+inline CFxManager::CFxManager() {
     m_particles = 0;
 }
 
-// 0x4b05b0
-// shortcut: the m_pool dtor call (0x4b1270) is missing, CFxMemoryPool has no dtor declared yet
-CFxManager::~CFxManager() {}
+// 0x899970 target: ??__EgFxManager@@YAXXZ
+// 0x89d340 target: ??__FgFxManager@@YAXXZ
+CFxManager gFxManager; // 0xb12650
+#pragma auto_inline(on)
 
 
 #pragma auto_inline(off) // the original calls it, ours inlined it

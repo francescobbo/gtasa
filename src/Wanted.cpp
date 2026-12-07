@@ -1,4 +1,5 @@
 #include "Common.h"
+#include <float.h>
 #include "Vector.h"
 #include "Darkel.h"
 #include "DataGlobals.h"
@@ -363,14 +364,13 @@ void CWanted::UpdateCrimesQ() {
     }
 }
 
-extern float g_8a3e6c;           // 0x8a3e6c FLT_MAX
 // the a1 slots (+0x1f4..) nearest to the player whose entity is at a0 (up to 10 slots):
 // bool: a0 is among those a1 nearest (the squared distance is from the player's position)
 // 0x57b930
 bool CWanted::IsClosestCop(CPed* a0, int a1) {
     CPed* list[10];
     CPed* result[10] = {0};
-    float dist[10];
+    float dist[10] = {FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX}; // the original stores 0x8a3e6c ten times (fst)
     int n = 0;
     for (int i = 0; i < 10; i++) {
         if (m_CopsInPursuit[i])
@@ -387,9 +387,9 @@ bool CWanted::IsClosestCop(CPed* a0, int a1) {
         float dz = rp->z - p[2];
         dist[i] = dx * dx + dy * dy + dz * dz;
     }
-    float big = g_8a3e6c;
+
     for (int k = 0; k < a1; k++) {
-        float min = big;
+        float min = FLT_MAX;
         int idx = -1;
         for (int i = 0; i < n; i++) {
             if (dist[i] < min) {
@@ -399,7 +399,7 @@ bool CWanted::IsClosestCop(CPed* a0, int a1) {
         }
         if (idx != -1) {
             result[k] = list[idx];
-            dist[idx] = big;
+            dist[idx] = FLT_MAX;
             list[idx] = 0;
         }
     }

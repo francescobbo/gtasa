@@ -9,6 +9,8 @@ class CAutomobile;
 // (ms); then the point arrays and the per-point flags at +0x30c (32 bytes); only what matched code proves.
 class CWaterCannon {
 public:
+    CWaterCannon();  // 0x75af00 (the audio entity's constructor inlined: vtable, the base's m_Sound, m_bInitialised cleared)
+    ~CWaterCannon(); // 0x75af20 (the audio entity's destructor)
     void Func_75af80();                            // 0x75af80 resets the state, inits the audio entity
     void Update_NewInput(const CVector* a, const CVector* b);  // 0x75b030 (gta-reversed, by behaviour)
     void Func_75b290();                            // 0x75b290

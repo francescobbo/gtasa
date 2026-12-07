@@ -34,6 +34,9 @@ bool FileSeek(FILE* f, int offset, int origin);                                 
 char* GxtToAnsi(const char* text, unsigned char skip);                                            // 0x6cd190
 unsigned HashKeyUpper(const char* s);                                                             // 0x54d090 (unit_5483f0.cpp)
 char gGxtAnsiBuf[256]; // 0xca7e78
+// 0x89c540 target: ??__EgText@@YAXXZ
+// 0x89de50 target: ??__FgText@@YAXXZ
+CText gText; // 0x949960
 char gMissingText[0x19]; // 0xca7a00 returned for unknown keys
 extern unsigned char g_bffbe0;                                                                    // 0xbffbe0
 void Func_6cc5e0(char* text);                                                                     // 0x6cc5e0

@@ -155,7 +155,7 @@ int CEventHandler::GetCurrentEventType() {
 #define INTEL_4C(p) ((p)->m_intelligence)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 float g_9484d4 = 1.0f; // 0x9484d4
-extern int g_8ba7a8; // 0x8ba7a8 (.rdata int) keep extern: a definition here changes 0x4c2c10 (the constant is folded into pushes)
+extern const int g_8ba7a8; // 0x8ba7a8 (.rdata int) defined in unit_682ed0.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 // response to a chat partner event: a chat task with the partner (+0x10) unless chatting (0x4b4)
 // 0x4c29a0
 void CEventHandler::ComputeChatPartnerResponse(CEvent* ev, CTask* active, CTask* simplest) {
@@ -603,7 +603,7 @@ void CEventHandler::ComputeDeathResponse(CEvent* ev, CTask* active, CTask* simpl
 extern unsigned char gActiveCam; // 0xbfc4a1 current camera index
 float g_9484d0 = 60.0f; // 0x9484d0
 extern float g_9484d4;           // 0x9484d4
-extern int g_8ba7a4; // 0x8ba7a4 (1000000, .rdata int) keep extern: a definition here changes 0x4c2c10 (the constant is folded into pushes)
+extern const int g_8ba7a4; // 0x8ba7a4 (1000000, .rdata int) defined in unit_682ed0.cpp (a definition here folds the constant into pushes at 0x4c2c10)
 
 // a dead ped seen (CEventDeadPed: ped +0x14): players look at it, others react
 // 0x4c2520

@@ -56,4 +56,4 @@ struct CProcObjectMan {
     CProcObjectListItem nodes[0x200];     // +0x2408
     CList freeNodes;               // +0x4c08
 };
-extern CProcObjectMan g_c44d20; // 0xc44d20 keep extern: the class has a constructor, its initializer is not written yet
+extern CProcObjectMan g_c44d20; // 0xc44d20

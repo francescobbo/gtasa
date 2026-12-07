@@ -225,7 +225,7 @@ extern int gScreenW;                                                            
 extern int gScreenH;                                                                                   // 0x00ca3db4
 int g_00cceedc; // 0xcceedc
 extern char g_cceee0;                                                                                  // 0x00cceee0
-extern CText gText;                                                                                  // 0x949960 keep extern: CText has a destructor (~CText, 0x6cdb40), so a definition needs the atexit registration
+extern CText gText; // 0x949960
 void Font_736d30(unsigned char a);                                                                       // 0x736d30
 void Font_736d80(float a);                                                                               // 0x736d80
 void Font_736db0(CRGBA c);                                                                               // 0x736db0

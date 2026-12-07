@@ -32,9 +32,6 @@ IMediaEventEx* gMovie_d1dc3c; // 0xd1dc3c
 IVideoWindow* gMovie_d1dc40; // 0xd1dc40
 IMediaSeeking* gMovie_d1dc44; // 0xd1dc44
 
-extern unsigned int g_77a9e5[]; // 0x77a9e5: code bytes, range start of Func_77a9d0 (read as words)
-extern unsigned int g_77aa18[]; // 0x77aa18: code bytes, range end of Func_77a9d0
-extern void* const g_8a00d8;    // 0x8a00d8: the IAT slot of kernel32!GetCurrentThread, called by the asm in Func_77a9d0 (call [slot]); tools/exe/build.py links it to __imp__GetCurrentThread@0
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
@@ -888,28 +885,47 @@ void Func_77aa40() {
 
 int g_94db10 = 32; // 0x94db10 one-time init flag for the call through 0x8a00d8
 
-// Sums the 24-bit words of its own code bytes [0x77a9e5, 0x77aa18) via Func_77a960 (the compiler emitted
-// the range bounds as code addresses, so this reads this function's own code: a self-check).
-// The one-time call through 0x8a00d8 is kept as inline asm (its target is not identified).
+// Never called (no call or stored address of 0x77a9d0 or 0x77a960 in the exe): an anti-tamper kit's leftover. It sums
+// the 24-bit words of its own code between two inline-asm marks (each stores its own address: `start`, `end`), and
+// once calls GetCurrentThread (a no-argument API) with marker values in eax / ecx and &g_94db10 in ebx: a signature
+// for a post-build tool. The kit is not identified; the macros are written out as inline asm.
 // 0x77a9d0
 int Func_77a9d0() {
-    unsigned int* lo = g_77a9e5;
-    unsigned int* hi = g_77aa18;
-    if (g_94db10) {
-        __asm {
-            push eax
-            push ebx
-            push ecx
-            lea ebx, g_94db10
-            mov eax, 0x937502a4
-            mov ecx, 0xcc2f0ab3
-            call DWORD PTR g_8a00d8
-            pop ecx
-            pop ebx
-            pop eax
-        }
+    unsigned int* lo = 0;
+    unsigned int* hi = 0;
+    int sum;
+    __asm {
+    start:
+        push eax
+        push ebx
+        mov eax, offset start
+        lea ebx, lo
+        mov [ebx], eax
+        pop ebx
+        pop eax
+        cmp g_94db10, 0
+        je end
+        push eax
+        push ebx
+        push ecx
+        lea ebx, g_94db10
+        mov eax, 0x937502a4
+        mov ecx, 0xcc2f0ab3
+        call GetCurrentThread
+        pop ecx
+        pop ebx
+        pop eax
+    end:
+        push eax
+        push ebx
+        mov eax, offset end
+        lea ebx, hi
+        mov [ebx], eax
+        pop ebx
+        pop eax
     }
-    return Func_77a960(lo, hi);
+    sum = Func_77a960(lo, hi);
+    return sum;
 }
 
 // Declarations for 0x779e40 / 0x77a040 (this unit only).

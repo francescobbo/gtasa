@@ -29,9 +29,11 @@ public:
 };
 typedef char COctTree_size_check[sizeof(COctTree) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
+extern class COctTreeBase g_c4ece4; // 0xc4ece4
 class COctTreeBase : public COctTree {
 public:
     COctTreeBase();                                      // 0x5c0300
+    ~COctTreeBase();                                     // 0x5c0160 (the base destructor after the vtable store)
     int Func_5c0000(int a0);                             // 0x5c0000
     bool Func_5c04e0(int a0, int a1, int a2);            // 0x5c04e0
     void ReduceBranches(int a0);                            // 0x5c05c0 (gta-reversed, by behaviour)
@@ -42,11 +44,10 @@ public:
 };
 typedef char COctTreeBase_size_check[sizeof(COctTreeBase) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
-// The pool of nodes frees its arrays with the scalar operator delete (see Pool.h).
-template <>
-struct PoolFreesScalar<COctTree> {
-    enum { value = 1 };
+// the pool has a destructor (Flush, inlined into the atexit function 0x89da40) and a constructor that stores nothing
+struct COctTreePool : ObjectPool<COctTree> {
+    ~COctTreePool() { Flush(); }
 };
-extern ObjectPool<COctTree> gOctTreePool; // 0xc4ed38 (objects, flags, size, firstFree, ownsArrays)
+extern COctTreePool gOctTreePool; // 0xc4ed38 (objects, flags, size, firstFree, ownsArrays)
 
 inline void* COctTree::operator new(size_t) { return gOctTreePool.New(); }

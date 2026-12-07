@@ -25,6 +25,7 @@
 #include "ColModel.h"
 #include "PedIntelligence.h"
 #include "C2dEffect.h"
+#include "Formation.h"
 int g_ca3df4_638; // 0xca3df4
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
@@ -240,9 +241,6 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     return out;
 }
 
-void __fastcall Func_6c7e40(void* result, int); // 0x6c7e40 clears the 0x13c-byte result (status and the 0x124.. tail)
-void Func_6c7f50(int* status, float x, float y, float z, void* a4, void* p6, void* p7, void* p8,
-                 float f9); // 0x6c7f50 nine cdecl args (arg 1 = status + two points)
 float __CIsqrt(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 
 // 0x638f60
@@ -270,22 +268,16 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             CEntity* e = r->entity;
             if (!e) return false;
             CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
-            struct {
-                int status;
-                float p1[3];
-                float p2[3];
-                char rest[0x13c - 0x1c]; // the result is 0x13c bytes
-            } rr;
-            Func_6c7e40(&rr, 0);
-            Func_6c7f50(&rr.status, from[0], from[1], from[2], e->m_matrix, &col->m_boundSphereCenter,
-                        col, &col->m_vecMax, 1000000.0f);
-            if (rr.status != 2) return false;
+            CPointList rr;
+            CFormation::FindCoverPointsBehindBox(&rr, from[0], from[1], from[2], e->m_matrix, &col->m_boundSphereCenter,
+                        &col->m_vecMin, &col->m_vecMax, 1000000.0f);
+            if (rr.count != 2) return false;
             CVector* p = who->m_matrix ? &who->m_matrix->pos : (CVector*)&who->m_placement;
-            float dx1 = rr.p1[0] - p->x, dy1 = rr.p1[1] - p->y;
-            float dx2 = rr.p2[0] - p->x, dy2 = rr.p2[1] - p->y;
+            float dx1 = rr.points[0].x - p->x, dy1 = rr.points[0].y - p->y;
+            float dx2 = rr.points[1].x - p->x, dy2 = rr.points[1].y - p->y;
             float d1 = __CIsqrt(dx1 * dx1 + dy1 * dy1);
             float d2 = __CIsqrt(dx2 * dx2 + dy2 * dy2);
-            float* src = d2 <= d1 ? rr.p2 : rr.p1;
+            float* src = d2 <= d1 ? &rr.points[1].x : &rr.points[0].x;
             out[0] = src[0];
             out[1] = src[1];
             out[2] = src[2];

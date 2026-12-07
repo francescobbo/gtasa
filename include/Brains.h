@@ -33,7 +33,7 @@ typedef char tScriptForBrains_size_check[sizeof(tScriptForBrains) == 0x14 || siz
 
 class CBrains {
 public:
-    CBrains();                                         // 0x4706a0 (the static initializer of 0xb08648 jumps here)
+    __declspec(noinline) CBrains();                                         // 0x4706a0 (the static initializer of 0xb08648 jumps here)
     __declspec(noinline) void Func_46f930();           // 0x46f930 every record: id -1, types 0xff, active 1, radius 5.0
     void SwitchAllObjectBrainsWithThisID(char objectGroupingId, char isBrainActive); // 0x46f970 (gta-reversed name, the behaviour matches)
     // gta-reversed names (ScriptsForBrains.cpp), behaviour matches; the bodies are in src/Tasks/TaskTypes/unit_46f3a0.cpp
@@ -54,4 +54,4 @@ public:
     tScriptForBrains m_aScriptForBrains[70];                                      // +0x0: 70 records, 0x14 each
 };
 typedef char CBrains_size_check[sizeof(CBrains) == 0x578 || sizeof(void*) != 4 ? 1 : -1];
-extern CBrains gBrains; // 0xb08648 keep extern: the class has a constructor, its initializer is not written yet
+extern CBrains gBrains; // 0xb08648

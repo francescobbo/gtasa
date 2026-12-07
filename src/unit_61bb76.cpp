@@ -2,6 +2,7 @@
 #define CEVENTESCALATOR_CTOR_INLINE // the original inlines the CEventEscalator ctor into Clone
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) in CEventEscalator::Clone
 #include "Ped.h"
+#include <float.h>
 #include "ColPoint.h"
 #include "Maths.h"
 #include "PedGroup.h"
@@ -2445,7 +2446,6 @@ bool Func_620010(CPed* param_1, CPed* param_2) {
 // ---- Drafted functions (15)
 
 float g_94575c = 2.5f; // 0x94575c
-extern float g_8a3e6c;                                        // 0x8a3e6c
 char g_cc60f8[2272]; // 0xcc60f8
 void* EventNew(unsigned int size);                   // 0x4bd3d0
 
@@ -2713,7 +2713,7 @@ CEvent* CEventEscalator::Clone() {
 
 // 0x61fac0
 CPed* GetAttractorPed(char* fx) {
-    float bestDist2 = g_8a3e6c;
+    float bestDist2 = FLT_MAX;
     CPed* bestPed = 0;
     ObjectPool<CPed>* pool = gPedPool;
     int i = pool->size;
@@ -2900,3 +2900,6 @@ void CInterestingEvents::ScanForNearbyEntities() {
         }
     }
 }
+
+// 0x8b764c: the static-counter threshold (30) other task units compare against; its own unit's code never reads it (the original loads it from memory elsewhere)
+extern const int g_8b764c = 30; // 0x8b764c

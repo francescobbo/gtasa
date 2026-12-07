@@ -138,8 +138,8 @@ public:
 // a sphere with the index of the frustum plane that rejected it last
 struct CFxPlane;
 struct CFxSphere {
-    CFxSphere() { m_plane = 0; }    // the inlined copy of the ctor; the out-of-line one is Func_4b1580 below
-    CFxSphere* Func_4b1580();       // 0x4b1580 the out-of-line copy of the ctor (returns this)
+    CFxSphere();                    // 0x4b1580 (m_plane = 0; the units that only see the declaration call it)
+    explicit CFxSphere(bool) { m_plane = 0; } // the same constructor inlined where the original's unit sees its body (IsVisible, unit_4b261b.cpp; our unit is a file of its own)
     bool IsCollision(CFxSphere* s); // 0x4b15d0 spheres overlap
     float Func_4b1640(CFxPlane* p); // 0x4b1640 signed distance of m_centre to the plane (only +0..+8 of this are read)
     CVector m_centre;               // +0x0
@@ -155,7 +155,7 @@ struct CFxPlane {
 
 // the camera frustum as a bounding sphere plus 4 side planes
 struct CFxFrustum {
-    CFxFrustum* Func_4b05a0();     // 0x4b05a0 the out-of-line copy of the ctor (the sphere's ctor, returns this)
+    CFxFrustum();                  // 0x4b05a0 (the sphere's constructor; the manager's constructor inlines it)
     int IsCollision(CFxSphere* s); // 0x4b1670
     CFxSphere m_sphere;            // +0x0
     CFxPlane m_planes[4];          // +0x14

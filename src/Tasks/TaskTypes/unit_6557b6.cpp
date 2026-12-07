@@ -29,7 +29,7 @@ void Func_655800(CPed* ped, float* out) {
 
 extern void* Func_639c00(unsigned size);                                                                   // 0x639c00 operator new (TaskNew)
 extern float g_9484d4;                                                                                     // 0x9484d4
-extern int g_8ba7a8;                                                                                       // 0x8ba7a8
+extern const int g_8ba7a8;                                                                                       // 0x8ba7a8
 
 // 0x6558a0
 // draft: the asm's SEH state (local_8) and the explicit vtable store are not modelled

@@ -1036,6 +1036,9 @@ float g_cac930 = g_94a7b8 * 10.0; // 0xcac930
 // 0x89de70 target: ??__Fg_cac944@@YAXXZ
 CMatrix g_cac944; // 0xcac944
 
+// 0x89c730 target: ??__EgHandlingMgr@@YAXXZ
+CHandlingMgr gHandlingMgr; // 0xcaca10
+
 // 0x6f4040
 void CSpecialPlateHandler::Remove(int index) {
     if (index >= 0 && m_nCount != 0) {

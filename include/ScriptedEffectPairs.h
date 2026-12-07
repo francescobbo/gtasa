@@ -11,13 +11,16 @@ struct CScriptedEffectPair { // 0x24 bytes
     } Effects[2];
     char UsePartnerImmediately; // +0x20
     char pad_21[3];
+    CScriptedEffectPair();  // 0x729f60 (every index -1 except Effects[1].PartnerTask; UsePartnerImmediately 0)
+    ~CScriptedEffectPair(); // 0x7296c0 (empty)
 };
 typedef char CScriptedEffectPair_size_check[sizeof(CScriptedEffectPair) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
 struct CScriptedEffectPairs { // 0x94 bytes
     int NumPairs;                // +0x0 entries of Pairs in use
     CScriptedEffectPair Pairs[4]; // +0x4
-    __declspec(noinline) CScriptedEffectPairs();
+    CScriptedEffectPairs();                          // 0x729f80 constructs Pairs[4], then Func_729740
+    __declspec(noinline) void Func_729740();         // 0x729740 every pair back to its defaults, NumPairs 0
     void Add(const CScriptedEffectPair* pair); // 0x7297c0
 };
 typedef char CScriptedEffectPairs_size_check[sizeof(CScriptedEffectPairs) == 0x94 || sizeof(void*) != 4 ? 1 : -1];

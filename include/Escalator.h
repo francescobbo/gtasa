@@ -11,6 +11,8 @@ class CObject;
 // +0xa4 m_Entity, +0xa8 m_StepObjects[42]).
 class CEscalator {
 public:
+    CEscalator();  // 0x734290
+    ~CEscalator(); // 0x7342b0 (the matrix member's destructor)
     void AddThisOne(const CVector& a, const CVector& b, const CVector& c, const CVector& d, char flag, CEntity* owner); // 0x734cb0
     void SwitchOff();                                                                                                   // 0x734b00 (gta-reversed name: same behaviour) deletes the step objects
     void Update();                                                                                                // 0x735340
@@ -29,4 +31,4 @@ public:
     CObject* objects[42]; // +0xa8 the step objects (CObject: the steps are made with new CObject)
 };
 typedef char CEscalator_size_check[sizeof(CEscalator) == 0x150 || sizeof(void*) != 4 ? 1 : -1];
-extern CEscalator gRecs_ccef50[32]; // 0xccef50 keep extern: the class has a constructor, its initializer is not written yet
+extern CEscalator gRecs_ccef50[32]; // 0xccef50

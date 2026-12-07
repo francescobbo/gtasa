@@ -1102,3 +1102,11 @@ COFF data; do not assume the same representation with multiple/virtual inheritan
   addresses swapped. Swap the statements.
 - **An unwind funclet calls the destructor out of line** even when the normal path inlines it: the function the
   funclet jumps to IS the class's destructor (0x4ffeb0 for the user-track vector).
+
+## `delete[]` / `new[]`: ??3 / ??2 or ??_V / ??_U is chosen by `<new>`
+
+MSVC 2010 compiles `delete[] p`, `operator delete[](p)`, the vector deleting dtors (`??_E`) and `new T[n]` to the
+scalar `??3` (0x8534bd) / `??2` (0x8535ae) unless a declaration of `operator delete[]` / `operator new[]` is in
+scope, which `<new>` brings: then `??_V` (0x8533b5) / `??_U` (0x852ef2). `./match` masks the call target, only
+`relocs.py` sees it. So a shared header must not include `<new>` or declare them: the unit does, when its
+original calls `??_V` / `??_U`. A unit that needs placement new but calls `??3` includes `PlacementNew.h`.

@@ -89,6 +89,10 @@ void CAnimBlendAssociation::Func_45f5e0(float a0) { speed = a0; }
 // 0x45f640
 CAnimBlendAssocGroup* Func_45f640(int a0) { return &gAnimAssocGroups[a0]; }
 
+// the implicit destructor: the member's destructor (0x5647f0) at +4
+// 0x45f670
+CPlayerInfo::~CPlayerInfo() {}
+
 // 0x45f690
 unsigned char GetAnimAssociationFlag(int index) {
     CAnimBlock* block = gAnimAssocGroups[index].block;
@@ -1045,7 +1049,7 @@ float g_9f74a0_45f; // 0x9f74a0
 float g_9f74a4_45f; // 0x9f74a4
 float g_9f74a8_45f; // 0x9f74a8
 CCamera* g_9f74c4_45f; // 0x9f74c4 the saved copy of gCamera
-extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0] keep extern: the class has a constructor, its initializer is not written yet
+extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
 extern float gTimeScale;          // 0xc0fd58
 extern float gTimeStep;          // 0xc0fd50
 extern unsigned gPrevTimeInMs_c0fd60;       // 0xc0fd60
@@ -1075,7 +1079,6 @@ float g_9f7494_45f; // 0x9f7494
 float g_9f7490_45f; // 0x9f7490
 extern int g_bffbdc;            // 0xbffbdc
 int g_9f748c_45f; // 0x9f748c
-extern char g_8a1d6c[4];         // 0x8a1d6c
 
 void Func_5b34c0(int a0, CAutomobile* a1, int a2);                                                                                   // 0x5b34c0
 void WorldRemove(void* ent);                                                                                                // 0x57c480
@@ -1278,7 +1281,7 @@ void Func_4609b0() {
         }
         FileClose(fd);
     }
-    SetWorkDir(g_8a1d6c);
+    SetWorkDir("");
 }
 
 // 0x4610f0
@@ -2382,3 +2385,7 @@ void Func_464d40() {
     AudioEngine.SetEffectsMasterVolume(0);
     AudioEngine.SetMusicMasterVolume(0);
 }
+
+// 0x899580 target: ??__Eg_abaa60_45f@@YAXXZ
+// 0x89d2c0 target: ??__Fg_abaa60_45f@@YAXXZ
+CPlayerInfo g_abaa60_45f; // 0xabaa60

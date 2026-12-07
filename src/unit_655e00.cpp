@@ -6,7 +6,6 @@
 #include "IKChain.h"
 #include "Timer.h"
 
-extern char g_8a1d6c[4]; // 0x8a1d6c keep extern: the empty string is passed as char* in 6 units (their use sites are outside this wave)
 extern float gTimeStep; // 0xc0fd50 time step
 
 // the first argument is unused
@@ -44,7 +43,7 @@ CTaskSimpleIKChain::~CTaskSimpleIKChain() {
 
 // 0x655f30
 CTask* CTaskSimpleIKChain::Clone() {
-    CTaskSimpleIKChain* n = new CTaskSimpleIKChain(g_8a1d6c, m_EffectorBone, m_EffectorOffset, m_PivotBone, m_TargetEntity, field_2c, m_OffsetPos,
+    CTaskSimpleIKChain* n = new CTaskSimpleIKChain("", m_EffectorBone, m_EffectorOffset, m_PivotBone, m_TargetEntity, field_2c, m_OffsetPos,
                                                    m_Speed, m_Duration, m_BlendDuration);
     if (((intptr_t)m_IKChain) != 0) {
         n->m_Blend = m_Blend; // sic: a failed allocation writes through null here too
@@ -157,7 +156,7 @@ int CTaskSimpleIKLookAt::GetTaskType() { return 266; }
 // CTaskSimpleIKLookAt's Clone: the LookAt ctor (0x656210, 11 arguments) on the new 0x5c object
 // 0x656360
 CTask* CTaskSimpleIKLookAt::Clone() {
-    CTaskSimpleIKLookAt* n = new CTaskSimpleIKLookAt(g_8a1d6c, m_TargetEntity, m_Duration, field_2c, m_OffsetPos, m_bUseTorso, m_Speed,
+    CTaskSimpleIKLookAt* n = new CTaskSimpleIKLookAt("", m_TargetEntity, m_Duration, field_2c, m_OffsetPos, m_bUseTorso, m_Speed,
                                                      m_BlendDuration, m_nPriority);
     if (((intptr_t)m_IKChain) != 0) {
         n->m_Blend = m_Blend;
@@ -173,7 +172,7 @@ CTask* CTaskSimpleIKLookAt::Clone() {
 // 0x656410
 bool CTaskSimpleIKLookAt::CreateIKChain(CPed* ped) {
     m_PivotBone = 4;
-    m_IKChain = (IKChain_c*)gIkMgr.Func_6364f0(g_8a1d6c, 0, ped, m_EffectorBone, m_EffectorOffset, 4, m_TargetEntity,
+    m_IKChain = (IKChain_c*)gIkMgr.Func_6364f0("", 0, ped, m_EffectorBone, m_EffectorOffset, 4, m_TargetEntity,
                                   field_2c, m_OffsetPos, m_Speed, m_nPriority);
     if (!m_IKChain)
         return false;
@@ -221,7 +220,7 @@ int CTaskSimpleIKPointArm::GetTaskType() { return 272; }
 
 // 0x656710
 CTask* CTaskSimpleIKPointArm::Clone() {
-    CTaskSimpleIKPointArm* n = new CTaskSimpleIKPointArm(g_8a1d6c, this->field_58, m_TargetEntity, field_2c, m_OffsetPos,
+    CTaskSimpleIKPointArm* n = new CTaskSimpleIKPointArm("", this->field_58, m_TargetEntity, field_2c, m_OffsetPos,
                                                          m_Speed, m_BlendDuration);
     if (((intptr_t)m_IKChain) != 0) {
         n->m_Blend = m_Blend; // sic: a failed allocation writes through null here too
@@ -274,7 +273,7 @@ CTaskSimpleIKLookAt::~CTaskSimpleIKLookAt() {}
 // slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
 // 0x655ff0
 bool CTaskSimpleIKChain::CreateIKChain(CPed* ped) {
-    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0(g_8a1d6c, 3, ped, m_EffectorBone, m_EffectorOffset, m_PivotBone, m_TargetEntity,
+    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0("", 3, ped, m_EffectorBone, m_EffectorOffset, m_PivotBone, m_TargetEntity,
                                      field_2c, m_OffsetPos, m_Speed, 3);
     m_IKChain = chain;
     if (chain)
@@ -293,7 +292,7 @@ CTaskSimpleIKPointArm::~CTaskSimpleIKPointArm() {}
 // 0x6567b0
 bool CTaskSimpleIKPointArm::CreateIKChain(CPed* ped) {
     m_PivotBone = 4;
-    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0(g_8a1d6c, (this->field_58 != 0) + 1, ped, m_EffectorBone,
+    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0("", (this->field_58 != 0) + 1, ped, m_EffectorBone,
                                      m_EffectorOffset, 4, m_TargetEntity, field_2c, m_OffsetPos, m_Speed, 3);
     m_IKChain = chain;
     return chain != 0;

@@ -457,7 +457,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
 }
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
-extern int g_8ba7a8;   // 0x8ba7a8
+extern const int g_8ba7a8;   // 0x8ba7a8
 extern float g_9484d4; // 0x9484d4
 
 // 0x6290b0

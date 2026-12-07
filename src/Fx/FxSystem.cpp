@@ -18,10 +18,7 @@ extern CFxMemoryPool gFxMemoryPool;           // 0xb126fc (the effects pool, gFx
 void FxPrim_c::Func_4b1560(char a0) { m_enabled = a0; }
 
 // 0x4b1580
-CFxSphere* CFxSphere::Func_4b1580() {
-    m_plane = 0;
-    return this;
-}
+CFxSphere::CFxSphere() { m_plane = 0; }
 
 // 0x4b1590
 void* Func_4b1590(int a0, int a1) {

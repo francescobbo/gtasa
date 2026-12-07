@@ -6,6 +6,9 @@ class CPedGroupMembership;
 
 class CPedList {
 public:
+    // CPedList() is Empty() (locals: the call to 0x6c7cd0; the statics of CFormation: Empty inlined into the static initializers)
+    CPedList() { Empty(); }
+    ~CPedList() {}
     void Empty();                               // 0x6c7cd0 cleared
     void BuildListFromGroup_NoLeader(CPedGroupMembership* m);   // 0x6c7d40 the group's members (gta-reversed, by behaviour)
     void FillUpHoles();                         // 0x6c7da0 compacted (nulls removed)

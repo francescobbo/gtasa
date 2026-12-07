@@ -205,6 +205,10 @@ bool IKChain_c::Func_635c90(float range, float* out) {
     return false;
 }
 
+// 0x89bde0 target: ??__EgIkMgr@@YAXXZ
+// 0x89dcd0 target: ??__FgIkMgr@@YAXXZ
+CIkMgr gIkMgr; // 0xca21e0
+
 // 0x635d20
 CIkMgr::CIkMgr() {}
 

@@ -7,6 +7,7 @@
 #include "FxManager.h"
 #include "ColSphere.h"
 #include "ColModel.h"
+#include "ColData.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Object.h"
 #include "ObjectInfo.h"
@@ -16,10 +17,8 @@
 #include "TaskManager.h"
 
 // Placeholder globals of the fight code (names from the addresses; no evidence for more).
-void* g_ca5088; // 0xca5088 init flag: &g_ca508c once set
-short g_ca508c; // 0xca508c
-void* g_ca5094; // 0xca5094 the CColSphere the fight uses
-char g_ca4ff4; // 0xca4ff4
+CColSphere gFightSphere_ca4ff4; // 0xca4ff4 the sphere of the fight's col model (gColModel_ca505c -> gColData_ca508c)
+extern CColData gColData_ca508c; // 0xca508c (unit_6452b8.cpp)
 extern CColModel gColModel_ca505c; // 0xca505c (the col model owner's type; the fight writes its bound box and sphere)
 
 // callees (this-call with the object in ecx): member calls on the class that declares the address.
@@ -76,13 +75,13 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
 
 // 0x63cf50
 void CTaskSimpleFight::Func_63cf50(float radius) {
-    if (g_ca5088 == 0) {
-        g_ca5088 = &g_ca508c;
-        g_ca5094 = &g_ca4ff4;
-        g_ca508c = 1;
+    if (gColModel_ca505c.m_pColData == 0) {
+        gColModel_ca505c.m_pColData = &gColData_ca508c;
+        gColData_ca508c.m_pSpheres = &gFightSphere_ca4ff4;
+        gColData_ca508c.m_nNumSpheres = 1;
     }
     CVector c = {0.0f, 0.0f, 0.0f};
-    ((CColSphere*)g_ca5094)->Set_41aa80(radius, c, 0, 0, 0xff);
+    gColData_ca508c.m_pSpheres->Set_41aa80(radius, c, 0, 0, 0xff);
     gColModel_ca505c.m_boundSphereRadius = radius;
     gColModel_ca505c.m_boundSphereCenter.x = gColModel_ca505c.m_boundSphereCenter.y = gColModel_ca505c.m_boundSphereCenter.z = 0.0f;
     radius = -radius;

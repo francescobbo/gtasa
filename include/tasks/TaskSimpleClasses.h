@@ -1292,6 +1292,7 @@ public:
 class CTaskSimpleGoToPoint : public CTaskSimpleGoTo { // vtable 0x8baedc
 public:
     CTaskSimpleGoToPoint(int moveState, CVector* target, float radius, bool a3, bool a4); // 0x691390
+    ~CTaskSimpleGoToPoint();   // 0x691400
     CTask* Clone();                                                                       // 0x696730
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x691410
@@ -1671,7 +1672,7 @@ public:
     CEntity* m_TargetEntity;   // +0x60 (gta-reversed, by use)
     CFxSystem* m_ThrusterFX; // +0x64 (fx, Kill) (gta-reversed, by use)
     CFxSystem* field_68; // +0x68 (fx, Kill)
-    float m_FxKeyTime; // +0x6c a lean 0..1 moved by +-g_8a1d10 each frame towards 0 / 1 (DoJetPackEffect 0x6a70c0), zeroed as one dword by the jetpack fx code; covers +0x6f, the old field_6f (never used) (gta-reversed, by use)
+    float m_FxKeyTime; // +0x6c a lean 0..1 moved by +-the double at 0x8a1d10 (0.1f) each frame towards 0 / 1 (DoJetPackEffect 0x6a70c0), zeroed as one dword by the jetpack fx code; covers +0x6f, the old field_6f (never used) (gta-reversed, by use)
 public:
     void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
     void RenderJetPack(CPed* ped); // 0x6ab620  (from Ped.cpp) (gta-reversed, by behaviour)
@@ -2117,7 +2118,7 @@ public:
     char m_bAnimBlockRefAdded; // +0x9 (gta-reversed CTaskSimpleSwim, by use: the dtor's RemoveAnimBlockRef)
     short m_nSwimState; // +0xa state (4: the dive / climb out) (gta-reversed, by use)
     int m_AnimID;   // +0xc the anim id the swim ends with (0xbf: none) (gta-reversed, by use)
-    float field_10; // +0x10 a float, stored from g_8a1dc8 by the ctor (0x6b5690)
+    float field_10; // +0x10 a float, stored from the float at 0x8a1dc8 (-1.0f) by the ctor (0x6b5690)
     float field_14; // +0x14 (gta-reversed m_vecPos; x; float by use in 0x6b64c0)
     float field_18; // +0x18 (m_vecPos y, by use in 0x6b64c0)
     float field_1c; // +0x1c (m_vecPos z, by use in 0x6b64c0)

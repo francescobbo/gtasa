@@ -18,3 +18,18 @@ public:
     float field_74;                                                      // +0x74
 };
 typedef char CClothes_size_check[sizeof(CClothes) == 0x78 || sizeof(void*) != 4 ? 1 : -1];
+// the texture keys and the two body stats of the clothes at 0xc4a2d0: the same layout as CClothes from +0x28 on (field_0[10..27], field_70, field_74),
+// zeroed by the static initializer 0x89b6c0 (the model keys in front of it, 0xc4a2a8..0xc4a2d0, are not)
+struct CClothesTextureKeys {
+    CClothesTextureKeys() {
+        for (int i = 0; i < 18; i++)
+            keys[i] = 0;
+        fat = 0.0f;
+        muscle = 0.0f;
+    }
+    int keys[18];  // +0x0
+    float fat;     // +0x48
+    float muscle;  // +0x4c
+};
+typedef char CClothesTextureKeys_size_check[sizeof(CClothesTextureKeys) == 0x50 || sizeof(void*) != 4 ? 1 : -1];
+extern CClothesTextureKeys gClothesSlots_c4a2d0; // 0xc4a2d0 (overlaps CClothes gClothesModels_c4a2a8 from its field_0[10] on)

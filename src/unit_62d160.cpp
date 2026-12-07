@@ -68,8 +68,6 @@
 int gPedTypeCounts_c9bf78[21]; // 0xc9bf78 live peds per category (indexed by ped type)
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned char gPedGroupChances[8640]; // 0xc98fe8
-extern float gDraft_8a1d40; // 0x8a1d40 kept as a named constant: a literal changes the code here
-extern float gDraft_8aea58; // 0x8aea58 kept as a named constant: a literal changes the code here
 CIdList gGangCars[11]; // 0xc9bd80
 unsigned short g_93fe04 = 65535; // 0x93fe04
 unsigned short g_93fe08 = 65535; // 0x93fe08
@@ -126,8 +124,8 @@ int GetRegionalPedModel();                                                      
 int RandomRange(int lo, int hi);                                            // 0x407320 random int in [lo, hi)
 extern char g_c9d00d;                                                           // 0xc9d00d
 int Func_5fa5a0(short type);                                                    // 0x5fa5a0
-extern const int g_8b7348_62d;                                                  // 0x8b7348 (.rdata: 1) keep extern: a const definition here folds the loads in 0x62e760 (MATCH lost)
-extern const int g_8b734c_62d;                                                  // 0x8b734c (.rdata: 5) keep extern: same as 0x8b7348
+extern const int g_8b7348_62d; // 0x8b7348 (1) the lo of the random range in 0x62e760 / 0x631af0, loaded from memory by both: the definition is in another unit (a const defined in this one folds the loads: tried a scalar, a definition at the end of the file and a {1, 5} array)
+extern const int g_8b734c_62d; // 0x8b734c (5) the hi of that range
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                 // 0x5b3320 m * v plus translation
 void Func_634220();                                                             // 0x634220
 void Func_633af0();                                                             // 0x633af0
@@ -2853,11 +2851,11 @@ void CIdList::SortByUsage() {
 extern unsigned char gClockHours;  // 0xbfd4c7
 
 // 0x62e8a0
-long double Func_62e8a0(unsigned int param_1) {
+float Func_62e8a0(unsigned int param_1) {
     if ((param_1 != g_93ff34) && (param_1 != g_93ff38)) {
-        return (long double)gDraft_8a1d40;
+        return 80.0f;
     }
-    return (long double)gDraft_8aea58;
+    return 750.0f;
 }
 
 // 0x62f520

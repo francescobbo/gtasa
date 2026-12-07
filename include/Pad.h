@@ -5,6 +5,8 @@ class CPed;
 // Members: the union of the units' own views of it (tools/mergetype.py), each noted with its source.
 class CPad {
 public:
+    CPad();                                                                             // 0x552b50 (Clear(true, true); the static initializer's element constructor)
+    ~CPad();                                                                            // 0x54f8d0 (empty)
     bool IsCutsceneSkipKeyPressed();                                                    // 0x4dfb00 tests two keyboard edge transitions
     bool IsStdKeyJustDown(unsigned char key);                                    // 0x4dfb30 down now (0xc00548), up before (0xc002d8)
     bool Func_778d50();                                                          // 0x778d50 reads globals only (this unused)

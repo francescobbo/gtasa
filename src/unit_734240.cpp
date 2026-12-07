@@ -72,6 +72,22 @@ float Func_734240() {
     return static_cast<const volatile float&>(g_ccef30);
 }
 
+// 0x734290
+CEscalator::CEscalator() {
+    matrix.m_attached = 0;
+    matrix.m_ownsAttached = 0;
+    created = 0;
+    for (int i = 0; i < 42; i++)
+        objects[i] = 0;
+}
+
+// 0x7342b0
+CEscalator::~CEscalator() {}
+
+// 0x89cab0 target: ??__EgRecs_ccef50@@YAXXZ
+// 0x89dfa0 target: ??__FgRecs_ccef50@@YAXXZ
+CEscalator gRecs_ccef50[32]; // 0xccef50
+
 // 0x7342d0
 void Func_7342d0() {}
 short gLineIndices_94cf18[38] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, -10486, 14755, -10486, 15523, 14564, 16862}; // 0x94cf18 (0 1 1 2 2 3 ...)

@@ -1475,3 +1475,6 @@ void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* p
     }
     return;
 }
+
+// 0x899640 target: ??__EgBrains@@YAXXZ
+CBrains gBrains; // 0xb08648

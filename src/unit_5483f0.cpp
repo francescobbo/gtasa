@@ -95,9 +95,11 @@
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 CKeyboardState gOldKeyState; // 0xc002c0
 CMouseControllerState gMouseNew; // 0xc007a4
+// 0x89ac20 target: ??__EgPads@@YAXXZ
+// 0x89d6d0 target: ??__FgPads@@YAXXZ
 CPad gPads[2]; // 0xc007e8
 CMouseSettings gMouseSettings; // 0xc33930
-CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
+extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 char g_c33994; // 0xc33994
 void* gWorld; // 0xca3da4
 RwCamera* gRwCamera; // 0xca3da8
@@ -2202,6 +2204,9 @@ int Func_54f000(int msg, void* arg) {
 // 0x54f140
 void Func_54f140() {}
 
+// 0x54f8d0
+CPad::~CPad() {}
+
 // 0x54f8e0
 void Func_54f8e0(char value) { g_c007a0 = value; }
 
@@ -3210,6 +3215,9 @@ void CPad::Update(int index) {
 void Func_552b40() {}
 
 // Both pads Clear(true, true) (inlined in the original), then two flags. Behaviourally equal.
+// 0x552b50
+CPad::CPad() { Clear(true, true); }
+
 // 0x552b60
 void Func_552b60() {
     for (int i = 0; i < 2; i++)
@@ -3806,8 +3814,8 @@ extern char g_c33998;            // 0xc33998
 extern std::vector<CTask*> g_c9671c; // 0xc9671c (the attractor code's task list, unit_606350.cpp)
 extern int g_c97e80;             // 0xc97e80
 extern int gScreenH;             // 0xca3db4
-extern void* g_ca5088;           // 0xca5088
-extern void* g_ca5094;           // 0xca5094
+extern CColModel gColModel_ca505c; // 0xca505c the fight's col model (unit_6452b8.cpp)
+extern CColData gColData_ca508c;   // 0xca508c its data
 char g_cb92e8; // 0xcb92e8
 extern float g_ccef24;           // 0xccef24
 extern char gRenderingMirror;            // 0xce9504
@@ -4675,8 +4683,8 @@ bool Draft_54c7c0() {
     Func_5948e0();
     RemoveTxdSlot(g_bffbb8);
     RemoveTxdSlot(FindTxdSlot("particle"));
-    g_ca5094 = 0;
-    g_ca5088 = 0;
+    gColData_ca508c.m_pSpheres = 0;
+    gColModel_ca505c.m_pColData = 0;
     Func_6a5970();
     // inlined std::vector<CTask*>::erase(begin, end): memmove of the (empty) tail, then end = begin + count
     g_c9671c.erase(g_c9671c.begin(), g_c9671c.end());

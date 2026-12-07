@@ -46,7 +46,6 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 void SetClumpPluginInt(void* obj, int v);                                                                     // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);      // 0x583820
-extern char gPedGroupAllocator[4]; // 0x94565c keep extern: holds addresses in the original, so the declared type is wrong (a CPedGroupDefaultTaskAllocator object)
 void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
@@ -960,7 +959,7 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
         return false;
     }
     CPedGroup* grp = &gPedGroups[g];
-    grp->intel.SetDefaultTaskAllocator((CPedGroupDefaultTaskAllocator*)gPedGroupAllocator);
+    grp->intel.SetDefaultTaskAllocator(&gPedGroupAllocator);
     for (int k = 0; k < made; k++) {
         if (k == 0)
             grp->membership.SetLeader(peds[0]);
@@ -1424,18 +1423,17 @@ void CPedGroupIntelligence::SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocato
     this->defaultAllocator->AllocateDefaultTasks(group, 0);
 }
 
-extern CPedGroupDefaultTaskAllocator gDefaultAllocators_94564c[6]; // 0x94564c: FollowAnyMeans, FollowLimited, ..., (by type; one vtable pointer each, 4 bytes)
 // default allocator by type 0..5 (0 for another)
 // 0x617720
 void CPedGroupIntelligence::SetDefaultTaskAllocatorType(int t) {
     CPedGroupDefaultTaskAllocator* a = 0;
     switch (t) {
-        case 0: a = &gDefaultAllocators_94564c[0]; break;
-        case 1: a = &gDefaultAllocators_94564c[1]; break;
-        case 2: a = &gDefaultAllocators_94564c[2]; break;
-        case 3: a = &gDefaultAllocators_94564c[3]; break;
-        case 5: a = &gDefaultAllocators_94564c[4]; break;
-        case 4: a = &gDefaultAllocators_94564c[5]; break;
+        case 0: a = &gDefaultAllocator_94564c; break;
+        case 1: a = &gDefaultAllocator_945650; break;
+        case 2: a = &gPedGroupAllocStandStill_945654; break;
+        case 3: a = &gDefaultAllocator_945658; break;
+        case 5: a = &gPedGroupAllocator; break;
+        case 4: a = &gDefaultAllocator_945660; break;
     }
     SetDefaultTaskAllocator(a);
 }
@@ -1576,7 +1574,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     }
     // group setup: default allocator, leader = first ped, followers = the rest
     CPedGroup* grp = &gPedGroups[g];
-    grp->intel.SetDefaultTaskAllocator(&gDefaultAllocators_94564c[0]);
+    grp->intel.SetDefaultTaskAllocator(&gDefaultAllocator_94564c);
     grp->membership.SetLeader(peds[0]);
     grp->membership.Process();
     grp->intel.Process();

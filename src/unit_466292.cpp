@@ -787,3 +787,6 @@ void CRGBA::Func_468210(CRGBA* param_2) {
     b = param_2->b;
     a = param_2->a;
 }
+
+// 0x8a3648: script-area debug flag (always 0 in the shipped exe); one .rdata byte just before the CTaskSimpleNone vtable, loaded by TheScripts.cpp / Radar.cpp
+extern const char gDbgScriptAreas = 0; // 0x8a3648

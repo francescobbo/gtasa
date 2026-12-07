@@ -70,8 +70,8 @@ CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishF
 // ---- bulk: the remaining functions of the row ----
 extern float g_9484d0;                                                            // 0x9484d0 60.0
 extern float g_9484d4;                                                            // 0x9484d4 1.0
-extern int g_8ba7a4;                                                              // 0x8ba7a4 1000000
-extern int g_8ba7a8;                                                              // 0x8ba7a8 1000
+extern const int g_8ba7a4;                                                              // 0x8ba7a4 1000000
+extern const int g_8ba7a8;                                                              // 0x8ba7a8 1000
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40

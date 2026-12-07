@@ -17,6 +17,9 @@
 void Func_634d80(RtQuat* src, CVector* out);      // 0x634d80
 void Func_635230(CVector* angles, RtQuat* quat); // 0x635230
 char g_946361_635 = 1; // 0x946361
+// 0x89bd50 target: ??__EgBonePool@@YAXXZ
+// 0x89dc70 target: ??__FgBonePool@@YAXXZ
+CIKBonePool gBonePool; // 0xc9d5c8
 // 0x6347f0
 CIKBone::CIKBone() {}
 

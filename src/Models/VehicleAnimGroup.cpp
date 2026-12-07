@@ -2,6 +2,12 @@
 // CVehicleAnimGroup's two data functions (0x5d7270-0x5d7360): an object file of its own (0x5dab00 calls CopyAnimGroup
 // without seeing its body). File name from gta-reversed.
 
+// 0x5d7260 target: ??1CVehicleAnimGroup@@QAE@XZ
+
+// 0x89c8d0 target: ??__EgVehicleAnimGroups@@YAXXZ
+// 0x89deb0 target: ??__FgVehicleAnimGroups@@YAXXZ
+CVehicleAnimGroup gVehicleAnimGroups[30]; // 0xcb9468
+
 // 0x5d7270
 void CVehicleAnimGroup::CopyAnimGroup(const CVehicleAnimGroup* src) {
     group[0] = src->group[0];

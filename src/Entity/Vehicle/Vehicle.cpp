@@ -119,12 +119,6 @@ unsigned int g_cb92e9; // 0xcb92e9
 unsigned int g_cb92ec; // 0xcb92ec
 float g_d0d09c; // 0xd0d09c
 float g_d0d0a0; // 0xd0d0a0
-extern double g_8a1d70; // 0x8a1d70 kept as a named constant: a literal changes the code here
-extern float g_8a1dc8; // 0x8a1dc8 kept as a named constant: a literal changes the code here
-extern double g_8a1ee0; // 0x8a1ee0 kept as a named constant: a literal changes the code here
-extern double g_8a2310; // 0x8a2310 kept as a named constant: a literal changes the code here
-extern double g_8a2a30; // 0x8a2a30 kept as a named constant: a literal changes the code here
-extern float g_8bd7d8; // 0x8bd7d8 kept as a named constant: a literal changes the code here
 
 class CPad;
 int CGameLogic_IsCoopGameGoingOn(); // 0x444000
@@ -168,12 +162,6 @@ extern double __CIpow(...);   // 0x854b20
 extern double __CIacos(...);  // 0x854db0
 extern int _ftol2_sse(...);   // 0x853e30
 // the exception-frame handlers a draft stores by hand into its SEH record (the compiler generates these)
-extern unsigned char EhHandler_8989e0; // 0x8989e0
-extern unsigned char EhHandler_898a00; // 0x898a00
-extern unsigned char EhHandler_898a26; // 0x898a26
-extern unsigned char EhHandler_898a86; // 0x898a86
-extern unsigned char EhHandler_898b5b; // 0x898b5b
-extern unsigned char g_70f1eb[]; // 0x70f1eb byte table indexed by model id (unnamed; read by 0x70eff0)
 // Ghidra's bit-piece operators
 static inline unsigned int CONCAT13(unsigned char a, unsigned int b) { return ((unsigned int)a << 24) | (b & 0x00ffffffu); }
 static inline unsigned int CONCAT22(unsigned short a, unsigned short b) { return ((unsigned int)a << 16) | (unsigned int)b; }
@@ -3861,7 +3849,11 @@ CColModel gColModel[4]; // 0xcb9338
 // 0x89c8a0 target: ??__EgColModel_cb93f8@@YAXXZ
 // 0x89dea0 target: ??__FgColModel_cb93f8@@YAXXZ
 CColModel gColModel_cb93f8; // 0xcb93f8
-extern CColData gColData_cb9428;     // 0xcb9428 its data: one sphere (the scratch sphere below) keep extern: the class has a constructor, its initializer is not written yet
+// 0x89c8c0 target: ??__EgColData_cb9428@@YAXXZ
+CColData gColData_cb9428; // 0xcb9428 its data: one sphere (the scratch sphere below)
+// 0x89c920 target: ??__Eg_waterCreatureMan@@YAXXZ
+// 0x89ded0 target: ??__Fg_waterCreatureMan@@YAXXZ
+WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8
 CColSphere gColSphere_cb9324; // 0xcb9324
 
 // 0x70a970 target: ??0CRideAnimData@@QAE@XZ
@@ -4950,27 +4942,27 @@ void DraftFunc_70ad60_70c3a0(CVehicle* param_1) {
 }
 
 // 0x70c760
-double __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2) {
-    // 0x8bd7d8 and 0x8a1dc8 are read as floats (fld DWORD), the others as doubles
+float __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2) {
+    // returns float (the -1.0f is fld DWORD 0x8a1dc8, 1500.0f is 0x8bd7d8); the double constants are 500, 950, 1000, 800
     if (param_2 == 1 || param_2 == 2) {
-        if (param_1 < g_8a1d70) {
-            return g_8a1dc8;
+        if (param_1 < 500.0) {
+            return -1.0f;
         }
-        if (param_1 < g_8a2310) {
-            param_1 = (float)(param_1 - g_8a1d70);
+        if (param_1 < 950.0) {
+            param_1 = (float)(param_1 - 500.0);
             return param_1;
         }
-        if (g_8bd7d8 > param_1) {
-            return g_8a1dc8;
+        if (param_1 < 1500.0f) {
+            return -1.0f;
         }
-        param_1 = (float)((param_1 - g_8a1ee0) + g_8a1d70);
+        param_1 = (float)((param_1 - 1000.0) + 500.0);
         return param_1;
     }
-    if (!(param_1 < g_8a2a30)) {
-        param_1 = (float)(param_1 - g_8a2a30);
+    if (!(param_1 < 800.0)) {
+        param_1 = (float)(param_1 - 800.0);
         return param_1;
     }
-    return g_8a1dc8;
+    return -1.0f;
 }
 
 // 0x70c8b0
@@ -5338,7 +5330,7 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
     unsigned int local_8;
 
     sVar1 = param_1->m_modelIndex;
-    switch ((int)sVar1) {
+    switch (sVar1) {
         case 0x1a9:
         case 0x1bf:
         case 0x1d0:
@@ -5354,21 +5346,24 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
             }
             break;
         default:
-            goto switchD_0070f017_caseD_1aa;
+            return;
     }
-    /* WARNING (jumptable): Sanity check requires truncation of jumptable */
-    /* WARNING: Could not find normalized switch variable to match jumptable */
-    switch (g_70f1eb[sVar1]) {
-        case 0:
+    switch (sVar1) {
+        case 0x1a9:
+        case 0x224:
             bVar3 = false;
             local_8 = 0xa0;
-            goto LAB_0070f09f;
-        case 1:
+            iVar6 = 0x26;
+            break;
+        case 0x1bf:
+        case 0x1d0:
+        case 0x1e7:
+        case 0x1f1:
             iVar6 = 0x1f;
             bVar3 = false;
             local_8 = 0x5c;
             break;
-        case 2:
+        case 0x1dc:
             bVar4 = param_1->field_4a9;
             iVar6 = 0x1f;
             bVar3 = true;
@@ -5379,14 +5374,14 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
                 param_1->field_4a9 = bVar4 & 0xfc;
             }
             break;
-        case 3:
+        case 0x208:
+        case 0x240:
             bVar3 = true;
             local_8 = 0x80;
-        LAB_0070f09f:
             iVar6 = 0x26;
             break;
-        case 4:
-            goto switchD_0070f03d_caseD_4;
+        default:
+            return;
     }
     local_c = param_1->m_matrix;
     new (local_6c) CWeapon(iVar6, 5000); // the local CWeapon (ctor 0x76df20), built here only: placement new into its slot
@@ -5446,9 +5441,6 @@ LAB_0070f2b1:
     }
     AudioEngine.ReportWeaponEvent(0x95, iVar6, (CEntity*)param_1); // 0x5130c0
     param_1->m_nGunFiringTime = gTimeMs;
-switchD_0070f03d_caseD_4:
-switchD_0070f017_caseD_1aa:
-    return;
 }
 
 // 0x70f430
@@ -5542,7 +5534,6 @@ void CVehicle::ReactToVehicleDamage(CPed* p) {
 // 0x711d10
 void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVector at) {
     CEntity* param_2 = damager;
-    void* ExceptionList = 0;
     float fVar1;
     int iVar2;
     float fVar3;
@@ -5568,18 +5559,10 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
     float local_1c;
     float local_93f578;
     char local_11;
-    void* local_10;
-    unsigned char* puStack_c;
-    unsigned int local_8;
 
-    local_8 = 0xffffffff;
-    puStack_c = &EhHandler_8989e0;
-    local_10 = ExceptionList;
     local_11 = '\0';
-    ExceptionList = &local_10;
     cVar4 = CanVehicleBeDamaged(damager, param_3, &local_11);
     if (cVar4 == '\0') {
-        ExceptionList = local_10;
         return;
     }
     if (((m_typeStatus & 0xf8) == 0) &&
@@ -5749,14 +5732,11 @@ LAB_007122a8:
         uVar12 = 1;
         (FindPlayerPed(-1))->RaiseWantedLevel(1);
     }
-    ExceptionList = local_10;
-    return;
 }
 
 // 0x712320
 void CVehicle::KillPedsGettingInVehicle() {
     CVehicle* param_1 = this; // the draft's `this`
-    void* ExceptionList = 0;
     char cVar1;
     CTask* iVar2;
     ObjectPool<CPed>* pool;
@@ -5768,18 +5748,11 @@ void CVehicle::KillPedsGettingInVehicle() {
     unsigned char local_32;
     CVehicle* local_1c;
     int local_93f584;
-    void* local_10;
-    unsigned char* puStack_c;
-    unsigned int local_8;
 
-    local_8 = 0xffffffff;
-    puStack_c = &EhHandler_898a00;
-    local_10 = ExceptionList;
     iVar4 = gPedPool->size;
     if (iVar4 != 0) {
         local_93f584 = iVar4 * 0x7c4;
         pool = gPedPool;
-        ExceptionList = &local_10;
         local_1c = (CVehicle*)(intptr_t)param_1;
         do {
             iVar4 = iVar4 + -1;
@@ -5803,8 +5776,6 @@ void CVehicle::KillPedsGettingInVehicle() {
             }
         } while (iVar4 != 0);
     }
-    ExceptionList = local_10;
-    return;
 }
 
 // 0x712740
@@ -7024,7 +6995,6 @@ void CVehicle::SetComponentRotation(void* frame, int axis, float angle, bool kee
 void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool param_4, bool param_5) {
     tBoatHandlingData* param_2 = boat;
     CVehicle* param_1 = this;
-    void* ExceptionList = 0;
     unsigned int* puVar1;
     float fVar2;
     float fVar3;
@@ -7075,13 +7045,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
     float local_1c;
     float local_93f578;
     float local_93f584;
-    void* local_10;
-    unsigned char* puStack_c;
-    unsigned int local_8;
 
-    local_8 = 0xffffffff;
-    puStack_c = &EhHandler_898a86;
-    local_10 = ExceptionList;
     local_74 = 0.0;
     local_70 = 0.0;
     local_6c = 0.0;
@@ -7093,7 +7057,6 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
     if (this->m_nVehicleSubType == 5) {
         local_58 = (CBoat*)param_1;
     }
-    ExceptionList = &local_10;
     cVar9 = gBuoyancy.ProcessBuoyancyBoat(param_1, this->m_buoyancyConstant, (CVector*)&local_74, (CVector*)&local_64, param_4);
     fVar2 = -0.6f;
     dVar8 = 0.05;
@@ -7571,8 +7534,6 @@ LAB_007172e2:
         local_58->m_nBoatFlags =
             local_58->m_nBoatFlags ^ (local_58->m_nBoatFlags ^ local_29) & 1;
     }
-    ExceptionList = local_10;
-    return;
 }
 
 // 0x717310
@@ -8893,7 +8854,6 @@ int WaterCreatureManager_c::TryToFreeUpWaterCreatures(int numToFree) {
 bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float param_5, float param_6) {
     CVector* param_3 = p;
     CListLink* param_4 = leader;
-    void* ExceptionList = 0;
     unsigned int* puVar1;
     float fVar2;
     float fVar3;
@@ -8914,13 +8874,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     float local_1c;
     float local_93f578;
     float local_93f584;
-    void* local_10;
-    unsigned char* puStack_c;
-    unsigned int local_8;
 
-    local_8 = 0xffffffff;
-    puStack_c = &EhHandler_898b5b;
-    local_10 = ExceptionList;
     if (0x95 < gNumTempObjects) {
         return 0;
     }
@@ -8931,7 +8885,6 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
         ppuVar6 = ppuVar6 + 1;
         ppuVar7 = ppuVar7 + 1;
     }
-    ExceptionList = &local_10;
     if (param_4 == 0) {
         fVar3 = (param_5 - param_6) + (float)2.0;
         fVar2 = param_5 - (float)50.0;
@@ -8939,21 +8892,16 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
             fVar2 = fVar3;
         }
         if (param_5 - local_4c < fVar2) {
-            ExceptionList = local_10;
             return 0;
         }
-        ExceptionList = &local_10;
         iVar5 = rand();
         param_3->z = fVar2 + ((float)iVar5 / (float)32767.0) * ((param_5 - local_4c) - fVar2);
     }
     gObjectPool->creating = true;
-    local_8 = 0;
     uVar4 = new CObject(*local_54[0], false);
     this->m_pObject = uVar4;
     gObjectPool->creating = false;
-    local_8 = 0xffffffff;
     if (this->m_pObject == 0) {
-        ExceptionList = local_10;
         return 0;
     }
     this->m_pObject->m_areaCode = (unsigned char)gCurrArea;
@@ -9028,7 +8976,6 @@ bool WaterCreature_c::Init(int param_2, CVector* p, CListLink* leader, float par
     this->m_pObject->UpdateRwFrame();
     WorldAdd(this->m_pObject);
     gNumTempObjects = gNumTempObjects + 1;
-    ExceptionList = local_10;
     return 1;
 }
 

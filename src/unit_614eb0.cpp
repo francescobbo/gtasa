@@ -20,8 +20,8 @@ static const CVector& GroupPedPosition_6159(CPed* ped) {
 }
 
 int RandomRange(int lo, int hi); // 0x407320
-extern int g_8ba7a4;             // 0x8ba7a4
-extern int g_8ba7a8;             // 0x8ba7a8
+extern const int g_8ba7a4;             // 0x8ba7a4
+extern const int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
 // the members leave their vehicles (the leader's, or the one of their enter task): bikes and the
 // like (handling class 0xf / 0x10) by waiting as passenger, others by leaving with a delay of
@@ -295,7 +295,6 @@ void CPedGroup::PlayerGaveCommand_Gather(CPed* p) {
     CPedGroupMembership* m = &membership;
     CPedGroupIntelligence* in = &intel;
     CPedList list;
-    list.Empty();
     list.Func_6c8230(m);
     if (p->GetIntelligence()->Func_61e0c0() && p->m_pVehicle)
         CFormation::GenerateGatherDestinations_AroundCar(&list, (CEntity*)(intptr_t)p->m_pVehicle);

@@ -499,7 +499,6 @@ void SetObjectLod(int a, int b) {
 
 extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
 extern int g_c3099c;                         // 0xc3099c
-extern char g_8a1d6c[4];                      // 0x8a1d6c
 extern char gZoneInfo[380][0x11];            // 0xc2f008 380 rows: stride sizeof(CZoneInfo), gZoneInfos[380] (ZoneInfo.h) from +0x10; keep extern: the bytes are gZoneInfos's (defined in TheZones.cpp)
 int Func_586840(const char* name, int type); // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);        // 0x54d090
@@ -1175,7 +1174,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             StoreParameters(1);
             return 0;
         case 0x846: // is text label variable empty
-            UpdateCompareFlag(strcmp((char*)GetPointerToScriptVariable(2), g_8a1d6c) == 0);
+            UpdateCompareFlag(strcmp((char*)GetPointerToScriptVariable(2), "") == 0);
             return 0;
         case 0x874: { // zone (name) info: low nibble of its first byte = param
             char name[8];

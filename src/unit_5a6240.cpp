@@ -33,6 +33,7 @@ FurnitureItem::FurnitureItem() {}
 FurnitureSubGroup_c::FurnitureSubGroup_c() {}
 // 0x5a6320
 Furniture_c::Furniture_c() {}
+// 0x5a6330 target: ??1Furniture_c@@QAE@XZ
 
 // takes the next free record (false when all 0x80 are used), fills it, puts it at the list's front;
 // a1..a4 are unused
@@ -584,6 +585,16 @@ void FurnitureManager_c::Exit() {
 // 0x5a6770
 // implicit member destruction (m_freeList, then m_nodes, then m_groups); the original's element dtors are thunks to 0x4b02f0 / 0x4b02d0
 FurnitureManager_c::~FurnitureManager_c() {}
+
+// 0x89b350 target: ??__Eg_furnitureMan@@YAXXZ
+// 0x89d910 target: ??__Fg_furnitureMan@@YAXXZ
+FurnitureManager_c g_furnitureMan; // 0xc384f8 (its m_freeList is the list at 0xc3a564)
+// 0x89b3d0 target: ??__Eg_subGroupStore@@YAXXZ
+// 0x89d8d0 target: ??__Fg_subGroupStore@@YAXXZ
+FurnitureSubGroup_c g_subGroupStore[0x80]; // 0xc3a570
+// 0x89b400 target: ??__EgFurnItems_c3b370@@YAXXZ
+// 0x89d8f0 target: ??__FgFurnItems_c3b370@@YAXXZ
+Furniture_c gFurnItems_c3b370[0x100]; // 0xc3b370
 
 void WorldRemove(class CEntity* e);           // 0x57c480
 

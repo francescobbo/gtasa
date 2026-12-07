@@ -2275,12 +2275,12 @@ void Func_41c260_4149() {
 }
 
 // 0x41c310
-// sqrt of x * 128 (the callee at 0x853e30 is taken as the CRT sqrt: the bytes match)
-double Func_41c310(float x) { return sqrt(x * 128.0); }
+// x * 128 to an integer (the tail call goes to __ftol2_sse, 0x853e30); no caller in the exe
+int Func_41c310(float x) { return (int)(x * 128.0); }
 
 // 0x41c330
-// sqrt of x * 4096 (tail-calls the same CRT sqrt as 0x41c310)
-double Func_41c330(float x) { return sqrt(x * 4096.0); }
+// x * 4096 to an integer (tail-calls __ftol2_sse like 0x41c310); no caller in the exe
+int Func_41c330(float x) { return (int)(x * 4096.0); }
 
 // 0x41cdd0
 // true when one of the 8 task slots at +0x10 (non-null) reports id from its vtable slot 4
@@ -2377,12 +2377,12 @@ CVector* CSimpleTransform::GetForward(CVector* out) {
     return out;
 }
 // 0x4218a0
-float Func_4218a0(float x) { return acosf(x); }
+float Func_4218a0(float x) { return asinf(x); } // calls __CIasin (0x8545b0)
 // 0x4218c0
 float Func_4218c0(float x) { return atanf(x); }
 
 // 0x421910
-float Func_421910(float a) { return sin(a); }
+float Func_421910(float a) { return atanf(a); } // calls __CIatan (0x854700), same body as 0x4218c0
 
 // the pitch of the matrix: atan2(right.z, |(right.x, right.y)|), negated when at.z < 0 (name unknown)
 // 0x421ca0

@@ -210,4 +210,4 @@ public:
     int field_1b14; // +0x1b14
     int field_1b18; // +0x1b18
 };
-extern CMenuMgr gMenu; // 0xc33938 keep extern: the class has a constructor, its initializer is not written yet
+extern CMenuMgr gMenu; // 0xc33938

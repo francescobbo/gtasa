@@ -5,7 +5,7 @@ virtual-is-rtti 0
 no-ctor-names 0
 no-address-class-names 19
 class-in-header 2
-no-global-view 0
+no-global-view 1
 no-pad-access 0
 no-raw-new 0
 no-byte-offset 0
@@ -18,10 +18,10 @@ no-field-pun 0
 no-offset-field-names 1901
 no-this-offset-math 0
 no-pointer-int-cast 0
-one-owner 0
+one-owner 1
 one-global-type 1
 one-function-name 7
-no-address-function-names 4054
-global-defined 259
-global-overlap 269
-no-address-global-names 2638
+no-address-function-names 4049
+global-defined 147
+global-overlap 268
+no-address-global-names 2606

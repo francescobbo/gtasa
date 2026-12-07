@@ -70,6 +70,9 @@ void InteriorManager_c::ActivatePeds(char v) { m_ArePedsEnabled = v; }
 float g_9433dc = 0.0004f; // 0x9433dc
 // 0x89b4b0 target: ??__Eg_c3c780@@YAXXZ
 float g_c3c780 = g_9433dc * 10.0; // 0xc3c780
+// 0x89b4d0 target: ??__Eg_interiorMan@@YAXXZ
+// 0x89d980 target: ??__Fg_interiorMan@@YAXXZ
+InteriorManager_c g_interiorMan; // 0xc3c788
 float g_9433f0 = 0.0004f; // 0x9433f0
 // 0x89b4f0 target: ??__Eg_c40ee4@@YAXXZ
 float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
@@ -165,6 +168,7 @@ bool InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c* p) {
 // 0x5ae460
 void InteriorManager_c::ReturnInteriorToPool(CListLink* node) { m_InteriorPool.AddToFront(node); }
 
+#pragma auto_inline(off) // the original's initializer calls the constructor; ours inlined it
 // 0x5ae470
 InteriorManager_c::InteriorManager_c() {
     m_EnExRect.left = 1000000.0f;
@@ -172,6 +176,7 @@ InteriorManager_c::InteriorManager_c() {
     m_EnExRect.right = -1000000.0f;
     m_EnExRect.bottom = -1000000.0f;
 }
+#pragma auto_inline(on)
 
 // the nearest-to-camera entries first; when all points together exceed max, entries are taken in that
 // order while they fit and lie within radius, the rest get skip
@@ -1388,7 +1393,6 @@ char gPedFlags[16]; // 0xc40eb4
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
 // kept: SetTask takes CTask*; the caller passes the new CTaskInteriorBeInHouse as an unsigned int
 // kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
-extern CList gList_c3a564;        // 0xc3a564 the free list of the furniture nodes keep extern: the class has a constructor, its initializer is not written yet
 // 0x560570 + 0x5600f0 as the original spells them at each site: give a placeable without a matrix one (from its placement)
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                              // 0x560570
@@ -1596,7 +1600,6 @@ static inline unsigned int F2Bits_5a74b0(float f) {
     memcpy(&v, &f, sizeof v);
     return v;
 }
-extern const unsigned int gD_8b02b8;    // 0x8b02b8 keep extern: float bits 0x43870000 (270.0f) stored as an int; the F2Bits form is not written yet
 // (redeclaration of Func_5a6670 dropped: stubbed above)
 // (Func_5a82c0 is now a method of Interior_c: Interior.h)
 // (redeclaration of Func_5a6ba0 dropped: stubbed above)
@@ -1710,7 +1713,7 @@ LAB_5ac762:
                 afStack_22c[local_18] = (float)(int)local_8 + (float)0.5;
                 local_18 = iVar9b;
                 afStack_130[iVar9b] = (float)0.5 + (float)iVar7;
-                auStack_1b0[iVar9b] = gD_8b02b8;
+                *(float*)&auStack_1b0[iVar9b] = 270.0f; // 0x8b02b8 float literal (fld/fstp of the pooled constant)
             }
             iVar7 = iVar7 + 1;
         } while (iVar7 <= local_1c);
@@ -2524,7 +2527,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
     unsigned char b;
 
     // draft: the decompiler lost the object pointer behind local_24; taken to be param_1 here
-    if (gList_c3a564.count < 1) goto fail;
+    if (g_furnitureMan.m_freeList.count < 1) goto fail;
     // param_6 carries 1, 2 or 4 as float bit patterns
     if (param_6 == 1.4013e-45f || param_6 == 4.2039e-45f) {
         fVar7 = (float)(unsigned char)cfg->m_nWidthY;
@@ -2596,7 +2599,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
     (void)py;
     (void)pz;
 
-    entry = (FurnitureItem*)gList_c3a564.RemoveHead();
+    entry = (FurnitureItem*)g_furnitureMan.m_freeList.RemoveHead();
     if (entry == 0) goto fail;
     obj_mem = Func_4040a0(0x38);
     obj = obj_mem ? (CEntity*)Func_403e00(obj_mem, 0) : (CEntity*)0;
@@ -2741,7 +2744,7 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
     float local_44 = 0, local_40 = 0, local_3c = 0;
     int local_34 = 0, local_30 = 0, local_7c = 0, local_78 = 0;
 
-    if (gList_c3a564.count > 0) {
+    if (g_furnitureMan.m_freeList.count > 0) {
         new ((void*)local_104) CMatrix((RwMatrix*)&param_1->m_matrix.right.x, false); // CMatrix::CMatrix(RwMatrix*, bool) on the matrix at ebp-0x100
         local_34 = 0;
         local_30 = 0;
@@ -2754,7 +2757,7 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
         local_3c = local_3c + local_18;
         *(CMatrix*)local_bc = *(CMatrix*)local_104 * *(CMatrix*)local_74; // 0x5b2590, 0x5b1e10
         DestroyMatrix_5a74b0(local_74);
-        FurnitureItem* iVar5b = (FurnitureItem*)gList_c3a564.RemoveHead();
+        FurnitureItem* iVar5b = (FurnitureItem*)g_furnitureMan.m_freeList.RemoveHead();
         if (iVar5b != 0) {
             CObject* obj = new CObject((unsigned short)param_3->ModelId(), false);
             iVar5b->m_pObject = obj;
@@ -2805,7 +2808,7 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
             }
             iVar5b->m_pObject = 0;
             (&param_1->m_list)->Remove((CListLink*)iVar5b);
-            gList_c3a564.AddToFront((CListLink*)iVar5b);
+            g_furnitureMan.m_freeList.AddToFront((CListLink*)iVar5b);
         }
         DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
     }
@@ -3229,8 +3232,10 @@ bool InteriorManager_c::AreAnimsLoaded(int a) {
     return gAnimBlocks[idx].isLoaded == 1;
 }
 
+#pragma auto_inline(off) // the original's atexit function jumps to the destructor
 // 0x5ae530
 InteriorManager_c::~InteriorManager_c() {}
+#pragma auto_inline(on)
 
 
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80

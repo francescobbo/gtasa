@@ -74,6 +74,18 @@ typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow) == 0x4c || s
 
 class CRealTimeShadowManager {
 public:
+    // inlined into the static initializer 0x89ccf0 (and its destructor into the atexit function 0x89e040): the two cameras'
+    // constructors are empty and 0x744ae0 is their destructor. The zeroing is a loop because our compiler drops plain
+    // stores of zero into a zero-initialised global.
+    CRealTimeShadowManager() {
+        *(volatile char*)&m_bNeedsReinit = 0; // sic: volatile keeps the store
+        for (int i = 0; i < 16; i++)
+            shadows[i] = 0;
+    }
+    ~CRealTimeShadowManager() {
+        camB.Destroy();
+        camA.Destroy();
+    }
     void ReturnRealTimeShadow(CRealTimeShadow* shadow);     // 0x745190 (ecx = the manager): shadow = a CRealTimeShadow (gta-reversed, by behaviour)
     void Init();                      // 0x745ea0
     CRealTimeShadow* GetRealTimeShadow(CPhysical* e); // 0x746070

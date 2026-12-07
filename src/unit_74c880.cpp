@@ -48,7 +48,7 @@
 #include "rw_api.h"
 extern int gSavedRS_cdb1b0[10]; // 0xcdb1b0
 CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020
-extern float gFlt_8a1d44_752; // 0x8a1d44 kept as a named constant: a literal changes the code here
+extern float gFlt_8a1d44_752; // 0x8a1d44 the pooled 3.0f: the original divides the int alpha by it with fdiv DWORD (0x752277); every literal shape tried (a / 3.0f, (int)a / 3.0f, (float)3, * 1.0f) compiles to fdiv QWORD
 CSkidmark gSkidmarks[32]; // 0xce6890
 CBulletTrace gBulletTraces[16]; // 0xce9510
 CRegisteredMotionBlurStreak gMotionBlurStreaks[4]; // 0xce97d0

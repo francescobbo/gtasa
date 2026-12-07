@@ -373,9 +373,6 @@ unsigned int gDraft_DAT_00c2e59c; // 0xc2e59c
 unsigned int gDraft_DAT_00c2e5a0; // 0xc2e5a0
 char g_c33a04_a4b; // 0xc33a04
 char gHudOn; // 0xc3552a
-extern double g_8a1d10; // 0x8a1d10 kept as a named constant: a literal changes the code here
-extern double g_8a1dd0; // 0x8a1dd0 kept as a named constant: a literal changes the code here
-extern double g_8a1f20; // 0x8a1f20 kept as a named constant: a literal changes the code here
 float g_93f564[12] = {0.0f, 1.0f, 1.0f, -1.0f, -1.0f, -1.0f, 0.6f, 0.6f, 0.6f, 0.6f}; // 0x93f564 12 entries: 0x93f564..0x93f594 is the table (the next object of ours starts at 0x93f594, 48 bytes on); the swim code reads it at byte offsets 0 and +12 from 0x93f564, indexes up to g_bfc510 + 8 (g_bfc510 1..3)
 CEntity* gIgnoredEntity; // 0xc100b0 the entity the line tests skip
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
@@ -398,7 +395,7 @@ int g_bfd4d0; // 0xbfd4d0
 // store from the original (layout not reconstructed), not matched.
 // 0x89aa00 target: ??__EgControls@@YAXXZ
 CControllerConfig gControls;        // 0xbfd4e0
-extern CIdleCam gObj_93f2d0;    // 0x93f2d0 keep extern: the class has a constructor
+extern CIdleCam gObj_93f2d0;    // 0x93f2d0 (defined below, with the static initializers)
 char g_bfd138; // 0xbfd138
 int g_93ea18 = -1; // 0x93ea18
 int gD_bfc064; // 0xbfc064
@@ -2041,7 +2038,7 @@ void CCamera::Func_5234b0() {
 }
 
 char g_bfd3c0_5235; // 0xbfd3c0 the table below set up
-extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[];                    // 0xbfc0c0: five CCamShakeEntry_94 entries (see 0x51a240) keep extern: the next global of ours (0xbfc0fc) is inside the five entries, count not proved
+extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[6];                  // 0xbfc0c0: six CCamShakeEntry_94 entries (see 0x51a240; the static initializer's count)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
 static void SetEntry_5235(int i, float c14, int n, float kick) {
     CCamShakeEntry_94* this_ = &gCamTable_bfc0c0_5235[i];
@@ -2255,15 +2252,20 @@ void CCamShakeEntry_94::Func_524370() {
 // 0x524790 target: ??0CCam@@QAE@XZ
 
 // 0x5247a0
-CCamShakeEntry_94* CCamShakeEntry_94::Func_5247a0() {
+CCamShakeEntry_94::CCamShakeEntry_94() {
     field_7c = 0;
     field_80 = 0;
     Func_524370();
-    return this;
 }
 
+// 0x515d70
+CCamShakeEntry_94::~CCamShakeEntry_94() { ((CMatrix*)field_3c)->~CMatrix(); }
+
 // 0x5247c0
-CIdleCam::CIdleCam() { Init(); }
+CIdleCam* CIdleCam::Func_5247c0() {
+    Init();
+    return this;
+}
 
 // 0x527ae0
 CCamera::CCamera() {
@@ -7785,33 +7787,36 @@ CControllerConfig* CControllerConfig::Func_541430() {
 }
 
 
+// 0x51a9b0
+CCamSettings::~CCamSettings() {}
+
 // the receiver is the 0x9c-byte settings record at 0xbfd238 (its defaults are 0x51aaf0; not identified: declared in CCamera like 0x51aaf0)
 // 0x51a9c0
 void CCamera::Func_51a9c0() {
     CCamSettings* s = (CCamSettings*)this;   // the CCamSettings record at 0xbfd238 (see CCamSettings.h)
     int iVar1;
-    float t;
+    double t; // sic: a double local (each assignment is cast to float first); a float local with the literal constants swaps the fmul operands
 
     // every step is double arithmetic, each intermediate rounded to float (fstp DWORD)
     iVar1 = DraftCall_00853e0c();
-    t = (float)((double)iVar1 / g_8a1f20);
-    t = (float)((double)t * 1.3999999985098839 + g_8a1d10);
+    t = (float)((double)iVar1 / 32767.0);
+    t = (float)((double)t * 1.3999999985098839 + (double)0.1f);
     s->field_18 = t * s->field_18;
     iVar1 = DraftCall_00853e0c();
-    t = (float)((double)iVar1 / g_8a1f20);
-    t = (float)(g_8a1dd0 + (double)t * g_8a1dd0);
+    t = (float)((double)iVar1 / 32767.0);
+    t = (float)(0.5 + (double)t * 0.5);
     s->field_1c = t * s->field_1c;
     iVar1 = DraftCall_00853e0c();
-    t = (float)((double)iVar1 / g_8a1f20);
-    t = (float)(g_8a1dd0 + (double)t * g_8a1dd0);
+    t = (float)((double)iVar1 / 32767.0);
+    t = (float)(0.5 + (double)t * 0.5);
     s->field_20 = t * s->field_20;
     iVar1 = DraftCall_00853e0c();
-    t = (float)((double)iVar1 / g_8a1f20);
-    t = (float)(g_8a1dd0 + (double)t * g_8a1dd0);
+    t = (float)((double)iVar1 / 32767.0);
+    t = (float)(0.5 + (double)t * 0.5);
     s->field_24 = t * s->field_24;
     iVar1 = DraftCall_00853e0c();
-    t = (float)((double)iVar1 / g_8a1f20);
-    t = (float)((double)t * 1.5 + g_8a1dd0);
+    t = (float)((double)iVar1 / 32767.0);
+    t = (float)((double)t * 1.5 + 0.5);
     s->field_28 = t * s->field_28;
     return;
 }
@@ -12435,6 +12440,10 @@ void CCam::Func_524170(CEntity** ent1, CEntity** ent2, CVector* pos, CVector* sa
     return;
 }
 
+// the defaults are set by CCamera::Func_51aaf0, declared in CCamera (called through a CCamera pointer)
+// 0x524420
+CCamSettings::CCamSettings() { ((CCamera*)this)->Func_51aaf0(); }
+
 // 0x524430
 unsigned int CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* param_3, unsigned int param_4, char param_5) {
     bool bVar2;
@@ -14206,7 +14215,7 @@ LAB_00525971:
     return;
 }
 
-extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527df0 indexes downwards) keep extern: the records are indexed below the first one, no upper bound proved
+extern CCamSettings gCamSettings_bfd238[]; // 0xbfd238 (the first record; 0x527df0 indexes downwards) (defined below: one record by the static initializer; the code indexes below it)
 
 // 0x527df0
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCam::Process_DW_HeliChaseCam(int) {
@@ -19376,3 +19385,13 @@ bool CRecordBuffer::SaveToFile(const char* fileName) {
     FileClose(file);
     return written == (int)(count << 5);
 }
+
+// 0x89a8b0 target: ??__EgCamTable_bfc0c0_5235@@YAXXZ
+// 0x89d610 target: ??__FgCamTable_bfc0c0_5235@@YAXXZ
+CCamShakeEntry_94 gCamTable_bfc0c0_5235[6]; // 0xbfc0c0
+// 0x89a900 target: ??__EgObj_93f2d0@@YAXXZ
+// 0x89d630 target: ??__FgObj_93f2d0@@YAXXZ
+CIdleCam gObj_93f2d0; // 0x93f2d0
+// 0x89a990 target: ??__EgCamSettings_bfd238@@YAXXZ
+// 0x89d650 target: ??__FgCamSettings_bfd238@@YAXXZ
+CCamSettings gCamSettings_bfd238[1]; // 0xbfd238

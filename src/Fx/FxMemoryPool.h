@@ -5,6 +5,7 @@
 // the effects memory: one block, bump allocated, shrunk to what was used after loading
 struct CFxMemoryPool {
     CFxMemoryPool();                   // 0x4b1260 (nothing to do)
+    ~CFxMemoryPool();                  // 0x4b1270 (nothing to do; the manager's destructor calls it)
     void Reset();                      // 0x4b12d0
     bool Init();                       // 0x4b1280 (1 MB)
     void* GetMem(int size, int align); // 0x4b12e0

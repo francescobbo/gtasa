@@ -160,13 +160,12 @@ int CTaskComplexPartner::GetPartnerState() {
 // 0x6ae640
 void CTaskComplexPartner::Func_6ae640(CVector* p0) { m_point = *p0; }
 
-extern char g_8a1d6c[4];                  // 0x8a1d6c ""
 void RequestModel_408b00(int id, int flags); // 0x408b00
 // 0x6ae680
 void CTaskComplexPartner::StreamRequiredAnims() {
     if (m_requiredAnimsStreamedIn)
         return;
-    if (strcmp(m_animBlockName, g_8a1d6c)) {
+    if (strcmp(m_animBlockName, "")) {
         int i = CAnimManager::GetAnimationBlockIndex(m_animBlockName);
         if (gAnimBlocks[i].isLoaded != 1) {
             RequestModel_408b00(i + 0x63e7, 8);
@@ -181,7 +180,7 @@ void CTaskComplexPartner::StreamRequiredAnims() {
 void CTaskComplexPartner::RemoveStreamedAnims() {
     if (!m_requiredAnimsStreamedIn)
         return;
-    if (strcmp(m_animBlockName, g_8a1d6c))
+    if (strcmp(m_animBlockName, ""))
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animBlockName));
     m_requiredAnimsStreamedIn = 0;
 }
@@ -613,14 +612,14 @@ CTaskComplexPartner::~CTaskComplexPartner() {
     if (m_partner)
         m_partner->CleanUpOldReference((CEntity**)&m_partner);
     if (m_requiredAnimsStreamedIn) {
-        if (strcmp(m_animBlockName, g_8a1d6c))
+        if (strcmp(m_animBlockName, ""))
             CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(m_animBlockName));
         m_requiredAnimsStreamedIn = 0;
     }
 }
 
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
-extern int g_8bae54_6b0;      // 0x8bae54 (100000) keep extern: a definition here folds the constant into 0x6b0050 (score 17.9 -> 15.9)
+extern const int g_8bae54_6b0;    // 0x8bae54 (100000) defined in TaskComplexWander.cpp: the original loads it here from memory
 static inline void* StandStill_6b0() {
     return new CTaskSimpleStandStill(50, 0, 0, 8.0f);
 }

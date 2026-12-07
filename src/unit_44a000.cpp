@@ -4013,6 +4013,9 @@ CNodeAddress g_9ea710[5000]; // 0x9ea710
 CNodeAddress g_9ef530[32]; // 0x9ef530
 // 0x899450 target: ??__EgS_9ef5bc@@YAXXZ
 CNodeAddress gS_9ef5bc[8]; // 0x9ef5bc
+// 0x8993a0 target: ??__EgGarages@@YAXXZ
+// 0x89d280 target: ??__FgGarages@@YAXXZ
+CGarage gGarages[50]; // 0x9e3ac0
 
 // 0x4582d0
 CStatic_4582c0::~CStatic_4582c0() {}
