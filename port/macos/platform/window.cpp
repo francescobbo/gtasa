@@ -32,6 +32,7 @@ HWND CreateWindowExA(DWORD, LPCSTR className, LPCSTR title, DWORD style, int x, 
     win->y = y == CW_USEDEFAULT ? 0 : y;
     if (w > 0 && w != CW_USEDEFAULT) win->width = w;
     if (h > 0 && h != CW_USEDEFAULT) win->height = h;
+    port::InputSetMainWindow(reinterpret_cast<HWND>(win));
     return reinterpret_cast<HWND>(win);
 }
 
@@ -102,7 +103,7 @@ int GetSystemMetrics(int index) {
 HICON LoadIconA(HINSTANCE, LPCSTR) { return nullptr; }
 LRESULT DefWindowProcA(HWND, UINT, WPARAM, LPARAM) { return 0; }
 
-// The message loop: SDL's events. Only quit is a message yet; input and focus come with phase 5.
+// The message loop: SDL's events become messages (input.cpp); PostQuitMessage's WM_QUIT comes first.
 static bool gQuitPosted = false;
 static int gQuitCode = 0;
 void PostQuitMessage(int code) {
@@ -110,20 +111,91 @@ void PostQuitMessage(int code) {
     gQuitCode = code;
 }
 BOOL PeekMessageA(LPMSG msg, HWND, UINT, UINT, UINT remove) {
-    if (SDL_WasInit(SDL_INIT_VIDEO)) {
-        SDL_Event e;
-        while (SDL_PollEvent(&e))
-            if (e.type == SDL_EVENT_QUIT) gQuitPosted = true;
+    if (gQuitPosted) {
+        *msg = MSG{};
+        msg->message = WM_QUIT;
+        msg->wParam = (WPARAM)gQuitCode;
+        if (remove & PM_REMOVE) gQuitPosted = false;
+        return TRUE;
     }
-    if (!gQuitPosted) return FALSE;
-    *msg = MSG{};
-    msg->message = WM_QUIT;
-    msg->wParam = (WPARAM)gQuitCode;
-    if (remove & PM_REMOVE) gQuitPosted = false;
-    return TRUE;
+    return port::InputNextMessage(msg, (remove & PM_REMOVE) != 0) ? TRUE : FALSE;
 }
-BOOL TranslateMessage(const MSG*) { return FALSE; }
+BOOL GetMessageA(LPMSG msg, HWND h, UINT lo, UINT hi) {
+    while (!PeekMessageA(msg, h, lo, hi, PM_REMOVE)) SDL_Delay(1);
+    return msg->message != WM_QUIT;
+}
+BOOL TranslateMessage(const MSG*) { return FALSE; }  // the game reads WM_KEYDOWN, not WM_CHAR
 LRESULT DispatchMessageA(const MSG* msg) {
     port::Window* w = port::WindowFrom(msg->hwnd);
     return w && w->proc ? w->proc(msg->hwnd, msg->message, msg->wParam, msg->lParam) : 0;
 }
+LRESULT SendMessageA(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    port::Window* w = port::WindowFrom(h);
+    return w && w->proc ? w->proc(h, m, wp, lp) : 0;
+}
+BOOL PostMessageA(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    port::InputPost(h, m, wp, lp);
+    return TRUE;
+}
+
+// Position and size: the SDL window's when there is one
+BOOL SetWindowPos(HWND h, HWND, int x, int y, int cx, int cy, UINT flags) {
+    port::Window* w = port::WindowFrom(h);
+    if (!w) return FALSE;
+    if (!(flags & SWP_NOMOVE)) {
+        w->x = x;
+        w->y = y;
+    }
+    if (!(flags & SWP_NOSIZE) && cx > 0 && cy > 0) {
+        w->width = cx;
+        w->height = cy;
+        if (w->sdl) SDL_SetWindowSize((SDL_Window*)w->sdl, cx, cy);
+    }
+    return TRUE;
+}
+LONG GetWindowLongA(HWND h, int index) {
+    port::Window* w = port::WindowFrom(h);
+    return w && index == GWL_STYLE ? (LONG)w->style : 0;
+}
+LONG SetWindowLongA(HWND h, int index, LONG v) {
+    port::Window* w = port::WindowFrom(h);
+    if (!w || index != GWL_STYLE) return 0;
+    LONG old = (LONG)w->style;
+    w->style = (DWORD)v;
+    return old;
+}
+BOOL ClientToScreen(HWND h, LPPOINT p) {
+    port::Window* w = port::WindowFrom(h);
+    if (!w) return FALSE;
+    p->x += w->x;
+    p->y += w->y;
+    return TRUE;
+}
+BOOL ScreenToClient(HWND h, LPPOINT p) {
+    port::Window* w = port::WindowFrom(h);
+    if (!w) return FALSE;
+    p->x -= w->x;
+    p->y -= w->y;
+    return TRUE;
+}
+BOOL GetWindowPlacement(HWND h, WINDOWPLACEMENT* wp) {
+    port::Window* w = port::WindowFrom(h);
+    if (!w) return FALSE;
+    int cw, ch;
+    ClientSize(w, &cw, &ch);
+    wp->length = sizeof *wp;
+    wp->flags = 0;
+    wp->showCmd = w->sdl && (SDL_GetWindowFlags((SDL_Window*)w->sdl) & SDL_WINDOW_MAXIMIZED) ? SW_SHOWMAXIMIZED
+                  : w->visible                                                                ? SW_SHOWNORMAL
+                                                                                              : SW_HIDE;
+    wp->rcNormalPosition = RECT{w->x, w->y, w->x + cw, w->y + ch};
+    return TRUE;
+}
+BOOL SetWindowPlacement(HWND h, const WINDOWPLACEMENT* wp) {
+    const RECT& r = wp->rcNormalPosition;
+    return SetWindowPos(h, nullptr, r.left, r.top, r.right - r.left, r.bottom - r.top, 0);
+}
+
+// Timers: the game sets one while inactive (WM_ACTIVATE) and returns 0 for WM_TIMER; none is sent
+UINT_PTR SetTimer(HWND, UINT_PTR id, UINT, TIMERPROC) { return id ? id : 1; }
+BOOL KillTimer(HWND, UINT_PTR) { return TRUE; }
