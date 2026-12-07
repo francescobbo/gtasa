@@ -70,7 +70,7 @@ unsigned char gCheat; // 0x9e0c74
 bool BloodOn();                // 0x54d750 (no this: a plain function returning true)
 bool GetIsOnScreenComplex();   // 0x54d7a0 (no this: reads the byte at 0xbffed8)
 extern char gCheat_9e0cb3; // 0x9e0cb3
-extern unsigned short d6c_93ff6c; // 0x93ff6c
+extern unsigned short g_93ff6c; // 0x93ff6c
 int g_ca8080; // 0xca8080
 void Func_8464b0(int, int);                  // 0x8464b0
 char g_ca8078; // 0xca8078
@@ -87,7 +87,7 @@ void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
 // --- ProcessControl (0x6dfe40) and its callees ---
 extern float gTimeStep;                                          // 0xc0fd50
 char gCheat_9e0c8d; // 0x9e0c8d
-extern char gCheat_9e0c7a;                                       // 0x9e0c7a
+char gCheat_9e0c7a; // 0x9e0c7a
 extern char bForceProcessControl;                                // 0xc100b6
 extern float g_ca8084;                                           // 0xca8084 (dynamically initialised at the end of this file)
 float g_94a538 = 5.0f; // 0x94a538
@@ -115,8 +115,8 @@ CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);             // 0x5b1b70 (the in
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 bool TestSphereBox(const float* sphere, const float* box);      // 0x4109f0
 extern char gUseCarAI[];                                         // 0x9f50c0 (indexed by the signed byte at vehicle +0x424)
-extern float g_c007c4;                                          // 0xc007c4
-extern float g_c007c8;                                          // 0xc007c8
+extern float gFlt;                                          // 0xc007c4
+extern float gFlt_c007c8;                                          // 0xc007c8
 extern float g_d0d058;                                          // 0xd0d058
 float g_94a3f0 = 0.08f; // 0x94a3f0
 extern float g_94b9ec;                                          // 0x94b9ec
@@ -4476,11 +4476,11 @@ flagsDone:
                     float sx = pad->GetSteeringLeftRight() * 0.0078125;
                     float sy = pad->Func_550590() * 0.0078125;
                     if (g_bfc063 && fabsf(sx) < 0.05 && fabsf(sy) < 0.05) {
-                        float v = g_c007c4 * 0.019999999552965164;
+                        float v = gFlt * 0.019999999552965164;
                         if (v < -1.5)
                             v = -1.5f;
                         sx = v > 1.5 ? 1.5f : v;
-                        v = g_c007c8 * 0.019999999552965164;
+                        v = gFlt_c007c8 * 0.019999999552965164;
                         if (v < -1.5)
                             v = -1.5f;
                         sy = v > 1.5 ? 1.5f : v;
@@ -4896,19 +4896,19 @@ float d6c_94a478 = 0.2f; // 0x94a478
 float d6c_94a4b8 = 2.0f; // 0x94a4b8
 float d6c_94a530 = 0.9f; // 0x94a530
 float d6c_94a534 = 0.9f; // 0x94a534
-extern char d6c_95c4ce;           // 0x95c4ce
-extern int d6c_9e0be8;            // 0x9e0be8
-extern int d6c_9e0bec;            // 0x9e0bec
-extern int d6c_9e2358;            // 0x9e2358
-extern char d6c_c0fee4;           // 0xc0fee4
+extern char g_95c4ce;           // 0x95c4ce
+extern int gNumAmbulances;            // 0x9e0be8
+extern int gNumFiretrucks;            // 0x9e0bec
+extern int gGameLogicState;            // 0x9e2358
+extern char g_c0fee4;           // 0xc0fee4
 extern unsigned int d6c_c101bc[]; // 0xc101bc (the first dword of each 400-byte player record)
-extern int d6c_c10210[];          // 0xc10210 (0x190 bytes per player)
-extern float d6c_c10218[];        // 0xc10218 (a float per slot, as DataGlobals.h)
+extern int g_c10210[];          // 0xc10210 (0x190 bytes per player)
+extern float g_c10218[];        // 0xc10218 (a float per slot, as DataGlobals.h)
 float d6c_ca829c; // 0xca829c
 float d6c_ca82a0; // 0xca82a0
 float d6c_ca82a8; // 0xca82a8
-extern char d6c_cb92d2;           // 0xcb92d2
-extern float d6c_bfc74c[];        // 0xbfc74c
+extern char g_cb92d2;           // 0xcb92d2
+extern float g_bfc74c[];        // 0xbfc74c
 
 // callee is a thiscall member (0x406ec0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
 static inline float d6c_406ec0(float a0, float a1) {
@@ -4929,7 +4929,7 @@ static inline char d6c_576e90(unsigned char a0) {
     return 0;
 }
 void* Multiply3x3_VM(void* out, void* v, void* m);                                                                         // 0x5b32c0
-void* d6c_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
+void* Func_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
 char GetWaterLevel(float x, float y, float z, float* outZ, int a, int b);                                                                                              // 0x725b30
 void Func_739f50(CPhysical* veh);                                                                                                                                   // 0x739f50
 void d6c_766980(RwObject* clump, int flags);                                                                                                                            // 0x766980
@@ -5482,7 +5482,7 @@ bool CAutomobile::IsDoorFullyOpenU32(int a0) {
 // 0x6d77c0
 void CAutomobile::ProcessHarvester() {
     if ((this->m_typeStatus & 0xf8) != 0) return;
-    d6c_95c4ce = 1;
+    g_95c4ce = 1;
     CMatrix* m = m_matrix;
     float speed2d = (float)sqrt(this->m_moveSpeed[0] * this->m_moveSpeed[0] + this->m_moveSpeed[1] * this->m_moveSpeed[1]);
     if (speed2d > 0.01f) {
@@ -5562,11 +5562,11 @@ void CAutomobile::ProcessHarvester() {
         int modelId = -1;
         switch (this->m_harvesterParticleCounter) {
             case 1:
-            case 7: modelId = d6c_93ff6c; break;
+            case 7: modelId = g_93ff6c; break;
             case 2:
-            case 4: modelId = d6c_93ff70; break;
-            case 3: modelId = d6c_93ff74; break;
-            case 6: modelId = d6c_93ff78; break;
+            case 4: modelId = gModelId_93ff70; break;
+            case 3: modelId = gModelId_93ff74; break;
+            case 6: modelId = gModelId_93ff78; break;
         }
         if (GetIsOnScreenComplex() && modelId >= 0) {
             CObject* obj = new CObject(modelId, true);
@@ -5660,13 +5660,13 @@ void CAutomobile::ProcessControlInputs(int a0) {
         }
     }
 
-    if (g_bfc063 == 0 || d6c_cb92d2 == 0) {
+    if (g_bfc063 == 0 || g_cb92d2 == 0) {
         short steer = CPad::GetPad(padIdx)->GetSteeringLeftRight();
         this->m_fRawSteerAngle = ((float)-(int)steer * (float)0.0078125 - this->m_fRawSteerAngle) * (float)0.20000000298023224 * gTimeStep + this->m_fRawSteerAngle;
         d6c_cb92d4 = 0;
     } else {
         bool mouseSteer = false;
-        if (g_c007c4 != 0.0f) {
+        if (gFlt != 0.0f) {
             mouseSteer = true;
         } else if (fabs(this->m_fRawSteerAngle) > 0.0 && d6c_cb92d4 == 2 && CPad::GetPad(padIdx)->GetSteeringLeftRight() == 0) {
             mouseSteer = true;
@@ -5674,7 +5674,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
         if (mouseSteer) {
             CPad* padRaw = CPad::GetPad(padIdx);
             if (padRaw->field_2c == 0) {
-                this->m_fRawSteerAngle -= g_c007c4 * (float)0.0035000001080334187;
+                this->m_fRawSteerAngle -= gFlt * (float)0.0035000001080334187;
             }
             d6c_cb92d4 = 2;
             if ((float)fabs(this->m_fRawSteerAngle) < 0.7f || CPad::GetPad(padIdx)->field_2c != 0) {
@@ -5784,7 +5784,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
     }
 
     CPad* pad0 = CPad::GetPad(0);
-    if ((pad0->field_10e != 0 && d6c_9e2358 != 2) || pad0->m_bApplyBrakes != 0) {
+    if ((pad0->field_10e != 0 && gGameLogicState != 2) || pad0->m_bApplyBrakes != 0) {
         this->m_vehicleFlagBytes[0] |= 0x20;
         this->m_brakePedal = 1.0f;
         this->m_gasPedal = 0.0f;
@@ -5963,9 +5963,9 @@ void CAutomobile::TankControl() {
     unsigned int camIdx = gActiveCam;
     if (gCamera.m_cams[camIdx].GetMode() == 0x12) {
         CVector camFwd;
-        camFwd.x = d6c_bfc74c[camIdx * 0x8e + 0];
-        camFwd.y = d6c_bfc74c[camIdx * 0x8e + 1];
-        camFwd.z = d6c_bfc74c[camIdx * 0x8e + 2];
+        camFwd.x = g_bfc74c[camIdx * 0x8e + 0];
+        camFwd.y = g_bfc74c[camIdx * 0x8e + 1];
+        camFwd.z = g_bfc74c[camIdx * 0x8e + 2];
         CVector localFwd;
         Multiply3x3_VM(&localFwd, &camFwd, m_matrix);
         float yaw = (float)atan2((double)-localFwd.x, (double)localFwd.y);
@@ -6379,12 +6379,12 @@ void CAutomobile::BlowUpCar(CEntity* damager, bool noEffect) {
     if ((this->m_vehicleFlagBytes[2] & 0x20) == 0) return;
     if (damager == FindPlayerPed(-1) || damager == FindPlayerVehicle(-1, false)) {
         int off = (unsigned int)gPlayerIndex * 400;
-        d6c_c10210[off / 4] += 0x14;
-        d6c_c10218[off / 4] += 10.0;
+        g_c10210[off / 4] += 0x14;
+        g_c10218[off / 4] += 10.0;
         IncrementStat_572cd0(0x7d, (float)(DraftCall_00853e0c() % 6000 + 4000));
     }
     if (this->m_modelIndex == 0x1e8) {
-        d6c_c0fee4 = 0;
+        g_c0fee4 = 0;
     }
     this->m_moveSpeed[2] += 0.12999999523162842;
     this->m_physicalFlags |= 0x20000000;
@@ -6419,11 +6419,11 @@ void CAutomobile::BlowUpCar(CEntity* damager, bool noEffect) {
     this->m_autoFlags &= 0xfe;
     if ((this->m_vehicleFlagBytes[0] & 2) != 0) {
         this->m_vehicleFlagBytes[0] &= 0xfd;
-        d6c_9e0be8--;
+        gNumAmbulances--;
     }
     if ((this->m_vehicleFlagBytes[0] & 4) != 0) {
         this->m_vehicleFlagBytes[0] &= 0xfb;
-        d6c_9e0bec--;
+        gNumFiretrucks--;
     }
     ChangeLawEnforcerState(0);
     gFireManager.StartFire((CPhysical*)this, damager, 0.8f, 1, 7000, 0);
@@ -6463,7 +6463,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
         }
     }
     if (this->m_modelIndex == 0x1e8) {
-        d6c_c0fee4 = 0;
+        g_c0fee4 = 0;
     }
     if (param_4 == 0) {
         this->m_moveSpeed[2] += 0.12999999523162842;
@@ -6500,11 +6500,11 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
     this->m_autoFlags &= 0xfe;
     if ((this->m_vehicleFlagBytes[0] & 2) != 0) {
         this->m_vehicleFlagBytes[0] &= 0xfd;
-        d6c_9e0be8--;
+        gNumAmbulances--;
     }
     if ((this->m_vehicleFlagBytes[0] & 4) != 0) {
         this->m_vehicleFlagBytes[0] &= 0xfb;
-        d6c_9e0bec--;
+        gNumFiretrucks--;
     }
     ChangeLawEnforcerState(0);
     if (param_4 == 0) {

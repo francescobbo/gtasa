@@ -1,5 +1,5 @@
 #pragma once
-// name inferred: 0x694580 forwards its fields to Func_60d670, the ped-avoidance test of the wander tasks
+// name inferred: 0x694580 forwards its fields to FindSphereDetour, the ped-avoidance test of the wander tasks
 // Defined in src/Tasks/TaskTypes/TaskComplexWander.cpp (its method lives there).
 class CWanderAvoidanceState {
 public:

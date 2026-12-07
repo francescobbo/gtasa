@@ -150,7 +150,7 @@ FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 bool FileSeek(FILE* f, int offset, int origin);    // 0x548930
 int FileClose(FILE* f);                             // 0x548970
-void LoadingScreen_54e240(const char* title, const char* text, const char*);    // 0x54e240: error message
+void LoadingScreen(const char* title, const char* text, const char*);    // 0x54e240: error message
 char gVersionString[0x40]; // 0xbffee0
 
 extern void (*gPrevResetCallback)(); // 0xc5d104: the callback that was installed before (0x5dac70)
@@ -205,7 +205,7 @@ extern tSpriteNameMask gHudSpriteNames[6]; // 0x943f4c
 extern char g_c33995;                          // 0xc33995
 extern float g_bfc050;                         // 0xbfc050
 extern float g_bfc054;                         // 0xbfc054
-extern float gF_bfc058;                        // 0xbfc058
+extern float g_bfc058;                        // 0xbfc058
 extern float g_bfc05c;                         // 0xbfc05c
 
 #define B(o) (*(unsigned char*)(this_ + (o)))
@@ -283,7 +283,7 @@ void CheckVersion() {
             return;
         }
     }
-    LoadingScreen_54e240("Invalid version", 0, 0);
+    LoadingScreen("Invalid version", 0, 0);
     for (;;);
 }
 
@@ -317,7 +317,7 @@ void AddParticles();                                                 // 0x586780
 void LinkEntryExits();                                               // 0x441b50
 extern CPlayerInfo gPlayers_c100d0[2];          // 0xc100d0
 extern char g_cceee0;                           // 0xcceee0
-extern float g_ccef24_5d7;                      // 0xccef24
+extern float g_ccef24;                      // 0xccef24
 void Func_54f140();                             // 0x54f140
 void InitClothes();                             // 0x5bbf40
 void WaterLevelInitialise();                    // 0x7254a0
@@ -364,78 +364,78 @@ void LoadShopPrices();                          // 0x4a2350
 // the remaining subsystems (captions from the loading screen)
 // 0x5d75c0
 bool Func_5d75c0(const char*) {
-    LoadingScreen_54e240("Loading the Game", "Add Particles", 0);
+    LoadingScreen("Loading the Game", "Add Particles", 0);
     AddParticles();
     LinkEntryExits();
-    LoadingScreen_54e240("Loading the Game", "Setup paths", 0);
+    LoadingScreen("Loading the Game", "Setup paths", 0);
     gPaths.Init();
     for (CPlayerInfo* p = gPlayers_c100d0; (intptr_t)p < (intptr_t)(gPlayers_c100d0 + 2); p++)
         p->Clear();
     gPlayers_c100d0[0].LoadPlayerSkin();
     Func_54f140();
-    LoadingScreen_54e240("Loading the Game", "Setup water", 0);
+    LoadingScreen("Loading the Game", "Setup water", 0);
     InitClothes();
     WaterLevelInitialise();
     Func_734230(120.0f);
-    g_ccef24_5d7 = 500.0f;
+    g_ccef24 = 500.0f;
     if (!InitPlateTextures())
         return false;
-    LoadingScreen_54e240("Loading the Game", "Setup streaming", 0);
+    LoadingScreen("Loading the Game", "Setup streaming", 0);
     Func_408200();
     Func_40e580();
     LoadAllRequestedModels_40fc00(false);
-    LoadingScreen_54e240("Loading the Game", "Load animations", 0);
+    LoadingScreen("Loading the Game", "Load animations", 0);
     LoadAnimFiles();
-    LoadingScreen_54e240("Loading the Game", "Setup streaming", 0);
+    LoadingScreen("Loading the Game", "Setup streaming", 0);
     Func_40a5b0();
     LoadAllRequestedModels_40fc00(false);
-    LoadingScreen_54e240("Loading the Game", "Ped Init", 0);
+    LoadingScreen("Loading the Game", "Ped Init", 0);
     Func_5fac50();
     Func_5691f0();
-    LoadingScreen_54e240("Loading the Game", "Setup game variables", 0);
+    LoadingScreen("Loading the Game", "Setup game variables", 0);
     InitRadar();
     LoadRadarTextures();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     Func_76d610();
     InitRoadBlocks();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     InitPopulation();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     gPlayerIndex = 0;
     InitCoronas();
     InitShadows();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     InitWeaponEffects();
     InitSkidmarks();
     InitLights();
     InitGarages();
-    LoadingScreen_54e240("Loading the Game", "Load scripts", 0);
+    LoadingScreen("Loading the Game", "Load scripts", 0);
     InitScripts();
     Func_5fa680();
-    LoadingScreen_54e240("Loading the Game", "Setup game variables", 0);
+    LoadingScreen("Loading the Game", "Setup game variables", 0);
     Func_53ae90(1000);
     Func_6f8e10();
     Func_6f52c0();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     InitObjGroups();
     Func_43f6f0();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     LoadGridRefs();
     InitStats();
     InitClouds();
     InitCheckpoints();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     Func_56bed0();
     InitScriptSounds();
     Func_41cac0();
     InitScriptMarkers();
     Func_4ba430();
     Func_4ba560();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     g_cceee0 = 0;
     Func_462c70();
     LoadShopPrices();
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     return true;
 }
 
@@ -443,11 +443,11 @@ void Func_764d40(int a);                 // 0x764d40
 // "Load scene": both pads cleared, then the procedural interiors and three more inits
 // 0x5d7830
 bool Func_5d7830() {
-    LoadingScreen_54e240("Loading the Game", "Load scene", 0);
+    LoadingScreen("Loading the Game", "Load scene", 0);
     CPad::GetPad(0)->Clear(true, true);
     CPad::GetPad(1)->Clear(true, true);
     Func_764d40(1);
-    LoadingScreen_54e240("Loading the Game", "Procedural Interiors", 0);
+    LoadingScreen("Loading the Game", "Procedural Interiors", 0);
     g_interiorMan.Init();
     g_c44d20.Init();
     g_waterCreatureMan.Init();
@@ -1352,7 +1352,7 @@ void CCamera::Func_5d99d0() {
         this->m_bMusicFading = 0;
         this->m_fEffectsFaderScalingFactor = 0.0f;
         g_bfc05c = 0.0025f;
-        gF_bfc058 = 0.0015f;
+        g_bfc058 = 0.0015f;
     }
     if (g_c33995 == 1)
         this->m_fTimeToFadeMusic = 0.0f;
@@ -2329,7 +2329,7 @@ void Func_5d8f70(int a); // 0x5d8f70
 void Func_5d95f0();      // 0x5d95f0
 void Func_45e7f0();      // 0x45e7f0
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
-extern CAudioEngine gAudio;         // 0x93c998
+extern CAudioEngine AudioEngine;         // 0x93c998
 
 void Func_5d8d50(); // 0x5d8d50
 // ---- 0x5dcab0: loads the default decision makers (*.ped / *.grp files, names from the strings).
@@ -2418,8 +2418,8 @@ bool Func_732ea0();                          // 0x732ea0
 void Func_6cc7a0(int a);                     // 0x6cc7a0
 void CreateEmptyTxd(int slot);               // 0x765fe0
 extern char g_bffbbc_5dd[];                  // 0xbffbbc: level list file name
-extern int g_bffbdc_5dd;                     // 0xbffbdc
-extern int g_bffbb8_5dd;                     // 0xbffbb8: "generic" dictionary slot
+extern int g_bffbdc;                     // 0xbffbdc
+int g_bffbb8; // 0xbffbb8 "generic" dictionary slot
 extern int g_bc6120;                         // 0xbc6120
 extern int gNumAnimations;                   // 0xbc6124
 extern int g_bc6128;                         // 0xbc6128
@@ -2485,15 +2485,15 @@ bool Func_5dd000(const char* dat) {
     Func_5603b0();
     Func_54cf20();
     Func_764d40(0);
-    g_bffbdc_5dd = 0;
+    g_bffbdc = 0;
     gCurrArea = 0;
-    g_bffbb8_5dd = AddTxdSlot("generic");
-    CreateEmptyTxd(g_bffbb8_5dd);
-    AddTxdRef(g_bffbb8_5dd);
+    g_bffbb8 = AddTxdSlot("generic");
+    CreateEmptyTxd(g_bffbb8);
+    AddTxdRef(g_bffbb8);
     int particle = AddTxdSlot("particle");
     LoadTxd(particle, "MODELS\\PARTICLE.TXD");
     AddTxdRef(particle);
-    SetCurrentTxd(g_bffbb8_5dd);
+    SetCurrentTxd(g_bffbb8);
     InitAtStartOfGame();
     Func_446780();
     Func_43cd50();
@@ -2580,7 +2580,7 @@ bool Func_5dd290() {
     Func_5d8f70(0);
     Func_5d95f0();
     Func_45e7f0();
-    if (!gAudio.Initialise() || !gBreakMgr_5b5110.Func_5b5110() || !gBonePool.Func_635000())
+    if (!AudioEngine.Initialise() || !gBreakMgr_5b5110.Func_5b5110() || !gBonePool.Func_635000())
         return false;
     return !gIkMgr.Func_635e00();
 }

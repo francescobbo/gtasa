@@ -324,7 +324,7 @@ void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
 }
 
 char gNoRandomColours_9e0c79; // 0x9e0c79
-char gAllBlack_9e0c78; // 0x9e0c78 (all colours 0x7e)
+char gAllBlack; // 0x9e0c78 (all colours 0x7e)
 int Func_4d22d0(unsigned rule, unsigned extras);          // 0x4d22d0
 int Func_4d2170(unsigned rules, int numExtras, int* out); // 0x4d2170
 int RandomRange(int lo, int hi);                          // 0x407320 random int
@@ -363,7 +363,7 @@ int Func_4d22d0(unsigned rule, unsigned extras) {
 
 // the rule fields of +0x54 (extras chooser): rule 2 needs weather 8 or 16
 static bool RuleApplies_4d2(unsigned rule) {
-    return rule != 0 && (rule != 2 || gOldWeather == 0x10 || g_d0d06c == 0x10 || gOldWeather == 8 || g_d0d06c == 8);
+    return rule != 0 && (rule != 2 || gOldWeather == 0x10 || gNewWeather == 0x10 || gOldWeather == 8 || gNewWeather == 8);
 }
 // the extras (of numExtras, max 6) both rules of the +0x54 word leave allowed, into out; rule 4 (low
 // half) allows none
@@ -572,7 +572,7 @@ void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* 
         *c4 = 0;
         return;
     }
-    if (gAllBlack_9e0c78) {
+    if (gAllBlack) {
         *c1 = '~';
         *c2 = '~';
         *c3 = '~';
@@ -1075,7 +1075,7 @@ void CVehicleModelInfo::SetClump(RpClump* clump) {
     RemoveRef();
 }
 
-extern unsigned char gChosenExtras[2];                      // 0xbc5b34 the two chosen extras
+unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
 // a new clump instance with the chosen extras (+0x5c structure +0x2f4 atomics) added under the
 // chassis frame (id 1 for cars / bikes, else the root)
 // 0x4d39f0
@@ -1156,7 +1156,7 @@ bool Func_4d2130(int a) {
     if (a - 2 == 0) {
         short o = gOldWeather;
         if (o != 16) {
-            short n = g_d0d06c;
+            short n = gNewWeather;
             if (n != 16 && o != 8 && n != 8)
                 return false;
         }

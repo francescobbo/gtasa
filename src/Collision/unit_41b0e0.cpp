@@ -63,7 +63,7 @@ bool ColAccelIsCached(); // 0x5cd100
 // 0x41b0e0
 int FindColSlot_41b0e0(const char*) { return -1; }
 
-extern CColPool* gColPool_9e055c;                                      // 0x9e055c
+CColPool* gColPool; // 0x9e055c
 void RequestModel_408b00(int id, int flags);                                  // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                        // 0x40fc00
 void RemoveModel_408cd0(int id);                                              // 0x408cd0
@@ -119,7 +119,7 @@ template void ObjectPool<PoolSlot_41b3a0>::Flush();
 
 // 0x41b460
 bool LoadCol_41b460(int slot, char* buf, int size) {
-    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     bool ok = d->minId > d->maxId ? LoadColFirstTime_5cf6a0(buf, size, (unsigned char)slot)
                                   : LoadColFromBuffer_5483f0(buf, size, (unsigned char)slot);
     if (ok) {
@@ -132,7 +132,7 @@ bool LoadCol_41b460(int slot, char* buf, int size) {
 // unloads a col slot: the col data of the owned col models that came from it
 // 0x41b4c0
 void RemoveCol_41b4c0(int slot) {
-    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     d->field_28 = 0;
     for (int i = d->minId; i <= d->maxId; i++) {
         CBaseModelInfo* mi = gModelInfos[i];
@@ -147,24 +147,24 @@ void RemoveCol_41b4c0(int slot) {
 // one more reference to the col slot (a free slot reads through NULL, sic)
 // 0x41b530
 void AddColRef(int slot) {
-    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     d->field_26++;
 }
 
 // one reference less on the col slot (a free slot writes through NULL, sic)
 // 0x41b560
 void RemoveColRef(int slot) {
-    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     d->field_26--;
 }
 
 // 0x41b590
-CColDef* GetColDef_41b590(int slot) { return gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot]; }
+CColDef* GetColDef_41b590(int slot) { return gColPool->flags[slot].free ? 0 : &gColPool->objects[slot]; }
 
 // widens the col slot's model id range by id
 // 0x41b5b0
 void IncludeModelIndex_41b5b0(int slot, int id) {
-    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     if (id < d->minId)
         d->minId = (short)id;
     if (id > d->maxId)
@@ -233,7 +233,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         gColQuadTree->ForAllMatching(w, SetIfCollisionIsRequiredReducedBB_41b1d0);
     }
     for (int i = 1; i < 0xff; i++) {
-        CColDef* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
+        CColDef* d = gColPool->flags[i].free ? 0 : &gColPool->objects[i];
         if (!d)
             continue;
         CColDef* b = d;
@@ -272,7 +272,7 @@ void LoadCollisionNow(CVector* pos) {
     float v2[2] = {pos->x, pos->y};
     gColQuadTree->ForAllMatching(v2, cb);
     for (int i = 1; i < 0xff; i++) {
-        CColDef* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
+        CColDef* d = gColPool->flags[i].free ? 0 : &gColPool->objects[i];
         CColDef* b = d;
         if (!d || !b->field_29)
             continue;
@@ -294,7 +294,7 @@ void LoadCollisionNow(CVector* pos) {
 void RequestCollision(float* pos, int area) {
     SetCollisionRequired_41b250(pos, area);
     for (int i = 1, o = 0x2c; o < 0x2bd4; i++, o += 0x2c) {
-        CColPool* pool = gColPool_9e055c;
+        CColPool* pool = gColPool;
         CColDef* d = &pool->objects[i]; // o == i * 0x2c, the slot's address
         if (pool->flags[i].free || !d || !d->field_29)
             continue;
@@ -308,7 +308,7 @@ void RequestCollision(float* pos, int area) {
 bool HasCollisionLoaded(float* pos, int area) {
     SetCollisionRequired_41b250(pos, area);
     for (int i = 1; i < 0xff; ++i) {
-        CColPool* pool = gColPool_9e055c;
+        CColPool* pool = gColPool;
         if (pool->flags[i].free)
             continue;
         CColDef* d = &pool->objects[i];
@@ -319,7 +319,7 @@ bool HasCollisionLoaded(float* pos, int area) {
             d->top + 110.0 <= pos[1] && pos[1] <= d->bottom - 110.0 &&
             !d->field_28) {
             for (; i < 0xff; ++i) {
-                pool = gColPool_9e055c;
+                pool = gColPool;
                 if (!pool->flags[i].free && &pool->objects[i])
                     pool->objects[i].field_29 = 0;
             }
@@ -332,11 +332,11 @@ bool HasCollisionLoaded(float* pos, int area) {
 // removes every col file that is not kept (streaming flags 2 / 4)
 // 0x41bbb0
 void RemoveUnusedCollision() {
-    CColPool* p = gColPool_9e055c;
+    CColPool* p = gColPool;
     for (int i = 1; i < 0xff; i++) {
         if (!p->flags[i].free && &p->objects[i] && !(gStreamingInfo[i + 25000].flags & 6)) {
             RemoveModel_408cd0(i + 25000);
-            p = gColPool_9e055c;
+            p = gColPool;
         }
     }
 }
@@ -345,7 +345,7 @@ void RemoveUnusedCollision() {
 // 0x41bc10
 void LoadAllCollision_41bc10() {
     for (int i = 1; i < 0xff; i++) {
-        CColPool* p = gColPool_9e055c;
+        CColPool* p = gColPool;
         if (!p->flags[i].free && &p->objects[i]) {
             RequestModel_408b00(i + 25000, 0);
             LoadAllRequestedModels_40fc00(false);
@@ -359,7 +359,7 @@ void LoadColBounds(CColDef* d);         // 0x5cd490
 // col slots 1..254: bounds grown by 120 and cached (or taken from the cache), then put in the quad tree
 // 0x41bc70
 void SetupColBounds() {
-    CColPool* p = gColPool_9e055c;
+    CColPool* p = gColPool;
     for (int i = 1; i < 0xff; i++) {
         if (p->flags[i].free)
             continue;
@@ -376,7 +376,7 @@ void SetupColBounds() {
             StoreColBounds(*d);
         }
         gColQuadTree->AddItem(d, d);
-        p = gColPool_9e055c;
+        p = gColPool;
     }
 }
 
@@ -406,7 +406,7 @@ template ObjectPool<CColDef>* ObjectPool<CColDef>::ScalarDeleting(char flags);
 
 // 0x41bed0
 int AddColSlot_41bed0(const char* name) {
-    CColDef* d = gColPool_9e055c->New();
+    CColDef* d = gColPool->New();
     d->left = 1000000.0f;
     d->top = 1000000.0f;
     d->right = -1000000.0f;
@@ -426,7 +426,7 @@ int AddColSlot_41bed0(const char* name) {
         !_strnicmp(name, "gen_intb", 8) || !_strnicmp(name, "savehous", 8) || !_stricmp(name, "props") ||
         !_stricmp(name, "props2") || !_strnicmp(name, "levelmap", 8) || !_strnicmp(name, "stadint", 7))
         d->interior = 1;
-    return (int)(d - gColPool_9e055c->objects);
+    return (int)(d - gColPool->objects);
 }
 
 bool ColAccelIsCached();                     // 0x5cd100
@@ -449,8 +449,8 @@ void Func_41c180() {
     r.top = -3000.0f;
     r.right = 3000.0f;
     r.bottom = 3000.0f;
-    if (!gColPool_9e055c)
-        gColPool_9e055c = new CColPool(0xff, "CollisionFiles");
+    if (!gColPool)
+        gColPool = new CColPool(0xff, "CollisionFiles");
     AddColSlot_41bed0("generic");
     CQuadTreeNode* n = new CQuadTreeNode(r, 3);
     gColQuadTree = n;
@@ -678,7 +678,7 @@ static void StopCar_41e(CVehicle* v) {
 }
 
 // ---- drafts for 0x41cf20, 0x41d350, 0x41d4b0 (SEH frames and temp-object ctors not reproduced) ----
-void* Func_639c00(unsigned int size); // 0x639c00 operator new
+void* TaskNew(unsigned int size); // 0x639c00 operator new
 int RandomRange(int lo, int hi);      // 0x407320
 
 // 0x41cf20
@@ -802,7 +802,7 @@ void Func_41d610_41e(CVehicle* v) {
         if (t) {
             ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
-            void* obj = Func_639c00(0x34);
+            void* obj = TaskNew(0x34);
             CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
         }
@@ -817,7 +817,7 @@ void Func_41d610_41e(CVehicle* v) {
         if (t) {
             ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
-            void* obj = Func_639c00(0x34);
+            void* obj = TaskNew(0x34);
             CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
             (&mgr->m_TaskMgr)->SetTask((CTask*)task, 3, 0);
             DraftCall_00853e0c();
@@ -1919,7 +1919,7 @@ void FreeSharedCollision() {
         gCutColModels[i].RemoveCollisionVolumes();
 }
 
-extern float gDraft_c0fd50;  // 0xc0fd50
+extern float gTimeStep;  // 0xc0fd50
 
 // Field offsets follow the original object layout.
 
@@ -2049,7 +2049,7 @@ CPathNode* CPathFind::GetPathNode(CNodeAddress address) {
 
 // 0x421d50
 long double Func_421d50() {
-    return (long double)(gDraft_c0fd50 / (float)50.0);
+    return (long double)(gTimeStep / (float)50.0);
 }
 
 // 0x421f70
@@ -2220,7 +2220,7 @@ float Func_421930(float arg0, float arg1) {
 // 0x41b3e0
 // true when the collision pool slot is not flagged free (0x80) and its object address is non-null
 bool Func_41b3e0(int slot) {
-    CColPool* p = gColPool_9e055c;
+    CColPool* p = gColPool;
     CColDef* d = p->flags[slot].free ? 0 : &p->objects[slot];
     return d != 0;
 }
@@ -2231,7 +2231,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot); // 0x5cf4d0
 // loads the collision file into the slot and marks the slot's field +0x28 loaded (a free slot writes
 // through NULL, sic)
 void Func_41b410(int slot, const char* file) {
-    CColPool* p = gColPool_9e055c;
+    CColPool* p = gColPool;
     if (p->flags[slot].free) {
         LoadCollisionFile_5cf4d0(file, slot);
         ((char*)0)[0x28] = 1;
@@ -2246,32 +2246,32 @@ void Func_41b410(int slot, const char* file) {
 // frees col slot `slot` (name from behaviour): unloads its models if it is loaded, drops it from the quad
 // tree, marks the pool slot free. sic: a free slot reads and writes through NULL (as in the original).
 void FreeColSlot_41c0c0(int slot) {
-    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    CColDef* d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     if (d->field_28)
         RemoveCol_41b4c0(slot);
-    d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    d = gColPool->flags[slot].free ? 0 : &gColPool->objects[slot];
     gColQuadTree->DeleteItem(d);
-    gColPool_9e055c->Delete(gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot]);
+    gColPool->Delete(gColPool->flags[slot].free ? 0 : &gColPool->objects[slot]);
 }
 
-void operator_delete_443(void* p); // 0x8534bd
+void CrtFree(void* p); // 0x8534bd
 
 // frees every used col slot, then the col pool and the quad tree (name from the caller's unit_40ff50.cpp)
 // 0x41c260
 void Func_41c260_4149() {
     int off = 0;
     for (int i = 0; off < 0x2bd4; i++) {
-        if (!gColPool_9e055c->flags[i].free && &gColPool_9e055c->objects[i])
+        if (!gColPool->flags[i].free && &gColPool->objects[i])
             FreeColSlot_41c0c0(i);
         off += 0x2c;
     }
-    CColPool* pool = gColPool_9e055c;
+    CColPool* pool = gColPool;
     if (pool) {
         pool->Flush();
-        operator_delete_443(pool);
+        CrtFree(pool);
     }
     CQuadTreeNode* q = gColQuadTree;
-    gColPool_9e055c = 0;
+    gColPool = 0;
     delete q;
     gColQuadTree = 0;
 }

@@ -38,7 +38,7 @@ void CreateSkinTxd() {
 }
 
 extern int gSkinTxdSlot; // 0xcd9f78
-extern char g_bfe9b0[];                                                                // 0xbfe9b0
+extern char gStatNameBuf[];                                                                // 0xbfe9b0
 // the skin texture from the player dictionary, else skins\<name>.bmp (or the default player.bmp for
 // "$$\"\"" / an empty name) read and added to the player dictionary
 // 0x73e840
@@ -84,10 +84,10 @@ RwTexture* GetPlayerSkinTexture(const char* name) {
     if (t)
         return t;
     if (strcmp(name, "$$\"\"") && *name)
-        sprintf(g_bfe9b0, "skins\\%s.bmp", name);
+        sprintf(gStatNameBuf, "skins\\%s.bmp", name);
     else
-        sprintf(g_bfe9b0, "models\\generic\\player.bmp", name);
-    void* img = RtBMPImageRead(g_bfe9b0);
+        sprintf(gStatNameBuf, "models\\generic\\player.bmp", name);
+    void* img = RtBMPImageRead(gStatNameBuf);
     t = 0;
     if (img) {
         int w, h, d, f;

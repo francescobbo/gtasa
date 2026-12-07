@@ -193,7 +193,7 @@ CTask* CTaskComplexWaitForBackup::CreateSubTask(int type, CPed* ped) {
 
 // 0x6c6530
 CFire* __stdcall Func_6c6530(CPed* ped) {
-    CFire* fire = g_bff250.Func_548eb0(Pos_6c5ce0(ped), false, false);
+    CFire* fire = gFireManager.Func_548eb0(Pos_6c5ce0(ped), false, false);
     if (fire) {
         CVector* p = Pos_6c5ce0(ped);
         float dx = p->x - fire->pos.x;

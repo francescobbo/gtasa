@@ -145,7 +145,7 @@ char Func_779500();                            // 0x779500
 void Func_8376f0(char* path);                  // 0x8376f0
 float gVec_9465e8[3] = {0.0f, 0.0f, 1.0f}; // 0x9465e8
 extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
-extern const char s_r_8a3e08[];                // 0x8a3e08 ("r")
+extern const char g_8a3e08[];                // 0x8a3e08 ("r")
 
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
@@ -153,7 +153,7 @@ int Func_6374d0(const char* param_1) {
     char sep = Func_779500();
     char name[1024];
     char name2[1024];
-    char local_14[16];
+    char local_93f584[16];
     strcpy(name, param_1);
     int len = (int)strlen(name);
     int i = len;
@@ -170,9 +170,9 @@ int Func_6374d0(const char* param_1) {
         --i;
     if (i > 0)
         name2[i] = '\0';
-    sprintf(local_14, "textures%c", sep);
+    sprintf(local_93f584, "textures%c", sep);
     strcat(name, name2);
-    strcat(name, local_14);
+    strcat(name, local_93f584);
     Func_8376f0(name);
     return 1;
 }
@@ -298,12 +298,12 @@ extern int gField_ca3dd4;          // 0xca3dd4
 extern InputHandler gField_ca3dd8; // 0xca3dd8
 extern int gField_ca3de0;          // 0xca3de0
 extern InputHandler gField_ca3de4; // 0xca3de4
-// 0x89beb0 target: ??__EgListHead@@YAXXZ
-// 0x89dd30 target: ??__FgListHead@@YAXXZ
-CPtrListDouble gListHead; // 0xca3e04 (src/unit_638000.cpp: the entities near the player, refreshed every 8 frames)
+// 0x89beb0 target: ??__EgList@@YAXXZ
+// 0x89dd30 target: ??__FgList@@YAXXZ
+CPtrListDouble gList; // 0xca3e04 (src/unit_638000.cpp: the entities near the player, refreshed every 8 frames)
 
 unsigned int gGlobalDraft_946600 = 0xffffffff; // 0x946600
-extern int gGlobalDraft_ca3dec; // 0xca3dec
+int g_ca3dec; // 0xca3dec
 CViewPreset* gField_ca3de8; // 0xca3de8
 extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
 extern float gVec_9465dc[3];                                                         // 0x9465dc (rotation axis)
@@ -311,9 +311,9 @@ extern float gVec_9465dc[3];                                                    
 
 // 0x637600
 unsigned int GlobalBulkCall_637600(RwCamera* param_1, int param_2) {
-    if (param_1 == 0 || gGlobalDraft_ca3dec == 0 || param_2 >= (int)gGlobalDraft_ca3dec || param_2 < 0)
+    if (param_1 == 0 || g_ca3dec == 0 || param_2 >= (int)g_ca3dec || param_2 < 0)
         return 0;
-    int count = (int)gGlobalDraft_ca3dec - param_2 - 1;
+    int count = (int)g_ca3dec - param_2 - 1;
     CViewPreset* node = gField_ca3de8;
     RwFrame* frame = param_1->object.object.parent;
     gGlobalDraft_946600 = param_2;
@@ -335,9 +335,9 @@ unsigned int GlobalBulkCall_637600(RwCamera* param_1, int param_2) {
 bool Func_6376d0(RwCamera* param_1) {
     unsigned int uVar1;
 
-    if ((param_1 != 0) && (gGlobalDraft_ca3dec != 0)) {
+    if ((param_1 != 0) && (g_ca3dec != 0)) {
         gGlobalDraft_946600 = gGlobalDraft_946600 + 1;
-        if (gGlobalDraft_ca3dec <= gGlobalDraft_946600) {
+        if (g_ca3dec <= gGlobalDraft_946600) {
             gGlobalDraft_946600 = 0;
         }
         uVar1 = GlobalBulkCall_637600(param_1, (int)(gGlobalDraft_946600));
@@ -350,10 +350,10 @@ bool Func_6376d0(RwCamera* param_1) {
 bool Func_637710(RwCamera* param_1) {
     unsigned int uVar1;
 
-    if ((param_1 != 0) && (gGlobalDraft_ca3dec != 0)) {
+    if ((param_1 != 0) && (g_ca3dec != 0)) {
         gGlobalDraft_946600 = gGlobalDraft_946600 + -1;
         if (gGlobalDraft_946600 < 0) {
-            gGlobalDraft_946600 = gGlobalDraft_ca3dec + -1;
+            gGlobalDraft_946600 = g_ca3dec + -1;
         }
         uVar1 = GlobalBulkCall_637600(param_1, (int)(gGlobalDraft_946600));
         return uVar1 != 0;
@@ -376,7 +376,7 @@ RwImage* Func_637980(void* unused) { // callers pass one argument (cdecl) that 0
 }
 
 // Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.
-extern int gField_ca3dec; // 0xca3dec
+extern int g_ca3dec; // 0xca3dec
 
 // 0x637750
 int Func_637750() {
@@ -389,7 +389,7 @@ int Func_637750() {
         node = next;
     }
     gField_ca3de8 = 0;
-    gField_ca3dec = 0;
+    g_ca3dec = 0;
     return 1;
 }
 
@@ -422,9 +422,9 @@ bool Func_637c00() {
     gGlobalDraft_946600 = 0xffffffff;
     RwFileFunctions* iface = RwOsGetFileInterface();
     if (!iface)
-        return gField_ca3dec != 0;
+        return g_ca3dec != 0;
     char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
-    void* file = iface->fopen(path, s_r_8a3e08);
+    void* file = iface->fopen(path, g_8a3e08);
     LayoutBulkCall_7794e0((intptr_t)path);
     if (file) {
         char line[1024];
@@ -442,7 +442,7 @@ bool Func_637c00() {
             int cnt = sscanf(line, "%f%f%f%f%f%f%f %[^", &fv[0], &fv[1], &fv[2], &fv[3], &fv[4], &fv[5], &fv[6], name);
             if (cnt > 6) {
                 if (cnt == 7)
-                    sprintf(name, "%s%d", "View", gField_ca3dec);
+                    sprintf(name, "%s%d", "View", g_ca3dec);
                 CViewPreset* rec = (CViewPreset*)RwMalloc(0x24, 0);
                 if (!rec) {
                     Func_637990("Out of memory - not all preset views loaded");
@@ -459,7 +459,7 @@ bool Func_637c00() {
                     return false;
                 }
                 strcpy(nm, name);
-                gField_ca3dec = gField_ca3dec + 1;
+                g_ca3dec = g_ca3dec + 1;
                 rec->next = gField_ca3de8;
                 gField_ca3de8 = rec;
             }
@@ -467,7 +467,7 @@ bool Func_637c00() {
         }
         iface->fclose(file);
     }
-    return gField_ca3dec != 0;
+    return g_ca3dec != 0;
 }
 
 extern const char s_8ae5f4[];     // 0x8ae5f4 (open mode of views.txt)
@@ -496,7 +496,7 @@ int Func_637e30(RwCamera* obj) {
     char buf[1024];
     sprintf(buf, s_fmt_8b8204, (double)pos[0], (double)pos[1], (double)pos[2], (double)local_4,
             (double)local_10, (double)obj->nearPlane,
-            (double)obj->farPlane, s_8b81a0, gField_ca3dec);
+            (double)obj->farPlane, s_8b81a0, g_ca3dec);
     strlen(buf); // +0x120 slot of the original (strlen per unit_7650c0); result unused
     if (iface->fputs(buf, file) < 1) {
         Func_637990("Cannot write to preset view file");
@@ -504,7 +504,7 @@ int Func_637e30(RwCamera* obj) {
     } else {
         result = Func_637c00();
         if (result != 0)
-            GlobalBulkCall_637600(obj, gField_ca3dec - 1);
+            GlobalBulkCall_637600(obj, g_ca3dec - 1);
     }
     iface->fclose(file);
     return result;

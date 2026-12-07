@@ -1450,7 +1450,7 @@ void RenderFontBuffer(); // 0x737150: render the queued text
 // 0x737b80
 void FontRender() { RenderFontBuffer(); }
 
-extern char g_bfe9b0[]; // 0xbfe9b0
+extern char gStatNameBuf[]; // 0xbfe9b0
 // lays out a string into lines (wrap at 0xcd2060 / centre size 0xcd2064 / right wrap 0xcd2068,
 // justify 0xcd2050); queues them when `draw`; returns the line count
 // 0x737b90
@@ -1549,8 +1549,8 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
             if (draw)
                 PrintStringPart_737440(lx, y, lineStart, lineEnd, spacing);
             if (colorLetter) {
-                sprintf(g_bfe9b0, "~%c~", colorLetter);
-                strcpy(carry, g_bfe9b0);
+                sprintf(gStatNameBuf, "~%c~", colorLetter);
+                strcpy(carry, gStatNameBuf);
                 if (gFontNewLine)
                     lineEnd += 3;
                 strcat(carry, lineEnd);

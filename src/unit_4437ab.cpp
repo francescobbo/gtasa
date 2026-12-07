@@ -22,7 +22,7 @@
 CQuadTreeNode* gEntryExitTree; // 0x9e22a8
 
 extern int g_9e22a4;                                         // 0x9e22a4
-extern CEntryExit* gEntryExitActive_9e22ac;                        // 0x9e22ac (the entry exit being used)
+CEntryExit* gEntryExitActive; // 0x9e22ac (the entry exit being used)
 extern char g_bd6f3e;                                        // 0xbd6f3e
 char g_9e2212; // 0x9e2212
 extern char g_bfcdb8;                                        // 0xbfcdb8
@@ -34,8 +34,8 @@ int CGameLogic_IsCoopGameGoingOn();                                           //
 bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
 void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
-void operator_delete_arr_443(void* p);                                                           // 0x8533b5
-void operator_delete_443(void* p);                                                               // 0x8534bd
+void operator_delete_arr(void* p);                                                           // 0x8533b5
+void CrtFree(void* p);                                                               // 0x8534bd
 void Func_441cc0(char flag);                                                                     // 0x441cc0
 void Func_441810();                                                                              // 0x441810
 
@@ -95,10 +95,10 @@ void ShutdownEntryExitsLevel_443870() {
         } while (i != 0);
     }
     Func_441cc0(0);
-    if (gEntryExitActive_9e22ac != 0) {
+    if (gEntryExitActive != 0) {
         Func_441810();
         g_9e22a4 = 0;
-        gEntryExitActive_9e22ac = 0;
+        gEntryExitActive = 0;
     }
     g_9e22a0 = 0;
     g_9e2212 = 0;
@@ -147,9 +147,9 @@ void UpdateEntryExits() {
         }
     }
     CPed* player = (CPed*)(FindPlayerPed(-1));
-    if (gEntryExitActive_9e22ac) {
-        if (gEntryExitActive_9e22ac->TransitionFinished(player))
-            gEntryExitActive_9e22ac = 0;
+    if (gEntryExitActive) {
+        if (gEntryExitActive->TransitionFinished(player))
+            gEntryExitActive = 0;
         return;
     }
     CPtrList list;
@@ -170,7 +170,7 @@ void UpdateEntryExits() {
             continue;
         inside = true;
         if (!busy && e->TransitionStarted(player)) {
-            gEntryExitActive_9e22ac = e;
+            gEntryExitActive = e;
             return;
         }
     }

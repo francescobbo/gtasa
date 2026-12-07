@@ -16,7 +16,7 @@
 #include "Camera.h"
 #include "IkMgr.h"
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-extern float g_c0fd50;            // 0xc0fd50
+extern float gTimeStep;            // 0xc0fd50
 
 
 // 0x63d9a0
@@ -112,18 +112,18 @@ bool CTaskSimpleUseGun::Func_63dbc0() {
 
 // 0x63dbe0
 bool CTaskSimpleUseGun::ControlGunMove(CVector2D* p0) {
-    if (!((float)(p0->y - field_18) > (float)(g_c0fd50 * 0.07000000029802322))) {
+    if (!((float)(p0->y - field_18) > (float)(gTimeStep * 0.07000000029802322))) {
     }
-    field_18 = (float)(p0->y - field_18) > (float)(g_c0fd50 * 0.07000000029802322) ? field_18 + (float)(g_c0fd50 * 0.07000000029802322) : (float)(p0->y - field_18) < -(float)(g_c0fd50 * 0.07000000029802322) ? field_18 - (float)(g_c0fd50 * 0.07000000029802322)
+    field_18 = (float)(p0->y - field_18) > (float)(gTimeStep * 0.07000000029802322) ? field_18 + (float)(gTimeStep * 0.07000000029802322) : (float)(p0->y - field_18) < -(float)(gTimeStep * 0.07000000029802322) ? field_18 - (float)(gTimeStep * 0.07000000029802322)
                                                                                                                                                                                                                : p0->y;
-    if ((float)(g_c0fd50 * 0.07000000029802322) < (float)(p0->x - field_14)) {
+    if ((float)(gTimeStep * 0.07000000029802322) < (float)(p0->x - field_14)) {
         m_HasMoveControl = 1;
-        field_14 = (float)(g_c0fd50 * 0.07000000029802322) + field_14;
+        field_14 = (float)(gTimeStep * 0.07000000029802322) + field_14;
         return true;
     }
-    if ((float)(p0->x - field_14) < -(float)(g_c0fd50 * 0.07000000029802322)) {
+    if ((float)(p0->x - field_14) < -(float)(gTimeStep * 0.07000000029802322)) {
         m_HasMoveControl = 1;
-        field_14 = field_14 - (float)(g_c0fd50 * 0.07000000029802322);
+        field_14 = field_14 - (float)(gTimeStep * 0.07000000029802322);
     } else {
         m_HasMoveControl = 1;
         field_14 = p0->x;
@@ -280,35 +280,35 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
         m_HasMoveControl = 0;
         return;
     }
-    float local_18, local_14 = 1.0f, local_c;
+    float local_93f578, local_93f584 = 1.0f, local_c;
     if (this->m_HasMoveControl == 0 ||
         (this->field_10 == 2 && (this->field_30->flags >> 5 & 1) == 0)) {
-        local_18 = 0.0f;
+        local_93f578 = 0.0f;
         local_c = 0.0f;
     } else {
-        local_18 = (field_18 < 0 ? -field_18 : field_18) + (field_14 < 0 ? -field_14 : field_14);
-        local_c = __CIsqrt(local_18);
+        local_93f578 = (field_18 < 0 ? -field_18 : field_18) + (field_14 < 0 ? -field_14 : field_14);
+        local_c = __CIsqrt(local_93f578);
     }
-    float fVar3 = local_18;
-    if ((float)0.10000000149011612 <= local_18) {
+    float fVar3 = local_93f578;
+    if ((float)0.10000000149011612 <= local_93f578) {
         if ((this->field_30->flags >> 1 & 1) == 0) {
             // ground-contact branch: weighted steering of the h31..h35 nodes
             if (h31) {
                 float f1c = h31->blendDelta;
                 float fv = (float)50.0;
-                local_14 = 0.0f;
+                local_93f584 = 0.0f;
                 if (f1c > 0.0f) {
                     h31->blendDelta = 0.0f;
-                    local_18 = h31->blendAmount - (g_c0fd50 * (float)8.0) / fv;
-                    if (local_18 < 0.0f) local_18 = 0.0f;
-                    h31->blendAmount = local_18;
+                    local_93f578 = h31->blendAmount - (gTimeStep * (float)8.0) / fv;
+                    if (local_93f578 < 0.0f) local_93f578 = 0.0f;
+                    h31->blendAmount = local_93f578;
                 }
-                float w = h31->blendAmount + (g_c0fd50 * h31->blendDelta) / fv;
+                float w = h31->blendAmount + (gTimeStep * h31->blendDelta) / fv;
                 if (w > 1.0f) w = 1.0f;
-                local_14 = 1.0f - (w < 0.0f ? 0.0f : w);
+                local_93f584 = 1.0f - (w < 0.0f ? 0.0f : w);
             }
-            float fx = (local_14 * field_14) / fVar3;
-            float fy = (local_14 * field_18) / fVar3;
+            float fx = (local_93f584 * field_14) / fVar3;
+            float fy = (local_93f584 * field_18) / fVar3;
             if (fx <= 0.0f) {
                 if (fx < 0.0f) {
                     if (h35) {
@@ -490,8 +490,8 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
     CEntity* pTarget;
     unsigned int uVar5;
     float local_1c;
-    float local_18;
-    float local_14;
+    float local_93f578;
+    float local_93f584;
     float local_10;
     float local_c;
     float local_8;
@@ -500,8 +500,8 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
     local_c = 0.0;
     local_8 = 0.0;
     local_1c = this->field_30->m_vecFireOffset.x;
-    local_18 = this->field_30->m_vecFireOffset.y;
-    local_14 = this->field_30->m_vecFireOffset.z;
+    local_93f578 = this->field_30->m_vecFireOffset.y;
+    local_93f584 = this->field_30->m_vecFireOffset.z;
     if ((ped->field_474 & 0x400) == 0) {
         if (param_2->m_matrix == 0) {
             pfVar2 = &param_2->m_placement.x;
@@ -509,24 +509,24 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
             pfVar2 = &param_2->m_matrix->pos.x;
         }
         local_1c = *pfVar2;
-        local_18 = pfVar2[1];
-        local_14 = pfVar2[2] + (float)0.699999988079071;
+        local_93f578 = pfVar2[1];
+        local_93f584 = pfVar2[2] + (float)0.699999988079071;
         local_10 = local_1c;
-        local_c = local_18;
-        local_8 = local_14;
+        local_c = local_93f578;
+        local_8 = local_93f584;
         if ((ped->m_member50c.m_flags >> 2 & 1) != 0) {
             ped->m_member50c.m_flags = ped->m_member50c.m_flags | 1;
         }
     } else {
         if ((char)param_3 == '\0') {
             param_2->GetBonePosition_600510((CVector*)(&local_10), (int)(0x18), (bool)(false));
-            local_8 = local_14 + (float)0.15000000596046448 + local_8;
+            local_8 = local_93f584 + (float)0.15000000596046448 + local_8;
             ((param_2))->GetTransformedBonePosition((CVector*)&local_1c, (int)(0x18), (bool)(false));
             if ((ped->m_member50c.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 1;
         } else {
             param_2->GetBonePosition_600510((CVector*)(&local_10), (int)(0x22), (bool)(false));
-            local_8 = local_14 + (float)0.15000000596046448 + local_8;
+            local_8 = local_93f584 + (float)0.15000000596046448 + local_8;
             ((param_2))->GetTransformedBonePosition((CVector*)&local_1c, (int)(0x22), (bool)(false));
             if ((ped->m_member50c.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 2;

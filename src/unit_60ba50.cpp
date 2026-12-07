@@ -642,7 +642,7 @@ bool Func_60d900(CEntity* e, CEntity* other) {
 
 // keeps target out of the sphere as seen from e: result in clipped, the way round in out
 // 0x60d670
-bool Func_60d670(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out) {
+bool FindSphereDetour(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out) {
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     *clipped = *target;
     CVector dir, in, exit;

@@ -67,7 +67,7 @@ void CPed::RaiseWantedLevel(int param_2) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern float gBranchDraft_c0fd50;                                                    // 0xc0fd50
+extern float gTimeStep;                                                    // 0xc0fd50
 unsigned char gBranchDraft_9e0c96; // 0x9e0c96
 float GetStatModifier(int which);                                                    // 0x570260
 bool GenerateDamageEvent(CPed* ped_, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
@@ -89,14 +89,14 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
         fVar4 = (long double)GetStatModifier((int)(8));
         if ((long double)fVar2 < fVar4) {
             this->m_playerData->m_fBreath =
-                (param_3 + param_3) * gBranchDraft_c0fd50 + this->m_playerData->m_fBreath;
+                (param_3 + param_3) * gTimeStep + this->m_playerData->m_fBreath;
         }
         puVar1 = &this->m_playerData->m_nPlayerFlags;
         *puVar1 = *puVar1 & 0xffffff7f;
         return;
     }
     if ((0.0f < this->m_playerData->m_fBreath) && ((this->field_470 & 0x100000) != 0)) {
-        fVar2 = this->m_playerData->m_fBreath - gBranchDraft_c0fd50 * param_3;
+        fVar2 = this->m_playerData->m_fBreath - gTimeStep * param_3;
         if (fVar2 < (float)0.0) {
             this->m_playerData->m_fBreath = 0.0f;
             puVar1 = &this->m_playerData->m_nPlayerFlags;

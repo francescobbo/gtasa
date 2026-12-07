@@ -234,7 +234,7 @@ int CPed::GetWeaponSlot(int a0) { return GetWeaponInfo_7771e0(a0, 1)->slot; }
 
 char* GetFirstObject(void* frame);            // 0x761730
 void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
-extern unsigned short g_944198_5fb4;          // 0x944198 flash duration
+unsigned short g_944198 = 10000; // 0x944198 flash duration
 int g_94507c_5fb4 = 350; // 0x94507c flash alpha scale
 // the muzzle flash atomic (+0x4f8) for the left (+0x508) or right (+0x504) hand: alpha from the time
 // left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
@@ -248,7 +248,7 @@ void CPed::SetGunFlashAlpha(char left) {
         return;
     char* a = GetFirstObject(fr);
     if (a) {
-        float v = (float)(t * g_94507c_5fb4 / (int)g_944198_5fb4);
+        float v = (float)(t * g_94507c_5fb4 / (int)g_944198);
         if (v > 255.0)
             v = 255.0f;
         int alpha = (int)v;

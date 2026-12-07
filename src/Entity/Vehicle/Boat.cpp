@@ -101,7 +101,7 @@ CVehicle* gNearBoats[4]; // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
 // Draft (haiku workflow): not matched yet.
-extern char gD_009e0c73;                                      // 0x009e0c73
+char gCheat_9e0c73; // 0x9e0c73
 extern unsigned int gD_00c0fd74;                              // 0x00c0fd74
 float gD_00ca88a8; // 0xca88a8
 float gD_00ca88ac; // 0xca88ac
@@ -132,12 +132,12 @@ unsigned int gD_00ca893c; // 0xca893c
 unsigned int gD_00ca8940; // 0xca8940
 struct RwRaster;
 extern RwRaster* gWaterClearRaster_cbef38; // 0xcbef38
-extern float gDf_c0fd50;                                      // 0x00c0fd50
-extern float gDf_c007c4;                                      // 0x00c007c4
-extern float gDf_94a624;                                      // 0x0094a624
-extern float gDf_94a628;                                      // 0x0094a628
-extern float gDf_94a62c;                                      // 0x0094a62c
-extern char gD_00cb92d2;                                      // 0xcb92d2
+extern float gTimeStep;                                      // 0x00c0fd50
+extern float gFlt;                                      // 0x00c007c4
+float gWakeLifetime = 150.0f; // 0x94a624
+float g_94a628 = 0.4f; // 0x94a628
+float g_94a62c = 0.05f; // 0x94a62c
+extern char g_cb92d2;                                      // 0xcb92d2
 
 // 0x6f1230
 void CBoat::Render()
@@ -148,7 +148,7 @@ void CBoat::Render()
     unsigned char local_44[64];
 
     param_1->m_nTimeTillWeNeedThisCar = gD_00c0fd74 + 3000;
-    if (gD_009e0c73 == '\0') {
+    if (gCheat_9e0c73 == '\0') {
         ((CVehicle*)this)->CVehicle::Render();
     }
     if (this->m_modelIndex != 0x1cc) {
@@ -442,7 +442,7 @@ void CBoat::Render()
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, 1);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, 2);
-        if (gD_009e0c73 == '\0') {
+        if (gCheat_9e0c73 == '\0') {
             ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
             im3dOk = RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1);
             if (im3dOk != 0) {
@@ -471,7 +471,7 @@ void CBoat::Render()
             gD_00ca8934 = 1.0f;
             gD_00ca88ec = 0;
             gD_00ca890c = 0;
-            if (gD_009e0c73 == '\0') {
+            if (gCheat_9e0c73 == '\0') {
                 ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
                 im3dOk = RwIm3DTransform(&gD_00ca88a8, 4, local_44, 1);
                 if (im3dOk != 0) {
@@ -516,11 +516,11 @@ void CBoat::ProcessControlInputs(int a0) {
     }
     m_gasPedal = fVar1;
     float local_8;
-    if (g_bfc063 == 0 || gD_00cb92d2 == 0) {
-        local_8 = gDf_c0fd50;
+    if (g_bfc063 == 0 || g_cb92d2 == 0) {
+        local_8 = gTimeStep;
         sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
     } else {
-        if (gDf_c007c4 == 0.0f) {
+        if (gFlt == 0.0f) {
             if (0.0f < fabsf(m_fRawSteerAngle) && (*(unsigned int*)&d6c_cb92d4) == 2) {
                 if (CPad::GetPad(bVar3)->GetSteeringLeftRight() == 0) {
                     goto LAB_stick_zero;
@@ -530,12 +530,12 @@ void CBoat::ProcessControlInputs(int a0) {
             if (sVar4 == 0 && (*(unsigned int*)&d6c_cb92d4) == 2) {
                 goto LAB_6f1c65;
             }
-            local_8 = gDf_c0fd50;
+            local_8 = gTimeStep;
             sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
         } else {
         LAB_stick_zero:
             if (CPad::GetPad(bVar3)->field_2c == 0) {
-                m_fRawSteerAngle = m_fRawSteerAngle - gDf_c007c4 * (float)0.0035000001080334187;
+                m_fRawSteerAngle = m_fRawSteerAngle - gFlt * (float)0.0035000001080334187;
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
             if (fabsf(m_fRawSteerAngle) < 0.5f || CPad::GetPad(bVar3)->field_2c != 0) {
@@ -579,8 +579,8 @@ bool Func_6f1e60(float param_1, float param_2, float param_3, int* param_4) {
         CBoat* b = (CBoat*)iVar1;
         unsigned short count = ((CBoat*)iVar1)->m_NumWakeCoords;
         for (int local_c = 0; local_c < (int)count; local_c++) {
-            float fVar2 = (float)local_c * gDf_94a628 +
-                          (gDf_94a624 - ((CBoat*)iVar1)->m_WakePtCounters[local_c]) * gDf_94a62c + param_3;
+            float fVar2 = (float)local_c * g_94a628 +
+                          (gWakeLifetime - ((CBoat*)iVar1)->m_WakePtCounters[local_c]) * g_94a62c + param_3;
             if (fabsf(b->m_WakeCoords[local_c][0] - param_1) < fVar2 &&
                 fabsf(b->m_WakeCoords[local_c][1] - param_2) < fVar2) {
                 param_4[local_5] = (intptr_t)iVar1;
@@ -658,7 +658,7 @@ float g_94a600 = 0.0004f; // 0x94a600
 // 0x89c600 target: ??__Eg_ca88a0@@YAXXZ
 float g_ca88a0 = g_94a600 * 10.0; // 0xca88a0
 
-extern float gDraft_c0fd50; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 
 // 0x6f1e00
 void CBoat::PruneWakeTrail() {
@@ -673,9 +673,9 @@ void CBoat::PruneWakeTrail() {
             this->m_NumWakeCoords = uVar2;
             return;
         }
-        if (*pfVar1 <= gDraft_c0fd50) break;
+        if (*pfVar1 <= gTimeStep) break;
         uVar2 = uVar2 + 1;
-        *pfVar1 = *pfVar1 - gDraft_c0fd50;
+        *pfVar1 = *pfVar1 - gTimeStep;
         if (0x1f < uVar2) {
             return;
         }
@@ -689,7 +689,7 @@ void CBoat::PruneWakeTrail() {
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
 extern short g_ca8954[]; // 0xca8954
 extern short g_ca895c[]; // 0xca895c
-extern float g_94a624;           // 0x94a624
+extern float gWakeLifetime;           // 0x94a624
 extern float g_94a628;           // 0x94a628
 extern float g_94a62c;           // 0x94a62c
 float g_94a630 = 0.6f; // 0x94a630
@@ -709,7 +709,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoa
     if (param_4->m_NumWakeCoords != 0) {
         int i = 0;
         do {
-            float fVar4 = (float)i * fVar5 + (g_94a624 - param_4->m_WakePtCounters[i]) * fVar6;
+            float fVar4 = (float)i * fVar5 + (gWakeLifetime - param_4->m_WakePtCounters[i]) * fVar6;
             fVar4 = fVar4 * fVar4;
             float fVar3 = param_4->m_WakeCoords[i][0] - param_1;
             float fVar2 = param_4->m_WakeCoords[i][1] - param_2;
@@ -717,7 +717,7 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoa
             if (fVar2 < fVar4) {
                 // the inside of a hit circle: distance from the point, scaled by the slot's ramp
                 g_ca895c[param_5] = 0;
-                fVar5 =(g_94a624 - param_4->m_WakePtCounters[i]) * g_ca8968 + sqrtf(fVar2) * g_94a630;
+                fVar5 =(gWakeLifetime - param_4->m_WakePtCounters[i]) * g_ca8968 + sqrtf(fVar2) * g_94a630;
                 if (fVar5 <= 1.0f) return 1.0L - fVar5;
                 return 0.0L;
             }
@@ -778,7 +778,7 @@ void CBoat::SetModelIndex(int param_2) {
 
 // Draft (haiku workflow): not matched yet. Outline of the vehicle update: the calls and field
 // stores are in the original's order, the float maths and the branch details are approximate.
-extern float g_c0fd50;  // 0xc0fd50
+extern float gTimeStep;  // 0xc0fd50
 
 float __CIsqrt(float x); // 0x853d40
 
@@ -930,7 +930,7 @@ void CBoat::ProcessControl() {
 // Draft (haiku workflow, 0x6f3290 / 0x6f3640 / 0x6f3a90): not matched yet. Calls and field
 // stores follow the original's order; the SEH frame, the x87 branch details and the pushed
 // argument blocks of the 0x769940 / 0x4408d0 calls are approximate.
-extern float g_94a624;
+extern float gWakeLifetime;
 extern float g_94a620;
 extern float g_8b3cd4;
 extern float g_8bc5c0;
@@ -1054,7 +1054,7 @@ void CBoat::AddWakePoint(float a0, float a1, float a2) {
         this->m_WakeCoords[0][0] = a0;
         this->m_WakeCoords[0][1] = a1;
         this->m_NumWakeCoords = 1;
-        this->m_WakePtCounters[0] = g_94a624;
+        this->m_WakePtCounters[0] = gWakeLifetime;
         return;
     }
 
@@ -1083,7 +1083,7 @@ void CBoat::AddWakePoint(float a0, float a1, float a2) {
     this->m_WakeCoords[0][0] = a0;
     this->m_WakeCoords[0][1] = a1;
     this->m_WakeFlags[0] = bl;
-    this->m_WakePtCounters[0] = g_94a624;
+    this->m_WakePtCounters[0] = gWakeLifetime;
     if (n < 0x20) this->m_NumWakeCoords = (unsigned short)(n + 1);
 }
 

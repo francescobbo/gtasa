@@ -203,11 +203,11 @@ CTaskSimpleClimb* Func_6a5a90(int a0, CTaskSimpleClimb* p1) {
 extern float g_948e04;                                                  // 0x948e04
 extern float g_948e08;                                                  // 0x948e08
 extern float g_948e0c;                                                  // 0x948e0c
-extern float g_948e10;                                                  // 0x948e10
-extern float g_948e14;                                                  // 0x948e14
-extern float g_948e18;                                                  // 0x948e18
+float g_948e10 = 0.15f; // 0x948e10
+float g_948e14 = 1.0f; // 0x948e14
+float g_948e18 = 0.5f; // 0x948e18
 extern float g_ca66b0;                                                  // 0xca66b0
-extern float g_ca66b4;                                                  // 0xca66b4
+float g_ca66b4; // 0xca66b4
 float __CIatan2(float a, float b);                             // 0x8547ea (x87 pair in, float out)
 CVector* MultiplyMatrixWithVector(CVector* out, void* obj, CVector* v); // 0x5b3320
 // 0x6a5aa0
@@ -1628,7 +1628,7 @@ short GetAccelerate();                                 // 0x550e10
 float CalculateGroundHeight(int);                                // 0x521af0 (x87 result) (gta-reversed, by behaviour)
 void TurnOnJetPack();                                    // 0x4ed690 (gta-reversed, by behaviour)
 void UpdateJetPack(float v, void* snd);                  // 0x4ebbe0 (gta-reversed, by behaviour)
-extern float g_c0fd50;                                 // 0xc0fd50 (frame time)
+extern float gTimeStep;                                 // 0xc0fd50 (frame time)
 extern unsigned short gScanCode;                       // 0xc100c0
 void ClearScanCodes();                                 // 0x57c660
 // the sector index of a world coordinate
@@ -1837,7 +1837,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
             fVar1 = fVar1 * 0.0078125;
             local18 = 0.0078125 * local18;
             if (fVar1 != 0.0f) {
-                fVar1 = fVar1 * g_948e38 * g_c0fd50 + ped->m_fAimingRotation;
+                fVar1 = fVar1 * g_948e38 * gTimeStep + ped->m_fAimingRotation;
                 ped->m_fAimingRotation = fVar1;
                 if (fVar1 <= 3.1415927410125732) {
                     if (fVar1 < -3.1415927410125732) ped->m_fAimingRotation += 6.2831854820251465;
@@ -1875,25 +1875,25 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
         CMatrix* pm = ped->m_matrix;
         float fVar1 = 0.00800000037997961;
         float fVar16x = ped->m_mass;
-        ApplyForce_6aa(ped, g_c0fd50 * fVar16x * thrust * pm->at.x * fVar1,
-                       fVar16x * pm->at.y * fVar1 * thrust * g_c0fd50,
-                       g_c0fd50 * fVar16x * thrust * fVar1 * pm->at.z);
+        ApplyForce_6aa(ped, gTimeStep * fVar16x * thrust * pm->at.x * fVar1,
+                       fVar16x * pm->at.y * fVar1 * thrust * gTimeStep,
+                       gTimeStep * fVar16x * thrust * fVar1 * pm->at.z);
         fVar14 = 0.0f;
         fVar15 = 0.0f;
         fVar16 = 0.0f;
         if (this->m_ThrustStrafe != 0.0f) {
             CMatrix* pv = ped->m_matrix;
             float f16 = this->m_ThrustStrafe;
-            fVar14 = g_c0fd50 * fVar16x * g_948e28 * f16 * pv->right.x * fVar1;
-            fVar15 = fVar16x * pv->right.y * f16 * fVar1 * g_948e28 * g_c0fd50;
-            fVar16 = g_c0fd50 * fVar16x * g_948e28 * fVar1 * f16 * pv->right.z;
+            fVar14 = gTimeStep * fVar16x * g_948e28 * f16 * pv->right.x * fVar1;
+            fVar15 = fVar16x * pv->right.y * f16 * fVar1 * g_948e28 * gTimeStep;
+            fVar16 = gTimeStep * fVar16x * g_948e28 * fVar1 * f16 * pv->right.z;
         }
     } else {
         float fVar16x = ped->m_mass;
         CMatrix* pm = ped->m_matrix;
-        ApplyForce_6aa(ped, g_c0fd50 * fVar16x * pm->at.x * 0.00800000037997961,
-                       fVar16x * pm->at.y * 0.00800000037997961 * g_c0fd50,
-                       g_c0fd50 * fVar16x * 0.00800000037997961 * pm->at.z);
+        ApplyForce_6aa(ped, gTimeStep * fVar16x * pm->at.x * 0.00800000037997961,
+                       fVar16x * pm->at.y * 0.00800000037997961 * gTimeStep,
+                       gTimeStep * fVar16x * 0.00800000037997961 * pm->at.z);
         fVar14 = fVar15 = fVar16 = 0.0f;
     }
     ApplyForce_6aa(ped, fVar14, fVar15, fVar16);

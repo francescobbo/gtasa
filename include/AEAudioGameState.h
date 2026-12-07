@@ -46,7 +46,7 @@ extern unsigned char gActiveCam;                 // 0xbfc4a1
 extern float g_bfc52c;                           // 0xbfc52c
 extern float gWavyWaterLevel;                    // 0xbfc530
 extern float gCameraAverageSpeed;                // 0xbfc56c
-extern CMatrix gAudioCameraMatrix;               // 0xbfcdbc
+extern CMatrix gCamMatrix_bfcdbc;               // 0xbfcdbc
 extern unsigned char gClockHours;                // 0xbfd4c7
 extern unsigned char gClockDay;                  // 0xbfd4c8
 extern unsigned char gClockMonth;                // 0xbfd4c9

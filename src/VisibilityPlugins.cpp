@@ -109,7 +109,7 @@ typedef bool (*ClumpBoolRenderFn)(char*);
 
 extern float g_bfc538;        // 0xbfc538: draw distance factor
 extern float g_bfc53c;        // 0xbfc53c
-extern void* g_d14054;        // 0xd14054: current camera
+void* gPtr; // 0xd14054 current camera
 float g_d14030; // 0xd14030
 float g_d14034; // 0xd14034
 float g_d14038; // 0xd14038
@@ -332,7 +332,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, void (*cb)(RpAtomic*)) {
 // 0x766fe0
 void Func_766fe0(RwCamera* cam) {
     float a = g_bfc538, b = g_bfc53c;
-    g_d14054 = (void*)cam;
+    gPtr = (void*)cam;
     g_d14058 = &cam->object.object.parent->modelling.pos;
     g_d14034 = (float)((a * 20.0) * (a * 20.0));
     g_d14030 = (float)((a * 50.0) * (a * 50.0));
@@ -630,7 +630,7 @@ bool TestClumpVisibility(char* clump) {
     sphere.radius = col->m_boundSphereRadius;
     sphere.center = col->m_boundSphereCenter;
     RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetLTM(frame));
-    return TestVehicleSphere_767(g_d14054, &sphere) != 0;
+    return TestVehicleSphere_767(gPtr, &sphere) != 0;
 }
 
 // 0x767f30
@@ -868,7 +868,7 @@ void Func_766a60(char* obj, unsigned char v) { *(obj + 7) = v; }
 
 // Draft: flag 0x2 at +0x4c resyncs the object's sphere, then the sphere is transformed by the frame
 // matrix at (*(obj+4) + 0x10) and tested against the global at 0xd14054.
-extern void* gPtr_d14054;                                                     // 0xd14054
+extern void* gPtr;                                                     // 0xd14054
 // 0x767080
 int Func_767080(RpAtomic* obj) {
     RpAtomic* atomic = obj;
@@ -881,7 +881,7 @@ int Func_767080(RpAtomic* obj) {
     RwMatrix* m = &atomic->parent->modelling;
     s[3] = atomic->radius;
     RwV3dTransformPoints((RwV3d *)s, (const RwV3d *)s, 1, m);
-    return TestVehicleSphere_767(gPtr_d14054, s) != 0;
+    return TestVehicleSphere_767(gPtr, s) != 0;
 }
 
 typedef void (*ClumpRenderFnClump)(RpClump*);

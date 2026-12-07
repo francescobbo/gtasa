@@ -171,7 +171,7 @@ int FileWrite(FILE* f, const void* buf, int size);  // 0x548910
 int FileClose(FILE* f);                             // 0x548970
 int FileGetSize(FILE* f);                           // 0x548980
 int FileError(FILE* stream);                        // 0x548a00
-void* operator_new(unsigned size);                  // 0x852ef2
+void* operator_new_852ef2(unsigned size);                  // 0x852ef2
 void operator_delete_arr(void* p);                  // 0x8533b5 (operator delete[])
 extern char gSaveFilePrefix[];                      // 0xca3c98: "<user files dir>\\GTASAsf"
 
@@ -255,7 +255,7 @@ bool Func_5ec730(char* path, int slot) {
     gSaveBufferFill = 0xc800;
     gSaveBufferPos = 0xc800;
     if (!gSaveBuffer)
-        gSaveBuffer = (unsigned char*)operator_new(0xc801);
+        gSaveBuffer = (unsigned char*)operator_new_852ef2(0xc801);
     return true;
 }
 
@@ -270,7 +270,7 @@ bool Func_5ec7e0() {
     gSaveFilePos = 0;
     gSaveBufferPos = 0;
     if (!gSaveBuffer)
-        gSaveBuffer = (unsigned char*)operator_new(0xc801);
+        gSaveBuffer = (unsigned char*)operator_new_852ef2(0xc801);
     return true;
 }
 
@@ -627,7 +627,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
     gSaveBufferFill = 0xc800;
     gSaveBufferPos = 0xc800;
     if (!gSaveBuffer)
-        gSaveBuffer = (unsigned char*)operator_new(0xc801);
+        gSaveBuffer = (unsigned char*)operator_new_852ef2(0xc801);
     gSaveLoading = true;
     for (;;) {
         if (!Func_5ecd30(tag, 5)) {
@@ -713,17 +713,17 @@ bool Func_5ed1d0(bool* versionMismatch) {
     return true;
 }
 
-extern char gStatsC_c0bc28[];                    // 0xc0bc28 (a mission pack name, or empty)
+extern char gStatsC[];                    // 0xc0bc28 (a mission pack name, or empty)
 extern unsigned char g_bffbe0;                   // 0xbffbe0
 extern CText gText;                              // 0x949960
 void GxtStrcpy(const char* ascii, void* out);    // 0x735c40: ASCII to GXT
 void GxtCopy(void* dst, const void* src); // 0x6cd2e0 GXT string copy
 int GxtStrlen_735ce0(const void* s);             // 0x735ce0
-extern int g_bffbdc_5dd;                         // 0xbffbdc
-extern CVector gCamPos_bfcdec;                   // 0xbfcdec
+int g_bffbdc; // 0xbffbdc
+extern CVector gCamSource_bfcdec;                   // 0xbfcdec
 extern CMatrix gCamMatrix_bfcdbc;                // 0xbfcdbc
 extern int g_bfd4d0;                             // 0xbfd4d0
-extern int g_bfd4cc;                             // 0xbfd4cc
+extern int gClockLastTick;                             // 0xbfd4cc
 extern unsigned char gClockMonth;                // 0xbfd4c9
 extern unsigned char gClockDay;                  // 0xbfd4c8
 extern unsigned char gClockHours;                // 0xbfd4c7
@@ -734,24 +734,24 @@ char g_bfd4bf; // 0xbfd4bf
 char g_bfd4be; // 0xbfd4be
 unsigned char g_bfd4bd; // 0xbfd4bd
 char g_bfd4bc; // 0xbfd4bc
-extern char g_9e0cb4;                            // 0x9e0cb4
+extern char gCheated;                            // 0x9e0cb4
 extern float gTimeScale;                         // 0xc0fd58
-extern float g_c0fd50;                           // 0xc0fd50
+extern float gTimeStep;                           // 0xc0fd50
 extern float gTimeStep_c0fd4c;                   // 0xc0fd4c
 extern short g_d0d068;                           // 0xd0d068
 extern float gInterp;                            // 0xd0d05c
 extern int gWeatherCycleIndex;                   // 0xd0d060
 extern float g_d0d074;                           // 0xd0d074
-extern int g_bfc4fc_532;                         // 0xbfc4fc
-extern unsigned int g_bfc510_530;                // 0xbfc510
+extern int g_bfc4fc;                         // 0xbfc4fc
+extern unsigned int g_bfc510;                // 0xbfc510
 extern char g_c007a2;                            // 0xc007a2
 int g_c0d05c; // 0xc0d05c
 extern int g_c0f694;                             // 0xc0f694
 extern float g_c0d054;                           // 0xc0d054
 int g_c0d058; // 0xc0d058
 extern int gWaterFile_cbef30;                    // 0xcbef30
-extern char g_bffc14;                            // 0xbffc14
-extern char g_bffc15_431;                        // 0xbffc15
+char g_bffc14; // 0xbffc14
+char g_bffc15; // 0xbffc15
 extern int gMaxChaos;                            // 0x940884
 extern char gFlag_bffed9;                        // 0xbffed9
 extern char gFlag_bffeda;                        // 0xbffeda
@@ -759,15 +759,15 @@ extern char gFlag_bffed8;                        // 0xbffed8
 int g_c33964; // 0xc33964
 char gJackHelpShown_661; // 0xc98f99
 char gCheat_9e0cb3; // 0x9e0cb3
-extern char g_9e0cb2;                            // 0x9e0cb2
+char g_9e0cb2; // 0x9e0cb2
 extern void (*g_914444)();                       // 0x914444 (called instead of toggling 0x9e0cb3 when set)
 extern void (*g_914440)();                       // 0x914440 (likewise for 0x9e0cb2)
 
 // 0x5ed5f0
 void CSimpleVariablesSaveStructure::Construct() {
     const char* key;
-    if (gStatsC_c0bc28[0])
-        key = gStatsC_c0bc28;
+    if (gStatsC[0])
+        key = gStatsC;
     else if (g_bffbe0)
         key = "MPACKID";
     else
@@ -786,12 +786,12 @@ void CSimpleVariablesSaveStructure::Construct() {
     m_szSaveName[0x17] = 0;
     m_nVersionId = Func_5ec960();
     field_68 = g_bffbe0;
-    field_6c = g_bffbdc_5dd;
-    field_70 = gCamPos_bfcdec.x;
-    field_74 = gCamPos_bfcdec.y;
-    field_78 = gCamPos_bfcdec.z;
+    field_6c = g_bffbdc;
+    field_70 = gCamSource_bfcdec.x;
+    field_74 = gCamSource_bfcdec.y;
+    field_78 = gCamSource_bfcdec.z;
     field_7c = g_bfd4d0;
-    m_nLastClockTick = g_bfd4cc;
+    m_nLastClockTick = gClockLastTick;
     m_nGameMonth = gClockMonth;
     m_nGameDays = gClockDay;
     m_nGameHours = gClockHours;
@@ -803,20 +803,20 @@ void CSimpleVariablesSaveStructure::Construct() {
     field_8c = g_bfd4bd;
     field_8d = g_bfd4bc;
     m_nPadMode = CPad::GetPad(0)->Mode;
-    field_90 = g_9e0cb4 != 0;
+    field_90 = gCheated != 0;
     m_nTimeInMilliseconds = gTimeMs;
     m_fTimeScale = gTimeScale;
-    field_9c = g_c0fd50;
+    field_9c = gTimeStep;
     field_a0 = gTimeStep_c0fd4c;
     m_nFrameCounter = gFrameCounter;
-    field_a8 = g_d0d070;
-    field_aa = g_d0d06c;
+    field_a8 = gOldWeather;
+    field_aa = gNewWeather;
     field_ac = g_d0d068;
     field_b0 = gInterp;
     field_b4 = gWeatherCycleIndex;
     field_b8 = g_d0d074;
-    field_bc = g_bfc4fc_532;
-    field_c0 = g_bfc510_530;
+    field_bc = g_bfc4fc;
+    field_c0 = g_bfc510;
     field_11c = gB_93ea11;
     field_c4 = gCurrArea;
     field_c8 = g_c007a2 != 0;
@@ -826,7 +826,7 @@ void CSimpleVariablesSaveStructure::Construct() {
     field_d8 = g_c0d058;
     field_dc = gWaterFile_cbef30;
     field_e0 = g_bffc14;
-    field_e1 = g_bffc15_431;
+    field_e1 = g_bffc15;
     field_e4 = g_940880;
     field_e8 = gMaxChaos;
     field_ed = gFlag_bffed9;
@@ -843,10 +843,10 @@ void CSimpleVariablesSaveStructure::Construct() {
 void CSimpleVariablesSaveStructure::Extract(int* version) {
     *version = m_nVersionId;
     g_bffbe0 = field_68;
-    g_bffbdc_5dd = field_6c;
+    g_bffbdc = field_6c;
     gCamMatrix_bfcdbc.SetTranslate(field_70, field_74, field_78);
     g_bfd4d0 = field_7c;
-    g_bfd4cc = m_nLastClockTick;
+    gClockLastTick = m_nLastClockTick;
     gClockMonth = m_nGameMonth;
     gClockDay = m_nGameDays;
     gClockHours = m_nGameHours;
@@ -858,24 +858,24 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
     g_bfd4bd = field_8c;
     g_bfd4bc = field_8d != 0;
     CPad::GetPad(0)->Mode = m_nPadMode;
-    g_9e0cb4 = field_90;
+    gCheated = field_90;
     gTimeMs = m_nTimeInMilliseconds;
     if (m_nTimeInMilliseconds > 4140000000u) {
-        g_bfd4cc = 1;
+        gClockLastTick = 1;
         gTimeMs = 1;
     }
     gTimeScale = m_fTimeScale;
-    g_c0fd50 = field_9c;
+    gTimeStep = field_9c;
     gTimeStep_c0fd4c = field_a0;
     gFrameCounter = m_nFrameCounter;
-    g_d0d070 = field_a8;
-    g_d0d06c = field_aa;
+    gOldWeather = field_a8;
+    gNewWeather = field_aa;
     g_d0d068 = field_ac;
     gInterp = field_b0;
     gWeatherCycleIndex = field_b4;
     g_d0d074 = field_b8;
-    g_bfc4fc_532 = field_bc;
-    g_bfc510_530 = field_c0;
+    g_bfc4fc = field_bc;
+    g_bfc510 = field_c0;
     gB_93ea11 = field_11c;
     gCurrArea = field_c4;
     g_c007a2 = field_c8;
@@ -885,7 +885,7 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
     g_c0d058 = field_d8;
     gWaterFile_cbef30 = field_dc;
     g_bffc14 = field_e0;
-    g_bffc15_431 = field_e1;
+    g_bffc15 = field_e1;
     g_940880 = field_e4;
     gMaxChaos = field_e8;
     gFlag_bffed9 = field_ed;
@@ -1327,8 +1327,8 @@ int g_9e3a90_44a; // 0x9e3a90
 int g_9e3a8c_44a; // 0x9e3a8c
 int g_9e3a7c_44a[4]; // 0x9e3a7c
 extern CStoredCar gStoredCars[][4];                  // 0x9e2668 (4 records of 0x40 per garage type)
-extern int g_9e3aac_44a; // 0x9e3aac
-extern int g_9e3ab0_44a; // 0x9e3ab0
+extern int gGarageMsgEnd; // 0x9e3aac
+extern int gGarageMsgStart; // 0x9e3ab0
 extern char g_9e3a74;                                // 0x9e3a74
 
 // 0x5eec90
@@ -1384,8 +1384,8 @@ bool Func_5eee30() {
         Func_5ecd30(&s, sizeof(s));
         s.Func_5eebe0(&gGarages[i]);
     }
-    g_9e3aac_44a = 0;
-    g_9e3ab0_44a = 0;
+    gGarageMsgEnd = 0;
+    gGarageMsgStart = 0;
     g_9e3a74 = 0;
     return true;
 }
@@ -1482,48 +1482,48 @@ bool Func_5ef200() {
     return true;
 }
 
-extern unsigned short g_abac14;              // 0xabac14
-extern CVector g_abacb8[];                   // 0xabacb8
-extern float g_abac90[];                     // 0xabac90
-extern int g_abac68[];                       // 0xabac68
-extern CVector g_abad30[];                   // 0xabad30
-extern float g_abac40[];                     // 0xabac40
-extern int g_abac18[];                       // 0xabac18
+extern unsigned short gNumListA_abac14;              // 0xabac14
+extern CVector gListAPos[];                   // 0xabacb8
+extern float gListARadius[];                     // 0xabac90
+extern int gListAValue[];                       // 0xabac68
+extern CVector gListBPos[];                   // 0xabad30
+extern float gListBRadius[];                     // 0xabac40
+extern int gListBValue[];                       // 0xabac18
 extern char g_ababfb; // 0xababfb
 char g_ababfa; // 0xababfa
 char g_ababf9; // 0xababf9
 extern CVector g_abada8; // 0xabada8
-extern CVector g_abadb4; // 0xabadb4
-extern CVector g_abadc0; // 0xabadc0
-extern float g_abac08;                       // 0xabac08
-extern float g_abac04;                       // 0xabac04
-extern float g_abac00;                       // 0xabac00
-extern float g_ababfc;                       // 0xababfc
+extern CVector gPos; // 0xabadb4
+extern CVector gPos_abadc0; // 0xabadc0
+float gFloat; // 0xabac08
+float gFloat_abac04; // 0xabac04
+float gFloat_abac00; // 0xabac00
+float g_ababfc; // 0xababfc
 void Func_464ef0();                          // 0x464ef0
 
 // 0x5ef280
 bool Func_5ef280() {
-    Func_5eccb0(&g_abac14, 2);
-    for (unsigned short i = 0; i < g_abac14; i++) {
-        Func_5eccb0(&g_abacb8[i], 0xc);
-        Func_5eccb0(&g_abac90[i], 4);
-        Func_5eccb0(&g_abac68[i], 4);
+    Func_5eccb0(&gNumListA_abac14, 2);
+    for (unsigned short i = 0; i < gNumListA_abac14; i++) {
+        Func_5eccb0(&gListAPos[i], 0xc);
+        Func_5eccb0(&gListARadius[i], 4);
+        Func_5eccb0(&gListAValue[i], 4);
     }
-    Func_5eccb0(&g_abac10_464, 2);
-    for (unsigned short i = 0; i < g_abac10_464; i++) {
-        Func_5eccb0(&g_abad30[i], 0xc);
-        Func_5eccb0(&g_abac40[i], 4);
-        Func_5eccb0(&g_abac18[i], 4);
+    Func_5eccb0(&gNumListB_abac10, 2);
+    for (unsigned short i = 0; i < gNumListB_abac10; i++) {
+        Func_5eccb0(&gListBPos[i], 0xc);
+        Func_5eccb0(&gListBRadius[i], 4);
+        Func_5eccb0(&gListBValue[i], 4);
     }
     Func_5eccb0(&g_ababfb, 1);
     Func_5eccb0(&g_abada8, 0xc);
     Func_5eccb0(&g_ababfa, 1);
     Func_5eccb0(&g_ababf9, 1);
-    Func_5eccb0(&g_abadb4, 0xc);
-    Func_5eccb0(&g_abac08, 4);
-    Func_5eccb0(&g_abac04, 4);
-    Func_5eccb0(&g_abadc0, 0xc);
-    Func_5eccb0(&g_abac00, 4);
+    Func_5eccb0(&gPos, 0xc);
+    Func_5eccb0(&gFloat, 4);
+    Func_5eccb0(&gFloat_abac04, 4);
+    Func_5eccb0(&gPos_abadc0, 0xc);
+    Func_5eccb0(&gFloat_abac00, 4);
     Func_5eccb0(&g_ababfc, 4);
     return true;
 }
@@ -1531,27 +1531,27 @@ bool Func_5ef280() {
 // 0x5ef3d0
 bool Func_5ef3d0() {
     Func_464ef0();
-    Func_5ecd30(&g_abac14, 2);
-    for (unsigned short i = 0; i < g_abac14; i++) {
-        Func_5ecd30(&g_abacb8[i], 0xc);
-        Func_5ecd30(&g_abac90[i], 4);
-        Func_5ecd30(&g_abac68[i], 4);
+    Func_5ecd30(&gNumListA_abac14, 2);
+    for (unsigned short i = 0; i < gNumListA_abac14; i++) {
+        Func_5ecd30(&gListAPos[i], 0xc);
+        Func_5ecd30(&gListARadius[i], 4);
+        Func_5ecd30(&gListAValue[i], 4);
     }
-    Func_5ecd30(&g_abac10_464, 2);
-    for (unsigned short i = 0; i < g_abac10_464; i++) {
-        Func_5ecd30(&g_abad30[i], 0xc);
-        Func_5ecd30(&g_abac40[i], 4);
-        Func_5ecd30(&g_abac18[i], 4);
+    Func_5ecd30(&gNumListB_abac10, 2);
+    for (unsigned short i = 0; i < gNumListB_abac10; i++) {
+        Func_5ecd30(&gListBPos[i], 0xc);
+        Func_5ecd30(&gListBRadius[i], 4);
+        Func_5ecd30(&gListBValue[i], 4);
     }
     Func_5ecd30(&g_ababfb, 1);
     Func_5ecd30(&g_abada8, 0xc);
     Func_5ecd30(&g_ababfa, 1);
     Func_5ecd30(&g_ababf9, 1);
-    Func_5ecd30(&g_abadb4, 0xc);
-    Func_5ecd30(&g_abac08, 4);
-    Func_5ecd30(&g_abac04, 4);
-    Func_5ecd30(&g_abadc0, 0xc);
-    Func_5ecd30(&g_abac00, 4);
+    Func_5ecd30(&gPos, 0xc);
+    Func_5ecd30(&gFloat, 4);
+    Func_5ecd30(&gFloat_abac04, 4);
+    Func_5ecd30(&gPos_abadc0, 0xc);
+    Func_5ecd30(&gFloat_abac00, 4);
     Func_5ecd30(&g_ababfc, 4);
     return true;
 }
@@ -1642,24 +1642,24 @@ float Func_56f540(unsigned short stat);           // 0x56f540
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(int stat, float v);             // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
-extern float g_c0c5a8[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
-extern int g_c0c228[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)
-extern int g_c0c0b8[32];                          // 0xc0c0b8 (0x80 bytes)
-extern int g_c0c080[14];                          // 0xc0c080 (0x38 bytes)
-extern int g_c0bef0[100];                         // 0xc0bef0 (400 bytes)
+extern float gStats[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
+extern int gIntStats_c0c228[0xdf];                        // 0xc0c228 (int stats, 0x37c bytes)
+extern int gStatsB[32];                          // 0xc0c0b8 (0x80 bytes)
+extern int gRadioStats[14];                          // 0xc0c080 (0x38 bytes)
+extern int gStatsA[100];                         // 0xc0bef0 (400 bytes)
 char g_c0b42a[0x80][0x10]; // 0xc0b42a (byte 0 of each)
 
 // 0x5ef7b0
 bool Func_5ef7b0() {
     IncrementStat_572cd0(0xb1, Func_56f540(0xb0));
     SetStatValue(0xb0, 0.0f);
-    Func_5eccb0(g_c0c5a8, 0x148);
-    Func_5eccb0(g_c0c228, 0x37c);
-    Func_5eccb0(g_c0c0b8, 0x80);
-    Func_5eccb0(gStatsC_c0bc28, 8);
+    Func_5eccb0(gStats, 0x148);
+    Func_5eccb0(gIntStats_c0c228, 0x37c);
+    Func_5eccb0(gStatsB, 0x80);
+    Func_5eccb0(gStatsC, 8);
     Func_56f5c0();
-    Func_5eccb0(g_c0c080, 0x38);
-    Func_5eccb0(g_c0bef0, 400);
+    Func_5eccb0(gRadioStats, 0x38);
+    Func_5eccb0(gStatsA, 400);
     for (int i = 0; i < 0x80; i++)
         Func_5eccb0(g_c0b42a[i], 1);
     return true;
@@ -1667,12 +1667,12 @@ bool Func_5ef7b0() {
 
 // 0x5ef860
 bool Func_5ef860() {
-    Func_5ecd30(g_c0c5a8, 0x148);
-    Func_5ecd30(g_c0c228, 0x37c);
-    Func_5ecd30(g_c0c0b8, 0x80);
-    Func_5ecd30(gStatsC_c0bc28, 8);
-    Func_5ecd30(g_c0c080, 0x38);
-    Func_5ecd30(g_c0bef0, 400);
+    Func_5ecd30(gStats, 0x148);
+    Func_5ecd30(gIntStats_c0c228, 0x37c);
+    Func_5ecd30(gStatsB, 0x80);
+    Func_5ecd30(gStatsC, 8);
+    Func_5ecd30(gRadioStats, 0x38);
+    Func_5ecd30(gStatsA, 400);
     for (int i = 0; i < 0x80; i++)
         Func_5ecd30(g_c0b42a[i], 1);
     return true;
@@ -1945,7 +1945,7 @@ bool CAutomobile::Save() {
     return true;
 }
 
-extern ObjectPool<CBuilding>* gBuildingPool;     // 0xc018b0
+ObjectPool<CBuilding>* gBuildingPool; // 0xc018b0
 extern ObjectPool<CDummy>* gDummyPool;           // 0xc018b8
 int GetPedRef(CPed* ped);                      // 0x565160 the ped's pool handle
 int GetVehicleRef(CVehicle* v);                    // 0x5651c0 the vehicle's pool handle
@@ -2067,7 +2067,7 @@ bool Func_5f0880() {
     return true;
 }
 
-extern int g_abf01c; // 0xabf01c
+extern int gOnMissionFlag; // 0xabf01c
 extern int g_abf018; // 0xabf018
 CEntity* gObjects[20]; // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260
@@ -2101,7 +2101,7 @@ void Func_5f0980() {
     Func_5eccb0(gScriptSpace + off, rest);
     for (int i = 0; i < 70; i++)
         Func_5eccb0(&gBrains.m_aScriptForBrains[i], 0x14);
-    Func_5eccb0(&g_abf01c, 4);
+    Func_5eccb0(&gOnMissionFlag, 4);
     Func_5eccb0(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;
@@ -2196,7 +2196,7 @@ void Func_5f0d00() {
     Func_5ecd30(gScriptSpace + off, size);
     for (int i = 0; i < 70; i++)
         Func_5ecd30(&gBrains.m_aScriptForBrains[i], 0x14);
-    Func_5ecd30(&g_abf01c, 4);
+    Func_5ecd30(&gOnMissionFlag, 4);
     Func_5ecd30(&g_abf018, 4);
     for (int i = 0; i < 25; i++) {
         int type, index;

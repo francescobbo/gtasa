@@ -4,7 +4,7 @@
 
 // 0x625f00
 bool Func_625f00() {
-    if (!gNoJoinA_9e0ca4 && !gNoJoinB_9e0ca5 && !gNoJoinC_9e0ca6) {
+    if (!gNoJoinA_9e0ca4 && !gNoJoinB && !gNoJoinC) {
         return false;
     }
     return true;

@@ -565,7 +565,7 @@ void Func_77be10(float v) {
 extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
 unsigned gPadPrev_bfd704; // 0xbfd704 flags of the previous poll
 unsigned gPadCur_bfd708; // 0xbfd708 flags of this poll
-extern char gPadValid_bfd70c; // 0xbfd70c: set once polled (char, as g_bfd70c in unit_586ad0.cpp)
+char gPadValid; // 0xbfd70c set once polled (char, as gPadValid in unit_586ad0.cpp)
 float gPadRX_d18b10; // 0xd18b10
 float gPadRY_d18b14; // 0xd18b14
 float gPadLX_d18b18; // 0xd18b18
@@ -584,7 +584,7 @@ int Func_77bf30(int, XINPUT_STATE* st) {
         gControls.m_bJoyJustInitialised = 0;
     } else
         gPadPrev_bfd704 = gPadCur_bfd708;
-    gPadValid_bfd70c = 1;
+    gPadValid = 1;
 
     gPadLX_d18b18 = (float)(st->Gamepad.sThumbLX * 0.000030517578125);
     gPadLY_d18b1c = (float)(st->Gamepad.sThumbLY * -0.000030517578125);

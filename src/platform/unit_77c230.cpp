@@ -84,7 +84,7 @@ void FreeVideoModeNames();                                        // 0x779ad0
 void Func_778600();                                               // 0x778600 (empty)
 
 // ---- Globals ----
-extern CAudioEngine gAudio;
+extern CAudioEngine AudioEngine;
 extern int gScreenH;      // 0xca3db4 (height?)
 int gField_ca3db8; // 0xca3db8 (fild)
 extern int g_ca3dbc;      // 0xca3dbc quit flag
@@ -164,13 +164,13 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
         case WM_ACTIVATE:
             if (LOWORD(wParam) == WA_INACTIVE) {
                 Func_421900("Inactive");
-                gAudio.PauseAllSounds();
+                AudioEngine.PauseAllSounds();
                 gField_94db20 = 0;
                 SetTimer(hWnd, 1, (UINT)(1000.0 / gField_ca3db8), NULL);
                 Func_637a10(0x26, 0);
             } else {
                 Func_421900("Active");
-                gAudio.ResumeAllSounds();
+                AudioEngine.ResumeAllSounds();
                 ShowCursor(FALSE);
                 Func_637a10(0x26, (void*)1);
                 gField_94db20 = 1;
@@ -627,15 +627,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                             break;
                         // fall through
                     case 8:
-                        gAudio.StartLoadingTune();
+                        AudioEngine.StartLoadingTune();
                         Func_54e920();
                         gField_d19020 = 9;
                         g_c33a1d = 0;
-                        gAudio.InitialisePostLoading();
+                        AudioEngine.InitialisePostLoading();
                         break;
                     case 9: {
                         float r = (float)TimerRead() / (float)TimerFreq();
-                        if (gField_d1dc48 && (!(gField_c33984 || gField_abaa48 == 1 || gAudio.IsBeatInfoPresent()) || r > 1000.0 / gField_ca3db8))
+                        if (gField_d1dc48 && (!(gField_c33984 || gField_abaa48 == 1 || AudioEngine.IsBeatInfoPresent()) || r > 1000.0 / gField_ca3db8))
                             Func_637a10(0x1a, (void*)1);
                         break;
                     }
@@ -675,7 +675,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     if (gField_d19020 == 9)
         Draft_54c7c0();
-    gAudio.Shutdown();
+    AudioEngine.Shutdown();
     FreeVideoModeNames();
     Func_637a10(0x16, 0);
     DestroyWindow(gp_ca3dc0->hWnd);

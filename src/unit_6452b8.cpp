@@ -64,7 +64,7 @@ bool Func_676ba0(void* veh, int door, int a);                                   
 bool Func_6755e0(void* veh);                                                                             // 0x6755e0
 void Func_687090(CPed* ped, CPed* target);                                                               // 0x687090
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-extern int g_8b89c4;                                                                                     // 0x8b89c4 (20000) the armed kill's stand-still time
+extern int gStandStillTime;                                                                                     // 0x8b89c4 (20000) the armed kill's stand-still time
 int g_94674c = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
@@ -798,7 +798,7 @@ CTask* CTaskComplexKillPedOnFootArmed::Func_647ae0(int type, CPed* ped) {
         case 0x19f:
             return new CTaskSimpleDuck(0, (unsigned short)m_lengthOfDuck, -1);
         case 0xcb:
-            return new CTaskSimpleStandStill(g_8b89c4, 0, 0, 8.0f);
+            return new CTaskSimpleStandStill(gStandStillTime, 0, 0, 8.0f);
         case 0xca: {
             CTaskSimpleStandStill still(0, 0, 0, 8.0f);
             still.ProcessPed(ped);
@@ -1144,7 +1144,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     ped->Func_5fb420(g_946bb0, 0);
 }
 
-extern unsigned char g_bfc4a1;                                  // 0xbfc4a1 the active cam
+extern unsigned char gActiveCam;                                  // 0xbfc4a1 the active cam
 
 // the vehicle's heading: atan2(-up.x, up.y) of its matrix, else the placement's
 static inline float VehHeading_6452(CVehicle* v) {
@@ -1160,7 +1160,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     float pitch = 0.0f;
     if (ped->IsPlayer()) {
         float range = 20.0f;
-        CCam* cam = &gCamera.m_cams[g_bfc4a1];
+        CCam* cam = &gCamera.m_cams[gActiveCam];
         unsigned short mode = cam->m_nMode;
         if (mode == 0x31) {
             CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

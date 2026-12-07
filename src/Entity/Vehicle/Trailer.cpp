@@ -66,7 +66,7 @@ bool CTrailer::BreakTowLink() {
 }
 
 float gTypedDraft_94b4f0 = 0.9f; // 0x94b4f0
-extern float gTypedDraft_c0fd50;  // 0xc0fd50
+extern float gTimeStep;  // 0xc0fd50
 
 // Field offsets follow the original object layout.
 
@@ -77,7 +77,7 @@ void CTrailer::ProcessControl() {
     unsigned char bVar2;
 
     CAutomobile::ProcessControl();
-    fVar1 = gTypedDraft_c0fd50;
+    fVar1 = gTimeStep;
     if ((param_1->m_flags >> 6 & 1) != 0) {
         return;
     }
@@ -86,7 +86,7 @@ void CTrailer::ProcessControl() {
     }
     if (this->m_pTowingVehicle != 0) {
         if (0.0 < this->field_9ec) {
-            fVar1 = this->field_9ec - gTypedDraft_c0fd50 * (float)0.0020000000949949026;
+            fVar1 = this->field_9ec - gTimeStep * (float)0.0020000000949949026;
             if ((float)0.0 <= fVar1) {
                 this->field_9ec = fVar1;
             } else {
@@ -101,7 +101,7 @@ void CTrailer::ProcessControl() {
             this->m_restFrames = 0;
             this->field_9ec = fVar1 * (float)0.0005000000237487257 + this->field_9ec;
         } else {
-            fVar1 = gTypedDraft_c0fd50 * (float)0.0020000000949949026 + this->field_9ec;
+            fVar1 = gTimeStep * (float)0.0020000000949949026 + this->field_9ec;
             if (fVar1 <= (float)1.0) {
                 this->m_restFrames = 0;
                 this->field_9ec = fVar1;
@@ -128,7 +128,7 @@ LAB_00703ef1:
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern float gBranchDraft_c0fd50;        // 0xc0fd50
+extern float gTimeStep;        // 0xc0fd50
 
 // the trailer's destructor body is inlined into its deleting destructor (the vehicle destructor 0x6d40e0 runs, then the free)
 CTrailer::~CTrailer() {}
@@ -190,8 +190,8 @@ void CTrailer::PreRender() {
         float local_24;
         float local_20;
         float local_1c;
-        float local_18;
-        float local_14;
+        float local_93f578;
+        float local_93f584;
 
         CAutomobile::PreRender();
         CColData* colData = gModelInfos[this->m_modelIndex]->m_pColModel->m_pColData; // colmodel +0x2c
@@ -204,17 +204,17 @@ void CTrailer::PreRender() {
                  ((this->m_turnSpeed[1] != 0.0 || (this->m_turnSpeed[2] != 0.0)))))) ||
               (this->m_restFrames == 0)))) {
             ((CMatrix*)(local_6c))->Attach(&this->m_aCarNodes[20]->modelling, (bool)(false));
-            local_14 = (this->field_9e4 + this->field_9e0) * (float)0.5;
+            local_93f584 = (this->field_9e4 + this->field_9e0) * (float)0.5;
             local_24 = local_3c;
             local_20 = local_38;
-            if (this->field_9ec < local_14) {
-                local_14 = this->field_9ec;
+            if (this->field_9ec < local_93f584) {
+                local_93f584 = this->field_9ec;
             }
             CColLine* lines = colData->m_pLines; // the suspension line records; lines[4] is at +0x80
-            local_18 = local_38 / lines[4].start.y;
-            local_14 = (lines[4].end.z - lines[4].start.z) * local_14 +
+            local_93f578 = local_38 / lines[4].start.y;
+            local_93f584 = (lines[4].end.z - lines[4].start.z) * local_93f584 +
                        lines[4].start.z;
-            local_1c = local_18 * local_14 - (1.0 - local_18) * this->m_fFrontHeightAboveRoad;
+            local_1c = local_93f578 * local_93f584 - (1.0 - local_93f578) * this->m_fFrontHeightAboveRoad;
             if (this->field_9e8 < local_1c) {
                 local_1c = this->field_9e8;
             }
@@ -230,26 +230,26 @@ void CTrailer::PreRender() {
                     this->m_moveSpeed[0] * mtx->up.x +
                     mtx->up.y * this->m_moveSpeed[1] <=
                 (float)0.10000000149011612) {
-                local_14 = mtx->up.z * this->m_moveSpeed[2] +
+                local_93f584 = mtx->up.z * this->m_moveSpeed[2] +
                            this->m_moveSpeed[0] * mtx->up.x +
                            mtx->up.y * this->m_moveSpeed[1];
             } else {
-                local_14 = 0.1f;
+                local_93f584 = 0.1f;
             }
-            bVar2 = (float)0.0 <= local_14;
-            local_14 = 0.0;
+            bVar2 = (float)0.0 <= local_93f584;
+            local_93f584 = 0.0;
             if ((bVar2) &&
-                (local_14 = 0.1f,
+                (local_93f584 = 0.1f,
                  mtx->up.z * this->m_moveSpeed[2] +
                          mtx->up.x * this->m_moveSpeed[0] +
                          mtx->up.y * this->m_moveSpeed[1] <=
                      (float)0.10000000149011612)) {
-                local_14 = mtx->up.z * this->m_moveSpeed[2] +
+                local_93f584 = mtx->up.z * this->m_moveSpeed[2] +
                            this->m_moveSpeed[0] * mtx->up.x +
                            mtx->up.y * this->m_moveSpeed[1];
             }
-            local_18 = this->m_fPropRotate - local_14 * gBranchDraft_c0fd50;
-            this->m_fPropRotate = local_18;
+            local_93f578 = this->m_fPropRotate - local_93f584 * gTimeStep;
+            this->m_fPropRotate = local_93f578;
             (gta_missing_at(0x704ee7, "unwritten call in bulk reconstruction"));
         }
         ((CMatrix*)(local_6c))->~CMatrix();
@@ -363,7 +363,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     for (int k = 0; k < 4; k++) local_3c[k] = m_fWheelsSuspensionCompression[k];
     local_2c[0] = this->field_9e0;
     local_2c[1] = this->field_9e4;
-    int local_14 = 0;
+    int local_93f584 = 0;
     unsigned char bVar6 = other->m_typeStatus & 7;
     if ((this->m_physicalFlags & 0x9000) != 0 || bVar6 == 3 || bVar6 == 2) {
         local_8->field_6 = 0;
@@ -382,10 +382,10 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
         other->AllocateMatrix();
         other->m_placement.UpdateMatrix(other->m_matrix);
     }
-    CMatrix* local_18 = this->m_matrix;
+    CMatrix* local_93f578 = this->m_matrix;
     int local_c;
     CColPoint local_144[6]; // 4 contact points then 2 more
-    local_c = ProcessColModels_417140(local_18, local_10, other->m_matrix,
+    local_c = ProcessColModels_417140(local_93f578, local_10, other->m_matrix,
                                       (other)->GetColModel(), param3, local_144, local_3c, false);
     if (sVar12 > -1) local_8->m_nNumTriangles = sVar12;
     if (sVar5 > -1) (other)->GetColModel()->m_pColData->m_nNumTriangles = sVar5;
@@ -402,7 +402,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
             CColPoint* wp = &m_wheelColPoint[i]; // 0x2c per source point
             float v = local_3c[i];
             if (v < 1.0f && v < f7d4[i]) {
-                local_14++;
+                local_93f584++;
                 f7d4[i] = v; // decomp shows an int store here; kept as float, check
                 Assign(wp, 0, cp);
                 m_anCollisionLighting[i] = wp->field_24[1];
@@ -443,14 +443,14 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
             float v = local_2c[i];
             if (v < 1.0f && v < f9e0[i]) {
                 f9e0[i] = v;
-                local_14++;
+                local_93f584++;
                 Assign(dst2, 0, cp2);
             }
             cp2++;
             dst2++;
         }
     }
-    if (0 < local_c || 0 < local_14) {
+    if (0 < local_c || 0 < local_93f584) {
         AddCollidedEntity(other);
         if ((other->m_typeStatus & 7) != 1) {
             ((CPhysical*)other)->AddCollidedEntity(this);

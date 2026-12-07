@@ -4,7 +4,7 @@
 #include "DraftArg.h"
 
 class CPhysical;
-// CFireMgr: the global fire manager at 0xbff250 (g_bff250 in unit_5483f0.cpp). The units' copies
+// CFireMgr: the global fire manager at 0xbff250 (gFireManager in unit_5483f0.cpp). The units' copies
 // (CFireMgr_*, CFireManager_*, CFireMgrF_*, CRadius_* ...) are views of this one object.
 // Layout: 60 fire records at +0x0 (0x960 bytes), then field_960 (999999 after Init).
 class CFireMgr {
@@ -36,4 +36,4 @@ public:
 };
 typedef char CFireMgr_size_check[sizeof(CFireMgr) == 0x964 || sizeof(void*) != 4 ? 1 : -1];
 
-extern CFireMgr g_bff250; // 0xbff250 (defined in unit_5483f0.cpp)
+extern CFireMgr gFireManager; // 0xbff250 (defined in unit_5483f0.cpp)

@@ -89,7 +89,7 @@ int Func_830d20(int, int, int);                  // 0x830d20
 void SetupAtomicPipeline(RpAtomic* atomic, int force); // 0x5f2cd0
 void Func_5f4440();                              // 0x5f4440
 float g_944004 = 1.0f; // 0x944004
-extern float g_943ff0;                           // 0x943ff0
+float gFlt_943ff0 = 1.0f; // 0x943ff0
 short g_944068 = -1; // 0x944068
 float g_c8fd18; // 0xc8fd18
 float g_944064 = 10.0f; // 0x944064
@@ -617,15 +617,15 @@ void SetupAtomicPipeline(RpAtomic* a, int force) {
     RpAtomic* atomic = a; // the slot test below hashes the atomic's address
     if (!atomic || g_c8fb80 != a->pipeline)
         return;
-    float d = fabs(*RWPLUGINOFFSET(float, a->geometry, gPlugin + 8) - g_943ff0);
+    float d = fabs(*RWPLUGINOFFSET(float, a->geometry, gPlugin + 8) - gFlt_943ff0);
     if (!(d > 0.01f) && !force)
         return;
     if (((uintptr_t)atomic / 0x70 & 0xf) == (unsigned)g_c8fb78 || g_c8fb7c || force) {
-        Func_5f25d0(a, g_943ff0);
+        Func_5f25d0(a, gFlt_943ff0);
         return;
     }
     if (d > 0.3f)
-        Func_5f25d0(a, g_943ff0);
+        Func_5f25d0(a, gFlt_943ff0);
 }
 
 // 0x5f2da0
@@ -720,10 +720,10 @@ int IsBuildingAtomic(RpAtomic* atomic) {
 }
 
 // 0x5f3950
-void Func_5f3950(float a0) { g_943ff0 = a0; }
+void Func_5f3950(float a0) { gFlt_943ff0 = a0; }
 
 // 0x5f3960
-void Func_5f3960(float a0) { g_943ff0 = a0; }
+void Func_5f3960(float a0) { gFlt_943ff0 = a0; }
 
 // 0x5f3990
 int Func_5f3990() {
@@ -761,7 +761,7 @@ static __forceinline float DayNightBalance_5f3() {
 // 0x5f3a60
 void Func_5f3a60() {
     float r = DayNightBalance_5f3();
-    g_943ff0 = r;
+    gFlt_943ff0 = r;
 }
 
 // 0x5f3b40
@@ -1991,7 +1991,7 @@ void CBaseModelInfo::Func_5f6f20(int a0) {
     m_nFlags &= 65023;
 }
 
-extern CSurfaceInfos gSurfaceInfos_c0c750; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 // ---- Procedural plants, per-frame part. Two kinds of records, each in free/used lists linked by
 // next/prev: 0x54-byte triangle records (free list 0xc908d4, used lists per plant type 0xc908d8) and
 // 0x14-byte entity records (free 0xc908e8, used 0xc908ec) holding one triangle record per col triangle.
@@ -2153,11 +2153,11 @@ bool SetProcObjFlag(CBaseModelInfo* mi) {
     for (int i = 0; i < n; i++) {
         CColTriangle* face = data->m_pTriangles + i;
         // the calls return bool in al (header declares int): test the low byte
-        if ((unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface1(face->m_nMaterial)) {
+        if ((unsigned char)gSurfaceInfos.IsProcObjSurface1(face->m_nMaterial)) {
             mi->m_nFlags |= 0x200;
             return true;
         }
-        if ((unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface2(face->m_nMaterial)) {
+        if ((unsigned char)gSurfaceInfos.IsProcObjSurface2(face->m_nMaterial)) {
             mi->m_nFlags |= 0x200;
             return true;
         }
@@ -2184,9 +2184,9 @@ void SetWorkDir(const char* dir);                                               
 FILE* FileOpen(const char* name, const char* mode);                                      // 0x5488a0
 char* LoadLine(FILE* f);                                                                 // 0x547000
 int FileClose(FILE* f);                                                                  // 0x548970
-extern CSurfaceInfos gSurfaceInfos2_c0c750;                                              // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;                                              // 0xc0c750
 
-extern int gNumPlantSurfs_cc5dcc;                          // 0xcc5dcc
+int gNumPlantSurfs; // 0xcc5dcc
 void** gGrassTexSets_c90930[4]; // 0xc90930
 void* gGrassAtomics1_c90950[4]; // 0xc90950
 void** gGrassAtomicSets_c90980[4]; // 0xc90980
@@ -2248,7 +2248,7 @@ void Func_5f7860() {
                 rec.colour[3] = def->m_colour.a;
                 unsigned char lb = e->m_nLighting;
                 float lo = (float)((lb & 0xf) * 0.5 / 15.0);
-                float g = g_943ff0;
+                float g = gFlt_943ff0;
                 float hi = (float)((lb >> 4) * 0.5 / 15.0);
                 float x = (1.0f - g) * lo + g * hi;
                 unsigned lit = (unsigned char)(int)(x * 255.0);
@@ -2553,8 +2553,8 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
               DistSqr_5f7(&m20, 0, 0, 0) < 10000.0f))
             continue;
         unsigned char surface = tri->m_nMaterial;
-        unsigned char plants = (unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface1(surface);
-        unsigned char objects = (unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface2(surface);
+        unsigned char plants = (unsigned char)gSurfaceInfos.IsProcObjSurface1(surface);
+        unsigned char objects = (unsigned char)gSurfaceInfos.IsProcObjSurface2(surface);
         CPlantLocTri* t = gPlantFree54_c908d4;
         if (!plants && !objects)
             continue;
@@ -2760,16 +2760,16 @@ __declspec(noinline) bool Func_5f9370(const char* name) {
         do {
             switch (col) {
                 case 0: {
-                    unsigned short id = (unsigned short)gSurfaceInfos2_c0c750.GetSurfaceIdFromName(tok);
+                    unsigned short id = (unsigned short)gSurfaceInfos.GetSurfaceIdFromName(tok);
                     if (!id) {
                         sprintf(msg, "Unknown surface name '%s' in 'Plants.dat' (line %d)! See Andrzej to fix this.", tok, lineNo);
                         return false;
                     }
                     surf = GetSurfaceEntry(id);
                     if (!surf) {
-                        if ((unsigned)gNumPlantSurfs_cc5dcc > 0x38)
+                        if ((unsigned)gNumPlantSurfs > 0x38)
                             return false;
-                        surf = &g_cc4230_5f[gNumPlantSurfs_cc5dcc++];
+                        surf = &g_cc4230_5f[gNumPlantSurfs++];
                         gPlantSurfBySurface[id] = surf;
                         if (!surf)
                             return false;
@@ -2814,7 +2814,7 @@ __declspec(noinline) bool Func_5f9370(const char* name) {
 __declspec(noinline) bool Func_5f96a0() { // kept out of line: Func_5f9750 calls it
     for (int i = 0; i < 0xb2; i++)
         gPlantSurfBySurface[i] = 0;
-    gNumPlantSurfs_cc5dcc = 0;
+    gNumPlantSurfs = 0;
     // the loop ends at the count's address (0xcc5dcc) = the table's start (0xcc4230) + 0x1b9c
     for (CPlantSurfProp* s = g_cc4230_5f; s < g_cc4230_5f + 0x1b9c / sizeof(CPlantSurfProp); s++) {
         s->m_SlotId = 0;
@@ -3926,16 +3926,16 @@ void Func_5f6800(RpAtomic* atomic, int data, int val) {
     RpGeometryForAllMaterials((RpGeometry *)((intptr_t)(atomic)->geometry), (RpMaterialCallBack)((intptr_t)Func_5f67d0), (void *)((intptr_t)&data));
 }
 
-extern char g_bfce94_5f[]; // 0xbfce94
-extern char g_bfcdb8_5f;   // 0xbfcdb8
-extern char g_bfcedc_5f[]; // 0xbfcedc
+extern char gCamMat[]; // 0xbfce94
+extern char g_bfcdb8;   // 0xbfcdb8
+extern char gCamMatrix2[]; // 0xbfcedc
 
 // 0x5f7210
 int Func_5f7210(CPlantLocTri* obj) {
     float radius = obj->m_radius;
-    if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, g_bfce94_5f) != 0)
+    if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, gCamMat) != 0)
         return 1;
-    if (g_bfcdb8_5f != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, g_bfcedc_5f) != 0)
+    if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, gCamMatrix2) != 0)
         return 1;
     return 0;
 }
@@ -4128,16 +4128,16 @@ int Func_5f9170(RpGeometry* geo, unsigned int color) {
     return 0;
 }
 
-extern int g_cc5dcc_5f;              // 0xcc5dcc
+extern int gNumPlantSurfs;              // 0xcc5dcc
 
 // 0x5f9330
 CPlantSurfProp* Func_5f9330(unsigned short index, char reset) {
     if (reset != 0) {
-        g_cc5dcc_5f = 0;
+        gNumPlantSurfs = 0;
     } else {
-        if ((unsigned int)g_cc5dcc_5f < 0x39) {
-            CPlantSurfProp* slot = &g_cc4230_5f[g_cc5dcc_5f]; // record count * 0x7c bytes into the table
-            g_cc5dcc_5f++;
+        if ((unsigned int)gNumPlantSurfs < 0x39) {
+            CPlantSurfProp* slot = &g_cc4230_5f[gNumPlantSurfs]; // record count * 0x7c bytes into the table
+            gNumPlantSurfs++;
             gPlantSurfBySurface[index] = slot;
             return slot;
         }

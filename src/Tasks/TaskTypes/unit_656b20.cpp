@@ -211,7 +211,7 @@ bool CTaskSimpleStandUp::ProcessPed(CPed* p0) {
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 void Func_657da0(CEntity* ped);                            // 0x657da0
 int RandomRange(int lo, int hi);                        // 0x407320 random int in [lo, hi)
-extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
+extern char gTaskSimpleUseAtmVtbl[];             // 0x8a39d4
 extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask (class in unit_6533a0.cpp)
 // after the stand-still: down (or straight to the idle with +0x11), unless the anims are wanted and
@@ -1384,7 +1384,7 @@ make:
 CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx); // 0x72a030 the slot records of a script 2d effect
 int Func_7297f0(C2dEffectAttractor* fx);          // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
-extern int gScrIds_cc5f10[0x40];    // 0xcc5f10
+extern int gScrIds[0x40];    // 0xcc5f10
 static CTaskManager* TaskMgrOf(CPed* ped) { return &(ped->m_intelligence)->m_TaskMgr; }
 
 // 0x65bc10
@@ -1506,7 +1506,7 @@ CTask* CTaskComplexUseAttractorPartner::CreateFirstSubTask(CPed* ped) {
 CTask* CTaskComplexUseScriptedAttractor::CreateFirstSubTask(CPed* ped) {
     for (int i = 0; i < 0x40; i++) {
         if (gScriptAttractors[i] == m_attractor->m_Fx)
-            return new CTaskComplexUseSequence(gScrIds_cc5f10[i]);
+            return new CTaskComplexUseSequence(gScrIds[i]);
     }
     return 0;
 }

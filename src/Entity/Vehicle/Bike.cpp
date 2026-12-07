@@ -496,8 +496,8 @@ bool CBike::ProcessAI(int* flags) {
 
 // the rider's pad (0x550530, unit_5483f0.cpp): stick, pedal and button readers
 extern char g_cb92d2;                  // 0xcb92d2
-extern float g_c007c4;                 // 0xc007c4 (mouse x)
-extern float g_c007c8;                 // 0xc007c8 (mouse y)
+extern float gFlt;                 // 0xc007c4 (mouse x)
+extern float gFlt_c007c8;                 // 0xc007c8 (mouse y)
 float gBikeSteerSquared_ca8894; // 0xca8894
 extern int gGameLogicState;            // 0x9e2358
 
@@ -520,7 +520,7 @@ void CBike::ProcessControlInputs(int a0) {
     if (g_bfc063 && g_cb92d2) {
         CPad::GetPad(padIndex);
         bool mouse = true;
-        if (g_c007c4 == 0.0f && (CPad::GetPad(padIndex), g_c007c8 == 0.0f)) {
+        if (gFlt == 0.0f && (CPad::GetPad(padIndex), gFlt_c007c8 == 0.0f)) {
             if (!(0.0f < fabsf(steer)) || d6c_cb92d4 != 2 ||
                 CPad::GetPad(padIndex)->GetSteeringLeftRight() || CPad::GetPad(padIndex)->Func_550590()) {
                 if (!CPad::GetPad(padIndex)->GetSteeringLeftRight() && !CPad::GetPad(padIndex)->Func_550590() &&
@@ -533,9 +533,9 @@ void CBike::ProcessControlInputs(int a0) {
             d6c_cb92d4 = 2;
             if (!CPad::GetPad(padIndex)->field_2c) {
                 CPad::GetPad(padIndex);
-                steer = (float)(steer - g_c007c4 * 0.0035000001080334187);
+                steer = (float)(steer - gFlt * 0.0035000001080334187);
                 CPad::GetPad(padIndex);
-                lean = (float)(lean - g_c007c8 * 0.0035000001080334187);
+                lean = (float)(lean - gFlt_c007c8 * 0.0035000001080334187);
             }
             if (fabsf(steer) < 0.35f || CPad::GetPad(padIndex)->field_2c)
                 steer *= (float)pow((double)0.98f, (double)gTimeStep);
@@ -760,7 +760,7 @@ bool CBike::BurstTyre(int a0, int a1) {
     return result;
 }
 
-extern float g_c0fd50;  // 0xc0fd50 (time step)
+extern float gTimeStep;  // 0xc0fd50 (time step)
 float g_94a574 = 0.00555556f; // 0x94a574
 // thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
@@ -885,7 +885,7 @@ void CBike::PreRender() {
         wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
         float spin = ProcessWheelRotation(0, &steerDir, &wheelSpeed, (float)(mi->m_fWheelSizeFront * 0.5));
         m_wheelSpeed[0] = spin;
-        m_wheelRotation[0] = spin * g_c0fd50 + m_wheelRotation[0];
+        m_wheelRotation[0] = spin * gTimeStep + m_wheelRotation[0];
     }
     if (m_contactTime[2] > 0.0f || m_contactTime[3] > 0.0f) {
         at.x = 0.0f;
@@ -897,7 +897,7 @@ void CBike::PreRender() {
         wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
         float spin = ProcessWheelRotation(m_wheelState[1], &rearDir, &wheelSpeed, (float)(mi->m_fWheelSizeRear * 0.5));
         m_wheelSpeed[1] = spin;
-        m_wheelRotation[1] = spin * g_c0fd50 + m_wheelRotation[1];
+        m_wheelRotation[1] = spin * gTimeStep + m_wheelRotation[1];
     }
 
     CVector saved;

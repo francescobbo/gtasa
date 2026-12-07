@@ -75,21 +75,21 @@ char g_cb92d1; // 0xcb92d1
 // (each is an extern array starting at the given address)
 extern int gScriptLocals_ac02d0[0x400];   // 0xac02d0
 extern CRunningScript gScripts_b02da0[0x60]; // 0xb02da0: 0x60 running scripts of 0xe0
-extern tUsedObject gScrE_abc4e0[0x2b34 / 0x1c]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
+extern tUsedObject gUsedObjects[0x2b34 / 0x1c]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int gMissionOffsets[200];          // 0xabbe48
-extern tScriptSphere gScrG[16];           // 0xb08bc0 (0x18 each)
+extern tScriptSphere gScriptSpheres[16];           // 0xb08bc0 (0x18 each)
 extern tScriptText gScriptText[0x66];     // 0xb08d40 (0x44 each, to 0xb0a6ca)
 extern tScriptRectangle gScrI[0x80];      // 0xb0a6c0 (0x3c each, to 0xb0c4de)
 extern tBuildingSwap gScrJ_abc3a0[25];    // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];             // 0xabc350 invisible entities
-extern char g_abb9fa;                          // 0xabb9fa
+extern char gHelpFlag;                          // 0xabb9fa
 int gScrMisc2_abf010[4]; // 0xabf010
 extern unsigned short gScriptTextIndex;    // 0xabc4d8 (declared the same in unit_734240.cpp)
-extern unsigned short g_abc4dc;            // 0xabc4dc
-extern unsigned short g_abc4cc;            // 0xabc4cc
+extern unsigned short gNumUsedObjects;            // 0xabc4dc
+extern unsigned short gScriptRectIndex;            // 0xabc4cc
 extern unsigned char g_bffbe0;            // 0xbffbe0
-extern char g_bfc061;                     // 0xbfc061
-extern char g_bfe9b0[];                   // 0xbfe9b0
+char g_bfc061; // 0xbfc061
+extern char gStatNameBuf[];                   // 0xbfe9b0
 extern CStreamedScripts gStreamedScripts;           // 0xabf4d0
 extern CText gText;                                 // 0x949960 (the GXT text table; CText::Load 0x6cdba0)
 extern CSprite2d gScriptSprites[0x80];          // 0xb0c4c0
@@ -153,7 +153,7 @@ extern CRunningScript* gActiveScripts;                                          
 extern CRunningScript* gIdleScripts;                                                          // 0xac02cc
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CRunningScript* StartNewScript_469cb0(int ip);                                                // 0x469cb0
-extern char gMissionActive;                                                                   // 0xabbe2a
+char gMissionActive; // 0xabbe2a
 static const unsigned kCases_46af70[100] = {
     // original case labels (jump table 0x46bb58)
     0x46afa2,
@@ -544,7 +544,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
 
 void SetTimeOfDay(int hours, int minutes, int seconds);                     // 0x53b260
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a, char b); // 0x4367a0
-extern CText gText_46c;                                                     // 0x949960
+extern CText gText;                                                     // 0x949960
 char gSubtitles; // 0xc3397c (menu: subtitles on)
 void PrintMessageNow(const char* t, int time, int a, int b);                // 0x6ccaa0
 extern float gTimeStep;                                                     // 0xc0fd50
@@ -552,7 +552,7 @@ float FindGroundZFor2DCoord(float x, float y);                              // 0
 extern tUsedObject gUsedObjects[]; // 0xabc4e0
 CObject* CreateObject(int model);         // 0x5b9160
 typedef CVector CVec_46e2;
-extern CText gText_46e2;                                                       // 0x949960
+extern CText gText;                                                       // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void ClearPrints(bool keep);                                                   // 0x6cb810
@@ -989,7 +989,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xba: { // print big (label, time, style)
             char label[8];
             ReadTextLabel(label, 8);
-            char* text = gText_46e2.Get(label);
+            char* text = gText.Get(label);
             CollectParameters(2);
             PrintBig(text, gScriptParams[0].iParam, gScriptParams[1].iParam - 1);
             return 0;
@@ -997,11 +997,11 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xbc: { // print now (label, time, flag); a "~z~" subtitle only with subtitles on
             char label[8];
             ReadTextLabel(label, 8);
-            char* text = gText_46e2.Get(label);
+            char* text = gText.Get(label);
             CollectParameters(2);
             if (!(text && text[0] == '~' && text[1] == 'z' && text[2] == '~' && !gSubtitles))
-                PrintMessage(text, gScriptParams[0].iParam, (short)gScriptParams[1].iParam, g_abb9fa != 0);
-            g_abb9fa = 1;
+                PrintMessage(text, gScriptParams[0].iParam, (short)gScriptParams[1].iParam, gHelpFlag != 0);
+            gHelpFlag = 1;
             return 0;
         }
         case 0xbe: // clear prints
@@ -1061,11 +1061,11 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xbb: { // print now (text, time, flag); "~z~" (subtitle) texts only with subtitles on
             char key[8];
             ReadTextLabel(key, 8);
-            char* t = gText_46c.Get(key);
+            char* t = gText.Get(key);
             CollectParameters(2);
             if (!(t && t[0] == '~' && t[1] == 'z' && t[2] == '~' && !gSubtitles))
-                PrintMessageNow(t, gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam, g_abb9fa != 0);
-            g_abb9fa = 1;
+                PrintMessageNow(t, gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam, gHelpFlag != 0);
+            gHelpFlag = 1;
             return 0;
         }
     }
@@ -1088,7 +1088,7 @@ CDecisionMakers* GetDecisionMakers() {
 // mission cleanup (0x4b entries of type, handle): the game state a mission may have changed reset
 // (fade back in, wanted / traffic / camera / hud / pad / player state), then every registered
 // entity released by type, and the ped-type relationships 24..31 cleared
-extern CAudioEngine gAudio;                                 // 0x93c998
+extern CAudioEngine AudioEngine;                                 // 0x93c998
 extern CFireMgr gFireManager;                               // 0xbff250
 void Func_706060(char a0);                                  // 0x706060
 void Func_706e20();                                         // 0x706e20
@@ -1121,7 +1121,7 @@ int GetPedTypeBit(int a0);                                  // 0x6251d0
 void Func_6253b0(int a, int b, int c);                      // 0x6253b0
 void Func_6253e0(int a, int b);                             // 0x6253e0
 char gFadeInAfterMission; // 0xabb8f7
-extern char g_c101ac;                       // 0xc101ac
+char g_c101ac; // 0xc101ac
 extern char g_9e2631;                       // 0x9e2631
 extern float g_945cb0;                      // 0x945cb0
 extern float g_9141a4;                      // 0x9141a4
@@ -1129,34 +1129,34 @@ extern int g_945cb4;                        // 0x945cb4
 extern char g_c9d00c;                       // 0xc9d00c
 extern char g_9e3a75;                       // 0x9e3a75
 extern char g_d13785;                       // 0xd13785
-extern char g_bffc44_46d3;                  // 0xbffc44
+extern char g_bffc44;                  // 0xbffc44
 int g_bfc48e_46d3; // 0xbfc48e
 int g_bfc492_46d3; // 0xbfc492
-extern char g_bfc48d_46d3;                  // 0xbfc48d
+extern char g_bfc48d;                  // 0xbfc48d
 extern char g_bfd138;                       // 0xbfd138
 extern float g_93f200;                      // 0x93f200
 extern char g_bfc061;                       // 0xbfc061
-extern char g_9e2306;                       // 0x9e2306
+char g_9e2306; // 0x9e2306
 extern int g_abbe14;                        // 0xabbe14
 extern char g_ce94ea;                       // 0xce94ea
 extern char g_9e2212;                       // 0x9e2212
-extern int g_bffbb0_46d3;                   // 0xbffbb0
-extern int g_abbe10;                        // 0xabbe10
+extern int g_bffbb0;                   // 0xbffbb0
+int g_abbe10; // 0xabbe10
 extern char gIplLoadingDisabled;            // 0x95c796
 extern short gFlashItem;                    // 0xc36300
 char g_c3396c; // 0xc3396c
 extern char g_abbe22;                       // 0xabbe22
-extern float g_abbe1c_46d3;                 // 0xabbe1c
-extern float g_abbe18_46d3;                 // 0xabbe18
+extern float g_abbe1c;                 // 0xabbe1c
+extern float g_abbe18;                 // 0xabbe18
 extern char g_abbe20;                       // 0xabbe20
 extern char gChainUp;                       // 0xabb9ff
 extern char gChainDown;                     // 0xabb9fe
-extern char g_abb9fb;                       // 0xabb9fb
-extern char g_c0fed1_46d3;                  // 0xc0fed1
-extern char g_abbe37;                       // 0xabbe37
+char g_abb9fb; // 0xabb9fb
+char g_c0fed1; // 0xc0fed1
+char g_abbe37; // 0xabbe37
 char g_abb8f6; // 0xabb8f6
-extern char g_abb8eb;                       // 0xabb8eb
-extern char g_abbe2a;                       // 0xabbe2a
+char g_abb8eb; // 0xabb8eb
+extern char gMissionActive;                       // 0xabbe2a
 extern char g_abbe2b;                       // 0xabbe2b
 extern int gMainScriptSize_abbe40;          // 0xabbe40
 extern int gLargestMission_abbe3c;          // 0xabbe3c
@@ -1166,7 +1166,7 @@ extern int gLargestExclusive_abbe30;        // 0xabbe30
 char g_abbe29; // 0xabbe29
 extern char g_abbe27;                       // 0xabbe27
 int g_abbe2c; // 0xabbe2c
-extern char g_abbe3a;                       // 0xabbe3a
+char gMiscAbbe3a; // 0xabbe3a
 char g_abbe21[6]; // 0xabbe21 six flags, cleared by the loop in InitScripts
 // 0xc967ac (+ group * 0x2d4): gPedGroups (PedGroup.h)
 short g_c10115_46d3; // 0xc10115
@@ -1175,7 +1175,7 @@ char g_abbe25_46d3; // 0xabbe25
 int g_abbe44_46d3; // 0xabbe44
 char g_abbe36_46d3; // 0xabbe36
 extern char g_940296;                       // 0x940296
-extern float g_9158a4_46d3;                 // 0x9158a4
+extern float g_9158a4;                 // 0x9158a4
 extern char g_cb92e8;                       // 0xcb92e8
 extern float g_9409e8;                      // 0x9409e8
 extern char gFlag;                          // 0xabbe28
@@ -1205,7 +1205,7 @@ void CMissionCleanup::Process() {
         Func_585ee0(g_9e2630 == 0);
     }
     g_945cb4 = -1;
-    g_9e2633_46d3 = zero.v;
+    g_9e2633 = zero.v;
     ClearSpecificZonesToTriggerGangWar();
     g_c9d00a = zero.v;
     g_c9d00b = zero.v;
@@ -1217,7 +1217,7 @@ void CMissionCleanup::Process() {
     CPickups::RemoveMissionPickUps();
     Func_4658a0();
     Func_407fb0(zero.v);
-    g_bffc44_46d3 = 1;
+    g_bffc44 = 1;
     g_c41b12_p2 = zero.v;
     g_9435be = 1;
     gPaths.ReleaseRequestedNodes();
@@ -1227,7 +1227,7 @@ void CMissionCleanup::Process() {
     gCamera.Func_5188d0();
     g_bfc48e_46d3 = 0x310032;
     g_bfc492_46d3 = 0x300003;
-    g_bfc48d_46d3 = 0;
+    g_bfc48d = 0;
     g_bfd138 = 0;
     gCamera.InitialiseScriptableComponents();
     gCamera.ResetDuckingSystem(0);
@@ -1242,9 +1242,9 @@ void CMissionCleanup::Process() {
     if (!gCurrArea)
         Func_578940(0);
     for (unsigned short i = 0; i < 4; i++)
-        gAudio.ClearMissionAudio(i);
+        AudioEngine.ClearMissionAudio(i);
     Func_75cb70();
-    g_bffbb0_46d3 = 99999;
+    g_bffbb0 = 99999;
     for (int i = 0; i < 10; i++)
         SetSpecialCharDeletable(i);
     Func_46f730();
@@ -1260,14 +1260,14 @@ void CMissionCleanup::Process() {
     g_abbe22 = 0;
     g_abbe21[0] = 0;
     Func_74ec70(0);
-    g_abbe1c_46d3 = 0.0f;
-    g_abbe18_46d3 = 0.0f;
+    g_abbe1c = 0.0f;
+    g_abbe18 = 0.0f;
     g_abc4d0 = 0;
     g_abbe20 = 1;
     gChainUp = 1;
     gChainDown = 1;
     g_abb9fb = 1;
-    g_c0fed1_46d3 = 0;
+    g_c0fed1 = 0;
     g_abbe37 = 0;
     g_abc4d4 = 0;
     g_abb8f6 = 1;
@@ -1326,7 +1326,7 @@ void CMissionCleanup::Process() {
     }
     g_940296 = 1;
     g_cb92e8 = 0;
-    g_9158a4_46d3 = -1.0f;
+    g_9158a4 = -1.0f;
     g_9409e8 = 200.0f;
     if (!gFlag) {
         if (!gPlayerInfos[gPlayerIndex].m_pRemoteVehicle)
@@ -1477,8 +1477,8 @@ void InitScripts() {
             if (!gMenu.CheckMissionPackValidMenu())
                 goto done_pack;
             SetUserFilesWorkDir();
-            sprintf(g_bfe9b0, "MPACK//MPACK%d//SCR.SCM", (unsigned char)g_bffbe0);
-            FILE* f = FileOpen(g_bfe9b0, "rb");
+            sprintf(gStatNameBuf, "MPACK//MPACK%d//SCR.SCM", (unsigned char)g_bffbe0);
+            FILE* f = FileOpen(gStatNameBuf, "rb");
             if ((intptr_t)f > 0) {
                 n = FileRead(f, gScriptSpace, 200000);
                 FileClose(f);
@@ -1503,16 +1503,16 @@ loaded:
     gScrMisc2_abf010[3] = 0; // 0xabf01c
     gScrMisc2_abf010[2] = -1; // 0xabf018
     gScrMisc2_abf010[1] = -1; // 0xabf014
-    for (tUsedObject* e = gScrE_abc4e0; e < gScrE_abc4e0 + 395; e++) {
+    for (tUsedObject* e = gUsedObjects; e < gUsedObjects + 395; e++) {
         memset(e->szModelName, 0, sizeof e->szModelName);
         e->nModelIndex = 0;
     }
-    g_abc4dc = 0; // 0xabc4dc
+    gNumUsedObjects = 0; // 0xabc4dc
     ReadUsedObjects();
     ResolveUsedObjects();
     for (int i = 0; i < 200; i++)
         gMissionOffsets[i] = 0;
-    g_abbe2a = 0;
+    gMissionActive = 0;
     g_abbe2b = 1;
     gMainScriptSize_abbe40 = 0;
     gLargestMission_abbe3c = 0;
@@ -1523,9 +1523,9 @@ loaded:
     if (!g_bffbe0)
         gStreamedScripts.Init();
     g_abbe10 = -1;
-    g_abbe1c_46d3 = 0.0f;
+    g_abbe1c = 0.0f;
     g_abbe29 = 0;
-    g_abbe18_46d3 = 0.0f;
+    g_abbe18 = 0.0f;
     g_abbe2c = 0;
     gFlag = 0;
     g_abbe27 = 1;
@@ -1537,11 +1537,11 @@ loaded:
     g_abb9fb = 1;
     g_abbe14 = 0;
     g_bfc061 = 0;
-    g_abb9fa = 1;
+    gHelpFlag = 1;
     gFadeInAfterMission = 0;
     g_abb8f6 = 1;
     g_abb8eb = 1;
-    for (tScriptSphere* e = gScrG; e < gScrG + 16; e++) {
+    for (tScriptSphere* e = gScriptSpheres; e < gScriptSpheres + 16; e++) {
         e->m_vCoords.x = 0.0f;
         e->m_fRadius = 0.0f;
         e->m_vCoords.y = 0.0f;
@@ -1555,7 +1555,7 @@ loaded:
         ResetIntroText_46d(e, w, w);
     }
     gScriptTextIndex = 0; // 0xabc4d8
-    g_abbe3a = 0;
+    gMiscAbbe3a = 0;
     g_abbe37 = 0;
     g_abc4d4 = 0;  // 0xabc4d4
     g_abc4d0 = 0; // 0xabc4d0
@@ -1572,7 +1572,7 @@ loaded:
         e->gxt1[0] = 0;
         e->m_nTextboxStyle = 3;
     }
-    g_abc4cc = 0; // 0xabc4cc
+    gScriptRectIndex = 0; // 0xabc4cc
     for (int i = 0; i < 0x80; i++)
         gScriptSprites[i].DeleteTexture();
     int slot = FindTxdSlot("script");
@@ -2049,7 +2049,7 @@ void ProcessScripts() {
     if (g_abbe29)
         g_abbe29
     --;
-    if (g_abbe3a) {
+    if (gMiscAbbe3a) {
         for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
             ResetIntroText_46d(e, 182.0f, 640.0f);
         }
@@ -2058,9 +2058,9 @@ void ProcessScripts() {
             e->m_nType = 0;
             e->m_bDrawBeforeFade = 0;
         }
-        g_abc4cc = 0; // 0xabc4cc
-        if (g_abbe3a == 1)
-            g_abbe3a = 0;
+        gScriptRectIndex = 0; // 0xabc4cc
+        if (gMiscAbbe3a == 1)
+            gMiscAbbe3a = 0;
     }
     gScriptTimerA_ac0350 += ms;
     gScriptTimerB_ac0354 += ms;

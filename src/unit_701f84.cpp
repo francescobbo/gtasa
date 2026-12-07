@@ -270,7 +270,7 @@ void PlaneGeneration() {
     }
     if (n >= 1 || gPlaneState != 0)
         return;
-    if ((gWeatherRegion == 0 || gWeatherRegion == 4) && g_d0d070 != 0x13 && g_d0d06c != 0x13) {
+    if ((gWeatherRegion == 0 || gWeatherRegion == 4) && gOldWeather != 0x13 && gNewWeather != 0x13) {
         if (!PlayerVehicleKind35_702() && gTimeMs > gLastPlaneTime + 120000) {
             switch (rand() & 7) {
                 case 0:
@@ -310,7 +310,7 @@ void PlaneGeneration() {
         return;
     }
     if (gPlaneState != 0 || gWeatherRegion == 0 || gWeatherRegion == 4 || g_c98fcc ||
-        g_d0d070 == 0x13 || g_d0d06c == 0x13 || gTimeMs <= gLastPlaneTime + 200000 ||
+        gOldWeather == 0x13 || gNewWeather == 0x13 || gTimeMs <= gLastPlaneTime + 200000 ||
         Func_701a30() || PlayerVehicleKind35_702())
         return;
     if ((rand() & 1) == 0)

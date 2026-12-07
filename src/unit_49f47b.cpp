@@ -84,7 +84,7 @@ unsigned short Func_766a40(void* atomic); // 0x766a40
 float g_c0f6e0; // 0xc0f6e0
 float g_c0f6e4; // 0xc0f6e4
 float g_c0f6f8; // 0xc0f6f8
-extern CFxMemoryPool g_b126fc;            // 0xb126fc (= gFxManager.m_pool)
+extern CFxMemoryPool gFxMemoryPool;            // 0xb126fc (= gFxManager.m_pool)
 int g_b0eae4; // 0xb0eae4
 char g_b120c0; // 0xb120c0
 
@@ -634,13 +634,13 @@ int gNumShopPrices_b11b58; // 0xb11b58
 signed char gShopItemStats_b0ed18[0x230][4]; // 0xb0ed18 stat, value, stat, value
 
 // forward declarations for the 0x4a1b80 / 0x4a1fe0 drafts (defined further down in this file or in other units)
-extern char g_b12020[32];                       // 0xb12020: current shop name
-extern int g_b12038;                            // 0xb12038: count of entries written to g_b11b60
+extern char gString[32];                       // 0xb12020: current shop name
+int g_b12038; // 0xb12038 count of entries written to g_b11b60
 extern int g_b11b60[];                          // 0xb11b60: result list
 unsigned int gNextDraft_b12010; // 0xb12010
 extern ShopLayoutEntry g_b0ff38_ent[];            // 0xb0ff38: layout table, 0x18-byte entries (id first, value at +4)
 extern int g_b0fe98[][2];                       // 0xb0fe98: 8-byte entries (id, value)
-extern int g_c10188[];                          // 0xc10188: per-player money, 100 ints per player
+extern int gPlayerMoney[];                          // 0xc10188: per-player money, 100 ints per player
 extern unsigned char g_c10220[];                // 0xc10220
 void AddSignedStatDelta(int stat, float value); // 0x573ee0
 void SuspendCounter();                          // 0x57a7e0
@@ -658,9 +658,9 @@ int Func_5bbd20(int a);                         // 0x5bbd20
 // named `name`): "type" lines set the current item type, "item" lines add an item id.
 // "bought" instead copies the flagged items of the current layout into g_b11b60.
 void Func_4a1b80(char* name) {
-    if (_stricmp(name, g_b12020) == 0)
+    if (_stricmp(name, gString) == 0)
         return;
-    strcpy(g_b12020, name);
+    strcpy(gString, name);
     g_b12038 = 0;
     if (_stricmp("bought", name) == 0) {
         for (int i = 0; i < g_b12014_4a2; i++) {
@@ -718,7 +718,7 @@ void Func_4a1fe0(int id) {
         block = g_b12040.field_0;
 
     int price = _ftol2_sse();
-    g_c10188[player * 100] -= price;
+    gPlayerMoney[player * 100] -= price;
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][0], gShopItemStats_b0ed18[shopIdx][1]);
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][2], gShopItemStats_b0ed18[shopIdx][3]);
     AddSignedStatDelta(0x3e, (float)price);
@@ -2248,7 +2248,7 @@ void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
 }
 
 // 0x4a81c0
-int Func_4a81c0(int a0) { return (intptr_t)g_b126fc.GetMem(a0, 4); }
+int Func_4a81c0(int a0) { return (intptr_t)gFxMemoryPool.GetMem(a0, 4); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -2410,7 +2410,7 @@ void Func_4a3190(RwObject* param_1, unsigned char param_2) {
     return;
 }
 
-extern float gIndexedDraft_8a3e6c;        // 0x8a3e6c
+extern float g_8a3e6c;        // 0x8a3e6c
 
 // 0x4a0c50
 void Func_4a0c50(int param_1) {
@@ -2473,7 +2473,7 @@ CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
     int iVar7;
 
     iVar4 = -1;
-    fVar5 = gIndexedDraft_8a3e6c;
+    fVar5 = g_8a3e6c;
     iVar7 = gPreRenderCount;
     while (iVar7 != 0) {
         CEntity* tag = gTagDesc[iVar7 - 1].Entity;
@@ -2592,7 +2592,7 @@ void SetModelIsDeletable_40a060(int);          // 0x40a060
 void Func_4a0db0() {
     int iVar1;
 
-    g_b12020[0] = 0;
+    gString[0] = 0;
     const char* p = gShopTypeNames_9151f0[gNextDraft_b12010]; // local only to match the register
     iVar1 = CAnimManager::GetAnimationBlockIndex(p);
     if (iVar1 != -1) {
@@ -2864,8 +2864,8 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     float local_2c;
     float local_20;
     float local_1c;
-    float local_18;
-    float local_14;
+    float local_93f578;
+    float local_93f584;
     float local_10;
     float local_c;
     CFx* local_8;
@@ -2880,18 +2880,18 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
         }
         local_20 = *pfVar3 - *param_2;
         local_1c = pfVar3[1] - param_2[1];
-        local_18 = pfVar3[2] - param_2[2];
-        if (local_18 * local_18 + local_1c * local_1c + local_20 * local_20 <= 625.0f) {
+        local_93f578 = pfVar3[2] - param_2[2];
+        if (local_93f578 * local_93f578 + local_1c * local_1c + local_20 * local_20 <= 625.0f) {
             new (local_3c) CFxPrtMult((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
             if (0 < param_4) {
                 do {
                     iVar4 = DraftCall_00853e0c();
                     local_2c = (float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.30000001192092896 +
                                (float)0.699999988079071;
-                    local_18 = (float)1.5;
-                    local_20 = *param_3 * local_18;
-                    local_1c = param_3[1] * local_18;
-                    local_18 = local_18 * param_3[2];
+                    local_93f578 = (float)1.5;
+                    local_20 = *param_3 * local_93f578;
+                    local_1c = param_3[1] * local_93f578;
+                    local_93f578 = local_93f578 * param_3[2];
                     iVar4 = DraftCall_00853e0c();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_20 = ((fVar1 + fVar1) - (float)1.0) + local_20;
@@ -2900,23 +2900,23 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                     local_1c = ((fVar1 + fVar1) - (float)1.0) + local_1c;
                     iVar4 = DraftCall_00853e0c();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
-                    local_18 = ((fVar1 + fVar1) - (float)1.0) + local_18;
+                    local_93f578 = ((fVar1 + fVar1) - (float)1.0) + local_93f578;
                     gFx.prt_blood->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
                     param_4 = param_4 + -1;
                     param_1 = local_8;
                 } while (param_4 != 0);
             }
-            local_18 = (float)0.5;
-            local_20 = *param_3 * local_18;
-            local_1c = param_3[1] * local_18;
-            local_18 = local_18 * param_3[2];
-            local_14 = *param_2 + local_20;
+            local_93f578 = (float)0.5;
+            local_20 = *param_3 * local_93f578;
+            local_1c = param_3[1] * local_93f578;
+            local_93f578 = local_93f578 * param_3[2];
+            local_93f584 = *param_2 + local_20;
             local_10 = param_2[1] + local_1c;
-            local_c = param_2[2] + local_18;
+            local_c = param_2[2] + local_93f578;
             iVar4 = DraftCall_00853e0c();
-            local_14 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
+            local_93f584 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
                         (float)0.10000000149011612) +
-                       local_14;
+                       local_93f584;
             iVar4 = DraftCall_00853e0c();
             param_1->field_50 = param_1->field_50 + 1;
             uVar5 = (unsigned int)param_1->field_50 & 7;
@@ -3059,7 +3059,7 @@ found:
 // 0x4a15d0
 void Func_4a15d0() {
     void* d = (void*)gShopTypeNames_9151f0[gNextDraft_b12010];
-    g_b12020[0] = 0;
+    gString[0] = 0;
     int r = CAnimManager::GetAnimationBlockIndex((const char*)d);
     if (r != -1)
         SetModelIsDeletable_40a060(r + 0x63e7);
@@ -3076,7 +3076,7 @@ int CompareName(const char* a, const char* b); // 0x8559f4 (0 = equal)
 void SuspendCounter();                                // 0x57a7e0
 void ResumeCounter();                                 // 0x57a810
 void RequestModel_408b00(int id, int flags);          // 0x408b00
-extern int g_b12038_4a1;                              // 0xb12038
+extern int g_b12038;                              // 0xb12038
 
 // 0x4a1630
 void Func_4a1630() {
@@ -3148,7 +3148,7 @@ void Func_4a1850_lb8(const char* name) {
     }
     gNextDraft_b12010 = type;
     g_b12014_4a2 = 0;
-    g_b12038_4a1 = 0;
+    g_b12038 = 0;
     SuspendCounter();
     FILE* f = FileOpen(g_8a3df4, g_8a3e08);
     if (FindShopSection_4a0df0(f, g_8a3dec))

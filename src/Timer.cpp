@@ -19,9 +19,9 @@ unsigned g_counterSuspendDepth; // 0xc0fd3c
 // Unit 0x57a570-0x57abf0 (split from unit_56061a.cpp; start: high objmap boundary): performance-counter timing.
 int g_c0fd5c; // 0xc0fd5c
 extern int g_c0fd60;    // 0xc0fd60
-extern int g_c0fd64;    // 0xc0fd64
-extern int g_c0fd68;    // 0xc0fd68
-extern int g_c0fd70;    // 0xc0fd70
+int g_c0fd64; // 0xc0fd64
+int g_c0fd68; // 0xc0fd68
+int g_c0fd70; // 0xc0fd70
 
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)();  // 0xc0fd20
@@ -34,7 +34,7 @@ extern float gTimeStep;               // 0xc0fd50
 extern float gTimeStepMin;            // 0xc0fd48
 float gF_c0fd54; // 0xc0fd54
 float gF_c0fd44; // 0xc0fd44
-extern unsigned char gB_c0fd3a;       // 0xc0fd3a
+extern unsigned char gUserPause;       // 0xc0fd3a
 extern unsigned char gCodePause;      // 0xc0fd39
 char g_c0fd7c; // 0xc0fd7c
 extern char gFlag_c0fd7d;             // 0xc0fd7d
@@ -60,7 +60,7 @@ __int64 GetPerformanceCounter() {
 // 0x57a5b0
 void Func_57a5b0() {
     gTimeScale = 1.0f;
-    gB_c0fd3a = 0;
+    gUserPause = 0;
     gTimeStep = 1.0f;
     gCodePause = 0;
     gTimeStepMin = 1.0f;
@@ -94,7 +94,7 @@ void Func_57a5b0() {
 // 0x57a690
 void Func_57a690() { g_counterSuspendEnabled = 0; }
 
-extern float gTimeStep_c0fd4c; // 0xc0fd4c: frame time / 20 ms
+float gTimeStep_c0fd4c; // 0xc0fd4c frame time / 20 ms
 extern char g_ce94eb;          // 0xce94eb
 // advances the game clock by `ticks` counter ticks; time step clamped to [0.01, 3] (1e-5 floor on the copy)
 // 0x57a6a0
@@ -106,7 +106,7 @@ void Func_57a6a0(float ticks) {
     if (step > 300)
         step = 300;
     gTimeMs += step;
-    if (gTimeStep_c0fd4c < 0.01f && !gB_c0fd3a && !gCodePause && !g_ce94eb)
+    if (gTimeStep_c0fd4c < 0.01f && !gUserPause && !gCodePause && !g_ce94eb)
         gTimeStep_c0fd4c = 0.01f;
     float v = gTimeStep_c0fd4c;
     gTimeStepMin = gTimeStep;
@@ -173,11 +173,11 @@ void StreamingEnableTimer() {
     g_c0fd5c = g_c0fd70;
     __int64 now = g_pfnReadCounter();
     float delta = (float)(unsigned __int64)(now - gCounterStart);
-    if (!gB_c0fd3a && !gCodePause)
+    if (!gUserPause && !gCodePause)
         delta = gTimeScale * delta;
     gCounterStart = now;
     gTime2 = (int)(__int64)((double)delta / gCounterPerMs + (unsigned)gTime2);
-    if (gB_c0fd3a || gCodePause)
+    if (gUserPause || gCodePause)
         delta = 0.0f;
     Func_57a6a0(delta);
     gFrameCounter++;

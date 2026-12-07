@@ -40,7 +40,7 @@ void Func_440ac0(CVector2D* p0, CVector2D* p1, CVector2D* p2) {
 
 // 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro
 extern unsigned char gPlayerIndex;          // 0xc100bc
-extern char g_bfe9b0[];                     // 0xbfe9b0
+extern char gStatNameBuf[];                     // 0xbfe9b0
 extern CText gText;                                          // 0x949960
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90
 void Font_736e80(int a);                                     // 0x736e80
@@ -101,13 +101,13 @@ void CDarkel::DrawMessages() {
             }
             if (CDarkel::TimeLimit >= 0) {
                 unsigned left = CDarkel::TimeLimit - gTimeMs + CDarkel::TimeOfFrenzyStart;
-                sprintf(g_bfe9b0, "%d:%02d", left / 60000, left % 60000 / 1000);
-                GxtStrcpy(g_bfe9b0, gGxtBuf);
+                sprintf(gStatNameBuf, "%d:%02d", left / 60000, left % 60000 / 1000);
+                GxtStrcpy(gStatNameBuf, gGxtBuf);
                 if (left > 4000 || (gFrameCounter & 1))
                     PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y1, gGxtBuf);
             }
-            sprintf(g_bfe9b0, "%d", CDarkel::KillsNeeded < 0 ? 0 : CDarkel::KillsNeeded);
-            GxtStrcpy(g_bfe9b0, gGxtBuf);
+            sprintf(gStatNameBuf, "%d", CDarkel::KillsNeeded < 0 ? 0 : CDarkel::KillsNeeded);
+            GxtStrcpy(gStatNameBuf, gGxtBuf);
             PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y2, gGxtBuf);
         }
         case 3:
@@ -389,8 +389,8 @@ LAB_0044019f:
     return;
 }
 
-extern int g_c0c0b8[];                                               // 0xc0c0b8
-extern int g_c0c108;                                                 // 0xc0c108
+extern int gStatsB[];                                               // 0xc0c0b8
+extern int gStat;                                                 // 0xc0c108
 void DecrementStat(int stat, float value);                       // 0x570810
 void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370
 void ResetGameLogicState(char keep);                             // 0x4441f0
@@ -816,9 +816,9 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
     CDarkel::RegisteredKills[playerIndex + ped->m_modelIndex * 2] += 1;
     IncrementStat_572cd0(0x79, 1.0f);
     if ((ped->field_470 & 0x400) == 0) {
-        g_c0c0b8[ped->m_pedType] += 1;
+        gStatsB[ped->m_pedType] += 1;
     } else {
-        g_c0c108 += 1;
+        gStat += 1;
     }
     if (headshot) {
         IncrementStat_572cd0(0x82, 1.0f);

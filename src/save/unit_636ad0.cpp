@@ -182,7 +182,7 @@ void CGameTimeStamp::Func_636c10(unsigned char* a0, unsigned char* a1, unsigned 
 extern char g_ca3c74;                           // 0xca3c74
 extern char g_ca3c75;                           // 0xca3c75
 unsigned char g_c1021f; // 0xc1021f
-extern unsigned char g_c100bc;                  // 0xc100bc: current player index
+extern unsigned char gPlayerIndex;                  // 0xc100bc: current player index
 extern char g_c10214[];                         // 0xc10214
 extern char g_9e2631;                           // 0x9e2631
 void LoadCollisionAroundCamera();                             // 0x410790
@@ -237,7 +237,7 @@ void Func_636d30() {
     EndGangWar(0);
     IncrementStat_572cd0(0x88, 1.0f);
     CGameLogic_PassTime(0x168);
-    gPlayerInfos[g_c100bc].m_nNumHoursDidntEat = 0;
+    gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
     (FindPlayerPed(-1))->ResetSprintEnergy();
     ((CPed*)FindPlayerPed(-1))->SetWantedLevel(0);
     Func_54c2f0(1, 0);

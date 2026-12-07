@@ -1585,8 +1585,8 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
     float local_24;
     float local_20;
     float local_1c;
-    float local_18;
-    float local_14;
+    float local_93f578;
+    float local_93f584;
     float local_10;
     float local_c;
     unsigned char local_5;
@@ -1596,9 +1596,9 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
     cVar1 = (char)param_2->m_pHandling->m_nAnimGroup;
     local_10 = 999.0f;
     local_c = 999.0f;
-    local_18 = 999.0f;
+    local_93f578 = 999.0f;
     local_5 = 0;
-    local_14 = 999.0f;
+    local_93f584 = 999.0f;
     if ((cVar1 == '\x0f') || (cVar1 == '\x10')) {
         if (((param_6 == '\0') || ((param_2->m_nGettingInFlags & 4) == 0)) &&
             ((param_7 == '\0' || (bVar2 = Func_676ba0(param_2, (int)(8), (CVector*)((void*)0x0)), bVar2)))) {
@@ -1640,8 +1640,8 @@ unsigned char Func_6771e0(CPed* param_1, CVehicle* param_2, float* param_3, unsi
         local_3c = pfVar3[2];
         mtx = param_1->m_matrix;
         pos = mtx ? &mtx->pos : param_1->m_placement.GetPos();
-        local_18 = local_44 - pos->x;
-        local_14 = local_40 - pos->y;
+        local_93f578 = local_44 - pos->x;
+        local_93f584 = local_40 - pos->y;
     } else {
         if ((((param_5 != '\0') && (param_2->m_passengers[0] != 0)) ||
              ((param_6 != '\0' && ((param_2->m_nGettingInFlags & 4) != 0)))) ||
@@ -1685,9 +1685,9 @@ LAB_006773f4:
             local_3c = pfVar3[2];
             mtx = param_1->m_matrix;
             pos = mtx ? &mtx->pos : param_1->m_placement.GetPos();
-            local_18 = local_44 - pos->x;
+            local_93f578 = local_44 - pos->x;
             local_5 = 1;
-            local_14 = local_40 - pos->y;
+            local_93f584 = local_40 - pos->y;
         }
     }
     local_28 = local_20;
@@ -1704,7 +1704,7 @@ LAB_006773f4:
         param_3[1] = local_34;
         param_3[2] = local_30;
     }
-    if (local_18 * local_18 + local_14 * local_14 < local_24 * local_24 + local_28 * local_28) {
+    if (local_93f578 * local_93f578 + local_93f584 * local_93f584 < local_24 * local_24 + local_28 * local_28) {
         *param_4 = 9;
         *param_3 = local_44;
         param_3[1] = local_40;

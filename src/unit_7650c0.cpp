@@ -210,7 +210,7 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
 // ---- First-draft pair (Haiku bring-up): CAPS.DAT header read, and a wait loop on the stream flag.
 void Func_552d70();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
-void LoadingScreen_54e240(const char* title, const char* text, const char*);              // 0x54e240
+void LoadingScreen(const char* title, const char* text, const char*);              // 0x54e240
 int g_ca3dbc; // 0xca3dbc wait-loop done flag
 short g_c00748; // 0xc00748
 short g_c004d8; // 0xc004d8
@@ -236,7 +236,7 @@ void PrintString(float x, float y, const char* c);                            //
 void FontRender();                                                            // 0x737b80
 void Func_54dbc0();                                                            // 0x54dbc0
 extern CText gText; // 0x949960
-extern int g_ca3db4;              // 0xca3db4: timer tick (int)
+extern int gScreenH;              // 0xca3db4: timer tick (int)
 
 // 0x765890
 void Func_765890(int a, int b, const char* c) {
@@ -249,20 +249,20 @@ void Func_765890(int a, int b, const char* c) {
     Func_7615a0();
     Func_59c870();
     f18 = (float)200.0 * ((float)gScreenW / (float)640.0);
-    fc = (float)240.0 * ((float)g_ca3db4 / (float)448.0);
+    fc = (float)240.0 * ((float)gScreenH / (float)448.0);
     f10 = ((float)gScreenW / (float)640.0) * (float)440.0;
-    f14 = ((float)g_ca3db4 / (float)448.0) * (float)248.0;
+    f14 = ((float)gScreenH / (float)448.0) * (float)248.0;
     DrawRect(&f18, ::new (&tmpc) CRGBA(0x40, 0x40, 0x40, 0xff));
     f18 = ((float)gScreenW / (float)640.0) * (float)200.0;
-    fc = ((float)g_ca3db4 / (float)448.0) * (float)240.0;
+    fc = ((float)gScreenH / (float)448.0) * (float)240.0;
     f8 = (float)(unsigned)a;
     fx = (float)(unsigned)b;
     f8 = f8 / fx;
     f10 = ((float)240.0 * f8 + (float)200.0) * ((float)gScreenW / (float)640.0);
-    f14 = ((float)g_ca3db4 / (float)448.0) * (float)248.0;
+    f14 = ((float)gScreenH / (float)448.0) * (float)248.0;
     DrawRect(&f18, ::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
     f18 = ((float)gScreenW / (float)640.0) * (float)120.0;
-    f8 = (float)g_ca3db4;
+    f8 = (float)gScreenH;
     fc = (float)150.0 * (f8 / (float)448.0);
     f10 = (float)gScreenW - f18;
     f14 = f8 - (f8 / (float)448.0) * (float)220.0;
@@ -270,7 +270,7 @@ void Func_765890(int a, int b, const char* c) {
     Font_736e90(0, 0);
     Font_736e80(1);
     f8 = ((float)gScreenW / (float)640.0) * (float)0.45;
-    FontSetScale(f8, ((float)g_ca3db4 / (float)448.0) * (float)0.7);
+    FontSetScale(f8, ((float)gScreenH / (float)448.0) * (float)0.7);
     f8 = (float)gScreenW - ((float)gScreenW / (float)640.0) * (float)170.0;
     Font_736d70(f8);
     Font_736ef0(1);
@@ -278,7 +278,7 @@ void Func_765890(int a, int b, const char* c) {
     Font_736d30(1);
     const char* u = gText.Get(c);
     f8 = ((float)gScreenW / (float)640.0) * (float)170.0;
-    PrintString(f8, ((float)g_ca3db4 / (float)448.0) * (float)160.0, u);
+    PrintString(f8, ((float)gScreenH / (float)448.0) * (float)160.0, u);
     FontRender();
     Func_54dbc0();
 }
@@ -308,7 +308,7 @@ void Func_765b40(int a, int b, const char* c) {
         if (g_c00748 != 0 && g_c004d8 == 0) break;
     }
     g_ca3dbc = 0;
-    LoadingScreen_54e240(0, 0, 0);
+    LoadingScreen(0, 0, 0);
     g_ca3dbc = 1;
 }
 

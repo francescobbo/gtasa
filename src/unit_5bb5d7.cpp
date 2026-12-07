@@ -533,7 +533,7 @@ int Func_5bcae0(int a0) {
 
 void FlushChannels_40f660();                                                             // 0x40f660
 void Func_8256e0(void* a0, float* a1, int a2);                                           // 0x8256e0
-extern int g_95c88c;                                                                     // 0x95c88c
+extern int gMaxEntrySize;                                                                     // 0x95c88c
 void Func_77f200(void* clump, void* stream);                                             // 0x77f200
 
 // reloads a clump from the streaming buffer: the old clump's atomics are visited first, then it is destroyed
@@ -546,7 +546,7 @@ void* Func_5bcb00(void* clump) {
     RwCameraBeginUpdate((gRwCamera));
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)((char* (*)(char*, void*))Func_5bcae0), 0);
     RwCameraEndUpdate((gRwCamera));
-    RwMemory mem = {gStreamingBuffers[0], (unsigned int)g_95c88c << 12};
+    RwMemory mem = {gStreamingBuffers[0], (unsigned int)gMaxEntrySize << 12};
     RwStream* s = RwStreamOpen((RwStreamType)3, (RwStreamAccessType)3, &mem);
     if (s) {
         s->memoryPosition = 0;

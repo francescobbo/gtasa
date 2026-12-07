@@ -1394,8 +1394,8 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
     unsigned int local_24;
     unsigned int local_20;
     float local_1c;
-    unsigned int local_18;
-    unsigned int local_14;
+    unsigned int local_93f578;
+    unsigned int local_93f584;
     unsigned int local_10;
     unsigned int local_c;
     unsigned int local_8;
@@ -1415,8 +1415,8 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
     local_c = param_5;
     local_8 = param_6;
     local_20 = param_3;
-    local_18 = param_5;
-    local_14 = param_6;
+    local_93f578 = param_5;
+    local_93f584 = param_6;
     switch (param_8) {
         case 0:
         case 1:
@@ -1452,7 +1452,7 @@ void Func_499910() {
     tCastDraftRecord* rec;
     CPlaceable* pvVar5;
     unsigned char local_20[12];
-    float local_14;
+    float local_93f584;
     float local_10;
     float local_c;
     int local_8;
@@ -1466,23 +1466,23 @@ void Func_499910() {
             if ((pvVar5 == 0) && (pvVar5 = rec->field_54, pvVar5 == 0)) {
                 Func_6fa220(uVar3, rec->field_8, rec->field_14, rec->field_2c, 1.0f, rec->field_1, rec->field_2, &rec->field_58, &rec->field_64, &rec->field_70, 1, rec->field_30, 0.0f, 0.0f, 1.0f);
             } else {
-                local_14 = rec->field_8.x;
+                local_93f584 = rec->field_8.x;
                 local_10 = rec->field_8.y;
                 local_c = rec->field_8.z;
                 if (pvVar5->m_matrix == 0) {
                     pvVar5->AllocateMatrix();
                     pvVar5->m_placement.UpdateMatrix(pvVar5->m_matrix);
                 }
-                pfVar1 = Multiply3x3_MV((CVector*)(local_20), pvVar5->m_matrix, (CVector*)(&local_14));
+                pfVar1 = Multiply3x3_MV((CVector*)(local_20), pvVar5->m_matrix, (CVector*)(&local_93f584));
                 if (pvVar5->m_matrix == 0) {
                     pfVar2 = pvVar5->m_placement.GetPos();
                 } else {
                     pfVar2 = &pvVar5->m_matrix->pos;
                 }
-                local_14 = pfVar2->x + pfVar1->x;
+                local_93f584 = pfVar2->x + pfVar1->x;
                 local_10 = pfVar2->y + pfVar1->y;
                 local_c = pfVar2->z + pfVar1->z;
-                CVector lv = {local_14, local_10, local_c};
+                CVector lv = {local_93f584, local_10, local_c};
                 Func_6fa220(uVar3, lv, rec->field_14, rec->field_2c, 1.0f, rec->field_1, rec->field_2, &rec->field_58, &rec->field_64, &rec->field_70, 1, rec->field_30, 0.0f, 0.0f, 1.0f);
             }
         }

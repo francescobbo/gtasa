@@ -496,7 +496,7 @@ void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_
 
 // Draft: builds the per-group vertex buffers (0x48-byte records: pos, pos, pos,
 // uv pairs, lit colour bytes) from the source mesh; group records are 0x74 bytes.
-void* Func_8535ae(unsigned size); // 0x8535ae
+void* operator_new_8535ae(unsigned size); // 0x8535ae
 bool PickupSpecialCoronaZone();               // 0x742760
 float gFlt_943528 = 32.0f; // 0x943528
 float gFlt_94352c = 32.0f; // 0x94352c
@@ -516,7 +516,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
     else
         self->numPieces = src->m_nNumMaterials;
     unsigned long long bytes = (unsigned long long)(unsigned)self->numPieces * 0x74;
-    self->pieces = (CBreakPiece*)Func_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    self->pieces = (CBreakPiece*)operator_new_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
     CBreakPiece* base = self->pieces;
     int groups = self->numPieces;
     unsigned short* table = src->m_pFaceMaterials;
@@ -533,7 +533,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
                 if (table[k] == (unsigned)g) uVar13++;
         }
         unsigned long long vb = (unsigned long long)uVar13 * 0x48;
-        grp->tris = (CBreakTriangle*)Func_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
+        grp->tris = (CBreakTriangle*)operator_new_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
         float t = (float)((DraftCall_00853e0c() & 0xffff) * 0.000030517578125); // rand() / 32768
         int r = (int)(t * -32.0);
         grp->life = 0x100 - r;
@@ -667,15 +667,15 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     float local_24;
     float local_20;
     float local_1c;
-    float local_18;
-    float local_14;
+    float local_93f578;
+    float local_93f584;
     float local_10;
     float local_c;
 
     fVar1 = piece->speed.x * normalArg->x + piece->speed.y * normalArg->y +
             piece->speed.z * normalArg->z;
     fVar1 = (fVar1 + fVar1) * gBranchDraft_94353c;
-    local_14 = piece->speed.x - fVar1 * normalArg->x;
+    local_93f584 = piece->speed.x - fVar1 * normalArg->x;
     local_10 = piece->speed.y - normalArg->y * fVar1;
     local_c = piece->speed.z - fVar1 * normalArg->z;
     iVar3 = DraftCall_00853e0c();
@@ -685,24 +685,24 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     local_1c = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
     iVar3 = DraftCall_00853e0c();
-    local_18 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
+    local_93f578 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
     RwV3dNormalize((RwV3d *)((float*)(&local_20)), (const RwV3d *)((float*)(&local_20)));
     fVar1 = gBranchDraft_943538 * param_3;
     local_20 = local_20 * fVar1;
     local_1c = local_1c * fVar1;
-    local_18 = fVar1 * local_18;
-    fVar6 = (long double)RwV3dLength((const RwV3d *)((float*)(&local_14)));
+    local_93f578 = fVar1 * local_93f578;
+    fVar6 = (long double)RwV3dLength((const RwV3d *)((float*)(&local_93f584)));
     fVar1 = (float)fVar6;
-    local_14 = local_20 + local_14;
+    local_93f584 = local_20 + local_93f584;
     local_10 = local_1c + local_10;
-    local_c = local_18 + local_c;
-    RwV3dNormalize((RwV3d *)((float*)(&local_14)), (const RwV3d *)((float*)(&local_14)));
+    local_c = local_93f578 + local_c;
+    RwV3dNormalize((RwV3d *)((float*)(&local_93f584)), (const RwV3d *)((float*)(&local_93f584)));
     fVar2 = gBranchDraft_943534;
-    local_14 = fVar1 * local_14;
+    local_93f584 = fVar1 * local_93f584;
     local_10 = fVar1 * local_10;
     local_c = fVar1 * local_c;
-    piece->speed.x = gBranchDraft_943534 * local_14;
+    piece->speed.x = gBranchDraft_943534 * local_93f584;
     piece->speed.y = fVar2 * local_10;
     piece->speed.z = fVar2 * local_c;
     piece->pos.z = piece->height + param_5;

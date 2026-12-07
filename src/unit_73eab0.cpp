@@ -63,11 +63,11 @@ float gF_cdb008; // 0xcdb008
 struct RwRaster* g_cdb1e0; // 0xcdb1e0
 char g_cdb1e8; // 0xcdb1e8
 unsigned char g_cdb201_d; // 0xcdb201
-extern float g_943ff0;                                  // 0x943ff0
+extern float gFlt_943ff0;                                  // 0x943ff0
 char g_cdb1eb; // 0xcdb1eb
 float g_cda790; // 0xcda790
 char g_cdb1e5; // 0xcdb1e5
-extern char g_cdb1e6;                                   // 0xcdb1e6
+char g_cdb1e6; // 0xcdb1e6
 void Func_762e20();                                     // 0x762e20
 char g_cdb1e7; // 0xcdb1e7
 void Func_762de0();                                     // 0x762de0
@@ -211,7 +211,7 @@ float Func_73fd10(float a0) { return log(a0); }
 float Func_73fd30(float a0) { return log(a0); }
 
 // 0x73fdf0
-void Func_73fdf0(float a0) { g_943ff0 = a0; }
+void Func_73fdf0(float a0) { gFlt_943ff0 = a0; }
 
 // a camera raster (type 5) of the frame buffer's depth
 // 0x73fe10
@@ -1129,15 +1129,15 @@ void SpeedFx_742390(float speed) {
 // 0x742710
 void Func_742710() {
     if (!g_cdb1e5) {
-        g_cda790 = g_943ff0;
-        g_943ff0 = g_94d1d4;
+        g_cda790 = gFlt_943ff0;
+        gFlt_943ff0 = g_94d1d4;
     }
 }
 
 // 0x742740
 void Func_742740() {
     if (!g_cdb1e5) {
-        g_943ff0 = g_cda790;
+        gFlt_943ff0 = g_cda790;
     }
 }
 
@@ -1441,7 +1441,7 @@ char gHeatHazeForce_cdb1f5; // 0xcdb1f5
 char gHeatHaze1_94d1b9 = 1; // 0x94d1b9
 char gHeatHaze2_94d1ba = 1; // 0x94d1ba
 extern char g_94d1bb;                      // 0x94d1bb
-extern char g_bd6f3d;                      // 0xbd6f3d
+char g_bd6f3d; // 0xbd6f3d
 extern char g_bd6f3e;                      // 0xbd6f3e
 extern char g_cdb1e5;                      // 0xcdb1e5
 float g_94d1e0 = 50.0f; // 0x94d1e0
@@ -1485,7 +1485,7 @@ char gPhotoSave_cdb240; // 0xcdb240
 char gPhotoSaveOn_c33a1c; // 0xc33a1c
 extern char g_c3396b;                      // 0xc3396b
 extern char g_ce94eb;                      // 0xce94eb
-extern char g_bfe9b0[];                    // 0xbfe9b0
+extern char gStatNameBuf[];                    // 0xbfe9b0
 bool WheelEffectsInterior();                              // 0x7608d0
 bool PlayerNoRain();                                      // 0x7608e0
 void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
@@ -1705,15 +1705,15 @@ ripples:
             gWeaponPedsForPC.RemoveAll();
             SetUserFilesWorkDir();
             int n = 1;
-            sprintf(g_bfe9b0, "Gallery\\gallery%d.jpg", 1);
-            FILE* f = fopen(g_bfe9b0, "r");
+            sprintf(gStatNameBuf, "Gallery\\gallery%d.jpg", 1);
+            FILE* f = fopen(gStatNameBuf, "r");
             while (f) {
                 n++;
-                sprintf(g_bfe9b0, "Gallery\\gallery%d.jpg", n);
+                sprintf(gStatNameBuf, "Gallery\\gallery%d.jpg", n);
                 fclose(f);
-                f = fopen(g_bfe9b0, "r");
+                f = fopen(gStatNameBuf, "r");
             }
-            SaveScreenJpeg(g_bfcd9c, g_bfe9b0);
+            SaveScreenJpeg(g_bfcd9c, gStatNameBuf);
             SetWorkDir(g_8a1d6c);
         }
         ResumeCounter();
@@ -3073,7 +3073,7 @@ float gFogSizes_94d190[8] = {1.3f, 2.0f, 1.7f, 2.0f, 1.4f, 2.1f, 1.5f, 2.3f}; //
 void Func_753b70();                                                                                 // 0x753b70 (sprite batch setup)
 void FlushSpriteBatch();                                                                            // 0x753ae0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-void RenderOneXLUSprite_Rotate_Aspect_73f(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                                           unsigned char b, short a, float rhw, float rot, unsigned char a2); // 0x7557e0
 // fog sprites around this frame's fog lights: along directional lights (12 long, 5 wide), in a disc
 // under point lights (radius 9, or 3 for always-fog lights); a pseudo random half of a 4 / 2 unit grid
@@ -3168,7 +3168,7 @@ void RenderFogEffect_73f370() {
                         continue;
                     float size = gFogSizes_94d190[(short)r >> 1];
                     float rot = (float)((gTimeMs & 0x1fff) * 0.0007666015625);
-                    RenderOneXLUSprite_Rotate_Aspect_73f(sc.x, sc.y, sc.z, sw * size, sh * size,
+                    RenderOneXLUSprite_Rotate_Aspect(sc.x, sc.y, sc.z, sw * size, sh * size,
                                                          (unsigned char)(int)(l.r * in), (unsigned char)(int)(l.g * in),
                                                          (unsigned char)(int)(l.b * in), (short)(int)in,
                                                          1.0f / sc.z, rot, 0xff);
@@ -3209,7 +3209,7 @@ void RenderFogEffect_73f370() {
                     int si = (short)r >> 1;
                     float rot = (float)(((unsigned)(si * 0x8fc) + gTimeMs & 0x7fff) * 0.000191650390625);
                     float size = gFogSizes_94d190[si];
-                    RenderOneXLUSprite_Rotate_Aspect_73f(sc.x, sc.y, sc.z, sw * size, (float)(size * sh * 0.7),
+                    RenderOneXLUSprite_Rotate_Aspect(sc.x, sc.y, sc.z, sw * size, (float)(size * sh * 0.7),
                                                          (unsigned char)(int)(l.r * in), (unsigned char)(int)(l.g * in),
                                                          (unsigned char)(int)(l.b * in), (short)(int)in,
                                                          1.0f / sc.z, rot, 0xff);
@@ -3327,7 +3327,7 @@ void CommitShadowBatch_746f10() {
     gNumTempVerts += gReservedVerts_cdb324;
 }
 
-extern float g_943ff0;                                // 0x943ff0
+extern float gFlt_943ff0;                                // 0x943ff0
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 // the shadow colour at a spot with packed lighting `light`: darker where it is lit, for non-additive types
 // 0x746fc0
@@ -3337,7 +3337,7 @@ void GetShadowColour_746fc0(char type, unsigned char light, unsigned char r, uns
     if (type == 2)
         f = 1.0f;
     else {
-        float cap = (float)((1.0f - g_943ff0) * 0.6 + 0.4);
+        float cap = (float)((1.0f - gFlt_943ff0) * 0.6 + 0.4);
         f = (float)(Func_5b5f80(light, 0.5f) * 0.7 + 0.3);
         if (!(f < cap))
             f = cap;
@@ -4266,7 +4266,7 @@ void Func_746ca0(CVector* a, CVector* b) {
     }
     if (found >= 0) {
         gPermShadows_ce5b30[found].type = 5;
-        g_bff250.StartFireAt(gPermShadows_ce5b30[found].pos, 1.8f, 0, 0, 2000, 0, 1);
+        gFireManager.StartFireAt(gPermShadows_ce5b30[found].pos, 1.8f, 0, 0, 2000, 0, 1);
     }
 }
 
@@ -4328,7 +4328,7 @@ void UpdatePermanentShadows() {
             continue;
         CPermanentShadow* f = &gPermShadows_ce5b30[best];
         f->type = 7;
-        g_bff250.StartFireAt(f->pos, 1.8f, 0, 0, 2000, 0, 1);
+        gFireManager.StartFireAt(f->pos, 1.8f, 0, 0, 2000, 0, 1);
         float ox = f->pos.x - s->pos.x;
         float oy = f->pos.y - s->pos.y;
         best = -1;
@@ -4349,7 +4349,7 @@ void UpdatePermanentShadows() {
         }
         if (best >= 0) {
             gPermShadows_ce5b30[best].type = 7;
-            g_bff250.StartFireAt(gPermShadows_ce5b30[best].pos, 1.8f, 0, 0, 2000, 0, 1);
+            gFireManager.StartFireAt(gPermShadows_ce5b30[best].pos, 1.8f, 0, 0, 2000, 0, 1);
         }
     }
     for (int i = 0; i < 48; i++)

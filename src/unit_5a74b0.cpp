@@ -1389,7 +1389,7 @@ LAB_005aafce:
 void StreamSpecialPeds(int a0);                       // 0x40cc20
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char gDraft_c40eb4[];                                                             // 0xc40eb4
+extern char gPedFlags[];                                                             // 0xc40eb4
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
 // kept: SetTask takes CTask*; the caller passes the new CTaskInteriorBeInHouse as an unsigned int
 // kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
@@ -1403,7 +1403,7 @@ int Func_62d160();                                             // 0x62d160
 int Func_62ef20(int);                                          // 0x62ef20
 int GetLoadedPedModel(int start);                                    // 0x4082b0
 CPed* AddPed(int pedType, int model, float* pos, int flag); // 0x6301e0
-void* Func_639c00(unsigned int size);                          // 0x639c00
+void* TaskNew(unsigned int size);                          // 0x639c00
 
 // 0x5aafe0
 // Box of the entry's six floats (x0,y0,z0,x1,y1,z1), eight corners moved by the object matrix, then the
@@ -1540,7 +1540,7 @@ void InteriorGroup_c::SetupHousePeds() {
                 CTaskInteriorBeInHouse* taskPtr = new CTaskInteriorBeInHouse(param_1);
                 ped->m_intelligence->GetTaskManager()->SetTask((CTask*)(intptr_t)(intptr_t)taskPtr, 4, 0);
             }
-            if (gDraft_c40eb4[(int)local_18] == 0) {
+            if (gPedFlags[(int)local_18] == 0) {
                 CPed* found = param_1->m_peds[iVar7];
                 piVar6 = &param_1->m_peds[0];
                 for (iVar7 = 0; iVar7 < 0x10; iVar7++, piVar6++) {
@@ -2253,7 +2253,7 @@ int GetLoadedPedModel(int start);                       // 0x4082b0
 CPed* AddPed(int pedType, int model, float* pos, int flag); // 0x6301e0
 // (redeclaration of Func_600a80 dropped: stubbed above)
 // (redeclaration of SetPedDecisionMakerType dropped: stubbed above)
-void* Func_639c00(unsigned int size);                                               // 0x639c00 operator new
+void* TaskNew(unsigned int size);                                               // 0x639c00 operator new
 // (redeclaration of SetTask dropped: stubbed above)
 int RandomRange(int lo, int hi);                                                         // 0x407320
 char GetIsTimeInRange(unsigned char a, unsigned char b);                                      // 0x53aff0
@@ -2302,10 +2302,10 @@ void InteriorGroup_c::SetupShopPeds() {
                 void* mem;
                 CTask* task;
                 if (i == 0) {
-                    mem = Func_639c00(0x20);
+                    mem = TaskNew(0x20);
                     task = mem ? ::new (mem) CTaskInteriorShopKeeper(this, 0) : 0;
                 } else {
-                    mem = Func_639c00(0x34);
+                    mem = TaskNew(0x34);
                     task = mem ? ::new (mem) CTaskInteriorBeInShop(this) : 0;
                 }
                 ((CPedIntelligence*)(intptr_t)(intptr_t)obj->m_intelligence)->GetTaskManager()->SetTask((CTask*)(intptr_t)(intptr_t)task, 4, 0);
@@ -2362,7 +2362,7 @@ void InteriorGroup_c::UpdateOfficePeds() {
                     m_numPeds = m_numPeds + 1;
                     ((CPed*)(intptr_t)(intptr_t)obj)->SetCharCreatedBy(2);
                     obj->m_intelligence->SetPedDecisionMakerType(7);
-                    void* mem = Func_639c00(0x18);
+                    void* mem = TaskNew(0x18);
                     CTask* task = mem ? ::new (mem) CTaskInteriorBeInOffice(this) : 0;
                     obj->m_intelligence->GetTaskManager()->SetTask((CTask*)(intptr_t)(intptr_t)task, 4, 0);
                 }
@@ -2979,7 +2979,7 @@ bool InteriorGroup_c::FindInteriorInfo(int id, InteriorInfo_t** outEntry, Interi
 }
 
 void RequestModel_408b00(int id, int flags); // 0x408b00
-extern char gPedFlags_c40eb4[];          // 0xc40eb4
+extern char gPedFlags[];          // 0xc40eb4
 
 // 0x5aacd0
 void InteriorGroup_c::ReferenceAnims() {
@@ -3024,10 +3024,10 @@ void InteriorGroup_c::Exit() {
     do {
         if (*piVar2 != 0) {
             if (!(*piVar2)->IsPointerValid()) {
-                gPedFlags_c40eb4[iVar3] = 0;
+                gPedFlags[iVar3] = 0;
             } else {
                 if (!(*piVar2)->IsAlive()) {
-                    gPedFlags_c40eb4[iVar3] = 0;
+                    gPedFlags[iVar3] = 0;
                 }
                 RemovePed_62e8f0((CEntity*)*piVar2);
             }

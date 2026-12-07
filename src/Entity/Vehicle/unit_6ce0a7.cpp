@@ -365,7 +365,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         }
         return false;
     }
-    CColModel* colModel = gModelInfos[model]->m_pColModel; // decomp local_18
+    CColModel* colModel = gModelInfos[model]->m_pColModel; // decomp local_93f578
     CColData* cd = colModel->m_pColData;                        // decomp iVar1: vertex and triangle tables
     if (!this->GetSpecialColModel())
         return false;

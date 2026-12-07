@@ -76,7 +76,7 @@ void InitLights() {
     for (int i = 0; i < 45; i++)
         gPointLights_cd21e0[i][5] = 0;
     float k = 3.0f;
-    gLightCentres_cd20c8[0] = (gLc_94d080 + g_94d078[0][0] + gLc_94d088) / k;
+    gLightCentres_cd20c8[0] = (gLc_94d080 + gLightShapes[0][0] + gLc_94d088) / k;
     gLightCentres_cd20c8[1] = (gLc_94d084 + gLc_94d07c + gLc_94d08c) / k;
     gLightCentres_cd20c8[2] = (gLc_94d090 + gLc_94d098 + gLc_94d0a0) / k;
     gLightCentres_cd20c8[3] = (gLc_94d094 + gLc_94d09c + gLc_94d0a4) / k;
@@ -89,7 +89,7 @@ void InitLights() {
 }
 extern float gTimeStep;                                                      // 0xc0fd50
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-extern CAudioEngine gAudio;                                                  // 0x93c998
+extern CAudioEngine AudioEngine;                                                  // 0x93c998
 // one piece: moved (gravity; slowed when +0x6f), the rows spun; on reaching the ground a sound and,
 // unless slowed, four small particles
 // 0x738470
@@ -128,7 +128,7 @@ void CFallingGlassPane::Update() {
         at.y = m.pos.y;
         at.z = groundZ;
         active = 0;
-        gAudio.ReportGlassCollisionEvent(0x7f, &at);
+        AudioEngine.ReportGlassCollisionEvent(0x7f, &at);
         if (!slow) {
             unsigned color = 0x20ffffff;
             for (int k = 0; k < 4; k++) {
@@ -157,11 +157,11 @@ void Func_738740(void* e) {
         gList_cd20f0[gCount_cd2170++] = e;
 }
 
-extern CVector gCamFront_738; // 0xbfcdcc
+extern CVector gCamFront_bfcdcc; // 0xbfcdcc
 // alpha from the camera direction reflected about the normal n: (r.x + r.y - r.z) * 0.57, to the 6th power
 // 0x738760
 unsigned char Func_738760(const CVector* n) {
-    CVector c = gCamFront_738;
+    CVector c = gCamFront_bfcdcc;
     float d = c.y * n->y + c.x * n->x + c.z * n->z;
     d = d + d;
     CVector r;
@@ -177,7 +177,7 @@ unsigned char Func_738760(const CVector* n) {
 void Func_738a10(CObject* o, float impulse) {
     if ((o->m_flags & 1) && impulse > 50.0 && !(o->m_objectFlags & 0x10)) {
         CVector* pos = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-        gAudio.ReportGlassCollisionEvent(0x7b, pos);
+        AudioEngine.ReportGlassCollisionEvent(0x7b, pos);
         o->m_objectFlags |= 0x10;
     }
 }
@@ -246,7 +246,7 @@ void UpdatePieces() {
             at.y = pane.m_Matrix.pos.y;
             at.z = pane.groundZ;
             pane.active = 0;
-            gAudio.ReportGlassCollisionEvent(0x7f, &at);
+            AudioEngine.ReportGlassCollisionEvent(0x7f, &at);
             if (!pane.slow) {
                 unsigned color = 0x20ffffff;
                 for (int k = 0; k < 4; k++) {
@@ -264,7 +264,7 @@ FILE* FileOpen(const char* name, const char* mode);                      // 0x54
 char* LoadLine(FILE* f);                                                 // 0x547000
 int FileClose(FILE* f);                                                  // 0x548970
 extern char gGridRefNames_cd3530[][0x20];                                // 0xcd3530
-extern float gLightShapes_94d078[5][6];                                  // 0x94d078 three 2d corners per shape
+extern float gLightShapes[5][6];                                  // 0x94d078 three 2d corners per shape
 extern float gLightCentres_cd20c8[10];                                   // 0xcd20c8
 int gNumVerts_cd20c0; // 0xcd20c0
 int gNumIndices_cd20c4; // 0xcd20c4
@@ -309,9 +309,9 @@ void CFallingGlassPane::Render() {
     v[2].v = 0.6f;
     CVector c, r, corner[3];
     for (int k = 0; k < 3; k++) {
-        c.x = gLightShapes_94d078[shape][k * 2] - gLightCentres_cd20c8[shape * 2];
+        c.x = gLightShapes[shape][k * 2] - gLightCentres_cd20c8[shape * 2];
         c.y = 0.0f;
-        c.z = gLightShapes_94d078[shape][k * 2 + 1] - gLightCentres_cd20c8[shape * 2 + 1];
+        c.z = gLightShapes[shape][k * 2 + 1] - gLightCentres_cd20c8[shape * 2 + 1];
         corner[k] = *MultiplyMatrixWithVector(&r, &m, &c);
     }
     v = &gTempVerts[gNumVerts_cd20c0];
@@ -341,12 +341,12 @@ void CFallingGlassPane::Render() {
         w[2].color = col;
         int n0 = gNumIndices_cd20bc;
         gNumIndices_cd20bc = n0 + 6;
-        w[0].u = gLightShapes_94d078[shape][0] * 4.0f * m_fSize;
-        w[0].v = gLightShapes_94d078[shape][1] * 4.0f * m_fSize;
-        w[1].u = gLightShapes_94d078[shape][2] * 4.0f * m_fSize;
-        w[1].v = gLightShapes_94d078[shape][3] * 4.0f * m_fSize;
-        w[2].u = gLightShapes_94d078[shape][4] * 4.0f * m_fSize;
-        w[2].v = 4.0f * gLightShapes_94d078[shape][5] * m_fSize;
+        w[0].u = gLightShapes[shape][0] * 4.0f * m_fSize;
+        w[0].v = gLightShapes[shape][1] * 4.0f * m_fSize;
+        w[1].u = gLightShapes[shape][2] * 4.0f * m_fSize;
+        w[1].v = gLightShapes[shape][3] * 4.0f * m_fSize;
+        w[2].u = gLightShapes[shape][4] * 4.0f * m_fSize;
+        w[2].v = 4.0f * gLightShapes[shape][5] * m_fSize;
         w[0].pos = corner[0];
         w[1].pos = corner[1];
         w[2].pos = corner[2];
@@ -527,7 +527,7 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
         MultiplyMatrixWithVector(&p1, o->m_matrix, &l);
         CVector edge, up;
         CVector* pos = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-        gAudio.ReportGlassCollisionEvent(0x7e, pos);
+        AudioEngine.ReportGlassCollisionEvent(0x7e, pos);
         edge.x = p1.x - p0.x;
         edge.y = p1.y - p0.y;
         edge.z = p1.z - p0.z;
@@ -665,7 +665,7 @@ void Func_739f50(CPhysical* veh) {
         float lenA = maxA - pa[best];
         float lenB = maxB - pb[best];
         CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-        gAudio.ReportGlassCollisionEvent(0x7e, pos);
+        AudioEngine.ReportGlassCollisionEvent(0x7e, pos);
         float hb = lenB * 0.5;
         float ha = lenA * 0.5;
         CVector centre;
@@ -779,7 +779,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         gLastGlassHit_cd3528 = gTimeMs;
         if (!(o->m_objectFlags & 0x10)) {
             CVector* pos = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-            gAudio.ReportGlassCollisionEvent(0x7b, pos);
+            AudioEngine.ReportGlassCollisionEvent(0x7b, pos);
             o->m_objectFlags |= 0x10;
             continue;
         }
@@ -819,7 +819,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         l.z = minZ;
         MultiplyMatrixWithVector(&p1, o->m_matrix, &l);
         CVector* pos = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-        gAudio.ReportGlassCollisionEvent(0x7e, pos);
+        AudioEngine.ReportGlassCollisionEvent(0x7e, pos);
         CVector up, edge, zero, centre;
         zero.x = 0.0f;
         zero.y = 0.0f;

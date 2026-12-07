@@ -162,7 +162,7 @@ float g_9484e8 = 0.0004f; // 0x9484e8
 // 0x89c0e0 target: ??__Eg_ca6488@@YAXXZ
 float g_ca6488 = g_9484e8 * 10.0; // 0xca6488
 
-extern float gNextDraft_c0fd50; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 
 // Field offsets follow the original object layout.
 // 0x687f50
@@ -222,18 +222,18 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
     CPhysical* phys = (CPhysical*)this->m_toTrack; // types 2 and 3 (vehicle, ped) are physicals
     bVar12 = phys->m_typeStatus & 7;
     if (bVar12 == 2) {
-        fVar4 = phys->m_moveSpeed[1] * gNextDraft_c0fd50;
-        fVar3 = gNextDraft_c0fd50 * phys->m_moveSpeed[2];
+        fVar4 = phys->m_moveSpeed[1] * gTimeStep;
+        fVar3 = gTimeStep * phys->m_moveSpeed[2];
         field_44.x =
-            field_44.x + gNextDraft_c0fd50 * phys->m_moveSpeed[0];
+            field_44.x + gTimeStep * phys->m_moveSpeed[0];
         field_44.y = field_44.y + fVar4;
         fVar3 = field_44.z + fVar3;
     } else {
         if (bVar12 != 3) goto LAB_006880fd;
-        fVar4 = phys->m_moveSpeed[1] * gNextDraft_c0fd50;
-        fVar3 = gNextDraft_c0fd50 * phys->m_moveSpeed[2];
+        fVar4 = phys->m_moveSpeed[1] * gTimeStep;
+        fVar3 = gTimeStep * phys->m_moveSpeed[2];
         field_44.x =
-            field_44.x + gNextDraft_c0fd50 * phys->m_moveSpeed[0];
+            field_44.x + gTimeStep * phys->m_moveSpeed[0];
         field_44.y = field_44.y + fVar4;
         fVar3 = fVar3 + field_44.z;
     }

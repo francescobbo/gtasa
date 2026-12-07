@@ -596,13 +596,13 @@ void CSprite2d::Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(0));
 }
 
-extern int g_ced2a0; // 0xced2a0: used count of gTempIndices (no name evidence yet)
+extern int gNumTempIndices; // 0xced2a0: used count of gTempIndices (no name evidence yet)
 // 0x7586f0
 unsigned short* Func_7586f0(int* outStart, int count) {
-    int start = g_ced2a0;
+    int start = gNumTempIndices;
     *outStart = start;
     unsigned short* p = &gTempIndices[start];
-    g_ced2a0 = start + count;
+    gNumTempIndices = start + count;
     return p;
 }
 

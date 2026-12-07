@@ -53,7 +53,7 @@ int Func_651510(short w);          // 0x651510
 int Func_654450() {
     if ((unsigned char)(gClockHours - 10) > 7)
         return 0;
-    unsigned short w = (unsigned short)g_d0d06c;
+    unsigned short w = (unsigned short)gNewWeather;
     if (w == 1 || w == 3 || w == 0xe || w == 5 || w == 0xa || w == 0x12 || Func_651510(w))
         return 1;
     return 0;

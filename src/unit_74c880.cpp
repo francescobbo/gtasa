@@ -155,7 +155,7 @@ bool CCamera::Func_74d2b0(CVector* c, float r) {
 }
 
 char g_ce94eb; // 0xce94eb
-extern float gTimeScale; // 0xc0fd58
+float gTimeScale; // 0xc0fd58
 // 0x74e180
 void Func_74e180() {
     if (g_ce94eb) {
@@ -405,7 +405,7 @@ extern float gTimeScale;                 // 0xc0fd58
 extern unsigned char gActiveCam;         // 0xbfc4a1
 extern char gCamField_bfc66c[];          // 0xbfc66c (+ cam * 0x238)
 extern char gCamField_bfc67c[];          // 0xbfc67c (+ cam * 0x238)
-extern char g_bfe9b0[];                  // 0xbfe9b0
+extern char gStatNameBuf[];                  // 0xbfe9b0
 void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
 void Font_736e90(unsigned char a, unsigned char b);          // 0x736e90
 void Font_736e80(unsigned char a);                           // 0x736e80
@@ -446,8 +446,8 @@ void RenderScreenEffects() {
         Font_736ef0(1);
         FontSetColor(CRGBA(0, 0xff, 0, 200));
         Font_736d30(1);
-        sprintf(g_bfe9b0, "%d", gFrameCounter & 0x3f);
-        GxtStrcpy(g_bfe9b0, (unsigned short*)gGxtBuf);
+        sprintf(gStatNameBuf, "%d", gFrameCounter & 0x3f);
+        GxtStrcpy(gStatNameBuf, (unsigned short*)gGxtBuf);
         PrintString((float)(gScreenW * 8 / 10), (float)(gScreenH * 8 / 10), (unsigned short*)gGxtBuf);
         ScanLines_74d(0, 100, 100, 0x3c);
     }
@@ -792,8 +792,8 @@ void RenderFrameRecs() {
     }
 }
 
-extern CAudioEngine gAudio_74f;       // 0x93c998
-extern CMatrix gCamRows_bfcdbc;       // 0xbfcdbc the camera's rows (right, front, up)
+extern CAudioEngine AudioEngine;       // 0x93c998
+extern CMatrix gCamMatrix_bfcdbc;       // 0xbfcdbc the camera's rows (right, front, up)
 // a bullet line (start, end, width, duration ms, alpha) in a free slot (the duration halved with more
 // than 4 active, quartered with 10 or more); a whoosh when it passes within 2 of the camera
 // 0x74fb10
@@ -827,15 +827,15 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
     d1.x = start->x - cam->x;
     d1.y = start->y - cam->y;
     d1.z = start->z - cam->z;
-    float f1 = d1.y * gCamRows_bfcdbc.up.y + d1.x * gCamRows_bfcdbc.up.x + d1.z * gCamRows_bfcdbc.up.z;
-    float r1 = d1.y * gCamRows_bfcdbc.right.y + d1.x * gCamRows_bfcdbc.right.x + d1.z * gCamRows_bfcdbc.right.z;
-    float a1 = d1.y * gCamRows_bfcdbc.at.y + d1.x * gCamRows_bfcdbc.at.x + d1.z * gCamRows_bfcdbc.at.z;
+    float f1 = d1.y * gCamMatrix_bfcdbc.up.y + d1.x * gCamMatrix_bfcdbc.up.x + d1.z * gCamMatrix_bfcdbc.up.z;
+    float r1 = d1.y * gCamMatrix_bfcdbc.right.y + d1.x * gCamMatrix_bfcdbc.right.x + d1.z * gCamMatrix_bfcdbc.right.z;
+    float a1 = d1.y * gCamMatrix_bfcdbc.at.y + d1.x * gCamMatrix_bfcdbc.at.x + d1.z * gCamMatrix_bfcdbc.at.z;
     d2.x = end->x - cam->x;
     d2.y = end->y - cam->y;
     d2.z = end->z - cam->z;
-    float f2 = d2.y * gCamRows_bfcdbc.up.y + d2.x * gCamRows_bfcdbc.up.x + d2.z * gCamRows_bfcdbc.up.z;
-    float r2 = d2.y * gCamRows_bfcdbc.right.y + d2.x * gCamRows_bfcdbc.right.x + d2.z * gCamRows_bfcdbc.right.z;
-    float a2 = d2.y * gCamRows_bfcdbc.at.y + d2.x * gCamRows_bfcdbc.at.x + d2.z * gCamRows_bfcdbc.at.z;
+    float f2 = d2.y * gCamMatrix_bfcdbc.up.y + d2.x * gCamMatrix_bfcdbc.up.x + d2.z * gCamMatrix_bfcdbc.up.z;
+    float r2 = d2.y * gCamMatrix_bfcdbc.right.y + d2.x * gCamMatrix_bfcdbc.right.x + d2.z * gCamMatrix_bfcdbc.right.z;
+    float a2 = d2.y * gCamMatrix_bfcdbc.at.y + d2.x * gCamMatrix_bfcdbc.at.x + d2.z * gCamMatrix_bfcdbc.at.z;
     if (!(f1 * f2 < 0.0))
         return;
     float af1 = f1 < 0.0f ? -f1 : f1;
@@ -849,9 +849,9 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
     float v = (float)(1.0 - dist * 0.5);
     float vol = v == 0.0f ? -100.0f : (float)(log10(v) * 20.0);
     if (x < 0.0f)
-        gAudio_74f.ReportFrontendAudioEvent(f1 > 0.0f ? 0x1e : 0x1d, vol, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(f1 > 0.0f ? 0x1e : 0x1d, vol, 1.0f);
     else
-        gAudio_74f.ReportFrontendAudioEvent(f1 > 0.0f ? 0x1c : 0x1b, vol, 1.0f);
+        AudioEngine.ReportFrontendAudioEvent(f1 > 0.0f ? 0x1c : 0x1b, vol, 1.0f);
 }
 
 // each active line as an arrow-like fan of four triangles facing the camera, shrinking and fading out
@@ -1426,7 +1426,7 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     return atomic != 0;
 }
 void DirectionArrowsDraw_74d5a0(); // 0x74d5a0
-extern char gCamMatInv_751[];      // 0xbfce94
+extern char gCamMat[];      // 0xbfce94
 // renders the used 3D markers near enough (or all, or the type 4 ones) that the camera sees, frees
 // the objects of unused ones, then the direction arrows
 // 0x751780
@@ -1439,7 +1439,7 @@ void Render3dMarkers() {
     for (C3dMarker* mk = gMarkerArray; mk < gMarkerArray + 32; mk++) {
         if (mk->m_IsActive) { // +0x53 (not `placed` at +0x52: sic, the original tests the byte after it)
             if (mk->dist < 150.0f || g_ce94e8 || mk->type == 4)
-                if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, gCamMatInv_751))
+                if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, gCamMat))
                     mk->Render();
             gNumActiveMarkers++;
             mk->placed = 0;
@@ -1963,7 +1963,7 @@ void RenderQueuedMarkers(); // 0x750700
 void RenderQueuedQuads(); // 0x750ec0
 void Render3dMarkers(); // 0x751780
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-void DrawSprite_752(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+void DrawSprite(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                    // 0x560ce0
 // one moving marker: checkpoints (types 0-2, raised to the water surface, type 1 with the finish flag
@@ -1999,7 +1999,7 @@ void CCheckpoint::Render() {
                 CVector s;
                 float w, h;
                 if (CalcScreenCoors(&top, &s, &w, &h, false, true))
-                    DrawSprite_752(s.x, s.y, s.z, w * m->m_Size * 0.5, h * m->m_Size * 0.5, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, 0xff,
+                    DrawSprite(s.x, s.y, s.z, w * m->m_Size * 0.5, h * m->m_Size * 0.5, m->m_Colour.r, m->m_Colour.g, m->m_Colour.b, 0xff,
                                    1.0f / s.z, m->m_Colour.a, 0, 0);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -2163,7 +2163,7 @@ void RenderMirror() {
 
 CMirrorZone* Func_7603b0(CVector p);                     // 0x7603b0 the mirror zone containing p
 extern char g_bfcdb8;                                    // 0xbfcdb8
-extern char gCamMat_bfce94[];                            // 0xbfce94
+extern char gCamMat[];                            // 0xbfce94
 extern char gCamMatrix2[];                               // 0xbfcedc
 extern CVector gMirrorQuads_94d430[2][4];                // 0x94d430
 char gMirrorMatrix_ce9506; // 0xce9506
@@ -2215,7 +2215,7 @@ void SetupMirrors() {
             m.x = (q[1].x + q[0].x + q[2].x + q[3].x) * 0.25f;
             m.y = (q[1].y + q[0].y + q[2].y + q[3].y) * 0.25f;
             m.z = (q[1].z + q[0].z + q[2].z + q[3].z) * 0.25f;
-            if (gCamera.IsSphereVisibleM(&m, 8.0f, gCamMat_bfce94) ||
+            if (gCamera.IsSphereVisibleM(&m, 8.0f, gCamMat) ||
                 (g_bfcdb8 && gCamera.IsSphereVisibleM(&m, 8.0f, gCamMatrix2)))
                 visible = true;
         }
@@ -2360,7 +2360,7 @@ void DrawMirror() {
 }
 
 unsigned gSkidColours_94d3b4[4] = {0xff000000, 0xff3d4545, 0xff041f2d, 0xff000020}; // 0x94d3b4 types 0, 2, 1, 3 at +0, +4, +8, +0xc
-extern float g_943ff0;                        // 0x943ff0
+extern float gFlt_943ff0;                        // 0x943ff0
 void Func_551d80();                           // 0x551d80
 // each skidmark as a strip 0.1 above its points, darker by 0x943ff0, alpha 128 inside (0 at the ends
 // of a fading one), the whole fading out between fadeStart and fadeEnd
@@ -2384,7 +2384,7 @@ void RenderSkidmarks() {
             case 2: c = gSkidColours_94d3b4[1]; break;
             case 3: c = gSkidColours_94d3b4[3]; break;
         }
-        float f = (float)((float)(1.0f - g_943ff0) * 0.6 + 0.4);
+        float f = (float)((float)(1.0f - gFlt_943ff0) * 0.6 + 0.4);
         unsigned char r = (unsigned char)(int)((c & 0xff) * f);
         unsigned char g = (unsigned char)(int)((c >> 8 & 0xff) * f);
         unsigned char b = (unsigned char)(int)((c >> 16 & 0xff) * f);

@@ -16,9 +16,9 @@
 #include "TaskManager.h"
 
 // Placeholder globals of the fight code (names from the addresses; no evidence for more).
-extern void* g_ca5088;     // 0xca5088 init flag: &g_ca508c once set
+void* g_ca5088; // 0xca5088 init flag: &g_ca508c once set
 short g_ca508c; // 0xca508c
-extern void* g_ca5094;     // 0xca5094 the CColSphere the fight uses
+void* g_ca5094; // 0xca5094 the CColSphere the fight uses
 char g_ca4ff4; // 0xca4ff4
 extern CColModel gColModel_ca505c; // 0xca505c (the col model owner's type; the fight writes its bound box and sphere)
 
@@ -39,7 +39,7 @@ static inline bool Func_5fbea0(CEntity* self) { return ((CPed*)self)->IsAlive();
 static inline bool IsPlayer(CPed* self) { return self->IsPlayer(); }
 float g_ca5024; // 0xca5024
 
-extern int g_ca4744[];    // 0xca4744 sounds by (+0x24, +0x25)
+extern int gSounds[];    // 0xca4744 sounds by (+0x24, +0x25)
 extern float g_ca4944[];  // 0xca4944 table of 0x88-byte rows; the fight reads the first float of the row
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;
@@ -68,7 +68,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = ped->m_currentWeaponSlot;
     if (ped->m_weapons[idx].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
-    int sound = g_ca4744[this->field_25 + this->m_nComboSet * 0x22];
+    int sound = gSounds[this->field_25 + this->m_nComboSet * 0x22];
     ped->m_audio.Func_4ed9e0(sound, 0.0f, 1.0f, obj, b, 0, 0);
     gFx.Func_4a5cc0(pos, &n, 4);
     (void)a;

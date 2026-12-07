@@ -68,14 +68,14 @@ bool LoadTxd(int slot, const char* path); // 0x7666f0
 void AddTxdRef(int slot);                 // 0x766060
 bool ColAccelIsCached();                  // (ColAccel.cpp)
 
-extern char g_bfe9b0[];                                              // 0xbfe9b0
-void LoadingScreen_54e240(const char* title, const char* text, const char*); // 0x54e240
+extern char gStatNameBuf[];                                              // 0xbfe9b0
+void LoadingScreen(const char* title, const char* text, const char*); // 0x54e240
 // "Loading <file name>" on the loading screen
 // 0x5cddb0
 void LoadingScreenFile_5cddb0(const char* path) {
     const char* base = strrchr(path, '\\');
-    sprintf(g_bfe9b0, "Loading %s", base ? base + 1 : path);
-    LoadingScreen_54e240("Loading the Game", g_bfe9b0, 0);
+    sprintf(gStatNameBuf, "Loading %s", base ? base + 1 : path);
+    LoadingScreen("Loading the Game", gStatNameBuf, 0);
 }
 
 // 0x5cdf50
@@ -117,7 +117,7 @@ RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
     return atomic;
 }
 void* ReadTxdFromStream(void* stream);                                      // 0x765230
-void LoadingScreen_54e240(const char* a, const char* b, const char* c);     // 0x54e240
+void LoadingScreen(const char* a, const char* b, const char* c);     // 0x54e240
 void AddImageToList(const char* name, bool notPlayer);                      // 0x4077f0
 void LoadingScreenFile_5cddb0(const char* name);                            // 0x5cddb0
 void LoadCollisionFile_5cf4d0(const char* name, int slot);                  // 0x5cf4d0
@@ -135,7 +135,7 @@ void LoadMissingIplBounds();                                                // 0
 void SetupColBounds();                                                      // 0x41bc70
 void InitTrains();                                                          // 0x7077a0
 void RemoveUnusedCollision();                                               // 0x41bbb0
-extern char g_bfe9b0[];                                                     // 0xbfe9b0
+extern char gStatNameBuf[];                                                     // 0xbfe9b0
 int LoadObject_5ce340(const char* l);                                  // 0x5ce340: objs
 int LoadTimeObject_5ce4a0(const char* l);                              // 0x5ce4a0: tobj
 int LoadWeaponObject_5ce640(const char* l);                            // 0x5ce640: weap
@@ -602,23 +602,23 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
 }
 
 void GetModelId_4cfa50(const char* name, void* id); // 0x4cfa50 (out: a 16-bit model id; globals of both signs are passed)
-extern unsigned short gModelId_93fe88;               // 0x93fe88
-extern unsigned short gModelId_93fe8c;               // 0x93fe8c
-extern unsigned short gModelId_93fe94;               // 0x93fe94
+unsigned short gModelId_93fe88 = 65535; // 0x93fe88
+unsigned short gModelId_93fe8c = 65535; // 0x93fe8c
+unsigned short gModelId_93fe94 = 65535; // 0x93fe94
 extern short g_93ff44;                               // 0x93ff44
 extern short g_93ff48;                               // 0x93ff48
 extern short g_93ff4c;                               // 0x93ff4c
-extern unsigned short g_93ff68;                      // 0x93ff68
+unsigned short g_93ff68 = 65535; // 0x93ff68
 extern unsigned short g_93ff6c;                      // 0x93ff6c (four ids at 4-byte steps, see Streaming.cpp)
 extern unsigned short gModelId_93ff70;               // 0x93ff70
 extern unsigned short gModelId_93ff74;               // 0x93ff74
 extern unsigned short gModelId_93ff78;               // 0x93ff78
-extern unsigned short gModelId_93ff98;               // 0x93ff98
-extern unsigned short g_93ffa0;                      // 0x93ffa0
+unsigned short gModelId_93ff98 = 65535; // 0x93ff98
+unsigned short g_93ffa0 = 65535; // 0x93ffa0
 short gModelId_93ffa8 = -1; // 0x93ffa8
 short gModelId_93ffcc = -1; // 0x93ffcc
 short gModelId_93ffd8 = -1; // 0x93ffd8
-extern unsigned short g_93ffe8;                      // 0x93ffe8
+unsigned short g_93ffe8 = 65535; // 0x93ffe8
 // Object data (OBJECT.DAT, CObjectInfo), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
 void SetWorkDir(const char* dir);     // 0x548760
 extern CFxManager gFxManager;         // 0xb12650
@@ -1170,7 +1170,7 @@ char PedClassFromName_5d1360(const char* name) {
     return 0;
 }
 
-extern const char g_lit_8a3e08[]; // 0x8a3e08: mode string of FileOpen
+extern const char g_8a3e08[]; // 0x8a3e08: mode string of FileOpen
 void Func_450b90();               // 0x450b90
 
 // path file: "path" opens a block of nodes ended by "end"; a header line "type id name" is followed
@@ -1182,7 +1182,7 @@ void Func_5d1440(const char* path) {
     int type = 0;
     int id = 0;
     char buf[84];
-    FILE* f = FileOpen(path, g_lit_8a3e08);
+    FILE* f = FileOpen(path, g_8a3e08);
     char* line = LoadLine(f);
     while (line) {
         char c = line[0];
@@ -1528,11 +1528,11 @@ void Load2dEffect_5d2050(const char* l) {
 }
 
 CDirectory* g_95c4c8; // 0x95c4c8 directory entries without a model
-extern CStreamedScripts gStreamedScripts_abf4d0;           // 0xabf4d0
+extern CStreamedScripts gStreamedScripts;           // 0xabf4d0
 extern unsigned gImgPositions_95c874[6];                   // 0x95c874: same declaration as Streaming.cpp
-extern unsigned g_95c850_5d2;                              // 0x95c850: size of GTA3.IMG (bytes, then sectors)
-extern int g_95c84c_5d2;                                   // 0x95c84c
-extern int gMaxEntrySize;                                  // 0x95c88c: largest entry (sectors)
+extern unsigned gImgSize;                              // 0x95c850: size of GTA3.IMG (bytes, then sectors)
+extern int gImgLastPos;                                   // 0x95c84c
+int gMaxEntrySize; // 0x95c88c largest entry (sectors)
 DWORD GetFileSizeSlot0();                                  // 0x4063e0
 void AddVehicleRemapTxd_4d36b0(const char* txd, int slot); // 0x4d36b0
 int FindColSlot_41b0e0(const char*);                       // 0x41b0e0
@@ -1590,7 +1590,7 @@ void LoadCdDirectory_5d2be0() {
     gImgPositions_95c874[0] = 0;
     for (int i = 0; i < 5; i++)
         gImgPositions_95c874[i + 1] = -1;
-    g_95c850_5d2 = GetFileSizeSlot0();
+    gImgSize = GetFileSizeSlot0();
     for (int img = 0; img < 8 && gImgs[img].name[0]; img++) {
         if (!gImgs[img].used)
             continue;
@@ -1649,7 +1649,7 @@ void LoadCdDirectory_5d2be0() {
             else if (!_strnicmp(ext, "RRR", 3))
                 id = RegisterCarRecording_45e5b0(e.name) + 0x649b;
             else if (!_strnicmp(ext, "SCM", 3))
-                id = gStreamedScripts_abf4d0.RegisterScript(e.name) + 0x6676;
+                id = gStreamedScripts.RegisterScript(e.name) + 0x6676;
             else {
                 *dot = '.';
                 prev = -1;
@@ -1671,8 +1671,8 @@ void LoadCdDirectory_5d2be0() {
         }
         FileClose(f);
     }
-    g_95c850_5d2 >>= 0xb;
-    g_95c84c_5d2 = 0;
+    gImgSize >>= 0xb;
+    gImgLastPos = 0;
 }
 
 // an IDE file: objs, tobj, weap, hier, anim, cars, peds, path, 2dfx, txdp sections ("end" closes)
@@ -1746,7 +1746,7 @@ void* gVehicleTxd_bc5dc4; // 0xbc5dc4
 extern RwTexture* g_bc5dc8;                                                // 0xbc5dc8
 extern RwTexture* g_bc5dcc;                                                // 0xbc5dcc
 extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
-extern CStreamedScripts gStreamedScripts2_abf4d0; // 0xabf4d0
+extern CStreamedScripts gStreamedScripts; // 0xabf4d0
 extern CIdList gLoadedVehicles;                   // 0x95c80c
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
 extern CStreamingInfo* gLoadedList; // 0x95c848
@@ -1757,8 +1757,8 @@ extern char gIplLoadingDisabled;   // 0x95c796
 extern int gChannelError;          // 0x95c780
 extern char gLoadingBigModel;      // 0x95c4cc
 extern char g_95c4cd_40c6;         // 0x95c4cd
-extern char g_95c4ce_40c6;         // 0x95c4ce
-extern char g_95c4cf;              // 0x95c4cf
+extern char g_95c4ce;         // 0x95c4ce
+char g_95c4cf; // 0x95c4cf
 int g_95c6d0_5d3; // 0x95c6d0
 int g_95c768_5d3; // 0x95c768
 extern int gNumPedModels;          // 0x95c79c
@@ -1895,7 +1895,7 @@ void Func_5d3740() {
     gChannelError = -1;
     gLoadingBigModel = 0;
     g_95c4cf = 1;
-    g_95c4ce_40c6 = 0;
+    g_95c4ce = 0;
     g_95c4cd_40c6 = 0;
     g_95c6d0_5d3 = 0;
     g_95c768_5d3 = 0;
@@ -1930,7 +1930,7 @@ void Func_5d3740() {
     gGangPedsLoaded = 0;
     g_95c790_5d3 = -1;
     gNumPriorityRequests = 0;
-    gStreamedScripts2_abf4d0.Init();
+    gStreamedScripts.Init();
     LoadCdDirectory_5d2be0();
     if (gMaxEntrySize & 1)
         gMaxEntrySize++;
@@ -2012,8 +2012,8 @@ void LoadLevel_5d3d30(const char* file) {
         if (!strncmp("TEXDICTION", l, 10)) {
             strcpy(name, l + 0xb);
             char* base = strrchr(name, '\\');
-            sprintf(g_bfe9b0, "Loading %s", base ? base + 1 : name);
-            LoadingScreen_54e240("Loading the Game", g_bfe9b0, 0);
+            sprintf(gStatNameBuf, "Loading %s", base ? base + 1 : name);
+            LoadingScreen("Loading the Game", gStatNameBuf, 0);
             void* t = 0;
             void* s = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, name);
             if (s) {
@@ -2249,7 +2249,7 @@ void Func_5d0880(const char* path, int img) {
                 } else if (strncmp(ext, g_lit_8b4508, 3) == 0) {
                     id = RegisterCarRecording_45e5b0(rec.name) + 0x649b;
                 } else if (strncmp(ext, g_lit_8b4504, 3) == 0) {
-                    id = gStreamedScripts_abf4d0.RegisterScript(rec.name) + 0x6676;
+                    id = gStreamedScripts.RegisterScript(rec.name) + 0x6676;
                 } else {
                     *dot = '.';
                     ok = false;

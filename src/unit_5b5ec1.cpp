@@ -15,10 +15,10 @@ bool Func_5b5f10(int a0) {
 // 0x5b5f70
 void Func_5b5f70(RwTexture* a0) { g_bc5bb8 = a0; }
 
-extern float g_943ff0; // 0x943ff0 blend factor (1.0 in the data)
-// the high nibble's share of scale, blended by g_943ff0 against the low nibble's (both out of 15)
+extern float gFlt_943ff0; // 0x943ff0 blend factor (1.0 in the data)
+// the high nibble's share of scale, blended by gFlt_943ff0 against the low nibble's (both out of 15)
 // 0x5b5f80
 float Func_5b5f80(unsigned char packed, float scale) {
-    float f = g_943ff0;
+    float f = gFlt_943ff0;
     return f * ((packed >> 4) * scale / 15.0) + (1.0f - f) * (scale * (packed & 0xf) / 15.0);
 }

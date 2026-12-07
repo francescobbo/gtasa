@@ -369,6 +369,9 @@ def defs(args):
         raw_lines = _lines(owner)
         if line is not None and not raw_lines[line].startswith("extern"):
             line = None  # declared inside a function or a block: the definition goes to the top of the file
+        if any("keep extern" in _lines(f)[i] for f, i, _, _, _, _ in ds):
+            why["marked keep extern"] += 1
+            continue
         if any('"C"' in _lines(f)[i] for f, i, _, _, _, _ in ds):
             why['extern "C"'] += 1
             continue

@@ -305,9 +305,9 @@ void Func_6f8ff0() {
 }
 
 // Draft callees and globals for 0x6f9160 / 0x6f9710 (conventions and types not verified).
-extern float gFlt_c007c4;          // 0xc007c4
+extern float gFlt;          // 0xc007c4
 extern float gFlt_c007c8;          // 0xc007c8
-extern float gFlt_c0fd50;          // 0xc0fd50
+extern float gTimeStep;          // 0xc0fd50
 float __CIpow();                       // 0x854b20 (x87 return)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 CPhysical* Func_560df0_41e(int player);                         // 0x560df0
@@ -355,13 +355,13 @@ void CHeli::ProcessControlInputs(int a0) {
         s = pad->GetSteeringLeftRight();
     } else {
         CPad::GetPad(param_2);
-        if (gFlt_c007c4 != 0.0f || (CPad::GetPad(param_2), gFlt_c007c8 != 0.0f)) {
+        if (gFlt != 0.0f || (CPad::GetPad(param_2), gFlt_c007c8 != 0.0f)) {
         LAB_6f92c5:
             d6c_cb92d4 = 2;
             p = CPad::GetPad(param_2);
             if (p->field_2c == 0) {
                 CPad::GetPad(param_2);
-                this->field_994 -= gFlt_c007c4 * 0.0024999999441206455;
+                this->field_994 -= gFlt * 0.0024999999441206455;
                 CPad::GetPad(param_2);
                 this->field_990 = gFlt_c007c8 * 0.0024999999441206455 + this->field_990;
             }
@@ -449,8 +449,8 @@ void CHeli::Vfunc68() {
     unsigned char b5;
     float fv;
     float f4;
-    float local_14;
-    float local_18;
+    float local_93f584;
+    float local_93f578;
     float local_1c;
     float local_20;
     float local_24;
@@ -471,7 +471,7 @@ void CHeli::Vfunc68() {
     if (b5 != 0 && b5 != 8 && b5 != 3) {
         if ((self->m_pHandling->m_nModelFlags & 0x2000000) == 0) return;
         self->m_vehicleFlagBytes[0] = (unsigned char)(self->m_vehicleFlagBytes[0] & 0xef);
-        fv = gFlt_c0fd50 * 0.0005499999970197678;
+        fv = gTimeStep * 0.0005499999970197678;
         if (this->m_wheelSpeed[1] <= fv) {
             this->m_wheelSpeed[1] = 0.0f;
         } else {
@@ -505,7 +505,7 @@ void CHeli::Vfunc68() {
 
 LAB_6f9915:
     if (0.015000000596046448 < self->m_wheelSpeed[1] && self->m_aCarNodes[12] != 0) {
-        local_18 = 0.0f;
+        local_93f578 = 0.0f;
         CMatrix mat1; // local at ebp-0xc8: attached fields cleared, then Attach (0x5b2470); ~CMatrix (0x5b1130) at the end of the block
         mat1.m_attached = 0;
         mat1.m_ownsAttached = 0;
@@ -514,21 +514,21 @@ LAB_6f9915:
         RwFrameForAllObjects(self->m_aCarNodes[12],(RwObjectCallBack)((void*)FindRenderableComponentAtomic), &obj);
         if (obj != 0) {
             if ((obj->flags & 2) != 0) RpAtomicResyncSphere(obj);
-            local_18 = obj->radius;
+            local_93f578 = obj->radius;
         }
-        fv = local_18;
-        if (0.10000000149011612 < local_18) {
+        fv = local_93f578;
+        if (0.10000000149011612 < local_93f578) {
             short ty = this->m_modelIndex;
-            local_18 = 1.0f;
+            local_93f578 = 1.0f;
             f4 = 0.9f;
-            if (ty == 0x1d1 || ty == 0x1f5) local_18 = f4;
-            else if (ty == 0x1d5 || ty == 0x1bf) local_18 = 0.8f;
-            else if (ty == 0x1a9) local_18 = 0.5f;
+            if (ty == 0x1d1 || ty == 0x1f5) local_93f578 = f4;
+            else if (ty == 0x1d5 || ty == 0x1bf) local_93f578 = 0.8f;
+            else if (ty == 0x1a9) local_93f578 = 0.5f;
             b5 = (unsigned char)(char)self->m_typeStatus >> 3;
             if (b5 == 0 || b5 == 8)
             {
                 CVector uninitialised; // sic: the original passes an uninitialised stack CVector here (the draft saw zeros)
-                DraftFunc_70ad60_71d3a0(self, 0, uninitialised, self->m_matrix, -3, fv, local_18);
+                DraftFunc_70ad60_71d3a0(self, 0, uninitialised, self->m_matrix, -3, fv, local_93f578);
             }
         }
         b5 = (unsigned char)(char)self->m_typeStatus >> 3;
@@ -538,11 +538,11 @@ LAB_6f9915:
                 Func_75ef10(*(float*)&pv[0], *(float*)&pv[1], *(float*)&pv[2], 1, 1.0f);
             }
         } else {
-            local_14 = this->m_wheelSpeed[1] / 0.15000000596046448;
-            local_18 = local_14;
-            if (1.0 < local_14) local_18 = 1.0f;
+            local_93f584 = this->m_wheelSpeed[1] / 0.15000000596046448;
+            local_93f578 = local_93f584;
+            if (1.0 < local_93f584) local_93f578 = 1.0f;
             pv = (self->m_matrix == 0) ? (int*)&self->m_placement.x : (int*)&self->m_matrix->pos.x;
-            Func_75ef10(*(float*)&pv[0], *(float*)&pv[1], *(float*)&pv[2], 1, local_18);
+            Func_75ef10(*(float*)&pv[0], *(float*)&pv[1], *(float*)&pv[2], 1, local_93f578);
         }
     }
 
@@ -554,9 +554,9 @@ LAB_6f9b1d:
         pb = ((gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
         local_2c = pb[0] - pa[0];
         local_30 = pb[1] - pa[1];
-        local_14 = pb[2] - pa[2];
-        local_18 = local_14 * local_14 + local_2c * local_2c + local_30 * local_30;
-        if (local_18 < 400.0 &&
+        local_93f584 = pb[2] - pa[2];
+        local_93f578 = local_93f584 * local_93f584 + local_2c * local_2c + local_30 * local_30;
+        if (local_93f578 < 400.0 &&
             (local_1c = Abs_6f8(this->m_fPropRotate - this->m_wheelRotation[1]), 0.5235988f < local_1c)) {
             CMatrix mat2; // local at ebp-0x80 (a second, unused CMatrix temp at ebp-0x11c is not written)
             mat2.m_attached = 0;
@@ -569,15 +569,15 @@ LAB_6f9b1d:
             local_28 = pf[0];
             local_24 = pf[1];
             local_20 = pf[2];
-            local_18 = Func_CIsqrt(local_18);
-            local_1c = local_18;
-            if (local_18 < 0.009999999776482582) local_1c = 0.01f;
+            local_93f578 = Func_CIsqrt(local_93f578);
+            local_1c = local_93f578;
+            if (local_93f578 < 0.009999999776482582) local_1c = 0.01f;
             local_1c = 1.0f / local_1c;
             local_3c = local_1c * local_2c;
             local_38 = local_1c * local_30;
-            local_34 = local_1c * local_14;
-            local_14 = Abs_6f8(local_20 * local_34 + local_28 * local_3c + local_24 * local_38);
-            if (0.949999988079071 < local_14) {
+            local_34 = local_1c * local_93f584;
+            local_93f584 = Abs_6f8(local_20 * local_34 + local_28 * local_3c + local_24 * local_38);
+            if (0.949999988079071 < local_93f584) {
                 self->GetVehicleAudio().AddAudioEvent(0x5e, 0.0f);
                 self->m_fPropRotate = self->m_wheelRotation[1];
             }
@@ -600,7 +600,7 @@ void CHeli::PreRender() {
     CMatrix mat; // the local at ebp-0x68: its two attached fields are cleared at entry, 0x5b1130 runs at exit
     mat.m_attached = 0;
     mat.m_ownsAttached = 0;
-    float tmp[3]; // local_1c..local_14
+    float tmp[3]; // local_1c..local_93f584
     float pos[3]; // local_24..local_1c's head: scratch positions
     float fVar1, fVar2, fVar3;
     CVector buf98;
@@ -656,7 +656,7 @@ void CHeli::PreRender() {
         fVar1 = field_9a0;
         fVar2 = m_wheelSpeed[1];
     }
-    field_9a0 = fVar1 - g_c0fd50 * fVar2;
+    field_9a0 = fVar1 - gTimeStep * fVar2;
     if (field_9a0 < -6.2831854820251465) {
         fVar3 = field_9a0;
         do {
@@ -673,7 +673,7 @@ void CHeli::PreRender() {
     } else {
         fVar3 = fVar3 * 2.299999952316284;
     }
-    field_9a4 = field_9a4 - fVar3 * g_c0fd50;
+    field_9a4 = field_9a4 - fVar3 * gTimeStep;
     if (field_9a4 < -6.2831854820251465) {
         fVar3 = field_9a4;
         do {
@@ -858,7 +858,7 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
     }
     if (self->field_9b9 == 0) return 0;
     if ((self->m_physicalFlags & 0x100) != 0) return 0;
-    if (g_95def4_422 != 1) return 0;
+    if (g_95def4 != 1) return 0;
     if ((DraftCall_00853e0c() & 0x7f) != 0) return 0;
 
     CMatrixLink* hp = self->m_matrix;
@@ -898,10 +898,10 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
 // 0x6fb5d0 and 0x6fb920: callees and data. Thiscall callees live in one dummy class (MSVC rejects
 // __thiscall on free functions); the object pointer is passed as `this`.
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char g_c100bc;                                                                      // 0xc100bc (player index)
+extern unsigned char gPlayerIndex;                                                                      // 0xc100bc (player index)
 extern char g_c0fee4;                                                                               // 0xc0fee4
-extern int g_9e0be8;                                                                                // 0x9e0be8
-extern int g_9e0bec;                                                                                // 0x9e0bec
+extern int gNumAmbulances;                                                                                // 0x9e0be8
+extern int gNumFiretrucks;                                                                                // 0x9e0bec
 bool PlayerNoRain();                                                                               // 0x7608e0
 void AddExplosion(CEntity* a, CEntity* b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 
@@ -921,7 +921,7 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
     }
     CPlayerPed* p1 = FindPlayerPed(-1);
     if (damager == (CEntity*)p1 || damager == FindPlayerVehicle(-1, false)) {
-        CPlayerInfo& player = gPlayerInfos[g_c100bc];
+        CPlayerInfo& player = gPlayerInfos[gPlayerIndex];
         player.m_nHavocCaused += 0x14;
         player.m_fCurrentChaseValue = (float)(player.m_fCurrentChaseValue + 10.0);
         int r = DraftCall_00853e0c();
@@ -967,16 +967,16 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
     if (al & 2) {
         al &= 0xfd;
         self->m_vehicleFlagBytes[0] = (char)al;
-        g_9e0be8--;
+        gNumAmbulances--;
     }
     al = self->m_vehicleFlagBytes[0];
     if (al & 4) {
         al &= 0xfb;
         self->m_vehicleFlagBytes[0] = (char)al;
-        g_9e0bec--;
+        gNumFiretrucks--;
     }
     ((CVehicle*)self)->ChangeLawEnforcerState(0);
-    g_bff250.StartFire((CPhysical*)self, damager, 0.8f, 1, 0x1b58, 0);
+    gFireManager.StartFire((CPhysical*)self, damager, 0.8f, 1, 0x1b58, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)self, 0);
     short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;

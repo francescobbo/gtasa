@@ -1658,7 +1658,7 @@ bool CDoor::Func_6f6a90() {
     return m == c;
 }
 
-extern float g_94b354_6f3;  // 0x94b354
+float g_94b354 = 0.0004f; // 0x94b354
 float g_94b358_6f3 = 0.00555556f; // 0x94b358
 
 // 0x6f6ae0
@@ -1670,9 +1670,9 @@ bool CDoor::Func_6f6ae0() {
 
 // 0x6f8540
 void __stdcall Func_6f8540(tHandlingData* o) {
-    o->m_transmissionData.m_EngineAcceleration = o->m_transmissionData.m_EngineAcceleration / g_94b354_6f3;
+    o->m_transmissionData.m_EngineAcceleration = o->m_transmissionData.m_EngineAcceleration / g_94b354;
     o->m_transmissionData.m_MaxVelocity = o->m_transmissionData.m_MaxVelocity / g_94b358_6f3;
-    o->m_fBrakeDeceleration = o->m_fBrakeDeceleration / g_94b354_6f3;
+    o->m_fBrakeDeceleration = o->m_fBrakeDeceleration / g_94b354;
     float v = o->m_transmissionData.m_EngineAcceleration;
     if (o->m_transmissionData.m_nDriveType == '4') {
         v = v * (float)4.0;

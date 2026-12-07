@@ -19,7 +19,7 @@
 #include "Object.h"
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
-extern unsigned char gField_c100bc; // 0xc100bc: current player index
+extern unsigned char gPlayerIndex; // 0xc100bc: current player index
 static inline CVector* PosOf_560a(CPlaceable* e) {
     return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
@@ -178,12 +178,12 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
     return found;
 }
 
-extern unsigned char gPlayerIndex_560c; // 0xc100bc
+extern unsigned char gPlayerIndex; // 0xc100bc
 // the player's position (its vehicle's when in one)
 // 0x560ce0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player) {
     if (player < 0)
-        player = gPlayerIndex_560c;
+        player = gPlayerIndex;
     CPlayerPed* p = gPlayerInfos[player].m_ped;
     if (!p) {
         out->z = out->y = out->x = 0;
@@ -201,7 +201,7 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player) {
 // 0x560d60
 CVector* FindPlayerSpeed(int player) {
     if (player < 0)
-        player = gField_c100bc;
+        player = gPlayerIndex;
     CPlayerPed* p = gPlayerInfos[player].m_ped;
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle)
         return &p->m_pVehicle->m_vecMoveSpeed;
@@ -214,7 +214,7 @@ CVector* FindPlayerSpeed(int player) {
 // 0x560da0
 CVehicle* FindPlayerVehicle(int i, bool b) {
     if (i < 0)
-        i = gField_c100bc;
+        i = gPlayerIndex;
     CPlayerPed* ped = gPlayerInfos[i].m_ped;
     if (!ped || !(ped->m_nPedFlags & 0x100))
         return 0;
@@ -227,7 +227,7 @@ CVehicle* FindPlayerVehicle(int i, bool b) {
 // 0x560df0
 CPhysical* Func_560df0_41e(int player) {
     if (player < 0)
-        player = gField_c100bc;
+        player = gPlayerIndex;
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
     CVehicle* vehicle;
     if ((ped->m_nPedFlags & 0x100) && (vehicle = ped->m_pVehicle))
@@ -238,7 +238,7 @@ CPhysical* Func_560df0_41e(int player) {
 // the player's vehicle when its +0x590 type is 6, else 0
 // 0x560e30
 CVehicle* Func_560e30(int player) {
-    unsigned char cur = gField_c100bc;
+    unsigned char cur = gPlayerIndex;
     if (player < 0)
         player = cur;
     CPlayerPed* p = gPlayerInfos[player < 0 ? cur : player].m_ped;
@@ -258,7 +258,7 @@ CVehicle* Func_560e30(int player) {
 // 0x560ee0
 CPlayerPed* FindPlayerPed(int player) {
     if (player < 0)
-        player = gField_c100bc;
+        player = gPlayerIndex;
     return gPlayerInfos[player].m_ped;
 }
 
@@ -283,7 +283,7 @@ static inline CVector* PositionOf(CPlaceable* e) {
 // position of the record's +0xb0 entity, else the current player's vehicle, else player's ped
 // 0x560f20
 CVector* FindPlayerCoors_560f20(int player) {
-    unsigned char cur = gField_c100bc;
+    unsigned char cur = gPlayerIndex;
     if (player < 0)
         player = cur;
     if (g_9e0c01)
@@ -310,7 +310,7 @@ float* Func_5610d0(float* out, int player) {
 float Func_561100(int player) {
     CEntity* subject = (CEntity*)gPlayerInfos[player].m_pRemoteVehicle;
     if (!subject) {
-        int index = player < 0 ? gField_c100bc : player;
+        int index = player < 0 ? gPlayerIndex : player;
         CPed* ped = (CPed*)gPlayerInfos[index].m_ped;
         subject = ped && (ped->m_nPedFlags & 0x100) ? (CEntity*)ped->m_pVehicle : 0;
         if (!subject)

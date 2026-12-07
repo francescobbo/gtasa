@@ -404,7 +404,7 @@ CTask* CTaskComplexExtinguishFireOnFoot::CreateNextSubTask(CPed* ped) {
 
 // 0x680c10
 CFire* CTaskComplexExtinguishFireOnFoot::Func_680c10(CEntity* ped) {
-    CFire* fire = g_bff250.Func_548eb0(PosOf(ped), false, true);
+    CFire* fire = gFireManager.Func_548eb0(PosOf(ped), false, true);
     if (fire) {
         CVector* pos = PosOf(ped);
         float dx = pos->x - fire->pos.x;
@@ -847,7 +847,7 @@ CTask* CTaskComplexDriveFireTruck::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         if (m_bIsDriver) {
-            m_pFire = g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
+            m_pFire = gFireManager.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
             if (m_pFire)
                 return CreateSubTask(0x2c6, ped);
             return new CTaskComplexCarDriveWander(m_pVehicle, 0, 10.0f);
@@ -865,7 +865,7 @@ CTask* CTaskComplexDriveFireTruck::ControlSubTask(CPed* p) {
         return CreateFirstSubTask(ped);
     if (sub->GetTaskType() == 0x2c6) {
         if (m_bIsDriver && (m_pFire->field_0 & 8)) {
-            CFire* fire = g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
+            CFire* fire = gFireManager.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
             if (!fire)
                 return new CTaskComplexCarDriveWander(m_pVehicle, 0, 10.0f);
             if (fire != m_pFire) {
@@ -877,7 +877,7 @@ CTask* CTaskComplexDriveFireTruck::ControlSubTask(CPed* p) {
             }
         }
     } else if (m_pSubTask->GetTaskType() == 0x2c7 && m_bIsDriver) {
-        if (g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true))
+        if (gFireManager.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true))
             return CreateFirstSubTask(ped);
     }
     return sub;

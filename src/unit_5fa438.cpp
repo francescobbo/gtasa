@@ -192,7 +192,7 @@ void Func_5fa550(short i, int a, int b, int c) {
         gGangs[i].m_nGangWeapons[2] = c;
 }
 
-extern void* gVtbl_CAEAudioEntity_8a3170[];    // 0x8a3170
+extern void* gAudioEntityVtable[];    // 0x8a3170
 extern void* gVtbl_CAEPedAudioEntity_8b6e90[]; // 0x8b6e90
 // the destructor (vtable, the twin loop at +0xa8, then the base's)
 // 0x5fa920

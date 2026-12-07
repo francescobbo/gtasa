@@ -55,7 +55,7 @@ int FileClose(FILE* f);                             // 0x548970
 extern char gRoadBlocksActive;                      // 0xabaf24 (byte: road blocks active)
 extern char gRoadBlockDone[0x145];                  // 0xabadd8
 extern int gNumRoadBlockNodes_abaf20;               // 0xabaf20
-extern CNodeAddress gS_abaf30[325];                 // 0xabaf30 (defined below)
+extern CNodeAddress gRoadBlockNodes[325];                 // 0xabaf30 (defined below)
 // every road block car record's first byte cleared
 // 0x4658a0
 void Func_4658a0() {
@@ -63,20 +63,20 @@ void Func_4658a0() {
         gQueuedRoadBlocks_abb448[i].used = 0;
 }
 
-extern CPathNode* gPathNodes_9e7294[];            // 0x9e7294
-extern unsigned short* gPathCarLinks_9e7834[]; // 0x9e7834
+extern CPathNode* gPathNodes[];            // 0x9e7294
+extern unsigned short* gPathCarLinks[]; // 0x9e7834
 
 // 0x4658c0
 bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDir) {
     unsigned short area = (unsigned short)nodeAddr;
     int nodeIdx = nodeAddr >> 16;
-    int linkIdx = gPathNodes_9e7294[area][nodeIdx].field_10;
-    unsigned short link1 = gPathCarLinks_9e7834[area][linkIdx];
-    unsigned short link2 = gPathCarLinks_9e7834[area][linkIdx + 1];
+    int linkIdx = gPathNodes[area][nodeIdx].field_10;
+    unsigned short link1 = gPathCarLinks[area][linkIdx];
+    unsigned short link2 = gPathCarLinks[area][linkIdx + 1];
     unsigned short area1 = link1 >> 10;
-    if (gPathNodes_9e7294[area1] != 0) {
+    if (gPathNodes[area1] != 0) {
         unsigned short area2 = link2 >> 10;
-        if (gPathNodes_9e7294[area2] != 0) {
+        if (gPathNodes[area2] != 0) {
             CCarPathLink* p1 = &gCarPathLinks[area1][link1 & 0x3ff];
             CCarPathLink* p2 = &gCarPathLinks[area2][link2 & 0x3ff];
             unsigned char b1 = p1->field_b;
@@ -96,14 +96,14 @@ bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDi
     return false;
 }
 
-void Func_582110(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582110
+void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582110
 void WorldRemove(CEntity* entity);                                                                                                                        // 0x57c480
 
 // 0x465a30
 bool IsAreaClearForRoadBlock(CVector mn, CVector mx) {
     CEntity* out[2];
     short count;
-    Func_582110(&mn, &mx, &count, 2, out, false, true, true, true, false);
+    FindObjectsIntersectingCube(&mn, &mx, &count, 2, out, false, true, true, true, false);
     if (count > 2)
         return false;
     // explicit count guard: the original tests count > 0 before its loop (a plain for-loop lacks it)
@@ -132,7 +132,7 @@ void InitRoadBlocks() {
     memset(gRoadBlockDone, 1, 0x145);
     FILE* f = FileOpen("data\\paths\\roadblox.dat", "rb");
     FileRead(f, &gNumRoadBlockNodes_abaf20, 4);
-    FileRead(f, gS_abaf30, 0x514);
+    FileRead(f, gRoadBlockNodes, 0x514);
     FileClose(f);
     for (int i = 0; i < 16; i++)
         gQueuedRoadBlocks_abb448[i].used = 0;
@@ -146,8 +146,8 @@ float g_914b34 = 0.0004f; // 0x914b34
 float g_abaf28 = g_914b34 * 10.0; // 0xabaf28
 
 // static initializer: 325 elements whose inline ctor sets a short to -1 (the road block nodes)
-// 0x8995c0 target: ??__EgS_abaf30@@YAXXZ
-CNodeAddress gS_abaf30[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBlockNodes)
+// 0x8995c0 target: ??__EgRoadBlockNodes@@YAXXZ
+CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBlockNodes)
 
 // the first free queued road block gets the six words and the flags
 // 0x4657f0
@@ -177,7 +177,7 @@ int GetLoadedCopCar(int noFifth);                                               
 unsigned int* MultiplyMatrixWithVector(unsigned char*, unsigned int, float*);                                 // 0x5b3320
 void SetCurrentWeapon(int);                                                                                        // 0x602660
 void Func_624a40(unsigned int*);                                                                              // 0x624a40
-void* Func_639c00(int);                                                                                       // 0x639c00
+void* TaskNew(int);                                                                                       // 0x639c00
 unsigned short DraftCall_00853e0c();                                                                         // 0x853e0c
 void SetTask(void*, int, int);                                                                            // 0x6add10
 void SetClumpPluginInt(void*, int);                                                                         // 0x767200
@@ -359,7 +359,7 @@ LAB_00465da0:
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
                     obj->m_intelligence->m_TaskMgr.SetTask((CTask*)task, 3, 0);
                 }
-                void* p20 = Func_639c00(0x20);
+                void* p20 = TaskNew(0x20);
                 CTaskSimpleStandStill* pvVar5;
                 if (p20 == 0) {
                     pvVar5 = 0;
@@ -403,7 +403,7 @@ LAB_00465da0:
                     }
                 }
                 WorldAdd(obj);
-                void* p38 = Func_639c00(0x38);
+                void* p38 = TaskNew(0x38);
                 CTaskComplexKillPedOnFoot* uVar5b;
                 if (p38 == 0) {
                     uVar5b = 0;

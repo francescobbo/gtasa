@@ -28,16 +28,16 @@
 int g_940880 = 6; // 0x940880
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
-extern CPlaceName g_c0fed8;      // 0xc0fed8
+extern CPlaceName gPauseMapZone;      // 0xc0fed8
 extern CCurrentVehicle g_c0fee0; // 0xc0fee0
 int gMaxChaos = 9200; // 0x940884
-extern char g_c0fee4;            // 0xc0fee4
+char g_c0fee4; // 0xc0fee4
 
 
 // 0x57abf0
 void Func_57abf0() {
-    g_c0fed8.m_pZone = 0;
-    g_c0fed8.m_nAdditionalTimer = 0;
+    gPauseMapZone.m_pZone = 0;
+    gPauseMapZone.m_nAdditionalTimer = 0;
     gOnscreenTimer.Init();
     g_c0fee0.m_pVehicle = 0;
 }
@@ -103,7 +103,7 @@ void CCurrentVehicle::Process() {
 
 // 0x57adb0
 void Func_57adb0() {
-    g_c0fed8.Process();
+    gPauseMapZone.Process();
     gOnscreenTimer.Process();
     g_c0fee0.Process();
 }
@@ -700,14 +700,14 @@ CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2) {
     return local_c;
 }
 
-extern unsigned char gNextDraft_9e0c99; // 0x9e0c99
+unsigned char g_9e0c99; // 0x9e0c99
 
 // 0x57b580
 void CWanted::Func_57b580(int param_2) {
     CCrimeBeingQd* puVar1;
     int iVar2;
 
-    if (gNextDraft_9e0c99 == '\0') {
+    if (g_9e0c99 == '\0') {
         if (g_940880 < param_2) {
             param_2 = g_940880;
         }
@@ -753,7 +753,7 @@ void CWanted::Func_57b580(int param_2) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char gBranchDraft_9e0c99; // 0x9e0c99
+extern unsigned char g_9e0c99; // 0x9e0c99
 int GangWarFightingGoingOn();             // 0x446950
 
 // 0x57b160
@@ -792,7 +792,7 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
 void CWanted::ReportCrimeNow(int crime_, CVector* pos, int seenOnly) {
     unsigned int crime = crime_;
     int oldLevel = m_WantedLevel;
-    if (gBranchDraft_9e0c99)
+    if (g_9e0c99)
         return;
     float base = m_Multiplier;
     if (CDarkel::Status == 1) // (1: crimes count 0.3 of the base)

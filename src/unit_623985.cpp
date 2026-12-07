@@ -43,13 +43,13 @@ struct CIntelSub2_623;
 int GetScriptedBrainTask(CPed* ped);                                             // 0x657d00
 extern char gVtblCEventOnFire_8b79c4[];                                 // 0x8b79c4
 extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
-extern int g_c97e80_623;                                                // 0xc97e80
+int g_c97e80; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 int g_94571c_623 = 500; // 0x94571c scan interval (ms)
 int g_945720_623 = 3000; // 0x945720
 int g_945724_623 = 200; // 0x945724
-extern float g_c97e7c_623;                                              // 0xc97e7c
+extern float g_c97e7c;                                              // 0xc97e7c
 bool IsPlayerInSpecialArea();                                           // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                               // 0x620010
 bool Func_60da60(CEntity* e, CPed* ped, char facing);                   // 0x60da60
@@ -228,7 +228,7 @@ void CPedAcquaintanceScanner::Func_6240a0(CPed* ped, int type, void* list, int n
         d.Normalise();
         CMatrix* m = ped->m_matrix;
         float dot = m->up.y * d.y + m->up.x * d.x + m->up.z * d.z;
-        if (!(g_c97e7c_623 < dot) && !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100))
+        if (!(g_c97e7c < dot) && !(ped->m_nPedFlags & 0x100) && !(other->m_nPedFlags & 0x100))
             continue;
         bool ok = false;
         if (type == -1 && other->m_pedType == 6)
@@ -378,11 +378,11 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
-    if (0.0f >= pped->m_fHealth && ped->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
+    if (0.0f >= pped->m_fHealth && ped->IsAlive() && gTimeMs > (unsigned)g_c97e80) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
         if (!pped->m_intelligence->GetEventGroup()->Func_4b2d00(&ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
-            g_c97e80_623 = gTimeMs + 2000;
+            g_c97e80 = gTimeMs + 2000;
         }
     }
 }

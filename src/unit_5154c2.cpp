@@ -484,9 +484,9 @@ void __stdcall Func_516920(CVector* v, float* elevation, float* heading) {
 
 extern char g_bfc462;                                                                            // 0xbfc462
 extern char g_bfc463;                                                                            // 0xbfc463
-extern char g_bfc47f;                                                                            // 0xbfc47f
+char g_bfc47f; // 0xbfc47f
 extern char g_bfc4a0;                                                                            // 0xbfc4a0
-extern unsigned char g_bfc4a1;                                                                   // 0xbfc4a1 the active cam of the camera's three
+extern unsigned char gActiveCam;                                                                   // 0xbfc4a1 the active cam of the camera's three
 void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
 // behind a vehicle target: the heading eased towards the target's (its move direction when moving), the
 // source pulled along on the circle of the current distance
@@ -530,15 +530,15 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     if (!m_bFixingBeta && !g_bfc47f && !look && !back)
         return false;
     bool active = false;
-    if ((look == 1 || back == 1 || g_bfc47f == 1) && &gCamera.m_cams[g_bfc4a1] == this)
+    if ((look == 1 || back == 1 || g_bfc47f == 1) && &gCamera.m_cams[gActiveCam] == this)
         active = true;
     if (m_bFixingBeta || active) {
         Func_516050(heading, h, &m_fBetaSpeed, 0.1f, 0.003f, 1);
-        if (g_bfc462 == 1 && &gCamera.m_cams[g_bfc4a1] == this)
+        if (g_bfc462 == 1 && &gCamera.m_cams[gActiveCam] == this)
             *h = heading;
-        if (g_bfc463 == 1 && &gCamera.m_cams[g_bfc4a1] == this)
+        if (g_bfc463 == 1 && &gCamera.m_cams[gActiveCam] == this)
             *h = (float)(heading + PI);
-        if (g_bfc47f && &gCamera.m_cams[g_bfc4a1] == this)
+        if (g_bfc47f && &gCamera.m_cams[gActiveCam] == this)
             *h = m_fTransitionBeta;
         float ox = -(float)cos(*h) * dist;
         float oy = -(float)sin(*h) * dist;

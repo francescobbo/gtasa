@@ -307,15 +307,15 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
     Func_517000(&gCamera, 0.2f);
     float t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924 * 0.5));
     float s = t * y / g_ccef30;
-    CVector up = {s * gAudioCameraMatrix.at.x, gAudioCameraMatrix.at.y * s, s * gAudioCameraMatrix.at.z};
+    CVector up = {s * gCamMatrix_bfcdbc.at.x, gCamMatrix_bfcdbc.at.y * s, s * gCamMatrix_bfcdbc.at.z};
     t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924 * 0.5));
     float xx = x;
-    CVector r = {xx * gAudioCameraMatrix.right.x, gAudioCameraMatrix.right.y * xx, xx * gAudioCameraMatrix.right.z};
+    CVector r = {xx * gCamMatrix_bfcdbc.right.x, gCamMatrix_bfcdbc.right.y * xx, xx * gCamMatrix_bfcdbc.right.z};
     CVector r2 = {r.x * t, r.y * t, t * r.z};
-    CVector f = {gAudioCameraMatrix.up.x - r2.x, gAudioCameraMatrix.up.y - r2.y, gAudioCameraMatrix.up.z - r2.z};
+    CVector f = {gCamMatrix_bfcdbc.up.x - r2.x, gCamMatrix_bfcdbc.up.y - r2.y, gCamMatrix_bfcdbc.up.z - r2.z};
     CVector dir = {f.x - up.x, f.y - up.y, f.z - up.z};
-    CVector target = {(float)(dir.x * 200.0) + gAudioCameraMatrix.pos.x, (float)(dir.y * 200.0) + gAudioCameraMatrix.pos.y,
-                      gAudioCameraMatrix.pos.z + (float)(dir.z * 200.0)};
+    CVector target = {(float)(dir.x * 200.0) + gCamMatrix_bfcdbc.pos.x, (float)(dir.y * 200.0) + gCamMatrix_bfcdbc.pos.y,
+                      gCamMatrix_bfcdbc.pos.z + (float)(dir.z * 200.0)};
     CWeapon w(0x1f, 5000);
     CVector src = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
@@ -1226,7 +1226,7 @@ void CPlayerInfo::ArrestPlayer() {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
-extern unsigned int Func_852ef2(unsigned int size); // 0x852ef2
+extern unsigned int operator_new_852ef2(unsigned int size); // 0x852ef2
 
 // the scalar deleting destructor of CWanted (flag bit 0: delete); the first step destroys its police
 // scanner audio entity (+0x21c)

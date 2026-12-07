@@ -46,7 +46,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 void SetClumpPluginInt(void* obj, int v);                                                                     // 0x767200
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);      // 0x583820
-extern char gPedGroupAllocator_94565c[4];                                                                     // 0x94565c (a CPedGroupDefaultTaskAllocator object)
+extern char gPedGroupAllocator[4];                                                                     // 0x94565c (a CPedGroupDefaultTaskAllocator object)
 void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
@@ -964,7 +964,7 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         return false;
     }
     CPedGroup* grp = &gPedGroups[g];
-    grp->intel.SetDefaultTaskAllocator((CPedGroupDefaultTaskAllocator*)gPedGroupAllocator_94565c);
+    grp->intel.SetDefaultTaskAllocator((CPedGroupDefaultTaskAllocator*)gPedGroupAllocator);
     for (int k = 0; k < made; k++) {
         if (k == 0)
             grp->membership.SetLeader(peds[0]);
@@ -1132,7 +1132,7 @@ int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
 float LimitAngle(float a);                                                           // 0x54ca40
 void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
 float g_945694[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
-extern CVector g_9456dc;                                                             // 0x9456dc (1, 0, 0)
+extern CVector gAxisX;                                                             // 0x9456dc (1, 0, 0)
 // 0x619b30
 char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     bool ok = true;
@@ -1169,7 +1169,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     }
     void* bone = m_ped->m_apBones[1]->frame;
     RwFrameRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / (double)PI), 2);
-    RwFrameRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / (double)PI), 2);
+    RwFrameRotate_81ffd0(bone, &gAxisX, (float)(field_4 * 180.0 / (double)PI), 2);
     m_ped->field_470 |= 0x4000;
     return ok;
 }
@@ -1178,7 +1178,7 @@ extern CVector g_9456f4; // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace) {
     void* m = frame->frame;
-    RwFrameRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / (double)PI), replace ? 1 : 0);
+    RwFrameRotate_81ffd0(m, &gAxisX, (float)(ang[0] * 180.0 / (double)PI), replace ? 1 : 0);
     RwFrameRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), 1);
     m_ped->field_470 |= 0x4000;
 }
@@ -1236,10 +1236,10 @@ void CPedIK::RotateTorsoForArm(CVector* target) {
     }
     if (g_945718) {
         double h = a * 0.5;
-        RwFrameRotate_81ffd0(p->m_apBones[17]->frame, &g_9456dc, (float)(h * 180.0 / (double)PI), 2);
+        RwFrameRotate_81ffd0(p->m_apBones[17]->frame, &gAxisX, (float)(h * 180.0 / (double)PI), 2);
         a = (float)h;
     }
-    RwFrameRotate_81ffd0(m_ped->m_apBones[1]->frame, &g_9456dc, (float)(a * 180.0 / (double)PI), 2);
+    RwFrameRotate_81ffd0(m_ped->m_apBones[1]->frame, &gAxisX, (float)(a * 180.0 / (double)PI), 2);
 }
 
 // 0x61a140
@@ -1491,8 +1491,8 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
 }
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
-extern char g_bfce94[];                                                 // 0xbfce94 (area)
-extern char g_bfcedc[];                                                 // 0xbfcedc (area)
+extern char gCamMat[];                                                 // 0xbfce94 (area)
+extern char gCamMatrix2[];                                                 // 0xbfcedc (area)
 extern char g_bfcdb8;                                                   // 0xbfcdb8 (flag)
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 void __fastcall SetPosn(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)
@@ -1510,7 +1510,7 @@ char __stdcall Func_6186a0(int a0, int a1, CVector* a2, int type) {
     int g = AddPedGroup();
     if (g < 0)
         return 0;
-    if (gCamera.IsSphereVisibleM(p, 3.0f, g_bfce94) || (g_bfcdb8 && gCamera.IsSphereVisibleM(p, 3.0f, g_bfcedc))) {
+    if (gCamera.IsSphereVisibleM(p, 3.0f, gCamMat) || (g_bfcdb8 && gCamera.IsSphereVisibleM(p, 3.0f, gCamMatrix2))) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)

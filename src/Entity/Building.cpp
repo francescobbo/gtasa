@@ -3,7 +3,7 @@
 #include "Building.h"
 #include "Pool.h"
 #include "BaseModelInfo.h"
-extern ObjectPool<CBuilding>* gBuildingPool_403; // 0xc018b0
+extern ObjectPool<CBuilding>* gBuildingPool; // 0xc018b0
 
 // CBuilding: an entity of type 1 that uses collision
 // 0x403e00
@@ -81,22 +81,22 @@ template void ObjectPool<CBuilding>::Delete(CBuilding* p);
 template bool ObjectPool<CBuilding>::IsValidPtr(CBuilding* p);
 
 // 0x4040a0 target: ??2CBuilding@@SAPAXI@Z
-void* CBuilding::operator new(size_t) { return gBuildingPool_403->New(); }
+void* CBuilding::operator new(size_t) { return gBuildingPool->New(); }
 
 // true if p is a building-pool slot in use (null-safe)
 // 0x4040f0
 bool IsBuildingPointerValid(CBuilding* p) {
     if (!p)
         return false;
-    int i = p - gBuildingPool_403->objects;
-    if (i >= 0 && i < gBuildingPool_403->size && !gBuildingPool_403->IsFreeAt(i)) // not via Func_404060: different code
+    int i = p - gBuildingPool->objects;
+    if (i >= 0 && i < gBuildingPool->size && !gBuildingPool->IsFreeAt(i)) // not via Func_404060: different code
         return true;
     return false;
 }
 
 // 0x4040b0 target: ??3CBuilding@@SAXPAX@Z
 void CBuilding::operator delete(void* e) {
-    ObjectPool<CBuilding>* p = gBuildingPool_403;
+    ObjectPool<CBuilding>* p = gBuildingPool;
     int i = (CBuilding*)e - p->objects;
     p->flags[i].free = 1;
     if (i < p->firstFree)

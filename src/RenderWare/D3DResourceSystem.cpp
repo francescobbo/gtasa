@@ -564,7 +564,7 @@ void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
     }
 }
 
-void operator_delete_443(void* p);        // 0x8534bd
+void CrtFree(void* p);        // 0x8534bd
 void* operator_new_8535ae(unsigned size); // 0x8535ae
 
 // Releases every texture, then empties the list (keeps the array).
@@ -589,7 +589,7 @@ void D3DTextureBuffer::Destroy() {
     m_NumTextures = 0;
     m_NumTexturesCounter = 0;
     if (arr) {
-        operator_delete_443(arr);
+        CrtFree(arr);
         m_Textures = 0;
     }
 }
@@ -670,7 +670,7 @@ void D3DIndexDataBuffer::Destroy() {
     m_NumIndexBuffers = 0;
     m_NumIndexBuffersCounter = 0;
     if (arr) {
-        operator_delete_443(arr);
+        CrtFree(arr);
         m_IndexBuffers = 0;
     }
 }
@@ -737,7 +737,7 @@ void CGrowableIntArray::Func_7645b0(int n) {
     int* p = (int*)operator_new_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
     for (int i = 0; i < m_Count && i < n; i++)
         p[i] = m_Data[i];
-    operator_delete_443(m_Data);
+    CrtFree(m_Data);
     m_Data = p;
     m_Capacity = n;
 }
@@ -745,7 +745,7 @@ void CGrowableIntArray::Func_7645b0(int n) {
 // 0x764550 target: ??1CGrowableIntArray@@QAE@XZ
 CGrowableIntArray::~CGrowableIntArray() {
     if (m_Data) {
-        operator_delete_443(m_Data);
+        CrtFree(m_Data);
         m_Data = 0;
     }
     m_Count = 0;

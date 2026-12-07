@@ -96,7 +96,7 @@ bool CUserTracks::LoadUserTracks() {
 
 extern const UserTrackExtension gUserTrackExtensions_93bea0[8] = {{{46, 111, 103, 103, 0, 0, 0, 0}, 1}, {{46, 109, 112, 51, 0, 0, 0, 0}, 4}, {{46, 119, 97, 118, 0, 0, 0, 0}, 2}, {{46, 119, 109, 97, 0, 0, 0, 0}, 3}, {{46, 119, 109, 118, 0, 0, 0, 0}, 3}, {{46, 97, 97, 99, 0, 0, 0, 0}, 4}, {{46, 109, 52, 97, 0, 0, 0, 0}, 4}, {{46, 109, 111, 118, 0, 0, 0, 0}, 4}}; // 0x93bea0
 
-void* Func_852ef2(unsigned int sz); // 0x852ef2
+void* operator_new_852ef2(unsigned int sz); // 0x852ef2
 // 0x4ff520
 char* CUserTracks::ResolveShortcut(const char* path) {
     IShellLinkA* link;
@@ -116,7 +116,7 @@ char* CUserTracks::ResolveShortcut(const char* path) {
         return 0;
     }
     WIN32_FIND_DATAA data;
-    char* target = (char*)Func_852ef2(MAX_PATH); // sic: result not checked
+    char* target = (char*)operator_new_852ef2(MAX_PATH); // sic: result not checked
     HRESULT hr = link->GetPath(target, MAX_PATH, &data, SLGP_SHORTPATH);
     file->Release();
     link->Release();

@@ -29,8 +29,8 @@ float g_c0f6c0; // 0xc0f6c0
 float g_c0f6ac; // 0xc0f6ac
 float g_c0f6b0; // 0xc0f6b0
 float g_c0f6b4; // 0xc0f6b4
-extern float g_c0d054; // 0xc0d054
-extern int g_c0f694;   // 0xc0f694
+float g_c0d054; // 0xc0d054
+int g_c0f694; // 0xc0f694
 
 // Time cycle boxes (0x28 each at 0xc0f758, count 0xc0f690): box, far clip +0x18 (short), lod
 // distance multiplier byte +0x1a, extra colour +0x1c, strength +0x20, falloff +0x24. Fields by offset.
@@ -558,8 +558,8 @@ void Func_57a530() {
     CalcColoursForPoint(*p, &gCurColours_c0f6a0);
 }
 
-extern float gDraft_c0d054;                               // 0xc0d054
-extern int gDraft_c0f694;                                 // 0xc0f694
+extern float g_c0d054;                               // 0xc0d054
+extern int g_c0f694;                                 // 0xc0f694
 void CalcColoursForPoint(float, float, unsigned int, float*); // 0x578e80
 
 // 0x57a4c0
@@ -567,14 +567,14 @@ float Func_57a4c0(float param_1, float param_2, float param_3) { // returns st0 
     bool bVar1;
     unsigned char local_b4[80];
     float local_64;
-    float local_8; // the saved gDraft_c0d054 (fld/fstp of the float in the original, 0x57a4d0 and 0x57a517)
+    float local_8; // the saved g_c0d054 (fld/fstp of the float in the original, 0x57a4d0 and 0x57a517)
 
-    bVar1 = gDraft_c0f694 != 0;
-    local_8 = gDraft_c0d054;
-    gDraft_c0d054 = 0;
-    gDraft_c0f694 = 0;
+    bVar1 = g_c0f694 != 0;
+    local_8 = g_c0d054;
+    g_c0d054 = 0;
+    g_c0f694 = 0;
     CalcColoursForPoint(param_1, param_2, *(unsigned int*)&param_3, (float*)(local_b4));
-    gDraft_c0d054 = local_8;
-    gDraft_c0f694 = (unsigned int)bVar1;
+    g_c0d054 = local_8;
+    g_c0f694 = (unsigned int)bVar1;
     return local_64;
 }

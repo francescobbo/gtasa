@@ -20,7 +20,7 @@ char g_c30938_586[100]; // 0xc30938
 extern short g_c004d8;       // 0xc004d8
 extern short g_c00748;       // 0xc00748
 extern char g_c007b9;        // 0xc007b9
-extern char g_c007cd;        // 0xc007cd
+char g_c007cd; // 0xc007cd
 extern float g_940130;       // 0x940130
 
 extern int g_c3099c;                        // 0xc3099c
@@ -137,9 +137,9 @@ CZoneInfo* GetZoneInfo(float* pos, CZone** zone) {
     return info;
 }
 
-extern unsigned char gGangColR_586[12]; // 0x944164
-extern unsigned char gGangColG_586[12]; // 0x944170
-extern unsigned char gGangColB_586[12]; // 0x94417c
+extern unsigned char gGangColR[12]; // 0x944164
+extern unsigned char gGangColG[12]; // 0x944170
+extern unsigned char gGangColB[12]; // 0x94417c
 bool IsZoneInfoListed(CZoneInfo* info);      // 0x446e80
 // zone infos' radar colour from their gang densities (the first three gangs): weighted average colour
 // (+0xb..+0xd), alpha +0xe = 3 * total clamped to 55..120, flag bit 5 of +0xf when shown
@@ -151,10 +151,10 @@ void Func_585ee0(bool off) {
         for (int i = 0; i < 10; i++)
             if (i == 1 || i == 0 || i == 2) {
                 unsigned u = info->GangStrength[i];
-                r += gGangColR_586[i] * u;
-                g += gGangColG_586[i] * u;
+                r += gGangColR[i] * u;
+                g += gGangColG[i] * u;
                 total += u;
-                b += gGangColB_586[i] * u;
+                b += gGangColB[i] * u;
             }
         if (total && !off && IsZoneInfoListed(info))
             info->m_popFlags = info->m_popFlags & 0xbf | 0x20;

@@ -866,12 +866,12 @@ void BoxFromSphereAndPoint_4136e0(float* box, const float* s, const float* p) {
 int gNumTempEntities_9dd154; // 0x9dd154
 extern CEntity* gTempEntities_9dd118[];                                // 0x9dd118
 float gPedRadius_93f208 = 1.0f; // 0x93f208
-extern int g_9dd108_4139; // 0x9dd108
-extern int g_9dd10c_4139; // 0x9dd10c
-extern int g_9dd110_4139; // 0x9dd110
-extern int g_9dd114_4139; // 0x9dd114
-extern unsigned short gCurrentScanCode_4139;           // 0xc100c0
-extern CEntity* gIgnoredEntity_4139;                   // 0xc100b0
+int g_9dd108; // 0x9dd108
+int g_9dd10c; // 0x9dd10c
+int g_9dd110; // 0x9dd110
+int g_9dd114; // 0x9dd114
+extern unsigned short gScanCode;           // 0xc100c0
+extern CEntity* gIgnoredEntity;                   // 0xc100b0
 double Draft_519e30(CEntity* param_1); // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of
@@ -881,8 +881,8 @@ bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
     if (!g_91411e)
         return false;
     bool any = false;
-    for (int y = g_9dd110_4139; y <= g_9dd108_4139; y++)
-        for (int x = g_9dd114_4139; x <= g_9dd10c_4139; x++) {
+    for (int y = g_9dd110; y <= g_9dd108; y++)
+        for (int x = g_9dd114; x <= g_9dd10c; x++) {
             float r2 = gPedRadius_93f208 * gPedRadius_93f208;
             CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[1].first;
             CVector d2 = *dir;
@@ -893,10 +893,10 @@ bool RemovePedsFromSweep(const CVector* pos, const CVector* dir) {
                 continue;
             for (; n; n = n->next) {
                 CEntity* e = (CEntity*)n->item;
-                if (e->m_ScanCode == gCurrentScanCode_4139)
+                if (e->m_ScanCode == gScanCode)
                     continue;
-                e->m_ScanCode = gCurrentScanCode_4139;
-                if (!(e->m_flags >> 7 & 1) || gIgnoredEntity_4139 == e || ((CPed*)e)->IsPlayer())
+                e->m_ScanCode = gScanCode;
+                if (!(e->m_flags >> 7 & 1) || gIgnoredEntity == e || ((CPed*)e)->IsPlayer())
                     continue;
                 CVector c;
                 CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
@@ -1157,7 +1157,7 @@ void ColDataFreePlanes(CColData* d) {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 float g_914130 = 0.0004f; // 0x914130
-extern unsigned short gCurrentScanCode_4192;             // 0xc100c0
+extern unsigned short gScanCode;             // 0xc100c0
 bool TestSphereEntity_418950(void* a, void* b, CEntity* e); // 0x418950
 // sphere a against sphere b, if nearer than *minDistSq: col point on a towards b, normal from b, depth
 // 0x414b00
@@ -1396,7 +1396,7 @@ bool ProcessSphereTriangle_415290(const float* s, const char* verts, const CColT
     return true;
 }
 
-extern CSurfaceInfos gSurfaceInfos_4162;                                                                                                       // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;                                                                                                       // 0xc0c750
 unsigned gStoredTriGuard_9dd590; // 0x9dd590 init guard of the function static below
 extern CStoredCollPoly gStoredTri_9dd564;                                                                                                              // 0x9dd564
 #define gStoredTriSet_9dd588 (gStoredTri_9dd564.valid)                                                                               // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
@@ -1405,7 +1405,7 @@ bool ProcessLineBox_411bd0(const float* line, const CColBox* box, CColPoint* cp,
 bool ProcessLineTriangle_412b10(const float* line, const CCompressedVector* verts, const CColTriangle* tri, const char* plane, CColPoint* cp, float* minT, CStoredCollPoly* stored); // 0x412b10
 CVector* Multiply3x3_MV(CVector* out, const CMatrix* m, const CVector* v);                                                                   // 0x5b3260 rotation only
 CVector* MultiplyMatrixWithVector(CVector* out, const CMatrix* m, const CVector* v);                                                                   // 0x5b3320
-extern CSurfaceInfos gSurfaceInfos_415;                                                                                                        // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;                                                                                                        // 0xc0c750
 bool ProcessLineSphere(const float* line, const char* sphere, CColPoint* cp, float* minT);                                                     // 0x411500 (alias)
 // 0x415ae0
 bool TestLineSphere(const float* line, const float* sphere) {
@@ -1461,7 +1461,7 @@ float DistToLine(const CVector* a, const CVector* b, const CVector* p) {
     return (float)sqrt(r);
 }
 static bool SkipSurface_415(char seeThrough, char shootThrough, int s) {
-    return (seeThrough && gSurfaceInfos_415.IsSeeThrough(s)) || (shootThrough && gSurfaceInfos_415.IsShootThrough(s));
+    return (seeThrough && gSurfaceInfos.IsSeeThrough(s)) || (shootThrough && gSurfaceInfos.IsShootThrough(s));
 }
 // the line (world space) hits anything of the col model placed by m (optionally ignoring see-through /
 // shoot-through surfaces)
@@ -1555,19 +1555,19 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColM
     float t = *minT;
     for (int i = 0; i < (short)data->m_nNumSpheres; i++) {
         CColSphere* s = data->m_pSpheres + i;
-        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough(s->m_Surface.m_nMaterial))
+        if (!seeThrough || !gSurfaceInfos.IsSeeThrough(s->m_Surface.m_nMaterial))
             ProcessLineSphere(l, &s->m_center.x, cp, &t);
     }
     for (int i = 0; i < (short)data->m_nNumBoxes; i++) {
         CColBox* b = data->m_pBoxes + i;
-        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough(b->m_Surface.m_nMaterial))
+        if (!seeThrough || !gSurfaceInfos.IsSeeThrough(b->m_Surface.m_nMaterial))
             ProcessLineBox_411bd0(l, b, cp, &t);
     }
     ColDataGetTrianglePlanes_4149b0(data);
     gStoredTriSet_9dd588 = 0;
     for (int i = 0; i < (short)data->m_nNumTriangles; i++) {
         CColTriangle* tri = data->m_pTriangles + i;
-        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough(tri->m_nMaterial))
+        if (!seeThrough || !gSurfaceInfos.IsSeeThrough(tri->m_nMaterial))
             ProcessLineTriangle_412b10(l, (const CCompressedVector*)data->m_pVertices, tri, (char*)data->m_pTrianglePlanes + i * 10, cp, &t, &gStoredTri_9dd564);
     }
     if (!(t < *minT))
@@ -2387,9 +2387,9 @@ bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, vo
     bool skipFlagged = v && v->m_physicalFlagBit24;
     for (; n; n = n->next) {
         CEntity* e = ((CEntity*)(n->item));
-        if (e->m_ScanCode == gCurrentScanCode_4192)
+        if (e->m_ScanCode == gScanCode)
             continue;
-        e->m_ScanCode = gCurrentScanCode_4192;
+        e->m_ScanCode = gScanCode;
         if (skipFlagged && e->Func_5426b0())
             continue;
         if (gIgnoredEntity == e)
@@ -2416,9 +2416,9 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
     bool hit = false;
     for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[0].first; n; n = n->next) {
         CEntity* e = (CEntity*)n->item;
-        if (e->m_ScanCode == gCurrentScanCode_4192)
+        if (e->m_ScanCode == gScanCode)
             continue;
-        e->m_ScanCode = gCurrentScanCode_4192;
+        e->m_ScanCode = gScanCode;
         if (gIgnoredEntity == e)
             continue;
         if (gIgnoredEntity) {
@@ -2468,9 +2468,9 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
     bool hit = false;
     for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[2].first; n; n = n->next) {
         CEntity* e = ((CEntity*)(n->item));
-        if (e->m_ScanCode == gCurrentScanCode_4192)
+        if (e->m_ScanCode == gScanCode)
             continue;
-        e->m_ScanCode = gCurrentScanCode_4192;
+        e->m_ScanCode = gScanCode;
         if (IsObjectIgnored(e) || gIgnoredEntity == e)
             continue;
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
@@ -2483,10 +2483,10 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
     return hit;
 }
 
-extern int g_9dd108_4196; // 0x9dd108
-extern int g_9dd10c_4196; // 0x9dd10c
-extern int g_9dd110_4196; // 0x9dd110
-extern int g_9dd114_4196; // 0x9dd114
+extern int g_9dd108; // 0x9dd108
+extern int g_9dd10c; // 0x9dd10c
+extern int g_9dd110; // 0x9dd110
+extern int g_9dd114; // 0x9dd114
 extern int g_9dd150_4196;                                              // 0x9dd150
 extern char g_9dd15c_4196;                                             // 0x9dd15c
 char gTestBuildings_91411d = 1; // 0x91411d
@@ -2526,15 +2526,15 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     int y1 = (int)(float)floor(t);
     if (y1 >= 119)
         y1 = 119;
-    g_9dd10c_4196 = x1;
-    g_9dd108_4196 = y1;
-    g_9dd110_4196 = y0;
-    g_9dd114_4196 = x0;
-    if (gCurrentScanCode_4192 < 0xffff)
-        gCurrentScanCode_4192++;
+    g_9dd10c = x1;
+    g_9dd108 = y1;
+    g_9dd110 = y0;
+    g_9dd114 = x0;
+    if (gScanCode < 0xffff)
+        gScanCode++;
     else {
         ClearScanCodes();
-        gCurrentScanCode_4192 = 1;
+        gScanCode = 1;
     }
     char testObjects = g_91411c;
     g_9dd150_4196 = 0;
@@ -2918,10 +2918,10 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const CVector* pos, const CV
     d2.Normalise();
     for (; n; n = n->next) {
         CEntity* e = (CEntity*)n->item;
-        if (e->m_ScanCode == gCurrentScanCode_4139)
+        if (e->m_ScanCode == gScanCode)
             continue;
-        e->m_ScanCode = gCurrentScanCode_4139;
-        if (!(e->m_flags >> 7 & 1) || gIgnoredEntity_4139 == e || ((CPed*)e)->IsPlayer())
+        e->m_ScanCode = gScanCode;
+        if (!(e->m_flags >> 7 & 1) || gIgnoredEntity == e || ((CPed*)e)->IsPlayer())
             continue;
         CVector c;
         CVector* bc = ((CPed*)e)->GetBoundCentre(&c);

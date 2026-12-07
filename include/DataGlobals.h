@@ -80,10 +80,10 @@ extern unsigned short gModel_93fe78; // 0x93fe78
 extern unsigned short gModel_93fe7c; // 0x93fe7c
 extern unsigned short g_93fe80; // 0x93fe80
 extern unsigned short g_93fe84; // 0x93fe84
-extern unsigned short gMI_93fe88_580; // 0x93fe88
-extern unsigned short gMI_93fe8c_580; // 0x93fe8c
+extern unsigned short gModelId_93fe88; // 0x93fe88
+extern unsigned short gModelId_93fe8c; // 0x93fe8c
 extern unsigned short g_93fe90; // 0x93fe90
-extern unsigned short gMI_93fe94; // 0x93fe94
+extern unsigned short gModelId_93fe94; // 0x93fe94
 extern unsigned short g_93fe98; // 0x93fe98
 extern unsigned short g_93fe9c; // 0x93fe9c
 extern unsigned short gModelId_93fea0; // 0x93fea0
@@ -133,10 +133,10 @@ extern unsigned short gModel_93ff58; // 0x93ff58
 extern unsigned short gModel_93ff5c; // 0x93ff5c
 extern unsigned short gModel_93ff60; // 0x93ff60
 extern unsigned short gModel_93ff64; // 0x93ff64
-extern unsigned short gMI_93ff68_545; // 0x93ff68
-extern unsigned short d6c_93ff70; // 0x93ff70
-extern unsigned short d6c_93ff74; // 0x93ff74
-extern unsigned short d6c_93ff78; // 0x93ff78
+extern unsigned short g_93ff68; // 0x93ff68
+extern unsigned short gModelId_93ff70; // 0x93ff70
+extern unsigned short gModelId_93ff74; // 0x93ff74
+extern unsigned short gModelId_93ff78; // 0x93ff78
 extern unsigned short gModelC; // 0x93ff7c
 extern unsigned short gModelId_93ff80; // 0x93ff80
 extern unsigned short g_93ff84; // 0x93ff84
@@ -144,9 +144,9 @@ extern unsigned short g_93ff88; // 0x93ff88
 extern unsigned short gModel_93ff8c; // 0x93ff8c
 extern unsigned short gModel_93ff90; // 0x93ff90
 extern unsigned short gModel_93ff94; // 0x93ff94
-extern unsigned short gMI_93ff98_580; // 0x93ff98
+extern unsigned short gModelId_93ff98; // 0x93ff98
 extern unsigned short gModel_93ff9c; // 0x93ff9c
-extern unsigned short gMI_93ffa0_545; // 0x93ffa0
+extern unsigned short g_93ffa0; // 0x93ffa0
 extern unsigned short g_93ffa4; // 0x93ffa4
 extern unsigned short gModel_93ffac; // 0x93ffac
 extern unsigned short gModelId_93ffb0; // 0x93ffb0
@@ -157,7 +157,7 @@ extern unsigned short gModelId_93ffd4; // 0x93ffd4
 extern unsigned short gModel_93ffdc; // 0x93ffdc
 extern unsigned short g_93ffe0; // 0x93ffe0
 extern unsigned short gModelId_93ffe4; // 0x93ffe4
-extern unsigned short gMI_93ffe8_545; // 0x93ffe8
+extern unsigned short g_93ffe8; // 0x93ffe8
 extern unsigned short gModel_93ffec; // 0x93ffec
 extern unsigned short gModel_93fff0; // 0x93fff0
 extern unsigned short gModel_93fff4; // 0x93fff4
@@ -172,16 +172,16 @@ extern unsigned char g_9435be; // 0x9435be
 extern int gPlugin_943ff8; // 0x943ff8
 extern int gPlugin_943ffc; // 0x943ffc
 extern int gMemoryUsed; // 0x95c898
-extern char g_95def4_422; // 0x95def4
+extern char g_95def4; // 0x95def4
 extern int g_9dd09c_40a; // 0x9dd09c
 extern char g_9e0554; // 0x9e0554
 extern int gLastCopCar_9e0bf8; // 0x9e0bf8
 extern char gPedHatePlayer; // 0x9e0c67
 extern unsigned char gCheat; // 0x9e0c74
-extern unsigned char g_9e0c7f_407; // 0x9e0c7f
-extern unsigned char g_9e0c80_407; // 0x9e0c80
+extern unsigned char g_9e0c7f; // 0x9e0c7f
+extern unsigned char g_9e0c80; // 0x9e0c80
 extern unsigned char g_9e0c81; // 0x9e0c81
-extern unsigned char g_9e0c82_407; // 0x9e0c82
+extern unsigned char g_9e0c82; // 0x9e0c82
 extern unsigned char g_9e0c84; // 0x9e0c84
 extern unsigned char g_9e0c85; // 0x9e0c85
 extern unsigned char g_9e0c86; // 0x9e0c86
@@ -189,8 +189,8 @@ extern unsigned char g_9e0c87; // 0x9e0c87
 extern unsigned char g_9e0c9e; // 0x9e0c9e
 extern unsigned char g_9e0ca3; // 0x9e0ca3
 extern char gNoJoinA_9e0ca4; // 0x9e0ca4
-extern unsigned char gNoJoinB_9e0ca5; // 0x9e0ca5
-extern unsigned char gNoJoinC_9e0ca6; // 0x9e0ca6
+extern unsigned char gNoJoinB; // 0x9e0ca5
+extern unsigned char gNoJoinC; // 0x9e0ca6
 extern int g_9e22a0; // 0x9e22a0
 extern unsigned int g_9e22b4; // 0x9e22b4
 extern unsigned char g_9e2307; // 0x9e2307
@@ -199,7 +199,7 @@ extern unsigned int g_9e2368; // 0x9e2368
 extern unsigned int g_9e236c; // 0x9e236c
 extern unsigned char g_9e2630; // 0x9e2630
 extern char g_9e2632; // 0x9e2632
-extern char g_9e2633_46d3; // 0x9e2633
+extern char g_9e2633; // 0x9e2633
 extern int g_9e2634; // 0x9e2634
 extern int g_9e3a70_44a; // 0x9e3a70
 extern unsigned int gNumGarages_9e3ab4; // 0x9e3ab4
@@ -215,7 +215,7 @@ extern CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8
 extern unsigned char gD44a_9ef5ec; // 0x9ef5ec
 extern unsigned short ms_CollectedPickUpIndex; // 0x9f003c
 extern unsigned short ms_NumMessages; // 0x9f0090
-extern unsigned short g_abac10_464; // 0xabac10
+extern unsigned short gNumListB_abac10; // 0xabac10
 extern unsigned short g_abb8e8; // 0xabb8e8
 extern short g_abb8f4; // 0xabb8f4
 extern short gNumScriptThings3_abb9f8_4990; // 0xabb9f8
@@ -251,9 +251,9 @@ extern float g_94bbd8; // 0x94bbd8
 extern float g_c09de8[]; // 0xc09de8 float table of 0x328-byte records: fields at +0x0, +0x4 and +0x14 (0xc09dfc, was g_c09dfc)
 extern unsigned short gSunCore_c0f6d0[3]; // 0xc0f6d0 (rgb; read as words by the sun corona code, unit_7296c0)
 extern float gSunDirs[16][3]; // 0xc0fc58 sun direction per time-cycle index (TimeCycle.cpp's table; was g_c0fc58/5c/60)
-extern float g_c0fd50; // 0xc0fd50
-extern unsigned char g_c100bc; // 0xc100bc
-extern unsigned short g_c100c0; // 0xc100c0
+extern float gTimeStep; // 0xc0fd50
+extern unsigned char gPlayerIndex; // 0xc100bc
+extern unsigned short gScanCode; // 0xc100c0
 extern int g_c10210[]; // 0xc10210 (0x190 bytes per player)
 extern float g_c10218[]; // 0xc10218 (a float per slot, indexed like g_c10210)
 class CPtrListDouble;
@@ -265,6 +265,6 @@ class CEntity;
 extern CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their own col model copy)
 extern unsigned int g_cb92e9; // 0xcb92e9
 extern unsigned int g_cb92ec; // 0xcb92ec
-extern float g_d0d030; // 0xd0d030
+extern float gSunGlare; // 0xd0d030
 extern float g_d0d09c; // 0xd0d09c
 extern float g_d0d0a0; // 0xd0d0a0

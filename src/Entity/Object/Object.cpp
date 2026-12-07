@@ -41,7 +41,7 @@ unsigned short g_93febc = 65535; // 0x93febc
 unsigned short gModelId_93ff3c = 65535; // 0x93ff3c
 unsigned short g_93ff40 = 65535; // 0x93ff40
 unsigned short gModelId_93ff80 = 65535; // 0x93ff80
-extern CAudioEngine gAudio; // 0x93c998
+extern CAudioEngine AudioEngine; // 0x93c998
 
 // 0x5b5ff0
 void CObject::CreateRwObject() { CPhysical::CreateRwObject(); }
@@ -152,18 +152,18 @@ void CObject::SetRemapTexture(RwTexture* texture, int txd) {
 
 // the object's record (0xc09ae0, 0x328 each, keyed by the object at +0x300; see 0x56c110)
 int FindRecord(int key); // 0x56c110
-extern CChain gChains_5b9[8]; // 0xc09ae0
+extern CChain gChains[8]; // 0xc09ae0
 // 0x5b6260
-float CObject::GetRopeHeight() { return gChains_5b9[FindRecord((intptr_t)this)].field_31c; }
+float CObject::GetRopeHeight() { return gChains[FindRecord((intptr_t)this)].field_31c; }
 
 // 0x5b6280
-void CObject::SetChainLength(float f) { gChains_5b9[FindRecord((intptr_t)this)].field_31c = f; }
+void CObject::SetChainLength(float f) { gChains[FindRecord((intptr_t)this)].field_31c = f; }
 
 // 0x5b62a0
-CEntity* CObject::GetChainHeldEntity() { return gChains_5b9[FindRecord((intptr_t)this)].held; }
+CEntity* CObject::GetChainHeldEntity() { return gChains[FindRecord((intptr_t)this)].held; }
 
 // 0x5b62c0
-void CObject::ReleaseChainHeldEntity() { gChains_5b9[FindRecord((intptr_t)this)].Func_56c140(); }
+void CObject::ReleaseChainHeldEntity() { gChains[FindRecord((intptr_t)this)].Func_56c140(); }
 
 // 0x5b6470
 void CObject::LockDoor() {
@@ -926,7 +926,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     if (broke == 1) {
         if (TryToExplode())
             exploded = true;
-        gAudio.ReportObjectDestruction(this);
+        AudioEngine.ReportObjectDestruction(this);
         if (exploded)
             return;
     }
@@ -972,7 +972,7 @@ void WorldRemove(CEntity* e);                            // 0x57c480
 void WorldAdd(CEntity* e);                               // 0x57c410
 void AddParticle_5b8(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e, int f, int g,
                      float h, int life, float i);                                                             // 0x746680
-extern void* g_cdb2f8;                                                                                        // 0xcdb2f8 a texture
+extern void* gpShadowHeliTex;                                                                                        // 0xcdb2f8 a texture
 void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940 (pos by value)
 // an explosion (type 9) half a metre above the object (from the player); then damage effects 200 / 202 take
 // 10000 damage, others not static get a random push up; object data +0x20 == 2: its effect (+0x30) at +0x24
@@ -1047,13 +1047,13 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                     DeleteRwObject();
                     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                     CVector pos = *p;
-                    AddParticle_5b8(1, g_cdb2f8, &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+                    AddParticle_5b8(1, gpShadowHeliTex, &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
                 }
                 break;
             case 200:
             case 202: {
                 if (!(m_objectFlags & 0x400))
-                    gAudio.ReportObjectDestruction(this);
+                    AudioEngine.ReportObjectDestruction(this);
                 CObjectInfo* d = m_objectData;
                 CVector v;
                 v.x = d->breakVelocity[0];
@@ -1180,8 +1180,8 @@ float ColTop_56d(CEntity* e); // 0x56c910 e's col model box top (max z)
 // 0x5b8c10
 void CObject::GrabObjectToCarryWithRope(CEntity* e) {
     int i = FindRecord((intptr_t)this);
-    gChains_5b9[i].Func_56c140();
-    CEntity** held = &gChains_5b9[i].held;
+    gChains[i].Func_56c140();
+    CEntity** held = &gChains[i].held;
     *held = e;
     e->RegisterReference((CEntity**)held);
     float top = ColTop_56d(e);
@@ -1192,8 +1192,8 @@ void CObject::GrabObjectToCarryWithRope(CEntity* e) {
     CVector t;
     CMatrix* hm = (*held)->m_matrix;
     CVector* r = MultiplyMatrixWithVector(&t, hm, &v);
-    SetPosnInline((CEntity*)gChains_5b9[i].object, r->x, r->y, r->z);
-    ((CEntity*)gChains_5b9[i].object)->m_flags &= ~1;
+    SetPosnInline((CEntity*)gChains[i].object, r->x, r->y, r->z);
+    ((CEntity*)gChains[i].object)->m_flags &= ~1;
 }
 
 // false for type-2 objects; true for model g_93fe1c, else for an upright (at.z > 0.9) object whose col
@@ -1464,7 +1464,7 @@ void CObject::ProcessControl() {
         if ((d > 0.0f && m_turnSpeed[2] < g_9435e0) || (d < 0.0f && -g_9435e0 < m_turnSpeed[2]))
             m_turnSpeed[2] = g_9435dc * d * gTimeStep + m_turnSpeed[2];
         if (d != 0.0f && (m_objectFlags & 0x4000))
-            gAudio.ReportDoorMovement(this);
+            AudioEngine.ReportDoorMovement(this);
         f = m_flags;
         if (!((f >> 4) & 1) && !(f & 4) && !(f & 0x40000) && fabsf(d) < 0.01f &&
             ((m_objectFlags & 0x4000) || fabsf(m_turnSpeed[2]) < 0.01f)) {
@@ -1495,9 +1495,9 @@ void CObject::ProcessSpecialObject() {
         v.y = 0.0f;
         v.z = 0.0f;
         if (idx >= 0) {
-            double a = gChains_5b9[idx].field_31c * 32.0;
-            zoff = (float)(gChains_5b9[idx].field_308 * gChains_5b9[idx].field_31c -
-                           gChains_5b9[idx].segLength * (int)a + 0.0);
+            double a = gChains[idx].field_31c * 32.0;
+            zoff = (float)(gChains[idx].field_308 * gChains[idx].field_31c -
+                           gChains[idx].segLength * (int)a + 0.0);
             count = (unsigned)a;
         }
         int type;

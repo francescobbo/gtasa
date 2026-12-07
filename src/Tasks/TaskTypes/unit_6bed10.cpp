@@ -391,7 +391,7 @@ static inline float* PosOf_6bed10(CEntity* o) {
     CMatrixLink* m = o->m_matrix;
     return m ? &m->pos.x : &o->m_placement.x;
 }
-extern float gLayoutDraft_bfc598;             // 0xbfc598
+extern float g_bfc598;             // 0xbfc598
 int gLayoutDraft_949384 = 5000; // 0x949384
 int gLayoutDraft_949388 = 8000; // 0x949388
 void RequestModel_408b00(int id, int flags);  // 0x408b00
@@ -480,7 +480,7 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
                 float fVar11 = ((CVector2D*)padXY)->Magnitude();
                 float fVar3 = 0.0078125;
                 float fVar1 = __CIatan2();
-                float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - gLayoutDraft_bfc598;
+                float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - g_bfc598;
                 if (angle <= fVar1 + 3.1415927410125732) {
                     if (angle < fVar1 - 3.1415927410125732)
                         angle += 6.2831854820251465;
@@ -1019,7 +1019,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
 // priority 1 / 2: the anim faded out and released, the entity dropped (0x6c16e0); else only the fade
 // Draft callees for 0x6c1a40 / 0x6c1c20 / 0x6c1fe0 (thiscall ones take the object as a first argument).
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
-void* Alloc_639c00(unsigned size);                                                                                                                                           // 0x639c00 (operator new)
+void* TaskNew(unsigned size);                                                                                                                                           // 0x639c00 (operator new)
 
 // 0x6c1a40
 void CTaskSimpleHoldEntity::Func_6c1a40(CPed* ped) {
@@ -1428,7 +1428,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     CVector tmp;
     CVector* out = MultiplyMatrixWithVector(&tmp, e->m_matrix, (CVector*)pf1c);
     float dir[3] = {out->x, out->y, out->z};
-    void* obj = Alloc_639c00(0x28);
+    void* obj = TaskNew(0x28);
     if (obj == 0) return 0;
     return ::new (obj) CTaskComplexGoToPointAndStandStill(4, (CVector*)dir, 0.2f, 0.0f, 0, 1);
 }

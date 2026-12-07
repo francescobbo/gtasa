@@ -92,7 +92,7 @@ unsigned gLockTime_d162d0; // 0xd162d0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                        unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
-void DrawTriangle_776(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
+void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
 float Min(float a, float b);                                                                             // 0x404350 (the smaller)
 int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000 (two players)
@@ -233,14 +233,14 @@ void RenderWeaponEffects() {
                 float hs = (float)(s2 * L * 0.5);
                 float by = y + L * s2;
                 float hc2 = (float)(c2 * L * 0.5);
-                DrawTriangle_776(x, y, hs + bx, by - hc2, bx - hs, hc2 + by, 2.5f, 0, 0, 0, 0xff, 1.0f, 0xff);
+                DrawTriangle(x, y, hs + bx, by - hc2, bx - hs, hc2 + by, 2.5f, 0, 0, 0, 0xff, 1.0f, 0xff);
                 x = (float)(x + c2 * 0.1 * L);
                 y = (float)(y + s2 * L * 0.10000000149011612);
                 float fs = (float)(s2 * L * 0.5);
                 float fc = L * c2;
                 float gc = (float)(c2 * L * 0.5);
                 float gs = L * s2;
-                DrawTriangle_776(x, y, (float)(x + (fc + fs) * 0.8), (float)(y + (gs - gc) * 0.8),
+                DrawTriangle(x, y, (float)(x + (fc + fs) * 0.8), (float)(y + (gs - gc) * 0.8),
                                  (float)(x + (fc - fs) * 0.8), (float)(y + (gc + gs) * 0.8), 2.5f, t->m_Color.r, t->m_Color.g, t->m_Color.b,
                                  0xff, 1.0f, 0xff);
             }
@@ -277,7 +277,7 @@ void RenderWeaponEffects() {
                 y1 += sc.y;
                 x2 += sc.x;
                 y2 += sc.y;
-                DrawTriangle_776(x0, y0, x1, y1, x2, y2, sc.z, 0, 0, 0, 0xff, 1.0f, t->m_Color.a);
+                DrawTriangle(x0, y0, x1, y1, x2, y2, sc.z, 0, 0, 0, 0xff, 1.0f, t->m_Color.a);
                 float cx = (float)((x0 + x1 + x2) / 3.0), cy = (float)((y0 + y1 + y2) / 3.0);
                 x0 = (float)(cx + (x0 - cx) * 0.75);
                 y0 = (float)((y0 - cy) * 0.75 + cy);
@@ -288,7 +288,7 @@ void RenderWeaponEffects() {
                 RwRenderStateSet(10, 5);
                 RwRenderStateSet(0xb, 6);
                 RwRenderStateSet(0x14, 1);
-                DrawTriangle_776(x0, y0, x1, y1, x2, y2, sc.z, t->m_Color.r, t->m_Color.g, t->m_Color.b, 0xff, 1.0f, t->m_Color.a);
+                DrawTriangle(x0, y0, x1, y1, x2, y2, sc.z, t->m_Color.r, t->m_Color.g, t->m_Color.b, 0xff, 1.0f, t->m_Color.a);
             }
             if (t->m_TimeWhenToDeactivate && t->m_TimeWhenToDeactivate != 0xffffffff) {
                 t->m_Rotation = (float)(t->m_Rotation + 0.75);

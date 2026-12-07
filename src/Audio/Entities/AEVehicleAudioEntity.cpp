@@ -3578,7 +3578,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(bool on, tVehicleAudioParams* para
             CancelVehicleEngineSound(i);
         return;
     }
-    static_cast<CMatrix&>(cam) = gAudioCameraMatrix;
+    static_cast<CMatrix&>(cam) = gCamMatrix_bfcdbc;
     {
         CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
         CVector* vp = GetAircraftAudioPosition(m_Entity);
@@ -3848,7 +3848,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(tVehicleAudioParams* params) {
     x = c >= 0.0 ? (1.0f < x ? 1.0f : x) : 0.0f;
     float rev = GetPiecewiseLinear(x, 3, gPropellerRevCurve);
     GetAccelAndBrake(params);
-    static_cast<CMatrix&>(cam) = gAudioCameraMatrix;
+    static_cast<CMatrix&>(cam) = gCamMatrix_bfcdbc;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
     CVector* vp = GetAircraftAudioPosition(m_Entity);
     float dx = vp->x - cp->x, dy = vp->y - cp->y, dz = vp->z - cp->z;
@@ -4025,7 +4025,7 @@ void CAEVehicleAudioEntity::ProcessAIProp(tVehicleAudioParams* params) {
     c = 1.0f < f ? 1.0f : f;
     f = 0.0f <= c ? (1.0f < f ? 1.0f : f) : 0.0f;
     float rev = GetPiecewiseLinear(f, 3, gPropellerRevCurve);
-    static_cast<CMatrix&>(cam) = gAudioCameraMatrix;
+    static_cast<CMatrix&>(cam) = gCamMatrix_bfcdbc;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
     CVector* vp = GetAircraftAudioPosition(m_Entity);
     float dx = vp->x - cp->x, dy = vp->y - cp->y, dz = vp->z - cp->z;
@@ -4150,7 +4150,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
     float rev = GetPiecewiseLinear(r, 5, gHelicopterRevCurve);
     float pitch = GetPiecewiseLinear(r, 5, gHelicopterPitchCurve);
     GetAccelAndBrake(params);
-    static_cast<CMatrix&>(cam) = gAudioCameraMatrix;
+    static_cast<CMatrix&>(cam) = gCamMatrix_bfcdbc;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
     CVector* vp = GetAircraftAudioPosition(m_Entity);
     float dx = vp->x - cp->x, dy = vp->y - cp->y, dz = vp->z - cp->z;
@@ -4208,7 +4208,7 @@ void CAEVehicleAudioEntity::ProcessAIHeli(tVehicleAudioParams* params) {
     r = c >= 0.0 ? (1.0f < r ? 1.0f : r) : 0.0f;
     float rev = GetPiecewiseLinear(r, 5, gHelicopterRevCurve);
     float pitch = GetPiecewiseLinear(r, 5, gHelicopterPitchCurve);
-    static_cast<CMatrix&>(cam) = gAudioCameraMatrix;
+    static_cast<CMatrix&>(cam) = gCamMatrix_bfcdbc;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
     CVector* vp = GetAircraftAudioPosition(m_Entity);
     float dx = vp->x - cp->x, dy = vp->y - cp->y, dz = vp->z - cp->z;
@@ -4266,7 +4266,7 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(tVehicleAudioParams* params) {
     r = c >= 0.0 ? (1.0f < r ? 1.0f : r) : 0.0f;
     float rev = GetPiecewiseLinear(r, 5, gHelicopterRevCurve);
     float pitch = GetPiecewiseLinear(r, 5, gHelicopterPitchCurve);
-    static_cast<CMatrix&>(cam) = gAudioCameraMatrix;
+    static_cast<CMatrix&>(cam) = gCamMatrix_bfcdbc;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
     CVector* vp = GetAircraftAudioPosition(m_Entity);
     float dx = vp->x - cp->x, dy = vp->y - cp->y, dz = vp->z - cp->z;
@@ -4324,7 +4324,7 @@ void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(tVehicleAudioParams* params) {
         return;
     float t = (float)(((CBoat*)params->Vehicle)->m_EngineSpeed / 0.2199999988079071);
     GetAccelAndBrake(params);
-    static_cast<CMatrix&>(cam) = gAudioCameraMatrix;
+    static_cast<CMatrix&>(cam) = gCamMatrix_bfcdbc;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
     CVector* vp = GetAircraftAudioPosition(m_Entity);
     float dx = vp->x - cp->x, dy = vp->y - cp->y, dz = vp->z - cp->z;

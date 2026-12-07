@@ -48,7 +48,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 float LimitAngle(float a);                                                        // 0x54ca40 limit the angle
 bool Func_444bb0(CPed* ped, CVector dir, float f);                                // 0x444bb0
 bool Func_6c0940(CPed* ped);                                                      // 0x6c0940
-extern float g_bfc598;                                                            // 0xbfc598 camera orientation
+float g_bfc598; // 0xbfc598 camera orientation
 extern float gTimeStep;                                                           // 0xc0fd50 time step
 extern unsigned char gActiveCam;                                                  // 0xbfc4a1 the active camera
 int g_949288 = -1; // 0x949288 the last idle anim
@@ -134,7 +134,7 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 
 char g_bfc468; // 0xbfc468
 char g_949286 = 1; // 0x949286
 extern unsigned char gActiveCam;                                     // 0xbfc4a1 the active camera
-extern float g_94d9b8;                                               // 0x94d9b8
+float g_94d9b8 = -0.34906587f; // 0x94d9b8
 static inline CVector* PosOf_6b26(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // the player's weapon on foot: aiming, melee and fire tasks, the aim camera, looking at the target

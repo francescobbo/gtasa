@@ -166,7 +166,7 @@ void Func_43d3e0(int a);                           // 0x43d3e0
 bool IsConversationAtNode(const char* name, CPed* ped); // 0x43d630
 void Func_4a1850_lb8(const char* name); // 0x4a1850
 void Func_4a1b80(char* name);           // 0x4a1b80
-extern int g_b12038_lb8;                // 0xb12038
+extern int g_b12038;                // 0xb12038
 extern int g_b11b60[];                  // 0xb11b60
 int Func_4a0cd0(int key);               // 0x4a0cd0
 void Func_45f2b0(CVehiclePoolSlot* vehicle);               // 0x45f2b0
@@ -190,7 +190,7 @@ extern const char g_8a37fc_b2[]; // 0x8a37fc
 void* GetAnimation(const char* name, void* block);                        // 0x4de4f0
 bool Func_4e0670(RwObject* clump);                                                // 0x4e0670
 void InitClumpAnimData(RwObject* clump);                                          // 0x4e0da0
-extern unsigned short gNumScriptRects_b2;                                     // 0xabc4cc
+extern unsigned short gScriptRectIndex;                                     // 0xabc4cc
 // 0x472860
 char CRunningScript::ProcessCommands1800To1899(int command) {
     static const unsigned kCases_472860[100] = {
@@ -427,7 +427,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(10);
             float a = gScriptParams[1].fParam;
             float b = gScriptParams[2].fParam;
-            unsigned short n = gNumScriptRects_b2;
+            unsigned short n = gScriptRectIndex;
             tScriptRectangle* e = &IntroRectangles[n];
             float ca = (float)(gScriptParams[3].fParam * 0.5);
             float da = (float)(0.5 * gScriptParams[4].fParam);
@@ -446,14 +446,14 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             e->m_nAngle = (float)(gScriptParams[5].fParam * 3.1415927410125732 / 180.0);
             CRGBA c((unsigned char)gScriptParams[6].iParam, (unsigned char)gScriptParams[7].iParam,
                     (unsigned char)gScriptParams[8].iParam, (unsigned char)gScriptParams[9].iParam);
-            unsigned short k = gNumScriptRects_b2;
+            unsigned short k = gScriptRectIndex;
             tScriptRectangle* e2 = &IntroRectangles[k];
             e2->m_nTransparentColor[0] = c.r;
             e2->m_nTransparentColor[1] = c.g;
             e2->m_nTransparentColor[2] = c.b;
             e2->m_nTransparentColor[3] = c.a;
             e2->gxt1[0] = 0;
-            gNumScriptRects_b2 = k + 1;
+            gScriptRectIndex = k + 1;
             return 0;
         }
         case 0x74c: { // task use effect (ped or -1, effect index)
@@ -887,7 +887,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         }
         case 0x75f: // -> 0xb12038
-            gScriptParams[0].iParam = g_b12038_lb8;
+            gScriptParams[0].iParam = g_b12038;
             StoreParameters(1);
             return 0;
         case 0x760: // 0xb11b60[param]

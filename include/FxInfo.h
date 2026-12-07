@@ -74,7 +74,7 @@ struct FxRenderInfo {
 };
 typedef char FxRenderInfo_size_check[sizeof(FxRenderInfo) == 0xa4 || sizeof(void*) != 4 ? 1 : -1];
 
-// FxInfo_c (vtable 0x8a4180) and g_b126fc (0xb126fc): FxInfoBase.h
+// FxInfo_c (vtable 0x8a4180) and gFxMemoryPool (0xb126fc): FxInfoBase.h
 
 // the info list of an emitter blueprint (+0x2c in FxPrimBP_c)
 struct CFxInfoList {

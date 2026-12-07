@@ -1899,7 +1899,7 @@ bool CTaskSimpleHitHead::ProcessPed(CPed* p) {
     return m_bIsFinished;
 }
 
-bool FindSphereDetour_67f(CEntity* entity, CColSphere* sphere, CVector* from,
+bool FindSphereDetour(CEntity* entity, CColSphere* sphere, CVector* from,
                           CVector* target, CVector* clipped, CVector* out); // 0x60d670
 
 // 0x67f3c0
@@ -1907,7 +1907,7 @@ void CTaskComplexWalkRoundFire::FindDetourPoint(CPed* ped, CVector* out) {
     CColSphere sphere;
     sphere.Set_41aa80(fireRadius, fireCenter, 0, 0, 0xff);
     CVector clipped;
-    FindSphereDetour_67f(ped, &sphere, &start, &destination, &clipped, out);
+    FindSphereDetour(ped, &sphere, &start, &destination, &clipped, out);
 }
 
 // 0x67f6f0

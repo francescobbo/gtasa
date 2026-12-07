@@ -12,7 +12,7 @@
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
 int GetAnimHierarchyFromSkinClump(int);  // 0x761890
 class CFxManager;
-extern CFxMemoryPool g_b126fc;           // 0xb126fc (the effects pool, gFxManager.m_pool)
+extern CFxMemoryPool gFxMemoryPool;           // 0xb126fc (the effects pool, gFxManager.m_pool)
 
 // 0x4b1560
 void FxPrim_c::Func_4b1560(char a0) { m_enabled = a0; }
@@ -26,7 +26,7 @@ CFxSphere* CFxSphere::Func_4b1580() {
 // 0x4b1590
 void* Func_4b1590(int a0, int a1) {
     if (!a1) {
-        return g_b126fc.GetMem(a0, 4);
+        return gFxMemoryPool.GetMem(a0, 4);
     }
     return RwMalloc(a0, 0);
 }
@@ -73,7 +73,7 @@ int CFxFrustum::IsCollision(CFxSphere* s) {
 CFxSystemBP::CFxSystemBP() { m_sphere = 0; }
 
 // 0x4b1720
-int Func_4b1720(int a0) { return (intptr_t)g_b126fc.GetMem(a0, 4); }
+int Func_4b1720(int a0) { return (intptr_t)gFxMemoryPool.GetMem(a0, 4); }
 
 // 0x4b1750
 int CFxSystemBP::Update(float dt) {

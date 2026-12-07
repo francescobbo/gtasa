@@ -34,7 +34,7 @@ class CTrain;
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 extern char g_bffc14;         // 0xbffc14 (read by 0x443e60's area test)
-extern int g_bd6f38;                                     // 0xbd6f38 (2 running)
+extern int gCutsceneState;                                     // 0xbd6f38 (2 running)
 extern char gFlag_9141ac;                                // 0x9141ac
 extern tUsedObject gUsedObjects[];                       // 0xabc4e0
 void RequestVehicleUpgrade(int id, int flags);           // 0x409010
@@ -51,10 +51,10 @@ void Func_706120(CVehicle* train, float v);                                     
 void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** last, int node, int track, bool b); // 0x7078c0
 // commands 1700-1799; written lazily: a command not written yet stops at its original case label
 // --- commands 1701-1731, part 1 (task / script-thing commands) ---
-extern int g_945740_lb8;         // 0x945740
+extern int g_945740;         // 0x945740
 extern int g_8b89c8_lb8;         // 0x8b89c8
-extern int gOpenSequence_lb8;                                                                       // 0x946bb8
-extern CFireMgr gFireMgr_lb8;                                                                       // 0xbff250
+extern int gOpenSequence;                                                                       // 0x946bb8
+extern CFireMgr gFireManager;                                                                       // 0xbff250
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                         // 0x488ad0
 void Func_61cba0(int index, char* out);                                                             // 0x61cba0
 int Func_6243d0(const char* name, unsigned char type, bool group);                                  // 0x6243d0
@@ -358,7 +358,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(1);
             unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 5);
             if (i <= 0x3b) {
-                CVector* v = gFireMgr_lb8.GetFirePosition((short)i);
+                CVector* v = gFireManager.GetFirePosition((short)i);
                 CVector p = *v;
                 gScriptParams[0].fParam = p.x;
                 gScriptParams[1].fParam = p.y;
@@ -528,8 +528,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             // unchecked, as in the original
             t->calc.radius = radius;
             t->calc.angle = angle;
-            t->moveState = g_945740_lb8;
-            g_945740_lb8 = 6;
+            t->moveState = g_945740;
+            g_945740 = 6;
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -548,7 +548,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_COORD", p, 0, time, -1, &pos, 0, 0.25f, 500, 6, 1);
             } else {
                 CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(0, time, -1, pos, 1, 0.25f, 1000, 3);
-                gSequences[gOpenSequence_lb8].AddTask(t);
+                gSequences[gOpenSequence].AddTask(t);
             }
             return 0;
         }
@@ -717,7 +717,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6c3: { // fire near a position (x, y, z, radius) -> fire
             CollectParameters(4);
             CVector pos = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
-            gScriptParams[0].iParam = (intptr_t)gFireMgr_lb8.GetNumFiresInRange(&pos, gScriptParams[3].fParam);
+            gScriptParams[0].iParam = (intptr_t)gFireManager.GetNumFiresInRange(&pos, gScriptParams[3].fParam);
             StoreParameters(1);
             return 0;
         }
@@ -805,7 +805,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             skipTarget = 0;
             return 0;
         case 0x6b9: // has cutscene finished... (cutscene state 0xbd6f38 == 2)
-            UpdateCompareFlag(g_bd6f38 == 2);
+            UpdateCompareFlag(gCutsceneState == 2);
             return 0;
         case 0x6d9: // (0x706ce0)
             Func_706ce0();

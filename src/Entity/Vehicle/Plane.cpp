@@ -43,7 +43,7 @@ void* GetFirstObject(void* frame);       // 0x761730
 
 // Constant and global placeholders (names by address; float unless noted).
 short g_94b3f0 = 5000; // 0x94b3f0
-extern float g_c0fd50;  // 0xc0fd50
+extern float gTimeStep;  // 0xc0fd50
 extern float g_94b3ec;  // 0x94b3ec
 
 // 0x6fdb00
@@ -205,16 +205,16 @@ void CPlane::ProcessControl() {
         b->m_WheelStates[3] = 0;
     }
     if ((intptr_t)b->m_pSmokeParticle != 0) {
-        long long local_10 = (long long)((g_c0fd50 / 50.0) * 1000.0);
+        long long local_10 = (long long)((gTimeStep / 50.0) * 1000.0);
         b->field_9fc = b->field_9fc - (int)local_10;
         RwMatrix_fx local_78; // the composite matrix; its position row (+0x30) is the particle position
         ((CFxSystem*)(intptr_t)b->m_pSmokeParticle)->GetCompositeMatrix(&local_78);
-        float local_14 = -b->m_moveSpeed[0];
-        float local_18 = 5.0;
+        float local_93f584 = -b->m_moveSpeed[0];
+        float local_93f578 = 5.0;
         float vel[3];
-        vel[0] = local_14 * local_18;
-        vel[1] = -b->m_moveSpeed[1] * local_18;
-        vel[2] = local_18 * -b->m_moveSpeed[2];
+        vel[0] = local_93f584 * local_93f578;
+        vel[1] = -b->m_moveSpeed[1] * local_93f578;
+        vel[2] = local_93f578 * -b->m_moveSpeed[2];
         CFxPrtMult mult(0, 0, 0, 0.2f, 1.0f, 1.0f, 0.1f);
         gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, -1.0f, 1.2f, 0.6f, false);
         gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, 0.05f,&mult, -1.0f, 1.2f, 0.6f, false);
@@ -240,12 +240,12 @@ void CPlane::PreRender() {
         DoBurstAndSoftGroundRatios();
         for (int iVar8 = 0; iVar8 < 4; iVar8++) {
             float fVar9 = 1.0f - m_aSuspensionSpringLength[iVar8] / m_aSuspensionLineLength[iVar8];
-            float local_18 = (m_fWheelsSuspensionCompression[iVar8] - fVar9) / (1.0f - fVar9);
+            float local_93f578 = (m_fWheelsSuspensionCompression[iVar8] - fVar9) / (1.0f - fVar9);
             CVector v5c;
             local_40->GetWheelPosn(iVar8, &v5c, true);
             float local_1c = b->m_pHandling->m_fSuspensionUpperLimit + v5c.z; // handling +0xb8 (tHandlingData)
-            if (0.0f < local_18) {
-                local_1c -= m_aSuspensionSpringLength[iVar8] * local_18;
+            if (0.0f < local_93f578) {
+                local_1c -= m_aSuspensionSpringLength[iVar8] * local_93f578;
             }
             float pf = local_1c;
             if (local_1c <= m_wheelPosition[iVar8] &&
@@ -279,10 +279,10 @@ void CPlane::PreRender() {
         uVar10 = 3;
     }
     UpdateWheelMatrix(5, uVar10);
-    float local_18 = m_fPropSpeed * g_c0fd50 + field_9c8;
-    field_9c8 = local_18;
+    float local_93f578 = m_fPropSpeed * gTimeStep + field_9c8;
+    field_9c8 = local_93f578;
     float fVar4 = 6.2831854820251465;
-    if (fVar4 < local_18) {
+    if (fVar4 < local_93f578) {
         float fVar1 = field_9c8;
         do {
             fVar1 = fVar1 - fVar4;
@@ -355,8 +355,8 @@ extern float g_94b498;
 extern float g_94b49c;
 extern int g_94b4a0;
 extern float g_94b4a4;
-extern float g_c007c4;
-extern float g_c007c8;
+extern float gFlt;
+extern float gFlt_c007c8;
 extern unsigned char g_cb92d3;
 extern int g_cb92d4;
 
@@ -368,7 +368,7 @@ float Func_854480();       // 0x854480
 void CPlane::ProcessControlInputs(int a0) {
     unsigned char p2 = (unsigned char)a0;
     CPlane* s = this;
-    float fVar1 = g_c0fd50;
+    float fVar1 = gTimeStep;
     float fVar2, fVar3, local_c;
     CMatrixLink* m = s->m_matrix;
     fVar2 = m->up.z * s->m_moveSpeed[2] + m->up.x * s->m_moveSpeed[0] + m->up.y * s->m_moveSpeed[1];
@@ -377,14 +377,14 @@ void CPlane::ProcessControlInputs(int a0) {
         g_cb92d4 = 0;
         s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
         s->field_990 = ((float)s7 * 0.0078125 - s->field_990) * 0.20000000298023224 * fVar1 + s->field_990;
-        local_c = g_c0fd50;
+        local_c = gTimeStep;
         s7 = (CPad::GetPad(p2))->Func_550590();
         fVar1 = ((float)s7 * 0.0078125 - s->field_98c) * 0.20000000298023224 * local_c + s->field_98c;
         s->field_98c = fVar1;
         goto LAB_6ffe80;
     }
     CPad::GetPad(p2);
-    if (g_c007c4 == 0.0f && (CPad::GetPad(p2), g_c007c8 == 0.0f)) {
+    if (gFlt == 0.0f && (CPad::GetPad(p2), gFlt_c007c8 == 0.0f)) {
         if (((0.0f < fabsf(s->field_990)) || (0.0f < fabsf(s->field_98c))) && g_cb92d4 == 2) {
             s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
             if (s7 == 0) {
@@ -397,11 +397,11 @@ void CPlane::ProcessControlInputs(int a0) {
             s7 = (CPad::GetPad(p2))->Func_550590();
             if (s7 == 0 && g_cb92d4 == 2) goto LAB_6ffe80;
         }
-        fVar1 = g_c0fd50;
+        fVar1 = gTimeStep;
         g_cb92d4 = 0;
         s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
         s->field_990 = ((float)s7 * 0.0078125 - s->field_990) * 0.20000000298023224 * fVar1 + s->field_990;
-        local_c = g_c0fd50;
+        local_c = gTimeStep;
         s7 = (CPad::GetPad(p2))->Func_550590();
         fVar1 = ((float)s7 * 0.0078125 - s->field_98c) * 0.20000000298023224 * local_c + s->field_98c;
         s->field_98c = fVar1;
@@ -413,9 +413,9 @@ LAB_6ffd16:
         CPad* pad = CPad::GetPad(p2);
         if (pad->field_2c == 0) {
             CPad::GetPad(p2);
-            s->field_990 = g_c007c4 * 0.001500000013038516 + s->field_990;
+            s->field_990 = gFlt * 0.001500000013038516 + s->field_990;
             CPad::GetPad(p2);
-            s->field_98c = g_c007c8 * 0.001500000013038516 + s->field_98c;
+            s->field_98c = gFlt_c007c8 * 0.001500000013038516 + s->field_98c;
         }
     }
     if (fabsf(s->field_990) < g_8bd078)
@@ -435,7 +435,7 @@ LAB_6ffe80:
     if ((s->field_98c <= fVar3 || s->field_98c < 1.0f) && (fVar1 = fVar3, fVar3 < s->field_98c))
         fVar1 = s->field_98c;
     s->field_98c = fVar1;
-    fVar1 = g_c0fd50;
+    fVar1 = gTimeStep;
     if (s->m_modelIndex == 0x21b) {
         s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
         fVar3 = ((float)s7 * 0.0078125 - s->m_fLeftRightSkid) * 0.20000000298023224 * fVar1 + s->m_fLeftRightSkid;
@@ -450,7 +450,7 @@ LAB_6ffe80:
         fVar1 = -1.0f;
         if (c6 != 0)
             tgt = -1.0f;
-        fVar3 = (tgt - s->m_fLeftRightSkid) * 0.20000000298023224 * g_c0fd50 + s->m_fLeftRightSkid;
+        fVar3 = (tgt - s->m_fLeftRightSkid) * 0.20000000298023224 * gTimeStep + s->m_fLeftRightSkid;
         s->m_fLeftRightSkid = fVar3;
         if (fVar1 < fVar3 && (fVar1 = fVar3, 1.0f <= fVar3))
             fVar1 = 1.0f;
@@ -474,19 +474,19 @@ LAB_6ffe80:
     s->m_fAccelerationBreakStatus = (float)((int)a - (int)b) / 255.0;
     {
         CPad* pad = CPad::GetPad(p2);
-        fVar1 = g_c0fd50;
+        fVar1 = gTimeStep;
         if (pad->field_26 == 0 || pad->field_56 != 0 || s->m_fWheelsSuspensionCompression[0] != 1.0f ||
             s->m_fWheelsSuspensionCompression[1] != 1.0f || s->m_fWheelsSuspensionCompression[2] != 1.0f || s->m_fWheelsSuspensionCompression[3] != 1.0f ||
             1.0f <= ((CVehicle*)s)->m_pFlyingHandlingData->m_fGearUpR || s->m_modelIndex == 0x1d0) {
             if (0.0f <= s->m_LandingGearAngle) {
                 if (0.0f < s->m_LandingGearAngle && s->m_LandingGearAngle < 1.0f) {
-                    fVar1 = g_c0fd50 * 0.019999999552965164 + s->m_LandingGearAngle;
+                    fVar1 = gTimeStep * 0.019999999552965164 + s->m_LandingGearAngle;
                     s->m_LandingGearAngle = fVar1;
                     if (1.0f <= fVar1)
                         (this)->SetGearUp();
                 }
             } else {
-                fVar1 = g_c0fd50 * 0.019999999552965164 + s->m_LandingGearAngle;
+                fVar1 = gTimeStep * 0.019999999552965164 + s->m_LandingGearAngle;
                 s->m_LandingGearAngle = fVar1;
                 if (0.0f <= fVar1) {
                     s->m_LandingGearAngle = 0;
@@ -499,7 +499,7 @@ LAB_6ffe80:
             *(int*)s->m_damageManager.m_anWheelsStatus = 0x2020202; // as SetGearUp
             s->m_LandingGearAngle = fVar1 * 0.019999999552965164 + s->m_LandingGearAngle;
         } else if (s->m_LandingGearAngle == 1.0f) {
-            s->m_LandingGearAngle = g_c0fd50 * 0.019999999552965164 - 1.0;
+            s->m_LandingGearAngle = gTimeStep * 0.019999999552965164 - 1.0;
         } else {
             s->m_LandingGearAngle = s->m_LandingGearAngle * -1.0;
         }
@@ -590,9 +590,9 @@ int CountAircraft_7018c0() {
 // 0x700590
 void CPlane::Vfunc68() {
     CPlane* s = this;
-    if ((g_c0fd50 < 0.0f) != (g_c0fd50 == 0.0f))
+    if ((gTimeStep < 0.0f) != (gTimeStep == 0.0f))
         return;
-    int iVar7 = (int)floorf((g_c0fd50 / 50.0) * 1000.0 + 0.5f);
+    int iVar7 = (int)floorf((gTimeStep / 50.0) * 1000.0 + 0.5f);
     float lo = 1.0f - g_94b40c;
     float hi = g_94b40c + 1.0f;
     int iVar6 = DraftCall_00853e0c();
@@ -629,9 +629,9 @@ void CPlane::Vfunc68() {
                     break;
                 }
             }
-            // shortcut: Ghidra's local_14 / local_24 aliasing is not recovered; the per-case
+            // shortcut: Ghidra's local_93f584 / local_24 aliasing is not recovered; the per-case
             // terms below follow the asm's shape, not its exact x87 order
-            float local_14;
+            float local_93f584;
             switch (local_30) {
                 case 0xc:
                 case 0xd:
@@ -653,7 +653,7 @@ void CPlane::Vfunc68() {
                         float sn = Func_854480();
                         s->m_fAccelerationBreakStatus = (float)cnt * g_94b49c * (float)cnt * ang * w * (sn - 1.0) + s->m_fAccelerationBreakStatus;
                     }
-                    local_14 = (float)cnt * 0.5;
+                    local_93f584 = (float)cnt * 0.5;
                     break;
                 }
                 case 0x10: {
@@ -661,22 +661,22 @@ void CPlane::Vfunc68() {
                     float lo3 = -g_94b498;
                     float hi3 = g_94b498;
                     float t = (float)DraftCall_00853e0c() / 32767.0;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * g_c0fd50 + s->m_fLeftRightSkid;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * gTimeStep + s->m_fLeftRightSkid;
                     s->m_fLeftRightSkid = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b494;
                         float t2 = (float)DraftCall_00853e0c() / 32767.0;
                         float v = lo4 + t2 * (g_94b494 - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
-                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + slot->field_18;
+                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->field_18;
                         if (local_30 == 0x13) {
                             fx = slot->field_c * g_94b490 + fx;
-                            local_14 = (float)cnt;
+                            local_93f584 = (float)cnt;
                             break;
                         }
                         fx = fx - slot->field_c * g_94b490;
                     }
-                    local_14 = (float)cnt;
+                    local_93f584 = (float)cnt;
                     break;
                 }
                 case 0x11:
@@ -684,20 +684,20 @@ void CPlane::Vfunc68() {
                     s->field_98c = (1.0f - (float)cnt * 0.20000000298023224) * s->field_98c;
                     float lo3 = -g_94b48c;
                     float t = (float)DraftCall_00853e0c() / 32767.0;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * g_c0fd50 + s->field_98c;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * gTimeStep + s->field_98c;
                     s->field_98c = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b488;
                         float t2 = (float)DraftCall_00853e0c() / 32767.0;
                         float v = lo4 + t2 * (g_94b488 - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
-                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + slot->field_18;
+                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->field_18;
                         if (local_30 == 0x13)
                             fy = slot->field_c * g_94b484 + fy;
                         else
                             fy = fy - slot->field_c * g_94b484;
                     }
-                    local_14 = (float)cnt * 0.15000000596046448;
+                    local_93f584 = (float)cnt * 0.15000000596046448;
                     break;
                 }
                 case 0x13:
@@ -705,20 +705,20 @@ void CPlane::Vfunc68() {
                     s->field_990 = (1.0f - (float)cnt * 0.20000000298023224) * s->field_990;
                     float lo3 = -g_94b480;
                     float t = (float)DraftCall_00853e0c() / 32767.0;
-                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * g_c0fd50 + s->field_990;
+                    float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * gTimeStep + s->field_990;
                     s->field_990 = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b47c;
                         float t2 = (float)DraftCall_00853e0c() / 32767.0;
                         float v = lo4 + t2 * (g_94b47c - lo4);
                         CPanel* slot = &s->m_panels[iVar13]; // iVar13 is 0..3: the 4th entry is past the 3 declared panels (sic)
-                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + slot->field_18;
+                        slot->field_18 = v * (float)(cnt * cnt) * local_10 * gTimeStep + slot->field_18;
                         if (local_30 == 0x13)
                             fz = slot->field_c * g_94b478 + fz;
                         else
                             fz = fz - slot->field_c * g_94b478;
                     }
-                    local_14 = (float)cnt * 0.25;
+                    local_93f584 = (float)cnt * 0.25;
                     break;
                 }
                 default:
@@ -733,7 +733,7 @@ void CPlane::Vfunc68() {
     unsigned char bVar5 = s->m_typeStatus;
     unsigned char bVar11 = bVar5 >> 3;
     if (bVar11 != 0 && bVar11 != 8 && bVar11 != 3) {
-        float fVar4 = 0.0010000000474974513 * g_c0fd50;
+        float fVar4 = 0.0010000000474974513 * gTimeStep;
         if (s->m_fPropSpeed <= fVar4) {
             s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] & 0xef;
             s->m_fPropSpeed = 0.0f;
@@ -741,7 +741,7 @@ void CPlane::Vfunc68() {
         }
         if (g_94b3fc < s->m_fPropSpeed) {
             s->m_restFrames = 0;
-            s->m_fPropSpeed = s->m_fPropSpeed - g_c0fd50 * 0.003000000026077032;
+            s->m_fPropSpeed = s->m_fPropSpeed - gTimeStep * 0.003000000026077032;
             return;
         }
         s->m_restFrames = 0;
@@ -771,7 +771,7 @@ void CPlane::Vfunc68() {
         }
     }
     bVar5 = (s->m_vehicleFlagBytes[3] >> 6) & 1;
-    s->m_fPropSpeed = (target - s->m_fPropSpeed) * g_94b404 * g_c0fd50 + s->m_fPropSpeed;
+    s->m_fPropSpeed = (target - s->m_fPropSpeed) * g_94b404 * gTimeStep + s->m_fPropSpeed;
     if (bVar5 != 0) {
         s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] & 0xef;
         s->m_fPropSpeed = 0.0f;
@@ -809,7 +809,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
     float* p5 = &position->x;
     float p6; // a float local here (assigned before its first read)
     CPlane* s = this;
-    float local_14 = g_8bc5b8;
+    float local_93f584 = g_8bc5b8;
     float local_10 = g_94b410;
     char local_5 = 0;
     float local_c = g_94b418;
@@ -824,7 +824,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         float fVar1;
         if (p2 == 0.0f) {
             p2 = s->m_collisionImpulse; // asm: fld dword [+0xd8]
-            local_14 = 1.0f;
+            local_93f584 = 1.0f;
             float fVar3 = s->m_mass / g_94b414; // asm: fld dword [+0x8c]
             fVar1 = fVar3;
             if (fVar3 < 1.0)
@@ -837,7 +837,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             if (((int)s->m_physicalFlags & 0x100000) != 0)
                 return;
             fVar1 = 1.0f;
-            if ((intptr_t)s->m_collisionEntity != 0 && (fVar1 = local_14, (((CPlane*)(intptr_t)s->m_collisionEntity)->m_typeStatus & 7) == 3))
+            if ((intptr_t)s->m_collisionEntity != 0 && (fVar1 = local_93f584, (((CPlane*)(intptr_t)s->m_collisionEntity)->m_typeStatus & 7) == 3))
                 return;
         } else {
             unsigned int u = (unsigned int)p2 & 0xffffff; // shortcut: Ghidra masks the float's bits
@@ -849,9 +849,9 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
                 return;
             p2 = 0.0f;
             local_5 = 1;
-            fVar1 = local_14;
+            fVar1 = local_93f584;
         }
-        local_14 = fVar1;
+        local_93f584 = fVar1;
         float fv = s->m_pHandling->m_fCollisionDamageMultiplier * p2; // handling +0xc8
         int iv = (int)fv;
         p6 = s->m_fHealth;
@@ -949,8 +949,8 @@ void d6c_766980(RwObject* clump, int flags);                                    
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                      // 0x825a10
 void* FindRenderableComponentAtomic(void* a, void* b);                                                   // 0x6ce120 (callback)
 bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y, float z, int time, unsigned char makeSound, float camShake, char invisible); // 0x769940
-extern int g_9e0be8;                                                                   // 0x9e0be8
-extern int g_9e0bec;                                                                   // 0x9e0bec
+extern int gNumAmbulances;                                                                   // 0x9e0be8
+extern int gNumFiretrucks;                                                                   // 0x9e0bec
 
 // the handles at +0x460..+0x480 get bit 2 of their +0x474 flags; then the vehicle state is reset and
 // the sound/fire bookkeeping runs (a player-ped-only path is skipped for model 0x1d0)
@@ -1024,14 +1024,14 @@ void CPlane::BlowUpCar(CEntity* damager, bool noEffect) {
     p->field_a00 = 0;
     if (p->m_vehicleFlagBytes[0] & 2) {
         p->m_vehicleFlagBytes[0] &= 0xfd;
-        g_9e0be8--;
+        gNumAmbulances--;
     }
     if (p->m_vehicleFlagBytes[0] & 4) {
         p->m_vehicleFlagBytes[0] &= 0xfb;
-        g_9e0bec--;
+        gNumFiretrucks--;
     }
     ChangeLawEnforcerState(0);
-    g_bff250.StartFire((CPhysical*)iVar4, (CEntity*)this, 0.8f, 1, 7000, 0);
+    gFireManager.StartFire((CPhysical*)iVar4, (CEntity*)this, 0.8f, 1, 7000, 0);
     CDarkel::RegisterCarBlownUpByPlayer((CVehicle*)this, 0);
     intptr_t iVar5 = (intptr_t)p->m_matrix;
     v = iVar5 != 0 ? &p->m_matrix->pos : p->m_placement.GetPos();
@@ -1074,18 +1074,18 @@ void CPlane::OpenDoor(CPed* param_2, int param_3, int param_4, float param_5, bo
         float local_30;
         unsigned int local_2c;
         unsigned int local_1c;
-        float local_18;
-        unsigned int local_14;
+        float local_93f578;
+        unsigned int local_93f584;
 
         CAutomobile::OpenDoor(param_2, param_3, param_4, param_5, param_6);
         if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
             ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix(&param_1->m_aCarNodes[param_3]->modelling, false);
             local_1c = local_34;
-            local_14 = local_2c;
-            local_18 = (param_1->m_doors[param_4].m_angle -
+            local_93f584 = local_2c;
+            local_93f578 = (param_1->m_doors[param_4].m_angle -
                         param_1->m_doors[param_4].m_prevAngle) +
                        local_30;
-            ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_18, *(float*)&local_2c);
+            ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_93f578, *(float*)&local_2c);
             ((CMatrix*)((intptr_t)local_64))->UpdateRW();
             ((CMatrix*)((intptr_t)local_64))->~CMatrix();
         }

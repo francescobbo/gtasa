@@ -149,7 +149,7 @@ static inline float SpriteZ_754(float z) {
 }
 // a screen triangle at camera depth z; closer than 2.3 it dims, below 1.3 not drawn
 // 0x7540f0
-void DrawTriangleSprite_7540f0(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
+void DrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                                unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a) {
     unsigned cr, cg, cb;
     if (z >= 2.3f) {
@@ -460,7 +460,7 @@ extern float gNearClip; // 0xccef2c
 // the batched, rotated sprite of 0x755b00 with the corners built from w and h unswapped, clipped per corner
 // and depth scaled between the clip planes
 // 0x7557e0
-void Func_7557e0(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
+void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
                  short intensity, float recipz, float angle, unsigned char a) {
     gBatchFlag_d0baac = 0;
     float s = sinf(angle);
@@ -554,7 +554,7 @@ void Sprite_755b00(float x, float y, float z, float w, float h, unsigned char r,
 }
 
 // the batched form of DrawSpriteGradient_7548d0: the same corners and colour gradient, buffered for Flush
-// (the per-vertex depth comes from the clip planes as in Func_7557e0)
+// (the per-vertex depth comes from the clip planes as in RenderOneXLUSprite_Rotate_Aspect)
 // 0x755e20
 void Func_755e20(float x, float y, float z, float w, float h, unsigned char r1, unsigned char g1, unsigned char b1,
                  unsigned char r2, unsigned char g2, unsigned char b2, float dx, float dy, float recipz,

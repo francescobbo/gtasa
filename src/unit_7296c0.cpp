@@ -328,7 +328,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
 }
 
 char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
-extern int gScrIds_cc5f10[0x40];         // 0xcc5f10
+int gScrIds[0x40]; // 0xcc5f10
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
 // script-owned effects and decision tables reset
 // 0x729d60
@@ -340,7 +340,7 @@ void InitScriptEffects() {
         gScrPos[i] = -1.0f;
     memset(gScrFlags_cc5ed0, 0, 0x40);
     for (int i = 0; i < 0x40; i++)
-        gScrIds_cc5f10[i] = -1;
+        gScrIds[i] = -1;
     for (int i = 0; i < 0x20; i++)
         gScrPairs[i] = 0x10001;
     memset(g_cc6090, 0, 0x40);
@@ -364,7 +364,7 @@ void InitScriptEffects() {
 
 int Func_4ce2e0(RpGeometry* geo);             // 0x4ce2e0 number of entries of the 2dfx plugin
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
-extern int gScrIds_cc5f10[0x40];              // 0xcc5f10
+extern int gScrIds[0x40];              // 0xcc5f10
 extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
 // a free script effect slot (-1 when none): records reset, radius stored
 // 0x729fb0
@@ -376,7 +376,7 @@ int Func_729fb0(float radius) {
                 a->m_UserTypes[j] = -1;
                 a->m_UserTypesByPedType[j] = -1;
             }
-            gScrIds_cc5f10[i] = -1;
+            gScrIds[i] = -1;
             g_cc6090[i] = 1;
             gScriptedUserLists[i].m_bUseList = 0;
             new (&gScrRecB_cc79d8[i]) CScriptedEffectPairs;
@@ -452,7 +452,7 @@ void Func_72a1c0() {
 }
 
 // birds (6 records of 0x44 at 0xcc9ee0; their count 0xcc9edc), layout from the code below
-extern unsigned char gClockHours_72a;                                                          // 0xbfd4c7
+extern unsigned char gClockHours;                                                          // 0xbfd4c7
 extern float gTimeStep;                                                                        // 0xc0fd50
 extern float g_bfc52c;                                                                         // 0xbfc52c
 extern short gWeatherRegion;                                                                   // 0xd0d064
@@ -537,7 +537,7 @@ void Func_72a5d0() {
 // 0x72a630
 void UpdateBirds() {
     CVector cam = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    if (gCurrArea == 0 && gNumBirds_cc9edc < 6 && (unsigned char)(gClockHours_72a - 6) <= 15 &&
+    if (gCurrArea == 0 && gNumBirds_cc9edc < 6 && (unsigned char)(gClockHours - 6) <= 15 &&
         (gFrameCounter & 0x1ff) == 6) {
         int n = RandomRange(1, 7 - gNumBirds_cc9edc);
         int type;
@@ -976,16 +976,16 @@ void Sprite_755b00(float x, float y, float z, float w, float h, unsigned char r,
                    short intensity, float rhw, float angle, unsigned char a);                       // 0x755b00
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 bool Func_54c250();                                                                                 // 0x54c250
-extern unsigned short gClockSec_bfd4c4;       // 0xbfd4c4
-extern unsigned char gClockMin_bfd4c6;        // 0xbfd4c6
-extern unsigned char gClockHour_bfd4c7;       // 0xbfd4c7
+extern unsigned short gClockSeconds;       // 0xbfd4c4
+extern unsigned char gClockMinutes;        // 0xbfd4c6
+extern unsigned char gClockHours;       // 0xbfd4c7
 extern float gWeatherA;                       // 0xd0d050
 float gWeatherB; // 0xd0d054
 float gWeatherC_d0d048; // 0xd0d048
 float gRainbow_d0d034; // 0xd0d034
 float gMoonZOffset_94c41c = -0.1f; // 0x94c41c (added to the far clip: the moon's depth)
 void** gMoonTex_ccdfa0; // 0xccdfa0
-extern int gMoonSize_94c71c;                  // 0x94c71c
+extern int gMoonSize;                  // 0x94c71c
 float gStarX_94c12c[9] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f}; // 0x94c12c
 float gStarZ_94c1e4[9] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f}; // 0x94c1e4
 float gStarSize_94c29c[9] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f}; // 0x94c29c
@@ -1017,7 +1017,7 @@ void RenderSky() {
     Func_753b70();
     CVector in, sc;
     float w, h;
-    float mins = (float)(gClockSec_bfd4c4 / 60.0 + (gClockMin_bfd4c6 + gClockHour_bfd4c7 * 60));
+    float mins = (float)(gClockSeconds / 60.0 + (gClockMinutes + gClockHours * 60));
     double dd = mins - 220.0;
     if (!(0.0 <= dd))
         dd = -dd;
@@ -1036,7 +1036,7 @@ void RenderSky() {
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)*gMoonTex_ccdfa0);
-                float size = (float)((float)(unsigned)gMoonSize_94c71c * 2 + 4.0);
+                float size = (float)((float)(unsigned)gMoonSize * 2 + 4.0);
                 DrawSprite(sc.x, sc.y, z, w * size, h * size, a, a, (unsigned char)(int)(a * 0.85), 0xff,
                            1.0f / z, 0xff, 0, 0);
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
@@ -1044,11 +1044,11 @@ void RenderSky() {
             }
         }
     }
-    unsigned char hr = gClockHour_bfd4c7;
+    unsigned char hr = gClockHours;
     if ((unsigned char)(hr - 6) > 0xf) {
         int a;
         if ((unsigned char)(hr - 5) <= 0x11) {
-            a = (hr == 0x16 ? gClockMin_bfd4c6 : 0x3c - gClockMin_bfd4c6) * 0xff / 0x3c;
+            a = (hr == 0x16 ? gClockMinutes : 0x3c - gClockMinutes) * 0xff / 0x3c;
             if (!a)
                 goto clouds;
         } else
@@ -1136,7 +1136,7 @@ clouds:
     }
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
-    if (gClockHour_bfd4c7 < 5 && ClearWeather_72b(g_d0d070) && ClearWeather_72b(g_d0d06c)) {
+    if (gClockHours < 5 && ClearWeather_72b(gOldWeather) && ClearWeather_72b(gNewWeather)) {
         int t = gTimeMs & 0x1fff;
         int k = (gTimeMs >> 13) & 0x3f;
         if (t < 800) {
@@ -1843,9 +1843,9 @@ void InitCoronas() {
         gCoronas_ccdfd8[i].id = 0;
     gNumCoronas = 0;
 }
-extern unsigned char gClockMinutes_72f;  // 0xbfd4c6
-extern unsigned char gClockHours_72f;    // 0xbfd4c7
-extern unsigned short gClockSeconds_72f; // 0xbfd4c4
+extern unsigned char gClockMinutes;  // 0xbfd4c6
+extern unsigned char gClockHours;    // 0xbfd4c7
+extern unsigned short gClockSeconds; // 0xbfd4c4
 // corona textures released
 // 0x72f4a0
 void Func_72f4a0() {
@@ -1860,7 +1860,7 @@ void Func_72f4a0() {
 // night amount for the coronas: 1 at night, 0 by day, ramps 6:00-7:00 and 20:00-21:00
 // 0x72f4d0
 float Func_72f4d0() {
-    float t = (float)(gClockMinutes_72f + gClockHours_72f * 60 + gClockSeconds_72f / 60.0);
+    float t = (float)(gClockMinutes + gClockHours * 60 + gClockSeconds / 60.0);
     if (360.0f <= t) {
         if (t < 420.0)
             return (float)((420.0 - t) / 60.0);

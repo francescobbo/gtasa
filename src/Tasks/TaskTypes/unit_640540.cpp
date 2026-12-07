@@ -41,7 +41,7 @@ extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
 int g_bffc3c; // 0xbffc3c
 // melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (unit_5d7270.cpp)
 int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
-extern CAudioEngine gAudio;                                                                                                                         // 0x93c998
+extern CAudioEngine AudioEngine;                                                                                                                         // 0x93c998
 float GetStatModifier(int stat);                                                                                                                        // 0x570260
 void RequestModel_408b00(int id, int flags);                                                                                                        // 0x408b00
 void Func_73aa80(CVector pos, float r);                                                                                                             // 0x73aa80
@@ -60,7 +60,7 @@ float g_946734 = 0.2617994f; // 0x946734 (15 degrees) the facing tolerance of th
 void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
 int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000
-extern CEntity* gIgnoreEntity_c100b0;                                                                    // 0xc100b0 skipped by the line-of-sight tests
+extern CEntity* gIgnoredEntity;                                                                    // 0xc100b0 skipped by the line-of-sight tests
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
@@ -783,10 +783,10 @@ bool CTaskSimpleGangDriveBy::CheckIfThereNoObstaclesForFiring(CPed* ped, CVector
             from.y = p->y + 0.0f;
             from.z = (float)(p->z + 0.5);
             from.x = 0.0f + p->x;
-            gIgnoreEntity_c100b0 = m_pTargetEntity;
+            gIgnoredEntity = m_pTargetEntity;
             if (!IsLineOfSightClear(&from, target, 1, 0, 0, 0, 0, 1, 0))
                 m_nLOSBlocked = 1;
-            gIgnoreEntity_c100b0 = 0;
+            gIgnoredEntity = 0;
         }
         unsigned now = gTimeMs;
         m_nLOSCheckTime = (int)((float)(rand() & 0xffff) * 3.0517578125e-05 * 500.0) + now + 1750;
@@ -1727,9 +1727,9 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* p) {
             target = m_TargetPed;
             if ((target->m_nPedFlags & 0x100) && target->m_pVehicle) {
                 if (target->m_pVehicle->m_vehicleAudio.m_AuSettings.VehicleAudioType == 3)
-                    gAudio.SayPedless(0x34, 0xad, ped, 0, 1.0f, 0, 0, 0);
+                    AudioEngine.SayPedless(0x34, 0xad, ped, 0, 1.0f, 0, 0, 0);
             } else if (target->m_physicalFlags & 0x100) {
-                gAudio.SayPedless(0x34, 0xaf, ped, 0, 1.0f, 0, 0, 0);
+                AudioEngine.SayPedless(0x34, 0xaf, ped, 0, 1.0f, 0, 0, 0);
             }
         }
         if (ped->m_pedType == 6 && m_TargetPed && m_TargetPed->IsPlayer() && FindPlayerWanted(-1)->m_WantedLevel == 0 && m_pSubTask->MakeAbortable(ped, 1, 0))

@@ -1542,7 +1542,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
     CTask* t = tm->GetSimplestActiveTask();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->field_8;
     CTask* active = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
-    CFire* fire = (g_bff250.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false));
+    CFire* fire = (gFireManager.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false));
     float d2;
     float dz;
     if (fire) {
@@ -2447,7 +2447,7 @@ bool Func_620010(CPed* param_1, CPed* param_2) {
 float g_94575c = 2.5f; // 0x94575c
 extern float g_8a3e6c;                                        // 0x8a3e6c
 extern char g_cc60f8[];                                       // 0xcc60f8
-void* AllocEvent_4bd3d0(unsigned int size);                   // 0x4bd3d0
+void* EventNew(unsigned int size);                   // 0x4bd3d0
 
 // 0x61c5c0
 bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType, char* scriptName,

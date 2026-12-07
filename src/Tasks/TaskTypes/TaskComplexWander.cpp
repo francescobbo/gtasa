@@ -145,7 +145,7 @@ int Func_60edf0(CVector* a, CVector* b, float maxDz, int maxSteps); // 0x60edf0 
 bool Func_60f820(CEntity* e, CVector* p, float r);                  // 0x60f820
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
 float Func_687620(int moveState);                              // 0x687620
-extern CSurfaceInfos gSurfaceInfos_c0c750;                     // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;                     // 0xc0c750
 extern unsigned char gPlayerIndex;                             // 0xc100bc
 int IsVeryBusy();                                              // 0x4078a0
 bool IsPlayerInSpecialArea();                                  // 0x4449a0
@@ -159,9 +159,9 @@ bool Func_6776b0(CVehicle* veh, CPed* ped);                    // 0x6776b0
 extern float g_8a3e6c;                                         // 0x8a3e6c FLT_MAX
 void Func_4680f0(CPointRoute*);                              // 0x4680f0
 void Func_468190(CNodeRoute*);                              // 0x468190
-bool Func_60d670(int, int, int*, int*, int*, int*); // 0x60d670
+bool FindSphereDetour(int, int, int*, int*, int*, int*); // 0x60d670
 // ---- AvoidOtherPedWhileWandering
-bool Func_60d670(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out); // 0x60d670
+bool FindSphereDetour(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out); // 0x60d670
 bool Func_6399d0(CTask* t);                                                                                      // 0x6399d0 type 900 or 926
 extern float g_ca649c;                                                                                           // 0xca649c
 extern char gCarDriveTimedVtbl_8a37b8[];                                                                         // 0x8a37b8 CTaskSimpleCarDriveTimed vtable
@@ -392,7 +392,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeRouteRoundSphere(CEntity* e
     from.z = z;
     to.z = z;
     sphere->m_center.z = z;
-    Func_60d670(ent, sphere, &from, &to, &m_NewTargetPt, &m_DetourTargetPt);
+    FindSphereDetour(ent, sphere, &from, &to, &m_NewTargetPt, &m_DetourTargetPt);
 }
 
 // 0x693fe0
@@ -446,7 +446,7 @@ CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity() {
 }
 
 // 0x694580
-bool CWanderAvoidanceState::Func_694580(int a0, int a1) { return Func_60d670(a0, a1, &field_14, &field_20, &field_38, &field_2c); }
+bool CWanderAvoidanceState::Func_694580(int a0, int a1) { return FindSphereDetour(a0, a1, &field_14, &field_20, &field_38, &field_2c); }
 
 // the ped's active task, when of this task's kind, gets +0x34 = now + 100 s
 // two ordinary, non-gang (types 7..16), non-player peds that respect / like each other
@@ -826,7 +826,7 @@ bool CTaskSimpleSlideToCoord::MakeAbortable(CPed* a, int b, CEvent* c) {
 // 0x695da0
 int CTaskSimpleSlideToCoord::GetTaskType() { return 934; }
 
-extern int g_8b89c4_695;    // 0x8b89c4 (20000) the stand-still time
+extern int gStandStillTime;    // 0x8b89c4 (20000) the stand-still time
 // a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
 // slides the ped to the target: its velocity (+0x4d8, +0x4dc) is the way to go in the ped's own axes
 // until it is close; done once the end time has passed, or when it stopped and faces the heading
@@ -843,7 +843,7 @@ bool CTaskSimpleSlideToCoord::ProcessPed(CPed* p) {
             m_EndTime = gTimeMs + 500;
     }
     if (field_78 & 1) {
-        CTaskSimpleStandStill s(g_8b89c4_695, 0, 0, 8.0f);
+        CTaskSimpleStandStill s(gStandStillTime, 0, 0, 8.0f);
         s.ProcessPed(ped);
         if (ped->IsPlayer())
             (ped->m_intelligence->m_TaskMgr.primary[4])->MakeAbortable(ped, 2, 0);
@@ -1080,7 +1080,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
                         CTask* t = intel->GetTaskHold(0);
                         if (!t || !((CTaskSimpleHoldEntity*)intel->GetTaskHold(0))->m_pAnimBlendAssociation) {
                             CAnimBlendAssocGroup* g = &gAnimAssocGroups[ped->m_animGroup];
-                            if (!ped->m_playerData->m_bPlayerSprintDisabled &&!gSurfaceInfos_c0c750.Func_577010(ped->m_nContactSurface)) {
+                            if (!ped->m_playerData->m_bPlayerSprintDisabled &&!gSurfaceInfos.Func_577010(ped->m_nContactSurface)) {
                                 CAnimBlendHierarchy* a = g->GetAnimation(1)->hier;
                                 if (a != g->GetAnimation(2)->hier &&!(pl->Func_6272f0(0) < 1.0f)) {
                                     ped->SetMoveState(7);
@@ -1589,7 +1589,7 @@ void CTaskComplexWanderGang::ScanForStuff(CPed* ped) {}
 
 // 0x699d60
 bool CTaskComplexWanderStandard::LookForChatPartners(CPed* ped) {
-    if (!gSurfaceInfos_c0c750.Func_576f90(ped->m_nContactSurface) || m_nMoveState > 4)
+    if (!gSurfaceInfos.Func_576f90(ped->m_nContactSurface) || m_nMoveState > 4)
         return false;
     CPed* pl = (CPed*)gPlayerInfos[gPlayerIndex].m_ped;
     CVehicle* veh = pl->m_pVehicle;
@@ -1608,7 +1608,7 @@ bool CTaskComplexWanderStandard::LookForChatPartners(CPed* ped) {
     for (int i = 0; i < 16;) {
         CPed* o = (CPed*)in->m_pedScanner.m_apEntities[i];
         i++;
-        if (!o || !gSurfaceInfos_c0c750.Func_576f90(o->m_nContactSurface))
+        if (!o || !gSurfaceInfos.Func_576f90(o->m_nContactSurface))
             continue;
         CTaskManager* otm = &o->m_intelligence->m_TaskMgr;
         if (!otm->Func_6ad8d0())
@@ -2156,7 +2156,7 @@ bool CTaskComplexAvoidOtherPedWhileWandering::ComputeDetourTarget(CPed* ped) {
     from.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
     to.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
     s.m_center.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
-    return Func_60d670((CEntity*)ped, &s, &from, &to, &m_NewTargetPt, &m_DetourTargetPt);
+    return FindSphereDetour((CEntity*)ped, &s, &from, &to, &m_NewTargetPt, &m_DetourTargetPt);
 }
 
 // 0x69cc20
@@ -2543,9 +2543,9 @@ float g_ca649c = cosf((PI / 8.0f)); // 0xca649c
 // 0x89c140 target: ??__EgStatic_89c140@@YAXXZ
 // 0x89dd90 target: ??__FgStatic_89c140@@YAXXZ
 CStaticLifetimeAnchor gStatic_89c140;
-// 0x89c150 target: ??__Eg_ca6508@@YAXXZ
-// 0x89dda0 target: ??__Fg_ca6508@@YAXXZ
-CPatrolRoute g_ca6508; // 0xca6508
+// 0x89c150 target: ??__EgScriptPatrolRoute@@YAXXZ
+// 0x89dda0 target: ??__FgScriptPatrolRoute@@YAXXZ
+CPatrolRoute gScriptPatrolRoute; // 0xca6508
 
 // 0x6928a0
 int CTaskComplexFollowPointRoute::NextTaskType() {
@@ -3368,7 +3368,7 @@ CTaskSimpleSlideToCoord::~CTaskSimpleSlideToCoord() {}
 void CTaskComplexAvoidEntity::Func_699d20(CPed* ped) {
     CColSphere s;
     Func_699cb0(ped, &s);
-    Func_60d670((CEntity*)ped, &s, &field_14, (CVector*)&field_20, &field_38, &field_2c);
+    FindSphereDetour((CEntity*)ped, &s, &field_14, (CVector*)&field_20, &field_38, &field_2c);
 }
 
 // a detour round the entity's sphere when the way to the target crosses it
@@ -3378,7 +3378,7 @@ CTask* CTaskComplexAvoidEntity::CreateFirstSubTask(CPed* p) {
     field_14 = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
     CColSphere s;
     Func_699cb0(ped, &s);
-    if (Func_60d670((CEntity*)ped, &s, &field_14, (CVector*)&field_20, &field_38, &field_2c))
+    if (FindSphereDetour((CEntity*)ped, &s, &field_14, (CVector*)&field_20, &field_38, &field_2c))
         return new CTaskSimpleGoToPoint(field_10, &field_2c, 0.5f, 0, 0);
     if ((field_50 & 1) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 250);

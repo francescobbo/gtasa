@@ -87,7 +87,7 @@ float CTrain::GetDooorAngleOpenRatioU32(int a0) {
 }
 
 int FileLoad(const char* name, char* buf, int size, const char* mode); // 0x548830
-extern char g_bfe9b0[];                                                // 0xbfe9b0
+extern char gStatNameBuf[];                                                // 0xbfe9b0
 extern CVector gTrainStations_94b940[6];                               // 0x94b940 (filled from tracks.dat)
 // reads a track file ("processed" header optional, node count, then "x y z station" lines) once,
 // then sets every node's distance along the track and the track length
@@ -98,17 +98,17 @@ void ReadTrackFile_705840(const char* file, CTrainNode** nodes, int* count, floa
         FileLoad(file, buf, 0xb530, "rb");
         int p = 0, i = 0;
         while (buf[p] != '\n')
-            g_bfe9b0[i++] = buf[p++];
-        g_bfe9b0[i] = 0;
+            gStatNameBuf[i++] = buf[p++];
+        gStatNameBuf[i] = 0;
         p++;
-        if (!strcmp("processed", g_bfe9b0)) {
+        if (!strcmp("processed", gStatNameBuf)) {
             i = 0;
             while (buf[p] != '\n')
-                g_bfe9b0[i++] = buf[p++];
-            g_bfe9b0[i] = 0;
+                gStatNameBuf[i++] = buf[p++];
+            gStatNameBuf[i] = 0;
             p++;
         }
-        sscanf(g_bfe9b0, "%d", count);
+        sscanf(gStatNameBuf, "%d", count);
         int n = *count;
         CTrainNode* a = (CTrainNode*)operator new[](n * sizeof(CTrainNode));
         if (a)
@@ -117,13 +117,13 @@ void ReadTrackFile_705840(const char* file, CTrainNode** nodes, int* count, floa
         *nodes = a;
         CVector* st = gTrainStations_94b940;
         for (int k = 0; k < *count; k++) {
-            char* o = g_bfe9b0;
+            char* o = gStatNameBuf;
             while (buf[p] != '\n')
                 *o++ = buf[p++];
             p++;
             float x, y, z;
             int station;
-            sscanf(g_bfe9b0, "%f %f %f %d", &x, &y, &z, &station);
+            sscanf(gStatNameBuf, "%f %f %f %d", &x, &y, &z, &station);
             (*nodes)[k].x = (short)(x * 8.0);
             (*nodes)[k].y = (short)(y * 8.0);
             (*nodes)[k].z = (short)(z * 8.0);
@@ -180,7 +180,7 @@ void Func_706070(CTrain* p) {
     }
 }
 
-extern float gFloatTable_cb91e8[6]; // 0xcb91e8
+float gFloatTable[6]; // 0xcb91e8
 // 0x7061e0
 // flag: 0 steps the index back, else forward; outVal = table[idx]. Table entries are the
 // 6 ordered values; idx is the first entry above a (0 when none), then one step to a neighbour
@@ -188,7 +188,7 @@ extern float gFloatTable_cb91e8[6]; // 0xcb91e8
 void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
     int idx = 0;
     for (; idx < 6; idx++) {
-        if (gFloatTable_cb91e8[idx] > a)
+        if (gFloatTable[idx] > a)
             break;
     }
     if (idx >= 6)
@@ -197,7 +197,7 @@ void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
         if (--idx < 0)
             idx += 6;
     }
-    float d = (float)fabs(a - gFloatTable_cb91e8[idx]);
+    float d = (float)fabs(a - gFloatTable[idx]);
     if (d < 100.0) {
         if (flag)
             idx++;
@@ -209,7 +209,7 @@ void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
             idx = 0;
     }
     *outIdx = idx;
-    *outVal = gFloatTable_cb91e8[idx];
+    *outVal = gFloatTable[idx];
 }
 
 // 0x706120
@@ -565,7 +565,7 @@ void CTrain::Func_706f90() {
 extern char gTrain;                                               // 0xcb91b9
 int gTrain_cb91c0; // 0xcb91c0
 extern float gTrackLengths[4];                                    // 0xcb91a0
-extern float gStationDist_cb91e8[6];                              // 0xcb91e8
+extern float gFloatTable[6];                              // 0xcb91e8
 float Func_56f540(unsigned short a0);                              // 0x56f540
 int extended(const CVector* pos);                              // 0x585c80
 void Func_7061e0(char flag, float a, float* outVal, int* outIdx); // 0x7061e0
@@ -618,7 +618,7 @@ void InitTrains() {
         int t;
         int n = FindClosestTrackNode_706e90(gTrainStations_94b940[i], &t);
         unsigned d = gTrackNodes_cb91d8[0][n].dist;
-        gStationDist_cb91e8[i] = d / 3.0;
+        gFloatTable[i] = d / 3.0;
     }
 }
 
@@ -649,7 +649,7 @@ bool CTrain::Func_705e30(float* maxSpeed) {
     float nearest = 10000.0f;
     float position = this->m_fCurrentRailDistance;
     for (int i = 0; i < 6; ++i) {
-        float distance = gStationDist_cb91e8[i] - position;
+        float distance = gFloatTable[i] - position;
         distance = (float)(forward ? distance + 40.0 : distance - 40.0);
         while (length * 0.5 < distance)
             distance -= length;

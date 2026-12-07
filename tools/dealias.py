@@ -34,8 +34,11 @@ def stem(name):
     return name
 
 
+DRAFTY = re.compile(r"^(g?[A-Za-z]{0,8}Draft\w*|gVtbl|gD\w{0,3}|D|DAT|g_lit|s_r|d[0-9a-f]{1,3}|g[A-Za-z]{0,6}_[0-9a-f]{5,8}\w*|Func_[0-9a-f]{5,8}\w*)$")
+
+
 def is_placeholder(s):
-    return len(s) <= 2 or s in PLACEHOLDER or (len(s) <= 3 and s[0] == "g" and s[1:].isupper())
+    return len(s) <= 2 or s in PLACEHOLDER or (len(s) <= 3 and s[0] == "g" and s[1:].isupper()) or bool(DRAFTY.match(s))
 
 
 def declared():

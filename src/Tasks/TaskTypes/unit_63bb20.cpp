@@ -234,11 +234,11 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                    // 0x4e07c0
 CAnimBlendAssociation* AddAnimation(void* obj, int a, int id);                    // 0x4ddc10
 float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
-extern int gSounds_ca4744[];                                                  // 0xca4744 sounds by (+0x24, +0x25)
+extern int gSounds[];                                                  // 0xca4744 sounds by (+0x24, +0x25)
 extern unsigned int gDraft_ca4964[];                                          // 0xca4964
 extern unsigned int gDraft_ca4968[];                                          // 0xca4968
 extern unsigned int gDraft_ca4978[];                                          // 0xca4978
-extern int gDraft_946710[];                                                   // 0x946710
+extern int g_946710[];                                                   // 0x946710
 unsigned int gDraft_946714 = 400; // 0x946714
 int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
 char GenerateDamageEvent(int a, int b, unsigned int c, int d, int e, unsigned int f); // 0x76d6f0
@@ -354,7 +354,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             if (this->m_nComboSet != 5) return 0;
             char cv = this->field_25;
             if (cv < 0 || cv > 2) return 0;
-            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], -9.0f, 1.0f, arg3, 0, 0, gDraft_946710[cv]);
+            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], -9.0f, 1.0f, arg3, 0, 0, g_946710[cv]);
             return (CPed*)(0);
         }
     }
@@ -375,13 +375,13 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         cVar2 = this->field_25;
         if (this->m_nComboSet == 5 && cVar2 >= 0 && cVar2 < 3) {
             arg2->m_audio.Func_4ed9e0(gDraft_ca4964[iVar4 * 0x22 + cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
-            uVar6 = gDraft_946710[this->field_25];
+            uVar6 = g_946710[this->field_25];
             uVar8 = gDraft_ca4964[iVar4 * 0x22 + this->field_25];
         } else if (this->m_nComboSet == 7 && this->field_25 == 1) {
             arg2->m_audio.Func_4ed9e0(gDraft_ca4968[iVar4 * 0x22], 0.0f, 1.0f, arg3, 0, 0, gDraft_946714);
             int i7 = this->field_25;
-            float fVar1 = (float)(int)gDraft_946710[i7];
-            if ((int)gDraft_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
+            float fVar1 = (float)(int)g_946710[i7];
+            if ((int)g_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
             uVar8 = gDraft_ca4964[iVar4 * 0x22 + i7];
             float scaled = fVar1 * (float)2.799999952316284;
             local_18 = (long long)(scaled >= 0 ? scaled + 0.5f : scaled - 0.5f);
@@ -394,7 +394,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         arg2->m_audio.Func_4ed9e0(gDraft_ca4978[iVar4 * 0x22 + this->field_25], 0.0f, 1.0f, arg3, 0, 0, 0);
         cVar2 = this->field_25;
         if (this->m_nComboSet != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
-        uVar6 = gDraft_946710[cVar2];
+        uVar6 = g_946710[cVar2];
         uVar8 = gDraft_ca4978[iVar4 * 0x22 + cVar2];
     }
     arg2->m_audio.Func_4ed9e0(uVar8, 0.0f, 1.0f, arg3, 0, 0, uVar6);
@@ -487,6 +487,6 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         RegisterReference(ped, 0, (void**)&vehicle->m_pLastDamageEntity);
     }
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
-    ped->m_audio.Func_4ed9e0(gSounds_ca4744[this->field_25 + this->m_nComboSet * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
+    ped->m_audio.Func_4ed9e0(gSounds[this->field_25 + this->m_nComboSet * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
     gFx.Func_4a5cc0(pos, normal, 4);
 }

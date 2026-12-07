@@ -34,8 +34,8 @@ bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity
 CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
-extern float g_ca66b0_6ac;             // 0xca66b0
-extern float g_948e0c_6ac;             // 0x948e0c (-0.4)
+float g_ca66b0; // 0xca66b0
+float g_948e0c = -0.4f; // 0x948e0c (-0.4)
 // an entity found by 0x6abe20 for pos; for a vehicle, ped or object (types 2..4) the point is moved
 // into the entity's frame and f is turned by its heading. A second search from 0.4 behind that point
 // (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
@@ -56,9 +56,9 @@ CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4
         float h = e->m_matrix ? (float)atan2(-e->m_matrix->up.x, e->m_matrix->up.y) : e->m_placement.heading;
         heading += h;
     }
-    p.x = p.x - sinf(heading) * g_948e0c_6ac;
-    p.y = cosf(heading) * g_948e0c_6ac + p.y;
-    p.z = g_ca66b0_6ac + p.z;
+    p.x = p.x - sinf(heading) * g_948e0c;
+    p.y = cosf(heading) * g_948e0c + p.y;
+    p.z = g_ca66b0 + p.z;
     CVector out;
     float f2;
     unsigned char b2;
@@ -72,9 +72,9 @@ CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4
 // 0x6ac610
 bool CTaskSimpleClimb::TestForVault(CPed* ped, CVector* pos, float heading) {
     CVector p = *pos;
-    p.x = p.x - sinf(heading) * g_948e0c_6ac;
-    p.y = cosf(heading) * g_948e0c_6ac + p.y;
-    p.z = g_ca66b0_6ac + p.z;
+    p.x = p.x - sinf(heading) * g_948e0c;
+    p.y = cosf(heading) * g_948e0c + p.y;
+    p.z = g_ca66b0 + p.z;
     if ((m_ClimbEntity->m_type & 7) != 2) {
         CVector out;
         float f2;
@@ -87,9 +87,9 @@ bool CTaskSimpleClimb::TestForVault(CPed* ped, CVector* pos, float heading) {
 // 0x6ac6c0
 bool __stdcall Func_6ac6c0(CPed* ped, CVector* pos, float heading) {
     CVector p = *pos;
-    p.x = p.x - sinf(heading) * g_948e0c_6ac;
-    p.y = cosf(heading) * g_948e0c_6ac + p.y;
-    p.z = g_ca66b0_6ac + p.z;
+    p.x = p.x - sinf(heading) * g_948e0c;
+    p.y = cosf(heading) * g_948e0c + p.y;
+    p.z = g_ca66b0 + p.z;
     CVector out;
     float f2;
     unsigned char b2;
@@ -211,14 +211,14 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
     return false;
 }
 
-extern float g_948e04_6ac;                                // 0x948e04
-extern float g_948e08_6ac;                                // 0x948e08
-extern float g_948e10_6ac;                                // 0x948e10
-extern float g_948e14_6ac;                                // 0x948e14
-extern float g_948e18_6ac;                                // 0x948e18
+float g_948e04 = -0.4f; // 0x948e04
+float g_948e08 = -1.1f; // 0x948e08
+extern float g_948e10;                                // 0x948e10
+extern float g_948e14;                                // 0x948e14
+extern float g_948e18;                                // 0x948e18
 float g_949068_6ac = -0.05f; // 0x949068
 float g_94906c_6ac = 0.02f; // 0x94906c
-extern float g_ca66b4_6ac;                                // 0xca66b4
+extern float g_ca66b4;                                // 0xca66b4
 CEventGroup* GetEventGlobalGroup();                       // 0x4b31c0
 CVector* DivideVector(CVector* out, CVector* in, float d); // 0x4102e0
 
@@ -327,21 +327,21 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         switch (state) {
             case 1:
             case 2:
-                offHoriz = g_948e04_6ac;
-                offZ = g_948e08_6ac;
+                offHoriz = g_948e04;
+                offZ = g_948e08;
                 break;
             case 3:
             case 5:
-                offHoriz = g_948e0c_6ac;
-                offZ = g_ca66b0_6ac;
+                offHoriz = g_948e0c;
+                offZ = g_ca66b0;
                 break;
             case 4:
-                offHoriz = g_948e10_6ac;
-                offZ = g_948e14_6ac;
+                offHoriz = g_948e10;
+                offZ = g_948e14;
                 break;
             case 6:
-                offHoriz = g_948e18_6ac;
-                offZ = g_ca66b4_6ac;
+                offHoriz = g_948e18;
+                offZ = g_ca66b4;
                 break;
         }
 

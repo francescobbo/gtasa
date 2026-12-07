@@ -61,7 +61,7 @@ extern char g_9e0c01;                  // 0x9e0c01
 extern char g_9e0c00;                  // 0x9e0c00
 extern int g_9e0bc8;                   // 0x9e0bc8
 extern float g_9e0bfc;                 // 0x9e0bfc: random 600..1200
-extern CIdList gIdList_c9bd50;     // 0xc9bd50
+extern CIdList gAppropriateCars;     // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
 extern CIdList gSpecialCars;       // 0xc9bcf0
 
@@ -80,7 +80,7 @@ void Func_4224e0() {
     g_9e0bfc = (float)(t * 600.0 + 600.0);
     for (int i = 0; i < 11; i++)
         gGangCars[i].Clear();
-    gIdList_c9bd50.Clear();
+    gAppropriateCars.Clear();
     gInappropriateCars.Clear();
     gSpecialCars.Clear();
 }
@@ -102,7 +102,7 @@ void Func_4225b0() {
     g_9e0bc8 = 0;
     for (int i = 0; i < 11; i++)
         gGangCars[i].Clear();
-    gIdList_c9bd50.Clear();
+    gAppropriateCars.Clear();
     gInappropriateCars.Clear();
     gSpecialCars.Clear();
 }
@@ -215,10 +215,10 @@ int ChooseCarModelFromGroup(int group) {
 
 char g_95ea0c_422; // 0x95ea0c
 char g_95eef8_422; // 0x95eef8
-extern char g_95df08_422;           // 0x95df08
+extern char g_95df08;           // 0x95df08
 char g_95ea70_422; // 0x95ea70
 char g_95ea84_422; // 0x95ea84
-extern char g_95df1c_422;           // 0x95df1c
+extern char g_95df1c;           // 0x95df1c
 static CPathNode* Node_4234(unsigned a);
 extern CCarPathLink* gCarPathLinks[]; // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
@@ -504,7 +504,7 @@ float Func_424450(CPhysical* p1, float ang) {
 }
 
 // Constants read by 0x424610 and 0x425080 (types as the asm reads them; float unless noted)
-extern float g_c0fd50;                                                                        // 0xc0fd50
+extern float gTimeStep;                                                                        // 0xc0fd50
 float g_9142d0 = 7.0f; // 0x9142d0
 float g_9142cc = 0.5f; // 0x9142cc
 float g_9142c8 = 30.0f; // 0x9142c8
@@ -592,7 +592,7 @@ void Func_424610(CVehicle* obj) {
         fVar3 = pp->z;
         fVar4 = (float)asin(v->m_matrix->up.z); // 0x8545b0 (_CIasin, name from use as pitch)
         fVar5 = v->field_9bc;
-        fVar10 = 100.0 / g_c0fd50;
+        fVar10 = 100.0 / gTimeStep;
         v->field_9bc = fVar4;
         p1 = (v->field_9ac - (fVar3 + fVar2 * fVar9)) / 30.0;
         if (0.4000000059604645 <= p1) p1 = 0.4f;
@@ -648,8 +648,8 @@ void Func_424610(CVehicle* obj) {
         fVar3 = 6.2831854820251465;
         fVar5 = 3.1415927410125732;
     }
-    fVar1 = g_c0fd50;
-    if (g_c0fd50 < 1.0) fVar1 = 1.0f;
+    fVar1 = gTimeStep;
+    if (gTimeStep < 1.0) fVar1 = 1.0f;
     for (p1 = p1 - (local10 + (local10 - v->field_99c) * (g_9142c8 / fVar1));
          fVar5 < p1; p1 = p1 - fVar3) {}
     for (; p1 < fVar9; p1 = p1 + fVar3) {}
@@ -705,7 +705,7 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
     (void)a5;
     CHeli* v = vehicle;
     float fVar2, fVar3, fVar4, fVar6, fVar7, fVar8, fVar9, fVar15, fVar5, p1, p2;
-    float local_20, local_1c, local_18, local_14, local_10, local_c, local_8, local_24, local_2c, local_28, local_38, local_34, local_30;
+    float local_20, local_1c, local_93f578, local_93f584, local_10, local_c, local_8, local_24, local_2c, local_28, local_38, local_34, local_30;
     CColPoint buf;
     float hit;
     char cVar10;
@@ -719,23 +719,23 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
         CMatrixLink* m = v->m_matrix;
         pfVar11 = m ? &m->pos : v->m_placement.GetPos();
         p1 = pfVar11->y + v->m_moveSpeed[1] * k;
-        local_18 = pfVar11->z + k * v->m_moveSpeed[2];
+        local_93f578 = pfVar11->z + k * v->m_moveSpeed[2];
         local_20 = pfVar11->x + v->m_moveSpeed[0] * k;
         local_1c = p1;
-        local_8 = local_18;
+        local_8 = local_93f578;
         float cosv = (float)cos(a2);
         float sinv = (float)sin(a2);
-        local_14 = cosv;
+        local_93f584 = cosv;
         local_10 = sinv;
         local_c = -1.0f;
-        Norm3(local_14, local_10, local_c);
+        Norm3(local_93f584, local_10, local_c);
         local_24 = 60.0;
-        local_2c = local_14 * local_24;
+        local_2c = local_93f584 * local_24;
         local_28 = local_10 * local_24;
         local_24 = local_24 * local_c;
         local_38 = local_2c + local_20;
         local_34 = local_28 + local_1c;
-        local_30 = local_24 + local_18;
+        local_30 = local_24 + local_93f578;
         cVar10 = ProcessLineOfSight((CVector*)&local_20, (CVector*)&local_38, &buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (cVar10 != '\0') {
             float r = buf.point.z + v->m_fMinAltitude;
@@ -835,15 +835,15 @@ int GetLoadedCopCar(int noFifth); // 0x407ef0
 // when loaded, else a normal cop car
 // 0x422b70
 int ChoosePoliceCarModel(int noFifth) {
-    if (FindPlayerWanted(-1)->AreSwatRequired() && g_95ea0c_422 == 1 && g_95def4_422 == 1) {
+    if (FindPlayerWanted(-1)->AreSwatRequired() && g_95ea0c_422 == 1 && g_95def4 == 1) {
         float r = (rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 3.0) == 2)
             return 0x1ab;
         return GetLoadedCopCar(noFifth);
     }
-    if (FindPlayerWanted(-1)->AreFbiRequired() && g_95eef8_422 == 1 && g_95df08_422 == 1)
+    if (FindPlayerWanted(-1)->AreFbiRequired() && g_95eef8_422 == 1 && g_95df08 == 1)
         return 0x1ea;
-    if (FindPlayerWanted(-1)->AreArmyRequired() && g_95ea70_422 == 1 && g_95ea84_422 == 1 && g_95df1c_422 == 1)
+    if (FindPlayerWanted(-1)->AreArmyRequired() && g_95ea70_422 == 1 && g_95ea84_422 == 1 && g_95df1c == 1)
         return (rand() < 0x3fff) + 0x1b0;
     return GetLoadedCopCar(noFifth);
 }
@@ -1210,9 +1210,9 @@ CColModel* Func_425a40(int a0) { return gModelInfos[a0]->m_pColModel; }
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 float g_91419c = 0.0004f; // 0x91419c
-extern float g_c98fa4_426;                          // 0xc98fa4
-extern float g_c98fa8_426;                          // 0xc98fa8
-extern float g_c98fac_426;                          // 0xc98fac
+extern float g_c98fa4;                          // 0xc98fa4
+extern float g_c98fa8;                          // 0xc98fa8
+float g_c98fac; // 0xc98fac
 extern char g_9e0ca2; // 0x9e0ca2
 char g_9e0c83; // 0x9e0c83
 char g_c9d00a; // 0xc9d00a
@@ -1238,7 +1238,7 @@ extern CNodeAddress g_9e0c24_425; // 0x9e0c24
 extern CNodeAddress g_9e0c20_425; // 0x9e0c20
 extern CVector g_9e0c14_425;                                                 // 0x9e0c14 where they were found
 unsigned g_9e0c10_425; // 0x9e0c10 refresh time
-extern char g_bfe9b0[];                                                      // 0xbfe9b0
+extern char gStatNameBuf[];                                                      // 0xbfe9b0
 static inline CPathNode* Node_425(CNodeAddress a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
 static inline bool Same_425(CNodeAddress a, CNodeAddress b) { return a.m_wAreaId == b.m_wAreaId && a.m_wNodeId == b.m_wNodeId; }
 static inline float Coord_425(short v) { return (float)(v * 0.125); }
@@ -1409,7 +1409,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                     if (gPathLinks[nodeA->m_wAreaId][a->field_10 + k].Raw() == nodeB->Raw())
                         break;
                 // the original formats this whether or not the link was found (a leftover debug check)
-                sprintf(g_bfe9b0, "tell Obbe it happened again %d/%d %d/%d", nodeA->m_wAreaId, nodeA->m_wNodeId,
+                sprintf(gStatNameBuf, "tell Obbe it happened again %d/%d %d/%d", nodeA->m_wAreaId, nodeA->m_wNodeId,
                         nodeB->m_wAreaId, nodeB->m_wNodeId);
                 return 1;
             }
@@ -1427,21 +1427,21 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
 // when nothing fits
 // 0x4266d0
 int ChooseCarModelToLoad_4266d0(int* type) {
-    int total = (int)(g_c98fa8_426 + g_c98fac_426 + g_c98fa4_426 + g_c98fa0_426);
+    int total = (int)(g_c98fa8 + g_c98fac + g_c98fa4 + g_c98fa0);
     if (total < 1)
         return -1;
     if (g_9e0ca2 && (int)(Rand01_426() * 100.0) != 0)
         return -1;
     float f = (float)(rand() / 32767.0 * 1.0 + 0.0);
     float t = (float)total;
-    if (!(g_c98fac_426 / t <= f) && !g_9e0c83) {
+    if (!(g_c98fac / t <= f) && !g_9e0c83) {
         *type = 0x19;
         int m = g_c9c598_426;
         if (gStreamingInfo[m].loadState != 1)
             return -1;
         return m;
     }
-    if (f < (g_c98fa8_426 + g_c98fac_426) / t || g_9e0c83) {
+    if (f < (g_c98fa8 + g_c98fac) / t || g_9e0c83) {
         CZoneInfo* z = gCurrentZoneInfo;
         if (g_c9d00a)
             return -1;
@@ -1471,11 +1471,11 @@ int ChooseCarModelToLoad_4266d0(int* type) {
         }
         return -1;
     }
-    if ((g_c98fa8_426 + g_c98fac_426 + g_c98fa4_426) / t <= f) {
+    if ((g_c98fa8 + g_c98fac + g_c98fa4) / t <= f) {
         *type = 0;
         if (g_abbe10 != -1)
             return g_abbe10;
-        return gIdList_c9bd50.ChooseModel(1, 0);
+        return gAppropriateCars.ChooseModel(1, 0);
     }
     if (!GangWarFightingGoingOn() && !g_c9d00c) {
         *type = 0xd;
@@ -1484,7 +1484,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
     return -1;
 }
 
-extern unsigned char gCurrentPlayer_4269;      // 0xc100bc
+extern unsigned char gPlayerIndex;      // 0xc100bc
 extern unsigned char gActiveCam;               // 0xbfc4a1
 extern char gCams_bfc5c3[][0x238];             // 0xbfc5c3 (+0, +1, +2 of each camera: flags)
 extern float g_bfc53c;                         // 0xbfc53c
@@ -1515,7 +1515,7 @@ void RemoveDistantCar(CVehicle* v) {
             Delete_4269(v);
             return;
         }
-        CVector c = *FindPlayerCoors_560f20(gCurrentPlayer_4269);
+        CVector c = *FindPlayerCoors_560f20(gPlayerIndex);
         float dx = PosOf_4269(veh)->x - c.x, dy = PosOf_4269(veh)->y - c.y;
         float dist = (float)sqrt(dy * dy + dx * dx);
         float range;
@@ -1556,7 +1556,7 @@ void RemoveDistantCar(CVehicle* v) {
     }
     unsigned char st = veh->m_typeStatus >> 3;
     // the original reuses the centre read above (stale when that block was skipped); read here again
-    CVector c = *FindPlayerCoors_560f20(gCurrentPlayer_4269);
+    CVector c = *FindPlayerCoors_560f20(gPlayerIndex);
     if (veh->m_nVehicleSubType != 3 && veh->m_nVehicleSubType != 4 && veh->m_autoPilot.m_nTempAction != 0xc && (st == 2 || (st == 3 && (veh->m_autoPilot.m_nCarDrivingStyle == 0 || veh->m_autoPilot.m_nCarDrivingStyle == 4))) && gTimeMs - veh->m_autoPilot.m_nTimeSwitchedToRealPhysics > 5000 && veh->m_nTimeTillWeNeedThisCar == 0 && gTimeMs && !((CEntity*)v)->IsOnScreen()) {
         CVector d;
         d.x = PosOf_4269(veh)->x - c.x;

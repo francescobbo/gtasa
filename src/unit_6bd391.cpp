@@ -139,9 +139,9 @@ CTask* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
     }
 }
 
-void* Func_639c00(unsigned int size); // 0x639c00 operator new
+void* TaskNew(unsigned int size); // 0x639c00 operator new
 int RandomRange(int lo, int hi);      // 0x407320
-extern float g_c0fd50;                // 0xc0fd50
+extern float gTimeStep;                // 0xc0fd50
 
 // the entity's position as the original reads it inline: the matrix's, else the placement's
 static CVector* Pos_6bd391(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -293,7 +293,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                 CVector gap = Diff_6bd391(Pos_6bd391(x), Pos_6bd391(P));
                 CVector speed = x->m_vecMoveSpeed;
                 float f = speed.MagnitudeSqr();
-                bool far = 1.0f < f * g_c0fd50 * 50.0;
+                bool far = 1.0f < f * gTimeStep * 50.0;
                 if (!far) {
                     f = gap.MagnitudeSqr();
                     far = 100.0 < f;
@@ -352,7 +352,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
     float f8 = d8.MagnitudeSqr();
     CVector sp = x->m_vecMoveSpeed;
     float f9 = sp.MagnitudeSqr();
-    if (f9 * g_c0fd50 * 50.0 <= 1.0f && f8 <= 100.0)
+    if (f9 * gTimeStep * 50.0 <= 1.0f && f8 <= 100.0)
         return piVar6;
     if (16.0f <= f7)
         return piVar6;

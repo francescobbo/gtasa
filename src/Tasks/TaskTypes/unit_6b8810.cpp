@@ -362,7 +362,7 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
 
 // 0x6b99d0
 // Builds the task for `ev` (a switch on the task-type code) for the ped `ped`. Each case allocates its object
-// with Func_639c00 and runs the constructor-like call on it. The original's SEH frame is not reproduced.
+// with TaskNew and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
 CTask* CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
     CVehicle* myPed = this->field_c;
@@ -906,7 +906,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* a1, int a2, CEvent* ev) {
 // ped-hate event is a placeholder (its size and vtable are not known yet).
 float MagnitudeSqr(float* v);                                   // 0x406f30 (2D length of v, ecx = v)
 void SetCurrentWeapon(int a);                                       // 0x602660
-extern float g_c0fd50;                                                // 0x00c0fd50 (frame time)
+extern float gTimeStep;                                                // 0x00c0fd50 (frame time)
 extern char g_bffc44;                                       // 0x00bffc44 (flag)
 
 // distance between two entities' positions (to - from), 3D or 2D
@@ -927,9 +927,9 @@ static float Dist2_6bc1c0(CPlaceable* from, CPlaceable* to) {
 CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
     CPed* ped = ped_;                                     // param_2 (iVar10)
     CTask* local_20 = this->m_pSubTask; // the owner, returned when nothing changes
-    int local_14 = 200;                                          // subtask type to create, 200 = none
+    int local_93f584 = 200;                                          // subtask type to create, 200 = none
     CPed* other = 0;                                             // local_1c as a ped pointer
-    float local_18 = 0.0f;
+    float local_93f578 = 0.0f;
     CPed* tgt = 0;
     CPed* fVar2 = 0;
     char* t = 0;
@@ -971,7 +971,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
         field_10->field_7c0 = 1;
         field_10->SetPartner(0);
         if ((ped->m_nPedFlags & 0x100) != 0 && ped->m_pVehicle != 0)
-            local_14 = 0x2c0;
+            local_93f584 = 0x2c0;
     }
 
     if (0.0f < ped->m_fHealth) {
@@ -986,7 +986,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
                 if ((ped->m_nPedFlags & 0x100) == 0) goto LAB_006bcee5;
             } else if ((ped->m_nPedFlags & 0x100) == 0) {
                 if (this->field_1a == 0) {
-                    local_14 = (field_10->field_7c0 != 0) + 700;
+                    local_93f584 = (field_10->field_7c0 != 0) + 700;
                     goto LAB_006bceec;
                 }
                 goto LAB_006bcea9;
@@ -999,22 +999,22 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
         } else {
             // the target is alive
             if (field_10->field_7c0 == 0) {
-                local_14 = 1000;
+                local_93f584 = 1000;
                 if (((((fVar2->m_nPedFlags & 0x100) != 0) ||
                       (iVar6 = (intptr_t)fVar2->m_intelligence->Func_61d280(0x2bd), iVar6 != 0)) &&
                      (iVar6 = (intptr_t)ped->m_pVehicle, iVar6 != 0)) &&
                     this->field_1a == 0) {
                     if ((ped->m_nPedFlags & 0x100) == 0) {
-                        local_14 = 700;
+                        local_93f584 = 700;
                     } else {
                         if ((fVar2->m_nPedFlags & 0x100) != 0) {
-                            local_18 = Dist3_6bc1c0(ped->m_pVehicle, this->m_Criminal);
-                            if (local_18 < 60.0) {
-                                local_14 = 0x3fe;
+                            local_93f578 = Dist3_6bc1c0(ped->m_pVehicle, this->m_Criminal);
+                            if (local_93f578 < 60.0) {
+                                local_93f584 = 0x3fe;
                                 goto LAB_006bcc0a;
                             }
                         }
-                        local_14 = 0x2c5;
+                        local_93f584 = 0x2c5;
                     }
                 }
             } else {
@@ -1025,7 +1025,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
                     if ((ped->m_nPedFlags & 0x100) == 0 || (iVar6 = (intptr_t)ped->m_pVehicle, iVar6 == 0)) {
                         if (this->field_1a == 0 &&ped->m_pVehicle != 0) {
                             // ped's hate/chase distance tests (placeholder for the 0x6bc..-0x6bc6xx block)
-                            local_14 = 1000;
+                            local_93f584 = 1000;
                         }
                     }
                     // remaining branches of the target-alive cascade: see the decompiler output
@@ -1036,7 +1036,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
         }
     } else {
     LAB_006bcee5:
-        local_14 = 0x516;
+        local_93f584 = 0x516;
     }
 LAB_006bceec:
 LAB_006bcc0a:
@@ -1047,10 +1047,10 @@ LAB_006bcc0a:
     (void)bVar4;
     (void)f12;
     (void)t;
-    (void)local_18;
+    (void)local_93f578;
     (void)fVar3;
-    if (local_14 == 200) return local_20;
+    if (local_93f584 == 200) return local_20;
     if (owner->MakeAbortable(ped, 1, 0) == false) return local_20;
-    if (owner->GetTaskType() == local_14) return this->m_pSubTask;
+    if (owner->GetTaskType() == local_93f584) return this->m_pSubTask;
     return 0;
 }

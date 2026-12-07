@@ -159,7 +159,7 @@ CTaskAllocatorKillThreatsBasicRandomGroup::CTaskAllocatorKillThreatsBasicRandomG
 float g_945650 = 1.2806741e-38f; // 0x945650
 float g_945658 = 1.2806775e-38f; // 0x945658
 float g_945660 = 1.2806809e-38f; // 0x945660
-extern char g_94565c[]; // 0x94565c (allocator object, see 0x617381)
+extern char gPedGroupAllocator[]; // 0x94565c (allocator object, see 0x617381)
 extern CPedGroupDefaultTaskAllocator g_94564c[6]; // 0x94564c (6 allocator objects, 4 bytes each; see 0x617381)
 // the group default task allocator type's value (types 0..5): the address of the entry, a float or an allocator
 // 0x612990
@@ -169,7 +169,7 @@ void* Func_612990(int type) {
         case 1: return &g_945650;
         case 2: return &gPedGroupAllocStandStill_945654;
         case 3: return &g_945658;
-        case 4: return &g_94565c;
+        case 4: return &gPedGroupAllocator;
         case 5: return &g_945660;
     }
     return 0;

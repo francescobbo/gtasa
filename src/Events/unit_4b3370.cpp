@@ -44,7 +44,7 @@
 #include "World.h"
 ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 char g_9e0c9b; // 0x9e0c9b (a cheat: weapons 0, 1, 0x2e do the ped's whole health)
-extern float g_c97e7c; // 0xc97e7c (a facing threshold)
+float g_c97e7c; // 0xc97e7c (a facing threshold)
 double g_9158ac = 4.890937649986092e-31; // 0x9158ac
 float LimitAngle(float);                                                                // 0x54ca40
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
@@ -4187,7 +4187,7 @@ void CDelayedGroupEvent::Process() {
     field_c = -1;
 }
 
-extern float g_9158a4; // 0x9158a4 a hearing range override (-1)
+float g_9158a4 = -1.0f; // 0x9158a4 a hearing range override (-1)
 bool GetIsLineOfSightClear_72f(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects,
                                bool dummies, void* ignore, bool camIgnore); // 0x583820
 

@@ -337,8 +337,8 @@ void CPlayerPed::Func_628270(int type) {
 void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
 extern unsigned char g_activeCam_627;                                                                           // 0xbfc4a1
 bool ProcessLineOfSight(CVector*, CVector*, CColPoint*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90 ProcessLineOfSight
-extern CEntity* g_lineTestIgnore_627;                                                                           // 0xc100b0
-extern char g_c100b7_627;                                                                                       // 0xc100b7
+extern CEntity* gIgnoredEntity;                                                                           // 0xc100b0
+extern char g_c100b7;                                                                                       // 0xc100b7
 
 // 0x6284a0
 void CPed::UpdateAimedAtPed(bool b) {
@@ -375,8 +375,8 @@ void CPed::UpdateAimedAtPed(bool b) {
     }
     CColPoint colPoint;
     CEntity* hit = nullptr;
-    g_lineTestIgnore_627 = this;
-    g_c100b7_627 = 1;
+    gIgnoredEntity = this;
+    g_c100b7 = 1;
     if (ProcessLineOfSight(&start, &end, &colPoint, &hit, false, false, true, false, false, false, false, false) &&
         hit != this && ((CPed*)hit)->IsAlive())
         target = (CPed*)hit;
@@ -517,7 +517,7 @@ void* TaskNew(int size);                 // 0x639c00
 void* EventNew(int size);                // 0x4bd3d0
 extern float gTimeScale;                                      // 0xc0fd58
 extern void* gVtbl_CEventPlayerCommandToGroupAttack_8b739c[]; // 0x8b739c
-extern void* gVtbl_CEventPlayerCommandToGroupGather_8b7e6c[]; // 0x8b7e6c
+extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c
 extern char gGroupUsed_c96784[];                              // 0xc96784 (stride 0x2d4)
 // player data +0x34 flag 0x200 set / cleared; set (without 0x400) makes the player's group active
 // (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
@@ -1164,7 +1164,7 @@ void CPlayerPed::Func_62a0f0(int param_2) {
 extern CVector gCamFront_bfcdcc;                                  // 0xbfcdcc (camera front: x, y read here)
 CVector* FindPlayerCoors_560ce0(CVector*, int);                       // 0x560ce0
 char __fastcall Func_5fb9a0_629(void* ped, int /* unused edx */); // 0x5fb9a0
-char __fastcall Func_5fbea0_629(void* ped, int /* unused edx */); // 0x5fbea0
+char __fastcall Func_5fbea0(void* ped, int /* unused edx */); // 0x5fbea0
 float DistToLine(float* a, float* b, float* c);              // 0x415cd0
 // 0x629540
 CPed* CPed::Func_629540() {
@@ -1184,7 +1184,7 @@ CPed* CPed::Func_629540() {
         CPed* ped = &pool->objects[i];
         if (pool->flags[i].free || ped == 0) // 0x6295dd: the null test of the slot pointer (pool base + offset)
             continue;
-        if (Func_5fb9a0_629(ped, 0) || !Func_5fbea0_629(ped, 0) || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
+        if (Func_5fb9a0_629(ped, 0) || !Func_5fbea0(ped, 0) || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
             continue;
         if (ped->m_pedType == 8)
             continue;
@@ -1232,7 +1232,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     }
     if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(1000) != 0)
         return;
-    if (ped->m_pedType != 8 && gNoJoinA_9e0ca4 == 0 && gNoJoinB_9e0ca5 == 0 && gNoJoinC_9e0ca6 == 0)
+    if (ped->m_pedType != 8 && gNoJoinA_9e0ca4 == 0 && gNoJoinB == 0 && gNoJoinC == 0)
         return;
     if (gPedGroups[this->m_playerData->m_nPlayerGroup].membership.IsMember(ped))
         return;
@@ -1244,7 +1244,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
         n = cap;
     if (Func_56f540(0xb5) == 1.0f || Func_56f540(0xb5) == 2.0f)
         n = 0;
-    if ((gNoJoinA_9e0ca4 == 0 && gNoJoinB_9e0ca5 == 0 && gNoJoinC_9e0ca6 == 0) ||
+    if ((gNoJoinA_9e0ca4 == 0 && gNoJoinB == 0 && gNoJoinC == 0) ||
         gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() > 6) {
         if (gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() >= n ||
             gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() >= n) {
@@ -1404,7 +1404,7 @@ void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float m
 // Partial draft of 0x62b200 (2553 bytes; Ped.h calls it AcquireTarget, the decomp returns int). Drafted:
 // the held-target check and the setup. NOT drafted yet: the scans of the three pools (DAT_00c018a8,
 // DAT_00c018ac, DAT_00c018b4) and the probe-based candidate search, so this does not reach the asm.
-extern float gC_bfc598;                   // 0xbfc598
+extern float g_bfc598;                   // 0xbfc598
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);               // 0x54ca40
 
@@ -1449,7 +1449,7 @@ void CPed::AcquireTarget() {
     (void)heading;
     (void)a;
     (void)1.5707963705062866;
-    (void)gC_bfc598;
+    (void)g_bfc598;
     (void)LimitAngle;
     (void)GetRadianAngleBetweenPoints_54cae0;
     // The pool scans are not drafted yet: no candidate is chosen here.

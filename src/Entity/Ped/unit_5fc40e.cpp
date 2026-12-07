@@ -145,7 +145,7 @@ float Func_578d80();                                                            
 float Func_578da0();                                                                      // 0x578da0
 float Func_578dc0();                                                                      // 0x578dc0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-extern CAudioEngine gAudio; // 0x93c998
+extern CAudioEngine AudioEngine; // 0x93c998
 
 // in water: buoyancy force, splash on entering, the in-water event or the swim task's timer
 // 0x5fdc70
@@ -201,7 +201,7 @@ void CPed::ProcessBuoyancy() {
         if (GetWaterLevel(q.x, q.y, q.z, &level, true, 0)) {
             at.z = level;
             gFx.Func_4a7890(&at);
-            gAudio.ReportWaterSplash(this, -100.0f, 1);
+            AudioEngine.ReportWaterSplash(this, -100.0f, 1);
         }
     }
     m_physicalFlags |= 0x8000100;

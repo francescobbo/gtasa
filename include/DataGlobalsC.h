@@ -67,13 +67,13 @@ extern char gPedGroupIntel_p2[8][0x2d4]; // 0xc967b0
 extern unsigned short g_c97e3c[]; // 0xc97e3c
 extern unsigned char g_c97e64[20]; // 0xc97e64
 extern CPedStat* gPedStats_c98f84; // 0xc98f84
-extern float g_c98fa0_426; // 0xc98fa0
-extern float g_c98fb0_62d; // 0xc98fb0
+extern float g_c98fa0; // 0xc98fa0
+extern float g_c98fb0; // 0xc98fb0
 extern int g_c98fd4; // 0xc98fd4
 extern int g_c98fe0; // 0xc98fe0
 extern unsigned char gPedGroupChances[]; // 0xc98fe8
 extern unsigned char gPedCountTable[12][2][20]; // 0xc9b1a8
-extern int g_c9bfc0_632; // 0xc9bfc0
+extern int g_c9bfc0; // 0xc9bfc0
 extern char g_c9d00a; // 0xc9d00a
 extern char g_c9d00b; // 0xc9d00b
 extern unsigned char g_c9d00e_d; // 0xc9d00e
@@ -85,7 +85,7 @@ extern char gSequenceInUse[0x40]; // 0xca50c0
 extern int g_ca5118_4ca[]; // 0xca5118
 struct CPointRoute;
 extern CPointRoute gRoute_ca64a0_s0; // 0xca64a0
-extern float g_ca6dc0_631; // 0xca6dc0
+extern float g_ca6dc0; // 0xca6dc0
 extern char gGxtBuf[]; // 0xca7c48
 extern unsigned char gGeneratorsForced; // 0xca8970
 extern unsigned char g_ca8971_6f4; // 0xca8971
@@ -140,8 +140,8 @@ extern struct CStencilShadowObject* gRecUsed_d0bba4; // 0xd0bba4
 extern char g_d0d000; // 0xd0d000
 extern unsigned char gLightningFlash; // 0xd0d001
 extern int g_d0d014; // 0xd0d014
-extern short g_d0d06c; // 0xd0d06c
-extern short g_d0d070; // 0xd0d070
+extern short gNewWeather; // 0xd0d06c
+extern short gOldWeather; // 0xd0d070
 extern CVector gWindDir; // 0xd0d098 the wind direction (gta-reversed CWeather::WindDir; the effects manager takes it with the strength 0xd0d040)
 extern int g_d13770; // 0xd13770
 extern int gUnderWaterFlags_75d; // 0xd13774

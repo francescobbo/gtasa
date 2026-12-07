@@ -41,7 +41,7 @@ char g_9e2211; // 0x9e2211
 int g_9e2298; // 0x9e2298
 CEntryExit* g_9e229c; // 0x9e229c (the owner's type: unit_440b90.cpp)
 int g_9e22a4; // 0x9e22a4
-extern CEntryExit* g_9e22ac;                               // 0x9e22ac
+extern CEntryExit* gEntryExitActive;                               // 0x9e22ac
 extern char g_9e22c0[];                              // 0x9e22c0
 float g_9e22c8; // 0x9e22c8
 float g_9e22cc; // 0x9e22cc
@@ -59,7 +59,7 @@ extern char g_c07783;                                // 0xc07783
 extern float g_ca6da4[];                             // 0xca6da4
 extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c
 extern void* g_8a2af8[];                             // 0x8a2af8
-extern CText gText_441;           // 0x949960
+extern CText gText;           // 0x949960
 
 extern void SetIplExtraPos(void* pos);                                                                                                                        // 0x4045f0
 extern void SetPopulationEnabled(int v);                                                                                                                            // 0x407cd0
@@ -78,7 +78,7 @@ extern void ProcessScripts();                                                   
 extern void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);                                                                                                             // 0x48bfe0
 extern void Func_4a0db0();                                                                                                                                 // 0x4a0db0
 extern void Func_4a1b80(char* ee);                                                                                                                         // 0x4a1b80
-extern void* Func_4bd3d0(unsigned int size);                                                                                                               // 0x4bd3d0
+extern void* EventNew(unsigned int size);                                                                                                               // 0x4bd3d0
 extern void SetCamPositionForFixedMode(void* pos, void* look);                                                                                                            // 0x518640 (gta-reversed, by behaviour)
 extern void TakeControlNoEntity(void* pos, int a, int b);                                                                                                          // 0x519060 (gta-reversed, by behaviour)
 extern char GetIsTimeInRange(unsigned char a, unsigned char b);                                                                                                 // 0x53aff0
@@ -96,11 +96,11 @@ extern void Func_594c80(const char* text, int v);                               
 extern void Func_5bc2b0(CPed* ped);                                                                                                                     // 0x5bc2b0
 extern void Func_62fd70();                                                                                                                                 // 0x62fd70
 extern void CreatePopulationAround();                                                                                                                                 // 0x633fc0
-extern void* Func_639c00(unsigned int size);                                                                                                               // 0x639c00
+extern void* TaskNew(unsigned int size);                                                                                                               // 0x639c00
 extern void Func_724300();                                                                                                                                 // 0x724300
 extern void Func_746350(int v);                                                                                                                            // 0x746350
 extern void RwCameraSetFarClipPlane(RwCamera* a, float b);                                                                                                                 // 0x822ab0
-extern void* Func_852ef2(unsigned int size);                                                                                                        // 0x852ef2
+extern void* operator_new_852ef2(unsigned int size);                                                                                                        // 0x852ef2
 
 // 0x440c00
 CEvent* CEventLeaderEntryExit::Clone() {
@@ -315,8 +315,8 @@ CEntity* Func_442170(CEntryExit* ee, float radius) {
 ObjectPool<CEntryExit>* __fastcall Func_442280(ObjectPool<CEntryExit>* self, int /*edx*/, unsigned int count, int /*never read (ret 8)*/) {
     unsigned long long bytes = (unsigned long long)count * 0x3c;
     unsigned int allocSize = (bytes >> 32) ? 0xffffffffu : (unsigned int)bytes;
-    self->objects = (CEntryExit*)Func_852ef2(allocSize);
-    self->flags = (PoolFlags*)Func_852ef2(count);
+    self->objects = (CEntryExit*)operator_new_852ef2(allocSize);
+    self->flags = (PoolFlags*)operator_new_852ef2(count);
     self->ownsArrays = true;
     self->size = count;
     self->firstFree = -1;
@@ -337,7 +337,7 @@ void Func_442910(CEntryExit* entryExit) {
         g_9e22d0 = -1000000.0f;
         g_9e22cc = -1000000.0f;
     }
-    if (g_9e22ac == 0) {
+    if (gEntryExitActive == 0) {
         g_9e22a0 = 0;
         CVector pos;
         FindPlayerCoors_560ce0(&pos, 0);
@@ -356,7 +356,7 @@ void Func_442910(CEntryExit* entryExit) {
         }
         entryExit->m_link = (CEntryExit*)g_9e22c0; // sic: the link holds the text buffer's address (not an entry)
         g_9e22f8 = entryExit;
-        g_9e22ac = (CEntryExit*)g_9e22c0;
+        gEntryExitActive = (CEntryExit*)g_9e22c0;
     }
 }
 
@@ -502,7 +502,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
             if (h == 0) {
                 return false;
             }
-            void** ev = (void**)Func_4bd3d0(0x10);
+            void** ev = (void**)EventNew(0x10);
             if (ev) {
                 ::new (ev) CEventAreaCodes(ped);
                 *ev = (void*)g_8a2ab4;
@@ -545,7 +545,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         g_9e22a4 = 2;
         CPedGroup* h = FindPedGroupOf(ped);
         if (h != 0) {
-            void** ev = (void**)Func_4bd3d0(0x10);
+            void** ev = (void**)EventNew(0x10);
             if (ev) {
                 ::new (ev) CEventAreaCodes(ped);
                 *ev = (void*)g_8a2ab4;
@@ -562,7 +562,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         }
     }
     if (textKey != 0) {
-        const char* txt = gText_441.Get(textKey);
+        const char* txt = gText.Get(textKey);
         Func_594c80(txt, 1);
     }
     return false;

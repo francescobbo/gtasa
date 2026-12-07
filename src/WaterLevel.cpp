@@ -305,7 +305,7 @@ bool GetWaterLevelInTriangle_7205b0(CWaterTriangle* t, float x, float y, float z
     return true;
 }
 int gNumTempVerts; // 0xced22c
-extern int gNumTempIndices;                    // 0xced2a0
+int gNumTempIndices; // 0xced2a0
 // 0x720e30
 bool Func_720e30(CVector* p, float d, bool flag) {
     float hi = gRwCamera->nearPlane;
@@ -686,12 +686,12 @@ int gWaterAlpha2 = 160; // 0x94bd74
 int gWaterAlpha = 90; // 0x94bd78 (int; read here as its low byte)
 void FlushWater_721cf0();         // 0x721cf0
 // draft: the constants and water-table globals the next two functions read
-extern int g_94bd40;                                                                                   // 0x94bd40 (radius)
-extern float g_94bd9c;                                                                                 // 0x94bd9c (block step)
+int gWaterRadius = 48; // 0x94bd40 (radius)
+float gWaterRandWobble = 0.1f; // 0x94bd9c (block step)
 float g_94bd7c = 3.57e-43f; // 0x94bd7c (colour scale for the far layer)
-extern float g_cbd808;                                                                                 // 0xcbd808
-extern float g_cbd804;                                                                                 // 0xcbd804
-extern CVector g_cbef84;                                                                               // 0xcbef84 (normal scratch of the lighting call)
+float gWaterRandU; // 0xcbd808
+float gWaterRandV; // 0xcbd804
+extern CVector gWaterVertexNormal;                                                                               // 0xcbef84 (normal scratch of the lighting call)
 void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, float* height,
                                   float* diffuse, float* glare, CVector* normal); // 0x721500
 void FlushWater_721cf0();                                                         // 0x721cf0
@@ -802,7 +802,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
             float xx = (float)(int)cellXBase;
             float dxw = camX - xx;
             float len = sqrtf(dxw * dxw + dy * dy);
-            float dist = len / (float)g_94bd40;
+            float dist = len / (float)gWaterRadius;
             float weight = 1.0f;
             if (dist <= 1.0f) {
                 if (0.75f < dist)
@@ -812,7 +812,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
             }
             if (p19 == 0) {
                 CalcWaterWaveLighting_721500((int)cellXBase, cellBase, weight * wy, weight * (wz + fz0), &wx, &camX,
-                                             &cellXfrac, &g_cbef84);
+                                             &cellXfrac, &gWaterVertexNormal);
                 // mode-0 vertex: position, height, colour
                 CIm3DVertex* v = &gTempVerts[vi];
                 v->pos.x = p13 + (float)cellXBase * (float)0.07999999821186066;
@@ -836,8 +836,8 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                 gWaterLightingIndex_cbbff8++;
             } else if (p19 == 2) {
                 CIm3DVertex* v = &gTempVerts[vi];
-                v->pos.x = g_cbd808 + g_94bd9c * (float)cellXBase;
-                v->pos.y = g_94bd9c * (float)baseYi + g_cbd804;
+                v->pos.x = gWaterRandU + gWaterRandWobble * (float)cellXBase;
+                v->pos.y = gWaterRandWobble * (float)baseYi + gWaterRandV;
                 v->pos.z = wx + (float)0.10000000149011612;
                 unsigned c = (unsigned)(int)((float)g_94bd7c * wz) & 0xff;
                 v->color = ((c | 0xffffff00u) << 8 | c) << 8 | c;
@@ -1014,10 +1014,10 @@ void RenderFlatWaterRect_723e90(int x0, int x1, int y0, int y1, CRenPar a, CRenP
     gNumTempVerts = nv + 4;
 }
 
-extern int gWaterRadius_94bd40;                       // 0x94bd40
+extern int gWaterRadius;                       // 0x94bd40
 extern int gWaterLightingIndex_cbbff8;                // 0xcbbff8
 char gWaterSkipGeometry_cc3f54; // 0xcc3f54
-extern CVector gWaterVertexNormal_cbef84;             // 0xcbef84
+extern CVector gWaterVertexNormal;             // 0xcbef84
 extern float gWaterWaveScaleX_721[8];                 // 0x94be28
 extern float gWaterWaveScaleY_721[8];                 // 0x94be48
 extern float gWaterWobble;                            // 0xd0d038
@@ -1123,7 +1123,7 @@ void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b
 
             float dx = cameraX - x;
             float dy = cameraY - y;
-            float distance = sqrtf(dx * dx + dy * dy) / gWaterRadius_94bd40;
+            float distance = sqrtf(dx * dx + dy * dy) / gWaterRadius;
             float waveStrength = 1.0f;
             if (distance > 1.0f)
                 waveStrength = 0.0f;
@@ -1136,7 +1136,7 @@ void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b
             if (pass == 0) {
                 float diffuse, glare;
                 CalcWaterWaveLighting_721500(x, y, waveStrength * bigWave, waveStrength * smallWave, &height,
-                                             &diffuse, &glare, &gWaterVertexNormal_cbef84);
+                                             &diffuse, &glare, &gWaterVertexNormal);
                 int lighting = gWaterLightingIndex_cbbff8;
                 CRGBA colour = gWaterColour_723;
                 red = (unsigned char)(int)(colour.r * diffuse);
@@ -1185,18 +1185,18 @@ int gWaterMaxY_cbbfe8; // 0xcbbfe8
 // 0x7241e0
 void SetWaterBounds_7241e0() {
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    float r = (float)gWaterRadius_94bd40;
+    float r = (float)gWaterRadius;
     gWaterMinX_cbbff4 = (int)(float)floor((float)((c->x - r) * 0.5)) * 2;
     c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gWaterMaxX_cbbff0 = (int)(float)ceil((float)((c->x + r) * 0.5)) * 2;
     c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    r = (float)gWaterRadius_94bd40;
+    r = (float)gWaterRadius;
     gWaterMinY_cbbfec = (int)(float)floor((float)((c->y - r) * 0.5)) * 2;
     c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gWaterMaxY_cbbfe8 = (int)(float)ceil((float)((c->y + r) * 0.5)) * 2;
 }
 
-extern float g_bfc52c;                    // 0xbfc52c
+float g_bfc52c; // 0xbfc52c
 float gWavyWaterLevel; // 0xbfc530
 float gWaterBlendTarget_cbef28[2]; // 0xcbef28
 // over all quads, from the camera's x / y: the 2D distance to the nearest one with waves (and its
@@ -1934,10 +1934,10 @@ extern float gWaterU1;                          // 0xcbd818
 extern float gWaterV1;                          // 0xcbd814
 extern float gWaterU2;                          // 0xcbd810
 extern float gWaterV2;                          // 0xcbd80c
-extern float gWaterRandU_cbd808;                // 0xcbd808
-extern float gWaterRandV_cbd804;                // 0xcbd804
+extern float gWaterRandU;                // 0xcbd808
+extern float gWaterRandV;                // 0xcbd804
 float gWaterRandMax_94be98 = 0.01f; // 0x94be98
-extern float gWaterRandWobble_94bd9c;           // 0x94bd9c
+extern float gWaterRandWobble;           // 0x94bd9c
 extern float gWaterCol[4];                      // 0xc0f708 (time-cycle water r, g, b, a)
 extern int gWaterAlpha;                         // 0x94bd78
 extern int gWaterAlpha2;                        // 0x94bd74
@@ -2040,11 +2040,11 @@ void RenderWater() {
     gWaterV2 = (float)(c2 * 0.04 * 0.6 + gWaterUV_94bd8c[3]);
     float w = gWaterRandMax_94be98;
     float r1 = (float)(rand() / 32767.0);
-    gWaterRandU_cbd808 = (w - 0.0f) * r1 + 0.0f;
+    gWaterRandU = (w - 0.0f) * r1 + 0.0f;
     w = gWaterRandMax_94be98;
     float r2 = (float)(rand() / 32767.0);
-    gWaterRandU_cbd808 = gWaterRandWobble_94bd9c * sinf(t2) + gWaterRandU_cbd808;
-    gWaterRandV_cbd804 = c2 * gWaterRandWobble_94bd9c + ((w - 0.0f) * r2 + 0.0f);
+    gWaterRandU = gWaterRandWobble * sinf(t2) + gWaterRandU;
+    gWaterRandV = c2 * gWaterRandWobble + ((w - 0.0f) * r2 + 0.0f);
     gWaterColour_723.r = (unsigned char)(int)gWaterCol[0];
     gWaterColour_723.g = (unsigned char)(int)gWaterCol[1];
     gWaterColour_723.b = (unsigned char)(int)gWaterCol[2];
@@ -2289,11 +2289,11 @@ void RenderBoatWakes_7271a0() {
 // 0x729690
 tUserList::~tUserList() {}
 
-extern int gDraft_94bd40;    // 0x94bd40
+extern int gWaterRadius;    // 0x94bd40
 
 // 0x7214a0
 long double Func_7214a0(float param_1) {
-    param_1 = param_1 / (float)gDraft_94bd40;
+    param_1 = param_1 / (float)gWaterRadius;
     if (1.0 < param_1) {
         return (long double)0.0;
     }

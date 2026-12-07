@@ -132,9 +132,9 @@ bool CEntity::HasPreRenderEffects() {
     if (IsKind12_5426(mi) || (mi->m_nFlags & 0x7800) == 0x4800 || m_modelIndex == g_93fe20 ||
         m_modelIndex == g_93fe24 || m_modelIndex == g_93fe28 || m_modelIndex == g_93fe2c ||
         m_modelIndex == g_93fe34 || m_modelIndex == 0x159 || m_modelIndex == 0x156 || m_modelIndex == 0x158 ||
-        m_modelIndex == g_93fec0 || m_modelIndex == gMI_93ff68_545 || m_modelIndex == g_93ffa4 ||
+        m_modelIndex == g_93fec0 || m_modelIndex == g_93ff68 || m_modelIndex == g_93ffa4 ||
         m_modelIndex == g_93ff88 || m_modelIndex == g_93ffc8 || m_modelIndex == g_93ff84 ||
-        m_modelIndex == gMI_93ffa0_545 || m_modelIndex == gMI_93ffe8_545 || IsGlassModel(this) ||
+        m_modelIndex == g_93ffa0 || m_modelIndex == g_93ffe8 || IsGlassModel(this) ||
         m_type == 4 && (((CObject*)this)->m_objectFlags & 1) || IsTrafficLight(m_modelIndex) || // +0x140: a CObject field
         m_modelIndex == g_93fda0 || m_modelIndex == g_93fda4 || m_modelIndex == g_93fda8 ||
         m_modelIndex == g_93fdac)
@@ -553,7 +553,7 @@ void* GetFirstAtomic(void* clump);                                              
 void* AtomicRemoveAnimFromSkin(void*, void*);                                         // 0x762330
 void RemoveTxdRef_409b50(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
 int gNumBuildingsWithRw; // 0xbfeb1c
-extern CPtrListDouble gAnimatedBuildings_c100cc;                                      // 0xc100cc
+extern CPtrListDouble gListMovingEntityPtrs;                                      // 0xc100cc
 extern char gCreatingDamaged;                                                         // 0xb12810
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
 bool IsGlassBreakable(CEntity* e);                                                   // 0x4a3130
@@ -646,7 +646,7 @@ void CEntity::CreateRwObject() {
                 n = p;
             } else
                 n = 0;
-            n->AddToList(&gAnimatedBuildings_c100cc);
+            n->AddToList(&gListMovingEntityPtrs);
         }
         if (m_lod && m_lod->m_rwObject && m_lod->m_rwObject->type == 2) {
             CAnimAssoc* h = (CAnimAssoc*)GetAnimHierarchy(m_lod->m_rwObject);
@@ -697,7 +697,7 @@ void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
                 n = p;
             } else
                 n = 0;
-            n->AddToList(&gAnimatedBuildings_c100cc);
+            n->AddToList(&gListMovingEntityPtrs);
         }
     }
     ((gModelInfos[m_modelIndex]))->AddRef();
@@ -715,7 +715,7 @@ void CEntity::DetachFromRwObject() {
         CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
         if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
             (m_typeStatus & 7) != 4)
-            gAnimatedBuildings_c100cc.DeleteItem(this);
+            gListMovingEntityPtrs.DeleteItem(this);
         Remove2dEffects();
     }
     m_rwObject = 0;
@@ -749,7 +749,7 @@ void CEntity::DeleteRwObject() {
     CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
     if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
         (m_typeStatus & 7) != 4)
-        gAnimatedBuildings_c100cc.DeleteItem(this);
+        gListMovingEntityPtrs.DeleteItem(this);
     Remove2dEffects();
     Func_734b90();
 }
@@ -1266,7 +1266,7 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
 void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 void* gShadowTex; // 0xcdb2f4
-// 0xbfcdbc: gAudioCameraMatrix.right (AEAudioGameState.h declares the CMatrix)
+// 0xbfcdbc: gCamMatrix_bfcdbc.right (AEAudioGameState.h declares the CMatrix)
 extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
 // the camera's and the entity's positions, inlined in the original at every use
 static __forceinline CVector* CamPos_545() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
@@ -1355,7 +1355,7 @@ void CEntity::PreRender() {
                             (float)(c * 0.6000000238418579), (unsigned char)(int)(c * 255.0),
                             (unsigned char)(int)(c * 220.0), (unsigned char)(int)(c * 190.0));
             }
-        } else if (id == gMI_93ffe8_545) {
+        } else if (id == g_93ffe8) {
             float c = (float)((rand() & 0xf) * 0.0625);
             if (!(0.5f < c))
                 c = 0.5f;
@@ -1369,13 +1369,13 @@ void CEntity::PreRender() {
             UpdateRW();
             UpdateRwFrame();
         } else if ((short)id == 0x156) {
-            d = VecScale_545(0.07f, gAudioCameraMatrix.right);
+            d = VecScale_545(0.07f, gCamMatrix_bfcdbc.right);
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
                 Func_74e200((intptr_t)this, 100, 100, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
         } else if ((short)id == 0x158) {
-            d = VecScale_545(0.07f, gAudioCameraMatrix.right);
+            d = VecScale_545(0.07f, gCamMatrix_bfcdbc.right);
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f) {
@@ -1392,14 +1392,14 @@ void CEntity::PreRender() {
                 StoreShadowToBeRendered(1, gShadowTex, &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
                                         (unsigned char)in, (unsigned char)in, 20.0f, 0, 1.0f, 0, 0);
             }
-        } else if (id == gMI_93ff68_545 || id == g_93ffa4 || id == g_93ff88 || id == g_93ffc8 || id == g_93ff84) {
+        } else if (id == g_93ff68 || id == g_93ffa4 || id == g_93ff88 || id == g_93ffc8 || id == g_93ff84) {
             d2 = VecSub_545(*CamPos_545(), *EntPos_545(this));
             if (d2.Magnitude() < 110.0f) {
                 p2 = *EntPos_545(this);
                 StoreShadowToBeRendered(1, gShadowTex, &p2, 2.0f, 0.0f, 0.0f, -2.0f, 0x80, 0x80, 0x80, 0x80,
                                         50.0f, 0, 1.0f, 0, 0);
             }
-        } else if (id == gMI_93ffa0_545)
+        } else if (id == g_93ffa0)
             BuildWindSockMatrix();
     }
     // pole shadows (and the 0x4a4050 effect) of some models

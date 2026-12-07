@@ -60,6 +60,8 @@
 #include "Pools.h"
 #include "StencilShadowObject.h"
 #include "rw_api.h"
+float gSunGlare; // 0xd0d030
+short gNewWeather; // 0xd0d06c
 struct CStencilShadowObject* gRecUsed_d0bba4; // 0xd0bba4
 float g_d0cffc; // 0xd0cffc
 unsigned char gLightningFlash; // 0xd0d001
@@ -74,7 +76,7 @@ float gInterp; // 0xd0d05c
 float g_d0d074; // 0xd0d074
 float g_d0d044; // 0xd0d044
 float g_d0d084; // 0xd0d084
-extern short gWeatherRegion;   // 0xd0d064
+short gWeatherRegion; // 0xd0d064
 int gWeatherCycleIndex; // 0xd0d060
 int gNumRainStreaks; // 0xd0d004
 int g_d0d00c; // 0xd0d00c
@@ -1044,7 +1046,7 @@ void CWaterCannon::Func_75c770(int frame) {
     }
     for (int k = 0; k < 32; k++)
         if (alive[k])
-            g_bff250.Extinguish(m_sectionPoint[k], 2.0f, 0.5f);
+            gFireManager.Extinguish(m_sectionPoint[k], 2.0f, 0.5f);
     if (((frame + gFrameCounter) & 3) == 0)
         Func_75ba00();
     int k;
@@ -1082,7 +1084,7 @@ void Func_75c8c0() {
         }
         for (int k = 0; k < 32; k++)
             if (((char*)r->field_30c)[k])
-                g_bff250.Extinguish(r->m_sectionPoint[k], 2.0f, 0.5f);
+                gFireManager.Extinguish(r->m_sectionPoint[k], 2.0f, 0.5f);
         if (!((i + gFrameCounter) & 3))
             (r)->Func_75ba00();
         short k;
@@ -1098,10 +1100,10 @@ void Func_75c8c0() {
 void Func_75cad0() {
     gInterp = 0.0f;
     g_d0d074 = 0.0f;
-    g_d0d06c = 0;
+    gNewWeather = 0;
     g_d0d044 = 0.0f;
     g_d0d084 = 0.0f;
-    g_d0d070 = 0;
+    gOldWeather = 0;
     gWeatherRegion = 0;
     gWeatherCycleIndex = 0;
     g_d0d068 = -1;
@@ -1120,8 +1122,8 @@ void Func_75cb40(short a0) { g_d0d068 = a0; }
 // 0x75cb50
 void ForceWeatherNow(short t) {
     g_d0d068 = t;
-    g_d0d070 = t;
-    g_d0d06c = t;
+    gOldWeather = t;
+    gNewWeather = t;
 }
 
 // 0x75cb70
@@ -1180,7 +1182,7 @@ unsigned char gLightningBurst_d0d002; // 0xd0d002
 unsigned gLightningStartTime_d0d010; // 0xd0d010
 unsigned gLightningFlashLength; // 0xd0d018 (int view)
 unsigned gLightningStartFrame_d0d01c; // 0xd0d01c
-extern float g_d0cffc, g_d0d020, g_d0d028, g_d0d02c, g_d0d030, g_d0d034, g_d0d038, g_d0d03c, g_d0d040; // see below
+extern float g_d0cffc, g_d0d020, g_d0d028, g_d0d02c, gSunGlare, g_d0d034, g_d0d038, g_d0d03c, g_d0d040; // see below
 extern float g_d0d044, g_d0d048, g_d0d04c, g_d0d050, g_d0d054, g_d0d058, g_d0d074, gUnderWaterness, g_d0d084;
 extern float g_d0d088, g_d0d0c8, g_d0d0fc, g_d0d100;
 extern char g_d0d0f8;
@@ -1370,7 +1372,7 @@ int* gStreakY_d0d0d4; // 0xd0d0d4
 int* gStreakZ_d0d0d0; // 0xd0d0d0
 unsigned char* gStreakA_d0d0cc; // 0xd0d0cc
 float g_bfcdd4; // 0xbfcdd4
-void* operator_new(unsigned n);        // 0x852ef2 (allocation)
+void* operator_new_852ef2(unsigned n);        // 0x852ef2 (allocation)
 int RandomRange(int lo, int hi);       // 0x407320
 static inline float Rnd_75d() { return (float)(rand() / 32767.0); }
 // up to 32 rain streaks (integer positions near the camera, respawned when faded, too far or below 0)
@@ -1395,10 +1397,10 @@ void RenderRainStreaks() {
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     if (!gStreakX_d0d0d8) {
-        gStreakY_d0d0d4 = (int*)operator_new(0x80);
-        gStreakX_d0d0d8 = (int*)operator_new(0x80);
-        gStreakZ_d0d0d0 = (int*)operator_new(0x80);
-        gStreakA_d0d0cc = (unsigned char*)operator_new(0x20);
+        gStreakY_d0d0d4 = (int*)operator_new_852ef2(0x80);
+        gStreakX_d0d0d8 = (int*)operator_new_852ef2(0x80);
+        gStreakZ_d0d0d0 = (int*)operator_new_852ef2(0x80);
+        gStreakA_d0d0cc = (unsigned char*)operator_new_852ef2(0x20);
         for (int i = 0; i < 32; i++) {
             gStreakY_d0d0d4[i] = 0;
             gStreakX_d0d0d8[i] = 0;
@@ -1563,18 +1565,18 @@ void UpdateWeather_75df20() {
         float interp = (float)((gClockMinutes + (unsigned char)gClockSeconds / 60.0) / 60.0);
         if (gInterp > interp) {
             SetWeatherRegion_75cc60(0);
-            g_d0d070 = g_d0d06c;
+            gOldWeather = gNewWeather;
             if (g_d0d068 < 0) {
                 if (CamPos_75d()->z < 950.0) {
                     gWeatherCycleIndex = (gWeatherCycleIndex + 1) % 64;
-                    g_d0d06c = Func_75cb80()[gWeatherCycleIndex];
+                    gNewWeather = Func_75cb80()[gWeatherCycleIndex];
                 }
             } else
-                g_d0d06c = g_d0d068;
+                gNewWeather = g_d0d068;
         }
         gInterp = interp;
     }
-    short oldT = g_d0d070, newT = g_d0d06c;
+    short oldT = gOldWeather, newT = gNewWeather;
     float interp = gInterp;
 
     // lightning
@@ -1655,22 +1657,22 @@ void UpdateWeather_75df20() {
         g_d0d034 = 1.0f - a * 4.0;
     } else
         g_d0d034 = 0.0f;
-    g_d0d030 = IsSunnyish_75d(oldT) ? 1.0f - interp : 0.0f;
+    gSunGlare = IsSunnyish_75d(oldT) ? 1.0f - interp : 0.0f;
     if (IsSunnyish_75d(newT))
-        g_d0d030 += interp;
-    if (0.0f < g_d0d030) {
+        gSunGlare += interp;
+    if (0.0f < gSunGlare) {
         float w = gWindSpeeds_c0fc60[gTimeCycleIndex][0];
         float f = w * 7.0;
         if (1.0 < w * 7.0)
             f = 1.0f;
-        g_d0d030 = f * g_d0d030;
-        float c = g_d0d030 < 0.0f ? 0.0f : g_d0d030;
+        gSunGlare = f * gSunGlare;
+        float c = gSunGlare < 0.0f ? 0.0f : gSunGlare;
         if (c > 1.0f)
-            g_d0d030 = 1.0f;
-        else if (g_d0d030 < 0.0f)
-            g_d0d030 = 0.0f;
+            gSunGlare = 1.0f;
+        else if (gSunGlare < 0.0f)
+            gSunGlare = 0.0f;
         if (!g_ce94eb)
-            g_d0d030 = g_d0d030 * (1.0f - (rand() & 0x1f) * 0.007);
+            gSunGlare = gSunGlare * (1.0f - (rand() & 0x1f) * 0.007);
     }
 
     // sandstorm (types 18 17 11 0) fading in during the configured hours
@@ -1824,7 +1826,7 @@ heatDone:
     if ((&FindPlayerPed(-1)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask() &&
         (&FindPlayerPed(-1)->m_intelligence->m_TaskMgr)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
         sheltered = true;
-    if (IsSunnyish_75d(g_d0d06c) && gCurrArea == 0 && g_bd6f3d == 0 && !(gFrameCounter & 7) && sheltered)
+    if (IsSunnyish_75d(gNewWeather) && gCurrArea == 0 && g_bd6f3d == 0 && !(gFrameCounter & 7) && sheltered)
         FindPlayerPed(-1); // sic: result unused
     Func_75dcf0();
     gWeatherAudio_94d6c8.Func_510a00();
@@ -2388,8 +2390,8 @@ void Func_75cdc0() {
         case 0: c = gWeatherCycle0_94d570; break;
     }
     g_d0d068 = -1;
-    g_d0d070 = c[0];
-    g_d0d06c = c[0];
+    gOldWeather = c[0];
+    gNewWeather = c[0];
 }
 
 // 0x75ef10 target: ?Func_75ef10@@YAXMMMHM@Z

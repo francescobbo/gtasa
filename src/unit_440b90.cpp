@@ -18,6 +18,7 @@
 #include <new>
 #include "Zone.h"
 #include "DataGlobalsC.h"
+int g_9e22a0; // 0x9e22a0
 ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0
 unsigned int g_9e22b4; // 0x9e22b4
 extern CEntryExit* gEntryExitStack_9e2200[]; // 0x9e2200 (0x9e21fc is the element before it)
@@ -498,7 +499,7 @@ CEventLeaderEntryExit::CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {
 // 0x440c70 target: ??_GCEventLeaderEntryExit@@UAEPAXI@Z
 
 unsigned int gGlobalDraft_9e2214; // 0x9e2214
-extern CEntity* gGlobalDraft_9e2218[32];              // 0x9e2218
+CEntity* g_9e2218[32]; // 0x9e2218
 void Func_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
 
 // 0x4410c0
@@ -516,7 +517,7 @@ void CEntryExit::RequestObjectsInFrustum() {
 void Func_441810() {
     while (g_9e22b4 != 0) {
         g_9e22b4 = g_9e22b4 + -1;
-        gGlobalDraft_9e2218[g_9e22b4]->m_areaCode = (unsigned char)gGlobalDraft_9e2214;
+        g_9e2218[g_9e22b4]->m_areaCode = (unsigned char)gGlobalDraft_9e2214;
     }
     g_9e22b4 = 0xffffffff;
     return;
@@ -599,7 +600,7 @@ void CEntryExit::RequestAmbientPeds() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern int gBranchDraft_945cbc;                 // 0x945cbc
+extern int g_945cbc;                 // 0x945cbc
 void BranchBulkCall_630f60(CVector v, float f); // 0x630f60 (the vector is copied as three dwords)
 void Func_6343d0(int c, CVector v);   // 0x6343d0
 
@@ -612,7 +613,7 @@ void CEntryExit::Func_4412c0(float* param_2) {
 
     g_c9d00e_d = 0;
     if (gCurrArea == 0) {
-        gBranchDraft_945cbc = 0;
+        g_945cbc = 0;
         BranchBulkCall_630f60(*(CVector*)param_2, (float)(g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0));
         return;
     }
@@ -634,12 +635,12 @@ LAB_00441375:
     } else {
         cVar1 = field_36;
     }
-    gBranchDraft_945cbc = (int)cVar1;
+    g_945cbc = (int)cVar1;
     Func_6343d0((int)cVar1, *(CVector*)param_2);
 }
 
 extern CEntity* gCastDraft_d19d28[];      // 0xd19d28
-extern CEntity* gCastDraft_9e2218[32];    // 0x9e2218
+extern CEntity* g_9e2218[32];    // 0x9e2218
 int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix); // 0x56ae40
 
 // 0x441770
@@ -662,7 +663,7 @@ void Func_441770() {
                 break;
             pvVar1 = *piVar5;
             if ((pvVar1->m_areaCode == gCurrArea) && (pvVar1 != (void*)pvVar3)) {
-                gCastDraft_9e2218[iVar4] = pvVar1;
+                g_9e2218[iVar4] = pvVar1;
                 g_9e22b4 = iVar4 + 1;
                 pvVar1->m_areaCode = 0xd;
                 iVar4 = g_9e22b4;

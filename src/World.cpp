@@ -64,7 +64,7 @@ extern char g_c100bb;             // 0xc100bb
 void Func_405f90();               // 0x405f90
 extern CText gText;               // 0x949960
 float g_c100ac; // 0xc100ac
-extern char g_c100b7;             // 0xc100b7
+char g_c100b7; // 0xc100b7
 extern char g_c100b8;             // 0xc100b8
 char g_c100b9; // 0xc100b9
 
@@ -127,8 +127,8 @@ void WorldRemove(CEntity* e) {
         ((CPhysical*)e)->RemoveFromMovingList();
 }
 
-extern unsigned short gScanCode;    // 0xc100c0
-extern CEntity* gIgnoredEntity_57c; // 0xc100b0 (skipped by the line tests)
+extern unsigned short gScanCode; // 0xc100c0 keep extern: a definition in this unit changes the code of 0x57c580
+extern CEntity* gIgnoredEntity; // 0xc100b0 (skipped by the line tests)
 int gLineTests; // 0xc100a8 (sum of 0x9dd148 per hit)
 extern int gNumLineSphereTests;     // 0x9dd148 (placeholder meaning)
 inline unsigned short& ScanCode_57c(CEntity* e) { return e->m_ScanCode; } // CEntity +0x2c as a short
@@ -145,7 +145,7 @@ bool Func_57c4b0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
     for (CPtrNode* n = *list; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
-        if (ScanCode_57c(e) != gScanCode && (e->m_flags & 1) && e != gIgnoredEntity_57c) {
+        if (ScanCode_57c(e) != gScanCode && (e->m_flags & 1) && e != gIgnoredEntity) {
             ScanCode_57c(e) = gScanCode;
             if (!e->m_matrix) {
                 e->AllocateMatrix();
@@ -431,7 +431,7 @@ bool Func_57db90(CPtrNode** list, CColLine* line, bool a2, bool checkTime) {
         if (ScanCode_57c(e) == gScanCode || !(e->m_flags & 1))
             continue;
         ScanCode_57c(e) = gScanCode;
-        if (e == gIgnoredEntity_57c)
+        if (e == gIgnoredEntity)
             continue;
         if (checkTime && IsObjectIgnored(e))
             continue;
@@ -897,7 +897,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
     do {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
-        if (ScanCode_57c(e) == gScanCode || e == gIgnoredEntity_57c || (!(e->m_flags & 1) && !deadPeds && !flaggedPeds))
+        if (ScanCode_57c(e) == gScanCode || e == gIgnoredEntity || (!(e->m_flags & 1) && !deadPeds && !flaggedPeds))
             continue;
         if (a6 && !IsModelGarageDoor(e->m_modelIndex)) {
             bool lowHour = g_93eb11 < 10;
@@ -1041,7 +1041,7 @@ static inline void ControlOne_581(CEntity* e) {
 }
 float gFloat_9408d4 = 0.2f; // 0x9408d4
 float gFloat_9408d0 = 3000.0f; // 0x9408d0
-extern float gTimeStep_c0fd50;                                                                    // 0xc0fd50
+extern float gTimeStep;                                                                    // 0xc0fd50
 bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
 void SlowVehicleAtPathNode(CEntity* v);                                                       // 0x425790
@@ -1078,7 +1078,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 if ((((CPhysical*)e)->m_physicalFlags & 4) == 0) {
                     CObjectInfo* objInfo = ((CObject*)e)->m_objectData;
                     int model = e->m_modelIndex;
-                    if (objInfo->uprootLimit < force || model == (int)gMI_93fe88_580 || model == (int)gMI_93fe8c_580) {
+                    if (objInfo->uprootLimit < force || model == (int)gModelId_93fe88 || model == (int)gModelId_93fe8c) {
                         if (!IsGlassModel(e)) {
                             e->SetIsStatic(0);
                             ((CPhysical*)e)->AddToMovingList();
@@ -1094,7 +1094,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                         }
                     }
                 }
-                if (e->m_modelIndex == (int)gMI_93ff98_580 && creator == (CEntity*)FindPlayerPed(-1)) {
+                if (e->m_modelIndex == (int)gModelId_93ff98 && creator == (CEntity*)FindPlayerPed(-1)) {
                     float f = ((radius - dist) * 2.0f) / radius;
                     if (f > 1.0f) f = 1.0f;
                     ((CObject*)e)->m_health -= (f + f);
@@ -1253,7 +1253,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     }
                     float lift;
                     if ((*(unsigned char*)&((CPed*)e)->m_nPedFlags & 1) == 0 || (e->m_flags & 1) == 0) {
-                        lift = mass * -3.689349e+19f * gTimeStep_c0fd50;
+                        lift = mass * -3.689349e+19f * gTimeStep;
                     } else {
                         ((CPed*)e)->m_nPedFlags &= ~1u;
                         lift = 0.0f;
@@ -1887,8 +1887,8 @@ CSector::~CSector() {} // the members' destructors flush the lists
 // bulk pass (agent 5): the rest of the unit, address order
 
 int gNumColPoints_c100c4; // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
-extern int gCutsceneState_57d;         // 0xbd6f38
-extern char g_bfe9b0[];                // 0xbfe9b0 debug message buffer
+extern int gCutsceneState;         // 0xbd6f38
+extern char gStatNameBuf[];                // 0xbfe9b0 debug message buffer
 void ShutdownIplStore();                    // 0x406060
 void Func_634370();                    // 0x634370
 void Func_567550();                    // 0x567550
@@ -2120,26 +2120,26 @@ void Func_57d250() {
     unsigned i = 0;
     for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)gRepeatSectors; s += 2, i++) {
         if (s[0]) {
-            sprintf(g_bfe9b0, "Building overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gStatNameBuf, "Building overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CPtrList*)&s[0])->Flush();
         }
         if (s[1]) {
-            sprintf(g_bfe9b0, "Dummy overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gStatNameBuf, "Dummy overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CPtrListDouble*)&s[1])->Flush();
         }
     }
     i = 0;
     for (CPtrNode** r = &RepeatHeads(0)[2]; (intptr_t)r < (intptr_t)&RepeatHeads(256)[2]; r += 3, i++) {
         if (r[-2]) {
-            sprintf(g_bfe9b0, "Vehicle overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gStatNameBuf, "Vehicle overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CPtrListDouble*)&r[-2])->Flush();
         }
         if (r[-1]) {
-            sprintf(g_bfe9b0, "Ped overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gStatNameBuf, "Ped overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CPtrListDouble*)&r[-1])->Flush();
         }
         if (r[0]) {
-            sprintf(g_bfe9b0, "Object overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gStatNameBuf, "Object overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CPtrListDouble*)&r[0])->Flush();
         }
     }
@@ -2153,7 +2153,7 @@ void Func_57d250() {
 // ped of the repeat sectors deleted
 // 0x57d5d0
 void Func_57d5d0() {
-    if (gCutsceneState_57d == 2)
+    if (gCutsceneState == 2)
         Func_4e0060();
     Func_76cc60();
     Func_5b8a00();
@@ -2688,7 +2688,7 @@ static inline int Clamp_582(int i) {
 
 // entities of the chosen kinds whose bounding sphere's cube overlaps the box mn..mx (0x57e370 per sector)
 // 0x582110
-void Func_582110(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
+void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles,
                  bool peds, bool objects, bool dummies) {
     int x1 = Sector_582(mn->x), y1 = Sector_582(mn->y);
     int x2 = Sector_582(mx->x), y2 = Sector_582(mx->y);
@@ -2794,7 +2794,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                  bool a6, float a7); // 0x580a90
 // an explosion's push on the vehicles, peds and objects of the repeat sectors within radius of pos
 // 0x5847d0
-void Func_5847d0(CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator, bool a5, float a6) {
+void TriggerExplosion(CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator, bool a5, float a6) {
     int x1 = Sector_582(pos->x - radius);
     int x2 = Sector_582(pos->x + radius);
     int y2 = Sector_582(pos->y + radius);
@@ -2847,7 +2847,7 @@ void Func_582bd0(CEntity* e) {
     float hh;
     CVector p;
     int m = e->m_modelIndex;
-    if (m == gModel_93fdd0 || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == g_93fe1c || m == g_93fe84 || m == gMI_93fe94 || m == gModel_93fdd4 || m == g_93fea8 || m == gModelId_93feb0 || m == gModelId_93fea0)
+    if (m == gModel_93fdd0 || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == g_93fe1c || m == g_93fe84 || m == gModelId_93fe94 || m == gModel_93fdd4 || m == g_93fea8 || m == gModelId_93feb0 || m == gModelId_93fea0)
         goto ground;
     {
         CAtomicModelInfo* mi = (CAtomicModelInfo*)((gModelInfos[m]));

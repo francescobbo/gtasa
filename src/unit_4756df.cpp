@@ -405,7 +405,7 @@ short CStreamedScripts::Find(short id) {
 
 // the streamed scripts (0xabf4d0, 0x20 each: code +0, users +4, size +0x1c)
 bool FindChunk(void* stream, const char* name);      // 0x46a070
-void* operator_new(unsigned size);                   // 0x852ef2
+void* operator_new_852ef2(unsigned size);                   // 0x852ef2
 int RwStreamRead(void* stream, void* buf, int size); // 0x8211e0
 CRunningScript* StartNewScript_469cb0(int ip);       // 0x469cb0
 void ClearModelFlag4(int model);                     // 0x40a130
@@ -413,7 +413,7 @@ void ClearModelFlag4(int model);                     // 0x40a130
 bool CStreamedScripts::LoadStreamedScript(void* stream, int index) {
     if (!FindChunk(stream, "UnKown"))
         return false;
-    void* code = operator_new(entries[index].m_SizeInBytes);
+    void* code = operator_new_852ef2(entries[index].m_SizeInBytes);
     entries[index].m_StreamedScriptMemory = (char*)code;
     RwStreamRead(stream, code, entries[index].m_SizeInBytes);
     return true;
@@ -509,7 +509,7 @@ void Func_53b1c0(int param_1);               // 0x53b1c0
 void Func_45e6d0_873(int a);                 // 0x45e6d0
 extern unsigned char gClockMonth;            // 0xbfd4c9
 extern unsigned char gClockDay;              // 0xbfd4c8
-void* TaskNew_859(unsigned size);            // 0x639c00
+void* TaskNew(unsigned size);            // 0x639c00
 int GetActualScriptThingIndex(int handle, unsigned char type);        // 0x488d00
 extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
 void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 the clump's anim association of that name
@@ -529,8 +529,8 @@ int FindNearestEntryExit(const float* pos, float r, int area);                  
 CEntryExit* Func_4419a0(int a0);                                                                                      // 0x4419a0
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 CEventGroup* GetEventGlobalGroup();                                                                            // 0x4b31c0
-extern float g_abbe1c_4762;                                                                                    // 0xabbe1c
-extern float g_abbe18_4762;                                                                                    // 0xabbe18
+extern float g_abbe1c;                                                                                    // 0xabbe1c
+extern float g_abbe18;                                                                                    // 0xabbe18
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine);                           // 0x72a1f0
 void Func_449450(unsigned char param_1);                                                                             // 0x449450
 int Func_446930();                                                                                             // 0x446930
@@ -539,7 +539,7 @@ void ChangeBlipScale(int handle, int scale);                                    
 int GetActualBlipArrayIndex(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                                     // 0x4367a0
 float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
-extern char g_abc4f8[];                                                                                        // 0xabc4f8 (28-byte records, indexed backwards)
+extern char gRecs[];                                                                                        // 0xabc4f8 (28-byte records, indexed backwards)
 void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
 // 0x4762c0
@@ -760,7 +760,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             float best = r + r;
             int model = gScriptParams[4].iParam;
             if (model < 0)
-                model = ((CScriptRecord1C*)g_abc4f8 - model)->field_0;
+                model = ((CScriptRecord1C*)gRecs - model)->field_0;
             short count;
             CEntity* list[0x10];
             Func_57def0(model, &v, r, true, &count, 0x10, list, true, false, false, true, true);
@@ -862,7 +862,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             if (h > 0.0f)
                 return 0;
             ped->m_fHealth = 0.0f;
-            void* m = TaskNew_859(0x28);
+            void* m = TaskNew(0x28);
             CTaskComplexDie* t = (CTaskComplexDie*)(m ? (void*)::new (m) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0);
             CEventScriptCommand ev(3, (CTask*)t, false);
             ped->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
@@ -899,8 +899,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x858: // 0xabbe1c, 0xabbe18 = param 1, param 2 in radians
             CollectParameters(3);
-            g_abbe1c_4762 = (float)(gScriptParams[1].fParam * PI / 180.0);
-            g_abbe18_4762 = (float)(PI * gScriptParams[2].fParam / 180.0);
+            g_abbe1c = (float)(gScriptParams[1].fParam * PI / 180.0);
+            g_abbe18 = (float)(PI * gScriptParams[2].fParam / 180.0);
             return 0;
         case 0x85a: { // condition: 0x431b00(param 0, x, y, z)
             CollectParameters(4);
@@ -928,7 +928,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x861: // condition: 0xabbe18 == 0
             CollectParameters(1);
-            UpdateCompareFlag(g_abbe18_4762 == 0.0f);
+            UpdateCompareFlag(g_abbe18 == 0.0f);
             return 0;
         case 0x864: { // the nearest entry/exit within radius of (x, y): its flag 0x100 (+0x30) and its pair's = param 3
             CollectParameters(4);
@@ -1252,16 +1252,16 @@ int extended(const CVector* pos);                      // 0x585c80
 void Func_74ed20(int id, CVector* p);                        // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
 extern CCheckpoint* gSomeTable_abba04_s0[][2]; // 0xabba04 ([i][0] = the checkpoint, its m_ID at +4; [i][1] not read here)
-extern CText gText_949960_s0;         // 0x949960
+extern CText gText;         // 0x949960
 // ---- commands 2047..2099 (part 2) ----
-extern char g_bfc48d_2k2;     // 0xbfc48d
-extern int g_bfc4fc_2k2;      // 0xbfc4fc
-extern int g_bffbb0_2k2;      // 0xbffbb0
-extern float g_9408b8_2k2[6]; // 0x9408b8 (3 floats), 0x9408c4 (3 floats)
+char g_bfc48d; // 0xbfc48d
+extern int g_bfc4fc;      // 0xbfc4fc
+extern int g_bffbb0;      // 0xbffbb0
+extern float g_9408b8[6]; // 0x9408b8 (3 floats), 0x9408c4 (3 floats)
 char IsBoatModel(int model);  // 0x4cfad0 (boat model)
 bool IsVehicleClass4_4cfbd0(int id);  // 0x4cfbd0 (bike model)
 bool IsVehicleClass3_4cfb90(int id);  // 0x4cfb90 (heli model)
-extern CPatrolRoute g_ca6508_2k2; // 0xca6508
+extern CPatrolRoute gScriptPatrolRoute; // 0xca6508
 // commands 2000-2099; written lazily: a command not written yet stops at its original case label
 // 0x477b70
 char CRunningScript::ProcessCommands2000To2099(int command) {
@@ -1449,7 +1449,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x817: { // ped (handle) task: follow the patrol route 0xca6508 (move state, mode)
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
-            CTask* t = new CTaskComplexFollowPatrolRoute(gScriptParams[1].iParam, &g_ca6508_2k2, gScriptParams[2].iParam, 0.5f, 5.0f);
+            CTask* t = new CTaskComplexFollowPatrolRoute(gScriptParams[1].iParam, &gScriptPatrolRoute, gScriptParams[2].iParam, 0.5f, 5.0f);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -1480,10 +1480,10 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x822: // byte 0xbfc48d = !param 0 (and 0xbfc4fc = 2 when it is set)
             CollectParameters(1);
             if (gScriptParams[0].iParam) {
-                g_bfc48d_2k2 = 0;
+                g_bfc48d = 0;
             } else {
-                g_bfc48d_2k2 = 1;
-                g_bfc4fc_2k2 = 2;
+                g_bfc48d = 1;
+                g_bfc4fc = 2;
             }
             return 0;
         case 0x823: { // two peds (handles), a float and an int: each gets a partner greet task aimed at the other
@@ -1510,7 +1510,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         }
         case 0x828: // int 0xbffbb0 = param 0
             CollectParameters(1);
-            g_bffbb0_2k2 = gScriptParams[0].iParam;
+            g_bffbb0 = gScriptParams[0].iParam;
             return 0;
         case 0x82a: // pad (param 0) byte +0x11a = !param 1
             CollectParameters(2);
@@ -1521,12 +1521,12 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         case 0x830: // six floats stored at 0x9408b8: params 3..5, then params 0..2
             CollectParameters(6);
-            g_9408b8_2k2[0] = PF_s0(3);
-            g_9408b8_2k2[1] = PF_s0(4);
-            g_9408b8_2k2[2] = PF_s0(5);
-            g_9408b8_2k2[3] = PF_s0(0);
-            g_9408b8_2k2[4] = PF_s0(1);
-            g_9408b8_2k2[5] = PF_s0(2);
+            g_9408b8[0] = PF_s0(3);
+            g_9408b8[1] = PF_s0(4);
+            g_9408b8[2] = PF_s0(5);
+            g_9408b8[3] = PF_s0(0);
+            g_9408b8[4] = PF_s0(1);
+            g_9408b8[5] = PF_s0(2);
             return 0;
         case 0x833: { // condition: object (handle) has flag 0x1000 of +0x140 (cleared by this)
             CollectParameters(1);
@@ -1733,7 +1733,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(2);
             char key[8];
             ReadTextLabel(key, 8);
-            gText_949960_s0.Get(key);
+            gText.Get(key);
             ScriptTextLine* line = &gTextLineCol_b08d5d_478[gScriptTextIndex];
             line->field_f = gScriptParams[0].iParam;
             line->field_13 = gScriptParams[1].iParam;
@@ -2138,11 +2138,11 @@ float CCameraFieldAccessors::Func_479e80() { return *(float*)&field_c; }
 // 0x479e90
 char CCameraFieldAccessors::Func_479e90(int a0) { return (1 << a0 & field_32) != 0; }
 
-void DeleteStreamedScriptBuffer_476(void* buffer); // 0x8533b5
+void operator_delete_arr(void* buffer); // 0x8533b5
 
 // 0x4760e0
 void CStreamedScripts::Remove(int index) {
     char*& buffer = entries[index].m_StreamedScriptMemory;
-    DeleteStreamedScriptBuffer_476(buffer);
+    operator_delete_arr(buffer);
     buffer = 0;
 }

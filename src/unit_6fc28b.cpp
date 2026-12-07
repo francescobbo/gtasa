@@ -47,7 +47,7 @@ void UpdateHelis() {
         allowed = 0;
     if (!g_94b360)
         allowed = 0;
-    if (g_d0d070 == 0x13 || g_d0d06c == 0x13)
+    if (gOldWeather == 0x13 || gNewWeather == 0x13)
         allowed = 0;
     bool makePolice = police;
     if (gHelis[0] && gHelis[0]->m_modelIndex == 0x1e8)

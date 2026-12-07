@@ -1022,9 +1022,9 @@ static int SlotCall4_688(CTask* obj) {
 }
 void Func_674f20(CVector* out, int obj, int bone);          // 0x674f20 bone position of obj
 void ClearPrints(int a);                                    // 0x6cb810
-extern CText gText_688;                                         // 0x949960
+extern CText gText;                                         // 0x949960
 void PrintMessageNow(const char* text, int time, int a, int b); // 0x6ccaa0
-extern char g_9e0cb2_688;                                       // 0x9e0cb2 (a flag, sic: read as char)
+extern char g_9e0cb2;                                       // 0x9e0cb2 (a flag, sic: read as char)
 
 // 0x68d3a0
 CTask* CTaskGoToVehicleAndLean::CreateNextSubTask(CPed* p) {
@@ -1765,11 +1765,11 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
         if (id != 0x2d5) {
             if (id == 0xcb) {
                 if (this->field_2c & 0x400) {
-                    if (g_9e0cb2_688 == 0) {
+                    if (g_9e0cb2 == 0) {
                         if ((FindPlayerPed(-1))->GetPlayerInfoForThisPlayerPed()->m_nMoney < 0x14) {
                             ClearPrints(0);
-                            PrintMessageNow(gText_688.Get("PROS_06"), 2000, 1, 1);
-                            PrintMessageNow(gText_688.Get("PROS_09"), 3000, 1, 1);
+                            PrintMessageNow(gText.Get("PROS_06"), 2000, 1, 1);
+                            PrintMessageNow(gText.Get("PROS_09"), 3000, 1, 1);
                             return (CTask*)(intptr_t)(0);
                         }
                     }
@@ -1801,13 +1801,13 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
     }
     if (id != 0x398) return (CTask*)(intptr_t)(0);
     ((CPed*)(intptr_t)(intptr_t)param_2)->Say(0xc0, 0, 1.0f, 0, 0, 0);
-    PrintMessageNow(gText_688.Get("PROS_04"), 5000, 1, 1);
+    PrintMessageNow(gText.Get("PROS_04"), 5000, 1, 1);
     return new CTaskSimpleStandStill(5000, 0, 0, 8.0f);
 }
 
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
-extern float g_c0fd50_68ff;                                                                            // 0xc0fd50 (time step)
-extern int g_bfc4f8_68ff;                                                                              // 0xbfc4f8 (mode flag)
+extern float gTimeStep;                                                                            // 0xc0fd50 (time step)
+extern int g_bfc4f8;                                                                              // 0xbfc4f8 (mode flag)
 int DraftCall_00853e0c();                                                                                // 0x853e0c (time value)
 void SetCJMood(int a, int b, int c, int d, int e);                                              // 0x4eed60
 // 0x551c60 is CPad::Func_551c60 (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
@@ -1832,7 +1832,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     else F &= ~0x100;
     if (!(char)Func_68a4a0((CPed*)(intptr_t)(intptr_t)param_2, ped)) F = (F & 0xfeff) | 4;
 
-    float tf = (float)(g_c0fd50_68ff / 50.0);
+    float tf = (float)(gTimeStep / 50.0);
     int dt = (int)(tf * 1000.0);
     int now = (int)gTimeMs;
 
@@ -1875,7 +1875,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     }
     if (SlotCall4_688(sub) != 0x2d5) return this->m_pSubTask;
 
-    if (g_bfc4f8_68ff == 1) {
+    if (g_bfc4f8 == 1) {
         F = (F & 0xfeff) | 0x880;
         this->field_1c = now;
         TM = 0x1f40;
@@ -1932,13 +1932,13 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         if ((unsigned)(now - this->field_1c) <= 0xfa0) return this->m_pSubTask;
         if (F & 8) {
             if (F & 0x1000) return this->m_pSubTask;
-            PrintMessageNow(gText_688.Get(g_8badd0), 0xbb8, 1, 1);
+            PrintMessageNow(gText.Get(g_8badd0), 0xbb8, 1, 1);
             F |= 0x1000;
             return this->m_pSubTask;
         }
         F = (F & 0xfffe) | 2;
         this->field_24 = now;
-        PrintMessageNow(gText_688.Get(g_8badd8), 0x7d0, 1, 1);
+        PrintMessageNow(gText.Get(g_8badd8), 0x7d0, 1, 1);
         return this->m_pSubTask;
     }
 
@@ -1963,7 +1963,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             if (t < 0x1fffffff || (short)TM < 0xbb8) {
                 F |= 4;
                 TM = 0;
-                PrintMessageNow(gText_688.Get(g_8badb4), 0xbb8, 1, 1);
+                PrintMessageNow(gText.Get(g_8badb4), 0xbb8, 1, 1);
                 return this->m_pSubTask;
             }
             TM = 0x1f40;
@@ -1974,7 +1974,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             TM = 0;
             return this->m_pSubTask;
         }
-        PrintMessageNow(gText_688.Get(g_8badd0), 0xbb8, 1, 1);
+        PrintMessageNow(gText.Get(g_8badd0), 0xbb8, 1, 1);
         TM = 0x1f40;
         return this->m_pSubTask;
     }
@@ -1991,7 +1991,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     if ((unsigned)(now - this->field_24) <= 0x3e8) return this->m_pSubTask;
     this->field_24 = now;
     CPlayerInfo* b = ((CPlayerPed*)(intptr_t)(intptr_t)ped)->GetPlayerInfoForThisPlayerPed();
-    if (g_9e0cb2_688) {
+    if (g_9e0cb2) {
         b->m_nMoney += 2;
     } else if (b->m_nMoney >= 2) {
         b->m_nMoney -= 2;
@@ -2002,8 +2002,8 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         F = (F & 0xfffd) | 4;
         TM = 0;
         ClearPrints(0);
-        PrintMessageNow(gText_688.Get(g_8badbc), 0x7d0, 1, 1);
-        PrintMessageNow(gText_688.Get(g_8badb4), 0xbb8, 1, 1);
+        PrintMessageNow(gText.Get(g_8badbc), 0x7d0, 1, 1);
+        PrintMessageNow(gText.Get(g_8badb4), 0xbb8, 1, 1);
     }
     if (!(F & 0x800)) b->AddHealth(2);
     return this->m_pSubTask;

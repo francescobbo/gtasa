@@ -55,10 +55,10 @@ void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     }
 }
 
-extern float g_943ff0; // 0x943ff0 (0..1, darkens the effects)
+extern float gFlt_943ff0; // 0x943ff0 (0..1, darkens the effects)
 // 0x4b0810
 void CFxManager::Render(RwCamera_fx* cam, bool b) {
-    float brightness = 1.0f - g_943ff0;
+    float brightness = 1.0f - gFlt_943ff0;
     field_b8 = 0;
     brightness = brightness * 0.6f + 0.4f;
     RwRenderStateSet(0x14, 1);

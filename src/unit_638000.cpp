@@ -29,7 +29,7 @@ int g_ca3df4_638; // 0xca3df4
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
-extern CPtrListDouble gList_ca3e04_638; // 0xca3e04
+extern CPtrListDouble gList; // 0xca3e04
 extern CCoverPoint gCoverPoints[100];   // 0xca3e08
 class CTask;
 extern unsigned short gScanCode;                   // 0xc100c0
@@ -42,7 +42,7 @@ char* Func_6c7bf0(CTask* a0, char* p1, char* p2);             // 0x6c7bf0 clears
 // 0x638000
 void Func_638000() {
     g_ca3df4_638 = 0;
-    gList_ca3e04_638.Flush();
+    gList.Flush();
     for (int i = 0; i < 100; i++)
         gCoverPoints[i].used = 0;
 }
@@ -165,7 +165,7 @@ bool Func_638bc0(CEntity* e) {
 }
 
 static void AddToListHead_639(CEntity* e) {
-    gList_ca3e04_638.InsertItem((CPhysical*)e);
+    gList.InsertItem((CPhysical*)e);
 }
 
 // 0x638c60
@@ -385,13 +385,13 @@ void Func_6391f0() {
                 Func_638870(1, o, 0, 0, 0xff);
         }
     } else if ((gFrameCounter & 7) == 5) {
-        for (CPtrNodeDouble* n = gList_ca3e04_638.first; n;) {
+        for (CPtrNodeDouble* n = gList.first; n;) {
             CEntity* e = (CEntity*)n->item;
             CPtrNodeDouble* next = n->next;
             if (!Func_638bc0(e)) {
                 Func_638030(e);
-                if (gList_ca3e04_638.first == n)
-                    gList_ca3e04_638.first = n->next;
+                if (gList.first == n)
+                    gList.first = n->next;
                 if (n->prev)
                     n->prev->next = n->next;
                 if (n->next)
@@ -444,7 +444,7 @@ void Func_6391f0() {
                     if (e->m_ScanCode == code)
                         continue;
                     e->m_ScanCode = code;
-                    if (Func_638bc0(e) && !gList_ca3e04_638.AsPtrList()->IsMember(e)) {
+                    if (Func_638bc0(e) && !gList.AsPtrList()->IsMember(e)) {
                         Func_638aa0(e);
                         AddToListHead_639(e);
                         return;

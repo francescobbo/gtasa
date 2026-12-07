@@ -765,11 +765,11 @@ int FindIplSlot(const char* name);           // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
 int GetPedTypeBit(int a0); // 0x6251d0
 void Func_4a1190();                         // 0x4a1190
-extern char gString_b12020_470[];           // 0xb12020
+extern char gString[];           // 0xb12020
 void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in place)
 void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
-extern CAudioEngine gAudio;                  // 0x93c998
+extern CAudioEngine AudioEngine;                  // 0x93c998
 int Func_586840(const char* name, int type); // 0x586840 navigation zone index by name
 unsigned int Func_4a0d60(int a, int b);                   // 0x4a0d60
 unsigned char* Func_4a0d20(int key);                      // 0x4a0d20
@@ -1160,7 +1160,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                     v[i + 3] = t;
                 }
             }
-            gScriptParams[0].iParam = g_bff250.GetNumFiresInArea(v[0], v[1], v[2], v[3], v[4], v[5]);
+            gScriptParams[0].iParam = gFireManager.GetNumFiresInArea(v[0], v[1], v[2], v[3], v[4], v[5]);
             StoreParameters(1);
             return 0;
         }
@@ -1382,7 +1382,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x7b1: { // audio 0x513350 record (param <0, >0 or 0) -> 3 values (-1 when none)
             CollectParameters(1);
             int p = gScriptParams[0].iParam;
-            int* c = gAudio.GetBeatInfo(); // dwords: c[n] is the dword at +0x(4n)
+            int* c = AudioEngine.GetBeatInfo(); // dwords: c[n] is the dword at +0x(4n)
             if (!c[0x28]) { // +0xa0
                 gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             } else if (p != 0) {
@@ -1452,7 +1452,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7b0: { // text label variable = the upper-cased string at 0xb12020
             char s[8];
-            strncpy(s, gString_b12020_470, 8);
+            strncpy(s, gString, 8);
             StrUpper(s);
             strncpy((char*)GetPointerToScriptVariable(2), s, 8);
             return 0;

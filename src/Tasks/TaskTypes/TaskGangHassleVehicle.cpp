@@ -30,7 +30,7 @@ CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a
 // 0x688360
 int CTaskGangHassleVehicle::GetTaskType() { return 1205; }
 
-extern const char g_8baa88_688[];        // 0x8baa88 "gangs"
+extern const char g_partnerDealAnimBlock[];        // 0x8baa88 "gangs"
 // 0x688370
 CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     if (m_Vehicle) {
@@ -42,7 +42,7 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     if (field_34)
         field_34->CleanUpOldReference((CEntity**)&field_34);
     if (m_bRemoveAnim) {
-        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(g_8baa88_688));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(g_partnerDealAnimBlock));
         m_bRemoveAnim = 0;
     }
 }

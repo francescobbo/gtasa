@@ -211,12 +211,12 @@ void CVehicle::UpdateLightingFromStoredPolys() {
     m_anCollisionLighting[3] = (unsigned char)m_RearCollPoly.lighting;
 }
 
-extern float g_943ff0; // 0x943ff0
+extern float gFlt_943ff0; // 0x943ff0
 // 0x70ab50
 void CVehicle::UpdateFromWheels() {
     CPhysical* vehicle = this;
     const unsigned char* wheels = m_anCollisionLighting;
-    float blend = g_943ff0;
+    float blend = gFlt_943ff0;
     double total = 0.0;
     for (int i = 3; i >= 0; --i) {
         double low = (wheels[i] & 0xf) * 0.5 / 15.0;
@@ -248,11 +248,11 @@ void CVehicle::Render() {
     vehicle->CEntity::Render();
 }
 
-extern unsigned char gDraft_bc5b34[2]; // 0xbc5b34 (the two chosen extras, see VehicleModelInfo.cpp)
+extern unsigned char gChosenExtras[2]; // 0xbc5b34 (the two chosen extras, see VehicleModelInfo.cpp)
 
 // 0x70a930
 void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
-    *param_1 = gDraft_bc5b34[0];
+    *param_1 = gChosenExtras[0];
     *param_2 = g_bc5b35_710;
     return;
 }
