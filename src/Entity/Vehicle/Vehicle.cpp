@@ -3127,8 +3127,8 @@ bool WaterCreatureManager_c::Init() {
 
 void WorldRemove(class CEntity* e); // 0x57c480
 extern char gEntryTypes_94bbf8[][0x2c];                          // 0x94bbf8 (+4: count range, low / high byte)
-extern CList gEntryFree_cbbfc8;                           // 0xcbbfc8 (this pool's free list)
-extern CList gEntryUsed_cbbfd4;                           // 0xcbbfd4 (this pool's used list)
+extern CList gEntryFree_cbbfc8;                           // 0xcbbfc8 (this pool's free list) keep extern: the class has a constructor, its initializer is not written yet
+extern CList gEntryUsed_cbbfd4;                           // 0xcbbfd4 (this pool's used list) keep extern: the class has a constructor, its initializer is not written yet
 bool Func_724f70_71e(CVector* p, float* level, float* b, int c); // 0x724f70
 int RandomRange(int lo, int hi);                                 // 0x407320
 // every second (player stat +0x8e above 50, free entries left): a group placed 25..40 ahead in deep
@@ -3830,7 +3830,7 @@ CColModel gColModel[4]; // 0xcb9338
 // 0x89c8a0 target: ??__EgColModel_cb93f8@@YAXXZ
 // 0x89dea0 target: ??__FgColModel_cb93f8@@YAXXZ
 CColModel gColModel_cb93f8; // 0xcb93f8
-extern CColData gColData_cb9428;     // 0xcb9428 its data: one sphere (the scratch sphere below)
+extern CColData gColData_cb9428;     // 0xcb9428 its data: one sphere (the scratch sphere below) keep extern: the class has a constructor, its initializer is not written yet
 CColSphere gColSphere_cb9324; // 0xcb9324
 
 // 0x70a970 target: ??0CRideAnimData@@QAE@XZ

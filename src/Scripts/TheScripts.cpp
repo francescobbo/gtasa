@@ -110,6 +110,10 @@
 #include "Sprite2d.h"
 #include "IdVector.h"
 #include "IntTriple.h"
+tScriptParam gScriptParams[32]; // 0xabb610
+tScriptSequence ScriptSequenceTaskArray[0x40]; // 0xabb8f8
+CScriptModelList gScriptModels; // 0xabff18
+COnscreenTimer gOnscreenTimer; // 0xc0fd80
 ObjectPool<CPed>* gPedPool; // 0xc018a8
 ObjectPool<CVehiclePoolSlot>* gVehiclePool; // 0xc018ac
 ObjectPool<CCutsceneObject>* gObjectPool; // 0xc018b4

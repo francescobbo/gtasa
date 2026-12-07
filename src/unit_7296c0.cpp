@@ -329,7 +329,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
 
 char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 int gScrIds[0x40]; // 0xcc5f10
-extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
+extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8 keep extern: the class has a constructor, its initializer is not written yet
 // script-owned effects and decision tables reset
 // 0x729d60
 void* ColPluginConstructCB_729d60(void* obj, int, int) { return obj; }

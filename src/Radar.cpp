@@ -42,6 +42,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "Pools.h"
+tRadarTrace gBlips_c36858[175]; // 0xc36858
 char g_abbe23; // 0xabbe23
 int gRadarTxds_c365f8[12*12]; // 0xc365f8
 

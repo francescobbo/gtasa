@@ -28,10 +28,10 @@ CPedAttractorManager* gPedAttractorManager; // 0xc96714
 // The std::vector<T> the attractor code uses (MSVC 2010, iterator debugging off: first, last, end, then the
 // empty allocator at +0xc): the compiler emits their out-of-line members here, the `target:` lines name them.
 // Which of the 4-byte instantiations an address is follows the order of the allocate() copies (0x6076d0 ...).
-extern std::vector<CTask*> g_c9671c; // 0xc9671c
+extern std::vector<CTask*> g_c9671c; // 0xc9671c keep extern: the class has a constructor, its initializer is not written yet
 // The shelter attractor's offsets (filled by 0x60b1c0): a std::vector<CVector> as the original keeps it
 // (MSVC 2010: first, last, end, then the empty allocator at +0xc).
-extern Vec3Vector g_c9672c; // 0xc9672c
+extern Vec3Vector g_c9672c; // 0xc9672c keep extern: the class has a constructor, its initializer is not written yet
 // The original calls the std::vector members out of line (this compiler inlines them into the callers when
 // they are called as members): VectorOutOfLineCalls.h declares them by address, the `target:` lines below emit them.
 // An attractor's three std::vectors (PedAttractor.h declares them as raw pointer triples +0xc, +0x1c, +0x2c).

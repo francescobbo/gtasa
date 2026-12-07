@@ -60,6 +60,8 @@
 #include "Pools.h"
 #include "StencilShadowObject.h"
 #include "rw_api.h"
+CVector gWindDir; // 0xd0d098
+tWindModifier gWindModifiers_d0d110[16]; // 0xd0d110
 float gSunGlare; // 0xd0d030
 short gNewWeather; // 0xd0d06c
 struct CStencilShadowObject* gRecUsed_d0bba4; // 0xd0bba4
@@ -84,7 +86,7 @@ int g_d0d008; // 0xd0d008
 int g_94d56c = 800; // 0x94d56c
 extern short g_d0d068;         // 0xd0d068
 
-extern CWaterCannon gScriptSounds_d0c498[3]; // 0xd0c498
+extern CWaterCannon gScriptSounds_d0c498[3]; // 0xd0c498 keep extern: the class has a constructor, its initializer is not written yet
 int gSoundIdx_d0c470[9]; // 0xd0c470
 void Rw_82e580(int a);                      // 0x82e580 (RenderWare)
 CStencilShadowObject* gFreeRecs_d0bba0; // 0xd0bba0

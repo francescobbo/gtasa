@@ -55,6 +55,7 @@
 #include "C2dEffect.h"
 #include "rw_api.h"
 #include "ShopLayoutEntry.h"
+tTagDesc gTagDesc[150]; // 0xb120d8
 unsigned short g_93fd7c = 65535; // 0x93fd7c
 unsigned short g_93fd84 = 65535; // 0x93fd84
 unsigned short g_93fd90 = 65535; // 0x93fd90
@@ -552,7 +553,7 @@ char g_b0eac1_4a2; // 0xb0eac1
 int gShopItemIds_b0f5d8[0x230]; // 0xb0f5d8
 char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc)
+extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc) keep extern: the class has a constructor, its initializer is not written yet
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
 // 0x4a1190
 void Func_4a1190() {

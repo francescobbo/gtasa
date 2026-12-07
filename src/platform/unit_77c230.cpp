@@ -26,6 +26,7 @@
 #include "MouseState.h"
 #include "MenuMgr.h"
 #include "JoyStruct.h"
+CJoySticks AllValidWinJoys; // 0xd1dc90
 int gField_94db14 = 1; // 0x94db14
 int gField_94db20 = 1; // 0x94db20
 int gField_d19020; // 0xd19020

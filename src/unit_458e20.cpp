@@ -49,6 +49,8 @@
 #include "PlayerInfo.h"
 #include "CWeaponModelInfo.h"
 #include "rw_api.h"
+CPickup gPickups[620]; // 0x9f02d8
+CPath gStreamingArray[475]; // 0x9f5280
 unsigned short gModel_93fe44 = 65535; // 0x93fe44
 unsigned short g_93fe4c = 65535; // 0x93fe4c
 unsigned short gModel_93fe5c = 65535; // 0x93fe5c

@@ -64,6 +64,7 @@
 #include "Pools.h"
 #include "Common.h"
 #include "CarCounts.h"                                                                                                                    // 0x9e0bd4
+CIdList gGangCars[11]; // 0xc9bd80
 unsigned short g_93fe04 = 65535; // 0x93fe04
 unsigned short g_93fe08 = 65535; // 0x93fe08
 unsigned short g_93fe0c = 65535; // 0x93fe0c

@@ -47,6 +47,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
+CWaitingForBrain gWaitingEntities[0x96]; // 0xabf020
 char gPedGroupIntel_p2[8][0x2d4]; // 0xc967b0
 int gListA_abc2b0[0x28]; // 0xabc2b0
 int gListB_abc260[0x14]; // 0xabc260

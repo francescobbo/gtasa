@@ -453,7 +453,7 @@ void Func_463900();                                        // 0x463900 finish pl
 void Func_462c70();                                        // 0x462c70
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState[8];                  // 0x9f7540: 1 full, 2 current
-extern CMatrix gCamMatrix_bfcdbc;                          // 0xbfcdbc
+extern CMatrix gCamMatrix_bfcdbc;                          // 0xbfcdbc keep extern: the class has a constructor, its initializer is not written yet
 extern unsigned char gPlayerIndex;                         // 0xc100bc
 int g_bfc4a4_462; // 0xbfc4a4
 float g_bfc574; // 0xbfc574
@@ -1045,7 +1045,7 @@ float g_9f74a0_45f; // 0x9f74a0
 float g_9f74a4_45f; // 0x9f74a4
 float g_9f74a8_45f; // 0x9f74a8
 CCamera* g_9f74c4_45f; // 0x9f74c4 the saved copy of gCamera
-extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
+extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0] keep extern: the class has a constructor, its initializer is not written yet
 extern float gTimeScale;          // 0xc0fd58
 extern float gTimeStep;          // 0xc0fd50
 extern int gPrevTimeInMs_c0fd60;            // 0xc0fd60

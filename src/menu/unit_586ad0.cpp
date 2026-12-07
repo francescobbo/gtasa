@@ -63,6 +63,10 @@
 #include "Vehicle.h"
 #include "Wanted.h"
 #include "MenuPanel.h"
+CMouseControllerState gMouseCur; // 0xc007b8
+CMouseControllerState gMouseOld; // 0xc007cc
+CHudColours gHudColours; // 0xc3633c
+CGammaControl gGammaControl; // 0xd1dc80
 int gScreenW; // 0xca3db0
 char gCameraWideScreenOn; // 0xbfc485
 unsigned gTime2; // 0xc0fd78
@@ -4007,8 +4011,8 @@ unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 
 int g_c3395c; // 0xc3395c radar mode (1 no frame, 2 off)
-extern CSprite2d g_c36318_596; // 0xc36318: radar disc quarter
-extern CSprite2d g_c3631c_596; // 0xc3631c: plane horizon
+extern CSprite2d g_c36318_596; // 0xc36318: radar disc quarter keep extern: the class has a constructor, its initializer is not written yet
+extern CSprite2d g_c3631c_596; // 0xc3631c: plane horizon keep extern: the class has a constructor, its initializer is not written yet
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
 void Func_5a59f0();                 // 0x5a59f0: radar blips
 static CVector* EntPos_5966(CPlaceable* e) {
@@ -5117,7 +5121,7 @@ extern float g_bfc054;                                 // 0xbfc054 (the scope ce
 extern float g_bfc050;                                 // 0xbfc050
 int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
-extern CSprite2d gScopeSprite_c36310_59a;         // 0xc36310
+extern CSprite2d gScopeSprite_c36310_59a;         // 0xc36310 keep extern: the class has a constructor, its initializer is not written yet
 char** g_c36314_59a; // 0xc36314 (the default crosshair texture)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
@@ -6340,7 +6344,7 @@ void Func_5952f0(int player, int x, int y) {
                      *gHudColours.GetRGBA((CRGBA*)cbuf, 3), CRGBA(0, 0, 0, 0));
 }
 
-extern CSprite2d gSprite_c36320; // 0xc36320
+extern CSprite2d gSprite_c36320; // 0xc36320 keep extern: the class has a constructor, its initializer is not written yet
 // the "FEC_TSK" box at the bottom left
 // 0x596520
 void Func_596520() {

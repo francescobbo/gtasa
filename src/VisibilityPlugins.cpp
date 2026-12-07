@@ -29,6 +29,12 @@
 #include "VisibilityPluginData.h"
 #include "CallbackList.h"
 #include "rw_api.h"
+CLinkList<AlphaObjectInfo> gAlphaList; // 0xd14068
+CLinkList<AlphaObjectInfo> gAlphaBoatAtomicList; // 0xd140c0
+CLinkList<AlphaObjectInfo> gAlphaEntityList; // 0xd14118
+CLinkList<AlphaObjectInfo> gAlphaUnderwaterEntityList; // 0xd14170
+CLinkList<AlphaObjectInfo> gAlphaReallyDrawLastList; // 0xd141c8
+CLinkList<CPed*> gWeaponPedsForPC; // 0xd1421c
 struct CVector* g_d14058; // 0xd14058
 void TestClumpVisibility(int);                      // 0x767140
 

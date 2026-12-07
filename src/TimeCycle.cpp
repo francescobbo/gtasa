@@ -89,7 +89,7 @@ void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox** best, fl
     }
 }
 
-extern CColourSet gCurColours_c0f6a0; // 0xc0f6a0
+extern CColourSet gCurColours_c0f6a0; // 0xc0f6a0 keep extern: the class has a constructor, its initializer is not written yet
 extern char g_cdb1e6;                     // 0xcdb1e6
 extern char g_cdb1e7;                     // 0xcdb1e7
 bool PickupSpecialCoronaZone();           // 0x742760

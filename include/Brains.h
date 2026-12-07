@@ -54,4 +54,4 @@ public:
     tScriptForBrains m_aScriptForBrains[70];                                      // +0x0: 70 records, 0x14 each
 };
 typedef char CBrains_size_check[sizeof(CBrains) == 0x578 || sizeof(void*) != 4 ? 1 : -1];
-extern CBrains gBrains; // 0xb08648
+extern CBrains gBrains; // 0xb08648 keep extern: the class has a constructor, its initializer is not written yet

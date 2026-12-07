@@ -59,6 +59,10 @@
 #include "ProjectileInfo.h"
 #include "FireMgr.h"
 #include "rw_api.h"
+CBulletInfo gBulletInfos_d14260[8]; // 0xd14260
+CExplosion g_d143d8[16]; // 0xd143d8
+CProjectileInfo gFxRecords_d14c20[32]; // 0xd14c20
+CShotInfo g_d150f8[100]; // 0xd150f8
 CObject* gFxState_d14b98[32]; // 0xd14b98
 float gShotRandTab_d150a0[20]; // 0xd150a0
 
@@ -405,7 +409,7 @@ __declspec(noinline) void InitFxRecordsThunk_769930() { InitFxRecords_769590(); 
 
 // the explosion records (gta-reversed CExplosion), callees of AddExplosion
 void ReportCrime(int type, CEntity* victim, CEntity* by);                                      // 0x541920
-extern CFxManager gFxManager;                                                           // 0xb12650
+extern CFxManager gFxManager;                                                           // 0xb12650 keep extern: the class has a constructor, its initializer is not written yet
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                         // 0x582a50
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 void TriggerExplosion(CVector* pos, float radius, float damage, CEntity* victim, CEntity* creator, bool big,

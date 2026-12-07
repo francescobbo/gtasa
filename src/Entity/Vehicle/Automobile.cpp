@@ -66,6 +66,7 @@
 #include "ColData.h"
 #include "PlayerInfo.h"
 #include "rw_api.h"
+CVector g_ca8298; // 0xca8298
 unsigned char gCheat; // 0x9e0c74
 bool BloodOn();                // 0x54d750 (no this: a plain function returning true)
 bool GetIsOnScreenComplex();   // 0x54d7a0 (no this: reads the byte at 0xbffed8)

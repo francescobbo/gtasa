@@ -56,6 +56,7 @@
 #include "ScriptModelList.h"
 #include "DataGlobalsC.h"
 #include "ScriptConnectLodsObject.h"
+tScriptConnectLodsObject ScriptConnectLodsObjects[10]; // 0xabc170
 unsigned short gModel = 65535; // 0x93fff8
 unsigned short g_abb8e8; // 0xabb8e8
 short g_abb8f4; // 0xabb8f4

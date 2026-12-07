@@ -67,6 +67,10 @@
 #include "World.h"
 #include "PsGlobal.h"
 #include "rw_api.h"
+CVector g_bfc438; // 0xbfc438
+CVector gDraft_DAT_00bfcd80; // 0xbfcd80
+CVector gDraft_DAT_00bfcd8c; // 0xbfcd8c
+CKeyboardState gNewKeyState; // 0xc00530
 float g_abbe18; // 0xabbe18
 float g_abbe1c; // 0xabbe1c
 float g_bfc054; // 0xbfc054

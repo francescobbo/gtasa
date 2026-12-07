@@ -29,4 +29,4 @@ public:
     CObject* objects[42]; // +0xa8 the step objects (CObject: the steps are made with new CObject)
 };
 typedef char CEscalator_size_check[sizeof(CEscalator) == 0x150 || sizeof(void*) != 4 ? 1 : -1];
-extern CEscalator gRecs_ccef50[32]; // 0xccef50
+extern CEscalator gRecs_ccef50[32]; // 0xccef50 keep extern: the class has a constructor, its initializer is not written yet

@@ -85,7 +85,7 @@ void CPlaceable::FreeMatrix() {
 }
 
 int g_c015b0_560; // 0xc015b0
-extern CMatrixLink g_c015b8_560; // 0xc015b8
+extern CMatrixLink g_c015b8_560; // 0xc015b8 keep extern: the class has a constructor, its initializer is not written yet
 // ~CPlaceable: the matrix is given back (sic: the pointer is then left at 0xc015b8)
 // 0x5604a0
 CPlaceable::~CPlaceable() {

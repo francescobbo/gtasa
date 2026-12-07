@@ -8,6 +8,7 @@
 #include "BaseModelInfo.h"
 #include "Timer.h"
 #include "ModelAnimEntry.h"
+CModelAnimEntry gModelAnims_abc1c0[8]; // 0xabc1c0
 // 0x479eb0
 CTaskSimpleSetCharIgnoreWeaponRangeFlag::CTaskSimpleSetCharIgnoreWeaponRangeFlag(char a0) { field_8 = a0; }
 

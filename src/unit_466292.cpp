@@ -60,7 +60,7 @@ static CVector Add_467(const CVector& p, const CVector& d, float s) {
     return r;
 }
 
-extern CFireMgr gFireMgr_bc9770;                     // 0xbc9770
+extern CFireMgr gFireMgr_bc9770;                     // 0xbc9770 keep extern: the class has a constructor, its initializer is not written yet
 
 
 int GetLoadedCopCar(int a0);                                                  // 0x407ef0

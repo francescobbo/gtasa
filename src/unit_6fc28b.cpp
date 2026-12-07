@@ -10,6 +10,7 @@
 #include "DataGlobalsC.h"
 #include "Heli.h"
 #include "World.h"
+tHeliLight gHeliSearchLights[4]; // 0xcb9050
 CHeli* gHelis[2]; // 0xcb903c
 int g_cb9044; // 0xcb9044
 

@@ -36,6 +36,9 @@
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+CRGBA gWaterColour_cbbffc; // 0xcbbffc
+CRGBA gWaterColour_723; // 0xcbd800
+CIm3DVertex gTempVerts[0x800]; // 0xcef2a8
 RwCamera* g_bfcd9c; // 0xbfcd9c
 float gWaterBlend_cbef20[2]; // 0xcbef20
 unsigned int gWaterWaveStart_721; // 0xcbef34

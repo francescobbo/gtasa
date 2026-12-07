@@ -370,11 +370,15 @@ def defs(args):
         line = next((i for f, i in cpp_decl if f == owner), None)
         if k.startswith("object"):  # the type must be complete at the definition: only in place of an extern line
             cands = [(f, i) for f, i in cpp_decl if _lines(f)[i].startswith("extern")]
-            if not cands:
-                why["class object without an extern line in a .cpp"] += 1
+            if cands:
+                owner, line = max(cands, key=lambda fi: (cnt[fi[0]], fi[0]))
+                objlog.append("%s\t%s\t%s" % (owner, name, _lines(owner)[line]))
+            elif cnt and not cpp_decl:  # declared in a header only: defined after the includes of the unit that uses it most
+                owner, line = max(cnt, key=lambda f: (cnt[f], f)), None
+                objlog.append("%s\t%s\t" % (owner, name))
+            else:
+                why["class object declared inside a function"] += 1
                 continue
-            owner, line = max(cands, key=lambda fi: (cnt[fi[0]], fi[0]))
-            objlog.append("%s\t%s\t%s" % (owner, name, _lines(owner)[line]))
         raw_lines = _lines(owner)
         if line is not None and not raw_lines[line].startswith("extern"):
             line = None  # declared inside a function or a block: the definition goes to the top of the file
@@ -425,16 +429,34 @@ def revert_objects(args):
     files = {os.path.abspath(a) for a in args[args.index("--files") + 1:]} if "--files" in args else set()
     blob = b"".join(open(o, "rb").read() for o in glob.glob(os.path.join(ROOT, "build", "match", "*.obj")))
     n = 0
+    hdr = []
+    log = [(r + [""])[:3] for r in log]
     for f, name, old in log:
         if f in files or (b"??__E" + name.encode() + b"@@") in blob or (b"??__F" + name.encode() + b"@@") in blob:
             lines = open(f, errors="replace").read().split("\n")
             for i, l in enumerate(lines):
                 if re.match(r"(?!extern)[^;(]*\b%s\b[^;(]*;\s*//\s*0x" % re.escape(name), l):
-                    lines[i] = old
+                    if old and "keep extern" not in old:
+                        old += " keep extern: the class has a constructor, its initializer is not written yet"
+                    if old:
+                        lines[i] = old
+                    else:
+                        del lines[i]  # declared in a header only: the definition was an added line
+                        hdr.append(name)
                     n += 1
                     break
             open(f, "w", errors="replace").write("\n".join(lines))
     print("%d of %d object definitions reverted" % (n, len(log)))
+    if hdr:  # mark the header declarations, so that the next run leaves them
+        for f in sources():
+            lines = open(f, errors="replace").read().split("\n")
+            ch = False
+            for i, l in enumerate(lines):
+                if l.startswith("extern") and "keep extern" not in l and any(re.search(r"\b%s\b[^;(]*;\s*//\s*0x" % re.escape(x), l) for x in hdr):
+                    lines[i] = l + " keep extern: the class has a constructor, its initializer is not written yet"
+                    ch = True
+            if ch:
+                open(f, "w", errors="replace").write("\n".join(lines))
 
 
 def report():

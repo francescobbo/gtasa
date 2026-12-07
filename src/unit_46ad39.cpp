@@ -65,6 +65,7 @@
 
 #define B_(a) (*(char*)(a))
 #include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
+CStuckCarCheck gStuckCars; // 0xb08408
 unsigned char g_9435be = 1; // 0x9435be
 short g_abc4d0; // 0xabc4d0
 short g_abc4d4; // 0xabc4d4

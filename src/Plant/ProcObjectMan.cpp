@@ -172,7 +172,7 @@ bool CProcObjectMan::Init() {
 }
 
 void WorldRemove(CEntity* e); // 0x57c480
-extern CList g_c49928; // 0xc49928 the free list of nodes
+extern CList g_c49928; // 0xc49928 the free list of nodes keep extern: the class has a constructor, its initializer is not written yet
 // 0x5bb340
 void CProcObjectMan::Func_5bb340() {
     for (int i = 0; i < numInfos; i++) {

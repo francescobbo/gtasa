@@ -177,7 +177,7 @@ CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx
     return sys;
 }
 
-extern CList gFxFreeParticles_b1266c; // 0xb1266c = gFxManager.m_freeParticles
+extern CList gFxFreeParticles_b1266c; // 0xb1266c = gFxManager.m_freeParticles keep extern: the class has a constructor, its initializer is not written yet
 // the system's particles go back to the free list; each prim blueprint keeps its live particles at +0x20
 // 0x4b0db0
 void CFxManager::DestroyFxSystem(CFxSystem* sys) {

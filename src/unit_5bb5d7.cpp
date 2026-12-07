@@ -31,7 +31,7 @@ void SetModelIsDeletable_40a060(int);                 // 0x40a060
 void SetStatValue(int, float);                 // 0x570900
 void Func_5bc1d0(CPed* ped, char keepFatMuscle); // 0x5bc1d0
 void Func_780730(int);                         // 0x780730
-extern COctTreeBase g_c4ece4;                  // 0xc4ece4
+extern COctTreeBase g_c4ece4;                  // 0xc4ece4 keep extern: the class has a constructor, its initializer is not written yet
 
 // 0x5bb5f0
 void CClothes::Init() {

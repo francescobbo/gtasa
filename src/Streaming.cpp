@@ -42,6 +42,9 @@
 #include "StreamingRequestTable.h"
 #include "rw_min.h"
 #include "rw_api.h"
+CImgSlot gImgs[8]; // 0x95c4d0
+CStreamingChannel gChannels[2]; // 0x95c650
+CStreamingInfo gStreamingInfo[26316]; // 0x95c8a0
 int g_914074 = 0x186a000; // 0x914074
 CStreamingInfo* gRequestedListTail; // 0x95c83c
 CStreamingInfo* gRequestedListHead; // 0x95c840

@@ -16,5 +16,5 @@ public:
     CPtrListDouble lists[3];   // +0x0 vehicles, +0x4 peds, +0x8 objects
 };
 extern CSector gSectors[120 * 120];       // 0xc103f0
-extern CRepeatSector gRepeatSectors[256]; // 0xc2c5f0
+extern CRepeatSector gRepeatSectors[256]; // 0xc2c5f0 keep extern: the class has a constructor, its initializer is not written yet
 extern CPtrList gLodLists[30 * 30];       // 0xc2d1f0

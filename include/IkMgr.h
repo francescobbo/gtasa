@@ -32,4 +32,4 @@ public:
     CList list_b00;     // +0xb00 chains in use
     CList list_b0c;     // +0xb0c free chains
 };
-extern CIkMgr gIkMgr; // 0xca21e0
+extern CIkMgr gIkMgr; // 0xca21e0 keep extern: the class has a constructor, its initializer is not written yet

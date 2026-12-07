@@ -91,6 +91,11 @@
 #include "PtrListDouble.h"
 #include "ControllerCameraDrafts.h"
 #include "rw_api.h"
+CKeyboardState gOldKeyState; // 0xc002c0
+CMouseControllerState gMouseNew; // 0xc007a4
+CPad gPads[2]; // 0xc007e8
+CMouseSettings gMouseSettings; // 0xc33930
+CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 char g_c33994; // 0xc33994
 void* gWorld; // 0xca3da4
 RwCamera* gRwCamera; // 0xca3da8

@@ -29,6 +29,7 @@
 #include "AEAmbienceTrackManager.h"
 #include "AECutsceneTrackManager.h"
 #include "Timer.h"
+unsigned __int64 gAudioStartTimeMs; // 0xbd87a0
 float g_bd87a8; // 0xbd87a8
 float g_bd87ac; // 0xbd87ac
 float g_bd87b0; // 0xbd87b0

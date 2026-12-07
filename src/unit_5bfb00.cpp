@@ -3,6 +3,7 @@
 #include <stddef.h> // intptr_t
 #include "Pool.h"
 #include "OctTree.h"
+ObjectPool<COctTree> gOctTreePool; // 0xc4ed38
 int g_c4ed34; // 0xc4ed34 the depth of the insertion in progress
 extern char g_c4ed30;                // 0xc4ed30
 int g_c4ed28; // 0xc4ed28 the smallest colour count of a merge candidate

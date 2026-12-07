@@ -47,6 +47,8 @@
 #include "RwGlobals.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+D3DLIGHT9 gLight_c8fc10; // 0xc8fc10
+CustomEnvMapPipeMaterialData gDefaultEnvMat_5f4; // 0xc8fc78
 int gPlugin_943ff8 = -1; // 0x943ff8
 int gPlugin_943ffc = -1; // 0x943ffc
 struct RwTexture* gDirtTextures_c8fb38[16]; // 0xc8fb38

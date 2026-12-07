@@ -37,6 +37,7 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "PsGlobal.h"
+LARGE_INTEGER gAudioPerformanceFrequency; // 0xbd8798
 float gAudioHardwareInitScaleBase = 0.0004f; // 0x91c214
 float gDirectionalMikeFrontLimit = 0.707f; // 0x91c338
 float gDirectionalMikeRearLimit = -0.707f; // 0x91c33c

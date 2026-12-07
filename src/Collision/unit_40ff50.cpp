@@ -38,6 +38,7 @@
 #include "BaseModelInfo.h"
 #include "Sector.h"
 #include "World.h"
+CLinkList<CColData*> gColDataPlanesList; // 0x9dd494
 bool TestLineBox(const float*, const float*); // 0x411720
 void ColDataFreePlanes(CColData*);               // 0x414ab0
 
@@ -1843,8 +1844,8 @@ void ColModelGetTrianglePlanes(CColModel* m) {
 // shortcut: the two matrices are function statics in the original (init guard 0x9e0538 bits 8/0x10 clear
 // their attached rw matrix and register atexit dtors 0x89d170/0x89d160; bits 1/2/4 guard trivially
 // constructed ones); here they are used in place without the guard, which only matters for the dtors.
-extern CMatrix gColMatAtoB_9e04f0;  // 0x9e04f0 inverse(B) * A
-extern CMatrix gColMatBtoA_9e04a8;  // 0x9e04a8 inverse(A) * B
+extern CMatrix gColMatAtoB_9e04f0;  // 0x9e04f0 inverse(B) * A keep extern: the class has a constructor, its initializer is not written yet
+extern CMatrix gColMatBtoA_9e04a8;  // 0x9e04a8 inverse(A) * B keep extern: the class has a constructor, its initializer is not written yet
 extern CColSphere gColSpheresA_9dfaa8[];  // 0x9dfaa8 A's spheres (or disks) in B's space, 128 records
 extern int gColSphereIdxA_9df8a8[]; // 0x9df8a8 A's spheres touching B's box (128)
 extern CColSphere gColSpheresB_9deea8[];  // 0x9deea8 B's spheres, then B's disks, in A's space (128 records)

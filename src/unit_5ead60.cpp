@@ -72,6 +72,7 @@
 #include "C3dMarker.h"
 #include "SpecialPlateHandler.h"
 #include "Pools.h"
+C_PcSave gPcSave; // 0xca3da0
 unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
 unsigned short g_c2eff0; // 0xc2eff0
 extern char g_ca8971; // 0xca8971

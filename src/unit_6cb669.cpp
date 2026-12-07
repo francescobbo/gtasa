@@ -14,6 +14,9 @@
 #include "ControllerConfig.h"
 #include "ParamBlock.h"
 #include "RecordTable.h"
+tPreviousBrief gPreviousBriefs[0x14]; // 0xca70c0
+tMessage gOnscreenTimers[8]; // 0xca7340
+tMessage gArr_ca74c0[7][4]; // 0xca74c0
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // ---- Text (GXT) tables at 0x949960 and the clear functions below (from the exe bring-up).

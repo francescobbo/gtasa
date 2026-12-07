@@ -12,6 +12,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+CKeyboardState gTempKeyState; // 0xc00050
 
 // Unit 0x7773a0-0x777f30 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): keyboard.
 extern char g_c007a0;       // 0xc007a0: debug pad on the keyboard

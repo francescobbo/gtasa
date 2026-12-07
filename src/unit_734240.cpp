@@ -34,6 +34,8 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 #include "ColModel.h"
+CPlaneTrail gPlaneTrails_cd1950[3]; // 0xcd1950
+CFontRun gRunState_cd2078; // 0xcd2078
 unsigned short gModelId_93fefc = 65535; // 0x93fefc
 unsigned short gModelId_93ff00 = 65535; // 0x93ff00
 char gFontBuffer_cd1c58[0x1cc]; // 0xcd1c58

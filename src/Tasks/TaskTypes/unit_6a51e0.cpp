@@ -1652,7 +1652,7 @@ unsigned int g_948e48 = 0x3c23d70a; // 0x948e48
 // entity touched. Otherwise the contact is turned into outPos / *outHeading / *outKind (found = the entity)
 // and 1 is returned when the contact is a blocking one (the ped's own piece 0..3, 4, 0xa, see below).
 // The function-local static CMatrix (g_ca6d10) and its init guard are not reproduced.
-extern CMatrix g_ca6d10;            // 0xca6d10 (a function-local static of Func_6a9c80)
+extern CMatrix g_ca6d10;            // 0xca6d10 (a function-local static of Func_6a9c80) keep extern: the class has a constructor, its initializer is not written yet
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 // 0x6a9c80
 CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,

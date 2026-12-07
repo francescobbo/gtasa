@@ -28,4 +28,4 @@ public:
     tBoatHandlingData m_aBoatHandling[12];                                    // +0xc354 0x3c each ('%' lines)
 };
 typedef char CHandlingMgr_size_check[sizeof(CHandlingMgr) == 0xc624 || sizeof(void*) != 4 ? 1 : -1];
-extern CHandlingMgr gHandlingMgr; // 0xcaca10
+extern CHandlingMgr gHandlingMgr; // 0xcaca10 keep extern: the class has a constructor, its initializer is not written yet

@@ -575,33 +575,33 @@ extern char gO_9e0688[];        // 0x9e0688
 unsigned char gB_9e0698; // 0x9e0698
 extern char gO_9e0988[];        // 0x9e0988
 unsigned char gB_9e0998; // 0x9e0998
-extern CColData gD_9e099c; // 0x9e099c
+extern CColData gD_9e099c; // 0x9e099c keep extern: the class has a constructor, its initializer is not written yet
 extern char gO_9e09b8[];        // 0x9e09b8
 unsigned char gB_9e09c8; // 0x9e09c8
 extern char gO_9e09e8[];        // 0x9e09e8
 unsigned char gB_9e09f8; // 0x9e09f8
-extern CColData gD_9e09fc; // 0x9e09fc
+extern CColData gD_9e09fc; // 0x9e09fc keep extern: the class has a constructor, its initializer is not written yet
 extern char gO_9e0a18[];        // 0x9e0a18
 unsigned char gB_9e0a28; // 0x9e0a28
-extern CColData gD_9e0a2c; // 0x9e0a2c
+extern CColData gD_9e0a2c; // 0x9e0a2c keep extern: the class has a constructor, its initializer is not written yet
 extern char gO_9e0a48[];        // 0x9e0a48
 unsigned char gB_9e0a58; // 0x9e0a58
-extern CColData gD_9e0a5c; // 0x9e0a5c
+extern CColData gD_9e0a5c; // 0x9e0a5c keep extern: the class has a constructor, its initializer is not written yet
 extern char gO_9e0a78[];        // 0x9e0a78
 unsigned char gB_9e0a88; // 0x9e0a88
-extern CColData gD_9e0a8c; // 0x9e0a8c
+extern CColData gD_9e0a8c; // 0x9e0a8c keep extern: the class has a constructor, its initializer is not written yet
 extern char gO_9e0aa8[];        // 0x9e0aa8
 unsigned char gB_9e0ab8; // 0x9e0ab8
-extern CColData gD_9e0abc; // 0x9e0abc
+extern CColData gD_9e0abc; // 0x9e0abc keep extern: the class has a constructor, its initializer is not written yet
 extern char gO_9e0ad8[];        // 0x9e0ad8
 unsigned char gB_9e0ae8; // 0x9e0ae8
-extern CColData gD_9e0aec; // 0x9e0aec
+extern CColData gD_9e0aec; // 0x9e0aec keep extern: the class has a constructor, its initializer is not written yet
 extern char gO_9e0b08[];        // 0x9e0b08
 unsigned char gB_9e0b18; // 0x9e0b18
-extern CColData gD_9e0b1c; // 0x9e0b1c
+extern CColData gD_9e0b1c; // 0x9e0b1c keep extern: the class has a constructor, its initializer is not written yet
 extern char gO_9e0b38[];        // 0x9e0b38
 unsigned char gB_9e0b48; // 0x9e0b48
-extern CColData gD_9e0b4c; // 0x9e0b4c
+extern CColData gD_9e0b4c; // 0x9e0b4c keep extern: the class has a constructor, its initializer is not written yet
 float gF_9e0b74; // 0x9e0b74
 #define LF(o) (*(float*)(frame + 0x100 - (o)))
 #define LD(o) (*(int*)(frame + 0x100 - (o)))

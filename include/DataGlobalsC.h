@@ -47,7 +47,7 @@ extern int gRadarTxds_c365f8[12*12]; // 0xc365f8
 extern int gPlugin_c41300; // 0xc41300
 extern char g_c41b12_p2; // 0xc41b12
 extern CObjectInfo gObjectData[]; // 0xc41b18
-extern class CClothes gClothesModels_c4a2a8; // 0xc4a2a8 the saved clothes description (Clothes.h); its field_0[0..9] are the model ids
+extern class CClothes gClothesModels_c4a2a8; // 0xc4a2a8 the saved clothes description (Clothes.h); its field_0[0..9] are the model ids keep extern: the class has a constructor, its initializer is not written yet
 extern char g_c4fd30[][0x20]; // 0xc4fd30
 extern class CEntity* g_c50f88[50]; // 0xc50f88 the cutscene objects (CCutsceneObject*)
 extern CVector g_c51090_la; // 0xc51090 (0xc51094 and 0xc51098 are its y and z; 0x483740 copies a vector into it)

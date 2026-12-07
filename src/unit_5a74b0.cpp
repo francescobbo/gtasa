@@ -1393,7 +1393,7 @@ extern char gPedFlags[];                                                        
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
 // kept: SetTask takes CTask*; the caller passes the new CTaskInteriorBeInHouse as an unsigned int
 // kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
-extern CList gList_c3a564;        // 0xc3a564 the free list of the furniture nodes
+extern CList gList_c3a564;        // 0xc3a564 the free list of the furniture nodes keep extern: the class has a constructor, its initializer is not written yet
 // 0x560570 + 0x5600f0 as the original spells them at each site: give a placeable without a matrix one (from its placement)
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                              // 0x560570

@@ -46,6 +46,13 @@
 #include "QueuedMarker.h"
 #include "C3dMarker.h"
 #include "rw_api.h"
+CSkidmark gSkidmarks[32]; // 0xce6890
+CBulletTrace gBulletTraces[16]; // 0xce9510
+CRegisteredMotionBlurStreak gMotionBlurStreaks[4]; // 0xce97d0
+CQueuedMarker gQueuedMarkers_ce9920[32]; // 0xce9920
+CCheckpoint gCheckPtArray[32]; // 0xcebf20
+tUser3dMarker gUser3dMarkers[5]; // 0xced020
+tDirectionArrow gDirectionArrows[5]; // 0xced0b0
 void* gMarkerClumps[7]; // 0xce94c0
 unsigned int g_ce94f0; // 0xce94f0
 bool gMirrorsInit; // 0xce9505

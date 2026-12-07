@@ -18,6 +18,7 @@
 #include "GammaControl.h"
 #include "JoyStruct.h"
 #include "ControllerConfig.h"
+PsGlobal gPlatform; // 0xd18ae8
 PsGlobal* gp_ca3dc0; // 0xca3dc0
 IGraphBuilder* gMovie_d1dc34; // 0xd1dc34
 

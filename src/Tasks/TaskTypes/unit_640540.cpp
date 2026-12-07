@@ -35,6 +35,7 @@
 #include "AnimBlendAssocGroup.h"
 #include "World.h"
 #include "DataGlobals.h"
+CMeleeCombo gMeleeCombos[13]; // 0xca4908
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)

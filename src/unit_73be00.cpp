@@ -134,7 +134,7 @@ float gOccMinX_cd428c; // 0xcd428c
 float gOccMaxX_cd4288; // 0xcd4288
 float gOccMinY_cd4284; // 0xcd4284
 float gOccMaxY_cd4280; // 0xcd4280
-extern CMatrix gViewMatrix;                                                  // 0xbfce4c
+extern CMatrix gViewMatrix;                                                  // 0xbfce4c keep extern: the class has a constructor, its initializer is not written yet
 extern int gScreenH;                                                         // 0xca3db4
 bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy); // 0x73bb20
 bool LineCrossesScreen_73bcb0(float px, float py, float dx, float dy);       // 0x73bcb0

@@ -59,6 +59,7 @@
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
 float gF_cdb008; // 0xcdb008
 struct RwRaster* g_cdb1e0; // 0xcdb1e0
 char g_cdb1e8; // 0xcdb1e8
