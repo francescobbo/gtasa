@@ -3799,13 +3799,13 @@ void CPathFind::LoadNodes(void* stream, int area) {
     RwStreamRead((RwStream *)stream, &m_anNumAddresses[area], 4);
     CPathNode** nodes = &m_pPathNodes[area];
     if (m_anNumNodes[area]) {
-        *nodes = (CPathNode*)RwMalloc(m_anNumNodes[area] * 0x1c, 0);
-        RwStreamRead((RwStream *)stream, *nodes, m_anNumNodes[area] * 0x1c);
+        *nodes = (CPathNode*)RwMalloc(m_anNumNodes[area] * sizeof(CPathNode), 0);
+        RwStreamRead((RwStream *)stream, *nodes, m_anNumNodes[area] * 0x1c); // the file's 0x1c-byte (32-bit) node records
     } else
-        *nodes = (CPathNode*)RwMalloc(0x1c, 0);
+        *nodes = (CPathNode*)RwMalloc(sizeof(CPathNode), 0);
     void** navi = (void**)&m_pNaviNodes[area];
     if (m_anNumCarPathLinks[area]) {
-        *navi = RwMalloc(m_anNumCarPathLinks[area] * 0xe, 0);
+        *navi = RwMalloc(m_anNumCarPathLinks[area] * sizeof(CCarPathLink), 0);
         RwStreamRead((RwStream *)stream, *navi, m_anNumCarPathLinks[area] * 0xe);
     } else
         *navi = 0;
@@ -3815,8 +3815,8 @@ void CPathFind::LoadNodes(void* stream, int area) {
     void** l4 = (void**)&m_pPathIntersections[area];
     int nl = m_anNumAddresses[area];
     if (nl) {
-        *links = RwMalloc(nl * 4 + 0x300, 0);
-        *l2 = RwMalloc(m_anNumAddresses[area] * 2, 0);
+        *links = RwMalloc(nl * sizeof(CNodeAddress) + 0xc0 * sizeof(CNodeAddress), 0);
+        *l2 = RwMalloc(m_anNumAddresses[area] * sizeof(unsigned short), 0);
         *l3 = RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
         *l4 = RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
         RwStreamRead((RwStream *)stream, *links, m_anNumAddresses[area] * 4 + 0x300);
@@ -5489,7 +5489,7 @@ CVector* CPathFind::Func_4542d0(CVector* param_2, unsigned int param_3, unsigned
     }
     if (param_6 != 0)
         *param_6 = 1;
-    CPathNode* node1 = (CPathNode*)((char*)(intptr_t)(intptr_t)pf->m_pPathNodes[(param_3 & 0xffff)] + (param_3 >> 16) * 0x1c);
+    CPathNode* node1 = (CPathNode*)((char*)(intptr_t)(intptr_t)pf->m_pPathNodes[(param_3 & 0xffff)] + (param_3 >> 16) * sizeof(CPathNode));
     char* node2 = (char*)(intptr_t)(intptr_t)pf->m_pPathNodes[(param_4 & 0xffff)] + (param_4 >> 16) * 0x1c;
     float dx = -(((CPathNode*)node2)->GetPos().x - node1->GetPos().x);
     float dy = ((CPathNode*)node2)->GetPos().y - node1->GetPos().y;
@@ -5625,7 +5625,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
             cVar7 = param_1->m_pPathNodes[gS_9ef5bc[0].m_wAreaId][gD44a_9ef5be].field_17;
         }
         param_1->m_interiorIDs[gD44a_9e69e0] = g_9e69e4;
-        CPathNode* nodes = (CPathNode*)RwMalloc(gD44a_9e651c * 0x1c, 0);
+        CPathNode* nodes = (CPathNode*)RwMalloc(gD44a_9e651c * sizeof(CPathNode), 0);
         param_1->m_pPathNodes[gD44a_9e69e0 + 64] = nodes;
         int iVar8 = 0;
         if (0 < gD44a_9e651c) {
@@ -5708,7 +5708,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
             } while (iVar8 != 0);
         }
         iVar8 = local_93f584 + 0xc0;
-        param_1->m_pNodeLinks[gD44a_9e69e0 + 64] = (char*)RwMalloc(iVar8 * 4, 0);
+        param_1->m_pNodeLinks[gD44a_9e69e0 + 64] = (char*)RwMalloc(iVar8 * sizeof(CNodeAddress), 0);
         param_1->m_pLinkLengths[gD44a_9e69e0 + 64] = (char*)RwMalloc(iVar8, 0);
         param_1->m_pPathIntersections[gD44a_9e69e0 + 64] = (char*)RwMalloc(iVar8, 0);
         int local_8 = 0;

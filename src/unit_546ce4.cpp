@@ -12,6 +12,7 @@
 #include "ColBox.h"
 #include "ColTriangle.h"
 #include "ColSphere.h"
+#include "CompressedVector.h"
 #include "tColFileHeader234.h"
 #include "tColFileSphere.h"
 #include "BaseModelInfo.h"
@@ -396,7 +397,7 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
     const tColFileHeader234* hdr = (const tColFileHeader234*)src;
     d->m_nNumSpheres = hdr->numSpheres;
     if (d->m_nNumSpheres > 0) {
-        d->m_pSpheres = (CColSphere*)RwMalloc(d->m_nNumSpheres * 0x14, 0);
+        d->m_pSpheres = (CColSphere*)RwMalloc(d->m_nNumSpheres * sizeof(CColSphere), 0);
         for (int i = 0; i < d->m_nNumSpheres; i++) {
             const tColFileSphere* sp = (const tColFileSphere*)p;
             d->m_pSpheres[i].Set_41aa80(sp->radius, sp->centre, sp->m_Surface.m_nMaterial, sp->m_Surface.m_nPiece, sp->m_Surface.m_nLight);
@@ -418,7 +419,7 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
     q += 2;
     const int* r = (const int*)q;
     if (d->m_nNumBoxes > 0) {
-        d->m_pBoxes = (CColBox*)RwMalloc(d->m_nNumBoxes * 0x1c, 0);
+        d->m_pBoxes = (CColBox*)RwMalloc(d->m_nNumBoxes * sizeof(CColBox), 0);
         for (int i = 0; i < d->m_nNumBoxes; i++) {
             const CColBox* bx = (const CColBox*)r; // the 0x1c-byte box record has the CColBox layout
             d->m_pBoxes[i].Set(bx->m_min, bx->m_max, bx->m_Surface.m_nMaterial, bx->m_Surface.m_nPiece, bx->m_Surface.m_nLight);
@@ -428,7 +429,7 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
         d->m_pBoxes = 0;
     int numVertices = *r++;
     if (numVertices > 0) {
-        d->m_pVertices = RwMalloc(numVertices * 6, 0);
+        d->m_pVertices = RwMalloc(numVertices * sizeof(CCompressedVector), 0);
         for (int off = 0; numVertices != 0; numVertices--, off += 6, r += 3) {
             short* v = (short*)d->m_pVertices + off / 2;
             v[0] = (short)(*(float*)&r[0] * 128.0);
@@ -439,7 +440,7 @@ void LoadCollisionModel(const char* src, CColModel* m, const char* name) { // na
         d->m_pVertices = 0;
     d->m_nNumTriangles = (short)*r++;
     if (d->m_nNumTriangles > 0) {
-        d->m_pTriangles = (CColTriangle*)RwMalloc(d->m_nNumTriangles * 8, 0);
+        d->m_pTriangles = (CColTriangle*)RwMalloc(d->m_nNumTriangles * sizeof(CColTriangle), 0);
         int i;
         for (i = 0; i < d->m_nNumTriangles; i++) {
             CColTriangle* f = &d->m_pTriangles[i];

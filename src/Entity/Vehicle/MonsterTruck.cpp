@@ -503,12 +503,12 @@ void CMonsterTruck::SetupSuspensionLines() {
     if (d->field_10 == 0) {
         d->field_7 |= 1;
         d->field_6 = 4;
-        d->field_10 = (char*)RwMalloc(0x90, 0);
+        d->field_10 = (char*)RwMalloc(4 * sizeof(CColDisk), 0);
     } else if (!(d->field_7 & 1)) {
         RwFree(d->field_10);
         d->field_7 |= 1;
         d->field_6 = 4;
-        d->field_10 = (char*)RwMalloc(0x90, 0);
+        d->field_10 = (char*)RwMalloc(4 * sizeof(CColDisk), 0);
     }
 
     x = param_1->m_pHandling;

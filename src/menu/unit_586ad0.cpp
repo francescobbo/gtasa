@@ -1846,7 +1846,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                     value = gText.Get("FEM_OFF");
                     RwFree(tmp);
                 } else {
-                    (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(tmp, "%d", this->field_c8 - 1);
+                    gRwEngineInstance->stringFuncs.vecSprintf(tmp, "%d", this->field_c8 - 1);
                     GxtStrcpy(tmp, buf);
                     value = buf;
                     RwFree(tmp);

@@ -589,7 +589,7 @@ IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
     gIndex_94d810 = n / 2;
     arr->count = n;
     if (n > 0) {
-        arr->data = (void**)RwMalloc(n * 4, 0);
+        arr->data = (void**)RwMalloc(n * sizeof(void*), 0);
         if (arr->data == nullptr)
             return nullptr;
         memset(arr->data, 0, n * sizeof(void*));

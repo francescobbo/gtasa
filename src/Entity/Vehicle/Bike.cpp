@@ -360,7 +360,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     const float uninitialisedLine = 99999.99f;
     if (!lines) {
         colData->field_6 = 4;
-        lines = (CColLine*)RwMalloc(0x80, 0);
+        lines = (CColLine*)RwMalloc(4 * sizeof(CColLine), 0);
         lines[1].start.z = uninitialisedLine;
     }
     lines[0].start.z = uninitialisedLine;

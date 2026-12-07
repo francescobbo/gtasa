@@ -146,6 +146,7 @@ struct CFxSphere {
     float m_radius;                 // +0xc
     int m_plane;                    // +0x10
 };
+typedef char CFxSphere_size_check[sizeof(CFxSphere) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 
 struct CFxPlane {
     CVector m_normal; // +0x0

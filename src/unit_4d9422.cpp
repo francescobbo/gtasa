@@ -563,11 +563,11 @@ void CAnimBlendSequence::SetNumFrames(int n, bool trans, bool compressed, void* 
     if (trans) {
         flags |= 3;
         if (!data)
-            data = RwMalloc(compressed ? n << 4 : n << 5, (intptr_t)data);
+            data = RwMalloc(compressed ? n * sizeof(KeyFrameTransCompressed) : n * sizeof(KeyFrameTrans), (intptr_t)data);
     } else {
         flags |= 1;
         if (!data)
-            data = RwMalloc(compressed ? n * 10 : n * 0x14, (intptr_t)data);
+            data = RwMalloc(compressed ? n * sizeof(KeyFrameCompressed) : n * sizeof(KeyFrame), (intptr_t)data);
     }
     frames = (char*)data;
     numFrames = (short)n;
@@ -1383,7 +1383,7 @@ void CAnimBlendSequence::Uncompress(char* data) {
     char* d = data;
     if (!(flags >> 1 & 1)) {
         if (!d)
-            d = (char*)RwMalloc(numFrames * 0x14, 0);
+            d = (char*)RwMalloc(numFrames * sizeof(KeyFrame), 0);
         for (int i = 0; i < numFrames; i++) {
             KeyFrameCompressed* s = ((KeyFrameCompressed*)frames) + i;
             KeyFrame* o = ((KeyFrame*)d) + i;
@@ -1395,7 +1395,7 @@ void CAnimBlendSequence::Uncompress(char* data) {
         }
     } else {
         if (!d)
-            d = (char*)RwMalloc(numFrames << 5, 0);
+            d = (char*)RwMalloc(numFrames * sizeof(KeyFrameTrans), 0);
         for (int i = 0; i < numFrames; i++) {
             KeyFrameTransCompressed* s = ((KeyFrameTransCompressed*)frames) + i;
             KeyFrameTrans* o = ((KeyFrameTrans*)d) + i;
@@ -1425,7 +1425,7 @@ void CAnimBlendSequence::Compress(char* data) {
     unsigned char fb = (unsigned char)flags;
     if ((bool)(fb >> 1 & 1)) {
         if (!d)
-            d = (char*)RwMalloc(numFrames << 4, 0);
+            d = (char*)RwMalloc(numFrames * sizeof(KeyFrameTransCompressed), 0);
         KeyFrameTrans* s = (KeyFrameTrans*)frames;
         KeyFrameTransCompressed* o = (KeyFrameTransCompressed*)d;
         for (int i = 0; i < numFrames; i++) {
@@ -1442,7 +1442,7 @@ void CAnimBlendSequence::Compress(char* data) {
         }
     } else {
         if (!d)
-            d = (char*)RwMalloc(numFrames * 10, 0);
+            d = (char*)RwMalloc(numFrames * sizeof(KeyFrameCompressed), 0);
         KeyFrame* s = (KeyFrame*)frames;
         KeyFrameCompressed* o = (KeyFrameCompressed*)d;
         for (int i = 0; i < numFrames; i++) {

@@ -1,8 +1,6 @@
-#include "Placeable.h"
 #include "VideoMode.h"
 #include "App.h"
 #include "Text.h"
-#include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -11,7 +9,6 @@
 #include <strmif.h> // FILTER_STATE
 #include <control.h> // IMediaControl
 #include "Movie.h"
-#include "Pool.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -29,6 +26,7 @@
 #include "Vector2D.h"
 #include "PsGlobal.h"
 #include "rw_api.h"
+#include "utils.h"
 char gLanguage; // 0xc339bc
 IMediaEventEx* gMovie_d1dc3c; // 0xd1dc3c
 IVideoWindow* gMovie_d1dc40; // 0xd1dc40
@@ -215,13 +213,13 @@ void Func_779530() { Func_82e480(); }
 // Returns the copy, or 0 when RwMalloc fails.
 // 0x779460
 char* CopyPathWithBackslashes_779460(const char* path) {
-    char* p = (char*)RwMalloc((*(int (**)(const char*))&gRwEngineInstance->stringFuncs.vecStrlen)(path) + 1, 0);
+    char* p = (char*)RwMalloc(gRwEngineInstance->stringFuncs.vecStrlen(path) + 1, 0);
     if (p) {
-        (*(void (**)(char*, const char*))&gRwEngineInstance->stringFuncs.vecStrcpy)(p, path);
-        char* s = (*(char* (**)(char*, int)) & gRwEngineInstance->stringFuncs.vecStrchr)(p, '/');
+        gRwEngineInstance->stringFuncs.vecStrcpy(p, path);
+        char* s = gRwEngineInstance->stringFuncs.vecStrchr(p, '/');
         while (s) {
             *s = '\\';
-            s = (*(char* (**)(char*, int)) & gRwEngineInstance->stringFuncs.vecStrchr)(p, '/');
+            s = gRwEngineInstance->stringFuncs.vecStrchr(p, '/');
         }
     }
     return p;
@@ -409,7 +407,7 @@ void Func_779990(HWND combo) {
             if (aspect == 0.75f || aspect == 0.6f || aspect == 0.625f || aspect == 0.5625f) {
                 char buf[100];
                 const char* suffix = aspect == 0.75f ? "(FULLSCREEN)" : "(WIDESCREEN)";
-                (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(buf, "%lu x %lu x %lu %s",
+                gRwEngineInstance->stringFuncs.vecSprintf(buf, "%lu x %lu x %lu %s",
                                                                                                  vm.width, vm.height, vm.depth, suffix);
                 WPARAM idx = SendMessageA(combo, CB_ADDSTRING, 0, (LPARAM)(intptr_t)buf);
                 SendMessageA(combo, CB_SETITEMDATA, idx, i);
@@ -470,7 +468,7 @@ char** GetVideoModeNames() {
         }
         gModeNames[i] = (char*)MemCalloc(100, 1, 0);
         if (gModeNames[i])
-            (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(gModeNames[i], "%lu X %lu X %lu",
+            gRwEngineInstance->stringFuncs.vecSprintf(gModeNames[i], "%lu X %lu X %lu",
                                                                                              vm.width, vm.height, vm.depth);
     }
     return gModeNames;
@@ -687,7 +685,7 @@ char** ParseCommandLine(char* cmd, int* argc) {
         } else if (!inArg)
             inArg = 1;
     }
-    char** argv = (char**)malloc(len + count * 4 + 1);
+    char** argv = (char**)malloc(len + count * sizeof(char*) + 1);
     char* buf = (char*)(argv + count);
     char** out = argv;
     strcpy(buf, cmd);
@@ -765,16 +763,12 @@ void DetectLanguage() {
 // Releases the movie player's interfaces.
 // 0x77a8c0
 void ReleaseMovieObjects() {
-    if (gMovie_d1dc3c) gMovie_d1dc3c->Release();
-    gMovie_d1dc3c = 0;
-    if (gMovie_d1dc44) gMovie_d1dc44->Release();
-    gMovie_d1dc44 = 0;
-    if (gPtr_d1dc38) gPtr_d1dc38->Release();
-    gPtr_d1dc38 = 0;
-    if (gMovie_d1dc40) gMovie_d1dc40->Release();
-    gMovie_d1dc40 = 0;
-    if (gMovie_d1dc34) gMovie_d1dc34->Release();
-    gMovie_d1dc34 = 0;
+    SAFE_RELEASE(gMovie_d1dc3c)
+    SAFE_RELEASE(gMovie_d1dc3c)
+    SAFE_RELEASE(gMovie_d1dc44)
+    SAFE_RELEASE(gPtr_d1dc38)
+    SAFE_RELEASE(gMovie_d1dc40)
+    SAFE_RELEASE(gMovie_d1dc34)
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

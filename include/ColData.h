@@ -16,7 +16,7 @@ public:
     // after them; the list keeps the most recently used 50 blocks (names from gta-reversed's CCollisionData).
     void CalculateTrianglePlanes();                   // 0x41a320 a plane per triangle, in one block
     void RemoveTrianglePlanes();                      // 0x41a420
-    void SetLinkPtr(CLinkNode<CColData*>* link);      // 0x41a440 the link pointer, in the 4-aligned slot after the last plane
+    void SetLinkPtr(CLinkNode<CColData*>* link);      // 0x41a440 the link pointer, in the pointer-aligned slot after the last plane
     CLinkNode<CColData*>* GetLinkPtr();               // 0x41a460
     int GetNumFaceGroups();                           // 0x410340 with flag 2 (+7) the dword before the triangles (+0x18), else 0
     // The face groups are stored backwards before the triangles (flag 2 (+7) says they exist): the tail is the

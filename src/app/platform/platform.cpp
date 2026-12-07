@@ -441,7 +441,7 @@ bool Func_637c00() {
             if (cnt > 6) {
                 if (cnt == 7)
                     sprintf(name, "%s%d", "View", g_ca3dec);
-                CViewPreset* rec = (CViewPreset*)RwMalloc(0x24, 0);
+                CViewPreset* rec = (CViewPreset*)RwMalloc(sizeof(CViewPreset), 0);
                 if (!rec) {
                     Func_637990("Out of memory - not all preset views loaded");
                     return false;

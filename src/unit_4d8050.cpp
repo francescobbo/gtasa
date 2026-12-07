@@ -59,7 +59,7 @@ void CAnimBlendStaticAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) 
     CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     int n = (short)data->numFrames;
     numNodes = (short)n;
-    nodes = (CAnimBlendSequence**)RwMalloc(n * 4, 0);
+    nodes = (CAnimBlendSequence**)RwMalloc(n * sizeof(CAnimBlendSequence*), 0);
     for (int i = 0; i < n; i++)
         nodes[i] = 0;
     hier = h;
@@ -418,7 +418,7 @@ void UnlinkAnimLink_4d89c0(void** link) {
 
 // 0x4d8b40
 void CAnimBlendStaticAssociation::AllocateNodes(int n) {
-    nodes = (CAnimBlendSequence**)RwMalloc(n * 4, 0);
+    nodes = (CAnimBlendSequence**)RwMalloc(n * sizeof(CAnimBlendSequence*), 0);
     for (int i = 0; i < n; i++)
         nodes[i] = 0;
 }

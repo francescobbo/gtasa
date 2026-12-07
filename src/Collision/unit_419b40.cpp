@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "ColDisk.h"
+#include "ColLine.h"
 #include "ColSphere.h"
 #include "BaseModelInfo.h"
 #include "StreamingInfo_407.h"
@@ -148,12 +149,12 @@ CColData* CColData::Copy(const CColData* o) {
         if (m_nNumSpheres != o->m_nNumSpheres) {
             m_nNumSpheres = o->m_nNumSpheres;
             if (m_pSpheres) RwFree(m_pSpheres);
-            m_pSpheres = (CColSphere*)RwMalloc(m_nNumSpheres * 0x14, 0);
+            m_pSpheres = (CColSphere*)RwMalloc(m_nNumSpheres * sizeof(CColSphere), 0);
         }
         for (int i = 0; i < m_nNumSpheres; i++)
             memcpy(m_pSpheres + i, o->m_pSpheres + i, sizeof(CColSphere));
     }
-    int boxSize = (o->field_7 & 1) ? 0x24 : 0x20;
+    int boxSize = (o->field_7 & 1) ? sizeof(CColDisk) : sizeof(CColLine);
     if (!o->field_6) {
         field_6 = 0;
         if (field_10) RwFree(field_10);
@@ -177,7 +178,7 @@ CColData* CColData::Copy(const CColData* o) {
         if (m_nNumBoxes != o->m_nNumBoxes) {
             m_nNumBoxes = o->m_nNumBoxes;
             if (m_pBoxes) RwFree(m_pBoxes);
-            m_pBoxes = (CColBox*)RwMalloc(m_nNumBoxes * 0x1c, 0);
+            m_pBoxes = (CColBox*)RwMalloc(m_nNumBoxes * sizeof(CColBox), 0);
         }
         for (int i = 0; i < m_nNumBoxes; i++)
             m_pBoxes[i].Assign(&o->m_pBoxes[i]);
@@ -192,27 +193,27 @@ CColData* CColData::Copy(const CColData* o) {
         int nv = MaxIndex_419(o->m_pTriangles, o->m_nNumTriangles);
         if (m_pVertices) RwFree(m_pVertices);
         if (nv) {
-            m_pVertices = RwMalloc(nv * 6, 0);
-            memcpy(m_pVertices, o->m_pVertices, nv * 6);
+            m_pVertices = RwMalloc(nv * sizeof(CCompressedVector), 0);
+            memcpy(m_pVertices, o->m_pVertices, nv * sizeof(CCompressedVector));
         }
         if (m_nNumTriangles != o->m_nNumTriangles) {
             m_nNumTriangles = o->m_nNumTriangles;
             if (m_pTriangles) RwFree(m_pTriangles);
-            m_pTriangles = (CColTriangle*)RwMalloc(m_nNumTriangles * 8, 0);
+            m_pTriangles = (CColTriangle*)RwMalloc(m_nNumTriangles * sizeof(CColTriangle), 0);
         }
-        memcpy(m_pTriangles, o->m_pTriangles, m_nNumTriangles * 8);
+        memcpy(m_pTriangles, o->m_pTriangles, m_nNumTriangles * sizeof(CColTriangle));
     }
     if (o->m_nNumShadowTriangles && (o->field_7 & 4)) {
         int nv = MaxIndex_419((const CColTriangle*)o->m_pShadowTriangles, o->m_nNumShadowTriangles);
         if (m_pShadowVertices) RwFree(m_pShadowVertices);
         if (nv) {
-            m_pShadowVertices = RwMalloc(nv * 6, 0);
-            memcpy(m_pShadowVertices, o->m_pShadowVertices, nv * 6);
+            m_pShadowVertices = RwMalloc(nv * sizeof(CCompressedVector), 0);
+            memcpy(m_pShadowVertices, o->m_pShadowVertices, nv * sizeof(CCompressedVector));
         }
         if (m_nNumShadowTriangles != o->m_nNumShadowTriangles) {
             m_nNumShadowTriangles = o->m_nNumShadowTriangles;
             if (m_pShadowTriangles) RwFree(m_pShadowTriangles);
-            m_pShadowTriangles = RwMalloc(m_nNumShadowTriangles * 8, 0);
+            m_pShadowTriangles = RwMalloc(m_nNumShadowTriangles * sizeof(CColTriangle), 0);
         }
         memcpy(m_pShadowTriangles, o->m_pShadowTriangles, m_nNumShadowTriangles * 8);
         m_nNumShadowVertices = o->m_nNumShadowVertices;
@@ -227,10 +228,13 @@ CColData* CColData::Copy(const CColData* o) {
     return this;
 }
 
-// a plane per triangle, in one block with room for the planes' link pointer after them (0x41a440)
+// a plane per triangle, in one block with room for the planes' link pointer after them (0x41a440): the padding to
+// the pointer's alignment, the pointer, and 3 more bytes (10 in all for the original's 32-bit pointer)
 // 0x41a320
 void CColData::CalculateTrianglePlanes() {
-    char* planes = (char*)RwMalloc(((short)m_nNumTriangles * 5 + 5) * 2, 0);
+    char* planes = (char*)RwMalloc((short)m_nNumTriangles * sizeof(CColTrianglePlane) + (sizeof(void*) - 1) +
+                                       sizeof(CLinkNode<CColData*>*) + 3,
+                                   0);
     m_pTrianglePlanes = planes;
     for (int i = 0; i < (short)m_nNumTriangles; i++)
         ((CColTrianglePlane*)m_pTrianglePlanes + i)->Set((CCompressedVector*)m_pVertices, m_pTriangles + i);
@@ -264,16 +268,17 @@ void CColData::RemoveTrianglePlanes() {
     m_pTrianglePlanes = 0;
 }
 
-// the planes' link pointer, in the 4-aligned slot after the last plane
-// 0x41a440
-void CColData::SetLinkPtr(CLinkNode<CColData*>* n) {
-    *(CLinkNode<CColData*>**)((uintptr_t)((char*)m_pTrianglePlanes + (short)m_nNumTriangles * 10 + 3) & ~3u) = n;
+// the planes' link pointer, in the pointer-aligned slot after the last plane
+static inline CLinkNode<CColData*>** LinkSlot_41a(void* planes, short n) {
+    return (CLinkNode<CColData*>**)(((uintptr_t)((char*)planes + n * sizeof(CColTrianglePlane)) + sizeof(void*) - 1) &
+                                    ~(uintptr_t)(sizeof(void*) - 1));
 }
 
+// 0x41a440
+void CColData::SetLinkPtr(CLinkNode<CColData*>* n) { *LinkSlot_41a(m_pTrianglePlanes, (short)m_nNumTriangles) = n; }
+
 // 0x41a460
-CLinkNode<CColData*>* CColData::GetLinkPtr() {
-    return *(CLinkNode<CColData*>**)((uintptr_t)((char*)m_pTrianglePlanes + (short)m_nNumTriangles * 10 + 3) & ~3u);
-}
+CLinkNode<CColData*>* CColData::GetLinkPtr() { return *LinkSlot_41a(m_pTrianglePlanes, (short)m_nNumTriangles); }
 
 // 0x41a480
 CColModel::~CColModel() {
@@ -303,30 +308,32 @@ void CColModel::MakeMultipleAlloc() {
 // 0x41a600
 void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int tris, bool disks) {
     m_flags |= 2;
-    int o = spheres * 20 + 0x30;
-    int ob = o + (disks ? lines * 36 : lines * 32);
-    char* raw = (char*)RwMalloc(((ob + boxes * 28 + verts * 6 + 3) & ~3) + tris * 8, 0);
+    int o = spheres * sizeof(CColSphere) + sizeof(CColData);
+    int ob = o + (disks ? lines * sizeof(CColDisk) : lines * sizeof(CColLine));
+    char* raw = (char*)RwMalloc(((ob + boxes * sizeof(CColBox) + verts * sizeof(CCompressedVector) + 3) & ~3) +
+                                    tris * sizeof(CColTriangle),
+                                0);
     m_pColData = (CColData*)raw;
     CColData* base = m_pColData;
     m_pColData->m_nNumSpheres = (short)spheres;
     m_pColData->field_6 = (unsigned char)lines;
     m_pColData->m_nNumBoxes = (short)boxes;
     m_pColData->m_nNumTriangles = (short)tris;
-    m_pColData->m_pSpheres = (CColSphere*)(base + 1); // the spheres follow the 0x30-byte header
+    m_pColData->m_pSpheres = (CColSphere*)(base + 1); // the spheres follow the header
     if (lines) {
         m_pColData->field_10 = raw + o;
-        o += disks ? lines * 36 : lines * 32;
+        o += disks ? lines * sizeof(CColDisk) : lines * sizeof(CColLine);
     } else
         m_pColData->field_10 = 0;
     if (boxes) {
         // raw: the arrays sit one after the other in the one block allocated for the collision data
         m_pColData->m_pBoxes = (CColBox*)(raw + o);
-        o += boxes * 28;
+        o += boxes * sizeof(CColBox);
     } else
         m_pColData->m_pBoxes = 0;
     if (verts) {
         m_pColData->m_pVertices = raw + o;
-        o = (verts * 6 + o + 3) & ~3;
+        o = (verts * sizeof(CCompressedVector) + o + 3) & ~3;
     } else
         m_pColData->m_pVertices = 0;
     // raw: the same block

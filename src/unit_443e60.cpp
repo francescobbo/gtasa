@@ -478,8 +478,7 @@ sw:
             float d = (float)sqrt(dx * dx + dy * dy);
             if (FindPlayerVehicle(-1, false)) {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerVehicle(-1, false));
-                CVehicle* v = FindPlayerVehicle(-1, false);
-                ((void(__thiscall*)(CVehicle*, CVector, int))(*(void***)v)[0x38 / 4])(v, gSkipPos_9e2374, 0);
+                FindPlayerVehicle(-1, false)->Teleport(gSkipPos_9e2374, 0);
                 float h = (float)(gSkipHeading_9e235c * PI / 180.0);
                 ((CPlaceable*)FindPlayerVehicle(-1, false))->SetHeading(h);
                 if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 9)
@@ -496,8 +495,7 @@ sw:
                     (float)(((CPlaceable*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerPed(-1));
-                CPlayerPed* e = FindPlayerPed(-1);
-                ((void(__thiscall*)(CPlayerPed*, CVector, int))(*(void***)e)[0x38 / 4])(e, gSkipPos_9e2374, 0);
+                FindPlayerPed(-1)->Teleport(gSkipPos_9e2374, 0);
                 CVector* q = PosOf_445((CPed*)FindPlayerPed(-1));
                 q->z = (float)(FindGroundZFor2DCoord(gSkipPos_9e2374.x, gSkipPos_9e2374.y) + 1.0);
             }

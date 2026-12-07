@@ -250,7 +250,7 @@ bool CFxSystem::Init(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent) {
     m_timeMult = 1000;
     m_sphere = 0;
     if (bp->m_sphere) {
-        CFxSphere* s = (CFxSphere*)RwMalloc(0x14, 0);
+        CFxSphere* s = (CFxSphere*)RwMalloc(sizeof(CFxSphere), 0);
         if (s)
             s->m_plane = 0;
         else

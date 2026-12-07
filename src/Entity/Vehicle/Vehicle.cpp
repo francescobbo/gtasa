@@ -8758,7 +8758,7 @@ int CVehicle::Func_71df20(unsigned char param_2) {
 
     this->CVehicle::~CVehicle();
     if ((param_2 & 1) != 0) {
-        iVar1 = ((intptr_t)param_1 - (intptr_t)gVehiclePool->objects) / 0xa18;
+        iVar1 = ((intptr_t)param_1 - (intptr_t)gVehiclePool->objects) / (int)sizeof(CVehiclePoolSlot);
         gVehiclePool->flags[iVar1].free = 1;
         if (iVar1 < gVehiclePool->firstFree) {
             gVehiclePool->firstFree = iVar1;

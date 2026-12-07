@@ -10,7 +10,7 @@ no-pad-access 0
 no-raw-new 0
 no-byte-offset 3
 no-address-literal 0
-no-manual-vcall 2
+no-manual-vcall 0
 no-draft-helper 0
 no-long 2
 no-inline-asm 23

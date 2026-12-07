@@ -22,6 +22,39 @@ Rules (a C-style or reinterpret cast, written in src/ or include/):
   same-type-cast    a cast of a pointer to the type it already has: `((CPed*)ped)->SetupLighting()` with `ped` a
                     `CPed*`. Left over when a variable gets its class type. `--fix-same-type` removes them.
 
+  intptr-narrowed   a pointer's value as `intptr_t` / `uintptr_t` (`(intptr_t)p`, `(intptr_t)a - (intptr_t)b`) that goes
+                    on, with no cast, into a 32-bit integer: a variable, an assignment, an argument, a return value
+                    (`int f = (intptr_t)FileOpen(...)`). The cast keeps pointer-as-int quiet, the conversion after it
+                    cuts the pointer to 32 bits on a 64-bit build. A mask (`(uintptr_t)p & 3`) and an element index (`((intptr_t)p - (intptr_t)base) / 0x28`) are not this rule.
+  literal-sizeof    a literal that is the 32-bit size of the type the code uses it for, where that size changes on a
+                    64-bit build (the type holds a pointer or a vtable, or is a pointer):
+                    an allocation cast to `T*` whose byte count is `n * sizeof(T)` or `sizeof(T)` as a literal
+                    (`(CPathNode*)RwMalloc(n * 0x1c, 0)`, `(void**)RwMalloc(n * 4, 0)`), a byte stride over
+                    `T` objects (`(T*)((char*)base + i * 0x1c)`, `(char*)nodes + i * 0x1c` with nodes a `T*`), and an
+                    element index from a byte distance (`((intptr_t)fire - (intptr_t)this) / 0x28`, a CFire*).
+                    Write `sizeof(T)`, or index the `T*`. Reported at the literal.
+  helper-no-arg     a call of an MSVC compiler helper that takes its operands on the x87 stack (`_ftol2_sse`, `_ftol2`,
+                    `_CIsqrt`, `__CIpow`, `__CIatan2`, ...) written with fewer arguments than the helper has:
+                    `int price = _ftol2_sse();`. The value it converts is missing from the source: wrong in every build
+                    (a default argument does not count: `__CIsqrt()` with `double x = 0.0` is sqrt(0)).
+                    Pass the operands the asm loads before the call (`_ftol2_sse(x)`, `__CIatan2(y, x)`); the port maps
+                    the helpers to portable code in a header.
+  variadic-cast     a cast to a function pointer whose variadic-ness is not the target's: a `void*` or a non-variadic
+                    function made variadic (`(*(int (**)(char*, const char*, ...))&p)(buf, fmt, x)`), or a variadic one
+                    made fixed. On Apple arm64 variadic arguments go on the stack and fixed ones in registers: the callee
+                    reads garbage. Declare the pointer with its real type.
+  float-to-unsigned a float or double converted to an unsigned integer, by a cast or implicitly
+                    (`(unsigned)f`, `unsigned char c = f;`). A value out of range (a negative one) wraps on x86 (MSVC
+                    converts through a 64-bit integer) and is 0 or saturates on arm64. Not when the value goes through
+                    a signed integer first (`(unsigned char)(int)f`).
+  fptr-cast         a cast to a function pointer type (or a pointer to one) from anything that is not that function
+                    type: a `void*` field or an integer called through a cast (`((int (*)(int, void*))p)(a, b)`,
+                    `(*(size_t (**)(const char*))&funcs.vecStrlen)(s)`), or a function cast to another signature
+                    (`((void (*)(int, int, int))FindPlayerWanted)(-1, 0, 0)`, `(RpMaterialCallBack)Func`). The
+                    signature is written at each use, so two uses can disagree and none is checked against the callee;
+                    another ABI passes the arguments differently. Give the field or the function its real type.
+                    Not counted again when it is a variadic-cast finding.
+
 Findings are per source location; a header is counted once. Uses the compile db of tools/clangdb.py.
 """
 import collections
@@ -42,13 +75,19 @@ ci.Config.set_library_file("/opt/homebrew/opt/llvm/lib/libclang.dylib")
 DB = os.path.join(ROOT, "build/clang/compile_commands.json")
 BASELINE = os.path.join(ROOT, "tools/castlint-baseline.txt")
 RULES = ["object-as-bytes", "pointer-as-int", "int-as-pointer", "bytes-as-typed", "scaled-offset", "same-type-cast",
-         "original-pun", "pointer-bytes", "pointer-in-file"]
+         "original-pun", "pointer-bytes", "pointer-in-file", "intptr-narrowed", "literal-sizeof",
+         "helper-no-arg", "variadic-cast", "float-to-unsigned",
+         "fptr-cast"]
 # pointer-bytes: memset / memcpy / memmove / memcmp / operator new with a LITERAL byte count over an object that
 # holds a pointer or a vtable (`memset(this, 0, 0x34)`, `memcpy(&a, &b, 0x18)`): the count is the 32-bit size.
 # pointer-in-file: a stream or file read / write of such an object, whatever the count: the record on disk holds
 # 32-bit pointer slots (`RwStreamRead(s, &hdr, 0x34)` into a struct with pointer fields).
 MEM_FUNCS = {"memset", "memcpy", "memmove", "memcmp"}
-FILE_FUNCS = re.compile(r"^(RwStreamRead|RwStreamWrite|fread|fwrite|Read|Write|FileRead|FileWrite|ReadFile|WriteFile)$")
+FILE_FUNCS = re.compile(r"^(RwStreamRead|RwStreamWrite|fread|fwrite|Read|Write|FileRead|FileWrite|ReadFile|WriteFile|"
+                        r"Func_5eccb0|Func_5ecd30)$")
+# the buffer is the first argument (else the second: the stream or file handle comes first). Func_5eccb0 / Func_5ecd30:
+# the save game's work buffer, written / read (unit_5ead60.cpp); the save file holds the 32-bit record
+BUF_FIRST = {"fread", "fwrite", "Func_5eccb0", "Func_5ecd30"}
 # original-pun: a finding of the first four rules that the original source has too, counted apart: a read of the
 # script image at a byte position (gScriptSpace / gScriptJump), a line marked `// sic` (on it or right above), or
 # a record taken out of raw memory at a run-time byte position, marked `// raw: <what the bytes are>` (a file
@@ -67,7 +106,7 @@ SCALARS = INTS | {T.FLOAT, T.DOUBLE, T.VOID}
 ARITH = {K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR, K.ARRAY_SUBSCRIPT_EXPR}
 SKIP = {K.UNEXPOSED_EXPR, K.PAREN_EXPR}
 PTR_INTS = ("intptr_t", "uintptr_t", "INT_PTR", "UINT_PTR", "DWORD_PTR", "ULONG_PTR", "LONG_PTR", "size_t", "ptrdiff_t",
-            "LPARAM", "WPARAM", "LRESULT")  # Win32 message arguments carry pointers by design
+            "LPARAM", "WPARAM", "LRESULT", "OAHWND")  # Win32 message arguments carry pointers by design; OAHWND: LONG_PTR
 
 
 def strip(c):
@@ -176,7 +215,7 @@ def mem_call(x):
         return False
     lit = has_literal(args[-1])
     if fil:  # not the stream or the file handle itself
-        args = args[:1] if name in ("fread", "fwrite") else args[1:2]  # the buffer
+        args = args[:1] if name in BUF_FIRST else args[1:2]  # the buffer
     for a in args:
         at = strip(a).type.get_canonical()
         if at.kind == T.POINTER:
@@ -186,6 +225,124 @@ def mem_call(x):
             if holds_pointer(pt):
                 return "pointer-in-file" if fil else ("pointer-bytes" if lit else None)
     return None
+
+
+def int_literal(e):
+    e = strip(e)
+    if e.kind != K.INTEGER_LITERAL:
+        return None
+    try:
+        return int("".join(t.spelling for t in e.get_tokens()).rstrip("uUlL"), 0)
+    except ValueError:
+        return None
+
+
+def pointer_value(e):
+    """intptr-narrowed: is this `intptr_t` expression a pointer's value (not a mask of its low bits)?"""
+    e = strip(e)
+    if e.kind == K.BINARY_OPERATOR and e.binary_operator in (ci.BinaryOperator.And, ci.BinaryOperator.Rem, ci.BinaryOperator.Div):
+        return False
+    return from_pointer(e)
+
+
+def narrow_int(t):
+    """A destination type of 32 bits or less that is not one of the pointer-sized integer names."""
+    if t.get_canonical().kind not in INTS or t.get_canonical().kind == T.BOOL:
+        return False
+    return t.spelling.replace("const ", "").replace("volatile ", "").strip() not in PTR_INTS
+
+
+def strides(e, depth=0, top=True):
+    """literal-sizeof: (literal cursor, value) of each element size in a byte count or byte offset: the literal of
+    `n * K` / `K * n`, `n << k` (1 << k), and with top=True a bare literal (one element: `RwMalloc(0x1c)`)."""
+    e = strip(e)
+    if depth > 6:
+        return
+    if e.kind == K.INTEGER_LITERAL and top:
+        v = int_literal(e)
+        if v:
+            yield e, v
+        return
+    if e.kind in (K.CSTYLE_CAST_EXPR, K.CXX_STATIC_CAST_EXPR, K.CXX_FUNCTIONAL_CAST_EXPR):
+        ch = [x for x in e.get_children() if x.kind != K.TYPE_REF]
+        if ch:
+            yield from strides(ch[-1], depth + 1, top)
+        return
+    if e.kind != K.BINARY_OPERATOR:
+        return
+    ch = list(e.get_children())
+    if len(ch) != 2:
+        return
+    BO = ci.BinaryOperator
+    op = e.binary_operator
+    if op == BO.Mul:
+        for a in ch:
+            v = int_literal(a)
+            if v:
+                yield strip(a), v
+    elif op == BO.Shl:
+        v = int_literal(ch[1])
+        if v is not None and 0 < v < 16:
+            yield strip(ch[1]), 1 << v
+    elif op in (BO.Add, BO.Sub):
+        for a in ch:
+            yield from strides(a, depth + 1, False)
+
+
+def pointer_operand(e, depth=0):
+    """The pointee type of the pointer under integer casts (`(intptr_t)p`, `(int)(char*)p` -> no: char), else None."""
+    e = strip(e)
+    if depth > 4:
+        return None
+    t = e.type.get_canonical()
+    if t.kind == T.POINTER:
+        return t.get_pointee()
+    if e.kind in (K.CSTYLE_CAST_EXPR, K.CXX_STATIC_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
+        ch = [x for x in e.get_children() if x.kind != K.TYPE_REF]
+        return pointer_operand(ch[-1], depth + 1) if ch else None
+    return None
+
+
+def size32(t):
+    """The 32-bit size of T where it is not the 64-bit size (T holds a pointer or a vtable, or is a pointer), else 0."""
+    t = t.get_canonical()
+    if t.kind == T.POINTER:
+        return 4
+    if t.kind == T.RECORD and holds_pointer(t):
+        n = t.get_size()
+        return n if n > 1 else 0
+    return 0
+
+
+# MSVC compiler helpers with x87 operands: the number of operands each takes (st0, st1)
+HELPER = re.compile(r"^(_ftol\w*|_?_CI(sqrt|pow|atan2|atan|asin|acos|sin|cos|tan|fmod|log|log10|exp)\w*)$")
+HELPER_ARGS = {"pow": 2, "atan2": 2, "fmod": 2}
+
+
+def helper_arity(name):
+    m = HELPER.match(name)
+    if not m:
+        return 0
+    return HELPER_ARGS.get(m.group(2) or "", 1)
+
+
+UNSIGNED = {T.UINT, T.UCHAR, T.USHORT, T.ULONG, T.ULONGLONG, T.CHAR_U}
+FLOATS = {T.FLOAT, T.DOUBLE, T.LONGDOUBLE}
+CASTS = (K.CSTYLE_CAST_EXPR, K.CXX_STATIC_CAST_EXPR, K.CXX_FUNCTIONAL_CAST_EXPR, K.UNEXPOSED_EXPR)
+
+
+def function_type(t, depth=0):
+    """The function type behind a function pointer (or a pointer to one), else None."""
+    t = t.get_canonical()
+    if t.kind == T.FUNCTIONPROTO:
+        return t
+    if t.kind == T.POINTER and depth < 2:
+        return function_type(t.get_pointee(), depth + 1)
+    return None
+
+
+ALLOC_FUNCS = {"RwMalloc": 0, "malloc": 0, "operator new": 0, "operator new[]": 0, "RwRealloc": 1, "realloc": 1,
+               "RwCalloc": 1, "calloc": 1}  # the argument that holds the byte count (calloc: the element size)
 
 
 def classify(cast):
@@ -308,9 +465,67 @@ def scan(entry):
                 _src[st.file.name] = open(st.file.name, "rb").read()
             except OSError:
                 _src[st.file.name] = b""
-        return _src[st.file.name][st.offset:st.offset + 15] == b"RWPLUGINOFFSET("
+        return _src[st.file.name][st.offset:st.offset + 15].startswith((b"RWPLUGINOFFSET(", b"va_start(", b"va_arg("))
 
-    def walk(c):
+    def flag(rule, at, text):
+        loc = at.location
+        if loc.file is not None and loc.file.name.startswith(pre):
+            out.add((rule, loc.file.name[len(pre):], loc.line, loc.column, text))
+
+    def narrowed(dst, e, what):
+        if dst is not None and narrow_int(dst) and pointer_value(e):
+            flag("intptr-narrowed", strip(e), f"{what} {dst.spelling}")
+
+    def literal_sizeof(x):
+        BO = ci.BinaryOperator
+        xt = x.type.get_canonical()
+        if x.kind == K.CSTYLE_CAST_EXPR and xt.kind == T.POINTER:
+            ch = [k for k in x.get_children() if k.kind != K.TYPE_REF]
+            if not ch:
+                return
+            n = size32(xt.get_pointee())
+            if not n:
+                return
+            op = strip(ch[-1])
+            if op.kind == K.CALL_EXPR and op.spelling in ALLOC_FUNCS:
+                args = list(op.get_arguments())
+                i = ALLOC_FUNCS[op.spelling]
+                if i < len(args):
+                    for lit, v in strides(args[i]):
+                        # a bare literal that is k elements: any k for a pointer array (`(T**)RwMalloc(0x50)`),
+                        # for a class only from 0x10 bytes (small sizes divide too many counts)
+                        many = xt.get_pointee().get_canonical().kind == T.POINTER or n >= 0x10
+                        if v == n or (many and v > n and v % n == 0 and int_literal(args[i]) is not None):
+                            flag("literal-sizeof", lit, f"{x.type.spelling}: {v:#x} = {v // n} x {n:#x}")
+            elif op.kind == K.BINARY_OPERATOR and op.binary_operator in (BO.Add, BO.Sub):
+                for lit, v in strides(op, top=False):
+                    if v == n:
+                        flag("literal-sizeof", lit, f"{x.type.spelling}: stride {v:#x}")
+        elif x.kind == K.BINARY_OPERATOR and x.binary_operator == BO.Div:
+            # `((intptr_t)p - (intptr_t)base) / 0x28`: an element index computed with the 32-bit size of *p
+            ch = list(x.get_children())
+            v = int_literal(ch[1]) if len(ch) == 2 else None
+            d = strip(ch[0]) if v else None
+            if d is not None and d.kind == K.BINARY_OPERATOR and d.binary_operator == BO.Sub:
+                for side in d.get_children():
+                    pt = pointer_operand(side)
+                    if pt is not None and size32(pt) == v:
+                        flag("literal-sizeof", strip(ch[1]), f"{pt.spelling}: index stride {v:#x}")
+                        break
+        elif x.kind == K.BINARY_OPERATOR and x.binary_operator in (BO.Add, BO.Sub):
+            ch = list(x.get_children())
+            if len(ch) == 2:
+                b = bytes_cast(ch[0])
+                if b:
+                    n = size32(strip(b[1]).type.get_canonical().get_pointee())
+                    if n:
+                        for lit, v in strides(ch[1], top=False):
+                            if v == n:
+                                flag("literal-sizeof", lit, f"{strip(b[1]).type.spelling}: stride {v:#x}")
+
+    FUNCS = (K.FUNCTION_DECL, K.CXX_METHOD, K.FUNCTION_TEMPLATE, K.CONVERSION_FUNCTION)
+
+    def walk(c, ret=None):
         for x in c.get_children():
             f = x.location.file
             if f is None or not f.name.startswith(pre) or "/third_party/" in f.name or "/msvc/" in f.name \
@@ -400,6 +615,55 @@ def scan(entry):
                 if e.start.file and oe.start.file and e.start.file.name == oe.start.file.name == f.name:
                     out.add(("through-cast", f.name[len(pre):], ce_.location.line, ce_.location.column,
                              f"{under_cast}@{e.start.offset},{oe.start.offset},{oe.end.offset},{e.end.offset}"))
+            literal_sizeof(x)
+            if x.kind == K.VAR_DECL:
+                ch = [k for k in x.get_children() if k.kind.is_expression()]
+                if ch:
+                    narrowed(x.type, ch[-1], x.spelling + ":")
+            elif x.kind == K.BINARY_OPERATOR and x.binary_operator == ci.BinaryOperator.Assign:
+                ch = list(x.get_children())
+                if len(ch) == 2:
+                    narrowed(ch[0].type, ch[1], "=")
+            elif x.kind == K.RETURN_STMT:
+                ch = list(x.get_children())
+                if ch and ret is not None:
+                    narrowed(ret, ch[0], "return")
+            elif x.kind == K.CALL_EXPR and x.referenced is not None:
+                params = [p for p in x.referenced.get_arguments()] if x.referenced.kind in FUNCS + (K.CONSTRUCTOR,) else []
+                for a, p in zip(x.get_arguments(), params):
+                    narrowed(p.type, a, f"argument {p.spelling or '?'}:")
+            if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
+                to_f = function_type(x.type)
+                ch = [k for k in x.get_children() if k.kind not in (K.TYPE_REF, K.PARM_DECL)]
+                if to_f is not None and ch:
+                    frm_t = strip(ch[-1]).type
+                    frm_f = function_type(frm_t)
+                    if frm_f is None:
+                        if to_f.is_function_variadic():  # from void* / an integer: the target is not known
+                            flag("variadic-cast", x, f"{frm_t.spelling} -> {x.type.spelling}")
+                        elif not is_null(ch[-1]) and not sdk_macro(x):
+                            flag("fptr-cast", x, f"{frm_t.spelling} -> {x.type.spelling}")
+                    elif frm_f.is_function_variadic() != to_f.is_function_variadic():
+                        flag("variadic-cast", x, f"{frm_t.spelling} -> {x.type.spelling}")
+                    elif frm_f.get_canonical() != to_f.get_canonical():
+                        flag("fptr-cast", x, f"{frm_t.spelling} -> {x.type.spelling}")
+            if x.kind in CASTS and x.type.get_canonical().kind in UNSIGNED:
+                ch = [k for k in x.get_children() if k.kind != K.TYPE_REF]
+                if len(ch) == 1:
+                    inner = ch[0]
+                    while inner.kind == K.PAREN_EXPR:
+                        k_ = list(inner.get_children())
+                        inner = k_[0] if k_ else inner
+                        if not k_:
+                            break
+                    if inner.type.get_canonical().kind in FLOATS:
+                        flag("float-to-unsigned", x, f"{inner.type.spelling} -> {x.type.spelling}")
+            if x.kind == K.CALL_EXPR and HELPER.match(x.spelling):
+                n_ = helper_arity(x.spelling)
+                # written arguments only: a default argument (`__CIsqrt(double x = 0.0)`) has no tokens at the call
+                got = sum(1 for a_ in x.get_arguments() if next(iter(a_.get_tokens()), None) is not None)
+                if got < n_:
+                    flag("helper-no-arg", x, f"{x.spelling}: {got} of {n_} operand(s)")
             if x.kind == K.CALL_EXPR:
                 r = mem_call(x)
                 if r and x.location.file is not None:
@@ -407,11 +671,13 @@ def scan(entry):
             if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
                 r = classify(x)
                 if r and sdk_macro(x):
-                    r = None  # RWPLUGINOFFSET(type, object, offset): the RenderWare SDK's own plugin data access
+                    r = None  # RWPLUGINOFFSET(type, object, offset): the RenderWare SDK's own plugin data access;
+                    # va_start / va_arg: the CRT's own macros (an address as an int in MSVC's stdarg.h)
                 if r:
                     loc = x.location
                     out.add((r, loc.file.name[len(pre):], loc.line, loc.column, x.type.spelling))
-            walk(x)
+            walk(x, x.result_type if x.kind in FUNCS else (None if x.kind in (K.LAMBDA_EXPR, K.CONSTRUCTOR,
+                                                                               K.DESTRUCTOR) else ret))
 
     walk(tu.cursor)
     return sorted(out)

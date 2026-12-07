@@ -40,6 +40,7 @@
 #include "Im3DVertex.h"
 #include "Bird.h"
 #include "C2dEffect.h"
+#include <stddef.h>
 #include "Corona.h"
 #include "Scripted2dEffects.h"
 #include "DataGlobalsC.h"
@@ -130,7 +131,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
     unsigned count;
     RwStreamRead((RwStream *)stream, &count, 4);
     if (count != 0) {
-        C2dEffectStore* block = (C2dEffectStore*)RwMalloc(count * 0x40 + 4, 0);
+        C2dEffectStore* block = (C2dEffectStore*)RwMalloc(offsetof(C2dEffectStore, items) + count * sizeof(C2dEffect), 0);
         C2dEffect* entries = block->items;
         for (unsigned i = 0; i < count; i++) {
             C2dEffect* e = &entries[i];

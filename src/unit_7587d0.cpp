@@ -500,7 +500,7 @@ CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned ch
     this->id = id;
     this->kind = (char)kind;
     fc = 0;
-    data = (CVector*)RwMalloc(f8 * 12, 0);
+    data = (CVector*)RwMalloc(f8 * sizeof(CVector), 0);
     this->id->RegisterReference((CEntity**)this);
     MoveRec_759870(&gFreeRecs_d0bba0, &gRecUsed_d0bba4, this);
     return this;
@@ -590,7 +590,7 @@ static void TakeRec_75a(CEntity* e, char kind) {
             r->kind = kind;
             r->fc = 0;
             r->f8 = n * 9;
-            r->data = (CVector*)RwMalloc(n * 9 * 12, 0);
+            r->data = (CVector*)RwMalloc(n * 9 * sizeof(CVector), 0);
             r->id->RegisterReference(&r->id);
             MoveRec_759870(&gFreeRecs_d0bba0, &gRecUsed_d0bba4, r);
         }
@@ -2457,7 +2457,7 @@ IntArrayDraft* Func_760be0(IntArrayDraft* arr, void* stream) {
     void** data = 0;
     arr->count = count;
     if (count > 0) {
-        data = (void**)RwMalloc(count * 4, 0);
+        data = (void**)RwMalloc(count * sizeof(void*), 0);
         arr->data = data;
         if (data == 0)
             return nullptr;

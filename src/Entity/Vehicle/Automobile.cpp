@@ -1080,7 +1080,7 @@ void CAutomobile::SetupSuspensionLines() {
     bool allocated = false;
     if (!data->m_pLines) {
         data->field_6 = m_modelIndex == 0x1b0 ? 12 : 4;
-        data->m_pLines = (CColLine*)RwMalloc((signed char)data->field_6 << 5, 0);
+        data->m_pLines = (CColLine*)RwMalloc((signed char)data->field_6 * sizeof(CColLine), 0);
         allocated = true;
     }
     tHandlingData* hd = this->m_pHandling;

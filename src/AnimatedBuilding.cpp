@@ -31,7 +31,7 @@ void CAnimatedBuilding::ProcessControl() {}
 void CAnimatedBuilding::ProcessCollision() { m_flags |= 0x20; }
 
 // Collision models in COL2 / COL3 / COL4 form: a header (bounds, counts, flags, file offsets of the
-// arrays), then the arrays, copied into one block after a 0x30-byte CColData whose pointers are
+// arrays), then the arrays, copied into one block after a CColData whose pointers are
 // rebased. The model owns the block (+0x29 bit 1); bit 0 of +0x29 comes from the file flags.
 void* RwMalloc(size_t size, int hint); // 0x778660
 // a file offset becomes a pointer into the block the data was copied to (the offsets are relative to the file)
@@ -49,7 +49,7 @@ static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr
     void* block = RwMalloc(size + sizeof(CColData) - hdr, 0);
     CColData* data = (CColData*)block;
     col->m_pColData = data;
-    memcpy(data + 1, buf + hdr, size - hdr); // the arrays follow the 0x30-byte CColData
+    memcpy(data + 1, buf + hdr, size - hdr); // the arrays follow the CColData
     CColData* d = data;
     d->m_nNumSpheres = h->numSpheres;
     d->m_nNumBoxes = h->numBoxes;
@@ -59,7 +59,7 @@ static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr
     if (ver == 2)
         d->field_7 &= 0xfb;
     d->field_7 ^= ((flags >> 2) ^ d->field_7) & 2;
-    int base = 0x30 - hdr - 0x1c;
+    int base = (int)sizeof(CColData) - hdr - 0x1c; // the arrays sit after the CColData in the block, after the header in the file
     if (ver >= 3)
         d->m_nNumShadowTriangles = h->numShadowTriangles;
     d->m_pSpheres = (CColSphere*)RebaseCol_548(block, h->spheresOffset, base);

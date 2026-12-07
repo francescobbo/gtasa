@@ -63,7 +63,7 @@ int Func_763b50(void* obj) {
     char* name = (char*)obj + gPlugin_d13c6c;
     if (!name)
         return 0;
-    return (*(int (**)(const char*))&gRwEngineInstance->stringFuncs.vecStrlen)(name);
+    return gRwEngineInstance->stringFuncs.vecStrlen(name);
 }
 
 // Plugin 0x253f2fe (0x18 bytes) with stream callbacks.

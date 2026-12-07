@@ -6,6 +6,7 @@
 // One difference from that header: stdFunc has 40 entries here (it declares rwSTANDARDNUMOFSTANDARD as 29); +0xf0 for the first
 // string function needs 40.
 // The plugin data of the engine (RWPLUGINOFFSET) sits after the struct, at +0x158 and up: not declared.
+#include <stdarg.h>
 #include <stddef.h>
 
 typedef int RwBool;
@@ -40,24 +41,24 @@ struct RwDevice {
     void* fpIm3DRenderIndexedPrimitive;        // +0x34
 };
 
-struct RwStringFunctions {
-    void* vecSprintf;  // +0x0
-    void* vecVsprintf; // +0x4
-    void* vecStrcpy;   // +0x8
-    void* vecStrncpy;  // +0xc
-    void* vecStrcat;   // +0x10
-    void* vecStrncat;  // +0x14
-    void* vecStrrchr;  // +0x18
-    void* vecStrchr;   // +0x1c
-    void* vecStrstr;   // +0x20
-    void* vecStrcmp;   // +0x24
-    void* vecStrncmp;  // +0x28
-    void* vecStricmp;  // +0x2c
-    void* vecStrlen;   // +0x30
-    void* vecStrupr;   // +0x34
-    void* vecStrlwr;   // +0x38
-    void* vecStrtok;   // +0x3c
-    void* vecSscanf;   // +0x40
+struct RwStringFunctions { // the SDK's vec...Func types (rwplcore.h), RwChar = char
+    int (*vecSprintf)(char* buffer, const char* format, ...);             // +0x0
+    int (*vecVsprintf)(char* buffer, const char* format, va_list argptr); // +0x4
+    char* (*vecStrcpy)(char* dest, const char* srce);                     // +0x8
+    char* (*vecStrncpy)(char* dest, const char* srce, size_t size);       // +0xc
+    char* (*vecStrcat)(char* dest, const char* srce);                     // +0x10
+    char* (*vecStrncat)(char* dest, const char* srce, size_t size);       // +0x14
+    char* (*vecStrrchr)(const char* string, int findThis);                // +0x18
+    char* (*vecStrchr)(const char* string, int findThis);                 // +0x1c
+    char* (*vecStrstr)(const char* string, const char* findThis);         // +0x20
+    int (*vecStrcmp)(const char* string1, const char* string2);           // +0x24
+    int (*vecStrncmp)(const char* string1, const char* string2, size_t max_size); // +0x28
+    int (*vecStricmp)(const char* string1, const char* string2);          // +0x2c
+    size_t (*vecStrlen)(const char* string);                              // +0x30
+    char* (*vecStrupr)(char* string);                                     // +0x34
+    char* (*vecStrlwr)(char* string);                                     // +0x38
+    char* (*vecStrtok)(char* string, const char* delimit);                // +0x3c
+    int (*vecSscanf)(const char* buffer, const char* format, ...);        // +0x40
 };
 
 struct RwMemoryFunctions {

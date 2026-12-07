@@ -28,6 +28,7 @@
 #include "RxPipeline.h"
 #include "RwRaster.h"
 #include "RwTexture.h"
+#include "RpMaterial.h"
 #include "MaterialPipeParam.h"
 #include "RGBAEmptyDtor.h"
 #include "Sphere.h"
@@ -506,8 +507,8 @@ void* ReadExtraColours(void* s, int, RpGeometry* geo) {
     RpGeometry* g = geo;
     RwStreamRead((RwStream *)s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
-        *RWPLUGINOFFSET(void*, g, gPlugin) = RwMalloc(g->numVertices * 4, 0);
-        *RWPLUGINOFFSET(void*, g, gPlugin + 4) = RwMalloc(g->numVertices * 4, 0);
+        *RWPLUGINOFFSET(void*, g, gPlugin) = RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
+        *RWPLUGINOFFSET(void*, g, gPlugin + 4) = RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
         *RWPLUGINOFFSET(float, g, gPlugin + 8) = 1.0f;
         RwStreamRead((RwStream *)s, *RWPLUGINOFFSET(void*, g, gPlugin), g->numVertices * 4);
         unsigned char* pre = (unsigned char*)g->preLitLum;
@@ -2117,7 +2118,7 @@ CPlantColEntEntry* CPlantColEntEntry::AddEntry(CEntity* e) {
         return 0;
     int count = n;
     m_numTris = n;
-    m_tris = (CPlantLocTri**)RwMalloc(count * 4, 0);
+    m_tris = (CPlantLocTri**)RwMalloc(count * sizeof(CPlantLocTri*), 0);
     for (int i = 0; i < count; i++)
         m_tris[i] = 0;
     MoveRec_5f7(g_c908e8_5f, g_c908ec_5f, this);
@@ -3249,7 +3250,7 @@ template bool ObjectPool<PoolSlot_5f4af0>::IsFreeAt(int i);
 // 0x5f1ac0
 int* Func_5f1ac0(int* material, int dirtLevel) {
     if (*material != 0) {
-        int cmp = ((int (*)(int, const char*))gRwEngineInstance->stringFuncs.vecStrcmp)(*material + 0x10, "vehiclegrunge256");
+        int cmp = gRwEngineInstance->stringFuncs.vecStrcmp(((RpMaterial*)material)->texture->name, "vehiclegrunge256");
         if (cmp == 0) {
             RpMaterialSetTexture((RpMaterial *)material, gDirtTextures_c8fb38[dirtLevel]);
         }

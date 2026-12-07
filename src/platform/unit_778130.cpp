@@ -88,5 +88,5 @@ int PtrInRange(void* p, CPtrRange* r) { return p >= r->lo && p < r->hi; }
 void Func_778280() {
     char s[15];
     memcpy(s, "This is a test", sizeof(s));
-    (*(void (**)(char*, const char*))&gRwEngineInstance->stringFuncs.vecStrcmp)(s, "This is a test");
+    gRwEngineInstance->stringFuncs.vecStrcmp(s, "This is a test");
 }

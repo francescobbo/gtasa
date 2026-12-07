@@ -659,7 +659,7 @@ finish_transition:
     Func_4413c0(ped);
     g_9e229c->m_Flags &= 0xdfff;
     if ((g_9e229c->m_Flags & 0x8000) != 0) {
-        RemoveEntryExit(((intptr_t)g_9e229c - (intptr_t)gEntryExits->objects) / 0x3c);
+        RemoveEntryExit(((intptr_t)g_9e229c - (intptr_t)gEntryExits->objects) / (int)sizeof(CEntryExit));
     }
     ((CTaskComplexFacial*)ped->m_intelligence->m_TaskMgr.GetTaskSecondary(3))->StopAll();
     Func_54c2f0(1, 1);

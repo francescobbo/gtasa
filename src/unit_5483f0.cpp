@@ -4308,7 +4308,7 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a
     }
     if (createFx)
         (p)->Draft_5491a0(fxPos, 0);
-    return GetScriptThingHandle_488ad0(((intptr_t)p - (intptr_t)this) / 0x28, 5);
+    return GetScriptThingHandle_488ad0(((intptr_t)p - (intptr_t)this) / (int)sizeof(CFire), 5);
 }
 
 // 0x54a170

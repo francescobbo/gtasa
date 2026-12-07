@@ -786,7 +786,7 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     Func_7786d0();
     RpMaterialList list;
     list.space = 0x14;
-    list.materials = (RpMaterial**)RwMalloc(0x50, 0);
+    list.materials = (RpMaterial**)RwMalloc(0x14 * sizeof(RpMaterial*), 0); // list.space entries
     list.numMaterials = 0;
     TimerRead();
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)CollectMaterialsCB_4d2e50, &list);

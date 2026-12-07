@@ -537,7 +537,7 @@ void CTrailer::SetupSuspensionLines() {
     }
     if (blk->m_pLines == 0) {
         blk->field_6 = 6;
-        blk->m_pLines = (CColLine*)RwMalloc(0xc0, 0);
+        blk->m_pLines = (CColLine*)RwMalloc(6 * sizeof(CColLine), 0);
     }
     CColLine* lines = blk->m_pLines; // 6 records: the four wheels' suspension lines, then two more (0x80..0xbf)
     tHandlingData* mp = this->m_pHandling;
