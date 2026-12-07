@@ -191,7 +191,6 @@ int CTaskSimpleDrown::GetTaskType() { return 213; }
 // 0x651810
 bool CTaskSimpleSetStayInSamePlace::ProcessPed(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
-    int param_1 = (intptr_t)this;
     param_2->m_nPedFlags =
         param_2->m_nPedFlags ^
         ((unsigned int)this->m_StayInSamePlace << 0x15 ^ param_2->m_nPedFlags) & 0x200000;

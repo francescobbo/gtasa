@@ -81,13 +81,13 @@ void LoadingScreenFile_5cddb0(const char* path) {
 }
 
 // 0x5cdf50
-int Func_5cdf50(int a0, int a1) {
-    RwTexDictionaryAddTexture((RwTexDictionary *)(intptr_t)a1, (RwTexture *)(intptr_t)a0);
+RwTexture* Func_5cdf50(RwTexture* a0, void* a1) {
+    RwTexDictionaryAddTexture((RwTexDictionary*)a1, a0);
     return a0;
 }
 
 // 0x5cdf70
-const RwTexDictionary* Func_5cdf70(void* a0, const RwTexDictionary* a1) { return RwTexDictionaryForAllTextures(a1, (RwTextureCallBack)Func_5cdf50, a0); }
+const RwTexDictionary* Func_5cdf70(void* a0, const RwTexDictionary* a1) { return RwTexDictionaryForAllTextures(a1, Func_5cdf50, a0); }
 
 const char* GetFrameNodeName(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
@@ -156,7 +156,7 @@ int LoadAtomicFile(int a0) {
     RwStream* r0 = RwStreamOpen((RwStreamType)2, (RwStreamAccessType)1, (const void *)(intptr_t)a0);
     if (RwStreamFindChunk(r0, 16, 0, 0)) {
         if (RpClumpStreamRead(r0)) {
-            RpClumpForAllAtomics(RpClumpStreamRead(r0), (RpAtomicCallBack)(intptr_t)0x5cdf90, RpClumpStreamRead(r0));
+            RpClumpForAllAtomics(RpClumpStreamRead(r0), Func_5cdf90,RpClumpStreamRead(r0));
             RpClumpDestroy(RpClumpStreamRead(r0));
         }
     }
@@ -2023,7 +2023,7 @@ void LoadLevel_5d3d30(const char* file) {
             }
             if (!t)
                 t = RwTexDictionaryCreate();
-            RwTexDictionaryForAllTextures((const RwTexDictionary *)t, (RwTextureCallBack)((void*)Func_5cdf50), txd);
+            RwTexDictionaryForAllTextures((const RwTexDictionary *)t, Func_5cdf50, txd);
             RwTexDictionaryDestroy((RwTexDictionary *)t);
         } else if (!strncmp("IMG", l, 3)) {
             if (strcmp(l + 4, "MODELS\\GTA_INT.IMG"))

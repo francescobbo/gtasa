@@ -2976,22 +2976,23 @@ void Func_732f00() {
 
 // material callback: sets the texture
 // 0x732f80
-void* Func_732f80(void* material, void* texture) {
-    RpMaterialSetTexture((RpMaterial *)material, (RwTexture *)texture);
+RpMaterial* Func_732f80(RpMaterial* material, void* texture) {
+    RpMaterialSetTexture(material, (RwTexture *)texture);
     return material;
 }
 
 // 0x732fa0
-void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha) {
-    static_cast<unsigned char*>(material)[7] = alpha;
+RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha) {
+    uintptr_t value = (uintptr_t)alpha; // the callback data is the alpha byte passed as a value
+    material->color.alpha = (unsigned char)value;
     return material;
 }
 
-void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha);                          // 0x732fa0
+RpMaterial* SetRoadSignAlpha_732fa0(RpMaterial* material, void* alpha);                      // 0x732fa0
 // atomic: every material's alpha
 // 0x732fc0
 RpAtomic* Func_732fc0(RpAtomic* atomic, unsigned char alpha) {
-    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
+    RpGeometryForAllMaterials(atomic->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
     return atomic;
 }
 
@@ -3153,7 +3154,7 @@ RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count) {
     RwTexture* texture = MakeRoadSignTexture_7339c0(text, count);
     if (!texture)
         return 0;
-    RpGeometryForAllMaterials(geometry, (RpMaterialCallBack)Func_732f80, texture);
+    RpGeometryForAllMaterials(geometry, Func_732f80, texture);
     return atomic;
 }
 
@@ -3266,8 +3267,8 @@ void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));
         alpha = 255;
     }
-    RpGeometryForAllMaterials(reinterpret_cast<RpAtomic*>(rw)->geometry, (RpMaterialCallBack)SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
-    reinterpret_cast<void* (*)(void*)>(reinterpret_cast<RpAtomic*>(rw)->renderCallBack)(((void*)atomic));
+    RpGeometryForAllMaterials(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
+    rw->renderCallBack(atomic);
     return (void*)atomic;
 }
 
@@ -3298,26 +3299,27 @@ unsigned char gPlateType_ccef08; // 0xccef08
 bool ReplaceGeometryMaterial_761c50(RpGeometry* geometry, void* oldMaterial, void* newMaterial); // 0x761c50
 
 // 0x732c90
-void* ReplacePlateMaterialCB_732c90(char** material, void* geometry) {
+RpMaterial* ReplacePlateMaterialCB_732c90(RpMaterial* mat, void* geometry) {
+    char** material = (char**)mat;
     char* texture = *material;
     if (!texture)
-        return material;
+        return mat;
     const char* name = texture + 0x10;
     if (!name)
-        return material;
+        return mat;
     if (!_stricmp("carplate", name)) {
         ReplaceGeometryMaterial_761c50((RpGeometry*)geometry, material, gPlateMaterial_ccef04);
-        return material;
+        return mat;
     }
     if (!_stricmp("carpback", name))
         SetPlateBack_732bd0(material, gPlateType_ccef08);
-    return material;
+    return mat;
 }
 
 // 0x732d00
-void* ReplacePlateAtomicCB_732d00(char* atomic, void*) {
-    RpGeometry* geometry = ((RpAtomic*)atomic)->geometry;
-    RpGeometryForAllMaterials(geometry, (RpMaterialCallBack)ReplacePlateMaterialCB_732c90, ((void*)geometry));
+RpAtomic* ReplacePlateAtomicCB_732d00(RpAtomic* atomic, void*) {
+    RpGeometry* geometry = atomic->geometry;
+    RpGeometryForAllMaterials(geometry, ReplacePlateMaterialCB_732c90, ((void*)geometry));
     return atomic;
 }
 
@@ -3327,7 +3329,7 @@ bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char ty
         return false;
     gPlateType_ccef08 = type;
     gPlateMaterial_ccef04 = material;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)ReplacePlateAtomicCB_732d00, 0);
+    RpClumpForAllAtomics((RpClump *)clump, ReplacePlateAtomicCB_732d00, 0);
     return true;
 }
 
@@ -3344,21 +3346,22 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
 }
 // "carplate" materials get the text, "carpback" the plate back
 // 0x732db0
-void* SetupPlateMaterialCB_732db0(char** mat, void* text) {
+RpMaterial* SetupPlateMaterialCB_732db0(RpMaterial* rpm, void* text) {
+    char** mat = (char**)rpm;
     if (*mat && *mat + 0x10) {
         if (!_stricmp("carplate", *mat + 0x10)) {
             gPlateMaterial_ccef04 = mat;
             SetPlateTexture_732d60(mat, (const char*)text, gPlateType_ccef08);
-            return mat;
+            return rpm;
         }
         if (!_stricmp("carpback", *mat + 0x10))
             SetPlateBack_732bd0(mat, gPlateType_ccef08);
     }
-    return mat;
+    return rpm;
 }
 // 0x732e30
-void* SetupPlateAtomicCB_732e30(char* atomic, void* text) {
-    RpGeometryForAllMaterials(((RpAtomic*)atomic)->geometry, (RpMaterialCallBack)SetupPlateMaterialCB_732db0, text);
+RpAtomic* SetupPlateAtomicCB_732e30(RpAtomic* atomic, void* text) {
+    RpGeometryForAllMaterials(atomic->geometry, SetupPlateMaterialCB_732db0, text);
     return atomic;
 }
 // the plate material of the clump (after setting text and plate backs)
@@ -3366,7 +3369,7 @@ void* SetupPlateAtomicCB_732e30(char* atomic, void* text) {
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type) {
     gPlateType_ccef08 = type;
     gPlateMaterial_ccef04 = 0;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)SetupPlateAtomicCB_732e30, (void*)text);
+    RpClumpForAllAtomics((RpClump *)clump, SetupPlateAtomicCB_732e30, (void*)text);
     return gPlateMaterial_ccef04;
 }
 

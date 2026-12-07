@@ -52,7 +52,6 @@ bool BloodOn();     // 0x54d750
 
 // 0x6523d0
 void CTaskComplexDie::SayDeathSample(CPed* param_2) {
-    int param_1 = (intptr_t)this;
     bool bVar1;
     CPlayerPed* pvVar2;
 

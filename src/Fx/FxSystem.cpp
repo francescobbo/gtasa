@@ -10,7 +10,7 @@
 #include "AEAudioPlatform.h"
 #include "rw_api.h"
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
-int GetAnimHierarchyFromSkinClump(int);  // 0x761890
+void* GetAnimHierarchyFromSkinClump(void* clump);  // 0x761890
 class CFxManager;
 extern CFxMemoryPool gFxMemoryPool;           // 0xb126fc (the effects pool, gFxManager.m_pool)
 
@@ -73,7 +73,7 @@ int CFxFrustum::IsCollision(CFxSphere* s) {
 CFxSystemBP::CFxSystemBP() { m_sphere = 0; }
 
 // 0x4b1720
-int Func_4b1720(int a0) { return (intptr_t)gFxMemoryPool.GetMem(a0, 4); }
+void* Func_4b1720(int a0) { return gFxMemoryPool.GetMem(a0, 4); }
 
 // 0x4b1750
 int CFxSystemBP::Update(float dt) {
@@ -162,9 +162,9 @@ void CFxSystem::Kill() {
 
 // 0x4b1a50
 void CFxSystem::Func_4b1a50(CPed* ped, int a1) {
-    int r0 = GetAnimHierarchyFromSkinClump((intptr_t)((CEntity*)ped)->m_rwObject);
-    int r1 = RpHAnimIDGetIndex((RpHAnimHierarchy *)(intptr_t)r0, a1);
-    m_parent = (RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)(intptr_t)r0) + r1);
+    void* r0 = GetAnimHierarchyFromSkinClump(((CEntity*)ped)->m_rwObject);
+    int r1 = RpHAnimIDGetIndex((RpHAnimHierarchy *)r0, a1);
+    m_parent = (RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)r0) + r1);
 }
 
 // one particle in every enabled prim; at low quality only every other (or every fourth) one

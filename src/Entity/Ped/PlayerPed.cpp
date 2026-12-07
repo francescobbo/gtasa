@@ -31,8 +31,8 @@
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
 void Func_775fa0(int);                  // 0x775fa0
 float g_945b18 = 5.0f; // 0x945b18
-void WorldRemove(int); // 0x57c480
-void WorldAdd(int);    // 0x57c410
+void WorldRemove(CEntity* e); // 0x57c480
+void WorldAdd(CEntity* e);    // 0x57c410
 class CCamera;
 extern float gTimeScale; // 0xc0fd58
 void RemoveGroup(int i); // 0x617430
@@ -60,7 +60,7 @@ void Func_626020(int a0) {
         ped->m_pVehicle->m_gasPedal = 0.0f;
         ped->m_pVehicle->m_brakePedal = 0.1f;
     }
-    WorldRemove((intptr_t)*slot);
+    WorldRemove(*slot);
     CPlayerPed* obj = *slot;
     if (obj) {
         delete obj;
@@ -69,10 +69,10 @@ void Func_626020(int a0) {
 }
 
 // 0x6260a0
-void DeactivatePlayerPed(int a0) { WorldRemove((intptr_t)gPlayerInfos[a0].m_ped); }
+void DeactivatePlayerPed(int a0) { WorldRemove(gPlayerInfos[a0].m_ped); }
 
 // 0x6260c0
-void ReactivatePlayerPed(int a0) { WorldAdd((intptr_t)gPlayerInfos[a0].m_ped); }
+void ReactivatePlayerPed(int a0) { WorldAdd(gPlayerInfos[a0].m_ped); }
 
 // 0x6260e0
 CPad* CPed::GetPad() {
@@ -647,7 +647,6 @@ CPlayerPed::~CPlayerPed() {
 }
 // 0x626390
 void CPlayerPed::PickWeaponAllowedFor2Player() {
-    int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
     uVar1 = this->m_weapons[(char)this->m_playerData->m_nChosenWeapon].Func_771290();

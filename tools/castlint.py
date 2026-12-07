@@ -465,7 +465,7 @@ def scan(entry):
                 _src[st.file.name] = open(st.file.name, "rb").read()
             except OSError:
                 _src[st.file.name] = b""
-        return _src[st.file.name][st.offset:st.offset + 15].startswith((b"RWPLUGINOFFSET(", b"va_start(", b"va_arg("))
+        return _src[st.file.name][st.offset:st.offset + 16].startswith((b"RWPLUGINOFFSET(", b"rwLLLinkGetData(", b"va_start(", b"va_arg("))
 
     def flag(rule, at, text):
         loc = at.location

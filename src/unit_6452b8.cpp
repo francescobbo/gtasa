@@ -57,7 +57,7 @@ extern float gTimeStep;                            // 0xc0fd50 frame time step (
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);                   // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (unit_5d7270.cpp)
-void UseGunAnimFinishCB(void* assoc, void* task);                                                 // 0x63efa0
+void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* task);                                // 0x63efa0
 bool Func_63dd30(CPed* ped, CEntity* target);                                                            // 0x63dd30
 int Func_675820(CVehicle* veh, CPed* ped);                                                               // 0x675820 the ped's door
 bool Func_676ba0(void* veh, int door, int a);                                                            // 0x676ba0
@@ -111,7 +111,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
                 field_2c->SetCurrentTime(info->Func_625970((ped->m_nPedFlags >> 26) & 1));
                 field_2c->flags &= 0xfffe;
             }
-            field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB, this);
+            field_2c->SetFinishCallback(UseGunAnimFinishCB, this);
             break;
         }
         case 4: {
@@ -123,7 +123,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
                 int id = ((ped->m_nPedFlags & 0x4000000) && (info->flags & 0x2000)) ? 0xe3 : 0xe2;
                 field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, id, 8.0f);
                 field_2c->Start(0.0f);
-                field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB, this);
+                field_2c->SetFinishCallback(UseGunAnimFinishCB, this);
                 field_36--;
             } else {
                 field_f = 0;
@@ -134,7 +134,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             if (duck && ((CTaskSimpleDuck*)duck)->IsTaskInUseByOtherTasks())
                 return;
             field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[12][0], ((ped->m_nPedFlags >> 26) & 1) | 0xd6, 8.0f);
-            field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB, this);
+            field_2c->SetFinishCallback(UseGunAnimFinishCB, this);
             break;
         case 0:
         case 6:

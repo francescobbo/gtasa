@@ -1133,8 +1133,7 @@ void RenderBreakableGlass_543(RwObject* atomic) {
     unsigned short factor = Func_766a40(((void*)atomic));
     colour.alpha = (unsigned char)(alpha * factor / 255);
     material->color = colour;
-    typedef void*(__cdecl * AtomicRender)(void*);
-    ((AtomicRender)((RpAtomic*)rwAtomic)->renderCallBack)(((void*)atomic));
+    ((RpAtomic*)rwAtomic)->renderCallBack((RpAtomic*)atomic);
 }
 
 // 0x4a3680
@@ -1332,7 +1331,7 @@ void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz,
                         unsigned char b37); // 0x750d70
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, CVehicle* entity); // 0x73f180
-bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                        short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
                        float drawDist, char temporary, float upDist); // 0x74b1d0
 void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, float v0, float u1, float v1, float u2,
@@ -2250,7 +2249,7 @@ void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
 }
 
 // 0x4a81c0
-int Func_4a81c0(int a0) { return (intptr_t)gFxMemoryPool.GetMem(a0, 4); }
+void* Func_4a81c0(int a0) { return gFxMemoryPool.GetMem(a0, 4); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

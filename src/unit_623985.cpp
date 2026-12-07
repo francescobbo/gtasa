@@ -923,7 +923,6 @@ int Func_6252e0(CPedStat* param_1) {
 
 // 0x625970
 float CWeaponInfo::Func_625970(bool param_2) {
-    int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
         return (long double)(this->m_fAnimLoop2Start);
     }
@@ -932,7 +931,6 @@ float CWeaponInfo::Func_625970(bool param_2) {
 
 // 0x6259a0
 float CWeaponInfo::Func_6259a0(bool param_2) {
-    int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
         return (long double)(this->m_fAnimLoop2End);
     }

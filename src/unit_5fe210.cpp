@@ -114,7 +114,7 @@ void CPed::Func_603eb0(CEntity* param_2) {
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPed::DetachFromEntity() {
     CPed* param_1 = (CPed*)(intptr_t)((intptr_t)this);
-    int iVar1;
+    CMatrixLink* iVar1;
     float fVar2;
     float fVar3;
     CEntity* pvVar4;
@@ -128,7 +128,7 @@ void CPed::DetachFromEntity() {
             pvVar4->AllocateMatrix();
             pvVar4->m_placement.UpdateMatrix((CMatrix*)pvVar4->m_matrix);
         }
-        iVar1 = (intptr_t)pvVar4->m_matrix;
+        iVar1 = pvVar4->m_matrix;
         fVar3 = (float)-4.0;
         (gta_missing_at(0x6043c3, "unwritten call in bulk reconstruction"));
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffffe;

@@ -67,7 +67,8 @@ CTaskGangHasslePed::~CTaskGangHasslePed() {
 
 // 0x689a10
 // the anim finish callback of CTaskLeanOnVehicle (p0: the anim association, p1: the task)
-void Func_689a10(CAnimBlendAssociation* p0, CTaskLeanOnVehicle* p1) {
+void Func_689a10(CAnimBlendAssociation* p0, void* data) {
+    CTaskLeanOnVehicle* p1 = (CTaskLeanOnVehicle*)data;
     p1->m_LastAnimId = p0->animId;
     if (p0->animId == 305) {
         p0->blendDelta = -1000.0f;
@@ -370,7 +371,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* p) {
         } else if (animId == 0x130) {
             field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x131, 1000.0f);
-            field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_689a10, this);
+            field_14->SetFinishCallback(Func_689a10, this);
             return false;
         } else if (animId == 0x131) {
             field_14->speed = 3.0f;
@@ -381,7 +382,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* p) {
         if (m_LastAnimId == -1) {
             if (!m_SkipLeanIn) {
                 field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x12f, 4.0f);
-                field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_689a10, this);
+                field_14->SetFinishCallback(Func_689a10, this);
                 return false;
             }
             lean = true;
@@ -396,11 +397,11 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* p) {
             m_LeanTimer.set = true;
         }
         field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x130, 1000.0f);
-        field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_689a10, this);
+        field_14->SetFinishCallback(Func_689a10, this);
     } else if (m_LeanTimer.set && m_LeanTimer.IsOutOfTime() && field_14->animId != 0x131) {
         field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x131, 1000.0f);
-        field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_689a10, this);
+        field_14->SetFinishCallback(Func_689a10, this);
     }
     return false;
 }
@@ -1508,7 +1509,6 @@ CTask* CTaskComplexGangFollower::CreateFirstSubTask(CPed* p) {
 
 // 0x68cdc0
 void CTaskGangHassleVehicle::CalcTargetOffset() {
-    int param_1 = (intptr_t)this;
     float* pfVar1;
     float fVar2;
     float fVar3;
@@ -1591,7 +1591,6 @@ void RequestModel_408b00(int, int);                    // 0x408b00
 // 0x68a220
 CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
-    int param_1 = (intptr_t)this;
     bool bVar1;
     CPlayerPed* pvVar2;
     float* pfVar3;
@@ -1646,7 +1645,6 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
 // 0x6899b0
 bool CTaskLeanOnVehicle::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unused0) {
     CPed* param_2 = p_param_2;
-    int param_1 = (intptr_t)this;
     if (param_3 == 2) {
         if (this->field_14 != 0) {
             this->field_14->blendDelta = -1e+03f;
@@ -1713,7 +1711,6 @@ CTask* CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, CPed* param_3) {
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
-    int param_1 = (intptr_t)this;
     CVehicle* iVar1;
     CMatrixLink* iVar2;
     CPlayerPedData* pdata;

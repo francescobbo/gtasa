@@ -148,7 +148,8 @@ void CTaskSimpleUseGun::StartCountDown(char a0, char a1) {
 }
 
 // 0x63efa0
-void UseGunAnimFinishCB(CAnimBlendAssociation* param_1, CTaskSimpleUseGun* param_2) {
+void UseGunAnimFinishCB(CAnimBlendAssociation* param_1, void* task) {
+    CTaskSimpleUseGun* param_2 = (CTaskSimpleUseGun*)task;
     if (((0 < param_2->field_36) &&
          (((param_1->animId == 0xe2 || (param_1->animId == 0xe3)) &&
            (param_2->field_10 == '\x04')))) &&
@@ -400,7 +401,6 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
 void CTaskSimpleUseGun::RemoveStanceAnims(CPed* ped, float unused0_f) {
     CPed* param_2 = ped;
     int unused0 = *(int*)&unused0_f;
-    int param_1 = (intptr_t)this;
     unsigned short* puVar1;
     int iVar2;
     bool bVar3;

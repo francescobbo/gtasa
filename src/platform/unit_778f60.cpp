@@ -853,7 +853,7 @@ int Func_77a960(unsigned int* param_1, unsigned int* param_2) {
     int iVar4 = 0, iVar5 = 0;
     unsigned int uVar3 = 0;
     if (param_1 < param_2) {
-        int iVar2 = (intptr_t)param_2 + (3 - (intptr_t)param_1);
+        intptr_t iVar2 = (intptr_t)param_2 + (3 - (intptr_t)param_1);
         if (1 < (iVar2 + (iVar2 >> 0x1f & 3)) >> 2) {
             do {
                 iVar4 = iVar4 + (int)(*param_1 & 0xffffff);

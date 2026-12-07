@@ -152,7 +152,7 @@ void CObject::SetRemapTexture(RwTexture* texture, int txd) {
 }
 
 // the object's record (0xc09ae0, 0x328 each, keyed by the object at +0x300; see 0x56c110)
-int FindRecord(int key); // 0x56c110
+int FindRecord(intptr_t key); // 0x56c110
 extern CChain gChains[8]; // 0xc09ae0
 // 0x5b6260
 float CObject::GetRopeHeight() { return gChains[FindRecord((intptr_t)this)].field_31c; }
@@ -1309,8 +1309,8 @@ CObject* Func_5b9260(CDummyObject* d) {
 }
 
 // the chain records at 0xc09ae0 (unit_568ca0.cpp): +0x308, +0x30c segment length, +0x31c
-int FindRecord(int key); // 0x56c110 index of the chain with this id, else -1
-int SetupChain(int id, unsigned char type, CVector pos, char timed, unsigned char count, unsigned char flag,
+int FindRecord(intptr_t key); // 0x56c110 index of the chain with this id, else -1
+int SetupChain(intptr_t id, unsigned char type, CVector pos, char timed, unsigned char count, unsigned char flag,
                CEntity* attached, int timeOffset);        // 0x56d120 (pos by value: the callers copy a struct)
 bool Func_5b5f10(int model);                              // 0x5b5f10
 bool Func_56c090(CEntity* e);                             // 0x56c090 e is the held entity of a chain

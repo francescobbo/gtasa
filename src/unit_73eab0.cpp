@@ -1935,9 +1935,9 @@ void* CShadowCamera::SetSize(float size) {
 void* AtomicDefaultRenderCB(void* atomic); // 0x77d9b0
 // renders the atomic with the default callback, keeping its own
 // 0x744d00
-void* Func_744d00(char* atomic) {
+RpAtomic* Func_744d00(RpAtomic* atomic, void* data) {
     typedef void* (*CB)(void*);
-    RpAtomic* at = (RpAtomic*)atomic;
+    RpAtomic* at = atomic;
     CB cb = (CB)at->renderCallBack;
     at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
     AtomicDefaultRenderCB(atomic);
@@ -2096,7 +2096,7 @@ RwCamera* CShadowCamera::RenderClump(RpClump* clump) {
         RpGeometry* geo = ((RpAtomic*)GetFirstAtomic(clump))->geometry;
         unsigned f = geo->flags;
         geo->flags = f & 0xffffff13;
-        RpClumpForAllAtomics(clump, (RpAtomicCallBack)((void* (*)(char*))Func_744d00), 0);
+        RpClumpForAllAtomics(clump, Func_744d00, 0);
         geo->flags = f;
         DrawOutline();
         RwCameraEndUpdate(camera);
@@ -2698,7 +2698,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                CPolyBunch** polys, char* light, int type);
 void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int r, int g, int b,
-                                 int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, int unk);
+                                 int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk);
 // the next not yet scanned entity of the list that is in the current area, collides, (+0x1e bit 0 off) and
 // whose bounds overlap the rectangle and the z range [pos.z - zDist, pos.z]; else 0
 static CEntity* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float maxX, float maxY, CVector* pos,
@@ -2804,7 +2804,7 @@ void CastShadowOnSectorListBuildings_749de0(void* list, float minX, float minY, 
 // 0x749fa0
 void CastRtShadowOnSectorList_749fa0(void* list, float minX, float minY, float maxX, float maxY, CVector* pos, float fx,
                                      float fy, float sx, float sy, int r, int g, int b, int a, float zDist, float scale,
-                                     CPolyBunch** polys, CRealTimeShadow* flag, int unk) {
+                                     CPolyBunch** polys, CRealTimeShadow* flag, char* unk) {
     CPtrNode* n = *(CPtrNode**)list;
     while (CEntity* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, false))
         CastRtShadowOnEntity_749840(e, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag, unk);
@@ -2868,7 +2868,7 @@ bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CC
 // e within 2 of the shadow's centre, offset by the shadow direction (fx fy)
 // 0x749840
 void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, float sx, float sy, int alpha, int g, int b,
-                                 int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, int unk) {
+                                 int a, float zDist, float scale, CPolyBunch** polys, CRealTimeShadow* shadow, char* unk) {
     if (!shadow)
         return;
     CRealTimeShadow* rts = shadow;
@@ -2992,7 +2992,7 @@ void GeneratePolysForStaticShadow_74af30(short i) {
 // keeps (or creates) the static shadow `id`, faded beyond 3/4 of drawDist; false only when a new one
 // got no polygons
 // 0x74b1d0
-bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                        short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
                        float drawDist, char temporary, float upDist) {
     CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
@@ -3871,7 +3871,7 @@ void RenderStoredShadows() {
                         if (t->realTime)
                             CastRtShadowOnSectorList_749fa0(list, minX, minY, maxX, maxY, &pos, t->fx, t->fy, t->sx,
                                                             t->sy, (unsigned short)t->intensity, t->r, t->g, t->b,
-                                                            t->zDist, t->scale, 0, (CRealTimeShadow*)t->realTime, (intptr_t)&tmp);
+                                                            t->zDist, t->scale, 0, (CRealTimeShadow*)t->realTime, &tmp);
                         else if (t->flags & 4)
                             CastShadowOnSectorListBuildings_749de0(list, minX, minY, maxX, maxY, &pos, t->fx, t->fy,
                                                                    t->sx, t->sy, (unsigned short)t->intensity, t->r,

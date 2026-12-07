@@ -476,7 +476,6 @@ void RemovePickUpsInArea(float, float, float, float, float, float); // 0x45b480
 
 // 0x5a77d0
 void Interior_c::Exit() {
-    int param_1 = (intptr_t)this;
     float fVar1;
 
     fVar1 = (float)50.0;
@@ -628,7 +627,6 @@ void Interior_c::Lounge_AddSofaInfo(int param_2, int param_3, CEntity* param_4) 
 
 // 0x5ae380
 Interior_c* InteriorManager_c::GetVectorsInterior(CVector* param_2) {
-    int param_1 = (intptr_t)this;
     InteriorGroup_c* iVar1;
     int iVar2;
     int iVar3;
@@ -672,7 +670,6 @@ void __stdcall InteriorManager_c::AddSameGroupEffectInfos(InteriorEffectInfo_t* 
 
 // 0x5ae5d0
 Interior_c* InteriorManager_c::GetPedsInterior(CPed* param_2) {
-    int param_1 = (intptr_t)this;
     int iVar1;
     CVector* pfVar2;
     int iVar3;
@@ -847,7 +844,6 @@ unsigned int Interior_c::Office_PlaceEdgeDesks(int p1, int p2, int p3, int p4, i
 // 0x5af740
 // draft: loop bodies and the 0x5a82c0 out-slots are Ghidra's reading; not matched.
 void Interior_c::Office_FurnishEdges() {
-    int param_1 = (intptr_t)this;
     int iVar2, iVar3, iVar4, uVar5, local_8, local_c, local_14, n;
     float local_10, local_1c;
     int iOut;
@@ -1030,7 +1026,6 @@ void Interior_c::Office_FurnishCenter() {
 // draft: Ghidra's 6-param shape (this + 5 stack args); the caller at 0x5b0050 passes only 4 and
 // the object pointer for some branches is a small integer. Unresolved, not matched.
 unsigned int Interior_c::Shop_Place3PieceUnit(int param_2, int param_3, int param_4, int param_5, int param_6) {
-    int param_1 = (intptr_t)this;
     int iVar8, iVar9, iVar4, iVar5;
     Furniture_c *local_8, *uVar6, *uVar7;
     unsigned char uVar1;
@@ -1665,8 +1660,8 @@ LAB_5ac762:
 
     cmax = cfg->m_tWindowStart;
     iVar7 = cmax != -1 ? (int)cmax : -1;
-    iVar7 = (intptr_t)((Interior_c*)(intptr_t)(intptr_t)param_1)->PlaceFurnitureOnWall(4, 3, (int)this->m_furnitureId, 0, 1, 0, iVar7, 0, &local_2c, &local_24, 0, 0, 0, 0);
-    if (iVar7 != 0) {
+    CEntity* hitEnt = ((Interior_c*)(intptr_t)(intptr_t)param_1)->PlaceFurnitureOnWall(4, 3, (int)this->m_furnitureId, 0, 1, 0, iVar7, 0, &local_2c, &local_24, 0, 0, 0, 0);
+    if (hitEnt != 0) {
         local_24 = local_24 + 1;
         local_c = (float)cfg->m_depth - 1.5;
         ((Interior_c*)(intptr_t)(intptr_t)param_1)->AddInteriorInfo(5, (float)local_24, local_c, 2, 0);
@@ -2932,7 +2927,6 @@ void Interior_c::ResetTiles() {
 
 // 0x5a9860
 void Interior_c::Bedroom_AddTableItem(int p1, int p2, int mode, int p4, int p5, int p6) {
-    int param_1 = (intptr_t)this;
     float fA = (float)p4;
     float fB = (float)p5;
     if (mode == 0 || mode == 2) {
@@ -2986,7 +2980,7 @@ void InteriorGroup_c::ReferenceAnims() {
     InteriorGroup_c* param_1 = this;
     if (param_1->m_animBlockReferenced == 0) {
         char cVar1 = param_1->m_groupType;
-        int iVar2;
+        intptr_t iVar2;
         if (cVar1 == 0) {
             iVar2 = CAnimManager::GetAnimationBlockIndex("int_house");
         } else if (cVar1 == 1) {
@@ -3040,7 +3034,7 @@ void InteriorGroup_c::Exit() {
     gPaths.RemoveInterior(this->m_id);
     if (this->m_animBlockReferenced != 0) {
         char cVar1 = this->m_groupType;
-        int iVar4;
+        intptr_t iVar4;
         if (cVar1 == 0) {
             iVar4 = CAnimManager::GetAnimationBlockIndex("int_house");
         } else if (cVar1 == 1) {

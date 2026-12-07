@@ -2472,7 +2472,7 @@ void CColPoint::Func_47f3e0(float a0) { normal.x = a0; }
 void CCarGenerator::Func_47f400(char a0) { m_nFlags = (m_nFlags & ~8) | ((a0 & 1) << 3); }
 
 // 0x47f420
-int Func_47f420(unsigned short a0) { return (intptr_t)&gCarGenerators[a0]; }
+CCarGenerator* Func_47f420(unsigned short a0) { return &gCarGenerators[a0]; }
 
 // 0x47f440
 void Func_47f440(int a0, const char* a1) { gSpecialPlateHandler.Add(a0, a1); }
@@ -5326,7 +5326,7 @@ float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found);    
 unsigned int Func_5cb440();                                                               // 0x5cb440
 bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int a);      // 0x76cae0
 void Func_48bfc0(float x1, float y1, float z1, float x2, float y2, float z2);         // 0x48bfc0
-void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
+void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 void DrawDebugSquare(float x1, float y1, float x2, float y2);                         // 0x48bd40
 extern const char gDbgScriptAreas;                                                              // 0x8a3648 keep extern: a definition here (= 0) folds the flag into the branches and lowers the drafts' scores
 float Func_56f540(unsigned short stat);                                              // 0x56f540
@@ -5924,7 +5924,7 @@ void CPed::SetTargetReference(CEntity* target) {
 // 0x486520
 void CPed::Func_486520(unsigned char a0) { m_pedFlagBit21 = a0; }
 
-void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
+void PlaceMarkerSet(intptr_t id, short type, float* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
 tScriptSphere gScriptSpheres[16]; // 0xb08bc0
 // script handle of a thing (type 8: ped group, index | generation << 16)
@@ -6769,7 +6769,7 @@ CVehicle* SlowVehicleAtPathNode(CVehicle* v);                                   
 bool IsField4dZero(short i);                                                                                 // 0x44ac20 garage record byte +0x4d is zero
 void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2);                              // 0x57f890 vehicles inside the box removed
 void AddToBuildingSwapArray(CEntity* param_1, unsigned int param_2, int param_3);                                          // 0x4865d0
-int AddScriptSphere(int id, CVector coords, float radius);                                       // 0x488ea0 script sphere
+int AddScriptSphere(intptr_t id, CVector coords, float radius);                                      // 0x488ea0 script sphere
 void JoinCarWithRoadSystem(CVehicle* v);                                                                   // 0x4314d0
 void WorldAdd(CEntity* e);                                                                                 // 0x57c410
 void Func_6cc5e0(char* text);                                                                              // 0x6cc5e0 big message of this text removed
@@ -7615,7 +7615,7 @@ float FindGroundZFor2DCoord(float x, float y);                                  
 void Func_74c740(int id, int type, int a, CVector* pos, float f0, float f1, float f2, float f3, int b); // 0x74c740
 // the area (x1, y1)-(x2, y2) at z (<= -100: 2 m above the ground at its centre) highlighted by marker id
 // 0x48b370
-void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z) {
+void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z) {
     // the original keeps min/max in the parameter slots: x2 = maxX, x1 = maxY, y1 = minY
     float minX, minY;
     if (x2 < x1) {
@@ -7976,7 +7976,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
 }
 
 bool IsPedStopped(CPed* ped);                                                         // 0x48b640
-void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
+void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 void DrawDebugSquare(float x1, float y1, float x2, float y2);                         // 0x48bd40
 extern const char gDbgScriptAreas;                                                              // 0x8a3648
 // LOCATE_CHAR_[ANY_MEANS|ON_FOOT|IN_CAR] 2D (0xec..0xf1) / 3D (0xfe..0x103), the stopped variants
@@ -8167,7 +8167,7 @@ void CRunningScript::LocateCarCommand(int command) {
 }
 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
-void HighlightImportantAngledArea_48d6(int id, float x1, float y1, float x2, float y2, float x3, float y3, float x4,
+void HighlightImportantAngledArea_48d6(intptr_t id, float x1, float y1, float x2, float y2, float x3, float y3, float x4,
                                        float y4, float z);                                                       // 0x48b440
 void Func_48be80(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4); // 0x48be80
 // IS_CHAR_[ANY_MEANS|ON_FOOT|IN_CAR]_IN_ANGLED_AREA 2D (0x5f6..0x5f8, stopped 0x5f9..0x5fb) / 3D (0x5fc..0x5fe,
@@ -8431,7 +8431,7 @@ int FileRead(FILE* f, void* buf, int size);          // 0x5488f0
 int FileClose(FILE* f);                              // 0x548970
 void MissionCleanupInit();                           // 0x469c40
 void ResetGameLogicState(int a);                     // 0x4441f0
-CRunningScript* StartNewScript_469cb0(int ip);       // 0x469cb0
+CRunningScript* StartNewScript_469cb0(intptr_t ip);  // 0x469cb0 (defined in unit_468550.cpp with int: same mangling)
 extern short gNumExclusive;                          // 0xabbe34
 extern int gMissionOffsets[200];                    // 0xabbe48
 extern unsigned char g_bffbe0;                       // 0xbffbe0
@@ -8472,7 +8472,7 @@ void ClearModelFlag4(int id);                                                   
 unsigned HashKeyUpper(const char* s);                                                            // 0x54d090
 void Func_490ed0(int block);                                                                         // 0x490ed0
 int GetActualBlipArrayIndex(int handle);                                                                         // 0x59f940 (result unused here, as in the original)
-int SetShortRangeCoordBlip(unsigned char type, CVector pos, int colour, unsigned char display, int scriptName); // 0x5a0af0 a radar blip at pos (handle)
+int SetShortRangeCoordBlip(unsigned char type, CVector pos, int colour, unsigned char display, intptr_t scriptName); // 0x5a0af0 a radar blip at pos (handle)
 void SetBlipSprite(int handle, char sprite);                                                           // 0x5a0f50
 // commands 1000-1099; written lazily: a command not written yet stops at its original case label
 // 0x48ed40
@@ -10143,7 +10143,7 @@ extern CText gText;                 // 0x949960
 int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
                           bool forced, const char* name);                                            // 0x45b650
 int GetActualBlipArrayIndex(int handle);                                                                         // 0x59f940 (result unused here, as in the original)
-int SetShortRangeCoordBlip(unsigned char type, CVector pos, int colour, unsigned char display, int scriptName); // 0x5a0af0 a radar blip at pos (handle)
+int SetShortRangeCoordBlip(unsigned char type, CVector pos, int colour, unsigned char display, intptr_t scriptName); // 0x5a0af0 a radar blip at pos (handle)
 void SetBlipSprite(int handle, char sprite);                                                           // 0x5a0f50              // 0x93fe70
 // commands 1300-1399; written lazily: a command not written yet stops at its original case label
 void Func_73b830();            // 0x73b830 (no this, no arguments)
@@ -10974,7 +10974,7 @@ bool Func_47d7f0(CVector* pos, float x1, float y1, float z1, float x2, float y2,
 }
 
 // 0x488ea0
-int AddScriptSphere(int id, CVector coords, float radius) {
+int AddScriptSphere(intptr_t id, CVector coords, float radius) {
     int i = 0;
     if (gScriptSpheres[0].m_bUsed != 0) {
         unsigned off = 0;

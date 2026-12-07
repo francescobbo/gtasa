@@ -2375,7 +2375,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
 // the sphere against the buildings of sector (x, y) (clamped): entities not scanned yet whose bounding
 // sphere it overlaps are tested with 0x418950
 // 0x419230
-bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, void* a, void* b) {
+bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, void* a, void* b) {
     x = x > 0 ? x : 0;
     if (x >= 119)
         x = 119;
@@ -2413,7 +2413,7 @@ bool IsObjectIgnored(CEntity* e);                       // 0x57d140
 // the sphere against the vehicles of repeat sector (x, y): the ignored entity's vehicle (one of 4 slots at
 // +0x8e8 of type 0 or +0x7c0 of type 9) is skipped for 0x914138 calls; with pos, vehicles too far are skipped
 // 0x419350
-bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphere, void* a, void* b, const CVector* pos) {
+bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sphere, void* a, void* b, const CVector* pos) {
     bool hit = false;
     for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[0].first; n; n = n->next) {
         CEntity* e = (CEntity*)n->item;
@@ -2465,7 +2465,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
 
 // the same against the objects of repeat sector (x, y), skipping ignored objects (0x57d140)
 // 0x419550
-bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* sphere, void* a, void* b) {
+bool TestSphereSectorObjects_419550(int x, int y, void* unused, const float* sphere, void* a, void* b) {
     bool hit = false;
     for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[2].first; n; n = n->next) {
         CEntity* e = ((CEntity*)(n->item));
@@ -2559,13 +2559,13 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
         for (int x = x0; x <= x1; x++) {
             if (testBuildings) {
                 g_9dd15c_4196 = 1;
-                if (TestSphereSectorBuildings(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p))
+                if (TestSphereSectorBuildings(x, y, box, &s.m_center.x, (void*)sphere, (void*)p))
                     hit = true;
                 g_9dd15c_4196 = 0;
             }
-            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p, pv))
+            if (testVehicles && TestSphereSectorVehicles_419350(x, y, box, &s.m_center.x, (void*)sphere, (void*)p, pv))
                 hit = true;
-            if (testObjects && TestSphereSectorObjects_419550(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p))
+            if (testObjects && TestSphereSectorObjects_419550(x, y, box, &s.m_center.x, (void*)sphere, (void*)p))
                 hit = true;
         }
     gIgnoredEntity = saved;

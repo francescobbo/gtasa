@@ -74,10 +74,10 @@ int CTaskSimpleBeHit::GetTaskType() { return 1008; }
 
 // the anim-finished callback of CTaskSimpleBeHit (registered with this = the task)
 // 0x6406c0
-CTaskSimpleBeHit* Func_6406c0(int a0, CTaskSimpleBeHit* p1) {
+void Func_6406c0(CAnimBlendAssociation* a0, void* data) {
+    CTaskSimpleBeHit* p1 = (CTaskSimpleBeHit*)data;
     p1->m_Anim = 0;
     p1->m_bIsFinished = 1;
-    return p1;
 }
 
 // 0x640980
@@ -386,7 +386,7 @@ void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
             return;
         }
     }
-    m_Anim->SetFinishCallback((AnimCallback)Func_6406c0, this);
+    m_Anim->SetFinishCallback(Func_6406c0, this);
 }
 
 // 0x640800
@@ -1815,7 +1815,7 @@ CTask* CTaskSimpleUseGun::Clone() {
 
 // 0x642fc0
 CTask* CTaskSimpleGunControl::Clone() {
-    CTaskSimpleGunControl* t = new CTaskSimpleGunControl(m_targetEntity, &m_targetPos, (intptr_t)&m_moveTarget, m_firingTask, m_burstAmmoCnt, m_leisureDurMs);
+    CTaskSimpleGunControl* t = new CTaskSimpleGunControl(m_targetEntity, &m_targetPos, &m_moveTarget, m_firingTask, m_burstAmmoCnt, m_leisureDurMs);
     t->field_3a = field_3a; // sic: also when the allocation failed
     return t;
 }

@@ -459,7 +459,6 @@ void CMonsterTruck::Func_6fc6f0() {
 
 // 0x6fc8a0
 void CMonsterTruck::PreRender() {
-    int param_1 = (intptr_t)this;
     float v[3];
 
     if (this->m_aSuspensionSpringLength[0] < this->m_wheelPosition[0])
@@ -618,7 +617,6 @@ void CMonsterTruck::ProcessControl() {
 
 // 0x6fcf60
 void CMonsterTruck::ProcessControlCollisionCheck(int a1) {
-    int param_1 = (intptr_t)this;
     float fVar1;
 
     Func_6fc6f0();

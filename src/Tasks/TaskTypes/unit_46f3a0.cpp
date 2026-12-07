@@ -1442,7 +1442,7 @@ void CBulkView_46f3a0::Func_470250(char* param_2) {
     CBulkView_46f3a0* param_1 = this;
     char cVar1;
     char* pcVar2;
-    int iVar3;
+    intptr_t iVar3;
 
     pcVar2 = param_2;
     do {

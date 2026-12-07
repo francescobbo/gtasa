@@ -1253,7 +1253,7 @@ void CGarage::Func_449f40(unsigned char a0) { m_nDoorState = a0; }
 
 extern unsigned gCarColours[128]; // 0xbc5bc0 (RGBA)
 // 0x449f70
-int Func_449f70(int a0) { return (intptr_t)&gCarColours[a0]; }
+unsigned* Func_449f70(int a0) { return &gCarColours[a0]; }
 
 // 0x449f80
 void Func_449f80(char a0, char a1) {

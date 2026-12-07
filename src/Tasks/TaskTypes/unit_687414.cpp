@@ -198,7 +198,6 @@ void CTaskSimpleGoToPointFine::Func_687b10(float a0) { m_fMoveRatio = a0; }
 // CTaskComplexTrackEntity calls it (unit_688710.cpp)
 // 0x687a90
 void CTaskSimpleGoTo::Func_687a90(float param_2, float param_3, float param_4) {
-    int param_1 = (intptr_t)this;
     if ((((param_2 != this->m_vecTargetPoint.x) || (param_3 != this->m_vecTargetPoint.y)) ||
          (param_4 != this->m_vecTargetPoint.z)) ||
         (this->field_18 != 0.5f)) {

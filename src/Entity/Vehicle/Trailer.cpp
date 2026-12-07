@@ -179,7 +179,6 @@ bool CTrailer::Vfunc66(int* param_2) {
 // 0x704c30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CTrailer::PreRender() {
-    int param_1 = (intptr_t)this;
     try {
         bool bVar2;
         unsigned char local_6c[48];

@@ -80,12 +80,12 @@ void Func_7615a0() {
     SetRenderState(0x1e, 2);
 }
 
-typedef void* (*AtomicCB_761)(void* atomic, void* data);
 typedef void* (*FrameCB_761)(void* frame, void* data);
 
 // 0x761ac0
-void* Func_761ac0(void* atomic, bool* out) {
-    RpGeometry* geom = ((RpAtomic*)atomic)->geometry;
+RpAtomic* Func_761ac0(RpAtomic* atomic, void* data) {
+    bool* out = (bool*)data;
+    RpGeometry* geom = atomic->geometry;
     unsigned flags = geom->flags;
     if ((flags & 0x1000000) || !(flags & 1)) {
         *out = false;
@@ -98,8 +98,9 @@ void* Func_761ac0(void* atomic, bool* out) {
 }
 
 // 0x761b40
-void* Func_761b40(void* atomic, bool* out) {
-    RpGeometry* geom = ((RpAtomic*)atomic)->geometry;
+RpAtomic* Func_761b40(RpAtomic* atomic, void* data) {
+    bool* out = (bool*)data;
+    RpGeometry* geom = atomic->geometry;
     unsigned flags = geom->flags;
     if ((flags & 0x1000000) || (flags & 1)) {
         *out = false;
@@ -127,19 +128,19 @@ bool Func_761a70(RpAtomic* atomic) {
 // 0x761b10
 bool Func_761b10(void* clump) {
     bool ok = true;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)((AtomicCB_761)Func_761ac0), &ok);
+    RpClumpForAllAtomics((RpClump *)clump, Func_761ac0, &ok);
     return ok;
 }
 
 // 0x761b90
 bool Func_761b90(void* clump) {
     bool ok = true;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)((AtomicCB_761)Func_761b40), &ok);
+    RpClumpForAllAtomics((RpClump *)clump, Func_761b40, &ok);
     return ok;
 }
 
 // 0x761680
-void* GetFirstAtomicCB_761680(void* atomic, void* data) {
+RpAtomic* GetFirstAtomicCB_761680(RpAtomic* atomic, void* data) {
     *(void**)data = atomic;
     return 0;
 }
@@ -147,13 +148,13 @@ void* GetFirstAtomicCB_761680(void* atomic, void* data) {
 // 0x761690
 void* GetFirstAtomic(void* clump) {
     void* a = 0;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetFirstAtomicCB_761680, &a);
+    RpClumpForAllAtomics((RpClump *)clump, GetFirstAtomicCB_761680, &a);
     return a;
 }
 // stops at the first atomic whose geometry has 2d effects
 // 0x7616c0
-void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
-    int* fx = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, g_cc60d0);
+RpAtomic* Get2dEffectAtomicCB_7616c0(RpAtomic* atomic, void* data) {
+    int* fx = *RWPLUGINOFFSET(int*, atomic->geometry, g_cc60d0);
     if (fx && *fx) {
         *(void**)data = atomic;
         return 0;
@@ -163,11 +164,11 @@ void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
 // 0x7616f0
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump) {
     void* a = 0;
-    RpClumpForAllAtomics(clump, (RpAtomicCallBack)Get2dEffectAtomicCB_7616c0, &a);
+    RpClumpForAllAtomics(clump, Get2dEffectAtomicCB_7616c0, &a);
     return (RpAtomic*)a;
 }
 // 0x761720
-void* GetFirstObjectCB_761720(void* obj, void* data) {
+RwObject* GetFirstObjectCB_761720(RwObject* obj, void* data) {
     *(void**)data = obj;
     return 0;
 }
@@ -175,11 +176,11 @@ void* GetFirstObjectCB_761720(void* obj, void* data) {
 // 0x761730
 void* GetFirstObject(void* frame) {
     void* o = 0;
-    RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)GetFirstObjectCB_761720, &o);
+    RwFrameForAllObjects((RwFrame *)frame, GetFirstObjectCB_761720, &o);
     return o;
 }
 // 0x761760
-void* GetFirstChildCB_761760(void* frame, void* data) {
+RwFrame* GetFirstChildCB_761760(RwFrame* frame, void* data) {
     *(void**)data = frame;
     return 0;
 }
@@ -187,12 +188,12 @@ void* GetFirstChildCB_761760(void* frame, void* data) {
 // 0x761770
 void* GetFirstChild(void* frame) {
     void* c = 0;
-    RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)GetFirstChildCB_761760, &c);
+    RwFrameForAllChildren((RwFrame *)frame, GetFirstChildCB_761760, &c);
     return c;
 }
 
 // 0x761870
-void* GetSkinHierarchyCB_761870(void* atomic, void* data) {
+RpAtomic* GetSkinHierarchyCB_761870(RpAtomic* atomic, void* data) {
     *(void**)data = RpSkinAtomicGetHAnimHierarchy((const RpAtomic *)atomic);
     return 0;
 }
@@ -200,12 +201,12 @@ void* GetSkinHierarchyCB_761870(void* atomic, void* data) {
 // 0x761890
 void* GetAnimHierarchyFromSkinClump(void* clump) {
     void* h = 0;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetSkinHierarchyCB_761870, &h);
+    RpClumpForAllAtomics((RpClump *)clump, GetSkinHierarchyCB_761870, &h);
     return h;
 }
 // texture callback: keeps the texture, stops the walk
 // 0x7617a0
-void* Func_7617a0(void* tex, void* data) {
+RwTexture* Func_7617a0(RwTexture* tex, void* data) {
     *(void**)data = tex;
     return 0;
 }
@@ -213,7 +214,7 @@ void* Func_7617a0(void* tex, void* data) {
 // 0x7617b0
 void* GetFirstTexture(void* txd) {
     void* t = 0;
-    RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, (RwTextureCallBack)Func_7617a0, &t);
+    RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, Func_7617a0, &t);
     return t;
 }
 
@@ -221,7 +222,8 @@ char g_94d814_761 = 1; // 0x94d814
 // atomic callback: adds the atomic's bounding-sphere centre (world: LTM or modelling matrix of the
 // clump's frame) to *sum
 // 0x7617e0
-void* Func_7617e0(RpAtomic* atomic, CVector* sum) {
+RpAtomic* Func_7617e0(RpAtomic* atomic, void* data) {
+    CVector* sum = (CVector*)data;
     RpClump* clump = atomic->clump;
     CVector c;
     if (g_94d814_761) {
@@ -241,10 +243,10 @@ void* Func_7617e0(RpAtomic* atomic, CVector* sum) {
 
 // depth-first search for the frame hierarchy
 // 0x7618c0
-void* GetAnimHierarchyCB_7618c0(void* frame, void* data) {
-    void* h = RpHAnimFrameGetHierarchy((RwFrame *)frame);
+RwFrame* GetAnimHierarchyCB_7618c0(RwFrame* frame, void* data) {
+    void* h = RpHAnimFrameGetHierarchy(frame);
     if (!h) {
-        RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)GetAnimHierarchyCB_7618c0, data);
+        RwFrameForAllChildren(frame, GetAnimHierarchyCB_7618c0, data);
         return frame;
     }
     *(void**)data = h;
@@ -255,12 +257,12 @@ void* GetAnimHierarchyFromFrame(void* frame) {
     void* h = 0;
     void* r = RpHAnimFrameGetHierarchy((RwFrame *)frame);
     if (!r) {
-        RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)GetAnimHierarchyCB_7618c0, &h);
+        RwFrameForAllChildren((RwFrame *)frame, GetAnimHierarchyCB_7618c0, &h);
         r = h;
     }
     h = r;
     if (!h)
-        RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)GetAnimHierarchyCB_7618c0, &h);
+        RwFrameForAllChildren((RwFrame *)frame, GetAnimHierarchyCB_7618c0, &h);
     return h;
 }
 // 0x761960
@@ -375,7 +377,8 @@ int GetPhysMemoryUsedDelta() {
 
 // atomic callback: grows the sphere (centre, radius) to hold the atomic's bounding sphere
 // 0x761d70
-void* Func_761d70(RpAtomic* atomic, float* sphere) {
+RpAtomic* Func_761d70(RpAtomic* atomic, void* data) {
+    float* sphere = (float*)data;
     RpClump* clump = atomic->clump;
     if (atomic->flags & 2)
         RpAtomicResyncSphere(atomic);
@@ -414,14 +417,14 @@ void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm)
         return;
     CVector sum;
     sum.x = sum.y = sum.z = 0.0f;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)((void*)Func_7617e0), &sum);
+    RpClumpForAllAtomics((RpClump *)clump, Func_7617e0, &sum);
     float k = 1.0f / (float)n;
     float s4[4];
     s4[0] = k * sum.x;
     s4[1] = sum.y * k;
     s4[2] = k * sum.z;
     s4[3] = 0.0f;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)((void*)Func_761d70), s4);
+    RpClumpForAllAtomics((RpClump *)clump, Func_761d70, s4);
     char inv[0x40];
     if (!g_94d814_761)
         RwMatrixInvert((RwMatrix *)((float*)inv), (const RwMatrix *)(&clump->parent->modelling));
@@ -439,10 +442,10 @@ extern BoneTableEntry gBoneTable_d137c0[];                                      
 // 0x762140
 void Func_762140(void* clump) {
     void* atomic = 0;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetFirstAtomicCB_761680, &atomic);
+    RpClumpForAllAtomics((RpClump *)clump, GetFirstAtomicCB_761680, &atomic);
     void* skin = RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry);
     RpHAnimHierarchy* h = 0;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetSkinHierarchyCB_761870, &h);
+    RpClumpForAllAtomics((RpClump *)clump, GetSkinHierarchyCB_761870, &h);
     RwMatrix* matrices = RpHAnimHierarchyGetMatrixArray(h);
     int n = RpSkinGetNumBones((RpSkin*)skin);
     if (n > 1) {
@@ -458,10 +461,10 @@ void GetSkinBonePositions(RwObject* clump, float* out) {
     if (!out)
         return;
     char* atomic = 0;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetFirstAtomicCB_761680, &atomic);
+    RpClumpForAllAtomics((RpClump *)clump, GetFirstAtomicCB_761680, &atomic);
     void* skin = RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry);
     RpHAnimHierarchy* h = 0;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetSkinHierarchyCB_761870, &h);
+    RpClumpForAllAtomics((RpClump *)clump, GetSkinHierarchyCB_761870, &h);
     out[0] = out[1] = out[2] = 0.0f;
     int parent = 0;
     int n = RpSkinGetNumBones((RpSkin*)skin);
@@ -807,14 +810,14 @@ RpMaterial* Func_761bc0(RpMaterial* material, void* data);                      
 
 // Callback for RpClumpForAllAtomics: walks the atomic's geometry materials with 0x761bc0.
 // 0x761c00
-void* Func_761c00(void* obj, void* data) {
-    RpGeometryForAllMaterials(((RpAtomic*)obj)->geometry, Func_761bc0, data);
+RpAtomic* Func_761c00(RpAtomic* obj, void* data) {
+    RpGeometryForAllMaterials(obj->geometry, Func_761bc0, data);
     return obj;
 }
 
 // 0x761c30
 bool Func_761c30(void* clump, void* data) {
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_761c00, data);
+    RpClumpForAllAtomics((RpClump *)clump, Func_761c00, data);
     return true;
 }
 
@@ -837,10 +840,10 @@ void Func_761fd0(void* clump) {
         return;
     gBuilt_d13bb0 = 1;
     RpAtomic* first = nullptr;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetFirstAtomicCB_761680, &first);
+    RpClumpForAllAtomics((RpClump *)clump, GetFirstAtomicCB_761680, &first);
     RpSkin* skin = RpSkinGeometryGetSkin(first->geometry);
     RpHAnimHierarchy* hier = nullptr;
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)GetSkinHierarchyCB_761870, &hier);
+    RpClumpForAllAtomics((RpClump *)clump, GetSkinHierarchyCB_761870, &hier);
     gRec_d137b0[0].index = -1;
     gRec_d137b0[0].pos.x = 0.0f;
     gRec_d137b0[0].pos.y = 0.0f;

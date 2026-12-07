@@ -63,7 +63,7 @@ CTaskSimpleFight::~CTaskSimpleFight() {
     if (field_1c) field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     if (field_20) field_20->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     if (field_a != 0 && field_c != 0x21) {
-        int blk = (intptr_t)gAnimAssocGroups[field_c].block;
+        intptr_t blk = (intptr_t)gAnimAssocGroups[field_c].block;
         blk -= (intptr_t)gAnimBlocks;
         RemoveAnimBlockRef(blk >> 5);
         field_a = 0;
@@ -241,7 +241,7 @@ unsigned int gDraft_ca4978[5]; // 0xca4978
 int g_946710[3] = {300, 400, 500}; // 0x946710
 unsigned int gDraft_946714 = 400; // 0x946714
 int Func_60d170(CPed* ped, CVector* target);                                  // 0x60d170
-char GenerateDamageEvent(int a, int b, unsigned int c, int d, int e, unsigned int f); // 0x76d6f0
+bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 CEventGroup* GetEventGlobalGroup();                                                   // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)
 
 // 0x63be90
@@ -281,8 +281,6 @@ unsigned char CTaskSimpleFight::Func_63be90(CPed* param_2, CPed* param_3, char p
 
 // 0x63c220
 void CTaskSimpleFight::Func_63c220(CPed* arg2) {
-    int param_1 = (intptr_t)this;
-    int param_2 = (intptr_t)arg2;
     CAnimBlendAssociation* iVar5 = GetAssociation(arg2->m_rwObject,0x29);
     CAnimBlendAssociation* iVar6 = GetAssociation(arg2->m_rwObject,0x2a);
     CAnimBlendAssociation* local_8 = GetAssociation(arg2->m_rwObject,0x2b);
@@ -333,10 +331,8 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
 // Partial draft. The SEH frame (ExceptionList, cleanup funclets) and the stack CEventSoundQuiet
 // object are not reconstructed; the calls that use them are kept. Args of Func_63be90 not reconciled.
 CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVector* arg5, int arg6) {
-    int param_1 = (intptr_t)this;
     CPed* param_2 = arg2;
     CPed* param_3 = arg3;
-    unsigned int param_5 = (uintptr_t)arg5;
     short param_6 = (short)arg6;
     CPed* saved = param_2;
     if (arg3->IsPlayer()) {
@@ -367,7 +363,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     unsigned int uVar8 = Func_60d170(param_3, iVar7);
     long long local_18 = (long long)uVar8 << 32;
     unsigned int slot = (unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type;
-    char cVar2 = GenerateDamageEvent(((intptr_t)param_3), ((intptr_t)param_2), slot, uVar6, param_6, uVar8);
+    char cVar2 = GenerateDamageEvent(param_3, param_2, slot, uVar6, param_6, uVar8);
     char cStack17 = cVar2 != 0;
     if (param_2->m_weapons[arg2->m_currentWeaponSlot].type == 9) arg2->m_weaponAudio.Func_4f1c70(0x9b);
 

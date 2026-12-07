@@ -279,7 +279,7 @@ void Func_5a10a0(int handle, char on) {
 
 extern int gScreenH;                                          // 0xca3db4
 void Func_5a04b0(float* x, float* y);                         // 0x5a04b0
-static void RadarRenderState(int state, unsigned value);      // render state via ((char*)gRwEngineInstance) (+0x20)
+static void RadarRenderState(int state, uintptr_t value);     // render state via ((char*)gRwEngineInstance) (+0x20)
 
 // draft: a two-rect square marker (black outline, then the coloured fill) around (x, y) at radius z
 // 0x5a1130
@@ -646,8 +646,8 @@ void SetTexturedSpriteVertices_757010(int count, const float* positions, const f
                                       CRGBA color); // 0x757010
 void* GetFirstTexture(void* dictionary);                   // 0x7617b0
 
-static void RadarRenderState(int state, unsigned value) {
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(state, value);
+static void RadarRenderState(int state, uintptr_t value) {
+    RwRenderStateSet(state, value);
 }
 
 // 0x5a0420
@@ -1778,12 +1778,12 @@ void Func_5a59f0() {
     double kx = fw / 640.0 * 60.0;
     int x0 = (int)kx, x1 = (int)(fw - kx);
     Func_5a55a0();
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(8, 0);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(10, 5);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xb, 6);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xe, 0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xe, 0);
     float zero[2] = {0.0f, 0.0f};
     float scr[2];
     Func_5a0620(scr, zero);

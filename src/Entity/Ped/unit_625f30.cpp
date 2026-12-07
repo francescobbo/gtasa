@@ -13,7 +13,6 @@ CAnimBlendAssociation* AddAnimation(void*, int, int);           // 0x4ddc10
 
 // 0x6261d0
 void CPlayerPed::UpdatePlayerInfo() {
-    int param_1 = (intptr_t)this;
     int iVar1;
     CAnimBlendAssociation* pvVar2;
     CAnimBlendStaticAssociation* pvVar3;
@@ -46,7 +45,6 @@ void CPlayerPed::UpdatePlayerInfo() {
 
 // 0x626b30
 void CPed::SetWantedLevel(int param_2) {
-    int param_1 = (intptr_t)this;
     if (this->m_playerData != 0) {
         this->m_playerData->m_pWanted->Func_57b580((int)(param_2));
         return;
@@ -57,7 +55,6 @@ void CPed::SetWantedLevel(int param_2) {
 
 // 0x626b60
 void CPed::RaiseWantedLevel(int param_2) {
-    int param_1 = (intptr_t)this;
     if (this->m_playerData != 0) {
         this->m_playerData->m_pWanted->SetWantedLevelNoDrop((int)(param_2));
         return;

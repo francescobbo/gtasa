@@ -73,7 +73,7 @@ unsigned char gCheat; // 0x9e0c74
 bool BloodOn();                // 0x54d750 (no this: a plain function returning true)
 bool GetIsOnScreenComplex();   // 0x54d7a0 (no this: reads the byte at 0xbffed8)
 extern unsigned short g_93ff6c; // 0x93ff6c
-int g_ca8080; // 0xca8080
+RwTexture* g_ca8080; // 0xca8080
 void Func_8464b0(int, int);                  // 0x8464b0
 char g_ca8078; // 0xca8078
 
@@ -379,7 +379,7 @@ void CAutomobile::CustomCarPlate_BeforeRenderingStart(CAutomobile* p0) {
         RwTexture* tex = a->texture;
         ++tex->refCount;
         RwTexture* m = this->m_pCustomCarPlate;
-        g_ca8080 = (intptr_t)tex;
+        g_ca8080 = tex;
         RpMaterialSetTexture(a, m);
     }
 }
@@ -387,8 +387,8 @@ void CAutomobile::CustomCarPlate_BeforeRenderingStart(CAutomobile* p0) {
 // 0x6d0b80
 void CAutomobile::CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* model) {
     if (model->m_pPlateMaterial) {
-        RpMaterialSetTexture((RpMaterial *)((intptr_t)model->m_pPlateMaterial), (RwTexture *)(intptr_t)g_ca8080);
-        RwTextureDestroy((RwTexture *)(intptr_t)g_ca8080);
+        RpMaterialSetTexture((RpMaterial *)((intptr_t)model->m_pPlateMaterial), g_ca8080);
+        RwTextureDestroy(g_ca8080);
         g_ca8080 = 0;
         return;
     }
@@ -4765,12 +4765,13 @@ void CAutomobile::SetBumperDamage(int param_2_, char param_3) {
     short* psVar3;
     int iVar4;
     int iVar5;
+    RwFrame* pNode;
 
     uVar2 = (&param_1->m_damageManager)->GetPanelStatus((char)((char)param_2));
     cVar1 = (char)uVar2;
     uVar2 = GetCarNodeIndexFromPanel((unsigned int)(param_2));
-    iVar5 = (intptr_t)param_1->m_aCarNodes[uVar2];
-    if ((iVar5 != 0) &&
+    pNode = param_1->m_aCarNodes[uVar2];
+    if ((pNode != 0) &&
         (((unsigned int)((CVehicleModelInfo*)gModelInfos[this->m_modelIndex])->m_pVehicleStruct->field_310 &
           1 << ((unsigned char)uVar2 & 0x1f)) != 0)) {
         if (cVar1 == '\x02') {
@@ -4793,7 +4794,7 @@ void CAutomobile::SetBumperDamage(int param_2_, char param_3) {
             }
         } else {
             if (cVar1 == '\x01') {
-                ((CVehicle*)(param_1))->SetComponentVisibility((void*)(intptr_t)(iVar5), (int)(2));
+                ((CVehicle*)(param_1))->SetComponentVisibility((void*)pNode, (int)(2));
                 return;
             }
             if (cVar1 == '\x03') {

@@ -255,8 +255,8 @@ void Func_7789f0(int a0) {
 }
 
 // 0x778bd0
-void Func_778bd0(char* p) {
-    char* q = (char*)gPool_d18a38.Malloc((uintptr_t)p);
+void Func_778bd0(unsigned size) {
+    char* q = (char*)gPool_d18a38.Malloc(size);
     int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
     int idx = ((tMemBlockHeader*)q)[-1].idx;
     g_d189a0++;
@@ -268,8 +268,8 @@ void Func_778bd0(char* p) {
 }
 
 // 0x778c20
-void* Func_778c20(char* p, int align) {
-    char* q = (char*)gPool_d18a38.Malloc((uintptr_t)(p + align));
+void* Func_778c20(unsigned size, int align) {
+    char* q = (char*)gPool_d18a38.Malloc(size + align);
     int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
     int idx = ((tMemBlockHeader*)q)[-1].idx;
     g_d189a0++;

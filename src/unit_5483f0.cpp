@@ -723,7 +723,7 @@ void CFire::ProcessFire() {
 bool IsPlayerInSpecialArea();                                         // 0x4449a0
 float RandomFloat(float lo, float hi);                                // 0x41cc40
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
-bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                        short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
                        float drawDist, char temporary, float upDist); // 0x74b1d0
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
@@ -3384,7 +3384,6 @@ void Func_548ac0(float* dst, float* src) {
 
 // 0x548ae0
 CVector* CVehicleModelInfo::Func_548ae0(int param_2) {
-    int param_1 = (intptr_t)this;
     return &this->m_pVehicleStruct->m_avDummyPos[param_2];
 }
 
@@ -3481,7 +3480,6 @@ float Func_54c9d0(float param_1) {
 
 // 0x5505d0
 short CPad::GetCarGunUpDown() {
-    int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
         int m = this->Mode;
         if (m > 2) {
@@ -3496,7 +3494,6 @@ short CPad::GetCarGunUpDown() {
 
 // 0x550610
 short CPad::GetCarGunLeftRight() {
-    int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
         int m = this->Mode;
         if (m > 2) {
@@ -3511,7 +3508,6 @@ short CPad::GetCarGunLeftRight() {
 
 // 0x550d60
 unsigned char CPad::GetMeleeAttack(char param_2) {
-    int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
         if (this->field_22 != 0) {
             return 1;
@@ -3541,7 +3537,6 @@ bool CPad::Func_551130() {
 
 // 0x551180
 bool CPad::Func_551180() {
-    int param_1 = (intptr_t)this;
     if (this->field_10e != 0) return false;
     if (this->m_bDisablePlayerJump != 0) return false;
     if (this->field_1c) return true;
@@ -4460,7 +4455,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
         CColData* n = (CColData*)RwMemoryMove(p);
         if (n != p) {
             param_1->m_pColData = n;
-            int diff = (intptr_t)n - (intptr_t)p;
+            intptr_t diff = (intptr_t)n - (intptr_t)p;
             if (n->field_8 != 0) n->field_8 += diff;
             if (n->field_c != 0) n->field_c += diff;
             if (n->field_10 != 0) n->field_10 += diff; // char*: byte offsets, as the int add was
@@ -4778,10 +4773,10 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     Func_7612a0();
     RwCameraSetFarClipPlane(gRwCamera, g_c0f6f0);
     gRwCamera->fogPlane = g_c0f6f4;
-    void (*setRenderState)(int, unsigned int) = (void (*)(int, unsigned int))gRwEngineInstance->dOpenDevice.fpRenderStateSet;
-    setRenderState(0xe, 1);
-    setRenderState(0x10, 1);
-    setRenderState(0xf, (((unsigned int)gSkyBot[0] | 0xffffff00u) << 8 | (unsigned int)gSkyBot[1]) << 8 | (unsigned int)gSkyBot[2]);
+    RwRenderStateSetFunction setRenderState = gRwEngineInstance->dOpenDevice.fpRenderStateSet;
+    setRenderState(0xe, (void*)1);
+    setRenderState(0x10, (void*)1);
+    setRenderState(0xf, (void*)(intptr_t)((((unsigned int)gSkyBot[0] | 0xffffff00u) << 8 | (unsigned int)gSkyBot[1]) << 8 | (unsigned int)gSkyBot[2]));
     Func_569b30();
     Func_7612a0();
     RenderWater();

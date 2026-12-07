@@ -86,8 +86,8 @@ void CVehicleModelInfo::ConvertAnimFileIndex() {
 }
 
 // 0x4d1980
-int Func_4d1980(int a0, int a1) {
-    RpAtomicSetFrame((RpAtomic *)((void*)(intptr_t)a0), (RwFrame *)((void*)(intptr_t)a1));
+RwObject* Func_4d1980(RwObject* a0, void* a1) {
+    RpAtomicSetFrame((RpAtomic *)a0, (RwFrame *)a1);
     return a0;
 }
 
@@ -110,8 +110,8 @@ RpAtomic* SetDamageFlagsCB_4d19a0(RpAtomic* atomic, void*) {
 }
 // any material with alpha < 255
 // 0x4d1a40
-void* HasAlphaMaterialCB_4d1a40(char* mat, void* found) {
-    if (mat[7] != (char)0xff) {
+RpMaterial* HasAlphaMaterialCB_4d1a40(RpMaterial* mat, void* found) {
+    if (mat->color.alpha != 0xff) {
         *(bool*)found = true;
         return 0;
     }
@@ -133,28 +133,28 @@ void RenderBoatHiAlpha();                                                       
 void RenderBoatHi_767d40();                                                            // 0x767d40
 static bool HasAlpha_4d1(RpAtomic* atomic) {
     bool a = false;
-    RpGeometryForAllMaterials(atomic->geometry,(RpMaterialCallBack)HasAlphaMaterialCB_4d1a40, &a);
+    RpGeometryForAllMaterials(atomic->geometry, HasAlphaMaterialCB_4d1a40, &a);
     return a;
 }
 // car atomics: "_vlo" low detail, else alpha or windscreen ones the alpha pipeline
 // 0x4d1a60
-void* SetCarRenderCB_4d1a60(char* atomic, void*) {
-    const char* n = GetFrameNodeName(((RpAtomic*)atomic)->parent);
+RpAtomic* SetCarRenderCB_4d1a60(RpAtomic* atomic, void*) {
+    const char* n = GetFrameNodeName(atomic->parent);
     void (*cb)();
     if (strstr(n, "_vlo"))
         cb = RenderVehicleLoDetailAlpha_767980;
-    else if (HasAlpha_4d1((RpAtomic*)atomic) || !strncmp(n, "windscreen", 10))
+    else if (HasAlpha_4d1(atomic) || !strncmp(n, "windscreen", 10))
         cb = RenderVehicleHiDetailAlpha_7685e0;
     else
         cb = RenderVehicleHiDetail_7679e0;
     SetAtomicRenderCB_4d1a(atomic, cb);
-    SetDamageFlagsCB_4d19a0((RpAtomic*)atomic, 0);
+    SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
 // helicopters: rotors, then as cars
 // 0x4d1af0
-void* SetHeliRenderCB_4d1af0(char* atomic, void*) {
-    const char* n = GetFrameNodeName(((RpAtomic*)atomic)->parent);
+RpAtomic* SetHeliRenderCB_4d1af0(RpAtomic* atomic, void*) {
+    const char* n = GetFrameNodeName(atomic->parent);
     void (*cb)();
     if (!strcmp(n, "moving_rotor"))
         cb = (void (*)())Func_768720;
@@ -162,31 +162,31 @@ void* SetHeliRenderCB_4d1af0(char* atomic, void*) {
         cb = (void (*)())Func_7687e0;
     else if (strstr(n, "_vlo"))
         cb = RenderVehicleLoDetailAlpha_767980;
-    else if (HasAlpha_4d1((RpAtomic*)atomic) || !strncmp(n, "windscreen", 10))
+    else if (HasAlpha_4d1(atomic) || !strncmp(n, "windscreen", 10))
         cb = RenderVehicleHiDetailAlpha_7685e0;
     else
         cb = RenderVehicleHiDetail_7679e0;
     SetAtomicRenderCB_4d1a(atomic, cb);
-    SetDamageFlagsCB_4d19a0((RpAtomic*)atomic, 0);
+    SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
 // trains
 // 0x4d1c00
-void* SetTrainRenderCB_4d1c00(char* atomic, void*) {
+RpAtomic* SetTrainRenderCB_4d1c00(RpAtomic* atomic, void*) {
     void (*cb)();
-    if (strstr(GetFrameNodeName(((RpAtomic*)atomic)->parent), "_vlo"))
+    if (strstr(GetFrameNodeName(atomic->parent), "_vlo"))
         cb = RenderVehicleLoDetail_766f30;
     else
-        cb = HasAlpha_4d1((RpAtomic*)atomic) ? RenderVehicleTrainHiAlpha_7689f0 : RenderVehicleTrainHi_767c00;
+        cb = HasAlpha_4d1(atomic) ? RenderVehicleTrainHiAlpha_7689f0 : RenderVehicleTrainHi_767c00;
     SetAtomicRenderCB_4d1a(atomic, cb);
-    SetDamageFlagsCB_4d19a0((RpAtomic*)atomic, 0);
+    SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
 // boats ("boat_hi" never alpha)
 // 0x4d1c70
-void* SetBoatRenderCB_4d1c70(char* atomic, void*) {
-    const char* n = GetFrameNodeName(((RpAtomic*)atomic)->parent);
-    bool alpha = HasAlpha_4d1((RpAtomic*)atomic);
+RpAtomic* SetBoatRenderCB_4d1c70(RpAtomic* atomic, void*) {
+    const char* n = GetFrameNodeName(atomic->parent);
+    bool alpha = HasAlpha_4d1(atomic);
     void (*cb)() = RenderBoatHi_767d40;
     if (strcmp(n, "boat_hi")) {
         if (strstr(n, "_vlo"))
@@ -195,19 +195,19 @@ void* SetBoatRenderCB_4d1c70(char* atomic, void*) {
             cb = RenderBoatHiAlpha;
     }
     SetAtomicRenderCB_4d1a(atomic, cb);
-    SetDamageFlagsCB_4d19a0((RpAtomic*)atomic, 0);
+    SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
 // big vehicles (planes etc.)
 // 0x4d1da0
-void* SetBigRenderCB_4d1da0(char* atomic, void*) {
+RpAtomic* SetBigRenderCB_4d1da0(RpAtomic* atomic, void*) {
     void (*cb)();
-    if (strstr(GetFrameNodeName(((RpAtomic*)atomic)->parent), "_vlo"))
+    if (strstr(GetFrameNodeName(atomic->parent), "_vlo"))
         cb = RenderVehicleLoDetail_766f30;
     else
-        cb = HasAlpha_4d1((RpAtomic*)atomic) ? RenderVehicleBigHiAlpha_7688c0 : RenderVehicleBigHi_767af0;
+        cb = HasAlpha_4d1(atomic) ? RenderVehicleBigHiAlpha_7688c0 : RenderVehicleBigHi_767af0;
     SetAtomicRenderCB_4d1a(atomic, cb);
-    SetDamageFlagsCB_4d19a0((RpAtomic*)atomic, 0);
+    SetDamageFlagsCB_4d19a0(atomic, 0);
     return atomic;
 }
 
@@ -229,24 +229,25 @@ RpAtomic* Func_4d1d20(RpAtomic* p0) {
 // 0x4d1e10
 RpClump* CVehicleModelInfo::Func_4d1e10() {
     if (m_nVehicleType == 6) {
-        return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetBigRenderCB_4d1da0, 0);
+        return RpClumpForAllAtomics((RpClump *)m_pRwObject, SetBigRenderCB_4d1da0, 0);
     }
     if (m_nVehicleType != 8 && m_nVehicleType != 4) {
         if (m_nVehicleType == 5) {
-            return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetBoatRenderCB_4d1c70, (void *)m_pRwObject);
+            return RpClumpForAllAtomics((RpClump *)m_pRwObject, SetBoatRenderCB_4d1c70, (void *)m_pRwObject);
         }
         if (m_nVehicleType == 3) {
-            return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetHeliRenderCB_4d1af0, (void *)m_pRwObject);
+            return RpClumpForAllAtomics((RpClump *)m_pRwObject, SetHeliRenderCB_4d1af0, (void *)m_pRwObject);
         }
-        return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetCarRenderCB_4d1a60, (void *)m_pRwObject);
+        return RpClumpForAllAtomics((RpClump *)m_pRwObject, SetCarRenderCB_4d1a60, (void *)m_pRwObject);
     } else {
-        return RpClumpForAllAtomics((RpClump *)m_pRwObject, (RpAtomicCallBack)SetTrainRenderCB_4d1c00, 0);
+        return RpClumpForAllAtomics((RpClump *)m_pRwObject, SetTrainRenderCB_4d1c00, 0);
     }
 }
 
 // 0x4d1e90
-int Func_4d1e90(int a0, int a1) {
-    AddUpgradeAtomicFlags(a0, a1);
+RwObject* Func_4d1e90(RwObject* a0, void* a1) {
+    uintptr_t flags = (uintptr_t)a1; // the flag word, passed as the data pointer
+    AddUpgradeAtomicFlags((RpAtomic*)a0, flags);
     return a0;
 }
 
@@ -256,13 +257,15 @@ int Func_4d1eb0(int a0, int a1) {
     return a0;
 }
 
+unsigned GetAtomicFlags(void* atomic);                                  // 0x766a00
 // 0x4d1ed0
-int Func_4d1ed0(int a0, int* p1) { // p1: the damage atomics, [0] the one with flag 1, [1] the one with flag 2 (as the caller's pair[2])
+RwObject* Func_4d1ed0(RwObject* a0, void* p1) { // p1: the damage atomics, [0] the one with flag 1, [1] the one with flag 2 (as the caller's pair[2])
+    RpAtomic** pair = (RpAtomic**)p1;
     if ((GetAtomicFlags(a0) & 1)) {
-        p1[0] = a0;
+        pair[0] = (RpAtomic*)a0;
     } else {
         if ((GetAtomicFlags(a0) & 2)) {
-            p1[1] = a0;
+            pair[1] = (RpAtomic*)a0;
         }
     }
     return a0;
@@ -276,27 +279,27 @@ extern tHandlingData gHandling_caca24[];                                     // 
 void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
     unsigned hf = gHandling_caca24[(unsigned char)m_nHandlingId].m_nModelFlags;
     if (f & 0x1000)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x80);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x80);
     if (f & 0x400000)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x400);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x400);
     if (f & 0x40000)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x2000);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x2000);
     if ((signed char)f < 0)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x10);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x10);
     else if ((f & 0x100) && ((hf & 1) || !(f & 0x60)))
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x20);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x20);
     else if (f & 0x20)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)4);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)4);
     else if (f & 0x40)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)8);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)8);
     if ((f & 0x8000) && ((hf & 0x80000000) || (f & 0x6000)))
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x8000);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x8000);
     if (f & 0x2000)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x100);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x100);
     else if (f & 0x4000)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x200);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x200);
     if (f & 0x400)
-        RwFrameForAllObjects((RwFrame *)frame, (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x40);
+        RwFrameForAllObjects((RwFrame *)frame, Func_4d1e90, (void *)(intptr_t)0x40);
 }
 
 RwFrame* GetFrameById(void* clump, int id);               // 0x4cf420
@@ -461,12 +464,14 @@ static void RecordMaterialRestore_4d27(tRestoreEntry*& next, RwTexture*& field) 
     ++next;
 }
 
+// The colour and surface properties are reached through their fields. Indexing the material as dwords
+// (fields[1], fields[3..5]) scored 30.8% against 23.2% here, but reads the wrong bytes where a pointer is 8 bytes.
 // 0x4d2550
-void* SetEditableMaterial_4d2550(void* material, void* data) {
-    RpMaterial* mat = (RpMaterial*)material;
-    unsigned* fields = (unsigned*)material;
+RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
+    RpMaterial* mat = material;
     RwTexture*& texture = mat->texture;
-    unsigned& rgba = fields[1];
+    unsigned& rgba = *(unsigned*)&mat->color; // sic: the colour as one dword (the restore table keeps 32-bit values)
+    unsigned* props = (unsigned*)mat->surfaceProps; // the surface properties saved and set as their bits
     unsigned rgb = rgba & 0xffffff;
     tRestoreEntry*& next = *(tRestoreEntry**)data;
     if (g_bc5bb8 && texture && texture->name[0] == '#') {
@@ -487,11 +492,11 @@ void* SetEditableMaterial_4d2550(void* material, void* data) {
         if (light >= 0 && gEditableMaterialLights_bc5b28[light]) {
             RecordMaterialRestore_4d27(next, texture);
             // The original saves only the first component of the surface properties.
-            RecordMaterialRestore_4d27(next, fields[3]);
+            RecordMaterialRestore_4d27(next, props[0]);
             texture = g_bc5dcc;
-            fields[3] = gLitMaterialProperties_91644c[0];
-            fields[4] = gLitMaterialProperties_91644c[1];
-            fields[5] = gLitMaterialProperties_91644c[2];
+            props[0] = gLitMaterialProperties_91644c[0];
+            props[1] = gLitMaterialProperties_91644c[1];
+            props[2] = gLitMaterialProperties_91644c[2];
         }
     } else {
         unsigned colour;
@@ -513,9 +518,9 @@ void* SetEditableMaterial_4d2550(void* material, void* data) {
 }
 
 // 0x4d26d0
-void* ClearTranslucentMaterial_4d26d0(void* material, void* data) {
-    unsigned& rgba = ((unsigned*)material)[1];
-    if (((unsigned char*)material)[7] != 255) {
+RpMaterial* ClearTranslucentMaterial_4d26d0(RpMaterial* material, void* data) {
+    unsigned& rgba = *(unsigned*)&material->color; // sic: the colour as one dword (the restore table keeps 32-bit values)
+    if (material->color.alpha != 255) {
         RecordMaterialRestore_4d27(*(tRestoreEntry**)data, rgba);
         rgba = 0;
     }
@@ -523,12 +528,12 @@ void* ClearTranslucentMaterial_4d26d0(void* material, void* data) {
 }
 
 // 0x4d2700
-void* SetAtomicEditableMaterials_4d2700(void* atomic, void* data) {
-    RpAtomic* bytes = (RpAtomic*)atomic;
+RpAtomic* SetAtomicEditableMaterials_4d2700(RpAtomic* atomic, void* data) {
+    RpAtomic* bytes = atomic;
     if (bytes->object.flags & 4) {
         if (GetAtomicFlags(atomic) & 0x1000)
-            RpGeometryForAllMaterials(bytes->geometry, (RpMaterialCallBack)ClearTranslucentMaterial_4d26d0, data);
-        RpGeometryForAllMaterials(bytes->geometry, (RpMaterialCallBack)SetEditableMaterial_4d2550, data);
+            RpGeometryForAllMaterials(bytes->geometry, ClearTranslucentMaterial_4d26d0, data);
+        RpGeometryForAllMaterials(bytes->geometry, SetEditableMaterial_4d2550, data);
     }
     return atomic;
 }
@@ -536,7 +541,7 @@ void* SetAtomicEditableMaterials_4d2700(void* atomic, void* data) {
 // 0x4d2750
 void SetupVehicleClumpMaterials_710(RwObject* clump) {
     tRestoreEntry* next = gMaterialRestores_bc5328;
-    RpClumpForAllAtomics((RpClump *)(clump), (RpAtomicCallBack)SetAtomicEditableMaterials_4d2700, &next);
+    RpClumpForAllAtomics((RpClump *)(clump), SetAtomicEditableMaterials_4d2700, &next);
     next->m_pAddress = 0;
 }
 
@@ -658,30 +663,31 @@ int Func_4d2af0(int a0, int* p1) {
     return a0;
 }
 
-void Func_8464b0(int* mat, int a);                   // 0x8464b0
-int Func_846de0_4d2(int* mat, int frame);            // 0x846de0
-void Func_846eb0_4d2(int* mat, float f);             // 0x846eb0
+void Func_8464b0(RpMaterial* mat, int a);                   // 0x8464b0
+int Func_846de0_4d2(RpMaterial* mat, RwFrame* frame);       // 0x846de0
+void Func_846eb0_4d2(RpMaterial* mat, float f);             // 0x846eb0
 float g_9177a4_4d2 = 0.25f; // 0x9177a4
 // material callback (data 0xffff: 0x8464b0(mat, 0)); env-mapped materials (0x846970 == 2) get the
 // mirror frame 0xbc5df4, the "white" texture when untextured, and the coefficient 0x9177a4
 // 0x4d2b20
-int* Func_4d2b20(int* mat, int data) {
-    if (data == 0xffff) {
+RpMaterial* Func_4d2b20(RpMaterial* mat, void* data) {
+    if ((uintptr_t)data == 0xffff) {
         Func_8464b0(mat, 0);
         return mat;
     }
-    if (RpMatFXMaterialGetEffects((const RpMaterial *)((intptr_t)mat)) == 2) {
-        Func_846de0_4d2(mat, (intptr_t)g_bc5df4);
-        if (!*mat)
-            RpMaterialSetTexture((RpMaterial *)mat, gVehicleEnvMap_bc5b2c);
+    if (RpMatFXMaterialGetEffects(mat) == 2) {
+        Func_846de0_4d2(mat, g_bc5df4);
+        if (!mat->texture)
+            RpMaterialSetTexture(mat, gVehicleEnvMap_bc5b2c);
         Func_846eb0_4d2(mat, g_9177a4_4d2);
     }
     return mat;
 }
 
 // 0x4d2b90
-int* Func_4d2b90(int* mat, unsigned brightness) {
-    if (RpMatFXMaterialGetEffects((const RpMaterial *)((intptr_t)mat)) == 2)
+RpMaterial* Func_4d2b90(RpMaterial* mat, void* data) {
+    uintptr_t brightness = (uintptr_t)data; // the brightness word, passed as the data pointer
+    if (RpMatFXMaterialGetEffects(mat) == 2)
         Func_846eb0_4d2(mat, (float)((float)brightness / 1000.0));
     return mat;
 }
@@ -760,8 +766,8 @@ int Func_4d2ca0(int id) {
 
 // appends the materials of the atomic's meshes (atomics with flag 0x2000 excluded)
 // 0x4d2e50
-void* CollectMaterialsCB_4d2e50(char* atomic, void* list) {
-    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+RpAtomic* CollectMaterialsCB_4d2e50(RpAtomic* atomic, void* list) {
+    RpGeometry* geo = atomic->geometry;
     RpMeshHeader* mesh = geo->mesh;
     if (GetAtomicFlags(atomic) & 0x2000)
         return atomic;
@@ -789,7 +795,7 @@ void CVehicleModelInfo::SetupMaterials_4d2ed0() {
     list.materials = (RpMaterial**)RwMalloc(0x14 * sizeof(RpMaterial*), 0); // list.space entries
     list.numMaterials = 0;
     TimerRead();
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)CollectMaterialsCB_4d2e50, &list);
+    RpClumpForAllAtomics((RpClump *)clump, CollectMaterialsCB_4d2e50, &list);
     CVehicleStructure* vs = this->m_pVehicleStruct;
     for (int i = 0; i < vs->numExtras; i++) {
         char* a = (char*)vs->extras[i];
@@ -848,7 +854,7 @@ template void ObjectPool<CVehicleStructure>::SetFreeAt(int i, bool v);
 template void ObjectPool<CVehicleStructure>::SetIdAt(int i, unsigned char id);
 
 extern void* gVehicleFrameIds_917730[12];                                              // 0x917730: frame id tables by vehicle type; keep extern: initial values are addresses of unnamed .data tables
-int Func_4d31a0(int a0, int a1);                                                     // 0x4d31a0
+RwFrame* Func_4d31a0(RwFrame* a0, void* a1);                                         // 0x4d31a0
 void* FindFrameByNameCB(void* frame, void* data);                                    // 0x4cf350
 void* FindFrameByIdCB(void* frame, void* data);                                      // 0x4cf3b0
 void* GetFirstObject(void* frame);                                                   // 0x761730
@@ -856,7 +862,7 @@ void* GetFirstChild(void* frame);                                               
 int GetFrameHierarchyId(void* frame);                                                // 0x767110
 void SetAtomicRenderCB_4d3(void* a, void (*cb)());                                   // 0x766fb0
 void VehicleAtomicRenderCB_766a70();                                                 // 0x766a70
-void* AtomicDefaultRenderCB(void* atomic);                                           // 0x77d9b0 (RenderWare)
+void AtomicDefaultRenderCB(RpAtomic* atomic);                                        // 0x77d9b0 (RenderWare)
 float gWheelMirrorOffset_9177a8 = 1.15f; // 0x9177a8
 // splits the clump by the frame table: extras taken out, upgrade and dummy positions recorded, doors
 // counted, damage atomics paired, wheels cloned onto the wheel frames (mirrored ones for some)
@@ -933,13 +939,13 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
             m_nNumDoors++;
         if (f & 2) {
             RpAtomic* pair[2] = {0, 0};
-            RwFrameForAllChildren((RwFrame *)fr, (RwFrameCallBack)Func_4d31a0, fr);
+            RwFrameForAllChildren((RwFrame *)fr, Func_4d31a0, fr);
             RwFrameUpdateObjects((RwFrame *)fr);
-            RwFrameForAllObjects((RwFrame *)fr, (RwObjectCallBack)Func_4d1ed0, pair);
+            RwFrameForAllObjects((RwFrame *)fr, Func_4d1ed0, pair);
             if (pair[0] && pair[1]) {
                 pair[1]->renderCallBack = pair[0]->renderCallBack;
                 if (!pair[1]->renderCallBack)
-                    pair[1]->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+                    pair[1]->renderCallBack = AtomicDefaultRenderCB;
                 vs->field_310 |= 1 << (t[i].m_dwHierarchyId & 0x1f);
             }
         }
@@ -981,7 +987,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                     SetAtomicRenderCB_4d3(b, VehicleAtomicRenderCB_766a70);
                 }
             } else {
-                RwFrameForAllChildren((RwFrame *)fr, (RwFrameCallBack)Func_4d31a0, fr);
+                RwFrameForAllChildren((RwFrame *)fr, Func_4d31a0, fr);
                 RwFrameUpdateObjects((RwFrame *)fr);
                 SetAtomicRenderCB_4d3(wheel, VehicleAtomicRenderCB_766a70);
             }
@@ -993,10 +999,10 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
 template CVehicleStructure* ObjectPool<CVehicleStructure>::New();
 
 // 0x4d31a0
-int Func_4d31a0(int a0, int a1) {
-    RwFrameForAllChildren((RwFrame *)(intptr_t)a0, (RwFrameCallBack)((intptr_t)Func_4d31a0), (void *)(intptr_t)a1);
-    RwFrameForAllObjects((RwFrame *)(intptr_t)a0, (RwObjectCallBack)((intptr_t)Func_4d1980), (void *)(intptr_t)a1);
-    RwFrameDestroy((RwFrame *)(intptr_t)a0);
+RwFrame* Func_4d31a0(RwFrame* a0, void* a1) {
+    RwFrameForAllChildren(a0, Func_4d31a0, a1);
+    RwFrameForAllObjects(a0, Func_4d1980, a1);
+    RwFrameDestroy(a0);
     return a0;
 }
 
@@ -1019,24 +1025,24 @@ void AddVehicleRemapTxd_4d36b0(const char* txdName, int slot) {
 }
 
 // 0x4d3750
-RpAtomic* Func_4d3750(RpAtomic* p0, int a1) {
-    RpGeometryForAllMaterials((RpGeometry *)((intptr_t)p0->geometry), (RpMaterialCallBack)((intptr_t)Func_4d2b20), (void *)(intptr_t)a1);
+RpAtomic* Func_4d3750(RpAtomic* p0, void* a1) {
+    RpGeometryForAllMaterials(p0->geometry, Func_4d2b20, a1);
     return p0;
 }
 
 // 0x4d3780
-RpAtomic* Func_4d3780(RpAtomic* p0, int a1) {
-    RpGeometryForAllMaterials((RpGeometry *)((intptr_t)p0->geometry), (RpMaterialCallBack)((intptr_t)Func_4d2b90), (void *)(intptr_t)a1);
+RpAtomic* Func_4d3780(RpAtomic* p0, void* a1) {
+    RpGeometryForAllMaterials(p0->geometry, Func_4d2b90, a1);
     return p0;
 }
 
 // 0x4d3b80
 void CVehicleModelInfo::SetEnvMapCoeff(float light) {
-    int clump = (intptr_t)this->m_pRwObject;
+    RpClump* clump = (RpClump*)m_pRwObject;
     if (clump) {
         float scaled = (float)(light * 1000.0);
         float rounded = (float)floor(scaled);
-        RpClumpForAllAtomics((RpClump *)(intptr_t)clump, (RpAtomicCallBack)((intptr_t)Func_4d3780), (void *)(intptr_t)((int)(__int64)rounded));
+        RpClumpForAllAtomics(clump, Func_4d3780, (void *)(intptr_t)((int)(__int64)rounded));
     }
 }
 
@@ -1103,7 +1109,7 @@ RwObject* CVehicleModelInfo::CreateInstance() {
             gChosenExtras[k] = (unsigned char)e;
         }
     }
-    RpClumpForAllAtomics(clump, (RpAtomicCallBack)((intptr_t)Func_4d3750), 0);
+    RpClumpForAllAtomics(clump, Func_4d3750, 0);
     return (RwObject*)clump;
 }
 

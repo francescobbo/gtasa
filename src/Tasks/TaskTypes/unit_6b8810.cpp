@@ -299,7 +299,7 @@ static inline float* PosOf_6b8810(CPlaceable* e) {
 // 0x6b9570
 // Nearest of the 5 entries in the pool at *(this + 0x10) + 0x7ac to `ped`, measured from ped's position.
 // `flag` == 0 also takes the current target (this+0xc) as the first candidate. Returns the chosen entry or 0.
-int CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
+intptr_t CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
     float bestDist = 0.0f;
     void* best = 0;
     CPed* cur = this->m_Criminal;
@@ -416,7 +416,7 @@ static float DistXY_6b8810(CPed* a, CPed* b) { // the asm builds pos(a) - pos(b)
     float d[3] = {pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]};
     return MagnitudeSqr(d, 0);
 }
-char Func_676ba0(int ped, int a, int b); // 0x676ba0
+char Func_676ba0(void* veh, int a, int b); // 0x676ba0 (defined in unit_6452b8.cpp with void* veh)
 // 0x76dcb0 is CWeapon::Func_76dcb0 (thiscall, bool) on the ped's current weapon slot
 static inline bool CurWeapon_76dcb0(CPed* ped) {
     CPed* p = (CPed*)(intptr_t)(intptr_t)ped;
@@ -524,8 +524,8 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
             if (a == 0) {
             L5ce:
                 if ((ped->m_nPedFlags & 0x100) != 0) {
-                    if (Func_676ba0((intptr_t)ped->m_pVehicle, 10, 0) == 0 &&
-                        Func_676ba0((intptr_t)ped->m_pVehicle, 8, 0) != 0)
+                    if (Func_676ba0(ped->m_pVehicle, 10, 0) == 0 &&
+                        Func_676ba0(ped->m_pVehicle, 8, 0) != 0)
                         state = 0x2d8;
                     goto apply;
                 }
@@ -544,9 +544,9 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
         if (a == 0) {
         L6a7:
             if ((ped->m_nPedFlags & 0x100) != 0) {
-                if (Func_676ba0((intptr_t)ped->m_pVehicle, 8, 0) != 0)
+                if (Func_676ba0(ped->m_pVehicle, 8, 0) != 0)
                     goto apply;
-                if (Func_676ba0((intptr_t)ped->m_pVehicle, 10, 0) != 0) {
+                if (Func_676ba0(ped->m_pVehicle, 10, 0) != 0) {
                     state = 0x2d2;
                     goto apply;
                 }
@@ -757,7 +757,6 @@ void __stdcall Func_6b8f40(CPed* cop) {
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 bool CTaskComplexPolicePursuit::Func_6b8f70(CPed* p_param_2) {
     CPed* param_2 = p_param_2;
-    int param_1 = (intptr_t)this;
     unsigned char bVar1;
     CWanted* pvVar2;
     void* pvVar3;
@@ -820,7 +819,7 @@ CTaskComplexKillCriminal::CTaskComplexKillCriminal(CPed* ped, int flag) : CTaskC
 }
 
 // 0x6b97e0
-CTaskComplexCopInCar::CTaskComplexCopInCar(CVehicle* a, CPed* b, int c, unsigned char d) : CTaskComplex() {
+CTaskComplexCopInCar::CTaskComplexCopInCar(CVehicle* a, CPed* b, intptr_t c, unsigned char d) : CTaskComplex() {
     field_c = a;
     m_Cop = (CPed*)(intptr_t)(intptr_t)b;
     m_Suspect = (CPed*)(intptr_t)c;
@@ -1001,8 +1000,8 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
             if (field_10->field_7c0 == 0) {
                 local_93f584 = 1000;
                 if (((((fVar2->m_nPedFlags & 0x100) != 0) ||
-                      (iVar6 = (intptr_t)fVar2->m_intelligence->Func_61d280(0x2bd), iVar6 != 0)) &&
-                     (iVar6 = (intptr_t)ped->m_pVehicle, iVar6 != 0)) &&
+                      (fVar2->m_intelligence->Func_61d280(0x2bd) != 0)) &&
+                     (ped->m_pVehicle != 0)) &&
                     this->field_1a == 0) {
                     if ((ped->m_nPedFlags & 0x100) == 0) {
                         local_93f584 = 700;
@@ -1022,7 +1021,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
                     ped->m_pVehicle->m_vehicleLowerFlagBytes[1] |= 0x80;
                 }
                 if ((this->m_Criminal->m_nPedFlags & 0x100) == 0 || this->m_Criminal->m_pVehicle == 0) {
-                    if ((ped->m_nPedFlags & 0x100) == 0 || (iVar6 = (intptr_t)ped->m_pVehicle, iVar6 == 0)) {
+                    if ((ped->m_nPedFlags & 0x100) == 0 || (ped->m_pVehicle == 0)) {
                         if (this->field_1a == 0 &&ped->m_pVehicle != 0) {
                             // ped's hate/chase distance tests (placeholder for the 0x6bc..-0x6bc6xx block)
                             local_93f584 = 1000;

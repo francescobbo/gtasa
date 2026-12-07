@@ -244,7 +244,7 @@ static void RenderLoadingFrame() {
     if (!RwCameraBeginUpdate(gRwCamera))
         return;
     Func_7615a0();
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
+    RwRenderStateSet(0xc, 1);
     Func_59c870();
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();
@@ -639,15 +639,15 @@ void CMenuMgr::Func_587690(char lr) {
 
 // 0x5876e0
 void CMenuMgr::Func_5876e0() {
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(8, 0);
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xe, 0);
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(10, 5);
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xb, 6);
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(2, 3);
-    (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(2, 3);
+    RwRenderStateSet(1, 0);
 }
 
 // Defaults for one group of settings (menu page ids 3, 4/0x1b, 0x24, from the callers).
@@ -3213,7 +3213,7 @@ bool CMenuMgr::Func_592560() {
                 this->field_1b04 = 0, this->field_1b05 = 0;
                 return false;
             }
-            int kind = 3;
+            intptr_t kind = 3;
             if (!joy)
                 kind = (intptr_t)this; // the original reads an uninitialised local here (it holds `this`)
             if (this->field_1adc)
@@ -4057,8 +4057,8 @@ static CVector* EntPos_5966(CPlaceable* e) {
 void Func_5966f0() {
     if (g_9e22a4 == 1 || g_9e22a4 == 2 || g_c3395c == 2 || (gFlashItem == 8 && !(gFrameCounter & 8)))
         return;
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(7, 1);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(7, 1);
     Func_5a3fb0();
     if (g_c3395c != 1) {
         if (VEH_5966 && VEH_5966->m_nVehicleSubType == 4 && VEH_5966->m_modelIndex != 0x21b) {
@@ -4103,7 +4103,7 @@ void Func_5966f0() {
                 bar = (float)(z / 200.0 * (gScreenH / 448.0 * 76.0));
             else
                 bar = (float)(z / 950.0 * (gScreenH / 448.0 * 76.0));
-            (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
+            RwRenderStateSet(1, 0);
             float fh = (float)gScreenH;
             float full = (float)(fh / 448.0 * 76.0);
             float b1 = bar <= full ? bar : full; // the original clamps twice
@@ -4978,9 +4978,9 @@ void Func_5998d0() {
 // HUD-layer draw (skipped while 0xc0fd3a is set)
 // 0x599b80
 void Func_599b80() {
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 1);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(2, 3);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 0);
+    RwRenderStateSet(9, 1);
+    RwRenderStateSet(2, 3);
+    RwRenderStateSet(0xc, 0);
     if (gUserPause || gReplayMode == 1 || g_d16229)
         return;
     if ((!FindPlayerVehicle(-1, false) || ((FindPlayerVehicle(-1, false))->m_nVehicleSubType != 4 &&
@@ -5004,7 +5004,7 @@ extern float gNearClip;                                                         
 // the weapon icon (top right): the weapon model's "ICON" texture, or the fist sprite (with the given alpha)
 // 0x599ee0
 void Func_599ee0(CPed* ped, int x, int y, float alpha) {
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
+    RwRenderStateSet(9, 2);
     int model = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model;
     if (model > 0) {
         CBaseModelInfo* mi = gModelInfos[model];
@@ -5014,13 +5014,13 @@ void Func_599ee0(CPed* ped, int x, int y, float alpha) {
         if (dict) {
             char** tex = (char**)FindTextureByKey(dict, AppendKey(mi->m_nKey, "ICON"));
             if (tex) {
-                (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
-                (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, (intptr_t)*tex);
+                RwRenderStateSet(6, 0);
+                RwRenderStateSet(1, (intptr_t)*tex);
                 float z = gNearClip;
                 float h = SH / 448.0 * 58.0 * 0.5;
                 float w = SW / 640.0 * 47.0 * 0.5;
                 DrawSprite_599(w + x, h + y, z + 1.0f, w, h, 0xff, 0xff, 0xff, 0xff, 1.0f / (z + 1.0f), 0xff, 0, 0);
-                (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(8, 0);
+                RwRenderStateSet(8, 0);
             }
         }
     } else {
@@ -5540,18 +5540,18 @@ bool SkipCanBeActivated();           // 0x444250
 void Func_59c440() {
     if (gReplayMode == 1 || g_d16229 || g_c3396b || g_bfc07c == gFrameCounter)
         return;
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 1);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 0);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xe, 0);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(10, 5);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xb, 6);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(2, 3);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(7, 1);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1d, 5);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, 0);
+    RwRenderStateSet(9, 1);
+    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(2, 3);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(7, 1);
+    RwRenderStateSet(0x1d, 5);
+    RwRenderStateSet(0x1e, 0);
     if (!gCameraWideScreenOn) {
         Func_59a7f0();
         if (g_c33959_59c && g_abbe20) {
@@ -5640,7 +5640,7 @@ void Func_59c870() {
     rc.right = (float)(gScreenW + 5);
     rc.bottom = (float)(gScreenH + 5);
     CRGBA c(0xff, 0xff, 0xff, 0xff);
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(2, 3);
+    RwRenderStateSet(2, 3);
     if (!gLoadingFading) {
         if (!gField_c36432)
             gLoadingSprites[gLoadingScreenIndex].Func_757ee0(rc, c);
@@ -5791,7 +5791,7 @@ void RenderLoadingScreen_59ce60(int unused) {
     if (!RwCameraBeginUpdate(gRwCamera))
         return;
     Func_7615a0();
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
+    RwRenderStateSet(0xc, 1);
     Func_59c870();
     if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
         Func_59cc50();

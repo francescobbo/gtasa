@@ -140,7 +140,7 @@ int CPed::Say(short a0, int a1, float a2, char a3, char a4, char a5) {
 
 // 0x60bd80
 // RwFrameForAllObjects callback: clears the object's flags (RwObject flags, +0x2) when a1 is 0
-RwObject* Func_60bd80(RwObject* p0, int a1) {
+RwObject* Func_60bd80(RwObject* p0, void* a1) {
     if (!a1) {
         p0->flags = 0;
     }
@@ -148,16 +148,16 @@ RwObject* Func_60bd80(RwObject* p0, int a1) {
 }
 
 // 0x60bda0
-int Func_60bda0(int a0, int a1) {
-    RwFrameForAllObjects((RwFrame *)(intptr_t)a0, (RwObjectCallBack)((intptr_t)Func_60bd80), (void *)(intptr_t)a1);
-    RwFrameForAllChildren((RwFrame *)(intptr_t)a0, (RwFrameCallBack)((intptr_t)Func_60bda0), 0);
+RwFrame* Func_60bda0(RwFrame* a0, void* a1) {
+    RwFrameForAllObjects(a0, Func_60bd80, a1);
+    RwFrameForAllChildren(a0, Func_60bda0, 0);
     return a0;
 }
 
 // 0x60bdd0
-int Func_60bdd0(int a0, int a1) {
-    RpAtomic* r0 = RpAtomicClone((RpAtomic *)(intptr_t)a0);
-    RpAtomicSetFrame(r0, (RwFrame *)(intptr_t)a1);
+RwObject* Func_60bdd0(RwObject* a0, void* a1) {
+    RpAtomic* r0 = RpAtomicClone((RpAtomic *)a0);
+    RpAtomicSetFrame(r0, (RwFrame *)a1);
     RpClumpAddAtomic((RpClump *)(intptr_t)g_c96740, r0);
     SetAtomicRenderCB(r0, 0);
     return a0;
@@ -165,12 +165,12 @@ int Func_60bdd0(int a0, int a1) {
 
 // copies a frame (and its atomics, 0x60bdd0) under parent, then its children likewise
 // 0x60be10
-void* Func_60be10(RwFrame* frame, void* parent) {
-    void* f = RwFrameCreate();
-    RwFrameAddChild((RwFrame *)parent, (RwFrame *)f);
-    RwFrameTransform((RwFrame *)f, &frame->modelling, (RwOpCombineType)0);
-    RwFrameForAllObjects(frame, (RwObjectCallBack)((intptr_t)Func_60bdd0), (void *)((intptr_t)f));
-    RwFrameForAllChildren(frame, (RwFrameCallBack)((intptr_t)Func_60be10), (void *)((intptr_t)f));
+RwFrame* Func_60be10(RwFrame* frame, void* parent) {
+    RwFrame* f = RwFrameCreate();
+    RwFrameAddChild((RwFrame *)parent, f);
+    RwFrameTransform(f, &frame->modelling, (RwOpCombineType)0);
+    RwFrameForAllObjects(frame, Func_60bdd0, f);
+    RwFrameForAllChildren(frame, Func_60be10, f);
     return f;
 }
 

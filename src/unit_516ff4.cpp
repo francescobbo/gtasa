@@ -1662,7 +1662,7 @@ void CCamera::DrawBorders_521770() {
     GetScreenRect_517220(&r);
     if (m_nBlurAlpha == 0 || m_nBlurAlpha == 2)
         m_nMotionBlurAddAlpha = 0x50;
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, 0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)0);
     CRect b;
     b.left = -5.0f;
     b.top = r.bottom;
@@ -14683,7 +14683,7 @@ LAB_005287ba:
                             if ((ABS(entAt.z - entAt.z) < gDraft__DAT_0093f494) &&
                                 (cVar4 = (int)(IsLineOfSightClear((CVector*)(&local_54), &entAt, 1, 0, 0, 0, 0, 1, 1)), cVar4 != '\0')) {
                                 local_5c = local_14;
-                                *(int*)&local_10 = (intptr_t)local_e8[sVar8]; // pointer bits, not a float value
+                                *(CEntity**)&local_10 = local_e8[sVar8]; // pointer bits, not a float value
                                 savedSrc.x = local_54;
                                 savedSrc.y = local_50;
                                 savedSrc.z = local_4c;
@@ -17624,7 +17624,7 @@ LAB_0052e64a:
     CWeaponInfo* piVar7;
     char cVar8;
     short sVar9;
-    int iVar10;
+    intptr_t iVar10; // holds a pointer (address compares) and small ints
     int iVar11;
     CVector* pPosVec; // the position the draft kept as a byte address in an int (0x52ed00)
     float* pfVar12;
@@ -18726,7 +18726,6 @@ LAB_0053412f:
 
 // 0x534690
 void CCamera::Func_534690() {
-    int param_1 = (intptr_t)this;
     char cVar1;
     int iVar3 = 0;
     int& f634 = gDraft_DAT_0093f634;
@@ -18779,7 +18778,6 @@ LAB_00534710:
 
 // 0x534810
 void CCamera::Func_534810() {
-    int param_1 = (intptr_t)this;
     int iVar3 = 0;
     int& f638 = gDraft_DAT_0093f638;
     signed char& ea11 = gB_93ea11;
@@ -19279,7 +19277,7 @@ void CControllerConfig::Func_540360(int param_1, unsigned int param_2) {
     bool bVar2;
     unsigned int uVar3;
     CPad* iVar4;
-    int iVar5;
+    CVehicle* iVar5;
     CControllerState* uVar6;
 
     uVar3 = param_2;
@@ -19298,7 +19296,7 @@ void CControllerConfig::Func_540360(int param_1, unsigned int param_2) {
         iVar4 = CPad::GetPad(0);
         *((unsigned char*)&param_2 + 3) = 0;
         bVar2 = false;
-        iVar5 = (intptr_t)(((void*)FindPlayerVehicle(0xffffffff, 0)));
+        iVar5 = FindPlayerVehicle(0xffffffff, 0);
         CPlayerPed* pPlayer;
         if (((iVar5 != 0) && ((pPlayer = FindPlayerPed(0xffffffff)) != 0)) &&
             (pPlayer->m_pedState == 0x32)) {

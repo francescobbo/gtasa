@@ -196,9 +196,9 @@ bool CTaskSimpleClimb::MakeAbortable(CPed* ped, int b, CEvent* ev) {
 }
 
 // 0x6a5a90
-CTaskSimpleClimb* Func_6a5a90(int a0, CTaskSimpleClimb* p1) {
+void Func_6a5a90(CAnimBlendAssociation*, void* data) {
+    CTaskSimpleClimb* p1 = (CTaskSimpleClimb*)data;
     p1->m_Anim = 0;
-    return p1;
 }
 
 extern float g_948e04;                                                  // 0x948e04
@@ -1312,7 +1312,7 @@ void CTaskSimpleClimb::StartAnim(CPed* ped) {
     // trailer: the anim the task is now playing
     if (this->m_Anim != 0) {
         CAnimBlendAssociation* a = this->m_Anim;
-        a->SetDeleteCallback((AnimCallback)Func_6a5a90, this);
+        a->SetDeleteCallback(Func_6a5a90, this);
         if (p->m_playerData != 0 && (a->flags & 1) != 0) {
             short id = a->animId;
             if (id == 0x82 || id == 0x83 || id == 0x85)

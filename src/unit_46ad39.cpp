@@ -154,7 +154,7 @@ extern int gMissionLocals[0x400];                                               
 extern CRunningScript* gActiveScripts;                                                        // 0xb02d98
 extern CRunningScript* gIdleScripts;                                                          // 0xac02cc
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-CRunningScript* StartNewScript_469cb0(int ip);                                                // 0x469cb0
+CRunningScript* StartNewScript_469cb0(intptr_t ip);                                           // 0x469cb0 (script space address; int on x86)
 char gMissionActive; // 0xabbe2a
 static const unsigned kCases_46af70[100] = {
     // original case labels (jump table 0x46bb58)
@@ -497,7 +497,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             return 1;
         case 0x4f: { // start new script
             CollectParameters(1);
-            CRunningScript* s = StartNewScript_469cb0((int)(intptr_t)(gScriptSpace + gScriptParams[0].iParam));
+            CRunningScript* s = StartNewScript_469cb0((intptr_t)(gScriptSpace + gScriptParams[0].iParam));
             ReadParametersForNewScript(s);
             return 0;
         }
@@ -566,7 +566,7 @@ CVehicle* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);             
 void RemoveThisPed(CPed* ped_);                                                // 0x48b780
 void WorldRemove(class CEntity* e);                                                     // 0x57c480
 void RemoveReferencesToDeletedObject(CEntity* e);                              // 0x57e7e0
-void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
+void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 // an entity's position: its matrix's, else the placement's
 static float* EntityPos_46e2(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.GetPos()->x; }
 void WorldAdd(class CEntity* e);                                         // 0x57c410
@@ -1834,7 +1834,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         }
         case 0xd7: // launch mission (a new script at the offset)
             CollectParameters(1);
-            StartNewScript_469cb0((int)(intptr_t)(gScriptSpace + gScriptParams[0].iParam));
+            StartNewScript_469cb0((intptr_t)(gScriptSpace + gScriptParams[0].iParam));
             return 0;
         case 0xd8: // mission has finished: the mission cleanup runs
             if (missionCleanup)

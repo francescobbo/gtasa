@@ -148,8 +148,6 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
             index = 1;
         else if (door == 0x12)
             index = 2;
-        else
-            index = (intptr_t)&out; // sic: uninitialised in the original (its register holds the result pointer)
         CVector e = gVehicleAnimGroups[handling->m_nAnimGroup].GetEntryPoint_71e460(index);
         off = e;
         CVector* seats = mi->m_pVehicleStruct->m_avDummyPos;

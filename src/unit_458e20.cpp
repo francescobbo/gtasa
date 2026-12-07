@@ -1743,7 +1743,7 @@ bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
 void ModifyStringLabelForControlSetting(char* param_1) {
     char cVar1;
     char* pcVar2;
-    int iVar3;
+    ptrdiff_t iVar3;
     CPad* pvVar4;
 
     pcVar2 = param_1;
@@ -1752,7 +1752,7 @@ void ModifyStringLabelForControlSetting(char* param_1) {
         cVar1 = *pcVar2;
         pcVar2 = pcVar2 + 1;
     } while (cVar1 != '\0');
-    iVar3 = (intptr_t)pcVar2 - (intptr_t)pcVar5;
+    iVar3 = pcVar2 - pcVar5;
     if ((2 < iVar3) && (param_1[iVar3 + -2] == '_')) {
         pvVar4 = CPad::GetPad(0);
         switch (pvVar4->Mode) {
@@ -1953,7 +1953,7 @@ extern char gCamMatrix2[192];                 // 0xbfcedc
 void IncrementStat_572cd0(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
 float Func_56f540(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
 void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
-void StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
+void StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
 void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
 char IsLineOfSightClear(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool seeThrough, bool ignoreCamera);                                                                                                 // 0x583820

@@ -563,11 +563,11 @@ void CAnimBlendSequence::SetNumFrames(int n, bool trans, bool compressed, void* 
     if (trans) {
         flags |= 3;
         if (!data)
-            data = RwMalloc(compressed ? n * sizeof(KeyFrameTransCompressed) : n * sizeof(KeyFrameTrans), (intptr_t)data);
+            data = RwMalloc(compressed ? n * sizeof(KeyFrameTransCompressed) : n * sizeof(KeyFrameTrans), 0);
     } else {
         flags |= 1;
         if (!data)
-            data = RwMalloc(compressed ? n * sizeof(KeyFrameCompressed) : n * sizeof(KeyFrame), (intptr_t)data);
+            data = RwMalloc(compressed ? n * sizeof(KeyFrameCompressed) : n * sizeof(KeyFrame), 0);
     }
     frames = (char*)data;
     numFrames = (short)n;
@@ -1046,9 +1046,9 @@ static void StoreSkinnedFrames_4e0510(RwObject* clump, CAnimBlendFrameData** out
 // 0x4e0560 is the flags-clearing callback (above, harvest)
 void ClearFrameFlagsCB(CAnimBlendFrameData* f, void*);                       // 0x4e0560
 // 0x4e0570
-void* CountFramesCB_4e0570(void* frame, void* count) {
+RwFrame* CountFramesCB_4e0570(RwFrame* frame, void* count) {
     (*(int*)count)++;
-    RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)CountFramesCB_4e0570, count);
+    RwFrameForAllChildren(frame, CountFramesCB_4e0570, count);
     return frame;
 }
 // 0x4e0590
@@ -1059,11 +1059,11 @@ void InitFrameCB_4e0590(CAnimBlendFrameData* f, void*) {
     f->nodeId = -1;
 }
 // 0x4e05c0
-void* FillFramesCB_4e05c0(void* frame, void* cursor) {
+RwFrame* FillFramesCB_4e05c0(RwFrame* frame, void* cursor) {
     CAnimBlendFrameData*& c = *(CAnimBlendFrameData**)cursor;
     c->frame = frame;
     c++;
-    RwFrameForAllChildren((RwFrame *)frame, (RwFrameCallBack)FillFramesCB_4e05c0, cursor);
+    RwFrameForAllChildren(frame, FillFramesCB_4e05c0, cursor);
     return frame;
 }
 void* GetFirstAtomic(void* clump);                // 0x761690
@@ -1150,10 +1150,10 @@ void InitClumpAnim_4e05f0(RwObject* clump) {
     CreateClumpAnimData_4e0100(clump);
     CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     RwFrame* root = ((RpClump*)clump)->object.parent;
-    RwFrameForAllChildren(root, (RwFrameCallBack)CountFramesCB_4e0570, &n);
+    RwFrameForAllChildren(root, CountFramesCB_4e0570, &n);
     d->SetNumFrames(n);
     c = d->frames;
-    RwFrameForAllChildren(root, (RwFrameCallBack)FillFramesCB_4e05c0, &c);
+    RwFrameForAllChildren(root, FillFramesCB_4e05c0, &c);
     d->ForAllFrames(InitFrameCB_4e0590, 0);
     d->frames->flags |= 8;
 }
@@ -2277,7 +2277,8 @@ static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode** nodes, CAnimBlendF
 
 // 0x4dce50 for compressed sequences: root frames (flag 8 while 0xbc6118 +0xc is set) go to 0x4dc310
 // 0x4dd0a0
-void FrameUpdateCompressedCB_4dd0a0(CAnimBlendFrameData* frame, CAnimBlendNode** nodes) {
+void FrameUpdateCompressedCB_4dd0a0(CAnimBlendFrameData* frame, void* list) {
+    CAnimBlendNode** nodes = (CAnimBlendNode**)list;
     if ((frame->flags & 8) && gCurrentClumpData->pedPosition) {
         FrameUpdateRootCompressed_4dc310(nodes, frame);
         return;
@@ -2325,7 +2326,8 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // is set) go to 0x4dbd20 / 0x4dc060 (flag 0x10); others get the blended rotation and the
 // translation blended with the frame's own position by the moving associations' total blend
 // 0x4dce50
-void FrameUpdateCB_4dce50(CAnimBlendFrameData* frame, CAnimBlendNode** nodes) {
+void FrameUpdateCB_4dce50(CAnimBlendFrameData* frame, void* list) {
+    CAnimBlendNode** nodes = (CAnimBlendNode**)list;
     if ((frame->flags & 8) && gCurrentClumpData->pedPosition) {
         if (frame->flags & 0x10)
             FrameUpdateRoot3_4dc060(nodes, frame);
@@ -2372,7 +2374,8 @@ void FrameUpdateCB_4dce50(CAnimBlendFrameData* frame, CAnimBlendNode** nodes) {
 
 // the root-motion-only callback: 0x4dbd20 for frames with flag 8 while 0xbc6118 +0xc is set
 // 0x4dd070
-void FrameUpdateRootCB_4dd070(CAnimBlendFrameData* frame, CAnimBlendNode** nodes) {
+void FrameUpdateRootCB_4dd070(CAnimBlendFrameData* frame, void* list) {
+    CAnimBlendNode** nodes = (CAnimBlendNode**)list;
     if ((frame->flags & 8) && gCurrentClumpData->pedPosition)
         FrameUpdateRoot_4dbd20(nodes, frame);
 }
@@ -2514,19 +2517,19 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     bool resetKeys = (f0->flags >> 5) & 1;
     if (f0->flags & 0x40) {
         if (IsSkinned_4dd(clump))
-            data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateCompressedCB_4dd0a0, list);
+            data->ForAllFrames(FrameUpdateCompressedCB_4dd0a0, list);
         else
             data->ForAllFrames(FrameUpdateCompressedCB_4dd470, list);
     } else if (onScreen) {
         if (resetKeys)
             ResetKeyFrames_4dbbe0(list, f0, data->numFrames);
         if (IsSkinned_4dd(clump))
-            data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateCB_4dce50, list);
+            data->ForAllFrames(FrameUpdateCB_4dce50, list);
         else
             data->ForAllFrames(FrameUpdateCB_4dd2a0, list);
         data->frames->flags &= 0xdf;
     } else {
-        data->ForAllFrames((void (*)(CAnimBlendFrameData*, void*))FrameUpdateRootCB_4dd070, list);
+        data->ForAllFrames(FrameUpdateRootCB_4dd070, list);
         data->frames->flags |= 0x20;
     }
     for (link = (void**)data->link[0]; link; link = (void**)*link) {

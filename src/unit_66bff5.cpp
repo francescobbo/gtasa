@@ -10,7 +10,6 @@ float* Func_674f20(float*, CVehicle*, int); // 0x674f20
 
 // 0x66c000
 void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ComputeTarget(CVector* p_param_2) {
-    int param_1 = (intptr_t)this;
     CVehicle* iVar1;
     float fVar3;
     float fVar4;

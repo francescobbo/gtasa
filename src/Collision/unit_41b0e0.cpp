@@ -1978,7 +1978,6 @@ void CVehicle::Func_41cc80(float v) { m_steerAngle = v; }
 
 // 0x41cc90
 void CVehicle::Func_41cc90(char param_2) {
-    int param_1 = (intptr_t)this;
     if ((this->m_vehicleLowerFlagBytes[1] & 2) == 0) {
         this->m_vehicleFlagBytes[0] =
             this->m_vehicleFlagBytes[0] ^ (param_2 << 4 ^ this->m_vehicleFlagBytes[0]) & 0x10;
@@ -2076,7 +2075,6 @@ void CBulkView_41b0e0::Func_421fe0(unsigned int param_2, unsigned int param_3) {
 
 // 0x422030
 void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
-    int param_1 = (intptr_t)this;
     this->field_e = param_2;
     return;
 }

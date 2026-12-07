@@ -760,9 +760,9 @@ void FreePaletteId(unsigned short id) {
     if (gFreeIdCount >= gFreeIdCapacity) {
         gFreeIdCapacity += 0x200;
         if (!gFreeIds)
-            gFreeIds = (unsigned short*)(*(void* (**)(int, unsigned)) & gRwEngineInstance->memoryFuncs.rwmalloc)(gFreeIdCapacity * 2, 0x1030411);
+            gFreeIds = (unsigned short*)(gRwEngineInstance->memoryFuncs.rwmalloc)(gFreeIdCapacity * 2, 0x1030411);
         else
-            gFreeIds = (unsigned short*)(*(void* (**)(void*, int, unsigned)) & gRwEngineInstance->memoryFuncs.rwrealloc)(gFreeIds, gFreeIdCapacity * 2, 0x1030411);
+            gFreeIds = (unsigned short*)(gRwEngineInstance->memoryFuncs.rwrealloc)(gFreeIds, gFreeIdCapacity * 2, 0x1030411);
     }
     gFreeIds[gFreeIdCount++] = id;
 }

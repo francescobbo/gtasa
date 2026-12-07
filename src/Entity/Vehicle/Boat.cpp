@@ -566,7 +566,7 @@ LAB_6f1c65:
 }
 
 // 0x6f1e60
-bool Func_6f1e60(float param_1, float param_2, float param_3, int* param_4) {
+bool Func_6f1e60(float param_1, float param_2, float param_3, CVehicle** param_4) {
     unsigned char local_5 = 0;
     if (gNearBoats[0] == 0) {
         return false;
@@ -583,7 +583,7 @@ bool Func_6f1e60(float param_1, float param_2, float param_3, int* param_4) {
                           (gWakeLifetime - ((CBoat*)iVar1)->m_WakePtCounters[local_c]) * g_94a62c + param_3;
             if (fabsf(b->m_WakeCoords[local_c][0] - param_1) < fVar2 &&
                 fabsf(b->m_WakeCoords[local_c][1] - param_2) < fVar2) {
-                param_4[local_5] = (intptr_t)iVar1;
+                param_4[local_5] = iVar1;
                 local_5 = 1;
                 break;
             }
@@ -746,7 +746,6 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, CBoa
 // CVehicle::GetHeightAboveRoad (vtable slot 53, inherited by CBoat): a number from the model's col model.
 // 0x6f21c0
 float CVehicle::GetHeightAboveRoad() {
-    int param_1 = (intptr_t)this;
     return (float)(gModelInfos[this->m_modelIndex]->m_pColModel->m_vecMin.z * -1.0);
 }
 
@@ -878,7 +877,6 @@ CBoat::~CBoat() {
 
 // 0x6f1d60
 void CBoat::DisplayHandlingData() {
-    int param_1 = (intptr_t)this;
     char local_44[64];
 
     sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(m_pHandling->m_transmissionData.m_EngineAcceleration * m_pHandling->m_fMass));
@@ -944,7 +942,7 @@ extern int g_c0fd74;
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 void d6c_766980(RwObject* clump, int flags);                                                                                // 0x766980 (cdecl)
 void AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void SetAtomicRenderCB(int a, int b);                                                                                // 0x766fb0
+void SetAtomicRenderCB(RpAtomic* atomic, void* cb);                                                                     // 0x766fb0
 void Func_6f0fa0(RwObject* param_1, RwObject** param_2);                                                                   // 0x6f0fa0 (callback)
 void* Func_5b90b0(unsigned size);                                                                              // 0x5b90b0 (object pool new)
 
@@ -994,7 +992,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     RwObject* r = (RwObject*)RpAtomicClone((RpAtomic *)out) /* the original reuses the dead argument slot for 'out' */;
     dst->modelling = *fr; // rep movsd of the 64-byte matrix
     RpAtomicSetFrame((RpAtomic *)(((intptr_t)r)), dst);
-    SetAtomicRenderCB(((intptr_t)r), 0);
+    SetAtomicRenderCB((RpAtomic*)r, 0);
     ((CEntity*)obj)->AttachToRwObject(r, true);
 
     obj->m_mass = 10.0f;

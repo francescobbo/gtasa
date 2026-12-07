@@ -40,9 +40,11 @@ void TestClumpVisibility(int);                      // 0x767140
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
 // clump helpers (flags, model ids, frame hierarchy ids).
-int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x825a70
-int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590
-int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0
+// plugin copy callback: (dst, src, offset) as the copy functions below take them
+typedef void* (*PluginCopyCB)(void* dst, void* src, int);
+int Func_825a70(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCopyCB copy); // 0x825a70
+int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCopyCB copy); // 0x780590
+int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCopyCB copy); // 0x7805c0
 int gPlugin_94d87c = -1; // 0x94d87c
 int gPlugin_94d880 = -1; // 0x94d880
 int gPlugin_94d884 = -1; // 0x94d884
@@ -179,13 +181,13 @@ void ClearAtomicFlags(RpAtomic* atomic, unsigned flags) {
 }
 
 // 0x7669c0
-void* ClearAtomicFlagCB_7669c0(RpAtomic* atomic, void* flag) {
+RpAtomic* ClearAtomicFlagCB_7669c0(RpAtomic* atomic, void* flag) {
     RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags &= ~(unsigned short)(intptr_t)flag;
     return atomic;
 }
 // 0x7669e0
 void ClearClumpAtomicFlag(void* clump, int flag) {
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)ClearAtomicFlagCB_7669c0, (void*)(intptr_t)flag);
+    RpClumpForAllAtomics((RpClump *)clump, ClearAtomicFlagCB_7669c0, (void*)(intptr_t)flag);
 }
 // 0x766a00
 unsigned GetAtomicFlags(RpAtomic* atomic) { return RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags; }
@@ -262,7 +264,7 @@ void Func_766ce0(CBaseModelInfo* e, RpAtomic* atomic, int alpha) {
 }
 
 // 0x766d30
-void* RenderClumpAtomicWithAlpha_766d30(RpAtomic* atomic, void* data) {
+RpAtomic* RenderClumpAtomicWithAlpha_766d30(RpAtomic* atomic, void* data) {
     if (((RwObject*)atomic)->flags & 4)
         RenderAtomicWithAlpha_766b30(atomic, *static_cast<int*>(data));
     return atomic;
@@ -273,7 +275,7 @@ void RenderClumpWithAlpha_766d60(CBaseModelInfo* model, RwObject* clump, int alp
     typedef void (*RS)(int, int);
     if (model->m_nFlags & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)RenderClumpAtomicWithAlpha_766d30, &alpha);
+    RpClumpForAllAtomics((RpClump *)clump, RenderClumpAtomicWithAlpha_766d30, &alpha);
     if (model->m_nFlags & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
 }
@@ -308,9 +310,9 @@ float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump,
 
 // atomic render callback (+0x48), RW's default for 0
 // 0x766f60
-int Func_766f60(int a0, int a1) {
-    RpMaterialSetTexture((RpMaterial *)(intptr_t)a0, (RwTexture *)(intptr_t)a1);
-    return a0;
+RpMaterial* Func_766f60(RpMaterial* material, void* texture) {
+    RpMaterialSetTexture(material, (RwTexture *)texture);
+    return material;
 }
 
 void* gPlugin_c10254; // 0xc10254 callback data for the geometry material walk
@@ -318,7 +320,7 @@ void* gPlugin_c10254; // 0xc10254 callback data for the geometry material walk
 // 0x766f80
 RpAtomic* Func_766f80(RpAtomic* atomic) {
     if (gPlugin_c10254)
-        RpGeometryForAllMaterials(atomic->geometry,(RpMaterialCallBack)((void*)Func_766f60), gPlugin_c10254);
+        RpGeometryForAllMaterials(atomic->geometry, Func_766f60, gPlugin_c10254);
     AtomicDefaultRenderCB(atomic);
     return atomic;
 }
@@ -418,9 +420,9 @@ void* Func_767570(void* obj, int, int) {
 // 0x7675a0
 int Func_7675a0() {
     // the copy callbacks take the source object (void*); the registry's PluginCB types that argument as int
-    gPlugin_94d87c = Func_780590(4, 0x253f200, Func_7667c0, Func_766820, (PluginCB)Func_7667f0);
-    gPlugin_94d880 = Func_825a70(4, 0x253f202, Func_766830, Func_766870, (PluginCB)Func_766850);
-    gPlugin_94d884 = Func_7805c0(8, 0x253f201, Func_767570, Func_7668a0, (PluginCB)Func_766880);
+    gPlugin_94d87c = Func_780590(4, 0x253f200, Func_7667c0, Func_766820, Func_7667f0);
+    gPlugin_94d880 = Func_825a70(4, 0x253f202, Func_766830, Func_766870, Func_766850);
+    gPlugin_94d884 = Func_7805c0(8, 0x253f201, Func_767570, Func_7668a0, Func_766880);
     return gPlugin_94d87c != -1 && gPlugin_94d884 != -1;
 }
 
@@ -859,14 +861,14 @@ float g_d14060 = g_94d894 * 10.0; // 0xd14060
 
 // Draft (first pass, unit 0x7667c0 bring-up): ORs flags into the 16-bit word at the atomic's plugin slot +2.
 // 0x766960
-void* Func_766960(RpAtomic* atomic, void* flags) {
+RpAtomic* Func_766960(RpAtomic* atomic, void* flags) {
     RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags |= (unsigned short)(intptr_t)flags;
     return atomic;
 }
 
 // Draft: applies Func_766960 to every atomic of the clump.
 // 0x766980
-void d6c_766980(RwObject* clump, int flags) { RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_766960, (void*)(intptr_t)flags); }
+void d6c_766980(RwObject* clump, int flags) { RpClumpForAllAtomics((RpClump *)clump, Func_766960, (void*)(intptr_t)flags); }
 
 // Draft: field_7 setter (the owner is not identified yet).
 // 0x766a60

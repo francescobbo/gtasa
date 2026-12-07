@@ -597,7 +597,7 @@ void Func_74f780() {
     gMirrorFlags = 0;
 }
 
-void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
+void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
                  float bx, float by, float bz); // 0x74e200
 // the player's melee weapon trail (weapon types 5, 2 and 8): two points of the weapon object's frame
 // 0x74f7e0
@@ -677,7 +677,7 @@ CIm3DVertex gFrameQuad_ce9410[4]; // 0xce9410
 short gFrameQuadIdx_ce94a0[12]; // 0xce94a0 (12 indices; 0x752ff0 stores them as 6 dwords)
 // this frame's two vectors and colour for record id (found, else a free one, cleared history)
 // 0x74e200
-void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
+void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az,
                  float bx, float by, float bz) {
     for (int i = 0; i < 4; i++) {
         CRegisteredMotionBlurStreak* f = &gMotionBlurStreaks[i];
@@ -1239,7 +1239,7 @@ void InitMarkers3d_751540() {
 
 // five bobbing user diamond markers (tUser3dMarker, include/C3dMarker.h)
 unsigned char gMarkerColour_ce9408[4]; // 0xce9408 (used by 0x74d490)
-void* SetAtomicColour_74d490(void* atomic, void* data);       // 0x74d490
+RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data); // 0x74d490
 // a diamond marker at (x, y, z) in hud colour `colour` in the first free slot; its index or -1
 // 0x74d390
 int AddDiamond(float x, float y, float z, int colour) {
@@ -1268,8 +1268,8 @@ void RemoveDiamond(int i) {
 
 // the atomic's first material gets the colour at 0xce9408; returns 0 (so only the first atomic)
 // 0x74d490
-void* SetAtomicColour_74d490(void* atomic, void* data) {
-    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+RpAtomic* SetAtomicColour_74d490(RpAtomic* atomic, void* data) {
+    RpGeometry* geo = atomic->geometry;
     geo->matList.materials[0]->color = *(RwRGBA*)gMarkerColour_ce9408;
     return 0;
 }
@@ -1300,7 +1300,7 @@ void RenderDiamonds_74f600() {
         gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
         gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
         gMarkerColour_ce9408[3] = 0xff;
-        RpClumpForAllAtomics(clump, (RpAtomicCallBack)SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
     }
     if (states) {
@@ -1342,17 +1342,17 @@ bool C3dMarker::IsZCoordinateUpToDate() {
     return groundX == (short)(int)mat.pos.x && groundY == (short)(int)mat.pos.y;
 }
 
-CBaseModelInfo* GetAtomicModelInfo(char* atomic); // 0x7668f0 the atomic's model info
+CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic); // 0x7668f0 the atomic's model info
 // RpClumpForAllAtomics callback: drops the model info reference of the atomic
 // 0x74ead0
-char* Func_74ead0(char* atomic, void* data) {
+RpAtomic* Func_74ead0(RpAtomic* atomic, void* data) {
     (GetAtomicModelInfo(atomic))->RemoveRef();
     return atomic;
 }
 
 // 0x74eaf0
 void Func_74eaf0(void* clump) {
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_74ead0, 0);
+    RpClumpForAllAtomics((RpClump *)clump, Func_74ead0, 0);
 }
 
 // every marker's object released; the 7 marker clumps (shared ones once) released
@@ -1374,7 +1374,7 @@ void ShutdownMarkers3d_74eb10() {
     }
     for (int i = 0; i < 7; i++) {
         if (gMarkerClumps[i]) {
-            RpClumpForAllAtomics((RpClump *)(gMarkerClumps[i]), (RpAtomicCallBack)Func_74ead0, 0);
+            RpClumpForAllAtomics((RpClump *)(gMarkerClumps[i]), Func_74ead0, 0);
             RpClumpDestroy((RpClump *)(gMarkerClumps[i]));
             for (int k = 0; k < 7; k++)
                 if (i != k && gMarkerClumps[k] == gMarkerClumps[i])
@@ -1387,7 +1387,7 @@ void ShutdownMarkers3d_74eb10() {
 void SetAtomicRenderCB(void* a, void* cb);       // 0x766fb0
 // RpClumpForAllAtomics callback: the atomic into *data; returns it (so all of them, the last one wins)
 // 0x74e650
-void* GetAtomic_74e650(void* atomic, void* data) {
+RpAtomic* GetAtomic_74e650(RpAtomic* atomic, void* data) {
     *(void**)data = atomic;
     return atomic;
 }
@@ -1399,11 +1399,11 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     mat.SetUnity();
     void* src = 0;
     if (type == 2)
-        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[1]), (RpAtomicCallBack)GetAtomic_74e650, &src);
+        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[1]), GetAtomic_74e650, &src);
     else if (type == 3)
-        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[0]), (RpAtomicCallBack)GetAtomic_74e650, &src);
+        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[0]), GetAtomic_74e650, &src);
     else
-        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[type]), (RpAtomicCallBack)GetAtomic_74e650, &src);
+        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[type]), GetAtomic_74e650, &src);
     RpAtomic* at = RpAtomicClone((RpAtomic *)src);
     RpAtomicSetFrame(at, RwFrameCreate());
     SetAtomicRenderCB(at, 0);
@@ -1807,7 +1807,7 @@ void DirectionArrowsDraw_74d5a0() {
         m.UpdateRW();
         RwFrameUpdateObjects(frame);
         *(unsigned*)gMarkerColour_ce9408 = 0xff000000;
-        RpClumpForAllAtomics(clump, (RpAtomicCallBack)SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
         for (int k = 0; k < 3; k++) {
             rows[k]->x *= 0.8f;
@@ -1820,7 +1820,7 @@ void DirectionArrowsDraw_74d5a0() {
         gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
         gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
         gMarkerColour_ce9408[3] = (unsigned char)d->m_nAlpha;
-        RpClumpForAllAtomics(clump, (RpAtomicCallBack)SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
         d->m_bIsUsed = 0;
         rot.~CMatrix();

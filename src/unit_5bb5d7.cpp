@@ -556,9 +556,9 @@ void* Func_5bcb00(void* clump) {
 }
 
 // 0x5bcbf0
-int Func_5bcbf0(int a0) {
-    RwTexDictionaryRemoveTexture((RwTexture *)(intptr_t)a0);
-    RwTextureDestroy((RwTexture *)(intptr_t)a0);
+RwTexture* Func_5bcbf0(RwTexture* a0, void* data) {
+    RwTexDictionaryRemoveTexture(a0);
+    RwTextureDestroy(a0);
     return a0;
 }
 
@@ -1049,7 +1049,7 @@ void Func_7fbd70_5bf(void* geometry, void* skin);                               
 void* Func_7f96d0_5bf(RpHAnimHierarchy* hier, int flags, int a2);                                                                        // 0x7f96d0 hierarchy copy
 void Func_7f9930_5bf(void* frame, void* hier);                                                                              // 0x7f9930
 void Func_7fc040_5bf(void* atomic, int type);                                                                               // 0x7fc040
-int Func_5bcbf0(int a0);                                                                                                    // 0x5bcbf0
+RwTexture* Func_5bcbf0(RwTexture* a0, void* data);                                                                          // 0x5bcbf0
 char* gClothesNames_943648[12] = {"player_torso", "player_legs", "player_face", "player_feet", "torso", "torso_fat", "torso_ripped", "legs", "legs_fat", "legs_ripped", "face", "face_fat"}; // 0x943648 player_torso, player_legs, player_face, player_feet, then torso / legs / face texture names (normal, fat, ripped)
 static void* Txd_5be(int slot) {
     CTxdDef* t = gTxdPool->GetAt(slot);
@@ -1468,7 +1468,7 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4)
     float fat, muscle, normal;
     Func_5bca10(&local, &fat, &muscle, &normal);
     if ((gRebuildTextures_9436a2 || gRebuildFatMuscle_9436a0) && !(char)a4) {
-        RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, (RwTextureCallBack)Func_5bcbf0, 0);
+        RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, Func_5bcbf0, 0);
         Func_5bebe0(txd, (unsigned*)&local.field_0[10], normal, fat, muscle);
     }
     RpMaterial* mats[10];
@@ -1524,7 +1524,6 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4)
 
 // 0x5bb710
 bool CClothes::Func_5bb710() {
-    int param_1 = (intptr_t)this;
     if (((((this->field_0[14] == 0) && (this->field_0[15] == 0)) &&
           (this->field_0[16] == 0)) &&
          ((this->field_0[17] == 0 && (this->field_0[18] == 0)))) &&

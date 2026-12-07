@@ -253,7 +253,6 @@ void CPed::ProcessBuoyancy() {
 
 // 0x5fc410
 void CPed::SetPedDefaultDecisionMaker() {
-    int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
         if (this->m_createdBy != '\x02') {
             this->m_intelligence->SetPedDecisionMakerType((int)(signed char)this->m_pedStats->m_nDefaultDecisionMaker);
@@ -573,7 +572,6 @@ void CPed::Func_5fd430(CEntity** arr, int lo, int hi) {
 
 // 0x5fd6a0
 long double CPed::Func_5fd6a0(float param_2) {
-    int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
     short sVar3;

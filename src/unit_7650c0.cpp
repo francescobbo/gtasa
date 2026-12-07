@@ -31,7 +31,7 @@
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
 // 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
-void* Func_7650c0(void* tex, void* data);                                                // 0x7650c0: destroy callback
+RwTexture* Func_7650c0(RwTexture* tex, void* data);                                         // 0x7650c0: destroy callback
 unsigned TimerRead();                                                                    // 0x57a890: time counter
 unsigned TimerFreq();                                                                    // 0x57a840: its frequency
 int Func_77d740(void* tex);                                                              // 0x77d740 (RenderWare anisotropy)
@@ -44,8 +44,8 @@ bool gField_d1400c; // 0xd1400c anisotropic filtering wanted
 
 
 // 0x7650c0
-void* Func_7650c0(void* tex, void* data) {
-    RwTextureDestroy((RwTexture *)tex);
+RwTexture* Func_7650c0(RwTexture* tex, void* data) {
+    RwTextureDestroy(tex);
     return 0;
 }
 
@@ -59,7 +59,7 @@ void* Func_7650e0(void* stream) {
     double t0 = (double)TimerRead();
     float start = (float)(t0 / (double)TimerFreq());
     unsigned char* tex;
-    if (!(*(int (**)(void*, void*, unsigned))&gRwEngineInstance->stdFunc[26])(stream, &tex, size2))
+    if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
         return 0;
     if (gField_d19020 == 8) {
         double t1 = (double)TimerRead();
@@ -103,7 +103,7 @@ void* ReadTxdFromStream(void* stream) {
             double t0 = (double)TimerRead();
             float start = (float)(t0 / (double)TimerFreq());
             unsigned char* tex;
-            if (!(*(int (**)(void*, void*, unsigned))&gRwEngineInstance->stdFunc[26])(stream, &tex, size2))
+            if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
                 goto fail;
             if (gField_d19020 == 8) {
                 double t1 = (double)TimerRead();
@@ -126,7 +126,7 @@ void* ReadTxdFromStream(void* stream) {
     }
     return txd;
 fail:
-    RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, (RwTextureCallBack)Func_7650c0, 0);
+    RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, Func_7650c0, 0);
     RwTexDictionaryDestroy((RwTexDictionary *)txd);
     return 0;
 }
@@ -139,7 +139,7 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
     double t0 = (double)TimerRead();
     float start = (float)(t0 / (double)TimerFreq());
     unsigned char* tex;
-    if (!(*(int (**)(void*, void*, unsigned))&gRwEngineInstance->stdFunc[26])(stream, &tex, size2))
+    if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
         return false;
     if (gField_d19020 == 8) {
         double t1 = (double)TimerRead();
@@ -180,7 +180,7 @@ void* ReadTxdFirstHalf_765410(char* stream) {
     gTxdTexturesLeft_94d870 = hdr.count >> 1;
     while (gTxdTexturesLeft_94d870 < (int)hdr.count) {
         if (!ReadTxdTexture_765(stream, txd)) {
-            RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, (RwTextureCallBack)Func_7650c0, 0);
+            RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, Func_7650c0, 0);
             RwTexDictionaryDestroy((RwTexDictionary *)txd);
             return 0;
         }
@@ -198,7 +198,7 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
     while (gTxdTexturesLeft_94d870) {
         gTxdTexturesLeft_94d870--;
         if (!ReadTxdTexture_765(stream, txd)) {
-            RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, (RwTextureCallBack)Func_7650c0, 0);
+            RwTexDictionaryForAllTextures((const RwTexDictionary *)txd, Func_7650c0, 0);
             RwTexDictionaryDestroy((RwTexDictionary *)txd);
             return 0;
         }

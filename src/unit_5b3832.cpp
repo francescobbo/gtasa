@@ -284,14 +284,13 @@ void CBreakManager::Update(float t) {
     }
 }
 
-typedef void (*RwRenderStateSet_5b5)(int state, int value);
 // draws the pieces of the active groups of this pass, one texture switch per change
 // 0x5b53b0
 void CBreakManager::Render(char pass) {
-    ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
-    ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(10, 5);
-    ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xb, 6);
-    ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xe, 1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)5);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)6);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)1);
     for (int g = 0; g < 64; g++) {
         CBreakObject* grp = &groups[g];
         if (!grp->active || pass != grp->pass || grp->numPieces <= 0)
@@ -437,7 +436,6 @@ extern int __cdecl DraftCall_00853e0c(...);        // 0x853e0c (as include/Contr
 // 0x5b3f40
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakObject::Func_5b3f40(RwMatrix* param_2, CVector* param_3, float param_4) {
-    int param_1 = (intptr_t)this;
     float* pfVar1;
     float fVar2;
     float fVar3;
@@ -609,8 +607,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
 // 0x5b4850
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakObject::Func_5b4850() {
-    int param_1 = (intptr_t)this;
-    int iVar1;
+    intptr_t iVar1; // holds the piece's material / tris pointer as a value
     int iVar2;
     CBreakPiece* piece;
 

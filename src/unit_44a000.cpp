@@ -4238,7 +4238,8 @@ void CPathFind::Func_454f40(unsigned int param_2, unsigned int param_3) {
 }
 
 // 0x458260
-void Func_458260(CAnimBlendAssociation* param_1, CPed* param_2) {
+void Func_458260(CAnimBlendAssociation* param_1, void* data) {
+    CPed* param_2 = (CPed*)data;
     param_1->blendDelta = -1e+03f;
     param_1->flags = param_1->flags | 4;
     CPad* pad = CPad::GetPad(0);
@@ -4291,7 +4292,8 @@ void CPathFind::StartNewInterior(unsigned int param_2) {
 }
 
 // 0x458160
-void Func_458160(CAnimBlendAssociation* param_1, CPhoneBooth* param_2) {
+void Func_458160(CAnimBlendAssociation* param_1, void* data) {
+    CPhoneBooth* param_2 = (CPhoneBooth*)data;
     int* puVar4;
     CPlayerPed* iVar3;
     unsigned int uVar5;
@@ -4688,8 +4690,8 @@ void ClearScanCodes();                                                // 0x57c66
 extern double d6c_853c10(double a0);                              // 0x853c10
 extern void FuncD44a_456e00(SearchGridCell* a0, short a1, SearchGridCell* a2); // 0x456e00
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);            // 0x4e07c0
-void Func_458260(CAnimBlendAssociation* param_1, CPed* param_2);        // 0x458260
-void Func_458160(CAnimBlendAssociation* param_1, CPhoneBooth* param_2); // 0x458160
+void Func_458260(CAnimBlendAssociation* param_1, void* data);        // 0x458260
+void Func_458160(CAnimBlendAssociation* param_1, void* data); // 0x458160
 extern float GetATanOfXY(float a0, float a1);                      // 0x54cbd0
 
 // 0x44c480
@@ -4724,7 +4726,6 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(CEntity* param_2) {
 
 // 0x44d0a0
 void CGarage::CenterCarInGarage(CPlaceable* param_2) {
-    int param_1 = (intptr_t)this;
     CMatrixLink* iVar1;
     float fVar2;
     char cVar3;
@@ -5518,7 +5519,6 @@ CVector* CPathFind::Func_4542d0(CVector* param_2, unsigned int param_3, unsigned
 
 // 0x454930
 void CPathFind::MakeRequestForNodesToBeLoaded(float param_2, float param_3, float param_4, float param_5) {
-    int param_1 = (intptr_t)this;
     this->m_loadAreaRequestMinX = param_2;
     this->m_loadAreaRequestPending = 1;
     this->m_loadAreaRequestMaxX = param_3;
@@ -6228,7 +6228,7 @@ void CPhoneBoothList::Func_4586d0() {
         } else {
             CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x92, 8.0f);
             assoc->flags = assoc->flags & 0xfffb;
-            assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458260, (CTaskSimple*)(intptr_t)(intptr_t)iVar8);
+            assoc->SetFinishCallback(Func_458260, (CTaskSimple*)(intptr_t)(intptr_t)iVar8);
         }
     }
     CVehicle* iVar9 = FindPlayerVehicle(-1, false);
@@ -6323,7 +6323,7 @@ void CPhoneBoothList::Func_4586d0() {
                                         gCamera.SetWideScreenOn();
                                         curPlayer->MakePlayerSafe(1, 1e+04f);
                                         CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation((void*)(intptr_t) (uintptr_t)iVar8->m_rwObject, 0, 0x91, 4.0f);
-                                        assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_458160, (CTaskSimple*)booth); // sic: SetFinishCallback takes a CTaskSimple* (AnimBlendAssoc.h); Func_458160 reads a CPhoneBooth record
+                                        assoc->SetFinishCallback(Func_458160, (CTaskSimple*)booth); // sic: SetFinishCallback takes a CTaskSimple* (AnimBlendAssoc.h); Func_458160 reads a CPhoneBooth record
                                         gD44a_9ef5ec = '\x01';
                                         gD44a_9ef5e8 = iVar8;
                                     }

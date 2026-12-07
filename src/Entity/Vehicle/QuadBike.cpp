@@ -36,7 +36,7 @@ extern float gFlt_c007c8;  // 0xc007c8
 extern char gUseCarAI[16]; // 0x9f50c0
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
-void Multiply3x3_VM(float* out, void* v, int m);              // 0x5b32c0 (out = transposed rotate)
+void Multiply3x3_VM(float* out, void* v, void* m);            // 0x5b32c0 (out = transposed rotate)
 void* Multiply3x3_MV(void* out, void* m, void* v);            // 0x5b3260 (rotate)
 double __CIpow();                                         // 0x854b20 (x87 result)
 short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
@@ -73,7 +73,7 @@ void CQuadBike::ProcessControl() {
         local_93f578 = g_94b4c4;
         local_93f584 = g_94b4c8;
         local_10 = g_94b4cc;
-        Multiply3x3_VM(local_30, &m_vecTurnSpeed, ((intptr_t)this->m_matrix));
+        Multiply3x3_VM(local_30, &m_vecTurnSpeed, this->m_matrix);
         if (this->m_fWheelsSuspensionCompression[0] == 1.0f && this->m_fWheelsSuspensionCompression[2] == 1.0f) {
             local_8 = 0.995f;
             fVar2 = local_93f578;

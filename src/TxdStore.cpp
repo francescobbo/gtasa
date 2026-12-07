@@ -93,10 +93,10 @@ void* gSavedTxd; // 0xd1401c
 
 // texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
 // 0x765ca0
-void* Func_765ca0(void* tex, void*) {
-    if (((RwTexture*)tex)->refCount > 1) {
-        RwTextureDestroy((RwTexture *)tex);
-        RwTexDictionaryRemoveTexture((RwTexture *)tex);
+RwTexture* Func_765ca0(RwTexture* tex, void*) {
+    if (tex->refCount > 1) {
+        RwTextureDestroy(tex);
+        RwTexDictionaryRemoveTexture(tex);
     }
     return tex;
 }
@@ -289,7 +289,7 @@ bool FinishLoadTxd_766480(int slot, char* stream) {
 void RemoveTxd(int slot) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (d->txd) {
-        RwTexDictionaryForAllTextures((const RwTexDictionary *)d->txd, (RwTextureCallBack)((void*)Func_765ca0), 0);
+        RwTexDictionaryForAllTextures((const RwTexDictionary *)d->txd, Func_765ca0, 0);
         RwTexDictionaryDestroy((RwTexDictionary *)d->txd);
     }
     if (d->parent != -1) {

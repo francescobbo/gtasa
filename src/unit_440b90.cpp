@@ -74,7 +74,7 @@ bool CTaskSimpleUninterruptable::ProcessPed(CPed* p) { return false; }
 
 // 0x440dd0
 // (a thiscall member of an unidentified class: this + index * 8, the address of an 8-byte element; no caller)
-int __fastcall Func_440dd0(void* self, int, int a0) { return (intptr_t)self + a0 * 8; }
+void* __fastcall Func_440dd0(void* self, int, int a0) { return (char*)self + a0 * 8; }
 
 // 0x440df0
 char Func_440df0() { return g_9e22a4 != 0; }
@@ -500,7 +500,7 @@ CEventLeaderEntryExit::CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {
 
 unsigned int gGlobalDraft_9e2214; // 0x9e2214
 CEntity* g_9e2218[32]; // 0x9e2218
-void Func_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
+void Func_56be00(void*, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
 
 // 0x4410c0
 void CEntryExit::RequestObjectsInFrustum() {
@@ -510,7 +510,7 @@ void CEntryExit::RequestObjectsInFrustum() {
     v[0] = g_9e229c->m_ExitPos[0];
     v[1] = t1;
     v[2] = t2;
-    Func_56be00((uintptr_t)v, m_ExitAngle, 0x20);
+    Func_56be00(v, m_ExitAngle, 0x20);
 }
 
 // 0x441810
@@ -523,14 +523,14 @@ void Func_441810() {
     return;
 }
 
-void SetPedSlots(int);         // 0x40ce10
+void SetPedSlots(int* models);  // 0x40ce10
 void ReleaseSomePedSlots();            // 0x40cfd0
 
 // 0x441110
 void CEntryExit::RequestAmbientPeds() {
     char* param_1 = m_Name;
     int iVar1;
-    unsigned int blk[8]; // the callee reads all eight entries
+    int blk[8]; // the callee reads all eight entries
 
     if (gCurrArea == 0) {
         ReleaseSomePedSlots();
@@ -546,7 +546,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[5] = 0x16;
         blk[6] = 0x3a;
         blk[7] = 0x3c;
-        SetPedSlots((intptr_t)blk);
+        SetPedSlots(blk);
     }
     iVar1 = _stricmp((const char*)("strip2"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -558,7 +558,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[5] = 0xffffffff;
         blk[6] = 0xffffffff;
         blk[7] = 0xffffffff;
-        SetPedSlots((intptr_t)blk);
+        SetPedSlots(blk);
     }
     iVar1 = _stricmp((const char*)("LAstrip"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -570,7 +570,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[5] = 0xffffffff;
         blk[6] = 0xffffffff;
         blk[7] = 0xffffffff;
-        SetPedSlots((intptr_t)blk);
+        SetPedSlots(blk);
     }
     iVar1 = _stricmp((const char*)("MAFCAS"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -582,7 +582,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[5] = 0x52;
         blk[6] = 0x5f;
         blk[7] = 0xe;
-        SetPedSlots((intptr_t)blk);
+        SetPedSlots(blk);
     }
     iVar1 = _stricmp((const char*)("TRICAS"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -594,7 +594,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[5] = 0x5b;
         blk[6] = 0x3a;
         blk[7] = 0x53;
-        SetPedSlots((intptr_t)blk);
+        SetPedSlots(blk);
     }
     return;
 }

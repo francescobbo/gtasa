@@ -8,7 +8,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 RwTexture* g_bc5dc8; // 0xbc5dc8
 RwTexture* g_bc5dcc; // 0xbc5dcc
-int g_bc5ddc; // 0xbc5ddc
+intptr_t g_bc5ddc; // 0xbc5ddc (holds a texture find callback address)
 void Func_827d10(int);     // 0x827d10
 
 // 0x4d1690

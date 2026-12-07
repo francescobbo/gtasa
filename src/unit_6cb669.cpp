@@ -704,7 +704,7 @@ char* GxtToAnsi(const char* text, unsigned char skip) {
     if (skip > 0)
         p += skip;
     if (p) {
-        int off = (intptr_t)gGxtAnsiBuf - (intptr_t)p; // output index from the input pointer, as the original does
+        intptr_t off = (intptr_t)gGxtAnsiBuf - (intptr_t)p; // output index from the input pointer, as the original does
         do {
             if (i >= 255)
                 break;

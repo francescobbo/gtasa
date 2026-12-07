@@ -46,7 +46,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
 
 // 0x66af00
 bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) {
-    m_lineUpTask->Func_677940(p0, ((intptr_t)m_veh), ((intptr_t)m_anim));
+    m_lineUpTask->Func_677940((CPed*)p0, m_veh, m_anim);
     return true;
 }
 

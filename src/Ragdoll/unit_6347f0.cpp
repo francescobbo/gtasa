@@ -323,7 +323,6 @@ void CIKBonePool::Func_635030() { list.Func_4b03c0(); }
 
 // 0x635130
 void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
-    int param_1 = (intptr_t)this;
     CIKBoneRec* psVar1;
     int iVar2;
     int iVar3;

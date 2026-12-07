@@ -174,7 +174,7 @@ extern int g_c960ec[10][4]; // 0xc960ec three weapons per gang (0x10 each), 10 r
 
 int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
 int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0
-unsigned int* MultiplyMatrixWithVector(unsigned char*, unsigned int, float*);                                 // 0x5b3320
+unsigned int* MultiplyMatrixWithVector(unsigned char*, CMatrixLink*, float*);                                 // 0x5b3320
 void SetCurrentWeapon(int);                                                                                        // 0x602660
 void Func_624a40(unsigned int*);                                                                              // 0x624a40
 void* TaskNew(int);                                                                                       // 0x639c00
@@ -309,7 +309,7 @@ LAB_00465da0:
                     uVar5 = veh->m_matrix;
                     puVar12 = local_118;
                 }
-                unsigned int* puVar4 = MultiplyMatrixWithVector(puVar12, ((intptr_t)uVar5), pfVar15);
+                unsigned int* puVar4 = MultiplyMatrixWithVector(puVar12, uVar5, pfVar15);
                 unsigned int local_3c = puVar4[0];
                 unsigned int local_38 = puVar4[1];
                 unsigned int local_34 = puVar4[2];

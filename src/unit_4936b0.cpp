@@ -277,11 +277,11 @@ void CPointRoute::Add_4939e0(const CVector* p) {
 // Draft: the original's EH frame is not reproduced; field_14 is the vehicle (+0x14), referenced.
 extern void* gEnteredCarDriverVtbl[18]; // 0x8a3a44 (declared above)
 CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
-    unsigned int* p = (unsigned int*)CEventLeaderEnteredCarAsDriver::operator new(sizeof(CEventLeaderEnteredCarAsDriver));
+    void** p = (void**)CEventLeaderEnteredCarAsDriver::operator new(sizeof(CEventLeaderEnteredCarAsDriver));
     if (p == 0) return 0;
     ((CEventEditableResponse*)p)->CEventEditableResponse::CEventEditableResponse();
-    p[0] = (uintptr_t)gEnteredCarDriverVtbl;
-    p[5] = (uintptr_t)m_vehicle;
+    p[0] = gEnteredCarDriverVtbl;
+    p[5] = m_vehicle;
     CEventLeaderEnteredCarAsDriver* ev = (CEventLeaderEnteredCarAsDriver*)p;
     if (p[5] != 0) {
         ev->m_vehicle->RegisterReference(&ev->m_vehicle);

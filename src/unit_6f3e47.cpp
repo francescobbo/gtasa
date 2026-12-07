@@ -1049,7 +1049,6 @@ void CSpecialPlateHandler::Remove(int index) {
 
 // 0x6f53f0
 void CDamageManager::SetLightStatus(char param_2, int param_3) {
-    int param_1 = (intptr_t)this;
     this->m_nLightsStatus =
         ~(3 << (param_2 * '\x02' & 0x1fU)) & this->m_nLightsStatus |
         param_3 << (param_2 * '\x02' & 0x1fU);
@@ -1058,7 +1057,6 @@ void CDamageManager::SetLightStatus(char param_2, int param_3) {
 
 // 0x6f5440
 void CDamageManager::SetPanelStatus(char param_2, int param_3) {
-    int param_1 = (intptr_t)this;
     this->m_nPanelsStatus =
         ~(0xf << (param_2 * '\x04' & 0x1fU)) & this->m_nPanelsStatus |
         param_3 << (param_2 * '\x04' & 0x1fU);
@@ -1067,7 +1065,6 @@ void CDamageManager::SetPanelStatus(char param_2, int param_3) {
 
 // 0x6f55d0
 void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {
-    int param_1 = (intptr_t)this;
     unsigned char bVar1;
 
     bVar1 = (param_2 + -0xc) * '\x02';
@@ -1078,7 +1075,6 @@ void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {
 
 // 0x6f5600
 unsigned int CDamageManager::GetAeroplaneCompStatus(char param_2) {
-    int param_1 = (intptr_t)this;
     return this->m_nPanelsStatus >> ((param_2 + -0xc) * '\x02' & 0x1fU) & 3;
 }
 
@@ -1345,7 +1341,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
 // 0x6f7eb0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
-    int param_2 = (intptr_t)entity;
+    int param_2;
     float fVar1;
     int iVar2;
     float fVar3;
@@ -1368,7 +1364,6 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
     int local_c;
     float local_8;
 
-    iVar2 = param_2;
     local_10 = this->m_vecBoundingMin.x;
     pfVar5 = local_a4;
     local_c = 3;

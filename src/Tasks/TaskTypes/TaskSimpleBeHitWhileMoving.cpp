@@ -13,10 +13,10 @@ void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty 
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
 
 // 0x63fb70
-CTaskSimpleBeHitWhileMoving* Func_63fb70(int a0, CTaskSimpleBeHitWhileMoving* p1) {
+void Func_63fb70(CAnimBlendAssociation* anim, void* data) {
+    CTaskSimpleBeHitWhileMoving* p1 = (CTaskSimpleBeHitWhileMoving*)data;
     p1->field_14 = 0;
     p1->field_8 = 1;
-    return p1;
 }
 
 bool __fastcall IsPlayer(CPed* p, int); // 0x5fb9a0
@@ -26,8 +26,9 @@ unsigned int DraftCall_00853e0c();                // 0x853e0c
 // Draft: goto-based, mirrors the asm blocks. x87 tails are approximated in C.
 void CTaskSimpleBeHitWhileMoving::Func_63fb90(CPed* p0) {
     CPed* pp = p0;
-    int arg = (intptr_t)(void*)p0; // [ebp+8], reused as an int temp
+    int arg; // [ebp+8], reused as an int temp
     CAnimBlendAssociation* esi = 0;
+    int animId; // the anim id held in esi on the paths below (an id, not an address)
     unsigned int r;
     float v;
 
@@ -47,25 +48,25 @@ L_63fbd0:
         goto L_63fc7c;
     }
     if (!(DraftCall_00853e0c() & 1)) goto L_63fc3a;
-    esi = (CAnimBlendAssociation*)0x25;
+    animId = 0x25;
 L_63fc00:
-    field_14 = GetAssociation(pp->m_rwObject, ((intptr_t)esi));
+    field_14 = GetAssociation(pp->m_rwObject, animId);
     if (field_14 != 0 && 0.0f <= field_14->blendDelta) goto L_63ff14;
-    field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, ((intptr_t)esi), 8.0f);
+    field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, animId, 8.0f);
     goto L_63ff14;
 L_63fc3a:
     if (!(DraftCall_00853e0c() & 1)) {
         arg = 0x13;
         goto L_63fc7c;
     }
-    esi = (CAnimBlendAssociation*)0x20;
+    animId = 0x20;
     goto L_63fc00;
 L_63fc53:
     arg = 0x1b;
     goto L_63fc7c;
 L_63fc5c:
     if (DraftCall_00853e0c() & 1) {
-        esi = (CAnimBlendAssociation*)0x22;
+        animId = 0x22;
         goto L_63fc00;
     }
     arg = 0x1a;
@@ -124,20 +125,20 @@ L_63fe94:
     }
 L_63feb2:
     switch (field_10) {
-        case 1: esi = (CAnimBlendAssociation*)0x1d; break;
-        case 2: esi = (CAnimBlendAssociation*)0x1e; break;
-        case 3: esi = (CAnimBlendAssociation*)0x1f; break;
-        default: esi = (CAnimBlendAssociation*)0x1c; break;
+        case 1: animId = 0x1d; break;
+        case 2: animId = 0x1e; break;
+        case 3: animId = 0x1f; break;
+        default: animId = 0x1c; break;
     }
-    field_14 = GetAssociation(pp->m_rwObject, ((intptr_t)esi));
+    field_14 = GetAssociation(pp->m_rwObject, animId);
     if (field_14 != 0 && 0.0f <= field_14->blendDelta) goto L_63ff14;
-    field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, ((intptr_t)esi), 8.0f);
+    field_14 = CAnimManager::BlendAnimation(pp->m_rwObject, 0, animId, 8.0f);
 L_63ff14:
     field_14->SetCurrentTime(0.0f);
     field_14->flags |= 1;
     field_14->flags |= 8;
 L_63ff32:
-    field_14->SetFinishCallback((AnimCallback)Func_63fb70, this);
+    field_14->SetFinishCallback(Func_63fb70, this);
 }
 
 // 0x63ff50
@@ -163,7 +164,6 @@ void gta_emit_CTaskSimpleBeHitWhileMoving_dtor(CTaskSimpleBeHitWhileMoving* t) {
 // Field offsets follow the original object layout.
 // 0x63fb10
 bool CTaskSimpleBeHitWhileMoving::MakeAbortable(CPed* param_2, int param_3, CEvent* unused0) {
-    int param_1 = (intptr_t)this;
     unsigned short* puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {

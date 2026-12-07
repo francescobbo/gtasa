@@ -2302,7 +2302,7 @@ bool Func_5f10f0() {
         tRadarTrace* blip = &gBlips_c36858[i];
         Func_5ecd30(blip, sizeof(tRadarTrace));
         if (blip->m_entryExit) {
-            int index = (intptr_t)blip->m_entryExit - 1;
+            intptr_t index = (intptr_t)blip->m_entryExit - 1;
             blip->m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
         }
     }

@@ -67,10 +67,10 @@ CTaskSimpleHitHead::~CTaskSimpleHitHead() {
 
 // Anim-finished callback of CTaskSimpleHitHead (registered with this = the HitHead).
 // 0x679620
-CTaskSimpleHitHead* Func_679620(int a0, CTaskSimpleHitHead* p1) {
+void Func_679620(CAnimBlendAssociation*, void* data) {
+    CTaskSimpleHitHead* p1 = (CTaskSimpleHitHead*)data;
     p1->m_pAnim = nullptr;
     p1->m_bIsFinished = 1;
-    return p1;
 }
 
 // 0x6795c0
@@ -226,10 +226,10 @@ bool CTaskSimpleEvasiveDive::MakeAbortable(CPed*, int priority, CEvent* event) {
 
 // Anim-finished callback of CTaskSimpleEvasiveDive (registered with this = the dive).
 // 0x679c20
-CTaskSimpleEvasiveDive* Func_679c20(int a0, CTaskSimpleEvasiveDive* p1) {
+void Func_679c20(CAnimBlendAssociation*, void* data) {
+    CTaskSimpleEvasiveDive* p1 = (CTaskSimpleEvasiveDive*)data;
     p1->field_c = 1;
     p1->m_DiveAnim = 0;
-    return p1;
 }
 
 // 0x679c40
@@ -1040,7 +1040,7 @@ CPointRoute& CPointRoute::CopyFrom_67c6e0(const CPointRoute& source) {
 void CTaskSimpleHitHead::Func_67c7a0(CPed* ped) {
     CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x26, 8.0f);
     m_pAnim = anim;
-    anim->SetFinishCallback((AnimCallback)Func_679620, this);
+    anim->SetFinishCallback(Func_679620, this);
 }
 
 // 0x67c860
@@ -1058,7 +1058,7 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(CPed* p) {
     ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
     CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x7f, 8.0f);
     m_DiveAnim = anim;
-    anim->SetFinishCallback((AnimCallback)Func_679c20, this);
+    anim->SetFinishCallback(Func_679c20, this);
     if (m_ToEvade && ped->m_pedType == 6) {
         CPed* driver = m_ToEvade->m_driver;
         if (driver && driver->IsPlayer()) {
@@ -1894,7 +1894,7 @@ bool CTaskSimpleHitHead::ProcessPed(CPed* p) {
         CPed* ped = p;
         CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x26, 8.0f);
         m_pAnim = assoc;
-        assoc->SetFinishCallback((AnimCallback)Func_679620, this);
+        assoc->SetFinishCallback(Func_679620, this);
     }
     return m_bIsFinished;
 }

@@ -1216,7 +1216,7 @@ void RenderFontBuffer() {
     if (gFontBufferPtr == gFontBuffer_cd1c58)
         return;
     gFontSprites[g_cd20a4].SetRenderState();
-    (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
+    RwRenderStateSet(0xc, 1);
     CFontRun& r = gRunState_cd2078;
     gRunState_cd2078.Copy((const CFontRun*)gFontBuffer_cd1c58);
     unsigned char col[4] = {r.color[0], r.color[1], r.color[2], r.color[3]};

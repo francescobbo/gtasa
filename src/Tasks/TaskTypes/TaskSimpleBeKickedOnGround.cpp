@@ -28,10 +28,10 @@ CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
 }
 
 // 0x63f930
-CTaskSimpleBeKickedOnGround* Func_63f930(int a0, CTaskSimpleBeKickedOnGround* p1) {
-    p1->m_Anim = 0;
-    p1->field_8 = 1;
-    return p1;
+void Func_63f930(CAnimBlendAssociation* a0, void* p1) {
+    CTaskSimpleBeKickedOnGround* self = (CTaskSimpleBeKickedOnGround*)p1;
+    self->m_Anim = 0;
+    self->field_8 = 1;
 }
 
 // 0x63fa30
@@ -83,14 +83,13 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
         pMatrix = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy*)uVar5);
         RwV3dTransformPoints(&local_pt, &local_pt, 1, pMatrix + iVar6);
     }
-    this->m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (CTaskSimple*)param_1);
+    this->m_Anim->SetFinishCallback(Func_63f930, (CTaskSimple*)param_1);
     return;
 }
 
 
 // 0x63f8d0
 bool CTaskSimpleBeKickedOnGround::MakeAbortable(CPed* param_2, int param_3, CEvent* unused0) {
-    int param_1 = (intptr_t)this;
     unsigned short* puVar1;
 
     if ((param_3 != 1) && (param_3 != 2)) {

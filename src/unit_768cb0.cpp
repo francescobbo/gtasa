@@ -2898,8 +2898,8 @@ extern float gTimeStep;                                                   // 0xc
 
 void Func_72b260(float* a, float* b);                                                                                   // 0x72b260
 void Func_746ca0(float* a, float* b);                                                                                   // 0x746ca0
-float Func_76de70(int hit, int owner);                                                                                  // 0x76de70
-void Func_76e1d0(int owner, int hit, float* a, float* b, float* c, int d);                                              // 0x76e1d0
+float Func_76de70(CEntity* hit, CEntity* owner);                                                                        // 0x76de70
+void Func_76e1d0(CEntity* owner, CEntity* hit, float* a, float* b, float* c, int d);                                              // 0x76e1d0
 int _ftol2_sse();                                                                                               // 0x853e30
 void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
 
@@ -2937,7 +2937,7 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
     bool got = ProcessLineOfSight((CVector*)from, (CVector*)to, (CColPoint*)hitp, &hitEnt, true, true, true, true, true, false, false, true);
     if (got)
         CheckForShootingVehicleOccupant_768(&hitEnt, (CColPoint*)hitp, this->type, (CVector*)from, (CVector*)to);
-    int hit = (intptr_t)hitEnt; // the entity pointer as the int the helpers below take
+    CEntity* hit = hitEnt;
 
     g_c100b9 = 0;
     g_c100b8 = 0;
@@ -2949,11 +2949,11 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
         dir[1] = hitp[1] - from[1];
         range = info->range;
         float dist = sqrtf(dir[0] * dir[0] + dir[1] * dir[1]); // 2D length; x87 sqrt inputs not shown
-        if (Func_76de70(hit, ((intptr_t)owner)) * range < dist)
+        if (Func_76de70(hit, owner) * range < dist)
             hit = 0;
     }
 
-    Func_76e1d0(((intptr_t)owner), hit, from, to, hitp, 0);
+    Func_76e1d0(owner, hit, from, to, hitp, 0);
 
     int mode = ((CPed*)owner)->m_pedType; // +0x598, read as a ped's type (the draft does not check owner is a ped)
     if (mode == 0 || mode == 1) {

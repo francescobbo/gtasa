@@ -408,7 +408,7 @@ bool CTaskSimpleRunAnim::ProcessPed(CPed* p) {
     return field_c & 1;
 }
 
-void Func_63a180(void* assoc, void* data);                                                     // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
+void Func_63a180(CAnimBlendAssociation* assoc, void* data);                                    // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
 // 0x63b300
 void CTaskSimpleRunNamedAnim::Func_63b300(CPed* p) {
     CPed* ped = p;
@@ -423,7 +423,7 @@ void CTaskSimpleRunNamedAnim::Func_63b300(CPed* p) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_pAnimHierarchy, this->m_animFlags, m_fBlendDelta);
     m_pAnim = a;
     if (field_c & 0x20)
-        a->SetFinishCallback((AnimCallback)Func_63a180, this);
+        a->SetFinishCallback(Func_63a180, this);
     else if ((this->m_animFlags & 8) || (field_c & 0x10))
         a->SetFinishCallback((AnimCallback)Func_639f60, this);
     else
@@ -520,8 +520,8 @@ void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
 }
 
 // 0x63a180
-void Func_63a180(void* assoc, void* data) {
-    CAnimBlendAssociation* param_1 = (CAnimBlendAssociation*)assoc;
+void Func_63a180(CAnimBlendAssociation* assoc, void* data) {
+    CAnimBlendAssociation* param_1 = assoc;
     CTaskSimpleRunNamedAnim* param_2 = (CTaskSimpleRunNamedAnim*)data; // the finish callback's data: the task (0x63b300 passes this)
     CAnimBlendNode* iVar1;
 

@@ -290,10 +290,10 @@ bool SetNormalisedDir(CVector* v) {
 }
 
 // the record with that id in the 0xd0bba4 list, else 0
-// 0x759850 target: ?FindRec_759850@@YAPAUCStencilShadowObject@@H@Z
-__declspec(noinline) CStencilShadowObject* FindRec_759850(int id) {
+// 0x759850 target: ?FindRec_759850@@YAPAUCStencilShadowObject@@PAVCEntity@@@Z
+__declspec(noinline) CStencilShadowObject* FindRec_759850(CEntity* id) {
     for (CStencilShadowObject* r = gRecUsed_d0bba4; r; r = r->next)
-        if ((intptr_t)r->id == id)
+        if (r->id == id)
             return r;
     return 0;
 }
@@ -675,7 +675,7 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     int size = pool->size;
     for (int i = 0; i < size; i++) {
         CVehiclePoolSlot* v = pool->GetAt(i);
-        if (!v || !HasShadow_75a(v) || v->m_pCollisionList.first == 0 || FindRec_759850((intptr_t)v))
+        if (!v || !HasShadow_75a(v) || v->m_pCollisionList.first == 0 || FindRec_759850(v))
             continue;
         if (!(SphereDistVeh_759ea0(v, p) <= 2500.0f))
             continue;

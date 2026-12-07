@@ -845,7 +845,6 @@ clamp:
 // 0x57b540
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CWanted::Func_57b540(int param_2, CVector* param_3, CPed* param_4, unsigned int param_5) {
-    int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
     uVar1 = AddCrimeToQ((int)(param_2), param_4, param_3, (char)('\x01'), (unsigned char)((unsigned char)param_5));

@@ -38,7 +38,7 @@ float g_914688 = 3.0f; // 0x914688
 extern CEntryExit* gEntryExitStack_9e2200[4];         // 0x9e2200 (the entry/exit stack, defined in unit_5ead60.cpp)
 extern char g_9e2210;                                // 0x9e2210
 char g_9e2211; // 0x9e2211
-int g_9e2298; // 0x9e2298
+CEntity* g_9e2298; // 0x9e2298
 CEntryExit* g_9e229c; // 0x9e229c (the owner's type: unit_440b90.cpp)
 int g_9e22a4; // 0x9e22a4
 extern CEntryExit* gEntryExitActive;                               // 0x9e22ac
@@ -433,7 +433,7 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
             diff[0] = entPos[0] - center[0];
             diff[1] = entPos[1] - center[1];
             diff[2] = 0.0f;
-            g_9e2298 = (intptr_t)ent;
+            g_9e2298 = ent;
             ((CVector*)diff)->Normalise();
         } else {
             if (g_9e2211 != 0) {

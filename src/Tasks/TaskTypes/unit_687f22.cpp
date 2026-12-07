@@ -167,7 +167,6 @@ extern float gTimeStep; // 0xc0fd50
 // Field offsets follow the original object layout.
 // 0x687f50
 void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
-    int param_1 = (intptr_t)this;
     float fVar1;
     void* pvVar2;
     float fVar3;

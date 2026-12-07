@@ -40,7 +40,6 @@ bool Func_6753b0(CVehicle* veh, int doorA, int doorB); // 0x6753b0
 
 // 0x66bd20
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed* unused0) {
-    int param_1 = (intptr_t)this;
     bool bVar1;
 
     if (this->field_8 == nullptr) {

@@ -2172,7 +2172,6 @@ void CBike::SetModelIndex(int param_2) {
 // 0x6e4f10
 bool CBike::SetUpWheelColModel(CColModel* colModel) {
     CColModel* param_2 = colModel;
-    int param_1 = (intptr_t)this;
     CVehicleModelInfo* iVar1;
     RwFrame* iVar2;
     CColData* puVar3;

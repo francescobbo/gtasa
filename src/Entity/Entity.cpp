@@ -161,10 +161,10 @@ extern float gTimeStep;                            // 0xc0fd50
 int Func_800d40(void* material);                   // 0x800d40
 void Func_800cc0(void* material, float step);      // 0x800cc0
 void Func_800920(void* material);                  // 0x800920
-void* Func_5426f0_545(void* material, void* data); // 0x5426f0
+RpMaterial* Func_5426f0_545(RpMaterial* material, void* data); // 0x5426f0
 // material callback (0x780f80): steps the material by the frame time (seconds) if 0x800d40 says so
 // 0x5426f0
-void* Func_5426f0_545(void* material, void* data) {
+RpMaterial* Func_5426f0_545(RpMaterial* material, void* data) {
     if (Func_800d40(material)) {
         Func_800cc0(material, (float)(gTimeStep / 50.0));
         Func_800920(material);
@@ -266,8 +266,8 @@ RpMaterial* Func_542b70(RpMaterial* material, void* data) {
 
 // atomic callback: flag 0x40 on the geometry (+0x18, flags +8), then 0x542b70 on each material
 // 0x542b80
-void* Func_542b80(void* atomic, void* data) {
-    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+RpAtomic* Func_542b80(RpAtomic* atomic, void* data) {
+    RpGeometry* geo = atomic->geometry;
     geo->flags |= 0x40;
     RpGeometryForAllMaterials(geo, Func_542b70, data);
     return atomic;
@@ -280,10 +280,10 @@ void CEntity::SetRwObjectAlpha(int a) {
         return;
     switch (m_rwObject->type) {
         case 1:
-            Func_542b80(m_rwObject, (void*)(intptr_t)a);
+            Func_542b80((RpAtomic*)m_rwObject, (void*)(intptr_t)a);
             break;
         case 2:
-            RpClumpForAllAtomics((RpClump *)m_rwObject, (RpAtomicCallBack)Func_542b80, (void*)(intptr_t)a);
+            RpClumpForAllAtomics((RpClump *)m_rwObject, Func_542b80, (void*)(intptr_t)a);
             break;
     }
 }
@@ -1251,7 +1251,7 @@ void CEntity::UpdateAnim() {
 }
 
 int Func_846460_545(void* atomic);                                                                     // 0x846460
-void* Func_5426f0_545(void* material, void* data);                                                     // 0x5426f0
+RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                                         // 0x5426f0
 void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline);                                       // 0x5f2dc0
 float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
 void Func_4a4050(void* e);                                                                             // 0x4a4050
@@ -1265,7 +1265,7 @@ void RegisterCorona_730ca0(uintptr_t id, CVehicle* entity, unsigned char r, unsi
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
-void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
+void Func_74e200(intptr_t id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 // 0xbfcdbc: gCamMatrix_bfcdbc.right (AEAudioGameState.h declares the CMatrix)
 extern int gRtShadowIntensity;                                                                                             // 0xc0f6e8
@@ -1301,7 +1301,7 @@ void CEntity::PreRender() {
         mi->m_nFlags |= 1;
         RpAtomic* atomic;
         if (ami && (atomic = (RpAtomic*)ami->m_pRwObject) != 0 && Func_846460_545(atomic) && atomic->geometry)
-            RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)Func_5426f0_545, 0);
+            RpGeometryForAllMaterials(atomic->geometry, Func_5426f0_545, 0);
         if (mi->m_nAlpha < 0xef)
             mi->m_nAlpha += 0x10;
         else

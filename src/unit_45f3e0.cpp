@@ -1113,7 +1113,7 @@ CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock*
 void Func_4616c0();
 void Func_461940();
 void Func_461a70();
-int Func_461bd0();
+CPed* Func_461bd0();
 void Func_461ff0();
 __declspec(noinline) bool Func_462670(unsigned int param_1);
 __declspec(noinline) bool Func_462780(unsigned int param_1);
@@ -1536,7 +1536,7 @@ void Func_461a70() {
 }
 
 // 0x461bd0
-int Func_461bd0() {
+CPed* Func_461bd0() {
     CPed* playerPed = 0;
     for (int i = 0; i < 8; i++) {
         int idx = ((unsigned char)g_9f7528_462.bufIdx + i) % 8;
@@ -1555,7 +1555,7 @@ int Func_461bd0() {
                         if (ped == playerPed) {
                             tReplayCursor cursor = {off, buf};
                             Func_4610f0(ped, 1.0f, &cursor);
-                            return (intptr_t)playerPed;
+                            return playerPed;
                         }
                     }
                 }
@@ -2333,7 +2333,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     Func_461940();
     ClearSkidmarks();
     Func_461a70();
-    gPlayerInfos[0].m_ped = (CPlayerPed*)(intptr_t)Func_461bd0();
+    gPlayerInfos[0].m_ped = (CPlayerPed*)Func_461bd0();
     if ((char)e == 0) {
         g_9f7047_462 = 1;
         g_9f7498_45f = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x;

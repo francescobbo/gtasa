@@ -515,7 +515,6 @@ void PedIntelligenceDelete(CPedIntelligence*);                // 0x623b00
 
 // 0x5fabb0
 void CPedIntelligence::Func_5fabb0(CTask* param_2) {
-    int param_1 = (intptr_t)this;
     (&this->m_TaskMgr)->SetTaskSecondary(param_2, 3);
     return;
 }
@@ -634,7 +633,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // 0x5faef0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
-    int param_1 = (intptr_t)this;
     CEntity** piVar1;
 
     if ((this->field_748 < gTimeMs) || (param_4 != '\0')) {
@@ -658,7 +656,6 @@ void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
 // 0x5faf80
 // Partial reconstruction: the 0x568e60 call is unwritten and stops at its original address.
 void CPed::Func_5faf80(CEntity* param_2) {
-    int param_1 = (intptr_t)this;
     CEntity** piVar1;
 
     this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
