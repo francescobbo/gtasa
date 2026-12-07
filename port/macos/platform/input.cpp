@@ -442,3 +442,74 @@ HWND SetCapture(HWND h) { return h; }
 BOOL ReleaseCapture(void) { return TRUE; }
 
 }  // extern "C"
+
+// ---- XInput: SDL gamepads, in the order SDL lists them (user 0 = the first) ----
+#include <Xinput.h>
+namespace {
+SDL_Gamepad* gPads[XUSER_MAX_COUNT];
+DWORD gPacket[XUSER_MAX_COUNT];
+SDL_Gamepad* Pad(DWORD user) {
+    if (user >= XUSER_MAX_COUNT) return nullptr;
+    if (!SDL_WasInit(SDL_INIT_GAMEPAD) && !SDL_InitSubSystem(SDL_INIT_GAMEPAD)) return nullptr;
+    if (gPads[user] && !SDL_GamepadConnected(gPads[user])) {
+        SDL_CloseGamepad(gPads[user]);
+        gPads[user] = nullptr;
+    }
+    if (!gPads[user]) {
+        int n = 0;
+        SDL_JoystickID* ids = SDL_GetGamepads(&n);
+        if (ids && (int)user < n) gPads[user] = SDL_OpenGamepad(ids[user]);
+        SDL_free(ids);
+    }
+    return gPads[user];
+}
+SHORT Axis(SDL_Gamepad* g, SDL_GamepadAxis a, bool invert) {
+    int v = SDL_GetGamepadAxis(g, a);  // -32768..32767, y down
+    if (invert) v = -v - 1;            // XInput's y is up
+    return (SHORT)(v < -32768 ? -32768 : v > 32767 ? 32767 : v);
+}
+}  // namespace
+
+extern "C" {
+DWORD XInputGetState(DWORD user, XINPUT_STATE* st) {
+    SDL_Gamepad* g = Pad(user);
+    if (!g) return 1167;  // ERROR_DEVICE_NOT_CONNECTED
+    SDL_UpdateGamepads();
+    XINPUT_GAMEPAD p = {};
+    static const struct {
+        SDL_GamepadButton b;
+        WORD x;
+    } kButtons[] = {{SDL_GAMEPAD_BUTTON_DPAD_UP, XINPUT_GAMEPAD_DPAD_UP},
+                    {SDL_GAMEPAD_BUTTON_DPAD_DOWN, XINPUT_GAMEPAD_DPAD_DOWN},
+                    {SDL_GAMEPAD_BUTTON_DPAD_LEFT, XINPUT_GAMEPAD_DPAD_LEFT},
+                    {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, XINPUT_GAMEPAD_DPAD_RIGHT},
+                    {SDL_GAMEPAD_BUTTON_START, XINPUT_GAMEPAD_START},
+                    {SDL_GAMEPAD_BUTTON_BACK, XINPUT_GAMEPAD_BACK},
+                    {SDL_GAMEPAD_BUTTON_LEFT_STICK, XINPUT_GAMEPAD_LEFT_THUMB},
+                    {SDL_GAMEPAD_BUTTON_RIGHT_STICK, XINPUT_GAMEPAD_RIGHT_THUMB},
+                    {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, XINPUT_GAMEPAD_LEFT_SHOULDER},
+                    {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, XINPUT_GAMEPAD_RIGHT_SHOULDER},
+                    {SDL_GAMEPAD_BUTTON_SOUTH, XINPUT_GAMEPAD_A},
+                    {SDL_GAMEPAD_BUTTON_EAST, XINPUT_GAMEPAD_B},
+                    {SDL_GAMEPAD_BUTTON_WEST, XINPUT_GAMEPAD_X},
+                    {SDL_GAMEPAD_BUTTON_NORTH, XINPUT_GAMEPAD_Y}};
+    for (auto& k : kButtons)
+        if (SDL_GetGamepadButton(g, k.b)) p.wButtons |= k.x;
+    p.bLeftTrigger = (BYTE)(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) * 255 / 32767);
+    p.bRightTrigger = (BYTE)(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) * 255 / 32767);
+    p.sThumbLX = Axis(g, SDL_GAMEPAD_AXIS_LEFTX, false);
+    p.sThumbLY = Axis(g, SDL_GAMEPAD_AXIS_LEFTY, true);
+    p.sThumbRX = Axis(g, SDL_GAMEPAD_AXIS_RIGHTX, false);
+    p.sThumbRY = Axis(g, SDL_GAMEPAD_AXIS_RIGHTY, true);
+    if (memcmp(&p, &st->Gamepad, sizeof p)) gPacket[user]++;
+    st->dwPacketNumber = gPacket[user];
+    st->Gamepad = p;
+    return 0;
+}
+DWORD XInputSetState(DWORD user, XINPUT_VIBRATION* v) {
+    SDL_Gamepad* g = Pad(user);
+    if (!g) return 1167;
+    SDL_RumbleGamepad(g, v->wLeftMotorSpeed, v->wRightMotorSpeed, 1000);
+    return 0;
+}
+}
