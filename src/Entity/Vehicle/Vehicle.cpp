@@ -113,7 +113,7 @@ int gTimeCycleIndex; // 0xc0d064
 unsigned short gNumTempObjects; // 0xc41b10
 float g_cac9f4; // 0xcac9f4
 unsigned int g_cb9048; // 0xcb9048
-unsigned int g_cb9228; // 0xcb9228
+RpClump* g_cb9228; // 0xcb9228
 CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8
 unsigned int g_cb92e9; // 0xcb92e9
 unsigned int g_cb92ec; // 0xcb92ec
@@ -1015,7 +1015,7 @@ RpAtomic* Func_70d520(RpAtomic* atomic, void* data) {
 RwObject* CloneAtomicOntoFrame_70d600(RwObject* object, void* frame) {
     if (object->type == 1) {
         void* clone = RpAtomicClone((RpAtomic *)object);
-        RpClumpAddAtomic((RpClump *)((void*)(uintptr_t)g_cb9228), (RpAtomic *)clone);
+        RpClumpAddAtomic(g_cb9228, (RpAtomic *)clone);
         RpAtomicSetFrame((RpAtomic *)clone, (RwFrame *)frame);
     }
     return object;
@@ -1048,9 +1048,9 @@ int GetFrameHierarchyId(RwFrame* frame);                                        
 void SetUpgradeAtomicFlags(void* atomic, unsigned flags);                                // 0x766920
 void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flags);                          // 0x766940
 void* HasAlphaMaterialCB_4d1a40(char* mat, void* data);                                  // 0x4d1a40
-void SetAtomicRenderCB(void* a, void (*cb)());                                           // 0x766fb0
-void RenderVehicleHiDetail_7679e0();                                                     // 0x7679e0
-void RenderVehicleHiDetailAlpha_7685e0();                                                // 0x7685e0
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                           // 0x766fb0
+RpAtomic* RenderVehicleHiDetail_7679e0(RpAtomic* atomic);                                                     // 0x7679e0
+RpAtomic* RenderVehicleHiDetailAlpha_7685e0(RpAtomic* atomic);                                                // 0x7685e0
 RpAtomic* Func_4d2be0(RpAtomic* atomic, int);                                                        // 0x4d2be0 (second argument: callers push 0, never read)
 bool ReplaceClumpPlates_732d20(RwObject* clump, void* material, unsigned char type);         // 0x732d20
 char gCreatingDamaged; // 0xb12810
@@ -5040,7 +5040,7 @@ void CVehicle::RemoveReplacementUpgrade(unsigned int param_2) {
     RwFrameForAllObjects(uVar1, RemoveUpgradeAtomic_70d, &param_2);
     RwFrameForAllChildren(uVar1, RemoveUpgradeFrame_70d, &param_2);
     RwFrame* uVar2 = GetFrameById((void*)((uintptr_t)gModelInfos[this->m_modelIndex]->m_pRwObject), arg);
-    g_cb9228 = (uintptr_t)this->m_rwObject;
+    g_cb9228 = (RpClump*)this->m_rwObject;
     RwFrameForAllObjects(uVar2, CloneAtomicOntoFrame_70d600, (void*)uVar1);
 }
 

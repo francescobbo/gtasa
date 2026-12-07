@@ -29,7 +29,7 @@ extern char g_c35528; // 0xc35528
 extern unsigned char gB_c35529; // 0xc35529
 extern char gHudOn; // 0xc3552a
 extern char gField_c3552b; // 0xc3552b
-extern int gField_c35574; // 0xc35574
+extern const char* gField_c35574; // 0xc35574
 extern const char* g_c35588; // 0xc35588
 extern short gW_c35594; // 0xc35594
 extern char gField_c35596; // 0xc35596

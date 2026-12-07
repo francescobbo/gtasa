@@ -173,7 +173,7 @@ CTask* CTaskSimpleIKLookAt::Clone() {
 // 0x656410
 bool CTaskSimpleIKLookAt::CreateIKChain(CPed* ped) {
     m_PivotBone = 4;
-    m_IKChain = (IKChain_c*)gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 0, ped, m_EffectorBone, m_EffectorOffset, 4, m_TargetEntity,
+    m_IKChain = (IKChain_c*)gIkMgr.Func_6364f0(g_8a1d6c, 0, ped, m_EffectorBone, m_EffectorOffset, 4, m_TargetEntity,
                                   field_2c, m_OffsetPos, m_Speed, m_nPriority);
     if (!m_IKChain)
         return false;
@@ -274,7 +274,7 @@ CTaskSimpleIKLookAt::~CTaskSimpleIKLookAt() {}
 // slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
 // 0x655ff0
 bool CTaskSimpleIKChain::CreateIKChain(CPed* ped) {
-    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, 3, ped, m_EffectorBone, m_EffectorOffset, m_PivotBone, m_TargetEntity,
+    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0(g_8a1d6c, 3, ped, m_EffectorBone, m_EffectorOffset, m_PivotBone, m_TargetEntity,
                                      field_2c, m_OffsetPos, m_Speed, 3);
     m_IKChain = chain;
     if (chain)
@@ -293,7 +293,7 @@ CTaskSimpleIKPointArm::~CTaskSimpleIKPointArm() {}
 // 0x6567b0
 bool CTaskSimpleIKPointArm::CreateIKChain(CPed* ped) {
     m_PivotBone = 4;
-    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0((intptr_t)g_8a1d6c, (this->field_58 != 0) + 1, ped, m_EffectorBone,
+    IKChain_c* chain = (IKChain_c*)gIkMgr.Func_6364f0(g_8a1d6c, (this->field_58 != 0) + 1, ped, m_EffectorBone,
                                      m_EffectorOffset, 4, m_TargetEntity, field_2c, m_OffsetPos, m_Speed, 3);
     m_IKChain = chain;
     return chain != 0;

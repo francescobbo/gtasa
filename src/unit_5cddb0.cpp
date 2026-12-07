@@ -92,7 +92,7 @@ const RwTexDictionary* Func_5cdf70(void* a0, const RwTexDictionary* a1) { return
 const char* GetFrameNodeName(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
-void SetAtomicRenderCB(void* atomic, int cb);                       // 0x766fb0
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                       // 0x766fb0
 void SetAtomicModelId(void* atomic, int id);                        // 0x7668b0
 
 // clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
@@ -105,7 +105,7 @@ RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
     CBaseModelInfo* mi = GetModelInfoByName(name, &id);
     if (mi) {
         CAtomicModelInfo* obj = mi->AsAtomicModelInfoPtr();
-        SetAtomicRenderCB(((void*)atomic), 0);
+        SetAtomicRenderCB(atomic, 0);
         if (damaged) {
             CDamageAtomicModelInfo* dmg = obj->AsDamageAtomicModelInfoPtr();
             dmg->SetDamagedAtomic(atomic);

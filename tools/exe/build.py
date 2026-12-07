@@ -6,7 +6,7 @@ Usage: build.py [-v]     (incremental: only stale units are recompiled)
 Outputs in build/exe/: obj/*.obj, data.obj, stubs.obj, runtime.obj, gta.res, *.lib,
 gta-sa-decomp.exe/.map, symbols.tsv (stub records for ./next), build.log (warnings).
 """
-import collections, glob, os, re, struct, subprocess, sys
+import collections, glob, os, re, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -169,6 +169,8 @@ def unit_dependencies(srcs):
 
 
 def lock_holder(path):
+    if not shutil.which("lslocks"):  # Linux only (util-linux); macOS has no equivalent
+        return "another build.py / declcheck.py run"
     """Who holds the flock on path (lslocks), for the waiting message."""
     r = subprocess.run(["lslocks", "-n", "-o", "PID,PATH"], capture_output=True, text=True)
     for line in r.stdout.splitlines():
@@ -755,6 +757,7 @@ def main():
         orig_imports[fn] = dll
     gen = collections.defaultdict(list)
     code_alias = collections.defaultdict(set)   # addr -> names (stubs)
+    iat_alias = {}                              # name -> __imp_ symbol (a data name for an IAT slot)
     data_labels = {}                            # name -> addr
     nameonly_code, nameonly_data = set(), set()
     how = collections.Counter()
@@ -781,6 +784,13 @@ def main():
                 how["data, no address (placeholder)"] += 1
             warn(f"NO ADDRESS {name}  (used in {', '.join(os.path.basename(o) for o in sorted(undefined[name]))})")
             continue
+        if imp and a in orig.iat and imp[0] not in GEN_DLLS:
+            # the name is the IAT slot itself (asm `call [slot]`): link it to the SDK lib's import pointer
+            slot = [x for x in libsyms if x.startswith("__imp_") and relocs.undecorate_c(x[6:]) == imp[1]]
+            if len(slot) == 1:
+                iat_alias[name] = slot[0]
+                how["IAT slot (alias of the import pointer)"] += 1
+                continue
         imp = orig.import_at(a)  # resolved to an original `jmp [IAT]` thunk: an import without dllimport
         if imp:
             if imp[0] in GEN_DLLS:
@@ -1123,6 +1133,7 @@ def main():
            "/NODEFAULTLIB:LIBC"]  # VC6-built third_party objects name VC6's single-threaded CRT; the game uses libcmt
     cmd += [win(o) for _, o in objs] + [win(rt_obj), win(os.path.join(B, "data.obj")),
                                          win(os.path.join(B, "stubs.obj")), win(os.path.join(B, "gta.res"))]
+    cmd += [f"/ALTERNATENAME:{n}={t}" for n, t in sorted(iat_alias.items())]
     cmd += [l + ".lib" for l in SDK_LIBS if l in libs] + [win(l) for l in genlibs]
     # arguments in a response file: the command line passes Windows' 32767-character limit
     rsp = os.path.join(B, "link.rsp")

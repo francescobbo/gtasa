@@ -34,7 +34,7 @@ IMediaSeeking* gMovie_d1dc44; // 0xd1dc44
 
 extern unsigned int g_77a9e5[]; // 0x77a9e5: code bytes, range start of Func_77a9d0 (read as words)
 extern unsigned int g_77aa18[]; // 0x77aa18: code bytes, range end of Func_77a9d0
-extern void* const g_8a00d8;    // 0x8a00d8: call target read through the asm call in Func_77a9d0 (a code address in .rdata, peek: table of code addresses). keep extern: .rdata table of code addresses
+extern void* const g_8a00d8;    // 0x8a00d8: the IAT slot of kernel32!GetCurrentThread, called by the asm in Func_77a9d0 (call [slot]); tools/exe/build.py links it to __imp__GetCurrentThread@0
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the

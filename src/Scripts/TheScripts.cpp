@@ -165,7 +165,7 @@ void Func_43d030_89c(CPed* ped, int a);                                         
 void ReleaseMissionObject(CObject* o);                                             // 0x48bbe0 object no longer needed
 void RpClumpForAllAtomics(void* c, void* cb, void* data);                    // 0x77e360
 void Fn_lit();                                                                      // 0x4cf2e0 (a callback, passed by address)
-void RenderCutsceneAtomic();                                                        // 0x767e50 (passed by address as the callback's data)
+RpAtomic* RenderCutsceneAtomic(RpAtomic* atomic);                                                        // 0x767e50 (passed by address as the callback's data)
 void Func_59f0e0_9db(unsigned char a, unsigned char b, unsigned short c); // 0x59f0e0
 int GetActualScriptThingIndex(int handle, unsigned char type);              // 0x488d00
 CVector* FindPlayerCoors_560f20(int player);                             // 0x560f20

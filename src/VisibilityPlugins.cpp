@@ -203,10 +203,10 @@ unsigned short Func_766a40(void* atomic) {
     return RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags;
 }
 
-void* AtomicDefaultRenderCB(RpAtomic* atomic); // 0x77d9b0
+RpAtomic* AtomicDefaultRenderCB(RpAtomic* atomic); // 0x77d9b0
 
 // 0x766a90
-void* Func_766a90(RpAtomic* atomic) {
+RpAtomic* Func_766a90(RpAtomic* atomic) {
     CMatrix* m = (CMatrix*)RwFrameGetLTM(atomic->parent);
     CVector* camera = g_d14058;
     CVector d = {m->pos.x - camera->x, m->pos.y - camera->y, m->pos.z - camera->z};
@@ -326,12 +326,12 @@ RpAtomic* Func_766f80(RpAtomic* atomic) {
 }
 
 // 0x766fb0
-void SetAtomicRenderCB(RpAtomic* atomic, void (*cb)(RpAtomic*)) {
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb) {
     if (!cb)
-        cb = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+        cb = AtomicDefaultRenderCB;
     atomic->renderCallBack = cb;
     if (!cb) {
-        void (*def)(RpAtomic*) = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+        RpAtomicCallBackRender def = AtomicDefaultRenderCB;
         atomic->renderCallBack = def;
     }
 }
@@ -373,7 +373,8 @@ void RenderOneEntity_569290(CEntity* e); // 0x569290
 // Entity render callback for the sorted lists. A distance-fading entity
 // renders its atomic or clump with the computed alpha.
 // 0x767260
-void Func_767260(CEntity* e, float dist) {
+void Func_767260(void* obj, float dist) {
+    CEntity* e = (CEntity*)obj;
     typedef void (*RS)(int, int);
     if (!e->m_rwObject)
         return;
@@ -526,8 +527,8 @@ RpAtomic* RenderVehicleBigHi_767af0(RpAtomic* atomic) {
 }
 
 // 0x767240
-void RenderQueuedVehicleAtomic_767240(RpAtomic* atomic, float) {
-    AtomicDefaultRenderCB(atomic);
+void RenderQueuedVehicleAtomic_767240(void* atomic, float) {
+    AtomicDefaultRenderCB((RpAtomic*)atomic);
 }
 
 static RpAtomic* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDistance, double sortOffset) {
@@ -540,7 +541,7 @@ static RpAtomic* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDista
     if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028 || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.10000000149011612)) {
         AlphaObjectInfo data;
         data.obj = atomic;
-        data.callback = (void*)RenderQueuedVehicleAtomic_767240;
+        data.callback = RenderQueuedVehicleAtomic_767240;
         if (flags & 0x40)
             data.distance = (float)(distance - sortOffset);
         else
@@ -699,10 +700,9 @@ void Func_768300() {
 
 // calls each entry's function (data.callback) with its data.obj and distance, the largest distance first, for
 // the underwater entity list / the entity list (the latter then 0x768500)
-typedef void (*SortedCB_768)(void* obj, float key);
 static inline void CallAllBackwards_768(CLinkList<AlphaObjectInfo>& l) {
     for (CLinkNode<AlphaObjectInfo>* n = l.usedTail.prev; n != &l.usedHead; n = n->prev)
-        ((SortedCB_768)n->data.callback)(n->data.obj, n->data.distance);
+        n->data.callback(n->data.obj, n->data.distance);
 }
 // 0x768040
 void Func_768040() { CallAllBackwards_768(gAlphaUnderwaterEntityList); }
@@ -837,12 +837,12 @@ void Func_768be0() {
 bool AddToRenderList(CEntity* e, float dist) {
     AlphaObjectInfo d;
     d.obj = e;
-    d.callback = (void*)Func_767260;
+    d.callback = Func_767260;
     d.distance = dist;
     if (e->m_modelIndex == gModelC) {
         AlphaObjectInfo d4;
         d4.obj = e;
-        d4.callback = (void*)Func_767260;
+        d4.callback = Func_767260;
         d4.distance = dist;
         if (gAlphaReallyDrawLastList.InsertSorted(&d4))
             return true;
@@ -926,7 +926,7 @@ void __fastcall Func_7674d0(BufferOwner* obj) {
 
 
 // 0x767c00
-void* RenderVehicleTrainHi_767c00(RpAtomic* atomic) {
+RpAtomic* RenderVehicleTrainHi_767c00(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c >= g_d14040)
         return atomic;
     if (gVehicleCameraDistanceSquared_d1402c >= g_d1404c)
@@ -947,7 +947,7 @@ void* RenderVehicleTrainHi_767c00(RpAtomic* atomic) {
 }
 
 // 0x767d40
-void* RenderBoatHi_767d40(RpAtomic* atomic) {
+RpAtomic* RenderBoatHi_767d40(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c >= g_d14048)
         return atomic;
     if (gVehicleCameraDistanceSquared_d1402c >= g_d1404c)
@@ -971,44 +971,44 @@ template void CLinkList<AlphaObjectInfo>::Remove(CLinkNode<AlphaObjectInfo>* n);
 
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the first sorted list (0xd14068).
 // 0x7683b0
-bool Func_7683b0(int a, float key) {
-    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)RenderQueuedVehicleAtomic_767240, key};
+bool Func_7683b0(void* a, float key) {
+    AlphaObjectInfo d = {a, RenderQueuedVehicleAtomic_767240, key};
     void* r = gAlphaList.InsertSorted(&d);
     return r != 0;
 }
 
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the second sorted list (0xd140c0).
 // 0x7683e0
-bool Func_7683e0(int a, float key) {
-    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)RenderQueuedVehicleAtomic_767240, key};
+bool Func_7683e0(void* a, float key) {
+    AlphaObjectInfo d = {a, RenderQueuedVehicleAtomic_767240, key};
     return gAlphaBoatAtomicList.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, Func_767260, key} into the fourth sorted list (0xd14170).
 // 0x768410
-bool Func_768410(int a, float key) {
-    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)Func_767260, key};
+bool Func_768410(void* a, float key) {
+    AlphaObjectInfo d = {a, Func_767260, key};
     return gAlphaUnderwaterEntityList.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, key, b} into the third sorted list (0xd14118). b is the caller's third argument.
 // 0x768440
-bool Func_768440(int a, float key, int b) {
-    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)(intptr_t)b, key};
+bool Func_768440(void* a, float key, void (*b)(void* obj, float distance)) {
+    AlphaObjectInfo d = {a, b, key};
     return gAlphaEntityList.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, RenderQueuedVehicleAtomic_767240, key} into the fifth sorted list (0xd141c8).
 // 0x768470
-bool Func_768470(int a, float key) {
-    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)RenderQueuedVehicleAtomic_767240, key};
+bool Func_768470(void* a, float key) {
+    AlphaObjectInfo d = {a, RenderQueuedVehicleAtomic_767240, key};
     return gAlphaReallyDrawLastList.InsertSorted(&d) ? true : false;
 }
 
 // Inserts {a, Func_767260, key} into the fifth sorted list (0xd141c8).
 // 0x7684a0
-bool Func_7684a0(int a, float key) {
-    AlphaObjectInfo d = {(void*)(intptr_t)a, (void*)Func_767260, key};
+bool Func_7684a0(void* a, float key) {
+    AlphaObjectInfo d = {a, Func_767260, key};
     return gAlphaReallyDrawLastList.InsertSorted(&d) ? true : false;
 }
 
@@ -1028,7 +1028,7 @@ RpAtomic* Func_768720(RpAtomic* atomic) {
         t.z = pos->pos.z - cam->z;
         float dot = m->at.x * t.x + m->at.y * t.y + m->at.z * t.z;
         d.obj = atomic;
-        d.callback = (void*)RenderQueuedVehicleAtomic_767240;
+        d.callback = RenderQueuedVehicleAtomic_767240;
         d.distance = (float)(dot * 20.0 + gVehicleCameraDistanceSquared_d1402c);
         if (!gAlphaList.InsertSorted(&d))
             AtomicDefaultRenderCB(atomic);
@@ -1052,7 +1052,7 @@ RpAtomic* Func_7687e0(RpAtomic* atomic) {
         t.z = pos->pos.z - cam->z;
         float r = -(m->right.x * t.x + m->right.y * t.y + m->right.z * t.z) - (m->up.x * t.x + m->up.y * t.y + m->up.z * t.z);
         d.obj = atomic;
-        d.callback = (void*)RenderQueuedVehicleAtomic_767240;
+        d.callback = RenderQueuedVehicleAtomic_767240;
         d.distance = (float)(r + gVehicleCameraDistanceSquared_d1402c);
         if (!gAlphaList.InsertSorted(&d))
             AtomicDefaultRenderCB(atomic);
@@ -1073,7 +1073,7 @@ RpAtomic* RenderVehicleTrainHiAlpha_7689f0(RpAtomic* atomic) {
     if (!queue && ((flags & 0x80) || distance * 0.10000000149011612 < depth * depth))
         return atomic;
     float key = (flags & 0x40) ? (float)(distance - 0.00009999999747378752) : depth + distance;
-    AlphaObjectInfo d = {atomic, (void*)RenderQueuedVehicleAtomic_767240, key};
+    AlphaObjectInfo d = {atomic, RenderQueuedVehicleAtomic_767240, key};
     if (!gAlphaList.InsertSorted(&d))
         AtomicDefaultRenderCB(atomic);
     return atomic;
@@ -1093,7 +1093,7 @@ RpAtomic* RenderBoatHiAlpha(RpAtomic* atomic) {
         if (*flags & 0x40) {
             AlphaObjectInfo d;
             d.obj = atomic;
-            d.callback = (void*)RenderQueuedVehicleAtomic_767240;
+            d.callback = RenderQueuedVehicleAtomic_767240;
             d.distance = dist;
             if (!gAlphaBoatAtomicList.InsertSorted(&d))
                 AtomicDefaultRenderCB(atomic);

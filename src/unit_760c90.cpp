@@ -347,13 +347,13 @@ void* FindTextureByKey(void* dictionary, unsigned key) {
 
 // 0x761d00
 int Im2DRenderPrimitive(int type, void* verts, int n) {
-    return ((int (*)(int, void*, int))gRwEngineInstance->dOpenDevice.fpIm2DRenderPrimitive)(type, verts, n);
+    return gRwEngineInstance->dOpenDevice.fpIm2DRenderPrimitive(type, verts, n);
 }
 
 // RwIm2DRenderLine through the engine table (+0x28): verts, count, the two vertex indices
 // 0x761d30
 int RwIm2DRenderLine(void* verts, int n, int v1, int v2) {
-    return ((int (*)(void*, int, int, int))gRwEngineInstance->dOpenDevice.fpIm2DRenderLine)(verts, n, v1, v2);
+    return gRwEngineInstance->dOpenDevice.fpIm2DRenderLine(verts, n, v1, v2);
 }
 
 DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
@@ -361,7 +361,7 @@ DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
 // RenderWare engine table +0x34: indexed 2D primitive
 // 0x761d10 target: ?Im2DRenderIndexed@@YAHHPAXH0H@Z
 __declspec(noinline) int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni) {
-    return ((int (*)(int, void*, int, void*, int))gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive)(prim, verts, nv, idx, ni);
+    return gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(prim, verts, nv, idx, ni);
 }
 
 // GlobalMemoryStatus: physical memory in use (total - available) minus the value of the previous call.

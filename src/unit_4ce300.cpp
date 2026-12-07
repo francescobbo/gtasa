@@ -36,7 +36,7 @@ int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void* GetAnimHierarchyFromClump(void* clump);        // 0x761960
-void SetAtomicRenderCB(RpAtomic* atomic, void* cb);      // 0x766fb0
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x766fb0
 
 int IsBuildingAtomic(RpAtomic* atomic);       // 0x5f3a10
 void SetupBuildingAtomic(RpAtomic* atomic);   // 0x5f39d0
@@ -142,7 +142,7 @@ void CClumpModelInfo::SetAnimFile(const char* name) {
 
 // 0x4cf2e0
 RpAtomic* Fn_lit(RpAtomic* a0, void* a1) {
-    SetAtomicRenderCB(a0, a1);
+    SetAtomicRenderCB(a0, (RpAtomicCallBackRender)a1); // the callback data is the render callback
     return a0;
 }
 
@@ -282,7 +282,7 @@ int Func_4d1010(RpAtomic* p0, float* p1) {
 }
 
 extern RwObjectNameIdAssocation g_lit_916250[]; // 0x916250 keep extern: no count in the code (12-byte entries: name, id, flags)
-void Fn_lit_767db0();       // 0x767db0
+RpAtomic* Fn_lit_767db0(RpAtomic* atomic);       // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510
 void CPedModelInfo::IncrementVoice() {

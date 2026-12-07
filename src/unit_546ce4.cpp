@@ -155,7 +155,7 @@ void GetNameAndDamage_547130(const char* node, char* name, bool* damaged) {
 
 int gLoadingModelId_bfeb30; // 0xbfeb30
 const char* GetFrameNodeName(void* frame);           // 0x763c00
-void SetAtomicRenderCB(RpAtomic* atomic, void (*cb)(RpAtomic*)); // 0x766fb0
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb); // 0x766fb0
 void SetAtomicModelId(RpAtomic* atomic, short id);              // 0x7668b0
 // atomic model clump callback: each atomic moves out of the clump onto its own frame and becomes the
 // model's (damaged) atomic

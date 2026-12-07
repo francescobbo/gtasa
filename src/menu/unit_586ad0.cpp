@@ -82,7 +82,7 @@ float gArr_c3550c[7]; // 0xc3550c
 char g_c35528; // 0xc35528
 unsigned char gB_c35529; // 0xc35529
 char gField_c3552b; // 0xc3552b
-int gField_c35574; // 0xc35574
+const char* gField_c35574; // 0xc35574
 const char* g_c35588; // 0xc35588
 short gW_c35594; // 0xc35594
 char gField_c35596; // 0xc35596
@@ -4275,7 +4275,7 @@ void Func_597240() {
             gVehNameState = 2;
             gVehNameTime = 0;
             gVehNameFade = 0;
-            gField_c35574 = (intptr_t)req;
+            gField_c35574 = req;
             if (g_c35a58 == 1 || g_c35a58 == 2)
                 g_c35a58 = 3;
         }
@@ -4313,7 +4313,7 @@ void Func_597240() {
             if (gVehNameFade < 0) {
                 gVehNameTime = 0;
                 gVehNameState = 2;
-                gField_c35574 = (intptr_t)gVehNameLast_c35584;
+                gField_c35574 = gVehNameLast_c35584;
                 gVehNameFade = 0;
             }
             alpha = (float)(gVehNameFade / 1000.0 * 255.0);
@@ -4338,7 +4338,7 @@ void Func_597240() {
     Font_736db0(CRGBA(0, 0, 0, a));
     if (g_abbe20)
         PrintString((float)(SW - SW / 640.0 * 32.0), (float)(gScreenH - gScreenH / 448.0 * 104.0),
-                    (const char*)(intptr_t)gField_c35574);
+                    gField_c35574);
     Func_736c90(0.0f);
 }
 

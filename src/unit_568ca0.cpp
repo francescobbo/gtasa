@@ -536,7 +536,7 @@ AlphaObjectNode* gRenderListA_d14128; // 0xd14128 (head; sentinel 0xd1412c)
 AlphaObjectNode gRenderListAEnd_d1412c; // 0xd1412c
 AlphaObjectNode* gRenderListB_d14180; // 0xd14180 (head; sentinel 0xd14184)
 AlphaObjectNode gRenderListBEnd_d14184; // 0xd14184
-void Func_767260(CEntity* e, float dist);      // 0x767260 (a render callback, compared by address)
+void Func_767260(void* obj, float dist);      // 0x767260 (a render callback, compared by address)
 void Func_6f9070();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
 void RequestModel_408b00(int id, int flags);   // 0x408b00
@@ -637,12 +637,12 @@ void Func_569980() {
     for (i = 0; i < gNumLodList; i++)
         PreRender_5697(gListD[i]);
     for (AlphaObjectNode* n = gRenderListA_d14128; n != &gRenderListAEnd_d1412c; n = n->next)
-        if (n->data.callback == (void*)Func_767260) {
+        if (n->data.callback == Func_767260) {
             ((CEntity*)n->data.obj)->m_flags &= 0xfffdffff;
             PreRender_5697((CEntity*)n->data.obj);
         }
     for (AlphaObjectNode* n = gRenderListB_d14180; n != &gRenderListBEnd_d14184; n = n->next)
-        if (n->data.callback == (void*)Func_767260) {
+        if (n->data.callback == Func_767260) {
             ((CEntity*)n->data.obj)->m_flags &= 0xfffdffff;
             PreRender_5697((CEntity*)n->data.obj);
         }

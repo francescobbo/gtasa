@@ -83,7 +83,7 @@ unsigned char gD44a_9e6a88; // 0x9e6a88
 CPlayerPed* gD44a_9ef5e8; // 0x9ef5e8
 unsigned char gD44a_9ef5ec; // 0x9ef5ec
 char g_9ef5ed; // 0x9ef5ed
-int g_9ef5f0; // 0x9ef5f0
+CPhoneBooth* g_9ef5f0; // 0x9ef5f0
 CGarage* gGarageInside; // 0xbfcc64
 CGarage* gGarageNotOutside; // 0xbfcc68
 extern int gScreenW; // 0xca3db0
@@ -3945,7 +3945,7 @@ bool CPhoneBoothList::Func_4584c0(int a0) {
 }
 
 // 0x458500
-char CPhoneBoothList::Func_458500(int a0) { return g_9ef5f0 == a0 * 52 + (intptr_t)this + 8; }
+char CPhoneBoothList::Func_458500(int a0) { return g_9ef5f0 == &booths[a0]; }
 
 // 0x458cc0
 char CPackedFieldView::Func_458cc0(int a0) { return (field_18 & a0) != 0; }
@@ -4313,13 +4313,13 @@ void Func_458160(CAnimBlendAssociation* param_1, void* data) {
     if (param_2->state == 4) {
         g_9ef5f4 = (uVar5 & 0xffff) + gTimeMs;
         g_9ef5ed = 1;
-        g_9ef5f0 = (intptr_t)param_2;
+        g_9ef5f0 = param_2;
         gD44a_9ef5ec = 0;
         param_2->state = 7;
     } else {
         g_9ef5f4 = (uVar5 & 0xffff) + gTimeMs;
         g_9ef5ed = 1;
-        g_9ef5f0 = (intptr_t)param_2;
+        g_9ef5f0 = param_2;
         gD44a_9ef5ec = 0;
         param_2->state = 8;
         param_2->field_24 = gTimeMs;

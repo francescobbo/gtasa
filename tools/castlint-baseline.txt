@@ -8,9 +8,9 @@ same-type-cast 0
 original-pun 67
 pointer-bytes 0
 pointer-in-file 20
-intptr-narrowed 83
+intptr-narrowed 70
 literal-sizeof 0
 helper-no-arg 231
 variadic-cast 0
 float-to-unsigned 290
-fptr-cast 109
+fptr-cast 79

@@ -76,7 +76,7 @@ void* Func_8361d0(int size, int perBlock, int align, unsigned hint);            
 void Func_8335c0(int* width, int* height, unsigned typeAndFormat);                // 0x8335c0 (RenderWare): adjust size
 HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out); // 0x764610 (platform/unit_70a21d.cpp)
 
-#define RWALLOC(list) ((*(void* (**)(void*, unsigned)) & gRwEngineInstance->memoryAlloc)(list, 0x30411))
+#define RWALLOC(list) (gRwEngineInstance->memoryAlloc(list, 0x30411))
 
 // CWeaponModelInfo init: clump init, then no weapon info (+0x24)
 // 0x4d3c80
@@ -86,7 +86,7 @@ void CWeaponModelInfo::Init() {
 }
 
 int Fn_lit(int atomic, int cb);                                           // 0x4cf2e0
-void RenderWeaponCB();                                                    // 0x767e90
+RpAtomic* RenderWeaponCB(RpAtomic* atomic);                                                    // 0x767e90
 void* GetFrameFromName(void* clump, const char* name);                    // 0x4cf460
 char* GetFirstObject(void* frame);                                        // 0x761730
 void SetAtomicAlpha(void* atomic, int alpha);                             // 0x70caf0
@@ -95,7 +95,7 @@ void SetAtomicAlpha(void* atomic, int alpha);                             // 0x7
 void CWeaponModelInfo::SetClump(RpClump* clumpArg) {
     void* clump = clumpArg;
     CClumpModelInfo::SetClump(clumpArg); // 0x4cefb0
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Fn_lit, (void *)((intptr_t)RenderWeaponCB));
+    RpClumpForAllAtomics((RpClump *)clump, Fn_lit, (void *)((intptr_t)RenderWeaponCB));
     void* f = GetFrameFromName(clump, "gunflash");
     if (!f)
         return;
@@ -692,7 +692,7 @@ void RemoveRasterFromList(CRaster* r) {
             gRasterList = n->next;
     } else
         prev->next = n->next;
-    (*(void (**)(void*, void*))&gRwEngineInstance->memoryFree)(gRasterNodeList, n);
+    gRwEngineInstance->memoryFree(gRasterNodeList, n);
 }
 
 // Device lost: releases the D3D resources of the listed top-level rasters that live in
@@ -704,7 +704,7 @@ int DestroyFreeList_4d5(void* list); // 0x8363d0
 void FreeRasterList_4d5620() {
     while (gRasterList) {
         CListNode* next = gRasterList->next;
-        (*(void (**)(void*, void*))&gRwEngineInstance->memoryFree)(gRasterNodeList, gRasterList);
+        gRwEngineInstance->memoryFree(gRasterNodeList, gRasterList);
         gRasterList = next;
     }
     if (gRasterNodeList) {
@@ -809,7 +809,7 @@ int CreateTextureRaster(CRaster* r, CRasterExt* ext) {
     if (FAILED(hr)) {
         if (ext->d3dFormat == D3DFMT_P8 && ext->palette) {
             FreePaletteId((unsigned short)ext->palette->id);
-            (*(void (**)(void*, void*))&gRwEngineInstance->memoryFree)(gPaletteFreeList, ext->palette);
+            gRwEngineInstance->memoryFree(gPaletteFreeList, ext->palette);
             ext->palette = 0;
         }
         return 0;
@@ -878,7 +878,7 @@ int DestroyRaster_4d5b90(void* unused, CRaster* r) {
             if (ext->palette) {
                 RemoveRasterFromList(r);
                 FreePaletteId((unsigned short)ext->palette->id);
-                (*(void (**)(void*, void*))&gRwEngineInstance->memoryFree)(gPaletteFreeList, ext->palette);
+                gRwEngineInstance->memoryFree(gPaletteFreeList, ext->palette);
                 ext->palette = 0;
             } else if (ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50)
                 RemoveRasterFromList(r);

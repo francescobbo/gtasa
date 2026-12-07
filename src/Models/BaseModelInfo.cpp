@@ -33,7 +33,7 @@ int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
 void GetFirstAtomic(int);                 // 0x761690
 void GetAnimHierarchyFromClump(int);                 // 0x761960
-void SetAtomicRenderCB(int, int);      // 0x766fb0
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);      // 0x766fb0
 int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
 int IsMatFxAtomic(RpAtomic* atomic);            // 0x5f1910

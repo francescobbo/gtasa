@@ -31,14 +31,16 @@ struct RwDevice {
     RwReal zBufferFar;                         // +0xc
     RwRenderStateSetFunction fpRenderStateSet; // +0x10
     RwRenderStateGetFunction fpRenderStateGet; // +0x14
-    void* fpIm2DRenderLine;                    // +0x18
-    void* fpIm2DRenderTriangle;                // +0x1c
-    void* fpIm2DRenderPrimitive;               // +0x20
-    void* fpIm2DRenderIndexedPrimitive;        // +0x24
-    void* fpIm3DRenderLine;                    // +0x28
-    void* fpIm3DRenderTriangle;                // +0x2c
-    void* fpIm3DRenderPrimitive;               // +0x30
-    void* fpIm3DRenderIndexedPrimitive;        // +0x34
+    // the SDK's RwIm2D/RwIm3D...Function types (rwplcore.h); vertices are RwIm2DVertex*, primType a RwPrimitiveType
+    RwBool (*fpIm2DRenderLine)(void* vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2);                  // +0x18
+    RwBool (*fpIm2DRenderTriangle)(void* vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2, RwInt32 vert3); // +0x1c
+    RwBool (*fpIm2DRenderPrimitive)(RwInt32 primType, void* vertices, RwInt32 numVertices);                         // +0x20
+    RwBool (*fpIm2DRenderIndexedPrimitive)(RwInt32 primType, void* vertices, RwInt32 numVertices, void* indices,
+                                           RwInt32 numIndices);                                                     // +0x24
+    RwBool (*fpIm3DRenderLine)(RwInt32 vert1, RwInt32 vert2);                                                       // +0x28
+    RwBool (*fpIm3DRenderTriangle)(RwInt32 vert1, RwInt32 vert2, RwInt32 vert3);                                    // +0x2c
+    RwBool (*fpIm3DRenderPrimitive)(RwInt32 primType);                                                              // +0x30
+    RwBool (*fpIm3DRenderIndexedPrimitive)(RwInt32 primType, void* indices, RwInt32 numIndices);                   // +0x34
 };
 
 struct RwStringFunctions { // the SDK's vec...Func types (rwplcore.h), RwChar = char
@@ -79,8 +81,8 @@ struct RwGlobals {
     RwLinkList dirtyFrameList;                        // +0xe8
     RwStringFunctions stringFuncs;                    // +0xf0
     RwMemoryFunctions memoryFuncs;                    // +0x134
-    void* (*memoryAlloc)(size_t size, RwUInt32 hint); // +0x144
-    void (*memoryFree)(void* mem);                    // +0x148 (a RwMemoryFreeFn)
+    void* (*memoryAlloc)(void* freeList, RwUInt32 hint);     // +0x144 RwMemoryAllocFn: RwFreeList*, hint
+    void* (*memoryFree)(void* freeList, void* data);         // +0x148 RwMemoryFreeFn: returns the RwFreeList*
     RwMetrics* metrics;                               // +0x14c
     int engineStatus;                                 // +0x150 RwEngineStatus
     RwUInt32 resArenaInitSize;                        // +0x154

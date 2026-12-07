@@ -1,3 +1,4 @@
+#include "RwFileFunctions.h"
 #include "Common.h"
 #include "CColFileHeader.h"
 #include "ColPoint.h"
@@ -362,16 +363,16 @@ __declspec(noinline) int FileClose(FILE* f) { return fclose(f); }
 // size of an open file; the position is kept
 // 0x548980
 int FileGetSize(FILE* f) {
-    int pos = ((int (*)(FILE*))((void**)RwOsGetFileInterface())[10])(f);
-    ((void (*)(FILE*, int, int))((void**)RwOsGetFileInterface())[8])(f, 0, SEEK_END);
-    int size = ((int (*)(FILE*))((void**)RwOsGetFileInterface())[10])(f);
-    ((void (*)(FILE*, int, int))((void**)RwOsGetFileInterface())[8])(f, pos, SEEK_SET);
+    int pos = RwOsGetFileInterface()->ftell(f);
+    RwOsGetFileInterface()->fseek(f, 0, SEEK_END);
+    int size = RwOsGetFileInterface()->ftell(f);
+    RwOsGetFileInterface()->fseek(f, pos, SEEK_SET);
     return size;
 }
 
 // 0x5489d0
 int FileTell(FILE* stream) {
-    return ((int (*)(FILE*))((void**)RwOsGetFileInterface())[10])(stream);
+    return RwOsGetFileInterface()->ftell(stream);
 }
 
 // 0x548a00

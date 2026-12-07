@@ -468,7 +468,7 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, in
         v[2].color = packed;
         v[2].u = (gSinTable_c40ef0[c] + 1.0f) * kHalf;
         v[2].v = (gSinTable_c40ef0[s] + 1.0f) * kHalf;
-        (*(int (**)(void*, int, int, int, int))&gRwEngineInstance->dOpenDevice.fpIm2DRenderTriangle)(gSpriteVerts, 3, 2, 1, 0);
+        gRwEngineInstance->dOpenDevice.fpIm2DRenderTriangle(gSpriteVerts, 3, 2, 1, 0);
     }
 }
 

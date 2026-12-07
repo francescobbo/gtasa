@@ -1224,7 +1224,6 @@ static inline unsigned RgbaToArgb_742(unsigned c) {
 // the bytes in RGBA order as passed)
 // 0x7428d0
 void Func_7428d0(unsigned c1, unsigned c2) {
-    typedef void (*IP)(int, void*, int, void*, int);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
@@ -1237,12 +1236,12 @@ void Func_7428d0(unsigned c1, unsigned c2) {
     gQuadCol1_cdb034 = gQuadCol0_cdb018;
     gQuadCol2_cdb050 = gQuadCol0_cdb018;
     gQuadCol3_cdb06c = gQuadCol0_cdb018;
-    ((IP)gRwEngineInstance->dOpenDevice.fpIm3DRenderIndexedPrimitive)(3, &gF_cdb008, 4, gQuadIndices_94d29c, 6);
+    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, &gF_cdb008, 4, gQuadIndices_94d29c, 6);
     gQuadCol0_cdb018 = RgbaToArgb_742(c2);
     gQuadCol1_cdb034 = gQuadCol0_cdb018;
     gQuadCol2_cdb050 = gQuadCol0_cdb018;
     gQuadCol3_cdb06c = gQuadCol0_cdb018;
-    ((IP)gRwEngineInstance->dOpenDevice.fpIm3DRenderIndexedPrimitive)(3, &gF_cdb008, 4, gQuadIndices_94d29c, 6);
+    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, &gF_cdb008, 4, gQuadIndices_94d29c, 6);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -1254,7 +1253,6 @@ void Func_7428d0(unsigned c1, unsigned c2) {
 // the screen raster over the screen again in colour c (bytes RGBA), modulating x2 (dest blend 7)
 // 0x742790
 void Func_742790(RwRaster* raster, unsigned c) {
-    typedef void (*IP)(int, void*, int, void*, int);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
@@ -1267,7 +1265,7 @@ void Func_742790(RwRaster* raster, unsigned c) {
     gQuadCol3_cdb06c = gQuadCol0_cdb018;
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDDESTALPHA);
-    ((IP)gRwEngineInstance->dOpenDevice.fpIm3DRenderIndexedPrimitive)(3, &gF_cdb008, 4, gQuadIndices_94d29c, 6);
+    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, &gF_cdb008, 4, gQuadIndices_94d29c, 6);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -1932,18 +1930,17 @@ void* CShadowCamera::SetSize(float size) {
     return camera;
 }
 
-void* AtomicDefaultRenderCB(void* atomic); // 0x77d9b0
+RpAtomic* AtomicDefaultRenderCB(RpAtomic* atomic); // 0x77d9b0
 // renders the atomic with the default callback, keeping its own
 // 0x744d00
 RpAtomic* Func_744d00(RpAtomic* atomic, void* data) {
-    typedef void* (*CB)(void*);
     RpAtomic* at = atomic;
-    CB cb = (CB)at->renderCallBack;
-    at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+    RpAtomicCallBackRender cb = at->renderCallBack;
+    at->renderCallBack = AtomicDefaultRenderCB;
     AtomicDefaultRenderCB(atomic);
-    at->renderCallBack = (void (*)(RpAtomic*))cb;
+    at->renderCallBack = cb;
     if (!cb)
-        at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+        at->renderCallBack = AtomicDefaultRenderCB;
     return atomic;
 }
 
@@ -2111,17 +2108,16 @@ RwCamera* CShadowCamera::RenderAtomic(RpAtomic* atomic) {
     unsigned col = 0xffffff;
     RwCameraClear(camera, (RwRGBA *)(&col), 3);
     if (RwCameraBeginUpdate(camera)) {
-        typedef void* (*CB)(void*);
         RpAtomic* at = atomic;
         RpGeometry* geometry = at->geometry;
         unsigned flags = geometry->flags;
         geometry->flags = flags & 0xffffff03;
-        CB cb = (CB)at->renderCallBack;
-        at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+        RpAtomicCallBackRender cb = at->renderCallBack;
+        at->renderCallBack = AtomicDefaultRenderCB;
         AtomicDefaultRenderCB(atomic);
-        at->renderCallBack = (void (*)(RpAtomic*))cb;
+        at->renderCallBack = cb;
         if (!cb)
-            at->renderCallBack = (void (*)(RpAtomic*))AtomicDefaultRenderCB;
+            at->renderCallBack = AtomicDefaultRenderCB;
         geometry->flags = flags;
         DrawOutline();
         RwCameraEndUpdate(camera);

@@ -253,7 +253,7 @@ void WorldRemove(class CEntity* e);          // 0x57c480
 void CEntity::Func_734b90() {
     for (int i = 0; i < 32; i++) {
         CEscalator* r = &gRecs_ccef50[i];
-        if (!r->active || r->id != (intptr_t)this)
+        if (!r->active || r->id != this)
             continue;
         if (r->created) {
             for (int k = 0; k < r->count[2] + r->count[0] + r->count[1]; k++) {
@@ -337,8 +337,8 @@ void CEscalator::AddThisOne(const CVector& a, const CVector& b, const CVector& c
     center.y = (p[3].y + p[0].y) * 0.5;
     center.z = (p[0].z + p[3].z) * 0.5;
     radius = Dist_734(p[0], center);
-    id = (intptr_t)owner;
-    owner->RegisterReference((CEntity**)&id);
+    id = owner;
+    owner->RegisterReference(&id);
 }
 
 // a free record set up

@@ -25,7 +25,7 @@ public:
     CVector center;    // +0x90 middle of p[0] and p[3]
     float radius;      // +0x9c
     float phase;       // +0xa0 step movement, 0..1
-    int id;            // +0xa4 the owner (a registered reference)
+    CEntity* id;       // +0xa4 the owner (a registered reference)
     CObject* objects[42]; // +0xa8 the step objects (CObject: the steps are made with new CObject)
 };
 typedef char CEscalator_size_check[sizeof(CEscalator) == 0x150 || sizeof(void*) != 4 ? 1 : -1];

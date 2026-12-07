@@ -1722,7 +1722,7 @@ void CAutomobile::Vfunc68() {
 }
 
 void* FindRenderableComponentAtomic(void* atomic, void* out);                         // 0x6ce120
-void SetAtomicRenderCB(char* atomic, void (*callback)());                             // 0x766fb0
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                             // 0x766fb0
 
 // DotProduct declared nothrow here (and CObject::Func_5b9ea0 in Object.h): the original has no EH state
 // for SpawnFlyingComponent's local CMatrix, so the calls in its lifetime were known not to throw (matching only)
@@ -1799,7 +1799,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     atomic = RpAtomicClone((RpAtomic *)atomic);
     memcpy(&frame->modelling, frameMatrix, sizeof(RwMatrix)); // the RwMatrix part of the CMatrix (0x40 of 0x48)
     RpAtomicSetFrame((RpAtomic *)atomic, frame);
-    SetAtomicRenderCB((char*)atomic, 0);
+    SetAtomicRenderCB((RpAtomic*)atomic, 0);
     component->AttachToRwObject((RwObject*)atomic, true);
 
     component->m_mass = 10.0f;

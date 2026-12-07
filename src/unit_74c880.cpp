@@ -1384,7 +1384,7 @@ void ShutdownMarkers3d_74eb10() {
     }
 }
 
-void SetAtomicRenderCB(void* a, void* cb);       // 0x766fb0
+void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);       // 0x766fb0
 // RpClumpForAllAtomics callback: the atomic into *data; returns it (so all of them, the last one wins)
 // 0x74e650
 RpAtomic* GetAtomic_74e650(RpAtomic* atomic, void* data) {

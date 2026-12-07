@@ -203,7 +203,7 @@ extern int g_9e3a70_44a; // 0x9e3a70
 extern unsigned int gNumGarages_9e3ab4; // 0x9e3ab4
 extern char g_bfc063; // 0xbfc063
 extern char g_9ef5ed; // 0x9ef5ed
-extern int g_9ef5f0; // 0x9ef5f0
+extern class CPhoneBooth* g_9ef5f0; // 0x9ef5f0
 extern int g_9e6518; // 0x9e6518
 extern unsigned int gD44a_9e651c; // 0x9e651c
 extern unsigned int gD44a_9e69e0; // 0x9e69e0
@@ -257,7 +257,7 @@ class CPtrListDouble;
 extern CPtrListDouble g_c2c5f8[]; // 0xc2c5f8 list heads, 3 per cell (0x457a40 passes cell * 3 to 0x457140) keep extern: no count in the code (no loop bound or end pointer for the cells)
 extern float g_cac9f4; // 0xcac9f4
 extern unsigned int g_cb9048; // 0xcb9048
-extern unsigned int g_cb9228; // 0xcb9228
+extern struct RpClump* g_cb9228; // 0xcb9228
 class CEntity;
 extern CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their own col model copy)
 extern unsigned int g_cb92e9; // 0xcb92e9

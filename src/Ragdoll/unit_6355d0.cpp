@@ -275,7 +275,7 @@ bool CIkMgr::HasChain(int chain, CPed* ped) {
 // a chain for the ped (skinned, flag 0x20000000) from bone a4 to v1-.. (0x635a20); false when the
 // bone's offset is zero
 // 0x636130
-bool IKChain_c::Func_636130(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
+bool IKChain_c::Func_636130(const char* name, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
                             float f, int a10) {
     CPed* ped = a3;
     this->m_Ped = ped;
@@ -362,12 +362,12 @@ void CIkMgr::Func_636460(float t) {
 }
 
 // 0x6364f0
-CListLink* CIkMgr::Func_6364f0(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
+CListLink* CIkMgr::Func_6364f0(const char* name, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
                                  float f, int a10) {
     CListLink* c = list_b0c.RemoveHead();
     if (!c)
         return 0;
-    if (((IKChain_c*)c)->Func_636130(a1, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
+    if (((IKChain_c*)c)->Func_636130(name, a2, a3, a4, v1, a6, a7, a8, v2, f, a10)) {
         list_b00.AddToFront(c);
         return c;
     }
@@ -463,7 +463,7 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
 
 // the ped's IK task (created when missing) gets (or updates) sub task chain + 1 (0x6565a0)
 // 0x636940
-void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7,
+void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, CEntity* target, int a5, CVector* pos, float a7,
                                 int a8, float range) {
     if (!Func_636590(ped, range))
         return;
@@ -482,10 +482,10 @@ void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5,
     int i = chain + 1;
     CTaskSimpleIKPointArm* s = (CTaskSimpleIKPointArm*)t->GetTaskAtSlot(i);
     if (s) {
-        s->Func_656830(name, (CEntity*)(intptr_t)a4, a5, v, a7, a8);
+        s->Func_656830(name, target, a5, v, a7, a8);
         return;
     }
-    CTaskSimpleIKPointArm* nt = new CTaskSimpleIKPointArm(name, chain, (CEntity*)(intptr_t)a4, a5, v, a7, a8);
+    CTaskSimpleIKPointArm* nt = new CTaskSimpleIKPointArm(name, chain, target, a5, v, a7, a8);
     t->AddIKChainTask(nt, i);
 }
 
