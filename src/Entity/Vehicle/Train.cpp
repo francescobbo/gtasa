@@ -319,8 +319,8 @@ CTrain::~CTrain() {
 void WorldRemove(class CEntity* e);                    // 0x57c480
 // Draft: callee names are placeholders where the binary gives no name.
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                         // 0x825a10
-void* Func_4d1eb0(void* object, void* data);                                              // 0x4d1eb0
-void* Func_4d1e90(void* obj, void* data);                                                 // 0x4d1e90
+RwObject* Func_4d1eb0(RwObject* object, void* data);                                              // 0x4d1eb0
+RwObject* Func_4d1e90(RwObject* obj, void* data);                                                 // 0x4d1e90
 CEventGroup* GetEventGlobalGroup();                                           // 0x4b31c0
 void SetTranslate(float, float, float);                                                // 0x5b1390
 void UpdateRW();                                                                   // 0x5b1e00

@@ -18,7 +18,7 @@ void CTaskSimpleCarCloseDoorFromInside::GetAnimIds_66b420(int* group, int* anim)
 
 // the close-door anim finished: the vehicle's door anim is played (blend 1.0), the anim's +0x1c is set and the anim is dropped
 // 0x66b4a0
-void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task) {
+void CloseDoorInAnimFinished_66b4a0(CAnimBlendAssociation* assoc, void* task) {
     CTaskSimpleCarCloseDoorFromInside* t = (CTaskSimpleCarCloseDoorFromInside*)task;
     t->field_8 = 1;
     if (t->field_10) {

@@ -4074,7 +4074,7 @@ extern float gCamFrontX;         // 0xbfc524
 extern float gCamFrontY_bfc528;  // 0xbfc528
 
 // 0x74bdc0
-void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* texture, CVector* position,
+void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, uintptr_t idOffset, void* texture, CVector* position,
                                     float frontX, float frontY, float sideX, float sideY,
                                     unsigned char red, unsigned char green, unsigned char blue, float rearRange) {
     int mode = gCamera.m_cams[gActiveCam].m_nMode;

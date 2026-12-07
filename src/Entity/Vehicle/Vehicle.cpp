@@ -842,7 +842,7 @@ bool CVehicle::CanDoorsBeDamaged() {
 }
 
 RwFrame* GetFrameById(void* clump, int id);                                        // 0x4cf420
-void* Func_4d1e90(void* obj, void* data);                                       // 0x4d1e90
+RwObject* Func_4d1e90(RwObject* obj, void* data);                                       // 0x4d1e90
 
 // 0x70bff0
 bool CVehicle::CanPedStepOutCar(int ignoreMoveSpeed) {
@@ -942,15 +942,15 @@ void CVehicle::ClearGettingOutFlags(int mask) {
 void CVehicle::SetWindowOpenFlag(int id) {
     RwFrame* f = GetFrameById(this->m_rwObject, (unsigned char)id);
     if (f)
-        RwFrameForAllObjects((f), (RwObjectCallBack)Func_4d1e90, (void*)0x1000);
+        RwFrameForAllObjects((f), Func_4d1e90, (void*)0x1000);
 }
 
-void* Func_4d1eb0(void* object, void* data); // 0x4d1eb0
+RwObject* Func_4d1eb0(RwObject* object, void* data); // 0x4d1eb0
 // 0x70d240
 void CVehicle::ClearWindowOpenFlag(int window) {
     RwFrame* frame = GetFrameById(m_rwObject, (unsigned char)window);
     if (frame)
-        RwFrameForAllObjects(frame, (RwObjectCallBack)Func_4d1eb0, (void*)0x1000);
+        RwFrameForAllObjects(frame, Func_4d1eb0, (void*)0x1000);
 }
 
 CBaseModelInfo* GetAtomicModelInfo(void* atomic); // 0x7668f0 the atomic's model info
@@ -1047,7 +1047,7 @@ void SetFrameHierarchyId(RwFrame* frame, int id);                               
 int GetFrameHierarchyId(RwFrame* frame);                                                    // 0x767110
 void SetUpgradeAtomicFlags(void* atomic, unsigned flags);                                // 0x766920
 void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flags);                          // 0x766940
-void* HasAlphaMaterialCB_4d1a40(char* mat, void* data);                                  // 0x4d1a40
+RpMaterial* HasAlphaMaterialCB_4d1a40(RpMaterial* mat, void* data);                                  // 0x4d1a40
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                                           // 0x766fb0
 RpAtomic* RenderVehicleHiDetail_7679e0(RpAtomic* atomic);                                                     // 0x7679e0
 RpAtomic* RenderVehicleHiDetailAlpha_7685e0(RpAtomic* atomic);                                                // 0x7685e0
@@ -1142,7 +1142,7 @@ static RwObject* CreateUpgradeAtomic_70d(CBaseModelInfo* model) {
 static void SetUpgradeRender_70d(RpAtomic* atomic, bool alphaFlag) {
     char alpha = 0;
     RpGeometry* geometry = atomic->geometry;
-    RpGeometryForAllMaterials(geometry, (RpMaterialCallBack)HasAlphaMaterialCB_4d1a40, &alpha);
+    RpGeometryForAllMaterials(geometry, HasAlphaMaterialCB_4d1a40, &alpha);
     if (alpha) {
         SetAtomicRenderCB(atomic, RenderVehicleHiDetailAlpha_7685e0);
         if (alphaFlag)
@@ -1232,7 +1232,7 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
     SetUpgradeAtomicFlags(atomic, copy & 0xfffffffc);
     AddUpgradeAtomicFlags(atomic, 1);
     unsigned char alpha = 0;
-    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)HasAlphaMaterialCB_4d1a40, &alpha);
+    RpGeometryForAllMaterials(atomic->geometry, HasAlphaMaterialCB_4d1a40, &alpha);
     SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
     Func_4d2be0(atomic, 0);
     gCreatingDamaged = 0;
@@ -1259,7 +1259,7 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
         SetUpgradeAtomicFlags(atomic, model & 0xfffffffc);
         AddUpgradeAtomicFlags(atomic, 2);
         alpha = 0;
-        RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)HasAlphaMaterialCB_4d1a40, &alpha);
+        RpGeometryForAllMaterials(atomic->geometry, HasAlphaMaterialCB_4d1a40, &alpha);
         SetAtomicRenderCB(atomic, alpha ? RenderVehicleHiDetailAlpha_7685e0 : RenderVehicleHiDetail_7679e0);
         Func_4d2be0(atomic, 0);
         gCreatingDamaged = 0;
@@ -2953,7 +2953,7 @@ bool IsVehiclePoolPointerValid_71d360(CVehiclePoolSlot* vehicle) {
 void RecordVehicleDeleted(CVehicle* v);           // 0x4633e0
 void RemoveTxdRef_766090(int slot);               // 0x766090
 void ClearBlip(int type, int handle);             // 0x5a52d0
-int FindRecord(int key);                          // 0x56c110
+int FindRecord(intptr_t key);                          // 0x56c110
 extern CChain gChains[8];                        // 0xc09ae0
 // 0x70deb0
 void CVehicle::Func_70deb0() {
@@ -3408,7 +3408,7 @@ void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)2);
 }
 
-void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* texture, CVector* pos,
+void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, uintptr_t idOffset, void* texture, CVector* pos,
                                     float frontX, float frontY, float sideX, float sideY, unsigned char r, unsigned char g,
                                     unsigned char b, float rearRange); // 0x74bdc0
 
@@ -5044,7 +5044,7 @@ void CVehicle::RemoveReplacementUpgrade(unsigned int param_2) {
     RwFrameForAllObjects(uVar2, CloneAtomicOntoFrame_70d600, (void*)uVar1);
 }
 
-extern int __cdecl SetupChain(int, int, CVector, int, int, int, CEntity*, int); // 0x56d120 SetupChain: x, y, z passed as a 12-byte CVector by value
+extern int __cdecl SetupChain(intptr_t, int, CVector, int, int, int, CEntity*, int); // 0x56d120 SetupChain: x, y, z passed as a 12-byte CVector by value
 // 0x70ddb0
 void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
     unsigned char bVar1 = param_1->m_bombFlags >> 5 & 3;
@@ -8748,7 +8748,7 @@ void CVehicle::Func_71d8c0() {
 }
 
 // 0x71df20
-int CVehicle::Func_71df20(unsigned char param_2) {
+CVehicle* CVehicle::Func_71df20(unsigned char param_2) {
     CVehicle* param_1 = this;
     int iVar1;
 
@@ -8759,9 +8759,9 @@ int CVehicle::Func_71df20(unsigned char param_2) {
         if (iVar1 < gVehiclePool->firstFree) {
             gVehiclePool->firstFree = iVar1;
         }
-        return (intptr_t)param_1;
+        return param_1;
     }
-    return (intptr_t)param_1;
+    return param_1;
 }
 
 void WorldRemove(class CEntity* e); // 0x57c480
@@ -8775,10 +8775,8 @@ void __fastcall DraftFunc_70ad60_71e5a0(CListLink* e, int unused) {
     WaterCreature_c* n = (WaterCreature_c*)e;
     WorldRemove((CEntity*)n->m_pObject);
     CObject* o = n->m_pObject;
-    if (o) {
-        char* vt = *(char**)o;
-        ((void(__fastcall*)(CObject*, char*, int))(*(void**)vt))(o, vt, 1);
-    }
+    if (o)
+        delete o;
     n->m_pObject = 0;
     unsigned short dec = 0xffff;
     gNumTempObjects += dec;
@@ -8799,10 +8797,8 @@ void WaterCreatureManager_c::Exit() {
         gEntryFree_cbbfc8.AddToFront(node);
         WorldRemove((CEntity*)((WaterCreature_c*)node)->m_pObject);
         CObject* code = ((WaterCreature_c*)node)->m_pObject;
-        if (code) {
-            char* vt = *(char**)code;
-            (*(void(__stdcall**)(int))vt)(1); // slot 0 is stdcall (callee pops)
-        }
+        if (code)
+            delete code;
         ((WaterCreature_c*)node)->m_pObject = 0;
         gNumTempObjects += 0xffff;
         node = next;

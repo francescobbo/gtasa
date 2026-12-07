@@ -16,7 +16,7 @@ public:
     void ReduceTree();                      // 0x5bfdb0 finds the node to merge (sets g_c4ed2c) (gta-reversed, by behaviour)
     int FindNearestColour(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5bff90 (gta-reversed, by behaviour)
     virtual bool InsertTree(int a0, int a1, int a2); // 0x5c0350 slot 0 (the arguments are colour bytes)
-    virtual void FillPalette(int a0);                // 0x5bfe60 slot 1: a0 is the palette (4 bytes per entry)
+    virtual void FillPalette(unsigned char* palette);                // 0x5bfe60 slot 1: the palette (4 bytes per entry)
     static void* operator new(size_t);               // the pool's New (0x5c00d0), defined below
     static void operator delete(void* p);            // 0x5c0180 (the pool's Delete)
     int m_nLevel;                                     // +0x4 the number of colours (gta-reversed, by use)
@@ -36,7 +36,7 @@ public:
     bool Func_5c04e0(int a0, int a1, int a2);            // 0x5c04e0
     void ReduceBranches(int a0);                            // 0x5c05c0 (gta-reversed, by behaviour)
     bool InsertTree(int a0, int a1, int a2);             // 0x5c04a0
-    void FillPalette(int a0);                            // 0x5c0020 (returns nothing: ret 4 after a call, eax not set)
+    void FillPalette(unsigned char* palette);                          // 0x5c0020 (returns nothing: ret 4 after a call, eax not set)
     int m_nNumBranches;                                        // +0x28 (gta-reversed, by use)
     int m_bHasTransparentPixels;                                        // +0x2c (gta-reversed, by use)
 };

@@ -1018,7 +1018,7 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
 static int SlotCall4_688(CTask* obj) {
     return obj->GetTaskType();
 }
-void Func_674f20(CVector* out, int obj, int bone);          // 0x674f20 bone position of obj
+void Func_674f20(CVector* out, CEntity* obj, int bone);     // 0x674f20 bone position of obj
 void ClearPrints(int a);                                    // 0x6cb810
 extern CText gText;                                         // 0x949960
 void PrintMessageNow(const char* text, int time, int a, int b); // 0x6ccaa0
@@ -1672,8 +1672,8 @@ CTask* CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, CPed* param_3) {
             CMatrix m;
             CVector a, b, t, out;
             InvertMatrix(obj->m_matrix, &m);
-            Func_674f20(&a, (intptr_t)obj, 10);
-            Func_674f20(&b, (intptr_t)obj, 8);
+            Func_674f20(&a, obj, 10);
+            Func_674f20(&b, obj, 8);
             CMatrixLink* tgt = param_3->m_matrix;
             float* tp = tgt == 0 ? &param_3->m_placement.x : &tgt->pos.x;
             float dbx = tp[0] - b.x, dby = tp[1] - b.y, dbz = tp[2] - b.z;
@@ -1804,7 +1804,6 @@ extern int g_bfc4f8;                                                            
 int DraftCall_00853e0c();                                                                                // 0x853e0c (time value)
 void SetCJMood(int a, int b, int c, int d, int e);                                              // 0x4eed60
 // 0x551c60 is CPad::Func_551c60 (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
-void* __fastcall GetPosition(int ent, int);                                                       // 0x404b30 (thiscall, a position)
 bool IsLineOfSightClear(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820
 void IncrementStat_572cd0(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 
@@ -1899,7 +1898,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
             if (!other || other == ped || other->m_pedType == 0x16) continue;
             CMatrixLink* off = other->m_matrix;
             float* bp = off ? &off->pos.x : &other->m_placement.x;
-            float* ap = (float*)GetPosition(((intptr_t)param_2), 0);
+            float* ap = &param_2->GetPosition()->x;
             CVector d;
             d.x = bp[0] - ap[0];
             d.y = bp[1] - ap[1];

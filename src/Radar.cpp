@@ -202,7 +202,7 @@ int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char disp
 
 // the same, marked short range (sic: with a stale handle it marks index -1)
 // 0x5a0af0
-int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, int a5) {
+int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, intptr_t a5) {
     int h = SetCoordBlip(type, pos, unused, display);
     if (h == -1)
         return -1;

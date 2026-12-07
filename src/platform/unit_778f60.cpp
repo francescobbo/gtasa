@@ -227,9 +227,9 @@ char* CopyPathWithBackslashes_779460(const char* path) {
 
 // Engine table +0x138 (free) on a non-null pointer.
 // 0x7794e0
-void LayoutBulkCall_7794e0(int p) {
+void LayoutBulkCall_7794e0(void* p) {
     if (p)
-        (*(void (**)(int))&gRwEngineInstance->memoryFuncs.rwfree)(p);
+        gRwEngineInstance->memoryFuncs.rwfree(p);
 }
 
 // OutputDebugStringA on the message, then a newline (the first argument is unused).

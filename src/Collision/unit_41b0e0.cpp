@@ -730,10 +730,10 @@ void Func_41cf20_41b(CVehicle* v, bool flag) {
                         pass->SetPendingWeapon(0x19, 1000);
                 }
                 (driver->m_intelligence)->ClearTasks(true, true);
-                CTask* t = new CTaskComplexCopInCar(v, pass, (intptr_t)FindPlayerPed(-1), 1);
+                CTask* t = new CTaskComplexCopInCar(v, pass, FindPlayerPed(-1), 1);
                 (&driver->m_intelligence->m_TaskMgr)->SetTask(t, 3, 1); // sic: the driver gets the passenger's task
                 (pass->m_intelligence)->ClearTasks(true, true);
-                t = new CTaskComplexCopInCar(v, driver, (intptr_t)FindPlayerPed(-1), 0);
+                t = new CTaskComplexCopInCar(v, driver, FindPlayerPed(-1), 0);
                 (&pass->m_intelligence->m_TaskMgr)->SetTask(t, 3, 1);
                 return;
             }

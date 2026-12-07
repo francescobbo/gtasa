@@ -638,8 +638,8 @@ RpAtomic* Func_5f2da0(RpAtomic* a0, void* p1) {
 }
 
 // 0x5f2dc0
-void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline) {
-    RpClumpForAllAtomics((RpClump *)(intptr_t)clump, Func_5f2da0, (void *)&pipeline);
+void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline) {
+    RpClumpForAllAtomics(clump, Func_5f2da0, (void *)&pipeline);
 }
 
 // Plugin 0x253f2f9 (0xc bytes) with stream callbacks.

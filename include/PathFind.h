@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 #include "NodeAddress.h"
 struct CVector;
 struct CNodeRoute;
@@ -60,7 +61,7 @@ public:
     CVector* Func_455060(CVector* out, float x0, float x1, float y0, float y1, float z0, float z1); // 0x455060 (sorted box) (from unit_4756df.cpp)
     void ReleaseRequestedNodes();                                                                                                                                                    // 0x451680 (gta-reversed, by behaviour)
     void Func_451fa0();                                                                                                                                                      // 0x451fa0
-    unsigned int MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, unsigned int z);                                                                                                // 0x454080 set flag bit 2 on the node closest to the point (x, y, z as float bits) (gta-reversed, by behaviour)
+    uintptr_t MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, unsigned int z);                                                                                                // 0x454080 set flag bit 2 on the node closest to the point (x, y, z as float bits) (gta-reversed, by behaviour)
     void LoadPathFindData(int area);                                                                                                                                              // 0x456d30 (gta-reversed, by behaviour)
     void UpdateStreaming(char force);                                                                                                                                                                                                                   // 0x454630
     void AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y);                                                                                                                                                                        // 0x451390

@@ -46,7 +46,7 @@ int Func_675820(CVehicle* v, CPed* p);          // 0x675820
 void Func_675e30(CPed* p);                      // 0x675e30
 void Func_675e70(CVehicle* v, CPed* p, int a2); // 0x675e70
 bool Func_624a40(CVector* pos);                 // 0x624a40
-void Func_66b690();                             // 0x66b690 (anim callback)
+void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
@@ -1208,9 +1208,9 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                                        // 0x4ddc10
 void SlowDragAnimFinished_66d250(CAnimBlendAssociation* assoc, void* p1);                               // 0x66d250
 void FallOutAnimFinished_66e0b0(CAnimBlendAssociation* assoc, void* p1);                                       // 0x66e0b0
-void OpenLockedDoorAnimFinished(void* assoc, void* task);                                              // 0x66b190
-void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task);                                                 // 0x66b4a0
-void ShuffleAnimFinished(void* assoc, void* task);                                                     // 0x66b9d0
+void OpenLockedDoorAnimFinished(CAnimBlendAssociation* assoc, void* task);                           // 0x66b190
+void CloseDoorInAnimFinished_66b4a0(CAnimBlendAssociation* assoc, void* task);                               // 0x66b4a0
+void ShuffleAnimFinished(CAnimBlendAssociation* assoc, void* task);                                          // 0x66b9d0
 
 static inline CVehicleAnimGroup* VehAnimGroup_66c(CVehicle* veh) {
     return &gVehicleAnimGroups[veh->m_pHandlingData[0xde]];
@@ -2188,7 +2188,7 @@ void CTaskSimpleCarOpenDoorFromOutside::StartAnim_6704b0(CPed* ped) {
     int group = AnimGroup_66e(m_veh, anim);
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 4.0f);
     m_anim = a;
-    a->SetFinishCallback((AnimCallback)CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0, this);
+    a->SetFinishCallback(CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0, this);
 }
 
 // 0x670550 target: ??_GCTaskSimpleCarOpenLockedDoorFromOutside@@UAEPAXI@Z
@@ -2201,7 +2201,7 @@ void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim_6705d0(CPed* ped) {
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(anim);
     CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 4.0f);
     m_anim = assoc;
-    assoc->SetFinishCallback((AnimCallback)OpenLockedDoorAnimFinished, this);
+    assoc->SetFinishCallback(OpenLockedDoorAnimFinished, this);
 }
 
 // 0x670770 target: ??_GCTaskSimpleCarCloseDoorFromInside@@UAEPAXI@Z
@@ -2237,7 +2237,7 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
     int group = AnimGroup_66e(field_10, anim);
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);
     field_c = a;
-    a->SetFinishCallback((AnimCallback)CloseDoorInAnimFinished_66b4a0, this);
+    a->SetFinishCallback(CloseDoorInAnimFinished_66b4a0, this);
 }
 
 // the deleting dtors: the class dtor (0x66b580 / 0x66b8e0, own units), then delete if flag bit 0 is set
@@ -2290,18 +2290,18 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     GetAnimIds_66b610(&group, &anim);
     CAnimBlendAssociation* assoc = CAnimManager::AddAnimation(ped->m_rwObject, group, anim);
     m_anim = assoc;
-    assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_66b690, this);
+    assoc->SetFinishCallback(Func_66b690, this);
 }
 
 // 0x670d80 target: ??_GCTaskSimpleCarShuffle@@UAEPAXI@Z
 
-void ShuffleAnimFinished(void*, void*); // 0x66b9d0 anim finish callback
+void ShuffleAnimFinished(CAnimBlendAssociation*, void*); // 0x66b9d0 anim finish callback
 // 0x670e00
 void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
     CVehicle* veh = m_Car;
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(0x174);
     m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, 0x174, 1000.0f);
-    m_Anim->SetFinishCallback((AnimCallback)ShuffleAnimFinished, this);
+    m_Anim->SetFinishCallback(ShuffleAnimFinished, this);
 }
 
 // 0x670ed0 (CTaskSimpleCarWaitForDoorNotToBeInUse's deleting dtor inlines its dtor: annotated in TaskSimpleCarWaitForDoorNotToBeInUse.cpp)

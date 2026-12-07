@@ -54,10 +54,10 @@ bool CPatrolRoute::Func_690ee0(CPatrolRoute* a0) { return Equals(a0) == 0; }
 CVector* CPatrolRoute::Func_690f00(int a0) { return &points[a0]; }
 
 // 0x690f20
-int CPatrolRoute::Func_690f20(int a0) { return (intptr_t)&pairs[a0]; }
+CPatrolRoute::PointInfo* CPatrolRoute::Func_690f20(int a0) { return &pairs[a0]; }
 
 // 0x690f60
-int CNodeRoute::Func_690f60(int a0) { return (intptr_t)&nodes[a0]; }
+unsigned* CNodeRoute::Func_690f60(int a0) { return &nodes[a0]; }
 
 // 0x690f80
 void CPositionRecord_690941::Func_690f80(int a0) {

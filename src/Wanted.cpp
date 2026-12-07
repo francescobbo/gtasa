@@ -765,7 +765,7 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (recs[i].type == a2 && recs[i].key1 == (intptr_t)a3) {
+        if (recs[i].type == a2 && recs[i].key1 == a3) {
             if (recs[i].reported != 0) return 1;
             if (a5 != 0) recs[i].reported = a5;
             return 0;
@@ -775,7 +775,7 @@ int CWanted::AddCrimeToQ(int a2, CPed* victim, CVector* pos, int seen, unsigned 
     for (i = 0; i < 16 && recs[i].type != 0; i++) {}
     if (i >= 16) return 0;
     recs[i].type = a2;
-    recs[i].key1 = (intptr_t)a3;
+    recs[i].key1 = a3;
     recs[i].startTime = gTimeMs;
     recs[i].pos.x = pos->x;
     recs[i].pos.y = pos->y;

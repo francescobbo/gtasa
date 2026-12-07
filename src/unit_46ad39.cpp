@@ -154,7 +154,7 @@ extern int gMissionLocals[0x400];                                               
 extern CRunningScript* gActiveScripts;                                                        // 0xb02d98
 extern CRunningScript* gIdleScripts;                                                          // 0xac02cc
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-CRunningScript* StartNewScript_469cb0(intptr_t ip);                                           // 0x469cb0 (script space address; int on x86)
+CRunningScript* StartNewScript_469cb0(char* ip);                                              // 0x469cb0 (script space address)
 char gMissionActive; // 0xabbe2a
 static const unsigned kCases_46af70[100] = {
     // original case labels (jump table 0x46bb58)
@@ -497,7 +497,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             return 1;
         case 0x4f: { // start new script
             CollectParameters(1);
-            CRunningScript* s = StartNewScript_469cb0((intptr_t)(gScriptSpace + gScriptParams[0].iParam));
+            CRunningScript* s = StartNewScript_469cb0(gScriptSpace + gScriptParams[0].iParam);
             ReadParametersForNewScript(s);
             return 0;
         }
@@ -1834,7 +1834,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         }
         case 0xd7: // launch mission (a new script at the offset)
             CollectParameters(1);
-            StartNewScript_469cb0((intptr_t)(gScriptSpace + gScriptParams[0].iParam));
+            StartNewScript_469cb0(gScriptSpace + gScriptParams[0].iParam);
             return 0;
         case 0xd8: // mission has finished: the mission cleanup runs
             if (missionCleanup)

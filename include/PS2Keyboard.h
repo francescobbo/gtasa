@@ -11,8 +11,8 @@
 class CPS2Keyboard {
 public:
     // thiscall on the object at 0xc019a8 (script condition opcodes 0x735 / 0x736); neither uses this, both return false
-    bool Func_567bf0(int a0, int a1, int a2); // 0x567bf0
-    bool Func_567c00(int a0, int a1, int a2); // 0x567c00
+    bool Func_567bf0(int a0, int a1, const char* a2); // 0x567bf0
+    bool Func_567c00(int a0, int a1, const char* a2); // 0x567c00
 };
 
 // name inferred: 0x586990 (in the zone code range) stores a byte at +1 of an object; no caller

@@ -169,9 +169,9 @@ def unit_dependencies(srcs):
 
 
 def lock_holder(path):
+    """Who holds the flock on path (lslocks), for the waiting message."""
     if not shutil.which("lslocks"):  # Linux only (util-linux); macOS has no equivalent
         return "another build.py / declcheck.py run"
-    """Who holds the flock on path (lslocks), for the waiting message."""
     r = subprocess.run(["lslocks", "-n", "-o", "PID,PATH"], capture_output=True, text=True)
     for line in r.stdout.splitlines():
         f = line.split(None, 1)
@@ -757,8 +757,8 @@ def main():
         orig_imports[fn] = dll
     gen = collections.defaultdict(list)
     code_alias = collections.defaultdict(set)   # addr -> names (stubs)
-    iat_alias = {}                              # name -> __imp_ symbol (a data name for an IAT slot)
     data_labels = {}                            # name -> addr
+    iat_alias = {}                              # name -> __imp_ symbol (a data name for an IAT slot)
     nameonly_code, nameonly_data = set(), set()
     how = collections.Counter()
     for name in sorted(undefined):
@@ -784,6 +784,7 @@ def main():
                 how["data, no address (placeholder)"] += 1
             warn(f"NO ADDRESS {name}  (used in {', '.join(os.path.basename(o) for o in sorted(undefined[name]))})")
             continue
+        imp = orig.import_at(a)  # resolved to an original `jmp [IAT]` thunk: an import without dllimport
         if imp and a in orig.iat and imp[0] not in GEN_DLLS:
             # the name is the IAT slot itself (asm `call [slot]`): link it to the SDK lib's import pointer
             slot = [x for x in libsyms if x.startswith("__imp_") and relocs.undecorate_c(x[6:]) == imp[1]]
@@ -791,7 +792,6 @@ def main():
                 iat_alias[name] = slot[0]
                 how["IAT slot (alias of the import pointer)"] += 1
                 continue
-        imp = orig.import_at(a)  # resolved to an original `jmp [IAT]` thunk: an import without dllimport
         if imp:
             if imp[0] in GEN_DLLS:
                 gen[imp[0]].append((name, imp[1]))
@@ -1133,8 +1133,8 @@ def main():
            "/NODEFAULTLIB:LIBC"]  # VC6-built third_party objects name VC6's single-threaded CRT; the game uses libcmt
     cmd += [win(o) for _, o in objs] + [win(rt_obj), win(os.path.join(B, "data.obj")),
                                          win(os.path.join(B, "stubs.obj")), win(os.path.join(B, "gta.res"))]
-    cmd += [f"/ALTERNATENAME:{n}={t}" for n, t in sorted(iat_alias.items())]
     cmd += [l + ".lib" for l in SDK_LIBS if l in libs] + [win(l) for l in genlibs]
+    cmd += [f"/ALTERNATENAME:{n}={t}" for n, t in sorted(iat_alias.items())]
     # arguments in a response file: the command line passes Windows' 32767-character limit
     rsp = os.path.join(B, "link.rsp")
     with open(rsp, "w") as f:

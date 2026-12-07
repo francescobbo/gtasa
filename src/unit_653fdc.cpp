@@ -3,8 +3,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x653fe0
-CTaskSimpleTurn180* Func_653fe0(int a0, CTaskSimpleTurn180* p1) {
-    p1->field_8 = 1;
-    p1->field_c = 0;
-    return p1;
+void Func_653fe0(CAnimBlendAssociation* a0, void* p1) {
+    CTaskSimpleTurn180* t = (CTaskSimpleTurn180*)p1;
+    t->field_8 = 1;
+    t->field_c = 0;
 }

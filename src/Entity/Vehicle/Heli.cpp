@@ -48,7 +48,7 @@ float g_cb90b4; // 0xcb90b4
 float g_cb90b8; // 0xcb90b8
 char g_94b360 = 1; // 0x94b360
 
-void* FindRenderableComponentAtomic(void* a, void* b); // 0x6ce120 (callback for 0x825a10)
+RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
 // 0x6f8bd0
 bool CHeli::SetUpWheelColModel(CColModel* colModel) { return false; }
 
@@ -91,7 +91,7 @@ static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 static void Release_6f8cb0_slot(RwFrame* obj, int flag) {
     if (obj != 0) {
         void* out = 0;
-        RwFrameForAllObjects(obj, (RwObjectCallBack)((void*)FindRenderableComponentAtomic), &out);
+        RwFrameForAllObjects(obj, FindRenderableComponentAtomic, &out);
         if (out != 0) SetAtomicAlpha(out, flag);
     }
 }
@@ -512,7 +512,7 @@ LAB_6f9915:
         mat1.m_ownsAttached = 0;
         mat1.Attach(&self->m_aCarNodes[12]->modelling, false);
         obj = 0;
-        RwFrameForAllObjects(self->m_aCarNodes[12],(RwObjectCallBack)((void*)FindRenderableComponentAtomic), &obj);
+        RwFrameForAllObjects(self->m_aCarNodes[12],FindRenderableComponentAtomic, &obj);
         if (obj != 0) {
             if ((obj->flags & 2) != 0) RpAtomicResyncSphere(obj);
             local_93f578 = obj->radius;
@@ -948,7 +948,7 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
         for (int i = 0; i <= 5; i++) SetDoorDamage(i, 0);
         SpawnFlyingComponent(5, 1);
         void* out = 0;
-        RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)((void*)FindRenderableComponentAtomic), &out);
+        RwFrameForAllObjects(this->m_aCarNodes[5], FindRenderableComponentAtomic, &out);
         if (out) ((char*)out)[2] = 0;
     }
     self->m_bombFlags &= 0xf8;

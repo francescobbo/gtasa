@@ -489,9 +489,9 @@ void GetSkinBonePositions(RwObject* clump, float* out) {
 
 // destroys the current RW animation of a skinned atomic's hierarchy
 // 0x762330
-void* AtomicRemoveAnimFromSkin(char* atomic, void*) {
-    if (RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry)) {
-        RpHAnimHierarchy* h = RpSkinAtomicGetHAnimHierarchy((const RpAtomic *)atomic);
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* atomic, void*) {
+    if (RpSkinGeometryGetSkin(atomic->geometry)) {
+        RpHAnimHierarchy* h = RpSkinAtomicGetHAnimHierarchy(atomic);
         if (h) {
             RtAnimInterpolator* anim = h->currentAnim;
             if (anim->pCurrentAnim)

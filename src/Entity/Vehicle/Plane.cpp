@@ -948,7 +948,7 @@ void Func_701af0(char on) {
 void IncrementStat_572cd0(unsigned short stat, float v);                                // 0x572cd0
 void d6c_766980(RwObject* clump, int flags);                                                // 0x766980
 void RwFrameForAllObjects(void* obj, void* fn, void* out);                                      // 0x825a10
-void* FindRenderableComponentAtomic(void* a, void* b);                                                   // 0x6ce120 (callback)
+RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out);                                                   // 0x6ce120 (callback)
 bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y, float z, int time, unsigned char makeSound, float camShake, char invisible); // 0x769940
 
 // the handles at +0x460..+0x480 get bit 2 of their +0x474 flags; then the vehicle state is reset and

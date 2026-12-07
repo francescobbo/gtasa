@@ -2554,17 +2554,17 @@ void CPedIntelligence::ClearTaskDuckSecondary() {
 }
 
 // 0x61e0c0
-int CPedIntelligence::Func_61e0c0() {
+CVehicle* CPedIntelligence::Func_61e0c0() {
     CTaskManager* tm = &m_TaskMgr;
     CTask* t = tm->FindActiveTaskByType(0x2bd);
     if (t)
-        return (intptr_t)((CTaskComplexEnterCar*)t)->m_Car; // 0x2bd: as driver
+        return ((CTaskComplexEnterCar*)t)->m_Car; // 0x2bd: as driver
     t = tm->FindActiveTaskByType(700);
     if (t)
-        return (intptr_t)((CTaskComplexEnterCar*)t)->m_Car; // as passenger
+        return ((CTaskComplexEnterCar*)t)->m_Car; // as passenger
     t = tm->FindActiveTaskByType(0x2c5);
     if (t)
-        return (intptr_t)((CTaskSimpleCarDrive*)t)->m_pVehicle; // car drive
+        return ((CTaskSimpleCarDrive*)t)->m_pVehicle; // car drive
     return 0;
 }
 

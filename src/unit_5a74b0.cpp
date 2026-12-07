@@ -2728,7 +2728,7 @@ CEntity* Interior_c::PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, in
 
 // 0x5a8c20
 // draft: the SEH frame, the Ghidra local_* blocks and the stack matrices are simplified
-unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param_4, float param_5, float param_6, float param_7) {
+CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param_4, float param_5, float param_6, float param_7) {
     Interior_c* param_1 = this;
     CVector colMin = gModelInfos[(unsigned short)param_3->ModelId()]->m_pColModel->m_vecMin; // the model's box minimum, copied as three dwords
     tEffectInterior* box = param_1->m_box;
@@ -2771,7 +2771,7 @@ unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float p
             if (param_2 == 0) {
                 CObject* uVar = iVar5b->m_pObject;
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
-                return (intptr_t)uVar;
+                return uVar;
             }
             unsigned int* puVar1b = &iVar5b->m_pObject->m_objectFlags;
             *puVar1b = *puVar1b | 0x2000;
@@ -2787,7 +2787,7 @@ unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float p
                 g_interiorMan.m_ObjectCount = g_interiorMan.m_ObjectCount + 1;
                 CObject* uVar = iVar5b->m_pObject;
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
-                return (intptr_t)uVar;
+                return uVar;
             }
             int iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->field_8, (unsigned short)param_3->ModelId(), local_20, local_1c, local_18);
             if (iVar8 < 0 || g_interiorMan.m_Objects[iVar8].wasStolen == 0) {
@@ -2797,7 +2797,7 @@ unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float p
                 }
                 CObject* uVar = iVar5b->m_pObject;
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
-                return (intptr_t)uVar;
+                return uVar;
             }
             WorldRemove(iVar5b->m_pObject);
             if (iVar5b->m_pObject != 0) {

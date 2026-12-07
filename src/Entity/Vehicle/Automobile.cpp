@@ -168,8 +168,8 @@ extern void* gCEventVehicleDamageCollisionVtbl_6d5[];                           
 bool ApplyBikeImpact(CAutomobile* v, float imp, int piece, CEntity* by, CVector* pos, CVector* normal); // 0x6e4170
 float Func_56f8c0();                                                                                    // 0x56f8c0
 
-int Func_4d1e90(int a0, int a1);                                       // 0x4d1e90
-int Func_4d1eb0(int a0, int a1);                                       // 0x4d1eb0
+RwObject* Func_4d1e90(RwObject* a0, void* a1);                                       // 0x4d1e90
+RwObject* Func_4d1eb0(RwObject* a0, void* a1);                                       // 0x4d1eb0
 
 // 0x6cfd20
 float CAutomobile::GetMovingCollisionOffset() {
@@ -1187,7 +1187,7 @@ void CAutomobile::OpenDoor(CPed* ped, int component, int door, float openRatio, 
     CDoor* pDoor = &m_doors[door];
     bool wasShut = false;
     if (pDoor->IsClosed()) {
-        RwFrameForAllObjects(this->m_aCarNodes[component], (RwObjectCallBack)Func_4d1eb0, (void *)(intptr_t)0x400);
+        RwFrameForAllObjects(this->m_aCarNodes[component], Func_4d1eb0, (void *)(intptr_t)0x400);
         wasShut = true;
     }
     pDoor->Open(openRatio);
@@ -1195,7 +1195,7 @@ void CAutomobile::OpenDoor(CPed* ped, int component, int door, float openRatio, 
         float ang = m_doors[door].m_angle;
         float shut = m_doors[door].m_closedAngle;
         if (shut != ang) {
-            RwFrameForAllObjects(this->m_aCarNodes[component], (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x400);
+            RwFrameForAllObjects(this->m_aCarNodes[component], Func_4d1e90, (void *)(intptr_t)0x400);
             if (playSound) {
                 GetVehicleAudio().AddAudioEvent(door + 0x4e, 0.0f);
                 if (ped) {
@@ -1721,7 +1721,7 @@ void CAutomobile::Vfunc68() {
     Func_712740(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
 }
 
-void* FindRenderableComponentAtomic(void* atomic, void* out);                         // 0x6ce120
+RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out);                         // 0x6ce120
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);                             // 0x766fb0
 
 // DotProduct declared nothrow here (and CObject::Func_5b9ea0 in Object.h): the original has no EH state
@@ -1743,7 +1743,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     if (!frames[node])
         return 0;
     void* atomic = 0;
-    RwFrameForAllObjects((RwFrame *)(frames[node]), (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
+    RwFrameForAllObjects((RwFrame *)(frames[node]), FindRenderableComponentAtomic, &atomic);
     if (!atomic)
         return 0;
 
@@ -4914,7 +4914,7 @@ float DotProduct(void* a, void* b);                             // 0x410150
 void SlowVehicleAtPathNode(void* v);                                       // 0x425790
 void SetOrientation(int a, int b, int c);                           // 0x43bee0
 bool Func_444bb0(CPed* ped, CVector dir, float f);            // 0x444bb0
-int SetAtomicRenderByFlags(int a, int b);                                   // 0x4d1a10
+RpAtomic* SetAtomicRenderByFlags(RpAtomic* atomic, void* data);                                   // 0x4d1a10
 void ReportCrime(int a, CEntity* b, CPed* c);                    // 0x541920
 extern CFireMgr gFireManager;                                   // 0xbff250 (StartFire 0x549da0 is called on it)
 void IncrementStat_572cd0(unsigned short stat, float v);        // 0x572cd0
@@ -5228,7 +5228,7 @@ void CAutomobile::Fix() {
         dm->SetDoorStatus(5, 4);
     }
     this->m_vehicleFlagBytes[2] &= 0xfe;
-    RpClumpForAllAtomics((RpClump *)this->m_rwObject, (RpAtomicCallBack)SetAtomicRenderByFlags, (void *)(intptr_t)2);
+    RpClumpForAllAtomics((RpClump *)this->m_rwObject, SetAtomicRenderByFlags, (void *)(intptr_t)2);
     RwFrame** nodes = &m_aCarNodes[8];
     int n = 0x11;
     do {
@@ -6362,7 +6362,7 @@ void CAutomobile::SetDoorDamage(int door, char param_3) {
         }
         SetComponentVisibility(this->m_aCarNodes[node], 0);
     } else if (st == 1 || st == 3) {
-        RwFrameForAllObjects(this->m_aCarNodes[node], (RwObjectCallBack)Func_4d1e90, (void *)(intptr_t)0x400);
+        RwFrameForAllObjects(this->m_aCarNodes[node], Func_4d1e90, (void *)(intptr_t)0x400);
         if (door == 0) {
             this->m_doors[0].m_angVel = 0.2f;
         }
@@ -6398,7 +6398,7 @@ void CAutomobile::BlowUpCar(CEntity* damager, bool noEffect) {
         SetDoorDamage(5, 0);
         SpawnFlyingComponent(5, 1);
         RwObject* atomic = 0;
-        RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
+        RwFrameForAllObjects(this->m_aCarNodes[5], FindRenderableComponentAtomic, &atomic);
         if (atomic != 0) atomic->flags = 0;
     }
     this->m_bombFlags &= 0xf8;
@@ -6477,7 +6477,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(int a0, int a1, int a2, int a3) {
         }
         RwObject* atomic = 0;
         if (param_4 == 0) {
-            RwFrameForAllObjects(this->m_aCarNodes[5], (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
+            RwFrameForAllObjects(this->m_aCarNodes[5], FindRenderableComponentAtomic, &atomic);
             if (atomic != 0) atomic->flags = 0;
         }
     }

@@ -35,7 +35,7 @@ char g_bc5dc1; // 0xbc5dc1
 RwFrame* g_bc5df4; // 0xbc5df4 (the mirror frame)
 char GetAtomicFlags(int);                  // 0x766a00
 void AddUpgradeAtomicFlags(int, int);             // 0x766940
-void ClearAtomicFlags(int, int);        // 0x7669a0
+void ClearAtomicFlags(RpAtomic* atomic, unsigned flags);        // 0x7669a0
 
 
 // 0x4d1810
@@ -251,8 +251,9 @@ RwObject* Func_4d1e90(RwObject* a0, void* a1) {
 }
 
 // 0x4d1eb0
-int Func_4d1eb0(int a0, int a1) {
-    ClearAtomicFlags(a0, a1);
+RwObject* Func_4d1eb0(RwObject* a0, void* a1) {
+    uintptr_t flags = (uintptr_t)a1; // the flag word, passed as the data pointer
+    ClearAtomicFlags((RpAtomic*)a0, flags);
     return a0;
 }
 
@@ -854,8 +855,8 @@ template void ObjectPool<CVehicleStructure>::SetIdAt(int i, unsigned char id);
 
 extern void* gVehicleFrameIds_917730[12];                                              // 0x917730: frame id tables by vehicle type; keep extern: initial values are addresses of unnamed .data tables
 RwFrame* Func_4d31a0(RwFrame* a0, void* a1);                                         // 0x4d31a0
-void* FindFrameByNameCB(void* frame, void* data);                                    // 0x4cf350
-void* FindFrameByIdCB(void* frame, void* data);                                      // 0x4cf3b0
+RwFrame* FindFrameByNameCB(RwFrame* frame, void* data);                                    // 0x4cf350
+RwFrame* FindFrameByIdCB(RwFrame* frame, void* data);                                      // 0x4cf3b0
 void* GetFirstObject(void* frame);                                                   // 0x761730
 void* GetFirstChild(void* frame);                                                    // 0x761770
 int GetFrameHierarchyId(void* frame);                                                // 0x767110
@@ -878,7 +879,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
         unsigned f = t[i].m_dwFlags;
         if (f & 0x20208) {
             void* d[2] = {(void*)t[i].m_pName, 0};
-            RwFrameForAllChildren(clumpFrame, (RwFrameCallBack)((int (*)(int, int))FindFrameByNameCB), d);
+            RwFrameForAllChildren(clumpFrame, FindFrameByNameCB, d);
             RwFrame* fr = (RwFrame*)d[1];
             RwFrame* rf = fr;
             if (fr) {
@@ -913,7 +914,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
         }
         if (t[i].m_dwFlags & 0x110000) {
             FrameSearch d = {t[i].m_dwHierarchyId, 0};
-            RwFrameForAllChildren(clumpFrame, (RwFrameCallBack)((int (*)(int, int))FindFrameByIdCB), &d);
+            RwFrameForAllChildren(clumpFrame, FindFrameByIdCB, &d);
             for (void* fr = d.found; fr; fr = GetFirstChild(fr))
                 if (GetFirstObject(fr)) {
                     if (t[i].m_dwFlags & 0x10000)
@@ -929,7 +930,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
         if (f & 0x20208)
             continue;
         FrameSearch d = {t[i].m_dwHierarchyId, 0};
-        RwFrameForAllChildren(clumpFrame, (RwFrameCallBack)((int (*)(int, int))FindFrameByIdCB), &d);
+        RwFrameForAllChildren(clumpFrame, FindFrameByIdCB, &d);
         char* fr = (char*)d.found;
         if (!fr)
             continue;
@@ -1133,8 +1134,9 @@ extern short gOldWeather;                         // 0xd0d070
 
 // rw atomic callback: rendered (4) unless the atomic's flags have one of the mask bits
 // 0x4d1a10
-void* SetAtomicRenderByFlags(char* atomic, unsigned mask) {
-    atomic[2] = (GetAtomicFlags(atomic) & mask) ? 0 : 4;
+RpAtomic* SetAtomicRenderByFlags(RpAtomic* atomic, void* data) {
+    uintptr_t mask = (uintptr_t)data; // the mask, passed as the callback data
+    atomic->object.flags = (GetAtomicFlags(atomic) & mask) ? 0 : 4;
     return atomic;
 }
 

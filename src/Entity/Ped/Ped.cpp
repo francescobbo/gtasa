@@ -400,8 +400,8 @@ extern CFxManager gFxManager;                                                 //
 char* GetAtomicHierarchyId(void* clump);                                          // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 int RpSkinGeometryGetSkin(void* geometry);                                        // 0x7fbd60 (skin)
-void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
-void* AtomicRemoveAnimFromSkin(void* a, void* d);                                 // 0x762330
+void RpClumpForAllAtomics(void* c, RpAtomic* (*cb)(RpAtomic*, void*), void* data); // 0x77e360
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
 void RpClumpDestroy(void* c);                                                     // 0x77eb00
 // drops the held weapon clump (+0x4f4) unless it is of another model than model (-1: any); for players
 // also the current weapon's fx system

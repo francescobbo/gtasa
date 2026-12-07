@@ -17,7 +17,7 @@ void CTaskSimpleCarOpenDoorFromOutside::GetAnimIds_66af20(int* group, int* anim)
 
 // the anim finished: the door is opened fully
 // 0x66afb0
-void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0(void* assoc, void* data) {
+void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCB_66afb0(CAnimBlendAssociation* assoc, void* data) {
     CTaskSimpleCarOpenDoorFromOutside* task = (CTaskSimpleCarOpenDoorFromOutside*)data;
     task->m_anim = 0;
     task->m_finished = 1;

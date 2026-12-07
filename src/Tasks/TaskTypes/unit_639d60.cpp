@@ -27,7 +27,7 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
 }
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);                   // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
-CTaskSimpleAnim* Func_639f60(int a0, CTaskSimpleAnim* p1); // 0x639f60 finish callback: the task is done
+void Func_639f60(CAnimBlendAssociation* a0, void* p1); // 0x639f60 finish callback: the task is done
 // 0x639da0
 CTaskSimpleAnim::~CTaskSimpleAnim() {
     if (m_pAnim) {
@@ -83,10 +83,10 @@ bool CTaskSimpleAnim::MakeAbortable(CPed* p, int b, CEvent* e) {
 }
 
 // 0x639f60
-CTaskSimpleAnim* Func_639f60(int a0, CTaskSimpleAnim* p1) {
-    p1->field_c |= 1;
-    p1->m_pAnim = 0;
-    return p1;
+void Func_639f60(CAnimBlendAssociation* a0, void* p1) {
+    CTaskSimpleAnim* task = (CTaskSimpleAnim*)p1;
+    task->field_c |= 1;
+    task->m_pAnim = 0;
 }
 
 // CTaskSimpleRunAnim's ctors (a CTaskSimpleAnim: +0x8 the anim, +0xc bit 2 the flag, +0x10 group,
@@ -213,7 +213,7 @@ void CTaskSimplePlayHandSignalAnim::Func_63a650(CPed* ped) {
     bool both = !ped->GetHeldEntity() && !gIkMgr.HasChain(0, ped) && ped->m_weapons[ped->m_currentWeaponSlot].type == 0;
     CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, both ? 0x4d : 0x4e, animation, m_AnimBlenDelta);
     m_pAnim = anim;
-    anim->SetFinishCallback((AnimCallback)Func_639f60, this);
+    anim->SetFinishCallback(Func_639f60, this);
     if (m_PlayerIdlesAnimBlockId == -1)
         return;
     m_LeftHand[0] = CreateAnimatedHand_63a(m_DoUseFatHands ? 0x18c : 0x18a, ped, 1, 0x4f, m_PlayerIdlesAnimBlockId);
@@ -403,7 +403,7 @@ bool CTaskSimpleRunAnim::ProcessPed(CPed* p) {
     if (!m_pAnim && !GetAssociation(ped->m_rwObject, m_nAnimId)) {
         CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, m_nAnimGroup, m_nAnimId, m_fBlendDelta);
         m_pAnim = a;
-        a->SetFinishCallback((AnimCallback)Func_639f60, this);
+        a->SetFinishCallback(Func_639f60, this);
     }
     return field_c & 1;
 }
@@ -425,9 +425,9 @@ void CTaskSimpleRunNamedAnim::Func_63b300(CPed* p) {
     if (field_c & 0x20)
         a->SetFinishCallback(Func_63a180, this);
     else if ((this->m_animFlags & 8) || (field_c & 0x10))
-        a->SetFinishCallback((AnimCallback)Func_639f60, this);
+        a->SetFinishCallback(Func_639f60, this);
     else
-        a->SetDeleteCallback((AnimCallback)Func_639f60, this);
+        a->SetDeleteCallback(Func_639f60, this);
     this->m_nAnimId = m_pAnim->animId;
 }
 
@@ -452,7 +452,7 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(CPed* p) {
         this->field_24.set = 1;
         CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_animGrpId, this->m_animId, this->m_blendDelta);
         m_pAnim = a;
-        a->SetDeleteCallback((AnimCallback)Func_639f60, this);
+        a->SetDeleteCallback(Func_639f60, this);
     }
     return field_c & 1;
 }
@@ -516,7 +516,7 @@ int CTaskSimpleRunAnimLoopedMiddle::GetTaskType() { return field_6c; }
 void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, m_nAnimGroup, m_nAnimId, m_fBlendDelta);
     m_pAnim = a;
-    a->SetFinishCallback((AnimCallback)Func_639f60, this);
+    a->SetFinishCallback(Func_639f60, this);
 }
 
 // 0x63a180
@@ -530,7 +530,7 @@ void Func_63a180(CAnimBlendAssociation* assoc, void* data) {
     param_2->field_c = param_2->field_c | 0x40;
     param_1->flags = param_1->flags | 0x2000;
     if ((((unsigned char)param_1->flags >> 3 & 1) == 0) && (param_1->callback != 2)) {
-        param_1->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_639f60, param_2);
+        param_1->SetDeleteCallback(Func_639f60, param_2);
         return;
     }
     param_2->field_c = param_2->field_c | 1;
@@ -542,7 +542,7 @@ void Func_63a180(CAnimBlendAssociation* assoc, void* data) {
 void CTaskSimpleRunTimedAnim::Func_63a330(CPed* ped) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, m_animGrpId, m_animId, m_blendDelta);
     m_pAnim = a;
-    a->SetDeleteCallback((AnimCallback)Func_639f60, this);
+    a->SetDeleteCallback(Func_639f60, this);
 }
 
 // 0x63a4e0
@@ -553,7 +553,7 @@ void CTaskSimpleRunAnimLoopedMiddle::Func_63a4e0(CPed* ped) {
     else
         a = CAnimManager::BlendAnimation(ped->m_rwObject, (CAnimBlendHierarchy*)field_44,field_18, field_48);
     m_pAnim = a;
-    a->SetFinishCallback((AnimCallback)Func_639f60, this);
+    a->SetFinishCallback(Func_639f60, this);
 }
 
 // 0x63b490 target: ??_GCTaskSimpleRunAnimLoopedMiddle@@UAEPAXI@Z

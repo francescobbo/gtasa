@@ -11,7 +11,7 @@ extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);  // 0x407320
 
-CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1);
+void Func_640180(CAnimBlendAssociation* a0, void* p1);
 
 static inline CVector* EntityPos(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -64,10 +64,10 @@ bool CTaskSimpleChoking::MakeAbortable(CPed* ped, int prio, CEvent* e) {
 }
 
 // 0x640180
-CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1) {
-    p1->field_c = 0;
-    p1->field_19 = 1;
-    return p1;
+void Func_640180(CAnimBlendAssociation* a0, void* p1) {
+    CTaskSimpleChoking* t = (CTaskSimpleChoking*)p1;
+    t->field_c = 0;
+    t->field_19 = 1;
 }
 
 // 0x6401a0
@@ -94,14 +94,14 @@ bool CTaskSimpleChoking::ProcessPed(CPed* p) {
         m_TimeRemaining = 0;
     if (!field_c) {
         field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_640180, this);
+        field_c->SetFinishCallback(Func_640180, this);
         float r = rand() / 32767.0;
         field_c->speed = r * 0.25 + 0.75;
     } else if (m_TimeRemaining == 0) {
         if (field_c->animId == 0x15) {
             field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 10, 4.0f);
-            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_640180, this);
+            field_c->SetFinishCallback(Func_640180, this);
             unsigned t = gTimeMs - m_TimeStarted;
             m_TimeRemaining = t;
             if (t < (unsigned)RandomRange(8000, 12000))

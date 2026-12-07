@@ -85,7 +85,7 @@ void CWeaponModelInfo::Init() {
     m_weaponInfo = 0;
 }
 
-int Fn_lit(int atomic, int cb);                                           // 0x4cf2e0
+RpAtomic* Fn_lit(RpAtomic* atomic, void* cb);                                // 0x4cf2e0
 RpAtomic* RenderWeaponCB(RpAtomic* atomic);                                                    // 0x767e90
 void* GetFrameFromName(void* clump, const char* name);                    // 0x4cf460
 char* GetFirstObject(void* frame);                                        // 0x761730

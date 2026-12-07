@@ -853,8 +853,8 @@ CTask* CTaskComplexUseScriptedBrain::ControlSubTask(CPed* ped) {
 }
 
 void IncrementStat_572cd0(unsigned short stat, float v);                                              // 0x572cd0
-void Func_651e20(void* anim, void* task);                                                      // 0x651e20 the death anim's finish callback
-void Func_653fe0(void* anim, void* task);                                                      // 0x653fe0 the turn anim's finish callback
+void Func_651e20(CAnimBlendAssociation* anim, void* task);                                                      // 0x651e20 the death anim's finish callback
+void Func_653fe0(CAnimBlendAssociation* anim, void* task);                                      // 0x653fe0 the turn anim's finish callback
 
 // 0x658150
 CTask* CTaskSimpleSetStayInSamePlace::Clone() { return new CTaskSimpleSetStayInSamePlace(m_StayInSamePlace); }
@@ -1038,7 +1038,7 @@ void CTaskSimpleDie::Func_659f30(CPed* p) {
         m_animAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_animGroupId, m_animId, m_blendDelta);
     else
         m_animAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_animHierarchy, m_animFlags, m_blendDelta);
-    m_animAssociation->SetFinishCallback((AnimCallback)Func_651e20, this);
+    m_animAssociation->SetFinishCallback(Func_651e20, this);
     m_animAssociation->flags &= ~8;
     if (m_animSpeed > 0.0f)
         m_animAssociation->speed = m_animSpeed;
@@ -1144,7 +1144,7 @@ bool CTaskSimpleTired::ProcessPed(CPed* ped) {
     return false;
 }
 
-void Func_6531f0(void* anim, void* task); // 0x6531f0 the sit anim's finish callback
+void Func_6531f0(CAnimBlendAssociation* anim, void* task); // 0x6531f0 the sit anim's finish callback
 // 0x65a6f0
 void CTaskSimpleSitDown::Func_65a6f0(CPed* p) {
     CPed* ped = p;
@@ -1154,14 +1154,14 @@ void CTaskSimpleSitDown::Func_65a6f0(CPed* p) {
     else
         a = CAnimManager::BlendAnimation(ped->m_rwObject, 0x35, 0x134, 4.0f);
     m_anim = a;
-    a->SetFinishCallback((AnimCallback)Func_6531f0, this);
+    a->SetFinishCallback(Func_6531f0, this);
 }
 
 // 0x65af00
 void CTaskSimpleTurn180::Func_65af00(CPed* p) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(p->m_rwObject, 0, 0x88, 4.0f);
     field_c = a;
-    a->SetFinishCallback((AnimCallback)Func_653fe0, this);
+    a->SetFinishCallback(Func_653fe0, this);
 }
 
 void RequestModel_408b00(int id, int flags); // 0x408b00

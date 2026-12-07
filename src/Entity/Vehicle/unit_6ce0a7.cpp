@@ -29,9 +29,9 @@ float CVehicleModelInfo::Func_6ce0b0(bool front) { return front ? m_fWheelSizeFr
 char CVehicleModelInfo::Func_6ce0f0(int a0) { return (m_pVehicleStruct->field_310 & 1 << a0) != 0; }
 
 // 0x6ce120
-void* FindRenderableComponentAtomic(void* atomic, void* out) {
-    if (((unsigned char*)atomic)[2] & 4)
-        *(void**)out = atomic;
+RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out) {
+    if (atomic->flags & 4)
+        *(RwObject**)out = atomic;
     return atomic;
 }
 

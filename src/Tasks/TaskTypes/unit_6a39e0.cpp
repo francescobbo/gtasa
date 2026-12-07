@@ -93,10 +93,10 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
 }
 
 // 0x6a3de0
-CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1) {
+void Func_6a3de0(CAnimBlendAssociation* a0, void* d) {
+    CTaskSimpleFall* p1 = (CTaskSimpleFall*)d;
     p1->m_pAnim = 0;
     p1->m_bIsFinished = 1;
-    return p1;
 }
 
 // 0x6a3e00

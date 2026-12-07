@@ -1232,7 +1232,7 @@ void RpAnimBlendClumpGiveAssociations(RwObject* clump, void* assoc) {
 }
 
 extern int g_bc6120;                             // 0xbc6120
-void* AtomicRemoveAnimFromSkin(void* a, void* d);                                 // 0x762330
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
 // association groups of every loaded block still without associations, made against a model
 // instance of the group's model (if any)
 // 0x4dde40
@@ -1258,7 +1258,7 @@ void CreateAnimAssocGroups() {
                 if (clump) {
                     RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
                     if (a && RpSkinGeometryGetSkin(a->geometry))
-                        RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
+                        RpClumpForAllAtomics((RpClump *)clump, AtomicRemoveAnimFromSkin, 0);
                     RpClumpDestroy((RpClump *)clump);
                 }
             }

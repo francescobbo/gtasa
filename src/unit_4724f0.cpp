@@ -801,7 +801,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x736: // IS_PS2_KEYBOARD_KEY_JUST_PRESSED (name: gta-reversed); condition: 0x567bf0 (key, 1, "Used in script") -- always false
             CollectParameters(1);
-            UpdateCompareFlag(g_c019a8_lb8.Func_567bf0((unsigned short)gScriptParams[0].iParam, 1, (intptr_t)"Used in script"));
+            UpdateCompareFlag(g_c019a8_lb8.Func_567bf0((unsigned short)gScriptParams[0].iParam, 1, "Used in script"));
             return 0;
         case 0x73e: { // random car in sphere, no save (x, y, z, radius, model; <0 any deletable) -> nearest handle or -1
             CollectParameters(5);
@@ -865,7 +865,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x735: // IS_PS2_KEYBOARD_KEY_PRESSED (name: gta-reversed); condition: 0x567c00 (key, 1, "Used in script") -- always false
             CollectParameters(1);
-            UpdateCompareFlag(g_c019a8_lb8.Func_567c00((unsigned short)gScriptParams[0].iParam, 1, (intptr_t)"Used in script"));
+            UpdateCompareFlag(g_c019a8_lb8.Func_567c00((unsigned short)gScriptParams[0].iParam, 1, "Used in script"));
             return 0;
         case 0x73b: { // vehicle (handle) +0x3db bit 6 = !param
             CollectParameters(2);

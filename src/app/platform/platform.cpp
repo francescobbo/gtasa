@@ -360,11 +360,11 @@ bool Func_637710(RwCamera* param_1) {
 }
 
 RwImage* LayoutBulkCall_7792a0(); // 0x7792a0
-void LayoutBulkCall_7794e0(int); // 0x7794e0
+void LayoutBulkCall_7794e0(void* p); // 0x7794e0
 
 // 0x637420
-void Func_637420(int param_1) {
-    LayoutBulkCall_7794e0((int)(param_1));
+void Func_637420(void* param_1) {
+    LayoutBulkCall_7794e0(param_1);
     return;
 }
 
@@ -423,7 +423,7 @@ bool Func_637c00() {
         return g_ca3dec != 0;
     char* path = CopyPathWithBackslashes_779460("./views.txt");
     void* file = iface->fopen(path, "r");
-    LayoutBulkCall_7794e0((intptr_t)path);
+    LayoutBulkCall_7794e0(path);
     if (file) {
         char line[1024];
         char name[64];
@@ -479,7 +479,7 @@ int Func_637e30(RwCamera* obj) {
         return 0;
     char* path = CopyPathWithBackslashes_779460("./views.txt");
     void* file = iface->fopen(path, "a");
-    LayoutBulkCall_7794e0((intptr_t)path);
+    LayoutBulkCall_7794e0(path);
     if (!file) {
         Func_637990("Cannot open preset view file");
         return result;

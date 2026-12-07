@@ -44,7 +44,7 @@ public:
     char pad_d[0x3];
     CPed* m_PedToArrest; // +0x10 (gta-reversed, by use)
     char pad_14[0xc];
-    int field_20; // +0x20 (set to 0 by the ctor 0x6b8bb0)
+    CVehicle* field_20; // +0x20 (set to 0 by the ctor 0x6b8bb0; holds a vehicle, see 0x6bd391)
 };
 
 class CTaskComplexAttractorPartnerWait : public CTaskComplex { // vtable 0x8b91f4
@@ -419,7 +419,7 @@ public:
 class CTaskComplexCopInCar : public CTaskComplex { // vtable 0x8bbd2c
 public:
     ~CTaskComplexCopInCar();
-    CTaskComplexCopInCar(CVehicle*, CPed*, int, unsigned char); // 0x6b97e0
+    CTaskComplexCopInCar(CVehicle*, CPed*, CPed*, unsigned char); // 0x6b97e0
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6b9920
@@ -670,7 +670,7 @@ struct CPointRoute;
 class CTaskComplexDrivePointRoute : public CTaskComplex { // vtable 0x8b9c44
 public:
     ~CTaskComplexDrivePointRoute();
-    CTaskComplexDrivePointRoute(int, struct CPointRoute*, float, int, int, float, int); // 0x667c00
+    CTaskComplexDrivePointRoute(CVehicle*, struct CPointRoute*, float, int, int, float, int); // 0x667c00
     CTask* ControlSubTask(CPed* p);
     int GetTaskType();
     CTask* Clone();
@@ -1111,7 +1111,7 @@ public:
     CTask* ControlSubTask(CPed* p);                                                          // 0x69c340
     CTask* CreateSubTask(int type, CPed* ped);                                              // 0x692f20
     bool CanGoStraightThere(CPed* ped, CVector* a, CVector* b, float maxDist);                     // 0x698ed0 a walkable step (gta-reversed, by behaviour)
-    int Func_69daf0(CPed* ped);                                                             // 0x69daf0 (Vfunc8 of this, then the ped's task manager at +0x47c+4)
+    CTask* Func_69daf0(CPed* ped);                                                             // 0x69daf0 (Vfunc8 of this, then the ped's task manager at +0x47c+4)
     void ComputePathNodes(CPed* ped);                                                            // 0x698f80 computes the route (gta-reversed, by behaviour)
     void Func_693240();                                                                     // 0x693240
     float CalcBlendRatio(CPed* ped, bool toNext);                                              // 0x698d20 the move ratio near a turn point (gta-reversed, by behaviour)

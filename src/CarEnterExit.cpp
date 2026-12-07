@@ -1475,13 +1475,13 @@ void CVector::Func_674cf0(float a0, float a1, float a2) {
 
 // CTaskSimpleCreateCarAndGetIn's deleting destructor (declared in tasks/TaskSimpleClasses.h)
 // 0x674c60
-unsigned int CTaskSimpleCreateCarAndGetIn::Func_674c60(unsigned char param_2) {
+CTaskSimpleCreateCarAndGetIn* CTaskSimpleCreateCarAndGetIn::Func_674c60(unsigned char param_2) {
     CTaskSimpleCreateCarAndGetIn* param_1 = this;
     param_1->CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn();
     if ((param_2 & 1) != 0) {
         CTask::operator delete(param_1);
     }
-    return (intptr_t)param_1;
+    return param_1;
 }
 
 

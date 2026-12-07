@@ -7,7 +7,7 @@ class CPed;
 // One queued crime (0x1c bytes). Layout and name from gta-reversed's CCrimeBeingQd, which has the same fields.
 struct CCrimeBeingQd {
     int type;            // +0x0 0 = free slot
-    int key1;            // +0x4 (0x57b160 matches records on type and this)
+    CPed* key1;          // +0x4 the victim (0x57b160 matches records on type and this)
     unsigned startTime;  // +0x8
     CVector pos;         // +0xc
     unsigned char reported; // +0x18

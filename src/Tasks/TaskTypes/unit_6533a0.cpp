@@ -52,10 +52,10 @@ bool CTaskSimpleStandUp::MakeAbortable(CPed* ped, int prio, CEvent* e) {
 }
 
 // 0x6534c0
-CTaskSimpleStandUp* Func_6534c0(int a0, CTaskSimpleStandUp* p1) {
-    p1->m_anim = 0;
-    p1->m_hasAnimFinished = 1;
-    return p1;
+void Func_6534c0(CAnimBlendAssociation* a0, void* p1) {
+    CTaskSimpleStandUp* task = (CTaskSimpleStandUp*)p1;
+    task->m_anim = 0;
+    task->m_hasAnimFinished = 1;
 }
 
 // the stand-up anim (0x35/0x135 with the flag, else 0/0x95) blended in at 4, 0x6534c0 when done
@@ -64,7 +64,7 @@ void CTaskSimpleStandUp::Func_6534e0(CPed* ped) {
     CAnimBlendAssociation* anim = m_sitAfterStep ? CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0x35, 0x135, 4.0f)
                                           : CAnimManager::BlendAnimation(((void*)ped->m_rwObject), 0, 0x95, 4.0f);
     m_anim = anim;
-    anim->SetFinishCallback((AnimCallback)Func_6534c0, this);
+    anim->SetFinishCallback(Func_6534c0, this);
 }
 
 // 0x653540

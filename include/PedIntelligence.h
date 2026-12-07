@@ -13,6 +13,7 @@
 #include "EventGroup.h"
 class CTask;
 class CPed;
+class CVehicle;
 
 // Name: RTTI-less; size 0x294 and ctor 0x6236b0 match gta-reversed's CPedIntelligence (pooled at 0xc018d8).
 // names from gta-reversed: members and methods, each checked against the body (same field offsets, same callees,
@@ -52,7 +53,7 @@ public:
     void AddTaskEventResponseNonTemp(CTask* t, int a);  // 0x61d1a0 primary slot 2
     void AddTaskPrimaryMaybeInGroup(CTask* t, bool b); // 0x61d1c0 the task as a script command (a group member's through the group)
     CTask* Func_61d280(int type);       // 0x61d280 in primary slots 4, 3, 1, 2
-    int Func_61e0c0();                  // 0x61e0c0
+    CVehicle* Func_61e0c0();            // 0x61e0c0 the vehicle of the enter-car / car-drive task (NULL: none)
     CTask* GetTaskFighting();               // 0x61d2d0 primary slot 0 if type 0x3f8
     CTask* GetActivePrimaryTask();               // 0x4c1580 the first non-null of primary[0], [1], [2], else primary[2]
     CTask* GetTaskUseGun();               // 0x61d310 primary slot 0 if type 0x3f9

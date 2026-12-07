@@ -380,15 +380,15 @@ void COctTree::ReduceTree() {
 }
 
 // 0x5c0020
-void COctTreeBase::FillPalette(int a0) {
+void COctTreeBase::FillPalette(unsigned char* palette) {
     bool bVar1;
 
     bVar1 = this->m_bHasTransparentPixels != 0;
     if (bVar1) {
-        *(unsigned int*)(intptr_t)a0 = 0;
+        *(unsigned int*)palette = 0; // entry 0 (RGBA) cleared for the transparent pixels
     }
     g_c4ed34 = (unsigned int)bVar1;
-    COctTree::FillPalette(a0);
+    COctTree::FillPalette(palette);
     return;
 }
 
@@ -417,8 +417,8 @@ int COctTree::Func_5bfd30() {
 }
 
 // 0x5bfe60
-void COctTree::FillPalette(int palette) {
-    unsigned char* a0 = (unsigned char*)(intptr_t)palette;
+void COctTree::FillPalette(unsigned char* palette) {
+    unsigned char* a0 = palette;
     if (m_bLastStep == 1) {
         float f = (float)m_nRedComponent;
         if (m_nRedComponent < 0) f += 4294967296.0f;

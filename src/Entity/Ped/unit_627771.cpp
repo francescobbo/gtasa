@@ -57,7 +57,7 @@ void UpdateRunningStats_627();                                                  
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);                                                                                   // 0x4de870
 extern float gTimeScale;                                                                                                                                   // 0xc0fd58
 float g_945c58_627 = 1.0f; // 0x945c58 (1.0f; the pad turn anim speed is scaled by it)
-void* Func_5fba50(void* assoc, void* ped);                                                                                                                 // 0x5fba50 anim finish callback (ResetTurnSpeed, returns the ped)
+void Func_5fba50(CAnimBlendAssociation* assoc, void* ped);                                                                                                                 // 0x5fba50 anim delete callback (ResetTurnSpeed)
 void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
 int Func_5bc0b0();                                                                                                                                         // 0x5bc0b0
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
@@ -167,7 +167,7 @@ void CPlayerPed::Func_627780() {
                     int stopId = sprint->currentTime / sprint->hier->totalTime < 0.5 ? 6 : 7;
                     CAnimBlendAssociation* stop = CAnimManager::AddAnimation(clump, 0, stopId);
                     stop->blendAmount = 1.0f;
-                    stop->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_5fba50, (CTaskSimple*)this); // 0x4d8df0 is the delete-callback setter (the view called it SetFinishCallback)
+                    stop->SetDeleteCallback(Func_5fba50, (CTaskSimple*)this); // 0x4d8df0 is the delete-callback setter (the view called it SetFinishCallback)
                     this->m_fHeadingChangeRate = 0.0f;
                     sprint->flags |= 4;
                     sprint->blendDelta = -1000.0f;

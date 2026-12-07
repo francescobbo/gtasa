@@ -33,7 +33,7 @@ public:
     int Func_475f40(const char* name);             // 0x475f40 tail jump to FindByName (same this and argument)
     char* GetName(unsigned short index);           // 0x476110 entries[index].name (name behaviour; 0x20 stride, name at +8)
     int Init();                                    // 0x475e50 clears the 82 entries and the count (returns 0; from unit_5cddb0.cpp)
-    int Func_475840(int a0);                       // 0x475840 entries[a0].field_0
+    char* Func_475840(int a0);                     // 0x475840 entries[a0].field_0
     bool LoadStreamedScript(void* stream, int id); // 0x476040  (from Streaming.cpp)
     unsigned short FindByBase(char* base);         // 0x476130  (from unit_468550.cpp)
     CRunningScript* StartNewStreamedScript(int index);       // 0x476090  (from unit_46f3a0.cpp)

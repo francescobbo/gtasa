@@ -5,6 +5,7 @@
 #include "NodeAddress.h"
 #include "InteriorInfo.h"
 class CEntity;
+class CObject;
 struct InteriorGroup_c;
 struct Furniture_c;
 
@@ -80,7 +81,7 @@ public:
     void Unfurnish();                                                                                                                    // 0x5a6a60
     void Bedroom_AddTableItem(int p1, int p2, int mode, int p4, int p5, int p6);                                                                                      // 0x5a9860 (declared on the group before: it reads m_box)
     void Lounge_AddHifi(int a0, int a1, int a2, int a3);                                                                                                        // 0x5ad2b0 (same)
-    unsigned int PlaceObject(char, Furniture_c*, float, float, float, float);                                                                                         // 0x5a8c20 ret 0x18
+    CObject* PlaceObject(char, Furniture_c*, float, float, float, float);                                                                                              // 0x5a8c20 ret 0x18
     int Shop_PlaceEdgeUnits(int, int, int, int);                                                                                                                     // 0x5b0050 ret 0x10
 
     CFxListItem m_pair;      // +0x0 list node {prev, next}

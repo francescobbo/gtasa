@@ -402,10 +402,10 @@ void ShutdownPools_567600() {
 }
 
 // 0x567bf0
-bool CPS2Keyboard::Func_567bf0(int a0, int a1, int a2) { return false; }
+bool CPS2Keyboard::Func_567bf0(int a0, int a1, const char* a2) { return false; }
 
 // 0x567c00
-bool CPS2Keyboard::Func_567c00(int a0, int a1, int a2) { return false; }
+bool CPS2Keyboard::Func_567c00(int a0, int a1, const char* a2) { return false; }
 
 // 0x567cb0
 bool CPtrList::IsMember(CEntity* item) {

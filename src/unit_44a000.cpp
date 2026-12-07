@@ -5413,11 +5413,11 @@ void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char pa
 }
 
 // 0x454080
-unsigned int CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, unsigned int z) {
+uintptr_t CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, unsigned int z) {
     // the three arguments are float bits; the result is written over the first one (the out pointer)
     CVector pos = {*(float*)&x, *(float*)&y, *(float*)&z};
     CNodeAddress na = FindNodeClosestToCoors(pos, 0, 999999.9f, false, false, false, false, false);
-    unsigned int node = na.Raw();
+    uintptr_t node = na.Raw();
     if ((unsigned short)node != 0xffff) {
         CPathNode* iVar2 = m_pPathNodes[(unsigned short)node] + (node >> 16);
         iVar2->f19_2 = 1;

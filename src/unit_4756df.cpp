@@ -111,7 +111,7 @@ void CCameraFieldAccessors::Func_4757f0(CCameraFieldAccessors* p0) {
 }
 
 // 0x475840
-int CStreamedScripts::Func_475840(int a0) { return (intptr_t)entries[a0].m_StreamedScriptMemory; }
+char* CStreamedScripts::Func_475840(int a0) { return entries[a0].m_StreamedScriptMemory; }
 
 // 0x475850
 void CPed::Func_475850(unsigned char a0) { m_pedFlagBit22 = a0; }
@@ -262,7 +262,7 @@ void CScriptModelList::Add(int model, int id, CRunningScript* a) {
     fr = -1;
     for (; i < 0x4b; i++) {
         Entry* e = &entries[i];
-        if (e->model == model && (unsigned short)e->id == id && e->a == (intptr_t)a)
+        if (e->model == model && (unsigned short)e->id == id && e->a == a)
             return;
         if (!(unsigned short)e->id)
             fr = i;
@@ -271,7 +271,7 @@ void CScriptModelList::Add(int model, int id, CRunningScript* a) {
         Entry* e = &entries[fr];
         e->model = model;
         e->id = id;
-        e->a = (intptr_t)a;
+        e->a = a;
     }
 }
 
@@ -284,7 +284,7 @@ bool CScriptModelList::Remove(int model, int id, CRunningScript* a) {
     for (int n = 0xf; n != 0; n--) {
         for (int j = 0; j < 5; j++, i++, e++) {
             if (e->model == model && (unsigned short)e->id == id) {
-                if (e->a == (intptr_t)a)
+                if (e->a == a)
                     found = i;
                 else
                     others++;
@@ -407,7 +407,7 @@ short CStreamedScripts::Find(short id) {
 bool FindChunk(void* stream, const char* name);      // 0x46a070
 void* operator_new_852ef2(unsigned size);                   // 0x852ef2
 int RwStreamRead(void* stream, void* buf, int size); // 0x8211e0
-CRunningScript* StartNewScript_469cb0(int ip);       // 0x469cb0
+CRunningScript* StartNewScript_469cb0(char* ip);     // 0x469cb0
 void ClearModelFlag4(int model);                     // 0x40a130
 // 0x476040
 bool CStreamedScripts::LoadStreamedScript(void* stream, int index) {
@@ -426,7 +426,7 @@ CRunningScript* CStreamedScripts::StartNewStreamedScript(int index) { // the hea
     char* code = e->m_StreamedScriptMemory;
     CRunningScript* s = 0;
     if (code) {
-        s = StartNewScript_469cb0((intptr_t)code);
+        s = StartNewScript_469cb0(code);
         s->external = 1;
         s->base = code;
         e->m_NumberOfUsers++;
@@ -1641,7 +1641,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             else if (mode == 1)
                 mode = 0x19f;
             int p5 = gScriptParams[5].iParam;
-            CTask* t = new CTaskComplexDrivePointRoute((intptr_t)veh, &gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
+            CTask* t = new CTaskComplexDrivePointRoute(veh, &gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

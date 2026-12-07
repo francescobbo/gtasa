@@ -592,7 +592,7 @@ public:
     bool ProcessPed(CPed* p);                    // 0x673d40
     bool SetPedPosition(void*);
     void GetAnimIds_66af20(int* group, int* anim);            // 0x66af20
-    static void FinishAnimCB_66afb0(void* assoc, void* data); // 0x66afb0 anim finish callback (pushed by 0x6704b0)
+    static void FinishAnimCB_66afb0(CAnimBlendAssociation* assoc, void* data); // 0x66afb0 anim finish callback (pushed by 0x6704b0)
     void StartAnim_6704b0(CPed* ped);                         // 0x6704b0
     char m_finished;                                             // +0x8 anim finished (gta-reversed, by use)
     char pad_9[3];
@@ -890,7 +890,7 @@ public:
     CTaskSimpleCower() : CTaskSimpleRunAnim(0, 143, 4.0f, 412, "Cower", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
     bool Func_493720(int arg0); // 0x493720 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
-    unsigned int Func_4941e0(unsigned char param_2); // 0x4941e0 deleting dtor (vtable slot 0)
+    CTaskSimpleCower* Func_4941e0(unsigned char param_2); // 0x4941e0 deleting dtor (vtable slot 0)
 };
 typedef char CTaskSimpleCower_field_1f_check[(intptr_t)&((CTaskSimpleCower*)0)->field_1f == 0x1f || sizeof(void*) != 4 ? 1 : -1];
 
@@ -898,7 +898,7 @@ class CTaskSimpleCreateCarAndGetIn : public CTaskSimple { // vtable 0x8ba134
 public:
     CTaskSimpleCreateCarAndGetIn(CVector* pos, int model); // 0x66e5a0 (0x34)
     ~CTaskSimpleCreateCarAndGetIn();                       // 0x673110
-    unsigned int Func_674c60(unsigned char param_2);       // 0x674c60 the deleting destructor (param_2 bit 0: free the block)
+    CTaskSimpleCreateCarAndGetIn* Func_674c60(unsigned char param_2);       // 0x674c60 the deleting destructor (param_2 bit 0: free the block)
     CTask* Clone();                                        // 0x66f9a0
     bool ProcessPed(CPed* ped);                            // 0x6731a0
     int GetTaskType();
@@ -1019,7 +1019,7 @@ public:
     void ForceStopMove();                 // 0x6c07e0 (on the ducking task, 0x6456d0) (gta-reversed, by behaviour)
     void Func_6c0860(short a0);         // 0x6c0860 restarts the timer unless state 4
     bool ControlDuckMove(float a, float b); // 0x6c06f0 (returns bool: see the definition in unit_6bed10.cpp) (gta-reversed, by behaviour)
-    int Func_6c0680(CPed* ped);         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from unit_4c12b0.cpp); returns this
+    CTaskSimpleDuck* Func_6c0680(CPed* ped);         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from unit_4c12b0.cpp); returns this
 };
 typedef char CTaskSimpleDuck_size_check[sizeof(CTaskSimpleDuck) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -1128,7 +1128,7 @@ public:
     bool ProcessPed(CPed* p);                                                                                   // 0x64ab10
     unsigned char Func_63be90(CPed* ped, CPed* opponent, char combo, char hit);                                     // 0x63be90 (thiscall, ret 0x10)
     void Func_63c220(CPed* ped);                                                                              // 0x63c220
-    static void Func_63d4c0(void* assoc, void* task);                                                           // 0x63d4c0 the fight anims' finish callback
+    static void Func_63d4c0(CAnimBlendAssociation* assoc, void* task);                                                           // 0x63d4c0 the fight anims' finish callback
     void Func_643cd0(CPed* ped, char move);                                                                     // 0x643cd0 starts a move (+0x26 the pending state)
     bool Func_6442c0(CPed* ped, CVector* pos);                                                                  // 0x6442c0 the strike: hits what is in range of pos (always false)
     short Func_644930(CPed* ped);                                                                               // 0x644930 the next combo move (-1 none); turns a targetless ped to the nearest ped in front
@@ -1358,7 +1358,7 @@ public:
     CTaskSimpleHandsUp(int a0) : CTaskSimpleRunTimedAnim(0, 142, 4.0f, -4.0f, a0, 413, "HandsUp", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
     bool Func_4942c0(int arg0); // 0x4942c0 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
-    unsigned int Func_494360(unsigned char param_2); // 0x494360 deleting dtor (vtable slot 0)
+    CTaskSimpleHandsUp* Func_494360(unsigned char param_2); // 0x494360 deleting dtor (vtable slot 0)
 
 public:
 };
@@ -1450,7 +1450,7 @@ class CTaskSimpleHoldEntity : public CTaskSimple { // vtable 0x8bbe40
 public:
     CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, bool b);                  // 0x6bf5a0
     CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags); // 0x6bf670
-    CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, int anim, int animFlags);      // 0x6bf750
+    CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, class CAnimBlendHierarchy* anim, int animFlags);      // 0x6bf750
     ~CTaskSimpleHoldEntity();                                                                                                                   // 0x6bf820
     // the default state, as the default PutDown ctor (0x6bfb90) inlines it
     CTaskSimpleHoldEntity() {
@@ -1785,7 +1785,7 @@ class CTaskSimplePickUpEntity : public CTaskSimpleHoldEntity { // vtable 0x8bbe6
 public:
     CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, float f);                  // 0x6bf9a0
     CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f); // 0x6bfa10
-    CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, int anim, int animFlags, float f); // 0x6bfa60
+    CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, class CAnimBlendHierarchy* anim, int animFlags, float f); // 0x6bfa60
     CTask* Clone();                               // 0x6c0dc0
     float m_fMovePedUntilAnimProgress; // +0x3c (0x4c bytes, Clone 0x6c0dc0 sets them)
     CVector field_40;                  // +0x40..+0x48 the offset from the bone (unit_6bed10.cpp reads it as one vector)
@@ -1854,7 +1854,7 @@ class CTaskSimplePutDownEntity : public CTaskSimpleHoldEntity { // vtable 0x8bbe
 public:
     CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, float f);                  // 0x6bfab0
     CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f); // 0x6bfb10
-    CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, int anim, int animFlags, float f); // 0x6bfb50
+    CTaskSimplePutDownEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, class CAnimBlendHierarchy* anim, int animFlags, float f); // 0x6bfb50
     CTask* Clone(); // 0x6c0eb0
     float m_fPutDownHeightZ; // +0x3c (0x40 bytes, Clone 0x6c0eb0 sets it) (gta-reversed, by use)
     int GetTaskType();
@@ -2258,7 +2258,7 @@ public:
     CTaskSimpleUseAtm() : CTaskSimpleRunAnim(0, 151, 4.0f, 420, "UseAtm", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
     bool Func_4938a0(int arg0); // 0x4938a0 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
-    unsigned int Func_494240(unsigned char param_2); // 0x494240 deleting dtor (vtable slot 0)
+    CTaskSimpleUseAtm* Func_494240(unsigned char param_2); // 0x494240 deleting dtor (vtable slot 0)
 };
 
 struct CWeaponInfo;

@@ -173,10 +173,10 @@ CTaskSimpleDie::CTaskSimpleDie(const char* anim, const char* block, int flags, f
 }
 
 // 0x651e20
-CTaskSimpleDie* Func_651e20(int a0, CTaskSimpleDie* p1) {
+void Func_651e20(CAnimBlendAssociation* anim, void* data) {
+    CTaskSimpleDie* p1 = (CTaskSimpleDie*)data;
     p1->m_nFlags |= 1;
     p1->m_animAssociation = 0;
-    return p1;
 }
 
 // 0x651e90

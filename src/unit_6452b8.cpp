@@ -350,7 +350,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
     return false;
 }
 
-void ThrowAnimFinishCB(void* assoc, void* task); // 0x63f4b0
+void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* task); // 0x63f4b0
 
 // 0x645ee0
 void CTaskSimpleThrowProjectile::Func_645ee0(CPed* ped) {
@@ -388,7 +388,7 @@ void CTaskSimpleThrowProjectile::Func_645ee0(CPed* ped) {
         blend = 1000.0f;
     }
     m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, id, blend);
-    m_Anim->SetFinishCallback((AnimCallback)ThrowAnimFinishCB, this);
+    m_Anim->SetFinishCallback(ThrowAnimFinishCB, this);
 }
 
 // emits the out-of-line copy of CTaskSimpleBeHitWhileMoving's inline ctor, which pulls in its vtable and deleting dtor for 0x6461a0
@@ -889,7 +889,7 @@ static inline float VehicleHeading(CEntity* veh) {
 // drive-by helpers (0x648750-0x648fd0), addresses per the original
 float g_946750 = 0.2667f; // 0x946750 anim time for SetCurrentTime
 void RequestModel_408b00(int id, int flags); // 0x408b00
-void Func_641ba0(void* assoc, void* task); // 0x641ba0 anim-finished callback
+void Func_641ba0(CAnimBlendAssociation* assoc, void* task); // 0x641ba0 anim-finished callback
 
 // 0x648750
 // draft: loads the anim block, blends in the drive-by anim and returns whether the shot is ready
@@ -924,7 +924,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
         }
         CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, m_nRequiredAnimGroup, m_nRequiredAnimID, 4.0f);
         m_pAnimAssoc = anim;
-        anim->SetDeleteCallback((AnimCallback)Func_641ba0, this);
+        anim->SetDeleteCallback(Func_641ba0, this);
         if (m_nNextCommand == 3 && m_nBurstShots < 2)
             m_nBurstShots = (char)RandomRange(2, m_pWeaponInfo->clipSize);
         if (!prev) {
@@ -1506,7 +1506,7 @@ void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* pe
 }
 
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
-void Func_642750(void);                                    // 0x642750 callback of the anim finish
+void Func_642750(CAnimBlendAssociation* p0, void* data);   // 0x642750 callback of the anim finish
 float g_9158a8 = 5555.55f; // 0x9158a8 (a float in the 0x4b4bf0 call)
 
 // 0x64a550
@@ -1583,7 +1583,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
         } else {
             this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15c, 8.0f);
         }
-        m_anim->SetFinishCallback((AnimCallback)Func_642750, this);
+        m_anim->SetFinishCallback(Func_642750, this);
         this->m_bIsFinished = 1;
         return;
     }

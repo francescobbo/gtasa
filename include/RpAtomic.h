@@ -7,10 +7,10 @@
 #include "Vector.h"
 struct RpClump {
     RwObject object; // +0x0 (RwObject: type, subType, flags, privateFlags, then the frame at +0x4)
+};
 struct RpAtomic;
 typedef RpAtomic* (*RpAtomicCallBackRender)(RpAtomic* atomic); // RW SDK
 
-};
 struct RpAtomic {
     union {
         RwObject object; // +0x0 (RwObject: type, subType, flags, privateFlags, then the frame at +0x4)

@@ -32,7 +32,7 @@ static inline CTask* NewLookAbout_6c9() { return new CTaskSimpleLookAbout(1000 -
 CTaskAllocator::~CTaskAllocator() {}
 
 // 0x6c9560
-int CTaskAllocator::ProcessGroup(CPedGroupIntelligence* a0) { return 0; }
+CTaskAllocator* CTaskAllocator::ProcessGroup(CPedGroupIntelligence* a0) { return 0; }
 
 // 0x6c9590
 CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot(CPed* t, int group) : target(t), m_GroupTargetID(group) {
@@ -226,13 +226,13 @@ CTaskAllocatorKillThreatsBasic::~CTaskAllocatorKillThreatsBasic() {
 }
 
 // 0x6ca1f0
-int CTaskAllocatorKillThreatsBasic::ProcessGroup(CPedGroupIntelligence* a0) {
+CTaskAllocator* CTaskAllocatorKillThreatsBasic::ProcessGroup(CPedGroupIntelligence* a0) {
     if (!timer.set) {
         timer.start = gTimeMs;
         timer.length = 0;
         timer.set = true;
         if (!timer.set)
-            return (intptr_t)this;
+            return this;
     }
     if (timer.reset) {
         timer.start = gTimeMs;
@@ -244,7 +244,7 @@ int CTaskAllocatorKillThreatsBasic::ProcessGroup(CPedGroupIntelligence* a0) {
         timer.set = true;
         AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
     }
-    return (intptr_t)this;
+    return this;
 }
 
 // 0x6ca260
@@ -327,7 +327,7 @@ CTaskAllocatorKillThreatsDriveby::~CTaskAllocatorKillThreatsDriveby() {
 }
 
 // 0x6ca600
-int CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntelligence* a0) {
+CTaskAllocator* CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntelligence* a0) {
     if (!field_10) {
         field_8 = gTimeMs;
         field_c = 0;
@@ -345,7 +345,7 @@ int CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntelligence* a0) {
             AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
         }
     }
-    return (intptr_t)this;
+    return this;
 }
 
 // 0x6ca670
@@ -366,21 +366,21 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* a0) 
 // 0x6caab0 target: ??1CTaskAllocatorAttack@@UAE@XZ
 
 // 0x6cab20
-int CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence* a0) {
+CTaskAllocator* CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence* a0) {
     if (timer.set) {
         if (timer.reset) {
             timer.start = gTimeMs;
             timer.reset = false;
         }
         if (gTimeMs < timer.length + timer.start)
-            return (intptr_t)this;
+            return this;
     }
     CTaskAllocatorAttack::AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
-    return (intptr_t)this;
+    return this;
 }
 
 // 0x6cab70
-int CTaskAllocatorPlayerCommandAttack::ProcessGroup(CPedGroupIntelligence* a0) {
+CTaskAllocator* CTaskAllocatorPlayerCommandAttack::ProcessGroup(CPedGroupIntelligence* a0) {
     if (timer.set) {
         if (timer.reset) {
             timer.start = gTimeMs;
@@ -391,7 +391,7 @@ int CTaskAllocatorPlayerCommandAttack::ProcessGroup(CPedGroupIntelligence* a0) {
     }
     CTaskAllocatorAttack::AllocateTasks((CPedGroupIntelligence*)((intptr_t)a0));
 check:
-    return IsFinished((CPedGroupIntelligence*)((intptr_t)a0)) ? 0 : (intptr_t)this;
+    return IsFinished((CPedGroupIntelligence*)((intptr_t)a0)) ? 0 : this;
 }
 
 // each member not a player: kill the threat (its group: the nearest member, 0x6ca260), then say so

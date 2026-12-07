@@ -148,11 +148,11 @@ int CTaskSimpleGangDriveBy::GetTaskType() { return 1022; }
 
 // the anim-finished callback of CTaskSimpleGangDriveBy (registered with this = the task)
 // 0x641ba0
-CTaskSimpleGangDriveBy* Func_641ba0(CAnimBlendAssociation* a0, CTaskSimpleGangDriveBy* p1) {
+void Func_641ba0(CAnimBlendAssociation* a0, void* data) {
+    CTaskSimpleGangDriveBy* p1 = (CTaskSimpleGangDriveBy*)data;
     if (p1->m_pAnimAssoc == a0) {
         p1->m_pAnimAssoc = 0;
     }
-    return p1;
 }
 
 // 0x641c30
@@ -244,7 +244,8 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
 
 // the anim-finished callback of CTaskSimpleStealthKill (p0: the finished anim, p1: the task)
 // 0x642750
-void Func_642750(CAnimBlendAssociation* p0, CTaskSimpleStealthKill* p1) {
+void Func_642750(CAnimBlendAssociation* p0, void* data) {
+    CTaskSimpleStealthKill* p1 = (CTaskSimpleStealthKill*)data;
     if (p0->animId == 348 || p0->animId == 350) {
         p1->field_14 = 1;
     }
@@ -1050,7 +1051,7 @@ bool CTaskSimpleFight::ProcessPed(CPed* p) {
             }
             m_nComboSet = cc;
             field_20 = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[cc - 4][0], 0xdf, 4.0f);
-            field_20->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
+            field_20->SetDeleteCallback(Func_63d4c0, this);
             ped->SetMoveState(1);
             ped->field_538 = 1;
             m_nComboSet = 0;
@@ -1951,7 +1952,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             field_14 = 1;
             int* combo = ((int(*)[0x22])&gMeleeCombos)[m_nComboSet - 4];
             field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, combo[0], move + 0xd6, 8.0f);
-            field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
+            field_1c->SetFinishCallback(Func_63d4c0, this);
             if (field_25 == 3 && field_1c->currentTime != 0.0f)
                 field_1c->SetCurrentTime(*(float*)&((int(*)[0x22])&gMeleeCombos)[m_nComboSet - 4][0x11]); // the combo's +0x44
             if (ped->m_playerData) {
@@ -2019,7 +2020,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             m_nComboSet = c;
             if (!field_20) {
                 field_20 = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
-                field_20->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
+                field_20->SetDeleteCallback(Func_63d4c0, this);
             } else if (!(1.0f <= field_20->blendAmount) && !(0.0f < field_20->blendDelta)) {
                 field_20 = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
             }
@@ -2065,13 +2066,13 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             }
             field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, id, 8.0f);
             if (field_26 == 3) {
-                field_1c->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
+                field_1c->SetDeleteCallback(Func_63d4c0, this);
                 field_1c->flags |= 4;
             } else {
                 field_1c->flags &= 0xfffd;
                 field_1c->flags &= 0xffdf;
                 field_1c->flags |= 8;
-                field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
+                field_1c->SetFinishCallback(Func_63d4c0, this);
             }
             m_nLastCommand = field_26;
             field_26 = 0;
@@ -2083,7 +2084,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             if (!(*(unsigned short*)&((int(*)[0x22])&gMeleeCombos)[m_nComboSet - 4][0x21] & 0x200))
                 m_nComboSet = 4;
             field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[m_nComboSet - 4][0], 0xde, 8.0f);
-            field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
+            field_1c->SetFinishCallback(Func_63d4c0, this);
             m_nLastCommand = field_26;
             field_26 = 0;
             return;

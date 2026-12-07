@@ -33,8 +33,8 @@ void* AllocateObjectDetourRoute(int size); // 0x4680e0
 
 // 0x667c00
 // the second argument is a list: a count, then 3-int items, copied into a 100-byte pool block
-CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(int a0, CPointRoute* list, float f0, int a1, int a2, float f1, int a3) {
-    m_veh = (CVehicle*)(intptr_t)a0;
+CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(CVehicle* a0, CPointRoute* list, float f0, int a1, int a2, float f1, int a3) {
+    m_veh = a0;
     CPointRoute* block = (CPointRoute*)AllocateObjectDetourRoute(100);
     if (block) {
         block->count = list->count;
@@ -124,7 +124,7 @@ CTask* CTaskComplexShuffleSeats::CreateFirstSubTask(CPed* p) {
 }
 
 // 0x6682d0
-CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute((intptr_t)m_veh, m_route, m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle); }
+CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute(m_veh, m_route, m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle); }
 
 // 0x668090
 CTask* CTaskComplexEnterCarAsDriver::Clone() {

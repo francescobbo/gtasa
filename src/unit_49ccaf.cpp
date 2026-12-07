@@ -667,7 +667,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (gScriptParams[1].iParam >= 0)
                 veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             float speed = gScriptParams[2].fParam;
-            CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, &gRoute_ca64a0_s0, speed, 2, -1, -1.0f, 0);
+            CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute(veh, &gRoute_ca64a0_s0, speed, 2, -1, -1.0f, 0);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

@@ -43,10 +43,10 @@ CTaskSimpleGiveCPR::~CTaskSimpleGiveCPR() {
 }
 
 // 0x67fbd0
-CTaskSimpleGiveCPR* Func_67fbd0(int a0, CTaskSimpleGiveCPR* p1) {
+void Func_67fbd0(CAnimBlendAssociation* a0, void* data) {
+    CTaskSimpleGiveCPR* p1 = (CTaskSimpleGiveCPR*)data;
     p1->field_8 |= 2;
     p1->m_pAnim = 0;
-    return p1;
 }
 
 // 0x67fd00
@@ -445,7 +445,7 @@ CTask* CTaskComplexExtinguishFireOnFoot::Clone() { return new CTaskComplexExting
 // 0x6811b0
 void CTaskSimpleGiveCPR::Func_6811b0(CPed* ped) {
     m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x2e, 0x104, 4.0f);
-    m_pAnim->SetFinishCallback((AnimCallback)Func_67fbd0, this); // the finish callback
+    m_pAnim->SetFinishCallback(Func_67fbd0, this); // the finish callback
 }
 
 // 0x681220

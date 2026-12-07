@@ -7,7 +7,7 @@ class CScriptModelList {
 public:
     struct Entry {
         int model; // +0x0
-        int a;     // +0x4 the owner: (intptr_t) of the script
+        CRunningScript* a; // +0x4 the owner script
         short id;  // +0x8
         char pad_a[0x2];
     };

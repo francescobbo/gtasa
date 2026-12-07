@@ -8,9 +8,9 @@ struct RwFileFunctions {
     unsigned (*fread)(void* buf, unsigned size, unsigned count, void* file); // +0xc
     unsigned (*fwrite)(const void* buf, unsigned size, unsigned count, void* file); // +0x10
     int (*fgets)(char* buf, int size, void* file);        // +0x14
+    int (*fputs)(const char* buf, void* file);            // +0x18
     int (*feof)(void* file);                              // +0x1c (SDK name)
     int (*fseek)(void* file, int offset, int whence);     // +0x20 (0x548980: SEEK_END, then back with SEEK_SET)
     int (*fflush)(void* file);                            // +0x24 (SDK name)
     int (*ftell)(void* file);                             // +0x28 (0x548980: the position, then the size)
-    int (*fputs)(const char* buf, void* file);            // +0x18
 };

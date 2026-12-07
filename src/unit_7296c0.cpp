@@ -2304,7 +2304,7 @@ bool IsPlayerInSpecialArea();               // 0x4449a0
 unsigned char Func_41cae0();            // 0x41cae0 (returns false)
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, CVehicle* entity); // 0x73f180
-bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
+bool StoreStaticShadow(uintptr_t id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, void** hit, bool buildings, bool vehicles,

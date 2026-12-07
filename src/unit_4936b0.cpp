@@ -200,33 +200,33 @@ void CPedIntelligence::Func_494030(unsigned int* param_2) {
 // The deleting dtors of the three simple tasks (vtable slot 0 of each): the body is the base dtor call plus the
 // flag-bit free. Declared in the real classes (TaskSimpleClasses.h).
 // 0x4941e0
-unsigned int CTaskSimpleCower::Func_4941e0(unsigned char param_2) {
+CTaskSimpleCower* CTaskSimpleCower::Func_4941e0(unsigned char param_2) {
     CTaskSimpleCower* param_1 = this;
     ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         CTask::operator delete(param_1);
     }
-    return (intptr_t)param_1;
+    return param_1;
 }
 
 // 0x494240
-unsigned int CTaskSimpleUseAtm::Func_494240(unsigned char param_2) {
+CTaskSimpleUseAtm* CTaskSimpleUseAtm::Func_494240(unsigned char param_2) {
     CTaskSimpleUseAtm* param_1 = this;
     ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         CTask::operator delete(param_1);
     }
-    return (intptr_t)param_1;
+    return param_1;
 }
 
 // 0x494360
-unsigned int CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
+CTaskSimpleHandsUp* CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
     CTaskSimpleHandsUp* param_1 = this;
     ((CTaskSimpleAnim*)param_1)->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
         CTask::operator delete(param_1);
     }
-    return (intptr_t)param_1;
+    return param_1;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);

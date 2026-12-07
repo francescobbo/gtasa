@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include "Vector.h"
 #include "AEAudioEntity.h"
+class CAutomobile;
 // CWaterCannon: one of the three water cannons at 0xd0c498 (0x3cc bytes each). Name from gta-reversed
 // (CWaterCannon, 3 of them, 0x3cc bytes) and from the audio entity it holds (CAEWaterCannonAudioEntity, RTTI)
 // at +0x32c. Layout by offset: +0x0 a user (0 = free), +0x4 the count of live points (short), +0x8 a time
@@ -13,7 +14,7 @@ public:
     void Func_75b290();                            // 0x75b290
     void Func_75ba00();                            // 0x75ba00
     void Func_75c770(int frame);                   // 0x75c770 one record's particle step (ret 4; no caller)
-    int m_nId;                // +0x0 gta-reversed name (by use: Func_75b160 stores the script sound id here, 0 = free)
+    CAutomobile* m_nId;       // +0x0 the automobile that uses the record (by use: Func_75b160 stores its CAutomobile* id here, 0 = free)
     short m_nSectionsCount;   // +0x4 gta-reversed name (gta-reversed has int32; this code reads and writes a short)
     char pad_6[0x2];          // +0x6
     int m_nCreationTime;      // +0x8 gta-reversed name (by use: Func_75af80 stores gTimeMs)

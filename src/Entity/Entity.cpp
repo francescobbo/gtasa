@@ -552,7 +552,7 @@ void CEntity::Process2dEffects() {
 }
 
 void* GetFirstAtomic(void* clump);                                                // 0x761690
-void* AtomicRemoveAnimFromSkin(void*, void*);                                         // 0x762330
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic*, void*);                                         // 0x762330
 void RemoveTxdRef_409b50(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
 int gNumBuildingsWithRw; // 0xbfeb1c
 extern CPtrListDouble gListMovingEntityPtrs;                                      // 0xc100cc
@@ -739,7 +739,7 @@ void CEntity::DeleteRwObject() {
         if (a)
             sk = RpSkinGeometryGetSkin(a->geometry) != 0;
         if (sk)
-            RpClumpForAllAtomics((RpClump *)rw, (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
+            RpClumpForAllAtomics((RpClump *)rw, AtomicRemoveAnimFromSkin, 0);
         RpClumpDestroy((RpClump *)rw);
     }
     m_rwObject = 0;
@@ -1252,7 +1252,7 @@ void CEntity::UpdateAnim() {
 
 int Func_846460_545(void* atomic);                                                                     // 0x846460
 RpMaterial* Func_5426f0_545(RpMaterial* material, void* data);                                         // 0x5426f0
-void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline);                                       // 0x5f2dc0
+void SetupClumpAtomicPipelines_5f2dc0(RpClump* clump, int pipeline);                                       // 0x5f2dc0
 float gNearestTreeDist_9435c0 = 999999.9f; // 0x9435c0
 void Func_4a4050(void* e);                                                                             // 0x4a4050
 void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float height, float width, int id); // 0x74c090
@@ -1309,7 +1309,7 @@ void CEntity::PreRender() {
         if (ami)
             SetupAtomicPipeline(((RpAtomic*)ami->m_pRwObject), 0);
         else if (mi->GetModelType() == 5)
-            SetupClumpAtomicPipelines_5f2dc0((intptr_t)mi->m_pRwObject, 0);
+            SetupClumpAtomicPipelines_5f2dc0((RpClump*)mi->m_pRwObject, 0);
     }
     if (!(m_flags & 0x200000))
         return;

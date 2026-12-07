@@ -2,9 +2,10 @@
 #include "rw_min.h"
 
 // 0x6f0fa0
-void Func_6f0fa0(RwObject* param_1, RwObject** param_2) {
+// RwObjectCallBack: the data is the RwObject** the caller keeps the object in; returns the object it was given.
+RwObject* Func_6f0fa0(RwObject* param_1, void* param_2) {
     if ((param_1->flags & 4) != 0) {
-        *param_2 = param_1;
+        *(RwObject**)param_2 = param_1;
     }
-    return;
+    return param_1;
 }

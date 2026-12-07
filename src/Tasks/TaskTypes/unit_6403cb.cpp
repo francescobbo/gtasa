@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include "Timer.h"
 
-CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1); // 0x640180 the anim's finish callback
+void Func_640180(CAnimBlendAssociation* a0, void* p1); // 0x640180 the anim's finish callback
 
 // 0x6403d0
 void CTaskSimpleChoking::Func_6403d0(CPed* ped, CPed* attacker, unsigned char b) {
@@ -22,7 +22,7 @@ void CTaskSimpleChoking::Func_6403d0(CPed* ped, CPed* attacker, unsigned char b)
     if (field_c && field_c->animId != 0x15) {
         field_c->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
         field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
-        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_640180, this);
+        field_c->SetFinishCallback(Func_640180, this);
         float r = rand() / 32767.0;
         field_c->speed = r * 0.30000001192092896 + 0.800000011920929;
         m_TimeStarted = gTimeMs - m_TimeRemaining;

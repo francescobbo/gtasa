@@ -1,5 +1,5 @@
-#include "RwFileFunctions.h"
 #include "Common.h"
+#include "RwFileFunctions.h"
 #include "CColFileHeader.h"
 #include "ColPoint.h"
 #include "Maths.h"

@@ -841,7 +841,7 @@ void Func_75b160(CAutomobile* id, const CVector* a, const CVector* b) {
     short i = 0;
     do {
         CWaterCannon* r = &gScriptSounds_d0c498[i];
-        if (r->m_nId == (intptr_t)id) {
+        if (r->m_nId == id) {
             r->Update_NewInput(a, b);
             return;
         }
@@ -852,7 +852,7 @@ void Func_75b160(CAutomobile* id, const CVector* a, const CVector* b) {
         CWaterCannon* r = &gScriptSounds_d0c498[i];
         if (r->m_nId == 0) {
             r->Func_75af80();
-            r->m_nId = (intptr_t)id;
+            r->m_nId = id;
             r->Update_NewInput(a, b);
             return;
         }

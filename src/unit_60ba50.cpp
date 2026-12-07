@@ -1,5 +1,5 @@
-#include "RpAtomic.h"
 #include "Common.h"
+#include "RpAtomic.h"
 #include "ColPoint.h"
 #include "Maths.h"
 #include "PointRoute.h"

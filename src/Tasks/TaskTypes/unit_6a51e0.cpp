@@ -52,7 +52,7 @@
 extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818
 unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
 float g_948e1c = 1.4f; // 0x948e1c
-void Func_6a4720(CAnimBlendAssociation* anim, CTaskSimpleLand* data); // 0x6a4720
+void Func_6a4720(CAnimBlendAssociation* anim, void* data); // 0x6a4720
 float GetStatModifier(int which);                          // 0x570260
 // the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
 CEventGroup* GetEventGlobalGroup();                // 0x4b31c0 the global event group
@@ -853,8 +853,8 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
 CColPoint g_ca66c0_6a8[32]; // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = gColModel_ca6c40)
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
 void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
-void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t);                                                // 0x6a3770 (unit_6a35d0.cpp)
-CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1);                                                          // 0x6a3de0 CTaskSimpleFall's anim finish callback
+void Func_6a3770(CAnimBlendAssociation* assoc, void* data);                                              // 0x6a3770 (unit_6a35d0.cpp)
+void Func_6a3de0(CAnimBlendAssociation* a0, void* d);                                                               // 0x6a3de0 CTaskSimpleFall's anim finish callback
 static CTask* StandStillFor_6a75e0(CPed* p) {
     p->m_nPedFlags |= 1;
     return new CTaskSimpleStandStill(5000, false, false, 8.0f);
@@ -944,7 +944,7 @@ getup:
     else
         a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x70, 1000.0f);
     field_c = a;
-    a->SetFinishCallback((AnimCallback)Func_6a3770, this);
+    a->SetFinishCallback(Func_6a3770, this);
     ped->SetPedState(1);
     return true;
 }
@@ -961,7 +961,7 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         m_pAnim = GetAssociation(clump, 0x69);
         if (!m_pAnim) m_pAnim = GetAssociation(clump, 0x6a);
         a = m_pAnim;
-        if (a) a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
+        if (a) a->SetFinishCallback(Func_6a3de0, this);
         return;
     }
     m_pAnim = GetAssociation(clump, m_nAnimId);
@@ -972,14 +972,14 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
         a->blendDelta = 8.0f;
         a->flags |= 5;
         a->flags &= 0xfff7;
-        a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
+        a->SetFinishCallback(Func_6a3de0, this);
         return;
     }
     CAnimBlendAssociation* b = CAnimManager::BlendAnimation(((void*)clump), m_nAnimGroup, m_nAnimId, 8.0f);
     m_pAnim = b;
     b->flags |= 4;
     b->flags &= 0xfff7;
-    b->SetFinishCallback((AnimCallback)Func_6a3de0, this);
+    b->SetFinishCallback(Func_6a3de0, this);
     if (m_nAnimId == 0x6a) b->SetCurrentTime(0.4f);
 }
 
@@ -1116,7 +1116,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
     }
     if (!m_pAnim && !(m_nFlags & 2)) {
         m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, m_nAnimId, 100.0f);
-        m_pAnim->SetFinishCallback((AnimCallback)Func_6a4720, this);
+        m_pAnim->SetFinishCallback(Func_6a4720, this);
     }
     if (m_nFlags & 4) {
         if (ped->m_matrix->at.z != 1.0f || ped->m_turnSpeed[0] != 0.0f || ped->m_turnSpeed[1] != 0.0f || ped->m_turnSpeed[2] != 0.0f) {
@@ -1147,7 +1147,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* p) {
 
 extern CSurfaceInfos gSurfaceInfos;                                   // 0xc0c750
 bool Func_444bb0(CPed* ped, CVector dir, float f); // 0x444bb0
-void Func_6a5740();                                                   // 0x6a5740 the anim callback (address only)
+void Func_6a5740(CAnimBlendAssociation* a0, void* d);                  // 0x6a5740 the anim callback (unit_6a35d0.cpp)
 void* Func_639c00(int size);                                          // 0x639c00 operator new
 char IsInPedGroup(void* ped);                                          // 0x613a80
 
@@ -1187,7 +1187,7 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
     m_pAnim = CAnimManager::BlendAnimation(p->m_rwObject, 0, id, 8.0f);
     if (p->m_playerData != 0)
         m_pAnim->speed = GetStatModifier(2);
-    m_pAnim->SetFinishCallback((AnimCallback)Func_6a5740, this);
+    m_pAnim->SetFinishCallback(Func_6a5740, this);
     p->m_fAimingRotation = p->m_fCurrentRotation;
     return true;
 }
@@ -1470,7 +1470,7 @@ bool CTaskSimpleJump::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unused
 // local placeholders for the callees of 0x6aa3f0 (names from the asm only)
 void* GetAtomicHierarchyId(void* clump);                                         // 0x7671c0
 void* GetFirstAtomic(void* clump);                                         // 0x761690 first atomic of a clump
-void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                              // 0x762330
 
 // the dtor (ecx = this) releases the clump at +0x40 and the fx objects at +0x64 / +0x68, unregisters
 // the entity at +0x60, then runs the base dtor
@@ -1483,7 +1483,7 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         if (atomic) {
             bool skinned = RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry);
             if (skinned)
-                RpClumpForAllAtomics((RpClump *)this->m_JetPackClump, (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
+                RpClumpForAllAtomics((RpClump *)this->m_JetPackClump, AtomicRemoveAnimFromSkin, 0);
         }
         RpClumpDestroy((RpClump *)this->m_JetPackClump);
         this->m_JetPackClump = 0;

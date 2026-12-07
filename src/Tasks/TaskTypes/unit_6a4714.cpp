@@ -5,7 +5,8 @@
 
 // anim finish callback (0x6a911f passes it): flags the data record, sets the anim's +0x1c for anims 0x77 / 0xa
 // 0x6a4720
-void Func_6a4720(CAnimBlendAssociation* anim, CTaskSimpleLand* data) {
+void Func_6a4720(CAnimBlendAssociation* anim, void* d) {
+    CTaskSimpleLand* data = (CTaskSimpleLand*)d;
     if (data) {
         data->m_nFlags |= 1;
         data->m_pAnim = 0;

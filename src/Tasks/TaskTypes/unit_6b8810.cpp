@@ -77,10 +77,10 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // 0x6b89c0
-CTaskSimpleArrestPed* Func_6b89c0(int a0, CTaskSimpleArrestPed* p1) {
+void Func_6b89c0(CAnimBlendAssociation* a0, void* d) {
+    CTaskSimpleArrestPed* p1 = (CTaskSimpleArrestPed*)d;
     p1->m_bFinished = 1;
     p1->m_Assoc = 0;
-    return p1;
 }
 
 // 0x6b8bb0
@@ -154,7 +154,7 @@ CTask* CTaskComplexPolicePursuit::Clone() { return new CTaskComplexPolicePursuit
 CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(m_Criminal, 0); }
 
 // 0x6b9f70
-CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, m_Cop, (intptr_t)m_Suspect, m_IsDriver); }
+CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, m_Cop, m_Suspect, m_IsDriver); }
 
 // the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
 // Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
@@ -598,7 +598,7 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
             goto L8a9;
     } else {
     L8a9:
-        if (field_20 == (intptr_t)ped->m_pVehicle || FindTask_6b8810(ped, 0x2c0) != 0)
+        if (field_20 == ped->m_pVehicle || FindTask_6b8810(ped, 0x2c0) != 0)
             goto apply;
         b = ped->m_pVehicle;
         if (b->m_nVehicleType == 9 || b->m_nVehicleSubType == 2) {
@@ -693,7 +693,7 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
     pvVar4 = CAnimManager::BlendAnimation((void*)((void*)param_2->m_rwObject), (int)(0), (int)(0x8b), (float)(4.0f));
     this->m_Assoc = pvVar4;
     pvVar4->flags = pvVar4->flags | 1;
-    this->m_Assoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_6b89c0, (CTaskSimple*)param_1);
+    this->m_Assoc->SetDeleteCallback(Func_6b89c0, (CTaskSimple*)param_1);
     bVar3 = this->m_Ped->IsPlayer();
     if (bVar3) {
         param_2->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
@@ -819,10 +819,10 @@ CTaskComplexKillCriminal::CTaskComplexKillCriminal(CPed* ped, int flag) : CTaskC
 }
 
 // 0x6b97e0
-CTaskComplexCopInCar::CTaskComplexCopInCar(CVehicle* a, CPed* b, intptr_t c, unsigned char d) : CTaskComplex() {
+CTaskComplexCopInCar::CTaskComplexCopInCar(CVehicle* a, CPed* b, CPed* c, unsigned char d) : CTaskComplex() {
     field_c = a;
     m_Cop = (CPed*)(intptr_t)(intptr_t)b;
-    m_Suspect = (CPed*)(intptr_t)c;
+    m_Suspect = c;
     field_18.start = 0;
     field_18.length = 0;
     field_18.set = false;

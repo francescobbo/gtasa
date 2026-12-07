@@ -30,7 +30,7 @@ void RequestModel_408b00(int, int);                   // 0x408b00
 void SetModelIsDeletable_40a060(int);                 // 0x40a060
 void SetStatValue(int, float);                 // 0x570900
 void Func_5bc1d0(CPed* ped, char keepFatMuscle); // 0x5bc1d0
-void Func_780730(int);                         // 0x780730
+void Func_780730(RpAtomic*);                   // 0x780730
 extern COctTreeBase g_c4ece4;                  // 0xc4ece4 keep extern: the class has a constructor, its initializer is not written yet
 
 // 0x5bb5f0
@@ -517,7 +517,7 @@ void Func_5bca10(CClothes* desc, float* fat, float* muscle, float* normal) {
 }
 
 // 0x5bcae0
-int Func_5bcae0(int a0) {
+RpAtomic* Func_5bcae0(RpAtomic* a0, void* data) {
     Func_780730(a0);
     return a0;
 }
@@ -535,7 +535,7 @@ void* Func_5bcb00(void* clump) {
     float vec[3] = {0.0f, 0.0f, 0.0f};
     Func_8256e0(p, vec, 0);
     RwCameraBeginUpdate((gRwCamera));
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)((char* (*)(char*, void*))Func_5bcae0), 0);
+    RpClumpForAllAtomics((RpClump *)clump, Func_5bcae0, 0);
     RwCameraEndUpdate((gRwCamera));
     RwMemory mem = {gStreamingBuffers[0], (unsigned int)gMaxEntrySize << 12};
     RwStream* s = RwStreamOpen((RwStreamType)3, (RwStreamAccessType)3, &mem);
@@ -994,7 +994,7 @@ void Func_5bea90(unsigned char* p) {
 }
 
 // 0x5beac0
-void Func_5beac0(int a0) { g_c4ece4.FillPalette(a0); }
+void Func_5beac0(unsigned char* a0) { g_c4ece4.FillPalette(a0); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -1395,7 +1395,7 @@ void Func_5bf5e0(RwRaster** param_1, int param_2) {
         } while (iVar6 < iVar2->height * iVar2->stride);
     }
     g_c4ece4.ReduceBranches(0x100 - param_2);
-    g_c4ece4.FillPalette((intptr_t)gColPluginBuf.bytes);
+    g_c4ece4.FillPalette((unsigned char*)gColPluginBuf.bytes);
     iVar6 = 0;
     if (0 < iVar2->height * iVar2->stride) {
         do {

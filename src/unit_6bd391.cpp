@@ -428,7 +428,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
                 if (((CTaskComplexEnterCar*)t->m_pSubTask)->flag_10_1 != 0 && t->m_PedToArrest != 0 && t->m_PedToArrest->m_pVehicle != 0) {
                     CVehicle* veh = t->m_PedToArrest->m_pVehicle;
                     if (!veh->CanPedOpenLocks(P))
-                        t->field_20 = (intptr_t)veh;
+                        t->field_20 = veh;
                 }
                 if (!t->m_PedToArrest->IsAlive())
                     return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));

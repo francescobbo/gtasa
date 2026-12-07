@@ -3,8 +3,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x6531f0
-CTaskSimpleSitDown* Func_6531f0(int a0, CTaskSimpleSitDown* p1) {
-    p1->m_anim = 0;
-    p1->m_animFinished = 1;
-    return p1;
+void Func_6531f0(CAnimBlendAssociation* a0, void* p1) {
+    CTaskSimpleSitDown* t = (CTaskSimpleSitDown*)p1;
+    t->m_anim = 0;
+    t->m_animFinished = 1;
 }

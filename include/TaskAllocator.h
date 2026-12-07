@@ -11,7 +11,7 @@ class CTaskAllocator { // vtable 0x8bc180
 public:
     virtual ~CTaskAllocator(); // slot 0: scalar deleting dtor 0x6cb5a0
     virtual void AllocateTasks(CPedGroupIntelligence* a0) = 0;
-    virtual int ProcessGroup(CPedGroupIntelligence* a0); // 0x6c9560
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* a0); // 0x6c9560
     virtual bool IsFinished(CPedGroupIntelligence* a0);  // 0x6c9d70
     virtual void Abort();             // 0x611fc0
     virtual int GetType() = 0;
@@ -42,7 +42,7 @@ public:
     CTaskAllocatorAttack(CPed* target, int group, CPed* ped); // 0x6c9be0
     virtual ~CTaskAllocatorAttack();                          // 0x6c9c70 (0x6caab0 the same)
     virtual void AllocateTasks(CPedGroupIntelligence* a0);                       // 0x6c9da0
-    virtual int ProcessGroup(CPedGroupIntelligence* a0);                         // 0x6cab20
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* a0);                         // 0x6cab20
     virtual int GetType();                                    // 0x6c9c60
     CPed* target;                                             // +0x4 (referenced)
     int m_GroupTargetID;                                              // +0x8 a ped group index (gta-reversed, by use)
@@ -54,7 +54,7 @@ class CTaskAllocatorPlayerCommandAttack : public CTaskAllocatorAttack { // vtabl
 public:
     CTaskAllocatorPlayerCommandAttack(CPed* target, int group, int pedType); // 0x6c9e50
     void AllocateTasks(CPedGroupIntelligence* a0);                                              // 0x6c9ef0
-    int ProcessGroup(CPedGroupIntelligence* a0);                                                // 0x6cab70
+    CTaskAllocator* ProcessGroup(CPedGroupIntelligence* a0);                                                // 0x6cab70
     int GetType();                                                           // 0x6c9ee0
     int m_PedTypeToAttack;                                                            // +0x1c a ped type (-1: attack target instead) (gta-reversed, by use)
 };
@@ -65,7 +65,7 @@ public:
     explicit CTaskAllocatorKillThreatsBasic(CPed* target); // 0x6ca120
     virtual ~CTaskAllocatorKillThreatsBasic();             // 0x6ca190
     virtual void AllocateTasks(CPedGroupIntelligence* a0);                    // 0x6cabd0
-    virtual int ProcessGroup(CPedGroupIntelligence* a0);                      // 0x6ca1f0
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* a0);                      // 0x6ca1f0
     virtual int GetType();                                 // 0x6ca180
     CPed* target;                                          // +0x4 (referenced)
     CTimer timer;                                          // +0x8
@@ -88,7 +88,7 @@ public:
     explicit CTaskAllocatorKillThreatsDriveby(CPed* target); // 0x6ca530
     virtual ~CTaskAllocatorKillThreatsDriveby();             // 0x6ca5a0
     virtual void AllocateTasks(CPedGroupIntelligence* a0);                      // 0x6ca670
-    virtual int ProcessGroup(CPedGroupIntelligence* a0);                        // 0x6ca600
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* a0);                        // 0x6ca600
     virtual int GetType();                                   // 0x6ca590
 private:
     CPed* target;     // +0x4

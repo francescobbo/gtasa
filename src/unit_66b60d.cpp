@@ -3,8 +3,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x66b690
-CTaskSimpleCarCloseDoorFromOutside* Func_66b690(int a0, CTaskSimpleCarCloseDoorFromOutside* p1) {
+void Func_66b690(CAnimBlendAssociation* a0, void* data) {
+    CTaskSimpleCarCloseDoorFromOutside* p1 = (CTaskSimpleCarCloseDoorFromOutside*)data;
     p1->m_anim = 0;
     p1->m_animHasFinished = 1;
-    return p1;
 }

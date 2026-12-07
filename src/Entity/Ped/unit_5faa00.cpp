@@ -195,7 +195,7 @@ bool CPed::CanBeRemoved() {
 
 CBaseModelInfo* GetAtomicHierarchyId(void* clump);                               // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                                                // 0x761690
-void* AtomicRemoveAnimFromSkin(void* a, void* d);                                 // 0x762330
+RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                                 // 0x762330
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
 // 0x5fb220
 bool CPed::CanBeDeleted() {
@@ -220,7 +220,7 @@ void CPed::RemoveHeadClump() {
     GetAtomicHierarchyId(clump)->RemoveRef();
     void* a = GetFirstAtomic((void*)m_pGogglesObject);
     if (a && RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0)
-        RpClumpForAllAtomics((RpClump *)((void*)m_pGogglesObject), (RpAtomicCallBack)AtomicRemoveAnimFromSkin, 0);
+        RpClumpForAllAtomics((RpClump *)((void*)m_pGogglesObject), AtomicRemoveAnimFromSkin, 0);
     RpClumpDestroy((RpClump *)((void*)m_pGogglesObject));
     m_pGogglesObject = 0;
     if (field_500) {
@@ -358,9 +358,9 @@ bool CPed::IsPlayer() {
 void CPed::ResetTurnSpeed() { m_fHeadingChangeRate = m_pedStats->m_fHeadingChangeRate; }
 
 // 0x5fba50
-CPed* Func_5fba50(int a0, CPed* p1) {
-    p1->m_fHeadingChangeRate = p1->m_pedStats->m_fHeadingChangeRate;
-    return p1;
+void Func_5fba50(CAnimBlendAssociation* a0, void* p1) {
+    CPed* ped = (CPed*)p1;
+    ped->m_fHeadingChangeRate = ped->m_pedStats->m_fHeadingChangeRate;
 }
 
 void WorldAdd(class CEntity* e); // 0x57c410

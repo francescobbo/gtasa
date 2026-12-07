@@ -1460,7 +1460,7 @@ void Func_56bed0() {
 CChain gChains[8]; // 0xc09ae0
 // index of the used record whose id is key, else -1
 // 0x56c110
-int FindRecord(int key) {
+int FindRecord(intptr_t key) {
     for (int i = 0; i < 8; i++)
         if (gChains[i].type && gChains[i].id == key)
             return i;
@@ -1582,7 +1582,7 @@ void Func_56cdc0() {
 }
 
 // 0x56d120
-int SetupChain(int id, unsigned char type, CVector pos, char timed, unsigned char count,
+int SetupChain(intptr_t id, unsigned char type, CVector pos, char timed, unsigned char count,
                unsigned char flag, CEntity* attached, int timeOffset) {
     int i;
     for (i = 0; i < 8; i++) {

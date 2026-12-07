@@ -148,14 +148,14 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
 }
 
 // 0x63d4c0
-void CTaskSimpleFight::Func_63d4c0(void* assoc, void* task) {
+void CTaskSimpleFight::Func_63d4c0(CAnimBlendAssociation* assoc, void* task) {
     CTaskSimpleFight* t = (CTaskSimpleFight*)task;
-    if (t->field_1c == (CAnimBlendAssociation*)assoc) {
+    if (t->field_1c == assoc) {
         t->field_1c = 0;
-    } else if (t->field_20 == (CAnimBlendAssociation*)assoc) {
+    } else if (t->field_20 == assoc) {
         t->field_20 = 0;
     }
-    if (((CAnimBlendAssociation*)assoc)->animId == 0x2f) t->field_8 = 1;
+    if (assoc->animId == 0x2f) t->field_8 = 1;
     if (t->field_20 == 0) {
         char m = t->m_nLastCommand;
         if (m == 0x10 || m == 0x11 || m == 0xf || m == 1) t->field_8 = 1;
