@@ -71,10 +71,10 @@ public:
     CWeapon(int type, int ammo);                                                                                         // 0x76df20
     bool Func_772e30(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
     void FireAreaEffect_76e050(CVehicle* owner, void* origin, void* dir, float a);                                                  // 0x76e050
-    unsigned char Func_774610(CVehicle* owner, CVector* pos, int target, int p4, float p5);                                    // 0x774610 (from unit_768cb0.cpp)
+    unsigned char Func_774610(CEntity* owner, CVector* pos, CEntity* target, CVector* p4, float force);                                    // 0x774610 (from unit_768cb0.cpp)
     bool Func_76da70(CVector* out, float* outDist);                                                                     // 0x76da70 the camera's aim line hit point (from unit_768cb0.cpp)
-    bool Func_76edb0(CPed* ped, int a2, int a3);                                                                        // 0x76edb0 (from unit_768cb0.cpp; ret 0xc, a2/a3 unused)
-    bool Func_76f190(int owner, CVector* ent);                                                                             // 0x76f190 (from unit_768cb0.cpp; ret 8, `this` unused)
+    bool Func_76edb0(CPed* ped, CEntity* a2, CVector* a3);                                                                        // 0x76edb0 (from unit_768cb0.cpp; ret 0xc, a2/a3 unused)
+    bool Func_76f190(CPed* owner, CVector* ent);                                                                             // 0x76f190 (from unit_768cb0.cpp; ret 8, `this` unused)
     char Func_774e80(CEntity* owner);                                                                                        // 0x774e80 (from unit_768cb0.cpp; ret 4)
     void DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CVector* end, CColPoint* cp, int incremental); // 0x76e1d0 (ret 0x18; re3 name, by behaviour: damage, blood, sparks, sounds of one hit)
     void Shutdown();                                                                                              // 0x76d690 drops the weapon: model refs released, slot cleared

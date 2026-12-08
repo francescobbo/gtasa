@@ -90,3 +90,8 @@ CMatrix* InvertMatrix(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of th
 inline void Invert(const CMatrix& m, CMatrix& out) { InvertMatrix((CMatrix*)&m, &out); }
 CMatrix Func_5b2530(CMatrix* m); // 0x5b2530 the inverse returned by value
 CMatrix operator*(const CMatrix& a, const CMatrix& b);      // 0x5b2590 the same function as the original declared it (gta-reversed: operator*)
+// the inverse is built in the storage of m itself, then copy-constructed over it (no second local in the original)
+struct CMatrixInverse {
+    CMatrix m;
+    CMatrixInverse(CMatrix* src) : m(*InvertMatrix(src, &m)) {}
+};
