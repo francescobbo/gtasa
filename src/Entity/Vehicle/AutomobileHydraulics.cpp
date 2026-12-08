@@ -209,10 +209,10 @@ void CAutomobile::HydraulicControl() {
             p[2] = H[8];
             p[3] = H[9];
         } else if (ped) {
-            CPad* pad = ((CPlayerPed*)ped)->GetPad();
-            if (!pad->Func_550980()) {
-                float x = pad->GetCarGunLeftRight();
-                float y = pad->GetCarGunUpDown();
+            // the original fetches the pad again for each use (GetPad is called at each of the three reads)
+            if (!((CPlayerPed*)ped)->GetPad()->Func_550980()) {
+                float x = ((CPlayerPed*)ped)->GetPad()->GetCarGunLeftRight();
+                float y = ((CPlayerPed*)ped)->GetPad()->GetCarGunUpDown();
                 float m = (float)(sqrtf(y * y + x * x) * 1.5 * 0.0078125);
                 float a = atan2f(x, y) + g_94a4b4;
                 float c = cosf(a) * m;

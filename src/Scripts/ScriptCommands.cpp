@@ -237,10 +237,10 @@ extern char gScriptSpace[0x41ac8];
 static inline float& ScriptParamF(int i) { return gScriptParams[i].fParam; }
 char gMissionActive; // 0xabbe2a
 // an entity's position: its matrix's, else the placement's
-static float* EntityPos_46e2(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.GetPos()->x; }
-static bool PedInVehicle_46e2(CPed* ped) { return (ped->m_nPedFlags & 0x100) && ped->m_pVehicle; }
+static __forceinline float* EntityPos_46e2(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.GetPos()->x; }
+static __forceinline bool PedInVehicle_46e2(CPed* ped) { return (ped->m_nPedFlags & 0x100) && ped->m_pVehicle; }
 // a new ped of the script's type and model (the model resolved by 0x469fd0), as created by 0x9a / 0x129
-static CPed* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
+static __forceinline CPed* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
     s->GetCorrectPedModelIndexForEmergencyServiceType(type, model);
     if (type == 6)
         return (CPed*)new CCopPed(*model);
@@ -1247,8 +1247,8 @@ char CRunningScript::ProcessCommands200To299(int command) {
         case 0x118: { // is char dead (no ped, or ped state 54..56)
             CollectParameters(1);
             CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
-            int st = ped ? ped->m_pedState : 0;
-            UpdateCompareFlag(!ped || st == 55 || st == 54 || st == 56);
+            // the original calls the state test 0x469e00 (ped's m_pedState 54..56) when there is a ped
+            UpdateCompareFlag(!ped || Func_469e00(ped));
             return 0;
         }
         case 0x111: // set wasted / busted check

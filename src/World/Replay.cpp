@@ -168,7 +168,7 @@ static float Clamp4_45f(float v) {
         return -4.0f;
     return v;
 }
-static unsigned char PackClamped_45f(float v, float max, double scale) {
+static __forceinline unsigned char PackClamped_45f(float v, float max, double scale) { // the original has this inline (no call)
     float r = v <= max ? v : max;
     if (!(0.0 <= r))
         r = 0.0f;

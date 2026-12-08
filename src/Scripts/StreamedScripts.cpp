@@ -108,12 +108,15 @@ void CRunningScript::PlayAnimScriptCommand(int command) {
     if (command == 0xa1a)
         flags |= 0x400;
     char seq = gOpenSequence >= 0;
-    CTask* t = new CTaskSimpleRunNamedAnim(anim, block, flags, blend, time > 0 ? time : -1, !b1off, seq, b5 != 0, 0);
+    // the original creates the named anim once per branch (the 0xa1a branch wraps it): two creation sites
     if (command == 0xa1a) {
+        CTask* t = new CTaskSimpleRunNamedAnim(anim, block, flags, blend, time > 0 ? time : -1, !b1off, seq, b5 != 0, 0);
         CTask* s = new CTaskSimpleAffectSecondaryBehaviour(1, 4, t);
-        t = s;
+        GivePedScriptedTask(ped, s, command);
+    } else {
+        CTask* t = new CTaskSimpleRunNamedAnim(anim, block, flags, blend, time > 0 ? time : -1, !b1off, seq, b5 != 0, 0);
+        GivePedScriptedTask(ped, t, command);
     }
-    GivePedScriptedTask(ped, t, command);
 }
 
 // 0x475b50

@@ -45,7 +45,7 @@ bool CTaskComplexWanderGang::Func_6937d0() {
     return (unsigned)timer_start + (unsigned)timer_interval <= gTimeMs;
 }
 
-static float WanderNodeDistanceSquared_693(unsigned short area, unsigned short node, const CVector& ped) {
+static __forceinline float WanderNodeDistanceSquared_693(unsigned short area, unsigned short node, const CVector& ped) {
     if (area == 0xffff || !gPaths.m_pPathNodes[area])
         return 999999.0f;
     CPathNode* n = gPaths.m_pPathNodes[area] + node;

@@ -219,7 +219,10 @@ int ChooseCarModelFromGroup(int group) {
     return -1;
 }
 
-static CPathNode* Node_4234(unsigned a);
+// the path node of a packed id (low 16 bits: area, high 16: node); the original inlines this (no call)
+static CPathNode* Node_4234(unsigned a) {
+    return gPaths.m_pPathNodes[a & 0xffff] + (a >> 16);
+}
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
 // 0x423730
 // draft: the two path-node ids of a vehicle at +0x390/+0x394 (0xffff = none); height-weighted blend of the
@@ -849,9 +852,6 @@ int ChoosePoliceCarModel(int noFifth) {
 // 0x422c70
 void Func_422c70(int a0) { Func_632290(a0); }
 
-static CPathNode* Node_4234(unsigned a) {
-    return gPaths.m_pPathNodes[a & 0xffff] + (a >> 16);
-}
 // the turn at node b on the way a -> b -> c: 0 (unknown), 1 straight (dot above 0.4), else 2 / 4 by the
 // side (cross product), sharp set below -0.3
 // 0x423410
@@ -861,13 +861,14 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
         return 0;
     if ((unsigned short)c == 0xffff || !gPaths.m_pPathNodes[a & 0xffff] || !gPaths.m_pPathNodes[b & 0xffff] || !gPaths.m_pPathNodes[c & 0xffff])
         return 0;
-    CPathNode* nb = Node_4234(b);
-    CPathNode* na = Node_4234(a);
+    // Node_4234 written out: the original inlines it here (no call)
+    CPathNode* nb = gPaths.m_pPathNodes[b & 0xffff] + (b >> 16);
+    CPathNode* na = gPaths.m_pPathNodes[a & 0xffff] + (a >> 16);
     double t = nb->GetPos().x;
     float d1x = (float)(t - na->GetPos().x);
     t = nb->GetPos().y;
     float d1y = (float)(t - na->GetPos().y);
-    CPathNode* nc = Node_4234(c);
+    CPathNode* nc = gPaths.m_pPathNodes[c & 0xffff] + (c >> 16);
     t = nc->GetPos().x;
     float d2x = (float)(t - nb->GetPos().x);
     t = nc->GetPos().y;
@@ -904,7 +905,8 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
     unsigned status = vehicle->m_typeStatus >> 3;
     if (status != 3 && status != 12)
         return;
-    CVector* position = vehicle->GetPosition();
+    // The original inlines CPlaceable::GetPosition (0x404b30) here: no call.
+    CVector* position = vehicle->m_matrix ? &vehicle->m_matrix->pos : (CVector*)&vehicle->m_placement;
     if (status == 3) {
         if (!HasCollisionLoaded(&position->x, 0)) {
             vehicle->m_typeStatus = (vehicle->m_typeStatus & 7) | 0x60;
@@ -1479,10 +1481,6 @@ char Func_4a3b60(CVehicle* v, char a);             // 0x4a3b60
 char Func_4a38e0(CVehicle* v);                     // 0x4a38e0
 void WorldRemove(class CEntity* e);                     // 0x57c480
 static inline CVector* PosOf_4269(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos(); }
-static void Delete_4269(CVehicle* v) {
-    WorldRemove((CEntity*)(v));
-    delete (CEntity*)v;
-}
 // removes a random car when it is too far from the player (45 m, or the lod distance when visible / in
 // special camera modes, 70 with 0xbfcdd4 low; scaled by its size +0x4a6), upside down, stuck or long wrecked,
 // unless it is in a garage
@@ -1491,12 +1489,13 @@ void RemoveDistantCar(CVehicle* v) {
     CVehicle* veh = v; // typed view of v; the helpers below still take char*
     if (veh->m_nNumGettingIn || ((veh->m_vehicleFlagBytes[3] & 8) && veh->m_autoPilot.m_TargetEntity))
         return;
+    // the original calls FindPlayerCoors_560f20 once (0x560f20 x1) and keeps the result: read it here, used below
+    CVector c = *FindPlayerCoors_560f20(gPlayerIndex);
     if (!(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_6f5300(v)) {
         if ((veh->m_vehicleFlagBytes[2] & 4) && !GetClumpPluginInt(veh->m_rwObject)) {
-            Delete_4269(v);
+            { WorldRemove((CEntity*)v); delete (CEntity*)v; }
             return;
         }
-        CVector c = *FindPlayerCoors_560f20(gPlayerIndex);
         float dx = PosOf_4269(veh)->x - c.x, dy = PosOf_4269(veh)->y - c.y;
         float dist = (float)sqrt(dy * dy + dx * dx);
         float range;
@@ -1521,23 +1520,21 @@ void RemoveDistantCar(CVehicle* v) {
                     veh->m_vehicleFlagBytes[2] |= 4;
                     return;
                 }
-                Delete_4269(v);
+                { WorldRemove((CEntity*)v); delete (CEntity*)v; }
                 return;
             }
         }
         unsigned char st = veh->m_typeStatus >> 3;
         if (st == 2 && fabs(veh->m_matrix->at.z) < 0.74f) {
-            Delete_4269(v);
+            { WorldRemove((CEntity*)v); delete (CEntity*)v; }
             return;
         }
         if ((st == 3 || st == 5) && (veh->m_nVehicleSubType == 4 || veh->m_nVehicleSubType == 3) && (veh->m_flags >> 4 & 1)) {
-            Delete_4269(v);
+            { WorldRemove((CEntity*)v); delete (CEntity*)v; }
             return;
         }
     }
     unsigned char st = veh->m_typeStatus >> 3;
-    // the original reuses the centre read above (stale when that block was skipped); read here again
-    CVector c = *FindPlayerCoors_560f20(gPlayerIndex);
     if (veh->m_nVehicleSubType != 3 && veh->m_nVehicleSubType != 4 && veh->m_autoPilot.m_nTempAction != 0xc && (st == 2 || (st == 3 && (veh->m_autoPilot.m_nCarDrivingStyle == 0 || veh->m_autoPilot.m_nCarDrivingStyle == 4))) && gTimeMs - veh->m_autoPilot.m_nTimeSwitchedToRealPhysics > 5000 && veh->m_nTimeTillWeNeedThisCar == 0 && gTimeMs && !((CEntity*)v)->IsOnScreen()) {
         CVector d;
         d.x = PosOf_4269(veh)->x - c.x;
@@ -1546,7 +1543,7 @@ void RemoveDistantCar(CVehicle* v) {
         if (22.0f < d.Magnitude2D() && !IsKeptCar(v) && !(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_4a3b60(v, 1) && !Func_4a38e0(v)) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p)) {
-                Delete_4269(v);
+                { WorldRemove((CEntity*)v); delete (CEntity*)v; }
                 return;
             }
         }
@@ -1559,7 +1556,7 @@ void RemoveDistantCar(CVehicle* v) {
         if (42.25f < d.MagnitudeSqr()) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p))
-                Delete_4269(v);
+                { WorldRemove((CEntity*)v); delete (CEntity*)v; }
         }
     }
 }

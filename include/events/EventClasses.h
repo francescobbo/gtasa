@@ -185,7 +185,7 @@ public:
     void Func_4bb5c0(CPed* ped);                                                                            // 0x4bb5c0
     void ComputeDeathAnim(CPed* ped, int a);                                                                     // 0x4bb600 (gta-reversed, by behaviour)
     void ComputeDamageAnim(CPed* ped, int a);                                                                     // 0x4bbb40 (gta-reversed, by behaviour)
-    ~CEventDamage();
+    ~CEventDamage();                       // 0x4b5190
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -362,7 +362,7 @@ class CEventGunAimedAt : public CEventEditableResponse { // vtable 0x8a4e1c
 public:
     CEventGunAimedAt(CPed* ped);                       // 0x4b7f60
     static void Func_4b8110(CVehicle* veh, CPed* ped); // 0x4b8110 one for the driver and each passenger
-    ~CEventGunAimedAt();
+    ~CEventGunAimedAt();                   // 0x4b8010
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -469,8 +469,8 @@ public:
 
 class CEventInWater : public CEvent { // vtable 0x8a4fcc
 public:
-    ~CEventInWater();
-    CEventInWater(float f);
+    ~CEventInWater(); // 0x4b8cd0
+    CEventInWater(float f); // 0x4b8c80
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();

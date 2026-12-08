@@ -100,9 +100,9 @@ extern char g_ce94eb;          // 0xce94eb
 // 0x57a6a0
 void Func_57a6a0(float ticks) {
     float ms = ticks / gCounterPerMs;
-    g_c0fd70 = (int)(__int64)(ms + (unsigned)g_c0fd70);
+    g_c0fd70 = (int)(unsigned)(ms + (unsigned)g_c0fd70);
     gTimeStep_c0fd4c = (float)(ms / 20.0);
-    unsigned step = (unsigned)(__int64)ms;
+    unsigned step = (unsigned)ms;
     if (step > 300)
         step = 300;
     gTimeMs += step;
@@ -176,7 +176,7 @@ void StreamingEnableTimer() {
     if (!gUserPause && !gCodePause)
         delta = gTimeScale * delta;
     gCounterStart = now;
-    gTime2 = (int)(__int64)((double)delta / gCounterPerMs + (unsigned)gTime2);
+    gTime2 = (int)(unsigned)((double)delta / gCounterPerMs + (unsigned)gTime2);
     if (gUserPause || gCodePause)
         delta = 0.0f;
     Func_57a6a0(delta);

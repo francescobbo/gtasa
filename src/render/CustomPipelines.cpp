@@ -547,7 +547,8 @@ int Func_5f2bd0() {
 
 // material setup for the building pipelines: env map texture from matfx (flagged as wrap), and
 // flag 1 when the material has an env map with a non-zero coefficient
-static void SetupEnvMaterial_5f2(RpMaterial* mat) {
+// no body of its own in the original: both callers (0x5f2bf0, 0x5f3870) have it inlined
+static __forceinline void SetupEnvMaterial_5f2(RpMaterial* mat) {
     *(unsigned*)&mat->surfaceProps.specular = 0; // sic: the specular slot holds the pipeline's flag word
     if (RpMatFXMaterialGetEffects(mat) == 2) {
         CustomEnvMapPipeMaterialData* e = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8));
@@ -692,7 +693,7 @@ static int Func_5f3fd0(CustomEnvMapPipeMaterialData* env, RpAtomic* atomic, floa
     return true;
 }
 
-static inline float Tri_5f4(float p, float size) {
+static __forceinline float Tri_5f4(float p, float size) {
     int i = (int)(p / size);
     float f = fabsf((float)((float)(i * size) - p) / size);
     return (i & 1) ? f : 1.0f - f;
@@ -1729,7 +1730,7 @@ int Func_5f68d0(CPPTriPlant* p, int count, RpAtomic** atomics, int a3) {
         RpAtomic* atomic = atomics[p->model];
         RwFrame* frame = atomic->parent;
         RwMatrix* m = &frame->modelling;
-        srand((int)(__int64)p->seed);
+        srand((int)p->seed);
         unsigned char alpha = p->colour[3];
         if (fade <= dist) {
             float t = (float)((farDist - dist) / 20.0 * alpha);
@@ -2420,7 +2421,8 @@ bool Func_5f91b0(void** out, const char** names) {
         RpGeometryLock(g, 0xfff);
         g->flags = g->flags & ~0x30 | 0x40;
         RpGeometryUnlock(g);
-        int white = -1; // 0xffffffff: CRGBA(0xff, 0xff, 0xff, 0xff) as one dword
+        CRGBA wc(0xff, 0xff, 0xff, 0xff); // the original constructs the colour (0xffffffff) by calling the ctor (0x72f340)
+        int white = *(int*)&wc;
         if (g->flags & 8) {
             RpGeometryLock(g, 0xfff);
             int* prelit = (int*)g->preLitLum;

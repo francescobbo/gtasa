@@ -55,7 +55,7 @@ CQuadTreeNode::CQuadTreeNode(const CRect& r, int d) : rect(r) { // items: the CP
 
 CPtrNode* PtrNodeSingleAlloc(size_t); // 0x567e30
 // sector rect: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
-static void SectorRect_568(CRect& q, int sector) {
+__forceinline static void SectorRect_568(CRect& q, int sector) {
     switch (sector) {
         case 0:
             q.right = (q.left + q.right) * 0.5f;
@@ -220,8 +220,9 @@ void CQuadTreeNode::operator delete(void* p) {
 }
 
 // leaves keep the items; inner nodes pass them to every child sector the rect touches
-// 0x5688b0
-void CQuadTreeNode::AddItem(void* item, const void* rectArg) {
+// 0x5688b0 target: ?AddItem@CQuadTreeNode@@QAEXPAXPBX@Z
+// noinline: the original calls itself (children[i]->AddItem), so MSVC must not inline one level
+__declspec(noinline) void CQuadTreeNode::AddItem(void* item, const void* rectArg) {
     const CRect& r = *(const CRect*)rectArg;
     if (depth == 0) {
         CPtrNode* n = PtrNodeSingleAlloc(8);

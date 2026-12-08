@@ -72,12 +72,12 @@ void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(int* count, int* type, int* 
 float RandomFloat(float lo, float hi);                     // 0x41cc40 (random float)
 int RandomRange(int lo, int hi);                           // 0x407320 (random int)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-static inline CVector* CamPos_4e9() {
+__forceinline static CVector* CamPos_4e9() {
     CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 static inline CVector* PlPos_4e9(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
-static inline float Dist2_4e9(CVector* a, CVector* b) {
+__forceinline static float Dist2_4e9(CVector* a, CVector* b) {
     CVector d = {a->x - b->x, a->y - b->y, a->z - b->z};
     return d.MagnitudeSqr();
 }

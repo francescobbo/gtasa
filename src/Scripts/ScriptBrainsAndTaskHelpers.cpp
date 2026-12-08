@@ -732,7 +732,7 @@ void Func_7060b0(class CTrain* param_1);                                        
 void Func_707480(class CTrain* param_1, float param_2, float param_3, float param_4);         // 0x707480
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 // 0x7c4 / 0x7c6: the entity (object / vehicle) turned to the quaternion in params 1..4, position kept
-static void SetEntityQuat_p2(CPhysical* e, int* p) {
+static __forceinline void SetEntityQuat_p2(CPhysical* e, int* p) { // the original inlines it at both commands
     CQuaternion q;
     for (int i = 0; i < 4; i++)
         (&q.x)[i] = *(float*)&p[i + 1];
@@ -748,7 +748,7 @@ static void SetEntityQuat_p2(CPhysical* e, int* p) {
     pl->SetPosnV((CVector*)pos);
 }
 // 0x7c3: the quaternion of the entity's frame matrix into params 0..3
-static void GetEntityQuat_p2(CCutsceneObject* e, tScriptParam* p) {
+static __forceinline void GetEntityQuat_p2(CCutsceneObject* e, tScriptParam* p) {
     CQuaternion q;
     RwObject* rwobj = e->m_rwObject;
     q.Func_5b2b10(rwobj ? &rwobj->parent->modelling.right.x : 0);

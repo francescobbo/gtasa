@@ -424,7 +424,7 @@ const char* Func_736660(const char* s) {
 // 0x736690
 const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow, char* letter) {
     const char* p = s + 1;
-    CRGBA t(0, 0, 0, 0);
+    CRGBA t; // no constructor call: the original passes its slot to GetRGB uninitialised
     int hud = -1;
     switch (*p) {
         case '<': gFontToken = 3; break;
@@ -1113,10 +1113,10 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
             if (gFontToken)
                 s -= 3;
             const char* lineEnd = gFontNewLine ? s - 3 : s;
-            if (gFontDetails.field_18 && !gFontDetails.centre) {
+            if (gFontDetails.field_18 && !gFontDetails.centre)
                 spacing = (gFontDetails.wrapX - lineWidth) / (float)(int)words;
-                lx = gFontDetails.right ? x0 - (before - FontCharWidth(0)) : x0;
-            } else if (gFontDetails.centre)
+            // one FontCharWidth site for both cases (the original shares it, 0x737d96)
+            if (gFontDetails.centre)
                 lx = x0 - before * (float)0.5;
             else
                 lx = gFontDetails.right ? x0 - (before - FontCharWidth(0)) : x0;

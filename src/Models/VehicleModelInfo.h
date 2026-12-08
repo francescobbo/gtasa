@@ -11,6 +11,8 @@ struct CVehicleStructure {
     static void operator delete(void* p);           // 0x4d38b0 back to the pool at 0xbc5bbc
     CVector m_avDummyPos[15];                       // +0x0 (7: engine)
     struct Upgrade {
+        Upgrade();                                  // 0x4d1600 empty: the original's array ctor helper (0x8541ce) calls it
+        ~Upgrade();                                 // 0x4d1610 empty: the array dtor helper (0x8542a3) calls it
         CVector position;                           // +0x0 translation
         CQuaternion rotation;                       // +0xc rotation quaternion (0x70d6c0 Get()s it into the atomic's frame matrix)
         int parent;                                 // +0x1c frame hierarchy id, -1 when unused

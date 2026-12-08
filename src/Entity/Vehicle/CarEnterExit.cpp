@@ -383,22 +383,6 @@ char gSeatOffsetsDone_ca6410; // 0xca6410
 extern float gSeatOffset_ca6418[3];             // 0xca6418
 float gSitOffset_ca6424[3]; // 0xca6424
 extern float gAnimOffsets_ca6430[4][3];         // 0xca6430
-// root translation of an anim: last frame minus first
-static void AnimDelta_675(int group, int id, float* out) {
-    CAnimBlendHierarchy* h = CAnimManager::GetAnimAssociation(group, id)->hier;
-    CAnimBlendSequence* seq = h->seqs;
-    CAnimManager::UncompressAnimation(h);
-    if (seq->numFrames > 0) {
-        char* f = seq->frames;
-        int last = seq->numFrames - 1;
-        char* l = f + last * ((seq->flags >> 1 & 1) ? 0x20 : 0x14);
-        // translation of the last and the first key frame (+0x14 in both strides)
-        float* lt = &((KeyFrameTrans*)l)->trans.x;
-        float* ft = &((KeyFrameTrans*)f)->trans.x;
-        for (int k = 0; k < 3; k++)
-            out[k] = lt[k] - ft[k];
-    }
-}
 // the door a ped of the vehicle uses: driver 10; handling +0xde 0xf / 0x10 always 8; front passenger
 // 8 (11 on bikes or handling flag bit 9); rear passengers 11 / 9; else -1
 // 0x675820
@@ -633,10 +617,62 @@ void InitInteriorAnimOffsets() {
     gSitOffset_ca6424[0] = -1.841797f;
     gSitOffset_ca6424[1] = -0.3261719f;
     gSitOffset_ca6424[2] = -0.01269531f;
-    AnimDelta_675(0x54, 0x151, gAnimOffsets_ca6430[0]);
-    AnimDelta_675(0x54, 0x154, gAnimOffsets_ca6430[1]);
-    AnimDelta_675(0x55, 0x148, gAnimOffsets_ca6430[2]);
-    AnimDelta_675(0x54, 0x157, gAnimOffsets_ca6430[3]);
+    { // AnimDelta_675(0x54, 0x151, gAnimOffsets_ca6430[0]) written out: the original inlines it
+        CAnimBlendHierarchy* h = CAnimManager::GetAnimAssociation(0x54, 0x151)->hier;
+        CAnimBlendSequence* seq = h->seqs;
+        CAnimManager::UncompressAnimation(h);
+        if (seq->numFrames > 0) {
+            char* f = seq->frames;
+            int last = seq->numFrames - 1;
+            char* l = f + last * ((seq->flags >> 1 & 1) ? 0x20 : 0x14);
+            float* lt = &((KeyFrameTrans*)l)->trans.x;
+            float* ft = &((KeyFrameTrans*)f)->trans.x;
+            for (int k = 0; k < 3; k++)
+                gAnimOffsets_ca6430[0][k] = lt[k] - ft[k];
+        }
+    }
+    { // AnimDelta_675(0x54, 0x154, gAnimOffsets_ca6430[1]) written out: the original inlines it
+        CAnimBlendHierarchy* h = CAnimManager::GetAnimAssociation(0x54, 0x154)->hier;
+        CAnimBlendSequence* seq = h->seqs;
+        CAnimManager::UncompressAnimation(h);
+        if (seq->numFrames > 0) {
+            char* f = seq->frames;
+            int last = seq->numFrames - 1;
+            char* l = f + last * ((seq->flags >> 1 & 1) ? 0x20 : 0x14);
+            float* lt = &((KeyFrameTrans*)l)->trans.x;
+            float* ft = &((KeyFrameTrans*)f)->trans.x;
+            for (int k = 0; k < 3; k++)
+                gAnimOffsets_ca6430[1][k] = lt[k] - ft[k];
+        }
+    }
+    { // AnimDelta_675(0x55, 0x148, gAnimOffsets_ca6430[2]) written out: the original inlines it
+        CAnimBlendHierarchy* h = CAnimManager::GetAnimAssociation(0x55, 0x148)->hier;
+        CAnimBlendSequence* seq = h->seqs;
+        CAnimManager::UncompressAnimation(h);
+        if (seq->numFrames > 0) {
+            char* f = seq->frames;
+            int last = seq->numFrames - 1;
+            char* l = f + last * ((seq->flags >> 1 & 1) ? 0x20 : 0x14);
+            float* lt = &((KeyFrameTrans*)l)->trans.x;
+            float* ft = &((KeyFrameTrans*)f)->trans.x;
+            for (int k = 0; k < 3; k++)
+                gAnimOffsets_ca6430[2][k] = lt[k] - ft[k];
+        }
+    }
+    { // AnimDelta_675(0x54, 0x157, gAnimOffsets_ca6430[3]) written out: the original inlines it
+        CAnimBlendHierarchy* h = CAnimManager::GetAnimAssociation(0x54, 0x157)->hier;
+        CAnimBlendSequence* seq = h->seqs;
+        CAnimManager::UncompressAnimation(h);
+        if (seq->numFrames > 0) {
+            char* f = seq->frames;
+            int last = seq->numFrames - 1;
+            char* l = f + last * ((seq->flags >> 1 & 1) ? 0x20 : 0x14);
+            float* lt = &((KeyFrameTrans*)l)->trans.x;
+            float* ft = &((KeyFrameTrans*)f)->trans.x;
+            for (int k = 0; k < 3; k++)
+                gAnimOffsets_ca6430[3][k] = lt[k] - ft[k];
+        }
+    }
     CAnimManager::RemoveAnimBlockRef(house);
     CAnimManager::RemoveAnimBlockRef(office);
     gSeatOffsetsDone_ca6410 = 1;

@@ -106,7 +106,7 @@ static CVector* Pos_42f(CPlaceable* e) {
 static const float* SteeringBounds_428(CEntity* entity) {
     return &gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMin.x; // the six floats of m_vecMin, m_vecMax
 }
-static void SweepTrafficSlab(float position, float velocity, float low, float high,
+static __forceinline void SweepTrafficSlab(float position, float velocity, float low, float high,
                              float& entry, float& exit) {
     entry = 0.0f;
     exit = 1.0f;

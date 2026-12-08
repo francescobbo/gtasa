@@ -211,7 +211,7 @@ unsigned char GetNodeHeadingFromVector(float x, float y) {
     a = (float)(TWO_PI - a + (PI / 8.0f));
     if (a >= TWO_PI)
         a = (float)(a - TWO_PI);
-    return (unsigned char)(short)floor((float)(a / TWO_PI * 8.0));
+    return (unsigned char)floor((float)(a / TWO_PI * 8.0));
 }
 
 // the real roots of a x^2 + b x + c (false if none)

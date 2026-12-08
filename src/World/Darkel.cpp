@@ -85,7 +85,7 @@ void CDarkel::DrawMessages() {
             Font_736d70((float)(640.0 * ((float)gScreenW / 640.0)));
             Font_736e60(2);
             Font_736db0(CRGBA(0, 0, 0, 0xff));
-            CRGBA c(0, 0, 0, 0);
+            CRGBA c; // no constructor call in the original: the colour is only passed by address
             FontSetColor(*gHudColours.GetRGBA(&c, 4));
             float y1 = Func_594c20(1, Func_594c20(gPlayerIndex, (float)((float)gScreenH / 448.0 * 148.0), 0xc), 0xc);
             float y2 = Func_594c20(1, Func_594c20(gPlayerIndex, (float)((float)gScreenH / 448.0 * 20.0 + 148.0 * ((float)gScreenH / 448.0)), 0xc), 0xc);

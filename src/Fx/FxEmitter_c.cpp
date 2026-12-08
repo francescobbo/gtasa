@@ -270,12 +270,12 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
     p->m_time = 0.0f;
     p->m_system = m_system;
     for (int i = 0; i < 5; i++)
-        p->m_mult[i] = (unsigned char)(int)(mult->m_mult[i] * 255.0f);
+        p->m_mult[i] = (unsigned char)(mult->m_mult[i] * 255.0f);
     p->m_local = local;
-    p->m_mult[5] = (unsigned char)(int)(255.0f * mult->m_mult[5]);
+    p->m_mult[5] = (unsigned char)(255.0f * mult->m_mult[5]);
     for (int i = 0; i < 3; i++)
-        p->m_rand[i] = (unsigned char)(int)((rand() % 10000) * 0.0001 * 255.0 + 0.0);
-    p->m_brightness = (unsigned char)(int)(brightness * 100.0f);
+        p->m_rand[i] = (unsigned char)((rand() % 10000) * 0.0001 * 255.0 + 0.0);
+    p->m_brightness = (unsigned char)(brightness * 100.0f);
     p->m_fixedRot = 0xff;
     p->m_rotation = (ev->m_rotMax - ev->m_rotMin) * Rand01_4a8() + ev->m_rotMin;
     if (p->m_local)
@@ -306,11 +306,11 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
         float b = (Rand01_4a8() * 6.2831802f * 256.0f) / TWO_PI;
         float a0 = ev->m_angleMin * 0.017453279f;
         float a = (((rand() % 10000) * 0.0001f * (ev->m_angleMax * 0.017453279f - a0) + a0) * 256.0f) / TWO_PI;
-        int ia = (int)a & 0xff;
+        int ia = (unsigned char)a; // table index: low byte (the original stores it through an unsigned char: inline fistp)
         CVector d;
-        d.x = gSinTable_c40ef0[ia] * gSinTable_c40ef0[(int)(b + 64.0f) & 0xff];
-        d.y = gSinTable_c40ef0[(int)(a + 64.0f) & 0xff];
-        d.z = gSinTable_c40ef0[ia] * gSinTable_c40ef0[(int)b & 0xff];
+        d.x = gSinTable_c40ef0[ia] * gSinTable_c40ef0[(unsigned char)(b + 64.0f)];
+        d.y = gSinTable_c40ef0[(unsigned char)(a + 64.0f)];
+        d.z = gSinTable_c40ef0[ia] * gSinTable_c40ef0[(unsigned char)b];
         CVector axis;
         if (ev->m_dir.x <= 10.0f) {
             axis = ev->m_dir;

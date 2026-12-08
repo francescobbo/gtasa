@@ -239,19 +239,25 @@ float* Func_5610d0(float* out, int player) {
     return out;
 }
 
-// 0x561100
-float Func_561100(int player) {
-    CEntity* subject = (CEntity*)gPlayerInfos[player].m_pRemoteVehicle;
-    if (!subject) {
-        int index = player < 0 ? gPlayerIndex : player;
-        CPed* ped = (CPed*)gPlayerInfos[index].m_ped;
-        subject = ped && (ped->m_nPedFlags & 0x100) ? (CEntity*)ped->m_pVehicle : 0;
-        if (!subject)
-            subject = (CEntity*)gPlayerInfos[player].m_ped;
-    }
+// the heading of the subject: its matrix's, else its placement's. Inlined at each of the three
+// candidate sources: the original repeats this tail per source (three atan2 call sites).
+static __forceinline float SubjectHeading_561100(CEntity* subject) {
     if (subject->m_matrix)
         return atan2f(-subject->m_matrix->up.x, subject->m_matrix->up.y);
     return subject->m_placement.heading;
+}
+
+// 0x561100
+float Func_561100(int player) {
+    CEntity* subject = (CEntity*)gPlayerInfos[player].m_pRemoteVehicle;
+    if (subject)
+        return SubjectHeading_561100(subject);
+    int index = player < 0 ? gPlayerIndex : player;
+    CPed* ped = (CPed*)gPlayerInfos[index].m_ped;
+    subject = ped && (ped->m_nPedFlags & 0x100) ? (CEntity*)ped->m_pVehicle : 0;
+    if (subject)
+        return SubjectHeading_561100(subject);
+    return SubjectHeading_561100((CEntity*)gPlayerInfos[player].m_ped);
 }
 
 // 0x560fe0

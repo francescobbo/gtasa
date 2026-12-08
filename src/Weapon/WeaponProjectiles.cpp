@@ -318,11 +318,10 @@ void UpdateBullets_768e40() {
                         CObjectInfo* info = o->m_objectData;
                         if (o->m_damageEffect >= 200) {
                             int dt = info->gunBreakMode;
-                            if (dt == 1)
-                                o->TakeDamage(151.0f, &cp.point, &cp.normal, r->owner, r->weapon);
-                            else if (dt == 2)
-                                o->TakeDamage((float)(info->smashMultiplier * 151.0), &cp.point, &cp.normal, r->owner,
-                                              r->weapon);
+                            // one call site in the original: the value is picked first (151.0f or smash * 151.0)
+                            if (dt == 1 || dt == 2)
+                                o->TakeDamage(dt == 1 ? 151.0f : (float)(info->smashMultiplier * 151.0), &cp.point,
+                                              &cp.normal, r->owner, r->weapon);
                         } else if (!(o->m_physicalFlags & 4) && !(99.9f <= info->colDamageMultiplier)) {
                             if (o->IsStaticOrWaitingForCollision() && !(0.0f < info->uprootLimit)) {
                                 o->SetIsStatic(0);
@@ -349,7 +348,7 @@ void UpdateBullets_768e40() {
                 d.Normalise();
                 float dot = DotProduct(d, cp.normal);
                 if (dot < 0.0f) {
-                    float ang = (float)((float)acos(-dot) * 180.0 / PI);
+                    float ang = (float)((float)asin(-dot) * 180.0 / PI); // 0x8545b0 is _CIasin (was acos: wrong callee)
                     AudioEngine.ReportBulletHit(hit, cp.surfaceB, &cp.point, ang);
                 }
             }

@@ -203,14 +203,20 @@ void UpdatePieces() {
         }
         CVector* spin = (CVector*)pane.spin;
         CVector* rows[3] = {&pane.m_Matrix.right, &pane.m_Matrix.up, &pane.m_Matrix.at};
-        for (int r = 0; r < 3; r++) {
-            CVector* row = rows[r];
-            CVector t;
-            CVector d = *CrossProduct(&t, spin, row);
-            row->x = row->x + d.x;
-            row->y = d.y + row->y;
-            row->z = row->z + d.z;
-        }
+        // the original unrolls the 3-row loop (one CrossProduct call site per row)
+#define GLASS_ROW(r)                                      \
+    {                                                     \
+        CVector* row = rows[r];                           \
+        CVector t;                                        \
+        CVector d = *CrossProduct(&t, spin, row);         \
+        row->x = row->x + d.x;                            \
+        row->y = d.y + row->y;                            \
+        row->z = row->z + d.z;                            \
+    }
+        GLASS_ROW(0)
+        GLASS_ROW(1)
+        GLASS_ROW(2)
+#undef GLASS_ROW
         if (pane.m_Matrix.pos.z < pane.groundZ) {
             CVector at;
             at.x = pane.m_Matrix.pos.x;
@@ -220,11 +226,18 @@ void UpdatePieces() {
             AudioEngine.ReportGlassCollisionEvent(0x7f, &at);
             if (!pane.slow) {
                 unsigned color = 0x20ffffff;
-                for (int k = 0; k < 4; k++) {
-                    float size = (float)(rand() / 32767.0);
-                    size = (float)(size * 0.04 + 0.02);
-                    gFx.Func_4a6020(&at, &color, size, 1);
-                }
+                // the original unrolls the 4-spray loop (one rand and one Func_4a6020 call per spray)
+#define GLASS_SPRAY()                                          \
+    {                                                          \
+        float size = (float)(rand() / 32767.0);                \
+        size = (float)(size * 0.04 + 0.02);                    \
+        gFx.Func_4a6020(&at, &color, size, 1);                 \
+    }
+                GLASS_SPRAY()
+                GLASS_SPRAY()
+                GLASS_SPRAY()
+                GLASS_SPRAY()
+#undef GLASS_SPRAY
             }
         }
     }

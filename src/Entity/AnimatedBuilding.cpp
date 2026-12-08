@@ -37,7 +37,7 @@ void CAnimatedBuilding::ProcessCollision() { m_flags |= 0x20; }
 void* RwMalloc(size_t size, unsigned int hint); // 0x778660 (rw_api.h: RwUInt32 hint)
 // a file offset becomes a pointer into the block the data was copied to (the offsets are relative to the file)
 static void* RebaseCol_548(void* block, int off, int base) { return off ? (char*)block + off + base : 0; }
-static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr, int ver) {
+__forceinline static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr, int ver) {
     const tColFileHeader234* h = (const tColFileHeader234*)buf;
     col->m_vecMin = h->boundMin;
     col->m_vecMax = h->boundMax;

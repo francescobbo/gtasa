@@ -107,7 +107,7 @@ float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y);
 void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise);          // 0x427bc0
 void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right);
 
-void Func_42ef00_434(CEntity* other, CEntity* veh, float* speed, float cruise);
+void Func_42ef00_434(CEntity* other, CEntity* veh, float* speed, float cruise); // 0x42ef00
 
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
 void RemoveDistantCars();
@@ -591,7 +591,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v);
 
-void Func_42fcf0(CVehicle* v_);
+void Func_42fcf0(CVehicle* v_); // 0x42fcf0
 
 float GetFactor(char v);                                                                           // 0x425920
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
@@ -901,7 +901,7 @@ void GenerateOneRandomCar_431fb0() {
             break;
     }
     unsigned short link = gPaths.m_pNaviLinks[nodeA.m_wAreaId][(na->field_10) + k];
-    CCarPathLink* cl = CarLink_431(link);
+    CCarPathLink* cl = gPaths.m_pNaviNodes[(link) >> 10] + ((link) & 0x3ff);
     int lanes = (&cl->node)->IsEqual(&nodeB) ? cl->field_b & 7 : ((unsigned char)cl->field_b >> 3) & 7;
     if ((short)lanes > 1) {
         if (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType == 10)
@@ -1049,7 +1049,7 @@ void GenerateOneRandomCar_431fb0() {
     {
         CAutoPilotNodeAddress n0 = v->m_autoPilot.m_currentAddress, n1 = v->m_autoPilot.m_startingRouteNode;
         CVector lo, t1;
-        ((CAutoPilotNodeAddress*)CarLink_431(v->m_autoPilot.m_nNextPathNodeInfo))->ToVector(&lo);
+        ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[(v->m_autoPilot.m_nNextPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nNextPathNodeInfo) & 0x3ff))->ToVector(&lo);
         CVector p0 = NodeOf_431(n0)->GetPos();
         CVector u;
         u.x = lo.x - p0.x;
@@ -1064,7 +1064,7 @@ void GenerateOneRandomCar_431fb0() {
         float f = (float)(d1 / (u2.Magnitude2D() + d1));
         CVector ln;
         if (f > t) {
-            ((CAutoPilotNodeAddress*)CarLink_431(v->m_autoPilot.m_nCurrentPathNodeInfo))->ToVector(&ln);
+            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[(v->m_autoPilot.m_nCurrentPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nCurrentPathNodeInfo) & 0x3ff))->ToVector(&ln);
             p0 = NodeOf_431(n0)->GetPos();
             CVector e;
             e.x = ln.x - p0.x;
@@ -1081,12 +1081,12 @@ void GenerateOneRandomCar_431fb0() {
             Func_42fcf0(v);
             n0 = v->m_autoPilot.m_currentAddress;
             p0 = NodeOf_431(n0)->GetPos();
-            ((CAutoPilotNodeAddress*)CarLink_431(v->m_autoPilot.m_nNextPathNodeInfo))->ToVector(&lo);
+            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[(v->m_autoPilot.m_nNextPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nNextPathNodeInfo) & 0x3ff))->ToVector(&lo);
             CVector uu;
             uu.x = lo.x - p0.x;
             uu.y = lo.y - p0.y;
             uu.z = lo.z - p0.z;
-            ((CAutoPilotNodeAddress*)CarLink_431(v->m_autoPilot.m_nCurrentPathNodeInfo))->ToVector(&ln);
+            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[(v->m_autoPilot.m_nCurrentPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nCurrentPathNodeInfo) & 0x3ff))->ToVector(&ln);
             CVector e;
             e.x = ln.x - p0.x;
             e.y = ln.y - p0.y;
@@ -1106,8 +1106,8 @@ void GenerateOneRandomCar_431fb0() {
             p = 0.0f;
     }
     // link directions, lane offsets and the two lane end points
-    CCarPathLink* cOld = CarLink_431(v->m_autoPilot.m_nNextPathNodeInfo);
-    CCarPathLink* cNew = CarLink_431(v->m_autoPilot.m_nCurrentPathNodeInfo);
+    CCarPathLink* cOld = gPaths.m_pNaviNodes[(v->m_autoPilot.m_nNextPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nNextPathNodeInfo) & 0x3ff);
+    CCarPathLink* cNew = gPaths.m_pNaviNodes[(v->m_autoPilot.m_nCurrentPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nCurrentPathNodeInfo) & 0x3ff);
     float nxNew = (float)((char)cNew->dirX * 0.009999999776482582 * v->m_autoPilot.field_25);
     float nyNew = (float)((char)cNew->dirY * 0.009999999776482582 * v->m_autoPilot.field_25);
     float nxOld = (float)((char)cOld->dirX * 0.009999999776482582 * v->m_autoPilot.field_26);
@@ -1480,7 +1480,8 @@ void Func_434630(CPtrNode** list, CEntity* v, float x1, float y1, float x2, floa
             continue;
         CMatrix* m14 = v->m_matrix;
         CVector* vp = v->GetPosition();
-        float d = DistAlongLine2D(vp->x, v->GetPosition()->y, m14->up.x, m14->up.y, c.x, c.y);
+        // the original calls GetPosition here again for x (6 calls in all): matching only, vp is not used after this
+        float d = DistAlongLine2D(v->GetPosition()->x, v->GetPosition()->y, m14->up.x, m14->up.y, c.x, c.y);
         CVector f;
         double dz = v->GetForward(&f)->z * d;
         float z = (float)(v->GetPosition()->z + dz);

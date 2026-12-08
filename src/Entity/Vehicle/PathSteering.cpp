@@ -118,13 +118,13 @@ void SlowCarDownForPeds(CPtrListDouble* list, CVehicle* vehicle, float x1, float
 void ScanForPedDanger(CVehicle* veh);
 
 void ScanSteeringVehicles_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignore,
-                              float x1, float y1, float x2, float y2, float* left, float* right);
+                              float x1, float y1, float x2, float y2, float* left, float* right); // 0x42f4b0
 
 void ScanSteeringPeds_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignore,
-                          float x1, float y1, float x2, float y2, float* left, float* right);
+                          float x1, float y1, float x2, float y2, float* left, float* right); // 0x42f610
 
 void ScanSteeringObjects_42f(CPtrNode** list, CVehicle* vehicle,
-                             float x1, float y1, float x2, float y2, float* left, float* right);
+                             float x1, float y1, float x2, float y2, float* left, float* right); // 0x42f780
 
 bool Func_4288a0_434(CVehicle* v, float tx, float ty, float tz, CEntity* target); // 0x4288a0 (route to a target; the entity argument is unused)
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
@@ -538,7 +538,8 @@ void Func_434e70_4367(CVehicle* v) {
             CEntity* target = v->m_autoPilot.m_TargetEntity;
             if (!target)
                 return;
-            destination = target->GetPosition();
+            // CPlaceable::GetPosition (0x404b30) inlined by the original: no call
+            destination = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
             break;
         }
         default:
@@ -1148,7 +1149,13 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
             bool direct = true;
             switch ((char)v->m_autoPilot.m_nCarMission) {
                 case 2:
+                    ++v->m_autoPilot.m_nCarMission;
+                    FindPlayerCoors_560ce0(&destination, -1);
+                    break;
                 case 4:
+                    ++v->m_autoPilot.m_nCarMission;
+                    FindPlayerCoors_560ce0(&destination, -1);
+                    break;
                 case 0x2b:
                     ++v->m_autoPilot.m_nCarMission;
                     FindPlayerCoors_560ce0(&destination, -1);

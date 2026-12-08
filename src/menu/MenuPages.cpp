@@ -815,9 +815,10 @@ void Func_5966f0() {
             gFistSprite[4].Func_7580c0(c[1][0], c[1][1], c[0][0], c[0][1], c[2][0], c[2][1], c[3][0], c[3][1],
                                      CRGBA(0xff, 0xff, 0xff, 0xff));
         }
+        CPlayerPed* wp; // one FindPlayerPed call for the weapon test (the original makes one)
         if (VEH_5966 && (VEH_5966->m_nVehicleSubType == 4 || VEH_5966->m_nVehicleSubType == 3) &&
                 VEH_5966->m_modelIndex != 0x21b ||
-            FindPlayerPed(-1)->m_weapons[FindPlayerPed(-1)->m_currentWeaponSlot].type == 0x2e) {
+            ((wp = FindPlayerPed(-1)), wp->m_weapons[wp->m_currentWeaponSlot].type == 0x2e)) {
             double w = gScreenW / 640.0;
             double h = gScreenH / 448.0;
             CRect r;
@@ -969,7 +970,7 @@ draw:
     int a = (int)alpha;
     Font_736db0(CRGBA(0, 0, 0, (unsigned char)a));
     Font_736d30(0);
-    CRGBA c(0, 0, 0, 0);
+    CRGBA c;
     if (!g_9e2630 || !gCurrentZoneInfo || !gCurrentZoneInfo->ZoneColor[0] || !gCurrentZoneInfo->ZoneColor[1] || !gCurrentZoneInfo->ZoneColor[2])
         c = *gHudColours.GetRGB(&c, 3, (unsigned char)a);
     else
@@ -1061,7 +1062,7 @@ void Func_597240() {
     Font_736d30(2);
     Font_736e60(2);
     unsigned char a = (unsigned char)(int)alpha;
-    CRGBA c(0, 0, 0, 0);
+    CRGBA c;
     FontSetColor(*gHudColours.GetRGB(&c, 1, a));
     Font_736db0(CRGBA(0, 0, 0, a));
     if (g_abbe20)
@@ -1115,7 +1116,7 @@ void Func_597560() {
             if (gW_c354b8 > 50)
                 gW_c354b8 = 0;
         }
-        CRGBA c(0, 0, 0, 0);
+        CRGBA c;
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
         if ((gFrameCounter & 4) || !gW_c354b8) {
             GxtStrcpy(t->m_Clock.m_szDisplayedText, (char*)buf);
@@ -1144,7 +1145,7 @@ void Func_597560() {
         }
         if (!(gFrameCounter & 4) && gTimerFlash_c354bc[i])
             continue;
-        CRGBA col(0, 0, 0, 0);
+        CRGBA col;
         FontSetColor(*gHudColours.GetRGBA(&col, c->m_nColourId));
         double hh = gScreenH / 448.0;
         float y = (float)(hh * (20.0 * hh * i) + counterY);
@@ -1154,7 +1155,7 @@ void Func_597560() {
         } else {
             short v = (short)atoi(c->m_szDisplayedText);
             CRGBA bg(0, 0, 0, 0);
-            CRGBA fg(0, 0, 0, 0);
+            CRGBA fg;
             gHudColours.GetRGBA(&fg, c->m_nColourId);
             double ww = (float)SW / 640.0;
             DrawBarChart((float)(SW - ww * 32.0 - ww * 61.0), (float)(hh * 6.0 + y), (unsigned short)(int)(ww * 61.0),
@@ -1256,7 +1257,7 @@ void Func_597b40() {
     Font_736e80(1);
     Func_736c20((float)(SW / 640.0 * 0.5199999809265137), (float)(gScreenH / 448.0 * 1.100000023841858));
     unsigned short stat = (unsigned short)gW_c35598;
-    CRGBA c(0, 0, 0, 0);
+    CRGBA c;
     if (!stat) {
         if (g_c35de8[0][0] || g_c35de8[4][0] || gMsg[0])
             goto done;
@@ -1319,7 +1320,7 @@ void Func_597b40() {
         float p = (float)(v / maxv * 100.0);
         if (!(p > 2.0f))
             p = 2.0f;
-        CRGBA bg(0, 0, 0, 0), fg(0, 0, 0, 0);
+        CRGBA bg, fg;
         bg = *gHudColours.GetRGB(&bg, gArr_c355a8[0] == gGxtBuf[0] ? 1 : 0, a);
         fg = *gHudColours.GetRGB(&fg, 4, a);
         kh = gScreenH / 448.0;
@@ -1399,10 +1400,8 @@ void Func_598790() {
     float x, y;
     if (gCamera.field_3d) {
         gSubtitleDrawnInCutscene = 1;
-        if (!gMenu.m_bShowSubtitles && g_bd6f3d) {
-            Func_736e40(0);
-            return;
-        }
+        if (!gMenu.m_bShowSubtitles && g_bd6f3d)
+            goto done; // the original shares the last Func_736e40(0) call with the normal path
         Font_736d80((float)gScreenW - (float)gScreenW / 640.0 * 60.0);
         FontSetScale((float)gScreenW / 640.0 * (float)0.44999998807907104, (float)gScreenH / 448.0 * (float)0.8999999761581421);
         y = (float)gScreenH - (float)gScreenH / 448.0 * (float)80.0;
@@ -1433,6 +1432,7 @@ void Func_598790() {
         }
     }
     PrintString(x, y, gArr_c36168);
+done:
     Func_736e40(0);
 }
 
@@ -1471,11 +1471,11 @@ void Func_598c10() {
     Font_736d30(3);
     Font_736e60(2);
     Font_736db0(CRGBA(0, 0, 0, (unsigned char)(int)g_c354d4_598));
-    CRGBA c(0, 0, 0, 0);
+    CRGBA c;
     FontSetColor(*gHudColours.GetRGB(&c, 6, (unsigned char)(int)g_c354d4_598));
     int w = SW;
     if ((float)(w - 20) > g_c354f0_598) {
-        float d = (float)((float)(unsigned)(__int64)(gTimeStep / 50.0 * 1000.0) * 0.30000001192092896);
+        float d = (float)((float)(unsigned)(int)(gTimeStep / 50.0 * 1000.0) * 0.30000001192092896);
         g_c354f0_598 = g_c354f0_598 + d;
         g_c354d4_598 = d + g_c354d4_598;
         if (g_c354d4_598 > 255.0)
@@ -1556,7 +1556,7 @@ void Func_5992a0(int a) {
         PrintString((float)(SW / 2), (float)(SH / 448.0 * 155.0), g_c35de8[3]);
     }
     if (g_c354c8 > 0.0f)
-        g_c354c8 = g_c354c8 - (float)(unsigned)(__int64)(gTimeStep / 50.0 * 1000.0);
+        g_c354c8 = g_c354c8 - (float)(unsigned)(int)(gTimeStep / 50.0 * 1000.0);
     if (!g_c35de8[5][0] || g_c354c8 > 0.0f)
         return;
     switch (g_c36304) {
@@ -1793,7 +1793,7 @@ void Func_59a0f0() {
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
             if ((unsigned)gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFrameCounter & 4)) {
-                CRGBA c(0, 0, 0, 0);
+                CRGBA c;
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
                 float y = (float)(114.0 * hh);

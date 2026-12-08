@@ -1338,7 +1338,8 @@ void UpdateGangWars() {
                 DoStuffWhenPlayerVictorious();
                 break;
             }
-            GangMessage_4495("GW_CLR1", "GW_CLR1");
+            PrintMessageNow(gText.Get("GW_CLR1"), 4500, 1, 1);
+            AddToBrief(gText.Get("GW_CLR1"), -1, -1, -1, -1, -1, -1, 0);
             g_9e2604 = 3;
             g_9e2600 = gTimeMs;
             break;
@@ -1357,7 +1358,8 @@ void UpdateGangWars() {
                 DoStuffWhenPlayerVictorious();
                 break;
             }
-            GangMessage_4495("GW_CLR2", "GW_CLR2");
+            PrintMessageNow(gText.Get("GW_CLR2"), 4500, 1, 1);
+            AddToBrief(gText.Get("GW_CLR2"), -1, -1, -1, -1, -1, -1, 0);
             g_9e2604 = 5;
             g_9e2600 = gTimeMs;
             break;
@@ -1390,15 +1392,22 @@ void UpdateGangWars() {
         else {
             unsigned away = gTimeMs - gGangZoneLastSeen;
             unsigned prevAway = gPrevTimeInMs - gGangZoneLastSeen;
+            // both branches share one message tail in the original (0x449973): only the key differs
+            const char* msgKey = 0;
             if (away > 30000) {
                 g_9e25fc = 0.0f;
                 g_9e2604 = 0;
                 ReleasePedsInAttackWave(1, 0);
                 ReleaseCarsInAttackWave();
                 Func_585ee0(0);
-                GangMessage_4495("GW_FLEE", "GW_WARN"); // sic: the brief gets the warning
+                msgKey = "GW_FLEE";
             } else if (away > 10000 && prevAway <= 10000)
-                GangMessage_4495("GW_WARN", "GW_WARN");
+                msgKey = "GW_WARN";
+            if (msgKey) {
+                // sic: the brief gets the warning
+                PrintMessageNow(gText.Get(msgKey), 4500, 1, 1);
+                AddToBrief(gText.Get("GW_WARN"), -1, -1, -1, -1, -1, -1, 0);
+            }
         }
     }
     bool clamp = true;
@@ -1435,7 +1444,8 @@ void UpdateGangWars() {
             g_9e25e4 -= Func_41cbe0();
             if (g_9e25e4 >= 0)
                 break;
-            GangMessage_4495("GW_NOSH", "GW_NOSH");
+            PrintMessageNow(gText.Get("GW_NOSH"), 4500, 1, 1);
+            AddToBrief(gText.Get("GW_NOSH"), -1, -1, -1, -1, -1, -1, 0);
             g_9e25ec = 0;
             MakeEnemyGainInfluenceInZone(gGangIndex, 30);
             Func_585ee0(0);
@@ -1447,7 +1457,8 @@ void UpdateGangWars() {
             if (AttackWaveOvercome()) {
                 g_9e25ec = 0;
                 g_9e25e8 = (float)CalculateTimeTillNextAttack();
-                GangMessage_4495("GW_WON", "GW_WON");
+                PrintMessageNow(gText.Get("GW_WON"), 4500, 1, 1);
+                AddToBrief(gText.Get("GW_WON"), -1, -1, -1, -1, -1, -1, 0);
                 StrengthenPlayerInfluenceInZone(10);
                 Func_585ee0(0);
                 ReleasePedsInAttackWave(1, 0);
@@ -1458,7 +1469,8 @@ void UpdateGangWars() {
                 break;
             g_9e25ec = 0;
             g_9e25e8 = (float)CalculateTimeTillNextAttack();
-            GangMessage_4495("GW_SLOW", "GW_SLOW");
+            PrintMessageNow(gText.Get("GW_SLOW"), 4500, 1, 1);
+            AddToBrief(gText.Get("GW_SLOW"), -1, -1, -1, -1, -1, -1, 0);
             MakeEnemyGainInfluenceInZone(gGangIndex, ReleasePedsInAttackWave(1, 0) * 3);
             Func_585ee0(0);
             DecrementStat(0x44, 30.0f);

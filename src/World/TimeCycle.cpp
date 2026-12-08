@@ -310,7 +310,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
             nextNew.Interpolate(&nextNew, &b, hh, hg, false);
         }
     }
-    CColourSet oldMix(0, 0), newMix(0, 0); // the original builds these without a ctor; filled entirely below
+    CColourSet oldMix, newMix; // no constructor call in the original (default ctor: no code); filled entirely below
     oldMix.Interpolate(&curOld, &nextOld, ha, hb, false);
     newMix.Interpolate(&curNew, &nextNew, ha, hb, false);
     out->Interpolate(&oldMix, &newMix, wa, wb, false);

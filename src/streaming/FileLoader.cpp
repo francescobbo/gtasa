@@ -45,6 +45,8 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "Camera.h"
+int _strnicmp(const char* a, const char* b, unsigned int n); // 0x87df70 (__strnicmp)
+const char* strchr(const char* s, int c); // 0x8533d0 (_strchr)
 struct CVector;
 void SetEntryExitFlagByName(const char* name, int flag, char on); // 0x4419d0
 void TransformEntryExitPosition(CVector* pos);                    // 0x441c00
@@ -353,7 +355,14 @@ int LoadAnimatedClump_5ce740(const char* l) {
 
 CVehicleModelInfo* AddVehicleModel_4d09d0(int id); // 0x4d09d0
 int FindTxdSlot(const char* name);                 // 0x765ea0
-static bool StrEq_5d1(const char* a, const char* b) { return !strcmp(a, b); }
+// string equality as a char loop (the original compares inline; no CRT call): the same result as strcmp(a, b) == 0
+static __forceinline bool StrEq_5d1(const char* a, const char* b) {
+    while (*a && *a == *b) {
+        ++a;
+        ++b;
+    }
+    return *a == *b;
+}
 char gColBuffer_c510f0[32768]; // 0xc510f0
 void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
                        char level, char* text); // 0x5864d0
@@ -628,7 +637,7 @@ unsigned short g_93ffe8 = 65535;                              // 0x93ffe8
 // Object data (OBJECT.DAT, CObjectInfo), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
 void SetWorkDir(const char* dir); // 0x548760
 extern CFxManager gFxManager;     // 0xb12650
-static bool SameObjectData_5cf(const CObjectInfo& a, const CObjectInfo& b) {
+static __forceinline bool SameObjectData_5cf(const CObjectInfo& a, const CObjectInfo& b) {
     return a.mass == b.mass && a.turnMass == b.turnMass && a.airResistance == b.airResistance &&
            a.elasticity == b.elasticity && a.buoyancy == b.buoyancy && a.uprootLimit == b.uprootLimit &&
            a.colDamageMultiplier == b.colDamageMultiplier && a.colDamageEffect == b.colDamageEffect &&
@@ -1132,16 +1141,22 @@ void LoadCarColours_5d0f40() {
             n++;
         } else {
             int v[32];
-            int got = section == 2
-                          ? sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", name, &v[0], &v[1], &v[2],
-                                   &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11], &v[12], &v[13], &v[14],
-                                   &v[15])
-                          : sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d "
-                                         "%d %d %d %d %d %d",
-                                   name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
-                                   &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22],
-                                   &v[23], &v[24], &v[25], &v[26], &v[27], &v[28], &v[29], &v[30], &v[31]);
-            CVehicleModelInfo* mi = (CVehicleModelInfo*)GetModelInfoByName(name, 0); // the cars section of the colour file names vehicle models
+            int got;
+            CVehicleModelInfo* mi; // the cars section of the colour file names vehicle models
+            // each branch looks the model up right after its own sscanf (the original has one lookup per branch)
+            if (section == 2) {
+                got = sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", name, &v[0], &v[1], &v[2],
+                             &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11], &v[12], &v[13], &v[14],
+                             &v[15]);
+                mi = (CVehicleModelInfo*)GetModelInfoByName(name, 0);
+            } else {
+                got = sscanf(line, "%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d "
+                                   "%d %d %d %d %d %d",
+                             name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
+                             &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22],
+                             &v[23], &v[24], &v[25], &v[26], &v[27], &v[28], &v[29], &v[30], &v[31]);
+                mi = (CVehicleModelInfo*)GetModelInfoByName(name, 0);
+            }
             int per = section == 2 ? 2 : 4;
             unsigned char cnt = (unsigned char)((got - 1) / per);
             mi->m_nNumColorVariations = cnt;
@@ -1358,7 +1373,7 @@ C2dEffectStore* Get2dEffectStore(); // 0x4cfac0
 void PushCurrentTxd();              // 0x765cd0
 void PopCurrentTxd();               // 0x765ce0
 void SetCurrentTxd(int slot);       // 0x766020
-static const char* CopyQuoted_5d2(const char* p, char* out) {
+static __forceinline const char* CopyQuoted_5d2(const char* p, char* out) {
     while (*p++ != '"');
     while (*p != '"')
         *out++ = *p++;
@@ -1685,16 +1700,16 @@ void LoadObjectTypes_5d3070(const char* file) {
         if (!*l || *l == '#')
             continue;
         if (!section) {
-            if (!strncmp(l, "objs", 4)) section = 1;
-            else if (!strncmp(l, "tobj", 4)) section = 3;
-            else if (!strncmp(l, "weap", 4)) section = 4;
-            else if (!strncmp(l, "hier", 4)) section = 5;
-            else if (!strncmp(l, "anim", 4)) section = 6;
-            else if (!strncmp(l, "cars", 4)) section = 7;
-            else if (!strncmp(l, "peds", 4)) section = 8;
-            else if (!strncmp(l, "path", 4)) section = 9;
-            else if (!strncmp(l, "2dfx", 4)) section = 10;
-            else if (!strncmp(l, "txdp", 4)) section = 11;
+            if (!memcmp(l, "objs", 4)) section = 1;
+            else if (!memcmp(l, "tobj", 4)) section = 3;
+            else if (!memcmp(l, "weap", 4)) section = 4;
+            else if (!memcmp(l, "hier", 4)) section = 5;
+            else if (!memcmp(l, "anim", 4)) section = 6;
+            else if (!memcmp(l, "cars", 4)) section = 7;
+            else if (!memcmp(l, "peds", 4)) section = 8;
+            else if (!memcmp(l, "path", 4)) section = 9;
+            else if (!memcmp(l, "2dfx", 4)) section = 10;
+            else if (!memcmp(l, "txdp", 4)) section = 11;
             continue;
         }
         if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd') {
@@ -2060,6 +2075,8 @@ void LoadLevel_5d3d30(const char* file) {
             }
             LoadingScreenFile_5cddb0(name);
             LoadScene_5d3370(name);
+        } else if (!strncmp(l, "SPLASH", 6)) {
+            // the original calls strncmp here and does nothing with the result (both outcomes go on to the next line)
         }
     }
     FileClose(f);

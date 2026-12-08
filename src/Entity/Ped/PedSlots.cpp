@@ -96,7 +96,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
             float d = sqrt(dx * dx + dy * dy + dz * dz);
             if (d < 0.8)
                 return;
-            d = sqrt(dx * dx + dy * dy + dz * dz);
+            d = sqrt(+(dx * dx + dy * dy + dz * dz)); // sic: the original computes the sum and sqrt again (no CSE)
             if (d < 2.0f && (unsigned char)(r->field_2 - b - 0x20) > 0xbf)
                 return;
         }

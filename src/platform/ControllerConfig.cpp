@@ -130,7 +130,7 @@ static void SetMouseBindingLast(CControllerConfig* c, int action, int button) {
 static inline int GetKey_53e(CControllerConfig* c, int action, int type) { return c->field_b78[action][type].key; }
 
 // one bound key (slot 0/1 keyboard, 2 mouse) is down: feed the pad state at stateOffset
-void CControllerConfig::ApplyKey_540600(int key, int slot, CControllerState CPad::* stateMember) {
+__forceinline void CControllerConfig::ApplyKey_540600(int key, int slot, CControllerState CPad::* stateMember) {
     CPad* pad = CPad::GetPad(0);
     bool inCar = false, special = false;
     if ((FindPlayerVehicle(-1, 0))) {
@@ -2198,8 +2198,9 @@ void CControllerConfig::Func_540600() {
         int k2 = field_b78[i][1].key;
         if (Func_53bfd0(k2) && enabled && k2 != 0x420)
             ApplyKey_540600(k2, 1, &CPad::PCTempKeyState);
-        int k = Func_53bfd0(k1) ? k2 : k1;
-        int a = Func_53bfd0(k1) ? 1 : 0;
+        bool k1Down = Func_53bfd0(k1); // one call, reused: the original tests k1 once here
+        int k = k1Down ? k2 : k1;
+        int a = k1Down ? 1 : 0;
         if (a && Func_53bfd0(k2))
             continue;
         if (k == 0x420)

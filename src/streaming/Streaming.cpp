@@ -1063,7 +1063,7 @@ CLinkNode<CEntity*>* GetLodIndex(CEntity* e) {
         CEntity* o = l->data;
         if (!(o->m_flags & 0x2400)) {
             o->DeleteRwObject();
-            break;
+            return gRwObjectList.Insert(e);
         }
     }
     return gRwObjectList.Insert(e);

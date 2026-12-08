@@ -320,9 +320,13 @@ void CBike::CalculateLeanMatrix() {
     *leanMatrix = *leanMatrix * rotation;
     float cosine = (float)cos(lean);
     float height = vehicle->GetColModel()->m_vecMin.z;
-    CVector delta = (1.0f - cosine) * (height * vehicle->m_matrix->at);
+    // The original does these two vector operators inline (no call to 0x410200 / 0x410280): plain arithmetic here.
+    CVector at = vehicle->m_matrix->at;
+    CVector delta = {(1.0f - cosine) * (height * at.x), (1.0f - cosine) * (height * at.y), (1.0f - cosine) * (height * at.z)};
     m_bLeanMatrixCalculated = 1;
-    leanMatrix->pos = leanMatrix->pos + delta;
+    leanMatrix->pos.x += delta.x;
+    leanMatrix->pos.y += delta.y;
+    leanMatrix->pos.z += delta.z;
 }
 
 // 0x6e5aa0
@@ -354,7 +358,7 @@ void CBike::SetupSuspensionLines() {
     bool buildLines = lines[0].start.z == 99999.99f;
     for (int i = 0; i < 4; ++i) {
         int wheel = i / 2;
-        float wheelSize = (&((CVehicleModelInfo*)model)->m_fWheelSizeFront)[wheel]; // front, then rear (+0x40, +0x44)
+        float wheelSize = ((CVehicleModelInfo*)model)->Func_6ce0b0(wheel == 0); // 0x6ce0b0: front for wheel 0, rear otherwise
         CVector point;
         if (buildLines) {
             RwFrame* frame = m_aBikeNodes[4 + wheel];
@@ -557,23 +561,24 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
     float& health = this->m_fHealth;
     if (impulse > 25.0f && status != 5) {
         CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
-        if ((bike->m_vehicleFlagBytes[0] & 1) && playerVehicle && hit == playerVehicle && status != 4 &&
-            ((CVector*)m_moveSpeed)->Magnitude() <= ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() &&
-            ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() > (double)0.1f)
+        // The original calls FindPlayerVehicle(-1, false) at each reference (0x560da0 x7): same here.
+        if ((bike->m_vehicleFlagBytes[0] & 1) && playerVehicle && hit == FindPlayerVehicle(-1, false) && status != 4 &&
+            ((CVector*)m_moveSpeed)->Magnitude() <= ((CVector*)FindPlayerVehicle(-1, false)->m_moveSpeed)->Magnitude() &&
+            ((CVector*)FindPlayerVehicle(-1, false)->m_moveSpeed)->Magnitude() > (double)0.1f)
             FindPlayerPed(-1)->RaiseWantedLevel(1);
 
         float damage = (impulse - 25.0f) * bike->m_pHandling->m_fCollisionDamageMultiplier;
         if (damage > 0.0f) {
             CPed* driver = this->m_driver;
             if (damage > 20.0f && driver && hit && (hit->m_typeStatus & 7) == 2 &&
-                (playerVehicle != this || ((CVehicle*)hit)->m_nCreatedBy != 2) && ((CVehicle*)hit)->m_driver) // hit is a vehicle (type 2)
+                (FindPlayerVehicle(-1, false) != this || ((CVehicle*)hit)->m_nCreatedBy != 2) && ((CVehicle*)hit)->m_driver) // hit is a vehicle (type 2)
                 driver->Say(0x42, 0, 1.0f, 0, 0, 0);
             float oldHealth = health;
-            if (playerVehicle == this)
+            if (FindPlayerVehicle(-1, false) == this)
                 damage = (char)bike->m_vehicleFlagBytes[1] & 0x80 ? damage / 6.0f : damage * 0.5f;
             else if ((char)bike->m_vehicleFlagBytes[1] & 0x80)
                 damage /= 12.0f;
-            else if (hit && hit == playerVehicle)
+            else if (hit && hit == FindPlayerVehicle(-1, false))
                 damage /= 1.5f;
             else
                 damage *= 0.25f;
@@ -1194,7 +1199,7 @@ void CBike::ProcessControl() {
         float drive;
         float grip;
         grip = 0.0f; // matching only: first reference here gives grip its original key (operand order at 0x6e9be7)
-        float forwardSpeed = DotProductInline(*reinterpret_cast<const CVector*>(m_moveSpeed), m_matrix->up);
+        float forwardSpeed = DotProduct(*reinterpret_cast<const CVector*>(m_moveSpeed), m_matrix->up); // 0x410150 (the original calls it, not inlined)
         drive = handling->m_transmissionData.CalcDriveAcceleration(&m_gasPedal, &m_currentGear, &m_gearChangeTime, &forwardSpeed, 0, 0, m_rearWheelContact, gCheatActive[28]);
         drive /= m_fVelocityFrequency;
         const float& kq22 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys

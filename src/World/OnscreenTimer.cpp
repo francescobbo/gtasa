@@ -350,7 +350,7 @@ void COnscreenTimer::Process() {
     if (!off)
         return;
     int old = *(int*)(gScriptSpace + off);
-    int dt = (int)(gTimeStep / 50.0 * 1000.0);
+    int dt = (int)(unsigned)(gTimeStep / 50.0 * 1000.0);
     unsigned secs = old / 1000;
     if (!m_Clock.m_nTimerDirection) {
         *(int*)(gScriptSpace + off) = old + dt;

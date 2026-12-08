@@ -137,7 +137,7 @@ void CIKBone::Func_634990(RwMatrix* parent) {
 
 void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
 // sin by its Taylor series, as RenderWare's slerp macro has it
-static float SlerpSin_634(float x) {
+static __forceinline float SlerpSin_634(float x) {
     float x2 = x * x;
     float t = (float)((((1.5896910177115586e-10 * x2 - 2.5050759688838298e-08) * x2 + 2.7557314297155244e-06) * x2 - 0.00019841270113829523) * x2 + 0.008333333767950535);
     float x3 = x2 * x;

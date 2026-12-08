@@ -9,6 +9,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedGroupDefaultTaskAllocator.h"
+#include "TaskAllocator.h" // complete type: delete of a CTaskAllocator* is the virtual deleting dtor, not a direct operator delete
 #include "DataGlobalsC.h"
 
 // the task of p's pair in one of the 8-pair lists (0 when p has none)

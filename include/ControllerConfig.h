@@ -28,11 +28,11 @@ public:
     char* Func_53e440(int action, int type);
     void Func_53ea30(unsigned short action, char* out, int size); // 0x53ea30
     void Func_53eaf0(int action, int key, int slot);
-    void Func_53ed00();
+    void Func_53ed00(); // 0x53ed00
     void Func_53d9f0(const struct CMouseControllerState& mouse, bool unused); // 0x53d9f0 default mouse bindings for the buttons the mouse has (MouseState.h)
     void Func_541470(); // 0x541470
     void Func_53ff90(int buttons); // 0x53ff90
-    void Func_53eb60();
+    void Func_53eb60(); // 0x53eb60
     void Func_53bb30(int a0, char a1); // 0x53bb30
     char Func_53d810(int a0);          // 0x53d810
     const char* Func_53d820(int a0);           // 0x53d820
@@ -41,7 +41,7 @@ public:
     int Func_53b320(); // 0x53b320
     int BindingKey(int action, int slot);
     void RemoveBindingConflicts(int action, int key, int slot);
-    bool Func_53ebf0(FILE* f);
+    bool Func_53ebf0(FILE* f); // 0x53ebf0
     void Func_53bfb0();
     __declspec(noinline) bool Func_53bfd0(int key);                        // 0x53bfd0: keyboard key down
     bool Func_53d1b0(int key);                                             // 0x53d1b0: mouse button down

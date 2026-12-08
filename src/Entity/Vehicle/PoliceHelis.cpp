@@ -65,12 +65,11 @@ void UpdateHelis() {
         gNextHeliTime_cb9038 = gTimeMs + 15000;
         if (count < allowed) {
             CHeli* h = Func_6fad60(FindPlayerPed(-1), makePolice);
-            if (gHelis[0] == 0) {
-                gHelis[0] = h;
-                h->RegisterReference(&gHelis[0]);
-            } else if (gHelis[1] == 0) {
-                gHelis[1] = h;
-                h->RegisterReference(&gHelis[1]);
+            // one RegisterReference call site for both free slots (the original shares it)
+            int slot = gHelis[0] == 0 ? 0 : gHelis[1] == 0 ? 1 : -1;
+            if (slot >= 0) {
+                gHelis[slot] = h;
+                h->RegisterReference(&gHelis[slot]);
             }
         }
     }

@@ -353,9 +353,6 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
             s.m_Event = 0x31;
             REQS(0x103);
             break;
-        case 0x30:
-            sm.CancelSoundsOfThisEventPlayingForThisEntity(0x2f, this);
-            break;
         case 0x32: {
             char k = (char)m_LoadingTuneSeed;
             if (hw.IsSoundLoaded(0x52, k * 2, 2) && hw.IsSoundLoaded(0x52, k * 2 + 1, 5) && !sm.AreSoundsOfThisEventPlayingForThisEntity(0x32, this)) {
@@ -372,8 +369,9 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
             }
             break;
         }
-        case 0x33:
-            sm.CancelSoundsOfThisEventPlayingForThisEntity(0x32, this);
+        case 0x30:
+        case 0x33: // one shared call in the original: the event is 0x2f for 0x30, 0x32 for 0x33
+            sm.CancelSoundsOfThisEventPlayingForThisEntity(ev == 0x30 ? 0x2f : 0x32, this);
             break;
         case 0x65:
             if (!hw.IsSoundBankLoaded(0x3b, 0) || sm.AreSoundsOfThisEventPlayingForThisEntity(0x65, this)) break;

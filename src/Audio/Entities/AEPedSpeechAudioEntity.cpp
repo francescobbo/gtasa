@@ -550,6 +550,17 @@ void SetUpConversation() {
 
 // two peds with different voices, both able and not talking, both within 40 of the camera, start a
 // conversation
+// CamDistSq_4f0 written out (the original inlines it): distance of the ped to the camera > 40 m
+static __forceinline bool PedFarFromCamera_4f0(CPed* p) {
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+    CVector* q = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement.x;
+    CVector d;
+    d.x = q->x - c->x;
+    d.y = q->y - c->y;
+    d.z = q->z - c->z;
+    return d.MagnitudeSqr() > 1600.0;
+}
+
 // 0x4f00a0
 bool Func_4f00a0(CPed* a, CPed* b) {
     if (g_bf0a16)
@@ -565,17 +576,9 @@ bool Func_4f00a0(CPed* a, CPed* b) {
         return false;
     if (a->IsSpeaking() || b->IsSpeaking())
         return false;
-    {
-        // CamDistSq_4f0 written out (the original inlines it)
-        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-        CVector* p = a->m_matrix ? &a->m_matrix->pos : (CVector*)&a->m_placement.x;
-        CVector d;
-        d.x = p->x - c->x;
-        d.y = p->y - c->y;
-        d.z = p->z - c->z;
-        if (d.MagnitudeSqr() > 1600.0)
-            return false;
-    }
+    // The original checks both peds' distance to the camera (two inlined copies, each calling MagnitudeSqr).
+    if (PedFarFromCamera_4f0(a) || PedFarFromCamera_4f0(b))
+        return false;
     if (!Func_4ee630())
         return false;
     g_bf0a1a = 1;

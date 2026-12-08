@@ -824,6 +824,12 @@ void SetupEditableMaterials_710(CVehicle* vehicle) {
     gEditableMaterialLights_bc5b28[2] = bytes->m_nRenderLightsFlags >> 3 & 1;
 }
 
+// 0x4d1600
+CVehicleStructure::Upgrade::Upgrade() {}
+
+// 0x4d1610
+CVehicleStructure::Upgrade::~Upgrade() {}
+
 // 0x4d30c0
 CVehicleStructure::CVehicleStructure() {
     for (int i = 0; i < 15; i++)
@@ -1037,7 +1043,7 @@ void CVehicleModelInfo::SetEnvMapCoeff(float light) {
     if (clump) {
         float scaled = (float)(light * 1000.0);
         float rounded = (float)floor(scaled);
-        RpClumpForAllAtomics(clump, Func_4d3780, (void *)(intptr_t)((int)(__int64)rounded));
+        RpClumpForAllAtomics(clump, Func_4d3780, (void *)(intptr_t)((unsigned)rounded));
     }
 }
 
@@ -1073,6 +1079,18 @@ void CVehicleModelInfo::SetClump(RpClump* clump) {
 }
 
 unsigned char gChosenExtras[2]; // 0xbc5b34 the two chosen extras
+// one extra (component e, -1 for none) cloned into the clump under parent; inlined twice into CreateInstance
+static __forceinline void AddChosenExtra_4d39f0(RpClump* clump, RwFrame* parent, CVehicleStructure* st, int e) {
+    void* src = e != -1 ? st->extras[e] : 0;
+    if (src) {
+        void* a = RpAtomicClone((RpAtomic *)src);
+        void* f = RwFrameCreate();
+        RwFrameTransform((RwFrame *)f, &((RpAtomic*)src)->parent->modelling, (RwOpCombineType)0);
+        RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)f);
+        RpClumpAddAtomic((clump), (RpAtomic *)a);
+        RwFrameAddChild((parent), (RwFrame *)f);
+    }
+}
 // a new clump instance with the chosen extras (+0x5c structure +0x2f4 atomics) added under the
 // chassis frame (id 1 for cars / bikes, else the root)
 // 0x4d39f0
@@ -1089,19 +1107,14 @@ RwObject* CVehicleModelInfo::CreateInstance() {
             parent = GetFrameById(clump, 1);
         if (!parent)
             parent = clump->object.parent;
-        for (int k = 0; k < 2; k++) {
-            int e = k == 0 ? ChooseComponent() : ChooseSecondComponent();
-            void* src = e != -1 ? st->extras[e] : 0;
-            if (src) {
-                void* a = RpAtomicClone((RpAtomic *)src);
-                void* f = RwFrameCreate();
-                RwFrameTransform((RwFrame *)f, &((RpAtomic*)src)->parent->modelling, (RwOpCombineType)0);
-                RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)f);
-                RpClumpAddAtomic((clump), (RpAtomic *)a);
-                RwFrameAddChild((parent), (RwFrame *)f);
-            }
-            gChosenExtras[k] = (unsigned char)e;
-        }
+        // the original runs this body twice in a row (the first component, then the second: two copies,
+        // each with its own choose call), so it is written as a force-inlined helper called twice
+        int e = ChooseComponent();
+        AddChosenExtra_4d39f0(clump, parent, st, e);
+        gChosenExtras[0] = (unsigned char)e;
+        e = ChooseSecondComponent();
+        AddChosenExtra_4d39f0(clump, parent, st, e);
+        gChosenExtras[1] = (unsigned char)e;
     }
     RpClumpForAllAtomics(clump, Func_4d3750, 0);
     return (RwObject*)clump;

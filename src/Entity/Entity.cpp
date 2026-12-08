@@ -805,7 +805,7 @@ CRect* CEntity::GetBoundRect(CRect* r) {
     return r;
 }
 
-static int ClampSector_544(int i) {
+static __forceinline int ClampSector_544(int i) { // the original has this inline (no call)
     if (i < 0)
         i = 0;
     return i > 0x76 ? 0x77 : i;

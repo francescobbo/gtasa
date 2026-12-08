@@ -465,7 +465,10 @@ bool CEntryExit::IsInArea(const CVector* p) {
     q.x = r->x + cx;
     q.y = r->y + cy;
     q.z = r->z + 0.0;
-    return m_entranceRect.left <= q.x && q.x <= m_entranceRect.right && m_entranceRect.top <= q.y && q.y <= m_entranceRect.bottom && fabs(p->z - m_entranceZ) < 1.0f;
+    // two returns in the original (0x441024, 0x441049): each one destroys the matrix (~CMatrix, 0x5b1130) first
+    if (m_entranceRect.left <= q.x && q.x <= m_entranceRect.right && m_entranceRect.top <= q.y && q.y <= m_entranceRect.bottom && fabs(p->z - m_entranceZ) < 1.0f)
+        return true;
+    return false;
 }
 
 // 0x441080

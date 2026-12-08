@@ -450,7 +450,7 @@ void RenderScreenEffects() {
         }
         gTimeScale = 0.0f;
         if (n < 10) {
-            unsigned char a = (unsigned char)(__int64)((float)(unsigned)(0xff - n * 0xff / 10) * 0.65f);
+            unsigned char a = (unsigned char)(int)((float)(unsigned)(0xff - n * 0xff / 10) * 0.65f);
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
             float H = (float)gScreenH, W = (float)gScreenW;
@@ -467,7 +467,7 @@ void Func_551d80();                                                  // 0x551d80
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c);          // 0x758150
 // scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
-static void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA) {
+static __forceinline void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA) {
     for (int i = 3; i - 3 < gScreenH; i += 4) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
@@ -692,7 +692,6 @@ void C3dMarker::Render() {
             rot.at = *n;
         }
         m = m * rot;
-        rot.~CMatrix();
     }
     m.ScaleRotation_45db80(this->size);
     if (this->type == 2)
@@ -715,7 +714,6 @@ void C3dMarker::Render() {
     at->renderCallBack(at);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     Func_762ae0();
-    m.~CMatrix();
 }
 
 // the ground z was fixed at this (x, y)

@@ -106,7 +106,7 @@ void CAutoPilot::ModifySpeed(float s) {
                                    (signed char)(char)n2->dirX * k * (signed char)field_26, (signed char)(char)n2->dirY * k * (signed char)field_26);
     int t = (int)(1000.0 / this->m_speed * len);
     this->field_10 = t;
-    this->field_c = (int)((float)gTimeMs - (float)t * progress);
+    this->field_c = (int)((float)(unsigned)gTimeMs - (float)t * progress);
 }
 
 // empty in the shipped game
@@ -157,7 +157,7 @@ void CEntity::Func_41cbb0(char status) { m_typeStatus = status * '\b' | m_typeSt
 
 // the time step in ms
 // 0x41cbe0
-unsigned Func_41cbe0() { return (unsigned)(__int64)(gTimeStep / 50.0 * 1000.0); }
+unsigned Func_41cbe0() { return (unsigned)(gTimeStep / 50.0 * 1000.0); }
 
 // 0x41cc20
 float GetTimeStep_41cc20() { return gTimeStep; }

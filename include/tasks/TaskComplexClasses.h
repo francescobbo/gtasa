@@ -2668,7 +2668,7 @@ public:
 class CTaskComplexUseGoggles : public CTaskComplex { // vtable 0x8b944c
 public:
     ~CTaskComplexUseGoggles() {}
-    CTaskComplexUseGoggles();
+    CTaskComplexUseGoggles();              // 0x6573f0
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);

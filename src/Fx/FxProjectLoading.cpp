@@ -60,7 +60,8 @@ bool CFxSystemBP::Load(char* name, FILE* f, int version) {
     field_1a = (char)n;
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %f", word, &t);
-    field_18 = (short)(t * 256.0);
+    unsigned short scaled = (unsigned short)(t * 256.0); // matching: a local, so the conversion is an inline fistp (no ftol)
+    field_18 = scaled;
     if (version > 103) {
         Func_4b2950(f, line, 256);
         sscanf(line, "%s %f %f %f %f", word, &sphere.x, &sphere.y, &sphere.z, &radius);

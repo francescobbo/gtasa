@@ -269,7 +269,7 @@ void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float
 // x rounded at n decimals (half away from zero at digit n + 1)
 // 0x516610
 float Func_516610(float x, int n) {
-    float v = x * (float)pow(10.0, n + 1);
+    float v = x * (float)pow(10.0, (double)(n + 1));
     if (0.0f <= v)
         v += 5.0;
     else
@@ -278,7 +278,7 @@ float Func_516610(float x, int n) {
     double ip;
     modf(v, &ip);
     float r = (float)ip;
-    return r / (float)pow(10.0, n);
+    return r / (float)pow(10.0, (double)n);
 }
 
 // 0x5166b0

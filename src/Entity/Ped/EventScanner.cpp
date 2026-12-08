@@ -100,7 +100,7 @@ CEventScanner::CEventScanner() {
     m_nearbyFireScanner.m_timer.reset = 0;
     int now = gTimeMs;
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
-    m_nNextScanTime = now + (int)(__int64)(r * 3000.0);
+    m_nNextScanTime = now + (int)(unsigned)(r * 3000.0);
 }
 
 // a == 0: the timer at +0x4 restarted (when set) and the attractors of the intelligence's 16

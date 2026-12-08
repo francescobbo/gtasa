@@ -927,7 +927,7 @@ void Func_4a2820() {
                     end = true;
                 if (((char)veh->m_typeStatus & 0xf8) == 0x28 || ((char)veh->m_vehicleFlagBytes[3] & 0x40) || (veh->m_physicalFlags & 0x100))
                     end = true;
-                if (gUSJCurrent_b120bc->end.IsPointInside(((CPlaceable*)veh)->GetPosition()))
+                if (gUSJCurrent_b120bc->end.IsPointInside(((CPlaceable*)veh)->m_matrix ? &((CPlaceable*)veh)->m_matrix->pos : (CVector*)&((CPlaceable*)veh)->m_placement)) // GetPosition (0x404b30) inlined here
                     gUSJLanded_b120c1 = 1;
                 if (end) {
                     gUSJState_b120c8 = 2;

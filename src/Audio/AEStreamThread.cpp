@@ -117,12 +117,11 @@ __forceinline void CAEStreamThread::Service() { // also inlined into MainLoop, a
             delete dec;
         }
         m_pStreamingChannel->SetNextStream(0);
-        if (!nextDec)
-            m_bPreparingStream = true;
-        else {
+        if (nextDec) {
             m_pStreamingChannel->PrepareStream(nextDec, flag, 1);
             m_bPreparingStream = false;
-        }
+        } else
+            m_bPreparingStream = true;
     }
 status:
     if (!m_bPreparingStream)

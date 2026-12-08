@@ -56,7 +56,7 @@ public:
     void RemoveCollidedEntity(CEntity* e);                                                                     // 0x5551a0 forgets a collided entity (name from behaviour)
     void SkipPhysics();                                                                                        // 0x5542f0 (instead of the physics step when standing still) (name from behaviour)
     void ApplyTurnForce(CVector f, CVector point);                                                             // 0x553a40 (a turn impulse at a point) (name from behaviour)
-    bool ApplySpringForce(float strength, CVector* dir, CVector* point, float frac, float bias, float* force);
+    bool ApplySpringForce(float strength, CVector* dir, CVector* point, float frac, float bias, float* force); // 0x554ba0
     bool ApplySpringCollision(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force (name from behaviour)
     bool ApplySpringDamping(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir);                  // 0x554da0 spring damping (name from behaviour)
     bool Func_554ff0(float damping, float unused, CVector* normal, CVector* point, CVector* dir);                                   // 0x554ff0 another spring damping

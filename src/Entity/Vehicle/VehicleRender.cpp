@@ -95,7 +95,7 @@ void SetVehicleDirtLevel_5f1b40(CBaseModelInfo* model, int level); // 0x5f1b40
 // 0x70ad10
 void CVehicle::Render() {
     CVehicle* vehicle = this;
-    int level = (int)vehicle->m_fDirtLevel & 0xf;
+    int level = (unsigned char)vehicle->m_fDirtLevel & 0xf;
     SetVehicleDirtLevel_5f1b40(gModelInfos[vehicle->m_modelIndex], level);
     vehicle->CEntity::Render();
 }

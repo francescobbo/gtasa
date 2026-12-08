@@ -8,10 +8,10 @@
 
 // 0x3c bytes: 6 responses
 struct CDecision {
-    CDecision();
+    CDecision(); // 0x6205d0
     void Reset();
-    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
-    void Set(const CDecision* src);
+    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused); // 0x61c860
+    void Set(const CDecision* src); // 0x61c9a0
     CDecision& operator=(const CDecision& src); // 0x5d7430 Set(&src), returns this
     void Func_61c8f0(int task, const float* p, const int* f); // 0x61c8f0 the response into the first unused slot
     void MakeDecision(int column, char inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2); // 0x620600
@@ -22,8 +22,8 @@ struct CDecision {
 
 // 41 decisions (0x99c bytes)
 struct CDecisionMaker {
-    CDecisionMaker();
-    ~CDecisionMaker();
+    CDecisionMaker(); // 0x46a130
+    ~CDecisionMaker(); // 0x4683c0
     void Reset(); // 0x4683d0
     void Func_61ef00(int i);                                                             // 0x61ef00 decision i cleared
     bool Func_61ef70(int i);                                                             // 0x61ef70 decision i has a response

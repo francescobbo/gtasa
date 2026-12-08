@@ -72,7 +72,7 @@ void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
         return;
-    if ((intptr_t)ped->m_intelligence->m_TaskMgr.secondary[5]) // the task manager's 0x6ad9d0(5)
+    if (ped->m_intelligence->m_TaskMgr.GetTaskSecondary(5))
         return;
     if (m_Parent && (m_Parent->GetTaskType() == 0x395 || m_Parent->GetTaskType() == 0x3ab))
         return;
@@ -196,10 +196,9 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
         CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(m_moveState, &m_vecTargetPoint, m_fRadius, 0, m_bMustOverShootTarget);
         if (m_bTrackingEntity)
             t->bit4 = 1;
-        if (m_moveState == 6)
-            SelectMoveState(t, ped, m_fMoveStateRadius, 100000000.0f);
-        else if (m_moveState == 7)
-            SelectMoveState(t, ped, m_fMoveStateRadius, 10.0f);
+        // one call site in the original (0x691ce6): the float is picked by the move state
+        if (m_moveState == 6 || m_moveState == 7)
+            SelectMoveState(t, ped, m_fMoveStateRadius, m_moveState == 6 ? 100000000.0f : 10.0f);
         return t;
     }
     return 0;

@@ -160,7 +160,9 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
     CrossProduct(&turning, previousTurn, position);
-    CVector delta = movement - (turning + *previousMove);
+    // the original inlines the vector operators here (no call to 0x410200 / 0x410240)
+    CVector sum = {turning.x + previousMove->x, turning.y + previousMove->y, turning.z + previousMove->z};
+    CVector delta = {movement.x - sum.x, movement.y - sum.y, movement.z - sum.z};
     float step = gTimeStep;
     delta.z = (float)(delta.z + step * ((flags & 0x20) ? (double)0.0016f : (double)0.008f));
     CMatrix matrix(*automobile->m_matrix);

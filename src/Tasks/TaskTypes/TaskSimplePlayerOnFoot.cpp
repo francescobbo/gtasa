@@ -236,14 +236,14 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                     char ev[0x60];
                     ::new (calc) CDamageCalc(ped, 0.0f, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, false);
                     ::new (ev) CEventDamage(ped, gTimeMs, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0, false, ((((CPed*)tgt)->m_nPedFlags >> 8) & 1) != 0);
-                    if (((CEventDamage*)ev)->AffectsPed(tgt)) {
+                    if (((CEventDamage*)ev)->CEventDamage::AffectsPed(tgt)) { // qualified: the original calls it directly (0x4bb140)
                         ((CDamageCalc*)calc)->ComputeDamageResponse(tgt, (CDamageResponse*)resp, false);
                         ((CPed*)tgt)->m_intelligence->GetEventGroup()->Add((CEvent*)ev, 0);
                         ReportCrime(0x12, tgt, ped);
                         ped->m_weaponAudio.Func_4f1c70(0x9c);
                     }
                     ped->ClearWeaponTarget();
-                    ((CEventDamage*)ev)->~CEventDamage();
+                    ((CEventDamage*)ev)->CEventDamage::~CEventDamage(); // direct call, as the original (0x4b5190)
                     ((CDamageCalc*)calc)->~CDamageCalc();
                     goto tail;
                 }

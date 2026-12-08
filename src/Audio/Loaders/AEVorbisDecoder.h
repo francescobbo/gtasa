@@ -6,7 +6,7 @@
 
 class CAEVorbisDecoder : public CAEStreamingDecoder {
 public:
-    CAEVorbisDecoder(CAEDataStream* stream, bool userTrack);
+    CAEVorbisDecoder(CAEDataStream* stream, bool userTrack); // 0x50e300
     bool Initialise();
     unsigned FillBuffer(void* buffer, unsigned size);
     int GetStreamLengthMs();

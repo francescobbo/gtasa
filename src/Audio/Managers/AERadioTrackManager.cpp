@@ -1326,7 +1326,7 @@ void CAERadioTrackManager::StartRadioWithSettings(tVehicleAudioSettings* vehicle
 }
 
 // plays the station track at `kind` (0..2 by AddIdentIndexToHistory/4df0/4e40, 3..5 / 7 by AddMusicTrackIndexToHistory)
-static void RecordPlayedTrack(CAERadioTrackManager* r, char kind, int track, char extra) {
+__forceinline static void RecordPlayedTrack(CAERadioTrackManager* r, char kind, int track, char extra) {
     char st = r->m_ActiveSettings.StationID;
     if (kind == 3 || kind == 4 || kind == 5 || kind == 7)
         r->AddMusicTrackIndexToHistory(st, extra);

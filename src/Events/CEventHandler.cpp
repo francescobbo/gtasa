@@ -627,12 +627,22 @@ void CEventHandler::ComputeScriptCommandResponse(CEvent* ev, CTask* active, CTas
     CEventScriptCommand* e = (CEventScriptCommand*)ev;
     CPedIntelligence* intel = INTEL_4C(ped);
     CTask* t;
-    int slot;
+    // the response is set in one of two places: the original repeats this tail for each slot (sic: one copy per branch)
+#define SCRIPT_RESPONSE_TAIL(sl)                                              \
+    {                                                                         \
+        CTask* task = e->CloneScriptTask();                                   \
+        INTEL_4C(ped)->m_TaskMgr.ClearTaskEventResponse();                    \
+        INTEL_4C(ped)->m_TaskMgr.SetTask(task, sl, 1);                        \
+        CPedScriptedTaskRecordData* l = GetRecordAssociatedWithEvent(e);      \
+        if (l)                                                                \
+            l->AssociateWithTask(task);                                       \
+        return;                                                               \
+    }
     if (e->m_primaryTaskIndex == 3) {
         t = intel->m_TaskMgr.primary[3];
         if (t && !t->MakeAbortable(ped, 1, e))
             goto queue;
-        slot = 3;
+        SCRIPT_RESPONSE_TAIL(3)
     } else {
         t = intel->m_TaskMgr.primary[4];
         if (t && !t->MakeAbortable(ped, 1, e)) {
@@ -644,14 +654,9 @@ void CEventHandler::ComputeScriptCommandResponse(CEvent* ev, CTask* active, CTas
                 l->AssociateWithEvent(added);
             return;
         }
-        slot = 4;
+        SCRIPT_RESPONSE_TAIL(4)
     }
-    CTask* task = e->CloneScriptTask();
-    INTEL_4C(ped)->m_TaskMgr.ClearTaskEventResponse();
-    INTEL_4C(ped)->m_TaskMgr.SetTask(task, slot, 1);
-    CPedScriptedTaskRecordData* l = GetRecordAssociatedWithEvent(e);
-    if (l)
-        l->AssociateWithTask(task);
+#undef SCRIPT_RESPONSE_TAIL
 }
 
 

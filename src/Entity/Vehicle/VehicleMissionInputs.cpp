@@ -76,40 +76,40 @@ void Func_43bb10();
 void Func_43c4e0();
 void ReleaseWeather();
 extern float gTimeScale;
-void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);
-void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake);
+void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
+void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);
 void Func_434e70_4367(CVehicle* v);
 float Func_429a70_41e(CVehicle* v);
 extern char gUseCarAI[16];
 extern float gTimeStep;
-void Draft_42c2f0(CHeli* veh);
-void Func_424ea0(CVehicle* param_1);
-void Draft_4312e0(CHeli* veh);
-void Func_42b390(CVehicle* param_1);
+void Draft_42c2f0(CHeli* veh); // 0x42c2f0
+void Func_424ea0(CVehicle* param_1); // 0x424ea0
+void Draft_4312e0(CHeli* veh); // 0x4312e0
+void Func_42b390(CVehicle* param_1); // 0x42b390
 void Func_424610(CVehicle* obj);
-void Func_424f10(CVehicle* param_1);
-void Func_42c410(CHeli* p0);
+void Func_424f10(CVehicle* param_1); // 0x424f10
+void Func_42c410(CHeli* p0); // 0x42c410
 void Draft_42c440(CHeli* veh);
-void Draft_42c820(CHeli* veh);
-void Func_42ca30(CVehicle* param_1);
-void Draft_42cad0(CHeli* veh);
-void Draft_42cc60(CHeli* veh);
-void Func_424fb0(CPlane* p0);
-void Func_425020(CHeli* p0);
+void Draft_42c820(CHeli* veh); // 0x42c820
+void Func_42ca30(CVehicle* param_1); // 0x42ca30
+void Draft_42cad0(CHeli* veh); // 0x42cad0
+void Draft_42cc60(CHeli* veh); // 0x42cc60
+void Func_424fb0(CPlane* p0); // 0x424fb0
+void Func_425020(CHeli* p0); // 0x425020
 void Draft_42b4a0(CHeli* veh);
-void Func_431280(CVehicle* param_1);
-void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
+void Func_431280(CVehicle* param_1); // 0x431280
+void Draft_4362e0(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x4362e0
 void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake);
 void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
 void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake);
-void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3);
+void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x437e00
+void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake); // 0x434f80
+void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* out3); // 0x423fc0
 CVector* FindPlayerSpeed(int player);
 CPhysical* Func_560df0_41e(int player);
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);
-void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake);
+void Draft_435f40(CVehicle* veh, float* steer, float* gas, float* brake, char* handbrake); // 0x435f40
 extern void (*gCheatFuncs_9142d8[0x5c])();
 extern char gCheatActive[0x5c];
 extern char g_bd6f3d;
@@ -217,7 +217,8 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0x10:
         case 0x37: {
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
-            const CVector& destination = *target->GetPosition();
+            // CPlaceable::GetPosition (0x404b30) inlined by the original: no call
+            const CVector& destination = *(target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement);
             SteerTowardDestination(bytes, target, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
         }
@@ -532,7 +533,7 @@ void DriveBikeAI(CVehicle* vehicle) {
     unsigned char& flags = v->m_autoPilot.m_nMovementFlags;
     if (flags & 1) {
         brake = 0.2f;
-        const CVector& p = *vehicle->GetPosition();
+        const CVector& p = *(vehicle->m_matrix ? &vehicle->m_matrix->pos : (CVector*)&vehicle->m_placement); // GetPosition (0x404b30) inlined by the original
         if (gPaths.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
                                   (float)(p.y - 270.0), (float)(p.y + 270.0))) {
             flags &= ~1;
@@ -615,11 +616,16 @@ void DriveBikeAI(CVehicle* vehicle) {
                 }
                 break;
             case 0xd:
-            case 0xe:
                 gas = -0.75f;
                 steer = Func_429a70_41e(v);
-                if (action == 0xe)
-                    steer = -steer;
+                if (actionEnd < now) {
+                    action = 0;
+                    v->m_autoPilot.m_nTimeToStartMission = now;
+                }
+                break;
+            case 0xe:
+                gas = -0.75f;
+                steer = -Func_429a70_41e(v); // the original calls 0x429a70 in each case (2 sites)
                 if (actionEnd < now) {
                     action = 0;
                     v->m_autoPilot.m_nTimeToStartMission = now;

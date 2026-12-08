@@ -49,7 +49,7 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name); // 0x4e0780 
 #define WINDVOL (this->m_windVolume)
 
 static CVector* PedPos_4ec(CPed* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
-static float Clamp01_4ed(float x) {
+static __forceinline float Clamp01_4ed(float x) { // the original has this clamp inline (no call)
     float m = x > 1.0f ? 1.0f : x;
     if (m < 0.0f) return 0.0f;
     return x > 1.0f ? 1.0f : x;
@@ -85,8 +85,6 @@ void CAEPedAudioEntity::HandleFootstepEvent(int ev, float vol, float speed, unsi
     vol = (float)RandomTrackIndex(-3, 3) + vol;
     short slot, sfx;
     if ((CPed*)FindPlayerPed(-1) == PED) {
-        int bank;
-        int hi = 4;
         unsigned char s = PED->m_nContactSurface;
         if (gSurfaceInfos.Func_577270(surface) || gSurfaceInfos.Func_577270(s)) {
             if (AEAudioHardware.IsSoundBankLoaded(0x80, 0x20)) {
@@ -100,29 +98,36 @@ void CAEPedAudioEntity::HandleFootstepEvent(int ev, float vol, float speed, unsi
         }
         if (gSurfaceInfos.IsAudioConcrete(s))
             goto generic;
+        // The original repeats this tail in each surface branch (bank constant and sfx range differ):
+        // the compiler's code for each branch holds its own bank checks and calls.
+#define SURFACE_TAIL(b, h)                                                  \
+    {                                                                       \
+        if (AEAudioHardware.IsSoundBankLoaded(b, 0x1e)) {                   \
+            slot = 0x1e;                                                    \
+            sfx = (short)RandomTrackIndex(0, h);                            \
+            goto play;                                                      \
+        }                                                                   \
+        short st = AESoundManager.AreSoundsPlayingInBankSlot(0x1e);         \
+        if (st == 1 || st == 2)                                             \
+            AESoundManager.CancelSoundsInBankSlot(0x1e, 0);                 \
+        AEAudioHardware.LoadSoundBank(b, 0x1e);                             \
+        goto generic;                                                       \
+    }
         if (gSurfaceInfos.IsAudioGrass(s) || gSurfaceInfos.IsAudioLongGrass(s))
-            bank = 1;
+            SURFACE_TAIL(1, 4)
         else if (gSurfaceInfos.IsAudioSand(s))
-            bank = 4, hi = 3;
+            SURFACE_TAIL(4, 3)
         else if (gSurfaceInfos.IsAudioGravel(s))
-            bank = 2;
+            SURFACE_TAIL(2, 4)
         else if (gSurfaceInfos.IsAudioWater(s))
-            bank = 6;
+            SURFACE_TAIL(6, 4)
         else if (gSurfaceInfos.IsAudioTile(s))
-            bank = 5;
+            SURFACE_TAIL(5, 4)
         else if (gSurfaceInfos.IsAudioWood(s))
-            bank = 3;
+            SURFACE_TAIL(3, 4)
         else
             goto generic;
-        if (AEAudioHardware.IsSoundBankLoaded(bank, 0x1e)) {
-            slot = 0x1e;
-            sfx = (short)RandomTrackIndex(0, hi);
-            goto play;
-        }
-        short st = AESoundManager.AreSoundsPlayingInBankSlot(0x1e);
-        if (st == 1 || st == 2)
-            AESoundManager.CancelSoundsInBankSlot(0x1e, 0);
-        AEAudioHardware.LoadSoundBank(bank, 0x1e);
+#undef SURFACE_TAIL
     generic:
         if (!AEAudioHardware.IsSoundBankLoaded(0, 0x29)) {
             AEAudioHardware.LoadSoundBank(0, 0x29);

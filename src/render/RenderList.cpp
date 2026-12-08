@@ -156,7 +156,7 @@ static inline void* AtomicInfo_56a(CBaseModelInfo* mi) { return mi->AsAtomicMode
 static inline char MiType_56a(CBaseModelInfo* mi) { return mi->GetModelType(); }
 static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return mi->GetTimeInfo(); }
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline float CamDist_56a(CVector* p) {
+static __forceinline float CamDist_56a(CVector* p) {
     CVector d = {p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z};
     return (&d)->Magnitude();
 }
@@ -605,8 +605,8 @@ extern int gTerritoryFactions_446[3];  // 0x9e25d8 the top 3 gangs
 extern float g_9e263c;                  // 0x9e263c
 
 bool Func_569f30(CEntity* e);
-void Func_5694f0(CEntity* e, float a);
-__declspec(noinline) void SetCurrentSector_569590(int x, int y);
+void Func_5694f0(CEntity* e, float a); // 0x5694f0
+__declspec(noinline) void SetCurrentSector_569590(int x, int y); // 0x569590
 void Func_569780(CEntity* entity, float distance);
 void Func_5697e0();
 void Func_569620(int x, int y);

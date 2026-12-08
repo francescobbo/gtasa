@@ -413,26 +413,26 @@ static CMatrix* MatrixOf_44a(CPlaceable* p) {
 
 CStoredCar gStoredCars[20][4]; // 0x9e2668 (4 records of 0x40 per garage type; 20 types: StoredCarsIndex_44b9c0 returns 0..19)
 
-static float DistFromCentreSq_44d(CGarage* g) {
+static __forceinline float DistFromCentreSq_44d(CGarage* g) {
     CVector p;
     float dy = FindPlayerCoors_560ce0(&p, -1)->y - (g->m_fBackCoord + g->m_fFrontCoord) * 0.5;
     float ddy = (FindPlayerCoors_560ce0(&p, -1)->y - (g->m_fBackCoord + g->m_fFrontCoord) * 0.5) * dy;
     float dx = FindPlayerCoors_560ce0(&p, -1)->x - (g->m_fLeftCoord + g->m_fRightCoord) * 0.5;
     return (FindPlayerCoors_560ce0(&p, -1)->x - (g->m_fLeftCoord + g->m_fRightCoord) * 0.5) * dx + ddy;
 }
-static void ClearAround_44d(CGarage* g) {
+static __forceinline void ClearAround_44d(CGarage* g) {
     Func_57fcb0(g->m_fLeftCoord - 10.0, g->m_fFrontCoord - 10.0, g->m_fRightCoord + 10.0, g->m_fBackCoord + 10.0);
 }
-static float VehDistSq_44d(CGarage* g) {
+static __forceinline float VehDistSq_44d(CGarage* g) {
     CVector* p = PosOf_44b((CEntity*)(FindPlayerVehicle(-1, false)));
     return g->CalcDistToGarageRectangleSquared(PosOf_44b((CEntity*)(FindPlayerVehicle(-1, false)))->x, p->y);
 }
-static float Dist2DSq_44d(CEntity* a, CEntity* b) {
+static __forceinline float Dist2DSq_44d(CEntity* a, CEntity* b) {
     CVector* p = PosOf_44b(a);
     CVector* q = PosOf_44b(b);
     return (p->x - q->x) * (p->x - q->x) + (p->y - q->y) * (p->y - q->y);
 }
-static void TakeMoney_44d(int amount) {
+static __forceinline void TakeMoney_44d(int amount) {
     int& m = gPlayerInfos[gPlayerIndex].m_nMoney;
     if (m > 0) {
         int v = m - amount;
@@ -2310,7 +2310,7 @@ void CGarage::Update(int index) {
                     if (g_9e3a75)
                         return;
                     if (gTimeMs <= timer)
-                        goto clearArea;
+                        { ClearAround_44d(this); return; } // the original inlines ClearAround here (3 copies)
                     state = 3;
                     bool repaired = false;
                     bool hadWanted = (FindPlayerWanted(-1))->m_WantedLevel != 0;
@@ -2396,7 +2396,7 @@ void CGarage::Update(int index) {
                     flags |= 4;
                     if ((FindPlayerVehicle(-1, false)))
                         FindPlayerVehicle(-1, false)->m_vehicleLowerFlagBytes[3] |= 1;
-                    goto clearArea;
+                    { ClearAround_44d(this); return; } // the original inlines ClearAround here (3 copies)
                 }
                 case 1: {
                     if (g_9e3a75)

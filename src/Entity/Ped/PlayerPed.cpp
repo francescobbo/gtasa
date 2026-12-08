@@ -114,7 +114,7 @@ bool CPlayerPed::IsHidden() {
 }
 
 // the anim block of group id: referenced into *slot once loaded, else requested
-static void LoadAnimBlock_626(unsigned* slot, int id) {
+static __forceinline void LoadAnimBlock_626(unsigned* slot, int id) {
     CAnimBlock* block = gAnimAssocGroups[id].block;
     if (!block)
         block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(id));

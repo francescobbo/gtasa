@@ -224,15 +224,15 @@ extern unsigned short gModel_93ffc0; // 0x93ffc0
 extern unsigned short gModel_93ffc4; // 0x93ffc4
 static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
-static inline bool IsHookModel_56d(int m) {
+static __forceinline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
 }
-static inline void Grab_56d(CChain* c, CEntity* e) {
+static __forceinline void Grab_56d(CChain* c, CEntity* e) {
     c->held = e;
     e->RegisterReference((CEntity**)&c->held);
     ((CPhysical*)c->held)->m_physicalFlags |= 0x80000000;
 }
-static inline void Shorten_56d(CChain* c, float rise) {
+static __forceinline void Shorten_56d(CChain* c, float rise) {
     if (rise > 0) {
         float v = c->field_31c - rise / c->field_308 - c->segLength / c->field_308;
         c->field_31c = v;

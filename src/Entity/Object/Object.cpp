@@ -1322,7 +1322,7 @@ static inline float Sqr_5b9(float x) {
     return (float)(d * d);
 }
 // move / turn speeds and their friction parts zeroed through two zero vectors (as in 0x5b6390)
-static inline void ResetSpeeds_5b9(CPhysical* p) {
+static __forceinline void ResetSpeeds_5b9(CPhysical* p) {
     CVector a;
     a.x = 0.0f;
     a.y = 0.0f;

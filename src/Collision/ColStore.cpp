@@ -126,20 +126,21 @@ void SetIfCollisionIsRequiredReducedBB_41b1d0(float* pos, void* item) {
 // 0x41b250
 void SetCollisionRequired_41b250(float* pos, int area) {
     void (*cb)(float*, void*);
+    bool noPlayer = false; // no player: the current area, and no area test; one ForAllMatching call below
     if (area == -1) {
         CPlayerPed* p = FindPlayerPed(-1);
         if (!p) {
             gColRequestArea_9e0550 = gCurrArea;
             cb = SetIfCollisionIsRequired_41b120;
-            float v[2] = {pos[0], pos[1]};
-            gColQuadTree->ForAllMatching(v, cb);
-            return;
-        }
-        area = (unsigned char)(char)p->m_areaCode;
+            noPlayer = true;
+        } else
+            area = (unsigned char)(char)p->m_areaCode;
     }
-    gColRequestArea_9e0550 = area;
-    cb = area == gCurrArea ? SetIfCollisionIsRequired_41b120
+    if (!noPlayer) {
+        gColRequestArea_9e0550 = area;
+        cb = area == gCurrArea ? SetIfCollisionIsRequired_41b120
                                : SetIfCollisionIsRequiredReducedBB_41b1d0;
+    }
     float v[2] = {pos[0], pos[1]};
     gColQuadTree->ForAllMatching(v, cb);
 }

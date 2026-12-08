@@ -249,7 +249,7 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
 
 // appends one quad to the sprite batch at 0xd012a8 (flushed by 0x753ae0 at 384), depth from the cached
 // near / far screen z (0x753b70)
-static void AddSpriteToBatch_755(const float* x, const float* y, const float* u, const float* t, float z, float recipz,
+static __forceinline void AddSpriteToBatch_755(const float* x, const float* y, const float* u, const float* t, float z, float recipz,
                                  unsigned col) {
     int n = gBatchCount_d0baa8;
     CIm2DVertex* v = &gQuadVerts[n * 4];

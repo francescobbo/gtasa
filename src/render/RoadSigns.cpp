@@ -481,7 +481,11 @@ RwTexture* MakeRoadSignTexture_7339c0(const char* text, int count) {
     if (!raster)
         return 0;
     const RwRaster* font = gRoadSignFont_ccef0c->raster;
-    if (font && CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
+    if (!font) { // sic: a separate destroy on this path (the original has one per failure path)
+        RwRasterDestroy(raster);
+        return 0;
+    }
+    if (CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
         RwTexture* texture = RwTextureCreate(raster);
         if (texture) {
             char name[11] = {};
@@ -603,20 +607,22 @@ RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, 
 void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
     RpAtomic* rw = atomic;
     const CVector& pos = reinterpret_cast<RpAtomic*>(rw)->parent->modelling.pos;
-    CVector delta = *camera - pos;
+    CVector delta; // the difference inline (the original does not call operator- here)
+    delta.x = camera->x - pos.x;
+    delta.y = camera->y - pos.y;
+    delta.z = camera->z - pos.z;
     float distance = delta.z * delta.z + delta.y * delta.y + delta.x * delta.x;
     if (distance > 250000.0)
         return (void*)atomic;
-    unsigned char alpha;
     if (distance >= 1600.0) {
-        alpha = static_cast<unsigned char>(static_cast<int>(
+        unsigned char alpha = static_cast<unsigned char>(static_cast<int>(
             (250000.0 - distance) / 248400.0 * 254.0));
+        RpGeometryForAllMaterials(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
     } else {
         typedef void (*RenderStateSet)(int, int);
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));
-        alpha = 255;
+        RpGeometryForAllMaterials(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)255);
     }
-    RpGeometryForAllMaterials(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
     rw->renderCallBack(atomic);
     return (void*)atomic;
 }

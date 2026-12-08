@@ -771,18 +771,17 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
         }
         CMatrix* em = e->m_matrix;
         if (ProcessColModels_417140(&m, &col, em, e->GetColModel(), gColPoints_c2e588, 0, 0, false)) {
-            found = e;
-            break;
+            col.m_pColData = 0;
+            return e;
         }
         int vt = ((CVehicle*)e)->m_nVehicleType;
-        if ((e->m_typeStatus & 7) == 2 && vt == 0 && vt == 4 // sic: never true
+        if ((e->m_typeStatus & 7) == 2 && vt == 0 && ((CVehicle*)e)->m_nVehicleType == 4 // sic: never true
             && dist < e->GetColModel()->m_vecMax.x + radius) {
             found = e;
             break;
         }
     }
     col.m_pColData = 0;
-    m.~CMatrix();
     return found;
 }
 
@@ -852,13 +851,13 @@ void Func_57fea0() {
 // the collision model / data locals of 0x5801d0 (layouts in include/ColData.h, ColModel.h; ctors by address)
 bool ProcessLineOfSightColModel2(const float* line, const CMatrix* m, const CColModel* col, CColPoint* colPoint, float* dist, char a5, char a6); // 0x416040
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
-static inline void EnsureMatrix_580(CEntity* e) {
+static __forceinline void EnsureMatrix_580(CEntity* e) {
     if (!e->m_matrix) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
 }
-static inline void GrowCol_580(CColModel* col, float g) {
+static __forceinline void GrowCol_580(CColModel* col, float g) {
     col->m_vecMin.x -= g;
     col->m_vecMin.y -= g;
     col->m_vecMin.z -= g;
@@ -1719,19 +1718,17 @@ void ClearArea(CVector* centre, float radius, bool a3) {
 
 // the sectors a line crosses, walked column by column (x, then y within the column; each column's y
 // range ends where the line leaves it), f(sector, repeat sector) on each; stops when f returns false
+#pragma function(floor) // the original calls floor (0x853c10) here: an opaque call, not the intrinsic
 static inline int SectorOf_583(float f) { return (int)floor((float)(f / 50.0 + 60.0)); }
+#pragma intrinsic(floor)
+CSector* GetSector(int x, int y); // 0x407410 (clamps x, y to 0..119)
 template <class F>
-static bool VisitSector_583(int x, int y, F& f) {
-    int cx = x > 0 ? x : 0;
-    if (cx >= 0x77)
-        cx = 0x77;
-    int cy = y > 0 ? y : 0;
-    if (cy >= 0x77)
-        cy = 0x77;
-    return f(SectorHeads(cx + cy * 120), RepeatHeads((y & 15) * 16 + (x & 15)));
+static __forceinline bool VisitSector_583(int x, int y, F& f) {
+    CSector* sec = GetSector(x, y);
+    return f(&sec->buildings.head, RepeatHeads((y & 15) * 16 + (x & 15)));
 }
 template <class F>
-static bool VisitColumn_583(int x, int from, int to, F& f) {
+static __forceinline bool VisitColumn_583(int x, int from, int to, F& f) {
     if (from < to) {
         for (int y = from; y <= to; y++)
             if (!VisitSector_583(x, y, f))
@@ -1743,7 +1740,7 @@ static bool VisitColumn_583(int x, int from, int to, F& f) {
     return true;
 }
 template <class F>
-static bool WalkLine_583(CVector* s, CVector* e, F& f) {
+static __forceinline bool WalkLine_583(CVector* s, CVector* e, F& f) {
     int x0 = SectorOf_583(s->x), y0 = SectorOf_583(s->y), x1 = SectorOf_583(e->x), y1 = SectorOf_583(e->y);
     if (x0 == x1) {
         if (y0 == y1)

@@ -431,7 +431,7 @@ int RasterUnlock(void* unused, RwRaster* r, int flags) {
     return 0;
 }
 
-static IDirect3DSurface9* RasterSurface_4d4(RwRaster* top) {
+static __forceinline IDirect3DSurface9* RasterSurface_4d4(RwRaster* top) { // the original has this inline (no call)
     CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, top, gRasterExtOffset);
     IDirect3DSurface9* s;
     if (top->type == 2)

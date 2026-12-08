@@ -337,7 +337,7 @@ bool Func_429140_434(CVehicle* vehicle_) {
     CAutoPilot* pilot = &vehicle->m_autoPilot;
     if (count <= 0) {
         CEntity* entity = (CEntity*)vehicle;
-        gPaths.DoPathSearch(0, *entity->GetPosition(), nextNode.Raw(), vehicle->m_autoPilot.m_vecDestinationCoors,
+        gPaths.DoPathSearch(0, *PLACEABLE_POS(entity), nextNode.Raw(), vehicle->m_autoPilot.m_vecDestinationCoors,
                                      route, &count, 8, 0, 999999.875f, 0, 999999.875f, (vehicle->m_autoPilot.m_nCarCtrlFlags >> 6) & 1,
                                      gForbiddenNode, entity->m_modelIndex == 0x21b, 0);
         if (count <= 1)

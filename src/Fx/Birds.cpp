@@ -316,9 +316,11 @@ void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLi
             break;
         CBird& bird = gBirds_cc9ee0[slot];
         bird.pos = p;
-        CVector direction = target - p;
+        CVector direction = {target.x - p.x, target.y - p.y, target.z - p.z}; // vector operators written out (the original inlines them)
         direction.Normalise();
-        target = p + static_cast<float>(radius * 2.4f) * direction;
+        float k = static_cast<float>(radius * 2.4f);
+        CVector ahead = {p.x + k * direction.x, p.y + k * direction.y, p.z + k * direction.z};
+        target = ahead;
         if (checkLine && !IsLineOfSightClear(&bird.pos, &target, true, false, false, false, false, false, false))
             continue;
         int variation = rand() % 31;
@@ -334,7 +336,9 @@ void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLi
         bird.radius = radius;
         const float velocity[] = {4.0f, 3.0f, 5.0f};
         if (static_cast<unsigned>(type) < 3) {
-            bird.vel = bird.target = (velocity[type] + variation * 0.02f) * direction;
+            float s = velocity[type] + variation * 0.02f;
+            CVector v = {s * direction.x, s * direction.y, s * direction.z};
+            bird.vel = bird.target = v;
             if (type == 1) {
                 const unsigned char colours[] = {30, 15, 10, 80, 15, 10};
                 memcpy(bird.colours, colours, sizeof colours);

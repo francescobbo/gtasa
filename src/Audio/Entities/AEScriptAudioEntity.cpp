@@ -828,7 +828,6 @@ void CAEScriptAudioEntity::PreloadMissionAudio(int slot, int id) {
 // slots 0 / 1 sound in the world (at the entity, else at the position, else front end), 2 / 3 front end
 // 0x4f7c30
 void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
-    CAESound snd;
     bool frontEnd = false, world = false;
     unsigned char i = (unsigned char)slot;
     if (i >= 4)
@@ -871,6 +870,7 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(int slot) {
             z = t->m_Position.z;
         }
     }
+    CAESound snd; // declared here: the original has no early exit that destroys it
     snd.Initialise((short)(i + 0x1a), (short)t->m_SoundId, this, x, y, z, vol, 2.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
     snd.m_Flags = 0xe;
     snd.SetFlags(1, frontEnd);

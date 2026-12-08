@@ -71,7 +71,8 @@ void CCutsceneObject::SetModelIndex(int id) {
 }
 
 // the attachment's matrix (a bone of m_attachTo, or the rw frame m_attachBone) into m_matrix
-static void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
+// inlined into ProcessControl and PreRender in the original (no call of its own)
+static __forceinline void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
     CMatrix* m = o->m_matrix;
     if (o->m_attachTo) {
         if (updateBones) // only 0x5ccbf0 updates the target's bones first
@@ -79,11 +80,9 @@ static void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
         void* hier = GetAnimHierarchyFromClump(o->m_attachTo->m_rwObject);
         CMatrix t(&RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[o->m_attachBone], false);
         *m = t;
-        t.~CMatrix();
     } else {
         CMatrix t(RwFrameGetLTM(o->m_attachFrame), false);
         *m = t;
-        t.~CMatrix();
     }
 }
 

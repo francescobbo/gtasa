@@ -102,7 +102,7 @@ static CVector* EntityPos_499(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 // turns an entity to face dir (heading about z, pitch about x) at position p
-static void Face_499(CEntity* e, float pitch, float heading, CVector p) {
+static __forceinline void Face_499(CEntity* e, float pitch, float heading, CVector p) { // the original inlines it at both call sites
     e->m_matrix->SetRotateX(pitch);
     e->m_matrix->RotateZ(heading);
     CVector* q = &e->m_matrix->pos;
@@ -117,6 +117,13 @@ static void Face_499(CEntity* e, float pitch, float heading, CVector p) {
             e->m_placement.UpdateRwMatrix(rw);
     }
     e->UpdateRwFrame();
+}
+// d = target - pos; true while the target is further than the speed (the per-state distance test)
+static __forceinline bool SearchLightFar(const CVector* tgt, const CVector* pos, float speed, CVector& d) {
+    d.x = tgt->x - pos->x;
+    d.y = tgt->y - pos->y;
+    d.z = tgt->z - pos->z;
+    return speed < (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
 }
 // 8 search lights (0x7c): in use, state (0x80 flag | 1 to A, 2 to B, 3 to an entity, 4 to A
 // once), the target point moves along the path, then the bulb and the housing are turned to face it
@@ -133,10 +140,29 @@ void ProcessAllSearchLights() {
         CVector t;
         int st = E.m_nCurrentState & 0x7f;
         if (st >= 1 && st <= 4) {
-            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499(E.m_FollowingEntity)
-                                                 : A;
-            CVector d = {tgt->x - pos->x, tgt->y - pos->y, tgt->z - pos->z};
-            if (speed < (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z)) {
+            // the original repeats the distance test in each state's case (4 sqrt sites), then joins
+            CVector* tgt;
+            CVector d;
+            bool moving;
+            switch (st) {
+            case 1:
+                tgt = A;
+                moving = SearchLightFar(tgt, pos, speed, d);
+                break;
+            case 2:
+                tgt = B;
+                moving = SearchLightFar(tgt, pos, speed, d);
+                break;
+            case 3:
+                tgt = EntityPos_499(E.m_FollowingEntity);
+                moving = SearchLightFar(tgt, pos, speed, d);
+                break;
+            default:
+                tgt = A;
+                moving = SearchLightFar(tgt, pos, speed, d);
+                break;
+            }
+            if (moving) {
                 d.Normalise();
                 pos->x += speed * d.x;
                 pos->y += speed * d.y;

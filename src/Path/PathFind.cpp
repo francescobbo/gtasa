@@ -1929,7 +1929,10 @@ void CPathFind::UpdateStreaming(char force) {
                 if (NodesOf(x + y * 8))
                     RemoveModel_408cd0(id);
             } else if (!NodesOf(x + y * 8))
-                RequestModel_408b00(id, gPathAreaPriority_9e69e8[x][y] ? 4 : 8);
+                if (gPathAreaPriority_9e69e8[x][y]) // the original calls it from two branches (4 / 8)
+                    RequestModel_408b00(id, 4);
+                else
+                    RequestModel_408b00(id, 8);
         }
 }
 

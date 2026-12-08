@@ -485,13 +485,13 @@ static unsigned short VehicleHiDetailFlags_767(RpAtomic* atomic, float distance)
     return flags;
 }
 
-static float VehicleAtomicSortDepth_767(RpAtomic* atomic, RwFrame* clumpFrame, unsigned short flags) {
+static __forceinline float VehicleAtomicSortDepth_767(RpAtomic* atomic, RwFrame* clumpFrame, unsigned short flags) {
     const CMatrix* atomicMatrix = (const CMatrix*)RwFrameGetLTM(atomic->parent);
     const CMatrix* clumpMatrix = (const CMatrix*)RwFrameGetLTM(((void*)clumpFrame));
     return VehicleAtomicViewDepth_766db0(atomicMatrix, clumpMatrix, flags);
 }
 
-static RpAtomic* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic, float lodDistance) {
+static __forceinline RpAtomic* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic, float lodDistance) {
     float distance = gVehicleCameraDistanceSquared_d1402c;
     if (lodDistance <= distance)
         return atomic;
@@ -522,7 +522,7 @@ void RenderQueuedVehicleAtomic_767240(void* atomic, float) {
     AtomicDefaultRenderCallBack((RpAtomic*)atomic);
 }
 
-static RpAtomic* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDistance, double sortOffset) {
+static __forceinline RpAtomic* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDistance, double sortOffset) {
     if (!(gVehicleCameraDistanceSquared_d1402c < lodDistance))
         return atomic;
     unsigned short flags = VehicleHiDetailFlags_767(atomic, gVehicleCameraDistanceSquared_d1402c);

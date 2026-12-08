@@ -279,7 +279,7 @@ void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* pe
     }
     if (!GetPedAttractorManager()->HasSpace(fx, e))
         return;
-    CMatrix m;
+    CMatrix m; // declared after the last early exit: the original destroys it once, on the way out
     m.m_attached = 0;
     m.m_ownsAttached = 0;
     if (e)
@@ -291,7 +291,6 @@ void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* pe
         field_18[t] = e;
         field_40[t] = fx;
     }
-    m.~CMatrix();
 }
 
 // the scripted shelter (type 4) when one is held, else the nearest of all
