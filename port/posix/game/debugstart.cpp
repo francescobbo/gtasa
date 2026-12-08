@@ -26,10 +26,10 @@
 #include "RunningScript.h"
 #include "PedIntelligence.h"
 
-extern int gField_d19020;             // 0xd19020: WinMain state (7 front end, 9 game running)
+extern int gWinMainState;             // 0xd19020: WinMain state (7 front end, 9 game running)
 extern unsigned char g_bffbe0;        // 0xbffbe0: mission pack of the game the menu starts (0 = main game)
-bool Func_5ecdb0(int slot);           // 0x5ecdb0: checks a slot's save file and clears the RW objects for its load
-char __stdcall Func_636e50(char s);   // 0x636e50: saves into slot s (0-based); 2 = failed
+bool LoadSlot(int slot);           // 0x5ecdb0: checks a slot's save file and clears the RW objects for its load
+char __stdcall SaveSlot(char s);   // 0x636e50: saves into slot s (0-based); 2 = failed
 void DeleteRwObjectsNotInArea(int area);  // 0x409870
 extern void LoadScene_40fd60(float* pos); // 0x40fd60
 void StreamingDisableTimer();         // 0x57a8b0
@@ -97,13 +97,13 @@ unsigned gFreeSince;  // game time since the player is in control with no missio
 // The boot front end: WinMain state 7 runs the menu (0x637a10 with 0x1b) until it closes (field_5c clear) or a
 // load is asked (field_60); these do what the menu's pages do, once the menu is open.
 void StartFromFrontEnd() {
-    if (gStartDone || gField_d19020 != 7 || !gMenu.field_5c) return;
+    if (gStartDone || gWinMainState != 7 || !gMenu.field_5c) return;
     gStartDone = true;
     if (const char* s = getenv("GTA_LOAD_SLOT")) {
         int slot = atoi(s) - 1;
         if (slot < 0 || slot > 7) { fprintf(stderr, "[port] GTA_LOAD_SLOT=%s: slots are 1-8\n", s); return; }
         gMenu.m_SelectedSlot = (unsigned char)slot;
-        if (!Func_5ecdb0(slot)) { fprintf(stderr, "[port] GTA_LOAD_SLOT=%d: no valid save in that slot\n", slot + 1); return; }
+        if (!LoadSlot(slot)) { fprintf(stderr, "[port] GTA_LOAD_SLOT=%d: no valid save in that slot\n", slot + 1); return; }
         // the menu's load page (0x58c9c0, page 13); field_e5 is set at boot, so no 0x586f50 there
         if (!gMenu.field_e5) gMenu.Func_586f50();
         gMenu.m_bDontDrawFrontEnd = 1;
@@ -171,11 +171,11 @@ void Teleport() {
 void SaveNow() {
     if (!gSaveRequested) return;
     gSaveRequested = false;
-    if (gField_d19020 != 9 || !FindPlayerPed(-1)) return;
+    if (gWinMainState != 9 || !FindPlayerPed(-1)) return;
     const char* s = getenv("GTA_SAVE_SLOT");
     int slot = s ? atoi(s) - 1 : 7;
     if (slot < 0 || slot > 7) slot = 7;
-    char r = Func_636e50((char)slot);
+    char r = SaveSlot((char)slot);
     fprintf(stderr, "[port] F9: save into slot %d %s\n", slot + 1, r == 2 ? "FAILED" : "done");
 }
 
@@ -231,7 +231,7 @@ void PortDebugRequestTeleport(const char* to) {
 
 void PortDebugFrame() {
     StartFromFrontEnd();
-    if (gField_d19020 == 9) {
+    if (gWinMainState == 9) {
         Teleport();
         SaveNow();
         PassMission();
