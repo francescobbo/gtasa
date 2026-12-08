@@ -15,6 +15,8 @@
 #include <string>
 #include <vector>
 
+void PortDebugRequestSave();  // game/debugstart.cpp: F9 (port only), done between frames
+void PortDebugFrame();        // game/debugstart.cpp: GTA_NEWGAME / GTA_LOAD_SLOT / GTA_TELEPORT / the F9 save
 namespace {
 
 // ---- SDL scancode -> VK, extended-key bit (lParam bit 24) ----
@@ -141,6 +143,7 @@ struct AutoStep {
     bool ext, up;
     int mx;
 };
+const UINT kAutoSave = 0x10000;  // not a key: the F9 debug save
 std::vector<AutoStep> gAuto;
 size_t gAutoNext;
 Uint64 gAutoStart;
@@ -167,6 +170,10 @@ void ParseAutoKeys() {
         if (tok.empty()) continue;
         if (tok.compare(0, 5, "wait:") == 0) {
             t += (Uint64)atoi(tok.c_str() + 5);
+            continue;
+        }
+        if (tok == "save") {  // the F9 debug save (game/debugstart.cpp)
+            gAuto.push_back({t, kAutoSave, false, false, 0});
             continue;
         }
         if (tok.compare(0, 3, "mx:") == 0) {  // mx:N moves the mouse N pixels right (negative: left)
@@ -201,6 +208,11 @@ void RunAutoKeys() {
     if (!gAutoStart) gAutoStart = now;
     while (gAutoNext < gAuto.size() && now - gAutoStart >= gAuto[gAutoNext].at) {
         const AutoStep& a = gAuto[gAutoNext++];
+        if (a.vk == kAutoSave) {
+            fprintf(stderr, "[port] AUTOKEYS save\n");
+            PortDebugRequestSave();
+            continue;
+        }
         if (!a.vk) {
             fprintf(stderr, "[port] AUTOKEYS mouse %+d\n", a.mx);
             gMouseDx += (float)a.mx;
@@ -225,6 +237,11 @@ void Pump() {
             if ((e.key.scancode == SDL_SCANCODE_RETURN || e.key.scancode == SDL_SCANCODE_KP_ENTER) &&
                 (e.key.mod & (SDL_KMOD_GUI | SDL_KMOD_ALT))) {
                 if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) PortToggleFullscreen();
+                break;
+            }
+            // F9: the debug save into a slot, wherever the player is (port only; game/debugstart.cpp)
+            if (e.key.scancode == SDL_SCANCODE_F9) {
+                if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) PortDebugRequestSave();
                 break;
             }
             VkEntry k = VkFromScancode(e.key.scancode);
@@ -369,6 +386,7 @@ bool InputNextMessage(MSG* msg, bool remove) {
         // (0x7437b0) and the screen size globals follow the camera. Without it the old-size copy stays on screen.
         if (PortWindowResized()) Func_779cc0(RwEngineGetCurrentVideoMode());
     }
+    PortDebugFrame();
     if (gQueue.empty()) return false;
     *msg = gQueue.front();
     if (remove) gQueue.pop_front();

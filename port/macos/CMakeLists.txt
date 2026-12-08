@@ -21,7 +21,8 @@ set(GTA_DIALECT
     -fgnuc-version=4.2.1 -U_MSC_VER -U_MSC_FULL_VER -U_MSC_BUILD)
 
 # RenderWare on librw (rw/): compiled like the game, linked into it and into the port's tests
-file(GLOB GTA_PORT_RW_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/rw/*.cpp")
+file(GLOB GTA_PORT_RW_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/rw/*.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/game/*.cpp")  # game/: port-only code that uses the game's headers
 add_library(gta_rw OBJECT ${GTA_PORT_RW_SOURCES})
 # the game's hand-written static initializers, called from main before WinMain (initializers.py)
 set(GTA_INITIALIZERS_CPP "${CMAKE_CURRENT_BINARY_DIR}/game_initializers.cpp")
