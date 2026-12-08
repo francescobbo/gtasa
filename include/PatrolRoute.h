@@ -21,7 +21,7 @@ public:
         char name2[0x10];                    // +0x18
     };
     CPatrolRoute();                         // 0x697000
-    ~CPatrolRoute();                        // 0x6952f0 deleting dtor (pairs, then delete when flag bit 0)
+    ~CPatrolRoute() {} // inline: out-of-line copy 0x690e10, deleting dtor 0x6952f0 (pairs, then delete when flag bit 0)
     static void* operator new(size_t size); // 0x468130 the pool at 0xc018cc
     static void operator delete(void* p);   // 0x468140
     void Assign(const CPatrolRoute* o);     // 0x697070 count, then points and names up to it

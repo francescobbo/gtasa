@@ -83,8 +83,9 @@ public:
 class CEventAreaCodes : public CEvent { // vtable 0x8a52e4
 public:
     CEventAreaCodes(CPed* ped); // 0x4b9b80
-    ~CEventAreaCodes();         // 0x4b9c00
+    // declared before the dtor: the Itanium key function (unit_4b3370 redefines the dtor inline)
     CEvent* Clone();            // 0x4c0a90
+    ~CEventAreaCodes();         // 0x4b9c00
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -223,8 +224,9 @@ typedef char CEventDamage_size_check[sizeof(CEventDamage) == 0x44 || sizeof(void
 class CEventDanger : public CEventEditableResponse { // vtable 0x8a5374
 public:
     CEventDanger(CEntity* entity, float f); // 0x4ba010
-    ~CEventDanger();                        // 0x4ba0b0
+    // declared before the dtor: the Itanium key function (unit_4b3370 redefines the dtor inline)
     CEvent* CloneEditable();                    // 0x4c0b10
+    ~CEventDanger();                        // 0x4ba0b0
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -397,8 +399,9 @@ public:
 class CEventGunShotWhizzedBy : public CEventGunShot { // vtable 0x8a5254
 public:
     CEventGunShotWhizzedBy(CEntity* e, const CVector& a, const CVector& b, bool c); // 0x4b9910
-    ~CEventGunShotWhizzedBy();                                                          // 0x4b9a10
+    // declared before the dtor: the Itanium key function (unit_4b3370 redefines the dtor inline)
     CEvent* CloneEditable();                                                            // 0x4c0920
+    ~CEventGunShotWhizzedBy();                                                          // 0x4b9a10
     bool AffectsPed(void* ped);                                                         // 0x4bce00
     int GetEventType();
     int GetEventPriority();
@@ -915,8 +918,9 @@ public:
 class CEventSeenPanickedPed : public CEventEditableResponse { // vtable 0x8a529c
 public:
     CEventSeenPanickedPed(CEntity* ped); // 0x4b9a70
-    ~CEventSeenPanickedPed();                // 0x4b9b20
+    // declared before the dtor: the Itanium key function (unit_4b3370 redefines the dtor inline)
     CEvent* CloneEditable();                 // 0x4c0a00
+    ~CEventSeenPanickedPed();                // 0x4b9b20
     bool AffectsPed(void* ped);              // 0x4bd100
     int GetEventType();
     int GetEventPriority();

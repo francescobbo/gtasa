@@ -33,9 +33,6 @@ CPlaceName gPauseMapZone; // 0xc0fed8
 CCurrentVehicle g_c0fee0; // 0xc0fee0
 int gMaxChaos = 9200; // 0x940884
 char g_c0fee4; // 0xc0fee4
-// CDarkel's state (.bss) lives in Darkel.cpp's block; defined here because a definition in Darkel.cpp changes
-// Update's code there (see the note in Darkel.cpp)
-short CDarkel::Status; // 0x9e21f4
 
 
 

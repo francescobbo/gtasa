@@ -1,3 +1,4 @@
+#include "RGBAEmptyDtor.h"
 #include "Common.h"
 #include "unit_73eab0.h"
 #include "ColourSet_577.h"
@@ -888,7 +889,7 @@ void RenderBirds() {
 }
 
 float gWeatherA; // 0xd0d050
-unsigned char gFogCol[4]; // 0xc0f69c (r, g, b, a)
+extern CRGBAGlobal gFogCol; // 0xc0f69c (unit_568ca0.cpp)
 void Func_74e580();                      // 0x74e580 renders the buffered triangles
 static inline void SkyVert_72c(float* out, CVector* cam, float fx, float fy, float fz) {
     out[0] = fx * 30.0f + cam->x;
@@ -951,9 +952,9 @@ void RenderSkyBackdrop() {
     if (!(gWeatherA < t))
         t = gWeatherA;
     float s = 1.0f - t;
-    unsigned char mr = (unsigned char)(int)(gFogCol[0] * s + gCurColours_c0f6a0.m_nSkyBottomRed * t);
-    unsigned char mg = (unsigned char)(int)(gFogCol[1] * s + gCurColours_c0f6a0.m_nSkyBottomGreen * t);
-    unsigned char mb = (unsigned char)(int)(gFogCol[2] * s + gCurColours_c0f6a0.m_nSkyBottomBlue * t);
+    unsigned char mr = (unsigned char)(int)(gFogCol.r * s + gCurColours_c0f6a0.m_nSkyBottomRed * t);
+    unsigned char mg = (unsigned char)(int)(gFogCol.g * s + gCurColours_c0f6a0.m_nSkyBottomGreen * t);
+    unsigned char mb = (unsigned char)(int)(gFogCol.b * s + gCurColours_c0f6a0.m_nSkyBottomBlue * t);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);

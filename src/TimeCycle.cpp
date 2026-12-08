@@ -1,3 +1,4 @@
+#include "RGBAEmptyDtor.h"
 #include "Vector.h"
 #include <windows.h>
 #include "Placeable.h"
@@ -182,7 +183,7 @@ extern float g_c0d054; // 0xc0d054
 extern int g_c0d058; // 0xc0d058
 extern int g_c0d05c; // 0xc0d05c
 extern int g_c0f694; // 0xc0f694
-extern unsigned char gFogCol[4]; // 0xc0f69c (r, g, b, a; the R byte is written here, G and B below)
+extern CRGBAGlobal gFogCol; // 0xc0f69c (unit_568ca0.cpp)
 extern float gTimeStep;                                                                               // 0xc0fd50
 // unit_5d7270.cpp's TIMECYC.DAT fields, [hour][weather]; indexed flat here (hour * 23 + weather) as [0][i]
 extern unsigned char gTimeCyc[8][23]; // 0xc0f188
@@ -489,9 +490,9 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         unsigned char b = (unsigned char)(int)((float)(gTable_940860[cur] * ha) + (float)(gTable_940860[next] * hb));
         float inv = one - gUnderWaterness;
         float a = b * inv;
-        gFogCol[0] = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
-        gFogCol[1] = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomGreen * gUnderWaterness) + a);
-        gFogCol[2] = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
+        gFogCol.r = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
+        gFogCol.g = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomGreen * gUnderWaterness) + a);
+        gFogCol.b = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
     }
     out->field_18[0] = out->m_fAmbientRed;
     out->field_18[1] = out->m_fAmbientGreen;

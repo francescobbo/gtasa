@@ -162,6 +162,7 @@ CTaskComplexDestroyCar::~CTaskComplexDestroyCar() {
         return;
     }
 }
+// 0x6494a0 target: ??_GCTaskComplexDestroyCar@@UAEPAXI@Z
 
 // 0x641d50
 int CTaskComplexDestroyCarMelee::GetTaskType() { return 1004; }
@@ -173,6 +174,7 @@ CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee() {
         return;
     }
 }
+// 0x649740 target: ??_GCTaskComplexDestroyCarMelee@@UAEPAXI@Z
 
 // 0x641fd0
 int CTaskComplexDestroyCarArmed::GetTaskType() { return 1005; }
@@ -195,6 +197,7 @@ CTaskComplexRoadRage::~CTaskComplexRoadRage() {
         return;
     }
 }
+// 0x649f70 target: ??_GCTaskComplexRoadRage@@UAEPAXI@Z
 
 // 0x64a2f0 target: ??_GCTaskComplexKillAllThreats@@UAEPAXI@Z
 
@@ -238,6 +241,7 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
         return;
     }
 }
+// 0x64a790 target: ??_GCTaskSimpleStealthKill@@UAEPAXI@Z
 
 // the anim-finished callback of CTaskSimpleStealthKill (p0: the finished anim, p1: the task)
 // 0x642750
@@ -259,6 +263,7 @@ CTaskComplexKillPedFromBoat::~CTaskComplexKillPedFromBoat() {
         return;
     }
 }
+// 0x64aa20 target: ??_GCTaskComplexKillPedFromBoat@@UAEPAXI@Z
 
 // 0x642b50 target: ??0CTaskComplexSeekCoverUntilTargetDead@@QAE@H@Z
 CTaskComplexSeekCoverUntilTargetDead::CTaskComplexSeekCoverUntilTargetDead(int a0) {
@@ -279,6 +284,7 @@ CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
         m_coverPed->CleanUpOldReference((CEntity**)&m_coverPed);
     }
 }
+// 0x64aa90 target: ??_GCTaskComplexSeekCoverUntilTargetDead@@UAEPAXI@Z
 
 // 0x642c60
 CTask* CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(CPed* p0) {

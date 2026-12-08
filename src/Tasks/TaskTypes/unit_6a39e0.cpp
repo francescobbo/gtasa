@@ -15,12 +15,8 @@ CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int id); // 0x4e09a0 an a
 // 0x6a3a20
 int CTaskSimpleFall::GetTaskType() { return 207; }
 
-// 0x6a3a30
-CTaskSimpleFall::~CTaskSimpleFall() {
-    if (m_pAnim) {
-        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-    }
-}
+// 0x6a3a30 target: ??1CTaskSimpleFall@@UAE@XZ
+// (inline in the header; this is this object's out-of-line copy)
 
 // 0x6a3a90
 bool CTaskSimpleFall::MakeAbortable(CPed* a, int b, CEvent* c) {

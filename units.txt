@@ -163,7 +163,7 @@
 005b0b80 005b3160     54  wip   Core/unit_5b0b80.cpp  CMatrix math; start: medium objmap boundary; axis rotations and RW matrix attachment helpers match
 005b3160 005b3470      8  done  Core/unit_5b3160.cpp  CVector helpers (matrix x vector, CrossProduct, Normalise, NormaliseAndMag), all 8 MATCH; start: CCompressedMatrix::Decompress 0x5b1c60 calls CrossProduct 0x5b3220 where one unit inlines it, nothing before calls into the range otherwise
 005b3470 005b3620      3  wip   Core/unit_5b0b80.cpp  the animation callback table 0x943410 (by index) and its empty callback 0x5b3470 match; may be its own object (.data 0x943410 follows unit_5b0b80's header float 0x943408; the static init 0x89b530 / .bss 0xc412f0 annotated in unit_5b0b80.cpp is probably the next object's: 0x5b3676 uses 0xc412f8)
-005b3620 005b3642      1  class CBugstarNetwork  CBugstarNetwork
+005b3620 005b3642      1  class CBugstarNetwork  CBugstarNetwork (??_G annotated in unit_5b3730.cpp: that object emits the base's vtable through CNetworkPC's ctor; probably one object with 0x5b3730)
 005b3642 005b3730      2  ?     unit_5b3642
 005b3730 005b3832      5  class CNetworkPC  CNetworkPC
 005b3832 005b58f0     21  wip   unit_5b3832 [src/unit_5b3832.cpp]  (9 annotated); slice3 bring-up (mostly behavioural)

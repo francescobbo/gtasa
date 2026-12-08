@@ -1289,22 +1289,9 @@ CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
     return this->Func_649510(next, ped);
 }
 
-
-// 0x649740 target: ??_GCTaskComplexDestroyCarMelee@@UAEPAXI@Z
-CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee() {
-    if (m_VehToDestroy) {
-        m_VehToDestroy->CleanUpOldReference((CEntity**)&m_VehToDestroy);
-        return;
-    }
-}
-
-// 0x6494a0 target: ??_GCTaskComplexDestroyCar@@UAEPAXI@Z
-CTaskComplexDestroyCar::~CTaskComplexDestroyCar() {
-    if (m_VehicleToDestroy) {
-        m_VehicleToDestroy->CleanUpOldReference((CEntity**)&m_VehicleToDestroy);
-        return;
-    }
-}
+// The deleting dtors 0x6494a0, 0x649740, 0x649f70, 0x64a790, 0x64aa20 and 0x64aa90 (each with its ~ inlined) are
+// annotated in src/Tasks/TaskTypes/unit_640540.cpp, which defines those dtors: one definition per dtor (the 64-bit
+// link sees both files), and the ??_G sits with the dtor's body (probably one original object with this range).
 
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
 
@@ -1461,14 +1448,6 @@ CTask* CTaskComplexKillAllThreats::CreateFirstSubTask(CPed* p) {
     return new CTaskComplexKillPedOnFoot(p, -1, field_c, field_10, field_14, 1);
 }
 
-// 0x649f70 target: ??_GCTaskComplexRoadRage@@UAEPAXI@Z
-CTaskComplexRoadRage::~CTaskComplexRoadRage() {
-    if (m_rageWith) {
-        m_rageWith->CleanUpOldReference((CEntity**)&m_rageWith);
-        return;
-    }
-}
-
 // 0x649fe0
 // Owner not known: +0xc holds a reference (the slot CTaskComplexRoadRage::m_rageWith uses). The event-type
 // factory that follows that class's dtor. Draft: the original's EH frame and alloc-failure paths are not reproduced.
@@ -1545,14 +1524,6 @@ CTask* CTaskComplexKillPedGroupOnFoot::CreateFirstSubTask(CPed* p) {
     return new CTaskSimpleNone();
 }
 
-// 0x64a790 target: ??_GCTaskSimpleStealthKill@@UAEPAXI@Z
-CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
-    if (m_target)
-        m_target->CleanUpOldReference((CEntity**)&m_target);
-    if (m_anim)
-        m_anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-}
-
 // 0x64a810
 // The stealth kill's per-frame step: plays the kill anim (0x15c/0x15d/0x15e by state) and, on the 0x15e one, applies
 // the damage (a CDamageCalc and a CEventDamage on the victim's event group). The +0x8 flag, +0xc ped, +0x10 group
@@ -1593,20 +1564,6 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
     this->field_1c = this->field_1c + step;
     if (10000 < this->field_1c)
         this->field_14 = 1;
-}
-
-// 0x64aa20 target: ??_GCTaskComplexKillPedFromBoat@@UAEPAXI@Z
-CTaskComplexKillPedFromBoat::~CTaskComplexKillPedFromBoat() {
-    if (m_TargetPed)
-        m_TargetPed->CleanUpOldReference((CEntity**)&m_TargetPed);
-}
-
-// 0x64aa90 target: ??_GCTaskComplexSeekCoverUntilTargetDead@@UAEPAXI@Z
-CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
-    if (m_targetPed)
-        m_targetPed->CleanUpOldReference((CEntity**)&m_targetPed);
-    if (m_coverPed)
-        m_coverPed->CleanUpOldReference((CEntity**)&m_coverPed);
 }
 
 // ??_G copies of dtors whose class lives in src/Tasks/TaskTypes/unit_640540.cpp: ctor and dtor are redefined `inline`

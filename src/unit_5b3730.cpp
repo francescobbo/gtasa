@@ -49,6 +49,10 @@ int CNetworkPC::Receive(int s, void* data, int n) {
     return r;
 }
 
+// 0x5b3620 target: ??_GCBugstarNetwork@@UAEPAXI@Z
+// (the base's scalar deleting dtor, from its inline dtor in BugstarInterface.h: this object emits CBugstarNetwork's
+// vtable because the ctor below inlines the base ctor; the original has it just before that ctor)
+
 // the ctor lies in the row 0x5b3642 of units.txt; it is here because it emits the class's vtable
 // 0x5b3650
 CNetworkPC::CNetworkPC() {}

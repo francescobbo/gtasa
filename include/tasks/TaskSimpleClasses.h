@@ -1106,7 +1106,11 @@ public:
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a3a90
     bool ProcessPed(CPed*);                // 0x6abaa0
-    ~CTaskSimpleFall();                    // deleting dtor is 0x6a8620 (target: ??_GCTaskSimpleFall@@UAEPAXI@Z)
+    ~CTaskSimpleFall() {                   // inline: out-of-line copy 0x6a3a30, inlined into the deleting dtor 0x6a8620
+        if (m_pAnim) {
+            m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        }
+    }
     void Func_6a8690(CPed* ped);           // 0x6a8690
     void ProcessFall(CPed* ped);           // 0x6a3c00 (gta-reversed, by behaviour)
     char m_bIsFinished;                          // +0x8 (gta-reversed, by use)
@@ -1277,7 +1281,7 @@ public:
     CTaskSimpleGoTo(int moveState, CVector* target, float radius) : field_8(moveState), m_vecTargetPoint(*target), field_18(radius) {
         m_GoToFlags &= 0xc0;
     } // inline (out-of-line copy 0x691060)
-    ~CTaskSimpleGoTo();
+    ~CTaskSimpleGoTo(); // 0x6910a0 (unit_691060.cpp; TaskComplexWander.cpp has an inline copy: 0x697260 inlines it, 0x68c010 calls it)
     void Func_66a600(CVector* p, float r, bool force); // 0x66a600 sets the target and radius when forced or changed
     bool HasCircledTarget(class CPed* ped);            // 0x6910b0 flags 1|2|4|8 once on both sides in x and y
     void Func_691170(class CPed* ped);                 // 0x691170 the ped looks at a point beyond the target

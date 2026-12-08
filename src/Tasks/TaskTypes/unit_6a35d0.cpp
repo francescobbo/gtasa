@@ -206,12 +206,6 @@ CTask* CTaskComplexJump::Clone() {
     return p;
 }
 
-// 0x6a8620 target: ??_GCTaskSimpleFall@@UAEPAXI@Z
-// (body of the deleting dtor; the ~ body is the one below)
-CTaskSimpleFall::~CTaskSimpleFall() {
-    if (m_pAnim) m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-}
-
 // 0x6a9260 target: ??_GCTaskSimpleJump@@UAEPAXI@Z
 // (deleting dtor: compiler-generated from ~CTaskSimpleJump; no body here)
 

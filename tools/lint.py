@@ -582,7 +582,15 @@ def _global_decls(files):
     inc = [os.path.relpath(x, ROOT) for x in _glob.glob(os.path.join(ROOT, "src/**/*.inc"), recursive=True)]  # data tables
     for f in list(files) + sorted(inc):
         for i, l in enumerate(open(os.path.join(ROOT, f), errors="replace").read().split("\n")):
-            if "0x" not in l or "(" in l.split("//")[0].split("=")[0]:
+            if "0x" not in l:
+                continue
+            # `T name(70, 70, 70, 255); // 0x...` at file scope: an object defined by its constructor (literal
+            # arguments; a function declaration names its parameter types)
+            cm = re.match(r"^([A-Za-z_][\w:<>]*)\s+(\w+)\(\s*[-+0-9][-+0-9.xXa-fA-Ff, ]*\);\s*//\s*0x([0-9a-fA-F]+)", l)
+            if cm and not re.match(r"\s*extern\b", l):
+                by_addr.setdefault(cm.group(3).lower().lstrip("0"), []).append((f, i + 1, cm.group(2), False))
+                continue
+            if "(" in l.split("//")[0].split("=")[0]:
                 continue
             m = GLOBAL_DECL.match(l) or GLOBAL_DEF_OPEN.match(l)
             if not m or not m.group(1).strip() or m.group(1).split()[0] in ("return", "typedef", "goto", "case", "using", "delete"):

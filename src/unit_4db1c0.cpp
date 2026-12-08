@@ -50,7 +50,6 @@
 #include "Weapon.h"
 #include "rw_api.h"
 #include "StreamingInfo_407.h"
-#include "AnimManagerData.inc" // gAnimAssocDefinitions (0x91a640) and its tables (0x917830-0x91a640)
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 void* RwMemoryMove(void* a0);                   // 0x778760
 

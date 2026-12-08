@@ -958,6 +958,9 @@ getup:
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 
+// 0x6a8620 target: ??_GCTaskSimpleFall@@UAEPAXI@Z
+// (deleting dtor: the header's inline ~CTaskSimpleFall inlined; this object has the vtable through Clone's `new`)
+
 // sic: the original returns bool in al; the header says void and the caller ignores it
 // 0x6a8690
 void CTaskSimpleFall::Func_6a8690(CPed* ped) {

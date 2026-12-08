@@ -125,9 +125,12 @@ void CPointRoute::Reverse_690db0() {
     }
 }
 
-// the implicit dtor: the pairs' eh vector dtor (the non-deleting copy; ??_G in unit_6939c0 has it inlined)
+// The dtor is inline in the class (PatrolRoute.h; the pairs' eh vector dtor). The original has an out-of-line copy
+// here (??_G in TaskComplexWander.cpp has it inlined), which this emits (inline_depth(0): no inlining into it).
+#pragma inline_depth(0)
 // 0x690e10 target: ??1CPatrolRoute@@QAE@XZ
-CPatrolRoute::~CPatrolRoute() {}
+void gta_emit_CPatrolRoute_dtor(CPatrolRoute* r) { r->~CPatrolRoute(); }
+#pragma inline_depth()
 
 // 0x690e30
 bool CPatrolRoute::Equals(CPatrolRoute* o) {

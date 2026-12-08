@@ -3343,7 +3343,9 @@ void CTaskComplexAvoidEntity::Func_699cb0(CPed* ped, CColSphere* sphere) {
 }
 
 // 0x697260 target: ??_GCTaskSimpleGoTo@@UAEPAXI@Z
-CTaskSimpleGoTo::~CTaskSimpleGoTo() {}
+// inline here: this object's deleting dtor has the body inlined, while 0x68c010 (unit_688710) calls
+// the out-of-line one (unit_691060.cpp)
+inline CTaskSimpleGoTo::~CTaskSimpleGoTo() {}
 // 0x69b670 target: ??_GCTaskSimpleSlideToCoord@@UAEPAXI@Z
 CTaskSimpleSlideToCoord::~CTaskSimpleSlideToCoord() {}
 
@@ -3917,7 +3919,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ControlSubTask(
 }
 
 // 0x6952f0 target: ??_GCPatrolRoute@@QAEPAXI@Z
-CPatrolRoute::~CPatrolRoute() {}
+// (the implicit inline ~CPatrolRoute inlined; no body here)
 
 // 0x6967b0
 CTask* CTaskSimpleAchieveHeading::Clone() { return new CTaskSimpleAchieveHeading(m_DesiredHeadingRad, m_HeadingChangeRate, m_HeadingToleranceRad); }
