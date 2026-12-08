@@ -1,4 +1,4 @@
-// macOS port: the RenderWare 3.6 C API the game calls (include/rw_api.h), on librw (port/macos/README.md, phase 4 step 3).
+// macOS port: the RenderWare 3.6 C API the game calls (include/rw_api.h), on librw (port/posix/README.md, phase 4 step 3).
 //
 // The game's RW object types are librw objects (rw/port_*.h), so most functions are one call to the librw method.
 // What librw does not have is written here: RW 3.6 streams over librw streams, the engine instance (RwGlobals with the
@@ -42,7 +42,7 @@
 #ifdef RW_GL3
 #include "../d3d/d3d_device.h"
 #endif
-#include "../port/macos/platform/platform.h"
+#include "../port/posix/platform/platform.h"
 #ifdef RW_GL3
 #include "src/gl/rwgl3.h"  // EngineOpenParams (SDL3)
 #endif

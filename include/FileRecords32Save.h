@@ -1,7 +1,7 @@
 #pragma once
 // macOS port (GTA_PORT builds only): the save game records with pointer slots in their 32-bit layout
 // (FileRecords32.h). The save code calls these in place of writing or reading the native struct; the 32-bit build
-// writes and reads the native structs as they are. Definitions: port/macos/game/save32.cpp.
+// writes and reads the native structs as they are. Definitions: port/posix/game/save32.cpp.
 #ifdef GTA_PORT
 class CVehicleSaveStructure;
 class CPedSaveStructure;

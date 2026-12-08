@@ -1,6 +1,6 @@
 // macOS port: windows and the message loop, the part the renderer needs (phase 4 step 4; the rest is phase 5).
 // A window is a port::Window; its SDL window is made by librw's GL3 backend when the game starts RenderWare
-// on it (RwEngineOpen/RwEngineStart in port/macos/rw/rwapi.cpp). Messages: SDL's quit becomes WM_QUIT.
+// on it (RwEngineOpen/RwEngineStart in port/posix/rw/rwapi.cpp). Messages: SDL's quit becomes WM_QUIT.
 #include "platform.h"
 
 #include <SDL3/SDL.h>

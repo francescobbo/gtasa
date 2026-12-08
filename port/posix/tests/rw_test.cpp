@@ -1,4 +1,4 @@
-// Test of the port's RenderWare (port/macos/rw/) through the game's own declarations (include/rw_api.h, the RW
+// Test of the port's RenderWare (port/posix/rw/) through the game's own declarations (include/rw_api.h, the RW
 // types, the window calls), as the game will drive it. Run from the game folder:
 //   ninja -C build/macos/cmake gta_rw_test && (cd ~/Projects/gta-sa && <build>/gta_rw_test)
 // NULL backend: API checks. GL3 backend (-DGTA_LIBRW_GL3=ON): also opens the window, draws wheels.DFF with
@@ -32,7 +32,7 @@ CRGBA::CRGBA(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char
     a = a_;
 }
 
-// the start-up the game's RsRwInitialize does (port/macos/rw/rwapi.cpp)
+// the start-up the game's RsRwInitialize does (port/posix/rw/rwapi.cpp)
 RwBool RwEngineInit(const RwMemoryFunctions*, RwUInt32, RwUInt32);
 RwBool RwEngineOpen(RwEngineOpenParams*);
 RwBool RwEngineStart();
