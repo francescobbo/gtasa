@@ -9,7 +9,7 @@ int FileRead(FILE* f, void* buf, int size); // 0x5488f0
 // 0x6cce50
 bool CKeyArray::Load(unsigned size, FILE* f, int* offset, int skipRead) {
     m_size = size / 8;
-    unsigned char* bytes = new unsigned char[(size / 8) * 8];
+    unsigned char* bytes = new unsigned char[(size / 8) * PORT_KEY_BYTES];
     m_data = (Key*)bytes;
     for (unsigned i = 0; i < size; i++) {
         unsigned char b;
@@ -21,6 +21,9 @@ bool CKeyArray::Load(unsigned size, FILE* f, int* offset, int skipRead) {
         bytes[i] = b;
         (*offset)++;
     }
+#ifdef GTA_PORT
+    PortWidenKeys(m_data, m_size);
+#endif
     return true;
 }
 

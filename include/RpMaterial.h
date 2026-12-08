@@ -11,6 +11,9 @@ struct RwSurfaceProperties { // RW SDK (rwplcore.h)
     float specular; // +0x4
     float diffuse;  // +0x8
 };
+#ifdef GTA_PORT
+#include "../port/posix/rw/port_RpMaterial.h" // the librw-backed version (port/posix/rw/rwport_base.h)
+#else
 struct RpMaterial {
     RwTexture* texture;    // +0x0
     RwRGBA color;          // +0x4
@@ -19,4 +22,5 @@ struct RpMaterial {
     short refCount;        // +0x18
     short pad;             // +0x1a
 };
+#endif
 typedef char RpMaterial_size_check[sizeof(RpMaterial) == 0x1c || sizeof(void*) != 4 ? 1 : -1];

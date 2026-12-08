@@ -5,6 +5,9 @@
 #include "RwLinkList.h"
 struct RwRaster;
 struct RwTexDictionary;
+#ifdef GTA_PORT
+#include "../port/posix/rw/port_RwTexture.h" // the librw-backed version (port/posix/rw/rwport_base.h)
+#else
 struct RwTexture {
     RwRaster* raster;           // +0x0 (RW SDK: the texture's raster; Func_743490 reads it)
     RwTexDictionary* dict;      // +0x4 the dictionary that holds it (RW SDK)
@@ -20,4 +23,5 @@ struct RwTexture {
     };
     int refCount;               // +0x54 (0x70b0a0 takes a reference to the plate texture)
 };
+#endif
 typedef char RwTexture_size_check[sizeof(RwTexture) == 0x58 || sizeof(void*) != 4 ? 1 : -1];

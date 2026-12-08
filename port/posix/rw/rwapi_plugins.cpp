@@ -59,7 +59,7 @@ int PortTextureMaxAnisotropy(RwTexture* t) { return gAnisotOffset > 0 ? (unsigne
 // `[1]` after RpMatFXMaterialGetEffects == rpMATFXEFFECTENVMAP). librw's MatFX has another layout, so the offset
 // the game gets is a port plugin's: a pointer to its own next two fields, RW's order (frame, texture), copied from
 // librw's MatFX after a stream read and by the setters below.
-extern int gPluginMatFx_d266ac;  // 0xd266ac: RW's MatFX material plugin offset (src/render/unit_5f1820.cpp)
+extern int gPluginMatFx_d266ac;  // 0xd266ac: RW's MatFX material plugin offset (src/render/CustomPipelines.cpp)
 namespace {
 struct PortMatFXView {
     void* self;  // -> frame

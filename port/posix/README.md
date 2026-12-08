@@ -134,9 +134,9 @@ changed the struct, and the port header needs the same field.
 
 ### Rendering (phase 4 step 4): D3D9 on GL
 
-The game's own render pipelines (`src/render/unit_5f1820.cpp`: buildings, vehicles, env maps, vertex colours)
+The game's own render pipelines (`src/render/CustomPipelines.cpp`: buildings, vehicles, env maps, vertex colours)
 instance geometry into RW's D3D9 layout (`RxD3D9ResEntryHeader`) and draw with D3D9 calls; the raster code
-(`Models/unit_4d3c7e.cpp`) and `D3DResourceSystem` use D3D9 textures, surfaces and buffers. librw's GL3 backend
+(`render/RasterTracking.cpp`) and `D3DResourceSystem` use D3D9 textures, surfaces and buffers. librw's GL3 backend
 cannot serve them, so the port runs them as written on three layers, `src/` unchanged:
 
 1. `d3d/`: an `IDirect3DDevice9` (and textures, surfaces, buffers, vertex declarations) on OpenGL 3, in librw's
@@ -213,8 +213,8 @@ Status of layer 3 (`rw/rw_pipeline.cpp`, both builds; step 4.3):
   `vcol` (the same model through `SetupBuildingAtomic`: its night colours pick the vertex colour pipeline,
   `0x5f2dc0` blends night and day into the prelit colours) or `librw`. The building's textures are not loaded. The test must run with the display on (`caffeinate -u`): with the
   display asleep the vsync present blocks.
-- The test links the game units it runs (`src/render/unit_5f1820.cpp`, `RenderWare/D3DResourceSystem.cpp`,
-  `Core/unit_5b0b80.cpp`, `VisibilityPlugins.cpp`); every other game symbol they reference is a stand-in
+- The test links the game units it runs (`src/render/CustomPipelines.cpp`, `RenderWare/D3DResourceSystem.cpp`,
+  `Core/Matrix.cpp`, `render/VisibilityPlugins.cpp`); every other game symbol they reference is a stand-in
   (`tests/game_standins.cpp`, regenerate with `python3 -I port/posix/tests/standins.py <build> gta_rw_test`):
   a function aborts with its name, a variable is zero bytes. `rw_test.cpp` defines the few the path needs
   (`CRGBA::CRGBA`, `CFx::GetFxQuality`: one-liners of units too large to link).

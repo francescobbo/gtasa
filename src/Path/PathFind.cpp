@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap low confidence; split by CPathFind functions by address (0x4507d0-0x458120), including the grid path search fragment from PathGridSearch.cpp. gta-reversed addresses and names were not used as proof.
+#include "FileRecords32.h"
 #include "Common.h"
 #include "Maths.h"
 #include "Pad.h"
@@ -2734,7 +2735,20 @@ void CPathFind::LoadNodes(void* stream, int area) {
     if (m_anNumNodes[area]) {
         *nodes = (CPathNode*)RwMalloc(m_anNumNodes[area] * sizeof(CPathNode), 0);
         // file32: CPathNode_File32
+#ifdef GTA_PORT
+        // the file's 0x1c-byte records, converted: the two list pointers (+0x0, +0x4) are never read before the
+        // path search sets them; the rest is the same bytes from +0x8
+        CPathNode_File32 rec;
+        for (int k = 0; k < m_anNumNodes[area]; k++) {
+            RwStreamRead((RwStream*)stream, &rec, 0x1c);
+            CPathNode* n = &(*nodes)[k];
+            n->m_pNext = 0;
+            n->m_ppPrevNext = 0;
+            memcpy(&n->field_8, (char*)&rec + 8, 0x1c - 8);
+        }
+#else
         RwStreamRead((RwStream*)stream, *nodes, m_anNumNodes[area] * 0x1c); // the file's 0x1c-byte (32-bit) node records
+#endif
     } else
         *nodes = (CPathNode*)RwMalloc(sizeof(CPathNode), 0);
     void** navi = (void**)&m_pNaviNodes[area];

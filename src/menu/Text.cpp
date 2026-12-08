@@ -786,7 +786,7 @@ void CText::LoadMissionText(const char* name) {
             continue;
         if (!strncmp(chunk.tag, "TKEY", 4)) {
             m_MissionKeyArray.m_size = size >> 3;
-            char* p = new char[(size >> 3) * 8];
+            char* p = new char[(size >> 3) * PORT_KEY_BYTES];
             m_MissionKeyArray.m_data = (CKeyArray::Key*)p;
             for (unsigned j = 0; j < size; j++) {
                 char b;
@@ -794,6 +794,9 @@ void CText::LoadMissionText(const char* name) {
                     break;
                 p[j] = b;
             }
+#ifdef GTA_PORT
+            PortWidenKeys(m_MissionKeyArray.m_data, m_MissionKeyArray.m_size);
+#endif
             gotKeys = true;
         } else if (!strncmp(chunk.tag, "TDAT", 4)) {
             m_MissionText.m_size = size;

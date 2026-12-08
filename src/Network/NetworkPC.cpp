@@ -9,6 +9,9 @@ char g_c412f8; // 0xc412f8
 
 extern "C" int __stdcall WSAStartup(int version, void* data); // 0x84c86c (ws2_32 ordinal 115)
 extern "C" int __stdcall WSACleanup();                        // 0x84c866 (ws2_32 ordinal 116)
+#ifdef GTA_PORT
+#undef htons // a macro in the macOS <stdlib.h> (sys/_endian.h)
+#endif
 extern "C" {
 int __stdcall socket(int af, int type, int protocol);
 unsigned short __stdcall htons(int hostshort);

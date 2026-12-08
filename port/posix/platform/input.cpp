@@ -396,7 +396,7 @@ struct DirectInput final : IDirectInput8A {
 
 extern "C" int PortWindowResized();  // rw/rwapi.cpp: device back buffer, then WM_SIZE; 1 if the size changed
 int RwEngineGetCurrentVideoMode();  // rw/rwapi.cpp
-void Func_779cc0(int mode);  // 0x779cc0 (src/platform/unit_778f60.cpp): the game's video mode change
+void Func_779cc0(int mode);  // 0x779cc0 (src/platform/Win32Platform.cpp): the game's video mode change
 namespace port {
 void InputSetMainWindow(HWND h) {
     if (!gMainWindow) gMainWindow = h;

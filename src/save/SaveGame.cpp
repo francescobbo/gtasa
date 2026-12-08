@@ -27,6 +27,8 @@
 #include "ObjectSaveStructure.h"
 #include "PlayerPedDataSaveStructure.h"
 #include "SaveGarage.h"
+#include "FileRecords32.h"
+#include "FileRecords32Save.h" // GTA_PORT: the file32 records (port/posix/game/save32.cpp)
 #include "Object.h"
 #include "Automobile.h"
 #include "PlayerPed.h"
@@ -1131,7 +1133,11 @@ bool CVehicle::Load() {
     CVehicleSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
+#ifdef GTA_PORT
+    Save32Read(s); // file32: CVehicleSaveStructure_File32
+#else
+    Func_5ecd30(&s, sizeof(s));
+#endif
     s.Extract(this);
     return true;
 }
@@ -1473,7 +1479,11 @@ extern int ms_PickUpsCollected[20];                  // 0x9f0040
 // 0x5ef1a0
 bool Func_5ef1a0() {
     for (int i = 0; i < 620; i++)
+#ifdef GTA_PORT
+        Save32Write(gPickups[i]); // file32: CPickup_File32
+#else
         Func_5eccb0(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
+#endif
     Func_5eccb0(&ms_CollectedPickUpIndex, 2);
     Func_5eccb0(&g_914870_458, 1);
     int* q = ms_PickUpsCollected;
@@ -1487,7 +1497,11 @@ bool Func_5ef1a0() {
 // 0x5ef200
 bool Func_5ef200() {
     for (int i = 0; i < 620; i++) {
+#ifdef GTA_PORT
+        Save32Read(gPickups[i]); // file32: CPickup_File32
+#else
         Func_5ecd30(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
+#endif
         if (gPickups[i].m_nPickupType && gPickups[i].m_pObject) {
             gPickups[i].m_pObject = 0;
             gPickups[i].m_nFlags &= ~8;
@@ -1978,7 +1992,11 @@ bool CPed::Vfunc25() {
     CPedSaveStructure s;
     int size;
     Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s)); // file32: CPedSaveStructure_File32
+#ifdef GTA_PORT
+    Save32Read(s); // file32: CPedSaveStructure_File32
+#else
+    Func_5ecd30(&s, sizeof(s));
+#endif
     s.Extract(this);
     return true;
 }
@@ -1996,11 +2014,19 @@ bool CPlayerPed::Vfunc25() {
 
 // 0x5f0470
 bool CVehicle::Save() {
-    int size = sizeof(CVehicleSaveStructure);
     CVehicleSaveStructure s;
+#ifdef GTA_PORT
+    int size = sizeof(CVehicleSaveStructure_File32); // file32: the record's size in the file
+#else
+    int size = sizeof(s);
+#endif
     s.Construct(this);
     Func_5eccb0(&size, 4);
-    Func_5eccb0(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
+#ifdef GTA_PORT
+    Save32Write(s); // file32: CVehicleSaveStructure_File32
+#else
+    Func_5eccb0(&s, sizeof(s));
+#endif
     return true;
 }
 
@@ -2232,7 +2258,11 @@ void Func_5f0980() {
         if (!s->external && s->brainType == 0xff) {
             int index = (unsigned short)GetRunningScriptIndex(s);
             Func_5eccb0(&index, 2);
-            Func_5eccb0(s, 0xe0); // file32: CRunningScript_File32
+#ifdef GTA_PORT
+            Save32Write(*s); // file32: CRunningScript_File32
+#else
+            Func_5eccb0(s, 0xe0);
+#endif
             int ip = s->ip - gScriptSpace;
             Func_5eccb0(&ip, 4);
             for (int i = 0; i < 8; i++) {
@@ -2344,7 +2374,11 @@ void Func_5f0d00() {
         CRunningScript* s = StartNewScriptAtIndex_469d10(0, index);
         CRunningScript* next = s->next;
         CRunningScript* prev = s->prev;
-        Func_5ecd30(s, 0xe0); // file32: CRunningScript_File32
+#ifdef GTA_PORT
+        Save32Read(*s); // file32: CRunningScript_File32
+#else
+        Func_5ecd30(s, 0xe0);
+#endif
         s->next = next;
         s->prev = prev;
         int off2;
@@ -2362,6 +2396,16 @@ void InitRadar();                      // 0x5a5800
 // 0x5f10f0
 bool Func_5f10f0() {
     InitRadar();
+#ifdef GTA_PORT
+    for (int i = 0; i < 175; i++) {
+        tRadarTrace* blip = &gBlips_c36858[i];
+        Save32Read(*blip); // file32: tRadarTrace_File32
+        if (blip->m_entryExit) {
+            intptr_t index = (intptr_t)blip->m_entryExit - 1;
+            blip->m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
+        }
+    }
+#else
     CEntryExit** p = &gBlips_c36858[0].m_entryExit;
     int n = 175;
     do {
@@ -2372,6 +2416,7 @@ bool Func_5f10f0() {
         }
         p = (CEntryExit**)((char*)p + sizeof(tRadarTrace));
     } while (--n);
+#endif
     return true;
 }
 
@@ -2465,11 +2510,19 @@ template bool ObjectPool<CEntryExit>::IsValidPtr(CEntryExit* p);
 
 // 0x5f1450
 bool CPed::Vfunc24() {
-    int size = sizeof(CPedSaveStructure);
     CPedSaveStructure s;
+#ifdef GTA_PORT
+    int size = sizeof(CPedSaveStructure_File32); // file32: the record's size in the file
+#else
+    int size = sizeof(s);
+#endif
     s.Construct(this);
     Func_5eccb0(&size, 4);
-    Func_5eccb0(&s, sizeof(s)); // file32: CPedSaveStructure_File32
+#ifdef GTA_PORT
+    Save32Write(s); // file32: CPedSaveStructure_File32
+#else
+    Func_5eccb0(&s, sizeof(s));
+#endif
     return true;
 }
 
@@ -2503,7 +2556,11 @@ bool Func_5f1580() {
             b->m_flags &= ~2;
             cleared = true;
         }
-        Func_5eccb0(b, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
+#ifdef GTA_PORT
+        Save32Write(*b); // file32: tRadarTrace_File32
+#else
+        Func_5eccb0(b, sizeof(tRadarTrace));
+#endif
         if (saved)
             b->m_entryExit = saved;
         if (cleared)

@@ -26,6 +26,9 @@ struct RpMorphTarget {
     RwV3d* verts;            // +0x14
     RwV3d* normals;          // +0x18
 };
+#ifdef GTA_PORT
+#include "../port/posix/rw/port_RpGeometry.h" // the librw-backed version (port/posix/rw/rwport_base.h)
+#else
 struct RpGeometry {
     char object[8];            // +0x0 RwObject
     unsigned flags;            // +0x8 rpGEOMETRY* bits
@@ -43,4 +46,5 @@ struct RpGeometry {
     struct RwResEntry* repEntry; // +0x58 RwResEntry (RwResEntry.h)
     RpMorphTarget* morphTarget; // +0x5c
 };
+#endif
 typedef char RpGeometry_size_check[sizeof(RpGeometry) == 0x60 || sizeof(void*) != 4 ? 1 : -1];

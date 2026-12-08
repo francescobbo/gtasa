@@ -2,6 +2,9 @@
 // RwRaster (RenderWare 3.6 SDK, rwplcore.h; the forward declaration is in RwCamera.h). The layout is the one the
 // D3D9 raster driver code reads (render/RasterTracking.cpp, matched; it had its own copy CRaster before), and the
 // JPEG front end (Plugins/JPegCompressPlugin/JPegFrontEnd.cpp: raster->format << 8 selects the pixel reader).
+#ifdef GTA_PORT
+#include "../port/posix/rw/port_RwRaster.h" // the librw-backed version (port/posix/rw/rwport_base.h)
+#else
 struct RwRaster {
     RwRaster* parent;        // +0x0 (RW SDK name)
     void* pixels;            // +0x4
@@ -18,3 +21,4 @@ struct RwRaster {
     int origWidth;           // +0x28
     int origHeight;          // +0x2c
 };
+#endif

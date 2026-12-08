@@ -506,7 +506,12 @@ bool Func_4a0f90(int model, CVehicle* e) {
 // 0x4a1060
 void Func_4a1060() {
     int model;
+#ifdef GTA_PORT
+    model = -1;
+    GTA_PORT_TODO("model index arrives in edi; the caller's value is not in our source");
+#else
     __asm { mov model, edi }
+#endif
     CVehicle* veh = FindPlayerVehicle(-1, false);
     CBaseModelInfo* mi_model = gModelInfos[model];
     CVehicleModelInfo* mi_veh = (CVehicleModelInfo*)gModelInfos[veh->m_modelIndex];

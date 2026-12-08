@@ -168,6 +168,11 @@ int CVehicle::GetDirtLevel() {
     unsigned int cw2;
     unsigned short cw;
     int outv;
+#ifdef GTA_PORT
+    (void)cw2; (void)cw;
+    r = (long long)v; // rounding control 0xc00: truncate toward zero
+    outv = (int)r & 0xf;
+#else
     __asm {
         fld v
         fnstcw cw
@@ -181,6 +186,7 @@ int CVehicle::GetDirtLevel() {
         mov outv, eax
         fldcw cw
     }
+#endif
     return outv;
 }
 

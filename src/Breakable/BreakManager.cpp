@@ -1,4 +1,5 @@
 // Boundary: unproven: objmap medium confidence (0x5b3860-0x5b58f0 is one run: CBreakObject and CBreakManager). The acos wrapper at 0x5b3840 sits in objmap's CBugstarNetwork block (0x5b3620-0x5b3860); kept here by address adjacency.
+#include "FileRecords32.h"
 #include "RwD3D9Raster.h"
 #include "Vector.h"
 #include "Maths.h"
@@ -65,6 +66,28 @@ void* Func_5b3880(void* obj, int, int) {
 // 0x5b39c0
 RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32) {
     CBreakGeometry** slot = RWPLUGINOFFSET(CBreakGeometry*, obj, gPlugin_c41300);
+#ifdef GTA_PORT
+    // the stream holds 32-bit records (FileRecords32.h): a 4-byte present flag and the 0x34-byte header
+    uint32_t present;
+    RwStreamRead(s, &present, 4); // file32: PluginPresent_File32
+    *slot = (CBreakGeometry*)(uintptr_t)present;
+    if (!*slot)
+        return s;
+    CBreakGeometry_File32 h32;
+    RwStreamRead(s, &h32, 0x34); // file32: CBreakGeometry_File32
+    CBreakGeometry hdr = {};
+    hdr.field_0 = h32.field_0;
+    hdr.m_nNumVertices = h32.m_nNumVertices;
+    hdr.field_6 = h32.field_6;
+    hdr.m_nNumFaces = h32.m_nNumFaces;
+    hdr.field_16 = h32.field_16;
+    hdr.m_nNumMaterials = h32.m_nNumMaterials;
+    hdr.field_22 = h32.field_22;
+    unsigned nv = hdr.m_nNumVertices, nf = hdr.m_nNumFaces, nm = hdr.m_nNumMaterials;
+    // the texture pointers go at a pointer-aligned offset after the arrays
+    int oPtr = (int)((sizeof(CBreakGeometry) + nv * 0x14 + nv * 4 + nf * 6 + nf * 2 + nm * 0x20 + nm * 0x20 + nm * 0xc +
+                      sizeof(void*) - 1) & ~(sizeof(void*) - 1));
+#else
     RwStreamRead(s, slot, 4); // file32: PluginPresent_File32
     if (!*slot)
         return s;
@@ -72,6 +95,7 @@ RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32) {
     RwStreamRead(s, &hdr, 0x34); // file32: CBreakGeometry_File32
     unsigned nv = hdr.m_nNumVertices, nf = hdr.m_nNumFaces, nm = hdr.m_nNumMaterials;
     int oPtr = sizeof(CBreakGeometry) + nv * 0x14 + nv * 4 + nf * 6 + nf * 2 + nm * 0x20 + nm * 0x20 + nm * 0xc;
+#endif
     char* raw = (char*)operator new(oPtr + nm * sizeof(void*));
     CBreakGeometry* b = (CBreakGeometry*)raw;
     *slot = b;
@@ -101,7 +125,11 @@ RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32) {
     b->m_pMaterialColors = (float*)cur;
     RwStreamRead(s, b->m_pMaterialColors, nm * 0xc);
     cur += nm * 0xc;
+#ifdef GTA_PORT
+    b->m_pTextures = (void**)(raw + oPtr);
+#else
     b->m_pTextures = (void**)cur;
+#endif
     for (int i = 0; i < b->m_nNumMaterials; i++) {
         char* mask = b->m_pMaskNames + i * 0x20;
         void* t = RwTextureRead(b->m_pTextureNames + i * 0x20, *mask ? mask : 0);

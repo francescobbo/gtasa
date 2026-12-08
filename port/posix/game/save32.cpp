@@ -1,7 +1,7 @@
 // macOS port: the save game records with pointer slots, read and written in the original's 32-bit layout
 // (include/FileRecords32.h), so a 64-bit build loads the PC game's saves and writes saves it can load.
 //
-// The save code (src/unit_5ead60.cpp, the `file32` sites) calls these in place of reading or writing the native
+// The save code (src/save/SaveGame.cpp, the `file32` sites) calls these in place of reading or writing the native
 // struct. A pointer slot is written as the low 4 bytes of the native pointer, as the 32-bit game writes its pointer;
 // it is read back as that number in the native slot. Each loader then clears or rebuilds the slot as the original
 // does (see the field comments in FileRecords32.h): no address crosses a save.

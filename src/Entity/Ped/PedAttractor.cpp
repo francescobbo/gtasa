@@ -1484,10 +1484,12 @@ template class std::vector<CTask*>;         // the tasks the attractors handed o
 template class std::vector<CVector>;        // the shelter attractor's offsets (0xc9672c)
 template class std::vector<CPedAttractor*>; // the manager's lists
 // the iterator members the original keeps out of line (post-increment)
+#if !defined(GTA_PORT) && !defined(__clang__) // MSVC STL internals
 template class std::_Vector_const_iterator<std::_Vector_val<CPed*, std::allocator<CPed*>>>;
 template class std::_Vector_iterator<std::_Vector_val<CPed*, std::allocator<CPed*>>>;
 template class std::_Vector_const_iterator<std::_Vector_val<CPedTaskPair, std::allocator<CPedTaskPair>>>;
 template class std::_Vector_const_iterator<std::_Vector_val<CTask*, std::allocator<CTask*>>>;
+#endif
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
 // 0x607570

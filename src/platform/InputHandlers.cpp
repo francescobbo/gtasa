@@ -44,7 +44,12 @@ extern char gDebugKeyboardPad;            // 0xc007a0: debug pad on the keyboard
 // 0x777f70
 int PadDown_777f70(void) {
     unsigned int* in;
+#ifdef GTA_PORT
+    in = nullptr;
+    GTA_PORT_TODO("pad index pointer arrives in eax; its setter is not in our source");
+#else
     __asm mov in, eax;
+#endif
     bool local = false;
     CPad::GetPad((int)*in);
     bool flag;
@@ -68,7 +73,12 @@ int PadDown_777f70(void) {
 // 0x778000
 int PadUp_778000(void) {
     unsigned int* in;
+#ifdef GTA_PORT
+    in = nullptr;
+    GTA_PORT_TODO("pad index pointer arrives in eax; its setter is not in our source");
+#else
     __asm mov in, eax;
+#endif
     bool camFlag = false;
     CPad::GetPad((int)*in);
     bool flag;

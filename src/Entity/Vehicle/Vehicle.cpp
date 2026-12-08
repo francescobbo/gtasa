@@ -3367,10 +3367,14 @@ extern int gNumTempIndices;                                                   //
 static unsigned VehicleBeamColour_71b(float dot) {
     double opacity = (1.0 - fabs(dot)) * 32.0;
     int quantized;
+#ifdef GTA_PORT
+    quantized = (int)lrint(opacity); // fistp: the default rounding mode (to nearest)
+#else
     __asm {
         fld opacity
         fistp quantized
     }
+#endif
     return ((unsigned)quantized << 24) | 0xffffff;
 }
 

@@ -20,6 +20,24 @@ struct CKeyArray {
     Key* m_data;                                // +0x0
     unsigned m_size;                            // +0x4
 };
+#ifdef GTA_PORT
+#include <string.h>
+// The file's keys are 8 bytes (TDAT offset, hash); Key holds a pointer, 16 bytes on 64-bit. The buffer gets
+// sizeof(Key) per key and the keys are widened in place, last first. Not in the original (Key is 8 bytes there).
+static inline void PortWidenKeys(CKeyArray::Key* keys, unsigned n) {
+    const unsigned char* b = (const unsigned char*)keys;
+    for (unsigned i = n; i-- > 0;) {
+        unsigned off, hash;
+        memcpy(&off, b + i * 8, 4);
+        memcpy(&hash, b + i * 8 + 4, 4);
+        keys[i].offset = (char*)(uintptr_t)off;
+        keys[i].hash = hash;
+    }
+}
+#define PORT_KEY_BYTES sizeof(CKeyArray::Key)
+#else
+#define PORT_KEY_BYTES 8
+#endif
 // TDAT: the raw text block.
 struct CData {
     ~CData(); // 0x6cd9a0

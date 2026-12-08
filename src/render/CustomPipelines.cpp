@@ -1,3 +1,4 @@
+#include "FileRecords32.h"
 #include "VisibilityPlugins.h"
 #include "Entity.h"
 #include "DataGlobals.h"
@@ -471,8 +472,14 @@ RwInt32 Func_5f2860(const void* object, RwInt32, RwInt32) {
 RwStream* ReadExtraColours(RwStream* s, RwInt32, void* geo, RwInt32, RwInt32) {
     RpGeometry* g = (RpGeometry*)geo;
     // file32: PluginPresent_File32
+#ifdef GTA_PORT
+    uint32_t present; // the 4-byte flag (the original reads it over the geo argument, a 4-byte pointer there)
+    RwStreamRead(s, &present, 4);
+    if (present) {
+#else
     RwStreamRead(s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
+#endif
         RWPLUGINOFFSET(GeometryExtraColours, g, gPlugin)->night = (RwRGBA*)RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
         RWPLUGINOFFSET(GeometryExtraColours, g, gPlugin)->day = (RwRGBA*)RwMalloc(g->numVertices * sizeof(RwRGBA), 0);
         RWPLUGINOFFSET(GeometryExtraColours, g, gPlugin)->balance = 1.0f;
@@ -1124,7 +1131,19 @@ unsigned int Func_5f3b90(CustomEnvMapPipeMaterialData* param_1); // 0x5f3b90 (be
 RwStream* ReadEnvMat(RwStream* s, RwInt32 len, void* mat, RwInt32 offset, RwInt32) {
     EnvMapPipeMaterialDataBuffer f;
     CustomEnvMapPipeMaterialData e;
+#ifdef GTA_PORT
+    // the stream holds the 0x18-byte file record; its texture slot is 0 in every file
+    EnvMapPipeMaterialDataBuffer_File32 f32;
+    RwStreamRead(s, &f32, len); // file32: EnvMapPipeMaterialDataBuffer_File32
+    f.scaleX = f32.scaleX;
+    f.scaleY = f32.scaleY;
+    f.transScaleX = f32.transScaleX;
+    f.transScaleY = f32.transScaleY;
+    f.shininess = f32.shininess;
+    f.texture = (RwTexture*)(uintptr_t)f32.texture_slot;
+#else
     RwStreamRead(s, &f, len); // file32: EnvMapPipeMaterialDataBuffer_File32
+#endif
     PackEnvMat_5f47a0(&f, &e);
     if (!Func_5f3b90(&e)) {
         CustomEnvMapPipeMaterialData* p = gEnvMatPool_5f4->New();
@@ -3734,6 +3753,7 @@ RpClump* Func_5f8fb0(const char* filename) {
 }
 
 
+#ifndef GTA_PORT // dead function with a custom calling convention (naked asm)
 // 0x5f9060 target: ?Func_5f9060@@YAXXZ
 // ABI (not expressible): atomic in ecx, one stack argument, plain `ret` (caller pops): a custom convention
 // (neither thiscall, cdecl nor fastcall). Dead: no call and no data reference in the exe.
@@ -3753,6 +3773,7 @@ void __declspec(naked) Func_5f9060() {
         ret
     }
 }
+#endif
 
 // 0x5f9170
 // original takes geo in esi (static in an unseen caller's unit), color on the stack

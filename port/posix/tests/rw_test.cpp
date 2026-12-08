@@ -21,10 +21,10 @@
 #include "IKBone.h"
 
 // what the game's units define and this test stands in for
-RwGlobals* gRwEngineInstance;                                // src/unit_7296c0.cpp
+RwGlobals* gRwEngineInstance;                                // src/Fx/ScriptEffects.cpp
 void* RwMalloc(size_t size, RwUInt32) { return malloc(size); }   // src/MemoryMgr.cpp
 void* RwMallocAlign(RwUInt32 size, RwUInt32, RwUInt32) { return malloc(size); }
-// src/unit_7296c0.cpp (0x72f340): the static initialisers of the linked pipeline unit call it
+// src/Fx/ScriptEffects.cpp (0x72f340): the static initialisers of the linked pipeline unit call it
 CRGBA::CRGBA(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char a_) {
     r = r_;
     g = g_;
@@ -42,7 +42,7 @@ RwBool RpHAnimPluginAttach();
 RwBool RpMatFXPluginAttach();
 RwBool RpUVAnimPluginAttach();
 // RwCameraShowRaster, RwD3D9GetCurrentD3DDevice (resets RW's device caches) and the RxPipeline API: rw_api.h
-// the game's render pipelines (src/render/unit_5f1820.cpp, linked into the test)
+// the game's render pipelines (src/render/CustomPipelines.cpp, linked into the test)
 int Func_5f39c0();                               // 0x5f39c0: the extra vertex colours plugin
 int Func_5f1880();                               // 0x5f1880: the env map / specular plugins
 int Func_5f3990();                               // 0x5f3990: the building and vertex colour pipelines
@@ -65,8 +65,8 @@ int IsMatFxAtomic(RpAtomic* atomic);              // 0x5f1910: on the vehicle pi
 RpLight* gAmbientLight;                          // 0xd13c40 (src/ defines it in a unit the test does not link)
 RpLight* gDirLight;                              // 0xd13c44
 int Func_763ca0();  // 0x763ca0: the pipeline-id plugin (src/RenderWare/D3DResourceSystem.cpp)
-int Func_7675a0();  // 0x7675a0: the visibility plugins (src/VisibilityPlugins.cpp)
-int CFx::GetFxQuality() { return field_54; }  // src/unit_49f47b.cpp (183 more symbols to link); gFx is zero here
+int Func_7675a0();  // 0x7675a0: the visibility plugins (src/render/VisibilityPlugins.cpp)
+int CFx::GetFxQuality() { return field_54; }  // src/Fx/CFx.cpp (183 more symbols to link); gFx is zero here
 extern int __cdecl RwV3dTransformPoints(...);     // as include/ControllerCameraDrafts.h declares them
 extern int __cdecl RwMatrixScale(...);
 
@@ -180,9 +180,9 @@ static void ApiChecks(RpClump* clump, bool roundTrip) {
 #include <windows.h>
 #include <d3d9.h>
 // the game's globals the RW layer uses (rw_internals.cpp); without the game's units the test defines them
-IDirect3DDevice9* gDevice;  // src/Models/unit_4d3c7e.cpp (0xd23768); set by RwEngineStart (stays null on RW_NULL)
+IDirect3DDevice9* gDevice;  // src/render/RasterTracking.cpp (0xd23768); set by RwEngineStart (stays null on RW_NULL)
 struct RwResEntry;
-// src/Models/unit_4d3c7e.cpp: RW's D3D9 pipeline (rw_pipeline.cpp) takes index buffers from the game's pool
+// src/render/RasterTracking.cpp: RW's D3D9 pipeline (rw_pipeline.cpp) takes index buffers from the game's pool
 // (0x4d3d10) and frees an entry's buffers through the game's destroy notify (0x4d3d30)
 bool Func_4d3d10(int n, void** out) {
     return gDevice && gDevice->CreateIndexBuffer(n * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED,
@@ -510,7 +510,7 @@ int main(int argc, char** argv) {
     CHECK(RwEngineInit(nullptr, 0, 0));
     CHECK(RpWorldPluginAttach() && RpSkinPluginAttach() && RpHAnimPluginAttach() && RpMatFXPluginAttach() && RpUVAnimPluginAttach());
     // RW_TEST_PIPELINE: rw (default: RW's all-in-one node with its default callbacks, rw_pipeline.cpp), vehicle
-    // (the game's vehicle pipeline, src/render/unit_5f1820.cpp, with the game's plugins) or librw (librw's own).
+    // (the game's vehicle pipeline, src/render/CustomPipelines.cpp, with the game's plugins) or librw (librw's own).
     const char* pipeline = getenv("RW_TEST_PIPELINE") ? getenv("RW_TEST_PIPELINE") : "rw";
     bool game = !strcmp(pipeline, "vehicle") || !strcmp(pipeline, "building") || !strcmp(pipeline, "vcol");
     if (game) CHECK(Func_7675a0() && Func_763ca0() && Func_5f39c0() && Func_5f1880());  // the game's own plugins, after RW's

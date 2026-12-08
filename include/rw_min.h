@@ -21,6 +21,9 @@ struct RwObject {
     unsigned char type, subType, flags, privateFlags;
     RwFrame* parent;
 }; // RW SDK
+#ifdef GTA_PORT
+#include "../port/posix/rw/port_rw_min.h" // the librw-backed version (port/posix/rw/rwport_base.h)
+#else
 struct RwFrame {
     void* object[2];          // +0x0 RwObject
     void* inDirtyListLink[2]; // +0x8 RwLLLink
@@ -29,6 +32,7 @@ struct RwFrame {
     char field_90[0x10];      // +0x90 not read yet
     RwFrame* field_a0;        // +0xa0 the frame 0x547320 puts a cloned atomic on (passed to RpAtomicSetFrame)
 };
+#endif
 struct RwMemory {
     void* start;     // +0x0
     unsigned length; // +0x4

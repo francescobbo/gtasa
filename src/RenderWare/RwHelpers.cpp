@@ -270,17 +270,25 @@ void* GetAnimHierarchyFromClump(void* clump) {
     return GetAnimHierarchyFromFrame(((RwObject*)clump)->parent);
 }
 // copies bone matrix [index] of the skin in eax at entry to dst (the original reads eax as found at entry)
+#ifdef GTA_PORT
+void Func_7619c0(void* skin, void* dst, int index) { // the skin comes in eax in the original
+#else
 // 0x7619c0
 void Func_7619c0(void* dst, int index) {
     void* skin;
     __asm { mov skin, eax }
+#endif
     memcpy(dst, RpSkinGetSkinToBoneMatrices((RpSkin*)skin) + index, 0x40);
 }
 // the same matrix, inverted into dst
+#ifdef GTA_PORT
+void Func_7619f0(void* skin, void* dst, int index) { // the skin comes in eax in the original
+#else
 // 0x7619f0
 void Func_7619f0(void* dst, int index) {
     void* skin;
     __asm { mov skin, eax }
+#endif
     float m[16];
     memcpy(m, RpSkinGetSkinToBoneMatrices((RpSkin*)skin) + index, 0x40);
     RwMatrixInvert((RwMatrix *)((float*)dst), (const RwMatrix *)m);
@@ -433,6 +441,9 @@ bool Func_761c30(void* clump, void* data) {
 }
 
 // Thunk: tail-jumps to the RenderWare engine's function at vtable slot +0x2c (args stay on the stack).
+#ifdef GTA_PORT
+void Func_761d20() { GTA_PORT_TODO("RenderWare engine slot +0x2c thunk (arguments unknown)"); }
+#else
 // 0x761d20 target: ?Func_761d20@@YAXXZ
 __declspec(naked) void Func_761d20() {
     __asm {
@@ -444,3 +455,4 @@ __declspec(naked) void Func_761d20() {
         jmp eax
     }
 }
+#endif
