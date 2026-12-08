@@ -1,4 +1,4 @@
-// Entry point of the macOS build: the game's own WinMain (0x77ce70, src/platform/unit_77c230.cpp) does the rest.
+// Entry point of the macOS build: the game's own WinMain (0x77ce70, src/platform/WinMain.cpp) does the rest.
 #include "platform.h"
 #include <execinfo.h>
 #include <stdio.h>

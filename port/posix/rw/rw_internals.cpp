@@ -28,8 +28,8 @@
 #include "src/gl/rwgl3.h"
 #endif
 
-extern IDirect3DDevice9* gDevice;  // 0xd23768: RW's D3D9 device (src/Models/unit_4d3c7e.cpp)
-extern float gAmbient_959d58[3];   // 0x959d58: the ambient light colour (src/render/unit_5f1820.cpp)
+extern IDirect3DDevice9* gDevice;  // 0xd23768: RW's D3D9 device (src/render/RasterTracking.cpp)
+extern float gAmbient_959d58[3];   // 0x959d58: the ambient light colour (src/render/CustomPipelines.cpp)
 struct CRaster;                    // include/RwD3D9Raster.h: on the port a librw raster
 
 // ---- RW render states on the device (0x832c70 Set, 0x832060 Get, 0x831310 defaults) ----
@@ -773,7 +773,7 @@ RwBool RwD3D9SetSurfaceProperties(const RwSurfaceProperties* surfaceProps, const
 }
 
 // 0x832060 / 0x832c70 / 0x832480 / 0x8324d0: RW's render-state Get/Set and its blend helpers (misnamed in src:
-// the state numbers are RW's, src/Models/unit_4d3c7e.cpp:520)
+// the state numbers are RW's, src/render/RasterTracking.cpp:520)
 void GetSamplerState_832060(int state, void* v) { RwRenderStateGet(state, v); }
 void SetSamplerState_832c70(int state, int v) { RwRenderStateSet(state, v); }
 void SetSrcBlend_832480(int v) { RwRenderStateSet(rwRENDERSTATESRCBLEND, v); }
@@ -924,7 +924,7 @@ RwInt32 RwRasterRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstruc
 }
 
 // 0x822b80: RwCameraShowRaster(camera, device, flags): calls 0x82f9f0 (RwRasterShowRaster) with the camera's
-// frame buffer (+0x60), the window and the flags, returns the camera or NULL. Declared in platform/unit_778f60.cpp.
+// frame buffer (+0x60), the window and the flags, returns the camera or NULL. Declared in platform/Win32Platform.cpp.
 // The scene BeginScene_82cb50 began ends here (RW's driver ends it before it presents).
 #ifdef RW_GL3
 // Port: GTA_SHOT=s1,s2,... writes the frame presented s seconds after the first present to
@@ -981,7 +981,7 @@ RwCamera* RwCameraShowRaster(RwCamera* cam, void* wnd, RwUInt32 vsync) {
     return cam;
 }
 
-// ---- the D3D9 driver's raster helpers that the game's raster code (src/Models/unit_4d3c7e.cpp) calls ----
+// ---- the D3D9 driver's raster helpers that the game's raster code (src/render/RasterTracking.cpp) calls ----
 
 // 0x8335c0: a raster's size for its type and format (D3DCAPS9): at most MaxTextureWidth x MaxTextureHeight; a
 // power of two each when the device needs one (a texture without mip levels can keep its size under

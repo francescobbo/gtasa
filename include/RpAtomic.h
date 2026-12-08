@@ -5,6 +5,9 @@
 #include "RpGeometry.h"
 #include "rw_min.h"
 #include "Vector.h"
+#ifdef GTA_PORT
+#include "../port/posix/rw/port_RpAtomic.h" // the librw-backed version (port/posix/rw/rwport_base.h)
+#else
 struct RpClump {
     RwObject object; // +0x0 (RwObject: type, subType, flags, privateFlags, then the frame at +0x4)
 };
@@ -33,3 +36,4 @@ struct RpAtomic {
     char pad_4d[0x6c - 0x4d];
     struct RxPipeline* pipeline; // +0x6c the atomic's pipeline (RxPipeline*; compared with the pipeline globals by 0x5f1d80, set by 0x5f2c90)
 };
+#endif

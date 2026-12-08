@@ -22,6 +22,14 @@ struct CFxRenderValues;
 // The start of RenderWare 3.6's RwCamera (rwcore.h of the RW SDK: RwObjectHasFrame, projection, the update callbacks, the RwMatrix
 // viewMatrix, the buffers, viewWindow ...): only the prefix the game code reads. Only ever used through a pointer: no size claimed.
 struct RwFrame;
+#ifdef GTA_PORT
+// RwCamera_fx: a view of the camera's RW 3.6 prefix; on the port the librw-backed RwCamera, with this header's names
+#include "RwCamera.h"
+struct RwCamera_fx : RwCamera {
+    RWP_FIELD(RwFrame*, parent, this->rw::Camera::object.object.parent);
+    RWP_ARRAY(float, 2, viewWindow, this->rw::Camera::viewWindow);
+};
+#else
 struct RwCamera_fx {
     unsigned char type, subType, flags, privateFlags; // RwObject +0x0
     RwFrame* parent;                                  // +0x4 the camera's RwFrame
@@ -42,6 +50,7 @@ struct RwCamera_fx {
     float zScale;                                     // +0x8c
     float zShift;                                     // +0x90
 };
+#endif
 typedef RwMatrix RwMatrix_fx; // the RenderWare matrix (was float[16])
 
 class FxInfo_c;

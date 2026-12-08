@@ -625,7 +625,7 @@ RwCamera* RwCameraSetProjection(RwCamera* c, RwCameraProjection p) { C(c)->setPr
 RwCamera* RwCameraSetViewWindow(RwCamera* c, const RwV2d* w) { C(c)->setViewWindow((const rw::V2d*)w); return c; }
 
 // ---- immediate mode ----
-// RwIm2DRenderLine: the game's (src/unit_760c90.cpp, 0x761d30), through fpIm2DRenderLine above
+// RwIm2DRenderLine: the game's (src/RenderWare/RwHelpers.cpp, 0x761d30), through fpIm2DRenderLine above
 void* RwIm3DTransform(RwIm3DVertex* v, RwUInt32 n, RwMatrix* ltm, RwUInt32 flags) {
     rw::im3d::Transform(v, (int32_t)n, M(ltm), flags);  // rwIM3D_* flags have librw's values
     return v;
@@ -1330,6 +1330,6 @@ RpAtomic* AtomicDefaultRenderCallBack(RpAtomic* a) {
 // UVAnimDictionary whatever schema they get; the game only passes this one's address.
 extern "C" char port_rpUVAnimDictSchema[0x40] __asm__(PORT_ASM_NAME("_rpUVAnimDictSchema"));
 char port_rpUVAnimDictSchema[0x40];
-// src/Core/unit_5b0b80.cpp declares RwMatrixDestroy with C linkage (extern "C" int RwMatrixDestroy(void*))
+// src/Core/Matrix.cpp declares RwMatrixDestroy with C linkage (extern "C" int RwMatrixDestroy(void*))
 extern "C" int port_RwMatrixDestroy_C(void* m) __asm__(PORT_ASM_NAME("RwMatrixDestroy"));
 int port_RwMatrixDestroy_C(void* m) { return RwMatrixDestroy((RwMatrix*)m); }
