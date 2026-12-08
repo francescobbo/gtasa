@@ -552,14 +552,14 @@ void Func_746ca0(CVector* a, CVector* b) {
     float best = 1.0f;
     CVector p0 = *a;
     CVector p1 = *b;
-    p0.z = p0.z * 0.27;
-    p1.z = p1.z * 0.27;
+    p0.z = p0.z * 0.27f;
+    p1.z = p1.z * 0.27f;
     int found = -1;
     for (int i = 0; i < 48; i++) {
         CPermanentShadow* s = &gPermShadows_ce5b30[i];
         if (s->type == 4 || s->type == 8) {
             CVector p = s->pos;
-            p.z = p.z * 0.27;
+            p.z = p.z * 0.27f;
             float d = DistToLine(&p0, &p1, &p);
             if (d < best) {
                 found = i;
