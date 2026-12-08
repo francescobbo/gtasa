@@ -355,7 +355,9 @@ void Device::SetupDraw() {
         StageTexture& st = stages[s];
         unsigned tex = st.store ? st.store->bind() : st.glTexture;
         bool cube = st.store && st.store->cube;
-        inputs.texKind[s] = tex ? (cube ? 2 : 1) : 0;
+        // 3: a librw raster, stored bottom row first (librw's GL3 rasterFromImage and flipDXT); D3D's v = 0 is
+        // the top row, so the shader samples it at 1 - v (the same texels, with any addressing mode)
+        inputs.texKind[s] = tex ? (cube ? 2 : st.store ? 1 : 3) : 0;
         glActiveTexture(GL_TEXTURE0 + s);
         glBindTexture(GL_TEXTURE_2D, tex && !cube ? tex : 0);
         glActiveTexture(GL_TEXTURE0 + 4 + s);
