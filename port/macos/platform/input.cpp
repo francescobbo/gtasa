@@ -16,6 +16,7 @@
 #include <vector>
 
 void PortDebugRequestSave();  // game/debugstart.cpp: F9 (port only), done between frames
+void PortDebugRequestPass();  // game/debugstart.cpp: F10 (port only), pass the running mission
 void PortDebugFrame();        // game/debugstart.cpp: GTA_NEWGAME / GTA_LOAD_SLOT / GTA_TELEPORT / the F9 save
 namespace {
 
@@ -144,6 +145,7 @@ struct AutoStep {
     int mx;
 };
 const UINT kAutoSave = 0x10000;  // not a key: the F9 debug save
+const UINT kAutoPass = 0x10001;  // not a key: the F10 mission pass
 std::vector<AutoStep> gAuto;
 size_t gAutoNext;
 Uint64 gAutoStart;
@@ -174,6 +176,10 @@ void ParseAutoKeys() {
         }
         if (tok == "save") {  // the F9 debug save (game/debugstart.cpp)
             gAuto.push_back({t, kAutoSave, false, false, 0});
+            continue;
+        }
+        if (tok == "pass") {  // the F10 mission pass (game/debugstart.cpp)
+            gAuto.push_back({t, kAutoPass, false, false, 0});
             continue;
         }
         if (tok.compare(0, 3, "mx:") == 0) {  // mx:N moves the mouse N pixels right (negative: left)
@@ -213,6 +219,11 @@ void RunAutoKeys() {
             PortDebugRequestSave();
             continue;
         }
+        if (a.vk == kAutoPass) {
+            fprintf(stderr, "[port] AUTOKEYS pass\n");
+            PortDebugRequestPass();
+            continue;
+        }
         if (!a.vk) {
             fprintf(stderr, "[port] AUTOKEYS mouse %+d\n", a.mx);
             gMouseDx += (float)a.mx;
@@ -242,6 +253,10 @@ void Pump() {
             // F9: the debug save into a slot, wherever the player is (port only; game/debugstart.cpp)
             if (e.key.scancode == SDL_SCANCODE_F9) {
                 if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) PortDebugRequestSave();
+                break;
+            }
+            if (e.key.scancode == SDL_SCANCODE_F10) {  // F10: pass the running mission (port only)
+                if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) PortDebugRequestPass();
                 break;
             }
             VkEntry k = VkFromScancode(e.key.scancode);
