@@ -42,10 +42,12 @@ static void PortInstallCrashHandler() {
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow);
 void PortSetCommandLine(int argc, char** argv);
+extern "C" void gta_port_run_initializers(); // game_initializers.cpp (initializers.py)
 
 int main(int argc, char** argv) {
     if (!getenv("GTA_NOCRASHHANDLER")) PortInstallCrashHandler();
     PortSetCommandLine(argc, argv);
+    gta_port_run_initializers(); // the original's _initterm runs these before WinMain
     LPSTR cmd = GetCommandLineA();
     while (*cmd && *cmd != ' ')  // WinMain's lpCmdLine excludes the program name
         cmd++;
