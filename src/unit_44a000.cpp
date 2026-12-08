@@ -4475,9 +4475,7 @@ float CPathFind::NodeHeading(int node) {
     CPathNode* nodeB; // the second node (was iVar8 after its first use as a count)
     unsigned short* puVar9;
     long double fVar10;
-    float local_1c;
-    float local_93f578;
-    unsigned int local_93f584;
+    CVector local_1c;
     int local_10;
     int local_c;
     CPathNode* local_8;
@@ -4516,13 +4514,13 @@ float CPathFind::NodeHeading(int node) {
             nodeB = nodeB + (uVar6 >> 0x10);
             fVar4 = (float)0.125;
             local_10 = (int)nodeB->field_c;
-            local_1c = (float)(int)nodeB->field_8 * fVar4 -
+            local_1c.x = (float)(int)nodeB->field_8 * fVar4 -
                        (float)(int)local_8->field_8 * fVar4;
-            local_93f578 = (float)(int)nodeB->field_a * fVar4 -
+            local_1c.y = (float)(int)nodeB->field_a * fVar4 -
                        (float)(int)local_8->field_a * fVar4;
-            local_93f584 = 0;
-            ((CVector*)(&local_1c))->Normalise();
-            fVar10 = (long double)atan2(-((CVector*)(&local_1c))->x, ((CVector*)(&local_1c))->y); // 0x8547ea is _CIatan2
+            local_1c.z = 0;
+            local_1c.Normalise();
+            fVar10 = (long double)atan2(-local_1c.x, local_1c.y); // 0x8547ea is _CIatan2
             return (long double)(((float)fVar10 * (float)180.0) / (float)3.1415927410125732);
         }
     }
@@ -5472,7 +5470,7 @@ CVector* CPathFind::Func_4542d0(CVector* param_2, unsigned int param_3, unsigned
     if (param_6 != 0)
         *param_6 = 1;
     CPathNode* node1 = (CPathNode*)((char*)(intptr_t)pf->m_pPathNodes[(param_3 & 0xffff)] + (param_3 >> 16) * sizeof(CPathNode));
-    char* node2 = (char*)(intptr_t)pf->m_pPathNodes[(param_4 & 0xffff)] + (param_4 >> 16) * 0x1c;
+    char* node2 = (char*)(intptr_t)pf->m_pPathNodes[(param_4 & 0xffff)] + (param_4 >> 16) * sizeof(CPathNode);
     float dx = -(((CPathNode*)node2)->GetPos().x - node1->GetPos().x);
     float dy = ((CPathNode*)node2)->GetPos().y - node1->GetPos().y;
     float ang = (float)atan2(dx, dy);

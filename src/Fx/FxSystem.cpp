@@ -22,7 +22,7 @@ CFxSphere::CFxSphere() { m_plane = 0; }
 // 0x4b1590
 void* Func_4b1590(int a0, int a1) {
     if (!a1) {
-        return gFxManager.m_pool.GetMem(a0, 4);
+        return gFxManager.m_pool.GetMem(a0, sizeof(void*));
     }
     return RwMalloc(a0, 0);
 }
@@ -69,7 +69,7 @@ int CFxFrustum::IsCollision(CFxSphere* s) {
 CFxSystemBP::CFxSystemBP() { m_sphere = 0; }
 
 // 0x4b1720 target: ??2CFxSystemBP@@SAPAXI@Z
-void* CFxSystemBP::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, 4); }
+void* CFxSystemBP::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, sizeof(void*)); }
 
 // 0x4b1750
 int CFxSystemBP::Update(float dt) {
@@ -95,7 +95,7 @@ bool CFxSystemBP::FreePrtFromPrims(CFxSystem* sys) {
 // 0x4b1820
 void CFxSystemBP::SetBoundingSphere(CVector* centre, float radius) {
     if (!m_sphere && 0.0f < radius) {
-        CFxSphere* s = (CFxSphere*)gFxManager.m_pool.GetMem(0x14, 4);
+        CFxSphere* s = (CFxSphere*)gFxManager.m_pool.GetMem(0x14, sizeof(void*));
         if (s)
             s->m_plane = 0;
         else

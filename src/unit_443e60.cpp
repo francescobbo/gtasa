@@ -1511,7 +1511,7 @@ int SetEntityBlip(int type, int entity, int unused, int display, const char* unu
 void ChangeBlipScale(int, int);                                                                                          // 0x5a0ea0
 void ChangeBlipColour(unsigned handle, int colour);                                                                      // 0x5a0c80
 int Func_632290(int);                                                                                                // 0x632290
-CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z);                                                                           // 0x42d630
+CAutomobile* Draft_42d630(int modelIndex, CVector target);                                                                                             // 0x42d630
 char Func_4317b0_41e(CEntity*, CVector*, int, int);                                                                       // 0x4317b0
 void SetUpCarOccupants(CVehicle*, int, int, int, int, int);                                                                      // 0x422980
 int GetPedTypeBit(int a0);                                                                                              // 0x6251d0
@@ -2170,7 +2170,7 @@ bool CreateAttackWave(int difficulty, int wave) {
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector p;
                 FindPlayerCoors_560ce0(&p, -1);
-                g_9e25c8_d = (CVehicle*)Draft_42d630(carModel, p.x, p.y, p.z);
+                g_9e25c8_d = (CVehicle*)Draft_42d630(carModel, p);
                 if (g_9e25c8_d != 0) {
                     g_9e25c8_d->RegisterReference(&g_9e25c8_d);
                     CVector p2;

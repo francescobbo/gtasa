@@ -30,6 +30,7 @@
 #include "AnimBlendHierarchy.h"
 #include "DataGlobals.h"
 #include "AEAudioGameState.h"
+#include "Vector2D.h"
 
 // 0x6b23a0
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
@@ -707,7 +708,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
     lx *= 0.0078125;
     ly *= 0.0078125;
     float mag = 0.0f;
-    float dx = 0.0f, dy = 0.0f;
+    CVector2D move(0.0f, 0.0f);
     if (IsOtherPlayerPed(ped)) {
         mag = sqrtf(lx * lx + ly * ly);
         if (mag > 0.0f) {
@@ -716,21 +717,21 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
             ped->m_fAimingRotation = h;
             if (ped->field_71c == 0) {
                 ped->m_fAimingRotation = h;
-                dx = 0.0f;
-                dy = -mag;
+                move.x = 0.0f;
+                move.y = -mag;
             } else {
                 CMatrix* mtx = ped->m_matrix;
-                dx = mag * (c * mtx->right.y - s * mtx->right.x + mtx->right.z * 0.0f);
-                dy = -mag * (mtx->up.z * 0.0f + mtx->up.y * c - mtx->up.x * s);
+                move.x = mag * (c * mtx->right.y - s * mtx->right.x + mtx->right.z * 0.0f);
+                move.y = -mag * (mtx->up.z * 0.0f + mtx->up.y * c - mtx->up.x * s);
             }
         }
     }
-    if (sqrtf(dx * dx + dy * dy) > 1.0f) {
-        float inv = 1.0f / sqrtf(dx * dx + dy * dy);
-        dx *= inv;
-        dy *= inv;
+    if (sqrtf(move.x * move.x + move.y * move.y) > 1.0f) {
+        float inv = 1.0f / sqrtf(move.x * move.x + move.y * move.y);
+        move.x *= inv;
+        move.y *= inv;
     }
-    ((CTaskSimpleUseGun*)t)->ControlGunMove((CVector2D*)&dx); // 0x63dbe0, this = the task from 0x61d310 (gta-reversed, by behaviour)
+    ((CTaskSimpleUseGun*)t)->ControlGunMove(&move); // 0x63dbe0, this = the task from 0x61d310 (gta-reversed, by behaviour)
     if (pad->Func_551150() && Func_6c0940(ped))
         ped->GetIntelligence()->SetTaskDuckSecondary(0);
 }

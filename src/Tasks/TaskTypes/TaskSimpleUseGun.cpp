@@ -496,45 +496,41 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
     int* piVar3;
     CEntity* pTarget;
     unsigned int uVar5;
-    float local_1c;
-    float local_93f578;
-    float local_93f584;
-    float local_10;
-    float local_c;
-    float local_8;
+    CVector local_1c;
+    CVector local_10;
 
-    local_10 = 0.0;
-    local_c = 0.0;
-    local_8 = 0.0;
-    local_1c = this->field_30->m_vecFireOffset.x;
-    local_93f578 = this->field_30->m_vecFireOffset.y;
-    local_93f584 = this->field_30->m_vecFireOffset.z;
+    local_10.x = 0.0;
+    local_10.y = 0.0;
+    local_10.z = 0.0;
+    local_1c.x = this->field_30->m_vecFireOffset.x;
+    local_1c.y = this->field_30->m_vecFireOffset.y;
+    local_1c.z = this->field_30->m_vecFireOffset.z;
     if ((ped->field_474 & 0x400) == 0) {
         if (param_2->m_matrix == 0) {
             pfVar2 = &param_2->m_placement.x;
         } else {
             pfVar2 = &param_2->m_matrix->pos.x;
         }
-        local_1c = *pfVar2;
-        local_93f578 = pfVar2[1];
-        local_93f584 = pfVar2[2] + (float)0.699999988079071;
-        local_10 = local_1c;
-        local_c = local_93f578;
-        local_8 = local_93f584;
+        local_1c.x = *pfVar2;
+        local_1c.y = pfVar2[1];
+        local_1c.z = pfVar2[2] + (float)0.699999988079071;
+        local_10.x = local_1c.x;
+        local_10.y = local_1c.y;
+        local_10.z = local_1c.z;
         if ((ped->m_member50c.m_flags >> 2 & 1) != 0) {
             ped->m_member50c.m_flags = ped->m_member50c.m_flags | 1;
         }
     } else {
         if ((char)param_3 == '\0') {
-            param_2->GetBonePosition_600510((CVector*)(&local_10), (int)(0x18), (bool)(false));
-            local_8 = local_93f584 + (float)0.15000000596046448 + local_8;
-            ((param_2))->GetTransformedBonePosition((CVector*)&local_1c, (int)(0x18), (bool)(false));
+            param_2->GetBonePosition_600510(&local_10, (int)(0x18), (bool)(false));
+            local_10.z = local_1c.z + (float)0.15000000596046448 + local_10.z;
+            ((param_2))->GetTransformedBonePosition(&local_1c, (int)(0x18), (bool)(false));
             if ((ped->m_member50c.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 1;
         } else {
-            param_2->GetBonePosition_600510((CVector*)(&local_10), (int)(0x22), (bool)(false));
-            local_8 = local_93f584 + (float)0.15000000596046448 + local_8;
-            ((param_2))->GetTransformedBonePosition((CVector*)&local_1c, (int)(0x22), (bool)(false));
+            param_2->GetBonePosition_600510(&local_10, (int)(0x22), (bool)(false));
+            local_10.z = local_1c.z + (float)0.15000000596046448 + local_10.z;
+            ((param_2))->GetTransformedBonePosition(&local_1c, (int)(0x22), (bool)(false));
             if ((ped->m_member50c.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 2;
         }
@@ -555,7 +551,7 @@ LAB_0063e819:
         pTarget = this->field_1c;
         piVar3 =&param_2->m_weapons[ped->m_currentWeaponSlot].type;
     }
-    ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)((intptr_t)param_2), (CVector*)(&local_10), (CVector*)(&local_1c), pTarget,(CVector*)(pfVar2), (CVector*)0);
+    ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)((intptr_t)param_2), &local_10, &local_1c, pTarget,(CVector*)(pfVar2), (CVector*)0);
     if (param_2->m_weapons[ped->m_currentWeaponSlot].state == 1) {
         ((CPed*)(intptr_t)((intptr_t)param_2))->Func_5fb420((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
     }

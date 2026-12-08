@@ -1302,13 +1302,13 @@ bool CAEPedSpeechAudioEntity::GetVoiceAndTypeFromModel(int model) {
 // the sound to say for phrase s (its index in the voice's range, -1 none): bank (+0xa6) and sfx (+0xa4)
 // from the voice type's table, avoiding the 0x96 most recently said ones where it can
 // 0x4f0950
-short CAEPedSpeechAudioEntity::GetSoundAndBankIDs(short s, char* outPhrase) {
+short CAEPedSpeechAudioEntity::GetSoundAndBankIDs(short s, short* outPhrase) {
     if ((unsigned short)s > 0x167 || this->m_PedAudioType < 0 || this->m_PedAudioType >= 6)
         return -1;
     short phrase = GetSpecificSpeechContext(s, this->m_PedAudioType);
     if (phrase < 0)
         return -1;
-    *(short*)outPhrase = phrase;
+    *outPhrase = phrase;
     unsigned short first, last;
     if ((unsigned short)(s - 0x154) <= 0x12) {
         short k = 0;
@@ -1554,7 +1554,8 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, CPed* e, int delay
     unsigned short slot = (unsigned short)CanWePlayGlobalSpeechContext((short)s);
     if (slot > 4)
         return -1;
-    short n = GetSoundAndBankIDs((short)s, (char*)&force);
+    short phrase;
+    short n = GetSoundAndBankIDs((short)s, &phrase);
     if (n < 0)
         return -1;
     CEntity** ref = &this->m_AttachedTo;
@@ -1658,7 +1659,8 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
         if (slot > 4)
             return -1;
     }
-    short snd = GetSoundAndBankIDs(a1, &a4);
+    short phrase;
+    short snd = GetSoundAndBankIDs(a1, &phrase);
     if (snd < 0)
         return -1;
     SetNextPlayTime(a1);

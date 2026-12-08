@@ -635,8 +635,7 @@ int D3DTextureBuffer::GetTotalDataSize() {
 void D3DIndexDataBuffer::Setup(D3DFORMAT a, int b, unsigned n) {
     m_Format = a;
     m_MaxNumIndices = b;
-    unsigned long long bytes = (unsigned long long)n * 4;
-    m_IndexBuffers = (IDirect3DIndexBuffer9**)operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    m_IndexBuffers = new IDirect3DIndexBuffer9*[n];
     m_Capacity = (int)n;
     m_NumIndexBuffers = 0;
     m_NumIndexBuffersCounter = 0;
@@ -727,8 +726,7 @@ void CGrowableIntArray::Func_764510(unsigned n) {
 void CGrowableIntArray::Func_7645b0(int n) {
     if (n == m_Capacity)
         return;
-    unsigned long long bytes = (unsigned long long)(unsigned)n * 4;
-    int* p = (int*)operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    int* p = new int[n];
     for (int i = 0; i < m_Count && i < n; i++)
         p[i] = m_Data[i];
     operator delete(m_Data);

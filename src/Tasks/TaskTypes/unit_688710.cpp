@@ -1620,9 +1620,7 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
     int iVar4;
     float* pfVar5;
     long double fVar6;
-    float local_10;
-    float local_c;
-    unsigned int local_8;
+    CVector local_10;
 
     pfVar5 = &param_2->m_matrix->pos.x;
     if ((intptr_t)param_2->m_matrix == 0) {
@@ -1634,11 +1632,11 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
     } else {
         pfVar3 = &pvVar2->m_matrix->pos.x;
     }
-    local_10 = *pfVar3 - *pfVar5;
-    local_c = pfVar3[1] - pfVar5[1];
-    local_8 = 0;
-    ((CVector*)(&local_10))->Normalise();
-    fVar6 = (long double)GetRadianAngleBetweenPoints_54cae0((float)(local_10), (float)(local_c), (float)(0), (float)(0));
+    local_10.x = *pfVar3 - *pfVar5;
+    local_10.y = pfVar3[1] - pfVar5[1];
+    local_10.z = 0;
+    local_10.Normalise();
+    fVar6 = (long double)GetRadianAngleBetweenPoints_54cae0((float)(local_10.x), (float)(local_10.y), (float)(0), (float)(0));
     fVar6 = (long double)LimitAngle((float)((float)fVar6));
     param_2->m_fAimingRotation = (float)fVar6;
     if (this->m_AreAnimsReferenced == '\0') {

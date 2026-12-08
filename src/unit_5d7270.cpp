@@ -2200,7 +2200,7 @@ void CHandlingMgr::Func_5daeb0() {
     FileClose(f);
 }
 
-float gMeleeLevels_ca5008[5][3]; // 0xca5008
+float gMeleeLevels_ca5008[7][3]; // 0xca5008: 7 levels (melee.dat; the next global is 0xca505c); 0x5dc450 initialises only 5 (sic)
 char MeleeHitLevel_5da970(const char* s);               // 0x5da970
 short MeleeAnimId_5da9c0(int v);                        // 0x5da9c0
 extern int g_bc6120;                                    // 0xbc6120: anim groups in use

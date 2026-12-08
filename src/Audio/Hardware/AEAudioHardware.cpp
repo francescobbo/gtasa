@@ -374,16 +374,16 @@ void CAEAudioHardware::SetChannelVolume(short channel, unsigned short channelSlo
     m_aChannelVolumes[channelSlot + channel] = volume;
 }
 
-// 0x4e2cb0 target: ?LoadSoundBank@CAEAudioHardware@@QAEXHH@Z
-__declspec(noinline) void CAEAudioHardware::LoadSoundBank(int bank, int bankSlot) {
+// 0x4e2cb0 target: ?LoadSoundBank@CAEAudioHardware@@QAEXGF@Z
+__declspec(noinline) void CAEAudioHardware::LoadSoundBank(unsigned short bank, short bankSlot) {
     if (!m_bDisableEffectsLoading) {
         m_pMP3BankLoader->LoadSoundBank(bank, bankSlot);
         return;
     }
 }
 
-// 0x4e2cd0 target: ?IsSoundBankLoaded@CAEAudioHardware@@QAE_NHH@Z
-__declspec(noinline) bool CAEAudioHardware::IsSoundBankLoaded(int a0, int a1) { return m_pMP3BankLoader->IsSoundBankLoaded(a0, a1); }
+// 0x4e2cd0 target: ?IsSoundBankLoaded@CAEAudioHardware@@QAE_NGF@Z
+__declspec(noinline) bool CAEAudioHardware::IsSoundBankLoaded(unsigned short bank, short bankSlot) { return m_pMP3BankLoader->IsSoundBankLoaded(bank, bankSlot); }
 
 // 0x4e2ce0
 bool CAEAudioHardware::GetSoundBankLoadingStatus(int bank, int bankSlot) { return m_pMP3BankLoader->GetSoundBankLoadingStatus(bank, bankSlot); }

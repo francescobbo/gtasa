@@ -55,8 +55,6 @@ inline double __CIpow_draft(double x = 0.0, double y = 0.0) { return pow(x, y); 
 inline double __CIfmod(double x = 0.0, double y = 0.0) { return fmod(x, y); }
 #define _sprintf sprintf
 
-extern unsigned char LAB_0088938b;
-
 // a CVector by value (ret 0xc)
 inline CVector MakeVecArg_51ff(float x, float y, float z) {
     CVector v = {x, y, z};

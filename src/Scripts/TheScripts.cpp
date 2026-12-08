@@ -9487,7 +9487,7 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 // commands 1200-1299; written lazily: a command not written yet stops at its original case label
-int Func_56f430(unsigned int* pos);                             // 0x56f430
+intptr_t Func_56f430(unsigned int* pos);                           // 0x56f430
 void Func_594f60(const char* text, int number, unsigned char a, char quick); // 0x594f60
 // 0x490ef0
 char CRunningScript::ProcessCommands1200To1299(int command) {
@@ -9666,7 +9666,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
             float pos[3] = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
             int pedType = gScriptParams[0].iParam;
             int model = gScriptParams[1].iParam;
-            int arg = Func_56f430((unsigned int*)pos);
+            intptr_t arg = Func_56f430((unsigned int*)pos);
             CPed* ped = AddPed(pedType, model, (CVector*)pos, true);
             CTask* t = new CTaskComplexUseSwatRope(arg);
             CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
@@ -10790,9 +10790,7 @@ void HighlightImportantAngledArea(intptr_t param_1, float param_2, float param_3
     float fVar3;
     float fVar4;
     long double fVar5;
-    float local_18;
-    float local_14;
-    float local_10;
+    CVector local_18;
     float local_c;
     float local_8;
 
@@ -10835,14 +10833,14 @@ void HighlightImportantAngledArea(intptr_t param_1, float param_2, float param_3
         param_4 = fVar1;
     }
     local_c = fVar3;
-    local_18 = (param_5 + local_8) * k;
-    local_14 = (param_4 + local_c) * k;
+    local_18.x = (param_5 + local_8) * k;
+    local_18.y = (param_4 + local_c) * k;
     fVar5 = (long double)param_10;
     if (fVar5 < (long double)-100.0 != (fVar5 == (long double)-100.0)) {
-        fVar5 = (long double)FindGroundZFor2DCoord((float)(local_18), (float)(local_14));
+        fVar5 = (long double)FindGroundZFor2DCoord((float)(local_18.x), (float)(local_18.y));
     }
-    local_10 = (float)fVar5;
-    Func_74c740(param_1, (int)(2), (int)(0), (CVector*)(&local_18), (float)(param_5 - local_18), (float)(0.0), (float)(0.0), (float)(local_14 - param_4), (int)(0));
+    local_18.z = (float)fVar5;
+    Func_74c740(param_1, (int)(2), (int)(0), &local_18, (float)(param_5 - local_18.x), (float)(0.0), (float)(0.0), (float)(local_18.y - param_4), (int)(0));
     return;
 }
 

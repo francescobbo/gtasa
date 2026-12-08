@@ -81,7 +81,7 @@ void Func_778700() {}
 // 0x778710
 void* RwMallocAlign(RwUInt32 size, RwUInt32 align, RwUInt32 unused) {
     char* raw = (char*)malloc(size + align);
-    char* p = (char*)((intptr_t)(raw + align) & ~(align - 1));
+    char* p = (char*)((intptr_t)(raw + align) & ~(intptr_t)(align - 1));
     ((void**)p)[-1] = raw;
     return p;
 }
@@ -110,7 +110,7 @@ int Func_778800(int a0) { return g_d18984[a0]; }
 // 0x778820
 void* MallocAligned_778820(int size, int align, int unused) {
     char* raw = (char*)malloc(size + align);
-    char* p = (char*)((intptr_t)(raw + align) & ~(align - 1));
+    char* p = (char*)((intptr_t)(raw + align) & ~(intptr_t)(align - 1));
     ((void**)p)[-1] = raw;
     return p;
 }
@@ -278,7 +278,7 @@ void* Func_778c20(unsigned size, int align) {
         g_d18988[idx] += bytes;
         g_d18984[idx]++;
     }
-    char* r = (char*)(((uintptr_t)(q + align)) & ~(unsigned)(align - 1));
+    char* r = (char*)(((uintptr_t)(q + align)) & ~(uintptr_t)(align - 1));
     ((char**)r)[-1] = q;
     return r;
 }

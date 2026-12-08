@@ -81,13 +81,13 @@ void* Func_766820(void* obj, int, int) { return obj; }
 
 // 0x766830
 void* Func_766830(void* obj, int, int) {
-    RWPLUGINOFFSET(FrameHierarchyData, obj, gPlugin_94d880)->hierarchyId = 0;
+    RWPLUGINOFFSET(FrameHierarchyData, obj, gPlugin_94d880)->modelInfo = 0; // the whole union
     return obj;
 }
 
 // 0x766850
 void* Func_766850(void* dst, const void* src, RwInt32, RwInt32) {
-    RWPLUGINOFFSET(FrameHierarchyData, dst, gPlugin_94d880)->hierarchyId = RWPLUGINOFFSET(FrameHierarchyData, src, gPlugin_94d880)->hierarchyId;
+    *RWPLUGINOFFSET(FrameHierarchyData, dst, gPlugin_94d880) = *RWPLUGINOFFSET(const FrameHierarchyData, src, gPlugin_94d880);
     return dst;
 }
 

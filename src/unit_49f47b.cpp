@@ -2844,10 +2844,8 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     unsigned int uVar5;
     unsigned char local_3c[16];
     float local_2c;
-    float local_20;
-    float local_1c;
-    float local_93f578;
-    float local_93f584;
+    CVector local_20;
+    float local_14;
     float local_10;
     float local_c;
     CFx* local_8;
@@ -2860,45 +2858,45 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
         } else {
             pfVar3 = &gCamera.m_matrix->pos.x;
         }
-        local_20 = *pfVar3 - *param_2;
-        local_1c = pfVar3[1] - param_2[1];
-        local_93f578 = pfVar3[2] - param_2[2];
-        if (local_93f578 * local_93f578 + local_1c * local_1c + local_20 * local_20 <= 625.0f) {
+        local_20.x = *pfVar3 - *param_2;
+        local_20.y = pfVar3[1] - param_2[1];
+        local_20.z = pfVar3[2] - param_2[2];
+        if (local_20.z * local_20.z + local_20.y * local_20.y + local_20.x * local_20.x <= 625.0f) {
             new (local_3c) CFxPrtMult((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
             if (0 < param_4) {
                 do {
                     iVar4 = rand();
                     local_2c = (float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.30000001192092896 +
                                (float)0.699999988079071;
-                    local_93f578 = (float)1.5;
-                    local_20 = *param_3 * local_93f578;
-                    local_1c = param_3[1] * local_93f578;
-                    local_93f578 = local_93f578 * param_3[2];
+                    local_20.z = (float)1.5;
+                    local_20.x = *param_3 * local_20.z;
+                    local_20.y = param_3[1] * local_20.z;
+                    local_20.z = local_20.z * param_3[2];
                     iVar4 = rand();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
-                    local_20 = ((fVar1 + fVar1) - (float)1.0) + local_20;
+                    local_20.x = ((fVar1 + fVar1) - (float)1.0) + local_20.x;
                     iVar4 = rand();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
-                    local_1c = ((fVar1 + fVar1) - (float)1.0) + local_1c;
+                    local_20.y = ((fVar1 + fVar1) - (float)1.0) + local_20.y;
                     iVar4 = rand();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
-                    local_93f578 = ((fVar1 + fVar1) - (float)1.0) + local_93f578;
-                    gFx.prt_blood->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
+                    local_20.z = ((fVar1 + fVar1) - (float)1.0) + local_20.z;
+                    gFx.prt_blood->AddParticle((CVector*)(param_2), &local_20, (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
                     param_4 = param_4 + -1;
                     param_1 = local_8;
                 } while (param_4 != 0);
             }
-            local_93f578 = (float)0.5;
-            local_20 = *param_3 * local_93f578;
-            local_1c = param_3[1] * local_93f578;
-            local_93f578 = local_93f578 * param_3[2];
-            local_93f584 = *param_2 + local_20;
-            local_10 = param_2[1] + local_1c;
-            local_c = param_2[2] + local_93f578;
+            local_20.z = (float)0.5;
+            local_20.x = *param_3 * local_20.z;
+            local_20.y = param_3[1] * local_20.z;
+            local_20.z = local_20.z * param_3[2];
+            local_14 = *param_2 + local_20.x;
+            local_10 = param_2[1] + local_20.y;
+            local_c = param_2[2] + local_20.z;
             iVar4 = rand();
-            local_93f584 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
+            local_14 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
                         (float)0.10000000149011612) +
-                       local_93f584;
+                       local_14;
             iVar4 = rand();
             param_1->field_50 = param_1->field_50 + 1;
             uVar5 = (unsigned int)param_1->field_50 & 7;

@@ -100,8 +100,7 @@ short CAEVehicleAudioEntity::RequestBankSlot(short bank) {
     }
     int slot = freeSlot + 7;
     AESoundManager.CancelSoundsInBankSlot(slot, 1);
-    // sic: the original loads the caller's full dword, not the short
-    AEAudioHardware.LoadSoundBank(*(int*)&bank, slot);
+    AEAudioHardware.LoadSoundBank(bank, slot);
     gVehicleAudioBankSlots[freeSlot].BankID = bank;
     gVehicleAudioBankSlots[freeSlot].RefCount = 1;
     return freeSlot + 7;
@@ -342,7 +341,7 @@ void CAEVehicleAudioEntity::AddAudioEvent(int ev, float a) {
         }
         case 0x64:
             v = (float)fe[100];
-            if (m_DummySlot == -1 || !AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, m_DummySlot))
+            if (m_DummySlot == -1 || !AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
                 break;
             sfx = (short)RandomTrackIndex(3, 5);
             InitialiseVehicleEventSound(s, this, m_DummySlot, sfx, v);
@@ -1102,7 +1101,7 @@ __declspec(noinline) // called, not inlined, by the original (its CAESound local
 // 0x5062c0
 void CAEVehicleAudioEntity::PlayTrainBrakeSound(int sfx, float speed, float vol) {
     CAESound unused;
-    if (m_PlayerEngineBank == -1 || !AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28))
+    if (m_PlayerEngineBank == -1 || !AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28))
         return;
     vol = m_EventVolume + vol;
     if (m_SurfaceSoundType == (short)sfx) {
@@ -1476,8 +1475,7 @@ void CAEVehicleAudioEntity::UpdateGenericVehicleSound(short idx, short bankSlot,
     CAESound*& cur = m_EngineSounds[idx].Sound;
     vol = m_EventVolume + vol;
     if (!cur) {
-        // unidiomatic, matches the original: it passes the short args as full dwords (mov, not movsx)
-        if (AEAudioHardware.IsSoundBankLoaded(*(int*)&bank, *(int*)&bankSlot)) {
+        if (AEAudioHardware.IsSoundBankLoaded(bank, bankSlot)) {
             CVector* p = GetVehicleAudioPosition(m_Entity);
             m_Sound.Initialise(bankSlot, sfx, this, *p, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             m_Sound.m_RollOffFactor = a6;
@@ -1575,7 +1573,7 @@ void CAEVehicleAudioEntity::UpdateBoatSound(short idx, short bankSlot, short sfx
                     a6 = gBoatSecondaryRollOff;
                     break;
                 case 2:
-                    ok = AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot);
+                    ok = AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot);
                     a6 = gBoatEngineRollOff;
                     break;
                 default:
@@ -1635,11 +1633,11 @@ void CAEVehicleAudioEntity::UpdateTrainSound(short idx, short bankSlot, short sf
                     a6 = gTrainBrakeRollOff;
                     break;
                 case 2:
-                    ok = AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot);
+                    ok = AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot);
                     a6 = m_DummyEngineBank == 0x85 ? gTrainSpecialTrackRollOff : gTrainTrackRollOff;
                     break;
                 case 1:
-                    ok = AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot);
+                    ok = AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot);
                     a6 = m_DummyEngineBank == 0x85 ? gTrainSpecialEngineRollOff : gTrainEngineRollOff;
                     break;
                 default:
@@ -1669,7 +1667,7 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(tVehicleAudioParams* params) 
         if (s == -1)
             return;
     }
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, m_DummySlot)) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
         unsigned short i = m_DummySlot - 7;
         if (i < 10 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank)
             return;
@@ -1735,11 +1733,11 @@ void CAEVehicleAudioEntity::PlayBicycleSound(short idx, short bankSlot, short sf
         return;
     switch (idx) {
         case 1:
-            if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot))
+            if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
                 return;
             break;
         case 2:
-            if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28))
+            if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28))
                 return;
             break;
         case 3:
@@ -1825,7 +1823,7 @@ void CAEVehicleAudioEntity::ProcessDummyBicycle(tVehicleAudioParams* params) {
         if (m_DummySlot == -1)
             return;
     }
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot)) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
         unsigned short i = m_DummySlot - 7;
         if (i <= 9) {
             bool same = gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank;
@@ -1908,7 +1906,7 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(tVehicleAudioParams* params)
         if (m_DummySlot == -1)
             return;
     }
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot)) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
         unsigned short i = m_DummySlot - 7;
         bool same = i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank;
         if (same)
@@ -2224,8 +2222,7 @@ short CAEVehicleAudioEntity::DemandBankSlot(short bank) {
     }
     int slot = freeSlot + 7;
     AESoundManager.CancelSoundsInBankSlot(slot, 1);
-    // sic: the original loads the caller's full dword, not the short
-    AEAudioHardware.LoadSoundBank(*(int*)&bank, slot);
+    AEAudioHardware.LoadSoundBank(bank, slot);
     gVehicleAudioBankSlots[freeSlot].BankID = bank;
     gVehicleAudioBankSlots[freeSlot].RefCount = 1;
     return freeSlot + 7;
@@ -2254,8 +2251,8 @@ void CAEVehicleAudioEntity::JustGotInVehicleAsDriver() {
             return;
         if (m_DummySlot == -1)
             m_DummySlot = DemandBankSlot(m_DummyEngineBank);
-        if (!AEAudioHardware.IsSoundBankLoaded((unsigned short)m_PlayerEngineBank, 0x28))
-            AEAudioHardware.LoadSoundBank((unsigned short)m_PlayerEngineBank, 0x28);
+        if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28))
+            AEAudioHardware.LoadSoundBank(m_PlayerEngineBank, 0x28);
         if (m_State == VEHICLE_ENGINE_DUMMY_IDLE && m_DummySlot != -1) {
             for (short i = 0; i < 12; i++)
                 if (i != 2)
@@ -2271,9 +2268,9 @@ void CAEVehicleAudioEntity::JustGotInVehicleAsDriver() {
     if (audioType == VEHICLE_AUDIO_PLANE || audioType == VEHICLE_AUDIO_HELICOPTER || audioType == VEHICLE_AUDIO_SEAPLANE) {
         for (short i = 0; i < 12; i++)
             CancelVehicleEngineSound(i);
-        if (m_PlayerEngineBank != -1 && !AEAudioHardware.IsSoundBankLoaded((unsigned short)m_PlayerEngineBank, 0x28)) {
+        if (m_PlayerEngineBank != -1 && !AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28)) {
             StopSoundsInPlayerEngineBankSlot();
-            AEAudioHardware.LoadSoundBank((unsigned short)m_PlayerEngineBank, 0x28);
+            AEAudioHardware.LoadSoundBank(m_PlayerEngineBank, 0x28);
         }
         if (m_DummyEngineBank != -1 && m_DummySlot == -1)
             m_DummySlot = DemandBankSlot(m_DummyEngineBank);
@@ -2307,15 +2304,15 @@ void CAEVehicleAudioEntity::JustGotInVehicleAsDriver() {
             m_DummySlot = DemandBankSlot(m_DummyEngineBank);
     } else
         return;
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short)m_PlayerEngineBank, 0x28))
-        AEAudioHardware.LoadSoundBank((unsigned short)m_PlayerEngineBank, 0x28);
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28))
+        AEAudioHardware.LoadSoundBank(m_PlayerEngineBank, 0x28);
 }
 
 // the player's bike engine: as 0x50b990, plus a countdown (0xbfb070, set to 6 when +0x818 > 5 and +0x820 changes
 // sign) and the last +0x820
 // 0x50bc10
 void CAEVehicleAudioEntity::ProcessPlayerBicycle(tVehicleAudioParams* params) {
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot))
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
         return;
     CVehicle* v = params->Vehicle;
     if (((CBmx*)v)->m_fControlPedaling > 5.0f && ((CBmx*)v)->m_fCrankAngle * gPlayerBicyclePreviousCrankAngle < 0.0f && gPlayerBicyclePedalImpulse == 0.0f)
@@ -2335,7 +2332,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(tVehicleAudioParams* params) {
         if (m_DummySlot == -1)
             return;
     }
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot)) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
         unsigned short i = m_DummySlot - 7;
         if (i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank)
             return;
@@ -2552,7 +2549,7 @@ void InitDummyRCCarVolumeCurve() {
 
 // 0x500960
 bool CAEVehicleAudioEntity::IsAccInhibited(tVehicleAudioParams* params) {
-    if (AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) && params->ThisBrake <= 0 && !params->IsHandbrakeOn && !(params->WheelSpin > 5.0f) && params->NumDriveWheelsOnGround)
+    if (AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28) && params->ThisBrake <= 0 && !params->IsHandbrakeOn && !(params->WheelSpin > 5.0f) && params->NumDriveWheelsOnGround)
         return false;
     return true;
 }
@@ -2708,13 +2705,13 @@ int CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(short idx, float speed
     switch (i - 1) {
         case 0:
         case 1:
-            if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, slot))
+            if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, slot))
                 return -1;
             break;
         case 2:
         case 3:
         case 4:
-            if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28))
+            if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28))
                 return -1;
             break;
     }
@@ -2928,7 +2925,7 @@ static bool IsRcEngineBankReady(CAEVehicleAudioEntity* self) {
         if (slot == -1)
             return false;
     }
-    if (AEAudioHardware.IsSoundBankLoaded((unsigned short&)self->m_DummyEngineBank, slot))
+    if (AEAudioHardware.IsSoundBankLoaded(self->m_DummyEngineBank, slot))
         return true;
     unsigned short i = (unsigned short)(slot - 7);
     if (i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == self->m_DummyEngineBank)
@@ -3254,7 +3251,7 @@ void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(tVehicleAudioParams* param
         if (s == -1)
             return;
     }
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, m_DummySlot)) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
         unsigned short i = m_DummySlot - 7;
         if (i < 10 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank)
             return;
@@ -3489,7 +3486,7 @@ static bool IsEngineBankReady(CAEVehicleAudioEntity* self) {
         if (slot == -1)
             return false;
     }
-    if (AEAudioHardware.IsSoundBankLoaded((unsigned short&)self->m_DummyEngineBank, slot))
+    if (AEAudioHardware.IsSoundBankLoaded(self->m_DummyEngineBank, slot))
         return true;
     unsigned short i = (unsigned short)(slot - 7);
     if (i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == self->m_DummyEngineBank)
@@ -3509,7 +3506,7 @@ void CAEVehicleAudioEntity::ProcessDummyRCCar(tVehicleAudioParams* params) {
         if (m_DummySlot == -1)
             return;
     }
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot)) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
         unsigned short i = m_DummySlot - 7;
         bool same = i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank;
         if (same)
@@ -3647,7 +3644,7 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(tVehicleAudioParams* params) {
         if (m_DummySlot == -1)
             return;
     }
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot)) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
         unsigned short i = m_DummySlot - 7;
         bool same = i <= 9 && gVehicleAudioBankSlots[(short)i].BankID == m_DummyEngineBank;
         if (same)
@@ -3700,7 +3697,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleAudioParams* params) 
         if (m_DummySlot == -1)
             return;
     }
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, (unsigned short&)m_DummySlot)) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
         if (VehicleBankSlotHasBank(m_DummySlot, m_DummyEngineBank))
             return;
         m_DummySlot = RequestBankSlot((unsigned short&)m_DummyEngineBank);
@@ -3839,7 +3836,7 @@ play:
 // 0x508d40
 void CAEVehicleAudioEntity::ProcessPlayerProp(tVehicleAudioParams* params) {
     CMatrix cam;
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     CVehicle* v = params->Vehicle;
     if (!(v->m_vehicleFlagBytes[0] & 0x10)) {
@@ -4008,7 +4005,7 @@ static float EaseEngineFrequency(float& cur, float speed) {
 void CAEVehicleAudioEntity::ProcessAIProp(tVehicleAudioParams* params) {
     CMatrix cam;
     float pedal = 0.0f;
-    if (!AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13) || !AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28))
+    if (!AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13) || !AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28))
         return;
     CVehicle* v = params->Vehicle;
     bool prop = v->m_autoPilot.m_vehicleRecordingId >= 0;
@@ -4146,7 +4143,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(tVehicleAudioParams* params) {
 // 0x509fd0
 void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
     CMatrix cam;
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
     float c = 1.0f < r ? 1.0f : r;
@@ -4205,7 +4202,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(tVehicleAudioParams* params) {
 // 0x50a500
 void CAEVehicleAudioEntity::ProcessAIHeli(tVehicleAudioParams* params) {
     CMatrix cam;
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     float r = (float)(((CAutomobile*)params->Vehicle)->m_wheelSpeed[1] / 0.2199999988079071);
     float c = 1.0f < r ? 1.0f : r;
@@ -4324,7 +4321,7 @@ drone:
 void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(tVehicleAudioParams* params) {
     CMatrix cam;
     float pedal = 0.0f;
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
+    if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, 0x28) || !AEAudioHardware.IsSoundBankLoaded(0x8a, 0x13))
         return;
     float t = (float)(((CBoat*)params->Vehicle)->m_EngineSpeed / 0.2199999988079071);
     GetAccelAndBrake(params);
@@ -4386,7 +4383,7 @@ static void UpdateAudioGearAfterDownshift(CAEVehicleAudioEntity* self, tVehicleA
 // 0x5077b0
 void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(tVehicleAudioParams* params) {
     CVehicle* veh = params->Vehicle;
-    if (!AEAudioHardware.IsSoundBankLoaded((unsigned short&)m_DummyEngineBank, m_DummySlot))
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
         return;
     GetAccelAndBrake(params);
     CTransmission* trans = params->Transmission;

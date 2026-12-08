@@ -53,6 +53,7 @@
 #include "rw_api.h"
 #include "World.h"
 #include "unit_753ae0.h"
+#include "RwTexture.h"
 extern int gSavedRS_cdb1b0[10]; // 0xcdb1b0
 CQueuedQuad gQueuedQuads_cea020[32]; // 0xcea020
 CSkidmark gSkidmarks[32]; // 0xce6890
@@ -1091,7 +1092,7 @@ void RenderQueuedQuads() {
             continue;
         if (tex != gShadowTextures_cdb2f0[9]) {
             FlushMarkerBuffer_74e5f0();
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gShadowTextures_cdb2f0[9]);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gShadowTextures_cdb2f0[9])->raster);
             tex = gShadowTextures_cdb2f0[9];
         }
         unsigned col = (((unsigned)q->r | 0xffffff00) << 8 | q->g) << 8 | q->b;
@@ -1983,7 +1984,7 @@ void CCheckpoint::Render() {
             top.z = m->m_Pos.z + 3.0;
             bool arrow = false;
             if (m->m_Type == 1) {
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gFinishFlagTex_ce94f4);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gFinishFlagTex_ce94f4)->raster);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
                 RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
@@ -2363,7 +2364,7 @@ void RenderSkidmarks() {
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 1);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gSkidTexture_ce6888);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gSkidTexture_ce6888)->raster);
     for (int m = 0; m < 32; m++) {
         CSkidmark* k = &gSkidmarks[m];
         unsigned char st = k->state;

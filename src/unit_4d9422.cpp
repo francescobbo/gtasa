@@ -15,7 +15,6 @@
 #include "BaseModelInfo.h"
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
-#include "AnimBlendAssocGroupArray.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimBlendSequence.h"
 #include "unit_763a90.h"
@@ -166,7 +165,7 @@ void* GetAnimHierarchy(void* clump) {
     if (!Func_4e0670((RwObject*)clump))
         return 0;
     if (*data)
-        return *data - 4;
+        return CAnimBlendAssociation::FromLink(*data);
     return 0;
 }
 
@@ -410,7 +409,7 @@ CAnimBlendClumpData* CAnimBlendClumpData::Func_4e00b0(char a0) {
 // anim blend plugin: constructor of the clump extension (no blend data yet)
 // 0x4e00e0
 void* ClumpAnimConstruct(void* obj, RwInt32 offset, RwInt32) {
-    *RWPLUGINOFFSET(int, obj, offset) = 0;
+    *RWPLUGINOFFSET(CAnimBlendClumpData*, obj, offset) = 0;
     return obj;
 }
 
@@ -429,7 +428,7 @@ CInterpFrame* RpAnimBlendKeyFrameInterpolate(CInterpFrame* p0) {
 // Plugin 0x253f2fb and its descriptor (0x1c / 0x24 sizes).
 // 0x4e0310
 int RpAnimBlendPluginAttach() {
-    gPluginAnim = RpClumpRegisterPlugin(4, 0x253f2fb, ClumpAnimConstruct, ClumpAnimDestruct, ClumpAnimCopy);
+    gPluginAnim = RpClumpRegisterPlugin(sizeof(CAnimBlendClumpData*), 0x253f2fb, ClumpAnimConstruct, ClumpAnimDestruct, ClumpAnimCopy);
     if (gPluginAnim < 0)
         return 0;
     RtAnimInterpolatorInfo d;
@@ -762,7 +761,7 @@ CAnimBlendFrameData* gFoundFrame_bd6f50; // 0xbd6f50
 void CAnimBlendClumpData::SetNumFrames(int n) {
     if (frames)
         RwFreeAlign(frames);
-    frames = (CAnimBlendFrameData*)RwMallocAlign(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    frames = (CAnimBlendFrameData*)RwMallocAlign(((n * sizeof(CAnimBlendFrameData) - 1u >> 6) + 1) * 0x40, 0x40, 0);
     numFrames = n;
 }
 // 0x4d94e0
@@ -1028,10 +1027,10 @@ void InitClumpAnimData(RwObject* clump) {
 // clump association list walks: links at assoc +4, blend amount +0x18, flags +0x2e (0x10 partial)
 // the two non-partial associations with the highest blend (second and its blend optional)
 // 0x4e0820
-char* RpAnimBlendClumpGetMainAssociation(RwObject* clump, char** second, float* blend) {
+CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnimBlendAssociation** second, float* blend) {
     float best = 0.0f, next = 0.0f;
-    char* main = 0;
-    char* sec = 0;
+    CAnimBlendAssociation* main = 0;
+    CAnimBlendAssociation* sec = 0;
     for (char* l = **RWPLUGINOFFSET(char**, clump, gPluginAnim); l; l = *(char**)l) {
         CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
         unsigned char pf = (unsigned char)a->flags;
@@ -1040,11 +1039,11 @@ char* RpAnimBlendClumpGetMainAssociation(RwObject* clump, char** second, float* 
         if (a->blendAmount > best) {
             sec = main;
             next = best;
-            main = l - 4;
+            main = a;
             best = a->blendAmount;
         } else if (a->blendAmount > next) {
             next = a->blendAmount;
-            sec = l - 4;
+            sec = a;
         }
     }
     if (second)
@@ -1055,9 +1054,9 @@ char* RpAnimBlendClumpGetMainAssociation(RwObject* clump, char** second, float* 
 }
 // the partial association with the highest blend
 // 0x4e08b0
-char* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump) {
+CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump) {
     float best = 0.0f;
-    char* main = 0;
+    CAnimBlendAssociation* main = 0;
     char* l = **RWPLUGINOFFSET(char**, clump, gPluginAnim);
     while (l) {
         CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
@@ -1065,7 +1064,7 @@ char* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump) {
         unsigned char b = f >> 4;
         if ((b & 1) && a->blendAmount > best) {
             best = a->blendAmount;
-            main = l - 4;
+            main = a;
         }
         l = *(char**)l;
     }
@@ -1145,15 +1144,7 @@ void LoadAnimFiles() {
     LoadAnimFile(s, true, 0);
     RwStreamClose((RwStream *)s, 0);
     int n = g_bc6120;
-    CAnimBlendAssocGroupArray* p = (CAnimBlendAssocGroupArray*)operator new(n * 0x14 + 4);
-    CAnimBlendAssocGroup* g = 0;
-    if (p) {
-        p->count = n;
-        g = p->groups;
-        for (int i = 0; i < n; i++)
-            new (&g[i]) CAnimBlendAssocGroup;
-    }
-    gAnimAssocGroups = g;
+    gAnimAssocGroups = new CAnimBlendAssocGroup[n];
     CreateAnimAssocGroups();
 }
 
@@ -1335,7 +1326,7 @@ void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation& s) {
     animId = s.animId;
     groupId = s.groupId;
     int n = numNodes;
-    nodes = (CAnimBlendNode*)RwMallocAlign(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    nodes = (CAnimBlendNode*)RwMallocAlign(((n * sizeof(CAnimBlendNode) - 1u >> 6) + 1) * 0x40, 0x40, 0);
     for (int i = 0; i < n; i++)
         nodes[i].Init();
     for (int i = 0; i < numNodes; i++) {
@@ -2676,7 +2667,7 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name) {
     unsigned key = HashKeyUpper(name);
     for (char* link = *head; link; link = *(char**)link)
         if ((CAnimBlendAssociation::FromLink(link))->hier->hash == key)
-            return link - 4;
+            return CAnimBlendAssociation::FromLink(link);
     return 0;
 }
 

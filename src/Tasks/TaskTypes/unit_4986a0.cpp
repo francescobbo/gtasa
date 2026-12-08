@@ -1255,44 +1255,28 @@ CEntitySeekPosCalculatorRadiusAngleOffset::CEntitySeekPosCalculatorRadiusAngleOf
 CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
 int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
 
-// 0x498fb0
-unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
-    char cVar1;
-    int fVar2;
-    CCheckpoint* pCheckpoint;
-    unsigned int uVar4;
-    float local_28;
-    unsigned int local_24;
-    unsigned int local_20;
-    float local_1c;
-    unsigned int local_93f578;
-    unsigned int local_93f584;
-    unsigned int local_10;
-    unsigned int local_c;
-    unsigned int local_8;
+// CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries
+static inline CVector MakeVector(float x, float y, float z) {
+    CVector v = {x, y, z};
+    return v;
+}
 
-    uVar4 = 0;
-    cVar1 = gScrN[0].m_bUsed;
-    while ((cVar1 != '\0' && (uVar4 < 0x14))) {
-        uVar4 = uVar4 + 1;
-        cVar1 = gScrN[uVar4].m_bUsed;
+// 0x498fb0
+unsigned int Func_498fb0(float x, float y, float z, float toX, float toY, float toZ, float radius, unsigned int type) {
+    unsigned int i = 0;
+    while (gScrN[i].m_bUsed && i < 0x14) {
+        i++;
     }
-    gScrN[uVar4].m_bUsed = 1;
-    fVar2 = GetScriptThingHandle_488ad0((int)(uVar4), (unsigned char)(3));
-    local_28 = (float)param_1;
-    local_24 = param_2;
-    local_10 = param_4;
-    local_1c = (float)param_4;
-    local_c = param_5;
-    local_8 = param_6;
-    local_20 = param_3;
-    local_93f578 = param_5;
-    local_93f584 = param_6;
-    switch (param_8) {
+    gScrN[i].m_bUsed = 1;
+    int handle = GetScriptThingHandle_488ad0((int)(i), (unsigned char)(3));
+    CVector pos = MakeVector(x, y, z);
+    CVector to = MakeVector(toX, toY, toZ);
+    unsigned char a, b, g, r; // sic: left unset for a type above 8 (the original passes whatever its argument slots hold)
+    switch (type) {
         case 0:
         case 1:
         case 2:
-            param_1 = 0x20;
+            a = 0x20;
             break;
         case 3:
         case 4:
@@ -1300,19 +1284,19 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
         case 6:
         case 7:
         case 8:
-            param_1 = 0x60;
+            a = 0x60;
             break;
         default:
             goto switchD_00499040_default;
     }
-    param_2 = 0;
-    param_3 = 0;
-    param_4 = 0xff;
+    b = 0;
+    g = 0;
+    r = 0xff;
 switchD_00499040_default:
-    pCheckpoint = Func_74f0c0(fVar2, (short)((short)param_8), (CVector*)(&local_28), (CVector*)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(0.075f), (short)(0));
+    CCheckpoint* pCheckpoint = Func_74f0c0(handle, (short)type, &pos, &to, radius, r, g, b, a, (short)(0x400), (float)(0.075f), (short)(0));
     gNumScriptThings3_abb9f8_4990 = gNumScriptThings3_abb9f8_4990 + 1;
-    gScrN[uVar4].m_Checkpoint = pCheckpoint;
-    return (unsigned int)fVar2;
+    gScrN[i].m_Checkpoint = pCheckpoint;
+    return (unsigned int)handle;
 }
 
 // 0x499910: Scripts/unit_4993c0.cpp

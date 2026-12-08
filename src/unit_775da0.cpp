@@ -23,6 +23,7 @@
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
 #include "WeaponEffectRecord.h"
+#include "RwTexture.h"
 
 // Unit 0x775da0-0x7773a0 (split from platform/unit_70a21d.cpp; start: low objmap boundary): weapon effects, weapon info.
 int FindTxdSlot(const char* name);                       // 0x765ea0
@@ -168,7 +169,7 @@ void RenderWeaponEffects() {
                 RwRenderStateSet(0xc, 1);
                 RwRenderStateSet(10, 5);
                 RwRenderStateSet(0xb, 6);
-                RwRenderStateSet(1, *(int*)gLockonTex_d16268);
+                RwRenderStateSet(1, ((RwTexture*)gLockonTex_d16268)->raster);
                 float sc2[2] = {0.95f, 1.05f};
                 for (int k = 0; k < 2; k++) {
                     float hh = (float)(Min(20.0f, h) * 1.8 * sc2[k]);
@@ -179,7 +180,7 @@ void RenderWeaponEffects() {
                 float wc = w > 28.0 ? 28.0f : w;
                 DrawSpriteRotated(sc.x, sc.y, sc.z, (float)(1.8 * wc), (float)(hc * 1.8), t->m_Color.r, t->m_Color.g, t->m_Color.b, 0xff,
                                   0.01f, 0.0f, t->m_Color.a);
-                RwRenderStateSet(1, *(int*)gLockonFireTex_d1626c);
+                RwRenderStateSet(1, ((RwTexture*)gLockonFireTex_d1626c)->raster);
                 float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
                 t->m_LockOnDist = (float)(t->m_LockOnDist - 20.0 * ang);
                 if (0.0f > t->m_LockOnDist)
@@ -319,7 +320,7 @@ void RenderWeaponEffects() {
         RwRenderStateSet(0xc, 1);
         RwRenderStateSet(10, 5);
         RwRenderStateSet(0xb, 6);
-        RwRenderStateSet(1, *(int*)gTargetTex_d16270);
+        RwRenderStateSet(1, ((RwTexture*)gTargetTex_d16270)->raster);
         float* cross = &gCamera.m_cams[cam].m_fX_Targetting; // +0x108 of the camera (0xbfc6c4 = m_cams[0] + 0x108); y at +0x10c
         float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
         DrawSpriteRotated((float)((cross[0] + 1.0f) * gScreenW * 0.5), (float)((cross[1] + 1.0f) * gScreenH * 0.5),

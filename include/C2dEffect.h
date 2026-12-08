@@ -87,5 +87,5 @@ class C2dEffectStore { // 0xbc3a20
 public:
     void ForAll(void (C2dEffect::*fn)()); // 0x4d0300
     int count;                            // +0x0
-    C2dEffect items[1];                   // +0x4 (open length)
+    C2dEffect items[100];                 // +0x4: the global store holds 100 (0xbc3a20 + 4 + 100 * 0x40, the next global is at 0xbc5328); a geometry's plugin block (0x729860) allocates only its count
 };

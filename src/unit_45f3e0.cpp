@@ -118,8 +118,8 @@ static float Clamp4_45f(float v) {
         return -4.0f;
     return v;
 }
-char* RpAnimBlendClumpGetMainAssociation(RwObject* clump, char** second, float* blend); // 0x4e0820
-char* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump);                       // 0x4e08b0
+CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RwObject* clump, CAnimBlendAssociation** second, float* blend); // 0x4e0820
+CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump);                                        // 0x4e08b0
 static unsigned char PackClamped_45f(float v, float max, double scale) {
     float r = v <= max ? v : max;
     if (!(0.0 <= r))
@@ -129,10 +129,9 @@ static unsigned char PackClamped_45f(float v, float max, double scale) {
 // the ped's main, second and partial animations (id, time, speed, group; blend of the second)
 // 0x45f6d0
 void StorePedAnimation_45f6d0(CPed* ped, tReplayAnimState* out) {
-    char* second0;
+    CAnimBlendAssociation* second;
     float blend;
-    CAnimBlendAssociation* a = (CAnimBlendAssociation*)RpAnimBlendClumpGetMainAssociation(ped->m_rwObject, &second0, &blend);
-    CAnimBlendAssociation* second = (CAnimBlendAssociation*)second0;
+    CAnimBlendAssociation* a = RpAnimBlendClumpGetMainAssociation(ped->m_rwObject, &second, &blend);
     if (!a) {
         out->animId = 3;
         out->time = 0;
@@ -157,7 +156,7 @@ void StorePedAnimation_45f6d0(CPed* ped, tReplayAnimState* out) {
         out->second.blend = PackClamped_45f(blend, 2.0f, 127.5);
         out->second.groupId = (char)second->groupId;
     }
-    CAnimBlendAssociation* p = (CAnimBlendAssociation*)RpAnimBlendClumpGetMainPartialAssociation(ped->m_rwObject);
+    CAnimBlendAssociation* p = RpAnimBlendClumpGetMainPartialAssociation(ped->m_rwObject);
     if (p && p->animId >= 0) {
         out->partial.animId = p->animId;
         out->partial.time = PackClamped_45f(p->currentTime, 4.0f, 63.75);

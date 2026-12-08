@@ -20,7 +20,6 @@
 #include "BaseModelInfo.h"
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
-#include "AnimBlendAssocGroupArray.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimBlendSequence.h"
 #include "unit_763a90.h"

@@ -8,7 +8,6 @@
 #include "AnimBlendClumpData.h"
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
-#include "CAnimBlendStaticAssociationBlock.h"
 #include "RpAtomic.h"
 #include "rw_api.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
@@ -98,24 +97,16 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* blockName, RwObject* c
         numAssocs = 0;
     }
     block = CAnimManager::GetAnimationBlock(blockName);
-    CAnimBlendStaticAssociationBlock* p = (CAnimBlendStaticAssociationBlock*)operator new(n * 0x14 + 4);
-    CAnimBlendStaticAssociation* a = 0;
-    if (p) {
-        p->count = n;
-        a = p->assocs;
-        for (int i = 0; i < n; i++)
-            new (&a[i]) CAnimBlendStaticAssociation;
-    }
-    assocs = a;
+    assocs = new CAnimBlendStaticAssociation[n];
     numAssocs = 0;
     for (int i = 0; i < n; i++) {
         short id;
-        if (!*names[i])
-            id = -1;
-        else {
-            a[i].Init(clump, CAnimManager::GetAnimation(names[i], block));
+        if (*names[i]) {
+            CAnimBlendHierarchy* h = CAnimManager::GetAnimation(names[i], block);
+            assocs[i].Init(clump, h);
             id = (short)(idOffset + i);
-        }
+        } else
+            id = -1;
         assocs[i].animId = id;
         assocs[i].groupId = (short)groupId;
         numAssocs++;
@@ -187,7 +178,7 @@ void CAnimBlendAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) {
     CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     int count = (short)data->numFrames;
     numNodes = (short)count;
-    nodes = (CAnimBlendNode*)RwMallocAlign(((count * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    nodes = (CAnimBlendNode*)RwMallocAlign(((count * sizeof(CAnimBlendNode) - 1u >> 6) + 1) * 0x40, 0x40, 0);
     for (int i = 0; i < count; ++i)
         nodes[i].Init();
     for (int i = 0; i < numNodes; ++i)
@@ -312,16 +303,6 @@ extern int g_b26098;                                                           /
 void InitClumpAnimData(RwObject* clump);                                           // 0x4e0da0
 void* GetFirstAtomic(void* clump);                                             // 0x761690
 RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                              // 0x762330
-static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
-    CAnimBlendStaticAssociationBlock* p = (CAnimBlendStaticAssociationBlock*)operator new(n * 0x14 + 4);
-    if (!p)
-        return 0;
-    p->count = n;
-    CAnimBlendStaticAssociation* a = p->assocs;
-    for (int i = 0; i < n; i++)
-        new (&a[i]) CAnimBlendStaticAssociation;
-    return a;
-}
 // the association of anim h for a temporary instance of model mi
 static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi, CAnimBlendHierarchy* h) {
     RwObject* clump = mi->CreateInstance();
@@ -339,7 +320,7 @@ void CAnimBlendAssocGroup::CreateAssociations_4d8380(const char* blockName) {
     DestroyAssociations();
     block = CAnimManager::GetAnimationBlock(blockName);
     int n = block->numAnims;
-    assocs = NewAssocs_4d8(n);
+    assocs = new CAnimBlendStaticAssociation[n];
     numAssocs = 0;
     for (int i = 0; i < block->numAnims; i++) {
         CAnimBlendHierarchy* h = &gAnimations[block->firstAnimIdx + i];
@@ -365,7 +346,7 @@ void CAnimBlendAssocGroup::CreateAssociations_4d8520(const char* blockName, cons
     if (assocs)
         DestroyAssociations();
     block = CAnimManager::GetAnimationBlock(blockName);
-    assocs = NewAssocs_4d8(block->numAnims);
+    assocs = new CAnimBlendStaticAssociation[block->numAnims];
     numAssocs = 0;
     for (int i = 0; i < block->numAnims; i++) {
         CAnimBlendHierarchy* h = &gAnimations[block->firstAnimIdx + i];
@@ -425,7 +406,7 @@ void CAnimBlendStaticAssociation::AllocateNodes(int n) {
 
 // 0x4d8be0
 void CAnimBlendAssociation::AllocateAnimBlendNodeArray(int n) {
-    nodes = (CAnimBlendNode*)RwMallocAlign(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    nodes = (CAnimBlendNode*)RwMallocAlign(((n * sizeof(CAnimBlendNode) - 1u >> 6) + 1) * 0x40, 0x40, 0);
     for (int i = 0; i < n; i++)
         nodes[i].Init();
 }
@@ -439,7 +420,7 @@ void CAnimBlendAssociation::Init(CAnimBlendAssociation& o) {
     flags = o.flags;
     animId = o.animId;
     groupId = o.groupId;
-    nodes = (CAnimBlendNode*)RwMallocAlign(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    nodes = (CAnimBlendNode*)RwMallocAlign(((n * sizeof(CAnimBlendNode) - 1u >> 6) + 1) * 0x40, 0x40, 0);
     for (int i = 0; i < n; i++)
         nodes[i].Init();
     for (int i = 0; i < numNodes; i++) {

@@ -901,7 +901,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
     if (p == 0)
         return 0;
     if ((param_1->m_flags & 2) == 0) {
-        if (p->field_8 != 0) {
+        if (p->m_pSpheres != 0) {
             gDraft_bffbb4++;
             void* n = RwMemoryMove(p->m_pSpheres);
             if (n != p->m_pSpheres) {
@@ -919,7 +919,7 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
                     return 1;
             }
         }
-        if (p->field_c != 0) {
+        if (p->m_pBoxes != 0) {
             gDraft_bffbb4++;
             void* n = RwMemoryMove(p->m_pBoxes);
             if (n != p->m_pBoxes) {
@@ -944,8 +944,8 @@ bool Draft_54c010(CColModel* param_1, char param_2) {
         if (n != p) {
             param_1->m_pColData = n;
             intptr_t diff = (intptr_t)n - (intptr_t)p;
-            if (n->field_8 != 0) n->field_8 += diff;
-            if (n->field_c != 0) n->field_c += diff;
+            if (n->m_pSpheres != 0) n->m_pSpheres = (CColSphere*)((intptr_t)n->m_pSpheres + diff);
+            if (n->m_pBoxes != 0) n->m_pBoxes = (CColBox*)((intptr_t)n->m_pBoxes + diff);
             if (n->field_10 != 0) n->field_10 += diff; // char*: byte offsets, as the int add was
             if (n->m_pVertices != 0) n->m_pVertices = (char*)n->m_pVertices + diff;
             if (n->m_pTriangles != 0) n->m_pTriangles = (CColTriangle*)((intptr_t)n->m_pTriangles + diff);

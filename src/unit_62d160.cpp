@@ -1752,31 +1752,31 @@ bool Func_62d4d0(int* type, int* model, bool a, bool b);                        
 bool IsPlayerInSpecialArea();                                                                      // 0x4449a0
 
 // 0x631af0
-void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param_5, float param_6, float param_7) {
+void Func_631af0(int param_1, int param_2, int param_3, int param_4, CVector pos) {
     bool found = false; // the original keeps this in param_1's high byte
     if (param_1 != 4 || param_3 != 5) return;
     if (IsPlayerInSpecialArea()) return;
-    if (gCamera.IsSphereVisible((CVector*)&param_5, 1.5f)) {
+    if (gCamera.IsSphereVisible(&pos, 1.5f)) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
         CVector* pf = (pl->m_matrix == 0) ? pl->m_placement.GetPos() : &pl->m_matrix->pos;
-        float dy = param_6 - pf->y;
-        float dist = (float)sqrt((param_5 - pf->x) * (param_5 - pf->x) + dy * dy);
+        float dy = pos.y - pf->y;
+        float dist = (float)sqrt((pos.x - pf->x) * (pos.x - pf->x) + dy * dy);
         if (dist < Func_62f090() * 42.5) return;
     }
     int iVar5 = param_2;
     float radius = gModelInfos[param_2]->m_pColModel->m_boundSphereRadius;
-    if (!Func_624980((CVector*)&param_5, radius, -1, nullptr, true, true, true)) return;
-    float gz = GroundZ(param_5, param_6, param_7 + 1.0, &found, nullptr);
+    if (!Func_624980(&pos, radius, -1, nullptr, true, true, true)) return;
+    float gz = GroundZ(pos.x, pos.y, pos.z + 1.0, &found, nullptr);
     float z = gz + 1.0;
     if (!found) return;
-    if (z < param_7) z = param_7;
+    if (z < pos.z) z = pos.z;
     if (gModelInfos[iVar5]->m_pRwObject == 0) return;
-    CVector p1 = {param_5, param_6, z};
+    CVector p1 = {pos.x, pos.y, z};
     CPed* ped1 = AddPed(4, iVar5, &p1, true);
     if (ped1 == nullptr) return;
     SetClumpPluginInt(ped1->m_rwObject, 0);
     if (gModelInfos[param_4]->m_pRwObject == 0) return;
-    CVector p2 = {param_5, param_6, z};
+    CVector p2 = {pos.x, pos.y, z};
     CPed* ped2 = AddPed(5, param_4, &p2, true);
     if (ped2 == nullptr) return;
     float fA = ped1->GetWalkAnimationSpeed();
@@ -1798,21 +1798,22 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     (&((fA <= fB ? ped1 : ped2)->m_intelligence)->m_TaskMgr)->SetTask(t2, 3, 0);
     CPed* base = ped1; // iVar5 in the original is now the new ped
     CVector* pf = (ped1->m_matrix == 0) ? base->m_placement.GetPos() : &ped1->m_matrix->pos;
-    float x2 = pf->x + g_ca6dc0;
-    float y2 = pf->y + g_ca6dc4;
-    float z2 = pf->z + 0.0;
+    CVector pos2;
+    pos2.x = pf->x + g_ca6dc0;
+    pos2.y = pf->y + g_ca6dc4;
+    pos2.z = pf->z + 0.0;
     bool f2 = false;
-    float gz2 = GroundZ(x2, y2, z2 + 1.0, &f2, nullptr);
+    float gz2 = GroundZ(pos2.x, pos2.y, pos2.z + 1.0, &f2, nullptr);
     float z3 = gz2 + 1.0;
     if (!f2) {
         RemovePed_62e8f0((CEntity*)ped1);
         RemovePed_62e8f0((CEntity*)ped2);
         return;
     }
-    if (z3 < z2) z3 = z2;
-    ((CPlaceable*)ped2)->SetPosn(x2, y2, z3);
+    if (z3 < pos2.z) z3 = pos2.z;
+    ((CPlaceable*)ped2)->SetPosn(pos2.x, pos2.y, z3);
     CEntity* found3[3] = {nullptr, nullptr, nullptr};
-    Func_624980((CVector*)&x2, gModelInfos[param_4]->m_pColModel->m_boundSphereRadius, 3, found3, true, true, true);
+    Func_624980(&pos2, gModelInfos[param_4]->m_pColModel->m_boundSphereRadius, 3, found3, true, true, true);
     for (int i = 0;; i++) {
         CEntity* e = found3[i];
         if (!(e == nullptr || e == (CEntity*)ped1 || e == (CEntity*)ped2)) break;

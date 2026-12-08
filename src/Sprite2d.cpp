@@ -208,7 +208,7 @@ void CSprite2d::SetRenderState() {
     if (!m_pTexture)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, 0);
     else
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t) * (int*)m_pTexture);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)m_pTexture)->raster);
 }
 
 // Untextured rectangle (vertex alpha on unless opaque).
@@ -294,7 +294,7 @@ void CSprite2d::DrawWithBilinearOffset(const CRect& rc, const CRGBA& c) {
     RwRaster* raster = ((RwTexture*)m_pTexture)->raster;
     SetSpriteVertices(rc, c, c, c, c);
     Func_757ce0((float)raster->width, (float)raster->height);
-    ::SetRenderState(1, m_pTexture ? *(unsigned*)m_pTexture : 0);
+    RwRenderStateSet(1, m_pTexture ? ((RwTexture*)m_pTexture)->raster : NULL);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
 
@@ -351,7 +351,7 @@ void CSprite2d::Draw(float x, float y, float width, float height, const CRGBA& c
 // 0x757ee0
 void CSprite2d::Func_757ee0(const CRect& rc, const CRGBA& c) {
     SetSpriteVertices(rc, c, c, c, c);
-    ::SetRenderState(1, m_pTexture ? *(unsigned*)m_pTexture : 0);
+    RwRenderStateSet(1, m_pTexture ? ((RwTexture*)m_pTexture)->raster : NULL);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);
 }
@@ -362,7 +362,7 @@ void CSprite2d::Func_757fb0(CRect* p0, CRGBA c, float x1, float y1, float x2, fl
                                  float x3, float y3, float x4, float y4) {
     Func_756e80(p0, c, c, c, c, x1, y1, x2, y2, x3, y3, x4, y4);
     RwRenderStateSetFunction setState = gRwEngineInstance->dOpenDevice.fpRenderStateSet;
-    setState(1, (void*)(intptr_t)(!m_pTexture ? 0 : *(unsigned*)m_pTexture));
+    setState(1, !m_pTexture ? NULL : ((RwTexture*)m_pTexture)->raster);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);
 }
@@ -481,7 +481,7 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, in
 void CSprite2d::Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                                  const CRGBA& c) {
     SetQuadVertices_756d00(x1, y1, x2, y2, x3, y3, x4, y4, c, c, c, c);
-    ::SetRenderState(1, m_pTexture ? *(unsigned*)m_pTexture : 0);
+    RwRenderStateSet(1, m_pTexture ? ((RwTexture*)m_pTexture)->raster : NULL);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);
 }
@@ -595,7 +595,7 @@ bool Func_7587a0() {
 void CSprite2d::Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
                                  const CRGBA& tl, const CRGBA& tr) {
     SetSpriteVertices(rc, bl, br, tl, tr);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(m_pTexture ? *(unsigned*)m_pTexture : 0));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, m_pTexture ? ((RwTexture*)m_pTexture)->raster : NULL);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(0));
 }

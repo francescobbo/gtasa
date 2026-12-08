@@ -28,6 +28,7 @@
 #include "Pool.h"
 #include "BaseModelInfo.h"
 #include "ColModel.h"
+#include "ColSphere.h"
 #include "ColPoint.h"
 #include "StoredCollPoly.h"
 #include "VehicleModelInfo.h"
@@ -764,11 +765,15 @@ void Func_430be0(CVehicle* v, CVector* target) {
     float ry = Pos_42f(v_t)->y - fwd.y * len * 0.5;
     float tx = target->x, ty = target->y;
     float line[8] = {rx, ry, 0.0f, 0.0f, (float)(fwd.x * 1.5 + rx), (float)(ry + fwd.y * 1.5), (float)(0.0 * 1.5 + 0.0), 0.0f};
-    float sphere[4] = {tx, ty, 0.0f, len};
+    CColSphere sphere; // 0x14 bytes: the callee reads the surface at +0x10 (left unset, as in the original)
+    sphere.m_center.x = tx;
+    sphere.m_center.y = ty;
+    sphere.m_center.z = 0.0f;
+    sphere.m_radius = len;
     float minT = 1.0f;
     CColPoint cp;
     float bx, by;
-    if (ProcessLineSphere(line, sphere, &cp, &minT)) {
+    if (ProcessLineSphere(line, &sphere.m_center.x, &cp, &minT)) {
         bx = cp.point.x;
         by = cp.point.y;
     } else {
@@ -921,7 +926,7 @@ bool StreamCopModels_40a780(char load);                        // 0x40a780
 bool StreamCopModels2_40ac30(char load);                       // 0x40ac30
 int Func_407fd0();                                             // 0x407fd0
 int Func_408070();                                             // 0x408070
-CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z); // 0x42d630
+CAutomobile* Draft_42d630(int modelIndex, CVector target); // 0x42d630
 
 // 0x431910
 void Func_431910() {
@@ -947,7 +952,7 @@ void Func_431910() {
                 if (StreamCopModels_40a780(1) && g_9e0bf0 + 30000 < gTimeMs) {
                     CPlaceable* ped = (CPlaceable*)entry->m_pPed;
                     CVector* pedPos = ped->GetPosition();
-                    if (Draft_42d630(Func_407fd0(), pedPos->x, pedPos->y, pedPos->z))
+                    if (Draft_42d630(Func_407fd0(), *pedPos))
                         g_9e0bf0 = gTimeMs;
                 }
             }
@@ -963,7 +968,7 @@ void Func_431910() {
             CFire* fire = gFireManager.Func_548eb0(pos, true, true);
             if (fire) {
                 if (StreamCopModels2_40ac30(1) && g_9e0bf4 + 35000 < gTimeMs) {
-                    if (Draft_42d630(Func_408070(), fire->pos.x, fire->pos.y, fire->pos.z))
+                    if (Draft_42d630(Func_408070(), fire->pos))
                         g_9e0bf4 = gTimeMs;
                 }
             }
@@ -3073,7 +3078,7 @@ void Draft_42b1d0(CVehicle* veh, CEntity* target);                             /
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 void Draft_42c440(CHeli* veh);                                           // 0x42c440
 void Draft_42d070(CHeli* veh, CEntity* target);                             // 0x42d070
-CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z);          // 0x42d630
+CAutomobile* Draft_42d630(int modelIndex, CVector target);                        // 0x42d630
 unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link2, unsigned short link3,
                             unsigned short link4, char dir1, char dir2, char dir3, char dir4,
                             float speed, float* outAngle, float* outSpeedFactor, float* outTurnAngle,
@@ -4040,7 +4045,7 @@ void Draft_42d070(CHeli* veh, CEntity* target) {
 }
 
 // 0x42d630
-CAutomobile* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
+CAutomobile* Draft_42d630(int modelIndex, CVector target) {
     unsigned node1 = 0xffff, node2 = 0xffff;
     CVector pc = *FindPlayerCoors_560f20(gPlayerIndex);
     CVector spawnPos;
@@ -4068,7 +4073,7 @@ CAutomobile* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
     vp[0] = spawnPos.x;
     vp[1] = spawnPos.y;
     vp[2] = spawnPos.z;
-    float dx = tx - spawnPos.x, dy = ty - spawnPos.y;
+    float dx = target.x - spawnPos.x, dy = target.y - spawnPos.y;
     float len = (float)sqrt(dx * dx + dy * dy);
     if (len == 0.0f) {
         dx = 1.0f;
@@ -4370,18 +4375,16 @@ void Draft_4312e0(CHeli* veh) {
 }
 
 // 0x431b00
-int Draft_431b00(int modelIndex, float x, float y, float z) {
-    if (gStreamingInfo[modelIndex].loadState != 1)
-        return 0;
-    CAutomobile* veh = Draft_42d630(modelIndex, x, y, z);
-    if (!veh)
-        return 0;
-    veh->m_autoPilot.m_vecDestinationCoors.x = x;
-    veh->m_autoPilot.m_vecDestinationCoors.y = y;
-    veh->m_autoPilot.m_vecDestinationCoors.z = z;
-    char r = Func_4317b0_41e((CEntity*)veh, (CVector*)&x, 0, 0);
-    veh->m_autoPilot.m_nCarMission = (r != 0) ? 9 : 8;
-    return 1;
+bool Draft_431b00(int modelIndex, CVector pos) {
+    if (gStreamingInfo[modelIndex].loadState == 1) {
+        CAutomobile* veh = Draft_42d630(modelIndex, pos);
+        if (veh) {
+            veh->m_autoPilot.m_vecDestinationCoors = pos;
+            veh->m_autoPilot.m_nCarMission = Func_4317b0_41e((CEntity*)veh, &pos, 0, 0) ? 9 : 8;
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x434f80

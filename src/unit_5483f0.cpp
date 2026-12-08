@@ -3014,15 +3014,9 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
     int iVar4;
     int iVar5;
     CFire* rec;
-    unsigned int local_34;
-    unsigned int local_30;
-    unsigned int local_2c;
-    unsigned int local_28;
-    unsigned int local_24;
-    unsigned int local_20;
-    float local_1c;
-    float local_18;
-    float local_14;
+    CVector local_34;
+    CVector local_28;
+    CVector local_1c;
     float local_10;
     float local_c;
     int local_8;
@@ -3039,28 +3033,28 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
                     (param_3 - rec->pos.y) * (param_3 - rec->pos.y) <
                 local_c) {
                 local_10 = rec->field_1c;
-                local_1c = *pfVar1;
-                local_18 = rec->pos.y;
-                local_14 = rec->pos.z;
+                local_1c.x = *pfVar1;
+                local_1c.y = rec->pos.y;
+                local_1c.z = rec->pos.z;
                 rec->field_1c = rec->field_1c - (param_6 / (float)50.0) * gTimeStep;
                 uVar3 = rand();
                 local_c = (float)((uVar3 & 0xff) - 0x80);
-                local_1c = (float)(int)local_c * (float)0.009999999776482582 + local_1c;
+                local_1c.x = (float)(int)local_c * (float)0.009999999776482582 + local_1c.x;
                 uVar3 = rand();
                 local_c = (float)((uVar3 & 0xff) - 0x80);
-                local_18 = (float)(int)local_c * (float)0.009999999776482582 + local_18;
+                local_1c.y = (float)(int)local_c * (float)0.009999999776482582 + local_1c.y;
                 uVar3 = rand();
                 local_c = (float)(uVar3 & 0xff);
-                local_14 = (float)(int)local_c * (float)0.004999999888241291 + local_14;
-                local_28 = 0;
-                local_24 = 0;
-                local_20 = 0.8f;
-                local_34 = 0;
-                local_30 = 0;
-                local_2c = 1.4f;
+                local_1c.z = (float)(int)local_c * (float)0.004999999888241291 + local_1c.z;
+                local_28.x = 0;
+                local_28.y = 0;
+                local_28.z = 0.8f;
+                local_34.x = 0;
+                local_34.y = 0;
+                local_34.z = 1.4f;
                 CFxPrtMult prt((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.6f), (float)(0.75f), (float)(0.0), (float)(0.4f));
-                gFx.prt_smokeII_3_expand->AddParticle((CVector*)(&local_1c), (CVector*)(&local_28), (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
-                gFx.prt_smokeII_3_expand->AddParticle((CVector*)(&local_1c), (CVector*)(&local_34), (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+                gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_28, (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+                gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_34, (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
                 rec->field_0 = rec->field_0 | 8;
                 if (0.0 <= rec->field_1c) {
                     iVar4 = (int)local_c; // _ftol of the float at [ebp-0xc]

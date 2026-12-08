@@ -2689,30 +2689,30 @@ void Func_7470c0(unsigned char kind, CVector* pos, float fx, float fy, float sx,
 }
 
 // 0x749c10
-void CastShadowOnSectorList_749c10(void* list, float minX, float minY, float maxX, float maxY, CVector* pos, float fx,
+void CastShadowOnSectorList_749c10(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos, float fx,
                                    float fy, float sx, float sy, int r, int g, int b, int a, float zDist, float scale,
                                    CPolyBunch** polys, char* flag, int unk) {
-    CPtrNode* n = *(CPtrNode**)list;
+    CPtrNode* n = list->head;
     while (CEntity* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, true))
         CastShadowOnEntity_747e70(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag,
                                   unk);
 }
 // the same as 0x749c10 without the +0x1e bit 0 test (for shadows that also fall on buildings)
 // 0x749de0
-void CastShadowOnSectorListBuildings_749de0(void* list, float minX, float minY, float maxX, float maxY, CVector* pos,
+void CastShadowOnSectorListBuildings_749de0(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos,
                                             float fx, float fy, float sx, float sy, int intensity, int r, int g, int b,
                                             float zDist, float scale, CPolyBunch** polys, char* flag, int type) {
-    CPtrNode* n = *(CPtrNode**)list;
+    CPtrNode* n = list->head;
     while (CEntity* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, true, false))
         CastShadowOnEntity_747e70(e, minX, minY, maxX, maxY, pos, fx, fy, sx, sy, intensity, r, g, b, zDist, scale,
                                   polys, flag, type);
 }
 // the same for real-time shadows (no upright test)
 // 0x749fa0
-void CastRtShadowOnSectorList_749fa0(void* list, float minX, float minY, float maxX, float maxY, CVector* pos, float fx,
+void CastRtShadowOnSectorList_749fa0(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos, float fx,
                                      float fy, float sx, float sy, int r, int g, int b, int a, float zDist, float scale,
                                      CPolyBunch** polys, CRealTimeShadow* flag, char* unk) {
-    CPtrNode* n = *(CPtrNode**)list;
+    CPtrNode* n = list->head;
     while (CEntity* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, false))
         CastRtShadowOnEntity_749840(e, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag, unk);
 }
@@ -2891,7 +2891,7 @@ void GeneratePolysForStaticShadow_74af30(short i) {
         for (int x = x0; x <= x1; x++) {
             int cx = x < 0 ? 0 : (x > 0x76 ? 0x77 : x);
             int cy = y < 0 ? 0 : (y > 0x76 ? 0x77 : y);
-            CastShadowOnSectorList_749c10(((char(*)[8])&gSectors)[cx + cy * 120], minX, minY, maxX, maxY, &p, s->fx,
+            CastShadowOnSectorList_749c10(&gSectors[cx + cy * 120].buildings, minX, minY, maxX, maxY, &p, s->fx,
                                           s->fy, s->sx, s->sy, 0, 0, 0, 0, s->zDist, s->scale, &s->polys,
                                           &s->light, 0);
         }
@@ -2996,7 +2996,7 @@ void RenderFogEffect_73f370() {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCloudTex_cca0a8);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCloudTex_cca0a8)->raster);
     Func_753b70();
     for (int i = 0; i < gNumPointLights; i++) {
         CPointLight& l = gPointLights_cda010[i];
@@ -3295,7 +3295,7 @@ void RenderStaticShadows() {
         if (!s->polys || s->m_bRendered)
             continue;
         SetRenderStatesForShadowType_746a20(s->type);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)s->texture);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)s->texture)->raster);
         for (int j = i; j < 48; j++) {
             CStaticShadow* t = &gStaticShadows_ce4f30[j];
             CPolyBunch* p = t->polys;
@@ -3713,7 +3713,7 @@ void StoreCarLightShadows() {
     }
 }
 
-void CastShadowOnSectorListBuildings_749de0(void* list, float minX, float minY, float maxX, float maxY, CVector* pos,
+void CastShadowOnSectorListBuildings_749de0(CPtrList* list, float minX, float minY, float maxX, float maxY, CVector* pos,
                                             float fx, float fy, float sx, float sy, int intensity, int r, int g, int b,
                                             float zDist, float scale, CPolyBunch** polys, char* flag, int type);
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
@@ -3739,7 +3739,7 @@ void RenderStoredShadows() {
         CVector pos = s->pos; // the water test below uses the last batched shadow's position, as the original
         if (!(s->flags & 2)) {
             SetRenderStatesForShadowType_746a20(s->type);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)s->texture);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)s->texture)->raster);
             for (int j = i; j < gNumShadowsToRender_cdb2ec; j++) {
                 CRegisteredShadow* t = &gShadowsToRender_cdb330[j];
                 if (s->type != t->type || s->texture != t->texture)
@@ -3771,7 +3771,7 @@ void RenderStoredShadows() {
                     for (int x = x0; x <= x1; x++) {
                         int cx = x < 0 ? 0 : (x > 0x76 ? 0x77 : x);
                         int cy = y < 0 ? 0 : (y > 0x76 ? 0x77 : y);
-                        void* list = ((char(*)[8])&gSectors)[cx + cy * 120];
+                        CPtrList* list = &gSectors[cx + cy * 120].buildings;
                         char tmp;
                         if (t->realTime)
                             CastRtShadowOnSectorList_749fa0(list, minX, minY, maxX, maxY, &pos, t->fx, t->fy, t->sx,

@@ -70,7 +70,7 @@ bool CFxSystemBP::Load(char* name, FILE* f, int version) {
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &n);
     m_numPrims = (signed char)n;
-    m_prims = (FxPrimBP_c**)gFxManager.m_pool.GetMem(m_numPrims * 4, 4);
+    m_prims = (FxPrimBP_c**)gFxManager.m_pool.GetMem(m_numPrims * sizeof(FxPrimBP_c*), sizeof(void*));
     for (int i = 0; i < m_numPrims; i++) {
         Func_4b2950(f, line, 256);
         sscanf(line, "%s", word);
@@ -166,7 +166,7 @@ void CFxInfoList::Load(FILE* f, int version) {
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &m_num);
     *(short*)&field_8 = -1;
-    m_infos = (FxInfo_c**)gFxManager.m_pool.GetMem(m_num * 4, 4);
+    m_infos = (FxInfo_c**)gFxManager.m_pool.GetMem(m_num * sizeof(FxInfo_c*), sizeof(void*));
     for (int i = 0; i < m_num; i++) {
         int flag = 1;
         Func_4b2950(f, line, 256);

@@ -1116,6 +1116,7 @@ void* EnvMatCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size) {
     return dst;
 }
 
+unsigned int Func_5f3b90(CustomEnvMapPipeMaterialData* param_1); // 0x5f3b90 (below; inlined here: the same countdown loop)
 // env-map material read: the default data is shared, anything else gets a pool entry
 // 0x5f51f0
 RwStream* ReadEnvMat(RwStream* s, RwInt32 len, void* mat, RwInt32 offset, RwInt32) {
@@ -1123,18 +1124,16 @@ RwStream* ReadEnvMat(RwStream* s, RwInt32 len, void* mat, RwInt32 offset, RwInt3
     CustomEnvMapPipeMaterialData e;
     RwStreamRead(s, &f, len); // file32: EnvMapPipeMaterialDataBuffer_File32
     PackEnvMat_5f47a0(&f, &e);
-    for (int i = 0; i < 3; i++)
-        if (e.dword[i] != gDefaultEnvMat_5f4.dword[i]) {
-            CustomEnvMapPipeMaterialData* p = gEnvMatPool_5f4->New();
-            *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, offset) = p;
-            if (p) {
-                p->dword[0] = e.dword[0];
-                p->dword[1] = e.dword[1];
-                p->Texture = e.Texture;
-                return s;
-            }
-            break;
+    if (!Func_5f3b90(&e)) {
+        CustomEnvMapPipeMaterialData* p = gEnvMatPool_5f4->New();
+        *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, offset) = p;
+        if (p) {
+            p->dword[0] = e.dword[0];
+            p->dword[1] = e.dword[1];
+            p->Texture = e.Texture;
+            return s;
         }
+    }
     *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, offset) = &gDefaultEnvMat_5f4;
     return s;
 }
@@ -2868,17 +2867,16 @@ void Func_5f1850() {
 
 // 0x5f3b90
 unsigned int Func_5f3b90(CustomEnvMapPipeMaterialData* param_1) {
+    // the whole struct, a dword at a time (memcmp-like loop)
     int i = 0;
-    unsigned int uVar2;
-
-    uVar2 = 0xc;
+    unsigned int n = sizeof(CustomEnvMapPipeMaterialData);
     do {
         if (param_1->dword[i] != gDefaultEnvMat_5f4.dword[i]) {
             return 0;
         }
-        uVar2 = uVar2 - 4;
+        n = n - 4;
         i = i + 1;
-    } while (uVar2 >= 4);
+    } while (n >= 4);
     return 1;
 }
 

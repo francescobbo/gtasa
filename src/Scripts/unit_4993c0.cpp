@@ -170,9 +170,7 @@ void Func_499910() {
     tScriptSearchlight* rec;
     CPlaceable* pvVar5;
     unsigned char local_20[12];
-    float local_93f584;
-    float local_10;
-    float local_c;
+    CVector local_14;
     int local_8;
 
     rec = ScriptSearchLightArray; // the original's pointer is biased to +0x44 (0xb0c704)
@@ -184,23 +182,23 @@ void Func_499910() {
             if ((pvVar5 == 0) && (pvVar5 = rec->m_Bulb, pvVar5 == 0)) {
                 Func_6fa220(uVar3, rec->m_Origin, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             } else {
-                local_93f584 = rec->m_Origin.x;
-                local_10 = rec->m_Origin.y;
-                local_c = rec->m_Origin.z;
+                local_14.x = rec->m_Origin.x;
+                local_14.y = rec->m_Origin.y;
+                local_14.z = rec->m_Origin.z;
                 if (pvVar5->m_matrix == 0) {
                     pvVar5->AllocateMatrix();
                     pvVar5->m_placement.UpdateMatrix(pvVar5->m_matrix);
                 }
-                pfVar1 = Multiply3x3_MV((CVector*)(local_20), pvVar5->m_matrix, (CVector*)(&local_93f584));
+                pfVar1 = Multiply3x3_MV((CVector*)(local_20), pvVar5->m_matrix, &local_14);
                 if (pvVar5->m_matrix == 0) {
                     pfVar2 = pvVar5->m_placement.GetPos();
                 } else {
                     pfVar2 = &pvVar5->m_matrix->pos;
                 }
-                local_93f584 = pfVar2->x + pfVar1->x;
-                local_10 = pfVar2->y + pfVar1->y;
-                local_c = pfVar2->z + pfVar1->z;
-                CVector lv = {local_93f584, local_10, local_c};
+                local_14.x = pfVar2->x + pfVar1->x;
+                local_14.y = pfVar2->y + pfVar1->y;
+                local_14.z = pfVar2->z + pfVar1->z;
+                CVector lv = {local_14.x, local_14.y, local_14.z};
                 Func_6fa220(uVar3, lv, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             }
         }

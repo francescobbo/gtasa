@@ -39,7 +39,7 @@ float Func_5b3840(float a0) { return acos(a0); }
 // 0x5b3860
 void* Func_5b3860(void* obj, int, int) {
     if (gPlugin_c41300 > 0)
-        *RWPLUGINOFFSET(int, obj, gPlugin_c41300) = 0;
+        *RWPLUGINOFFSET(CBreakGeometry*, obj, gPlugin_c41300) = NULL;
     return obj;
 }
 
@@ -70,12 +70,12 @@ RwStream* BreakableRead(RwStream* s, RwInt32, void* obj, RwInt32, RwInt32) {
     CBreakGeometry hdr;
     RwStreamRead(s, &hdr, 0x34); // file32: CBreakGeometry_File32
     unsigned nv = hdr.m_nNumVertices, nf = hdr.m_nNumFaces, nm = hdr.m_nNumMaterials;
-    int oPtr = 0x34 + nv * 0x14 + nv * 4 + nf * 6 + nf * 2 + nm * 0x20 + nm * 0x20 + nm * 0xc;
-    char* raw = (char*)operator new(oPtr + nm * sizeof(int));
+    int oPtr = sizeof(CBreakGeometry) + nv * 0x14 + nv * 4 + nf * 6 + nf * 2 + nm * 0x20 + nm * 0x20 + nm * 0xc;
+    char* raw = (char*)operator new(oPtr + nm * sizeof(void*));
     CBreakGeometry* b = (CBreakGeometry*)raw;
     *slot = b;
     *b = hdr;
-    char* cur = raw + 0x34; // the arrays follow the header in the one block
+    char* cur = raw + sizeof(CBreakGeometry); // the arrays follow the header in the one block
     b->m_pVertexPos = (float*)cur;
     RwStreamRead(s, b->m_pVertexPos, nv * 0xc);
     cur += nv * 0xc;
@@ -116,7 +116,7 @@ RwInt32 Func_5b3bd0(const void* object, RwInt32 offsetInObject, RwInt32 sizeInOb
 // Plugin 0x253f2fd (4 bytes) with stream callbacks.
 // 0x5b3be0
 int Func_5b3be0() {
-    gPlugin_c41300 = RpGeometryRegisterPlugin(4, 0x253f2fd, Func_5b3860, Func_5b3880, 0);
+    gPlugin_c41300 = RpGeometryRegisterPlugin(sizeof(CBreakGeometry*), 0x253f2fd, Func_5b3860, Func_5b3880, 0);
     if (gPlugin_c41300 != -1 && RpGeometryRegisterPluginStream(0x253f2fd, BreakableRead, Func_5b38e0, Func_5b3bd0) < 0)
         gPlugin_c41300 = -1;
     return gPlugin_c41300 != -1;
@@ -512,7 +512,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
         self->numPieces = src->m_nNumFaces;
     else
         self->numPieces = src->m_nNumMaterials;
-    unsigned long long bytes = (unsigned long long)(unsigned)self->numPieces * 0x74;
+    unsigned long long bytes = (unsigned long long)(unsigned)self->numPieces * sizeof(CBreakPiece);
     self->pieces = (CBreakPiece*)operator new((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
     CBreakPiece* base = self->pieces;
     int groups = self->numPieces;
@@ -529,7 +529,7 @@ void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
             for (unsigned k = 0; k < cnt; k++)
                 if (table[k] == (unsigned)g) uVar13++;
         }
-        unsigned long long vb = (unsigned long long)uVar13 * 0x48;
+        unsigned long long vb = (unsigned long long)uVar13 * sizeof(CBreakTriangle);
         grp->tris = (CBreakTriangle*)operator new((vb >> 32) ? 0xffffffffu : (unsigned)vb);
         float t = (float)((rand() & 0xffff) * 0.000030517578125); // rand() / 32768
         int r = (int)(t * -32.0);
@@ -655,12 +655,8 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     float local_44;
     float local_40;
     float local_3c;
-    float local_38;
-    float local_34;
-    unsigned int local_30;
-    float local_2c;
-    float local_28;
-    float local_24;
+    CVector local_38;
+    CVector local_2c;
     float local_20;
     float local_1c;
     float local_93f578;
@@ -716,19 +712,19 @@ LAB_005b4a9c:
     ::new (local_60) CFxPrtMult((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.1f), (float)(0.3f), (float)(0.0), (float)(0.15f));
     iVar3 = 4;
     do {
-        local_2c = piece->pos.x;
-        local_28 = piece->pos.y;
-        local_24 = param_2->pos.z;
+        local_2c.x = piece->pos.x;
+        local_2c.y = piece->pos.y;
+        local_2c.z = param_2->pos.z;
         iVar4 = rand();
-        local_2c = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c;
+        local_2c.x = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c.x;
         iVar4 = rand();
-        local_28 = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_28;
+        local_2c.y = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c.y;
         iVar4 = rand();
-        local_38 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
+        local_38.x = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
         iVar4 = rand();
-        local_34 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
-        local_30 = 0;
-        gFx.prt_smokeII_3_expand->AddParticle((CVector*)(&local_2c), (CVector*)(&local_38), (float)(0.0), (CFxPrtMult*)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+        local_38.y = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
+        local_38.z = 0;
+        gFx.prt_smokeII_3_expand->AddParticle(&local_2c, &local_38, (float)(0.0), (CFxPrtMult*)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     if (field_2 != '\0') {

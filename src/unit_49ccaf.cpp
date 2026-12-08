@@ -72,7 +72,7 @@ int SetEntityBlip(int type, int handle, int colour, int display, const char* nam
 void ChangeBlipScale(int blip, int scale);                                                                                                    // 0x5a0ea0
 void Func_45eb10(CVehiclePoolSlot* vehicle);                                                                                                          // 0x45eb10
 void AttachSearchlightToSearchlightObject(int handle, CCutsceneObject* a, CCutsceneObject* b, CCutsceneObject* c, float x, float y, float z);                                                             // 0x498f00
-unsigned int Func_498fb0(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x498fb0 script thing creation (type 3)
+unsigned int Func_498fb0(float, float, float, float, float, float, float, unsigned int); // 0x498fb0 script thing creation (type 3)
 void RemoveScriptCheckpoint(int handle);                                                                                                             // 0x4990c0 type 3 script thing freed
 void Func_706e20();                                                                                                                       // 0x706e20
 void Func_706d60();                                                                                                                       // 0x706d60
@@ -227,7 +227,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6d5: { // type 3 script thing 0x498fb0 (7 floats, 8 arguments with the first parameter last) -> handle
             CollectParameters(8);
             GetActualScriptThingIndex(PeekIntParam(), 3); // result unused, as in the original
-            gScriptParams[0].iParam = Func_498fb0(gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, gScriptParams[5].iParam, gScriptParams[6].iParam, gScriptParams[7].iParam, gScriptParams[0].iParam);
+            gScriptParams[0].iParam = Func_498fb0(gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam, gScriptParams[0].iParam);
             if (missionCleanup)
                 MissionCleanUp.Add(gScriptParams[0].iParam, 0xc);
             StoreParameters(1);

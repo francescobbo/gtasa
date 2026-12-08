@@ -46,7 +46,7 @@ public:
     bool CanPedHoldConversation();                                          // 0x4f1c60 the voice has sound 0xa9
     unsigned GetNextPlayTime(short s);                                      // 0x4ef8f0
     short CanWePlayGlobalSpeechContext(short s);                            // 0x4f0fb0 (the speech slot)
-    short GetSoundAndBankIDs(short s, char* a);                             // 0x4f0950 (the sound, < 0 none)
+    short GetSoundAndBankIDs(short s, short* phrase);                       // 0x4f0950 (the sound, < 0 none; *phrase: its phrase)
     void SetNextPlayTime(short s);                                          // 0x4ef940
     float GetSpeechContextVolumeOffset(short s);                            // 0x4efa00
     void LoadAndPlaySpeech(int delay);                                      // 0x4ef710

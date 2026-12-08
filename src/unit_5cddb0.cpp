@@ -2157,7 +2157,7 @@ void SetTxdSlotWord6_5d1400(int idx, unsigned short v) {
 
 // 0x5d2f90 target: ??0CVehicleStructurePool@@QAE@HH@Z
 CVehicleStructurePool::CVehicleStructurePool(int n, int unused) {
-    unsigned long long bytes = (unsigned long long)(unsigned)n * 0x314;
+    unsigned long long bytes = (unsigned long long)(unsigned)n * sizeof(CVehicleStructure);
     unsigned sz = (bytes >> 32) ? 0xffffffffu : (unsigned)bytes; // saturates on overflow
     objects = (CVehicleStructure*)new char[sz];
     flags = (PoolFlags*)new unsigned char[n];

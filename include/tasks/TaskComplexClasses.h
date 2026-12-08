@@ -2776,13 +2776,13 @@ public:
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6807a0
     CTask* Clone();                              // 0x680f50
     ~CTaskComplexUseSwatRope();                  // 0x680740
-    CTaskComplexUseSwatRope(int);
-    CTaskComplexUseSwatRope(int a0, CVehicle* heli); // 0x6806d0
+    CTaskComplexUseSwatRope(intptr_t);
+    CTaskComplexUseSwatRope(intptr_t a0, CVehicle* heli); // 0x6806d0
     int GetTaskType();
     CTask* CreateSubTask(int type, CPed* ped); // 0x680890
     virtual bool IsInterruptable(void* ped);   // 0x6806b0 (false)
     virtual bool AbortUrgently(void* ped);     // 0x6806c0 (false)
-    int m_nRopeId;                               // +0xc (gta-reversed, by use)
+    intptr_t m_nRopeId;                          // +0xc (gta-reversed, by use): a rope (CChain) id, an address or a small number
     float m_fCoorAlongRope;                            // +0x10 (gta-reversed, by use)
     unsigned char m_bIsOnHeli;                    // +0x14 bit 0: field_18 is referenced (gta-reversed, by use)
     char pad_15[0x3];

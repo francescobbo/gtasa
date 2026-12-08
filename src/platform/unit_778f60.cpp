@@ -434,7 +434,7 @@ char** GetVideoModeNames() {
     int n = RwEngineGetNumVideoModes();
     if (n <= 0)
         return 0;
-    gModeNames = (char**)MemCalloc(n, 4, 0);
+    gModeNames = (char**)MemCalloc(n, sizeof(char*), 0);
     if (!gModeNames)
         return 0;
     for (int i = 0; i < n; i++) {

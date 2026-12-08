@@ -425,9 +425,7 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
     char cVar2;
     tEffectInterior* iVar3;
     char* pcVar4;
-    float local_10;
-    float local_c;
-    float local_8;
+    CVector local_10;
 
     if ((this->field_40c < '\x10') &&
         (((((iVar3 = this->m_box, param_2 < (int)(unsigned int)iVar3->m_width &&
@@ -440,17 +438,17 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
              (-1 < param_3)) &&
             (iVar1 = param_3 + param_2 * 0x1e, m_tiles[iVar1] == '\a')))))) {
         pcVar4 = &m_tiles[iVar1];
-        local_8 = (float)0.5;
-        local_10 = (float)param_2 + param_4 + (float)(int)-(unsigned int)iVar3->m_width * local_8 +
-                   local_8;
-        local_c = (float)(int)-(unsigned int)iVar3->m_depth * local_8 + (float)param_3 + param_5 + local_8;
-        local_8 = local_8 * (float)(int)-(unsigned int)iVar3->m_height;
-        RwV3dTransformPoints((RwV3d*)&local_10, (RwV3d*)&local_10, 1, &m_matrix);
+        local_10.z = (float)0.5;
+        local_10.x = (float)param_2 + param_4 + (float)(int)-(unsigned int)iVar3->m_width * local_10.z +
+                   local_10.z;
+        local_10.y = (float)(int)-(unsigned int)iVar3->m_depth * local_10.z + (float)param_3 + param_5 + local_10.z;
+        local_10.z = local_10.z * (float)(int)-(unsigned int)iVar3->m_height;
+        RwV3dTransformPoints(&local_10, &local_10, 1, &m_matrix);
         cVar2 = this->field_40c;
-        this->m_gotoPts[cVar2].m_pos.x = local_10;
+        this->m_gotoPts[cVar2].m_pos.x = local_10.x;
         CInteriorGotoPt* gp = &this->m_gotoPts[cVar2];
-        gp->m_pos.y = local_c;
-        gp->m_pos.z = local_8;
+        gp->m_pos.y = local_10.y;
+        gp->m_pos.z = local_10.z;
         this->m_gotoPts[this->field_40c].m_x = (char)param_2;
         this->m_gotoPts[this->field_40c].m_y = (char)param_3;
         if (((param_2 + 1 <= (int)(unsigned int)this->m_box->m_width) &&

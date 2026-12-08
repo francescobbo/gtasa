@@ -520,7 +520,7 @@ static CCutsceneObject* ObjAtHandle_836(int h) {
 void Func_578940(char a0); // 0x578940
 // commands 2100-2199; written lazily: a command not written yet stops at its original case label
 struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                   // 0x585d70
-int Draft_431b00(int modelIndex, float x, float y, float z);                                                    // 0x431b00
+bool Draft_431b00(int modelIndex, CVector pos);                                                                // 0x431b00
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                             // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
 CEntryExit* Func_4419a0(int a0);                                                                                      // 0x4419a0
@@ -898,7 +898,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x85a: { // condition: 0x431b00(param 0, x, y, z)
             CollectParameters(4);
             bool r = false;
-            if ((char)Draft_431b00(gScriptParams[0].iParam, gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam))
+            CVector pos = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
+            if (Draft_431b00(gScriptParams[0].iParam, pos))
                 r = true;
             UpdateCompareFlag(r);
             return 0;

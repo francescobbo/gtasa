@@ -871,7 +871,7 @@ void Func_738840() {
         return;
     RwRenderStateSet(10, 2);
     RwRenderStateSet(0xb, 2);
-    RwRenderStateSet(1, *(int*)gShadowTextures_cdb2f0[5]);
+    RwRenderStateSet(1, ((RwTexture*)gShadowTextures_cdb2f0[5])->raster);
     if (RwIm3DTransform(gTempVerts, gNumVerts_cd20c0, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumIndices_cd20c4);
         RwIm3DEnd();
@@ -888,7 +888,7 @@ extern int gNumIndices_cd20bc;      // 0xcd20bc
 void Func_7388d0() {
     if (gNumVerts_cd20b8 == 0x400)
         return;
-    RwRenderStateSet(1, *(int*)gShadowTextures_cdb2f0[10]);
+    RwRenderStateSet(1, ((RwTexture*)gShadowTextures_cdb2f0[10])->raster);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(gTempVerts_cf82a8, gNumVerts_cd20b8 - 0x400, 0, 1)) {
@@ -907,7 +907,7 @@ int gNumIndices_cd20b4; // 0xcd20b4
 void Func_738970() {
     if (gNumVerts_cd20b0 == 0x600)
         return;
-    RwRenderStateSet(1, *(int*)gShadowTextures_cdb2f0[6]);
+    RwRenderStateSet(1, ((RwTexture*)gShadowTextures_cdb2f0[6])->raster);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {

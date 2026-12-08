@@ -17,7 +17,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 FxEmitterBP_c::FxEmitterBP_c() { m_type = 0; }
 
 // 0x4a8210 target: ??2FxEmitterBP_c@@SAPAXI@Z
-void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, 4); }
+void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem(size, sizeof(void*)); }
 
 // 0x4a8230 target: ??0FxEmitter_c@@QAE@XZ
 

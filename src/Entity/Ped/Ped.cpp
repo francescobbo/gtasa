@@ -928,7 +928,6 @@ CVector gBoneOffsets_9441e0[303] = { // 0x9441e0 (CVector per bone id (ids above
 // the bone's position: from the skin's matrices (updated first when update), else from the offset table
 // 0x600510
 void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
-    CVector* src;
     if (update) {
         if (!(field_474 & 0x400)) {
             UpdateRpHAnim();
@@ -936,22 +935,17 @@ void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
         }
     } else if (!(field_474 & 0x400)) {
         CVector t;
-        src = MultiplyMatrixWithVector(&t, m_matrix, gBoneOffsets_9441e0 + bone);
-        goto copy;
-    }
-    {
-        void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
-        if (!h) {
-            src = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-            goto copy;
-        }
-        int idx = RpHAnimIDGetIndex(h, bone);
-        RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(h);
-        *out = mats[idx].pos;
+        *out = *MultiplyMatrixWithVector(&t, m_matrix, gBoneOffsets_9441e0 + bone);
         return;
     }
-copy:
-    *out = *src;
+    void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
+    if (!h) {
+        *out = m_matrix ? m_matrix->pos : *(CVector*)&m_placement;
+        return;
+    }
+    int idx = RpHAnimIDGetIndex(h, bone);
+    RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(h);
+    *out = mats[idx].pos;
 }
 
 void WorldAdd(CEntity* e);   // 0x57c410

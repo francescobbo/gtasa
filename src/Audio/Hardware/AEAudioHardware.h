@@ -34,7 +34,7 @@ public:
     void SetEffectsFaderScalingFactor(float a0);                                                      // 0x4e3ac0
     void SetNonStreamFaderScalingFactor(float a0);                                                    // 0x4e3b00
     void SetStreamFaderScalingFactor(float a0);                                                       // 0x4e3b10
-    bool IsSoundBankLoaded(int a0, int a1);                                                           // 0x4e2cd0 is the bank loaded in the slot (0x4eaed0)
+    bool IsSoundBankLoaded(unsigned short bank, short slot);                                          // 0x4e2cd0 is the bank loaded in the slot (0x4eaed0, its types)
     bool GetSoundBankLoadingStatus(int a0, int a1);                                                   // 0x4e2ce0
     float GetSoundHeadroom(int a0, int a1);                                                           // 0x4e32a0 the bank sample's loop/volume value (0x4eae90)
     bool IsSoundLoaded(int a0, int a1, int a2);                                                       // 0x4e3360 (0x4eb080: is the sound loaded)
@@ -44,7 +44,7 @@ public:
     unsigned char GetDVDDriveLetter();                                                                // 0x4e3b30
     void RescaleChannelVolumes();                                                                     // 0x4e2da0
     void ResumeAllSounds();                                                                           // 0x4e3ba0
-    void LoadSoundBank(int a0, int a1);                                                               // 0x4e2cb0
+    void LoadSoundBank(unsigned short bank, short slot);                                              // 0x4e2cb0 (0x4eb3c0, its types)
     void LoadSound(int a0, int a1, int a2);                                                           // 0x4e3340
     void RequestVirtualChannelSoundInfo(unsigned short a0, short a1, short a2);                       // 0x4e32d0
     bool InitDirectSoundListener(int channels, int rate, int bits);                                   // 0x4e3bb0

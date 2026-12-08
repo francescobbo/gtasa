@@ -92,8 +92,8 @@ CColData::CColData() {
     m_nNumBoxes = 0;
     m_nNumTriangles = 0;
     field_6 = 0;
-    field_8 = 0;
-    field_c = 0;
+    m_pSpheres = 0;
+    m_pBoxes = 0;
     m_pLines = 0;
     m_pVertices = 0;
     m_pTriangles = 0;

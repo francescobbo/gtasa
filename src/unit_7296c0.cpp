@@ -113,12 +113,12 @@ int Func_7297f0(C2dEffectAttractor* fx) {
 
 // 0x729820
 void* Func_729820(void* obj, RwInt32, RwInt32) {
-    *RWPLUGINOFFSET(int, obj, g_cc60d0) = 0;
+    *RWPLUGINOFFSET(C2dEffectStore*, obj, g_cc60d0) = NULL;
     return obj;
 }
 // 0x729840
 void* Func_729840(void* dst, const void* src, RwInt32, RwInt32) {
-    *RWPLUGINOFFSET(int, dst, g_cc60d0) = 0;
+    *RWPLUGINOFFSET(C2dEffectStore*, dst, g_cc60d0) = NULL;
     return dst;
 }
 
@@ -462,7 +462,7 @@ void* Func_72a070(void* obj, int, int) {
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
 bool Func_72a160() {
-    g_cc60d0 = RpGeometryRegisterPlugin(4, 0x253f2f8, Func_729820, Func_72a070, Func_729840);
+    g_cc60d0 = RpGeometryRegisterPlugin(sizeof(C2dEffectStore*), 0x253f2f8, Func_729820, Func_72a070, Func_729840);
     RpGeometryRegisterPluginStream(0x253f2f8, Func_729860, ColPluginConstructCB_729d60, Func_729d70);
     return g_cc60d0 != -1;
 }
@@ -882,7 +882,7 @@ void RenderBirds() {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(2, (void*)(intptr_t)(3));
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)(0));
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)(1));
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCloudMaskedTex));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
         Func_74e580();
     }
 }
@@ -1050,7 +1050,7 @@ void RenderSky() {
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[2]);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCoronaTextures[2])->raster);
                 float size = (float)((float)(unsigned)gMoonSize * 2 + 4.0);
                 DrawSprite(sc.x, sc.y, z, w * size, h * size, a, a, (unsigned char)(int)(a * 0.85), 0xff,
                            1.0f / z, 0xff, 0, 0);
@@ -1071,7 +1071,7 @@ void RenderSky() {
         {
             float v = gWeatherA < gWeatherB ? gWeatherB : gWeatherA;
             int b = (int)((1.0f - v) * a);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[0]);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCoronaTextures[0])->raster);
             for (int i = 0; i < 11; i++) {
                 in.x = 100.0f;
                 in.y = 0.0f;
@@ -1135,7 +1135,7 @@ clouds:
         gFarClip = farSave;
     }
     if (gRainbow_d0d034 != 0.0f) {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[0]);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCoronaTextures[0])->raster);
         for (int i = 0; i < 6; i++) {
             CVector* c = CamPos_72b();
             in.x = c->x + (float)(i * 1.5);
@@ -1310,7 +1310,7 @@ void RenderCloudBottoms() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)(0));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)(5));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCloudMaskedTex));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
     int alpha = (int)gCurColours_c0f6a0.m_fCloudAlpha;
     double range = (double)(hi - lo);
     if (alpha) {
@@ -1577,7 +1577,7 @@ void RenderLowFog() {
     SaveRenderStates();
     SetRenderStates();
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCloudMaskedTex));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
     unsigned r = gCurColours_c0f6a0.m_nSkyBottomRed + 0x84;
     if (r > 0xff) r = 0xff;
@@ -1703,7 +1703,7 @@ void RenderVolumetricClouds() {
     SaveRenderStates();
     SetRenderStates();
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCloudHighTex));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudHighTex)->raster);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
     CVehicle* veh = (FindPlayerVehicle(-1, false));
     CVector pl;
@@ -2018,7 +2018,7 @@ void RenderCoronas() {
             if (c->id == 1)
                 sc.z = (float)(gRwCamera->farPlane * 0.95);
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
-            gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)c->texture));
+            gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)c->texture)->raster);
             CVector p = pos;
             CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
             CVector d;
@@ -2043,7 +2043,7 @@ void RenderCoronas() {
             fl = gSunFlares_94c940;
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(0));
         float k = (float)(c->fadeAlpha * ((float)(rand() / 32767.0) * 0.3 + 0.7) * 1.52587890625e-05);
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(*(int*)gCoronaTextures[0]));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCoronaTextures[0])->raster);
         for (; fl->tex; fl++) {
             unsigned char col[4];
             col[0] = (unsigned char)(int)((float)(fl->r * c->r) * k);
@@ -2378,7 +2378,7 @@ void RenderCoronaReflections() {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[3]);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCoronaTextures[3])->raster);
     for (int i = 0; i < 64; i++) {
         CRegisteredCorona* c = &gCoronas_ccdfd8[i];
         if (!c->id || (!c->fadeAlpha && !c->a) || !c->reflection)
@@ -2555,7 +2555,7 @@ void RenderSunReflection() {
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *(int*)gCoronaTextures[4]);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCoronaTextures[4])->raster);
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, ((short*)gTempIndices), gNumTempIndices);
         RwIm3DEnd();

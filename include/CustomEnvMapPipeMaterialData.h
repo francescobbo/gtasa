@@ -30,7 +30,7 @@ public:
             short renderFrameCount;          // +0x6 (ctor 0x5f4760 stores a word there; read signed, compared with the frame counter, 0x5f40a0)
             struct RwTexture* Texture;       // +0x8 (ctor 0x5f4760 zeroes it; 0x5f5d90 / 0x5f29a0 store a texture, set its +0x50 filter)
         };
-        int dword[3];
+        int dword[(8 + sizeof(struct RwTexture*)) / sizeof(int)]; // the whole struct (12 bytes on x86)
     };
 };
 // the shared default (0x5f5ff0 initialises it): every material without its own env map data points here

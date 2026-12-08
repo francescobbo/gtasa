@@ -449,8 +449,8 @@ int Func_4242d0(CPhysical* p0, float p1, float p2, float* out) {
     float scale = (float)200.0;
     float to[3] = {v[0] * scale + from[0], v[1] * scale + from[1], v[2] * scale + from[2]};
     CColPoint buf;
-    float hit;
-    char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, &buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
+    CEntity* hit;
+    char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, &buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
     if (ok != '\0') {
         *out = buf.point.z;
         return 1;
@@ -483,8 +483,8 @@ float Func_424450(CPhysical* p1, float ang) {
         float sc = (float)200.0;
         float to[3] = {(cs * dir.x + s) * sc + from[0], (cs * dir.y + s) * sc + from[1], (cs * dir.z + c) * sc + from[2]};
         CColPoint buf;
-        float hit;
-        char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, &buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
+        CEntity* hit;
+        char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, &buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (ok != '\0') {
             if (i == 0)
                 return (float)100000.0f;
@@ -702,9 +702,10 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
     (void)a5;
     CHeli* v = vehicle;
     float fVar2, fVar3, fVar4, fVar6, fVar7, fVar8, fVar9, fVar15, fVar5, p1, p2;
-    float local_20, local_1c, local_93f578, local_93f584, local_10, local_c, local_8, local_24, local_2c, local_28, local_38, local_34, local_30;
+    float local_93f584, local_10, local_c, local_8, local_24, local_2c, local_28;
+    CVector local_20, local_38;
     CColPoint buf;
-    float hit;
+    CEntity* hit;
     char cVar10;
     char* pfVar1;
     CVector* pfVar11;
@@ -716,10 +717,10 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
         CMatrixLink* m = v->m_matrix;
         pfVar11 = m ? &m->pos : v->m_placement.GetPos();
         p1 = pfVar11->y + v->m_moveSpeed[1] * k;
-        local_93f578 = pfVar11->z + k * v->m_moveSpeed[2];
-        local_20 = pfVar11->x + v->m_moveSpeed[0] * k;
-        local_1c = p1;
-        local_8 = local_93f578;
+        local_20.z = pfVar11->z + k * v->m_moveSpeed[2];
+        local_20.x = pfVar11->x + v->m_moveSpeed[0] * k;
+        local_20.y = p1;
+        local_8 = local_20.z;
         float cosv = (float)cos(a2);
         float sinv = (float)sin(a2);
         local_93f584 = cosv;
@@ -730,10 +731,10 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
         local_2c = local_93f584 * local_24;
         local_28 = local_10 * local_24;
         local_24 = local_24 * local_c;
-        local_38 = local_2c + local_20;
-        local_34 = local_28 + local_1c;
-        local_30 = local_24 + local_93f578;
-        cVar10 = ProcessLineOfSight((CVector*)&local_20, (CVector*)&local_38, &buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
+        local_38.x = local_2c + local_20.x;
+        local_38.y = local_28 + local_20.y;
+        local_38.z = local_24 + local_20.z;
+        cVar10 = ProcessLineOfSight(&local_20, &local_38, &buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (cVar10 != '\0') {
             float r = buf.point.z + v->m_fMinAltitude;
             if (r < v->field_9ac) r = v->field_9ac;

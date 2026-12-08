@@ -87,7 +87,7 @@ CTaskComplexDriveFireTruck::~CTaskComplexDriveFireTruck() {
 }
 
 // 0x680670 target: ??0CTaskComplexUseSwatRope@@QAE@H@Z
-CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(int a0) {
+CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(intptr_t a0) {
     m_fCoorAlongRope = 0.0f;
     m_bIsOnHeli &= 254;
     m_nRopeId = a0;
@@ -140,7 +140,7 @@ extern float gTimeStep;                                                         
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
-bool Func_56bf50(int id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
+bool Func_56bf50(intptr_t id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
 bool Func_60f820(CEntity* e, CVector* p, float r);                                // 0x60f820
 
@@ -316,7 +316,7 @@ bool CTaskComplexUseSwatRope::IsInterruptable(void* ped) { return false; }
 bool CTaskComplexUseSwatRope::AbortUrgently(void* ped) { return false; }
 
 // 0x6806d0 target: ??0CTaskComplexUseSwatRope@@QAE@HPAVCVehicle@@@Z
-CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(int a0, CVehicle* heli) {
+CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(intptr_t a0, CVehicle* heli) {
     m_fCoorAlongRope = 0.0f;
     m_bIsOnHeli |= 1;
     m_nRopeId = a0;

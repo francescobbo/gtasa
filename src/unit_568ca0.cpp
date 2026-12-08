@@ -495,20 +495,20 @@ void Func_5694f0(CEntity* e, float a) {
 // the lists of sector (x, y) (sector ones 0 outside the map) for the scan
 // 0x569590 target: ?SetCurrentSector_569590@@YAXHH@Z
 __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
-    char* rep = ((char(*)[12])&gRepeatSectors)[(y & 0xf) * 0x10 + (x & 0xf)];
+    CRepeatSector* rep = &gRepeatSectors[(y & 0xf) * 0x10 + (x & 0xf)];
     if (x >= 0 && y >= 0 && x < 120 && y < 120) {
         CSector* sector = GetSector(x, y);
-        gColPluginBuf.ptrs[2] = rep;
+        gColPluginBuf.ptrs[2] = &rep->lists[0];
         gColPluginBuf.ptrs[0] = &sector->buildings;
-        gColPluginBuf.ptrs[3] = rep + 4;
-        gColPluginBuf.ptrs[1] = rep + 8;
+        gColPluginBuf.ptrs[3] = &rep->lists[1];
+        gColPluginBuf.ptrs[1] = &rep->lists[2];
         gColPluginBuf.ptrs[4] = &sector->dummies;
         return;
     }
-    gColPluginBuf.ptrs[2] = rep;
-    gColPluginBuf.ptrs[3] = rep + 4;
+    gColPluginBuf.ptrs[2] = &rep->lists[0];
+    gColPluginBuf.ptrs[3] = &rep->lists[1];
     gColPluginBuf.ptrs[0] = 0;
-    gColPluginBuf.ptrs[1] = rep + 8;
+    gColPluginBuf.ptrs[1] = &rep->lists[2];
     gColPluginBuf.ptrs[4] = 0;
 }
 
@@ -3812,9 +3812,9 @@ void Func_569470(float* param_1, float* param_2, float param_3) {
 unsigned int gDraft_c0b420; // 0xc0b420
 
 // 0x56f430
-int Func_56f430(unsigned int* param_1) {
+intptr_t Func_56f430(unsigned int* param_1) {
     int iVar1;
-    int iVar2;
+    intptr_t iVar2;
 
     iVar2 = gDraft_c0b420 + 100;
     iVar1 = SetupChain(iVar2, 8, *(CVector*)param_1, 1, 0, 0, 0, 4000);
@@ -4476,17 +4476,17 @@ int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix) {
 }
 
 // 0x56bf00
-void Func_56bf00(int id, float x, float y, float z) {
+void Func_56bf00(intptr_t id, CVector speed) { // speed by value: the original copies the three stack dwords as one struct
     for (int i = 0; i < 8; i++) {
         if (gChains[i].type && gChains[i].id == id) {
-            gChains[i].speed[0] = *(CVector*)&x; // the three float args copied as one struct
+            gChains[i].speed[0] = speed;
             return;
         }
     }
 }
 
 // 0x56bf50
-bool Func_56bf50(int id, float t, CVector* outPos, CVector* outSpeed) {
+bool Func_56bf50(intptr_t id, float t, CVector* outPos, CVector* outSpeed) {
     for (int idx = 0; idx < 8; idx++) {
         if (gChains[idx].type && gChains[idx].id == id) {
             if (0.0 > t)

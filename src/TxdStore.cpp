@@ -55,10 +55,10 @@ void* ReadTxdFromStream(void* stream);                                          
 void* ReadTxdFirstHalf_765410(char* stream);                                             // (unit_7650c0.cpp)
 void* ReadTxdSecondHalf_765620(char* stream, void* txd);                                 // (unit_7650c0.cpp)
 
-// Plugin 0x253f2f5 ctor: clears the int.
+// Plugin 0x253f2f5 ctor: clears the parent pointer.
 // 0x765c20
 void* Func_765c20(void* obj, int, int) {
-    *RWPLUGINOFFSET(int, obj, gPlugin_d14024) = 0;
+    *RWPLUGINOFFSET(void*, obj, gPlugin_d14024) = NULL;
     return obj;
 }
 
@@ -66,17 +66,17 @@ void* Func_765c20(void* obj, int, int) {
 // 0x765c40
 void* Func_765c40(void* obj, int, int) { return obj; }
 
-// copy (dst, src): the int.
+// copy (dst, src): the parent pointer.
 // 0x765c50
 void* Func_765c50(void* dst, const void* src, RwInt32, RwInt32) {
-    *RWPLUGINOFFSET(int, dst, gPlugin_d14024) = *RWPLUGINOFFSET(const int, src, gPlugin_d14024);
+    *RWPLUGINOFFSET(void*, dst, gPlugin_d14024) = *RWPLUGINOFFSET(void* const, src, gPlugin_d14024);
     return dst;
 }
 
-// Plugin 0x253f2f5 (4 bytes).
+// Plugin 0x253f2f5 (a pointer: the parent dictionary).
 // 0x765c70
 bool Func_765c70() {
-    gPlugin_d14024 = RwTexDictionaryRegisterPlugin(4, 0x253f2f5, Func_765c20, Func_765c40, Func_765c50);
+    gPlugin_d14024 = RwTexDictionaryRegisterPlugin(sizeof(void*), 0x253f2f5, Func_765c20, Func_765c40, Func_765c50);
     return gPlugin_d14024 != -1;
 }
 

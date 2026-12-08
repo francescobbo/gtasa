@@ -309,7 +309,7 @@ CEntity* Func_442170(CEntryExit* ee, float radius) {
 
 // 0x442280
 ObjectPool<CEntryExit>* __fastcall Func_442280(ObjectPool<CEntryExit>* self, int /*edx*/, unsigned int count, int /*never read (ret 8)*/) {
-    unsigned long long bytes = (unsigned long long)count * 0x3c;
+    unsigned long long bytes = (unsigned long long)count * sizeof(CEntryExit);
     unsigned int allocSize = (bytes >> 32) ? 0xffffffffu : (unsigned int)bytes;
     self->objects = (CEntryExit*)operator_new_852ef2(allocSize);
     self->flags = (PoolFlags*)operator_new_852ef2(count);
