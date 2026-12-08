@@ -73,7 +73,6 @@ extern float gTimeStep;                          // 0xc0fd50
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);     // 0x4e07c0
 class CPed;
 
-CColData* gPlayerColData; // 0x9e09cc
 float Func_5b5f80(unsigned char packed, float scale);                                     // 0x5b5f80
 float gF_945084_5fe = 0.1f; // 0x945084 (0.1: lighting blend per step)
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
@@ -101,7 +100,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 SetHeading(atan2f(fx, fy));
             }
             colModel = &gColModel_9e09a0; // a col model used while aiming
-            colData = gPlayerColData;
+            colData = gColModel_9e09a0.m_pColData;
         } else if (!(m_physicalFlags & 0x10000))
             return 0;
     } else if (!(m_flags & 1) && !(m_physicalFlags & 0x10000))
