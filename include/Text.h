@@ -39,14 +39,14 @@ struct CMissionTextOffsets {
     unsigned short m_size; // +0x960
 };
 extern char gMissingText[0x19]; // 0xca7a00 returned for unknown keys (zeroed by CText::CText, which the original inlines at 0x89c540)
-// the text tables (global at 0x949960; was CClass_949960 in src/unit_6cb669.cpp)
+// the text tables (global at 0x949960; was CClass_949960 in Text.cpp)
 class CText {
 public:
-    char* Get(const char* key);                  // 0x6cda20  (from unit_439140.cpp)
+    char* Get(const char* key);                  // 0x6cda20  (from Cheats.cpp)
     void LoadMissionText(const char* name);      // 0x6cd5a0  (from TheScripts.cpp)
-    void GetNameOfLoadedMissionText(char* out);  // 0x6cd580  (from unit_586ad0.cpp)
-    void Load(bool keepMissionPack);             // 0x6cdba0  (from unit_586ad0.cpp)
-    void Unload(bool keepMissionPack);           // 0x6cd8f0  (from unit_778f60.cpp)
+    void GetNameOfLoadedMissionText(char* out);  // 0x6cd580  (from menu/MenuMgr.cpp)
+    void Load(bool keepMissionPack);             // 0x6cdba0  (from menu/MenuMgr.cpp)
+    void Unload(bool keepMissionPack);           // 0x6cd8f0  (from Win32Platform.cpp)
     unsigned char GetUpperCase(unsigned char c); // 0x6cd0f0 c in upper case for the language (+0x20)
     void LoadMissionPackText();                  // 0x6cd370 the mission pack's TEXT.GXT into the second pair
     // inlined into the static initializer 0x89c540; the compiler folds its constant stores into gText's .data

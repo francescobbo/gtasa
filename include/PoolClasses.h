@@ -13,7 +13,7 @@
 #include "PedAttractor.h"
 // The game's object pools (gta-reversed's CPool<T>; the template name is ours). Constructor and destructor are inline:
 // CPools::Initialise (0x566000) inlines all 17 after `new` (operator new 0x14 bytes, an EH state that frees
-// it if the constructor throws). The out-of-line instances at 0x565380-0x565f40 (unit_560fe0.cpp, explicit
+// it if the constructor throws). The out-of-line instances at 0x565380-0x565f40 (PoolInstances.cpp, explicit
 // instantiations; no caller), each followed by its destructor, are the template's COMDAT copies.
 // The constructor takes the slot count and a second stack argument it never reads (ret 0x8; gta-reversed
 // CPool(size, name)): count elements of sizeof(T), then count flag bytes set to 0x80. The pool has no vtable.
@@ -41,7 +41,7 @@ struct GamePool : ObjectPool<T> {
             PoolSetId(this, i, 0);
         }
     }
-    // 0x5653e0, ... (each after its constructor, unit_560fe0.cpp); delete through the pool's own type gives the
+    // 0x5653e0, ... (each after its constructor, PoolInstances.cpp); delete through the pool's own type gives the
     // scalar deleting destructors 0x566ef0-0x5674f0 and ShutdownPools (0x567600) inlines them
     ~GamePool() { this->Flush(); }
 };

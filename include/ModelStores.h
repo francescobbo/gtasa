@@ -1,6 +1,6 @@
 #pragma once
 // The nine model info stores (count, then the array of the model infos of one class); the static
-// initializers and the ForAll bodies are in src/unit_4ce300.cpp. Include after the element classes' headers.
+// initializers and the ForAll bodies are in Models/ModelInfoClasses.cpp. Include after the element classes' headers.
 #define MODEL_STORE(Name, Slot, n)                 \
     struct Name {                                  \
         Name() { count = 0; }                      \

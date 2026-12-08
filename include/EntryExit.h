@@ -10,14 +10,14 @@ extern ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0 the pool of 400 entry/ex
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CEntryExit {
 public:
-    bool IsInArea(const CVector* p);    // 0x440e50  (from unit_440b90.cpp)
-    void Func_441440(CVector* pos);     // 0x441440  (from unit_440b90.cpp)
-    char* GetEntryExitToDisplayNameOf();                // 0x441080  (from unit_440b90.cpp) returns the text key (char*, the asm's pointer) (gta-reversed, by behaviour)
+    bool IsInArea(const CVector* p);    // 0x440e50  (from EntryExitManager.cpp)
+    void Func_441440(CVector* pos);     // 0x441440  (from EntryExitManager.cpp)
+    char* GetEntryExitToDisplayNameOf();                // 0x441080  (from EntryExitManager.cpp) returns the text key (char*, the asm's pointer) (gta-reversed, by behaviour)
     void RequestObjectsInFrustum();                 // 0x4410c0 (gta-reversed, by behaviour)
     void Func_4412c0(float* pos);       // 0x4412c0
     void RequestAmbientPeds();                 // 0x441110 (gta-reversed, by behaviour)
-    bool TransitionStarted(CPed* ped); // 0x442b40  (from unit_4437ab.cpp)
-    bool TransitionFinished(CPed* ped); // 0x443080  (from unit_4437ab.cpp)
+    bool TransitionStarted(CPed* ped); // 0x442b40  (from EntryExitManager.cpp)
+    bool TransitionFinished(CPed* ped); // 0x443080  (from EntryExitManager.cpp)
     unsigned short Func_440a40(unsigned short a0); // 0x440a40 flags |= a0 (returns a0)
     void Func_440b20(char a0); // 0x440b20 stores a byte at +0x2f (by neighbour: 0x440a40 / 0x440a50 are CEntryExit methods; the byte is inside m_ExitAngle's slot)
     void Func_440a50(CVector* out); // 0x440a50 centre of the entrance rect, entrance z (gta-reversed GetPositionRelativeToOutsideWorld: same behaviour)

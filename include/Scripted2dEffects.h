@@ -1,5 +1,5 @@
 #pragma once
-// The script-controlled ped attractors (script effects, src/unit_7296c0.cpp). Names from gta-reversed's
+// The script-controlled ped attractors (script effects, ScriptEffects.cpp). Names from gta-reversed's
 // Scripted2dEffects.h (tUserList, CScripted2dEffects::ms_userLists), correlated by behaviour: 64 records of
 // four model ids and four ped types, -1 when unused, and a flag that the list is in use.
 struct tUserList {                 // 0x24 bytes

@@ -1,6 +1,6 @@
 #pragma once
 // CAttractorScanner: the ped intelligence's attractor scanner (CPedIntelligence +0x18c +0x1c, the
-// sub-object in src/unit_61bb76.cpp). Its size is 0x90 (gta-reversed AttractorScanner.h agrees on the
+// sub-object in Entity/Ped/PedIntelligenceCore.cpp). Its size is 0x90 (gta-reversed AttractorScanner.h agrees on the
 // size and on the offsets of field_18 and field_40; its field_68 is int there, the asm of Init and
 // Func_61c250 proves float). The +0x4 CTaskTimer is not typed in this unit (unnamed).
 #include "Timer.h"

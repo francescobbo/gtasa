@@ -46,7 +46,7 @@ public:
     int GetType();
 };
 
-// The six allocators, in vtable order (defined in unit_611790.cpp with their static initializers 0x89bb50..0x89bba0)
+// The six allocators, in vtable order (defined in Entity/Ped/PedGroupTaskAllocation.cpp with their static initializers 0x89bb50..0x89bba0)
 extern CPedGroupDefaultTaskAllocatorFollowAnyMeans gDefaultAllocator_94564c; // 0x94564c
 extern CPedGroupDefaultTaskAllocatorFollowLimited gDefaultAllocator_945650; // 0x945650
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654

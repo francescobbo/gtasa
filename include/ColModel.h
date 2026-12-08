@@ -53,7 +53,7 @@ extern CColModel gColModel[4];     // 0xcb9338 per-vehicle col models (index at 
 
 // Collision file loaders of the four COL versions (names from gta-reversed's CFileLoader::LoadCollisionModel / ...Ver2 / ...Ver3 / ...Ver4;
 // here free functions). buf: the record after the 0x20-byte chunk header; the last argument is unused by all four.
-void LoadCollisionModel(const char* buf, CColModel* col, const char* name);               // 0x547620 COLL (unit_546ce4.cpp)
+void LoadCollisionModel(const char* buf, CColModel* col, const char* name);               // 0x547620 COLL (Models/ModelFileLoad.cpp)
 void LoadCollisionModelVer2(const char* buf, int size, CColModel* col, const char* name); // 0x547e90 COL2 (AnimatedBuilding.cpp)
 void LoadCollisionModelVer3(const char* buf, int size, CColModel* col, const char* name); // 0x547ca0 COL3
 void LoadCollisionModelVer4(const char* buf, int size, CColModel* col, const char* name); // 0x547ab0 COL4

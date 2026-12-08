@@ -9,14 +9,14 @@ public:
     CHandlingMgr() { memset(this, 0, sizeof(*this)); } // inlined into the static initializer 0x89c730: the records' CTransmission constructors first, then this
     bool HasFrontWheelDrive(unsigned char id);                                // 0x6cde50 drive type != 'R' (name: gta-reversed cHandlingDataMgr, same test)
     bool HasRearWheelDrive(unsigned char id);                                 // 0x6cde70 drive type != 'F' (name: gta-reversed cHandlingDataMgr, same test)
-    short GetHandlingId(const char* name);                                    // 0x6f8500  (from unit_5cddb0.cpp)
+    short GetHandlingId(const char* name);                                    // 0x6f8500  (from FileLoader.cpp)
     tHandlingData* Func_449ea0(unsigned char id);                             // 0x449ea0 &m_aVehicleHandling[id]
     tFlyingHandlingData* Func_6f88f0(unsigned char id);                       // 0x6f88f0 flying row of vehicle id 0xba..0xd1, else the first (gta-reversed GetFlyingPointer)
     tBoatHandlingData* Func_6f8920(int index);                                // 0x6f8920 boat row of vehicle id 0xaf..0xba, else the first (gta-reversed GetBoatPointer)
-    int Func_6f8470(const char* word, const char* names, int len, int count); // 0x6f8470: index of word  (from unit_5d7270.cpp)
-    void Func_6f85b0(tHandlingData* car);                                              // 0x6f85b0  (from unit_5d7270.cpp)
+    int Func_6f8470(const char* word, const char* names, int len, int count); // 0x6f8470: index of word  (from GameStartup.cpp)
+    void Func_6f85b0(tHandlingData* car);                                              // 0x6f85b0  (from GameStartup.cpp)
     void Func_6f87e0(tBikeHandlingData* bike);                                // 0x6f87e0 (inverse of 0x6f8860; owner class is a guess: no ecx use)
-    void Func_6f8860(tBikeHandlingData* bike);                                // 0x6f8860  (from unit_5d7270.cpp)
+    void Func_6f8860(tBikeHandlingData* bike);                                // 0x6f8860  (from GameStartup.cpp)
     tBikeHandlingData* Func_6e3e90(unsigned char a0);                         // 0x6e3e90 bike row of vehicle id a0 (162..174): &m_aBikeHandling[a0 - 162]
     void Func_5daeb0();                                                       // 0x5daeb0 loads DATA\HANDLING.CFG
     void Func_5dca70();                                                       // 0x5dca70 Func_5daeb0, then sets field_0

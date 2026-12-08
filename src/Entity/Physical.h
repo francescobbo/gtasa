@@ -60,7 +60,7 @@ public:
     bool ApplySpringCollision(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force (name from behaviour)
     bool ApplySpringDamping(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir);                  // 0x554da0 spring damping (name from behaviour)
     bool Func_554ff0(float damping, float unused, CVector* normal, CVector* point, CVector* dir);                                   // 0x554ff0 another spring damping
-    void Func_685fd0(CVector f, CVector point);                                                                                     // 0x685fd0 0x553a40 with copies of both (unit_685fca.cpp)
+    void Func_685fd0(CVector f, CVector point);                                                                                     // 0x685fd0 0x553a40 with copies of both (Entity/PhysicalApplyTurnForce.cpp)
     void ApplyTurnSpeed();                                                                                                          // 0x553dd0 (name from behaviour)
     void SetTurnSpeed(float x, float y, float z);                                                                                   // 0x45f520 writes +0x50 (m_vecTurnSpeed) (name from behaviour)
     bool CanPhysicalBeDamaged(int type, bool* out);                                                                                          // 0x5557b0 false when the +0x40 flags make it immune to damage of the type (gta-reversed, by behaviour)

@@ -193,7 +193,7 @@ void CTaskSimpleGoToPointFine::SetMoveSpeed(float a0) { m_fMoveRatio = a0; }
 
 
 // CTaskSimpleGoTo: the target at +0xc, radius at +0x18, flags at +0x1c; the sub task of
-// CTaskComplexTrackEntity calls it (unit_688710.cpp)
+// CTaskComplexTrackEntity calls it (Tasks/TaskTypes/TaskSocialInteractions.cpp)
 // 0x687a90
 void CTaskSimpleGoTo::SetTarget(float param_2, float param_3, float param_4) {
     if ((((param_2 != this->m_vecTargetPoint.x) || (param_3 != this->m_vecTargetPoint.y)) ||

@@ -1,7 +1,7 @@
 #pragma once
 #include "FileObjectInstance.h"
 #include "FileCarGenerator.h"
-// The header of a binary IPL stream ("bnry"; src/IplStore.cpp 0x405cc0 / 0x406140 read it). The layout is the file's:
+// The header of a binary IPL stream ("bnry"; src/streaming/IplStore.cpp 0x405cc0 / 0x406140 read it). The layout is the file's:
 // only what those loaders read is declared, the rest is padding; the size is open (no size check).
 // +0x1c and +0x3c are file offsets; the loaders add the stream's own address (the original wrote the sum back
 // into the field, a pointer in the file record: the sum is kept in a local here).

@@ -7,11 +7,27 @@
 #include "AnimBlendAssoc.h"
 
 #pragma inline_depth(0)
+#include "VehicleAnimGroup.h"
 // emits the out-of-line copy of CTaskSimpleCarGetIn::CTaskSimpleCarGetIn for 0x66b6b0
 CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, CLineUp* a2) {
     return new CTaskSimpleCarGetIn(a0, a1, a2);
 }
 #pragma inline_depth()
+
+extern char gCheatActive[0x5c]; // 0x9e0c58
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by);      // 0x541920
+int Func_675900(CVehicle* v, int a1);                       // 0x675900 seat index or -1
+int Func_675820(CVehicle* v, CPed* p);                      // 0x675820
+void Func_675e30(CPed* p);                                  // 0x675e30
+bool Func_624a40(CVector* pos);                             // 0x624a40
+void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
+void* EventNew(int size);                                   // 0x4bd3d0 CEvent operator new (event pool)
+static inline int AnimGroup_66e(CVehicle* veh, int anim) {
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+}
+extern float g_9479b0_66e;
+extern float g_9479ac_66e;
 
 // 0x66b6b0 target: ??0CTaskSimpleCarGetIn@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
 
@@ -19,6 +35,7 @@ CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, CLineUp* a2) {
 int CTaskSimpleCarGetIn::GetTaskType() { return 807; }
 
 // drops the vehicle reference; a running anim (+0xc) gets the delete callback
+
 // 0x66b730
 CTaskSimpleCarGetIn::~CTaskSimpleCarGetIn() {
     if (m_veh)
@@ -39,6 +56,7 @@ bool CTaskSimpleCarGetIn::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 }
 
 // the line-up helper (+0x20) moves the ped with the vehicle
+
 // 0x66b7d0
 bool CTaskSimpleCarGetIn::SetPedPosition(void* p) {
     m_lineUpTask->Func_677940((CPed*)p, m_veh, (void*)m_anim);
@@ -46,4 +64,5 @@ bool CTaskSimpleCarGetIn::SetPedPosition(void* p) {
 }
 
 // emitted with the vtable (outside the row)
+
 // 0x670c00 target: ??_GCTaskSimpleCarGetIn@@UAEPAXI@Z

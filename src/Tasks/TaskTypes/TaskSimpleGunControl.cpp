@@ -6,6 +6,9 @@
 #include "PedIntelligence.h"
 #include "TaskManager.h"
 #include "Event.h"
+#include <stddef.h> // intptr_t
+#include "Entity.h"
+#include "Vector.h"
 
 // 0x63eff0
 CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity* e, CVector* a, CVector* b, unsigned char c, short d, int time)
@@ -68,4 +71,23 @@ bool CTaskSimpleGunControl::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable
+// merged from Tasks/TaskTypes/TaskSimpleGunControl.cpp (a fragment of the old unit at 0x63f1e0; objmap ties it to this object)
+// 0x63f1e0
+void CTaskSimpleGunControl::Func_63f1e0(char command, CEntity* target, CVector* pos, CVector* moveTarget) {
+    if (command != m_firingTask) {
+        m_firingTask = command;
+        m_nextAtkTimeMs = 0;
+    }
+    if (target != 0) {
+        if (m_targetEntity != 0 && m_targetEntity != target)
+            m_targetEntity->CleanUpOldReference(&m_targetEntity);
+        m_targetEntity = target;
+        target->RegisterReference(&m_targetEntity);
+    }
+    if (pos != 0)
+        m_targetPos = *pos;
+    if (moveTarget != 0)
+        m_moveTarget = *moveTarget;
+}
+
 // 0x645660 target: ??_GCTaskSimpleGunControl@@UAEPAXI@Z

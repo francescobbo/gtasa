@@ -1,5 +1,5 @@
 #pragma once
-// The record of one script 2d effect (0x94 bytes, gScrRecB_cc79d8[i] in src/unit_7296c0.cpp; 64 of them).
+// The record of one script 2d effect (0x94 bytes, gScrRecB_cc79d8[i] in ScriptEffects.cpp; 64 of them).
 // Names from gta-reversed (CScriptedEffectPair, CScriptedEffectPairs: Effects[2], Pairs[4], NumPairs, with the same
 // sizes), paired by offset and by the -1 defaults of the ctor below.
 struct CScriptedEffectPair { // 0x24 bytes

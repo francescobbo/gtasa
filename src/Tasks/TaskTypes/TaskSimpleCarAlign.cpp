@@ -9,6 +9,21 @@
 #include "AnimBlendAssoc.h"
 #include "CarEnterExit.h" // 0x674f20 Func_674f20: the door's world position
 
+#include "VehicleAnimGroup.h"
+static inline int AnimGroup_66e(CVehicle* veh, int anim) {
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+}
+extern char gCheatActive[0x5c]; // 0x9e0c58
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+int Func_675900(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int Func_675820(CVehicle* v, CPed* p);          // 0x675820
+void Func_675e30(CPed* p);                      // 0x675e30
+bool Func_624a40(CVector* pos);                 // 0x624a40
+void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+
+
 // 0x66aab0
 CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, CLineUp* a) {
     anim_finished = 0;
@@ -22,10 +37,12 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int do
 }
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
+
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 
 // drops the vehicle reference; a running anim (+0xc) gets the delete callback
+
 // 0x66ab50
 CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     CVehicle*& veh = m_veh;
@@ -47,6 +64,7 @@ bool CTaskSimpleCarAlign::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 }
 
 // the line-up helper (+0x24) moves the ped with the vehicle; the door position is computed and unused (sic)
+
 // 0x66abf0
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     CVector doorPos;
@@ -60,6 +78,7 @@ float LimitAngle(float a);                                                      
 // automobiles only: a ped facing slightly (0 < dot < 0.1) along the door's outward side (right, negated
 // for doors 10 / 11) turns to its forward minus twice that component (z not reflected, sic); the angle
 // becomes the current and the target heading (+0x55c, +0x558)
+
 // 0x66ac30
 void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     CVehicle* veh = m_veh;
@@ -92,4 +111,5 @@ void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
 }
 
 // emitted with the vtable (outside the row)
+
 // 0x670280 target: ??_GCTaskSimpleCarAlign@@UAEPAXI@Z

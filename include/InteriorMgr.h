@@ -96,8 +96,8 @@ class CPed;
 // destructor 0x5ae530 and constructor 0x5ae470 build the lists.
 class InteriorManager_c {
 public:
-    bool Init();                                                                     // 0x5de7d0  (from unit_5d7270.cpp)
-    bool GetBoundingBox(CEntity* e, CVector* corners);                                         // 0x5adff0  (from unit_60ba50.cpp)
+    bool Init();                                                                     // 0x5de7d0  (from GameStartup.cpp)
+    bool GetBoundingBox(CEntity* e, CVector* corners);                                         // 0x5adff0  (from Entity/Ped/PedObstacleRouting.cpp)
     bool AreAnimsLoaded(int a);                                                                // 0x5ae050
     InteriorManager_c();                                                                    // 0x5ae470
     ~InteriorManager_c();                                                                   // 0x5ae530

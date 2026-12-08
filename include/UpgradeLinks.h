@@ -1,9 +1,9 @@
 #pragma once
 // CUpgradeLinks: the vehicle linked-upgrade list (global 0xbc5e00). Its layout matches the copies
-// CUpgradeLinks_5d0 (src/unit_5cddb0.cpp), CUpgradeLinks_lb7 (src/unit_49ccaf.cpp) and
+// CUpgradeLinks_5d0 (FileLoader.cpp), CUpgradeLinks_lb7 (src/unit_49ccaf.cpp) and
 // CVehicleLinkedUpgrades_71d (src/Entity/Vehicle/Vehicle.cpp); the field layout is from the
-// asm of 0x4d16d0 and 0x4d1700 (src/Models/unit_4d159c.cpp). Names: Add is the name of the copy
-// in unit_5cddb0; FindOtherUpgrade is the name gta-reversed gives the same routine (by behaviour;
+// asm of 0x4d16d0 and 0x4d1700 (Models/VehicleTextures.cpp). Names: Add is the name of the copy
+// in FileLoader.cpp; FindOtherUpgrade is the name gta-reversed gives the same routine (by behaviour;
 // the addresses there are of another version and are not used).
 class CUpgradeLinks {
 public:

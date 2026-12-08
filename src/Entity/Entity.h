@@ -92,7 +92,7 @@ public:
     void ModifyMatrixForCrane();                                                              // 0x542a60 the rw frame turns about z with the time (gta-reversed, by behaviour)
     void Func_542b30();                                                              // 0x542b30 0x738740 unless the model kind is 5, clears bit7
     void* GetModellingMatrix();                                                             // 0x46f200 the rw object's frame matrix (+0x10) (gta-reversed, by behaviour)
-    void Func_734b90();                                                              // 0x734b90 deactivates the object groups this entity owns (unit_734240.cpp)
+    void Func_734b90();                                                              // 0x734b90 deactivates the object groups this entity owns (Font.cpp)
     void ProcessLightsForEntity();                                                              // 0x731390 (lights of the model's 2d effects) (gta-reversed, by behaviour)
     bool LivesInThisNonOverlapSector(int x, int y);                                                  // 0x5429a0 the bound rect's centre is in sector (x, y) (gta-reversed, by behaviour)
     bool GetIsBoundingBoxOnScreen();                                                              // 0x544210 the col box is not beyond the frustum planes (gta-reversed, by behaviour)
@@ -122,7 +122,7 @@ public:
     void SetLod(CEntity* a0);                                                   // 0x404450 sets m_lod (+0x30)
     bool IsInCurrentArea();                                                          // 0x4071a0 area byte +0x2f is the current area or 13
     bool IsInArea_4071c0(int area);                                                  // 0x4071c0 area byte +0x2f is area or 13
-    CVector* GetBoundCentre(CVector* out);                                           // 0x543cd0 (name as in unit_468550.cpp)
+    CVector* GetBoundCentre(CVector* out);                                           // 0x543cd0 (name as in Scripts/RunningScript.cpp)
     CColModel* GetColModel();                                                             // 0x545010 a vehicle's own (0xcb9338) or the model's (+0x14)
     void UpdateAnim();                                                               // 0x545cf0 clump animation step (name from behaviour)
     void Remove2dEffects();                                                          // 0x5434c0 removes what 0x5430a0 set up for the 2d effects (name from behaviour)
@@ -136,7 +136,7 @@ public:
     CVector* GetOffset_542e50(CVector* out, CVector* v);                             // 0x542e50 the same, returning out
     float GetDistanceFromCentreOfMassToBase();                                       // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
     void Func_674d20(char a0);                                                       // 0x674d20 byte store to m_flags (from CarEnterExit.cpp)
-    bool IsOccluded();                                                               // 0x73dda0  (from unit_568ca0.cpp) (name from behaviour)
+    bool IsOccluded();                                                               // 0x73dda0  (from Stats.cpp) (name from behaviour)
     RwObject* m_rwObject;                                                            // +0x18 RpAtomic (type byte 1) or RpClump (2), from the model's CreateInstance (RwObject::type is the first byte)
     union {
         unsigned m_flags;        // +0x1c
@@ -157,7 +157,7 @@ public:
     };
     union {
         CEntity* m_lod;  // +0x30
-        int m_lodIndex;  // +0x30 the lod's index in the instance array while the IPL loader has not resolved it (-1: none; AnimatedBuilding.cpp, IplStore.cpp, unit_5cddb0.cpp)
+        int m_lodIndex;  // +0x30 the lod's index in the instance array while the IPL loader has not resolved it (-1: none; AnimatedBuilding.cpp, IplStore.cpp, FileLoader.cpp)
     };
     unsigned char m_numLodChildren;         // +0x34 (the lod's count drops in ~CEntity)
     unsigned char m_numLodChildrenRendered; // +0x35 (name from behaviour)
@@ -170,7 +170,7 @@ public:
     };
     unsigned char field_37; // +0x37
 };
-bool Func_75efd0(CVector pos, float* dx, float* dy); // 0x75efd0 the wind sources' push added to *dx / *dy (unit_7587d0.cpp)
+bool Func_75efd0(CVector pos, float* dx, float* dy); // 0x75efd0 the wind sources' push added to *dx / *dy (Weather.cpp)
 void Func_738740(CEntity* e);                        // 0x738740 (CEntity::Func_542b30)
 extern float gWindTable_93f6f8[16];                    // 0x93f6f8 wind sway table (16 + 1; CEntity::ApplyWindSway)
 extern float gWindTable_93f738[35];                    // 0x93f738 wind sway table (32; CEntity::ModifyMatrixForBannerInWind)

@@ -5,12 +5,28 @@
 #include <new>
 #include "tasks/TaskSimpleClasses.h"
 
+
+
 // 0x66bef0
 int CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::GetTaskType() { return 828; }
 
 // 0x66bf00
 bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
+// 0x66bf10
+CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::~CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse() {
+    if (m_TaskGoToPoint) delete m_TaskGoToPoint;
+    if (m_TaskWaitForDoor) delete m_TaskWaitForDoor;
+}
+
+// 0x66bf80
+CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
+    return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, &m_TaskGoToPoint->m_vecTargetPoint, m_TaskGoToPoint->move_state /* the owned go-to-point task's move state */);
+}
+
+// deleting dtor: annotated here because this unit emits the class's vtable
+
+// 0x670f40 target: ??_GCTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse@@UAEPAXI@Z
 
 // 0x670fc0
 bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed* ped) {
@@ -34,18 +50,3 @@ bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::ProcessPed(CPed* ped) {
     }
     return m_TaskWaitForDoor->ProcessPed(ped) != 0;
 }
-
-// 0x66bf10
-CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::~CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse() {
-    if (m_TaskGoToPoint) delete m_TaskGoToPoint;
-    if (m_TaskWaitForDoor) delete m_TaskWaitForDoor;
-}
-
-
-// 0x66bf80
-CTask* CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Clone() {
-    return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_TaskWaitForDoor->field_8, m_TaskWaitForDoor->field_c, &m_TaskGoToPoint->m_vecTargetPoint, m_TaskGoToPoint->move_state /* the owned go-to-point task's move state */);
-}
-
-// deleting dtor: annotated here because this unit emits the class's vtable
-// 0x670f40 target: ??_GCTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse@@UAEPAXI@Z

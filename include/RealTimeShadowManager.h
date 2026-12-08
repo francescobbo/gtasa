@@ -1,5 +1,5 @@
 #pragma once
-// The real-time shadow manager at 0xcdb260 (name: the RTTI-less unit_73eab0 members Init/Update/Shutdown; the
+// The real-time shadow manager at 0xcdb260 (name: the RTTI-less RealTimeShadow.cpp members Init/Update/Shutdown; the
 // classes CRealTimeShadow / CShadowCamera: names from gta-reversed RealTimeShadow.h / ShadowCamera.h).
 #include "Vector.h"
 #include "RwCamera.h"

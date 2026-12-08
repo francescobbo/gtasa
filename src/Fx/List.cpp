@@ -1,6 +1,6 @@
 #include "Fx.h"
 // The effects' intrusive list (0x4b02c0-0x4b05a0): CFxListItem and CList. An object file of its own: the effects
-// manager (unit_4b02b2.cpp) calls these and never inlines them.
+// manager (Fx/FxManager.cpp) calls these and never inlines them.
 
 // 0x4b02c0 target: ??0CFxListItem@@QAE@XZ
 CFxListItem::CFxListItem() {

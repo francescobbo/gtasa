@@ -3,7 +3,7 @@
 // in the exe calls, so there is no caller, vtable or RTTI to name the class. Each is defined here once; the name is a
 // description of what the functions do plus the address of the unit that holds them. Layouts: what those functions touch.
 
-// src/Collision/unit_41b0e0.cpp
+// Collision/ColStore.cpp
 // What is left of the old view: four out-of-line copies of inline accessors whose class is not proved (none has
 // a caller, a vtable slot or a RTTI owner): 0x41cd40, 0x4219c0, 0x421fe0, 0x422030. The layout is from them only.
 class CBulkView_41b0e0 {
@@ -19,13 +19,13 @@ public:
     unsigned short field_e; // +0xe
 };
 
-// src/Tasks/TaskTypes/unit_46f3a0.cpp
+// Scripts/ScriptBrainsAndTaskHelpers.cpp
 class CBulkView_46f3a0 {
 public:
     void Func_470250(char* param_2);
 };
 
-// src/Tasks/TaskTypes/unit_46f3a0.cpp
+// Scripts/ScriptBrainsAndTaskHelpers.cpp
 // Func_46f460 only: the owner of its int fields +0x10 / +0x14 is not identified (no caller in the repo).
 // Func_470200 moved to CMatrix (include/Matrix.h, pos at +0x30).
 // name inferred: only a setter of the int pair at +0x10 / +0x14 (0x46f460), no caller
@@ -37,7 +37,7 @@ public:
     int field_14; // +0x14
 };
 
-// src/Tasks/TaskTypes/unit_46f3a0.cpp
+// Scripts/ScriptBrainsAndTaskHelpers.cpp
 // name inferred: dead object of plain setters (4 floats at +0, +0x10 / +0x31 chars, +0x20 float, +0x44 int, bit flags), no caller
 class CParamRecord_46f3a0 {
 public:
@@ -67,7 +67,7 @@ public:
     unsigned char : 4;
 };
 
-// src/Tasks/TaskTypes/unit_6c30d0.cpp
+// Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp
 // name inferred: dead object: three ints at +4..+0xc copied to +0x28..+0x30 by 0x6c4c90
 class CVec3Record_6c30d0 {
 public:
@@ -82,7 +82,7 @@ public:
     int field_30; // +0x30
 };
 
-// src/platform/unit_778130.cpp
+// src/platform/DebugOverlay.cpp
 // name inferred: dead object: a char setter at +0x3c (0x778580) and an int setter at +0x44 (0x778590)
 class CByteIntSetters_778130 {
 public:
@@ -94,7 +94,7 @@ public:
     int field_44; // +0x44
 };
 
-// src/unit_4943b1.cpp
+// Entity/PedFieldSetters.cpp
 class CPedFieldSetters { // name inferred: 0x498620 sets the player data (+0x480) byte +0x84 (m_bPlayerSprintDisabled in PlayerPedData.h) of a ped; setters of +0x30 and +0xcc
 public:
     void Func_498690(int a0);
@@ -110,7 +110,7 @@ public:
     CPedFieldSetters* field_480; // +0x480
 };
 
-// src/unit_4b261b.cpp
+// src/Fx/FxPrtMult.cpp
 // name inferred: dead object: 0x4b2a00 sets the char at +0x8; it sits in the CFxSystem (0x4b2620) code
 class CFxByteSetter_4b261b {
 public:
@@ -119,7 +119,7 @@ public:
     char field_8; // +0x8
 };
 
-// src/unit_4c12b0.cpp
+// Events/CEventHandler.cpp
 // name inferred: only a mask test of the ushort at +0xa (0x4c14a0), no caller
 class CSeekEntityFlagTest_4c12b0 {
 public:
@@ -128,7 +128,7 @@ public:
     unsigned short field_a; // +0xa
 };
 
-// src/unit_4c12b0.cpp
+// Events/CEventHandler.cpp
 // name inferred: these two setters (0x4c14e0, 0x4c1510) write fields +0xd / +0x10 / +0x14 / +0x18 of an object that is NOT proved to be the
 // CEventHandler (EventHandler.h: its +0x10..+0x18 are history members, which these never touch by name); kept as their own view
 class CEventHandlerSetters_4c12b0 {
@@ -143,7 +143,7 @@ public:
     float field_18; // +0x18
 };
 
-// src/unit_5fa438.cpp
+// src/Entity/Ped/GangInfo.cpp
 // name inferred: dead object with a flag word at +0x1c (set / test), an int at +8 and a float at +0xc
 class CFlagParamBlock_5fa438 {
 public:
@@ -157,7 +157,7 @@ public:
     int field_1c; // +0x1c
 };
 
-// src/unit_5fa438.cpp
+// src/Entity/Ped/GangInfo.cpp
 // name inferred: dead object of float / int / flag setters (a 2d vector add at +0, floats +8 / +0x14 / +0x18, flags +0x1c); not the weapon info (0x7771e0 returns a CWeaponInfo)
 class CParamBlock_5fa438 {
 public:
@@ -181,7 +181,7 @@ public:
     int field_34; // +0x34
 };
 
-// src/unit_67f891.cpp
+// Tasks/TaskTypes/Vec3CopyHelper.cpp
 // name inferred: dead object: three dwords at +0 copied to +0x24 by 0x67f8a0
 class CVec3Copy_67f891 {
 public:
@@ -195,7 +195,7 @@ public:
     int field_2c; // +0x2c
 };
 
-// src/unit_690941.cpp
+// src/Path/PatrolRoute.cpp
 // name inferred: dead object: a count capped at 8 (+0) and a position at +8 that 0x690b80 sets only on change
 class CPositionRecord_690941 {
 public:
@@ -208,7 +208,7 @@ public:
     float field_10; // +0x10
 };
 
-// src/unit_690941.cpp
+// src/Path/PatrolRoute.cpp
 // Owner unknown (the placeholder is kept for these three; see the report): 0x690950, 0x690b30, 0x690b50
 // name inferred: dead object: a float pair copied by 0x690950, an int at +8, a 4-bit field at +0x1c
 class CPairRecord_690941 {

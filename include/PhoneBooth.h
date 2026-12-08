@@ -3,7 +3,7 @@
 
 class CEntity;
 // CPhoneBooth: one 0x34-byte record of CPhoneBoothList (the table is filled by 0x458560: a pool object whose
-// model id (+0x22) is the one GetModelId_4cfa50("phonebooth1") returns, unit_5cddb0.cpp:1060). Name ours.
+// model id (+0x22) is the one GetModelId_4cfa50("phonebooth1") returns, FileLoader.cpp:1060). Name ours.
 // Offsets are the record's own (table + 8 + i * 0x34).
 class CPhoneBooth {
 public:

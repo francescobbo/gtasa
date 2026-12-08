@@ -1,6 +1,6 @@
 #pragma once
 // Building swaps of the script engine (0xabc3a0): 25 entries of 3 words: building (pointer, 0 = free slot),
-// model, old model. Shape from the units that index it (unit_5ead60, TheScripts); the record and field names
+// model, old model. Shape from the units that index it (save/SaveGame.cpp, TheScripts); the record and field names
 // are gta-reversed's tBuildingSwap (by behaviour).
 class CEntity;
 struct tBuildingSwap {

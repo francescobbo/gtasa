@@ -10,7 +10,7 @@
 typedef void (*AnimCallback)(CAnimBlendAssociation*, void*);
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                      // 0x4e07c0 the clump's anim by id
 
-// 0x655c00 (src/unit_655bc7.cpp): adds the event at +0x8 of its receiver to the ped's event group and returns true.
+// 0x655c00 (Tasks/TaskTypes/TaskSendEvent.cpp): adds the event at +0x8 of its receiver to the ped's event group and returns true.
 // The receiver is not CTaskSimplePlayerOnFire (+0x8 there is a timer start) and no caller or vtable slot names it;
 // a task is assumed from the neighbouring units (CTask header: vtable, parent), the class name is the address.
 class CEvent;

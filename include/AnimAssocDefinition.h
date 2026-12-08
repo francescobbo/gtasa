@@ -17,4 +17,4 @@ struct AnimAssocDefinition {
     AnimDescriptor* AnimDescr;  // +0x2c
 };
 typedef char AnimAssocDefinition_size_check[sizeof(AnimAssocDefinition) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
-extern AnimAssocDefinition gAnimAssocDefinitions[0x91]; // 0x91a640 (defined in src/AnimManagerData.inc)
+extern AnimAssocDefinition gAnimAssocDefinitions[0x91]; // 0x91a640 (defined in src/Animation/AnimManagerData.inc)

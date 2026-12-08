@@ -3,7 +3,7 @@
 // slots are placeholders Vfunc<i>; arg counts from `ret imm`, return types from trivial overrides
 // (void where no trivial override shows one). Args are `int` placeholders.
 // Fields: CBaseModelInfo ctor 0x4cea20 / Init 0x4ceaf0 / AddRef 0x4ceb90 / SetColModel 0x4cebb0; names and the
-// offset pairing from gta-reversed (BaseModelInfo.h). Sizes: the model stores' element sizes (unit_4ce300.cpp).
+// offset pairing from gta-reversed (BaseModelInfo.h). Sizes: the model stores' element sizes (Models/ModelInfoClasses.cpp).
 class CColModel;
 struct RwObject;
 struct RwMatrix;
@@ -83,7 +83,7 @@ public:
     void Func_5cda70(int on);                    // 0x5cda70 kind 2
     void Func_5cdad0(int on);                    // 0x5cdad0 kind 10
     void Func_5cdb00(int on);                    // 0x5cdb00 kind 11
-    void Func_5f6f20(int on);                    // 0x5f6f20 bit 9 (0x200), a second copy of 0x407360 (src/render/unit_5f1820.cpp)
+    void Func_5f6f20(int on);                    // 0x5f6f20 bit 9 (0x200), a second copy of 0x407360 (src/render/CustomPipelines.cpp)
     // the flag word at +0x12 as bits (a type only; the class declares no fields yet): kind = bits 11-14
     struct Flags12 {
         unsigned short low : 10;
@@ -114,8 +114,8 @@ typedef char CAtomicModelInfo_size_check[sizeof(CAtomicModelInfo) == 0x20 || siz
 struct RwObject;
 class CClumpModelInfo : public CBaseModelInfo { // vtable 0x8a58d4
 public:
-    CClumpModelInfo() {}                     // 0x4cf750 out-of-line copy (unit_4ce300.cpp, for the store's initializer); the vehicle ctor 0x4d1810 inlines it
-    virtual ~CClumpModelInfo() {}            // 0x4cf7b0 out-of-line copy (unit_4ce300.cpp); the vehicle / weapon / ped dtors inline it (scalar deleting dtor 0x4d0430)
+    CClumpModelInfo() {}                     // 0x4cf750 out-of-line copy (Models/ModelInfoClasses.cpp, for the store's initializer); the vehicle ctor 0x4d1810 inlines it
+    virtual ~CClumpModelInfo() {}            // 0x4cf7b0 out-of-line copy (Models/ModelInfoClasses.cpp); the vehicle / weapon / ped dtors inline it (scalar deleting dtor 0x4d0430)
     virtual char GetModelType();             // 0x4cf780
     virtual void Init();                     // 0x4cee70
     virtual void Shutdown();                 // 0x4cee90

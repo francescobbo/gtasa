@@ -6,7 +6,7 @@
 #include "Vector.h"
 class CEntity;
 class CObject;
-// layout from unit_568ca0.cpp's copy (CChain_c09ae0) and Object.cpp
+// layout from Stats.cpp's copy (CChain_c09ae0) and Object.cpp
 class CChain {
 public:
     void Func_56c140();      // 0x56c140 drops the held entity (+0x318)

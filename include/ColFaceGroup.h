@@ -1,7 +1,7 @@
 #pragma once
 #include "Vector.h"
 
-// CColFaceGroup: a triangle section of collision data (name from CColData::GetNumFaceGroups; src/Collision/unit_40ff50.cpp
+// CColFaceGroup: a triangle section of collision data (name from CColData::GetNumFaceGroups; Collision/CollisionTests.cpp
 // 0x417140: "triangle sections (0x1c: box, first +0x18, last +0x1a) stored backwards before the triangles").
 // The groups sit backwards right before the triangles, after them the count: [... group 1][group 0][count][triangles].
 struct CColFaceGroup {

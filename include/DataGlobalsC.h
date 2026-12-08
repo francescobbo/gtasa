@@ -38,7 +38,7 @@ extern int gRadarTxds_c365f8[12*12]; // 0xc365f8
 extern int gPlugin_c41300; // 0xc41300
 extern char g_c41b12_p2; // 0xc41b12
 extern CObjectInfo gObjectData[160]; // 0xc41b18 (160 entries: the gap to the next global is 160 * 0x50)
-extern char g_c4fd30[8][0x20]; // 0xc4fd30 (8: loop bound in unit_5c04d8.cpp, gap to 0xc4fe30 = 8 * 0x20)
+extern char g_c4fd30[8][0x20]; // 0xc4fd30 (8: loop bound in Cutscene.cpp, gap to 0xc4fe30 = 8 * 0x20)
 extern class CEntity* gCutsceneObjects[50]; // 0xc50f88 the cutscene objects (CCutsceneObject*)
 extern CVector g_c51090_la; // 0xc51090 (0xc51094 and 0xc51098 are its y and z; 0x483740 copies a vector into it)
 extern int* g_c510c4_5cd; // 0xc510c4 (ints: one count per IPL file)
@@ -58,9 +58,9 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern CPedStat* gPedStats_c98f84; // 0xc98f84
 extern float g_c98fa0; // 0xc98fa0
 extern float g_c98fb0; // 0xc98fb0
-extern struct CZone* gPlayerZone; // 0xc98fd4 the zone GetZoneInfo found the player in (unit_62d160.cpp)
+extern struct CZone* gPlayerZone; // 0xc98fd4 the zone GetZoneInfo found the player in (Entity/Ped/PedPopulation.cpp)
 extern int g_c98fe0; // 0xc98fe0
-extern unsigned char gPedGroupChances[8640]; // 0xc98fe8 12 * 2 * 20 * 18 bytes: gap to gPedCountTable (0xc9b1a8) = 0x21c0; unit_5d7270:1222 indexes [slot][day][zone][18]
+extern unsigned char gPedGroupChances[8640]; // 0xc98fe8 12 * 2 * 20 * 18 bytes: gap to gPedCountTable (0xc9b1a8) = 0x21c0; GameStartup.cpp:1222 indexes [slot][day][zone][18]
 extern unsigned char gPedCountTable[12][2][20]; // 0xc9b1a8
 extern char g_c9d00a; // 0xc9d00a
 extern char g_c9d00b; // 0xc9d00b
@@ -96,7 +96,7 @@ extern void* gSeabedRaster_cbef40; // 0xcbef40
 extern RwTexture* gSeaBedTexture; // 0xcbef44 (the "seabd32" texture)
 extern RwTexture* gWaterWakeTexture; // 0xcbef4c (the "waterwake" texture)
 extern void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
-extern CPlantSurfProp g_cc4230_5f[57]; // 0xcc4230 (the table of plant surface properties; the count is at 0xcc5dcc): 57 entries, the loop end at 0xcc5dcc = start + 0x1b9c = 57 * 0x7c (unit_5f1820.cpp:2821)
+extern CPlantSurfProp g_cc4230_5f[57]; // 0xcc4230 (the table of plant surface properties; the count is at 0xcc5dcc): 57 entries, the loop end at 0xcc5dcc = start + 0x1b9c = 57 * 0x7c (CustomPipelines.cpp:2821)
 extern float gScrPos[0x40]; // 0xcc5dd0
 extern int gScrPairs[32]; // 0xcc6010
 extern char g_cc6090[64]; // 0xcc6090
@@ -140,7 +140,7 @@ extern union CScratchBuf_ColPlugin {
     char bytes[0x4000];
     int ints[0x1000];
     void* ptrs[0x1000];
-    char* pairs[0x1000]; // the renderer's lod (entity, distance) pairs from [6] and from [0x800] (unit_568ca0.cpp)
+    char* pairs[0x1000]; // the renderer's lod (entity, distance) pairs from [6] and from [0x800] (Stats.cpp)
 } gColPluginBuf; // 0xd19c28
 extern struct IMediaControl* gMediaControl; // 0xd1dc38 the movie's IMediaControl (DirectShow; slots Run/Pause/Stop/GetState)
 extern int gPluginMatFx_d266ac; // 0xd266ac

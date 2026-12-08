@@ -5,8 +5,8 @@
 #include "AutoPilot.h"
 class CCarPathLink {
 public:
-    float OneWayLaneOffset(); // 0x451470  (from unit_41b0e0.cpp)
-    // layout (0xe bytes each, the table gCarPathLinks at 0x9e73b4 per area) from the traffic light code in unit_49f47b.cpp
+    float OneWayLaneOffset(); // 0x451470  (from Collision/ColStore.cpp)
+    // layout (0xe bytes each, the table gCarPathLinks at 0x9e73b4 per area) from the traffic light code in Fx/CFx.cpp
     short x, y;                     // +0x0 (x 8)
     CAutoPilotNodeAddress node;     // +0x4
     signed char dirX;               // +0x8 (x 100)

@@ -1,6 +1,6 @@
 #pragma once
 // RenderWare RxPipeline (RW SDK name), the pipeline object the custom pipeline creators get from RxPipelineCreate (0x83a000)
-// (src/render/unit_5f1820.cpp). Only the two id words the game code writes are named; the rest of the layout is
+// (src/render/CustomPipelines.cpp). Only the two id words the game code writes are named; the rest of the layout is
 // library code and is not reconstructed, so the size is open.
 struct RxPipeline {
     char pad_0[0x2c];

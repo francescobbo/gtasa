@@ -1,5 +1,5 @@
 # accepted violation count per rule (tools/lint.py --update-baseline); it may only go down
-includes-top 1
+includes-top 0
 no-cunk 0
 virtual-is-rtti 0
 no-ctor-names 0
@@ -22,7 +22,7 @@ one-owner 1
 one-global-type 0
 one-function-name 0
 no-address-function-names 3709
-no-address-file-names 249
+no-address-file-names 0
 global-defined 0
 global-overlap 0
 no-address-global-names 2016

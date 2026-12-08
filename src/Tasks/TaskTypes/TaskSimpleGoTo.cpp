@@ -9,9 +9,20 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-// the IK manager at 0xca21e0 (class in unit_6355d0.cpp)
+#include "Vector.h"
+#include "tasks/TaskComplexClasses.h"
+#include "Vehicle.h"
+#include "VehicleAnimGroup.h"
+#include "Timer.h"
+#include "DataGlobalsC.h"
+// the IK manager at 0xca21e0 (class in Ragdoll/IkMgr.cpp)
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 extern float g_ca649c;                                // 0xca649c
+
+float Func_41dd60(CEntity* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
+float Func_41df00(CEntity* veh, CVector* target, int style, int a3); // 0x41df00
+float Func_41e040(CEntity* veh, CVector* target, int style, int a3); // 0x41e040
+float Func_41e180(CEntity* veh, CVector* target, int style, int a3); // 0x41e180
 
 // 0x691060 target: ??0CTaskSimpleGoTo@@QAE@HPAUCVector@@M@Z
 
@@ -93,6 +104,7 @@ CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(int moveState, CVector* target, float
 int CTaskSimpleGoToPoint::GetTaskType() { return 900; }
 
 // CTaskSimpleGoToPoint's dtor (CTaskSimpleGoTo's body inlined; the local in 0x616820 calls it)
+
 // 0x691400
 CTaskSimpleGoToPoint::~CTaskSimpleGoToPoint() {}
 

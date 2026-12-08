@@ -4,7 +4,7 @@
 #include "CrtArrayNew.h"
 #include "CustomEnvMapPipeMaterialData.h"
 
-// The custom car env map pipeline's pools (RenderWare plugin data of the vehicle pipeline; unit_5f1820.cpp).
+// The custom car env map pipeline's pools (RenderWare plugin data of the vehicle pipeline; CustomPipelines.cpp).
 // Names from gta-reversed (CustomCarEnvMapPipeline.h): the pool strings "CustomEnvMapPipeMatDataPool",
 // "CustomEnvMapPipeAtmDataPool" and "CustomSpecMapPipeMaterialDataPool" are in the constructors' calls.
 // The array allocations in the constructors call 0x8535ae (the CRT's ??2) with the overflow-checked size of

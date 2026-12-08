@@ -2,7 +2,7 @@
 // CAcquaintance: shared class of the units' copies CAcquaintance_470, CAcquaintance_625 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-// The CPed member at +0x4e0 (Ped.h m_acquaintance) is this class; its methods are defined in src/unit_623985.cpp.
+// The CPed member at +0x4e0 (Ped.h m_acquaintance) is this class; its methods are defined in Entity/Ped/PedScriptedTaskRecordData.cpp.
 class CAcquaintance {
 public:
     CAcquaintance();                                // 0x6254c0 all five masks cleared

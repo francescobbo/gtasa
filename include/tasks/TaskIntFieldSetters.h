@@ -1,5 +1,5 @@
 #pragma once
-// Moved from src/unit_4936b0.cpp (name kept: no address in it). "name inferred": the two setters of the ints at
+// Moved from Tasks/TaskTypes/TaskSimpleIdle.cpp (name kept: no address in it). "name inferred": the two setters of the ints at
 // +0x14 / +0x1c have no caller in the exe and no proved owner; the name is a placeholder, not evidence.
 class CTaskIntFieldSetters {
 public:

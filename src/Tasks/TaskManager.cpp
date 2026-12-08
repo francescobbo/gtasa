@@ -26,7 +26,7 @@
 #include "events/EventGlobalGroup.h"
 
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
-void Func_6a45d0(CAnimBlendAssociation* anim, void* data); // 0x6a45d0 delete callback: clears the task's +0x1c (src/unit_6a45cf.cpp)
+void Func_6a45d0(CAnimBlendAssociation* anim, void* data); // 0x6a45d0 delete callback: clears the task's +0x1c (Tasks/TaskTypes/TaskSimpleInAirAnimCallback.cpp)
 extern float gTimeStep;                                    // 0xc0fd50
 float g_948de4 = -0.05f; // 0x948de4 (-0.05)
 int g_948de0 = 10; // 0x948de0 (10)

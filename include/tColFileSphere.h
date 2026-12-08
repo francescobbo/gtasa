@@ -1,7 +1,7 @@
 #pragma once
 #include "Vector.h"
 #include "ColSurface.h"
-// One sphere of a COL1 record body as LoadCollisionModel (unit_546ce4.cpp) reads it, 0x14 bytes each, from the
+// One sphere of a COL1 record body as LoadCollisionModel (Models/ModelFileLoad.cpp) reads it, 0x14 bytes each, from the
 // record's sphere list at +0x2c. The order is the file's: radius first, then the centre, then the surface bytes
 // (material, piece, lighting, light), which match CColSurface's layout.
 struct tColFileSphere {

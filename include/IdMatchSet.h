@@ -1,5 +1,5 @@
 #pragma once
-// name inferred: two matchers over 4 ids (src/unit_617381.cpp row 0x617381-0x61aec0); its methods are
+// name inferred: two matchers over 4 ids (src/Entity/Ped/PedIK.cpp row 0x617381-0x61aec0); its methods are
 // unreferenced inline copies. Proposed file name: IdMatchSet.h
 
 // 4 values, 4 more, and a flag (all match when clear)

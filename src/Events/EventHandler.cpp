@@ -34,8 +34,8 @@
 #include "ColModel.h"
 #include "RpGeometry.h"
 #include "rw_min.h"
-#include "unit_4d9422.h"
-#include "unit_60ba50.h"
+#include "AnimBlendAggregate.h"
+#include "PedObstacleRouting.h"
 #include <string.h>
 #include "Camera.h"
 
@@ -1488,7 +1488,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
     }
 }
 
-CVector* Func_67a1a0(CVector* out, CPed* ped, CEntity* vehicle);     // 0x67a1a0 (unit_679480.cpp)
+CVector* Func_67a1a0(CVector* out, CPed* ped, CEntity* vehicle);     // 0x67a1a0 (Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp)
 // a vehicle (+0x14) hit this ped (damage +0x10, normal +0x18, move state +0x30, side +0x31): fast
 // (> 0.05) a hit-by-car task (players: damage less the ped's speed into the normal, at most 20),
 // slow: a jump onto / walk round the car, a look and shake fist for players
@@ -1927,7 +1927,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
 
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);         // 0x4e07c0 the clump's anim by id
 unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b);      // 0x6a4e50
-void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b);         // 0x4c23f0 (unit_4c12b0.cpp)
+void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b);         // 0x4c23f0 (Events/CEventHandler.cpp)
 // the current damage event (temp, else current) is a damage event (9) that 0x4b5430 accepts
 static bool DamageRepeated_4c95(CEventHandler* h, CEventDamage* e) {
     CEvent* cur = h->history.temp ? h->history.temp : h->history.current;

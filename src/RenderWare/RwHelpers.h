@@ -1,0 +1,18 @@
+#pragma once
+// Declarations of RwHelpers.cpp's functions that other units call.
+#include "BoneTableEntry.h"
+struct RpAtomic;
+
+// shared by RwHelpers.cpp, ClumpStream.cpp and RwSkinLights.cpp (one file before the split)
+extern char g_94d814_761;                                          // 0x94d814
+RpAtomic* Func_7617e0(RpAtomic* atomic, void* data);              // 0x7617e0
+RpAtomic* Func_761d70(RpAtomic* atomic, void* data);              // 0x761d70
+RpAtomic* GetFirstAtomicCB_761680(RpAtomic* atomic, void* data);  // 0x761680
+RpAtomic* GetSkinHierarchyCB_761870(RpAtomic* atomic, void* data); // 0x761870
+extern BoneTableEntry gRec_d137b0[64];                             // 0xd137b0
+extern char gBuilt_d13bb0;                                         // 0xd13bb0
+
+// every material texture of the atomic's geometry to that filter mode
+bool Func_761be0(RpAtomic* atomic, int filter); // 0x761be0
+// the ambient light colours from the time cycle and the directional light (the caller at 0x53e9c0 passes the world: not read)
+void SetLightsFromTimeCycle(void* unused); // 0x762380

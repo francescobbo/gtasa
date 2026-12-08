@@ -3,7 +3,7 @@
 #include "FurnGroup.h"
 #include "FurnitureTypes.h"
 // The procedural interior furniture manager: one object at 0xc384f8 (data\furnitur.dat: GROUP / SUBGROUP / ITEM lines;
-// parser in src/unit_5d7270.cpp, queries in src/unit_5a6240.cpp). Name and method names from gta-reversed
+// parser in GameStartup.cpp, queries in Interior/FurnitureClasses.cpp). Name and method names from gta-reversed
 // (FurnitureManager_c; no RTTI), the layout (0x2078 bytes) matches its m_Groups / m_FurnitureItem / m_FurnitureList.
 // Layout from the ctor 0x5a66f0 / dtor 0x5a6770 (member order) and the addresses of its parts: +0x6c = 0xc38564 (the node
 // array) and +0x206c = 0xc3a564 (the free list).

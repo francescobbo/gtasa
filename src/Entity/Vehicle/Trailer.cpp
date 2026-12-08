@@ -15,7 +15,7 @@
 #include <math.h>
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
-#include "unit_40ff50.h"
+#include "CollisionTests.h"
 
 
 // 0x703f50

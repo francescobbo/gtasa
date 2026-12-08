@@ -1,6 +1,6 @@
 #pragma once
 // The header of one collision model record in a COL file (the first 0x20 bytes; body follows at +0x20).
-// Layout as read by LoadCollFirstTime (unit_5cddb0.cpp): the fourcc (COLL, COL2, COL3, COL4 -> version 0..3),
+// Layout as read by LoadCollFirstTime (FileLoader.cpp): the fourcc (COLL, COL2, COL3, COL4 -> version 0..3),
 // the record size after the first 8 bytes, the model name (22 bytes, copied with the id as 0x18 bytes),
 // and the model id as a 16-bit value at +0x1e.
 struct ColRecordHeader {

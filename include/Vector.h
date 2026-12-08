@@ -7,7 +7,7 @@ struct CVector {
     CVector* Func_404370();                         // 0x404370 the original's empty default ctor (mov eax,ecx; ret)
     void Func_421c80(float x, float y, float z);    // 0x421c80 plain setter (out-of-line copy in the collision unit)
     void Func_4681d0(float x, float y, float z);    // 0x4681d0 plain setter (out-of-line copy in the route unit)
-    void Func_674cf0(float x, float y, float z);    // 0x674cf0 plain setter (out-of-line copy in src/CarEnterExit.cpp)
+    void Func_674cf0(float x, float y, float z);    // 0x674cf0 plain setter (out-of-line copy in src/Entity/Vehicle/CarEnterExit.cpp)
     void Sum(CVector* a, CVector* b);       // 0x41ab10 this = a + b (out-of-line copy of operator+) (gta-reversed, by behaviour)
     void Difference(CVector* a, CVector* b);       // 0x41ab40 this = a - b (out-of-line copy of operator-) (gta-reversed, by behaviour)
     void Cross_OG(CVector* a, CVector* b);       // 0x758680 this = a x b (cross product) (gta-reversed, by behaviour)
@@ -37,7 +37,7 @@ CVector operator+(const CVector& a, const CVector& b);                          
 CVector operator-(const CVector& a, const CVector& b);                                                          // 0x410240
 CVector operator*(float f, const CVector& v);                                                                   // 0x410280
 CVector operator*(const CVector& v, float f);                                                                   // 0x4102b0
-CVector operator/(const CVector& v, float f);                                                                   // 0x4102e0 (by value; the definition is the pointer form DivideVector, see unit_40ff50.cpp)
+CVector operator/(const CVector& v, float f);                                                                   // 0x4102e0 (by value; the definition is the pointer form DivideVector, see Collision/CollisionTests.cpp)
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                        // 0x5b3220
 // the same by value, as the original declared it, and the inline wrapper the original called it
 // through (argument register order; result temporaries share stack slots as in the original)

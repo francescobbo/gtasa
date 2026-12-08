@@ -1,7 +1,7 @@
 #pragma once
 #include "Vector.h"
 // A collision line: start +0x0, end +0x10 (0x20 bytes; built by 0x4100f0, tested by 0x415ae0).
-// Name from behaviour. src/Collision/unit_40ff50.cpp has a local copy (CBox_4100c0) to fold in.
+// Name from behaviour. Collision/CollisionTests.cpp has a local copy (CBox_4100c0) to fold in.
 class CColLine {
 public:
     CColLine() {} // empty: ProcessColModels' static CColLine array takes an init-guard bit (0x9e0538) and no code

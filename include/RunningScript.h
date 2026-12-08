@@ -98,8 +98,8 @@ struct CRunningScript {
     char ProcessCommands200To299(int command);
     char ProcessCommands100To199(int command);
     char ProcessCommands900To999(int command);
-    void Init();               // 0x469860  (from unit_46ad39.cpp)
-    char Process();            // 0x46ee20 one script's frame (unit_46ad39.cpp)
+    void Init();               // 0x469860  (from PlacedSlotParams.cpp)
+    char Process();            // 0x46ee20 one script's frame (PlacedSlotParams.cpp)
     void DoDeathArrestCheck(); // 0x48af80 (TheScripts.cpp) the wasted / busted check of a mission script
 };
 

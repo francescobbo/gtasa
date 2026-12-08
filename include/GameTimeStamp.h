@@ -1,6 +1,6 @@
 #pragma once
 // name inferred: six ints compared for equality by 0x636bd0 in the save-file unit (a date/time record); no caller
-// Used by src/save/unit_636ad0.cpp only (moved here from that unit: the class is real, the name is not from the binary).
+// Used by save/SaveFiles.cpp only (moved here from that unit: the class is real, the name is not from the binary).
 class CGameTimeStamp {
 public:
     bool Func_636bd0(CGameTimeStamp* p0);

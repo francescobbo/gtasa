@@ -54,3 +54,8 @@ typedef char CConversationForPed_size_check[sizeof(CConversationForPed) == 0x1c 
 extern CConversationForPed gConversations[14];           // 0x9e0ce0 CConversations::m_Conversations
 extern CTempConversationNode gTempConversationNodes[12]; // 0x9e0e68 CConversations::m_aTempNodes
 extern CConversationNode gConversationNodes[50];         // 0x9e1078 CConversations::m_Nodes
+
+// scripted conversations: path helpers and the node test (src/Entity/Ped/Conversations.cpp)
+void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da, const CVector* db, float t, int time,
+                          CVector* pos, CVector* speed); // 0x43f0b0
+bool IsConversationAtNode(char* nodeName, CPed* ped); // 0x43d630 (upper-cases nodeName in place)

@@ -14,6 +14,6 @@ public:
     short normalZ;                                // +0x4 (1/4096)
     short dist;                                   // +0x6 (1/128)
     unsigned char axis;                           // +0x8 projection axis for the 2D inside tests (0/1 x, 2/3 y, 4/5 z)
-    char pad_9;                                   // elements are 10 bytes apart (unit_6ce0a7.cpp)
+    char pad_9;                                   // elements are 10 bytes apart (Entity/Vehicle/AutomobileHydraulics.cpp)
 };
 typedef char CColTrianglePlane_size_check[sizeof(CColTrianglePlane) == 10 || sizeof(void*) != 4 ? 1 : -1];

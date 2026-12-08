@@ -14,6 +14,21 @@
 #include "PointRoute.h"
 #include "CarEnterExit.h"
 
+int FindObjectOutlineSide(const CVector* point, CEntity* entity);
+void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);
+unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to, CPointRoute* route, int direction);
+void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* distances);
+extern char gCheatActive[0x5c]; // 0x9e0c58
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+int Func_675900(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int Func_675820(CVehicle* v, CPed* p);          // 0x675820
+void Func_675e30(CPed* p);                      // 0x675e30
+bool Func_624a40(CVector* pos);                 // 0x624a40
+void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+
+
 // 0x66a6a0
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehicle* veh, int a1, unsigned char a2, int a3,
                                                                            float a4, float a5, float a6, int a7) {
@@ -45,6 +60,7 @@ int CTaskComplexGoToCarDoorAndStandStill::GetTaskType() { return 800; }
 
 // MakeAbortable: not while +0x48 is set, the subtask is of type 0xca and the event is of type 0x42 or
 // 0x21; else the subtask decides
+
 // 0x66a750
 bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed* ped, int priority, CEvent* event) {
     if (field_48 &&m_pSubTask && m_pSubTask->GetTaskType() == 0xca && event) {
@@ -57,22 +73,6 @@ bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed* ped, int priority
 
 void Func_4680f0(CPointRoute* route); // 0x4680f0 frees a route (pool 0xc018c8)
 // releases the vehicle reference and the +0x4c route
-// 0x66fb60
-CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
-    if (m_Vehicle)
-        m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
-    if (this->m_RouteToDoor)
-        Func_4680f0(this->m_RouteToDoor);
-}
-
-// emitted with the vtable (outside the row)
-// 0x6735b0 target: ??_GCTaskComplexGoToCarDoorAndStandStill@@UAEPAXI@Z
-
-
-int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                     // 0x60f970 side of the entity's box
-void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                     // 0x60f550 box side planes
-unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
-                          CPointRoute* route, int direction); // 0x60fd00 route round the obstacle
 
 // 0x66a7c0
 bool CTaskComplexGoToCarDoorAndStandStill::IsNearVehicle(CPed* ped) {
@@ -124,6 +124,16 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     this->m_RouteToDoor->Add(to);
 }
 
+// 0x66fb60
+CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
+    if (m_Vehicle)
+        m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
+    if (this->m_RouteToDoor)
+        Func_4680f0(this->m_RouteToDoor);
+}
+
+// emitted with the vtable (outside the row)
+
 // 0x66fbd0
 CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) {
     switch (type) {
@@ -149,102 +159,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
 // next subtask: 0x32a (door was in use) -> start again (Vfunc9); 0x33c -> wait for the door;
 // 0x389 (route) -> go to the door, which is recomputed (ped flag 8); 0x384 (walk) -> arrived when
 // within 3 in height (subtask +0x20 bit 2); 0xca (pause, +0x48) -> arrived within 0.5 (2D); else done
-// 0x673630
-CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
-    CPed* ped = p;
-    switch (m_pSubTask->GetTaskType()) {
-        case 0x32a:
-            return CreateFirstSubTask(ped);
-        case 0xca:
-            if (field_48) {
-                CVector* pp = ((CPlaceable*)ped)->GetPosition();
-                float dx = m_TargetPt.x - pp->x;
-                float dy = m_TargetPt.y - pp->y;
-                if (sqrt(dy * dy + dx * dx) < 0.5f)
-                    arrived = 1;
-            }
-            return 0;
-        case 0xcb:
-            return 0;
-        case 0x33c:
-            return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Vehicle, m_TargetDoor, 0);
-        case 0x389:
-            CVector t;
-            Func_674f20(&t, m_Vehicle, m_TargetDoor);
-            m_TargetPt = t;
-            ped->field_474 |= 8;
-            return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
-        case 0x384: {
-            CVector* pp = ((CPlaceable*)ped)->GetPosition();
-            CTaskSimpleGoToPoint* sub = (CTaskSimpleGoToPoint*)m_pSubTask; // case 0x384 = go-to-point (type 900) finished
-            float dz = fabsf(sub->m_vecTargetPoint.z - pp->z);
-            if (sub->bit2 && dz < 3.0f)
-                arrived = 1;
-            return 0;
-        }
-    }
-    return 0;
-}
 
-// first subtask: far from the vehicle (or no door found): stand still; +0x48: pause; else the door
-// (given +0x44, else 0x678d90 as driver / 0x6771e0 as passenger, the timer started), reached by a
-// route round the vehicle (0x389) when the straight line hits it, else walked to (0x384); a passenger
-// door in use: 0x33c; a given passenger seat held by a ped with +0x46c bit 29: stand still
-// 0x673850
-CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
-    CPed* ped = p;
-    if (!IsNearVehicle(ped))
-        return new CTaskSimpleStandStill(1, false, false, 8.0f);
-    if (field_48)
-        return new CTaskSimplePause(1);
-    CVehicle* veh = m_Vehicle;
-    if (m_bIsDriver) {
-        if (m_TargetSeat) {
-            m_TargetDoor = m_TargetSeat;
-            CVector t;
-            Func_674f20(&t, veh, m_TargetSeat);
-            m_TargetPt = t;
-        } else if (Func_678d90(ped, veh, &m_TargetPt, &m_TargetDoor)) {
-            this->timer_start = gTimeMs;
-            this->timer_interval = m_MaxSeekTime;
-            timer_on = 1;
-        } else
-            return new CTaskSimpleStandStill(1, false, false, 8.0f);
-    } else if (!m_TargetSeat) {
-        if (Func_6771e0(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, true, true)) {
-            this->timer_start = gTimeMs;
-            this->timer_interval = m_MaxSeekTime;
-            timer_on = 1;
-        } else if (Func_6771e0(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, false, true)) {
-            if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
-                return CreateSubTask(0x33c, ped);
-            ComputeRouteToDoor(ped);
-            return CreateSubTask(0x389, ped);
-        } else
-            return new CTaskSimpleStandStill(1, false, false, 8.0f);
-    } else {
-        int seat = Func_675900(veh, m_TargetSeat);
-        CPed* occupant = m_Vehicle->m_passengers[seat];
-        if (occupant && (occupant->m_nPedFlags & 0x20000000))
-            return new CTaskSimpleStandStill(1, false, false, 8.0f);
-        m_TargetDoor = m_TargetSeat;
-        CVector t;
-        Func_674f20(&t, m_Vehicle, m_TargetSeat);
-        m_TargetPt = t;
-        this->timer_start = gTimeMs;
-        this->timer_interval = m_MaxSeekTime;
-        timer_on = 1;
-    }
-    if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
-        return CreateSubTask(0x384, ped);
-    ComputeRouteToDoor(ped);
-    return CreateSubTask(0x389, ped);
-}
-
-// keeps the door position current; a driver of the vehicle who is a player in state 0x3f (unless the
-// ped's +0x598 is 6): stand still. Route (0x389): far -> stand still, line now clear -> walk (0x384),
-// door moved over 0.1 -> start again; walk (0x384): far -> stand still, else the door again (searched
-// when +0x44 is 0; none: stand still / passenger 0x33c) and the walk retargeted; ped +0x474 bit 31
 // 0x66fdf0
 CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
     CPed* ped = p;
@@ -326,3 +241,109 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
     ped->field_474 |= 0x80000000;
     return st;
 }
+
+// 0x6735b0 target: ??_GCTaskComplexGoToCarDoorAndStandStill@@UAEPAXI@Z
+
+
+int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                     // 0x60f970 side of the entity's box
+void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                     // 0x60f550 box side planes
+unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
+                          CPointRoute* route, int direction); // 0x60fd00 route round the obstacle
+
+// 0x673630
+CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
+    CPed* ped = p;
+    switch (m_pSubTask->GetTaskType()) {
+        case 0x32a:
+            return CreateFirstSubTask(ped);
+        case 0xca:
+            if (field_48) {
+                CVector* pp = ((CPlaceable*)ped)->GetPosition();
+                float dx = m_TargetPt.x - pp->x;
+                float dy = m_TargetPt.y - pp->y;
+                if (sqrt(dy * dy + dx * dx) < 0.5f)
+                    arrived = 1;
+            }
+            return 0;
+        case 0xcb:
+            return 0;
+        case 0x33c:
+            return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Vehicle, m_TargetDoor, 0);
+        case 0x389:
+            CVector t;
+            Func_674f20(&t, m_Vehicle, m_TargetDoor);
+            m_TargetPt = t;
+            ped->field_474 |= 8;
+            return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
+        case 0x384: {
+            CVector* pp = ((CPlaceable*)ped)->GetPosition();
+            CTaskSimpleGoToPoint* sub = (CTaskSimpleGoToPoint*)m_pSubTask; // case 0x384 = go-to-point (type 900) finished
+            float dz = fabsf(sub->m_vecTargetPoint.z - pp->z);
+            if (sub->bit2 && dz < 3.0f)
+                arrived = 1;
+            return 0;
+        }
+    }
+    return 0;
+}
+
+// first subtask: far from the vehicle (or no door found): stand still; +0x48: pause; else the door
+// (given +0x44, else 0x678d90 as driver / 0x6771e0 as passenger, the timer started), reached by a
+// route round the vehicle (0x389) when the straight line hits it, else walked to (0x384); a passenger
+// door in use: 0x33c; a given passenger seat held by a ped with +0x46c bit 29: stand still
+
+// 0x673850
+CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
+    CPed* ped = p;
+    if (!IsNearVehicle(ped))
+        return new CTaskSimpleStandStill(1, false, false, 8.0f);
+    if (field_48)
+        return new CTaskSimplePause(1);
+    CVehicle* veh = m_Vehicle;
+    if (m_bIsDriver) {
+        if (m_TargetSeat) {
+            m_TargetDoor = m_TargetSeat;
+            CVector t;
+            Func_674f20(&t, veh, m_TargetSeat);
+            m_TargetPt = t;
+        } else if (Func_678d90(ped, veh, &m_TargetPt, &m_TargetDoor)) {
+            this->timer_start = gTimeMs;
+            this->timer_interval = m_MaxSeekTime;
+            timer_on = 1;
+        } else
+            return new CTaskSimpleStandStill(1, false, false, 8.0f);
+    } else if (!m_TargetSeat) {
+        if (Func_6771e0(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, true, true)) {
+            this->timer_start = gTimeMs;
+            this->timer_interval = m_MaxSeekTime;
+            timer_on = 1;
+        } else if (Func_6771e0(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, false, true)) {
+            if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
+                return CreateSubTask(0x33c, ped);
+            ComputeRouteToDoor(ped);
+            return CreateSubTask(0x389, ped);
+        } else
+            return new CTaskSimpleStandStill(1, false, false, 8.0f);
+    } else {
+        int seat = Func_675900(veh, m_TargetSeat);
+        CPed* occupant = m_Vehicle->m_passengers[seat];
+        if (occupant && (occupant->m_nPedFlags & 0x20000000))
+            return new CTaskSimpleStandStill(1, false, false, 8.0f);
+        m_TargetDoor = m_TargetSeat;
+        CVector t;
+        Func_674f20(&t, m_Vehicle, m_TargetSeat);
+        m_TargetPt = t;
+        this->timer_start = gTimeMs;
+        this->timer_interval = m_MaxSeekTime;
+        timer_on = 1;
+    }
+    if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
+        return CreateSubTask(0x384, ped);
+    ComputeRouteToDoor(ped);
+    return CreateSubTask(0x389, ped);
+}
+
+// keeps the door position current; a driver of the vehicle who is a player in state 0x3f (unless the
+// ped's +0x598 is 6): stand still. Route (0x389): far -> stand still, line now clear -> walk (0x384),
+// door moved over 0.1 -> start again; walk (0x384): far -> stand still, else the door again (searched
+// when +0x44 is 0; none: stand still / passenger 0x33c) and the walk retargeted; ped +0x474 bit 31

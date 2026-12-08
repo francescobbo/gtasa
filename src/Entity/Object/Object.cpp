@@ -39,8 +39,8 @@
 #include "World.h"
 #include "Shadows.h"
 #include "Radar.h"
-#include "unit_768cb0.h"
-#include "unit_40ff50.h"
+#include "WeaponProjectiles.h"
+#include "CollisionTests.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short g_93fe90 = 65535; // 0x93fe90
 unsigned short g_93febc = 65535; // 0x93febc
@@ -1306,7 +1306,7 @@ CObject* Func_5b9260(CDummyObject* d) {
     return o;
 }
 
-// the chain records at 0xc09ae0 (unit_568ca0.cpp): +0x308, +0x30c segment length, +0x31c
+// the chain records at 0xc09ae0 (Stats.cpp): +0x308, +0x30c segment length, +0x31c
 int FindRecord(intptr_t key); // 0x56c110 index of the chain with this id, else -1
 int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag,
                CEntity* attached, int timeOffset);        // 0x56d120 (pos by value: the callers copy a struct)

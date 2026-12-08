@@ -1,6 +1,6 @@
 #include <string.h>
-#include "unit_440b90.h"
-#include "unit_73eab0.h"
+#include "EntryExitManager.h"
+#include "ShadowLights.h"
 #include "ColourSet_577.h"
 #include "rw_min.h"
 #include "C2dEffect.h"
@@ -35,7 +35,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "rw_api.h"
-#include "unit_7296c0.h"
+#include "ScriptEffects.h"
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 float gWindTable_93f738[35] = {0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f, -0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f, 0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f, 0.28f, 0.28f, 0.22f, 0.1f, 0.0f, -0.1f, -0.17f, -0.12f, 0.0003125f, 0.02f, 27.777779f}; // 0x93f738
 unsigned short g_93fda0 = 65535; // 0x93fda0

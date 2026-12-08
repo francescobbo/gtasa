@@ -1,7 +1,7 @@
 #pragma once
 // CFormation: a static class (gta-reversed's name and member names; their addresses do not apply) that spreads a group
 // of peds over points or entities: the destinations it hands out are in the globals at 0xca6e30-0xca70b4, the code is
-// the unit row 0x6c7ba2-0x6c9550 (src/unit_6c7ba2.cpp).
+// the unit row 0x6c7ba2-0x6c9550 (Formation.cpp).
 #include "Vector.h"
 #include "PedList.h"
 #include "PointList.h"

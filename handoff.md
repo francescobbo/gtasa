@@ -1,5 +1,19 @@
 # Handoff
 
+## 2026-12-08 No `unit_*` file is left (lint rule `no-address-file-names`: 295 -> 0)
+
+Every unit file got a real name: 222 `unit_<addr>.cpp` (+ headers) were renamed, merged into neighbours or split by class
+(~380 files now). `./match`: 0 matched function lost, 34 non-matching ones better, 13 slightly worse (0x4bdb30 45.6 -> 33.5,
+0x5a9920 21.5 -> 16.1, the rest < 1 point); relocs 0 mismatch; declcheck / vtcheck / lint exit 0. Earlier the same day:
+180 function, 191 global and 178 field names from evidence (names only where code / strings / RTTI prove them).
+- Boundaries are mostly UNPROVEN: each new file starts with `// Boundary: ...`. Where a split by class lost matches the
+  block stays whole under a content name (see docs/binary-facts.md "Splitting a unit"). Next: prove or fix boundaries
+  with link-order evidence (tools/objmap.py), then rename content names to the original's.
+- gta-reversed's ADDRESSES do not fit this exe (docs/binary-facts.md); `tools/grmap.py` is a naming hint only.
+- `Func_*` / `g_<addr>` / `field_*` names remain (lint counters in tools/lint-baseline.txt).
+- Merge `origin/main` (commit 9b04d62b: save/load stack fixes) when committing: its `unit_5ead60.cpp` hunk is applied by hand
+  in `src/save/SaveGame.cpp`; the file conflict resolves as deleted.
+
 ## 2026-12-07 Globals: our source defines its data (commits `47afdaaf`..`d02a09cc`)
 
 The exe build lifted `.rdata` / `.data` / `.bss` from the original; the source only had `extern` lines.

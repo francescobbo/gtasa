@@ -7,14 +7,14 @@ class CPathNode {
 public:
     void Func_690970(CVector* out);                 // 0x690970  (from unit_6939c0.cpp)
     CVector GetPos();                               // 0x421b80  (from CarCtrl.cpp)
-    void Func_4507d0(float a0, float a1, float a2); // 0x4507d0 (from unit_44a000.cpp: x, y, z in 1/8 units into field_8/a/c)
+    void Func_4507d0(float a0, float a1, float a2); // 0x4507d0 (from PathFind.cpp: x, y, z in 1/8 units into field_8/a/c)
     CPathNode* m_pNext;                             // +0x0 the bucket list of the path search (0x450aa0, 0x455230)
     CPathNode** m_ppPrevNext;                       // +0x4 the address of the pointer that points at this node (the bucket or the previous node's m_pNext)
     short field_8;                                  // +0x8 x, 1/8 units (gta-reversed m_vPos: CompressedLargeVector)
     short field_a;                                  // +0xa y
     short field_c;                                  // +0xc z
     // +0xe: gta-reversed m_totalDistFromOrigin (SHRT_MAX - 1 by default). The pedestrian-node loader (0x455ff0,
-    // unit_44a000.cpp) stores 0x7ffe here.
+    // PathFind.cpp) stores 0x7ffe here.
     short m_totalDistFromOrigin;
     short field_10;         // +0x10 m_wBaseLinkId (first link index of the node)
     short field_12;         // +0x12 m_wAreaId (pedestrian nodes: area + 0x40)

@@ -35,7 +35,7 @@
 #include "Timer.h"
 #include "Sector.h"
 #include "Zone.h"
-#include "unit_40ff50.h"
+#include "CollisionTests.h"
 #include "Glass.h"
 #include "Pickups.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58

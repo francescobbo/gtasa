@@ -1,6 +1,6 @@
 #pragma once
 #include "Matrix.h"
-// CFallingGlassPane: one falling piece of a broken window (45 of them, gGlassPanes at 0xcd2178; src/Glass.cpp).
+// CFallingGlassPane: one falling piece of a broken window (45 of them, gGlassPanes at 0xcd2178; src/Breakable/Glass.cpp).
 // Name from gta-reversed's CFallingGlassPane (same 0x70 layout: matrix, velocity, three random numbers, created
 // time, ground z, size, piece index, flags); the fields keep the names of the code that matched them:
 // speed = m_Velocity, spin = m_RandomNumbers (the rotation), startTime = m_nCreatedTime, groundZ = m_fGroundZ,

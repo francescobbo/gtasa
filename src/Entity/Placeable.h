@@ -29,7 +29,7 @@ void TransformSimple(CVector* out, const CSimpleTransform* t, const CVector* v);
 void Func_55fff0(CVector* out, int n, CSimpleTransform* t, CVector* in); // 0x55fff0 n vectors rotated by t's heading
 void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in);          // 0x55fac0 n vectors through the matrix (Physical.cpp)
 class CPlaceable;
-// a CMatrix in the list at 0xc01600, with its owner and list links (unit_56061a.cpp 0x55fcb0, 0x55fcc0)
+// a CMatrix in the list at 0xc01600, with its owner and list links (FindPlayer.cpp 0x55fcb0, 0x55fcc0)
 struct CMatrixLink : CMatrix {
     CMatrixLink() { // 0x55fcb0 inline: the list's static initialiser (0x89ac90) has no constructor call left
         m_attached = 0;
@@ -67,7 +67,7 @@ public:
     CVector* Func_4701d0();                                                               // 0x4701d0 the same body: the second out-of-line copy of GetPosition (made in the unit 0x46f3a0; 0x404b30 is the other)
     CMatrixLink* GetMatrix();                                                             // 0x410120 allocated (from the placement) on first use the matrix's position, else the placement's
     CMatrixLink* Func_41cc30();                                                           // 0x41cc30 the raw m_matrix field, no allocation (out-of-line copy used by 0x6d2c90)
-    CVector* GetUp(CVector* out);                                                         // 0x51adb0 reads the matrix at +0x14 (from unit_640540.cpp; defined in unit_516ff4.cpp)
+    CVector* GetUp(CVector* out);                                                         // 0x51adb0 reads the matrix at +0x14 (from Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp; defined in Camera.cpp)
     __declspec(noinline) float GetHeading();                                                                // 0x444b40 from the matrix (atan2(-up.x, up.y)) or the placement
     float Func_421ca0();                                                                  // 0x421ca0 pitch of the matrix (0 without one)
     CVector GetRight();                                                                   // 0x41db90 matrix right, or (cos, sin, 0) of the heading
@@ -75,7 +75,7 @@ public:
     bool IsWithinArea(float x1, float y1, float x2, float y2);                     // 0x5601c0 position inside the 2d box (corners in any order)
     bool IsWithinArea_560290(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290 the same in 3d
     void SetMatrix_560620(CMatrix* m);                                                    // 0x560620 the placement when m is upright (at.z 1) and there's no matrix yet, else the matrix
-    CVector* GetForward(CVector* out);                                                    // 0x41dbf0  (from unit_439140.cpp)
+    CVector* GetForward(CVector* out);                                                    // 0x41dbf0  (from Cheats.cpp)
     CSimpleTransform m_placement;                                                         // +0x4
     CMatrixLink* m_matrix;                                                                // +0x14 (0 until allocated)
 };

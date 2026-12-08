@@ -5,7 +5,7 @@
 class CQuaternion {
 public:
     void Get(struct RwMatrix* rwMatrix);                                 // 0x5b27a0 the rotation into a RwMatrix (gta-reversed)
-    void Normalise();                                            // 0x4dbc80 (unit_4d9422.cpp: the interpolated frame's rotation)
+    void Normalise();                                            // 0x4dbc80 (Animation/AnimBlendAggregate.cpp: the interpolated frame's rotation)
     void Set(struct CVector* axis, float angle);                  // 0x5b2e20 from an axis and an angle (gta-reversed Set(RwV3d*, float))
     void Multiply(const CQuaternion* p0, const CQuaternion* p1); // 0x5b2890 this = p0 * p1, Hamilton product (gta-reversed Multiply(a, b): name by behaviour)
     void Func_5b2930(const float* m);                            // 0x5b2930
@@ -15,6 +15,6 @@ public:
     void GetAxisAngle(struct CVector* axis, float* angle);        // 0x5b2f90
     void Slerp(const CQuaternion* a, const CQuaternion* b, float theta, float invSinTheta, float t); // 0x5b2ff0
     void SlerpWithComputedTheta(const CQuaternion* a, const CQuaternion* b, float t);                // 0x5b3110
-    void Copy(const CQuaternion* src);                                                               // 0x4da5e0 (unit_4d9422.cpp; was CAnimQuat_4da)
+    void Copy(const CQuaternion* src);                                                               // 0x4da5e0 (Animation/AnimBlendAggregate.cpp; was CAnimQuat_4da)
     float x, y, z, w;                                          // +0x0 gta-reversed
 };

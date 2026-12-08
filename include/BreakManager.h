@@ -1,5 +1,5 @@
 #pragma once
-// The break manager at 0xc41308 (src/unit_5b3832.cpp): 64 groups of 0x20 bytes, each group holding up to a
+// The break manager at 0xc41308 (Breakable/BreakManager.cpp): 64 groups of 0x20 bytes, each group holding up to a
 // number of CBreakPiece (include/BreakPiece.h). Object.cpp breaks objects through it.
 // Names: CBreakManager and CBreakObject from gta-reversed (BreakManager_c, 64 slots of 0x800 bytes; BreakObject_c),
 // by role only: the layouts here are the 3.0 ones.

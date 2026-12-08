@@ -20,8 +20,8 @@ CTask* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {
 }
 
 
-// CTaskSimpleStandStill's ctor: the original's body (0x651550, unit_6513d0.cpp) is inlined here (no call); our
-// split units can't share a TU, so it is inline in this one (as in unit_656b20.cpp)
+// CTaskSimpleStandStill's ctor: the original's body (0x651550, Tasks/TaskTypes/TaskSimpleDie.cpp) is inlined here (no call); our
+// split units can't share a TU, so it is inline in this one (as in Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
 inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
     field_8 = time;
     start_time = 0;

@@ -36,11 +36,11 @@ public:
     __declspec(noinline) CBrains();                                         // 0x4706a0 (the static initializer of 0xb08648 jumps here)
     __declspec(noinline) void Func_46f930();           // 0x46f930 every record: id -1, types 0xff, active 1, radius 5.0
     void SwitchAllObjectBrainsWithThisID(char objectGroupingId, char isBrainActive); // 0x46f970 (gta-reversed name, the behaviour matches)
-    // gta-reversed names (ScriptsForBrains.cpp), behaviour matches; the bodies are in src/Tasks/TaskTypes/unit_46f3a0.cpp
+    // gta-reversed names (ScriptsForBrains.cpp), behaviour matches; the bodies are in Scripts/ScriptBrainsAndTaskHelpers.cpp
     void AddNewScriptBrain(short id, short a, short b, char c, char d, float t);  // 0x46f9a0
     void AddNewStreamedScriptBrainForCodeUse(short id, const char* name, char c); // 0x46fa20
-    // more gta-reversed names (ScriptsForBrains.cpp), paired by behaviour; the bodies are in unit_46f3a0.cpp,
-    // unit_4724f0.cpp and unit_4756df.cpp
+    // more gta-reversed names (ScriptsForBrains.cpp), paired by behaviour; the bodies are in Scripts/ScriptBrainsAndTaskHelpers.cpp,
+    // Scripts/Brains.cpp and Scripts/StreamedScripts.cpp
     short GetIndexOfScriptBrainWithThisName(const char* name, char brainType);             // 0x46fa90
     void RequestAttractorScriptBrainWithThisName(const char* name);                        // 0x46fae0
     void MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* name);           // 0x46fb40

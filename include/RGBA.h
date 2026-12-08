@@ -2,7 +2,7 @@
 // CRGBA: shared class of the units' copies CRGBA_46d, CRGBA_4f5, CRGBA_521, CRGBA_54e, CRGBA_5eb, CRGBA_5f9, CRGBA_74d and the unit-0x72f340 view (tools/promote.py).
 // The constructor 0x72f340 (4 bytes: r, g, b, a; ret 0x10 in the exe's calling shape, returns this) is the one the exe calls
 // for colour temporaries and globals; a default-constructed colour is left uninitialised (no code), as the callers that
-// fill a pixel (unit_5ebb90.cpp: JPEG decoder fills a pixel, a = 0xff) need.
+// fill a pixel (Plugins/JPegCompressPlugin/JPegFrontEnd.cpp: JPEG decoder fills a pixel, a = 0xff) need.
 class CRGBA {
 public:
     CRGBA() {}

@@ -2,7 +2,7 @@
 #include <windows.h>
 // The platform state the game keeps a pointer to at 0xca3dc0 (the RenderWare skeleton's psGlobal: window,
 // instance, the DirectInput interface and its devices). The copies in other units are still named
-// CStruct_ca3dc0; the layout here is what unit_77ab10.cpp's functions prove.
+// CStruct_ca3dc0; the layout here is what PlatformHelpers.cpp's functions prove.
 struct IDirectInput8A;
 struct IDirectInputDevice8A;
 struct PsGlobal {

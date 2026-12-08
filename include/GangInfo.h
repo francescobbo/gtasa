@@ -1,5 +1,5 @@
 #pragma once
-// CGangInfo: one of the ten gangs (CGangs::Gang at 0xc960e8, src/unit_5fa438.cpp). Names from gta-reversed's
+// CGangInfo: one of the ten gangs (CGangs::Gang at 0xc960e8, src/Entity/Ped/GangInfo.cpp). Names from gta-reversed's
 // CGangs / CGangInfo, correlated by behaviour (0x5fa550 sets the three weapons, 0x5fa580 the ped model
 // override, 0x5fa5a0 picks a model from the gang's group: the first one when the override is set).
 struct CGangInfo {              // 0x10 bytes
@@ -13,4 +13,4 @@ typedef char CGangInfo_size_check[sizeof(CGangInfo) == 0x10 || sizeof(void*) != 
 extern CGangInfo gGangs[10]; // 0xc960e8 (CGangs::Gang in gta-reversed)
 // the first model of the gang's group whose streaming byte is 1, in shuffled order (-1 when none);
 // the first model of its group when the override is set
-int Func_5fa5a0(short type); // 0x5fa5a0 (unit_5fa438.cpp)
+int Func_5fa5a0(short type); // 0x5fa5a0 (GangInfo.cpp)

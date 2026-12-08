@@ -2,7 +2,7 @@
 // CCarGenerator: shared class of the units' copies CCarGenerator_547, CCarGenerator_6f4, CCarGenerator_b3 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-// Layout: the generator table at 0xca8a70 (0x20 each); offsets from unit_6f3e47.cpp (CCarGenerator_6f4) and the
+// Layout: the generator table at 0xca8a70 (0x20 each); offsets from CarGenerator.cpp (CCarGenerator_6f4) and the
 // methods below, which write the same bytes.
 class CCarGenerator {
 public:
@@ -43,7 +43,7 @@ public:
 };
 typedef char CCarGenerator_size_check[sizeof(CCarGenerator) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 extern CCarGenerator gCarGenerators[500]; // 0xca8a70
-// a parked car generator in the first free slot (angle in degrees); its index or -1 (unit_6f3e47.cpp)
+// a parked car generator in the first free slot (angle in degrees); its index or -1 (CarGenerator.cpp)
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force,
                     unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay,
                     unsigned char ipl, unsigned char flag2); // 0x6f4420

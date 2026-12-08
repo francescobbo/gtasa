@@ -301,7 +301,7 @@ public:
     void EnableHelicoptor();                                   // 0x5015d0
 
     CAEVehicleAudioEntity();                                           // 0x501e80
-    ~CAEVehicleAudioEntity();                                          // 0x70a840 (Terminate if initialised, the twin loop at +0x184, the base's; unit_70a21d.cpp)
+    ~CAEVehicleAudioEntity();                                          // 0x70a840 (Terminate if initialised, the twin loop at +0x184, the base's; VehicleRender.cpp)
     virtual void UpdateParameters(CAESound* sound, short playPos);     // 0x507360 sound update callback
     void Initialise(CVehicle* vehicle);                                // 0x503200
     int GetVehicleSoundCategory();                                     // 0x5008f0

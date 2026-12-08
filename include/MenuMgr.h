@@ -15,11 +15,11 @@ struct CMissionPackSlot { // name from the "MPACK" files the loader reads
 class CMenuMgr {
 public:
     __declspec(noinline) void ShowMessage(const char* key, char black, char inFrame); // 0x58cfd0  (from IplStore.cpp)
-    bool CheckMissionPackValidMenu();                // 0x591590  (from unit_46ad39.cpp)
-    void LoadSettings();                              // 0x590720  (from unit_77ab10.cpp)
-    void Func_58cbc0(float x, float y, float w, const char* title, const char* text, char align);                       // 0x58cbc0 (unit_468550.cpp)
-    __declspec(noinline) void DrawWindow_587b40(const struct CRect* r, const char* title, unsigned char fade, CRGBA bg, int unused, bool fill); // 0x587b40 (unit_468550.cpp)
-    // the rest of the object (layout from 0x590720 only), written for src/menu/unit_586ad0.cpp
+    bool CheckMissionPackValidMenu();                // 0x591590  (from PlacedSlotParams.cpp)
+    void LoadSettings();                              // 0x590720  (from PlatformHelpers.cpp)
+    void Func_58cbc0(float x, float y, float w, const char* title, const char* text, char align);                       // 0x58cbc0 (Scripts/RunningScript.cpp)
+    __declspec(noinline) void DrawWindow_587b40(const struct CRect* r, const char* title, unsigned char fade, CRGBA bg, int unused, bool fill); // 0x587b40 (Scripts/RunningScript.cpp)
+    // the rest of the object (layout from 0x590720 only), written for menu/MenuMgr.cpp
     CMenuMgr();                                                                              // 0x588010
     ~CMenuMgr();                                                                             // 0x58d0c0
     void Func_590410();                                                                           // 0x590410
@@ -90,7 +90,7 @@ public:
     char pad_28[4]; // +0x28 (gta-reversed field_28, no use seen)
     int m_nTargetBlipIndex; // +0x2c blip script handle (SetCoordBlip result, RemoveBlip clears it); gta-reversed name
     unsigned char m_nSysMenu; // +0x30 CMenuSystem index, 0x9d = none; gta-reversed name (int8 there, read with a signed cast)
-    unsigned char m_DisplayControllerOnFoot; // +0x31 bool in gta-reversed, toggled in unit_586ad0 (sic: cleared with a short store, see the uses)
+    unsigned char m_DisplayControllerOnFoot; // +0x31 bool in gta-reversed, toggled in menu/MenuMgr.cpp (sic: cleared with a short store, see the uses)
     unsigned char m_bDontDrawFrontEnd; // +0x32 bool in gta-reversed, set to 1 to hide the menu (sic: a short store also clears +0x33)
     unsigned char m_bActivateMenuNextFrame; // +0x33 bool in gta-reversed
     unsigned char m_bMenuAccessWidescreen; // +0x34 bool in gta-reversed
@@ -99,13 +99,13 @@ public:
     int m_KeyPressedCode; // +0x38 RsKeyCodes in gta-reversed, -1 = no key (the pressed key of the rebind page)
     int field_3c;   // +0x3c
     float field_40; // +0x40
-    unsigned char m_bShowSubtitles;  // +0x44 bool in gta-reversed; the code reads it as a byte (unit_586ad0.cpp)
+    unsigned char m_bShowSubtitles;  // +0x44 bool in gta-reversed; the code reads it as a byte (menu/MenuMgr.cpp)
     char m_ShowLocationsBlips;  // +0x45 (gta-reversed, by use)
     char m_ShowContactsBlips;  // +0x46 (gta-reversed, by use)
     char m_ShowMissionBlips;  // +0x47 (gta-reversed, by use)
     char m_ShowOtherBlips;  // +0x48 (gta-reversed, by use)
     char m_ShowGangAreaBlips;  // +0x49 (gta-reversed, by use)
-    unsigned char m_bMapLegend;  // +0x4a bool in gta-reversed; the code reads it as a byte (unit_586ad0.cpp)
+    unsigned char m_bMapLegend;  // +0x4a bool in gta-reversed; the code reads it as a byte (menu/MenuMgr.cpp)
     char m_bWidescreenOn;  // +0x4b (gta-reversed, by use)
     char m_bPrefsFrameLimiter;  // +0x4c (gta-reversed, by use)
     unsigned char m_bRadioAutoSelect; // +0x4d (gta-reversed, by use); the code reads it as unsigned char
@@ -143,7 +143,7 @@ public:
     char pad_8d[0x3]; // +0x8d
     int m_controlsSelectedRow;     // +0x90 selected row of the controls screen (0x592790 draws 25 / 16 / 22 rows; 0x590b70, 0x592ff0, 0x5933b0 store it); no name proved
     char pad_94[4];    // +0x94
-    char* m_pJpegSource; // +0x98 the JPEG compress plugin's memory source (unit_5ebb90.cpp; name by behaviour)
+    char* m_pJpegSource; // +0x98 the JPEG compress plugin's memory source (Plugins/JPegCompressPlugin/JPegFrontEnd.cpp; name by behaviour)
     char pad_9c[0xc];  // +0x9c
     int field_a8;     // +0xa8
     char field_ac;    // +0xac
@@ -163,15 +163,15 @@ public:
     int field_d0; // +0xd0
     int field_d4; // +0xd4
     int field_d8; // +0xd8
-    int m_mouseXUnclamped; // +0xdc int, mouse X before the clamp; copied to +0xb8 (unit_586ad0.cpp)
-    int m_mouseYUnclamped; // +0xe0 int, mouse Y before the clamp; copied to +0xbc (unit_586ad0.cpp)
+    int m_mouseXUnclamped; // +0xdc int, mouse X before the clamp; copied to +0xb8 (menu/MenuMgr.cpp)
+    int m_mouseYUnclamped; // +0xe0 int, mouse Y before the clamp; copied to +0xbc (menu/MenuMgr.cpp)
     unsigned char field_e4; // +0xe4 (an on/off byte: read unsigned by OnOff_58d120 and the toggle)
     unsigned char field_e5; // +0xe5 (flag: 1 in the ctor 0x588010; picks the key-name set and the start page, by use)
     unsigned char m_nPlayerNumber; // +0xe6 gta-reversed name (by use: the index of every CPad::GetPad call here)
     char field_e7; // +0xe7
-    int field_e8;                  // +0xe8 int, set to 0 by the menu code (unit_586ad0.cpp)
+    int field_e8;                  // +0xe8 int, set to 0 by the menu code (menu/MenuMgr.cpp)
     int* m_pKeyPressedCode;                 // +0xec a pointer to an int (set to this+0x38 = m_KeyPressedCode, or 0; read with *field_ec)
-    unsigned char field_f0;        // +0xf0 flag byte, set to 1 and to 0 in unit_586ad0.cpp, tested as a bool
+    unsigned char field_f0;        // +0xf0 flag byte, set to 1 and to 0 in menu/MenuMgr.cpp, tested as a bool
     char pad_f1[0x3];              // +0xf1
     CSprite2d sprites[25]; // +0xf4 the front-end sprites (CSprite2d via SPR)
     bool m_bTexturesLoaded;       // +0x158 (gta-reversed name; by use in 0x586ad0 / 0x5882f0: the load/unload guard)
@@ -194,7 +194,7 @@ public:
         unsigned char field_1aee; // +0x1aee set while the up key / wheel is handled
         unsigned char field_1aef; // +0x1aef set while the down key / wheel is handled
     } m_keyRepeat;
-    unsigned char field_1af0; // +0x1af0 cleared with field_1aec when the key-repeat delay ends (unit_586ad0)
+    unsigned char field_1af0; // +0x1af0 cleared with field_1aec when the key-repeat delay ends (menu/MenuMgr.cpp)
     char pad_1af1[3];         // +0x1af1
     int field_1af4;           // +0x1af4
     int field_1af8;           // +0x1af8

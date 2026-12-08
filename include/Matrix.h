@@ -1,7 +1,7 @@
 #pragma once
 #include "Vector.h"
 struct RwMatrix; // rw_min.h
-// The game's 0x48-byte matrix (name ours; its methods are 0x5b1130-0x5b3320 in unit_56061a.cpp).
+// The game's 0x48-byte matrix (name ours; its methods are 0x5b1130-0x5b3320 in FindPlayer.cpp).
 // Rows right / up / at / pos with the RenderWare RwMatrix layout (stride 0x10, the names are
 // RwMatrix's), then an attached RwMatrix that it may own. CMatrixLink (Placeable.h) extends it.
 class CMatrix {
@@ -53,7 +53,7 @@ public:
     CMatrix& operator*=(const CMatrix& m);                          // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)
     void CopyOnlyMatrix(CMatrix* m);                                   // 0x5b1230 copies the first 0x40 bytes (gta-reversed, by behaviour)
     void ForceUpVector(CVector v);                                    // 0x5b1ab0 (0x55ee80 passes (0, 0, 1)) (gta-reversed, by behaviour)
-    void Func_5b22d0(float* q);                                     // 0x5b22d0 rotation rows from the quaternion q (x, y, z, w; src/Core/unit_5b0b80.cpp)
+    void Func_5b22d0(float* q);                                     // 0x5b22d0 rotation rows from the quaternion q (x, y, z, w; Core/Matrix.cpp)
     void Func_470200(const CVector& v);                             // 0x470200 pos += v
     void Func_45f4a0(float scale);                                  // 0x45f4a0 x, y and z of right, up, at and pos each times scale (the 0x45f3e0 replay blends)
     CMatrix* Func_55fc00(float s);                                  // 0x55fc00 attached 0, owns 0, uniform scale s (0x5b1320); returns this

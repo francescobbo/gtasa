@@ -1,6 +1,6 @@
 #pragma once
 // A collision file's slot in the pool at 0x9e055c (0x2c bytes). Name from gta-reversed (ColDef);
-// layout from the code of the pool (src/Collision/unit_41b0e0.cpp).
+// layout from the code of the pool (Collision/ColStore.cpp).
 struct CColDef {
     float left, bottom, right, top; // +0x0
     char pad_10[0x12];

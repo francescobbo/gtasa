@@ -1,5 +1,5 @@
 #pragma once
-// CTimedRecord: name inferred (dead object, see unit_682ea0.cpp): 0x682ea0 stamps the game time (gTimeMs) and a
+// CTimedRecord: name inferred (dead object, see src/Core/TimedRecord.cpp): 0x682ea0 stamps the game time (gTimeMs) and a
 // value, 0x682ec0 sets an int at +0x30. Was CTimedRecord_682ea0 (named after its address).
 class CTimedRecord {
 public:

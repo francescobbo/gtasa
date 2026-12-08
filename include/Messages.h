@@ -1,5 +1,5 @@
 #pragma once
-// On-screen text records (GXT text with its numbers), from the exe bring-up of src/unit_6cb669.cpp.
+// On-screen text records (GXT text with its numbers), from the exe bring-up of Text.cpp.
 // Names: gta-reversed's CMessages (tMessage, tBigMessage, PreviousBriefs), paired by behaviour only.
 // 0x30-byte records: 8 timed messages at 0xca7340 (gOnscreenTimers), then 7 groups of 4 big messages at 0xca74c0.
 struct tMessage {

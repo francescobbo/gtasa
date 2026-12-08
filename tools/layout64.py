@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pool slots on 64-bit: does every class a pool holds fit in the pool's slot?
 
-The game's pools (include/PoolClasses.h, created by Func_566000 in src/Pools.cpp) allocate count slots of
+The game's pools (include/PoolClasses.h, created by Func_566000 in src/Core/Pools.cpp) allocate count slots of
 sizeof(slot type) and construct objects in them with placement new. On 32-bit the slot type has the size of the
 largest class the pool holds (the task pool's 0x80 = CTaskSimpleSlideToCoord). Pointers and vtable pointers grow
 to 8 bytes on 64-bit (branch macos-port), so classes grow, and a class bigger than its slot overwrites the next

@@ -880,7 +880,7 @@ public:
     char pad_2a[0x2]; // +0x2a
     CAnimBlendAssociation* m_Anim; // +0x2c anim association (CAnimBlendAssociation; the ctor stores 0, the dtor calls Func_4d8df0 on it) (gta-reversed, by use)
 public:
-    void GetCameraTargetPos(CPlayerPed* ped, CVector* pos); // 0x6a5aa0  (from unit_516ff4.cpp) (gta-reversed, by behaviour)
+    void GetCameraTargetPos(CPlayerPed* ped, CVector* pos); // 0x6a5aa0  (from Camera.cpp) (gta-reversed, by behaviour)
     void GetCameraStickModifier(CPed* ped, float* pitch, float* heading, float* ud, float* lr); // 0x6a5cf0 camera steering while climbing (gta-reversed, by behaviour)
 };
 
@@ -1019,8 +1019,8 @@ public:
     bool StopFireGun();                 // 0x63bc70 (on the ducking task, 0x6452c0) (gta-reversed, by behaviour)
     void ForceStopMove();                 // 0x6c07e0 (on the ducking task, 0x6456d0) (gta-reversed, by behaviour)
     void RestartTimer(short a0);         // 0x6c0860 restarts the timer unless state 4
-    bool ControlDuckMove(float a, float b); // 0x6c06f0 (returns bool: see the definition in unit_6bed10.cpp) (gta-reversed, by behaviour)
-    CTaskSimpleDuck* Func_6c0680(CPed* ped);         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from unit_4c12b0.cpp); returns this
+    bool ControlDuckMove(float a, float b); // 0x6c06f0 (returns bool: see the definition in Tasks/TaskTypes/TaskSimpleHoldEntity.cpp) (gta-reversed, by behaviour)
+    CTaskSimpleDuck* Func_6c0680(CPed* ped);         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from Events/CEventHandler.cpp); returns this
 };
 typedef char CTaskSimpleDuck_size_check[sizeof(CTaskSimpleDuck) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -1501,7 +1501,7 @@ public:
     char pad_37;
     class CAnimBlendAssociation* m_pAnimBlendAssociation; // +0x38 anim association (gta-reversed, by use)
 };
-typedef char CTaskSimpleHoldEntity_size_check[sizeof(CTaskSimpleHoldEntity) == 0x3c || sizeof(void*) != 4 ? 1 : -1]; // the allocation in unit_62d160.cpp is 0x3c
+typedef char CTaskSimpleHoldEntity_size_check[sizeof(CTaskSimpleHoldEntity) == 0x3c || sizeof(void*) != 4 ? 1 : -1]; // the allocation in Entity/Ped/PedPopulation.cpp is 0x3c
 
 class CTaskSimpleHurtPedWithCar : public CTaskSimple { // vtable 0x8ba3ec
 public:
@@ -1681,7 +1681,7 @@ public:
 public:
     void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
     void RenderJetPack(CPed* ped); // 0x6ab620  (from Ped.cpp) (gta-reversed, by behaviour)
-    void DoJetPackEffect(CPed* ped); // 0x6a70c0  (from unit_6a51e0.cpp) (gta-reversed, by behaviour)
+    void DoJetPackEffect(CPed* ped); // 0x6a70c0  (from Tasks/TaskTypes/TaskInAirAndJump.cpp) (gta-reversed, by behaviour)
     void StopFx();          // 0x6a72e0  (kills the fx at +0x64/+0x68)
 };
 
@@ -1794,7 +1794,7 @@ public:
     CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, class CAnimBlendHierarchy* anim, int animFlags, float f); // 0x6bfa60
     CTask* Clone();                               // 0x6c0dc0
     float m_fMovePedUntilAnimProgress; // +0x3c (0x4c bytes, Clone 0x6c0dc0 sets them)
-    CVector bone_offset;                  // +0x40..+0x48 the offset from the bone (unit_6bed10.cpp reads it as one vector)
+    CVector bone_offset;                  // +0x40..+0x48 the offset from the bone (Tasks/TaskTypes/TaskSimpleHoldEntity.cpp reads it as one vector)
     int GetTaskType();
 };
 

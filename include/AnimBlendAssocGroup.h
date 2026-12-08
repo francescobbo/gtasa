@@ -2,13 +2,13 @@
 // CAnimBlendAssocGroup (name from gta-reversed; layout agrees: block, associations, count, id offset, group id):
 // a group of static associations for the anims of one block, 0x14 bytes, array at 0xbc612c.
 // Was CAssocGroup (include/AssocGroup.h), which replaced the copies CAssocGroup_4d8, CAssocGroupCopy_4d8
-// (unit_4d8050.cpp) and CAssocGroup_4dd.
+// (Animation/AnimBlendAssociation.cpp) and CAssocGroup_4dd.
 #include "AnimBlock.h"
 #include "AnimStaticAssoc.h"
 class CAnimBlendAssociation;
 class CAnimBlendAssocGroup {
 public:
-    CAnimBlendAssocGroup();  // 0x4d7f70 (in unit_4d3c7e.cpp)
+    CAnimBlendAssocGroup();  // 0x4d7f70 (in render/RasterTracking.cpp)
     ~CAnimBlendAssocGroup(); // 0x4d8330
     CAnimBlock* block;                  // +0x0 the anim block
     CAnimBlendStaticAssociation* assocs; // +0x4 the static associations (0x14 each)
@@ -29,4 +29,4 @@ public:
 };
 typedef char CAnimBlendAssocGroup_size_check[sizeof(CAnimBlendAssocGroup) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 extern CAnimBlendAssocGroup* gAnimAssocGroups; // 0xbc612c
-extern CAnimBlendAssocGroup gCutsceneAssocGroup; // 0xc5107c (defined in unit_5c04d8.cpp)
+extern CAnimBlendAssocGroup gCutsceneAssocGroup; // 0xc5107c (defined in Cutscene.cpp)

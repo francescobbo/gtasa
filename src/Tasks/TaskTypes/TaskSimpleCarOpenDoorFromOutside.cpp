@@ -9,6 +9,21 @@
 #include "tasks/TaskPlaceholders.h"
 #include "tasks/TaskSimpleClasses.h"
 
+static inline int AnimGroup_66e(CVehicle* veh, int anim) {
+    return gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(anim);
+}
+extern char gCheatActive[0x5c]; // 0x9e0c58
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+int Func_675900(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int Func_675820(CVehicle* v, CPed* p);          // 0x675820
+void Func_675e30(CPed* p);                      // 0x675e30
+bool Func_624a40(CVector* pos);                 // 0x624a40
+void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+// the open-door anim for the door (8..11) and its group
+
+
 // 0x66ade0
 CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, CLineUp* a, bool b) {
     this->m_doorOpenAngleRatio = 0.0f;
@@ -24,12 +39,12 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* v
 }
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
+
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
 // drops the vehicle reference; a running anim (+0xc) gets the delete callback; +0x19 set: cleared and
 // the player's ped gets flag 0x4000000 (+0x474) back
-// 0x6703f0 target: ??_GCTaskSimpleCarOpenDoorFromOutside@@UAEPAXI@Z
 
 // 0x66ae70
 CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
@@ -49,6 +64,8 @@ bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) {
     m_lineUpTask->Func_677940((CPed*)p0, m_veh, m_anim);
     return true;
 }
+
+// 0x6703f0 target: ??_GCTaskSimpleCarOpenDoorFromOutside@@UAEPAXI@Z
 
 // 0x673d40
 bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {

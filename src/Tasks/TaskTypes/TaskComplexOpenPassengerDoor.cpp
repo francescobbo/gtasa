@@ -3,6 +3,12 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 
+int RandomRange(int lo, int hi); // 0x407320
+void Func_4680f0(CPointRoute* route); // 0x4680f0 (CPointRoute pool delete)
+int Func_675820(CVehicle*, CPed*); // 0x675820
+class CPed;
+
+
 // 0x664210
 CTaskComplexOpenPassengerDoor::CTaskComplexOpenPassengerDoor(CVehicle* veh, int door) : CTaskComplexEnterCar(veh, false, true, false, false) {
     field_1c = door;

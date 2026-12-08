@@ -1,5 +1,5 @@
 #pragma once
-// CValueHolder: moved from src/unit_6a347c.cpp (the only unit that uses it; no caller in the exe).
+// CValueHolder: moved from src/Core/ValueHolder.cpp (the only unit that uses it; no caller in the exe).
 // name inferred: 0x6a34f0 sets +0x18 and +0x1c to one value (current/target), 0x6a3530 a byte at +0x25.
 class CValueHolder {
 public:

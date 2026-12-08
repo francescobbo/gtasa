@@ -1,7 +1,7 @@
 #pragma once
 // CAnimBlendSequence: one animation sequence (bone), 0xc bytes (records of CAnimBlendHierarchy::seqs). Name from
 // gta-reversed (CAnimBlendSequence; layout agrees: +0 name hash / bone tag, +4 flag bits, +6 frame count, +8 frames).
-// Was CAnimSeq (include/AnimSeq.h). Moved from unit_4d9422.cpp, which defines its methods.
+// Was CAnimSeq (include/AnimSeq.h). Moved from Animation/AnimBlendAggregate.cpp, which defines its methods.
 // Sequence: hash / bone tag +0, flags +4 (1 rotation, 2 translation, 4 compressed, 8 data not owned, 0x10 bone tag),
 // frame count +6, frames +8 (0x14 / 0x20 floats: quat, time +0x10, translation; compressed 10 / 0x10 bytes of shorts).
 class CAnimBlendSequence {

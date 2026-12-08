@@ -1,6 +1,6 @@
 #pragma once
 // RenderWare RpGeometry and RpMorphTarget (names from the RenderWare 3 SDK; only the members the game's own pipeline
-// code (src/render/unit_5f1820.cpp, unit_5bb5d7.cpp, unit_760c90.cpp) reads, each checked against its use there: the
+// code (src/render/CustomPipelines.cpp, Entity/Ped/Clothes.cpp, RwHelpers.cpp) reads, each checked against its use there: the
 // vertex count at +0x14, the rpGEOMETRY* flag bits at +0x8 (normals 0x10, prelit 8, textured 4 / 0x80), the prelit
 // colours at +0x30, the texture coordinate sets from +0x34, the morph target array at +0x5c).
 // The rest of the RenderWare layout is library code and is not reconstructed here.

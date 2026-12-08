@@ -4,7 +4,7 @@
 class CEntity;
 // Procedural plants: one entity record (0x14 bytes; free list 0xc908e8, used 0xc908ec; 0xc95d98 has 40 of them)
 // holding one triangle record per col triangle of the entity. Class name and layout from gta-reversed
-// (CPlantColEntEntry), correlated by the offsets and the 0x5f7540 / 0x5f7610 code of unit_5f1820.cpp.
+// (CPlantColEntEntry), correlated by the offsets and the 0x5f7540 / 0x5f7610 code of CustomPipelines.cpp.
 // The constructor 0x5f6f50 and the destructor 0x5f6f60 are empty (run by the static initialiser of the array).
 class CPlantColEntEntry {
 public:

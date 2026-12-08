@@ -2,7 +2,7 @@
 // CStencilShadowObject: a stencil-shadow record (64 of them, gStencilShadowObjects at 0xd0bbb8; the lists
 // 0xd0bba4 in use / 0xd0bba0 free). Class and global name from gta-reversed's CStencilShadowObject /
 // CStencilShadows::m_StencilShadowObjects (same size, same fields: owner, face count, type, links; the fields
-// keep the names the code in src/unit_7587d0.cpp gave them: id = m_pOwner, numTris = m_NumShadowFaces,
+// keep the names the code in src/World/Weather.cpp gave them: id = m_pOwner, numTris = m_NumShadowFaces,
 // kind = m_Type, f8 = m_FaceID, fc = m_SizeOfShadowFacesData, data = m_ShadowFacesData).
 // entity +0 (referenced), triangle count +4, kind +6 (1 vehicle, 2 object/other), +8 = 9 * triangles, +0xc,
 // edge / vertex data +0x10 (0x6c per triangle), links next +0x14 / prev +0x18.

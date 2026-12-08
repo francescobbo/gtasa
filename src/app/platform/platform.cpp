@@ -15,7 +15,7 @@
 #include "CPointListOwner.h"
 #include "rw_api.h"
 
-// Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
+// Unit 0x637310-0x638000 (split from Entity/Ped/PlayerPedControl.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
 int Func_54f000(int msg, void* arg);      // 0x54f000: game-side handler, 2 = not handled
 int SelectVideoDevice();                // 0x77a220
@@ -26,7 +26,7 @@ int Func_779520();                      // 0x779520: returns 1
 void Func_779530();                     // 0x779530
 int Func_637b20(HWND hWnd);             // 0x637b20 (below)
 
-// Block of globals at 0xca3dac (see unit_77aab0.cpp); names from usage only.
+// Block of globals at 0xca3dac (see SingleInstance.cpp); names from usage only.
 extern const char* gWindowTitle; // 0xca3dac
 extern int gScreenH;             // 0xca3db4 (height?)
 extern int gField_ca3db8;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
@@ -290,7 +290,7 @@ extern int gPadHandlerSet;          // 0xca3de0
 extern InputHandler gPadHandler; // 0xca3de4
 // 0x89beb0 target: ??__EgList@@YAXXZ
 // 0x89dd30 target: ??__FgList@@YAXXZ
-CPtrListDouble gList; // 0xca3e04 (src/unit_638000.cpp: the entities near the player, refreshed every 8 frames)
+CPtrListDouble gList; // 0xca3e04 (Entity/Ped/PedSlots.cpp: the entities near the player, refreshed every 8 frames)
 
 unsigned int gGlobalDraft_946600 = 0xffffffff; // 0x946600
 int g_ca3dec; // 0xca3dec
@@ -484,7 +484,7 @@ int Func_637e30(RwCamera* obj) {
     sprintf(buf, "%0.6f %0.6f %0.6f  %0.6f %0.6f  %0.6f %0.6f %s%d\n", (double)pos[0], (double)pos[1], (double)pos[2], (double)local_4,
             (double)local_10, (double)obj->nearPlane,
             (double)obj->farPlane, "View", g_ca3dec);
-    strlen(buf); // +0x120 slot of the original (strlen per unit_7650c0); result unused
+    strlen(buf); // +0x120 slot of the original (strlen per TxdStreamRead.cpp); result unused
     if (iface->fputs(buf, file) < 1) {
         Func_637990("Cannot write to preset view file");
         result = 0;

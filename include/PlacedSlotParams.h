@@ -1,5 +1,5 @@
 #pragma once
-// Moved from src/unit_46ad39.cpp (class-in-header lint). Name inferred from the layout, not proved.
+// Moved from PlacedSlotParams.cpp (class-in-header lint). Name inferred from the layout, not proved.
 
 // name inferred: four floats at +0..+0xc, an int and a float at +0xc4/+0xc8 and a bit at +0x42a; setters only
 class CPlacedSlotParams {

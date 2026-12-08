@@ -2,7 +2,7 @@
 // CBugstarMessage: the message buffer that CBugstarInterface::Func_5155b0 builds on the stack for a bug
 // report, then sends (Func_5154d0). It appends typed fields {int type, int size, bytes} (strings "XCoord",
 // "ZCoord", "grid", "ScreenShot" with "text"/"image" tags, sized bytes, an int 0 terminator). Name from that
-// behaviour (no RTTI); the methods are at the start of src/unit_515120.cpp.
+// behaviour (no RTTI); the methods are at the start of BugstarInterface.cpp.
 #include <stddef.h>
 
 class CBugstarMessage {

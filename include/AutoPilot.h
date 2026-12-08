@@ -21,8 +21,8 @@ struct CAutoPilotNodeAddress {
 class CAutoPilot {
 public:
     CAutoPilot(); // 0x710090 (gta-reversed: 0x6D5E20)
-    void AdvanceRoute();      // 0x41c7a0  (from unit_41b0e0.cpp)
-    void ModifySpeed(float s); // 0x41c7d0  (from unit_41b0e0.cpp)
+    void AdvanceRoute();      // 0x41c7a0  (from Collision/ColStore.cpp)
+    void ModifySpeed(float s); // 0x41c7d0  (from Collision/ColStore.cpp)
     // Layout: gta-reversed CAutoPilot (size 0x98 = vehicle +0x390..+0x428), names paired by OFFSET; each offset below is
     // confirmed by the matched code that reads/writes it (CVehicle::pad_390/pad_3cc users, 0x41c7a0, 0x41c7d0, 0x710090 ctor).
     CAutoPilotNodeAddress m_currentAddress;        // +0x0 (area u16, node u16; area 0xffff = none)
@@ -88,7 +88,7 @@ public:
     CAutoPilotNodeAddress m_aPathFindNodesInfo[8]; // +0x68 route nodes
     short m_nPathFindNodesCount;                   // +0x88 route node count (signed: 0x41c7a0 compares it with a short)
     char field_8a[2];                              // +0x8a
-    CEntity* m_TargetEntity;                       // +0x8c (CVehicle* in gta-reversed, but the heli's police/ped mission stores a ped: Heli.cpp, unit_4724f0.cpp "sic"; registered reference)
+    CEntity* m_TargetEntity;                       // +0x8c (CVehicle* in gta-reversed, but the heli's police/ped mission stores a ped: Heli.cpp, Scripts/Brains.cpp "sic"; registered reference)
     void* m_ObstructingEntity;                     // +0x90
     signed char m_vehicleRecordingId;              // +0x94
     char m_bPlaneDogfightSomething;                // +0x95

@@ -14,10 +14,10 @@ struct CTrainNode {
     void Func_705640(float* out);       // 0x705640 the position (x, y, z) / 8
     void SetDistanceFromStart(float v); // 0x705680
     float GetDistanceFromStart();       // 0x7056c0
-    float Func_41c710();                // 0x41c710 a second out-of-line copy of GetX (unit_41b0e0)
-    float Func_41c730();                // 0x41c730 a second out-of-line copy of GetY (unit_41b0e0)
-    float Func_6f3ec0();                // 0x6f3ec0 a third out-of-line copy of GetZ (unit_6f3e47)
-    void Func_6f3f20(float v);          // 0x6f3f20 a second out-of-line copy of SetZ (unit_6f3e47)
+    float Func_41c710();                // 0x41c710 a second out-of-line copy of GetX (Collision/ColStore.cpp)
+    float Func_41c730();                // 0x41c730 a second out-of-line copy of GetY (Collision/ColStore.cpp)
+    float Func_6f3ec0();                // 0x6f3ec0 a third out-of-line copy of GetZ (CarGenerator.cpp)
+    void Func_6f3f20(float v);          // 0x6f3f20 a second out-of-line copy of SetZ (CarGenerator.cpp)
     short x, y, z;                      // +0x0 * 8
     unsigned short dist;                // +0x6 * 3
     unsigned char light;                // +0x8

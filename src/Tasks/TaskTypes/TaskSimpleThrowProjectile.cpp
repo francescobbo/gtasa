@@ -73,6 +73,43 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(CPed* a, int b, CEvent* c) {
     return true;
 }
 
+// merged from Tasks/TaskTypes/TaskSimpleThrowProjectile.cpp (a fragment of the old unit at 0x63f430; objmap ties it to this object)
+// 0x63f4b0
+void ThrowAnimFinishCB(CAnimBlendAssociation* a0, void* data) {
+    CTaskSimpleThrowProjectile* p1 = (CTaskSimpleThrowProjectile*)data;
+    p1->m_Anim = 0;
+    if (!p1->field_9) {
+        p1->field_9 = 1;
+    } else {
+        p1->m_bIsFinished = 1;
+    }
+}
+
+// 0x63f430 target: ?Func_63f430@CTaskSimpleThrowProjectile@@QAEXDPAVCEntity@@PAUCVector@@@Z
+// Original returns bool in al (header says void). Layout from asm: +0x8 done, +0xa set-once, +0x10 ref slot, +0x14 vec, +0x20 time.
+void CTaskSimpleThrowProjectile::Func_63f430(char a, CEntity* b, CVector* c) {
+    if (m_bIsFinished) {
+        return;
+    }
+    if (a && !m_bButtonReleased) {
+        this->m_ButtonCounter = gTimeMs - this->m_ButtonCounter;
+        m_bButtonReleased = 1;
+    }
+    if (b) {
+        CEntity** slot = &m_TargetEntity;
+        if (b != *slot) {
+            if (*slot) {
+                (*slot)->CleanUpOldReference(slot);
+            }
+            *slot = b;
+            b->RegisterReference(slot);
+        }
+    }
+    if (c) {
+        this->m_TargetPos = *c;
+    }
+}
+
 // 0x64c2b0
 bool CTaskSimpleThrowProjectile::ProcessPed(CPed* p) {
     CPed* ped = p;

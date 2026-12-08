@@ -1,7 +1,7 @@
 #pragma once
 // A script menu panel: the 0x418-byte heap record that gMenus_c36470[] (0xc36470) points to, made by 0x59f3d0
 // (gta-reversed CMenuSystem::CreateNewMenu, its CMenuSystem::Menu). Field names from gta-reversed's Menu, paired by
-// offset and by what the code in src/menu/unit_586ad0.cpp does with each; all one-byte fields are plain char
+// offset and by what the code in menu/MenuMgr.cpp does with each; all one-byte fields are plain char
 // here because the code reads them signed (and casts to unsigned char where the original zero-extends).
 struct CMenuPanel {
     char m_anUsedCarColors[64];                  // +0x0 a grid menu's colours (0x59f330 reads one by index)

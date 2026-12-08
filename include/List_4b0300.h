@@ -1,6 +1,6 @@
 #pragma once
-// CList (list with AddToFront, defined in unit_4b02b2.cpp): the declaration the units split from
-// unit_627771.cpp share. {head, tail, count}; nodes start with {prev, next}.
+// CList (list with AddToFront, defined in src/Fx/List.cpp): the declaration the units split from
+// Entity/Ped/PlayerPedControl.cpp share. {head, tail, count}; nodes start with {prev, next}.
 
 // the link header an entry starts with (AddToFront 0x4b0300: [node+0] = 0 (prev), [node+4] = the old head (next)); the entries
 // that embed it (WaterCreature_c ...) have their own fields from +8
@@ -21,8 +21,8 @@ struct CList {
     void InsertAfterItem(CListLink* node, CListLink* existing);  // 0x4b0420 (name from gta-reversed)
     void InsertBeforeItem(CListLink* node, CListLink* existing); // 0x4b0480 (name from gta-reversed)
     CListLink* Func_4b0510(CList* p0);         // 0x4b0510 returns p0->head (ecx unused)
-    CListLink* Func_4a4b90(CList* p0);         // 0x4a4b90 returns p0->tail (ecx unused; unit_49f47b.cpp)
-    CList* Func_4a4ba0(CList* p0);             // 0x4a4ba0 copies head, tail and count of p0 into this (unit_49f47b.cpp)
+    CListLink* Func_4a4b90(CList* p0);         // 0x4a4b90 returns p0->tail (ecx unused; Fx/CFx.cpp)
+    CList* Func_4a4ba0(CList* p0);             // 0x4a4ba0 copies head, tail and count of p0 into this (Fx/CFx.cpp)
     CListLink* head;                        // +0x0
     CListLink* tail;                        // +0x4
     int count;                                     // +0x8

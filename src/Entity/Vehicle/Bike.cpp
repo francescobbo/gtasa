@@ -1,9 +1,9 @@
 // Static initializers (and their globals) of unit 0x6eb39e, whose file is being split:
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
-#include "unit_73eab0.h"
+#include "ShadowLights.h"
 #include "CarCtrl.h"
-#include "unit_768cb0.h"
+#include "WeaponProjectiles.h"
 #include "Common.h"
 #include "ColourSet_577.h"
 #include "Maths.h"
@@ -43,7 +43,7 @@
 #include "Timer.h"
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
-#include "unit_40ff50.h"
+#include "CollisionTests.h"
 #include "World.h"
 #include "MouseState.h"
 
@@ -540,7 +540,7 @@ bool CBike::ProcessAI(int* flags) {
     return true;
 }
 
-// the rider's pad (0x550530, unit_5483f0.cpp): stick, pedal and button readers
+// the rider's pad (0x550530, Pad.cpp): stick, pedal and button readers
 extern char g_cb92d2;                  // 0xcb92d2
 float gBikeSteerSquared_ca8894; // 0xca8894
 extern int gGameLogicState;            // 0x9e2358
@@ -715,7 +715,7 @@ float __CIcos();                                                                
 float Func_854480();                                                                                // 0x854480
 float __CIasin();                                                                                // 0x8545b0
 float RandomFloat(float lo, float hi);                                                              // 0x41cc40
-void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                     // 0x74b5d0 (unit_73eab0.cpp)
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                     // 0x74b5d0 (RealTimeShadow.cpp)
 
 // thiscall helpers of other classes, called on the bike (this is passed in ecx)
 

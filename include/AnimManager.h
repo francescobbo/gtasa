@@ -1,7 +1,7 @@
 #pragma once
 // CAnimManager: the animation manager's static functions (the exe has no object of it; the callers use the
 // free functions at 0x4dd..0x4de..). Names from gta-reversed (CAnimManager), each paired by behaviour with
-// the matched code in unit_4d9422.cpp. The globals it works on are declared with their classes:
+// the matched code in Animation/AnimBlendAggregate.cpp. The globals it works on are declared with their classes:
 // gAnimBlocks (AnimBlock.h, 0xbd4b90), gAnimations (AnimBlendHierarchy.h, 0xbc6130), gAnimAssocGroups
 // (AnimBlendAssocGroup.h, 0xbc612c). `clump` is an RpClump. Replaces the per-unit declarations
 // FindAnimBlock, GetAnimation, UncompressAnimation, AddAnimBlockRef_..., BlendAnimation_... of ~45 units.

@@ -8,8 +8,8 @@ struct CVector;
 struct RwMatrix;
 class CPedIK {
 public:
-    CPedIK(CPed* ped);                                                  // 0x6197d0 (unit_617381.cpp)
-    void PitchForSlope();                                                 // 0x61a140 (unit_617381.cpp) rotates bones 2, 0x29-0x2b, 0x33-0x35 by +0xc / +0x14 (clamped) (gta-reversed, by behaviour)
+    CPedIK(CPed* ped);                                                  // 0x6197d0 (Entity/Ped/PedIK.cpp)
+    void PitchForSlope();                                                 // 0x61a140 (Entity/Ped/PedIK.cpp) rotates bones 2, 0x29-0x2b, 0x33-0x35 by +0xc / +0x14 (clamped) (gta-reversed, by behaviour)
     void Func_619840(RwMatrix* m, float* a, float* b);                  // 0x619840 the matrix's angles about x and z (acos, signed)
     int Func_619950(float* cur, float x, float y, float* lim);          // 0x619950 cur steps towards (x, y), clamped to lim
     int Func_619a70(float* out, float x, float y, float* lim, float s); // 0x619a70 out = (x, y) * s clamped to lim

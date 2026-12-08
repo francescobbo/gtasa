@@ -1,6 +1,6 @@
 #pragma once
 // The ped's intelligence (CPed +0x47c, 0x294 bytes, pool at 0xc018d8; ctor 0x6236b0). Kept under
-// its placeholder name: no RTTI. Task manager at +0x4 (unit_6ac4b8.cpp), see unit_61bb76.cpp.
+// its placeholder name: no RTTI. Task manager at +0x4 (unit_6ac4b8.cpp), see Entity/Ped/PedIntelligenceCore.cpp.
 #include "TaskManager.h"
 #include "Timer.h"
 #include "Vector.h"

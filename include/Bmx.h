@@ -1,5 +1,5 @@
 #pragma once
-// CBmx (was local to src/Entity/unit_6ee540.cpp); derives CBike, vtable 0x8bc974.
+// CBmx (was local to Entity/Vehicle/Bmx.cpp); derives CBike, vtable 0x8bc974.
 #include "Bike.h"
 
 class CBmx : public CBike { // vtable 0x8bc974

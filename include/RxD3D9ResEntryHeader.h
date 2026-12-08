@@ -1,6 +1,6 @@
 #pragma once
 // RenderWare's D3D9 instance-data resource entry: the header the vertex instance callbacks of the pipelines
-// (unit_5f1820.cpp: 0x5f1da0, 0x5f2ea0, 0x5f3bf0) fill, followed by one RxD3D9InstanceData per mesh. Names from the
+// (CustomPipelines.cpp: 0x5f1da0, 0x5f2ea0, 0x5f3bf0) fill, followed by one RxD3D9InstanceData per mesh. Names from the
 // RenderWare SDK (rwd3d9 RxD3D9ResEntryHeader / RxD3D9VertexStream); the layout is checked against the code: +4 the mesh
 // count, +0x10.. two vertex streams of 0x10 bytes, +0x34 an IDirect3DVertexDeclaration9 (GetDeclaration is slot 4 of its
 // vtable), +0x3c the vertex count, the mesh entries 9 dwords each from +0x40.

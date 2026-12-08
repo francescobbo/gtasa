@@ -1,0 +1,45 @@
+#include "Rect.h"
+
+// CRect methods at 0x4041c0-0x4042e0 (gta-reversed Rect.cpp hooks 0x404200, 0x404260, 0x404290): one object, split from Core/Rect.cpp.
+// a ctor in the original (returns this); a method here so CRect stays an aggregate
+// 0x4041c0
+CRect* CRect::Set(float l, float t, float r, float b) {
+    left = l;
+    top = t;
+    right = r;
+    bottom = b;
+    return this;
+}
+
+// 0x404200
+CRect* CRect::Include(const CRect* r) {
+    if (r->left < left)
+        left = r->left;
+    if (r->right > right)
+        right = r->right;
+    if (r->top < top)
+        top = r->top;
+    if (r->bottom > bottom)
+        bottom = r->bottom;
+    return this;
+}
+// 0x404260
+void CRect::Func_404260(float a0, float a1) {
+    left = left - a0;
+    right = a0 + right;
+    top = top - a1;
+    bottom = a1 + bottom;
+}
+
+// 0x404290
+bool CRect::Func_404290(const float* p0) {
+    if (!(p0[0] < left) && !(p0[0] > right) && !(p0[1] < top) && !(p0[1] > bottom)) {
+        return true;
+    }
+    return false;
+}
+
+// 0x4042e0
+bool CRect::IsPointInside(float* p, float margin) {
+    return left - margin <= p[0] && p[0] <= right + margin && top - margin <= p[1] && p[1] <= bottom + margin;
+}

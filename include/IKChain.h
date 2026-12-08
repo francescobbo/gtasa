@@ -8,7 +8,7 @@ struct CIKBone;
 class CAnimBlendFrameData; // AnimBlendClumpData.h
 
 // An IK chain (the 0x58 entries of the manager at 0xca21e0); gta-reversed IKChain_c (name from gta-reversed,
-// field offsets match every read in unit_6355d0.cpp).
+// field offsets match every read in Ragdoll/IkMgr.cpp).
 class IKChain_c {
 public:
     IKChain_c(); // 0x6355d0 (empty here: the list link's constructor is inline); the implicit destructor is 0x6355e0 (the list link's, 0x4b02d0)

@@ -104,7 +104,7 @@ public:
     CInteriorGotoPt m_gotoPts[16]; // +0x410 the goto points, field_40c of them (AddGotoPt 0x5a71b0)
     char pad_510[0x2]; // +0x510
     char field_512; // +0x512 0x20-byte record (records at 0x512, 0x532, 0x552, 0x572); a short at +0 in some uses
-    unsigned char field_513; // +0x513 (stored as 0xff by unit_5a74b0.cpp)
+    unsigned char field_513; // +0x513 (stored as 0xff by Interior/InteriorManager.cpp)
     float field_514; // +0x514
     float field_518; // +0x518
     float field_51c; // +0x51c

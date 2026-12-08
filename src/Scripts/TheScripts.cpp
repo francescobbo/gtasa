@@ -111,25 +111,25 @@
 #include "IdVector.h"
 #include "IntTriple.h"
 #include "Shadows.h"
-#include "unit_40ff50.h"
-#include "unit_6cb669.h"
-#include "unit_4ce300.h"
-#include "unit_568ca0.h"
-#include "unit_768cb0.h"
-#include "unit_440b90.h"
-#include "unit_73eab0.h"
-#include "unit_74c880.h"
-#include "unit_62d160.h"
+#include "CollisionTests.h"
+#include "TextFunctions.h"
+#include "ModelInfoClasses.h"
+#include "Stats.h"
+#include "WeaponProjectiles.h"
+#include "EntryExitManager.h"
+#include "ShadowLights.h"
+#include "MarkerQueue.h"
+#include "PedPopulation.h"
 #include "AEPedSpeechAudioEntity.h"
 #include "rw_api.h"
 #include "MouseState.h"
 char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
-                 char background, char align); // 0x59f3d0 (menu/unit_586ad0.cpp: a menu)
+                 char background, char align); // 0x59f3d0 (menu/MenuMgr.cpp: a menu)
 void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
                  const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
-                 const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90 (menu/unit_586ad0.cpp) menu column labels
+                 const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90 (menu/MenuMgr.cpp) menu column labels
 class CObject* CreateObject(int model, bool unused); // 0x5b9160 (Object.cpp; every caller pushes a 2nd argument (0), the definition never reads it)
-int Func_43cc30(int pedType);           // 0x43cc30 (unit_43c620.cpp)
+int Func_43cc30(int pedType);           // 0x43cc30 (Conversations.cpp)
 extern int gScrMisc_abf014; // 0xabf014
 extern int gScrMisc_abf01c; // 0xabf01c
 extern char gScriptSpace[0x41ac8]; // 0xac12d0
@@ -194,7 +194,7 @@ char Func_59d7c0_8d8(int a);                                             // 0x59
 void Func_59f110_8d6(unsigned char a, unsigned char b, unsigned char c); // 0x59f110
 void Func_59ebd0(unsigned char menu, unsigned char row, char on);        // 0x59ebd0
 char Func_4a1570(int id);                                                // 0x4a1570
-void Func_4a1210();                                                      // 0x4a1210 (unit_49f47b.cpp)
+void Func_4a1210();                                                      // 0x4a1210 (Fx/CFx.cpp)
 void Func_4a1350_96c();                                                  // 0x4a1350
 extern float g_9409e8;                                                   // 0x9409e8
 extern CAudioEngine AudioEngine;                                          // 0x93c998
@@ -964,7 +964,7 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector*
 unsigned short gScriptRectIndex; // 0xabc4cc
 // case 0x941 writes byte +1 of ScriptSearchLightArray[i] (0xb0c6c1 + i * 0x7c): tScriptSearchlight::m_bClipIfColliding
 void SetUpSkip(CVector pos, float heading, unsigned char flag, CVehiclePoolSlot* veh, char arg7);                          // 0x445170
-void ResetGameLogicState(char keep);                                                                              // 0x4441f0 (unit_443e60.cpp)
+void ResetGameLogicState(char keep);                                                                              // 0x4441f0 (GangWars.cpp)
 void ClearStreamedScriptFlag_40d3c0(int script); // 0x40d3c0
 // 0x47bbc0
 char CRunningScript::ProcessCommands2300To2399(int command) {
@@ -4183,7 +4183,7 @@ static void SetCurrentWeapon_b3(CPed* ped, int slot) {
     else
         ped->SetCurrentWeaponSlot(slot);
 }
-void Func_75cb40(short a0);          // 0x75cb40 (unit_7587d0.cpp)
+void Func_75cb40(short a0);          // 0x75cb40 (Weather.cpp)
 // commands 400-499; written lazily: a command not written yet stops at its original case label
 // 0x4829e0
 char CRunningScript::ProcessCommands400To499(int command) {
@@ -5370,7 +5370,7 @@ bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int
 void Func_48bfc0(float x1, float y1, float z1, float x2, float y2, float z2);         // 0x48bfc0
 void HighlightImportantArea(intptr_t id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 void DrawDebugSquare(float x1, float y1, float x2, float y2);                         // 0x48bd40
-extern const char gDbgScriptAreas; // 0x8a3648 defined in unit_466292.cpp (a definition here folds the flag into the branches)
+extern const char gDbgScriptAreas; // 0x8a3648 defined in Routes.cpp (a definition here folds the flag into the branches)
 float Func_56f540(unsigned short stat);                                              // 0x56f540
 extern char gStatsC[8];                                                                   // 0xc0bc28
 // 0x484e70
@@ -8393,7 +8393,7 @@ void CRunningScript::CharInAngledAreaCheckCommand(int command) {
         Func_48be80(x1, y1, x2, y2, x3, y3, x4, y4);
 }
 
-bool GetProjectilePos_48df(unsigned char i, CVector* out); // 0x76d0c0 (unit_768cb0.cpp; projectile i active: its position)
+bool GetProjectilePos_48df(unsigned char i, CVector* out); // 0x76d0c0 (WeaponProjectiles.cpp; projectile i active: its position)
 static void Normalise2D_48df(float* v) {         // inlined CVector2D::Normalise
     float l2 = v[0] * v[0] + v[1] * v[1];
     if (l2 > 0.0f) {
@@ -8542,7 +8542,7 @@ bool FileSeek(FILE* f, int offset, int origin);      // 0x548930
 int FileRead(FILE* f, void* buf, int size);          // 0x5488f0
 int FileClose(FILE* f);                              // 0x548970
 void MissionCleanupInit();                           // 0x469c40
-CRunningScript* StartNewScript_469cb0(char* ip);  // 0x469cb0 (unit_468550.cpp)
+CRunningScript* StartNewScript_469cb0(char* ip);  // 0x469cb0 (Scripts/RunningScript.cpp)
 extern short gNumExclusive;                          // 0xabbe34
 extern int gMissionOffsets[200];                    // 0xabbe48
 extern unsigned char g_bffbe0;                       // 0xbffbe0
@@ -8619,7 +8619,7 @@ bool CRunningScript::Func_48ed40(int a0, int a1, int a2, int a3, int a4, int a5)
     return false;
 }
 
-bool Func_54d720();                                                           // 0x54d720 (unit_5483f0.cpp)
+bool Func_54d720();                                                           // 0x54d720 (Pad.cpp)
 void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2); // 0x57fa60
 void Func_570940(unsigned short a, int b);                                    // 0x570940
 void Func_7321e0();                                                           // 0x7321e0

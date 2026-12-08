@@ -17,7 +17,7 @@
 #include "AEAudioPlatform.h"
 #include "Ped.h"
 #include "Wanted.h"
-#include "Audio/AudioEngine.h"
+#include "AudioEngine.h"
 #include "PedIntelligence.h"
 #include "TaskManager.h"
 #include "AnimManager.h"
@@ -959,7 +959,7 @@ float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415
 
 // 0x6fb110
 // Draft: the segment from..to is tested against the two helicopter slots. Named Func_6fb110 here;
-// unit_768cb0.cpp declares the same address as AddBulletTrace_768. The sqrt-and-compare shape is
+// WeaponProjectiles.cpp declares the same address as AddBulletTrace_768. The sqrt-and-compare shape is
 // approximate (the original keeps a double copy of dz in the dy slot).
 unsigned char Func_6fb110(float* from, float* to) {
     float dx = to[0] - from[0];

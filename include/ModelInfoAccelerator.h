@@ -2,7 +2,7 @@
 // CModelInfoAccelerator: a list of ushort model ids (0xa08c bytes, 20550 entries) saved on exit and
 // loaded from a file (opened "rb"). Name and layout from gta-reversed (ModelInfoAccelerator.h: size 0x1c,
 // BUFFER_SIZE 41100, m_szFilePath[20], field_1A "always false"); the offsets and the behaviour of the
-// methods are proved by the asm of the placeholder's bodies in src/unit_4ce300.cpp (0x4d0d40-0x4d0ec0).
+// methods are proved by the asm of the placeholder's bodies in Models/ModelInfoClasses.cpp (0x4d0d40-0x4d0ec0).
 class CModelInfoAccelerator {
 public:
     void AddModelInfoId(unsigned short id); // 0x4d0d40

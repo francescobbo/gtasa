@@ -4,9 +4,9 @@
 // Names from gta-reversed (CBox::Set 0x40ffa0, CBox::Recalc 0x40ffd0).
 class CBox {
 public:
-    void Set(const CVector& mn, const CVector& mx); // 0x40ffa0 (from unit_5cddb0.cpp)
+    void Set(const CVector& mn, const CVector& mx); // 0x40ffa0 (from FileLoader.cpp)
     void Recalc(); // 0x40ffd0
-    bool IsPointInside(CVector* p); // 0x4a2670 the point is inside or on the box (the stunt jump boxes; src/unit_49f47b.cpp)
+    bool IsPointInside(CVector* p); // 0x4a2670 the point is inside or on the box (the stunt jump boxes; Fx/CFx.cpp)
     bool Func_568b40(float x, float y, float z); // 0x568b40 point strictly inside the box
     CBox* Func_568bb0(CVector mn, CVector mx); // 0x568bb0 sets both corners, returns this (a ctor in the original; the six floats arrive on the stack)
     float* Func_568be0(float* out);             // 0x568be0 a random point in the box (modulo of the integer extents)

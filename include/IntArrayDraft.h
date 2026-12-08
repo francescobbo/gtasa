@@ -1,5 +1,5 @@
 #pragma once
-// Array object of the stream-chunk loaders (src/unit_760c90.cpp): +0x0 data (pointers: RwFrame*/RpGeometry* entries), +0x4 count.
+// Array object of the stream-chunk loaders (src/RenderWare/RwHelpers.cpp): +0x0 data (pointers: RwFrame*/RpGeometry* entries), +0x4 count.
 // Name kept from the draft (behavioural, not matching); the mutex global 0xd13798 is an object of this type too.
 struct IntArrayDraft {
     void** data;  // +0x0

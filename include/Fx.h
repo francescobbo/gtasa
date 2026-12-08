@@ -141,7 +141,7 @@ public:
 struct CFxPlane;
 struct CFxSphere {
     CFxSphere();                    // 0x4b1580 (m_plane = 0; the units that only see the declaration call it)
-    explicit CFxSphere(bool) { m_plane = 0; } // the same constructor inlined where the original's unit sees its body (IsVisible, unit_4b261b.cpp; our unit is a file of its own)
+    explicit CFxSphere(bool) { m_plane = 0; } // the same constructor inlined where the original's unit sees its body (IsVisible, src/Fx/FxSystemUpdate.cpp; our unit is a file of its own)
     bool IsCollision(CFxSphere* s); // 0x4b15d0 spheres overlap
     float Func_4b1640(CFxPlane* p); // 0x4b1640 signed distance of m_centre to the plane (only +0..+8 of this are read)
     CVector m_centre;               // +0x0
@@ -305,7 +305,7 @@ struct CFxSystem : CFxListItem {
     void Func_4b1dc0(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
     int Func_4b1fe0(void (*cb)(CFxParticle*, int, float**), float* extra);                                                                                        // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count
     void Func_4b2360(char on);                                                                                                                          // 0x4b2360 sets flag bit 2 of +0x62
-    void Func_4b1a50(CPed* ped, int bone);                                                                                                              // 0x4b1a50  (from unit_4756df.cpp)
+    void Func_4b1a50(CPed* ped, int bone);                                                                                                              // 0x4b1a50  (from Scripts/StreamedScripts.cpp)
     CFxSystemBP* m_bp;                                                                                                                                  // +0x8
     RwMatrix_fx* m_parent;                                                                                                                              // +0xc
     RwMatrix_fx m_local;                                                                                                                                // +0x10
@@ -349,8 +349,8 @@ struct CFxManager {
     void DestroyFxSystem(CFxSystem* sys);                                                                    // 0x4b0db0
     void Update(RwCamera_fx* cam, float dt);                                                                 // 0x4b1080
     void Func_4b10f0();                                                                                      // 0x4b10f0
-    void Func_4b1020();                                                                                      // 0x4b1020 (unit_4b02b2.cpp)
-    void Func_4b0e40();                                                                                      // 0x4b0e40 (CLayoutBulkCall_4b0e40::Call in unit_4b02b2.cpp)
+    void Func_4b1020();                                                                                      // 0x4b1020 (Fx/FxManager.cpp)
+    void Func_4b0e40();                                                                                      // 0x4b0e40 (CLayoutBulkCall_4b0e40::Call in Fx/FxManager.cpp)
     CFxParticle* GetParticle(bool none);                                                                     // 0x4b0960 a free particle (0 when none, or when asked for none)
     void ReturnParticle(CFxParticle* p);                                                                     // 0x4b0950
     void FreeUpParticle();                                                                                   // 0x4b09a0 frees one particle of a random system

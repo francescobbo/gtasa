@@ -6,7 +6,7 @@
 // The game's memory heap (class and field names from gta-reversed Memory/MemoryHeap.h, HeapBlockDesc.h, HeapFreeBlockDesc.h,
 // CommonSize.h; each method matched to its gta-reversed namesake by behaviour: the block header is 0x10 bytes, a free block
 // adds the free-list links, the heap has a size-sorted free list and 0x40 lists of fixed sizes).
-// Three heaps live at 0xd189a8, 0xd189f0 and 0xd18a38 (MemoryMgr.cpp, unit_778f60.cpp).
+// Three heaps live at 0xd189a8, 0xd189f0 and 0xd18a38 (MemoryMgr.cpp, Win32Platform.cpp).
 
 // the 0x10-byte header before every block of the heap
 struct HeapBlockDesc {

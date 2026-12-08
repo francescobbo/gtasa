@@ -2,7 +2,7 @@
 #include "Vector.h"
 #include "List_4b0300.h"
 #include "RwCamera.h" // RwMatrix
-// The bones of the IK chains (src/Ragdoll/unit_6347f0.cpp, unit_6355d0.cpp): 128 bones of 0x98 bytes at
+// The bones of the IK chains (Ragdoll/IKBone.cpp, Ragdoll/IkMgr.cpp): 128 bones of 0x98 bytes at
 // 0xc9d5c8 with their free list at +0x4c00, handed out to the chains (IKChain_c) of the manager at 0xca21e0.
 // Names from behaviour: IKChain_c (gta-reversed) owns them as m_Bones, and RenderWare's RtQuat / RwMatrix.
 
@@ -29,7 +29,7 @@ struct CIKBoneRec {
     float lo0, hi0, lo1, hi1, lo2, hi2;
 };
 typedef char CIKBoneRec_size_check[sizeof(CIKBoneRec) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
-extern CIKBoneRec g_945e60[32]; // 0x945e60 the bone table (defined in src/Ragdoll/unit_6347f0.cpp)
+extern CIKBoneRec g_945e60[32]; // 0x945e60 the bone table (defined in Ragdoll/IKBone.cpp)
 // one bone of an IK chain (0x98 bytes)
 struct CIKBone {
     CIKBone();
@@ -74,4 +74,4 @@ struct CIKBonePool {
     CIKBone* Func_635070();                // 0x635070 a bone from the free list
     void Func_635080(void* bone);          // 0x635080 back on the free list
 };
-extern CIKBonePool gBonePool; // 0xc9d5c8 (defined in Ragdoll/unit_6347f0.cpp)
+extern CIKBonePool gBonePool; // 0xc9d5c8 (defined in Ragdoll/IKBone.cpp)

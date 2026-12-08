@@ -148,7 +148,7 @@ static inline CPathNode* NodeOf_699(int addr) {
 }
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                           // 0x54cae0
 // the route pools (0x4680e0 / 0x468180 forward to these; called directly here: 0x467f30 / 0x468050 are
-// the pools' New, defined in unit_466292.cpp)
+// the pools' New, defined in Routes.cpp)
 extern template CPointRoute* ObjectPool<CPointRoute>::New(); // 0x467f30
 extern template CNodeRoute* ObjectPool<CNodeRoute>::New();   // 0x468050
 extern ObjectPool<CPointRoute>* gPointRoutePool;                    // 0xc018c8 (0x64: count, 8 points)
@@ -3343,7 +3343,7 @@ void CTaskComplexAvoidEntity::Func_699cb0(CPed* ped, CColSphere* sphere) {
 }
 
 // 0x697260 target: ??_GCTaskSimpleGoTo@@UAEPAXI@Z
-// inline here: this object's deleting dtor has the body inlined, while 0x68c010 (unit_688710) calls
+// inline here: this object's deleting dtor has the body inlined, while 0x68c010 (Tasks/TaskTypes/TaskSocialInteractions.cpp) calls
 // the out-of-line one (TaskSimpleGoTo.cpp)
 inline CTaskSimpleGoTo::~CTaskSimpleGoTo() {}
 // 0x69b670 target: ??_GCTaskSimpleSlideToCoord@@UAEPAXI@Z
@@ -3631,7 +3631,7 @@ abort:
 
 // 0x69b530 target: ??_GCTaskComplexGotoDoorAndOpen@@UAEPAXI@Z
 
-CEntity* Func_442170(CEntryExit* entryExit, float radius); // defined in unit_4b9d80.cpp
+CEntity* Func_442170(CEntryExit* entryExit, float radius); // defined in EntryExit.cpp
 // 0x69b5c0
 CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
     if (!(flags & 1)) { // +0x14 flag, set once
@@ -3654,7 +3654,7 @@ CTask* CTaskComplexUseEntryExit::Func_69b5c0(CPed* ped) {
 
 // ---- CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> (RTTI, vtable 0x8bb224, 0x58 bytes)
 // The same template as the Standard instance (include/tasks/TaskComplexSeekEntity.h); the members the
-// Standard instance defines in src/Tasks/TaskTypes/unit_46f3a0.cpp / unit_4747b0.cpp are repeated here for this
+// Standard instance defines in Scripts/ScriptBrainsAndTaskHelpers.cpp / Tasks/TaskTypes/TaskComplexSeekEntityStandard.cpp are repeated here for this
 // instance (their text is the template's, plus `t->calc = calc` in Clone, a no-op for Standard).
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos> CTaskComplexSeekEntityFixedPos;
 
@@ -4065,5 +4065,5 @@ CTask* Func_69eee0(int type) {
     }
 }
 
-// 0x8bae54: gTimeMs + 100000 in unit_6ae120.cpp loads it from memory (defined after every use in this unit)
+// 0x8bae54: gTimeMs + 100000 in Tasks/TaskTypes/TaskComplexPartner.cpp loads it from memory (defined after every use in this unit)
 extern const int g_8bae54_6b0 = 100000; // 0x8bae54

@@ -7,7 +7,7 @@ class CHudColours {
 public:
     __declspec(noinline) CRGBA* GetRGBA(CRGBA* out, unsigned char i);                // 0x59c7a0  (from Darkel.cpp)
     unsigned GetIntColour(unsigned char i);                                    // 0x59c6c0  (from Radar.cpp)
-    __declspec(noinline) CRGBA* GetRGB(CRGBA* out, unsigned char i, unsigned char a); // 0x59c7d0  (from unit_734240.cpp)
+    __declspec(noinline) CRGBA* GetRGB(CRGBA* out, unsigned char i, unsigned char a); // 0x59c7d0  (from Font.cpp)
     CRGBA* Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4); // 0x59c690 sets entry a0 (r, g, b, a), returns it
     unsigned int m_colours[15]; // +0x0 the 15 colours as 0xAABBGGRR (static initializer 0x89b1a0)
 };

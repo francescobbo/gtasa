@@ -1,5 +1,5 @@
 #define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
-#include "unit_73eab0.h"
+#include "ShadowLights.h"
 #include "VisibilityPlugins.h"
 #include "AnimManager.h"
 #include "PosWithFixedPoint.h"
@@ -97,9 +97,9 @@
 #include "VehiclePoolSlot.h"
 #include "KeyFrameTrans.h"
 #include "Common.h"
-#include "unit_768cb0.h"
+#include "WeaponProjectiles.h"
 #include "rw_api.h"
-#include "unit_40ff50.h"
+#include "CollisionTests.h"
 extern int gCarCounts[7]; // 0x9e0bd4
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4
@@ -736,7 +736,7 @@ void CVehicle::ActivateBomb() {
     }
 }
 
-// Unit 0x70ad60-0x71fe90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): material / atomic alpha
+// Unit 0x70ad60-0x71fe90 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary): material / atomic alpha
 // callbacks and more (mostly unwritten).
 // 0x70cae0
 RpMaterial* SetMaterialAlphaCB_70cae0(RpMaterial* mat, void* alpha) {
@@ -2486,7 +2486,7 @@ void CVehicle::UpdateComponentTilt(RwFrame* frame, float heightA, float heightB,
 }
 
 extern CColModel gColModel[4];                         // 0xcb9338
-extern float gHydraulics_6ce[4][10]; // 0xcb9230 (unit_6ce0a7.cpp)
+extern float gHydraulics_6ce[4][10]; // 0xcb9230 (Entity/Vehicle/AutomobileHydraulics.cpp)
 void Func_417120(CColModel* c);                        // 0x417120
 // a special col model slot for the vehicle (+0x48b; flag 0x4000000 of +0x40): kept if it has one, else the
 // first free of 4 gets a copy of its model's col model; false when all are used
@@ -5735,7 +5735,7 @@ void CVehicle::KillPedsGettingInVehicle() {
                 iVar6 = 0;
                 iVar2 = iVar5->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bd);
                 if ((iVar2 != 0) || (iVar2 = iVar5->m_intelligence->GetTaskManager()->FindActiveTaskByType(700), iVar2 != 0)) {
-                    iVar6 = ((CTaskComplexEnterCar*)iVar2)->m_Car; // +0xc of both task types (unit_61bb76.cpp)
+                    iVar6 = ((CTaskComplexEnterCar*)iVar2)->m_Car; // +0xc of both task types (Entity/Ped/PedIntelligenceCore.cpp)
                 }
                 if (iVar6 == local_1c) {
                     CDamageCalc calc((CEntity*)iVar5, 1000.0f, 0x33, 3, false);                                                                                // the constructor at 4b4bf0 (dtor 0x4b4c20 at the end)

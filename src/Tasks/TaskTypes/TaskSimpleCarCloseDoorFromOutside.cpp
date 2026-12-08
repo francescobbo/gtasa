@@ -16,6 +16,17 @@ CTask* Emit_CTaskSimpleCarCloseDoorFromOutside_ctor(CVehicle* a0, int a1, CLineU
 }
 #pragma inline_depth()
 
+extern char gCheatActive[0x5c]; // 0x9e0c58
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+int Func_675900(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int Func_675820(CVehicle* v, CPed* p);          // 0x675820
+void Func_675e30(CPed* p);                      // 0x675e30
+bool Func_624a40(CVector* pos);                 // 0x624a40
+void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+
+
 // 0x66b500 target: ??0CTaskSimpleCarCloseDoorFromOutside@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
 
 // 0x66b570
@@ -40,6 +51,7 @@ bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(void* p0) {
 
 // the close-door anim for the door (8: 0x17d, 9: 0x17f, 10: 0x17c, 11: 0x17e; others keep *anim)
 // and its group from the vehicle's anim group (handling +0xde)
+
 // 0x66b610
 void CTaskSimpleCarCloseDoorFromOutside::GetAnimIds_66b610(int* group, int* anim) {
     switch (m_door) {

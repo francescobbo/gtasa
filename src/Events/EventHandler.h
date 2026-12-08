@@ -1,6 +1,6 @@
 #pragma once
 // The ped event handler (CPedIntelligence +0x34: ped +0x0, history +0x4, response tasks +0x20..+0x30)
-// and what it uses. Functions in unit_4c12b0.cpp and EventHandler.cpp.
+// and what it uses. Functions in Events/CEventHandler.cpp and EventHandler.cpp.
 // Compute<X>Response names from gta-reversed: the event type each one handles in HandleEvent's switch (0x4cd450)
 // is the one of the gta-reversed function of that name.
 // One definition for what was CEventHandler (old EventHandler.h: a view at +0x34 / +0x38 / +0x30 with
@@ -11,7 +11,7 @@
 #include "Task.h"
 #include "EventGroup.h"
 
-// the event history at handler +0x4 (unit_4c12b0.cpp CEventHistory_4c)
+// the event history at handler +0x4 (Events/CEventHandler.cpp CEventHistory_4c)
 struct CEventHistory {
     bool HasEventOfType(int type);          // 0x4c1bc0 checks current and stored events
     CEvent* GetCurrentEvent();              // 0x4c1cf0 temp, else current

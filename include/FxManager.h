@@ -1,5 +1,5 @@
 #pragma once
-// The particle effects front end at 0xb125e0 (shared declaration; the methods are defined in src/unit_49f47b.cpp).
+// The particle effects front end at 0xb125e0 (shared declaration; the methods are defined in Fx/CFx.cpp).
 // Name CFx from gta-reversed Fx_c (its AddBulletImpact / g_fx front end; by role, the layout is ours).
 #include "Vector.h"
 #include "Fx.h"
@@ -12,7 +12,7 @@ class CPlaceable;
 // the particle effects front end at 0xb125e0: 17 named particle systems (prt_*), entity effects
 class CFx {
 public:
-    CFx* Func_4a4bc0();                       // 0x4a4bc0 the out-of-line ctor: only m_entityFx has one (src/unit_49f47b.cpp)
+    CFx* Func_4a4bc0();                       // 0x4a4bc0 the out-of-line ctor: only m_entityFx has one (Fx/CFx.cpp)
     void Func_4a4be0(RwCamera_fx* camera, float dt); // 0x4a4be0 gFxManager.Update
     void Func_4a4c00(RwCamera_fx* camera, bool a1);
     void Func_4a4fe0(int quality); // 0x4a4fe0 sets field_54
@@ -39,7 +39,7 @@ public:
     void AddTankFire(CVector* pos, CVector* dir);                                                    // 0x4a77c0 (AddTankFire)
     void AddSparks(CVector* position, CVector* direction, float speed, int count, CVector movement, int type, float spread,
                    float life);                                                     // 0x4a5630
-    void AddBlood(CVector* pos, CVector* dir, int n, float light);                   // 0x4a50a0 (defined in unit_49f47b.cpp as another view's method)
+    void AddBlood(CVector* pos, CVector* dir, int n, float light);                   // 0x4a50a0 (defined in Fx/CFx.cpp as another view's method)
     void AddTyreBurst(CVector* pos, CVector* normal);                                     // 0x4a58b0
     void AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light); // 0x4a59c0
     void Func_4a5cc0(CVector* pos, CVector* vel, int arg3);                               // 0x4a5cc0
@@ -79,4 +79,4 @@ public:
 };
 typedef char CFx_size_check[sizeof(CFx) == 0x70 || sizeof(void*) != 4 ? 1 : -1];
 
-extern CFx gFx; // 0xb125e0 (defined in unit_49f47b.cpp)
+extern CFx gFx; // 0xb125e0 (defined in Fx/CFx.cpp)

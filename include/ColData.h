@@ -9,9 +9,9 @@ struct CVector;
 class CColData {
 public:
     CColData();                           // 0x419d90 (everything cleared, flags bits 0-2 too)
-    unsigned CountShadowVertices();       // 0x5475b0 largest index in the shadow faces plus one (from unit_546ce4.cpp)
+    unsigned CountShadowVertices();       // 0x5475b0 largest index in the shadow faces plus one (from Models/ModelFileLoad.cpp)
     int GetLineCount();              // 0x552e30
-    void RemoveVolumes();                // 0x419dc0  (from unit_419b40.cpp)
+    void RemoveVolumes();                // 0x419dc0  (from Collision/ColModel.cpp)
     // The triangle planes (+0x1c) are one block with room for a pointer to the link of gColDataPlanesList
     // after them; the list keeps the most recently used 50 blocks (names from gta-reversed's CCollisionData).
     void CalculateTrianglePlanes();                   // 0x41a320 a plane per triangle, in one block
@@ -25,7 +25,7 @@ public:
     CColFaceGroup* GetFaceGroup(int k) { return &GetFaceGroupTail()->group0 - k; }
     int GetFaceGroupCountUnchecked() { return GetFaceGroupTail()->count; } // the count without the flag test
     CColData* Copy(const CColData* o);   // 0x419e70 deep copy (arrays reallocated when the counts differ)
-    void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)
+    void GetVertex(CVector* out, int i); // 0x41a380  (from CustomPipelines.cpp)
     void GetShadowVertex(CVector* out, int i); // 0x41a3d0 the same for the shadow mesh (+0x28)
     char* Func_552e40(int i);            // 0x552e40 &record i (+0x10 + i * 0x20)
     union {
@@ -55,5 +55,5 @@ typedef char CColData_size_check[sizeof(CColData) == 0x30 || sizeof(void*) != 4 
 typedef char CColData_spheres_offset_check[offsetof(CColData, m_pSpheres) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CColData_triangles_offset_check[offsetof(CColData, m_pTriangles) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 
-void ColDataFreePlanes(CColData* d); // 0x414ab0 gives the triangle planes' link back to the free list, then frees them (unit_40ff50.cpp)
+void ColDataFreePlanes(CColData* d); // 0x414ab0 gives the triangle planes' link back to the free list, then frees them (Collision/CollisionTests.cpp)
 extern CLinkList<CColData*> gColDataPlanesList; // 0x9dd494: used head/tail, free head 0x9dd4ac, free tail; node: +4 prev, +8 next

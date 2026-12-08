@@ -1,6 +1,6 @@
 #pragma once
 // Events queued for a ped to be added to its event group once a time has passed (names from their behaviour:
-// src/Events/unit_4b3370.cpp). Eight of each: gDelayedEvents at 0xb12728, gDelayedGroupEvents at 0xb12788.
+// Events/CEvent.cpp). Eight of each: gDelayedEvents at 0xb12728, gDelayedGroupEvents at 0xb12788.
 
 // the ped (a counted reference), the event and the time it is due
 struct CDelayedEvent {                                     // 0xc bytes

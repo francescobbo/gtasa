@@ -1,5 +1,5 @@
 #pragma once
-// The current text settings of the font code (src/unit_734240.cpp): colour, scale, alignment, wrap, style, ...
+// The current text settings of the font code (Font.cpp): colour, scale, alignment, wrap, style, ...
 // One object: the original's code stores neighbouring bytes with one word store (0x736d30, 0x736ef0) and still
 // loads them one by one (0x737050, 0x7380b0), which separate globals or a small array do not give. Name from
 // behaviour; fields by offset.

@@ -22,7 +22,7 @@ BUILTIN = {"void", "char", "short", "int", "long", "float", "double", "bool", "u
            "static", "inline", "__inline", "__forceinline", "__declspec", "noinline", "naked", "extern"}
 # Units whose own declarations are closer to the original than the definition's prototype (their
 # non-matching functions compiled further from it: WinMain 99.8% -> 87.4%, 2026-11-26).
-KEEP_OWN = {"src/Entity/Ped/PlayerPed.cpp", "src/platform/unit_77c230.cpp", "src/unit_458e20.cpp", "src/unit_7650c0.cpp"}
+KEEP_OWN = {"src/Entity/Ped/PlayerPed.cpp", "src/platform/WinMain.cpp", "src/World/Pickups.cpp", "src/streaming/TxdStreamRead.cpp", "src/streaming/LoadingProgress.cpp"}
 ANN = re.compile(r"^\s*//\s*0x([0-9a-f]{6,8})\s*$")
 
 

@@ -7,7 +7,7 @@
 // 15 dummy positions, 18 upgrade slots (0x20 each, parent -1 at +0x1c), extra atomics +0x2f4.., counts.
 struct CVehicleStructure {
     CVehicleStructure();                            // 0x4d30c0
-    ~CVehicleStructure();                           // 0x4d1620 (unit_4d159c.cpp; ??_G 0x4d3be0)
+    ~CVehicleStructure();                           // 0x4d1620 (Models/VehicleTextures.cpp; ??_G 0x4d3be0)
     static void operator delete(void* p);           // 0x4d38b0 back to the pool at 0xbc5bbc
     CVector m_avDummyPos[15];                       // +0x0 (7: engine)
     struct Upgrade {
@@ -27,12 +27,12 @@ struct CVehicleStructurePool : ObjectPool<CVehicleStructure> {
     CVehicleStructurePool(int count, int unused); // 0x5d2f90
 };
 
-// CVehicleModelInfo (RTTI, vtable 0x8a6174, store element 0x308 bytes in unit_4ce300.cpp). Field names:
+// CVehicleModelInfo (RTTI, vtable 0x8a6174, store element 0x308 bytes in Models/ModelInfoClasses.cpp). Field names:
 // gta-reversed, paired by offset and checked against the code that uses them; field_<off> where open.
 class CVehicleModelInfo : public CClumpModelInfo {
 public:
     CVehicleModelInfo();                                 // 0x4d1810
-    virtual ~CVehicleModelInfo() {}                      // 0x4cf980 out-of-line copy (unit_4ce300.cpp, store array dtor); scalar deleting dtor 0x4d3170
+    virtual ~CVehicleModelInfo() {}                      // 0x4cf980 out-of-line copy (Models/ModelInfoClasses.cpp, store array dtor); scalar deleting dtor 0x4d3170
     // virtual overrides (RTTI slots; the others are inherited)
     char GetModelType();                             // 0x4d18d0 (6)
     int GetAnimFileIndex();                              // 0x4d18e0
@@ -62,9 +62,9 @@ public:
     int GetNumRemaps();                                  // 0x4d2990 the remap txds before the first -1 (at most 4; name from gta-reversed)
     void SetupPlate_4d37b0();                            // 0x4d37b0
     CVector* GetDummyPos(int i);                              // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
-    char Func_6ce0f0(int a0);                            // 0x6ce0f0 bit a0 of m_pVehicleStruct->field_310 (from unit_6ce0a7.cpp)
-    float Func_6ce0b0(bool front);                       // 0x6ce0b0 front ? m_fWheelSizeFront : m_fWheelSizeRear (from unit_6ce0a7.cpp)
-    void Func_422310();                                  // 0x422310 field_50 = min(field_50 + 1, 120) (src/unit_4221c6.cpp)
+    char Func_6ce0f0(int a0);                            // 0x6ce0f0 bit a0 of m_pVehicleStruct->field_310 (from Entity/Vehicle/AutomobileHydraulics.cpp)
+    float Func_6ce0b0(bool front);                       // 0x6ce0b0 front ? m_fWheelSizeFront : m_fWheelSizeRear (from Entity/Vehicle/AutomobileHydraulics.cpp)
+    void Func_422310();                                  // 0x422310 field_50 = min(field_50 + 1, 120) (Entity/Ped/MentalState.cpp)
     void Func_5cdbe0(int v);                             // 0x5cdbe0 sets m_nVehicleType (src/Collision/ColAccel.cpp)
     void Func_5cdbf0(short wheelModel, float front, float rear); // 0x5cdbf0 sets m_fWheelSizeFront, field_48, m_fWheelSizeRear
     void Func_5cdc30(short v);                           // 0x5cdc30 sets m_nHandlingId
@@ -76,8 +76,8 @@ public:
     void Func_5cdca0(char v);                            // 0x5cdca0 sets field_4f
     void Func_4075b0(int a0, int a1);                    // 0x4075b0 int view of +0x3c: (&m_nVehicleType)[a0] = a1 (Streaming.cpp)
     bool IsBitSet_407560(int bit);                       // 0x407560 bit of field_4e (signed byte at +0x4e, Streaming.cpp)
-    void Func_5d7420(float v);                           // 0x5d7420 sets field_228 (src/unit_5d7270.cpp)
-    void* GetDirtMaterial(int i);                            // 0x5f1800 m_apDirtMaterials[i] (src/unit_5ead60.cpp)
+    void Func_5d7420(float v);                           // 0x5d7420 sets field_228 (GameStartup.cpp)
+    void* GetDirtMaterial(int i);                            // 0x5f1800 m_apDirtMaterials[i] (save/SaveGame.cpp)
     void Func_5cdc10(int bikeSteer, float frontSize, float rearSize); // 0x5cdc10 sets +0x58 from the int, then the wheel sizes +0x40 / +0x44 (src/Collision/ColAccel.cpp; no caller found)
     void Func_5cdbc0(char* name);                        // 0x5cdbc0 copies 8 bytes to +0x32 (src/Collision/ColAccel.cpp)
 
@@ -124,4 +124,4 @@ public:
         char* m_animFileName;                            // SetAnimFile keeps a copy of the name here until ConvertAnimFileIndex
     };
 };
-typedef char CVehicleModelInfo_size_check[sizeof(CVehicleModelInfo) == 0x308 || sizeof(void*) != 4 ? 1 : -1]; // vehicle store element (unit_4ce300.cpp)
+typedef char CVehicleModelInfo_size_check[sizeof(CVehicleModelInfo) == 0x308 || sizeof(void*) != 4 ? 1 : -1]; // vehicle store element (Models/ModelInfoClasses.cpp)

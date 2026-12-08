@@ -1,7 +1,7 @@
 #pragma once
 // CSpecialPlateHandler (name and layout from gta-reversed SpecialPlateHandler.h, checked by behaviour): 15 (car generator
 // id, plate text) pairs and their count (object at 0xca8978; the count is at 0xca8a68, cleared by 0x6f45e0). The script
-// commands that name a car generator's plate (TheScripts.cpp) fill it; unit_6f3e47.cpp reads it.
+// commands that name a car generator's plate (TheScripts.cpp) fill it; CarGenerator.cpp reads it.
 struct tCarGenPlateText {
     int m_nCarGenId;         // +0x0 -1: empty
     char m_szPlateText[12];  // +0x4

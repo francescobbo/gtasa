@@ -1,6 +1,6 @@
 #pragma once
 // The header of one collision record in a COL buffer (the 0x20 bytes before its body), read by
-// LoadColFromBuffer_5483f0 (src/unit_5483f0.cpp). Offsets from that code: the tag dword ('COLL' and
+// LoadColFromBuffer_5483f0 (Pad.cpp). Offsets from that code: the tag dword ('COLL' and
 // the version digits), the length dword, the model name (0x16 bytes, zero padded), then the model id
 // (a short), and the body from +0x20.
 struct CColFileHeader {

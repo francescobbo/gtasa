@@ -14,7 +14,7 @@ public:
     CAutomobile(int model, int createdBy, bool setupSuspension);                                 // 0x6def80
     CPhysical* SpawnFlyingComponent(int node, int type);                                         // 0x6d6670
     CPhysical* DetachBonnet();                                                                   // 0x6d8450 (door 0, node 0x10)
-    void Func_6f8990(float angle);                                                               // 0x6f8990 the matrix rows from a heading (used for the created heli and plane; defined in unit_6f3e47.cpp on its own copy)
+    void Func_6f8990(float angle);                                                               // 0x6f8990 the matrix rows from a heading (used for the created heli and plane; defined in HandlingMgr.cpp on its own copy)
     void TellHeliToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6cff90 the heli go-to call (car mission 0x14)
     void TellPlaneToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 the plane go-to call (car mission 0x16)
     void FixTyre(int wheel);                                                                 // 0x6d12b0
@@ -116,7 +116,7 @@ public:
     void SetDoorDamage(int a0, char a1);    // 0x6dfb70
 
     float GetMovingCollisionOffset();                     // 0x6cfd20
-    void SetupModelNodes();                      // 0x6ce140 clears the 25 component dwords at +0x648, then fills them from the clump (src/Entity/Vehicle/unit_6ce0a7.cpp)
+    void SetupModelNodes();                      // 0x6ce140 clears the 25 component dwords at +0x648, then fills them from the clump (Entity/Vehicle/AutomobileHydraulics.cpp)
     void SetHeliOrientation(float a0);              // 0x6d0050
     void ClearHeliOrientation();                      // 0x6d0060
     void CustomCarPlate_BeforeRenderingStart(class CVehicleModelInfo* model); // 0x6d0b50 (name from gta-reversed by behaviour: puts the custom plate texture on the plate material (+0x24), saves the old one; SetupRender 0x710560 passes the model info)

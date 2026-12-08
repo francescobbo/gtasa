@@ -1,5 +1,5 @@
 #pragma once
-// The octree of the colour quantiser (0x5c0000 and the callers in unit_5bb5d7.cpp). RTTI: COctTree
+// The octree of the colour quantiser (0x5c0000 and the callers in Entity/Ped/Clothes.cpp). RTTI: COctTree
 // (vtable 0x8b20ac: slot 0 0x5c0350, slot 1 0x5bfe60; ctor 0x5bfb00; the 0x28-byte node in the pool at
 // 0xc4ed38) and COctTreeBase (vtable 0x8b20b8, derived: the root object at 0xc4ece4, ctor 0x5c0300).
 #include <stddef.h>

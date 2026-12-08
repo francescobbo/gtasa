@@ -32,9 +32,9 @@ void SetHelpMessage(const char*, char, bool, bool);                             
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 void* GetAnimHierarchyFromSkinClump(void*);                                                                    // 0x761890
 int PedNodeToBoneTag_4dfa10(int);                                                                              // 0x4dfa10
-FILE* FileOpenWrite(const char*);                                                                             // 0x5488b0 (unit_45f3e0.cpp / unit_4ce300.cpp declare it as int: not shared)
+FILE* FileOpenWrite(const char*);                                                                             // 0x5488b0 (Replay.cpp / Models/ModelInfoClasses.cpp declare it as int: not shared)
 unsigned Func_41cbe0();                                                                                        // 0x41cbe0
-// Auto-generated draft declarations for src/unit_516ff4.cpp
+// Auto-generated draft declarations for Camera.cpp
 
 typedef int(__cdecl* GhidraCodeFn)(...);
 inline unsigned int CONCAT13(unsigned char a, unsigned int b) { return ((unsigned int)a << 24) | (b & 0x00ffffffu); }
@@ -96,7 +96,7 @@ extern unsigned int gDraft_DAT_0093f4e0;    // 0x93f4e0
 extern unsigned int gDraft_DAT_0093f508;    // 0x93f508
 extern unsigned int gDraft_DAT_0093f528;    // 0x93f528
 extern char gDraft_DAT_0093f53c;            // 0x93f53c
-// 0x93f578 and 0x93f584: elements 5 and 8 of g_93f564 (float table in unit_516ff4.cpp), no own declaration
+// 0x93f578 and 0x93f584: elements 5 and 8 of g_93f564 (float table in Camera.cpp), no own declaration
 extern char gDraft_DAT_0093f5ac;            // 0x93f5ac
 extern int gDraft_DAT_0093f634;             // 0x93f634
 extern int gDraft_DAT_0093f638;             // 0x93f638

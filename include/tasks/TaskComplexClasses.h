@@ -514,7 +514,7 @@ public:
     int GetTaskType();
     CTaskComplexDestroyCarMelee(CVehicle* veh); // 0x641cd0
     void Func_6497b0(CEntity* e);                     // 0x6497b0
-    CTask* CreateSubTask(int type, CPed* a);         // 0x649840 the sub-task of a type (was declared on CTaskComplexDestroyCarArmed; it reads +0x14 m_VehPos, +0x30 m_PauseTimer: this class's layout, as unit_64d340.cpp already says)
+    CTask* CreateSubTask(int type, CPed* a);         // 0x649840 the sub-task of a type (was declared on CTaskComplexDestroyCarArmed; it reads +0x14 m_VehPos, +0x30 m_PauseTimer: this class's layout, as Tasks/TaskTypes/TaskComplexDestroyCarSubTasks.cpp already says)
     char m_AbortAtLeisure;                                 // +0xc (gta-reversed, by use)
     char m_HasNewTarget;                                  // +0xd (gta-reversed, by use)
     char pad_e[0x2];
@@ -874,7 +874,7 @@ public:
     int m_RequestB; // +0x18 (gta-reversed, by use)
     int m_DurationB; // +0x1c (SetRequest's 4th argument) (gta-reversed, by use)
 public:
-    void SetRequest(int a, int b, int c, int d); // 0x6bf420  (from unit_4c12b0.cpp)
+    void SetRequest(int a, int b, int c, int d); // 0x6bf420  (from Events/CEventHandler.cpp)
     void StopAll();                              // 0x6bf440  (from AEPedSpeechAudioEntity.cpp)
 };
 
@@ -1874,7 +1874,7 @@ public:
     void OpenDoorForPed(CPed* ped);            // 0x65f210 opens the door for the ped (+0x20 door flags, +0x21 counted)
     void SetDriveTarget(CPed* ped);            // 0x65f300 +0x1c: a new drive target (zero position, door +0x10)
     CTask* CreateSubTask(int type, CPed* ped); // 0x665650 a new subtask of that task type (0 for others)
-    void ComputeTargetDoor(CPed* a0);             // 0x65f2d0 makes the +0x10 object (0x675820 from +0xc) once; unit_664260.cpp calls it with a ped (gta-reversed, by behaviour)
+    void ComputeTargetDoor(CPed* a0);             // 0x65f2d0 makes the +0x10 object (0x675820 from +0xc) once; Tasks/TaskTypes/DragPedFromCarTasks.cpp calls it with a ped (gta-reversed, by behaviour)
     CVehicle* m_pTargetVehicle;                      // +0xc registered reference (gta-reversed, by use)
     int m_nTargetDoor;                          // +0x10 (gta-reversed, by use)
     int m_nDelayTime;                           // +0x14 (gta-reversed, by use)
@@ -2532,7 +2532,7 @@ public:
     int m_expirationInterval; // (gta-reversed, by use)
     unsigned short field_38; // read as a byte (cmp byte [+0x38])
     float m_fMoveRatio; // (gta-reversed, by use)
-    float field_40;   // +0x40 (Func_688140 smooths it; unit_687f22.cpp)
+    float field_40;   // +0x40 (Func_688140 smooths it; src/Tasks/TaskTypes/TaskComplexTrackEntityOffset.cpp)
     CVector entity_pos; // +0x44 a position (copied from the tracked entity's matrix, Func_687f50)
     float dist_sq;   // +0x50 squared distance to the target (Func_687f50, read by ControlSubTask); the object is 0x58 bytes (operator new(0x58))
     char pad_54[4];
@@ -2679,7 +2679,7 @@ public:
 
 class CTaskComplexUseMobilePhone : public CTaskComplex { // vtable 0x8b93f0
 public:
-    CTaskComplexUseMobilePhone(int time) : m_Duration(time), start_time(0), field_14(0), timer_running(0), timer_restart(0), m_IsAborting(0), m_IsQuitting(0) {} // inlined in Clone (out of line copy: 0x656d50, emitted in unit_656b20.cpp)
+    CTaskComplexUseMobilePhone(int time) : m_Duration(time), start_time(0), field_14(0), timer_running(0), timer_restart(0), m_IsAborting(0), m_IsQuitting(0) {} // inlined in Clone (out of line copy: 0x656d50, emitted in Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
     int GetTaskType();
     CTask* Clone();                                 // 0x6598d0
     bool MakeAbortable(CPed* ped, int b, CEvent* ev); // 0x656df0
@@ -2697,7 +2697,7 @@ public:
     char pad_1e[2];
 
 public:
-    void Func_656ee0(CPed* ped); // 0x656ee0  (from unit_4724f0.cpp)
+    void Func_656ee0(CPed* ped); // 0x656ee0  (from Scripts/Brains.cpp)
 };
 typedef char CTaskComplexUseMobilePhone_size_check[sizeof(CTaskComplexUseMobilePhone) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -3248,7 +3248,7 @@ public:
         field_10 = a1;
         field_14 = a2;
         m_DoInstantly = a3;
-    } // inline: rebuilt from the copy in Vfunc1; the out-of-line copy is 0x6a0e00 (emitted in unit_6a0300.cpp)
+    } // inline: rebuilt from the copy in Vfunc1; the out-of-line copy is 0x6a0e00 (emitted in Tasks/TaskTypes/TaskInterior.cpp)
     ~CTaskInteriorUseInfo() { // inlined in the deleting destructor 0x6a1d10
         if (field_c)
             field_c->inUse = false;
@@ -3265,4 +3265,4 @@ public:
     char m_DoInstantly;                         // +0x18 (gta-reversed, by use)
 public:
 };
-extern CTaskComplexSequence gSequences[0x40]; // 0xca5108 (defined in Tasks/TaskTypes/unit_656b20.cpp)
+extern CTaskComplexSequence gSequences[0x40]; // 0xca5108 (defined in Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)

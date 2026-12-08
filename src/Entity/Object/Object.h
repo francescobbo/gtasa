@@ -70,9 +70,9 @@ public:
     virtual bool SetupLighting();                                                                                                                                             // 0x56b180 (name from behaviour)
     virtual void RemoveLighting(int a0);                                                                                                                                      // 0x569f00 (name from behaviour)
     float GetRopeHeight();                                                                                                                                                      // 0x5b6260 the chain record's +0x31c (SetChainLength's value) (gta-reversed, by behaviour)
-    void SetChainLength(float f);                                                                                                                                             // 0x5b6280  (from unit_46f3a0.cpp) (name from behaviour)
-    CEntity* GetChainHeldEntity();                                                                                                                                               // 0x5b62a0 an entity of the object  (from unit_46f3a0.cpp) (name from behaviour)
-    void ReleaseChainHeldEntity();                                                                                                                                            // 0x5b62c0  (from unit_46f3a0.cpp) (name from behaviour)
+    void SetChainLength(float f);                                                                                                                                             // 0x5b6280  (from Scripts/ScriptBrainsAndTaskHelpers.cpp) (name from behaviour)
+    CEntity* GetChainHeldEntity();                                                                                                                                               // 0x5b62a0 an entity of the object  (from Scripts/ScriptBrainsAndTaskHelpers.cpp) (name from behaviour)
+    void ReleaseChainHeldEntity();                                                                                                                                            // 0x5b62c0  (from Scripts/ScriptBrainsAndTaskHelpers.cpp) (name from behaviour)
     void* m_listNode;                                                                                                                                                         // +0x138 node {object, next, prev} in the list at 0xc2e000 (some models)
     unsigned char m_objectType;                                                                                                                                               // +0x13c 1 after init (3: counted in 0xc41b10)
     unsigned char m_pickupAmmo;                                                                                                                                               // +0x13d (name from behaviour)
@@ -108,7 +108,7 @@ void Func_5b8a70();                                        // 0x5b8a70
 void Func_5b8ae0(CVector centre, float radius); // 0x5b8ae0
 bool Func_5b9d80(CObject* o);                              // 0x5b9d80 o is a used slot of the object pool
 typedef char CObject_size_check[sizeof(CObject) == 0x17c || sizeof(void*) != 4 ? 1 : -1];
-// fields from the ctor (0x5cca20) and 0x5ccbf0 / 0x5cce80 (src/CutsceneObject.cpp); 0x19c, CObject pool slot
+// fields from the ctor (0x5cca20) and 0x5ccbf0 / 0x5cce80 (src/Entity/Object/CutsceneObject.cpp); 0x19c, CObject pool slot
 class CCutsceneObject : public CObject { // vtable 0x8b3924
 public:
     CCutsceneObject();                   // 0x5cca20

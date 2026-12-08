@@ -23,7 +23,7 @@
 #include "GrowableIntArray.h"
 #include "rw_api.h"
 
-// Unit 0x763c20-0x7650c0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): pipeline ids, camera
+// Unit 0x763c20-0x7650c0 (split from Entity/Vehicle/VehicleRender.cpp; start: high objmap boundary): pipeline ids, camera
 // size, texture pool.
 void* Func_763c20(void* obj, RwInt32, RwInt32);                                     // 0x763c20
 void* Func_763c40(void* dst, const void* src, RwInt32, RwInt32);                    // 0x763c40

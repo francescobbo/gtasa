@@ -3,6 +3,10 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 
+extern char gCheatActive[0x5c]; // 0x9e0c58
+void Func_4680f0(CPointRoute*);                     // 0x4680f0
+
+
 // 0x664170
 CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* veh, int a1, bool a2)
     : CTaskComplexEnterCar(veh, false, false, false, a2) {
@@ -12,6 +16,6 @@ CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* veh, 
 // 0x6641a0
 int CTaskComplexEnterCarAsPassenger::GetTaskType() { return 700; }
 
-// 0x6685c0 target: ??_GCTaskComplexEnterCarAsPassenger@@UAEPAXI@Z
-
 // 0x6641b0 target: ??1CTaskComplexEnterCarAsPassenger@@UAE@XZ
+
+// 0x6685c0 target: ??_GCTaskComplexEnterCarAsPassenger@@UAEPAXI@Z

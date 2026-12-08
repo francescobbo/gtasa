@@ -17,7 +17,8 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "RpLight.h"
-#include "unit_5483f0.h"
+#include "FileIO.h"
+#include "GameFlags.h"
 #include "app_light.h"
 float gDirCol_d13c0c[3]; // 0xd13c0c
 RpLight* gAmbientLight; // 0xd13c40
@@ -114,7 +115,7 @@ void SetAmbientColour(const float* rgba) { RpLightSetColor(gAmbientLight, (const
 // 0x762c20
 void SetDirectionalColour(const float* rgba) { RpLightSetColor(gDirLight, (const RwRGBAReal *)rgba); }
 
-// Unit 0x762390-0x763a90 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
+// Unit 0x762390-0x763a90 (split from Entity/Vehicle/VehicleRender.cpp; start: medium objmap boundary).
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
 // sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)
 // 0x763960

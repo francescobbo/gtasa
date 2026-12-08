@@ -1,8 +1,8 @@
 #pragma once
 // CAnimBlendClumpData (the anim plugin's per-clump data, plugin id at 0xbd6f4c, 0x14 bytes) and its frame
 // records CAnimBlendFrameData (0x18 bytes, one per clump frame). Names and layout as in gta-reversed
-// (AnimBlendClumpData.h / AnimBlendFrameData.h), checked against unit_4d9422.cpp's matched code.
-// Replaces the copies CClumpAnimData_4e0 and CAnimFrame_4e0 of unit_4d9422.cpp.
+// (AnimBlendClumpData.h / AnimBlendFrameData.h), checked against Animation/AnimBlendAggregate.cpp's matched code.
+// Replaces the copies CClumpAnimData_4e0 and CAnimFrame_4e0 of Animation/AnimBlendAggregate.cpp.
 struct RtQuat; // RenderWare (rtquat.h)
 class CAnimBlendFrameData {
 public:

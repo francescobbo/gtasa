@@ -13,7 +13,7 @@ public:
     CBike(int model, unsigned char createdBy); // 0x6ee0a0
     void Func_6e6780(CPed* ped);                                                                               // 0x6e6780 the rider's hands moved to the handlebar grips
     void ApplyBuoyancy();                                                                                     // 0x6e4740 (name from behaviour)
-    void DoSoftGroundResistance(int* flags);                                                                  // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp); name: gta-reversed
+    void DoSoftGroundResistance(int* flags);                                                                  // 0x6e5500 drag on loose surfaces (Entity/Vehicle/BikeControl.cpp); name: gta-reversed
     virtual void SetModelIndex(int id);                                                                        // 0x6e71a0
     virtual void ProcessControl();                                                                             // 0x6e7b10 (name from behaviour)
     virtual void Teleport(CVector pos, char a3);                                                 // 0x6ebac0 (name from behaviour)
@@ -53,9 +53,9 @@ public:
     void PlayHornIfNecessary();                                                                                // 0x6e5900 PlayCarHorn (slot 54) when +0x3db & 3 (carCtrlFlags bHonkAtCar|bHonkAtPed); name: gta-reversed CBike::PlayHornIfNecessary (same body)
     void CalculateLeanMatrix();                                                                                // 0x6e5920  (from unit_6eb39e.cpp); name: gta-reversed
     void RenderLights(int mode, CMatrix* matrix, char mask);                                                   // 0x71b1b0  (from unit_6eb39e.cpp)
-    void PlaceOnRoadProperly();                                                                                // 0x6edb00  (from unit_427520.cpp); name: gta-reversed (behaviour: ground-test both ends, pitch onto them; sits between BurstTyre and GetCorrectedWorldDoorPosition there as here)
+    void PlaceOnRoadProperly();                                                                                // 0x6edb00  (from Entity/Vehicle/CarRoadLinks.cpp); name: gta-reversed (behaviour: ground-test both ends, pitch onto them; sits between BurstTyre and GetCorrectedWorldDoorPosition there as here)
     CVector GetCorrectedWorldDoorPosition(CVector offset, CVector seat);                                       // 0x6ede90  (from unit_6749a5.cpp); name: gta-reversed
-    void ReduceHornCounter();                                                                                  // 0x6e4720  (from unit_6ee540.cpp); name: gta-reversed (same body: +0x514 horn counter, -1 if non-zero)
+    void ReduceHornCounter();                                                                                  // 0x6e4720  (from Entity/Vehicle/Bmx.cpp); name: gta-reversed (same body: +0x514 horn counter, -1 if non-zero)
     struct RwFrame* m_aBikeNodes[10];                                                                          // +0x5a0 gta-reversed (eBikeNodes: 1 chassis, 2 front forks, 3 rear forks, 4 front wheel,
                                                                                                                // 5 rear wheel, 6 mudguard, 7 handlebars, 8 / 9 misc)
     unsigned char m_bLeanMatrixCalculated;                                                                     // +0x5c8 gta-reversed

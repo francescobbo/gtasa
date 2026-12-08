@@ -1,9 +1,9 @@
 #pragma once
 #include "Vector.h"
 // C2dEffect: a model 2d effect (0x40 bytes). The name is from gta-reversed (2dEffect.h, C2dEffect); the
-// layout matches Shutdown_4cf830 in src/unit_4ce300.cpp (+0xc type, the pointers +0x28..+0x34 by type).
+// layout matches Shutdown_4cf830 in Models/ModelInfoClasses.cpp (+0xc type, the pointers +0x28..+0x34 by type).
 // The effects live in one store at 0xbc3a20 (count, then the effects) and in each geometry's plugin (0x4cea00).
-// Merged from the geometry plugin's copy (src/unit_7296c0.cpp) and the corona code's light view: one layout, the union is
+// Merged from the geometry plugin's copy (ScriptEffects.cpp) and the corona code's light view: one layout, the union is
 // selected by `type` (the light names (type 0) are from gta-reversed's C2dEffect::light, checked by the corona code's use).
 struct C2dEffectLight { // the type-0 part, +0x10..+0x37 of the effect
     unsigned char r, g, b, a; // +0x10 colour

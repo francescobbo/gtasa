@@ -1,6 +1,6 @@
 #pragma once
 #include "RwGlobals.h" // RwBool
-// The data blocks the visibility plugins (src/VisibilityPlugins.cpp) register in RenderWare objects. The plugin
+// The data blocks the visibility plugins (src/render/VisibilityPlugins.cpp) register in RenderWare objects. The plugin
 // offsets (gPlugin_94d87c / 94d880 / 94d884) say where the plugin registry put each block in the object.
 struct AtomicVisibilityData { // plugin 0x253f200 in an RpAtomic (4 bytes)
     short modelId;            // +0x0 (-1: none)

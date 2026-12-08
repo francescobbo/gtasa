@@ -1,7 +1,7 @@
 #pragma once
 // CAnimBlendNode: one bone's playback state inside a CAnimBlendAssociation (0x18 bytes; the association's
 // nodes array is allocated 0x40-aligned, one node per clump frame). Name from gta-reversed (CAnimBlendNode),
-// layout from the matched code in unit_4d9422.cpp. Replaces the copies CAnimBlendNode_4d8, CAnimBlendNode_4da
+// layout from the matched code in Animation/AnimBlendAggregate.cpp. Replaces the copies CAnimBlendNode_4d8, CAnimBlendNode_4da
 // and CAnimBlendNode_4da040.
 #include "AnimBlendSequence.h"
 class CAnimBlendAssociation;

@@ -59,7 +59,7 @@ public:
     void Func_540990();
     void Func_540360(int key, unsigned int slot); // 0x540360
     void Func_540520(int key, unsigned int slot); // 0x540520
-    void Func_53d7b0(int); // 0x53d7b0 (called from unit_777f30.cpp)
+    void Func_53d7b0(int); // 0x53d7b0 (called from InputHandlers.cpp)
     // the per-group checks of RemoveBindingConflicts (0x541180): each compares key against the bindings of the actions of one group in the slot and calls Func_53e3c0 on a hit
     void Func_540b70(int action, int key, int slot); // 0x540b70
     void Func_540c30(int action, int key, int slot); // 0x540c30
@@ -74,7 +74,7 @@ public:
     char GetIsKeyboardKeyJustDown(int key);       // 0x53c6a0 (name ours: behaviour)
     char m_bJoyJustInitialised;                                 // +0x0 (gta-reversed, by use)
     char pad_1[3];
-    unsigned char m_OldJoyState[0x110];   // +0x4 the previous joystick state (a DIJOYSTATE2: unit_77c230.cpp reads it there) (gta-reversed, by use)
+    unsigned char m_OldJoyState[0x110];   // +0x4 the previous joystick state (a DIJOYSTATE2: WinMain.cpp reads it there) (gta-reversed, by use)
     unsigned char m_NewJoyState[0x110]; // +0x114 the current joystick state (rgbButtons from +0x30: 0x53d7b0) (gta-reversed, by use)
     unsigned field_224;             // +0x224 button bits, the earlier state (0x53b320 tests `field_228 & m && !(field_224 & m)`)
     unsigned field_228;             // +0x228 button bits, the later state

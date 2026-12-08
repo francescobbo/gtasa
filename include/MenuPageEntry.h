@@ -1,6 +1,6 @@
 #pragma once
 // One row of a front-end menu page (gMenuPages 0x940a28: pages of 0xe2 bytes = 10 bytes of header, then 12 rows
-// of 0x12). Offsets from the matched code of unit_586ad0.cpp.
+// of 0x12). Offsets from the matched code of menu/MenuMgr.cpp.
 struct MenuPageEntry {
     unsigned char action;   // +0x0 switch key of the row (case labels in the menu code)
     char key[8];            // +0x1 GXT key or text, read as a C string (GXT keys are 7 chars + nul)

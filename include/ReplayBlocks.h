@@ -23,7 +23,7 @@ struct tReplayVehicleBlock {
     CCompressedMatrix matrix;                   // +0x4 compressed matrix
     unsigned char angleDoorLF;                  // +0x18
     unsigned char angleDoorRF;                  // +0x19
-    short modelId;                              // +0x1a (read and written as a signed short: StoreVehicle, unit_45f3e0.cpp)
+    short modelId;                              // +0x1a (read and written as a signed short: StoreVehicle, Replay.cpp)
     unsigned panels;                            // +0x1c
     signed char vecMoveSpeed[3];                // +0x20
     signed char steerAngle;                     // +0x23

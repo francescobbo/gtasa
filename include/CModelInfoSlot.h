@@ -1,6 +1,6 @@
 #pragma once
 // name inferred: NOT a CBaseModelInfo: +0 is an int (stored, deleted, incremented; a model info has its vtable there),
-// +4 a clump; used only by the model-info functions of src/unit_4ce300.cpp
+// +4 a clump; used only by the model-info functions of Models/ModelInfoClasses.cpp
 class CModelInfoSlot {
 public:
     void Func_4cfe20(int a0);

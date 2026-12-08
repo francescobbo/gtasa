@@ -8,7 +8,7 @@ struct D3DVERTEXELEMENT9 {
     unsigned char Usage;
     unsigned char UsageIndex;
 };
-// The two COM interfaces the vertex callbacks call (unit_5f1820.cpp). Slots and signatures as in the SDK's
+// The two COM interfaces the vertex callbacks call (CustomPipelines.cpp). Slots and signatures as in the SDK's
 // d3d9.h (msvc/winsdk/Include/d3d9.h): IUnknown 0-2, then the interface's own methods. Only Lock, Unlock and
 // GetDeclaration are called; the rest keep the slots in place. HRESULT is written as int (no windows.h here).
 struct IDirect3DVertexDeclaration9 {

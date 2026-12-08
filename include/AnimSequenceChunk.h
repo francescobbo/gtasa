@@ -1,6 +1,6 @@
 #pragma once
 // AnimSequenceChunk: the ANIM chunk of one sequence in an ANP3 / anim-file block (0x2c bytes; LoadAnimFile reads
-// it with size 0x2c). Layout from the matched reads in unit_4d9422.cpp: the name is a C string at +0, the frame
+// it with size 0x2c). Layout from the matched reads in Animation/AnimBlendAggregate.cpp: the name is a C string at +0, the frame
 // count at +0x1c, the bone tag at +0x28. The bytes in between are not used by any matched code yet.
 struct AnimSequenceChunk {
     char field_0[0x1c];  // +0x0 bone name (C string, passed to CAnimBlendSequence::SetName)

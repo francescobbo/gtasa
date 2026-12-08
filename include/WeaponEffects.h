@@ -2,7 +2,7 @@
 #include "Vector.h"
 #include "RGBA.h"
 // CWeaponEffects: one crosshair / lock-on marker (two of them, gCrossHair at 0xd16278). Names from gta-reversed's
-// CWeaponEffects, correlated by behaviour (src/unit_775da0.cpp).
+// CWeaponEffects, correlated by behaviour (WeaponEffects.cpp).
 class CWeaponEffects {
 public:
     CWeaponEffects();  // 0x775d80 empty

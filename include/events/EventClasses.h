@@ -19,7 +19,7 @@ class CEventAcquaintancePed : public CEventEditableResponse { // vtable 0x8a4d34
 public:
     CEventAcquaintancePed(CPed* ped); // 0x4b7090
     ~CEventAcquaintancePed();
-    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_61bb76.cpp)
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (Entity/Ped/PedIntelligenceCore.cpp)
     void* Func_4b7090(CPed* ped);
     void Func_4b7100();
     bool AffectsPed(void* ped);            // 0x4b72b0
@@ -83,7 +83,7 @@ public:
 class CEventAreaCodes : public CEvent { // vtable 0x8a52e4
 public:
     CEventAreaCodes(CPed* ped); // 0x4b9b80
-    // declared before the dtor: the Itanium key function (unit_4b3370 redefines the dtor inline)
+    // declared before the dtor: the Itanium key function (Events/CEvent.cpp redefines the dtor inline)
     CEvent* Clone();            // 0x4c0a90
     ~CEventAreaCodes();         // 0x4b9c00
     int GetEventType();
@@ -112,7 +112,7 @@ class CEventBuildingCollision : public CEvent { // vtable 0x8a4754
 public:
     CEventBuildingCollision(short piece, float impulse, CEntity* building, float* a, float* b, short mode); // 0x4b4700
     ~CEventBuildingCollision();
-    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_61bb76.cpp)
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (Entity/Ped/PedIntelligenceCore.cpp)
     void* Func_4b4700(short piece, float imp, CEntity* e, CVector* n, CVector* p, short mode);
     void Func_4b47e0();
     int GetEventType();
@@ -135,7 +135,7 @@ class CEventCarUpsideDown : public CEvent { // vtable 0x8a517c
 public:
     CEventCarUpsideDown(CVehicle* veh); // 0x4b9600
     ~CEventCarUpsideDown();
-    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_667c00.cpp)
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp)
     void Func_4b9600(CVehicle* veh);
     void Func_4b9690();
     int GetEventType();
@@ -198,7 +198,7 @@ public:
     CEntity* GetSourceEntity();                // 0x4b52a0
     bool TakesPriorityOver(CEvent* other);  // 0x4b5330
     float Func_4b3420();                    // 0x4b3420 health lost + armour lost (response +0x38, +0x3c)
-    __declspec(noinline) int Func_4b33e0(); // 0x4b33e0 the response's field_8 and the editable response's flag (see unit_4b3370.cpp)
+    __declspec(noinline) int Func_4b33e0(); // 0x4b33e0 the response's field_8 and the editable response's flag (see Events/CEvent.cpp)
     void Func_4c1060(int group, int id, float a, float b); // 0x4c1060 stores +0x28, +0x2c, +0x30, +0x34 (no caller)
     bool DoInformVehicleOccupants(CPed* p); // 0x4b5310
     CEvent* CloneEditable();                // 0x4bde10
@@ -224,7 +224,7 @@ typedef char CEventDamage_size_check[sizeof(CEventDamage) == 0x44 || sizeof(void
 class CEventDanger : public CEventEditableResponse { // vtable 0x8a5374
 public:
     CEventDanger(CEntity* entity, float f); // 0x4ba010
-    // declared before the dtor: the Itanium key function (unit_4b3370 redefines the dtor inline)
+    // declared before the dtor: the Itanium key function (Events/CEvent.cpp redefines the dtor inline)
     CEvent* CloneEditable();                    // 0x4c0b10
     ~CEventDanger();                        // 0x4ba0b0
     int GetEventType();
@@ -301,7 +301,7 @@ public:
 
 class CEventEscalator : public CEvent { // vtable 0x8b7a0c
 public:
-#ifdef CEVENTESCALATOR_CTOR_INLINE // units whose original inlines the ctor (Clone 0x61efb0, 0x623985); the out-of-line copy is in unit_61b1d0.cpp
+#ifdef CEVENTESCALATOR_CTOR_INLINE // units whose original inlines the ctor (Clone 0x61efb0, 0x623985); the out-of-line copy is in src/Events/EventPedReactionOverrides.cpp
     CEventEscalator() {} // out-of-line CEvent ctor, then the vtable store
 #else
     CEventEscalator();   // 0x61ba80
@@ -399,7 +399,7 @@ public:
 class CEventGunShotWhizzedBy : public CEventGunShot { // vtable 0x8a5254
 public:
     CEventGunShotWhizzedBy(CEntity* e, const CVector& a, const CVector& b, bool c); // 0x4b9910
-    // declared before the dtor: the Itanium key function (unit_4b3370 redefines the dtor inline)
+    // declared before the dtor: the Itanium key function (Events/CEvent.cpp redefines the dtor inline)
     CEvent* CloneEditable();                                                            // 0x4c0920
     ~CEventGunShotWhizzedBy();                                                          // 0x4b9a10
     bool AffectsPed(void* ped);                                                         // 0x4bce00
@@ -779,7 +779,7 @@ public:
 
 class CEventPlayerCommandToGroupGather : public CEventPlayerCommandToGroup { // vtable 0x8b7e6c
 public:
-#ifdef CEVENT_GATHER_OUT_OF_LINE // unit_625a00.cpp: the original has the ctor and the dtor out of line
+#ifdef CEVENT_GATHER_OUT_OF_LINE // Events/EventNewGangMember.cpp: the original has the ctor and the dtor out of line
     CEventPlayerCommandToGroupGather(CPed* target); // 0x625dc0
     ~CEventPlayerCommandToGroupGather();           // 0x625de0
 #else
@@ -918,7 +918,7 @@ public:
 class CEventSeenPanickedPed : public CEventEditableResponse { // vtable 0x8a529c
 public:
     CEventSeenPanickedPed(CEntity* ped); // 0x4b9a70
-    // declared before the dtor: the Itanium key function (unit_4b3370 redefines the dtor inline)
+    // declared before the dtor: the Itanium key function (Events/CEvent.cpp redefines the dtor inline)
     CEvent* CloneEditable();                 // 0x4c0a00
     ~CEventSeenPanickedPed();                // 0x4b9b20
     bool AffectsPed(void* ped);              // 0x4bd100
@@ -981,7 +981,7 @@ class CEventVehicleCollision : public CEvent { // vtable 0x8a4674
 public:
     CEventVehicleCollision(short piece, float impulse, CEntity* e, const CVector& normal, const CVector& point, char a, short b); // 0x4b4070
     ~CEventVehicleCollision();
-    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_61bb76.cpp)
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (Entity/Ped/PedIntelligenceCore.cpp)
     void* Func_4b4070(short piece, float imp, CEntity* e, CVector* n, CVector* p, int a, short b);
     void Func_4b4150();
     int GetEventType();
@@ -1032,7 +1032,7 @@ public:
 class CEventVehicleDamageWeapon : public CEventVehicleDamage { // vtable 0x8b8444
 public:
     ~CEventVehicleDamageWeapon();           // 0x63bb50 vtable store, then a jump to ~CEventVehicleDamage (0x4b92b0)
-#ifdef CEVENT_VEHDMGWEAPON_INLINE // units whose original inlines the ctor (0x4b91f0 call, then the derived vtable store); the out-of-line copy is in unit_63bb20.cpp
+#ifdef CEVENT_VEHDMGWEAPON_INLINE // units whose original inlines the ctor (0x4b91f0 call, then the derived vtable store); the out-of-line copy is in Tasks/TaskTypes/TaskSimpleFightCombo.cpp
     CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon) : CEventVehicleDamage(veh, by, weapon) {}
 #else
     CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon); // 0x63bb20
@@ -1127,7 +1127,7 @@ class CEventSoundQuiet : public CEventEditableResponse { // vtable 0x8b6ea4
 public:
     CEventSoundQuiet(CEntity* entity, float level, int time, CVector* pos); // 0x5fc2f0
     ~CEventSoundQuiet();                                                 // 0x5faa00
-    // the original builds it in a stack buffer and calls ctor and dtor out of line (unit_61bb76.cpp)
+    // the original builds it in a stack buffer and calls ctor and dtor out of line (Entity/Ped/PedIntelligenceCore.cpp)
     void* Func_5fc2f0(CEntity* e, float level, int time, CVector* pos);
     void Func_5faa00();
     CEvent* CloneEditable();                                             // 0x5fc3a0

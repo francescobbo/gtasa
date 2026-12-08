@@ -6,6 +6,17 @@
 #include "Vehicle.h"
 #include "events/EventClasses.h"
 
+extern char gCheatActive[0x5c]; // 0x9e0c58
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+int Func_675900(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int Func_675820(CVehicle* v, CPed* p);          // 0x675820
+void Func_675e30(CPed* p);                      // 0x675e30
+bool Func_624a40(CVector* pos);                 // 0x624a40
+void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+
+
 // 0x66ba60
 int CTaskSimpleCarWaitToSlowDown::GetTaskType() { return 809; }
 
@@ -18,6 +29,7 @@ CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {
 }
 
 // priority 2 (and 1 for an event of type 9 with +0x40 and +0xc set) aborts; else stops (+0x10 = 2)
+
 // 0x66bad0
 bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
     if (prio == 2)

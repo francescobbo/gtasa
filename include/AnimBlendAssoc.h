@@ -2,8 +2,8 @@
 // CAnimBlendAssociation (RTTI, vtable 0x8a6280, one slot: the deleting destructor 0x4d92c0): one playing
 // animation of a clump, 0x3c bytes. Field names are the ones the matched code uses, paired by offset with
 // gta-reversed AnimBlendAssociation.h; method names from gta-reversed where the behaviour agrees.
-// Replaces the copies CAnimBlendAssoc_4da (unit_4d9422.cpp), CAnimBlendAssoc_4d8 (unit_4d8050.cpp), the
-// per-unit copy that unit_768cb0.cpp used to hold, CAnimAssoc, CAnimAssoc_4db, CVirtDel_4db, CAnimAssocDel_4e0
+// Replaces the copies CAnimBlendAssoc_4da (Animation/AnimBlendAggregate.cpp), CAnimBlendAssoc_4d8 (Animation/AnimBlendAssociation.cpp), the
+// per-unit copy that WeaponProjectiles.cpp used to hold, CAnimAssoc, CAnimAssoc_4db, CVirtDel_4db, CAnimAssocDel_4e0
 // and CWalkAssoc_687670 (the views that only existed to call the virtual destructor).
 #include "AnimBlendNode.h"
 #include "AnimBlendHierarchy.h"

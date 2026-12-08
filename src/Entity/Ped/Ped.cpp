@@ -16,8 +16,8 @@
 #include "Pool.h"
 #include "LinkList.h"
 #include "AnimManager.h"
-#include "unit_4d9422.h"
-#include "unit_4ce300.h"
+#include "AnimBlendAggregate.h"
+#include "ModelInfoClasses.h"
 #include "ControllerCameraDrafts.h"
 #include <stdlib.h>
 #include "FxQuality.h"
@@ -61,7 +61,7 @@
 #include "AEAudioGameState.h"
 #include "Pools.h"
 #include "RpAtomic.h"
-#include "unit_40ff50.h"
+#include "CollisionTests.h"
 #include "Shadows.h"
 #include "events/EventGlobalGroup.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
@@ -1785,7 +1785,7 @@ static void RotateBone_6029(void* hier, int bone, CVector* axis, float a, int co
 // player's collision spheres when standing in shallow water, a fire's smoke and the car's lighting
 // 0x602990
 void CPed::DoPreRender() {
-    CPed* p = this; // only for DoShadowThisFrame(char*) (0x7462e0, unit_73eab0.cpp)
+    CPed* p = this; // only for DoShadowThisFrame(char*) (0x7462e0, RealTimeShadow.cpp)
     CPedIntelligence* intel = m_intelligence;
     if (intel->GetTaskSwim()) {
         ((CTaskSimpleSwim*)(m_intelligence)->GetTaskSwim())->Func_6b7940(this);
@@ -2132,6 +2132,35 @@ void PedStatsInit(CPed* ped, char remove);            // 0x62ef40
 int g_c9d010_604; // 0xc9d010 (peds with flag 0x470 bit 16)
 void PedIntelligenceDelete(CPedIntelligence* p);                  // 0x623b00
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
+// 0x603eb0
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CPed::Func_603eb0(CEntity* param_2) {
+    CPed* param_1 = this;
+    CEntity** puVar1;
+    int iVar2;
+
+    if (((((this->m_nPedFlags & 0x600) == 0) &&
+          (iVar2 = this->m_pedState, iVar2 != 0x36)) &&
+         (iVar2 != 0x37)) &&
+        ((iVar2 != 0x3f &&
+          ((this->m_pedState = 2), this->field_748 < gTimeMs)))) {
+        this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
+        puVar1 = &this->field_738;
+        if (this->field_738 != 0) {
+            this->field_738->CleanUpOldReference(&this->field_738);
+        }
+        *puVar1 = (CEntity*)(uintptr_t)(intptr_t)param_2;
+        ((CEntity*)(uintptr_t)(intptr_t)param_2)->RegisterReference(puVar1);
+        this->field_73c = 999999.0f;
+        this->field_748 = 0;
+        if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
+            ((this->m_nPedFlags & 0x4000000) == 0)) {
+            this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffd;
+        }
+    }
+    return;
+}
+
 // 0x603f80
 bool IsPedPoolPointerValid_603f80(CPed* ped) {
     return (gPedPool)->IsValidPointer(ped);
@@ -2241,6 +2270,50 @@ CEntity* CPed::Func_6042b0(CEntity* entity, CVector offset, int heading, float a
         return 0;
     this->field_780 = extra;
     return entity;
+}
+
+// 0x604310
+// Partial reconstruction. Unwritten call paths stop at their original addresses.
+void CPed::DetachFromEntity() {
+    CPed* param_1 = (CPed*)(intptr_t)((intptr_t)this);
+    CMatrixLink* iVar1;
+    float fVar2;
+    float fVar3;
+    CEntity* pvVar4;
+
+    pvVar4 = this->m_attachedTo;
+    this->m_attachedTo = 0;
+    if (this->m_pedState == 0x36) {
+        this->m_ignoredCollisionEntity = pvVar4;
+        fVar2 = (float)4.0;
+        if (pvVar4->m_matrix == 0) {
+            pvVar4->AllocateMatrix();
+            pvVar4->m_placement.UpdateMatrix((CMatrix*)pvVar4->m_matrix);
+        }
+        iVar1 = pvVar4->m_matrix;
+        // 0x6043c3: a move impulse from the attached entity's up vector, scaled by -4 and lifted by 4 in z
+        CVector shove = {iVar1->up.x * -4.0f + 0.0f, iVar1->up.y * -4.0f + 0.0f, iVar1->up.z * -4.0f + 4.0f};
+        this->ApplyMoveForce(shove);
+        this->m_nPedFlags = this->m_nPedFlags & 0xfffffffe;
+        return;
+    }
+    if (this->m_pedState != 0x37) {
+        CAnimManager::BlendAnimation((void*)(this->m_rwObject),(int)(this->m_animGroup), (int)(3), (float)(1000.0f));
+        this->m_flags = this->m_flags | 1;
+        if (this->m_nSavedWeapon != 0x37) {
+            this->m_weapons[this->m_currentWeaponSlot].inClip = 0;
+            this->m_weapons[this->m_currentWeaponSlot].total = 0;
+            CWeaponInfo* pWeaponInfo = GetWeaponInfo_7771e0((int)(this->m_nSavedWeapon), (char)('\x01'));
+            this->SetCurrentWeaponSlot(pWeaponInfo->slot);
+            this->m_weapons[this->m_currentWeaponSlot].total =
+                this->field_784;
+            this->m_nSavedWeapon = 0x37;
+        }
+        if ((this->m_pedType == 0) || (this->m_pedType == 1)) {
+            this->ClearWeaponTarget();
+        }
+    }
+    return;
 }
 
 // 0x6044a0
@@ -2595,6 +2668,33 @@ said:
     m_weaponAudio.Service();
 }
 
+// 0x604ce0
+void CPed::Func_604ce0(float param_2) {
+    CPed* param_1 = this;
+    unsigned char bVar1;
+    CWeaponInfo* pvVar2;
+
+    this->field_73c = param_2;
+    this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
+    this->field_748 = 0;
+    if (this->field_738 != 0) {
+        this->field_738->CleanUpOldReference(&this->field_738);
+    }
+    this->field_738 = 0;
+    if ((this->m_nPedFlags & 0x4000000) != 0) {
+        this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffb;
+    }
+    bVar1 = this->GetWeaponSkill((int)(param_1->m_weapons[this->m_currentWeaponSlot].type));
+    pvVar2 = GetWeaponInfo_7771e0((int)(param_1->m_weapons[this->m_currentWeaponSlot].type), (char)(bVar1));
+    bool bFlag = (bool)((pvVar2->flags >> 1) & 1);
+    if (bFlag) {
+        this->m_member50c.m_flags = this->m_member50c.m_flags | 4;
+        return;
+    }
+    this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffb;
+    return;
+}
+
 // 0x604db0
 bool CPed::CanWeRunAndFireWithWeapon() {
     int type = m_weapons[(int)m_currentWeaponSlot].type;
@@ -2659,6 +2759,50 @@ bool IsPedPointerValid(CPed* ped) {
             return false;
     }
     return true;
+}
+
+// 0x604fc0
+void CPed::Func_604fc0() {
+    CPed* param_1 = this;
+    CWeaponInfo* pvVar1;
+
+    if ((this->m_createdBy != '\x02') &&
+        (param_1->m_weapons[this->m_currentWeaponSlot].type == 0)) {
+        switch (this->m_pedType) {
+            case 0x11:
+            case 0x14:
+            case 0x16:
+                if (((this->m_randomSeed & 0x3ff) < 200) && (this->m_nDelayedWeapon == 0x37)) {
+                    this->SetPendingWeapon(4, 0x32);
+                    pvVar1 = GetWeaponInfo_7771e0((int)(4), (char)('\x01'));
+                    this->SetCurrentWeaponSlot(pvVar1->slot);
+                }
+                if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
+                    this->SetPendingWeapon(0x16, 0x32);
+                    pvVar1 = GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
+                    this->SetCurrentWeaponSlot(pvVar1->slot);
+                    return;
+                }
+                break;
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 0xb:
+            case 0xc:
+            case 0xd:
+            case 0xe:
+            case 0xf:
+            case 0x10:
+                if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
+                    this->SetPendingWeapon(0x16, 0x32);
+                    pvVar1 = GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
+                    this->SetCurrentWeaponSlot(pvVar1->slot);
+                }
+                break;
+        }
+    }
+    return;
 }
 
 // 0x6016a0

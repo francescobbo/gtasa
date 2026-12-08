@@ -17,7 +17,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Matrix.h"
 #include "ColPoint.h"
-#include "unit_40ff50.h"
+#include "CollisionTests.h"
 #include "World.h"
 #include <math.h>
 
@@ -114,7 +114,7 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
     return CreateNextSubTask(ped);
 }
 
-// (in unit_688710's range; emitted here with the vtable)
+// (in Tasks/TaskTypes/TaskSocialInteractions.cpp's range; emitted here with the vtable)
 // 0x68c340 target: ??_GCTaskGangHassleVehicle@@UAEPAXI@Z
 
 // callees of ControlSubTask (0x68c370)
@@ -122,9 +122,9 @@ bool Func_686ed0();                                  // 0x686ed0 the gangs anim 
 void RequestModel_408b00(int id, int flags);         // 0x408b00
 int ChooseStareGesture(CPed* ped, CEntity* held);    // 0x686dd0
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-extern CColModel gColModel_ca505c; // 0xca505c the fight's col model (unit_6452b8.cpp)
+extern CColModel gColModel_ca505c; // 0xca505c the fight's col model (Tasks/TaskTypes/TaskComplexKillPedSubTasks.cpp)
 
-// (in unit_688710's range, after the deleting dtor; slot 10 of the vtable emitted here)
+// (in Tasks/TaskTypes/TaskSocialInteractions.cpp's range, after the deleting dtor; slot 10 of the vtable emitted here)
 // 0x68c370
 // keeps the gangs anim block referenced; after the timer, a kill-on-foot of the driver (when field_18); a driver
 // who left the vehicle is hassled on foot; near the vehicle a look at the driver; then a small state machine:

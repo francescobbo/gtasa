@@ -1,6 +1,6 @@
 #pragma once
 // Melee combos: 13 records of 0x88 at 0xca4908 (indexed by CTaskSimpleFight +0x24 minus 4). Layout from
-// unit_5d7270.cpp (CMeleeCombo_5dc, the loader); name from behaviour.
+// GameStartup.cpp (CMeleeCombo_5dc, the loader); name from behaviour.
 struct CMeleeCombo {
     int animGroup;             // +0x0: 0x21 until loaded
     float field_4;             // +0x4

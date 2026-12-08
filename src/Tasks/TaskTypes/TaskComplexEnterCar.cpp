@@ -14,6 +14,44 @@
 #include "ColModel.h"
 #include "events/EventClasses.h"
 
+// big slots). Class names from RTTI; slot names are placeholders (see the base headers).
+#include "Common.h"
+#include <stddef.h>
+#include "IkMgr.h"
+#include "DriveTarget.h"
+#include "PlayerInfo.h"
+#include "Text.h"
+#include "EventGroup.h"
+#include "DamageMgr.h"
+#include <stdlib.h>
+#include "PlayerPed.h"
+#include "Automobile.h"
+#include "Bike.h"
+#include "LineUp.h"
+#include "PedIntelligence.h"
+#include "PointRoute.h"
+#include "events/EventGlobalGroup.h"
+#include <new>
+#include <float.h>
+#include "DataGlobals.h"
+#include "AudioEngine.h"
+#include "AnimManager.h"
+#include "DraftArg.h"
+#include "Sequence.h"
+#include "Timer.h"
+#include "Event.h"
+#include "Train.h"
+#include "Door.h"
+#include "UpsideDownCarCheck.h"
+#include "Camera.h"
+extern unsigned char gPlayerIndex;                                                  // 0xc100bc
+void Func_66ca90(CPed* ped, CVehicle* veh, int door);                               // 0x66ca90
+extern char gJackHelpShown_661;                                                     // 0xc98f99 the "JCK_HLP" help was shown
+extern CText gText;                                                                 // 0x949960
+void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
+extern char gCheatActive[0x5c];                                                     // 0x9e0c58
+void Func_4680f0(CPointRoute*);                                                     // 0x4680f0
+
 // 0x65da60
 CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : m_Car(veh) {
     flag_10_0 = a;
@@ -52,11 +90,12 @@ CVector CTaskComplexEnterCar::GetTargetPos() {
 
 extern const float gEnterCarCamStep_8b9644[3] = {0.1f, 0.2f, 0.2f}; // 0x8b9644 per +0x29 mode
 extern const float gEnterCarCamMax_8b9650[3] = {0.1f, 0.2f, 0.2f};  // 0x8b9650 per +0x29 mode
-float gEnterCarCamPitch_9475fc = -0.17453294f; // 0x9475fc (-0.1745 = -10 degrees)
+float gEnterCarCamPitch_9475fc = -0.17453294f;                      // 0x9475fc (-0.1745 = -10 degrees)
 // Camera steering while the ped (pad 1 for ped type 1, else pad 0) gets on (subtasks 0x322 (sic: tested
 // twice), 0x324, 0x334, 0x327, 0x328) a vehicle with +0x594 != 3: mode +0x29 = 3 when a stick is beyond 20,
 // else 2 / 1 from the pad's 0x550e10 / 0x550a90. Modes 1 and 2 turn *lr towards the vehicle's heading
 // (offset by the ped's side, by pi for mode 1), clamped to the mode's maximum, and lower *ud above the pitch limit.
+
 // 0x65dbc0
 void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, float* heading, float* ud, float* lr) {
     if (!m_Car || m_Car->m_nVehicleSubType == 3)
@@ -135,6 +174,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
 
 // the vehicle while the subtask is one of 0x2c0, 0x321..0x325, 0x327, 0x328, 0x32b, 0x32c, 0x330,
 // types 0x331, 0x334, 0xcb, 0x2cb, 0x2cf; else 0
+
 // 0x65df20
 CVehicle* CTaskComplexEnterCar::GetCameraAvoidVehicle() {
     if (!m_Car)
@@ -147,9 +187,9 @@ CVehicle* CTaskComplexEnterCar::GetCameraAvoidVehicle() {
     return 0;
 }
 
-
 // urgent (priority 2): the subtask aborts urgently and the ped is put out at the door (stand still,
 // 0x66c9a0 set out, the door closed when usable); otherwise only a 0x320 subtask decides
+
 // 0x65dfd0
 bool CTaskComplexEnterCar::MakeAbortable(CPed* ped, int priority, CEvent* event) {
     if (!m_Car)
@@ -173,7 +213,7 @@ bool CTaskComplexEnterCar::MakeAbortable(CPed* ped, int priority, CEvent* event)
     return false;
 }
 
-bool IsGroupLeader(CPed* p);                                              // 0x6139b0
+bool IsGroupLeader(CPed* p); // 0x6139b0
 // the group of a leader entering as driver hears that the leader quit (CEventLeaderQuitEnteringCarAsDriver)
 static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
@@ -186,6 +226,7 @@ static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
 // the door's seat holds a ped with +0x46c bit 29, else flag 4. Vehicle unusable: the subtask is
 // aborted (+0x3c set); a player giving up during 0x320 / 0xc8 / 0x2cb / 0x32a ends the task. A 0x320
 // subtask's door position (+0x38, when +0x34) is copied to +0x2c.
+
 // 0x65e130
 CTask* CTaskComplexEnterCar::ControlSubTask(CPed* p) {
     CPed* ped = p;

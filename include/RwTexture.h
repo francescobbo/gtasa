@@ -1,6 +1,6 @@
 #pragma once
 // RenderWare RwTexture (the layout the raster / texture code reads; moved here from RwD3D9Raster.h so that units
-// which must not pull in the real d3d9.h (unit_5f1820.cpp, d3d9_min.h) can still use its fields).
+// which must not pull in the real d3d9.h (CustomPipelines.cpp, d3d9_min.h) can still use its fields).
 #include <stddef.h>
 #include "RwLinkList.h"
 struct RwRaster;

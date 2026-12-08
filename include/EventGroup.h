@@ -17,12 +17,12 @@ public:
     void AddToEventHandler(CPedGroup* group);      // 0x4b2fd0 copies to group +0x30 (0x612ef0)
     void CopyToPed(CEntity* ped);                     // 0x4b3130 copies into the ped's intelligence +0x68 group
     float Func_4b3030(CPed* entity, struct CVector* pos); // 0x4b3030
-    CEvent* GetEventOfType(int type);              // 0x4b2d70  (from unit_43c620.cpp)
+    CEvent* GetEventOfType(int type);              // 0x4b2d70  (from Conversations.cpp)
     void Flush(bool keepScriptCommand);            // 0x4b2a80  (from World.cpp)
-    bool HasScriptCommandOfTaskType(int taskType); // 0x4b2f70  (from unit_61bb76.cpp)
-    void Compact();                                // 0x4b2e00  (from unit_639d60.cpp)
-    void RemoveInvalidEvents(bool onlyScript);     // 0x4b2e60  (from unit_639d60.cpp)
-    bool Func_4b2d00(CEvent* e);                   // 0x4b2d00  (from unit_623985.cpp)
+    bool HasScriptCommandOfTaskType(int taskType); // 0x4b2f70  (from Entity/Ped/PedIntelligenceCore.cpp)
+    void Compact();                                // 0x4b2e00  (from Tasks/TaskTypes/TaskAnimations.cpp)
+    void RemoveInvalidEvents(bool onlyScript);     // 0x4b2e60  (from Tasks/TaskTypes/TaskAnimations.cpp)
+    bool Func_4b2d00(CEvent* e);                   // 0x4b2d00  (from Entity/Ped/PedScriptedTaskRecordData.cpp)
     bool HasEvent(CEvent* e);                   // 0x4b2db0  (true if e is in the group; CEventGroup.cpp) (gta-reversed, by behaviour)
     virtual ~CEventGroup();                        // 0x4b3190  (scalar deleting dtor in the vtable; CEventGroup.cpp)
     void* m_pPed;                                 // +0x4: the owning ped (CEventGroup.cpp) (gta-reversed, by use)

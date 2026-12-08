@@ -53,4 +53,4 @@ public:
     void FindWaterLevelNorm(const CVector* vecInitialZPos, CVector* outVecOffset, tWaterLevel* outInWaterState, CVector* outVecNormal); // 0x6f6d20 (ret 0x10)
 };
 typedef char CBuoyancy_size_check[sizeof(CBuoyancy) == 0xd0 || sizeof(void*) != 4 ? 1 : -1];
-extern CBuoyancy gBuoyancy; // 0xcac938 (defined in unit_6f3e47.cpp)
+extern CBuoyancy gBuoyancy; // 0xcac938 (defined in Buoyancy.cpp)

@@ -1,5 +1,5 @@
 #pragma once
-// RwImage (RenderWare Graphics SDK): the screen grab the JPEG front end (unit_5ebb90.cpp) compresses.
+// RwImage (RenderWare Graphics SDK): the screen grab the JPEG front end (Plugins/JPegCompressPlugin/JPegFrontEnd.cpp) compresses.
 // The layout is the SDK's (flags, width, height, depth, stride, cpPixels); the code reads width, height and the pixels.
 struct RwImage {
     int flags;               // +0x0

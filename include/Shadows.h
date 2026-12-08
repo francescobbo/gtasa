@@ -26,17 +26,17 @@ struct CStaticShadow {
     unsigned char type;               // +0x36
     unsigned char r, g, b;            // +0x37
     char justCreated;                 // +0x3a
-    char m_bRendered;                 // +0x3b: rendered this frame (0x747b60); gta-reversed m_bRendered, by use in unit_73eab0
+    char m_bRendered;                 // +0x3b: rendered this frame (0x747b60); gta-reversed m_bRendered, by use in RealTimeShadow.cpp
     char temporary;                   // +0x3c
     char light;                       // +0x3d lighting of the last shadow triangle (the *light out-param of 0x747e70, passed as (char*)s + 0x3d by 0x74af30)
     char pad_3e[2];
 };
 typedef char CStaticShadow_size_check[sizeof(CStaticShadow) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
-// a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5) (unit_73eab0.cpp)
+// a permanent shadow: the first free slot, else the oldest small one (front and side under 0.5) (RealTimeShadow.cpp)
 void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                                short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
                                unsigned life, float scale); // 0x746680
-void Func_746350(int a0); // 0x746350 empty (unit_73eab0.cpp)
+void Func_746350(int a0); // 0x746350 empty (RealTimeShadow.cpp)
 // shadows registered for this frame (gta-reversed CRegisteredShadow)
 struct CRegisteredShadow {
     CVector pos;           // +0x0

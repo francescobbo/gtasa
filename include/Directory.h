@@ -10,7 +10,7 @@ class CDirectory {
 public:
     static void* operator new(size_t size) { return ::operator new(size); } // (the 0x10-byte object of 0x765bc0, was CArray32's; the CRT allocator 0x8535ae)
     bool FindItem_541de0(unsigned key, int* offset, int* size);        // 0x541de0 by name key (the other one takes the name)
-    void Add(const CDirEntry* e);                                      // 0x541c30 (from unit_5cddb0.cpp)
+    void Add(const CDirEntry* e);                                      // 0x541c30 (from FileLoader.cpp)
     CDirEntry* Find(const char* name);                                // 0x541d60
     bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
     CDirectory();                                                      // 0x541ba0
@@ -20,6 +20,6 @@ public:
     int capacity;                                                      // +0x4
     int count;                                                         // +0x8
     bool owns;                                                         // +0xc the entries are ours (0x541bf0 frees them; Init clears it)
-    void Init(int n, CDirEntry* entries);                                 // 0x541c10  (from unit_5bb5d7.cpp)
-    void ReadDirFile(const char* name);                                // 0x541c70  (from unit_5bb5d7.cpp)
+    void Init(int n, CDirEntry* entries);                                 // 0x541c10  (from Entity/Ped/Clothes.cpp)
+    void ReadDirFile(const char* name);                                // 0x541c70  (from Entity/Ped/Clothes.cpp)
 };

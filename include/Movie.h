@@ -1,6 +1,6 @@
 #pragma once
 // The movie player's DirectShow objects (Windows SDK 7.1 interfaces), created in 0x77b5d0, released in 0x77a8c0
-// (unit_778f60.cpp), used by unit_77ab10.cpp, unit_778f60.cpp and unit_77c230.cpp.
+// (Win32Platform.cpp), used by PlatformHelpers.cpp, Win32Platform.cpp and WinMain.cpp.
 #include <windows.h>
 #include <strmif.h>  // IGraphBuilder, IMediaSeeking
 #include <control.h> // IMediaControl, IMediaEventEx, IVideoWindow

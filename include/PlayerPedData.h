@@ -11,7 +11,7 @@ class CClothes;
 class CPlayerPedData {
 public:
     CPlayerPedData();   // 0x562610 clears wanted/clothes/atomic/missile fields, then the reset 0x562070 (CPlayerInfo's ctor inlines it)
-    void Func_564830(); // 0x564830 the constructor (CPlayerInfo +4), called in place by the CPlayerPed ctor (from unit_627771.cpp)
+    void Func_564830(); // 0x564830 the constructor (CPlayerInfo +4), called in place by the CPlayerPed ctor (from Entity/Ped/PlayerPedControl.cpp)
     ~CPlayerPedData();      // 0x5647f0 (was Func_5647f0: CPlayerInfo's destructor 0x45f670 jumps here with ecx = +4) frees the wanted object and the clothes description (a destroying twin of ClearIntelligence)
     void Func_460b10(const CPlayerPedData* src); // 0x460b10 member-wise copy of src (a CPlayerPedData) into this, field by field
     void ClearIntelligence();// 0x5626a0 frees its two allocations (same address as CPlayerData::ClearIntelligence in PlayerData.h: that class is this one under another name)

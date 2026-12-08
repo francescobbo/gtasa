@@ -1,6 +1,6 @@
 #pragma once
 // CDecisionMakers: the decision maker table (gDecisionMakers, 0xc97e78). Layout from the per-unit copy
-// CDecisionMakers_5dcab0 in unit_622500.cpp (its accesses only; the size is not checked): field_0 = count,
+// CDecisionMakers_5dcab0 in Entity/Ped/PotentialCollisionScanner.cpp (its accesses only; the size is not checked): field_0 = count,
 // makers[20] at +0x4 (0x99c each), eventMap[96] at +0xc034, defaults[5] at +0xc1b4 (defaults[1] at +0xcb50,
 // defaults[4] at +0xe824).
 // Members: what tools/mergetype.py folded in from the copies, each noted with its source. The name
@@ -59,12 +59,12 @@ public:
     void Func_5dac10(const CDecisionMakerDefaults* src); // 0x5dac10 default3 = *src
     void Func_5dac40(const CDecisionMakerDefaults* src); // 0x5dac40 default4 = *src
     void Remove(int i);                                                                                                              // 0x6208d0
-    int Add(const CDecision* src, unsigned char type, unsigned char group);                                                   // 0x6235b0  (from unit_622500.cpp)
-    int Func_623650(int a0, int a1, int a2);                                                                                         // 0x623650  (from unit_4756df.cpp)
-    short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3);                               // 0x6234f0  (from unit_4b3370.cpp)
-    void Func_6233e0(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from unit_4b3370.cpp)
-    void Func_6209c0(int index, int a);                                                                                              // 0x6209c0  (from unit_4724f0.cpp)
-    void Func_620a10(int index, int a, int b, float* chances, int* tasks);                                                           // 0x620a10  (from unit_4724f0.cpp)
+    int Add(const CDecision* src, unsigned char type, unsigned char group);                                                   // 0x6235b0  (from Entity/Ped/PotentialCollisionScanner.cpp)
+    int Func_623650(int a0, int a1, int a2);                                                                                         // 0x623650  (from Scripts/StreamedScripts.cpp)
+    short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3);                               // 0x6234f0  (from Events/CEvent.cpp)
+    void Func_6233e0(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from Events/CEvent.cpp)
+    void Func_6209c0(int index, int a);                                                                                              // 0x6209c0  (from Scripts/Brains.cpp)
+    void Func_620a10(int index, int a, int b, float* chances, int* tasks);                                                           // 0x620a10  (from Scripts/Brains.cpp)
     int field_0;                                                                                                                     // +0x0: count
     CDecisionMaker makers[20];                                                                                                // +0x4
     int eventMap[96];                                                                                                                // +0xc034: event -> decision index (PedEvent.txt)

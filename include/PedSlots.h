@@ -5,7 +5,7 @@
 class CPed;
 
 // One slot of a 16-slot table of peds (CPedSlots_639 at 0xca48f8: 0x80 bytes). The name is from behaviour
-// (no RTTI or string); its layout is the slot element of CPedSlots_639 (src/unit_638000.cpp).
+// (no RTTI or string); its layout is the slot element of CPedSlots_639 (Entity/Ped/PedSlots.cpp).
 class CPedSlot {
 public:
     void Func_6397f0(CPed* a0, char a1); // 0x6397f0 sets ped and state, if the slot holds a ped

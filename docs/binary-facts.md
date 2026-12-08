@@ -470,3 +470,18 @@ or blanket zeroing, so stored and uninitialised bytes retain their old treatment
 - `0xcd2038..0xcd2078` font settings: one object (`CFontDetails`): two adjacent bytes are stored with one word
   store (0x736d30) yet loaded one by one (0x737050); a 2-byte array or struct is loaded as one word by our compiler.
 - `0xcb903c` `gHelis[2]` (indexed `[4*edx + 0xcb903c]`), `0xd137b0` bone records `[64]` (gap to `0xd13bb0`).
+
+## gta-reversed addresses are for another game version (checked 2026-12-08)
+The hook addresses of `../gta-reversed` (`RH_ScopedInstall(Name, 0x...)`) do not belong to this exe (Steam v3.0): at the same
+address the hooked name equals our function's name in 12 of 594 cases. Its source files / folders are a naming hint only when our
+own class names (RTTI, `Class::` in the mangled names) agree; never use its address runs as proof of an object boundary
+(`tools/grmap.py` prints them with that warning). Evidence for a boundary, strongest first: classes.tsv / mangled names,
+private globals and strings shared by a stretch of code, `build/objmap.tsv`, address contiguity.
+
+## Splitting a unit: what breaks matches (campaign that removed every `unit_*` file, 2026-12-08)
+A function that inlines or devirtualises across class members (a base ctor into a derived ctor, a virtual `CreateSubTask`,
+`Clone`), deleting dtors, dynamic-initializer thunks and `ForAll` over a store are emitted only in the translation unit that
+holds the global / vtable / callee. Splitting a class family over files loses those matches; where a split by class lost any,
+the block stays one file named by content (`Models/ModelInfoClasses.cpp`, `Fx/CFx.cpp`, `render/CustomPipelines.cpp`, ...) with a
+`// Boundary: unproven ...` first line. A `const float` of 4.0f in the same TU as a literal 4.0f is pooled with it
+(`TaskInAirAndJump.cpp`: `g_948dec` is not const for that reason).

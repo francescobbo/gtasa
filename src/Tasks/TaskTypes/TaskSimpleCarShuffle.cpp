@@ -15,10 +15,29 @@ CTask* Emit_CTaskSimpleCarShuffle_ctor(CVehicle* a0, int a1, CLineUp* a2) {
 }
 #pragma inline_depth()
 
+extern char gCheatActive[0x5c]; // 0x9e0c58
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
+int Func_675900(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int Func_675820(CVehicle* v, CPed* p);          // 0x675820
+void Func_675e30(CPed* p);                      // 0x675e30
+bool Func_624a40(CVector* pos);                 // 0x624a40
+void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
+void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
+
+
 // 0x66b860 target: ??0CTaskSimpleCarShuffle@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
 
 // 0x66b8d0
 int CTaskSimpleCarShuffle::GetTaskType() { return 808; }
+
+// 0x66b8e0
+CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
+    if (m_Car)
+        m_Car->CleanUpOldReference((CEntity**)&m_Car);
+    if (m_Anim)
+        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+}
 
 // 0x66b950
 bool CTaskSimpleCarShuffle::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
@@ -30,28 +49,6 @@ bool CTaskSimpleCarShuffle::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     }
     return false;
 }
-
-// 0x6742c0
-bool CTaskSimpleCarShuffle::ProcessPed(CPed* ped) {
-    if (m_IsFinished)
-        return true;
-    if (!m_Car)
-        return true;
-    if (!m_Anim)
-        StartAnim_670e00(ped);
-    return false;
-}
-
-void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-
-// 0x66b8e0
-CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
-    if (m_Car)
-        m_Car->CleanUpOldReference((CEntity**)&m_Car);
-    if (m_Anim)
-        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-}
-
 
 // 0x66b980
 bool CTaskSimpleCarShuffle::SetPedPosition(void* p) {
@@ -67,3 +64,16 @@ bool CTaskSimpleCarShuffle::SetPedPosition(void* p) {
     m_LineUpUtility->Func_677940(ped, m_Car, assoc);
     return true;
 }
+
+// 0x6742c0
+bool CTaskSimpleCarShuffle::ProcessPed(CPed* ped) {
+    if (m_IsFinished)
+        return true;
+    if (!m_Car)
+        return true;
+    if (!m_Anim)
+        StartAnim_670e00(ped);
+    return false;
+}
+
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback

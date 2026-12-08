@@ -2,7 +2,7 @@
 // Receivers named for the std::vector member they call (push_back, erase: the real names; the argument is a pointer to the element, as the by-reference parameter is passed). Real std::vector calls were tried: this compiler then inlines them (0x609ac0 84.3% -> 9.6%, 0x60ace0 65.0% -> 19.7%, 0x60a8b0 94.7% lower under inline_depth(0)).
 // std::vector members the original calls OUT OF LINE (MSVC 2010, iterator debugging off); this compiler inlines
 // them into the callers when they are called as members. The call sites cast the vector to one of these
-// receivers: the declaration's address comment names the instantiation the `target:` line of unit_606350.cpp
+// receivers: the declaration's address comment names the instantiation the `target:` line of Entity/Ped/PedAttractor.cpp
 // emits. The names say what the receiver stands for (the element type), not a game class.
 #include <vector>
 #include "Vector.h"

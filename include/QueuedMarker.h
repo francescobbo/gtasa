@@ -1,6 +1,6 @@
 #pragma once
 #include "Vector.h"
-// The two per-frame draw queues of the marker code (unit_74c880.cpp). Names from their behaviour (no RTTI, no string):
+// The two per-frame draw queues of the marker code (MarkerQueue.cpp). Names from their behaviour (no RTTI, no string):
 // small markers (arrow / disc) and additive textured quads are queued during the frame and drawn once.
 
 // up to 32 small markers queued per frame (0x38 each at 0xce9920; the count is 0xce94e0)

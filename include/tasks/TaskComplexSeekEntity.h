@@ -3,10 +3,10 @@
 // CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> (RTTI, vtable 0x8a3788, 0x4c bytes).
 // A real template like the original: the ctor and dtor bodies are here because the original
 // inlines them into 0x615730; the other members are defined (and explicitly instantiated) in the
-// units that hold them: src/Tasks/TaskTypes/unit_46f3a0.cpp (ctor 0x46fc70, 0x470000-0x4700d0, 0x472170)
-// and src/Tasks/TaskTypes/unit_4747b0.cpp (0x4747b0-0x474f90).
+// units that hold them: Scripts/ScriptBrainsAndTaskHelpers.cpp (ctor 0x46fc70, 0x470000-0x4700d0, 0x472170)
+// and Tasks/TaskTypes/TaskComplexSeekEntityStandard.cpp (0x4747b0-0x474f90).
 // The other instances (XYOffset 0x8bad2c, FixedPos 0x8bb224, RadiusAngleOffset 0x8a3c4c) are not
-// on this template yet (CTaskComplexSeekEntityXY_68a in src/Tasks/TaskTypes/unit_688710.cpp is a view).
+// on this template yet (CTaskComplexSeekEntityXY_68a in Tasks/TaskTypes/TaskSocialInteractions.cpp is a view).
 #include "Task.h"
 #include "Ped.h"
 #include "EntitySeekPosCalculator.h"
@@ -48,8 +48,8 @@ public:
     void SetRadius3(float v);       // 0x6966b0 (FixedPos instance; XYOffset copy 0x68a6b0)
     void Func_499120(int v);        // 0x499120 (RadiusAngleOffset instance: stores moveState like SetMoveState 0x499370; owner of the twin not known)
     CEntitySeekPosCalculatorRadiusAngleOffset* Func_49be00(CEntitySeekPosCalculatorRadiusAngleOffset* p); // 0x49be00 (RadiusAngleOffset instance: copies radius and angle into calc)
-    void Func_4c5720(float r);      // 0x4c5720 (Standard only, defined in src/unit_4c12b0.cpp: the same body as 0x6c3d10, a second copy)
-    void Func_6c3d10(float r);      // 0x6c3d10 (Standard only, defined in src/Tasks/TaskTypes/unit_6c30d0.cpp: retarget on a new radius)
+    void Func_4c5720(float r);      // 0x4c5720 (Standard only, defined in Events/CEventHandler.cpp: the same body as 0x6c3d10, a second copy)
+    void Func_6c3d10(float r);      // 0x6c3d10 (Standard only, defined in Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp: retarget on a new radius)
     CVector GetSeekPos(CPed* ped) { // 0x4701a0
         CVector p;
         calc.Compute(ped, entity, &p);

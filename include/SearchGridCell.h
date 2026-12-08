@@ -1,5 +1,5 @@
 #pragma once
-// One 16-byte cell of the 40 x 40 grid of the grid path search in unit_44a000.cpp (its local grid[0x28 * 0x28 * 0x10]): the row stride is
+// One 16-byte cell of the 40 x 40 grid of the grid path search in PathFind.cpp (its local grid[0x28 * 0x28 * 0x10]): the row stride is
 // 0x280 = 40 * 16, the cell's two coordinate bytes (+1, +2) run 0..0x26. Cells are chained into cost buckets
 // (16 bytes each, indexed by cost: 0x456e00 moves a cell to a cheaper bucket's list).
 // name from behaviour: a cell of a search grid.

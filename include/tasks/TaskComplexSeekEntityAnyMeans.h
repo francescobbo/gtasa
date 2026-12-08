@@ -1,6 +1,6 @@
 #pragma once
 // CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset> (RTTI, vtable 0x8bc03c, 0x34 bytes):
-// drives to the entity's offset position (members in src/Tasks/TaskTypes/unit_6c30d0.cpp).
+// drives to the entity's offset position (members in Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp).
 #include "Task.h"
 #include "EntitySeekPosCalculator.h"
 #include "tasks/TaskComplexSeekEntity.h" // CSeekEntityTimer
