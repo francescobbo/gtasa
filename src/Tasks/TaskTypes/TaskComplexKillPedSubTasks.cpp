@@ -1688,8 +1688,6 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
     return 0;
 }
 
-extern float g_8a2240; // 0x8a2240 (float threshold on the distance to the target)
-extern double g_8a1d10; // 0x8a1d10 (double threshold on the vehicle's 2D speed)
 
 // 0x64ca10
 CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
@@ -1716,7 +1714,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
     } else {
         if (player != 0 &&
             (Func_760870() || (m_PedToKill->m_standingOnEntity != 0 &&
-                               m_PedToKill->m_standingOnEntity != ped->m_standingOnEntity && g_8a2240 > dist)) &&
+                               m_PedToKill->m_standingOnEntity != ped->m_standingOnEntity && 5.0f /* 0x8a2240 */ > dist)) &&
             (player->m_playerData->m_nPlayerFlags & 1) &&
             ((unsigned)(ped->m_pedType - 7) <= 9 || ped->m_pedType == 6) && ped->m_createdBy != 2) {
             ped->GiveWeapon(0x16, 0x3e8, 1);
@@ -1734,7 +1732,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
                 bool destroy = false;
                 if (ped->m_nPedFlags & 0x200000) {
                     destroy = true;
-                } else if (!(spd.Magnitude() > g_8a1d10)) {
+                } else if (!(spd.Magnitude() > 0.10000000149011612 /* 0x8a1d10 */)) {
                     destroy = true;
                 } else if (!veh->CanPedOpenLocks(ped)) {
                     destroy = true;

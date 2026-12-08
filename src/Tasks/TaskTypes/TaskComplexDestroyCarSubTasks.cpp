@@ -135,10 +135,6 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed* p) {
 }
 
 extern int __cdecl DraftCall_00853e0c(...); // 0x853e0c (a random roll)
-extern double g_8a1d48; // 0x8a1d48 (double: distance to the target, first threshold)
-extern float g_8a2460; // 0x8a2460 (float: distance to the target, second threshold, with the target's weapon test)
-extern double g_8a1dc0; // 0x8a1dc0 (double added to the z of the cover point's offset)
-extern float g_8a1e20; // 0x8a1e20 (float radius of the go-to-point task)
 CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3); // 0x638c60
 bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out); // 0x638f60
 
@@ -163,7 +159,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     // sic: the original stores the target's weapon test as a byte ([ebp+0xb]); its weapon has no fire type 0
     bool tNoFire = !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0();
     if (!(ped->m_nPedFlags & 0x200000) && (DraftCall_00853e0c() & 1) && m_competence > 0) {
-        bool inRange = (dist > g_8a1d48) || (dist > g_8a2460 && tNoFire);
+        bool inRange = (dist > 30.0 /* 0x8a1d48 */) || (dist > 6.0f /* 0x8a2460 */ && tNoFire);
         if (inRange) {
             ped->Func_5fbfa0();
             CCoverPoint* cover = Func_638c60(ped, tf, 0);
@@ -171,11 +167,11 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
             if (cover != 0) {
                 CVector out;
                 if (Func_638f60(cover, ped, tf, &out.x)) {
-                    out.z = (float)(out.z + g_8a1dc0);
+                    out.z = (float)(out.z + 1.0 /* 0x8a1dc0 */);
                     float* pp = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
                     if (IsLineOfSightClear(&out, (CVector*)pp, true, true, false, false, false, false, false)) {
                         ped->m_intelligence->SetTaskDuckSecondary(0x1770);
-                        CTask* goTo = new CTaskSimpleGoToPoint(6, &out, g_8a1e20, true, false);
+                        CTask* goTo = new CTaskSimpleGoToPoint(6, &out, 0.5f /* 0x8a1e20 */, true, false);
                         if (goTo != 0) {
                             return goTo;
                         }

@@ -8,6 +8,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Timer.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include <new>
 
 // 0x6a4840
@@ -57,7 +58,7 @@ bool CTaskComplexFallToDeath::MakeAbortable(CPed* param_2_, int param_3, CEvent*
 float gFallScale_948e00 = 6.0f; // 0x948e00
 float gFallZPos_948dfc = 9.0f; // 0x948dfc
 float gFallZNeg_948df8 = 4.5f; // 0x948df8
-void ClearTasks(void* self, int a, int b);                              // 0x61d810
+extern unsigned gTimeMs; // 0xc0fd74
 
 // 0x6a48d0
 CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
@@ -84,26 +85,41 @@ CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
 
 // 0x6a4a10
 CTask* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
-    CPed* esi = ped;
-    CTask* result = 0;
     int r = this->m_pSubTask->GetTaskType();
     if (r == 0xf1) {
-        // falls through to the 0x6a4b72 branch in the original; draft keeps the result 0
-        return 0;
-    }
-    if (r != 0xf2) return result;
-    if (!field_21_b0) {
-        float v = esi->m_vecMoveSpeed.z;
+        float v = ped->m_vecMoveSpeed.z;
         if (v < 0.0f) v = -v;
-        if (v > 0.01f) {
-            CEntity* ped2 = ped->m_pContactEntity; // the draft read this at the task's +0x584 (wrong object: esi is the ped, 0x6a4a79)
-            (void)(void*)ped2;
+        if ((double)v < 0.1f) {
+            CTaskSimpleLand* land = new CTaskSimpleLand(-1);
+            this->field_21_b2 = 0;
+            return land;
+        }
+        CTaskSimpleLand* land = new CTaskSimpleLand(0x18);
+        this->field_21_b2 = 1;
+        return land;
+    }
+    if (r != 0xf2) return 0;
+    if (!this->field_21_b0) {
+        float v = ped->m_vecMoveSpeed.z;
+        if (v < 0.0f) v = -v;
+        if (v >= 0.01f) {
+            CEntity* contact = ped->m_pContactEntity;
+            if (contact == 0 || (contact->m_typeStatus & 7) == 1) {
+                this->field_21_b0 = 1;
+                return new CTaskSimpleInAir(0, 1, 0);
+            }
         }
     }
-    if (field_21_b2) {
-        (void)0;
+    if (!this->field_21_b2) {
+        if (this->m_nAnimId != -1) {
+            CAnimBlendAssociation* assoc = GetAssociation(ped->m_rwObject, this->m_nAnimId);
+            if (assoc) assoc->blendDelta = -1000.0f;
+        }
+        this->m_nAnimId1 = 0x18;
+        CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x18, 8.0f);
     }
-    return result;
+    ped->m_intelligence->ClearTasks(false, true);
+    return new CTaskSimpleDead(gTimeMs, 0);
 }
 
 // 0x6a4c90

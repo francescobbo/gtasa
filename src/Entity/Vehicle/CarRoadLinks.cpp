@@ -1403,15 +1403,28 @@ void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42
 // 0x4312e0
 void Draft_4312e0(CHeli* veh) {
     float* vp = EntityPos_427520(veh);
-    CVector ppos;
-    CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
-    float dx = pp->x - vp[0], dy = pp->y - vp[1];
+    // The original asks the player position again for every term (8 FindPlayerCoors calls, in this order).
+    CVector ppos1, ppos2, ppos3, ppos4, ppos5, ppos6, ppos7, ppos8;
+    CVector* pa = FindPlayerCoors_560ce0(&ppos1, -1);
+    CVector* pb = FindPlayerCoors_560ce0(&ppos2, -1);
+    float dy = pb->y - vp[1];
+    float dx = pa->x - vp[0];
     float angle = GetATanOfXY(dx, dy);
-    float dist = (float)sqrt(dx * dx + dy * dy);
-    veh->m_fMaxAltitude = pp->z;
-    veh->m_autoPilot.m_vecDestinationCoors.x = pp->x;
-    veh->m_autoPilot.m_vecDestinationCoors.y = pp->y;
-    veh->m_autoPilot.m_vecDestinationCoors.z = pp->z;
+    CVector* pc = FindPlayerCoors_560ce0(&ppos3, -1);
+    double dyc = pc->y - vp[1];
+    CVector* pe = FindPlayerCoors_560ce0(&ppos4, -1);
+    double term1 = (pe->y - vp[1]) * dyc;
+    CVector* pf = FindPlayerCoors_560ce0(&ppos5, -1);
+    double dxf = pf->x - vp[0];
+    CVector* pg = FindPlayerCoors_560ce0(&ppos6, -1);
+    float sum = (float)(dxf * (pg->x - vp[0]) + term1);
+    float dist = (float)sqrt(sum);
+    CVector* ph = FindPlayerCoors_560ce0(&ppos7, -1);
+    veh->m_fMaxAltitude = ph->z;
+    CVector* pq = FindPlayerCoors_560ce0(&ppos8, -1);
+    veh->m_autoPilot.m_vecDestinationCoors.x = pq->x;
+    veh->m_autoPilot.m_vecDestinationCoors.y = pq->y;
+    veh->m_autoPilot.m_vecDestinationCoors.z = pq->z;
     if (veh->m_autoPilot.m_nCarMission == 0x17) {
         if (dist < (float)15.0)
             veh->m_autoPilot.m_nCarMission = 0x38;
@@ -1424,7 +1437,8 @@ void Draft_4312e0(CHeli* veh) {
     Draft_42b6c0(veh,angle, dist, 0);
     CEntity* pv = (CEntity*)Func_560df0_41e(-1);
     Draft_42b0f0(veh, pv);
-    Draft_42d070(veh, pv);
+    CEntity* pv2 = (CEntity*)Func_560df0_41e(-1);
+    Draft_42d070(veh, pv2);
 }
 
 // (name from behaviour) puts the vehicle on the road network: the car node nearest it along its heading
@@ -1620,10 +1634,27 @@ void Func_431b80(CVehicle* vehicle) {
     FindNearbyDirectedRoadLink_42dbc0(vehicle, &from, &to);
     if ((unsigned short)from == 0xffff)
         return;
-    unsigned current = PackNode(vehicle->m_autoPilot.m_currentAddress);
-    unsigned previous = PackNode(vehicle->m_autoPilot.m_endingRouteNode);
-    // sic-free: the original's chain of IsEqual tests reduces to these three (its 0x421a90 calls)
-    if (from == current || to == current || to == previous) {
+    CAutoPilotNodeAddress& cur = vehicle->m_autoPilot.m_currentAddress;      // +0x390
+    CAutoPilotNodeAddress& start = vehicle->m_autoPilot.m_startingRouteNode; // +0x394
+    CAutoPilotNodeAddress& end = vehicle->m_autoPilot.m_endingRouteNode;     // +0x398
+    unsigned current = PackNode(cur);
+    // The original's chain of IsEqual calls (0x421a90), in its order. A raw short compare guards
+    // some of them; the calls on the end and current node are made whether or not the test before them held.
+    bool onRoute = false;
+    if (cur.m_wAreaId == (unsigned short)from && cur.m_wNodeId == (unsigned short)(from >> 16) && start.IsEqual(&to))
+        onRoute = true;
+    else if (cur.m_wAreaId == (unsigned short)to && cur.m_wNodeId == (unsigned short)(to >> 16) && start.IsEqual(&from))
+        onRoute = true;
+    else if (end.m_wAreaId == (unsigned short)from && end.m_wNodeId == (unsigned short)(from >> 16) && cur.IsEqual(&to))
+        onRoute = true;
+    else {
+        bool endIsTo = end.IsEqual(&to);
+        if (endIsTo && cur.IsEqual(&from))
+            onRoute = true;
+        else if (cur.IsEqual(&to) || endIsTo)
+            onRoute = true;
+    }
+    if (onRoute) {
         v->m_autoPilot.m_ucCarMissionModeCounter = 0;
         return;
     }

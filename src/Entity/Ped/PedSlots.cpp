@@ -171,9 +171,11 @@ static void AddToListHead_639(CEntity* e) {
 }
 
 // 0x638c60
-// draft: walks gCoverPoints (100 records) and keeps the one with the smallest distance that passes
-// the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
-// 1d/2d distance split and the 0x568e60 slot call are simplified placeholders, not traced yet.
+// Walks gCoverPoints (100 records of 0x1c bytes), keeps the nearest point that passes the type tests,
+// then registers param_1 in its slot list. Order and calls follow the asm (638c60-638f60):
+// P = the point's position (entity matrix pos for used 1/2, record pos for used 3).
+// The original calls GetPosition() at each use (5 calls) and sqrt 3 times; the two sqrt results for
+// param_2 (d2 from ref, d3 from P) are computed but their use is not traced yet (asm 638e9c-638ee8).
 CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     float best = 99999.9f;
     int bestIdx = -1;
@@ -192,8 +194,10 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
                 skip = r->used != 2 && r->m_CoveredPeds[0] != 0;
             }
             if (!skip) {
-                float z;
+                float z, px, py;
                 if (r->used == 3) {
+                    px = r->pos.x;
+                    py = r->pos.y;
                     z = r->pos.z;
                     // 0x854480 = sin, 0x854350 = cos of the heading byte * 0x8a3468 (x87 argument)
                     float dx = param_2[0] - r->pos.x, dy = param_2[1] - r->pos.y, dz = param_2[2] - r->pos.z;
@@ -207,19 +211,38 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
                 } else {
                     CVector* ent = r->entity->m_matrix ? &r->entity->m_matrix->pos
                                                        : (CVector*)&r->entity->m_placement;
+                    px = ent->x;
+                    py = ent->y;
                     z = ent->z;
                 }
-                CVector* ref = ((CEntity*)(intptr_t)param_1)->GetPosition();
-                float dz = ref->z - z;
-                if (dz < 0.0f) dz = -dz;
+                // asm 638da6-638dcf: ref.z - z is read again in both arms of the sign test; there is
+                // no fabs in the asm, so the 4.0 test below sees the signed value (sic).
+                float dz = ((CEntity*)(intptr_t)param_1)->GetPosition()->z - z;
+                if (dz < 0.0f) {
+                    dz = ((CEntity*)(intptr_t)param_1)->GetPosition()->z - z;
+                } else {
+                    dz = -(z - ((CEntity*)(intptr_t)param_1)->GetPosition()->z);
+                }
                 if (dz < 4.0) {
-                    float dx = ref->x - r->pos.x;
-                    float dy = ref->y - r->pos.y;
+                    CVector* ref = ((CEntity*)(intptr_t)param_1)->GetPosition();
+                    float dx = ref->x - px;
+                    float dy = ref->y - py;
                     float d = sqrtf(dx * dx + dy * dy);
-                    if (d < 15.0 && (d < best || param_3 != 0)) {
-                        if (param_3 == 0 || d < best) {
-                            bestIdx = i;
-                            best = d;
+                    if (d < 15.0) {
+                        CVector* ref2 = ((CEntity*)(intptr_t)param_1)->GetPosition();
+                        float ex = ref2->x - param_2[0];
+                        float ey = ref2->y - param_2[1];
+                        float d2 = sqrtf(ex * ex + ey * ey);
+                        float fx = px - param_2[0];
+                        float fy = py - param_2[1];
+                        float d3 = sqrtf(fx * fx + fy * fy);
+                        volatile float sqrtSink = d2 + d3; // keeps the two sqrt calls (see above)
+                        (void)sqrtSink;
+                        if (d < best || param_3 != 0) {
+                            if (param_3 == 0 || d < best) {
+                                bestIdx = i;
+                                best = d;
+                            }
                         }
                     }
                 }
@@ -231,13 +254,14 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
     if (bestIdx < 0) return 0;
     CCoverPoint* out = &gCoverPoints[bestIdx];
     CPed** s = &out->m_CoveredPeds[0];
-    if (out->m_CoveredPeds[0] == (CPed*)(intptr_t)param_1) return out;
-    if (out->m_CoveredPeds[0] == 0) {
-        out->m_CoveredPeds[0] = (CPed*)(intptr_t)param_1;
-        ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s));
-    } else if (out->m_CoveredPeds[1] == 0) {
-        out->m_CoveredPeds[1] = (CPed*)(intptr_t)param_1;
-        ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s + 1));
+    // asm 638f20-638f4a: two slots; equal -> return; empty -> store and register (one call site)
+    for (int k = 0; k < 2; k++) {
+        if (s[k] == (CPed*)(intptr_t)param_1) return out;
+        if (s[k] == 0) {
+            s[k] = (CPed*)(intptr_t)param_1;
+            ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(&s[k]));
+            break;
+        }
     }
     return out;
 }
@@ -581,12 +605,6 @@ void Func_6381f0(unsigned short* param_1, CVector* param_2, unsigned int* param_
     return;
 }
 
-static void Cross_638(const float* u, const float* v, float* out) {
-    out[0] = u[1] * v[2] - u[2] * v[1];
-    out[1] = u[2] * v[0] - u[0] * v[2];
-    out[2] = u[0] * v[1] - u[1] * v[0];
-}
-
 // 0x6382a0
 // draft: for each entry (plane normal at param_4 + 12*i, vertex indices at param_1 + 8*i), finds
 // where the segment (param_5..7) -> (param_8..10) crosses the plane through vertex a, and returns
@@ -614,19 +632,19 @@ unsigned int Func_6382a0(unsigned short* param_1, int param_2, CVector* param_3,
                     param_6 + (param_9 - param_6) * t,
                     param_7 + (param_10 - param_7) * t,
                 };
-                float ab[3] = {b->x - a->x, b->y - a->y, b->z - a->z};
-                float bc[3] = {c->x - b->x, c->y - b->y, c->z - b->z};
-                float ca[3] = {a->x - c->x, a->y - c->y, a->z - c->z};
-                float pa[3] = {p[0] - a->x, p[1] - a->y, p[2] - a->z};
-                float pb[3] = {p[0] - b->x, p[1] - b->y, p[2] - b->z};
-                float pc[3] = {p[0] - c->x, p[1] - c->y, p[2] - c->z};
-                float c1[3], c2[3], c3[3];
-                Cross_638(ab, pa, c1);
-                Cross_638(bc, pb, c2);
-                Cross_638(ca, pc, c3);
-                float d1 = n->x * c1[0] + n->y * c1[1] + n->z * c1[2];
-                float d2 = n->x * c2[0] + n->y * c2[1] + n->z * c2[2];
-                float d3 = n->x * c3[0] + n->y * c3[1] + n->z * c3[2];
+                CVector ab = {b->x - a->x, b->y - a->y, b->z - a->z};
+                CVector bc = {c->x - b->x, c->y - b->y, c->z - b->z};
+                CVector ca = {a->x - c->x, a->y - c->y, a->z - c->z};
+                CVector pa = {p[0] - a->x, p[1] - a->y, p[2] - a->z};
+                CVector pb = {p[0] - b->x, p[1] - b->y, p[2] - b->z};
+                CVector pc = {p[0] - c->x, p[1] - c->y, p[2] - c->z};
+                CVector c1, c2, c3;
+                CrossProduct(&c1, &ab, &pa); // 0x5b3220 (the original calls it 3 times here)
+                CrossProduct(&c2, &bc, &pb);
+                CrossProduct(&c3, &ca, &pc);
+                float d1 = n->x * c1.x + n->y * c1.y + n->z * c1.z;
+                float d2 = n->x * c2.x + n->y * c2.y + n->z * c2.z;
+                float d3 = n->x * c3.x + n->y * c3.y + n->z * c3.z;
                 if (d1 * de > 0.0f && d2 * de > 0.0f && d3 * de > 0.0f) {
                     return 1;
                 }

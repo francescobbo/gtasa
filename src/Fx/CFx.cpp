@@ -1827,13 +1827,16 @@ near_camera:
 // only for the player's vehicle (or the player's ped in it) and within 25 units of the camera.
 // The three originals differ only in the first three 0x4b2990 arguments, passed in as p1..p3.
 // Draft: the `slow` argument is unused by all three.
-static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
+static __forceinline void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
                                      float p1, float p2, float p3) {
     if (vehicle->m_driver != FindPlayerPed(0) && vehicle->m_driver != FindPlayerPed(1))
         return;
     bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector rel = cam - point;
+    CVector rel; // cam - point, inline (the original has no call to 0x410240 here)
+    rel.x = cam.x - point.x;
+    rel.y = cam.y - point.y;
+    rel.z = cam.z - point.z;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > 625.0f)
         return;

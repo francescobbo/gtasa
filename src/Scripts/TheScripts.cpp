@@ -6817,7 +6817,21 @@ int GetScriptThingHandle_488ad0(int index, unsigned char type) {
         }
         case 5: return BumpScriptRef_488(&gFireManager.records[index].field_2, index);
         case 6: return BumpScriptRef_488((unsigned short*)gScrPairs + index, index);
-        case 7: GetDecisionMakers(); return BumpScriptRef_488(&g_c97e3c[index], index);
+        case 7: {
+            // asm 0x488c56..0x488c8e: GetDecisionMakers is called four times (before the test,
+            // on each side of it, and after the bump); order kept
+            GetDecisionMakers();
+            unsigned short* r = &g_c97e3c[index];
+            if (*r < 0xfffe) {
+                GetDecisionMakers();
+                ++*r;
+            } else {
+                GetDecisionMakers();
+                *r = 1;
+            }
+            GetDecisionMakers();
+            return *r << 16 | index;
+        }
         case 8: return BumpScriptRef_488(&gGroupIds_c96758[index], index);
     }
     return -1;

@@ -461,13 +461,20 @@ int Interior_c::Shop_PlaceEdgeUnits(int param_1, int param_2, int param_3, int p
     if (iVar2 != 3 && (iVar4 = iVar2 - iVar5, iVar4 >= 0) && (iVar2 = iVar5, iVar4 == 1)) {
         iVar2 = -iVar3 + 1;
     }
-    int kind = param_1;
-    if (param_1 == -1) {
-        if (g_c40ee8 > 0x32) kind = 0;
-        else if (g_c40ee8 < 0x1a) kind = (g_c40ee8 < 0xb) ? 9 : 6;
-        else kind = 3;
+    // Each kind is its own call site, as in the original (five calls to 0x5afe70).
+    if (param_1 != -1) {
+        self->Shop_Place3PieceUnit(param_1, param_2, param_3, param_4, iVar2);
+        return iVar2;
     }
-    self->Shop_Place3PieceUnit(kind, param_2, param_3, param_4, iVar2);
+    if (g_c40ee8 > 0x32) {
+        self->Shop_Place3PieceUnit(0, param_2, param_3, param_4, iVar2);
+    } else if (g_c40ee8 > 0x19) {
+        self->Shop_Place3PieceUnit(3, param_2, param_3, param_4, iVar2);
+    } else if (g_c40ee8 > 0xa) {
+        self->Shop_Place3PieceUnit(6, param_2, param_3, param_4, iVar2);
+    } else {
+        self->Shop_Place3PieceUnit(9, param_2, param_3, param_4, iVar2);
+    }
     return iVar2;
 }
 

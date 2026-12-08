@@ -594,10 +594,13 @@ void Draft_42a420(CVehicle* veh_, float tx, float ty, float vx, float vy,
         veh->m_autoPilot.m_nCruiseSpeed = 0;
         return;
     }
+    // Each reference to the player vehicle is its own call in the original (five calls here, 0x560da0 x5):
+    // the lookup for the speed is repeated inside the non-null branch, and the two later uses are fresh lookups too.
     CVehicle* pv = FindPlayerVehicle(-1, false);
     if (!pv) {
         veh->m_nCopsInCarTimer = 0;
     } else {
+        pv = FindPlayerVehicle(-1, false);
         float pvSpd = (float)sqrt(pv->m_moveSpeed[0] * pv->m_moveSpeed[0] +
                                   pv->m_moveSpeed[1] * pv->m_moveSpeed[1] +
                                   pv->m_moveSpeed[2] * pv->m_moveSpeed[2]);
@@ -607,10 +610,11 @@ void Draft_42a420(CVehicle* veh_, float tx, float ty, float vx, float vy,
             veh->m_nCopsInCarTimer = (unsigned short)(int)((float)veh->m_nCopsInCarTimer + gTimeStep * (float)16.66666603088379);
         }
     }
-    pv = FindPlayerVehicle(-1, false);
-    if (pv) {
-        if (!pv->IsUpsideDown()) {
-            if (((CPhysical*)pv)->m_vecMoveSpeed.Magnitude() >= (float)0.05000000074505806)
+    if (FindPlayerVehicle(-1, false)) {
+        CVehicle* pvUpright = FindPlayerVehicle(-1, false);
+        if (!pvUpright->IsUpsideDown()) {
+            CVehicle* pvMoving = FindPlayerVehicle(-1, false);
+            if (((CPhysical*)pvMoving)->m_vecMoveSpeed.Magnitude() >= (float)0.05000000074505806)
                 return;
             if (veh->m_nCopsInCarTimer < 0x9c5)
                 return;

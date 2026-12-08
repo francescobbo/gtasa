@@ -378,44 +378,55 @@ bool CTaskComplexKillCriminal::TrySetTarget(CPed* ped) {
 // Builds the task for `ev` (a switch on the task-type code) for the ped `ped`. Each case allocates its object
 // with TaskNew and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
+// The dispatch is the original's compare chain (ev > 0x2c5, then the cases below it), so the branch order matches.
+unsigned char Func_41d880();                // 0x41d880
+int Func_41d940(CVehicle* v);               // 0x41d940
 CTask* CTaskComplexCopInCar::CreateSubTask(int ev, CPed* ped) {
-    CVehicle* myPed = this->field_c;
-    CPed* pedPtr = ped;
-    switch (ev) {
-        case 0x2bc: {
-            (pedPtr->m_intelligence)->SetPedDecisionMakerType(6);
-            new CTaskComplexEnterCarAsPassenger(myPed, 0, false);
-            return 0;
+    if (ev > 0x2c5) {
+        if (ev == 0x44f) return new CTaskComplexPolicePursuit();
+        if (ev == 0x2d4) {
+            // 0x6b9c0a: the suspect's state picks the speed/ mode, then the car-drive mission is built
+            signed char mode;
+            float f;
+            if (m_Suspect->IsPlayer()) {
+                if (m_Suspect->m_nPedFlags & 0x100) {
+                    mode = (signed char)Func_41d880();
+                } else {
+                    mode = 0x2b;
+                }
+                f = (float)Func_41d940(this->field_c);
+            } else {
+                // 0x6b9c61: the car's handling value times 60 times 0.9f
+                f = (float)(*(float*)(this->field_c->m_pHandlingData + 0x88) * 60.0 * (double)0.9f); // handling +0x88 (float; name not proved)
+                if (m_Suspect->m_nPedFlags & 0x100) {
+                    int roll = rand(); // 0x853e0c _rand (CRT)
+                    mode = (char)(((roll & 3) < 2) ? 4 : 2);
+                } else {
+                    mode = 0x37;
+                }
+            }
+            CEntity* target = (m_Suspect->m_nPedFlags & 0x100) ? (CEntity*)m_Suspect->m_pVehicle : (CEntity*)m_Suspect;
+            return new CTaskComplexCarDriveMission(this->field_c, target, mode, (int)f, 10.0f);
         }
-        case 0x2bd: {
-            (pedPtr->m_intelligence)->SetPedDecisionMakerType(6);
-            new CTaskComplexEnterCarAsDriver(myPed);
-            return 0;
-        }
-        case 0x2c0: {
-            new CTaskComplexLeaveCar(myPed, 0, 0, 1, 0);
-            return 0;
-        }
-        case 0x2c5: {
-            new CTaskSimpleCarDrive(myPed, 0, 0);
-            return 0;
-        }
-        case 0xcb: {
-            new CTaskSimpleStandStill(0x3e8, true, false, 8.0f);
-            return 0;
-        }
-        case 0x44f: {
-            new CTaskComplexPolicePursuit();
-            return 0;
-        }
-        case 0x390: {
-            new CTaskComplexWanderCop(RandomRange(0, 8), 4);
-            return 0;
-        }
-        default:
-            // 0x2d4 (the subtask-state branch) and the rest are not reconstructed yet.
-            return 0;
+        if (ev == 0x390) return new CTaskComplexWanderCop(RandomRange(0, 8), 4);
+        return 0;
     }
+    if (ev == 0x2c5) return new CTaskSimpleCarDrive(this->field_c, 0, 0);
+    if (ev > 0x2bd) {
+        if (ev != 0x2c0) return 0;
+        ped->m_intelligence->SetPedDecisionMakerType(1);
+        return new CTaskComplexLeaveCar(this->field_c, 0, 0, 1, 0);
+    }
+    if (ev == 0x2bd) {
+        ped->m_intelligence->SetPedDecisionMakerType(6);
+        return new CTaskComplexEnterCarAsDriver(this->field_c);
+    }
+    if (ev == 0xcb) return new CTaskSimpleStandStill(0x3e8, true, false, 8.0f);
+    if (ev == 0x2bc) {
+        ped->m_intelligence->SetPedDecisionMakerType(6);
+        return new CTaskComplexEnterCarAsPassenger(this->field_c, 0, false);
+    }
+    return 0;
 }
 
 // 0x6ba020 target: ??_GCTaskComplexArrestPed@@UAEPAXI@Z

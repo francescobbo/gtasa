@@ -481,7 +481,7 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
         return 0;
     field_c = 0;
     if ((ped->m_nPedFlags & 0x100) == 0)
-        return (CTask*)Tail_6be(t);
+        return new CTaskComplexKillPedOnFoot(ped, -1, 0, 0, 0, 1);
     CVehicle* X = (CVehicle*)(intptr_t)ped->m_pVehicle;
     if (X->m_nVehicleType == 9 || X->m_nVehicleSubType == 2)
         return t->Func_6ba090(0x2bf, P);
@@ -500,11 +500,11 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
             }
             p->SetCurrentWeapon(a);
         }
-        return (CTask*)Tail20_6be(t);
+        return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)ped->m_pVehicle, 0, 0, 0);
     }
     if (!X->IsUpsideDown()) {
         if (!X->IsOnItsSide())
             return t->Func_6ba090(0x2d2, P);
     }
-    return (CTask*)Tail20_6be(t);
+    return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)ped->m_pVehicle, 0, 0, 0);
 }
