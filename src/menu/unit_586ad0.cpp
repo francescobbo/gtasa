@@ -7691,8 +7691,6 @@ void CMenuMgr::Func_5885a0() {
 }
 
 int Func_777250(int weaponType);                                                                                                           // 0x777250 the weapon type's skill stat
-extern float gBranchDraft_c0c1f0[11]; // 0xc0c1f0 per weapon skill stat 0x45..0x4f (unit_568ca0.cpp)
-extern float gBranchDraft_c0c168[11]; // 0xc0c168 per weapon skill stat 0x45..0x4f (unit_568ca0.cpp)
 extern unsigned char gClockDayOfWeek;                                                                                                          // 0xbfd4c3 day of the week
 static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)
@@ -7703,6 +7701,7 @@ static inline void StatBar_595(float x, short y, short barX, short barOff, float
 }
 // the player's stats box (bottom left): stat 0x40, the lung capacity when swimming or the current
 // weapon's skill, then stats 0x16, 0x17, 0x15, 0x19, and the day of the week
+extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 (unit_568ca0.cpp): 12.. and 46.. are the weapon skill entries, stat - 0x45
 // 0x595890
 void Func_595890() {
     if (gReplayMode == 1 || gCamera.field_3d)
@@ -7760,13 +7759,13 @@ void Func_595890() {
     } else if ((unsigned)(weapon - 0x16) <= 10) {
         PrintString(lx, (float)y, gText.Get("CURWSKL"));
         int stat = Func_777250(weapon);
-        float level = gBranchDraft_c0c1f0[stat - 0x45] * gBranchDraft_c0c168[stat - 0x45];
+        float level = gStatReactions_c0c138[46 + stat - 0x45] * gStatReactions_c0c138[12 + stat - 0x45];
         float v = Func_56f540(stat);
         float f;
         if (v > 999.0) {
             f = 1.0f;
         } else {
-            float t = (float)(gBranchDraft_c0c168[stat - 0x45] * 0.1 + v) / level;
+            float t = (float)(gStatReactions_c0c138[12 + stat - 0x45] * 0.1 + v) / level;
             t = (float)floor(t);
             f = (float)(level / 1000.0 * t);
         }
