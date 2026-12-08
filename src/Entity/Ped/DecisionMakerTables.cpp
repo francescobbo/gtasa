@@ -39,41 +39,47 @@ bool Func_6399d0(CTask* t);                                                     
 static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
 bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
+// name from gta-reversed (by behaviour): CDecisionMakerTypes::MakeDecision(CPed*, ...) (our class: CDecisionMakers)
 // 0x6233e0
-void CDecisionMakers::Func_6233e0(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2) {
-    CPedIntelligence* intel = ped->m_intelligence;
-    int dm = (char)a ? intel->m_nDecisionMakerTypeInGroup : intel->m_nDecisionMakerType;
+void CDecisionMakers::MakeDecision(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2) {
+    int dm;
+    if ((char)a)
+        dm = ped->m_intelligence->m_nDecisionMakerTypeInGroup;
+    else
+        dm = ped->m_intelligence->m_nDecisionMakerType;
     int d = eventMap[type];
     *out1 = 200;
     *out2 = -1;
     if (dm == -2)
-        default2.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+        default2.decisions[d].MakeDecision(rel, inVehicle, t0, t1, t2, t3, out1, out2);
     else if (dm == -1) {
         if (ped->m_createdBy == 2)
-            default1.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+            default1.decisions[d].MakeDecision(rel, inVehicle, t0, t1, t2, t3, out1, out2);
         else
-            default0.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+            default0.decisions[d].MakeDecision(rel, inVehicle, t0, t1, t2, t3, out1, out2);
     } else
-        makers[dm].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+        makers[dm].decisions[d].MakeDecision(rel, inVehicle, t0, t1, t2, t3, out1, out2);
 }
 
 // a group's response to an event type: from its decision maker (group +0x2c8), else the fifth
 // default (+0x2d0 == 1) or the fourth
 
+// name from gta-reversed (by behaviour): CDecisionMakerTypes::MakeDecision(CPedGroup*, ...) (an overload: distinct name here)
 // 0x6234f0
-short CDecisionMakers::Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3) {
+short CDecisionMakers::MakeGroupDecision(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3) {
     int d = eventMap[type];
-    int dm = ((CPedGroup*)group)->intel.field_298;
+    CPedGroup* g = (CPedGroup*)group;
+    int dm = g->intel.field_298;
     short out1 = 200;
     short out2;
     if (dm == -1) {
-        if (((CPedGroup*)group)->field_2d0 == 1)
-            default4.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
+        if (g->field_2d0 == 1)
+            default4.decisions[d].MakeDecision(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
         else
-            default3.decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
+            default3.decisions[d].MakeDecision(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
         return out1;
     }
-    makers[dm].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
+    makers[dm].decisions[d].MakeDecision(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
     return out1;
 }
 

@@ -136,9 +136,10 @@ void CAttractorScanner::Func_622610(CPed* ped) {
 // a potential-walk-into-ped event for the nearest scanned ped in front whose 0.7 sphere the ped's
 // go-to line crosses (skipped when both go the same way and the other is not slower)
 
+// name from gta-reversed (by behaviour): CDecisionMaker::MakeDecision
 // 0x6225d0
-void CDecisionMaker::Func_6225d0(int param_2, int param_3, char param_4, float param_5, float param_6, float param_7, unsigned int param_8, unsigned short* param_9, unsigned short* param_10) {
-    decisions[param_2].Func_620600(param_3, param_4, param_5, param_6, param_7, param_8, (short*)param_9, (short*)param_10);
+void CDecisionMaker::MakeDecision(int param_2, int param_3, char param_4, int param_5, int param_6, int param_7, unsigned int param_8, unsigned short* param_9, unsigned short* param_10) {
+    decisions[param_2].MakeDecision(param_3, param_4, param_5, param_6, param_7, param_8, (short*)param_9, (short*)param_10);
 }
 
 

@@ -453,7 +453,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
     if (!*veh || !(ped->m_nPedFlags & 0x100)) {
         ped->m_nPedFlags &= ~0x100;
         if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 0xfa);
+            gIkMgr.AbortLookAt(ped, 0xfa);
         return true;
     }
     CVehicle* v = *veh;
@@ -545,7 +545,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
     }
     if (GetAssociation(ped->m_rwObject, 0xa9)) {
         if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 0xfa);
+            gIkMgr.AbortLookAt(ped, 0xfa);
         if (m_nBoppingStartTime != -1)
             m_nBoppingStartTime = -1;
     } else

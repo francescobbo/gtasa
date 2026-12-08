@@ -552,7 +552,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVector pos = {x, y, z};
             if (ped != -1) {
                 CPed* p = gPedPool->GetAtRef(ped);
-                gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_COORD", p, 0, time, -1, &pos, 0, 0.25f, 500, 6, 1);
+                gIkMgr.LookAt("COMMAND_TASK_LOOK_AT_COORD", p, 0, time, -1, &pos, 0, 0.25f, 500, 6, 1);
             } else {
                 CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(0, time, -1, pos, 1, 0.25f, 1000, 3);
                 gSequences[gOpenSequence].AddTask(t);

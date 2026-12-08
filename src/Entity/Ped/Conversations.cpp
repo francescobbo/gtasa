@@ -335,9 +335,9 @@ void EndConversation_43d110() {
     if (gConversationPartner)
         ((CPed*)gConversationPartner)->EnableSpeech();
     if (gIkMgr.Func_635f30(player))
-        gIkMgr.Func_636020(player, 0xfa);
+        gIkMgr.AbortLookAt(player, 0xfa);
     if (gConversationPartner && gIkMgr.Func_635f30((CPed*)gConversationPartner))
-        gIkMgr.Func_636020((CPed*)gConversationPartner, 0xfa);
+        gIkMgr.AbortLookAt((CPed*)gConversationPartner, 0xfa);
 }
 
 // the ped is free to talk: on foot, no 0x61d2d0 / task 0x4b4 / event 0x13, not of ped type 5..7 (and,
@@ -703,8 +703,8 @@ void UpdatePedToPlayerConversations() {
                     g_9e0cc4_43d = gTimeMs;
                     g_9e0cc8_43d = gTimeMs;
                     ped->DisableSpeech(0);
-                    gIkMgr.Func_636750("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
-                    gIkMgr.Func_636750("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
+                    gIkMgr.LookAt("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
+                    gIkMgr.LookAt("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
                     return;
                 }
                 if ((rand() & 0xfff) == 3) {
@@ -722,10 +722,10 @@ void UpdatePedToPlayerConversations() {
                 ReleasePlayerConversation();
                 conv->EnableSpeech();
                 if (gIkMgr.Func_635f30(player))
-                    gIkMgr.Func_636020(player, 0xfa);
+                    gIkMgr.AbortLookAt(player, 0xfa);
                 if (!gIkMgr.Func_635f30((CPed*)gConversationPartner))
                     return;
-                gIkMgr.Func_636020((CPed*)gConversationPartner, 0xfa);
+                gIkMgr.AbortLookAt((CPed*)gConversationPartner, 0xfa);
                 if (g_9e0cc1_43d)
                     ((CPed*)gConversationPartner)->Say(0x38, 0, 1.0f, 0, 0, 0);
                 return;
@@ -790,7 +790,7 @@ void UpdatePedToPlayerConversations() {
     g_9e1528_43d = 0;
     ReleasePlayerConversation();
     if (gIkMgr.Func_635f30(player))
-        gIkMgr.Func_636020(player, 0xfa);
+        gIkMgr.AbortLookAt(player, 0xfa);
 }
 
 int gSettingUpConversationNumNodes; // 0x9e0cd8 CConversations::m_SettingUpConversationNumNodes

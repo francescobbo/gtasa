@@ -333,7 +333,7 @@ CTaskComplexAvoidOtherPedWhileWandering::~CTaskComplexAvoidOtherPedWhileWanderin
 // 0x693ad0
 void CTaskComplexAvoidOtherPedWhileWandering::EndLookAt(CPed* ped) {
     if ((field_5c & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
 }
 
 // 0x693b10
@@ -439,7 +439,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::StartLookAt(CPed* ped) {
     at.y += o.y;
     float z = o.z + at.z;
     at.z = (float)(z + 0.6100000143051147);
-    gIkMgr.Func_636750("TaskAvoidOthPed", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("TaskAvoidOthPed", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
     field_5c |= 1;
 }
 
@@ -947,7 +947,7 @@ CTask* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed* p) {
     if (0.707f <= dot)
         (p)->GetIntelligence()->SetTaskDuckSecondary(5000);
     else
-        gIkMgr.Func_636750("TaskInvDisturb", p, 0, 5000, -1, &m_pos, 0, 0.25f, 500, 3, 0);
+        gIkMgr.LookAt("TaskInvDisturb", p, 0, 5000, -1, &m_pos, 0, 0.25f, 500, 3, 0);
     if (m_entity == 0)
         return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)at, 3.0f, 0.2f);
     return new CTaskComplexTurnToFaceEntityOrCoord(m_entity, 3.0f, 0.2f);
@@ -1038,7 +1038,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
     if (HasCircledTarget(ped) && !bit4) {
         bit2 = 1;
         if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 0xfa);
+            gIkMgr.AbortLookAt(ped, 0xfa);
         return true;
     }
     if (ped->field_474 & 8) {
@@ -1118,14 +1118,14 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
             if (arrived)
                 bit2 = 1;
             if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
-                gIkMgr.Func_636020(ped, 0xfa);
+                gIkMgr.AbortLookAt(ped, 0xfa);
             return true;
         }
         ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
     }
     if (m_GoToFlags & 0x20) {
         if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 0xfa);
+            gIkMgr.AbortLookAt(ped, 0xfa);
         m_GoToFlags &= ~0x20;
     }
     LookBeyondTarget(ped);
@@ -3253,21 +3253,21 @@ void CTaskComplexAvoidEntity::LookBeyondTarget(CPed* ped) {
     at.x = d.x * 2.0 + t->x;
     at.y = t->y + d.y * 2.0;
     at.z = (float)(2.0 * d.z + q->z + 0.6100000143051147);
-    gIkMgr.Func_636750("TaskAvoidEntity", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("TaskAvoidEntity", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
     looking |= 1;
 }
 
 // 0x6944b0
 void CTaskComplexAvoidEntity::AbortLook(CPed* ped) {
     if ((looking & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
 }
 
 // 0x6944f0
 bool CTaskComplexAvoidEntity::MakeAbortable(CPed* p, int priority, CEvent* event) {
     CPed* ped = p;
     if ((looking & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
     return true;
 }
 
@@ -3275,7 +3275,7 @@ bool CTaskComplexAvoidEntity::MakeAbortable(CPed* p, int priority, CEvent* event
 CTask* CTaskComplexAvoidEntity::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     if ((looking & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
     return 0;
 }
 
@@ -3296,7 +3296,7 @@ CTask* CTaskComplexAvoidEntity::ControlSubTask(CPed* p) {
         }
     }
     if ((looking & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
     return 0;
 }
 
@@ -3366,7 +3366,7 @@ CTask* CTaskComplexAvoidEntity::CreateFirstSubTask(CPed* p) {
     if (FindSphereDetour((CEntity*)ped, &s, &start_pos, (CVector*)&field_20, &field_38, &detour_point))
         return new CTaskSimpleGoToPoint(move_state, &detour_point, 0.5f, 0, 0);
     if ((looking & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
     return 0;
 }
 

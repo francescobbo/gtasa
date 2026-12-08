@@ -662,7 +662,7 @@ int CPedGroupIntelligence::AddEvent(CEvent* e) {
         return false;
     CEvent* in = ((CEventGroupEvent*)e)->m_GroupEvent;
     if (in->HasEditableResponse()) {
-        ((CEventEditableResponse*)in)->Func_4bd620(group);
+        ((CEventEditableResponse*)in)->ComputeResponseTaskTypeForGroup(group);
         if (!((CEventEditableResponse*)in)->WillRespond())
             return false;
     }

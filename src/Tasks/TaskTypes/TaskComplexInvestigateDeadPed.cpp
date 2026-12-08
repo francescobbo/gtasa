@@ -123,7 +123,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateSubTask(int type, CPed* ped) {
             return new CTaskSimpleAchieveHeading(m_targetHeading, 0.5f, 0.2f);
         if (type == 203) {
             CTask* t = new CTaskSimpleStandStill(1000, false, false, 8.0f);
-            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, 0.25f, 500, 3, 0);
             return t;
         }
         if (type == 400)
@@ -221,7 +221,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type < 903) {
         if (type == 902) {
-            gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, m_lookDurMs, 5, 0, 0, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("TaskInvDeadPed", ped, (CEntity*)m_deadPed, m_lookDurMs, 5, 0, 0, 0.25f, 500, 3, 0);
             return new CTaskComplexSignalAtPed(m_deadPed, -1, false);
         }
         if (type == 203) {
@@ -249,7 +249,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateFirstSubTask(CPed* p) {
     m_pedInitalPos = *Pos_6c5ce0(ped);
     m_lookDurMs = 5000 - (int)((float)(rand() & 0xffff) * 0.000030517578125 * -2000.0);
     CTask* t = new CTaskSimpleStandStill(1000, false, false, 8.0f);
-    gIkMgr.Func_636750("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("TaskInvDeadPed", ped, (CEntity*)m_deadPed, 1000, 5, 0, 0, 0.25f, 500, 3, 0);
     return t;
 }
 

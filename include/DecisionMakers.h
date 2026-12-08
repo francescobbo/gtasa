@@ -14,7 +14,7 @@ struct CDecision {
     void Set(const CDecision* src);
     CDecision& operator=(const CDecision& src); // 0x5d7430 Set(&src), returns this
     void Func_61c8f0(int task, const float* p, const int* f); // 0x61c8f0 the response into the first unused slot
-    void Func_620600(int column, char inVehicle, float ex1,float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
+    void MakeDecision(int column, char inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                                                                                                           // +0x0
     unsigned char probs[6][4];                                                                                              // +0x18
     unsigned char flags[6][2];                                                                                              // +0x30
@@ -29,7 +29,7 @@ struct CDecisionMaker {
     bool Func_61ef70(int i);                                                             // 0x61ef70 decision i has a response
     void SetDecision(int event, const CDecision* source);                         // 0x61eee0
     void AddDecisionResponse(int event, int task, const float* probs, const int* flags); // 0x61ef40
-    void Func_6225d0(int param_2, int param_3, char param_4, float param_5, float param_6, float param_7, unsigned int param_8, unsigned short* param_9, unsigned short* param_10); // 0x6225d0 decisions[param_2].Func_620600 (this + param_2 * 0x3c)
+    void MakeDecision(int param_2, int param_3, char param_4, int param_5, int param_6, int param_7, unsigned int param_8, unsigned short* param_9, unsigned short* param_10); // 0x6225d0 decisions[param_2].MakeDecision (this + param_2 * 0x3c)
     CDecision decisions[41];
     CDecisionMaker* Func_5dab40(const CDecisionMaker* src); // 0x5dab40 Set of every decision, returns this (an operator= by behaviour)
 };
@@ -61,8 +61,8 @@ public:
     void Remove(int i);                                                                                                              // 0x6208d0
     int Add(const CDecision* src, unsigned char type, unsigned char group);                                                   // 0x6235b0  (from Entity/Ped/PotentialCollisionScanner.cpp)
     int Func_623650(int a0, int a1, int a2);                                                                                         // 0x623650  (from Scripts/StreamedScripts.cpp)
-    short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3);                               // 0x6234f0  (from Events/CEvent.cpp)
-    void Func_6233e0(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from Events/CEvent.cpp)
+    short MakeGroupDecision(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3);                               // 0x6234f0  (from Events/CEvent.cpp)
+    void MakeDecision(CPed* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from Events/CEvent.cpp)
     void Func_6209c0(int index, int a);                                                                                              // 0x6209c0  (from Scripts/Brains.cpp)
     void Func_620a10(int index, int a, int b, float* chances, int* tasks);                                                           // 0x620a10  (from Scripts/Brains.cpp)
     int field_0;                                                                                                                     // +0x0: count

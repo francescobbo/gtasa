@@ -509,14 +509,14 @@ static void TellGroup_6637(CPed* ped, bool leaderQuit) {
 // occupants glance at the ped (look-at "TaskEnterCar", 2..4 s for friends, else 6..10 s)
 static void LookAt_6637(CPed* occupant, CPed* ped) {
     int base, r;
-    if ((ped->m_intelligence)->IsFriendlyWith(occupant) || PedsInSameGroup(ped, occupant)) {
+    if ((char)(ped->m_intelligence)->IsFriendlyWith(occupant) || PedsInSameGroup(ped, occupant)) {
         r = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -1000.0);
         base = 2000;
     } else {
         r = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -2000.0);
         base = 6000;
     }
-    gIkMgr.Func_636750("TaskEnterCar", occupant, ped, base - r, 5, 0, 0, 0.5f, 0x15e, 3, 0);
+    gIkMgr.LookAt("TaskEnterCar", occupant, ped, base - r, 5, 0, 0, 0.5f, 0x15e, 3, 0);
 }
 // the subtask after reaching the door: a moving vehicle (0.1 / 0.2 for players) ends it (0x516 /
 // 0xd0); flag 2: open the door (0x322 / 0x323) while it is free; cars: open, or with the seat

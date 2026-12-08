@@ -616,7 +616,7 @@ void CPed::Func_629740(bool on) {
     gPedGroups[data->m_nPlayerGroup].m_bMembersEnterLeadersVehicle = 1;
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.SetDefaultTaskAllocatorType(5);
     CEventPlayerCommandToGroupAttack ev(0);
-    ev.Func_4bd620(&gPedGroups[this->m_playerData->m_nPlayerGroup]);
+    ev.ComputeResponseTaskTypeForGroup(&gPedGroups[this->m_playerData->m_nPlayerGroup]);
     if (ev.WillRespond()) {
         CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
         e->field_e = ev.field_e;
@@ -710,7 +710,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         g = this->m_playerData->m_nPlayerGroup;
         gPedGroups[g].intel.SetDefaultTaskAllocatorType(5);
         CEventPlayerCommandToGroupAttack ev(0);
-        ev.Func_4bd620(&gPedGroups[this->m_playerData->m_nPlayerGroup]);
+        ev.ComputeResponseTaskTypeForGroup(&gPedGroups[this->m_playerData->m_nPlayerGroup]);
         if (ev.WillRespond()) {
             CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
             e->field_e = ev.field_e;
@@ -761,7 +761,7 @@ if (pad->Func_551bf0()) {
                     gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle = 1;
                     GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
                     CEventPlayerCommandToGroupAttack ev(0);
-                    ev.Func_4bd620(&gPedGroups[m_playerData->m_nPlayerGroup]);
+                    ev.ComputeResponseTaskTypeForGroup(&gPedGroups[m_playerData->m_nPlayerGroup]);
                     if (ev.WillRespond()) {
                         CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
                         e->field_e = ev.field_e;

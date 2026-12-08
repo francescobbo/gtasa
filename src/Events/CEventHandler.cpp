@@ -84,7 +84,7 @@ static CVector* Pos_4c1(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
 static void Look_4c1(CPed* me, CPed* other, int time) {
-    gIkMgr.Func_636750("CompPlayerCollPedResp", me, (CEntity*)other, time, 5, 0, true, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("CompPlayerCollPedResp", me, (CEntity*)other, time, 5, 0, true, 0.25f, 500, 3, 0);
 }
 
 float g_9484d0 = 60.0f; // 0x9484d0
@@ -261,7 +261,7 @@ void CEventHandler::ComputeDeadPedResponse(CEvent* ev, CTask* active, CTask* sim
             return;
         if (cam->Func_516350())
             return;
-        gIkMgr.Func_636750("CompDeadPedResp", ped, (CEntity*)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
+        gIkMgr.LookAt("CompDeadPedResp", ped, (CEntity*)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
         return;
     }
     CTask* t;
@@ -364,7 +364,7 @@ void CEventHandler::ComputeSexyVehicleResponse(CEvent* ev, CTask* active, CTask*
         return;
     g_c97e88.Add(8, (CPed*)veh);
     m_EventResponseTask = new CTaskSimpleStandStill(5000, false, false, 8.0f);
-    gIkMgr.Func_636750("CompSexyVhclResp", ped, veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("CompSexyVhclResp", ped, veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
 }
 
 

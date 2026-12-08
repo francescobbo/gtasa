@@ -345,7 +345,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (h != -1) {
                 CPed* ped = gPedPool->GetAtRef(h);
                 if (gIkMgr.Func_635f30(ped))
-                    gIkMgr.Func_636020(ped, 500);
+                    gIkMgr.AbortLookAt(ped, 500);
             } else {
                 CTaskSimpleClearLookAt* t = new CTaskSimpleClearLookAt();
                 gSequences[gOpenSequence].AddTask((CTask*)t);
@@ -412,7 +412,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 time = 0x7fffffff;
             CCutsceneObject* o = gObjectPool->GetAtRef(oh);
             if (ped != -1) {
-                gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_OBJECT", gPedPool->GetAtRef(ped), (CEntity*)o, time, -1, 0, false, 0.25f, 500, 6, 1);
+                gIkMgr.LookAt("COMMAND_TASK_LOOK_AT_OBJECT", gPedPool->GetAtRef(ped), (CEntity*)o, time, -1, 0, false, 0.25f, 500, 6, 1);
             } else {
                 CVector zero = {0.0f, 0.0f, 0.0f};
                 CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt((CEntity*)o, time, -1, zero, 1, 0.25f, 1000, 3);

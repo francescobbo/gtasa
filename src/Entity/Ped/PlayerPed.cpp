@@ -442,7 +442,7 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3) {
     if (a1) {
         short local32 = 0; // sic: the original reads an uninitialised stack word here
         CEventPlayerCommandToGroupAttack oa(0); // ctor 0x6119b0 (base 0x4b9dc0 inlined; the asm stores the vtable 0x8b739c), dtor 0x4b9e60
-        oa.Func_4bd620(&gPedGroups[idx]);      // 0xc96780 + idx * 0x2d4 (asm: the event is the receiver)
+        oa.ComputeResponseTaskTypeForGroup(&gPedGroups[idx]);      // 0xc96780 + idx * 0x2d4 (asm: the event is the receiver)
         if (oa.WillRespond()) {
             CEventPlayerCommandToGroupGather* ev = new CEventPlayerCommandToGroupGather(0);
             ev->field_e = local32;

@@ -1025,7 +1025,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
         return false;
     CPed* drv = veh->m_driver;
     if (drv) {
-        if (drv->m_createdBy == 2 || drv->IsPlayer() || (ped->m_intelligence)->IsFriendlyWith(veh->m_driver) || PedsInSameGroup(ped, veh->m_driver))
+        if (drv->m_createdBy == 2 || drv->IsPlayer() || (char)(ped->m_intelligence)->IsFriendlyWith(veh->m_driver) || PedsInSameGroup(ped, veh->m_driver))
             return false;
     }
     CPedGroup* g = FindPedGroupOf(ped);

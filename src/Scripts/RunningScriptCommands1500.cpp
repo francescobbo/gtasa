@@ -535,7 +535,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                     return 0; // no free seat
             }
             CEventLeaderEnteredCarAsDriver ev2(veh);
-            ev2.Func_4bd620(grp);
+            ev2.ComputeResponseTaskTypeForGroup(grp);
             if (ev2.field_e == 0x5e9) {
                 CEventLeaderEnteredCarAsDriver* e = new CEventLeaderEnteredCarAsDriver(veh);
                 CEventGroupEvent ge(leader, (CEvent*)e);

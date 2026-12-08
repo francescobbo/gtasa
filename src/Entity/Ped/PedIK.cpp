@@ -226,7 +226,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIkMgr.Func_636750("CompDoDealResp", q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("CompDoDealResp", q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = o;
     return 0;
@@ -279,7 +279,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIkMgr.Func_636750("CompGreetResp", q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("CompGreetResp", q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = o;
     return 0;
@@ -625,7 +625,7 @@ CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* o = (CPed*)src;
     if (!g->field_2d0 && o->IsPlayer()) {
         CPed* l = g->membership.leader;
-        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !l->GetIntelligence()->IsFriendlyWith(o))
+        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !(char)l->GetIntelligence()->IsFriendlyWith(o))
             ((CEventEditableResponse*)e)->field_e = 0x5de;
     }
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -680,7 +680,7 @@ CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
         return r;
     if (!g->field_2d0 && src->IsPlayer()) {
         CPed* l = g->membership.leader;
-        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !l->GetIntelligence()->IsFriendlyWith(src))
+        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !(char)l->GetIntelligence()->IsFriendlyWith(src))
             ((CEventEditableResponse*)e)->field_e = 0x5de;
     }
     switch (resp) {

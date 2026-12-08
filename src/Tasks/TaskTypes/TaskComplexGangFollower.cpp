@@ -231,7 +231,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
         if (who == ped)
             who = field_10;
         if (who)
-            gIkMgr.Func_636750("TaskGangFollower", ped, who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
+            gIkMgr.LookAt("TaskGangFollower", ped, who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
     }
     if (!bit0 || ped->m_nMoveState >= 6)
         return m_pSubTask;
@@ -244,7 +244,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
         bool anim = a1 || a2 || a3 || a4;
         if (anim) {
             if (gIkMgr.Func_635f30(ped))
-                gIkMgr.Func_636020(ped, 250);
+                gIkMgr.AbortLookAt(ped, 250);
             ped->field_474 |= 0x400000;
             if ((a2 && 0.5f > a2->currentTime) || (!(a2 && 0.5f > a2->currentTime) && a4 && 0.5f > a4->currentTime)) {
                 if (!timer_started) {

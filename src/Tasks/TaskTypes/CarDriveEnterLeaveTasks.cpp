@@ -330,7 +330,7 @@ void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
             return;
         float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 100.0) < 5)
-            gIkMgr.Func_636750("DriveCar", ped, (CPed*)FindPlayerPed(0), 3000, 5, 0, false, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("DriveCar", ped, (CPed*)FindPlayerPed(0), 3000, 5, 0, false, 0.25f, 500, 3, 0);
     } else if (m == 0xf || m == 0x10) {
         if (gIkMgr.Func_635f30(ped))
             return;
@@ -342,9 +342,9 @@ void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
         CVehicle* t = (CVehicle*)te; // the type test above: a vehicle
         CPed* d = t->m_driver;
         if (d)
-            gIkMgr.Func_636750("DriveCar", ped, (CEntity*)d, 3000, 5, 0, false, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("DriveCar", ped, (CEntity*)d, 3000, 5, 0, false, 0.25f, 500, 3, 0);
         else
-            gIkMgr.Func_636750("DriveCar", ped, (CEntity*)t, 3000, -1, 0, false, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("DriveCar", ped, (CEntity*)t, 3000, -1, 0, false, 0.25f, 500, 3, 0);
     }
 }
 
@@ -362,7 +362,7 @@ bool CTaskSimpleCarDrive::MakeAbortable(CPed* p, int prio, CEvent* ev) {
             t.ProcessPed(ped);
         }
         if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 250);
+            gIkMgr.AbortLookAt(ped, 250);
         return true;
     }
     field_5c |= 8;
@@ -920,7 +920,7 @@ CTaskComplexScreamInCarThenLeave::CTaskComplexScreamInCarThenLeave(CVehicle* veh
 // 0x65fe40
 void CTaskSimpleCarDrive::StopIKLook(CPed* ped) {
     if (gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
 }
 
 // 0x6600b0

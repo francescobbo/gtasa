@@ -60,7 +60,7 @@ void CTaskSimpleIKChain::StartBlendOut(int time) {
     if (!m_IsBlendingOut) {
         if (m_Duration == -1)
             m_Duration = 0;
-        int end = time + gTimeMs;
+        int end = gTimeMs + time;
         m_IsBlendingOut = 1;
         m_EndTime = end;
     }
@@ -134,14 +134,12 @@ CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(const char* name, CEntity* ent, int tim
     m_Blend = 0.0f;
     m_EffectorOffset.x = 0.0f;
     m_EffectorBone = 5;
-    m_OffsetPos.x = offset.x;
     m_EffectorOffset.y = 0.05f;
     m_EffectorOffset.z = 0.0f;
-    m_OffsetPos.y = offset.y;
+    m_OffsetPos = offset;
     m_bUseTorso = b;
     m_IKChain = nullptr;
     m_TargetEntity = ent;
-    m_OffsetPos.z = offset.z;
     m_nPriority = c;
     m_IsBlendingOut = 0;
     if (ent) {
@@ -232,10 +230,11 @@ CTask* CTaskSimpleIKPointArm::Clone() {
     return (CTask*)n;
 }
 
+// name from gta-reversed (by behaviour): CTaskSimpleIKLookAt::UpdateLookAtInfo
 // 0x6564b0
 // a new target for the look-at: entity (referenced, +0x40 set when there is one), its bone and offset,
 // how long (time ms) and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0)
-void CTaskSimpleIKLookAt::Func_6564b0(const char* unused0, CPed* ped, CEntity* entity, int time, int boneId, CVector offset,
+void CTaskSimpleIKLookAt::UpdateLookAtInfo(const char* unused0, CPed* ped, CEntity* entity, int time, int boneId, CVector offset,
                                       bool useTorso, float speed, int blendTime, int priority) {
     if (m_TargetEntity)
         m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
@@ -246,21 +245,21 @@ void CTaskSimpleIKLookAt::Func_6564b0(const char* unused0, CPed* ped, CEntity* e
     } else {
         m_TargetEntityExisted = 0;
     }
-    m_Speed = speed;
     m_OffsetPos = offset;
-    m_bUseTorso = useTorso;
     field_2c = boneId;
+    m_bUseTorso = useTorso;
+    m_Speed = speed;
     m_Duration = time;
     m_BlendDuration = blendTime;
+    unsigned now = gTimeMs;
     m_TargetBlend = 1.0f;
-    m_EndTime = time + gTimeMs;
-    m_TargetTime = gTimeMs + blendTime;
+    m_EndTime = time + now;
+    m_TargetTime = now + blendTime;
     m_IsBlendingOut = 0;
     if (m_IKChain) {
-        IKChain_c* chain = m_IKChain;
-        chain->UpdateEntity(m_TargetEntity);
-        chain->UpdateOffset(field_2c, m_OffsetPos);
-        chain->UpdateTarget(1);
+        m_IKChain->UpdateEntity(m_TargetEntity);
+        m_IKChain->UpdateOffset(field_2c, m_OffsetPos);
+        m_IKChain->UpdateTarget(1);
     }
 }
 
@@ -302,7 +301,7 @@ bool CTaskSimpleIKPointArm::CreateIKChain(CPed* ped) {
 // 0x656830
 // a new target for the point-arm task: entity (referenced, +0x40 set when there is one), bone and offset, the
 // move speed and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0). Same
-// shape as CTaskSimpleIKLookAt::Func_6564b0 (TaskSimpleIKChain.cpp).
+// shape as CTaskSimpleIKLookAt::UpdateLookAtInfo (TaskSimpleIKChain.cpp).
 void CTaskSimpleIKPointArm::SetTarget(const char* name, CEntity* entity, int boneId, CVector offset, float speed, int blendTime) {
     if (m_TargetEntity)
         m_TargetEntity->CleanUpOldReference(&m_TargetEntity);

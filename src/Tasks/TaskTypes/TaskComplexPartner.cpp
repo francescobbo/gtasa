@@ -758,7 +758,7 @@ CTask* CTaskComplexPartner::ControlSubTask(CPed* p) {
     ped->ReleaseHeldEntity(1);
     StreamRequiredAnims();
     if (gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 500);
+        gIkMgr.AbortLookAt(ped, 500);
     return m_pSubTask;
 }
 
@@ -945,9 +945,9 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
         }
         if (v->field_16) {
             if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 80)
-                gIkMgr.Func_636750("TaskBeInCouple", ped, (CEntity*)v->m_Partner, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+                gIkMgr.LookAt("TaskBeInCouple", ped, (CEntity*)v->m_Partner, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
             if (!gIkMgr.Func_635f30(v->m_Partner) && RandomRange(0, 100) > 80)
-                gIkMgr.Func_636750("TaskBeInCouple", v->m_Partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+                gIkMgr.LookAt("TaskBeInCouple", v->m_Partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
         }
         return v->m_pSubTask;
     }

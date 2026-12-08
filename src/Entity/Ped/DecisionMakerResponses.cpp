@@ -82,14 +82,12 @@ CDecision::CDecision() {
 // column > 0) weighted by their column byte; the choice always gets 6 entries (the unused ones
 // type 200 weight 0), out2 -1
 
+// name from gta-reversed (by behaviour): CDecision::MakeDecision
 // 0x620600
-void CDecision::Func_620600(int column, char inVehicle, float ex1_f, float ex2_f, float ex3_f, int preferred, short* type, short* out2) {
-    int ex2 = *(int*)&ex2_f;
-    int ex1 = *(int*)&ex1_f;
-    int ex3 = *(int*)&ex3_f;
+void CDecision::MakeDecision(int column, char inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2) {
     CDecisionChoice choice;
-    int cand[6];
     unsigned char w[6];
+    int cand[8]; // the original's frame has 8 bytes between cand and w (only 6 are used)
     for (int k = 0; k < 6; k++) {
         choice.types[k] = 200;
         choice.cum[k] = 0.0f;
@@ -97,14 +95,19 @@ void CDecision::Func_620600(int column, char inVehicle, float ex1_f, float ex2_f
         w[k] = 0;
     }
     int n = 0;
-    for (int i = 0; i < 6; i++) {
+    int veh = inVehicle != 0;
+    const int* tp = types;
+    int i = 0;
+    do {
         unsigned char b = probs[i][column];
-        if (b && types[i] != -1 && types[i] != ex1 && types[i] != ex2 && types[i] != ex3 && flags[i][inVehicle]) {
-            cand[n] = types[i];
+        if (b && *tp != -1 && *tp != ex1 && *tp != ex2 && *tp != ex3 && flags[i][veh]) {
+            cand[n] = *tp;
             w[n] = b;
             n++;
         }
-    }
+        tp++;
+        i++;
+    } while (i < 6);
     *type = 200;
     if (n <= 0) {
         *out2 = -1;

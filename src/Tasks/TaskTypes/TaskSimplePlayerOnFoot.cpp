@@ -562,7 +562,7 @@ look:
                 if (dot > 0.0f) {
                     if (!gIkMgr.Func_635f30(ped) || gIkMgr.Func_635f70(ped) != t) {
                         int part = t->m_type == 3 ? 5 : -1;
-                        gIkMgr.Func_636750("ProcPlyrWeapon", ped, t, 9999999, part, 0, 0, 0.25f, 500, 3, 0);
+                        gIkMgr.LookAt("ProcPlyrWeapon", ped, t, 9999999, part, 0, 0, 0.25f, 500, 3, 0);
                     }
                     m_LookingAtEntity = t;
                     return;
@@ -570,7 +570,7 @@ look:
             }
         }
         if (m_LookingAtEntity && gIkMgr.Func_635f30(ped) && gIkMgr.Func_635f70(ped) == m_LookingAtEntity)
-            gIkMgr.Func_636020(ped, 250);
+            gIkMgr.AbortLookAt(ped, 250);
         m_LookingAtEntity = t;
     }
 }

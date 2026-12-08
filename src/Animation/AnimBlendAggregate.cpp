@@ -2677,11 +2677,9 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name) {
 // the clump's association with the anim id (0 if none)
 // 0x4e07c0
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id) {
-    for (void** l = (void**)**RWPLUGINOFFSET(void**, clump, gPluginAnim); l; l = (void**)*l) {
-        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
-        if (a->animId == id)
-            return a;
-    }
+    for (void** l = (void**)**RWPLUGINOFFSET(void**, clump, gPluginAnim); l; l = (void**)*l)
+        if (CAnimBlendAssociation::FromLink(l)->animId == id)
+            return CAnimBlendAssociation::FromLink(l);
     return 0;
 }
 

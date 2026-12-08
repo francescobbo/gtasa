@@ -44,14 +44,14 @@ int CTaskSimpleAchieveHeading::GetTaskType() { return 902; }
 void CTaskSimpleAchieveHeading::QuitIK(CPed* p) {
     CPed* ped = p;
     if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
 }
 
 // 0x691560
 bool CTaskSimpleAchieveHeading::MakeAbortable(CPed* p, int priority, CEvent* ev) {
     CPed* ped = p;
     if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
     if (priority == 2) {
         ped->m_fAimingRotation = ped->m_fCurrentRotation;
         ped->ResetTurnSpeed();
@@ -83,7 +83,7 @@ void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
     float cs = cosf(m_DesiredHeadingRad);
     pt.y = cs + cs + q->y;
     pt.z = (float)(q->z + 0.61);
-    gIkMgr.Func_636750("TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
     field_14 |= 1;
 }
 
@@ -106,7 +106,7 @@ bool CTaskSimpleAchieveHeading::ProcessPed(CPed* p) {
     ped->m_fAimingRotation = ped->m_fCurrentRotation;
     ped->ResetTurnSpeed();
     if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 250);
+        gIkMgr.AbortLookAt(ped, 250);
     return true;
 }
 

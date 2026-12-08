@@ -960,14 +960,50 @@ void CEntity::RegisterReference(CEntity** ptr) {
         if (r->ptr == ptr)
             return;
     if (!gFreeReferences_568) {
-        PrunePool_568(gPedPool);
-        if (!gFreeReferences_568)
-            PrunePool_568(gVehiclePool);
-        if (!gFreeReferences_568)
-            PrunePool_568(gObjectPool);
+        ObjectPool<CPed>* pool = gPedPool;
+        for (int i = pool->size; i;) {
+            i--;
+            if (!pool->flags[i].free) {
+                CEntity* e = &pool->objects[i];
+                if (e) {
+                    e->PruneReferences();
+                    if (gFreeReferences_568)
+                        goto found;
+                }
+            }
+        }
+        if (!gFreeReferences_568) {
+            ObjectPool<CVehiclePoolSlot>* vpool = gVehiclePool;
+            for (int i = vpool->size; i;) {
+                i--;
+                if (!vpool->flags[i].free) {
+                    CEntity* e = &vpool->objects[i];
+                    if (e) {
+                        e->PruneReferences();
+                        if (gFreeReferences_568)
+                            goto found;
+                    }
+                }
+            }
+        }
+        if (!gFreeReferences_568) {
+            ObjectPool<CCutsceneObject>* opool = gObjectPool;
+            for (int i = opool->size; i;) {
+                i--;
+                if (!opool->flags[i].free) {
+                    CEntity* e = &opool->objects[i];
+                    if (e) {
+                        e->PruneReferences();
+                        if (gFreeReferences_568)
+                            goto found;
+                    }
+                }
+            }
+        }
         if (!gFreeReferences_568)
             return;
     }
+found:
     CReference* r = gFreeReferences_568;
     gFreeReferences_568 = r->next;
     r->next = m_references;

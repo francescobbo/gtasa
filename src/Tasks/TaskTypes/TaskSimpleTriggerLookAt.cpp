@@ -53,7 +53,7 @@ CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
 // 0x656ad0
 bool CTaskSimpleTriggerLookAt::ProcessPed(CPed* ped) {
     if (!m_NonNullEntity || m_Entity)
-        gIkMgr.Func_636750("TaskTriggerLookAt", ped, m_Entity, m_Time, m_OffsetBoneTag, &m_OffsetPos, m_UseTorso, m_Speed,
+        gIkMgr.LookAt("TaskTriggerLookAt", ped, m_Entity, m_Time, m_OffsetBoneTag, &m_OffsetPos, m_UseTorso, m_Speed,
                                m_BlendTime, m_Priority, 0);
     return true;
 }

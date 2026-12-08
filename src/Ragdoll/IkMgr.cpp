@@ -278,8 +278,9 @@ CEntity* CIkMgr::Func_635f70(CPed* ped) {
 }
 
 // End the primary IK chain over the specified blend-out duration.
+// name from gta-reversed (by behaviour): IKChainManager_c::AbortLookAt
 // 0x636020
-void CIkMgr::Func_636020(CPed* ped, int t) {
+void CIkMgr::AbortLookAt(CPed* ped, int t) {
     CTaskManager* tasks = ped->GetIntelligence()->GetTaskManager();
     CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)tasks->GetTaskSecondary(5);
     CTaskSimpleIKChain* chain = manager->GetTaskAtSlot(0);
@@ -401,8 +402,9 @@ CListLink* CIkMgr::Func_6364f0(const char* name, int a2, CPed* a3, int a4, CVect
 
 // whether the ped (alive, with a frame, visible) is within range of the camera (always in mode 7
 // or for a range of 999 and more)
+// name from gta-reversed (by behaviour): IKChainManager_c::CanAccept
 // 0x636590
-bool CIkMgr::Func_636590(CPed* ped, float range) {
+bool CIkMgr::CanAccept(CPed* ped, float range) {
     RwObject* rw = ped->m_rwObject;
     if (!rw || !&rw->parent->modelling)
         return false;
@@ -410,54 +412,66 @@ bool CIkMgr::Func_636590(CPed* ped, float range) {
         return false;
     if (gCamera.field_830 == 7)
         return true;
-    if (!(range < 999.0))
-        return true;
-    CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    float dx = pp->x - cp->x;
-    float dy = pp->y - cp->y;
-    float dz = pp->z - cp->z;
-    float d2 = dx * dx + dy * dy + dz * dz;
-    if (d2 > range * range)
-        return false;
+    if (range < 999.0) {
+        CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
+        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        CVector d;
+        d.x = pp->x - cp->x;
+        d.y = pp->y - cp->y;
+        d.z = pp->z - cp->z;
+        float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (d2 > range * range)
+            return false;
+    }
     return true;
 }
 
 // whether the ped may get an IK task now (in range, not in one of the anims 0x12b-0x12e); a ped
 // flagged 0x400000 (+0x474) instead has its running one told to end (0x656060)
+// name from gta-reversed (by behaviour): IKChainManager_c::CanAcceptLookAt
 // 0x636670
-bool CIkMgr::Func_636670(CPed* ped) {
-    if (!Func_636590(ped, 20.0f))
+bool CIkMgr::CanAcceptLookAt(CPed* ped) {
+    if (!CanAccept(ped, 20.0f))
         return false;
     if (ped->field_474 & 0x400000) {
         CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
         CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)tm->GetTaskSecondary(5);
         if (t && t->GetTaskAtSlot(0)) {
-            CTaskSimpleIKChain* s = ((CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5))->GetTaskAtSlot(0);
+            CTaskSimpleIKManager* t2 = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+            CTaskSimpleIKChain* s = t2->GetTaskAtSlot(0);
             if (s)
                 s->StartBlendOut(250);
         }
         return false;
     }
-    if ((ped->m_member50c.m_flags >> 4) & 1)
+    unsigned flags = ped->m_member50c.m_flags;
+    bool busy = ((flags >> 4) & 1) != 0;
+    if (busy)
         return false;
-    RwObject* clump = ped->m_rwObject;
-    if (GetAssociation(clump, 0x12b) || GetAssociation(clump, 0x12c) || GetAssociation(clump, 0x12d))
+    if (GetAssociation(ped->m_rwObject, 0x12b))
         return false;
-    return GetAssociation(ped->m_rwObject, 0x12e) == 0;
+    if (GetAssociation(ped->m_rwObject, 0x12c))
+        return false;
+    if (GetAssociation(ped->m_rwObject, 0x12d))
+        return false;
+    if (GetAssociation(ped->m_rwObject, 0x12e))
+        return false;
+    return true;
 }
 
 // starts (or updates) the ped's IK task: the secondary slot 5 task is created when missing, its
 // sub task 0 (0x5c) created or updated when the priority a10 allows
+// name from gta-reversed (by behaviour): IKChainManager_c::LookAt (our class: CIkMgr)
 // 0x636750
-void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5, CVector* pos, bool a7,
+void CIkMgr::LookAt(const char* a1, CPed* ped, CEntity* a3, int a4, int a5, CVector* pos, bool a7,
                                 float a8, int a9, int a10, char force) {
-    if (!force && (!Func_636670(ped) || g_ca21d4_636))
+    if (!force && (!CanAcceptLookAt(ped) || g_ca21d4_636))
         return;
-    CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
-    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)tm->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t) {
-        CTaskSimpleIKManager* nt = new CTaskSimpleIKManager();
+        CTaskSimpleIKManager* EmitIKManager(void* p); // src/Tasks/TaskTypes/TaskSimpleIKManager.cpp
+        void* mem = CTask::operator new(0x1c);
+        CTaskSimpleIKManager* nt = mem ? EmitIKManager(mem) : 0;
         (ped->GetIntelligence()->GetTaskManager())->SetTaskSecondary((CTask*)nt, 5);
         t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     }
@@ -468,28 +482,28 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
     if (pos)
         v = *pos;
     CTaskSimpleIKLookAt* s = (CTaskSimpleIKLookAt*)t->GetTaskAtSlot(0);
-    if (!s) {
-        CTaskSimpleIKLookAt* nt = new CTaskSimpleIKLookAt(a1, a3, a4, a5, v, a7, a8, a9, a10);
-        t->AddIKChainTask(nt, 0);
+    if (s) {
+        if (a10 < s->m_nPriority)
+            return;
+        if (a7) {
+            if (!s->m_bUseTorso)
+                a7 = false;
+        } else if (s->m_bUseTorso) {
+            AbortLookAt(ped, 250);
+            return;
+        }
+        s->UpdateLookAtInfo(a1, ped, a3, a4, a5, v, a7, a8, a9, a10);
         return;
     }
-    if (a10 < s->m_nPriority)
-        return;
-    if (a7) {
-        if (!s->m_bUseTorso)
-            a7 = false;
-    } else if (s->m_bUseTorso) {
-        Func_636020(ped, 250);
-        return;
-    }
-    s->Func_6564b0(a1, ped, a3, a4, a5, v, a7, a8, a9, a10);
+    CTaskSimpleIKLookAt* nt = new CTaskSimpleIKLookAt(a1, a3, a4, a5, v, a7, a8, a9, a10);
+    t->AddIKChainTask(nt, 0);
 }
 
 // the ped's IK task (created when missing) gets (or updates) sub task chain + 1 (0x6565a0)
 // 0x636940
 void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, CEntity* target, int a5, CVector* pos, float a7,
                                 int a8, float range) {
-    if (!Func_636590(ped, range))
+    if (!CanAccept(ped, range))
         return;
     CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t) {
@@ -540,8 +554,9 @@ CIKBone* IKChain_c::GetBoneNodeFromTag(int param_2) {
 
 // 0x635ba0
 void IKChain_c::UpdateOffset(int boneId, CVector offset) {
-    field_38 = offset;
+    CVector v = offset;
     m_OffsetBone = boneId;
+    field_38 = v;
 }
 
 // 0x636320

@@ -82,7 +82,7 @@ static CTask* Say_4c6() {
     return new CTaskSimpleSay(0x1c, -1);
 }
 static void Look_4c6(CPed* me, CPed* other) {
-    gIkMgr.Func_636750("CompPedCollPedResp", me, (CEntity*)other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("CompPedCollPedResp", me, (CEntity*)other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
 }
 static CTask* Task654_4c6(CPed* me, CPed* other) {
     int x = FindAttachedEntitySide_67e(other, me);
@@ -393,7 +393,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
     }
     if ((ent->m_typeStatus & 7) == 3) {
         if (!gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636750("CompBldgCollResp", ped, ent, 3000, 5, 0, 1, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("CompBldgCollResp", ped, ent, 3000, 5, 0, 1, 0.25f, 500, 3, 0);
         (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(2); // sic: result unused
     }
     zero.x = zero.y = zero.z = 0.0f;
@@ -705,7 +705,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
         if (longitudinal >= 3.0f || longitudinal <= fabs(forwardSpeed * 50.0f) || pedestrian->m_playerData->m_fMoveBlendRatio >= 1.0f || gIkMgr.Func_635f30(pedestrian))
             return;
         ped->Func_626ca0(false);
-        gIkMgr.Func_636750("CompVhclPotCollResp", pedestrian, (CEntity*)vehicle, 1500,
+        gIkMgr.LookAt("CompVhclPotCollResp", pedestrian, (CEntity*)vehicle, 1500,
                            -1, 0, true, 0.25f, 500, 3, 0);
         int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
         if (weapon == 0 || weapon == 5 || weapon == 0x16 || weapon == 0x17 || weapon == 0x1c)
@@ -738,7 +738,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
         if (random < 200)
             m_EventResponseTask = MakeFaceVehicleTask_4ca0(ped, (CPhysical*)vehicleBytes);
         if (random < 400)
-            gIkMgr.Func_636750(lookName, pedestrian, (CEntity*)vehicle, 1300, -1, 0,
+            gIkMgr.LookAt(lookName, pedestrian, (CEntity*)vehicle, 1300, -1, 0,
                                             true, 0.25f, 500, 3, 0);
         return;
     }
@@ -1534,11 +1534,11 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* ev, CTask* active, C
         if (me->IsPlayer() && !(me->m_nPedFlags & 0x200)) {
             if (me->m_playerData->m_fMoveBlendRatio == 0.0f && ((CVehicle*)veh)->m_driver) {
                 me->Func_626ca0(false);
-                gIkMgr.Func_636750("CompVehicleCollResp", ped, (CEntity*)veh, 1300, -1, 0, 1, 0.25f, 500, 3, 0);
+                gIkMgr.LookAt("CompVehicleCollResp", ped, (CEntity*)veh, 1300, -1, 0, 1, 0.25f, 500, 3, 0);
                 if (!me->m_weapons[me->m_currentWeaponSlot].type || me->GetWeaponSlot(me->m_weapons[me->m_currentWeaponSlot].type) == 2 || me->GetWeaponSlot(me->m_weapons[me->m_currentWeaponSlot].type) == 4 || me->GetWeaponSlot(me->m_weapons[me->m_currentWeaponSlot].type) == 1)
                     m_PartialAnimTask = MakeShakeFist_4ca0();
             } else
-                gIkMgr.Func_636750("CompVehicleCollResp", ped, (CEntity*)veh, 800, -1, 0, 1, 0.25f, 500, 3, 0);
+                gIkMgr.LookAt("CompVehicleCollResp", ped, (CEntity*)veh, 800, -1, 0, 1, 0.25f, 500, 3, 0);
             goto done;
         }
         if (speed > 0.001f)
@@ -1690,7 +1690,7 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent* ev, CTask* active, CTas
 }
 
 static void Look_4c7(CPed* me, CPed* other) {
-    gIkMgr.Func_636750("CompPedCollPlayerResp", me, (CEntity*)other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("CompPedCollPlayerResp", me, (CEntity*)other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
 }
 // step out of the way of other, sideways to its heading
 static CTask* Evade_4c7(CPed* other) {
@@ -2147,7 +2147,7 @@ void CEventHandler::ComputeGunAimedAtResponse(CEvent* ev, CTask* active, CTask* 
             return;
         }
     }
-    if (ped->m_createdBy == 1 && !(me->m_nPedFlags & 0x100) && !me->m_weapons[me->m_currentWeaponSlot].Func_76dcb0() && other && other->IsPlayer() && !(ped->m_intelligence)->IsFriendlyWith(other))
+    if (ped->m_createdBy == 1 && !(me->m_nPedFlags & 0x100) && !me->m_weapons[me->m_currentWeaponSlot].Func_76dcb0() && other && other->IsPlayer() && !(char)(ped->m_intelligence)->IsFriendlyWith(other))
         e->field_e = 1000;
     CTask* t;
     switch (e->field_e) {

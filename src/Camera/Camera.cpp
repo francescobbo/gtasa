@@ -13274,7 +13274,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
         if (dot > 0.3f) {
             CVector* p = pm ? &pm->pos : (CVector*)&pl->m_placement;
             CVector at = {p->x + (float)(dir.x * 5.0), p->y + (float)(dir.y * 5.0), p->z + (float)(dir.z * 5.0)};
-            gIkMgr.Func_636750("FollowPedSA", pl, 0, 1500, -1, &at, false, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("FollowPedSA", pl, 0, 1500, -1, &at, false, 0.25f, 500, 3, 0);
         }
     }
     {

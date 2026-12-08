@@ -54,7 +54,7 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
             a = r->ComputeResponseTaskOfType(m_pPed, 0x4b0);
             b = r->ComputeResponseTaskOfType(m_pPed, 0x6a4);
             c = r->ComputeResponseTaskOfType(m_pPed, 0x12c);
-            r->Func_4bd470(m_pPed, 0);
+            r->ComputeResponseTaskType(m_pPed, 0);
             if (!r->WillRespond() && !(e->GetEventType() == 9 && r->m_bAddToEventGroup))
                 keep = false;
         }

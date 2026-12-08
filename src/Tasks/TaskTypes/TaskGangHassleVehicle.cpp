@@ -176,7 +176,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
         float time = RandomRange(1000, 3000);
         CPed* driver = m_Vehicle->m_driver;
         if (driver)
-            gIkMgr.Func_636750("TaskHassleVehicle", ped, driver, (int)time, 5, 0, true, 0.15f, 500, 3, 0);
+            gIkMgr.LookAt("TaskHassleVehicle", ped, driver, (int)time, 5, 0, true, 0.15f, 500, 3, 0);
     }
     if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x39d && m_pSubTask->GetTaskType() != 0x38a)
         return m_pSubTask;

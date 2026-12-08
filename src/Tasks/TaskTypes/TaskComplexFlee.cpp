@@ -101,7 +101,7 @@ CTask* CTaskComplexFleeEntity::CreateFirstSubTask(CPed* ped) {
     g_c97e88.Add(0xd, ped);
     if (!gIkMgr.Func_635f30(ped)) {
         int prio = this->m_entity->m_type == 3 ? 5 : -1;
-        gIkMgr.Func_636750("TaskFleeEntity", ped, this->m_entity, 3000, prio, 0, 1, 0.25f, 500, 3, 0);
+        gIkMgr.LookAt("TaskFleeEntity", ped, this->m_entity, 3000, prio, 0, 1, 0.25f, 500, 3, 0);
     }
     this->timer_start = gTimeMs;
     this->timer_interval =this->m_posCheckPeriod;
@@ -247,7 +247,7 @@ CTask* CTaskComplexSmartFleePoint::ControlSubTask(CPed* p) {
     CTask* r;
     if (m_pSubTask->GetTaskType() != 912) {
         if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 250);
+            gIkMgr.AbortLookAt(ped, 250);
         return m_pSubTask;
     }
     if (m_doScream)
@@ -301,7 +301,7 @@ CTask* CTaskComplexSmartFleePoint::ControlSubTask(CPed* p) {
     }
 done:
     if (m_moveState == 6 && !gIkMgr.Func_635f30(ped) && RandomUpTo_682(100.0) <= 5)
-        gIkMgr.Func_636750("TaskSmartFleePoint", ped, 0, 2000, -1, &m_fleePoint, 0, 0.25f, 500, 3, 0);
+        gIkMgr.LookAt("TaskSmartFleePoint", ped, 0, 2000, -1, &m_fleePoint, 0, 0.25f, 500, 3, 0);
     return r;
 }
 
@@ -373,7 +373,7 @@ CTask* CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed* p) {
     g_c97e88.Add(13, ped);
     if (!(ped->m_nPedFlags & 0x100) && !gIkMgr.Func_635f30(ped)) {
         CEntity* e = m_fleeFrom;
-        gIkMgr.Func_636750("TaskSmartFleeEntity", ped, e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
+        gIkMgr.LookAt("TaskSmartFleeEntity", ped, e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
                            0, 1, 0.25f, 500, 3, 0);
     }
     return CreateSubTask(910);
@@ -596,7 +596,7 @@ CTask* CTaskComplexFleePoint::ControlSubTask(CPed* ped) {
     int t = sub->GetTaskType();
     if (t != 900 && sub->GetTaskType() != 0x387) {
         if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 0xfa);
+            gIkMgr.AbortLookAt(ped, 0xfa);
         return this->m_pSubTask;
     }
     CTask* r = 0;
@@ -620,7 +620,7 @@ CTask* CTaskComplexFleePoint::ControlSubTask(CPed* ped) {
     }
     if (!gIkMgr.Func_635f30(ped)) {
         if ((int)((float)((rand() & 0xffff) * 0.000030517578125) * 100.0) < 6)
-            gIkMgr.Func_636750("TaskFleePoint", ped, 0, 2000, -1, &flee_from_pos, 0, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("TaskFleePoint", ped, 0, 2000, -1, &flee_from_pos, 0, 0.25f, 500, 3, 0);
     }
     return r;
 }

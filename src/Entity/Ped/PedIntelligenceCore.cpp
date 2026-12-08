@@ -512,8 +512,7 @@ void CPedIntelligence::ProcessEventHandler() { GetEventHandler()->HandleEvents()
 
 // 0x61dfb0
 int CPedIntelligence::IsFriendlyWith(CPed* p) {
-    CPed* me = m_pPed;
-    int respect = me->m_acquaintance.GetAcquaintances(0);
+    int respect = m_pPed->m_acquaintance.GetAcquaintances(0);
     int like = m_pPed->m_acquaintance.GetAcquaintances(1);
     int bit = GetPedTypeBit(p->m_pedType);
     if (m_pPed->m_pedType == p->m_pedType || (respect & bit) || (like & bit))
@@ -614,7 +613,7 @@ busy:
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    gIkMgr.Func_636750("InterestingEntities", m_pPed, picks[pick], t, -1, &zero, 0, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("InterestingEntities", m_pPed, picks[pick], t, -1, &zero, 0, 0.25f, 500, 3, 0);
 }
 
 // 0x61e1a0

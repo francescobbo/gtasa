@@ -80,14 +80,14 @@ void CTaskSimpleGoTo::LookBeyondTarget(CPed* ped) {
     at.y = m_vecTargetPoint.y + d.y * 2.0;
     float z = (float)(2.0 * d.z + q->z);
     at.z = (float)(z + 0.6100000143051147);
-    gIkMgr.Func_636750("TaskGoTo", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
+    gIkMgr.LookAt("TaskGoTo", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
     m_GoToFlags |= 0x10;
 }
 
 // 0x691350
 void CTaskSimpleGoTo::AbortLook(CPed* ped) {
     if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 0xfa);
+        gIkMgr.AbortLookAt(ped, 0xfa);
 }
 
 // 0x691390

@@ -110,7 +110,7 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
             CEventInteriorUseInfo e(ptrA, ptrB, 0, false);
             ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         } else {
-            gIkMgr.Func_636750("TaskBeInShop", ped, 0, 3000, -1, &ptrA->pos, true, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("TaskBeInShop", ped, 0, 3000, -1, &ptrA->pos, true, 0.25f, 500, 3, 0);
         }
     } else if (kind == 9) {
         if (RandomRange(0, 100) > 80) {
@@ -252,7 +252,7 @@ CTask* CTaskInteriorSitInChair::Clone() {
 bool CTaskInteriorSitInChair::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
         if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 0xfa);
+            gIkMgr.AbortLookAt(ped, 0xfa);
         if (m_pAnim) {
             m_pAnim->blendDelta = -1000.0f;
             m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -1041,13 +1041,13 @@ tail:
                 node->FindClosestInteriorInfo(0, pp->x, pp->y, pp->z, 10.0f, &found, &a, &c);
                 if (found) {
                     int time = RandomRange(10000, 20000);
-                    gIkMgr.Func_636750("TaskSitInChair", ped, 0, time, -1, &found->pos, false, 0.25f, 500, 3, 0);
+                    gIkMgr.LookAt("TaskSitInChair", ped, 0, time, -1, &found->pos, false, 0.25f, 500, 3, 0);
                     return false;
                 }
             }
         }
     } else if (gIkMgr.Func_635f30(ped)) {
-        gIkMgr.Func_636020(ped, 0xfa);
+        gIkMgr.AbortLookAt(ped, 0xfa);
     }
     return false;
 }

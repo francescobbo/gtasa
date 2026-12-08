@@ -269,7 +269,7 @@ CTask* CTaskComplexSignalAtPed::CreateFirstSubTask(CPed* p) {
     if (!m_PedToSignalAt || !Func_686ed0())
         return 0;
     ped->StopHandSignalAnim();
-    gIkMgr.Func_636750("TaskSignalAtPed", ped, m_PedToSignalAt, 5000, 5, 0, 1, 0.15f, 500, 3, 0);
+    gIkMgr.LookAt("TaskSignalAtPed", ped, m_PedToSignalAt, 5000, 5, 0, 1, 0.15f, 500, 3, 0);
     return new CTaskComplexTurnToFaceEntityOrCoord(m_PedToSignalAt, 0.5f, 0.2f);
 }
 
@@ -846,7 +846,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
     if (target && !expired) {
         StareAtPedSpeech_688(ped, target);
         if (!m_lookInitialised || gIkMgr.Func_635f70(ped) != target) {
-            gIkMgr.Func_636750("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
+            gIkMgr.LookAt("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
                                  0.15f, 500, 3, 0);
             m_lookInitialised = 1;
         }
@@ -863,7 +863,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
         }
     }
     if (gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 500);
+        gIkMgr.AbortLookAt(ped, 500);
     return 0;
 }
 
@@ -937,7 +937,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
             float time = (float)RandomRange(3000, 5000);
             CPed* m = m_Gang->membership.GetMember(RandomRange(0, 8));
             if (m && m != ped)
-                gIkMgr.Func_636750("TaskGangLeader", ped, m, (int)time, 5, 0, 1, 0.15f, 500, 3, 0);
+                gIkMgr.LookAt("TaskGangLeader", ped, m, (int)time, 5, 0, 1, 0.15f, 500, 3, 0);
         }
     }
     if (!m_AnimsReferenced || ped->m_nMoveState >= 6)
@@ -963,7 +963,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
     CAnimBlendAssociation* a12e = GetAssociation(ped->m_rwObject, 0x12e);
     if (a12b || a12c || a12d || a12e) {
         if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 0xfa);
+            gIkMgr.AbortLookAt(ped, 0xfa);
         ped->field_474 |= 0x400000;
         if (((a12c && a12c->currentTime < 0.5f) || (a12e && a12e->currentTime < 0.5f)) && !field_30) {
             field_28 = gTimeMs;
@@ -1800,7 +1800,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
                     return this->CreateSubTask(0x2d5, param_2);
                 }
                 if (id != 0x2c0) return (CTask*)(intptr_t)(0);
-                gIkMgr.Func_636750("TaskProzzy", param_2, this->client, 2500, -1, 0, 0,
+                gIkMgr.LookAt("TaskProzzy", param_2, this->client, 2500, -1, 0, 0,
                                      0.25f, 500, 3, 0);
             }
             return (CTask*)(intptr_t)(0);
@@ -1808,7 +1808,7 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
         return new CTaskComplexLeaveCar((CVehicle*)this->client, 0, 0, 1, 0);
     }
     if (id == 0x38b) {
-        gIkMgr.Func_636750("TaskProzzy", param_2, this->client, 5000, -1, 0, 0,
+        gIkMgr.LookAt("TaskProzzy", param_2, this->client, 5000, -1, 0, 0,
                              0.25f, 500, 3, 0);
         return new CTaskComplexTurnToFaceEntityOrCoord(this->client, 0.5f, 0.2f);
     }

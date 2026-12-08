@@ -14,16 +14,16 @@ public:
     void Func_635e30();                                                  // 0x635e30 frees every chain's bones, clears both lists
     void Func_635ea0();                                                  // 0x635ea0
     void Func_636460(float t);                                           // 0x636460
-    bool Func_636590(CPed* ped, float range);                            // 0x636590 (ecx unused)
-    bool Func_636670(CPed* ped);                                         // 0x636670
+    bool CanAccept(CPed* ped, float range);                            // 0x636590 (ecx unused)
+    bool CanAcceptLookAt(CPed* ped);                                         // 0x636670
     void Func_636940(const char* name, int chain, CPed* ped, CEntity* target, int a5, CVector* pos, float a7, int a8, float range); // 0x636940
     void Func_635fb0(CPed* ped, CVector* out);                           // 0x635fb0
     bool Func_6360e0(CPed* ped, int chain);                              // 0x6360e0
     void Func_6360a0(int chain, CPed* ped, int time);                    // 0x6360a0
     bool Func_635f30(CPed* ped);                                                                                               // 0x635f30  (from Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp)
-    void Func_636020(CPed* ped, int t);                                                                                        // 0x636020  (from Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp)
+    void AbortLookAt(CPed* ped, int t);                                                                                        // 0x636020  (from Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp)
     bool HasChain(int chain, CPed* ped);                                                                                    // 0x636060  (from Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp)
-    void Func_636750(const char* name, CPed* ped, CEntity* target, int time, int bone, CVector* pos, bool useTorso, float speed, int blendTime, int priority, char force); // 0x636750 the name string is passed first (all callers); the target is the look-at entity (CTaskSimpleIKLookAt::Func_6564b0)
+    void LookAt(const char* name, CPed* ped, CEntity* target, int time, int bone, CVector* pos, bool useTorso, float speed, int blendTime, int priority, char force); // 0x636750 the name string is passed first (all callers); the target is the look-at entity (CTaskSimpleIKLookAt::UpdateLookAtInfo)
     CEntity* Func_635f70(CPed* ped);                                                                                               // 0x635f70  (from TaskSimpleGoTo.cpp)
     bool Func_635e00();                                                                                                        // 0x635e00  (from GameStartup.cpp)
     void Func_635ed0(IKChain_c* chain);                                                                                             // 0x635ed0 releases an IK chain  (from Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)

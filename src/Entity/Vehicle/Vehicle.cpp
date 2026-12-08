@@ -5493,19 +5493,19 @@ void CVehicle::ReactToVehicleDamage(CPed* p) {
     if (m_driver != 0) {
         if (m_passengers[0] != 0) {
             if (rand() < 0x3fff)
-                gIkMgr.Func_636750("ReactToVhclDam", m_driver, m_passengers[0], t, 5, 0, 0, 0.25f, 500, 3, 0);
+                gIkMgr.LookAt("ReactToVhclDam", m_driver, m_passengers[0], t, 5, 0, 0, 0.25f, 500, 3, 0);
             else
-                gIkMgr.Func_636750("ReactToVhclDam", m_driver, p, t, 5, 0, 0, 0.25f, 500, 3, 0);
+                gIkMgr.LookAt("ReactToVhclDam", m_driver, p, t, 5, 0, 0, 0.25f, 500, 3, 0);
         } else
-            gIkMgr.Func_636750("ReactToVhclDam", m_driver, p, t, 5, 0, 0, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("ReactToVhclDam", m_driver, p, t, 5, 0, 0, 0.25f, 500, 3, 0);
     }
     f = (float)((rand() & 0xffff) * 0.000030517578125);
     t = 2000 - (int)((double)f * -3000.0);
     if (m_passengers[0] != 0) {
         if (rand() < 0x3fff)
-            gIkMgr.Func_636750("ReactToVhclDam", m_passengers[0], m_driver, t, 5, 0, 0, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("ReactToVhclDam", m_passengers[0], m_driver, t, 5, 0, 0, 0.25f, 500, 3, 0);
         else
-            gIkMgr.Func_636750("ReactToVhclDam", m_passengers[0], p, t, 5, 0, 0, 0.25f, 500, 3, 0);
+            gIkMgr.LookAt("ReactToVhclDam", m_passengers[0], p, t, 5, 0, 0, 0.25f, 500, 3, 0);
     }
 }
 

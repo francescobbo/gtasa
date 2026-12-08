@@ -395,7 +395,7 @@ CScriptedBrainEntry::~CScriptedBrainEntry() {}
 // 0x656b70
 bool CTaskSimpleClearLookAt::ProcessPed(CPed* ped) {
     if (gIkMgr.Func_635f30(ped))
-        gIkMgr.Func_636020(ped, 500);
+        gIkMgr.AbortLookAt(ped, 500);
     return true;
 }
 

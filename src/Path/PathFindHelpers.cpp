@@ -208,16 +208,21 @@ long double Func_421d50() {
 // frustum: y range, then the four side planes (normals at +0xb24.. of the camera)
 // 0x421df0
 bool CCamera::IsSphereVisibleM(CVector* c, float r, void* m) {
-    CVector p = *c;
+    CVector p;
+    p.x = c->x;
+    p.y = c->y;
+    p.z = c->z;
     RwV3dTransformPoints(&p, &p, 1, m);
-    if (!(gNearClip <= p.y + r) || !(gFarClip >= p.y - r))
+    if (!(p.y + r >= gNearClip))
+        return false;
+    if (p.y - r > gFarClip)
         return false;
     float* n = &m_avecFrustumNormals[0].x;
-    if (n[1] * p.y + p.x * n[0] > r)
+    if (r < n[1] * p.y + p.x * n[0])
         return false;
-    if (!(n[4] * p.y + p.x * n[3] <= r))
+    if (!(p.x * n[3] + n[4] * p.y <= r))
         return false;
-    if (n[7] * p.y + p.z * n[8] > r)
+    if (p.z * n[8] + n[7] * p.y > r)
         return false;
     if (!(r >= p.z * n[11] + n[10] * p.y))
         return false;

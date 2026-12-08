@@ -658,7 +658,7 @@ CTask* CTaskComplexTreatAccident::CreateFirstSubTask(CPed* p) {
     if (victim && !(victim->field_470 & 8)) {
         victim->field_750 = gTimeMs;
         ped->Say(0xe8, 0, 1.0f, 0, 0, 0);
-        gIkMgr.Func_636750("TaskTreatAccident", ped, (CEntity*)m_pAccident->m_pPed, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
+        gIkMgr.LookAt("TaskTreatAccident", ped, (CEntity*)m_pAccident->m_pPed, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
         float heading = ComputeHeading(ped);
         return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }

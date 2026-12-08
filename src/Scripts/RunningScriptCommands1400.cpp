@@ -223,7 +223,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CEntity* target = atVeh ? (CEntity*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : (CEntity*)gPedPool->GetAtRef(gScriptParams[1].iParam);
             int how = atVeh ? -1 : 5;
             if (ped != -1) {
-                gIkMgr.Func_636750(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT",
+                gIkMgr.LookAt(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT",
                                        gPedPool->GetAtRef(ped), target, time, how, 0, false, 0.25f, 500, 6, 1);
                 return 0;
             }

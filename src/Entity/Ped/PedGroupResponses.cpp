@@ -276,7 +276,7 @@ CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
             continue;
         if (c->HasEditableResponse()) {
             ((CEventEditableResponse*)c)->field_e = 200;
-            ((CEventEditableResponse*)c)->Func_4bd470(m, 1);
+            ((CEventEditableResponse*)c)->ComputeResponseTaskType(m, 1);
         }
         CTask* t = ComputeResponseTask_4ce1c0(m, c);
         if (t) {

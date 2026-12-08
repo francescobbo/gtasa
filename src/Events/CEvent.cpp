@@ -126,7 +126,7 @@ static char CallVt34_4bc(CPed* obj) { // (*(code**)(*obj + 0x34))(0)
     return obj->TestCollision(0);
 }
 
-int Func_4c0da0(CEvent* e, void* ped); // 0x4c0da0
+int ComputeEventSourceType(CEvent* e, void* ped); // 0x4c0da0
 
 #define IN_VEHICLE(p) (((((CPed*)(p))->m_nPedFlags) >> 8) & 1)
 
@@ -300,17 +300,17 @@ void CDelayedEvent::Process() {
     Flush();
 }
 
+// name from gta-reversed (by behaviour): CInformFriendsEventQueue::Add(CPed*, CEventEditableResponse*)
 // 0x4b3980
-bool QueueAcquaintanceEvent_4b3980(CEntity* ped, CEvent* event) {
+bool InformFriendsEventQueueAdd(CEntity* ped, CEvent* event) {
     int firstFree = -1;
     for (int i = 0; i < 8; ++i) {
         CDelayedEvent* slot = &gDelayedEvents[i];
-        CEvent* pending = slot->field_4;
         if (slot->field_0 == ped) {
-            int pendingType = pending->GetEventType();
+            int pendingType = slot->field_4->GetEventType();
             if (event->GetEventType() == pendingType)
                 return false;
-        } else if (firstFree == -1 && !pending) {
+        } else if (firstFree == -1 && !slot->field_4) {
             firstFree = i;
         }
     }
@@ -422,12 +422,15 @@ bool CEventEditableResponse::InformVehicleOccupants(CPed* ped) {
 
 // the ped looks at the event's source entity for 2 s (at its head, bone 5, when that is a ped)
 // 0x4b3db0
-void CEventEditableResponse::TriggerLookAt(CPed* ped) {
+bool CEventEditableResponse::TriggerLookAt(CPed* ped) {
     CEntity* src = GetSourceEntity();
     if (!src)
-        return;
-    gIkMgr.Func_636750("CEventEditableResponse", ped, src, 2000, ((char)src->m_typeStatus & 7) == 3 ? 5 : -1, 0, 1,
-                                0.25f, 500, 3, 0);
+        return true;
+    if (((char)src->m_typeStatus & 7) == 3)
+        gIkMgr.LookAt("CEventEditableResponse", ped, src, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
+    else
+        gIkMgr.LookAt("CEventEditableResponse", ped, src, 2000, -1, 0, 1, 0.25f, 500, 3, 0);
+    return true;
 }
 
 // 0x4b3e20
@@ -560,7 +563,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         return false;
     if (m_victim->GetIntelligence()->m_AnotherStaticCounter > g_8b764c)
         return false;
-    if (INTEL(ped)->IsThreatenedBy(m_victim))
+    if ((char)INTEL(ped)->IsThreatenedBy(m_victim))
         return false;
     if (m_movestate < 4) {
         CPedGroup* g = FindPedGroupOf(m_victim);
@@ -1588,7 +1591,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
         int time = RandomRange(2000, 4000);
         CVector pos;
         MultiplyMatrixWithVector(&pos, ((CPlaceable*)m_entity)->GetMatrix(), &m_2dEffect->pos);
-        gIkMgr.Func_636750("CEventAttractor", (CPed*)ped, 0, time, -1, &pos, 0, 0.25f, 500, 3, 0);
+        gIkMgr.LookAt("CEventAttractor", (CPed*)ped, 0, time, -1, &pos, 0, 0.25f, 500, 3, 0);
     }
     return false;
 }
@@ -2650,48 +2653,52 @@ bool CEventEditableResponse::InformRespectedFriends(void* ped) {
     int limit = intelligence->m_nDmNumPedsToScan;
     if (limit == 0)
         return false;
-    int acquaintances = ((CPed*)ped)->m_acquaintance.GetAcquaintances(0);
-    CEntity** nearbyPeds = INTEL(ped)->m_pedScanner.m_apEntities;
     int queued = 0;
-    for (int i = 0; i < 16 && queued < limit; ++i) {
+    int acquaintances = ((CPed*)ped)->m_acquaintance.GetAcquaintances(0);
+    int i = 0;
+    CEntity** nearbyPeds = INTEL(ped)->m_pedScanner.m_apEntities;
+    for (; i < 16 && queued < limit; ++i) {
         CPed* other = (CPed*)nearbyPeds[i];
         if (!other)
             continue;
-        int type = ((CPed*)ped)->m_pedType;
-        int otherType = other->m_pedType;
-        if (type == 6) {
-            if (otherType != 6)
+        if (((CPed*)ped)->m_pedType == 6) {
+            if (other->m_pedType != 6)
                 continue;
             CPlayerPedData* playerData = FindPlayerPed(0)->m_playerData;
             CWanted* wanted = playerData ? playerData->m_pWanted : 0;
             if (wanted->m_WantedLevel)
                 continue;
-        } else if (((CPed*)ped)->IsPlayer()) {
-            int otherAcquaintances = other->m_acquaintance.GetAcquaintances(0);
-            if (!(GetPedTypeBit(((CPed*)ped)->m_pedType) & otherAcquaintances))
+        } else {
+            int pass;
+            if (((CPed*)ped)->IsPlayer()) {
+                int otherAcquaintances = other->m_acquaintance.GetAcquaintances(0);
+                pass = GetPedTypeBit(((CPed*)ped)->m_pedType) & otherAcquaintances;
+            } else {
+                pass = GetPedTypeBit(other->m_pedType) & acquaintances;
+            }
+            if (!pass)
                 continue;
-        } else if (!(GetPedTypeBit(other->m_pedType) & acquaintances)) {
-            continue;
         }
         CMatrix* matrix = other->m_matrix;
         const CVector& position = matrix ? matrix->pos : *other->m_placement.GetPos();
         const CVector& origin = *((CPlaceable*)ped)->GetPosition();
-        float dx = origin.x - position.x;
-        float dy = origin.y - position.y;
-        float dz = origin.z - position.z;
-        float distanceSquared = dx * dx + dy * dy + dz * dz;
+        CVector d;
+        d.x = origin.x - position.x;
+        d.y = origin.y - position.y;
+        d.z = origin.z - position.z;
+        float distanceSquared = d.x * d.x + d.y * d.y + d.z * d.z;
         float radiusSquared = radius * radius;
         if (!(distanceSquared < radiusSquared))
             continue;
         CEventEditableResponse* copy = (CEventEditableResponse*)Clone();
         copy->field_e = 200;
         copy->m_bAddToEventGroup = false;
-        if (QueueAcquaintanceEvent_4b3980((CEntity*)other, copy))
+        if (InformFriendsEventQueueAdd((CEntity*)other, copy))
             ++queued;
         else
             delete copy;
     }
-    return queued != 0;
+    return queued ? true : false;
 }
 
 // 0x4ba880
@@ -3664,19 +3671,21 @@ bool CEventGunShotWhizzedBy::AffectsPed(void* ped) {
     CEventGunShotWhizzedBy* self = this;
     if (((CPed*)ped)->IsPlayer() || !((CPed*)ped)->IsAlive())
         return false;
-    float fx = self->m_endPoint.x - self->m_startPoint.x;
-    float fy = self->m_endPoint.y - self->m_startPoint.y;
-    float fz1 = self->m_endPoint.z;
-    float fz2 = self->m_startPoint.z;
-    ((CVector*)self)->Normalise(); // receiver is ecx at the call site: not modelled here
+    // the shot's direction, normalised IN A LOCAL (0x4bce2e: lea ecx,[ebp-0xc]; call 0x5b3380). An earlier draft
+    // normalised the event object itself: its vtable pointer, read as a float, became 1.0f (the crash in CopyToPed).
+    CVector dir;
+    dir.x = self->m_endPoint.x - self->m_startPoint.x;
+    dir.y = self->m_endPoint.y - self->m_startPoint.y;
+    dir.z = self->m_endPoint.z - self->m_startPoint.z;
+    dir.Normalise();
     float* pp = PosOf_4bc((CEntity*)ped);
-    float dot = fy * (pp[1] - self->m_startPoint.y) +
-                fx * (pp[0] - self->m_startPoint.x) +
-                (fz1 - fz2) * (pp[2] - self->m_startPoint.z);
+    float dot = dir.x * (pp[0] - self->m_startPoint.x) +
+                dir.y * (pp[1] - self->m_startPoint.y) +
+                dir.z * (pp[2] - self->m_startPoint.z);
     if (!(dot > 0.0f))
         return false;
-    float sx = pp[0] - (self->m_startPoint.x + dot * fx);
-    float sy = pp[1] - (self->m_startPoint.y + fy * dot);
+    float sx = pp[0] - (self->m_startPoint.x + dir.x * dot);
+    float sy = pp[1] - (self->m_startPoint.y + dir.y * dot);
     double r = g_9158ac;
     return !(r * r <= (double)(sx * sx + sy * sy + 0.0f));
 }
@@ -3784,29 +3793,37 @@ void CEvent::operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p);
 // 0x4bd420 target: ??_GCEventEditableResponse@@UAEPAXI@Z
 
 CDecisionMakers* GetDecisionMakers();  // 0x46d320 (creates the 0xf1c0-byte object at 0xc97e78 on first use)
+// name from gta-reversed (by behaviour): CEventEditableResponse::ComputeResponseTaskType(CPed*, bool bDecisionMakerTypeInGroup)
 // 0x4bd470
-void CEventEditableResponse::Func_4bd470(void* ped, int a) {
-    if (field_e != 200)
+void CEventEditableResponse::ComputeResponseTaskType(void* ped, int a) {
+    if (200 != field_e)
         return;
     int type = GetEventType();
-    int rel = Func_4c0da0(this, ped);
+    int rel = ComputeEventSourceType(this, ped);
     bool inVehicle = IN_VEHICLE(ped);
-    GetDecisionMakers()->Func_6233e0((CPed*)ped, type, rel, inVehicle, 0x6a4, 0x4b0, 0x12c, -1, a, &field_e, &m_FacialExpressionType);
+    // GetDecisionMakers() inlined, as the original does (0x46d320's body)
+    if (!gDecisionMakers)
+        gDecisionMakers = new CDecisionMakers;
+    gDecisionMakers->MakeDecision((CPed*)ped, type, rel, inVehicle, 0x6a4, 0x4b0, 0x12c, -1, a, &field_e, &m_FacialExpressionType);
 }
 
 // 0x4bd550
 bool CEventEditableResponse::ComputeResponseTaskOfType(void* ped, int b) {
     int type = GetEventType();
-    int rel = Func_4c0da0(this, ped);
+    int rel = ComputeEventSourceType(this, ped);
     bool inVehicle = IN_VEHICLE(ped);
     short r1, r2;
-    GetDecisionMakers()->Func_6233e0((CPed*)ped, type, rel, inVehicle, -1, -1, -1, b, 0, &r1, &r2);
+    // GetDecisionMakers() inlined, as the original does (0x46d320's body)
+    if (!gDecisionMakers)
+        gDecisionMakers = new CDecisionMakers;
+    gDecisionMakers->MakeDecision((CPed*)ped, type, rel, inVehicle, -1, -1, -1, b, 0, &r1, &r2);
     return b == r1;
 }
 
+// name from gta-reversed (by behaviour): CEventEditableResponse::ComputeResponseTaskType(CPedGroup*) (an overload: distinct name here)
 // 0x4bd620
-void CEventEditableResponse::Func_4bd620(void* group) {
-    if (field_e != 200)
+void CEventEditableResponse::ComputeResponseTaskTypeForGroup(void* group) {
+    if (200 != field_e)
         return;
     int type = GetEventType();
     CPedGroupMembership* m = &((CPedGroup*)group)->membership;
@@ -3816,14 +3833,16 @@ void CEventEditableResponse::Func_4bd620(void* group) {
     for (int i = 0; !p && i < 7; i++)
         p = m->GetMember(i);
     if (p) {
-        int rel = Func_4c0da0(this, p);
-        field_e = GetDecisionMakers()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
+        int rel = ComputeEventSourceType(this, p);
+        bool inVehicle = IN_VEHICLE(p);
+        field_e = GetDecisionMakers()->MakeGroupDecision(group, type, rel, inVehicle, 0x4b0, 0x6a4, 0x12c, -1);
     } else
         field_e = 200;
-    if (field_e == 200 && m->GetLeader() && m->GetLeader()->IsPlayer()) {
+    if (200 == field_e && m->GetLeader() && m->GetLeader()->IsPlayer()) {
         p = m->GetLeader();
-        int rel = Func_4c0da0(this, p);
-        field_e = GetDecisionMakers()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
+        int rel = ComputeEventSourceType(this, p);
+        bool inVehicle = IN_VEHICLE(p);
+        field_e = GetDecisionMakers()->MakeGroupDecision(group, type, rel, inVehicle, 0x4b0, 0x6a4, 0x12c, -1);
     }
 }
 
@@ -4102,13 +4121,14 @@ CEvent* CEventDanger::CloneEditable() { return new CEventDanger(m_dangerFrom, m_
 // the ped already holds an event of its type; acquaintance events (types 36, 37) get the group's
 // response first and, for a ped outside the player's group whose target is in a vehicle and that
 // has a response, a delay of 5 s
+// name from gta-reversed (by behaviour): CInformGroupEventQueue::Add(CPed*, CPedGroup*, CEventEditableResponse*)
 // 0x4c0c00
-bool Func_4c0c00(CPed* ped, CPedGroup* group, CEventEditableResponse* ev) {
+bool InformGroupEventQueueAdd(CPed* ped, CPedGroup* group, CEventEditableResponse* ev) {
     int slot = -1;
     for (int i = 0; i < 8; i++) {
         CDelayedGroupEvent* e = &gDelayedGroupEvents[i];
         if (e->field_0 == ped) {
-            if ((e->field_8)->GetEventType() == ev->GetEventType())
+            if (ev->GetEventType() == (e->field_8)->GetEventType())
                 return false;
         } else if (slot == -1 && !e->field_8)
             slot = i;
@@ -4117,11 +4137,11 @@ bool Func_4c0c00(CPed* ped, CPedGroup* group, CEventEditableResponse* ev) {
         return false;
     int delay = 0;
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
-        ev->Func_4bd620(group);
+        ev->ComputeResponseTaskTypeForGroup(group);
         int idx = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
-        if (!gPedGroups[idx].membership.IsMember(ped) && ped->m_createdBy != 2 && ((((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
+        if (!gPedGroups[idx].membership.IsMember(ped) && ped->m_createdBy != 2 &&((((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
             delay = 5000;
-            if (ev->field_e == 200)
+            if (200 == ev->field_e)
                 delay = 0;
         } else
             delay = 0;
@@ -4139,27 +4159,29 @@ bool Func_4c0c00(CPed* ped, CPedGroup* group, CEventEditableResponse* ev) {
 // 0x4c0d40
 bool CEventEditableResponse::InformGroup(CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
-    if (!g)
-        return false;
-    CEventEditableResponse* e = (CEventEditableResponse*)Clone();
-    e->field_e = 200;
-    e->m_bAddToEventGroup = false;
-    if (!Func_4c0c00(ped, g, e))
-        delete e;
-    return true;
+    if (g) {
+        CEventEditableResponse* e = (CEventEditableResponse*)Clone();
+        e->field_e = 200;
+        e->m_bAddToEventGroup = false;
+        if (!InformGroupEventQueueAdd(ped, g, e))
+            delete e;
+        return true;
+    }
+    return false;
 }
 
 // how the ped relates to the event's source ped (entity type 3): 3 / 2 by the intelligence checks
 // Callers at 0x61e020 / 0x61dfb0, 1 for the player, else 0
+// name from gta-reversed (by behaviour): CEventSource::ComputeEventSourceType(event, ped): 3 threatened, 2 friendly, 1 player
 // 0x4c0da0
-int Func_4c0da0(CEvent* e, void* ped) {
+int ComputeEventSourceType(CEvent* e, void* ped) {
     CPed* src = (CPed*)e->GetSourceEntity();
     if (!src || ((char)src->m_typeStatus & 7) != 3)
         return 0;
     CPedIntelligence* intel = INTEL(ped);
-    if (intel->IsThreatenedBy(src))
+    if ((char)intel->IsThreatenedBy(src)) // sic: the original tests al (test al,al) after these two calls
         return 3;
-    if (intel->IsFriendlyWith(src))
+    if ((char)intel->IsFriendlyWith(src))
         return 2;
     if (src->IsPlayer())
         return 1;

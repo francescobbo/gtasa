@@ -1561,7 +1561,7 @@ public:
     int GetTaskType();
     CTask* Clone();                // 0x656360
     bool CreateIKChain(CPed* ped); // 0x656410
-    void Func_6564b0(const char* unused0, class CPed* ped, class CEntity* entity, int time, int boneId, CVector offset,
+    void UpdateLookAtInfo(const char* unused0, class CPed* ped, class CEntity* entity, int time, int boneId, CVector offset,
                      bool useTorso, float speed, int blendTime, int priority); // 0x6564b0 a new target
     char m_bUseTorso;                                                             // +0x58 (gta-reversed, by use)
     char m_nPriority;                                                             // +0x59 (gta-reversed, by use)
@@ -2223,7 +2223,7 @@ public:
     bool ProcessPed(CPed* ped);                                                                                      // 0x656ad0
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
-    // the arguments of the IK look (0xca21e0 Func_636750) it triggers, in call order
+    // the arguments of the IK look (0xca21e0 LookAt) it triggers, in call order
     CEntity* m_Entity;          // +0x8 target (referenced) (gta-reversed, by use)
     int m_Time;            // +0xc time (gta-reversed, by use)
     int m_OffsetBoneTag;           // +0x10 (gta-reversed, by use)

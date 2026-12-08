@@ -92,7 +92,7 @@ void CTaskSimpleUseGun::AbortIK(CPed* ped) {
     }
     if (field_3a) {
         if (gIkMgr.Func_635f30(ped))
-            gIkMgr.Func_636020(ped, 250);
+            gIkMgr.AbortLookAt(ped, 250);
         field_3a = 0;
     }
     ped->m_member50c.m_flags &= ~0x10u;
@@ -614,7 +614,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     who = p->IsPlayer() ? ped->m_playerData->m_nTargetBone : 3;
                 }
                 if (this->field_3a == 0 && 0.9800000190734863 < this->field_2c->blendAmount) {
-                    gIkMgr.Func_636750("TaskUseGun", ped, tgt, 0x98967f, (int)who, 0, 1, 0.25f, 0xfa, 3, 0);
+                    gIkMgr.LookAt("TaskUseGun", ped, tgt, 0x98967f, (int)who, 0, 1, 0.25f, 0xfa, 3, 0);
                     this->field_3a = 1;
                 }
                 if (this->field_39 == 0) {
@@ -654,7 +654,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         char local24[12];
         gCamera.Func_521880(20.0f, *(CVector*)lv, (float*)local24, lv);
         if (0.9800000190734863 < this->field_2c->blendAmount) {
-            gIkMgr.Func_636750("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)lv, 1, 0.25f, 0xfa, 3, 0);
+            gIkMgr.LookAt("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)lv, 1, 0.25f, 0xfa, 3, 0);
             this->field_3a = 1;
         }
         gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, 100.0f);
@@ -674,7 +674,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
         float lv[3] = {0.0f, 2.0f, 0.0f};
         if (0.9800000190734863 < this->field_2c->blendAmount && this->field_3a == 0) {
-            gIkMgr.Func_636750("TaskUseGun", ped, (CEntity*)p, 0x98967f, 0x16, (CVector*)lv, 1, 0.25f, 0xfa, 3, 0);
+            gIkMgr.LookAt("TaskUseGun", ped, (CEntity*)p, 0x98967f, 0x16, (CVector*)lv, 1, 0.25f, 0xfa, 3, 0);
             this->field_3a = 1;
         }
         gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, 100.0f);
@@ -683,7 +683,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, 100.0f);
     } else {
         if (0.9800000190734863 < this->field_2c->blendAmount)
-            gIkMgr.Func_636750("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)vec, 1, 0.25f, 0xfa, 3, 0);
+            gIkMgr.LookAt("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)vec, 1, 0.25f, 0xfa, 3, 0);
         gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, 0, -1, (CVector*)vec, dflt_f, (int)dflt2, 100.0f);
         if (((this->weapon_info->flags >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
