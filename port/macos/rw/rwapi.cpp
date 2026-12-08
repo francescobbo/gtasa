@@ -620,7 +620,7 @@ RwCamera* RwCameraSetProjection(RwCamera* c, RwCameraProjection p) { C(c)->setPr
 RwCamera* RwCameraSetViewWindow(RwCamera* c, const RwV2d* w) { C(c)->setViewWindow((const rw::V2d*)w); return c; }
 
 // ---- immediate mode ----
-RwBool RwIm2DRenderLine(RwIm2DVertex* v, RwInt32 n, RwInt32 a, RwInt32 b) { return Im2DRenderLine(v, n, a, b); }
+// RwIm2DRenderLine: the game's (src/unit_760c90.cpp, 0x761d30), through fpIm2DRenderLine above
 void* RwIm3DTransform(RwIm3DVertex* v, RwUInt32 n, RwMatrix* ltm, RwUInt32 flags) {
     rw::im3d::Transform(v, (int32_t)n, M(ltm), flags);  // rwIM3D_* flags have librw's values
     return v;
