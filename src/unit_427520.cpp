@@ -915,7 +915,6 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern float g_9141a4;                   // 0x9141a4
 int g_9141a8 = 12; // 0x9141a8
-void gta_missing_at(unsigned addr, const char* what);
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
 extern char gFlag_9141ac;                                      // 0x9141ac
 extern int g_c3099c;                                           // 0xc3099c

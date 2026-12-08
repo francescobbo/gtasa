@@ -38,7 +38,6 @@ extern int gCarCounts[7]; // 0x9e0bd4
 char g_94b3e8 = 1; // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // Callees of the 0x6fdb00 family (signatures guessed; see each draft).
 float __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2);                       // 0x70c760 (static; the caller's ecx is unused)
 class CBaseModelInfo;
@@ -1490,7 +1489,6 @@ void CPlane::Fix() {
 
 // 0x6ffb50 target: ??_GCPlane@@UAEPAXI@Z
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned char gEhDraft_cb9194; // 0xcb9194
 
 // 0x6ffa40

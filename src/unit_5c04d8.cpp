@@ -53,7 +53,6 @@ void Func_5cb3c0();          // 0x5cb3c0
 
 // ---- the cutscene manager's data (statics at 0xc4ede0-0xc510a0; layout from 0x5cb4b0 / 0x5cc1d0 / 0x5cc740)
 // CTaskSimpleCarSetPedOut (include/tasks/TaskSimpleClasses.h; that header clashes with this unit's placeholders)
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 char gCutsceneName_c50f7c[12]; // 0xc50f7c (12: gap to 0xc50f88)
 extern char g_bd6f3d;               // 0xbd6f3d cutscene running
 void SuspendCounter();              // 0x57a7e0

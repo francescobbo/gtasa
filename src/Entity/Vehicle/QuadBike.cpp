@@ -389,7 +389,3 @@ void CQuadBike::PreRender() {
     UpdateComponentTilt(this->m_aCarNodes[16], this->m_wheelPosition[1], this->m_wheelPosition[3], *(CVector*)vec, false);
     ((CVehicleModelInfo*)mi)->GetWheelPosn(0, (CVector*)vec, false);
 }
-
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
-// Field offsets follow the original object layout.

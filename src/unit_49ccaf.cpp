@@ -1,3 +1,4 @@
+#include "Camera.h" // gCamera, 0xbfc448
 #include "ScriptParam.h"
 #include "Maths.h"
 #include "RunningScript.h"
@@ -83,6 +84,12 @@ void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b); // 0x45ef8
 void Func_4a3460(float* rect, unsigned char flag);                // 0x4a3460
 int Func_4a3530(float* rect);                                     // 0x4a3530
 char Func_4317b0_41e(CEntity* v, CVector* pos, int a, int b);        // 0x4317b0
+void MoveSearchLightToPointAndStop(int handle, float a, float b, float c, float d);   // 0x498ea0
+void Func_626020(int a0);                                           // 0x626020 (PlayerPed.cpp)
+extern char g_9146a2;                                               // 0x9146a2
+extern float g_9146a4;                                              // 0x9146a4
+char g_9e2365 = 0;                                             // 0x9e2365
+extern char g_9e2366_562;                                           // 0x9e2366
 // 0x49ccb0
 char CRunningScript::ProcessCommands1700To1799(int command) {
     static const unsigned kCases_49ccb0[100] = {
@@ -842,6 +849,50 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6c8: // flag 0xbffc14 = parameter != 0
             CollectParameters(1);
             g_bffc14 = gScriptParams[0].iParam != 0;
+            return 0;
+        case 0x6b5: // type 2 script thing (handle) 0x498ea0 (4 floats)
+            CollectParameters(5);
+            MoveSearchLightToPointAndStop(gScriptParams[0].iParam, gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam);
+            return 0;
+        case 0x6bf: // type 2 script thing (handle) 0x498e40 at a vehicle (handle) (float)
+            CollectParameters(3);
+            MoveSearchLightToEntity(gScriptParams[0].iParam, (CPed*)gVehiclePool->GetAtRef(gScriptParams[1].iParam), gScriptParams[2].fParam);
+            return 0;
+        case 0x6c0: { // condition: 0x4993c0 (script thing (handle), vehicle (handle), passed as an entity)
+            CollectParameters(2);
+            char r = 0;
+            if ((char)Func_4993c0(gScriptParams[0].iParam, (CPed*)gVehiclePool->GetAtRef(gScriptParams[1].iParam)))
+                r = 1;
+            UpdateCompareFlag(r);
+            return 0;
+        }
+        case 0x6df: // 0x626020 (handle)
+            CollectParameters(1);
+            Func_626020(gScriptParams[0].iParam);
+            return 0;
+        case 0x6e0: // camera: start cooperative cam mode (0x518a10)
+            CollectParameters(1);
+            gCamera.StartCooperativeCamMode();
+            return 0;
+        case 0x6e8: // vehicle (handle) 0x719ba0 (model; < 0: script model)
+            CollectParameters(2);
+            ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->Func_719ba0(ScriptModel_lb7(gScriptParams[1].iParam));
+            return 0;
+        case 0x6f1: // float g_9146a4 = param 0, flag g_9146a2 = 1
+            CollectParameters(1);
+            g_9146a4 = gScriptParams[0].fParam;
+            g_9146a2 = 1;
+            return 0;
+        case 0x6f2: // flag g_9146a2 = 0
+            g_9146a2 = 0;
+            return 0;
+        case 0x6f3: // flag g_9e2365 = param == 0
+            CollectParameters(1);
+            g_9e2365 = gScriptParams[0].iParam == 0;
+            return 0;
+        case 0x6fa: // flag g_9e2366 = param != 0
+            CollectParameters(1);
+            g_9e2366_562 = gScriptParams[0].iParam != 0;
             return 0;
         case 0x6cf: // (one parameter, no effect on PC)
             CollectParameters(1);

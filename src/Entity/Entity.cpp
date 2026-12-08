@@ -460,7 +460,6 @@ void CEntity::SetModelIndexNoCreate(int id) {
         AddPreRenderEntity_4a30d0(this);
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
 extern unsigned char gClockHours;                                                          // 0xbfd4c7
 extern unsigned char gClockDay;                                                            // 0xbfd4c8

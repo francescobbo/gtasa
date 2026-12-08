@@ -684,8 +684,6 @@ void CCoverPoint::Func_638830(CPed* ped) {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x6387f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CCoverPoint::Func_6387f0(CPed* ped) {

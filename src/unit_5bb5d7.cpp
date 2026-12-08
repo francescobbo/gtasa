@@ -1548,8 +1548,6 @@ void Func_5bcfb0(float* param_1, unsigned char* param_2, float param_3, unsigned
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x5beae0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int Func_5beae0(unsigned char* param_1) {

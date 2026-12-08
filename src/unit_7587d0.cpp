@@ -1373,7 +1373,6 @@ bool Func_75cbf0_4f5(int weather, int a) {
 }
 
 // ---- Weather state update (0x75d000, 0x75dcf0, 0x75df20). Globals by address; placeholder names.
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);          // runtime.c
 extern float gTimeStep;                                                                                // 0xc0fd50
 extern unsigned short gClockSeconds;                                                                   // 0xbfd4c4 (read as a byte below)
 extern unsigned char gClockMinutes;                                                                    // 0xbfd4c6

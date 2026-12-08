@@ -292,8 +292,6 @@ float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
 
 // 0x440b70: ~CPtrList (include/PtrList.h; annotated in World.cpp, where the lod lists are an array)
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x440040
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {

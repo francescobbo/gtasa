@@ -394,8 +394,6 @@ void CFxSystem::Func_4b1c50(int param_2, unsigned char param_3) {
     m_prims[param_2]->Func_4b1560((char)(param_3));
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x4b2270
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CFxSystem::Func_4b2270(CFxSphere* param_2) {

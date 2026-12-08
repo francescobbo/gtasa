@@ -514,8 +514,6 @@ void FurnitureGroup_c::Exit() {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x5a6340
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 Furniture_c* FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
@@ -527,19 +525,23 @@ Furniture_c* FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char para
 
     if (param_2 < 0) {
         if (param_3 == 0xffffffff) {
-            m_list.Func_4b03d0();
-            rand();
-            iVar0 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
+            int nCount = m_list.Func_4b03d0();
+            float fRand = (float)(rand() & 0xffff) * 0.000030517578125;
+            iVar0 = (int)((float)nCount * fRand); // 0x853e30 = _ftol
             pvVar2 = m_list.GetAt((bool)(true), (int)(iVar0));
             return (Furniture_c*)pvVar2;
         }
+        int nCount = 0;
         for (iVar1 = (Furniture_c*)m_list.head; iVar1 != 0; iVar1 = (Furniture_c*)iVar1->m_pair.next) {
+            if (((unsigned char)param_3 >= (unsigned char)iVar1->m_nWealthMin) && (param_3 <= (unsigned char)iVar1->m_nWealthMax)) {
+                nCount++;
+            }
         }
-        rand();
-        iVar3 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
+        float fRand = (float)(rand() & 0xffff) * 0.000030517578125;
+        iVar3 = (int)(fRand * (float)nCount); // 0x853e30 = _ftol
         iVar4 = 0;
         for (iVar1 = (Furniture_c*)m_list.head; iVar1 != 0; iVar1 = (Furniture_c*)iVar1->m_pair.next) {
-            if (((unsigned char)iVar1->m_nWealthMin <= param_3) && (param_3 <= (unsigned char)iVar1->m_nWealthMax)) {
+            if (((unsigned char)param_3 >= (unsigned char)iVar1->m_nWealthMin) && (param_3 <= (unsigned char)iVar1->m_nWealthMax)) {
                 if (iVar4 == iVar3) {
                     return iVar1;
                 }

@@ -612,8 +612,6 @@ LAB_00636438:
     bone->Func_634980(param_3);
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // the chain's target entity (registered as a reference)
 // 0x635b80
 void IKChain_c::UpdateEntity(CEntity* param_2) {

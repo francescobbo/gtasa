@@ -1885,6 +1885,11 @@ char CRunningScript::ProcessCommands200To299(int command) {
             CollectParameters(2);
             UpdateCompareFlag(this->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !(CPad::GetPad(0))->m_JustOutOfFrontEnd);
             return 0;
+        case 0xe2: // pad (index) button (n): the button's state becomes param 0
+            CollectParameters(2);
+            gScriptParams[0].iParam = this->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam);
+            StoreParameters(1);
+            return 0;
         case 0x107: { // create object (model, x, y, z) -> handle; a negative model is a used object
             CollectParameters(4);
             int model = gScriptParams[0].iParam;
@@ -1999,6 +2004,8 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
     }
     unsigned label = kCases_46e2f0[command - 200];
+    if (label == 0x46e396) // commands that do nothing (the shared return-0 exit)
+        return 0;
     if (label == 0x46e6c5) { // LOCATE_CHAR_* 2D / 3D
         LocateCharCommand(command);
         return 0;

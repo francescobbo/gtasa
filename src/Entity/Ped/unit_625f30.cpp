@@ -62,7 +62,6 @@ void CPed::RaiseWantedLevel(int param_2) {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gTimeStep;                                                    // 0xc0fd50
 extern char gCheatActive[0x5c]; // 0x9e0c58
 float GetStatModifier(int which);                                                    // 0x570260

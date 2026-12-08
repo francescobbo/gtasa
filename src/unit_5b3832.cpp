@@ -428,7 +428,6 @@ RwStream* Func_5b38e0(RwStream* param_1, RwInt32 param_2, const void* param_3, R
     return param_1;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 float gBranchDraft_943534 = 0.8f; // 0x943534
 float gBranchDraft_943538 = 0.05f; // 0x943538
 float gBranchDraft_94353c = 0.85f; // 0x94353c

@@ -34,7 +34,6 @@ unsigned char Func_5b5a00(int index) {
     return d->disableDynamicStreaming;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 void AddEntityToIplRange(int, CEntity*);   // 0x404da0
 
 // 0x5b5910

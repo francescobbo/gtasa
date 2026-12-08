@@ -948,8 +948,6 @@ void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x6f0fc0
 CBoat::~CBoat() {
     int iVar1;

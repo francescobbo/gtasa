@@ -2260,7 +2260,6 @@ extern char g_c100b4;                                            // 0xc100b4
 void IncrementScanCode();                                        // 0x4074a0 bumps the scan code (the same as 0x55e910's inline code)
 float gF_94002c = 2.0f; // 0x94002c (2.0: field_9c factor of 0x55ee80)
 void Func_552fc0(float step);                                    // 0x552fc0 (time step back, at least 1e-5)
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern char g_c100ba;                                                       // 0xc100ba
 float gF_940050 = 150.0f; // 0x940050 (150.0)
 float gF_940054 = 1.0f; // 0x940054 (1.0)

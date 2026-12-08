@@ -391,7 +391,6 @@ float GetStatModifier(int kind);         // 0x570260
 void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
 void MoveSimpleBike(CVehicle* bike);     // 0x438c50
 void DriveBikeAI(CVehicle* bike);        // 0x43a050
-void gta_missing_at(unsigned addr, const char* what);
 char gBmxSuspensionRenderMode_ca88a4; // 0xca88a4
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 

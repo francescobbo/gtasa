@@ -8355,7 +8355,6 @@ void CControllerConfig::RemoveBindingConflicts(int action, int key, int slot) {
 }
 
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gPlayerIndex;  // 0xc100bc
 float GetATanOfXY(float, float); // 0x54cbd0
 

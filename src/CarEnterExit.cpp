@@ -1525,9 +1525,6 @@ CTaskSimpleCreateCarAndGetIn* CTaskSimpleCreateCarAndGetIn::Func_674c60(unsigned
     return param_1;
 }
 
-
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x675d50
 void Func_675d50(CEntity* param_1, CEntity* param_2) {
     CPed* driver;
@@ -1595,8 +1592,6 @@ unsigned char Func_674eb0(CVehicle* param_1, char param_2, char param_3) {
     }
     return 0;
 }
-
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x6771e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.

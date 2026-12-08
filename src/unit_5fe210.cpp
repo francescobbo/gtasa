@@ -77,8 +77,6 @@ void CPed::Func_604fc0() {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // Field offsets follow the original object layout.
 
 // 0x603eb0
@@ -129,8 +127,9 @@ void CPed::DetachFromEntity() {
             pvVar4->m_placement.UpdateMatrix((CMatrix*)pvVar4->m_matrix);
         }
         iVar1 = pvVar4->m_matrix;
-        fVar3 = (float)-4.0;
-        (gta_missing_at(0x6043c3, "unwritten call in bulk reconstruction"));
+        // 0x6043c3: a move impulse from the attached entity's up vector, scaled by -4 and lifted by 4 in z
+        CVector shove = {iVar1->up.x * -4.0f + 0.0f, iVar1->up.y * -4.0f + 0.0f, iVar1->up.z * -4.0f + 4.0f};
+        this->ApplyMoveForce(shove);
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffffe;
         return;
     }

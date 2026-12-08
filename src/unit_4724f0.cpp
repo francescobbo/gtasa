@@ -862,6 +862,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         }
         case 0x72d: // (0x48df60)
+        case 0x72e: // (0x48df60), same code as 0x72d (label 0x47349b: push edi; call 0x48df60)
             Func_48df60(command);
             return 0;
         case 0x735: // IS_PS2_KEYBOARD_KEY_PRESSED (name: gta-reversed); condition: 0x567c00 (key, 1, "Used in script") -- always false

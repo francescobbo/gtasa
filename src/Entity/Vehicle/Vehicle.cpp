@@ -4105,10 +4105,6 @@ void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c* param_2) {
 
 
 // Field offsets follow the original object layout.
-
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
-// Field offsets follow the original object layout.
 // 0x70bd20
 void CVehicle::Func_70bd20() {
     CVehicle* param_1 = this;
@@ -4652,8 +4648,6 @@ void CVehicle::DeleteRwObject() {
     ((CEntity*)this)->CEntity::DeleteRwObject();
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // Field offsets follow the original object layout.
 // 0x7181a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -4729,7 +4723,7 @@ void CVehicle::Func_7181a0() {
                 local_50 = local_8c.x - local_68.x;
                 local_4c = local_8c.y - local_68.y;
                 local_48 = local_8c.z - local_68.z;
-                iVar4 = (gta_missing_at(0x718343, "unwritten call in bulk reconstruction"), (int)0);
+                iVar4 = (int)(g_d0d074 * -2.0); // fld rain; fmul -2.0; _ftol2_sse (0x853e30); expression from the asm
                 if (0 < 1 - iVar4) {
                     local_94 = 1.0 - 0.0;
                     local_c = (float)(1 - iVar4);

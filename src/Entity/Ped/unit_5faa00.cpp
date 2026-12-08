@@ -621,8 +621,6 @@ void CPedIntelligence::Func_5fabd0(CTask* param_2, int param_3) {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x5faef0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {

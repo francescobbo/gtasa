@@ -2687,7 +2687,10 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
 }
 
 bool BloodOn(); // 0x54d750
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                               short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                               unsigned life, float scale); // 0x746680
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned char gBranchAddress_b0eae2; // 0xb0eae2
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
 void Func_4a0c50(int);               // 0x4a0c50
@@ -2842,7 +2845,6 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     float* pfVar3;
     int iVar4;
     unsigned int uVar5;
-    unsigned char local_3c[16];
     float local_2c;
     CVector local_20;
     float local_14;
@@ -2852,7 +2854,9 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
 
     local_8 = param_1;
     bVar2 = BloodOn();
-    if (bVar2) {
+    if (!bVar2)
+        return;
+    {
         if (gCamera.m_matrix == 0) {
             pfVar3 = &gCamera.m_placement.x;
         } else {
@@ -2861,12 +2865,14 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
         local_20.x = *pfVar3 - *param_2;
         local_20.y = pfVar3[1] - param_2[1];
         local_20.z = pfVar3[2] - param_2[2];
-        if (local_20.z * local_20.z + local_20.y * local_20.y + local_20.x * local_20.x <= 625.0f) {
-            new (local_3c) CFxPrtMult((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
+        float distSq = local_20.z * local_20.z + local_20.y * local_20.y + local_20.x * local_20.x;
+        if (distSq > 625.0f)
+            return;
+        {
+            CFxPrtMult local_3c(0.5f, 0.0f, 0.0f, 1.0f, 0.8f, 0.0f, 0.8f);
             if (0 < param_4) {
                 do {
-                    iVar4 = rand();
-                    local_2c = (float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.30000001192092896 +
+                    local_2c = (float)(rand() % 10000) * (float)9.999999747378752e-05 * (float)0.30000001192092896 +
                                (float)0.699999988079071;
                     local_20.z = (float)1.5;
                     local_20.x = *param_3 * local_20.z;
@@ -2881,7 +2887,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                     iVar4 = rand();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_20.z = ((fVar1 + fVar1) - (float)1.0) + local_20.z;
-                    gFx.prt_blood->AddParticle((CVector*)(param_2), &local_20, (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
+                    gFx.prt_blood->AddParticle((CVector*)(param_2), &local_20, (float)(0.0), &local_3c, (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
                     param_4 = param_4 + -1;
                     param_1 = local_8;
                 } while (param_4 != 0);
@@ -2906,12 +2912,12 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_c = local_c + (float)1.0;
             if (uVar5 == 5) {
                 uVar5 = rand();
-                (gta_missing_at(0x4a53d1, "unwritten call in bulk reconstruction"));
+                AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], (CVector*)&local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x7d0, 1.0f);
                 return;
             }
             if (uVar5 == 2) {
                 uVar5 = rand();
-                (gta_missing_at(0x4a53d1, "unwritten call in bulk reconstruction"));
+                AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], (CVector*)&local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x1f40, 1.0f);
             }
         }
     }

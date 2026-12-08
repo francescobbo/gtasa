@@ -69,8 +69,6 @@ CEventPlayerCommandToGroupGather::~CEventPlayerCommandToGroupGather() {}
 
 // 0x625e60 target: ??_GCEventPlayerCommandToGroupGather@@UAEPAXI@Z
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x625a60
 CEventNewGangMember::~CEventNewGangMember() {
     if (m_member) {

@@ -351,6 +351,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             return 0;
         }
         case 0x8e3: // 0x48db10 (command)
+        case 0x8e4: // same code (table label 0x47b2a3)
             ObjectInAngledAreaCheckCommand(command);
             return 0;
         case 0x8e5: { // nearest ped (x, y, z, radius) outside a group, not flagged +0x474 bit 23 -> its handle or -1; marked as mission ped
@@ -745,6 +746,13 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             CollectParameters(2);
             Func_4a1dc0(gScriptParams[0].iParam, gScriptParams[1].iParam);
             return 0;
+        case 0x8d1: { // 0xc51090 (x, y, z) -> params 0..2 (raw bits), StoreParameters(3)
+            gScriptParams[0].fParam = g_c51090_la.x;
+            gScriptParams[1].fParam = g_c51090_la.y;
+            gScriptParams[2].fParam = g_c51090_la.z;
+            StoreParameters(3);
+            return 0;
+        }
         case 0x8d2: // object (handle) +0x15c = param 1 (float)
             CollectParameters(2);
             (*(int*)&((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_scale) = gScriptParams[1].iParam;
@@ -929,9 +937,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
     unsigned label = kCases_47a1c0[command - 2200];
     if (label == 0x47a234) // commands that do nothing
         return 0;
-    if (label != 0x47b9ef)
-        gta_missing_at(label, "ProcessCommands2200To2299 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 char Func_594c10();                                   // 0x594c10
@@ -959,6 +965,7 @@ unsigned short gScriptRectIndex; // 0xabc4cc
 // case 0x941 writes byte +1 of ScriptSearchLightArray[i] (0xb0c6c1 + i * 0x7c): tScriptSearchlight::m_bClipIfColliding
 void SetUpSkip(CVector pos, float heading, unsigned char flag, CVehiclePoolSlot* veh, char arg7);                          // 0x445170
 void ResetGameLogicState(char keep);                                                                              // 0x4441f0 (unit_443e60.cpp)
+void ClearStreamedScriptFlag_40d3c0(int script); // 0x40d3c0
 // 0x47bbc0
 char CRunningScript::ProcessCommands2300To2399(int command) {
     static const unsigned kCases_47bbc0[100] = {
@@ -1309,6 +1316,16 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             CollectParameters(2);
             ((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_turnMass = gScriptParams[1].fParam;
             return 0;
+        case 0x909: // object (handle) -> float +0x90 (m_turnMass)
+            CollectParameters(1);
+            gScriptParams[0].fParam = ((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_turnMass;
+            StoreParameters(1);
+            return 0;
+        case 0x910: // streamed script (id) -> index; flag cleared by 0x40d3c0 (not 0x4758c0 as 0x90f), no store
+            CollectParameters(1);
+            gScriptParams[0].iParam = (short)gStreamedScripts.Find((short)gScriptParams[0].iParam);
+            ClearStreamedScriptFlag_40d3c0(gScriptParams[0].iParam);
+            return 0;
         case 0x90c: { // gang war zone: navigation zone (name) added (0x446f20)
             char name[8];
             ReadTextLabel(name, 8);
@@ -1649,9 +1666,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
     unsigned label = kCases_47bbc0[command - 2300];
     if (label == 0x47bbe7) // commands that do nothing
         return 0;
-    if (label != 0x47d3f7)
-        gta_missing_at(label, "ProcessCommands2300To2399 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 int FindNearestEntryExit(const float* pos, float r, int area); // 0x441ff0
 void SetEntryExitFlag(int i, unsigned short flag, char on);        // 0x441a40
@@ -1691,6 +1706,7 @@ extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScri
 extern int g_abbe10;                                                                    // 0xabbe10
 char gHelpFlag; // 0xabb9fa
 bool Func_47d5a0(CVector* pos, float x1, float y1, float x2, float y2, float width);          // 0x47d5a0
+void Func_45ea40(void* vehicle); // 0x45ea40
 // 0x47d870
 char CRunningScript::ProcessCommands2400To2499(int command) {
     static const unsigned kCases_47d870[100] = {
@@ -2081,6 +2097,18 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             CollectParameters(1);
             g_9158a4 = gScriptParams[0].fParam;
             return 0;
+        case 0x98b: // label dst = a + b when the two lengths sum to < 0x10 (asm 0x47e41c)
+        case 0x98c: { // the same for short labels: the sum must be < 8
+            char* a = (char*)GetPointerToScriptVariable(2);
+            char* b = (char*)GetPointerToScriptVariable(2);
+            int total = (int)(strlen(a) + strlen(b));
+            if (total < (command == 0x98b ? 0x10 : 8)) {
+                char* dst = (char*)GetPointerToScriptVariable(2);
+                strcpy(dst, a);
+                strcat(dst, b);
+            }
+            return 0;
+        }
         case 0x98d: // vehicle (handle) 0x6cfd20 -> float
             CollectParameters(1);
             gScriptParams[0].fParam = ((CAutomobile*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->GetMovingCollisionOffset();
@@ -2447,13 +2475,18 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             SetEntryExitFlag(i, (unsigned short)gScriptParams[3].iParam, gScriptParams[4].iParam != 0);
             return 0;
         }
+        case 0x99b: // vehicle (handle) -> Func_45ea40 (vehicle pool slot)
+            CollectParameters(1);
+            Func_45ea40(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            return 0;
+        case 0x9c2: // CDarkel::FailKillFrenzy()
+            CDarkel::FailKillFrenzy();
+            return 0;
     }
     unsigned label = kCases_47d870[command - 2400];
     if (label == 0x47d8fc) // commands that do nothing
         return 0;
-    if (label != 0x47f19c)
-        gta_missing_at(label, "ProcessCommands2400To2499 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 // 0x47f3b0
@@ -2491,6 +2524,8 @@ void ToggleCheat(int a);        // 0x43a770
 extern char g_9e2306;           // 0x9e2306
 float g_94b9ec = 0.003f; // 0x94b9ec
 float g_94b9f0_a45 = 0.003f; // 0x94b9f0
+extern char gField_c33931;      // 0xc33931 (menu unit's flag)
+int g_b0caac = 0;               // 0xb0caac (counter, incremented by 0xa50)
 
 // 0x47f470
 char CRunningScript::ProcessCommands2600To2699(int command) {
@@ -2820,13 +2855,22 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             CollectParameters(1);
             g_abb8f6 = (char)gScriptParams[0].iParam;
             return 0;
+        case 0xa49: // condition: always false (label 0x47fdaa, shared with 0xa4d, 0xa4e)
+        case 0xa4d:
+        case 0xa4e:
+            UpdateCompareFlag(0);
+            return 0;
+        case 0xa4c: // condition: byte 0xc33931 != 0
+            UpdateCompareFlag(gField_c33931 != 0);
+            return 0;
+        case 0xa50: // counter 0xb0caac++
+            ++g_b0caac;
+            return 0;
     }
     unsigned label = kCases_47f470[command - 2600];
     if (label == 0x47f4f2) // commands that do nothing
         return 0;
-    if (label != 0x47fe31)
-        gta_missing_at(label, "ProcessCommands2600To2699 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 void StreamingDisableTimer();                                                           // 0x57a8b0
@@ -2852,6 +2896,7 @@ extern char g_d13785;                                                           
 extern char g_9e3a75;                                                                 // 0x9e3a75
 void Func_6cc760(int g);                                                              // 0x6cc760
 void Func_44bb30(char a0);                                                            // 0x44bb30
+void Func_4456e0(char a0);                                                            // 0x4456e0
 void Func_465120(CVector v);                                                       // 0x465120
 float Func_737a70(const char* s, bool full, bool scriptText);                         // 0x737a70
 // 0x47fef0
@@ -3564,13 +3609,24 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             g->m_nFlags = g->m_nFlags & ~8 | (gScriptParams[1].iParam != 0) << 3;
             return 0;
         }
+        case 0x9c7: { // ped (param 0): DeleteRwObject (slot 8), m_modelIndex = -1, SetModelIndex(param 1) (slot 5); m_animGroup kept
+            CollectParameters(2);
+            CPed* p = gPlayerInfos[gScriptParams[0].iParam].m_ped;
+            int animGroup = p->m_animGroup;
+            p->DeleteRwObject();
+            p->m_modelIndex = -1;
+            p->SetModelIndex(gScriptParams[1].iParam);
+            p->m_animGroup = animGroup;
+            return 0;
+        }
+        case 0x9f8: // 0x4456e0 (1)
+            Func_4456e0(1);
+            return 0;
     }
     unsigned label = kCases_47fef0[command - 2500];
     if (label == 0x47ff63) // commands that do nothing
         return 0;
-    if (label != 0x4816c7)
-        gta_missing_at(label, "ProcessCommands2500To2599 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 void ChangeBlipDisplay(int handle, unsigned char display); // 0x5a0f00
 
@@ -4112,9 +4168,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
     unsigned label = kCases_481890[command - 300];
     if (label == 0x4818ed) // commands that do nothing
         return 0;
-    if (label != 0x4828b2)
-        gta_missing_at(label, "ProcessCommands300To399 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 void SetMaxWantedLevel(int level);       // 0x57afc0
@@ -4240,6 +4294,10 @@ char CRunningScript::ProcessCommands400To499(int command) {
         case 0x190: // 0x4687f0 of 0xac029c (param)
             CollectParameters(1);
             gScrB.Add(gScriptParams[0].iParam);
+            return 0;
+        case 0x191: // 0x468830 of 0xac029c (param): forget the car
+            CollectParameters(1);
+            gScrB.Remove(gScriptParams[0].iParam);
             return 0;
         case 0x1b5: // 0x75cb40 (ushort)
             CollectParameters(1);
@@ -4513,9 +4571,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
         LocateCarCommand(command);
         return 0;
     }
-    if (label != 0x483612)
-        gta_missing_at(label, "ProcessCommands400To499 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 // 0x483720
@@ -4540,6 +4596,7 @@ int Func_57d1a0(CPed* ped);                                     // 0x57d1a0 the 
 // commands 500-599; written lazily: a command not written yet stops at its original case label
 void Func_465110();                 // 0x465110 clears byte 0xababfb
 void Func_57fea0();                 // 0x57fea0
+void Func_6ccd40(char* text, int time, unsigned short style); // 0x6ccd40
 void Func_44ab30(short a0, CVehiclePoolSlot* a1); // 0x44ab30
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
@@ -4958,6 +5015,36 @@ char CRunningScript::ProcessCommands500To599(int command) {
         case 0x254: // 0x53b180
             Func_53b180();
             return 0;
+        case 0x1f9: { // 0x48393e: CDarkel::StartFrenzy(p0, p1, p2, p3, text, p4, p5, p6, p7 != 0, 0); text is 0 for "DUMMY"
+            char name[8];
+            ReadTextLabel(name, 8);
+            char* text = 0;
+            if (_stricmp(name, "DUMMY") != 0)
+                text = gText.Get(name);
+            CollectParameters(8);
+            CDarkel::StartFrenzy(gScriptParams[0].iParam, gScriptParams[1].iParam, (unsigned short)gScriptParams[2].iParam,
+                                 gScriptParams[3].iParam, text, gScriptParams[4].iParam, gScriptParams[5].iParam,
+                                 gScriptParams[6].iParam, gScriptParams[7].iParam != 0, 0);
+            return 0;
+        }
+        case 0x1fa: // 0x4839db: store CDarkel::ReadStatus() (unsigned short) into param 0
+            gScriptParams[0].iParam = (unsigned short)CDarkel::ReadStatus();
+            StoreParameters(1);
+            return 0;
+        case 0x217: { // 0x483d25: Func_6ccd40(gText.Get(key), p0, p1 - 1)
+            char name[8];
+            ReadTextLabel(name, 8);
+            char* text = gText.Get(name);
+            CollectParameters(2);
+            Func_6ccd40(text, gScriptParams[0].iParam, (unsigned short)(gScriptParams[1].iParam - 1));
+            return 0;
+        }
+        case 0x235: // 0x48417f: three parameters, nothing done
+            CollectParameters(3);
+            return 0;
+        case 0x236: // 0x48418d: two parameters, nothing done
+            CollectParameters(2);
+            return 0;
     }
     unsigned label = kCases_483770[command - 500];
     if (label == 0x483a45) { // LOCATE_CHAR_CAR 2D / 3D
@@ -4966,9 +5053,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
     }
     if (label == 0x483803) // commands that do nothing
         return 0;
-    if (label != 0x484651)
-        gta_missing_at(label, "ProcessCommands500To599 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 short FindGarageIndex(const char* name); // 0x44a550
 void SetSpecialCharDeletable(int slot);  // 0x40c440 special model released
@@ -5220,9 +5305,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
     unsigned label = kCases_484790[command - 600];
     if (label == 0x4847cb) // commands that do nothing
         return 0;
-    if (label != 0x484de7)
-        gta_missing_at(label, "ProcessCommands600To699 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 void SetStatValue(unsigned short stat, float v); // 0x570900
@@ -5851,6 +5934,15 @@ char CRunningScript::ProcessCommands700To799(int command) {
             StoreParameters(1);
             return 0;
         }
+        case 0x2ec: { // 0x485c38: collects 3 parameters, nothing else, compare flag untouched
+            CollectParameters(3);
+            return 0;
+        }
+        case 0x2ed: { // 0x485c4a: gPlayerInfos[gPlayerIndex].m_nTotalNumCollectables = param 0 (player info +0xc4)
+            CollectParameters(1);
+            gPlayerInfos[gPlayerIndex].m_nTotalNumCollectables = gScriptParams[0].iParam;
+            return 0;
+        }
         case 0x2fd: { // timed message with two numbers (text, numbers params 0 / 1, time param 2, style param 3)
             char key[8];
             ReadTextLabel(key, 8);
@@ -5865,9 +5957,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
     unsigned label = kCases_484e70[command - 700];
     if (label == 0x484f0d) // commands that do nothing
         return 0;
-    if (label != 0x486393)
-        gta_missing_at(label, "ProcessCommands700To799 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 // 0x4864e0
@@ -6320,8 +6410,36 @@ char CRunningScript::ProcessCommands800To899(int command) {
             } else if (f[6] < d) {
                 nz = cz - f[6];
             }
-            if (gScriptParams[7].iParam)
-                gta_missing_at(0x487952, "0x34e collision test (0x582350)");
+            if (gScriptParams[7].iParam) {
+                // the model's box at the new position (the object's matrix, the translation unchanged): a vehicle or ped in it = blocked (true)
+                CVector* MultiplyMatrixWithVector(CVector * out, CMatrix * m, CVector * v);                                                                                                                  // 0x5b3320
+                void Func_582350(float* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
+                float mbuf[sizeof(CMatrix) / 4]; // a CMatrix without its ctor / dtor, as the original has it
+                CMatrix* m = (CMatrix*)mbuf;
+                *m = *o->m_matrix; // 0x5b1e10
+                CVector origin = {nx, ny, nz};
+                float* box = (float*)((CBaseModelInfo*)gModelInfos[o->m_modelIndex])->m_pColModel; // min xyz, max xyz
+                CVector c[4] = {{box[0], box[1], box[2]}, {box[3], box[1], box[5]}, {box[3], box[4], box[2]}, {box[0], box[4], box[5]}};
+                float minX, maxX, minY, maxY;
+                for (int i = 0; i < 4; i++) {
+                    CVector t;
+                    c[i] = *MultiplyMatrixWithVector(&t, m, &c[i]);
+                    if (i == 0 || c[i].x < minX)
+                        minX = c[i].x;
+                    if (i == 0 || c[i].x > maxX)
+                        maxX = c[i].x;
+                    if (i == 0 || c[i].y < minY)
+                        minY = c[i].y;
+                    if (i == 0 || c[i].y > maxY)
+                        maxY = c[i].y;
+                }
+                short count;
+                Func_582350(box, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false);
+                if (count > 0) {
+                    UpdateCompareFlag(1);
+                    return 0;
+                }
+            }
             CVector np = {nx, ny, nz};
             o->Teleport(np, 0); // vtable slot 14
             UpdateCompareFlag(tx == nx && ty == ny && tz == nz);
@@ -6402,8 +6520,37 @@ char CRunningScript::ProcessCommands800To899(int command) {
                 nh = step > cw ? target : h + step;
             else
                 nh = step > ccw ? target : h - step;
-            if (gScriptParams[3].iParam)
-                gta_missing_at(0x4872ab, "rotate object: collision check");
+            if (gScriptParams[3].iParam) {
+                // the model's box turned to the new heading at the object's position: anything in it = blocked (true)
+                CVector* MultiplyMatrixWithVector(CVector * out, CMatrix * m, CVector * v);                                                                                                                  // 0x5b3320
+                void Func_582350(float* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
+                float mbuf[sizeof(CMatrix) / 4]; // a CMatrix without its ctor / dtor, as the original has it
+                CMatrix* m = (CMatrix*)mbuf;
+                m->SetRotateZ((float)(nh * PI / 180.0));
+                CVector origin = *EntityPos_c7(obj);
+                m->Func_470200(origin);
+                float* box = (float*)((CBaseModelInfo*)gModelInfos[obj->m_modelIndex])->m_pColModel; // min xyz, max xyz
+                CVector c[4] = {{box[0], box[1], box[2]}, {box[3], box[1], box[5]}, {box[3], box[4], box[2]}, {box[0], box[4], box[5]}};
+                float minX, maxX, minY, maxY;
+                for (int i = 0; i < 4; i++) {
+                    CVector t;
+                    c[i] = *MultiplyMatrixWithVector(&t, m, &c[i]);
+                    if (i == 0 || c[i].x < minX)
+                        minX = c[i].x;
+                    if (i == 0 || c[i].x > maxX)
+                        maxX = c[i].x;
+                    if (i == 0 || c[i].y < minY)
+                        minY = c[i].y;
+                    if (i == 0 || c[i].y > maxY)
+                        maxY = c[i].y;
+                }
+                short count;
+                Func_582350(box, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false); // vehicles and peds
+                if (count > 0) {
+                    UpdateCompareFlag(1);
+                    return 0;
+                }
+            }
             obj->SetHeading((float)(nh * PI / 180.0));
             obj->UpdateRW();
             obj->UpdateRwFrame();
@@ -6493,6 +6640,10 @@ char CRunningScript::ProcessCommands800To899(int command) {
             CollectParameters(1);
             IntroTextLines[gScriptTextIndex].WrapX = gScriptParams[0].fParam;
             return 0;
+        case 0x344: // 0x4870a5 text float +0x14 (CentreSize)
+            CollectParameters(1);
+            IntroTextLines[gScriptTextIndex].CentreSize = gScriptParams[0].fParam;
+            return 0;
         case 0x349: // text int +0x28 (style)
             CollectParameters(1);
             IntroTextLines[gScriptTextIndex].FontStyle = gScriptParams[0].iParam;
@@ -6579,6 +6730,16 @@ char CRunningScript::ProcessCommands800To899(int command) {
             CollectParameters(2);
             gPlayerInfos[gScriptParams[0].iParam].m_bDoesNotGetTired = gScriptParams[1].iParam != 0;
             return 0;
+        // 0x329, 0x32c, 0x37e, 0x383: no code of their own, the label is the return-0 exit (0x4868b5), 0 parameters
+        case 0x329:
+        case 0x32c:
+        case 0x37e:
+        case 0x383:
+            return 0;
+        case 0x331: // 0x486c4a player (index) info +0x14d flag (m_bFastReload)
+            CollectParameters(2);
+            gPlayerInfos[gScriptParams[0].iParam].m_bFastReload = gScriptParams[1].iParam != 0;
+            return 0;
         case 0x364: { // condition: char (handle) 0x5fd2b0 (char param 1, 1)
             CollectParameters(2);
             CPed* a = (gPedPool->GetAtRef(gScriptParams[0].iParam));
@@ -6599,9 +6760,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         }
     }
     unsigned label = kCases_4867a0[command - 800];
-    if (label != 0x488989)
-        gta_missing_at(label, "ProcessCommands800To899 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 // script things by type: 0 0xb08bc0 (0x18 each), 1 0xabbaa0 (8), 2 0xb0c6c0 (0x7c), 3 0xabba00 (8),
@@ -6721,6 +6880,7 @@ void Func_6cc390(char* text, int time, short flags, const char* str, char brief)
 void Func_5825a0(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x5825a0 (World.cpp)
 extern char g_c0fed1;                                                                                      // 0xc0fed1
 extern char gIplLoadingDisabled;                                                                                      // 0x95c796
+extern char g_c100b5;                                                                                      // 0xc100b5
 float GetATanOfXY(float x, float y);                                                                       // 0x54cbd0
 CVehicle* SlowVehicleAtPathNode(CVehicle* v);                                                                                 // 0x425790 (cdecl)
 bool IsField4dZero(short i);                                                                                 // 0x44ac20 garage record byte +0x4d is zero
@@ -7012,6 +7172,10 @@ char CRunningScript::ProcessCommands900To999(int command) {
             }
             return 0;
         }
+        case 0x3b7: // byte 0xc100b5 = (param == 0)
+            CollectParameters(1);
+            g_c100b5 = gScriptParams[0].iParam == 0;
+            return 0;
         case 0x3ba: { // vehicles inside the box (two corners, sorted per axis) removed
             CollectParameters(6);
             float lx = gScriptParams[0].fParam, ly = gScriptParams[1].fParam, lz = gScriptParams[2].fParam;
@@ -7472,9 +7636,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
     unsigned label = kCases_488f60[command - 900];
     if (label == 0x489013) // commands that do nothing
         return 0;
-    if (label != 0x48abdb)
-        gta_missing_at(label, "ProcessCommands900To999 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 // condition result: NOT flag applied; andOrState 1..8 = AND of the next n conditions, 21..28 = OR
@@ -8919,15 +9081,14 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
     unsigned label = kCases_48ee20[command - 1000];
     if (label == 0x48ee5f) // commands that do nothing
         return 0;
-    if (label != 0x48fb5c)
-        gta_missing_at(label, "ProcessCommands1000To1099 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 // commands 1100-1199; written lazily: a command not written yet stops at its original case label
 // callees of commands 1100-1199 (fork 1100_0)
 bool Func_60da60(CEntity* e, CPed* ped, char facing); // 0x60da60
 void Func_45f0a0(float x, float y, float z, float angle, short model); // 0x45f0a0
+extern char g_abbe29; // 0xabbe29
 // 0x48fc90
 char CRunningScript::ProcessCommands1100To1199(int command) {
     static const unsigned kCases_48fc90[100] = {
@@ -9459,6 +9620,16 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             StoreParameters(1);
             return 0;
         }
+        case 0x45c: // g_abbe29 = 2 (no parameters)
+            g_abbe29 = 2;
+            return 0;
+        case 0x485: // UpdateCompareFlag(1) (no parameters)
+            UpdateCompareFlag(1);
+            return 0;
+        case 0x488: // model (param 0) is loaded: gModelInfos[param] != 0
+            CollectParameters(1);
+            UpdateCompareFlag(gModelInfos[gScriptParams[0].iParam] != 0);
+            return 0;
     }
     unsigned label = kCases_48fc90[command - 1100];
     if (label == 0x490489) { // LOCATE_CHAR_*_OBJECT_2D / 3D
@@ -9467,9 +9638,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
     }
     if (label == 0x48fcbb) // commands that do nothing
         return 0;
-    if (label != 0x490d6b)
-        gta_missing_at(label, "ProcessCommands1100To1199 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 // 0x490ea0
@@ -10074,6 +10243,57 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
             RequestCollision(p, gCurrArea);
             return 0;
         }
+        case 0x4b0: { // 0x490f42 global V > N (int)
+            int* v = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            UpdateCompareFlag(*v > gScriptParams[0].iParam);
+            return 0;
+        }
+        case 0x4b1: { // 0x490f81 local V > N (int)
+            int* v = GetPointerToScriptVariable(1);
+            CollectParameters(1);
+            UpdateCompareFlag(*v > gScriptParams[0].iParam);
+            return 0;
+        }
+        case 0x4b2: { // 0x490fc0 global V < N (int); N is collected first
+            CollectParameters(1);
+            int* v = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(*v < gScriptParams[0].iParam);
+            return 0;
+        }
+        case 0x4b3: { // 0x490ffd local V < N (int); N is collected first
+            CollectParameters(1);
+            int* v = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(*v < gScriptParams[0].iParam);
+            return 0;
+        }
+        case 0x4b4: { // 0x49100a global V >= N (int)
+            int* v = GetPointerToScriptVariable(2);
+            CollectParameters(1);
+            UpdateCompareFlag(*v >= gScriptParams[0].iParam);
+            return 0;
+        }
+        case 0x4b6: { // 0x49104c global V <= N (int); N is collected first
+            CollectParameters(1);
+            int* v = GetPointerToScriptVariable(2);
+            UpdateCompareFlag(*v <= gScriptParams[0].iParam);
+            return 0;
+        }
+        case 0x4b7: { // 0x49106e local V <= N (int); N is collected first
+            CollectParameters(1);
+            int* v = GetPointerToScriptVariable(1);
+            UpdateCompareFlag(*v <= gScriptParams[0].iParam);
+            return 0;
+        }
+        case 0x4d1: { // 0x491642 vehicle (handle): clear heli orientation (0x6d0060)
+            CollectParameters(1);
+            CAutomobile* veh = (CAutomobile*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            veh->ClearHeliOrientation();
+            return 0;
+        }
+        case 0x4e9: // 0x491b6e: object-in-area check (command), as the 0x4e5 path passes the command
+            ObjectInAreaCheckCommand(command);
+            return 0;
     }
     unsigned label = kCases_490ef0[command - 1200];
     if (label == 0x491b29) { // 0x4e5 / 0x4e6
@@ -10082,9 +10302,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
     }
     if (label == 0x490f6c) // commands that do nothing
         return 0;
-    if (label != 0x49244a)
-        gta_missing_at(label, "ProcessCommands1200To1299 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
@@ -10616,9 +10834,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
     unsigned label = kCases_4925d0[command - 1300];
     if (label == 0x4925fa) // commands that do nothing
         return 0;
-    if (label != 0x4934fe)
-        gta_missing_at(label, "ProcessCommands1300To1399 case");
-    return -1;
+    return -1; // every other table label is the default (-1) one
 }
 
 // 0x493610

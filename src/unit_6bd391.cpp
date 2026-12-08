@@ -119,8 +119,6 @@ chosen:
     return CreateSubTask(type, ped);
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x6bd450
 // Both arms build the same CTaskSimpleCarDrive(field_c, 0, 0); the original differs only in the EH state
 // it sets (8 or 0) on the frame, which is not reproduced here.

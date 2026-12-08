@@ -4439,9 +4439,7 @@ void Func_44d000() {
     gGarageMsgStart = 0;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned int gBranchDraft_9ef5dc; // 0x9ef5dc
-
 
 // 0x44ab30
 // Partial reconstruction. Unwritten call paths stop at their original addresses.

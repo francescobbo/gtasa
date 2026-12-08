@@ -128,7 +128,6 @@ LAB_00703ef1:
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gTimeStep;        // 0xc0fd50
 
 // the trailer's destructor body is inlined into its deleting destructor (the vehicle destructor 0x6d40e0 runs, then the free)

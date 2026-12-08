@@ -11,7 +11,6 @@
 #include "RwGlobals.h"
 #include "rw_api.h"
 #include "Camera.h"
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x4a81e0
 FxEmitterBP_c::FxEmitterBP_c() { m_type = 0; }

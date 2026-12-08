@@ -756,7 +756,6 @@ void CWanted::Func_57b580(int param_2) {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 int GangWarFightingGoingOn();             // 0x446950
 
 // 0x57b160

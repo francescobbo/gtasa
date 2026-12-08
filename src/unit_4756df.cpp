@@ -645,6 +645,12 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(1);
             UpdateCompareFlag(g_interiorMan.IsGroupActive(gScriptParams[0].iParam));
             return 0;
+        case 0x868: // no effect: consumes one global variable operand (0x469630), asm 0x47709a
+        case 0x869:
+        case 0x86b:
+        case 0x86c:
+            GetIndexOfGlobalVariable();
+            return 0;
         case 0x875: // object (handle) flag +0x40 bit 22 = param 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
@@ -1166,6 +1172,10 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CollectParameters(1);
             gScriptParams[0].iParam = g_c3099c;
             StoreParameters(1);
+            return 0;
+        case 0x845: // condition: local text label (kind 1) == "" (strcmp), asm 0x476869
+        case 0x847: // same compare, asm 0x4768fc
+            UpdateCompareFlag(strcmp((char*)GetPointerToScriptVariable(1), "") == 0);
             return 0;
         case 0x846: // is text label variable empty
             UpdateCompareFlag(strcmp((char*)GetPointerToScriptVariable(2), "") == 0);
@@ -2081,6 +2091,20 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             AddObjectPair_4761a0(a, b);
             return 0;
         }
+        case 0x7d7: { // V == V (float): both script variables read as floats, equal (unordered: false)
+            float* v = (float*)GetPointerToScriptVariable(1);
+            float* w = (float*)GetPointerToScriptVariable(2);
+            UpdateCompareFlag(*v == *w);
+            return 0;
+        }
+        case 0x80b: { // text label (16) read into a local and dropped
+            char name[0x10];
+            ReadTextLabel(name, 0x10);
+            return 0;
+        }
+        case 0x831: // condition: always false
+            UpdateCompareFlag(0);
+            return 0;
     }
     unsigned label = kCases_477b70[command - 2000];
     if (label == 0x477bc1) // commands that do nothing

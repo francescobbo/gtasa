@@ -8,7 +8,7 @@
 #include "FxManager.h"
 #include "rw_api.h"
 #include "RwCamera.h"
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
@@ -259,12 +259,12 @@ void CFxManager::Func_4b1020() {
     m_pool.Exit();
 }
 
+// the scalar deleting form of ~CFxSystem: the delete call (0x8534bd) is operator delete
 // 0x4b08d0
-// Partial reconstruction: the scalar deleting form of ~CFxSystem. The delete call (0x8534bd) is unwritten.
 void* CFxSystem::DeleteSelf(unsigned char flags) {
     this->~CFxSystem();
     if ((flags & 1) != 0) {
-        (gta_missing_at(0x4b08e2, "unwritten call"));
+        operator delete(this);
     }
     return this;
 }

@@ -46,7 +46,6 @@ void Func_75cb70();   // 0x75cb70
 class CPlane;
 extern float gTimeScale; // 0xc0fd58
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);                                              // 0x423650
 void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
 void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y,
@@ -828,8 +827,6 @@ void Func_43b7f0() {
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x43b3e0 target: ?Func_43b3e0@@YAXXZ
 void Func_43b3e0() {
     CDamageCalc a(0, 1000.0f, 0, 3, 0);
@@ -843,7 +840,6 @@ void Func_43b3e0() {
     ped->GetIntelligence()->GetEventGroup()->Add(&b, false);
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 void RequestModel_408b00(int, int);    // 0x408b00
 void SetPedSlots(int* models); // 0x40ce10
 

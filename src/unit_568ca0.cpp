@@ -3914,7 +3914,6 @@ int Func_56f6a0() {
     return best;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned int gBranchDraft_c0c72c; // 0xc0c72c
 unsigned int gBranchDraft_c0c730; // 0xc0c730
 unsigned int gBranchDraft_c0c738; // 0xc0c738
@@ -3969,7 +3968,7 @@ void Func_570a10(unsigned short param_1, int param_2) {
     if (fVar1 == 0.0) {
         fVar2 = (float)param_2;
         if (0x51 < param_1) {
-            sVar4 = (gta_missing_at(0x570ab9, "unwritten call in bulk reconstruction"), (short)0);
+            sVar4 = (short)(int)(float)param_2; // 0x853e30 = _ftol, then truncated to short (cwde)
             gIntStats_c0c228[uVar3 - 0x78] = (int)sVar4;
             CheckStatMessages_56fed0();
             return;
@@ -3985,7 +3984,7 @@ void Func_570a10(unsigned short param_1, int param_2) {
             fVar2 = fVar1;
         }
         if (0x51 < param_1) {
-            sVar4 = (gta_missing_at(0x570ab9, "unwritten call in bulk reconstruction"), (short)0);
+            sVar4 = (short)(int)fVar2; // 0x853e30 = _ftol, then truncated to short (cwde / movsx)
             gIntStats_c0c228[uVar3 - 0x78] = (int)sVar4;
             CheckStatMessages_56fed0();
             return;

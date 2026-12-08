@@ -2,7 +2,6 @@
 #include "Fx.h"
 #include "FxManager.h"
 #include "rw_api.h"
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // CFxMemoryPool (0x4b1260-0x4b1330): an object file of its own (gta-reversed: FxMemoryPool.cpp). The effects manager
 // calls Init, Reset and Exit and never inlines them.
 

@@ -77,7 +77,6 @@ CColData* gPlayerColData; // 0x9e09cc
 float Func_5b5f80(unsigned char packed, float scale);                                     // 0x5b5f80
 float gF_945084_5fe = 0.1f; // 0x945084 (0.1: lighting blend per step)
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
 // 0x5fe210

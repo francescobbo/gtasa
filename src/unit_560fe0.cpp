@@ -1233,7 +1233,7 @@ extern unsigned int operator_new_852ef2(unsigned int size); // 0x852ef2
 CWanted* CWanted::Func_562650(unsigned char flags) {
     m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
     if ((flags & 1) != 0) {
-        (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
+        operator delete(this); // 0x8534bd (scalar ??3; the dtor above already ran)
     }
     return this;
 }
@@ -1243,11 +1243,11 @@ CWanted* CWanted::Func_562650(unsigned char flags) {
 void CPlayerPedData::ClearIntelligence() {
     if (m_pWanted != 0) {
         m_pWanted->m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
-        (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
+        operator delete(m_pWanted); // 0x8534bd
     }
     m_pWanted = 0;
     if (m_pPedClothesDesc != 0) {
-        (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
+        operator delete(m_pPedClothesDesc); // 0x8534bd
     }
     m_pPedClothesDesc = 0;
 }
@@ -1257,11 +1257,11 @@ void CPlayerPedData::ClearIntelligence() {
 CPlayerPedData::~CPlayerPedData() {
     if (m_pWanted != 0) {
         m_pWanted->m_policeScanner.CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
-        (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
+        operator delete(m_pWanted); // 0x8534bd
         m_pWanted = 0;
     }
     if (m_pPedClothesDesc != 0) {
-        (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
+        operator delete(m_pPedClothesDesc); // 0x8534bd
         m_pPedClothesDesc = 0;
     }
 }

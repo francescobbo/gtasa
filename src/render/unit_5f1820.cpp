@@ -2880,7 +2880,6 @@ unsigned int Func_5f3b90(CustomEnvMapPipeMaterialData* param_1) {
     return 1;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot); // 0x5f50e0
 
 // Field offsets follow the original object layout.

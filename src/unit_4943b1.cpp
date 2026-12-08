@@ -82,6 +82,7 @@ extern const int g_8ba794;                   // 0x8ba794
 extern const int g_8b9668 = 10000;    // 0x8b9668
 extern const unsigned short g_8bbd8c = 20000; // 0x8bbd8c
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
+unsigned char g_bfc49e; // 0xbfc49e (flag byte, no name yet)
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {
     static const unsigned kCases_4943c0[100] = {
@@ -598,6 +599,12 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             SetStatValue(0xb0, 0.0f);
             g_abf018 = gTimeMs;
             return 0;
+        case 0x59a: // 0x494820: UpdateCompareFlag(0), return 0
+            UpdateCompareFlag(0);
+            return 0;
+        case 0x5a0: // 0x494a62: UpdateCompareFlag(flag byte 0xbfc49e != 0), return 0
+            UpdateCompareFlag(g_bfc49e != 0);
+            return 0;
         case 0x59e: { // next value of the shuffled list 0xabbba0 (wrapping)
             short i = gShuffleNext_abb9fc_lb;
             if (!gShuffle_abbba0_lb[i])
@@ -1015,6 +1022,28 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 a->m_autoPilot.m_nCarMission = command == 0x5f1 ? 0x1d : 0x1e;
             return 0;
         }
+        case 0x5f3: { // 0x496b01: car (handle) follows car, as 0x5f1; kind 0x1f unless 0x39 / 0x3a
+            CollectParameters(2);
+            CVehicle* a = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehiclePoolSlot* b = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            a->m_autoPilot.m_TargetEntity = (CVehicle*)b;
+            ((CEntity*)b)->RegisterReference((CEntity**)&a->m_autoPilot.m_TargetEntity);
+            char kind = (char)a->m_autoPilot.m_nCarMission;
+            if (kind != 0x39 && kind != 0x3a)
+                a->m_autoPilot.m_nCarMission = 0x1f;
+            return 0;
+        }
+        case 0x5f4: { // 0x496b65: car (handle) follows car, as 0x5f1; kind 0x20 unless 0x39 / 0x3a
+            CollectParameters(2);
+            CVehicle* a = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehiclePoolSlot* b = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            a->m_autoPilot.m_TargetEntity = (CVehicle*)b;
+            ((CEntity*)b)->RegisterReference((CEntity**)&a->m_autoPilot.m_TargetEntity);
+            char kind = (char)a->m_autoPilot.m_nCarMission;
+            if (kind != 0x39 && kind != 0x3a)
+                a->m_autoPilot.m_nCarMission = 0x20;
+            return 0;
+        }
         case 0x5f5: { // task follow node route (ped, x, y, z, move state, time; -1 default, -2 none)
             CollectParameters(6);
             int ped = gScriptParams[0].iParam;
@@ -1288,6 +1317,9 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
+        case 0x636: // 0x49827a: nine parameters, ignored
+            CollectParameters(9);
+            return 0;
         case 0x637: { // task go to point shooting (ped, x, y, z, move state, radius, radius, target ped)
             CollectParameters(8);
             int ped = gScriptParams[0].iParam;
