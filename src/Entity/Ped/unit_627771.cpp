@@ -1,3 +1,6 @@
+#include "rw_min.h"
+#include "RwGlobals.h"
+#include "Im3DVertex.h"
 #include "Common.h"
 #include "ColPoint.h"
 #include "Maths.h"
@@ -51,7 +54,6 @@ void WorldAdd(class CEntity* e);             // 0x57c410
 int gPlayerIdleAnimBlock_c98f94; // 0xc98f94
 int AddPedGroup();                                                                            // 0x6173e0
 float GetStatModifier(int stat);                                                       // 0x570260 (from stat 9)
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                                                                                                         // 0x4e07c0
 void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
 extern float gTimeScale;                                                                                                                                   // 0xc0fd58
@@ -418,10 +420,94 @@ void CPed::UpdateAimedAtPed(bool b) {
     }
 }
 
+// A triangle marker (Im3D, health colour: red at 0 to green at full) over the aimed-at ped's head, scaled with
+// the distance, facing the camera; the vertices are pulled one unit towards the camera.
 // 0x628900
 void CPlayerPed::RenderAimedAtPedMarker() {
-    if (field_79c)
-        gta_missing_at(0x628916, "draw the alternate targeting marker");
+    if (field_79c) {
+        RwRenderStateSet(8, 0);
+        RwRenderStateSet(6, 1);
+        RwRenderStateSet(10, 5);
+        RwRenderStateSet(0xb, 6);
+        RwRenderStateSet(0xc, 1);
+        RwRenderStateSet(1, 0);
+        RwRenderStateSet(0x1d, 8);
+        CPed* target = (CPed*)field_79c;
+        float health = target->m_fHealth / target->m_fMaxHealth;
+        if (health > 1.0f)
+            health = 1.0f;
+        unsigned char r, g, b;
+        if (health <= 0.0f) {
+            r = g = b = 0;
+        } else {
+            r = (unsigned char)((1.0f - health) * 255.0 + health * 0.0f);
+            g = (unsigned char)(health * 255.0 + (1.0f - health) * 0.0f);
+            b = (unsigned char)((1.0f - health) * 0.0f + health * 0.0f);
+        }
+        CVector d = *PLACEABLE_POS(target) - *PLACEABLE_POS(this);
+        float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z) - 10.0f;
+        if (dist <= 0.0f)
+            dist = 0.0f;
+        float scale = dist * 0.02f;
+        if (scale > 1.0f)
+            scale = 1.0f;
+        scale = scale * 0.825f + 0.175f;
+        CVector right;
+        if (gCamera.m_matrix) {
+            right = gCamera.m_matrix->right;
+        } else {
+            right.x = cosf(gCamera.m_placement.heading);
+            right.y = sinf(gCamera.m_placement.heading);
+            right.z = 0.0f;
+        }
+        right *= scale;
+        CVector zAxis;
+        zAxis.x = 0.0f;
+        zAxis.y = 0.0f;
+        zAxis.z = 1.0f;
+        CVector up = zAxis * scale;
+        CVector* pos = PLACEABLE_POS(target);
+        CVector a = *pos + zAxis;
+        CVector v0, v1, v2;
+        if (target->m_pedType == 7) { // the point faces down
+            v0 = a;
+            v1 = a - right + up;
+            v2 = a + right + up;
+        } else { // the point faces up
+            v0 = a + up;
+            v1 = a + right;
+            v2 = a - right;
+        }
+        CVector w = *PLACEABLE_POS(&gCamera) - v0;
+        w.Normalise();
+        v0 += w;
+        w = *PLACEABLE_POS(&gCamera) - v1;
+        w.Normalise();
+        v1 += w;
+        w = *PLACEABLE_POS(&gCamera) - v2;
+        w.Normalise();
+        v2 += w;
+        gTempVerts[0].pos = v0;
+        gTempVerts[1].pos = v1;
+        gTempVerts[2].pos = v2;
+        gTempVerts[0].color = 0xff000000 | r << 16 | g << 8 | b;
+        gTempVerts[1].color = r << 16 | g << 8 | b;
+        gTempVerts[2].color = r << 16 | g << 8 | b;
+        gTempIndices[0] = 0;
+        gTempIndices[1] = 1;
+        gTempIndices[2] = 2;
+        if (RwIm3DTransform(gTempVerts, 3, 0, 0x18)) {
+            RwIm3DRenderIndexedPrimitive(3, gTempIndices, 3);
+            RwIm3DEnd();
+        }
+        RwRenderStateSet(1, 0);
+        RwRenderStateSet(8, 1);
+        RwRenderStateSet(6, 1);
+        RwRenderStateSet(10, 5);
+        RwRenderStateSet(0xb, 6);
+        RwRenderStateSet(0xc, 0);
+        RwRenderStateSet(0x1d, 5);
+    }
 }
 
 // move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
@@ -508,6 +594,7 @@ void CPlayerPed::SetPlayerMoveBlendRatio(CVector* target) {
     Func_627780();
 }
 
+float __fastcall Func_7772e0(CWeaponInfo* info);                                   // 0x7772e0 the weapon's reach
 void Func_73b830();                      // 0x73b830
 void RemoveAllAssociations(RwObject* clump); // 0x4e0de0
 void* EventNew(int size);                // 0x4bd3d0
@@ -991,8 +1078,119 @@ void CPlayerPed::ProcessControl() {
     }
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(m_nPedFlags & 0x100))
         (m_intelligence)->GetTaskSwim();
-    if (field_71c)
-        gta_missing_at(0x62c49e, "player control: a locked-on target");
+    if (field_71c) {
+        // the lock-on marker (crosshair slot of the ped type, 0x775f30) at the target's predicted position,
+        // coloured red -> green by its health, sized by the distance
+        if (field_79c) {
+            field_79c->CleanUpOldReference(&field_79c);
+            field_79c = 0;
+        }
+        CVector pos;
+        pos.x = pos.y = pos.z = 0.0f;
+        CEntity* tgt = field_71c;
+        float health = 1.0f;
+        unsigned char tt = tgt->m_type;
+        if (tt == 3) {
+            CPed* tp = (CPed*)tgt;
+            int wt = m_weapons[m_currentWeaponSlot].type;
+            CWeaponInfo* info = GetWeaponInfo_7771e0(wt, GetCurrentWeaponSkill());
+            tp = (CPed*)field_71c;
+            health = tp->m_fHealth / tp->m_fMaxHealth;
+            float range = Func_7772e0(info);
+            CPlayerPedData* pd = m_playerData;
+            if (tp->IsAlive() && GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->fireType == 1) {
+                CVector d;
+                CVector* mine = PLACEABLE_POS(this);
+                CVector* his = PLACEABLE_POS(tp);
+                d.x = his->x - mine->x;
+                d.y = his->y - mine->y;
+                d.z = his->z - mine->z;
+                float dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
+                if (dist2 < range * range) {
+                    m_playerData->m_nTargetBone = 5;
+                    m_playerData->m_vecTargetBoneOffset[0] = 0.05f;
+                } else {
+                    m_playerData->m_nTargetBone = 3;
+                    m_playerData->m_vecTargetBoneOffset[0] = 0.2f;
+                }
+            } else {
+                m_playerData->m_nTargetBone = 3;
+                m_playerData->m_vecTargetBoneOffset[0] = 0.2f;
+            }
+            pd = m_playerData;
+            pos.x = pd->m_vecTargetBoneOffset[0];
+            pos.y = pd->m_vecTargetBoneOffset[1];
+            pos.z = pd->m_vecTargetBoneOffset[2];
+            tp->GetTransformedBonePosition(&pos, pd->m_nTargetBone, false);
+            if (health > 0.0f && !(tp->m_nPedFlags & 0x100) && tp->m_nMoveState != 1) {
+                pos.x += tp->m_moveSpeed[0] * gTimeStep;
+                pos.y += tp->m_moveSpeed[1] * gTimeStep;
+                pos.z += tp->m_moveSpeed[2] * gTimeStep;
+            } else if ((tp->m_nPedFlags & 0x100) && tp->m_pVehicle) {
+                CVehicle* v = tp->m_pVehicle;
+                float sx = v->m_moveSpeed[0] + v->m_turnSpeed[0];
+                float sy = v->m_moveSpeed[1] + v->m_turnSpeed[1];
+                float sz = v->m_moveSpeed[2] + v->m_turnSpeed[2];
+                pos.x += sx * gTimeStep;
+                pos.y += sy * gTimeStep;
+                pos.z += sz * gTimeStep;
+            }
+        } else if (tt == 2) {
+            CVehicle* v = (CVehicle*)tgt;
+            health = (float)(v->m_fHealth / 1000.0);
+            float sx = v->m_moveSpeed[0] + v->m_turnSpeed[0];
+            float sy = v->m_moveSpeed[1] + v->m_turnSpeed[1];
+            float sz = v->m_moveSpeed[2] + v->m_turnSpeed[2];
+            float mx = sx * gTimeStep;
+            float my = sy * gTimeStep;
+            float mz = sz * gTimeStep;
+            CVector* p = PLACEABLE_POS(v);
+            pos.x = p->x + mx;
+            pos.y = p->y + my;
+            pos.z = p->z + mz;
+        } else if (tt == 4) {
+            CObject* o = (CObject*)tgt;
+            health = (float)(o->m_health / 1000.0);
+            float mx = o->m_moveSpeed[0] * gTimeStep;
+            float my = o->m_moveSpeed[1] * gTimeStep;
+            float mz = o->m_moveSpeed[2] * gTimeStep;
+            CVector* p = PLACEABLE_POS(o);
+            pos.x = p->x + mx;
+            pos.y = p->y + my;
+            pos.z = p->z + mz;
+        } else {
+            CVector* p = PLACEABLE_POS(tgt);
+            pos.x = p->x;
+            pos.y = p->y;
+            pos.z = p->z;
+        }
+        unsigned char cr, cg, cb;
+        if (tt == 3 || tt == 2 || tt == 4) {
+            if (health > 0.0f) {
+                if (health > 1.0f)
+                    health = 1.0f;
+                float q = 1.0f - health;
+                cr = (unsigned char)(int)(q * 255.0 + health * 0.0f);
+                cg = (unsigned char)(int)(health * 255.0 + q * 0.0f);
+                cb = (unsigned char)(int)(q * 0.0f + health * 0.0f);
+            } else {
+                cr = cg = cb = 0;
+            }
+        } else {
+            float q = 1.0f - health;
+            cr = (unsigned char)(int)(q * 255.0 + health * 0.0f);
+            cg = (unsigned char)(int)(health * 255.0 + q * 0.0f);
+            cb = (unsigned char)(int)(q * 0.0f + health * 0.0f);
+        }
+        CVector* me = PLACEABLE_POS(this);
+        CVector d2;
+        d2.x = pos.x - me->x;
+        d2.y = pos.y - me->y;
+        d2.z = pos.z - me->z;
+        float dist = (float)sqrt(d2.x * d2.x + d2.y * d2.y + d2.z * d2.z);
+        float size = (float)(1.0 - dist / 50.0);
+        Func_775f30(m_pedType, pos, cr, cg, cb, 0xff, size, 0);
+    }
     {
         int s = m_nMoveState;
         if (s == 6) {

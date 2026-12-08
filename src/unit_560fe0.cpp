@@ -32,6 +32,7 @@
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 #include "Timer.h"
+#include "RwGlobals.h"
 #include "Sector.h"
 #include "Crosshair.h"
 #include "Zone.h"
@@ -79,10 +80,65 @@ const CVector* FindMapPlayerPosition(int player) {
 int CGameLogic_IsCoopGameGoingOn();                // 0x444000
 void SetModelIsDeletable_40a060(int id); // 0x40a060
 
+// the aiming overlay: for each of 5 trail levels (colour halved per level) 3 rings x 4 sprites around the
+// stored crosshair position; the trail arrays are [player][5] (time, y, x), shifted down each call
+extern void* gCoronaTextures[10]; // 0xccdf98
+int g_9400d4 = 8;                 // 0x9400d4 (texture index)
+extern int gScreenW;              // 0xca3db0
+extern int gScreenH;              // 0xca3db4
+unsigned gAimTrailTime[2][5]; // 0xc01804
+float gAimTrailY[2][5];       // 0xc0182c
+float gAimTrailX[2][5];       // 0xc01854
+void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                       unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
 // 0x561d40
-void CCrosshair::Func_561d40(int) {
-    if (on)
-        gta_missing_at(0x561d52, "draw the enabled player aiming overlay");
+void CCrosshair::Func_561d40(int player) {
+    if (on) {
+        RwRenderStateSet(8, 0);
+        RwRenderStateSet(6, 0);
+        RwRenderStateSet(0xc, 1);
+        RwRenderStateSet(10, 5);
+        RwRenderStateSet(0xb, 8);
+        RwRenderStateSet(1, *(void**)gCoronaTextures[g_9400d4]);
+        unsigned r, g, b;
+        if (player != 0) {
+            r = 0x32;
+            g = 0;
+            b = 0xff;
+        } else {
+            r = 0;
+            g = 0xff;
+            b = 0x32;
+        }
+        // sic: the time slots take the y trail of player 0, not their own
+        for (int k = 3; k >= 0; k--)
+            memcpy(&gAimTrailTime[player][k + 1], &gAimTrailY[0][k], sizeof(unsigned)); // raw bits
+        for (int k = 3; k >= 0; k--)
+            gAimTrailX[player][k + 1] = gAimTrailX[player][k];
+        for (int k = 3; k >= 0; k--)
+            gAimTrailY[player][k + 1] = gAimTrailY[player][k];
+        gAimTrailX[player][0] = x;
+        gAimTrailY[player][0] = y;
+        gAimTrailTime[player][0] = gTimeMs;
+        for (int level = 0; level < 5; level++) {
+            float phase = (float)(gAimTrailTime[player][0] & 0x3ff) * (float)(6.283185307179586 / 1024.0);
+            float scale = (float)(sinf(phase) * 0.2f + 1.0);
+            for (int ring = 0; ring < 3; ring++) {
+                double radius = (ring * 10.0 + 20.0) * scale;
+                for (int i = 0; i < 4; i++) {
+                    float a = (float)(i * 1.5707963267948966 + 0.7853981633974483);
+                    float sy = (float)(cosf(a) * radius + (gAimTrailY[player][level] + 1.0) * gScreenH * 0.5);
+                    float sx = (float)(sinf(a) * radius + (gAimTrailX[player][level] + 1.0) * gScreenW * 0.5);
+                    DrawSpriteRotated(sx, sy, 100.0f, 15.0f, 15.0f, r, g, b, 0xff, 0.01f, 0.0f, 0xff);
+                }
+            }
+            r >>= 1;
+            g >>= 1;
+            b >>= 1;
+        }
+        RwRenderStateSet(8, 1);
+        RwRenderStateSet(6, 1);
+    }
 }
 
 // 0x561250

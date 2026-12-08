@@ -1214,9 +1214,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
     unsigned label = kCases_4762c0[command - 2100];
     if (label == 0x476331) // commands that do nothing
         return 0;
-    if (label != 0x4779c4)
-        gta_missing_at(label, "ProcessCommands2100To2199 case");
-    return -1;
+    return -1; // the table's remaining label is the default (-1) one: checked against the asm
 }
 
 extern unsigned char gClockDayOfWeek;                       // 0xbfd4c3
@@ -2109,9 +2107,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
     unsigned label = kCases_477b70[command - 2000];
     if (label == 0x477bc1) // commands that do nothing
         return 0;
-    if (label != 0x479c0c)
-        gta_missing_at(label, "ProcessCommands2000To2099 case");
-    return -1;
+    return -1; // the table's remaining label is the default (-1) one: checked against the asm
 }
 
 // 0x479dd0

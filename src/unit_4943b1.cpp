@@ -828,9 +828,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     unsigned label = kCases_4943c0[command - 1400];
     if (label == 0x4943fc) // commands that do nothing
         return 0;
-    if (label != 0x496570)
-        gta_missing_at(label, "ProcessCommands1400To1499 case");
-    return -1;
+    return -1; // the table's remaining label is the default (-1) one: checked against the asm
 }
 
 void SetStatValue(unsigned short stat, float v);              // 0x570900
@@ -1652,9 +1650,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     unsigned label = kCases_496710[command - 1500];
     if (label == 0x4967c8) // commands that do nothing
         return 0;
-    if (label != 0x498444)
-        gta_missing_at(label, "ProcessCommands1500To1599 case");
-    return -1;
+    return -1; // the table's remaining label is the default (-1) one: checked against the asm
 }
 
 // 0x498620

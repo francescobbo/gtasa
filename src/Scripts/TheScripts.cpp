@@ -6413,13 +6413,13 @@ char CRunningScript::ProcessCommands800To899(int command) {
             if (gScriptParams[7].iParam) {
                 // the model's box at the new position (the object's matrix, the translation unchanged): a vehicle or ped in it = blocked (true)
                 CVector* MultiplyMatrixWithVector(CVector * out, CMatrix * m, CVector * v);                                                                                                                  // 0x5b3320
-                void Func_582350(float* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
+                void Func_582350(CVector* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
                 float mbuf[sizeof(CMatrix) / 4]; // a CMatrix without its ctor / dtor, as the original has it
                 CMatrix* m = (CMatrix*)mbuf;
                 *m = *o->m_matrix; // 0x5b1e10
                 CVector origin = {nx, ny, nz};
-                float* box = (float*)((CBaseModelInfo*)gModelInfos[o->m_modelIndex])->m_pColModel; // min xyz, max xyz
-                CVector c[4] = {{box[0], box[1], box[2]}, {box[3], box[1], box[5]}, {box[3], box[4], box[2]}, {box[0], box[4], box[5]}};
+                CColModel* col = gModelInfos[o->m_modelIndex]->m_pColModel; // the bounding box: min xyz, max xyz
+                CVector c[4] = {{col->m_vecMin.x, col->m_vecMin.y, col->m_vecMin.z}, {col->m_vecMax.x, col->m_vecMin.y, col->m_vecMax.z}, {col->m_vecMax.x, col->m_vecMax.y, col->m_vecMin.z}, {col->m_vecMin.x, col->m_vecMax.y, col->m_vecMax.z}};
                 float minX, maxX, minY, maxY;
                 for (int i = 0; i < 4; i++) {
                     CVector t;
@@ -6434,7 +6434,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                         maxY = c[i].y;
                 }
                 short count;
-                Func_582350(box, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false);
+                Func_582350(&col->m_vecMin, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false);
                 if (count > 0) {
                     UpdateCompareFlag(1);
                     return 0;
@@ -6523,14 +6523,14 @@ char CRunningScript::ProcessCommands800To899(int command) {
             if (gScriptParams[3].iParam) {
                 // the model's box turned to the new heading at the object's position: anything in it = blocked (true)
                 CVector* MultiplyMatrixWithVector(CVector * out, CMatrix * m, CVector * v);                                                                                                                  // 0x5b3320
-                void Func_582350(float* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
+                void Func_582350(CVector* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
                 float mbuf[sizeof(CMatrix) / 4]; // a CMatrix without its ctor / dtor, as the original has it
                 CMatrix* m = (CMatrix*)mbuf;
                 m->SetRotateZ((float)(nh * PI / 180.0));
                 CVector origin = *EntityPos_c7(obj);
                 m->Func_470200(origin);
-                float* box = (float*)((CBaseModelInfo*)gModelInfos[obj->m_modelIndex])->m_pColModel; // min xyz, max xyz
-                CVector c[4] = {{box[0], box[1], box[2]}, {box[3], box[1], box[5]}, {box[3], box[4], box[2]}, {box[0], box[4], box[5]}};
+                CColModel* col = gModelInfos[obj->m_modelIndex]->m_pColModel; // the bounding box: min xyz, max xyz
+                CVector c[4] = {{col->m_vecMin.x, col->m_vecMin.y, col->m_vecMin.z}, {col->m_vecMax.x, col->m_vecMin.y, col->m_vecMax.z}, {col->m_vecMax.x, col->m_vecMax.y, col->m_vecMin.z}, {col->m_vecMin.x, col->m_vecMax.y, col->m_vecMax.z}};
                 float minX, maxX, minY, maxY;
                 for (int i = 0; i < 4; i++) {
                     CVector t;
@@ -6545,7 +6545,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                         maxY = c[i].y;
                 }
                 short count;
-                Func_582350(box, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false); // vehicles and peds
+                Func_582350(&col->m_vecMin, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false); // vehicles and peds
                 if (count > 0) {
                     UpdateCompareFlag(1);
                     return 0;

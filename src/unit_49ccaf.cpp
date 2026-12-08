@@ -901,9 +901,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     unsigned label = kCases_49ccb0[command - 1700];
     if (label == 0x49cd04) // commands that do nothing
         return 0;
-    if (label != 0x49edae)
-        gta_missing_at(label, "ProcessCommands1700To1799 case");
-    return -1;
+    return -1; // the table's remaining label is the default (-1) one: checked against the asm
 }
 
 // 0x49efd0

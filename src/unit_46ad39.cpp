@@ -157,7 +157,6 @@ static inline float& ScriptParamF(int i) { return gScriptParams[i].fParam; }
 extern int gMissionLocals[0x400];                                                                  // 0xac02d0
 extern CRunningScript* gActiveScripts;                                                        // 0xb02d98
 extern CRunningScript* gIdleScripts;                                                          // 0xac02cc
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CRunningScript* StartNewScript_469cb0(char* ip);                                              // 0x469cb0 (script space address)
 char gMissionActive; // 0xabbe2a
 static const unsigned kCases_46af70[100] = {
@@ -543,9 +542,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             Func_517000(&gCamera,(float)(gScriptParams[0].iParam * 0.0010000000474974513));
             return 0;
     }
-    if (kCases_46af70[command] != 0x46bb42)
-        gta_missing_at(kCases_46af70[command], "ProcessCommands0To99 case");
-    return -1;
+    return -1; // 0x46bb42 (the table's other label) is the default (-1) one: checked against the asm
 }
 
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260 (unit_516ff4.cpp)
@@ -1074,9 +1071,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
     unsigned label = kCases_46bcf0[command - 100];
     if (label == 0x46bd39) // commands that do nothing
         return 0;
-    if (label != 0x46d17d)
-        gta_missing_at(label, "ProcessCommands100To199 case");
-    return -1;
+    return -1; // the table's remaining label is the default (-1) one: checked against the asm
 }
 
 // the decision makers, created on first use
@@ -2014,9 +2009,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         LocateCharCharCommand(command);
         return 0;
     }
-    if (label != 0x46ecd6)
-        gta_missing_at(label, "ProcessCommands200To299 case");
-    return -1;
+    return -1; // the table's remaining label is the default (-1) one: checked against the asm
 }
 
 // one script's frame: scene skip (+0xd8 target), wasted / busted check, then commands until one

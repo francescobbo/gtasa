@@ -86,7 +86,6 @@ CShotInfo g_d150f8[100]; // 0xd150f8
 CObject* gFxState_d14b98[32]; // 0xd14b98
 float gShotRandTab_d150a0[20]; // 0xd150a0
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // clears an owner reference (ped, type 3) once that ped is no longer alive
 static inline void ForgetDeadOwner_76(CEntity*& owner) {
     if (owner && (owner->m_typeStatus & 7) == 3 && !((CPed*)owner)->IsPointerValid())

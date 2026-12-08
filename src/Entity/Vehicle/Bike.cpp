@@ -17,6 +17,8 @@
 #include "RideAnimData.h"
 #include <new>
 #include "Ped.h"
+#include "PlayerInfo.h"
+#include "PlayerPed.h"
 
 #include "Pad.h"
 #include "AEAudioEntity.h"
@@ -380,12 +382,13 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
 
 #undef BIKE_AT
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 void MoveSimpleBike(CVehicle* vehicle);     // 0x438c50
 void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
 extern char gUseCarAI[16];                   // 0x9f50c0
 extern float gTimeStep;                     // 0xc0fd50
+float Max(float a, float b);                // 0x421950 (the larger)
+float GetStatModifier(int which);           // 0x570260
 
 // 0x6eb3b0
 bool CBike::ProcessAI(int* flags) {
@@ -397,7 +400,7 @@ bool CBike::ProcessAI(int* flags) {
     float& brake = this->m_brakePedal;
     int& hazardTimer = this->m_hornTimer;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
-    int recording = this->m_autoPilot.m_vehicleRecordingId;
+    signed char recording = this->m_autoPilot.m_vehicleRecordingId;
     if (recording >= 0 && !gUseCarAI[recording]) {
         *flags += 2;
         return false;
@@ -405,7 +408,49 @@ bool CBike::ProcessAI(int* flags) {
     unsigned status = m_typeStatus >> 3;
     switch (status) {
         case 0:
-            gta_missing_at(0x6eb3b0, "bike player input");
+            *flags += 2;
+            bikeFlags &= ~8;
+            if (FindPlayerPed(-1)->m_pedState != 0x3d && FindPlayerPed(-1)->m_pedState != 0x3a) {
+                if (this->m_driver) {
+                    if (gPlayerInfos[0].m_ped == (CPlayerPed*)this->m_driver)
+                        ProcessControlInputs(0);
+                    else if (gPlayerInfos[1].m_ped == (CPlayerPed*)this->m_driver)
+                        ProcessControlInputs(1);
+                }
+                float& lean = this->m_leanFwd;
+                tBikeHandlingData* bikeHandling = this->m_BikeHandling;
+                if (lean < 0.0f) {
+                    this->m_vecCentreOfMass.y = bikeHandling->m_fLeanBakCOM * lean + this->m_pHandling->m_vecCentreOfMass.y;
+                    if ((brake == 0.0f && !(input & 0x20)) || !this->m_nNoOfContactWheels) {
+                        float mag = m_vecMoveSpeed.Magnitude();
+                        float limit = mag > 0.1 ? 0.1f : mag;
+                                                float t = (Max((float)(limit / 0.1), gas) * 0.5 + gas * 0.5) * (float)(m_turnMass * lean * bikeHandling->m_fLeanBakForce * limit);
+                        float force = GetStatModifier(11) * t;
+                        CVector point = {m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z};
+                        force = -force * gTimeStep;
+                        CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
+                        ApplyTurnForce(turn, point);
+                    }
+                } else {
+                    this->m_vecCentreOfMass.y = bikeHandling->m_fLeanFwdCOM * lean + this->m_pHandling->m_vecCentreOfMass.y;
+                    if (brake < 0.0f || !this->m_nNoOfContactWheels) {
+                        float mag = m_vecMoveSpeed.Magnitude();
+                        float limit = mag > 0.1 ? 0.1f : mag;
+                                                float t = (Max((float)(limit / 0.1), brake) * 0.5 + brake * 0.5) * (float)(m_turnMass * lean * bikeHandling->m_fLeanFwdForce * limit);
+                        float force = GetStatModifier(11) * t;
+                        CVector point = {m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z};
+                        force = -force * gTimeStep;
+                        CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
+                        ApplyTurnForce(turn, point);
+                    }
+                }
+                PruneReferences();
+                if (!(m_typeStatus & 0xf8))
+                    this->DoDriveByShootings();
+                DoSoftGroundResistance(flags);
+            }
+            if (CPad::GetPad(0)->GetCarGunFired())
+                ActivateBomb();
             break;
         case 1:
             *flags += 2;
@@ -581,7 +626,7 @@ clamp:
     }
 
     gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
-    int recording = this->m_autoPilot.m_vehicleRecordingId;
+    signed char recording = this->m_autoPilot.m_vehicleRecordingId;
     if (recording < 0 || gUseCarAI[recording])
         this->m_steerAngle = (float)(m_pHandling->m_fSteeringLock * PI /
                                      180.0 * gBikeSteerSquared_ca8894);
