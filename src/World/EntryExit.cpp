@@ -35,6 +35,9 @@
 #include "Task.h"
 #include "Shadows.h"
 
+// This unit inlines the ctor (0x440cc0 is its out-of-line copy, in CEventLeaderEntryExit.cpp): it saw an inline definition.
+inline CTaskSimpleUninterruptable::CTaskSimpleUninterruptable() {}
+
 float g_914680 = 1.0f; // 0x914680
 float g_914684 = 1.0f; // 0x914684
 float g_914688 = 3.0f; // 0x914688

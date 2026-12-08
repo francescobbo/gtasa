@@ -35,6 +35,25 @@
 #include "rw_api.h"
 #include "World.h"
 
+// This unit inlines the ctor (0x46fe80 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+
+// This unit inlines the ctor (0x63d6f0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity* target, float a, float b) {
+    field_a = 0;
+    field_8 = 0;
+    m_target = target;
+    if (target) {
+        target->RegisterReference(&m_target);
+    }
+    m_angleRad = a;
+    field_1c = 0;
+    m_maxAttackRange = b;
+    field_20 = 0;
+    field_18 = 1.0f;
+}
+
 // 0x6463b0
 CTask* CTaskComplexReactToAttack::CreateNextSubTask(CPed* p0) {
     if (!field_d) {

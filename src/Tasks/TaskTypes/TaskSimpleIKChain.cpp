@@ -10,7 +10,7 @@
 extern float gTimeStep; // 0xc0fd50 time step
 
 // the first argument is unused
-// 0x655e00
+// 0x655e00 target: ??0CTaskSimpleIKChain@@QAE@PBDHUCVector@@HPAVCEntity@@H1MHH@Z
 CTaskSimpleIKChain::CTaskSimpleIKChain(const char* name, int a2, CVector a3, int a6, CEntity* a7, int a8, CVector a9,
                                        float a12, int a13, int a14) {
     m_Speed = a12;
@@ -30,6 +30,9 @@ CTaskSimpleIKChain::CTaskSimpleIKChain(const char* name, int a2, CVector a3, int
         m_TargetEntityExisted = 0;
     m_IsBlendingOut = 0;
 }
+
+// This unit inlines the default ctor (??0CTaskSimpleIKChain@@QAE@XZ, its out-of-line copy is 0x650dd0 in another unit): it saw an inline definition.
+inline CTaskSimpleIKChain::CTaskSimpleIKChain() {}
 
 // 0x655ec0
 CTaskSimpleIKChain::~CTaskSimpleIKChain() {

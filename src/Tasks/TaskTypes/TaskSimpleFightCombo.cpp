@@ -28,6 +28,12 @@
 #include "Crime.h"
 #include "Clock.h"
 
+// This unit inlines the dtor below (0x5faa00 is its out-of-line copy, in PedMethods.cpp): it saw an inline definition.
+inline CEventSoundQuiet::~CEventSoundQuiet() {
+    if (m_entity)
+        m_entity->CleanUpOldReference(&m_entity);
+}
+
 // 0x63bb20
 CEventVehicleDamageWeapon::CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon)
     : CEventVehicleDamage(veh, by, weapon) {}

@@ -58,6 +58,28 @@
 #include "AnimBlendAggregate.h"
 #include <stdlib.h>
 #include "ControllerCameraDrafts.h"
+
+// This unit inlines the ctor (0x6a3e00 is its out-of-line copy, in TaskFall.cpp): it saw an inline definition.
+inline CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
+    m_nFallAnimId = a0;
+    m_nFallAnimGroup = a1;
+    m_nFallDownTime = a2;
+}
+// This unit inlines the ctor (0x6a35d0 is its out-of-line copy, in TaskGetUp.cpp): it saw an inline definition.
+inline CTaskSimpleGetUp::CTaskSimpleGetUp() {
+    anim_dropped = 0;
+    anim_finished = 0;
+    field_c = 0;
+}
+// This unit inlines the dtor (0x6a58f0 is its out-of-line copy, in TaskGetUp.cpp): the deleting dtor 0x6a9960 inlines it.
+inline CTaskSimpleClimb::~CTaskSimpleClimb() {
+    if (m_ClimbEntity) m_ClimbEntity->CleanUpOldReference(&m_ClimbEntity);
+    if (m_Anim) {
+        m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        m_Anim = 0;
+    }
+}
+
 extern CBaseModelInfo* gModelInfos[20000];                 // 0xb12818
 unsigned Func_41cbe0();                                    // 0x41cbe0 the time step in ms
 float g_948e1c = 1.4f;                                     // 0x948e1c

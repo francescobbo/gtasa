@@ -76,6 +76,52 @@ inline CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVeh
         veh->RegisterReference((CEntity**)&m_veh);
 }
 
+// This unit inlines the dtor (0x66b0d0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutside() {
+    if (m_veh)
+        m_veh->CleanUpOldReference((CEntity**)&m_veh);
+    if (m_anim)
+        m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+}
+
+// This unit inlines the dtor (0x66b390 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
+    if (field_10) {
+        field_10->CleanUpOldReference((CEntity**)&field_10);
+    }
+    if (field_c) {
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        return;
+    }
+}
+
+// This unit inlines the dtor (0x66b580 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
+    if (m_veh) {
+        m_veh->CleanUpOldReference((CEntity**)&m_veh);
+    }
+    if (m_anim) {
+        m_anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+        return;
+    }
+}
+
+// This unit inlines the dtor (0x66b8e0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
+    if (m_Car)
+        m_Car->CleanUpOldReference((CEntity**)&m_Car);
+    if (m_Anim)
+        m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+}
+
+// This unit inlines the dtor (0x66ba70 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {
+    if (m_TargetVehicle) {
+        m_TargetVehicle->CleanUpOldReference((CEntity**)&m_TargetVehicle);
+        return;
+    }
+}
+
 // 0x66c0b0
 CTaskSimpleCarSetPedInAsPassenger::CTaskSimpleCarSetPedInAsPassenger(CVehicle* veh, int a1, CLineUp* a2)
     : field_8(0), m_Anim(0), m_TargetVehicle(veh), m_TargetDoor(a1), m_Utility(a2), m_WarpingInToCar(0), m_DoorFlagsToClear(0), m_NumGettingInToClear(0) {

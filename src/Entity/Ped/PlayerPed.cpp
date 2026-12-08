@@ -29,6 +29,9 @@
 #include "Clothes.h"
 #include "PedModelInfo.h"
 #include "AnimBlendHierarchy.h"
+// This unit inlines the ctor and dtor (0x6119b0, 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
+inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
+inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
 void Func_775fa0(int);                  // 0x775fa0
 float g_945b18 = 5.0f; // 0x945b18

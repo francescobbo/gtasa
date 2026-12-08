@@ -266,6 +266,28 @@ inline CTaskComplexOnFire::CTaskComplexOnFire() {}
 
 void Func_657d30(CTask*); // 0x657d30
 
+// This unit inlines the ctor (0x494050 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimplePause::CTaskSimplePause(int duration) {
+    start_time = 0;
+    field_c = 0;
+    *(short*)&field_10 = 0;
+    m_PauseIntervalMs = duration;
+}
+
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
+
+// This unit inlines the dtor (0x651d50 is its out-of-line copy, in TaskSimpleDie.cpp): the deleting dtors of the
+// derived classes inline the base dtor chain in the original.
+inline CTaskSimpleDie::~CTaskSimpleDie() {
+    if (m_animAssociation) m_animAssociation->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+}
+
+// This unit inlines the dtor (0x651ea0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDieInCar::~CTaskSimpleDieInCar() {}
+
+// This unit inlines the dtor (0x6521a0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDrown::~CTaskSimpleDrown() {}
+
 // 0x656b20
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
 

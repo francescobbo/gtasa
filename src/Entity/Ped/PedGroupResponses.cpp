@@ -28,6 +28,9 @@ extern float g_9484d4;           // 0x9484d4
 // the members leave their vehicles (the leader's, or the one of their enter task): bikes and the
 // like (handling class 0xf / 0x10) by waiting as passenger, others by leaving with a delay of
 // 500 ms per member; with the vehicle's fx still playing they then flee from it
+// This unit inlines the ctor (0x422340 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
+
 // 0x614eb0
 CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
     CPedGroupIntelligence* intel = &group->intel;

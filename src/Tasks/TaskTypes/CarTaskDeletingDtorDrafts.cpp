@@ -13,6 +13,20 @@
 #include "ColModel.h"
 #include "Timer.h"
 
+// This unit inlines the ctors (0x664120 and 0x664170 are their out-of-line copies, in other units): it saw inline definitions.
+inline CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle* veh) : CTaskComplexEnterCar(veh, true, false, false, false) {}
+inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* veh, int a1, bool a2)
+    : CTaskComplexEnterCar(veh, false, false, false, a2) {
+    field_1c = a1;
+}
+// (0x494050 is the out-of-line copy, in TaskSimplePause.cpp: this unit inlines it too)
+inline CTaskSimplePause::CTaskSimplePause(int duration) {
+    start_time = 0;
+    field_c = 0;
+    *(short*)&field_10 = 0;
+    m_PauseIntervalMs = duration;
+}
+
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
 int Func_6758b0(CVehicle* veh, int i);                                            // 0x6758b0 the door of passenger i
 

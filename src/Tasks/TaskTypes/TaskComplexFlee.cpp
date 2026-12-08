@@ -25,6 +25,12 @@
 #include "ColModel.h"
 #include "events/EventGlobalGroup.h"
 
+// This unit inlines the ctor (0x422340 is its out-of-line copy, in TaskComplexLeaveAnyCar.cpp): it saw an inline definition.
+inline CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
+
+// This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
+inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
+
 // Flee-task times and distances: .rdata ints in this unit's constant block (0x8ba778-0x8ba7bc, right before its
 // first vtable 0x8ba7c4). Other units load them from memory (default arguments of the flee tasks), so they are
 // defined here once and the callers keep `extern const int`. Values read from the exe.

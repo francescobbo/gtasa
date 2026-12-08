@@ -11,6 +11,18 @@
 #include "AEAudioEntity.h"
 #include "AEAudioPlatform.h"
 
+// This unit inlines the ctor (0x652200 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}
+
+// This unit inlines the ctor (0x651f00 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) {
+    m_nWeaponType = weapon;
+    m_nTimeMS = 0;
+    m_nOffset = 0;
+    m_bPreparedForDeath = 0;
+    m_bUpdateTime = 0;
+}
+
 // 0x652310
 CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8) {
     m_fBlendDelta = a3;

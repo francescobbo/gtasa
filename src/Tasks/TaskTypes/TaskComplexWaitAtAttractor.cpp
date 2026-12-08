@@ -4,6 +4,17 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 
+// This unit inlines the ctor (0x651550 is its out-of-line copy, in TaskSimpleDie.cpp): it saw an inline definition.
+inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
+    field_8 = time;
+    start_time = 0;
+    field_10 = 0;
+    *(short*)&field_14 = 0; // one short store over field_14 / field_15
+    blend_delta = blend;
+    field_18 = looped;
+    ends_with_idle_anim = idle;
+}
+
 // 0x654920
 CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor* a0, int a1) {
     m_attractor = (CPedAttractor*)(intptr_t)a0;

@@ -100,6 +100,9 @@
 #include "WeaponProjectiles.h"
 #include "rw_api.h"
 #include "CollisionTests.h"
+
+// This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
+inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 extern int gCarCounts[7]; // 0x9e0bd4
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4

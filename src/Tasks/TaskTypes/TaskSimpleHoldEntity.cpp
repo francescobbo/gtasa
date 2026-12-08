@@ -33,6 +33,14 @@
 #include "events/EventGlobalGroup.h"
 #include "Camera.h"
 
+// This unit inlines the ctor (0x494050 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimplePause::CTaskSimplePause(int duration) {
+    start_time = 0;
+    field_c = 0;
+    *(short*)&field_10 = 0;
+    m_PauseIntervalMs = duration;
+}
+
 
 // 0x6bed10
 CTaskSimpleShakeFist::CTaskSimpleShakeFist() {

@@ -857,6 +857,15 @@ CTaskComplexPartnerShove::CTaskComplexPartnerShove(const char* name, CPed* partn
 
 // no partner: the IK chains stopped; else a standard wander (CTaskComplexWanderStandard's ctor
 // inlined) when +0x14, or a walk alongside the partner
+// This unit inlines the ctor (0x493dd0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
+    this->field_28.start = 0;
+    this->field_28.length = 0;
+    this->field_28.set = 0;
+    this->field_28.reset = 0;
+    this->min_next_scan_time = 0;
+}
+
 // 0x6b10c0
 CTask* CTaskComplexBeInCouple::CreateNextSubTask(CPed* p) {
     CPed* ped = p;

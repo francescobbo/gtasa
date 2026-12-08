@@ -32,6 +32,17 @@
 extern char gCheatActive[0x5c]; // 0x9e0c58
 void Func_4680f0(CPointRoute*);                     // 0x4680f0
 
+// This unit inlines the ctor (0x494050 is its out-of-line copy, in TaskSimplePause.cpp): it saw an inline definition.
+inline CTaskSimplePause::CTaskSimplePause(int duration) {
+    start_time = 0;
+    field_c = 0;
+    *(short*)&field_10 = 0;
+    m_PauseIntervalMs = duration;
+}
+
+// This unit inlines the ctor (0x6609d0 is its out-of-line copy, in CarDriveEnterLeaveTasks.cpp): it saw an inline definition.
+inline CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver() {}
+
 // This unit inlines the ctors below (0x65da60, 0x664120, 0x664170 are their out-of-line copies, in other units): it saw inline definitions.
 inline CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : m_Car(veh) {
     flag_10_0 = a;

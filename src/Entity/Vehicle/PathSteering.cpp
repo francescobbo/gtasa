@@ -827,6 +827,9 @@ void Draft_435f40(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     }
 }
 
+// This unit inlines the ctor (0x422340 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_nDelayTime(delay), m_sensibleLeaveCar(a), m_forceGetOut(b) {}
+
 // 0x4362e0
 void Draft_4362e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* veh = veh_;

@@ -25,6 +25,21 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 
+// This unit inlines the dtor (0x65f3f0 is its out-of-line copy, in CarDriveEnterLeaveTasks.cpp): the deleting dtor 0x666690 inlines it.
+inline CTaskComplexLeaveBoat::~CTaskComplexLeaveBoat() {
+    if (field_c) {
+        field_c->CleanUpOldReference((CEntity**)&field_c);
+        return;
+    }
+}
+// This unit inlines these ctors (0x6609d0, 0x664120, 0x664170 are their out-of-line copies, in other units): it saw inline definitions.
+inline CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver() {}
+inline CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle* veh) : CTaskComplexEnterCar(veh, true, false, false, false) {}
+inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* veh, int a1, bool a2)
+    : CTaskComplexEnterCar(veh, false, false, false, a2) {
+    field_1c = a1;
+}
+
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320

@@ -903,6 +903,9 @@ void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(int pedType,
 }
 // stops the script: streamed-script use count, then its brain entity (ped brains: flag 0x800000 at
 // +0x474 cleared, type 5 gets a finish-brain task; object brains: 0x200000 -> 0x100000 at +0x140)
+// This unit inlines the ctor (0x468550 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleFinishBrain::CTaskSimpleFinishBrain() {}
+
 // 0x46abf0
 void CRunningScript::Shutdown() {
     active = 0;

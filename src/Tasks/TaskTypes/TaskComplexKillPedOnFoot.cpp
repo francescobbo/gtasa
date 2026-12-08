@@ -40,6 +40,12 @@
 #include "events/EventGlobalGroup.h"
 #include "Glass.h"
 
+// This unit inlines the dtor (0x5faa00 is its out-of-line copy, in PedMethods.cpp): the local CEventSoundQuiet in Func_6442c0 inlines it.
+inline CEventSoundQuiet::~CEventSoundQuiet() {
+    if (m_entity)
+        m_entity->CleanUpOldReference(&m_entity);
+}
+
 // This unit inlines the ctors below (0x63d6f0 and 0x63f830 are their out-of-line copies, in other units): it saw inline definitions.
 inline CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity* target, float a, float b) {
     field_a = 0;

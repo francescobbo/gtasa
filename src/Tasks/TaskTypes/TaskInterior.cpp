@@ -21,6 +21,10 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include "PathFind.h"
+
+// This unit inlines the dtor (0x6a0200 is its out-of-line copy, in CEventInteriorUseInfo.cpp): it saw an inline definition.
+inline CEventInteriorUseInfo::~CEventInteriorUseInfo() {}
+
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 
 // 0x6a0300

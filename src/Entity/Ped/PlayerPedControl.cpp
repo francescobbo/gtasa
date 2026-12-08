@@ -44,6 +44,10 @@
 #include "PlayerInfo.h"
 #include "Wanted.h"
 #include "World.h"
+
+// This unit inlines the ctor and the dtor (0x6119b0 and 0x6119d0 are their out-of-line copies, in PedGroupTaskAllocation.cpp): it saw inline definitions.
+inline CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target) : CEventPlayerCommandToGroup(0, target) {}
+inline CEventPlayerCommandToGroupAttack::~CEventPlayerCommandToGroupAttack() {}
 extern unsigned char gGangColR[12]; // 0x944164
 extern unsigned char gGangColG[12]; // 0x944170
 extern unsigned char gGangColB[12]; // 0x94417c

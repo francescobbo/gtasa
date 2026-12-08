@@ -44,6 +44,12 @@
 #include "AnimBlendAggregate.h"
 #include "PedObstacleRouting.h"
 #include "PedPopulation.h"
+
+// This unit inlines the dtor (0x4b5190 is its out-of-line copy, in CEvent.cpp): it saw an inline definition.
+inline CEventDamage::~CEventDamage() {
+    if (m_pSourceEntity) m_pSourceEntity->CleanUpOldReference(&m_pSourceEntity);
+}
+
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
 extern float g_c97e7c; // 0xc97e7c (a facing threshold)

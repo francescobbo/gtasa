@@ -15,12 +15,39 @@
 #include "InterestingEvents.h"
 #include "Weapon.h"
 #include "Timer.h"
+#include "IkMgr.h"
+#include "Entity.h"
 #include <math.h>
 
 // Drafts for the Melee/Armed KillPedOnFoot virtuals (Ghidra-based, not matched yet).
 // Callees: prototypes guessed from the call sites; placeholders where the asm builds objects.
 
 static inline CWeapon* CurWeapon_64d340(CPed* ped) { return &ped->m_weapons[ped->m_currentWeaponSlot]; }
+
+// This unit inlines the ctor and dtor below (0x63d6f0 and 0x655ec0 are their out-of-line copies, in other units): it saw inline definitions.
+inline CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity* target, float a, float b) {
+    field_a = 0;
+    field_8 = 0;
+    m_target = target;
+    if (target) {
+        target->RegisterReference(&m_target);
+    }
+    m_angleRad = a;
+    field_1c = 0;
+    m_maxAttackRange = b;
+    field_20 = 0;
+    field_18 = 1.0f;
+}
+
+inline CTaskSimpleIKChain::~CTaskSimpleIKChain() {
+    if (m_IKChain) {
+        gIkMgr.Func_635ed0(m_IKChain);
+    }
+    if (m_TargetEntity) {
+        m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
+        return;
+    }
+}
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
 
 // 0x64d340
