@@ -422,6 +422,15 @@ RwStream* RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const v
     return s;
 }
 RwBool RwStreamClose(RwStream* stream, void* pData) {
+    // Already closed: the streaming code's one memory stream (0x95c4a4) is initialised and closed again by a
+    // load nested in another (ConvertBufferToObject_40d890), so the outer close finds it closed. RW's close of
+    // a stream it does not own touches nothing, so this is harmless there.
+    if (!stream->impl) {
+        static bool logged;
+        if (!logged) fprintf(stderr, "[port] RwStreamClose: stream %p was already closed (a nested load)\n", (void*)stream);
+        logged = true;
+        return 1;
+    }
     if (stream->type == rwSTREAMMEMORY && stream->accessType != rwSTREAMREAD && pData) {
         rw::StreamMemory* s = (rw::StreamMemory*)stream->impl;
         RwMemory* m = (RwMemory*)pData;  // RW hands back the block and the length written
