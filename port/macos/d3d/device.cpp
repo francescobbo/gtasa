@@ -676,8 +676,8 @@ HRESULT STDMETHODCALLTYPE Device::GetScissorRect(RECT* r) { if (!r) return D3DER
 HRESULT STDMETHODCALLTYPE Device::SetTexture(DWORD stage, IDirect3DBaseTexture9* tex) {
     if (stage >= MAX_SAMPLERS) return D3D_OK;  // vertex texture samplers
     StageTexture& st = stages[stage];
-    if (tex) tex->AddRef();
-    if (st.texture) st.texture->Release();
+    ComBind(tex);
+    ComUnbind(st.texture);
     st = StageTexture();
     st.texture = tex;
     if (tex) {
@@ -697,8 +697,8 @@ HRESULT STDMETHODCALLTYPE Device::GetTexture(DWORD stage, IDirect3DBaseTexture9*
 
 HRESULT STDMETHODCALLTYPE Device::SetStreamSource(UINT i, IDirect3DVertexBuffer9* buf, UINT offset, UINT stride) {
     if (i >= MAX_STREAMS) return D3DERR_INVALIDCALL;
-    if (buf) buf->AddRef();
-    if (streams[i].vb) streams[i].vb->Release();
+    ComBind(buf);
+    ComUnbind(streams[i].vb);
     streams[i].vb = static_cast<VertexBuffer*>(buf);
     streams[i].offset = offset;
     streams[i].stride = stride;
@@ -715,8 +715,8 @@ HRESULT STDMETHODCALLTYPE Device::GetStreamSource(UINT i, IDirect3DVertexBuffer9
 HRESULT STDMETHODCALLTYPE Device::SetStreamSourceFreq(UINT, UINT div) { if (div != 1) Unemulated("instancing (SetStreamSourceFreq)"); return D3D_OK; }
 HRESULT STDMETHODCALLTYPE Device::GetStreamSourceFreq(UINT, UINT* div) { if (div) *div = 1; return D3D_OK; }
 HRESULT STDMETHODCALLTYPE Device::SetIndices(IDirect3DIndexBuffer9* ib) {
-    if (ib) ib->AddRef();
-    if (indices) indices->Release();
+    ComBind(ib);
+    ComUnbind(indices);
     indices = static_cast<IndexBuffer*>(ib);
     return D3D_OK;
 }
@@ -733,8 +733,8 @@ HRESULT STDMETHODCALLTYPE Device::CreateVertexDeclaration(const D3DVERTEXELEMENT
     return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE Device::SetVertexDeclaration(IDirect3DVertexDeclaration9* d) {
-    if (d) d->AddRef();
-    if (decl) decl->Release();
+    ComBind(d);
+    ComUnbind(decl);
     decl = static_cast<VertexDeclaration*>(d);
     if (d) fvf = 0;
     return D3D_OK;
