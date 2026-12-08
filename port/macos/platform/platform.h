@@ -28,6 +28,7 @@ Window* WindowFrom(HWND h);
 
 // input.cpp: SDL's events as window messages for the game's one window, the autokeys (GTA_AUTOKEYS)
 void InputSetMainWindow(HWND h);
+HWND InputMainWindow();
 bool InputNextMessage(MSG* msg, bool remove);
 void InputPost(HWND h, UINT msg, WPARAM w, LPARAM l);
 
