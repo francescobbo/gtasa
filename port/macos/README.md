@@ -16,6 +16,23 @@ ninja -C build/macos/cmake gta_sa                   # the executable: lists what
 Needs `brew install sdl3 libvorbis`. libjpeg is built from `third_party/jpeg-6b` (the system one is another
 version and rejects 6b's struct layout).
 
+### Linux
+
+The same tree builds on Linux (tested: Debian trixie, arm64, clang 19, in Docker with Xvfb and Mesa llvmpipe):
+
+```
+apt install clang cmake ninja-build python3 libsdl3-dev libvorbis-dev libgl-dev
+cmake -S port/macos -B build/linux -G Ninja -DGTA_LIBRW_GL3=ON && ninja -C build/linux gta_sa
+```
+
+What differs (`#ifdef __APPLE__` in `platform/`, `CMakeLists.txt`):
+- file names: Linux's are case-sensitive, the game's paths are not: `port::Path` looks a missing name up in its
+  folder ignoring case (`runtime.cpp`)
+- `--whole-archive` for `-all_load`; `-fsigned-char` (arm64 Linux's char is unsigned, MSVC's is signed)
+- `fopencookie` for `funopen`, `malloc_usable_size`, `/proc/self/exe`, `sysinfo`, `CLOCK_MONOTONIC`, `gettid`
+- symbol names in `__asm__` labels: `PORT_ASM_NAME` (Mach-O prefixes `_`)
+- `game/event_dtor.cpp`: the out-of-line CEvent dtor that Mach-O resolved to a weak inline copy
+
 ## Rules for source changes (the MSVC build must not change)
 
 - `./match` cannot run on a Mac without the exe and MSVC. Every edit in `src/` or `include/` for the

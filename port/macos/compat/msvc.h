@@ -10,6 +10,12 @@
 #endif
 
 #define GTA_PORT 1
+// a C symbol's name as the assembler sees it: Mach-O prefixes an underscore, ELF does not
+#ifdef __APPLE__
+#define PORT_ASM_NAME(n) "_" n
+#else
+#define PORT_ASM_NAME(n) n
+#endif
 
 typedef int64_t __int64_t_compat;
 #ifndef __int64

@@ -8,16 +8,21 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <fnmatch.h>
+#ifdef __APPLE__
 #include <mach-o/dyld.h>
 #include <mach/mach.h>
+#include <sys/mount.h>
+#include <sys/sysctl.h>
+#else
+#include <sys/statfs.h>
+#include <sys/sysinfo.h>
+#endif
 #include <pthread.h>
 #include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mount.h>
 #include <sys/stat.h>
-#include <sys/sysctl.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -163,8 +168,12 @@ HANDLE CreateThread(LPSECURITY_ATTRIBUTES, SIZE_T stack, LPTHREAD_START_ROUTINE 
         return NULL;
     }
     if (id) {
+#ifdef __APPLE__
         mach_port_t mp = pthread_mach_thread_np(t->th);
         *id = (DWORD)mp;
+#else
+        *id = (DWORD)(uintptr_t)t;  // the thread's kernel id is known only inside it; callers keep it as a number
+#endif
     }
     return (HANDLE)t;
 }
@@ -220,7 +229,11 @@ int GetThreadPriority(HANDLE h) {
 }
 
 HANDLE GetCurrentThread(void) { return kCurrentThread; }
+#ifdef __APPLE__
 DWORD GetCurrentThreadId(void) { return (DWORD)pthread_mach_thread_np(pthread_self()); }
+#else
+DWORD GetCurrentThreadId(void) { return (DWORD)gettid(); }
+#endif
 
 HANDLE CreateEventA(LPSECURITY_ATTRIBUTES, BOOL manual, BOOL initial, LPCSTR) {
     return (HANDLE) new EventObj(manual != 0, initial != 0);
@@ -513,9 +526,15 @@ static BOOL FillFind(FindObj* f, LPWIN32_FIND_DATAA d) {
             continue;
         memset(d, 0, sizeof(*d));
         d->dwFileAttributes = AttributesOf(st);
+#ifdef __APPLE__
         FileTimeOf(st.st_birthtimespec.tv_sec, &d->ftCreationTime);
         FileTimeOf(st.st_atimespec.tv_sec, &d->ftLastAccessTime);
         FileTimeOf(st.st_mtimespec.tv_sec, &d->ftLastWriteTime);
+#else
+        FileTimeOf(st.st_ctim.tv_sec, &d->ftCreationTime);  // no birth time in struct stat: the change time
+        FileTimeOf(st.st_atim.tv_sec, &d->ftLastAccessTime);
+        FileTimeOf(st.st_mtim.tv_sec, &d->ftLastWriteTime);
+#endif
         d->nFileSizeHigh = (DWORD)((uint64_t)st.st_size >> 32);
         d->nFileSizeLow = (DWORD)st.st_size;
         strlcpy(d->cFileName, n.c_str(), sizeof(d->cFileName));
@@ -586,8 +605,15 @@ BOOL SetCurrentDirectoryA(LPCSTR p) {
 DWORD GetModuleFileNameA(HMODULE, LPSTR buf, DWORD n) {
     char tmp[1024];
     uint32_t size = sizeof tmp;
+#ifdef __APPLE__
     if (_NSGetExecutablePath(tmp, &size))
         return 0;
+#else
+    ssize_t k = readlink("/proc/self/exe", tmp, size - 1);
+    if (k < 0)
+        return 0;
+    tmp[k] = 0;
+#endif
     strlcpy(buf, tmp, n);
     return (DWORD)strlen(buf);
 }
@@ -656,13 +682,21 @@ void GlobalMemoryStatus(LPMEMORYSTATUS ms) {
     // As a 32-bit process sees it: values above 2 GB are reported as 2 GB.
     const SIZE_T cap = 0x7fffffff;
     uint64_t total = 0;
+    uint64_t avail = 0;
+#ifdef __APPLE__
     size_t len = sizeof total;
     sysctlbyname("hw.memsize", &total, &len, NULL, 0);
     vm_statistics64_data_t vm;
     mach_msg_type_number_t cnt = HOST_VM_INFO64_COUNT;
-    uint64_t avail = 0;
     if (host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info64_t)&vm, &cnt) == KERN_SUCCESS)
         avail = (uint64_t)(vm.free_count + vm.inactive_count) * (uint64_t)vm_page_size;
+#else
+    struct sysinfo si;
+    if (!sysinfo(&si)) {
+        total = (uint64_t)si.totalram * si.mem_unit;
+        avail = (uint64_t)(si.freeram + si.bufferram) * si.mem_unit;
+    }
+#endif
     ms->dwLength = sizeof(*ms);
     ms->dwMemoryLoad = total ? (DWORD)(100 - avail * 100 / total) : 0;
     ms->dwTotalPhys = (SIZE_T)std::min<uint64_t>(total, cap);
@@ -721,7 +755,15 @@ int WideCharToMultiByte(UINT, DWORD, LPCWSTR s, int n, LPSTR out, int outN, LPCS
 }
 
 // ---- time ----
+#ifdef __APPLE__
 static uint64_t NowNs() { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW); }
+#else
+static uint64_t NowNs() {
+    timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000u + (uint64_t)ts.tv_nsec;
+}
+#endif
 
 BOOL QueryPerformanceFrequency(LARGE_INTEGER* f) {
     f->QuadPart = 10000000;  // 10 MHz, as Windows 10 and later report
