@@ -772,7 +772,7 @@ void CSimpleVariablesSaveStructure::Construct() {
         key = "ITBEG";
     char* name = gText.Get(key);
     char dots[5];
-    char gxtDots[4];
+    char gxtDots[8]; // the copy is 5 bytes (with the NUL): 4 overran the frame onto the saved ebp
     memcpy(dots, "...'", 5);
     GxtStrcpy(dots, gxtDots);
     gxtDots[3] = 0;

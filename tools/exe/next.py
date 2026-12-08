@@ -53,7 +53,7 @@ def main():
     if os.path.exists(log):
         os.remove(log)
     env = dict(os.environ, WINEDLLOVERRIDES=os.environ.get("WINEDLLOVERRIDES", "d3d9=n"),
-               WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG="-all")
+               WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG=os.environ.get("WINEDEBUG", "-all"))
     if args.no_watchdog:
         env.pop("GTA_WATCHDOG", None)
     else:
@@ -67,9 +67,11 @@ def main():
             break
     print(f"run (timeout {timeout}s)" if timeout is not None else "run (no timeout)", flush=True)
     try:
-        r = subprocess.run(["wine", NAME + ".exe"], cwd=GAME, env=env, capture_output=True, text=True,
+        r = subprocess.run(["wine", NAME + ".exe"], cwd=GAME, env=env, capture_output=True, text=True, errors="replace",
                            timeout=timeout)
         status = f"exit code {r.returncode:#x}"
+        if "WINEDEBUG" in os.environ:  # wine's trace goes to build/wine.log
+            open(os.path.join(ROOT, "build", "wine.log"), "w").write(r.stderr)
     except subprocess.TimeoutExpired:
         status = f"TIMEOUT after {timeout}s (killed)"
     finally:
@@ -130,6 +132,8 @@ def main():
             print("    " + sym(int(f[1], 16)))
         elif f[0] == "ECXOBJ":  # dwords at ecx; the first is the vtable when ecx is an object
             print(f"  ecx object: {' '.join(f[1:])} (vtable? {sym(int(f[1], 16))})")
+        elif f[0] in ("REGS", "REGOBJ"):  # callee-saved registers at the crash (and what they point to)
+            print("  " + l)
         elif f[0] == "MODULE":
             print("  in " + l[7:])
         elif f[0] == "STACK":  # stack scan: dwords into our image near ESP, not all are return addresses

@@ -164,6 +164,19 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
         sprintf(buf, "ECXOBJ %08x %08x %08x %08x\n", (unsigned)o[0], (unsigned)o[1], (unsigned)o[2], (unsigned)o[3]);
         out(buf);
     }
+    { /* the callee-saved registers usually hold the objects of the callers: the first dwords where readable */
+        DWORD r[3], k;
+        const char *nm[3] = {"ebx", "esi", "edi"};
+        r[0] = e->ContextRecord->Ebx; r[1] = e->ContextRecord->Esi; r[2] = e->ContextRecord->Edi;
+        sprintf(buf, "REGS ebx=%08x esi=%08x edi=%08x ebp=%08x\n", (unsigned)r[0], (unsigned)r[1], (unsigned)r[2], (unsigned)e->ContextRecord->Ebp);
+        out(buf);
+        for (k = 0; k < 3; k++)
+            if (r[k] > 0x10000 && !IsBadReadPtr((void *)r[k], 16)) {
+                DWORD *o = (DWORD *)r[k];
+                sprintf(buf, "REGOBJ %s %08x %08x %08x %08x\n", nm[k], (unsigned)o[0], (unsigned)o[1], (unsigned)o[2], (unsigned)o[3]);
+                out(buf);
+            }
+    }
     stack_scan((DWORD *)e->ContextRecord->Esp);
     dump();
     sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
