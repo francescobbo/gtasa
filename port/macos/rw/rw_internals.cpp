@@ -12,6 +12,11 @@
 #include <string.h>
 #include <list>
 #include <vector>
+#include <stdio.h>
+#include <stdlib.h>
+#ifdef RW_GL3
+#include <SDL3/SDL.h>
+#endif
 #include "rw_api.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
@@ -396,12 +401,9 @@ RwBool RwD3D9ChangeMultiSamplingLevels(RwUInt32 i) {
 // 0x82cdd0: the refresh rate for full screen, matched against the adapter's modes. The window has one mode.
 void RwD3D9EngineSetRefreshRate(RwUInt32 refRate) { gRefreshRate = refRate; }
 // 0x82ce90: a video mode change resets the device with the new mode's size and format. Video modes are the
-// window's (README, phase 5).
-RwBool RwD3D9ChangeVideoMode(RwInt32 mode) {
-    (void)mode;
-    GTA_PORT_TODO("rw: video mode change (0x82ce90)");
-    return 0;
-}
+// window's (README, phase 5); without a device it changes nothing and returns 1, as the original.
+RwBool PortChangeVideoMode(RwInt32 mode);  // rwapi.cpp, with the port's video modes
+RwBool RwD3D9ChangeVideoMode(RwInt32 mode) { return gDevice ? PortChangeVideoMode(mode) : 1; }
 
 // 0x82a730: cached SetDepthStencilSurface
 void SetDepthStencil_82a730(void* surface) {
@@ -924,10 +926,57 @@ RwInt32 RwRasterRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstruc
 // 0x822b80: RwCameraShowRaster(camera, device, flags): calls 0x82f9f0 (RwRasterShowRaster) with the camera's
 // frame buffer (+0x60), the window and the flags, returns the camera or NULL. Declared in platform/unit_778f60.cpp.
 // The scene BeginScene_82cb50 began ends here (RW's driver ends it before it presents).
+#ifdef RW_GL3
+// Port: GTA_SHOT=s1,s2,... writes the frame presented s seconds after the first present to
+// $GTA_SHOT_DIR/shot_<s>.png (default: the working folder), to see a run without the screen.
+static void PortFrameShot() {
+    static std::vector<int> times;
+    static size_t next;
+    static Uint64 t0;
+    if (!t0) {
+        t0 = SDL_GetTicks();
+        if (const char* e = getenv("GTA_SHOT"))
+            for (const char* p = e; *p;) {
+                times.push_back(atoi(p));
+                while (*p && *p != ',') p++;
+                if (*p) p++;
+            }
+    }
+    if (next >= times.size() || SDL_GetTicks() - t0 < (Uint64)times[next] * 1000) return;
+    int t = times[next++];
+    SDL_Window* win = SDL_GL_GetCurrentWindow();
+    int w = 0, h = 0;
+    if (!win || !SDL_GetWindowSizeInPixels(win, &w, &h) || w <= 0 || h <= 0) return;
+    GLint readFb = 0;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFb);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    std::vector<unsigned char> px((size_t)w * h * 3);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px.data());
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, readFb);
+    rw::Image* img = rw::Image::create(w, h, 24);
+    img->allocate();
+    for (int y = 0; y < h; y++) memcpy(img->pixels + y * img->stride, px.data() + (size_t)(h - 1 - y) * w * 3, (size_t)w * 3);
+    const char* dir = getenv("GTA_SHOT_DIR");
+    char path[1024];
+    snprintf(path, sizeof path, "%s/shot_%d.png", dir ? dir : ".", t);
+    rw::writePNG(img, path);
+    img->destroy();
+    fprintf(stderr, "[port] SHOT %s (%dx%d)\n", path, w, h);
+}
+#endif
+
 RwCamera* RwCameraShowRaster(RwCamera* cam, void* wnd, RwUInt32 vsync) {
     (void)wnd;  // librw presents to the window it was opened on
     if (gInScene && gDevice) gDevice->EndScene();
     gInScene = 0;
+#ifdef RW_GL3
+    PortFrameShot();
+#endif
+    // Port: GTA_NOVSYNC=1 presents without waiting (with the screen locked or the window hidden, SDL's swap waits a
+    // timeout for a vsync that does not come, every frame)
+    static const bool noVsync = getenv("GTA_NOVSYNC") && *getenv("GTA_NOVSYNC") == '1';
+    if (noVsync) vsync = 0;
     ((rw::Camera*)cam)->showRaster(vsync ? rw::Raster::FLIPWAITVSYNCH : 0);  // rwRASTERFLIPWAITVSYNC = 1 = librw's
     return cam;
 }

@@ -54,8 +54,56 @@ RwInt8 RpAnisotTextureGetMaxAnisotropy(RwTexture* t) { return gAnisotOffset >= 0
 int PortTextureMaxAnisotropy(RwTexture* t) { return gAnisotOffset > 0 ? (unsigned char)*((int8_t*)t + gAnisotOffset) : -1; }
 
 // ---- MatFX (rpmatfx.h): the effect values are librw's (rpMATFXEFFECTENVMAP 2 ...) ----
+// The game reads RW's material data directly: *(RwTexture***)(material + 0xd266ac's offset) is RW's
+// rpMatFXMaterialData, whose second pointer is effect 0's environment map texture (0x5f2xxx, 0x5f3620, 0x5f5d90:
+// `[1]` after RpMatFXMaterialGetEffects == rpMATFXEFFECTENVMAP). librw's MatFX has another layout, so the offset
+// the game gets is a port plugin's: a pointer to its own next two fields, RW's order (frame, texture), copied from
+// librw's MatFX after a stream read and by the setters below.
+extern int gPluginMatFx_d266ac;  // 0xd266ac: RW's MatFX material plugin offset (src/render/unit_5f1820.cpp)
+namespace {
+struct PortMatFXView {
+    void* self;  // -> frame
+    rw::Frame* frame;
+    rw::Texture* texture;
+};
+int32_t gMatFXViewOffset = -1;
+PortMatFXView& MatFXView(rw::Material* m) { return *(PortMatFXView*)((uint8_t*)m + gMatFXViewOffset); }
+void* MatFXViewCtor(void* o, int32_t off, int32_t) {
+    PortMatFXView& v = *(PortMatFXView*)((uint8_t*)o + off);
+    v.self = &v.frame;
+    v.frame = nullptr;
+    v.texture = nullptr;
+    return o;
+}
+void* MatFXViewCopy(void* dst, void* src, int32_t off, int32_t) {
+    PortMatFXView& d = *(PortMatFXView*)((uint8_t*)dst + off);
+    const PortMatFXView& s = *(const PortMatFXView*)((uint8_t*)src + off);
+    d.self = &d.frame;
+    d.frame = s.frame;
+    d.texture = s.texture;
+    return dst;
+}
+void MatFXViewRefresh(rw::Material* m) {
+    if (gMatFXViewOffset < 0 || !m) return;
+    PortMatFXView& v = MatFXView(m);
+    rw::MatFX* fx = rw::MatFX::get(m);
+    int i = fx ? fx->getEffectIndex(rw::MatFX::ENVMAP) : -1;
+    v.frame = i >= 0 ? fx->fx[i].env.frame : nullptr;
+    v.texture = i >= 0 ? fx->fx[i].env.tex : nullptr;
+}
+void MatFXViewAfterRead(void* o, int32_t, int32_t) { MatFXViewRefresh((rw::Material*)o); }
+}  // namespace
+// RpMatFXPluginAttach (rwapi.cpp) calls this after librw's MatFX plugin
+void PortRegisterMatFXView() {
+    if (gMatFXViewOffset >= 0) return;
+    const uint32_t id = 0x00fffe00 | 0x20;  // a port plugin id (rwapi.cpp kPortPluginVendor)
+    gMatFXViewOffset = rw::Material::registerPlugin(sizeof(PortMatFXView), id, MatFXViewCtor, nil, MatFXViewCopy);
+    rw::Material::setStreamAlwaysCallback(id, MatFXViewAfterRead);
+    gPluginMatFx_d266ac = gMatFXViewOffset;
+}
 RpMaterial* RpMatFXMaterialSetEffects(RpMaterial* m, RpMatFXMaterialFlags flags) {
     rw::MatFX::setEffects(M(m), (uint32_t)flags);
+    MatFXViewRefresh(M(m));
     return m;
 }
 RpMaterial* RpMatFXMaterialSetEnvMapCoefficient(RpMaterial* m, RwReal coef) {
@@ -66,6 +114,7 @@ RpMaterial* RpMatFXMaterialSetEnvMapCoefficient(RpMaterial* m, RwReal coef) {
 RpMaterial* RpMatFXMaterialSetEnvMapFrame(RpMaterial* m, RwFrame* f) {
     rw::MatFX* fx = rw::MatFX::get(M(m));
     if (fx) fx->setEnvFrame((rw::Frame*)f);
+    MatFXViewRefresh(M(m));
     return m;
 }
 RwBool RpMatFXAtomicQueryEffects(RpAtomic* a) { return rw::MatFX::getEffects(A(a)); }

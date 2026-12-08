@@ -9,7 +9,9 @@ RWP_SAME_OFFSET(RpHAnimNodeInfo, pFrame, rw::HAnimNodeInfo, frame);
 struct RtAnimAnimation;
 struct RtAnimInterpolator : rw::AnimInterpolator {
     RWP_FIELD(void*, pCurrentAnim, this->rw::AnimInterpolator::currentAnim);
-    RWP_TODO_FIELD(int, field_20, "RtAnimInterpolator +0x20: not identified, no librw field");
+    // RW 3.6 +0x20 is maxInterpKeyFrameSize (after the callback/data pairs at +0xc..+0x1c); 0x5bf730 passes it to
+    // RpHAnimHierarchyCreateFromHierarchy as the key frame size
+    RWP_FIELD(int, field_20, this->rw::AnimInterpolator::maxInterpKeyFrameSize);
     // the interpolated key frames follow the struct, as in RW
     char* _get_interpKeyFrames() const { return (char*)(this + 1); }
     __declspec(property(get = _get_interpKeyFrames)) char* interpKeyFrames;

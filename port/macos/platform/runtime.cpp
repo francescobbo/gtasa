@@ -3,6 +3,10 @@
 
 #include <direct.h>
 #include <dlfcn.h>
+#include <malloc/malloc.h>
+#include <algorithm>
+#include <new>
+#include <string>
 #include <errno.h>
 #include <stdarg.h>
 #include <math.h>
@@ -25,7 +29,20 @@ std::string Path(const char* winPath) {
     for (char& c : p)
         if (c == '\\')
             c = '/';
-    return p;
+    // Win32 drops trailing spaces and dots of each name ("DATA\\DEFAULT.IDE " from a CR LF line opens the file)
+    std::string out;
+    size_t i = 0;
+    while (i <= p.size()) {
+        size_t j = p.find('/', i);
+        if (j == std::string::npos) j = p.size();
+        std::string part = p.substr(i, j - i);
+        if (part != "." && part != "..")
+            while (!part.empty() && (part.back() == ' ' || part.back() == '.')) part.pop_back();
+        out += part;
+        if (j < p.size()) out += '/';
+        i = j + 1;
+    }
+    return out;
 }
 
 DWORD ErrorFromErrno(int e) {
@@ -65,14 +82,76 @@ extern "C" void gta_missing_at(unsigned addr, const char* what) {
     abort();
 }
 
-// ---- fopen with Windows paths ----
+// ---- fopen with Windows paths and MSVC's text mode ----
 // The game opens its files with fopen and Windows paths ("models\\coll\\peds.col", 0x5488a0). The executable defines
 // fopen, so every fopen it contains (the game's, librw's, the port's) binds here; the path is made POSIX
-// (port::Path) and libc's fopen does the rest. Libraries outside the executable keep libc's.
+// (port::Path). A read without 'b' is MSVC's text mode: CR LF reads as LF and Ctrl-Z ends the file (the data files
+// have CR LF lines; 0x5d6a50 counts PedEvent.txt's lines and skips only empty ones). The converted file is read
+// from memory (funopen); writes and binary reads are libc's.
+namespace {
+struct TextFile {
+    std::string data;
+    size_t pos = 0;
+};
+int TextRead(void* c, char* buf, int n) {
+    TextFile* t = (TextFile*)c;
+    size_t k = std::min((size_t)n, t->data.size() - t->pos);
+    memcpy(buf, t->data.data() + t->pos, k);
+    t->pos += k;
+    return (int)k;
+}
+fpos_t TextSeek(void* c, fpos_t off, int whence) {
+    TextFile* t = (TextFile*)c;
+    fpos_t base = whence == SEEK_SET ? 0 : whence == SEEK_CUR ? (fpos_t)t->pos : (fpos_t)t->data.size();
+    fpos_t p = base + off;
+    if (p < 0) return -1;
+    t->pos = std::min((size_t)p, t->data.size());
+    return (fpos_t)t->pos;
+}
+int TextClose(void* c) {
+    delete (TextFile*)c;
+    return 0;
+}
+}  // namespace
 extern "C" FILE* fopen(const char* name, const char* mode) {
     using Fopen = FILE* (*)(const char*, const char*);
     static Fopen real = (Fopen)dlsym(RTLD_NEXT, "fopen");
-    return real(name ? port::Path(name).c_str() : name, mode);
+    if (!name || !mode) return real(name, mode);
+    std::string path = port::Path(name);
+    static const bool fileLog = getenv("GTA_FILELOG") && *getenv("GTA_FILELOG") == '1';  // failed opens to stderr
+    if (fileLog && access(path.c_str(), F_OK) != 0) fprintf(stderr, "[port] fopen: no file %s (%s)\n", name, path.c_str());
+    bool textRead = mode[0] == 'r' && !strchr(mode, 'b') && !strchr(mode, '+');
+    if (!textRead) return real(path.c_str(), mode);
+    FILE* f = real(path.c_str(), "rb");
+    if (!f) return nullptr;
+    TextFile* t = new TextFile;
+    char buf[65536];
+    size_t n;
+    bool eof = false;
+    while (!eof && (n = fread(buf, 1, sizeof buf, f)) > 0) {
+        for (size_t i = 0; i < n; i++) {
+            if (buf[i] == 0x1a) { eof = true; break; }  // Ctrl-Z: end of a text file
+            t->data += buf[i];
+        }
+    }
+    fclose(f);
+    std::string& d = t->data;  // CR LF -> LF
+    size_t w = 0;
+    for (size_t i = 0; i < d.size(); i++)
+        if (!(d[i] == '\r' && i + 1 < d.size() && d[i + 1] == '\n')) d[w++] = d[i];
+    d.resize(w);
+    return funopen(t, TextRead, nullptr, TextSeek, TextClose);
+}
+
+// ---- realloc that shrinks in place ----
+// MSVC's heap shrinks a block where it is; the game relies on that: CFxMemoryPool::Optimise (0x4b1310) reallocs
+// its pool to the used size and keeps every pointer into it. libc's realloc may move a smaller block (a smaller
+// size class), so the executable's realloc keeps a block that already has the room.
+extern "C" void* realloc(void* p, size_t n) {
+    using Realloc = void* (*)(void*, size_t);
+    static Realloc real = (Realloc)dlsym(RTLD_NEXT, "realloc");
+    if (p && n && n <= malloc_size(p)) return p;
+    return real(p, n);
 }
 
 // ---- MSVC CRT names ----
@@ -112,6 +191,20 @@ void __movsb(unsigned char* dst, const unsigned char* src, size_t n) { memmove(d
 
 }  // extern "C"
 
+// operator new returns zeroed memory. The game reads fields it never initialises in some objects (e.g.
+// AddIplSlot 0x405b90 leaves CIplDef +0x2e, the "required" flag, as the heap gave it) and works because a young
+// Windows process heap hands out zeroed pages; macOS reuses freed blocks, so such fields start random.
+void* operator new(size_t n) {
+    void* p = calloc(1, n ? n : 1);
+    if (!p) throw std::bad_alloc();
+    return p;
+}
+void* operator new[](size_t n) { return ::operator new(n); }
+void operator delete(void* p) noexcept { free(p); }
+void operator delete[](void* p) noexcept { free(p); }
+void operator delete(void* p, size_t) noexcept { free(p); }
+void operator delete[](void* p, size_t) noexcept { free(p); }
+
 // The game's names for CRT entry points (src/ declares them by address)
 void* operator_new_8535ae(unsigned size) { return ::operator new(size); }        // 0x8535ae, by its plain name
 void CrtFree(void* p) { free(p); }                                               // 0x8534bd: free
@@ -142,6 +235,10 @@ int Func_853e0c() {
     return (int)((gHoldRand >> 16) & 0x7fff);
 }
 int DraftCall_00853e0c() { return Func_853e0c(); }  // the drafts' name for 0x853e0c
+// The game calls rand/srand by name too: the executable defines them, so every rand in it is MSVC's (RAND_MAX
+// 0x7fff: 0x5901b0 picks loading screens with (rand() & 0xffff) / 32768.0, an index below 1 only with 15 bits)
+extern "C" int rand(void) { return Func_853e0c(); }
+extern "C" void srand(unsigned seed) { Func_853dfa(seed); }
 int DraftCall_00853e0c(...) { return Func_853e0c(); }
 
 // The x87 helpers (argument in st0/st1, result in st0 or eax) under the float prototypes src declares

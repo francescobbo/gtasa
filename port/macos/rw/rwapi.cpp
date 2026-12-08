@@ -5,6 +5,8 @@
 // device's render-state and Im2D/Im3D functions, string and memory functions, free lists), the port's plugins.
 // Prototypes: the SDK's, as rw_api.h declares them. The per-unit declarations of the same functions under other
 // parameter types are in rwapi_aliases.cpp.
+#include <typeinfo>
+#include <malloc/malloc.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -60,6 +62,10 @@ extern "C" int32_t gPortAtomicExtOffset = -1;
 extern "C" int32_t gPortMaterialExtOffset = -1;
 struct PortRasterExt {
     int32_t lockedLevel;  // RwRasterUnlock has no level argument (RW keeps it in the raster's private flags)
+    int32_t lockMode;
+    uint8_t* shadow;      // the locked pixels in the D3D9 layout (RwRasterLock), or NULL
+    uint8_t* lockedPixels;  // librw's locked pixels behind the shadow
+    int32_t lockedStride;   // librw's stride, restored before its unlock
 };
 static int32_t gPortRasterExtOffset = -1;
 static PortRasterExt& RasterExt(RwRaster* r) { return *(PortRasterExt*)((uint8_t*)r + gPortRasterExtOffset); }
@@ -271,7 +277,12 @@ RwBool RpWorldPluginAttach() {
 }
 RwBool RpSkinPluginAttach() { rw::registerSkinPlugin(); return 1; }
 RwBool RpHAnimPluginAttach() { rw::registerHAnimPlugin(); return 1; }
-RwBool RpMatFXPluginAttach() { rw::registerMatFXPlugin(); return 1; }
+void PortRegisterMatFXView();  // rwapi_plugins.cpp: RW's MatFX material data for the game's direct reads
+RwBool RpMatFXPluginAttach() {
+    rw::registerMatFXPlugin();
+    PortRegisterMatFXView();
+    return 1;
+}
 RwBool RpUVAnimPluginAttach() { rw::registerUVAnimPlugin(); return 1; }
 #ifdef RW_GL3
 static SDL_Window** gPortWindowSlot;  // where librw puts the window it makes at RwEngineStart
@@ -525,7 +536,9 @@ RwMatrix* RwMatrixTransform(RwMatrix* m, const RwMatrix* t, RwOpCombineType op) 
 static rw::Frame* F(RwFrame* f) { return (rw::Frame*)f; }
 RwFrame* RwFrameCreate(void) { return (RwFrame*)rw::Frame::create(); }
 RwBool RwFrameDestroy(RwFrame* f) { F(f)->destroy(); return 1; }
-RwFrame* RwFrameCloneHierarchy(RwFrame* root) { return (RwFrame*)F(root)->cloneHierarchy(); }
+// RW 3.6 (0x8247c0) leaves each source frame's root (+0xa0) pointing at its clone: the clump merge of
+// LoadClumpFromStream (0x547320) puts the atomics on frame->root. librw's cloneHierarchy purges those links.
+RwFrame* RwFrameCloneHierarchy(RwFrame* root) { return (RwFrame*)F(root)->cloneAndLink(); }
 RwFrame* RwFrameUpdateObjects(RwFrame* f) { F(f)->updateObjects(); return f; }
 RwMatrix* RwFrameGetLTM(RwFrame* f) { return (RwMatrix*)F(f)->getLTM(); }
 RwFrame* RwFrameAddChild(RwFrame* parent, RwFrame* child) { F(parent)->addChild(F(child)); return parent; }
@@ -630,7 +643,14 @@ RwTexture* RwTexDictionaryRemoveTexture(RwTexture* t) {
     if (T(t)->dict) T(t)->dict->remove(T(t));
     return t;
 }
-RwTexture* RwTexDictionaryFindNamedTexture(RwTexDictionary* d, const RwChar* name) { return (RwTexture*)D(d)->find(name); }
+RwTexture* RwTexDictionaryFindNamedTexture(RwTexDictionary* d, const RwChar* name) {
+    if (getenv("GTA_MATFXCHECK") && !malloc_size(d)) {  // debug: a dictionary that is not a live heap block
+        fprintf(stderr, "[port] TXD %p is not a heap block (current %p), finding %s\n", (void*)d,
+                (void*)rw::TexDictionary::getCurrent(), name);
+        abort();
+    }
+    return (RwTexture*)D(d)->find(name);
+}
 RwTexDictionary* RwTexDictionarySetCurrent(RwTexDictionary* d) {
     rw::TexDictionary::setCurrent(D(d));
     return d;
@@ -648,11 +668,68 @@ static rw::Image* I(RwImage* i) { return (rw::Image*)i; }
 RwRaster* RwRasterCreate(RwInt32 w, RwInt32 h, RwInt32 depth, RwInt32 flags) {
     return (RwRaster*)rw::Raster::create(w, h, depth, flags);  // type | format: RW's bits in both
 }
-RwUInt8* RwRasterLock(RwRaster* r, RwUInt8 level, RwInt32 mode) {
-    RasterExt(r).lockedLevel = level;
-    return R(r)->lock(level, mode);  // rwRASTERLOCK* have librw's values
+// RW's D3D9 driver locks an 8888 / 888 raster as D3DFMT_A8R8G8B8 / X8R8G8B8: 4 bytes a pixel, B G R A in memory
+// (0x5f1950 steps 4 bytes a pixel through the vehicle grunge texture). librw's GL3 rasters hold R G B (A), 3 bytes a
+// pixel for 888: the game gets a copy in the D3D9 layout, written back at the unlock when the lock can write.
+static bool PortD3DLayoutLock(rw::Raster* ras) {
+    if (rw::platform != rw::PLATFORM_GL3) return false;
+    if (ras->type != rw::Raster::NORMAL && ras->type != rw::Raster::TEXTURE && ras->type != rw::Raster::CAMERATEXTURE) return false;
+    int f = ras->format & 0xf00;
+    return f == rw::Raster::C8888 || f == rw::Raster::C888;
 }
-RwRaster* RwRasterUnlock(RwRaster* r) { R(r)->unlock(RasterExt(r).lockedLevel); return r; }
+RwUInt8* RwRasterLock(RwRaster* r, RwUInt8 level, RwInt32 mode) {
+    PortRasterExt& e = RasterExt(r);
+    e.lockedLevel = level;
+    e.lockMode = mode;
+    e.shadow = nullptr;
+    rw::Raster* ras = R(r);
+    uint8_t* px = ras->lock(level, mode);  // rwRASTERLOCK* have librw's values
+    if (!px || !PortD3DLayoutLock(ras) || ras->width <= 0) return px;
+    int bpp = ras->stride / ras->width;
+    if (bpp != 3 && bpp != 4) return px;
+    int w = ras->width, h = ras->height;
+    uint8_t* d3d = (uint8_t*)malloc((size_t)w * h * 4);
+    for (int y = 0; y < h; y++) {
+        const uint8_t* s = px + (size_t)y * ras->stride;
+        uint8_t* o = d3d + (size_t)y * w * 4;
+        for (int x = 0; x < w; x++, s += bpp, o += 4) {
+            o[0] = s[2];
+            o[1] = s[1];
+            o[2] = s[0];
+            o[3] = bpp == 4 ? s[3] : 0xff;
+        }
+    }
+    e.shadow = d3d;
+    e.lockedPixels = px;
+    e.lockedStride = ras->stride;
+    ras->stride = w * 4;
+    ras->pixels = d3d;
+    return d3d;
+}
+RwRaster* RwRasterUnlock(RwRaster* r) {
+    PortRasterExt& e = RasterExt(r);
+    rw::Raster* ras = R(r);
+    if (e.shadow) {
+        int w = ras->width, h = ras->height, bpp = e.lockedStride / w;
+        if (e.lockMode & rw::Raster::LOCKWRITE)
+            for (int y = 0; y < h; y++) {
+                const uint8_t* s = e.shadow + (size_t)y * w * 4;
+                uint8_t* o = e.lockedPixels + (size_t)y * e.lockedStride;
+                for (int x = 0; x < w; x++, s += 4, o += bpp) {
+                    o[0] = s[2];
+                    o[1] = s[1];
+                    o[2] = s[0];
+                    if (bpp == 4) o[3] = s[3];
+                }
+            }
+        ras->stride = e.lockedStride;
+        ras->pixels = e.lockedPixels;
+        free(e.shadow);
+        e.shadow = nullptr;
+    }
+    ras->unlock(e.lockedLevel);
+    return r;
+}
 RwUInt8* RwRasterLockPalette(RwRaster* r, RwInt32 mode) { return R(r)->lockPalette(mode); }
 RwRaster* RwRasterUnlockPalette(RwRaster* r) { R(r)->unlockPalette(); return r; }
 RwRaster* RwRasterPushContext(RwRaster* r) { return (RwRaster*)rw::Raster::pushContext(R(r)); }
@@ -719,8 +796,14 @@ RpGeometry* RpGeometryLock(RpGeometry* g, RwInt32 mode) { G(g)->lock(mode); retu
 RpGeometry* RpGeometryUnlock(RpGeometry* g) { G(g)->unlock(); return g; }
 RpGeometry* RpGeometryForAllMaterials(RpGeometry* g, RpMaterialCallBack cb, void* data) {
     rw::MaterialList& ml = G(g)->matList;
-    for (int32_t i = 0; i < ml.numMaterials; i++)
+    for (int32_t i = 0; i < ml.numMaterials; i++) {
+        if (getenv("GTA_MATFXCHECK") && !malloc_size(ml.materials[i])) {
+            fprintf(stderr, "[port] MATLIST bad material %d/%d %p in geometry %p (list %p space %d)\n", i, ml.numMaterials,
+                    (void*)ml.materials[i], (void*)g, (void*)ml.materials, ml.space);
+            abort();
+        }
         if (!cb((RpMaterial*)ml.materials[i], data)) break;
+    }
     return g;
 }
 const RpGeometry* RpGeometryTriangleSetVertexIndices(const RpGeometry* g, RpTriangle* t, RwUInt16 a, RwUInt16 b, RwUInt16 c) {
@@ -799,7 +882,11 @@ RwInt32 RegisterStream(RwUInt32 id, RwPluginDataChunkReadCallBack read, RwPlugin
 template <class T>
 RwInt32 RegisterObject(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor ctor, RwPluginObjectDestructor dtor,
                        RwPluginObjectCopy copy) {
-    return T::registerPlugin(size, id, (rw::Constructor)ctor, (rw::Destructor)dtor, (rw::CopyConstructor)copy);
+    RwInt32 off = T::registerPlugin(size, id, (rw::Constructor)ctor, (rw::Destructor)dtor, (rw::CopyConstructor)copy);
+    if (getenv("GTA_PLUGINLOG"))
+        fprintf(stderr, "[port] plugin %s id 0x%x size %d -> offset %d (object %d bytes)\n", typeid(T).name(), id, size,
+                off, T::s_plglist.size);
+    return off;
 }
 }  // namespace
 RwInt32 RpAtomicRegisterPlugin(RwInt32 size, RwUInt32 id, RwPluginObjectConstructor c, RwPluginObjectDestructor d, RwPluginObjectCopy cp) {
@@ -846,7 +933,20 @@ RwBool RpMaterialDestroy(RpMaterial* m) { T2(m)->destroy(); return 1; }
 RpMaterial* RpMaterialSetTexture(RpMaterial* m, RwTexture* t) { T2(m)->setTexture(T(t)); return m; }
 RpMaterialList* _rpMaterialListDeinitialize(RpMaterialList* ml) { ((rw::MaterialList*)ml)->deinit(); return ml; }
 RwInt32 _rpMaterialListAppendMaterial(RpMaterialList* ml, RpMaterial* m) { return ((rw::MaterialList*)ml)->appendMaterial(T2(m)); }
-RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial* m) { return (RpMatFXMaterialFlags)rw::MatFX::getEffects(T2(m)); }
+RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial* m) {
+    if (getenv("GTA_MATFXCHECK")) {  // debug: a material whose MatFX pointer is not a heap pointer
+        uintptr_t fx = *(const uintptr_t*)((const uint8_t*)m + rw::matFXGlobals.materialOffset);
+        if (fx && ((fx & 7) || fx >> 47)) {
+            fprintf(stderr, "[port] MATFX bad pointer %p in material %p (offset %d):", (void*)fx, (const void*)m,
+                    rw::matFXGlobals.materialOffset);
+            for (int i = 0; i < (int)rw::Material::s_plglist.size; i += 8)
+                fprintf(stderr, "%s%016llx", i % 32 ? " " : "\n  ", *(const unsigned long long*)((const uint8_t*)m + i));
+            fprintf(stderr, "\n");
+            abort();
+        }
+    }
+    return (RpMatFXMaterialFlags)rw::MatFX::getEffects(T2(m));
+}
 RpLight* RpLightCreate(RwInt32 type) { return (RpLight*)rw::Light::create(type); }  // rpLIGHT* values: librw's
 RpLight* RpLightSetColor(RpLight* l, const RwRGBAReal* c) { ((rw::Light*)l)->setColor(c->red, c->green, c->blue); return l; }
 
@@ -1001,6 +1101,33 @@ RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* info, RwInt32 i) {
     info->format = 0;
     return info;
 }
+// 0x82ce90 (RwD3D9ChangeVideoMode): a mode out of range or the current one changes nothing (returns 1). Otherwise
+// the window takes the mode's size (the desktop mode: the size it was opened with) and the device's back buffer
+// follows; the game resizes its camera from the window's WM_SIZE. Returns 1, as the original does.
+RwBool PortChangeVideoMode(RwInt32 mode) {
+    if (mode < 0 || mode >= (RwInt32)PortModes().size() || mode == gPortMode) return 1;
+    gPortMode = mode;
+#ifdef RW_GL3
+    if (gPortWindowSlot && *gPortWindowSlot) {
+        const PortVideoMode& m = PortModes()[(size_t)mode];
+        static int sDesktopW, sDesktopH;
+        if (!sDesktopW) SDL_GetWindowSize(*gPortWindowSlot, &sDesktopW, &sDesktopH);
+        int w = m.flags ? m.width : sDesktopW, h = m.flags ? m.height : sDesktopH;
+        SDL_SetWindowSize(*gPortWindowSlot, w, h);
+        SDL_SyncWindow(*gPortWindowSlot);
+        int pw = 0, ph = 0;
+        SDL_GetWindowSizeInPixels(*gPortWindowSlot, &pw, &ph);
+        if (gDevice) {
+            D3DPRESENT_PARAMETERS pp = {};
+            pp.BackBufferWidth = (UINT)pw;
+            pp.BackBufferHeight = (UINT)ph;
+            gDevice->Reset(&pp);
+        }
+    }
+#endif
+    return 1;
+}
+
 // the window size of the chosen mode (RwEngineStart); 0 for the desktop mode
 static void PortModeSize(int* w, int* h) {
     const PortVideoMode& m = PortModes()[(size_t)gPortMode];
