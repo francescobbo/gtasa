@@ -8,6 +8,9 @@ struct RpHAnimNodeInfo {
     int flags;     // +0x8
     void* pFrame;  // +0xc RwFrame
 };
+#ifdef GTA_PORT
+#include "../port/posix/rw/port_RpHAnimHierarchy.h" // the librw-backed version (port/posix/rw/rwport_base.h)
+#else
 struct RtAnimInterpolator { // RW SDK; only what the game reads
     void* pCurrentAnim;           // +0x0 RtAnimAnimation*, destroyed by 0x762330
     char pad_4[0x20 - 0x4];
@@ -27,4 +30,5 @@ struct RpHAnimHierarchy {
     int rootParentOffset;         // +0x1c
     RtAnimInterpolator* currentAnim; // +0x20
 };
+#endif
 typedef char RpHAnimNodeInfo_size_check[sizeof(RpHAnimNodeInfo) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

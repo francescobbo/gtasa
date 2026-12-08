@@ -28,6 +28,8 @@
 #include "ObjectSaveStructure.h"
 #include "PlayerPedDataSaveStructure.h"
 #include "SaveGarage.h"
+#include "FileRecords32.h"
+#include "FileRecords32Save.h" // GTA_PORT: the file32 records (port/posix/game/save32.cpp)
 #include "Object.h"
 #include "Automobile.h"
 #include "PlayerPed.h"
@@ -1149,7 +1151,11 @@ bool CVehicle::Load() {
     CVehicleSaveStructure s;
     int size;
     LoadDataFromWorkBuffer(&size, 4);
-    LoadDataFromWorkBuffer(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
+#ifdef GTA_PORT
+    Save32Read(s); // file32: CVehicleSaveStructure_File32
+#else
+    LoadDataFromWorkBuffer(&s, sizeof(s));
+#endif
     s.Extract(this);
     return true;
 }
@@ -1498,7 +1504,11 @@ extern int ms_PickUpsCollected[20];                  // 0x9f0040
 // 0x5ef1a0
 bool Func_5ef1a0() {
     for (int i = 0; i < 620; i++)
+#ifdef GTA_PORT
+        Save32Write(gPickups[i]); // file32: CPickup_File32
+#else
         Func_5eccb0(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
+#endif
     Func_5eccb0(&ms_CollectedPickUpIndex, 2);
     Func_5eccb0(&gPickupDisplayHelpMessage, 1);
     int* q = ms_PickUpsCollected;
@@ -1513,7 +1523,11 @@ bool Func_5ef1a0() {
 // 0x5ef200
 bool LoadPickups() {
     for (int i = 0; i < 620; i++) {
+#ifdef GTA_PORT
+        Save32Read(gPickups[i]); // file32: CPickup_File32
+#else
         LoadDataFromWorkBuffer(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
+#endif
         if (gPickups[i].m_nPickupType && gPickups[i].m_pObject) {
             gPickups[i].m_pObject = 0;
             gPickups[i].m_nFlags &= ~8;
@@ -2014,7 +2028,11 @@ bool CPed::Load() {
     CPedSaveStructure s;
     int size;
     LoadDataFromWorkBuffer(&size, 4);
-    LoadDataFromWorkBuffer(&s, sizeof(s)); // file32: CPedSaveStructure_File32
+#ifdef GTA_PORT
+    Save32Read(s); // file32: CPedSaveStructure_File32
+#else
+    LoadDataFromWorkBuffer(&s, sizeof(s));
+#endif
     s.Extract(this);
     return true;
 }
@@ -2032,11 +2050,19 @@ bool CPlayerPed::Load() {
 
 // 0x5f0470
 bool CVehicle::Save() {
-    int size = sizeof(CVehicleSaveStructure);
     CVehicleSaveStructure s;
+#ifdef GTA_PORT
+    int size = sizeof(CVehicleSaveStructure_File32); // file32: the record's size in the file
+#else
+    int size = sizeof(s);
+#endif
     s.Construct(this);
     Func_5eccb0(&size, 4);
-    Func_5eccb0(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
+#ifdef GTA_PORT
+    Save32Write(s); // file32: CVehicleSaveStructure_File32
+#else
+    Func_5eccb0(&s, sizeof(s));
+#endif
     return true;
 }
 
@@ -2269,7 +2295,11 @@ void Func_5f0980() {
         if (!s->external && s->brainType == 0xff) {
             int index = (unsigned short)GetRunningScriptIndex(s);
             Func_5eccb0(&index, 2);
-            Func_5eccb0(s, 0xe0); // file32: CRunningScript_File32
+#ifdef GTA_PORT
+            Save32Write(*s); // file32: CRunningScript_File32
+#else
+            Func_5eccb0(s, 0xe0);
+#endif
             int ip = s->ip - gScriptSpace;
             Func_5eccb0(&ip, 4);
             for (int i = 0; i < 8; i++) {
@@ -2382,7 +2412,11 @@ void LoadScripts() {
         CRunningScript* s = StartNewScriptAtIndex_469d10(0, index);
         CRunningScript* next = s->next;
         CRunningScript* prev = s->prev;
-        LoadDataFromWorkBuffer(s, 0xe0); // file32: CRunningScript_File32
+#ifdef GTA_PORT
+        Save32Read(*s); // file32: CRunningScript_File32
+#else
+        LoadDataFromWorkBuffer(s, 0xe0);
+#endif
         s->next = next;
         s->prev = prev;
         int off2;
@@ -2401,6 +2435,16 @@ void InitRadar();                      // 0x5a5800
 // 0x5f10f0
 bool LoadRadar() {
     InitRadar();
+#ifdef GTA_PORT
+    for (int i = 0; i < 175; i++) {
+        tRadarTrace* blip = &gRadarTraces[i];
+        Save32Read(*blip); // file32: tRadarTrace_File32
+        if (blip->m_entryExit) {
+            intptr_t index = (intptr_t)blip->m_entryExit - 1;
+            blip->m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
+        }
+    }
+#else
     // Match the cursor on the entry-exit member. The file reader consumes a complete trace.
     uintptr_t cursor = (uintptr_t)&gRadarTraces[0].m_entryExit;
     int n = 175;
@@ -2415,6 +2459,7 @@ bool LoadRadar() {
         }
         cursor += sizeof(tRadarTrace);
     } while (--n);
+#endif
     return true;
 }
 
@@ -2512,11 +2557,19 @@ template bool ObjectPool<CEntryExit>::IsValidPtr(CEntryExit* p);
 
 // 0x5f1450
 bool CPed::Save() {
-    int size = sizeof(CPedSaveStructure);
     CPedSaveStructure s;
+#ifdef GTA_PORT
+    int size = sizeof(CPedSaveStructure_File32); // file32: the record's size in the file
+#else
+    int size = sizeof(s);
+#endif
     s.Construct(this);
     Func_5eccb0(&size, 4);
-    Func_5eccb0(&s, sizeof(s)); // file32: CPedSaveStructure_File32
+#ifdef GTA_PORT
+    Save32Write(s); // file32: CPedSaveStructure_File32
+#else
+    Func_5eccb0(&s, sizeof(s));
+#endif
     return true;
 }
 
@@ -2550,7 +2603,11 @@ bool Func_5f1580() {
             b->m_flags &= ~2;
             cleared = true;
         }
-        Func_5eccb0(b, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
+#ifdef GTA_PORT
+        Save32Write(*b); // file32: tRadarTrace_File32
+#else
+        Func_5eccb0(b, sizeof(tRadarTrace));
+#endif
         if (saved)
             b->m_entryExit = saved;
         if (cleared)

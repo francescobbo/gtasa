@@ -115,14 +115,14 @@ endif()
 
 # Tests of the port's RenderWare through the game's declarations (rw/, librw): `ninja -C <build> gta_rw_test`,
 # run from the game folder. On GL3 it draws a model and writes a screenshot.
-# It links the game's render pipelines (src/render/unit_5f1820.cpp, unit_5f3950.cpp), the pipeline ids of
-# src/RenderWare/D3DResourceSystem.cpp, CVector of src/Core/unit_5b0b80.cpp and unit_5b3160.cpp, the atomic flags of
-# src/VisibilityPlugins.cpp); the rest of the game is stand-ins
+# It links the game's render pipelines (src/render/CustomPipelines.cpp, BuildingPipeline.cpp), the pipeline ids of
+# src/RenderWare/D3DResourceSystem.cpp, CVector of src/Core/Matrix.cpp and Vector.cpp, the atomic flags of
+# src/render/VisibilityPlugins.cpp); the rest of the game is stand-ins
 # (tests/game_standins.cpp, from tests/standins.py).
 add_executable(gta_rw_test EXCLUDE_FROM_ALL "${CMAKE_CURRENT_SOURCE_DIR}/tests/rw_test.cpp"
-    "${GTA_ROOT}/src/render/unit_5f1820.cpp" "${GTA_ROOT}/src/render/unit_5f3950.cpp"
+    "${GTA_ROOT}/src/render/CustomPipelines.cpp" "${GTA_ROOT}/src/render/BuildingPipeline.cpp"
     "${GTA_ROOT}/src/RenderWare/D3DResourceSystem.cpp"
-    "${GTA_ROOT}/src/Core/unit_5b0b80.cpp" "${GTA_ROOT}/src/Core/unit_5b3160.cpp" "${GTA_ROOT}/src/VisibilityPlugins.cpp"
+    "${GTA_ROOT}/src/Core/Matrix.cpp" "${GTA_ROOT}/src/Core/Vector.cpp" "${GTA_ROOT}/src/render/VisibilityPlugins.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/game_standins.cpp"
     $<TARGET_OBJECTS:gta_rw>)
 target_include_directories(gta_rw_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat" "${GTA_ROOT}/include" ${GTA_SRC_INCLUDE_DIRS})

@@ -1,5 +1,5 @@
 // macOS port: layer 3 of the rendering plan (README.md, "Rendering"): RW's D3D9 atomic pipeline on the port's
-// D3D9 device. The game builds its pipelines (src/render/unit_5f1820.cpp: 0x5f24d0, 0x5f3560, 0x5f5af0) from RW's
+// D3D9 device. The game builds its pipelines (src/render/CustomPipelines.cpp: 0x5f24d0, 0x5f3560, 0x5f5af0) from RW's
 // all-in-one node 0x78cad0 and replaces its callbacks; librw renders an atomic by calling its pipeline's
 // impl.render, which here runs that node (0x78bde0) with the node's callbacks: instance (vertex and index buffers),
 // reinstance, lighting and render. The defaults are RW's (0x78c0b0, 0x78ca60, 0x78bbf0, 0x78b5e0).
@@ -32,9 +32,9 @@
 static D3DCAPS9* Caps() { return (D3DCAPS9*)RwD3D9GetCaps(); }
 // RwD3D9DynamicVertexBufferCreate, RwD3D9SetTransformWorld, Func_8329e0: rw_api.h
 void SetAlpha(int on);  // 0x8328f0: RW D3D9 driver internal (vertex alpha)
-bool Func_4d3d10(int n, void** out);  // 0x4d3d10: index buffer from the game's pool (src/Models/unit_4d3c7e.cpp)
+bool Func_4d3d10(int n, void** out);  // 0x4d3d10: index buffer from the game's pool (src/render/RasterTracking.cpp)
 void Func_4d3d30(RwResEntry* res);    // 0x4d3d30: the entries' destroy notify (the same unit)
-extern float gAmbient_959d58[3];      // 0x959d58: ambient colour for 0x830d20 (src/render/unit_5f1820.cpp)
+extern float gAmbient_959d58[3];      // 0x959d58: ambient colour for 0x830d20 (src/render/CustomPipelines.cpp)
 extern float g_959d64_5f;             // 0x959d64: its alpha
 
 // ---- resource entries (RwResEntry, RW 3.6 rwplcore.h: link, size, owner +0xc, ownerRef +0x10, destroyNotify

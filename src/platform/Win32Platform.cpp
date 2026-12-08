@@ -337,6 +337,10 @@ char gCpuVendor[13] = "UnknownVendr"; // 0x94db88 CPUID leaf 0 vendor string (eb
 // 0x779800
 void DetectCpu() {
     unsigned features, extFeatures;
+#ifdef GTA_PORT
+    features = extFeatures = 0; // no x86 feature flags
+    strcpy(gCpuVendor, "arm64");
+#else
     __asm {
         mov eax, 1
         cpuid
@@ -359,6 +363,7 @@ void DetectCpu() {
         mov dword ptr gCpuVendor + 4, edx
         mov dword ptr gCpuVendor + 8, ecx
     }
+#endif
     DebugPrintf("Running on a %s", gCpuVendor);
     if (features & 0x800000)
         DebugPrintf("with MMX");
@@ -418,10 +423,14 @@ void Func_779990(HWND combo) {
 }
 
 // Thunk: tail-jumps to RwEngineGetNumVideoModes (0x827500).
+#ifdef GTA_PORT
+int Func_779ac0() { return RwEngineGetNumVideoModes(); }
+#else
 // 0x779ac0 target: ?Func_779ac0@@YAHXZ
 __declspec(naked) int Func_779ac0() {
     __asm { jmp RwEngineGetNumVideoModes }
 }
+#endif
 
 // 0x779ad0
 int FreeVideoModeNames() {
@@ -594,6 +603,11 @@ int SelectVideoDevice() {
         for (int i = 0; i < gNumSubSystems; i++)
             RwEngineGetSubSystemInfo(&gSubSystems[i], i);
         gCurSubSystem = RwEngineGetCurrentSubSystem();
+#ifdef GTA_PORT
+        unsigned long long tsc = __builtin_readcyclecounter();
+        gDeviceSelectTscHigh = (unsigned)(tsc >> 32);
+        gDeviceSelectTscLow = (unsigned)tsc;
+#else
         __asm {
             mov edx, gDeviceSelectTscHigh
             mov eax, gDeviceSelectTscLow
@@ -601,6 +615,7 @@ int SelectVideoDevice() {
             mov gDeviceSelectTscHigh, edx
             mov gDeviceSelectTscLow, eax
         }
+#endif
     }
     RwVideoMode vm;
     if (gNumSubSystems > 1) {
@@ -788,11 +803,15 @@ CStaticLifetimeAnchor gStatic_89d130;
 // 0x7797b0
 unsigned Func_7797b0() {
     unsigned features;
+#ifdef GTA_PORT
+    features = 0; // no x86 feature flags
+#else
     __asm {
         mov eax, 1
         cpuid
         mov features, edx
     }
+#endif
     return features;
 }
 
@@ -800,6 +819,9 @@ unsigned Func_7797b0() {
 // 0x7797d0
 unsigned Func_7797d0() {
     unsigned ext;
+#ifdef GTA_PORT
+    ext = 0; // no extended x86 leaves
+#else
     __asm {
         mov eax, 0x80000000
         cpuid
@@ -814,6 +836,7 @@ unsigned Func_7797d0() {
         mov ext, eax
     done:
     }
+#endif
     return ext;
 }
 
@@ -888,6 +911,9 @@ int gTamperKitArmed = 32; // 0x94db10 one-time init flag for the call through 0x
 // for a post-build tool. The kit is not identified; the macros are written out as inline asm.
 // 0x77a9d0
 int Func_77a9d0() {
+#ifdef GTA_PORT
+    GTA_PORT_TODO("self-check over the original's code bytes between the start/end marks");
+#else
     unsigned int* lo = 0;
     unsigned int* hi = 0;
     int sum;
@@ -923,6 +949,7 @@ int Func_77a9d0() {
     }
     sum = Func_77a960(lo, hi);
     return sum;
+#endif
 }
 
 // Declarations for 0x779e40 / 0x77a040 (this unit only).

@@ -53,7 +53,12 @@ void ExpandKeyTokens(char* s);                                                  
 // 0x6cce50
 bool CKeyArray::Load(unsigned size, FILE* f, int* offset, bool skipRead) {
     m_size = size / 8;
+#ifdef GTA_PORT
+    unsigned char* bytes = new unsigned char[(size / 8) * PORT_KEY_BYTES];
+    m_data = (Key*)bytes;
+#else
     m_data = new Key[size / 8];
+#endif
     unsigned char b;
     int r; // sic: not set when skipRead is true
     for (unsigned i = 0; i < size; i++) {
@@ -61,9 +66,16 @@ bool CKeyArray::Load(unsigned size, FILE* f, int* offset, bool skipRead) {
             r = FileRead(f, &b, 1);
         if (r != 1)
             return false;
+#ifdef GTA_PORT
+        bytes[i] = b;
+#else
         ((unsigned char*)m_data)[i] = b; // raw: packed TKEY offset and hash bytes
+#endif
         (*offset)++;
     }
+#ifdef GTA_PORT
+    PortWidenKeys(m_data, m_size);
+#endif
     return true;
 }
 
@@ -798,7 +810,7 @@ void CText::LoadMissionText(const char* name) {
             continue;
         if (!strncmp(chunk.tag, "TKEY", 4)) {
             m_MissionKeyArray.m_size = size >> 3;
-            char* p = new char[(size >> 3) * 8];
+            char* p = new char[(size >> 3) * PORT_KEY_BYTES];
             m_MissionKeyArray.m_data = (CKeyArray::Key*)p;
             for (unsigned j = 0; j < size; j++) {
                 char b;
@@ -806,6 +818,9 @@ void CText::LoadMissionText(const char* name) {
                     break;
                 p[j] = b;
             }
+#ifdef GTA_PORT
+            PortWidenKeys(m_MissionKeyArray.m_data, m_MissionKeyArray.m_size);
+#endif
             gotKeys = true;
         } else if (!strncmp(chunk.tag, "TDAT", 4)) {
             m_MissionText.m_size = size;

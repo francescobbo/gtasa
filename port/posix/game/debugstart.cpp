@@ -111,7 +111,7 @@ void StartFromFrontEnd() {
         gMenu.field_60 = 1;
         fprintf(stderr, "[port] GTA_LOAD_SLOT: loading slot %d\n", slot + 1);
     } else if (getenv("GTA_NEWGAME")) {
-        // the menu's New Game page at boot (src/menu/unit_586ad0.cpp: page 6 with field_e5 set)
+        // the menu's New Game page at boot (src/menu/MenuMgr.cpp: page 6 with field_e5 set)
         g_bffbe0 = 0;
         gMenu.Func_586f50();
         gMenu.m_bDontDrawFrontEnd = 1;  // as the page-6 action at boot (field_e5 set)

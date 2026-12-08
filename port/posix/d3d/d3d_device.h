@@ -1,6 +1,6 @@
 #pragma once
 // The port's IDirect3DDevice9 on OpenGL 3.3 (core profile), in librw's GL context (README.md, "Rendering").
-// The game's own pipelines (src/render/unit_5f1820.cpp) and RW's D3D9 driver functions (rw/rw_internals.cpp)
+// The game's own pipelines (src/render/CustomPipelines.cpp) and RW's D3D9 driver functions (rw/rw_internals.cpp)
 // draw through it as they did through Direct3D 9: fixed function only (port/posix/d3d/ffshader.cpp emulates the
 // D3D9 fixed-function pipeline; the device reports no shader support, so no D3D9 shader is created).
 //

@@ -84,7 +84,7 @@ static int CloseCallback(void* datasource) {
 }
 
 // 0x50e260
-static LONG TellCallback(void* datasource) {
+static long TellCallback(void* datasource) {
     if (!datasource)
         return -1;
     return ((CAEDataStream*)datasource)->GetCurrentPosition();
