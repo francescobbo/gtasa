@@ -569,12 +569,14 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     }
     unsigned& off = gPlaybackIndex[idx];
     CVehicleStateEachFrame* r = gPlaybackBuffer[idx] + off / sizeof(CVehicleStateEachFrame);
-    float* vp = EntityPos_427520(veh);
+    // Position of the vehicle, inlined here (CPlaceable::GetPosition is not called on this path).
+    CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
+    // First pair of distances, from the record at off (3D, vp - record).
+    float dx1 = vp->x - r->pos.x, dy1 = vp->y - r->pos.y, dz1 = vp->z - r->pos.z;
+    float d1 = (float)sqrt(dx1 * dx1 + dy1 * dy1 + dz1 * dz1);
+    float dx2 = vp->x - r[1].pos.x, dy2 = vp->y - r[1].pos.y, dz2 = vp->z - r[1].pos.z;
+    float d2 = (float)sqrt(dx2 * dx2 + dy2 * dy2 + dz2 * dz2);
     for (;;) {
-        float dx1 = r->pos.x - vp[0], dy1 = r->pos.y - vp[1];
-        float d1 = (float)sqrt(dx1 * dx1 + dy1 * dy1);
-        float dx2 = r[1].pos.x - vp[0], dy2 = r[1].pos.y - vp[1];
-        float d2 = (float)sqrt(dx2 * dx2 + dy2 * dy2);
         if (d1 >= 1e+01f && d1 <= d2)
             break;
         off += 0x20;
@@ -588,14 +590,26 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
             veh->m_autoPilot.m_nCarMission = 0xb;
             return;
         }
-        r = gPlaybackBuffer[idx] + off / sizeof(CVehicleStateEachFrame);
-        vp = &((CPlaceable*)veh)->GetPosition()->x;
+        // The original keeps the new record in a register only: it recomputes the two
+        // distances from it, each with its own GetPosition call (0x404b30).
+        CVehicleStateEachFrame* rn = gPlaybackBuffer[idx] + off / sizeof(CVehicleStateEachFrame);
+        CVector* p1 = ((CPlaceable*)veh)->GetPosition();
+        float ex1 = p1->x - rn->pos.x, ey1 = p1->y - rn->pos.y, ez1 = p1->z - rn->pos.z;
+        d1 = (float)sqrt(ex1 * ex1 + ey1 * ey1 + ez1 * ez1);
+        CVector* p2 = ((CPlaceable*)veh)->GetPosition();
+        float ex2 = p2->x - rn[1].pos.x, ey2 = p2->y - rn[1].pos.y, ez2 = p2->z - rn[1].pos.z;
+        d2 = (float)sqrt(ex2 * ex2 + ey2 * ey2 + ez2 * ez2);
     }
     CMatrix* m = veh->m_matrix;
     float curAngle = GetATanOfXY(m->up.x, m->up.y);
-    float targetAngle = GetATanOfXY(r->pos.x - vp[0], r->pos.y - vp[1]);
+    // sic: after the loop the original reads the FIRST record (r), not the one the loop stopped on:
+    // the loop only ever writes its new offset to a register.
+    float targetAngle = GetATanOfXY(r->pos.x - vp->x, r->pos.y - vp->y);
     float desired = AvoidSteeringObstacles((CPlaceable*)veh, 0, targetAngle, curAngle, 2.0f);
-    float st = WrapAngle_427520(desired - curAngle);
+    // WrapAngle (0x427520) inlined by the original.
+    float st = desired - curAngle;
+    while (st > (float)3.1415927410125732) st -= (float)6.2831854820251465;
+    while (st < (float)-3.1415927410125732) st += (float)6.2831854820251465;
     float maxSt = Func_429a70_41e(veh);
     if (st < -maxSt) st = -maxSt;
     if (st > maxSt) st = maxSt;

@@ -8158,7 +8158,6 @@ LAB_00525971:
     float local_64;
     float local_60;
     CPad* local_5c;
-    char evt_641740[0x40]; /* stack object of 0x641740 (ecx = ebp-0xb0, ~0x40 bytes; size inferred from the neighbouring slots) */
     float local_58;
     CVector v54;
     float local_48;
@@ -8506,14 +8505,14 @@ LAB_00525971:
             if (local_28 < 0.0) {
                 local_28 = local_28 + fVar1;
             }
-            local_40 = (float)(int)(local_28 / 1.5707963705062866);
-            ::new (evt_641740) CTaskSimpleGangDriveBy((CEntity*)0, (CVector*)0, 100.0f, 100, 8, driveByFlag); // 0x641740
-            uVar4 = (unsigned int)iVar14->m_weapons[iVar14->m_currentWeaponSlot].type;
-            uVar7 = ((CPed*)(intptr_t)((intptr_t)iVar14))->GetCurrentWeaponSkill();
-            GetWeaponInfo_7771e0(uVar4, uVar7);
-            ((CTaskSimpleGangDriveBy*)(intptr_t)((evt_641740)))->Func_648900((CPed*)(intptr_t)iVar14);
+            int quadrant = (int)(local_28 / 1.5707963267948966); // 0x853e30 (_ftol); the aim quadrant, stored into the task's +0x14 after the ctor
+            CTaskSimpleGangDriveBy driveBy((CEntity*)0, (CVector*)0, 100.0f, 100, 8, driveByFlag); // ctor at 0x641740, dtor 0x641820
+            unsigned int wtype = (unsigned int)iVar14->m_weapons[iVar14->m_currentWeaponSlot].type;
+            unsigned char wskill = ((CPed*)(intptr_t)((intptr_t)iVar14))->GetCurrentWeaponSkill();
+            driveBy.m_pWeaponInfo = GetWeaponInfo_7771e0(wtype, wskill);
+            driveBy.field_14 = (char)quadrant;
+            driveBy.Func_648900((CPed*)(intptr_t)iVar14);
             Func_517000(&gCamera, gDraft__DAT_0093f460);
-            ((CTaskSimpleGangDriveBy*)evt_641740)->~CTaskSimpleGangDriveBy(); // 0x641820
         }
     }
     return;
@@ -10523,6 +10522,7 @@ switchD_0052ae58_caseD_9:
     unsigned int uVar11;
     unsigned int uVar12;
     unsigned int uVar13;
+    int nIdx; // pool slot counter of cases 7, 8 (the draft kept it in a float)
     unsigned char local_244[12];
     unsigned char local_238[12];
     unsigned char local_22c[12];
@@ -10578,7 +10578,6 @@ switchD_0052ae58_caseD_9:
     float local_14;
     CVector local_10;
 
-    local_24 = (intptr_t)param_1;
     switch (param_2) {
         case 0:
             iVar7 = FindPlayerVehicle(0xffffffff, 0);
@@ -10846,16 +10845,15 @@ switchD_0052ae58_caseD_9:
         case 7:
 
             iWanted = ((CPed*)FindPlayerPed(0xffffffff))->GetWantedLevel();
-            if (((0 < iWanted) && (iVar7 = FindPlayerVehicle(0xffffffff, 0), iVar7 != 0)) &&
-                ((iVar7 = FindPlayerVehicle(0xffffffff, 0), iVar7 == 0 ||
-                  (iVar7->m_nVehicleType != 5 ||
+            if (((0 < iWanted) && (FindPlayerVehicle(0xffffffff, 0) != 0)) &&
+                ((FindPlayerVehicle(0xffffffff, 0) == 0 ||
+                  (FindPlayerVehicle(0xffffffff, 0)->m_nVehicleType != 5 ||
                    (param_1->m_pFollowedEntity->m_modelIndex == 0x1cc))))) {
-                fVar9 = (float)gVehiclePool->GetSize();
-                if (fVar9 != 0.0) {
+                nIdx = gVehiclePool->GetSize();
+                if (nIdx != 0) {
                     do {
-                        fVar9 = (float)((int)fVar9 + -1);
-                        local_14 = fVar9;
-                        iVar7 = (CVehicle*)gVehiclePool->GetAt((int)fVar9);
+                        nIdx = nIdx - 1;
+                        iVar7 = (CVehicle*)gVehiclePool->GetAt(nIdx);
                         if ((((iVar7 != 0) && (iVar7->m_nVehicleType == 0)) &&
                              (iVar2 = FindPlayerVehicle(0xffffffff, 0), iVar7 != iVar2)) &&
                             (((iVar7->m_vehicleFlagBytes[0] & 1) != 0 && ((iVar7->m_typeStatus & 0xf8) == 0x18)))) {
@@ -10894,14 +10892,12 @@ switchD_0052ae58_caseD_9:
                                     iVar4 = FindPlayerVehicle(0xffffffff, 0);
                                     pMatB = iVar4->m_matrix;
                                     iVar5 = FindPlayerVehicle(0xffffffff, 0);
-                                    fVar9 = local_14;
                                     if ((float)0.800000011920929 <
                                         pMatB->up.x * pMatA->up.x +
                                             iVar5->m_matrix->up.y *
                                                 pMatA->up.y) {
                                         ((CCamera*)(intptr_t)((this)))->TakeControl((CPhysical*)iVar7, 0x12, 2, 2);
                                         cVar1 = Draft_517f90();
-                                        fVar9 = local_14;
                                         if (cVar1 == '\0') {
                                             return true;
                                         }
@@ -10909,7 +10905,7 @@ switchD_0052ae58_caseD_9:
                                 }
                             }
                         }
-                    } while (fVar9 != 0.0);
+                    } while (nIdx != 0);
                     return false;
                 }
             }
@@ -10918,15 +10914,14 @@ switchD_0052ae58_caseD_9:
 
             iWanted = ((CPed*)FindPlayerPed(0xffffffff))->GetWantedLevel();
             if ((0 < iWanted) && (iVar7 = FindPlayerVehicle(0xffffffff, 0), iVar7 != 0)) {
-                fVar9 = (float)gVehiclePool->GetSize();
-                iVar7 = FindPlayerVehicle(0xffffffff, 0);
-                if (((iVar7 == 0) ||
-                     ((iVar7 = FindPlayerVehicle(0xffffffff, 0), iVar7->m_nVehicleType != 5 ||
-                       (param_1->m_pFollowedEntity->m_modelIndex == 0x1cc)))) &&
-                    (local_14 = fVar9, fVar9 != 0.0)) {
+                nIdx = gVehiclePool->GetSize();
+                if (((FindPlayerVehicle(0xffffffff, 0) == 0) ||
+                     (FindPlayerVehicle(0xffffffff, 0)->m_nVehicleType != 5 ||
+                      (param_1->m_pFollowedEntity->m_modelIndex == 0x1cc))) &&
+                    (nIdx != 0)) {
                     do {
-                        local_14 = (float)((int)local_14 + -1);
-                        iVar7 = (CVehicle*)gVehiclePool->GetAt((int)local_14);
+                        nIdx = nIdx - 1;
+                        iVar7 = (CVehicle*)gVehiclePool->GetAt(nIdx);
                         if ((((iVar7 != 0) && (iVar7->m_nVehicleType == 0)) &&
                              (iVar2 = FindPlayerVehicle(0xffffffff, 0), iVar7 != iVar2)) &&
                             ((iVar7->m_vehicleFlagBytes[0] & 1) != 0)) {
@@ -11000,7 +10995,7 @@ switchD_0052ae58_caseD_9:
                                 }
                             }
                         }
-                        if (local_14 == 0.0) {
+                        if (nIdx == 0) {
                             return false;
                         }
                     } while (true);

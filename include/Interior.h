@@ -96,7 +96,7 @@ public:
     short field_3ec;     // +0x3ec -1 in the ctor
     char pad_3ee[0x2];
     CNodeAddress field_3f0; // +0x3f0 a path node address: the ctor stores -1 in its area (word), 0x6a1cfa (CreateFirstSubTask) copies it whole
-    char pad_3f4[0xc]; // +0x3f4
+    CVector m_outsidePos; // +0x3f4 the outside node's position (SetupPaths pass 2: three floats)
     CVector m_position; // +0x400 (gta-reversed name; by use: the x / y compared with the camera in 0x5a74b0)
     char m_gotoPointCount; // +0x40c the count of the goto points (AddGotoPt, 0x10-byte records from +0x410)
     signed char m_interiorInfosCount; // +0x40d (gta-reversed name; by use: the count of the 0x20-byte infos at +0x590, AddInteriorInfo)
@@ -148,3 +148,29 @@ public:
     char pad_793[0x1]; // +0x793
 };
 typedef char Interior_c_size_check[sizeof(Interior_c) == 0x794 || sizeof(void*) != 4 ? 1 : -1];
+
+// Builds the interior path nodes (SetupPaths, 0x5ab1a0) (gta-reversed InteriorGroup_c::SetupPaths, layout from the asm). Pass 1: one chain of
+// nodes per goto point of every interior. Pass 2: per interior up to four door records (+0x512, +0x532, +0x552,
+// +0x572, 0x20 apart; used when the interior effect's byte +5, +6, +0xa, +8 is not -1): two nodes each, linked to
+// the goto-point nodes; the second node is tied to the closest outside node (0x454b10). Pass 3: the second nodes
+// that found no outside node are paired by distance (0x451980) or unlinked (0x451a10). Then 0x455ff0.
+// One door record of an Interior_c: two ends (the goto-point index each links to) and two positions.
+#pragma pack(push, 2)
+struct InteriorDoorRec {
+    signed char m_a;    // +0x0 goto-point index to link the first node to (-1 = none)
+    signed char m_b;    // +0x1 the same, second link
+    float m_pos1[3];    // +0x2 first node position
+    float pad_e;        // +0xe
+    float m_pos2[3];    // +0x12 second node position
+};
+#pragma pack(pop)
+
+// state of pass 2 of SetupPaths (ebx / edi and the stack arrays of the original)
+struct SetupPathsPass2State {
+    int m_nodeId;       // edi: id of the next interior node
+    int m_prevId;       // ebx: m_nodeId - 1
+    int m_numPts;       // [ebp-0x18] second nodes without an outside node
+    CVector m_pts[16];  // their positions
+    int m_ids[16];      // their node ids
+    char m_used[16];    // paired / handled in pass 3
+};

@@ -1721,6 +1721,8 @@ bool CTaskLeanOnVehicle::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unu
 
 
 // 0x68f7d0
+// (not inlined into ControlSubTask: the original calls it; probably a unit boundary)
+#pragma auto_inline(off)
 // Draft: event 0x38b builds the seek task from the matrix and bone positions, 0x398 a look-at, 0x2d5/0xcb/700/0x2c0 the
 // other task ctors. The unchecked write into the seek task after a failed allocation is the original's (sic).
 CTask* CTaskComplexProstituteSolicit::CreateSubTask(int param_2, CPed* param_3) {
@@ -1765,6 +1767,7 @@ CTask* CTaskComplexProstituteSolicit::CreateSubTask(int param_2, CPed* param_3) 
     if (param_2 != 0x2c0) return 0;
     return new CTaskComplexLeaveCar((CVehicle*)this->client, 0, 0, 1, 0);
 }
+#pragma auto_inline(on)
 
 // 0x68fb70
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -2055,8 +2058,10 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         CVector point = {px, py, 0.0f};
         veh->Func_685fd0(force, point);
         veh->m_vehicleAudio.AddAudioEvent(0x6c, 0.0f);
-        if ((F & 0x200) && t > 0xfffffff)
-            param_2->Say(((unsigned short)t < 0xff) ? 0x70 : 0x74, 0, 0.5f, 0, 0, 0);
+        if ((F & 0x200) && t > 0xfffffff) {
+            if ((unsigned short)t < 0xff) param_2->Say(0x70, 0, 0.5f, 0, 0, 0);
+            else param_2->Say(0x74, 0, 0.5f, 0, 0, 0);
+        }
     }
     // 6906da: the stamp and the 0x626c50 counter
     TM = (unsigned short)(TM - dt);

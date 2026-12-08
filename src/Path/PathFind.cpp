@@ -695,7 +695,7 @@ void CPathFind::StartNewInterior(unsigned int param_2) {
 }
 
 // 0x451980
-void __stdcall Func_451980(int param_1, int param_2) {
+void CPathFind::Func_451980(int param_1, int param_2) { // ecx = gPaths at every call site (0x5ab1a0), unused
     int iVar2 = 0;
     int iVar3 = param_1 * 6;
     char cVar1 = gInteriorLinks_9e6520[iVar3];
@@ -722,7 +722,7 @@ void CPathFind::AddInteriorLinkToExternalNode(int a0, int a1) {
 }
 
 // 0x451a10
-void __stdcall Func_451a10(int param_1) {
+void CPathFind::Func_451a10(int param_1) { // ecx = gPaths at the call sites, unused
     int iVar1 = gD44a_9e651c;
     int iVar4 = 0;
     if (0 < iVar1) {
@@ -1970,7 +1970,7 @@ bool CPathFind::IsWaterNodeNearby(CVector pos, float radius) {
 }
 
 // 0x454a80
-void __stdcall Func_454a80(short* param_1, float param_2, float param_3, float param_4,
+short* CPathFind::Func_454a80(short* param_1, float param_2, float param_3, float param_4,
                            unsigned char param_5, unsigned char param_6, unsigned char param_7, unsigned char param_8,
                            unsigned char param_9, unsigned char param_10, unsigned char param_11) {
     gD44a_9e68e0[gD44a_9e651c] = param_2;
@@ -1983,13 +1983,17 @@ void __stdcall Func_454a80(short* param_1, float param_2, float param_3, float p
     gInteriorLinks_9e6520[gD44a_9e651c * 6 + 3] = (char)param_9;
     gInteriorLinks_9e6520[gD44a_9e651c * 6 + 4] = (char)param_10;
     gInteriorLinks_9e6520[gD44a_9e651c * 6 + 5] = (char)param_11;
-    param_1[1] = (short)gD44a_9e651c;
-    *param_1 = (short)(gD44a_9e69e0 + 0x40);
-    gD44a_9e651c = gD44a_9e651c + 1;
+    unsigned n = gD44a_9e651c;
+    unsigned a = gD44a_9e69e0 + 0x40;
+    param_1[1] = (short)n;
+    n = n + 1;
+    *param_1 = (short)a;
+    gD44a_9e651c = n;
+    return param_1;
 }
 
 // 0x454b10
-CNodeAddress __stdcall Func_454b10(int param_2) {
+CNodeAddress CPathFind::Func_454b10(int param_2) { // ecx = gPaths at the call sites, unused
     CVector pos;
     pos.x = gD44a_9e68e0[param_2];
     pos.y = gD44a_9e67e0[param_2];

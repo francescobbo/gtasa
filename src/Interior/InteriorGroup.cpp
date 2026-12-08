@@ -16,6 +16,7 @@
 #include "FurnitureTypes.h"
 #include "FurnitureMgr.h"
 #include "InteriorMgr.h"
+#include "PathNode.h"
 #include "Interior.h"
 #include "Ped.h"
 #include "Timer.h"
@@ -359,15 +360,181 @@ void InteriorGroup_c::Update() {
     ReferenceAnims();
 }
 
+// Builds the interior path nodes (SetupPaths, 0x5ab1a0) (gta-reversed InteriorGroup_c::SetupPaths, layout from the asm). Pass 1: one chain of
+// nodes per goto point of every interior. Pass 2: per interior up to four door records (+0x512, +0x532, +0x552,
+// +0x572, 0x20 apart; used when the interior effect's byte +5, +6, +0xa, +8 is not -1): two nodes each, linked to
+// the goto-point nodes; the second node is tied to the closest outside node (0x454b10). Pass 3: the second nodes
+// that found no outside node are paired by distance (0x451980) or unlinked (0x451a10). Then 0x455ff0.
+// The door record (InteriorDoorRec) and the pass-2 state (SetupPathsPass2State) are in include/Interior.h.
+
+// one door record of pass 2 (the original has the code four times; block 0 tests the bytes as > -1 and takes the
+// second node's byte from the group type, the others test != -1; every block fills the interior's own fields once)
+static __forceinline void SetupPaths_DoorBlock(InteriorGroup_c* g, Interior_c* in, int rec, int slotBase, bool& first, int& startId,
+                                               SetupPathsPass2State& st, bool block0) {
+    InteriorDoorRec* r = (InteriorDoorRec*)((char*)&in->field_512 + 0x20 * rec);
+    unsigned short out1[2];
+    gPaths.Func_454a80((short*)out1, r->m_pos1[0], r->m_pos1[1], r->m_pos1[2], 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+    unsigned firstAddr = out1[0] | ((unsigned)out1[1] << 16);
+    if (block0 ? r->m_a > -1 : r->m_a != -1) {
+        gPaths.Func_451980(st.m_nodeId, slotBase + r->m_a);
+    }
+    if (block0 ? r->m_b > -1 : r->m_b != -1) {
+        gPaths.Func_451980(st.m_nodeId, slotBase + r->m_b);
+    }
+    if (!first) {
+        in->field_3f0.SetRaw(firstAddr);
+        in->m_position.x = r->m_pos1[0];
+        in->m_position.y = r->m_pos1[1];
+        in->m_position.z = r->m_pos1[2];
+        first = true;
+    }
+    startId = st.m_nodeId;
+    st.m_prevId++;
+    st.m_nodeId++;
+    unsigned short out2[2];
+    gPaths.Func_454a80((short*)out2, r->m_pos2[0], r->m_pos2[1], r->m_pos2[2], block0 ? (g->m_groupType != 0) : 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+    gPaths.Func_451980(st.m_nodeId, st.m_prevId);
+    CNodeAddress res = gPaths.Func_454b10(st.m_nodeId);
+    if (res.m_wAreaId != 0xffff) {
+        memcpy(&in->field_3ec, &res, 4);
+        CPathNode* node = &gPaths.m_pPathNodes[res.m_wAreaId][res.m_wNodeId];
+        CVector& at = in->m_outsidePos; // +0x3f4 .. +0x3fc: the outside node's position
+        at.x = (float)(node->field_8 * 0.125);
+        at.y = (float)(node->field_a * 0.125);
+        at.z = (float)(node->field_c * 0.125);
+        if (g->m_groupType == 0) {
+            float dx = at.x - r->m_pos2[0];
+            float dy = at.y - r->m_pos2[1];
+            float dz = at.z - r->m_pos2[2];
+            if (dx * dx + dy * dy + dz * dz <= 9.0f) {
+                gPaths.AddInteriorLinkToExternalNode(st.m_nodeId, (int)res.Raw());
+            }
+        }
+    } else {
+        st.m_pts[st.m_numPts].x = r->m_pos2[0];
+        st.m_pts[st.m_numPts].y = r->m_pos2[1];
+        st.m_pts[st.m_numPts].z = r->m_pos2[2];
+        st.m_ids[st.m_numPts] = st.m_nodeId;
+        st.m_used[st.m_numPts] = 0;
+        st.m_numPts++;
+    }
+    st.m_prevId = st.m_nodeId; // the original restores ebx from the first node's id and counts both up
+    st.m_nodeId++;
+}
+
 // 0x5ab1a0
-// Partial draft: the per-slot pass that collects path nodes is not recovered yet. The gate is the asm's (0x5ab1b4 test al,al;
-// je 0x5ac287 = the return of the original; its exact return value is not read here). The rest stops at gta_missing_at.
 void InteriorGroup_c::SetupPaths() {
     if (!ArePathsLoaded()) {
         return;
     }
     gPaths.StartNewInterior((int)m_id);
-    gta_missing_at(0x5ab1a0, "Func_5ab1a0 remainder (slot pass 2 and path build)");
+    // pass 1: a chain of nodes per goto point; points 2k / 2k+1 are the two sides of a path
+    int base[8]; // per interior: the id of its first goto-point node
+    int total = 0;
+    int cur = 0; // ebx
+    for (int s = 0; s < 8; s++) {
+        Interior_c* in = m_interiors[s];
+        if (in == 0) {
+            continue;
+        }
+        base[s] = total;
+        if (in->m_gotoPointCount > 2) {
+            unsigned short out[2];
+            gPaths.Func_454a80((short*)out, in->m_gotoPts[0].m_pos.x, in->m_gotoPts[0].m_pos.y, in->m_gotoPts[0].m_pos.z, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+            gPaths.Func_454a80((short*)out, in->m_gotoPts[1].m_pos.x, in->m_gotoPts[1].m_pos.y, in->m_gotoPts[1].m_pos.z, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+            cur++;
+            gPaths.Func_451980(cur, total);
+            cur++;
+            for (int i = 2; i < in->m_gotoPointCount; i++) {
+                gPaths.Func_454a80((short*)out, in->m_gotoPts[i].m_pos.x, in->m_gotoPts[i].m_pos.y, in->m_gotoPts[i].m_pos.z, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+                gPaths.Func_451980(cur, total + i - 2);
+                if (i % 2 != 0) {
+                    gPaths.Func_451980(cur, total + i - 1);
+                }
+                cur++;
+            }
+        }
+        total += in->m_gotoPointCount;
+    }
+
+    // pass 2: the door records
+    SetupPathsPass2State st;
+    st.m_nodeId = total;
+    st.m_prevId = total - 1;
+    st.m_numPts = 0;
+    int r0 = 0, r1 = 0, r2 = 0, r3 = 0; // first node id of each record (not reset per interior, sic)
+    for (int s = 0; s < 8; s++) {
+        Interior_c* in = m_interiors[s];
+        if (in == 0) {
+            continue;
+        }
+        bool first = false;
+        if (in->m_box->m_door > -1) {
+            SetupPaths_DoorBlock(this, in, 0, base[s], first, r0, st, true);
+        }
+        if (in->m_box->m_lDoorStart > -1) {
+            SetupPaths_DoorBlock(this, in, 1, base[s], first, r1, st, false);
+        }
+        if (in->m_box->m_tDoorStart > -1) {
+            SetupPaths_DoorBlock(this, in, 2, base[s], first, r2, st, false);
+        }
+        if (in->m_box->m_rDoorStart > -1) {
+            SetupPaths_DoorBlock(this, in, 3, base[s], first, r3, st, false);
+        }
+        if (in->m_gotoPointCount == 0) {
+            // no goto points: the door nodes are linked among themselves
+            if (in->m_box->m_door > -1) {
+                if (in->m_box->m_lDoorStart > -1) {
+                    gPaths.Func_451980(r0, r1);
+                }
+                if (in->m_box->m_tDoorStart > -1) {
+                    gPaths.Func_451980(r0, r2);
+                }
+                if (in->m_box->m_rDoorStart > -1) {
+                    gPaths.Func_451980(r0, r3);
+                }
+            }
+            if (in->m_box->m_tDoorStart > -1) {
+                if (in->m_box->m_lDoorStart > -1) {
+                    gPaths.Func_451980(r2, r1);
+                }
+                if (in->m_box->m_rDoorStart > -1) {
+                    gPaths.Func_451980(r2, r3);
+                }
+            }
+        }
+    }
+
+    // pass 3: pair the second nodes without an outside node with the closest other one (under 3 units squared), else unlink
+    int n = st.m_numPts;
+    for (int i = 0; i < n; i++) {
+        if (st.m_used[i] != 0) {
+            continue;
+        }
+        float best = 1000000000.0f;
+        int bi = -1;
+        for (int j = i + 1; j < n; j++) {
+            if (st.m_used[j] == 0) {
+                float dx = st.m_pts[i].x - st.m_pts[j].x;
+                float dy = st.m_pts[i].y - st.m_pts[j].y;
+                float dz = st.m_pts[i].z - st.m_pts[j].z;
+                float d = dx * dx + dy * dy + dz * dz;
+                if (d < best) {
+                    best = d;
+                    bi = j;
+                }
+            }
+        }
+        if (3.0f > best) {
+            st.m_used[i] = 1;
+            st.m_used[bi] = 1;
+            gPaths.Func_451980(st.m_ids[i], st.m_ids[bi]);
+        } else {
+            gPaths.Func_451a10(st.m_ids[i]);
+        }
+    }
+    gPaths.Func_455ff0(0);
+    m_pathSetupComplete = 1;
 }
 
 // 0x5ac290
@@ -678,7 +845,7 @@ void InteriorGroup_c::UpdateOfficePeds() {
                     obj->m_intelligence->SetPedDecisionMakerType(7);
                     // placement form kept: `new CTaskInteriorBeInOffice(this)` (the original's form, EH state 0) lowers
                     // this function's % (24.5% -> 24.2%: its branch layout differs from the original's)
-                    void* mem = CTask::operator new(0x18);
+                    void* mem = CTask::operator new(sizeof(CTaskInteriorBeInOffice));
                     CTask* task = mem ? ::new (mem) CTaskInteriorBeInOffice(this) : 0;
                     obj->m_intelligence->GetTaskManager()->SetTask((CTask*)(intptr_t)task, 4, 0);
                 }

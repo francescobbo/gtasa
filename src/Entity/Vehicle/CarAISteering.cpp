@@ -498,7 +498,9 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
     float dx2 = l2->dirX * dscale * dir2;
     float dy2 = l2->dirY * dscale * dir2;
     CMatrix* m = veh->m_matrix;
-    float turn = WrapAngle_427520(GetATanOfXY(m->up.x, m->up.y) - GetATanOfXY(dx2, dy2));
+    float turn = GetATanOfXY(m->up.x, m->up.y) - GetATanOfXY(dx2, dy2);
+    while (turn > (float)3.1415927410125732) turn -= (float)6.2831854820251465; // WrapAngle inlined
+    while (turn < (float)-3.1415927410125732) turn += (float)6.2831854820251465;
     float absTurn = turn < 0.0f ? -turn : turn;
     if (absTurn < minAngle)
         return 0;
@@ -509,12 +511,11 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
             return 0;
     }
     *outTurnAngle = turn;
-    float off1a = (float)(((l1b & 7) - 1.0) + l1->OneWayLaneOffset());
-    float off1b = (float)(((l1b >> 3 & 7) - 1.0) + l1->OneWayLaneOffset());
-    float ax = (float)(off1a * dy1 * 5.400000095367432 + x1);
-    float ay = (float)(y1 - off1a * dx1 * 5.400000095367432);
-    float bx = (float)(x1 - off1b * dy1 * 5.400000095367432);
-    float by = (float)(off1b * dx1 * 5.400000095367432 + y1);
+    // the original calls OneWayLaneOffset once per use (4 + 4 calls)
+    float ax = (float)((float)(((l1b & 7) - 1.0) + l1->OneWayLaneOffset()) * dy1 * 5.400000095367432 + x1);
+    float ay = (float)(y1 - (float)(((l1b & 7) - 1.0) + l1->OneWayLaneOffset()) * dx1 * 5.400000095367432);
+    float bx = (float)(x1 - (float)(((l1b >> 3 & 7) - 1.0) + l1->OneWayLaneOffset()) * dy1 * 5.400000095367432);
+    float by = (float)((float)(((l1b >> 3 & 7) - 1.0) + l1->OneWayLaneOffset()) * dx1 * 5.400000095367432 + y1);
     float innerX = bx, innerY = by, outerX = ax, outerY = ay;
     if ((ax - x2) * (ax - x2) + (ay - y2) * (ay - y2) < (bx - x2) * (bx - x2) + (by - y2) * (by - y2)) {
         innerX = ax;
@@ -529,12 +530,10 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
         outerX = (outerX - innerX) * k + innerX;
         outerY = (outerY - innerY) * k + innerY;
     }
-    float off2a = (float)(((l2b & 7) - 1.0) + l2->OneWayLaneOffset());
-    float off2b = (float)(((l2b >> 3 & 7) - 1.0) + l2->OneWayLaneOffset());
-    float cx = (float)(off2a * dy2 * 5.400000095367432 + x2);
-    float cy = (float)(y2 - off2a * dx2 * 5.400000095367432);
-    float ex = (float)(x2 - off2b * dy2 * 5.400000095367432);
-    float ey = (float)(off2b * dx2 * 5.400000095367432 + y2);
+    float cx = (float)((float)(((l2b & 7) - 1.0) + l2->OneWayLaneOffset()) * dy2 * 5.400000095367432 + x2);
+    float cy = (float)(y2 - (float)(((l2b & 7) - 1.0) + l2->OneWayLaneOffset()) * dx2 * 5.400000095367432);
+    float ex = (float)(x2 - (float)(((l2b >> 3 & 7) - 1.0) + l2->OneWayLaneOffset()) * dy2 * 5.400000095367432);
+    float ey = (float)((float)(((l2b >> 3 & 7) - 1.0) + l2->OneWayLaneOffset()) * dx2 * 5.400000095367432 + y2);
     if ((cx - x1) * (cx - x1) + (cy - y1) * (cy - y1) < (ex - x1) * (ex - x1) + (ey - y1) * (ey - y1)) {
         ex = cx;
         ey = cy;

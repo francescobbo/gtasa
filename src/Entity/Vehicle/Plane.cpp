@@ -19,6 +19,7 @@
 #include "Ped.h"
 #include "HandlingMgr.h"
 #include <math.h>
+#include <new>
 #include "Pool.h"
 #include "Camera.h"
 #include "Matrix.h"
@@ -798,6 +799,8 @@ extern unsigned char g_cb92d3;
 extern int d6c_cb92d4; // 0xcb92d4 (defined in Heli.cpp)
 
 double __CIpow();      // 0x854b20
+float g_8bd090 = 0.3f; // 0x8bd090 (name unknown)
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // 0x6ffb80
 void CPlane::ProcessControlInputs(int a0) {
     unsigned char p2 = (unsigned char)a0;
@@ -1024,19 +1027,14 @@ void CPlane::Vfunc68() {
     CPlane* s = this;
     if ((gTimeStep < 0.0f) != (gTimeStep == 0.0f))
         return;
-    int iVar7 = (int)floorf((gTimeStep / 50.0) * 1000.0 + 0.5f);
+    unsigned int iVar7 = (unsigned int)((gTimeStep / 50.0) * 1000.0); // inline fistp: an unsigned conversion
     float lo = 1.0f - g_94b40c;
     float hi = g_94b40c + 1.0f;
     int iVar6 = rand();
-    float fVar3 = (float)iVar7;
-    if (iVar7 < 0)
-        fVar3 += 4294967300.0f;
-    s->m_planeDamageWave += (int)floorf(fVar3 * (lo + ((float)iVar6 / 32767.0) * (hi - lo)) + 0.5f);
+    s->m_planeDamageWave += (unsigned int)((float)iVar7 * (lo + (float)(iVar6 / 32767.0) * (hi - lo)));
 
     float speed2 = s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2];
-    float local_10 = 1.0f;
-    if (sqrtf(speed2) * 3.0 <= 1.0f)
-        local_10 = sqrtf(speed2) * 3.0;
+    float local_10 = (1.0f < (float)(sqrt(speed2) * 3.0)) ? 1.0f : (float)(sqrt(s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[2] * s->m_moveSpeed[2]) * 3.0); // the original calls sqrt twice (the second sum is recomputed in another order: asm 0x700693)
 
     float fx = s->m_fLeftRightSkid, fy = s->field_98c, fz = s->field_990;
     if (s->m_fHealth < 250.0 && (s->m_typeStatus & 0xf8) == 0) {
@@ -1156,7 +1154,49 @@ void CPlane::Vfunc68() {
                     continue;
             }
 
-            // shortcut: the particle spawn near the camera (0x404b30 target, 0x4b1a90 calls) is not drafted
+            // smoke from a damaged component, only near the camera (0x700c26..0x700f13)
+            if (!(0.0f < local_93f584))
+                continue;
+            if ((s->m_vehicleFlagBytes[3] & 0x40) != 0)
+                continue;
+            if (!(g_8bd090 < local_10) && (rand() & 7) != 0)
+                continue;
+            float* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x;
+            CVector* pp = ((CPlaceable*)s)->GetPosition();
+            CVector d;
+            d.x = pp->x - cam[0];
+            d.y = pp->y - cam[1];
+            d.z = pp->z - cam[2];
+            float distSq = d.z * d.z + d.y * d.y + d.x * d.x;
+            if (distSq < 6400.0 && (s->m_typeStatus & 0xf8) != 0)
+                continue;
+            RwFrame* node = s->m_aCarNodes[local_30];
+            if (node == 0)
+                continue;
+            CVector npos = node->modelling.pos; // frame position (+0x40..+0x48), as at 0x6ffxxx above
+            CVector out;
+            CVector pos = *MultiplyMatrixWithVector(&out, s->m_matrix, &npos);
+            float buf[7]; // 0x4b2990 fills the 7 floats of a CFxPrtMult (r g b a size rotation life)
+            new (buf) CFxPrtMult(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, local_93f584);
+            CVector v0;
+            v0.x = (float)(s->m_moveSpeed[0] * 0.25);
+            v0.y = (float)(s->m_moveSpeed[1] * 0.25);
+            v0.z = (float)(s->m_moveSpeed[2] * 0.25);
+            CVector vel;
+            vel.x = (float)(v0.x * 50.0);
+            vel.y = (float)(v0.y * 50.0);
+            vel.z = (float)(v0.z * 50.0);
+            vel.x = (float)((float)(rand() / 32767.0) * 0.20000004768371582 + 0.8999999761581421) * vel.x;
+            vel.y = (float)((float)(rand() / 32767.0) * 0.20000004768371582 + 0.8999999761581421) * vel.y;
+            vel.z = (float)((float)(rand() / 32767.0) * 0.20000004768371582 + 0.8999999761581421) * vel.z;
+            float unused = 0.0f + (float)(rand() / 32767.0) * (1.0f - 0.0f); // sic: the result is never read
+            (void)unused;
+            float jlo = -local_93f584;
+            float jw = local_93f584 - jlo;
+            pos.x = jlo + (float)(rand() / 32767.0) * jw + pos.x;
+            pos.y = jlo + (float)(rand() / 32767.0) * jw + pos.y;
+            pos.z = jlo + (float)(rand() / 32767.0) * jw + pos.z;
+            gFx.prt_smoke_huge->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)buf, -1.0f, 1.2f, 0.6f, false); // gFx + 0x20 = 0xb12600
         }
     }
 
@@ -1190,6 +1230,7 @@ void CPlane::Vfunc68() {
         float fVar15 = DraftFunc_70ad60_70c760(*base, cVar1);
         if (0.0f < fVar15) {
             base = (intptr_t)s->m_matrix == 0 ? &s->m_placement.z : &s->m_matrix->pos.z;
+            fVar15 = DraftFunc_70ad60_70c760(*base, cVar1);
             float k = fVar15 / 50.0;
             if (k < 0.0)
                 k = 0.0f;
@@ -1234,6 +1275,9 @@ void CPlane::Vfunc68() {
     }
 }
 
+void* Multiply3x3_VM(void* out, void* v, void* m); // 0x5b32c0
+int RandomRange(int lo, int hi);                   // 0x407320
+extern int __cdecl DraftCall_00853e0c(...);        // 0x853e0c (a random roll)
 // 0x701310
 void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVector* position, CVector* normal, int p7) {
     CEntity* p4 = damager;
@@ -1309,8 +1353,86 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             s->BlowUpCar(s, false);
         } else if ((((local_10 < p2) || (local_5 != 0)) && ((s->m_typeStatus & 0xf8) != 0x28)) &&
                    (1000.0 < s->m_mass)) {
-            // shortcut: the nearest-target search (0x5b32c0, 0x406f30), the 0x6f5780 weapon-slot logic and the
-            // "fire_med" effect (0x4b1200) are not drafted; the rest of the tail is omitted
+            // nearest target: the difference of p5 and the placement's position, turned by 0x5b32c0 (Multiply3x3_VM)
+            CVector diff;  // ebp-0x1c
+            CVector rot;   // ebp-0x4c, the 0x5b32c0 out
+            CVector* base = s->m_matrix ? &s->m_matrix->pos : s->m_placement.GetPos();
+            diff.x = p5[0] - base->x;
+            diff.y = p5[1] - base->y;
+            diff.z = p5[2] - base->z;
+            diff = *(CVector*)Multiply3x3_VM(&rot, &diff, s->m_matrix);
+            float best = 1000.0f; // 0x8bd06c
+            int nearest = -1;
+            for (int i = 12; i < 0x19; i++) { // m_aCarNodes[12..24] (+0x678..), the car nodes' frames
+                RwFrame* f = s->m_aCarNodes[i];
+                if (f == 0)
+                    continue;
+                CVector* ep = &f->modelling.pos; // frame position (LTM translation, read by the original at +0x40..+0x48)
+                CVector d;                                 // ebp-0x40
+                d.x = ep->x - diff.x;
+                d.y = ep->y - diff.y;
+                d.z = ep->z - diff.z;
+                float dist = d.MagnitudeSqr(); // 0x406f30
+                if (dist < best * best) {
+                    nearest = i;
+                    best = sqrtf(dist); // 0x853d40
+                }
+            }
+            if (nearest <= -1)
+                return;
+            if (nearest == 0x10 && (DraftCall_00853e0c() & 1)) { // 0x853e0c (a random roll)
+                if (s->m_aCarNodes[17] != 0 && (DraftCall_00853e0c() & 1))
+                    nearest = 0x11;
+                else if (s->m_aCarNodes[18] != 0)
+                    nearest = 0x12;
+            }
+            if (s->m_damageManager.ProgressAeroplaneDamage((char)nearest)) { // 0x6f5780
+                if (s->m_damageManager.GetAeroplaneCompStatus((char)nearest) == 1 && (unsigned)(nearest - 0x10) <= 6) { // 0x6f5600
+                    // the bouncing panels (m_panels at +0x6ac, stride 0x20; the original reads 4 entries): a free one
+                    // (id -1) is set by 0x6f6470 with -0.02f, the same id already present leaves them as they are
+                    CPanel* pan = s->m_panels;
+                    for (int k = 0; k <= 3; k++, pan++) {
+                        short id = pan->field_0;
+                        if (id == -1) {
+                            pan->Func_6f6470((unsigned short)nearest, 0, -0.02f); // 0x6f6470
+                            break;
+                        }
+                        if (id == nearest)
+                            break;
+                    }
+                } else if (s->m_damageManager.GetAeroplaneCompStatus((char)nearest) == 2) { // 0x6f5600 (second call)
+                    s->SetComponentVisibility(s->m_aCarNodes[nearest], 2); // 0x70c870
+                }
+            }
+            // 70178a: the damage particles (0x6d4cc0) at p5 (the placement's +0xec for a zero p2), weapon p7
+            p2 = local_93f584 * p2;
+            CVector* drawPos = (CVector*)p5;
+            s->dmgDrawCarCollidingParticles(drawPos, p2, p7); // 0x6d4cc0
+            // the smoke effect on the car node nearest (0x4b1a10 kills the old one)
+            CVector off = s->m_aCarNodes[nearest]->modelling.pos; // ebp-0x28
+            if (s->m_pSmokeParticle) {
+                s->m_pSmokeParticle->Kill(); // 0x4b1a10
+                s->m_pSmokeParticle = 0;
+            }
+            if (s->m_rwObject == 0)
+                return;
+            RwFrame* frm = s->m_rwObject->parent;
+            if ((intptr_t)frm + 0x10 == 0)
+                return;
+            CFxSystem* fx = gFxManager.CreateFxSystemByName("fire_med", &off, &frm->modelling, false); // 0x4b1200
+            s->m_pSmokeParticle = fx;
+            if (fx == 0)
+                return;
+            fx->Play(); // 0x4b1910
+            // the velocity of the plane (+0x44..+0x4c) times 5.0 (0x8a1f28)
+            CVector* vel = &s->m_vecMoveSpeed;
+            CVector v;
+            v.x = (float)(vel->x * 5.0);
+            v.y = (float)(vel->y * 5.0);
+            v.z = (float)(vel->z * 5.0);
+            fx->Func_4b1dc0(&v);         // 0x4b1dc0
+            fx->SetLocalParticles(true); // 0x4b1fc0
+            s->field_9fc = RandomRange(2000, 4000); // 0x407320
         }
     }
     (void)local_5;

@@ -36,6 +36,7 @@
 #include "PathNode.h"
 #include "Buoyancy.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "StaticObjects.h"
 #include "CarGenerator.h"
 #include "TrainNode.h"
@@ -517,66 +518,100 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
 }
 
 // 0x6f78a0
+// Splashes along the segment argA..argB (boats: the hull edges; peds: argA == argB, a point), thrown along argV.
+// argV is overwritten in the loop (the original works on its own argument slot).
 void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB, CVector argV, unsigned char argFlag) {
-    float x0 = argA.x, y0 = argA.y, z0 = argA.z, x1 = argB.x, y1 = argB.y, z1 = argB.z;
-    float v0 = argV.x, v1 = argV.y, v2 = argV.z;
-    char flag = (char)argFlag;
     CPhysical* p = entity;
-    float seg[3] = {x1 - x0, y1 - y0, z1 - z0};
-    float dir[3] = {entity->m_moveSpeed[0], entity->m_moveSpeed[1], entity->m_moveSpeed[2]};
-    float speed = (float)sqrt((double)(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]));
+    float seg[3] = {argB.x - argA.x, argB.y - argA.y, argB.z - argA.z};
+    float segLen = (float)sqrt((double)(seg[1] * seg[1] + seg[0] * seg[0] + seg[2] * seg[2]));
+    float dir[3] = {p->m_moveSpeed[0], p->m_moveSpeed[1], p->m_moveSpeed[2]};
+    float speed = (float)sqrt((double)(dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2]));
     if (g_94a7c4 < speed) {
         float inv = 1.0f / speed;
-        dir[0] = dir[0] * inv * g_94a7c4;
-        dir[1] = dir[1] * inv * g_94a7c4;
-        dir[2] = dir[2] * inv * g_94a7c4;
+        float t0 = dir[0] * inv, t1 = dir[1] * inv, t2 = dir[2] * inv;
+        dir[0] = t0 * g_94a7c4;
+        dir[1] = t1 * g_94a7c4;
+        dir[2] = t2 * g_94a7c4;
         speed = g_94a7c4;
     }
-    if ((float)0.05000000074505806 >= speed) return;
+    if ((double)speed <= 0.05000000074505806) return;
 
-    // Ghidra shows this as FUN_004b2990 (CFxPrtMult ctor with 7 floats), result unused here.
-    (void)0.5f;
-    if (flag != 0) {
-        dir[0] = dir[0] * (float)0.5;
-        dir[1] = dir[1] * (float)0.5;
+    CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.1f, 0.5f, 1.0f, 0.2f);
+    if (argFlag != 0) {
+        mult.m_mult[4] = (float)(mult.m_mult[4] * 0.5);
+        mult.m_life = (float)(mult.m_life * 0.5);
     }
-    int count = (int)(speed + speed); // 0x853e30 = _ftol
+    int count = (int)(segLen + segLen); // 0x853e30 = _ftol
     if (count < 1) count = 1;
-    float t = 0.0f;
-    float step[3] = {dir[0] * 0.0f, dir[1] * 0.0f, dir[2] * 0.0f};
-    (void)step;
-    float tmp[3];
+    float zero = 0.0f;
+    // inlined vector arithmetic with a zero factor, kept as the original computes it
+    float s1[3] = {dir[0] * zero, dir[1] * zero, (float)(dir[2] * -1.0)};
+    float A[3] = {(float)(s1[0] * 120.0), (float)(s1[1] * 120.0), (float)(120.0 * s1[2])};
+    float mv[3] = {p->m_moveSpeed[0], p->m_moveSpeed[1], p->m_moveSpeed[2] * zero};
+    float B[3] = {mv[0] * zero, mv[1] * zero, mv[2] * zero};
+    double range = 0.5 - (double)zero;
     for (int i = 0; i < count; ++i) {
         float frac = (float)i / (float)count;
-        float pt[3] = {seg[0] * frac + x0, seg[1] * frac + y0, seg[2] * frac + z0};
-        float out[3];
-        MultiplyMatrixWithVector((CVector*)out, p->m_matrix, (CVector*)pt);
-        if ((entity->m_typeStatus & 7) != 3) {
+        CVector pt;
+        pt.x = seg[0] * frac + argA.x;
+        pt.y = seg[1] * frac + argA.y;
+        pt.z = seg[2] * frac + argA.z;
+        CVector out;
+        MultiplyMatrixWithVector(&out, p->m_matrix, &pt); // 0x5b3320
+        if ((p->m_typeStatus & 7) != 3) {
             CVector* q = ((CPlaceable*)p)->GetPosition();
-            out[0] -= q->x;
-            out[1] -= q->y;
-            out[2] -= q->z;
+            argV.x = out.x - q->x;
+            argV.y = out.y - q->y;
+            argV.z = out.z - q->z;
         }
-        t = (float)rand() /(float)32767.0 * (float)0.0 + (float)0.0;
-        (void)t;
-        gFx.prt_watersplash->AddParticle((CVector*)out, (CVector*)dir, 0.0f, 0, 0.0f, 0.0f, 0.0f, true);
-        (void)tmp;
+        argV.z = 0.0f;
+        argV.Normalise(); // 0x5b3380
+        float vx = (float)((argV.x * speed) * 60.0), vy = (float)((argV.y * speed) * 60.0), vz = (float)((argV.z * speed) * 60.0);
+        CVector vel;
+        vel.x = (vx + A[0]) + B[0];
+        vel.y = (vy + A[1]) + B[1];
+        vel.z = (vz + A[2]) + B[2];
+        float r = (float)((double)rand() / 32767.0); // 0x853e0c
+        float t = (float)((double)r * range + 0.0);
+        out.x = argV.x * t + out.x;
+        out.y = argV.y * t + out.y;
+        out.z = argV.z * t + out.z;
+        gFx.prt_watersplash->AddParticle(&out, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false); // 0x4b1a90
     }
-    if ((entity->m_typeStatus & 7) == 3) {
+    if ((p->m_typeStatus & 7) == 3) {
+        CPed* ped = (CPed*)p;
         CMatrixLink* mat = p->m_matrix;
         float ang = Draft_54ced0(mat->up.x, mat->up.y, 0.0f, 0.0f);
-        (void)Func_54c9d0(ang);
-        (void)180.0;
-        (void)0.4f;
-        (void)0.4000000059604645;
-        (void)1.2f;
-        (void)0.6f;
-        (void)-1.0f;
-        (void)60.0;
-        (void)120.0;
-        (void)-1.0;
-        (void)0.2f;
-        (void)0.1f;
+        float rot = (float)((double)Func_54c9d0(ang) + 180.0);
+        CFxPrtMult wakeMult(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
+        CVector wvel = {0.0f, 0.0f, 0.0f};
+        CVector fwd;
+        CMatrix* m2 = (CMatrix*)p->m_matrix;
+        if (m2) {
+            fwd.x = m2->up.x;
+            fwd.y = m2->up.y;
+            fwd.z = m2->up.z;
+        } else {
+            fwd.x = -(float)sin((double)p->m_placement.heading); // 0x854480
+            fwd.y = (float)cos((double)p->m_placement.heading);  // 0x854350
+            fwd.z = 0.0f;
+        }
+        float ox = (float)(fwd.x * 0.4), oy = (float)(fwd.y * 0.4), oz = (float)(fwd.z * 0.4);
+        CVector* base = m2 ? &m2->pos : (CVector*)&p->m_placement.x;
+        float py = base->y + oy;
+        float pz = base->z + oz;
+        CVector wpos;
+        wpos.x = ox + base->x;
+        wpos.y = py;
+        wpos.z = pz;
+        if (ped->m_intelligence->GetTaskSwim() == 0) { // 0x61d410
+            if (ped->m_playerData)
+                wpos.z = ped->m_playerData->m_fWaterHeight; // +0x90
+            else
+                wpos.z = (float)(wpos.z + 0.5);
+            gFx.prt_wake->AddParticle(&wpos, &wvel, 0.0f, &wakeMult, rot, 1.2f, 0.6f, false); // 0x4b1a90
+            ped->m_audio.Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0); // 0x4ed9e0
+        }
     }
     AudioEngine.ReportWaterSplash((CPed*)p, -100.0f, 0);
 }

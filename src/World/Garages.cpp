@@ -427,11 +427,9 @@ static __forceinline float VehDistSq_44d(CGarage* g) {
     CVector* p = PosOf_44b((CEntity*)(FindPlayerVehicle(-1, false)));
     return g->CalcDistToGarageRectangleSquared(PosOf_44b((CEntity*)(FindPlayerVehicle(-1, false)))->x, p->y);
 }
-static __forceinline float Dist2DSq_44d(CEntity* a, CEntity* b) {
-    CVector* p = PosOf_44b(a);
-    CVector* q = PosOf_44b(b);
-    return (p->x - q->x) * (p->x - q->x) + (p->y - q->y) * (p->y - q->y);
-}
+// a macro: the original evaluates both entity expressions (FindPlayerVehicle) in each of the four reads
+#define Dist2DSq_44d(a, b) \
+    ((PosOf_44b(a)->x - PosOf_44b(b)->x) * (PosOf_44b(a)->x - PosOf_44b(b)->x) + (PosOf_44b(a)->y - PosOf_44b(b)->y) * (PosOf_44b(a)->y - PosOf_44b(b)->y))
 static __forceinline void TakeMoney_44d(int amount) {
     int& m = gPlayerInfos[gPlayerIndex].m_nMoney;
     if (m > 0) {
@@ -2333,16 +2331,14 @@ void CGarage::Update(int index) {
                         CVehicle* fv = FindPlayerVehicle(-1, false);
                         fv->Fix();
                         IncrementStat_572cd0(0x8a, 1.0f);
-                        CMatrix* mtx = FindPlayerVehicle(-1, false)->m_matrix;
-                        if (mtx->at.z < 0.0f) {
-                            for (int k = 0x20; k <= 0x28; k += 4) {
-                                float* src = &mtx->at.x + ((k - 0x20) >> 2);
-                                *src = -*src;
-                            }
-                            for (int k = 0; k <= 8; k += 4) {
-                                float* src = &mtx->right.x + (k >> 2);
-                                *src = -*src;
-                            }
+                        // the original calls FindPlayerVehicle again for every element
+                        if (FindPlayerVehicle(-1, false)->m_matrix->at.z < 0.0f) {
+                            FindPlayerVehicle(-1, false)->m_matrix->at.x = -FindPlayerVehicle(-1, false)->m_matrix->at.x;
+                            FindPlayerVehicle(-1, false)->m_matrix->at.y = -FindPlayerVehicle(-1, false)->m_matrix->at.y;
+                            FindPlayerVehicle(-1, false)->m_matrix->at.z = -FindPlayerVehicle(-1, false)->m_matrix->at.z;
+                            FindPlayerVehicle(-1, false)->m_matrix->right.x = -FindPlayerVehicle(-1, false)->m_matrix->right.x;
+                            FindPlayerVehicle(-1, false)->m_matrix->right.y = -FindPlayerVehicle(-1, false)->m_matrix->right.y;
+                            FindPlayerVehicle(-1, false)->m_matrix->right.z = -FindPlayerVehicle(-1, false)->m_matrix->right.z;
                         }
                         changed = 0;
                         CVehicle* v = (FindPlayerVehicle(-1, false));
@@ -2457,7 +2453,9 @@ void CGarage::Update(int index) {
                         state = 4;
                     if (m_fDoorPosition <= 0.5f)
                         return;
-                    goto releasePlayer;
+                    (CPad::GetPad(0))->field_10e &= 0xfffb;
+                    FindPlayerWanted(-1)->m_Flags &= 0xfd;
+                    return;
                 case 4:
                     goto waitPlayerOut;
                 default:

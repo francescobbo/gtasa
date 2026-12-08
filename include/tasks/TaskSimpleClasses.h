@@ -1334,6 +1334,7 @@ class CTaskSimpleGunControl : public CTaskSimple { // vtable 0x8b8584
 public:
     CTaskSimpleGunControl(CEntity* e, CVector* pos, int a, int b, int c, int time);                // 0x63eff0
     CTaskSimpleGunControl(CEntity* e, CVector* a, CVector* b, unsigned char c, short d, int time); // 0x63eff0 the arguments as the asm reads them
+    CTaskSimpleGunControl(CEntity* e, int inlined); // no out-of-line copy: the Destroy-Car-Armed task function that builds it has this ctor inline (defined in TaskComplexKillPedSubTasks.cpp)
     bool ProcessPed(CPed* p);                                                                      // 0x6456d0
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                   // 0x63f120
     void Func_63f1e0(char command, CEntity* target, CVector* pos, CVector* moveTarget);            // 0x63f1e0 sets +0x2e (clears the burst time +0x34 on change), re-registers the target entity (+0xc), copies pos (+0x10) and moveTarget (+0x1c)

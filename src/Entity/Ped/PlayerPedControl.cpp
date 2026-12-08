@@ -1821,33 +1821,42 @@ bool CPed::AcquireTarget() {
 // commit of the chosen target. NOT drafted yet: the three pool scans (0xc018a8, 0xc018b4, 0xc018ac) that
 // call 0x62a330, and the task-creation branch with its EH frame (0x4b7f60, 0x4b2b30, 0x612ef0, ...).
 // (redeclaration of Func_602970 dropped: stubbed above)
+// The no-target heading inputs of CPed::SwitchTarget (asm 0x62bcdc): x and y. The exe has no file bytes
+// at these addresses (zero-initialised storage), so they are plain definitions with no initial value.
+
+// The symbol is void (?SwitchTarget@CPed@@QAEXPAVCEntity@@H@Z): the al values at 0x62c18b / 0x62c176 are not a result.
 // 0x62bc00
 void CPed::SwitchTarget(CEntity* arg2, int arg3) {
-    CPed* p = this;
-    CEntity* target = arg2;
+    CPed* self = this;
     int b = arg3;
-    CPed* self = p;
     unsigned weapon = (unsigned int)self->m_weapons[(unsigned char)self->m_currentWeaponSlot].type;
     unsigned char skill = this->GetCurrentWeaponSkill();
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;
     CEntity* chosen = 0;
     float bestScore = -10000.0f;
-    float dx = gCamera.field_974.up.x;
-    float dy = gCamera.field_974.up.y;
     (void)b;
     (void)bestScore;
-    if (target != 0) {
-        float* tp = arg2->m_matrix == 0 ? &target->m_placement.x : &arg2->m_matrix->pos.x;
+    (void)range;
+    // 0x54cbd0 at 0x62bc70: the angle of this's up vector; the result is popped (not used).
+    GetATanOfXY(self->m_matrix->up.x, self->m_matrix->up.y);
+    // Heading from this to the camera, or from the constants 0xbfcdcc / 0xbfcdd0 when there is no target.
+    float heading;
+    if (arg2 != 0) {
+        float* tp = arg2->m_matrix == 0 ? &arg2->m_placement.x : &arg2->m_matrix->pos.x;
         CSimpleTransform* camPlacement = &gCamera.m_placement;
         float* cp = gCamera.m_matrix == 0 ? &camPlacement->x : &gCamera.m_matrix->pos.x;
-        dx = tp[0] - cp[0];
-        dy = tp[1] - cp[1];
+        float dx = tp[0] - cp[0];
+        float dy = tp[1] - cp[1];
+        heading = GetATanOfXY(dx, dy);
+    } else {
+        heading = GetATanOfXY(gCamera.field_974.up.x, gCamera.field_974.up.y);
     }
-    float heading = GetATanOfXY(dx, dy);
     (void)heading;
-    (void)range;
-    // The pool scans are not drafted yet: chosen stays 0 and the commit below is the only path.
+    // The three pool scans (0xc018a8 peds at 0x62bcf7, 0xc018b4 objects at 0x62be74, 0xc018ac vehicles at
+    // 0x62bf5f) are not written yet. Without them chosen stays 0 and the original's task/commit branch is
+    // not reached, so the branch fails loudly instead of returning false silently.
+    gta_missing_at(0x62bcf7, "SwitchTarget pool scans");
     if (chosen == 0)
         return;
     CEntity** slot = &self->field_71c;

@@ -90,7 +90,8 @@ static inline unsigned int F2Bits_5a74b0(float f) {
     memcpy(&v, &f, sizeof v);
     return v;
 }
-static int BranchKind_5b04a0() {
+// The original has this ladder inline at each of its three uses (no call), so it is forced inline here.
+static __forceinline int BranchKind_5b04a0() {
     int r = (int)((float)((rand() & 0xffff) * 3.0517578125e-5) * 100.0);
     if (r >= 0x33) return 0;
     if (r >= 0x1a) return 3;
@@ -173,11 +174,12 @@ void Interior_c::Shop_FurnishEdges() {
     uVar3 = param_1->m_box->m_width;
     uVar5 = param_1->m_box->m_depth;
     iVar4 = (int)uVar3 - 1;
+    int iVar5 = (int)uVar5 - 1;
     iVar6 = 1;
     local_c = BranchKind_5b04a0();
     if (1 < iVar4) {
         do {
-            iVar2 = this->Shop_PlaceEdgeUnits(local_c, iVar6, (int)uVar5 - 1, 0);
+            iVar2 = this->Shop_PlaceEdgeUnits(local_c, iVar6, iVar5, 0);
             iVar6 += iVar2;
         } while (iVar6 < iVar4);
     }

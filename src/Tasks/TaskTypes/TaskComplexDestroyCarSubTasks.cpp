@@ -155,7 +155,8 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     float dx = tf[0] - pf[0];
     float dy = tf[1] - pf[1];
     float dz = tf[2] - pf[2];
-    float dist = sqrtf(dx * dx + dy * dy + dz * dz);
+    float dist2 = dx * dx + dy * dy + dz * dz; // stored as a float at [ebp-0x10] (0x64d851)
+    float dist = sqrtf(dist2);
     // sic: the original stores the target's weapon test as a byte ([ebp+0xb]); its weapon has no fire type 0
     bool tNoFire = !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0();
     if (!(ped->m_nPedFlags & 0x200000) && (DraftCall_00853e0c() & 1) && m_competence > 0) {
@@ -184,11 +185,13 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
             }
         }
     }
-    // 0x64d9d1: the x87 test of the original (0x64d9d4..0x64d9ea, dx against the weapon info's floats) is not
-    // decoded yet; the calls after it are written. Left as a missing branch.
-    gta_missing_at(0x64d9ea, "KillPedOnFootArmed::CreateFirstSubTask x87 test");
-    if (LineOfSightClearForAttack(ped)) {
-        return CreateSubTask(0x3fc, ped);
+    // 0x64d9d1: common tail, reached from every failed branch above. Skips the line-of-sight test
+    // when 0.25 * range * range < dist2 (0x8a23f8 = 0.25; fcompp + jnp, unordered counts as "call").
+    float rng = info->m_fTargetRange;
+    if (!(0.25 /* 0x8a23f8 */ * rng * rng < dist2)) {
+        if (LineOfSightClearForAttack(ped)) { // 0x64d9ef
+            return CreateSubTask(0x3fc, ped);
+        }
     }
     int type = 0x38b;
     if (ped->m_nPedFlags & 0x600000) {
@@ -201,61 +204,441 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     return CreateSubTask(type, ped);
 }
 
+extern int __cdecl DraftCall_00853e0c(...); // 0x853e0c (a random roll)
+unsigned char Func_638730(CCoverPoint* rec, float x, float y, float z); // 0x638730
+class CPedGroup;
+CPedGroup* FindPedGroupOf(CPed* p); // 0x6139f0
+
 // 0x64da60
-// draft: only the dispatch on the sub task's type is written; the 0x3fc/0x38b distance and
-// line-of-fire branches (0x64dc20..0x64e5f1 in the original) are not yet written.
+// Written in asm order; comments carry the original addresses. Unwritten branches: gta_missing_at.
 CTask* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     if (m_target == 0) {
         return 0;
     }
+    CTask* result = 0; // [ebp-0x14]
+    int subType = 0;
+    bool tNoFire = !m_target->m_weapons[m_target->m_currentWeaponSlot].Func_76dcb0(); // [ebp-0xd]
+    unsigned char skill = ped->GetCurrentWeaponSkill();
+    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
+    float range = info->m_fTargetRange; // [ebp-0x18]
+    float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
+    float* tf = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
+    float dx = tf[0] - pf[0];
+    float dy = tf[1] - pf[1];
+    float dz = tf[2] - pf[2];
+    float dist = sqrtf(dx * dx + dy * dy + dz * dz);
     int r = m_pSubTask->GetTaskType();
-    if (r < 0x388) {
-        if (r == 0x387) {
-            goto ddad;
-        }
-        if (r < 0x385) {
-            if (r == 0x384) {
-                if (LineOfSightClearForAttack(ped) == 0) {
-                    return CreateSubTask(0xca, ped);
-                }
-                return CreateSubTask(0x3fc, ped);
+    if (r > 0x387) {
+        if (r > 0x3fd) {
+            if (r == 0x516) {
+                result = 0;
             }
-            return 0; // draft: default path (0x64e5f1) not written
+            goto default_e5f1;
         }
-        return 0; // draft: 0x385 path (0x64e5f1) not written
-    }
-    if (r > 0x3fd) {
-        return 0; // draft: 0x516 and others (0x64e5f1) not written
-    }
-    if (r < 0x3fc) {
+        if (r >= 0x3fc) {
+            goto case_dd51;
+        }
         if (r != 0x38b) {
-            return 0; // draft: default path (0x64e5f1) not written
+            goto default_e5f1;
         }
-        goto ddad;
+        goto case_ddad;
     }
-    return 0; // draft: 0x3fc/0x3fd distance branches not written
-ddad:
-    if (LineOfSightClearForAttack(ped) == 0) {
-        CTask* t = CreateSubTask(0xca, ped);
-        if (field_58 == 0) {
-            field_58 = gTimeMs;
+    if (r == 0x387) {
+        goto case_ddad;
+    }
+    if (r > 0x384) {
+        if (r != 0x385) {
+            goto default_e5f1;
         }
-        return t;
+        goto case_dd51;
     }
-    CTask* t = CreateSubTask(0x3fc, ped);
+    if (r == 0x384) {
+        // 0x64dd05
+        if (LineOfSightClearForAttack(ped)) {
+            goto los_dd14;
+        }
+        result = CreateSubTask(0xca, ped);
+        field_58 = 0;
+        return result;
+    }
+    if (r < 0xca) {
+        goto default_e5f1;
+    }
+    if (r <= 0xcb) {
+        if ((ped->m_nPedFlags & 0x600000) == 0) {
+            ped->Say(0x90, 0, 1.0f, 0, 0, 0); // 0x60bd00
+            subType = 0x38b;
+            goto make_dc15;
+        }
+        // 0x64dc42
+        skill = ped->GetCurrentWeaponSkill();
+        info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
+        float* pf2 = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
+        float* tf2 = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
+        CVector d;
+        d.x = tf2[0] - pf2[0];
+        d.y = tf2[1] - pf2[1];
+        d.z = tf2[2] - pf2[2];
+        double rng = info->m_fTargetRange;
+        if (d.MagnitudeSqr() < rng * rng && LineOfSightClearForAttack(ped)) { // 0x64dcc4
+            result = CreateSubTask(0x3fc, ped);
+            field_58 = 0;
+            return result;
+        }
+        result = CreateSubTask(0xca, ped); // 0x64dce9
+        field_58 = 0;
+        return result;
+    }
+    if (r != 0x19f) {
+        goto default_e5f1;
+    }
+    result = CreateSubTask(LineOfSightClearForAttack(ped) ? 0x3fc : 0xca, ped);
+    ped->m_nPedFlags &= 0xfbffffff;
     field_58 = 0;
-    return t;
+    return result;
+
+case_ddad: // 0x387 and 0x38b
+    if (LineOfSightClearForAttack(ped)) {
+        goto los_dd14;
+    }
+    subType = 0xca;
+make_dc15:
+    result = CreateSubTask(subType, ped);
+    if (field_58 == 0) {
+        field_58 = gTimeMs;
+    }
+    return result;
+
+los_dd14:
+    result = CreateSubTask(0x3fc, ped);
+    field_58 = 0;
+    return result;
+
+case_dd51: // 0x385, 0x3fc, 0x3fd
+    if (ped->m_nPedFlags & 0x200000) {
+        goto set_e583;
+    }
+    if (dist < 3.0f /* 0x8a1d44 */) {
+        result = CreateSubTask(0x3fc, ped);
+        goto after_de74;
+    }
+    {
+        double a = (double)range * 0.800000011920929 /* 0x8a1f60 */;
+        double m = (a >= 23.0 /* 0x8a2350 */) ? 23.0 : a;
+        if (!(m < dist)) {
+            goto near_de84;
+        }
+        if (ped->m_nPedFlags & 0x400000) {
+            goto set_e583;
+        }
+        double b = (double)range * 0.6000000238418579 /* 0x8a23c8 */;
+        float v = (float)((b >= 20.0 /* 0x8a1d50 */) ? 20.0 : b);
+        result = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(m_target, 50000, 1000, v, 2.0f, 2.0f, true, true);
+    }
+after_de74:
+    if (result != 0) {
+        goto roll_e59b;
+    }
+set_e583:
+    result = CreateSubTask(0xca, ped); // 0x64e583
+    field_14 = gTimeMs;
+roll_e59b:
+    if ((DraftCall_00853e0c() & 1) && m_competence > 0 && !(ped->m_nPedFlags & 0x1000000)) {
+        CCoverPoint* cp = ped->m_pCoverPoint;
+        if (cp == 0 || (((unsigned char*)cp)[1] != 1 && ((unsigned char*)cp)[1] != 2)) { // cover point type byte, no name yet
+            ped->m_intelligence->SetTaskDuckSecondary(0x1770);
+            field_58 = 0;
+            return result;
+        }
+    }
+default_e5f1:
+    field_58 = 0;
+    return result;
+
+near_de84:
+    {
+        CTaskSimpleGunControl* gc = (CTaskSimpleGunControl*)m_pSubTask; // type 0x3fc: the gun control task (+0x39 = field_39)
+        if (m_pSubTask->GetTaskType() == 0x3fc && gc->field_39 != 0 && !(ped->m_nPedFlags & 0x600000)) {
+            ped->Say(0x90, 0, 1.0f, 0, 0, 0); // 0x60bd00
+            result = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(m_target, 50000, 1000, 2.0f, 2.0f, 2.0f, true, true);
+            if (result != 0) {
+                goto roll_e59b;
+            }
+            goto tail_e187;
+        }
+        if (tNoFire && ped->m_pCoverPoint != 0) {
+            CCoverPoint* cp = ped->m_pCoverPoint;
+            float* t = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
+            if (!Func_638730(cp, t[0], t[1], t[2])) {
+                goto tail_e187;
+            }
+            CVector out;
+            t = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
+            if (!Func_638f60(ped->m_pCoverPoint, ped, t, &out.x)) {
+                goto tail_e187;
+            }
+            float* pp = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
+            CVector dlt;
+            dlt.x = pp[0] - out.x;
+            dlt.y = pp[1] - out.y;
+            dlt.z = pp[2] - out.z;
+            if (!(dlt.Magnitude2D() < 0.75f /* 0x8a22e0 */)) {
+                goto drop_e179;
+            }
+            cp = ped->m_pCoverPoint;
+            if (((unsigned char*)cp)[1] == 0) { // cover point type byte, no name yet
+                if (!(12.0f /* 0x8a1f58 */ > dist)) {
+                    goto drop_e179;
+                }
+                if (ped->m_nPedFlags & 0x1000000) {
+                    goto drop_e179;
+                }
+                if (DraftCall_00853e0c() & 3) {
+                    goto drop_e179;
+                }
+                if (ped->m_intelligence->m_TaskMgr.GetTaskSecondary(1) != 0) { // 0x6ad9d0
+                    goto drop_e179;
+                }
+                ped->Say(0x55, 0, 1.0f, 0, 0, 0);
+                result = new CTaskSimpleDuck(0, 0x9c4, -1); // 0x6c0290
+            } else {
+                if (DraftCall_00853e0c() & 1) {
+                    goto drop_e179;
+                }
+                if ((info->flags >> 8) & 1) {
+                    goto drop_e179;
+                }
+                CTaskSimpleGunControl* g = new CTaskSimpleGunControl(m_target, (CVector*)0, (CVector*)0, (unsigned char)3, (short)5, -1); // 0x63eff0
+                result = g;
+                g->field_3a = (m_aimImmediate != 0);
+                m_aimImmediate = 0;
+                field_10 = gTimeMs + 5000;
+                field_14 = gTimeMs;
+                field_2c = gTimeMs + 2500;
+                m_strafeSide = 1;
+                field_32 = 1;
+                if (((unsigned char*)ped->m_pCoverPoint)[1] == 1) {
+                    m_strafeSide = 0;
+                }
+                ped->m_intelligence->ClearTaskDuckSecondary(); // 0x61d740
+            }
+            if (result != 0) {
+                goto roll_e59b;
+            }
+            ped->Func_5fbfa0(); // 0x64e16b
+            goto tail_e187;
+        }
+    }
+    goto tail_e187;
+drop_e179:
+    ped->Func_5fbfa0(); // 0x64e17b
+tail_e187:
+    if (m_competence > 0 && 6.0f /* 0x8a2460 */ < dist && tNoFire && (DraftCall_00853e0c() & 1)) {
+        ped->Func_5fbfa0();
+        float* t = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
+        CCoverPoint* cp = Func_638c60(ped, t, m_competence == 2);
+        ped->m_pCoverPoint = cp;
+        if (cp != 0) {
+            CVector out;
+            t = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
+            if (Func_638f60(cp, ped, t, &out.x)) {
+                out.z = (float)(out.z + 1.0 /* 0x8a1dc0 */);
+                t = (m_target->m_matrix == 0) ? &m_target->m_placement.x : &m_target->m_matrix->pos.x;
+                CVector d;
+                d.x = out.x - t[0];
+                d.y = out.y - t[1];
+                d.z = out.z - t[2];
+                if (d.Magnitude2D() < (double)range * 0.75 /* 0x8a30c0 */) {
+                    float* pp = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
+                    if (IsLineOfSightClear(&out, (CVector*)pp, true, true, false, false, false, false, false)) {
+                        if (FindPedGroupOf(ped) != 0) {
+                            ped->Say(0x41, 0, 1.0f, 0, 0, 0);
+                        }
+                        ped->m_intelligence->SetTaskDuckSecondary(0x1770);
+                        result = new CTaskSimpleGoToPoint(6, &out, 0.5f /* 0x8a1e20 */, true, false);
+                        if (result != 0) {
+                            goto roll_e59b;
+                        }
+                        goto after_e335;
+                    }
+                }
+            }
+            ped->Func_5fbfa0(); // 0x64e389
+        }
+    }
+after_e335:
+    if (10.0f /* 0x8a1f80 */ < dist) {
+        int roll = DraftCall_00853e0c() & 3;
+        if (roll == 0) {
+            if (!(ped->m_nPedFlags & 0x400000)) {
+                float f = (float)(dist - 4.0 /* 0x8a1de8 */);
+                ped->Say(0x90, 0, 1.0f, 0, 0, 0);
+                result = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(m_target, 50000, 1000, f, 2.0f, 2.0f, true, true);
+            }
+        } else if (roll == 1) {
+            if (!(ped->m_nPedFlags & 0x400000)) {
+                m_strafeSide = 2;
+                field_2c = gTimeMs + 2000;
+                field_32 = 0;
+            }
+        }
+    }
+    if (5.0f /* 0x8a2240 */ < dist) { // 0x64e418
+        if ((DraftCall_00853e0c() & 3) == 0) {
+            m_strafeSide = 0;
+            if (DraftCall_00853e0c() & 1) {
+                m_strafeSide = 1;
+            }
+            CMatrix* m = ped->m_matrix; // sic: read without the null test the position above has
+            float* pp = (m == 0) ? &ped->m_placement.x : &m->pos.x;
+            CVector pos;
+            pos.x = pp[0];
+            pos.y = pp[1];
+            pos.z = pp[2];
+            CVector off;
+            off.y = (float)(m->right.y * 2.5 /* 0x8a2378 */);
+            off.z = (float)(m->right.z * 2.5);
+            off.x = (float)(m->right.x * 2.5);
+            CVector p1;
+            if (m_strafeSide == 1) {
+                p1.x = off.x + pos.x;
+                p1.y = pos.y + off.y;
+                p1.z = pos.z + off.z;
+                if (!IsLineOfSightClear(&pos, &p1, true, true, false, true, false, false, false)) {
+                    m_strafeSide = 0;
+                }
+            } else {
+                p1.x = pos.x - off.x;
+                p1.y = pos.y - off.y;
+                p1.z = pos.z - off.z;
+                if (!IsLineOfSightClear(&pos, &p1, true, true, false, true, false, false, false)) {
+                    m_strafeSide = 1;
+                }
+            }
+            field_2c = gTimeMs + 2000;
+            field_32 = 0;
+        }
+    }
+    if (result != 0) { // 0x64e52f
+        goto roll_e59b;
+    }
+    if (LineOfSightClearForAttack(ped)) {
+        result = CreateSubTask(0x3fc, ped);
+        goto after_de74;
+    }
+    if ((DraftCall_00853e0c() & 3) == 0) {
+        m_strafeSide = DraftCall_00853e0c() < 0x3fff;
+        field_2c = gTimeMs + 2000;
+        field_32 = 0;
+    }
+    goto set_e583;
 }
 
+int RandomRange(int lo, int hi);                 // 0x407320
+extern unsigned gTimeMs;                         // 0xc0fd74
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
 // 0x64e600
-// draft: the early-out, the 0x19f and 0x384/0x387/0x38b paths are written; the rest of
-// the original's switch (0x64e8f5, 0x64e9xx) is not yet written.
+// Phase 0, partly written: the calls up to 0x64e896 (FindPedGroupOf) are written, in asm order.
+// The original's remaining code (0x64e896..0x64eb52) and the branches 0x64eb3f, 0x64eb46, 0x64ea18
+// are gta_missing_at.
 CTask* CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed* p) {
+    CTask* sub = m_pSubTask;                                                  // [ebp-0x4]: the sub task on entry
+    unsigned char skill = p->GetCurrentWeaponSkill();                         // 0x602970
+    CWeaponInfo* info = GetWeaponInfo_7771e0(p->m_weapons[p->m_currentWeaponSlot].type, skill); // 0x7771e0
     if (field_34 != 0) {
         return CreateFirstSubTask(p);
     }
-    return 0; // draft: remaining branches (0x64e6xx..0x64eb7x) not written
+    CPed* tgt = m_target;
+    if (tgt == 0 || tgt->m_fHealth <= 0.0f) {
+        gta_missing_at(0x64eb3f, "ControlSubTask: no live target (branch not written)");
+    }
+    float* pf = (p->m_matrix == 0) ? &p->m_placement.x : &p->m_matrix->pos.x;
+    float* tf = (tgt->m_matrix == 0) ? &tgt->m_placement.x : &tgt->m_matrix->pos.x;
+
+    // duck chance: far from the target, the timer has run out, and the ped is not in a vehicle (0x4000000)
+    bool duckPath = (m_duckingConditions & 4) != 0
+                 && gTimeMs > (unsigned)(m_lengthOfDuck + field_28 + 2000)
+                 && (p->m_nPedFlags & 0x4000000) == 0;
+    if (duckPath) {
+        CVector d;
+        d.x = tf[0] - pf[0];
+        d.y = tf[1] - pf[1];
+        d.z = tf[2] - pf[2];
+        if (d.MagnitudeSqr() <= 400.0) {                                      // 0x8a4060 = 400.0; unordered skips
+            if (RandomRange(0, 100) < m_duckChancePerc) {
+                p->m_intelligence->SetTaskDuckSecondary((unsigned short)m_lengthOfDuck);
+            }
+        }
+        field_28 = gTimeMs;
+    } else if ((m_duckingConditions & 1) != 0 && m_bShotFiredByPlayer != 0) {
+        if (RandomRange(0, 100) < m_duckChancePerc) {
+            if (p->m_intelligence->GetTaskDuck(1) != 0) {
+                ((CTaskSimpleDuck*)p->m_intelligence->GetTaskDuck(1))->RestartTimer((unsigned short)m_lengthOfDuck);
+            } else {
+                p->m_intelligence->SetTaskDuckSecondary((unsigned short)m_lengthOfDuck);
+            }
+        }
+    }
+
+    // merge (0x64e76f)
+    CTask* duck = p->m_intelligence->GetTaskDuck(1);
+    if (duck != 0) {
+        ((unsigned char*)duck)[0x1b] = 1;                                     // +0x1b of the duck task: no name yet
+    }
+    if (m_pSubTask != sub) {
+        gta_missing_at(0x64eb46, "ControlSubTask: sub task changed (branch not written)");
+    }
+    int subType = m_pSubTask->GetTaskType();
+    if (subType == 0x38b) {
+        gta_missing_at(0x64ea18, "ControlSubTask: sub task 0x38b (branch not written)");
+    }
+    if (subType != 0x3fc) {
+        gta_missing_at(0x64eb46, "ControlSubTask: other sub task type (branch not written)");
+    }
+
+    // 0x64e7b0: distance from the ped to the target against the weapon's range
+    CVector d2;
+    d2.x = tf[0] - pf[0];
+    d2.y = tf[1] - pf[1];
+    d2.z = tf[2] - pf[2];
+    float len = d2.Magnitude();                                               // 0x408600
+    bool skipToM = false;
+    bool toLos = false;
+    if (info->m_fTargetRange < len) {
+        skipToM = true;                                                       // 0x64e860
+    } else if (info->m_fTargetRange * 0.5 < len && (p->m_nPedFlags & 0x200000) == 0
+               && gTimeMs > (unsigned)(field_14 + 2500)) {
+        skipToM = true;                                                       // 0x64e860
+    } else if (!(len > 4.0f)) {                                               // 0x8a24b8 = 4.0f
+        toLos = true;
+    } else if (p->m_nPedFlags & 0x200000) {
+        toLos = true;
+    } else if (gTimeMs > (unsigned)field_10) {
+        skipToM = true;
+    } else {
+        toLos = true;
+    }
+    (void)skipToM;
+
+    // 0x64e862 (M): the sub task's state byte, unless the line-of-sight test passed (then 0x64e872)
+    if (!(toLos && LineOfSightClearForAttack(p))) {                           // 0x641460
+        CTaskSimpleGunControl* st = (CTaskSimpleGunControl*)m_pSubTask;
+        if (st->m_firingTask != 6) {                                          // +0x2e
+            st->m_nextAtkTimeMs = 0;
+            st->m_firingTask = 6;
+        }
+    }
+
+    // 0x64e872 (N)
+    CTask* gun = p->m_intelligence->GetTaskUseGun();                          // 0x61d310
+    if (gun == 0) {
+        gta_missing_at(0x64eb46, "ControlSubTask: no use-gun task (branch not written)");
+    }
+    CPedGroup* grp = FindPedGroupOf(p);                                       // 0x6139f0
+    (void)grp;
+    gta_missing_at(0x64e896, "ControlSubTask: rest not written (0x64e896..0x64eb52)");
 }
 
 // 0x64eb80
@@ -487,16 +870,19 @@ CTask* CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed* p) {
     CTask* holder = this->m_pSubTask;
     int r = holder->GetTaskType();
     if (r > 0x38b) {
-        if (r != 0x3fc && r != 0x3fd) {
+        if (r < 0x3fc || r > 0x3fd) {
             return 0;
         }
         if (ped->m_nPedFlags & 0x200000) {
-            return (CTask*)NewTaskSimple18_64d340();
+            return (CTask*)new CTaskSimplePause(0x64);
         }
         CalculateSearchPositionAndRanges(ped);
-        return (CTask*)SpawnVehicleTask_64d340(veh);
+        return (CTask*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)veh, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
     }
-    if (r == 0x38b || r == 0x387) {
+    if (r == 0x38b) {
+        return (CTask*)this->Func_649c20(0x3fc, ped);
+    }
+    if (r == 0x387) {
         return (CTask*)this->Func_649c20(0x3fc, ped);
     }
     if (r != 0xca) {
@@ -507,14 +893,20 @@ CTask* CTaskComplexDestroyCarArmed::CreateNextSubTask(CPed* p) {
         unsigned char skill = ped->GetCurrentWeaponSkill();
         CWeaponInfo* info = GetWeaponInfo_7771e0(wtype, (char)skill);
         float range = info->m_fTargetRange;
-        float d2 = DistSq_64d340(ped, veh);
+        // DistSq_64d340 inlined (the original has no call here)
+        CMatrixLink* vm = ((CPhysical*)veh)->m_matrix;
+        CMatrixLink* pm = ((CPhysical*)ped)->m_matrix;
+        float* a = vm ? &vm->pos.x : &((CPhysical*)veh)->m_placement.x;
+        float* b = pm ? &pm->pos.x : &((CPhysical*)ped)->m_placement.x;
+        float dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+        float d2 = dx * dx + dy * dy + dz * dz;
         if (range * range <= d2) {
-            return (CTask*)NewTaskSimple18_64d340();
+            return (CTask*)new CTaskSimplePause(0x64);
         }
         return (CTask*)this->Func_649c20(0x3fc, ped);
     }
     CalculateSearchPositionAndRanges(ped);
-    return (CTask*)SpawnVehicleTask_64d340(veh);
+    return (CTask*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)veh, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
 }
 
 // Draft helpers for the RoadRage and DestroyCarArmed virtuals below (placeholder signatures).
@@ -587,7 +979,7 @@ CTask* CTaskComplexRoadRage::CreateFirstSubTask(CPed* p) {
     }
     // placement form kept: `new CTaskComplexLeaveCar(...)` gives the original's code and EH state here, but the
     // draft's % drops (19.7% -> 19.6%: the pop order of the unmatched rest)
-    void* t = CTask::operator new(0x34);
+    void* t = CTask::operator new(sizeof(CTaskComplexLeaveCar));
     if (t != 0) {
         return ::new (t) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }

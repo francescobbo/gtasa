@@ -34,6 +34,7 @@
 
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
+extern CEntity* gIgnoredEntity;     // 0xc100b0 skipped by the line-of-sight tests
 static inline CVector* PosOf_5fd(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
@@ -303,12 +304,18 @@ bool CPed::Func_5fc460(CEntity* other, float limit) {
     return true;
 }
 
-// true when a vehicle-relative spot p is clear: ground probe, then the line test to the vehicle (no write)
-static bool ClearAt_5fc40e(CPed* ped, CVector* vehPos, CVector p) {
-    ped->SetPosnV(&p);
+// true when the ped (already at the spot p) is clear: ground probe, then the line test to the vehicle
+// (the original inlines both helpers at every candidate)
+static __forceinline bool Probe_5fc570(CPed* ped, CVector* vehPos, CVector* p) {
     if (ped->ProcessCollisionSectors())
         return false;
-    return IsLineOfSightClear(vehPos, &p, 1, 0, 0, 1, 0, 0, 0) != 0;
+    return IsLineOfSightClear(vehPos, p, 1, 0, 0, 1, 0, 0, 0) != 0;
+}
+
+// the same after moving the ped to p
+static __forceinline bool ClearAt_5fc40e(CPed* ped, CVector* vehPos, CVector* p) {
+    ped->SetPosnV(p);
+    return Probe_5fc570(ped, vehPos, p);
 }
 
 // 0x5fc570
@@ -319,10 +326,8 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     CPed* self = this;
     CEntity* veh = (CEntity*)v;
     CVector vehPos, pedPos, cur, tmp;
-    CVector* pp = PosOf_5fd(this);
     CColModel* vi;
     CMatrix* m;
-    float param2 = (float)door;
     float t, step, lift;
     bool ok = false;
     int k;
@@ -337,36 +342,43 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
 
     vi = veh->GetColModel();
     m = veh->m_matrix;
-    vehPos = *PosOf_5fd(veh);
-    pedPos = *pp;
+    vehPos = veh->m_matrix ? veh->m_matrix->pos : *veh->m_placement.GetPos();
+    pedPos = *PosOf_5fd(this);
     unsigned char keepBit = this->m_flagBits.bit0;
     this->m_flagBits.bit0 = 0;
     self->m_physicalFlags |= 0x10000;
+    gIgnoredEntity = veh;
     this->m_moveSpeed[0] = 0.0f;
     this->m_moveSpeed[1] = 0.0f;
     this->m_moveSpeed[2] = 0.0f;
 
     // the door spot: the vehicle's own door point, or the boat-special spots
     if (!((CVehicle*)veh)->IsOnItsSide() || ((CVehicle*)veh)->m_nVehicleType == 9) {
-        if (param2 != 0.0f) {
-            Func_674f20(&tmp, (CVehicle*)veh, (int)param2);
+        if (door != 0) {
+            Func_674f20(&tmp, (CVehicle*)veh, door);
             cur.x = tmp.x;
             cur.y = tmp.y;
             cur.z = tmp.z;
-            ok = ClearAt_5fc40e(this, &vehPos, cur);
+            ok = ClearAt_5fc40e(this, &vehPos, &cur);
             if (!ok && ((CVehicle*)veh)->m_nVehicleType == 9 && (door == 10 || door == 11)) {
                 Func_674f20(&tmp, (CVehicle*)veh, door == 11 ? 9 : 8);
                 cur.x = tmp.x;
                 cur.y = tmp.y;
                 cur.z = tmp.z;
-                ok = ClearAt_5fc40e(this, &vehPos, cur);
+                this->SetPosnV(&cur);
+                if (!this->ProcessCollisionSectors())
+                    goto los_5fc766;
             }
         }
     } else {
         cur.x = vehPos.x;
         cur.y = vehPos.y;
         cur.z = vi->m_vecMax.x + (float)1.0 + vehPos.z;
-        ok = ClearAt_5fc40e(this, &vehPos, cur);
+        this->SetPosnV(&cur);
+        if (!this->ProcessCollisionSectors()) {
+        los_5fc766:
+            ok = IsLineOfSightClear(&vehPos, &cur, 1, 0, 0, 1, 0, 0, 0) != 0;
+        }
     }
 
     if (!ok) {
@@ -380,7 +392,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         cur.x = pedPos.x + dot * m->right.x;
         cur.y = pedPos.y + m->right.y * dot;
         cur.z = pedPos.z + dot * m->right.z;
-        ok = ClearAt_5fc40e(this, &vehPos, cur);
+        ok = ClearAt_5fc40e(this, &vehPos, &cur);
 
         if (!ok) {
             step = (vi->m_vecMax.y - vi->m_vecMin.y) / (float)3.0;
@@ -389,8 +401,8 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
                 cur.x = vehPos.x + dist * m->right.x + t * m->up.x;
                 cur.y = vehPos.y + dist * m->right.y + t * m->up.y;
                 cur.z = vehPos.z + dist * m->right.z + t * m->up.z;
-                *pp = cur;
-                ok = ClearAt_5fc40e(this, &vehPos, cur);
+                *PosOf_5fd(this) = cur;
+                ok = Probe_5fc570(this, &vehPos, &cur);
             }
         }
         if (!ok) {
@@ -398,26 +410,30 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             cur.x = vehPos.x + t * m->up.x;
             cur.y = vehPos.y + t * m->up.y;
             cur.z = vehPos.z + t * m->up.z;
-            ok = ClearAt_5fc40e(this, &vehPos, cur);
+            *PosOf_5fd(this) = cur;
+            ok = Probe_5fc570(this, &vehPos, &cur);
         }
         if (!ok) {
             t = vi->m_vecMax.y + (float)0.35499998927116394;
             cur.x = vehPos.x + t * m->up.x;
             cur.y = vehPos.y + t * m->up.y;
             cur.z = vehPos.z + t * m->up.z;
-            ok = ClearAt_5fc40e(this, &vehPos, cur);
+            *PosOf_5fd(this) = cur;
+            ok = Probe_5fc570(this, &vehPos, &cur);
         }
         if (!ok) {
             cur.x = vehPos.x - dist * m->right.x + vi->m_vecMin.y * m->up.x;
             cur.y = vehPos.y - dist * m->right.y + vi->m_vecMin.y * m->up.y;
             cur.z = vehPos.z - dist * m->right.z + vi->m_vecMin.y * m->up.z;
-            ok = ClearAt_5fc40e(this, &vehPos, cur);
+            *PosOf_5fd(this) = cur;
+            ok = Probe_5fc570(this, &vehPos, &cur);
         }
         if (!ok) {
             cur.x = vehPos.x - dist * m->right.x + vi->m_vecMax.y * m->up.x;
             cur.y = vehPos.y - dist * m->right.y + vi->m_vecMax.y * m->up.y;
             cur.z = vehPos.z - dist * m->right.z + vi->m_vecMax.y * m->up.z;
-            ok = ClearAt_5fc40e(this, &vehPos, cur);
+            *PosOf_5fd(this) = cur;
+            ok = Probe_5fc570(this, &vehPos, &cur);
         }
         if (!ok && ((CVehicle*)veh)->m_nVehicleType == 0) {
             lift = vi->m_vecMax.z;
@@ -428,12 +444,13 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             c2.x = cur.x;
             c2.y = cur.y;
             c2.z = cur.z + (float)1.0;
-            ok = ClearAt_5fc40e(this, &vehPos, c2);
+            ok = ClearAt_5fc40e(this, &vehPos, &c2);
         }
     }
 
     // flags back (bit 0 of +0x1c restored, +0x40 bit 16 cleared)
     this->m_flagBits.bit0 = keepBit;
+    gIgnoredEntity = 0;
     self->m_physicalFlags &= 0xfffeffff;
     if (!ok) {
         if (!b)
@@ -448,8 +465,14 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         }
         if (pedNode.m_wAreaId != 0xffff) {
             CPathNode* pn = gPaths.NodesOf(pedNode.m_wAreaId) + pedNode.m_wNodeId;
-            CVector d1 = pn->GetPos() - vehPos;
-            CVector d2 = cur - vehPos;
+            CVector d1, d2; // operator- is inline in the original
+            CVector pnPos = pn->GetPos();
+            d1.x = pnPos.x - vehPos.x;
+            d1.y = pnPos.y - vehPos.y;
+            d1.z = pnPos.z - vehPos.z;
+            d2.x = cur.x - vehPos.x;
+            d2.y = cur.y - vehPos.y;
+            d2.z = cur.z - vehPos.z;
             if (d1.Magnitude2D() < d2.Magnitude2D())
                 cur = pn->GetPos();
         } else if (!haveCar)

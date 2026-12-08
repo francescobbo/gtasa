@@ -187,12 +187,55 @@ void CBike::ApplyBuoyancy() {
     m_vehicleFlagBytes[3] |= 0x40;
     if (vehicle->m_moveSpeed[2] < (double)-0.1f)
         vehicle->m_moveSpeed[2] = -0.1f;
-    if (this->m_driver)
-        gta_missing_at(0x6e497f, "a submerged bike with a driver");
-    m_vehicleFlagBytes[0] &= ~0x10;
+    // Each occupant of a submerged bike: the player's breath runs down; a rider with the wheels all off the
+    // ground is knocked off (event 0x35), otherwise a non-player takes drowning damage (weapon 0x35).
+    CPed* occupant = this->m_driver;
+    if (occupant) {
+        occupant->m_physicalFlags |= 0x8000000;
+        if (occupant->IsPlayer() || !(m_bikeFlags & 4)) {
+            if (occupant->IsPlayer())
+                ((CPlayerPed*)occupant)->Func_627620(1, 1.0f);
+            if (m_suspensionCompression[0] >= 0.0f && m_suspensionCompression[1] >= 0.0f &&
+                m_suspensionCompression[2] >= 0.0f && m_suspensionCompression[3] >= 0.0f) {
+                float mass = this->m_mass;
+                CEventKnockOffBike ev(this, (CVector*)m_moveSpeed, &m_vecLastCollisionImpactVelocity, mass, 0.0f, 0x35, 0, 0, 0, true, false);
+                occupant->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
+                m_vehicleFlagBytes[0] &= ~0x10;
+            } else if (!occupant->IsPlayer()) {
+                CDamageCalc calc(this, gTimeStep, 0x35, 3, false);
+                CEventDamage ev(this, gTimeMs, 0x35, 3, 0, false, true);
+                if (ev.CEventDamage::AffectsPed(occupant))
+                    calc.ComputeDamageResponse(occupant, &ev.response, true);
+                else
+                    ev.response.field_a = 1;
+                occupant->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
+            }
+        }
+    } else
+        m_vehicleFlagBytes[0] &= ~0x10;
     for (int seat = 0; seat < m_nMaxPassengers; ++seat) {
-        if (m_passengers[seat])
-            gta_missing_at(0x6e49f0, "a submerged bike with a passenger");
+        CPed* passenger = m_passengers[seat];
+        if (!passenger)
+            continue;
+        passenger->m_physicalFlags |= 0x8000000;
+        if (!passenger->IsPlayer() && (m_bikeFlags & 4))
+            continue;
+        if (passenger->IsPlayer())
+            ((CPlayerPed*)passenger)->Func_627620(1, 1.0f);
+        if (m_suspensionCompression[0] >= 0.0f && m_suspensionCompression[1] >= 0.0f &&
+            m_suspensionCompression[2] >= 0.0f && m_suspensionCompression[3] >= 0.0f) {
+            float mass = this->m_mass;
+            CEventKnockOffBike ev(this, (CVector*)m_moveSpeed, &m_vecLastCollisionImpactVelocity, mass, 0.0f, 0x35, 0, 0, 0, false, false);
+            passenger->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
+        } else if (!passenger->IsPlayer()) {
+            CDamageCalc calc(this, gTimeStep, 0x35, 3, false);
+            CEventDamage ev(this, gTimeMs, 0x35, 3, 0, false, true);
+            if (ev.CEventDamage::AffectsPed(passenger))
+                calc.ComputeDamageResponse(passenger, &ev.response, true);
+            else
+                ev.response.field_a = 1;
+            passenger->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
+        }
     }
 }
 

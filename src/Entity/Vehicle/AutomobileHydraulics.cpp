@@ -164,6 +164,7 @@ void CAutomobile::HydraulicControl() {
         if (!(unsigned short)(w - 1))
             audio->AddAudioEvent(0x6f, 0.0f);
     }
+    bool lowerSound = false;
     float old[4];
     CColLine* lines = data->m_pLines;
     if (ped && (((CPlayerPed*)ped)->GetPad())->HornJustDown()) {
@@ -172,34 +173,61 @@ void CAutomobile::HydraulicControl() {
             this->m_wMiscComponentAngle = 500;
         else
             this->m_wMiscComponentAngle = 60;
-        bool raise = this->m_wMiscComponentAngle >= 500;
-        double k = raise ? rLen + wr : len + wr;
-        float kf = (float)k;
-        for (int i = 0; i < 4; i++) {
-            CColLine* l = &lines[i];
-            old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
-            CVector wp;
-            mi->GetWheelPosn(i, &wp, 0);
-            wp.z = (raise ? rU : up) + wp.z;
-            l->start.x = wp.x;
-            l->start.y = wp.y;
-            l->start.z = wp.z;
-            wp.z = (float)(wp.z - k);
-            l->end.x = wp.x;
-            l->end.y = wp.y;
-            l->end.z = wp.z;
-            m_aSuspensionSpringLength[i] = raise ? rLen : len;
-            m_aSuspensionLineLength[i] = kf;
-            if (m_fWheelsSuspensionCompression[i] < 1.0f) {
-                float r = (l->start.z - old[i]) / kf;
-                m_fWheelsSuspensionCompression[i] = r;
-                if (!(r <= 1.0f))
-                    m_fWheelsSuspensionCompression[i] = 1.0f;
+        // the original has one loop per direction (raised / back to normal)
+        if (this->m_wMiscComponentAngle >= 500) {
+            double k = rLen + wr;
+            float kf = (float)k;
+            for (int i = 0; i < 4; i++) {
+                CColLine* l = &lines[i];
+                old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
+                CVector wp;
+                mi->GetWheelPosn(i, &wp, 0);
+                wp.z = rU + wp.z;
+                l->start.x = wp.x;
+                l->start.y = wp.y;
+                l->start.z = wp.z;
+                wp.z = (float)(wp.z - k);
+                l->end.x = wp.x;
+                l->end.y = wp.y;
+                l->end.z = wp.z;
+                m_aSuspensionSpringLength[i] = rLen;
+                m_aSuspensionLineLength[i] = kf;
+                if (m_fWheelsSuspensionCompression[i] < 1.0f) {
+                    float r = (l->start.z - old[i]) / kf;
+                    m_fWheelsSuspensionCompression[i] = r;
+                    if (!(r <= 1.0f))
+                        m_fWheelsSuspensionCompression[i] = 1.0f;
+                }
             }
-        }
-        audio->AddAudioEvent(raise ? 0x6d : 0x6b, 0.0f);
-        if (raise)
+            audio->AddAudioEvent(0x6d, 0.0f);
             bounce = 1;
+        } else {
+            double k = len + wr;
+            float kf = (float)k;
+            for (int i = 0; i < 4; i++) {
+                CColLine* l = &lines[i];
+                old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
+                CVector wp;
+                mi->GetWheelPosn(i, &wp, 0);
+                wp.z = up + wp.z;
+                l->start.x = wp.x;
+                l->start.y = wp.y;
+                l->start.z = wp.z;
+                wp.z = (float)(wp.z - k);
+                l->end.x = wp.x;
+                l->end.y = wp.y;
+                l->end.z = wp.z;
+                m_aSuspensionSpringLength[i] = len;
+                m_aSuspensionLineLength[i] = kf;
+                if (m_fWheelsSuspensionCompression[i] < 1.0f) {
+                    float r = (l->start.z - old[i]) / kf;
+                    m_fWheelsSuspensionCompression[i] = r;
+                    if (!(r <= 1.0f))
+                        m_fWheelsSuspensionCompression[i] = 1.0f;
+                }
+            }
+            lowerSound = true; // the original jumps to the pump sounds' 0x6b event
+        }
     } else {
         float p[4] = {1.0f, 1.0f, 1.0f, 1.0f};
         maxD = 0.0f;
@@ -223,40 +251,18 @@ void CAutomobile::HydraulicControl() {
                 p[3] = 0.0f <= c ? c : 0.0f;
             }
         }
-        float base, dLen, baseUp, dUp;
         if (this->m_wMiscComponentAngle >= 500) {
             if (this->m_wMiscComponentAngle < 504)
                 this->m_wMiscComponentAngle++;
-            base = rLen;
-            dLen = len - rLen;
-            baseUp = rU;
-            dUp = up - rU;
-        } else {
-            if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f && p[3] == 0.0f) {
-                if (!this->m_wMiscComponentAngle) {
-                    up = H[4];
-                    lo = H[5];
-                    len = up - lo;
-                }
-            } else {
-                if (!this->m_wMiscComponentAngle)
-                    p[0] = p[1] = p[2] = p[3] = 0.0f;
-                this->m_wMiscComponentAngle = 60;
-            }
-            base = len;
-            dLen = rLen - len;
-            baseUp = up;
-            dUp = rU - up;
-        }
         for (int i = 0; i < 4; i++) {
             if (1.0f < p[i])
                 p[i] = 1.0f;
             CColLine* l = &lines[i];
-            float q = (float)(p[i] * (double)dLen + base);
+            float q = (float)(p[i] * (double)len - rLen + rLen);
             old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
             CVector wp;
             mi->GetWheelPosn(i, &wp, 0);
-            float t = (float)(p[i] * (double)dUp + baseUp);
+            float t = (float)(p[i] * (double)up - rU + rU);
             wp.z = t + wp.z;
             l->start.x = wp.x;
             l->start.y = wp.y;
@@ -278,6 +284,49 @@ void CAutomobile::HydraulicControl() {
                     m_fWheelsSuspensionCompression[i] = 1.0f;
             }
         }
+        } else {
+            if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f && p[3] == 0.0f) {
+                if (!this->m_wMiscComponentAngle) {
+                    up = H[4];
+                    lo = H[5];
+                    len = up - lo;
+                }
+            } else {
+                if (!this->m_wMiscComponentAngle)
+                    p[0] = p[1] = p[2] = p[3] = 0.0f;
+                this->m_wMiscComponentAngle = 60;
+            }
+        for (int i = 0; i < 4; i++) {
+            if (1.0f < p[i])
+                p[i] = 1.0f;
+            CColLine* l = &lines[i];
+            float q = (float)(p[i] * (double)rLen - len + len);
+            old[i] = l->start.z - m_aSuspensionLineLength[i] * m_fWheelsSuspensionCompression[i];
+            CVector wp;
+            mi->GetWheelPosn(i, &wp, 0);
+            float t = (float)(p[i] * (double)rU - up + up);
+            wp.z = t + wp.z;
+            l->start.x = wp.x;
+            l->start.y = wp.y;
+            l->start.z = wp.z;
+            float k = q + wr;
+            wp.z = wp.z - k;
+            float dz = wp.z - l->end.z;
+            if (fabsf(maxD) < fabsf(dz))
+                maxD = dz;
+            l->end.x = wp.x;
+            l->end.y = wp.y;
+            l->end.z = wp.z;
+            m_aSuspensionSpringLength[i] = q;
+            m_aSuspensionLineLength[i] = k;
+            if (m_fWheelsSuspensionCompression[i] < 1.0f) {
+                float r = (l->start.z - old[i]) / k;
+                m_fWheelsSuspensionCompression[i] = r;
+                if (!(r <= 1.0f))
+                    m_fWheelsSuspensionCompression[i] = 1.0f;
+            }
+        }
+        }
         // how far the lines moved (relative to the raise height): the pump sounds and a bounce
         float dl = rL - lo;
         if (dl != 0.0f && !(fabsf(maxD / dl) <= 0.01)) {
@@ -289,13 +338,15 @@ void CAutomobile::HydraulicControl() {
             if (v < 0.4 || 0.6f < v)
                 bounce = 1;
             if (v < 0.5 - gTimeStep * g_94a4b0)
-                audio->AddAudioEvent(0x6b, 0.0f);
-            else if (0.5 + gTimeStep * g_94a4ac < v)
+                lowerSound = true;
+            if (0.5 + gTimeStep * g_94a4ac < v)
                 audio->AddAudioEvent(0x6d, 0.0f);
             else if (!(v <= 0.5 + gTimeStep * g_94a4a8))
-                audio->AddAudioEvent(0x6b, 0.0f);
+                lowerSound = true;
         }
     }
+    if (lowerSound)
+        audio->AddAudioEvent(0x6b, 0.0f);
     if (bounce) {
         for (int i = 0; i < 4; i++) {
             float k = 1.0f - m_aSuspensionSpringLength[i] / m_aSuspensionLineLength[i];
@@ -315,16 +366,18 @@ float Min(float a, float b);                                 // 0x404350 (smalle
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
 
-// rounding as the asm does it (round half away from zero; the asm uses the FPU rounding, not matched yet)
-static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : f + 0.5f); }
-
 // 0x6cef60
 bool CAutomobile::UpdateMovingCollision(float a0) {
     short model = this->m_modelIndex;
     CPad* pad = 0; // the driver's pad (decomp local_20, which treated it as a float)
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
         this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
-    if ((this->m_typeStatus & 0xf8) == 0) {
+    if ((this->m_typeStatus & 0xf8) != 0) {
+        if (this->m_nCreatedBy != 2 || a0 < 0.0f ||
+            (model != 0x1bb && model != 0x1e6 && model != 0x196 && model != 0x20c && model != 0x250 &&
+             model != 0x220 && model != 0x212))
+            return false;
+    } else {
         if (this->m_driver == 0)
             return false;
         if (!this->m_driver->IsPlayer())
@@ -332,38 +385,34 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         if (g_9e2307 != 0)
             return false;
         pad = this->m_driver->GetPad();
-    } else if (this->m_nCreatedBy != 2 || a0 < 0.0f ||
-               (model != 0x1bb && model != 0x1e6 && model != 0x196 && model != 0x20c && model != 0x250 &&
-                model != 0x220 && model != 0x212)) {
-        return false;
     }
-    model = this->m_modelIndex;
-    if (model == 0x20c || model == 0x220) {
+    if (this->m_modelIndex == 0x20c || this->m_modelIndex == 0x220) {
         this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
-        if (!(a0 != a0) && ((0.0f < a0) != (a0 == 0.0f))) {
-            this->m_wMiscComponentAngle = (short)RoundDraft_6cef((float)g_94a404 * a0);
+        if (a0 >= 0.0f) {
+            this->m_wMiscComponentAngle = (short)(unsigned)((float)g_94a404 * a0);
             return false;
         }
         if (pad != 0) {
             if ((double)pad->GetCarGunUpDown() < -10.0) {
-                short d = (short)(2 * (int)pad->GetCarGunUpDown() * 10.0 * gTimeStep * 0.0078125);
-                this->m_wMiscComponentAngle = (short)RoundDraft_6cef(Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)d)));
+                short d = (short)(int)(2 * (int)pad->GetCarGunUpDown() * 10.0 * gTimeStep * 0.0078125);
+                this->m_wMiscComponentAngle = (short)(unsigned)Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)d));
                 return false;
             }
             if (this->m_wMiscComponentAngle != 0) {
-                float f = (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)(int)((pad->GetCarGunUpDown() + 100) * 10.0 * gTimeStep * 0.0078125));
+                float f = (float)((int)(unsigned short)this->m_wMiscComponentAngle - (int)(short)(int)((pad->GetCarGunUpDown() + 100) * 10.0 * gTimeStep * 0.0078125));
                 if (f < 0.0)
                     f = 0.0f;
-                this->m_wMiscComponentAngle = (short)RoundDraft_6cef(f);
+                this->m_wMiscComponentAngle = (short)(unsigned)f;
             }
         }
         return false;
     }
-    CColModel* colModel = gModelInfos[model]->m_pColModel; // decomp local_93f578
+    CColModel* colModel = gModelInfos[this->m_modelIndex]->m_pColModel; // decomp local_93f578
     CColData* cd = colModel->m_pColData;                        // decomp iVar1: vertex and triangle tables
     if (!this->GetSpecialColModel())
         return false;
     int slot = this->m_vehicleSpecialColIndex;
+    bool result = false;
     CColData* psVar2 = gColModel[slot].m_pColData;
     if (a0 < 0.0f) {
         bool skip = pad == 0;
@@ -371,53 +420,50 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             skip = true;
         if (skip) {
             this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
-            return false;
+            return result;
         }
     }
     this->m_wMiscComponentAnglePrev = this->m_wMiscComponentAngle;
-    if (a0 != a0 || ((0.0f < a0) == (a0 == 0.0f))) {
-        float k = 10.0f; // 0x8bc368; the model 0x212 picks -10 / -20 by the sign of the pad's gun up-down
-        if (model == 0x212)
+    if (!(a0 >= 0.0f)) {
+        float k = 10.0f; // 0x8bc368; the this->m_modelIndex 0x212 picks -10 / -20 by the sign of the pad's gun up-down
+        if (this->m_modelIndex == 0x212)
             k = ((double)pad->GetCarGunUpDown() < 0.0) ? -10.0f : -20.0f;
-        float ts = gTimeStep;
-        short t = (short)(int)((double)pad->GetCarGunUpDown() * k * ts * 0.0078125);
-        if ((int)(t + (unsigned short)this->m_wMiscComponentAngle) < 0) {
-            this->m_wMiscComponentAngle = 0;
-        } else {
-            ts = gTimeStep;
-            this->m_wMiscComponentAngle = (short)((short)(int)((double)pad->GetCarGunUpDown() * k * ts * 0.0078125) +
-                                                  (unsigned short)this->m_wMiscComponentAngle);
-        }
+        short r;
+        if ((short)(int)((double)pad->GetCarGunUpDown() * k * gTimeStep * 0.0078125) + (unsigned short)this->m_wMiscComponentAngle < 0)
+            r = 0;
+        else
+            r = (short)(int)((double)pad->GetCarGunUpDown() * k * gTimeStep * 0.0078125) + (unsigned short)this->m_wMiscComponentAngle;
+        this->m_wMiscComponentAngle = r;
         if ((int)g_94a404 < (int)(unsigned short)this->m_wMiscComponentAngle)
             this->m_wMiscComponentAngle = g_94a404;
     } else {
-        this->m_wMiscComponentAngle = (short)RoundDraft_6cef((float)g_94a404 * a0);
+        this->m_wMiscComponentAngle = (short)(unsigned)((float)g_94a404 * a0);
     }
     // the body matrix (decomp local_d8, filled by the CMatrix setters) and the base position it moves about
-    char matBuf[0x48];
-    CMatrix* mat = (CMatrix*)matBuf;
+    CMatrix matObj;
+    CMatrix* mat = &matObj;
     float base[3] = {0.0f, 0.0f, 0.0f};
-    if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
+    if (this->m_modelIndex == 0x1e6 && this->m_aCarNodes[20] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * 0.00019999999494757503);
         RwFrame* m = this->m_aCarNodes[20];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;
         base[2] = m->modelling.pos.z;
-    } else if (model == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
+    } else if (this->m_modelIndex == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3a4);
         RwFrame* m = this->m_aCarNodes[22];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;
         base[2] = m->modelling.pos.z;
-    } else if (model == 0x250 && this->m_aCarNodes[24] != 0) {
+    } else if (this->m_modelIndex == 0x250 && this->m_aCarNodes[24] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3ec);
         RwFrame* m = this->m_aCarNodes[24];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;
         base[2] = m->modelling.pos.z;
-    } else if (model != 0x1bb || this->m_aCarNodes[20] == 0) {
-        if (model == 0x212 && this->m_aCarNodes[20] != 0)
-            mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)this->m_wMiscComponentAngle * 2.0f);
+    } else if (this->m_modelIndex != 0x1bb || this->m_aCarNodes[20] == 0) {
+        if (this->m_modelIndex == 0x212 && this->m_aCarNodes[20] != 0)
+            mat->SetTranslate(0.0f, 0.0f, (float)((float)(unsigned short)this->m_wMiscComponentAngle * 0.0006000000284984708));
     } else {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * -0.00009999999747378752);
         RwFrame* m = this->m_aCarNodes[20];
@@ -433,27 +479,29 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             CColTriangle* ent = &psVar2->m_pTriangles[i];
             if (ent->m_nMaterial != 'A')
                 continue;
-            for (int k = 0; k < 3; k++) {
-                // source triangle vertex (col model table) rotated about base, written back to psVar2's vertex
-                unsigned short src = cd->m_pTriangles[i].m_vertices[k];
-                CVector cur, diff, out;
-                UncompressVector_4101a0(&cur, (const short*)cd->m_pVertices + src * 3);
-                diff.x = cur.x - base[0];
-                diff.y = cur.y - base[1];
-                diff.z = cur.z - base[2];
-                MultiplyMatrixWithVector(&out, mat, &diff);
-                cur.x = out.x + base[0];
-                cur.y = out.y + base[1];
-                cur.z = out.z + base[2];
-                unsigned short dst = psVar2->m_pTriangles[i].m_vertices[k];
-                CompressVector_546f20((short*)psVar2->m_pVertices + dst * 3, &cur);
-                if (cur.z <= pHi) {
-                    if (cur.z < pLo)
-                        pLo = cur.z;
-                } else {
-                    pHi = cur.z;
-                }
+#define MC_VERT(K) \
+            { \
+                CVector cur, diff, out; \
+                UncompressVector_4101a0(&cur, (const short*)cd->m_pVertices + cd->m_pTriangles[i].m_vertices[K] * 3); \
+                diff.x = cur.x - base[0]; \
+                diff.y = cur.y - base[1]; \
+                diff.z = cur.z - base[2]; \
+                CVector* r = MultiplyMatrixWithVector(&out, mat, &diff); \
+                cur.x = r->x + base[0]; \
+                cur.y = r->y + base[1]; \
+                cur.z = r->z + base[2]; \
+                CompressVector_546f20((short*)psVar2->m_pVertices + psVar2->m_pTriangles[i].m_vertices[K] * 3, &cur); \
+                if (cur.z <= pHi) { \
+                    if (cur.z < pLo) \
+                        pLo = cur.z; \
+                } else { \
+                    pHi = cur.z; \
+                } \
             }
+            MC_VERT(0)
+            MC_VERT(1)
+            MC_VERT(2)
+#undef MC_VERT
         }
     }
     if (psVar2->m_pTrianglePlanes != 0 && (short)psVar2->m_nNumTriangles > 0) {
@@ -489,6 +537,6 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         gColModel[slot].m_vecMax.z = pHi; // hyd[5] of the old view: +0x14
     if (pLo < colModel->m_vecMin.z)
         gColModel[slot].m_vecMin.z = pLo; // hyd[2] of the old view: +0x8
-    mat->~CMatrix();
-    return true;
+    result = true;
+    return result;
 }

@@ -1816,7 +1816,10 @@ near_camera:
     float speed = sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
     if (!(fabsf(speed) > 0.01f || submerged) || force == 0)
         return;
-    // draft stop: the splash parameters (0x4b2990 calls, the spray loop) are not written yet
+    // 0x4a6335: the emitter is built on the stack (ecx = ebp-0x80) with seven floats: (1, 1, 1, 0.05, 0, 1, 0)
+    CFxPrtMult emitter(1.0f, 1.0f, 1.0f, 0.05f, 0.0f, 1.0f, 0.0f);
+    // 0x4a633a: the branch on `force` (bl) and the speed-length branch (0x408600 call at 0x4a6383) are not written yet
+    gta_missing_at(0x4a633a, "AddWater: splash branch after the emitter");
     (void)brightness;
 }
 

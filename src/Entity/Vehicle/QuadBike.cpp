@@ -378,14 +378,51 @@ bool CQuadBike::Vfunc66(int* flags) {
     return false; // al is 0 here (the original returns ret with its low byte cleared)
 }
 
+float __CIatan2(); // 0x8547ea (x87 args: st0 and st1 of each block below; the values are not expressible in C)
+
 // 0x703b50
-// partial draft: the matrix temporary at ebp-0x74 (ctor 0x5b2470, dtor 0x5b1130) and the 0x680/0x684/0x68c
-// branch chain are not written yet.
+// The three frame blocks (m_aCarNodes[15], [14], [17]) share one shape: Attach the frame's modelling
+// matrix (temporary at ebp-0x74), turn it by an angle (SetRotateY or SetRotateZ clears the translation),
+// put the saved translation back, UpdateRW. The x87 atan2 arguments are not reproduced: as in
+// Trailer.cpp / CarCtrl.cpp the call stands for the original's x87 operands.
 void CQuadBike::PreRender() {
     CAutomobile::PreRender();
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
-    float vec[3] = {0.0f, 0.0f, 0.0f};
-    ((CVehicleModelInfo*)mi)->GetWheelPosn(1, (CVector*)vec, false);
-    UpdateComponentTilt(this->m_aCarNodes[16], this->m_wheelPosition[1], this->m_wheelPosition[3], *(CVector*)vec, false);
-    ((CVehicleModelInfo*)mi)->GetWheelPosn(0, (CVector*)vec, false);
+    CVector wheel;
+    ((CVehicleModelInfo*)mi)->GetWheelPosn(1, &wheel, false);
+    UpdateComponentTilt(this->m_aCarNodes[16], this->m_wheelPosition[1], this->m_wheelPosition[3], wheel, false);
+    ((CVehicleModelInfo*)mi)->GetWheelPosn(0, &wheel, false);
+    CMatrix mat; // ebp-0x74; the inline ctor makes no call, the dtor is the last call of the function
+    if (this->m_aCarNodes[15] != 0) {
+        // h = m_wheelPosition[0] - wheel.z; ang = atan2(h, |wheel.x|) (x87 operands)
+        mat.Attach(&this->m_aCarNodes[15]->modelling, false);
+        CVector saved = mat.pos;
+        float ang = __CIatan2();
+        mat.SetRotateY(ang);
+        mat.pos.x += saved.x;
+        mat.pos.y += saved.y;
+        mat.pos.z += saved.z;
+        mat.UpdateRW();
+    }
+    if (this->m_aCarNodes[14] != 0) {
+        // h = m_wheelPosition[2] - wheel.z; the angle is negated before SetRotateY (fchs)
+        mat.Attach(&this->m_aCarNodes[14]->modelling, false);
+        CVector saved = mat.pos;
+        float ang = __CIatan2();
+        mat.SetRotateY(-ang);
+        mat.pos.x += saved.x;
+        mat.pos.y += saved.y;
+        mat.pos.z += saved.z;
+        mat.UpdateRW();
+    }
+    if (this->m_aCarNodes[17] != 0) {
+        mat.Attach(&this->m_aCarNodes[17]->modelling, false);
+        float heading = this->m_RideAnimData.animLeanLeft * -0.4f; // 0x94b4ac = -0.4f
+        CVector saved = mat.pos;
+        mat.SetRotateZ(heading);
+        mat.pos.x += saved.x;
+        mat.pos.y += saved.y;
+        mat.pos.z += saved.z;
+        mat.UpdateRW();
+    }
 }

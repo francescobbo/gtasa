@@ -581,8 +581,9 @@ bool GetIsTimeInRange(unsigned char on, unsigned char off);                     
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                                                // 0x74b5d0
 
 // 0x6f9d40
-// shortcut: draft, not matched (13% by bytes). The original's stack frame (local_98 buffer, SEH frame, the
-// 0x5b1130 cleanup) and the four-slot float loop at +0x838 are only approximated here.
+// shortcut: draft, not matched (18% by bytes). Calls equal the original's (the four hardpoint blocks are unrolled).
+// The original's stack frame (local_98 buffer, SEH frame, the 0x5b1130 cleanup) and the four-slot float loop
+// at +0x838 are only approximated here.
 void CHeli::PreRender() {
     int iVar7 = 0;
     CMatrix mat; // the local at ebp-0x68: its two attached fields are cleared at entry, 0x5b1130 runs at exit
@@ -670,16 +671,48 @@ void CHeli::PreRender() {
         field_9a4 = fVar3;
     }
 
-    // The four hardpoint blocks: the first two use 0x5b2040 (+0x9a0), the last two 0x5b1f60 (+0x9a4).
-    for (int k = 0; k < 4; k++) {
-        RwFrame* slot = m_aCarNodes[12 + k]; // +0x678 is m_aCarNodes[12]
-        if (slot == 0) continue;
-        mat.Attach(&slot->modelling, false);
+    // The four hardpoint blocks are unrolled in the original (no loop): m_aCarNodes[12..15] at +0x678..+0x684.
+    // Blocks 1 and 2 rotate about Z by field_9a0 (0x5b2040), blocks 3 and 4 about X by field_9a4 (0x5b1f60).
+    // Each block: Attach (0x5b2470), keep the frame's position, rotate (translation cleared), add it back, UpdateRW (0x5b1e00).
+    if (m_aCarNodes[12] != 0) {
+        mat.Attach(&m_aCarNodes[12]->modelling, false);
         tmp[0] = mat.pos.x;
         tmp[1] = mat.pos.y;
         tmp[2] = mat.pos.z;
-        if (k < 2) mat.SetRotateZ(field_9a0);
-        else mat.SetRotateX(field_9a4);
+        mat.SetRotateZ(field_9a0);
+        mat.pos.x = mat.pos.x + tmp[0];
+        mat.pos.y = mat.pos.y + tmp[1];
+        mat.pos.z = mat.pos.z + tmp[2];
+        mat.UpdateRW();
+    }
+    if (m_aCarNodes[13] != 0) { // block 2, +0x67c
+        mat.Attach(&m_aCarNodes[13]->modelling, false);
+        tmp[0] = mat.pos.x;
+        tmp[1] = mat.pos.y;
+        tmp[2] = mat.pos.z;
+        mat.SetRotateZ(field_9a0);
+        mat.pos.x = mat.pos.x + tmp[0];
+        mat.pos.y = mat.pos.y + tmp[1];
+        mat.pos.z = mat.pos.z + tmp[2];
+        mat.UpdateRW();
+    }
+    if (m_aCarNodes[14] != 0) { // block 3, +0x680
+        mat.Attach(&m_aCarNodes[14]->modelling, false);
+        tmp[0] = mat.pos.x;
+        tmp[1] = mat.pos.y;
+        tmp[2] = mat.pos.z;
+        mat.SetRotateX(field_9a4);
+        mat.pos.x = mat.pos.x + tmp[0];
+        mat.pos.y = mat.pos.y + tmp[1];
+        mat.pos.z = mat.pos.z + tmp[2];
+        mat.UpdateRW();
+    }
+    if (m_aCarNodes[15] != 0) { // block 4, +0x684
+        mat.Attach(&m_aCarNodes[15]->modelling, false);
+        tmp[0] = mat.pos.x;
+        tmp[1] = mat.pos.y;
+        tmp[2] = mat.pos.z;
+        mat.SetRotateX(field_9a4);
         mat.pos.x = mat.pos.x + tmp[0];
         mat.pos.y = mat.pos.y + tmp[1];
         mat.pos.z = mat.pos.z + tmp[2];

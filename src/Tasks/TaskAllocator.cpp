@@ -5,6 +5,7 @@
 #include "Pool.h"
 #include "PedGroup.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "Task.h"
 #include "Formation.h"
 #include "PedList.h"
@@ -346,17 +347,62 @@ CTaskAllocator* CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntellig
 
 // 0x6ca670
 void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence* a0) {
-    CPedGroupIntelligence* intelligence = a0;
-    for (int i = 0; i < 8; ++i) {
-        delete intelligence->pairs_c[i].task;
-        intelligence->pairs_c[i].task = 0;
+    CPedGroupIntelligence* intel = a0;
+    intel->FlushPairTasksOf(intel->pairs_c, 0);
+    intel->FlushPairTasksOf(intel->pairs_ac, 0);
+    CPedGroup* group = intel->group;
+    CPedGroupMembership* m = &group->membership;
+    if (!target)
+        return;
+    CTask* t = target->m_intelligence->m_TaskMgr.FindTaskByTypeInSlot(3, 0xf3);
+    if (t) {
+        int gid = ((CTaskComplexKillPedGroupOnFoot*)t)->m_grpId;
+        if (&gPedGroups[gid] == group) {
+            printf("ComputeKillThreatsDriveby() - threat ped already in group\n");
+            return;
+        }
+        CPed* nearest[8];
+        Func_6ca260(&gPedGroups[gid], group, nearest);
+        for (int i = 0; i < 8; i++) {
+            CPed* p = m->GetMember(i);
+            if (!p || p->IsPlayer())
+                continue;
+            if (p->m_nPedFlags & 0x100) {
+                if (p->m_pVehicle->m_driver == p)
+                    continue;
+                CTaskSimpleGangDriveBy gdb(nearest[i], 0, 60.0f, 0x5a, 8, 0);
+                CTaskSimpleNone none;
+                intel->SetTask_614150(p, true, &gdb, false, &none, -1);
+            } else {
+                CTaskComplexKillPedGroupOnFoot kpg(gid, nearest[i]);
+                CTaskSimpleNone none;
+                intel->SetTask_614150(p, true, &kpg, false, &none, -1);
+            }
+        }
+        g_c97e88.Add(0x18, m->GetLeader());
+        return;
     }
-    for (int i = 0; i < 8; ++i) {
-        delete intelligence->pairs_ac[i].task;
-        intelligence->pairs_ac[i].task = 0;
+    for (int g = 0; g < 8; g++) {
+        CPed* p = m->GetMember(g);
+        if (!p || p->IsPlayer())
+            continue;
+        if (p->m_nPedFlags & 0x100) {
+            if (p->m_pVehicle->m_driver == p)
+                continue;
+            CTaskSimpleGangDriveBy gdb(target, 0, 60.0f, 0x5a, 8, 0);
+            CTaskSimpleNone none;
+            intel->SetTask_614150(p, true, &gdb, false, &none, -1);
+        } else {
+            CTaskComplexSequence seq;
+            CTask* kill = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
+            seq.AddTask(kill);
+            CTaskSimpleLookAbout* look = new CTaskSimpleLookAbout(RandomRange(1000, 2000));
+            seq.AddTask(look);
+            CTaskSimpleNone none;
+            intel->SetTask_614150(p, true, &seq, false, &none, -1);
+        }
     }
-    if (target)
-        gta_missing_at(0x6ca6c9, "drive-by group task allocation");
+    g_c97e88.Add(0x17, m->GetLeader());
 }
 
 // 0x6caab0 target: ??1CTaskAllocatorAttack@@UAE@XZ

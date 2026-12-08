@@ -827,101 +827,112 @@ unsigned int Interior_c::IsVisible() {
     return 0;
 }
 
-// 0x5a82c0 (draft: matrix helpers and the object creation are placeholders named after their address;
-// the stack matrices are the decompiler's local_* blocks)
-// (redeclaration of Func_5a6ba0 dropped: stubbed above)
-// CMatrix::~CMatrix (0x5b1130) and operator= (0x5b1e10) as the original calls them, on a raw matrix buffer
+// 0x5a82c0 (matrices as CMatrix locals: the scope ends give the original's ~CMatrix calls in its order)
 
 // 0x5a82c0
 CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3, float param_4, int param_5,
                                  float param_6, float* param_7, float* param_8, char param_9) { // thiscall (ecx = the interior), ret 0x24
-    Furniture_c* cfg = param_1;                                                                 // the furniture record: the asm reads its +0xc / +0xd (widths), +0x10 / +0x11 / +0x13 (flags, max angle)
+    Furniture_c* cfg = param_1; // the furniture record: +0xc / +0xd widths, +0x10 can-place-in-front, +0x11 tall, +0x13 max angle
     tEffectInterior* box = this->m_box;
-    unsigned char m1[72], m2[72], m3[72], m4[72], m5[72], m6[72], m7[72], m8[72], m9[72], m10[72]; // CMatrix is 0x48 bytes
+    // param_6 is an int mode (1, 2 or 3, its bits) in the original: fild and cmp read the same slot as an int
+    int mode = *(int*)&param_6;
+    int wc = (unsigned char)cfg->m_nWidthX;
+    int wd = (unsigned char)cfg->m_nWidthY;
+    // the two widths in the order the original keeps them: dimA = [ebp-0x18], dimB = [ebp+8]
+    int dimA = (mode == 1 || mode == 3) ? wd : wc;
+    int dimB = (mode == 1 || mode == 3) ? wc : wd;
+    int cell_x = 0; // [ebp+0x28]
+    int cell_y = 0; // [ebp-0x14]
     FurnitureItem* entry;
-    int cell_x;
-    CEntity* obj;
-    float fVar3, fVar7, fVar8, local_18, local_1c, local_20, local_14, cell_y, px, py, pz, one;
-    unsigned char b;
+    CEntity* obj = 0;
 
-    // draft: the decompiler lost the object pointer behind local_24; taken to be param_1 here
-    if (g_furnitureMan.m_freeList.count < 1) goto fail;
-    // param_6 carries 1, 2 or 4 as float bit patterns
-    if (param_6 == 1.4013e-45f || param_6 == 4.2039e-45f) {
-        fVar7 = (float)(unsigned char)cfg->m_nWidthY;
-        fVar8 = (float)(unsigned char)cfg->m_nWidthX;
-    } else {
-        fVar7 = (float)(unsigned char)cfg->m_nWidthX;
-        fVar8 = (float)(unsigned char)cfg->m_nWidthY;
+    if (g_furnitureMan.m_freeList.Func_4b03d0() < 1) {
+        *param_7 = 0.0f;
+        *param_8 = 0.0f;
+        return 0;
     }
-    local_18 = (float)(unsigned char)cfg->m_nWidthX;
-    local_20 = (float)(unsigned char)cfg->m_nWidthY;
-    local_1c = fVar7;
-    if (param_5 == 1 && param_9 == 0 && !this->CheckTilesEmpty(param_2, param_3, (int)fVar7, (int)fVar8, cfg->m_bCanPlaceInFrontOfWindow))
-        goto fail;
+    if (param_5 == 1 && param_9 == 0 && !this->CheckTilesEmpty(param_2, param_3, dimA, dimB, cfg->m_bCanPlaceInFrontOfWindow)) {
+        *param_7 = 0.0f;
+        *param_8 = 0.0f;
+        return 0;
+    }
 
-    fVar3 = (float)0.5;
+    CMatrix m_rot; // [ebp-0xb0]: the rotation part of the placement (inline ctor, no call)
     if (cfg->m_nMaxAng == 0) {
-        ((CMatrix*)m1)->SetUnity();
+        m_rot.SetUnity();
     } else {
-        fVar7 = fVar3 - local_18 * fVar3;
-        local_20 = fVar3 - local_20 * fVar3;
-        ((CMatrix*)m6)->SetUnity();
-        ((CMatrix*)m6)->SetTranslate(fVar7, local_20, 0.0f);
-        ((CMatrix*)m5)->SetUnity();
-        b = cfg->m_nMaxAng;
-        local_18 = (float)(b * 2);
-        local_14 = (float)(rand() & 0xffff) * (float)0.000030517578125;
-        local_14 = (float)((int)((float)(b * 2) * local_14) - b) * (float)0.01745329238474369;
-        ((CMatrix*)m6)->RotateZ(local_14);
-        ((CMatrix*)m4)->SetUnity();
-        local_14 = -fVar7;
-        ((CMatrix*)m4)->SetTranslate(local_14, -local_20, -0.0f);
-        *(CMatrix*)m1 = *(CMatrix*)m4 * *(CMatrix*)m5 * *(CMatrix*)m6; // 0x5b2590 twice, 0x5b1e10
-        DestroyMatrix_5a74b0(m4);
-        DestroyMatrix_5a74b0(m5);
-        DestroyMatrix_5a74b0(m6);
-        fVar7 = local_1c;
-    }
-    new ((void*)m8) CMatrix((RwMatrix*)&this->m_matrix.right.x, false); // the matrix at ebp-0x218 (CMatrix::CMatrix(float*, bool), wraps the rw matrix at +0x18)
-    ((CMatrix*)m7)->SetUnity();
-    ((CMatrix*)m7)->RotateZ((float)param_5 * (float)3.1415927410125732 * (float)0.5);
-
-    cell_x = 0;
-    cell_y = 0.0f;
-    if (param_6 == 1.4013e-45f) {
-        cell_x = (int)fVar7 - 1;
-    } else if (param_6 == 2.8026e-45f) {
-        cell_x = (int)fVar7 - 1;
-        cell_y = (float)((int)fVar8 - 1);
-    } else if (param_6 == 4.2039e-45f) {
-        cell_y = (float)((int)fVar8 - 1);
+        // the half-widths, centred: 0.5 - w / 2 (exact in float)
+        float fx = (float)(0.5 - wc * 0.5); // [ebp+0x28]
+        float fy = (float)(0.5 - wd * 0.5); // [ebp-0x1c]
+        CMatrix m0;                         // [ebp-0x188]
+        m0.SetUnity();
+        m0.SetTranslate(fx, fy, 0.0f);
+        CMatrix m1; // [ebp-0x1d0]
+        m1.SetUnity();
+        int b = cfg->m_nMaxAng;
+        int r = rand() & 0xffff;
+        float t = (float)(r * 3.0517578125e-05);                     // [ebp-0x10]
+        float v = (float)(2 * b) * t;                                 // 2b * t, truncated below (_ftol)
+        float angle = (float)((double)(float)((int)v - b) * 0.01745329238474369); // degrees to radians
+        m1.RotateZ(angle);
+        CMatrix m2; // [ebp-0x140]
+        m2.SetUnity();
+        m2.SetTranslate(-fx, -fy, -0.0f);
+        CMatrix t1 = m2 * m1; // [ebp-0x2a8]
+        CMatrix t2 = t1 * m0; // [ebp-0x260]
+        m_rot = t2;
     }
 
-    one = (float)0.5;
-    px = py = pz = 0.0f;
-    if (param_5 == 1 || param_5 == 2) {
-        px = (float)cell_x + (float)param_2 + (float)(-(int)box->m_width) * one + one;
-        py = (float)(-(int)box->m_depth) * one + (float)param_3 + (float)(int)cell_y + one;
-        pz = (float)(-(int)box->m_height) * one * fVar7 + param_4;
-    } else if (param_5 == 0) {
-        px = (float)cell_x + (float)param_2 + (float)(-(int)box->m_width) * one + one;
-        py = (float)(-(int)box->m_depth) * one + (float)param_3 + (float)(int)cell_y + one;
-        pz = (float)box->m_height * one - param_4;
+    CMatrix m3((RwMatrix*)&this->m_matrix, false); // [ebp-0x218]: CMatrix(rw, owns) on the interior's own rw matrix (+0x18)
+    CMatrix m7;                                    // [ebp-0x68]
+    m7.SetUnity();
+    m7.RotateZ((float)((double)mode * 3.1415927410125732 * 0.5));
+    CMatrix m_out; // [ebp-0xf8]: declared after m7 so it is destroyed first, as in the original
+
+    if (mode == 1) {
+        cell_x = dimA - 1;
+    } else if (mode == 2) {
+        cell_x = dimA - 1;
+        cell_y = dimB - 1;
+    } else if (mode == 3) {
+        cell_y = dimB - 1;
     }
-    // draft: px/py/pz feed the matrix chain (m7, m8, m9, m10) that is not recovered yet
-    (void)m8;
-    (void)m9;
-    (void)m10;
-    (void)px;
-    (void)py;
-    (void)pz;
+
+    if (param_5 == 0 || param_5 == 1 || param_5 == 2) {
+        int bw = (int)box->m_width;
+        int bd = (int)box->m_depth;
+        int bh = (int)box->m_height;
+        float px = (float)(cell_x + param_2) - (float)bw * 0.5f + 0.5f;
+        float py = (float)(param_3 + cell_y) - (float)bd * 0.5f + 0.5f;
+        float pz;
+        if (param_5 == 0) {
+            pz = (float)bh * 0.5f - param_4;
+        } else {
+            pz = -(float)bh * 0.5f + param_4;
+        }
+        m7.pos.x += px;
+        m7.pos.y += py;
+        m7.pos.z += pz;
+    }
+
+    {
+        CMatrix t4 = m3 * m7;   // [ebp-0x260]
+        CMatrix t5 = t4 * m_rot; // [ebp-0x2a8]
+        m_out = t5;
+    }
 
     entry = (FurnitureItem*)g_furnitureMan.m_freeList.RemoveHead();
-    if (entry == 0) goto fail;
+    if (entry == 0) {
+        *param_7 = 0.0f;
+        *param_8 = 0.0f;
+        return 0;
+    }
     obj = new CBuilding;
     entry->m_pObject = (CObject*)obj;
-    obj->m_areaCode = param_1->m_bCanPlaceInFrontOfWindow;
+    // virtual slot 6 (+0x18) of the new object is CEntity::SetModelIndexNoCreate (0x543000), called with the furniture's model id (+0x8)
+    obj->SetModelIndexNoCreate((int)cfg->ModelId());
+    obj->SetMatrix_560620(&m_out);
+    obj->m_areaCode = (unsigned char)m_areaCode; // the byte at this+0x10 goes to the object's +0x2f
     obj->m_flags |= 0x10000u;
     obj->m_flags |= 0x400000u;
     WorldAdd(obj);
@@ -929,16 +940,12 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
     entry->field_e = (short)(unsigned short)param_3;
     m_list.AddToFront((CListLink*)entry);
     if (param_5 == 1) {
-        this->SetTilesStatus(param_2, param_3, (int)local_1c, (int)fVar8, cfg->m_bIsTall == 0 ? 5 : 6, 1);
+        this->SetTilesStatus(param_2, param_3, dimA, dimB, cfg->m_bIsTall == 0 ? 5 : 6, 1);
     }
-    *param_7 = local_1c;
-    *param_8 = fVar8;
+    // the two widths go out as their int bits (sic: the original stores the ints, not floats)
+    *(int*)param_7 = dimA;
+    *(int*)param_8 = dimB;
     return obj;
-
-fail:
-    *param_7 = 0.0f;
-    *param_8 = 0.0f;
-    return 0;
 }
 
 // (redeclaration of Func_5a6670 dropped: stubbed above)
@@ -1056,19 +1063,19 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
     float local_44 = 0, local_40 = 0, local_3c = 0;
     int local_34 = 0, local_30 = 0, local_7c = 0, local_78 = 0;
 
-    if (g_furnitureMan.m_freeList.count > 0) {
+    CObject* result = 0; // the object returned on every exit (0 when no node was taken)
+    if (g_furnitureMan.m_freeList.Func_4b03d0() > 0) { // 0x4b03d0: the free list's count
         new ((void*)local_104) CMatrix((RwMatrix*)&param_1->m_matrix.right.x, false); // CMatrix::CMatrix(RwMatrix*, bool) on the matrix at ebp-0x100
         local_34 = 0;
         local_30 = 0;
         local_7c = 0;
         local_78 = 0;
-        ((CMatrix*)local_bc)->SetUnity();
-        ((CMatrix*)local_bc)->RotateZ((param_7 * (float)3.1415927410125732) / (float)180.0);
+        ((CMatrix*)local_74)->SetUnity();
+        ((CMatrix*)local_74)->RotateZ((param_7 * (float)3.1415927410125732) / (float)180.0);
         local_44 = local_44 + local_20;
         local_40 = local_40 + local_1c;
         local_3c = local_3c + local_18;
-        *(CMatrix*)local_bc = *(CMatrix*)local_104 * *(CMatrix*)local_74; // 0x5b2590, 0x5b1e10
-        DestroyMatrix_5a74b0(local_74);
+        *(CMatrix*)local_bc = *(CMatrix*)local_104 * *(CMatrix*)local_74; // 0x5b2590 the product (its temporary is destroyed after the copy, 0x5b1e10 then 0x5b1130)
         FurnitureItem* iVar5b = (FurnitureItem*)g_furnitureMan.m_freeList.RemoveHead();
         if (iVar5b != 0) {
             CObject* obj = new CObject((unsigned short)param_3->ModelId(), false);
@@ -1080,51 +1087,53 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
             iVar5b->m_pObject->m_objectType = 5;
             iVar5b->m_pObject->SetIsStatic(1); // virtual slot 4 (0x10) of CObject
             WorldAdd(iVar5b->m_pObject);
-            iVar5b->field_c = (short)(int)(param_4 < 0 ? param_4 - 0.5f : param_4 + 0.5f);
-            iVar5b->field_e = (short)(int)(param_5 < 0 ? param_5 - 0.5f : param_5 + 0.5f);
-            (&param_1->m_list)->AddToFront((CListLink*)iVar5b);
-            if (param_2 == 0) {
-                CObject* uVar = iVar5b->m_pObject;
-                DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
-                return uVar;
-            }
-            unsigned int* puVar1b = &iVar5b->m_pObject->m_objectFlags;
-            *puVar1b = *puVar1b | 0x2000;
-            if (g_interiorMan.HasInteriorHadStealDataSetup(param_1) == 0) {
-                g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount].entity = (CEntity*)iVar5b->m_pObject;
-                g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount].modelId = (unsigned short)param_3->ModelId();
-                g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount].interiorId = param_1->field_8;
-                InteriorObject* iVar7 = &g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount];
-                iVar7->pos.x = local_20;
-                iVar7->pos.y = local_1c;
-                iVar7->pos.z = local_18;
-                g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount].wasStolen = 0;
-                g_interiorMan.m_ObjectCount = g_interiorMan.m_ObjectCount + 1;
-                CObject* uVar = iVar5b->m_pObject;
-                DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
-                return uVar;
-            }
-            int iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->field_8, (unsigned short)param_3->ModelId(), local_20, local_1c, local_18);
-            if (iVar8 < 0 || g_interiorMan.m_Objects[iVar8].wasStolen == 0) {
-                iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->field_8, (unsigned short)param_3->ModelId(), local_20, local_1c, local_18);
-                if (iVar8 >= 0) {
-                    g_interiorMan.m_Objects[iVar8].entity = (CEntity*)iVar5b->m_pObject;
+            // field_c/field_e: plain truncation of the float position (fistp under the chop rounding mode, no 0.5 nudge)
+            iVar5b->field_c = (short)param_4; // still a call to _ftol2_sse here (0x853e30): the original converts inline with fistp
+            iVar5b->field_e = (short)param_5;
+            (&param_1->m_list)->AddToFront((CListLink*)iVar5b); // 0x4b0300 on this+0x5c
+            if (param_2 != 0) {
+                unsigned int* puVar1b = &iVar5b->m_pObject->m_objectFlags;
+                *puVar1b = *puVar1b | 0x2000;
+                if (g_interiorMan.HasInteriorHadStealDataSetup(param_1) == 0) {
+                    g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount].entity = (CEntity*)iVar5b->m_pObject;
+                    g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount].modelId = (unsigned short)param_3->ModelId();
+                    g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount].interiorId = param_1->field_8;
+                    InteriorObject* iVar7 = &g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount];
+                    iVar7->pos.x = local_20;
+                    iVar7->pos.y = local_1c;
+                    iVar7->pos.z = local_18;
+                    g_interiorMan.m_Objects[g_interiorMan.m_ObjectCount].wasStolen = 0;
+                    g_interiorMan.m_ObjectCount = g_interiorMan.m_ObjectCount + 1;
+                } else {
+                    int iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->field_8, (unsigned short)param_3->ModelId(), local_20, local_1c, local_18);
+                    if (iVar8 < 0 || g_interiorMan.m_Objects[iVar8].wasStolen == 0) {
+                        iVar8 = g_interiorMan.FindStealableObjectIdAt(param_1->field_8, (unsigned short)param_3->ModelId(), local_20, local_1c, local_18);
+                        if (iVar8 >= 0) {
+                            g_interiorMan.m_Objects[iVar8].entity = (CEntity*)iVar5b->m_pObject;
+                        }
+                    } else {
+                        WorldRemove(iVar5b->m_pObject);
+                        if (iVar5b->m_pObject != 0) {
+                            delete iVar5b->m_pObject; // virtual slot 0 (scalar deleting dtor, flag 1)
+                        }
+                        iVar5b->m_pObject = 0;
+                        (&param_1->m_list)->Remove((CListLink*)iVar5b);
+                        g_furnitureMan.m_freeList.AddToFront((CListLink*)iVar5b);
+                    }
                 }
-                CObject* uVar = iVar5b->m_pObject;
-                DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
-                return uVar;
             }
-            WorldRemove(iVar5b->m_pObject);
-            if (iVar5b->m_pObject != 0) {
-                delete iVar5b->m_pObject; // virtual slot 0 (scalar deleting dtor, flag 1)
-            }
-            iVar5b->m_pObject = 0;
-            (&param_1->m_list)->Remove((CListLink*)iVar5b);
-            g_furnitureMan.m_freeList.AddToFront((CListLink*)iVar5b);
+            result = iVar5b->m_pObject; // the common tail reads m_pObject again: 0 when the node went back to the free list
+            // the original repeats the three cleanups on this path (0x5b1130 on local_bc, local_74, local_104)
+            DestroyMatrix_5a74b0(local_bc);
+            DestroyMatrix_5a74b0(local_74);
+            DestroyMatrix_5a74b0(local_104);
+        } else {
+            DestroyMatrix_5a74b0(local_bc);
+            DestroyMatrix_5a74b0(local_74);
+            DestroyMatrix_5a74b0(local_104);
         }
-        DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
     }
-    return 0;
+    return result;
 }
 
 // 0x5a9040

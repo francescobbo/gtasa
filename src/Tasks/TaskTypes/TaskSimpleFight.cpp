@@ -1,5 +1,6 @@
 // units.txt row 0x63cd1e-0x63d6f0 (exe bring-up). Placeholder names; fields by offset.
 #include <string.h>
+#include <math.h>
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "PedIntelligence.h"
@@ -118,6 +119,27 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
             CAnimBlendAssociation* anim = ((CTaskSimpleFall*)e)->m_pAnim;
             if (!(anim->hier->totalTime <= anim->currentTime)) return false;
         }
+        // 63d148: a target without a matrix gets one (asm 63d14b..63d15f: the matrix, then the placement's update)
+        if (!target->m_matrix) {
+            target->AllocateMatrix();                              // 0x560570 (ecx = target)
+            target->m_placement.UpdateMatrix(target->m_matrix);    // 0x5600f0
+        }
+        // 63d164..63d1cd: unsure: the float order of this test is not checked yet (dot with the target's matrix rows)
+        CVector* tp = target->m_matrix ? &target->m_matrix->pos : target->m_placement.GetPos();
+        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
+        float dx = tp->x - pp->x;
+        float dy = tp->y - pp->y;
+        float dz = tp->z - pp->z;
+        if (!(dx * dx + dy * dy + dz * dz < reachHi)) return false; // 63d1cd: jne 63d25c = return false
+        target->GetMatrix();                                       // 0x410120 (ecx = target); the result is not used here
+        // 63d1d8..63d23d: the same vectors again against reachLo
+        tp = target->m_matrix ? &target->m_matrix->pos : target->m_placement.GetPos();
+        pp = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
+        dx = tp->x - pp->x;
+        dy = tp->y - pp->y;
+        dz = tp->z - pp->z;
+        if (dx * dx + dy * dy + dz * dz < reachLo) return true;     // 63d23f: al = 1
+        return false;                                              // 63d25c with ecx = target: return false
     } else {
         // no target: search path (asm 63d264..)
         if (!IsPlayer(ped)) return false;
@@ -127,20 +149,36 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     CEntity** list = ped->m_intelligence->m_pedScanner.m_apEntities;
     CEntity* best = (CEntity*)nullptr;
     float bestDist = reachHi;
+    float bestAngle = 0.0f;                                  // [ebp-0x24]
     for (int i = 0; i < 16; i++) {
         CEntity* cand = list[i];
         if (!cand) continue;
-        GetBonePosition(cand, &origin, 3, 0);
-        if (cand != nullptr && reachLo < bestDist) { // unsure: the real comparisons
+        GetBonePosition(cand, &origin, 3, 0);                // 63d2b8: 0x600510 (origin = bone position)
+        if (((CPed*)cand)->m_pedState != 0x37) {             // 63d2bd: a cand of state 0x37 skips the height test
+            CVector* hp = ped->GetPosition();                // 63d2ce: 0x404b30 (ecx = ped)
+            if (!(hp->z - 0.20000000298023224 > origin.z)) continue; // unsure: the sign and the operands
+        }
+        CVector* cp = cand->m_matrix ? &cand->m_matrix->pos : cand->m_placement.GetPos(); // 63d2ea..63d2f4
+        CVector* pp = ped->GetPosition();                    // 63d2fa: 0x404b30 (ecx = ped), second call
+        float dx = cp->x - pp->x;                            // unsure: asm stores these to [ebp-0x40..-0x38]
+        float dy = cp->y - pp->y;
+        float dz = cp->z - pp->z;
+        float dist2 = dx * dx + dy * dy + dz * dz;           // unsure: asm tests a dot with cand's matrix rows
+        if (!(dist2 < reachHi)) continue;                    // 63d352: unsure bound
+        if (!(dist2 < reachLo)) continue;                    // 63d384: unsure bound
+        float angle = (float)atan2((double)dy, (double)dx);  // 63d390: 0x8547ea (x87 operands, order unsure)
+        if (!best || dist2 < bestDist) {                     // 63d3fb..63d408: unsure comparison
             best = cand;
-            bestDist = reachLo;
+            bestDist = dist2;
+            bestAngle = angle;
         }
     }
     if (best) {
-        ped->m_fAimingRotation = bestDist; // asm 63d47a: store the chosen distance
+        ped->m_fAimingRotation = bestAngle; // 63d47a: [ebx+0x55c] = the angle
         return true;
     }
     CEntity* t2 = ped->m_standingOnEntity;
+    // 63d48e..63d4a3 (sic: the test is the word at +0x590 of the vehicle, not a type; name not known yet)
     if (t2 && (t2->m_typeStatus & 7) == 2 && ((CVehicle*)t2)->m_nVehicleType == 0) return true;
     return false;
 }

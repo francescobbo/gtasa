@@ -1603,6 +1603,7 @@ void RecordThisFrame_462de0() {
             continue;
         tReplayVehicleBlock* rec = ReplayWriteCur<tReplayVehicleBlock>();
         tReplayVehicleBlock* b = rec;
+        float bikeSteerY;
         switch (v->m_nVehicleSubType) {
             case 0:
             case 1:
@@ -1631,11 +1632,19 @@ void RecordThisFrame_462de0() {
                 g_9f7534_462 += 0x4c;
                 break;
             case 9:
-            case 10:
-                b->type = v->m_nVehicleSubType == 9 ? 2 : 0xf;
+                // sic: the original keeps one shared steer conversion (bikeSteer) for both bike subtypes
+                b->type = 2;
                 rec->StoreVehicle(v, i);
                 ((tReplayBikeBlock*)rec)->animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
-                ((tReplayBikeBlock*)rec)->steerAngle = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->y * 50.0);
+                bikeSteerY = CallVfunc_bc_462((CVehicle*)v)->y;
+                goto bikeSteer;
+            case 10:
+                b->type = 0xf;
+                rec->StoreVehicle(v, i);
+                ((tReplayBikeBlock*)rec)->animLean = (char)(int)(CallVfunc_bc_462((CVehicle*)v)->z * 50.0);
+                bikeSteerY = CallVfunc_bc_462((CVehicle*)v)->y;
+            bikeSteer:
+                ((tReplayBikeBlock*)rec)->steerAngle = (char)(int)(bikeSteerY * 50.0);
                 g_9f7534_462 += 0x38;
                 break;
         }

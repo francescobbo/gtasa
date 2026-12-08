@@ -251,6 +251,11 @@ CTaskSimpleJump::CTaskSimpleJump(bool canClimb) {
 int CTaskSimpleJump::GetTaskType() { return 210; }
 
 void Func_6a52c0_IK_guard_placeholder();
+void* GetAnimHierarchyFromSkinClump(void* clump);                                       // 0x761890
+void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                               short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                               unsigned life, float scale); // 0x746680 (Shadows.h)
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0 (the shadow texture at [8] = 0xcdb310)
 
 // 0x6a5290
 bool CTaskSimpleJump::MakeAbortable(CPed* p_param_2, int param_3, CEvent* unused0) {
@@ -323,8 +328,49 @@ void CTaskSimpleJump::Launch(CPed* ped) { // name from gta-reversed
     }
     if (p->m_nPedFlags & 0x10000000u) {
         if (BloodOn()) {
-            // draft: the IK/bone block 0x6a54d6-0x6a5731 (bone position, two
-            // transforms, then ped+0x750 -= 40 or clear 0x10000000) is not decoded yet.
+            // 0x6a54d6-0x6a5731: a bone position for frame 9 (+0x4ac) and frame 10 (+0x4b0),
+            // two blood shadows at those bones, then the +0x750 counter.
+            CVector V = {0.0f, 0.0f, 0.0f};
+            RpHAnimHierarchy* hier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
+            RwInt32 idx = RpHAnimIDGetIndex(hier, p->m_apBones[9]->nodeId);
+            RwMatrix* mats = RpHAnimHierarchyGetMatrixArray(hier);
+            RwV3dTransformPoints((RwV3d*)&V, (RwV3d*)&V, 1, &mats[idx]); // V = the bone's position
+            V.z = (float)(V.z * 0.10000000149011612);                     // 0x8a1d10 (0.1)
+
+            CVector A = p->m_matrix->right; // the matrix's right row (+0x0 of the copy)
+            CVector B = p->m_matrix->up;    // the up row (+0x10 of the copy)
+            float cx = (float)(0.0 * 0.14000000059604645); // 0x8b6f60; sic: the x term is 0 * k in the asm
+            float cy = (float)(B.y * 0.14000000059604645);
+            float cz = (float)(B.z * 0.14000000059604645);
+            V.x = cx + V.x;
+            V.y = cy + V.y;
+            V.z = cz + V.z;
+
+            float sy = (float)(A.y * 0.14000000059604645);
+            float sx = (float)(A.x * 0.14000000059604645);
+            float fy = (float)(B.y * 0.25999999046325684); // 0x8b6f58
+            float fx = (float)(B.x * 0.25999999046325684);
+            AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
+
+            V.x = 0.0f;
+            V.y = 0.0f;
+            V.z = 0.0f;
+            RpHAnimHierarchy* hier2 = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
+            RwInt32 idx2 = RpHAnimIDGetIndex(hier2, p->m_apBones[10]->nodeId);
+            RwMatrix* mats2 = RpHAnimHierarchyGetMatrixArray(hier2);
+            RwV3dTransformPoints((RwV3d*)&V, (RwV3d*)&V, 1, &mats2[idx2]); // V = frame 10's position
+            V.z = (float)(V.z - 0.10000000149011612);
+            V.x = cx + V.x;
+            V.y = cy + V.y;
+            V.z = cz + V.z;
+            AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &V, fx, fy, sx, sy, 0xff, 0xff, 0, 0, 4.0f, 3000, 1.0f);
+
+            if ((unsigned)p->field_750 > 40u) {
+                p->field_750 -= 40;
+            } else {
+                p->m_nPedFlags &= ~0x10000000u;
+                p->field_750 = 0;
+            }
         }
     }
 }
@@ -1492,9 +1538,11 @@ float g_948e24 = 0.6f;              // 0x948e24
 float g_948e28 = 0.3f;              // 0x948e28
 float g_948e2c = 0.5f;              // 0x948e2c
 float g_948e30 = 1.308997f;         // 0x948e30
-unsigned int g_948e40 = 0x3f490fdb; // 0x948e40
-unsigned int g_948e44 = 0xbe4ccccd; // 0x948e44
-unsigned int g_948e48 = 0x3c23d70a; // 0x948e48
+float g_948e34 = 0.02f;  // 0x948e34
+float g_948e40 = 0.7853982f;  // 0x948e40 (0x3f490fdb)
+float g_948e44 = -0.2f;       // 0x948e44 (0xbe4ccccd)
+float g_948e48 = 0.01f;       // 0x948e48 (0x3c23d70a)
+float g_948e4c = 0.98f;       // 0x948e4c
 
 // Scans one sector list (list->first = {entity, next} nodes) for an entity the ped's probe model touches
 // (the probe is gColModel_ca6c40, or ca6c70 for wantC, ca6ca0 for wantA). wantC / wantA: return the first
@@ -1962,31 +2010,154 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     float local18 = (float)pad->Func_550700();
     float speed = sqrtf(fVar1 * fVar1 + local18 * local18);
     float fVar8 = speed / 60.0;
-    if (g_bfc063 == 0 || (ped->m_nPedFlags & 1) != 0) {
-        if (ped->field_71c == 0 && (ped->m_nPedFlags & 1) == 0 && pad->GetTarget() == 0) {
-            fVar1 = fVar1 * 0.0078125;
-            local18 = 0.0078125 * local18;
-            if (fVar1 != 0.0f) {
-                fVar1 = fVar1 * g_948e38 * gTimeStep + ped->m_fAimingRotation;
-                ped->m_fAimingRotation = fVar1;
-                if (fVar1 <= 3.1415927410125732) {
-                    if (fVar1 < -3.1415927410125732) ped->m_fAimingRotation += 6.2831854820251465;
+    if (g_bfc063 != 0 && (ped->m_nPedFlags & 1) == 0) {
+        // camera-relative stick: heading from the active camera's front vector
+        float lx = fVar1 * 0.0078125;
+        float ly = local18 * 0.0078125;
+        local18 = ly;
+        CVector v = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront;
+        if (gCamera.Func_5175b0() != 3) {
+            v.x = v.x * -1.0;
+            v.y = v.y * -1.0;
+        }
+        ped->m_fAimingRotation = (float)atan2((double)-v.x, (double)v.y);
+        float k = (float)pow((double)0.9f, (double)gTimeStep);
+        this->field_14 = (1.0f - k) * ly * g_948e30 + this->field_14 * k;
+        if (lx < 0.0f) {
+            float v2 = this->m_ThrustStrafe - gTimeStep * 0.1;
+            if (v2 < -1.0) v2 = -1.0f;
+            this->m_ThrustStrafe = v2;
+        } else if (lx > 0.0f) {
+            float v2 = gTimeStep * 0.1 + this->m_ThrustStrafe;
+            if (v2 > 1.0) v2 = 1.0f;
+            this->m_ThrustStrafe = v2;
+        } else if (this->m_ThrustStrafe > 0.0f) {
+            float v2 = this->m_ThrustStrafe - gTimeStep * 0.05;
+            if (v2 < 0.0) v2 = 0.0f;
+            this->m_ThrustStrafe = v2;
+        } else if (this->m_ThrustStrafe < 0.0f) {
+            float v2 = gTimeStep * 0.05 + this->m_ThrustStrafe;
+            if (v2 > 0.0) v2 = 0.0f;
+            this->m_ThrustStrafe = v2;
+        }
+    } else {
+        if (ped->field_71c == 0 && (ped->m_nPedFlags & 1) == 0 && !pad->GetTarget()) {
+            float lx = fVar1 * 0.0078125;
+            float ly = local18 * 0.0078125;
+            local18 = ly;
+            if (lx != 0.0f) {
+                float r = lx * g_948e38 * gTimeStep + ped->m_fAimingRotation;
+                ped->m_fAimingRotation = r;
+                if (r <= 3.1415927410125732) {
+                    if (r < -3.1415927410125732) ped->m_fAimingRotation += 6.2831854820251465;
                 } else {
-                    ped->m_fAimingRotation = fVar1 - 6.2831854820251465;
+                    ped->m_fAimingRotation = r - 6.2831854820251465;
                 }
             }
             float k = (float)pow((double)0.9f, (double)gTimeStep);
-            (this->field_14) = (1.0f - k) * local18 * g_948e30 + (this->field_14) * k;
+            this->field_14 = (1.0f - k) * ly * g_948e30 + this->field_14 * k;
         } else if (fVar8 <= 0.0f) {
             ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         } else {
             float a = GetRadianAngleBetweenPoints_54cae0(0, 0, -fVar1, local18);
             ped->m_fAimingRotation = LimitAngle(a - gCamera.field_150);
-            (this->field_14) = g_948e30 * -0.75 * fVar8 * 0.46875;
+            this->field_14 = g_948e30 * -0.75 * fVar8 * 0.46875;
         }
     }
-    // The asm continues with the steering and the vertical-velocity branch; not drafted further.
-    (void)fVar8;
+    // lock-on target: push the ped towards the target's side while it is close (the asm's 0x6aa9eb block)
+    CEntity* tgt = ped->field_71c;
+    if (tgt && (ped->m_nPedFlags & 1) == 0) {
+        CVector* tp = PLACEABLE_POS(tgt);
+        CVector* pp = PLACEABLE_POS(ped);
+        CVector d;
+        d.x = pp->x - tp->x;
+        d.y = pp->y - tp->y;
+        d.z = pp->z - tp->z;
+        float h = fabsf(d.z) * 0.2 + 3.0;
+        float dist = sqrtf(d.x * d.x + d.y * d.y);
+        if (h > dist) {
+            float c = dist;
+            if (!(dist >= 0.1)) c = 0.1f;
+            float inv = 1.0f / c;
+            d.x = d.x * inv;
+            d.y = d.y * inv;
+            d.z = inv * 0.0;
+            float val = (1.0f - dist / h) * 3.0;
+            d.x = d.x * val;
+            d.y = d.y * val;
+            d.z = d.z * val;
+            CVector e;
+            e.x = d.x * 0.00800000037997961;
+            e.y = d.y * 0.00800000037997961;
+            e.z = d.z * 0.00800000037997961;
+            e.x = e.x * g_948e24;
+            e.y = e.y * g_948e24;
+            e.z = e.z * g_948e24;
+            float mass = ped->m_mass;
+            e.x = e.x * mass;
+            e.y = e.y * mass;
+            e.z = e.z * mass;
+            e.x = e.x * gTimeStep;
+            e.y = e.y * gTimeStep;
+            e.z = e.z * gTimeStep;
+            ped->ApplyMoveForce(e);
+        }
+    }
+    // thrust inputs; strafe_decay = no strafe key: m_ThrustStrafe eases back to 0
+    bool strafe_decay = true;
+    if (g_bfc063 != 0 && (ped->m_nPedFlags & 1) == 0) {
+        this->m_ThrustStop = 0;
+        if (pad->GetBrake()) {
+            this->m_ThrustFwd = -1;
+        } else if (pad->GetAccelerate() == 0) {
+            this->m_ThrustFwd = (local18 == 0.0f) ? 0 : 1;
+        } else {
+            this->m_ThrustFwd = 1;
+        }
+    } else if (pad->GetLookBehindForCar()) {
+        this->m_ThrustStop = 1;
+        this->m_ThrustFwd = 0;
+        this->m_ThrustStrafe = 0.0f;
+        strafe_decay = false;
+    } else {
+        this->m_ThrustStop = 0;
+        if (pad->Func_551180())
+            this->m_ThrustFwd = -1;
+        else
+            this->m_ThrustFwd = pad->GetSprint() != 0;
+        if (pad->GetLookLeft() && !pad->GetTarget()) {
+            float v = this->m_ThrustStrafe - gTimeStep * 0.1;
+            if (v < -1.0) v = -1.0f;
+            this->m_ThrustStrafe = v;
+            strafe_decay = false;
+        } else if (pad->GetLookRight() && !pad->GetTarget()) {
+            float v = gTimeStep * 0.1 + this->m_ThrustStrafe;
+            if (v > 1.0) v = 1.0f;
+            this->m_ThrustStrafe = v;
+            strafe_decay = false;
+        }
+    }
+    if (strafe_decay) {
+        if (this->m_ThrustStrafe > 0.0f) {
+            float v = this->m_ThrustStrafe - gTimeStep * 0.05;
+            if (v < 0.0) v = 0.0f;
+            this->m_ThrustStrafe = v;
+        } else if (this->m_ThrustStrafe < 0.0f) {
+            float v = gTimeStep * 0.05 + this->m_ThrustStrafe;
+            if (v > 0.0) v = 0.0f;
+            this->m_ThrustStrafe = v;
+        }
+    }
+    CPlayerPedData* pd = ped->m_playerData;
+    if (fVar8 <= 0.0f) {
+        pd->m_fMoveBlendRatio = 0.0f;
+    } else {
+        float step = gTimeStep * 0.07000000029802322;
+        if (step < fVar8 - pd->m_fMoveBlendRatio)
+            pd->m_fMoveBlendRatio = pd->m_fMoveBlendRatio + step;
+        else
+            pd->m_fMoveBlendRatio = fVar8;
+    }
 }
 
 static void ApplyForce_6aa(CPed* ped, float x, float y, float z) { // 0x5539e0
@@ -1995,43 +2166,137 @@ static void ApplyForce_6aa(CPed* ped, float x, float y, float z) { // 0x5539e0
 }
 
 // 0x6aadd0
-// draft of CTaskSimpleJetPack's thrust and drag integration on the ped's velocity
-// (the asm's branch layout is simplified; the velocity damping is kept).
+// CTaskSimpleJetPack: thrust forces on the ped, the lean angles (+0x18/+0x1c) with their velocities
+// (+0x24/+0x28), drag on the ped's velocity and the jetpack sound (names from behaviour).
 void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
-    float px = ped->m_moveSpeed[0], py = ped->m_moveSpeed[1], pz = ped->m_moveSpeed[2];
-    float fVar14, fVar15, fVar16;
-    if (this->m_ThrustStop == 0) {
-        float thrust = g_948e20;
-        if (this->m_ThrustFwd < 0) thrust = g_948e20 * 0.5;
-        CMatrix* pm = ped->m_matrix;
-        float fVar1 = 0.00800000037997961;
-        float fVar16x = ped->m_mass;
-        ApplyForce_6aa(ped, gTimeStep * fVar16x * thrust * pm->at.x * fVar1,
-                       fVar16x * pm->at.y * fVar1 * thrust * gTimeStep,
-                       gTimeStep * fVar16x * thrust * fVar1 * pm->at.z);
-        fVar14 = 0.0f;
-        fVar15 = 0.0f;
-        fVar16 = 0.0f;
-        if (this->m_ThrustStrafe != 0.0f) {
-            CMatrix* pv = ped->m_matrix;
-            float f16 = this->m_ThrustStrafe;
-            fVar14 = gTimeStep * fVar16x * g_948e28 * f16 * pv->right.x * fVar1;
-            fVar15 = fVar16x * pv->right.y * f16 * fVar1 * g_948e28 * gTimeStep;
-            fVar16 = gTimeStep * fVar16x * g_948e28 * fVar1 * f16 * pv->right.z;
+    float ox = ped->m_moveSpeed[0], oy = ped->m_moveSpeed[1], oz = ped->m_moveSpeed[2];
+    if (this->m_ThrustStop) {
+        // cancel gravity: at * 0.008 * mass * timestep
+        CMatrix* m = ped->m_matrix;
+        float ax = m->at.x * 0.00800000037997961, ay = m->at.y * 0.00800000037997961, az = m->at.z * 0.00800000037997961;
+        float mass = ped->m_mass;
+        ApplyForce_6aa(ped, ax * mass * gTimeStep, ay * mass * gTimeStep, az * mass * gTimeStep);
+        float vx = ped->m_moveSpeed[0], vy = ped->m_moveSpeed[1], vz = ped->m_moveSpeed[2];
+        float len2 = vx * vx + vy * vy + vz * vz;
+        float lim = g_948e2c * 0.00800000037997961 * gTimeStep;
+        if (!(len2 > lim * lim))
+            lim = lim * 0.75;
+        if (!(len2 > lim * lim)) {
+            ped->m_moveSpeed[0] = 0.0f;
+            ped->m_moveSpeed[1] = 0.0f;
+            ped->m_moveSpeed[2] = 0.0f;
+        } else {
+            float dx = vx * -1.0, dy = vy * -1.0, dz = vz * -1.0;
+            float inv = 1.0f / (float)sqrt(len2);
+            float nx = dx * inv, ny = dy * inv, nz = dz * inv;
+            mass = ped->m_mass;
+            ApplyForce_6aa(ped, nx * lim * mass * 1.0f, ny * lim * mass * 1.0f, nz * lim * mass * 1.0f);
         }
     } else {
-        float fVar16x = ped->m_mass;
-        CMatrix* pm = ped->m_matrix;
-        ApplyForce_6aa(ped, gTimeStep * fVar16x * pm->at.x * 0.00800000037997961,
-                       fVar16x * pm->at.y * 0.00800000037997961 * gTimeStep,
-                       gTimeStep * fVar16x * 0.00800000037997961 * pm->at.z);
-        fVar14 = fVar15 = fVar16 = 0.0f;
+        float thrust = g_948e20;
+        if (this->m_ThrustFwd < 0)
+            thrust = thrust * 0.5;
+        CMatrix* m = ped->m_matrix;
+        float ax = m->at.x * 0.00800000037997961, ay = m->at.y * 0.00800000037997961, az = m->at.z * 0.00800000037997961;
+        float mass = ped->m_mass;
+        ApplyForce_6aa(ped, ax * thrust * mass * gTimeStep, ay * thrust * mass * gTimeStep, az * thrust * mass * gTimeStep);
+        if (this->m_ThrustFwd > 0) {
+            float c = (float)cos((double)this->field_14);
+            CMatrix* um = ped->m_matrix;
+            float cx = um->at.x * c, cy = um->at.y * c, cz = um->at.z * c;
+            float sn = -(float)sin((double)this->field_14);
+            float sx = um->up.x * sn + cx, sy = um->up.y * sn + cy, sz = um->up.z * sn + cz;
+            if (!(0.75f > sz))
+                sz = 0.75f;
+            float scale = 1.0f;
+            CMatrix* pm = ped->m_matrix;
+            float* pos = pm ? &pm->pos.x : &ped->m_placement.x;
+            double posz = pos[2];
+            if (!(gCamera.CalculateGroundHeight(2) + 100.0 > posz)) {
+                CMatrix* pm2 = ped->m_matrix;
+                float* pos2 = pm2 ? &pm2->pos.x : &ped->m_placement.x;
+                scale = (float)(1.0 - ((double)pos2[2] - (gCamera.CalculateGroundHeight(2) + 100.0)) / 20.0);
+                if (!(scale > 0.0))
+                    scale = 0.0f;
+            }
+            sx = sx * scale;
+            sy = sy * scale;
+            sz = sz * scale;
+            sx = sx * g_948e24;
+            sy = sy * g_948e24;
+            sz = sz * g_948e24;
+            mass = ped->m_mass;
+            ApplyForce_6aa(ped, sx * mass * gTimeStep, sy * mass * gTimeStep, sz * mass * gTimeStep);
+        }
+        if (this->m_ThrustStrafe != 0.0f) {
+            CMatrix* rm = ped->m_matrix;
+            float k = this->m_ThrustStrafe;
+            float rx = rm->right.x * k * 0.00800000037997961, ry = rm->right.y * k * 0.00800000037997961,
+                  rz = rm->right.z * k * 0.00800000037997961;
+            rx = rx * g_948e28;
+            ry = ry * g_948e28;
+            rz = rz * g_948e28;
+            mass = ped->m_mass;
+            ApplyForce_6aa(ped, rx * mass * gTimeStep, ry * mass * gTimeStep, rz * mass * gTimeStep);
+        }
     }
-    ApplyForce_6aa(ped, fVar14, fVar15, fVar16);
-    // velocity damping and the write-back of the task's own velocity (draft)
-    fVar16 = (ped->m_moveSpeed[0] - this->field_30) + (ped->m_moveSpeed[0] - px);
-    (void)py;
-    (void)pz;
+    // acceleration seen this frame, and against the task's previous velocity
+    float dvx = ped->m_moveSpeed[0] - ox, dvy = ped->m_moveSpeed[1] - oy, dvz = ped->m_moveSpeed[2] - oz;
+    float ex = ped->m_moveSpeed[0] - this->field_30, ey = ped->m_moveSpeed[1] - this->field_34, ez = ped->m_moveSpeed[2] - this->field_38;
+    float sx = ex + dvx, sy = ey + dvy, sz = ez + dvz;
+    float pw = (float)pow(g_948e4c, gTimeStep);
+    CMatrix* m = ped->m_matrix;
+    float dotUp = m->up.y * sy + sx * m->up.x + m->up.z * sz;
+    if ((ped->m_nPedFlags & 1) || ((ped->m_nPedFlags >> 1) & 1))
+        dotUp = 0.0f;
+    float v = this->field_24 - dotUp * g_948e44;
+    this->field_24 = v;
+    v = (float)((double)v - (float)((float)sin((double)this->m_LegSwingFwd) * g_948e48 * gTimeStep));
+    v = v * pw;
+    this->field_24 = v;
+    float f = v * gTimeStep + this->m_LegSwingFwd;
+    this->m_LegSwingFwd = f;
+    if (g_948e40 > f) {
+        if (-g_948e40 > f)
+            this->m_LegSwingFwd = -g_948e40;
+    } else
+        this->m_LegSwingFwd = g_948e40;
+    m = ped->m_matrix;
+    float dotRight = m->right.y * sy + sx * m->right.x + m->right.z * sz;
+    if ((ped->m_nPedFlags & 1) || ((ped->m_nPedFlags >> 1) & 1))
+        dotRight = 0.0f;
+    v = this->field_28 - dotRight * g_948e44;
+    this->field_28 = v;
+    v = (float)((double)v - (float)((float)sin((double)this->field_1c) * g_948e48 * gTimeStep));
+    v = pw * v;
+    this->field_28 = v;
+    f = v * gTimeStep + this->field_1c;
+    this->field_1c = f;
+    if (g_948e40 > f) {
+        if (-g_948e40 > f)
+            this->field_1c = -g_948e40;
+    } else
+        this->field_1c = g_948e40;
+    this->field_20 = pw * this->field_20;
+    // drag on the ped's velocity, the faster the stronger
+    float sp2 = ped->m_moveSpeed[1] * ped->m_moveSpeed[1] + ped->m_moveSpeed[0] * ped->m_moveSpeed[0] + ped->m_moveSpeed[2] * ped->m_moveSpeed[2];
+    float drag = (float)sqrt(sp2) * g_948e34 - 1.0f;
+    drag = (float)pow(-drag, gTimeStep);
+    ped->m_moveSpeed[0] = drag * ped->m_moveSpeed[0];
+    ped->m_moveSpeed[1] = drag * ped->m_moveSpeed[1];
+    ped->m_moveSpeed[2] = drag * ped->m_moveSpeed[2];
+    this->field_30 = ped->m_moveSpeed[0];
+    this->field_34 = ped->m_moveSpeed[1];
+    this->field_38 = ped->m_moveSpeed[2];
+    if (!this->m_bIsFinished) {
+        ped->m_audio.TurnOnJetPack();
+        float a = this->m_ThrustStrafe;
+        if (!(0.0f <= a))
+            a = -a;
+        float fwd = (float)(int)this->m_ThrustFwd;
+        float vol = a > fwd ? (0.0f <= this->m_ThrustStrafe ? this->m_ThrustStrafe : -this->m_ThrustStrafe) : fwd;
+        ped->m_audio.UpdateJetPack(vol, this->field_14);
+    }
 }
 
 // ---- 0x6abbb0..0x6abe20 (draft): CTaskComplexJump::CreateNextSubTask and the probe it reads. ----

@@ -2,6 +2,7 @@
 #include "List_4b0300.h"
 class CObject;
 class CPlantLocTri;
+struct CProcObjectListItem;
 // The procedural object manager at 0xc44d20 (src/Plant/ProcObjectMan.cpp): the types read from
 // data\procobj.dat and the nodes of the placed objects. Ctor 0x5bb170, dtor 0x5ba2a0.
 
@@ -12,7 +13,7 @@ struct CProcSurfaceInfo {
     bool Init(const char* surface, const char* model, float spacing, float maxDist, int minRot, int maxRot,
               float f1c, float f20, float f24, float f28, float f2c, float f30, unsigned char b34,
               unsigned char b38);                                                                      // 0x5ba0c0
-    CObject* Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind); // 0x5ba580 draft
+    CProcObjectListItem* Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind); // 0x5ba580 draft (returns the node, its +0xc is set by the caller)
     __declspec(noinline) int Func_5bab40(const float* tri);                                                                 // 0x5bab40 draft (tri: 3 vertices, 9 floats)
     unsigned char surface;                                                                             // +0x0
     int model;                                                                                         // +0x4

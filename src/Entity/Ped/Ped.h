@@ -164,7 +164,7 @@ public:
     bool ShouldDropTarget(CEntity* target, CWeapon* w);                                                      // 0x628f80  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void Func_62aac0();                                                                                      // 0x62aac0  (from TaskSimplePlayerOnFoot.cpp)
     bool AcquireTarget();                                                                                    // 0x62b200  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
-    void SwitchTarget(CEntity* target, int b);                                                               // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    void SwitchTarget(CEntity* target, int b);                                                           // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void RaiseWantedLevel(int a);                                                                            // 0x626b60  (from Weather.cpp) (name from behaviour)
     void Func_626c80();                                                                                      // 0x626c80  (from Pad.cpp)
     CEntity* GetHeldEntity();                                                                           // 0x5fc010  (from Tasks/TaskTypes/TaskSocialInteractions.cpp) (name from behaviour)

@@ -402,12 +402,15 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             v.y = gScriptParams[1].fParam;
             v.z = gScriptParams[2].fParam;
             CZone* z = FindSmallestZone(&v.x, 1);
-            memcpy(GetPointerToScriptVariable(2), z->label, 8);
+            strncpy((char*)GetPointerToScriptVariable(2), z->label, 8); // 0x854880 is strncpy (libcmt_hits)
             return 0;
         }
         case 0x84d: // interior manager byte +0x4752 = param != 0
             CollectParameters(1);
-            g_interiorMan.ActivatePeds(gScriptParams[0].iParam != 0);
+            if (gScriptParams[0].iParam)
+                g_interiorMan.ActivatePeds(1);
+            else
+                g_interiorMan.ActivatePeds(0);
             return 0;
         case 0x84e: // vehicle (handle) flag +0x42d bit 2 = param 1
             CollectParameters(2);
@@ -650,11 +653,14 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             gVehiclePool->GetAtRef(gScriptParams[0].iParam)->m_areaCode = (unsigned char)gScriptParams[1].iParam;
             return 0;
         case 0x844: // condition: text label variable is empty
-            UpdateCompareFlag(*(char*)GetPointerToScriptVariable(2) == 0);
+            UpdateCompareFlag(strcmp((char*)GetPointerToScriptVariable(2), "") == 0);
             return 0;
         case 0x881: // pad (param 0) +0x11b = param 1 ? 0 : 1
             CollectParameters(2);
-            CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerFireWeapon = gScriptParams[1].iParam ? false : true;
+            if (gScriptParams[1].iParam)
+                CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerFireWeapon = false;
+            else
+                CPad::GetPad(gScriptParams[0].iParam)->m_bDisablePlayerFireWeapon = true;
             return 0;
         case 0x850: { // ped (param 0) task: follow the footsteps of ped (param 1)
             CollectParameters(2);
@@ -748,6 +754,8 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             StoreParameters(1);
             return 0;
         case 0x845: // condition: local text label (kind 1) == "" (strcmp), asm 0x476869
+            UpdateCompareFlag(strcmp((char*)GetPointerToScriptVariable(1), "") == 0);
+            return 0;
         case 0x847: // same compare, asm 0x4768fc
             UpdateCompareFlag(strcmp((char*)GetPointerToScriptVariable(1), "") == 0);
             return 0;

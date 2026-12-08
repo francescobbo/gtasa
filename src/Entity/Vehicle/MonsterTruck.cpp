@@ -9,7 +9,10 @@
 #include "ColDisk.h"
 #include "ColModel.h"
 #include "ColData.h"
+#include "ColDisk.h"
 #include "HandlingData.h"
+#include "CollisionTests.h"
+#include "Physical.h"
 float g_94b3a8 = 0.1f; // 0x94b3a8
 extern float gTimeStep;                                                     // 0xc0fd50
 extern float g_94b3a4;                                                     // 0x94b3a4
@@ -17,6 +20,7 @@ float g_94b3e0 = -0.05f; // 0x94b3e0
 float g_94b3e4 = 0.05f; // 0x94b3e4
 void* RwMalloc(size_t size, unsigned int hint);                             // 0x778660 (rw_api.h: RwUInt32 hint)
 void RwFree(void* p);                                                      // 0x778680
+extern double __CIsqrt(...);                                               // 0x853d40 (same as Vehicle.cpp)
 
 // 0x6fc670
 bool CMonsterTruck::SetUpWheelColModel(CColModel* colModel) { return false; }
@@ -653,13 +657,13 @@ void CMonsterTruck::Vfunc70() {
     float rest[4][3]; // ebp-0xdc: frame offsets per wheel, scaled
     float rel[4][3];  // ebp-0x7c: wheel points relative to the centre
     CVector* frame = &this->m_matrix->at;
-    CVector* centre = GetPosition();
     for (int i = 0; i < 4; i++) {
         rest[i][0] = frame->x * (float)-1.0;
         rest[i][1] = frame->y * (float)-1.0;
         rest[i][2] = frame->z * (float)-1.0;
         CVector* wheel = &this->m_wheelColPoint[i].point;
         if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
+            CVector* centre = GetPosition();
             rel[i][0] = wheel->x - centre->x;
             rel[i][1] = wheel->y - centre->y;
             rel[i][2] = wheel->z - centre->z;
@@ -670,7 +674,6 @@ void CMonsterTruck::Vfunc70() {
     for (int i = 0; i < 4; i++) {
         if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
             float push = (float)(this->field_998 * g_94b3e0);
-            CVector* c = GetPosition();
             float* spring = &this->m_wheelColPoint[i].point.z;
             ApplySpringCollision(push, (CVector*)rest[i], (CVector*)rel[i], push, 0.0f, (CVector*)spring, rest[i]);
         }
@@ -681,35 +684,146 @@ void CMonsterTruck::Vfunc70() {
 // 0x6fd550
 // draft: per-wheel contact update with a second entity (vtable slot 22). Not matched yet.
 int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) {
-    CColPoint* flags = colPoints; // sic: a draft that tests the pointer's value as a signed int
     if ((this->m_typeStatus & 0xf8) != 0x10) {
         this->m_vehicleFlagBytes[3] |= 1;
     }
-    CColModel* col = GetColModel();
+    CColModel* colA = GetColModel();
+    // The wheel positions at entry. ProcessColModels_417140 writes the line distances into the same array.
     float dist[4];
     for (int i = 0; i < 4; i++) {
         dist[i] = this->m_wheelPosition[i];
     }
     int count = 0;
-    for (int i = 0; i < 4; i++) {
-        if (dist[i] < 0.0f) {
+    if ((m_physicalFlags & 0x9000) != 0 || (other->m_typeStatus & 7) == 3) {
+        colA->m_pColData->field_6 = 0;
+    }
+    if (other->m_matrix == 0) {
+        other->AllocateMatrix();
+        other->m_placement.UpdateMatrix(other->m_matrix);
+    }
+    CMatrix* mA = (CMatrix*)this->m_matrix;
+    CColModel* colB = other->GetColModel();
+    int numPoints = ProcessColModels_417140(mA, colA, (CMatrix*)other->m_matrix, colB, colPoints,
+                                            m_wheelColPoint, dist, false);
+    if (colA->m_pColData->field_6 == 0) {
+        colA->m_pColData->field_6 = 4;
+    } else {
+        for (int i = 0; i < 4; i++) {
+            char* rec = (char*)&m_wheelColPoint[i] + 8; // per-wheel record, stride 0x2c (unnamed)
+            // skip while the wheel is at or past its distance (fcompp: wheel >= dist); NaN enters the body
+            if (this->m_wheelPosition[i] >= dist[i]) {
+                continue;
+            }
+            if (!((this->m_flags & 1) != 0 || numPoints == 0)) {
+                continue;
+            }
             count++;
+            m_fWheelsSuspensionCompression[i] = 0.0f;
+            this->m_wheelPosition[i] = dist[i];
+            m_anCollisionLighting[i] = (unsigned char)rec[0x1d];
+            unsigned char otherType = other->m_typeStatus & 7;
+            if (otherType == 2 || otherType == 4) {
+                CEntity** ref = (CEntity**)((char*)&this->m_wheelPosition[i] + 0xb0);
+                *ref = other;
+                other->RegisterReference(ref);
+            }
+            // the record's point (floats at rec-8) relative to the other entity's position
+            CVector* pt = (CVector*)(rec - 8);
+            CVector* pos = other->GetPosition();
+            CVector* rel = &m_vWheelCollisionPos[i];
+            rel->x = pt->x - pos->x;
+            rel->y = pt->y - pos->y;
+            rel->z = pt->z - pos->z;
+            if (otherType == 2) {
+                m_anCollisionLighting[i] = ((CVehicle*)other)->m_anCollisionLighting[i];
+            }
+            m_nContactSurface = (unsigned char)rec[0x1b];
+            if (otherType == 1) {
+                m_pEntityWeAreOn = other;
+                this->m_flags = (this->m_flags & 0x3fffffff) | (other->m_flags & 0xc0000000);
+            }
         }
     }
-    if (count == 0 && (intptr_t)flags <= 0) {
-        return 0;
+    if (numPoints > 0 || count > 0) {
+        this->AddCollidedEntity(other);
+        if ((other->m_typeStatus & 7) != 1) {
+            ((CPhysical*)other)->AddCollidedEntity(this);
+        }
+        if (numPoints > 0) {
+            unsigned char t = other->m_typeStatus & 7;
+            if (t == 1 || (t == 4 && (((CPhysical*)other)->m_physicalFlags & 4) != 0)) {
+                this->m_flags |= 0x1000;
+            }
+        }
     }
-    col->m_pColData->field_6 = 0; // the asm: ecx = [colModel + 0x2c], byte [ecx + 6]
-    return count;
+    return numPoints;
 }
 
 // 0x6fd7a0
 // draft: CMonsterTruck constructor (CAutomobile base with setupSuspension = false).
+// The disks of the model's collision data, the per-wheel suspension and the collision box extents.
 CMonsterTruck::CMonsterTruck(int model, int createdBy) : CAutomobile(model, createdBy, false) {
     this->field_988 = 1.0f;
     this->field_98c = 1.0f;
     this->field_990 = 1.0f;
     this->field_994 = 1.0f;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
+    CColModel* colModel = mi->m_pColModel;
+    CColData* colData = colModel->m_pColData;
     this->field_998 = (float)(mi->m_fWheelSizeFront * 0.5);
+    if (colData->m_pDisks == NULL) {
+        colData->field_7 |= 1;
+        colData->field_6 = 4;
+        colData->m_pDisks = (CColDisk*)RwMalloc(0x90, 0);
+    } else if (!(colData->field_7 & 1)) {
+        RwFree(colData->m_pDisks);
+        colData->field_7 |= 1;
+        colData->field_6 = 4;
+        colData->m_pDisks = (CColDisk*)RwMalloc(0x90, 0);
+    }
+    CVector wheelPos; // [ebp-0x40]: GetWheelPosn output
+    CVector end;      // [ebp-0x34]: x is set per wheel, y and z stay 0
+    end.y = 0.0f;
+    end.z = 0.0f;
+    tHandlingData* handling = (tHandlingData*)this->m_pHandlingData;
+    for (int i = 0; i < 4; i++) {
+        mi->GetWheelPosn(i, &wheelPos, false);
+        end.x = (i < 2) ? -1.0f : 1.0f; // 0x8a1dc8 = -1.0f
+        float radius = (float)(this->field_998 * 0.6000000238418579);
+        CColDisk* disk = &colData->m_pDisks[i];
+        disk->Set(this->field_998, wheelPos, end, radius, 0x3c, 0xd, 0xff);
+        switch (i) {
+        case 1: disk->flag = 0xf; break;
+        case 2: disk->flag = 0xe; break;
+        case 3: disk->flag = 0x10; break;
+        }
+        this->m_aSuspensionSpringLength[i] = handling->m_fSuspensionUpperLimit + wheelPos.z;
+        this->m_aSuspensionLineLength[i] = wheelPos.z + handling->m_fSuspensionLowerLimit;
+    }
+    float ratio = 1.0f - 1.0f / (float)(handling->m_fSuspensionForceLevel * 4.0); // 0x8a1de8 = 4.0
+    float t = ratio * (this->m_aSuspensionSpringLength[0] - this->m_aSuspensionLineLength[0]);
+    this->m_fFrontHeightAboveRoad = t - this->m_aSuspensionSpringLength[0] + this->field_998;
+    this->m_fRearHeightAboveRoad = this->m_fFrontHeightAboveRoad;
+    for (int k = 0; k < 4; k++) {
+        this->m_wheelPosition[k] = (float)(mi->Func_6ce0b0(true) * 0.5 - this->m_fFrontHeightAboveRoad);
+        this->m_fWheelsSuspensionCompression[k] = 1.0f;
+    }
+    // the collision box: min at +0, max at +0xc; the bounding sphere radius at +0x24
+    float q = this->m_fFrontHeightAboveRoad - this->field_998;
+    if (colModel->m_vecMin.z > q) {
+        colModel->m_vecMin.z = q;
+    }
+    float minLen = (float)__CIsqrt(colModel->m_vecMin.x * colModel->m_vecMin.x + colModel->m_vecMin.y * colModel->m_vecMin.y + colModel->m_vecMin.z * colModel->m_vecMin.z);
+    float maxLen = (float)__CIsqrt(colModel->m_vecMax.x * colModel->m_vecMax.x + colModel->m_vecMax.y * colModel->m_vecMax.y + colModel->m_vecMax.z * colModel->m_vecMax.z);
+    float r;
+    if (maxLen < minLen) {
+        r = minLen;
+    } else {
+        r = (float)__CIsqrt(colModel->m_vecMax.x * colModel->m_vecMax.x + colModel->m_vecMax.y * colModel->m_vecMax.y + colModel->m_vecMax.z * colModel->m_vecMax.z);
+    }
+    if (colModel->m_boundSphereRadius < r) {
+        colModel->m_boundSphereRadius = r;
+    }
+    this->m_autoFlags |= 0x80;
+    this->m_nVehicleSubType = 1;
 }

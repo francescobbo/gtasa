@@ -145,7 +145,7 @@ extern float gTimeStep;        // 0xc0fd50
 char StartFireAt(CVector pos, int gen, int a, char script, float strength);                                              // 0x54a170
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
-static void SetOnFireFromPlayerNear_54a2(CFire* f) {
+static __forceinline void SetOnFireFromPlayerNear_54a2(CFire* f) { // the original inlines it at both uses
     ((CPed*)FindPlayerPed(-1))->Func_626c80();
     gFireManager.StartFire((CPhysical*)FindPlayerPed(-1), f->m_EntityStartedFire, 0.8f, 1, 7000, 100);
 }

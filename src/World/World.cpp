@@ -1090,8 +1090,10 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                             e->SetIsStatic(0);
                             ((CPhysical*)e)->AddToMovingList();
                             if (model == (int)g_93fe1c && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
-                                CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-                                gFx.Func_4a7570(p);
+                                if (e->m_matrix)
+                                    gFx.Func_4a7570(&e->m_matrix->pos);
+                                else
+                                    gFx.Func_4a7570((CVector*)&e->m_placement);
                                 ((CObject*)e)->m_objectFlags |= 0x40;
                             } else if ((e->m_typeStatus & 7) == 4 && (char)(((CObject*)e)->m_objectData)->causesExplosion == 0) {
                                 ((CObject*)e)->m_objectFlags |= 0x40;
@@ -1167,9 +1169,8 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             Multiply3x3_VM(&localCenter, &negD, e->m_matrix);
             CColSphere sph;
             sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
-            CColModel* colModel = e->GetColModel();
             CColBox box;
-            box.Set(*(const CVector*)colModel, colModel->m_vecMax, 0, 0, 0xff);
+            box.Set(*(const CVector*)e->GetColModel(), e->GetColModel()->m_vecMax, 0, 0, 0xff);
             float minDistSq = 1e+05f;
             CColPoint colPoint;
             CVector hitOff;

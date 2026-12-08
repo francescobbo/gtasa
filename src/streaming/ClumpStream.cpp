@@ -139,6 +139,7 @@ void* Func_760ee0(RwStream* stream) {
     int size, version, tmp;
     int hdr[3];
     rwFrameList lock;
+    IntArrayDraft geoms; // -0x20: the original's 8-byte array (ebx to 760be0, pushed to 760db0, esi to 760e90)
     if (RwStreamFindChunk(stream, 1, (RwUInt32 *)(&size), (RwUInt32 *)(&version)) == 0)
         return nullptr;
     if (RwStreamRead(stream, hdr, 0xc) != 0xc)
@@ -157,7 +158,7 @@ void* Func_760ee0(RwStream* stream) {
         RpClumpDestroy(clump);
         return nullptr;
     }
-    if (Func_760be0((IntArrayDraft*)&lock, stream) == 0) { // draft: the original's geometry list here is not recovered (same 8-byte layout)
+    if (Func_760be0(&geoms, stream) == 0) {
         _rwFrameListDeinitialize(&lock);
         RpClumpDestroy(clump);
         return nullptr;
@@ -165,22 +166,21 @@ void* Func_760ee0(RwStream* stream) {
     clump->object.parent = lock.frames[0];
     for (int i = 0; i < hdr[0]; i++) {
         if (RwStreamFindChunk(stream, 0x14, 0, (RwUInt32 *)(&tmp)) == 0) {
-            Func_760e90(&gIntArr_d137a4);
+            Func_760e90(&geoms);
             _rwFrameListDeinitialize(&lock);
             RpClumpDestroy(clump);
             return nullptr;
         }
-        // draft: the original's second array argument is not recovered; geoms passed as the global
-        RpAtomic* atomic = Func_760db0(stream, &lock, &gIntArr_d137a4);
+        RpAtomic* atomic = Func_760db0(stream, &lock, &geoms);
         if (atomic == nullptr) {
-            Func_760e90(&gIntArr_d137a4);
+            Func_760e90(&geoms);
             _rwFrameListDeinitialize(&lock);
             RpClumpDestroy(clump);
             return nullptr;
         }
         RpClumpAddAtomic(clump, atomic);
     }
-    Func_760e90(&gIntArr_d137a4);
+    Func_760e90(&geoms);
     _rwFrameListDeinitialize(&lock);
     return clump;
 }

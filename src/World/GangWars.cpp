@@ -981,18 +981,28 @@ bool CreateDefendingGroup(int unused) {
             CTask* task = new CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 2);
             CEventScriptCommand ev(3, task, false);
             newPed->m_intelligence->GetEventGroup()->Add(&ev, false);
-            newPed->m_nWeaponAccuracy = (unsigned char)(int)((float)90.0 - g_9e2620 * (float)60.0);
+            unsigned int acc = (unsigned int)(90.0 - g_9e2620 * 60.0);
+            newPed->m_nWeaponAccuracy = (unsigned char)acc;
             unsigned dm = GetPedTypeBit(0);
             ((CPed*)newPed)->m_acquaintance.SetAsAcquaintance(4, dm);
-            int weap = 0x16;
             switch (i & 3) {
-                case 0: weap = 0x16; break;
-                case 1: weap = 0x1c; break;
-                case 2: weap = 0x19; break;
-                case 3: weap = 0x1d; break;
+                case 0:
+                    ((CPed*)newPed)->SetPendingWeapon(0x16, 5000);
+                    ((CPed*)newPed)->SetCurrentWeapon(0x16);
+                    break;
+                case 1:
+                    ((CPed*)newPed)->SetPendingWeapon(0x1c, 5000);
+                    ((CPed*)newPed)->SetCurrentWeapon(0x1c);
+                    break;
+                case 2:
+                    ((CPed*)newPed)->SetPendingWeapon(0x19, 5000);
+                    ((CPed*)newPed)->SetCurrentWeapon(0x19);
+                    break;
+                case 3:
+                    ((CPed*)newPed)->SetPendingWeapon(0x1d, 5000);
+                    ((CPed*)newPed)->SetCurrentWeapon(0x1d);
+                    break;
             }
-            ((CPed*)newPed)->SetPendingWeapon(weap, 5000);
-            ((CPed*)newPed)->SetCurrentWeapon(weap);
             newPed->field_474 |= 0x3000u;
             int poolIdx = gPedPool->GetIndex(newPed);
             unsigned int color =

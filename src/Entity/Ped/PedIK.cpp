@@ -38,6 +38,7 @@
 #include "World.h"
 char gPedGroupActive[8]; // 0xc96768
 WeaponEffectRecord gWeaponEffects_d162e8[21]; // 0xd162e8
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float Func_62f090();                                                                                          // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
 int Func_62ef20(short type);                                                                                  // 0x62ef20 a model for the ped type
@@ -1607,8 +1608,9 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
     if (!Func_624980(p, len, -1, 0, 1, 1, 1))
         return 0;
     int placed = 0;
-    int groupCount = 0;
     CPed* peds[8];
+    // the first candidate point (ped 0's spot, saved at i == 0): later spots must be in its line of sight, within 1.0 in height
+    float first[3] = {0.0f, 0.0f, 0.0f};
     for (int i = 0; i < a1 && placed < 8; i++) { // shortcut: capped at 8 peds (local array size)
         float jitter = (float)(rand() / 32767.0);
         jitter = jitter * 0.4000000059604645 - 0.20000000298023224;
@@ -1630,19 +1632,54 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
         if (h < p->z)
             h = p->z;
         float cand[3] = {px, py, h};
+        if (i == 0) {
+            first[0] = cand[0];
+            first[1] = cand[1];
+            first[2] = cand[2];
+        }
         int model = Func_62ef20((short)(a0 - 7));
         if ((gModelInfos[model]->m_pRwObject) == 0)
             continue;
-        // shortcut: the sweep-group object filter (FUN_00624980 9-slot result) is not written out yet
-        CPed* np = AddPed(a0, model, (CVector*)cand, 0);
-        if (!np)
+        // objects already within the model's bounding sphere of the spot (9 slots); a slot that is not one of our peds blocks it
+        CEntity* hits[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+        Func_624980((CVector*)cand, gModelInfos[model]->m_pColModel->m_boundSphereRadius, 9, hits, 1, 1, 1);
+        bool blocked = false;
+        for (int k = 0; k < 9 && !blocked; k++) {
+            if (!hits[k])
+                continue;
+            bool ours = false;
+            for (int j = 0; j < placed; j++) {
+                if (hits[k] == (CEntity*)peds[j]) {
+                    ours = true;
+                    break;
+                }
+            }
+            if (!ours)
+                blocked = true;
+        }
+        // the first spot needs no test; later ones need line of sight to it and a height within 1.0 of it
+        bool clear = true;
+        bool level = true;
+        if (i != 0) {
+            clear = IsLineOfSightClear((CVector*)cand, (CVector*)first, true, false, false, false, false, false, false);
+            level = fabs(cand[2] - first[2]) < 1.0f;
+        }
+        if (blocked || !clear || !level)
             continue;
+        CPed* np = AddPed(a0, model, (CVector*)cand, 0);
+        if (!np) {
+            RemovePed_62e8f0(0); // sic: the original calls the removal with a null ped here
+            continue;
+        }
         peds[placed++] = np;
-        groupCount = placed;
+        // heading of the ped towards the group's first spot, from p to the spot (both fields, as the original stores them)
+        float ang = GetRadianAngleBetweenPoints_54cae0(p->x, p->y, cand[0], cand[1]);
+        np->m_fCurrentRotation = ang;
+        np->m_fAimingRotation = ang;
         SetClumpPluginInt(np->m_rwObject, 0);
     }
     if (placed == 0) {
-        for (int i = 0; i < groupCount; i++)
+        for (int i = 0; i < placed; i++)
             RemovePed_62e8f0((CEntity*)peds[i]);
         return 0;
     }

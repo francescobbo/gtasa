@@ -64,7 +64,7 @@ void SetStatValue(unsigned short stat, float v);            // 0x570900
 CVector* Multiply3x3_VM(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
-#pragma inline_depth(0)
+#pragma inline_depth(1)
 // commands 1400-1499; written lazily: a command not written yet stops at its original case label
 void Func_570a10(unsigned short a, int b);                        // 0x570a10
 bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
@@ -211,24 +211,37 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
-        case 0x5bf:
-        case 0x5c0: { // task look at ped / vehicle (ped or -1: the open sequence, target, time; -1 20 s, -2 forever)
+        case 0x5bf: { // task look at ped (ped or -1: the open sequence, target ped, time; -1 20 s, -2 forever); separate bodies as in the original
             CollectParameters(3);
-            bool atVeh = command == 0x5c0;
             int ped = gScriptParams[0].iParam, time = gScriptParams[2].iParam;
             if (time == -1)
                 time = 20000;
             else if (time == -2)
-                time = atVeh ? 0x7fffffff : -1;
-            CEntity* target = atVeh ? (CEntity*)gVehiclePool->GetAtRef(gScriptParams[1].iParam) : (CEntity*)gPedPool->GetAtRef(gScriptParams[1].iParam);
-            int how = atVeh ? -1 : 5;
+                time = -1;
+            CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
             if (ped != -1) {
-                gIkMgr.LookAt(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT",
-                                       gPedPool->GetAtRef(ped), target, time, how, 0, false, 0.25f, 500, 6, 1);
+                gIkMgr.LookAt("COMMAND_TASK_LOOK_AT", gPedPool->GetAtRef(ped), (CEntity*)target, time, 5, 0, false, 0.25f, 500, 6, 1);
                 return 0;
             }
             CVector zero = {0.0f, 0.0f, 0.0f};
-            CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(target, time, how, zero, 1, 0.25f, 1000, 3);
+            CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt((CEntity*)target, time, 5, zero, 1, 0.25f, 1000, 3);
+            gSequences[gOpenSequence].AddTask((CTask*)t);
+            return 0;
+        }
+        case 0x5c0: { // task look at vehicle (-2: 0x7fffffff, how -1)
+            CollectParameters(3);
+            int ped = gScriptParams[0].iParam, time = gScriptParams[2].iParam;
+            if (time == -1)
+                time = 20000;
+            else if (time == -2)
+                time = 0x7fffffff;
+            CEntity* target = (CEntity*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
+            if (ped != -1) {
+                gIkMgr.LookAt("COMMAND_TASK_LOOK_AT_VEHICLE", gPedPool->GetAtRef(ped), target, time, -1, 0, false, 0.25f, 500, 6, 1);
+                return 0;
+            }
+            CVector zero = {0.0f, 0.0f, 0.0f};
+            CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(target, time, -1, zero, 1, 0.25f, 1000, 3);
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
         }
@@ -271,15 +284,17 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
-        case 0x5c7:
-        case 0x5c8: { // task run anim UseAtm / ScratchHead (ped), its vtable set
+        case 0x5c7: { // task run anim UseAtm (ped), its vtable set; separate bodies as in the original
             CollectParameters(1);
             int ped = gScriptParams[0].iParam;
-            CTaskSimpleRunAnim* t;
-            if (command == 0x5c7)
-                t = new CTaskSimpleUseAtm();
-            else
-                t = new CTaskSimpleScratchHead();
+            CTaskSimpleUseAtm* t = new CTaskSimpleUseAtm();
+            GivePedScriptedTask(ped, ((void*)t), command);
+            return 0;
+        }
+        case 0x5c8: { // ScratchHead
+            CollectParameters(1);
+            int ped = gScriptParams[0].iParam;
+            CTaskSimpleScratchHead* t = new CTaskSimpleScratchHead();
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
@@ -398,7 +413,10 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x59c: { // 0xc0fd80 .Func_450740(the next global variable's offset, param 0 != 0)
             unsigned short var = GetIndexOfGlobalVariable();
             CollectParameters(1);
-            gOnscreenTimer.SetCounterFlashWhenFirstDisplayed(var, gScriptParams[0].iParam ? 1 : 0);
+            if (gScriptParams[0].iParam)
+                gOnscreenTimer.SetCounterFlashWhenFirstDisplayed(var, 1);
+            else
+                gOnscreenTimer.SetCounterFlashWhenFirstDisplayed(var, 0);
             return 0;
         }
         case 0x59d: { // build the shuffled list 0xabbba0: 52 passes, each 'param 0' random picks from a shrinking pool
@@ -662,19 +680,25 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
-        case 0x5c4:
-        case 0x5c9: { // tasks 0x494270 / 0x4938d0 (ped, time; -1 20 s, -2 forever)
+        case 0x5c4: { // task 0x494270 HandsUp (ped, time; -1 20 s, -2 forever); separate bodies as in the original
             CollectParameters(2);
             int ped = gScriptParams[0].iParam, time = gScriptParams[1].iParam;
             if (time == -1)
                 time = 20000;
             else if (time == -2)
                 time = 0x7fffffff;
-            CTaskSimpleRunTimedAnim* t;
-            if (command == 0x5c4)
-                t = new CTaskSimpleHandsUp(time);
-            else
-                t = new CTaskSimpleLookAbout(time);
+            CTaskSimpleHandsUp* t = new CTaskSimpleHandsUp(time);
+            GivePedScriptedTask(ped, ((void*)t), command);
+            return 0;
+        }
+        case 0x5c9: { // task 0x4938d0 LookAbout
+            CollectParameters(2);
+            int ped = gScriptParams[0].iParam, time = gScriptParams[1].iParam;
+            if (time == -1)
+                time = 20000;
+            else if (time == -2)
+                time = 0x7fffffff;
+            CTaskSimpleLookAbout* t = new CTaskSimpleLookAbout(time);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
         }
@@ -777,17 +801,29 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             UpdateCompareFlag(r);
             return 0;
         }
-        case 0x5a9:
-        case 0x5aa: { // string var = label (8 chars)
-            char* v = (char*)GetPointerToScriptVariable(command == 0x5a9 ? 2 : 1);
+        case 0x5a9: { // string var = label (8 chars); separate bodies as in the original
+            char* v = (char*)GetPointerToScriptVariable(2);
             char label[8];
             ReadTextLabel(label, 8);
             strncpy(v, label, 8);
             return 0;
         }
-        case 0x5ad:
-        case 0x5ae: { // string var == label (8 chars)
-            char* v = (char*)GetPointerToScriptVariable(command == 0x5ad ? 2 : 1);
+        case 0x5aa: {
+            char* v = (char*)GetPointerToScriptVariable(1);
+            char label[8];
+            ReadTextLabel(label, 8);
+            strncpy(v, label, 8);
+            return 0;
+        }
+        case 0x5ad: { // string var == label (8 chars)
+            char* v = (char*)GetPointerToScriptVariable(2);
+            char label[8];
+            ReadTextLabel(label, 8);
+            UpdateCompareFlag(strncmp(v, label, 8) == 0);
+            return 0;
+        }
+        case 0x5ae: {
+            char* v = (char*)GetPointerToScriptVariable(1);
             char label[8];
             ReadTextLabel(label, 8);
             UpdateCompareFlag(strncmp(v, label, 8) == 0);

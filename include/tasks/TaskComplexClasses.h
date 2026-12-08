@@ -1780,7 +1780,7 @@ public:
     int field_28;                                                                     // +0x28
     int field_2c;                                                                     // +0x2c
     char m_competence;                                                                    // +0x30 (gta-reversed, by use)
-    char pad_31;
+    char m_strafeSide; // +0x31 side of the sidestep (1 = along +right, flipped when the line of sight is blocked; by use in CreateNextSubTask)
     char field_32; // +0x32 (+0x32..+0x35 cleared as one dword by the ctor)
     char m_bShotFiredByPlayer; // +0x33 (from the parent's flag bit 0, 0x646b90) (gta-reversed, by use)
     char field_34; // +0x34

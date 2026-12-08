@@ -790,13 +790,16 @@ void Func_41e650(CVehicle* veh) {
         if (o == v || (o->m_vehicleFlagBytes[0] & 6) || (o->m_vehicleLowerFlagBytes[2] & 8)) continue;
         if (((CVehicleModelInfo*)gModelInfos[o->m_modelIndex])->m_nVehicleClass == 5) continue;
 
-        CVector* vp = Pos_41e((CEntity*)v);
+        // v's position is GetPosition (0x404b30), called at each use as in the original (5 calls); o's is inlined
         CVector* op = Pos_41e((CEntity*)o);
-        float dz = vp->z - op->z;
-        if (dz < 0.0f) dz = -dz;
+        float dz = v->GetPosition()->z - op->z;               // 0x41e78a
+        if (dz < 0.0f)
+            dz = v->GetPosition()->z - op->z;                 // 0x41e7c8
+        else
+            dz = -(v->GetPosition()->z - op->z);              // 0x41e7af
         if (dz >= (float)5.0) continue;
-        float dx = op->x - vp->x;
-        float dy = op->y - vp->y;
+        float dx = op->x - v->GetPosition()->x;               // 0x41e7f1
+        float dy = op->y - v->GetPosition()->y;               // 0x41e810
         float dist = sqrtf(dx * dx + dy * dy);
         if (!(dist < speed * (float)45.0 + (float)40.0)) continue;
         float oSpeed = sqrtf(o->m_moveSpeed[0] * o->m_moveSpeed[0] + o->m_moveSpeed[1] * o->m_moveSpeed[1]);

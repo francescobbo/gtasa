@@ -26,6 +26,7 @@
 #include "BaseModelInfo.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "PlayerPedData.h"
 #include "Camera.h"
 #include "Vector2D.h"
 #include "tasks/TaskComplexSeekEntity.h"
@@ -1113,15 +1114,18 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 unsigned short g_946bb0 = 250; // 0x946bb0 the word passed to 0x5fb420
 
 // 0x648900
-// draft: the shot's aim point. Muzzle, target and the vehicle-plane offset are translated from the
-// original's control flow; the player-state branch (state 0x31/0x37) is a placeholder, not matching yet.
+// Fires the drive-by shot. The aim line runs from the muzzle (the weapon's fire offset through the ped's hand bone) to the
+// target (the camera's aim line for a player in cam modes 0x31 / 0x37, else the target entity / offset). The aim point is
+// where that line leaves the vehicle's bounding box on the side the ped shoots to (right, left, back, else front), or the
+// muzzle when the line does not head that way.
 void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     CVector muzzle = m_pWeaponInfo->m_vecFireOffset;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, ped->m_apBones[24]->nodeId);
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + bone));
 
-    CVehicle* veh = (((ped->m_pVehicle)));
+    CVehicle* veh = ped->m_pVehicle;
+    CColModel* box = gModelInfos[veh->m_modelIndex]->m_pColModel;
     CVector* vehPos = veh->m_matrix == nullptr ? (CVector*)&veh->m_placement
                                                : &veh->m_matrix->pos;
     CVector dir;
@@ -1129,41 +1133,118 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     dir.y = muzzle.y - vehPos->y;
     dir.z = muzzle.z - vehPos->z;
 
-    if (ped->IsPlayer())
-        return; // placeholder: the player-state branch is not translated yet
-
-    CVector aim; // target minus muzzle
-    CEntity* target = m_pTargetEntity;
-    if (!target) {
-        aim.x = m_vecCoords.x - muzzle.x;
-        aim.y = m_vecCoords.y - muzzle.y;
-        aim.z = m_vecCoords.z - muzzle.z;
-    } else {
-        if (!target->m_matrix) {
-            target->AllocateMatrix();
-            target->m_placement.UpdateMatrix(target->m_matrix);
+    CVector aim; // the aim direction
+    CVector aimPoint;
+    if (ped->IsPlayer()) {
+        float range = 20.0f;
+        CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
+        unsigned short mode = cam->m_nMode;
+        if (mode == 0x31) {
+            CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            CVector* src = cam->GetSource();
+            CVector d = {pp->x - src->x, pp->y - src->y, pp->z - src->z};
+            range = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
+            range = (float)(range + 20.0);
+        } else if (mode != 0x37) {
+            return;
         }
-        CVector p;
-        CVector* tp = MultiplyMatrixWithVector(&p, target->m_matrix, &m_vecCoords);
-        aim.x = tp->x - muzzle.x;
-        aim.y = tp->y - muzzle.y;
-        aim.z = tp->z - muzzle.z;
+        CVector start;
+        gCamera.Func_521880(range, muzzle, &start.x, &aim.x);
+        aim.x = aim.x - muzzle.x;
+        aim.y = aim.y - muzzle.y;
+        aim.z = aim.z - muzzle.z;
+        ped->m_playerData->m_fAttackButtonCounter = 0.0f;
+    } else {
+        CEntity* target = m_pTargetEntity;
+        if (target) {
+            if (!target->m_matrix) {
+                target->AllocateMatrix();
+                target->m_placement.UpdateMatrix(target->m_matrix);
+            }
+            CVector p;
+            CVector* tp = MultiplyMatrixWithVector(&p, target->m_matrix, &m_vecCoords);
+            aim.x = tp->x - muzzle.x;
+            aim.y = tp->y - muzzle.y;
+            aim.z = tp->z - muzzle.z;
+        } else {
+            aim.x = m_vecCoords.x - muzzle.x;
+            aim.y = m_vecCoords.y - muzzle.y;
+            aim.z = m_vecCoords.z - muzzle.z;
+        }
     }
-    // the vehicle-plane offset: the component of dir along the vehicle's up vector (ghidra FUN_00410150)
-    float along = DotProduct(dir, veh->m_matrix->up);
-    (void)along; // draft: the solver that consumes it is not translated yet
+    aim.Normalise();
 
-    // the arguments as the asm passes them at 0x648f9c: the muzzle twice, the target, the target offset (field_38, through the
-    // target's matrix; none when field_38 is zero) and the aim point. Draft: the aim point is the muzzle here; the original
-    // moves it along the vehicle-plane intersection branches (0x648b2f..0x648eb8), which are not ported.
-    CVector aimPoint = muzzle;
-    CVector tgtOff = m_vecCoords;
-    bool noOff = m_vecCoords.x == 0.0f && m_vecCoords.y == 0.0f && m_vecCoords.z == 0.0f;
-    if (target && !noOff) {
-        CVector tmp;
-        tgtOff = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &tgtOff);
+    aimPoint = muzzle;
+    CMatrix* vm;
+    float d;
+    unsigned short animId = m_pAnimAssoc ? (unsigned short)m_pAnimAssoc->animId : 0;
+    if ((m_pAnimAssoc && (animId == 0xe7 || animId == 0xec)) || field_14 == 1) {
+        // right side: the plane x = min.x - 0.2 in the vehicle's frame
+        vm = ped->m_pVehicle->m_matrix;
+        d = vm->right.y * aim.y + vm->right.x * aim.x + vm->right.z * aim.z;
+        d = -d;
+        if (d > 0.1) {
+            float S = vm->right.y * dir.y + vm->right.x * dir.x + vm->right.z * dir.z;
+            float X = (float)(box->m_vecMin.x - S - 0.2);
+            float f = X / d;
+            aimPoint.x = aim.x * f + muzzle.x;
+            aimPoint.y = aim.y * f + muzzle.y;
+            aimPoint.z = aim.z * f + muzzle.z;
+        }
+    } else if ((m_pAnimAssoc && (animId == 0xeb || animId == 0xe8)) || field_14 == 3) {
+        // left side: the plane x = max.x + 0.2
+        vm = ped->m_pVehicle->m_matrix;
+        d = vm->right.y * aim.y + vm->right.x * aim.x + vm->right.z * aim.z;
+        if (d > 0.1) {
+            float S = vm->right.y * dir.y + vm->right.x * dir.x + vm->right.z * dir.z;
+            float X = (float)(box->m_vecMax.x - S + 0.2);
+            float f = X / d;
+            aimPoint.x = aim.x * f + muzzle.x;
+            aimPoint.y = aim.y * f + muzzle.y;
+            aimPoint.z = aim.z * f + muzzle.z;
+        }
+    } else if ((m_pAnimAssoc && (animId == 0xea || animId == 0xee)) || field_14 == 2) {
+        // back: the plane y = min.y - 0.2 (the matrix's up row is the vehicle's heading)
+        vm = ped->m_pVehicle->m_matrix;
+        d = vm->up.y * aim.y + vm->up.x * aim.x + vm->up.z * aim.z;
+        d = -d;
+        if (d > 0.1) {
+            float S = vm->up.y * dir.y + vm->up.x * dir.x + vm->up.z * dir.z;
+            float X = (float)(box->m_vecMin.y - S - 0.2);
+            float f = X / d;
+            aimPoint.x = aim.x * f + muzzle.x;
+            aimPoint.y = aim.y * f + muzzle.y;
+            aimPoint.z = aim.z * f + muzzle.z;
+        }
+    } else {
+        // front: the plane y = max.y + 0.2
+        vm = ped->m_pVehicle->m_matrix;
+        d = DotProduct(aim, vm->up);
+        if (d > 0.1) {
+            float X = (float)((double)box->m_vecMax.y - DotProduct(dir, vm->up) + 0.2);
+            float f = X / d;
+            aimPoint.x = aim.x * f + muzzle.x;
+            aimPoint.y = aim.y * f + muzzle.y;
+            aimPoint.z = aim.z * f + muzzle.z;
+        }
     }
-    (&ped->m_weapons[ped->m_currentWeaponSlot])->Fire(ped, &muzzle, &muzzle, target, noOff ? 0 : &tgtOff, &aimPoint);
+
+    ped->m_member50c.m_flags |= 1;
+    CEntity* target = m_pTargetEntity;
+    CWeapon* weapon = &ped->m_weapons[ped->m_currentWeaponSlot];
+    if (m_vecCoords.x == 0.0f && m_vecCoords.y == 0.0f && m_vecCoords.z == 0.0f) {
+        weapon->Fire(ped, &muzzle, &muzzle, target, 0, &aimPoint);
+    } else {
+        CVector tgtOff = m_vecCoords;
+        if (target) {
+            if (!target->m_matrix) {
+                target->AllocateMatrix();
+                target->m_placement.UpdateMatrix(target->m_matrix);
+            }
+            tgtOff = *MultiplyMatrixWithVector(&aim, target->m_matrix, &tgtOff);
+        }
+        weapon->Fire(ped, &muzzle, &muzzle, target, &tgtOff, &aimPoint);
+    }
     ped->Func_5fb420(g_946bb0, 0);
 }
 
@@ -1389,6 +1470,35 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed* p) {
     field_14[9] = (float)(field_14[9] * 1.100000023841858);
 }
 
+// This unit inlines the CTaskSimplePause ctor (0x494050 is its out-of-line copy, in another unit): 0x649c20 has it inline.
+__forceinline CTaskSimplePause::CTaskSimplePause(int duration) {
+    start_time = 0;
+    field_c = 0;
+    *(short*)&field_10 = 0;
+    m_PauseIntervalMs = duration;
+}
+
+// This unit inlines the CTaskSimpleGunControl ctor that 0x649c20 builds (the original never calls 0x63eff0 there).
+__forceinline CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity* e, int) {
+    field_8 = 0;
+    m_targetPos.x = 0.0f;
+    m_targetPos.y = 0.0f;
+    m_targetPos.z = 0.0f;
+    m_moveTarget.x = 0.0f;
+    m_moveTarget.y = 0.0f;
+    m_moveTarget.z = 0.0f;
+    m_targetEntity = e;
+    if (e)
+        e->RegisterReference(&m_targetEntity);
+    m_leisureDurMs = 5000;
+    m_burstAmmoCnt = 5;
+    m_firingTask = 3;
+    m_attackIntervalMult = 1.0f;
+    m_nextAtkTimeMs = 0;
+    command_changed = 1;
+    field_39 = 0;
+}
+
 // 0x649c20
 void* CTaskComplexDestroyCarArmed::Func_649c20(int a, CPed* p) {
     // the original takes the type first and the ped second
@@ -1407,7 +1517,7 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, CPed* p) {
     int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
     if ((info->flags >> 8 & 1) == 0)
-        return 0; // draft: the gun-control task's inline ctor (0x3c bytes, vtable 0x8b8584) is not reproduced
+        return new CTaskSimpleGunControl((CEntity*)m_VehToDestroy, 0);
     return new CTaskSimpleThrowControl((CEntity*)m_VehToDestroy, 0);
 }
 
