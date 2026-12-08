@@ -572,16 +572,15 @@ extern int g_c0f694;                                 // 0xc0f694
 // 0x57a4c0
 float Func_57a4c0(CVector pos) { // returns st0 (a float); the callers copy a CVector (0x57a4c0 copies it on to CalcColoursForPoint)
     bool bVar1;
-    unsigned char local_b4[80];
-    float local_64;
+    CColourSet cs; // the original's CColourSet at ebp-0xb4 (0xac bytes); Ghidra split it as a buffer + local_64 (= +0x50 m_fFarClip)
     float local_8; // the saved g_c0d054 (fld/fstp of the float in the original, 0x57a4d0 and 0x57a517)
 
     bVar1 = g_c0f694 != 0;
     local_8 = g_c0d054;
     g_c0d054 = 0;
     g_c0f694 = 0;
-    CalcColoursForPoint(pos, (CColourSet*)local_b4);
+    CalcColoursForPoint(pos, &cs);
     g_c0d054 = local_8;
     g_c0f694 = (unsigned int)bVar1;
-    return local_64;
+    return cs.m_fFarClip;
 }
