@@ -10595,10 +10595,7 @@ LAB_0051e7a1:
     if (pPlayerData->m_nFireHSMissilePressedTime == 0) {
         pPlayerData->m_nFireHSMissilePressedTime = gTimeMs;
     }
-    iVar8 = Func_772c40(this->m_vecSource.x, this->m_vecSource.y,
-                               this->m_vecSource.z, this->m_vecFront.x,
-                               this->m_vecFront.y, this->m_vecFront.z,
-                               1.2f, iVar7, 0, pPlayerData->m_LastHSMissileTarget);
+    iVar8 = Func_772c40(this->m_vecSource, this->m_vecFront, 1.2f, iVar7, 0, pPlayerData->m_LastHSMissileTarget);
     if ((iVar8 == 0) ||
         (uVar3 = pPlayerData->m_nLastHSMissileLOSBits, gTimeMs - ((uVar3 & 0x7fffffff) == 0) < 0x3e9)) {
         bVar5 = (unsigned char)((unsigned int)pPlayerData->m_nLastHSMissileLOSBits >> 0x1f);

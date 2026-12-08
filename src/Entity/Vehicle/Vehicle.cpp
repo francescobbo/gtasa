@@ -3942,7 +3942,7 @@ void Func_71fac0(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixed
 }
 
 CPosWithFixedPoint* DraftFunc_70ad60_71fb10(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixedPoint to, float t); // 0x71fb10
-CEntity* Func_772c40(float x, float y, float z, float dx, float dy, float dz, float maxRatio, CEntity* exclude, int favourAir, CEntity* preferred); // 0x772c40
+CEntity* Func_772c40(CVector pos, CVector dir, float maxRatio, CEntity* exclude, int favourAir, CEntity* preferred); // 0x772c40
 
 // 0x71fc50
 void Func_71fc50(Sample20* param_1, Sample20* param_2, Sample20* param_3, float* param_4) {
@@ -8268,8 +8268,7 @@ CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
 
     CMatrix* mtx = this->m_matrix;
     CVector* pv = mtx ? &mtx->pos : param_1->m_placement.GetPos();
-    iVar4 = Func_772c40(pv->x, pv->y, pv->z, mtx->up.x,
-                        mtx->up.y, mtx->up.z, 1.2f,
+    iVar4 = Func_772c40(*pv, mtx->up, 1.2f,
                         param_1, 1, param_2);
     local_8 = 0;
     if (this->m_nVehicleSubType == 4) {

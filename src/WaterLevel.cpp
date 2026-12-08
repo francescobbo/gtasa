@@ -133,21 +133,22 @@ void MarkWaterBlockVisible_71ff40(int bx, int by, bool interior) {
 
 // Draft, not matched (the Ghidra output is x87-heavy; argument roles and the block walk are approximate).
 // Takes the point where the segment (a0, a1, a2)-(a3, a4, a5) crosses z = 0, and returns 1 with that
-// point in out[0..1] when a water quad of its block contains it in x / y. Quads are axis-aligned
+// point in out->x/y when a water quad of its block contains it in x / y. Quads are axis-aligned
 // rectangles in water.dat: v[0] min corner, v[1] max x, v[2] max y.
+// draft: the original also writes out->z and returns al (bool)
 // 0x720900
-int Func_720900(float a0, float a1, float a2, float a3, float a4, float a5, float* out) {
-    if (a2 == a5)
-        return 0;
-    float t = -a2 / (a5 - a2);
+bool Func_720900(CVector from, CVector to, CVector* out) {
+    if (from.z == to.z)
+        return false;
+    float t = -from.z / (to.z - from.z);
     if (t < 0.0f || t > 1.0f)
-        return 0;
-    float px = a0 + t * (a3 - a0);
-    float py = a1 + t * (a4 - a1);
+        return false;
+    float px = from.x + t * (to.x - from.x);
+    float py = from.y + t * (to.y - from.y);
     int bx = (int)floor(px / 50.0 + 60.0);
     int by = (int)floor(py / 50.0 + 60.0);
     if ((unsigned)bx >= 12 || (unsigned)by >= 12)
-        return 0;
+        return false;
     unsigned e = gWaterBlocks_cbe200[by + bx * 12];
     if ((e >> 14) == 1) {
         const CWaterQuad& q = gWaterQuads_cbe320[e & 0x3fff];
@@ -155,12 +156,12 @@ int Func_720900(float a0, float a1, float a2, float a3, float a4, float a5, floa
         const CWaterVertex& v1 = gWaterVertices_cbef90[q.v[1]];
         const CWaterVertex& v2 = gWaterVertices_cbef90[q.v[2]];
         if (v0.x <= px && px <= v1.x && v0.y <= py && py <= v2.y) {
-            out[0] = px;
-            out[1] = py;
-            return 1;
+            out->x = px;
+            out->y = py;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 // the vertex index (an equal one is reused); outside +-3000 the vertex is clamped to the edge, flat

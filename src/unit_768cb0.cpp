@@ -3317,18 +3317,18 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
 }
 
 // 0x772c40
-// the nearest live vehicle (pool 0xc018ac, 0xa18 per entry) a heat-seeking shot from (x, y, z) with velocity
-// (dx, dy, dz) goes for: positions moved 0x8a1f28 seconds ahead, scored by EvaluateTargetForHeatSeekingMissile_76b
-CEntity* Func_772c40(float x, float y, float z, float dx, float dy, float dz, float maxRatio, CEntity* exclude,
-                int favourAir, CEntity* preferred) {
+// the nearest live vehicle (pool 0xc018ac, 0xa18 per entry) a heat-seeking shot from pos with velocity
+// dir goes for: positions moved 0x8a1f28 seconds ahead, scored by EvaluateTargetForHeatSeekingMissile_76b
+CEntity* Func_772c40(CVector pos, CVector dir, float maxRatio, CEntity* exclude, int favourAir,
+                     CEntity* preferred) {
     float best = 99999.9f;
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
-    float ax = (float)(5.0 * dx);
-    float ay = (float)(dy * 5.0);
-    float az = (float)(5.0 * dz);
-    x = ax + x;
-    y = y + ay;
-    z = z + az;
+    float ax = (float)(5.0 * dir.x);
+    float ay = (float)(dir.y * 5.0);
+    float az = (float)(5.0 * dir.z);
+    pos.x = ax + pos.x;
+    pos.y = pos.y + ay;
+    pos.z = pos.z + az;
     CVehicle* found = 0;
     int n = pool->size;
     if (n != 0) {
@@ -3339,9 +3339,9 @@ CEntity* Func_772c40(float x, float y, float z, float dx, float dy, float dz, fl
             if (!pool->flags[n].free) {
                 CVehicle* e = &pool->objects[n];
                 if (e && (CEntity*)e != exclude && (e->m_vehicleLowerFlagBytes[1] & 0x40) && 0.0f < e->m_fHealth) {
-                    CVector pos = {x, y, z};
-                    CVector dir = {dx, dy, dz};
-                    float d = EvaluateTargetForHeatSeekingMissile_76b((CEntity*)e, &pos, &dir, maxRatio, favourAir, preferred);
+                    CVector at = {pos.x, pos.y, pos.z};
+                    CVector vel = {dir.x, dir.y, dir.z};
+                    float d = EvaluateTargetForHeatSeekingMissile_76b((CEntity*)e, &at, &vel, maxRatio, favourAir, preferred);
                     if (d >= 0.0f && d < best) {
                         found = e;
                         best = d;
@@ -3884,8 +3884,6 @@ afterFlash:
         (e)->AllocateMatrix(); \
         (e)->m_placement.UpdateMatrix((e)->m_matrix); \
     }
-CEntity* Func_772c40_774610(CVector pos, CVector dir, float maxRatio, CEntity* exclude, int favourAir,
-                            CEntity* preferred); // 0x772c40 (the same function as Func_772c40: the vectors by value)
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                                 bool objects, bool dummies, bool checkTime); // 0x5831a0
 unsigned char Func_775f00(int index); // 0x775f00
@@ -3921,7 +3919,7 @@ unsigned char CWeapon::Func_774610(CEntity* owner, CVector* pos, CEntity* target
                 if (this->type == 0x24 && Func_775f00(0) && pd->m_nFireHSMissilePressedTime != 0) {
                     CMatrixLink* m = owner->GetMatrix(); // 0x410120
                     CVector* op = PLACEABLE_POS(owner);
-                    CEntity* found = Func_772c40_774610(*op, m->up, 1.2f, owner, 0, pd->m_LastHSMissileTarget);
+                    CEntity* found = Func_772c40(*op, m->up, 1.2f, owner, 0, pd->m_LastHSMissileTarget);
                     unsigned dt = gTimeMs - pd->m_nFireHSMissilePressedTime;
                     if (found && found == pd->m_LastHSMissileTarget && dt > 0x5dc) {
                         gCrossHair[0].m_Color.r = 0xff;
