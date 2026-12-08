@@ -10,6 +10,8 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "events/EventClasses.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
+#include "World.h"
 #include "PlayerPed.h"
 #include "PlayerInfo.h"
 #include "InterestingEvents.h"
@@ -132,10 +134,18 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed* p) {
     return 0;
 }
 
+extern int __cdecl DraftCall_00853e0c(...); // 0x853e0c (a random roll)
+extern double g_8a1d48; // 0x8a1d48 (double: distance to the target, first threshold)
+extern float g_8a2460; // 0x8a2460 (float: distance to the target, second threshold, with the target's weapon test)
+extern double g_8a1dc0; // 0x8a1dc0 (double added to the z of the cover point's offset)
+extern float g_8a1e20; // 0x8a1e20 (float radius of the go-to-point task)
+CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3); // 0x638c60
+bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out); // 0x638f60
+
 // 0x64d790
 CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    m_competence = 0;
+    field_34 = 0; // sic: the original clears +0x34 here (the draft cleared m_competence at +0x30)
     unsigned char skill = ped->GetCurrentWeaponSkill();
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
     if (m_target == 0) {
@@ -146,14 +156,53 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed* p) {
                                                : &ped->m_matrix->pos.x;
     float* tf = (target->m_matrix == 0) ? &target->m_placement.x
                                                          : &target->m_matrix->pos.x;
+    float dx = tf[0] - pf[0];
+    float dy = tf[1] - pf[1];
     float dz = tf[2] - pf[2];
-    float dist2 = dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]);
-    float dist = sqrtf(dist2); // draft: original uses __CIsqrt
-    (void)info;
-    (void)dist;
-    // draft: the remaining branches (line of fire, 0x638c60/0x638f60, 0x583820, 0x61d5d0,
-    // 0x691390 new task, 0x641460 and the 0x3fc/0x38b/0xca result) are not written yet
-    return 0;
+    float dist = sqrtf(dx * dx + dy * dy + dz * dz);
+    // sic: the original stores the target's weapon test as a byte ([ebp+0xb]); its weapon has no fire type 0
+    bool tNoFire = !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0();
+    if (!(ped->m_nPedFlags & 0x200000) && (DraftCall_00853e0c() & 1) && m_competence > 0) {
+        bool inRange = (dist > g_8a1d48) || (dist > g_8a2460 && tNoFire);
+        if (inRange) {
+            ped->Func_5fbfa0();
+            CCoverPoint* cover = Func_638c60(ped, tf, 0);
+            ped->m_pCoverPoint = cover;
+            if (cover != 0) {
+                CVector out;
+                if (Func_638f60(cover, ped, tf, &out.x)) {
+                    out.z = (float)(out.z + g_8a1dc0);
+                    float* pp = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
+                    if (IsLineOfSightClear(&out, (CVector*)pp, true, true, false, false, false, false, false)) {
+                        ped->m_intelligence->SetTaskDuckSecondary(0x1770);
+                        CTask* goTo = new CTaskSimpleGoToPoint(6, &out, g_8a1e20, true, false);
+                        if (goTo != 0) {
+                            return goTo;
+                        }
+                    } else {
+                        ped->Func_5fbfa0();
+                    }
+                } else {
+                    ped->Func_5fbfa0();
+                }
+            }
+        }
+    }
+    // 0x64d9d1: the x87 test of the original (0x64d9d4..0x64d9ea, dx against the weapon info's floats) is not
+    // decoded yet; the calls after it are written. Left as a missing branch.
+    gta_missing_at(0x64d9ea, "KillPedOnFootArmed::CreateFirstSubTask x87 test");
+    if (LineOfSightClearForAttack(ped)) {
+        return CreateSubTask(0x3fc, ped);
+    }
+    int type = 0x38b;
+    if (ped->m_nPedFlags & 0x600000) {
+        if (LineOfSightClearForAttack(ped)) {
+            type = 0xca;
+        } else {
+            type = ((info->flags >> 8) & 1) ? 0xca : 0x3fc;
+        }
+    }
+    return CreateSubTask(type, ped);
 }
 
 // 0x64da60

@@ -1688,10 +1688,99 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
     return 0;
 }
 
+extern float g_8a2240; // 0x8a2240 (float threshold on the distance to the target)
+extern double g_8a1d10; // 0x8a1d10 (double threshold on the vehicle's 2D speed)
+
 // 0x64ca10
 CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
+    CTask* result = 0;
     CPed* ped = p;
-    // draft: the frame-timed Vfunc9 body is not written yet (see the asm)
-    (void)ped;
-    return 0;
+    field_c = (field_c & ~2) | 4;
+    CPed* player = 0;
+    if (m_PedToKill == 0) {
+        ped->field_474 &= ~0x400000;
+        return 0;
+    }
+    if (m_PedToKill->m_fHealth <= 0.0f) {
+        field_c |= 8;
+    }
+    float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
+    float* tf = (m_PedToKill->m_matrix == 0) ? &m_PedToKill->m_placement.x : &m_PedToKill->m_matrix->pos.x;
+    float dx = tf[0] - pf[0], dy = tf[1] - pf[1], dz = tf[2] - pf[2];
+    float dist = sqrtf(dx * dx + dy * dy + dz * dz);
+    if (m_PedToKill->IsPlayer()) {
+        player = m_PedToKill;
+    }
+    if (ped->m_pVehicle != 0 && (ped->m_nPedFlags & 0x100)) {
+        result = new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 1);
+    } else {
+        if (player != 0 &&
+            (Func_760870() || (m_PedToKill->m_standingOnEntity != 0 &&
+                               m_PedToKill->m_standingOnEntity != ped->m_standingOnEntity && g_8a2240 > dist)) &&
+            (player->m_playerData->m_nPlayerFlags & 1) &&
+            ((unsigned)(ped->m_pedType - 7) <= 9 || ped->m_pedType == 6) && ped->m_createdBy != 2) {
+            ped->GiveWeapon(0x16, 0x3e8, 1);
+            ped->SetCurrentWeapon(0x16);
+            ped->SetMoveState(1);
+        }
+        CVehicle* veh = m_PedToKill->m_pVehicle;
+        if ((m_PedToKill->m_nPedFlags & 0x100) && veh != 0 &&
+            (veh->IsDriver(m_PedToKill) || veh->IsPassenger(m_PedToKill))) {
+            field_c |= 4;
+            CVector2D spd(veh->m_vecMoveSpeed.x, veh->m_vecMoveSpeed.y);
+            if (veh->m_nVehicleSubType == 3 || veh->m_nVehicleSubType == 4) {
+                result = new CTaskComplexDestroyCar(veh, 0, 0, 0);
+            } else {
+                bool destroy = false;
+                if (ped->m_nPedFlags & 0x200000) {
+                    destroy = true;
+                } else if (!(spd.Magnitude() > g_8a1d10)) {
+                    destroy = true;
+                } else if (!veh->CanPedOpenLocks(ped)) {
+                    destroy = true;
+                } else if (veh->m_nVehicleType == 9 &&
+                           !ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+                    destroy = true;
+                } else if (veh->m_nVehicleType == 5) {
+                    destroy = true;
+                } else {
+                    unsigned char r = Func_676ba0(veh, Func_675820(veh, m_PedToKill), 0);
+                    // sic: the original keeps only bit 2 of the result (r * 4 xor field_c, masked, xor field_c)
+                    field_c = (field_c & ~4) | ((r & 1) << 2);
+                    if (!(field_c & 4)) {
+                        destroy = true;
+                    }
+                }
+                if (destroy) {
+                    // the original shares the ctor call of the 0x20-byte task between this site and 0x64cd4c
+                    result = new CTaskComplexDestroyCar(veh, 0, 0, 0);
+                } else if (m_PedToKill->m_nPedFlags & 0x20000000) {
+                    result = new CTaskComplexDestroyCar(veh, 0, 0, 0);
+                } else {
+                    result = new CTaskComplexDragPedFromCar(m_PedToKill, 0);
+                    timer_start = gTimeMs;
+                    timer_duration = 2000;
+                    timer_started = 1;
+                }
+            }
+        } else {
+            if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
+                result = new CTaskComplexKillPedOnFootMelee(m_PedToKill);
+                timer_start = gTimeMs;
+                timer_duration = 2000;
+                timer_started = 1;
+            } else {
+                CTaskComplexKillPedOnFootArmed* armed = new CTaskComplexKillPedOnFootArmed(
+                    m_PedToKill, m_PedFlags, m_ActionDelay, m_ActionChance, m_Competence);
+                armed->m_aimImmediate = (field_c >> 4) & 1;
+                field_c &= ~0x10;
+                timer_start = gTimeMs;
+                timer_duration = 2000;
+                timer_started = 1;
+                result = armed;
+            }
+        }
+    }
+    ped->ReleaseHeldEntity(1); // sic: the original calls CPed 0x5fc090(1) on every path that got past the target check
+    return result;
 }
