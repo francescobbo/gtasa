@@ -6,10 +6,15 @@ project(gta_sa_macos LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS ON)
-if(NOT CMAKE_OSX_ARCHITECTURES)
-    set(CMAKE_OSX_ARCHITECTURES arm64)
+if(APPLE)
+    if(NOT CMAKE_OSX_ARCHITECTURES)
+        set(CMAKE_OSX_ARCHITECTURES arm64)
+    endif()
+    set(CMAKE_OSX_DEPLOYMENT_TARGET 13.0)
+else()
+    # Linux: the original's char is signed (MSVC x86); arm64 Linux makes it unsigned (jpeg-6b sets its own, below)
+    add_compile_options(-fsigned-char)
 endif()
-set(CMAKE_OSX_DEPLOYMENT_TARGET 13.0)
 
 get_filename_component(GTA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 file(GLOB_RECURSE GTA_GAME_SOURCES CONFIGURE_DEPENDS "${GTA_ROOT}/src/*.cpp")
@@ -98,8 +103,15 @@ find_library(VORBISFILE_LIB vorbisfile REQUIRED)
 add_executable(gta_sa EXCLUDE_FROM_ALL "${CMAKE_CURRENT_SOURCE_DIR}/platform/main.cpp")
 target_include_directories(gta_sa PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat")
 target_compile_options(gta_sa PRIVATE -fms-extensions -include "${CMAKE_CURRENT_SOURCE_DIR}/compat/msvc.h")
-target_link_libraries(gta_sa PRIVATE -Wl,-all_load gta_game gta_platform gta_jpeg ${VORBISFILE_LIB}
-    "-framework CoreFoundation")
+if(APPLE)
+    target_link_libraries(gta_sa PRIVATE -Wl,-all_load gta_game gta_platform gta_jpeg ${VORBISFILE_LIB}
+        "-framework CoreFoundation")
+else()
+    # Linux: every object of the game's archives, as -all_load (the game's static initializers and the symbols
+    # nothing else references)
+    target_link_libraries(gta_sa PRIVATE -Wl,--whole-archive gta_game gta_platform -Wl,--no-whole-archive gta_jpeg
+        ${VORBISFILE_LIB} ${CMAKE_DL_LIBS} pthread)
+endif()
 
 # Tests of the port's RenderWare through the game's declarations (rw/, librw): `ninja -C <build> gta_rw_test`,
 # run from the game folder. On GL3 it draws a model and writes a screenshot.
