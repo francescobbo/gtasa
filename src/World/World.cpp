@@ -1989,7 +1989,7 @@ static inline void DeleteList_57d(CPtrNode* n) {
 // every building and dummy of the sectors and every object of the repeat sectors deleted
 // 0x57ca50
 void Func_57ca50() {
-    for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)gRepeatSectors; s += 2) {
+    for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)&gSectors[120 * 120]; s += 2) {
         DeleteList_57c(s[0]);
         DeleteList_57c(s[1]);
         ((CPtrList*)&s[0])->Flush();
@@ -2114,21 +2114,21 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
 // 0x57d250
 void Func_57d250() {
     ShutdownIplStore();
-    for (CPtrNode** s = &gLodLists[0].head; (intptr_t)s < (intptr_t)&gListObjectsWithControlCode; s++)
+    for (CPtrNode** s = &gLodLists[0].head; (intptr_t)s < (intptr_t)&gLodLists[30 * 30]; s++)
         DeleteList_57c(*s);
-    for (CPtrNode** r = RepeatHeads(0); (intptr_t)r < (intptr_t)gLodLists; r += 3) {
+    for (CPtrNode** r = RepeatHeads(0); (intptr_t)r < (intptr_t)&gRepeatSectors[256]; r += 3) {
         DeleteList_57c(r[0]);
         DeleteList_57c(r[1]);
         DeleteList_57c(r[2]);
     }
-    for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)gRepeatSectors; s += 2) {
+    for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)&gSectors[120 * 120]; s += 2) {
         DeleteList_57c(s[0]);
         DeleteList_57c(s[1]);
         ((CPtrList*)&s[0])->Flush();
         ((CPtrListDouble*)&s[1])->Flush();
     }
     unsigned i = 0;
-    for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)gRepeatSectors; s += 2, i++) {
+    for (CPtrNode** s = SectorHeads(0); (intptr_t)s < (intptr_t)&gSectors[120 * 120]; s += 2, i++) {
         if (s[0]) {
             sprintf(gStatNameBuf, "Building overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CPtrList*)&s[0])->Flush();
@@ -2175,7 +2175,7 @@ void Func_57d5d0() {
         DeleteList_57d(r[1]);
         DeleteList_57d(r[0]);
         r += 3;
-    } while ((intptr_t)r < (intptr_t)gLodLists);
+    } while ((intptr_t)r < (intptr_t)&gRepeatSectors[256]);
     CPickups::ReInit();
     Func_567550();
 }
