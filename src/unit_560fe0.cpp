@@ -780,6 +780,11 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
 }
 
 // Per-frame player update.
+void Func_56bb20(RwMatrix* m, int flags); // 0x56bb20
+void StreamingDisableTimer();             // 0x57a8b0
+void StreamingEnableTimer();              // 0x57a920
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+
 // 0x5626e0
 void CPlayerInfo::Func_5626e0(int player) {
     if (gReplayMode == 1)
@@ -947,8 +952,35 @@ void CPlayerInfo::Func_5626e0(int player) {
     else
         field_d5 = 0;
 
-    if (m_bAfterRemoteVehicleExplosion)
-        gta_missing_at(0x563a24, "CPlayerInfo 0x5626e0: 0xdd fade/restart part");
+    if (m_bAfterRemoteVehicleExplosion) {
+        unsigned sinceBlast = gTimeMs - m_nTimeOfRemoteVehicleExplosion;
+        if (gPrevTimeInMs - m_nTimeOfRemoteVehicleExplosion < 1000 && sinceBlast >= 1000 && !m_nPlayerState && m_bFadeAfterRemoteVehicleExplosion) {
+            gCamera.RestoreWithJumpCut(0, 0, 0);
+            gCamera.Fade(1.0f, 0);
+        }
+        if (sinceBlast > 2000) {
+            if (!m_nPlayerState && m_bFadeAfterRemoteVehicleExplosion) {
+                gCamera.Func_518230();
+                gCamera.RestoreWithJumpCut(0, 0, 0);
+                gCamera.Fade(1.0f, 1);
+                gCamera.Func_5397c0();
+                StreamingDisableTimer();
+                Func_56bb20(0, 0);
+                LoadAllRequestedModels_40fc00(0);
+                StreamingEnableTimer();
+            }
+            m_bAfterRemoteVehicleExplosion = 0;
+            if (gPlayerInfos[gPlayerIndex].m_pRemoteVehicle)
+                gPlayerInfos[gPlayerIndex].m_pRemoteVehicle->m_flags |= 0x800;
+            gPlayerInfos[gPlayerIndex].m_pRemoteVehicle = 0;
+            CPlayerPed* rp = gPlayerInfos[gPlayerIndex].m_ped;
+            if (rp && (rp->m_nPedFlags & 0x100) && rp->m_pVehicle) {
+                rp = gPlayerInfos[gPlayerIndex].m_ped;
+                // sic: the original dereferences a null vehicle when the ped is not in one
+                (rp && (rp->m_nPedFlags & 0x100) ? rp->m_pVehicle : (CVehicle*)0)->m_typeStatus &= 7;
+            }
+        }
+    }
 
     CPlayerPed* cur = gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
     CVehicle* currentVehicle = cur && (cur->m_nPedFlags & 0x100)
@@ -964,8 +996,17 @@ void CPlayerInfo::Func_5626e0(int player) {
             field_f0 += currentVehicle->m_matrix->at.z < -0.5f ? 2 : 1;
         } else
             field_f0 = 0;
-        if ((unsigned)field_f0 > 6 && (currentVehicle->m_vehicleFlagBytes[2] & 0x20))
-            gta_missing_at(0x563d24, "CPlayerInfo vehicle damage while overturned");
+        if ((unsigned)field_f0 > 6 && (currentVehicle->m_vehicleFlagBytes[2] & 0x20)) {
+            CPlayerPed* vp = gPlayerInfos[gPlayerIndex].m_ped;
+            CVehicle* v = vp && (vp->m_nPedFlags & 0x100) ? vp->m_pVehicle : 0;
+            v->m_fHealth = v->m_fHealth > 249.0 ? 249.0f : v->m_fHealth; // cap at 249 (compiled as a select)
+            vp = gPlayerInfos[gPlayerIndex].m_ped;
+            v = vp && (vp->m_nPedFlags & 0x100) ? vp->m_pVehicle : 0;
+            if (v->m_nVehicleType == 0) {
+                ((CAutomobile*)v)->m_damageManager.SetEngineStatus(0xe1);
+                ((CAutomobile*)v)->field_928 = 0;
+            }
+        }
     }
     if (currentVehicle) {
         float distance = currentVehicle->m_movedDistance;
@@ -1277,8 +1318,6 @@ void CPlayerInfo::ArrestPlayer() {
     }
     return;
 }
-
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 extern unsigned int operator_new_852ef2(unsigned int size); // 0x852ef2
 

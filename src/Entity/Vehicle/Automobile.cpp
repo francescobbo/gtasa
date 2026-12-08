@@ -84,7 +84,6 @@ char g_ca8078; // 0xca8078
 
 float g_94b3a4 = 0.0002f; // 0x94b3a4
 float g_94b3ec = 0.00015f; // 0x94b3ec
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 
 void* GetFirstObject(void* frame);      // 0x761730
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
@@ -4885,22 +4884,12 @@ float d6c_ca82a0; // 0xca82a0
 float d6c_ca82a8; // 0xca82a8
 extern char g_cb92d2;           // 0xcb92d2
 
-// callee is a thiscall member (0x406ec0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline float d6c_406ec0(float a0, float a1) {
-    gta_missing_at(0x406ec0, "draft call: object (ecx) not recovered");
-    return 0;
-}
 void SetOrientation(int a, int b, int c);                           // 0x43bee0
 bool Func_444bb0(CPed* ped, CVector dir, float f);            // 0x444bb0
 RpAtomic* SetAtomicRenderByFlags(RpAtomic* atomic, void* data);                                   // 0x4d1a10
 void ReportCrime(int a, CEntity* b, CPed* c);                    // 0x541920
 extern CFireMgr gFireManager;                                   // 0xbff250 (StartFire 0x549da0 is called on it)
 void IncrementStat_572cd0(unsigned short stat, float v);        // 0x572cd0
-// callee is a thiscall member (0x576e90); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
-static inline char d6c_576e90(unsigned char a0) {
-    gta_missing_at(0x576e90, "draft call: object (ecx) not recovered");
-    return 0;
-}
 void* Multiply3x3_VM(void* out, void* v, void* m);                                                                         // 0x5b32c0
 void* Func_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
 void Func_739f50(CPhysical* veh);                                                                                                                                   // 0x739f50
@@ -5940,7 +5929,7 @@ void CAutomobile::TankControl() {
         Multiply3x3_VM(&localFwd, &camFwd, m_matrix);
         float yaw = (float)atan2((double)-localFwd.x, (double)localFwd.y);
         (void)yaw;
-        float horiz = d6c_406ec0(localFwd.x, localFwd.y);
+        float horiz = localFwd.Magnitude2D();
         float pitch = (float)atan2((double)localFwd.z, (double)horiz);
         float targetPitch = pitch + (float)(PI / 12.0f);
         float dy = 0.0f - this->m_fDoomVerticalRotation;
@@ -6176,7 +6165,7 @@ void CAutomobile::DoHeliDustEffect(float param_2, float param_3) {
     CEntity* hitEnt = 0;
     ProcessVerticalLine((CVector*)pos, -1000.0f, &colPt, &hitEnt, 1, 0, 0, 0, 0, 0, 0);
     float groundZ = colPt.point.z;
-    char isSand = d6c_576e90(colPt.surfaceB);
+    char isSand = gSurfaceInfos.Func_576e90(colPt.surfaceB);
     bool overWater = false;
     pos = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     if (GetWaterLevel(pos[0], pos[1], pos[2], &waterZ, false, 0) != 0 && groundZ < waterZ) {

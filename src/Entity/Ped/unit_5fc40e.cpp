@@ -25,6 +25,8 @@
 #include "AEAudioGameState.h"
 #include "AEAudioPlatform.h"
 #include "World.h"
+#include "PathFind.h"
+#include "PathNode.h"
 #include "unit_623985.h"
 #include "CarEnterExit.h" // 0x674f20 Func_674f20
 
@@ -435,7 +437,44 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     if (!ok) {
         if (!b)
             return false;
-        gta_missing_at(0x5fce2b, "PlaceClearOfVehicle: fallback search (0x453020) not written");
+        // fallback: the nearer of the closest car node and ped node to the vehicle
+        CNodeAddress carNode = gPaths.FindNodeClosestToCoors(vehPos, 1, 1000000.0f, 0, 0, 0, 0, 0);
+        CNodeAddress pedNode = gPaths.FindNodeClosestToCoors(vehPos, 0, 1000000.0f, 0, 0, 0, 0, 0);
+        bool haveCar = false;
+        if (carNode.m_wAreaId != 0xffff) {
+            haveCar = true;
+            cur = (gPaths.NodesOf(carNode.m_wAreaId) + carNode.m_wNodeId)->GetPos();
+        }
+        if (pedNode.m_wAreaId != 0xffff) {
+            CPathNode* pn = gPaths.NodesOf(pedNode.m_wAreaId) + pedNode.m_wNodeId;
+            CVector d1 = pn->GetPos() - vehPos;
+            CVector d2 = cur - vehPos;
+            if (d1.Magnitude2D() < d2.Magnitude2D())
+                cur = pn->GetPos();
+        } else if (!haveCar)
+            return false;
+        Func_624a40(&cur);
+        this->SetPosnV(&cur);
+        float heading = veh->GetHeading();
+        if (this->m_matrix)
+            this->m_matrix->SetRotateZOnly(heading);
+        else
+            this->m_placement.heading = heading;
+        this->field_474 |= 1;
+        this->m_moveSpeed[0] = 0.0f;
+        this->m_moveSpeed[1] = 0.0f;
+        this->m_moveSpeed[2] = 0.0f;
+        this->m_turnSpeed[0] = 0.0f;
+        this->m_turnSpeed[1] = 0.0f;
+        this->m_turnSpeed[2] = 0.0f;
+        *(int*)&((CVehicle*)veh)->m_moveSpeed[0] = 0;
+        *(int*)&((CVehicle*)veh)->m_moveSpeed[1] = 0;
+        *(int*)&((CVehicle*)veh)->m_moveSpeed[2] = 0;
+        *(int*)&((CVehicle*)veh)->m_turnSpeed[0] = 0;
+        *(int*)&((CVehicle*)veh)->m_turnSpeed[1] = 0;
+        *(int*)&((CVehicle*)veh)->m_turnSpeed[2] = 0;
+        *(float*)&((CVehicle*)veh)->m_moveSpeed[2] = 0.0f + 0.02f;
+        return true;
     }
     this->field_474 |= 1;
     this->m_moveSpeed[0] = 0.0f;

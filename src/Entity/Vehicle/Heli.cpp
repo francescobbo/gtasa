@@ -16,6 +16,12 @@
 #include "AEAudioEntity.h"
 #include "AEAudioPlatform.h"
 #include "Ped.h"
+#include "Wanted.h"
+#include "Audio/AudioEngine.h"
+#include "PedIntelligence.h"
+#include "TaskManager.h"
+#include "AnimManager.h"
+#include "tasks/TaskComplexClasses.h"
 #include "VehicleModelInfo.h"
 #include "VehicleModelInfo.h"
 #include <math.h>
@@ -998,6 +1004,11 @@ unsigned char Func_6fb110(float* from, float* to) {
 // tail from 0x6fb44e on is gta_missing_at, so this draft does not match.
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                // 0x582a50 (GroundZ)
 
+CPed* AddPed(int type, int model, CVector* pos, bool tasks); // 0x6301e0
+int RandomRange(int lo, int hi);                             // 0x407320
+int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag, CEntity* attached,
+               int timeOffset);                              // 0x56d120
+
 // 0x6fb260
 unsigned char __fastcall Func_6fb260(CHeli* self) {
     CPlaceable* pp = (CPlaceable*)self->m_autoPilot.m_TargetEntity; // only its position is read
@@ -1040,7 +1051,23 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
         ((CMatrix*)mat)->~CMatrix();
         return 0;
     }
-    gta_missing_at(0x6fb44e, "unwritten crew spawn tail for 0x6fb260");
+    // 0x6fb44e: the crew member rappels down the rope on the slot just taken
+    CVector pv = *(CVector*)P;
+    if (SetupChain((intptr_t)self + self->field_9b9 - 1, 8, pv, 0, 0, 0, 0, 20000) < 0) {
+        ((CMatrix*)mat)->~CMatrix();
+        return 0;
+    }
+    CPed* ped = AddPed(6, 3, (CVector*)P, true);
+    CTaskComplexSequence* seq = new CTaskComplexSequence();
+    seq->AddTask(new CTaskComplexUseSwatRope((intptr_t)self + self->field_9b9 - 1, (CVehicle*)self));
+    seq->AddTask(new CTaskComplexWanderCop(4, (unsigned char)RandomRange(0, 8)));
+    ped->m_intelligence->GetTaskManager()->SetTask(seq, 3, 0);
+    ped->m_flagBits.bit0 = 0;
+    self->field_9b9--;
+    self->field_9ba[self->field_9b9] = 0xaa;
+    CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x98, 4.0f);
+    ((CMatrix*)mat)->~CMatrix();
+    return 1;
 }
 
 // 0x6fb5d0 and 0x6fb920: callees and data. Thiscall callees live in one dummy class (MSVC rejects
@@ -1153,9 +1180,12 @@ static inline float RandomFloat_6fc(float lo, float hi) {
     return (hi - lo) * r + lo;
 }
 
+unsigned char Func_760870();                                 // 0x760870
+void Func_770fe0(CVector* a, CVector* b, unsigned c);        // 0x770fe0
+float RandomFloat(float lo, float hi);                       // 0x41cc40
+
 // 0x6fb920
-// Draft. The camera-relative branch (no vehicle) and the distance-blend section are left to
-// gta_missing_at; the ring-buffer shifts are exact, the sample values fed into it are not.
+// Draft (not matching yet): written from the asm, branch by branch.
 void CHeli::ProcessControl() {
     CHeli* self = this;
     CAutomobile::ProcessControl();
@@ -1211,19 +1241,45 @@ void CHeli::ProcessControl() {
 
         if (bl) {
             float pos[3];
-            if (!edi) gta_missing_at(0x6fbab1, "no vehicle: camera-relative position not written");
-            float* q = edi->m_matrix ? &edi->m_matrix->pos.x : &edi->m_placement.x;
-            pos[0] = q[0];
-            pos[1] = q[1];
-            pos[2] = q[2];
+            float vel[3];
+            if (edi) {
+                float* q = edi->m_matrix ? &edi->m_matrix->pos.x : &edi->m_placement.x;
+                pos[0] = q[0];
+                pos[1] = q[1];
+                pos[2] = q[2];
+                vel[0] = ((CPhysical*)edi)->m_moveSpeed[0];
+                vel[1] = ((CPhysical*)edi)->m_moveSpeed[1];
+                vel[2] = ((CPhysical*)edi)->m_moveSpeed[2];
+            } else {
+                // no target: the point 10 ahead of and 30 below the heli (asm 0x6fbab1)
+                CVector tmpUp, tmpFwd;
+                CVector* up = self->GetUp(&tmpUp);
+                CVector a;
+                a.x = (float)(up->x * -30.0);
+                a.y = (float)(up->y * -30.0);
+                a.z = (float)(up->z * -30.0);
+                CVector* fwd = self->GetForward(&tmpFwd);
+                CVector b;
+                b.x = (float)(fwd->x * 10.0);
+                b.y = (float)(fwd->y * 10.0);
+                b.z = (float)(fwd->z * 10.0);
+                float* h = self->m_matrix ? &self->m_matrix->pos.x : &self->m_placement.x;
+                pos[0] = (h[0] + b.x) + a.x;
+                pos[1] = (h[1] + b.y) + a.y;
+                pos[2] = (h[2] + b.z) + a.z;
+                vel[0] = self->m_moveSpeed[0];
+                vel[1] = self->m_moveSpeed[1];
+                vel[2] = self->m_moveSpeed[2];
+            }
 
             // Advance the 1000 ms ring at +0x9c0 (three 3-float slots) by whole steps.
             int dt = gTimeMs - this->m_nSearchLightTimer;
             if (dt > 1000) {
-                int n = (dt - 1001) / 1000 + 1;
+                unsigned n = (unsigned)(dt - 1001) / 1000 + 1;
                 dt -= 1000 * n;
-                float s0 = pos[0], s1 = pos[1]; // sample values: x87 maths not reproduced
-                for (int k = 0; k < n; k++) {
+                float s0 = (float)(pos[0] + vel[0] * 50.0 * 2.0); // the target 100 frames ahead
+                float s1 = (float)(pos[1] + vel[1] * 50.0 * 2.0);
+                do {
                     this->m_aSearchLightHistoryX[5] = this->m_aSearchLightHistoryX[4];
                     this->m_aSearchLightHistoryY[5] = this->m_aSearchLightHistoryY[4];
                     this->m_aSearchLightHistoryX[4] = this->m_aSearchLightHistoryX[3];
@@ -1237,15 +1293,99 @@ void CHeli::ProcessControl() {
                     this->m_aSearchLightHistoryX[0] = s0;
                     this->m_aSearchLightHistoryY[0] = s1;
                     this->m_nSearchLightTimer += 1000;
-                }
+                } while (--n);
             }
             // t = dt / 1000 interpolates the ring (asm 0x6fbc6a..0x6fbcc3).
-            float t = (float)dt / 1000.0f;
-            this->m_vecSearchLightTarget[0] = this->m_aSearchLightHistoryX[1] * t + this->m_aSearchLightHistoryX[2] * (1.0f - t);
-            this->m_vecSearchLightTarget[1] = this->m_aSearchLightHistoryY[1] * t + this->m_aSearchLightHistoryY[2] * (1.0f - t);
+            float t = (float)(dt / 1000.0);
+            float sumX = this->m_aSearchLightHistoryX[1] * t + this->m_aSearchLightHistoryX[2] * (1.0f - t);
+            this->m_vecSearchLightTarget[0] = sumX;
+            float sumY = this->m_aSearchLightHistoryY[1] * t + this->m_aSearchLightHistoryY[2] * (1.0f - t);
+            this->m_vecSearchLightTarget[1] = sumY;
             this->m_vecSearchLightTarget[2] = pos[2];
 
-            gta_missing_at(0x6fbcce, "distance-to-anchor blend (0x853d40 path) not written");
+            // intensity falls from 1 at 40 units to 0 at 60 units from the heli (0x6fbcce)
+            float* hp = self->m_matrix ? &self->m_matrix->pos.x : &self->m_placement.x;
+            float dx = sumX - hp[0];
+            float dy = sumY - hp[1];
+            float d2 = dy * dy + dx * dx;
+            float dist = (float)sqrt(d2);
+            float inten;
+            if (dist <= 60.0) {
+                if (40.0f <= dist) inten = (float)(1.0 - (dist - 40.0) / 20.0);
+                else inten = 1.0f;
+            } else {
+                inten = 0.0f;
+            }
+            this->m_fSearchLightIntensity = inten;
+
+            float ex = pos[0] - sumX;
+            float ey = pos[1] - sumY;
+            if (this->m_fSearchLightIntensity >= 0.9f && (ex * ex + ey * ey) <= 49.0f) {
+                if (gTimeMs > this->field_a08) this->field_a08 = (rand() & 0xfff) + gTimeMs + 0x1194;
+            } else {
+                this->field_a04 = gTimeMs;
+                this->m_nTimeForMinigunFiring = gTimeMs;
+            }
+
+            if (fl) {
+                int limit;
+                switch (FindPlayerPed(-1)->m_playerData->m_pWanted->m_WantedLevel) {
+                case 0: case 1: case 2: limit = 999999; break;
+                case 3: limit = 10000; break;
+                case 4: limit = 5000; break;
+                case 5: limit = 3500; break;
+                case 6: limit = 2000; break;
+                default: limit = 0; break; // sic: the original reads an unrelated stack slot; the level is <= 6
+                }
+                if (FindPlayerPed(-1)->m_playerData->m_pWanted->m_WantedLevel != 0)
+                    AudioEngine.SayPedless(0x34, 0xae, (CPed*)self, 0, 1.0f, 0, 0, 0);
+                if (Func_760870()) limit /= 2;
+                if (edi != (CPlaceable*)FindPlayerPed(-1)) limit = 5000;
+                if (FindPlayerWanted(-1)->m_Flags & 7) {
+                    this->field_a04 = gTimeMs;
+                    this->m_nTimeForMinigunFiring = gTimeMs;
+                } else {
+                    CVector w;
+                    w.x = 0.0f;
+                    w.y = 3.5f;
+                    w.z = -1.0f;
+                    CVector A;
+                    MultiplyMatrixWithVector(&A, self->m_matrix, &w);
+                    unsigned when = this->field_a04 + limit;
+                    CVector P3 = *(CVector*)pos;
+                    if (gTimeMs > when && gPrevTimeInMs <= when) {
+                        if (!IsLineOfSightClear(&A, &P3, true, false, false, false, false, false, false)) {
+                            this->field_a04 = gTimeMs;
+                            this->m_nTimeForMinigunFiring = gTimeMs;
+                        }
+                    }
+                    if (gTimeMs > this->field_a04 + limit && gTimeMs > this->m_nTimeForMinigunFiring) {
+                        CVector C = P3;
+                        C.x = (float)(((rand() & 0xff) - 128) * 0.02f + C.x);
+                        C.y = (float)(((rand() & 0xff) - 128) * 0.02f + C.y);
+                        CVector E;
+                        E.x = P3.x - A.x;
+                        E.y = P3.y - A.y;
+                        E.z = P3.z - A.z;
+                        E.Normalise();
+                        CVector F;
+                        F.x = (float)(E.x * 3.0);
+                        F.y = (float)(E.y * 3.0);
+                        F.z = (float)(E.z * 3.0);
+                        C.x += F.x;
+                        C.y += F.y;
+                        C.z += F.z;
+                        CVector S;
+                        S.x = F.x + A.x;
+                        S.y = F.y + A.y;
+                        S.z = F.z + A.z;
+                        Func_770fe0(&S, &C, 0x14);
+                        AudioEngine.ReportWeaponEvent(0x91, 0x1f, (CEntity*)self);
+                        if (RandomFloat(0.0f, 1.0f) < 0.15f) this->m_nTimeForMinigunFiring = gTimeMs + 400;
+                        else this->m_nTimeForMinigunFiring = gTimeMs + 150;
+                    }
+                }
+            }
         }
     }
 

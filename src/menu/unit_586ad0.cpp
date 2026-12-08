@@ -2814,7 +2814,15 @@ unsigned gMapLastInput; // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
 int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display, const char* name); // 0x5a09f0
 void SetBlipSprite(int handle, char sprite);                                          // 0x5a0f50
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
+char Func_59d7c0_8d8(int id);                                                          // 0x59d7c0
+char Func_59d7f0_8d7(int id);                                                          // 0x59d7f0
+void Func_59f150_90e(unsigned char menu, unsigned char value);                         // 0x59f150
+char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
+                 char background, char align);                                         // 0x59f3d0
+void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
+                 const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
+                 const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
 
 static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
     float world[2] = {x, y};
@@ -2826,9 +2834,6 @@ static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
 
 void CMenuMgr::MapPageInput_58b040() {
     CPad* pad = CPad::GetPad(this->m_nPlayerNumber);
-    if ((signed char)this->m_nSysMenu >= 0 || (gNewKeyState.standardKeys[32] && gOldKeyState.standardKeys[32]))
-        gta_missing_at(0x58c505, "map blip filter menu");
-
     gMenu.m_bDrawingMap = 1;
     if (((pad->field_22 && !pad->field_52) || (Func_586a90() && !gMouseCur.lmb) ||
          (gNewKeyState.standardKeys[84] && !gOldKeyState.standardKeys[84]) || (gNewKeyState.standardKeys[116] && !gOldKeyState.standardKeys[116])) &&
@@ -2988,6 +2993,46 @@ void CMenuMgr::MapPageInput_58b040() {
     if (cursorX < -3000.0f) cursorX = -3000.0f;
     if (cursorY > 3000.0f) cursorY = 3000.0f;
     if (cursorY < -3000.0f) cursorY = -3000.0f;
+
+    // the blip filter menu (a script menu of five FED_BLn rows, each showing FEM_ON / FEM_OFF): opened with
+    // space, a row accepted toggles its blip class, released space closes it. The original calls
+    // CPad::GetPad before each key read (its result unused).
+    const unsigned char pn = this->m_nPlayerNumber;
+    if ((CPad::GetPad(pn), gNewKeyState.standardKeys[32]) && (CPad::GetPad(pn), gOldKeyState.standardKeys[32]) &&
+        this->m_nSysMenu == 0x9d) {
+        AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
+        this->m_nSysMenu = Func_59f3d0(0, "FEP_OPT", Func_587040(77.0f), Func_587080(230.0f), Func_587040(100.0f), 2, 1, 1, 1);
+        Func_59ee90(this->m_nSysMenu, 0, 0, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5", 0, 0, 0, 0, 0, 0, 0);
+        char on[5][10];
+        if (this->m_ShowLocationsBlips) strcpy(on[0], "FEM_ON"); else strcpy(on[0], "FEM_OFF");
+        if (this->m_ShowContactsBlips) strcpy(on[1], "FEM_ON"); else strcpy(on[1], "FEM_OFF");
+        if (this->m_ShowMissionBlips) strcpy(on[2], "FEM_ON"); else strcpy(on[2], "FEM_OFF");
+        if (this->m_ShowOtherBlips) strcpy(on[3], "FEM_ON"); else strcpy(on[3], "FEM_OFF");
+        if (this->m_ShowGangAreaBlips) strcpy(on[4], "FEM_ON"); else strcpy(on[4], "FEM_OFF");
+        Func_59ee90(this->m_nSysMenu, 1, 0, on[0], on[1], on[2], on[3], on[4], 0, 0, 0, 0, 0, 0, 0);
+    }
+    if ((signed char)this->m_nSysMenu >= 0) {
+        const signed char row = Func_59d7c0_8d8(this->m_nSysMenu);
+        if (row >= 0) {
+            (&this->m_ShowLocationsBlips)[row] = !(&this->m_ShowLocationsBlips)[row];
+            char on[5][10];
+            if (this->m_ShowLocationsBlips) strcpy(on[0], "FEM_ON"); else strcpy(on[0], "FEM_OFF");
+            if (this->m_ShowContactsBlips) strcpy(on[1], "FEM_ON"); else strcpy(on[1], "FEM_OFF");
+            if (this->m_ShowMissionBlips) strcpy(on[2], "FEM_ON"); else strcpy(on[2], "FEM_OFF");
+            if (this->m_ShowOtherBlips) strcpy(on[3], "FEM_ON"); else strcpy(on[3], "FEM_OFF");
+            if (this->m_ShowGangAreaBlips) strcpy(on[4], "FEM_ON"); else strcpy(on[4], "FEM_OFF");
+            Func_59ee90(this->m_nSysMenu, 1, 0, on[0], on[1], on[2], on[3], on[4], 0, 0, 0, 0, 0, 0, 0);
+            if (Func_59d7f0_8d7(this->m_nSysMenu) == 4)
+                Func_59f150_90e(this->m_nSysMenu, 0);
+            else
+                Func_59f150_90e(this->m_nSysMenu, Func_59d7f0_8d7(this->m_nSysMenu) + 1);
+        }
+        if (!(CPad::GetPad(pn), gNewKeyState.standardKeys[32]) && !(CPad::GetPad(pn), gOldKeyState.standardKeys[32])) {
+            AudioEngine.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
+            Func_59d750(this->m_nSysMenu);
+            this->m_nSysMenu = 0x9d;
+        }
+    }
 
     if ((gNewKeyState.standardKeys[76] && !gOldKeyState.standardKeys[76]) || (gNewKeyState.standardKeys[108] && !gOldKeyState.standardKeys[108]))
         this->m_bMapLegend = !this->m_bMapLegend;

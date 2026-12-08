@@ -363,7 +363,6 @@ void CPedGroupMembership::RemoveFollowers_616ce0(int n) {
     }
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // a player command to the group: 0 attack the target (+0x18), 2 seek the player (0x615730)
 // 0x617090
 CTaskAllocator* Func_617090(CEvent* e, CPedGroup* group, CPed* p) {
@@ -378,9 +377,7 @@ CTaskAllocator* Func_617090(CEvent* e, CPedGroup* group, CPed* p) {
                 CPedGroup* tg = FindPedGroupOf(target);
                 if (tg)
                     idx = GetPedGroupIndex(tg);
-                // new CTaskAllocatorPlayerCommandAttack(target, idx, target->m_pedType) (0x6c9e50; the class
-                // is only declared in unit_6c9550.cpp)
-                gta_missing_at(0x6170fe, "CTaskAllocatorPlayerCommandAttack");
+                return new CTaskAllocatorPlayerCommandAttack(target, idx, target->m_pedType);
             }
             break;
     }
