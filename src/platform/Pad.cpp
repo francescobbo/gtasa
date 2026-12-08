@@ -314,19 +314,18 @@ CMouseControllerState CMouseSettings::Func_54fd90() {
     return r;
 }
 
-IDirectInputDevice8A* gMouseDevice_d18b04; // 0xd18b04 (= window state +0x1c)
 HRESULT GetMouseState(DIMOUSESTATE2* st);         // 0x77ad30
 // reads the mouse into 0xc007a4 and shifts the current/old states; +0x120: time of last mouse input
 // 0x54fe60
 void CPad::UpdateMouse() {
     if (!IsForegroundApp())
         return;
-    if (!gMouseDevice_d18b04) {
+    if (!gPlatform.field_1c) {
         bool exclusive = false;
         if (!gMenu.field_5c && Func_779d00())
             exclusive = true;
         CreateMouseDevice(exclusive);
-        if (!gMouseDevice_d18b04)
+        if (!gPlatform.field_1c)
             return;
     }
     DIMOUSESTATE2 st;
