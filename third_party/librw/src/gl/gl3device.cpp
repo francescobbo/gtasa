@@ -1213,11 +1213,12 @@ static void
 setFrameBuffer(Camera *cam)
 {
 	Raster *fbuf = cam->frameBuffer->parent;
-	Raster *zbuf = cam->zBuffer->parent;
+	// sa-port: a camera may have no z-buffer (GTA SA's shadow cameras)
+	Raster *zbuf = cam->zBuffer ? cam->zBuffer->parent : nil;
 	assert(fbuf);
 
 	Gl3Raster *natfb = PLUGINOFFSET(Gl3Raster, fbuf, nativeRasterOffset);
-	Gl3Raster *natzb = PLUGINOFFSET(Gl3Raster, zbuf, nativeRasterOffset);
+	Gl3Raster *natzb = zbuf ? PLUGINOFFSET(Gl3Raster, zbuf, nativeRasterOffset) : nil;
 	assert(fbuf->type == Raster::CAMERA || fbuf->type == Raster::CAMERATEXTURE);
 
 	// Have to make sure depth buffer is attached to FB's fbo
