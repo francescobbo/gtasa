@@ -806,7 +806,8 @@ int ClipRadarTile_5a2330(RadarPoint* out, const RadarPoint* tile) {
         }
         count = nextCount;
     }
-    memcpy(out, buffers[0], count * sizeof(RadarPoint));
+    for (int k = 0; k < count; k++) // inline copy, as the original (memcpy would call the CRT)
+        out[k] = buffers[0][k];
     return count;
 }
 

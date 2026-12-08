@@ -515,6 +515,7 @@ bool Func_5effc0();
 
 void Func_43a850();                // 0x43a850
 void Func_552d70();                // 0x552d70
+void UpdatePads_552df0();          // 0x552df0 (a wrapper of 0x552d70: the original calls the wrapper here)
 void Func_636c70();                // 0x636c70
 extern CPlayerInfo gPlayerInfos[2];    // 0xc100d0
 extern unsigned char gPlayerIndex; // 0xc100bc
@@ -597,7 +598,7 @@ bool Func_5ece00(int) { // the argument is not read (the caller pushes a 0)
         int r = FileClose(gSaveFile);
         strncpy(gSaveLastPath, gSavePath, 0x103);
         if (r == 0) {
-            Func_552d70();
+            UpdatePads_552df0();
             return true;
         }
         return false;

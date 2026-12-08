@@ -2532,6 +2532,18 @@ float gExhaustChanceThreshold_718 = 2.5f; // 0x94bbe0
 float gExhaustThrottleThreshold_718 = 0.5f; // 0x94bbdc
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 
+// The exhaust emitter (a lambda in the first draft): the original has its body inline at each of its call sites
+// (three calls to AddParticle, 0x4b1a90), so it is a forced-inline helper here.
+static __forceinline void EmitExhaust_718(CVehicle* v, CFxPrtMult& mult, float alpha, CVector* point, CVector* velocity, bool underwater) {
+    CFxSystem* effect = gFx.prt_smokeII_3_expand;
+    if (underwater) {
+        mult.m_mult[3] = alpha * 0.5f;
+        mult.m_mult[4] = 0.6f;
+        effect = gFx.prt_bubble;
+    }
+    effect->AddParticle(point, velocity, 0.0f, &mult, -1.0f, v->m_fContactSurfaceBrightness, 0.6f, false);
+}
+
 // 0x718490
 void CVehicle::Func_718490() {
     CVehicle* vehicle = this;
@@ -2540,7 +2552,10 @@ void CVehicle::Func_718490() {
     CMatrixLink* matrix = vehicle->m_matrix;
     const CVector& vehiclePosition = matrix ? matrix->pos : *vehicle->m_placement.GetPos();
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : *gCamera.m_placement.GetPos();
-    CVector toCamera = camera - vehiclePosition;
+    CVector toCamera; // camera - vehiclePosition, inline (the original has no call to operator-)
+    toCamera.x = camera.x - vehiclePosition.x;
+    toCamera.y = camera.y - vehiclePosition.y;
+    toCamera.z = camera.z - vehiclePosition.z;
     float distanceSquared = toCamera.MagnitudeSqrInline();
     if (distanceSquared > 256.0f ||
         (distanceSquared > 64.0f && ((vehicle->m_modelIndex + gFrameCounter) & 1) == 0))
@@ -2576,7 +2591,7 @@ void CVehicle::Func_718490() {
     CVector point[2] = {{0.0f, 0.0f, 0.0f}};
     if (VectorsDiffer(&primary, &point[0])) {
         CVector& moveSpeed = *(CVector*)vehicle->m_moveSpeed;
-        float forwardSpeed = DotProduct(moveSpeed, vehicle->m_matrix->up);
+        float forwardSpeed = moveSpeed.y * vehicle->m_matrix->up.y + moveSpeed.x * vehicle->m_matrix->up.x + moveSpeed.z * vehicle->m_matrix->up.z; // DotProduct inline
         CVector velocity;
         if (forwardSpeed < (double)0.05f) {
             if (!(gExhaustIdleInit_718 & 1)) {
@@ -2616,25 +2631,15 @@ void CVehicle::Func_718490() {
             if (life < 0.0f)
                 life = 0.0f;
             CFxPrtMult mult(0.9f, 0.9f, 1.0f, alpha, 0.2f, 1.0f, life);
-            const auto emit = [&](int pipe) {
-                CFxSystem* effect = gFx.prt_smokeII_3_expand;
-                if (underwater[pipe]) {
-                    mult.m_mult[3] = alpha * 0.5f;
-                    mult.m_mult[4] = 0.6f;
-                    effect = gFx.prt_bubble;
-                }
-                effect->AddParticle(&point[pipe], &velocity, 0.0f, &mult, -1.0f,
-                                    this->m_fContactSurfaceBrightness, 0.6f, false);
-            };
             for (int i = 0; i < 2; ++i) {
-                emit(0);
+                EmitExhaust_718(this, mult, alpha, &point[0], &velocity, underwater[0]);
                 if (dual)
-                    emit(1);
+                    EmitExhaust_718(this, mult, alpha, &point[1], &velocity, underwater[1]);
                 if (gExhaustThrottleThreshold_718 < this->m_gasPedal && m_currentGear < 3) {
                     if (rand() & 1)
-                        emit(0);
+                        EmitExhaust_718(this, mult, alpha, &point[0], &velocity, underwater[0]);
                     else if (dual)
-                        emit(1);
+                        EmitExhaust_718(this, mult, alpha, &point[1], &velocity, underwater[1]);
                 }
             }
         }
@@ -3248,7 +3253,8 @@ static __forceinline bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
 static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVector* offset) {
     CVector worldPosition;
     MultiplyMatrixWithVector(&worldPosition, matrix, offset);
-    const CVector* camera = gCamera.GetPosition();
+    // the camera's position inline (matrix's once it has one, else the placement's): the original has no call to GetPosition here
+    const CVector* camera = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     direction->x = camera->x - worldPosition.x;
     direction->y = camera->y - worldPosition.y;
     direction->z = camera->z - worldPosition.z;
@@ -3278,7 +3284,7 @@ bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool di
         position.x -= x + x;
     CVector direction;
     float distance = LampCameraDirection_71ad(&direction, matrix, &position);
-    float facing = DotProduct(matrix->up, direction);
+    float facing = direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z; // DotProduct inline
     if (!disabled && 0.0f < facing && LampVisibleFromCamera_71ad(vehicle)) {
         float angle = sqrtf(facing);
         bool train = vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1;
@@ -3321,7 +3327,7 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
         position.x = -position.x;
     CVector direction;
     float distance = LampCameraDirection_71ad(&direction, matrix, &position);
-    float facing = -DotProduct(matrix->up, direction);
+    float facing = -(direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z); // DotProduct inline
     if (disabled || !(0.0f < facing) || !LampVisibleFromCamera_71ad(vehicle))
         return false;
     float brightness = (float)(facing * 0.5 + 0.20000000298023224);
@@ -3526,8 +3532,8 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     if (desired != ((flags & 0x40) != 0) && status != 5) {
         if (status == 4 && type != 6) {
             if (flags & 0x40) {
-                const CVector& camera = *gCamera.GetPosition();
-                const CVector& position = *vehicle->GetPosition();
+                const CVector& camera = *PLACEABLE_POS(&gCamera); // GetPosition inline (the original has no call)
+                const CVector& position = *PLACEABLE_POS(vehicle);
                 if (fabsf(camera.x - position.x) + fabsf(camera.y - position.y) > 100.0)
                     flags &= 0xbf;
             }
@@ -3597,11 +3603,13 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
                 direction.z = 0.0f;
             }
             float x = position.x;
-            position = position + (0.05f * direction);
+            position.x = position.x + 0.05f * direction.x; // operator+ / operator* inline
+            position.y = position.y + 0.05f * direction.y;
+            position.z = position.z + 0.05f * direction.z;
             if (!right)
                 position.x -= x + x;
             float distance = LampCameraDirection_71ad(&direction, matrix, &position);
-            float facing = DotProduct(matrix->up, direction);
+            float facing = direction.y * matrix->up.y + direction.x * matrix->up.x + direction.z * matrix->up.z; // DotProduct inline
             bool damaged = right ? !headRight : !headLeft;
             if (flashOff || damaged || !(facing > 0.0f) || !LampVisibleFromCamera_71ad(vehicle))
                 continue;
@@ -3641,7 +3649,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
         return;
     if (type != 6)
         DoHeadLightReflection(matrix, (unsigned char)mode, headLeft, headRight);
-    const CVector& position = *vehicle->GetPosition();
+    const CVector& position = *PLACEABLE_POS(vehicle); // GetPosition inline
     const CVector& front = matrix->up;
     if (headLeft || headRight) {
         float* velocity = vehicle->m_moveSpeed;
@@ -3650,7 +3658,10 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     }
     if ((rearRight || rearLeft) && this->m_brakePedal > 0.0f && !(flags & 0x20) && this->m_driver) {
         CVector back = {-front.x, -front.y, -front.z};
-        CVector point = position - (4.0f * front);
+        CVector point; // position - 4 * front, inline
+        point.x = position.x - 4.0f * front.x;
+        point.y = position.y - 4.0f * front.y;
+        point.z = position.z - 4.0f * front.z;
         AddLight(1, point, back, 10.0f,
                  gVehicleBrakeLightR_71b, gVehicleBrakeLightG_71b, gVehicleBrakeLightB_71b, 0, 0, vehicle);
     }

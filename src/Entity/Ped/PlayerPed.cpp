@@ -451,9 +451,10 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3) {
             gPedGroups[idx].intel.AddEvent(&ge);
         }
     }
-    if (a2 && gPedGroups[idx].membership.CountFollowers() > 0) {
+    // one CountFollowers call for the whole block (the original reuses its result)
+    int n = a2 ? gPedGroups[idx].membership.CountFollowers() : 0;
+    if (a2 && n > 0) {
         float f = gPedGroups[idx].FindDistanceToFurthestMember();
-        int n = gPedGroups[idx].membership.CountFollowers();
         int id;
         if (!a1) {
             id = n < 2 ? 0xa0 : 0x9f;

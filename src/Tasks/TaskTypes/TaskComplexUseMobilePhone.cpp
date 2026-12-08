@@ -430,7 +430,7 @@ char* __stdcall FindClosestScriptAttractor_656bf0(CPed* ped) {
                     continue;
             }
         }
-        CVector* pos = ped->GetPosition();
+        CVector* pos = ped->Func_4701d0(); // the original calls the 0x4701d0 copy here (same body as GetPosition)
         CVector d;
         d.x = pos->x - ((float*)fx)[0];
         d.y = pos->y - ((float*)fx)[1];

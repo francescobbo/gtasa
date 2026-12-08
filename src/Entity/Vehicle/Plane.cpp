@@ -147,6 +147,7 @@ bool CPlane::SetUpWheelColModel(CColModel* colModel) { return false; }
 // 0x6fde40
 bool CPlane::BurstTyre(int a0, int a1) { return false; }
 
+void operator delete[](void* p); // 0x8533b5 (??_V: the original's vector delete; this unit has no <new>)
 // 0x6fde50
 CPlane::~CPlane() {
     // +0x9d4: fx systems, one per slot counted by Func_70e170; +0x9e8: four; +0x9f8: one
@@ -158,7 +159,7 @@ CPlane::~CPlane() {
                 gFxManager.DestroyFxSystem(fx[i]);
             }
         }
-        delete[] fx;
+        ::operator delete[](fx);
         this->m_pGunParticles = 0;
     }
     CFxSystem** slots = m_apJettrusParticles;

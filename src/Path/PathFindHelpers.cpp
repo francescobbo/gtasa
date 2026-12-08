@@ -68,8 +68,8 @@ float Func_421910(float a) { return atanf(a); } // calls __CIatan (0x854700), sa
 
 // 0x421930
 float Func_421930(float arg0, float arg1) {
-    // The original instruction stream and referenced addresses are the same at 0x634b00.
-    return Func_634b00(arg0, arg1);
+    // atan2 inline: the original calls the CRT atan2 directly here (0x634b00 is the same code as a separate function)
+    return atan2(arg0, arg1);
 }
 
 // 0x421950

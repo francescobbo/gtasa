@@ -1402,6 +1402,6 @@ float Func_4218c0(float x) { return atanf(x); }
 
 // 0x4218e0
 float Func_4218e0(float arg0, float arg1) {
-    // The original instruction stream and referenced addresses are the same at 0x634b00.
-    return Func_634b00(arg0, arg1);
+    // atan2 inline: the original calls the CRT atan2 directly here (0x634b00 is the same code as a separate function)
+    return atan2(arg0, arg1);
 }

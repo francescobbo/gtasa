@@ -452,6 +452,15 @@ bool Func_637c00() {
 }
 
 
+int ShowErrorMessageBox(const char* text); // 0x7791b0
+// Func_637990 (ErrorMessageBox.cpp) written out here: the original inlines its body into 0x637e30
+static __forceinline void PresetViewError_637e30(const char* text) {
+    int local = 0x420;
+    if (gKeyboardHandlerSet)
+        gKeyboardHandler(0x1d, &local);
+    ShowErrorMessageBox(text);
+}
+
 // 0x637e30
 // Draft: writes one preset view line for obj (floats at +0x80/+0x84 plus the vector from 0x6377a0)
 // to views.txt, then appends the record via 0x637c00 (reload) and 0x637600 (count fixup).
@@ -464,7 +473,7 @@ int Func_637e30(RwCamera* obj) {
     void* file = iface->fopen(path, "a");
     LayoutBulkCall_7794e0(path);
     if (!file) {
-        Func_637990("Cannot open preset view file");
+        PresetViewError_637e30("Cannot open preset view file");
         return result;
     }
     float pos[3];
@@ -477,7 +486,7 @@ int Func_637e30(RwCamera* obj) {
             (double)obj->farPlane, "View", g_ca3dec);
     strlen(buf); // +0x120 slot of the original (strlen per TxdStreamRead.cpp); result unused
     if (iface->fputs(buf, file) < 1) {
-        Func_637990("Cannot write to preset view file");
+        PresetViewError_637e30("Cannot write to preset view file");
         result = 0;
     } else {
         result = Func_637c00();

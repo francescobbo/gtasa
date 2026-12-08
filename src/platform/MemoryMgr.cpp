@@ -168,9 +168,9 @@ void* Func_778a50(void* p, unsigned size) {
     float fOld = (float)((tMemBlockHeader*)cp)[-1].size;
     if (fSize < fOld)
         fOld = fSize;
-    size_t n = (size_t)(long long)fOld;
+    size_t n = (size_t)(int)fOld;
 
-    memmove(nv, p, n);
+    memcpy(nv, p, n); // 0x855f40 (the original's call; memmove is 0x856580)
     Func_778970(cp);
     free(p);
     return nv;

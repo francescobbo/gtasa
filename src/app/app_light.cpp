@@ -552,7 +552,7 @@ void* CMemoryHeap::Realloc(void* p, unsigned size) {
     void* r = Malloc(size);
     if (r == 0)
         return 0;
-    memmove(r, p, sA);
+    memcpy(r, p, sA); // 0x855f40 (the copy the original calls here)
     Free(p);
     return r;
 }
@@ -573,9 +573,9 @@ void* CMemoryHeap::Func_763890(void* p, void** pOld, unsigned align) {
     N->m_Prev->m_Next = N->m_Next;
     FillInBlockData(N, N->After(N->m_nSize), sA);
     m_nMemId = saved;
-    memmove(newp, p, old - (uintptr_t)p);
+    memcpy(newp, p, old - (uintptr_t)p);
     uintptr_t dst = (sA - mid + (uintptr_t)newp) & mask;
-    memmove((void*)dst, *pOld, mid);
+    memcpy((void*)dst, *pOld, mid);
     *pOld = (void*)dst;
     g_d13c68 += sA;
     Free(p);

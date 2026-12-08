@@ -5,6 +5,7 @@
 #include "Text.h"
 #include <math.h>
 #include <stddef.h> // intptr_t
+#include <new>      // new T[n] calls operator new[] / delete[] (0x852ef2 / 0x8533b5), as the original
 #include <d3d9.h>
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
@@ -565,8 +566,35 @@ void Func_77bd20(LPARAM* key, int down) {
 
 // Brightness set: the same body as CGammaControl::SetBrightness with force false, on the global object.
 // 0x77be10
+// The original inlines CGammaControl::SetBrightness here (0x77b0b0 is its out-of-line copy), so the body is written out.
 void Func_77be10(float v) {
-    gGammaControl.SetBrightness(v, false);
+    CGammaControl* g = &gGammaControl;
+    v = v * 0.699999988079071; // (double)0.7f
+    if (!g->m_enabled)
+        return;
+    g->m_requested = v;
+    if (g->m_applied == v) {
+        return; // force is false
+    } else
+        g->m_applied = v;
+    IDirect3DDevice9* dev = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
+    if (!dev)
+        return;
+    float t = 1.0f - v;
+    float e = t + 0.20000000298023224; // (double)0.2f
+    if (!gGammaSaved) {
+        gGammaSaved = true;
+        ((IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice())->GetGammaRamp(0, &gSavedGamma);
+    }
+    for (int i = 0; i < 256; i++) {
+        float x = (i + 1) * 0.00390625;
+        float p = pow(x, e);
+        WORD w = (WORD)(int)(p * 65535.0);
+        gGammaRamp.blue[i] = w;
+        gGammaRamp.green[i] = w;
+        gGammaRamp.red[i] = w;
+    }
+    dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp);
 }
 
 extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60

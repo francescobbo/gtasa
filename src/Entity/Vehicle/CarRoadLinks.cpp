@@ -449,7 +449,7 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
     unsigned bestFrom = 0xffff;
     unsigned bestTo = 0xffff;
     float best = 99999.9f;
-    CVector scaledPosition = {VehiclePos_42d(vehicle)->x, VehiclePos_42d(vehicle)->y, VehiclePos_42d(vehicle)->z * 3.0f};
+    // scaledPosition is built per link below (the original calls GetPosition there)
     for (int x = firstColumn; x <= lastColumn; ++x) {
         for (int y = firstRow; y <= lastRow; ++y) {
             unsigned area = x + y * 8;
@@ -459,7 +459,8 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
             for (int i = 0; i < gPaths.m_anNumVehicleNodes[area]; ++i) {
                 CPathNode* node = &nodes[i];
                 CVector start = LinkNodePosition_42d(node);
-                CVector difference = {start.x - VehiclePos_42d(vehicle)->x, start.y - VehiclePos_42d(vehicle)->y, start.z - VehiclePos_42d(vehicle)->z};
+                CVector* pos = vehicle->GetPosition(); // the original calls GetPosition here
+                CVector difference = {start.x - pos->x, start.y - pos->y, start.z - pos->z};
                 if (!(sqrtf(difference.MagnitudeSqrInline()) < 150.0f))
                     continue;
                 int linkStart = node->field_10;
@@ -472,10 +473,13 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
                         continue;
                     CVector end = LinkNodePosition_42d(&otherNodes[other >> 16]);
                     CVector scaledEnd = {end.x, end.y, end.z * 3.0f};
+                    CVector* p = vehicle->GetPosition();
+                    CVector scaledPosition = {p->x, p->y, p->z * 3.0f};
                     float distance = DistToLine(&scaledStart, &scaledEnd, &scaledPosition);
                     CVector direction = {end.x - start.x, end.y - start.y, end.z - start.z};
                     direction.Normalise();
-                    float facing = DotProduct(direction, vehicle->m_matrix->up);
+                    const CVector& up = vehicle->m_matrix->up; // DotProduct inlined, as the original does
+                    float facing = direction.x * up.x + direction.y * up.y + direction.z * up.z;
                     float score = (float)((1.0 - facing) * 5.0 + distance);
                     if (score < best) {
                         best = score;
@@ -1638,7 +1642,7 @@ void Func_431b80(CVehicle* vehicle) {
     }
     short count;
     float distance;
-    gPaths.DoPathSearch(0, *vehicle->GetPosition(), to, destination, 0, &count, 0, &distance,
+    gPaths.DoPathSearch(0, *VehiclePos_42d(vehicle), to, destination, 0, &count, 0, &distance,
                                  999999.875f, 0, 999999.875f, (v->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, current,
                                  vehicle->m_modelIndex == 0x21b, 0);
     // A probe without a node buffer leaves count zero in the original, sic.
@@ -1649,7 +1653,7 @@ void Func_431b80(CVehicle* vehicle) {
         Func_42d290(v);
         CAutoPilotNodeAddress* route = v->m_autoPilot.m_aPathFindNodesInfo; // +0x3f8
         short* routeCount = &v->m_autoPilot.m_nPathFindNodesCount;
-        gPaths.DoPathSearch(0, *vehicle->GetPosition(), to, destination, route, routeCount, 8, 0,
+        gPaths.DoPathSearch(0, *VehiclePos_42d(vehicle), to, destination, route, routeCount, 8, 0,
                                      999999.875f, 0, 999999.875f, (v->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, current,
                                      vehicle->m_modelIndex == 0x21b, 0);
         (&v->m_autoPilot)->AdvanceRoute();

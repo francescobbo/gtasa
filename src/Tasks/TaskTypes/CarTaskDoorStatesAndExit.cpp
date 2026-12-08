@@ -1497,7 +1497,15 @@ __declspec(noinline) void CTaskComplexCarSlowBeDraggedOut::Func_66d680(CPed* ped
 
 // 0x66d6d0 target: ?Func_66d6d0@CTaskComplexCarSlowBeDraggedOut@@QAEXPAVCPed@@@Z
 __declspec(noinline) void CTaskComplexCarSlowBeDraggedOut::Func_66d6d0(CPed* ped) {
-    ped->SetHeading(ped->m_fCurrentRotation);
+    // heading as the original does it: SetRotateXYZ(0, 0, h) zeroes the matrix's position, which is added back
+    if (ped->m_matrix) {
+        CVector keep = ped->m_matrix->pos;
+        ped->m_matrix->SetRotateXYZ(0.0f, 0.0f, ped->m_fCurrentRotation);
+        ped->m_matrix->pos.x += keep.x;
+        ped->m_matrix->pos.y += keep.y;
+        ped->m_matrix->pos.z += keep.z;
+    } else
+        ped->m_placement.heading = ped->m_fCurrentRotation;
     ped->SetPedState(0);
 }
 
@@ -2079,7 +2087,7 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* p) {
         ped->m_placement.y = pos.y;
         ped->m_placement.z = pos.z;
     }
-    float h = ((CEntity*)field_8)->GetHeading();
+    float h = field_8->m_matrix ? atan2(-field_8->m_matrix->up.x, field_8->m_matrix->up.y) : field_8->m_placement.heading; // GetHeading, inlined as in the original
     ped->m_fCurrentRotation = h;
     ped->m_fAimingRotation = h;
     ped->ApplyPedHeading_601650();
@@ -2441,7 +2449,7 @@ CTaskComplexCarSlowBeDraggedOut::~CTaskComplexCarSlowBeDraggedOut() {
         m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
     if (field_18) {
         field_18->~CDriveTarget();
-        operator delete(field_18);
+        ::operator delete(field_18); // global delete (0x8534bd), not CTask::operator delete
     }
 }
 

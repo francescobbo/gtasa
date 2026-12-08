@@ -351,10 +351,12 @@ bool CTaskComplexHitPedWithCar::Func_67a130(CPed* p) {
     return ped->m_collisionNormal[2] < -0.800000011920929 && 3.0f < m_ImpulseMag;
 }
 
+int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
+
 // 0x67a1a0
 CVector* Func_67a1a0(CVector* out, CPed* ped, CEntity* vehicle) {
     CEntity* entity = vehicle;
-    switch (FindObjectOutlineSide(ped->GetPosition(), entity)) {
+    switch (FindAttachedEntitySide_67e(ped, (CPhysical*)entity)) { // 0x60fa40 (the original passes the ped itself)
         case 0:
             *out = entity->m_matrix->up;
             return out;
@@ -1724,7 +1726,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(CPed* p) {
             CVector candidate = {m_pos.x + lateral.x, m_pos.y + lateral.y,
                                  (float)((float)(m_pos.z + lateral.z) - 0.5)};
             CVector rear = {candidate.x - setback.x, candidate.y - setback.y, candidate.z - setback.z};
-            const CVector& pos = *ped->GetPosition();
+            const CVector& pos = *ped->Func_4701d0(); // 0x4701d0: the copy the original calls here (same body as GetPosition)
             float startY = pos.y - 0.0f;
             float startZ = (float)(pos.z - 0.5);
             CVector start = {pos.x - 0.0f, startY, startZ};

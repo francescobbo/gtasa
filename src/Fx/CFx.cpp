@@ -1599,7 +1599,11 @@ void CFx::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
 void CFx::AddSparks(CVector* position, CVector* direction, float speed, int count,
                            CVector movement, int, float spread, float life) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector relative = camera - *position;
+    // operator- / operator* are inlined here: the original does this arithmetic inline (no calls to 0x410240 / 0x410280)
+    CVector relative;
+    relative.x = camera.x - position->x;
+    relative.y = camera.y - position->y;
+    relative.z = camera.z - position->z;
     float distanceSq = relative.x * relative.x + relative.y * relative.y + relative.z * relative.z;
     if (distanceSq > 22500.0f || (distanceSq > 225.0 && (gFrameCounter & 1)))
         return;
@@ -1607,7 +1611,10 @@ void CFx::AddSparks(CVector* position, CVector* direction, float speed, int coun
     CFxPrtMult multipliers;
     multipliers.m_mult[5] = 0.0f;
     multipliers.m_life = (float)(life * (double)0.8f);
-    CVector trail = gTimeStep * movement;
+    CVector trail;
+    trail.x = gTimeStep * movement.x;
+    trail.y = gTimeStep * movement.y;
+    trail.z = gTimeStep * movement.z;
     double width = spread - -spread;
     for (int i = 0; i < count; ++i) {
         float fraction = 1.0f - (float)i / count;
@@ -1615,8 +1622,15 @@ void CFx::AddSparks(CVector* position, CVector* direction, float speed, int coun
         velocity.x += (float)(rand() / 32767.0 * width - spread);
         velocity.y += (float)(rand() / 32767.0 * width - spread);
         velocity.z += (float)(rand() / 32767.0 * width - spread);
-        velocity = speed * velocity;
-        CVector origin = *position - fraction * trail;
+        CVector scaled;
+        scaled.x = speed * velocity.x;
+        scaled.y = speed * velocity.y;
+        scaled.z = speed * velocity.z;
+        velocity = scaled;
+        CVector origin;
+        origin.x = position->x - fraction * trail.x;
+        origin.y = position->y - fraction * trail.y;
+        origin.z = position->z - fraction * trail.z;
         gFx.prt_spark_2->AddParticle(&origin, &velocity, (float)(fraction * (double)0.05f),
                                       &multipliers, -1.0f, 1.2f, 0.6f, false);
     }
@@ -1782,7 +1796,10 @@ void CFx::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, 
     CVehicle* ent = vehicle;
     bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    CVector rel = cam - point;
+    CVector rel; // cam - point, inline (the original has no call to 0x410240 here)
+    rel.x = cam.x - point.x;
+    rel.y = cam.y - point.y;
+    rel.z = cam.z - point.z;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > 625.0f)
         return;

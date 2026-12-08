@@ -1,5 +1,4 @@
 // Boundary: unproven (objmap low confidence). Class CEventHandler (plus CEventHistory at 0x4c1bc0-0x4c1ca0 and 0x4c5770-0x4c5880, and unnamed 0x4c23f0/0x4c5610/0x4c5720/0x4c5680 in the run). Same class as src/Events/EventHandler.cpp; whether they are one object is unproven.
-#define CTASK_PLAYERONFIRE_INLINE // the original inlines the CTaskSimplePlayerOnFire ctor (out-of-line copy 0x6559b0)
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
 #include "Common.h"
 #include <stdlib.h>

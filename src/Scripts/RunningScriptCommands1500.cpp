@@ -828,10 +828,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw
             CollectParameters(5);
             tScriptText* e = &IntroTextLines[gScriptTextIndex];
-            e->DropShadowColor[0] = (char)gScriptParams[1].iParam;
-            e->DropShadowColor[1] = (char)gScriptParams[2].iParam;
-            e->DropShadowColor[2] = (char)gScriptParams[3].iParam;
-            e->DropShadowColor[3] = (char)gScriptParams[4].iParam;
+            CRGBA c((unsigned char)gScriptParams[1].iParam, (unsigned char)gScriptParams[2].iParam,
+                    (unsigned char)gScriptParams[3].iParam, (unsigned char)gScriptParams[4].iParam); // 0x72f340: the original builds a colour temporary
+            e->DropShadowColor[0] = (char)c.r;
+            e->DropShadowColor[1] = (char)c.g;
+            e->DropShadowColor[2] = (char)c.b;
+            e->DropShadowColor[3] = (char)c.a;
             e->DropShadow = (char)gScriptParams[0].iParam;
             return 0;
         }

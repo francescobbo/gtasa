@@ -1038,7 +1038,7 @@ double CCamera::Find3rdPersonQuickAimPitch() {
     unsigned char b = this->m_nActiveCam;
     double h = m_cams[b].m_fFOV * 0.5;
     float f = (float)(h * PI / 180.0);
-    float a = (float)sin((double)f);
+    float a = (float)tan((double)f); // 0x857060 is tan (the original calls it here)
     double v = 0.5 - g_bfc050;
     float t2 = (float)(v + v);
     float e = (float)(a * (t2 * (1.0 / g_ccef30)));

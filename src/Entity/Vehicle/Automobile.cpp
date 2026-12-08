@@ -795,6 +795,10 @@ void CAutomobile::DoSoftGroundResistance(int* flags) {
 // one axle (front: wheels 0 and 2, rear: 1 and 3): drive, brake and steering forces through 0x710d00 per wheel on the
 // ground, the handbrake, and the spin of wheels in the air
 float Min(float a, float b); // 0x404350 (the smaller)
+float Sin_41cb50(float a);   // 0x41cb50 (out-of-line sin, AutoPilot.cpp)
+float Cos_41cb70(float a);   // 0x41cb70 (out-of-line cos, AutoPilot.cpp)
+float GetTimeStep_41cc20();  // 0x41cc20 (returns gTimeStep, AutoPilot.cpp)
+float Func_4757d0(float a0, float a1); // 0x4757d0 (pow wrapper, ScriptFieldAccessors.cpp)
 
 // 0x6d2c90
 void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* speeds, CVector* points, float traction,
@@ -831,8 +835,8 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
         float sn = 0.0f, cs = 0.0f;
         if (steer > -100.0) {
             haveSteer = 1;
-            sn = sinf(steer);
-            cs = cosf(steer);
+            sn = Sin_41cb50(steer);
+            cs = Cos_41cb70(steer);
         }
         unsigned char st = m_typeStatus >> 3;
         char fixed = st != 0 && st != 8 && (this->m_nHandlingFlags & 8);
@@ -897,7 +901,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
                 this->m_fTireTemperature = 3.0f;
         } else if (1.0 < this->m_fTireTemperature) {
             float h = this->m_fTireTemperature;
-            this->m_fTireTemperature = (float)(1.0 + powf(0.995f, gTimeStep) * (h - 1.0));
+            this->m_fTireTemperature = (float)(1.0 + Func_4757d0(0.995f, GetTimeStep_41cc20()) * (h - 1.0));
         }
     }
     if (!(this->m_pHandling->m_nModelFlags & 0x2000000)) {

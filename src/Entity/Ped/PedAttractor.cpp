@@ -386,11 +386,14 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;
-    ped->SetHeading(h);
+    // inline CPlaceable::SetHeading (0x440a80): the original has its body here, not a call
+    if (ped->m_matrix)
+        ped->m_matrix->SetRotateZOnly(h);
+    else
+        ped->m_placement.heading = h;
     h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;
-    m.~CMatrix();
 }
 
 // 0x607490 target: ??0?$_Vector_const_iterator@V?$_Vector_val@UCVector@@V?$allocator@UCVector@@@std@@@std@@@std@@QAE@PAUCVector@@PBU_Container_base0@1@@Z

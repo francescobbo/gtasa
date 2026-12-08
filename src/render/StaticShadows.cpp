@@ -922,7 +922,7 @@ void RenderStaticShadows() {
 
 // clips the polygon (points and texture coords, CVector strides) to the side of the line from
 // (ax ay) along (dx dy) where (P - a) x d > 0; Sutherland-Hodgman, as 0x747e70 does it three times
-static int ClipPolyToEdge_747(const CVector* ip, const CVector* it, int n, CVector* op, CVector* ot, float ax, float ay,
+static __forceinline int ClipPolyToEdge_747(const CVector* ip, const CVector* it, int n, CVector* op, CVector* ot, float ax, float ay,
                               float dx, float dy) {
     int m = 0;
     int state = 0; // 0 start, 1 previous inside, 2 previous outside
@@ -1019,7 +1019,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
         if (gShadowQuad_ce6790[i].y > by1) by1 = gShadowQuad_ce6790[i].y;
     }
     bool sections = ((char)col->field_7 & 2) != 0;
-    int nSec = sections ? col->GetNumFaceGroups() : 1;
+    int nSec = sections ? col->GetFaceGroupTail()->count : 1; // the flag is tested above: GetNumFaceGroups inlined, as the original
     for (int si = 0; si < nSec; si++) {
         int t0, t1;
         if (!sections) {

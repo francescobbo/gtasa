@@ -2673,7 +2673,7 @@ static __forceinline void CollideAll_55(CPhysical* self, CEntity* e, CColPoint* 
 static inline bool InRange13to16_55c(unsigned char v) { return v >= 0xd && v <= 0x10; }
 
 // the col point loop shared by the three "not both static" cases of 0x55c9d0
-static float ContactMass_55b(CPhysical* body, const CVector& offset, CColPoint* contact, float scale) {
+static __forceinline float ContactMass_55b(CPhysical* body, const CVector& offset, CColPoint* contact, float scale) {
     CVector cross;
     CrossProduct(&cross, &offset, CpNormal_559(contact));
     return (float)(1.0 / (cross.MagnitudeSqrInline() / (scale * body->m_turnMass) + 1.0 / (body->m_mass * scale)));
@@ -2685,7 +2685,7 @@ static void ContactSound_55b(CPhysical* first, CPhysical* second, CColPoint* con
                            ((void*)contact), CpNormal_559(contact), speed, 1.0f, false, false);
 }
 
-static void ScaleVehicleContact_55b(CPhysical* body, CVector& force, CVector& offset,
+static __forceinline void ScaleVehicleContact_55b(CPhysical* body, CVector& force, CVector& offset,
                                     float normalZ, double threshold) {
     if ((body->m_typeStatus & 7) == 2 && !(body->m_flags & 0x1000)) {
         if (normalZ < threshold)

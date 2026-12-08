@@ -2218,7 +2218,7 @@ void Func_5d0880(const char* path, int img) {
                 char* ext = dot + 1;
                 *dot = 0;
                 ok = true;
-                if (strncmp(ext, "DFF", 3) == 0) {
+                if (_strnicmp(ext, "DFF", 3) == 0) {
                     int modelId;
                     if (GetModelInfoByName(rec.name, &modelId) == 0) {
                         rec.offset |= img << 24;
@@ -2227,31 +2227,31 @@ void Func_5d0880(const char* path, int img) {
                     } else {
                         id = modelId;
                     }
-                } else if (strncmp(ext, "TXD", 3) == 0) {
+                } else if (_strnicmp(ext, "TXD", 3) == 0) {
                     id = FindTxdSlot(rec.name);
                     if (id == -1) {
                         id = AddTxdSlot(rec.name);
                         AddVehicleRemapTxd_4d36b0(rec.name, id);
                     }
                     id += 0x4e20;
-                } else if (strncmp(ext, "COL", 3) == 0) {
+                } else if (_strnicmp(ext, "COL", 3) == 0) {
                     id = FindColSlot_41b0e0(rec.name);
                     if (id == -1)
                         id = AddColSlot_41bed0(rec.name);
                     id += 0x61a8;
-                } else if (strncmp(ext, "IPL", 3) == 0) {
+                } else if (_strnicmp(ext, "IPL", 3) == 0) {
                     id = FindIplSlot(rec.name);
                     if (id == -1)
                         id = AddIplSlot_405b90(rec.name);
                     id += 0x62a7;
-                } else if (strncmp(ext, "DAT", 3) == 0) {
+                } else if (_strnicmp(ext, "DAT", 3) == 0) {
                     sscanf(rec.name + 5, "%d", &id);
                     id += 0x63a7;
-                } else if (strncmp(ext, "IFP", 3) == 0) {
+                } else if (_strnicmp(ext, "IFP", 3) == 0) {
                     id = CAnimManager::RegisterAnimBlock(rec.name) + 0x63e7;
-                } else if (strncmp(ext, "RRR", 3) == 0) {
+                } else if (_strnicmp(ext, "RRR", 3) == 0) {
                     id = RegisterCarRecording_45e5b0(rec.name) + 0x649b;
-                } else if (strncmp(ext, "SCM", 3) == 0) {
+                } else if (_strnicmp(ext, "SCM", 3) == 0) {
                     id = gStreamedScripts.RegisterScript(rec.name) + 0x6676;
                 } else {
                     *dot = '.';

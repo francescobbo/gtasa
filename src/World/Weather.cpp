@@ -1435,8 +1435,7 @@ void SetWeatherRegion_75cc60(CVector* p) {
 // The prt object is set up on the stack; which fx system (gFx.prt_splash) gets the particle is a guess (ecx not recovered).
 // 0x75ce50
 void Func_75ce50() {
-    char prt[0x1c];
-    ((CFxPrtMult*)prt)->SetUp_4b29d0(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f);
+    CFxPrtMult prt(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f); // the original constructs it by its ctor (0x4b2990), not SetUp_4b29d0
     float* pf = (gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float px = pf[0] + gCamera.field_974.up.x * 10.0;
     float py = 10.0 * gCamera.field_974.up.y + pf[1];
@@ -1447,7 +1446,7 @@ void Func_75ce50() {
     pos.z = pz + ((float)rand() / 32767.0 * 7.0 - 2.0);
     float s = 25.0;
     CVector vel = {gWindDir.x * s, gWindDir.y * s, gWindDir.z * s};
-    gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, false);
+    gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, false);
 }
 float RandomFloat(float lo, float hi); // 0x41cc40
 float gWindScale_94d76c = 1.0f; // 0x94d76c

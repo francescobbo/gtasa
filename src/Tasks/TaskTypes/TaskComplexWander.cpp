@@ -1089,8 +1089,13 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
                     }
                     if (!walk && ped->m_nMoveState == 7)
                         ped->SetMoveState(6);
-                    pl->SetPlayerMoveBlendRatio(bit0 ? &m_vecTargetPoint : 0);
-                    pl->Func_627780();
+                    if (bit0) { // the original has one call pair per branch (0x697553 / 0x697563)
+                        pl->SetPlayerMoveBlendRatio(&m_vecTargetPoint);
+                        pl->Func_627780();
+                    } else {
+                        pl->SetPlayerMoveBlendRatio(0);
+                        pl->Func_627780();
+                    }
                 }
             } else {
                 ped->Vfunc23();
@@ -1115,11 +1120,13 @@ bool CTaskSimpleGoToPoint::ProcessPed(CPed* p) {
             if (!(0.0f < dot) && !bit4)
                 arrived = true;
         }
-        if (arrived || bit1) {
-            if (arrived)
-                bit2 = 1;
-            if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
-                gIkMgr.AbortLookAt(ped, 0xfa);
+        if (arrived) { // the original calls AbortLook on each of the two paths (0x691350)
+            bit2 = 1;
+            AbortLook(ped);
+            return true;
+        }
+        if (bit1) {
+            AbortLook(ped);
             return true;
         }
         ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
@@ -1224,7 +1231,7 @@ CTaskComplexFollowPointRoute::CTaskComplexFollowPointRoute(int moveState, const 
         for (int i = 0; i < 4; ++i)
             field_2c[i] = 0.0f;
     }
-    CPointRoute* route = gPointRoutePool->New();
+    CPointRoute* route = (CPointRoute*)CPointRoute::operator new(sizeof(CPointRoute)); // the original calls the pool forwarder (0x4680e0)
     const CPointRoute* source = (const CPointRoute*)points;
     route->count = source->count;
     for (int i = 0; i < route->count; ++i)

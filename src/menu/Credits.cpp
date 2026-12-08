@@ -183,6 +183,7 @@ void Font_736e80(unsigned char a);                                              
 void Font_736e90(unsigned char a, unsigned char b);                                                      // 0x736e90
 void Font_736ef0(unsigned char a);                                                                       // 0x736ef0
 void RenderFontBuffer();                                                                                    // 0x737150
+void FontRender();                                                                                           // 0x737b80 jmp thunk to RenderFontBuffer
 void SetDefaultRenderStates();                                                                                    // 0x7615a0
 static long long Round(double x) { return (long long)x; }
 // 0x5c0870
@@ -3366,7 +3367,7 @@ void Func_5c0870() {
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED716");
     Func_5c0660(1.1f, 1.1f, uVar4, piVar5, fVar6, uVar7);
-    RenderFontBuffer();
+    FontRender(); // the original calls the 0x737b80 thunk
     if (gCamera.field_3d != '\0') {
         gCamera.DrawBorders_521770();
     }

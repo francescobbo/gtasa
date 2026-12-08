@@ -258,7 +258,9 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
             return CreateFirstSubTask(ped);
         case 0xca:
             if (field_48) {
-                CVector* pp = ((CPlaceable*)ped)->GetPosition();
+                // CPlaceable::GetPosition (0x404b30) inlined, as in the original
+                CPlaceable* pl = (CPlaceable*)ped;
+                CVector* pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;
                 float dx = m_TargetPt.x - pp->x;
                 float dy = m_TargetPt.y - pp->y;
                 if (sqrt(dy * dy + dx * dx) < 0.5f)
@@ -276,7 +278,8 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
             ped->field_474 |= 8;
             return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
         case 0x384: {
-            CVector* pp = ((CPlaceable*)ped)->GetPosition();
+            CPlaceable* pl = (CPlaceable*)ped; // GetPosition (0x404b30) inlined, as in the original
+            CVector* pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;
             CTaskSimpleGoToPoint* sub = (CTaskSimpleGoToPoint*)m_pSubTask; // case 0x384 = go-to-point (type 900) finished
             float dz = fabsf(sub->m_vecTargetPoint.z - pp->z);
             if (sub->bit2 && dz < 3.0f)

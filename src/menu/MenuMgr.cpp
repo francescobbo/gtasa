@@ -704,7 +704,7 @@ char Func_59f3d0(unsigned char type, const char* title, float x, float y, float 
 void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
                  const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
                  const char* r8, const char* r9, const char* r10, const char* r11); // 0x59ee90
-static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
+static __forceinline void ProjectMapCursor(float x, float y, float (&screen)[2]) { // only used by MapPageInput, inlined in the original
     float world[2] = {x, y};
     float radar[2];
     WorldToRadar(radar, world);
@@ -3191,7 +3191,7 @@ void CMenuMgr::Func_590b50() {
 
 
 
-void CMenuMgr::MapPageInput_58b040() {
+__forceinline void CMenuMgr::MapPageInput_58b040() {
     CPad* pad = CPad::GetPad(this->m_nPlayerNumber);
     gMenu.m_bDrawingMap = 1;
     if (((pad->field_22 && !pad->field_52) || (Func_586a90() && !gMouseCur.lmb) ||

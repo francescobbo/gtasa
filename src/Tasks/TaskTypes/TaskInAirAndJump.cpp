@@ -83,7 +83,7 @@ inline CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
 
 // forward declarations: the blocks below were merged in address order, these are used before their definition
 void RequestModel_408b00(int id, int flags);
-static CTask* StandStillFor_6a75e0(CPed* p);
+static __forceinline CTask* StandStillFor_6a75e0(CPed* p);
 extern float g_948e38;
 
 // 0x800 plays, else 0x70), state 1
@@ -1115,7 +1115,7 @@ CColPoint g_ca66c0_6a8[32];                                 // 0xca66c0 col poin
 extern float gTimeStep;                                     // 0xc0fd50 time step
 void Func_6a3770(CAnimBlendAssociation* assoc, void* data); // 0x6a3770 (Tasks/TaskTypes/TaskGetUp.cpp)
 void Func_6a3de0(CAnimBlendAssociation* a0, void* d);       // 0x6a3de0 CTaskSimpleFall's anim finish callback
-static CTask* StandStillFor_6a75e0(CPed* p) {
+static __forceinline CTask* StandStillFor_6a75e0(CPed* p) {
     p->m_nPedFlags |= 1;
     return new CTaskSimpleStandStill(5000, false, false, 8.0f);
 }

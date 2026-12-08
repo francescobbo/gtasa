@@ -460,14 +460,14 @@ int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
 int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVector* entries, FILE* index, int* offset, int depth) {
     if (depth >= 15)
         return 0;
-    char* search = (char*)malloc(lstrlenA(directory) + 6);
+    char* search = new char[lstrlenA(directory) + 6];
     lstrcpyA(search, directory);
     lstrcatA(search, "\\*.*");
     unsigned short size;
     int count = 0;
     WIN32_FIND_DATAA data;
     HANDLE find = FindFirstFileA(search, &data);
-    free(search);
+    delete[] search;
     int* total;
     if (find == INVALID_HANDLE_VALUE)
         goto done;
@@ -476,30 +476,30 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         if (data.cFileName[0] == '.')
             continue;
         if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-            char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
+            char* path = new char[lstrlenA(directory) + lstrlenA(data.cFileName) + 2];
             lstrcpyA(path, directory);
             lstrcatA(path, "\\");
             lstrcatA(path, data.cFileName);
             count += ScanUserTrackDirectory(path, entries, index, total, depth + 1);
-            free(path);
+            delete[] path;
             continue;
         }
         const char* extension;
         if (!depth && (extension = strrchr(data.cFileName, '.')) != 0 && !_stricmp(extension, ".lnk")) {
-            char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
+            char* path = new char[lstrlenA(directory) + lstrlenA(data.cFileName) + 2];
             lstrcpyA(path, directory);
             lstrcatA(path, "\\");
             lstrcatA(path, data.cFileName);
             offset = (int*)path; // the original reuses the parameter slot for this
             char* target = this->ResolveShortcut(path);
-            free(offset);
+            delete[] (char*)offset;
             if (!target)
                 continue;
             const DWORD attributes = GetFileAttributesA(target);
             if (attributes != INVALID_FILE_ATTRIBUTES) {
                 if (attributes & FILE_ATTRIBUTE_DIRECTORY) {
                     count += ScanUserTrackDirectory(target, entries, index, total, 1);
-                    free(target);
+                    delete[] target;
                     continue;
                 }
                 if (this->GetDecoder(target)) {
@@ -515,12 +515,12 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
                     *total += size;
                 }
             }
-            free(target);
+            delete[] target;
             continue;
         }
         if (!this->GetDecoder(data.cFileName))
             continue;
-        char* path = (char*)malloc(lstrlenA(directory) + lstrlenA(data.cFileName) + 2);
+        char* path = new char[lstrlenA(directory) + lstrlenA(data.cFileName) + 2];
         lstrcpyA(path, directory);
         lstrcatA(path, "\\");
         lstrcatA(path, data.cFileName);
@@ -530,7 +530,7 @@ int CUserTracks::ScanUserTrackDirectory(const char* directory, CUserTrackEntryVe
         ((UserTrackEntry*)offset)->length = size;
         ((UserTrackEntry*)offset)->decoder = this->GetDecoder(path);
         FileWrite(index, path, size);
-        free(path);
+        delete[] path;
         UserTrackEntry* entry = (UserTrackEntry*)offset;
         entries->PushBack(&entry);
         ++count;

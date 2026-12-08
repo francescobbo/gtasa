@@ -353,6 +353,15 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     float nearClip, char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 
 // CPlaceable::GetPosition (0x404b30) as the original inlines it (too many uses for the inliner's budget in DoPickUpEffects)
+// CPlaceable::GetMatrix (0x410120) inline: the matrix, allocated from the placement on first use
+static __forceinline CMatrixLink* PickupMatrix_459(CEntity* o) {
+    if (!o->m_matrix) {
+        o->AllocateMatrix();
+        o->m_placement.UpdateMatrix(o->m_matrix);
+    }
+    return o->m_matrix;
+}
+
 // 0x459c10
 void CPickups::DoPickUpEffects(CEntity* object) {
     CPickup* pickup = CPickups::FindPickUpForThisObject(object);
@@ -453,16 +462,16 @@ void CPickups::DoPickUpEffects(CEntity* object) {
     float angle = (float)((gTimeMs & 0x7ff) * 0.003056640736758709);
     float cosine = cosf(angle) * scale;
     float sine = sinf(angle) * scale;
-    CMatrixLink* matrix = object->GetMatrix();
-    matrix->right.x = cosine;
-    matrix->right.y = sine;
-    matrix->right.z = 0.0f;
-    matrix->up.x = -sine;
-    matrix->up.y = cosine;
-    matrix->up.z = 0.0f;
-    matrix->at.x = 0.0f;
-    matrix->at.y = 0.0f;
-    matrix->at.z = scale;
+    // one matrix check per store, as the original (GetMatrix 0x410120 inline, not hoisted)
+    PickupMatrix_459(object)->right.x = cosine;
+    PickupMatrix_459(object)->right.y = sine;
+    PickupMatrix_459(object)->right.z = 0.0f;
+    PickupMatrix_459(object)->up.x = -sine;
+    PickupMatrix_459(object)->up.y = cosine;
+    PickupMatrix_459(object)->up.z = 0.0f;
+    PickupMatrix_459(object)->at.x = 0.0f;
+    PickupMatrix_459(object)->at.y = 0.0f;
+    PickupMatrix_459(object)->at.z = scale;
 }
 
 extern int gCutsceneState;           // 0xbd6f38 (== 2: no objects)
@@ -2355,9 +2364,8 @@ void CPed::DropWeapons_45d9e0() {
             int ammo = slot->total < maxAmmo ? slot->total : maxAmmo;
             if (!CPickups::TryToMerge_WeaponType(x, y, z, wt, 4, ammo, 0)) {
                 unsigned char pType = (this->field_478 & 0x80000) ? 0x16 : 4;
-                int model = (GetWeaponInfo_7771e0(wt, 1))->model;
                 CVector pos = {x, y, z};
-                CPickups::GenerateNewOne(pos, (short)model, pType, ammo, 0, false, 0);
+                CPickups::GenerateNewOne_WeaponType(pos, wt, pType, ammo, false, 0); // the original calls the weapon-type overload
             }
         }
     }

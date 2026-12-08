@@ -1552,7 +1552,14 @@ void CTrain::ProcessControl() {
     velocity.z = ClampTrainSpeedComponent_708(velocity.z, -2.0f, 2.0f);
     turn.z = ClampTrainSpeedComponent_708(turn.z, -0.1f, 0.1f);
 
-    UpdateRW();
+    // CEntity::UpdateRW inlined (the original has no call to it here)
+    if (m_rwObject) {
+        RwMatrix* rw = &m_rwObject->parent->modelling;
+        if (m_matrix)
+            m_matrix->UpdateRwMatrix(rw);
+        else
+            m_placement.UpdateRwMatrix(rw);
+    }
     UpdateRwFrame();
     UpdateSectorEntries();
     m_flags = (m_flags & ~0x50u) | 0x20u;

@@ -679,12 +679,10 @@ CTask* CTaskComplexSmartFleeEntity::CreateNextSubTask(CPed* p) {
 }
 
 // 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ
-CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans() {
+__forceinline CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans() {
+    // The base dtors (CTaskComplexSmartFleeEntity, then CTaskComplex) run implicitly after this body.
     CEntity* e = this->m_fleeFrom;
     if (e) e->CleanUpOldReference((CEntity**)&m_fleeFrom);
-    e = this->m_fleeFrom;
-    if (e) e->CleanUpOldReference((CEntity**)&m_fleeFrom);
-    ((CTaskComplex*)this)->CTaskComplex::~CTaskComplex();
 }
 
 // 0x684e50

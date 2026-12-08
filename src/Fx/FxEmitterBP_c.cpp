@@ -45,7 +45,7 @@ FxPrim_c* FxEmitterBP_c::CreateInstance() { return new FxEmitter_c; }
 // (the original has 0x4a8a50's body inlined here)
 // 0x4a9640
 void FxEmitterBP_c::Update(float dt) {
-    if (m_particles.count == 0)
+    if (m_particles.Func_4b03d0() == 0)
         return;
     CFxParticle* p = (CFxParticle*)m_particles.head;
     while (p) {
@@ -73,14 +73,14 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
         return;
     }
     if (heatHaze) {
-        if (m_particles.count > 0)
+        if (m_particles.Func_4b03d0() > 0)
             gFxManager.field_b8 = 1; // a heat haze pass is needed
         return;
     }
-    if (m_particles.count == 0)
+    if (m_particles.Func_4b03d0() == 0)
         return;
     void* curRaster = *(void**)m_textures[0];
-    if (m_particles.count == 0)
+    if (m_particles.Func_4b03d0() == 0)
         return;
     RwRenderStateSet(0xc, m_bAlphaOn);
     int dst;

@@ -1,3 +1,4 @@
+#include <intrin.h>
 #include "ScriptParam.h"
 #include "Maths.h"
 #include "Object.h"
@@ -403,7 +404,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         }
         case 0x59d: { // build the shuffled list 0xabbba0: 52 passes, each 'param 0' random picks from a shrinking pool
             CollectParameters(1);
-            memset(gShuffle_abbba0_lb, 0, sizeof(gShuffle_abbba0_lb));
+            __stosd((DWORD*)gShuffle_abbba0_lb, 0, sizeof(gShuffle_abbba0_lb) / 4); // rep stosd, as the original (memset would call the CRT)
             short pool[0x138];
             for (int i = 0; i < 0x138; i++)
                 pool[i] = (short)i;
@@ -568,8 +569,8 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             float x1 = gScriptParams[0].fParam, y1 = gScriptParams[1].fParam;
             float x2 = gScriptParams[2].fParam, y2 = gScriptParams[3].fParam;
             float dot = x1 * x2 + y1 * y2;
-            float la = (float)sqrt(x1 * x1 + y1 * y1);
-            float lb = (float)sqrt(x2 * x2 + y2 * y2);
+            float la = (float)sqrt((double)(x1 * x1 + y1 * y1)); // double sqrt (0x853d40), as the original
+            float lb = (float)sqrt((double)(x2 * x2 + y2 * y2));
             float a = (float)acos(dot / (lb * la));
             gScriptParams[0].fParam = (float)(a * 180.0 / PI);
             StoreParameters(1);

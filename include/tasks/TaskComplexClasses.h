@@ -2019,7 +2019,7 @@ class CTaskComplexOnFire : public CTaskComplex { // vtable 0x8b9284
 public:
     CTask* Clone(); // 0x6596d0
     ~CTaskComplexOnFire() {}
-    CTaskComplexOnFire();
+    CTaskComplexOnFire(); // 0x6557c0
     void* CreateSubTask(int type); // 0x6558a0 the sub task of a type
     int GetTaskType();
     CTask* CreateNextSubTask(CPed*);

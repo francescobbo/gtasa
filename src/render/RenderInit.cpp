@@ -149,6 +149,7 @@ extern char gRenderingMirror;            // 0xce9504
 RwImage* Func_637980(void* camera);     // 0x637980
 float Func_755250();                       // 0x755250
 void RenderPlaneTrails();           // 0x734590
+void Func_734b80();                 // 0x734b80 (the plane trails pass: calls RenderPlaneTrails)
 
 
 int AttachPlugins();                                      // 0x54dbf0
@@ -367,7 +368,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     Func_7612a0();
     RwCameraSetFarClipPlane(gRwCamera, gCurColours_c0f6a0.m_fFarClip);
     gRwCamera->fogPlane = gCurColours_c0f6a0.m_fFogStart;
-    RenderPlaneTrails();
+    Func_734b80();
     RenderSky();
     Func_569a80();
     RenderCoronaReflections();

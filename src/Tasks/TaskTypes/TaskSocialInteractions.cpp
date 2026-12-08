@@ -845,13 +845,21 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
     CPed* target = m_pPed;
     if (target && !expired) {
         StareAtPedSpeech_688(ped, target);
-        if (!m_lookInitialised || gIkMgr.Func_635f70(ped) != target) {
+        // two LookAt calls in the original: the first look, then a retarget
+        if (!m_lookInitialised) {
             gIkMgr.LookAt("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
                                  0.15f, 500, 3, 0);
             m_lookInitialised = 1;
+        } else if (gIkMgr.Func_635f70(ped) != target) {
+            gIkMgr.LookAt("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
+                                 0.15f, 500, 3, 0);
         }
-        if (m_animsReferenced && m_pPed && group && group->membership.leader) {
-            CVector distance = *m_pPed->GetPosition() - *group->membership.leader->GetPosition();
+        if (m_animsReferenced && m_pPed && group && group->membership.GetLeader()) {
+            // GetPosition inlined for both, and the operator- written out, as in the original
+            CVector* a = m_pPed->m_matrix ? &m_pPed->m_matrix->pos : (CVector*)&m_pPed->m_placement;
+            CPed* leader = group->membership.GetLeader();
+            CVector* b = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
+            CVector distance = {a->x - b->x, a->y - b->y, a->z - b->z};
             if (distance.MagnitudeSqr() < 64.0f) {
                 CTaskManager* manager = &ped->m_intelligence->m_TaskMgr;
                 if (!manager->GetTaskSecondary(4) && RandomRange(0, 100) == 50) {

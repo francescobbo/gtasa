@@ -100,12 +100,12 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             b = -1.0f;
         else if (b > 1.0)
             b = 1.0f;
-        ped->m_member50c.m_fSlopeRoll = (float)acos(b);
+        ped->m_member50c.m_fSlopeRoll = (float)asin(b); // 0x8545b0 is _CIasin (the original; was acos)
         if (a < -1.0)
             a = -1.0f;
         else if (a > 1.0)
             a = 1.0f;
-        ped->m_member50c.m_fSlopePitch = (float)acos(a);
+        ped->m_member50c.m_fSlopePitch = (float)asin(a);
     }
     // sic: 0x6e28b0 is CAutomobile's method (Automobile.cpp), and the original calls it with this = the ped
     ((CAutomobile*)ped)->Func_6e28b0();
