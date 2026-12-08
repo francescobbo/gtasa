@@ -3406,8 +3406,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
         RwV3dTransformPoints(&p, &p, 1, &RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[bone]);
         CVector c = {p.x, p.y, p.z + 0.10000000149011612};
         CColSphere sphere;
-        sphere.Set_41aa80(0.2f, c, 0, 9, 0xff);
-        sphere.Set_41aa80(0.2f, c, 0, 9, 0xff);
+        sphere.Set_41aa80(0.2f, c, 0, 9, 0xff); // one call (0x7729d6), as the original
         if (ProcessLineSphere(&line.start.x, &sphere.m_center.x, cp, &minT)) {
             *hit = *pp;
             found = true;

@@ -2220,6 +2220,7 @@ static int FindAnimGroup_5db(const char* n) {
 // 0x5dbd50
 void LoadWeaponData_5dbd50() {
     FILE* f = FileOpen("DATA\\WEAPON.DAT", "rb");
+    int idx = 0; // the original's [ebp-0xc], kept across lines: a '$' line with a skill outside 0..3 reuses the last index
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (!*l || *l == '#')
             continue;
@@ -2261,10 +2262,10 @@ void LoadWeaponData_5dbd50() {
                    &off[0], &off[1], &off[2], &skill, &reqStat, &accuracy, &moveSpeed, &loopStart, &loopEnd,
                    &fireT, &loop2Start, &loop2End, &fire2, &breakout, &flags, &speed, &radius, &life, &spread);
             int wt = FindWeaponType(name);
-            int idx;
             if ((unsigned)(wt - 0x16) < 0xb) {
-                idx = wt;
+                // in range: skill 0/1/2/3 pick the record; any other skill leaves idx as it was (sic, as the original)
                 if (skill == 0) idx = wt + 0x19;
+                else if (skill == 1) idx = wt;
                 else if (skill == 2) idx = wt + 0x24;
                 else if (skill == 3) idx = wt + 0x2f;
             } else {
@@ -2317,12 +2318,14 @@ void LoadWeaponData_5dbd50() {
             if (g >= 0xb && g <= 0x1f)
                 w->m_nAimOffsetIndex = (short)(g - 0xb);
             bool setModel = skill == 1 && wt != 0x28;
-            float t = (float)((w->m_fAnimLoopEnd - w->m_fAnimLoopStart) / 0.019999999552965164 + 0.10000000149011612);
+            float d = (float)(w->m_fAnimLoopEnd - w->m_fAnimLoopStart); // stored as float first (fstp dword at 0x5dc234)
+            float t = (float)((double)d / 0.019999999552965164 + 0.10000000149011612);
             t = (float)floor(t);
             t = (float)(t * 0.019999999552965164);
             t = (float)(t - 0.006000000104308123);
             w->m_fAnimLoopEnd = t + w->m_fAnimLoopStart;
-            t = (float)((w->m_fAnimLoop2End - w->m_fAnimLoop2Start) / 0.019999999552965164 + 0.10000000149011612);
+            float d2 = (float)(w->m_fAnimLoop2End - w->m_fAnimLoop2Start); // float first, as above (0x5dc28e)
+            t = (float)((double)d2 / 0.019999999552965164 + 0.10000000149011612);
             t = (float)floor(t);
             t = (float)(t * 0.019999999552965164);
             t = (float)(t - 0.006000000104308123);

@@ -194,7 +194,7 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 // Callee conventions are guessed from the call sites; the names are placeholders.
 float g_94673c = 1.0f; // 0x94673c
 float g_946740 = 0.5773f; // 0x946740
-unsigned int g_946744 = 0x3f000000; // 0x946744 (raw bits, default 1.0f)
+unsigned int g_946744 = 0x3f000000; // 0x946744 (raw bits = 0.5f in the exe; Func_63e8d0 resets it to 1.0f)
 unsigned int g_946748 = 250; // 0x946748 (raw bits)
 
 void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
@@ -282,7 +282,8 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
         local_c = 0.0f;
     } else {
         local_93f578 = (field_18 < 0 ? -field_18 : field_18) + (field_14 < 0 ? -field_14 : field_14);
-        local_c = (float)sqrt(local_93f578);
+        // asm 0x63e049..0x63e06b: local_c is the Euclidean length sqrt(x*x + z*z), not the L1 sum above
+        local_c = (float)sqrt(field_14 * field_14 + field_18 * field_18);
     }
     float fVar3 = local_93f578;
     if ((float)0.10000000149011612 <= local_93f578) {
@@ -292,7 +293,8 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                 float f1c = h31->blendDelta;
                 float fv = (float)50.0;
                 local_93f584 = 0.0f;
-                if (f1c > 0.0f) {
+                // asm 0x63e25e: jp skips only for delta < 0 (0 vs delta: 'delta >= 0' decays, equal included)
+                if (f1c >= 0.0f) {
                     h31->blendDelta = 0.0f;
                     local_93f578 = h31->blendAmount - (gTimeStep * (float)8.0) / fv;
                     if (local_93f578 < 0.0f) local_93f578 = 0.0f;
@@ -352,7 +354,8 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
             }
             if (this->field_10 == 1 && this->field_2c) {
                 CAnimBlendAssociation* n = this->field_2c;
-                if (n->blendAmount > 0.0f && n->blendDelta > 0.0f &&
+                // asm 0x63e455..0x63e467: bails only for delta < 0 (delta == 0 still fades out)
+                if (n->blendAmount > 0.0f && n->blendDelta >= 0.0f &&
                     (this->weapon_info->flags >> 4 & 1) == 0) {
                     n->blendDelta = -4.0f;
                     this->m_HasMoveControl = 0;
@@ -591,7 +594,8 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         if ((tgt->m_typeStatus & 7) == 3) {
             CPlayerPedData* p480 = ped->m_playerData;
             if (!p480) {
-                p->GetBonePosition_600510((CVector*)v, 3, false);
+                // asm 0x63e997: ecx is the target here, so bone 3 of the target (not of the shooter)
+                ((CPed*)tgt)->GetBonePosition_600510((CVector*)v, 3, false);
             } else {
                 v[0] = p480->m_vecTargetBoneOffset[0];
                 v[1] = p480->m_vecTargetBoneOffset[1];
