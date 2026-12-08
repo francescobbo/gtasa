@@ -326,15 +326,15 @@ void CPlayerPed::Func_626b90(int level) {
 }
 
 // 0x626bd0
-bool CPlayerPed::CanIKReachThisTarget(float x, float y, float z, int* p, int a5) {
+bool CPlayerPed::CanIKReachThisTarget(CVector at, int* p, int a5) {
     int type = *p;
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, (char)GetWeaponSkill(type));
     if (info->flags & 2)
         return true;
     CMatrix* m = m_matrix;
-    double dz = m->pos.z - z;
-    float dx = x - m->pos.x;
-    float dy = y - m->pos.y;
+    double dz = m->pos.z - at.z;
+    float dx = at.x - m->pos.x;
+    float dy = at.y - m->pos.y;
     float dist = sqrt(dx * dx + dy * dy);
     if (dist < dz)
         return false;

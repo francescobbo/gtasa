@@ -163,7 +163,7 @@ public:
     void UpdateAimedAtPed(bool b);                                                                           // 0x6284a0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     bool ShouldDropTarget(CEntity* target, CWeapon* w);                                                      // 0x628f80  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void Func_62aac0();                                                                                      // 0x62aac0  (from TaskSimplePlayerOnFoot.cpp)
-    void AcquireTarget();                                                                                    // 0x62b200  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    bool AcquireTarget();                                                                                    // 0x62b200  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void SwitchTarget(CEntity* target, int b);                                                               // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void RaiseWantedLevel(int a);                                                                            // 0x626b60  (from unit_7587d0.cpp) (name from behaviour)
     void Func_626c80();                                                                                      // 0x626c80  (from unit_5483f0.cpp)

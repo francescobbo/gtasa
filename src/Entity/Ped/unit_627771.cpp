@@ -440,9 +440,9 @@ void CPlayerPed::RenderAimedAtPedMarker() {
         if (health <= 0.0f) {
             r = g = b = 0;
         } else {
-            r = (unsigned char)((1.0f - health) * 255.0 + health * 0.0f);
-            g = (unsigned char)(health * 255.0 + (1.0f - health) * 0.0f);
-            b = (unsigned char)((1.0f - health) * 0.0f + health * 0.0f);
+            r = (unsigned char)(int)((1.0f - health) * 255.0 + health * 0.0f);
+            g = (unsigned char)(int)(health * 255.0 + (1.0f - health) * 0.0f);
+            b = (unsigned char)(int)((1.0f - health) * 0.0f + health * 0.0f);
         }
         CVector d = *PLACEABLE_POS(target) - *PLACEABLE_POS(this);
         float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z) - 10.0f;
@@ -534,7 +534,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
         Func_4a3410(target) == 0xff)
         return true;
     CVector at = *q;
-    return !((CPlayerPed*)this)->CanIKReachThisTarget(at.x, at.y, at.z, &other, 0);
+    return !((CPlayerPed*)this)->CanIKReachThisTarget(at, &other, 0);
 }
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
@@ -1585,58 +1585,231 @@ void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float m
     }
 }
 
-// Partial draft of 0x62b200 (2553 bytes; Ped.h calls it AcquireTarget, the decomp returns int). Drafted:
-// the held-target check and the setup. NOT drafted yet: the scans of the three pools (DAT_00c018a8,
-// DAT_00c018ac, DAT_00c018b4) and the probe-based candidate search, so this does not reach the asm.
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);               // 0x54ca40
+float g_945af8_627 = 90.0f; // 0x945af8
+float g_945b00_627 = 3.0f; // 0x945b00
+extern char g_9e2365; // 0x9e2365
+void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
 // 0x62b200
-void CPed::AcquireTarget() {
+// The target acquisition of the player ped: keeps the held target while in range, else picks the best candidate
+// (breakable glass for weapon 0x29, then the ped, object and (coop) vehicle pools) and registers it in field_71c.
+bool CPed::AcquireTarget() {
     CPed* p = this;
     CPed* self = p;
-    unsigned weapon = (unsigned int)self->m_weapons[(unsigned char)self->m_currentWeaponSlot].type;
-    unsigned char skill = this->GetCurrentWeaponSkill();
-    CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
+    unsigned weapon = (unsigned int)self->m_weapons[self->m_currentWeaponSlot].type;
+    CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, this->GetCurrentWeaponSkill());
     float range = wp->m_fTargetRange;
     CEntity** slot = &self->field_71c;
     if (*slot != 0) {
         CEntity* target = *slot;
-        float* tp = (intptr_t)target->m_matrix == 0 ? &target->m_placement.x : &target->m_matrix->pos.x;
-        float* sp = this->m_matrix == 0 ? &p->m_placement.x : &this->m_matrix->pos.x;
-        float dx = tp[0] - sp[0];
-        float dy = tp[1] - sp[1];
+        float dx = PLACEABLE_POS(target)->x - PLACEABLE_POS(this)->x;
+        float dy = PLACEABLE_POS(target)->y - PLACEABLE_POS(this)->y;
         float dist = sqrtf(dx * dx + dy * dy);
-        float lim = Func_76de70(target, p) * range;
-        if (dist > lim) {
-            target->CleanUpOldReference(slot);
-            *slot = 0;
-            return;
-        }
-        return;
+        if (dist <= wp->m_fTargetRange * Func_76de70(target, p))
+            return true;
+        target->CleanUpOldReference(slot);
+        *slot = 0;
+        return false;
     }
-    float bestScore = -10000.0f;
+    CVector probe, dv;
+    float ox, oy;
+    float best = -10000.0f;
+    CEntity* chosen = 0;
     float heading = GetATanOfXY(self->m_matrix->up.x, self->m_matrix->up.y);
-    CPad* pad = 0; // sic: the original calls through a null pad for a non-player ped
+    CPad* pad; // sic: the original calls through a null pad for a non-player ped
     if (self->m_pedType == 0)
         pad = CPad::GetPad(0);
     else if (self->m_pedType == 1)
         pad = CPad::GetPad(1);
-    short s = pad->Func_550650();
-    float a = (float)s < 0 ? -(float)s : (float)s;
-    if (a <= 60.0) {
-        s = pad->Func_550700();
-        a = (float)s < 0 ? -(float)s : (float)s;
+    else
+        pad = 0;
+    float a = (float)fabs((double)pad->Func_550650());
+    if (a > 60.0 || (a = (float)fabs((double)pad->Func_550700())) > 60.0) {
+        float t = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, (float)-pad->Func_550650(), (float)pad->Func_550700()) - gCamera.field_150;
+        heading = LimitAngle((float)(t + 1.5707963705062866));
     }
-    (void)bestScore;
-    (void)heading;
-    (void)a;
-    (void)1.5707963705062866;
-    (void)gCamera.field_150;
-    (void)LimitAngle;
-    (void)GetRadianAngleBetweenPoints_54cae0;
-    // The pool scans are not drafted yet: no candidate is chosen here.
-    return;
+    if (self->m_weapons[self->m_currentWeaponSlot].type == 0x29) {
+        CMatrix* m = self->m_matrix;
+        float h2 = m ? (float)atan2(-m->up.x, m->up.y) : self->m_placement.heading;
+        float bestD = 3.1415927410125732f;
+        CVector off;
+        off.x = m->up.x * 8.0;
+        off.y = m->up.y * 8.0;
+        off.z = m->up.z * 8.0;
+        CVector* pp = PLACEABLE_POS(this);
+        float py = pp->y + off.y;
+        float pz = pp->z + off.z;
+        probe.x = pp->x + off.x;
+        probe.y = py;
+        probe.z = pz;
+        CEntity* list[16];
+        short count;
+        CEntity* bestC = 0;
+        FindObjectsInRange_57dc80(&probe, 8.0f, false, &count, 15, list, true, false, false, false, false);
+        for (int i = 0; i < count; i++) {
+            if (IsGlassBreakable(list[i]) && (unsigned char)Func_4a3410(list[i]) < 0xff) {
+                CEntity* e = list[i];
+                CVector* ep = PLACEABLE_POS(e);
+                CVector* me = this->GetPosition();
+                CVector d;
+                d.x = ep->x - me->x;
+                d.y = ep->y - me->y;
+                d.z = ep->z - me->z;
+                float s2 = d.x * d.x + d.y * d.y + d.z * d.z;
+                if (s2 < range * range) {
+                    float ang = (float)atan2(-d.x, d.y) - h2;
+                    if (ang < -3.1415927410125732)
+                        ang += 6.2831854820251465;
+                    else if (ang > 3.1415927410125732)
+                        ang -= 6.2831854820251465;
+                    if (bestD > ang || bestC == 0) {
+                        bestD = ang;
+                        bestC = e;
+                    }
+                }
+            }
+        }
+        if (bestC != 0 && !Func_6283b0(this, bestC)) {
+            CEntity** s = &self->field_71c;
+            if (*s != 0)
+                (*s)->CleanUpOldReference(s);
+            *s = bestC;
+            bestC->RegisterReference(s);
+            self->m_playerData->m_bDontAllowWeaponChange = 1;
+            return true;
+        }
+    }
+    // the ped pool
+    {
+        ObjectPool<CPed>* pool = gPedPool;
+        int i = pool->size;
+        if (i != 0) {
+            do {
+                i--;
+                if (pool->flags[i].free)
+                    continue;
+                CPed* o = &pool->objects[i];
+                if (o == 0 || o == this)
+                    continue;
+                if (o->m_pedState == 0x36 || o->m_pedState == 0x37)
+                    continue;
+                if (o->m_nPedFlags & 0x100) {
+                    CVehicle* v = o->m_pVehicle;
+                    if (v == 0)
+                        continue;
+                    if (v->m_nVehicleType != 9 && !(v->m_vehicleLowerFlagBytes[1] & 4))
+                        continue;
+                }
+                if (o->field_470 & 0x10000000)
+                    continue;
+                if ((o->m_pedType == 0 || o->m_pedType == 1) && g_9e2365 != 0)
+                    continue;
+                if (PedsInSameGroup(o, this))
+                    continue;
+                CVector* ay = PLACEABLE_POS(o);
+                CVector* ax = PLACEABLE_POS(o);
+                CVector* p1 = this->GetPosition();
+                float dy = ay->y - this->GetPosition()->y;
+                float dx = ax->x - p1->x;
+                float d = GetATanOfXY(dx, dy) - heading;
+                while (d > 3.1415927410125732)
+                    d -= 6.2831854820251465;
+                while (d < -3.1415927410125732)
+                    d += 6.2831854820251465;
+                float ad = d < 0.0f ? -d : d;
+                if (ad >= gAngNorm_945afc * 0.008726646192371845)
+                    continue;
+                CVector fwd = self->m_matrix->up;
+                fwd.Normalise();
+                float kx = fwd.x * g_945b00_627;
+                float ky = fwd.y * g_945b00_627;
+                CVector* sp = this->GetPosition();
+                ox = sp->x - kx;
+                oy = sp->y - ky;
+                CVector* op2 = PLACEABLE_POS(o);
+                d = GetATanOfXY(op2->x - ox, op2->y - oy) - heading;
+                while (d > 3.1415927410125732)
+                    d -= 6.2831854820251465;
+                while (d < -3.1415927410125732)
+                    d += 6.2831854820251465;
+                ad = d < 0.0f ? -d : d;
+                if (ad >= g_945af8_627 * 0.008726646192371845)
+                    continue;
+                CVector* cp = PLACEABLE_POS(o);
+                CVector* tp = this->GetPosition();
+                dv.x = cp->x - tp->x;
+                dv.y = cp->y - tp->y;
+                dv.z = cp->z - tp->z;
+                float lim = Func_76de70(o, this) * wp->m_fTargetRange;
+                if (lim > dv.Magnitude())
+                    this->Func_62a120(o, &chosen, &best, lim, heading, 0);
+            } while (i != 0);
+        }
+    }
+    // the object pool
+    {
+        ObjectPool<CCutsceneObject>* pool = gObjectPool;
+        int i = pool->size;
+        if (i != 0) {
+            do {
+                i--;
+                if (pool->flags[i].free)
+                    continue;
+                CCutsceneObject* o = &pool->objects[i];
+                if (o == 0)
+                    continue;
+                if (!((CObject*)o)->CanBeTargetted())
+                    continue;
+                if (o->m_objectFlags & 0x40)
+                    continue;
+                if (o->m_rwObject == 0)
+                    continue;
+                CVector* op = PLACEABLE_POS(o);
+                if (((CPlayerPed*)this)->CanIKReachThisTarget(*op, (int*)&self->m_weapons[self->m_currentWeaponSlot], 1))
+                    this->Func_62a120(o, &chosen, &best, wp->m_fTargetRange, heading, 1);
+            } while (i != 0);
+        }
+    }
+    if (CGameLogic_IsCoopGameGoingOn() & 0xff) {
+        ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
+        int i = pool->size;
+        if (i != 0) {
+            do {
+                i--;
+                if (pool->flags[i].free)
+                    continue;
+                CVehiclePoolSlot* o = &pool->objects[i];
+                if (o == 0)
+                    continue;
+                if (o->m_physicalFlags & 0x20000000)
+                    continue;
+                if (o->m_nVehicleSubType == 10)
+                    continue;
+                CVector* op = PLACEABLE_POS(o);
+                if (((CPlayerPed*)this)->CanIKReachThisTarget(*op, (int*)&self->m_weapons[self->m_currentWeaponSlot], 1))
+                    this->Func_62a120(o, &chosen, &best, wp->m_fTargetRange, heading, 1);
+            } while (i != 0);
+        }
+    }
+    if (chosen == 0)
+        return false;
+    CEntity** s2 = &self->field_71c;
+    if ((chosen->m_typeStatus & 7) == 3) {
+        if (*s2 != 0)
+            (*s2)->CleanUpOldReference(s2);
+        *s2 = chosen;
+        chosen->RegisterReference(s2);
+        self->m_playerData->m_bDontAllowWeaponChange = 1;
+        return true;
+    }
+    if (*s2 != 0)
+        (*s2)->CleanUpOldReference(s2);
+    *s2 = chosen;
+    chosen->RegisterReference(s2);
+    self->m_playerData->m_bDontAllowWeaponChange = 1;
+    return true;
 }
 
 // Partial draft of 0x62bc00 (1434 bytes; Ped.h calls it SwitchTarget). Drafted: the setup and the

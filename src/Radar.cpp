@@ -38,6 +38,7 @@
 #include "EntryExit.h"
 #include "Timer.h"
 #include "Zone.h"
+#include "ZoneInfo.h"
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
@@ -774,7 +775,7 @@ int ClipRadarTile_5a2330(RadarPoint* out, const RadarPoint* tile) {
 // draft: the radar square (rect {left, bottom, right, top}, world units) drawn as a clipped
 // textured polygon; the rect is only tested against the tile bounds when clip is 0
 // 0x5a2660
-void Func_5a2660(float* rect, int color, char clip) {
+void Func_5a2660(float* rect, const CRGBA& color, char clip) { // the original takes the colour by reference (callers push the temporary's address)
     if (!clip && !(rect[0] <= gRadarTileRight_5a1 && gRadarTileLeft_5a1 <= rect[2] &&
                    rect[3] <= gRadarTileTop_5a1 && gRadarTileBottom_5a1 <= rect[1]))
         return;
@@ -809,7 +810,7 @@ void Func_5a2660(float* rect, int color, char clip) {
     }
     RadarRenderState(0xc, 1);
     RadarRenderState(1, 0);
-    SetTexturedSpriteVertices_757010(n, (float*)scr, (float*)uv, *(CRGBA*)&color);
+    SetTexturedSpriteVertices_757010(n, (float*)scr, (float*)uv, color);
     if (n > 2)
         Im2DRenderPrimitive(5, gSpriteVerts, n);
 }
@@ -909,11 +910,17 @@ void DrawRadarTile_5a3570(int x, int y) {
         Im2DRenderPrimitive(5, gSpriteVerts, count);
 }
 
+extern CZone gNavigZones_c309a0[380]; // 0xc309a0
+bool IsZoneInfoListed(CZoneInfo* info); // 0x446e80
 float gRadarTerritoryBounds_5a3[4]; // 0xc384c4
 unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
 
+static __forceinline unsigned char TerritoryPulse(unsigned time, unsigned char alpha) {
+    return (unsigned char)(int)((sinf((float)(time & 0x3ff) * 0.006135923322290182) * 0.5 + 0.5) * alpha);
+}
+
 // 0x5a3a80
-void DrawRadarTerritories_5a3a80(int) {
+void DrawRadarTerritories_5a3a80(int arg) {
     if (!(gRadarTerritoryBoundsInit_5a3 & 1)) {
         gRadarTerritoryBoundsInit_5a3 |= 1;
         gRadarTerritoryBounds_5a3[0] = 1000000.0f;
@@ -921,8 +928,32 @@ void DrawRadarTerritories_5a3a80(int) {
         gRadarTerritoryBounds_5a3[1] = -1000000.0f;
         gRadarTerritoryBounds_5a3[2] = -1000000.0f;
     }
-    if (g_9e2630 && gMenu.m_ShowGangAreaBlips && g_c30934)
-        gta_missing_at(0x5a3ae6, "draw the radar territory overlay");
+    if (g_9e2630 && gMenu.m_ShowGangAreaBlips) {
+        for (int i = 0; i < g_c30934; i++) {
+            const CZone& zone = gNavigZones_c309a0[i];
+            unsigned short index = zone.m_ZoneInfoIndex;
+            if (!index)
+                continue;
+            CZoneInfo& info = gZoneInfos[index];
+            if (!(info.m_popFlags & 0x60) || !IsZoneInfoListed(&info))
+                continue;
+            gRadarTerritoryBounds_5a3[0] = (float)zone.x1;
+            gRadarTerritoryBounds_5a3[2] = (float)zone.x2;
+            gRadarTerritoryBounds_5a3[1] = (float)zone.y2;
+            gRadarTerritoryBounds_5a3[3] = (float)zone.y1;
+            switch ((info.m_popFlags >> 5) & 3) {
+            case 1:
+                Func_5a2660(gRadarTerritoryBounds_5a3, CRGBA(info.ZoneColor[0], info.ZoneColor[1], info.ZoneColor[2], info.ZoneColor[3]), arg);
+                break;
+            case 2: { // the zone's alpha pulses with a sine of the (1024-tick) clock
+                unsigned char alpha = !gMenu.m_bDrawingMap ? TerritoryPulse(gTimeMs, info.ZoneColor[3])
+                                                           : TerritoryPulse(gTime2, info.ZoneColor[3]);
+                Func_5a2660(gRadarTerritoryBounds_5a3, CRGBA(info.ZoneColor[0], info.ZoneColor[1], info.ZoneColor[2], alpha), arg);
+                break;
+            }
+            }
+        }
+    }
 }
 
 // 0x5a3cd0
@@ -946,9 +977,25 @@ void Func_5a3cd0() {
         for (int dx = -1; dx <= 1; ++dx)
             DrawRadarTile_5a3570(x + dx, y + dy);
     DrawRadarTerritories_5a3a80(0);
-    CVehicle* vehicle = FindPlayerVehicle(-1, false);
-    if (vehicle && vehicle->m_nVehicleSubType == 4 && vehicle->m_modelIndex != 0x21b)
-        gta_missing_at(0x5a3e95, "draw the aircraft radar horizon");
+    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4 &&
+        FindPlayerVehicle(-1, false)->m_modelIndex != 0x21b) {
+        // a green band across the radar at the aircraft's pitch (the radar rotation is zeroed meanwhile)
+        CVector position;
+        Func_5610d0(&position.x, 0);
+        float savedSin = g_c3648c;
+        float savedCos = g_c36488;
+        g_c3648c = sinf(PI);
+        g_c36488 = cosf(PI);
+        float pitch = atan2f(-FindPlayerVehicle(-1, false)->m_matrix->up.z, FindPlayerVehicle(-1, false)->m_matrix->at.z);
+        float band[4];
+        band[0] = (float)(position.x - 1000.0);
+        band[1] = (float)(position.y + 2000.0);
+        band[2] = (float)(position.x + 1000.0);
+        band[3] = (float)(position.y - (float)(pitch * 180.0 / PI * 2));
+        Func_5a2660(band, CRGBA(20, 175, 20, 200), 0);
+        g_c3648c = savedSin;
+        g_c36488 = savedCos;
+    }
     RadarRenderState(6, 0);
 }
 

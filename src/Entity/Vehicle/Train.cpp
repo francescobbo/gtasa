@@ -28,7 +28,9 @@
 #include "VehicleModelInfo.h"
 #include "Timer.h"
 #include "Camera.h"
+#include "Pad.h"
 #include "Sector.h"
+#include "Buoyancy.h"
 #include "DataGlobalsC.h"
 #include "TrainNode.h"
 #include "AEAudioGameState.h"
@@ -1060,6 +1062,104 @@ static void AdvanceTrainEngine_708(CTrain* train) {
     distance += speed * gTimeStep;
 }
 
+float g_94b9a4 = 1.0f; // 0x94b9a4 (1.0f; the speed limit scale of the derailment test)
+float g_94b9a0 = 0.996f; // 0x94b9a0 (0.996f; the bend limit of the derailment test)
+
+// 0x708b41..0x709216 of CTrain::ProcessControl: the player's train. Pad -> gas/brake, the same speed
+// integration as AdvanceTrainEngine_708, then the derailment test (too fast round a sharp bend).
+static void ControlPlayerTrain_708(CTrain* train, CTrainNode* nodes, int count) {
+    float& speed = train->m_fTrainSpeed;
+    float& distance = train->m_fCurrentRailDistance;
+    float& throttle = train->m_fTrainGas;
+    float& brake = train->m_fTrainBrake;
+    CPad* pad = CPad::GetPad(0);
+    if (train->m_driver && train->m_driver->IsPlayer())
+        pad = train->m_driver->GetPad();
+    int cars = 3;
+    for (CTrain* car = train->m_pNextCarriage; car; car = car->m_pNextCarriage)
+        ++cars;
+    if (!((unsigned char)train->field_5b8 & 0x40))
+        speed = -speed;
+    float absSpeed = 0.0f <= speed ? speed : -speed;
+    if (absSpeed < 0.0010000000474974513f) {
+        brake = 0.0f;
+        throttle = (float)(pad->GetAccelerate() - pad->GetBrake());
+    } else if (0.0f < speed) {
+        brake = (float)pad->GetBrake();
+        throttle = (float)pad->GetAccelerate();
+    } else {
+        throttle = (float)-pad->GetBrake();
+        brake = (float)pad->GetAccelerate();
+    }
+    CPlaceable* place = (CPlaceable*)train;
+    CVector& velocity = train->m_vecMoveSpeed;
+    if (train->field_5b9 & 2) {
+        CVector offset;
+        if (TrainScriptProximity_444580(*place->GetPosition(), velocity, 1, &offset) < 230.0) {
+            CVector forward;
+            CVector* direction = place->GetForward(&forward);
+            if (DotProduct(*direction, offset) <= 0.0f) {
+                if (throttle < 0.0f)
+                    throttle = 0.0f;
+            } else if (0.0f < throttle) {
+                throttle = 0.0f;
+            }
+            if (TrainScriptProximity_444580(*place->GetPosition(), velocity, 0, &offset) < 230.0)
+                brake = 512.0f;
+        }
+    }
+    speed = (float)(speed + (gTimeStep * throttle * 0.00390625 * 0.0020000000949949026) / cars);
+    if (brake != 0.0f) {
+        float amount = (float)((gTimeStep * brake * 0.00390625 * 0.006000000052154064) / cars);
+        if (amount <= fabsf(speed))
+            speed = 0.0f <= speed ? speed - amount : speed + amount;
+        else
+            speed = 0.0f;
+    }
+    speed *= (float)pow(0.999750018119812, (double)gTimeStep);
+    if (!((unsigned char)train->field_5b8 & 0x40))
+        speed = -speed;
+    distance += speed * gTimeStep;
+
+    // derailment (the player's train only)
+    if ((0.0f <= speed ? speed : -speed) > g_94b9a4 * 0.949999988079071) {
+        CPad::GetPad(0)->StartShake(300, 70, 0);
+        CVector* p = &place->GetPosition()[0];
+        gCamera.CamShake(0.10000000149011612f, p->x, p->y, p->z);
+    }
+    if ((0.0f <= speed ? speed : -speed) > g_94b9a4) {
+        int nodeIndex = train->m_nNodeIndex;
+        int prev = nodeIndex - 1;
+        if (prev < 0)
+            prev = (short)count;
+        int prev2 = prev - 1;
+        if (prev2 < 0)
+            prev2 = (short)count;
+        float a[3], b[3], c[3];
+        nodes[prev].Func_705640(a);
+        nodes[train->m_nNodeIndex].Func_705640(b);
+        CVector ahead = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+        nodes[prev2].Func_705640(c);
+        nodes[prev].Func_705640(a);
+        CVector behind = {a[0] - c[0], a[1] - c[1], a[2] - c[2]};
+        ahead.Normalise();
+        behind.Normalise();
+        if (behind.x * ahead.x + behind.y * ahead.y + behind.z * ahead.z < g_94b9a0) {
+            bool tunnel = false;
+            for (CTrain* car = train; car && !tunnel; car = car->m_pNextCarriage)
+                tunnel = car->IsInTunnel();
+            if (!tunnel) {
+                for (CTrain* car = train; car; car = car->m_pNextCarriage) {
+                    car->field_5b9 |= 1;
+                    car->m_physicalFlags &= 0xfffdfffb;
+                    car->SetIsStatic(0);
+                }
+                train->CPhysical::ProcessControl();
+            }
+        }
+    }
+}
+
 static float TrainNodeDistance_708(const CTrainNode& node) {
     return (float)(node.dist / 3.0);
 }
@@ -1231,6 +1331,8 @@ void CTrain::Func_708510() {
     ((CEntity*)best)->RegisterReference((CEntity**)slot);
 }
 
+bool Func_4258f0(float x, float y); // 0x4258f0
+
 // 0x708a20
 void CTrain::ProcessControl() {
     CTrain* train = this;
@@ -1246,7 +1348,79 @@ void CTrain::ProcessControl() {
     float length = gTrackLengths[track];
     CTrainNode* nodes = gTrackNodes_cb91d8[track];
     if (train->field_5b9 & 1) {
-        gta_missing_at(0x709ead, "derailed train control");
+        // derailed: damp the forces, count frames at rest, buoyancy
+        if (!m_flagBits.bit4) {
+            float a, b, c;
+            if (train->m_typeStatus & 0xf8) {
+                a = 0.006f;
+                c = 0.0015f;
+                b = 0.015f;
+            } else {
+                a = 0.003f;
+                c = 0.0009f;
+                b = 0.005f;
+            }
+            CVector t = {m_vecForce.x + m_vecMoveSpeed.x, m_vecMoveSpeed.y + m_vecForce.y, m_vecMoveSpeed.z + m_vecForce.z};
+            CVector ha;
+            ha.x = (float)(t.x * 0.5);
+            ha.y = (float)(t.y * 0.5);
+            ha.z = (float)(t.z * 0.5);
+            m_vecForce = ha;
+            t.x = m_vecTorque.x + m_vecTurnSpeed.x;
+            t.y = m_vecTurnSpeed.y + m_vecTorque.y;
+            t.z = m_vecTurnSpeed.z + m_vecTorque.z;
+            CVector hb;
+            hb.x = (float)(t.x * 0.5);
+            hb.y = (float)(t.y * 0.5);
+            hb.z = (float)(t.z * 0.5);
+            m_vecTorque = hb;
+            float v = a * gTimeStep, w;
+            CVector* pos;
+            if (v * v < m_vecForce.MagnitudeSqrInline())
+                goto resetRest;
+            w = gTimeStep * c;
+            if (w * w < m_vecTorque.MagnitudeSqrInline())
+                goto resetRest;
+            if (b <= m_movedDistance)
+                goto resetRest;
+            if (m_collisionImpulse > 0.0f && m_collisionEntity && (m_collisionEntity->m_typeStatus & 7) == 3)
+                goto resetRest;
+            if (++m_restFrames > 10) {
+                pos = GetPosition();
+                if (!Func_4258f0(pos->x, pos->y)) {
+                    if (m_restFrames > 10)
+                        m_restFrames = 10;
+                    CVector zeroMove = {0.0f, 0.0f, 0.0f};
+                    m_vecMoveSpeed = zeroMove;
+                    CVector zeroTurn = {0.0f, 0.0f, 0.0f};
+                    m_vecTurnSpeed = zeroTurn;
+                    SkipPhysics();
+                    return;
+                }
+            }
+            goto settled;
+        resetRest:
+            m_restFrames = 0;
+        }
+    settled:
+        CPhysical::ProcessControl();
+        {
+            CVector point, force;
+            if (gBuoyancy.ProcessBuoyancy(this, m_buoyancyConstant, &point, &force)) {
+                m_physicalFlags |= 0x8000000;
+                float s = gTimeStep < 0.01 ? 0.01f : gTimeStep;
+                float q = (float)(1.0 - (force.z / (m_mass * 0.008f * s)) * 0.05);
+                float k = (float)pow((double)q, (double)gTimeStep);
+                m_vecMoveSpeed.x *= k;
+                m_vecMoveSpeed.y *= k;
+                m_vecMoveSpeed.z *= k;
+                m_vecTurnSpeed.x *= k;
+                m_vecTurnSpeed.y *= k;
+                m_vecTurnSpeed.z *= k;
+                ApplyMoveForce(force);
+                ApplyTurnForce(force, point);
+            }
+        }
         return;
     }
 
@@ -1255,10 +1429,9 @@ void CTrain::ProcessControl() {
     float& speed = this->m_fTrainSpeed;
     if (flags & 8) {
         if ((train->m_typeStatus & 0xf8) == 0) {
-            gta_missing_at(0x708b41, "player train controls and derailment");
-            return;
-        }
-        AdvanceTrainEngine_708(train);
+            ControlPlayerTrain_708(train, nodes, count);
+        } else
+            AdvanceTrainEngine_708(train);
     } else {
         if (this->m_pPrevCarriage) {
             speed = this->m_pPrevCarriage->m_fTrainSpeed;
@@ -1268,8 +1441,34 @@ void CTrain::ProcessControl() {
             distance += speed * gTimeStep;
         }
         if ((flags & 3) == 3 && m_modelIndex == 570 && !(flags & 0x20)) {
-            gta_missing_at(0x7092a4, "train station passenger exchange");
-            return;
+            // station stop: passengers to leave (low nibble), then to enter (high nibble), then the seek tasks
+            if (this->m_nPassengersGenerationState == 0) {
+                if (((CPed*)FindPlayerPed(-1))->m_pVehicle == (CVehicle*)this) {
+                    this->m_nPassengerCounts &= 0xf0;
+                } else {
+                    unsigned char b = this->m_nPassengerCounts;
+                    this->m_nPassengerCounts = ((((rand() & 3) + 1) ^ b) & 0xf) ^ b;
+                }
+                this->m_nPassengersGenerationState = 1;
+            }
+            if (this->m_nPassengersGenerationState == 1) {
+                Func_706b10(this);
+                if (!(this->m_nPassengerCounts & 0xf))
+                    this->m_nPassengersGenerationState = 2;
+            }
+            if (this->m_nPassengersGenerationState == 2) {
+                if (((CPed*)FindPlayerPed(-1))->m_pVehicle == (CVehicle*)this) {
+                    this->m_nPassengerCounts &= 0xf;
+                } else {
+                    this->m_nPassengerCounts = (unsigned char)((((rand() & 3) + 1) << 4 & 0xf0) | (this->m_nPassengerCounts & 0xf));
+                }
+                this->m_nPassengersGenerationState = 3;
+            }
+            if (this->m_nPassengersGenerationState == 3 && (this->field_5b8 & 4)) {
+                this->Func_708510();
+                if ((this->m_nPassengerCounts & 0xf) == (this->m_nPassengerCounts >> 4))
+                    this->m_nPassengersGenerationState = 4;
+            }
         }
     }
 
