@@ -110,13 +110,11 @@ void CCrosshair::Func_561d40(int player) {
             g = 0xff;
             b = 0x32;
         }
-        // sic: the time slots take the y trail of player 0, not their own
-        for (int k = 3; k >= 0; k--)
-            memcpy(&gAimTrailTime[player][k + 1], &gAimTrailY[0][k], sizeof(unsigned)); // raw bits
-        for (int k = 3; k >= 0; k--)
+        for (int k = 3; k >= 0; k--) {
+            gAimTrailTime[player][k + 1] = gAimTrailTime[2][k]; // sic: row 2 is past the end (the original reads gAimTrailY[0] there)
             gAimTrailX[player][k + 1] = gAimTrailX[player][k];
-        for (int k = 3; k >= 0; k--)
             gAimTrailY[player][k + 1] = gAimTrailY[player][k];
+        }
         gAimTrailX[player][0] = x;
         gAimTrailY[player][0] = y;
         gAimTrailTime[player][0] = gTimeMs;
@@ -126,7 +124,7 @@ void CCrosshair::Func_561d40(int player) {
             for (int ring = 0; ring < 3; ring++) {
                 double radius = (ring * 10.0 + 20.0) * scale;
                 for (int i = 0; i < 4; i++) {
-                    float a = (float)(i * 1.5707963267948966 + 0.7853981633974483);
+                    float a = (float)(i * (double)1.5707964f + (double)0.78539819f); // float constants widened (0x3ff921fb60000000)
                     float sy = (float)(cosf(a) * radius + (gAimTrailY[player][level] + 1.0) * gScreenH * 0.5);
                     float sx = (float)(sinf(a) * radius + (gAimTrailX[player][level] + 1.0) * gScreenW * 0.5);
                     DrawSpriteRotated(sx, sy, 100.0f, 15.0f, 15.0f, r, g, b, 0xff, 0.01f, 0.0f, 0xff);
