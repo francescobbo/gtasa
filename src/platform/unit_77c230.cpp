@@ -45,7 +45,7 @@ void Func_77a010(int a);                                     // 0x77a010
 int Func_77a040();                                           // 0x77a040
 void Func_7437b0();                                          // 0x7437b0
 void Func_5cc720();                                          // 0x5cc720
-bool Func_77b850(LPARAM* out, LPARAM lParam, WPARAM wParam); // 0x77b850, al
+bool Func_77b850(LPARAM* out, LPARAM lParam, WPARAM vk); // 0x77b850, al
 int SendKeyboardEvent(int msg, void* arg);                   // 0x6373c0
 void Func_77bd20(LPARAM* key, int down);                     // 0x77bd20
 HRESULT InitPads();                                          // 0x77b7f0

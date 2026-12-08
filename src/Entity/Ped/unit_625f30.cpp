@@ -69,48 +69,22 @@ float GetStatModifier(int which);                                               
 bool GenerateDamageEvent(CPed* ped_, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
 // 0x627620
-// Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CPlayerPed::Func_627620(char p_param_2, float param_3) {
-    char param_2 = (char)p_param_2;
-    CPlayerPed* param_1 = this;
-    unsigned int* puVar1;
-    float fVar2;
-    int iVar3;
-    long double fVar4;
-    unsigned int uVar5;
-    unsigned int uVar6;
-
-    if ((param_2 == '\0') || (gCheatActive[62] != '\0')) {
-        fVar2 = this->m_playerData->m_fBreath;
-        fVar4 = (long double)GetStatModifier((int)(8));
-        if ((long double)fVar2 < fVar4) {
-            this->m_playerData->m_fBreath =
-                (param_3 + param_3) * gTimeStep + this->m_playerData->m_fBreath;
+// The player's breath (m_fBreath): under water (a set, cheat 62 off) it runs down by rate * time step while
+// bit 20 of field_470 is set and some is left; otherwise drowning damage (weapon 0x35) of 3 per unit. Out of
+// water it refills at twice the rate up to stat modifier 8. Either way flag 0x80 of the player data is cleared.
+void CPlayerPed::Func_627620(char underWater, float rate) {
+    if (underWater && !gCheatActive[62]) {
+        float loss = gTimeStep * rate;
+        if (m_playerData->m_fBreath > 0.0f && (this->field_470 & 0x100000)) {
+            float breath = m_playerData->m_fBreath - loss;
+            m_playerData->m_fBreath = 0.0 > breath ? 0.0f : breath;
+        } else {
+            GenerateDamageEvent(this, this, 0x35, (int)(loss * 3.0), 3, 0);
         }
-        puVar1 = &this->m_playerData->m_nPlayerFlags;
-        *puVar1 = *puVar1 & 0xffffff7f;
-        return;
+    } else if (m_playerData->m_fBreath < GetStatModifier(8)) {
+        m_playerData->m_fBreath = (rate + rate) * gTimeStep + m_playerData->m_fBreath;
     }
-    if ((0.0f < this->m_playerData->m_fBreath) && ((this->field_470 & 0x100000) != 0)) {
-        fVar2 = this->m_playerData->m_fBreath - gTimeStep * param_3;
-        if (fVar2 < (float)0.0) {
-            this->m_playerData->m_fBreath = 0.0f;
-            puVar1 = &this->m_playerData->m_nPlayerFlags;
-            *puVar1 = *puVar1 & 0xffffff7f;
-            return;
-        }
-        this->m_playerData->m_fBreath = fVar2;
-        puVar1 = &this->m_playerData->m_nPlayerFlags;
-        *puVar1 = *puVar1 & 0xffffff7f;
-        return;
-    }
-    uVar6 = 0;
-    uVar5 = 3;
-    iVar3 = (gta_missing_at(0x6276d0, "unwritten call in bulk reconstruction"), (int)0);
-    GenerateDamageEvent((CPed*)(intptr_t)((intptr_t)param_1), (CEntity*)(intptr_t)((intptr_t)param_1), (int)(0x35), (int)(iVar3), (int)(uVar5), (int)(uVar6));
-    puVar1 = &this->m_playerData->m_nPlayerFlags;
-    *puVar1 = *puVar1 & 0xffffff7f;
-    return;
+    m_playerData->m_nPlayerFlags &= 0xffffff7f;
 }
 
 float gCastDraft_945c4c = 1.0f; // 0x945c4c

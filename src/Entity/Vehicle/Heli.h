@@ -23,6 +23,7 @@ public:
     virtual void ProcessControl();          // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
     virtual void BlowUpCar(CEntity* damager, bool noEffect); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)
     virtual void Fix();                     // 0x6f8de0 (slot 56)
+    CVector Func_6f9080(int slot);          // 0x6f9080 the offset of rope slot 0..3 in the heli's frame (thiscall, this unused)
     unsigned char field_988; // +0x988 flags byte (|= 2 when the heli has a target entity, unit_701f84.cpp)
     char pad_989[0x98c - 0x989];
     float field_98c; // +0x98c set to +-field_a14 by 0x425020

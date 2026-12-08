@@ -30,6 +30,7 @@
 #include "rw_api.h"
 #include "PlayerPed.h"
 #include "World.h"
+#include "Vector2D.h"
 #include "StreamingInfo_407.h"
 #include "Im3DVertex.h"
 #include "MouseState.h"
@@ -140,35 +141,37 @@ int Func_6f8e10() {
 // 0x6f9070
 void Func_6f9070() {}
 
-// 0x6f9080 target: ?Func_6f9080@@YGXPAMH@Z
-// Writes a 3-float vector chosen by mode (0..3, anything else zeroes it). Name unknown (placeholder).
-void __stdcall Func_6f9080(float* v, int mode) {
-    switch (mode) {
+// 0x6f9080
+// The offset of rope slot 0..3 (anything else: zero) in the heli's frame: the four corners under the body
+// (by use: ProcessControl 0x6fb920 sets up a rope at each). Name unknown (placeholder).
+CVector CHeli::Func_6f9080(int slot) {
+    CVector v;
+    switch (slot) {
         case 3:
-            v[0] = 1.2f;
-            v[1] = 1.0f;
-            v[2] = -0.5f;
-            return;
+            v.x = 1.2f;
+            v.y = 1.0f;
+            v.z = -0.5f;
+            return v;
         case 2:
-            v[0] = -1.2f;
-            v[1] = 1.0f;
-            v[2] = -0.5f;
-            return;
+            v.x = -1.2f;
+            v.y = 1.0f;
+            v.z = -0.5f;
+            return v;
         case 1:
-            v[0] = 1.2f;
-            v[1] = -1.0f;
-            v[2] = -0.5f;
-            return;
+            v.x = 1.2f;
+            v.y = -1.0f;
+            v.z = -0.5f;
+            return v;
         case 0:
-            v[0] = -1.2f;
-            v[1] = -1.0f;
-            v[2] = -0.5f;
-            return;
+            v.x = -1.2f;
+            v.y = -1.0f;
+            v.z = -0.5f;
+            return v;
         default:
-            v[0] = 0.0f;
-            v[1] = 0.0f;
-            v[2] = 0.0f;
-            return;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+            return v;
     }
 }
 
@@ -451,15 +454,13 @@ void CHeli::Vfunc68() {
     float local_93f584;
     float local_93f578;
     float local_1c;
-    float local_20;
-    float local_24;
-    float local_28;
+    CVector axis; // the rotor's axis (one vector: the original passes its address to 0x5b3260)
     float local_2c;
     float local_30;
     float local_34;
     float local_38;
     float local_3c;
-    float tmp[3];
+    CVector tmp;
     float* pf;
     float* pa;
     float* pb;
@@ -561,13 +562,13 @@ LAB_6f9b1d:
             mat2.m_attached = 0;
             mat2.m_ownsAttached = 0;
             mat2.Attach(&self->m_aCarNodes[12]->modelling, false);
-            local_28 = mat2.right.x;
-            local_24 = mat2.right.y;
-            local_20 = mat2.right.z;
-            pf = &Multiply3x3_MV((CVector*)tmp, self->m_matrix, (CVector*)&local_28)->x;
-            local_28 = pf[0];
-            local_24 = pf[1];
-            local_20 = pf[2];
+            axis.x = mat2.right.x;
+            axis.y = mat2.right.y;
+            axis.z = mat2.right.z;
+            pf = &Multiply3x3_MV(&tmp, self->m_matrix, &axis)->x;
+            axis.x = pf[0];
+            axis.y = pf[1];
+            axis.z = pf[2];
             local_93f578 = (float)sqrt(local_93f578);
             local_1c = local_93f578;
             if (local_93f578 < 0.009999999776482582) local_1c = 0.01f;
@@ -575,7 +576,7 @@ LAB_6f9b1d:
             local_3c = local_1c * local_2c;
             local_38 = local_1c * local_30;
             local_34 = local_1c * local_93f584;
-            local_93f584 = Abs_6f8(local_20 * local_34 + local_28 * local_3c + local_24 * local_38);
+            local_93f584 = Abs_6f8(axis.z * local_34 + axis.x * local_3c + axis.y * local_38);
             if (0.949999988079071 < local_93f584) {
                 self->GetVehicleAudio().AddAudioEvent(0x5e, 0.0f);
                 self->m_fPropRotate = self->m_wheelRotation[1];
@@ -875,46 +876,33 @@ float FindGroundZFor2DCoord(float a, float b);          // 0x5829f0
 void WorldAdd(CEntity* entity);            // 0x57c410 (world add)
 
 // 0x6fad60
-// shortcut: draft, not matched. The x87 input to the sqrt (0x5b... __CIsqrt) and the
-// sin/cos result order are approximated; Ghidra's float10 temporaries are read as float.
+// Draft, not matched: a new police (0x1e8) or news (0x1f1) heli 250 units from the player, at a random angle.
 CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
-    CHeli* heli = new CHeli(police ? 0x1e8 : 0x1f1, 4);
+    CHeli* heli = police ? new CHeli(0x1e8, 4) : new CHeli(0x1f1, 4);
 
     CPlaceable* tp = (CPlaceable*)ped; // the target: only its position is read (matrix at +0x14, or the placement at +4)
-    float* pfVar4 = (ped == 0 || tp->m_matrix == 0)
-                        ? &tp->m_placement.x
-                        : &tp->m_matrix->pos.x;
-    float p[3];
-    p[0] = pfVar4[0];
-    p[1] = pfVar4[1];
-    p[2] = pfVar4[2];
-    float ang = (float)((double)(rand() & 0xff) * 0.024531250819563866);
-    p[0] = (float)cos(ang) * 250.0 + p[0];
-    p[1] = (float)sin(ang) * 250.0 + p[1];
-    if (p[0] < -3000.0f || 3000.0f < p[0] || p[1] < -3000.0f || 3000.0f < p[1]) {
-        pfVar4 = (tp->m_matrix == 0) ? &tp->m_placement.x : &tp->m_matrix->pos.x;
-        p[0] = pfVar4[0];
-        p[1] = pfVar4[1];
-        p[2] = pfVar4[2];
-        ang = (float)((double)ang + 3.1415927410125732);
-        p[0] = (float)cos(ang) * 250.0 + p[0];
-        p[1] = (float)sin(ang) * 250.0 + p[1];
+    CVector p = *PLACEABLE_POS(tp);
+    float ang = (rand() & 0xff) * 0.024531250819563866; // (2 pi / 256, as a float)
+    p.x = cos(ang) * 250.0 + p.x;
+    p.y = sin(ang) * 250.0 + p.y;
+    if (p.x < -3000.0f || p.x > 3000.0f || p.y < -3000.0f || p.y > 3000.0f) {
+        ang = ang + 3.1415927410125732;
+        p = *PLACEABLE_POS(tp);
+        p.x = cos(ang) * 250.0 + p.x;
+        p.y = sin(ang) * 250.0 + p.y;
     }
-
-    float dist = (float)sqrt((p[0] + 2322.0) * (p[0] + 2322.0) + (p[1] + 1653.0) * (p[1] + 1653.0)); // distance to the fixed map point (-2322, -1653), 0x8bcf18 / 0x8bcf10
-    p[2] = p[2] + 50.0;
+    p.z = p.z + 50.0;
+    // the distance to the map point (-2322, -1653) in 2d: float differences, a float sum, then sqrt(float)
+    CVector2D d(p.x - -2322.0, p.y - -1653.0);
+    float dist = sqrt(d.x * d.x + d.y * d.y);
     if (dist < 350.0f) {
-        pfVar4 = (tp->m_matrix == 0) ? &tp->m_placement.x : &tp->m_matrix->pos.x;
-        p[0] = pfVar4[0];
-        p[1] = pfVar4[1];
-        p[2] = 560.0f;
-        if (560.0f < pfVar4[2] + 200.0) {
-            p[2] = pfVar4[2] + 200.0;
-        }
+        p = *PLACEABLE_POS(tp);
+        p.z = p.z + 200.0;
+        p.z = p.z > 560.0f ? p.z : 560.0f;
     }
-    float h = FindGroundZFor2DCoord(p[0], p[1]) + 20.0;
-    if (h < p[2]) h = p[2];
-    heli->m_matrix->SetTranslate(p[0], p[1], h);
+    float h = FindGroundZFor2DCoord(p.x, p.y) + 20.0;
+    h = h < p.z ? p.z : h;
+    heli->m_matrix->SetTranslate(p.x, p.y, h);
 
     heli->m_vehicleFlagBytes[0] = (char)(heli->m_vehicleFlagBytes[0] | 8);
     heli->m_typeStatus = (char)(((char)heli->m_typeStatus & 7) | 0x18);
@@ -1035,14 +1023,11 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
 
     char mat[0x48];
     new (mat) CMatrix(*hp);
-    float buf[3];
-    Func_6f9080(buf, self->field_9b9 - 1);
-    float rot[3];
-    float* R = &Multiply3x3_MV((CVector*)rot, (CMatrix*)mat, (CVector*)buf)->x;
+    CVector R = Multiply3x3_MV(*(CMatrix*)mat, self->Func_6f9080(self->field_9b9 - 1));
     float P[3];
-    P[0] = src[0] + R[0];
-    P[1] = src[1] + R[1];
-    P[2] = src[2] + R[2];
+    P[0] = src[0] + R.x;
+    P[1] = src[1] + R.y;
+    P[2] = src[2] + R.z;
     float gz = GroundZ(P[0], P[1], P[2], 0, 0);
     double d = (double)(tgt[2] - gz);
     if (!(d >= 0.0)) d = -d;
@@ -1147,6 +1132,27 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
     (void)noEffect;
 }
 
+int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char count, unsigned char flag, CEntity* attached,
+               int timeOffset);                              // 0x56d120
+void Func_56bf00(intptr_t id, CVector speed);                // 0x56bf00 a rope's top speed
+void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1);  // 0x70ddb0
+
+// v * f: inline in the original (CVector here is an aggregate)
+static inline CVector Scale_6fc(const CVector& v, float f) {
+    float y = v.y * f;
+    float z = v.z * f;
+    CVector r;
+    r.x = v.x * f;
+    r.y = y;
+    r.z = z;
+    return r;
+}
+// a random float in [lo, hi]: inline in the original (rand() / 32767.0 scaled)
+static inline float RandomFloat_6fc(float lo, float hi) {
+    float r = rand() / 32767.0;
+    return (hi - lo) * r + lo;
+}
+
 // 0x6fb920
 // Draft. The camera-relative branch (no vehicle) and the distance-blend section are left to
 // gta_missing_at; the ring-buffer shifts are exact, the sample values fed into it are not.
@@ -1244,10 +1250,32 @@ void CHeli::ProcessControl() {
     }
 
     // 0x6fc0e3: tail, shared by every path above.
-    if ((char)self->m_autoPilot.m_nCarMission == 0x28 && (char)self->field_9b9 > 0) {
+    if ((char)self->m_autoPilot.m_nCarMission == 0x28 && self->field_9b9 > 0) {
         Func_6fb260(self);
         g_c97e88.Add(0x1a, (CPed*)self);
     }
-    // Four per-slot updates at +0x9ba (asm 0x6fc109..0x6fc1fe): not written here.
-    gta_missing_at(0x6fc109, "per-slot loop at +0x9ba not written");
+    // the four ropes (field_9ba[i]: frames left): rope i (id: the heli's address + i) hangs from the slot's
+    // offset; on its last frame its top gets the heli's speed at that offset (z cleared)
+    for (int i = 0; i < 4; i++) {
+        if (self->field_9ba[i]) {
+            self->field_9ba[i]--;
+            SetupChain((intptr_t)self + i, 8, MultiplyMatrixWithVector(*self->m_matrix, self->Func_6f9080(i)), 0, 0, 0, 0, 20000);
+            if (!self->field_9ba[i]) {
+                CVector v = Scale_6fc(self->Func_6f9080(i), 0.05f);
+                CVector sp = Multiply3x3_MV(*self->m_matrix, v);
+                sp.z = 0.0f;
+                Func_56bf00((intptr_t)self + i, sp);
+            }
+        }
+    }
+    DraftFunc_70ad60_70ddb0(self);
+    self->Func_71dfd0();
+    if (g_c97e88.field_12c & 1) {
+        float steps = gTimeStep / 50.0;
+        float chance = steps / 10.0;
+        if (fl)
+            chance = chance + chance;
+        if (RandomFloat_6fc(0.0f, 1.0f) < chance)
+            g_c97e88.Add(0x15, (CPed*)self);
+    }
 }

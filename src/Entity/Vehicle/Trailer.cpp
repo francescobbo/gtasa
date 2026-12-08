@@ -341,6 +341,18 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
 }
 
 
+// CVector(x, y, z): inline in the original (CVector here is an aggregate)
+static inline CVector V3_704(float x, float y, float z) {
+    CVector v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+static inline CVector Mul_704(const CVector& v, float f) { return V3_704(v.x * f, v.y * f, v.z * f); }
+static inline CVector Neg_704(const CVector& v) { return V3_704(-v.x, -v.y, -v.z); }
+static inline CVector Sub_704(const CVector& a, const CVector& b) { return V3_704(a.x - b.x, a.y - b.y, a.z - b.z); }
+
 // 0x705160
 int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     if (this->field_9ec == (float)-1000.0) {
@@ -351,12 +363,10 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     }
     CColModel* local_10 = GetColModel();
     CColData* local_8 = local_10->m_pColData;
-    float local_3c[4];
-    float local_2c[4];
-    float local_1c;
-    for (int k = 0; k < 4; k++) local_3c[k] = m_fWheelsSuspensionCompression[k];
-    local_2c[0] = this->field_9e0;
-    local_2c[1] = this->field_9e4;
+    float ratios[6]; // the six line ratios: four wheels, then the two support legs (field_9e0/9e4)
+    for (int k = 0; k < 4; k++) ratios[k] = m_fWheelsSuspensionCompression[k];
+    ratios[4] = this->field_9e0;
+    ratios[5] = this->field_9e4;
     int local_93f584 = 0;
     unsigned char bVar6 = other->m_typeStatus & 7;
     if ((this->m_physicalFlags & 0x9000) != 0 || bVar6 == 3 || bVar6 == 2) {
@@ -380,7 +390,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     int local_c;
     CColPoint local_144[6]; // 4 contact points then 2 more
     local_c = ProcessColModels_417140(local_93f578, local_10, other->m_matrix,
-                                      (other)->GetColModel(), param3, local_144, local_3c, false);
+                                      (other)->GetColModel(), param3, local_144, ratios, false);
     if (sVar12 > -1) local_8->m_nNumTriangles = sVar12;
     if (sVar5 > -1) (other)->GetColModel()->m_pColData->m_nNumTriangles = sVar5;
 
@@ -390,11 +400,11 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
         // first loop: the four contact points against this->+0x7d4..0x7e0
         float* f7d4 = m_fWheelsSuspensionCompression;
         CColPoint* cp = local_144;               // 0x2c per contact point
-        float* dst = &m_vWheelCollisionPos[0].x; // 3 floats per point
+        CVector* dst = m_vWheelCollisionPos;
         CEntity** slot = m_apWheelCollisionEntity; // one slot per point
         for (int i = 0; i < 4; i++) {
             CColPoint* wp = &m_wheelColPoint[i]; // 0x2c per source point
-            float v = local_3c[i];
+            float v = ratios[i];
             if (v < 1.0f && v < f7d4[i]) {
                 local_93f584++;
                 f7d4[i] = v; // decomp shows an int store here; kept as float, check
@@ -404,17 +414,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 if (bVar6 == 2 || bVar6 == 4) {
                     slot[0] = other;
                     other->RegisterReference(slot);
-                    CVector* pos = ((CPlaceable*)other)->GetPosition();
-                    local_2c[2] = wp->point.x - pos->x;
-                    float fVar1 = wp->point.y;
-                    float fVar2 = pos->y;
-                    local_2c[3] = fVar1 - fVar2;
-                    float fVar3 = wp->point.z;
-                    float fVar4 = pos->z;
-                    dst[0] = wp->point.x - pos->x;
-                    dst[1] = fVar1 - fVar2;
-                    local_1c = fVar3 - fVar4;
-                    dst[2] = fVar3 - fVar4;
+                    *dst = Sub_704(wp->point, *((CPlaceable*)other)->GetPosition());
                 }
                 m_nContactSurface = wp->surfaceB;
                 if ((other->m_typeStatus & 7) == 1) {
@@ -425,7 +425,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                     *f1c = ((o1c ^ *f1c) & 0x7fffffff) ^ o1c;
                 }
             }
-            dst += 3;
+            dst++;
             cp++;
             slot++;
         }
@@ -434,7 +434,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
         CColPoint* cp2 = local_144 + 4;
         CColPoint* dst2 = field_988;
         for (int i = 0; i < 2; i++) {
-            float v = local_2c[i];
+            float v = ratios[4 + i];
             if (v < 1.0f && v < f9e0[i]) {
                 f9e0[i] = v;
                 local_93f584++;
@@ -606,10 +606,67 @@ void CTrailer::SetupSuspensionLines() {
     }
 }
 
+extern float g_cb919c;   // 0xcb919c
+float gTrailerLegDamping = 0.1f; // 0x94b4ec the support legs' spring damping (name from behaviour: 0x704800 passes it to ApplySpringDamping)
+
 // 0x704800
-// Partial reconstruction: the entry call and the early-exit test are written; the body is unread and stops at gta_missing_at.
+// The two support legs (used while field_9ec != -1000): a spring at each leg's colpoint (field_988[i],
+// compression field_9e0[i] against field_9f0), its damping, then one wheel pair driven by the legs.
 void CTrailer::Vfunc70() {
     ((CAutomobile*)this)->CAutomobile::Vfunc70();
     if (-1000.0 == this->field_9ec) return;
-    gta_missing_at(0x704829, "unwritten 0x704800 body");
+    float force[2];
+    CVector speeds[2];
+    CVector pts[2];
+    for (int i = 0; i < 2; i++) {
+        force[i] = 0.0f;
+        speeds[i] = V3_704(0.0f, 0.0f, 0.0f);
+        pts[i] = V3_704(0.0f, 0.0f, 0.0f);
+    }
+    float* ratio = &this->field_9e0;
+    for (int i = 0; i < 2; i++) {
+        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1) {
+            CVector* at = &m_matrix->at;
+            float dy = at->y * -1.0f;
+            float dz = at->z * -1.0f;
+            CVector dir;
+            dir.x = at->x * -1.0f;
+            dir.y = dy;
+            dir.z = dz;
+            pts[i] = Sub_704(field_988[i].point, *GetPosition());
+            ApplySpringCollision(g_94b4e8, &dir, &pts[i], ratio[i] / this->field_9f0, 1.0f, &field_988[i].normal, &force[i]);
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1)
+            speeds[i] = GetSpeedAtPoint(pts[i]);
+    }
+    for (int i = 0; i < 2; i++) {
+        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1) {
+            CVector* at = &m_matrix->at;
+            float dy = at->y * -1.0f;
+            float dz = at->z * -1.0f;
+            CVector dir;
+            dir.x = at->x * -1.0f;
+            dir.y = dy;
+            dir.z = dz;
+            if (field_988[i].normal.z > 0.35f)
+                dir = Neg_704(field_988[i].normal);
+            ApplySpringDamping(gTrailerLegDamping, force[i], &dir, &pts[i], &speeds[i]);
+        }
+    }
+    unsigned char type = m_typeStatus >> 3;
+    if (type == 10 || type == 11) return;
+    unsigned char saved[2];
+    for (int i = 0; i < 2; i++) {
+        saved[i] = m_damageManager.GetWheelStatus(i);
+        if (ratio[i] < this->field_9f0 && this->field_9f0 > 0.1) {
+            speeds[i] = GetSpeedAtPoint(pts[i]);
+            m_damageManager.SetWheelStatus(i, 0);
+        } else
+            m_damageManager.SetWheelStatus(i, 2);
+    }
+    ProcessCarWheelPair(0, 1, 0.0f, speeds, pts, m_pHandling->m_fTractionMultiplier * g_cb919c * 0.25, 0.0f, 1000.0f, 1);
+    m_damageManager.SetWheelStatus(0, saved[0]);
+    m_damageManager.SetWheelStatus(1, saved[1]);
 }

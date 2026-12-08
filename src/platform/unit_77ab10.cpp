@@ -475,7 +475,7 @@ extern int gOsType;                        // 0xd18ac8
 extern int gOsType;                        // 0xd18ac8: 1 = shift reported as one key
 // Windows virtual key (+ lParam extended bit) to the engine's key code (0x420 = none)
 // 0x77b850
-bool Func_77b850(LPARAM* key, LPARAM lParam, unsigned vk) {
+bool Func_77b850(LPARAM* key, LPARAM lParam, WPARAM vk) {
     bool ext = (lParam & 0x1000000) != 0;
     *key = 0x420;
     if (vk >= 0x70 && vk <= 0x7b) { // F1..F12

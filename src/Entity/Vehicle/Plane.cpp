@@ -772,7 +772,6 @@ void Func_6ffb30() {
 }
 
 // --- drafts for 0x6ffb80, 0x700590, 0x701310 (Ghidra-based; placeholder names, not matching yet) ---
-extern float g_8bc5b8;
 extern short gHydraNozzleAngleLimit;
 extern float gPropSpeedMin;
 extern float gPropSpeedIdle;
@@ -1241,7 +1240,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
     float* p5 = &position->x;
     float p6; // a float local here (assigned before its first read)
     CPlane* s = this;
-    float local_93f584 = g_8bc5b8;
+    float local_93f584 = 0.333f; // the literal 0x8bc5b8 (shared with CAutomobile::VehicleDamage)
     float local_10 = g_94b410;
     char local_5 = 0;
     float local_c = g_94b418;

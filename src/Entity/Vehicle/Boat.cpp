@@ -779,37 +779,136 @@ void CBoat::SetModelIndex(int param_2) {
     return;
 }
 
-// Draft (haiku workflow): not matched yet. Outline of the vehicle update: the calls and field
-// stores are in the original's order, the float maths and the branch details are approximate.
 extern float gTimeStep;  // 0xc0fd50
+void* GetFirstObject(void* frame);                                   // 0x761730
+void SetAtomicAlpha(void* atomic, int alpha);                        // 0x70caf0
+RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
 
+// a + b: inline in the original (CVector here is an aggregate)
+static inline CVector V3_6f2(const float& x, const float& y, const float& z) {
+    CVector r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    return r;
+}
+static inline CVector AddV_6f2(const CVector& a, const CVector& b) {
+    float x = a.x + b.x;
+    float y = a.y + b.y;
+    float z = a.z + b.z;
+    return V3_6f2(x, y, z);
+}
 
 // 0x6f2270
+// The steering parts, the two propeller pairs (still prop node 8/10 fades out as the moving one 9/11 fades
+// in with the engine speed), the door of model 0x1e4, the radar dish of models 0x1ae/0x1c5/0x1c6, the
+// "boat_prop" effects at nodes 8 and 10 while the boat is in water (flag 0x100), then the splashes.
 void CBoat::PreRender() {
-    ((CVehicle*)this)->CVehicle::PreRender();
+    CVehicle::PreRender();
     this->m_fContactSurfaceBrightness = 0.5f;
-    float negf494 = -this->m_steerAngle;
-    ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[3], 2, negf494, true);
-    ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[6], 2, negf494, true);
-    ((CVehicle*)this)->SetComponentRotation(this->m_BoatNodes[7], 2, negf494, true);
+    CMatrix mat;
+    RpAtomic* atomic = 0;
+    SetComponentRotation(this->m_BoatNodes[3], 2, -this->m_steerAngle, true);
+    SetComponentRotation(this->m_BoatNodes[6], 2, -this->m_steerAngle, true);
+    SetComponentRotation(this->m_BoatNodes[7], 2, -this->m_steerAngle, true);
 
-    // speed-like ramp of +0x5a4, wrapped into [0, 1) (branch shape approximate)
-    float ramp = (this->m_EngineSpeed * 2.0f) / (float)0.39269909262657166;
-    if (1.0f < ramp) ramp = ramp - 1.0f;
-    (void)ramp; // the original's __CIsqrt here takes the speed magnitude, not this ramp (draft)
-
-    // slot list at +0x5b0: each non-null entry gets a 0x715b80 update (argument mapping approximate)
-    for (int slot = 8; slot < 10; slot++) {
-        void* obj = this->m_BoatNodes[slot];
-        if (obj) ((CVehicle*)this)->SetComponentRotation(obj, 1, this->m_PropellerAngle, true);
+    // 1 - min(engine speed * 2 / (pi / 8), 1) as 0..255
+    int alpha = (int)((1.0f - (1.0f < this->m_EngineSpeed * 2.0f / 0.39269909262657166 ? 1.0f : this->m_EngineSpeed * 2.0f / 0.39269909262657166)) * 255.0);
+    float dir = 1.0f;
+    this->m_PropellerAngle = this->m_EngineSpeed * gTimeStep + this->m_PropellerAngle;
+    while (this->m_PropellerAngle > 6.2831854820251465)
+        this->m_PropellerAngle = this->m_PropellerAngle - 6.2831854820251465;
+    int still = 8;
+    int moving = still + 1;
+again: // the original's loop over the two pairs (not aligned as a loop top)
+    if (this->m_BoatNodes[still]) {
+        SetComponentRotation(this->m_BoatNodes[still], 1, (dir + dir) * this->m_PropellerAngle, true);
+        atomic = 0;
+        RwFrameForAllObjects(this->m_BoatNodes[still], (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
+        if (atomic)
+            SetAtomicAlpha(atomic, alpha);
+    }
+    if (this->m_BoatNodes[moving]) {
+        SetComponentRotation(this->m_BoatNodes[moving], 1, -dir * this->m_PropellerAngle, true);
+        atomic = 0;
+        RwFrameForAllObjects(this->m_BoatNodes[moving], (RwObjectCallBack)FindRenderableComponentAtomic, &atomic);
+        if (atomic) {
+            int a = 150 - alpha;
+            SetAtomicAlpha(atomic, a < 0 ? 0 : a);
+        }
+    }
+    if (still == 8) {
+        dir = -1.0f;
+        still = 10;
+        moving = still + 1;
+        goto again;
     }
 
-    // the 0x1e4 vehicle-kind branch (+0x22) with the local matrix temp (0x5b2470 / 0x5b3260 /
-    // 0x5b20b0 / 0x5b1e00) is not written yet: unwritten branches are left out of this draft
+    if (this->m_modelIndex == 0x1e4 && this->m_BoatNodes[4]) {
+        mat.Attach(&this->m_BoatNodes[4]->modelling, false);
+        CVector rot;
+        rot.x = 0.0f;
+        rot.y = 0.0f;
+        rot.z = 0.0f;
+        CVector pos = mat.pos;
+        CVector worldPos;
+        Multiply3x3_MV(&worldPos, this->m_matrix, &pos);
+        m_BoatDoor.Process((CAutomobile*)this, &field_610, &field_61c, &worldPos);
+        (&rot.x)[m_BoatDoor.m_axis] = m_BoatDoor.m_angle;
+        mat.SetRotateXYZ(rot.x, rot.y, rot.z);
+        mat.pos.x += pos.x;
+        mat.pos.y += pos.y;
+        mat.pos.z += pos.z;
+        mat.UpdateRW();
+    }
+    if (this->m_modelIndex == 0x1ae || this->m_modelIndex == 0x1c5 || this->m_modelIndex == 0x1c6) {
+        if (this->m_BoatNodes[1]) {
+            SetComponentRotation(this->m_BoatNodes[1], 2, this->m_Scan, true);
+            if (gCheatActive[27])
+                ((RpAtomic*)GetFirstObject(this->m_BoatNodes[1]))->renderCallBack((RpAtomic*)GetFirstObject(this->m_BoatNodes[1]));
+        }
+        this->m_Scan = gTimeStep * 0.019999999552965164 + this->m_Scan;
+    }
 
-    float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
-    m_BoatDoor.Process((CAutomobile*)this, &field_610, &field_61c, (CVector*)local44);
-    ((CVehicle*)this)->DoBoatSplashes(this->m_fContactSurfaceBrightness);
+    field_610 = AddV_6f2(m_vecMoveSpeed, m_vecFrictionMoveSpeed);
+    field_61c = AddV_6f2(m_vecTurnSpeed, m_vecFrictionTurnSpeed);
+    float speed = sqrt(m_vecMoveSpeed.MagnitudeSqrInline());
+    for (int i = 0; i < 2; i++) {
+        RwMatrix* m = (RwMatrix*)GetModellingMatrix();
+        if (!field_628[i] && m && this->m_BoatNodes[8 + 2 * i]) {
+            CVector origin;
+            origin.x = origin.y = origin.z = 0.0f;
+            RwV3d p = RwFrameGetLTM(this->m_BoatNodes[8 + 2 * i])->pos;
+            m->pos.x = p.x;
+            m->pos.y = p.y;
+            m->pos.z = p.z;
+            RwMatrixUpdate(m);
+            field_628[i] = gFxManager.CreateFxSystemByName("boat_prop", &origin, m, false);
+            if (field_628[i]) {
+                field_628[i]->Play();
+                field_628[i]->SetLocalParticles(true);
+                field_628[i]->Func_4b1f40();
+            }
+        }
+        if (field_628[i]) {
+            if (!(this->m_physicalFlags & 0x100)) {
+                if (field_628[i]->GetPlayStatus() == 0)
+                    field_628[i]->Stop();
+            } else {
+                if (field_628[i]->GetPlayStatus() == 1)
+                    field_628[i]->Play();
+                RwV3d p = RwFrameGetLTM(this->m_BoatNodes[8 + 2 * i])->pos;
+                m->pos.x = p.x;
+                m->pos.y = p.y;
+                m->pos.z = p.z;
+                RwMatrixUpdate(m);
+                field_628[i]->Func_4b1c70(m);
+                float t = speed + speed;
+                field_628[i]->SetConstTime(1, 1.0f < t ? 1.0f : t);
+            }
+        }
+    }
+    DoBoatSplashes(sqrt(field_630.MagnitudeSqrInline()));
 }
 
 // 0x6f31d0
