@@ -613,7 +613,7 @@ finish_transition:
         Func_441550((CVector*)destPos);
         CVector pedAt = {destPos[0], destPos[1], destPos[2]};
         ped->Teleport(pedAt, 0);
-        float heading = (g_9e229c->m_ExitAngle * 3.689349e+19f) / 0.0f;
+        float heading = g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0;
         ped->m_fCurrentRotation = heading;
         ped->m_fAimingRotation = heading;
         if (ped->m_matrix == 0) {
@@ -623,10 +623,10 @@ finish_transition:
         }
     } else {
         CVehicle* veh = ped->m_pVehicle;
-        float z = veh->GetHeightAboveRoad() + (destPos[2] - 0.0f); // vtable slot 53 (0xd4)
+        float z = veh->GetHeightAboveRoad() + (destPos[2] - 1.0); // vtable slot 53 (0xd4)
         CVector vehAt = {destPos[0], destPos[1], z};
         veh->Teleport(vehAt, 0);
-        float heading = (g_9e229c->m_ExitAngle * 3.689349e+19f) / 0.0f;
+        float heading = g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0;
         if (veh->m_matrix == 0) {
             veh->m_placement.heading = heading;
         } else {

@@ -12554,6 +12554,7 @@ unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
     float local_18;
     float local_14;
     float local_10;
+    int zoomState; // an int copy of m_ZoomState (edx at 0x524ea5; the draft had it as float bits)
     float local_c;
     float local_8;
 
@@ -12588,7 +12589,7 @@ unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
     }
     uVar1 = gIgnoredEntity;
     if (NAN(param_2) || 1.0 < param_2 == (param_2 == 1.0)) goto LAB_00524ec9;
-    local_10 = (float)m_ZoomState;
+    zoomState = m_ZoomState;
     if (bVar4) {
         if (local_c - m_TimeLastZoomIn <= m_TimeBeforeNewZoomIn) goto LAB_00524ec9;
         cVar2 = '\x01';
@@ -12605,9 +12606,9 @@ unsigned short CIdleCam::IsTargetValid(CEntity* param_2) {
             goto LAB_00524ec9;
         m_ZoomTo = local_8;
         m_ZoomState = 0;
-        bVar4 = local_10 == 0.0;
+        bVar4 = zoomState == 0;
     } else {
-        if (local_10 != 2.8026e-45) goto LAB_00524ec9;
+        if (zoomState != 2) goto LAB_00524ec9;
         m_ZoomState = 1;
         m_ZoomTo = m_ZoomFarthest;
         bVar4 = false;

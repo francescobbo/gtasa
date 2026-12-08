@@ -1110,7 +1110,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 if ((e->m_flags & 4) != 0 || (e->m_flags & 0x40000) != 0) {
                     float scale = ((radius - dist) * 2.0f) / radius;
                     if (scale >= 1.0f) scale = 1.0f;
-                    ((CObject*)e)->TakeDamage(scale * 0.0f, 0, 0, creator, 0x33);
+                    ((CObject*)e)->TakeDamage(scale * 300.0, 0, 0, creator, 0x33);
                 }
             } else if ((e->m_flags & 1) != 0) {
                 e->SetIsStatic(0);
@@ -1125,9 +1125,9 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
         float scale = ((radius - dist) * 2.0f) / radius;
         if (scale >= 1.0f) scale = 1.0f;
         float mass = ((CPhysical*)e)->m_mass;
-        float impulse = (mass / 0.0f) * scale * force;
+        float impulse = (mass / 1400.0) * scale * force;
         float invDist = dist;
-        if (dist < 2.0f)
+        if (dist < 0.01f)
             invDist = 0.01f;
         invDist = 1.0f / invDist;
         float dirX = invDist * dx;
@@ -1156,7 +1156,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             zero.x = 0.0f;
             zero.y = 0.0f;
             zero.z = 0.0f;
-            ((CVehicle*)e)->InflictDamage(creator, 0x33, scale * 0.0f * a7, zero);
+            ((CVehicle*)e)->InflictDamage(creator, 0x33, scale * 1100.0 * a7, zero);
             if (a6 && (unsigned short)((CVehicle*)e)->m_wBombTimer != 0)
                 ((CVehicle*)e)->m_wBombTimer = (unsigned short)((unsigned short)((CVehicle*)e)->m_wBombTimer / 10 + 1);
 
@@ -1188,9 +1188,9 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 dirX = worldNorm.x;
                 dirY = worldNorm.y;
                 dirZ = worldNorm.z;
-                if (-1.0842022e-19f <= dirZ) {
-                    if (dirZ < -1.0842022e-19f && 0.0f < dirZ)
-                        dirZ += -1.0842022e-19f;
+                if (-0.2f <= dirZ) {
+                    if (dirZ < 0.2f && 0.0f < dirZ)
+                        dirZ += 0.2f;
                 } else {
                     dirZ = -0.2f;
                 }
@@ -1204,13 +1204,13 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 if (e == ignore)
                     hscale *= gFloat_9408d4;
                 float mRatio = mass / gFloat_9408d0;
-                if (0.0f < mRatio)
+                if (1.0f < mRatio)
                     mRatio = 1.0f;
                 float imp = mRatio * force * hscale;
                 CVector spd;
                 ((CPhysical*)e)->GetSpeedAtPoint(&spd, hitOff);
                 float proj = (dirX * spd.x + dirY * spd.y + dirZ * spd.z) * mass;
-                if (0.0f * imp < proj) {
+                if (3.0 * imp < proj) {
                     imp -= proj;
                     if (imp < 0.0f)
                         imp = 0.0f;
@@ -1250,8 +1250,8 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 intel->GetEventGroup()->Add(&ev, false); // 0x5813c9: the group at +0x68 (the draft had +0x14)
             } else {
                 if (attached == 0) {
-                    if (mass * 0.0f < impulse)
-                        impulse = mass * 0.0f;
+                    if (mass * 0.25 < impulse)
+                        impulse = mass * 0.25;
                     float* vel = ((CPhysical*)e)->m_moveSpeed;
                     float proj = (dirX * vel[0] + dirY * vel[1] + dirZ * vel[2]) * mass;
                     if (impulse + impulse < proj) {
@@ -1261,10 +1261,10 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     }
                     float lift;
                     if ((*(unsigned char*)&((CPed*)e)->m_nPedFlags & 1) == 0 || (e->m_flags & 1) == 0) {
-                        lift = mass * -3.689349e+19f * gTimeStep;
+                        lift = mass * 0.008f * gTimeStep;
                     } else {
                         ((CPed*)e)->m_nPedFlags &= ~1u;
-                        lift = 0.0f;
+                        lift = 4.0f; // 0x5814a0
                     }
                     CVector moveF;
                     moveF.x = dirX * impulse;
@@ -1272,7 +1272,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     moveF.z = dirZ * impulse + lift;
                     ((CPhysical*)e)->ApplyMoveForce(moveF);
                 }
-                CDamageCalc calc(creator, scale * 0.0f, 0x33, 3, false);
+                CDamageCalc calc(creator, scale * 250.0, 0x33, 3, false);
                 CEventDamage ev(creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, &ev.response, true);
@@ -1287,7 +1287,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             }
         } else if (type == 4) {
             if ((*(unsigned char*)&((CPhysical*)e)->m_physicalFlags & 0x84) == 0) {
-                if (dirZ < -1.0842022e-19f)
+                if (dirZ < 0.1f)
                     dirZ = 0.2f;
                 CVector dirVec;
                 dirVec.x = dirX;
@@ -1295,7 +1295,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 dirVec.z = dirZ;
                 float proj = DotProduct(((CPhysical*)e)->m_vecMoveSpeed, dirVec) * mass;
 
-                if (0.0f * impulse < proj) {
+                if (4.0 * impulse < proj) {
                     impulse -= proj;
                     if (impulse < 0.0f)
                         impulse = 0.0f;
@@ -1307,7 +1307,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 ((CPhysical*)e)->ApplyMoveForce(moveF);
                 float turnMass = ((CPhysical*)e)->m_turnMass;
                 float ratio = turnMass / mass;
-                if (0.0f < ratio)
+                if (1.0f < ratio)
                     ratio = 1.0f;
                 CVector turnF;
                 turnF.x = ratio * moveF.x;
@@ -1316,10 +1316,10 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CVector turnPt;
                 turnPt.x = 0.0f;
                 turnPt.y = 0.0f;
-                turnPt.z = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius * 0.0f;
+                turnPt.z = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius * 0.5;
                 ((CPhysical*)e)->ApplyTurnForce(turnF, turnPt);
             }
-            ((CObject*)e)->TakeDamage(scale * 0.0f, 0, 0, creator, 0x33);
+            ((CObject*)e)->TakeDamage(scale * 300.0, 0, 0, creator, 0x33);
         }
     }
 }
