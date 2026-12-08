@@ -2,6 +2,7 @@
 #include "PlayerInfo.h"
 #include "Common.h"
 #include "Pad.h"
+#include "LoadMonitor.h"
 #include "ScriptParam.h"
 #include "RunningScript.h"
 #include "Matrix.h"
@@ -14,6 +15,7 @@
 #include "PedGroup.h"
 #include "StreamedScripts.h"
 #include "Camera.h"
+#include "FireMgr.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Bike.h"
@@ -38,6 +40,7 @@
 #include "Rect.h"
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
+#include "OnscreenTimer.h"
 #include "Pickups.h"
 #include "Brains.h"
 #include "DataGlobals.h"
@@ -98,7 +101,6 @@ extern float gTimeStep; // 0xc0fd50: frame time step (50 = 1 s)
 extern CUpsideDownCarCheck gScrB; // 0xac029c
 
 extern CStreamedScripts gStreamedScripts;           // 0xabf4d0
-extern char gScriptBrainUsers[82][0x20];            // 0xabf4d4: use count per streamed script (82)
 CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 
 int FindTxdSlot(const char* name); // 0x765ea0
@@ -228,13 +230,11 @@ extern int g_945cb4;                                           // 0x945cb4
 extern char g_c9d00c;                                          // 0xc9d00c
 extern char g_9e3a75;                                          // 0x9e3a75
 extern char g_d13785;                                          // 0xd13785
-extern char g_bffc44;                                          // 0xbffc44
 extern float g_93f200;                                         // 0x93f200
 extern char g_bfc061;                                          // 0xbfc061
 extern int g_abbe14;                                           // 0xabbe14
 extern char g_ce94ea;                                          // 0xce94ea
 extern char g_9e2212;                                          // 0x9e2212
-extern int g_bffbb0;                                           // 0xbffbb0
 extern char gIplLoadingDisabled;                               // 0x95c796
 extern short gFlashItem;                                       // 0xc36300
 extern float g_abbe1c;                                         // 0xabbe1c
@@ -302,7 +302,6 @@ char g_cb92d1;              // 0xcb92d1
 char g_bfc061;              // 0xbfc061
 int gForcedCarModel;        // 0xabbe10
 char g_abb9fb;              // 0xabb9fb
-char g_c0fed1;              // 0xc0fed1
 char g_abbe37;              // 0xabbe37
 char g_abb8f6;              // 0xabb8f6
 char g_abb8eb;              // 0xabb8eb
@@ -441,7 +440,7 @@ void CMissionCleanup::Process() {
     CPickups::RemoveMissionPickUps();
     Func_4658a0();
     Func_407fb0(zero.v);
-    g_bffc44 = 1;
+    g_bffc28.m_bEnableAmbientCrime = 1;
     g_c41b12_p2 = zero.v;
     g_9435be = 1;
     gPaths.ReleaseRequestedNodes();
@@ -471,7 +470,7 @@ void CMissionCleanup::Process() {
     for (unsigned short i = 0; i < 4; i++)
         AudioEngine.ClearMissionAudio(i);
     ReleaseWeather();
-    g_bffbb0 = 99999;
+    gFireManager.field_960 = 99999;
     for (int i = 0; i < 10; i++)
         SetSpecialCharDeletable(i);
     Func_46f730();
@@ -494,7 +493,7 @@ void CMissionCleanup::Process() {
     gChainUp = 1;
     gChainDown = 1;
     g_abb9fb = 1;
-    g_c0fed1 = 0;
+    gOnscreenTimer.m_bPaused = 0;
     g_abbe37 = 0;
     g_abc4d4 = 0;
     g_abb8f6 = 1;

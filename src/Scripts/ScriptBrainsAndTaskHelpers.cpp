@@ -603,7 +603,6 @@ void AddToListB_470640(int value) {
 CBrains::CBrains() { Func_46f930(); }
 
 // the script brains (CBrains, Brains.h)
-char gScriptBrainUsers[82][0x20]; // 0xabf4d4
 
 // 0x46fa90
 short CBrains::GetIndexOfScriptBrainWithThisName(const char* name, char type) {
@@ -615,6 +614,8 @@ short CBrains::GetIndexOfScriptBrainWithThisName(const char* name, char type) {
     return -1;
 }
 
+extern CStreamedScripts gStreamedScripts; // 0xabf4d0
+
 // 0x46fae0
 void CBrains::RequestAttractorScriptBrainWithThisName(const char* name) {
     short index = GetIndexOfScriptBrainWithThisName(name, 5);
@@ -625,7 +626,7 @@ void CBrains::RequestAttractorScriptBrainWithThisName(const char* name) {
     int script = brain->m_StreamedScriptIndex;
     if (gStreamingInfo[script + 0x6676].loadState != 1)
         RequestModel_408b00(script + 0x6676, 0x10);
-    ++gScriptBrainUsers[brain->m_StreamedScriptIndex][0];
+    ++gStreamedScripts.entries[brain->m_StreamedScriptIndex].m_NumberOfUsers;
 }
 
 // 0x46fb80
@@ -1464,10 +1465,10 @@ void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* p
     unsigned short uVar1 = GetIndexOfScriptBrainWithThisName(param_2, (char)('\x05'));
     short sIdx = (short)uVar1;
     if (sIdx >= 0) {
-        iVar2 = m_aScriptForBrains[sIdx].m_StreamedScriptIndex * 0x20;
-        unsigned char c = (unsigned char)gScriptBrainUsers[0][iVar2];
+        iVar2 = m_aScriptForBrains[sIdx].m_StreamedScriptIndex;
+        unsigned char c = (unsigned char)gStreamedScripts.entries[iVar2].m_NumberOfUsers;
         if (c != '\0') {
-            gScriptBrainUsers[0][iVar2] = c - 1;
+            gStreamedScripts.entries[iVar2].m_NumberOfUsers = c - 1;
         }
     }
     return;

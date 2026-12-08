@@ -49,7 +49,6 @@
 void WorldRemove(class CEntity* e); // 0x57c480
 extern float g_9433dc;
 extern float g_9433f0;
-unsigned int gLastSpawnTime_c40edc; // 0xc40edc
 void RemovePed_62e8f0(CEntity* e);  // 0x62e8f0
 int RandomRange(int lo, int hi);    // 0x407320
 extern unsigned char gFlag_c40ee0;
@@ -73,7 +72,6 @@ static float BitsFloat(int i) {
 void StreamSpecialPeds(int a0);                        // 0x40cc20
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char gPedFlags[16];
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
@@ -81,7 +79,6 @@ static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
 int Func_62d160();                // 0x62d160
 int Func_62ef20(short type);      // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
 int GetLoadedPedModel(int start); // 0x4082b0
-extern unsigned char gBranchDraft_c40eda;
 extern unsigned int gBranchDraft_9433f8;
 static inline float Bits2F_5a74b0(unsigned int v) {
     float f;
@@ -106,7 +103,6 @@ static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
 class CBuilding;
 void WorldRemove(void* ent);                                                                                                                                                         // 0x57c480
 void RequestModel_408b00(int id, int flags);                                                                                                                                         // 0x408b00
-extern char gPedFlags[16];                                                                                                                                                           // 0xc40eb4
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
     return ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
@@ -115,9 +111,6 @@ static bool Draft_OutsideBox_5ae680(const float* mn, const float* mx, const floa
     return mn[0] > v[0] || mx[0] < v[0] || mn[1] > v[1] || mx[1] < v[1] || mn[2] > v[2] || mx[2] < v[2];
 }
 extern float g_945314; // 0x945314
-int gDraft_c40a2c;     // 0xc40a2c
-int gDraft_c40a30[64]; // 0xc40a30
-void* gDraft_c40ec4;   // 0xc40ec4
 static float BitsF_5a9920(unsigned int b) {
     union {
         unsigned int u;
@@ -472,7 +465,7 @@ void Interior_c::Unfurnish() {
 // 0x5a74b0
 void Interior_c::AddPickups() {
     Interior_c* param_1 = this;
-    if (!(179999u < (unsigned int)(gTimeMs - gLastSpawnTime_c40edc))) return;
+    if (!(179999u < (unsigned int)(gTimeMs - g_interiorMan.m_TimeLastPickupsGenerated))) return;
     tEffectInterior* cfg = param_1->m_box;
     int spawned = 0;
     for (int tries = 0; tries < 100; ++tries) {
@@ -1277,10 +1270,10 @@ void Interior_c::Init(C2dEffectInterior* p) {
     int local_18 = 0;
     float local_2c = 0.0f, local_30 = 0.0f, local_28 = 0.0f;
     if (cfg->m_type != 'c') {
-        if (gDraft_c40ec4 == 0) {
+        if (g_interiorMan.m_EnEx == 0) {
             local_18 = (int)((float)cfg->m_seed + local_2c * local_30 * local_28 + 0.5f);
         } else {
-            float* g = (float*)gDraft_c40ec4;
+            float* g = (float*)g_interiorMan.m_EnEx;
             local_18 = (int)(g[6] + 0.5f) * (int)(g[5] + 0.5f) * (int)(g[2] + 0.5f);
             local_18 += (int)(local_28 + 0.5f) * (int)(local_2c + 0.5f) * (int)(local_30 + 0.5f) + cfg->m_seed;
         }
@@ -1295,9 +1288,9 @@ void Interior_c::Init(C2dEffectInterior* p) {
     else if (k == 3) this->FurnishBedroom();
     else if (k == 4) this->FurnishKitchen();
     CalcExitPts();
-    if (g_interiorMan.HasInteriorHadStealDataSetup(this) == 0 && gDraft_c40a2c < 0x40) {
-        gDraft_c40a30[gDraft_c40a2c] = this->field_8;
-        gDraft_c40a2c++;
+    if (g_interiorMan.HasInteriorHadStealDataSetup(this) == 0 && g_interiorMan.m_InteriorCount < 0x40) {
+        g_interiorMan.field_42a8[g_interiorMan.m_InteriorCount] = this->field_8;
+        g_interiorMan.m_InteriorCount++;
     }
     if (m_box->m_type == 2 || m_box->m_type == 3) AddPickups();
 }

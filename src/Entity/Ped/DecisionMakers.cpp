@@ -96,7 +96,6 @@ extern float gTimeStep; // 0xc0fd50: frame time step (50 = 1 s)
 extern CUpsideDownCarCheck gScrB; // 0xac029c
 
 extern CStreamedScripts gStreamedScripts;           // 0xabf4d0
-extern char gScriptBrainUsers[82][0x20];            // 0xabf4d4: use count per streamed script (82)
 CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 
 int FindTxdSlot(const char* name); // 0x765ea0

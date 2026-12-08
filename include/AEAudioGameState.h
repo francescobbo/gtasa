@@ -33,8 +33,6 @@ extern int gCount_bf0980;                        // 0xbf0980
 extern int gType_bf0984;                         // 0xbf0984
 extern int gDelay_bf0988;                        // 0xbf0988
 extern int gState_bf098c;                        // 0xbf098c
-extern int gUserTrackState;                      // 0xbfaf44
-extern unsigned short gUserTrackCount;           // 0xbfaf4e
 extern float gPlayerBicyclePreviousCrankAngle;   // 0xbfb074
 extern float gWindAddB_bfb088;                   // 0xbfb088
 extern CEntity* gWindHitB_bfb08c;                // 0xbfb08c

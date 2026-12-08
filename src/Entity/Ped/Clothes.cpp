@@ -992,11 +992,9 @@ void Func_5bea30(int a0) {
 // 0x5bea70
 void Func_5bea70(int a0) { g_c4ece4.ReduceBranches(a0); }
 
-int g_c4ed10; // 0xc4ed10
-
 // 0x5bea90
 void Func_5bea90(unsigned char* p) {
-    if (p[3] == 0) g_c4ed10 = 1;
+    if (p[3] == 0) g_c4ece4.m_bHasTransparentPixels = 1;
     g_c4ece4.Func_5c04e0(p[0], p[1], p[2]);
 }
 
@@ -1361,7 +1359,6 @@ void Func_7786f0();                           // 0x7786f0
 void Func_778700();                           // 0x778700
 void Func_5bfce0();                           // 0x5bfce0
 void Func_5c01c0(char* buf, int n);           // 0x5c01c0
-extern int g_c4ed10;                              // 0xc4ed10
 extern char g_d1a028[7168];                           // 0xd1a028
 
 // 0x5bf5e0
@@ -1388,7 +1385,7 @@ void Func_5bf5e0(RwRaster** param_1, int param_2) {
         do {
             puVar1 = puVar4 + *pbVar7;
             if (((unsigned char*)puVar4)[(unsigned)*pbVar7 * 4 + 3] == 0)
-                g_c4ed10 = 1;
+                g_c4ece4.m_bHasTransparentPixels = 1;
             g_c4ece4.Func_5c04e0(((unsigned char*)puVar1)[0], ((unsigned char*)puVar1)[1],
                                  ((unsigned char*)puVar1)[2]);
             iVar6 = iVar6 + 1;

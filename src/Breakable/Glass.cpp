@@ -893,7 +893,6 @@ void Func_738840() {
     gNumVerts_cd20c0 = 0;
 }
 
-char gTempVerts_cf82a8[18432]; // 0xcf82a8 (vertex 0x400 of the buffer)
 extern int gNumVerts_cd20b8;        // 0xcd20b8
 extern int gNumIndices_cd20bc;      // 0xcd20bc
 // the same for the alpha-blended batch starting at vertex 0x400 / index 0x800
@@ -904,7 +903,7 @@ void Func_7388d0() {
     RwRenderStateSet(1, ((RwTexture*)gShadowTextures_cdb2f0[10])->raster);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
-    if (RwIm3DTransform(gTempVerts_cf82a8, gNumVerts_cd20b8 - 0x400, 0, 1)) {
+    if (RwIm3DTransform(&gTempVerts[0x400], gNumVerts_cd20b8 - 0x400, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, &gTempIndices[0x800], gNumIndices_cd20bc - 0x800);
         RwIm3DEnd();
     }
@@ -912,7 +911,6 @@ void Func_7388d0() {
     gNumIndices_cd20bc = 0x800;
 }
 
-char gTempVerts_cfcaa8[18432]; // 0xcfcaa8 (vertex 0x600)
 int gNumVerts_cd20b0; // 0xcd20b0
 int gNumIndices_cd20b4; // 0xcd20b4
 // and for the batch starting at vertex 0x600 / index 0xc00
@@ -923,7 +921,7 @@ void Func_738970() {
     RwRenderStateSet(1, ((RwTexture*)gShadowTextures_cdb2f0[6])->raster);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
-    if (RwIm3DTransform(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {
+    if (RwIm3DTransform(&gTempVerts[0x600], gNumVerts_cd20b0 - 0x600, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, &gTempIndices[0xc00], gNumIndices_cd20b4 - 0xc00);
         RwIm3DEnd();
     }

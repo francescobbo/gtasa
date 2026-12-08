@@ -229,14 +229,6 @@ short gArrowIdx_94d40c[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5}; // 0x94d40c
 float gDiscRadius_94d4a8 = 0.1f; // 0x94d4a8
 int gNumActiveMarkers; // 0xce94bc
 unsigned char gLastMarkerAlpha_94d4a4 = 255; // 0x94d4a4
-float g_ce942c_752; // 0xce942c
-float g_ce9430_752; // 0xce9430
-float g_ce9450_752; // 0xce9450
-float g_ce9498_752; // 0xce9498
-float g_ce9454_752; // 0xce9454
-float g_ce9474_752; // 0xce9474
-float g_ce9478_752; // 0xce9478
-float g_ce949c_752; // 0xce949c
 unsigned char gMarkerConeAlpha = 255; // 0x94d3db marker cone alpha
 
 // a bullet line (start, end, width, duration ms, alpha) in a free slot (the duration halved with more
@@ -1207,14 +1199,14 @@ void InitCheckpoints() {
         gUser3dMarkers[k].m_bIsUsed = false;
     for (int k = 0; k < 5; k++)
         gDirectionArrows[k].m_bIsUsed = false;
-    g_ce942c_752 = 0.0f;
-    g_ce9430_752 = 0.0f;
-    g_ce9450_752 = 1.0f;
-    g_ce9498_752 = 1.0f;
-    g_ce9454_752 = 0.0f;
-    g_ce9474_752 = 0.0f;
-    g_ce9478_752 = 0.0f;
-    g_ce949c_752 = 0.0f;
+    gFrameQuad_ce9410[0].u = 0.0f;
+    gFrameQuad_ce9410[0].v = 0.0f;
+    gFrameQuad_ce9410[1].u = 1.0f;
+    gFrameQuad_ce9410[3].u = 1.0f;
+    gFrameQuad_ce9410[1].v = 0.0f;
+    gFrameQuad_ce9410[2].u = 0.0f;
+    gFrameQuad_ce9410[2].v = 0.0f;
+    gFrameQuad_ce9410[3].v = 0.0f;
     gFrameQuadIdx_ce94a0[0] = 0;
     gFrameQuadIdx_ce94a0[1] = 1;
     gFrameQuadIdx_ce94a0[2] = 2;

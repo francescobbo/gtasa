@@ -475,7 +475,6 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
 short NumberOfScriptSearchLights; // 0xb02d9c
 extern char g_bd6f3d;            // 0xbd6f3d
 extern unsigned char g_bfee48[1024]; // 0xbfee48
-int g_bffbb0; // 0xbffbb0
 char g_c100bb; // 0xc100bb
 extern int gScreenH;             // 0xca3db4
 extern float g_ccef24;           // 0xccef24
@@ -701,8 +700,8 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
                 p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
             p->m_EntityStartedFire = (CEntity*)(intptr_t)(void*)creator;
             int g = (int)gen;
-            if (g_bffbb0 <= gen)
-                g = g_bffbb0;
+            if (gFireManager.field_960 <= gen)
+                g = gFireManager.field_960;
             p->field_20 = (unsigned char)g;
             p->field_1c = 1.0f;
             if (creator != 0)
@@ -784,8 +783,8 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     if (creator != 0)
         (creator)->RegisterReference(&p->m_EntityStartedFire);
     p->field_0 |= 4;
-    if (g_bffbb0 <= (char)gen)
-        gen = (unsigned char)g_bffbb0;
+    if (gFireManager.field_960 <= (char)gen)
+        gen = (unsigned char)gFireManager.field_960;
     p->field_20 = gen;
     p->Draft_5491a0(&p->pos, 0);
     return p;
@@ -823,8 +822,8 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a
     p->field_0 = (p->field_0 & 0xf7) | 0x10;
     p->pos.z = pos->z;
     int g = (int)gen;
-    if (g_bffbb0 <= gen)
-        g = g_bffbb0;
+    if (gFireManager.field_960 <= gen)
+        g = gFireManager.field_960;
     p->field_20 = (unsigned char)g;
     if (p->field_10 != 0)
         p->field_10->CleanUpOldReference(&p->field_10);

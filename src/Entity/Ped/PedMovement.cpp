@@ -145,7 +145,6 @@ apply:
     m_moveSpeed[1] = m_moveSpeed[1] + d.y;
 }
 
-float gWaterLevel_5fd; // 0xcac99c (set by 0x6f8240)
 float Func_578d80();                                                                      // 0x578d80
 float Func_578da0();                                                                      // 0x578da0
 float Func_578dc0();                                                                      // 0x578dc0
@@ -211,7 +210,7 @@ void CPed::ProcessBuoyancy() {
     }
     m_physicalFlags |= 0x8000100;
     ApplyMoveForce(force);
-    if (!(gTimeStep * 0.008 < force.z / m_mass) && !(PosOf_5fd(this)->z + 0.6 < gWaterLevel_5fd)) {
+    if (!(gTimeStep * 0.008 < force.z / m_mass) && !(PosOf_5fd(this)->z + 0.6 < gBuoyancy.m_fWaterLevel)) {
         if ((m_nPedFlags & 1) && Intel_5fd(this)->GetTaskSwim()) {
             float ts = gTimeStep;
             CTaskSimpleSwim* t = (CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask();
@@ -222,7 +221,7 @@ void CPed::ProcessBuoyancy() {
             return;
         CVector off = {0.0f, 0.0f, 0.1f};
         GetTransformedBonePosition(&off, 5, 0);
-        if (gWaterLevel_5fd <= off.z)
+        if (gBuoyancy.m_fWaterLevel <= off.z)
             return;
         ((CPlayerPed*)this)->Func_627620(1, 1.0f);
         return;

@@ -904,9 +904,9 @@ bool CAEAudioHardware::Initialise() {
     if (gMenu.field_c1) {
         gUserTracks.ScanUserTracks();
         for (;;) {
-            int st = gUserTrackState;
+            int st = gUserTracks.m_scanState;
             if ((unsigned)(st - 2) <= 1)
-                gUserTrackState = 0;
+                gUserTracks.m_scanState = 0;
             if (st != 1)
                 break;
             Sleep(100);

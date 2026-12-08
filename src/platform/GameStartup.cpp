@@ -159,7 +159,6 @@ int FileClose(FILE* f);                             // 0x548970
 void LoadingScreen(const char* title, const char* text, const char*);    // 0x54e240: error message
 char gVersionString[0x40]; // 0xbffee0
 
-bool gField_cdb261; // 0xcdb261
 
 extern CText gText; // 0x949960
 int Func_5f1840();  // 0x5f1840
@@ -293,7 +292,7 @@ void Func_5d7540() {
     if (gPrevResetCallback)
         gPrevResetCallback();
     if (gRealTimeShadows.initialised) {
-        gField_cdb261 = true;
+        gRealTimeShadows.m_bNeedsReinit = 1;
         gMirrorsInit = true;
     } else
         gMirrorsInit = true;

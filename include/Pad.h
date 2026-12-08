@@ -107,8 +107,8 @@ public:
     struct {
     short field_0;                                                                      // +0x0 (0x6709e0: a stick, any non-zero = input)
     short field_2;                                                                      // +0x2
-    unsigned short m_NewRightStickX; // +0x4 NewState, gta-reversed name (GetCarGunLeftRight 0x550610 reads it, unsigned)
-    unsigned short m_NewRightStickY; // +0x6 NewState, gta-reversed name (GetCarGunUpDown 0x5505d0 reads it, unsigned)
+    unsigned short m_NewRightStickX; // +0x4 NewState, gta-reversed name (GetCarGunLeftRight 0x550610 reads it, unsigned; 0x5518b0 reads it as a signed word, sic; was gDraft_c007ec)
+    unsigned short m_NewRightStickY; // +0x6 NewState, gta-reversed name (GetCarGunUpDown 0x5505d0 reads it, unsigned; 0x5519c0 reads it; was gDraft_c007ee)
     short m_NewLeftShoulder1; // +0x8 NewState, gta-reversed name (0x6ee540: held now, not in m_OldLeftShoulder1)
     short m_NewLeftShoulder2; // +0xa NewState, gta-reversed name (0x551280: held now, not in m_OldLeftShoulder2)
     short m_NewRightShoulder1; // +0xc NewState, gta-reversed name (0x550910: held now, not in m_OldRightShoulder1)

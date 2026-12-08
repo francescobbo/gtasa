@@ -382,7 +382,6 @@ char gGrain_cdb1da; // 0xcdb1da
 int gGrainAlpha_94d1c4 = 64; // 0x94d1c4
 float gHeatHazeTc_d0d02c; // 0xd0d02c
 float gHeatHazeTcAmount_d0d028; // 0xd0d028
-char gHeatHazeFlag_b12708; // 0xb12708
 float gUnderWaterLevel = 0.535f; // 0x94d274
 char gUnderWaterFade_94d236 = 1; // 0x94d236
 float gUnderWaterFadeDist_94d270 = 90.0f; // 0x94d270
@@ -1782,14 +1781,14 @@ after:
     if (gGrain_cdb1da)
         Grain_742a50(gGrainAlpha_94d1c4, 1);
     if (!g_cdb1e8) {
-        if (gHeatHazeTc_d0d02c <= 0.0f && !gHeatHazeFlag_b12708 && gUnderWaterness < gUnderWaterLevel)
+        if (gHeatHazeTc_d0d02c <= 0.0f && !gFxManager.field_b8 && gUnderWaterness < gUnderWaterLevel)
             goto ripples;
         if (!(gUnderWaterLevel <= gUnderWaterness)) {
             if (gHeatHazeTc_d0d02c > 0.0f) {
                 HeatHaze_740920(gHeatHazeTcAmount_d0d028, false);
                 goto ripples;
             }
-            if (!gHeatHazeFlag_b12708)
+            if (!gFxManager.field_b8)
                 goto ripples;
             HeatHaze_740920(1.0f, true);
             goto ripples;

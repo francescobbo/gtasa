@@ -1,5 +1,6 @@
 #include "MissionSegmentHeader.h"
 #include "ScriptParam.h"
+#include "LoadMonitor.h"
 #include "HandlingData.h"
 #include "Maths.h"
 #include "tasks/TaskComplexClasses.h"
@@ -2896,7 +2897,6 @@ void DisableAllPedSpeech();                                      // 0x4eed40
 void EnableAllPedSpeech();                                       // 0x4eed50
 int GangWarFightingGoingOn();                             // 0x446950
 extern CPlayerInfo gPlayerInfos[2];              // 0xc100d0
-char g_bffc44; // 0xbffc44 (script-set flag; also g_bffc44)
 // commands 2500-2599; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x9c4.. (part 1 of 2): declarations (placeholder names, address-resolved)
 int Func_675820(CVehicle* veh, CPed* ped);                                                                                   // 0x675820 the ped's door
@@ -3366,7 +3366,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             return 0;
         case 0x9d2: // flag 0xbffc44 = (param != 0) (original case 0x48032f)
             CollectParameters(1);
-            g_bffc44 = gScriptParams[0].iParam != 0;
+            g_bffc28.m_bEnableAmbientCrime = gScriptParams[0].iParam != 0;
             return 0;
         case 0x9da: { // condition: a type 8 pickup within 0.5 of (x, y, z)
             CollectParameters(3);
@@ -6893,7 +6893,6 @@ void RemoveScriptSphere(int handle) {
 // callees and globals of commands 0x384..0x3dc of ProcessCommands900To999 (placeholders named by address)
 void ShowBigMessage(char* text, int time, short flags, const char* str, char brief);                          // 0x6cc390 big message (key text, string)
 void Func_5825a0(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x5825a0 (World.cpp)
-extern char g_c0fed1;                                                                                      // 0xc0fed1
 extern char gIplLoadingDisabled;                                                                                      // 0x95c796
 extern char g_c100b5;                                                                                      // 0xc100b5
 float GetATanOfXY(float x, float y);                                                                       // 0x54cbd0
@@ -7069,7 +7068,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
         }
         case 0x396: // byte 0xc0fed1 = param
             CollectParameters(1);
-            g_c0fed1 = gScriptParams[0].iParam != 0;
+            gOnscreenTimer.m_bPaused = gScriptParams[0].iParam != 0;
             return 0;
         case 0x397: { // vehicle byte +0x42d bit 7 (param)
             CollectParameters(2);

@@ -78,7 +78,7 @@ public:
     unsigned char m_NewJoyState[0x110]; // +0x114 the current joystick state (rgbButtons from +0x30: 0x53d7b0) (gta-reversed, by use)
     unsigned field_224;             // +0x224 button bits, the earlier state (0x53b320 tests `field_228 & m && !(field_224 & m)`)
     unsigned field_228;             // +0x228 button bits, the later state
-    char field_22c;                 // +0x22c zero: the buttons come from the joystick states (+0x4 / +0x114); nonzero: from the bits at +0x224 / +0x228
+    char field_22c;                 // +0x22c zero: the buttons come from the joystick states (+0x4 / +0x114); nonzero: from the bits at +0x224 / +0x228. Set to 1 by every pad poll (0x77bf30 XInput, 0x77c950 DirectInput; was gPadValid)
     char field_22d[59][0x28];   // +0x22d: 59 text buffers of 0x28 bytes, 0x28 apart (slot k at +0x22d + 0x28 k, up to +0xb65); the GXT label copies of 0x53b3d0 fill the slots they use
     unsigned char field_b65[0x11];  // +0xb65 one flag per pad button (0x53d7b0)
     char pad_b76[0xb78 - 0xb76];

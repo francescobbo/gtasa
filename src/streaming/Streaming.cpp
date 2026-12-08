@@ -1,6 +1,7 @@
 #include "Common.h"
 #include "UpgradeLinks.h"
 #include "DataGlobals.h"
+#include "LoadMonitor.h"
 #include "Wanted.h"
 #include "StaticObjects.h"
 #include "Object.h"
@@ -2193,7 +2194,6 @@ bool RemoveLoadedVehicle_40d220();        // 0x40d220
 int GetTxdNumRefs_766100(int slot);       // 0x766100
 void RemoveTxdAndModels_40d380(int slot); // 0x40d380
 void MakeSpaceFor(unsigned bytes); // 0x40f2e0
-int g_95c6e8[16]; // 0x95c6e8 (unused here)
 // finishes a channel's read: converts each file of the buffer (vehicles beyond the wanted number are
 // dropped again), or the second half of a large file; on a read error the channel goes to state 3
 // 0x40f330
@@ -2303,7 +2303,6 @@ char gLoadingAll_9dd100; // 0x9dd100
 // CPlaceable::GetPosition (0x404b30) as the original inlines it
 static __forceinline CVector* PosOf_40f8(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 static __forceinline CVector* CamPos_40f8() { return PosOf_40f8(&gCamera); }
-int gNumRequests_40f8_copy; // 0xbffc6c
 extern char g_c07781;                                            // 0xc07781
 extern char g_bd6f3e;                                       // 0xbd6f3e
 extern char g_95c4cf;                                       // 0x95c4cf
@@ -2332,7 +2331,7 @@ void RemoveRequestedModels() {
 // the channels, collision and IPLs around the player (or the streaming focus entity)
 // 0x40f870
 void Update() {
-    gNumRequests_40f8_copy = gNumRequests;
+    g_bffc28.m_iCyclesThisFrame[2] = gNumRequests;
     if (gUserPause || gCodePause)
         return;
     float h = gCamera.CalculateGroundHeight(0);
@@ -2500,7 +2499,6 @@ float g_91410c = 0.0004f; // 0x91410c
 float g_9dd0b4 = g_91410c * 10.0; // 0x9dd0b4
 
 CStreamingInfo* g_95c844; // 0x95c844
-extern char gScriptBrainUsers[82][0x20]; // 0xabf4d4
 extern char g_9dd098;                           // 0x9dd098
 extern CIdList gSpecialCars;               // 0xc9bcf0
 extern float gEvictBigScale;                    // 0x940134
@@ -2625,7 +2623,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
         else if ((unsigned)(id - 0x63e7) < 0xb4)
             removable = !CAnimManager::GetNumRefsToAnimBlock(id - 0x63e7) && !IsAnimBlockUsed_407d70(id - 0x63e7);
         else if (id >= 0x6676)
-            removable = !gScriptBrainUsers[id - 0x6676][0];
+            removable = !gStreamedScripts.entries[id - 0x6676].m_NumberOfUsers;
         if (removable) {
             RemoveModel_408cd0(id);
             return true;

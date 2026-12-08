@@ -187,13 +187,11 @@ extern int g_945cb4;                        // 0x945cb4
 extern char g_c9d00c;                       // 0xc9d00c
 extern char g_9e3a75;                       // 0x9e3a75
 extern char g_d13785;                       // 0xd13785
-extern char g_bffc44;                  // 0xbffc44
 extern float g_93f200;                      // 0x93f200
 extern char g_bfc061;                       // 0xbfc061
 extern int g_abbe14;                        // 0xabbe14
 extern char g_ce94ea;                       // 0xce94ea
 extern char g_9e2212;                       // 0x9e2212
-extern int g_bffbb0;                   // 0xbffbb0
 extern char gIplLoadingDisabled;            // 0x95c796
 extern short gFlashItem;                    // 0xc36300
 extern float g_abbe1c;                 // 0xabbe1c

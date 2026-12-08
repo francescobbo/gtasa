@@ -826,7 +826,6 @@ void Func_74ed20(int id, CVector* p);                     // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);      // 0x41d800
 extern CText gText;                                       // 0x949960
 // ---- commands 2047..2099 (part 2) ----
-extern int g_bffbb0;                    // 0xbffbb0
 extern float g_9408b8[6];               // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
 bool IsBoatModel(int id);               // 0x4cfad0 (Models/ModelInfoClasses.cpp)
 bool IsVehicleClass4_4cfbd0(int id);    // 0x4cfbd0 (bike model)

@@ -30,7 +30,6 @@
 float g_938dd8 = 0.0004f; // 0x938dd8
 float g_93b9d0 = 0.0004f; // 0x93b9d0
 unsigned char gDaysInMonth[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; // 0x93f66c
-unsigned short gUserTrackCount; // 0xbfaf4e
 unsigned char gCodePause; // 0xc0fd39
 
 // Radio manager and inline emissions; original object boundaries remain provisional.
@@ -161,7 +160,7 @@ void CAERadioTrackManager::ResetStatistics() {
 
 // 0x4f3760
 void CAERadioTrackManager::RetuneRadio(char station) {
-    if (station == 12 && gUserTrackCount <= 1)
+    if (station == 12 && gUserTracks.m_nTracks <= 1)
         station = 13;
     if (!gUserPause && !gCodePause) {
         m_RadioStationScriptRequest = station;
@@ -1379,7 +1378,7 @@ change:
         s += 0xd;
     else if (s > 0xd)
         s -= 0xd;
-    if (s == 0xd || (s == 0xc && gUserTrackCount < 2)) {
+    if (s == 0xd || (s == 0xc && gUserTracks.m_nTracks < 2)) {
         StopRadio(0, 0);
         AudioEngine.ReportFrontendAudioEvent(0x26, 0.0f, 1.0f);
         AudioEngine.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);

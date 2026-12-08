@@ -21,6 +21,7 @@
 #include "MissionCleanup.h"
 #include "AnimAssoc.h"
 #include "Fx.h"
+#include "FireMgr.h"
 #include "Ped.h"
 #include "PlayerPed.h"
 #include "Vector.h"
@@ -133,7 +134,6 @@ int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped 
 void Func_74ed20(int id, CVector* p);                        // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
 extern CText gText;         // 0x949960
-extern int g_bffbb0;      // 0xbffbb0
 extern float g_9408b8[6]; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
 bool IsBoatModel(int id);  // 0x4cfad0 (Models/ModelInfoClasses.cpp)
 bool IsVehicleClass4_4cfbd0(int id);  // 0x4cfbd0 (bike model)
@@ -392,7 +392,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         }
         case 0x828: // int 0xbffbb0 = param 0
             CollectParameters(1);
-            g_bffbb0 = gScriptParams[0].iParam;
+            gFireManager.field_960 = gScriptParams[0].iParam;
             return 0;
         case 0x82a: // pad (param 0) byte +0x11a = !param 1
             CollectParameters(2);

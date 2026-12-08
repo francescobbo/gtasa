@@ -4876,8 +4876,6 @@ unsigned int d6c_94a424 = 60; // 0x94a424
 float d6c_94a440; // 0x94a440
 float d6c_94a444; // 0x94a444
 float d6c_94a448 = 2.0f; // 0x94a448
-float d6c_94a45c = -1.394f; // 0x94a45c
-float d6c_94a460 = 2.296f; // 0x94a460
 float d6c_94a470; // 0x94a470
 float d6c_94a474 = 0.5f; // 0x94a474
 float d6c_94a478 = 0.2f; // 0x94a478
@@ -4887,8 +4885,6 @@ float d6c_94a534 = 0.9f; // 0x94a534
 extern char g_95c4ce;           // 0x95c4ce
 extern int gGameLogicState;            // 0x9e2358
 extern char g_c0fee4;           // 0xc0fee4
-float d6c_ca829c; // 0xca829c
-float d6c_ca82a0; // 0xca82a0
 float d6c_ca82a8; // 0xca82a8
 extern char g_cb92d2;           // 0xcb92d2
 
@@ -5997,9 +5993,9 @@ void CAutomobile::TankControl() {
             float s = (float)sin((double)this->m_fDoomVerticalRotation);
             float c = (float)cos((double)this->m_fDoomVerticalRotation);
             CVector off;
-            off.x = g_94a458.x + (c * g_ca8298.x - s * d6c_ca829c);
-            off.y = d6c_94a45c + g_ca8298.x * s + d6c_ca829c * c;
-            off.z = d6c_94a460 + (d6c_ca82a0 - (float)1.0);
+            off.x = g_94a458.x + (c * g_ca8298.x - s * g_ca8298.y);
+            off.y = g_94a458.y + g_ca8298.x * s + g_ca8298.y * c;
+            off.z = g_94a458.z + (g_ca8298.z - (float)1.0);
             MultiplyMatrixWithVector(&muzzle, m_matrix, &off);
         } else {
             CMatrix* ltm = (CMatrix*)RwFrameGetLTM(this->m_aCarNodes[22]);

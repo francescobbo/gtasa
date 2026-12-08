@@ -28,8 +28,6 @@ float gAmbFlip_93c658 = 0.07f; // 0x93c658
 float g_93c68c[3] = {1.15f, 1.0f, 0.85f}; // 0x93c68c
 float gRainAudioVolume = -100.0f; // 0x93c698
 short g_93c69c = 2; // 0x93c69c
-short g_93c740; // 0x93c740
-short g_93c7e8; // 0x93c7e8
 float gWindAddB_bfb088; // 0xbfb088
 CEntity* gWindHitB_bfb08c; // 0xbfb08c
 float gWindAddA_bfb090; // 0xbfb090
@@ -74,10 +72,10 @@ void CAEWeatherAudioEntity::Func_511fc0(int ev) {
 // 0x5109c0
 void CAEWeatherAudioEntity::StaticReset() {
     gRainAudioVolume = -100.0f;
-    if (g_93c740) {
+    if (g_93c6b8.m_IsInUse) {
         g_93c6b8.StopSoundAndForget();
     }
-    if (g_93c7e8) {
+    if (g_93c760.m_IsInUse) {
         g_93c760.StopSoundAndForget();
         return;
     }
@@ -141,13 +139,13 @@ void CAEWeatherAudioEntity::Func_510a00() {
     float cur = gRainAudioVolume;
     if (level == -100.0 && cur <= -50.0) {
         gRainAudioVolume = -100.0f;
-        if (g_93c740)
+        if (g_93c6b8.m_IsInUse)
             g_93c6b8.StopSoundAndForget();
-        if (g_93c7e8)
+        if (g_93c760.m_IsInUse)
             g_93c760.StopSoundAndForget();
         return;
     }
-    if (!g_93c740) {
+    if (!g_93c6b8.m_IsInUse) {
         if (!AEAudioHardware.IsSoundBankLoaded(0x69, 6)) {
             AEAudioHardware.LoadSoundBank(0x69, 6);
             return;
@@ -168,7 +166,7 @@ void CAEWeatherAudioEntity::Func_510a00() {
             g_93c69c = idx;
         }
     }
-    if (!g_93c7e8) {
+    if (!g_93c760.m_IsInUse) {
         if (!AEAudioHardware.IsSoundBankLoaded(0x69, 6)) {
             AEAudioHardware.LoadSoundBank(0x69, 6);
             return;

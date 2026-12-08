@@ -6,6 +6,7 @@
 #include <new>
 #include "RGBA.h"
 #include "Pad.h"
+#include "KeyboardState.h"
 #include "Sprite2d.h"
 
 #include "Placeable.h"
@@ -39,8 +40,6 @@ void Func_552d70();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
 void LoadingScreen(const char* title, const char* text, const char*);              // 0x54e240
 int gQuitFlag; // 0xca3dbc wait-loop done flag
-short g_c00748; // 0xc00748
-short g_c004d8; // 0xc004d8
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int FileClose(FILE* f);                             // 0x548970
@@ -67,7 +66,7 @@ void Func_765b40(int a, int b, const char* c) {
         Func_765890(a, b, c);
         Func_552d70();
         CPad::GetPad(0);
-        if (g_c00748 != 0 && g_c004d8 == 0) break;
+        if (gNewKeyState.extended[0] != 0 && gOldKeyState.extended[0] == 0) break;
     }
     gQuitFlag = 0;
     LoadingScreen(0, 0, 0);

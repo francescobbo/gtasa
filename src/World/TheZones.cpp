@@ -13,6 +13,7 @@
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
 #include "Pad.h"
+#include "KeyboardState.h"
 #include "TheZones.h"
 #include "MouseState.h"
 extern char g_abbe21[6]; // 0xabbe21
@@ -25,8 +26,6 @@ unsigned short g_c30934; // 0xc30934
 char g_c30938_586[100]; // 0xc30938
 
 // Unit 0x585a10-0x586ad0 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): zones.
-extern short g_c004d8;       // 0xc004d8
-extern short g_c00748;       // 0xc00748
 extern float g_940130;       // 0x940130
 
 extern int g_c3099c;                        // 0xc3099c
@@ -334,7 +333,7 @@ void CZoneByteSetter::Func_586990(char a0) { field_1 = a0; }
 
 // 0x5869a0
 bool CPad::Func_5869a0() {
-    if (g_c00748 && !g_c004d8) {
+    if (gNewKeyState.extended[0] && !gOldKeyState.extended[0]) {
         return true;
     }
     return false;

@@ -72,7 +72,6 @@ extern float gTimeStep;                                                         
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 extern const int g_8ba794;                   // 0x8ba794
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
-extern unsigned char g_bfc49e; // 0xbfc49e (flag byte, no name yet)
 
 char gSequenceInUse[0x40]; // 0xca50c0
 

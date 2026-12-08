@@ -97,8 +97,6 @@ extern unsigned char g_cb92d3;
 extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
-extern short g_c004d8;            // 0xc004d8
-extern short g_c00748;            // 0xc00748
 extern int gHelpState;
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
@@ -302,7 +300,6 @@ void Func_736e40(unsigned char a);                                              
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
 void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-extern char gCdMessageOverride_949982;
 extern char gCdMessage_94998c [2660];
 extern CAudioEngine AudioEngine;    // 0x93c998
 extern char g_c007a2;                     // 0xc007a2
@@ -338,8 +335,6 @@ void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 void Func_59f6f0(int sprite);                        // 0x59f6f0
 void Func_736e40(unsigned char enable);              // 0x736e40
 extern CPlaceName gPauseMapZone;                     // 0xc0fed8
-extern unsigned short gMapKey_c005fc;
-extern unsigned short gMapKey_c0063c;
 extern char gMapTilesVisible;
 extern unsigned gMapTilesStart;
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
@@ -385,7 +380,6 @@ extern char g_c35480;
 extern int g_9409cc;
 extern int g_9409c8;
 extern char g_9409c6;
-extern int gUserTrackState;
 int RsCameraBeginUpdate(RwCamera* cam);    // 0x6372a0
 void Func_7569a0();                    // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
@@ -421,7 +415,6 @@ static bool IsSliderAction_593ec0(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
 int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
-extern char gPadValid;                   // 0xbfd70c
 void ApplyVideoMode();                     // 0x743af0: apply the video mode
 int FileGetSize(FILE* f); // 0x548980
 int Func_637a10(int event, void* param); // 0x637a10
@@ -546,7 +539,6 @@ extern float g_bfc054;                                 // 0xbfc054 (the scope ce
 extern float g_bfc050;                                 // 0xbfc050
 int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
-char** gDefaultCrosshairTexture; // 0xc36314 (the default crosshair texture)
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
 static inline int Weapon_59a(CPlayerPed* p) {
@@ -660,10 +652,6 @@ extern float g_9409e0;
 extern float g_9409fc;
 extern float g_940a1c;
 extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
-extern short g_c0076c; // 0xc0076c (pad state, see 0x591590)
-extern short g_c004fc;
-extern short g_c0078a;
-extern short g_c0051a;
 void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
 void Func_77aa40();     // 0x77aa40
 void Func_552d70();     // 0x552d70
@@ -732,10 +720,6 @@ static inline void CountRows_59e(CMenuPanel* m) {
     }
 }
 extern unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (g_bc5dc1) is 128 * 4 + 1
-extern short gMouseWheelUp; // 0xc00756 (mouse wheel up, see 0x59d820)
-extern short g_c004e6; // 0xc004e6
-extern short gMouseWheelDown; // 0xc00758 (mouse wheel down)
-extern short g_c004e8; // 0xc004e8
 static inline bool RowSelectable_59d(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
 static inline CRGBA HudColourFaded_59e(int i, unsigned char fade) {
     unsigned* colours = gHudColours.m_colours;
@@ -1913,7 +1897,7 @@ void Func_59a7f0() {
             h = SH / 448.0 * 24.0;
             ox = SW / 640.0 * 20.0;
             oy = SH / 448.0 * 20.0;
-            tex = gDefaultCrosshairTexture;
+            tex = (char**)gFistSprite[2].m_pTexture; // the default crosshair texture: gFistSprite[2]'s slot (+0x8)
         }
         if (tex) {
             RwRenderStateSet(6, 0);

@@ -303,7 +303,6 @@ void ProcessRecords_56f490();                      // 0x56f490
 void Func_743ac0();                             // 0x743ac0
 void Func_57a530();                             // 0x57a530
 void Func_62e5a0();                             // 0x62e5a0
-extern unsigned char g_c97fb4;                  // 0xc97fb4
 char Func_460aa0();                          // 0x460aa0
 void Func_7609e0();                          // 0x7609e0
 void UpdateGameLogic();                          // 0x445920
@@ -397,7 +396,7 @@ void Func_54bc50() {
         Func_743ac0();
         Func_57a530();
         Func_62e5a0();
-        if (g_c97fb4 & 1)
+        if (g_c97e88.field_12c & 1)
             g_c97e88.ScanForNearbyEntities();
         if (Func_460aa0())
             gCamera.Func_5397c0();

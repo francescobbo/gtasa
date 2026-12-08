@@ -154,8 +154,6 @@ extern unsigned int gDraft_DAT_00bfd4a0;    // 0xbfd4a0
 extern unsigned int gDraft_DAT_00bfd4a4;    // 0xbfd4a4
 extern unsigned int gDraft_DAT_00bfd4a8;    // 0xbfd4a8
 extern char gDraft_DAT_00bffc16;            // 0xbffc16
-extern unsigned int g_d1627c;    // 0xd1627c
-extern unsigned char g_d1628e;   // 0xd1628e
 extern float gDraft__DAT_0093ea1c;          // 0x93ea1c
 extern float gDraft__DAT_0093ea20;          // 0x93ea20
 extern float gDraft__DAT_0093eb00;          // 0x93eb00
@@ -331,8 +329,6 @@ extern float gDraft__DAT_00bfd480;          // 0xbfd480
 extern float gDraft__DAT_00bfd484;          // 0xbfd484
 extern CColPoint gColPoints_c2e588[32];     // 0xc2e588 (32 contact points: World.cpp checks gNumColPoints_c100c4 >= 32, ColPoint.h; also declared in World.cpp)
 extern float g_ccef30;          // 0xccef30
-extern unsigned short g_d1628c; // 0xd1628c
-extern float g_d1629c;          // 0xd1629c
 
 // External functions referenced by drafted functions
 extern void __cdecl Func_516050(float, float*, float*, float, float, bool);                                                             // 0x516050

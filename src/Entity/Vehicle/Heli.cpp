@@ -42,21 +42,6 @@
 #include "MouseState.h"
 extern int gCarCounts[7]; // 0x9e0bd4
 int d6c_cb92d4; // 0xcb92d4
-float g_cb9054; // 0xcb9054
-float g_cb9058; // 0xcb9058
-float g_cb905c; // 0xcb905c
-float g_cb9060; // 0xcb9060
-float g_cb9064; // 0xcb9064
-float g_cb9068; // 0xcb9068
-float g_cb906c; // 0xcb906c
-float g_cb909c; // 0xcb909c
-float g_cb90a0; // 0xcb90a0
-float g_cb90a4; // 0xcb90a4
-float g_cb90a8; // 0xcb90a8
-float g_cb90ac; // 0xcb90ac
-float g_cb90b0; // 0xcb90b0
-float g_cb90b4; // 0xcb90b4
-float g_cb90b8; // 0xcb90b8
 char g_94b360 = 1; // 0x94b360
 
 RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
@@ -123,24 +108,24 @@ void CHeli::SetupDamageAfterLoad() { m_vehicleFlagBytes[2] &= 0xfe; }
 int Func_6f8e10() {
     gHeliSearchLights[0].m_vecOrigin.x = 0.0f;
     gHelis[0] = 0;
-    g_cb9054 = 0.0f;
+    gHeliSearchLights[0].m_vecOrigin.y = 0.0f;
     gHelis[1] = 0;
-    g_cb9058 = 0.0f;
+    gHeliSearchLights[0].m_vecOrigin.z = 0.0f;
     g_cb9044 = 0;
-    g_cb905c = 0.0f;
+    gHeliSearchLights[0].m_vecTarget.x = 0.0f;
     g_94b360 = 1;
-    g_cb9060 = 0.0f;
-    g_cb9064 = 0.0f;
-    g_cb9068 = 0.0f;
-    g_cb906c = 0.0f;
-    g_cb909c = 0.0f;
-    g_cb90a0 = 0.0f;
-    g_cb90a4 = 0.0f;
-    g_cb90a8 = 0.0f;
-    g_cb90ac = 0.0f;
-    g_cb90b0 = 0.0f;
-    g_cb90b4 = 0.0f;
-    g_cb90b8 = 0.0f;
+    gHeliSearchLights[0].m_vecTarget.y = 0.0f;
+    gHeliSearchLights[0].m_vecTarget.z = 0.0f;
+    gHeliSearchLights[0].m_fTargetRadius = 0.0f;
+    gHeliSearchLights[0].m_fPower = 0.0f;
+    gHeliSearchLights[1].m_vecOrigin.x = 0.0f;
+    gHeliSearchLights[1].m_vecOrigin.y = 0.0f;
+    gHeliSearchLights[1].m_vecOrigin.z = 0.0f;
+    gHeliSearchLights[1].m_vecTarget.x = 0.0f;
+    gHeliSearchLights[1].m_vecTarget.y = 0.0f;
+    gHeliSearchLights[1].m_vecTarget.z = 0.0f;
+    gHeliSearchLights[1].m_fTargetRadius = 0.0f;
+    gHeliSearchLights[1].m_fPower = 0.0f;
     return 0;
 }
 

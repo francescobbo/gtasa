@@ -235,7 +235,6 @@ extern float gTimeStep; // 0xc0fd50
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned short gScanCode; // 0xc100c0
 class CPtrListDouble;
-extern float g_cac9f4; // 0xcac9f4
 extern unsigned int g_cb9048; // 0xcb9048
 extern struct RpClump* g_cb9228; // 0xcb9228
 class CEntity;
@@ -243,5 +242,3 @@ extern CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their 
 extern char g_cb92e9; // 0xcb92e9
 extern unsigned int g_cb92ec; // 0xcb92ec
 extern float gSunGlare; // 0xd0d030
-extern float g_d0d09c; // 0xd0d09c
-extern float g_d0d0a0; // 0xd0d0a0

@@ -102,24 +102,6 @@ static CVector* CameraPos_54b() {
 }
 unsigned char gDraft_940014 = 1; // 0x940014
 unsigned char gDraft_c007a3; // 0xc007a3
-short gDraft_c00318; // 0xc00318
-short gDraft_c00338[17]; // 0xc00338
-short gDraft_c0035a[26]; // 0xc0035a loop bound 0x1a (cmp edx, 0x1a) in 0x551d90
-short gDraft_c0039a[26]; // 0xc0039a loop bound 0x1a (cmp edx, 0x1a) in 0x551d90
-short gDraft_c004dc; // 0xc004dc
-short g_c004e6; // 0xc004e6
-short g_c004e8; // 0xc004e8
-short gDraft_c00514; // 0xc00514
-short gDraft_c00588; // 0xc00588
-short gDraft_c005a8[17]; // 0xc005a8
-short gDraft_c005ca[25]; // 0xc005ca 25 entries (the gap to gMapKey_c005fc is 50 bytes); loop bound 0x1a reads index 25 = gMapKey_c005fc (sic)
-short gDraft_c0060a[25]; // 0xc0060a 25 entries (the gap to gMapKey_c0063c is 50 bytes); loop bound 0x1a reads index 25 = gMapKey_c0063c (sic)
-short gDraft_c0074c; // 0xc0074c
-short gMouseWheelUp; // 0xc00756
-short gMouseWheelDown; // 0xc00758
-short gDraft_c00784; // 0xc00784
-short gDraft_c007ec; // 0xc007ec
-short gDraft_c007ee; // 0xc007ee
 extern float g_ccef24;                                   // 0xccef24
 float Func_734240();                                   // 0x734240
 extern float g_ccef30;                                 // 0xccef30
@@ -147,8 +129,6 @@ extern int gScreenH;                         // 0xca3db4
 void FontRender();                        // 0x737b80
 extern float gTimeStep;        // 0xc0fd50
 extern char g_bd6f3d;            // 0xbd6f3d
-extern short g_c0051a;           // 0xc0051a
-extern short g_c0078a;           // 0xc0078a
 extern char g_c007a2;            // 0xc007a2
 extern int gScreenH;             // 0xca3db4
 extern float g_ccef24;           // 0xccef24
@@ -1526,7 +1506,7 @@ static inline bool Draft_5518b0_nz(short v) { return v != 0; } // bool temp, mat
 
 // 0x5518b0
 short CPad::Func_5518b0() {
-    float f = (float)(int)gDraft_c007ec;
+    float f = (float)(int)(short)gPads[0].m_NewRightStickX; // sic: read as a signed word, the field is unsigned
     float af = f < 0.0f ? -f : f;
     if (100.0 < af && !(this->field_10e == 0 ? Draft_5518b0_nz(this->field_26) : false)) {
         return (int)(f > 0.0f ? (f - 100.0) + 50.0 : (100.0 + f) - 50.0);
@@ -1541,7 +1521,7 @@ short CPad::Func_5518b0() {
 
 // 0x5519c0
 int CPad::Func_5519c0() {
-    short s = gDraft_c007ee;
+    short s = gPads[0].m_NewRightStickY;
     if (g_c007a2 != 0)
         s = -s;
     int absS = s < 0 ? -s : s;
@@ -1564,31 +1544,31 @@ int CPad::Func_5519c0() {
 char* Draft_551d90(char* param_1, int param_2) {
     int len = (int)strlen(param_1);
     for (int i = 0; i < 0x1a; i++) {
-        if (gDraft_c005ca[i] != 0 && gDraft_c0035a[i] == 0 && len < param_2 - 1) {
+        if (gNewKeyState.standardKeys[65 + i] != 0 && gOldKeyState.standardKeys[65 + i] == 0 && len < param_2 - 1) {
             param_1[len++] = (char)(i + 'A');
             param_1[len] = '\0';
         }
-        if (gDraft_c0060a[i] != 0 && gDraft_c0039a[i] == 0 && len < param_2 - 1) {
+        if (gNewKeyState.standardKeys[97 + i] != 0 && gOldKeyState.standardKeys[97 + i] == 0 && len < param_2 - 1) {
             param_1[len++] = (char)(i + 'a');
             param_1[len] = '\0';
         }
     }
     for (int i = 0; i < 10; i++) {
-        if (gDraft_c005a8[i] != 0 && gDraft_c00338[i] == 0 && len < param_2 - 1) {
+        if (gNewKeyState.standardKeys[48 + i] != 0 && gOldKeyState.standardKeys[48 + i] == 0 && len < param_2 - 1) {
             param_1[len++] = (char)(i + '0');
             param_1[len] = '\0';
         }
     }
-    if (gDraft_c00588 != 0 && gDraft_c00318 == 0 && len < param_2 - 1) {
+    if (gNewKeyState.standardKeys[32] != 0 && gOldKeyState.standardKeys[32] == 0 && len < param_2 - 1) {
         param_1[len++] = ' ';
         param_1[len] = '\0';
     }
-    if (((gDraft_c0074c != 0 && gDraft_c004dc == 0) || (gDraft_c00784 != 0 && gDraft_c00514 == 0)) && len > 0) {
+    if (((gNewKeyState.extended[2] != 0 && gOldKeyState.extended[2] == 0) || (gNewKeyState.extended[30] != 0 && gOldKeyState.extended[30] == 0)) && len > 0) {
         param_1[len - 1] = '\0';
     }
-    if ((g_c0078a == 0 || g_c0051a != 0) &&
-        (gMouseWheelUp == 0 || g_c004e6 != 0) &&
-        (gMouseWheelDown == 0 || g_c004e8 != 0)) {
+    if ((gNewKeyState.extended[33] == 0 || gOldKeyState.extended[33] != 0) &&
+        (gNewKeyState.extended[7] == 0 || gOldKeyState.extended[7] != 0) &&
+        (gNewKeyState.extended[8] == 0 || gOldKeyState.extended[8] != 0)) {
         return param_1;
     }
     return 0;

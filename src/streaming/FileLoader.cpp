@@ -1772,8 +1772,6 @@ extern char gLoadingBigModel;                                     // 0x95c4cc
 extern char g_95c4cd_40c6;                                        // 0x95c4cd
 extern char g_95c4ce;                                             // 0x95c4ce
 char g_95c4cf;                                                    // 0x95c4cf
-int g_95c6d0_5d3;                                                 // 0x95c6d0
-int g_95c768_5d3;                                                 // 0x95c768
 extern int gNumPedModels;                                         // 0x95c79c
 extern int gPedModelSlots[8];                                     // 0x95c7e8
 extern int gGroupCursor[18];                                      // 0x95c7a0
@@ -1909,8 +1907,8 @@ void Func_5d3740() {
     g_95c4cf = 1;
     g_95c4ce = 0;
     g_95c4cd_40c6 = 0;
-    g_95c6d0_5d3 = 0;
-    g_95c768_5d3 = 0;
+    gChannels[0].state = 0;
+    gChannels[1].state = 0;
     for (int i = 0; i < 16; i++) {
         gChannels[0].modelIds[i] = -1;
         gChannels[1].modelIds[i] = -1;

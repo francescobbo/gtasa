@@ -3,6 +3,7 @@
 // g_d14c18, g_d150f0, g_d1622c and gColModel_d16230 in one sequence. Named by its largest part (projectiles,
 // bullets and explosions); CWeapon, CWeaponInfo and CVehicle functions are in the same object.
 #include "tasks/TaskSimpleClasses.h"
+#include "LoadMonitor.h"
 #include "PedModelInfo.h"
 #include "CollisionTests.h"
 #include "WeaponEffects.h"
@@ -1722,7 +1723,6 @@ float Func_56f540(unsigned short stat);                                      // 
 void Func_573cb0(unsigned int weapon);                                       // 0x573cb0
 bool PedsInSameGroup(CPed* a, CPed* b);                                      // 0x613ac0
 void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter); // 0x7531f0
-extern int g_bffc3c;                                                         // 0xbffc3c
 // one bullet hit: crime reports and the hit stats, the trace (0x7531f0); a ped: the damage event, its sound and
 // blood; a vehicle: a tyre burst (the occupants told) or damage, impact effect and a push; an object: damage,
 // effect and a push; a building: the impact effect; then the hit sound and the shooting player's pad shake
@@ -1914,7 +1914,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                                 f = -20.0f;
                                 break;
                         }
-                        if (g_bffc3c < 2) {
+                        if (g_bffc28.m_eProcLevel < 2) {
                             float k = (float)(veh->m_mass / 1000.0);
                             if (k > 1.0)
                                 k = 1.0f;

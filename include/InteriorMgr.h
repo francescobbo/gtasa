@@ -134,10 +134,17 @@ public:
     int field_42a8[0x40]; // +0x42a8 the ids (m_InteriorCount of them are read by 0x5ae220)
     int m_ObjectCount; // +0x43a8
     InteriorObject m_Objects[32]; // +0x43ac the stealable objects (m_ObjectCount of them; 0x5ae260 / 0x5ae2f0 / 0x5ae330)
-    int field_472c; // +0x472c
-    int field_4730; // +0x4730
-    int field_4734; // +0x4734
-    int field_4738; // +0x4738
+    // +0x472c..+0x473b: 16 flag bytes (the former global gPedFlags: 0x5aae60 clears them, 0x5ac290 tests them);
+    // the four 0x1010101 stores (InteriorManager.cpp Update, FurnitureMgr.cpp init) are words of the same bytes
+    union {
+        char m_PedFlags[16];
+        struct {
+            int field_472c; // +0x472c
+            int field_4730; // +0x4730
+            int field_4734; // +0x4734
+            int field_4738; // +0x4738
+        };
+    };
     CEntryExit* m_EnEx; // +0x473c
     CRect m_EnExRect;   // +0x4740 starts empty (1e6, 1e6, -1e6, -1e6)
     // +0x4750: two flag bytes (0x5adfc0, 0x5adfd0 store chars); 0x5de7d0 stores both at once as 0x100

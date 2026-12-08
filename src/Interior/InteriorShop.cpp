@@ -49,7 +49,6 @@
 void WorldRemove(class CEntity* e); // 0x57c480
 extern float g_9433dc;
 extern float g_9433f0;
-extern unsigned int gLastSpawnTime_c40edc;
 void RemovePed_62e8f0(CEntity* e); // 0x62e8f0
 int RandomRange(int lo, int hi);   // 0x407320
 extern unsigned char gFlag_c40ee0;
@@ -73,7 +72,6 @@ static float BitsFloat(int i) {
 void StreamSpecialPeds(int a0);                        // 0x40cc20
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char gPedFlags[16];
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
@@ -81,7 +79,6 @@ static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
 int Func_62d160();                // 0x62d160
 int Func_62ef20(short type);      // 0x62ef20 (Entity/Ped/PedPopulation.cpp)
 int GetLoadedPedModel(int start); // 0x4082b0
-extern unsigned char gBranchDraft_c40eda;
 unsigned int gBranchDraft_9433f8 = 2; // 0x9433f8
 static inline float Bits2F_5a74b0(unsigned int v) {
     float f;
@@ -106,7 +103,6 @@ static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
 class CBuilding;
 void WorldRemove(void* ent);                                                                                                                                                         // 0x57c480
 void RequestModel_408b00(int id, int flags);                                                                                                                                         // 0x408b00
-extern char gPedFlags[16];                                                                                                                                                           // 0xc40eb4
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float* Draft_PedBoxPos_5ae680(CPlaceable* ped) {
     return ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
@@ -115,9 +111,6 @@ static bool Draft_OutsideBox_5ae680(const float* mn, const float* mx, const floa
     return mn[0] > v[0] || mx[0] < v[0] || mn[1] > v[1] || mx[1] < v[1] || mn[2] > v[2] || mx[2] < v[2];
 }
 extern float g_945314; // 0x945314
-extern int gDraft_c40a2c;
-extern int gDraft_c40a30[64];
-extern void* gDraft_c40ec4;
 static float BitsF_5a9920(unsigned int b) {
     union {
         unsigned int u;

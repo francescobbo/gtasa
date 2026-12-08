@@ -2035,7 +2035,6 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
 }
 
 // ---- 0x6abbb0..0x6abe20 (draft): CTaskComplexJump::CreateNextSubTask and the probe it reads. ----
-unsigned int g_ca6c6c; // 0xca6c6c init flag for Func_6a5ff0
 
 // 0x6ab620
 void CTaskSimpleJetPack::RenderJetPack(CPed* ped) {
@@ -2202,7 +2201,7 @@ static __forceinline void SetPosn_6abe(CPed* p, float x, float y, float z) { // 
 // object (types 2..4) the result point is moved into that entity's frame and *f turned by its heading.
 CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                      CVector* a8) {
-    if (g_ca6c6c == 0) Func_6a5ff0();
+    if (gColModel_ca6c40.m_pColData == 0) Func_6a5ff0(); // the init flag (+0x2c) is the col data that Func_6a5ff0 allocates
     CPed* pd = ped;
     CVector saved = pd->m_matrix ? pd->m_matrix->pos : *pd->m_placement.GetPos();
     if (a8) SetPosn_6abe(pd, a8->x, a8->y, a8->z);

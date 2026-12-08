@@ -42,6 +42,7 @@
 #include "RecordBuffer.h"
 #include "PlayerInfo.h"
 #include "Weapon.h"
+#include "WeaponEffects.h"
 #include "Clothes.h"
 #include "Bike.h"
 #include "Automobile.h"
@@ -453,7 +454,6 @@ float g_93f558_52d = 0.18f; // 0x93f558
 float g_93f55c_52d = 0.3f; // 0x93f55c
 float g_93f560_52d = 0.65f; // 0x93f560
 extern float gTimeStep;                   // 0xc0fd50
-unsigned char g_c97fb4; // 0xc97fb4
 float Func_516610(float x, int n);   // 0x516610 x rounded at n decimals
 void Func_5166b0(CVector* v, int n); // 0x5166b0 the same on a vector
 void ClearMouseStates();                  // 0x5526e0: clear mouse states
@@ -484,8 +484,6 @@ float g_93f5e4_530 = 2.9670596f; // 0x93f5e4
 float g_93f5e8_530 = 0.01f; // 0x93f5e8
 extern int g_93f364;                                      // 0x93f364
 float g_93f2f8_534 = 90000.0f; // 0x93f2f8
-extern unsigned char g_c97fb4;                            // 0xc97fb4
-char g_d162a0_534; // 0xd162a0
 extern int g_93ea18;                                      // 0x93ea18: the last mode run
 extern float g_93f200;                                    // 0x93f200
 char g_94d1bb = 1; // 0x94d1bb
@@ -4544,15 +4542,17 @@ LAB_0051e7a1:
             Func_775f30(0, v775f30, 0xff, 0xff, 0xff, 100, 1.3f, 1);
         }
     }
-    g_d1627c = 0;
+    gCrossHair[0].m_TimeWhenToDeactivate = 0;
     if (gTimeMs - pPlayerData->m_nFireHSMissilePressedTime < 0x5dd) {
-        g_d1629c = 0;
-        g_d1628c = 0xffff;
-        g_d1628e = 0xff;
+        gCrossHair[0].m_IsLockedOn = 0;
+        gCrossHair[0].m_Color.r = 0xff; // was a 16-bit store of 0xffff (r, g) plus a byte store (b)
+        gCrossHair[0].m_Color.g = 0xff;
+        gCrossHair[0].m_Color.b = 0xff;
     } else {
-        g_d1629c = 0x3f800000;
-        g_d1628c = 0xff;
-        g_d1628e = 0;
+        gCrossHair[0].m_IsLockedOn = 0x3f800000;
+        gCrossHair[0].m_Color.r = 0xff;
+        gCrossHair[0].m_Color.g = 0;
+        gCrossHair[0].m_Color.b = 0;
     }
     pPlayerData->m_LastHSMissileTarget = iVar8;
 LAB_0051ee24:
@@ -12933,7 +12933,7 @@ bool CIdleCam::Func_5306d0() {
         float now = (float)gTimeMs;
         m_Cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         if (field_30 < gFrameCounter - 1) {
-            g_c97fb4 |= 1;
+            g_c97e88.field_12c |= 1;
             Func_516700(false);
             field_2c = now;
             Func_516850((CEntity*)(FindPlayerPed(-1)));
@@ -14405,9 +14405,9 @@ LAB_534e01:
 // 0x534e40
 void CCam::Process() {
     if (!((float)g_93f364 > g_93f2f8_534))
-        g_c97fb4 &= 0xfe;
+        g_c97e88.field_12c &= 0xfe;
     if (gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 4) {
-        g_c97fb4 &= 0xfe;
+        g_c97e88.field_12c &= 0xfe;
         g_93f364 = 0;
     }
     float speed = 0.0f;
@@ -14417,7 +14417,7 @@ void CCam::Process() {
         *tgt = gCamera.m_pFollowedEntity;
         (*tgt)->RegisterReference(tgt);
     }
-    if (g_d162a0_534 == 1) {
+    if (gCrossHair[0].m_IsFlightCrossHair == 1) {
         CPed* p = (CPed*)(FindPlayerPed(-1));
         if (!p || !((p->m_pVehicle)) || p->m_pVehicle->m_modelIndex != 0x208)
             Func_775fd0_534(0);

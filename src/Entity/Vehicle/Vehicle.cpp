@@ -73,6 +73,7 @@
 #include "RwGlobals.h"
 #include "Vehicle.h"
 #include "Weapon.h"
+#include "WeaponEffects.h"
 #include "DamageCalc.h"
 #include "TaskManager.h"
 #include "tasks/TaskComplexClasses.h"
@@ -91,6 +92,7 @@
 #include "Im3DVertex.h"
 #include "Object.h"
 #include "Buoyancy.h"
+#include "HandlingMgr.h"
 #include "World.h"
 #include "DataGlobalsC.h"
 #include "Pools.h"
@@ -120,14 +122,11 @@ float g_94bbd4 = 0.85f; // 0x94bbd4
 float g_94bbd8 = 0.25f; // 0x94bbd8
 int gTimeCycleIndex; // 0xc0d064
 unsigned short gNumTempObjects; // 0xc41b10
-float g_cac9f4; // 0xcac9f4
 unsigned int g_cb9048; // 0xcb9048
 RpClump* g_cb9228; // 0xcb9228
 CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8
 char g_cb92e9; // 0xcb92e9 a byte (cmp byte ptr at 0x70eea4)
 unsigned int g_cb92ec; // 0xcb92ec
-float g_d0d09c; // 0xd0d09c
-float g_d0d0a0; // 0xd0d0a0
 
 class CPad;
 int CGameLogic_IsCoopGameGoingOn(); // 0x444000
@@ -2083,7 +2082,6 @@ float gWheelSlipK_94ba04 = 0.2f; // 0x94ba04
 float gWheelSkidK_94ba00 = 0.3f; // 0x94ba00
 float gWheelRandA_94b9f4 = 0.13f; // 0x94b9f4
 float gWheelRandMax_94b9f8 = 0.3f; // 0x94b9f8
-float gBrakeBase_caca14; // 0xcaca14
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 // 0x710d00
 void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
@@ -2138,13 +2136,13 @@ void CVehicle::ProcessWheel(CVector* fwd, CVector* right, CVector* speed, CVecto
             float st = fabsf(this->m_gasPedal);
             if (st < 0.01f) {
                 if (this->m_nVehicleType == 9)
-                    brake = (float)(gBrakeBase_caca14 * 0.6000000238418579 / (handling->m_fMass + 200.0));
+                    brake = (float)(gHandlingMgr.field_0[1] * 0.6000000238418579 / (handling->m_fMass + 200.0));
                 else if (this->m_nVehicleSubType == 4)
                     brake = 0.0f;
                 else if (handling->m_fMass < 500.0)
-                    brake = (float)(gBrakeBase_caca14 * 0.10000000149011612 / handling->m_fMass);
+                    brake = (float)(gHandlingMgr.field_0[1] * 0.10000000149011612 / handling->m_fMass);
                 else {
-                    double b = gBrakeBase_caca14;
+                    double b = gHandlingMgr.field_0[1];
                     if (this->m_modelIndex == 0x1b9)
                         b = b * 0.20000000298023224;
                     brake = (float)(b / handling->m_fMass);
@@ -2322,11 +2320,11 @@ void CVehicle::ProcessBikeWheel(CVector* fwd, CVector* right, CVector* speed, CV
             float handlingMass = handling->m_fMass;
             if (this->m_nVehicleSubType == 10) {
                 if (-0.05000000074505806 < forward && forward < 0.05000000074505806)
-                    brake = (float)(gBrakeBase_caca14 * 0.5 / (handlingMass + 200.0));
+                    brake = (float)(gHandlingMgr.field_0[1] * 0.5 / (handlingMass + 200.0));
             } else if (this->m_nVehicleType == 9) {
-                brake = (float)(gBrakeBase_caca14 * 0.6000000238418579 / (handlingMass + 200.0));
+                brake = (float)(gHandlingMgr.field_0[1] * 0.6000000238418579 / (handlingMass + 200.0));
             } else {
-                double brakeScale = gBrakeBase_caca14;
+                double brakeScale = gHandlingMgr.field_0[1];
                 if (handlingMass < 500.0 || vehicle->m_modelIndex == 0x1b9)
                     brakeScale *= 0.20000000298023224;
                 brake = (float)(brakeScale / handlingMass);
@@ -3670,9 +3668,6 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     }
 }
 
-unsigned char gSirenInputHistory_71a[5]; // 0xc008f9
-unsigned char gSirenInputIndex_71a; // 0xc008fe
-
 // 0x71ab90
 void CVehicle::ProcessSirenAndHorn(bool enabled) {
     short model = this->m_modelIndex;
@@ -3692,14 +3687,14 @@ void CVehicle::ProcessSirenAndHorn(bool enabled) {
         case 598:
         case 599:
         case 601: {
-            int index = gSirenInputIndex_71a;
+            int index = gPads[0].field_116;
             int previous = (index + 4) % 5;
-            if (gSirenInputHistory_71a[index]) {
-                if (gSirenInputHistory_71a[previous] && gSirenInputHistory_71a[(index + 3) % 5]) {
+            if (gPads[0].field_111[index]) {
+                if (gPads[0].field_111[previous] && gPads[0].field_111[(index + 3) % 5]) {
                     horn = 1;
                     return;
                 }
-            } else if (gSirenInputHistory_71a[previous] && !gSirenInputHistory_71a[(index + 1) % 5]) {
+            } else if (gPads[0].field_111[previous] && !gPads[0].field_111[(index + 1) % 5]) {
                 horn = 0;
                 m_vehicleLowerFlagBytes[1] ^= 0x80;
                 return;
@@ -4165,8 +4160,6 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1); // 0x70eff0 (the cal
 float gNextDraft_94bb7c = 0.2f; // 0x94bb7c
 float gNextDraft_94bb80; // 0x94bb80
 float gNextDraft_94bb84; // 0x94bb84
-float g_d1629c; // 0xd1629c
-unsigned char g_d1628e; // 0xd1628e
 CVector gNextDraft_94bb34 = {0.0f, 4.41f, -1.27f}; // 0x94bb34 (a vector: 94bb34, 94bb38, 94bb3c)
 CVector gNextDraft_94bb40 = {0.0f, 2.85f, -0.5f}; // 0x94bb40 (a vector)
 CVector gNextDraft_94bb4c = {0.0f, 2.85f, -0.5f}; // 0x94bb4c (a vector)
@@ -4180,13 +4173,9 @@ CVector gNextDraft_94bbac = {2.19f, 1.5f, -0.58f};                              
 CVector gNextDraft_94bbb8 = {3.7f, 0.98f, -1.02f};                                                      // 0x94bbb8 (a vector)
 CVector gNextDraft_94bbc4 = {3.92f, 0.98f, -1.02f};                                                      // 0x94bbc4 (a vector)
 CVector gNextDraft_cb92f0; // 0xcb92f0 (a vector)
-unsigned int gNextDraft_cb92f4; // 0xcb92f4
-unsigned int gNextDraft_cb92f8; // 0xcb92f8
 CVector gNextDraft_cb92fc; // 0xcb92fc (a vector)
 CVector gNextDraft_cb9308; // 0xcb9308 (a vector)
 CVector gNextDraft_cb9314; // 0xcb9314 (a vector)
-unsigned int g_d1627c; // 0xd1627c
-unsigned short g_d1628c; // 0xd1628c
 int FindPlayerByPedVehicle(CVehicle* vehicle);                                              // 0x57d200
 unsigned char Func_775f00(int);                                                             // 0x775f00
 
@@ -4495,17 +4484,19 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
                     if ((target == 0) || (target != ((CPlane*)param_1)->m_LastMissileTarget)) {
                         ((CPlane*)param_1)->m_FireMissilePressedTime = uVar8;
                     }
-                    g_d1627c = 0;
+                    gCrossHair[0].m_TimeWhenToDeactivate = 0;
                     if (0x5dc < uVar8 - *(int*)&((CPlane*)param_1)->m_FireMissilePressedTime) {
-                        g_d1628c = 0xff;
-                        g_d1629c = 0x3f800000;
-                        g_d1628e = 0;
+                        gCrossHair[0].m_Color.r = 0xff; // was a 16-bit store of 0xff (r, g) plus a byte store (b)
+                        gCrossHair[0].m_Color.g = 0;
+                        gCrossHair[0].m_IsLockedOn = 0x3f800000;
+                        gCrossHair[0].m_Color.b = 0;
                         ((CPlane*)param_1)->m_LastMissileTarget = target;
                         return 0;
                     }
-                    g_d1629c = 0;
-                    g_d1628c = 0xffff;
-                    g_d1628e = 0xff;
+                    gCrossHair[0].m_IsLockedOn = 0;
+                    gCrossHair[0].m_Color.r = 0xff; // was a 16-bit store of 0xffff (r, g) plus a byte store (b)
+                    gCrossHair[0].m_Color.g = 0xff;
+                    gCrossHair[0].m_Color.b = 0xff;
                     ((CPlane*)param_1)->m_LastMissileTarget = target;
                     return 0;
                 }
@@ -4522,10 +4513,11 @@ CEntity* CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
             if (((target != 0) && (target == ((CPlane*)param_1)->m_LastMissileTarget)) &&
                 (0x5dc < uVar8 - *(int*)&((CPlane*)param_1)->m_FireMissilePressedTime)) {
                 *param_3 = 2;
-                g_d1629c = 0x3f800000;
-                g_d1628c = 0xff;
-                g_d1628e = 0;
-                g_d1627c = 0;
+                gCrossHair[0].m_IsLockedOn = 0x3f800000;
+                gCrossHair[0].m_Color.r = 0xff;
+                gCrossHair[0].m_Color.g = 0;
+                gCrossHair[0].m_Color.b = 0;
+                gCrossHair[0].m_TimeWhenToDeactivate = 0;
                 return target;
             }
             *param_3 = 1;
@@ -5798,8 +5790,8 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
     if (param_1->m_nCreatedBy != '\x02') {
         local_64.z = param_1->m_pFlyingHandlingData->m_fWindMult;
         local_64.x = local_64.z * gWindDir.x;
-        local_64.y = local_64.z * g_d0d09c;
-        local_64.z = local_64.z * g_d0d0a0;
+        local_64.y = local_64.z * gWindDir.y;
+        local_64.z = local_64.z * gWindDir.z;
         local_3c.x = 0.0 - local_64.x;
         local_3c.y = 0.0 - local_64.y;
         local_3c.z = 0.0 - local_64.z;
@@ -6406,8 +6398,8 @@ void CVehicle::Func_712740(int param_2, float param_3, float param_4, float para
             } else {
                 local_8 = param_1->m_pFlyingHandlingData->m_fWindMult;
                 local_10 = local_8 * gWindDir.x;
-                local_c = local_8 * g_d0d09c;
-                local_8 = local_8 * g_d0d0a0;
+                local_c = local_8 * gWindDir.y;
+                local_8 = local_8 * gWindDir.z;
                 local_28.x = local_10 + 0.0;
                 local_28.y = local_c + 0.0;
                 local_28.z = local_8 + (float)1.0;
@@ -7034,7 +7026,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
     }
     fVar3 = local_74.y;
     fVar2 = local_74.x;
-    local_68 = g_cac9f4;
+    local_68 = gBuoyancy.m_fEntityWaterImmersion; // the boat's immersion, set by ProcessBuoyancyBoat above
     local_28.z = local_74.z;
     fVar16 = local_64.x;
     fVar17 = local_64.y;

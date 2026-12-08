@@ -334,7 +334,6 @@ extern char gGrain_cdb1da;
 extern int gGrainAlpha_94d1c4;
 extern float gHeatHazeTc_d0d02c;
 extern float gHeatHazeTcAmount_d0d028;
-extern char gHeatHazeFlag_b12708;
 extern float gUnderWaterLevel;
 extern char gUnderWaterFade_94d236;
 extern float gUnderWaterFadeDist_94d270;

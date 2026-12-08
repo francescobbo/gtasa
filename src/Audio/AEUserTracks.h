@@ -39,7 +39,7 @@ public:
     UserTrackEntry* m_pTracks; // +0x14 sa-utrax.dat, 12-byte entries
     unsigned char field_18; // +0x18 = user tracks loaded
     unsigned char field_19; // +0x19 = user tracks loaded
-    short m_nTracks;        // +0x1a
+    unsigned short m_nTracks; // +0x1a (unsigned: the original's compares use ja/jb; was gUserTrackCount)
 };
 
 extern CUserTracks gUserTracks; // 0xbfaf34

@@ -20,16 +20,9 @@
 #include "FileIO.h"
 #include "GameFlags.h"
 #include "Pad.h"
-char g_d189e4; // 0xd189e4
-char g_d18a2c; // 0xd18a2c
+#include "KeyboardState.h"
 int* g_d18988; // 0xd18988
 int* g_d18984; // 0xd18984
-short g_c00516; // 0xc00516
-short g_c00786; // 0xc00786
-short g_c00526; // 0xc00526
-short g_c00528; // 0xc00528
-short g_c00796; // 0xc00796
-short g_c00798; // 0xc00798
 
 // Unit 0x778630-0x778f60 (split from Entity/Vehicle/VehicleRender.cpp; start: low objmap boundary, behaviour agrees): memory
 // allocation wrappers.
@@ -98,8 +91,8 @@ int Func_778770(int a0) { return a0; }
 
 // 0x778780
 void Func_778780(char a0) {
-    g_d189e4 = a0;
-    g_d18a2c = a0;
+    gPool_d189a8.m_bMovingRestricted = a0;
+    gSmallBlockHeap.m_bMovingRestricted = a0;
 }
 
 // 0x7787e0
@@ -181,17 +174,16 @@ float Func_778d30(float a0, float a1) { return pow(a0, a1); }
 
 // 0x778d50
 bool CPad::Func_778d50() { // `this` unused; a bool expression is built in eax (mov eax,1 / xor eax,eax), callers test al
-    return (g_c00796 && !g_c00526) || (g_c00798 && !g_c00528);
+    return (gNewKeyState.extended[39] && !gOldKeyState.extended[39]) || (gNewKeyState.extended[40] && !gOldKeyState.extended[40]);
 }
 
 // 0x778d90
 bool CPad::Func_778d90() { // `this` unused
-    return g_c00786 && !g_c00516;
+    return gNewKeyState.extended[31] && !gOldKeyState.extended[31];
 }
 
 int gLiveBlockCount; // 0xd189a0 live block count
 int gLiveBlockBytes; // 0xd189a4 live block bytes (incl. 0x10 header)
-unsigned* g_d189dc; // 0xd189dc
 extern char g_bd6f3e;                     // 0xbd6f3e
 void MakeSpaceFor(unsigned bytes); // 0x40f2e0
 void Func_4dfc70();                       // 0x4dfc70
@@ -205,7 +197,7 @@ void Func_7788f0(unsigned limit, int param) {
     } else if (param > 6) {
         Func_54c2f0(0, 1);
     }
-    if (before == gMemoryUsed && param > 12 && *g_d189dc < limit) {
+    if (before == gMemoryUsed && param > 12 && gPool_d189a8.m_FreeListEnd.m_Prev->m_nSize < limit) {
         Func_54c2f0(1, 1);
         if (g_bd6f3e) {
             Func_4dfc70();
@@ -228,8 +220,6 @@ void Func_7789b0(char* p) {
 }
 
 int g_d1898c; // 0xd1898c
-int g_d189ec; // 0xd189ec
-int g_d18a34; // 0xd18a34
 int gPushedValues[16]; // 0xd18a80 pushed values
 int gPushedCount; // 0xd18ac0 pushed count
 
@@ -239,8 +229,8 @@ void Func_7789f0(int a0) {
     gPushedValues[n] = g_d1898c;
     gPushedCount = n + 1;
     g_d1898c = a0;
-    g_d189ec = a0;
-    g_d18a34 = a0;
+    gPool_d189a8.m_nMemId = a0;
+    gSmallBlockHeap.m_nMemId = a0;
 }
 
 // 0x778bd0
@@ -281,8 +271,8 @@ void Func_778c80(int n) {
     g_d18988 = (int*)malloc(n * sizeof(int));
     g_d18984 = (int*)malloc(n * sizeof(int));
     g_d1898c = gPushedValues[gPushedCount];
-    g_d189ec = g_d1898c;
-    g_d18a34 = g_d1898c;
+    gPool_d189a8.m_nMemId = g_d1898c;
+    gSmallBlockHeap.m_nMemId = g_d1898c;
     for (int i = 0; i < n; i++) {
         g_d18988[i] = 0;
         g_d18984[i] = 0;

@@ -4,6 +4,7 @@
 #include "Common.h"
 #include "Maths.h"
 #include "Task.h"
+#include "LoadMonitor.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
@@ -70,7 +71,6 @@ CMeleeCombo gMeleeCombos[13]; // 0xca4908
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
-int g_bffc3c; // 0xbffc3c
 // melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (GameStartup.cpp)
 int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
 extern CAudioEngine AudioEngine;                                                                                                                         // 0x93c998
@@ -647,7 +647,7 @@ bool CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack(CPed* ped) {
     if (*((char*)&ped->field_2e + 1) // +0x2f
         || (m_target && m_target->IsPlayer() && (gCurrArea != 0 || ped->m_createdBy == 2))) {
         interval = 5000;
-        if (g_bffc3c < 2)
+        if (g_bffc28.m_eProcLevel < 2)
             range = 4.0f;
     }
     if (gTimeMs - m_losClearTime < interval)

@@ -598,9 +598,6 @@ void Func_77be10(float v) {
 }
 
 extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apart up to 0x94db60
-unsigned gPadPrev_bfd704; // 0xbfd704 flags of the previous poll
-unsigned gPadCur_bfd708; // 0xbfd708 flags of this poll
-char gPadValid; // 0xbfd70c set once polled (char, as gPadValid in menu/MenuMgr.cpp)
 float gPadRX; // 0xd18b10
 float gPadRY; // 0xd18b14
 float gPadLX; // 0xd18b18
@@ -614,12 +611,12 @@ static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x
 // 0x77bf30
 int Func_77bf30(int, XINPUT_STATE* st) {
     if (gControls.m_bJoyJustInitialised == 1) { // the first byte of gControls (0xbfd4e0): 1 until the first poll
-        gPadPrev_bfd704 = 0;
-        gPadCur_bfd708 = 0;
+        gControls.field_224 = 0;
+        gControls.field_228 = 0;
         gControls.m_bJoyJustInitialised = 0;
     } else
-        gPadPrev_bfd704 = gPadCur_bfd708;
-    gPadValid = 1;
+        gControls.field_224 = gControls.field_228;
+    gControls.field_22c = 1;
 
     gPadLX = (float)(st->Gamepad.sThumbLX * 0.000030517578125);
     gPadLY = (float)(st->Gamepad.sThumbLY * -0.000030517578125);
@@ -635,16 +632,16 @@ int Func_77bf30(int, XINPUT_STATE* st) {
         cur |= 0x40;
     if (st->Gamepad.bRightTrigger / 255.0 > 0.75)
         cur |= 0x80;
-    gPadCur_bfd708 = cur;
+    gControls.field_228 = cur;
 
     // Shift keys: entry 4 (0x800) down sends 0x1c, up sends 0x1d, key code 1000.
     int key;
     if (gPadMask_94db2c[4] & st->Gamepad.wButtons) {
-        if (!(gPadPrev_bfd704 & 0x800)) {
+        if (!(gControls.field_224 & 0x800)) {
             key = 1000;
             SendKeyboardEvent(0x1c, &key);
         }
-    } else if (gPadPrev_bfd704 & 0x800) {
+    } else if (gControls.field_224 & 0x800) {
         key = 1000;
         SendKeyboardEvent(0x1d, &key);
     }

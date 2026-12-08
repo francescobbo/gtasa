@@ -73,7 +73,6 @@ extern float gTimeStep;                                                         
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 extern const int g_8ba794;                   // 0x8ba794
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the door of passenger i
-unsigned char g_bfc49e; // 0xbfc49e (flag byte, no name yet)
 CPointRoute gRoute_ca64a0_s0; // 0xca64a0
 
 extern const int gGoToTime_8bae04 = 20000;                  // 0x8bae04
@@ -610,7 +609,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             UpdateCompareFlag(0);
             return 0;
         case 0x5a0: // 0x494a62: UpdateCompareFlag(flag byte 0xbfc49e != 0), return 0
-            UpdateCompareFlag(g_bfc49e != 0);
+            UpdateCompareFlag(gCamera.field_56 != 0);
             return 0;
         case 0x59e: { // next value of the shuffled list 0xabbba0 (wrapping)
             short i = gShuffleNext_abb9fc_lb;

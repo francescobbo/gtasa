@@ -109,7 +109,6 @@ extern bool gGammaSaved; // 0xd1dc29 (Pad.cpp)
 int gField_d1dfb4; // 0xd1dfb4 (bss; defined nowhere else)
 extern D3DGAMMARAMP gSavedGamma; // 0xd19028 SetGammaRamp on deactivation (Pad.cpp)
 extern D3DGAMMARAMP gGammaRamp; // 0xd19628 SetGammaRamp on activation (PlatformHelpers.cpp)
-extern char gPadValid; // 0xbfd70c (PlatformHelpers.cpp)
 extern char gDebugKeyboardPad; // 0xc007a0 (Pad.cpp)
 extern float gPadRX; // 0xd18b10 (PlatformHelpers.cpp)
 extern float gPadRY; // 0xd18b14
@@ -312,7 +311,7 @@ HRESULT Func_77c950(int pad) {
     } else {
         if (!*dev)
             return S_OK;
-        gPadValid = 1;
+        gControls.field_22c = 1;
         HRESULT hr = (*dev)->Poll();
         if (FAILED(hr)) {
             hr = (*dev)->Acquire();

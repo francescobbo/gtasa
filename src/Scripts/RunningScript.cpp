@@ -96,7 +96,6 @@ extern float gTimeStep; // 0xc0fd50: frame time step (50 = 1 s)
 extern CUpsideDownCarCheck gScrB; // 0xac029c
 
 extern CStreamedScripts gStreamedScripts;           // 0xabf4d0
-extern char gScriptBrainUsers[82][0x20];            // 0xabf4d4: use count per streamed script (82)
 CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 
 int FindTxdSlot(const char* name); // 0x765ea0
@@ -227,13 +226,11 @@ extern int g_945cb4;                                           // 0x945cb4
 extern char g_c9d00c;                                          // 0xc9d00c
 extern char g_9e3a75;                                          // 0x9e3a75
 extern char g_d13785;                                          // 0xd13785
-extern char g_bffc44;                                          // 0xbffc44
 extern float g_93f200;                                         // 0x93f200
 extern char g_bfc061;                                          // 0xbfc061
 extern int g_abbe14;                                           // 0xabbe14
 extern char g_ce94ea;                                          // 0xce94ea
 extern char g_9e2212;                                          // 0x9e2212
-extern int g_bffbb0;                                           // 0xbffbb0
 extern char gIplLoadingDisabled;                               // 0x95c796
 extern short gFlashItem;                                       // 0xc36300
 extern float g_abbe1c;                                         // 0xabbe1c
@@ -910,7 +907,7 @@ inline CTaskSimpleFinishBrain::CTaskSimpleFinishBrain() {}
 void CRunningScript::Shutdown() {
     active = 0;
     if (external)
-        gScriptBrainUsers[gStreamedScripts.FindByBase(base)][0]--;
+        gStreamedScripts.entries[gStreamedScripts.FindByBase(base)].m_NumberOfUsers--;
     int h = isMission ? gMissionLocals[0] : locals[0];
     switch (brainType) {
         case 0:

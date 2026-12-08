@@ -104,9 +104,7 @@ extern float gRainAudioVolume;                           // 0x93c698
 extern short g_93c69c;                                   // 0x93c69c
 extern float g_93c6ac;                                   // 0x93c6ac
 extern CAETwinLoopSoundEntity g_93c6b8;                  // 0x93c6b8
-extern short g_93c740;                                   // 0x93c740
 extern CAETwinLoopSoundEntity g_93c760;                  // 0x93c760
-extern short g_93c7e8;                                   // 0x93c7e8
 extern float g_93c98c;                                   // 0x93c98c
 extern unsigned char gDaysInMonth[12];                   // 0x93f66c
 extern CText gText;                                      // 0x949960

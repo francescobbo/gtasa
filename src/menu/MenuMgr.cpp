@@ -97,8 +97,6 @@ unsigned char g_cb92d3; // 0xcb92d3
 extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
-extern short g_c004d8;            // 0xc004d8
-extern short g_c00748;            // 0xc00748
 extern int gHelpState;
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
@@ -595,7 +593,6 @@ void Func_736e40(unsigned char a);                                              
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
 void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
-char gCdMessageOverride_949982; // 0x949982
 char gCdMessage_94998c[2660]; // 0x94998c
 extern CAudioEngine AudioEngine;    // 0x93c998
 extern char g_c007a2;                     // 0xc007a2
@@ -631,8 +628,6 @@ void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 void Func_59f6f0(int sprite);                        // 0x59f6f0
 void Func_736e40(unsigned char enable);              // 0x736e40
 extern CPlaceName gPauseMapZone;                     // 0xc0fed8
-unsigned short gMapKey_c005fc; // 0xc005fc
-unsigned short gMapKey_c0063c; // 0xc0063c
 char gMapTilesVisible; // 0xc3545c
 unsigned gMapTilesStart; // 0xc35460
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
@@ -679,7 +674,6 @@ char g_c35480; // 0xc35480
 int g_9409cc = 320; // 0x9409cc
 int g_9409c8 = -1; // 0x9409c8
 char g_9409c6 = 1; // 0x9409c6
-int gUserTrackState; // 0xbfaf44
 int RsCameraBeginUpdate(RwCamera* cam);    // 0x6372a0
 void Func_7569a0();                    // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
@@ -715,7 +709,6 @@ __forceinline static bool IsSliderAction_593ec0(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
 int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
-extern char gPadValid;                   // 0xbfd70c
 void ApplyVideoMode();                     // 0x743af0: apply the video mode
 int FileGetSize(FILE* f); // 0x548980
 int Func_637a10(int event, void* param); // 0x637a10
@@ -842,7 +835,6 @@ extern float g_bfc054;                                 // 0xbfc054 (the scope ce
 extern float g_bfc050;                                 // 0xbfc050
 extern int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
-extern char** gDefaultCrosshairTexture; // 0xc36314 (the default crosshair texture)
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
 static inline int Weapon_59a(CPlayerPed* p) {
@@ -956,10 +948,6 @@ float g_9409e0 = 0.0004f; // 0x9409e0
 float g_9409fc = 0.0004f; // 0x9409fc
 float g_940a1c = 0.0004f; // 0x940a1c
 extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
-short g_c0076c; // 0xc0076c (pad state, see 0x591590)
-short g_c004fc; // 0xc004fc
-extern short g_c0078a;
-extern short g_c0051a;
 void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
 void Func_77aa40();     // 0x77aa40
 void Func_552d70();     // 0x552d70
@@ -1028,10 +1016,6 @@ static inline void CountRows_59e(CMenuPanel* m) {
     }
 }
 extern unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (g_bc5dc1) is 128 * 4 + 1
-extern short gMouseWheelUp; // 0xc00756 (mouse wheel up, see 0x59d820)
-extern short g_c004e6; // 0xc004e6
-extern short gMouseWheelDown; // 0xc00758 (mouse wheel down)
-extern short g_c004e8; // 0xc004e8
 static inline bool RowSelectable_59d(CMenuPanel* m, int r) { return m->m_abRowSelectable[r] && m->m_aaacRowTitles[0][r][0]; }
 static inline CRGBA HudColourFaded_59e(int i, unsigned char fade) {
     unsigned* colours = gHudColours.m_colours;
@@ -1582,7 +1566,7 @@ void CMenuMgr::ShowMessageBox(const char* key, int value) {
         text = gGxtBuf;
     }
     // The original combines these comparisons with OR, so all keys pass.
-    if (!gCdMessageOverride_949982 &&
+    if (!gText.m_bCdErrorLoaded &&
         (_stricmp("NOCD", key) || _stricmp("OPENCD", key) ||
          _stricmp("WRONGCD", key) || _stricmp("CDERROR", key)))
         GxtStrcpy(gCdMessage_94998c, const_cast<char*>(text));
@@ -1660,7 +1644,7 @@ void CMenuMgr::Func_5882f0() {
 // 0x588dc0
 void CMenuMgr::Func_588dc0() {
     CPad::GetPad(this->m_nPlayerNumber);
-    if (gMapKey_c005fc || (CPad::GetPad(this->m_nPlayerNumber), gMapKey_c0063c)) {
+    if (gNewKeyState.standardKeys[90] || (CPad::GetPad(this->m_nPlayerNumber), gNewKeyState.standardKeys[122])) {
         this->field_78 = 0;
         this->m_DisplayTheMouse = 0;
     }
@@ -2935,14 +2919,14 @@ void CMenuMgr::DrawBackgroundAndPage() {
     }
     if (gTime2 - g_c3547c_m < 3001 && !CPad::GetPad(this->m_nPlayerNumber)->Func_5869a0())
         return;
-    int st = gUserTrackState, ev;
+    int st = gUserTracks.m_scanState, ev;
     if (st >= 2 && st < 4)
-        gUserTrackState = 0;
+        gUserTracks.m_scanState = 0;
     if (st == 2 && !CPad::GetPad(this->m_nPlayerNumber)->Func_5869a0()) {
         gUserTracks.Initialise();
         ev = 5;
     } else {
-        st = gUserTrackState;
+        st = gUserTracks.m_scanState;
         if (st != 3 && !CPad::GetPad(this->m_nPlayerNumber)->Func_5869a0())
             goto done; // sic: keeps the original's code layout once 0x590b30 is defined in this unit
         ev = 4;
@@ -3845,7 +3829,7 @@ bool CMenuMgr::RedefineControl() {
                 this->field_1adc = 7;
             int joy = gControls.Func_53b320();
             this->field_1ae0 = joy;
-            if (gPadValid && joy == 0xc) {
+            if (gControls.field_22c && joy == 0xc) {
                 this->m_pKeyPressedCode = 0;
                 this->m_KeyPressedCode = -1;
                 this->field_1b04 = 0, this->field_1b05 = 0;
@@ -4464,7 +4448,7 @@ void CMenuMgr::Func_590410() {
     FontRender();
     Func_54dbc0();
     CPad::GetPad(0);
-    if (g_c00748 && !g_c004d8) {
+    if (gNewKeyState.extended[0] && !gOldKeyState.extended[0]) {
         this->field_58 = 1;
         Func_637a10(0x1e, 0);
     }
@@ -4497,7 +4481,7 @@ bool CMenuMgr::CheckMissionPackValidMenu() {
         BeginClearedFrame(0, 0, 0, 0, 0, 0, 0);
         Func_54dbc0();
         CPad::GetPad(0);
-        if (g_c0076c && !g_c004fc || g_c0078a && !g_c0051a)
+        if (gNewKeyState.extended[18] && !gOldKeyState.extended[18] || gNewKeyState.extended[33] && !gOldKeyState.extended[33])
             break;
         CPad* pad = CPad::GetPad(0);
         if (pad->field_20 && !pad->field_50)
