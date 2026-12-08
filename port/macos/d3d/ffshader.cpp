@@ -153,7 +153,7 @@ in float vFogDepth;
 
 uniform sampler2D uTex2D0, uTex2D1, uTex2D2, uTex2D3;
 uniform samplerCube uTexCube0, uTexCube1, uTexCube2, uTexCube3;
-uniform int uTexKind[4];     // 0 none, 1 2D, 2 cube
+uniform int uTexKind[4];     // 0 none, 1 2D, 2 cube, 3 2D stored bottom row first (a librw raster)
 uniform int uTexProj[4];     // D3DTTFF_PROJECTED: divide by this component (1-based), else 0
 uniform int uColorOp[4], uAlphaOp[4], uResultArg[4];
 uniform ivec3 uColorArg[4], uAlphaArg[4];   // ARG1, ARG2, ARG0
@@ -180,6 +180,7 @@ vec4 sampleStage(int s) {
     int k = uTexKind[s];
     if (k == 0) return vec4(1.0);
     vec4 t = texCoord(s);
+    if (k == 3) { t.y = 1.0 - t.y; k = 1; }
     if (s == 0) return k == 1 ? texture(uTex2D0, t.xy) : texture(uTexCube0, t.xyz);
     if (s == 1) return k == 1 ? texture(uTex2D1, t.xy) : texture(uTexCube1, t.xyz);
     if (s == 2) return k == 1 ? texture(uTex2D2, t.xy) : texture(uTexCube2, t.xyz);

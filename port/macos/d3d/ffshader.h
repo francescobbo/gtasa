@@ -26,7 +26,7 @@ struct FFShader {
 struct FFInputs {
     bool rhw = false, hasNormal = false, hasColor0 = false, hasColor1 = false, flipY = false;
     int texInSize[4] = {2, 2, 2, 2};  // components of texture coordinate set i
-    int texKind[4] = {0, 0, 0, 0};    // per stage: 0 none, 1 2D, 2 cube
+    int texKind[4] = {0, 0, 0, 0};    // per stage: 0 none, 1 2D, 2 cube, 3 2D bottom row first
 };
 
 FFShader* CreateFFShader();
