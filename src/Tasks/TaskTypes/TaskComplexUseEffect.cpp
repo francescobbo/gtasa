@@ -31,14 +31,7 @@ CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffectAttractor* fx, CEntity* e)
 // 0x654580
 int CTaskComplexUseEffect::GetTaskType() { return 233; }
 
-// 0x654590
-CTaskComplexUseEffect::~CTaskComplexUseEffect() {
-    if (m_Ped && m_PedAttractor)
-        GetPedAttractorManager()->Func_60a630(m_Ped, m_PedAttractor);
-    if (m_Entity)
-        m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
-}
-
+// 0x654590 target: ??1CTaskComplexUseEffect@@UAE@XZ
 // the sub task aborted: the attractor dropped (the ped reference just cleared, sic); a ped bumping
 // into a running sub task 0x393 within 2.25 of its point, its other ped near too and in state 1,
 // keeps the effect from being used again

@@ -3,6 +3,7 @@
 // One declaration per class, unified from the per-unit declarations of the bulk lifters
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
 #include "Task.h"
+#include "PedAttractorManager.h"
 #include "Entity.h"
 #include "Vehicle.h"
 #include "Ped.h"
@@ -2630,11 +2631,18 @@ public:
 };
 
 struct C2dEffectAttractor;
+class CPedAttractorManager* GetPedAttractorManager();
 
 class CTaskComplexUseEffect : public CTaskComplex { // vtable 0x8b9018 (0x24)
 public:
     CTaskComplexUseEffect(C2dEffectAttractor* fx, CEntity* e); // 0x654510
-    ~CTaskComplexUseEffect();                    // 0x654590 (deleting 0x65b550)
+    // defined in the class body in the original (0x654590 is the copy emitted where the vtable is; 0x658e10 / 0x659050 inline it)
+    ~CTaskComplexUseEffect() {
+        if (m_Ped && m_PedAttractor)
+            GetPedAttractorManager()->Func_60a630(m_Ped, m_PedAttractor);
+        if (m_Entity)
+            m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
+    }
     CTask* Clone();                              // 0x658cf0
     int GetTaskType();
     bool MakeAbortable(CPed* ped, int prio, CEvent* event); // 0x654610
