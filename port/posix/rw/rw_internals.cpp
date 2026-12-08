@@ -972,6 +972,20 @@ RwCamera* RwCameraShowRaster(RwCamera* cam, void* wnd, RwUInt32 vsync) {
     gInScene = 0;
 #ifdef RW_GL3
     PortFrameShot();
+    // Port: GTA_FPSLOG=1 prints the presented frame rate every 5 s.
+    static int fpsLog = getenv("GTA_FPSLOG") ? 1 : 0;
+    if (fpsLog) {
+        static Uint64 tStart;
+        static int n;
+        Uint64 now = SDL_GetTicksNS();
+        if (!tStart) tStart = now;
+        n++;
+        if (now - tStart >= 5000000000ull) {
+            fprintf(stderr, "[port] fps %.1f\n", n * 1e9 / (double)(now - tStart));
+            tStart = now;
+            n = 0;
+        }
+    }
 #endif
     // Port: GTA_NOVSYNC=1 presents without waiting (with the screen locked or the window hidden, SDL's swap waits a
     // timeout for a vsync that does not come, every frame)

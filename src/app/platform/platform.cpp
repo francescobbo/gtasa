@@ -26,6 +26,9 @@ RwBool RsRwInitialize(HWND hWnd);             // 0x637b20 (below)
 extern const char* gWindowTitle; // 0xca3dac
 extern int gScreenH;             // 0xca3db4 (height?)
 extern int gMaxFPS;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
+#ifdef GTA_PORT
+int PortFrameRate(); // port/posix/game/debugstart.cpp
+#endif
 extern int gQuitFlag;             // 0xca3dbc quit flag
 int gKeyboardInputDeviceType; // 0xca3dc4 name: Android RsInitialize RsGlobal.keyboard.inputDeviceType (= rsKEYBOARD 0)
 int gMouseInputDeviceType; // 0xca3dd0 name: Android RsInitialize RsGlobal.mouse.inputDeviceType (= rsMOUSE 1)
@@ -126,7 +129,11 @@ int RsInitialize() {
     gWindowTitle = "GTA: San Andreas";
     gScreenW = 640;
     gScreenH = 480;
+#ifdef GTA_PORT
+    gMaxFPS = PortFrameRate(); // the frame limiter's rate: 30, or GTA_FPS (port/posix/game/debugstart.cpp)
+#else
     gMaxFPS = 30;
+#endif
     gQuitFlag = 0;
     gKeyboardInputDeviceType = 0;
     gKeyboardHandler = 0;

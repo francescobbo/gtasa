@@ -18,6 +18,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "Common.h"
+
+// The frame limiter's rate (WinMain, 0x77d543): 30 (a true 30 with the gMinFrameTime fix in LoadingScreen.cpp; the
+// original runs at about 26), or GTA_FPS=N. At 60 the BMX moves faster than at 30: not every update scales with the time step.
+int PortFrameRate() {
+    const char* e = getenv("GTA_FPS");
+    int n = e ? atoi(e) : 0;
+    return n > 0 ? n : 30;
+}
 #include "MenuMgr.h"
 #include "Zone.h"
 #include "Vector.h"
