@@ -1107,13 +1107,14 @@ RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* info, RwInt32 i) {
 // after the mode change sizes its screen-copy raster from the camera (0x7437b0). SDL's resize sends nothing:
 // without this the camera and the post effects keep the old size (a second, smaller picture over the new one).
 namespace port { HWND InputMainWindow(); }  // platform/input.cpp
-extern "C" void PortWindowResized() {
+extern "C" int PortWindowResized() {  // 1 if a size the game already had changed
 #ifdef RW_GL3
-    if (!gPortWindowSlot || !*gPortWindowSlot) return;
+    if (!gPortWindowSlot || !*gPortWindowSlot) return 0;
     int pw = 0, ph = 0;
     SDL_GetWindowSizeInPixels(*gPortWindowSlot, &pw, &ph);
     static int sLastW, sLastH;
-    if (pw <= 0 || ph <= 0 || (pw == sLastW && ph == sLastH)) return;
+    if (pw <= 0 || ph <= 0 || (pw == sLastW && ph == sLastH)) return 0;
+    bool first = !sLastW;  // the window's first size (start-up): nothing to resize yet
     sLastW = pw;
     sLastH = ph;
     if (gDevice) {
@@ -1124,6 +1125,9 @@ extern "C" void PortWindowResized() {
     }
     if (HWND hw = port::InputMainWindow())
         SendMessageA(hw, WM_SIZE, 0 /* SIZE_RESTORED */, (LPARAM)((DWORD)(WORD)pw | (DWORD)(WORD)ph << 16));
+    return first ? 0 : 1;
+#else
+    return 0;
 #endif
 }
 
