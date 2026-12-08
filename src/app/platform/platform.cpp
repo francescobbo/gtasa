@@ -26,6 +26,9 @@ int Func_637b20(HWND hWnd);             // 0x637b20 (below)
 extern const char* gWindowTitle; // 0xca3dac
 extern int gScreenH;             // 0xca3db4 (height?)
 extern int gField_ca3db8;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
+#ifdef GTA_PORT
+int PortFrameRate(); // port/posix/game/debugstart.cpp
+#endif
 extern int gQuitFlag;             // 0xca3dbc quit flag
 int gField_ca3dc4; // 0xca3dc4
 int gField_ca3dd0; // 0xca3dd0
@@ -122,7 +125,11 @@ int Func_637460() {
     gWindowTitle = "GTA: San Andreas";
     gScreenW = 640;
     gScreenH = 480;
+#ifdef GTA_PORT
+    gField_ca3db8 = PortFrameRate(); // the frame limiter's rate: 30, or GTA_FPS (port/posix/game/debugstart.cpp)
+#else
     gField_ca3db8 = 30;
+#endif
     gQuitFlag = 0;
     gField_ca3dc4 = 0;
     gKeyboardHandler = 0;

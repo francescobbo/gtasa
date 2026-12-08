@@ -512,6 +512,12 @@ void Func_54ecc0(void* arg) {
     while (TimerRead() / TimerFreq() - gLastFrameTime < gMinFrameTime);
     gLastFrameTime = TimerRead() / TimerFreq();
     StreamingEnableTimer();
+#ifdef GTA_PORT
+    // sic in the original: gLastFrameTime is measured from the counter base that StreamingEnableTimer has just
+    // reset, so the next frame's check compares two bases and waits until 43 ms on every other frame (26 fps at
+    // a 30 fps limit). Measured from the new base, the 10 ms minimum counts from this frame's start.
+    gLastFrameTime = TimerRead() / TimerFreq();
+#endif
     Sprite2dInitPerFrame();
     Func_737110();
     gNumPointLights = 0;
