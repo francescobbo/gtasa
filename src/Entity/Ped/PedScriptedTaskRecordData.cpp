@@ -39,7 +39,7 @@
 #include "CollisionTests.h"
 #include "World.h"
 CDecisionMakers* gDecisionMakers; // 0xc97e78
-CAcquaintance* gPedRelations_c98f80; // 0xc98f80
+extern CAcquaintance* gPedRelations_c98f80; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;

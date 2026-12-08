@@ -198,7 +198,7 @@ void Func_734230(float f);
 unsigned short Func_729d80(unsigned short id);
 unsigned short Func_729db0(unsigned short id);
 unsigned short Func_729df0(unsigned short id);
-static inline CVector* CamPos_72b() {
+static __forceinline CVector* CamPos_72b() {
     return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
 }
 void Sprite_755310(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,

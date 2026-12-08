@@ -690,7 +690,7 @@ static void Snap_5176(float* row, float* last, float r2) {
 }
 
 // reference helpers: drop the old reference in *ref, store e and register it
-static void SetRef_518b(CEntity** ref, CEntity* e) {
+static __forceinline void SetRef_518b(CEntity** ref, CEntity* e) {
     if (*ref)
         (*ref)->CleanUpOldReference(ref);
     *ref = e;
@@ -760,7 +760,7 @@ static void SetTransitionTarget_522(CCam* active, CEntity* target) {
     target->RegisterReference(slot);
 }
 
-static void SetEntry_5235(int i, float c14, int n, float kick) {
+static __forceinline void SetEntry_5235(int i, float c14, int n, float kick) {
     CCamShakeEntry_94* this_ = &gCamTable_bfc0c0_5235[i];
     this_->field_c.x = 0.02f;
     this_->field_c.y = 0.02f;
@@ -803,7 +803,7 @@ CCamAimRecord gCamAimRecords[4] = { // 0x93eb48 the four aim records (CCam::Proc
 };
 
 // -asin of (ped +0x578) . (its matrix up), clamped to [-1, 1]
-static float SlopePitch_530(CPed* ped) {
+static __forceinline float SlopePitch_530(CPed* ped) {
     float x = DotProduct(ped->m_surfaceNormal, ped->m_matrix->up);
     if (-1.0 > x)
         x = -1.0f;
@@ -823,7 +823,7 @@ static CMatrix* Matrix_534(CEntity* e) {
     return (CMatrix*)p->m_matrix;
 }
 
-static float Heading_534(CEntity* e) {
+static __forceinline float Heading_534(CEntity* e) {
     if (Matrix_534(e)->up.x == 0.0f && Matrix_534(e)->up.y == 0.0f)
         return 0.0f;
     CMatrix* m = Matrix_534(e);
@@ -908,7 +908,7 @@ static __forceinline void Approach_536(float* cur, const float& target) {
 static inline float UToF_5397(unsigned u) { return (float)u; }
 
 // front normalised, up made perpendicular to it (modes 1 and 0x25: from the world -x axis)
-static void OrthoUp_5397(CVector& front, CVector& up, short mode) {
+static __forceinline void OrthoUp_5397(CVector& front, CVector& up, short mode) {
     CVector tmp, side;
     if (mode == 1 || mode == 0x25) {
         front.Normalise();

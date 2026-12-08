@@ -456,7 +456,7 @@ bool ProcessLineSphere(const float* line, const float* sphere, CColPoint* cp, fl
 static inline unsigned SignBit_4117(float f) { return *(unsigned*)&f >> 31; }
 // outside code of a point: bit 0/1 below min.x / above max.x, 2/3 for y, 4/5 for z (sign bits of the
 // differences, as the original computes them)
-static inline unsigned OutCode_4117(const float* p, const float* b) {
+static __forceinline unsigned OutCode_4117(const float* p, const float* b) {
     return SignBit_4117(p[0] - b[0]) | SignBit_4117(b[3] - p[0]) << 1 | SignBit_4117(p[1] - b[1]) << 2 | SignBit_4117(b[4] - p[1]) << 3 | SignBit_4117(p[2] - b[2]) << 4 | SignBit_4117(b[5] - p[2]) << 5;
 }
 // the line (start +0, end +0x10) touches the box (min, max): an end inside, or a crossing of a face it
@@ -554,7 +554,7 @@ void Func_410850(const float* box, const float* line, CColPoint* cp) {
 }
 // one face of the box: the line crosses the plane axis = value (min face: sign -1) inside the face and
 // earlier than *best
-static void LineBoxFace_411b(const float* l, const float* b, int a, bool maxFace, float* best, float* hit, float* n) {
+static __forceinline void LineBoxFace_411b(const float* l, const float* b, int a, bool maxFace, float* best, float* hit, float* n) {
     float f, g;
     if (!maxFace) {
         f = b[a] - l[a];
@@ -1213,7 +1213,7 @@ static void PlaneDist_414c(SphereTriFrame& f, const float* s, const CColTriangle
     f.n.z = pl->normalZ * 0.000244140625;
     f.pd = s[0] * f.n.x + s[1] * f.n.y + s[2] * f.n.z - pl->dist * 0.0078125;
 }
-static void TriFrame_414c(SphereTriFrame& f, const float* s, const CCompressedVector* verts, const CColTriangle* tri) {
+static __forceinline void TriFrame_414c(SphereTriFrame& f, const float* s, const CCompressedVector* verts, const CColTriangle* tri) {
     const CCompressedVector& sa = verts[tri->m_vertices[0]];
     const CCompressedVector& sb = verts[tri->m_vertices[1]];
     const CCompressedVector& sc = verts[tri->m_vertices[2]];
@@ -1260,7 +1260,7 @@ static void TriFrame_414c(SphereTriFrame& f, const float* s, const CCompressedVe
 }
 // the centre q against the 2D edge from its start along d (cross: q x d's area): -1 before the start,
 // 1 past the end, else 0 with t and the distance (in-plane edge distance combined with the plane distance)
-static int EdgeDist_414c(double qx, double qy, double dx, double dy, double cross, float pd, float* t, float* dist) {
+static __forceinline int EdgeDist_414c(double qx, double qy, double dx, double dy, double cross, float pd, float* t, float* dist) {
     float lsq = (float)(dx * dx + dy * dy);
     *t = (float)((qx * dx + qy * dy) / lsq);
     if (*t <= 0.0f)
@@ -2284,7 +2284,7 @@ char g_9dd15c_4196; // 0x9dd15c
 CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
-static bool AddSweepHit_4189(CSphereSweepCandidate* list, char& first, CEntity* e, int type,
+static __forceinline bool AddSweepHit_4189(CSphereSweepCandidate* list, char& first, CEntity* e, int type,
                              unsigned short CSphereSweepCandidate::*field, short idx) {
     int n = gSweepListCount;
     if (n >= 0x63)

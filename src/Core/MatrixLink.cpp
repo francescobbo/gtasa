@@ -6,7 +6,6 @@
 #include "Vehicle.h"
 #include "Pool.h"
 #include <stdio.h>
-#include <new>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>

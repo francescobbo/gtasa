@@ -655,6 +655,7 @@ char* GxtToAnsi(const char* s, unsigned char skip);           // 0x6cd190
 char* SaveSlotName(int slot);                                 // 0x5ec940
 char* SaveSlotDate_636ae0(int slot);                          // 0x636ae0
 char** GetVideoModeNames();                                   // 0x779b40
+int Func_779ac0();                                  // 0x779ac0 (thunk: jumps to RwEngineGetNumVideoModes)
 void* MemCalloc(size_t n, size_t size, unsigned int hint);   // 0x7786b0 (MemoryMgr.cpp: RwUInt32 hint)
 void RwFree(void* p);                                         // 0x778680
 extern char gGxtBuf2[552];               // 0xca7a20
@@ -710,7 +711,7 @@ static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
     Func_5a0420(radar);
     RadarToScreen(screen, radar);
 }
-static bool IsSliderAction_593ec0(unsigned char a) {
+__forceinline static bool IsSliderAction_593ec0(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
 int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
@@ -3510,7 +3511,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             return true;
         case 0x38:
             if (!enter) {
-                int count = RwEngineGetNumVideoModes();
+                int count = Func_779ac0();
                 if (count <= 0)
                     return true;
                 char** modes = GetVideoModeNames();
@@ -3640,7 +3641,11 @@ void CMenuMgr::Func_5913b0() {
         return;
     }
     SwitchPage(6);
-    strncpy(gMenuPages[this->m_nCurrentScreen].rows[0].key, g_bffbe0 ? "FESZ_MR" : "FESZ_QR", 8);
+    // the original copies in each arm of the test (two strncpy sites)
+    if (g_bffbe0)
+        strncpy(gMenuPages[this->m_nCurrentScreen].rows[0].key, "FESZ_MR", 8);
+    else
+        strncpy(gMenuPages[this->m_nCurrentScreen].rows[0].key, "FESZ_QR", 8);
 }
 
 

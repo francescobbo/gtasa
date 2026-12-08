@@ -219,8 +219,13 @@ int RandomRange(int lo, int hi);                        // 0x407320 random int i
 CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(CPed* ped) {
     switch (m_pSubTask->GetTaskType()) {
         case 0xcb:
-            if (m_sitOnStep && !m_animBlockRefAdded) {
-                return new CTaskSimpleStandStill(100, false, false, 8.0f);
+            // the original repeats the sit-down / sit-idle pair in each branch of m_sitOnStep (no shared tail)
+            if (m_sitOnStep) {
+                if (!m_animBlockRefAdded)
+                    return new CTaskSimpleStandStill(100, false, false, 8.0f);
+                if (!m_doInstantly)
+                    return new CTaskSimpleSitDown(m_sitOnStep);
+                return new CTaskSimpleSitIdle(m_durationMs, m_sitOnStep);
             }
             if (!m_doInstantly)
                 return new CTaskSimpleSitDown(m_sitOnStep);

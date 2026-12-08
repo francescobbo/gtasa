@@ -534,7 +534,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             }
             void* ignoreFx = 0;
             if (ped)
-                ignoreFx = ped->GetIntelligence()->m_eventScanner.m_attractorScanner.m_pEffectInUse; // 0x61dcb0
+                ignoreFx = ped->GetIntelligence()->GetEffectInUse(); // 0x61dcb0
             if (model == 0)
                 model = -1;
             else if (model < 0)
@@ -554,7 +554,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 CEventAttractor ev((C2dEffect*)fx, ent, true);
                 (&ev)->field_e = 0xe9;
                 ped->GetIntelligence()->GetEventGroup()->Add(&ev, true);
-                ped->GetIntelligence()->m_eventScanner.m_attractorScanner.m_pEffectInUse = (char*)fx; // 0x61dcc0
+                ped->GetIntelligence()->SetEffectInUse((char*)fx); // 0x61dcc0
                 return 1;
             }
             CTaskComplexUseEffect* t = new CTaskComplexUseEffect((C2dEffectAttractor*)fx, ent);
@@ -605,7 +605,10 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         }
         case 0x8a8: // 0x74ec70 (param != 0)
             CollectParameters(1);
-            Func_74ec70(gScriptParams[0].iParam != 0);
+            if (gScriptParams[0].iParam) // two call sites in the original, one per flag value
+                Func_74ec70(1);
+            else
+                Func_74ec70(0);
             return 0;
         case 0x8ac: // byte 0x9e2631 = param != 0
             CollectParameters(1);
@@ -636,15 +639,24 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         }
         case 0x8b1: // 0x7402c0 (param != 0)
             CollectParameters(1);
-            Func_7402c0(gScriptParams[0].iParam != 0);
+            if (gScriptParams[0].iParam) // two call sites in the original, one per flag value
+                Func_7402c0(1);
+            else
+                Func_7402c0(0);
             return 0;
         case 0x8b2: // 0x7402e0 (param != 0)
             CollectParameters(1);
-            Func_7402e0(gScriptParams[0].iParam != 0);
+            if (gScriptParams[0].iParam) // two call sites in the original, one per flag value
+                Func_7402e0(1);
+            else
+                Func_7402e0(0);
             return 0;
         case 0x89c: // 0x43d030 (ped, param 1 != 0)
             CollectParameters(2);
-            Func_43d030_89c(gPedPool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].iParam ? 1 : 0);
+            if (gScriptParams[1].iParam) // two call sites in the original, one per flag value
+                Func_43d030_89c(gPedPool->GetAtRef(gScriptParams[0].iParam), 1);
+            else
+                Func_43d030_89c(gPedPool->GetAtRef(gScriptParams[0].iParam), 0);
             return 0;
         case 0x8ee:
         case 0x8ef: { // menu (param 0) item (column 1, row 2) = label with one / two numbers (0x59ee00)
@@ -3861,7 +3873,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
             CVector v;
             v.x = gScriptParams[0].fParam;
             v.y = gScriptParams[1].fParam;
-            v.z = GroundZ_b3(v.x, v.y, gScriptParams[2].fParam);
+            v.z = (gScriptParams[2].fParam <= -100.0 ? FindGroundZFor2DCoord(v.x, v.y) : gScriptParams[2].fParam);
             GetActualBlipArrayIndex(PeekIntParam());
             gScriptParams[0].iParam = SetCoordBlip(4, v, gScriptParams[3].iParam, (unsigned char)gScriptParams[4].iParam, name);
             StoreParameters(1);
@@ -3874,7 +3886,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
         case 0x16e: { // influence position (x, y, z; z <= -100 = ground; radius)
             CollectParameters(4);
             float x = gScriptParams[0].fParam, y = gScriptParams[1].fParam;
-            float z = GroundZ_b3(x, y, gScriptParams[2].fParam);
+            float z = (gScriptParams[2].fParam <= -100.0 ? FindGroundZFor2DCoord(x, y) : gScriptParams[2].fParam);
             float radius = gScriptParams[3].fParam;
             CVector v;
             v.x = x;
@@ -4004,7 +4016,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
             CVector v;
             v.x = gScriptParams[0].fParam;
             v.y = gScriptParams[1].fParam;
-            v.z = GroundZ_b3(v.x, v.y, gScriptParams[2].fParam);
+            v.z = (gScriptParams[2].fParam <= -100.0 ? FindGroundZFor2DCoord(v.x, v.y) : gScriptParams[2].fParam);
             gCamera.TakeControlNoEntity(&v, (short)gScriptParams[3].iParam, 1);
             return 0;
         }
@@ -4025,11 +4037,14 @@ char CRunningScript::ProcessCommands300To399(int command) {
             CVector v;
             v.x = gScriptParams[0].fParam;
             v.y = gScriptParams[1].fParam;
-            v.z = GroundZ_b3(v.x, v.y, gScriptParams[2].fParam);
-            if (command == 0x16c)
+            // each list has its own ground-Z and add call in the original
+            if (command == 0x16c) {
+                v.z = (gScriptParams[2].fParam <= -100.0 ? FindGroundZFor2DCoord(v.x, v.y) : gScriptParams[2].fParam);
                 AddToListA(&v, gScriptParams[3].fParam, gScriptParams[4].iParam);
-            else
+            } else {
+                v.z = (gScriptParams[2].fParam <= -100.0 ? FindGroundZFor2DCoord(v.x, v.y) : gScriptParams[2].fParam);
                 AddToListB(&v, gScriptParams[3].fParam, gScriptParams[4].iParam);
+            }
             return 0;
         }
         case 0x174: // get car heading -> degrees
@@ -4076,7 +4091,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
                 CVector v;
                 v.x = gScriptParams[0].fParam;
                 v.y = gScriptParams[1].fParam;
-                v.z = GroundZ_b3(v.x, v.y, gScriptParams[2].fParam);
+                v.z = (gScriptParams[2].fParam <= -100.0 ? FindGroundZFor2DCoord(v.x, v.y) : gScriptParams[2].fParam);
                 GetActualBlipArrayIndex(PeekIntParam());
                 blip = SetCoordBlip(4, v, 5, 3, name);
             }
@@ -4176,13 +4191,6 @@ int Func_6758b0(CVehicle* veh, int i); // 0x6758b0
 extern float g_9141a4;                   // 0x9141a4
 extern CText gText;                   // 0x949960
 extern char gHelpFlag;                   // 0xabb9fa
-// the current weapon of a ped set to slot (players: their chosen weapon)
-static void SetCurrentWeapon_b3(CPed* ped, int slot) {
-    if (ped->IsPlayer())
-        ped->m_playerData->m_nChosenWeapon = (char)slot;
-    else
-        ped->SetCurrentWeaponSlot(slot);
-}
 void Func_75cb40(short a0);          // 0x75cb40 (Weather.cpp)
 // commands 400-499; written lazily: a command not written yet stops at its original case label
 // 0x4829e0
@@ -4394,13 +4402,21 @@ char CRunningScript::ProcessCommands400To499(int command) {
         case 0x1b9: { // set current char weapon (ped, type; 0 unarmed)
             CollectParameters(2);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            // the current weapon set to slot (inline here: the original inlines it; players: their chosen weapon)
             if (gScriptParams[1].iParam == 0) {
-                SetCurrentWeapon_b3(ped, 0);
+                if (ped->IsPlayer())
+                    ped->m_playerData->m_nChosenWeapon = 0;
+                else
+                    ped->SetCurrentWeaponSlot(0);
                 return 0;
             }
             for (int i = 0; i < 13; i++)
-                if (ped->m_weapons[i].type == gScriptParams[1].iParam)
-                    SetCurrentWeapon_b3(ped, i);
+                if (ped->m_weapons[i].type == gScriptParams[1].iParam) {
+                    if (ped->IsPlayer())
+                        ped->m_playerData->m_nChosenWeapon = (char)i;
+                    else
+                        ped->SetCurrentWeaponSlot(i);
+                }
             return 0;
         }
         case 0x1bb: { // get object coordinates
@@ -4418,7 +4434,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
             CVector v;
             v.x = gScriptParams[1].fParam;
             v.y = gScriptParams[2].fParam;
-            v.z = GroundZ_b3(v.x, v.y, gScriptParams[3].fParam);
+            v.z = (gScriptParams[3].fParam <= -100.0 ? FindGroundZFor2DCoord(v.x, v.y) : gScriptParams[3].fParam);
             obj->Teleport(v, 0); // slot 14: teleport (pos by value, 0)
             ClearSpaceForMissionEntity_48bfe0(&v, obj);
             return 0;
@@ -5208,7 +5224,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
             CVector v;
             v.x = gScriptParams[1].fParam;
             v.y = gScriptParams[2].fParam;
-            v.z = GroundZ_b3(v.x, v.y, gScriptParams[3].fParam);
+            v.z = (gScriptParams[3].fParam <= -100.0 ? FindGroundZFor2DCoord(v.x, v.y) : gScriptParams[3].fParam);
             ((CPlaceable*)obj)->SetPosn(v.x, v.y, v.z);
             ((CPlaceable*)obj)->SetOrientation(0.0f, 0.0f, 0.0f);
             obj->UpdateRW();
@@ -5236,7 +5252,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
             CVector v;
             v.x = gScriptParams[0].fParam;
             v.y = gScriptParams[1].fParam;
-            v.z = GroundZ_b3(v.x, v.y, gScriptParams[2].fParam);
+            v.z = (gScriptParams[2].fParam <= -100.0 ? FindGroundZFor2DCoord(v.x, v.y) : gScriptParams[2].fParam);
             GetActualBlipArrayIndex(PeekIntParam());
             int blip = command == 0x2a7 ? SetCoordBlip(5, v, 2, 3, name) : SetCoordBlip(4, v, 5, 3, name);
             SetBlipSprite(blip, (char)gScriptParams[3].iParam);
@@ -6469,7 +6485,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
             CVector pos;
             pos.x = gScriptParams[0].fParam;
             pos.y = gScriptParams[1].fParam;
-            pos.z = GroundZ_b3(pos.x, pos.y, gScriptParams[2].fParam) + 1.0f;
+            pos.z = (gScriptParams[2].fParam <= -100.0 ? FindGroundZFor2DCoord(pos.x, pos.y) : gScriptParams[2].fParam) + 1.0f;
             ((CPed*)ped)->SetPosnV(&pos);
             ((CPed*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
             ClearSpaceForMissionEntity_48bfe0(&pos, ped);
@@ -8045,8 +8061,17 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
         float lines = (float)data->field_6;
         if (data->field_6 > 0)
             data->field_6 = 0;
-        CMatrix* mo = o->GetMatrix();
-        CMatrix* me = e->GetMatrix();
+        // GetMatrix (0x410120) inlined, as in the original: allocate the matrix on first use, then copy the placement into it
+        if (!o->m_matrix) {
+            o->AllocateMatrix();
+            o->m_placement.UpdateMatrix((CMatrix*)o->m_matrix);
+        }
+        if (!e->m_matrix) {
+            e->AllocateMatrix();
+            e->m_placement.UpdateMatrix((CMatrix*)e->m_matrix);
+        }
+        CMatrix* mo = (CMatrix*)o->m_matrix;
+        CMatrix* me = (CMatrix*)e->m_matrix;
         int hits = ProcessColModels_417140(me, cm, mo, (o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
         if (lines > 0.0f)
             data->field_6 = (char)(int)lines;

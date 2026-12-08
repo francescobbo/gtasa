@@ -40,9 +40,6 @@ static float* PosOf_685cb0_682(CEntity* e) {
     return m ? &m->pos.x : &e->m_placement.x;
 }
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
-static CTask* NewStandStill_682(int time) {
-    return new CTaskSimpleStandStill(time, false, false, 8.0f);
-}
 // rand() / 32768 * range, as the inlined random-number helper
 static int RandomUpTo_682(double range) {
     float f = (float)(unsigned short)rand() * (1.0 / 32768.0);
@@ -204,7 +201,7 @@ CTask* CTaskComplexSmartFleePoint::CreateSubTask(int type, CPed* ped) {
         return new CTaskComplexLeaveAnyCar(0, false, true);
     if (type == 0xcb) {
         this->SetDefaultTaskWanderDir(ped);
-        return NewStandStill_682(0);
+        return new CTaskSimpleStandStill(0, false, false, 8.0f);
     }
     if (type == 0xf4 && this->m_moveState == 6) {
         CTaskComplexSequence* seq = new CTaskComplexSequence();
@@ -278,7 +275,7 @@ CTask* CTaskComplexSmartFleePoint::ControlSubTask(CPed* p) {
             }
             if ((unsigned)(timer_interval + timer_start) <= gTimeMs) {
                 SetDefaultTaskWanderDir(ped);
-                r = NewStandStill_682(0);
+                r = new CTaskSimpleStandStill(0, false, false, 8.0f);
                 goto done;
             }
         }
@@ -294,7 +291,7 @@ CTask* CTaskComplexSmartFleePoint::ControlSubTask(CPed* p) {
                 float s2 = sy * sy + sx * sx + sz * sz;
                 if (s2 > r2) {
                     SetDefaultTaskWanderDir(ped);
-                    r = NewStandStill_682(0);
+                    r = new CTaskSimpleStandStill(0, false, false, 8.0f);
                 }
             }
         }
@@ -350,7 +347,7 @@ CTaskComplexSmartFleeEntity::~CTaskComplexSmartFleeEntity() {
 CTask* CTaskComplexSmartFleeEntity::CreateSubTask(int type) {
     switch (type) {
         case 203:
-            return NewStandStill_682(RandomUpTo_682(50.0));
+            return new CTaskSimpleStandStill(RandomUpTo_682(50.0), false, false, 8.0f);
         case 910: {
             field_34 = gTimeMs;
             field_38 = m_posCheckPeriod;

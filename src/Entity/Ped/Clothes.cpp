@@ -743,14 +743,20 @@ RpGeometry* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c
     float* pos[3];
     unsigned char* bi[3]; // bi[0] is written: the blended indices go into the first skin (the SDK getter returns const)
     float* bw[3];
-    const char* names[3] = {a, b, c};
-    for (int i = 0; i < 3; i++) {
-        const char* data[2];
-        data[1] = 0;
-        data[0] = names[i];
-        RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
-        atomic[i] = (char*)data[1];
-    }
+    // the original unrolls this loop: three RpClumpForAllAtomics sites, one per name
+    const char* data[2];
+    data[1] = 0;
+    data[0] = a;
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
+    atomic[0] = (char*)data[1];
+    data[1] = 0;
+    data[0] = b;
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
+    atomic[1] = (char*)data[1];
+    data[1] = 0;
+    data[0] = c;
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5bcf40, data);
+    atomic[2] = (char*)data[1];
     for (int i = 0; i < 3; i++) {
         RpGeometry* g = ((RpAtomic*)atomic[i])->geometry;
         RpMorphTarget* mt = g->morphTarget;
@@ -1428,9 +1434,17 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int
     CClothes local;
     gPlayerImgDir.Init(0x226, gPlayerImgEntries_c4a820);
     gPlayerImgDir.ReadDirFile("MODELS\\PLAYER.IMG");
-    for (int s = 0; s < 5; s++)
-        if (!desc->field_0[s])
-            (desc)->Func_5bb660(gDefaultClothes_943634[s], s);
+    // the original unrolls this loop: five checks, one call site each
+    if (!desc->field_0[0])
+        desc->Func_5bb660(gDefaultClothes_943634[0], 0);
+    if (!desc->field_0[1])
+        desc->Func_5bb660(gDefaultClothes_943634[1], 1);
+    if (!desc->field_0[2])
+        desc->Func_5bb660(gDefaultClothes_943634[2], 2);
+    if (!desc->field_0[3])
+        desc->Func_5bb660(gDefaultClothes_943634[3], 3);
+    if (!desc->field_0[4])
+        desc->Func_5bb660(gDefaultClothes_943634[4], 4);
     gOldDesc_c4ece0 = old;
     if (!old) {
         gRebuildFatMuscle_9436a0 = 1;

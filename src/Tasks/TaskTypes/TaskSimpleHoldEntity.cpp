@@ -1181,7 +1181,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
 
 // ---- 0x6c2720 CTaskSimpleHoldEntity::SetPedPosition (set the entity's position)
 void* GetAnimHierarchyFromSkinClump(void* clump);                      // 0x761890
-static RwMatrix* BoneMatrix_6c2(CPed* ped, int bone) {
+static __forceinline RwMatrix* BoneMatrix_6c2(CPed* ped, int bone) {
     RpHAnimHierarchy* hier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int i = RpHAnimIDGetIndex(hier, ped->m_apBones[bone]->nodeId);
     return RpHAnimHierarchyGetMatrixArray(hier) + i;

@@ -152,17 +152,13 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned c
     }
     int slot;
     char r = GetCollisionSoundStatus(a, b, sA, sB, &slot);
-    if (!y) {
-        if (r == 1) {
-            PlayLoopingCollisionSound(a, b, sA, sB, impulse, cp, false);
-            return;
-        }
-        if (r != 2) {
-            PlayOneShotCollisionSound(a, b, sA, sB, impulse, cp);
-            return;
-        }
-    } else if (r != 2) {
+    // one PlayLooping call site (the original shares it): not y -> r == 1, y -> r != 2 (y is false in the first case)
+    if (y ? r != 2 : r == 1) {
         PlayLoopingCollisionSound(a, b, sA, sB, impulse, cp, y);
+        return;
+    }
+    if (!y && r != 2) {
+        PlayOneShotCollisionSound(a, b, sA, sB, impulse, cp);
         return;
     }
     tCollisionSound& active = m_CollisionSoundList[slot];

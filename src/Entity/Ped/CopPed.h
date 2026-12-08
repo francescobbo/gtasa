@@ -3,7 +3,7 @@
 
 class CCopPed : public CPed { // vtable 0x8b6d04
 public:
-    CCopPed(int copType);
+    CCopPed(int copType); // 0x5f9c50
     virtual ~CCopPed();
     virtual void ProcessControl();
     void ClearCriminalsToKill();                       // 0x5fa030 (gta-reversed, by behaviour)

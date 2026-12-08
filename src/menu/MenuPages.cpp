@@ -731,7 +731,7 @@ static inline void CountRows_59e(CMenuPanel* m) {
         }
     }
 }
-unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (g_bc5dc1) is 128 * 4 + 1
+extern unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (g_bc5dc1) is 128 * 4 + 1
 extern short gMouseWheelUp; // 0xc00756 (mouse wheel up, see 0x59d820)
 extern short g_c004e6; // 0xc004e6
 extern short gMouseWheelDown; // 0xc00758 (mouse wheel down)

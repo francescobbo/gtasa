@@ -891,8 +891,8 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         }
         if (m_pObject->m_objectFlags & 0x2000000)
             touch = false;
-        CPad* pad = ((pedp->GetPad()));
-        if (pad && pad->field_10e && ((CEntity*)m_pObject)->m_modelIndex == 0x172)
+        // the original asks the ped for its pad twice here (test, then field_10e)
+        if (pedp->GetPad() && pedp->GetPad()->field_10e && ((CEntity*)m_pObject)->m_modelIndex == 0x172)
             goto done;
         if (!touch)
             goto done;
@@ -1510,7 +1510,7 @@ __declspec(noinline) void SmoothCarRecordingTimes_45e720(int index) {
             double d = (double)sum;
             if (sum < 0)
                 d += 4294967300.0f;
-            p[-8] = (int)(d * 0.5);
+            p[-8] = (unsigned)(d * 0.5); // unsigned: the original converts with an inline fistp (no _ftol2)
             p += 8;
         } while ((unsigned)((char*)p - (char*)base) - 0x20 < (unsigned)gStreamingArray[index].m_nSize - 0x20);
     }

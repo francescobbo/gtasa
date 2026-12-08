@@ -1437,10 +1437,11 @@ void Func_742fd0() {
     gDrawQuad[1].v = 0.0f;
     gDrawQuad[2].u = 0.0f;
     gF_cdb094 = 0.0f;
-    int pw = (int)IntPow(2.0f, (int)(log((double)gRwCamera->frameBuffer->width) / log(2.0)) + 1);
+    // the (unsigned) casts (positive values) are the original's inline fistp conversions, not _ftol2 calls
+    int pw = (int)(unsigned)IntPow(2.0f, (int)((unsigned)(log((double)gRwCamera->frameBuffer->width) / log(2.0)) + 1));
     gF_cdb09c = (float)gScreenW / (float)pw;
     gF_cdb098 = 0.0f;
-    int ph = (int)IntPow(2.0f, (int)(log((double)gRwCamera->frameBuffer->height) / log(2.0)) + 1);
+    int ph = (int)(unsigned)IntPow(2.0f, (int)((unsigned)(log((double)gRwCamera->frameBuffer->height) / log(2.0)) + 1));
     gF_cdb0a0 = (float)gScreenH / (float)ph;
 }
 
@@ -1563,8 +1564,9 @@ static inline unsigned char ClampByte_pfx(float v) {
 // 0x7437b0
 void Func_7437b0() {
     float lw2 = (float)log(2.0);
-    int w = (int)IntPow(2.0f, (int)((float)log((double)gRwCamera->frameBuffer->width) / lw2) + 1);
-    int h = (int)IntPow(2.0f, (int)((float)log((double)gRwCamera->frameBuffer->height) / lw2) + 1);
+    // (unsigned) casts: the original converts these inline (fistp), not with _ftol2 (positive values)
+    int w = (int)(unsigned)IntPow(2.0f, (int)((unsigned)((float)log((double)gRwCamera->frameBuffer->width) / lw2) + 1));
+    int h = (int)(unsigned)IntPow(2.0f, (int)((unsigned)((float)log((double)gRwCamera->frameBuffer->height) / lw2) + 1));
     if (g_cdb208 && (w != g_cdb208->width || h != g_cdb208->height)) {
         RwRasterDestroy(g_cdb208);
         g_cdb208 = 0;
@@ -1724,7 +1726,11 @@ void RenderPostEffects() {
                 float d = DotProduct(v->m_vecMoveSpeed, v->m_matrix->up);
                 if (d > 0.2) {
                     float f = (float)((d + d) * (v->m_gasPedal + 1.0));
-                    Func_73fcc0(f <= 1.0f ? f : 1.0f);
+                    // two call sites in the original (f < 1 -> f, else 1.0), not a select
+                    if (f <= 1.0f)
+                        Func_73fcc0(f);
+                    else
+                        Func_73fcc0(1.0f);
                     amount = gHeatHazeAmount_cdb1f8_pfx;
                     goto haze;
                 }

@@ -34,15 +34,14 @@ CPedSlots* GetPedSlots(); // 0x639950
 CPed* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
-static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
 bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
 // 0x622570
 CObjectScanner::CObjectScanner() {}
 
-static inline int SectorIndex_622(float v) {
+static __forceinline int SectorIndex_622(float v) {
     float f = (float)(v / 50.0 + 60.0);
-    return (int)(float)ceil(f);
+    return (int)(float)floor(f);
 }
 // every 1.5 s (3 s in task 0xe9): the nearest usable attractor around the ped (sectors within 15,
 // script attractors allowed for its model / type) reported as an attractor event
@@ -172,7 +171,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         if (!o || !o->IsAlive() || !(o->m_flags & 1))
             continue;
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-        CVector* mp = GetPosition_4701d0(ped);
+        CVector* mp = ped->Func_4701d0();
         CVector d;
         d.x = op->x - mp->x;
         d.y = op->y - mp->y;
@@ -182,7 +181,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         CColSphere sp;
         sp.Set_41aa80(0.7f, *(o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement), 0, 0, (char)0xff);
         CVector i1, i2;
-        if (sp.IntersectLine(GetPosition_4701d0(ped), target, &i1, &i2)) {
+        if (sp.IntersectLine(ped->Func_4701d0(), target, &i1, &i2)) {
             float d2 = d.MagnitudeSqr();
             if (d2 < best) {
                 best = d2;

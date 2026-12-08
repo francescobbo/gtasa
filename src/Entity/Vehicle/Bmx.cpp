@@ -86,7 +86,7 @@ float gBmxHop510_94a5ec = 0.087f; // 0x94a5ec
 float gBmxLean510_94a5f0 = 0.02f; // 0x94a5f0
 float gBmxLeanPhase_ca889c; // 0xca889c
 
-static float BmxAnimationSine_6ee(CAnimBlendAssociation* animation, float phase) {
+static __forceinline float BmxAnimationSine_6ee(CAnimBlendAssociation* animation, float phase) {
     float time = animation->currentTime;
     float duration = animation->hier->totalTime;
     return sinf((float)(time * TWO_PI / duration + phase));

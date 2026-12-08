@@ -693,12 +693,12 @@ bool CEventBuildingCollision::AffectsPed(void* p) {
         return false;
     CPedIntelligence* intelligence = ped->m_intelligence;
     CEventHandler* handler = intelligence->GetEventHandler();
-    CEvent* event = handler->history.temp ? handler->history.temp : handler->history.current;
+    // each branch fetches the current event again (the original calls GetCurrentEvent twice)
     if (handler->GetCurrentEventType() == 6 &&
-        ((CEventBuildingCollision*)event)->m_building == m_building && facing > -0.5f)
+        ((CEventBuildingCollision*)handler->history.GetCurrentEvent())->m_building == m_building && facing > -0.5f)
         return false;
     if (handler->GetCurrentEventType() == 0x3c &&
-        ((CEventBuildingCollision*)event)->m_building == m_building && facing > -0.5f)
+        ((CEventBuildingCollision*)handler->history.GetCurrentEvent())->m_building == m_building && facing > -0.5f)
         return false;
     if (intelligence->m_TaskMgr.FindActiveTaskByType(0x10b))
         return false;

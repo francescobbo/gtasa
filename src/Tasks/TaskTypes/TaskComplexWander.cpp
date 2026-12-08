@@ -153,6 +153,7 @@ extern template CPointRoute* ObjectPool<CPointRoute>::New(); // 0x467f30
 extern template CNodeRoute* ObjectPool<CNodeRoute>::New();   // 0x468050
 extern ObjectPool<CPointRoute>* gPointRoutePool;                    // 0xc018c8 (0x64: count, 8 points)
 extern ObjectPool<CNodeRoute>* gNodeRoutePool;                     // 0xc018d0 (0x24: count, 8 node addresses)
+void* Func_468180(); // 0x468180
 int Func_60edf0(CVector* a, CVector* b, float maxDz, int maxSteps); // 0x60edf0 walkability
 bool Func_60f820(CEntity* e, CVector* p, float r);                  // 0x60f820
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
@@ -1265,11 +1266,11 @@ CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(int moveState, CVector*
         this->m_SpeedDecreaseAmt = 0.0f;
         this->m_SpeedIncreaseAmt = 0.0f;
     }
-    CPointRoute* pr = gPointRoutePool->New();
+    CPointRoute* pr = (CPointRoute*)CPointRoute::operator new(sizeof(CPointRoute)); // the forwarder 0x4680e0
     if (pr)
         pr->count = 0;
     this->m_PtRoute = pr;
-    CNodeRoute* nr = gNodeRoutePool->New();
+    CNodeRoute* nr = (CNodeRoute*)Func_468180(); // 0x468180, the node-route pool forwarder
     if (nr) {
         nr->count = 0;
         for (int i = 0; i < 8; i++)
@@ -1727,7 +1728,7 @@ void CTaskComplexWanderCriminal::ScanForStuff(CPed* p) {
         field_28.set = true;
         unsigned now = gTimeMs;
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        min_next_scan_time = (unsigned)(__int64)(r * 30000.0) + now;
+        min_next_scan_time = (unsigned)(r * 30000.0) + now;
         if (!field_28.set)
             return;
     }
@@ -2119,7 +2120,9 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(CPed* ped, CCol
     CEntity* other = (CEntity*)m_PedToAvoid;
     CVector* p = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
     sphere->Set_41aa80(1.05f, *p, 0, 0, 0xff);
-    CPed* group[16] = {0};
+    CPed* group[16];
+    for (int z = 0; z < 16; z++) // the original stores 16 zero words (no memset call)
+        group[z] = 0;
     CPed* cands[16];
     for (int i = 0; i < 16; i++) {
         CPed* e = (CPed*)intel->m_pedScanner.m_apEntities[i];
@@ -2231,7 +2234,7 @@ __declspec(noinline) void CTaskComplexWanderStandard::ScanForStuff(CPed* entity)
     UpdateWander(entity);
 }
 
-void CTaskComplexWanderStandard::UpdateWander(CPed* ped) {
+__forceinline void CTaskComplexWanderStandard::UpdateWander(CPed* ped) {
     if (!field_28.set) {
         field_28.start = gTimeMs;
         field_28.length = 50;
@@ -2276,7 +2279,7 @@ int CTaskComplexWanderProstitute::GetWanderType() { return 7; }
 // 0x69d240
 void CTaskComplexWanderProstitute::ScanForStuff(CPed* p) {
     CPed* ped = p;
-    UpdateWander(ped);
+    CTaskComplexWanderStandard::ScanForStuff(ped); // 0x69d0f0: the base's scan (its UpdateWander body)
     if (gTimeMs <= next_scan)
         return;
     next_scan = gTimeMs + 2000;
@@ -2296,7 +2299,8 @@ void CTaskComplexWanderProstitute::ScanForStuff(CPed* p) {
             continue;
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         CVehicle* veh = p->m_pVehicle;
-        if (!(veh->m_pHandling->m_nMonetaryValue > (unsigned)(int)(r * 50000.0)))
+        int lim = (int)(r * 50000.0); // _ftol2 (signed), then compared as unsigned (the original)
+        if (!(veh->m_pHandling->m_nMonetaryValue > (unsigned)lim))
             continue;
         CVector* ms = &veh->m_vecMoveSpeed;
         float x = ms->x * 50.0;
@@ -2345,7 +2349,8 @@ CTask* GetWanderTaskByPedType(CPed* ped) {
     if (!m)
         return 0;
     float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-    return (CTask*)::new (m) CTaskComplexWanderStandard(4, (unsigned char)(int)(r * 8.0), 1);
+    unsigned char dir = (unsigned char)(r * 8.0); // a local: as an argument MSVC calls _ftol2 (the original: fistp)
+    return (CTask*)::new (m) CTaskComplexWanderStandard(4, dir, 1);
 }
 
 // 0x69f0e0

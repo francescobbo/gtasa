@@ -68,7 +68,7 @@ extern const int g_8ba794;   // 0x8ba794
 
 int RandomRange(int low, int high); // 0x407320
 
-extern const int g_8ba77c = 1000000; // 0x8ba77c (.rdata int)
+extern const int g_8ba77c; // 0x8ba77c (.rdata int)
 extern float g_9484cc; // 0x9484cc
 extern const int g_8ba79c;   // 0x8ba79c
 

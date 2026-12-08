@@ -194,7 +194,7 @@ void CAEWeatherAudioEntity::Func_510a00() {
 // ---- 0x511160 and its helpers
 class CEntity;
 int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
-static inline CVector* CamPos_511() {
+static __forceinline CVector* CamPos_511() {
     CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
@@ -204,7 +204,7 @@ static inline CVector* EntPos_511(CPlayerPed* e) {
 
 // the wind past an obstacle on one side (a line from the camera point sideways): louder and faster with the
 // relative speed of the player's vehicle (type 10) and the obstacle across the view
-static void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float side, CEntity** lastHit, float* lastAdd) {
+static __forceinline void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float side, CEntity** lastHit, float* lastAdd, CPed* ped) {
     float add = 0.0f, speed = 1.0f;
     CEntity* hit = 0;
     CVector start = {P.x + F.x * side, P.y + F.y * side, P.z + F.z * side};
@@ -213,7 +213,6 @@ static void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float 
     ProcessLineOfSight(&start, &end, &colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
     if (hit && hit != *lastHit && fabsf(CamPos_511()->z - P.z) < 6.0f) {
         CVector v1 = {0.0f, 0.0f, 0.0f}, v2 = {0.0f, 0.0f, 0.0f};
-        CPed* ped = (CPed*)(FindPlayerPed(-1));
         CVehicle* veh;
         if (ped && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle) != 0 && veh->m_nVehicleType == 10)
             v1 = veh->m_vecMoveSpeed;
@@ -331,9 +330,9 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         F.Normalise();
         CVector a = {-0.906f, 0.423f, 0.0f};
         if (Func_46fd30(&snd->m_CurrPos, &a))
-            WindSide_511(snd, base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090);
+            WindSide_511(snd, base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090, ped);
         else
-            WindSide_511(snd, base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088);
+            WindSide_511(snd, base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088, ped);
         return;
     }
 fade:

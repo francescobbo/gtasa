@@ -819,7 +819,11 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             return 0;
         case 0x6d7: // (0x706060 with !param)
             CollectParameters(1);
-            Func_706060(gScriptParams[0].iParam ? 0 : 1);
+            // two call sites in the original (one per branch, shared tail)
+            if (gScriptParams[0].iParam)
+                Func_706060(0);
+            else
+                Func_706060(1);
             return 0;
         case 0x6d8: { // create mission train (config, x, y, z, direction) -> vehicle handle
             CollectParameters(5);

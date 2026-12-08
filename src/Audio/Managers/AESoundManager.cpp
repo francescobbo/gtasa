@@ -14,7 +14,7 @@
 #include "Camera.h"
 float gSlowMotionFrequencyScale = 0.5f; // 0x93bd68
 
-static inline bool IsSoundManagerPaused(CAESoundManager* m) { return gUserPause || gCodePause || m->m_bManuallyPaused; }
+static __forceinline bool IsSoundManagerPaused(CAESoundManager* m) { return gUserPause || gCodePause || m->m_bManuallyPaused; }
 static inline void FollowSoundEntity(CAESound* s) {
     if ((unsigned char&)s->m_Flags & 0x80) {
         CEntity* e = s->m_PhysicalEntity;
@@ -33,7 +33,7 @@ static inline void UpdateSoundOwnerParameters(CAESound* s, int pos) {
             s->m_ListenerSpeed = s->m_Speed;
     }
 }
-static inline float GetSoundChannelFrequency(CAESound* s) {
+static __forceinline float GetSoundChannelFrequency(CAESound* s) {
     float f = s->m_ListenerSpeed;
     if (!((unsigned char&)s->m_Flags & 1))
         f = GetDopplerRelativeFrequency(s->m_PrevCamDist, s->m_CurrCamDist, (unsigned&)s->m_PrevTimeUpdateMs, (unsigned&)s->m_CurrTimeUpdateMs,

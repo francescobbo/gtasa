@@ -230,10 +230,10 @@ CVector* MultiplyMatrixWithVector(CVector* p0, CMatrix* p1, CVector* p2); // 0x5
 static float* EntityPos_427520(CPlaceable* e);
 
 float TrafficFrontEdgeCrossing_4278e0(CEntity* moving, CEntity* target, float dx, float dy,
-                                      const CVector* targetForward, const CVector* movingForward);
+                                      const CVector* targetForward, const CVector* movingForward); // 0x4278e0
 
 float TrafficCornerEntry_427520(CEntity* moving, CEntity* target, float dx, float dy,
-                                const CVector* targetForward, const CVector* movingForward);
+                                const CVector* targetForward, const CVector* movingForward); // 0x427520
 
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0); // 0x425790
 
@@ -521,8 +521,8 @@ static CVector* Pos_42f(char* e) { return Pos_42f((CPlaceable*)e); }
 float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y); // 0x4114d0
 void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise);          // 0x427bc0
 void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right);
-void Func_428310(CEntity* obstacle, CVehicle* vehicle, float* left, float* right);
-void Func_428560(CEntity* obstacle, CVehicle* vehicle, float* left, float* right);
+void Func_428310(CEntity* obstacle, CVehicle* vehicle, float* left, float* right); // 0x428310
+void Func_428560(CEntity* obstacle, CVehicle* vehicle, float* left, float* right); // 0x428560
 
 static bool HasTrafficScanFlag_42f(CEntity* entity) {
     return entity->m_ScanCode != gScanCode && (entity->m_flags & 1);

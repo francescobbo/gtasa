@@ -68,35 +68,42 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
     ry = WrapAngle_73b(ry) * (PI / 180.0f);
     rx = WrapAngle_73b(rx) * (PI / 180.0f);
     COccluder* o;
+    // the store block is written out once per list: the original has two copies (one per branch), 6 casts each
     if (!interior) {
         if (gNumOccluders >= 1000)
             return;
         o = &gOccluders_cd4580[gNumOccluders];
+        o->x = (short)(x * 4.0);
+        o->y = (short)(y * 4.0);
+        o->z = (short)(z * 4.0);
+        o->length = (short)(il * 4.0);
+        o->width = (short)(iw * 4.0);
+        o->height = (short)(ih * 4.0);
+        o->rotX = (unsigned char)(int)(rx * 40.743663787841797);
+        o->rotY = (unsigned char)(int)(ry * 40.743663787841797);
+        o->rotZ = (unsigned char)(int)(rz * 40.743663787841797);
+        if (flags)
+            o->flagsAndNext |= 0x8000;
+        else
+            o->flagsAndNext &= 0x7fff;
+        o->flagsAndNext ^= (o->flagsAndNext ^ gOccluderListHead_94d168) & 0x7fff;
+        gOccluderListHead_94d168 = (short)gNumOccluders;
+        gNumOccluders++;
     } else {
         if (gNumInteriorOccluders >= 40)
             return;
         o = &gInteriorOccluders_cd42a8[gNumInteriorOccluders];
-    }
-    o->x = (short)(x * 4.0);
-    o->y = (short)(y * 4.0);
-    o->z = (short)(z * 4.0);
-    o->length = (short)(il * 4.0);
-    o->width = (short)(iw * 4.0);
-    o->height = (short)(ih * 4.0);
-    o->rotX = (unsigned char)(int)(rx * 40.743663787841797);
-    o->rotY = (unsigned char)(int)(ry * 40.743663787841797);
-    o->rotZ = (unsigned char)(int)(rz * 40.743663787841797);
-    if (interior) {
+        o->x = (short)(x * 4.0);
+        o->y = (short)(y * 4.0);
+        o->z = (short)(z * 4.0);
+        o->length = (short)(il * 4.0);
+        o->width = (short)(iw * 4.0);
+        o->height = (short)(ih * 4.0);
+        o->rotX = (unsigned char)(int)(rx * 40.743663787841797);
+        o->rotY = (unsigned char)(int)(ry * 40.743663787841797);
+        o->rotZ = (unsigned char)(int)(rz * 40.743663787841797);
         gNumInteriorOccluders++;
-        return;
     }
-    if (flags)
-        o->flagsAndNext |= 0x8000;
-    else
-        o->flagsAndNext &= 0x7fff;
-    o->flagsAndNext ^= (o->flagsAndNext ^ gOccluderListHead_94d168) & 0x7fff;
-    gOccluderListHead_94d168 = (short)gNumOccluders;
-    gNumOccluders++;
 }
 
 CActiveOccluder gActiveOccluders_cd8bd8[28]; // 0xcd8bd8
@@ -350,11 +357,31 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
         gCornerOnScreen_cd4290[i] = ToScreenScaled_73bb20(&p, &gCornersScreen_cd9f18[i], &sx, &sy);
     }
     // the silhouette: edges between a side facing the camera and one facing away
-    static const unsigned char edges[12][4] = {
-        {2, 0, 0, 4}, {3, 0, 2, 6}, {4, 0, 0, 2}, {5, 0, 4, 6}, {2, 1, 1, 5}, {3, 1, 3, 7}, {4, 1, 1, 3}, {5, 1, 5, 7}, {4, 2, 0, 1}, {4, 3, 2, 3}, {5, 3, 6, 7}, {5, 2, 4, 5}};
-    for (int e = 0; e < 12; e++)
-        if (f[edges[e][0]] != f[edges[e][1]] && AddEdge(edges[e][2], edges[e][3], o))
-            return false;
+    // the original unrolls this loop: twelve AddEdge call sites, in this order (f[a] != f[b] -> AddEdge(c, d))
+    if (f[2] != f[0] && AddEdge(0, 4, o))
+        return false;
+    if (f[3] != f[0] && AddEdge(2, 6, o))
+        return false;
+    if (f[4] != f[0] && AddEdge(0, 2, o))
+        return false;
+    if (f[5] != f[0] && AddEdge(4, 6, o))
+        return false;
+    if (f[2] != f[1] && AddEdge(1, 5, o))
+        return false;
+    if (f[3] != f[1] && AddEdge(3, 7, o))
+        return false;
+    if (f[4] != f[1] && AddEdge(1, 3, o))
+        return false;
+    if (f[5] != f[1] && AddEdge(5, 7, o))
+        return false;
+    if (f[4] != f[2] && AddEdge(0, 1, o))
+        return false;
+    if (f[4] != f[3] && AddEdge(2, 3, o))
+        return false;
+    if (f[5] != f[3] && AddEdge(6, 7, o))
+        return false;
+    if (f[5] != f[2] && AddEdge(4, 5, o))
+        return false;
     if (!((float)gScreenW * 0.15 <= gOccMaxX_cd4288 - gOccMinX_cd428c) ||
         !((float)gScreenH * 0.1 <= gOccMaxY_cd4280 - gOccMinY_cd4284))
         return false;
@@ -422,7 +449,7 @@ static bool CornerHidden_73d(CActiveOccluder* o, CVector* p) {
 bool CEntity::IsOccluded() {
     CVector c, s, p;
     float sx, sy;
-    GetBoundCentre(&c);
+    GetBoundCentreNoReturn(&c); // the original calls 0x543d50 here, not GetBoundCentre (0x543cd0)
     if (!gNumActiveOccluders_cd42a0 || !ToScreenScaled_73bb20(&c, &s, &sx, &sy))
         return false;
     if (!(sx < sy))

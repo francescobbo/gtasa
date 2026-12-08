@@ -232,23 +232,29 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
         }
-        case 0x5c1:
-        case 0x5c2: { // task 0x493c40 (time -1) / 0x6bed10 as the ped's secondary task slot 2 / 4 (ped or -1: via 0x6bf460 into the open sequence)
-            CollectParameters(command == 0x5c1 ? 2 : 1);
+        case 0x5c1: { // task 0x493c40 (time -1) as the ped's secondary task slot 2 (ped or -1: via 0x6bf460 into the open sequence)
+            CollectParameters(2);
             int ped = gScriptParams[0].iParam;
-            int slot = command == 0x5c1 ? 2 : 4;
-            CTaskSimple* task = 0;
-            if (command == 0x5c1) {
-                task = new CTaskSimpleSay(gScriptParams[1].iParam, -1);
-            } else {
-                task = new CTaskSimpleShakeFist();
-            }
+            CTaskSimple* task = new CTaskSimpleSay(gScriptParams[1].iParam, -1);
             if (ped != -1) {
                 CPed* p = gPedPool->GetAtRef(ped);
-                p->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)task, slot);
+                p->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)task, 2);
                 return 0;
             }
-            CTaskSimpleAffectSecondaryBehaviour* t = new CTaskSimpleAffectSecondaryBehaviour(1, slot, (CTask*)task);
+            CTaskSimpleAffectSecondaryBehaviour* t = new CTaskSimpleAffectSecondaryBehaviour(1, 2, (CTask*)task);
+            gSequences[gOpenSequence].AddTask((CTask*)t);
+            return 0;
+        }
+        case 0x5c2: { // task 0x6bed10 (ShakeFist) as the ped's secondary task slot 4 (ped or -1: via 0x6bf460 into the open sequence); separate case body: the original repeats the code
+            CollectParameters(1);
+            int ped = gScriptParams[0].iParam;
+            CTaskSimple* task = new CTaskSimpleShakeFist();
+            if (ped != -1) {
+                CPed* p = gPedPool->GetAtRef(ped);
+                p->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)task, 4);
+                return 0;
+            }
+            CTaskSimpleAffectSecondaryBehaviour* t = new CTaskSimpleAffectSecondaryBehaviour(1, 4, (CTask*)task);
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
         }
@@ -676,14 +682,22 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(3);
             int ped = gScriptParams[0].iParam, time = gScriptParams[2].iParam;
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
-            if (time == -2)
-                time = -1;
-            else if (time == -1)
-                time = gTime_8b9664_lb;
-            CTaskComplexEnterCarAsDriverTimed* t = new CTaskComplexEnterCarAsDriverTimed((CVehicle*)veh, time);
-            t->m_moveState = g_945740; // unchecked, as in the original
-            g_945740 = 6;
-            GivePedScriptedTask(ped, ((void*)t), command);
+            if (time == -2) {
+                CTaskComplexEnterCarAsDriverTimed* t = new CTaskComplexEnterCarAsDriverTimed((CVehicle*)veh, -1);
+                t->m_moveState = g_945740; // unchecked, as in the original
+                g_945740 = 6;
+                GivePedScriptedTask(ped, ((void*)t), command);
+            } else if (time == -1) {
+                CTaskComplexEnterCarAsDriverTimed* t = new CTaskComplexEnterCarAsDriverTimed((CVehicle*)veh, gTime_8b9664_lb);
+                t->m_moveState = g_945740; // unchecked, as in the original
+                g_945740 = 6;
+                GivePedScriptedTask(ped, ((void*)t), command);
+            } else {
+                CTaskComplexEnterCarAsDriverTimed* t = new CTaskComplexEnterCarAsDriverTimed((CVehicle*)veh, time);
+                t->m_moveState = g_945740; // unchecked, as in the original
+                g_945740 = 6;
+                GivePedScriptedTask(ped, ((void*)t), command);
+            }
             return 0;
         }
         case 0x5d2: { // task car drive wander (ped, vehicle or -1, speed, style)
@@ -854,7 +868,7 @@ void DecrementStat(int stat, float v);                            // 0x570810
 // --- commands 0x5dc.. 0x638 (batch 1500_0): script thing, group and task helpers; placeholder names by address ---
 extern const int g_8ba7a8;                 // 0x8ba7a8
 extern float g_9484d4;               // 0x9484d4
-extern const int g_8bae24 = 50000;   // 0x8bae24
+extern const int g_8bae24; // 0x8bae24
 float g_94882c_15 = 0.5f; // 0x94882c
 void StopPlaybackOfVehicle(CVehicle* v); // 0x45e9c0
 void Func_45def0(CVehiclePoolSlot* param_1);          // 0x45def0

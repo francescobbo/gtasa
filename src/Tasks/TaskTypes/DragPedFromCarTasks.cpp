@@ -152,16 +152,15 @@ CTask* CTaskComplexLeaveCar::CreateSubTask(int type, CPed* ped) {
             return new CTaskComplexGetUpAndStandStill;
         case 0xd4:
             return new CTaskSimpleDie(0, m_nDieAnimID, m_fDieAnimBlendDelta, m_fDieAnimSpeed);
-        case 0x329: {
-            int a;
+        case 0x329:
+            // one ctor call per branch, as in the original (not one shared call with a computed argument)
             if (m_bDie)
-                a = 2;
-            else if (!m_bSensibleLeaveCar)
-                a = 2;
-            else
-                a = ped->IsPlayer() ? 0 : 1;
-            return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, a);
-        }
+                return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, 2);
+            if (!m_bSensibleLeaveCar)
+                return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, 2);
+            if (ped->IsPlayer())
+                return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, 0);
+            return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, 1);
         case 0x2cf:
             return new CTaskSimpleCarDriveTimed(m_pTargetVehicle, m_nDelayTime);
         case 0x326: {

@@ -36,13 +36,13 @@ public:
     void Func_5fabb0(CTask* task);               // 0x5fabb0 the secondary task slot 3
     void Func_5fabd0(CTask* task, int slot);     // 0x5fabd0 the secondary task of a slot
     CPedIntelligence* Func_5fac20(unsigned char flags); // 0x5fac20 the dtor, then the delete when bit 0 is set
-    char* GetEffectInUse();
+    char* GetEffectInUse();                                                  // 0x61dcb0
     void SetPedDecisionMakerTypeInGroup(int a0);
-    void SetHearingRange(float a0);
-    void SetSeeingRange(float a0);
-    void SetEffectInUse(char* a0);
+    void SetHearingRange(float a0); // 0x61cf00
+    void SetSeeingRange(float a0); // 0x61cf10
+    void SetEffectInUse(char* a0);                                           // 0x61dcc0
     void RestorePedDecisionMakerType();
-    void SetPedDecisionMakerType(int a0);
+    void SetPedDecisionMakerType(int a0); // 0x61ce70
     bool IsInterestingEntity(CEntity* entity); // 0x61e490 (name from gta-reversed)
     CTask* GetTaskSwim();               // 0x61d410 the active simple task if it has type 0x518
     CTask* GetTaskJetPack();            // 0x61d4b0 the same with type 0x517, players only

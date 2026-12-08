@@ -107,8 +107,8 @@ void ChangeBlipScale(int handle, int scale);                                    
 int GetActualBlipArrayIndex(int handle);                                                                       // 0x59f940 blip index of a handle, -1 when stale
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                             // 0x4367a0
 float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
-void AddPair_475b80(int a, int b);                                                                             // defined in StreamedScripts.cpp
-void GetSwitchTarget_475bb0(int* out);                                                                         // defined in StreamedScripts.cpp
+void AddPair_475b80(int a, int b);                                                                             // 0x475b80 defined in StreamedScripts.cpp
+void GetSwitchTarget_475bb0(int* out);                                                                         // 0x475bb0 defined in StreamedScripts.cpp
 // 0x4762c0
 char CRunningScript::ProcessCommands2100To2199(int command) {
     static const unsigned kCases_4762c0[100] = {

@@ -2564,6 +2564,10 @@ void Func_633c40(CEntity* e, CVector* player) {
     if (mi == g_93fe04 || mi == g_93fe08 || mi == g_93fe0c || mi == g_93fec0) {
         if (!(dist > 120.0))
             return;
+        // the original repeats the removal tail here (two WorldRemove + delete sites)
+        WorldRemove(e);
+        delete e;
+        return;
     } else if (mi >= g_93ff14 && mi <= g_93ff20) {
         if (!(dist > 64.5f)) {
             if (!(dist > 35.0f))

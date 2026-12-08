@@ -7,7 +7,7 @@
 class CPlaceable;
 class CEventEditableResponse : public CEvent {
 public:
-    CEventEditableResponse();
+    CEventEditableResponse(); // 0x4b3c50
 #ifdef CEVENT_EDITABLE_DTOR_OUT_OF_LINE
     ~CEventEditableResponse(); // 0x4b3c80: units whose derived destructors jump to it instead of inlining it define this macro
 #endif

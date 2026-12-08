@@ -82,7 +82,7 @@ bool FileSeek(FILE* f, int offset, int origin); // 0x548930
 bool gPad0HasDevice; // 0xd1dc94
 DWORD gPad0VendorId; // 0xd1dc98
 DWORD gPad0ProductId; // 0xd1dc9c
-float g_bfd464_52d; // 0xbfd464 lowest (centre z - radius) of its col spheres
+extern float g_bfd464_52d; // 0xbfd464 lowest (centre z - radius) of its col spheres
 void GxtStrcpy(const char* src, char* dst);                        // 0x735c40
 void GxtStrncpy(char* dst, const char* src, unsigned short n); // 0x6cb690
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)

@@ -621,9 +621,6 @@ CTaskComplexPartner::~CTaskComplexPartner() {
 
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
 extern const int g_8bae54_6b0;    // 0x8bae54 (100000) defined in TaskComplexWander.cpp: the original loads it here from memory
-static inline void* StandStill_6b0() {
-    return new CTaskSimpleStandStill(50, 0, 0, 8.0f);
-}
 // the state machine: 1 go to the meeting point (field_58: computed by 0x6ae300), 2/3 walk there and
 // turn to the partner, 4/5 wait for the partner (5 lines the two up 1 apart, or with !field_5d puts the
 // ped on a wander when the partner is done), 6 the derived class's next sub task (field_5b times)
@@ -656,12 +653,12 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
                 }
                 m_partnerState = 6;
             }
-            return (CTask*)StandStill_6b0();
+            goto standstill;
         }
         if (m_firstToTargetFlag == 1) {
             if (GetPartnerState() == 6)
                 m_partnerState = 6;
-            return (CTask*)StandStill_6b0();
+            goto standstill;
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float px = pp->x, py = pp->y;
@@ -673,7 +670,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
         float len = d.Magnitude();
         if (len > (double)0.99f && len < 1.01f) {
             m_partnerState = 6;
-            return (CTask*)StandStill_6b0();
+            goto standstill;
         }
         d.Normalise();
         d.x = d.x + qx - px;
@@ -687,7 +684,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
         CVector right = mat->right, fwd = mat->up;
         ped->field_4d8 = d.x * right.x + d.y * right.y;
         ped->field_4dc = d.x * fwd.x + d.y * fwd.y;
-        return (CTask*)StandStill_6b0();
+        goto standstill;
     }
     if (st == 4) {
         int ps = GetPartnerState();
@@ -706,7 +703,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
                 pt->m_firstToTargetFlag = 0;
             pt->m_point = (this->m_targetPoint);
         }
-        return (CTask*)StandStill_6b0();
+        goto standstill;
     }
     if (st == 3) {
         if (m_pSubTask->GetTaskType() == 0x387) {
@@ -715,13 +712,13 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
         if (m_pSubTask->GetTaskType() != 0x398)
             return 0;
         m_partnerState = 4;
-        return (CTask*)StandStill_6b0();
+        goto standstill;
     }
     if (st == 2) {
         if (m_pSubTask->GetTaskType() != 0xcb)
             return 0;
         if (m_point.x == 0.0f && m_point.y == 0.0f)
-            return (CTask*)StandStill_6b0();
+            goto standstill;
         m_partnerState = 3;
         field_70 = 0;
         return new CTaskComplexGoToPointAndStandStill(4, &m_point, 0.1f, 0.0f, 0, 1);
@@ -735,9 +732,12 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
             pt->m_point = (this->m_targetPoint);
         }
         m_partnerState = 2;
-        return (CTask*)StandStill_6b0();
+        goto standstill;
     }
     return 0;
+    // one new + one StandStill ctor for every path above (the original shares one tail)
+standstill:
+    return (CTask*)new CTaskSimpleStandStill(50, 0, 0, 8.0f);
 }
 
 // 0x6b0670
@@ -867,8 +867,9 @@ CTask* CTaskComplexBeInCouple::CreateNextSubTask(CPed* p) {
     }
     if (m_IsLeader) {
         v->AbortArmIK(ped);
-        return new CTaskComplexWanderStandard(
-            4, (unsigned char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 1);
+        // a local, not an argument: as an argument MSVC converts through _ftol2 (the original stores fistp)
+        unsigned char dir = (unsigned char)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0f);
+        return new CTaskComplexWanderStandard(4, dir, 1);
     }
     v->AbortArmIK(ped);
     return new CTaskComplexWalkAlongsidePed(m_Partner, m_GiveUpDist);
@@ -887,11 +888,14 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
         v->AbortArmIK(ped);
         return 0;
     }
-    CTaskComplexBeInCouple* t = (CTaskComplexBeInCouple*)(partner->m_intelligence)->Func_61d280(0x4bf);
+    // the original asks the partner's task manager for 0x4bf once per branch (the two copies are not merged)
+    CTaskComplexBeInCouple* t;
     if (v->m_IsLeader) {
+        t = (CTaskComplexBeInCouple*)(partner->m_intelligence)->Func_61d280(0x4bf);
         if (!t || t->m_IsLeader)
             goto stop;
     } else {
+        t = (CTaskComplexBeInCouple*)(partner->m_intelligence)->Func_61d280(0x4bf);
         if (!t || !t->m_IsLeader)
             goto stop;
     }
@@ -985,7 +989,7 @@ CTask* CTaskComplexPartnerShove::Clone() {
 // 0x6b19c0 target: ??_GCTaskComplexPartnerChat@@UAEPAXI@Z
 
 // a seek of the ped walked with, offset by +0x14 (sic: written even when the allocation failed)
-static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
+static __forceinline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     CTaskComplexSeekEntityXYOffset* s = new CTaskComplexSeekEntityXYOffset((CEntity*)t->m_TargetPed, 50000, 1000, 0.5f, 5.0f, 2.0f, 0, 0);
     s->calc.offset = t->field_14;
     s->flags |= 8;
@@ -1012,7 +1016,7 @@ float Max(float a, float b);                           // 0x421950 (the larger)
 float Min(float a, float b);                           // 0x404350 (the smaller)
 bool AreAudioFloatsEqual(float a, float b, float tol); // 0x4fa550 |a - b| within tol
 // the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
-static inline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a) {
+static __forceinline void StepAnimSpeed_6b1(CPed* ped, CAnimBlendAssociation* a) {
     float old = a->speed;
     ped->SetMoveAnimSpeed(a);
     float want = a->speed;

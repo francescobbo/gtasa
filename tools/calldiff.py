@@ -23,7 +23,8 @@ ROOT = match.ROOT
 REL32 = 0x14
 # CRT helpers relocs.py's libcmt list doesn't name (addresses: matched call sites, tools/exe/build.py)
 CRT = {"__CIsqrt": 0x853d40, "__ftol2_sse": 0x853e30, "__ftol2": 0x853e30, "__CIsin": 0x854480,
-       "__CIcos": 0x854350, "_floor": 0x853c10, "__CIatan2": 0x8547ea, "__CIpow": 0x854b20,
+       "__CIcos": 0x854350, "__CIasin": 0x8545b0, "__CIatan": 0x854700, "__CIacos": 0x854db0, "__CIlog10": 0x855090,
+       "__CItan": 0x857060, "_ceil": 0x857830, "_floor": 0x853c10, "_memcpy": 0x855f40, "_atoi": 0x854fa2, "__CIlog": 0x858970, "_printf": 0x853aab, "_fopen": 0x856e69, "_atof": 0x858119, "??_V@YAXPAX@Z": 0x8533b5, "__CIatan2": 0x8547ea, "__CIpow": 0x854b20,
        "??3@YAXPAX@Z": 0x8534bd, "??2@YAPAXI@Z": 0x8535ae, "_sscanf": 0x854a49, "__stricmp": 0x8559f4,
        "_memmove": 0x856580, "??_U@YAPAXI@Z": 0x852ef2}
 IGNORE = {"_gta_missing_at"}  # our marker for unwritten paths

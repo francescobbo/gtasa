@@ -30,7 +30,7 @@ public:
     void Func_53eaf0(int action, int key, int slot);
     void Func_53ed00();
     void Func_53d9f0(const struct CMouseControllerState& mouse, bool unused); // 0x53d9f0 default mouse bindings for the buttons the mouse has (MouseState.h)
-    void Func_541470();
+    void Func_541470(); // 0x541470
     void Func_53ff90(int buttons); // 0x53ff90
     void Func_53eb60();
     void Func_53bb30(int a0, char a1); // 0x53bb30
@@ -38,7 +38,7 @@ public:
     const char* Func_53d820(int a0);           // 0x53d820
     void Func_53b3d0();                // 0x53b3d0
     void Func_53b370(FILE* f);
-    int Func_53b320();
+    int Func_53b320(); // 0x53b320
     int BindingKey(int action, int slot);
     void RemoveBindingConflicts(int action, int key, int slot);
     bool Func_53ebf0(FILE* f);

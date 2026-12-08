@@ -171,9 +171,9 @@ definition whose source annotates that symbol stays external, every other copy i
 patched object (`build/exe/localized/`), so its unit uses its own copy like the original. No owner
 and identical bytes: the first copy is used silently; otherwise a `duplicate ...` warning.
 
-If link errors remain that are only LNK2005/LNK1169 (the same symbol defined in two objects, e.g. a
-generated ctor in two unit files), `build.py` relinks once with `/FORCE:MULTIPLE` and prints the
-duplicates. The first definition wins; the warning stays until the duplicate is removed.
+A symbol defined in two objects (LNK2005) fails the link: `build.py` prints the first 20 and stops. Keep one definition (in the
+unit that uses or owns it) and declare it `extern` in the other. There is no `/FORCE:MULTIPLE` relink any more (the port's
+clang/ld64 refuses duplicates too).
 
 ### Stubs
 

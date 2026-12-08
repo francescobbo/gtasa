@@ -281,7 +281,7 @@ float gSplineGap_9436e0 = 32.0f; // 0x9436e0 (32.0 ms)
 // 0x5c9ba0
 void Func_5c9ba0(float* out, float* spl, float t, unsigned* idx) {
     unsigned i = *idx;
-    unsigned n = (unsigned)(__int64)spl[0];
+    unsigned n = (unsigned)spl[0];
     float seg = (spl[i] - spl[i - 10]) * 1000.0f;
     float end = spl[n * 10 - 9] * 1000.0f;
     if (t < end) {
@@ -328,7 +328,7 @@ void Func_5c9ba0(float* out, float* spl, float t, unsigned* idx) {
 // 0x5c9e50
 void Func_5c9e50(float* out, float* spl, float t, unsigned* idx) {
     unsigned i = *idx;
-    unsigned n = (unsigned)(__int64)spl[0];
+    unsigned n = (unsigned)spl[0];
     float seg = (spl[i] - spl[i - 4]) * 1000.0f;
     float end = spl[n * 4 - 3] * 1000.0f;
     if (t < end) {
@@ -431,7 +431,7 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
     unsigned* ix = gCutSplineIdx_c4ed54;
     if (!gCamera.field_33) {
         this->m_fTimeElapsedFloat = 0.0f;
-        this->m_nFinishTime = (int)(__int64)(pos[(int)pos[0] * 10 - 9] * 1000.0);
+        this->m_nFinishTime = (unsigned)(pos[(int)pos[0] * 10 - 9] * 1000.0);
         gCamera.field_33 = 1;
         ix[3] = 0xb;
         ix[2] = 0xb;
@@ -441,7 +441,7 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         gCutFov_c4ed4c = g_c4ed50;
     } else
         this->m_fTimeElapsedFloat = (float)(gTimeStep_c0fd4c / 50.0) * 1000.0f + this->m_fTimeElapsedFloat;
-    float t = (float)(unsigned)(__int64)this->m_fTimeElapsedFloat;
+    float t = (float)(unsigned)this->m_fTimeElapsedFloat;
     float total = (float)(unsigned)this->m_nFinishTime;
     CVector* front = &m_vecFront;
     CVector* src = GetSource();
@@ -463,11 +463,21 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         while ((fov[ix[0]] - fov[1]) * 1000.0f <= t)
             ix[0] += 4;
         Func_5c9e50(&gCutFov_c4ed4c, fov, t, &ix[0]);
+        // the frame tail (below) is written out in both branches: the original repeats it (two copies, 2 Normalise + 2 CrossProduct each)
+        this->m_vecTargetCoorsForFudgeInter = *front;
+        CVector d = {front->x - src->x, front->y - src->y, front->z - src->z};
+        *front = d;
+        front->Normalise();
+        CVector right, t2;
+        right = *CrossProduct(&t2, up, front);
+        *up = *CrossProduct(&t2, front, &right);
+        up->Normalise();
+        this->m_fFOV = gCutFov_c4ed4c;
     } else if (total <= t) {
-        ix[3] = (int)(__int64)pos[0] * 10 - 9;
-        ix[2] = (int)(__int64)tgt[0] * 10 - 9;
-        ix[1] = (int)(__int64)rol[0] * 4 - 3;
-        ix[0] = (int)(__int64)fov[0] * 4 - 3;
+        ix[3] = (unsigned)pos[0] * 10 - 9;
+        ix[2] = (unsigned)tgt[0] * 10 - 9;
+        ix[1] = (unsigned)rol[0] * 4 - 3;
+        ix[0] = (unsigned)fov[0] * 4 - 3;
         Func_5c9ba0(&src->x, pos, t, &ix[3]);
         Func_5c9ba0(&front->x, tgt, t, &ix[2]);
         Func_5c9e50(&roll, rol, t, &ix[1]);
@@ -481,19 +491,19 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         ix[2] = 0;
         ix[1] = 0;
         ix[0] = 0;
+        this->m_vecTargetCoorsForFudgeInter = *front;
+        CVector d = {front->x - src->x, front->y - src->y, front->z - src->z};
+        *front = d;
+        front->Normalise();
+        CVector right, t2;
+        right = *CrossProduct(&t2, up, front);
+        *up = *CrossProduct(&t2, front, &right);
+        up->Normalise();
+        this->m_fFOV = gCutFov_c4ed4c;
     } else {
         this->m_fFOV = gCutFov_c4ed4c;
         return;
     }
-    this->m_vecTargetCoorsForFudgeInter = *front;
-    CVector d = {front->x - src->x, front->y - src->y, front->z - src->z};
-    *front = d;
-    front->Normalise();
-    CVector right, t2;
-    right = *CrossProduct(&t2, up, front);
-    *up = *CrossProduct(&t2, front, &right);
-    up->Normalise();
-    this->m_fFOV = gCutFov_c4ed4c;
 }
 
 // 0x5ca7c0
@@ -1285,7 +1295,7 @@ void Func_5cc740() {
     if (!g_bd6f3d)
         return;
     gCutsceneTime_c50f78 = (float)(gTimeStep_c0fd4c / 50.0) + gCutsceneTime_c50f78;
-    unsigned ms = (unsigned)(__int64)(gCutsceneTime_c50f78 * 1000.0);
+    unsigned ms = (unsigned)(gCutsceneTime_c50f78 * 1000.0);
     for (int i = 0; i < gNumCutParticles_c5106c; i++) {
         CCutParticle* r = &gCutParticles_c4ede0[i];
         if (r->started && r->duration != -1 && r->fx && ms > r->start + r->duration) {

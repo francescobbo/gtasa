@@ -533,27 +533,27 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
     }
     if (border) {
         float ky = (float)gScreenH / (float)448.0, kx = (float)gScreenW / (float)640.0;
-        CRGBA black(0, 0, 0, color.a);
+        // a fresh CRGBA temporary for each rectangle (the original constructs it four times)
         r.left = x;
         r.top = y;
         r.bottom = ky + ky + y;
         r.right = end;
-        DrawRect(r, black);
+        DrawRect(r, CRGBA(0, 0, 0, color.a));
         r.left = x;
         r.top = bottom;
         r.bottom = bottom - (ky + ky);
         r.right = end;
-        DrawRect(r, black);
+        DrawRect(r, CRGBA(0, 0, 0, color.a));
         r.left = x;
         r.top = y;
         r.right = kx + kx + x;
         r.bottom = bottom;
-        DrawRect(r, black);
+        DrawRect(r, CRGBA(0, 0, 0, color.a));
         r.left = end;
         r.top = y;
         r.right = end - (kx + kx);
         r.bottom = bottom;
-        DrawRect(r, black);
+        DrawRect(r, CRGBA(0, 0, 0, color.a));
     }
     if (showPercent) {
         char s[16], g[16];

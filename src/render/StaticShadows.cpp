@@ -403,8 +403,19 @@ void InitShadows() {
                                           "shad_exp", "headlight", "headlight1", "bloodpool_64", "handman", "wincrack_32", "lamp_shad_64"};
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    for (int i = 0; i < 12; i++)
-        gShadowTextures_cdb2f0[i] = RwTextureRead(names[i], 0);
+    // the original reads the twelve textures as twelve calls (no loop)
+    gShadowTextures_cdb2f0[0] = RwTextureRead(names[0], 0);
+    gShadowTextures_cdb2f0[1] = RwTextureRead(names[1], 0);
+    gShadowTextures_cdb2f0[2] = RwTextureRead(names[2], 0);
+    gShadowTextures_cdb2f0[3] = RwTextureRead(names[3], 0);
+    gShadowTextures_cdb2f0[4] = RwTextureRead(names[4], 0);
+    gShadowTextures_cdb2f0[5] = RwTextureRead(names[5], 0);
+    gShadowTextures_cdb2f0[6] = RwTextureRead(names[6], 0);
+    gShadowTextures_cdb2f0[7] = RwTextureRead(names[7], 0);
+    gShadowTextures_cdb2f0[8] = RwTextureRead(names[8], 0);
+    gShadowTextures_cdb2f0[9] = RwTextureRead(names[9], 0);
+    gShadowTextures_cdb2f0[10] = RwTextureRead(names[10], 0);
+    gShadowTextures_cdb2f0[11] = RwTextureRead(names[11], 0);
     PopCurrentTxd();
     static const int idx[12] = {0x20000, 1, 0x20003, 0x40000, 3, 0x40005, 0x60000, 5, 0x60007, 0x80000, 7, 0x80009};
     for (int i = 0; i < 12; i++) {
@@ -1542,8 +1553,12 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
         return;
 
     short intensity = (short)gCurColours_c0f6a0.field_48_32;
-    CVector position = *vehicle->GetPosition();
-    CVector displacement = position - *gCamera.GetPosition();
+    CVector position = *PLACEABLE_POS(vehicle);
+    CVector* camPos = PLACEABLE_POS(&gCamera); // operator- and the vector ops are inline in the original
+    CVector displacement;
+    displacement.x = position.x - camPos->x;
+    displacement.y = position.y - camPos->y;
+    displacement.z = position.z - camPos->z;
     float distanceSquared = displacement.x * displacement.x + displacement.y * displacement.y;
     if (g_bd6f3d)
         distanceSquared = (float)(distanceSquared / (gCamera.field_f0 * gCamera.field_f0 * 4.0));
@@ -1605,7 +1620,6 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     float center = (length * 0.5f - bounds->m_vecMax.y) * centerFactor;
     position.x -= center * matrix.up.x;
     position.y -= center * matrix.up.y;
-    CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
     void* texture = gShadowTextures_cdb2f0[0];
     float height = 4.5f;
     switch (kind) {
@@ -1618,13 +1632,16 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
             break;
         }
         case 2:
+            texture = gShadowTextures_cdb2f0[2];
+            if (vehicle == FindPlayerVehicle(-1, false)) // the original repeats this lookup per case group
+                height = 50.0f;
+            break;
         case 3:
         case 5:
-            texture = gShadowTextures_cdb2f0[kind == 2 ? 2 : 4];
-            if (vehicle == playerVehicle)
+            texture = gShadowTextures_cdb2f0[4];
+            if (vehicle == FindPlayerVehicle(-1, false))
                 height = 50.0f;
-            if (kind != 2)
-                intensity = (short)gCurColours_c0f6a0.field_48_32;
+            intensity = (short)gCurColours_c0f6a0.field_48_32;
             break;
         case 4:
             length *= 1.5f;
@@ -1649,12 +1666,19 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
         side = matrix.at;
 
     CVector front = kind == 2 && fabsf(matrix.up.z) > 0.57f ? matrix.at : matrix.up;
-    front = (length * 0.5f) * front;
-    side = ((matrix.at.z > 0.0f ? width : -width) * 0.5f) * side;
-    bool force = (vehicle->m_vehicleLowerFlagBytes[0] & 0x80) || vehicle == playerVehicle;
+    // the scalar products are written out: the original inlines operator* here
+    float fs = length * 0.5f;
+    front.x = fs * front.x;
+    front.y = fs * front.y;
+    front.z = fs * front.z;
+    float ss = (matrix.at.z > 0.0f ? width : -width) * 0.5f;
+    side.x = ss * side.x;
+    side.y = ss * side.y;
+    side.z = ss * side.z;
+    bool force = (vehicle->m_vehicleLowerFlagBytes[0] & 0x80) || vehicle == FindPlayerVehicle(-1, false);
     CVector& speed = *(CVector*)vehicle->m_moveSpeed;
     unsigned char color = (unsigned char)intensity;
-    if (speed.Magnitude() * gTimeStep <= 0.1f && !force) {
+    if (sqrtf(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z) * gTimeStep <= 0.1f && !force) { // Magnitude, inline
         StoreStaticShadow((uintptr_t)vehicle + 1, 1, texture, &position, front.x, front.y, side.x, side.y,
                           intensity, color, color, color, 4.5f, 1.0f, 0.0f, 0, 0.1f);
     } else {
@@ -1670,7 +1694,7 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, uintptr_t idOffset, void*
                                     unsigned char red, unsigned char green, unsigned char blue, float rearRange) {
     int mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;
     bool unrestricted = mode == 1 || mode == 0x25 || g_bd6f3d;
-    const CVector& camera = *gCamera.GetPosition();
+    const CVector& camera = *PLACEABLE_POS(&gCamera);
     float x = position->x - camera.x;
     float y = position->y - camera.y;
     float distanceSquared = x * x + y * y;
@@ -1685,12 +1709,13 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, uintptr_t idOffset, void*
             blue = (unsigned char)(int)(blue * fade);
         }
     }
-    bool playerVehicle = vehicle == FindPlayerVehicle(-1, false);
     CVector& speed = *(CVector*)vehicle->m_moveSpeed;
-    if (speed.Magnitude() * gTimeStep <= 0.4f && !playerVehicle) {
+    // the original looks up the player's vehicle in each branch (once in the test, once for the argument)
+    if (sqrtf(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z) * gTimeStep <= 0.4f && vehicle != FindPlayerVehicle(-1, false)) { // Magnitude, inline
         StoreStaticShadow((uintptr_t)vehicle + idOffset, 2, texture, position, frontX, frontY, sideX, sideY,
                           128, red, green, blue, 6.0f, 1.0f, 0.0f, 0, 0.4f);
     } else {
+        bool playerVehicle = vehicle == FindPlayerVehicle(-1, false);
         StoreShadowToBeRendered(2, texture, position, frontX, frontY, sideX, sideY,
                                 128, red, green, blue, 6.0f, 0, 1.0f, 0, playerVehicle);
     }

@@ -172,7 +172,7 @@ void CTaskComplexGangLeader::ScanForStuff(CPed* p) {
             d.x = op->x - mp->x;
             d.y = op->y - mp->y;
             d.z = op->z - mp->z;
-            float dist = d.Magnitude();
+            float dist = d.MagnitudeSqr(); // sic: the original takes the squared length (0x406f30) here, and compares it with 100 and 16 below
             if (best > dist) {
                 best = dist;
                 closest = m;

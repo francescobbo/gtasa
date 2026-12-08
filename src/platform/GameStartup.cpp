@@ -138,8 +138,8 @@ unsigned short gModelA = 65535; // 0x940000
 unsigned short g_940004 = 65535; // 0x940004
 unsigned short gModelB = 65535; // 0x940008
 unsigned short gModelD = 65535; // 0x94000c
-unsigned short g_currFurnitureId; // 0xc384f0
-unsigned short g_currSubGroupId; // 0xc384f4
+extern unsigned short g_currFurnitureId; // 0xc384f0
+extern unsigned short g_currSubGroupId; // 0xc384f4
 CPedStat* gPedStats_c98f84; // 0xc98f84
 RpLight* gExtraLights[6]; // 0xd13c48
 

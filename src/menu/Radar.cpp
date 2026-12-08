@@ -302,13 +302,29 @@ void Func_5a1130(float x, float y, int z, int r, int g, int b, int a) {
 // 0x5a19e0
 unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
     switch (colour) {
+        // The original has a call site for each bright / dim pair.
         case 0:
-        case 5: return gHudColours.GetIntColour(bright ? 0 : 9);
-        case 1: return gHudColours.GetIntColour(bright ? 1 : 10);
+        case 5:
+            if (bright)
+                return gHudColours.GetIntColour(0);
+            return gHudColours.GetIntColour(9);
+        case 1:
+            if (bright)
+                return gHudColours.GetIntColour(1);
+            return gHudColours.GetIntColour(10);
         case 2:
-        case 6: return gHudColours.GetIntColour(bright ? 3 : 13);
-        case 3: return gHudColours.GetIntColour(bright ? 4 : 8);
-        case 4: return gHudColours.GetIntColour(bright ? 11 : 6);
+        case 6:
+            if (bright)
+                return gHudColours.GetIntColour(3);
+            return gHudColours.GetIntColour(13);
+        case 3:
+            if (bright)
+                return gHudColours.GetIntColour(4);
+            return gHudColours.GetIntColour(8);
+        case 4:
+            if (bright)
+                return gHudColours.GetIntColour(11);
+            return gHudColours.GetIntColour(6);
         case 7: return gHudColours.GetIntColour(friendly ? 13 : 0);
         case 8: return gHudColours.GetIntColour(11);
     }
@@ -639,8 +655,11 @@ static void RadarRenderState(int state, uintptr_t value) {
 
 // 0x5a0420
 float Func_5a0420(float* v) {
+    // The original has a sqrt call on each side of the map test (no clamp on the map page).
+    if (gMenu.m_bDrawingMap)
+        return sqrtf(v[0] * v[0] + v[1] * v[1]);
     float length = sqrtf(v[0] * v[0] + v[1] * v[1]);
-    if (!gMenu.m_bDrawingMap && length > 1.0) {
+    if (length > 1.0) {
         float inverse = (float)(1.0 / length);
         v[0] *= inverse;
         v[1] *= inverse;
@@ -675,6 +694,18 @@ void WorldToRadar(float* radar, float* world) {
 }
 
 
+// CPlaceable::GetPosition (0x404b30) and GetMatrix (0x410120) as the original inlines them
+static inline CVector* PlaceablePos(CPlaceable* p) {
+    return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+}
+static inline CMatrixLink* PlaceableMatrix(CPlaceable* p) {
+    if (!p->m_matrix) {
+        p->AllocateMatrix();
+        p->m_placement.UpdateMatrix(p->m_matrix);
+    }
+    return p->m_matrix;
+}
+
 // 0x5a0810
 void Func_5a0810() {
     if (gMenu.m_bDrawingMap) {
@@ -688,18 +719,25 @@ void Func_5a0810() {
         CMatrix* matrix = gCamera.m_matrix;
         angle = matrix ? atan2f(-matrix->up.x, matrix->up.y) : gCamera.m_placement.heading;
         gRadarAngle = angle;
+        // The original repeats the sin/cos pair in this branch (its own return path).
+        g_c3648c = sinf(angle);
+        g_c36488 = cosf(angle);
+        return;
     } else {
         CCam& active = gCamera.m_cams[gCamera.m_nActiveCam];
         CEntity* target = active.m_pCamTargetEntity;
         CVector direction;
         if (active.GetMode() == 0x10) {
-            direction = target->GetMatrix()->up;
+            direction = PlaceableMatrix(target)->up;
             direction.Normalise();
         } else {
-            direction = *target->GetPosition() - active.m_vecSourceBeforeLookBehind; // +0x1a8
+            CVector* pos = PlaceablePos(target);
+            direction.x = pos->x - active.m_vecSourceBeforeLookBehind.x; // +0x1a8
+            direction.y = pos->y - active.m_vecSourceBeforeLookBehind.y;
+            direction.z = pos->z - active.m_vecSourceBeforeLookBehind.z;
         }
         if (!gCamera.Func_5175b0()) {
-            direction = target->GetMatrix()->up;
+            direction = PlaceableMatrix(target)->up;
             direction.Normalise();
         }
         angle = atan2f(-direction.x, direction.y);
@@ -973,9 +1011,16 @@ void Func_5a3cd0() {
     RadarRenderState(12, 0);
     RadarRenderState(2, 3);
     RadarRenderState(5, 0);
-    for (int dy = -1; dy <= 1; ++dy)
-        for (int dx = -1; dx <= 1; ++dx)
-            DrawRadarTile_5a3570(x + dx, y + dy);
+    // The original unrolls the 3x3 loop: nine calls, dy outer, dx inner.
+    DrawRadarTile_5a3570(x - 1, y - 1);
+    DrawRadarTile_5a3570(x, y - 1);
+    DrawRadarTile_5a3570(x + 1, y - 1);
+    DrawRadarTile_5a3570(x - 1, y);
+    DrawRadarTile_5a3570(x, y);
+    DrawRadarTile_5a3570(x + 1, y);
+    DrawRadarTile_5a3570(x - 1, y + 1);
+    DrawRadarTile_5a3570(x, y + 1);
+    DrawRadarTile_5a3570(x + 1, y + 1);
     DrawRadarTerritories_5a3a80(0);
     if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4 &&
         FindPlayerVehicle(-1, false)->m_modelIndex != 0x21b) {
@@ -1086,17 +1131,12 @@ static int RadarSpriteLayer(int sprite) {
     return 2;
 }
 
-static bool RadarLayerEnabled(int layer) {
-    return layer == 1 ? gMenu.m_ShowLocationsBlips != 0 : layer == 3 ? gMenu.m_ShowContactsBlips != 0
-                                                       : gMenu.m_ShowOtherBlips != 0;
-}
-
 // 0x5a0d20
 char Func_5a0d20(int sprite, char layer) {
     if (gCurrArea || FindPlayerPed(-1)->m_areaCode)
         return RadarSpriteAllowedInside(sprite);
     int spriteLayer = RadarSpriteLayer(sprite);
-    return !spriteLayer || spriteLayer == layer || (layer < 0 && RadarLayerEnabled(spriteLayer));
+    return !spriteLayer || spriteLayer == layer || (layer < 0 && (spriteLayer == 1 ? gMenu.m_ShowLocationsBlips != 0 : spriteLayer == 3 ? gMenu.m_ShowContactsBlips != 0 : gMenu.m_ShowOtherBlips != 0));
 }
 
 short gRadarLegendSprites_5a3[175]; // 0xc36498
@@ -1114,7 +1154,7 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
             return;
     } else {
         int layer = RadarSpriteLayer(sprite);
-        if (layer && !RadarLayerEnabled(layer))
+        if (layer && !(layer == 1 ? gMenu.m_ShowLocationsBlips != 0 : layer == 3 ? gMenu.m_ShowContactsBlips != 0 : gMenu.m_ShowOtherBlips != 0))
             return;
     }
     float w = (float)(unsigned)(int)(gScreenW / 640.0 * 8.0);
@@ -1566,10 +1606,10 @@ void Func_5a44b0(int index, char pass) {
         }
         case 8: {
             runway = 1;
-            CVector* a = ((CEntity*)FindPlayerVehicle(-1, false))->GetPosition();
-            CVector* b = ((CEntity*)FindPlayerVehicle(-1, false))->GetPosition();
-            CVector* c = ((CEntity*)FindPlayerVehicle(-1, false))->GetPosition();
-            CVector* d = ((CEntity*)FindPlayerVehicle(-1, false))->GetPosition();
+            CVector* a = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
+            CVector* b = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
+            CVector* c = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
+            CVector* d = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
             float* rw = gRadarRunways_5a5[r];
             runwayDistance = sqrtf((rw[1] - d->y) * (rw[1] - c->y) + (rw[0] - a->x) * (rw[0] - b->x));
             if (!(runwayDistance < 500.0)) {
@@ -1663,12 +1703,16 @@ void Func_5a44b0(int index, char pass) {
                 return;
             height = 1;
         } else {
-            CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-            float angle = gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 1
-                              ? (float)(heading + PI)
-                              : (float)(heading - (gRadarAngle + PI));
-            Func_5a1ac0(&gRadarSprites[2], screen.x, screen.y, angle, (int)(gScreenW / 640.0 * 8.0),
-                        (int)(gScreenH / 448.0 * 8.0), c);
+            // The original repeats the sprite call in each camera-mode branch.
+            if (gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 1) {
+                CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
+                Func_5a1ac0(&gRadarSprites[2], screen.x, screen.y, (float)(heading + PI), (int)(gScreenW / 640.0 * 8.0),
+                            (int)(gScreenH / 448.0 * 8.0), c);
+            } else {
+                CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
+                Func_5a1ac0(&gRadarSprites[2], screen.x, screen.y, (float)(heading - (gRadarAngle + PI)),
+                            (int)(gScreenW / 640.0 * 8.0), (int)(gScreenH / 448.0 * 8.0), c);
+            }
             return;
         }
         DrawRadarHeightMarker_5a1240(screen.x, screen.y, blip->m_nBlipSize, (unsigned char)(color >> 24),
@@ -1749,8 +1793,8 @@ void Func_5a44b0(int index, char pass) {
 
 // 0x5a55a0
 void Func_5a55a0() {
-    CVehicle* vehicle = FindPlayerVehicle(-1, false);
-    if (!vehicle || vehicle->m_nVehicleSubType != 4 || vehicle->m_modelIndex == 0x21b) {
+    if (!FindPlayerVehicle(-1, false) || FindPlayerVehicle(-1, false)->m_nVehicleSubType != 4 ||
+        FindPlayerVehicle(-1, false)->m_modelIndex == 0x21b) {
         if (g_c36484_5a5) {
             Func_5a5520(g_c36484_5a5);
             g_c36484_5a5 = 0;
@@ -1758,12 +1802,17 @@ void Func_5a55a0() {
         return;
     }
     if (gFrameCounter & 4) {
-        const CVector& position = *vehicle->GetPosition();
         float distances[4];
         for (int i = 0; i < 4; ++i) {
-            float dx = gRadarRunways_5a5[i][0] - position.x;
-            float dy = gRadarRunways_5a5[i][1] - position.y;
-            distances[i] = sqrtf(dx * dx + dy * dy);
+            // The original takes four GetPosition results per runway (FindPlayerVehicle is called for each).
+            // The expression is the one the asm computes (the same as the runway block of Func_5a44b0),
+            // not the dx*dx + dy*dy the earlier source had.
+            float* rw = gRadarRunways_5a5[i];
+            CVector* a = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
+            CVector* b = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
+            CVector* c = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
+            CVector* d = PlaceablePos((CEntity*)FindPlayerVehicle(-1, false));
+            distances[i] = sqrtf((rw[1] - d->y) * (rw[1] - c->y) + (rw[0] - b->x) * (rw[0] - a->x));
         }
         int runway = 3;
         for (int i = 0; i < 3; ++i) {
@@ -1785,17 +1834,6 @@ void Func_5a55a0() {
     }
 }
 
-static void WorldToScreen_5a5(float* scr, float* p) {
-    float dx = p[0] - gRadarCentreX, dy = p[1] - gRadarCentreY;
-    float k = 1.0f / gRadarRange;
-    dx = k * dx;
-    dy = k * dy;
-    float v[2];
-    v[0] = g_c36488 * dx + g_c3648c * dy;
-    v[1] = dy * g_c36488 - g_c3648c * dx;
-    Func_5a0420(v);
-    RadarToScreen(scr, v);
-}
 // the radar blips: the north sprite (4) or, on the map page, the cursor cross lines; the blips in two
 // passes of three layers (by sprite, inside or outside), the waypoints (sprite 0x29) last in each pass;
 // then the player's position (map page) or each player's arrow (not in a plane, the 0x21b one excepted)
@@ -1985,7 +2023,11 @@ void Func_5a59f0() {
     float p[3];
     if (gMenu.m_bDrawingMap) {
         Func_5610d0(p, 0);
-        WorldToScreen_5a5(scr, p);
+        // WorldToScreen, written out where the original has it inline
+        float v[2];
+        WorldToRadar(v, p);
+        Func_5a0420(v);
+        RadarToScreen(scr, v);
         Func_5a1bf0(scr[0], scr[1]);
         if (gMenu.m_bDrawingMap)
             return;
@@ -1997,7 +2039,10 @@ void Func_5a59f0() {
             (FindPlayerVehicle(i, false))->m_modelIndex != 0x21b)
             continue;
         Func_5610d0(p, 0); // player 0 for both (as the original)
-        WorldToScreen_5a5(scr, p);
+        float v[2];
+        WorldToRadar(v, p);
+        Func_5a0420(v);
+        RadarToScreen(scr, v);
         float h = Func_561100(i);
         CRGBA c = gPlayerInfos[i].m_ped->IsHidden()
                              ? CRGBA(0x32, 0x32, 0x50, 0xff)

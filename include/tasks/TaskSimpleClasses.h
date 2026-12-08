@@ -202,7 +202,7 @@ public:
 class CTaskSimpleAchieveHeading : public CTaskSimple { // vtable 0x8baf04
 public:
     ~CTaskSimpleAchieveHeading() {}
-    CTaskSimpleAchieveHeading(float, float, float);
+    CTaskSimpleAchieveHeading(float, float, float); // 0x6914d0
     CTask* Clone(); // 0x6967b0
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x691560
@@ -220,7 +220,7 @@ public:
     bool ProcessPed(CPed* p);               // 0x6bf510
     CTask* Clone();                         // 0x6c0c50
     ~CTaskSimpleAffectSecondaryBehaviour(); // 0x6bf4b0
-    CTaskSimpleAffectSecondaryBehaviour(char, int, CTask*);
+    CTaskSimpleAffectSecondaryBehaviour(char, int, CTask*); // 0x6bf460
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
     char m_bAdd; // +0x8 (gta-reversed, by use)
@@ -382,7 +382,7 @@ public:
 class CTaskSimpleCarCloseDoorFromOutside : public CTaskSimple { // vtable 0x8b9d94
 public:
     ~CTaskSimpleCarCloseDoorFromOutside();
-    CTaskSimpleCarCloseDoorFromOutside(CVehicle* a0, int a1, CLineUp* a2) {
+    CTaskSimpleCarCloseDoorFromOutside(CVehicle* a0, int a1, CLineUp* a2) { // 0x66b500
         m_animHasFinished = 0;
         m_anim = 0;
         m_veh = a0;
@@ -453,7 +453,7 @@ typedef char CTaskSimpleCarDrive_size_check[sizeof(CTaskSimpleCarDrive) == 0x60 
 
 class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive { // vtable 0x8a37b8
 public:
-    CTaskSimpleCarDriveTimed(CVehicle* veh, int duration);
+    CTaskSimpleCarDriveTimed(CVehicle* veh, int duration); // 0x46fe80
     ~CTaskSimpleCarDriveTimed();
     CTask* Clone();
     int GetTaskType();
@@ -652,7 +652,7 @@ public:
 class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple { // vtable 0x8b9e84
 public:
     CTaskSimpleCarSetPedInAsPassenger(CVehicle* veh, int a1, CLineUp* a2); // 0x66c0b0
-    ~CTaskSimpleCarSetPedInAsPassenger();
+    ~CTaskSimpleCarSetPedInAsPassenger(); // 0x66c140
     CTask* Clone();             // 0x66f0d0
     bool ProcessPed(CPed* ped); // 0x671150
     int GetTaskType();
@@ -671,7 +671,7 @@ public:
 class CTaskSimpleCarSetPedOut : public CTaskSimple { // vtable 0x8b9f50
 public:
     CTaskSimpleCarSetPedOut(CVehicle* veh, int a1, bool a2); // 0x66c9a0
-    ~CTaskSimpleCarSetPedOut();
+    ~CTaskSimpleCarSetPedOut(); // 0x66ca30
     CTask* Clone(); // 0x66f370
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
@@ -779,7 +779,7 @@ public:
 
 class CTaskSimpleCarWaitForDoorNotToBeInUse : public CTaskSimple { // vtable 0x8b9e34
 public:
-    CTaskSimpleCarWaitForDoorNotToBeInUse(CVehicle* a0, int a1, int a2) {
+    CTaskSimpleCarWaitForDoorNotToBeInUse(CVehicle* a0, int a1, int a2) { // 0x66bc00
         field_8 = a0;
         field_c = a1;
         field_10 = a2;
@@ -799,7 +799,7 @@ public:
 class CTaskSimpleCarWaitToSlowDown : public CTaskSimple { // vtable 0x8b9e0c
 public:
     ~CTaskSimpleCarWaitToSlowDown();
-    CTaskSimpleCarWaitToSlowDown(CVehicle* a0, int a1) {
+    CTaskSimpleCarWaitToSlowDown(CVehicle* a0, int a1) { // 0x66ba00
         m_SlowType = a1;
         m_TargetVehicle = a0;
         if (m_TargetVehicle) ((CEntity*)m_TargetVehicle)->RegisterReference((CEntity**)&m_TargetVehicle);
@@ -1028,7 +1028,7 @@ class CTaskSimpleDuckToggle : public CTaskSimple { // vtable 0x8b8c6c
 public:
     CTask* Clone(); // 0x658210
     ~CTaskSimpleDuckToggle() {}
-    CTaskSimpleDuckToggle(int);
+    CTaskSimpleDuckToggle(int); // 0x6518c0
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
     bool ProcessPed(CPed*); // 0x651910
@@ -1094,7 +1094,7 @@ public:
 
 class CTaskSimpleFall : public CTaskSimple { // vtable 0x8bb644
 public:
-    CTaskSimpleFall(int a0, int a1, int a2) {
+    CTaskSimpleFall(int a0, int a1, int a2) { // 0x6a39e0 (out-of-line copy of this inline ctor)
         m_nTotalDownTime = a2;
         m_nCurrentDownTime = a2;
         m_bIsFinished = 0;
@@ -1191,8 +1191,8 @@ public:
 
 class CTaskSimpleFinishBrain : public CTaskSimpleNone { // vtable 0x8a3678
 public:
-    CTaskSimpleFinishBrain();
-    ~CTaskSimpleFinishBrain();
+    CTaskSimpleFinishBrain(); // 0x468550
+    ~CTaskSimpleFinishBrain(); // 0x468570
     CTask* Clone();
     int GetTaskType();
 };
@@ -1244,7 +1244,7 @@ public:
 class CTaskSimpleGetUp : public CTaskSimple { // vtable 0x8bb5ec
 public:
     ~CTaskSimpleGetUp();
-    CTaskSimpleGetUp();
+    CTaskSimpleGetUp(); // 0x6a35d0
     int GetTaskType();
     CTask* Clone();                        // 0x6a7ca0
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a3660
@@ -1361,7 +1361,7 @@ public:
 
 class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim { // vtable 0x8a3b5c
 public:
-    CTaskSimpleHandsUp(int a0) : CTaskSimpleRunTimedAnim(0, 142, 4.0f, -4.0f, a0, 413, "HandsUp", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleHandsUp(int a0) : CTaskSimpleRunTimedAnim(0, 142, 4.0f, -4.0f, a0, 413, "HandsUp", 0) {} // 0x494270 inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
     bool Func_4942c0(int arg0); // 0x4942c0 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
     CTaskSimpleHandsUp* Func_494360(unsigned char param_2); // 0x494360 deleting dtor (vtable slot 0)
@@ -1741,7 +1741,7 @@ public:
 
 class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim { // vtable 0x8a3a08
 public:
-    CTaskSimpleLookAbout(int a0) : CTaskSimpleRunTimedAnim(0, 9, 4.0f, -4.0f, a0, 422, "LookAbout", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTaskSimpleLookAbout(int a0) : CTaskSimpleRunTimedAnim(0, 9, 4.0f, -4.0f, a0, 422, "LookAbout", 0) {} // 0x4938d0 inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
     virtual bool IsInterruptable(void* ped); // 0x4939b0
 };
@@ -1837,7 +1837,7 @@ public:
 
 class CTaskSimplePlayerOnFoot : public CTaskSimple { // vtable 0x8bbbac
 public:
-    CTaskSimplePlayerOnFoot();
+    CTaskSimplePlayerOnFoot(); // 0x6b23a0
     ~CTaskSimplePlayerOnFoot() {}
     CTask* Clone(); // 0x6b8160
     int GetTaskType();
@@ -1895,7 +1895,7 @@ typedef char CTaskSimpleRunNamedAnim_size_check[sizeof(CTaskSimpleRunNamedAnim) 
 class CTaskSimpleSay : public CTaskSimple { // vtable 0x8a3a8c
 public:
     // 0x493c40 out of line, inlined in 0x4c1d40 (names from gta-reversed CTaskSimpleSay)
-    CTaskSimpleSay(int speechContext, int duration) : m_GlobalSpeechContext(speechContext), m_Duration(duration) {
+    CTaskSimpleSay(int speechContext, int duration) : m_GlobalSpeechContext(speechContext), m_Duration(duration) { // 0x493c40
         m_Timer.start = 0;
         m_Timer.length = 0;
         m_Timer.set = false;
@@ -1943,7 +1943,7 @@ class CTaskSimpleSetKindaStayInSamePlace : public CTaskSimple { // vtable 0x8b8c
 public:
     CTask* Clone(); // 0x6581b0
     ~CTaskSimpleSetKindaStayInSamePlace() {}
-    CTaskSimpleSetKindaStayInSamePlace(char);
+    CTaskSimpleSetKindaStayInSamePlace(char); // 0x651840
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
     bool ProcessPed(CPed*); // 0x651890
@@ -1965,7 +1965,7 @@ class CTaskSimpleSetStayInSamePlace : public CTaskSimple { // vtable 0x8b8c1c
 public:
     CTask* Clone(); // 0x658150
     ~CTaskSimpleSetStayInSamePlace() {}
-    CTaskSimpleSetStayInSamePlace(char);
+    CTaskSimpleSetStayInSamePlace(char); // 0x6517c0
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
     bool ProcessPed(CPed*); // 0x651810
@@ -1975,7 +1975,7 @@ public:
 class CTaskSimpleShakeFist : public CTaskSimple { // vtable 0x8bbd98
 public:
     ~CTaskSimpleShakeFist();
-    CTaskSimpleShakeFist();
+    CTaskSimpleShakeFist(); // 0x6bed10
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6beda0
@@ -1990,7 +1990,7 @@ class CTaskSimpleSitDown : public CTaskSimple { // vtable 0x8b8dfc
 public:
     CTask* Clone(); // 0x6587f0
     ~CTaskSimpleSitDown();
-    CTaskSimpleSitDown(char);
+    CTaskSimpleSitDown(char); // 0x6530d0
     int GetTaskType();
     void Func_65a6f0(CPed*); // 0x65a6f0
     bool ProcessPed(CPed*);
@@ -2073,7 +2073,7 @@ class CTaskSimpleStandUp : public CTaskSimple { // vtable 0x8b8e4c
 public:
     CTask* Clone(); // 0x658900
     ~CTaskSimpleStandUp();
-    CTaskSimpleStandUp(char);
+    CTaskSimpleStandUp(char); // 0x6533a0
     int GetTaskType();
     void Func_6534e0(CPed*); // 0x6534e0
     bool ProcessPed(CPed*);

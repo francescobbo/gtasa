@@ -79,7 +79,7 @@ extern char g_bfc063;  // 0xbfc063
 extern float gTimeStep;            // 0xc0fd50: frame time step (50 = 1 s)
 float GetATanOfXY(float x, float y); // 0x54cbd0
 extern float gTimeStep;  // 0xc0fd50
-float gProbeGroundZ; // 0xbfd3a0 ground z (hit z, or the bbox bottom of a small hit model), >= 0
+extern float gProbeGroundZ; // 0xbfd3a0 ground z (hit z, or the bbox bottom of a small hit model), >= 0
 extern CCamShakeEntry_94 gCamTable_bfc0c0_5235[6];                  // 0xbfc0c0: six CCamShakeEntry_94 entries (see 0x51a240; the static initializer's count)
 float Func_516610(float x, int n);   // 0x516610 x rounded at n decimals
 void Func_5166b0(CVector* v, int n); // 0x5166b0 the same on a vector
@@ -87,7 +87,7 @@ float GetATanOfXY(float x, float y);                      // 0x54cbd0
 float GetATanOfXY(float x, float y);                           // 0x54cbd0
 void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
 float GetATanOfXY(float x, float y);                   // 0x54cbd0
-float gShakeAngle; // 0xbfc06c shake angle (degrees)
+extern float gShakeAngle; // 0xbfc06c shake angle (degrees)
 extern float gNearClip;  // 0xccef2c
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220

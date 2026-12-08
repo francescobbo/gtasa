@@ -10,6 +10,7 @@
 #include "PedShelterAttractor.h"
 #include "PedAttractorManager.h"
 #include <string.h>
+#include "PlacementNew.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "Matrix.h"
@@ -1389,15 +1390,20 @@ matched:
         else
             t = new CTaskComplexUseAttractor(found);
     } else {
-        int q = found->field_20 - found->field_1c;
-        int slot = -1;
-        for (int i = 0; i < q; i++) {
-            if (found->field_1c[i] == ped) {
-                slot = i;
-                break;
-            }
+        // the original allocates first (before the slot search) and constructs in place; a null block skips both
+        void* mem = CTask::operator new(sizeof(CTaskComplexWaitAtAttractor));
+        t = 0;
+        if (mem != 0) {
+            // two construct sites in the original, both on the same block: the slot found in the loop, or -1
+            int q = found->field_20 - found->field_1c;
+            int i = 0;
+            while (i < q && found->field_1c[i] != ped)
+                i++;
+            if (i < q)
+                t = ::new (mem) CTaskComplexWaitAtAttractor(found, i);
+            else
+                t = ::new (mem) CTaskComplexWaitAtAttractor(found, -1);
         }
-        t = new CTaskComplexWaitAtAttractor(found, slot);
     }
     found->SetTaskForPed(ped, t);
     return true;

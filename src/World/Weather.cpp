@@ -173,7 +173,7 @@ CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
 // the shadow volume of the record's entity (`vehicle`: bikes use their lean matrix) as triangles
 // into rec->data: lit triangles (and their silhouette edges, by toggling) at the mesh, the others
 // pushed len along the light; then each silhouette edge as a quad
-static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool vehicle) {
+__forceinline static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool vehicle) {
     CBike* e = (CBike*)rec->id;
     CColData* sd = ((CEntity*)e)->GetColModel()->m_pColData;
     if (!sd || sd->m_nNumShadowTriangles != rec->numTris)
@@ -272,8 +272,7 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
         out[5] = uo;
         rec->fc += 6;
     }
-    inv.~CMatrix();
-    return true;
+    return true; // inv's dtor (0x5b1130) runs at the scope's end, once
 }
 // a vehicle's shadow volume (5 units long, 40 for helicopters and planes)
 // 0x7588e0 target: ?BuildVehicleShadow_7588e0@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
@@ -332,7 +331,7 @@ __declspec(noinline) void MoveRec_759870(CStencilShadowObject** from, CStencilSh
 extern int gNumTempIndices;                                             // 0xced2a0
 extern int gNumTempVerts;                                               // 0xced22c
 void Func_551d80();                                                     // 0x551d80
-static void DrawShadowBatch_759() {
+__forceinline static void DrawShadowBatch_759() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)0);
     Func_551d80();
     if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x18)) {
@@ -415,7 +414,23 @@ __declspec(noinline) void CStencilShadowObject::Release() {
         RwFree(r->data);
         r->data = 0;
     }
-    MoveRec_759870(&gRecUsed_d0bba4, &gFreeRecs_d0bba0, r);
+    // MoveRec_759870(&gRecUsed_d0bba4, &gFreeRecs_d0bba0, r), written out: the original inlines it here
+    CStencilShadowObject* prev = r->prev;
+    if (!prev) {
+        gRecUsed_d0bba4 = r->next;
+        if (r->next)
+            r->next->prev = 0;
+    } else if (!r->next) {
+        prev->next = 0;
+    } else {
+        r->next->prev = prev;
+        prev->next = r->next;
+    }
+    r->next = gFreeRecs_d0bba0;
+    r->prev = 0;
+    gFreeRecs_d0bba0 = r;
+    if (r->next)
+        r->next->prev = r;
 }
 
 // releases every record on the active list (entity reference, data) and moves it to the free list
@@ -458,7 +473,7 @@ void ReleaseAllRecs_75a0a0() {
 // ---- stencil shadows (0x759db0 .. 0x75ad60)
 static inline int Fl_75a(float v) { return (int)floorf(v); }
 // signed squared distance from p to the entity's bounding sphere (negative inside)
-static float SphereDist_75(CEntity* e, CVector* p) {
+__forceinline static float SphereDist_75(CEntity* e, CVector* p) {
     CColModel* col = e->GetColModel();
     CVector c;
     if (e->m_matrix) {
@@ -586,7 +601,7 @@ static inline bool EntityGone_75a(CEntity* e) {
                                   ((((CObject*)e)->m_objectFlags >> 10) & 1));
 }
 // a free record for the entity (kind 1 world object, 2 vehicle) with room for its shadow triangles
-static void TakeRec_75a(CEntity* e, char kind) {
+__forceinline static void TakeRec_75a(CEntity* e, char kind) {
     CStencilShadowObject* r = gFreeRecs_d0bba0;
     CColData* sd = e->GetColModel()->m_pColData;
     if (sd && (sd->field_7 & 4)) {
@@ -1477,7 +1492,7 @@ void Func_75d000() {
         return;
     if (FindPlayerPed(-1) && FindPlayerPed(-1)->m_areaCode)
         return;
-    if (CamPos_75d()->z > 900.0)
+    if (PLACEABLE_POS(&gCamera)->z > 900.0)
         return;
     if (gCamera.GetLookingLRBFirstPerson()) {
         CVehicle* v = FindPlayerVehicle(-1, false);
@@ -1508,8 +1523,7 @@ void Func_75d000() {
         float half = (float)(radius * 0.5);
         float top = (float)(40.0 + 0.0);
         for (int i = n; i != 0; i--) {
-            char prt[0x2c];
-            ((CFxPrtMult*)prt)->SetUp_4b29d0(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
+            CFxPrtMult prt(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f); // the ctor (0x4b2990), on the stack
             CVector vel;
             vel.x = vel.y = vel.z = 0.0f;
             float d = RandomFloat(0.0f, half);
@@ -1519,8 +1533,8 @@ void Func_75d000() {
                 a = (float)((rand() & 0xff) * 0.024531250819563866);
             else
                 a = (float)(((rr & 0xff) - 0x80) * 0.0062500000931322575 + gCamera.field_150);
-            float x = sinf(a) * d + CamPos_75d()->x;
-            float y = cosf(a) * d + CamPos_75d()->y;
+            float x = sinf(a) * d + PLACEABLE_POS(&gCamera)->x;
+            float y = cosf(a) * d + PLACEABLE_POS(&gCamera)->y;
             CVector pt;
             pt.x = x + 0.0f;
             pt.y = 0.0f + y;
@@ -1542,7 +1556,7 @@ void Func_75d000() {
                 o = (float)(o * 30.0 - 15.0);
                 p.y = o + p.y;
                 rand(); // sic: its result is not used
-                gFx.prt_splash->AddParticle(&p, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, 0);
+                gFx.prt_splash->AddParticle(&p, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, 0);
             }
         }
     }
@@ -1555,9 +1569,8 @@ void Func_75d000() {
         g_d0d0c8 = 0.0f;
     float m = g_d0d0c8 * gWindScale_94d76c;
     g_d0d0c8 = 1.0f < m ? 1.0f : m;
-    char prt[0x2c];
-    ((CFxPrtMult*)prt)->SetUp_4b29d0(0.9f, 0.9f, 1.0f, g_d0d0c8, 1.0f, 0.0f, 0.2f);
-    CVector c = *CamPos_75d();
+    CFxPrtMult prt(0.9f, 0.9f, 1.0f, g_d0d0c8, 1.0f, 0.0f, 0.2f); // the ctor (0x4b2990), on the stack
+    CVector c = *PLACEABLE_POS(&gCamera);
     CVector p;
     p.x = (float)(gCamera.field_974.up.x * 10.0 + c.x);
     p.y = (float)(gCamera.field_974.up.y * 10.0) + c.y;
@@ -1569,7 +1582,7 @@ void Func_75d000() {
     vel.x = (float)(gWindDir.x * 15.0);
     vel.y = (float)(gWindDir.y * 15.0);
     vel.z = (float)(gWindDir.z * 15.0);
-    gFx.prt_sand2->AddParticle(&p, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, 0);
+    gFx.prt_sand2->AddParticle(&p, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, 0);
 }
 
 extern int g_c0d060;                   // 0xc0d060
@@ -1598,7 +1611,7 @@ void RenderRainStreaks() {
     gNumRainStreaks = n;
     if (n == 0 || WheelEffectsInterior() || PlayerNoRain() || 0.0f < gUnderWaterness || gCurrArea != 0)
         return;
-    if (CamPos_75d()->z > 900.0)
+    if (PLACEABLE_POS(&gCamera)->z > 900.0)
         return;
     gNumTempIndices = 0;
     gNumTempVerts = 0;
@@ -1615,23 +1628,23 @@ void RenderRainStreaks() {
         }
     }
     for (int i = 0; i < 32; i++) {
-        CVector* c = CamPos_75d();
+        CVector* c = PLACEABLE_POS(&gCamera);
         CVector d;
         d.x = (float)gStreakX_d0d0d8[i] - c->x;
         d.y = (float)gStreakY_d0d0d4[i] - c->y;
         float zf = (float)gStreakZ_d0d0d0[i];
         d.z = zf - c->z;
         if (gStreakA_d0d0cc[i] == 0 || !(0.0f < zf) || d.Magnitude() > 8.0f) {
-            c = CamPos_75d();
+            c = PLACEABLE_POS(&gCamera);
             float r = Rnd_75d();
             r = (float)(r * 5.0 - 2.5);
             gStreakX_d0d0d8[i] = (int)(gCamera.field_974.up.x * 6.0 + c->x + r);
-            c = CamPos_75d();
+            c = PLACEABLE_POS(&gCamera);
             r = Rnd_75d();
             double b = gCamera.field_974.up.y * 6.0 + c->y;
             r = (float)(r * 5.0 - 2.5);
             gStreakY_d0d0d4[i] = (int)(b + r);
-            c = CamPos_75d();
+            c = PLACEABLE_POS(&gCamera);
             r = Rnd_75d();
             b = gCamera.field_974.up.z * 6.0 + c->z;
             r = (float)(r * 5.0 - 2.5);
@@ -2197,8 +2210,11 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
                 if (x == gExtraCellsX_d0d260[i] && y == gExtraCellsY_d0d250[i]) {
                     int last = gNumExtraCells_d0d270 - 1;
                     if (i < last) {
-                        memmove(&gExtraCellsY_d0d250[i], &gExtraCellsY_d0d250[i + 1], (last - i) * 4);
-                        memmove(&gExtraCellsX_d0d260[i], &gExtraCellsX_d0d260[i + 1], (last - i) * 4);
+                        // the original copies inline (no memmove call): shift both arrays down over slot i
+                        for (int k = i; k < last; k++) {
+                            gExtraCellsY_d0d250[k] = gExtraCellsY_d0d250[k + 1];
+                            gExtraCellsX_d0d260[k] = gExtraCellsX_d0d260[k + 1];
+                        }
                     }
                     gNumExtraCells_d0d270--;
                     i = 4; // sic: ends the search
@@ -2417,7 +2433,7 @@ CCullZone* Func_760500() {
     return 0;
 }
 
-static void SetZone_760(CCullZone* z, const CVector* c, float ax, float ay, float zb, float bx,
+__forceinline static void SetZone_760(CCullZone* z, const CVector* c, float ax, float ay, float zb, float bx,
                         float by, float zt) {
     z->x = (short)(c->x - ax - bx);
     z->y = (short)(c->y - ay - by);

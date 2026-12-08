@@ -34,7 +34,7 @@ template <class T>
 class CTaskComplexSeekEntity : public CTaskComplex {
 public:
     CTaskComplexSeekEntity(CEntity* e, int time, int retargetTime, float radius, float radius2, float field_24,
-                           bool b0, bool b1);
+                           bool b0, bool b1); // 0x46fc70
     ~CTaskComplexSeekEntity();
     CTask* Clone();
     int GetTaskType();

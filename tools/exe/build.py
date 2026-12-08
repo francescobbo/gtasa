@@ -1172,15 +1172,15 @@ def main():
         f.write("\n".join(f'"{a}"' for a in cmd[1:]) + "\n")
     r = subprocess.run([LINK, "@" + win(rsp)], capture_output=True, text=True)
     msgs = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
-    # Units being edited by other agents can define the same symbol twice (LNK2005). Rather than
-    # stop the bring-up, relink taking the first definition, and say so.
+    # A symbol defined by two units (LNK2005) is a bug in src/: the unit split must leave one definition and
+    # an `extern` elsewhere (clang/ld64 on the port refuses duplicates too). Fail instead of relinking with
+    # /FORCE:MULTIPLE, so a new duplicate shows up at once.
     errs = [l for l in msgs if " error LNK" in l]
     forced = False
-    if r.returncode and errs and all("LNK2005" in l or "LNK1169" in l for l in errs):
-        r = subprocess.run([LINK, "@" + win(rsp), "/FORCE:MULTIPLE"], capture_output=True, text=True)
-        warn(f"link: {len([l for l in errs if 'LNK2005' in l])} duplicate definitions, relinked with /FORCE:MULTIPLE")
-        msgs = [l for l in msgs if "LNK2005" in l][:10]
-        forced = True
+    dups = [l for l in errs if "LNK2005" in l]
+    if dups:
+        warn(f"link: {len(dups)} duplicate definitions (LNK2005): one definition per symbol, `extern` in the other unit")
+        msgs = dups[:20]
     for l in msgs:
         warn("link: " + l)
     if r.returncode and not msgs:  # e.g. link.exe crashing under Wine prints nothing

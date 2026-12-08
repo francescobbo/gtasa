@@ -1122,6 +1122,11 @@ CTask* CTaskComplexSeekEntityXYOffset::Clone() {
     return t;
 }
 
+// CreateSubTask inlines the Timed ctor (the original calls base ctor 0x65fb50 with (veh, 0, 0), then
+// stores the Timed vtable and the fields); this unit defines it inline so the base call is emitted here.
+inline CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+
 // 0x68db20
 CTask* CTaskComplexSeekEntityXYOffset::CreateSubTask(int type, CPed* ped) {
     CVector pt;
@@ -1135,7 +1140,12 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateSubTask(int type, CPed* ped) {
             if (flags & 2) {
                 seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f));
             }
-            seq->AddTask(new CTaskSimpleStandStill(100, 0, 0, 8.0f));
+            // the original tests the standstill's new for null and passes the pointer to AddTask on both paths (sic codegen)
+            CTaskSimpleStandStill* standStill = new CTaskSimpleStandStill(100, 0, 0, 8.0f);
+            if (standStill)
+                seq->AddTask(standStill);
+            else
+                seq->AddTask(0);
             return (CTask*)seq;
         }
         case 0x2c0:
@@ -1490,7 +1500,7 @@ CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* p) {
             if (RandomRange(0, 0x1e) == 0x14) {
                 CPed* o = field_c->membership.GetMember(RandomRange(0, field_c->membership.CountMembers()));
                 if (o == ped)
-                    o = field_c->membership.leader;
+                    o = field_c->membership.GetLeader();
                 if (o) {
                     return new CTaskComplexTurnToFaceEntityOrCoord(o, 0.5f, 0.2f);
                 }
@@ -1506,6 +1516,8 @@ CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* p) {
             t->moveState = 7;
             return t;
         }
+        // the original's bit2-false path builds the same stand (a second site after the seek block)
+        return new CTaskSimpleStandStill(500, 0, 0, 8.0f);
     } else if (field_10 && field_10->IsPlayer())
         ped->Say(0x5a, 0, 0.3f, 0, 0, 0);
     return new CTaskSimpleStandStill(500, 0, 0, 8.0f);

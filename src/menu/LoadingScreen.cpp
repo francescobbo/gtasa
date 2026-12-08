@@ -648,7 +648,6 @@ int gLoadingCount_940a08 = -1; // 0x940a08 loading steps so far (0x8c in all)
 int gLoadingFirst_940a0c = -1; // 0x940a0c step of the first screen change, -1 before
 extern float gLoadingProgress;   // 0xc36440: percent
 extern float gLoadingLastTime;   // 0xc3644c: seconds
-DWORD GetTimeMsPrecise();        // 0x779260
 CMenuPanel* gMenus_c36470[2]; // 0xc36470
 extern char gMenuUsed_c36478 [2];
 void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
@@ -1029,7 +1028,7 @@ void LoadingScreenStep() {
     if (gLoadingFirst_940a0c != -1)
         gLoadingProgress = (float)(gLoadingCount_940a08 - gLoadingFirst_940a0c) * (float)100.0 /
                            (float)(0x8c - gLoadingFirst_940a0c);
-    float t = (float)GetTimeMsPrecise() / (float)1000.0;
+    float t = (float)Func_637260() / (float)1000.0; // the original reads the ms timer (0x637260), not the precise one
     float d = t - gLoadingLastTime;
     if (gLoadingCount_940a08 == 0x8c) {
         NextLoadingScreen_59d3f0(1);

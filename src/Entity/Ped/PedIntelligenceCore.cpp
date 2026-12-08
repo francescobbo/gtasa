@@ -324,14 +324,16 @@ void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
         CEventGroup* events = GetEventGroup();
         if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
             if (!events->HasScriptCommandOfTaskType(0x2c5)) {
-                CTask* t;
+                // the event is written out per branch, as in the original
                 if (this->m_TaskMgr.primary[4]->GetTaskType() == 0x2c5) {
-                    t = new CTaskSimpleCarDriveTimed((m_pPed)->m_pVehicle, 0);
+                    CTask* t = new CTaskSimpleCarDriveTimed((m_pPed)->m_pVehicle, 0);
+                    CEventScriptCommand ev(3, t, false);
+                    events->Add(&ev, 0);
                 } else {
-                    t = new CTaskSimpleCarDrive((m_pPed)->m_pVehicle, 0, 0);
+                    CTask* t = new CTaskSimpleCarDrive((m_pPed)->m_pVehicle, 0, 0);
+                    CEventScriptCommand ev(3, t, false);
+                    events->Add(&ev, 0);
                 }
-                CEventScriptCommand ev(3, t, false);
-                events->Add(&ev, 0);
             }
         } else if (!events->HasScriptCommandOfTaskType(0xcb)) {
             CTask* t = new CTaskSimpleStandStill(0, false, false, 8.0f);

@@ -325,7 +325,7 @@ static void SetColour_46d(char* p, unsigned char r, unsigned char g, unsigned ch
 }
 static void SetColour_46d(unsigned char* p, unsigned char r, unsigned char g, unsigned char b, unsigned char a) { SetColour_46d((char*)p, r, g, b, a); }
 // the intro text line's defaults (InitScripts 0x46dbb0, ProcessScripts 0x46ef30)
-static void ResetIntroText_46d(tScriptText* e, float wrapX, float centreSize) {
+__forceinline static void ResetIntroText_46d(tScriptText* e, float wrapX, float centreSize) {
     e->Scale[0] = 0.48f;
     e->Scale[1] = 1.12f;
     SetColour_46d(e->Color, 0xe1, 0xe1, 0xe1, 0xff);
@@ -721,7 +721,7 @@ void ProcessScripts() {
         return;
     gCommandsThisFrame_abc168 = 0;
     gScriptsThisFrame_abc16c = 0;
-    int ms = (int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
+    int ms = (int)(unsigned)(gTimeStep_c0fd4c / 50.0 * 1000.0);
     gScrB.UpdateTimers();
     gStuckCars.Process();
     MissionCleanUp.CheckCollisionLoaded();

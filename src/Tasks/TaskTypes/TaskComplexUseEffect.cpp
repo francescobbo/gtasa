@@ -67,7 +67,7 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed* ped, int prio, CEvent* event) {
                     d.x = op->x - ((CTaskComplexGoToAttractor*)sub)->m_AttractPos.x;
                     d.y = op->y - ((CTaskComplexGoToAttractor*)sub)->m_AttractPos.y;
                     d.z = 0.0f;
-                    if (d.Magnitude() < 2.25f && ((CPed*)o)->m_nMoveState == 1 /* t is 2/3: CEventPedCollisionWithPed(+Player), +0x14 the other ped */)
+                    if (d.MagnitudeSqr() < 2.25f && ((CPed*)o)->m_nMoveState == 1 /* t is 2/3: CEventPedCollisionWithPed(+Player), +0x14 the other ped */)
                         m_bAbort = true;
                 }
             }

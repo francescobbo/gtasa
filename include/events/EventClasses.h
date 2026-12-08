@@ -18,7 +18,7 @@ class CTask;
 class CEventAcquaintancePed : public CEventEditableResponse { // vtable 0x8a4d34
 public:
     CEventAcquaintancePed(CPed* ped); // 0x4b7090
-    ~CEventAcquaintancePed();
+    ~CEventAcquaintancePed(); // 0x4b7100
     // the original builds it in a stack buffer and calls ctor and dtor out of line (Entity/Ped/PedIntelligenceCore.cpp)
     void* Func_4b7090(CPed* ped);
     void Func_4b7100();
@@ -97,7 +97,7 @@ public:
 class CEventAttractor : public CEventEditableResponse { // vtable 0x8a4c94
 public:
     CEventAttractor(C2dEffect* effect, CEntity* entity, bool b); // 0x4b6bc0
-    ~CEventAttractor();
+    ~CEventAttractor();                     // 0x4b6c70
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -345,7 +345,7 @@ public:
 class CEventGroupEvent : public CEvent { // vtable 0x8a48ec
 public:
     CEventGroupEvent(CPed* ped, CEvent* ev); // 0x4b5800
-    ~CEventGroupEvent();
+    ~CEventGroupEvent(); // 0x4b58a0
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -821,8 +821,8 @@ public:
 
 class CEventPotentialWalkIntoObject : public CEventEditableResponse { // vtable 0x8a49c4
 public:
-    CEventPotentialWalkIntoObject(CObject* object, int moveState);
-    ~CEventPotentialWalkIntoObject();
+    CEventPotentialWalkIntoObject(CObject* object, int moveState); // 0x4b5e10
+    ~CEventPotentialWalkIntoObject();                              // 0x4b5ec0
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -835,7 +835,7 @@ public:
 
 class CEventPotentialWalkIntoPed : public CEventEditableResponse { // vtable 0x8a4a0c
 public:
-    ~CEventPotentialWalkIntoPed();
+    ~CEventPotentialWalkIntoPed();          // 0x4b5ff0
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -878,7 +878,7 @@ class CTask;
 class CEventScriptCommand : public CEvent { // vtable 0x8a4e64
 public:
     CEventScriptCommand(int a, CTask* task, bool b); // 0x4b82d0
-    ~CEventScriptCommand();
+    ~CEventScriptCommand(); // 0x4b8320
     int GetEventType();
     int GetEventPriority(); // 0x4b8400
     int GetLifeTime();
@@ -1003,7 +1003,7 @@ public:
 class CEventVehicleDamage : public CEventEditableResponse { // vtable 0x8a50a4
 public:
     CEventVehicleDamage(CVehicle* veh, CEntity* by, int weapon); // 0x4b91f0
-    ~CEventVehicleDamage();
+    ~CEventVehicleDamage();                                                    // 0x4b92b0
     int GetEventPriority();
     int GetLifeTime();
     float GetLocalSoundLevel();
@@ -1072,8 +1072,8 @@ public:
 
 class CEventVehicleOnFire : public CEventEditableResponse { // vtable 0x8a4f3c
 public:
-    CEventVehicleOnFire(class CVehicle* vehicle);
-    ~CEventVehicleOnFire();
+    CEventVehicleOnFire(class CVehicle* vehicle); // 0x4b89d0
+    ~CEventVehicleOnFire();                       // 0x4b8a80
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();

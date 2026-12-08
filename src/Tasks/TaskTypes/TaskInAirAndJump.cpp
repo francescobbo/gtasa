@@ -1261,7 +1261,7 @@ CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
                 if (air->m_pAnim) {
                     air->m_pAnim->flags |= 4;
                     air->m_pAnim->blendDelta = -8.0f;
-                    air->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+                    air->m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                     ((CTaskSimpleInAir*)m_pSubTask)->m_pAnim = 0;
                 }
                 if (ped->m_moveSpeed[2] < -0.1f)

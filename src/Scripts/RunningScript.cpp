@@ -459,7 +459,7 @@ void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
         case 0xb: { // local 8-byte (the original calls 0x468b90; here the inline GetLocalVariable)
             unsigned short i = *(unsigned short*)ip;
             ip += 2;
-            strncpy(out, (char*)GetLocalVariable(i), 8);
+            strncpy(out, (char*)GetLocalVariableOutOfLine(i), 8);
             return;
         }
         case 0xc:
@@ -519,7 +519,7 @@ void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
         case 0x11: { // local 16-byte (the original calls 0x468b90; here the inline GetLocalVariable)
             unsigned short i = *(unsigned short*)ip;
             ip += 2;
-            strncpy(out, (char*)GetLocalVariable(i), size < 0x10 ? size : 0x10);
+            strncpy(out, (char*)GetLocalVariableOutOfLine(i), size < 0x10 ? size : 0x10);
             return;
         }
     }

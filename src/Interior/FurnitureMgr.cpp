@@ -62,86 +62,86 @@
 #include "LinkList.h"
 #include "rw_api.h"
 #include "MenuMgr.h"
-unsigned short g_93fd80 = 65535; // 0x93fd80
-unsigned short g_93fd88 = 65535; // 0x93fd88
-unsigned short g_93fd8c = 65535; // 0x93fd8c
-unsigned short g_93fdb0 = 65535; // 0x93fdb0
-unsigned short g_93fdb4 = 65535; // 0x93fdb4
-unsigned short g_93fdb8 = 65535; // 0x93fdb8
-unsigned short gModelId_93fdbc = 65535; // 0x93fdbc
-unsigned short gModelId_93fdc0 = 65535; // 0x93fdc0
-unsigned short gModelId_93fdc4 = 65535; // 0x93fdc4
-unsigned short gModelId_93fdc8 = 65535; // 0x93fdc8
-unsigned short g_93fdcc = 65535; // 0x93fdcc
-unsigned short gModelId_93fdd8 = 65535; // 0x93fdd8
-unsigned short gModelId_93fddc = 65535; // 0x93fddc
-unsigned short g_93fde0 = 65535; // 0x93fde0
-unsigned short g_93fde4 = 65535; // 0x93fde4
-unsigned short g_93fde8 = 65535; // 0x93fde8
-unsigned short g_93fdec = 65535; // 0x93fdec
-unsigned short gModelId_93fdf0 = 65535; // 0x93fdf0
-unsigned short g_93fdf4 = 65535; // 0x93fdf4
-unsigned short g_93fdf8 = 65535; // 0x93fdf8
-unsigned short g_93fdfc = 65535; // 0x93fdfc
-unsigned short g_93fe00 = 65535; // 0x93fe00
-unsigned short gModelId_93fe10 = 65535; // 0x93fe10
-unsigned short g_93fe14 = 65535; // 0x93fe14
-unsigned short g_93fe18 = 65535; // 0x93fe18
-unsigned short gModelId_93fe38 = 65535; // 0x93fe38
-unsigned short gModelId_93fe3c = 65535; // 0x93fe3c
-unsigned short gModelId_93fe58 = 65535; // 0x93fe58
-unsigned short gModelId_93fe60 = 65535; // 0x93fe60
-unsigned short gModelId_93fe64 = 65535; // 0x93fe64
-unsigned short gPickupModel_93fe68 = 65535; // 0x93fe68
-unsigned short g_93fe6c = 65535; // 0x93fe6c
-unsigned short gModel_93fe7c = 65535; // 0x93fe7c
-unsigned short g_93fe80 = 65535; // 0x93fe80
-unsigned short g_93fe84 = 65535; // 0x93fe84
-unsigned short g_93fe98 = 65535; // 0x93fe98
-unsigned short g_93fe9c = 65535; // 0x93fe9c
-unsigned short gModelId_93fea0 = 65535; // 0x93fea0
-unsigned short gModelId_93fea4 = 65535; // 0x93fea4
-unsigned short g_93fea8 = 65535; // 0x93fea8
-unsigned short g_93feac = 65535; // 0x93feac
-unsigned short gModelId_93feb0 = 65535; // 0x93feb0
-unsigned short gModelId_93feb4 = 65535; // 0x93feb4
-unsigned short g_93feb8 = 65535; // 0x93feb8
-unsigned short gModelId_93fec4 = 65535; // 0x93fec4
-unsigned short gModelId_93fec8 = 65535; // 0x93fec8
-unsigned short gModelId_93fecc = 65535; // 0x93fecc
-unsigned short gModelId_93fed0 = 65535; // 0x93fed0
-unsigned short gModelId_93fed4 = 65535; // 0x93fed4
-unsigned short g_93fed8 = 65535; // 0x93fed8
-unsigned short g_93fedc = 65535; // 0x93fedc
-unsigned short g_93fee0 = 65535; // 0x93fee0
-unsigned short g_93fee4 = 65535; // 0x93fee4
-unsigned short gModelId_93fee8 = 65535; // 0x93fee8
-unsigned short gModelId_93feec = 65535; // 0x93feec
-unsigned short gModelId_93fef0 = 65535; // 0x93fef0
-unsigned short g_93fef4 = 65535; // 0x93fef4
-unsigned short g_93fef8 = 65535; // 0x93fef8
-unsigned short gModelId_93ff04 = 65535; // 0x93ff04
-unsigned short gModelId_93ff08 = 65535; // 0x93ff08
-unsigned short gModelId_93ff0c = 65535; // 0x93ff0c
-unsigned short gModelId_93ff10 = 65535; // 0x93ff10
-unsigned short gModelId_93ff18 = 65535; // 0x93ff18
-unsigned short g_93ff1c = 65535; // 0x93ff1c
-unsigned short g_93ff24 = 65535; // 0x93ff24
-unsigned short gModelId_93ff28 = 65535; // 0x93ff28
-unsigned short g_93ff2c = 65535; // 0x93ff2c
-unsigned short gModelId_93ff30 = 65535; // 0x93ff30
-unsigned short g_93ffd0 = 65535; // 0x93ffd0
-unsigned short gModelId_93ffd4 = 65535; // 0x93ffd4
-unsigned short g_93ffe0 = 65535; // 0x93ffe0
-unsigned short gModel_93fffc = 65535; // 0x93fffc
-unsigned short gModelA = 65535; // 0x940000
-unsigned short g_940004 = 65535; // 0x940004
-unsigned short gModelB = 65535; // 0x940008
-unsigned short gModelD = 65535; // 0x94000c
+extern unsigned short g_93fd80; // 0x93fd80
+extern unsigned short g_93fd88; // 0x93fd88
+extern unsigned short g_93fd8c; // 0x93fd8c
+extern unsigned short g_93fdb0; // 0x93fdb0
+extern unsigned short g_93fdb4; // 0x93fdb4
+extern unsigned short g_93fdb8; // 0x93fdb8
+extern unsigned short gModelId_93fdbc; // 0x93fdbc
+extern unsigned short gModelId_93fdc0; // 0x93fdc0
+extern unsigned short gModelId_93fdc4; // 0x93fdc4
+extern unsigned short gModelId_93fdc8; // 0x93fdc8
+extern unsigned short g_93fdcc; // 0x93fdcc
+extern unsigned short gModelId_93fdd8; // 0x93fdd8
+extern unsigned short gModelId_93fddc; // 0x93fddc
+extern unsigned short g_93fde0; // 0x93fde0
+extern unsigned short g_93fde4; // 0x93fde4
+extern unsigned short g_93fde8; // 0x93fde8
+extern unsigned short g_93fdec; // 0x93fdec
+extern unsigned short gModelId_93fdf0; // 0x93fdf0
+extern unsigned short g_93fdf4; // 0x93fdf4
+extern unsigned short g_93fdf8; // 0x93fdf8
+extern unsigned short g_93fdfc; // 0x93fdfc
+extern unsigned short g_93fe00; // 0x93fe00
+extern unsigned short gModelId_93fe10; // 0x93fe10
+extern unsigned short g_93fe14; // 0x93fe14
+extern unsigned short g_93fe18; // 0x93fe18
+extern unsigned short gModelId_93fe38; // 0x93fe38
+extern unsigned short gModelId_93fe3c; // 0x93fe3c
+extern unsigned short gModelId_93fe58; // 0x93fe58
+extern unsigned short gModelId_93fe60; // 0x93fe60
+extern unsigned short gModelId_93fe64; // 0x93fe64
+extern unsigned short gPickupModel_93fe68; // 0x93fe68
+extern unsigned short g_93fe6c; // 0x93fe6c
+extern unsigned short gModel_93fe7c; // 0x93fe7c
+extern unsigned short g_93fe80; // 0x93fe80
+extern unsigned short g_93fe84; // 0x93fe84
+extern unsigned short g_93fe98; // 0x93fe98
+extern unsigned short g_93fe9c; // 0x93fe9c
+extern unsigned short gModelId_93fea0; // 0x93fea0
+extern unsigned short gModelId_93fea4; // 0x93fea4
+extern unsigned short g_93fea8; // 0x93fea8
+extern unsigned short g_93feac; // 0x93feac
+extern unsigned short gModelId_93feb0; // 0x93feb0
+extern unsigned short gModelId_93feb4; // 0x93feb4
+extern unsigned short g_93feb8; // 0x93feb8
+extern unsigned short gModelId_93fec4; // 0x93fec4
+extern unsigned short gModelId_93fec8; // 0x93fec8
+extern unsigned short gModelId_93fecc; // 0x93fecc
+extern unsigned short gModelId_93fed0; // 0x93fed0
+extern unsigned short gModelId_93fed4; // 0x93fed4
+extern unsigned short g_93fed8; // 0x93fed8
+extern unsigned short g_93fedc; // 0x93fedc
+extern unsigned short g_93fee0; // 0x93fee0
+extern unsigned short g_93fee4; // 0x93fee4
+extern unsigned short gModelId_93fee8; // 0x93fee8
+extern unsigned short gModelId_93feec; // 0x93feec
+extern unsigned short gModelId_93fef0; // 0x93fef0
+extern unsigned short g_93fef4; // 0x93fef4
+extern unsigned short g_93fef8; // 0x93fef8
+extern unsigned short gModelId_93ff04; // 0x93ff04
+extern unsigned short gModelId_93ff08; // 0x93ff08
+extern unsigned short gModelId_93ff0c; // 0x93ff0c
+extern unsigned short gModelId_93ff10; // 0x93ff10
+extern unsigned short gModelId_93ff18; // 0x93ff18
+extern unsigned short g_93ff1c; // 0x93ff1c
+extern unsigned short g_93ff24; // 0x93ff24
+extern unsigned short gModelId_93ff28; // 0x93ff28
+extern unsigned short g_93ff2c; // 0x93ff2c
+extern unsigned short gModelId_93ff30; // 0x93ff30
+extern unsigned short g_93ffd0; // 0x93ffd0
+extern unsigned short gModelId_93ffd4; // 0x93ffd4
+extern unsigned short g_93ffe0; // 0x93ffe0
+extern unsigned short gModel_93fffc; // 0x93fffc
+extern unsigned short gModelA; // 0x940000
+extern unsigned short g_940004; // 0x940004
+extern unsigned short gModelB; // 0x940008
+extern unsigned short gModelD; // 0x94000c
 unsigned short g_currFurnitureId; // 0xc384f0
 unsigned short g_currSubGroupId; // 0xc384f4
-CPedStat* gPedStats_c98f84; // 0xc98f84
-RpLight* gExtraLights[6]; // 0xd13c48
+extern CPedStat* gPedStats_c98f84; // 0xc98f84
+extern RpLight* gExtraLights[6]; // 0xd13c48
 
 // Unit 0x5d7270-0x5df790 (split from Collision/BoxOwner.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
@@ -150,16 +150,16 @@ class CAnimGroupSlotWrapper;
 void Func_5e31d0(int);          // 0x5e31d0
 void Func_5e3190(int);          // 0x5e3190
 extern short gGroupCounts[60];    // 0xc9c018
-short gPedGroupCounts[36]; // 0xc9bfd0 36 entries: gap to gGroupCounts (0xc9c018) is 36 shorts; index 29 used (Streaming.cpp:542)
+extern short gPedGroupCounts[36]; // 0xc9bfd0 36 entries: gap to gGroupCounts (0xc9c018) is 36 shorts; index 29 used (Streaming.cpp:542)
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 bool FileSeek(FILE* f, int offset, int origin);    // 0x548930
 int FileClose(FILE* f);                             // 0x548970
 void LoadingScreen(const char* title, const char* text, const char*);    // 0x54e240: error message
-char gVersionString[0x40]; // 0xbffee0
+extern char gVersionString[0x40]; // 0xbffee0
 
-bool gField_cdb261; // 0xcdb261
+extern bool gField_cdb261; // 0xcdb261
 
 extern CText gText; // 0x949960
 int Func_5f1840();  // 0x5f1840
@@ -201,7 +201,7 @@ void SetCurrentTxd(int slot);             // 0x766020
 void PopCurrentTxd();                     // 0x765ce0
 void Func_5948e0();                       // 0x5948e0
 extern CSprite2d gFistSprite[6];  // 0xc3630c
-tSpriteNameMask gHudSpriteNames[6] = {{"fist", "fistm"}, {"siteM16", "siteM16m"}, {"siterocket", "siterocketm"}, {"radardisc", "radardiscA"}, {"radarRingPlane", "radarRingPlaneA"}, {"SkipIcon", "SkipIconA"}}; // 0x943f4c
+extern tSpriteNameMask gHudSpriteNames[6]; // 0x943f4c
 
 char* LoadLine(FILE* f);                                 // 0x547000
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0

@@ -257,7 +257,9 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     t->m_pHandling = h;
     this->m_nHandlingFlags = h->m_nHandlingFlags;
     CVehicle::SetModelIndex(model);
-    memset(this->m_aTrainNodes, 0, 0x44);
+    // 17 stores, not memset: the original unrolls the 0x44-byte clear inline (no call)
+    for (int i = 0; i < 17; i++)
+        this->m_aTrainNodes[i] = 0;
     BikeClumpNodes(this->m_rwObject, this->m_aTrainNodes);
     this->m_aDoors[2].m_axis = 2;
     this->m_aDoors[2].m_dirn = 0x14;
@@ -680,9 +682,14 @@ void CreateMissionTrain(CVector p, bool dir, int config, CTrain** out, CTrain** 
             t->field_5b8 &= 0x7f;
         if (!prev) {
             if (b) {
-                CVector* pos = t->m_matrix ? &t->m_matrix->pos : (CVector*)&t->m_placement;
-                *pos = p;
-                t->Func_706f90();
+                // the original calls Func_706f90 on both arms of the matrix test (two call sites)
+                if (t->m_matrix) {
+                    t->m_matrix->pos = p;
+                    t->Func_706f90();
+                } else {
+                    *t->m_placement.GetPos() = p;
+                    t->Func_706f90();
+                }
             }
             t->m_fLength = 0.0f;
         } else {
@@ -986,7 +993,7 @@ static void UpdateTrainStationStop_708(CTrain* engine, unsigned char preserve, u
     }
 }
 
-static void AdvanceTrainEngine_708(CTrain* train) {
+static __forceinline void AdvanceTrainEngine_708(CTrain* train) {
     float& speed = train->m_fTrainSpeed;
     float& distance = train->m_fCurrentRailDistance;
     float& throttle = train->m_fTrainGas;
@@ -1067,7 +1074,7 @@ float gDerailBendLimit = 0.996f; // 0x94b9a0 (0.996f; the bend limit of the dera
 
 // 0x708b41..0x709216 of CTrain::ProcessControl: the player's train. Pad -> gas/brake, the same speed
 // integration as AdvanceTrainEngine_708, then the derailment test (too fast round a sharp bend).
-static void ControlPlayerTrain_708(CTrain* train, CTrainNode* nodes, int count) {
+static __forceinline void ControlPlayerTrain_708(CTrain* train, CTrainNode* nodes, int count) {
     float& speed = train->m_fTrainSpeed;
     float& distance = train->m_fCurrentRailDistance;
     float& throttle = train->m_fTrainGas;
@@ -1164,7 +1171,7 @@ static float TrainNodeDistance_708(const CTrainNode& node) {
     return (float)(node.dist / 3.0);
 }
 
-static CVector TrainInterpolateNode_708(CTrainNode* nodes, int count, int node, float distance,
+static __forceinline CVector TrainInterpolateNode_708(CTrainNode* nodes, int count, int node, float distance,
                                         float length, float* fraction) {
     const CTrainNode& start = nodes[node];
     const CTrainNode& end = nodes[(node + 1) % count];

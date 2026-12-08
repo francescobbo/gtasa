@@ -27,7 +27,7 @@ static inline CVector V3_4a9(float x, float y, float z) {
     v.z = z;
     return v;
 }
-static inline float Clamp01_4a9(float v) {
+static __forceinline float Clamp01_4a9(float v) {
     if (1.0f < v)
         v = 1.0f;
     if (v < 0.0f)

@@ -1434,10 +1434,15 @@ void CAnimBlendNode::CalcDeltasCompressed() {
     }
     float d = q0[1] * q1[1] + q0[0] * q1[0] + q0[2] * q1[2] + q0[3] * q1[3];
     if (d < 0.0f) {
-        for (int i = 0; i < 4; i++) {
-            q1[i] = -q1[i];
-            b->rot[i] = (short)(int)(q1[i] * 4096.0);
-        }
+        // unrolled in the original: four _ftol calls, one per component
+        q1[0] = -q1[0];
+        b->rot[0] = (short)(int)(q1[0] * 4096.0);
+        q1[1] = -q1[1];
+        b->rot[1] = (short)(int)(q1[1] * 4096.0);
+        q1[2] = -q1[2];
+        b->rot[2] = (short)(int)(q1[2] * 4096.0);
+        q1[3] = -q1[3];
+        b->rot[3] = (short)(int)(q1[3] * 4096.0);
     }
     CalcSlerp_4da620(q0, q1, &theta, &invSin);
 }
@@ -2159,7 +2164,7 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
         if (a->UpdateBlend(ts) && a->hier->seqs) {
             CAnimManager::UncompressAnimation(a->hier);
             if (n < 11)
-                nodes[n++] = &a->nodes[0];
+                nodes[n++] = a->GetNode(0);
             if (a->flags & 0x20) {
                 totalLength += a->hier->totalTime / a->speed * a->blendAmount;
                 totalBlend += a->blendAmount;

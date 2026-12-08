@@ -1239,7 +1239,7 @@ static inline float Jitter_5ff(double k, double c) {
     float r = (float)(rand() / 32767.0);
     return (float)(r * k - c);
 }
-static inline bool NearCamera_5ff(CPed* p, CVector* foot) {
+static __forceinline bool NearCamera_5ff(CPed* p, CVector* foot) {
     if (!p->IsOnScreen())
         return false;
     CPlaceable* cam = &gCamera;
@@ -1445,19 +1445,23 @@ void CPed::ProcessFootsteps() {
             }
             if (!(0.2000000029802 < k))
                 goto land;
-            int ev;
-            if (0.0f < cur && !(cur - step > 0.0))
-                ev = 0x38;
-            else if (thr < cur && !(cur - step > thr))
-                ev = 0x39;
-            else
+            // the event body is written out per branch: the original repeats it for 0x38 and 0x39
+            if (0.0f < cur && !(cur - step > 0.0)) {
+                if (this->m_audio.m_bCanAddEvent) {
+                    float v = walk->animId == 0 ? 0.75f : 1.0f;
+                    float r = (float)log10(v);
+                    r = (float)(r * 20.0);
+                    au->Func_4ed9e0(0x38, r, v, 0, 0, 0, 0);
+                }
+            } else if (thr < cur && !(cur - step > thr)) {
+                if (this->m_audio.m_bCanAddEvent) {
+                    float v = walk->animId == 0 ? 0.75f : 1.0f;
+                    float r = (float)log10(v);
+                    r = (float)(r * 20.0);
+                    au->Func_4ed9e0(0x39, r, v, 0, 0, 0, 0);
+                }
+            } else
                 goto land;
-            if (this->m_audio.m_bCanAddEvent) {
-                float v = walk->animId == 0 ? 0.75f : 1.0f;
-                float r = (float)log10(v);
-                r = (float)(r * 20.0);
-                au->Func_4ed9e0(ev, r, v, 0, 0, 0, 0);
-            }
             goto land;
         }
         int foot;
@@ -1515,9 +1519,16 @@ void CPed::ProcessFootsteps() {
                 s2 = (float)(s2 - 0.1000000014901);
             }
         }
-        if (this->m_audio.m_bCanAddEvent)
-            au->Func_4ed9e0(foot ? 0x36 : 0x37, s1, s2, 0, 0, 0, 0);
-        AddFootstepEffects(foot, idleId);
+        // written out per foot: the original repeats the event and the effect for 0x36 and 0x37
+        if (foot) {
+            if (this->m_audio.m_bCanAddEvent)
+                au->Func_4ed9e0(0x36, s1, s2, 0, 0, 0, 0);
+            AddFootstepEffects(1, idleId);
+        } else {
+            if (this->m_audio.m_bCanAddEvent)
+                au->Func_4ed9e0(0x37, s1, s2, 0, 0, 0, 0);
+            AddFootstepEffects(0, idleId);
+        }
     }
 land:
     if (m_nPedFlags & 0x400) {

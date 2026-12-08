@@ -794,16 +794,20 @@ void CAutomobile::DoSoftGroundResistance(int* flags) {
 
 // one axle (front: wheels 0 and 2, rear: 1 and 3): drive, brake and steering forces through 0x710d00 per wheel on the
 // ground, the handbrake, and the spin of wheels in the air
+float Min(float a, float b); // 0x404350 (the smaller)
+
 // 0x6d2c90
 void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* speeds, CVector* points, float traction,
                               float accel, float brake, char front) {
     unsigned char hid = this->m_pHandling->m_nVehicleId;
     char driven = 0;
     // 0x6cde50 / 0x6cde70 on the handling manager: drive type not 'R' / not 'F'
-    if (front && gHandlingMgr.m_aVehicleHandling[hid].m_transmissionData.m_nDriveType != 'R')
+    if (front) {
+        if (gHandlingMgr.HasFrontWheelDrive(hid))
+            driven = 1;
+    } else if (gHandlingMgr.HasRearWheelDrive(hid)) {
         driven = 1;
-    else if (!front && gHandlingMgr.m_aVehicleHandling[hid].m_transmissionData.m_nDriveType != 'F')
-        driven = 1;
+    }
     float bias = this->m_pHandling->m_fSuspensionBiasBetweenFrontAndRear * 2.0;
     if (!front)
         bias = 2.0 - bias;
@@ -815,7 +819,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
             traction = 0.0f;
             double f = -0.002f * m_turnMass;
             float q = (float)(3000.0 / m_turnMass);
-            float s = (float)((1.0f <= q ? 1.0f : q) * f);
+            float s = (float)(Min(1.0f, q) * f);
             CVector force = (this->m_steerAngle * s) * m_matrix->right;
             ApplyTurnForce(points[w1], force); // sic: argument order as the original
         } else if (!(this->m_nHandlingFlags & 0x80000) && gHandlingMgr.m_aVehicleHandling[hid].m_transmissionData.m_nDriveType != 'F') {
@@ -866,7 +870,7 @@ void CAutomobile::ProcessCarWheelPair(int w1, int w2, float steer, CVector* spee
                 unsigned char sb = cp->surfaceB;
                 adh = gSurfaceInfos.GetWetMultiplier(sb) * adh;
                 float c = (1.0f - this->m_fWheelsSuspensionCompression[w]) * 4.0 * this->m_pHandling->m_fSuspensionForceLevel * bias;
-                adh = (c <= 2.0f ? c : 2.0f) * adh;
+                adh = Min(c, 2.0f) * adh;
                 if ((this->m_nHandlingFlags & 0x200000) && gSurfaceInfos.GetAdhesionGroup(sb) > 2)
                     adh = adh * 1.399999976158142;
                 else if ((this->m_nHandlingFlags & 0x100000) && gSurfaceInfos.GetAdhesionGroup(sb) > 2)
@@ -1687,11 +1691,9 @@ notBuilding:
             if (p)
                 p->Say(0x21, 0x5dc, 1.0f, 0, 0, 0);
         }
-    } else if (m_modelIndex == 0x1a8) {
-        if (h < 400.0)
-            dm->SetEngineStatus(200);
-        else if (h < 600.0f)
-            dm->SetEngineStatus(100);
+    } else if (m_modelIndex == 0x1a8 && h < 600.0f) {
+        // one call site in the original: the value is picked first (200 below 400, else 100)
+        dm->SetEngineStatus(h < 400.0 ? 200 : 100);
     }
 }
 

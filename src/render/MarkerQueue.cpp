@@ -940,13 +940,18 @@ C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, fl
             if (m->groundX != (short)m->mat.pos.x || m->groundY != (short)m->mat.pos.y)
                 m->mat.pos.z = z;
         }
+        // sic-shape: the original has ONE FixGroundZ call site (0x751f8c), reached by a jump from the type 2
+        // path with (pos, 10.0f) and from the type 1 path with (player, size); the flag joins the two paths
+        bool fixGround = false;
+        CVector fixAt = *pos;
+        float fixSize = 10.0f;
         if (type == 4 || type == 2) {
             m->mat.pos.x = pos->x;
             m->mat.pos.y = pos->y;
             if (type == 2 && zCheck) {
                 if (m->groundX != (short)m->mat.pos.x || m->groundY != (short)m->mat.pos.y)
                     m->mat.pos.z = pos->z;
-                m->FixGroundZ(pos->x, pos->y, pos->z, 10.0f);
+                fixGround = true;
             } else {
                 m->mat.pos.z = pos->z;
             }
@@ -954,9 +959,14 @@ C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, fl
             float wz;
             if (GetWaterLevelNoWaves_722bc0(m->mat.pos.x, m->mat.pos.y, m->mat.pos.z, &wz, 0, 0) && m->mat.pos.z <= wz)
                 m->mat.pos.z = wz;
-            else
-                m->FixGroundZ(player.x, player.y, player.z, size);
+            else {
+                fixGround = true;
+                fixAt = player;
+                fixSize = size;
+            }
         }
+        if (fixGround)
+            m->FixGroundZ(fixAt.x, fixAt.y, fixAt.z, fixSize);
     }
     m->placed = true;
     m->normal.x = nx;

@@ -3036,12 +3036,19 @@ CVehicle::~CVehicle() {
         gSpecialColVehicles_cb92d8[((char)v->m_vehicleSpecialColIndex)] = 0;
         v->m_vehicleSpecialColIndex = (char)0xff;
     }
-    CFxSystem** fx = &v->m_pOverheatParticle; // +0x578, +0x57c, +0x580: three fx systems in a row
-    for (int k = 0; k < 3; k++)
-        if (fx[k]) {
-            gFxManager.DestroyFxSystem(fx[k]);
-            fx[k] = 0;
-        }
+    // +0x578, +0x57c, +0x580: three fx systems. Written out, not a loop: the original has three call sites.
+    if (v->m_pOverheatParticle) {
+        gFxManager.DestroyFxSystem(v->m_pOverheatParticle);
+        v->m_pOverheatParticle = 0;
+    }
+    if (v->m_pFireParticle) {
+        gFxManager.DestroyFxSystem(v->m_pFireParticle);
+        v->m_pFireParticle = 0;
+    }
+    if (v->m_pDustParticle) {
+        gFxManager.DestroyFxSystem(v->m_pDustParticle);
+        v->m_pDustParticle = 0;
+    }
     if (this->m_pCustomCarPlate) {
         RwTextureDestroy(this->m_pCustomCarPlate);
         this->m_pCustomCarPlate = 0;
@@ -3234,7 +3241,7 @@ static CVector LampOffset_71ad(CVehicle* vehicle, int index, bool rear) {
     return ((CVehicleModelInfo*)mi)->m_pVehicleStruct->m_avDummyPos[index * 2 + (rear ? 1 : 0)]; // index * 0x18 bytes, rear = +0xc
 }
 
-static bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
+static __forceinline bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
     return gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 0x10 || FindPlayerVehicle(-1, false) != vehicle;
 }
 
@@ -3489,15 +3496,15 @@ void CVehicle::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool l
             return;
         }
         if (right)
-            DoHeadLightReflectionTwin(matrix);
-        else
-            DoHeadLightReflectionSingle(matrix, false);
+            goto twin; // the original shares one Twin call site between both paths (jump to 0x71bb74)
+        DoHeadLightReflectionSingle(matrix, false);
         return;
     }
     if (this->m_modelIndex != 0x214) {
         DoHeadLightReflectionSingle(matrix, true);
         return;
     }
+twin:
     DoHeadLightReflectionTwin(matrix);
 }
 

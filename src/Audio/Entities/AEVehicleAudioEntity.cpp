@@ -757,17 +757,19 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(tVehicleAudioParams* params) 
                     }
             break;
     }
-    if (!hit) {
-        PlayFlatTyreSound(-1, 1.0f, -100.0f);
-        return;
+    // one PlayFlatTyreSound call for both cases (the original has one call site): no hit = sfx -1, silent
+    short sfx = -1;
+    float speed = 1.0f;
+    if (hit) {
+        sfx = 4;
+        float f = (float)(fabsf(params->Speed) / (params->Transmission->m_MaxVelocity * 0.30000001192092896));
+        if (1.0f < f)
+            f = 1.0f;
+        speed = f * gFlatTyreSpeedFactor + 1.0f;
+        if (0.0f < f)
+            vol = (float)(AudioLog10(f) * 20.0 + gFlatTyreBaseVolume);
     }
-    float f = (float)(fabsf(params->Speed) / (params->Transmission->m_MaxVelocity * 0.30000001192092896));
-    if (1.0f < f)
-        f = 1.0f;
-    float speed = f * gFlatTyreSpeedFactor + 1.0f;
-    if (0.0f < f)
-        vol = (float)(AudioLog10(f) * 20.0 + gFlatTyreBaseVolume);
-    PlayFlatTyreSound(4, speed, vol);
+    PlayFlatTyreSound(sfx, speed, vol);
 }
 
 // the tyre skid sounds: the wheels' skid values (by wheel state and the drive type F / R / 4) summed,
@@ -824,12 +826,17 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(tVehicleAudioParams* params) 
                 one = 0.0f;
                 if (drive == '4')
                     one = GetVehicleNonDriveWheelSkidValue(params->Vehicle, st, skidType, tr, params->Speed);
-                else if (drive == 'F')
-                    one = (i == 0 || i == 2) ? GetVehicleNonDriveWheelSkidValue(params->Vehicle, st, skidType, tr, params->Speed)
-                                             : GetVehicleDriveWheelSkidValue(params->Vehicle, st, tr, params->Speed);
-                else if (drive == 'R')
-                    one = (i == 1 || i == 3) ? GetVehicleNonDriveWheelSkidValue(params->Vehicle, st, skidType, tr, params->Speed)
-                                             : GetVehicleDriveWheelSkidValue(params->Vehicle, st, tr, params->Speed);
+                else if (drive == 'F') {
+                    if (i == 0 || i == 2)
+                        one = GetVehicleNonDriveWheelSkidValue(params->Vehicle, st, skidType, tr, params->Speed);
+                    else
+                        one = GetVehicleDriveWheelSkidValue(params->Vehicle, st, tr, params->Speed);
+                } else if (drive == 'R') {
+                    if (i == 1 || i == 3)
+                        one = GetVehicleNonDriveWheelSkidValue(params->Vehicle, st, skidType, tr, params->Speed);
+                    else
+                        one = GetVehicleDriveWheelSkidValue(params->Vehicle, st, tr, params->Speed);
+                }
                 sum += one;
             }
         }
@@ -898,7 +905,7 @@ static inline void StopVehicleLoopSound(CAESound*& s) {
         s = 0;
     }
 }
-static inline float GetVehicleAccelerationRatio(tVehicleAudioParams* params) {
+static __forceinline float GetVehicleAccelerationRatio(tVehicleAudioParams* params) {
     if (!params->Transmission)
         return 0.0f;
     float f = fabsf(params->Speed / params->Transmission->m_MaxVelocity);
@@ -3113,7 +3120,7 @@ static inline void SetVehicleSoundSpeedAndVolume(CAESound* s, float speed, float
         s->m_Volume = vol;
     }
 }
-static inline float IncreaseFadeRatio(float v, float d) {
+static __forceinline float IncreaseFadeRatio(float v, float d) {
     v = v + d;
     return v < 1.0f ? v : 1.0f;
 }
