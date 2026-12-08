@@ -9,6 +9,7 @@
 //   F9 in game                save at once into slot GTA_SAVE_SLOT (default 8), wherever the player is: the game's
 //                             own save (0x636e50) without the safehouse script. Save between missions: a save made
 //                             during a mission does not bring the mission back.
+//   autokey tp:x/y/z[/area]   the same during the run (also a name or $N), with the same wait
 //   F10 in game               pass the running story mission: the mission script jumps to its own "passed" routine
 //                             (flags, reward, next mission), then its cleanup, as if the player had finished it
 //
@@ -34,6 +35,7 @@ extern void LoadScene_40fd60(float* pos); // 0x40fd60
 void StreamingDisableTimer();         // 0x57a8b0
 void StreamingEnableTimer();          // 0x57a920
 extern unsigned gTimeMs;              // 0xc0fd74: game time (ms)
+extern int gCutsceneState;             // 0xbd6f38: 1 a cutscene loads, 2 it runs, 0 none
 extern char gMissionActive;           // 0xabbe2a: a mission script runs (0x417 sets it)
 float FindGroundZFor2DCoord(float x, float y);  // 0x5829f0
 
@@ -89,6 +91,7 @@ const MissionPass kMissionPasses[] = {
 };
 
 bool gStartDone, gTeleportDone, gSaveRequested, gPassRequested;
+char gTeleportTo[64];  // a teleport asked during the run (autokey tp:...), in place of GTA_TELEPORT
 unsigned gFreeSince;  // game time since the player is in control with no mission (0: not)
 
 // The boot front end: WinMain state 7 runs the menu (0x637a10 with 0x1b) until it closes (field_5c clear) or a
@@ -131,7 +134,7 @@ bool ParseTeleport(const char* s, float* p, int* area) {
 
 // as the script commands do it: area (0x4bb), load scene (0x3cb), then the ped's position
 void Teleport() {
-    const char* s = getenv("GTA_TELEPORT");
+    const char* s = gTeleportTo[0] ? gTeleportTo : getenv("GTA_TELEPORT");
     if (!s || gTeleportDone) return;
     CPlayerPed* player = FindPlayerPed(-1);
     // in game, the front end closed, and the player in control for a moment: after a load the main script plays
@@ -180,6 +183,12 @@ void PassMission() {
     if (!gPassRequested) return;
     gPassRequested = false;
     char* mission = gScriptSpace + 200000;
+    // a mission's cutscene sets its own area and positions, and the mission body puts them back after it: passing
+    // from inside one leaves the player in the cutscene's area (in INTRO1: area 3 in the street)
+    if (gCutsceneState) {
+        fprintf(stderr, "[port] F10: a cutscene runs: skip it first (Enter), then F10\n");
+        return;
+    }
     for (CRunningScript* s = gActiveScripts; s; s = s->next) {
         if (!s->isMission || s->base != mission) continue;
         for (const MissionPass& m : kMissionPasses) {
@@ -212,6 +221,13 @@ void PassMission() {
 
 void PortDebugRequestSave() { gSaveRequested = true; }
 void PortDebugRequestPass() { gPassRequested = true; }
+void PortDebugRequestTeleport(const char* to) {
+    snprintf(gTeleportTo, sizeof gTeleportTo, "%s", to);
+    for (char* c = gTeleportTo; *c; c++)
+        if (*c == '/') *c = ',';  // the autokey list is comma-separated: tp:x/y/z
+    gTeleportDone = false;
+    gFreeSince = 0;
+}
 
 void PortDebugFrame() {
     StartFromFrontEnd();

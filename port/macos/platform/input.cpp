@@ -17,6 +17,7 @@
 
 void PortDebugRequestSave();  // game/debugstart.cpp: F9 (port only), done between frames
 void PortDebugRequestPass();  // game/debugstart.cpp: F10 (port only), pass the running mission
+void PortDebugRequestTeleport(const char* to);  // game/debugstart.cpp: autokey tp:...
 void PortDebugFrame();        // game/debugstart.cpp: GTA_NEWGAME / GTA_LOAD_SLOT / GTA_TELEPORT / the F9 save
 namespace {
 
@@ -143,9 +144,11 @@ struct AutoStep {
     UINT vk;  // 0: a mouse move of mx pixels
     bool ext, up;
     int mx;
+    std::string tp;  // vk == kAutoTeleport: where
 };
 const UINT kAutoSave = 0x10000;  // not a key: the F9 debug save
 const UINT kAutoPass = 0x10001;  // not a key: the F10 mission pass
+const UINT kAutoTeleport = 0x10002;  // not a key: tp:x,y,z
 std::vector<AutoStep> gAuto;
 size_t gAutoNext;
 Uint64 gAutoStart;
@@ -176,6 +179,10 @@ void ParseAutoKeys() {
         }
         if (tok == "save") {  // the F9 debug save (game/debugstart.cpp)
             gAuto.push_back({t, kAutoSave, false, false, 0});
+            continue;
+        }
+        if (tok.compare(0, 3, "tp:") == 0) {  // tp:x,y,z[,area] (game/debugstart.cpp)
+            gAuto.push_back({t, kAutoTeleport, false, false, 0, tok.substr(3)});
             continue;
         }
         if (tok == "pass") {  // the F10 mission pass (game/debugstart.cpp)
@@ -217,6 +224,11 @@ void RunAutoKeys() {
         if (a.vk == kAutoSave) {
             fprintf(stderr, "[port] AUTOKEYS save\n");
             PortDebugRequestSave();
+            continue;
+        }
+        if (a.vk == kAutoTeleport) {
+            fprintf(stderr, "[port] AUTOKEYS tp:%s\n", a.tp.c_str());
+            PortDebugRequestTeleport(a.tp.c_str());
             continue;
         }
         if (a.vk == kAutoPass) {
