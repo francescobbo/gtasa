@@ -1,6 +1,6 @@
 // Minimal Win32 surface for the macOS build: only what src/ uses.
 // Types keep their Windows widths on LP64 (DWORD/LONG = 32 bits, handles = pointers).
-// Functions are declared here and implemented by the port layer (port/macos/platform), not by Windows.
+// Functions are declared here and implemented by the port layer (port/posix/platform), not by Windows.
 #pragma once
 #include <stdint.h>
 #include <string.h>

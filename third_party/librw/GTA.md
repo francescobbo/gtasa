@@ -2,9 +2,9 @@
 
 [librw](https://github.com/aap/librw) (MIT, `LICENSE`), commit `18532c2e13efbc1aa43f0b00b4459831f9414de0`
 (2026-08-26): `src/`, `rw.h`, `args.h`. Not copied: `skeleton/`, `tools/`, premake and Docker files, upstream's
-`src/CMakeLists.txt` (`port/macos/CMakeLists.txt` builds the `librw` target itself).
+`src/CMakeLists.txt` (`port/posix/CMakeLists.txt` builds the `librw` target itself).
 
-Used by branch `macos-port` only (phase 4 in `port/macos/README.md`). The Windows build links the original
+Used by branch `macos-port` only (phase 4 in `port/posix/README.md`). The Windows build links the original
 RenderWare 3.6 in the exe and never sees this folder.
 
 ## What it is and is not
@@ -30,7 +30,7 @@ List every edit here (file, why), so that an update from upstream can reapply th
   (`Raster::convertTexToCurrentPlatform`). The game's TXDs hold D3D9 rasters; RW 3.6 gives the running driver's
   raster from a native read, and the game reads TXDs through several paths. The port sets it on GL3.
 - `src/gl/gl3device.cpp`, `src/gl/rwgl3.h`: `gl3::invalidateGlState()`. The port's D3D9 device
-  (`port/macos/d3d/`) draws with GL in librw's context and calls it afterwards: librw's cached GL state
+  (`port/posix/d3d/`) draws with GL in librw's context and calls it afterwards: librw's cached GL state
   (blend, depth, cull, stencil, bound textures, framebuffer, program) is then re-applied on the next librw draw.
 - `src/gl/glad/glad.c`, `find_coreGL`: a context newer than the requested version is clamped to the requested
   major *and* minor version. Upstream keeps the context's minor: macOS's 4.1 became 3.1, so the GL 3.2 and 3.3

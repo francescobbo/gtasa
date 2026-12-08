@@ -13,7 +13,7 @@
 //   F10 in game               pass the running story mission: the mission script jumps to its own "passed" routine
 //                             (flags, reward, next mission), then its cleanup, as if the player had finished it
 //
-// PortDebugFrame runs from the message pump (port/macos/platform/input.cpp), between frames.
+// PortDebugFrame runs from the message pump (port/posix/platform/input.cpp), between frames.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

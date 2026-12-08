@@ -25,7 +25,7 @@ typedef int64_t __int64_t_compat;
 #define __int16 short
 #define __int8 char
 
-// MSVC CRT names (implemented in port/macos/platform where no POSIX equivalent takes the same arguments).
+// MSVC CRT names (implemented in port/posix/platform where no POSIX equivalent takes the same arguments).
 #ifdef __cplusplus
 #include <cstring>
 #include <strings.h>

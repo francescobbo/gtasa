@@ -1,5 +1,5 @@
 # Native macOS build of the decompiled game code (Phase 1: every src/ unit compiles to an arm64 object).
-#   cmake -S port/macos -B build/macos/cmake -G Ninja && ninja -C build/macos/cmake
+#   cmake -S port/posix -B build/macos/cmake -G Ninja && ninja -C build/macos/cmake
 # Linking a runnable app needs the later phases (data, RenderWare via librw, platform layer): see README.md.
 cmake_minimum_required(VERSION 3.24)
 project(gta_sa_macos LANGUAGES C CXX)
@@ -53,7 +53,7 @@ set(GTA_GAME_FLAGS
     -w)
 foreach(t gta_game gta_rw)
     target_include_directories(${t} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat" "${GTA_ROOT}/include" ${GTA_SRC_INCLUDE_DIRS})
-    target_link_libraries(${t} PRIVATE librw)  # RW object types are librw objects (port/macos/rw)
+    target_link_libraries(${t} PRIVATE librw)  # RW object types are librw objects (port/posix/rw)
     target_compile_options(${t} PRIVATE ${GTA_GAME_FLAGS})
 endforeach()
 

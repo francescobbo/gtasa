@@ -6,7 +6,7 @@ is rewritten to the pointer-sized type of the same signedness, which is the same
   int / signed / long / LONG / INT  -> intptr_t        unsigned / unsigned int / unsigned long / DWORD / UINT /
                                                          ULONG / uint32_t -> uintptr_t
 Casts to narrower types (char, short) and casts the tool can't read are listed, not changed.
-Usage: python3 -I port/macos/ptrcasts.py [--fix] [FILE...]   (report: build/macos/ptrcasts.tsv)
+Usage: python3 -I port/posix/ptrcasts.py [--fix] [FILE...]   (report: build/macos/ptrcasts.tsv)
 """
 import os, re, subprocess, sys, collections
 from concurrent.futures import ThreadPoolExecutor
