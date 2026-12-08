@@ -6051,6 +6051,7 @@ void RestoreScriptObjects() {
 extern char gNoResprayCharge_9e3a76;                                                                                                                      // 0x9e3a76
 bool ExplosionInBox_769710(int type, float minX, float maxX, float minY, float maxY, float minZ, float maxZ);                                             // 0x769710
 void FindObjectsIntersectingCube(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582110
+void Func_582350(float* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
 // 0x4867a0
 char CRunningScript::ProcessCommands800To899(int command) {
     static const unsigned kCases_4867a0[100] = {
@@ -6413,7 +6414,6 @@ char CRunningScript::ProcessCommands800To899(int command) {
             if (gScriptParams[7].iParam) {
                 // the model's box at the new position (the object's matrix, the translation unchanged): a vehicle or ped in it = blocked (true)
                 CVector* MultiplyMatrixWithVector(CVector * out, CMatrix * m, CVector * v);                                                                                                                  // 0x5b3320
-                void Func_582350(CVector* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
                 float mbuf[sizeof(CMatrix) / 4]; // a CMatrix without its ctor / dtor, as the original has it
                 CMatrix* m = (CMatrix*)mbuf;
                 *m = *o->m_matrix; // 0x5b1e10
@@ -6434,7 +6434,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                         maxY = c[i].y;
                 }
                 short count;
-                Func_582350(&col->m_vecMin, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false);
+                Func_582350(&col->m_vecMin.x, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false);
                 if (count > 0) {
                     UpdateCompareFlag(1);
                     return 0;
@@ -6523,7 +6523,6 @@ char CRunningScript::ProcessCommands800To899(int command) {
             if (gScriptParams[3].iParam) {
                 // the model's box turned to the new heading at the object's position: anything in it = blocked (true)
                 CVector* MultiplyMatrixWithVector(CVector * out, CMatrix * m, CVector * v);                                                                                                                  // 0x5b3320
-                void Func_582350(CVector* box, CMatrix* m, CVector* origin, float x1, float y1, float x2, float y2, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x582350
                 float mbuf[sizeof(CMatrix) / 4]; // a CMatrix without its ctor / dtor, as the original has it
                 CMatrix* m = (CMatrix*)mbuf;
                 m->SetRotateZ((float)(nh * PI / 180.0));
@@ -6545,7 +6544,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
                         maxY = c[i].y;
                 }
                 short count;
-                Func_582350(&col->m_vecMin, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false); // vehicles and peds
+                Func_582350(&col->m_vecMin.x, m, &origin, minX, minY, maxX, maxY, &count, 2, 0, false, true, true, false, false); // vehicles and peds
                 if (count > 0) {
                     UpdateCompareFlag(1);
                     return 0;
