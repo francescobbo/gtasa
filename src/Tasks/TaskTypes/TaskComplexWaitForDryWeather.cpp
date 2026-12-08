@@ -24,13 +24,13 @@ CTask* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {
 // split units can't share a TU, so it is inline in this one (as in unit_656b20.cpp)
 inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
     field_8 = time;
-    field_c = 0;
+    start_time = 0;
     field_10 = 0;
     field_14 = 0;
-    field_15 = 0;
-    field_1c = blend;
+    timer_restart = 0;
+    blend_delta = blend;
     field_18 = looped;
-    field_19 = idle;
+    ends_with_idle_anim = idle;
 }
 
 // 0x654be0

@@ -80,7 +80,7 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed* p) {
     if (m_bIsFinished || !((wi->flags >> 8) & 1))
         return true;
     if (!m_Anim) {
-        Func_645ee0(ped);
+        StartThrowAnim(ped);
         return false;
     }
     int id = m_Anim->animId;

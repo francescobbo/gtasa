@@ -17,9 +17,9 @@ public:
     CTask* ControlSubTask(CPed* ped);                                                                                                    // 0x68eae0
     __declspec(noinline) CTask* CreateSubTask(int type, CPed* ped);                                                                     // 0x68db20
     void Func_68a680(char a0);                                                                                                          // 0x68a680 flags bit 3 (8)
-    void Func_68a6a0(int a0);                                                                                                           // 0x68a6a0 moveState
+    void GetMoveState(int a0);                                                                                                           // 0x68a6a0 moveState
     void Func_68a6b0(float a0);                                                                                                         // 0x68a6b0 radius3
-    CVector Func_68a8e0(CPed* ped);                                                                                                     // 0x68a8e0 the calculator's position for ped
+    CVector GetCalculatorPosition(CPed* ped);                                                                                                     // 0x68a8e0 the calculator's position for ped
     void Func_68e380(CEntitySeekPosCalculatorXYOffset* p0);                                                                         // 0x68e380 calc.offset = p0->offset
     CEntity* entity;                                                                                                                    // +0xc (referenced)
     int time;                                                                                                                           // +0x10 -1: no limit

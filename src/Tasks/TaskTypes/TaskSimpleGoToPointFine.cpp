@@ -11,28 +11,28 @@
 #include "GangFollowerOffsets.h"
 
 // 0x687420
-CVector CTaskComplexGangFollower::Func_687420() {
+CVector CTaskComplexGangFollower::GetFollowOffset() {
     CPed* leader = field_10;
     bool inCar = leader->m_nMoveState == 4 || leader->m_nMoveState == 6 || leader->m_nMoveState == 7;
     CVector* pos = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
     CVector d;
-    d.x = pos->x - field_14.x;
-    d.y = pos->y - field_14.y;
-    d.z = pos->z - field_14.z;
+    d.x = pos->x - leader_pos.x;
+    d.y = pos->y - leader_pos.y;
+    d.z = pos->z - leader_pos.z;
     if (!inCar) {
         float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
         if (d2 > 9.0f || !bit4) {
             pos = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
-            field_14 = *pos;
+            leader_pos = *pos;
             bit4 = 1;
-            field_20.x = ((float(*)[2])&gGangFollowerOffsets)[field_3c][0];
-            field_20.y = ((float(*)[2])&gGangFollowerOffsets)[field_3c][1];
+            field_20.x = ((float(*)[2])&gGangFollowerOffsets)[group_index][0];
+            field_20.y = ((float(*)[2])&gGangFollowerOffsets)[group_index][1];
             field_20.z = 0.0f;
         }
     } else {
         CVector off;
-        off.x = gGangFollowerOffsets.xy[16 + field_3c * 2]; // pairs 8..15: the offsets behind a leader in a vehicle
-        off.y = gGangFollowerOffsets.xy[17 + field_3c * 2];
+        off.x = gGangFollowerOffsets.xy[16 + group_index * 2]; // pairs 8..15: the offsets behind a leader in a vehicle
+        off.y = gGangFollowerOffsets.xy[17 + group_index * 2];
         off.z = 0.0f;
         field_20.FromMultiply3x3((CMatrix*)leader->m_matrix, &off);
         bit4 = 0;
@@ -57,12 +57,12 @@ int CTaskSimpleGoToPointFine::GetTaskType() { return 926; }
 void CTaskSimpleGoToPointFine::Finish(CPed* ped) {
     ped->SetMoveState(1);
     ped->Vfunc23();
-    ped->SetMoveState(field_8);
+    ped->SetMoveState(move_state);
     ped->Vfunc23();
 }
 
 // 0x687620
-float Func_687620(int a0) {
+float GetMoveSpeed(int a0) {
     switch (a0) {
         case 4:
             return 1.0f;
@@ -113,7 +113,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         if (a1) delete a1;
         if (a2) delete a2;
         ped->m_nMoveState = 1;
-        field_8 = 1;
+        move_state = 1;
         return;
     }
     if (a3) {
@@ -138,7 +138,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         if (a2) delete a2;
         ped->SetMoveState(4);
         ped->field_538 = 4;
-        field_8 = 4;
+        move_state = 4;
         return;
     }
     if (!(2.0f < m_fMoveRatio)) {
@@ -161,7 +161,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         if (a2) delete a2;
         ped->SetMoveState(6);
         ped->field_538 = 6;
-        field_8 = 6;
+        move_state = 6;
         return;
     }
     if (!(m_fMoveRatio <= 3.0f))
@@ -185,17 +185,17 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
     a2->blendDelta = 0.0f;
     ped->SetMoveState(7);
     ped->field_538 = 7;
-    field_8 = 7;
+    move_state = 7;
 }
 
 // 0x687b10
-void CTaskSimpleGoToPointFine::Func_687b10(float a0) { m_fMoveRatio = a0; }
+void CTaskSimpleGoToPointFine::SetMoveSpeed(float a0) { m_fMoveRatio = a0; }
 
 
 // CTaskSimpleGoTo: the target at +0xc, radius at +0x18, flags at +0x1c; the sub task of
 // CTaskComplexTrackEntity calls it (unit_688710.cpp)
 // 0x687a90
-void CTaskSimpleGoTo::Func_687a90(float param_2, float param_3, float param_4) {
+void CTaskSimpleGoTo::SetTarget(float param_2, float param_3, float param_4) {
     if ((((param_2 != this->m_vecTargetPoint.x) || (param_3 != this->m_vecTargetPoint.y)) ||
          (param_4 != this->m_vecTargetPoint.z)) ||
         (this->field_18 != 0.5f)) {
@@ -223,23 +223,23 @@ bool CTaskSimpleGoToPointFine::ProcessPed(CPed* p) {
     float r = field_18;
     float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
     if (r * r >= d2) {
-        Func_691350(ped);
+        AbortLook(ped);
         ped->SetMoveState(1);
         ped->MarkForRemoval();
-        ped->SetMoveState(field_8);
+        ped->SetMoveState(move_state);
         ped->MarkForRemoval();
         return true;
     }
     if (HasCircledTarget(ped)) {
-        Func_691350(ped);
+        AbortLook(ped);
         ped->SetMoveState(1);
         ped->MarkForRemoval();
-        ped->SetMoveState(field_8);
+        ped->SetMoveState(move_state);
         ped->MarkForRemoval();
         return true;
     }
     SetBlendedMoveAnim(ped);
     ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f));
-    Func_691170(ped);
+    LookBeyondTarget(ped);
     return false;
 }

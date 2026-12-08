@@ -153,7 +153,7 @@ bool Func_5ef910() {
 }
 
 // 0x5f1800
-void* CVehicleModelInfo::Func_5f1800(int a0) { return m_apDirtMaterials[a0]; }
+void* CVehicleModelInfo::GetDirtMaterial(int a0) { return m_apDirtMaterials[a0]; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -453,7 +453,7 @@ __declspec(noinline) bool Func_5ecd30(void* data, int size) {
 
 void DeleteAllRwObjects_409450(); // 0x409450
 // 0x5ecdb0
-bool Func_5ecdb0(int slot) {
+bool LoadSlot(int slot) {
     char path[260];
     gPcSave.GenerateGameFilename(slot, path);
     if (Func_5ecb70(slot, path)) {
@@ -1016,17 +1016,17 @@ void CPlayerPedDataSaveStructure::Extract(CPlayerData* d) {
 extern int g_9e2604; // 0x9e2604
 extern unsigned g_9e2600; // 0x9e2600 (unsigned: the timer is unsigned in unit_443e60.cpp)
 extern unsigned char* g_9e262c;                                                            // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
-extern CZone* g_9e2628;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
-extern CVector g_9e2648; // 0x9e2648 (unit_443e60.cpp)
-extern int g_9e2624; // 0x9e2624
+extern CZone* gGangZone;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
+extern CVector gOffensiveStartPos; // 0x9e2648 (unit_443e60.cpp)
+extern int gGangIndex; // 0x9e2624
 extern int g_9e25f0; // 0x9e25f0
-extern int g_9e25f8; // 0x9e25f8
-extern unsigned g_9e25f4; // 0x9e25f4 (unsigned, as in unit_443e60.cpp)
+extern int gGangWaveBase; // 0x9e25f8
+extern unsigned gGangZoneLastSeen; // 0x9e25f4 (unsigned, as in unit_443e60.cpp)
 extern int g_9e25ec; // 0x9e25ec
 extern float g_9e25e8;                                                                     // 0x9e25e8
 extern CVector gAttackPos_9e2654;                                                          // 0x9e2654 the gang war attack target (x, y, z)
 extern int g_9e25e4;                                                                     // 0x9e25e4
-extern int g_9e2638;                                                                       // 0x9e2638
+extern int gGangBlip;                                                                       // 0x9e2638
 extern float g_9e263c;                                                                     // 0x9e263c
 extern float g_9e2620;                                                                     // 0x9e2620
 
@@ -1045,24 +1045,24 @@ void CGangWarsSaveStructure::Construct() {
         }
     }
     field_10 = -1;
-    if (g_9e2628) {
+    if (gGangZone) {
         for (int i = 0; i < (int)g_c30934; i++) {
-            if (g_9e2628 == &gNavigZones_c309a0[i]) {
+            if (gGangZone == &gNavigZones_c309a0[i]) {
                 field_10 = i;
                 break;
             }
         }
     }
-    StartCoors = g_9e2648;
-    field_20[0] = g_9e2624;
+    StartCoors = gOffensiveStartPos;
+    field_20[0] = gGangIndex;
     field_20[1] = g_9e25f0;
-    field_20[2] = g_9e25f8;
-    field_20[3] = g_9e25f4;
+    field_20[2] = gGangWaveBase;
+    field_20[3] = gGangZoneLastSeen;
     field_20[4] = g_9e25ec;
     field_20[5] = g_9e25e8;
     PointOfAttack = gAttackPos_9e2654;
     field_44 = g_9e25e4;
-    RadarBlip = g_9e2638;
+    RadarBlip = gGangBlip;
     field_4c = g_9e2632;
     field_50 = g_9e263c;
     field_54 = g_9e2620;
@@ -1074,17 +1074,17 @@ void CGangWarsSaveStructure::Extract() {
     g_9e2604 = State;
     g_9e2600 = field_8;
     g_9e262c = field_c == -1 ? 0 : (unsigned char*)((unsigned char(*)[0x11])&gZoneInfos)[field_c];
-    g_9e2628 = field_10 == -1 ? 0 : &gNavigZones_c309a0[field_10];
-    g_9e2648 = StartCoors;
-    g_9e2624 = field_20[0];
+    gGangZone = field_10 == -1 ? 0 : &gNavigZones_c309a0[field_10];
+    gOffensiveStartPos = StartCoors;
+    gGangIndex = field_20[0];
     g_9e25f0 = field_20[1];
-    g_9e25f8 = field_20[2];
-    g_9e25f4 = field_20[3];
+    gGangWaveBase = field_20[2];
+    gGangZoneLastSeen = field_20[3];
     g_9e25ec = field_20[4];
     g_9e25e8 = field_20[5];
     gAttackPos_9e2654 = PointOfAttack;
     g_9e25e4 = field_44;
-    g_9e2638 = RadarBlip;
+    gGangBlip = RadarBlip;
     g_9e2632 = field_4c;
     g_9e263c = field_50;
     g_9e2620 = field_54;

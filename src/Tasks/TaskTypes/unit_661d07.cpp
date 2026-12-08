@@ -49,7 +49,7 @@ CPointRoute& CPointRoute::CopyFrom_661d10(const CPointRoute& source) {
 CTaskComplexEnterCar::~CTaskComplexEnterCar() {
     if (m_Car)
         m_Car->CleanUpOldReference((CEntity**)&m_Car);
-    CDriveTarget* t = (CDriveTarget*)field_38; // same object as CLineUp (LineUp.h)
+    CDriveTarget* t = (CDriveTarget*)line_up; // same object as CLineUp (LineUp.h)
     if (t) {
         delete t;
     }
@@ -116,38 +116,38 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             sub = new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Car, m_TargetDoor, field_18);
             break;
         case 0x321:
-            sub = new CTaskSimpleCarAlign(m_Car, &m_TargetDoorPos, m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarAlign(m_Car, &m_TargetDoorPos, m_TargetDoor, line_up);
             break;
         case 0x322:
-            sub = new CTaskSimpleCarOpenDoorFromOutside(m_Car, m_TargetDoor, field_38, flag_10_1);
+            sub = new CTaskSimpleCarOpenDoorFromOutside(m_Car, m_TargetDoor, line_up, flag_10_1);
             break;
         case 0x323:
-            sub = new CTaskSimpleCarOpenLockedDoorFromOutside(m_Car, m_TargetDoor, (CDriveTarget*)field_38);
+            sub = new CTaskSimpleCarOpenLockedDoorFromOutside(m_Car, m_TargetDoor, (CDriveTarget*)line_up);
             break;
         case 0x324:
-            sub = new CTaskSimplePickUpBike(m_Car, m_TargetDoor, field_38);
+            sub = new CTaskSimplePickUpBike(m_Car, m_TargetDoor, line_up);
             break;
         case 0x334:
             if (ped && ped->IsPlayer() && !gJackHelpShown_661) {
                 gJackHelpShown_661 = 1;
                 SetHelpMessage(gText.Get("JCK_HLP"), 0, 0, 0);
             }
-            sub = new CTaskSimpleCarSlowDragPedOut(m_Car, m_TargetDoor, field_38, flag_10_2);
+            sub = new CTaskSimpleCarSlowDragPedOut(m_Car, m_TargetDoor, line_up, flag_10_2);
             break;
         case 0x327:
-            sub = new CTaskSimpleCarGetIn(m_Car, m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarGetIn(m_Car, m_TargetDoor, line_up);
             break;
         case 0x325:
-            sub = new CTaskSimpleCarCloseDoorFromInside(m_Car, m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarCloseDoorFromInside(m_Car, m_TargetDoor, line_up);
             break;
         case 0x328:
-            sub = new CTaskSimpleCarShuffle(m_Car, m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarShuffle(m_Car, m_TargetDoor, line_up);
             break;
         case 0x32c:
-            sub = new CTaskSimpleCarSetPedInAsDriver(m_Car, field_38);
+            sub = new CTaskSimpleCarSetPedInAsDriver(m_Car, line_up);
             break;
         case 0x32b:
-            sub = new CTaskSimpleCarSetPedInAsPassenger(m_Car, m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarSetPedInAsPassenger(m_Car, m_TargetDoor, line_up);
             break;
         case 0x330:
             sub = new CTaskSimpleCarSetPedOut(m_Car, m_TargetDoor, true);
@@ -166,7 +166,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             break;
         }
         case 0x326:
-            sub = new CTaskSimpleCarCloseDoorFromOutside(m_Car, m_TargetDoor, field_38);
+            sub = new CTaskSimpleCarCloseDoorFromOutside(m_Car, m_TargetDoor, line_up);
             break;
         case 0x516: {
             if (!ped)
@@ -284,7 +284,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             return CreateSubTask(0x516, ped);
         case 0x320: {
             CTaskComplexGoToCarDoorAndStandStill* st = (CTaskComplexGoToCarDoorAndStandStill*)m_pSubTask;
-            if (!st->field_49)
+            if (!st->arrived)
                 return CreateSubTask(0x516, ped);
             m_TargetDoor = st->m_TargetDoor;
             this->m_TargetDoorPos = st->m_TargetPt;

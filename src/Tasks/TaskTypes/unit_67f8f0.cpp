@@ -140,7 +140,7 @@ extern float gTimeStep;                                                         
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
-bool Func_56bf50(intptr_t id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
+bool GetRopePoint(intptr_t id, float t, CVector* outPos, CVector* outSpeed);              // 0x56bf50 a point along a rope
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
 bool Func_60f820(CEntity* e, CVector* p, float r);                                // 0x60f820
 
@@ -403,7 +403,7 @@ CTask* CTaskComplexExtinguishFireOnFoot::CreateNextSubTask(CPed* ped) {
 }
 
 // 0x680c10
-CFire* CTaskComplexExtinguishFireOnFoot::Func_680c10(CEntity* ped) {
+CFire* CTaskComplexExtinguishFireOnFoot::FindNearestFire(CEntity* ped) {
     CFire* fire = gFireManager.Func_548eb0(PosOf(ped), false, true);
     if (fire) {
         CVector* pos = PosOf(ped);
@@ -443,7 +443,7 @@ CTask* CTaskComplexExtinguishFireOnFoot::Clone() { return new CTaskComplexExting
 // 0x681140 target: ??_GCTaskSimpleGiveCPR@@UAEPAXI@Z
 
 // 0x6811b0
-void CTaskSimpleGiveCPR::Func_6811b0(CPed* ped) {
+void CTaskSimpleGiveCPR::StartCPRAnim(CPed* ped) {
     m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x2e, 0x104, 4.0f);
     m_pAnim->SetFinishCallback(Func_67fbd0, this); // the finish callback
 }
@@ -572,7 +572,7 @@ CTask* CTaskComplexUseSwatRope::ControlSubTask(CPed* p) {
     }
     m_fCoorAlongRope = gTimeStep * 0.003 + m_fCoorAlongRope;
     CVector point;
-    if (Func_56bf50(m_nRopeId, m_fCoorAlongRope, &point, 0)) {
+    if (GetRopePoint(m_nRopeId, m_fCoorAlongRope, &point, 0)) {
         ped->SetPosnV(&point);
         ped->m_fAimingRotation = ped->m_fCurrentRotation - gTimeStep * 0.05;
         ped->m_moveSpeed[2] = -0.03f;
@@ -602,7 +602,7 @@ CTask* CTaskComplexUseWaterCannon::ControlSubTask(CPed* p) {
 
 // 0x681e80
 CTask* CTaskComplexExtinguishFireOnFoot::CreateFirstSubTask(CPed* ped) {
-    CFire* fire = Func_680c10((CEntity*)ped);
+    CFire* fire = FindNearestFire((CEntity*)ped);
     if (fire) {
         field_c.x = fire->pos.x;
         field_c.y = fire->pos.y;
@@ -624,7 +624,7 @@ bool CTaskSimpleGiveCPR::ProcessPed(CPed* p) {
         return true;
     }
     if (!m_pAnim)
-        Func_6811b0(ped);
+        StartCPRAnim(ped);
     return false;
 }
 

@@ -706,7 +706,7 @@ void Func_54bc50() {
     unsigned dt = Ms_54b() - t0;
     Func_4dfe90();
     if (!g_bd6f3e && !gCodePause)
-        gMenu.Func_58f1f0();
+        gMenu.ProcessMenu();
     Func_586900();
     Func_6391f0();
     CVector* cp = CameraPos_54b();

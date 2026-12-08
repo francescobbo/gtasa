@@ -59,7 +59,7 @@ void Func_6a45d0(CAnimBlendAssociation* assoc, void* data); // 0x6a45d0
 void Func_6a4720(CAnimBlendAssociation* assoc, void* data); // 0x6a4720
 void Func_6bf930(CAnimBlendAssociation* assoc, void* data); // 0x6bf930
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63efa0
-AnimBlendCallback g_943410[45] = { // 0x943410 (45 entries: FindIndexIn943410 searches 45)
+AnimBlendCallback gAnimBlendCallbacks[45] = { // 0x943410 (45 entries: FindIndexIn943410 searches 45)
     0,
     Func_458260,
     Func_458160,
@@ -1039,14 +1039,14 @@ void Func_5b3470(CAnimBlendAssociation* assoc, void* data) {} // an empty animat
 // 0x5b3480
 unsigned char FindIndexIn943410(AnimBlendCallback value) {
     for (int i = 0; i < 45; i++) {
-        if (value == g_943410[i])
+        if (value == gAnimBlendCallbacks[i])
             return i;
     }
     return 0;
 }
 
 // 0x5b34b0
-AnimBlendCallback Func_5b34b0(unsigned char a0) { return g_943410[a0]; }
+AnimBlendCallback Func_5b34b0(unsigned char a0) { return gAnimBlendCallbacks[a0]; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

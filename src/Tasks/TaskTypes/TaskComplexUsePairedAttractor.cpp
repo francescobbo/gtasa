@@ -8,9 +8,9 @@
 CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* a0) {
     m_Attractor = a0;
     m_Partner = 0;
-    field_14 = 0;
+    we_lead = 0;
     field_18 = 0;
-    field_1c = 0;
+    slot_index = 0;
     field_20 = 0;
 }
 
@@ -21,7 +21,7 @@ int CTaskComplexUsePairedAttractor::GetTaskType() { return 246; }
 void CTaskComplexUsePairedAttractor::SetPartnership(CPed* ref, char b, const CScriptedEffectPair* c) {
     m_Partner = ref;
     ref->RegisterReference((CEntity**)&m_Partner);
-    field_14 = b;
+    we_lead = b;
     field_18 = c;
 }
 
@@ -32,7 +32,7 @@ void CTaskComplexUsePairedAttractor::ClearPartnership() {
         m_Partner = 0;
     }
     field_18 = 0;
-    field_14 = 0;
+    we_lead = 0;
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

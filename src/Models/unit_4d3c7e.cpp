@@ -443,7 +443,7 @@ static IDirect3DSurface9* RasterSurface_4d4(RwRaster* top) {
 // The original passes the source raster / rect in esi / ebx (0x4d4780) and in ecx/edx/eax
 // (0x4d4ee0); here they are static functions with ordinary arguments.
 RwRaster* gDestRaster_bc60f4; // 0xbc60f4 the destination raster (camera or texture)
-DWORD gCaps_d284b4; // 0xd284b4 StretchRect filter caps
+DWORD gStretchRectCaps; // 0xd284b4 StretchRect filter caps
 CQuadVertex gQuadVerts_bc5e80[4]; // 0xbc5e80 x, y, z, rhw, colour, u, v
 void SetRenderTarget_82a760(int i, void* surface);             // 0x82a760: RW D3D9 driver internal, no SDK name: device SetRenderTarget(index, surface), cached at 0xd23bd0
 void SetDepthStencil_82a730(void* surface);                    // 0x82a730: RW D3D9 driver internal, no SDK name: device SetDepthStencilSurface, cached at 0xd23bcc
@@ -555,9 +555,9 @@ static void RasterRenderQuad_4d4780(RwRaster* src, RwRect* rect, int scaled, int
         RECT s = {src->offX, src->offY, src->width + src->offX, src->height + src->offY};
         D3DTEXTUREFILTERTYPE f = D3DTEXF_NONE;
         if (!scaled) {
-            if (gCaps_d284b4 & 0x1000100)
+            if (gStretchRectCaps & 0x1000100)
                 f = D3DTEXF_POINT;
-        } else if (gCaps_d284b4 & 0x2000200)
+        } else if (gStretchRectCaps & 0x2000200)
             f = D3DTEXF_LINEAR;
         gDevice->StretchRect(gBackBuffer, &d, surf, &s, f);
         surf->Release();
@@ -592,9 +592,9 @@ static bool RasterCopy_4d4c50(RwRaster* src, RwRect* rect, int scaled) {
         if (st->type == 2 || st->type == 5) {
             D3DTEXTUREFILTERTYPE f = D3DTEXF_NONE;
             if (!scaled) {
-                if (gCaps_d284b4 & 0x1000100)
+                if (gStretchRectCaps & 0x1000100)
                     f = D3DTEXF_POINT;
-            } else if (gCaps_d284b4 & 0x2000200)
+            } else if (gStretchRectCaps & 0x2000200)
                 f = D3DTEXF_LINEAR;
             hr = gDevice->StretchRect(ss, &sr, ds, &dr, f);
         } else {
@@ -753,8 +753,8 @@ void ReleaseDefaultPoolRasters() {
 }
 
 D3DPRESENT_PARAMETERS gPresentParams; // 0xd28500
-UINT gField_d283a4; // 0xd283a4 reference width for camera rasters
-UINT gField_d283a8; // 0xd283a8 reference height
+UINT gRasterRefWidth; // 0xd283a4 reference width for camera rasters
+UINT gRasterRefHeight; // 0xd283a8 reference height
 
 // Returns a palette id to the free stack (grown by 0x200).
 // 0x4d5770
@@ -1203,10 +1203,10 @@ int RestoreDefaultPoolRasters() {
                         ext->d3dFormat = pp.BackBufferFormat;
                     }
                 } else {
-                    if (gField_d283a4 && (UINT)r->width != gPresentParams.BackBufferWidth)
-                        r->width = (UINT)r->width * gPresentParams.BackBufferWidth / gField_d283a4;
-                    if (gField_d283a8 && (UINT)r->height != gPresentParams.BackBufferHeight)
-                        r->height = (UINT)r->height * gPresentParams.BackBufferHeight / gField_d283a8;
+                    if (gRasterRefWidth && (UINT)r->width != gPresentParams.BackBufferWidth)
+                        r->width = (UINT)r->width * gPresentParams.BackBufferWidth / gRasterRefWidth;
+                    if (gRasterRefHeight && (UINT)r->height != gPresentParams.BackBufferHeight)
+                        r->height = (UINT)r->height * gPresentParams.BackBufferHeight / gRasterRefHeight;
                     r->depth = info[1];
                     r->format = info[3];
                     ext->d3dFormat = gDisplayFormat;

@@ -32,7 +32,7 @@ extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
 char g_ca21d4_636; // 0xca21d4
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
-char g_946362_636 = 1; // 0x946362 clamp to the joint limits
+char gClampToJointLimits = 1; // 0x946362 clamp to the joint limits
 // one CCD pass: the target (+0x48) from the entity (+0x30; its bone +0x34 or matrix, offset +0x38) when +0x54,
 // then each bone turned so the end effector (+0x20 in the first bone's frame) points at the target
 // (by acos of the dot, scaled by +0x44 and the bone's weight; skipped when nearly aligned)
@@ -101,7 +101,7 @@ void IKChain_c::Func_635630() {
         CVector la;
         RtQuatTransformVectors(&la, &axis, 1, &inv);
         RtQuatRotate(&bb->pose.quat, &la, ang, rwCOMBINEPOSTCONCAT);
-        if (g_946362_636)
+        if (gClampToJointLimits)
             b->Func_635420(this->m_Blend);
         parent = b->field_2c;
         b->Func_634990(parent ? &parent->matrix : this->m_PivotBoneMatrix);
@@ -271,7 +271,7 @@ CEntity* CIkMgr::Func_635f70(CPed* ped) {
     if (t) {
         CTaskSimpleIKManager* s = (CTaskSimpleIKManager*)t->GetTaskAtSlot(0);
         if (s)
-            return ((CTaskSimpleIKChain*)s)->Func_656570();
+            return ((CTaskSimpleIKChain*)s)->GetTargetEntity();
     }
     return 0;
 }
@@ -505,7 +505,7 @@ void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, CEntity* target
     int i = chain + 1;
     CTaskSimpleIKPointArm* s = (CTaskSimpleIKPointArm*)t->GetTaskAtSlot(i);
     if (s) {
-        s->Func_656830(name, target, a5, v, a7, a8);
+        s->SetTarget(name, target, a5, v, a7, a8);
         return;
     }
     CTaskSimpleIKPointArm* nt = new CTaskSimpleIKPointArm(name, chain, target, a5, v, a7, a8);
@@ -627,7 +627,7 @@ void CIkMgr::Func_635fb0(CPed* ped, CVector* out) {
         CTaskSimpleIKChain* chain = manager->GetTaskAtSlot(0);
         if (chain) {
             CVector v;
-            *out = *chain->Func_656580(&v);
+            *out = *chain->GetTargetVector(&v);
             return;
         }
     }

@@ -105,14 +105,14 @@ bool CTaskSimpleInAir::ProcessPed(CPed* p) {
     pos.y = y;
     pos.z = z;
     float zStop = ped->m_matrix->pos.z - 4.0;
-    if (field_34) {
+    if (timer_set) {
         if (field_35) {
-            field_2c = gTimeMs;
+            timer_start = gTimeMs;
             field_35 = 0;
         }
-        if ((unsigned)(field_30 + field_2c) <= gTimeMs && ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z * 50.0 <= -20.0) {
+        if ((unsigned)(timer_interval + timer_start) <= gTimeMs && ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z * 50.0 <= -20.0) {
             ped->Say(ped->IsPlayer() ? 0x166 : 0x15a, 0, 1.0f, 0, 0, 0);
-            field_34 = 0;
+            timer_set = 0;
         }
     }
     if (!m_pAnim) {
@@ -234,7 +234,7 @@ bool CTaskSimpleJump::ProcessPed(CPed* p) {
         return m_bIsFinished != 0;
     }
     if ((ped->IsPlayer() || m_bCanClimb) && !gCurrArea) {
-        m_pClimbEntity = Func_6ac4c0(p, &field_8, &field_14, (unsigned char*)&field_18, 1);
+        m_pClimbEntity = Func_6ac4c0(p, &climb_pos, &climb_angle, (unsigned char*)&climb_surface, 1);
     }
     if (!m_pClimbEntity) {
         CheckIfJumpBlocked(p);
@@ -292,9 +292,9 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
 
     float heading = this->m_HandholdHeading;
     CVector climbPos;
-    climbPos.x = this->field_18;
-    climbPos.y = this->field_1c;
-    climbPos.z = this->field_20;
+    climbPos.x = this->handhold_x;
+    climbPos.y = this->handhold_y;
+    climbPos.z = this->handhold_z;
 
     target = (this->m_ClimbEntity);
     unsigned char t = target->m_type & 7;

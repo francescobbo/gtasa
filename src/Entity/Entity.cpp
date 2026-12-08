@@ -918,7 +918,7 @@ bool CEntity::IsOnScreen() {
     float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     if (gCamera.IsSphereVisibleM(&c, r, &gCamera.field_a4c))
         return true;
-    if (gCamera.field_970)
+    if (gCamera.m_bMirrorActive)
         return gCamera.IsSphereVisibleM(&c, r, &gCamera.field_a94);
     return false;
 }
@@ -950,7 +950,7 @@ bool CEntity::GetIsBoundingBoxOnScreen() {
         float d = gCamera.field_b54[i].x * c.x + gCamera.field_b54[i].y * c.y +
                   gCamera.field_b54[i].z * c.z;
         if (d > gCamera.field_bb4[i]) {
-            if (gCamera.field_970) {
+            if (gCamera.m_bMirrorActive) {
                 d = gCamera.field_b84[i].x * c.x + gCamera.field_b84[i].y * c.y +
                     gCamera.field_b84[i].z * c.z;
                 if (!(d > gCamera.field_bc4[i]))

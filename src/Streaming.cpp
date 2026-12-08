@@ -123,7 +123,7 @@ int RandomRange(int lo, int hi) {
 
 // the world sector at (x, y), both clamped to 0..119
 // 0x407360
-void CBaseModelInfo::Func_407360(int a0) {
+void CBaseModelInfo::SetBit9(int a0) {
     if (a0) {
         m_nFlags |= 512;
     } else {
@@ -377,8 +377,8 @@ void Func_407e80() {}
 void Func_407e90() {}
 
 __declspec(noinline) bool Func_40e1a0(int flags); // 0x40e1a0: remove a least-used model
-int g_95c4a0_408; // 0x95c4a0 GTA3.IMG slot
-int g_95c49c_408; // 0x95c49c GTA_INT.IMG slot
+int gGta3ImgSlot; // 0x95c4a0 GTA3.IMG slot
+int gGtaIntImgSlot; // 0x95c49c GTA_INT.IMG slot
 static int AddImage_408720(const char* name) {
     for (int i = 0; i < 8; i++)
         if (!gImgs[i].name[0]) {
@@ -500,7 +500,7 @@ bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
 
 // special character slot loaded
 // 0x4081e0
-bool Func_4081e0(int slot) { return gStreamingInfo[290 + slot].loadState == 1; }
+bool IsSpecialModelLoaded(int slot) { return gStreamingInfo[290 + slot].loadState == 1; }
 
 // 0x408200
 void Func_408200() {}
@@ -628,8 +628,8 @@ void Func_408720() {
         gImgs[i].name[0] = 0;
         gImgs[i].handle = 0;
     }
-    g_95c4a0_408 = AddImage_408720("MODELS\\GTA3.IMG");
-    g_95c49c_408 = AddImage_408720("MODELS\\GTA_INT.IMG");
+    gGta3ImgSlot = AddImage_408720("MODELS\\GTA3.IMG");
+    gGtaIntImgSlot = AddImage_408720("MODELS\\GTA_INT.IMG");
 }
 
 CStreamingInfo* gLoadedList; // 0x95c848 head of the loaded list
@@ -831,7 +831,7 @@ bool AddToLoadedVehiclesList_408300(int id);                                    
 void RemoveTxdRef(int slot);                                                            // 0x7660d0
 void AddTxdRef(int slot);                                                               // 0x766060
 void SetCurrentTxd(int slot);                                                           // 0x766020
-char g_95c4a4_409[36]; // 0x95c4a4 the memory RwStream
+char gMemoryRwStream[36]; // 0x95c4a4 the memory RwStream
 // 0x409010
 void RequestVehicleUpgrade(int id, int flags) {
     RequestModel_408b00(id, flags);
@@ -852,7 +852,7 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
     mem.start = buf;
     mem.length = gStreamingInfo[id].cdSize << 0xb;
     SetLastError(0);
-    void* st = _rwStreamInitialize((RwStream *)g_95c4a4_409, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
+    void* st = _rwStreamInitialize((RwStream *)gMemoryRwStream, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
     bool ok;
     if (id < 20000) {
         CBaseModelInfo* m = gModelInfos[id];
@@ -1922,7 +1922,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
     RwMemory mem;
     mem.start = buf;
     mem.length = size;
-    void* st = _rwStreamInitialize((RwStream *)g_95c4a4_409, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
+    void* st = _rwStreamInitialize((RwStream *)gMemoryRwStream, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
     CBaseModelInfo* m = 0;
     bool ok;
     if (id < 20000) {
@@ -1945,7 +1945,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
                 RtDictSchemaSetCurrentDict(&_rpUVAnimDictSchema, (RtDict *)dict);
             }
             RwStreamClose((RwStream *)st, &mem);
-            st = _rwStreamInitialize((RwStream *)g_95c4a4_409, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
+            st = _rwStreamInitialize((RwStream *)gMemoryRwStream, 0, (RwStreamType)3, (RwStreamAccessType)1, &mem);
             ok = LoadAtomicFromStream_547280(st, id);
             if (dict)
                 RtDictDestroy((RtDict *)dict);

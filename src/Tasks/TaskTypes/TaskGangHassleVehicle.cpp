@@ -24,9 +24,9 @@
 // 0x6882d0
 CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a, float r1, float r2) {
     m_nTime = 0;
-    field_3c = 0;
-    field_40 = 0;
-    field_41 = 0;
+    timer_interval = 0;
+    timer_started = 0;
+    timer_reset = 0;
     field_1c = r1;
     m_fOffsetX = r2;
     m_Vehicle = veh;
@@ -75,7 +75,7 @@ CTask* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
         return new CTaskComplexSmartFleeEntity(m_Vehicle, 0, 30.0f, g_8ba7a4, g_8ba7a8, g_9484d4);
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
-    return new CTaskComplexTrackEntity(m_Vehicle, field_24, 1, -1, 10.0f, 40.0f, 1);
+    return new CTaskComplexTrackEntity(m_Vehicle, tracked_offset, 1, -1, 10.0f, 40.0f, 1);
 }
 
 int RandomRange(int lo, int hi);      // 0x407320
@@ -106,8 +106,8 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
     unsigned now = gTimeMs;
     int t = RandomRange(150000, 250000);
     m_nTime = now;
-    field_3c = t;
-    field_40 = 1;
+    timer_interval = t;
+    timer_started = 1;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
@@ -150,12 +150,12 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
         CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         m_bRemoveAnim = 0;
     }
-    if (field_40) {
-        if (field_41) {
+    if (timer_started) {
+        if (timer_reset) {
             m_nTime = gTimeMs;
-            field_41 = 0;
+            timer_reset = 0;
         }
-        bool outOfTime = m_nTime + field_3c <= gTimeMs;
+        bool outOfTime = m_nTime + timer_interval <= gTimeMs;
         if (outOfTime && field_18) {
             if (m_pSubTask->GetTaskType() == 1000)
                 return m_pSubTask;
@@ -171,7 +171,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
     }
     float distSq = 100.0f;
     if (m_pSubTask->GetTaskType() == 0x39d)
-        distSq = ((CTaskComplexTrackEntity*)m_pSubTask)->field_50;
+        distSq = ((CTaskComplexTrackEntity*)m_pSubTask)->dist_sq;
     if (ped->IsVisibleOnScreen() && distSq < 4.0f && !gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 60) {
         float time = RandomRange(1000, 3000);
         CPed* driver = m_Vehicle->m_driver;
@@ -279,7 +279,7 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             m.pos += ped->m_matrix->up;
             fight.Func_63cf50(0.5f);
             fight.m_nComboSet = 4;
-            fight.field_25 = 1;
+            fight.combo_move = 1;
             fight.m_nLastCommand = 0xb;
             if (ProcessColModels_417140(&m, &gColModel_ca505c, m_Vehicle->m_matrix, m_Vehicle->GetColModel(), g_c2e008, 0, 0, 0) > 0)
                 fight.Func_63ca30(ped, m_Vehicle, &g_c2e008[0].point, &g_c2e008[0].normal, g_c2e008[0].field_24[0], g_c2e008[0].surfaceB);

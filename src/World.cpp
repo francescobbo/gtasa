@@ -71,7 +71,7 @@ extern char g_c100b8;             // 0xc100b8
 char g_c100b9; // 0xc100b9
 
 // 0x57c310
-CEntity* Func_57c310(int a0) { return g_c50f88[a0]; }
+CEntity* Func_57c310(int a0) { return gCutsceneObjects[a0]; }
 
 // 0x57c2e0 target: ??1CPtrListDouble@@QAE@XZ
 // 0x57c370 target: ??0CPtrListDouble@@QAE@XZ
@@ -1024,7 +1024,7 @@ extern char g_c100b5;                   // 0xc100b5
 extern char bForceProcessControl;       // 0xc100b6
 extern char g_c100ba;                   // 0xc100ba
 extern float gTimeStep;                 // 0xc0fd50
-float g_94089c_581 = 0.707f; // 0x94089c (base of the per-step speed damping)
+float gSpeedDampingBase = 0.707f; // 0x94089c (base of the per-step speed damping)
 // one entity of the moving list in the control pass: flagged for removal (0x800) it goes (peds other
 // than the player's through 0x62e8f0, the player's only out of the world), else slot 10 runs and
 // static / 0x40000 entities leave the moving list
@@ -1344,7 +1344,7 @@ void Func_581770() {
     if (!(gFrameCounter & 0x3f))
         PruneAllReferences();
     if (g_c100b5 && g_bd6f3d) {
-        for (CEntity** p = g_c50f88; (intptr_t)p < (intptr_t)(g_c50f88 + 50); p++) { // sic: signed compare in the original
+        for (CEntity** p = gCutsceneObjects; (intptr_t)p < (intptr_t)(gCutsceneObjects + 50); p++) { // sic: signed compare in the original
             CEntity* e = *p;
             if (e && ((CCutsceneObject*)e)->m_pCollisionList.first) {
                 e->UpdateAnim();
@@ -1432,7 +1432,7 @@ void Func_581770() {
                 if (!(bool)((e->m_flags >> 5) & 1)) {
                     e->m_flags |= 0x10;
                     if (!(e->m_typeStatus & 0xf8)) {
-                        float f = powf(g_94089c_581, gTimeStep);
+                        float f = powf(gSpeedDampingBase, gTimeStep);
                         float* sp = ((CPhysical*)e)->m_moveSpeed;
                         sp[0] *= f;
                         sp[1] *= f;
@@ -1641,7 +1641,7 @@ static inline CVector* EntPos_583(CPhysical* e) {
 // (with their occupants, unless one is in the player's group) within radius (2d) of centre, then the
 // objects, 0xbff250, 0x57fba0, 0x7697b0 and 0x45aa40 for the same area (0x76cc60 / 0x746ee0 too when a3)
 // 0x583470
-void Func_583470(CVector* centre, float radius, bool a3) {
+void ClearArea(CVector* centre, float radius, bool a3) {
     ObjectPool<CPed>* peds = gPedPool;
     ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     int pn = peds->size;
@@ -2395,7 +2395,7 @@ void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short
 bool IsGlassBreakable(CEntity* e);                                                                                                                 // 0x4a3130
 int Func_4a3410(CEntity* e);                                                                                                                        // 0x4a3410 the glass's alpha
 void Func_4a3340(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
-short g_9408a0 = 8; // 0x9408a0 alpha step
+short gAlphaStep = 8; // 0x9408a0 alpha step
 // glass objects within radius of pos: out = the last one's matrix up vector, alpha raised by the
 // step when fade; 2 when one reached 0xff, 1 when there was glass, else 0
 // 0x57ee60
@@ -2420,7 +2420,7 @@ int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade) {
             *out = e->m_matrix->up;
             unsigned short a = (unsigned char)Func_4a3410(e);
             if (fade) {
-                int s = (short)a + g_9408a0;
+                int s = (short)a + gAlphaStep;
                 alpha = 0xff;
                 if (s <= 0xff)
                     alpha = (unsigned short)s;
@@ -2482,7 +2482,7 @@ void Func_57f780() {
 
 // deletable vehicles (not the player's, not +0x428 bit 3) inside the 3d box removed, with their occupants
 // 0x57f890
-void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
+void RemoveVehiclesInBox(float x1, float y1, float z1, float x2, float y2, float z2) {
     ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     int count = vehs->size;
     for (int i = 0; i < count; i++) {

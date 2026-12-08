@@ -22,7 +22,7 @@ int g_9e22a0; // 0x9e22a0
 ObjectPool<CEntryExit>* gEntryExits; // 0x9e22b0
 unsigned int g_9e22b4; // 0x9e22b4
 CEntryExit* gEntryExitStack_9e2200[4]; // 0x9e2200 (0x9e21fc is the element before it)
-extern CEntryExit* g_9e229c;              // 0x9e229c
+extern CEntryExit* gCurrentEntryExit;              // 0x9e229c
 extern int g_9e22a4;                      // 0x9e22a4
 
 
@@ -112,14 +112,14 @@ bool CEntryExit::IsInArea(const CVector* p) {
 // 0x441080
 char* CEntryExit::GetEntryExitToDisplayNameOf() {
     CEntryExit* p = this;
-    if (g_9e229c->field_32 == 0 || p->m_Name[0] == 0)
+    if (gCurrentEntryExit->field_32 == 0 || p->m_Name[0] == 0)
         return 0;
     if (p->field_32 == 0)
         return p->m_Name;
     int n = g_9e22a0;
     if (n <= 1)
         return p->m_Name;
-    if (gEntryExitStack_9e2200[n - 1] != g_9e229c)
+    if (gEntryExitStack_9e2200[n - 1] != gCurrentEntryExit)
         return p->m_Name;
     return gEntryExitStack_9e2200[n - 2]->m_Name;
 }
@@ -504,10 +504,10 @@ void Func_56be00(CVector* pos, float heading, int a2); // 0x56be00 (every caller
 
 // 0x4410c0
 void CEntryExit::RequestObjectsInFrustum() {
-    float t1 = g_9e229c->m_ExitPos[1];
-    float t2 = g_9e229c->m_ExitPos[2];
+    float t1 = gCurrentEntryExit->m_ExitPos[1];
+    float t2 = gCurrentEntryExit->m_ExitPos[2];
     float v[3];
-    v[0] = g_9e229c->m_ExitPos[0];
+    v[0] = gCurrentEntryExit->m_ExitPos[0];
     v[1] = t1;
     v[2] = t2;
     Func_56be00((CVector*)v, m_ExitAngle, 0x20);
@@ -613,7 +613,7 @@ void CEntryExit::Func_4412c0(float* param_2) {
     g_c9d00e_d = 0;
     if (gCurrArea == 0) {
         g_945cbc = 0;
-        Func_630f60(*(CVector*)param_2, (float)(g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0));
+        Func_630f60(*(CVector*)param_2, (float)(gCurrentEntryExit->m_ExitAngle * 3.1415927410125732 / 180.0));
         return;
     }
     iVar2 = _stricmp((const char*)("POLICE1"), (const char*)(param_1));

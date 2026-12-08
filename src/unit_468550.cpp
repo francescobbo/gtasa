@@ -901,7 +901,7 @@ int FindTxdSlot(const char* name);                  // 0x765ea0
 void RemoveTxd(int slot);                           // 0x7664d0
 // the 0x80 script sprites deleted and the "script" txd removed when loaded
 // 0x46ab90
-void Func_46ab90() {
+void ReleaseScriptTxd() {
     CSprite2d* sp = gScriptSprites;
     int n = 0x80;
     do {
@@ -1031,7 +1031,7 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6
 // 0x468960
 bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle* v,CVector* pos, float heading) {
     if (!gCamera.IsSphereVisibleM(pos, 4.0f, &gCamera.field_a4c)) {
-        if (gCamera.field_970 != 0 && gCamera.IsSphereVisibleM(pos, 4.0f, &gCamera.field_a94))
+        if (gCamera.m_bMirrorActive != 0 && gCamera.IsSphereVisibleM(pos, 4.0f, &gCamera.field_a94))
             return false;
         CVector maxPos;
         maxPos.x = pos->x + 4.0;

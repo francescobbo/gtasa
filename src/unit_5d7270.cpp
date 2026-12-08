@@ -1159,7 +1159,7 @@ void Func_5d8f70(int) {
 // ---- 0x5d95f0: DATA\POPCYCLE.DAT: per zone type (20), day type (2) and time slot (12): six bytes
 // of settings and 18 ped group percentages (rescaled to sum to 100).
 extern unsigned char gPopCyc[12][2][20];              // 0xc9bb08
-extern unsigned char gPopCyc_c9b928[12][2][20];       // 0xc9b928
+extern unsigned char gPopCycle[12][2][20];       // 0xc9b928
 extern unsigned char gPopCyc_c9b748[12][2][20];       // 0xc9b748
 extern unsigned char gPopCyc_c9b568[12][2][20];       // 0xc9b568
 extern unsigned char gPopCyc_c9b388[12][2][20];       // 0xc9b388
@@ -1181,7 +1181,7 @@ void Func_5d95f0() {
                        &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6], &a[7], &a[8], &a[9], &a[10], &a[11],
                        &a[12], &a[13], &a[14], &a[15], &a[16], &a[17], &a[18], &a[19], &a[20], &a[21], &a[22], &a[23]);
                 gPopCyc[slot][day][zone] = (unsigned char)a[0];
-                gPopCyc_c9b928[slot][day][zone] = (unsigned char)a[1];
+                gPopCycle[slot][day][zone] = (unsigned char)a[1];
                 gPopCyc_c9b748[slot][day][zone] = (unsigned char)a[2];
                 gPopCyc_c9b568[slot][day][zone] = (unsigned char)a[3];
                 gPopCyc_c9b388[slot][day][zone] = (unsigned char)a[4];
@@ -1296,13 +1296,13 @@ void CCamera::Func_5d99d0() {
     this->m_bUseNearClipScript = 0;
     this->m_nCarZoom = 0x2;
     this->field_c8 = 0x2;
-    this->field_958 = 0;
+    this->m_pFollowedEntity = 0;
     if (!FindPlayerVehicle(-1, false))
-        this->field_958 = (CEntity*)gPlayerInfos[gPlayerIndex].m_ped;
+        this->m_pFollowedEntity = (CEntity*)gPlayerInfos[gPlayerIndex].m_ped;
     else
-        this->field_958 = (CEntity*)FindPlayerVehicle(-1, false);
-    if (this->field_958)
-        this->field_958->RegisterReference(&field_958);
+        this->m_pFollowedEntity = (CEntity*)FindPlayerVehicle(-1, false);
+    if (this->m_pFollowedEntity)
+        this->m_pFollowedEntity->RegisterReference(&m_pFollowedEntity);
     this->field_23 = 0;
     this->m_fScreenReductionPercentage = 0.0f;
     this->field_3c = 0;
@@ -1717,7 +1717,7 @@ void Func_5d9f00() {
 }
 
 extern int g_914078;      // 0x914078: streamed vehicles
-char g_9e6a6e_5da; // 0x9e6a6e don't build paths
+char gDontBuildPaths; // 0x9e6a6e don't build paths
 extern float g_94d290;    // 0x94d290
 extern float gPfxPedMax;  // 0x94d294
 extern float g_94d298;    // 0x94d298
@@ -1744,7 +1744,7 @@ void Func_5da210() {
         } else if (!_stricmp(key, "vehicles"))
             g_914078 = atoi(v);
         else if (!_stricmp(key, "dontbuildpaths"))
-            g_9e6a6e_5da = 1;
+            gDontBuildPaths = 1;
         else if (!_stricmp(key, "pe_lightchangerate"))
             g_94d290 = (float)atof(v);
         else if (!_stricmp(key, "pe_lightingbasecap"))

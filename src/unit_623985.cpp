@@ -47,7 +47,7 @@ CTask* GetScriptedBrainTask(void* ped);                                         
 int g_c97e80; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-int g_94571c_623 = 500; // 0x94571c scan interval (ms)
+int gScanIntervalMs = 500; // 0x94571c scan interval (ms)
 int g_945720_623 = 3000; // 0x945720
 int g_945724_623 = 200; // 0x945724
 extern float g_c97e7c;                                              // 0xc97e7c
@@ -295,7 +295,7 @@ void CPedAcquaintanceScanner::Func_624470(CPed* ped, void* list, int n) {
     bool on = true;
     if (!m_timer.set) {
         m_timer.start = gTimeMs;
-        m_timer.length = g_94571c_623;
+        m_timer.length = gScanIntervalMs;
         m_timer.set = on;
         if (!on)
             return;
@@ -306,7 +306,7 @@ void CPedAcquaintanceScanner::Func_624470(CPed* ped, void* list, int n) {
     }
     if (m_timer.length + m_timer.start <= gTimeMs) {
         m_timer.start = gTimeMs;
-        m_timer.length = g_94571c_623;
+        m_timer.length = gScanIntervalMs;
         m_timer.set = on;
         if (Func_61ff50(ped)) {
             CPed* found = 0;
@@ -445,11 +445,11 @@ bool Func_624a40(CVector* pos) {
 }
 
 CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
-CColPoint g_c97ff0_624[32]; // 0xc97ff0 col points (32 entries: the gap to the next global is 32 * 0x2c)
+CColPoint gColPoints[32]; // 0xc97ff0 col points (32 entries: the gap to the next global is 32 * 0x2c)
 // the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
 // +0x429 & 4; without that flag it is returned untested), or 0
 // 0x624b60
-CEntity* Func_624b60(CPed* ped) {
+CEntity* GetTouchingVehicle(CPed* ped) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CEntity* e = TestSphereAgainstWorld(*p, 0.25f, 0, false, true, false, false, false, false);
     if (!e)
@@ -458,7 +458,7 @@ CEntity* Func_624b60(CPed* ped) {
     if (veh->m_nVehicleSubType == 0 && !(veh->m_vehicleFlagBytes[1] & 4))
         return e;
     return ProcessColModels_417140(ped->m_matrix, gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
-                                   gModelInfos[e->m_modelIndex]->m_pColModel, g_c97ff0_624, 0, 0, false)
+                                   gModelInfos[e->m_modelIndex]->m_pColModel, gColPoints, 0, 0, false)
                ? e
                : 0;
 }
@@ -815,7 +815,7 @@ void InitPedRelations() {
 }
 
 // 0x6259e0
-void CPed::Func_6259e0(int a0) { m_pedType = a0; }
+void CPed::SetPedType(int a0) { m_pedType = a0; }
 
 // 0x6259f0
 void CPed::Func_6259f0(float a0) { m_fHeadingChangeRate = a0; }

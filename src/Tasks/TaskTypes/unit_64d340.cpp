@@ -34,19 +34,19 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
             return 0; // 0x516 and others
         }
         if (ped->m_nPedFlags & 0x200000) {
-            return Func_647560(0xca, ped);
+            return CreateSubTask(0xca, ped);
         }
         Func_640ff0(ped);
         float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x
                                                    : &ped->m_matrix->pos.x;
         float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
-            return Func_647560(0xca, ped);
+            return CreateSubTask(0xca, ped);
         }
-        return Func_647560(0x38b, ped);
+        return CreateSubTask(0x38b, ped);
     }
     if (r == 0x38b) {
-        return Func_647560(0x3fb, ped);
+        return CreateSubTask(0x3fb, ped);
     }
     if (r != 0xca) {
         if (r != 0xcb && r != 0xf4) {
@@ -64,16 +64,16 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
                                                : &ped->m_matrix->pos.x;
     float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
     if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
-        return Func_647560(0x3fb, ped);
+        return CreateSubTask(0x3fb, ped);
     }
     if ((ped->m_nPedFlags & 0x200000) == 0) {
-        return Func_647560(0x38b, ped);
+        return CreateSubTask(0x38b, ped);
     }
     if (m_pauseTimer != -1 && (unsigned)(gTimeMs - m_pauseTimer) > 3000) {
         m_pauseTimer = -1;
         return 0;
     }
-    return Func_647560(0xca, ped);
+    return CreateSubTask(0xca, ped);
 }
 
 // 0x64d5b0
@@ -88,7 +88,7 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed* p) {
                                                    : &ped->m_matrix->pos.x;
         float dx = m_targetPos.x - pf[0], dy = m_targetPos.y - pf[1], dz = m_targetPos.z - pf[2];
         if (dx * dx + dy * dy + dz * dz <= m_arriveRange * m_arriveRange) {
-            return Func_647560(0x3fb, ped);
+            return CreateSubTask(0x3fb, ped);
         }
         if ((ped->m_nPedFlags & 0x200000) == 0) {
             m_pauseTimer = -1;
@@ -144,9 +144,9 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed* p) {
         if (r < 0x385) {
             if (r == 0x384) {
                 if (LineOfSightClearForAttack(ped) == 0) {
-                    return Func_647ae0(0xca, ped);
+                    return CreateSubTask(0xca, ped);
                 }
-                return Func_647ae0(0x3fc, ped);
+                return CreateSubTask(0x3fc, ped);
             }
             return 0; // draft: default path (0x64e5f1) not written
         }
@@ -164,13 +164,13 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed* p) {
     return 0; // draft: 0x3fc/0x3fd distance branches not written
 ddad:
     if (LineOfSightClearForAttack(ped) == 0) {
-        CTask* t = Func_647ae0(0xca, ped);
+        CTask* t = CreateSubTask(0xca, ped);
         if (field_58 == 0) {
             field_58 = gTimeMs;
         }
         return t;
     }
-    CTask* t = Func_647ae0(0x3fc, ped);
+    CTask* t = CreateSubTask(0x3fc, ped);
     field_58 = 0;
     return t;
 }
@@ -293,7 +293,7 @@ CTask* CTaskComplexDestroyCarMelee::CreateFirstSubTask(CPed* p) {
                                               this->m_MaxAtkAngleRad, this->m_MaxAtkRange);
     }
     if ((ped->m_nPedFlags & 0x200000) != 0) {
-        return Func_649840(0xca, ped);
+        return CreateSubTask(0xca, ped);
     }
     this->m_PauseTimer = -1;
     return new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(this->m_VehToDestroy, 50000, 1000, 1.0f, 2.0f, 2.0f, true, true);
@@ -340,7 +340,7 @@ CTask* CTaskComplexDestroyCarMelee::CreateNextSubTask(CPed* p) {
                 *t = -1;
                 return 0;
             }
-            return Func_649840(0xca, ped);
+            return CreateSubTask(0xca, ped);
         }
         Func_6497b0((CEntity*)ped);
         this->m_PauseTimer = -1;
@@ -350,7 +350,7 @@ CTask* CTaskComplexDestroyCarMelee::CreateNextSubTask(CPed* p) {
         return 0;
     }
     if (r == 0x38b) {
-        return Func_649840(0x3fb, ped);
+        return CreateSubTask(0x3fb, ped);
     }
     if (r != 0x387) {
         return 0;
@@ -362,12 +362,12 @@ CTask* CTaskComplexDestroyCarMelee::CreateNextSubTask(CPed* p) {
     float d2 = DistSq_64d340(ped, veh);
     float range = this->m_MaxAtkRange;
     if (d2 < range * range) {
-        return Func_649840(0x3fb, ped);
+        return CreateSubTask(0x3fb, ped);
     }
     if (ped->m_nPedFlags & 0x200000) {
-        return Func_649840(0xca, ped);
+        return CreateSubTask(0xca, ped);
     }
-    return Func_649840(0x38b, ped);
+    return CreateSubTask(0x38b, ped);
 }
 
 // 0x64fa50
@@ -391,7 +391,7 @@ CTask* CTaskComplexDestroyCarMelee::ControlSubTask(CPed* p) {
     if (r == 0x3fb) {
         float dist = sqrtf(d2);
         if ((double)range + 0.6000000238418579 < (double)dist) {
-            return Func_649840(0x38b, ped);
+            return CreateSubTask(0x38b, ped);
         }
         // holder is the fighting-control sub-task (type 0x3fb, see Func_649840)
         ((CTaskSimpleFightingControl*)holder)->m_angleRad = this->m_MaxAtkAngleRad;
@@ -399,7 +399,7 @@ CTask* CTaskComplexDestroyCarMelee::ControlSubTask(CPed* p) {
         return holder;
     }
     if (d2 < range * range) {
-        return Func_649840(0x3fb, ped);
+        return CreateSubTask(0x3fb, ped);
     }
     return holder; // sic
 }
@@ -619,7 +619,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(CPed* a_) {
     if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
     *ref2 = (CEntity*)(self)->GetCoverPed(a);
-    *ref1 = (CEntity*)(self)->Func_642c90();
+    *ref1 = (CEntity*)(self)->FindLiveGroupMember();
     CTaskComplexSequence* ret = 0;
     if (*ref2 != 0 && *ref1 != 0) {
         (*ref1)->RegisterReference(ref1);
@@ -648,7 +648,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
     CTask* holder = s->m_pSubTask;
     if (*ref1 == 0 || !((CPed*)*ref1)->IsAlive()) {
         if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
-        *ref1 = (CEntity*)(self)->Func_642c90();
+        *ref1 = (CEntity*)(self)->FindLiveGroupMember();
         if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
             if (holder->MakeAbortable(p, 1, 0)) {
@@ -658,7 +658,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
     }
     if (*ref2 != 0 && ((CPed*)*ref2)->IsAlive()) return holder;
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
-    *ref2 = (CEntity*)(self)->Func_642c90();
+    *ref2 = (CEntity*)(self)->FindLiveGroupMember();
     if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
         if (holder->MakeAbortable(p, 1, 0)) {

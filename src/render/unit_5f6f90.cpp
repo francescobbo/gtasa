@@ -235,7 +235,7 @@ int Func_5f7210(CPlantLocTri* obj) {
     float radius = obj->m_radius;
     if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.field_a4c) != 0)
         return 1;
-    if (gCamera.field_970 != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.field_a94) != 0)
+    if (gCamera.m_bMirrorActive != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.field_a94) != 0)
         return 1;
     return 0;
 }

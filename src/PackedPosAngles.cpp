@@ -115,7 +115,7 @@ void Func_73b7b0(void* rwCam, int a, int b, int c, int d, int e, int f) {}
 int Func_73b7c0(RwCamera* cam) { return 1; }
 
 extern float gTimeScale; // 0xc0fd58
-float g_cd4240; // 0xcd4240
+float gShakeStrength; // 0xcd4240
 // 0x73b7d0
 int Func_73b7d0() { return 1; }
 
@@ -123,20 +123,20 @@ int Func_73b7d0() { return 1; }
 // 0x73b7e0
 void Func_73b7e0(float s) {
     if (s >= 1.0) {
-        g_cd4240 = 1.0f;
+        gShakeStrength = 1.0f;
         return;
     }
     if (s <= 0.0) {
-        g_cd4240 = 0.0f;
+        gShakeStrength = 0.0f;
         return;
     }
-    g_cd4240 = s;
+    gShakeStrength = s;
 }
 
 // 0x73b830
 void Func_73b830() {
     gTimeScale = 1.0f;
-    g_cd4240 = 0.0f;
+    gShakeStrength = 0.0f;
 }
 
 extern int gScreenH;        // 0xca3db4

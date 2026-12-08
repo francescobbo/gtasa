@@ -586,7 +586,7 @@ bool Func_4f00a0(CPed* a, CPed* b) {
 }
 
 // 0x4f0270
-void Func_4f0270() {
+void EndConversation() {
     if (!g_bf0a1a)
         return;
     if (gConversationSlotFirst_bf0a40 >= 0 && gConversationSlotSecond_bf0a3c >= 0) {

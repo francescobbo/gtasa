@@ -135,7 +135,7 @@ void MoveSimpleBike(CVehicle* v);                              // 0x438c50
 CColPoint gWheelColPoints_6db[4]; // 0xca8088 the suspension lines' col points
 float g_ca82a4; // 0xca82a4
 unsigned short g_94a3f4 = 20000; // 0x94a3f4 tow arm: fully up
-unsigned short g_94a3f8 = 10000; // 0x94a3f8 tow arm: lowest while towing
+unsigned short gTowArmLowAngle = 10000; // 0x94a3f8 tow arm: lowest while towing
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // --- effects ---
@@ -610,7 +610,7 @@ void CAutomobile::TowTruckControl() {
     if (fabsf((float)p->GetCarGunUpDown()) > 10.0f) {
         int lim = 0;
         if (this->m_pVehicleBeingTowed)
-            lim = g_94a3f8;
+            lim = gTowArmLowAngle;
         if ((double)p->GetCarGunUpDown() > 0.0) {
             float ts = gTimeStep;
             if (lim > (int)this->m_wMiscComponentAngle - (int)(p->GetCarGunUpDown() * 2.0 * ts))
@@ -6529,7 +6529,7 @@ bool CAutomobile::SetTowLink(CAutomobile* a0, int a1) {
     }
     short m2 = towed->m_modelIndex;
     if (m2 == 0x20d || m2 == 0x213) {
-        ((CAutomobile*)*pTow)->m_wMiscComponentAngle = g_94a3f8;
+        ((CAutomobile*)*pTow)->m_wMiscComponentAngle = gTowArmLowAngle;
     }
     float heading = 0.0f;
     if (towed->m_matrix == 0) {

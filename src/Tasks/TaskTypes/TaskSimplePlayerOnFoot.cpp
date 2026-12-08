@@ -51,8 +51,8 @@ float LimitAngle(float a);                                                      
 bool Func_444bb0(CPed* ped, CVector dir, float f);                                // 0x444bb0
 bool Func_6c0940(CPed* ped);                                                      // 0x6c0940
 extern float gTimeStep;                                                           // 0xc0fd50 time step
-int g_949288 = -1; // 0x949288 the last idle anim
-int g_ca6d64; // 0xca6d64 time of the last idle anim
+int gLastIdleAnim = -1; // 0x949288 the last idle anim
+int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
 void SetModelIsDeletable_40a060(int id);                             // 0x40a060
@@ -601,7 +601,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
                 if ((a->flags >> 9) & 1)
                     a->blendDelta = -8.0f;
         }
-        g_ca6d64 = 0;
+        gLastIdleAnimTime = 0;
         return;
     }
     RequestModel_408b00(m_PlayerIdlesAnimBlockId + 0x63e7, 2);
@@ -614,16 +614,16 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
     }
     if (ped->m_nPedFlags & 0xc)
         return;
-    if (idle - g_ca6d64 <= 20000)
+    if (idle - gLastIdleAnimTime <= 20000)
         return;
     int n;
     do
         n = RandomRange(0, 4);
-    while (g_949288 == n);
+    while (gLastIdleAnim == n);
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, anims[n * 2 + 1], anims[n * 2], 8.0f);
     a->flags |= 0x200;
-    g_ca6d64 = idle;
-    g_949288 = n;
+    gLastIdleAnimTime = idle;
+    gLastIdleAnim = n;
     if (0.0f != Func_56f540(0x12f) && gTimeMs > 1200000)
         ped->Say(0x150, 0, 0.2f, 0, 0, 0);
 }
@@ -697,7 +697,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
         return;
     CPad* pad = ped->GetPad();
     float lx = 0.0f, ly = 0.0f;
-    bool onFootTask = (((CTaskSimpleUseGun*)t)->field_30->flags >> 2 & 1) == 0;
+    bool onFootTask = (((CTaskSimpleUseGun*)t)->weapon_info->flags >> 2 & 1) == 0;
     if (!onFootTask || IsOtherPlayerPed(ped)) {
         lx = (float)pad->Func_550650();
         ly = (float)pad->Func_550700();
@@ -865,7 +865,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
     bool b = ped->m_nMoveState >= 4;
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) {
         CPedIntelligence* in = ped->GetIntelligence();
-        if (in->GetTaskFighting() && ((CTaskSimpleFight*)in->GetTaskFighting())->field_25 == 4)
+        if (in->GetTaskFighting() && ((CTaskSimpleFight*)in->GetTaskFighting())->combo_move == 4)
             b = true;
     }
     ped->SetMoveState(1);
@@ -874,7 +874,7 @@ bool CTaskSimplePlayerOnFoot::ProcessPed(CPed* p) {
         PlayerControlDucked(ped);
     else if (in->GetTaskFighting() && !b)
         Func_6b4150(ped);
-    else if (in->GetTaskUseGun() && ((CTaskSimpleUseGun*)in->GetTaskUseGun())->field_30 && !((((CTaskSimpleUseGun*)in->GetTaskUseGun())->field_30->flags >> 1) & 1))
+    else if (in->GetTaskUseGun() && ((CTaskSimpleUseGun*)in->GetTaskUseGun())->weapon_info && !((((CTaskSimpleUseGun*)in->GetTaskUseGun())->weapon_info->flags >> 1) & 1))
         PlayerControlZeldaWeapon(ped);
     else
         PlayerControlZelda(ped, 0);

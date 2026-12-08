@@ -228,18 +228,18 @@ CTaskInteriorSitInChair::~CTaskInteriorSitInChair() {
 
 // 0x6a1000
 CTaskInteriorSitInChair::CTaskInteriorSitInChair(int a0, InteriorInfo_t* a1, unsigned char a2) {
-    field_1c.start = 0;
-    field_1c.length = 0;
-    field_1c.set = 0;
-    field_1c.reset = 0;
+    sit_timer.start = 0;
+    sit_timer.length = 0;
+    sit_timer.set = 0;
+    sit_timer.reset = 0;
     m_getOutOfChairInterval = a0;
     m_sitInChairInstantly = a2;
     m_pAnim = 0;
-    field_28 = 0;
+    follow_up_anim = 0;
     field_29 = 0;
-    field_2a = 0;
+    leaving = 0;
     m_pInteriorInfo = a1;
-    field_18 = -1;
+    anim_ended_id = -1;
 }
 
 // 0x6a10c0
@@ -259,15 +259,15 @@ bool CTaskInteriorSitInChair::MakeAbortable(CPed* ped, int b, CEvent* c) {
         }
         return true;
     }
-    field_2a = 1;
+    leaving = 1;
     return false;
 }
 
 // 0x6a1230
 CTaskInteriorLieInBed::CTaskInteriorLieInBed(int a, InteriorInfo_t* b, unsigned char c, unsigned char d) {
-    field_1c = 0;
-    field_20 = 0;
-    field_24 = 0;
+    timer_start = 0;
+    timer_length = 0;
+    timer_running = 0;
     m_IntInfo = b;
     m_GetOutAfterInterval = a;
     m_Anim = 0;
@@ -324,7 +324,7 @@ CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
 
 // 0x6a03e0
 // Draft: the roll and branch order follow the asm; the callee's flags are placeholders.
-void CTaskInteriorBeInHouse::Func_6a03e0(CPed* ped, int* out) {
+void CTaskInteriorBeInHouse::PickInteriorInfo(CPed* ped, int* out) {
     int state = ped->m_pedType;
     int lo, span;
     if (state >= 7 && state <= 0x10) {
@@ -369,13 +369,13 @@ void CTaskInteriorBeInHouse::Func_6a03e0(CPed* ped, int* out) {
 CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigned char c) {
     m_Duration = a;
     m_InteriorInfo = b;
-    field_10 = c;
+    sit_down_first = c;
     field_14 = 0;
     m_PrevAnimId = -1;
-    field_1c.start = 0;
-    field_1c.length = 0;
-    field_1c.set = 0;
-    field_1c.reset = 0;
+    sit_timer.start = 0;
+    sit_timer.length = 0;
+    sit_timer.set = 0;
+    sit_timer.reset = 0;
     m_AnimTimer.start = 0;
     m_AnimTimer.length = 0;
     m_AnimTimer.set = 0;
@@ -389,7 +389,7 @@ CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigne
 CTask* CTaskInteriorSitAtDesk::Clone() {
     int f8 = this->m_Duration;
     InteriorInfo_t* fc = this->m_InteriorInfo;
-    unsigned char f10 = this->field_10;
+    unsigned char f10 = this->sit_down_first;
     return new CTaskInteriorSitAtDesk(f8, fc, f10);
 }
 
@@ -397,14 +397,14 @@ CTask* CTaskInteriorSitAtDesk::Clone() {
 CTask* CTaskInteriorBeInHouse::CreateNextSubTask(CPed* ped) {
     ped->field_474 |= 0x80;
     int time;
-    Func_6a03e0(ped, &time);
+    PickInteriorInfo(ped, &time);
     return new CTaskInteriorUseInfo(m_IntInfo, m_Int, time, 0);
 }
 
 // 0x6a1700
 CTask* CTaskInteriorBeInHouse::CreateFirstSubTask(CPed* ped) {
     int time;
-    Func_6a03e0(ped, &time);
+    PickInteriorInfo(ped, &time);
     return new CTaskInteriorUseInfo(m_IntInfo, m_Int, time, 1);
 }
 
@@ -478,12 +478,12 @@ void Func_6a11e0(CAnimBlendAssociation* param_1, void* param_2) {
 
     uVar2 = -1000.0f;
     sVar1 = param_1->animId;
-    task->field_18 = (int)sVar1;
+    task->anim_ended_id = (int)sVar1;
     if (sVar1 == 0x158) {
         param_1->blendDelta = uVar2;
         task->field_29 = 1;
     }
-    if ((task->field_2a != '\0') && (task->field_18 == 0x157)) {
+    if ((task->leaving != '\0') && (task->anim_ended_id == 0x157)) {
         param_1->blendDelta = uVar2;
         task->field_29 = 1;
         task->m_pAnim = 0;
@@ -730,9 +730,9 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
             in->m_bScanAllowedScriptedTask = 0;
             if (t->m_bDoInstantly) {
                 if (t->m_GetOutAfterInterval >= 0) {
-                    t->field_1c = gTimeMs;
-                    t->field_20 = t->m_GetOutAfterInterval;
-                    t->field_24 = 1;
+                    t->timer_start = gTimeMs;
+                    t->timer_length = t->m_GetOutAfterInterval;
+                    t->timer_running = 1;
                 }
                 t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 1, 1000.0f);
                 t->m_Anim->SetFinishCallback(Func_6a13d0, this);
@@ -745,9 +745,9 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
         }
         if (t->m_PrevAnimId == t->m_BaseAnimId) {
             if (t->m_GetOutAfterInterval >= 0) {
-                t->field_1c = gTimeMs;
-                t->field_20 = t->m_GetOutAfterInterval;
-                t->field_24 = 1;
+                t->timer_start = gTimeMs;
+                t->timer_length = t->m_GetOutAfterInterval;
+                t->timer_running = 1;
             }
             t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 1, 1000.0f);
             t->m_Anim->SetFinishCallback(Func_6a13d0, this);
@@ -775,12 +775,12 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
                 ped->m_placement.heading = h;
         }
     }
-    if (t->field_24) {
-        if (t->field_25) {
-            t->field_1c = gTimeMs;
-            t->field_25 = 0;
+    if (t->timer_running) {
+        if (t->timer_restarts) {
+            t->timer_start = gTimeMs;
+            t->timer_restarts = 0;
         }
-        if (t->field_20 + t->field_1c <= gTimeMs && (short)t->m_Anim->animId != t->m_BaseAnimId + 2) {
+        if (t->timer_length + t->timer_start <= gTimeMs && (short)t->m_Anim->animId != t->m_BaseAnimId + 2) {
             t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 2, 1000.0f);
             t->m_Anim->SetFinishCallback(Func_6a13d0, this);
@@ -795,10 +795,10 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
 // ---- 0x6a2f50 CTaskInteriorSitAtDesk::ProcessPed (process)
 // 0x6a2d20 target: ??_GCTaskInteriorSitAtDesk@@UAEPAXI@Z
 
-// 0x6a2d90 target: ?Func_6a2d90@CTaskInteriorSitAtDesk@@QAEXPAVCPed@@M@Z
+// 0x6a2d90 target: ?StartSitAnim@CTaskInteriorSitAtDesk@@QAEXPAVCPed@@M@Z
 // Draft: the anim is started with the desk callback; the timer comes from two random rolls (853e0c/853e30).
 int _ftol2_sse(); // 0x853e30
-void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
+void CTaskInteriorSitAtDesk::StartSitAnim(CPed* ped, float blend) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
         t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -878,13 +878,13 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
         if (!g_interiorMan.AreAnimsLoaded(2))
             return false;
         if (t->m_PrevAnimId == -1) {
-            if (t->field_10) {
+            if (t->sit_down_first) {
                 if (t->m_Duration >= 0) {
-                    t->field_1c.start = gTimeMs;
-                    t->field_1c.length = t->m_Duration;
-                    t->field_1c.set = 1;
+                    t->sit_timer.start = gTimeMs;
+                    t->sit_timer.length = t->m_Duration;
+                    t->sit_timer.set = 1;
                 }
-                this->Func_6a2d90(ped, 1000.0f);
+                this->StartSitAnim(ped, 1000.0f);
                 t->m_UpdatePedPos = 1;
                 return false;
             }
@@ -894,16 +894,16 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
         }
         if (t->m_PrevAnimId == 0x148) {
             if (t->m_Duration >= 0) {
-                t->field_1c.start = gTimeMs;
-                t->field_1c.length = t->m_Duration;
-                t->field_1c.set = 1;
+                t->sit_timer.start = gTimeMs;
+                t->sit_timer.length = t->m_Duration;
+                t->sit_timer.set = 1;
             }
-            this->Func_6a2d90(ped, 1000.0f);
+            this->StartSitAnim(ped, 1000.0f);
             t->m_UpdatePedPos = 1;
             return false;
         }
         if (t->m_PrevAnimId >= 0x14d && t->m_PrevAnimId <= 0x150)
-            (this)->Func_6a2d90(ped, 4.0f);
+            (this)->StartSitAnim(ped, 4.0f);
         return false;
     }
     if (t->m_UpdatePedPos) {
@@ -922,7 +922,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
         ped->SetPosnV(&pos);
         t->m_UpdatePedPos = 0;
     }
-    if (t->field_1c.set && (t->field_1c.reset ? (t->field_1c.start = gTimeMs, t->field_1c.reset = 0) : 0, t->field_1c.length + t->field_1c.start <= gTimeMs)) {
+    if (t->sit_timer.set && (t->sit_timer.reset ? (t->sit_timer.start = gTimeMs, t->sit_timer.reset = 0) : 0, t->sit_timer.length + t->sit_timer.start <= gTimeMs)) {
         if ((short)t->field_14->animId != 0x149) {
             t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, 0x149, 1000.0f);
@@ -935,7 +935,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
             if (rand() < 0x3fff)
                 (this)->StartRandomOneOffAnim(ped);
             else
-                (this)->Func_6a2d90(ped, 4.0f);
+                (this)->StartSitAnim(ped, 4.0f);
         }
     }
     if ((short)t->field_14->animId == 0x148)
@@ -955,17 +955,17 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
     ped->SetMoveState(1);
     if (t->field_29 && !GetAssociation(ped->m_rwObject, 0x158))
         return true;
-    if (t->field_2a) {
+    if (t->leaving) {
         if (!g_interiorMan.AreAnimsLoaded(0))
             return true;
         if (cur == 0x157) {
             t->m_pAnim->blendDelta = -8.0f;
         } else if (cur == 0x159) {
-            if (!t->field_28) {
+            if (!t->follow_up_anim) {
                 t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                 t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x158, 1000.0f);
                 t->m_pAnim->SetFinishCallback(Func_6a11e0, this);
-                t->field_28 = 1;
+                t->follow_up_anim = 1;
                 return false;
             }
         } else if (cur == 0x158) {
@@ -975,26 +975,26 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
     if (!t->m_pAnim) {
         if (!g_interiorMan.AreAnimsLoaded(0))
             goto tail;
-        if (t->field_18 == -1) {
+        if (t->anim_ended_id == -1) {
             if (!t->m_sitInChairInstantly) {
                 t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x157, 4.0f);
                 t->m_pAnim->SetFinishCallback(Func_6a11e0, this);
                 goto tail;
             }
-        } else if (t->field_18 != 0x157) {
+        } else if (t->anim_ended_id != 0x157) {
             goto tail;
         }
         if (t->m_getOutOfChairInterval >= 0) {
-            t->field_1c.start = gTimeMs;
-            t->field_1c.length = t->m_getOutOfChairInterval;
-            t->field_1c.set = 1;
+            t->sit_timer.start = gTimeMs;
+            t->sit_timer.length = t->m_getOutOfChairInterval;
+            t->sit_timer.set = 1;
         }
         t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x159, 1000.0f);
         t->m_pAnim->SetFinishCallback(Func_6a11e0, this);
-        t->field_28 = 1;
+        t->follow_up_anim = 1;
         goto tail;
     }
-    if (t->field_28) {
+    if (t->follow_up_anim) {
         CVector pos = ped->m_matrix ? ped->m_matrix->pos : *ped->m_placement.GetPos();
         float z = pos.z;
         if (cur == 0x159) {
@@ -1011,18 +1011,18 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
         }
         pos.z = z;
         ped->SetPosnV(&pos);
-        t->field_28 = 0;
+        t->follow_up_anim = 0;
     }
-    if (t->field_1c.set) {
-        if (t->field_1c.reset) {
-            t->field_1c.start = gTimeMs;
-            t->field_1c.reset = 0;
+    if (t->sit_timer.set) {
+        if (t->sit_timer.reset) {
+            t->sit_timer.start = gTimeMs;
+            t->sit_timer.reset = 0;
         }
-        if (t->field_1c.length + t->field_1c.start <= gTimeMs && (short)t->m_pAnim->animId != 0x158) {
+        if (t->sit_timer.length + t->sit_timer.start <= gTimeMs && (short)t->m_pAnim->animId != 0x158) {
             t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x158, 1000.0f);
             t->m_pAnim->SetFinishCallback(Func_6a11e0, this);
-            t->field_28 = 1;
+            t->follow_up_anim = 1;
         }
     }
     if ((short)t->m_pAnim->animId == 0x157)

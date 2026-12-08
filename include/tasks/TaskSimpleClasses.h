@@ -28,10 +28,10 @@ public:
     char pad_12[0x2];
     CAnimBlendAssociation* m_Anim; // +0x14 (gta-reversed, by use)
     int m_PrevAnimId;                    // +0x18 id of the anim that ended (-1: none) (gta-reversed, by use)
-    unsigned field_1c;               // +0x1c timer start
-    unsigned field_20;               // +0x20 timer length
-    char field_24;                   // +0x24 timer running
-    char field_25;                   // +0x25 timer restarts
+    unsigned timer_start;               // +0x1c timer start
+    unsigned timer_length;               // +0x20 timer length
+    char timer_running;                   // +0x24 timer running
+    char timer_restarts;                   // +0x25 timer restarts
     char pad_26[2];
     char m_UpdatePedPos; // +0x28 the get up anim runs (gta-reversed, by use)
     char m_LastAnimFinished; // +0x29 done (gta-reversed, by use)
@@ -47,18 +47,18 @@ public:
     ~CTaskInteriorSitAtDesk();                // 0x6a1490
     CTask* Clone();                           // 0x6a14f0
     bool ProcessPed(CPed* ped);               // 0x6a2f50
-    void Func_6a2d90(CPed* ped, float blend); // 0x6a2d90 starts a sit anim
+    void StartSitAnim(CPed* ped, float blend); // 0x6a2d90 starts a sit anim
     void StartRandomOneOffAnim(CPed* ped);              // 0x6a2eb0 (gta-reversed, by behaviour)
     int GetTaskType();
     bool MakeAbortable(CPed* ped, int priority, CEvent* event); // 0x6a15a0 (vtable slot; 2 = urgent: drops the anim)
     // layout from Clone 0x6a14f0 (allocates 0x38, ctor stores), MakeAbortable and ProcessPed 0x6a2f50
     int m_Duration;                     // +0x8 time to sit (-1: until told to stop) (gta-reversed, by use)
     InteriorInfo_t* m_InteriorInfo;         // +0xc (gta-reversed, by use)
-    unsigned char field_10;          // +0x10 play the sit-down anim first
+    unsigned char sit_down_first;          // +0x10 play the sit-down anim first
     char pad_11[3];
     CAnimBlendAssociation* field_14; // +0x14 anim
     int m_PrevAnimId;                    // +0x18 id of the anim that ended (-1: none) (gta-reversed, by use)
-    CTimer field_1c;                 // +0x1c sit timer
+    CTimer sit_timer;                 // +0x1c sit timer
     CTimer m_AnimTimer;                 // +0x28 idle fidget timer (0x6a2d90) (gta-reversed, by use)
     char m_UpdatePedPos;                   // +0x34 the follow-up anim runs (gta-reversed, by use)
     char m_TaskFinished;                   // +0x35 done (gta-reversed, by use)
@@ -81,11 +81,11 @@ public:
     unsigned char m_sitInChairInstantly;          // +0x10 play the sit anim first (gta-reversed, by use)
     char pad_11[3];
     CAnimBlendAssociation* m_pAnim; // +0x14 anim (gta-reversed, by use)
-    int field_18;                    // +0x18 id of the anim that ended (-1: none)
-    CTimer field_1c;                 // +0x1c sit timer
-    char field_28;                   // +0x28 the follow-up anim runs
+    int anim_ended_id;                    // +0x18 id of the anim that ended (-1: none)
+    CTimer sit_timer;                 // +0x1c sit timer
+    char follow_up_anim;                   // +0x28 the follow-up anim runs
     char field_29;                   // +0x29 done
-    char field_2a;                   // +0x2a leaving
+    char leaving;                   // +0x2a leaving
     char pad_2b;
 };
 typedef char CTaskInteriorSitInChair_size_check[sizeof(CTaskInteriorSitInChair) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
@@ -107,7 +107,7 @@ public:
     CTimer m_LeanTimer;                 // +0x1c lean timer (gta-reversed, by use)
     char m_IsFinished;                   // +0x28 the lean-out anim ended (0x689a10) (gta-reversed, by use)
     char m_IsLeanOutRequested;                   // +0x29 abort requested (0x6899f9) (gta-reversed, by use)
-    char field_2a;                   // +0x2a finished
+    char finished;                   // +0x2a finished
 };
 
 class CTaskSimpleAnim : public CTaskSimple { // vtable 0x8b82f0
@@ -127,7 +127,7 @@ public:
     CTask* Clone();                                                             // 0x63ae20
     int GetTaskType();
     bool ProcessPed(CPed*); // 0x63b290 starts the anim once, done when it finished (+0xc bit 0)
-    void Func_63a020(CPed* ped); // 0x63a020 blends the anim in, finish callback 0x639f60
+    void BlendInAnim(CPed* ped); // 0x63a020 blends the anim in, finish callback 0x639f60
     int m_nAnimGroup;          // +0x10 anim group (gta-reversed, by use)
     int m_nAnimId;           // +0x14 anim id (gta-reversed, by use)
     float m_fBlendDelta;         // +0x18 blend delta (gta-reversed, by use)
@@ -144,14 +144,14 @@ public:
     CTask* Clone();                                                                 // 0x63af90
     int GetTaskType();
     bool ProcessPed(CPed*); // 0x63b3d0
-    void Func_63a330(CPed* ped); // 0x63a330 blends the anim in, delete callback 0x639f60
+    void BlendInAnim(CPed* ped); // 0x63a330 blends the anim in, delete callback 0x639f60
     int m_animGrpId;           // +0x10 anim group (names: gta-reversed m_animGrpId, paired by offset)
     int m_animId;           // +0x14 anim id (gta-reversed, by use)
     float m_blendDelta;         // +0x18 blend delta (gta-reversed, by use)
     float m_unused1;         // +0x1c unused1 (gta-reversed, by use)
     int m_durationMs;           // +0x20 duration ms (gta-reversed, by use)
     CTimer field_24;        // +0x24 start/length/set/reset (ProcessPed 0x63b3d0)
-    unsigned short field_30; // +0x30 task type (GetTaskType, read unsigned: movzx)
+    unsigned short task_type; // +0x30 task type (GetTaskType, read unsigned: movzx)
     char pad_32;
     char field_33; // +0x33
 };
@@ -165,14 +165,14 @@ public:
     CTask* Clone();                                                                                // 0x63b020
     int GetTaskType();                                                                             // 0x63a3e0
     bool ProcessPed(CPed*);                                                                        // 0x63b4c0
-    __declspec(noinline) void Func_63a4e0(CPed* ped);                                              // 0x63a4e0 blends the anim in (hierarchy +0x44 or group/id), finish callback 0x639f60; noinline: called from ProcessPed
+    __declspec(noinline) void BlendInAnim(CPed* ped);                                              // 0x63a4e0 blends the anim in (hierarchy +0x44 or group/id), finish callback 0x639f60; noinline: called from ProcessPed
     int field_10;
-    int field_14; // anim id
+    int anim_id; // anim id
     int field_18;      // +0x18 (ctor 0x63a400: the third argument; 0 from 0x63a370)
-    char field_1c[0x18]; // +0x1c anim name
-    char field_34[0x10]; // +0x34 block name
-    void* field_44; // +0x44 anim hierarchy (GetAnimation)
-    float field_48; // +0x48 blend delta
+    char anim_name[0x18]; // +0x1c anim name
+    char block_name[0x10]; // +0x34 block name
+    void* anim_hierarchy; // +0x44 anim hierarchy (GetAnimation)
+    float blend_delta; // +0x48 blend delta
     float field_4c;
     float field_50;
     float field_54;
@@ -233,7 +233,7 @@ class CTaskSimpleArrestPed : public CTaskSimple { // vtable 0x8bbc74
 public:
     bool ProcessPed(CPed* ped);                  // 0x6b8ab0
     CTaskSimpleArrestPed(CPed* ped);             // 0x6b8810
-    void Func_6b89e0(CPed* ped);                   // 0x6b89e0 (called from ProcessPed with this = the task; sets +0x10, the arrest anim)
+    void StartArrestAnim(CPed* ped);                   // 0x6b89e0 (called from ProcessPed with this = the task; sets +0x10, the arrest anim)
     CTask* Clone();                              // 0x6b9d60
     ~CTaskSimpleArrestPed();                     // 0x6b8880
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6b8930
@@ -252,12 +252,12 @@ public:
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x640650
     bool ProcessPed(CPed* p);                    // 0x640800
-    void Func_6406e0(CPed* ped);                 // 0x6406e0 picks (+0x10, +0x14) and starts the hit anim
+    void StartHitAnim(CPed* ped);                 // 0x6406e0 picks (+0x10, +0x14) and starts the hit anim
     CEntity* m_Attacker;                            // +0x8 the attacker (gta-reversed, by use)
     char m_bIsFinished;                                // +0xc finished (gta-reversed, by use)
     char m_bAnimAdded;                                // +0xd anim started (gta-reversed, by use)
     char pad_e[0x2];
-    int field_10;                    // +0x10 anim id (0xbf: not chosen yet)
+    int anim_id;                    // +0x10 anim id (0xbf: not chosen yet)
     int m_nAnimGroup;                    // +0x14 anim group (gta-reversed, by use)
     int m_eHitZone;                    // +0x18 (gta-reversed, by use)
     int m_nHitPower;                    // +0x1c (gta-reversed, by use)
@@ -343,7 +343,7 @@ public:
     bool SetPedPosition(void* p);     // 0x66abf0
     void TurnPed_66ac30(CPed* ped);   // 0x66ac30
     void StartAnim_670300(CPed* ped); // 0x670300
-    char field_8;                     // +0x8 set to 1 by the anim finish callback 0x66adc0
+    char anim_finished;                     // +0x8 set to 1 by the anim finish callback 0x66adc0
     char pad_9[0x3];
     CAnimBlendAssociation* m_anim; // +0xc the align anim (blend +0x1c set to -1000 on abort) (gta-reversed, by use)
     CVehicle* m_veh;             // +0x10 the vehicle (ctor argument 1; referenced) (gta-reversed, by use)
@@ -415,20 +415,20 @@ public:
     bool ProcessPed(CPed* ped);                           // 0x669290
     bool SetPedPosition(void* p);                         // 0x65ff60
     void TriggerIK(CPed* ped);                          // 0x65fcf0 now and then a look at the player / the target car (gta-reversed, by behaviour)
-    void Func_65fe40(CPed* ped);                          // 0x65fe40 the ped's IK look (0xca21e0) stopped in 250
-    void Func_6600b0(CPed* ped, int* start, int* period); // 0x6600b0 +0x20 / +0x28 of the ped's 0x2c5 task
+    void StopIKLook(CPed* ped);                          // 0x65fe40 the ped's IK look (0xca21e0) stopped in 250
+    void GetIdleTiming(CPed* ped, int* start, int* period); // 0x6600b0 +0x20 / +0x28 of the ped's 0x2c5 task
     void UpdateBopping();                                   // 0x660110 the phase (+0x2c) and side (+0x30) of the +0x20 period (gta-reversed, by behaviour)
     void Func_666e40(CPed* ped);                          // 0x666e40 the start anim (0x182), finish callback 0x660030
     void Func_666ea0(CPed* ped);                          // 0x666ea0
-    void Func_666fe0(CPed* ped, bool a, float distSq);    // 0x666fe0 the head turn (+0x3c..+0x44)
-    void Func_667220(CPed* ped, bool a, float distSq);    // 0x667220 the in-car idle anims
+    void HeadTurn(CPed* ped, bool a, float distSq);    // 0x666fe0 the head turn (+0x3c..+0x44)
+    void PlayInCarIdleAnims(CPed* ped, bool a, float distSq);    // 0x667220 the in-car idle anims
     void ProcessBopping(CPed* ped, bool a);                  // 0x6675d0 (gta-reversed, by behaviour)
     CVehicle* m_pVehicle;                                    // +0x8 the vehicle (gta-reversed, by use)
     CAnimBlendAssociation* m_pAnimCloseDoorRolling;                       // +0xc the start anim (0x666e40; gta-reversed m_pAnimCloseDoorRolling)
     class CDriveTarget* m_pTaskUtilityLineUpPedWithCar;   // +0x10 a 0x1c object (0x676300), deleted by the dtor (gta-reversed, by use)
-    int field_14;                                         // +0x14 (a CTimer {start, length, set} embedded at +0x14..+0x1c, see 0x669290; not gta-reversed's CTaskTimer*)
-    int field_18;                                         // +0x18
-    short field_1c;                                       // +0x1c
+    int timer_start;                                         // +0x14 (a CTimer {start, length, set} embedded at +0x14..+0x1c, see 0x669290; not gta-reversed's CTaskTimer*)
+    int timer_length;                                         // +0x18
+    short timer_set;                                       // +0x1c
     char pad_1e[2];
     int m_nBoppingStartTime; // +0x20 -1 in the ctor (gta-reversed, by use)
     char pad_24[4];
@@ -514,7 +514,7 @@ public:
     bool ProcessPed(CPed*);           // 0x674180
     bool SetPedPosition(void*);       // 0x66b7d0
     void StartAnim_670c80(CPed* ped); // 0x670c80
-    float Func_66b7f0();              // 0x66b7f0 progress of the anim: 1 when done
+    float GetAnimProgress();              // 0x66b7f0 progress of the anim: 1 when done
     char m_finished;                     // +0x8 (gta-reversed, by use)
     char pad_9[0x3];
     CAnimBlendAssociation* m_anim; // +0xc the get-in anim (gta-reversed m_anim)
@@ -535,11 +535,11 @@ public:
     void StartAnim_671a10(CPed* ped);                             // 0x671a10
     int GetTaskType();
     bool MakeAbortable(CPed*, int, CEvent*);
-    char field_8; // +0x8 anim finished
+    char anim_finished; // +0x8 anim finished
     char field_9; // +0x9 (0x6754f0)
     char pad_a[2];
     CAnimBlendAssociation* field_c; // +0xc anim
-    char field_10;                  // +0x10 upside down
+    char upside_down;                  // +0x10 upside down
     char pad_11[3];
     CVehicle* m_veh;    // +0x14 vehicle (referenced) (gta-reversed, by use)
     int m_door;          // +0x18 door (gta-reversed, by use)
@@ -565,7 +565,7 @@ public:
     ~CTaskSimpleCarJumpOut();
     CTaskSimpleCarJumpOut(CVehicle*, int, CDriveTarget*);    // 0x671a70
     void ComputeAnimID(int* group, int* anim); // 0x66c770 the jump-out anim (by +0x18) in the vehicle's anim group (gta-reversed, by behaviour)
-    void Func_671b90(CPed* ped);             // 0x671b90 starts the jump-out anim (finish callback 0x66c7e0)
+    void StartJumpOutAnim(CPed* ped);             // 0x671b90 starts the jump-out anim (finish callback 0x66c7e0)
     int GetTaskType();
     CTask* Clone();                        // 0x673540
     bool MakeAbortable(CPed*, int, CEvent*); // 0x66c5d0
@@ -613,7 +613,7 @@ public:
         m_anim = 0;
         m_veh = a0;
         m_door = a1;
-        field_18 = (CLineUp*)a2;
+        line_up = (CLineUp*)a2;
         if (m_veh) ((CEntity*)m_veh)->RegisterReference((CEntity**)&m_veh);
     } // inline: rebuilt from the copy in Vfunc1
     ~CTaskSimpleCarOpenLockedDoorFromOutside(); // 0x66b0d0 (deleting 0x670550)
@@ -628,7 +628,7 @@ public:
     CAnimBlendAssociation* m_anim; // +0xc the anim (gta-reversed m_anim)
     CVehicle* m_veh;    // +0x10 (gta-reversed, by use)
     int m_door;          // +0x14 (gta-reversed, by use)
-    CLineUp* field_18;    // +0x18 the CDriveTarget ctor argument (same object as CLineUp, LineUp.h)
+    CLineUp* line_up;    // +0x18 the CDriveTarget ctor argument (same object as CLineUp, LineUp.h)
 };
 
 class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple { // vtable 0x8b9eac
@@ -746,7 +746,7 @@ public:
     int GetTaskType();
     void GetAnimIds_66d400(int* group, int* anim); // 0x66d400
     void StartAnim_672040(CPed* ped);              // 0x672040
-    char field_8;                                  // +0x8 anim finished
+    char anim_finished;                                  // +0x8 anim finished
     char pad_9[3];
     CAnimBlendAssociation* field_c; // +0xc
     CVehicle* field_10;             // +0x10
@@ -826,7 +826,7 @@ class CTaskSimpleChoking : public CTaskSimple { // vtable 0x8b864c
 public:
     CTaskSimpleChoking(CPed*, unsigned char);                     // 0x63ff80
     ~CTaskSimpleChoking();                                      // 0x640050
-    void Func_6403d0(CPed* ped, CPed* attacker, unsigned char b); // 0x6403d0 new attacker, choking anim restarted
+    void SetAttacker(CPed* ped, CPed* attacker, unsigned char b); // 0x6403d0 new attacker, choking anim restarted
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
@@ -836,7 +836,7 @@ public:
     unsigned m_TimeRemaining;              // +0x10 time left (ms) (gta-reversed, by use)
     int m_TimeStarted;                   // +0x14 start time (gta-reversed, by use)
     unsigned char m_IsTeargas;         // +0x18 (gta-reversed, by use)
-    unsigned char field_19;         // +0x19 finished
+    unsigned char finished;         // +0x19 finished
 };
 
 class CTaskSimpleClearLookAt : public CTaskSimple { // vtable 0x8b9398
@@ -872,9 +872,9 @@ public:
     signed char field_10; // +0x10 (the ctor 0x6a5840 stores -1)
     char pad_11[0x3];
     float m_HandholdHeading; // +0x14 (gta-reversed, by use)
-    float field_18; // +0x18 handhold x (the ctor copies the float bits of pos[0])
-    float field_1c; // +0x1c handhold y (ProcessPed in unit_6ac4b8.cpp reads it as float; the ctor stores the int bits of pos[1])
-    float field_20; // +0x20 handhold z (same)
+    float handhold_x; // +0x18 handhold x (the ctor copies the float bits of pos[0])
+    float handhold_y; // +0x1c handhold y (ProcessPed in unit_6ac4b8.cpp reads it as float; the ctor stores the int bits of pos[1])
+    float handhold_z; // +0x20 handhold z (same)
     CEntity* m_ClimbEntity; // +0x24 (gta-reversed, by use)
     short m_GetToPosCounter; // +0x28 timer (unit_6ac4b8.cpp ProcessPed adds Func_41cbe0 and tests > 1000 / > 500) (gta-reversed, by use)
     char pad_2a[0x2]; // +0x2a
@@ -905,7 +905,7 @@ public:
     CVector m_Pos;  // +0x8 where (gta-reversed, by use)
     int m_nModel;     // +0x14 model (gta-reversed, by use)
     CVehicle* m_CreatedVeh;     // +0x18 the created vehicle (m_CreatedVeh in gta-reversed)
-    CVector field_1c; // +0x1c the path node's position
+    CVector node_pos; // +0x1c the path node's position
     int m_nTimeMs;     // +0x28 timer start (gta-reversed, by use)
     int m_nWaitTime;     // +0x2c timer duration (gta-reversed, by use)
     char m_bWaitTimeSet;    // +0x30 timer running (gta-reversed, by use)
@@ -936,7 +936,7 @@ public:
     CTask* Clone();                                 // 0x658320
     bool MakeAbortable(CPed* ped, int b, CEvent* ev); // 0x651db0
     bool ProcessPed(CPed* ped);                     // 0x65cc50
-    void Func_659f30(CPed* ped);                    // 0x659f30 starts the death anim
+    void StartDeathAnim(CPed* ped);                    // 0x659f30 starts the death anim
     int m_animGroupId;                                    // +0x8 anim group (gta-reversed, by use)
     int m_animId;                                    // +0xc anim id (gta-reversed, by use)
     class CAnimBlendHierarchy* m_animHierarchy;            // +0x10 anim hierarchy (named variant), else 0 (gta-reversed, by use)
@@ -1018,7 +1018,7 @@ public:
     bool IsTaskInUseByOtherTasks();                 // 0x63bc20  (from TaskSimplePlayerOnFoot.cpp) (gta-reversed, by behaviour)
     bool StopFireGun();                 // 0x63bc70 (on the ducking task, 0x6452c0) (gta-reversed, by behaviour)
     void ForceStopMove();                 // 0x6c07e0 (on the ducking task, 0x6456d0) (gta-reversed, by behaviour)
-    void Func_6c0860(short a0);         // 0x6c0860 restarts the timer unless state 4
+    void RestartTimer(short a0);         // 0x6c0860 restarts the timer unless state 4
     bool ControlDuckMove(float a, float b); // 0x6c06f0 (returns bool: see the definition in unit_6bed10.cpp) (gta-reversed, by behaviour)
     CTaskSimpleDuck* Func_6c0680(CPed* ped);         // 0x6c0680 on a CTaskSimpleDuck (0x19f)  (from unit_4c12b0.cpp); returns this
 };
@@ -1077,13 +1077,13 @@ public:
 
 class CTaskSimpleFacial : public CTaskSimple { // vtable 0x8bbdc0
 public:
-    CTaskSimpleFacial(int type, int duration) : field_8(0), field_c(0), field_10(0), m_Type(type), m_Duration(duration) {} // 0x6bee20
+    CTaskSimpleFacial(int type, int duration) : start_time(0), field_c(0), field_10(0), m_Type(type), m_Duration(duration) {} // 0x6bee20
     ~CTaskSimpleFacial() {}
     int GetTaskType();
     CTask* Clone();                        // 0x6c0b60
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6c12c0
     bool ProcessPed(CPed*);                // 0x6c1350
-    int field_8;                           // +0x8 start time
+    int start_time;                           // +0x8 start time
     int field_c;                           // +0xc
     char field_10;                         // +0x10 a byte flag (CTaskComplexFacial::ControlSubTask stores 1 here)
     char field_11;                         // +0x11 a byte flag (ProcessPed: set when the blend is started, cleared once the timer is run)
@@ -1134,12 +1134,12 @@ public:
     unsigned char Func_63be90(CPed* ped, CPed* opponent, char combo, char hit);                                     // 0x63be90 (thiscall, ret 0x10)
     void Func_63c220(CPed* ped);                                                                              // 0x63c220
     static void Func_63d4c0(CAnimBlendAssociation* assoc, void* task);                                                           // 0x63d4c0 the fight anims' finish callback
-    void Func_643cd0(CPed* ped, char move);                                                                     // 0x643cd0 starts a move (+0x26 the pending state)
+    void StartMove(CPed* ped, char move);                                                                     // 0x643cd0 starts a move (+0x26 the pending state)
     bool Func_6442c0(CPed* ped, CVector* pos);                                                                  // 0x6442c0 the strike: hits what is in range of pos (always false)
-    short Func_644930(CPed* ped);                                                                               // 0x644930 the next combo move (-1 none); turns a targetless ped to the nearest ped in front
-    int Func_644cb0(CPed* ped);                                                                                 // 0x644cb0 a random attack choice (0..3) from the combo's flags
+    short GetNextComboMove(CPed* ped);                                                                               // 0x644930 the next combo move (-1 none); turns a targetless ped to the nearest ped in front
+    int PickRandomAttack(CPed* ped);                                                                                 // 0x644cb0 a random attack choice (0..3) from the combo's flags
     bool Func_63d030(CPed* ped);                                                                                // 0x63d030
-    char Func_63c060(CPed* ped, int a);                                                                         // 0x63c060 picks the combo (+0x24) for a pending state
+    char PickCombo(CPed* ped, int a);                                                                         // 0x63c060 picks the combo (+0x24) for a pending state
     void Func_63cf50(float radius);                                                                             // 0x63cf50
     CPed* Func_63c450(CPed* ped, CPed* victim, CVector* pos, CVector* dir, int a);                              // 0x63c450 hits a ped
     void Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b); // 0x63ca30 hits a vehicle
@@ -1151,17 +1151,17 @@ public:
     char field_9;                                                                                               // +0x9 (1 in the ctor)
     char field_a;                                                                                               // +0xa
     char pad_b;
-    int field_c;             // +0xc anim group (0x21 in the ctor)
+    int anim_group;             // +0xc anim group (0x21 in the ctor)
     unsigned short m_nIdlePeriod; // +0x10 time (at most 60000) (gta-reversed, by use)
     short field_12;          // +0x12 (+0x12..+0x15 cleared as one dword by the ctor)
     unsigned char field_14;  // +0x14 (written as a byte, 0xff, by 0x63c450)
     char field_15;           // +0x15
     char pad_16[0x2];
     CEntity* m_pTargetEntity;               // +0x18 the target (gta-reversed, by use)
-    CAnimBlendAssociation* field_1c; // +0x1c the attack anim
-    CAnimBlendAssociation* field_20; // +0x20 the idle/stance anim
+    CAnimBlendAssociation* attack_anim; // +0x1c the attack anim
+    CAnimBlendAssociation* stance_anim; // +0x20 the idle/stance anim
     char m_nComboSet;                   // +0x24 combo (melee combo index + 4, -1 none) (gta-reversed, by use)
-    char field_25;                   // +0x25 move in the combo
+    char combo_move;                   // +0x25 move in the combo
     char field_26;                   // +0x26 the ctor's second argument
     char m_nLastCommand;                   // +0x27 (gta-reversed, by use)
 public:
@@ -1249,9 +1249,9 @@ public:
     CTask* Clone();                        // 0x6a7ca0
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a3660
     bool ProcessPed(CPed*);                // 0x6aba30
-    bool Func_6a8370(CPed* ped);           // 0x6a8370 starts the get-up anim (+0xc)
-    char field_8;                          // +0x8 flag (set with +0x9 when the get-up anim is dropped)
-    char field_9;                          // +0x9 flag (the anim finished)
+    bool StartGetUpAnim(CPed* ped);           // 0x6a8370 starts the get-up anim (+0xc)
+    char anim_dropped;                          // +0x8 flag (set with +0x9 when the get-up anim is dropped)
+    char anim_finished;                          // +0x9 flag (the anim finished)
     char pad_a[0x2];
     CAnimBlendAssociation* field_c; // +0xc the get-up anim (dtor: SetFinishCallback on it; ProcessPed: hier->totalTime)
 };
@@ -1268,7 +1268,7 @@ public:
     int GetTaskType();
     void Func_67f980(CAccident* a0);    // 0x67f980 sets the accident entry
     void ReviveDeadPed(CPed* ped); // 0x67fb40 the accident's ped revived (event 0x4b64b0) (gta-reversed, by behaviour)
-    void Func_6811b0(CPed* ped); // 0x6811b0 starts the CPR anim (+0x10)
+    void StartCPRAnim(CPed* ped); // 0x6811b0 starts the CPR anim (+0x10)
     char field_8;                // +0x8
     char pad_9[0x3];
     struct CAccident* m_pAccident; // +0xc the accident entry (0x515b40) (gta-reversed, by use)
@@ -1278,16 +1278,16 @@ public:
 
 class CTaskSimpleGoTo : public CTaskSimple { // vtable 0x8bae9c
 public:
-    CTaskSimpleGoTo(int moveState, CVector* target, float radius) : field_8(moveState), m_vecTargetPoint(*target), field_18(radius) {
+    CTaskSimpleGoTo(int moveState, CVector* target, float radius) : move_state(moveState), m_vecTargetPoint(*target), field_18(radius) {
         m_GoToFlags &= 0xc0;
     } // inline (out-of-line copy 0x691060)
-    ~CTaskSimpleGoTo(); // 0x6910a0 (unit_691060.cpp; TaskComplexWander.cpp has an inline copy: 0x697260 inlines it, 0x68c010 calls it)
-    void Func_66a600(CVector* p, float r, bool force); // 0x66a600 sets the target and radius when forced or changed
+    ~CTaskSimpleGoTo(); // 0x6910a0 (TaskSimpleGoTo.cpp; TaskComplexWander.cpp has an inline copy: 0x697260 inlines it, 0x68c010 calls it)
+    void SetTargetAndRadius(CVector* p, float r, bool force); // 0x66a600 sets the target and radius when forced or changed
     bool HasCircledTarget(class CPed* ped);            // 0x6910b0 flags 1|2|4|8 once on both sides in x and y
-    void Func_691170(class CPed* ped);                 // 0x691170 the ped looks at a point beyond the target
-    void Func_691350(class CPed* ped);                 // 0x691350 that look aborted
-    void Func_687a90(float x, float y, float z);       // 0x687a90 sets the target (+0xc) when it changes; radius (+0x18) = gDraft_8badf0 and flag 0x20 then (unit_687414.cpp)
-    int field_8;                                       // +0x8 move state
+    void LookBeyondTarget(class CPed* ped);                 // 0x691170 the ped looks at a point beyond the target
+    void AbortLook(class CPed* ped);                 // 0x691350 that look aborted
+    void SetTarget(float x, float y, float z);       // 0x687a90 sets the target (+0xc) when it changes; radius (+0x18) = gDraft_8badf0 and flag 0x20 then (TaskSimpleGoToPointFine.cpp)
+    int move_state;                                       // +0x8 move state
     CVector m_vecTargetPoint;                                   // +0xc target (gta-reversed, by use)
     float field_18;                                    // +0x18 radius
     unsigned char m_GoToFlags;                            // +0x1c flags (low 6 bits cleared by the ctor) (gta-reversed, by use)
@@ -1309,7 +1309,7 @@ public:
     unsigned char bit4 : 1;
     unsigned char : 3;
     char pad_21[3];
-    CVector field_24; // +0x24 the ped's position at the last step (0x6972c0)
+    CVector last_pos; // +0x24 the ped's position at the last step (0x6972c0)
 };
 typedef char CTaskSimpleGoToPoint_size_check[sizeof(CTaskSimpleGoToPoint) == 0x30 || sizeof(void*) != 4 ? 1 : -1]; // new 0x30 (0x6156ba)
 
@@ -1322,9 +1322,9 @@ public:
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x68c040
     bool ProcessPed(CPed* ped);                  // 0x68c080
     void Finish(class CPed* ped);           // 0x6875e0 the ped's move state set to 1 and back to the task's (gta-reversed, by behaviour)
-    void Func_687b10(float a0);                  // 0x687b10 sets the move speed
+    void SetMoveSpeed(float a0);                  // 0x687b10 sets the move speed
     void SetBlendedMoveAnim(class CPed* ped);           // 0x687670 sets up the walk anims (blend by the move speed) (gta-reversed, by behaviour)
-    float m_fMoveRatio;                              // +0x20 move speed (from Func_687620(moveState) at the callers) (gta-reversed, by use)
+    float m_fMoveRatio;                              // +0x20 move speed (from GetMoveSpeed(moveState) at the callers) (gta-reversed, by use)
 };
 #pragma inline_depth(0) // the original calls the base ctor's out-of-line copy (0x691060) from this ctor, also where Clone 0x68a9a0 inlines it
 inline CTaskSimpleGoToPointFine::CTaskSimpleGoToPointFine(float moveSpeed, CVector target, float radius, int unused) : CTaskSimpleGoTo(4, &target, radius) { m_fMoveRatio = moveSpeed; } // out-of-line copy 0x687590; Clone inlines it and so emits the vtable
@@ -1353,7 +1353,7 @@ public:
     char pad_2f;
     float m_attackIntervalMult;    // +0x30 (gta-reversed, by use)
     unsigned m_nextAtkTimeMs; // +0x34 time of the next burst (-1: reloading) (gta-reversed, by use)
-    char field_38;     // +0x38 (1 in the ctor: the command changed)
+    char command_changed;     // +0x38 (1 in the ctor: the command changed)
     char field_39;     // +0x39
     char field_3a;     // +0x3a
     char pad_3b;
@@ -1478,7 +1478,7 @@ public:
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6c2220
     bool ProcessPed(CPed* p);                    // 0x6c2290
     bool SetPedPosition(void* p);                // 0x6c2720
-    void Func_6c15d0(CPed* ped);                 // 0x6c15d0 starts the anim
+    void StartAnim(CPed* ped);                 // 0x6c15d0 starts the anim
     void DropEntity(CPed* ped, bool a);         // 0x6c16e0 attaches / drops the entity (gta-reversed, by behaviour)
     void Func_6c1a40(CPed* ped);                 // 0x6c1a40 (a put-down spot in front of the ped)
     void ReleaseEntity();                          // 0x6bf8d0 lets the held entity go (drops the reference) (gta-reversed, by behaviour)
@@ -1520,8 +1520,8 @@ class CTaskSimpleIKChain : public CTaskSimple { // vtable 0x8b89ec
 public:
     void StartBlendOut(int time);       // 0x656060
     class IKChain_c* GetIKChain();     // 0x656090 the chain (+0x10) (gta-reversed, by behaviour)
-    CEntity* Func_656570();               // 0x656570 the target entity (+0x28)
-    CVector* Func_656580(CVector* out); // 0x656580 copies the vector +0x30 out, returns out
+    CEntity* GetTargetEntity();               // 0x656570 the target entity (+0x28)
+    CVector* GetTargetVector(CVector* out); // 0x656580 copies the vector +0x30 out, returns out
     bool ProcessPed(CPed* p);           // 0x6560a0
     CTask* Clone();                     // 0x655f30
     ~CTaskSimpleIKChain();              // 0x655ec0
@@ -1581,10 +1581,10 @@ public:
     CTask* Clone();                                 // 0x65c520
     bool MakeAbortable(CPed* ped, int b, CEvent* ev); // 0x655cd0
     ~CTaskSimpleIKManager();                        // 0x655c60
-    void Func_65c5f0(int slot, int time);           // 0x65c5f0 blends the slot's chain out
-    void Func_655da0(int slot);                     // 0x655da0 delete the chain task in the slot and clear it
+    void BlendSlotOut(int slot, int time);           // 0x65c5f0 blends the slot's chain out
+    void ClearSlot(int slot);                     // 0x655da0 delete the chain task in the slot and clear it
     int AddIKChainTask(CTaskSimpleIKChain* task, int slot); // 0x655d70 store in the slot (slot < 0: the first free one); returns the slot (name from gta-reversed)
-    char Func_655dd0(int slot);                     // 0x655dd0 the slot is empty
+    char IsSlotEmpty(int slot);                     // 0x655dd0 the slot is empty
     CTaskSimpleIKChain* GetTaskAtSlot(int slot);    // 0x655df0 (name from gta-reversed)
     CTaskSimpleIKChain* m_IKChainTasks[4];                 // +0x8 the IK chain tasks (gta-reversed, by use)
     bool m_IsAborting;                                  // +0x18 done (gta-reversed, by use)
@@ -1598,7 +1598,7 @@ public:
     CTask* Clone();                                                                                                                                                          // 0x656710
     bool CreateIKChain(CPed* ped);                                                                                                                                           // 0x6567b0
     int field_58;                                                                                                                                                            // +0x58 the arm (gta-reversed m_Arm, eIKArm; CreateIKChain passes it != 0, plus 1)
-    void Func_656830(const char* name, CEntity* entity, int boneId, CVector offset, float speed, int blendTime); // 0x656830 a new target (called by the IK manager 0x636940 on the slot's task)
+    void SetTarget(const char* name, CEntity* entity, int boneId, CVector offset, float speed, int blendTime); // 0x656830 a new target (called by the IK manager 0x636940 on the slot's task)
 };
 typedef char CTaskSimpleIKPointArm_size_check[sizeof(CTaskSimpleIKPointArm) == 0x5c || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x656710
 
@@ -1624,9 +1624,9 @@ public:
     unsigned char : 5;
     char pad_25[0x3];
     int m_nProcessCounter;  // +0x28 (gta-reversed, by use)
-    int field_2c;  // +0x2c timer start (game time)
-    int field_30;  // +0x30 timer interval
-    char field_34; // +0x34 timer set
+    int timer_start;  // +0x2c timer start (game time)
+    int timer_interval;  // +0x30 timer interval
+    char timer_set; // +0x34 timer set
     char field_35; // +0x35
     char pad_36[0x2];
     CEntity* m_pClimbEntity;     // +0x38 (gta-reversed, by use)
@@ -1682,7 +1682,7 @@ public:
     void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
     void RenderJetPack(CPed* ped); // 0x6ab620  (from Ped.cpp) (gta-reversed, by behaviour)
     void DoJetPackEffect(CPed* ped); // 0x6a70c0  (from unit_6a51e0.cpp) (gta-reversed, by behaviour)
-    void Func_6a72e0();          // 0x6a72e0  (kills the fx at +0x64/+0x68)
+    void StopFx();          // 0x6a72e0  (kills the fx at +0x64/+0x68)
 };
 
 class CTaskSimpleJump : public CTaskSimple { // vtable 0x8bb784
@@ -1697,9 +1697,9 @@ public:
     void CheckIfJumpBlocked(CPed* ped);          // 0x6a92e0 (name from gta-reversed)
     bool StartLaunchAnim(CPed* ped);             // 0x6a94c0 (name from gta-reversed)
     // layout: ctor 0x6a51e0 stores, Clone 0x6a80d0 allocates 0x2c; +0x8..0x1b from gta-reversed (climb position/angle/surface), paired by offset
-    CVector field_8;                                      // +0x8 climb position
-    float field_14;                                       // +0x14 climb angle
-    int field_18;                                         // +0x18 climb surface type
+    CVector climb_pos;                                      // +0x8 climb position
+    float climb_angle;                                       // +0x14 climb angle
+    int climb_surface;                                         // +0x18 climb surface type
     CEntity* m_pClimbEntity;                                    // +0x1c climb entity (referenced; the dtor removes it) (gta-reversed, by use)
     unsigned char m_bIsFinished, field_21, field_22, field_23; // +0x20 stored as one dword 0 by the ctor (finished, jump blocked, climb jump, launch anim started)
     char m_bCanClimb;                                        // +0x24 can climb (the ctor's argument) (gta-reversed, by use)
@@ -1754,7 +1754,7 @@ public:
     CTask* Clone();         // 0x494090
     bool ProcessPed(CPed*); // 0x494140
     bool MakeAbortable(CPed*, int, CEvent*);
-    unsigned int field_8; // +0x8 gTimeMs at the start of the pause (ProcessPed compares unsigned)
+    unsigned int start_time; // +0x8 gTimeMs at the start of the pause (ProcessPed compares unsigned)
     unsigned int field_c; // +0xc the pause interval (unsigned in ProcessPed)
     char field_10;        // +0x10
     char field_11;        // +0x11 (the ctor clears +0x10 as a word)
@@ -1794,7 +1794,7 @@ public:
     CTaskSimplePickUpEntity(class CEntity* e, struct CVector* offset, char bone, char flags, class CAnimBlock* block, class CAnimBlendHierarchy* anim, int animFlags, float f); // 0x6bfa60
     CTask* Clone();                               // 0x6c0dc0
     float m_fMovePedUntilAnimProgress; // +0x3c (0x4c bytes, Clone 0x6c0dc0 sets them)
-    CVector field_40;                  // +0x40..+0x48 the offset from the bone (unit_6bed10.cpp reads it as one vector)
+    CVector bone_offset;                  // +0x40..+0x48 the offset from the bone (unit_6bed10.cpp reads it as one vector)
     int GetTaskType();
 };
 
@@ -1806,7 +1806,7 @@ public:
     CTask* Clone();                                                                       // 0x63b120
     bool MakeAbortable(CPed* ped, int priority, CEvent* event);                             // 0x63a640 (the base's)
     bool ProcessPed(CPed* ped);                                                           // 0x63b5c0
-    void Func_63a650(CPed* ped);                                                          // 0x63a650 starts the anim and creates the hand objects
+    void StartAnim(CPed* ped);                                                          // 0x63a650 starts the anim and creates the hand objects
     int m_PlayerIdlesAnimBlockId;                                                                         // +0x10 the hand model group (-1: none) (gta-reversed, by use)
     float m_AnimBlenDelta;                                                                       // +0x14 blend delta (gta-reversed, by use)
     bool m_DoUseFatHands;                                                                        // +0x18 alternate hand models (gta-reversed, by use)
@@ -1878,7 +1878,7 @@ public:
     CTask* Clone();                                              // 0x63aed0
     bool ProcessPed(CPed* ped);                                  // 0x63b750
     void OffsetPedPosition(CPed* ped);                                 // 0x63a1f0 moves the ped by the offset (+0x50), clears +0xc bit 6 (gta-reversed, by behaviour)
-    void Func_63b300(CPed* ped);                                 // 0x63b300 starts the anim
+    void StartAnim(CPed* ped);                                 // 0x63b300 starts the anim
     char m_animName[24];      // +0x10 anim name (gta-reversed m_animName; Clone passes q + 0x10 as the anim name)
     char m_animGroupName[16]; // +0x28 block name (gta-reversed m_animGroupName; Clone passes q + 0x28 as the block name)
     float m_fBlendDelta; // +0x38 blend (gta-reversed name; the blend passed to BlendAnimation)
@@ -2008,8 +2008,8 @@ public:
     bool ProcessPed(CPed* ped);                     // 0x65a780
     int GetTaskType();
     CTask* Clone();              // 0x658870
-    void Func_653270(int time);  // 0x653270 restarts the timer
-    void Func_653310(CPed* ped); // 0x653310 starts the idle anim (ProcessPed calls it while +0x10 is unset)
+    void RestartTimer(int time);  // 0x653270 restarts the timer
+    void StartIdleAnim(CPed* ped); // 0x653310 starts the idle anim (ProcessPed calls it while +0x10 is unset)
     ~CTaskSimpleSitIdle() {}                        // 0x65a750 (deleting dtor)
     char m_bSitAfterStep;                // +0x8 (gta-reversed, by use)
     char pad_9[3];
@@ -2049,15 +2049,15 @@ public:
     CTask* Clone();             // 0x658270
     bool ProcessPed(CPed* ped); // 0x6515b0
     int field_8;                // +0x8 time (ms, < 0: forever)
-    int field_c;                // +0xc start time
+    int start_time;                // +0xc start time
     int field_10;               // +0x10 duration
     char field_14;              // +0x14 started
-    char field_15;              // +0x15 restart the timer
+    char timer_restart;              // +0x15 restart the timer
     char pad_16[2];
     bool field_18; // +0x18 looped
-    bool field_19; // +0x19 ends with the idle anim (3)
+    bool ends_with_idle_anim; // +0x19 ends with the idle anim (3)
     char pad_1a[2];
-    float field_1c; // +0x1c blend delta
+    float blend_delta; // +0x1c blend delta
 };
 typedef char CTaskSimpleStandStill_size_check[sizeof(CTaskSimpleStandStill) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -2116,8 +2116,8 @@ public:
     void Func_6b57f0(CPed* ped);                 // 0x6b57f0
     void Func_6b6900(CPed* ped);                 // 0x6b6900
     void Func_6b7190(CPed* ped);                 // 0x6b7190
-    void Func_6b7a70(int unused, float* parent); // 0x6b7a70 starts the water ripples fx
-    void Func_6b7ac0();                          // 0x6b7ac0 kills the fx
+    void StartRipplesFx(int unused, float* parent); // 0x6b7a70 starts the water ripples fx
+    void StopRipplesFx();                          // 0x6b7ac0 kills the fx
     void Func_6b7ae0(CPed* ped);                 // 0x6b7ae0
     char field_8;                                // +0x8 (0x6b8390: with a non-4 state, the player may say something)
     char m_bAnimBlockRefAdded; // +0x9 (gta-reversed CTaskSimpleSwim, by use: the dtor's RemoveAnimBlockRef)
@@ -2134,8 +2134,8 @@ public:
     float m_fAimingRotation;      // +0x30 (gta-reversed, by use: the aim angle, zeroed in 0x6b64c0)
     float m_fStateChanger;        // +0x34 (gta-reversed, by use: 0 normally, set by the state changes; 0x6b7190 writes it as an int too)
     CEntity* m_pEntity;      // +0x38 the entity to climb out onto (0x657610) (gta-reversed, by use)
-    CVector field_3c;       // +0x3c climb point
-    float field_48;         // +0x48 climb heading
+    CVector climb_point;       // +0x3c climb point
+    float climb_heading;         // +0x48 climb heading
     unsigned char field_4c; // +0x4c
     char pad_4d[3]; // +0x4d
     float m_fRandomMoveBlendRatio; // +0x50 (gta-reversed, by use in 0x6b64c0: random 1.5..3.0 when 0)
@@ -2158,7 +2158,7 @@ public:
     bool MakeAbortable(CPed*, int, CEvent*);
     bool ProcessPed(CPed*); // 0x63f620
     char field_8;           // +0x8 done
-    char field_9;           // +0x9 the throw task was started
+    char throw_started;           // +0x9 the throw task was started
     char pad_a[0x2];
     CEntity* m_TargetEntity;     // +0xc
     CVector m_TargetPos;  // +0x10 (+0x10..+0x1b)
@@ -2172,7 +2172,7 @@ public:
     ~CTaskSimpleThrowProjectile();
     int GetTaskType();
     CTaskSimpleThrowProjectile(CEntity* target, CVector pos); // 0x63f260
-    void Func_645ee0(CPed* ped);                                  // 0x645ee0 starts the throw anim (+0xc)
+    void StartThrowAnim(CPed* ped);                                  // 0x645ee0 starts the throw anim (+0xc)
     char m_bIsFinished;                                                 // +0x8 (gta-reversed, by use)
     char field_9;                                                 // +0x9
     char m_bButtonReleased;                                                 // +0xa (gta-reversed, by use)
@@ -2192,7 +2192,7 @@ public:
     int GetTaskType();
     CTask* Clone();              // 0x658770
     bool ProcessPed(CPed* ped);  // 0x65a620
-    void Func_653000(CPed* ped); // 0x653000 starts the anim
+    void StartAnim(CPed* ped); // 0x653000 starts the anim
     int m_TiredDurationMs;                 // +0x8 time (gta-reversed, by use)
     int m_AnimStartMs;                 // +0xc start time (gta-reversed, by use)
     int m_TiredDurationMs_Copy;                // +0x10 duration (gta-reversed, by use)
@@ -2238,7 +2238,7 @@ public:
 class CTaskSimpleTurn180 : public CTaskSimple { // vtable 0x8b8f4c
 public:
     CTask* Clone();              // 0x658b50
-    void Func_65af00(CPed* ped); // 0x65af00 starts the turn anim
+    void StartTurnAnim(CPed* ped); // 0x65af00 starts the turn anim
     ~CTaskSimpleTurn180();
     CTaskSimpleTurn180();
     int GetTaskType();
@@ -2302,7 +2302,7 @@ public:
     CEntity* field_1c;               // +0x1c the target
     CVector field_20;                // +0x20
     CAnimBlendAssociation* field_2c; // +0x2c
-    CWeaponInfo* field_30;           // +0x30 the weapon info in use
+    CWeaponInfo* weapon_info;           // +0x30 the weapon info in use
     short field_34;                  // +0x34
     short field_36;                  // +0x36 (+0x36..+0x39 = 0xff0000 in the ctor)
     char field_38;                   // +0x38
@@ -2362,7 +2362,7 @@ public:
     bool ProcessPed(CPed* ped);                             // 0x657bc0
     char field_24;                                          // +0x24
     char pad_25[0xf];
-    char field_34; // +0x34 the leader's task found
+    char leader_task_found; // +0x34 the leader's task found
 };
 
 class CTaskSimpleWaitUntilPedIsInCar : public CTaskSimple { // vtable 0x8ba184
@@ -2374,7 +2374,7 @@ public:
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
     CPed* m_pedToWaitFor;        // +0x8 the ped (referenced) (gta-reversed, by use)
-    char field_c;         // +0xc the ped got in (task 0x320 seen)
+    char got_in;         // +0xc the ped got in (task 0x320 seen)
 };
 
 class CTaskSimpleWaitUntilPedIsOutCar : public CTaskSimple { // vtable 0x8ba15c

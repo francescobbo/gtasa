@@ -24,9 +24,9 @@ CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehi
     m_MaxSeekDist = a6;
     m_bIsDriver = a2;
     m_MaxSeekTime = a7;
-    this->field_28 = 0;
-    this->field_2c = 0;
-    this->field_30 = 0;
+    this->timer_start = 0;
+    this->timer_interval = 0;
+    this->timer_on = 0;
     this->field_31 = 0;
     m_TargetDoor = 0;
     m_TargetPt.x = 0.0f;
@@ -34,7 +34,7 @@ CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehi
     m_TargetPt.z = 0.0f;
     m_TargetSeat = a3;
     this->field_48 = 0;
-    this->field_49 = 0;
+    this->arrived = 0;
     this->m_RouteToDoor = 0;
     if (m_Vehicle)
         m_Vehicle->RegisterReference((CEntity**)&m_Vehicle);
@@ -161,7 +161,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
                 float dx = m_TargetPt.x - pp->x;
                 float dy = m_TargetPt.y - pp->y;
                 if (sqrt(dy * dy + dx * dx) < 0.5f)
-                    field_49 = 1;
+                    arrived = 1;
             }
             return 0;
         case 0xcb:
@@ -179,7 +179,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
             CTaskSimpleGoToPoint* sub = (CTaskSimpleGoToPoint*)m_pSubTask; // case 0x384 = go-to-point (type 900) finished
             float dz = fabsf(sub->m_vecTargetPoint.z - pp->z);
             if (sub->bit2 && dz < 3.0f)
-                field_49 = 1;
+                arrived = 1;
             return 0;
         }
     }
@@ -205,16 +205,16 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
             Func_674f20(&t, veh, m_TargetSeat);
             m_TargetPt = t;
         } else if (Func_678d90(ped, veh, &m_TargetPt, &m_TargetDoor)) {
-            this->field_28 = gTimeMs;
-            this->field_2c = m_MaxSeekTime;
-            field_30 = 1;
+            this->timer_start = gTimeMs;
+            this->timer_interval = m_MaxSeekTime;
+            timer_on = 1;
         } else
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else if (!m_TargetSeat) {
         if (Func_6771e0(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, true, true)) {
-            this->field_28 = gTimeMs;
-            this->field_2c = m_MaxSeekTime;
-            field_30 = 1;
+            this->timer_start = gTimeMs;
+            this->timer_interval = m_MaxSeekTime;
+            timer_on = 1;
         } else if (Func_6771e0(ped, veh, &m_TargetPt.x, (unsigned int*)&m_TargetDoor, true, false, true)) {
             if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
                 return CreateSubTask(0x33c, ped);
@@ -231,9 +231,9 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
         CVector t;
         Func_674f20(&t, m_Vehicle, m_TargetSeat);
         m_TargetPt = t;
-        this->field_28 = gTimeMs;
-        this->field_2c = m_MaxSeekTime;
-        field_30 = 1;
+        this->timer_start = gTimeMs;
+        this->timer_interval = m_MaxSeekTime;
+        timer_on = 1;
     }
     if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
         return CreateSubTask(0x384, ped);
@@ -299,7 +299,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
             st = m_pSubTask;
             m_TargetPt = door;
             m_TargetDoor = newDoor;
-            ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&m_TargetPt, m_TargetRadius, 0);
+            ((CTaskSimpleGoTo*)m_pSubTask)->SetTargetAndRadius(&m_TargetPt, m_TargetRadius, 0);
         } else if (m_bIsDriver) {
             m_TargetPt = door;
             st = new CTaskSimpleStandStill(1, false, false, 8.0f);
@@ -320,7 +320,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         CVector t;
         Func_674f20(&t, m_Vehicle, m_TargetDoor);
         m_TargetPt = t;
-        ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&m_TargetPt, m_TargetRadius, 0);
+        ((CTaskSimpleGoTo*)m_pSubTask)->SetTargetAndRadius(&m_TargetPt, m_TargetRadius, 0);
         st = m_pSubTask;
     }
     ped->field_474 |= 0x80000000;

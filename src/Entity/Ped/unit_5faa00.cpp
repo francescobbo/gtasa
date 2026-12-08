@@ -235,8 +235,8 @@ int CPed::GetWeaponSlot(int a0) { return GetWeaponInfo_7771e0(a0, 1)->slot; }
 
 void* GetFirstObject(void* frame);            // 0x761730
 void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
-unsigned short g_944198 = 10000; // 0x944198 flash duration
-int g_94507c_5fb4 = 350; // 0x94507c flash alpha scale
+unsigned short gFlashDuration = 10000; // 0x944198 flash duration
+int gFlashAlphaScale = 350; // 0x94507c flash alpha scale
 // the muzzle flash atomic (+0x4f8) for the left (+0x508) or right (+0x504) hand: alpha from the time
 // left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
 // 0x5fb4e0
@@ -249,7 +249,7 @@ void CPed::SetGunFlashAlpha(char left) {
         return;
     char* a = (char*)GetFirstObject(fr);
     if (a) {
-        float v = (float)(t * g_94507c_5fb4 / (int)g_944198);
+        float v = (float)(t * gFlashAlphaScale / (int)gFlashDuration);
         if (v > 255.0)
             v = 255.0f;
         int alpha = (int)v;
@@ -401,9 +401,9 @@ void CPed::Func_5fbee0() {}
 
 // 0x5fbfa0
 void CPed::Func_5fbfa0() {
-    if (field_788) {
-        field_788->Func_638830(this);
-        field_788 = 0;
+    if (m_pCoverPoint) {
+        m_pCoverPoint->Func_638830(this);
+        m_pCoverPoint = 0;
         return;
     }
 }
@@ -672,18 +672,18 @@ bool CPed::Func_5fb3e0(int param_2) {
 // 0x5fb420 target: ?Func_5fb420@CPed@@QAE_NHD@Z
 // this: the ped. Two 16-bit values at +0x504/+0x506 or +0x508/+0x50a (flag picks the pair) from the word at 0x944198
 // and that word over a0; then the matrix at +0x4f8 +0x10 turns about the x axis by a random angle in -360..360.
-extern unsigned short g_944198;                                              // 0x944198
+extern unsigned short gFlashDuration;                                              // 0x944198
 extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
 bool CPed::Func_5fb420(int a0, char a1) {
     CPed* ped = this;
     if (ped->m_pWeaponObject == 0 || ped->m_pGunflashObject == 0)
         return false;
     if (a1) {
-        (ped->field_508) = g_944198;
-        (ped->field_50a) = (unsigned short)((int)g_944198 / a0);
+        (ped->field_508) = gFlashDuration;
+        (ped->field_50a) = (unsigned short)((int)gFlashDuration / a0);
     } else {
-        (ped->field_504) = g_944198;
-        (ped->field_506) = (unsigned short)((int)g_944198 / a0);
+        (ped->field_504) = gFlashDuration;
+        (ped->field_506) = (unsigned short)((int)gFlashDuration / a0);
     }
     float t = (float)((int)rand() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);

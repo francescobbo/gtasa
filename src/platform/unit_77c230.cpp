@@ -30,11 +30,11 @@
 #include "rw_api.h"
 CJoySticks AllValidWinJoys; // 0xd1dc90
 int gField_94db14 = 1; // 0x94db14
-int gField_94db20 = 1; // 0x94db20
-int gField_d19020; // 0xd19020
-int gField_d1dc48; // 0xd1dc48
+int gWindowActive = 1; // 0x94db20
+int gWinMainState; // 0xd19020
+int gSubsystemEventSent; // 0xd1dc48
 
-struct IMediaControl* gPtr_d1dc38; // 0xd1dc38 (DataGlobalsC.h; that header clashes with this unit's own globals)
+struct IMediaControl* gMediaControl; // 0xd1dc38 (DataGlobalsC.h; that header clashes with this unit's own globals)
 
 // ---- Functions (all cdecl unless noted) ----
 void Func_421900(const char* fmt, ...);                           // 0x421900 (gets "Active"/"Inactive")
@@ -88,16 +88,16 @@ void Func_778600();                                               // 0x778600 (e
 extern CAudioEngine AudioEngine;
 extern int gScreenH;      // 0xca3db4 (height?)
 int gField_ca3db8; // 0xca3db8 (fild)
-extern int g_ca3dbc;      // 0xca3dbc quit flag
+extern int gQuitFlag;      // 0xca3dbc quit flag
 extern int gField_94db14;
-extern int gField_94db20;
+extern int gWindowActive;
 extern int gVideoMode;
 extern char gReplayMode; // 0xabaa48 (unit_45f3e0.cpp)
 extern bool gField_d1400c; // 0xd1400c (unit_7650c0.cpp)
-extern int gField_d19020; // state machine
-extern bool gField_d1dc28; // 0xd1dc28 32-bit mode (unit_778f60.cpp)
+extern int gWinMainState; // state machine
+extern bool gMode32Bit; // 0xd1dc28 32-bit mode (unit_778f60.cpp)
 int gField_d1dc2c; // 0xd1dc2c (bss; defined nowhere else)
-extern int gField_d1dc48;
+extern int gSubsystemEventSent;
 extern int gAppActive_d1dc4c; // 0xd1dc4c (unit_778f60.cpp)
 extern int gField_d1dc78;
 
@@ -108,11 +108,11 @@ int gField_d1dfb4; // 0xd1dfb4 (bss; defined nowhere else)
 extern D3DGAMMARAMP gSavedGamma; // 0xd19028 SetGammaRamp on deactivation (unit_5483f0.cpp)
 extern D3DGAMMARAMP gGammaRamp; // 0xd19628 SetGammaRamp on activation (unit_77ab10.cpp)
 extern char gPadValid; // 0xbfd70c (unit_77ab10.cpp)
-extern char g_c007a0; // 0xc007a0 (unit_5483f0.cpp)
-extern float gPadRX_d18b10; // 0xd18b10 (unit_77ab10.cpp)
-extern float gPadRY_d18b14; // 0xd18b14
-extern float gPadLX_d18b18; // 0xd18b18
-extern float gPadLY_d18b1c; // 0xd18b1c
+extern char gDebugKeyboardPad; // 0xc007a0 (unit_5483f0.cpp)
+extern float gPadRX; // 0xd18b10 (unit_77ab10.cpp)
+extern float gPadRY; // 0xd18b14
+extern float gPadLX; // 0xd18b18
+extern float gPadLY; // 0xd18b1c
 
 extern const char* gWindowClassName; // 0x94db28 "Grand theft auto San Andreas" (see unit_77aab0.cpp)
 
@@ -126,7 +126,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             RECT r = {0, 0, LOWORD(lParam), HIWORD(lParam)};
             int h = r.bottom;
             int w = r.right;
-            if (gField_d1dc48 && h > 0 && w > 0) {
+            if (gSubsystemEventSent && h > 0 && w > 0) {
                 Func_637a10(0, &r);
                 if (r.right != w && r.bottom != h) {
                     gField_d1dfb4 = 1;
@@ -145,7 +145,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             if (LOWORD(wParam) == WA_INACTIVE) {
                 Func_421900("Inactive");
                 AudioEngine.PauseAllSounds();
-                gField_94db20 = 0;
+                gWindowActive = 0;
                 SetTimer(hWnd, 1, (UINT)(1000.0 / gField_ca3db8), NULL);
                 Func_637a10(0x26, 0);
             } else {
@@ -153,7 +153,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                 AudioEngine.ResumeAllSounds();
                 ShowCursor(FALSE);
                 Func_637a10(0x26, (void*)1);
-                gField_94db20 = 1;
+                gWindowActive = 1;
             }
             CPad::GetPad(0)->Clear(0, 1);
             CPad::GetPad(1)->Clear(0, 1);
@@ -165,11 +165,11 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             PostQuitMessage(0);
             return 0;
         case WM_KILLFOCUS:
-            gField_94db20 = 0;
+            gWindowActive = 0;
             break;
         case WM_SETFOCUS:
             Func_54b9c0();
-            gField_94db20 = 1;
+            gWindowActive = 1;
             break;
         case WM_ACTIVATEAPP:
             if (gGammaSaved) {
@@ -181,7 +181,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                     dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp);
                 }
             }
-            switch (gField_d19020) {
+            switch (gWinMainState) {
                 case 0:
                     if (!LOWORD(wParam) && gp_ca3dc0->field_8)
                         gField_d1dc2c = 1;
@@ -189,18 +189,18 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                 case 2:
                 case 4: {
                     OAFilterState& state = lParam; // the original reuses the parameter
-                    gPtr_d1dc38->GetState(10, &state);
+                    gMediaControl->GetState(10, &state);
                     if (!LOWORD(wParam)) {
-                        if (state == State_Running && gPtr_d1dc38) {
-                            if (gPtr_d1dc38->Pause() != S_OK)
+                        if (state == State_Running && gMediaControl) {
+                            if (gMediaControl->Pause() != S_OK)
                                 OutputDebugStringA("Failed to pause the MPEG");
                             else
                                 Func_77a010(1);
                         }
                     } else {
                         Func_77a820();
-                        if (state != State_Running && gPtr_d1dc38) {
-                            if (gPtr_d1dc38->Run() != S_OK) {
+                        if (state != State_Running && gMediaControl) {
+                            if (gMediaControl->Run() != S_OK) {
                                 OutputDebugStringA("Failed to run the MPEG");
                             } else {
                                 Func_77a010(2);
@@ -237,7 +237,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
         case WM_TIMER:
             return 0;
         case WM_SIZING: {
-            if (gField_d1dc48 && gField_d19020 == 9)
+            if (gSubsystemEventSent && gWinMainState == 9)
                 Func_637a10(0x1a, (void*)1);
             RECT* r = (RECT*)lParam;
             SetWindowPos(hWnd, NULL, 0, 0, r->right - r->left, r->bottom - r->top, SWP_NOMOVE);
@@ -250,8 +250,8 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             SetCapture(hWnd);
             return 0;
         case WM_MOUSEMOVE:
-            gMenu.field_dc = (short)LOWORD(lParam);
-            gMenu.field_e0 = (short)HIWORD(lParam);
+            gMenu.m_mouseXUnclamped = (short)LOWORD(lParam);
+            gMenu.m_mouseYUnclamped = (short)HIWORD(lParam);
             return 0;
         case WM_LBUTTONUP:
         case WM_RBUTTONUP:
@@ -288,7 +288,7 @@ LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             }
             break;
         case WM_USER + 13:
-            if (gField_d19020 == 4 || gField_d19020 == 2)
+            if (gWinMainState == 4 || gWinMainState == 2)
                 Func_77a040();
             break;
     }
@@ -336,55 +336,55 @@ HRESULT Func_77c950(int pad) {
     }
     SendKeyboardEvent_637400(0x20, &pad);
     if (!isXInput && *dev) {
-        gPadLX_d18b18 = js.lX / 2000.0;
-        gPadLY_d18b1c = js.lY / 2000.0;
+        gPadLX = js.lX / 2000.0;
+        gPadLY = js.lY / 2000.0;
         if (LOWORD(js.rgdwPOV[0]) != 0xFFFF) {
             float a = (float)js.rgdwPOV[0] / 100.0;
             a = a * PI / 180.0;
-            gPadLX_d18b18 = sin(a);
-            gPadLY_d18b1c = cos(a) * -1.0;
+            gPadLX = sin(a);
+            gPadLY = cos(a) * -1.0;
         }
         if (AllValidWinJoys.JoyStickNum[pad].bZRotPresent && AllValidWinJoys.JoyStickNum[pad].bZAxisPresent) {
-            gPadRX_d18b10 = js.lZ / 2000.0;
-            gPadRY_d18b14 = js.lRz / 2000.0;
+            gPadRX = js.lZ / 2000.0;
+            gPadRY = js.lRz / 2000.0;
         }
     }
-    pad = g_c007a0 != 0; // the original reuses the parameter
+    pad = gDebugKeyboardPad != 0; // the original reuses the parameter
     SendKeyboardEvent_637400(0x20, &pad);
     SendKeyboardEvent_637400(0x1f, &pad);
-    pad = g_c007a0 != 0;
+    pad = gDebugKeyboardPad != 0;
     CPad* p = CPad::GetPad(pad);
-    if (fabs(gPadLX_d18b18) > 0.3f) {
-        if (gMenu.field_ad[0])
-            gPadLX_d18b18 = -gPadLX_d18b18;
-        if (!gMenu.field_ad[4])
-            p->field_a8 = (short)(gPadLX_d18b18 * 128.0);
+    if (fabs(gPadLX) > 0.3f) {
+        if (gMenu.m_onOffOptions[0])
+            gPadLX = -gPadLX;
+        if (!gMenu.m_onOffOptions[4])
+            p->field_a8 = (short)(gPadLX * 128.0);
         else
-            p->field_aa = (short)(gPadLX_d18b18 * 128.0);
+            p->field_aa = (short)(gPadLX * 128.0);
     }
-    if (fabs(gPadLY_d18b1c) > 0.3f) {
-        if (gMenu.field_ad[1])
-            gPadLY_d18b1c = -gPadLY_d18b1c;
-        if (!gMenu.field_ad[4])
-            p->field_aa = (short)(gPadLY_d18b1c * 128.0);
+    if (fabs(gPadLY) > 0.3f) {
+        if (gMenu.m_onOffOptions[1])
+            gPadLY = -gPadLY;
+        if (!gMenu.m_onOffOptions[4])
+            p->field_aa = (short)(gPadLY * 128.0);
         else
-            p->field_a8 = (short)(gPadLY_d18b1c * 128.0);
+            p->field_a8 = (short)(gPadLY * 128.0);
     }
-    if (fabs(gPadRX_d18b10) > 0.3f) {
-        if (gMenu.field_ad[2])
-            gPadRX_d18b10 = -gPadRX_d18b10;
-        if (!gMenu.field_ad[5])
-            p->field_ac = (short)(gPadRX_d18b10 * 128.0);
+    if (fabs(gPadRX) > 0.3f) {
+        if (gMenu.m_onOffOptions[2])
+            gPadRX = -gPadRX;
+        if (!gMenu.m_onOffOptions[5])
+            p->field_ac = (short)(gPadRX * 128.0);
         else
-            p->field_ae = (short)(gPadRX_d18b10 * 128.0);
+            p->field_ae = (short)(gPadRX * 128.0);
     }
-    if (fabs(gPadRY_d18b14) > 0.3f) {
-        if (gMenu.field_ad[3])
-            gPadRY_d18b14 = -gPadRY_d18b14;
-        if (!gMenu.field_ad[5])
-            p->field_ae = (short)(gPadRY_d18b14 * 128.0);
+    if (fabs(gPadRY) > 0.3f) {
+        if (gMenu.m_onOffOptions[3])
+            gPadRY = -gPadRY;
+        if (!gMenu.m_onOffOptions[5])
+            p->field_ae = (short)(gPadRY * 128.0);
         else
-            p->field_ac = (short)(gPadRY_d18b14 * 128.0);
+            p->field_ac = (short)(gPadRY * 128.0);
     }
     return S_OK;
 }
@@ -518,7 +518,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     CVector2D v; // outside the loop only for the frame layout
     for (;;) {
         v.x = gScreenW * 0.5;
-        gField_d1dc48 = 1;
+        gSubsystemEventSent = 1;
         v.y = gScreenH * 0.5;
         Func_6372f0(&v);
         gGammaControl.field_4 = 0.5f;
@@ -539,50 +539,50 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             n++;
         if (n == 0)
             gGammaControl.m_enabled = 0;
-        // (one mismatch above: the original stores gField_d1dc48 after the first fmul, not before)
+        // (one mismatch above: the original stores gSubsystemEventSent after the first fmul, not before)
 
-        while (!g_ca3dbc && !gMenu.m_bStartGameLoading) {
+        while (!gQuitFlag && !gMenu.m_bStartGameLoading) {
             if (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE | PM_NOYIELD)) {
                 if (msg.message == WM_QUIT)
                     break;
                 TranslateMessage(&msg);
                 DispatchMessageA(&msg);
-            } else if (gField_94db20) {
-                switch (gField_d19020) {
+            } else if (gWindowActive) {
+                switch (gWinMainState) {
                     case 0:
-                        gField_d19020 = gField_d1dc28 ? 5 : 1;
+                        gWinMainState = gMode32Bit ? 5 : 1;
                         break;
                     case 1:
                         if (!gField_d1dc2c)
                             Func_77b5d0(nCmdShow, "movies\\Logo.mpg");
-                        gField_d19020 = 2;
+                        gWinMainState = 2;
                         break;
                     case 3:
-                        if (gPtr_d1dc38)
-                            gPtr_d1dc38->Stop();
+                        if (gMediaControl)
+                            gMediaControl->Stop();
                         ReleaseMovieObjects();
                         if (gMenu.field_7c == 12 || gMenu.field_7c == 7)
                             Func_77b5d0(nCmdShow, "movies\\GTAtitlesGER.mpg");
                         else
                             Func_77b5d0(nCmdShow, "movies\\GTAtitles.mpg");
-                        gField_d19020 = 4;
+                        gWinMainState = 4;
                         break;
                     case 2:
                     case 4:
                         Func_552d70();
                         if (gField_d1dc2c || gControls.Func_53b320() || ((CControllerState*)CPad::GetPad(0))->HasInput() || (CPad::GetPad(0), gMouseCur.lmb && !gMouseOld.lmb) || CPad::GetPad(0)->IsCutsceneSkipKeyPressed() || CPad::GetPad(0)->IsStdKeyJustDown(0x20) || CPad::GetPad(0)->Func_778d50() || CPad::GetPad(0)->Func_778d90())
-                            gField_d19020++;
+                            gWinMainState++;
                         break;
                     case 5:
-                        if (gPtr_d1dc38)
-                            gPtr_d1dc38->Stop();
+                        if (gMediaControl)
+                            gMediaControl->Stop();
                         ReleaseMovieObjects();
                         InitLoadingScreen(1);
                         Func_59d160(-1);
                         if (!Func_5d7580())
-                            g_ca3dbc = 1;
+                            gQuitFlag = 1;
                         Func_5dd290();
-                        gField_d19020 = 6;
+                        gWinMainState = 6;
                         gField_d1400c = (((const D3DCAPS9*)RwD3D9GetCaps())->RasterCaps >> 17) & 1; // D3DPRASTERCAPS_ANISOTROPY
                         break;
                     case 6:
@@ -593,7 +593,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                             gMenu.field_d4 = gVideoMode;
                             gField_94db14 = 0;
                         }
-                        gField_d19020 = 7;
+                        gWinMainState = 7;
                         Func_59d2b0(-1);
                         break;
                     case 7:
@@ -602,20 +602,20 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                             Func_637a10(0x1b, 0);
                         if (gMenu.field_5c && !gMenu.field_60)
                             break;
-                        gField_d19020 = 8;
+                        gWinMainState = 8;
                         if (!gMenu.field_60)
                             break;
                         // fall through
                     case 8:
                         AudioEngine.StartLoadingTune();
                         Func_54e920();
-                        gField_d19020 = 9;
+                        gWinMainState = 9;
                         gMenu.field_e5 = 0;
                         AudioEngine.InitialisePostLoading();
                         break;
                     case 9: {
                         float r = (float)TimerRead() / (float)TimerFreq();
-                        if (gField_d1dc48 && (!(gMenu.m_bPrefsFrameLimiter || gReplayMode == 1 || AudioEngine.IsBeatInfoPresent()) || r > 1000.0 / gField_ca3db8))
+                        if (gSubsystemEventSent && (!(gMenu.m_bPrefsFrameLimiter || gReplayMode == 1 || AudioEngine.IsBeatInfoPresent()) || r > 1000.0 / gField_ca3db8))
                             Func_637a10(0x1a, (void*)1);
                         break;
                     }
@@ -628,7 +628,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                 Sleep(100);
             }
         }
-        gField_d1dc48 = 0;
+        gSubsystemEventSent = 0;
         gMenu.Func_5882f0();
         if (!gMenu.m_bStartGameLoading)
             break;
@@ -641,7 +641,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             gMenu.field_60 = 0;
         } else if (bFirst) {
             StreamingDisableTimer();
-            gField_d19020 = gMenu.field_5e == 1 ? 6 : 8;
+            gWinMainState = gMenu.field_5e == 1 ? 6 : 8;
         } else {
             Func_43a850();
             Draft_54c3a0();
@@ -653,7 +653,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         gMenu.field_5e = 0;
     }
 
-    if (gField_d19020 == 9)
+    if (gWinMainState == 9)
         Draft_54c7c0();
     AudioEngine.Shutdown();
     FreeVideoModeNames();

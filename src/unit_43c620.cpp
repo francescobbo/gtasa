@@ -238,7 +238,7 @@ CEvent* CPedIntelligence::GetEventOfType(int type) {
     return GetEventGroup()->GetEventOfType(type);
 }
 
-char g_9e0cc2_43c; // 0x9e0cc2 (CConversations::m_SettingUpConversation)
+char gSettingUpConversation; // 0x9e0cc2 (CConversations::m_SettingUpConversation)
 extern int g_9e0cd4;                 // 0x9e0cd4 (CConversations::m_AwkwardSayStatus)
 // clears the node and (first) its yes / no subtrees
 // 0x43cca0
@@ -284,7 +284,7 @@ void Func_43cd50() {
         gConversationNodes[i].noSpeech = 0;
         gConversationNodes[i].speech = 0;
     }
-    g_9e0cc2_43c = 0;
+    gSettingUpConversation = 0;
     g_9e0cd4 = 0;
 }
 
@@ -297,7 +297,7 @@ void Func_43cdb0(int a0, CPed* a1) {
 
 int g_9e1528_43d; // 0x9e1528
 int g_9e0cc4_43d; // 0x9e0cc4
-CEntity* g_9e0cd0_43d; // 0x9e0cd0 (the conversation partner, a registered reference)
+CEntity* gConversationPartner; // 0x9e0cd0 (the conversation partner, a registered reference)
 void ReleasePlayerConversation(); // 0x4ee7d0
 // the conversations of a ped (records at 0x9e0ce0) are cleared with their node trees
 // 0x43cef0
@@ -355,7 +355,7 @@ void Func_43d0e0() {
         ReleasePlayerConversation();
         g_9e1528_43d = 0;
     }
-    g_9e0cd0_43d = 0;
+    gConversationPartner = 0;
     g_9e0cc4_43d = 0;
 }
 
@@ -365,12 +365,12 @@ void EndConversation_43d110() {
     CPed* player = ((CPed*)FindPlayerPed(-1));
     g_9e1528_43d = 0;
     ReleasePlayerConversation();
-    if (g_9e0cd0_43d)
-        ((CPed*)g_9e0cd0_43d)->EnableSpeech();
+    if (gConversationPartner)
+        ((CPed*)gConversationPartner)->EnableSpeech();
     if (gIkMgr.Func_635f30(player))
         gIkMgr.Func_636020(player, 0xfa);
-    if (g_9e0cd0_43d && gIkMgr.Func_635f30((CPed*)g_9e0cd0_43d))
-        gIkMgr.Func_636020((CPed*)g_9e0cd0_43d, 0xfa);
+    if (gConversationPartner && gIkMgr.Func_635f30((CPed*)gConversationPartner))
+        gIkMgr.Func_636020((CPed*)gConversationPartner, 0xfa);
 }
 
 // the ped is free to talk: on foot, no 0x61d2d0 / task 0x4b4 / event 0x13, not of ped type 5..7 (and,
@@ -403,8 +403,8 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
 int g_9e0ccc_43d; // 0x9e0ccc
 int g_9e0cc8_43d; // 0x9e0cc8
 char g_9e0cc1_43d; // 0x9e0cc1
-CEntity* g_9e1534_43d; // 0x9e1534 (the player's last vehicle, a registered reference)
-int g_9e1530_43d; // 0x9e1530 ped pool scan index
+CEntity* gPlayerLastVehicle; // 0x9e1534 (the player's last vehicle, a registered reference)
+int gPedScanIndex; // 0x9e1530 ped pool scan index
 extern float gWind;                                        // 0xd0d040 (rain)
 extern unsigned char gClockHours;                          // 0xbfd4c7
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
@@ -422,7 +422,7 @@ static void AttackPlayer_43d(CPed* player) {
     seq->AddTask(new CTaskSimpleStandStill(2000, false, false, 8.0f));
     seq->AddTask(new CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0));
     CEventScriptCommand ev(3, seq, false);
-    ((CPed*)g_9e0cd0_43d)->m_intelligence->GetEventGroup()->Add(&ev, 0);
+    ((CPed*)gConversationPartner)->m_intelligence->GetEventGroup()->Add(&ev, 0);
 }
 
 // a ped's opening line (1: a question): the topic's test for the ped
@@ -430,7 +430,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
     int seed = ped->m_randomSeed;
     switch (g_9e0ccc_43d) {
         case 0: {
-            CVehicle* veh = (CVehicle*)(g_9e1534_43d); // the player's last vehicle (g_9e1534_43d)
+            CVehicle* veh = (CVehicle*)(gPlayerLastVehicle); // the player's last vehicle (gPlayerLastVehicle)
             if (!veh)
                 return false;
             CVector d;
@@ -568,10 +568,10 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
 void UpdatePedToPlayerConversations() {
     CPed* player = ((CPed*)FindPlayerPed(-1));
     if (FindPlayerVehicle(-1, false)) {
-        g_9e1534_43d = (CEntity*)FindPlayerVehicle(-1, false);
-        g_9e1534_43d->RegisterReference(&g_9e1534_43d);
+        gPlayerLastVehicle = (CEntity*)FindPlayerVehicle(-1, false);
+        gPlayerLastVehicle->RegisterReference(&gPlayerLastVehicle);
     }
-    CPed* conv = (CPed*)g_9e0cd0_43d;
+    CPed* conv = (CPed*)gConversationPartner;
     switch (g_9e1528_43d) {
         case 0: {
             if (gTimeMs <= (unsigned)g_9e0cc4_43d + 30000 || FindPlayerVehicle(-1, false))
@@ -579,9 +579,9 @@ void UpdatePedToPlayerConversations() {
             if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() || AnyRecordInUse_43d0c0() || !player->CanTalkToPlayer(1))
                 return;
             for (int n = 0; n < 8; n++) {
-                if (++g_9e1530_43d >= gPedPool->size)
-                    g_9e1530_43d = 0;
-                CPed* ped = gPedPool->GetAt(g_9e1530_43d);
+                if (++gPedScanIndex >= gPedPool->size)
+                    gPedScanIndex = 0;
+                CPed* ped = gPedPool->GetAt(gPedScanIndex);
                 if (!ped || ped->m_createdBy != 1)
                     continue;
                 if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())
@@ -621,8 +621,8 @@ void UpdatePedToPlayerConversations() {
                 if (PickLine_43d(ped, player, &line)) {
                     ped->Say(line, 0, 1.0f, 1, 0, 0);
                     g_9e1528_43d = 1;
-                    g_9e0cd0_43d = ped;
-                    ped->RegisterReference(&g_9e0cd0_43d);
+                    gConversationPartner = ped;
+                    ped->RegisterReference(&gConversationPartner);
                     g_9e0cc4_43d = gTimeMs;
                     g_9e0cc8_43d = gTimeMs;
                     ped->DisableSpeech(0);
@@ -646,16 +646,16 @@ void UpdatePedToPlayerConversations() {
                 conv->EnableSpeech();
                 if (gIkMgr.Func_635f30(player))
                     gIkMgr.Func_636020(player, 0xfa);
-                if (!gIkMgr.Func_635f30((CPed*)g_9e0cd0_43d))
+                if (!gIkMgr.Func_635f30((CPed*)gConversationPartner))
                     return;
-                gIkMgr.Func_636020((CPed*)g_9e0cd0_43d, 0xfa);
+                gIkMgr.Func_636020((CPed*)gConversationPartner, 0xfa);
                 if (g_9e0cc1_43d)
-                    ((CPed*)g_9e0cd0_43d)->Say(0x38, 0, 1.0f, 0, 0, 0);
+                    ((CPed*)gConversationPartner)->Say(0x38, 0, 1.0f, 0, 0, 0);
                 return;
             }
             if (CPad::GetPad(0)->Func_551c30()) { // the player answers yes
                 if (!g_9e0cc1_43d) {
-                    player->Say(Func_43cc30(((CPed*)g_9e0cd0_43d)->m_pedType) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
+                    player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
                 } else {
                     static const short kYes[8] = {0x81, 0x82, 0x86, 0x89, 0x8a, 0x8b, 0x8c, 0xea};
                     if (g_9e0ccc_43d == 8 || g_9e0ccc_43d == 9) {
@@ -680,13 +680,13 @@ void UpdatePedToPlayerConversations() {
                     EndConversation_43d110();
                     return;
                 }
-                player->Say(Func_43cc30(((CPed*)g_9e0cd0_43d)->m_pedType) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
+                player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x83 : 0x84, 0, 1.0f, 1, 0, 0);
                 g_9e1528_43d = 2;
                 g_9e0cc8_43d = gTimeMs;
                 return;
             }
-            player->Say(Func_43cc30(((CPed*)g_9e0cd0_43d)->m_pedType) ? 0x87 : 0x88, 0, 1.0f, 1, 0, 0);
-            if (((CPed*)g_9e0cd0_43d)->m_pedType != 8 && RandomRange(0, 100) < 40)
+            player->Say(Func_43cc30(((CPed*)gConversationPartner)->m_pedType) ? 0x87 : 0x88, 0, 1.0f, 1, 0, 0);
+            if (((CPed*)gConversationPartner)->m_pedType != 8 && RandomRange(0, 100) < 40)
                 AttackPlayer_43d(player);
             g_9e1528_43d = 3;
             g_9e0cc8_43d = gTimeMs;
@@ -725,7 +725,7 @@ void Func_43cde0_lb8(CPed* ped) {
     gSettingUpConversationPed = ped;
     ped->RegisterReference(&gSettingUpConversationPed);
     gSettingUpConversationNumNodes = 0;
-    g_9e0cc2_43c = 1;
+    gSettingUpConversation = 1;
 }
 
 // 0x43ce10
@@ -850,7 +850,7 @@ void Func_43d3e0(int silent) {
     conversation->suppressSubtitles = (char)silent;
     conversation->status = 0;
     gSettingUpConversationNumNodes = 0;
-    g_9e0cc2_43c = 0;
+    gSettingUpConversation = 0;
 }
 
 // 0x43d630

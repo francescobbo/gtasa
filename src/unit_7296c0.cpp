@@ -53,7 +53,7 @@
 #include "unit_753ae0.h"
 char g_cc6090[64]; // 0xcc6090
 float gScrPos[0x40]; // 0xcc5dd0
-int g_cc60d0; // 0xcc60d0
+int gC2dEffectPluginOffset; // 0xcc60d0
 char gScriptAttractors[64][0x40]; // 0xcc69d8
 int gNumBirds_cc9edc; // 0xcc9edc
 void* gCloudTex_cca0a8; // 0xcca0a8
@@ -105,7 +105,7 @@ void CScriptedEffectPairs::Add(const CScriptedEffectPair* s) {
 
 // the index of a 2d effect among the 64 script ones, -1 when it is not one of them
 // 0x7297f0
-int Func_7297f0(C2dEffectAttractor* fx) {
+int GetEffectIndex(C2dEffectAttractor* fx) {
     for (int i = 0; i < 64; i++)
         if (fx == (C2dEffectAttractor*)gScriptAttractors[i])
             return i;
@@ -114,12 +114,12 @@ int Func_7297f0(C2dEffectAttractor* fx) {
 
 // 0x729820
 void* Func_729820(void* obj, RwInt32, RwInt32) {
-    *RWPLUGINOFFSET(C2dEffectStore*, obj, g_cc60d0) = NULL;
+    *RWPLUGINOFFSET(C2dEffectStore*, obj, gC2dEffectPluginOffset) = NULL;
     return obj;
 }
 // 0x729840
 void* Func_729840(void* dst, const void* src, RwInt32, RwInt32) {
-    *RWPLUGINOFFSET(C2dEffectStore*, dst, g_cc60d0) = NULL;
+    *RWPLUGINOFFSET(C2dEffectStore*, dst, gC2dEffectPluginOffset) = NULL;
     return dst;
 }
 
@@ -327,7 +327,7 @@ RwStream* Func_729860(RwStream* stream, RwInt32, void* obj, RwInt32, RwInt32) {
             count--;
         }
         block->count = count;
-        *RWPLUGINOFFSET(C2dEffectStore*, obj, g_cc60d0) = block;
+        *RWPLUGINOFFSET(C2dEffectStore*, obj, gC2dEffectPluginOffset) = block;
     }
     return stream;
 }
@@ -371,7 +371,7 @@ void InitScriptEffects() {
     }
 }
 
-int Func_4ce2e0(RpGeometry* geo);             // 0x4ce2e0 number of entries of the 2dfx plugin
+int Get2dfxEntryCount(RpGeometry* geo);             // 0x4ce2e0 number of entries of the 2dfx plugin
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
 extern int gScrIds[0x40];              // 0xcc5f10
 // 0x729f60
@@ -427,8 +427,8 @@ CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx) {
 // plugin 0x253f2f8 dtor: textures of type 0 entries, data and atomic of type 7 ones, the block
 // 0x72a070
 void* Func_72a070(void* obj, int, int) {
-    for (unsigned i = 0; i < (unsigned)Func_4ce2e0((RpGeometry*)obj); i++) {
-        C2dEffect* e = &(*RWPLUGINOFFSET(C2dEffectStore*, obj, g_cc60d0))->items[i];
+    for (unsigned i = 0; i < (unsigned)Get2dfxEntryCount((RpGeometry*)obj); i++) {
+        C2dEffect* e = &(*RWPLUGINOFFSET(C2dEffectStore*, obj, gC2dEffectPluginOffset))->items[i];
         if (e->type == 0) {
             if (e->u.light.coronaTex) {
                 RwTextureDestroy((RwTexture *)e->u.light.coronaTex);
@@ -455,17 +455,17 @@ void* Func_72a070(void* obj, int, int) {
             }
         }
     }
-    if (*RWPLUGINOFFSET(void*, obj, g_cc60d0))
-        RwFree(*RWPLUGINOFFSET(void*, obj, g_cc60d0));
+    if (*RWPLUGINOFFSET(void*, obj, gC2dEffectPluginOffset))
+        RwFree(*RWPLUGINOFFSET(void*, obj, gC2dEffectPluginOffset));
     return obj;
 }
 
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
 bool Func_72a160() {
-    g_cc60d0 = RpGeometryRegisterPlugin(sizeof(C2dEffectStore*), 0x253f2f8, Func_729820, Func_72a070, Func_729840);
+    gC2dEffectPluginOffset = RpGeometryRegisterPlugin(sizeof(C2dEffectStore*), 0x253f2f8, Func_729820, Func_72a070, Func_729840);
     RpGeometryRegisterPluginStream(0x253f2f8, Func_729860, ColPluginConstructCB_729d60, Func_729d70);
-    return g_cc60d0 != -1;
+    return gC2dEffectPluginOffset != -1;
 }
 
 CBird gBirds_cc9ee0[6]; // 0xcc9ee0

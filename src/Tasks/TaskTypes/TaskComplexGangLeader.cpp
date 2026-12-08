@@ -21,10 +21,10 @@ static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.
 
 // 0x6864f0
 CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
-    field_10 = 0;
-    field_14 = 0;
-    field_18 = 0;
-    field_19 = 0;
+    timer_start = 0;
+    timer_interval = 0;
+    timer_started = 0;
+    timer_restart = 0;
     field_1c = 0;
     field_20 = 0;
     field_24 = 0;
@@ -78,9 +78,9 @@ CTask* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
         return new CTaskSimpleStandStill(5000, false, false, 8.0f);
     }
     f = Rand01_686();
-    field_10 = gTimeMs;
-    field_14 = 15000 - (int)(f * -15000.0);
-    field_18 = 1;
+    timer_start = gTimeMs;
+    timer_interval = 15000 - (int)(f * -15000.0);
+    timer_started = 1;
     return new CTaskComplexWanderGang(4, (unsigned char)(Rand01_686() * 8.0), 5000, 1, 0.05f);
 }
 

@@ -77,8 +77,8 @@ public:
     bool IsHandbrakeOn();                                                                           // 0x5005a0
     bool UsesSiren();                                                                               // 0x7124a0
     bool IsOnItsSide();                                                                             // 0x70be70
-    float Func_6cdec0();                                                                            // 0x6cdec0 gets m_f2ndSteerAngle (next to the setter, no caller)
-    void Func_6cdeb0(float a0);                                                                   // 0x6cdeb0 sets m_f2ndSteerAngle (out-of-line inline setter, no caller)
+    float GetF2ndSteerAngle();                                                                            // 0x6cdec0 gets m_f2ndSteerAngle (next to the setter, no caller)
+    void SetF2ndSteerAngle(float a0);                                                                   // 0x6cdeb0 sets m_f2ndSteerAngle (out-of-line inline setter, no caller)
     bool Func_450e40();                                                                             // 0x450e40
     int Func_70b040();                                                                              // 0x70b040
     void Func_712740(int a0, float a1, float a2, float a3, float a4);                               // 0x712740
@@ -157,8 +157,8 @@ public:
     void PreRenderOccupants();                                                                  // 0x70e020  (from Vehicle.cpp)
     void RenderDriverAndPassengers();                                                                         // 0x70dfc0  (from Vehicle.cpp) (gta-reversed, by behaviour)
     bool Func_70f900();                                                                         // 0x70f900  (from Vehicle.cpp)
-    int Func_70a8b0();                                                                          // 0x70a8b0 (no caller: m_fDirtLevel truncated, & 0xf)
-    void Func_449f00(float v);                                                                  // 0x449f00 (no caller: sets m_fDirtLevel)
+    int GetDirtLevel();                                                                          // 0x70a8b0 (no caller: m_fDirtLevel truncated, & 0xf)
+    void SetDirtLevel(float v);                                                                  // 0x449f00 (no caller: sets m_fDirtLevel)
     char CanPedOpenLocks(CPed* ped);                                                                // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
     bool SetVehicleUpgradeFlags(unsigned model, int slot, int* replaced);                                  // 0x70d270  (from Vehicle.cpp)
     RpAtomic* CreateUpgradeAtomic(CBaseModelInfo* model, CVehicleStructure::Upgrade* attachment, RwFrame* parent, bool damaged);               // 0x70d6c0  (from Vehicle.cpp)
@@ -199,7 +199,7 @@ public:
     void Func_70f430(int a0, char a1);                                                          // 0x70f430
     void InflictDamage(CEntity* a0, int a1, float a2, CVector at);              // 0x711d10 (gta-reversed, by behaviour)
     void DoDriveByShootings();                                                       // 0x775260 the drive-by of the player driver (from unit_768cb0.cpp) (gta-reversed, by behaviour)
-    void Func_7712e0();                                                       // 0x7712e0 (fires the vehicle's weapon: from unit_768cb0.cpp)
+    void FireVehicleWeapon();                                                       // 0x7712e0 (fires the vehicle's weapon: from unit_768cb0.cpp)
     void Func_772770();                                                       // 0x772770 the fire button while the camera is in mode 3 (from unit_768cb0.cpp)
     unsigned char Func_711c40(float x, float y);                                                // 0x711c40 the wheel nearest (x, y)
     bool BladeColSectorList(class CPtrList* sectorList, CColModel* bladeCol, CMatrix* mat, int axis, float damageScale); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8) (gta-reversed, by behaviour)

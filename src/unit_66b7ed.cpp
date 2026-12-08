@@ -5,7 +5,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x66b7f0
-float CTaskSimpleCarGetIn::Func_66b7f0() {
+float CTaskSimpleCarGetIn::GetAnimProgress() {
     if (m_finished) {
         return 1.0f;
     }

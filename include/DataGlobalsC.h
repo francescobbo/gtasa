@@ -33,13 +33,13 @@ extern char gArr_c35738[0x190]; // 0xc35738
 extern char gArr_c358c8[0x190]; // 0xc358c8
 extern char g_c35de8[7][0x80]; // 0xc35de8 (7 text slots of 0x80)
 extern char gArr_c36168[0x190]; // 0xc36168
-extern const char* gField_c362fc; // 0xc362fc the zone name the HUD shows next
+extern const char* gHudZoneNameNext; // 0xc362fc the zone name the HUD shows next
 extern int gRadarTxds_c365f8[12*12]; // 0xc365f8
 extern int gPlugin_c41300; // 0xc41300
 extern char g_c41b12_p2; // 0xc41b12
 extern CObjectInfo gObjectData[160]; // 0xc41b18 (160 entries: the gap to the next global is 160 * 0x50)
 extern char g_c4fd30[8][0x20]; // 0xc4fd30 (8: loop bound in unit_5c04d8.cpp, gap to 0xc4fe30 = 8 * 0x20)
-extern class CEntity* g_c50f88[50]; // 0xc50f88 the cutscene objects (CCutsceneObject*)
+extern class CEntity* gCutsceneObjects[50]; // 0xc50f88 the cutscene objects (CCutsceneObject*)
 extern CVector g_c51090_la; // 0xc51090 (0xc51094 and 0xc51098 are its y and z; 0x483740 copies a vector into it)
 extern int* g_c510c4_5cd; // 0xc510c4 (ints: one count per IPL file)
 extern struct RwTexture* gDirtTextures_c8fb38[16]; // 0xc8fb38
@@ -58,7 +58,7 @@ extern unsigned char g_c97e64[20]; // 0xc97e64
 extern CPedStat* gPedStats_c98f84; // 0xc98f84
 extern float g_c98fa0; // 0xc98fa0
 extern float g_c98fb0; // 0xc98fb0
-extern struct CZone* g_c98fd4; // 0xc98fd4 the zone GetZoneInfo found the player in (unit_62d160.cpp)
+extern struct CZone* gPlayerZone; // 0xc98fd4 the zone GetZoneInfo found the player in (unit_62d160.cpp)
 extern int g_c98fe0; // 0xc98fe0
 extern unsigned char gPedGroupChances[8640]; // 0xc98fe8 12 * 2 * 20 * 18 bytes: gap to gPedCountTable (0xc9b1a8) = 0x21c0; unit_5d7270:1222 indexes [slot][day][zone][18]
 extern unsigned char gPedCountTable[12][2][20]; // 0xc9b1a8
@@ -91,16 +91,16 @@ extern float gWaterBlend_cbef20[2]; // 0xcbef20
 extern unsigned int gWaterWaveStart_721; // 0xcbef34
 struct RwTexture;
 struct RpLight;
-extern RwTexture* g_cbef3c; // 0xcbef3c (the "waterclear256" texture, WaterLevel.cpp)
+extern RwTexture* gWaterClearTexture; // 0xcbef3c (the "waterclear256" texture, WaterLevel.cpp)
 extern void* gSeabedRaster_cbef40; // 0xcbef40
-extern RwTexture* g_cbef44; // 0xcbef44 (the "seabd32" texture)
-extern RwTexture* g_cbef4c; // 0xcbef4c (the "waterwake" texture)
+extern RwTexture* gSeaBedTexture; // 0xcbef44 (the "seabd32" texture)
+extern RwTexture* gWaterWakeTexture; // 0xcbef4c (the "waterwake" texture)
 extern void* gPlantSurfBySurface[0xb2]; // 0xcc3f68
 extern CPlantSurfProp g_cc4230_5f[57]; // 0xcc4230 (the table of plant surface properties; the count is at 0xcc5dcc): 57 entries, the loop end at 0xcc5dcc = start + 0x1b9c = 57 * 0x7c (unit_5f1820.cpp:2821)
 extern float gScrPos[0x40]; // 0xcc5dd0
 extern int gScrPairs[32]; // 0xcc6010
 extern char g_cc6090[64]; // 0xcc6090
-extern int g_cc60d0; // 0xcc60d0 the 2d-effect plugin offset in RpGeometry (set by the plugin registration at 0x7296c0 unit)
+extern int gC2dEffectPluginOffset; // 0xcc60d0 the 2d-effect plugin offset in RpGeometry (set by the plugin registration at 0x7296c0 unit)
 extern char gScriptAttractors[64][0x40]; // 0xcc69d8
 extern int gNumBirds_cc9edc; // 0xcc9edc
 extern void* gCloudTex_cca0a8; // 0xcca0a8
@@ -111,7 +111,7 @@ extern float gFarClip; // 0xccef28
 extern char g_ccef34; // 0xccef34
 extern unsigned char g_ccef37; // 0xccef37
 extern char gFontBuffer_cd1c58[0x200]; // 0xcd1c58 (up to the next global 0xcd1e58; flushed at +0x1cc)
-extern struct RwRaster* g_cdb1e0; // 0xcdb1e0 (the camera raster, RwRasterCreate in 0x743a50)
+extern struct RwRaster* gCameraRaster; // 0xcdb1e0 (the camera raster, RwRasterCreate in 0x743a50)
 extern char g_cdb1e8; // 0xcdb1e8
 extern unsigned char g_cdb201_d; // 0xcdb201
 extern CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
@@ -133,7 +133,7 @@ extern float gAmbientCol[4]; // 0xd13c2c
 extern RpLight* gAmbientLight; // 0xd13c40
 extern RpLight* gDirLight; // 0xd13c44
 extern RpLight* gExtraLights[6]; // 0xd13c48
-extern struct CVector* g_d14058; // 0xd14058 (the camera position: the translation row of the camera frame's matrix)
+extern struct CVector* gCameraPosition; // 0xd14058 (the camera position: the translation row of the camera frame's matrix)
 // the 0x4000-byte scratch buffer (size: the pool it is handed to, 0x7786d0): one object read as bytes (text lines,
 // palette), dwords (a collision chunk header) and pointers (the five lists of a sector scan)
 extern union CScratchBuf_ColPlugin {
@@ -142,6 +142,6 @@ extern union CScratchBuf_ColPlugin {
     void* ptrs[0x1000];
     char* pairs[0x1000]; // the renderer's lod (entity, distance) pairs from [6] and from [0x800] (unit_568ca0.cpp)
 } gColPluginBuf; // 0xd19c28
-extern struct IMediaControl* gPtr_d1dc38; // 0xd1dc38 the movie's IMediaControl (DirectShow; slots Run/Pause/Stop/GetState)
+extern struct IMediaControl* gMediaControl; // 0xd1dc38 the movie's IMediaControl (DirectShow; slots Run/Pause/Stop/GetState)
 extern int gPluginMatFx_d266ac; // 0xd266ac
 extern void* gCoronaTextures[10]; // 0xccdf98

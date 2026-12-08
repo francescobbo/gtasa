@@ -1867,8 +1867,8 @@ extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 // 0x14-byte entity records (free 0xc908e8, used 0xc908ec) holding one triangle record per col triangle.
 CPlantLocTri* gPlantFree54_c908d4; // 0xc908d4
 CPlantLocTri* gPlantLists_c908d8[4]; // 0xc908d8
-extern CPlantLocTri g_c90998[256];            // 0xc90998 (defined below)
-extern CPlantColEntEntry g_c95d98[40];        // 0xc95d98 (defined below)
+extern CPlantLocTri gPlantLocTris[256];            // 0xc90998 (defined below)
+extern CPlantColEntEntry gPlantColEntries[40];        // 0xc95d98 (defined below)
 
 // 0x5f6f90-0x5f76c0: render/unit_5f6f90.cpp
 void Func_5f6fd0();                                                         // 0x5f6fd0
@@ -1934,7 +1934,7 @@ void Func_5f7860() {
             for (int k = 0; k < 3; k++) {
                 CPlantSurfPropPlantData* def = &s->m_e[k];
                 float r = e->m_radius;
-                if (!gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.field_a4c) && !(gCamera.field_970 && gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.field_a94)))
+                if (!gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.field_a4c) && !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.field_a94)))
                     continue;
                 if (def->field_0 == 0xffff)
                     continue;
@@ -2443,8 +2443,8 @@ bool Func_5f91b0(void** out, const char** names) {
 }
 
 // PLANTS.DAT: one line per surface and plant kind, 18 columns, until ";the end"
-// 0x5f9370 target: ?Func_5f9370@@YA_NPBD@Z
-__declspec(noinline) bool Func_5f9370(const char* name) {
+// 0x5f9370 target: ?LoadPlantsDat@@YA_NPBD@Z
+__declspec(noinline) bool LoadPlantsDat(const char* name) {
     char msg[128];
     SetWorkDir("DATA");
     FILE* f = FileOpen(name, "r");
@@ -2538,7 +2538,7 @@ __declspec(noinline) bool Func_5f96a0() { // kept out of line: Func_5f9750 calls
             e->field_24 = 0.0f;
         }
     }
-    return Func_5f9370("PLANTS.DAT") != false;
+    return LoadPlantsDat("PLANTS.DAT") != false;
 }
 
 // 0x5f9750
@@ -2549,27 +2549,27 @@ bool Func_5f9750() {
     gPlantLists_c908d8[1] = 0;
     gPlantLists_c908d8[2] = 0;
     gPlantLists_c908d8[3] = 0;
-    gPlantFree54_c908d4 = g_c90998;
+    gPlantFree54_c908d4 = gPlantLocTris;
     for (int i = 0; i < 256; i++) {
-        CPlantLocTri* r = &g_c90998[i];
+        CPlantLocTri* r = &gPlantLocTris[i];
         for (int k = 0; k < 12; k++)
             r->field_0[k] = 0.0f;
         r->m_surface = 0;
         r->field_40 = 0;
         r->field_42 = 0;
         r->field_44 = 0;
-        r->m_prev = i == 0 ? 0 : &g_c90998[i - 1];
-        r->m_next = i == 255 ? 0 : &g_c90998[i + 1];
+        r->m_prev = i == 0 ? 0 : &gPlantLocTris[i - 1];
+        r->m_next = i == 255 ? 0 : &gPlantLocTris[i + 1];
     }
     g_c908ec_5f = 0;
-    g_c908e8_5f = g_c95d98;
+    g_c908e8_5f = gPlantColEntries;
     for (int i = 0; i < 40; i++) {
-        CPlantColEntEntry* r = &g_c95d98[i];
+        CPlantColEntEntry* r = &gPlantColEntries[i];
         r->m_entity = 0;
         r->m_tris = 0;
         r->m_numTris = 0;
-        r->m_prev = i == 0 ? 0 : &g_c95d98[i - 1];
-        r->m_next = i == 39 ? 0 : &g_c95d98[i + 1];
+        r->m_prev = i == 0 ? 0 : &gPlantColEntries[i - 1];
+        r->m_next = i == 39 ? 0 : &gPlantColEntries[i + 1];
     }
     return true;
 }
@@ -2675,14 +2675,14 @@ float g_c960cc = g_9440e8 * 10.0; // 0xc960cc
 CStaticLifetimeAnchor gStatic_89b900;
 // 0x5f6f70
 CPlantLocTri::CPlantLocTri() {}
-// 0x89b940 target: ??__Eg_c90998@@YAXXZ
-// 0x89dac0 target: ??__Fg_c90998@@YAXXZ
-CPlantLocTri g_c90998[256]; // 0xc90998
+// 0x89b940 target: ??__EgPlantLocTris@@YAXXZ
+// 0x89dac0 target: ??__FgPlantLocTris@@YAXXZ
+CPlantLocTri gPlantLocTris[256]; // 0xc90998
 // 0x5f6f50
 CPlantColEntEntry::CPlantColEntEntry() {}
-// 0x89b970 target: ??__Eg_c95d98@@YAXXZ
-// 0x89dae0 target: ??__Fg_c95d98@@YAXXZ
-CPlantColEntEntry g_c95d98[40]; // 0xc95d98
+// 0x89b970 target: ??__EgPlantColEntries@@YAXXZ
+// 0x89dae0 target: ??__FgPlantColEntries@@YAXXZ
+CPlantColEntEntry gPlantColEntries[40]; // 0xc95d98
 
 // 0x5f6f80
 CPlantLocTri::~CPlantLocTri() {}

@@ -57,13 +57,13 @@ CVector* CVector::Func_404370() { return this; }
 // 0x4043f0
 int CEntity::GetStatus() { return m_status; }
 // 0x404410
-void CEntity::Func_404410(char a0) { m_IplIndex = a0; }
+void CEntity::SetIplIndex(char a0) { m_IplIndex = a0; }
 
 // 0x404430
 int CEntity::GetModelIndex() { return m_modelIndex; }
 
 // 0x404450
-void CEntity::Func_404450(CEntity* a0) { m_lod = a0; }
+void CEntity::SetLod(CEntity* a0) { m_lod = a0; }
 
 // a ctor in the original (returns this); a method here so CRect stays an aggregate
 // 0x4041c0

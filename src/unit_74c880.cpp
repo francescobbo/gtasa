@@ -2073,7 +2073,7 @@ void PlaceMarkerSet(intptr_t id, unsigned short type, CVector* pos, float size, 
 }
 #pragma fenv_access(off)
 
-unsigned char g_94d3db_753 = 255; // 0x94d3db marker cone alpha
+unsigned char gMarkerConeAlpha = 255; // 0x94d3db marker cone alpha
 // a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
 // 0x94d3db and rot is unused
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha); // 0x74fb10
@@ -2123,7 +2123,7 @@ void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, uns
     float m = d.x * d.x + d.y * d.y + d.z * d.z;
     m = sqrtf(m);
     if (m >= 1.600000023841858) {
-        a = g_94d3db_753;
+        a = gMarkerConeAlpha;
         if (e)
             PlaceMarker_751860(id, 5, pos, size, r, g, b, a, pulse, pulseFrac, 0, 0.0f, 0.0f, 0.0f, false);
         else
@@ -2203,13 +2203,13 @@ void SetupMirrors() {
     if (z->flags & 2) {
         visible = false;
         for (CVector* q = gMirrorQuads_94d430[0]; q < gMirrorQuads_94d430[2]; q += 4) {
-            gCamera.field_970 = 0;
+            gCamera.m_bMirrorActive = 0;
             CVector m;
             m.x = (q[1].x + q[0].x + q[2].x + q[3].x) * 0.25f;
             m.y = (q[1].y + q[0].y + q[2].y + q[3].y) * 0.25f;
             m.z = (q[1].z + q[0].z + q[2].z + q[3].z) * 0.25f;
             if (gCamera.IsSphereVisibleM(&m, 8.0f, &gCamera.field_a4c) ||
-                (gCamera.field_970 && gCamera.IsSphereVisibleM(&m, 8.0f, &gCamera.field_a94)))
+                (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&m, 8.0f, &gCamera.field_a94)))
                 visible = true;
         }
         if (!visible)

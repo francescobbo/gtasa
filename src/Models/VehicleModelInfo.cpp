@@ -35,7 +35,7 @@ extern short gOldWeather; // 0xd0d070 (weather)
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb); // 0x766fb0
 char g_bc5dc1; // 0xbc5dc1
-RwFrame* g_bc5df4; // 0xbc5df4 (the mirror frame)
+RwFrame* gMirrorFrame; // 0xbc5df4 (the mirror frame)
 void AddUpgradeAtomicFlags(int, int);             // 0x766940
 void ClearAtomicFlags(RpAtomic* atomic, unsigned flags);        // 0x7669a0
 
@@ -440,8 +440,8 @@ int CVehicleModelInfo::ChooseSecondComponent() {
 
 tRestoreEntry gMaterialRestores_bc5328[256]; // 0xbc5328 256 entries: gap to next global 0xbc5b28 = 2048 = 256 * 8
 RwTexture* g_bc5bb8; // 0xbc5bb8
-extern RwTexture* g_bc5dc8;                                                                       // 0xbc5dc8
-extern RwTexture* g_bc5dcc;                                                                       // 0xbc5dcc
+extern RwTexture* gVehicleLightsTexture;                                                                       // 0xbc5dc8
+extern RwTexture* gVehicleLightsOnTexture;                                                                       // 0xbc5dcc
 RwSurfaceProperties gLitMaterialProperties_91644c = {16.0f, 0.0f, 0.0f}; // 0x91644c
 unsigned char gVehicleColour1_bc5b30; // 0xbc5b30
 unsigned char gVehicleColour2_bc5b31; // 0xbc5b31
@@ -481,7 +481,7 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
         RecordMaterialRestore_4d27(next, texture);
         texture = g_bc5bb8;
     }
-    if (texture == g_bc5dc8) {
+    if (texture == gVehicleLightsTexture) {
         int light;
         switch (rgb) {
             case 0x00afff: light = 0; break;
@@ -496,7 +496,7 @@ RpMaterial* SetEditableMaterial_4d2550(RpMaterial* material, void* data) {
             RecordMaterialRestore_4d27(next, texture);
             // The original saves only the first component of the surface properties.
             RecordMaterialRestore_4d27(next, mat->surfaceProps.ambient);
-            texture = g_bc5dcc;
+            texture = gVehicleLightsOnTexture;
             mat->surfaceProps.ambient = gLitMaterialProperties_91644c.ambient;
             mat->surfaceProps.specular = gLitMaterialProperties_91644c.specular;
             mat->surfaceProps.diffuse = gLitMaterialProperties_91644c.diffuse;
@@ -651,10 +651,10 @@ void Func_4d2ab0() {
     g_bc5dc1 = 0;
     RwTextureDestroy(gVehicleEnvMap_bc5b2c);
     gVehicleEnvMap_bc5b2c = 0;
-    if (g_bc5df4) {
-        RwFrameDestroy(g_bc5df4);
+    if (gMirrorFrame) {
+        RwFrameDestroy(gMirrorFrame);
     }
-    g_bc5df4 = 0;
+    gMirrorFrame = 0;
 }
 
 // 0x4d2af0
@@ -676,7 +676,7 @@ RpMaterial* Func_4d2b20(RpMaterial* mat, void* data) {
         return mat;
     }
     if (RpMatFXMaterialGetEffects(mat) == 2) {
-        RpMatFXMaterialSetEnvMapFrame(mat, g_bc5df4);
+        RpMatFXMaterialSetEnvMapFrame(mat, gMirrorFrame);
         if (!mat->texture)
             RpMaterialSetTexture(mat, gVehicleEnvMap_bc5b2c);
         RpMatFXMaterialSetEnvMapCoefficient(mat, g_9177a4_4d2);
@@ -700,13 +700,13 @@ RpClump* SetVehicleAtomicRender(RpClump* clump);                                
 // 0x4d2bf0
 void CVehicleModelInfo::SetupPipelinesAndMirror() {
     SetVehicleAtomicRender((RpClump*)m_pRwObject);
-    if (g_bc5df4)
+    if (gMirrorFrame)
         return;
     float axis[3] = {1.0f, 0.0f, 0.0f};
-    g_bc5df4 = RwFrameCreate();
-    RwMatrixRotate(&g_bc5df4->modelling, (const RwV3d *)axis, 60.0f, (RwOpCombineType)0);
-    RwFrameUpdateObjects(g_bc5df4);
-    RwFrameGetLTM(g_bc5df4);
+    gMirrorFrame = RwFrameCreate();
+    RwMatrixRotate(&gMirrorFrame->modelling, (const RwV3d *)axis, 60.0f, (RwOpCombineType)0);
+    RwFrameUpdateObjects(gMirrorFrame);
+    RwFrameGetLTM(gMirrorFrame);
 }
 
 // the 8-char name at +0x28 (0 when empty)

@@ -41,7 +41,7 @@ extern CEntryExit* gEntryExitStack_9e2200[4];         // 0x9e2200 (the entry/exi
 extern char g_9e2210;                                // 0x9e2210
 char g_9e2211; // 0x9e2211
 CEntity* g_9e2298; // 0x9e2298
-CEntryExit* g_9e229c; // 0x9e229c (the owner's type: unit_440b90.cpp)
+CEntryExit* gCurrentEntryExit; // 0x9e229c (the owner's type: unit_440b90.cpp)
 int g_9e22a4; // 0x9e22a4
 extern CEntryExit* gEntryExitActive;                               // 0x9e22ac
 char g_9e22c0[8]; // 0x9e22c0
@@ -113,7 +113,7 @@ void __stdcall Func_4413c0(CPed* ped) {
     char state = ((CObject*)ent)->m_objectType;
     if (state != 2 && state != 6) {
         int val;
-        if (g_9e229c->field_32 == 0) {
+        if (gCurrentEntryExit->field_32 == 0) {
             val = 1;
             g_interiorMan.SetStealableObjectStolen(ent, val);
         } else {
@@ -123,7 +123,7 @@ void __stdcall Func_4413c0(CPed* ped) {
             }
         }
     }
-    ent->m_areaCode = (unsigned char)g_9e229c->field_32;
+    ent->m_areaCode = (unsigned char)gCurrentEntryExit->field_32;
 }
 
 // 0x4414e0
@@ -139,9 +139,9 @@ int Func_4414e0(CVector* p1, CVector* p2) {
 // 0x441550
 void __stdcall Func_441550(CVector* outPos) {
     CVector pos;
-    pos.x = g_9e229c->m_ExitPos[0];
-    pos.y = g_9e229c->m_ExitPos[1];
-    pos.z = g_9e229c->m_ExitPos[2];
+    pos.x = gCurrentEntryExit->m_ExitPos[0];
+    pos.y = gCurrentEntryExit->m_ExitPos[1];
+    pos.z = gCurrentEntryExit->m_ExitPos[2];
     *outPos = pos;
     if (TestSphereAgainstWorld(pos, 0.35f, 0, true, true, true, true, true, false) == 0) {
         return;
@@ -340,7 +340,7 @@ void Func_442910(CEntryExit* entryExit) {
         g_9e22e0 = pos.x;
         g_9e22e4 = pos.y;
         g_9e22e8 = pos.z;
-        g_9e229c = entryExit;
+        gCurrentEntryExit = entryExit;
         g_9e2298 = 0;
         g_9e2211 = 1;
         g_9e22f2 = (unsigned char)gCurrArea;
@@ -396,21 +396,21 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
             return false;
         }
     }
-    g_9e229c = this->m_link;
+    gCurrentEntryExit = this->m_link;
     CEntryExit* target = this;
-    if (g_9e229c != 0) {
-        g_9e229c->m_link = this;
-        target = g_9e229c;
+    if (gCurrentEntryExit != 0) {
+        gCurrentEntryExit->m_link = this;
+        target = gCurrentEntryExit;
     }
-    g_9e229c = target;
+    gCurrentEntryExit = target;
     float center[3];
     center[0] = (this->m_entranceRect.right + this->m_entranceRect.left) * 0.5;
     center[1] = (this->m_entranceRect.top + this->m_entranceRect.bottom) * 0.5;
     center[2] = this->m_entranceZ;
     float diff[3];
-    diff[0] = g_9e229c->m_ExitPos[0] - center[0];
-    diff[1] = g_9e229c->m_ExitPos[1] - center[1];
-    diff[2] = g_9e229c->m_ExitPos[2] - center[2];
+    diff[0] = gCurrentEntryExit->m_ExitPos[0] - center[0];
+    diff[1] = gCurrentEntryExit->m_ExitPos[1] - center[1];
+    diff[2] = gCurrentEntryExit->m_ExitPos[2] - center[2];
     if (pd->Func_626110() == 0) {
         return false;
     }
@@ -473,12 +473,12 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
 // 0x443080
 bool CEntryExit::TransitionFinished(CPed* ped) {
     float destPos[3];
-    destPos[0] = g_9e229c->m_ExitPos[0];
-    destPos[1] = g_9e229c->m_ExitPos[1];
-    destPos[2] = g_9e229c->m_ExitPos[2];
+    destPos[0] = gCurrentEntryExit->m_ExitPos[0];
+    destPos[1] = gCurrentEntryExit->m_ExitPos[1];
+    destPos[2] = gCurrentEntryExit->m_ExitPos[2];
     CEntity* playerVeh = ped->GetHeldEntity();
     if (playerVeh != 0) {
-        playerVeh->m_areaCode = (unsigned char)g_9e229c->field_32;
+        playerVeh->m_areaCode = (unsigned char)gCurrentEntryExit->field_32;
     }
     char* textKey = m_Name; // 0x441080 returns the object itself as the text key
     if (((this->m_Flags) & 0x202) == 0 && (ped->m_nPedFlags & 0x100u) == 0) {
@@ -487,13 +487,13 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         if (g_9e2211 != 0) {
             g_c07783 = 0;
             AddModelsToRequestList_40e5a0(destPos, 0x20);
-            g_9e229c->RequestObjectsInFrustum();
+            gCurrentEntryExit->RequestObjectsInFrustum();
             gPaths.SetPathsNeededAtPosition(destPos);
         }
         if (g_9e22a4 == 0) {
             Func_441770();
             g_9e22a4 = 1;
-            gCurrArea = (unsigned char)g_9e229c->field_32;
+            gCurrArea = (unsigned char)gCurrentEntryExit->field_32;
             CPedGroup* h = FindPedGroupOf(ped);
             if (h == 0) {
                 return false;
@@ -532,7 +532,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
                 g_9e22a4 = 3;
                 return false;
             }
-            gCurrArea = (unsigned char)g_9e229c->field_32;
+            gCurrArea = (unsigned char)gCurrentEntryExit->field_32;
             g_9e22b4 = 0;
             goto finish_transition;
         }
@@ -549,11 +549,11 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
             CEventGroupEvent evg(ped, (CEvent*)ev);
             h->intel.AddEvent(&evg);
         }
-        if (g_9e229c->field_32 == 0 || this->m_Name[0] == 0) {
+        if (gCurrentEntryExit->field_32 == 0 || this->m_Name[0] == 0) {
             return false;
         }
         // the original indexes the entry/exit stack at 0x9e2200 as [n + 0x9e21fc] / [n + 0x9e21f8] (= [n-1] / [n-2])
-        if (this->field_32 != 0 && g_9e22a0 > 1 && gEntryExitStack_9e2200[g_9e22a0 - 1] == g_9e229c) {
+        if (this->field_32 != 0 && g_9e22a0 > 1 && gEntryExitStack_9e2200[g_9e22a0 - 1] == gCurrentEntryExit) {
             textKey = gEntryExitStack_9e2200[g_9e22a0 - 2]->m_Name; // the text key is the entry's name (+0)
         }
     }
@@ -575,7 +575,7 @@ finish_transition:
     playerInfo->field_10e &= 0xfff7;
     Func_5bc2b0(ped);
     if (((this->m_Flags) & 0x200) != 0) {
-        g_9e229c->m_Flags &= 0xdfff;
+        gCurrentEntryExit->m_Flags &= 0xdfff;
         return true;
     }
     gCamera.SetPosnV((CVector*)destPos);
@@ -592,7 +592,7 @@ finish_transition:
     if (gCurrArea == 0) {
         RwCameraSetFarClipPlane(gCamera.m_pRwCamera, Func_57a4c0(*(CVector*)destPos));
     }
-    g_9e229c->RequestObjectsInFrustum();
+    gCurrentEntryExit->RequestObjectsInFrustum();
     LoadScene_40fd60(destPos);
     LoadAllRequestedModels_40fc00(0);
     this->Func_4412c0(destPos);
@@ -603,17 +603,17 @@ finish_transition:
     }
     ResumeCounter();
     ClearStreamingFlags(0x20);
-    if (g_9e229c->m_SkyColor == 0) {
+    if (gCurrentEntryExit->m_SkyColor == 0) {
         Func_578940(0);
     } else {
-        Func_5788f0(g_9e229c->m_SkyColor - 1, 0);
+        Func_5788f0(gCurrentEntryExit->m_SkyColor - 1, 0);
     }
-    Func_746350(g_9e229c->m_Flags & 1);
+    Func_746350(gCurrentEntryExit->m_Flags & 1);
     if ((ped->m_nPedFlags & 0x100u) == 0) {
         Func_441550((CVector*)destPos);
         CVector pedAt = {destPos[0], destPos[1], destPos[2]};
         ped->Teleport(pedAt, 0);
-        float heading = g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0;
+        float heading = gCurrentEntryExit->m_ExitAngle * 3.1415927410125732 / 180.0;
         ped->m_fCurrentRotation = heading;
         ped->m_fAimingRotation = heading;
         if (ped->m_matrix == 0) {
@@ -626,7 +626,7 @@ finish_transition:
         float z = veh->GetHeightAboveRoad() + (destPos[2] - 1.0); // vtable slot 53 (0xd4)
         CVector vehAt = {destPos[0], destPos[1], z};
         veh->Teleport(vehAt, 0);
-        float heading = g_9e229c->m_ExitAngle * 3.1415927410125732 / 180.0;
+        float heading = gCurrentEntryExit->m_ExitAngle * 3.1415927410125732 / 180.0;
         if (veh->m_matrix == 0) {
             veh->m_placement.heading = heading;
         } else {
@@ -636,8 +636,8 @@ finish_transition:
     gCamera.Fade(1.0f, 1);
     void* pedPos = (ped->m_matrix == 0) ? (void*)&ped->m_placement : (void*)&ped->m_matrix->pos;
     ClearSpaceForMissionEntity_48bfe0((const CVector*)pedPos, ped);
-    if ((g_9e229c->m_Flags & 0x10) == 0) {
-        if ((g_9e229c->m_Flags & 8) != 0) {
+    if ((gCurrentEntryExit->m_Flags & 0x10) == 0) {
+        if ((gCurrentEntryExit->m_Flags & 8) != 0) {
             Func_4a1b80(m_Name);
             if (this->m_link != 0) {
                 (this->m_Flags) |= 0x10;
@@ -648,13 +648,13 @@ finish_transition:
     }
     CreatePopulationAround();
     ProcessScripts();
-    if ((g_9e229c->m_Flags & 0x100) != 0) {
+    if ((gCurrentEntryExit->m_Flags & 0x100) != 0) {
         Func_441d30(ped);
     }
     Func_4413c0(ped);
-    g_9e229c->m_Flags &= 0xdfff;
-    if ((g_9e229c->m_Flags & 0x8000) != 0) {
-        RemoveEntryExit(((intptr_t)g_9e229c - (intptr_t)gEntryExits->objects) / (int)sizeof(CEntryExit));
+    gCurrentEntryExit->m_Flags &= 0xdfff;
+    if ((gCurrentEntryExit->m_Flags & 0x8000) != 0) {
+        RemoveEntryExit(((intptr_t)gCurrentEntryExit - (intptr_t)gEntryExits->objects) / (int)sizeof(CEntryExit));
     }
     ((CTaskComplexFacial*)ped->m_intelligence->m_TaskMgr.GetTaskSecondary(3))->StopAll();
     Func_54c2f0(1, true);

@@ -40,9 +40,9 @@ void CTaskDataSetters::Func_6bed00(float a0) { field_3c = a0; }
 static CTask* CreateSubTask_6be9c0(CTaskComplexPolicePursuit* t, int type, CPed* ped) {
     switch (type) {
         case 0x44d:
-            if (!t->field_14)
+            if (!t->ped_to_arrest)
                 return 0;
-            return (CTask*)new CTaskComplexArrestPed((CPed*)(intptr_t)t->field_14);
+            return (CTask*)new CTaskComplexArrestPed((CPed*)(intptr_t)t->ped_to_arrest);
         case 0x1a5:
             return new CTaskSimpleRunAnim(0, 0x87, 4.0f, 0x1a5, "ScratchHead", 0);
         case 0x38b:
@@ -182,7 +182,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
                 unsigned x = t->m_Suspect->m_nPedFlags;
                 // flag byte +0x30 bit 3 = bit 8 of the suspect's flags (the other bits unchanged)
                 t->field_30_b3 = (x >> 8) & 1;
-                return t->Func_6b99d0(0x2d4, P);
+                return t->CreateSubTask(0x2d4, P);
             }
             n = new CTaskComplexPolicePursuit();
         } else {
@@ -296,7 +296,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
                     t->field_18.set = 0;
                     // flag byte +0x30 bit 3 = bit 8 of the suspect's flags (the other bits unchanged)
                     t->field_30_b3 = (t->m_Suspect->m_nPedFlags >> 8) & 1;
-                    return t->Func_6b99d0(0x2d4, P);
+                    return t->CreateSubTask(0x2d4, P);
                 }
             }
             if (!t->field_18.IsOutOfTime())
@@ -312,7 +312,7 @@ CTask* CTaskComplexCopInCar::ControlSubTask(CPed* p_P) {
         // flag byte +0x30 bit 3 against the suspect's flags bit 8 (the same bit the original xors)
         if ((((t->m_Suspect->m_nPedFlags >> 8) & 1) != t->field_30_b3) && piVar6->MakeAbortable(P, 1, 0)) {
             t->field_30_b3 = (t->m_Suspect->m_nPedFlags >> 8) & 1;
-            return t->Func_6b99d0(0x2d4, P);
+            return t->CreateSubTask(0x2d4, P);
         }
         if (!t->field_30_b1)
             return piVar6;

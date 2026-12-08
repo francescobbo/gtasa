@@ -6,10 +6,10 @@
 // 0x89b770 target: ??__EgOctTreePool@@YAXXZ
 // 0x89da40 target: ??__FgOctTreePool@@YAXXZ
 COctTreePool gOctTreePool; // 0xc4ed38
-int g_c4ed34; // 0xc4ed34 the depth of the insertion in progress
+int gInsertDepth; // 0xc4ed34 the depth of the insertion in progress
 extern char g_c4ed30;                // 0xc4ed30
-int g_c4ed28; // 0xc4ed28 the smallest colour count of a merge candidate
-extern COctTreeBase* g_c4ed2c;       // 0xc4ed2c the merge candidate
+int gMergeMinColours; // 0xc4ed28 the smallest colour count of a merge candidate
+extern COctTreeBase* gMergeCandidate;       // 0xc4ed2c the merge candidate
 
 // the octree node pool is gOctTreePool (OctTree.h; 0x28-byte slots whose objects get the COctTree vtable
 // 0x8b20ac, see RemoveChildren); a second Flush instance of another pool type also frees its arrays with the
@@ -274,7 +274,7 @@ void Func_5bfce0() { gOctTreePool.Flush(); }
 
 // 0x5c0000
 int COctTreeBase::Func_5c0000(int a0) {
-    g_c4ed34 = 0;
+    gInsertDepth = 0;
     m_nNumBranches = a0;
     m_bHasTransparentPixels = 0;
     return Func_5bfd30();
@@ -317,7 +317,7 @@ COctTreeBase::~COctTreeBase() {}
 
 // 0x5c04a0
 bool COctTreeBase::InsertTree(int a0, int a1, int a2) {
-    g_c4ed34 = 0;
+    gInsertDepth = 0;
     if (COctTree::InsertTree(a0, a1, a2)) {
         m_nNumBranches--;
         return true;
@@ -357,7 +357,7 @@ void COctTree::ReduceTree() {
     iVar2 = 0;
     local_8 = 0;
     if (this->m_bLastStep != '\x01') {
-        g_c4ed34 = g_c4ed34 + 1;
+        gInsertDepth = gInsertDepth + 1;
         psVar4 = m_aChildrens;
         local_c = 8;
         do {
@@ -371,11 +371,11 @@ void COctTree::ReduceTree() {
             psVar4 = psVar4 + 1;
             local_c = local_c + -1;
         } while (local_c != 0);
-        if ((1 < iVar2) && ((local_8 < g_c4ed28 || (g_c4ed2c == 0)))) {
-            g_c4ed28 = local_8;
-            g_c4ed2c = (COctTreeBase*)this;
+        if ((1 < iVar2) && ((local_8 < gMergeMinColours || (gMergeCandidate == 0)))) {
+            gMergeMinColours = local_8;
+            gMergeCandidate = (COctTreeBase*)this;
         }
-        g_c4ed34 = g_c4ed34 + -1;
+        gInsertDepth = gInsertDepth + -1;
     }
     return;
 }
@@ -388,7 +388,7 @@ void COctTreeBase::FillPalette(unsigned char* palette) {
     if (bVar1) {
         *(unsigned int*)palette = 0; // entry 0 (RGBA) cleared for the transparent pixels
     }
-    g_c4ed34 = (unsigned int)bVar1;
+    gInsertDepth = (unsigned int)bVar1;
     COctTree::FillPalette(palette);
     return;
 }
@@ -423,16 +423,16 @@ void COctTree::FillPalette(unsigned char* palette) {
     if (m_bLastStep == 1) {
         float f = (float)m_nRedComponent;
         if (m_nRedComponent < 0) f += 4294967296.0f;
-        a0[g_c4ed34 * 4] = (unsigned char)(int)(f / (float)m_nLevel);
+        a0[gInsertDepth * 4] = (unsigned char)(int)(f / (float)m_nLevel);
         f = (float)m_nGreenComponent;
         if (m_nGreenComponent < 0) f += 4294967296.0f;
-        a0[g_c4ed34 * 4 + 1] = (unsigned char)(int)(f / (float)m_nLevel);
+        a0[gInsertDepth * 4 + 1] = (unsigned char)(int)(f / (float)m_nLevel);
         f = (float)m_nBlueComponent;
         if (m_nBlueComponent < 0) f += 4294967296.0f;
-        a0[g_c4ed34 * 4 + 2] = (unsigned char)(int)(f / (float)m_nLevel);
-        a0[g_c4ed34 * 4 + 3] = 0x80;
-        m_nLevel = g_c4ed34;
-        g_c4ed34++;
+        a0[gInsertDepth * 4 + 2] = (unsigned char)(int)(f / (float)m_nLevel);
+        a0[gInsertDepth * 4 + 3] = 0x80;
+        m_nLevel = gInsertDepth;
+        gInsertDepth++;
         return;
     }
     short* psVar4 = m_aChildrens;
@@ -448,15 +448,15 @@ void COctTree::FillPalette(unsigned char* palette) {
 // 0x5c0350
 bool COctTree::InsertTree(int p0, int p1, int p2) {
     unsigned char a0 = (unsigned char)p0, a1 = (unsigned char)p1, a2 = (unsigned char)p2;
-    int cnt = g_c4ed34;
+    int cnt = gInsertDepth;
     int idx = (((int)((unsigned int)a2 << (cnt & 0x1f)) >> 7) & 1) + (((int)((unsigned int)a1 << (cnt & 0x1f)) >> 6) & 2) + (((int)((unsigned int)a0 << (cnt & 0x1f)) >> 5) & 4);
-    g_c4ed34 = cnt + 1;
+    gInsertDepth = cnt + 1;
     m_nRedComponent += a0;
     m_nGreenComponent += a1;
     m_nBlueComponent += a2;
     m_nLevel += 1;
-    if (g_c4ed34 == 8 || m_bLastStep == 1) {
-        g_c4ed34 = 0;
+    if (gInsertDepth == 8 || m_bLastStep == 1) {
+        gInsertDepth = 0;
         m_bLastStep = 1;
         RemoveChildren();
         return m_nLevel == 1;

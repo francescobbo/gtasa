@@ -12,10 +12,10 @@ float Func_4b3260(float a0) { return log10(a0); }
 float Func_4b3280(float a0) { return log10(a0); }
 
 // 0x4b3320
-void CPed::Func_4b3320(unsigned char a0) { m_pedFlagBit0 = a0; }
+void CPed::SetBit0(unsigned char a0) { m_pedFlagBit0 = a0; }
 
 // 0x4b3340
-void CPed::Func_4b3340(unsigned char a0) { m_pedFlagBit1 = a0; }
+void CPed::SetBit1(unsigned char a0) { m_pedFlagBit1 = a0; }
 
 // 0x4b32e0
 void CPhysical::ApplyMoveForceXYZ(float x, float y, float z) {

@@ -6,4 +6,4 @@
 void CPed::Func_6b8790(char a0) { field_7c0 = a0; }
 
 // 0x6b87c0
-CPed* CPed::Func_6b87c0(int a0) { return field_7ac[a0]; }
+CPed* CPed::Func_6b87c0(int a0) { return m_apCriminals[a0]; }

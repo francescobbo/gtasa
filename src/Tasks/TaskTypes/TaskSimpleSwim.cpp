@@ -442,7 +442,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
 }
 
 // 0x6b7a70
-void CTaskSimpleSwim::Func_6b7a70(int unused, float* parent) {
+void CTaskSimpleSwim::StartRipplesFx(int unused, float* parent) {
     float pos[3] = {0.0f, 0.0f, 0.0f};
     m_pFxSystem = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)pos, (RwMatrix_fx*)parent, false);
     if (m_pFxSystem) {
@@ -452,7 +452,7 @@ void CTaskSimpleSwim::Func_6b7a70(int unused, float* parent) {
 }
 
 // 0x6b7ac0
-void CTaskSimpleSwim::Func_6b7ac0() {
+void CTaskSimpleSwim::StopRipplesFx() {
     if (m_pFxSystem) {
         m_pFxSystem->Kill();
         m_pFxSystem = 0;
@@ -574,7 +574,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
                     ped->m_playerData->m_fMoveBlendRatio = 0.0f;
                     CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
                     ped->ResetTurnSpeed();
-                    Func_6b7ac0();
+                    StopRipplesFx();
                     return true;
                 }
                 if (1.0f < ped->m_playerData->m_fMoveBlendRatio)

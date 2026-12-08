@@ -42,9 +42,9 @@ static void InitPool(P* p, int n) {
 bool ColAccelIsCached() { return g_c510cc == 2; }
 
 extern ObjectPool<CColModel>* gColModelPool_c018bc; // 0xc018bc
-int g_c510c8_5cd; // 0xc510c8 col model pool size
-CColAccelIplBounds* g_c510c0_5cd; // 0xc510c0 256 entries
-CColAccelColBounds* g_c510bc_5cd; // 0xc510bc 256 entries
+int gColModelPoolSize; // 0xc510c8 col model pool size
+CColAccelIplBounds* gColAccelIplBounds; // 0xc510c0 256 entries
+CColAccelColBounds* gColAccelColBounds; // 0xc510bc 256 entries
 
 CColAccelEntry* gColAccel_c510d0; // 0xc510d0
 int gColAccelCount_c510d4; // 0xc510d4
@@ -92,19 +92,19 @@ int gColBoundsIndex_c510e4; // 0xc510e4
 // records the next col slot's bounds in the level cache
 // 0x5cd400
 void StoreColBounds(CColDef d) {
-    CColAccelColBounds* r = &g_c510bc_5cd[gColBoundsIndex_c510e4];
+    CColAccelColBounds* r = &gColAccelColBounds[gColBoundsIndex_c510e4];
     memcpy(r, &d, 4 * sizeof(float));
-    g_c510bc_5cd[gColBoundsIndex_c510e4].minId = d.minId;
-    g_c510bc_5cd[gColBoundsIndex_c510e4].maxId = d.maxId;
-    g_c510bc_5cd[gColBoundsIndex_c510e4].procedural = d.procedural;
-    g_c510bc_5cd[gColBoundsIndex_c510e4].interior = d.interior;
+    gColAccelColBounds[gColBoundsIndex_c510e4].minId = d.minId;
+    gColAccelColBounds[gColBoundsIndex_c510e4].maxId = d.maxId;
+    gColAccelColBounds[gColBoundsIndex_c510e4].procedural = d.procedural;
+    gColAccelColBounds[gColBoundsIndex_c510e4].interior = d.interior;
     gColBoundsIndex_c510e4++;
 }
 
 // the next col slot's bounds from the level cache
 // 0x5cd490
 void LoadColBounds(CColDef* d) {
-    CColAccelColBounds* r = &g_c510bc_5cd[gColBoundsIndex_c510e4];
+    CColAccelColBounds* r = &gColAccelColBounds[gColBoundsIndex_c510e4];
     d->left = r->r.left;
     d->bottom = r->r.bottom;
     d->right = r->r.right;
@@ -129,9 +129,9 @@ void EndColAccelCache() {
         FileWrite(f, gColAccel_c510d0, gColAccelCount_c510d4 * 0x30);
         FileWrite(f, &gColAccelIplFile_c510e0, 4);
         FileWrite(f, (int*)g_c510c4_5cd, gColAccelIplFile_c510e0 * 4);
-        FileWrite(f, g_c510c0_5cd, 0x3400);
+        FileWrite(f, gColAccelIplBounds, 0x3400);
         FileWrite(f, &gColBoundsIndex_c510e4, 4);
-        FileWrite(f, g_c510bc_5cd, gColBoundsIndex_c510e4 * 0x18);
+        FileWrite(f, gColAccelColBounds, gColBoundsIndex_c510e4 * 0x18);
         FileWrite(f, &gColAccelIplCount_c510dc, 4);
         FileWrite(f, gColAccelIpl_c510d8, gColAccelIplCount_c510dc * 0x14);
         FileClose(f);
@@ -146,15 +146,15 @@ void EndColAccelCache() {
     }
     operator delete[]((int*)g_c510c4_5cd);
     g_c510c4_5cd = 0;
-    operator delete[](g_c510c0_5cd);
-    g_c510c0_5cd = 0;
-    operator delete[](g_c510bc_5cd);
-    g_c510bc_5cd = 0;
+    operator delete[](gColAccelIplBounds);
+    gColAccelIplBounds = 0;
+    operator delete[](gColAccelColBounds);
+    gColAccelColBounds = 0;
     g_c510cc = 0;
 }
 
 // 0x5cd500
-void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def) { g_c510c0_5cd[slot] = def; }
+void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def) { gColAccelIplBounds[slot] = def; }
 
 // end of an IPL file for the col accel cache: replays its records (cached) or records where they end
 // 0x5cd550
@@ -227,10 +227,10 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
 // level-load caches: 256 IPL-file (0x34) and 256 col-file (0x18) bound records (empty rects) and 64 ints (one count per IPL file)
 // 0x5cd7d0
 void Func_5cd7d0() {
-    g_c510c8_5cd = gColModelPool_c018bc->size;
+    gColModelPoolSize = gColModelPool_c018bc->size;
     g_c510c4_5cd = new int[64];
-    g_c510c0_5cd = new CColAccelIplBounds[256];
-    g_c510bc_5cd = new CColAccelColBounds[256];
+    gColAccelIplBounds = new CColAccelIplBounds[256];
+    gColAccelColBounds = new CColAccelColBounds[256];
 }
 
 // 0x5cd890
@@ -489,7 +489,7 @@ void CVehicleModelInfo::Func_5cdbc0(char* param_2) {
 // 0x5cd520
 CIplDef* GetCachedIplDef(CIplDef* param_1, int param_2) {
     CIplDef* out = param_1; // hidden result pointer, returned in eax
-    CColAccelIplBounds* src = g_c510c0_5cd + param_2;
+    CColAccelIplBounds* src = gColAccelIplBounds + param_2;
     *param_1 = *(CIplDef*)src; // the original copies the 0x34-byte record as 13 dwords
     return out;
 }

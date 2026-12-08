@@ -427,7 +427,7 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
     char* pcVar4;
     CVector local_10;
 
-    if ((this->field_40c < '\x10') &&
+    if ((this->m_gotoPointCount < '\x10') &&
         (((((iVar3 = this->m_box, param_2 < (int)(unsigned int)iVar3->m_width &&
                                                 (param_3 < (int)(unsigned int)iVar3->m_depth)) &&
             (-1 < param_2)) &&
@@ -444,19 +444,19 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
         local_10.y = (float)(int)-(unsigned int)iVar3->m_depth * local_10.z + (float)param_3 + param_5 + local_10.z;
         local_10.z = local_10.z * (float)(int)-(unsigned int)iVar3->m_height;
         RwV3dTransformPoints(&local_10, &local_10, 1, &m_matrix);
-        cVar2 = this->field_40c;
+        cVar2 = this->m_gotoPointCount;
         this->m_gotoPts[cVar2].m_pos.x = local_10.x;
         CInteriorGotoPt* gp = &this->m_gotoPts[cVar2];
         gp->m_pos.y = local_10.y;
         gp->m_pos.z = local_10.z;
-        this->m_gotoPts[this->field_40c].m_x = (char)param_2;
-        this->m_gotoPts[this->field_40c].m_y = (char)param_3;
+        this->m_gotoPts[this->m_gotoPointCount].m_x = (char)param_2;
+        this->m_gotoPts[this->m_gotoPointCount].m_y = (char)param_3;
         if (((param_2 + 1 <= (int)(unsigned int)this->m_box->m_width) &&
              (param_3 + 1 <= (int)(unsigned int)this->m_box->m_depth)) &&
             ((cVar2 = *pcVar4, cVar2 == '\x03' || (cVar2 == '\0')))) {
             *pcVar4 = '\x04';
         }
-        this->field_40c = this->field_40c + '\x01';
+        this->m_gotoPointCount = this->m_gotoPointCount + '\x01';
     }
     return;
 }

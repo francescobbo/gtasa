@@ -8,7 +8,7 @@
 void Func_640180(CAnimBlendAssociation* a0, void* p1); // 0x640180 the anim's finish callback
 
 // 0x6403d0
-void CTaskSimpleChoking::Func_6403d0(CPed* ped, CPed* attacker, unsigned char b) {
+void CTaskSimpleChoking::SetAttacker(CPed* ped, CPed* attacker, unsigned char b) {
     m_IsTeargas = b;
     if (attacker != m_Attacker) {
         if (m_Attacker)
@@ -17,8 +17,8 @@ void CTaskSimpleChoking::Func_6403d0(CPed* ped, CPed* attacker, unsigned char b)
         if (attacker)
             ((CEntity*)attacker)->RegisterReference((CEntity**)&m_Attacker);
     }
-    if (field_19)
-        field_19 = 0;
+    if (finished)
+        finished = 0;
     if (field_c && field_c->animId != 0x15) {
         field_c->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
         field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);

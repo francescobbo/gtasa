@@ -109,7 +109,7 @@ public:
     void Func_518230();                                                        // 0x518230  (from unit_5c04d8.cpp)
     void Func_5188d0();                                                        // 0x5188d0  (from unit_5c04d8.cpp)
     __declspec(noinline) void DeleteCutSceneCamDataMemory();                                   // 0x5ca000  (from unit_5c04d8.cpp)
-    __declspec(noinline) void Func_5ca030(FILE* f);                            // 0x5ca030 reads the cutscene camera splines into field_960
+    __declspec(noinline) void LoadCutsceneSplines(FILE* f);                            // 0x5ca030 reads the cutscene camera splines into field_960
     __declspec(noinline) void ClearPlayerWeaponMode();                                   // 0x5171e0  (from unit_627771.cpp)
     bool Using1stPersonWeaponMode();                                                        // 0x518770  (from unit_627771.cpp) (gta-reversed, by behaviour)
     short SetNewPlayerWeaponMode(short a0, short a1, short a2);                           // 0x518740 camera mode  (from TaskSimplePlayerOnFoot.cpp) (gta-reversed, by behaviour)
@@ -136,8 +136,8 @@ public:
     __declspec(noinline) void SetZoomValueFollowPedScript(short a0);                           // 0x518900
     __declspec(noinline) void StartCooperativeCamMode();                                   // 0x518a10
     __declspec(noinline) char Func_518a30(char a0);                            // 0x518a30
-    __declspec(noinline) void Func_51a9c0();                                   // 0x51a9c0 scales the five settings at +0x18..+0x28 by random factors (the receiver is the 0x9c-byte settings record at 0xbfd238 that 0x51aaf0 fills)
-    __declspec(noinline) void Func_51aaf0();                                // 0x51aaf0 the defaults of the camera settings
+    __declspec(noinline) void RandomizeCamSettings();                                   // 0x51a9c0 scales the five settings at +0x18..+0x28 by random factors (the receiver is the 0x9c-byte settings record at 0xbfd238 that 0x51aaf0 fills)
+    __declspec(noinline) void SetDefaultCamSettings();                                // 0x51aaf0 the defaults of the camera settings
     __declspec(noinline) void StartTransitionWhenNotFinishedInter(int a0);                             // 0x522b20
     __declspec(noinline) void SetNearClipScript(float a0);                           // 0x518720  (from unit_5c04d8.cpp)
     __declspec(noinline) void FinishCutscene();                                   // 0x521860  (from unit_5c04d8.cpp)
@@ -295,7 +295,7 @@ public:
     CCam m_cams[3]; // +0x174 (0x238 bytes each)
     CGarage* m_pToGarageWeAreIn; // +0x81c a garage the camera is in (cast to the garage record, 0x536..); zeroed by 0x5d99d0
     CGarage* m_pToGarageWeAreInForHackAvoidFirstPerson; // +0x820 (zeroed by 0x5d99d0)
-    short field_824; // +0x824 a requested mode (0x536010 uses it when non-zero)
+    short m_nRequestedMode; // +0x824 a requested mode (0x536010 uses it when non-zero)
     char pad_826[0x830 - 0x826]; // +0x826
     short field_830; // +0x830
     char pad_832[2];
@@ -325,10 +325,10 @@ public:
     CVector field_944; // +0x944 the look-at argument
     float m_fAttachedCamAngle;   // +0x950 the float argument (gta-reversed, by use)
     RwCamera* m_pRwCamera; // +0x954 the RenderWare camera (0x518880) (gta-reversed, by use)
-    CEntity* field_958; // +0x958 the followed entity (a registered reference; uses in 0x516ff4 and 0x5d7270 are CEntity*)
+    CEntity* m_pFollowedEntity; // +0x958 the followed entity (a registered reference; uses in 0x516ff4 and 0x5d7270 are CEntity*)
     CEntity* m_pAttachedEntity; // +0x95c a registered reference (0x5190d0: the vehicle, or the player's ped) (gta-reversed, by use)
     CCamPathSplines field_960[4]; // +0x960 (gta-reversed m_aPathArray)
-    unsigned char field_970; // +0x970 the mirror flag (0x517c50 stores its bool argument; when set, +0xadc and +0xa94 are used)
+    unsigned char m_bMirrorActive; // +0x970 the mirror flag (0x517c50 stores its bool argument; when set, +0xadc and +0xa94 are used)
     unsigned char m_bResetOldMatrix; // +0x971 (gta-reversed, by use)
     char pad_972[2];
     CMatrix field_974; // +0x974 (the placeable's matrix; written each frame by 0x5397c0)
@@ -356,7 +356,7 @@ public:
     float m_fScriptPercentageInterToStopMoving; // +0xc24 (gta-reversed; 0x516ff4 stores a / 100 here)
     float m_fScriptPercentageInterToCatchUp; // +0xc28 (gta-reversed; 0x516ff4 stores b / 100 here)
     int m_nScriptTimeForInterpolation; // +0xc2c (gta-reversed; by use in 0x516ff4)
-    short field_c30; // +0xc30 (gta-reversed m_nFadeInOutFlag; by use in 0x516ff4)
+    short m_nFadeInOutFlag; // +0xc30 (gta-reversed m_nFadeInOutFlag; by use in 0x516ff4)
     char pad_c32[2]; // +0xc32
     int m_nModeObbeCamIsInForCar; // +0xc34 (gta-reversed, same default: 30, set in 0x516ff4)
     short m_nModeToGoTo; // +0xc38 0x5190d0 sets 0x2f (gta-reversed, by use)
@@ -405,13 +405,13 @@ public:
     unsigned char m_bCinemaCamera; // +0xcf0
     char pad_cf1[3];
     CamTweak field_cf4[5]; // +0xcf4 (gta-reversed m_aCamTweak)
-    unsigned char field_d44;     // +0xd44 per-model vehicle settings filled (0x516990)
+    unsigned char m_bCameraVehicleTweaksInitialized;     // +0xd44 per-model vehicle settings filled (0x516990)
     float field_d48;             // +0xd48 current entry (0x516a80)
     float field_d4c;             // +0xd4c
     float field_d50;             // +0xd50
     int field_d54;               // +0xd54 model of the current entry
     int field_d58;               // +0xd58 unused (gta-reversed: field_D58..field_D74); the object is 0xd78 bytes: 0x463a40 allocates 0xd78
-    int field_d5c;               // +0xd5c and copies exactly 0x35e dwords from gCamera (0xbfc448), the next global (g_bfd1c0) starts at 0xbfd1c0
+    int field_d5c;               // +0xd5c and copies exactly 0x35e dwords from gCamera (0xbfc448), the next global (gSavedCameraMatrix) starts at 0xbfd1c0
     int field_d60;               // +0xd60
     int field_d64;               // +0xd64
     int field_d68;               // +0xd68

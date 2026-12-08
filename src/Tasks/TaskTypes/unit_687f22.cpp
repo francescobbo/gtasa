@@ -124,11 +124,11 @@ void CTaskComplexTrackEntity::Func_688140(CPed* a0) {
                                                                          : g_ca6484) |
                    16;
     }
-    if (!(field_50 < g_ca6480)) {
-        if (!(field_50 > g_ca6478)) {
+    if (!(dist_sq < g_ca6480)) {
+        if (!(dist_sq > g_ca6478)) {
         }
     }
-    field_40 = field_50 < g_ca6480 ? 0.0f : !(field_50 > g_ca6478) ? field_50 < g_ca647c ? (sqrt(field_50) - 0.20000000298023224) * g_ca6470 * 0.5 : (sqrt(field_50) - 1.0) * g_ca6474 * 0.5 + 0.5
+    field_40 = dist_sq < g_ca6480 ? 0.0f : !(dist_sq > g_ca6478) ? dist_sq < g_ca647c ? (sqrt(dist_sq) - 0.20000000298023224) * g_ca6470 * 0.5 : (sqrt(dist_sq) - 1.0) * g_ca6474 * 0.5 + 0.5
                                                                    : 1.0f;
     field_40 = (float)(sqrt(field_40) * 3.0);
     if (!field_1c) {
@@ -187,10 +187,10 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
     } else {
         puVar10 = &tgt->m_matrix->pos;
     }
-    field_44 = *puVar10;
+    entity_pos = *puVar10;
     if (this->field_2c == '\0') {
-        field_44.x = field_10.x + field_44.x;
-        field_44.y = field_10.y + field_44.y;
+        entity_pos.x = field_10.x + entity_pos.x;
+        entity_pos.y = field_10.y + entity_pos.y;
     } else {
         if (tgt->m_matrix == 0) {
             ((CPlaceable*)(tgt))->AllocateMatrix();
@@ -210,41 +210,41 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
         fVar7 = m2->up.x;
         fVar8 = m2->up.y;
         fVar9 = m2->up.z;
-        field_44.x = field_44.x + fVar1 * fVar3;
-        field_44.y = field_44.y + fVar4 * fVar1;
-        field_44.z = field_44.z + fVar1 * fVar5;
+        entity_pos.x = entity_pos.x + fVar1 * fVar3;
+        entity_pos.y = entity_pos.y + fVar4 * fVar1;
+        entity_pos.z = entity_pos.z + fVar1 * fVar5;
         fVar3 = field_10.y;
-        field_44.x = field_44.x + fVar3 * fVar7;
-        field_44.y = field_44.y + fVar8 * fVar3;
-        field_44.z = field_44.z + fVar3 * fVar9;
+        entity_pos.x = entity_pos.x + fVar3 * fVar7;
+        entity_pos.y = entity_pos.y + fVar8 * fVar3;
+        entity_pos.z = entity_pos.z + fVar3 * fVar9;
     }
     CPhysical* phys = (CPhysical*)this->m_toTrack; // types 2 and 3 (vehicle, ped) are physicals
     bVar12 = phys->m_typeStatus & 7;
     if (bVar12 == 2) {
         fVar4 = phys->m_moveSpeed[1] * gTimeStep;
         fVar3 = gTimeStep * phys->m_moveSpeed[2];
-        field_44.x =
-            field_44.x + gTimeStep * phys->m_moveSpeed[0];
-        field_44.y = field_44.y + fVar4;
-        fVar3 = field_44.z + fVar3;
+        entity_pos.x =
+            entity_pos.x + gTimeStep * phys->m_moveSpeed[0];
+        entity_pos.y = entity_pos.y + fVar4;
+        fVar3 = entity_pos.z + fVar3;
     } else {
         if (bVar12 != 3) goto LAB_006880fd;
         fVar4 = phys->m_moveSpeed[1] * gTimeStep;
         fVar3 = gTimeStep * phys->m_moveSpeed[2];
-        field_44.x =
-            field_44.x + gTimeStep * phys->m_moveSpeed[0];
-        field_44.y = field_44.y + fVar4;
-        fVar3 = fVar3 + field_44.z;
+        entity_pos.x =
+            entity_pos.x + gTimeStep * phys->m_moveSpeed[0];
+        entity_pos.y = entity_pos.y + fVar4;
+        fVar3 = fVar3 + entity_pos.z;
     }
-    field_44.z = fVar3;
+    entity_pos.z = fVar3;
 LAB_006880fd:
     if (ped->m_matrix == 0) {
         pfVar11 = ped->m_placement.GetPos();
     } else {
         pfVar11 = &ped->m_matrix->pos;
     }
-    fVar3 = field_44.x - pfVar11->x;
-    fVar4 = field_44.y - pfVar11->y;
-    field_50 = fVar4 * fVar4 + fVar3 * fVar3 + 0.0;
+    fVar3 = entity_pos.x - pfVar11->x;
+    fVar4 = entity_pos.y - pfVar11->y;
+    dist_sq = fVar4 * fVar4 + fVar3 * fVar3 + 0.0;
     return;
 }

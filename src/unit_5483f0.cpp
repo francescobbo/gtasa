@@ -191,7 +191,7 @@ bool Func_779d00();                       // 0x779d00: current video mode is exc
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/unit_77ab10.cpp)
 
 // 0x134-byte records (CPad), two of them at 0xc007e8, cleared by 0x552b60 (every byte but padding).
-char g_c007a0; // 0xc007a0
+char gDebugKeyboardPad; // 0xc007a0
 char gField_c007a1; // 0xc007a1
 
 char gCurrentDir[128]; // 0xbfedc0 _getcwd + "\\"
@@ -957,12 +957,12 @@ bool Func_54d7f0() { return gFlag_bffed8 ? true : false; }
 void Sprite2dInitPerFrame();                                           // 0x756aa0
 void Func_541b70();                                                    // 0x541b70
 void Func_761290();                                                    // 0x761290
-void Func_637290(RwCamera* cam);                                           // 0x637290
+void ShowFrame(RwCamera* cam);                                           // 0x637290
 void Func_757730(float* rect, void* c0, void* c1, void* c2, void* c3); // 0x757730: draw a filled rect
 extern int gScreenH;                                                   // 0xca3db4
 // begins a frame cleared to (r, g, b) and, with alpha, covered by a rectangle of (r2, g2, b2, a)
 // 0x54da10
-bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
+bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a) {
     Func_734240();
     Func_736da0(255.0f);
     unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
@@ -988,7 +988,7 @@ bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
 
 void Func_7612a0();         // 0x7612a0
 void RenderSkyBackdrop();   // 0x72c930
-char g_bfff40[8]; // 0xbfff40 the clear colour, then a second colour at +4
+char gClearColours[8]; // 0xbfff40 the clear colour, then a second colour at +4
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
 // 0x54db10
 bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, short) {
@@ -996,7 +996,7 @@ bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short,
     Func_734240();
     CameraSize(gRwCamera, 0, (float)tan(t), g_ccef30);
     Func_766fe0(gRwCamera);
-    RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 6);
+    RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 6);
     if (!RsCameraBeginUpdate(gRwCamera))
         return false;
     Func_7612a0();
@@ -1010,7 +1010,7 @@ void Func_54dbc0() {
     Func_541b70();
     Func_761290();
     RwCameraEndUpdate(gRwCamera);
-    Func_637290(gRwCamera);
+    ShowFrame(gRwCamera);
 }
 
 // 0x54dbf0
@@ -1066,8 +1066,8 @@ void FontRender();                                     // 0x737b80
 void Func_5c0870();                                    // 0x5c0870
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
-void Func_637290(RwCamera* cam);                           // 0x637290: show raster
-extern int g_ca3dbc;                                   // 0xca3dbc
+void ShowFrame(RwCamera* cam);                           // 0x637290: show raster
+extern int gQuitFlag;                                   // 0xca3dbc
 extern float g_ccef30;                                 // 0xccef30: aspect ratio
 char g_ccef35; // 0xccef35 (fade colour g)
 char g_ccef36; // 0xccef36 (fade colour b)
@@ -1194,9 +1194,9 @@ void Func_45e5a0();            // 0x45e5a0
 void RenderFogEffect_73f370(); // 0x73f370
 void Func_569dd0();            // 0x569dd0
 void RenderPostEffects();      // 0x743b00
-const char* g_93fd60[4] = {0, "splash1", "splash2", "splash3"}; // 0x93fd60 the splash texture names by index
+const char* gSplashTextureNames[4] = {0, "splash1", "splash2", "splash3"}; // 0x93fd60 the splash texture names by index
 // 0x54e230
-const char* Func_54e230(int index) { return g_93fd60[index]; }
+const char* Func_54e230(int index) { return gSplashTextureNames[index]; }
 
 // the effects drawn after the scene
 // 0x54e510
@@ -1364,20 +1364,20 @@ void Func_54eaf0() {
     Func_552d70();
     if (gMenu.m_bActivateMenuNextFrame)
         gMenu.field_5c = 1;
-    gMenu.Func_58f1f0();
-    if (g_ca3dbc)
+    gMenu.ProcessMenu();
+    if (gQuitFlag)
         return;
     AudioEngine.Service();
     float a = gFov * (PI / 360.0f);
     float t = (float)tan(a);
     CameraSize(gRwCamera, 0, t, g_ccef30);
     Func_766fe0(gRwCamera);
-    RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 2);
+    RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);
     if (!RsCameraBeginUpdate(gRwCamera))
         return;
     Func_7612a0();
     if (gMenu.field_5c)
-        gMenu.Func_5900c0();
+        gMenu.DrawFrontEnd();
     Func_7782d0();
     Func_54e9a0();
     Func_599b80();
@@ -1389,11 +1389,11 @@ void Func_54eaf0() {
     Func_541b70();
     Func_761290();
     RwCameraEndUpdate(gRwCamera);
-    Func_637290(gRwCamera);
+    ShowFrame(gRwCamera);
 }
 
-unsigned g_bfff48_54ec; // 0xbfff48 last frame time
-unsigned g_93fd78_54ec = 10; // 0x93fd78 minimum frame time
+unsigned gLastFrameTime; // 0xbfff48 last frame time
+unsigned gMinFrameTime = 10; // 0x93fd78 minimum frame time
 extern int gNumPointLights;           // 0xcda008
 void Func_54bc50();                   // 0x54bc50
 void Func_6372f0(CVector2D* v);          // 0x6372f0
@@ -1431,8 +1431,8 @@ void Func_54e5d0();                       // 0x54e5d0
 void Func_54ecc0(void* arg) {
     TimerRead();
     TimerFreq();
-    while (TimerRead() / TimerFreq() - g_bfff48_54ec < g_93fd78_54ec);
-    g_bfff48_54ec = TimerRead() / TimerFreq();
+    while (TimerRead() / TimerFreq() - gLastFrameTime < gMinFrameTime);
+    gLastFrameTime = TimerRead() / TimerFreq();
     StreamingEnableTimer();
     Sprite2dInitPerFrame();
     Func_737110();
@@ -1487,13 +1487,13 @@ void Func_54ecc0(void* arg) {
             float t = (float)tan((float)(gFov * (PI / 360.0f))); // half-angle rounded to float (0x54eef8)
             CameraSize(gRwCamera, 0, t, g_ccef30);
             Func_766fe0(gRwCamera);
-            RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 2);
+            RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);
             if (!RsCameraBeginUpdate(gRwCamera))
                 return;
         }
     }
     if (gMenu.field_5c)
-        gMenu.Func_5900c0();
+        gMenu.DrawFrontEnd();
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, 0); // render state 1 = 0
     Func_54e9a0();
     Func_599b80();
@@ -1509,7 +1509,7 @@ void Func_54ecc0(void* arg) {
         Func_541b70();
         Func_761290();
         RwCameraEndUpdate(gRwCamera);
-        Func_637290(gRwCamera);
+        ShowFrame(gRwCamera);
     }
 }
 
@@ -1543,7 +1543,7 @@ void Func_54f140() {}
 CPad::~CPad() {}
 
 // 0x54f8e0
-void Func_54f8e0(char value) { g_c007a0 = value; }
+void Func_54f8e0(char value) { gDebugKeyboardPad = value; }
 
 // 0x54f8f0
 void Func_54f8f0(char value) { gField_c007a1 = value; }
@@ -1570,12 +1570,12 @@ bool CPad::Func_54faf0() {
 
 // 0x54fce0
 void CPad::SetTouched() {
-    this->field_120 = gTimeMs;
+    this->m_lastTouchedTime = gTimeMs;
 }
 
 // 0x54fcf0
 int CPad::GetTouchedTimeDelta() {
-    return gTimeMs - this->field_120;
+    return gTimeMs - this->m_lastTouchedTime;
 }
 
 // any stick, button or d-pad input?
@@ -1615,7 +1615,7 @@ void CKeyboardState::Clear() {
 
 // Mouse state: buttons (left, right, middle, wheel up, wheel down, x1, x2), then wheel, x, y.
 // 0x54fcc0
-void Func_54fcc0() {
+void ClearKeyboardStates() {
     gNewKeyState.Clear();
     gOldKeyState.Clear();
     gTempKeyState.Clear();
@@ -1715,7 +1715,7 @@ void CPad::UpdateMouse() {
     gMouseOld = gMouseCur;
     gMouseCur = gMouseNew;
     if (gMouseCur.HasInput())
-        this->field_120 = gTimeMs;
+        this->m_lastTouchedTime = gTimeMs;
 }
 
 CControllerState gReconciled_c00a50; // 0xc00a50
@@ -1802,8 +1802,8 @@ short CPad::GetSteeringLeftRight() {
         case 3: break;
         default: return 0;
     }
-    this->field_60[0] = this->field_0;
-    return this->field_60[this->DrunkDrivingBufferUsed];
+    this->m_leftStickXHistory[0] = this->field_0;
+    return this->m_leftStickXHistory[this->DrunkDrivingBufferUsed];
 }
 
 // the left stick y (+0x2) in pad modes 0-3
@@ -2266,7 +2266,7 @@ short CPad::GetDisplayVitalStats(CPed* ped) {
 
 // edge detectors on pad 1's left stick (past +-15 after being within +-5); `this` is unused
 // 0x551380
-bool CPad::Func_551380() {
+bool CPad::StickUpJustPushed() {
     short v = gPads[0].field_2;
     if (v < -15 && g_c00a80 >= -5) {
         g_c00a80 = v;
@@ -2277,7 +2277,7 @@ bool CPad::Func_551380() {
 }
 
 // 0x5513b0
-bool CPad::Func_5513b0() {
+bool CPad::StickDownJustPushed() {
     short v = gPads[0].field_2;
     if (v > 15 && g_c00a84 <= 5) {
         g_c00a84 = v;
@@ -2288,7 +2288,7 @@ bool CPad::Func_5513b0() {
 }
 
 // 0x5513e0
-bool CPad::Func_5513e0() {
+bool CPad::StickLeftJustPushed() {
     short v = gPads[0].field_0;
     if (v < -15 && g_c00a88 >= -5) {
         g_c00a88 = v;
@@ -2299,7 +2299,7 @@ bool CPad::Func_5513e0() {
 }
 
 // 0x551410
-bool CPad::Func_551410() {
+bool CPad::StickRightJustPushed() {
     short v = gPads[0].field_0;
     if (v > 15 && g_c00a8c <= 5) {
         g_c00a8c = v;
@@ -2468,7 +2468,7 @@ int* Func_551ef0(int* key) {
 // 0x5524d0
 void CPad::Clear(bool a, bool b) {
     memset(this, 0, 0x60);
-    memset(&this->field_60, 0, 0xa8);
+    memset(&this->m_leftStickXHistory, 0, 0xa8);
     gNewKeyState.Clear();
     gOldKeyState.Clear();
     gTempKeyState.Clear();
@@ -2484,13 +2484,13 @@ void CPad::Clear(bool a, bool b) {
         memset(&this->m_bDisablePlayerEnterCar, 0, 7);
     }
     memset(&this->field_111, 0, 8); // bytes +0x111..+0x118
-    memset(&this->field_120, 0, 0x10);
+    memset(&this->m_lastTouchedTime, 0, 0x10);
     this->NoShakeFreq = 0;
 }
 
 // mouse states (new, current, old): buttons cleared, axes kept
 // 0x5526e0
-void Func_5526e0() {
+void ClearMouseStates() {
     gMouseNew.lmb = 0;
     gMouseNew.rmb = 0;
     gMouseNew.mmb = 0;
@@ -2526,7 +2526,7 @@ void CPad::Update(int index) {
     *st = *Reconcile(&tmp, &PCTempMouseState, st);
     memset(data->field_78, 0, 0x90);
     if (st->HasInput())
-        data->field_120 = gTimeMs;
+        data->m_lastTouchedTime = gTimeMs;
     if (++data->field_116 >= 5)
         data->field_116 = 0;
     bool b = false;
@@ -2540,7 +2540,7 @@ void CPad::Update(int index) {
     }
     data->field_111[data->field_116] = b;
     for (int i = 9; i > 0; i--)
-        data->field_60[i] = data->field_60[(i - 1)];
+        data->m_leftStickXHistory[i] = data->m_leftStickXHistory[(i - 1)];
     if ((unsigned char)data->m_JustOutOfFrontEnd)
         data->m_JustOutOfFrontEnd--;
 }
@@ -2556,7 +2556,7 @@ CPad::CPad() { Clear(true, true); }
 void Func_552b60() {
     for (int i = 0; i < 2; i++)
         gPads[i].Clear(true, true);
-    g_c007a0 = 0;
+    gDebugKeyboardPad = 0;
     gField_c007a1 = 0;
 }
 
@@ -2636,7 +2636,7 @@ void CEntity::SetFlagBit12_552(unsigned char value) {
 
 // the time step, at least 1e-5
 // 0x552fc0
-void Func_552fc0(float step) {
+void SetTimeStep(float step) {
     if (step <= 0.00001f)
         step = 0.00001f;
     gTimeStep = step;
@@ -2726,7 +2726,7 @@ void Func_548ac0(float* dst, float* src) {
 }
 
 // 0x548ae0
-CVector* CVehicleModelInfo::Func_548ae0(int param_2) {
+CVector* CVehicleModelInfo::GetDummyPos(int param_2) {
     return &this->m_pVehicleStruct->m_avDummyPos[param_2];
 }
 
@@ -3104,15 +3104,15 @@ short gDraft_c005a8[17]; // 0xc005a8
 short gDraft_c005ca[25]; // 0xc005ca 25 entries (the gap to gMapKey_c005fc is 50 bytes); loop bound 0x1a reads index 25 = gMapKey_c005fc (sic)
 short gDraft_c0060a[25]; // 0xc0060a 25 entries (the gap to gMapKey_c0063c is 50 bytes); loop bound 0x1a reads index 25 = gMapKey_c0063c (sic)
 short gDraft_c0074c; // 0xc0074c
-short g_c00756; // 0xc00756
-short g_c00758; // 0xc00758
+short gMouseWheelUp; // 0xc00756
+short gMouseWheelDown; // 0xc00758
 short gDraft_c00784; // 0xc00784
 extern short g_c0078a;           // 0xc0078a
 extern char g_c007a2;            // 0xc007a2
 short gDraft_c007ec; // 0xc007ec
 short gDraft_c007ee; // 0xc007ee
 char g_c100bb; // 0xc100bb
-extern std::vector<CTask*> g_c9671c; // 0xc9671c (the attractor code's task list, unit_606350.cpp)
+extern std::vector<CTask*> gAttractorTasks; // 0xc9671c (the attractor code's task list, unit_606350.cpp)
 extern int g_c97e80;             // 0xc97e80
 extern int gScreenH;             // 0xca3db4
 extern CColModel gColModel_ca505c; // 0xca505c the fight's col model (unit_6452b8.cpp)
@@ -3226,7 +3226,7 @@ void Func_70a9a0();                        // 0x70a9a0
 void Func_7324c0();                        // 0x7324c0
 void Func_732f00();                        // 0x732f00
 void Func_6a5970();                        // 0x6a5970
-void Func_46ab90();                        // 0x46ab90
+void ReleaseScriptTxd();                        // 0x46ab90
 void SyncAllChannels();                    // 0x406730
 void Func_764c70();                        // 0x764c70
 RwImage* Func_637980(void* camera);     // 0x637980
@@ -3840,8 +3840,8 @@ bool Draft_54c7c0() {
     gColModel_ca505c.m_pColData = 0;
     Func_6a5970();
     // inlined std::vector<CTask*>::erase(begin, end): memmove of the (empty) tail, then end = begin + count
-    g_c9671c.erase(g_c9671c.begin(), g_c9671c.end());
-    Func_46ab90();
+    gAttractorTasks.erase(gAttractorTasks.begin(), gAttractorTasks.end());
+    ReleaseScriptTxd();
     Func_73b7d0();
     SyncAllChannels();
     Func_764c70();
@@ -3874,12 +3874,12 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     Func_734240();
     RpWorldAddCamera(gWorld, gRwCamera);
     Func_766fe0(gRwCamera);
-    RwCameraClear(gRwCamera, (RwRGBA *)g_bfff40, 6);
+    RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 6);
     RsCameraBeginUpdate(gRwCamera);
     gDraft_bfff24 = Func_755250();
     float rect[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    g_bfff40[3] = 0xff;
-    g_bfff40[7] = 0xff;
+    gClearColours[3] = 0xff;
+    gClearColours[7] = 0xff;
     if (0.0f <= gDraft_bfff24) {
         if (gDraft_bfff24 <= (float)gScreenH) {
             rect[1] = gDraft_bfff24 + (float)4.0;
@@ -3891,40 +3891,40 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
             } else if (rect[2] <= rect[1]) {
                 rect[1] = rect[2];
             }
-            g_bfff40[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
-            g_bfff40[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
-            g_bfff40[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
-            g_bfff40[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopBlue;
-            g_bfff40[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopGreen;
-            g_bfff40[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopRed;
-            Func_757730(rect, (g_bfff40 + 4), (g_bfff40 + 4), g_bfff40, g_bfff40);
-            g_bfff40[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
-            g_bfff40[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
-            g_bfff40[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
-            g_bfff40[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
-            g_bfff40[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
-            g_bfff40[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+            gClearColours[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+            gClearColours[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+            gClearColours[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+            gClearColours[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopBlue;
+            gClearColours[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopGreen;
+            gClearColours[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopRed;
+            Func_757730(rect, (gClearColours + 4), (gClearColours + 4), gClearColours, gClearColours);
+            gClearColours[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+            gClearColours[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+            gClearColours[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+            gClearColours[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+            gClearColours[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+            gClearColours[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
         } else {
-            g_bfff40[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopRed;
-            g_bfff40[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopGreen;
+            gClearColours[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopRed;
+            gClearColours[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopGreen;
             rect[2] = (float)gScreenW;
-            g_bfff40[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopBlue;
+            gClearColours[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyTopBlue;
             rect[1] = gDraft_bfff24;
-            g_bfff40[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
-            g_bfff40[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
-            g_bfff40[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
-            Func_757730(rect, (g_bfff40 + 4), (g_bfff40 + 4), g_bfff40, g_bfff40);
+            gClearColours[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+            gClearColours[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+            gClearColours[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+            Func_757730(rect, (gClearColours + 4), (gClearColours + 4), gClearColours, gClearColours);
         }
     } else {
         rect[2] = (float)gScreenW;
-        g_bfff40[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+        gClearColours[2] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
         rect[1] = (float)gScreenH;
-        g_bfff40[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
-        g_bfff40[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
-        g_bfff40[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
-        g_bfff40[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
-        g_bfff40[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
-        Func_757730(rect, (g_bfff40 + 4), (g_bfff40 + 4), g_bfff40, g_bfff40);
+        gClearColours[6] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomBlue;
+        gClearColours[0] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+        gClearColours[1] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+        gClearColours[4] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomRed;
+        gClearColours[5] = (unsigned char)gCurColours_c0f6a0.m_nSkyBottomGreen;
+        Func_757730(rect, (gClearColours + 4), (gClearColours + 4), gClearColours, gClearColours);
     }
     Func_7612a0();
     RwCameraSetFarClipPlane(gRwCamera, gCurColours_c0f6a0.m_fFarClip);
@@ -4345,8 +4345,8 @@ char* Draft_551d90(char* param_1, int param_2) {
         param_1[len - 1] = '\0';
     }
     if ((g_c0078a == 0 || g_c0051a != 0) &&
-        (g_c00756 == 0 || g_c004e6 != 0) &&
-        (g_c00758 == 0 || g_c004e8 != 0)) {
+        (gMouseWheelUp == 0 || g_c004e6 != 0) &&
+        (gMouseWheelDown == 0 || g_c004e8 != 0)) {
         return param_1;
     }
     return 0;

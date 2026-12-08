@@ -61,7 +61,7 @@ public:
     bool IsUpgradeAvailable_4d2530(int i);               // 0x4d2530
     int GetNumRemaps();                                  // 0x4d2990 the remap txds before the first -1 (at most 4; name from gta-reversed)
     void SetupPlate_4d37b0();                            // 0x4d37b0
-    CVector* Func_548ae0(int i);                              // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
+    CVector* GetDummyPos(int i);                              // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
     char Func_6ce0f0(int a0);                            // 0x6ce0f0 bit a0 of m_pVehicleStruct->field_310 (from unit_6ce0a7.cpp)
     float Func_6ce0b0(bool front);                       // 0x6ce0b0 front ? m_fWheelSizeFront : m_fWheelSizeRear (from unit_6ce0a7.cpp)
     void Func_422310();                                  // 0x422310 field_50 = min(field_50 + 1, 120) (src/unit_4221c6.cpp)
@@ -77,7 +77,7 @@ public:
     void Func_4075b0(int a0, int a1);                    // 0x4075b0 int view of +0x3c: (&m_nVehicleType)[a0] = a1 (Streaming.cpp)
     bool IsBitSet_407560(int bit);                       // 0x407560 bit of field_4e (signed byte at +0x4e, Streaming.cpp)
     void Func_5d7420(float v);                           // 0x5d7420 sets field_228 (src/unit_5d7270.cpp)
-    void* Func_5f1800(int i);                            // 0x5f1800 m_apDirtMaterials[i] (src/unit_5ead60.cpp)
+    void* GetDirtMaterial(int i);                            // 0x5f1800 m_apDirtMaterials[i] (src/unit_5ead60.cpp)
     void Func_5cdc10(int bikeSteer, float frontSize, float rearSize); // 0x5cdc10 sets +0x58 from the int, then the wheel sizes +0x40 / +0x44 (src/Collision/ColAccel.cpp; no caller found)
     void Func_5cdbc0(char* name);                        // 0x5cdbc0 copies 8 bytes to +0x32 (src/Collision/ColAccel.cpp)
 

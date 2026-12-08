@@ -47,12 +47,12 @@ void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 void CAtomicModelInfo::SetAtomic(RpAtomic* atomicArg) {
     RwObject*& atomic = m_pRwObject;
     if (atomic) {
-        int* fx = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, g_cc60d0);
+        int* fx = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, gC2dEffectPluginOffset);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     RpAtomic* a = atomicArg;
     atomic = &a->object;
-    int* fx = *RWPLUGINOFFSET(int*, (a)->geometry, g_cc60d0);
+    int* fx = *RWPLUGINOFFSET(int*, (a)->geometry, gC2dEffectPluginOffset);
     m_n2dfxCount += fx ? (char)*fx : 0;
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)

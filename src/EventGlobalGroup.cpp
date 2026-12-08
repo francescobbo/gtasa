@@ -2,14 +2,14 @@
 // temporary home, to be merged into the unit's file. Also CEventGlobalGroup (RTTI, vtable 0x8a4508).
 
 #include "events/EventGlobalGroup.h"
-CEventGlobalGroup* g_b12714; // 0xb12714 created once by 0x4b31c0
+CEventGlobalGroup* gEventGlobalGroup; // 0xb12714 created once by 0x4b31c0
 
 // the global event group, created on first use
 // 0x4b31c0
 CEventGlobalGroup* GetEventGlobalGroup() {
-    if (!g_b12714)
-        g_b12714 = new CEventGlobalGroup;
-    return g_b12714;
+    if (!gEventGlobalGroup)
+        gEventGlobalGroup = new CEventGlobalGroup;
+    return gEventGlobalGroup;
 }
 
 // 0x4b3230 target: ??_GCEventGlobalGroup@@UAEPAXI@Z

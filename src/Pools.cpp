@@ -22,9 +22,9 @@ ObjectPool<CPtrNode>* gPtrNodeSinglePool;       // 0xc0189c
 ObjectPool<CPtrNodeDouble>* gPtrNodeDoublePool; // 0xc018a0
 extern ObjectPool<CEntryInfoNode>* gEntryInfoPool_546;      // 0xc018a4
 extern ObjectPool<CColModel>* gColModelPool_c018bc;         // 0xc018bc
-extern ObjectPool<CPointRoute>* g_c018c8;                   // 0xc018c8
-extern ObjectPool<CPatrolRoute>* g_c018cc;                  // 0xc018cc
-extern ObjectPool<CNodeRoute>* g_c018d0;                    // 0xc018d0
+extern ObjectPool<CPointRoute>* gPointRoutePool;                   // 0xc018c8
+extern ObjectPool<CPatrolRoute>* gPatrolRoutePool;                  // 0xc018cc
+extern ObjectPool<CNodeRoute>* gNodeRoutePool;                    // 0xc018d0
 extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 extern ObjectPool<CPedIntelligence>* gPedIntelPool;         // 0xc018d8
 
@@ -43,9 +43,9 @@ void Func_566000() {
     gColModelPool_c018bc = new CColModelPool(10150, 0);
     g_taskPool = new CTaskPool(500, 0);
     g_eventPool = new CEventPool(200, 0);
-    g_c018c8 = new CPointRoutePool(64, 0);
-    g_c018cc = new CPatrolRoutePool(32, 0);
-    g_c018d0 = new CNodeRoutePool(64, 0);
+    gPointRoutePool = new CPointRoutePool(64, 0);
+    gPatrolRoutePool = new CPatrolRoutePool(32, 0);
+    gNodeRoutePool = new CNodeRoutePool(64, 0);
     gTaskAllocatorPool = new CTaskAllocatorPool(16, 0);
     gPedIntelPool = new CPedIntelligencePool(140, 0);
     gPedAttractorPool = new CPedAttractorPool(64, 0);
@@ -116,9 +116,9 @@ void ShutdownPools_567600() {
     delete static_cast<CColModelPool*>(gColModelPool_c018bc);
     delete static_cast<CTaskPool*>(g_taskPool);
     delete static_cast<CEventPool*>(g_eventPool);
-    delete static_cast<CPointRoutePool*>(g_c018c8);
-    delete static_cast<CPatrolRoutePool*>(g_c018cc);
-    delete static_cast<CNodeRoutePool*>(g_c018d0);
+    delete static_cast<CPointRoutePool*>(gPointRoutePool);
+    delete static_cast<CPatrolRoutePool*>(gPatrolRoutePool);
+    delete static_cast<CNodeRoutePool*>(gNodeRoutePool);
     delete static_cast<CTaskAllocatorPool*>(gTaskAllocatorPool);
     delete static_cast<CPedIntelligencePool*>(gPedIntelPool);
     delete static_cast<CPedAttractorPool*>(gPedAttractorPool);

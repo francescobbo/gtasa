@@ -38,19 +38,19 @@ RpAtomic* Func_5ccae0(RpAtomic* a0, void* data) {
     return a0;
 }
 
-char g_c510b4; // 0xc510b4 (hashes made)
-const char* gNames_943bdc[6] = {"cscopcarla92", "cscopcarsf", "csbravura", "CsFireLa", "csmothership", "CsVoodoo"}; // 0x943bdc
-unsigned gHashes_c5109c[6]; // 0xc5109c
+char gCsCarHashesMade; // 0xc510b4 (hashes made)
+const char* gCsCarNames[6] = {"cscopcarla92", "cscopcarsf", "csbravura", "CsFireLa", "csmothership", "CsVoodoo"}; // 0x943bdc
+unsigned gCsCarHashes[6]; // 0xc5109c
 // for the 6 named models: 0x5f18a0 on every atomic of the clump
 // 0x5ccb00
 void Func_5ccb00(int model, RwObject* clump) {
-    if (!g_c510b4) {
-        g_c510b4 = 1;
+    if (!gCsCarHashesMade) {
+        gCsCarHashesMade = 1;
         for (int i = 0; i < 6; i++)
-            gHashes_c5109c[i] = HashKeyUpper(gNames_943bdc[i]);
+            gCsCarHashes[i] = HashKeyUpper(gCsCarNames[i]);
     }
     unsigned key = gModelInfos[model]->m_nKey;
-    for (unsigned* h = gHashes_c5109c; h < gHashes_c5109c + 6; h++)
+    for (unsigned* h = gCsCarHashes; h < gCsCarHashes + 6; h++)
         if (key == *h) {
             RpClumpForAllAtomics((RpClump *)clump, Func_5ccae0, 0);
             return;

@@ -31,7 +31,7 @@ CTask* CTaskSimpleUseAtm::Clone() { return new CTaskSimpleUseAtm(); }
 // 0x4938d0 target: ??0CTaskSimpleLookAbout@@QAE@H@Z
 
 // 0x493920
-int CTaskSimpleRunTimedAnim::GetTaskType() { return this->field_30; }
+int CTaskSimpleRunTimedAnim::GetTaskType() { return this->task_type; }
 
 // 0x493930
 CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(m_durationMs); }
@@ -79,7 +79,7 @@ CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : 
     this->field_28.length = 0;
     this->field_28.set = 0;
     this->field_28.reset = 0;
-    this->field_34 = 0;
+    this->min_next_scan_time = 0;
 }
 
 // 0x493e20
@@ -98,7 +98,7 @@ CTaskComplexWanderCriminal::CTaskComplexWanderCriminal(int a, char b, char c) : 
     this->field_28.length = 0;
     this->field_28.set = 0;
     this->field_28.reset = 0;
-    this->field_34 = 0;
+    this->min_next_scan_time = 0;
 }
 
 // 0x493f50
@@ -110,7 +110,7 @@ CTask* CTaskComplexWanderCriminal::Clone() {
 
 // 0x494050
 CTaskSimplePause::CTaskSimplePause(int duration) {
-    field_8 = 0;
+    start_time = 0;
     field_c = 0;
     *(short*)&field_10 = 0;
     m_PauseIntervalMs = duration;
@@ -121,7 +121,7 @@ int CTaskSimplePause::GetTaskType() { return 202; }
 
 // 0x494120
 bool CTaskSimplePause::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
-    field_8 = gTimeMs;
+    start_time = gTimeMs;
     field_c = -1;
     field_10 = 1;
     return true;
@@ -133,17 +133,17 @@ bool CTaskSimplePause::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 // 0x494140
 bool CTaskSimplePause::ProcessPed(CPed*) {
     if (!field_10) {
-        this->field_8 = gTimeMs;
+        this->start_time = gTimeMs;
         this->field_c = this->m_PauseIntervalMs;
         field_10 = 1;
         if (!field_10)
             return false;
     }
     if (field_11) {
-        this->field_8 = gTimeMs;
+        this->start_time = gTimeMs;
         field_11 = 0;
     }
-    return this->field_c + this->field_8 <= gTimeMs;
+    return this->field_c + this->start_time <= gTimeMs;
 }
 
 // 0x494190 target: ??_GCTaskSimplePause@@UAEPAXI@Z

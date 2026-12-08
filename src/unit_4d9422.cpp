@@ -365,7 +365,7 @@ extern CDirectory* gCutDir;                 // 0xbd62b4
 void Func_5cc3e0(const char* name);             // 0x5cc3e0 starts loading the cutscene
 // the player rebuilt and loaded for the cutscene name, the cutscene directory read once
 // 0x4e0010
-void Func_4e0010(const char* name) {
+void LoadCutscene(const char* name) {
     CPed* p = FindPlayerPed(-1);
     Func_5bc2b0(p);
     RequestModel_408b00(1, 0x1c);
@@ -2828,7 +2828,7 @@ void RemoveModel_408cd0(int id);                         // 0x408cd0
 void* g_bd6240; // 0xbd6240
 void Func_54c670(int a0);                              // 0x54c670
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
-void Func_583470(CVector* centre, float radius, bool a3); // 0x583470 (World.cpp)
+void ClearArea(CVector* centre, float radius, bool a3); // 0x583470 (World.cpp)
 void RemoveUnusedCollision();                                    // 0x41bbb0
 extern char g_c100b5;                                  // 0xc100b5
 void RemoveAllPedModels();                                    // 0x40be70
@@ -2930,7 +2930,7 @@ void Func_4dfc70() {
         return;
     }
     CVector pos;
-    Func_583470(FindPlayerCoors_560ce0(&pos, -1), 120.0f, true);
+    ClearArea(FindPlayerCoors_560ce0(&pos, -1), 120.0f, true);
     RemoveUnusedCollision();
     g_c100b5 = 1;
     RemoveAllPedModels();

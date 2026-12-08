@@ -29,7 +29,7 @@ CPedAttractorManager* gPedAttractorManager; // 0xc96714
 // The std::vector<T> the attractor code uses (MSVC 2010, iterator debugging off: first, last, end, then the
 // empty allocator at +0xc): the compiler emits their out-of-line members here, the `target:` lines name them.
 // Which of the 4-byte instantiations an address is follows the order of the allocate() copies (0x6076d0 ...).
-extern std::vector<CTask*> g_c9671c; // 0xc9671c
+extern std::vector<CTask*> gAttractorTasks; // 0xc9671c
 // The shelter attractor's offsets (filled by 0x60b1c0): a std::vector<CVector> as the original keeps it
 // (MSVC 2010: first, last, end, then the empty allocator at +0xc).
 extern Vec3Vector g_c9672c; // 0xc9672c
@@ -727,9 +727,9 @@ CTask* CPedAttractor::GetTaskForPed(CPed* ped) {
         if (p->ped == ped) {
             t = p->task;
             if (!p->field_10) {
-                for (std::vector<CTask*>::iterator it = g_c9671c.begin(); it != g_c9671c.end(); ++it) {
+                for (std::vector<CTask*>::iterator it = gAttractorTasks.begin(); it != gAttractorTasks.end(); ++it) {
                     if (*it == t) {
-                        g_c9671c.erase(it);
+                        gAttractorTasks.erase(it);
                         break;
                     }
                 }
@@ -1122,9 +1122,9 @@ void CPedAttractor::SetTaskForPed(CPed* ped, CTask* task) {
         if (p->ped != ped)
             continue;
         if (!p->field_10 && p->task) {
-            for (std::vector<CTask*>::iterator it = g_c9671c.begin(); it != g_c9671c.end(); ++it) {
+            for (std::vector<CTask*>::iterator it = gAttractorTasks.begin(); it != gAttractorTasks.end(); ++it) {
                 if (*it == p->task) {
-                    g_c9671c.erase(it);
+                    gAttractorTasks.erase(it);
                     break;
                 }
             }
@@ -1133,7 +1133,7 @@ void CPedAttractor::SetTaskForPed(CPed* ped, CTask* task) {
         }
         p->task = task;
         p->field_10 = false;
-        g_c9671c.push_back(p->task);
+        gAttractorTasks.push_back(p->task);
         return;
     }
     CPedTaskPair e;
@@ -1143,7 +1143,7 @@ void CPedAttractor::SetTaskForPed(CPed* ped, CTask* task) {
     e.field_c = 0;
     e.field_10 = false;
     ((PedTaskPairVectorCalls*)l)->push_back(&e);
-    g_c9671c.push_back(e.task);
+    gAttractorTasks.push_back(e.task);
 }
 
 // 0x60abb0
@@ -1455,9 +1455,9 @@ void CPedShelterAttractor::ComputeAttractPos(int a0, CVector* a1) {
 
 // 0x89ba90 target: ??__Eg_c96718@@YAXXZ
 float g_c96718 = g_94522c * 10.0; // 0xc96718
-// 0x89bab0 target: ??__Eg_c9671c@@YAXXZ
-// 0x89db20 target: ??__Fg_c9671c@@YAXXZ
-std::vector<CTask*> g_c9671c; // 0xc9671c
+// 0x89bab0 target: ??__EgAttractorTasks@@YAXXZ
+// 0x89db20 target: ??__FgAttractorTasks@@YAXXZ
+std::vector<CTask*> gAttractorTasks; // 0xc9671c
 // 0x89bac0 target: ??__Eg_c9672c@@YAXXZ
 // 0x89db60 target: ??__Fg_c9672c@@YAXXZ
 Vec3Vector g_c9672c; // 0xc9672c

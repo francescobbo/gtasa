@@ -15,10 +15,10 @@ struct CVehicle;
 class CAnimBlendAssociation;
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
-    void Func_4b3320(unsigned char a0);                                                                       // 0x4b3320 sets bit 0 of the flags at +0x46c
-    void Func_4b3340(unsigned char a0);                                                                       // 0x4b3340 sets bit 1
-    void Func_475850(unsigned char a0);                                                                       // 0x475850 sets bit 22 of the flags at +0x46c
-    void Func_486520(unsigned char a0);                                                                     // 0x486520 sets bit 21 of the flags at +0x46c
+    void SetBit0(unsigned char a0);                                                                       // 0x4b3320 sets bit 0 of the flags at +0x46c
+    void SetBit1(unsigned char a0);                                                                       // 0x4b3340 sets bit 1
+    void SetBit22(unsigned char a0);                                                                       // 0x475850 sets bit 22 of the flags at +0x46c
+    void SetBit21(unsigned char a0);                                                                     // 0x486520 sets bit 21 of the flags at +0x46c
     static void* operator new(size_t size);                                                                   // 0x600990 the ped pool, next free slot (size ignored)
     static void* operator new(size_t size, int handle);                                                     // 0x6009a0 the ped pool slot of a handle
     bool Func_5fa440(CEntity* e);                                                                             // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
@@ -51,7 +51,7 @@ public:
     bool IsPointerValid();                                                                                       // 0x600030 (gta-reversed, by behaviour)
     void Func_6023d0();                                                                                       // 0x6023d0
     bool Func_5fd2b0(CEntity* other, bool flag);                                                              // 0x5fd2b0 
-    void Func_5fd430(CEntity** arr, int lo, int hi);                                                          // 0x5fd430 sorts entities by distance from this (quicksort)
+    void SortEntitiesByDistance(CEntity** arr, int lo, int hi);                                                          // 0x5fd430 sorts entities by distance from this (quicksort)
     void Func_5fb360(unsigned int a, int b);                                                                  // 0x5fb360 (defined in unit_5faa00.cpp as CTypedBulkView_5faa00's method)
     CEntity* Func_6040f0(CEntity* entity, CVector offset, int heading, float angle, int weapon);              // 0x6040f0
     CEntity* Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon); // 0x6042b0
@@ -122,7 +122,7 @@ public:
     bool IsAlive();                                                                                          // 0x5fbea0 (members failing it leave their group) (name from behaviour)
     void ResetTurnSpeed();                                                                                   // 0x5fba40 (after a heading change) (name from behaviour)
     bool IsPlayer();                                                                                         // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
-    void Func_6259e0(int a0);                                                                                // 0x6259e0 m_pedType = a0
+    void SetPedType(int a0);                                                                                // 0x6259e0 m_pedType = a0
     void Func_6259f0(float a0);                                                                              // 0x6259f0 field_560 = a0
     void Func_626ca0(bool b);                                                                                // 0x626ca0 (after a ped collision response)
     void DetachFromEntity();                                                                                 // 0x604310 (when +0xfc is set, 0x68eae0) (name from behaviour)
@@ -255,8 +255,8 @@ public:
     float m_fHeadingChangeRate;       // +0x560 from the ped stats (+0x20); 15 in the ctor
     float field_564;       // +0x564 0.1 in the ctor
     CEntity* m_standingOnEntity;    // +0x568 (gta-reversed, by use)
-    CVector field_56c;     // +0x56c..+0x577: x, y, z of the contact offset (copied as a vector: Ped.cpp, unit_5fc40e.cpp)
-    CVector field_578;     // +0x578..+0x583: a vector (the ctor stores {0,0,1}; Ped.cpp copies a surface normal here)
+    CVector m_contactOffset;     // +0x56c..+0x577: x, y, z of the contact offset (copied as a vector: Ped.cpp, unit_5fc40e.cpp)
+    CVector m_surfaceNormal;     // +0x578..+0x583: a vector (the ctor stores {0,0,1}; Ped.cpp copies a surface normal here)
     CEntity* m_pContactEntity;    // +0x584 (gta-reversed, by use)
     float field_588;       // +0x588 99999.99 in the ctor
     CVehicle* m_pVehicle;   // +0x58c (the vehicle while flag 0x100, see 0x481890) (gta-reversed, by use)
@@ -273,7 +273,7 @@ public:
     char m_nWeaponAccuracy;           // +0x71a 0x3c in the ctor
     char pad_71b;
     CEntity* field_71c;           // +0x71c the lock-on target (gta-reversed m_pTargetedObject; registered reference, CleanUpOldReference'd)
-    CVector field_720;            // +0x720 where the last melee strike was tested (0x6442c0)
+    CVector m_lastMeleeStrikePos;            // +0x720 where the last melee strike was tested (0x6442c0)
     char field_72c;               // +0x72c (the ctor stores 0x401 as a short over +0x72c / +0x72d)
     char field_72d;               // +0x72d
     char field_72e;               // +0x72e
@@ -289,7 +289,7 @@ public:
     int field_750;                // +0x750
     char field_754;               // +0x754 -1 in the ctor
     char pad_755;
-    unsigned short field_756; // +0x756 random shock value (read as unsigned: unit_458e20, TaskComplexUseAttractor)
+    unsigned short m_shockValue; // +0x756 random shock value (read as unsigned: unit_458e20, TaskComplexUseAttractor)
     float field_758; // +0x758
     float field_75c; // +0x75c (set when moving: sum of squares of field_550 / field_554 * 20 + 0.4, Ped.cpp; field_758 decays by it)
     char field_760; // +0x760 -1 in the ctor
@@ -302,7 +302,7 @@ public:
     float m_attachHeadingRange; // +0x77c
     float field_780; // +0x780 the extra argument of 0x6042b0
     int field_784;   // +0x784
-    CCoverPoint* field_788; // +0x788 a record of the table at 0xca3e08 (0x638830 on death)
+    CCoverPoint* m_pCoverPoint; // +0x788 a record of the table at 0xca3e08 (0x638830 on death)
     void* field_78c; // +0x78c
     float field_790; // +0x790 1 in the ctor
     short field_794; // +0x794 -1 in the ctor
@@ -317,8 +317,8 @@ public:
     };
     int field_7a0; // +0x7a0 (0 in the CPlayerPed ctor)
     int field_7a4; // +0x7a4 set to 0 by CCopPed (CopPed.cpp)
-    CPed* field_7a8; // +0x7a8 CCopPed's partner (a ped; CCopPed uses it, see CopPed.cpp)
-    CPed* field_7ac[5]; // +0x7ac the criminals a CCopPed deals with (registered references, CopPed.cpp; 0x6b87c0 reads it by index)
+    CPed* m_pCopPartner; // +0x7a8 CCopPed's partner (a ped; CCopPed uses it, see CopPed.cpp)
+    CPed* m_apCriminals[5]; // +0x7ac the criminals a CCopPed deals with (registered references, CopPed.cpp; 0x6b87c0 reads it by index)
     char field_7c0;   // +0x7c0 (0x6b8790 writes it, 0x6b87a0 reads it)
     char pad_7c1[3];
 };

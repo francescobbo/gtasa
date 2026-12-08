@@ -26,7 +26,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c
     field_20 = 0;
     m_MoveState = 6;
     field_28 = 0;
-    field_38 = 0;
+    line_up = 0;
     m_bAborting = 0;
     field_40 = (CPed*)(intptr_t)(0);
     m_DoorFlagsSet = 0;
@@ -69,12 +69,12 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     if (GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x324 && GetSubTask()->GetTaskType() != 0x334 && GetSubTask()->GetTaskType() != 0x327 && GetSubTask()->GetTaskType() != 0x328)
         return;
     if (fabs((float)pad->AimWeaponLeftRight(ped)) > 20.0f || fabs((float)pad->Func_551b10(ped)) > 20.0f)
-        field_29 = 3;
+        camera_steer_mode = 3;
     else if (pad->GetAccelerate())
-        field_29 = 2;
+        camera_steer_mode = 2;
     else if (pad->GetBrake())
-        field_29 = 1;
-    if (field_29 == 3)
+        camera_steer_mode = 1;
+    if (camera_steer_mode == 3)
         return;
     CPlaceable* veh = (CPlaceable*)m_Car;
     float a;
@@ -96,7 +96,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         else
             a = 0.13962634f;
     }
-    unsigned char mode = field_29;
+    unsigned char mode = camera_steer_mode;
     if (mode == 1) {
         h += PI;
         h += a;
@@ -130,7 +130,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
         h = -gEnterCarCamMax_8b9650[mode];
     *lr += h * gEnterCarCamStep_8b9644[mode];
     if (*pitch > gEnterCarCamPitch_9475fc)
-        *ud -= gEnterCarCamStep_8b9644[(unsigned char)field_29] * gEnterCarCamMax_8b9650[(unsigned char)field_29];
+        *ud -= gEnterCarCamStep_8b9644[(unsigned char)camera_steer_mode] * gEnterCarCamMax_8b9650[(unsigned char)camera_steer_mode];
 }
 
 // the vehicle while the subtask is one of 0x2c0, 0x321..0x325, 0x327, 0x328, 0x32b, 0x32c, 0x330,

@@ -1740,8 +1740,8 @@ void LoadVehicleExtras();                                           // 0x4d2a60
 void LoadingScreenStep();                                           // 0x59d660
 void Func_5f1950();                                                 // 0x5f1950
 void* gVehicleTxd_bc5dc4; // 0xbc5dc4
-extern RwTexture* g_bc5dc8;                                                // 0xbc5dc8
-extern RwTexture* g_bc5dcc;                                                // 0xbc5dcc
+extern RwTexture* gVehicleLightsTexture;                                                // 0xbc5dc8
+extern RwTexture* gVehicleLightsOnTexture;                                                // 0xbc5dcc
 extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
 extern CStreamedScripts gStreamedScripts; // 0xabf4d0
 extern CIdList gLoadedVehicles;                   // 0x95c80c
@@ -1969,8 +1969,8 @@ void Func_5d3b60() {
         CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
         gVehicleTxd_bc5dc4 = d->txd;
     }
-    g_bc5dc8 = RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelights128");
-    g_bc5dcc = RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelightson128");
+    gVehicleLightsTexture = RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelights128");
+    gVehicleLightsOnTexture = RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelightson128");
     LoadingScreenStep();
     ObjectPool<CVehicleStructure>* p = new ObjectPool<CVehicleStructure>;
     if (p) {

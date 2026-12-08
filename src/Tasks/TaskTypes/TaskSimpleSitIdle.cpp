@@ -27,7 +27,7 @@ CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {
 int CTaskSimpleSitIdle::GetTaskType() { return 221; }
 
 // 0x653270
-void CTaskSimpleSitIdle::Func_653270(int a0) {
+void CTaskSimpleSitIdle::RestartTimer(int a0) {
     m_durationMs = a0;
     field_14 = gTimeMs;
     field_18 = a0;
@@ -67,7 +67,7 @@ int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
     CPed* ped = p;
     if (!this->m_anim)
-        this->Func_653310(ped);
+        this->StartIdleAnim(ped);
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {

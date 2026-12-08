@@ -15,14 +15,14 @@ CTaskSimpleInAir::CTaskSimpleInAir(unsigned char a0, unsigned char a1, unsigned 
     m_bUsingClimbJump = a2;
     m_pAnim = 0;
     m_nProcessCounter = 0;
-    field_2c = 0;
-    field_30 = 0;
-    field_34 = 0;
+    timer_start = 0;
+    timer_interval = 0;
+    timer_set = 0;
     field_35 = 0;
     m_pClimbEntity = 0;
-    field_2c = gTimeMs;
-    field_30 = 500;
-    field_34 = 1;
+    timer_start = gTimeMs;
+    timer_interval = 500;
+    timer_set = 1;
 }
 
 // 0x6a44b0

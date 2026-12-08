@@ -64,7 +64,7 @@ void Func_7612a0() {
 
 // Default render states (RenderWare render state ids/values from the call sites).
 // 0x7615a0
-void Func_7615a0() {
+void SetDefaultRenderStates() {
     SetRenderState(2, 1);
     SetRenderState(5, 0);
     SetRenderState(6, 0);
@@ -155,7 +155,7 @@ void* GetFirstAtomic(void* clump) {
 // stops at the first atomic whose geometry has 2d effects
 // 0x7616c0
 RpAtomic* Get2dEffectAtomicCB_7616c0(RpAtomic* atomic, void* data) {
-    int* fx = *RWPLUGINOFFSET(int*, atomic->geometry, g_cc60d0);
+    int* fx = *RWPLUGINOFFSET(int*, atomic->geometry, gC2dEffectPluginOffset);
     if (fx && *fx) {
         *(void**)data = atomic;
         return 0;
@@ -572,7 +572,7 @@ void SetLightsFromTimeCycle(void*) { // the argument is not read (the caller pas
 // Drafts (behavioural, not matching): the original takes its operands in ebx/edi/esi.
 // Array object: IntArrayDraft.h
 IntArrayDraft gIntArr_d137a4; // 0xd137a4
-rwFrameList gMutex_d13798; // 0xd13798 (the frame list of the clump being streamed)
+rwFrameList gStreamingFrameList; // 0xd13798 (the frame list of the clump being streamed)
 int gIndex_94d810 = -1; // 0x94d810
 int gFlag_d1379c; // 0xd1379c
 
@@ -638,8 +638,8 @@ IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
     return arr;
 }
 
-unsigned gBuf_d1378c[3]; // 0xd1378c 12-byte header read by Func_761070
-unsigned gValue_d137a0; // 0xd137a0 set from the stream by Func_761070
+unsigned gStreamHeader[3]; // 0xd1378c 12-byte header read by Func_761070
+unsigned gStreamValue; // 0xd137a0 set from the stream by Func_761070
 
 // Draft: the original takes the stream in eax, the frame array in ebx and the geometry array as its stack argument.
 // 0x760db0
@@ -734,21 +734,21 @@ char Func_761070(void* stream) {
     int a, b, c;
     if (RwStreamFindChunk((RwStream *)stream, 1, (RwUInt32 *)(&a), (RwUInt32 *)(&b)) == 0)
         return 0;
-    if (RwStreamRead((RwStream *)stream, gBuf_d1378c, 0xc) != 0xc)
+    if (RwStreamRead((RwStream *)stream, gStreamHeader, 0xc) != 0xc)
         return 0;
     if (RwStreamFindChunk((RwStream *)stream, 0xe, 0, (RwUInt32 *)(&c)) == 0)
         return 0;
-    if (_rwFrameListStreamRead((RwStream *)stream, &gMutex_d13798) == 0)
+    if (_rwFrameListStreamRead((RwStream *)stream, &gStreamingFrameList) == 0)
         return 0;
     if (RwStreamFindChunk((RwStream *)stream, 0x1a, 0, (RwUInt32 *)(&c)) == 0) {
-        _rwFrameListDeinitialize(&gMutex_d13798);
+        _rwFrameListDeinitialize(&gStreamingFrameList);
         return 0;
     }
     if (Func_760c90(&gIntArr_d137a4, (RwStream *)stream) == nullptr) {
-        _rwFrameListDeinitialize(&gMutex_d13798);
+        _rwFrameListDeinitialize(&gStreamingFrameList);
         return 0;
     }
-    gValue_d137a0 = ((RwStream *)stream)->memoryPosition;
+    gStreamValue = ((RwStream *)stream)->memoryPosition;
     return 1;
 }
 
@@ -757,12 +757,12 @@ void* Func_761120(void* stream) {
     RpClump* clump = RpClumpCreate();
     if (clump == nullptr)
         return nullptr;
-    RwStreamSkip((RwStream *)stream, (int)gValue_d137a0 - (int)((RwStream *)stream)->memoryPosition);
-    rwFrameList* lock = &gMutex_d13798;
+    RwStreamSkip((RwStream *)stream, (int)gStreamValue - (int)((RwStream *)stream)->memoryPosition);
+    rwFrameList* lock = &gStreamingFrameList;
     if (Func_760d60(&gIntArr_d137a4, (RwStream *)stream) == nullptr)
         goto fail;
     clump->object.parent = lock->frames[0];
-    for (int i = 0; i < (int)gBuf_d1378c[0]; i++) {
+    for (int i = 0; i < (int)gStreamHeader[0]; i++) {
         int sz;
         if (RwStreamFindChunk((RwStream *)stream, 0x14, 0, (RwUInt32 *)(&sz)) == 0)
             goto fail;
@@ -784,7 +784,7 @@ fail:
 // 0x761230
 void Func_761230() {
     Func_760e90(&gIntArr_d137a4);
-    _rwFrameListDeinitialize(&gMutex_d13798);
+    _rwFrameListDeinitialize(&gStreamingFrameList);
     gFlag_d1379c = 0;
 }
 

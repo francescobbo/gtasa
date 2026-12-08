@@ -3155,7 +3155,7 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
 // draft: the ped's fire step while the camera is in mode 3: once the timer at +0x4d4 is old, two probes go out
 // from the ped's aim point (one per side, jittered by the random table) through 0x770fe0; the counter at +0x4ab
 // runs down and resets to 0x14 with the timer pushed 0x578 ms
-void CVehicle::Func_7712e0() {
+void CVehicle::FireVehicleWeapon() {
     unsigned now = gTimeMs;
     if (this->m_nGunFiringTime + 0x96 < now) {
         CMatrix* ent = this->m_matrix;
@@ -3211,7 +3211,7 @@ void CVehicle::Func_772770() {
     if (owner && owner->m_pedType == 1)
         pad = CPad::GetPad(1);
     if (pad->Func_5509a0() && !(m_vehicleFlagBytes[2] & 0x80)) {
-        Func_7712e0();
+        FireVehicleWeapon();
         return;
     }
     if (gTimeMs > this->m_nGunFiringTime + 0x578)
@@ -3393,7 +3393,7 @@ void Func_57c3b0();                                                             
 extern float g_c100ac;                                                                                            // 0xc100ac
 float g_94d9c8 = 0.05f, g_94d9c0 = 5.0f, g_94d9bc = 0.75f, g_94d9c4 = 0.0062831854f;                                                              // 0x94d9c8 / c0 / bc / c4 (.data tunables)
 int g_94d9cc = 15, g_94d9d0 = 8;                                                                                    // 0x94d9cc / d0 (line counts)
-unsigned char g_d16260 = 0;                                                                                    // 0xd16260 (flash toggle)
+unsigned char gFlashToggle = 0;                                                                                    // 0xd16260 (flash toggle)
 
 // the original's inline vector helpers (the out-of-line operators of Vector.h are not what it calls)
 static inline CVector MakeV_e30(float x, float y, float z) {
@@ -3742,7 +3742,7 @@ events:
         case 0x1e:
         case 0x1f:
         case 0x26:
-            if ((int)((info->m_fAnimLoopEnd - info->m_fAnimLoopStart) * 900.0) < 50 && (++g_d16260 & 1))
+            if ((int)((info->m_fAnimLoopEnd - info->m_fAnimLoopStart) * 900.0) < 50 && (++gFlashToggle & 1))
                 goto afterFlash;
             p8 = 0.65f;
             p9 = lr;

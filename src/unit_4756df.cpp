@@ -117,7 +117,7 @@ void CCameraFieldAccessors::Func_4757f0(CCameraFieldAccessors* p0) {
 char* CStreamedScripts::Func_475840(int a0) { return entries[a0].m_StreamedScriptMemory; }
 
 // 0x475850
-void CPed::Func_475850(unsigned char a0) { m_pedFlagBit22 = a0; }
+void CPed::SetBit22(unsigned char a0) { m_pedFlagBit22 = a0; }
 
 void ClearModelFlag4(int id); // 0x40a130
 // 0x475880
@@ -501,7 +501,7 @@ void SetObjectLod(int a, int b) {
 
 extern CStreamedScripts gStreamedScripts;    // 0xabf4d0
 extern int g_c3099c;                         // 0xc3099c
-int Func_586840(const char* name, int type); // 0x586840 zone index by name
+int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 void Func_4a15a0(int id);                    // 0x4a15a0
 void Func_4a0db0();                          // 0x4a0db0
@@ -1184,7 +1184,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             char name[8];
             ReadTextLabel(name, 8);
             CollectParameters(1);
-            short i = (short)Func_586840(name, 2);
+            short i = (short)GetNavZoneIndexByName(name, 2);
             if (i < 0)
                 return 0;
             unsigned char* z = &gZoneInfos[(unsigned short)gNavigZones_c309a0[i].m_ZoneInfoIndex].PopRaces;

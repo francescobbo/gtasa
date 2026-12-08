@@ -2010,7 +2010,7 @@ float CPhysical::ApplyStaticHit(CVector normal, float elasticity, float friction
 }
 
 float Func_423730(CEntity* e); // 0x423730 (a height for status-12 vehicles; cdecl)
-void Func_552fc0(float step);  // 0x552fc0 sets the time step (at least 1e-5)
+void SetTimeStep(float step);  // 0x552fc0 sets the time step (at least 1e-5)
 // moves by the speeds over the time step. A swinging object (flag 0x20, type 4, +0x158 the rest
 // heading) stops at +-1.885 rad from it (turn speed * -0.2 on the bounce); flag 0x80 confines the
 // entity to the box 0x9408b8.. (x, y; floor z 0x9408cc), bouncing off its walls.
@@ -2053,7 +2053,7 @@ void CPhysical::ApplySpeed() {
             if (tx < ty && tx < 1000.0) {
                 impact = (float)fabs(m_moveSpeed[0]);
                 n.x = m_moveSpeed[0] <= 0.0f ? 1.0f : -1.0f;
-                Func_552fc0(tx);
+                SetTimeStep(tx);
                 ApplyMoveSpeed();
                 ApplyTurnSpeed();
                 m = m_matrix;
@@ -2072,7 +2072,7 @@ void CPhysical::ApplySpeed() {
                     goto common;
                 impact = (float)fabs(m_moveSpeed[1]);
                 n.y = m_moveSpeed[1] <= 0.0f ? 1.0f : -1.0f;
-                Func_552fc0(ty);
+                SetTimeStep(ty);
                 ApplyMoveSpeed();
                 ApplyTurnSpeed();
                 m = m_matrix;
@@ -2087,7 +2087,7 @@ void CPhysical::ApplySpeed() {
                     m_moveSpeed[1] *= -1.0f;
                 rem = step - ty;
             }
-            Func_552fc0(rem);
+            SetTimeStep(rem);
             if (impact > 0.0f) {
                 float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -2117,15 +2117,15 @@ void CPhysical::ApplySpeed() {
         else if (m_turnSpeed[2] < 0.0f && gTimeStep * m_turnSpeed[2] + h < rest - g_9400bc_558)
             t = (rest - g_9400bc_558 - h) / m_turnSpeed[2];
         if (-gTimeStep < t) {
-            Func_552fc0(t);
+            SetTimeStep(t);
             ApplyTurnSpeed();
             m_turnSpeed[2] = g_9400b8_558 * m_turnSpeed[2];
-            Func_552fc0(step - t);
+            SetTimeStep(step - t);
             m_physicalFlags |= 0x40000000;
         }
         ApplyMoveSpeed();
         ApplyTurnSpeed();
-        Func_552fc0(step);
+        SetTimeStep(step);
         if (((CObject*)this)->m_objectFlags & 0x4000) {
             float h2 = GetHeading();
             if (rest > h2 + PI)
@@ -2259,7 +2259,7 @@ float gF_940030 = 0.707f; // 0x940030 per-step damping base of 0x55e970
 extern char g_c100b4;                                            // 0xc100b4
 void IncrementScanCode();                                        // 0x4074a0 bumps the scan code (the same as 0x55e910's inline code)
 float gF_94002c = 2.0f; // 0x94002c (2.0: field_9c factor of 0x55ee80)
-void Func_552fc0(float step);                                    // 0x552fc0 (time step back, at least 1e-5)
+void SetTimeStep(float step);                                    // 0x552fc0 (time step back, at least 1e-5)
 extern char g_c100ba;                                                       // 0xc100ba
 float gF_940050 = 150.0f; // 0x940050 (150.0)
 float gF_940054 = 1.0f; // 0x940054 (1.0)
@@ -3672,12 +3672,12 @@ void CPhysical::ProcessCollision() {
             if (m_type == 3 && m_moveSpeed[2] == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
                 saved.pos.z = m_matrix->pos.z;
             SetMatrix_55(m_matrix, saved);
-            Func_552fc0(step);
+            SetTimeStep(step);
         } else {
             if (m_type == 3 && m_moveSpeed[2] == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
                 saved.pos.z = m_matrix->pos.z;
             SetMatrix_55(m_matrix, saved);
-            Func_552fc0(step);
+            SetTimeStep(step);
             m_elasticity = saved9c;
             return;
         }
@@ -3745,7 +3745,7 @@ CMatrixLink* CMatrixLinkList::AddToList() {
 
 // debug text of the link lists: "Free n, Used n, Used2 n" (Used2 is the keep list)
 // 0x55fa40
-void Func_55fa40(char* out) {
+void PrintPoolUsage(char* out) {
     CMatrixLink* p = gMatrixLinks.keepHead.next;
     int keep = 0;
     if (p != &gMatrixLinks.keepTail) {

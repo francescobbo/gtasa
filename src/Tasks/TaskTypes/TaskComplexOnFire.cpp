@@ -43,7 +43,7 @@ inline CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float 
 
 // 0x6558a0
 // the subtask of a type (a CreateSubTask with a preset result: the case order is the order of the EH states)
-void* CTaskComplexOnFire::Func_6558a0(int type) {
+void* CTaskComplexOnFire::CreateSubTask(int type) {
     CTask* result = 0;
     switch (type) {
         case 0x38f:

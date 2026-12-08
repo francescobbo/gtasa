@@ -39,7 +39,7 @@ int KeyboardHandler(int msg, void* param) {
 // Both run a 16-slot loop over the pads, thiscall on the global object at 0xbfd4e0.
 void __stdcall Draft_53bbc0(int param_1, int param_2); // 0x53bbc0 (stdcall, ret 8: no object)
 void __stdcall Draft_53bde0(int param_1, int param_2); // 0x53bde0 (stdcall, ret 8: no object)
-extern char g_c007a0;            // 0xc007a0: debug pad on the keyboard
+extern char gDebugKeyboardPad;            // 0xc007a0: debug pad on the keyboard
 
 // 0x777f70
 int PadDown_777f70(void) {
@@ -48,7 +48,7 @@ int PadDown_777f70(void) {
     bool local = false;
     CPad::GetPad((int)*in);
     bool flag;
-    if (g_c007a0 != 0) {
+    if (gDebugKeyboardPad != 0) {
         flag = true;
         local = true;
     } else {
@@ -72,7 +72,7 @@ int PadUp_778000(void) {
     bool camFlag = false;
     CPad::GetPad((int)*in);
     bool flag;
-    if (g_c007a0 != 0)
+    if (gDebugKeyboardPad != 0)
         flag = true;
     else
         flag = false;

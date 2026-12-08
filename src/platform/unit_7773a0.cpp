@@ -15,7 +15,7 @@
 CKeyboardState gTempKeyState; // 0xc00050
 
 // Unit 0x7773a0-0x777f30 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): keyboard.
-extern char g_c007a0;       // 0xc007a0: debug pad on the keyboard
+extern char gDebugKeyboardPad;       // 0xc007a0: debug pad on the keyboard
 
 // keyboard down event: sets the key's word in the new keyboard state 0xc00050 (F keys at +0,
 // characters at +0x18, the rest by the table); with the debug flag 0xc007a0, keys also drive pad 2.
@@ -178,7 +178,7 @@ int KeyboardDown_7773a0(int* event) {
                 gTempKeyState.standardKeys[key] = 255;
             break;
     }
-    if (g_c007a0) {
+    if (gDebugKeyboardPad) {
         if (key == 0x44) {
             pad1->field_78[0] = 128;
             return 1;
@@ -440,7 +440,7 @@ int KeyboardUp_7779e0(int* event) {
                 gTempKeyState.standardKeys[key] = 0;
             break;
     }
-    if (g_c007a0) {
+    if (gDebugKeyboardPad) {
         if (key == 0x44) {
             pad1->field_78[0] = 0;
             return 1;

@@ -114,7 +114,7 @@ RwCamera* ShowCameraRaster(RwCamera* cam); // 0x779220 (platform/unit_778fa0.cpp
 void Func_637270(const char* a0) { SetMainWindowText(a0); }
 
 // 0x637290
-void Func_637290(RwCamera* cam) { ShowCameraRaster(cam); }
+void ShowFrame(RwCamera* cam) { ShowCameraRaster(cam); }
 
 void SetMousePosition(CVector2D* v); // 0x7793e0 (platform/unit_778fa0.cpp)
 
@@ -273,7 +273,7 @@ char* GetUserFilesDir();    // 0x778fa0
 
 // 0x636e50
 // asm: pops 1 byte, runs the save, returns 0 when it succeeded, else 2 (matches menu caller, which treats it as bool)
-char __stdcall Func_636e50(char s) {
+char __stdcall SaveSlot(char s) {
     Func_5ec890(s);
     gPcSave.error = 0;
     GetUserFilesDir();
@@ -289,7 +289,7 @@ void C_PcSave::GenerateGameFilename(int slot, char* path) {
 }
 
 // 0x636ec0
-bool __stdcall Func_636ec0(char s) {
+bool __stdcall DeleteSlot(char s) {
     char path[260];
     gPcSave.error = 0;
     sprintf(path, "%s%i.b", gSaveFilePrefix, s + 1);

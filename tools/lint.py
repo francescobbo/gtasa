@@ -30,6 +30,8 @@ Rules:
                  `EhBulkCall_`, ...), and a virtual named after its slot (`Vfunc69`, `VFunc_12`). A function has the name of what it does (RTTI, a string, gta-reversed
                  by behaviour); `Ctor_` / `Dtor_` are rule no-ctor-names. A real name with an address suffix
                  (`FindPlayerCoors_56e010`) is not counted. Counted: the distinct names.
+  no-address-file-names  no source file is named after an address (`unit_4e20f2.cpp`): it is named after its
+                 class or subsystem once that is clear. Counted: the files.
   class-in-header  a class or struct is defined in a header (include/), never in a .cpp: a definition in
                  a source file is private to its unit, so the next unit that needs the class writes a copy.
                  Counted: the definitions in .cpp files.
@@ -783,6 +785,13 @@ def check_no_address_function_names(files):
             for n, (f, ln) in sorted(first.items(), key=lambda kv: (kv[1], kv[0]))]
 
 
+def check_no_address_file_names(files):
+    """-> one per source file named after an address (`unit_4e20f2.cpp`): name it after its class / subsystem
+    (`tools/rename.py unit_<addr> NewName` renames the file and its units.txt row)."""
+    return [(f, 1, "file is named after an address") for f in sorted(files)
+            if re.match(r"unit_[0-9a-f]+\.(cpp|h)$", os.path.basename(f))]
+
+
 RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-cunk": (check_no_cunk, None),
          "virtual-is-rtti": (check_virtual_is_rtti, None),
@@ -805,6 +814,7 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
 TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type,
               "one-function-name": check_one_function_name,
               "no-address-function-names": check_no_address_function_names,
+              "no-address-file-names": check_no_address_file_names,
               "global-defined": check_global_defined,
               "global-overlap": check_global_overlap,
               "no-address-global-names": check_no_address_global_names}

@@ -68,7 +68,7 @@ extern CColModel gColModel_ca6cd0;                 // 0xca6cd0
 
 bool BloodOn(); // 0x54d750
 
-// This unit inlines the ctor (0x6abd07, 0x6abd8b); other units call the out-of-line copy 0x6a43f0 (unit_6a43e5.cpp),
+// This unit inlines the ctor (0x6abd07, 0x6abd8b); other units call the out-of-line copy 0x6a43f0 (TaskComplexInAirAndLand.cpp),
 // so this unit saw an inline definition and theirs a declaration only.
 inline CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
     m_bUsingJumpGlide = a0;
@@ -168,10 +168,10 @@ CTaskSimpleClimb::CTaskSimpleClimb(CEntity* handhold, float* pos, float heading,
     m_ClimbEntity = (CEntity*)(intptr_t)((intptr_t)handhold);
     this->m_Anim = 0;
     if (handhold) (handhold)->RegisterReference((CEntity**)&m_ClimbEntity);
-    field_18 = pos[0];
-    this->field_1c = pos[1];
+    handhold_x = pos[0];
+    this->handhold_y = pos[1];
     m_HandholdHeading = heading;
-    this->field_20 = pos[2]; // pos holds floats (the caller's CVector); the ctor copies one
+    this->handhold_z = pos[2]; // pos holds floats (the caller's CVector); the ctor copies one
     m_SurfaceType = surface;
     m_HasToForceClimb = a;
     this->m_HeightForPos = 0;
@@ -260,9 +260,9 @@ void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
             return;
     }
     CVector V;
-    V.x = this->field_18;
-    V.y = this->field_1c;
-    V.z = this->field_20;
+    V.x = this->handhold_x;
+    V.y = this->handhold_y;
+    V.z = this->handhold_z;
     float P = this->m_HandholdHeading;
     CEntity* b = (((this->m_ClimbEntity)));
     if (((char)b->m_typeStatus & 7) > 1 && ((char)b->m_typeStatus & 7) < 5) {
@@ -615,7 +615,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
 }
 
 // 0x6a72e0
-void CTaskSimpleJetPack::Func_6a72e0() {
+void CTaskSimpleJetPack::StopFx() {
     if (m_ThrusterFX) {
         m_ThrusterFX->Kill();
         m_ThrusterFX = 0;
@@ -636,7 +636,7 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 // 0x6a7350
-CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
+CTask* CTaskComplexStuckInAir::CreateSubTask(int taskId, CPed* ped) {
     if (taskId < 0xd4) {
         if (taskId == 0xd3) {
             ped->m_nPedFlags |= 1;
@@ -849,7 +849,7 @@ CTask* CTaskSimpleLand::Clone() { return new CTaskSimpleLand(m_nAnimId); }
 CTask* CTaskComplexFallToDeath::Clone() { return new CTaskComplexFallToDeath(m_nFallToDeathDir, &field_c, field_21_b3, field_21_b4); }
 
 // 0x6a81c0
-CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(m_ClimbEntity, &field_18, m_HandholdHeading, m_SurfaceType, m_HeightForAnim, m_HasToForceClimb); }
+CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(m_ClimbEntity, &handhold_x, m_HandholdHeading, m_SurfaceType, m_HeightForAnim, m_HasToForceClimb); }
 
 // 0x6a8240
 CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_TargetPos, m_CruiseHeight, m_HoverTime, m_TargetEntity); }
@@ -857,7 +857,7 @@ CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_Targ
 // 0x6a82b0
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
-CEntity* Func_624b60(CPed* ped);                                                                                    // 0x624b60 a vehicle touching the ped, or 0
+CEntity* GetTouchingVehicle(CPed* ped);                                                                                    // 0x624b60 a vehicle touching the ped, or 0
 CColPoint g_ca66c0_6a8[32]; // 0xca66c0 col points: 32 x 0x2c (peek: next referenced 0xca6c40 = gColModel_ca6c40)
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
 void Func_6a3770(CAnimBlendAssociation* assoc, void* data);                                              // 0x6a3770 (unit_6a35d0.cpp)
@@ -888,7 +888,7 @@ CTask* CTaskComplexStuckInAir::CreateNextSubTask(CPed* ped) {
         }
     } else if (t == 0xd3) {
         if (w) r = StandStillFor_6a75e0(p);
-        else if (!p->m_playerData) r = this->Func_6a7350(0x38c, p);
+        else if (!p->m_playerData) r = this->CreateSubTask(0x38c, p);
     } else if (t == 0x38c) {
         if (w) r = StandStillFor_6a75e0(p);
     }
@@ -907,9 +907,9 @@ CTask* CTaskSimpleJump::Clone() {
 // frame): no get-up, a damage event (weapon 0x32) instead; else the get-up anim (0x73 when one with flag
 // 0x800 plays, else 0x70), state 1
 // 0x6a8370
-bool CTaskSimpleGetUp::Func_6a8370(CPed* p) {
+bool CTaskSimpleGetUp::StartGetUpAnim(CPed* p) {
     CPed* ped = p;
-    CEntity* veh = Func_624b60(ped);
+    CEntity* veh = GetTouchingVehicle(ped);
     if (!veh || ((CVehicle*)veh)->m_nVehicleType == 9 || ((CVehicle*)veh)->m_nVehicleSubType == 2 || veh == ((ped->m_attachedTo)) || veh == ped->m_standingOnEntity) { // veh: the vehicle on the ped (0x624b60)
         CEntity* v = ped->m_ignoredCollisionEntity;
         if (!v || (v->m_typeStatus & 7) != 2 || ((CVehicle*)v)->m_nVehicleType == 9 || ((CVehicle*)v)->m_nVehicleSubType == 2 || !IsVehiclePointerValid((CVehicle*)v))
@@ -1175,7 +1175,7 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
         }
     } else {
         CMatrixLink* v = p->m_matrix;
-        float dot = v->up.z * p->field_578.z + v->up.x * p->field_578.x + v->up.y * p->field_578.y;
+        float dot = v->up.z * p->m_surfaceNormal.z + v->up.x * p->m_surfaceNormal.x + v->up.y * p->m_surfaceNormal.y;
         ok = !(dot < 0.0f);
     }
     if (!ok) {
@@ -1228,9 +1228,9 @@ CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
                 unsigned char how = 1;
                 CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
                 CTaskSimpleJump* jump = (CTaskSimpleJump*)m_pSubTask;
-                if (jump->field_8.z - pos->z < g_948e1c) how = 2;
-                result = new CTaskSimpleClimb(jump->m_pClimbEntity, &jump->field_8.x, jump->field_14,
-                                              (unsigned char)jump->field_18, (unsigned char)how, m_ForceClimb == 1);
+                if (jump->climb_pos.z - pos->z < g_948e1c) how = 2;
+                result = new CTaskSimpleClimb(jump->m_pClimbEntity, &jump->climb_pos.x, jump->climb_angle,
+                                              (unsigned char)jump->climb_surface, (unsigned char)how, m_ForceClimb == 1);
             } else {
                 result = new CTaskComplexInAirAndLand(1, 0);
             }
@@ -1421,10 +1421,10 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* ped) {
 bool CTaskSimpleGetUp::ProcessPed(CPed* p) {
     CPed* ped = p;
     ped->m_member50c.m_flags |= 8;
-    if (field_9)
+    if (anim_finished)
         return true;
     if (!field_c) {
-        Func_6a8370(ped);
+        StartGetUpAnim(ped);
         if (!field_c)
             goto flag;
     }

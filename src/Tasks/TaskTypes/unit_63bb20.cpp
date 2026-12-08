@@ -43,13 +43,13 @@ CEvent* CEventVehicleDamageWeapon::CloneEditable() { return new CEventVehicleDam
 CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
     *(int*)&field_12 = 0;
     m_nComboSet = -1;
-    field_25 = -1;
+    combo_move = -1;
     *(short*)&field_8 = 0x100;
     field_a = 0;
-    field_c = 0x21;
+    anim_group = 0x21;
     m_pTargetEntity = target;
-    field_1c = 0;
-    field_20 = 0;
+    attack_anim = 0;
+    stance_anim = 0;
     field_26 = (char)a;
     m_nLastCommand = 0;
     if (target) target->RegisterReference((CEntity**)&m_pTargetEntity);
@@ -63,10 +63,10 @@ int CTaskSimpleFight::GetTaskType() { return 1016; }
 // 0x63bd70 target: ??1CTaskSimpleFight@@UAE@XZ
 CTaskSimpleFight::~CTaskSimpleFight() {
     if (m_pTargetEntity) m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-    if (field_1c) field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-    if (field_20) field_20->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-    if (field_a != 0 && field_c != 0x21) {
-        CAnimBlock* blk = gAnimAssocGroups[field_c].block;
+    if (attack_anim) attack_anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (stance_anim) stance_anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (field_a != 0 && anim_group != 0x21) {
+        CAnimBlock* blk = gAnimAssocGroups[anim_group].block;
         CAnimManager::RemoveAnimBlockRef(blk - gAnimBlocks);
         field_a = 0;
     }
@@ -98,7 +98,7 @@ bool CTaskSimpleDuck::StopFireGun() {
 void RequestModel_408b00(int id, int flags);    // 0x408b00
 
 // 0x63c060
-char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
+char CTaskSimpleFight::PickCombo(CPed* ped, int a3) {
     CPed* param_2 = ped;
     char param_3 = (char)a3;
     CAnimBlock* pbVar1;
@@ -108,7 +108,7 @@ char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
     char cStack0000000b;
 
     if (param_3 < '\0') {
-        iVar3 = this->field_c;
+        iVar3 = this->anim_group;
         if ((iVar3 != 0x21) && (this->field_a == '\0')) {
             pbVar1 = gAnimAssocGroups[iVar3].block;
             if (pbVar1 == 0) {
@@ -148,20 +148,20 @@ LAB_0063c148:
     if (gMeleeCombos[iVar3 - 4].animGroup == 0x21) {
         return cStack0000000b;
     }
-    if (gMeleeCombos[iVar3 - 4].animGroup == this->field_c) {
+    if (gMeleeCombos[iVar3 - 4].animGroup == this->anim_group) {
         if (this->field_a != '\0') {
             return cStack0000000b;
         }
     } else {
         if (this->field_a != '\0') {
-            CAnimManager::RemoveAnimBlockRef((int)(gAnimAssocGroups[this->field_c].block - gAnimBlocks));
+            CAnimManager::RemoveAnimBlockRef((int)(gAnimAssocGroups[this->anim_group].block - gAnimBlocks));
             this->field_a = 0;
         }
-        this->field_c = gMeleeCombos[iVar3 - 4].animGroup;
+        this->anim_group = gMeleeCombos[iVar3 - 4].animGroup;
     }
-    pbVar1 = gAnimAssocGroups[this->field_c].block;
+    pbVar1 = gAnimAssocGroups[this->anim_group].block;
     if (pbVar1 == 0) {
-        blockName = CAnimManager::GetAnimBlockName((int)(this->field_c));
+        blockName = CAnimManager::GetAnimBlockName((int)(this->anim_group));
         pbVar1 = CAnimManager::GetAnimationBlock(blockName);
     }
     if (pbVar1->isLoaded == 0) {
@@ -186,7 +186,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
     long double fVar4;
     float local_8;
 
-    bVar1 = gMeleeCombos[this->m_nComboSet - 4].damage[this->field_25];
+    bVar1 = gMeleeCombos[this->m_nComboSet - 4].damage[this->combo_move];
     local_8 = (float)bVar1;
     bVar3 = ((param_2))->IsPlayer();
     if (!bVar3) {
@@ -238,7 +238,7 @@ bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
 unsigned char CTaskSimpleFight::Func_63be90(CPed* param_2, CPed* param_3, char param_4, char param_5) {
     CTaskSimpleFight* param_1 = this;
     if (param_1->m_nLastCommand != 2) return 0;
-    CAnimBlendAssociation* obj = param_1->field_1c;
+    CAnimBlendAssociation* obj = param_1->attack_anim;
     if (obj == 0 || (obj->flags & 1)) return 0;
     float fVar2 = obj->currentTime;
     float fVar3 = obj->hier->totalTime;
@@ -262,7 +262,7 @@ unsigned char CTaskSimpleFight::Func_63be90(CPed* param_2, CPed* param_3, char p
         return 0;
     }
     if (fVar2 >= 0.3f) {
-        param_1->field_1c->flags |= 1;
+        param_1->attack_anim->flags |= 1;
         return 1;
     }
     return 0;
@@ -336,14 +336,14 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         if (r == 0xcd) return 0;
     }
     if (param_3->m_intelligence->GetTaskFighting() != 0) {
-        unsigned int uVar10 = (unsigned char)this->field_25;
+        unsigned int uVar10 = (unsigned char)this->combo_move;
         unsigned int uVar5 = (unsigned char)this->m_nComboSet;
         CTask* fightTask = param_3->m_intelligence->GetTaskFighting();
         if (((CTaskSimpleFight*)fightTask)->Func_63be90(param_3, param_2, uVar5, uVar10)) {
             int idx = this->m_nComboSet - 4;
-            arg2->m_audio.Func_4ed9e0(gMeleeCombos[idx].animB[this->field_25], -9.0f, 1.0f, arg3, 0, 0, 0);
+            arg2->m_audio.Func_4ed9e0(gMeleeCombos[idx].animB[this->combo_move], -9.0f, 1.0f, arg3, 0, 0, 0);
             if (this->m_nComboSet != 5) return 0;
-            char cv = this->field_25;
+            char cv = this->combo_move;
             if (cv < 0 || cv > 2) return 0;
             arg2->m_audio.Func_4ed9e0(gMeleeCombos[idx].animB[cv], -9.0f, 1.0f, arg3, 0, 0, g_946710[cv]);
             return (CPed*)(0);
@@ -362,14 +362,14 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     if (param_2->m_weapons[arg2->m_currentWeaponSlot].type == 9) arg2->m_weaponAudio.Func_4f1c70(0x9b);
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
-        cVar2 = this->field_25;
+        cVar2 = this->combo_move;
         if (this->m_nComboSet == 5 && cVar2 >= 0 && cVar2 < 3) {
             arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animA[cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
-            uVar6 = g_946710[this->field_25];
-            uVar8 = gMeleeCombos[iVar4].animA[this->field_25];
-        } else if (this->m_nComboSet == 7 && this->field_25 == 1) {
+            uVar6 = g_946710[this->combo_move];
+            uVar8 = gMeleeCombos[iVar4].animA[this->combo_move];
+        } else if (this->m_nComboSet == 7 && this->combo_move == 1) {
             arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animA[1], 0.0f, 1.0f, arg3, 0, 0, g_946710[1]);
-            int i7 = this->field_25;
+            int i7 = this->combo_move;
             float fVar1 = (float)(int)g_946710[i7];
             if ((int)g_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
             uVar8 = gMeleeCombos[iVar4].animA[i7];
@@ -377,12 +377,12 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             local_18 = (long long)(scaled >= 0 ? scaled + 0.5f : scaled - 0.5f);
             uVar6 = (unsigned int)local_18;
         } else {
-            uVar8 = gMeleeCombos[iVar4].animA[this->field_25];
+            uVar8 = gMeleeCombos[iVar4].animA[this->combo_move];
             uVar6 = 0;
         }
     } else {
-        arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animB[this->field_25], 0.0f, 1.0f, arg3, 0, 0, 0);
-        cVar2 = this->field_25;
+        arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animB[this->combo_move], 0.0f, 1.0f, arg3, 0, 0, 0);
+        cVar2 = this->combo_move;
         if (this->m_nComboSet != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
         uVar6 = g_946710[cVar2];
         uVar8 = gMeleeCombos[iVar4].animB[cVar2];
@@ -400,7 +400,7 @@ skip_final:
     int limit;
     if (cVar2 >= 8 && cVar2 <= 12) {
         limit = 100;
-    } else if (cVar2 == 4 && this->field_25 == 4) {
+    } else if (cVar2 == 4 && this->combo_move == 4) {
         limit = -1;
     } else {
         limit = (int)(100.0 - arg3->m_fHealth);
@@ -474,6 +474,6 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         ped->RegisterReference(&vehicle->m_pLastDamageEntity);
     }
     if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
-    ped->m_audio.Func_4ed9e0(gSounds[this->field_25 + this->m_nComboSet * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
+    ped->m_audio.Func_4ed9e0(gSounds[this->combo_move + this->m_nComboSet * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
     gFx.Func_4a5cc0(pos, normal, 4);
 }

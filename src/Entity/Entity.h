@@ -57,7 +57,7 @@ public:
     void SetFlagBit3_552(unsigned char value);                                       // 0x552f10
     void SetFlagBit1_552(unsigned char value);                                       // 0x552ef0
     void SetFlagBit0_403(unsigned char value);                                       // 0x403dc0
-    void Func_407160(short a0); // 0x407160 sets m_ScanCode (no caller)
+    void SetScanCode(short a0); // 0x407160 sets m_ScanCode (no caller)
     CEntity();                                                                       // 0x5423e0
     virtual ~CEntity();                                                              // 0x545c80 (slot 0: 0x546c70)
     virtual void AddToSectors(const CRect* rect);                                    // 0x544450 the world sectors the rect covers
@@ -118,8 +118,8 @@ public:
     int GetStatus();                                                                 // 0x4043f0 m_status
     void Func_41cbb0(char status);                                                   // 0x41cbb0 m_status = status (out-of-line copy of an inline setter)
     int GetModelIndex();                                                             // 0x404430 m_modelIndex (sign-extended)
-    void Func_404410(char a0);                                                       // 0x404410 sets m_IplIndex (+0x2e)
-    void Func_404450(CEntity* a0);                                                   // 0x404450 sets m_lod (+0x30)
+    void SetIplIndex(char a0);                                                       // 0x404410 sets m_IplIndex (+0x2e)
+    void SetLod(CEntity* a0);                                                   // 0x404450 sets m_lod (+0x30)
     bool IsInCurrentArea();                                                          // 0x4071a0 area byte +0x2f is the current area or 13
     bool IsInArea_4071c0(int area);                                                  // 0x4071c0 area byte +0x2f is area or 13
     CVector* GetBoundCentre(CVector* out);                                           // 0x543cd0 (name as in unit_468550.cpp)

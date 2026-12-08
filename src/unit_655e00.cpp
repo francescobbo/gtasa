@@ -181,10 +181,10 @@ bool CTaskSimpleIKLookAt::CreateIKChain(CPed* ped) {
 }
 
 // 0x656570
-CEntity* CTaskSimpleIKChain::Func_656570() { return m_TargetEntity; }
+CEntity* CTaskSimpleIKChain::GetTargetEntity() { return m_TargetEntity; }
 
 // 0x656580
-CVector* CTaskSimpleIKChain::Func_656580(CVector* p0) {
+CVector* CTaskSimpleIKChain::GetTargetVector(CVector* p0) {
     *p0 = m_OffsetPos;
     return p0;
 }

@@ -13,7 +13,7 @@ public:
     __declspec(noinline) int Func_5bfd30();  // 0x5bfd30 the children released
     int NoOfChildren();                       // 0x5bfb40 the number of children (the shorts at +0xa that are >= 0) (gta-reversed, by behaviour)
     void RemoveChildren();                      // 0x5c0280 (gta-reversed, by behaviour)
-    void ReduceTree();                      // 0x5bfdb0 finds the node to merge (sets g_c4ed2c) (gta-reversed, by behaviour)
+    void ReduceTree();                      // 0x5bfdb0 finds the node to merge (sets gMergeCandidate) (gta-reversed, by behaviour)
     int FindNearestColour(unsigned char a0, unsigned char a1, unsigned char a2); // 0x5bff90 (gta-reversed, by behaviour)
     virtual bool InsertTree(int a0, int a1, int a2); // 0x5c0350 slot 0 (the arguments are colour bytes)
     virtual void FillPalette(unsigned char* palette);                // 0x5bfe60 slot 1: the palette (4 bytes per entry)

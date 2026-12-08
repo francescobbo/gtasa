@@ -1400,7 +1400,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         CPed* drv = veh->m_driver;
                         if (veh->m_modelIndex == 0x20b && drv) {
                             CTask* task = drv->m_intelligence->m_TaskMgr.primary[3];
-                            if (!task || task->GetTaskType() != 0xf4 || (!((CTaskComplexSequence*)task)->Func_41cdd0(0x2bd) && !((CTaskComplexSequence*)task)->Func_41cdd0(0x3fe))) {
+                            if (!task || task->GetTaskType() != 0xf4 || (!((CTaskComplexSequence*)task)->HasTaskOfType(0x2bd) && !((CTaskComplexSequence*)task)->HasTaskOfType(0x3fe))) {
                                 CTaskComplexSequence* seq = new CTaskComplexSequence();
                                 seq->AddTask(new CTaskComplexEnterCarAsDriver(v));
                                 seq->AddTask(new CTaskSimpleGangDriveBy((CEntity*)FindPlayerPed(-1), 0, 50.0f, 0x32, 8, 0));
@@ -1820,7 +1820,7 @@ bool CCamera::IsSphereVisibleM(CVector* c, float r, void* m) {
 bool CCamera::IsSphereVisible(CVector* c, float r) {
     if (IsSphereVisibleM(c, r, &field_a4c))
         return true;
-    if (field_970)
+    if (m_bMirrorActive)
         return IsSphereVisibleM(c, r, &field_a94);
     return false;
 }
@@ -2278,7 +2278,7 @@ int Func_41c330(float x) { return (int)(x * 4096.0); }
 
 // 0x41cdd0
 // true when one of the 8 task slots at +0x10 (non-null) reports id from its vtable slot 4
-char CTaskComplexSequence::Func_41cdd0(int id) {
+char CTaskComplexSequence::HasTaskOfType(int id) {
     for (int i = 0; i < 8; i++) {
         CTask* t = tasks[i];
         if (t && t->GetTaskType() == id) return 1;

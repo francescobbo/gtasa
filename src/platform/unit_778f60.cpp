@@ -467,7 +467,7 @@ char** GetVideoModeNames() {
 // (from memory, unverified), so they stay unnamed.
 int FindRefreshRate(int w, int h, int depth);             // 0x77a130 (below)
 INT_PTR CALLBACK Func_779ee0(HWND, UINT, WPARAM, LPARAM); // 0x779ee0: device selection dialog
-int gField_d1dc5c; // 0xd1dc5c selection done before
+int gVideoModeSelected; // 0xd1dc5c selection done before
 int gNumSubSystems; // 0xd1dc50
 RwSubSystemInfo gSubSystems[16]; // 0xd18b20
 int gCurSubSystem; // 0xd1dc54
@@ -476,9 +476,9 @@ unsigned gTsc_d1dc68; // 0xd1dc68 rdtsc low
 int gField_d1dc78; // 0xd1dc78 more than one subsystem
 int gVideoMode = -1; // 0x94db24
 extern int gField_94db14;                                 // 0x94db14: insist on 800x600x32 fullscreen
-bool gField_d1dc28; // 0xd1dc28 32-bit mode
+bool gMode32Bit; // 0xd1dc28 32-bit mode
 
-extern int gField_94db20;     // 0x94db20: window active (set by the window procedure)
+extern int gWindowActive;     // 0x94db20: window active (set by the window procedure)
 extern int gVideoMode;        // 0x94db24: current video mode
 extern int gScreenH;          // 0xca3db4
 // 0x779cc0
@@ -528,7 +528,7 @@ void Func_779d30() {
 }
 
 // 0x77a0f0
-bool IsForegroundApp() { return gField_94db20 != 0; }
+bool IsForegroundApp() { return gWindowActive != 0; }
 
 int gAppActive_d1dc4c; // 0xd1dc4c
 // 0x77a100
@@ -566,7 +566,7 @@ int FindRefreshRate(int w, int h, int depth) {
 int SelectVideoDevice() {
     HWND hWnd;
     HINSTANCE hInst;
-    if (!gField_d1dc5c) {
+    if (!gVideoModeSelected) {
         hWnd = gp_ca3dc0->hWnd;
         hInst = gp_ca3dc0->hInstance;
         gNumSubSystems = RwEngineGetNumSubSystems();
@@ -589,7 +589,7 @@ int SelectVideoDevice() {
     RwVideoMode vm;
     if (gNumSubSystems > 1) {
         gField_d1dc78 = 1;
-        if (!gField_d1dc5c && !DialogBoxParamA(hInst, MAKEINTRESOURCEA(0x68), hWnd, Func_779ee0, 0))
+        if (!gVideoModeSelected && !DialogBoxParamA(hInst, MAKEINTRESOURCEA(0x68), hWnd, Func_779ee0, 0))
             return 0;
         if (!RwEngineSetSubSystem(gCurSubSystem))
             return 0;
@@ -597,7 +597,7 @@ int SelectVideoDevice() {
         gField_d1dc78 = 0;
         if (!RwEngineSetSubSystem(gCurSubSystem))
             return 0;
-        if (!gField_d1dc5c) {
+        if (!gVideoModeSelected) {
             char** usable = GetVideoModeNames();
             if (usable && gMenu.field_d4 > 0 && gMenu.field_d4 < RwEngineGetNumVideoModes() && usable[gMenu.field_d4]) {
                 gMenu.field_d0 = gMenu.field_d4;
@@ -636,7 +636,7 @@ int SelectVideoDevice() {
         }
     }
     if (vm.depth == 32)
-        gField_d1dc28 = true;
+        gMode32Bit = true;
     RwD3D9EngineSetMultiSamplingLevels(gMenu.field_c4);
     return 1;
 }
@@ -739,7 +739,7 @@ void ReleaseMovieObjects() {
     SAFE_RELEASE(gMovie_d1dc3c)
     SAFE_RELEASE(gMovie_d1dc3c)
     SAFE_RELEASE(gMovie_d1dc44)
-    SAFE_RELEASE(gPtr_d1dc38)
+    SAFE_RELEASE(gMediaControl)
     SAFE_RELEASE(gMovie_d1dc40)
     SAFE_RELEASE(gMovie_d1dc34)
 }
@@ -756,8 +756,8 @@ float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
 
 // 0x89d0e0 target: ??__EgPool_d189a8@@YAXXZ
 CMemoryHeap gPool_d189a8; // 0xd189a8
-// 0x89d0f0 target: ??__EgPool_d189f0@@YAXXZ
-CMemoryHeap gPool_d189f0; // 0xd189f0
+// 0x89d0f0 target: ??__EgSmallBlockHeap@@YAXXZ
+CMemoryHeap gSmallBlockHeap; // 0xd189f0
 // 0x89d100 target: ??__EgPool_d18a38@@YAXXZ
 CMemoryHeap gPool_d18a38; // 0xd18a38
 // the object is not identifiable: its dtor is empty
@@ -815,7 +815,7 @@ void Func_779920(int topmost) {
 void Func_77a010(int a) {
     int saved = a;
     do {
-        gPtr_d1dc38->GetState(10, (OAFilterState*)&a);
+        gMediaControl->GetState(10, (OAFilterState*)&a);
     } while (saved != a);
 }
 
@@ -843,7 +843,7 @@ int Func_77a960(unsigned int* param_1, unsigned int* param_2) {
     return 0;
 }
 
-extern int g_ca3dbc; // 0xca3dbc quit flag
+extern int gQuitFlag; // 0xca3dbc quit flag
 
 // Pumps the thread's window messages: WM_QUIT sets the quit flag, everything else is translated and dispatched.
 // 0x77aa40
@@ -851,7 +851,7 @@ void Func_77aa40() {
     MSG msg;
     while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE | 0x2)) {
         if (msg.message == WM_QUIT)
-            g_ca3dbc = 1;
+            gQuitFlag = 1;
         else {
             TranslateMessage(&msg);
             DispatchMessageA(&msg);
@@ -906,7 +906,7 @@ int Func_77a9d0() {
 
 // Declarations for 0x779e40 / 0x77a040 (this unit only).
 void Func_779990(HWND combo); // 0x779990: fills the video mode combo (unit not written yet)
-extern int gField_d19020;     // 0xd19020: WinMain state
+extern int gWinMainState;     // 0xd19020: WinMain state
 
 // Subsystem combo (id 1000) and video mode combo (id 0x3e9) of the device selection dialog.
 // The dialog handle comes in eax (its caller is in another file).
@@ -987,9 +987,9 @@ int Func_77a040() {
     while (hr >= 0) {
         result = gMovie_d1dc3c->FreeEventParams(evCode, p1, p2);
         if (evCode == 1) {
-            switch (gField_d19020) {
-                case 2: gField_d19020 = 3; break;
-                case 4: gField_d19020 = 5; break;
+            switch (gWinMainState) {
+                case 2: gWinMainState = 3; break;
+                case 4: gWinMainState = 5; break;
             }
             gMovie_d1dc3c->SetNotifyWindow(0, 0, 0);
         }
@@ -998,22 +998,22 @@ int Func_77a040() {
     return (int)result;
 }
 
-extern int gField_d1dc48; // 0xd1dc48: set to 1 once the subsystem event is sent
+extern int gSubsystemEventSent; // 0xd1dc48: set to 1 once the subsystem event is sent
 
 // 0x77a490
 int Func_77a490(int param1, int param2) {
-    gField_d1dc48 = 0;
+    gSubsystemEventSent = 0;
     Func_637a10(0x16, 0);
     gCurSubSystem = param1;
     HWND hwnd = gp_ca3dc0->hWnd;
     gVideoMode = param2;
-    gField_d1dc5c = 1;
+    gVideoModeSelected = 1;
     if (Func_637a10(0x15, hwnd) == 0) return 0;
     int rc[4];
     int w = gScreenW;
     int h = gScreenH;
-    gField_d1dc48 = 1;
-    gField_d1dc5c = 0;
+    gSubsystemEventSent = 1;
+    gVideoModeSelected = 0;
     rc[0] = 0;
     rc[1] = 0;
     rc[2] = w;

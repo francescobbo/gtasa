@@ -1486,7 +1486,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 return 0;
             }
             gSequenceInUse[i] = 1;
-            gSequences[i].Func_654f90();
+            gSequences[i].ClearTasks();
             gOpenSequence = i;
             gScriptParams[0].iParam = GetScriptThingHandle_488ad0(i, 4);
             if (missionCleanup)
@@ -1522,7 +1522,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 gSequenceInUse[i] = 0;
                 if (!s->m_RefCnt) {
                     s->m_bFlushTasks = 0;
-                    s->Func_654f90();
+                    s->ClearTasks();
                 } else {
                     s->m_bFlushTasks = 1;
                 }

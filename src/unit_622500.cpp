@@ -213,7 +213,7 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
     tm_->set = 1;
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     CTask* t = tm->GetSimplestActiveTask();
-    int move = (t && Func_6399d0(t)) ? ((CTaskSimpleGoTo*)t)->field_8 : 1;
+    int move = (t && Func_6399d0(t)) ? ((CTaskSimpleGoTo*)t)->move_state : 1;
     if (ped->IsPlayer() || move == 1)
         return;
     t = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();

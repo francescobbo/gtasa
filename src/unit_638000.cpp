@@ -519,7 +519,7 @@ CPedSlots* GetPedSlots() {
 }
 
 // 0x639990
-void CTask::Func_639990(CTask* a0) { m_Parent = a0; }
+void CTask::SetParent(CTask* a0) { m_Parent = a0; }
 
 
 // 0x638080

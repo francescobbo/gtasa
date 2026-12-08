@@ -10,7 +10,7 @@ struct CRGBAGlobal : CRGBA {
 };
 
 // A colour object with a default constructor (no code, 0x468200) and an out-of-line destructor (0x43f6b0, `ret`):
-// the legend colours g_c36840 (Radar.cpp) and the menu's local array. Its destructor is out of line, so each
+// the legend colours gBlipLegendColours (Radar.cpp) and the menu's local array. Its destructor is out of line, so each
 // array gets the destructor loop of the original.
 struct CRGBAOutOfLine : CRGBA {
     CRGBAOutOfLine() {}

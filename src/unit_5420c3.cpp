@@ -39,7 +39,7 @@ CRect* CRect::Func_542100(float a0, float a1) {
 float Func_5421e0() { return gTimeStep_c0fd4c / 50.0; }
 
 // 0x542200
-void CBaseModelInfo::Func_542200(int a0) {
+void CBaseModelInfo::SetBit5(int a0) {
     if (a0) {
         m_nFlags |= 32;
         return;

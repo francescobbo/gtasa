@@ -62,7 +62,7 @@ CTask* CTaskComplexDriveToPoint::Drive(CPed* ped) {
     }
     if (!veh->m_autoPilot.m_nCruiseSpeed)
         veh->m_autoPilot.m_nCruiseSpeed = (unsigned char)(int)m_CruiseSpeed; // vehicle byte +0x3d0
-    if (Func_66a130(ped)) {
+    if (IsWayBlocked(ped)) {
         field_38 = 1;
         return 0;
     }
@@ -109,7 +109,7 @@ void CVehicleAnimGroup::Func_66a5f0(char a0) { ((char*)generalTiming)[9] = a0; }
 
 // sets the point and radius when forced or changed
 // 0x66a600
-void CTaskSimpleGoTo::Func_66a600(CVector* p, float r, bool force) {
+void CTaskSimpleGoTo::SetTargetAndRadius(CVector* p, float r, bool force) {
     if (force || m_vecTargetPoint.x != p->x || m_vecTargetPoint.y != p->y || m_vecTargetPoint.z != p->z || field_18 != r) {
         m_vecTargetPoint = *p;
         field_18 = r;

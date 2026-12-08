@@ -68,7 +68,7 @@ bool Func_63dd30(CPed* ped, CEntity* target);                                   
 void Func_687090(CPed* ped, CPed* target);                                                               // 0x687090
 extern const int gStandStillTime = 20000; // 0x8b89c4 the armed kill's stand-still time (.rdata)
 extern const int g_8b89c8_lb8 = 20000;    // 0x8b89c8 next .rdata int after gStandStillTime (the sit-down time of unit_49ccaf.cpp)
-int g_94674c = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
+int gBurstIntervalMs = 2000; // 0x94674c (2000) the gun control's burst interval (ms)
 static inline CVector* EntityPos(void* e) {
     CPlaceable* p = (CPlaceable*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -79,7 +79,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
     CTask* duck = 0;
     if (ped->m_nPedFlags & 0x4000000)
         duck = ped->GetIntelligence()->GetTaskDuck(1);
-    CWeaponInfo* info = field_30;
+    CWeaponInfo* info = weapon_info;
     if (field_2c) {
         if (field_f == 7 && -8.0f < field_2c->blendDelta && 0.0f < field_2c->blendAmount && field_10 < 4)
             field_2c->blendDelta = -8.0f;
@@ -179,14 +179,14 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
             CTaskSimpleUseGun* t = new CTaskSimpleUseGun(m_targetEntity, m_targetPos, 1, m_burstAmmoCnt, field_3a);
             tasks->SetTaskSecondary(t, 0);
             m_nextAtkTimeMs = 0;
-            field_38 = 0;
+            command_changed = 0;
             field_3a = 0;
         } else if ((tasks->GetTaskSecondary(0))->GetTaskType() != 0x3f9) {
             (tasks->GetTaskSecondary(0))->MakeAbortable(ped, 1, 0);
             return false;
-        } else if (field_38) {
+        } else if (command_changed) {
             m_nextAtkTimeMs = 0;
-            field_38 = 0;
+            command_changed = 0;
             ((CTaskSimpleUseGun*)tasks->GetTaskSecondary(0))->Func_645130(ped, m_targetEntity, m_targetPos, 1, m_burstAmmoCnt);
         }
     }
@@ -201,7 +201,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
     } else if (type == 6 && ped->m_nMoveState == 1 && ped->field_538 == 1) {
         if (!ug)
             skipUg = true;
-        else if (ug->field_30 && ((ug->field_30)->flags & 2))
+        else if (ug->weapon_info && ((ug->weapon_info)->flags & 2))
             anim = true;
     }
     if (!skipUg) {
@@ -212,7 +212,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
         }
         if (ug) {
             field_39 = ug->field_c != 0;
-            info = ug->field_30;
+            info = ug->weapon_info;
             haveInfo = info != 0;
         }
     }
@@ -299,9 +299,9 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
         }
     }
     if (m_nextAtkTimeMs == 0) {
-        m_nextAtkTimeMs = g_94674c;
+        m_nextAtkTimeMs = gBurstIntervalMs;
         if (info->fireType == 2)
-            m_nextAtkTimeMs = g_94674c * 2;
+            m_nextAtkTimeMs = gBurstIntervalMs * 2;
         float r = (float)(rand() / 32767.0);
         r = (float)(r * 0.5 + 0.75);
         m_nextAtkTimeMs = (unsigned)(r * (float)m_nextAtkTimeMs / ((float)(unsigned char)ped->m_nWeaponShootingRate * m_attackIntervalMult / 25.0));
@@ -356,7 +356,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
 void ThrowAnimFinishCB(CAnimBlendAssociation* assoc, void* task); // 0x63f4b0
 
 // 0x645ee0
-void CTaskSimpleThrowProjectile::Func_645ee0(CPed* ped) {
+void CTaskSimpleThrowProjectile::StartThrowAnim(CPed* ped) {
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     int id;
     float blend;
@@ -430,7 +430,7 @@ CTask* CTaskComplexReactToAttack::CreateFirstSubTask(CPed* p) {
         if (field_10 < 9 && ped->m_fHealth < 30.0)
             return new CTaskComplexFallAndGetUp(field_1c == 2 ? 0x1a : 0x14, 0, 1000);
     }
-    return Func_640a40(0x3f0);
+    return CreateSubTask(0x3f0);
 }
 
 // 0x646700
@@ -442,7 +442,7 @@ bool CTaskComplexKillPedOnFoot::MakeAbortable(CPed* p, int prio, CEvent* e) {
 }
 
 // 0x646740
-CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
+CTask* CTaskComplexKillPedOnFoot::CreateSubTask(int type, CPed* ped) {
     CTask* t;
     switch (type) {
         case 0xca: {
@@ -460,9 +460,9 @@ CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
             return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
         case 0x2bf:
             t = new CTaskComplexDragPedFromCar(m_PedToKill, 0);
-            field_2c = gTimeMs;
-            field_30 = 2000;
-            field_34 = 1;
+            timer_start = gTimeMs;
+            timer_duration = 2000;
+            timer_started = 1;
             return t;
         case 0x2c0:
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 1);
@@ -470,17 +470,17 @@ CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
             return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
         case 0x3e9:
             t = new CTaskComplexKillPedOnFootMelee(m_PedToKill);
-            field_2c = gTimeMs;
-            field_30 = 2000;
-            field_34 = 1;
+            timer_start = gTimeMs;
+            timer_duration = 2000;
+            timer_started = 1;
             return t;
         case 0x3ea: {
             CTaskComplexKillPedOnFootArmed* a = new CTaskComplexKillPedOnFootArmed(m_PedToKill, m_PedFlags, m_ActionDelay, m_ActionChance, m_Competence);
             a->m_aimImmediate = (field_c >> 4) & 1; // sic: also when the allocation failed
             field_c &= 0xef;
-            field_2c = gTimeMs;
-            field_30 = 2000;
-            field_34 = 1;
+            timer_start = gTimeMs;
+            timer_duration = 2000;
+            timer_started = 1;
             return a;
         }
         case 0x3eb:
@@ -540,7 +540,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     if (ped->m_pedType == 6 && !m_PedToKill->IsPlayer())
                         ped->Say(0xe, 0, 1.0f, 0, 0, 0);
                     if (ped->field_478 & 0x1000)
-                        return Func_646740(0x4ba, ped);
+                        return CreateSubTask(0x4ba, ped);
                     return new CTaskSimpleNone;
                 }
             } else if (target->IsPlayer()) {
@@ -590,7 +590,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     next = 0x3eb;
                     break;
                 }
-                if (((CTimer*)&field_2c)->IsOutOfTime() && m_PedToKill->m_pVehicle) {
+                if (((CTimer*)&timer_start)->IsOutOfTime() && m_PedToKill->m_pVehicle) {
                     t = m_PedToKill;
                     veh = t->m_pVehicle;
                     if (veh->IsPassenger(t) || veh->IsDriver(t)) {
@@ -598,9 +598,9 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                         field_c ^= ((open << 2) ^ field_c) & 4;
                         if (!(field_c & 4))
                             next = 0x3eb;
-                        field_2c = gTimeMs;
-                        field_30 = 2000;
-                        field_34 = 1;
+                        timer_start = gTimeMs;
+                        timer_duration = 2000;
+                        timer_started = 1;
                     }
                 }
                 break;
@@ -672,7 +672,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                     next = 0x2bf;
                     break;
                 }
-                if (!((CTimer*)&field_2c)->IsOutOfTime())
+                if (!((CTimer*)&timer_start)->IsOutOfTime())
                     break;
                 t = m_PedToKill;
                 {
@@ -681,9 +681,9 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                 }
                 if (field_c & 4)
                     next = 0x2bf;
-                field_2c = gTimeMs;
-                field_30 = 2000;
-                field_34 = 1;
+                timer_start = gTimeMs;
+                timer_duration = 2000;
+                timer_started = 1;
                 break;
             }
         }
@@ -697,7 +697,7 @@ check:
         ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     }
     if (next != 0xc8 && m_pSubTask->MakeAbortable(ped, 1, 0))
-        return Func_646740(next, ped);
+        return CreateSubTask(next, ped);
     if (m_PedToKill)
         Func_687090(ped, m_PedToKill);
     return m_pSubTask;
@@ -706,7 +706,7 @@ check:
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CTaskComplexSeekEntityStandard;
 
 // 0x647560
-CTask* CTaskComplexKillPedOnFootMelee::Func_647560(int type, CPed* ped) {
+CTask* CTaskComplexKillPedOnFootMelee::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0xf4: {
             m_pauseTimer = -1;
@@ -754,7 +754,7 @@ CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
             if (m_target->m_physicalFlags & 0x100)
                 return sub;
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
-                return Func_647560(0x3fb, ped);
+                return CreateSubTask(0x3fb, ped);
             return sub;
         case 0xca:
         case 0x38b: {
@@ -768,7 +768,7 @@ CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
             d.z = m_targetPos.z - mine->z;
             double r = m_arriveRange;
             if (r * r > d.MagnitudeSqr() && m_pSubTask->MakeAbortable(ped, 1, 0))
-                return Func_647560(0x3fb, ped);
+                return CreateSubTask(0x3fb, ped);
             return sub;
         }
         case 0x3fb: {
@@ -782,7 +782,7 @@ CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
             d.z = m_targetPos.z - mine->z;
             double r = m_attackRange;
             if (!(r * r >= d.MagnitudeSqr()) && m_pSubTask->MakeAbortable(ped, 1, 0))
-                return Func_647560((ped->m_nPedFlags & 0x200000) ? 0xca : 0x38b, ped);
+                return CreateSubTask((ped->m_nPedFlags & 0x200000) ? 0xca : 0x38b, ped);
             return sub;
         }
         default:
@@ -790,12 +790,12 @@ CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
     }
     // the target is on the move (physical flag 0x100)
     if (m_pSubTask->MakeAbortable(ped, 1, 0))
-        return Func_647560(0xf4, ped);
+        return CreateSubTask(0xf4, ped);
     return sub;
 }
 
 // 0x647ae0
-CTask* CTaskComplexKillPedOnFootArmed::Func_647ae0(int type, CPed* ped) {
+CTask* CTaskComplexKillPedOnFootArmed::CreateSubTask(int type, CPed* ped) {
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     switch (type) {
         case 0x19f:
@@ -1237,7 +1237,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
 }
 
 // 0x649510
-CTask* CTaskComplexDestroyCar::Func_649510(int type, CPed* ped) {
+CTask* CTaskComplexDestroyCar::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x2c0:
             return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
@@ -1286,7 +1286,7 @@ CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
     }
     if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return m_pSubTask;
-    return this->Func_649510(next, ped);
+    return this->CreateSubTask(next, ped);
 }
 
 // The deleting dtors 0x6494a0, 0x649740, 0x649f70, 0x64a790, 0x64aa20 and 0x64aa90 (each with its ~ inlined) are
@@ -1296,7 +1296,7 @@ CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
 
 // 0x649840
-CTask* CTaskComplexDestroyCarMelee::Func_649840(int type, CPed* a) {
+CTask* CTaskComplexDestroyCarMelee::CreateSubTask(int type, CPed* a) {
     // m_PauseTimer (+0x30): an int, -1 until the first sub-task takes the game time
     int* timeField = &m_PauseTimer;
     switch (type) {
@@ -1424,7 +1424,7 @@ CTask* CTaskComplexKillAllThreats::CreateNextSubTask(CPed* p) {
     if (type != 0xcb) {
         if (type != 1000)
             return 0;
-        CPed* threat = Func_6421a0(p);
+        CPed* threat = FindFirstThreat(p);
         if (threat)
             return new CTaskComplexKillPedOnFoot(threat, -1, field_c, field_10, field_14, 1);
     }

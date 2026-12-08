@@ -87,7 +87,7 @@ char Func_4317b0_41e(CEntity* v, CVector* pos, int a, int b);        // 0x4317b0
 void MoveSearchLightToPointAndStop(int handle, float a, float b, float c, float d);   // 0x498ea0
 void Func_626020(int a0);                                           // 0x626020 (PlayerPed.cpp)
 extern char g_9146a2;                                               // 0x9146a2
-extern float g_9146a4;                                              // 0x9146a4
+extern float gTwoPlayerMaxDistance;                                              // 0x9146a4
 char g_9e2365 = 0;                                             // 0x9e2365
 extern char g_9e2366_562;                                           // 0x9e2366
 // 0x49ccb0
@@ -878,9 +878,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(2);
             ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->Func_719ba0(ScriptModel_lb7(gScriptParams[1].iParam));
             return 0;
-        case 0x6f1: // float g_9146a4 = param 0, flag g_9146a2 = 1
+        case 0x6f1: // float gTwoPlayerMaxDistance = param 0, flag g_9146a2 = 1
             CollectParameters(1);
-            g_9146a4 = gScriptParams[0].fParam;
+            gTwoPlayerMaxDistance = gScriptParams[0].fParam;
             g_9146a2 = 1;
             return 0;
         case 0x6f2: // flag g_9146a2 = 0

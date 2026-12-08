@@ -37,7 +37,7 @@
 RwTexture* Func_7650c0(RwTexture* tex, void* data);                                         // 0x7650c0: destroy callback
 DWORD TimerRead();                                                                       // 0x57a890: time counter
 unsigned TimerFreq();                                                                    // 0x57a840: its frequency
-extern int gField_d19020;  // 0xd19020: WinMain state
+extern int gWinMainState;  // 0xd19020: WinMain state
 int gTexReadCount; // 0xd14000
 float gTexReadAvg; // 0xd13ffc average seconds per texture (state 8 only)
 bool gField_d1400c; // 0xd1400c anisotropic filtering wanted
@@ -61,7 +61,7 @@ void* Func_7650e0(void* stream) {
     RwTexture* tex;
     if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
         return 0;
-    if (gField_d19020 == 8) {
+    if (gWinMainState == 8) {
         double t1 = (double)TimerRead();
         double now = t1 / (double)TimerFreq();
         int n = gTexReadCount + 1;
@@ -105,7 +105,7 @@ void* ReadTxdFromStream(void* stream) {
             RwTexture* tex;
             if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
                 goto fail;
-            if (gField_d19020 == 8) {
+            if (gWinMainState == 8) {
                 double t1 = (double)TimerRead();
                 double now = t1 / (double)TimerFreq();
                 int n = gTexReadCount + 1;
@@ -141,7 +141,7 @@ static bool ReadTxdTexture_765(void* stream, void* txd) {
     RwTexture* tex;
     if (!gRwEngineInstance->stdFunc[26](stream, &tex, size2))
         return false;
-    if (gField_d19020 == 8) {
+    if (gWinMainState == 8) {
         double t1 = (double)TimerRead();
         double now = t1 / (double)TimerFreq();
         int n = gTexReadCount + 1;
@@ -211,7 +211,7 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
 void Func_552d70();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
 void LoadingScreen(const char* title, const char* text, const char*);              // 0x54e240
-int g_ca3dbc; // 0xca3dbc wait-loop done flag
+int gQuitFlag; // 0xca3dbc wait-loop done flag
 short g_c00748; // 0xc00748
 short g_c004d8; // 0xc004d8
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
@@ -219,11 +219,11 @@ int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 int FileClose(FILE* f);                             // 0x548970
 
 // Callees and data of Func_765890 (draft; placeholders, addresses in comments).
-bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a);           // 0x54da10
+bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short a);           // 0x54da10
 void Func_77aa40();                                                            // 0x77aa40
 void Func_737110();                                                            // 0x737110
-void Func_7615a0();                                                            // 0x7615a0
-void Func_59c870();                                                            // 0x59c870
+void SetDefaultRenderStates();                                                            // 0x7615a0
+void DrawLoadingScreen();                                                            // 0x59c870
 void Font_736e90(unsigned char a, unsigned char b);                                                // 0x736e90
 void Font_736e80(unsigned char a);                                                       // 0x736e80
 void FontSetScale(float x, float y);                                            // 0x736c00
@@ -242,11 +242,11 @@ void Func_765890(int a, int b, const char* c) {
     float f8, fc, f10, f14, f18, fx;
     CRGBA tmpc; // the original builds each colour in one stack slot (the constructor at 72f340 returns the object)
     Func_77aa40();
-    if (!Func_54da10(0, 0, 0, 0, 0, 0, 0xff))
+    if (!BeginClearedFrame(0, 0, 0, 0, 0, 0, 0xff))
         return;
     Func_737110();
-    Func_7615a0();
-    Func_59c870();
+    SetDefaultRenderStates();
+    DrawLoadingScreen();
     f18 = (float)200.0 * ((float)gScreenW / (float)640.0);
     fc = (float)240.0 * ((float)gScreenH / (float)448.0);
     f10 = ((float)gScreenW / (float)640.0) * (float)440.0;
@@ -300,15 +300,15 @@ void Func_7657e0(int* a, int* b, int* c, int* d) {
 
 // 0x765b40
 void Func_765b40(int a, int b, const char* c) {
-    while (g_ca3dbc == 0) {
+    while (gQuitFlag == 0) {
         Func_765890(a, b, c);
         Func_552d70();
         CPad::GetPad(0);
         if (g_c00748 != 0 && g_c004d8 == 0) break;
     }
-    g_ca3dbc = 0;
+    gQuitFlag = 0;
     LoadingScreen(0, 0, 0);
-    g_ca3dbc = 1;
+    gQuitFlag = 1;
 }
 
 // ---- Haiku first draft: 0x765bc0 allocates 0x800 bytes (result unused, EH frame), then a 0x10-byte

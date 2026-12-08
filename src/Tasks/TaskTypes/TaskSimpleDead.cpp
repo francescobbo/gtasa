@@ -93,7 +93,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
     }
     if (lean) {
         CMatrixLink* m = ped->m_matrix;
-        float* f = &ped->field_578.x;
+        float* f = &ped->m_surfaceNormal.x;
         float a = m->up.y * f[1] + f[0] * m->up.x + m->up.z * f[2];
         float b = m->right.y * f[1] + m->right.x * f[0] + m->right.z * f[2];
         if (b < -1.0)

@@ -15,10 +15,10 @@
 CTaskComplexSunbathe::CTaskComplexSunbathe(CObject* t, unsigned char b) {
     m_bStartStanding = b;
     field_d = m_bBeachAnimsReferenced = m_bSunbatheAnimsReferenced = m_bAborted = 0;
-    field_14.start = 0;
-    field_14.length = 0;
-    field_14.set = false;
-    field_14.reset = false;
+    sunbathe_time.start = 0;
+    sunbathe_time.length = 0;
+    sunbathe_time.set = false;
+    sunbathe_time.reset = false;
     m_pTowel = t;
     if (t) {
         t->RegisterReference((CEntity**)&m_pTowel);
@@ -50,7 +50,7 @@ extern unsigned char gClockHours;  // 0xbfd4c7
 int Func_651510(short w);          // 0x651510
 // sunbathing weather: 10:00 to 17:59 and a sunny weather type
 // 0x654450
-int Func_654450() {
+int IsSunbathingWeather() {
     if ((unsigned char)(gClockHours - 10) > 7)
         return 0;
     unsigned short w = (unsigned short)gNewWeather;

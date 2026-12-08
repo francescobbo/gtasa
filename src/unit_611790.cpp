@@ -131,7 +131,7 @@ int CTaskComplexBeStill::GetTaskType() { return 274; }
 CTaskSimpleWaitUntilLeaderAreaCodesMatch::CTaskSimpleWaitUntilLeaderAreaCodesMatch(CPed* leader)
     : CTaskSimpleWaitUntilAreaCodesMatch(leader) {
     field_24 = 0;
-    field_34 = 0;
+    leader_task_found = 0;
 }
 
 // 0x611eb0

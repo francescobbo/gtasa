@@ -113,7 +113,7 @@ bool CTaskComplexArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) { return m_
 CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() {
     field_c = field_c & 252 | 4;
     m_Pursuer = 0;
-    field_14 = 0;
+    ped_to_arrest = 0;
 }
 
 // 0x6b8cc0
@@ -222,7 +222,7 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(CPlaceable* ped) {
             }
         }
     }
-    CPed** slot = &field_14;
+    CPed** slot = &ped_to_arrest;
     if (*slot) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     CWanted* wanted = FindPlayerWanted(-1);
     if (best &&wanted->SetPursuitCop(ped)) {
@@ -302,7 +302,7 @@ static inline float* PosOf_6b8810(CPlaceable* e) {
 // 0x6b9570
 // Nearest of the 5 entries in the pool at *(this + 0x10) + 0x7ac to `ped`, measured from ped's position.
 // `flag` == 0 also takes the current target (this+0xc) as the first candidate. Returns the chosen entry or 0.
-CPed* CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
+CPed* CTaskComplexKillCriminal::FindNearestCriminal(CPed* ped, char flag) {
     float bestDist = 0.0f;
     CPed* best = 0;
     CPed* cur = this->m_Criminal;
@@ -315,7 +315,7 @@ CPed* CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
         bestDist = dz * dz + dy * dy + dx * dx;
         best = cur;
     }
-    void** pool = (void**)this->field_10->field_7ac;
+    void** pool = (void**)this->field_10->m_apCriminals;
     for (int i = 5; i != 0; --i, ++pool) {
         void* cand = *pool;
         if (!cand || !(0.0f < ((CPed*)cand)->m_fHealth) || cand == (void*)cur) continue;
@@ -333,7 +333,7 @@ CPed* CTaskComplexKillCriminal::Func_6b9570(CPed* ped, char flag) {
 // 0x6b96c0
 // Makes `ped` this task's current target when it qualifies: it must be in the pool at +0x7ac with a positive
 // +0x540. Recurses into the sibling task at +0x7a8 when that one is flagged. Returns al.
-bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
+bool CTaskComplexKillCriminal::TrySetTarget(CPed* ped) {
     CPed* cur = this->m_Criminal;
     if (ped == cur) return true;
     if (!ped) return false;
@@ -343,7 +343,7 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
     if (owner && owner->GetTaskType() == 0x3e8) {
         if (!owner->MakeAbortable(ped, 1, 0)) return false;
     }
-    void** pool = (void**)this->field_10->field_7ac;
+    void** pool = (void**)this->field_10->m_apCriminals;
     int i = 0;
     for (; i < 5; ++i) {
         if (pool[i] == ped && 0.0f < ped->m_fHealth) break;
@@ -353,11 +353,11 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
     if (*slot) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = ped;
     ((CEntity*)ped)->RegisterReference((CEntity**)slot);
-    CPed* sib = this->field_10->field_7a8;
+    CPed* sib = this->field_10->m_pCopPartner;
     if (sib && (sib->m_nPedFlags & 0x100)) {
         CPedIntelligence* mgr = sib->m_intelligence;
         CTask* t = mgr->Func_61d280(0x451);
-        if (t) ((CTaskComplexKillCriminal*)t)->Func_6b96c0(ped);
+        if (t) ((CTaskComplexKillCriminal*)t)->TrySetTarget(ped);
     }
     field_19 = 0;
     return true;
@@ -367,7 +367,7 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
 // Builds the task for `ev` (a switch on the task-type code) for the ped `ped`. Each case allocates its object
 // with TaskNew and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
-CTask* CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
+CTask* CTaskComplexCopInCar::CreateSubTask(int ev, CPed* ped) {
     CVehicle* myPed = this->field_c;
     CPed* pedPtr = ped;
     switch (ev) {
@@ -437,8 +437,8 @@ CTask* CTaskComplexPolicePursuit::CreateSubTask(int type, CPed* ped) {
         return new CTaskSimpleStandStill(0, false, false, 8.0f);
     if (type == 0x1a5)
         return new CTaskSimpleScratchHead();
-    if (type == 0x44d && field_14 != 0)
-        return new CTaskComplexArrestPed((CPed*)(intptr_t)field_14);
+    if (type == 0x44d && ped_to_arrest != 0)
+        return new CTaskComplexArrestPed((CPed*)(intptr_t)ped_to_arrest);
     return 0;
 }
 
@@ -632,8 +632,8 @@ CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     CCopPed* cop = m_Pursuer;
     if (cop && FindPlayerPed(-1))
         (FindPlayerWanted(-1))->RemovePursuitCop(cop);
-    if (field_14)
-        ((CEntity*)field_14)->CleanUpOldReference((CEntity**)&field_14);
+    if (ped_to_arrest)
+        ((CEntity*)ped_to_arrest)->CleanUpOldReference((CEntity**)&ped_to_arrest);
 }
 
 // emitted with the vtable here; its address is in the 0x6bd391 row
@@ -681,7 +681,7 @@ unsigned char Func_760870();              // 0x760870
 
 // 0x6b89e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
+void CTaskSimpleArrestPed::StartArrestAnim(CPed* param_2) {
     CTaskSimpleArrestPed* param_1 = this;
     unsigned int* puVar1;
     int iVar2;
@@ -729,7 +729,7 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
             ped->GiveWeapon(0x16, 10, 0);
             ped->SetCurrentWeapon(0x16);
         }
-        Func_6b89e0(ped);
+        StartArrestAnim(ped);
         return false;
     }
     CVector pos;
@@ -887,7 +887,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* a1, int a2, CEvent* ev) {
                         if (((intptr_t)m_Criminal) != 0 && DistXY_6b8810(m_Criminal, a1) >= 625.0f)
                             skip = true;
                         if (!skip)
-                            Func_6b96c0((CPed*)ev->GetSourceEntity());
+                            TrySetTarget((CPed*)ev->GetSourceEntity());
                     }
                 }
             }
@@ -975,7 +975,7 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
         if (driver == ped) {
             cop->field_7c0 = 1;
             cop = field_10;
-            if (!cop->field_7a8) {
+            if (!cop->m_pCopPartner) {
                 CVehicle* v = cop->m_pVehicle;
                 for (int i = 0; i < v->m_nMaxPassengers; i++) {
                     CPed* p = v->m_passengers[i];
@@ -985,14 +985,14 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
                     }
                 }
             }
-            if (field_10->field_7a8)
-                Hate_6badf0(field_10->field_7a8, m_Criminal, 0x451);
+            if (field_10->m_pCopPartner)
+                Hate_6badf0(field_10->m_pCopPartner, m_Criminal, 0x451);
         } else {
             if (driver && driver->m_pedType == 6) {
                 cop->SetPartner((CCopPed*)driver);
                 field_10->m_pVehicle->m_driver->field_7c0 = 1;
             }
-            CPed* partner = field_10->field_7a8;
+            CPed* partner = field_10->m_pCopPartner;
             if (!partner) {
                 field_10->field_7c0 = 1;
                 if (SubIs_6badf0(m_pSubTask, 0x2c0))
@@ -1004,7 +1004,7 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
             } else if (partner->field_7c0 != 0) {
                 CTask* t = partner->m_intelligence->Func_61d280(0x451);
                 if (!t || ((CTaskComplexKillCriminal*)t)->m_Criminal != m_Criminal) {
-                    Hate_6badf0(field_10->field_7a8, m_Criminal, 0x451);
+                    Hate_6badf0(field_10->m_pCopPartner, m_Criminal, 0x451);
                     return 0;
                 }
                 field_10->field_7c0 = 0;
@@ -1033,7 +1033,7 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
             result = KillOnFoot_6badf0(crim, ped);
         }
     } else {
-        CPed* partner = cop->field_7a8;
+        CPed* partner = cop->m_pCopPartner;
         if (!partner || !(0.0f < partner->m_fHealth))
             cop->field_7c0 = 1;
         if (SubIs_6badf0(m_pSubTask, 1000))
@@ -1093,7 +1093,7 @@ LAB_006bb488:
 // 0x6bb6b0
 // The next subtask after the one that ended (its type decides): drive / enter a car, go on foot, give up.
 CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* ped) {
-    CPed* partner = field_10->field_7a8;
+    CPed* partner = field_10->m_pCopPartner;
     int prev = m_pSubTask->GetTaskType(); // sic: no null test
     CPed* crim;
     if (prev > 0x2c0) {
@@ -1114,8 +1114,8 @@ CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* ped) {
         // prev == 1000: the on-foot attack ended
         CPed* cand = m_Criminal;
         if (!cand || cand->m_fHealth <= 0.0f)
-            cand = (CPed*)(intptr_t)Func_6b9570(ped, 1);
-        if (cand && Func_6b96c0(cand)) {
+            cand = (CPed*)(intptr_t)FindNearestCriminal(ped, 1);
+        if (cand && TrySetTarget(cand)) {
             CTask* t = KillOnFoot_6badf0(m_Criminal, ped);
             return t; // field_19 stays
         }
@@ -1206,8 +1206,8 @@ CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* ped) {
                 return 0;
             return Chase_6badf0(ped, m_Criminal);
         }
-        CPed* cand = (CPed*)(intptr_t)Func_6b9570(ped, 1);
-        if (!cand || !Func_6b96c0(cand)) {
+        CPed* cand = (CPed*)(intptr_t)FindNearestCriminal(ped, 1);
+        if (!cand || !TrySetTarget(cand)) {
             if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
                 ped->m_pVehicle->m_vehicleLowerFlagBytes[1] &= 0x7f;
             if (!partnerOut) {
@@ -1291,7 +1291,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
     }
     if (g_bffc44 == 0) return 0;
 
-    fVar2 = field_10->field_7a8;
+    fVar2 = field_10->m_pCopPartner;
     other = fVar2;
     if (field_10->field_7c0 == 0 && (fVar2 == 0 || fVar2->m_fHealth <= 0.0f)) {
         field_10->field_7c0 = 1;
@@ -1304,7 +1304,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
         if (((intptr_t)this->m_Criminal) == 0 || this->m_Criminal->m_fHealth <= 0.0f) {
             iVar6 = owner->GetTaskType();
             if (iVar6 == 1000 ||
-                ((nearest = Func_6b9570(ped, 1)) != 0 && Func_6b96c0(nearest)) ||
+                ((nearest = FindNearestCriminal(ped, 1)) != 0 && TrySetTarget(nearest)) ||
                 owner->GetTaskType() == 700 || owner->GetTaskType() == 0x2bd)
                 goto LAB_006bceec;
             if (ped->m_pVehicle == 0) {

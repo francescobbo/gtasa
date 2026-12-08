@@ -16,7 +16,7 @@ typedef char MenuPageEntry_size_check[sizeof(MenuPageEntry) == 0x12 || sizeof(vo
 
 struct MenuPage { // 0xe2 bytes
     char title[8];             // +0x0 GXT key of the page title, read as a C string (the first byte tested for none)
-    unsigned char prevScreen;  // +0x8 the screen Func_587310 returns to (by use: m_nCurrentScreen is set from it)
+    unsigned char prevScreen;  // +0x8 the screen SwitchPage returns to (by use: m_nCurrentScreen is set from it)
     signed char prevItem;      // +0x9 the item selected there (by use: m_nCurrentScreenItem is set from it)
     MenuPageEntry rows[12];    // +0xa
 };

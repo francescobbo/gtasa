@@ -32,7 +32,7 @@ short g_c00798; // 0xc00798
 
 // Unit 0x778630-0x778f60 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): memory
 // allocation wrappers.
-extern CMemoryHeap gPool_d189f0; // 0xd189f0: small blocks (<= 0x800)
+extern CMemoryHeap gSmallBlockHeap; // 0xd189f0: small blocks (<= 0x800)
 extern CMemoryHeap gPool_d189a8; // 0xd189a8
 extern CMemoryHeap gPool_d18a38; // 0xd18a38
 
@@ -40,7 +40,7 @@ extern CMemoryHeap gPool_d18a38; // 0xd18a38
 // 0x778630
 void* PoolAlloc(unsigned size) {
     void* p;
-    if (size > 0x800 || !(p = gPool_d189f0.Malloc(size)))
+    if (size > 0x800 || !(p = gSmallBlockHeap.Malloc(size)))
         p = gPool_d189a8.Malloc(size);
     return p;
 }
@@ -139,7 +139,7 @@ void Func_778970(char* p); // 0x778970
 // 0x778a50
 void* Func_778a50(void* p, unsigned size) {
     CMemoryHeap& r18a38 = gPool_d18a38;
-    CMemoryHeap& r189f0 = gPool_d189f0;
+    CMemoryHeap& r189f0 = gSmallBlockHeap;
     CMemoryHeap& r189a8 = gPool_d189a8;
     char* cp = (char*)p;
     void* nv;
@@ -153,7 +153,7 @@ void* Func_778a50(void* p, unsigned size) {
     } else {
         if (size > 0x800)
             return r189a8.Realloc(p, size);
-        nv = gPool_d189f0.Malloc(size);
+        nv = gSmallBlockHeap.Malloc(size);
         if (!nv)
             nv = gPool_d189a8.Malloc(size);
     }
@@ -188,8 +188,8 @@ bool CPad::Func_778d90() { // `this` unused
     return g_c00786 && !g_c00516;
 }
 
-int g_d189a0; // 0xd189a0 live block count
-int g_d189a4; // 0xd189a4 live block bytes (incl. 0x10 header)
+int gLiveBlockCount; // 0xd189a0 live block count
+int gLiveBlockBytes; // 0xd189a4 live block bytes (incl. 0x10 header)
 unsigned* g_d189dc; // 0xd189dc
 extern char g_bd6f3e;                     // 0xbd6f3e
 void MakeSpaceFor(unsigned bytes); // 0x40f2e0
@@ -216,8 +216,8 @@ void Func_7788f0(unsigned limit, int param) {
 void Func_778970(char* p) {
     int n = ((tMemBlockHeader*)p)[-1].size + 0x10;
     int idx = ((tMemBlockHeader*)p)[-1].idx;
-    g_d189a0 = g_d189a0 + 1;
-    g_d189a4 = g_d189a4 + n;
+    gLiveBlockCount = gLiveBlockCount + 1;
+    gLiveBlockBytes = gLiveBlockBytes + n;
     if (idx != -1) {
         g_d18988[idx] += n;
         g_d18984[idx] += 1;
@@ -229,8 +229,8 @@ void Func_7789b0(char* p) {
     if (p) {
         int n = ((tMemBlockHeader*)p)[-1].size + 0x10;
         int idx = ((tMemBlockHeader*)p)[-1].idx;
-        g_d189a0 = g_d189a0 - 1;
-        g_d189a4 = g_d189a4 - n;
+        gLiveBlockCount = gLiveBlockCount - 1;
+        gLiveBlockBytes = gLiveBlockBytes - n;
         if (idx != -1) {
             g_d18988[idx] -= n;
             g_d18984[idx] -= 1;
@@ -241,14 +241,14 @@ void Func_7789b0(char* p) {
 int g_d1898c; // 0xd1898c
 int g_d189ec; // 0xd189ec
 int g_d18a34; // 0xd18a34
-int g_d18a80[16]; // 0xd18a80 pushed values
-int g_d18ac0; // 0xd18ac0 pushed count
+int gPushedValues[16]; // 0xd18a80 pushed values
+int gPushedCount; // 0xd18ac0 pushed count
 
 // 0x7789f0
 void Func_7789f0(int a0) {
-    int n = g_d18ac0;
-    g_d18a80[n] = g_d1898c;
-    g_d18ac0 = n + 1;
+    int n = gPushedCount;
+    gPushedValues[n] = g_d1898c;
+    gPushedCount = n + 1;
     g_d1898c = a0;
     g_d189ec = a0;
     g_d18a34 = a0;
@@ -259,8 +259,8 @@ void Func_778bd0(unsigned size) {
     char* q = (char*)gPool_d18a38.Malloc(size);
     int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
     int idx = ((tMemBlockHeader*)q)[-1].idx;
-    g_d189a0++;
-    g_d189a4 += bytes;
+    gLiveBlockCount++;
+    gLiveBlockBytes += bytes;
     if (idx != -1) {
         g_d18988[idx] += bytes;
         g_d18984[idx]++;
@@ -272,8 +272,8 @@ void* Func_778c20(unsigned size, int align) {
     char* q = (char*)gPool_d18a38.Malloc(size + align);
     int bytes = ((tMemBlockHeader*)q)[-1].size + 0x10;
     int idx = ((tMemBlockHeader*)q)[-1].idx;
-    g_d189a0++;
-    g_d189a4 += bytes;
+    gLiveBlockCount++;
+    gLiveBlockBytes += bytes;
     if (idx != -1) {
         g_d18988[idx] += bytes;
         g_d18984[idx]++;
@@ -285,13 +285,13 @@ void* Func_778c20(unsigned size, int align) {
 
 // 0x778c80
 void Func_778c80(int n) {
-    g_d18a80[g_d18ac0] = g_d1898c;
-    g_d18ac0++;
-    g_d189a4 = 0;
-    g_d18a80[g_d18ac0] = 1;
+    gPushedValues[gPushedCount] = g_d1898c;
+    gPushedCount++;
+    gLiveBlockBytes = 0;
+    gPushedValues[gPushedCount] = 1;
     g_d18988 = (int*)malloc(n * sizeof(int));
     g_d18984 = (int*)malloc(n * sizeof(int));
-    g_d1898c = g_d18a80[g_d18ac0];
+    g_d1898c = gPushedValues[gPushedCount];
     g_d189ec = g_d1898c;
     g_d18a34 = g_d1898c;
     for (int i = 0; i < n; i++) {

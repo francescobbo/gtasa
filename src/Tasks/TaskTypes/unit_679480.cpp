@@ -1083,7 +1083,7 @@ CTask* CTaskComplexHitPedWithCar::CreateSubTask(int type) {
         case 0x19e:
             return new CTaskSimpleHitFromBehind();
         case 0x1f6:
-            return new CTaskComplexEvasiveStep(m_Veh, &field_1c);
+            return new CTaskComplexEvasiveStep(m_Veh, &evasive_pos);
         case 0x1fa:
             return new CTaskSimpleKillPedWithCar(m_Veh, m_ImpulseMag);
         case 0x1fb:
@@ -1104,8 +1104,8 @@ CTask* CTaskComplexHitPedWithCar::CreateFirstSubTask(CPed* p) {
     if (Func_67a130(ped))
         return new CTaskSimpleHurtPedWithCar(m_Veh, m_ImpulseMag);
     CVector direction;
-    field_1c = *Func_67a1a0(&direction, ped, m_Veh);
-    return new CTaskComplexEvasiveStep(m_Veh, &field_1c);
+    evasive_pos = *Func_67a1a0(&direction, ped, m_Veh);
+    return new CTaskComplexEvasiveStep(m_Veh, &evasive_pos);
 }
 
 // 0x67ca60 target: ??_GCTaskComplexEvasiveDiveAndGetUp@@UAEPAXI@Z

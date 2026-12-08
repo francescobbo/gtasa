@@ -695,7 +695,7 @@ bool CBrains::IsObjectWithinBrainActivationRange(CObject* e, CVector* player) {
     return false;
 }
 
-int Func_586840(const char* name, int type); // 0x586840 zone index by name
+int GetNavZoneIndexByName(const char* name, int type); // 0x586840 zone index by name
 int FindIplSlot(const char* name);           // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
 int GetPedTypeBit(int a0); // 0x6251d0
@@ -705,7 +705,7 @@ void StrUpper(char* s);                     // 0x735d70 (a-z upper-cased in plac
 void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
 extern CAudioEngine AudioEngine;                  // 0x93c998
-int Func_586840(const char* name, int type); // 0x586840 navigation zone index by name
+int GetNavZoneIndexByName(const char* name, int type); // 0x586840 navigation zone index by name
 unsigned int Func_4a0d60(int a, int b);                   // 0x4a0d60
 unsigned char* Func_4a0d20(int key);                      // 0x4a0d20
 void Func_4a1fe0(int id, int unused);                     // 0x4a1fe0 (unit_49f47b.cpp)
@@ -1167,7 +1167,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                 return 0;
             CTaskComplexUseSequence* t = new CTaskComplexUseSequence(seq);
             t->field_10 = a;
-            t->field_14 = b;
+            t->nested_progress = b;
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -1209,7 +1209,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             char name[8];
             ReadTextLabel(name, 8);
             CollectParameters(1);
-            short z = (short)Func_586840(name, 2);
+            short z = (short)GetNavZoneIndexByName(name, 2);
             unsigned short zi = gNavigZones_c309a0[z].m_ZoneInfoIndex;
             gScriptParams[0].iParam = gZoneInfos[zi].GangStrength[gScriptParams[0].iParam];
             StoreParameters(1);
@@ -1357,7 +1357,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             char name[8];
             ReadTextLabel(name, 8);
             CollectParameters(2);
-            short i = (short)Func_586840(name, 2);
+            short i = (short)GetNavZoneIndexByName(name, 2);
             if (i >= 0)
                 gZoneInfos[(unsigned short)gNavigZones_c309a0[i].m_ZoneInfoIndex].GangStrength[gScriptParams[0].iParam] = (char)gScriptParams[1].iParam;
             return 0;

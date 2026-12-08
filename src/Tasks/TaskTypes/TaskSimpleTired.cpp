@@ -37,7 +37,7 @@ bool CTaskSimpleTired::MakeAbortable(CPed* ped, int b, CEvent* ev) {
 }
 
 // 0x653000
-void CTaskSimpleTired::Func_653000(CPed* ped) {
+void CTaskSimpleTired::StartAnim(CPed* ped) {
     ped->SetMoveState(1);
     ped->Vfunc23();
     m_TiredDurationMs_Copy = m_TiredDurationMs;

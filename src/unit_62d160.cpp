@@ -95,7 +95,7 @@ extern float g_c98fb8; // 0xc98fb8
 extern float g_c9bce8; // 0xc9bce8
 char g_c9d00b; // 0xc9d00b
 char g_c9d00c; // 0xc9d00c
-char g_c9d00d; // 0xc9d00d
+char gPlayerNearBigRoad; // 0xc9d00d
 float g_c98fa0; // 0xc98fa0
 float g_c98fa4; // 0xc98fa4
 float g_c98fa8; // 0xc98fa8
@@ -124,7 +124,7 @@ bool AnySpecialCarFlag_4075e0();                                                
 void RequestModel_408b00(int id, int flags);                                    // 0x408b00
 int GetRegionalPedModel();                                                      // 0x408000
 int RandomRange(int lo, int hi);                                            // 0x407320 random int in [lo, hi)
-extern char g_c9d00d;                                                           // 0xc9d00d
+extern char gPlayerNearBigRoad;                                                           // 0xc9d00d
 int Func_5fa5a0(short type);                                                    // 0x5fa5a0
 extern const int g_8b7348_62d; // 0x8b7348 (1) the lo of the random range in 0x62e760 / 0x631af0, loaded from memory by both: the definition is in another unit (a const defined in this one folds the loads: tried a scalar, a definition at the end of the file and a {1, 5} array)
 extern const int g_8b734c_62d; // 0x8b734c (5) the hi of that range
@@ -448,7 +448,7 @@ float g_c98fc8_62e1; // 0xc98fc8 shares
 unsigned char gPopCyc_c9b388[12][2][20]; // 0xc9b388
 unsigned char gPopCyc_c9b568[12][2][20]; // 0xc9b568
 unsigned char gPopCyc_c9b748[12][2][20]; // 0xc9b748
-unsigned char gPopCyc_c9b928[12][2][20]; // 0xc9b928
+unsigned char gPopCycle[12][2][20]; // 0xc9b928
 unsigned char gPopCyc[12][2][20]; // 0xc9bb08
 extern float gFlt_943ff0;                                                     // 0x943ff0
 float g_93f8ac = 1.0f; // 0x93f8ac
@@ -520,7 +520,7 @@ void Func_62e150() {
     g_c98fb8 = gangs * L;
     g_c98fb4 = cops * L;
     g_c98fb0 = civs2 * L;
-    float M = (float)gPopCyc_c9b928[g_c98fe4][g_c98fe0][g_c98fdc];
+    float M = (float)gPopCycle[g_c98fe4][g_c98fe0][g_c98fdc];
     g_c98fac = dealers * M;
     g_c98fa8 = gangs * M;
     g_c98fa4 = cops * M;
@@ -550,7 +550,7 @@ void Func_62e5a0() {
     g_c98fe4 = h >> 1;
     CVector p = *FindPlayerCoors_560f20(gPlayerIndex);
     if (p.z < 950.0 || !gCurrentZoneInfo) {
-        gCurrentZoneInfo = GetZoneInfo(&p.x, &g_c98fd4);
+        gCurrentZoneInfo = GetZoneInfo(&p.x, &gPlayerZone);
         g_c98fdc = gCurrentZoneInfo->m_popFlags & 0x1f;
     }
     Func_62e150();
@@ -589,7 +589,7 @@ void InitPopulation() {
     g_c9d00a = 0;
     g_c9d00b = 0;
     g_c9d00c = 0;
-    g_c9d00d = 0;
+    gPlayerNearBigRoad = 0;
     g_c9d00e_d = 0;
     LoadPedGroups();
     LoadCarGroups();
@@ -858,7 +858,7 @@ void ReleaseVehiclePedModels(int vehModel) {
 }
 
 // 0x62f560
-float Func_62f560() { return g_c9d00d ? 1.7f : 1.0f; }
+float Func_62f560() { return gPlayerNearBigRoad ? 1.7f : 1.0f; }
 
 // 0x62f590
 void CIdList::Clear() {
@@ -1367,7 +1367,7 @@ static void DeletePed_62d(CPed* ped) {
 // The ped and its event objects are freed again on every refusal path.
 void* Func_630840(float* param_1, CEntity* param_2) {
     if (gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a4c) ||
-        (gCamera.field_970 && gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a94))) {
+        (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a94))) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
         CVector* pf = pl->m_matrix == 0 ? pl->m_placement.GetPos() : &pl->m_matrix->pos;
         float dy = param_1[1] - pf->y;
@@ -1388,7 +1388,7 @@ void* Func_630840(float* param_1, CEntity* param_2) {
     CEventScriptCommand ev(4, (CTask*)task, false);
     ped->m_intelligence->GetEventGroup()->Add(&ev, false);
     ped->field_470 |= 0x400000;
-    ped->field_756 = 0;
+    ped->m_shockValue = 0;
     ped->m_VehDeadInFrontOf = (CVehicle*)param_2;
     param_2->RegisterReference((CEntity**)&ped->m_VehDeadInFrontOf);
 
@@ -1967,7 +1967,7 @@ bool IsGlassModel(CEntity* e); // 0x46f6c0
 void Func_632380(CEntity* dummy) {
     if (!Func_62fe50(dummy))
         return;
-    CObject* obj = ((CDummyObject*)dummy)->Func_5b59b0();
+    CObject* obj = ((CDummyObject*)dummy)->GetRealObject();
     if (!obj)
         return;
     WorldRemove(dummy);
@@ -2001,7 +2001,7 @@ bool Func_62d4d0(int* type, int* model, bool a, bool b);                        
 void Func_630d30(int* model1, int* model2);                                                                                                 // 0x630d30 a couple's models (-1: none)
 float Func_6321b0(int type, CVector pos);                                                                                                   // 0x6321b0
 bool Func_62ee90(CVector* p);                                                                                                               // 0x62ee90
-int Func_654450();                                                                                                                          // 0x654450
+int IsSunbathingWeather();                                                                                                                          // 0x654450
 CPed* AddPed(int type, int model, CVector* pos, bool b);                                                                                    // 0x6301e0 creates a ped
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                               // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                       // 0x582a50 ground z
@@ -2329,7 +2329,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             if (hit) {
                 unsigned char surf = cp.surfaceB;
                 bool sand = gSurfaceInfos.Func_576ef0(surf) || surf == 0x22 || surf == 0xa0 || gCheatActive[41];
-                if (sand && (Func_654450() || gCheatActive[41])) {
+                if (sand && (IsSunbathingWeather() || gCheatActive[41])) {
                     bool clear = true;
                     CEntity* near_[2] = {0, 0};
                     if (Func_624980(&pos, 3.0f, 2, near_, 1, 1, 1)) {

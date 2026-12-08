@@ -54,7 +54,7 @@ bool CTaskComplexPartnerChat::MakeAbortable(CPed* ped, int priority, CEvent* eve
     if (!m_pSubTask->MakeAbortable(ped, priority, event))
         return false;
     if (m_conversationEnabled && m_pedConversationLoaded) {
-        Func_4f0270();
+        EndConversation();
         m_pedConversationLoaded = 0;
     }
     return true;
@@ -303,11 +303,11 @@ CTaskComplexChat::CTaskComplexChat(char first, CPed* partner, int a, short line)
     m_IsChatter = first;
     m_ChatPartner = partner;
     m_Stage = a;
-    field_18 = line;
+    speech_line = line;
     if (partner)
         partner->RegisterReference((CEntity**)&m_ChatPartner);
     field_1a = 0;
-    field_1c = 0;
+    frames_since_silent = 0;
 }
 
 // 0x6af140
@@ -323,7 +323,7 @@ CTaskComplexChat::~CTaskComplexChat() {
 
 // 0x6af1b0
 CTask* CTaskComplexChat::Clone() {
-    CTaskComplexChat* t = new CTaskComplexChat(m_IsChatter, m_ChatPartner, m_Stage, field_18);
+    CTaskComplexChat* t = new CTaskComplexChat(m_IsChatter, m_ChatPartner, m_Stage, speech_line);
     t->field_1a = field_1a; // sic: written even when the allocation failed
     return t;
 }
@@ -339,10 +339,10 @@ CTask* CTaskComplexChat::CreateFirstSubTask(CPed* p) {
     if (!m_ChatPartner)
         return 0;
     if (m_IsChatter) {
-        if (field_18 > -1)
-            ped->Say(field_18, 0, 1.0f, 0, 0, 0);
+        if (speech_line > -1)
+            ped->Say(speech_line, 0, 1.0f, 0, 0, 0);
         g_c97e88.Add(1, ped);
-        switch (field_18) {
+        switch (speech_line) {
             case 0xa4:
             case 0xa7:
             case 0xa8: {
@@ -385,7 +385,7 @@ CTask* CTaskComplexChat::ControlSubTask(CPed* p) {
             field_1a = 1;
             t->field_1a = 1;
         }
-        if (++field_1c > 50) {
+        if (++frames_since_silent > 50) {
             field_1a = 1;
             if (t)
                 t->field_1a = 1;
@@ -432,10 +432,10 @@ bool CTaskComplexWalkAlongsidePed::MakeAbortable(CPed* a, int b, CEvent* c) { re
 
 // 0x6af7e0
 CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed* ped, float r, int time, char a) {
-    field_1c = 0;
-    field_20 = 0;
-    field_24 = 0;
-    field_25 = 0;
+    timer_start = 0;
+    timer_interval = 0;
+    timer_started = 0;
+    timer_reset = 0;
     m_TargetDist = r;
     m_WaitForPed = ped;
     m_Timeout = time;
@@ -465,10 +465,10 @@ CTask* CTaskComplexWaitForPed::CreateFirstSubTask(CPed* p) {
     if (!m_WaitForPed)
         return 0;
     int interval = m_Timeout;
-    field_1c = gTimeMs;
-    field_20 = interval;
-    field_24 = 1;
-    field_28 = 0;
+    timer_start = gTimeMs;
+    timer_interval = interval;
+    timer_started = 1;
+    frame_counter = 0;
     return new CTaskSimpleStandStill(999999, false, false, 8.0f);
 }
 
@@ -488,12 +488,12 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* p) {
         ped->m_intelligence->GetEventGroup()->Add(&ev, false);
         return 0;
     }
-    if (field_24) {
-        if (field_25) {
-            field_1c = gTimeMs;
-            field_25 = 0;
+    if (timer_started) {
+        if (timer_reset) {
+            timer_start = gTimeMs;
+            timer_reset = 0;
         }
-        if ((unsigned)(field_1c + field_20) <= gTimeMs)
+        if ((unsigned)(timer_start + timer_interval) <= gTimeMs)
             return 0;
     }
     CVector d;
@@ -518,7 +518,7 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* p) {
     float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
     if (d2 < m_TargetDist * m_TargetDist)
         return 0;
-    if (m_LookAtPed && !field_28) {
+    if (m_LookAtPed && !frame_counter) {
         CEntity* o = (CEntity*)m_WaitForPed;
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -527,8 +527,8 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* p) {
         float a = GetRadianAngleBetweenPoints_54cae0(dx, dy, 0.0f, 0.0f);
         ped->m_fAimingRotation = LimitAngle(a);
     }
-    if (++field_28 > 10)
-        field_28 = 0;
+    if (++frame_counter > 10)
+        frame_counter = 0;
     return m_pSubTask;
 }
 
@@ -650,7 +650,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
                     CVector* f2 = ped->GetForward(&b);
                     unsigned char dir = GetNodeHeadingFromVector(-f1->x, -f2->y);
                     CTaskComplexWanderStandard* w = new CTaskComplexWanderStandard(4, dir, 1);
-                    w->Func_694980(gTimeMs + g_8bae54_6b0);
+                    w->SetMinNextScanTime(gTimeMs + g_8bae54_6b0);
                     (&ped->m_intelligence->m_TaskMgr)->SetTask(w, 4, 0);
                 }
                 m_partnerState = 6;
@@ -799,7 +799,7 @@ CTaskComplexPartnerChat::CTaskComplexPartnerChat(const char* name, CPed* partner
 // 0x6b0980
 CTaskComplexPartnerChat::~CTaskComplexPartnerChat() {
     if (m_conversationEnabled && m_pedConversationLoaded)
-        Func_4f0270();
+        EndConversation();
 }
 
 extern short gConversationLines[4][2]; // 0xbf0a28 the lines, two per exchange
@@ -992,8 +992,8 @@ static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     return (CTask*)s;
 }
 
-// 0x6b1a60 target: ?Func_6b1a60@CTaskComplexWalkAlongsidePed@@QAEPAVCTask@@HPAVCPed@@@Z
-__declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, CPed* p) {
+// 0x6b1a60 target: ?CreateSubTask@CTaskComplexWalkAlongsidePed@@QAEPAVCTask@@HPAVCPed@@@Z
+__declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::CreateSubTask(int type, CPed* p) {
     CPed* ped = p;
     switch (type) {
         case 0x2c0:
@@ -1101,7 +1101,7 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* p) {
                     }
                 }
             }
-            ((CTaskSimpleGoTo*)go)->Func_66a600(&target, 0.5f, false);
+            ((CTaskSimpleGoTo*)go)->SetTargetAndRadius(&target, 0.5f, false);
         }
         if (far && 4.0f > d2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
             field_14 = d;
@@ -1119,7 +1119,7 @@ CTask* CTaskComplexWalkAlongsidePed::CreateFirstSubTask(CPed* p) {
     if (!m_TargetPed)
         return 0;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
-        return Func_6b1a60(0x2c0, ped);
+        return CreateSubTask(0x2c0, ped);
     return NewSeek_6b1(this);
 }
 
@@ -1130,7 +1130,7 @@ CTask* CTaskComplexWalkAlongsidePed::CreateNextSubTask(CPed* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 0xcb:
         case 0x2c0:
-            return Func_6b1a60(0x38b, p);
+            return CreateSubTask(0x38b, p);
         case 0x38b: {
             return new CTaskSimpleStandStill(10, 0, 0, 8.0f);
         }

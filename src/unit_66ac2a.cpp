@@ -6,5 +6,5 @@
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* data) {
     CTaskSimpleCarAlign* t = (CTaskSimpleCarAlign*)data;
     t->m_anim = 0;
-    t->field_8 = 1;
+    t->anim_finished = 1;
 }

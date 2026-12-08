@@ -23,22 +23,22 @@
 
 // 0x6871a0
 CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CPed* leader, unsigned char i, CVector offset, float r) {
-    field_40 = 0;
-    field_44 = 0;
-    field_48 = 0;
+    timer_start = 0;
+    timer_interval = 0;
+    timer_started = 0;
     field_49 = 0;
     field_38 = r;
     bit2 = 1;
     bit4 = 1;
     field_c = g;
-    field_3c = i;
-    field_2c = offset;
+    group_index = i;
+    offset_copy = offset;
     field_20 = offset;
     field_10 = leader;
     if (field_10) {
         field_10->RegisterReference((CEntity**)&field_10);
         CEntity* e = (CEntity*)field_10;
-        field_14 = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
+        leader_pos = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
     }
     bit0 = 0;
     bit1 = 0;
@@ -76,7 +76,7 @@ bool CTaskComplexGangFollower::MakeAbortable(CPed* ped, int priority, CEvent* ev
 
 // 0x687390
 CTask* CTaskComplexGangFollower::Clone() {
-    CTaskComplexGangFollower* t = new CTaskComplexGangFollower(field_c, field_10, field_3c, field_20, field_38);
+    CTaskComplexGangFollower* t = new CTaskComplexGangFollower(field_c, field_10, group_index, field_20, field_38);
     t->bit2 = bit2;
     return t;
 }
@@ -115,7 +115,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     CPed* leader = field_10;
     int m = (leader->m_intelligence)->GetMoveStateFromGoToTask();
     bool running = m == 4 || m == 6 || m == 7;
-    field_20 = Func_687420();
+    field_20 = GetFollowOffset();
     CVector* lp = Pos_687(leader);
     CVector* pp = Pos_687(ped);
     CVector d;
@@ -176,7 +176,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
                         }
                     }
                 }
-                ((CTaskSimpleGoTo*)go)->Func_66a600(&target, 0.5f, 0);
+                ((CTaskSimpleGoTo*)go)->SetTargetAndRadius(&target, 0.5f, 0);
             }
             if (stuck && 64.0f > dist2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
                 field_20 = d;
@@ -201,12 +201,12 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     }
     if (!field_c->field_2d0 && !bit3 && field_c->membership.CountMembers() > 3 && RandomRange(0, 2000) == 500)
         bit1 = 1;
-    if (field_48) {
+    if (timer_started) {
         if (field_49) {
-            field_40 = gTimeMs;
+            timer_start = gTimeMs;
             field_49 = 0;
         }
-        if ((unsigned)(field_44 + field_40) <= gTimeMs && ped->m_rwObject) {
+        if ((unsigned)(timer_interval + timer_start) <= gTimeMs && ped->m_rwObject) {
             RwMatrix* mat = &ped->m_rwObject->parent->modelling;
             if (mat) {
                 CVector v;
@@ -218,7 +218,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
                     fx->Func_4b1a50(ped, 5);
                     fx->PlayAndKill();
                 }
-                field_48 = 0;
+                timer_started = 0;
             }
         }
     }
@@ -247,10 +247,10 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
                 gIkMgr.Func_636020(ped, 250);
             ped->field_474 |= 0x400000;
             if ((a2 && 0.5f > a2->currentTime) || (!(a2 && 0.5f > a2->currentTime) && a4 && 0.5f > a4->currentTime)) {
-                if (!field_48) {
-                    field_40 = gTimeMs;
-                    field_44 = 0xa8c;
-                    field_48 = 1;
+                if (!timer_started) {
+                    timer_start = gTimeMs;
+                    timer_interval = 0xa8c;
+                    timer_started = 1;
                 }
             }
         }

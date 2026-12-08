@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 
-// the wander-cop ctor is inlined in the original (out of line here: it is in unit_465600.cpp)
+// the wander-cop ctor is inlined in the original (out of line here: it is in TaskComplexWanderCop.cpp)
 // 0x49f280
 CTaskComplexBeCop::CTaskComplexBeCop(int moveState, unsigned char dir, CTask* sub)
     : CTaskComplexWanderCop(moveState, dir) {

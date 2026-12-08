@@ -3,7 +3,7 @@
 // The four slot accessors of CTaskSimpleIKManager (RTTI 0x8b92dc): its +0x8 holds the four IK chain tasks.
 
 // 0x655da0
-void CTaskSimpleIKManager::Func_655da0(int a0) {
+void CTaskSimpleIKManager::ClearSlot(int a0) {
     CTaskSimpleIKChain* p = m_IKChainTasks[a0];
     if (p) {
         delete p;
@@ -28,7 +28,7 @@ int CTaskSimpleIKManager::AddIKChainTask(CTaskSimpleIKChain* a0, int a1) {
 }
 
 // 0x655dd0
-char CTaskSimpleIKManager::Func_655dd0(int a0) { return m_IKChainTasks[a0] == 0; }
+char CTaskSimpleIKManager::IsSlotEmpty(int a0) { return m_IKChainTasks[a0] == 0; }
 
 // 0x655df0
 CTaskSimpleIKChain* CTaskSimpleIKManager::GetTaskAtSlot(int a0) { return m_IKChainTasks[a0]; }

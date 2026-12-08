@@ -128,7 +128,7 @@ void UpdateEntryExits() {
             p.x = (e->m_entranceRect.right + e->m_entranceRect.left) * 0.5;
             p.y = (e->m_entranceRect.top + e->m_entranceRect.bottom) * 0.5;
             p.z = e->m_entranceZ;
-            if (!gCamera.IsSphereVisibleM(&p, 1.0f, &gCamera.field_a4c) && (!gCamera.field_970 || !gCamera.IsSphereVisibleM(&p, 1.0f, &gCamera.field_a94)))
+            if (!gCamera.IsSphereVisibleM(&p, 1.0f, &gCamera.field_a4c) && (!gCamera.m_bMirrorActive || !gCamera.IsSphereVisibleM(&p, 1.0f, &gCamera.field_a94)))
                 continue;
             if (busy || !GetIsTimeInRange(e->m_TimeOn, e->m_TimeOff))
                 continue;

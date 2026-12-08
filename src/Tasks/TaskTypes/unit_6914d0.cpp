@@ -144,13 +144,13 @@ void CTaskComplexGoToPointAndStandStill::SelectMoveState(CTaskSimpleGoToPoint* t
     float dy = q->y - t->m_vecTargetPoint.y;
     float d2 = dy * dy + dx * dx + 0.0f;
     if (d2 < r * r) {
-        t->field_8 = 4;
+        t->move_state = 4;
         return;
     }
     if (r2 * r2 > d2)
-        t->field_8 = 6;
+        t->move_state = 6;
     else
-        t->field_8 = 7;
+        t->move_state = 7;
 }
 
 // 0xcb: stand still (with flag 2 after a go-to: for as long as stopping from the ped's speed takes,

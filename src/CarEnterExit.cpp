@@ -52,7 +52,7 @@ static inline CTask* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int
     if (type == 0xcb)
         return new CTaskSimpleStandStill(-1, false, false, 8.0f);
     if (type == 0x387) {
-        t->Func_66e320();
+        t->GetWheelPosition();
         return new CTaskComplexGoToPointAndStandStill(4, &t->m_TargetPos, 0.5f, 2.0f, 0, 0);
     }
     return 0;
@@ -72,7 +72,7 @@ CTask* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
         }
     }
     if (m_pSubTask->GetSubTask() != 0 && m_pSubTask->GetSubTask()->GetTaskType() != 0xcb) {
-        Func_66e320();
+        GetWheelPosition();
         float dx = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.x - m_TargetPos.x;
         float dy = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.y - m_TargetPos.y;
         float dz = ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->m_vecTargetPoint.z - m_TargetPos.z;

@@ -315,7 +315,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
 // 0x4b4500
 CEventObjectCollision::CEventObjectCollision(unsigned short piece, float impulse, CEntity* object,
                                              CVector* normal, CVector* point, int mode)
-    : field_c(piece), m_moveState((short)mode), m_damageIntensity(impulse), m_object(object), m_impactNormal(*normal), m_impactPos(*point) {
+    : collision_piece(piece), m_moveState((short)mode), m_damageIntensity(impulse), m_object(object), m_impactNormal(*normal), m_impactPos(*point) {
     if (m_object)
         m_object->RegisterReference(&m_object);
 }
@@ -396,7 +396,7 @@ CEntity* CEventGotKnockedOverByCar::GetSourceEntity() {
 
 // 0x4bf830
 CEvent* CEventObjectCollision::Clone() {
-    return new CEventObjectCollision(field_c, m_damageIntensity, m_object, &m_impactNormal, &m_impactPos, m_moveState);
+    return new CEventObjectCollision(collision_piece, m_damageIntensity, m_object, &m_impactNormal, &m_impactPos, m_moveState);
 }
 
 // 0x4b47a0
@@ -1936,11 +1936,11 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     }
     cc = ev->m_ucDirection;
     if (cc == 0 && iv7 && ((CTaskSimpleFight*)iv7)->Func_4b3510() && ((CTaskSimpleFight*)iv7)->m_nComboSet > 3 &&
-        ((CTaskSimpleFight*)iv7)->field_25 < 3) {
+        ((CTaskSimpleFight*)iv7)->combo_move < 3) {
         ev->m_nAnimGroup = ((CTaskSimpleFight*)iv7)->GetComboAnimGroup();
         ev->m_fAnimBlend = 16.0f;
         local_8 = 1.0f;
-        ev->m_nAnimID = (int)((CTaskSimpleFight*)iv7)->field_25 + 0xdb;
+        ev->m_nAnimID = (int)((CTaskSimpleFight*)iv7)->combo_move + 0xdb;
         goto switch_13;
     }
     switch (ev->m_weaponType) {
@@ -2144,7 +2144,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
                     strength = 5.0f;
                 } else if (t > 8 || 15.0 <= p->m_fHealth) {
                     if ((t != 0x36 || ev->m_pSourceEntity == 0 || ((char)ev->m_pSourceEntity->m_typeStatus & 7) != 4) &&
-                        ((c == 0 || c->field_25 != 4) || p->IsPlayer() || hi534 < 5))
+                        ((c == 0 || c->combo_move != 4) || p->IsPlayer() || hi534 < 5))
                         goto L_bdcd;
                 } else {
                     strength = (float)(mult * 5.0);
@@ -2166,17 +2166,17 @@ L_bdcd:
             tabv = gMeleeCombos[idx].flags;
         }
         if (ev->m_bFallDown && (cc != 0 || c == 0 ||
-                             ((tabv & (0x10u << (c->field_25 & 0x1f))) == 0 && !c->Func_4b3540()))) {
+                             ((tabv & (0x10u << (c->combo_move & 0x1f))) == 0 && !c->Func_4b3540()))) {
             local7 = true;
             goto L_c28d;
         }
     }
     ev->m_bFallDown = 0;
     if (cc == 0) {
-        if (c && c->m_nComboSet > 3 && c->field_25 < 3) {
+        if (c && c->m_nComboSet > 3 && c->combo_move < 3) {
             ev->m_nAnimGroup = c->GetComboAnimGroup();
             ev->m_fAnimBlend = 16.0f;
-            ev->m_nAnimID = (int)c->field_25 + 0xdb;
+            ev->m_nAnimID = (int)c->combo_move + 0xdb;
             if (c->Func_4b3510())
                 ev->m_bFallDown = 1;
             goto L_c28d;
@@ -2889,14 +2889,14 @@ int CTaskSimpleFight::GetComboAnimGroup() {
 // 0x4b3510
 bool CTaskSimpleFight::Func_4b3510() {
     int i = m_nComboSet - 4;
-    return (gMeleeCombos[i < 0 ? 0 : i].flags & (0x10 << field_25)) != 0;
+    return (gMeleeCombos[i < 0 ? 0 : i].flags & (0x10 << combo_move)) != 0;
 }
 
 // 0x4b3540
 int CTaskSimpleFight::Func_4b3540() {
-    if (field_25 <= 2) {
+    if (combo_move <= 2) {
         int i = m_nComboSet - 4;
-        if ((0x1000 << field_25) & gMeleeCombos[i < 0 ? 0 : i].flags)
+        if ((0x1000 << combo_move) & gMeleeCombos[i < 0 ? 0 : i].flags)
             return 1;
     }
     return 0;
@@ -3108,7 +3108,7 @@ bool CDamageCalc::Func_4b4e20(CPed* ped, CDamageResponse* resp) {
                 return result;
             if (((CTaskSimpleFight*)p->GetIntelligence()->GetTaskFighting())->m_nComboSet != 11)
                 return result;
-            if (((CTaskSimpleFight*)p->GetIntelligence()->GetTaskFighting())->field_25 == 2 && (rand() & 1))
+            if (((CTaskSimpleFight*)p->GetIntelligence()->GetTaskFighting())->combo_move == 2 && (rand() & 1))
                 break;
             if (rand() & 7)
                 return result;
@@ -3371,7 +3371,7 @@ bool CEventDamage::TakesPriorityOver(CEvent* other) {
 }
 
 // 0x4b5460
-void CEventDamage::Func_4b5460(int* out) {
+void CEventDamage::ChooseAnim(int* out) {
     *out = 0;
     switch (m_weaponType) {
         case 0:
@@ -4182,7 +4182,7 @@ void CDelayedGroupEvent::Process() {
     field_c = -1;
 }
 
-float g_9158a4 = -1.0f; // 0x9158a4 a hearing range override (-1)
+float gHearingRangeOverride = -1.0f; // 0x9158a4 a hearing range override (-1)
 
 static inline CVector* EntityPos(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -4212,8 +4212,8 @@ bool CEventGunShot::AffectsPed(void* p) {
     d.z = b->z - a->z;
     float dist2 = d.y * d.y + d.x * d.x + d.z * d.z;
     float range;
-    if (g_9158a4 > 0.0f && ped->m_createdBy == 2)
-        range = g_9158a4;
+    if (gHearingRangeOverride > 0.0f && ped->m_createdBy == 2)
+        range = gHearingRangeOverride;
     else if (ped->m_createdBy == 2)
         range = ped->GetIntelligence()->GetPedFOVRange();
     else
@@ -4358,7 +4358,7 @@ bool CEventDamage::AffectsPedGroup(CPedGroup* g) {
 // 0x4bb5c0
 void CEventDamage::Func_4bb5c0(CPed* ped) {
     int anim;
-    Func_4b5460(&anim);
+    ChooseAnim(&anim);
     if (anim)
         ped->RemoveBodyPart(anim, m_ucDirection);
 }

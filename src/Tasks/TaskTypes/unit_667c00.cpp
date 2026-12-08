@@ -58,7 +58,7 @@ CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(CVehicle* a0, CPointRou
     m_drivingStyle = a3;
     m_mode = a1;
     m_desiredCarModel = a2;
-    field_28 = 0;
+    current_point = 0;
 }
 
 // 0x667cc0
@@ -115,7 +115,7 @@ CTask* CTaskComplexShuffleSeats::CreateFirstSubTask(CPed* p) {
         if (Func_6755e0(m_Veh)) {
             if (Func_675600(p)) {
                 Func_661020(p);
-                return new CTaskSimpleCarShuffle(m_Veh, field_10, (CLineUp*)(intptr_t)field_24);
+                return new CTaskSimpleCarShuffle(m_Veh, ped_door, (CLineUp*)(intptr_t)field_24);
             }
         }
     }
@@ -197,7 +197,7 @@ CTask* CTaskComplexEnterCar::CreateFirstSubTask(CPed* p) {
 
 // 0x6686c0
 CTask* CTaskComplexDragPedFromCar::CreateFirstSubTask(CPed* p) {
-    CPed* target = this->field_50;
+    CPed* target = this->dragged_ped;
     if (target && target->m_pVehicle && (target->m_nPedFlags & 0x100) && ((target->m_pVehicle)->IsPassenger(target) || (target->m_pVehicle)->IsDriver(target))) {
         if (m_Car)
             ((CEntity*)m_Car)->CleanUpOldReference((CEntity**)&m_Car);
@@ -551,19 +551,19 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
     if (ped->m_createdBy == 1 && !FindPedGroupOf(ped)) {
         CVehicle* cv = *veh;
         if (!cv->m_driver && cv->m_passengers[0] == ped) {
-            if (!*(char*)&field_1c) {
-                field_14 = gTimeMs;
-                field_18 = 4000;
-                *(char*)&field_1c = 1;
+            if (!*(char*)&timer_set) {
+                timer_start = gTimeMs;
+                timer_length = 4000;
+                *(char*)&timer_set = 1;
             }
-            if (((CTimer*)&field_14)->IsOutOfTime()) {
+            if (((CTimer*)&timer_start)->IsOutOfTime()) {
                 CTaskComplexSequence* seq = new CTaskComplexSequence;
                 seq->AddTask(new CTaskComplexLeaveCar(*veh, 0, 0, 1, 0));
                 seq->AddTask(new CTaskComplexCarDriveWander(*veh, 0, 10.0f));
                 AddScriptCommand_669(ped, (CTask*)seq);
             }
         } else
-            *(char*)&field_1c = 0;
+            *(char*)&timer_set = 0;
     }
     if (!(((unsigned short)ped->m_randomSeed + gFrameCounter) & 0x3fff)) {
         CPed* drv = (*veh)->m_driver;
@@ -592,11 +592,11 @@ CTask* CTaskComplexCarDrive::CreateNextSubTask(CPed* p) {
             return CreateFirstSubTask(p);
         case 0x2bd:
             if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
-                return Func_667710(0x2c5, ped);
+                return CreateSubTask(0x2c5, ped);
             goto any_car;
         case 0x2bc:
             if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
-                return Func_667710(0x2c5, ped);
+                return CreateSubTask(0x2c5, ped);
             return 0;
         case 0x2ca:
             if (!*veh) {
@@ -604,23 +604,23 @@ CTask* CTaskComplexCarDrive::CreateNextSubTask(CPed* p) {
                     return 0;
                 goto any_car;
             }
-            return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
+            return CreateSubTask(asDriver ? 0x2bd : 0x2bc, ped);
         case 0x2cd:
             if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
                 if (*veh)
                     (*veh)->CleanUpOldReference((CEntity**)veh);
                 *veh = (CEntity*)ped->m_pVehicle;
                 (*veh)->RegisterReference((CEntity**)veh);
-                return Func_667710(0x2c5, ped);
+                return CreateSubTask(0x2c5, ped);
             }
             if (this->m_DesiredCarModel >= 0)
-                return Func_667710(0x340, ped);
+                return CreateSubTask(0x340, ped);
             return CreateSubTaskCannotGetInCar(p);
         case 0x340:
             if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100)) {
                 *veh = (CEntity*)ped->m_pVehicle;
                 (*veh)->RegisterReference((CEntity**)veh);
-                return Func_667710(0x2c5, ped);
+                return CreateSubTask(0x2c5, ped);
             }
             return CreateSubTaskCannotGetInCar(p);
         default:
@@ -642,18 +642,18 @@ CTask* CTaskComplexCarDrive::CreateFirstSubTask(CPed* p) {
         if (in && (ped->m_nPedFlags & 0x100)) {
             *veh = in;
             in->RegisterReference((CEntity**)veh);
-            return Func_667710(0x2c5, ped);
+            return CreateSubTask(0x2c5, ped);
         }
         if (!asDriver)
             return 0;
     } else {
         CEntity* in = (CEntity*)ped->m_pVehicle;
         if (in && (ped->m_nPedFlags & 0x100))
-            return Func_667710(in == *veh ? 0x2c5 : 0x2ca, ped);
+            return CreateSubTask(in == *veh ? 0x2c5 : 0x2ca, ped);
         if (((CVehicle*)*veh)->m_nVehicleType == 9)
-            return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
+            return CreateSubTask(asDriver ? 0x2bd : 0x2bc, ped);
         if (!CUpsideDownCarCheck::IsCarUpsideDown((CVehicle*)*veh))
-            return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
+            return CreateSubTask(asDriver ? 0x2bd : 0x2bc, ped);
         if (!asDriver)
             return 0;
     }
@@ -674,14 +674,14 @@ CTask* CTaskComplexCarDrive::ControlSubTask(CPed* p) {
             CEntity** veh = (CEntity**)&m_Veh;
             *veh = (CEntity*)ped->m_pVehicle;
             (*veh)->RegisterReference((CEntity**)veh);
-            return Func_667710(0x2c5, ped);
+            return CreateSubTask(0x2c5, ped);
         }
     }
     return sub;
 }
 
 // 0x66a130
-bool CTaskComplexDriveToPoint::Func_66a130(CPed* p) {
+bool CTaskComplexDriveToPoint::IsWayBlocked(CPed* p) {
     CPed* ped = p;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float x = pp->x - this->m_Point.x;
@@ -691,9 +691,9 @@ bool CTaskComplexDriveToPoint::Func_66a130(CPed* p) {
     if (d2 > 36.0f)
         return false;
     CPedIntelligence* in = ped->m_intelligence;
-    if (Func_667a90(ped, &in->m_pedScanner.m_apEntities[0], 16))
+    if (FindEntityNearTarget(ped, &in->m_pedScanner.m_apEntities[0], 16))
         return true;
-    return Func_667a90(ped, &in->m_vehicleScanner.m_apEntities[0], 16) != 0;
+    return FindEntityNearTarget(ped, &in->m_vehicleScanner.m_apEntities[0], 16) != 0;
 }
 
 // the deleting dtors 0x668060, 0x668590, 0x6685c0, 0x6685f0, 0x668620, 0x668650 are annotated in their classes'

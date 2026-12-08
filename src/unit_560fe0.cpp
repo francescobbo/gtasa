@@ -435,16 +435,16 @@ void CPlayerData::Func_562070() {
 void CPlayerInfo::Clear() {
     m_ped = 0;
     m_pRemoteVehicle = 0;
-    if (field_b4) {
-        field_b4->m_physicalFlags &= 0xfbffffff;
-        field_b4 = 0;
+    if (m_pParachute) {
+        m_pParachute->m_physicalFlags &= 0xfbffffff;
+        m_pParachute = 0;
     }
     m_fRoadDensityAroundPlayer = 1.0f;
     m_nDisplayMoney = 0;
     m_nMoney = 0;
     m_nCarDensityForCurrentZone = 0;
     m_nPlayerState = m_bAfterRemoteVehicleExplosion = m_bCreateRemoteVehicleExplosion = m_bFadeAfterRemoteVehicleExplosion = 0; // the asm clears these four byte fields with one dword store
-    field_d4 = field_d5 = 0;
+    field_d4 = m_enterExitLatch = 0;
     field_cc = 0;
     field_fc = 0;
     field_108 = 0;
@@ -609,7 +609,7 @@ static inline CPedIntelligence* Intel_562(CPed* ped) { return ped->m_intelligenc
 // The enter/exit vehicle button part of 0x5626e0 (0x563249..0x563a10; every return rejoins at 0x563a17),
 // written out of line.
 void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
-    field_d5 = 0;
+    m_enterExitLatch = 0;
     if (ped->m_nPedFlags & 0x100) {
         // 0x56325e: get out
         if (m_pRemoteVehicle)
@@ -624,7 +624,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
             return;
         CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
         if (active && !active->MakeAbortable((CPed*)m_ped, 1, 0)) {
-            field_d5 = 1;
+            m_enterExitLatch = 1;
             return;
         }
         CVehicle* car = ((CPed*)m_ped)->m_pVehicle;
@@ -638,13 +638,13 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
             car = ((CPed*)m_ped)->m_pVehicle;
             if (!car->CanPedJumpOutCar((CPed*)m_ped)) {
                 if (!(((CPed*)m_ped)->m_pVehicle->m_typeStatus & 0xf8))
-                    field_d5 = 1;
+                    m_enterExitLatch = 1;
                 return;
             }
         }
         CTask* t = new CTaskComplexLeaveCar(((CPed*)m_ped)->m_pVehicle, 0, 0, 1, 0);
         TaskMgr_562((CPed*)m_ped)->SetTask(t, 3, 0);
-        field_d5 = 1;
+        m_enterExitLatch = 1;
         GivePlayerParachute();
         return;
     }
@@ -945,10 +945,10 @@ void CPlayerInfo::Func_5626e0(int player) {
 
     CPad* padB = pad;
     ped = (CPed*)m_ped;
-    if (!padB->GetTarget() && (ped->field_474 & 0x4000000) && !(ped->field_478 & 2) && (padB->ExitVehicleJustDown() || (field_d5 && padB->GetExitVehicle() && (((CPed*)m_ped)->m_nPedFlags & 0x100))))
+    if (!padB->GetTarget() && (ped->field_474 & 0x4000000) && !(ped->field_478 & 2) && (padB->ExitVehicleJustDown() || (m_enterExitLatch && padB->GetExitVehicle() && (((CPed*)m_ped)->m_nPedFlags & 0x100))))
         EnterExitButton_562((CPed*)m_ped, player);
     else
-        field_d5 = 0;
+        m_enterExitLatch = 0;
 
     if (m_bAfterRemoteVehicleExplosion) {
         unsigned sinceBlast = gTimeMs - m_nTimeOfRemoteVehicleExplosion;

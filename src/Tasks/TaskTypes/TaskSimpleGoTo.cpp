@@ -40,7 +40,7 @@ bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
 }
 
 // 0x691170
-void CTaskSimpleGoTo::Func_691170(CPed* ped) {
+void CTaskSimpleGoTo::LookBeyondTarget(CPed* ped) {
     CPad* pad = CPad::GetPad(0);
     if (!((CEntity*)ped)->IsOnScreen() || (m_GoToFlags & 0x10) || gIkMgr.Func_635f70(ped))
         return;
@@ -74,7 +74,7 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
 }
 
 // 0x691350
-void CTaskSimpleGoTo::Func_691350(CPed* ped) {
+void CTaskSimpleGoTo::AbortLook(CPed* ped) {
     if ((m_GoToFlags & 0x10) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 0xfa);
 }
@@ -99,7 +99,7 @@ CTaskSimpleGoToPoint::~CTaskSimpleGoToPoint() {}
 // 0x691410
 bool CTaskSimpleGoToPoint::MakeAbortable(CPed* a, int b, CEvent* c) {
     CPed* ped = a;
-    Func_691350(ped);
+    AbortLook(ped);
     if (b != 1) {
         if (b != 2) {
             bit1 = 1;

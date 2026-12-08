@@ -16,7 +16,7 @@ class CMenuMgr {
 public:
     __declspec(noinline) void ShowMessage(const char* key, char black, char inFrame); // 0x58cfd0  (from IplStore.cpp)
     bool CheckMissionPackValidMenu();                // 0x591590  (from unit_46ad39.cpp)
-    void Func_590720();                              // 0x590720  (from unit_77ab10.cpp)
+    void LoadSettings();                              // 0x590720  (from unit_77ab10.cpp)
     void Func_58cbc0(float x, float y, float w, const char* title, const char* text, char align);                       // 0x58cbc0 (unit_468550.cpp)
     __declspec(noinline) void DrawWindow_587b40(const struct CRect* r, const char* title, unsigned char fade, CRGBA bg, int unused, bool fill); // 0x587b40 (unit_468550.cpp)
     // the rest of the object (layout from 0x590720 only), written for src/menu/unit_586ad0.cpp
@@ -26,30 +26,30 @@ public:
     void Func_586e80(int a); // 0x586e80
     void Func_587770(char page);
     void Func_587960(char b);                                        // radar map tiles for the map page
-    void Func_58f1f0();                                              // menu process
-    void Func_593ec0();                                              // 0x593ec0: user input
+    void ProcessMenu();                                              // menu process
+    void ProcessUserInput();                                              // 0x593ec0: user input
     void Func_592ff0(char* a, char* b);                              // 0x592ff0
     void Func_58b040(char* a, char* b);                              // 0x58b040
     void MapPageInput_58b040();                                      // map page branch of 0x58b040
     void Func_591c50();                                              // 0x591c50
-    bool Func_592560();                                              // 0x592560: redefining a control (waits for a key)
+    bool RedefineControl();                                              // 0x592560: redefining a control (waits for a key)
     void Func_591980(int kind);                                      // 0x591980
     void Func_58ac40(char lr, char* back, char enter);               // 0x58ac40
-    __declspec(noinline) void Func_587310(int page);                 // 0x587310: switch page
+    __declspec(noinline) void SwitchPage(int page);                 // 0x587310: switch page
     bool Func_590b70(char lr, char enter);                           // 0x590b70
     void Func_5913b0();                                              // 0x5913b0
     void Func_586f50();                                              // 0x586f50
-    __declspec(noinline) void Func_590490();                         // 0x590490: save settings
+    __declspec(noinline) void SaveSettings();                         // 0x590490: save settings
     void Func_587690(char lr);                                       // 0x587690
     void Func_58a600(int page, const char* title, const char* text); // 0x58a600: message page
     void Func_5882f0();                                              // 0x5882f0
     void Func_588190();                                              // 0x588190: menu opening state
     void Func_590350();                                              // 0x590350
-    void Func_586ad0();                                              // 0x586ad0: load the front-end textures
-    void Func_586cb0(char second);                                   // 0x586cb0: background set (frontend2 / frontend3)
+    void LoadFrontendTextures();                                              // 0x586ad0: load the front-end textures
+    void LoadBackground(char second);                                   // 0x586cb0: background set (frontend2 / frontend3)
     void Func_5870c0(signed char dir);                               // 0x5870c0
     void Func_58f230(char a, char b, char c, char d, char e);        // 0x58f230
-    float Func_587080(float y);                                      // y scaled from 448 lines to the screen height
+    float ScaleY(float y);                                      // y scaled from 448 lines to the screen height
     unsigned char Func_587ad0();                                     // entries on the page
     bool Func_5874d0();                                     // up pressed
     bool Func_587540();                                     // down pressed
@@ -57,10 +57,10 @@ public:
     bool Func_587620();                                     // right pressed
     void Func_58c9c0();                                     // 0x58c9c0
     void Func_58a690();                                     // 0x58a690
-    void Func_5900c0();                                     // 0x5900c0: draw the front end
+    void DrawFrontEnd();                                     // 0x5900c0: draw the front end
     void Func_5876e0();                                     // 0x5876e0
-    void Func_58f510();                                     // 0x58f510: draw the background and the page
-    float Func_587040(float x);                             // x scaled from 640 to the screen width
+    void DrawBackgroundAndPage();                                     // 0x58f510: draw the background and the page
+    float ScaleX(float x);                             // x scaled from 640 to the screen width
     void Func_588dc0();                                     // 0x588dc0: map page
     void Func_592790(unsigned short top, bool measureOnly);
     void Func_5933b0();                                                                            // 0x5933b0
@@ -71,8 +71,8 @@ public:
     void Func_5883c0();                                                                            // 0x5883c0
     void Func_591750(int a);                                                                       // 0x591750: controls list
     int Func_58a400(float x, float y, float minH, float maxH, float w, float value, int barWidth); // 0x58a400: slider
-    __declspec(noinline) bool Func_590320(int x1, int x2, int y1, int y2);                         // 0x590320: mouse in rect
-    void Func_587c90(const char* key, int y);                                                      // 0x587c90: message box
+    __declspec(noinline) bool IsMouseInRect(int x1, int x2, int y1, int y2);                         // 0x590320: mouse in rect
+    void ShowMessageBox(const char* key, int y);                                                      // 0x587c90: message box
     __declspec(noinline) void Func_590b50();                                                       // 0x590b50
     __declspec(noinline) void Func_590b30(int a);                                                  // 0x590b30
     float* Func_587900(float* p0, float* p1, float* p2, float* p3);                                // 0x587900 (no caller; class from the neighbour 0x587940: floats at +0x64 / +0x68 / +0x6c)
@@ -81,7 +81,7 @@ public:
     unsigned char m_nStatsScrollDirection; // +0x0 (gta-reversed name, int8 there; stats page: zero subtracts the step, nonzero adds it)
     char pad_1[0x3];                       // +0x1
     float m_fStatsScrollSpeed;             // +0x4 (gta-reversed name; stats page: the step is d / speed, d = 100 at 448 lines; scrolls only when > 0)
-    unsigned char field_8;                 // +0x8 (briefs page: the index of the first brief shown; up to 0x13, down to 4)
+    unsigned char m_firstBriefShown;                 // +0x8 (briefs page: the index of the first brief shown; up to 0x13, down to 4)
     char pad_9[0x17];                      // +0x9
     unsigned char field_20;                // +0x20 (set to 1 in the same init that sets +0x4 to 150; no read seen yet)
     char m_bHudOn; // +0x21 (gta-reversed, by use)
@@ -120,7 +120,7 @@ public:
     unsigned char m_bDrawingMap; // +0x59 (set at the start of the map page's draw 0x588dc0, cleared at its end) (gta-reversed, by use)
     unsigned char field_5a; // +0x5a (cleared as a short together with +0x5b)
     unsigned char m_bAllStreamingStuffLoaded; // +0x5b (gta-reversed, by use)
-    unsigned char field_5c; // +0x5c (flag; read by Func_58f1f0)
+    unsigned char field_5c; // +0x5c (flag; read by ProcessMenu)
     unsigned char m_bStartGameLoading; // +0x5d (0xc33995; cleared together with +0x5e as one word) (gta-reversed, by use)
     unsigned char field_5e; // +0x5e
     unsigned char field_5f; // +0x5f (cleared as a short together with +0x60)
@@ -141,13 +141,13 @@ public:
     int field_88; // +0x88 (Func_586e80 tests it against 1 and 2; the ctor zeroes it)
     char field_8c; // +0x8c
     char pad_8d[0x3]; // +0x8d
-    int field_90;     // +0x90 selected row of the controls screen (0x592790 draws 25 / 16 / 22 rows; 0x590b70, 0x592ff0, 0x5933b0 store it); no name proved
+    int m_controlsSelectedRow;     // +0x90 selected row of the controls screen (0x592790 draws 25 / 16 / 22 rows; 0x590b70, 0x592ff0, 0x5933b0 store it); no name proved
     char pad_94[4];    // +0x94
     char* m_pJpegSource; // +0x98 the JPEG compress plugin's memory source (unit_5ebb90.cpp; name by behaviour)
     char pad_9c[0xc];  // +0x9c
     int field_a8;     // +0xa8
     char field_ac;    // +0xac
-    unsigned char field_ad[6]; // +0xad six on/off options (the display page items 0x2f..0x34, toggled by case 0x2f..0x34; saved one byte each)
+    unsigned char m_onOffOptions[6]; // +0xad six on/off options (the display page items 0x2f..0x34, toggled by case 0x2f..0x34; saved one byte each)
     unsigned char m_RedefiningControls; // +0xb3 eControlMode in gta-reversed (name by use: 0 foot, 1 vehicle; the controls page)
     unsigned char m_DisplayTheMouse;    // +0xb4 bool in gta-reversed (name by use: set when the mouse moves, cleared by a key)
     char pad_b5[0x3];                   // +0xb5
@@ -163,14 +163,14 @@ public:
     int field_d0; // +0xd0
     int field_d4; // +0xd4
     int field_d8; // +0xd8
-    int field_dc; // +0xdc int, mouse X before the clamp; copied to +0xb8 (unit_586ad0.cpp)
-    int field_e0; // +0xe0 int, mouse Y before the clamp; copied to +0xbc (unit_586ad0.cpp)
+    int m_mouseXUnclamped; // +0xdc int, mouse X before the clamp; copied to +0xb8 (unit_586ad0.cpp)
+    int m_mouseYUnclamped; // +0xe0 int, mouse Y before the clamp; copied to +0xbc (unit_586ad0.cpp)
     unsigned char field_e4; // +0xe4 (an on/off byte: read unsigned by OnOff_58d120 and the toggle)
     unsigned char field_e5; // +0xe5 (flag: 1 in the ctor 0x588010; picks the key-name set and the start page, by use)
     unsigned char m_nPlayerNumber; // +0xe6 gta-reversed name (by use: the index of every CPad::GetPad call here)
     char field_e7; // +0xe7
     int field_e8;                  // +0xe8 int, set to 0 by the menu code (unit_586ad0.cpp)
-    int* field_ec;                 // +0xec a pointer to an int (set to this+0x38 = m_KeyPressedCode, or 0; read with *field_ec)
+    int* m_pKeyPressedCode;                 // +0xec a pointer to an int (set to this+0x38 = m_KeyPressedCode, or 0; read with *field_ec)
     unsigned char field_f0;        // +0xf0 flag byte, set to 1 and to 0 in unit_586ad0.cpp, tested as a bool
     char pad_f1[0x3];              // +0xf1
     CSprite2d sprites[25]; // +0xf4 the front-end sprites (CSprite2d via SPR)
@@ -206,7 +206,7 @@ public:
     unsigned char field_1b07; // +0x1b07
     int field_1b08; // +0x1b08
     char pad_1b0c[4];         // +0x1b0c
-    unsigned char field_1b10; // +0x1b10 flag: 1 while the controls screen waits (set by case 0x2d, read by 0x592560)
+    unsigned char m_controlsWaitingForKey; // +0x1b10 flag: 1 while the controls screen waits (set by case 0x2d, read by 0x592560)
     unsigned char field_1b11; // +0x1b11 flag: set by 0x592560 after a binding, cleared by 0x592ff0 (no name proved)
     char pad_1b12[2];         // +0x1b12
     int field_1b14; // +0x1b14

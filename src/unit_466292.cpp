@@ -33,9 +33,9 @@
 #include "NodeAddress.h"
 #include "RGBA.h"
 #include "PathFind.h"
-ObjectPool<CPointRoute>* g_c018c8; // 0xc018c8
-ObjectPool<CPatrolRoute>* g_c018cc; // 0xc018cc
-ObjectPool<CNodeRoute>* g_c018d0; // 0xc018d0
+ObjectPool<CPointRoute>* gPointRoutePool; // 0xc018c8
+ObjectPool<CPatrolRoute>* gPatrolRoutePool; // 0xc018cc
+ObjectPool<CNodeRoute>* gNodeRoutePool; // 0xc018d0
 
 // road blocks while wanted in a vehicle: a 16th of the road block nodes (0xabaf30, count 0xabaf20, done
 // flags 0xabadd8) per frame within 90 m get a block across the road (two around a median, or one spanning
@@ -611,26 +611,26 @@ template void ObjectPool<CPatrolRoute>::Delete(CPatrolRoute* p);
 template void ObjectPool<CNodeRoute>::Delete(CNodeRoute* p);
 
 // 0x4680e0 target: ??2CPointRoute@@SAPAXI@Z
-void* CPointRoute::operator new(size_t size) { return g_c018c8->New(); }
+void* CPointRoute::operator new(size_t size) { return gPointRoutePool->New(); }
 
 // frees a route (pool 0xc018c8, 100 bytes)
 // 0x4680f0
-void Func_4680f0(CPointRoute* route) { g_c018c8->Delete(route); }
+void Func_4680f0(CPointRoute* route) { gPointRoutePool->Delete(route); }
 
 // 0x468130 target: ??2CPatrolRoute@@SAPAXI@Z
-void* CPatrolRoute::operator new(size_t size) { return g_c018cc->New(); }
+void* CPatrolRoute::operator new(size_t size) { return gPatrolRoutePool->New(); }
 
 // 0x468140 target: ??3CPatrolRoute@@SAXPAX@Z
 void CPatrolRoute::operator delete(void* p) {
-    g_c018cc->Delete((CPatrolRoute*)p);
+    gPatrolRoutePool->Delete((CPatrolRoute*)p);
 }
 
 // 0x468180
-void* Func_468180() { return g_c018d0->New(); }
+void* Func_468180() { return gNodeRoutePool->New(); }
 
 // frees a point route (pool 0xc018d0, 0x24 bytes)
 // 0x468190
-void Func_468190(CNodeRoute* route) { g_c018d0->Delete(route); }
+void Func_468190(CNodeRoute* route) { gNodeRoutePool->Delete(route); }
 
 // 0x4681d0
 void CVector::Func_4681d0(float a0, float a1, float a2) {
@@ -756,7 +756,7 @@ bool CTaskSimpleNone::ProcessPed(CPed* p) { return true; }
 void CTaskComplexSequence::SetClosed(char closed) {
     if (!m_RefCnt && closed == 1) {
         m_bFlushTasks = 0;
-        Func_654f90();
+        ClearTasks();
         return;
     }
     m_bFlushTasks = closed;

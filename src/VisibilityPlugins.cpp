@@ -37,7 +37,7 @@ CLinkList<AlphaObjectInfo> gAlphaEntityList; // 0xd14118
 CLinkList<AlphaObjectInfo> gAlphaUnderwaterEntityList; // 0xd14170
 CLinkList<AlphaObjectInfo> gAlphaReallyDrawLastList; // 0xd141c8
 CLinkList<CPed*> gWeaponPedsForPC; // 0xd1421c
-struct CVector* g_d14058; // 0xd14058
+struct CVector* gCameraPosition; // 0xd14058
 RwBool TestClumpVisibility(RpClump* clump);           // 0x767140
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
@@ -197,7 +197,7 @@ unsigned short Func_766a40(void* atomic) {
 // 0x766a90
 RpAtomic* Func_766a90(RpAtomic* atomic) {
     CMatrix* m = (CMatrix*)RwFrameGetLTM(atomic->parent);
-    CVector* camera = g_d14058;
+    CVector* camera = gCameraPosition;
     CVector d = {m->pos.x - camera->x, m->pos.y - camera->y, m->pos.z - camera->z};
     float len = RwV3dLength(&d);
     float dot = m->up.x * d.x + m->up.y * d.y + m->up.z * d.z;
@@ -274,7 +274,7 @@ __declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, 
 // Signed component of the atom-to-camera offset along the clump axes enabled by the visibility plugin.
 // 0x766db0
 float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags) {
-    const CVector* camera = (const CVector*)g_d14058;
+    const CVector* camera = (const CVector*)gCameraPosition;
     CVector delta = {atomic->pos.x - camera->x, atomic->pos.y - camera->y, atomic->pos.z - camera->z};
     float depth = 0.0f;
     if (flags & 0x30)
@@ -330,7 +330,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb) {
 void Func_766fe0(RwCamera* cam) {
     float a = gCamera.field_f0, b = gCamera.field_f4;
     gPtr = cam;
-    g_d14058 = &cam->object.object.parent->modelling.pos;
+    gCameraPosition = &cam->object.object.parent->modelling.pos;
     g_d14034 = (float)((a * 20.0) * (a * 20.0));
     g_d14030 = (float)((a * 50.0) * (a * 50.0));
     g_d1404c = (float)((b * 45.0) * (b * 45.0));
@@ -441,7 +441,7 @@ RpAtomic* RenderVehicleLoDetail_766f30(RpAtomic* atomic) {
 // 0x7673a0
 float DistanceFromCameraSquared_7673a0(RwFrame* frame) {
     const RwV3d* position = &RwFrameGetLTM(frame)->pos;
-    const CVector* camera = g_d14058;
+    const CVector* camera = gCameraPosition;
     CVector offset = {position->x - camera->x, position->y - camera->y, position->z - camera->z};
     return offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
 }
@@ -452,7 +452,7 @@ void Func_767900(RwObject* rwObject) {
     if (object->type == 2) {
         RwFrame* frame = object->parent;
         gVehicleCameraDistanceSquared_d1402c = DistanceFromCameraSquared_7673a0(frame);
-        const CVector* camera = g_d14058;
+        const CVector* camera = gCameraPosition;
         const RwV3d* position = &frame->modelling.pos;
         CVector offset = {camera->x - position->x, camera->y - position->y, camera->z - position->z};
         float horizontal = sqrtf(offset.x * offset.x + offset.y * offset.y);
@@ -573,7 +573,7 @@ RpAtomic* RenderVehicleBigHiAlpha_7688c0(RpAtomic* atomic) {
 RpAtomic* Fn_lit_767db0(RpAtomic* atomic) {
     RpClump* clump = atomic->clump;
     const RwV3d* position = &RwFrameGetLTM(clump->object.parent)->pos;
-    const CVector* camera = g_d14058;
+    const CVector* camera = gCameraPosition;
     float x = position->x - camera->x;
     float y = position->y - camera->y;
     float z = position->z - camera->z;
@@ -605,7 +605,7 @@ RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
     RwFrame* frame = clump->object.parent;
     CBaseModelInfo* model = RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->modelInfo;
     const RwV3d* position = &RwFrameGetLTM(frame)->pos;
-    const CVector* camera = g_d14058;
+    const CVector* camera = gCameraPosition;
     float x = position->x - camera->x;
     float y = position->y - camera->y;
     float z = position->z - camera->z;
@@ -632,7 +632,7 @@ RwBool TestClumpVisibility(RpClump* clump) {
 // 0x767f30
 RwBool VehicleRenderCB_767f30(RpClump* clump) {
     const RwV3d* pos = &RwFrameGetLTM(clump->object.parent)->pos;
-    const CVector* camera = g_d14058;
+    const CVector* camera = gCameraPosition;
     float x = pos->x - camera->x;
     float y = pos->y - camera->y;
     float z = pos->z - camera->z;
@@ -885,7 +885,7 @@ RwBool Func_7671e0(RpClump* clump) { return RWPLUGINOFFSET(ClumpVisibilityData, 
 // Draft: squared distance from the point at 0xd14058 (a pointer to a CVector).
 // 0x767400
 float Func_767400(CVector* a) {
-    CVector* p = g_d14058;
+    CVector* p = gCameraPosition;
     float dy = a->y - p->y;
     float dx = a->x - p->x;
     float dz = a->z - p->z;
@@ -1004,7 +1004,7 @@ RpAtomic* Func_768720(RpAtomic* atomic) {
         RwFrame* clumpFrame = (clump)->object.parent;
         RwMatrix* pos = RwFrameGetLTM(atomic->parent);
         RwMatrix* m = RwFrameGetLTM(clumpFrame);
-        CVector* cam = g_d14058;
+        CVector* cam = gCameraPosition;
         AlphaObjectInfo d;
         CVector t;
         t.x = pos->pos.x - cam->x;
@@ -1028,7 +1028,7 @@ RpAtomic* Func_7687e0(RpAtomic* atomic) {
         RwFrame* clumpFrame = (clump)->object.parent;
         RwMatrix* pos = RwFrameGetLTM(atomic->parent);
         RwMatrix* m = RwFrameGetLTM(clumpFrame);
-        CVector* cam = g_d14058;
+        CVector* cam = gCameraPosition;
         AlphaObjectInfo d;
         CVector t;
         t.x = pos->pos.x - cam->x;

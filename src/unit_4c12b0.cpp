@@ -83,7 +83,7 @@ CTask* CPedIntelligence::GetActivePrimaryTask() {
 // 0x4c1670
 bool CTaskSimpleStandStill::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (!a1) {
-        field_c = gTimeMs;
+        start_time = gTimeMs;
         field_10 = -1;
         field_14 = 1;
     }
@@ -324,7 +324,7 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_4c5720(float
 // placeholder for the event history (+0x4 the event being responded to, +0x8 a temporary one,
 // +0xc the stored previous one with its time / duration)
 // 0x4c5770
-void CEventHistory::Func_4c5770(CPed* unused, CEvent* e) {
+void CEventHistory::RecordResponse(CPed* unused, CEvent* e) {
     if (e->GetEventType() == 0x20)
         return;
     if (!Func_4c5610(e)) {
@@ -357,7 +357,7 @@ void CEventHistory::Flush() {
 }
 
 // 0x4c5880
-bool CEventHistory::Func_4c5880(CEvent* e) {
+bool CEventHistory::IsPriorityOverRecorded(CEvent* e) {
     if (current)
         return e->TakesPriorityOver(current);
     if (!temp)
@@ -1078,7 +1078,7 @@ void CEventHandler::ComputeInteriorUseInfoResponse(CEvent* ev, CTask* active, CT
 // 0x4c41b0
 void CEventHandler::ComputeSignalAtPedResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CEventSignalAtPed* e = (CEventSignalAtPed*)ev;
-    m_EventResponseTask = new CTaskComplexSignalAtPed(e->field_c, e->field_10, e->field_14);
+    m_EventResponseTask = new CTaskComplexSignalAtPed(e->field_c, e->initial_pause, e->play_anim_at_end);
 }
 
 // 0x4c43d0

@@ -62,16 +62,16 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     }
     if (reset) {
         this->field_44 = -1;
-        this->field_38 = *Func_64cf70_pos(m_PedToKill);
+        this->target_pos = *Func_64cf70_pos(m_PedToKill);
     }
 
     if (this->field_44 != -1) {
         if (gTimeMs - this->field_44 > 5000) {
             p->Say(0xce, 0, 1.0f, 0, 0, 0);
-            if (-9999.9f < this->field_38.z && m_pSubTask && m_pSubTask->GetTaskType() != 0x3a7 &&
+            if (-9999.9f < this->target_pos.z && m_pSubTask && m_pSubTask->GetTaskType() != 0x3a7 &&
                 m_pSubTask->MakeAbortable(p, 1, 0))
-                return new CTaskComplexInvestigateDisturbance(&field_38, m_PedToKill);
-            if (this->field_38.z <= -9999.9f && m_pSubTask && m_pSubTask->GetTaskType() != 0xf4 &&
+                return new CTaskComplexInvestigateDisturbance(&target_pos, m_PedToKill);
+            if (this->target_pos.z <= -9999.9f && m_pSubTask && m_pSubTask->GetTaskType() != 0xf4 &&
                 m_pSubTask->MakeAbortable(p, 1, 0)) {
                 CTaskComplexSequence* seq = new CTaskComplexSequence();
                 seq->AddTask(new CTaskSimpleStandStill(1000, false, false, 8.0f));

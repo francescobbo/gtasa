@@ -61,9 +61,9 @@ CTask* CTaskComplexTrackEntity::CreateNextSubTask(CPed* p) {
         return 0;
     CTask* sub = m_pSubTask;
     if (sub != 0 && sub->GetTaskType() == 0xcb) {
-        if (field_50 < m_rangeMin * m_rangeMin) {
+        if (dist_sq < m_rangeMin * m_rangeMin) {
             // the target is nearer than the fine radius: a GoToPointFine task
-            CVector vec = field_44;
+            CVector vec = entity_pos;
             return new CTaskSimpleGoToPointFine(this->m_fMoveRatio, vec, 0.25f, 0);
         }
         CEntity* e = m_toTrack;

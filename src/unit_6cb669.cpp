@@ -41,7 +41,7 @@ char gGxtAnsiBuf[256]; // 0xca7e78
 CText gText; // 0x949960
 char gMissingText[0x19]; // 0xca7a00 returned for unknown keys
 extern unsigned char g_bffbe0;                                                                    // 0xbffbe0
-void Func_6cc5e0(char* text);                                                                     // 0x6cc5e0
+void RemoveBigMessage(char* text);                                                                     // 0x6cc5e0
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
 
@@ -430,7 +430,7 @@ void Func_6cc460(const char* text) {
 // 0x6cc760
 void Func_6cc760(int g) {
     if (gArr_ca74c0[g][0].Text)
-        Func_6cc5e0(gArr_ca74c0[g][0].Text);
+        RemoveBigMessage(gArr_ca74c0[g][0].Text);
     g_c35de8[g][0] = 0;
     gArr_c3550c[g] = 0.0f;
 }
@@ -1143,7 +1143,7 @@ void Func_6cc250(char* text, int time, short flags, const char* str, char brief)
 
 // the same, shown now (entry 0)
 // 0x6cc390
-void Func_6cc390(char* text, int time, short flags, const char* str, char brief) {
+void ShowBigMessage(char* text, int time, short flags, const char* str, char brief) {
     char buf[0x320];
     GxtStrncpy(buf, text, 0x190);
     InsertString(buf, str);
@@ -1157,7 +1157,7 @@ void Func_6cc390(char* text, int time, short flags, const char* str, char brief)
 
 // every queued big message with this text removed (the others move up; the first restarts its time)
 // 0x6cc5e0
-void Func_6cc5e0(char* text) {
+void RemoveBigMessage(char* text) {
     bool again;
     do {
         bool found = false;
@@ -1369,7 +1369,7 @@ void CText::LoadMissionPackText() {
 CText::~CText() {}
 
 // 0x6cdeb0
-void CVehicle::Func_6cdeb0(float a0) { m_f2ndSteerAngle = a0; }
+void CVehicle::SetF2ndSteerAngle(float a0) { m_f2ndSteerAngle = a0; }
 
 // 0x6cdec0
-float CVehicle::Func_6cdec0() { return m_f2ndSteerAngle; }
+float CVehicle::GetF2ndSteerAngle() { return m_f2ndSteerAngle; }

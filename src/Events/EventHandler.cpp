@@ -1088,7 +1088,7 @@ void CEventHandler::HandleEvents() {
             return;
         }
     }
-    if (h.Func_4c5880(ev)) {
+    if (h.IsPriorityOverRecorded(ev)) {
         bool ok = true;
         CTask* t = tm->Func_6ad8d0();
         if (t && !t->MakeAbortable(ped, 1, ev))
@@ -1104,19 +1104,19 @@ void CEventHandler::HandleEvents() {
                 }
                 HandleEvent(ev, 0);
                 if (m_EventResponseTask)
-                    h.Func_4c5770(ped, ev);
+                    h.RecordResponse(ped, ev);
             } else {
                 HandleEvent(ev, oldTask);
                 h.task = 0;
                 if (m_EventResponseTask)
-                    h.Func_4c5770(ped, ev);
+                    h.RecordResponse(ped, ev);
             }
             responded = true;
         } else if (ok) {
             HandleEvent(ev, oldTask);
             h.task = 0;
             if (m_EventResponseTask)
-                h.Func_4c5770(ped, ev);
+                h.RecordResponse(ped, ev);
             responded = true;
         } else {
             ev->field_4--;
@@ -1146,7 +1146,7 @@ void CBaseModelInfo::Func_4ce290(int a0) {
 }
 
 // 0x4ce2b0
-int CBaseModelInfo::Func_4ce2b0(float a0) {
+int CBaseModelInfo::IsWithinDrawDistance(float a0) {
     if (a0 < m_fDrawDistance * gCamera.field_f0) {
         return 1;
     }
@@ -1154,9 +1154,9 @@ int CBaseModelInfo::Func_4ce2b0(float a0) {
 }
 // the number of 2d effects stored in the geometry's 2dfx plugin block (0 without)
 // 0x4ce2e0
-int Func_4ce2e0(RpGeometry* geo) {
-    if (*RWPLUGINOFFSET(int*, geo, g_cc60d0))
-        return **RWPLUGINOFFSET(int*, geo, g_cc60d0);
+int Get2dfxEntryCount(RpGeometry* geo) {
+    if (*RWPLUGINOFFSET(int*, geo, gC2dEffectPluginOffset))
+        return **RWPLUGINOFFSET(int*, geo, gC2dEffectPluginOffset);
     return 0;
 }
 
@@ -2005,7 +2005,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                         e->m_nAnimGroup = 0;
                         e->m_fAnimSpeed = 1.0f;
                         e->m_nAnimID = id == 0x73 ? 0x27 : 0x24;
-                    } else if (!(((CTaskSimpleGetUp*)simplest)->field_8 & 0xff)) {
+                    } else if (!(((CTaskSimpleGetUp*)simplest)->anim_dropped & 0xff)) {
                         void* a = FirstAssocWithFlag((void*)ped->m_rwObject, 0x800);
                         e->m_nAnimGroup = 0;
                         e->m_nAnimID = a ? 0x27 : 0x24;
@@ -2075,7 +2075,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
             if ((weapon == 0x29 || weapon == 0x2a || weapon == 0x11) && (!(ped->m_intelligence)->GetTaskUseGun() || ((CTaskSimpleUseGun*)(ped->m_intelligence)->GetTaskUseGun())->field_10 != 5)) {
                 CTask* t0 = (ped->m_intelligence)->m_TaskMgr.primary[0];
                 if (t0 && t0->GetTaskType() == 0x107) {
-                    ((CTaskSimpleChoking*)t0)->Func_6403d0(me, attacker, weapon == 0x11);
+                    ((CTaskSimpleChoking*)t0)->SetAttacker(me, attacker, weapon == 0x11);
                     goto repeat;
                 }
                 m_PhysicalResponseTask = new CTaskSimpleChoking(attacker, weapon == 0x11);
@@ -2108,7 +2108,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                 CTask* t = new CTaskSimpleBeHit((CEntity*)attacker, e->m_pedPieceType, e->m_ucDirection,
                                                 (int)(e->response.field_4 + e->response.field_0));
                 m_PhysicalResponseTask = t;
-                ((CTaskSimpleBeHit*)t)->field_10 = e->m_nAnimID;
+                ((CTaskSimpleBeHit*)t)->anim_id = e->m_nAnimID;
                 ((CTaskSimpleBeHit*)t)->m_nAnimGroup = e->m_nAnimGroup;
                 ((CTaskSimpleBeHit*)t)->m_bAnimAdded = e->m_bAnimAdded;
             }

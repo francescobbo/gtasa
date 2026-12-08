@@ -27,14 +27,14 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
         self->flags &= ~4;
         CVector target;
         self->ComputeTargetPos(ped, &target, &self->node);
-        ((CTaskSimpleGoTo*)m_pSubTask)->Func_66a600(&target, 0.5f, 0);
+        ((CTaskSimpleGoTo*)m_pSubTask)->SetTargetAndRadius(&target, 0.5f, 0);
         sub = m_pSubTask;
     } else {
         self->ScanForBlockedNodes(ped);
         self->ScanForStuff(ped);
     }
     if (m_pSubTask->GetTaskType() == 900) {
-        ((CTaskSimpleGoTo*)m_pSubTask)->field_8 = self->m_nMoveState;
+        ((CTaskSimpleGoTo*)m_pSubTask)->move_state = self->m_nMoveState;
         if (self->m_nMoveState <= 4)
             (ped)->Say(45, 0, 0.1f, 0, 0, 0);
     }

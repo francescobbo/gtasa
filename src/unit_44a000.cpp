@@ -2270,7 +2270,7 @@ opening:
 
 int CGameLogic_IsCoopGameGoingOn();                   // 0x444000 two players
 extern char g_9e3a74;                // 0x9e3a74
-unsigned g_9e64f0_450; // 0x9e64f0 garage checked this frame
+unsigned gGarageCheckedThisFrame; // 0x9e64f0 garage checked this frame
 // every active garage updates; every 16 frames one garage clears wrecked cars (all of them inside when the
 // camera is within 40 m, else the wrecked / tipped ones)
 // 0x450010
@@ -2286,9 +2286,9 @@ void UpdateGarages_450010() {
             gGarages[i].Update(i);
     if ((gFrameCounter & 0xf) != 0xc)
         return;
-    if (++g_9e64f0_450 >= 50)
-        g_9e64f0_450 = 0;
-    CGarage* g = &gGarages[g_9e64f0_450];
+    if (++gGarageCheckedThisFrame >= 50)
+        gGarageCheckedThisFrame = 0;
+    CGarage* g = &gGarages[gGarageCheckedThisFrame];
     if (!g->m_nType)
         return;
     CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();

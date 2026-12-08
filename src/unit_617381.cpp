@@ -1129,7 +1129,7 @@ int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
 
 float LimitAngle(float a);                                                           // 0x54ca40
 void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
-float g_945694[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
+float gArmLimits[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
 CVector gAxisX = {1.0f, 0.0f, 0.0f};                                               // 0x9456dc (1, 0, 0)
 // 0x619b30
 char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
@@ -1146,9 +1146,9 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     RwMatrixDestroy(m);
     int r;
     if (s >= 0.0f)
-        r = Func_619a70(&field_4, yaw, pitch, g_945694, s);
+        r = Func_619a70(&field_4, yaw, pitch, gArmLimits, s);
     else
-        r = Func_619950(&field_4, yaw, pitch, g_945694);
+        r = Func_619950(&field_4, yaw, pitch, gArmLimits);
     if (r == 0)
         ok = false;
     else if (r == 2)
@@ -1500,7 +1500,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     int g = AddPedGroup();
     if (g < 0)
         return 0;
-    if (gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a4c) || (gCamera.field_970 && gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a94))) {
+    if (gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a4c) || (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a94))) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)

@@ -91,7 +91,7 @@ void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
 // the head turn: now and then (0.4%) started for 3..8 degrees about one or both axes, eased in
 // and out by 0.05 a frame; applied to the head bone within 8 m of the camera
 // 0x666fe0
-void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
+void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
     float target = 0.0f;
     if (a) {
         if (!(field_5c & 1)) {
@@ -151,7 +151,7 @@ void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
 // seat height suits it, its bone turned by the phase within 8 m of the camera, blended out after
 // 5 s (0.4%); in rain the windows are wound up and no anim plays
 // 0x667220
-void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
+void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
     if (ped->IsPlayer())
         return;
     CVehicle* v = ped->m_pVehicle;
@@ -262,14 +262,14 @@ void CTaskSimpleCarDrive::ProcessBopping(CPed* ped, bool a) {
     d.y = pos->y - cam->y;
     d.z = pos->z - cam->z;
     float distSq = d.MagnitudeSqr();
-    Func_666fe0(ped, a, distSq);
-    Func_667220(ped, a, distSq);
+    HeadTurn(ped, a, distSq);
+    PlayInCarIdleAnims(ped, a, distSq);
     if (m_nBoppingStartTime != -1 && !(field_5c & 3))
         m_nBoppingStartTime = -1;
 }
 
 // 0x667710
-CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
+CTask* CTaskComplexCarDrive::CreateSubTask(int type, CPed* ped) {
     CVehicle* veh = this->m_Veh;
     switch (type) {
         case 0x2bc: {
@@ -298,7 +298,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
     return 0;
 }
 // 0x667a90
-bool CTaskComplexDriveToPoint::Func_667a90(CPed* p, CEntity** list, int count) {
+bool CTaskComplexDriveToPoint::FindEntityNearTarget(CPed* p, CEntity** list, int count) {
     CPed* ped = p;
     CEntity* veh = (CEntity*)ped->m_pVehicle;
     if (!veh)

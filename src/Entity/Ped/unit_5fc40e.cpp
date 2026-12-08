@@ -65,13 +65,13 @@ void CPed::UpdateMoveSpeed() {
     CVector2D d;
     CPhysical* on = (CPhysical*)m_standingOnEntity;
     if (!on) {
-        if (!gSurfaceInfos.Func_576f10(this->m_nContactSurface) || (field_578.x == 0.0f && field_578.y == 0.0f)) {
+        if (!gSurfaceInfos.Func_576f10(this->m_nContactSurface) || (m_surfaceNormal.x == 0.0f && m_surfaceNormal.y == 0.0f)) {
             d.x = field_550 - m_moveSpeed[0];
             d.y = field_554 - m_moveSpeed[1];
         } else {
             CVector2D n;
-            n.x = field_578.x;
-            n.y = field_578.y;
+            n.x = m_surfaceNormal.x;
+            n.y = m_surfaceNormal.y;
             n.Normalise();
             m_moveSpeed[0] = 0.0f;
             m_moveSpeed[1] = 0.0f;
@@ -88,7 +88,7 @@ void CPed::UpdateMoveSpeed() {
         CVector s;
         if (m_pedType == 0 || m_pedType == 1 || (on->m_typeStatus & 7) != 2 || ((CVehicle*)on)->m_nVehicleType != 5) {
             CVector out;
-            s = *on->GetSpeedAtPoint(&out, this->field_56c);
+            s = *on->GetSpeedAtPoint(&out, this->m_contactOffset);
         } else {
             CVector* p = PosOf_5fd(this);
             CVector* q = PosOf_5fd(on);
@@ -583,7 +583,7 @@ static float DistTo_5fd(CVector* ref, CEntity* e) {
 }
 
 // 0x5fd430
-void CPed::Func_5fd430(CEntity** arr, int lo, int hi) {
+void CPed::SortEntitiesByDistance(CEntity** arr, int lo, int hi) {
     while (lo < hi) {
         int i = lo;
         int j = hi;
@@ -601,7 +601,7 @@ void CPed::Func_5fd430(CEntity** arr, int lo, int hi) {
             j--;
             i++;
         } while (i <= j);
-        Func_5fd430(arr, lo, j);
+        SortEntitiesByDistance(arr, lo, j);
         lo = i;
     }
 }

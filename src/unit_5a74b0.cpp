@@ -1120,7 +1120,7 @@ void Interior_c::CalcExitPts() {
     fVar4 = (float)0.5;
     iVar6 = this->m_box;
     if (-1 < iVar6->m_door) {
-        cVar1 = this->field_40c;
+        cVar1 = this->m_gotoPointCount;
         local_8 = (float)(int)iVar6->m_door - fVar4;
         if (cVar1 < '\x03') {
             this->field_512 = (char)0xff;
@@ -1138,7 +1138,7 @@ void Interior_c::CalcExitPts() {
                     if (local_8 < (float)(int)pcVar7->m_x) break;
                     iVar5 = iVar5 + 2;
                     pcVar7 = pcVar7 + 2;
-                } while (iVar5 < this->field_40c);
+                } while (iVar5 < this->m_gotoPointCount);
                 if (iVar5 == 0) goto LAB_005a7ab2;
                 if (iVar5 == cVar1) {
                     this->field_512 = cVar1 + -2;
@@ -1176,7 +1176,7 @@ void Interior_c::CalcExitPts() {
         local_8 = ((float)((int)iVar6->m_lDoorEnd - (int)iVar6->m_lDoorStart) * fVar4 +
                    (float)(int)iVar6->m_lDoorStart) -
                   fVar4;
-        if (this->field_40c < '\x03') {
+        if (this->m_gotoPointCount < '\x03') {
             this->field_532 = 0xffff;
             p1.x = (float)(int)-(unsigned int)iVar6->m_width * fVar4 + (float)0.0;
             bVar2 = iVar6->m_depth;
@@ -1219,7 +1219,7 @@ void Interior_c::CalcExitPts() {
     }
     iVar6 = this->m_box;
     if (iVar6->m_tDoorStart < '\0') goto LAB_005a7fe3;
-    cVar1 = this->field_40c;
+    cVar1 = this->m_gotoPointCount;
     local_8 = ((float)((int)iVar6->m_tDoorEnd - (int)iVar6->m_tDoorStart) * fVar4 +
                (float)(int)iVar6->m_tDoorStart) -
               fVar4;
@@ -1248,7 +1248,7 @@ void Interior_c::CalcExitPts() {
                 if (local_8 < (float)(int)pcVar7->m_x) break;
                 iVar5 = iVar5 + 2;
                 pcVar7 = pcVar7 + 2;
-            } while (iVar5 < this->field_40c);
+            } while (iVar5 < this->m_gotoPointCount);
             if (iVar5 != 0) goto LAB_005a7e4f;
             this->field_552 = 1;
             this->field_553 = -1;
@@ -1282,7 +1282,7 @@ LAB_005a7fe3:
     iVar6 = this->m_box;
     if (-1 < iVar6->m_rDoorStart) {
         local_c = (float)(int)iVar6->m_rDoorStart;
-        cVar1 = this->field_40c;
+        cVar1 = this->m_gotoPointCount;
         local_8 = ((float)((int)iVar6->m_rDoorEnd - (int)local_c) * fVar4 + (float)(int)local_c) -
                   fVar4;
         if (cVar1 < '\x03') {
@@ -3363,7 +3363,7 @@ void Interior_c::Init(C2dEffectInterior* p) {
         }
         srand(local_18);
     }
-    this->field_40c = 0;
+    this->m_gotoPointCount = 0;
     this->m_interiorInfosCount = 0;
     unsigned char k = cfg->m_type;
     if (k == 0) this->FurnishShop(0);

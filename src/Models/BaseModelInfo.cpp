@@ -55,7 +55,7 @@ void CBaseModelInfo::Func_4ce9c0(int a0) {
 // 2d effect i of a geometry (the plugin's list)
 // 0x4cea00
 char* GetGeometry2dEffect_4cea00(char* geometry, int i) {
-    return *RWPLUGINOFFSET(char*, geometry, g_cc60d0) + i * 0x40 + 4;
+    return *RWPLUGINOFFSET(char*, geometry, gC2dEffectPluginOffset) + i * 0x40 + 4;
 }
 
 // ---- Model info stores (exe bring-up). The nine stores of model infos (count, then the array) and
@@ -181,12 +181,12 @@ C2dEffect* CBaseModelInfo::Get2dEffect(int i) {
     if ((m->GetRwModelType() == 1 && (atomic = rw) != 0) ||
         (m->GetRwModelType() == 2 && rw && (atomic = GetFirstAtomic_7616f0((RpClump*)rw)) != 0)) {
         geo = atomic->geometry;
-        if (*RWPLUGINOFFSET(C2dEffectStore*, geo, g_cc60d0))
-            n -= (*RWPLUGINOFFSET(C2dEffectStore*, geo, g_cc60d0))->count;
+        if (*RWPLUGINOFFSET(C2dEffectStore*, geo, gC2dEffectPluginOffset))
+            n -= (*RWPLUGINOFFSET(C2dEffectStore*, geo, gC2dEffectPluginOffset))->count;
     }
     if (i < (int)n)
         return &Get2dEffectStore()->items[this->m_n2dEffectIndex + i];
-    return &(*RWPLUGINOFFSET(C2dEffectStore*, geo, g_cc60d0))->items[i - n];
+    return &(*RWPLUGINOFFSET(C2dEffectStore*, geo, gC2dEffectPluginOffset))->items[i - n];
 }
 
 // 2d effects are kept in one store (0xbc3a20: count, then 0x40-byte effects); a model refers to its

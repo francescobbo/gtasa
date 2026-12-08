@@ -15,7 +15,7 @@ public:
     CPhysical();                                           // 0x5531f0
     virtual ~CPhysical();                                  // 0x553420 (slot 0: 0x5558a0)
     void ApplyMoveSpeed();                                 // 0x553d70 position += move speed * time step (0xc0fd50)
-    void Func_490ea0(unsigned char a0);                    // 0x490ea0 sets bit 28 of m_physicalFlags
+    void SetBit28(unsigned char a0);                    // 0x490ea0 sets bit 28 of m_physicalFlags
     void SetMoveSpeed(float x, float y, float z);          // 0x443d90
     void Func_421f70(const CVector* v);                    // 0x421f70 m_vecMoveSpeed = *v (out-of-line copy of an inline setter)
     void AddToMovingList();                                // 0x5537f0 (node in field_b4)

@@ -42,7 +42,7 @@ void Func_43c4e0();    // 0x43c4e0 (no arguments: cdecl, never reads [ebp+8])
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 char gCheatString_9e0c38[30]; // 0x9e0c38 typed keys, newest first
 char gCheated; // 0x9e0cb4
-void Func_75cb70();   // 0x75cb70
+void ReleaseWeather();   // 0x75cb70
 class CPlane;
 extern float gTimeScale; // 0xc0fd58
 
@@ -628,7 +628,7 @@ CPlayerPedData* CPed::Func_43a810() { return m_playerData; }
 // 0x43a850
 void Func_43a850() {
     memset(gCheatActive, 0, sizeof gCheatActive);
-    Func_75cb70();
+    ReleaseWeather();
     gTimeScale = 1.0f;
     gCheatString_9e0c38[0] = 0;
     gCheated = 0;

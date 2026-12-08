@@ -224,7 +224,7 @@ CTask* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
                         goto done;
                     }
                 }
-                ((CTaskComplexFollowNodeRoute*)m_pSubTask)->Func_69bf60(ped, &pos, radius, radius2, field_24, false);
+                ((CTaskComplexFollowNodeRoute*)m_pSubTask)->SetTarget(ped, &pos, radius, radius2, field_24, false);
             } else if (!((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_24_10) {
                 if (radius3 != 0.0f) {
                     float lim = (radius3 + 1.0) * (radius3 + 1.0);

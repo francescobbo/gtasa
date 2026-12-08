@@ -2277,14 +2277,14 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
     return n;
 }
 
-int g_9dd150_4196; // 0x9dd150 records in the sweep list
+int gSweepListCount; // 0x9dd150 records in the sweep list
 char g_9dd15c_4196; // 0x9dd15c
 CSphereSweepCandidate* gColBufB_9dd144; // 0x9dd144
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
 static bool AddSweepHit_4189(CSphereSweepCandidate* list, char& first, CEntity* e, int type,
                              unsigned short CSphereSweepCandidate::*field, short idx) {
-    int n = g_9dd150_4196;
+    int n = gSweepListCount;
     if (n >= 0x63)
         return false;
     list[n].type = 0;
@@ -2293,7 +2293,7 @@ static bool AddSweepHit_4189(CSphereSweepCandidate* list, char& first, CEntity* 
         first = 1;
     } else
         list[n].entity = 0;
-    n = g_9dd150_4196++;
+    n = gSweepListCount++;
     list[n].*field = (unsigned short)idx;
     list[n].type = (unsigned char)type;
     return true;
@@ -2499,7 +2499,7 @@ extern int g_9dd108; // 0x9dd108
 extern int g_9dd10c; // 0x9dd10c
 extern int g_9dd110; // 0x9dd110
 extern int g_9dd114; // 0x9dd114
-extern int g_9dd150_4196;                                              // 0x9dd150
+extern int gSweepListCount;                                              // 0x9dd150
 extern char g_9dd15c_4196;                                             // 0x9dd15c
 char gTestBuildings_91411d = 1; // 0x91411d
 CVector* FindPlayerSpeed(int player);                                  // 0x560d60
@@ -2549,7 +2549,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
         gScanCode = 1;
     }
     char testObjects = g_91411c;
-    g_9dd150_4196 = 0;
+    gSweepListCount = 0;
     bool hit = false;
     char testBuildings = gTestBuildings_91411d;
     char testVehicles = g_914117;
@@ -2601,7 +2601,7 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
         CColSphere s = CColSphere();
         s.m_center.x = sphere[0];
         s.m_center.y = sphere[1];
-        int n = g_9dd150_4196;
+        int n = gSweepListCount;
         s.m_center.z = sphere[2];
         dir.y = p[1] - sphere[1];
         dir.z = p[2] - sphere[2];

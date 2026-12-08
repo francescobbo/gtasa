@@ -16,7 +16,7 @@ bool CTaskComplexSequence::AddTask(CTask* t) {
 }
 
 // 0x6550e0
-void CTaskComplexSequence::Func_6550e0(int i, CTask* t) {
+void CTaskComplexSequence::SetTasks(int i, CTask* t) {
     if (i < 8) {
         if (tasks[i])
             delete tasks[i];

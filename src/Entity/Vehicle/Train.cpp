@@ -1062,8 +1062,8 @@ static void AdvanceTrainEngine_708(CTrain* train) {
     distance += speed * gTimeStep;
 }
 
-float g_94b9a4 = 1.0f; // 0x94b9a4 (1.0f; the speed limit scale of the derailment test)
-float g_94b9a0 = 0.996f; // 0x94b9a0 (0.996f; the bend limit of the derailment test)
+float gDerailSpeedScale = 1.0f; // 0x94b9a4 (1.0f; the speed limit scale of the derailment test)
+float gDerailBendLimit = 0.996f; // 0x94b9a0 (0.996f; the bend limit of the derailment test)
 
 // 0x708b41..0x709216 of CTrain::ProcessControl: the player's train. Pad -> gas/brake, the same speed
 // integration as AdvanceTrainEngine_708, then the derailment test (too fast round a sharp bend).
@@ -1122,12 +1122,12 @@ static void ControlPlayerTrain_708(CTrain* train, CTrainNode* nodes, int count) 
     distance += speed * gTimeStep;
 
     // derailment (the player's train only)
-    if ((0.0f <= speed ? speed : -speed) > g_94b9a4 * 0.949999988079071) {
+    if ((0.0f <= speed ? speed : -speed) > gDerailSpeedScale * 0.949999988079071) {
         CPad::GetPad(0)->StartShake(300, 70, 0);
         CVector* p = &place->GetPosition()[0];
         gCamera.CamShake(0.10000000149011612f, p->x, p->y, p->z);
     }
-    if ((0.0f <= speed ? speed : -speed) > g_94b9a4) {
+    if ((0.0f <= speed ? speed : -speed) > gDerailSpeedScale) {
         int nodeIndex = train->m_nNodeIndex;
         int prev = nodeIndex - 1;
         if (prev < 0)
@@ -1144,7 +1144,7 @@ static void ControlPlayerTrain_708(CTrain* train, CTrainNode* nodes, int count) 
         CVector behind = {a[0] - c[0], a[1] - c[1], a[2] - c[2]};
         ahead.Normalise();
         behind.Normalise();
-        if (behind.x * ahead.x + behind.y * ahead.y + behind.z * ahead.z < g_94b9a0) {
+        if (behind.x * ahead.x + behind.y * ahead.y + behind.z * ahead.z < gDerailBendLimit) {
             bool tunnel = false;
             for (CTrain* car = train; car && !tunnel; car = car->m_pNextCarriage)
                 tunnel = car->IsInTunnel();

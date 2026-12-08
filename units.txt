@@ -10,8 +10,8 @@
 0041b0e0 00422040    135  wip   Collision/unit_41b0e0.cpp  collision store, mission collision availability, global col models, vehicle destination assignment, and float maximum
 00422040 004221c6     15  class CEventAcquaintancePedHate  CEventAcquaintancePedHate,CEventEditableResponse
 004221c6 00422340      6  ?     unit_4221c6
-00422340 00422467      9  wip   Tasks/TaskTypes/unit_422340.cpp  (9 annotated) CTaskComplex,CTaskComplexLeaveAnyCar
-00422467 004224e0      1  wip   unit_422467.cpp  (1 annotated) objmap: 0x422340-0x4224e0 is one object (may belong to Tasks/TaskTypes/unit_422340.cpp); trace: 0 hit, not ours
+00422340 00422467      9  wip   Tasks/TaskTypes/TaskComplexLeaveAnyCar.cpp  (9 annotated) CTaskComplex,CTaskComplexLeaveAnyCar
+00422467 004224e0      1  wip   unit_422467.cpp  (1 annotated) objmap: 0x422340-0x4224e0 is one object (may belong to Tasks/TaskTypes/TaskComplexLeaveAnyCar.cpp); trace: 0 hit, not ours
 004224e0 00427520     48  wip   CarCtrl.cpp  kept-car registration, road collision availability, and steering speed and footprint checks
 00427520 00439140     72  wip   unit_427520.cpp  car generation, path steering, nearby road-link search, and obstacle avoidance, including traffic collision prediction and the vehicle autopilot mission scan at 0x42e090
 00439140 0043c620     29  wip   unit_439140.cpp  (63 annotated, 56 MATCH) vehicle AI inputs (0x43a050, 18%), mission steering dispatch (0x439140: every mission mode written, 21%), cheats and cheat input (DoCheats 0x43bf50 74%); near: 0x43bee0 96%, 0x43b160 86%, 0x43c0a0 84%, 0x43c1f0 54%
@@ -26,7 +26,7 @@
 00458e20 0045f3e0     82  wip   unit_458e20.cpp  (38 annotated) pickups, car recordings; start: low objmap boundary (after the path-node accessors); trace: 24 hit, not ours; additional car-recording helpers match
 0045f3e0 00464ef0     70  wip   unit_45f3e0.cpp  (24 annotated) start: medium objmap boundary; trace: 11 hit, not ours; pedestrian and vehicle pool index helpers match
 00464ef0 00465600     10  wip   Restart.cpp  (7 annotated) start: high objmap boundary; trace: 2 hit, not ours; matrix translation wrapper 0x4655c0 matches
-00465600 00466292     12  wip   Tasks/TaskTypes/unit_465600.cpp  (4 annotated) CTaskComplexWanderCop
+00465600 00466292     12  wip   Tasks/TaskTypes/TaskComplexWanderCop.cpp  (4 annotated) CTaskComplexWanderCop
 00466292 00468550     50  wip   unit_466292.cpp  CTaskSimpleNone; compiles CTaskSimpleFinishBrain methods alongside it for original constructor inlining; task-slot and route-pool helpers match; additional task and script helpers match
 00468550 0046ad39     54  wip   unit_468550.cpp  mission entities and script VM core; FinishBrain at 0x468550–0x4685e0 lives in unit_466292.cpp; script index 0x469da0 matches; script scalar readers match; script brain lookup, registration and streaming requests match
 0046ad39 0046f3a0     19  wip   unit_46ad39.cpp  script VM helpers; 0x46f220 matches; 0x46f270 and 0x46f2d0 match
@@ -42,12 +42,12 @@
 004993c0 00499ad0      4  wip   Scripts/unit_4993c0.cpp  script search lights: point / ped / entity tests, per-frame update; own object: 0x4993c0 / 0x499420 call 0x498c60 (248 b; ours inlined it into 0x499420 in one unit), and every call from 0x4993c0 on into 0x4986a0-0x4993c0 stays a call (0x499ad0 calls the 40-63 b 0x498640/0x498940/0x498980 and the 42 b ctor 0x4986a0); start: after the template members 0x499120-0x4993b0; end uncertain (up to 0x49ccaf)
 00499ad0 0049ccaf      8  wip   Tasks/TaskTypes/unit_4986a0.cpp  script commands 1600-1699 dispatcher and seek-entity template members (see 0x4986a0 row)
 0049ccaf 0049f280     19  ?     unit_49ccaf
-0049f280 0049f47b      5  wip   Tasks/TaskTypes/unit_49f280.cpp  CTaskComplexBeCop (ctor/Clone partial: the original inlines the wander-cop ctor; 0x49f2e0 is this object's copy of ~CTaskComplexWanderCop)
+0049f280 0049f47b      5  wip   Tasks/TaskTypes/TaskComplexBeCop.cpp  CTaskComplexBeCop (ctor/Clone partial: the original inlines the wander-cop ctor; 0x49f2e0 is this object's copy of ~CTaskComplexWanderCop)
 0049f47b 004a81e0    148  wip   unit_49f47b.cpp  shop data, traffic lights, stunt jumps, the FX front end 0xb125e0 (sparks at 0x4a5630, 0x49f9e0 cases stubbed)
 004a81e0 004ab0fb     19  wip   Fx/unit_4a81e0.cpp  FxEmitterBP_c,FxEmitter_c (include/Fx.h); particle update/draw stubbed
 004ab0fb 004ab5d0     33  ?     unit_4ab0fb
 004ab5d0 004af03d    165  wip   unit_4ab5d0.cpp  (66 annotated; FxInfo_c family: ctors, Load slots)
-004af03d 004af910      1  done  unit_4af03d.cpp  (CFxInfoList::CreateInfo, the FxInfo_c factory)
+004af03d 004af910      1  done  FxInfoList.cpp  (CFxInfoList::CreateInfo, the FxInfo_c factory)
 004af910 004b02b2     18  wip   unit_4af910.cpp  (4 annotated; FxInterpInfo*_c ctors)
 004b02b2 004b05a0     14  wip   Fx/List.cpp  the effects' intrusive list: CFxListItem, CList. Boundary proved: the manager's functions call these with `this` reloaded (same file: kept in ecx), and 5 of them match only with the split
 004b05a0 004b1260     28  wip   Fx/unit_4b02b2.cpp  effects frustum + manager 0xb12650 (include/Fx.h)
@@ -177,7 +177,7 @@
 005bb5d7 005bfb00     59  wip   unit_5bb5d7 [src/unit_5bb5d7.cpp]  (42 annotated); slice3 bring-up (mostly behavioural)
 005bfb00 005c04d8     28  class COctTree  COctTree,COctTreeBase [src/unit_5bfb00.cpp]  (11 annotated); slice3 bring-up (mostly behavioural)
 005c04d8 005cca20     44  wip   unit_5c04d8 [src/unit_5c04d8.cpp]  (30 annotated); slice3 bring-up (mostly behavioural): cutscene load/update/start/end
-005cca20 005cd0de      7  class CCutsceneObject  CCutsceneObject [src/unit_5cca20.cpp]  (7 annotated); slice3 bring-up (mostly behavioural): CCutsceneObject
+005cca20 005cd0de      7  class CCutsceneObject  CCutsceneObject [src/CutsceneObject.cpp]  (7 annotated); slice3 bring-up (mostly behavioural): CCutsceneObject
 005cd0de 005cd100      1  ?     unit_5cd0de  (0 annotated) objmap: part of the CCutsceneObject object (0x5cca20-0x5cd100); trace: 0 hit, not ours
 005cd100 005cddb0     56  wip   Collision/ColAccel.cpp  (42 annotated) col accel cache + trivial functions; start: low objmap boundary; trace: 0 hit, not ours
 005cddb0 005d4090     53  wip   unit_5cddb0.cpp  (36 annotated) data file loading; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
@@ -237,7 +237,7 @@
 00639d60 0063b931     51  wip   Tasks/TaskTypes/unit_639d60.cpp  animation tasks, including hand signal streaming, selection, and playback
 0063b931 0063bb20     10  ?     unit_63b931
 0063bb20 0063cd1e     17  class CEventVehicleDamageWeapon  CEventVehicleDamageWeapon,CTaskSimpleFight
-0063cd1e 0063d6f0      5  ?     unit_63cd1e
+0063cd1e 0063d6f0      5  ?     TaskSimpleFight
 0063d6f0 0063d997      4  wip   Tasks/TaskTypes/TaskSimpleFightingControl.cpp  (1 annotated) CTaskSimpleFightingControl
 0063d997 0063eff0     15  ?     unit_63d997
 0063eff0 0063f1d2      4  wip   Tasks/TaskTypes/TaskSimpleGunControl.cpp  (1 annotated) CTaskSimpleGunControl
@@ -272,7 +272,7 @@
 00651345 006513d0      3  ?     unit_651345
 006513d0 006521fc     46  wip   Tasks/TaskTypes/unit_6513d0.cpp  (10 annotated) CTaskComplexLeaveCarAndDie,CTaskSimpleDie,CTaskSimpleDuckToggle,CTaskSimpleSetKindaStayInSamePlace,CTaskSimpleSetStayInSamePlace,CTaskSimpleStandStill
 006521fc 00652200      0  ?     unit_6521fc
-00652200 0065230a      4  wip   Tasks/TaskTypes/unit_652200.cpp  (3 annotated) CTaskSimpleDrownInCar
+00652200 0065230a      4  wip   Tasks/TaskTypes/TaskSimpleDrownInCar.cpp  (3 annotated) CTaskSimpleDrownInCar
 0065230a 00652310      0  ?     unit_65230a
 00652310 00652896      7  wip   Tasks/TaskTypes/TaskComplexDie.cpp  (2 annotated) CTaskComplexDie
 00652896 006528a0      0  ?     unit_652896
@@ -302,7 +302,7 @@
 00654a16 00654a20      0  ?     unit_654a16
 00654a20 00654b65      4  wip   Tasks/TaskTypes/TaskComplexUseAttractor.cpp  (1 annotated) CTaskComplexUseAttractor
 00654b65 00654b70      0  ?     unit_654b65
-00654b70 00654c76      5  wip   Tasks/TaskTypes/unit_654b70.cpp  (3 annotated) CTaskComplexWaitForDryWeather
+00654b70 00654c76      5  wip   Tasks/TaskTypes/TaskComplexWaitForDryWeather.cpp  (3 annotated) CTaskComplexWaitForDryWeather
 00654c76 00654c80      0  ?     unit_654c76
 00654c80 00654db6      4  wip   Tasks/TaskTypes/TaskComplexWaitForBus.cpp  (2 annotated) CTaskComplexWaitForBus
 00654db6 00654dc0      0  ?     unit_654db6
@@ -313,13 +313,13 @@
 00654f40 00655096      7  wip   Tasks/TaskComplexSequence.cpp  (2 annotated) CTaskComplexSequence
 00655096 00655250      5  ?     unit_655096
 00655250 00655416      5  wip   Tasks/TaskTypes/TaskComplexBeInGroup.cpp  (1 annotated) CTaskComplexBeInGroup
-00655416 00655680      6  ?     unit_655416
+00655416 00655680      6  ?     TaskComplexUsePairedAttractor
 00655680 006556e6      4  wip   Tasks/TaskTypes/TaskComplexAttractorPartnerWait.cpp  (3 annotated) CTaskComplexAttractorPartnerWait
 006556e6 006556f0      0  ?     unit_6556e6
 006556f0 00655756      4  wip   Tasks/TaskTypes/TaskComplexUseAttractorPartner.cpp  (3 annotated) CTaskComplexUseAttractorPartner
 00655756 00655760      0  ?     unit_655756
 00655760 006557b6      4  wip   Tasks/TaskTypes/TaskComplexUseScriptedAttractor.cpp  (3 annotated) CTaskComplexUseScriptedAttractor
-006557b6 006559b0      4  ?     unit_6557b6
+006557b6 006559b0      4  ?     TaskComplexOnFire
 006559b0 00655bc7      4  wip   Tasks/TaskTypes/TaskSimplePlayerOnFire.cpp  (2 annotated) CTaskSimplePlayerOnFire
 00655bc7 00655c20      2  wip   unit_655bc7.cpp  bulk reconstruction drafts
 00655c20 00655d1f      5  wip   Tasks/TaskTypes/TaskSimpleIKManager.cpp  (1 annotated) CTaskSimpleIKManager
@@ -328,7 +328,7 @@
 0065682d 00656900      1  ?     unit_65682d
 00656900 00656b1f      6  wip   Tasks/TaskTypes/TaskSimpleTriggerLookAt.cpp  (2 annotated) CTaskSimpleTriggerLookAt
 00656b1f 00656b20      0  ?     unit_656b1f
-00656b20 0065d753    211  wip   Tasks/TaskTypes/unit_652200.cpp,Tasks/TaskTypes/unit_654b70.cpp,Tasks/TaskTypes/unit_656b20.cpp  (50 annotated; bulk: 152 written, compiles)CTaskComplexDieInCar,CTaskComplexInWater,CTaskComplexOnFire,CTaskComplexSunbathe,CTaskComplexUseClosestFreeScriptedAttractor,CTaskComplexUseEffectRunning,CTaskComplexUseEffectSprinting,CTaskComplexUseGoggles,CTaskComplexUseMobilePhone,CTaskComplexUsePairedAttractor,CTaskComplexUseScriptedBrain,CTaskComplexUseSequence,CTaskSimpleClearLookAt,CTaskSimpleDieInCar,CTaskSimpleDrown,CTaskSimpleHitFromFront,CTaskSimpleWaitUntilAreaCodesMatch
+00656b20 0065d753    211  wip   Tasks/TaskTypes/TaskSimpleDrownInCar.cpp,Tasks/TaskTypes/TaskComplexWaitForDryWeather.cpp,Tasks/TaskTypes/unit_656b20.cpp  (50 annotated; bulk: 152 written, compiles)CTaskComplexDieInCar,CTaskComplexInWater,CTaskComplexOnFire,CTaskComplexSunbathe,CTaskComplexUseClosestFreeScriptedAttractor,CTaskComplexUseEffectRunning,CTaskComplexUseEffectSprinting,CTaskComplexUseGoggles,CTaskComplexUseMobilePhone,CTaskComplexUsePairedAttractor,CTaskComplexUseScriptedBrain,CTaskComplexUseSequence,CTaskSimpleClearLookAt,CTaskSimpleDieInCar,CTaskSimpleDrown,CTaskSimpleHitFromFront,CTaskSimpleWaitUntilAreaCodesMatch
 0065d753 0065d940      7  ?     unit_65d753
 0065d940 0065da26      7  class CEventLeaderQuitEnteringCarAsDriver  CEventLeaderQuitEnteringCarAsDriver
 0065da26 0065da60      1  ?     unit_65da26
@@ -391,7 +391,7 @@
 006864f0 00686d86      7  wip   Tasks/TaskTypes/TaskComplexGangLeader.cpp  (1 annotated) CTaskComplexGangLeader
 00686d86 006871a0      7  ?     unit_686d86
 006871a0 00687414      5  wip   Tasks/TaskTypes/TaskComplexGangFollower.cpp  (1 annotated) CTaskComplexGangFollower
-00687414 00687b20      9  ?     unit_687414
+00687414 00687b20      9  ?     TaskSimpleGoToPointFine
 00687b20 00687f22      7  wip   Tasks/TaskTypes/TaskComplexTrackEntity.cpp  (1 annotated) CTaskComplexTrackEntity
 00687f22 006882d0      3  ?     unit_687f22
 006882d0 0068861a      5  wip   Tasks/TaskTypes/TaskGangHassleVehicle.cpp  (all 5 written; also slot 9 0x68dea0 and ??_G 0x68c340 from unit_688710's range, emitted with the vtable here; slot 10 0x68c370 too, 22.5%) CTaskGangHassleVehicle
@@ -415,7 +415,7 @@
 006a35d0 006a39d6     11  wip   Tasks/TaskTypes/unit_6a35d0.cpp  (4 annotated) CTaskComplexGetUpAndStandStill,CTaskSimpleGetUp
 006a39d6 006a39e0      0  ?     unit_6a39d6
 006a39e0 006a43e5     22  wip   Tasks/TaskTypes/unit_6a39e0.cpp  (5 annotated) CTaskComplexFallAndGetUp,CTaskComplexFallAndStayDown,CTaskSimpleFall
-006a43e5 006a4440      2  ?     unit_6a43e5
+006a43e5 006a4440      2  ?     TaskComplexInAirAndLand
 006a4440 006a45cf      4  wip   Tasks/TaskTypes/TaskSimpleInAir.cpp  CTaskSimpleInAir (event-driven abort at 0x6a4530)
 006a45cf 006a4600      2  ?     unit_6a45cf
 006a4600 006a4714      4  wip   Tasks/TaskTypes/TaskSimpleLand.cpp  (1 annotated) CTaskSimpleLand
@@ -425,7 +425,7 @@
 006a51e0 006ac4b8     86  wip   Tasks/TaskTypes/unit_6a35d0.cpp,Tasks/TaskTypes/unit_6a51e0.cpp  (9 annotated) CTaskComplexInAirAndLand,CTaskComplexJump,CTaskComplexStuckInAir,CTaskSimpleClimb,CTaskSimpleJetPack,CTaskSimpleJump
 006ac4b8 006ae120     26  wip   unit_6ac4b8  task manager and nearby helpers; FindTaskByType, both simplest-task queries and both task setters match
 006ae120 006b2336     82  wip   Tasks/TaskTypes/unit_6ae120.cpp  (74 annotated; PartnerDeal lifecycle reconstructed; BeInCouple now a real class: ctor 0x6afbb0, slot 8, ??_G) CTaskComplexBeInCouple,CTaskComplexChat,CTaskComplexPartner,CTaskComplexPartnerChat,CTaskComplexPartnerDeal,CTaskComplexPartnerGreet,CTaskComplexPartnerShove,CTaskComplexWaitForPed,CTaskComplexWalkAlongsidePed
-006b2336 006b23a0      1  ?     unit_6b2336
+006b2336 006b23a0      1  ?     WeaponInfo
 006b23a0 006b260a      3  wip   Tasks/TaskTypes/TaskSimplePlayerOnFoot.cpp  (1 annotated) CTaskSimplePlayerOnFoot
 006b260a 006b5690      7  ?     unit_6b260a
 006b5690 006b876a     17  wip   Tasks/TaskTypes/TaskSimpleSwim.cpp  (1 annotated) CTaskSimpleSwim

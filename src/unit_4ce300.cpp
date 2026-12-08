@@ -150,7 +150,7 @@ RwFrame* FillFrameArrayCB_4cf3f0(RwFrame* frame, void* table); // 0x4cf3f0
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes) { return RwFrameForAllChildren(clump->parent, FillFrameArrayCB_4cf3f0, nodes); }
 
 // 0x4cf540
-void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
+void CBaseModelInfo::SetDrawDistance(float a0) { m_fDrawDistance = a0; }
 
 // 0x4cf550
 void Func_4cf550(int a0, CBaseModelInfo* a1) { gModelInfos[a0] = (CBaseModelInfo*)(intptr_t)a1; }
@@ -599,7 +599,7 @@ void CClumpModelInfo::DeleteRwObject() {
         return;
     RpAtomic* a = GetFirstAtomic_7616f0((RpClump*)clump);
     if (a) {
-        int* fx = *RWPLUGINOFFSET(int*, a->geometry, g_cc60d0);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, gC2dEffectPluginOffset);
         this->m_n2dfxCount -= fx ? *fx : 0;
     }
     RpClumpDestroy((RpClump *)clump);
@@ -634,12 +634,12 @@ void CClumpModelInfo::SetClump(RpClump* clumpArg) {
     RwObject*& clump = this->m_pRwObject;
     RpAtomic* a;
     if (clump && (a = GetFirstAtomic_7616f0((RpClump*)clump)) != 0) {
-        int* fx = *RWPLUGINOFFSET(int*, a->geometry, g_cc60d0);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, gC2dEffectPluginOffset);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     clump = &clumpArg->object;
     if (clumpArg && (a = GetFirstAtomic_7616f0(clumpArg)) != 0) {
-        int* fx = *RWPLUGINOFFSET(int*, a->geometry, g_cc60d0);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, gC2dEffectPluginOffset);
         m_n2dfxCount += fx ? (char)*fx : 0;
     }
     SetClumpModelInfo((RpClump*)clump, this);
@@ -908,7 +908,7 @@ void CAtomicModelInfo::DeleteRwObject() {
     RwObject*& atomic = this->m_pRwObject;
     if (!atomic)
         return;
-    int* effects = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, g_cc60d0);
+    int* effects = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, gC2dEffectPluginOffset);
     m_n2dfxCount -= effects ? *effects : 0;
     RwFrame* frame = ((RpAtomic*)atomic)->parent;
     RpAtomicSetFrame((RpAtomic *)atomic, 0);

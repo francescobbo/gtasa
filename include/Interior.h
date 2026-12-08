@@ -98,7 +98,7 @@ public:
     CNodeAddress field_3f0; // +0x3f0 a path node address: the ctor stores -1 in its area (word), 0x6a1cfa (CreateFirstSubTask) copies it whole
     char pad_3f4[0xc]; // +0x3f4
     CVector m_position; // +0x400 (gta-reversed name; by use: the x / y compared with the camera in 0x5a74b0)
-    char field_40c; // +0x40c the count of the goto points (AddGotoPt, 0x10-byte records from +0x410)
+    char m_gotoPointCount; // +0x40c the count of the goto points (AddGotoPt, 0x10-byte records from +0x410)
     signed char m_interiorInfosCount; // +0x40d (gta-reversed name; by use: the count of the 0x20-byte infos at +0x590, AddInteriorInfo)
     char pad_40e[0x2]; // +0x40e
     CInteriorGotoPt m_gotoPts[16]; // +0x410 the goto points, field_40c of them (AddGotoPt 0x5a71b0)

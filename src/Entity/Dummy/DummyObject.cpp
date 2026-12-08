@@ -13,7 +13,7 @@ CDummyObject::CDummyObject() {}
 class CObject;
 CObject* Func_5b9260(CDummyObject* d); // 0x5b9260 the object a dummy stands for (0 when none)
 // 0x5b59b0
-CObject* CDummyObject::Func_5b59b0() {
+CObject* CDummyObject::GetRealObject() {
     m_flags |= 0x2000;
     CObject* o = Func_5b9260(this);
     m_flags &= ~0x2000;

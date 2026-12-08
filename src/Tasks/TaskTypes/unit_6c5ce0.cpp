@@ -100,7 +100,7 @@ CTaskComplexInvestigateDeadPed::CTaskComplexInvestigateDeadPed(CPed* ped) {
 }
 
 // 0x6c5dd0
-void CTaskComplexInvestigateDeadPed::Func_6c5dd0(CPed* ped, CVector* out) {
+void CTaskComplexInvestigateDeadPed::GetPointBesideDeadPed(CPed* ped, CVector* out) {
     CVector* d = Pos_6c5ce0((CEntity*)m_deadPed);
     CVector* p = Pos_6c5ce0(ped);
     CVector dir;
@@ -132,7 +132,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateSubTask(int type, CPed* ped) {
         return new CTaskSimpleGoToPoint(4, &m_pedInitalPos, 0.5f, false, false);
     }
     if (type == 903) {
-        Func_6c5dd0(ped, &m_targetPos);
+        GetPointBesideDeadPed(ped, &m_targetPos);
         return new CTaskComplexGoToPointAndStandStill(6, &m_targetPos, 0.5f, 2.0f, 0, 0);
     }
     if (type != 1210)
@@ -224,7 +224,7 @@ CTask* CTaskComplexInvestigateDeadPed::CreateNextSubTask(CPed* p) {
             return new CTaskComplexSignalAtPed(m_deadPed, -1, false);
         }
         if (type == 203) {
-            Func_6c5dd0(ped, &m_targetPos);
+            GetPointBesideDeadPed(ped, &m_targetPos);
             return new CTaskComplexGoToPointAndStandStill(6, &m_targetPos, 0.5f, 2.0f, 0, 0);
         }
         if (type == 400)
@@ -268,7 +268,7 @@ CTask* CTaskComplexInvestigateDeadPed::ControlSubTask(CPed* p) {
         }
         CVector old = m_targetPos;
         CVector np;
-        Func_6c5dd0(ped, &np);
+        GetPointBesideDeadPed(ped, &np);
         float dx = np.x - old.x;
         float dy = np.y - old.y;
         float dz = np.z - old.z;

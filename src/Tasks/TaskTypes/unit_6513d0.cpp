@@ -38,12 +38,12 @@ int Func_651510(short a0) {
 // 0x651550
 CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
     field_8 = time;
-    field_c = 0;
+    start_time = 0;
     field_10 = 0;
     *(short*)&field_14 = 0; // one short store over field_14 / field_15
-    field_1c = blend;
+    blend_delta = blend;
     field_18 = looped;
-    field_19 = idle;
+    ends_with_idle_anim = idle;
 }
 
 // 0x651590
@@ -60,7 +60,7 @@ CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
 bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
     CPed* ped = p;
     if (!field_14 && field_8 >= 0) {
-        field_c = gTimeMs;
+        start_time = gTimeMs;
         field_10 = field_8;
         field_14 = 1;
         if (!(ped->m_nPedFlags & 0x100)) {
@@ -70,7 +70,7 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
             if ((ped->m_nPedFlags & 0x4000000) && in->GetTaskDuck(0))
                 ((CTaskSimpleDuck*)(ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
             else
-                CAnimManager::BlendAnimation(ped->m_rwObject,ped->m_animGroup, 3, field_1c);
+                CAnimManager::BlendAnimation(ped->m_rwObject,ped->m_animGroup, 3, blend_delta);
             if (ped->m_playerData)
                 ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
@@ -79,17 +79,17 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
         ((CTaskSimpleDuck*)(ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
     else
         ped->SetMoveState(1);
-    if (field_19) {
+    if (ends_with_idle_anim) {
         CAnimBlendAssociation* a = GetAssociation(ped->m_rwObject, 3);
         if (a && a->blendAmount > 0.99000001f)
             return true;
     }
     if (!field_18 && field_14) {
-        if (field_15) {
-            field_c = gTimeMs;
-            field_15 = 0;
+        if (timer_restart) {
+            start_time = gTimeMs;
+            timer_restart = 0;
         }
-        if ((unsigned)(field_10 + field_c) <= gTimeMs)
+        if ((unsigned)(field_10 + start_time) <= gTimeMs)
             return 1;
     }
     return 0;
@@ -337,7 +337,7 @@ void __stdcall CTaskComplexDieInCar::Func_651f80(CVehicle* veh) {
 
 
 // 0x651fd0
-CTask* CTaskComplexDieInCar::Func_651fd0(int type, CPed* ped) {
+CTask* CTaskComplexDieInCar::CreateSubTask(int type, CPed* ped) {
     if (type > 0x2c5) return nullptr;
     if (type == 0x2c5) {
         return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);

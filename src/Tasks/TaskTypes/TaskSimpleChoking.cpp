@@ -20,7 +20,7 @@ CTaskSimpleChoking::CTaskSimpleChoking(CPed* attacker, unsigned char b) {
     m_Attacker = (CPed*)(intptr_t)attacker;
     field_c = 0;
     m_IsTeargas = b;
-    field_19 = 0;
+    finished = 0;
     if (attacker)
         ((CEntity*)attacker)->RegisterReference((CEntity**)&m_Attacker);
     m_TimeRemaining = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
@@ -59,7 +59,7 @@ bool CTaskSimpleChoking::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_c = 0;
     }
-    field_19 = 1;
+    finished = 1;
     return true;
 }
 
@@ -67,13 +67,13 @@ bool CTaskSimpleChoking::MakeAbortable(CPed* ped, int prio, CEvent* e) {
 void Func_640180(CAnimBlendAssociation* a0, void* p1) {
     CTaskSimpleChoking* t = (CTaskSimpleChoking*)p1;
     t->field_c = 0;
-    t->field_19 = 1;
+    t->finished = 1;
 }
 
 // 0x6401a0
 bool CTaskSimpleChoking::ProcessPed(CPed* p) {
     CPed* ped = p;
-    if (field_19)
+    if (finished)
         return true;
     if (m_Attacker && !ped->IsPlayer() && !m_IsTeargas) {
         CMatrixLink* m = ped->m_matrix;

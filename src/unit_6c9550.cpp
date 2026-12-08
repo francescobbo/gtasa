@@ -19,7 +19,7 @@
 
 ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-char g_ca70b4; // 0xca70b4 forces the place-around-cover path of 0x6c96c0
+char gForcePlaceAroundCover; // 0xca70b4 forces the place-around-cover path of 0x6c96c0
 __declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
 int RandomRange(int lo, int hi);                                               // 0x407320
 
@@ -66,7 +66,7 @@ bool Func_6c9660(int type) {
 }
 
 // every member without a kill task: (out of its vehicle,) kill the target / its group, then look about;
-// with g_ca70b4 or an unarmed target the armed members are first placed around cover near the target
+// with gForcePlaceAroundCover or an unarmed target the armed members are first placed around cover near the target
 // 0x6c96c0
 void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* a0) {
     CPedGroupIntelligence* intel = a0;
@@ -76,7 +76,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* a0) {
     members.BuildListFromGroup_NoLeader(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
         members.RemovePedsThatDontListenToPlayer();
-    if (g_ca70b4 || (target && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0())) {
+    if (gForcePlaceAroundCover || (target && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0())) {
         placed.Func_6c8480(&members);
         CVector* p = Pos_6c9(target);
         CFormation::FindCoverPoints(p->x, p->y, p->z, 30.0f);

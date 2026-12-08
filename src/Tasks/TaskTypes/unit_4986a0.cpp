@@ -201,7 +201,7 @@ void Func_498980(int handle);        // 0x498980
 int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----
-int Func_498940(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
+int GetScriptFxHandle(CFxSystem* fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
 // ---- commands 0x67b.. (part 2): callees and globals ----
@@ -515,7 +515,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVector pos = {x, y, z};
             CFxSystem* fx = gFxManager.CreateFxSystemByName(name, &pos, 0, gScriptParams[3].iParam != 0);
             if (fx) {
-                int h = Func_498940(fx);
+                int h = GetScriptFxHandle(fx);
                 gScriptParams[0].iParam = h;
                 if (missionCleanup)
                     MissionCleanUp.Add(h, 4);
@@ -626,7 +626,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 }
             }
             if (fx) {
-                int h = Func_498940(fx);
+                int h = GetScriptFxHandle(fx);
                 gScriptParams[0].iParam = h;
                 if (missionCleanup)
                     MissionCleanUp.Add(h, 4);
@@ -1146,7 +1146,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                 if (st == 0x38a) {
                     float rr = r - (float)1.0;
                     if (r == 0.0f || rr * rr <= d2) {
-                        ((CTaskComplexFollowNodeRoute*)(intptr_t)m_pSubTask)->Func_69bf60(ped, &out, radius, radius2, field_24, false);
+                        ((CTaskComplexFollowNodeRoute*)(intptr_t)m_pSubTask)->SetTarget(ped, &out, radius, radius2, field_24, false);
                     } else if (SubCheck_49c(m_pSubTask, ped)) {
                         CVector d;
                         seek->Compute(ped, entity, &d);
@@ -1219,7 +1219,7 @@ bool IsPointWithinSearchLight(CVector* p, int idx) {
 int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
 // 0x498940
-int Func_498940(CFxSystem* param_1) {
+int GetScriptFxHandle(CFxSystem* param_1) {
     char cVar1;
     unsigned int uVar2;
 

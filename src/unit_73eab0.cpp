@@ -66,8 +66,8 @@
 #include "World.h"
 #include "MenuMgr.h"
 CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
-CIm2DVertex gQuad_cdb008[4]; // 0xcdb008 (the camera raster's screen quad, 0x7437b0)
-struct RwRaster* g_cdb1e0; // 0xcdb1e0
+CIm2DVertex gCameraRasterQuad[4]; // 0xcdb008 (the camera raster's screen quad, 0x7437b0)
+struct RwRaster* gCameraRaster; // 0xcdb1e0
 char g_cdb1e8; // 0xcdb1e8
 unsigned char g_cdb201_d; // 0xcdb201
 extern float gFlt_943ff0;                                  // 0x943ff0
@@ -102,12 +102,12 @@ float gF_cdb094; // 0xcdb094
 float gF_cdb098; // 0xcdb098
 float gF_cdb09c; // 0xcdb09c
 float gF_cdb0a0; // 0xcdb0a0
-CIm2DVertex gTri_cdb0a4[3]; // 0xcdb0a4 (three screen vertices, set by 0x742fd0)
+CIm2DVertex gScreenTriangle[3]; // 0xcdb0a4 (three screen vertices, set by 0x742fd0)
 float gF_cdb0f8; // 0xcdb0f8
 float gF_cdb0fc; // 0xcdb0fc
 float gF_cdb100; // 0xcdb100
 float gF_cdb104; // 0xcdb104
-CIm2DVertex gQuad_cdb108[4]; // 0xcdb108 (the screen quad DrawQuad 0x740070 renders)
+CIm2DVertex gDrawQuad[4]; // 0xcdb108 (the screen quad DrawQuad 0x740070 renders)
 extern RwRaster* g_cdb208;  // 0xcdb208
 #define RD(p, o) (*(int*)((char*)(p) + (o)))
 #define RF(p, o) (*(float*)((char*)(p) + (o)))
@@ -153,23 +153,23 @@ void* Func_73fe10(int a, int b, int w, int h) {
 void DrawQuad(float x, float y, float w, float h, unsigned char r, unsigned char g, unsigned char b,
               unsigned char a, void* raster) {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (intptr_t)raster);
-    gQuad_cdb108[0].x = x;
-    gQuad_cdb108[0].y = y;
-    gQuad_cdb108[0].z = gF_cdb080;
-    gQuad_cdb108[1].x = x + w;
-    gQuad_cdb108[1].y = y;
-    gQuad_cdb108[1].z = gF_cdb080;
-    gQuad_cdb108[0].color = (((unsigned)a << 8 | r) << 8 | g) << 8 | b;
-    gQuad_cdb108[2].x = x;
-    gQuad_cdb108[2].y = y + h;
-    gQuad_cdb108[2].z = gF_cdb080;
-    gQuad_cdb108[3].z = gF_cdb080;
-    gQuad_cdb108[1].color = gQuad_cdb108[0].color;
-    gQuad_cdb108[2].color = gQuad_cdb108[0].color;
-    gQuad_cdb108[3].x = gQuad_cdb108[1].x;
-    gQuad_cdb108[3].y = gQuad_cdb108[2].y;
-    gQuad_cdb108[3].color = gQuad_cdb108[0].color;
-    Im2DRenderPrimitive(4, gQuad_cdb108, 4);
+    gDrawQuad[0].x = x;
+    gDrawQuad[0].y = y;
+    gDrawQuad[0].z = gF_cdb080;
+    gDrawQuad[1].x = x + w;
+    gDrawQuad[1].y = y;
+    gDrawQuad[1].z = gF_cdb080;
+    gDrawQuad[0].color = (((unsigned)a << 8 | r) << 8 | g) << 8 | b;
+    gDrawQuad[2].x = x;
+    gDrawQuad[2].y = y + h;
+    gDrawQuad[2].z = gF_cdb080;
+    gDrawQuad[3].z = gF_cdb080;
+    gDrawQuad[1].color = gDrawQuad[0].color;
+    gDrawQuad[2].color = gDrawQuad[0].color;
+    gDrawQuad[3].x = gDrawQuad[1].x;
+    gDrawQuad[3].y = gDrawQuad[2].y;
+    gDrawQuad[3].color = gDrawQuad[0].color;
+    Im2DRenderPrimitive(4, gDrawQuad, 4);
 }
 
 float gHeatHazeAmount_cdb1f8_pfx; // 0xcdb1f8 (one name: 0x743b00 inlines 0x73fcc0's store)
@@ -186,14 +186,14 @@ void Func_73fcc0(float f) {
 // a full-screen quad of alpha a
 // 0x740140
 void Func_740140(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7) {
-    gQuad_cdb108[0].u = a0;
-    gQuad_cdb108[0].v = a1;
-    gQuad_cdb108[1].u = a2;
-    gQuad_cdb108[1].v = a3;
-    gQuad_cdb108[2].u = a6;
-    gQuad_cdb108[2].v = a7;
-    gQuad_cdb108[3].u = a4;
-    gQuad_cdb108[3].v = a5;
+    gDrawQuad[0].u = a0;
+    gDrawQuad[0].v = a1;
+    gDrawQuad[1].u = a2;
+    gDrawQuad[1].v = a3;
+    gDrawQuad[2].u = a6;
+    gDrawQuad[2].v = a7;
+    gDrawQuad[3].u = a4;
+    gDrawQuad[3].v = a5;
 }
 
 extern int gD_cdb08c; // 0xcdb08c
@@ -203,19 +203,19 @@ extern int gD_cdb090; // 0xcdb090
 void Func_740190(float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3) {
     float iw = 1.0f / (float)gD_cdb08c;
     float ih = 1.0f / (float)gD_cdb090;
-    gQuad_cdb108[0].u = iw * u0;
-    gQuad_cdb108[0].v = ih * v0;
-    gQuad_cdb108[1].u = iw * u1;
-    gQuad_cdb108[1].v = ih * v1;
-    gQuad_cdb108[2].u = iw * u3;
-    gQuad_cdb108[2].v = ih * v3;
-    gQuad_cdb108[3].u = u2 * iw;
-    gQuad_cdb108[3].v = ih * v2;
+    gDrawQuad[0].u = iw * u0;
+    gDrawQuad[0].v = ih * v0;
+    gDrawQuad[1].u = iw * u1;
+    gDrawQuad[1].v = ih * v1;
+    gDrawQuad[2].u = iw * u3;
+    gDrawQuad[2].v = ih * v3;
+    gDrawQuad[3].u = u2 * iw;
+    gDrawQuad[3].v = ih * v2;
 }
 
 // 0x740260
 void Func_740260() {
-    RwRasterDestroy(g_cdb1e0);
+    RwRasterDestroy(gCameraRaster);
     if (g_cdb208) {
         RwRasterDestroy(g_cdb208);
         g_cdb208 = 0;
@@ -550,11 +550,11 @@ float IntPow(float x, int n) {
     return r;
 }
 
-int gD_cdb1ec; // 0xcdb1ec quality mode 0..4
-int gD_94d214 = -1; // 0x94d214 mode the values below were made for
+int gQualityMode; // 0xcdb1ec quality mode 0..4
+int gQualityModeMade = -1; // 0x94d214 mode the values below were made for
 int gD_94d218 = 150; // 0x94d218
-int gD_94d21c = 6; // 0x94d21c lower bound of the third random value
-int gD_94d220 = 10; // 0x94d220 upper bound
+int gRandom3Min = 6; // 0x94d21c lower bound of the third random value
+int gRandom3Max = 10; // 0x94d220 upper bound
 int gD_cdb1f0; // 0xcdb1f0
 // 0xcdb220..0xcdb22c: four ints with one dynamic initializer each (defined at the end of this file): sizes scaled
 // to the window (640x448 reference)
@@ -613,16 +613,16 @@ void Func_7405d0() {
 // inside the raster at 0xcdb208 plus 180 random values in [0x94d21c, 0x94d220).
 // 0x740610
 void Func_740610() {
-    int mode = gD_cdb1ec;
-    if (mode == gD_94d214)
+    int mode = gQualityMode;
+    if (mode == gQualityModeMade)
         return;
     double sx = gScreenW / 640.0, sy = gScreenH / 448.0;
     switch (mode) {
         case 0:
             gD_94d218 = 0x50;
             gD_cdb1f0 = 0;
-            gD_94d21c = 0xc;
-            gD_94d220 = 0x12;
+            gRandom3Min = 0xc;
+            gRandom3Max = 0x12;
             g_cdb220 = (int)(sx * 47.0);
             g_cdb224 = (int)(47.0 * sy);
             g_cdb228 = (int)(sx * 50.0);
@@ -631,8 +631,8 @@ void Func_740610() {
         case 1:
             gD_94d218 = 0x20;
             gD_cdb1f0 = 0;
-            gD_94d21c = 6;
-            gD_94d220 = 0xa;
+            gRandom3Min = 6;
+            gRandom3Max = 0xa;
             g_cdb220 = (int)(sx * 100.0);
             g_cdb224 = (int)(52.0 * sy);
             g_cdb228 = g_cdb220;
@@ -641,8 +641,8 @@ void Func_740610() {
         case 2:
             gD_94d218 = 0x20;
             gD_cdb1f0 = 0;
-            gD_94d21c = 4;
-            gD_94d220 = 8;
+            gRandom3Min = 4;
+            gRandom3Max = 8;
             g_cdb220 = (int)(sx * 70.0);
             g_cdb224 = (int)(70.0 * sy);
             g_cdb228 = (int)(sx * 80.0);
@@ -651,8 +651,8 @@ void Func_740610() {
         case 3:
         case 4:
             gD_cdb1f0 = mode == 4;
-            gD_94d220 = 8;
-            gD_94d21c = 5;
+            gRandom3Max = 8;
+            gRandom3Min = 5;
             gD_94d218 = 0x96;
             g_cdb220 = (int)(60.0 * sx);
             g_cdb224 = (int)(sy * 24.0);
@@ -660,12 +660,12 @@ void Func_740610() {
             g_cdb22c = g_cdb224;
             break;
     }
-    gD_94d214 = mode;
+    gQualityModeMade = mode;
     for (int i = 0; i < 180; i++) {
         gD_cdad38[i] = RandPos(g_cdb208->width - g_cdb220);
         gD_cdaa68[i] = RandPos(g_cdb208->height - g_cdb224);
-        int lo = gD_94d21c;
-        gD_cda798[i] = RandPos(gD_94d220 - lo) + lo;
+        int lo = gRandom3Min;
+        gD_cda798[i] = RandPos(gRandom3Max - lo) + lo;
     }
 }
 extern int gNumTempVerts; // 0xced22c
@@ -803,7 +803,7 @@ void HeatHaze_740920(float intensity, bool mask) {
             if (gD_cdaa68[i] < 0) {
                 gD_cdad38[i] = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (g_cdb208->width - tw));
                 gD_cdaa68[i] = g_cdb208->height - th;
-                gD_cda798[i] = RandRange_740(gD_94d21c, gD_94d220);
+                gD_cda798[i] = RandRange_740(gRandom3Min, gRandom3Max);
             }
         }
     } else {
@@ -1021,14 +1021,14 @@ void SpeedFx_742390(float speed) {
             jx = jx2 = jy = jy2 = 0.0f;
             ax = ay = by = ey = cx = cy = 0.0f;
         }
-        gQuad_cdb108[0].u = gF_cdb094 + ax + jx;
-        gQuad_cdb108[0].v = gF_cdb098 + ay + jy;
-        gQuad_cdb108[1].u = gF_cdb09c + bx - jx2;
-        gQuad_cdb108[1].v = jy + by + gF_cdb098;
-        gQuad_cdb108[2].u = jx + cx + gF_cdb094;
-        gQuad_cdb108[2].v = gF_cdb0a0 + cy - jx2; // x jitter on y, as the original
-        gQuad_cdb108[3].u = ex + gF_cdb09c - jx2;
-        gQuad_cdb108[3].v = gF_cdb0a0 + ey - jy2;
+        gDrawQuad[0].u = gF_cdb094 + ax + jx;
+        gDrawQuad[0].v = gF_cdb098 + ay + jy;
+        gDrawQuad[1].u = gF_cdb09c + bx - jx2;
+        gDrawQuad[1].v = jy + by + gF_cdb098;
+        gDrawQuad[2].u = jx + cx + gF_cdb094;
+        gDrawQuad[2].v = gF_cdb0a0 + cy - jx2; // x jitter on y, as the original
+        gDrawQuad[3].u = ex + gF_cdb09c - jx2;
+        gDrawQuad[3].v = gF_cdb0a0 + ey - jy2;
         DrawQuad(0.0f, 0.0f, (float)gScreenW, (float)gScreenH, 0xff, 0xff, 0xff, gSpeedFxAlpha_94d230_7423,
                  g_cdb208);
         ax += dx;
@@ -1040,14 +1040,14 @@ void SpeedFx_742390(float speed) {
         cx += dx;
         cy -= dy;
     }
-    gQuad_cdb108[0].u = 0.0f;
-    gQuad_cdb108[0].v = 0.0f;
-    gQuad_cdb108[1].u = 1.0f;
-    gQuad_cdb108[2].v = 1.0f;
-    gQuad_cdb108[3].u = 1.0f;
-    gQuad_cdb108[3].v = 1.0f;
-    gQuad_cdb108[1].v = 0.0f;
-    gQuad_cdb108[2].u = 0.0f;
+    gDrawQuad[0].u = 0.0f;
+    gDrawQuad[0].v = 0.0f;
+    gDrawQuad[1].u = 1.0f;
+    gDrawQuad[2].v = 1.0f;
+    gDrawQuad[3].u = 1.0f;
+    gDrawQuad[3].v = 1.0f;
+    gDrawQuad[1].v = 0.0f;
+    gDrawQuad[2].u = 0.0f;
     RestoreRenderStates();
 }
 
@@ -1153,16 +1153,16 @@ void Func_7428d0(unsigned c1, unsigned c2) {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
-    gQuad_cdb008[0].color = RgbaToArgb_742(c1);
-    gQuad_cdb008[1].color = gQuad_cdb008[0].color;
-    gQuad_cdb008[2].color = gQuad_cdb008[0].color;
-    gQuad_cdb008[3].color = gQuad_cdb008[0].color;
-    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, gQuad_cdb008, 4, gQuadIndices_94d29c, 6);
-    gQuad_cdb008[0].color = RgbaToArgb_742(c2);
-    gQuad_cdb008[1].color = gQuad_cdb008[0].color;
-    gQuad_cdb008[2].color = gQuad_cdb008[0].color;
-    gQuad_cdb008[3].color = gQuad_cdb008[0].color;
-    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, gQuad_cdb008, 4, gQuadIndices_94d29c, 6);
+    gCameraRasterQuad[0].color = RgbaToArgb_742(c1);
+    gCameraRasterQuad[1].color = gCameraRasterQuad[0].color;
+    gCameraRasterQuad[2].color = gCameraRasterQuad[0].color;
+    gCameraRasterQuad[3].color = gCameraRasterQuad[0].color;
+    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, gCameraRasterQuad, 4, gQuadIndices_94d29c, 6);
+    gCameraRasterQuad[0].color = RgbaToArgb_742(c2);
+    gCameraRasterQuad[1].color = gCameraRasterQuad[0].color;
+    gCameraRasterQuad[2].color = gCameraRasterQuad[0].color;
+    gCameraRasterQuad[3].color = gCameraRasterQuad[0].color;
+    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, gCameraRasterQuad, 4, gQuadIndices_94d29c, 6);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -1180,13 +1180,13 @@ void Func_742790(RwRaster* raster, unsigned c) {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (intptr_t)g_cdb208);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, 1);
-    gQuad_cdb008[0].color = RgbaToArgb_742(c);
-    gQuad_cdb008[1].color = gQuad_cdb008[0].color;
-    gQuad_cdb008[2].color = gQuad_cdb008[0].color;
-    gQuad_cdb008[3].color = gQuad_cdb008[0].color;
+    gCameraRasterQuad[0].color = RgbaToArgb_742(c);
+    gCameraRasterQuad[1].color = gCameraRasterQuad[0].color;
+    gCameraRasterQuad[2].color = gCameraRasterQuad[0].color;
+    gCameraRasterQuad[3].color = gCameraRasterQuad[0].color;
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDDESTALPHA);
-    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, gQuad_cdb008, 4, gQuadIndices_94d29c, 6);
+    gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive(3, gCameraRasterQuad, 4, gQuadIndices_94d29c, 6);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, 0);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
@@ -1213,27 +1213,27 @@ void InfraredVision_7432b0(unsigned c, unsigned c2) {
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
     for (int i = 1; i <= 4; i++) {
-        gQuad_cdb108[0].u = gF_cdb094;
-        gQuad_cdb108[0].v = gF_cdb098;
-        gQuad_cdb108[1].u = gF_cdb09c;
-        gQuad_cdb108[1].v = gF_cdb098;
-        gQuad_cdb108[2].u = gF_cdb094;
-        gQuad_cdb108[2].v = gF_cdb0a0;
-        gQuad_cdb108[3].v = gF_cdb0a0;
-        gQuad_cdb108[3].u = gF_cdb09c;
+        gDrawQuad[0].u = gF_cdb094;
+        gDrawQuad[0].v = gF_cdb098;
+        gDrawQuad[1].u = gF_cdb09c;
+        gDrawQuad[1].v = gF_cdb098;
+        gDrawQuad[2].u = gF_cdb094;
+        gDrawQuad[2].v = gF_cdb0a0;
+        gDrawQuad[3].v = gF_cdb0a0;
+        gDrawQuad[3].u = gF_cdb09c;
         float d = (float)i * blur * 100.0f;
         float d2 = d + d;
         float o = -(float)i * blur * 100.0f;
         DrawQuad(o, o, d2 + (float)gScreenW, (float)gScreenH + d2, r, g, b, 0xff, gD_cdb088);
     }
-    gQuad_cdb108[0].u = 0.0f;
-    gQuad_cdb108[0].v = 0.0f;
-    gQuad_cdb108[1].u = 1.0f;
-    gQuad_cdb108[2].v = 1.0f;
-    gQuad_cdb108[3].u = 1.0f;
-    gQuad_cdb108[3].v = 1.0f;
-    gQuad_cdb108[1].v = 0.0f;
-    gQuad_cdb108[2].u = 0.0f;
+    gDrawQuad[0].u = 0.0f;
+    gDrawQuad[0].v = 0.0f;
+    gDrawQuad[1].u = 1.0f;
+    gDrawQuad[2].v = 1.0f;
+    gDrawQuad[3].u = 1.0f;
+    gDrawQuad[3].v = 1.0f;
+    gDrawQuad[1].v = 0.0f;
+    gDrawQuad[2].u = 0.0f;
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDZERO);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDSRCCOLOR);
     DrawQuad(0.0f, 0.0f, (float)gScreenW, (float)gScreenH, 0xff, 0x40, 0xff, 0xff, 0);
@@ -1249,7 +1249,7 @@ unsigned TimerFreq();                                 // 0x57a840
 // 0x742a50
 void Grain_742a50(int a, char refill) {
     if (refill) {
-        unsigned char* p = (unsigned char*)RwRasterLock(g_cdb1e0, 0, 1);
+        unsigned char* p = (unsigned char*)RwRasterLock(gCameraRaster, 0, 1);
         unsigned k = 0;
         srand((int)time(0) + gTimeMs);
         srand(TimerRead() / TimerFreq());
@@ -1266,7 +1266,7 @@ void Grain_742a50(int a, char refill) {
             p[0] = v;
             p += 4;
         }
-        RwRasterUnlock(g_cdb1e0);
+        RwRasterUnlock(gCameraRaster);
     }
     SaveRenderStates();
     SetRenderStates();
@@ -1275,24 +1275,24 @@ void Grain_742a50(int a, char refill) {
     float u = 1.5f;
     if (gScreenW > 0x280)
         u = (float)((float)gScreenW / 640.0 * 1.5);
-    gQuad_cdb108[2].v = u * ((float)gScreenH / (float)gScreenW);
-    gQuad_cdb108[0].u = 0.0f;
-    gQuad_cdb108[0].v = 0.0f;
-    gQuad_cdb108[1].v = 0.0f;
-    gQuad_cdb108[2].u = 0.0f;
-    gQuad_cdb108[1].u = u;
-    gQuad_cdb108[3].u = u;
-    gQuad_cdb108[3].v = gQuad_cdb108[2].v;
+    gDrawQuad[2].v = u * ((float)gScreenH / (float)gScreenW);
+    gDrawQuad[0].u = 0.0f;
+    gDrawQuad[0].v = 0.0f;
+    gDrawQuad[1].v = 0.0f;
+    gDrawQuad[2].u = 0.0f;
+    gDrawQuad[1].u = u;
+    gDrawQuad[3].u = u;
+    gDrawQuad[3].v = gDrawQuad[2].v;
     DrawQuad(0.0f, 0.0f, (float)gScreenW, (float)gScreenH, 0xff, 0xff, 0xff, (unsigned char)a,
-             g_cdb1e0);
-    gQuad_cdb108[0].u = 0.0f;
-    gQuad_cdb108[0].v = 0.0f;
-    gQuad_cdb108[1].u = 1.0f;
-    gQuad_cdb108[2].v = 1.0f;
-    gQuad_cdb108[3].u = 1.0f;
-    gQuad_cdb108[3].v = 1.0f;
-    gQuad_cdb108[1].v = 0.0f;
-    gQuad_cdb108[2].u = 0.0f;
+             gCameraRaster);
+    gDrawQuad[0].u = 0.0f;
+    gDrawQuad[0].v = 0.0f;
+    gDrawQuad[1].u = 1.0f;
+    gDrawQuad[2].v = 1.0f;
+    gDrawQuad[3].u = 1.0f;
+    gDrawQuad[3].v = 1.0f;
+    gDrawQuad[1].v = 0.0f;
+    gDrawQuad[2].u = 0.0f;
     RestoreRenderStates();
 }
 
@@ -1377,7 +1377,7 @@ int gRadArg4_94d244 = 35; // 0x94d244
 char g_cdb1ff; // 0xcdb1ff
 int gRainGrainLevel_cdb248; // 0xcdb248
 extern float g_d0d074;                     // 0xd0d074
-extern float g_d0d080;                     // 0xd0d080
+extern float gCamWaterDepth;                     // 0xd0d080
 char gGrain_cdb1da; // 0xcdb1da
 int gGrainAlpha_94d1c4 = 64; // 0x94d1c4
 float gHeatHazeTc_d0d02c; // 0xd0d02c
@@ -1423,7 +1423,7 @@ static inline unsigned char ClampByte_pfx(float v) {
 // ped-value tint), fades, heat haze, night / infrared vision, radiosity, rain grain, under-water
 // ripples, scan lines, and saving a photo when one was taken
 // 0x743af0
-void Func_743af0() {
+void ApplyVideoMode() {
     Func_742fd0();
     Func_740610();
 }
@@ -1571,7 +1571,7 @@ ripples:
     else {
         float f = 1.0f;
         if (gUnderWaterFade_94d236) {
-            f = g_d0d080;
+            f = gCamWaterDepth;
             if (gUnderWaterFadeDist_94d270 < f)
                 f = gUnderWaterFadeDist_94d270;
             f = 1.0f - f / gUnderWaterFadeDist_94d270;
@@ -1652,53 +1652,53 @@ void Func_742fd0() {
     gF_cdb104 = 2.0f;
     gF_cdb100 = 0.0f;
     gD_cdb08c = g_cdb208->width;
-    gTri_cdb0a4[0].x = 0.0f;
-    gTri_cdb0a4[0].y = 0.0f;
+    gScreenTriangle[0].x = 0.0f;
+    gScreenTriangle[0].y = 0.0f;
     gD_cdb090 = g_cdb208->height;
-    gTri_cdb0a4[0].z = gF_cdb080;
-    gQuad_cdb108[0].color = 0xff00c800;
-    gQuad_cdb108[1].color = 0xff00c800;
-    gTri_cdb0a4[0].u = 0.0f;
-    gQuad_cdb108[2].color = 0xff00c800;
-    gTri_cdb0a4[0].v = 0.0f;
-    gTri_cdb0a4[0].rhw = gF_cdb084;
-    gTri_cdb0a4[1].x = ((float)gD_cdb08c * 2.0);
-    gTri_cdb0a4[1].y = 0.0f;
-    gTri_cdb0a4[1].v = 0.0f;
-    gTri_cdb0a4[2].x = 0.0f;
-    gTri_cdb0a4[1].z = gF_cdb080;
-    gTri_cdb0a4[1].u = 2.0f;
-    gTri_cdb0a4[1].rhw = gF_cdb084;
-    gTri_cdb0a4[2].y = (2.0 * (float)gD_cdb090);
-    gTri_cdb0a4[2].z = gF_cdb080;
-    gQuad_cdb108[0].z = gF_cdb080;
-    gTri_cdb0a4[2].u = 0.0f;
-    gQuad_cdb108[0].x = 0.0f;
-    gQuad_cdb108[0].y = 0.0f;
-    gTri_cdb0a4[2].v = 2.0f;
-    gTri_cdb0a4[2].rhw = gF_cdb084;
-    gQuad_cdb108[0].rhw = gF_cdb084;
-    gQuad_cdb108[1].x = 0.0f;
-    gQuad_cdb108[1].y = 0.0f;
-    gQuad_cdb108[1].z = gF_cdb080;
-    gQuad_cdb108[1].rhw = gF_cdb084;
-    gQuad_cdb108[2].x = 0.0f;
-    gQuad_cdb108[2].y = 0.0f;
-    gQuad_cdb108[2].z = gF_cdb080;
-    gQuad_cdb108[2].rhw = gF_cdb084;
-    gQuad_cdb108[3].x = 0.0f;
-    gQuad_cdb108[3].y = 0.0f;
-    gQuad_cdb108[3].color = 0xff00c800;
-    gQuad_cdb108[3].z = gF_cdb080;
-    gQuad_cdb108[3].rhw = gF_cdb084;
-    gQuad_cdb108[0].u = 0.0f;
-    gQuad_cdb108[0].v = 0.0f;
-    gQuad_cdb108[1].u = 1.0f;
-    gQuad_cdb108[2].v = 1.0f;
-    gQuad_cdb108[3].u = 1.0f;
-    gQuad_cdb108[3].v = 1.0f;
-    gQuad_cdb108[1].v = 0.0f;
-    gQuad_cdb108[2].u = 0.0f;
+    gScreenTriangle[0].z = gF_cdb080;
+    gDrawQuad[0].color = 0xff00c800;
+    gDrawQuad[1].color = 0xff00c800;
+    gScreenTriangle[0].u = 0.0f;
+    gDrawQuad[2].color = 0xff00c800;
+    gScreenTriangle[0].v = 0.0f;
+    gScreenTriangle[0].rhw = gF_cdb084;
+    gScreenTriangle[1].x = ((float)gD_cdb08c * 2.0);
+    gScreenTriangle[1].y = 0.0f;
+    gScreenTriangle[1].v = 0.0f;
+    gScreenTriangle[2].x = 0.0f;
+    gScreenTriangle[1].z = gF_cdb080;
+    gScreenTriangle[1].u = 2.0f;
+    gScreenTriangle[1].rhw = gF_cdb084;
+    gScreenTriangle[2].y = (2.0 * (float)gD_cdb090);
+    gScreenTriangle[2].z = gF_cdb080;
+    gDrawQuad[0].z = gF_cdb080;
+    gScreenTriangle[2].u = 0.0f;
+    gDrawQuad[0].x = 0.0f;
+    gDrawQuad[0].y = 0.0f;
+    gScreenTriangle[2].v = 2.0f;
+    gScreenTriangle[2].rhw = gF_cdb084;
+    gDrawQuad[0].rhw = gF_cdb084;
+    gDrawQuad[1].x = 0.0f;
+    gDrawQuad[1].y = 0.0f;
+    gDrawQuad[1].z = gF_cdb080;
+    gDrawQuad[1].rhw = gF_cdb084;
+    gDrawQuad[2].x = 0.0f;
+    gDrawQuad[2].y = 0.0f;
+    gDrawQuad[2].z = gF_cdb080;
+    gDrawQuad[2].rhw = gF_cdb084;
+    gDrawQuad[3].x = 0.0f;
+    gDrawQuad[3].y = 0.0f;
+    gDrawQuad[3].color = 0xff00c800;
+    gDrawQuad[3].z = gF_cdb080;
+    gDrawQuad[3].rhw = gF_cdb084;
+    gDrawQuad[0].u = 0.0f;
+    gDrawQuad[0].v = 0.0f;
+    gDrawQuad[1].u = 1.0f;
+    gDrawQuad[2].v = 1.0f;
+    gDrawQuad[3].u = 1.0f;
+    gDrawQuad[3].v = 1.0f;
+    gDrawQuad[1].v = 0.0f;
+    gDrawQuad[2].u = 0.0f;
     gF_cdb094 = 0.0f;
     int pw = (int)IntPow(2.0f, (int)(log((double)gRwCamera->frameBuffer->width) / log(2.0)) + 1);
     gF_cdb09c = (float)gScreenW / (float)pw;
@@ -1729,30 +1729,30 @@ void Func_7437b0() {
     float fw = (float)w, fh = (float)h;
     float z = gRwEngineInstance->dOpenDevice.zBufferNear, rhw = 1.0f / gRwCamera->nearPlane;
     // four screen vertices (x, y, z, rhw, colour, u, v), 0x1c bytes each, at 0xcdb008
-    gQuad_cdb008[0].x = 0.0f;
-    gQuad_cdb008[0].y = 0.0f;
-    gQuad_cdb008[0].z = z;
-    gQuad_cdb008[0].rhw = rhw;
-    gQuad_cdb008[0].u = 0.5f / fw;
-    gQuad_cdb008[0].v = 0.5f / fh;
-    gQuad_cdb008[1].x = 0.0f;
-    gQuad_cdb008[1].y = fh;
-    gQuad_cdb008[1].z = z;
-    gQuad_cdb008[1].rhw = rhw;
-    gQuad_cdb008[1].u = 0.5f / fw;
-    gQuad_cdb008[1].v = (fh + 0.5f) / fh;
-    gQuad_cdb008[2].x = fw;
-    gQuad_cdb008[2].y = fh;
-    gQuad_cdb008[2].z = z;
-    gQuad_cdb008[2].rhw = rhw;
-    gQuad_cdb008[2].u = (fw + 0.5f) / fw;
-    gQuad_cdb008[2].v = (fh + 0.5f) / fh;
-    gQuad_cdb008[3].x = fw;
-    gQuad_cdb008[3].y = 0.0f;
-    gQuad_cdb008[3].z = z;
-    gQuad_cdb008[3].rhw = rhw;
-    gQuad_cdb008[3].u = (fw + 0.5f) / fw;
-    gQuad_cdb008[3].v = 0.5f / fh;
+    gCameraRasterQuad[0].x = 0.0f;
+    gCameraRasterQuad[0].y = 0.0f;
+    gCameraRasterQuad[0].z = z;
+    gCameraRasterQuad[0].rhw = rhw;
+    gCameraRasterQuad[0].u = 0.5f / fw;
+    gCameraRasterQuad[0].v = 0.5f / fh;
+    gCameraRasterQuad[1].x = 0.0f;
+    gCameraRasterQuad[1].y = fh;
+    gCameraRasterQuad[1].z = z;
+    gCameraRasterQuad[1].rhw = rhw;
+    gCameraRasterQuad[1].u = 0.5f / fw;
+    gCameraRasterQuad[1].v = (fh + 0.5f) / fh;
+    gCameraRasterQuad[2].x = fw;
+    gCameraRasterQuad[2].y = fh;
+    gCameraRasterQuad[2].z = z;
+    gCameraRasterQuad[2].rhw = rhw;
+    gCameraRasterQuad[2].u = (fw + 0.5f) / fw;
+    gCameraRasterQuad[2].v = (fh + 0.5f) / fh;
+    gCameraRasterQuad[3].x = fw;
+    gCameraRasterQuad[3].y = 0.0f;
+    gCameraRasterQuad[3].z = z;
+    gCameraRasterQuad[3].rhw = rhw;
+    gCameraRasterQuad[3].u = (fw + 0.5f) / fw;
+    gCameraRasterQuad[3].v = 0.5f / fh;
     if (g_cdb208) {
         Func_742fd0();
         Func_740610();
@@ -1764,10 +1764,10 @@ void Func_7437b0() {
 // 0x743a50
 void Func_743a50() {
     Func_7437b0();
-    g_cdb1e0 = RwRasterCreate(0x100, 0x100, 0x20, 0x504);
-    if (!g_cdb1e0)
+    gCameraRaster = RwRasterCreate(0x100, 0x100, 0x20, 0x504);
+    if (!gCameraRaster)
         return;
-    unsigned char* px = (unsigned char*)RwRasterLock(g_cdb1e0, 0, 1);
+    unsigned char* px = (unsigned char*)RwRasterLock(gCameraRaster, 0, 1);
     srand(10);
     for (int i = 0; i < 0x10000; i++, px += 4) {
         unsigned char c = (unsigned char)rand();
@@ -1776,7 +1776,7 @@ void Func_743a50() {
         px[1] = c;
         px[0] = c;
     }
-    RwRasterUnlock(g_cdb1e0);
+    RwRasterUnlock(gCameraRaster);
 }
 
 extern char g_cdb1ff;  // 0xcdb1ff

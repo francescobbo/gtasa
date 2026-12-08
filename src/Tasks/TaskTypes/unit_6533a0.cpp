@@ -100,7 +100,7 @@ bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(CPed* ped, int prio, 
 // the next sub task by id: 0xdc SitDown, 0xdd SitIdle (time +0xc, flag +0x10), 0xde StandUp (flag
 // +0x10), else null. A thiscall member (ecx = the task, ret 4), not virtual; nothing calls it.
 // 0x653640
-CTaskSimple* CTaskComplexSitDownThenIdleThenStandUp::Func_653640(int id) {
+CTaskSimple* CTaskComplexSitDownThenIdleThenStandUp::CreateSubTask(int id) {
     if (id == 0xdc)
         return new CTaskSimpleSitDown(this->m_sitOnStep);
     if (id == 0xdd)

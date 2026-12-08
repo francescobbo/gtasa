@@ -91,10 +91,10 @@ public:
     bool Func_54f930();                                                                 // 0x54f930
     __declspec(noinline) bool Func_54fad0();                                            // 0x54fad0
     bool Func_54f990();                                                                 // 0x54f990
-    bool Func_551380();                                                                 // 0x551380 stick up just pushed
-    bool Func_5513b0();                                                                 // 0x5513b0 stick down just pushed
-    bool Func_5513e0();                                                                 // 0x5513e0 stick left just pushed
-    bool Func_551410();                                                                 // 0x551410 stick right just pushed
+    bool StickUpJustPushed();                                                                 // 0x551380 stick up just pushed
+    bool StickDownJustPushed();                                                                 // 0x5513b0 stick down just pushed
+    bool StickLeftJustPushed();                                                                 // 0x5513e0 stick left just pushed
+    bool StickRightJustPushed();                                                                 // 0x551410 stick right just pushed
     struct CControllerState* Reconcile(struct CControllerState* out, struct CControllerState* a, struct CControllerState* b); // 0x550010
     int IsRadioTrackSkipPressed();                                                      // 0x4f3260, new button set and old button clear
     bool NextStationJustUp();                                                           // 0x550fe0  (from AERadioTrackManager.cpp)
@@ -154,7 +154,7 @@ public:
     union {
 #pragma pack(push, 2) // the union keeps the 0xaa bytes (a dword member would round it up to 0xac)
         struct {
-            short field_60[(0x74 - 0x60) / 2]; // +0x60..0x73 stick history: field_60[0] = the newest left stick x (0x550550, 0x552920 shifts it)
+            short m_leftStickXHistory[(0x74 - 0x60) / 2]; // +0x60..0x73 stick history: field_60[0] = the newest left stick x (0x550550, 0x552920 shifts it)
             int DrunkDrivingBufferUsed; // +0x74 (0x550470 stores its argument here) (gta-reversed, by use)
             union {
             struct {
@@ -216,7 +216,7 @@ public:
     bool m_bDisablePlayerCycleWeapon;       // +0x11d
     bool m_bDisablePlayerJump;              // +0x11e
     bool m_bDisablePlayerDisplayVitalStats; // +0x11f
-    int field_120;                          // +0x120 time of the last touch: SetTouched stores gTimeMs, GetTouchedTimeDelta subtracts it (0x54fce0, 0x54fcf0, UpdateMouse 0x54fe60)
+    int m_lastTouchedTime;                          // +0x120 time of the last touch: SetTouched stores gTimeMs, GetTouchedTimeDelta subtracts it (0x54fce0, 0x54fcf0, UpdateMouse 0x54fe60)
     char pad_124[0x8];                      // +0x124
     unsigned int field_12c;                 // +0x12c a time: StartShake keeps the end of the shake and compares it with gTimeMs (gta-reversed NoShakeBeforeThis is a float; the code uses an integer compare)
     unsigned char NoShakeFreq;              // +0x130 gta-reversed (by use: StartShake keeps the freq it compares with)

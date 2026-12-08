@@ -43,7 +43,7 @@ public:
     class CPlayerPed* m_ped;                 // +0x0 (0x5ee890 stores the loaded player ped here)
     CPlayerPedData m_PlayerData;             // +0x4 (0xac bytes; gta-reversed CPlayerInfo::m_PlayerData: the layout up to m_nPlayerState and from m_fCurrentChaseValue on matches 0x190)
     CVehicle* m_pRemoteVehicle;              // +0xb0 gta-reversed (the vehicle the player drives remotely; scripts 0x484 read it)
-    class CPhysical* field_b4; // +0xb4 the parachute object: its physical flags lose a bit when Clear (0x562170) lets it go (read by 0x562170)
+    class CPhysical* m_pParachute; // +0xb4 the parachute object: its physical flags lose a bit when Clear (0x562170) lets it go (read by 0x562170)
     int m_nMoney; // +0xb8 saved (Construct 0x5edf70 / Extract 0x5ee030) (gta-reversed, by use)
     int m_nDisplayMoney; // +0xbc saved (0x5edf70) (gta-reversed, by use)
     int m_nCollectablesPickedUp; // +0xc0 saved (0x5edf70) (gta-reversed, by use)
@@ -52,7 +52,7 @@ public:
     int field_cc; // +0xcc a game-time stamp, advanced in whole seconds (read by 0x5626e0)
     unsigned m_nVehicleTimeCounter; // +0xd0 gta-reversed (CAutomobile stores the game time here; the layout +0xd8/+0xdc below matches gta-reversed)
     char field_d4; // +0xd4 read by 0x5626e0 (the vehicle-time branch)
-    char field_d5; // +0xd5 the enter/exit button latch (0x5626e0, EnterExitButton_562)
+    char m_enterExitLatch; // +0xd5 the enter/exit button latch (0x5626e0, EnterExitButton_562)
     char pad_d6[2];
     CVehicle* m_pLastTargetVehicle; // +0xd8 a registered reference (0x560750 replaces it: CleanUpOldReference, RegisterReference) (gta-reversed, by use)
     unsigned char m_nPlayerState; // +0xdc gta-reversed ePlayerState (0 playing; the script condition on it, see TheScripts.cpp)

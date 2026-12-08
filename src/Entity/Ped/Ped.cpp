@@ -94,7 +94,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     CColPoint lineCp[2];
     if (field_474 & 0x8000) {
         if (m_flags & 1) {
-            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x35 && m_intelligence->GetTaskUseGun() && ((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->field_30 && (((((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->field_30)->flags >> 1) & 1)) {
+            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x35 && m_intelligence->GetTaskUseGun() && ((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->weapon_info && (((((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->weapon_info)->flags >> 1) & 1)) {
                 aimHeading = this->GetHeading();
                 float fx = -gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.x;
                 float fy = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.y;
@@ -190,7 +190,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector off = {lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z};
                 m_pContactEntity = (CEntity*)(intptr_t)((intptr_t)e);
-                this->field_56c = off;
+                this->m_contactOffset = off;
                 e->RegisterReference((CEntity**)&m_pContactEntity);
                 if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
                     field_470 |= 2;
@@ -230,7 +230,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                     m_matrix->pos.z = z <= lim ? z : lim;
                 }
             }
-            this->field_578 = *(CVector*)nrm;
+            this->m_surfaceNormal = *(CVector*)nrm;
             m_nContactSurface = lineCp[0].surfaceB;
             if (gSurfaceInfos.Func_576f10(lineCp[0].surfaceB))
                 field_470 |= 0x20;
@@ -983,9 +983,9 @@ CObject* CPed::CreateHeldObject(int model, char replace) {
 // 0x600740
 void CPed::SetPedState(int s) {
     if (s == 0x37 || s == 0x36) {
-        if (field_788) {
-            field_788->Func_638830(this);
-            field_788 = 0;
+        if (m_pCoverPoint) {
+            m_pCoverPoint->Func_638830(this);
+            m_pCoverPoint = 0;
         }
         if (field_474 & 0x2000) {
             ObjectPool<CPed>* pool = gPedPool;
@@ -1027,10 +1027,10 @@ void CPed::SetModelIndex(int id) {
         shock = rand() % 50 + 20;
     else
         shock = rand() % 25;
-    field_756 = shock;
+    m_shockValue = shock;
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
     if ((int)(r * 100.0) < 3)
-        field_756 = 400;
+        m_shockValue = 400;
     m_animGroup = mi->m_nAnimType;
     CAnimManager::AddAnimation(m_rwObject, mi->m_nAnimType, 3);
     int st = m_pedState;
@@ -1123,7 +1123,7 @@ static inline float Clamp1_600f(float x) { return x < -1.0 ? -1.0f : (x > 1.0 ? 
 void CPed::UpdateHeadingAndLean() {
     float& lean518 = this->m_member50c.m_fSlopePitch;
     float& lean520 = this->m_member50c.m_fSlopeRoll;
-    CVector& n = this->field_578;
+    CVector& n = this->m_surfaceNormal;
     if (!(m_nPedFlags & 0x600) && m_pedState != 0x36 && m_pedState != 0x37 && m_pedState != 0x3f) {
         float want = m_fAimingRotation;
         float rate = m_fHeadingChangeRate * PI / 180.0 * gTimeStep;
@@ -1234,7 +1234,7 @@ bool WheelEffectsInterior();                                    // 0x7608d0
 bool PlayerNoRain();                                            // 0x7608e0
 char Func_440df0();                                             // 0x440df0
 extern CSurfaceInfos gSurfaceInfos;                         // 0xc0c750
-char g_bfff22; // 0xbfff22 (no footstep particles)
+char gNoFootstepParticles; // 0xbfff22 (no footstep particles)
 static inline float Jitter_5ff(double k, double c) {
     float r = (float)(rand() / 32767.0);
     return (float)(r * k - c);
@@ -1283,7 +1283,7 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
         vel.x = Jitter_5ff(0.3, 0.15);
         vel.y = Jitter_5ff(0.3, 0.15);
         vel.z = 0.0f;
-        if (!g_bfff22)
+        if (!gNoFootstepParticles)
             gFx.prt_smokeII_3_expand->AddParticle(&pos, &vel, 0.0f, (&mult), -1.0f, 1.2f, 0.6f, 0);
     }
 }
@@ -2160,9 +2160,9 @@ void CPed::MarkForRemoval() {
         ((CEntity*)m_pVehicle)->CleanUpOldReference((CEntity**)&m_pVehicle);
     m_pVehicle = (CVehicle*)(intptr_t)(0);
     if (m_createdBy == 2) {
-        if (field_788) {
-            field_788->Func_638830(this);
-            field_788 = 0;
+        if (m_pCoverPoint) {
+            m_pCoverPoint->Func_638830(this);
+            m_pCoverPoint = 0;
         }
         if (field_474 & 0x2000) {
             int idx = gPedPool->GetIndex(this);
@@ -2270,11 +2270,11 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_738 = 0;
     {
         CVector v0 = {0.0f, 0.0f, 0.0f}; // the original's ctor builds the vector in a temporary
-        field_56c = v0;
+        m_contactOffset = v0;
     }
     {
         CVector v1 = {0.0f, 0.0f, 1.0f};
-        field_578 = v1;
+        m_surfaceNormal = v1;
     }
     field_734 = 1.0f;
     field_73c = 0.0f;
@@ -2321,7 +2321,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_784 = 0;
     field_460 = 0;
     field_740 = -1;
-    field_756 = 0;
+    m_shockValue = 0;
     field_72f = 0;
     m_nTimeTillWeNeedThisPed = 0;
     m_VehDeadInFrontOf = 0;
@@ -2333,7 +2333,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_506 = 0;
     field_508 = 0;
     field_50a = 0;
-    field_788 = 0;
+    m_pCoverPoint = 0;
     field_78c = (void*)(intptr_t)(0);
     field_798 = -1;
     m_intelligence = new CPedIntelligence(this);
@@ -2386,9 +2386,9 @@ CPed::~CPed() {
     m_pVehicle = (CVehicle*)(intptr_t)(0);
     if (field_730)
         field_730->Func_549220();
-    if (field_788) {
-        field_788->Func_638830(this);
-        field_788 = 0;
+    if (m_pCoverPoint) {
+        m_pCoverPoint->Func_638830(this);
+        m_pCoverPoint = 0;
     }
     RemoveWeaponModel(-1);
     RemoveHeadClump();

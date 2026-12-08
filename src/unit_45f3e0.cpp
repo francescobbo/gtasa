@@ -64,7 +64,7 @@ char* g_9f7538_462; // 0x9f7538
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 extern unsigned char g_ccef37; // 0xccef37 (debug replay keys)
-char g_914ac4 = 1; // 0x914ac4 (debug replay keys)
+char gDebugReplayKeys = 1; // 0x914ac4 (debug replay keys)
 extern float gUnderWaterness; // 0xd0d07c
 extern float gInterp; // 0xd0d05c
 short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
@@ -75,7 +75,7 @@ extern char g_ce94ea; // 0xce94ea
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
 int g_9f7210[140]; // 0x9f7210
 int g_9f7058[110]; // 0x9f7058
-extern char g_914ac4;        // 0x914ac4
+extern char gDebugReplayKeys;        // 0x914ac4
 
 // 0x45f570
 void CHashSlotAccessors::Func_45f570(float a0) { field_70 = a0; }
@@ -105,10 +105,10 @@ unsigned char GetAnimAssociationFlag(int index) {
 }
 
 // 0x45f6b0
-void Func_45f6b0() { g_914ac4 = 0; }
+void Func_45f6b0() { gDebugReplayKeys = 0; }
 
 // 0x45f6c0
-void Func_45f6c0() { g_914ac4 = 1; }
+void Func_45f6c0() { gDebugReplayKeys = 1; }
 
 extern unsigned char g_bfc060;                           // 0xbfc060
 static float Clamp4_45f(float v) {
@@ -230,7 +230,7 @@ void tReplayVehicleBlock::StoreAutomobile(CVehicle* v, int index) {
 // 0x4605d0
 void tReplayVehicleBlock::Func_4605d0(CAutomobile* v, float a1) { ExtractVehicleUpdateData(v, a1); }
 
-unsigned int g_ababf0_460; // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
+unsigned int gBlinkCounter; // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
 void FontSetScale(float w, float h);                         // 0x736c00
 void Font_736d80(float a);                                   // 0x736d80
 void FontSetColor(CRGBA c);                           // 0x736ca0
@@ -269,8 +269,8 @@ void tReplayHeliBlock::Func_460840(CHeli* p0, float a1) {
 void DisplayReplayText() {
     if (!gReplayMode)
         return;
-    g_ababf0_460 = (g_ababf0_460 + 1) & 0xffff;
-    if (!(g_ababf0_460 & 0x20))
+    gBlinkCounter = (gBlinkCounter + 1) & 0xffff;
+    if (!(gBlinkCounter & 0x20))
         return;
     FontSetScale((float)((float)gScreenW / 640.0 * 1.5), (float)((float)gScreenH / 448.0 * 1.5));
     Font_736ef0(1);
@@ -297,7 +297,7 @@ bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
 
 // 0x460af0
 bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
-tReplayCursor g_9f7528_462; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
+tReplayCursor gReplayCursor; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
 int g_9f74c0_462; // 0x9f74c0 (cleared with g_9f74cc..g_9f74d8 and g_9f74c4_45f by 0x462c70; no other code)
 int g_9f74cc_462; // 0x9f74cc
 int g_9f74d0_462; // 0x9f74d0
@@ -306,11 +306,11 @@ int g_9f74d8_462; // 0x9f74d8
 extern CCamera* g_9f74c4_45f; // 0x9f74c4 (defined below)
 char g_9f753c_462; // 0x9f753c
 char gReplayBufferState[8]; // 0x9f7540
-char g_9f7548_462[800000]; // 0x9f7548
+char gReplayBuffer[800000]; // 0x9f7548
 char g_9f74ad_462; // 0x9f74ad
 char g_9f7047_462; // 0x9f7047
 int g_9f749c_462; // 0x9f749c
-extern char g_914ac4;           // 0x914ac4
+extern char gDebugReplayKeys;           // 0x914ac4
 // 0x460db0
 void MakeRecord13_460db0(const CClothes* src, tReplayClothesBlock* out) {
     out->type = 0x13;
@@ -405,9 +405,9 @@ void Func_462c70() {
     ObjectPool<CPed>* peds = gPedPool;
     memset(gReplayBufferState, 0, 8);
     g_9f7534_462 = 0;
-    g_9f7528_462.off = 0;
-    g_9f7528_462.base = 0;
-    g_9f7528_462.bufIdx = 0;
+    gReplayCursor.off = 0;
+    gReplayCursor.base = 0;
+    gReplayCursor.bufIdx = 0;
     gReplayMode = 0;
     g_9f74d8_462 = 0;
     g_9f74d4_462 = 0;
@@ -416,13 +416,13 @@ void Func_462c70() {
     g_9f74c4_45f = 0;
     g_9f74c0_462 = 0;
     g_9f753c_462 = 0;
-    g_9f7538_462 = g_9f7548_462;
+    g_9f7538_462 = gReplayBuffer;
     gReplayBufferState[0] = 2;
-    g_9f7548_462[0] = 0;
+    gReplayBuffer[0] = 0;
     g_9f74ad_462 = 0;
     g_9f7047_462 = 0;
     g_9f749c_462 = 0;
-    g_914ac4 = 1;
+    gDebugReplayKeys = 1;
     for (int i = peds->size; i;) {
         i--;
         if (!peds->flags[i].free) {
@@ -516,7 +516,7 @@ void RecordThisFrame_462de0() {
         gReplayBufferState[(unsigned char)g_9f753c_462] = 1;
         g_9f753c_462 = (char)(((unsigned char)g_9f753c_462 + 1) % 8);
         gReplayBufferState[(unsigned char)g_9f753c_462] = 2;
-        g_9f7538_462 = g_9f7548_462 + (unsigned char)g_9f753c_462 * 100000;
+        g_9f7538_462 = gReplayBuffer + (unsigned char)g_9f753c_462 * 100000;
         g_9f7534_462 = 0;
         g_9f7538_462[0] = 0;
         Func_4619f0();
@@ -682,7 +682,7 @@ void UpdateReplay() {
         }
     } else if (gReplayMode == 1)
         Func_464d40();
-    if (g_ccef37 || !g_914ac4)
+    if (g_ccef37 || !gDebugReplayKeys)
         return;
     if (gReplayMode == 0) {
         if (gControls.GetIsKeyboardKeyJustDown(0x3e9))
@@ -901,7 +901,7 @@ CPlayerInfo* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
     m_ped = src->m_ped;
     m_PlayerData.Func_460b10(&src->m_PlayerData);
     m_pRemoteVehicle = src->m_pRemoteVehicle;
-    field_b4 = src->field_b4;
+    m_pParachute = src->m_pParachute;
     m_nMoney = src->m_nMoney;
     m_nDisplayMoney = src->m_nDisplayMoney;
     m_nCollectablesPickedUp = src->m_nCollectablesPickedUp;
@@ -910,7 +910,7 @@ CPlayerInfo* CPlayerInfo::Func_462910(const CPlayerInfo* src) {
     field_cc = src->field_cc;
     m_nVehicleTimeCounter = src->m_nVehicleTimeCounter;
     field_d4 = src->field_d4;
-    field_d5 = src->field_d5;
+    m_enterExitLatch = src->m_enterExitLatch;
     m_pLastTargetVehicle = src->m_pLastTargetVehicle;
     m_nPlayerState = src->m_nPlayerState;
     m_bAfterRemoteVehicleExplosion = src->m_bAfterRemoteVehicleExplosion;
@@ -999,7 +999,7 @@ unsigned int Func_460eb0(unsigned char param_1) {
 void Func_461eb0(CVector* out) {
     CVector v = {0.0f, 0.0f, 0.0f};
     *out = v;
-    char* p = g_9f7548_462;
+    char* p = gReplayBuffer;
     int i = 0;
     do {
         if (gReplayBufferState[i]) {
@@ -1019,7 +1019,7 @@ void Func_461eb0(CVector* out) {
         }
         p += 100000;
         i++;
-    } while (p < g_9f7548_462 + 8 * 100000); // the buffer ends at gReplayMode (0xabaa48)
+    } while (p < gReplayBuffer + 8 * 100000); // the buffer ends at gReplayMode (0xabaa48)
 }
 
 // ---- Drafted functions (29) ----
@@ -1040,7 +1040,7 @@ float g_9f74a0_45f; // 0x9f74a0
 float g_9f74a4_45f; // 0x9f74a4
 float g_9f74a8_45f; // 0x9f74a8
 CCamera* g_9f74c4_45f; // 0x9f74c4 the saved copy of gCamera
-extern CPlayerInfo g_abaa60_45f; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
+extern CPlayerInfo gReplayPlayerInfo; // 0xabaa60 the replay's saved copy of gPlayerInfos[0]
 extern float gTimeScale;          // 0xc0fd58
 extern float gTimeStep;          // 0xc0fd50
 extern unsigned gPrevTimeInMs_c0fd60;       // 0xc0fd60
@@ -1264,10 +1264,10 @@ void Func_4609b0() {
         int idx = (i + 1) % 8;
         while (gReplayBufferState[idx] != 2 && gReplayBufferState[idx] != 1)
             idx = (idx + 1) % 8;
-        FileWrite(fd, g_9f7548_462 + idx * 100000, 100000);
+        FileWrite(fd, gReplayBuffer + idx * 100000, 100000);
         while (gReplayBufferState[idx] != 2) {
             idx = (idx + 1) % 8;
-            FileWrite(fd, g_9f7548_462 + idx * 100000, 100000);
+            FileWrite(fd, gReplayBuffer + idx * 100000, 100000);
         }
         FileClose(fd);
     }
@@ -1506,7 +1506,7 @@ void Func_461940() {
 void Func_461a70() {
     for (int i = 0; i < 8; i++) {
         if (gReplayBufferState[i] != 0) {
-            char* buf = g_9f7548_462 + i * 100000;
+            char* buf = gReplayBuffer + i * 100000;
             int off = 0;
             while (buf[off] != 0) {
                 unsigned char* rec = tReplayCursor::At<unsigned char>(buf, off);
@@ -1532,9 +1532,9 @@ void Func_461a70() {
 CPed* Func_461bd0() {
     CPed* playerPed = 0;
     for (int i = 0; i < 8; i++) {
-        int idx = ((unsigned char)g_9f7528_462.bufIdx + i) % 8;
+        int idx = ((unsigned char)gReplayCursor.bufIdx + i) % 8;
         if (gReplayBufferState[idx] != 0) {
-            char* buf = g_9f7548_462 + idx * 100000;
+            char* buf = gReplayBuffer + idx * 100000;
             int off = 0;
             while (buf[off] != 0) {
                 char type = buf[off];
@@ -1686,7 +1686,7 @@ void Func_461ff0() {
 bool Func_462670(unsigned int param_1) {
     for (int i = 0; i < 8; i++) {
         if (gReplayBufferState[i] != 0) {
-            unsigned char* buf = (unsigned char*)g_9f7548_462 + i * 100000;
+            unsigned char* buf = (unsigned char*)gReplayBuffer + i * 100000;
             int off = 0;
             while (buf[off] != 0) {
                 if (buf[off] == 3 && buf[off + 1] == param_1)
@@ -1702,7 +1702,7 @@ bool Func_462670(unsigned int param_1) {
 bool Func_462780(unsigned int param_1) {
     for (int i = 0; i < 8; i++) {
         if (gReplayBufferState[i] != 0) {
-            unsigned char* buf = (unsigned char*)g_9f7548_462 + i * 100000;
+            unsigned char* buf = (unsigned char*)gReplayBuffer + i * 100000;
             int off = 0;
             while (buf[off] != 0) {
                 unsigned char type = buf[off];
@@ -1734,7 +1734,7 @@ void Func_462d80() {
     gReplayBufferState[(unsigned char)g_9f753c_462] = 1;
     g_9f753c_462 = (char)(((unsigned char)g_9f753c_462 + 1) % 8);
     gReplayBufferState[(unsigned char)g_9f753c_462] = 2;
-    g_9f7538_462 = g_9f7548_462 + (unsigned char)g_9f753c_462 * 100000;
+    g_9f7538_462 = gReplayBuffer + (unsigned char)g_9f753c_462 * 100000;
     g_9f7534_462 = 0;
     g_9f7538_462[0] = 0;
     Func_4619f0();
@@ -1748,9 +1748,9 @@ void Func_4634c0() {
     memset(gReplayBufferState, 0, 8); // all 8 bytes, as in Func_462c70
     g_9f7534_462 = 0;
     g_9f753c_462 = 0;
-    g_9f7538_462 = g_9f7548_462;
+    g_9f7538_462 = gReplayBuffer;
     gReplayBufferState[0] = 2;
-    g_9f7548_462[0] = 0;
+    gReplayBuffer[0] = 0;
     for (int i = peds->size; i;) {
         i--;
         if (!peds->flags[i].free) {
@@ -1804,7 +1804,7 @@ void Func_463580() {
     memcpy(&gCamera, g_9f74c4_45f, sizeof(CCamera));
     operator delete(g_9f74c4_45f);
     g_9f74c4_45f = 0;
-    gPlayerInfos[0].Func_462910(&g_abaa60_45f);
+    gPlayerInfos[0].Func_462910(&gReplayPlayerInfo);
     gTimeScale = g_9f7500_45f;
     gPrevTimeInMs = g_9f751c_45f;
     gTimeStep = g_9f74fc_45f;
@@ -1816,10 +1816,10 @@ void Func_463580() {
     g_c0fd70 = g_9f7520_45f;
     gTime2 = g_9f750c_45f;
     g_c0fd64 = g_9f7514_45f;
-    g_abaa60_45f.m_PlayerData.m_pWanted = 0;
-    g_abaa60_45f.m_PlayerData.m_pPedClothesDesc = 0;
-    g_abaa60_45f.m_PlayerData.m_pArrestingCop = 0;
-    g_abaa60_45f.m_pSkinTexture = 0;
+    gReplayPlayerInfo.m_PlayerData.m_pWanted = 0;
+    gReplayPlayerInfo.m_PlayerData.m_pPedClothesDesc = 0;
+    gReplayPlayerInfo.m_PlayerData.m_pArrestingCop = 0;
+    gReplayPlayerInfo.m_pSkinTexture = 0;
     gFrameCounter = g_9f7508_45f;
     SetTimeOfDay(g_9f74af_45f, g_9f74ae_45f, 0);
     gInterp = g_9f74b0_45f;
@@ -1907,7 +1907,7 @@ void Func_463900() {
 void Func_463a40() {
     g_9f74c4_45f = (CCamera*)operator_new_852ef2(sizeof(CCamera));
     memcpy(g_9f74c4_45f, &gCamera, sizeof(CCamera));
-    g_abaa60_45f.Func_462910(&gPlayerInfos[0]);
+    gReplayPlayerInfo.Func_462910(&gPlayerInfos[0]);
     g_9f7500_45f = gTimeScale;
     gPlayerInfos[0].m_PlayerData.m_pWanted = 0;
     gPlayerInfos[0].m_PlayerData.m_pPedClothesDesc = 0;
@@ -1974,7 +1974,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 bufIdx = (unsigned char)((bufIdx + 1) % 8);
                 param_1->bufIdx = bufIdx;
                 param_1->off = 0;
-                param_1->base = g_9f7548_462 + bufIdx * 100000;
+                param_1->base = gReplayBuffer + bufIdx * 100000;
                 break;
             }
             case 1: {
@@ -2316,9 +2316,9 @@ void Func_464970(int a, float b, float c, float d, int e) {
         idx = (idx + 1) % 8;
     CVector pos = {0.0f, 0.0f, 0.0f};
     unsigned char cur = (unsigned char)idx;
-    g_9f7528_462.bufIdx = cur;
-    g_9f7528_462.base = g_9f7548_462 + cur * 100000;
-    g_9f7528_462.off = 0;
+    gReplayCursor.bufIdx = cur;
+    gReplayCursor.base = gReplayBuffer + cur * 100000;
+    gReplayCursor.off = 0;
     Func_5b8ae0(pos, 999999.9f);
     Func_463a40();
     Func_4637d0();
@@ -2357,7 +2357,7 @@ bool Func_464bd0(unsigned int param_1) {
     unsigned int t = 0;
     if (param_1 != 0) {
         do {
-            if ((char)Func_463c50(&g_9f7528_462, 1.0f, &t) != 0)
+            if ((char)Func_463c50(&gReplayCursor, 1.0f, &t) != 0)
                 return 0;
         } while (t < param_1);
     }
@@ -2378,8 +2378,8 @@ void Func_464c20() {
             return;
         }
         int i = 0;
-        if (FileRead(f, g_9f7548_462, 100000)) {
-            char* buf = g_9f7548_462;
+        if (FileRead(f, gReplayBuffer, 100000)) {
+            char* buf = gReplayBuffer;
             do {
                 buf += 100000;
                 gReplayBufferState[i++] = 1;
@@ -2400,7 +2400,7 @@ void Func_464c20() {
 
 // 0x464d40
 void Func_464d40() {
-    if ((char)Func_463c50(&g_9f7528_462, 1.0f, 0) != 0) {
+    if ((char)Func_463c50(&gReplayCursor, 1.0f, 0) != 0) {
         AudioEngine.SetEffectsMasterVolume(gMenu.m_nSfxVolume);
         AudioEngine.SetMusicMasterVolume(gMenu.m_nRadioVolume);
         return;
@@ -2410,6 +2410,6 @@ void Func_464d40() {
     AudioEngine.SetMusicMasterVolume(0);
 }
 
-// 0x899580 target: ??__Eg_abaa60_45f@@YAXXZ
-// 0x89d2c0 target: ??__Fg_abaa60_45f@@YAXXZ
-CPlayerInfo g_abaa60_45f; // 0xabaa60
+// 0x899580 target: ??__EgReplayPlayerInfo@@YAXXZ
+// 0x89d2c0 target: ??__FgReplayPlayerInfo@@YAXXZ
+CPlayerInfo gReplayPlayerInfo; // 0xabaa60

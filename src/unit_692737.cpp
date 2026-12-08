@@ -14,7 +14,7 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(CPed*
     if (m_HasNewTarget & 1)
         return CreateFirstSubTask(ped);
     if (m_pSubTask->GetTaskType() == 0x384)
-        ((CTaskSimpleGoToPoint*)m_pSubTask)->field_8 = m_MoveState;
+        ((CTaskSimpleGoToPoint*)m_pSubTask)->move_state = m_MoveState;
     return m_pSubTask;
 }
 

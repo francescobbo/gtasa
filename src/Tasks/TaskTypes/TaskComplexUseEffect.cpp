@@ -14,7 +14,7 @@
 
 // the attractor manager as seen from here (0x608cd0 creates it)
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
-int Func_7297f0(C2dEffectAttractor* fx);          // 0x7297f0 a script effect's index (< 0: none)
+int GetEffectIndex(C2dEffectAttractor* fx);          // 0x7297f0 a script effect's index (< 0: none)
 
 // 0x654510
 CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffectAttractor* fx, CEntity* e) {
@@ -98,7 +98,7 @@ CTask* CTaskComplexUseEffect::CreateFirstSubTask(CPed* ped) {
         ((CEntity*)ped)->RegisterReference((CEntity**)&m_Ped);
     if (m_bAbort)
         m_PedAttractor = 0;
-    else if (!m_Entity && Func_7297f0(m_2dFx) < 0)
+    else if (!m_Entity && GetEffectIndex(m_2dFx) < 0)
         m_PedAttractor = 0;
     else if (m_Entity)
         m_PedAttractor = GetPedAttractorManager()->RegisterPedWithAttractor(ped, m_2dFx, m_Entity, m_MoveState);

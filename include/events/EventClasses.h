@@ -179,7 +179,7 @@ public:
     CEventDamage(const CEventDamage& other);                                                                // 0x4baf60 response cleared, then 0x4b51f0
     void From(const CEventDamage& other);                                                                   // 0x4b51f0 copies the fields (name from behaviour)
     CEventDamage& operator=(const CEventDamage& other);                                                     // 0x4bafd0
-    void Func_4b5460(int* out);                                                                             // 0x4b5460 an anim choice from the weapon and body part
+    void ChooseAnim(int* out);                                                                             // 0x4b5460 an anim choice from the weapon and body part
     void Func_4b5590(int* out);                                                                             // 0x4b5590
     bool Func_4b5430(CEvent* other);                                                                        // 0x4b5430 (4c95e0: other is the handler's current damage event)
     void Func_4bb5c0(CPed* ped);                                                                            // 0x4bb5c0
@@ -502,8 +502,8 @@ public:
 class CEventSignalAtPed : public CEvent {
 public:
     CPed* field_c;    // +0xc the ped to signal at
-    int field_10;         // +0x10 initial pause
-    bool field_14;        // +0x14 play the anim at the end
+    int initial_pause;         // +0x10 initial pause
+    bool play_anim_at_end;        // +0x14 play the anim at the end
 };
 
 class CEventKnockOffBike : public CEvent { // vtable 0x8a4dc4
@@ -642,7 +642,7 @@ public:
     int GetEventPriority();
     int GetLifeTime();
     bool TakesPriorityOver(CEvent* other);
-    unsigned short field_c;   // +0xc collision piece
+    unsigned short collision_piece;   // +0xc collision piece
     short m_moveState;            // +0xe mode (gta-reversed, by use)
     float m_damageIntensity;           // +0x10 impulse (gta-reversed, by use)
     CEvent* Clone();          // 0x4bf830

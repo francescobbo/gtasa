@@ -9,7 +9,7 @@
 // the timer started for the task's time; the seat idle anim (0x35/0x136 with the flag, else
 // 0/0x96) blended in at 256, its speed 0.9..1.5 at random
 // 0x653310
-void CTaskSimpleSitIdle::Func_653310(CPed* ped) {
+void CTaskSimpleSitIdle::StartIdleAnim(CPed* ped) {
     field_14 = gTimeMs;
     field_18 = m_durationMs;
     field_1c = 1; // a byte store

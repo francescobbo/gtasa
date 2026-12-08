@@ -316,7 +316,7 @@ CAEVehicleAudioEntity::~CAEVehicleAudioEntity() {
 }
 
 // 0x70a8b0
-int CVehicle::Func_70a8b0() {
+int CVehicle::GetDirtLevel() {
     float v = this->m_fDirtLevel;
     long long r;
     unsigned int cw2;

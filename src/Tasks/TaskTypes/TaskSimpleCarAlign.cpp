@@ -11,7 +11,7 @@
 
 // 0x66aab0
 CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, CLineUp* a) {
-    field_8 = 0;
+    anim_finished = 0;
     this->m_anim = 0;
     m_veh = veh;
     m_doorPos = *doorPos;

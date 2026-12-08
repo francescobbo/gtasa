@@ -47,10 +47,10 @@ CRGBA gWaterColour_723; // 0xcbd800
 CIm3DVertex gTempVerts[0x800]; // 0xcef2a8
 float gWaterBlend_cbef20[2]; // 0xcbef20
 unsigned int gWaterWaveStart_721; // 0xcbef34
-RwTexture* g_cbef3c; // 0xcbef3c
+RwTexture* gWaterClearTexture; // 0xcbef3c
 void* gSeabedRaster_cbef40; // 0xcbef40
-RwTexture* g_cbef44; // 0xcbef44
-RwTexture* g_cbef4c; // 0xcbef4c
+RwTexture* gSeaBedTexture; // 0xcbef44
+RwTexture* gWaterWakeTexture; // 0xcbef4c
 unsigned short gTempIndices[0x1000]; // 0xced2a8
 void Func_7218c0(int, int, float, float, float*);               // 0x7218c0
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
@@ -167,17 +167,17 @@ bool Func_720900(CVector from, CVector to, CVector* out) {
 // the vertex index (an equal one is reused); outside +-3000 the vertex is clamped to the edge, flat
 // 0x720110
 void Func_720110() {
-    if (g_cbef3c) {
-        RwTextureDestroy(g_cbef3c);
-        g_cbef3c = 0;
+    if (gWaterClearTexture) {
+        RwTextureDestroy(gWaterClearTexture);
+        gWaterClearTexture = 0;
     }
-    if (g_cbef44) {
-        RwTextureDestroy(g_cbef44);
-        g_cbef44 = 0;
+    if (gSeaBedTexture) {
+        RwTextureDestroy(gSeaBedTexture);
+        gSeaBedTexture = 0;
     }
-    if (g_cbef4c) {
-        RwTextureDestroy(g_cbef4c);
-        g_cbef4c = 0;
+    if (gWaterWakeTexture) {
+        RwTextureDestroy(gWaterWakeTexture);
+        gWaterWakeTexture = 0;
     }
 }
 
@@ -693,7 +693,7 @@ void FlushWater_721cf0();         // 0x721cf0
 // draft: the constants and water-table globals the next two functions read
 int gWaterRadius = 48; // 0x94bd40 (radius)
 float gWaterRandWobble = 0.1f; // 0x94bd9c (block step)
-float g_94bd7c = 3.57e-43f; // 0x94bd7c (colour scale for the far layer)
+float gFarLayerColourScale = 3.57e-43f; // 0x94bd7c (colour scale for the far layer)
 float gWaterRandU; // 0xcbd808
 float gWaterRandV; // 0xcbd804
 CVector gWaterVertexNormal; // 0xcbef84 (normal scratch of the lighting call)
@@ -842,7 +842,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                 v->pos.x = gWaterRandU + gWaterRandWobble * (float)cellXBase;
                 v->pos.y = gWaterRandWobble * (float)baseYi + gWaterRandV;
                 v->pos.z = wx + (float)0.10000000149011612;
-                unsigned c = (unsigned)(int)((float)g_94bd7c * wz) & 0xff;
+                unsigned c = (unsigned)(int)((float)gFarLayerColourScale * wz) & 0xff;
                 v->color = ((c | 0xffffff00u) << 8 | c) << 8 | c;
             }
             if (colStart != 0 && i != 0) {
@@ -1641,15 +1641,15 @@ void WaterLevelInitialise() {
     FillWaterBlocks_7221e0();
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    if (!g_cbef3c)
-        g_cbef3c = RwTextureRead("waterclear256", 0);
-    gWaterClearRaster_cbef38 = g_cbef3c->raster;
-    if (!g_cbef44)
-        g_cbef44 = RwTextureRead("seabd32", 0);
-    gSeabedRaster_cbef40 = g_cbef44->raster;
-    if (!g_cbef4c)
-        g_cbef4c = RwTextureRead("waterwake", 0);
-    gWaterWakeRaster_cbef48 = g_cbef4c->raster;
+    if (!gWaterClearTexture)
+        gWaterClearTexture = RwTextureRead("waterclear256", 0);
+    gWaterClearRaster_cbef38 = gWaterClearTexture->raster;
+    if (!gSeaBedTexture)
+        gSeaBedTexture = RwTextureRead("seabd32", 0);
+    gSeabedRaster_cbef40 = gSeaBedTexture->raster;
+    if (!gWaterWakeTexture)
+        gWaterWakeTexture = RwTextureRead("waterwake", 0);
+    gWaterWakeRaster_cbef48 = gWaterWakeTexture->raster;
     PopCurrentTxd();
 }
 
@@ -1880,7 +1880,7 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar a, C
     float halfHeight = (float)((y0 - y1) * 0.5);
     float radius = sqrtf(halfWidth * halfWidth + halfHeight * halfHeight);
     if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a4c) &&
-        !(gCamera.field_970 && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))
+        !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))
         return;
 
     int ylo = y0 < y1 ? y0 : y1;
@@ -2350,7 +2350,7 @@ void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CR
     CVector centre = {(float)(x0 + x1 + x2) * (float)0.3333333134651184, (float)(y0 + y1 + y2) * (float)0.3333333134651184, a.z};
     float radius = (float)(x1 - x0) * (float)0.7099999785423279;
     if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a4c) &&
-        !(gCamera.field_970 && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))
+        !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))
         return;
     int h = (x1 - x0) / 2;
     int sq = h * h;

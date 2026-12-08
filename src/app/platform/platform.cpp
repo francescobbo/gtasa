@@ -30,19 +30,19 @@ int Func_637b20(HWND hWnd);             // 0x637b20 (below)
 extern const char* gWindowTitle; // 0xca3dac
 extern int gScreenH;             // 0xca3db4 (height?)
 extern int gField_ca3db8;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
-extern int g_ca3dbc;             // 0xca3dbc quit flag
+extern int gQuitFlag;             // 0xca3dbc quit flag
 int gField_ca3dc4; // 0xca3dc4
 int gField_ca3dd0; // 0xca3dd0
 int gField_ca3ddc; // 0xca3ddc
-int gField_946604 = 1; // 0x946604 , cleared by the "-vms" command-line option
+int gVmsFlag = 1; // 0x946604 , cleared by the "-vms" command-line option
 
 typedef int (*InputHandler)(int event, void* param);
-int gField_ca3dc8; // 0xca3dc8 keyboard handler set
-InputHandler gField_ca3dcc; // 0xca3dcc keyboard handler
-int gField_ca3dd4; // 0xca3dd4 mouse handler set
-InputHandler gField_ca3dd8; // 0xca3dd8 mouse handler
-int gField_ca3de0; // 0xca3de0 pad handler set
-InputHandler gField_ca3de4; // 0xca3de4 pad handler
+int gKeyboardHandlerSet; // 0xca3dc8 keyboard handler set
+InputHandler gKeyboardHandler; // 0xca3dcc keyboard handler
+int gMouseHandlerSet; // 0xca3dd4 mouse handler set
+InputHandler gMouseHandler; // 0xca3dd8 mouse handler
+int gPadHandlerSet; // 0xca3de0 pad handler set
+InputHandler gPadHandler; // 0xca3de4 pad handler
 
 
 // Input device handler: 0 keyboard, 1 mouse, 2 pad (from the handlers registered by 0x7780e0).
@@ -50,16 +50,16 @@ InputHandler gField_ca3de4; // 0xca3de4 pad handler
 int SetInputHandler(int device, InputHandler h) {
     switch (device) {
         case 0:
-            gField_ca3dcc = h;
-            gField_ca3dc8 = 1;
+            gKeyboardHandler = h;
+            gKeyboardHandlerSet = 1;
             return 1;
         case 1:
-            gField_ca3dd8 = h;
-            gField_ca3dd4 = 1;
+            gMouseHandler = h;
+            gMouseHandlerSet = 1;
             return 1;
         case 2:
-            gField_ca3de4 = h;
-            gField_ca3de0 = 1;
+            gPadHandler = h;
+            gPadHandlerSet = 1;
             return 1;
     }
     return 0;
@@ -69,7 +69,7 @@ int SetInputHandler(int device, InputHandler h) {
 // 0x637380
 static int Func_637380(const char* arg) {
     if (strcmp(arg, "-vms") == 0) {
-        gField_946604 = 0;
+        gVmsFlag = 0;
         return 1;
     }
     return 0;
@@ -78,22 +78,22 @@ static int Func_637380(const char* arg) {
 // sends a keyboard event to the keyboard handler (2 = not handled)
 // 0x6373c0
 int SendKeyboardEvent(int msg, void* arg) {
-    if (gField_ca3dc8)
-        return gField_ca3dcc(msg, arg);
+    if (gKeyboardHandlerSet)
+        return gKeyboardHandler(msg, arg);
     return 2;
 }
 
 // 0x6373e0
 int SendKeyboardEvent_6373e0(int msg, void* arg) {
-    if (gField_ca3dd4)
-        return gField_ca3dd8(msg, arg);
+    if (gMouseHandlerSet)
+        return gMouseHandler(msg, arg);
     return 2;
 }
 
 // 0x637400
 int SendKeyboardEvent_637400(int msg, void* arg) {
-    if (gField_ca3de0)
-        return gField_ca3de4(msg, arg);
+    if (gPadHandlerSet)
+        return gPadHandler(msg, arg);
     return 2;
 }
 
@@ -118,16 +118,16 @@ int Func_637460() {
     gScreenW = 640;
     gScreenH = 480;
     gField_ca3db8 = 30;
-    g_ca3dbc = 0;
+    gQuitFlag = 0;
     gField_ca3dc4 = 0;
-    gField_ca3dcc = 0;
-    gField_ca3dc8 = 0;
+    gKeyboardHandler = 0;
+    gKeyboardHandlerSet = 0;
     gField_ca3dd0 = 1;
-    gField_ca3dd8 = 0;
-    gField_ca3dd4 = 0;
+    gMouseHandler = 0;
+    gMouseHandlerSet = 0;
     gField_ca3ddc = 2;
-    gField_ca3de4 = 0;
-    gField_ca3de0 = 0;
+    gPadHandler = 0;
+    gPadHandlerSet = 0;
     return Func_77b340();
 }
 
@@ -210,7 +210,7 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
 int Func_637a10(int msg, void* arg) {
     int r = Func_54f000(msg, arg);
     if (msg == 0x1e)
-        g_ca3dbc = 1;
+        gQuitFlag = 1;
     if (r != 2)
         return r;
     switch (msg) {
@@ -284,17 +284,17 @@ float g_94663c = 0.0004f; // 0x94663c
 // 0x89bee0 target: ??__Eg_ca4900@@YAXXZ
 float g_ca4900 = g_94663c * 10.0; // 0xca4900
 
-extern int gField_ca3dd4;          // 0xca3dd4
-extern InputHandler gField_ca3dd8; // 0xca3dd8
-extern int gField_ca3de0;          // 0xca3de0
-extern InputHandler gField_ca3de4; // 0xca3de4
+extern int gMouseHandlerSet;          // 0xca3dd4
+extern InputHandler gMouseHandler; // 0xca3dd8
+extern int gPadHandlerSet;          // 0xca3de0
+extern InputHandler gPadHandler; // 0xca3de4
 // 0x89beb0 target: ??__EgList@@YAXXZ
 // 0x89dd30 target: ??__FgList@@YAXXZ
 CPtrListDouble gList; // 0xca3e04 (src/unit_638000.cpp: the entities near the player, refreshed every 8 frames)
 
 unsigned int gGlobalDraft_946600 = 0xffffffff; // 0x946600
 int g_ca3dec; // 0xca3dec
-CViewPreset* gField_ca3de8; // 0xca3de8
+CViewPreset* gViewPresets; // 0xca3de8
 extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
 extern float gVec_9465dc[3];                                                         // 0x9465dc (rotation axis)
 
@@ -304,7 +304,7 @@ unsigned int GlobalBulkCall_637600(RwCamera* param_1, int param_2) {
     if (param_1 == 0 || g_ca3dec == 0 || param_2 >= (int)g_ca3dec || param_2 < 0)
         return 0;
     int count = (int)g_ca3dec - param_2 - 1;
-    CViewPreset* node = gField_ca3de8;
+    CViewPreset* node = gViewPresets;
     RwFrame* frame = param_1->object.object.parent;
     gGlobalDraft_946600 = param_2;
     // Walk to the node at index param_2 (stops early at the end of the list).
@@ -370,7 +370,7 @@ extern int g_ca3dec; // 0xca3dec
 
 // 0x637750
 int Func_637750() {
-    CViewPreset* node = gField_ca3de8;
+    CViewPreset* node = gViewPresets;
     while (node) {
         CViewPreset* next = node->next;
         if (node->name)
@@ -378,7 +378,7 @@ int Func_637750() {
         RwFree(node);
         node = next;
     }
-    gField_ca3de8 = 0;
+    gViewPresets = 0;
     g_ca3dec = 0;
     return 1;
 }
@@ -389,8 +389,8 @@ int ShowErrorMessageBox(const char* text); // 0x7791b0
 // 0x637990
 void Func_637990(const char* text) {
     int local = 0x420;
-    if (gField_ca3dc8)
-        gField_ca3dcc(0x1d, &local);
+    if (gKeyboardHandlerSet)
+        gKeyboardHandler(0x1d, &local);
     ShowErrorMessageBox(text);
 }
 
@@ -400,8 +400,8 @@ int ShowWarningMessageBox(const char* text); // 0x7791d0
 // 0x6379d0
 void Func_6379d0(const char* text) {
     int local = 0x420;
-    if (gField_ca3dc8)
-        gField_ca3dcc(0x1d, &local);
+    if (gKeyboardHandlerSet)
+        gKeyboardHandler(0x1d, &local);
     ShowWarningMessageBox(text);
 }
 
@@ -450,8 +450,8 @@ bool Func_637c00() {
                 }
                 strcpy(nm, name);
                 g_ca3dec = g_ca3dec + 1;
-                rec->next = gField_ca3de8;
-                gField_ca3de8 = rec;
+                rec->next = gViewPresets;
+                gViewPresets = rec;
             }
             n = iface->fgets(line, 0x3ff, file);
         }

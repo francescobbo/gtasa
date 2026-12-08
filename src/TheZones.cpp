@@ -305,7 +305,7 @@ void AddParticles() {}
 
 // index of the navigation zone named name (only for type 2), -1 otherwise
 // 0x586840
-int Func_586840(const char* name, int type) {
+int GetNavZoneIndexByName(const char* name, int type) {
     int key[2] = {0, 0};
     strcpy((char*)key, name);
     if (type == 2)

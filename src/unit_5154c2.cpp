@@ -222,18 +222,18 @@ void CIdleCam::Func_516700(bool a) {
     this->m_TimeLastZoomIn = -1.0f;
     this->field_24 = 1.0f;
     if (a)
-        (CPad::GetPad(0))->field_120 = gTimeMs;
+        (CPad::GetPad(0))->m_lastTouchedTime = gTimeMs;
 }
 
 extern float gTimeStep; // 0xc0fd50
 // +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
 // 0x5167b0
 void CIdleCam::Func_5167b0() {
-    if (this->m_LastTimePadTouched == (CPad::GetPad(0))->field_120) {
+    if (this->m_LastTimePadTouched == (CPad::GetPad(0))->m_lastTouchedTime) {
         this->m_IdleTickerFrames += (int)(gTimeStep / 50.0 * 1000.0);
         return;
     }
-    this->m_LastTimePadTouched = (CPad::GetPad(0))->field_120;
+    this->m_LastTimePadTouched = (CPad::GetPad(0))->m_lastTouchedTime;
     this->m_IdleTickerFrames = 0;
 }
 
@@ -245,7 +245,7 @@ void CCamera::InitCameraVehicleTweaks() {
     this->field_d4c = 1.0f;
     this->field_d54 = -1;
     this->field_d50 = 0.0f;
-    if (this->field_d44)
+    if (this->m_bCameraVehicleTweaksInitialized)
         return;
     for (int i = 0; i < 5; i++) {
         field_cf4[i].ModelID = -1;
@@ -257,7 +257,7 @@ void CCamera::InitCameraVehicleTweaks() {
     this->field_cf4[0].Dist = 1.0f;
     this->field_cf4[0].Alt = 1.0f;
     this->field_cf4[0].Angle = 0.178997f;
-    this->field_d44 = 1;
+    this->m_bCameraVehicleTweaksInitialized = 1;
 }
 
 // selects the entry for the vehicle's model (+0x22) when it changed

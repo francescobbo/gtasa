@@ -63,7 +63,7 @@
 extern int gCarCounts[7]; // 0x9e0bd4
 extern char gCheatActive[0x5c]; // 0x9e0c58
 int gLastCopCar_9e0bf8; // 0x9e0bf8
-CZone* g_c98fd4; // 0xc98fd4
+CZone* gPlayerZone; // 0xc98fd4
 extern int g_c98fdc; // 0xc98fdc
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 
@@ -1237,7 +1237,7 @@ void GenerateOneRandomCar_431fb0() {
         return;
     if (!(short)lanes)
         return;
-    if (g_c98fd4) {
+    if (gPlayerZone) {
         int zt = GetZoneInfo(&pos.x, 0)->m_popFlags & 0x1f;
         if (zt >= 0x11 && zt <= 0x13) {
             if (zt != g_c98fdc)
@@ -3502,7 +3502,7 @@ void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     *steer = angle;
     *handbrake = 0;
     if (veh->m_modelIndex == 0x1ae && dist < 4e+01f && angle < 0.15f) {
-        veh->Func_7712e0();
+        veh->FireVehicleWeapon();
     }
 }
 

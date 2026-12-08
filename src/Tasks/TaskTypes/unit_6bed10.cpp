@@ -145,7 +145,7 @@ CTask* CTaskComplexFacial::ControlSubTask(CPed* p) {
             if (m_pSubTask->GetTaskType() == 0x12f && ((CTaskSimpleFacial*)m_pSubTask)->m_Type == m_RequestA) {
                 CTaskSimpleFacial* f = (CTaskSimpleFacial*)m_pSubTask;
                 int d = m_DurationA;
-                f->field_8 = gTimeMs;
+                f->start_time = gTimeMs;
                 f->field_c = d;
                 f->field_10 = 1;
                 replace = false;
@@ -431,7 +431,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
         // and copies field_1c into +0x40 even when the allocation failed (no null check).
         CTaskSimplePickUpEntity* pk = new CTaskSimplePickUpEntity(m_EntityToPickUp, &m_HoldPosition, 6, 1, 0x13d, m_AnimGroupId, f);
         if (pk)
-            pk->field_40 = m_PickUpPosition; // field_40/44/48 are the offset
+            pk->bone_offset = m_PickUpPosition; // field_40/44/48 are the offset
         return pk;
     }
     if (type == 0x387) {
@@ -621,7 +621,7 @@ void CTaskSimpleDuck::ForceStopMove() {
 }
 
 // 0x6c0860
-void CTaskSimpleDuck::Func_6c0860(short a0) {
+void CTaskSimpleDuck::RestartTimer(short a0) {
     if (m_DuckControlType != 4) {
         m_StartTime = gTimeMs;
         m_LengthOfDuck = a0;
@@ -781,7 +781,7 @@ bool CTaskSimpleFacial::ProcessPed(CPed* p) {
             return true;
         CAnimManager::BlendAnimation(ped->m_rwObject, 0, anim, 4.0f);
         field_c = m_Duration;
-        field_8 = gTimeMs;
+        start_time = gTimeMs;
         field_10 = 1;
         return false;
     }
@@ -790,10 +790,10 @@ bool CTaskSimpleFacial::ProcessPed(CPed* p) {
     if (!field_10)
         return false;
     if (field_11) {
-        field_8 = gTimeMs;
+        start_time = gTimeMs;
         field_11 = 0;
     }
-    if ((unsigned)(field_c + field_8) <= (unsigned)gTimeMs) {
+    if ((unsigned)(field_c + start_time) <= (unsigned)gTimeMs) {
         a->blendDelta = -4.0f;
         return true;
     }
@@ -896,7 +896,7 @@ extern float gTimeStep;                                    // 0xc0fd50 the time 
 // starts the anim: the hierarchy (+0x30, flags +0x28 |= 0x414) or the group's anim, its block
 // referenced (requested when not loaded yet); finish callback 0x6bf930 (pick ups on finish)
 // 0x6c15d0
-void CTaskSimpleHoldEntity::Func_6c15d0(CPed* ped) {
+void CTaskSimpleHoldEntity::StartAnim(CPed* ped) {
     if (!m_pAnimBlendHierarchy) {
         int g = m_nAnimGroupId;
         if (g && !m_pAnimBlock) {
@@ -1128,7 +1128,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
         return true;
     if (m_nAnimId != 0xbf || m_pAnimBlendHierarchy) {
         if (!m_pAnimBlendAssociation)
-            Func_6c15d0(ped);
+            StartAnim(ped);
         else if (m_pAnimBlendAssociation->blendDelta < 0.0f && !m_bDisallowDroppingOnAnimEnd)
             DropEntity(ped, true);
     }
@@ -1148,7 +1148,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
             CTaskSimplePickUpEntity* pk = (CTaskSimplePickUpEntity*)this; // case 0x134 = GetTaskType of CTaskSimplePickUpEntity
             if (m_pAnimBlendAssociation && !(pk->m_fMovePedUntilAnimProgress > m_pAnimBlendAssociation->currentTime))
                 return false;
-            CVector* off = &pk->field_40;
+            CVector* off = &pk->bone_offset;
             if (0.0f == off->x && 0.0f == off->y)
                 return false;
             CVector w;
@@ -1495,27 +1495,27 @@ bool CTaskSimpleDuckWhileShotsWhizzing::ProcessPed(CPed* p) {
 CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity* e, CVector* offset, char bone, char flags, int animId, int animGroup, float f)
     : CTaskSimpleHoldEntity(e, offset, bone, flags, animId, animGroup, false) {
     m_fMovePedUntilAnimProgress = f;
-    field_40.x = 0.0f;
-    field_40.y = 0.0f;
-    field_40.z = 0.0f;
+    bone_offset.x = 0.0f;
+    bone_offset.y = 0.0f;
+    bone_offset.z = 0.0f;
 }
 
 // 0x6bfa10 target: ??0CTaskSimplePickUpEntity@@QAE@PAVCEntity@@PAUCVector@@DDPBD2HM@Z
 CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity* e, CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags, float f)
     : CTaskSimpleHoldEntity(e, offset, bone, flags, anim, block, animFlags) {
     m_fMovePedUntilAnimProgress = f;
-    field_40.x = 0.0f;
-    field_40.y = 0.0f;
-    field_40.z = 0.0f;
+    bone_offset.x = 0.0f;
+    bone_offset.y = 0.0f;
+    bone_offset.z = 0.0f;
 }
 
 // 0x6bfa60 target: ??0CTaskSimplePickUpEntity@@QAE@PAVCEntity@@PAUCVector@@DDPAVCAnimBlock@@PAVCAnimBlendHierarchy@@HM@Z
 CTaskSimplePickUpEntity::CTaskSimplePickUpEntity(CEntity* e, CVector* offset, char bone, char flags, CAnimBlock* block, CAnimBlendHierarchy* anim, int animFlags, float f)
     : CTaskSimpleHoldEntity(e, offset, bone, flags, block, anim, animFlags) {
     m_fMovePedUntilAnimProgress = f;
-    field_40.x = 0.0f;
-    field_40.y = 0.0f;
-    field_40.z = 0.0f;
+    bone_offset.x = 0.0f;
+    bone_offset.y = 0.0f;
+    bone_offset.z = 0.0f;
 }
 
 // 0x6bfab0 target: ??0CTaskSimplePutDownEntity@@QAE@PAVCEntity@@PAUCVector@@DDHHM@Z

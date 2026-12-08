@@ -35,13 +35,13 @@ void CTaskComplexWander::ComputeTargetPos(CPed* ped, CVector* out, int* node) {
 // ecx is the task itself, so this is a member of the only class that has the timer there and whose type
 // (GetWanderType 4) the one caller tests (TaskComplexGangLeader.cpp)
 bool CTaskComplexWanderGang::Func_6937d0() {
-    if (!field_30)
+    if (!timer_started)
         return false;
     if (field_31) {
-        field_28 = gTimeMs;
+        timer_start = gTimeMs;
         field_31 = 0;
     }
-    return (unsigned)field_28 + (unsigned)field_2c <= gTimeMs;
+    return (unsigned)timer_start + (unsigned)timer_interval <= gTimeMs;
 }
 
 static float WanderNodeDistanceSquared_693(unsigned short area, unsigned short node, const CVector& ped) {

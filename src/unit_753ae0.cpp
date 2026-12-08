@@ -385,13 +385,13 @@ void DrawSpriteGradient_7548d0(float x, float y, float z, float w, float h, unsi
     Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
 }
 
-float g_ced220; // 0xced220 (screen rhw)
+float gScreenRhw; // 0xced220 (screen rhw)
 static inline unsigned Rgba_754(const unsigned char* c) { return (((unsigned)c[3] << 8 | c[0]) << 8 | c[1]) << 8 | c[2]; }
 // writes four explicit screen vertices (corners given as x/y pairs, colours as rgba bytes), z and rhw from the globals
 // 0x755120
 void Func_755120(CIm2DVertex* v, float x3, float y3, float x2, float y2, float x0, float y0, float x1, float y1,
                  unsigned char* c3, unsigned char* c2, unsigned char* c0, unsigned char* c1) {
-    float z = g_ced228, rhw = g_ced220;
+    float z = g_ced228, rhw = gScreenRhw;
     v[0].x = x0;
     v[0].y = y0;
     v[0].z = z;
@@ -670,7 +670,7 @@ void* CSprite2d::SetAddressingUV(int u, int v) {
 // 0x754ff0
 void SetVertices_754ff0(CIm2DVertex* v, float* r, unsigned char* c1, unsigned char* c2, unsigned char* c3,
                         unsigned char* c4) {
-    float z = g_ced228, rhw = g_ced220;
+    float z = g_ced228, rhw = gScreenRhw;
     v[0].x = r[0];
     v[0].y = r[3];
     v[0].z = z;

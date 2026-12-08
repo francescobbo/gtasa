@@ -1210,12 +1210,12 @@ extern float g_c98fa8;                          // 0xc98fa8
 float g_c98fac; // 0xc98fac
 char g_c9d00a; // 0xc9d00a
 extern char g_c9d00c; // 0xc9d00c
-extern int g_abbe10;                                // 0xabbe10: a forced car model (-1 none)
+extern int gForcedCarModel;                                // 0xabbe10: a forced car model (-1 none)
 int GangWarFightingGoingOn();                                 // 0x446950
 int Func_632290(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
-extern char g_c9d00d;                                                        // 0xc9d00d (the player is near a big road)
+extern char gPlayerNearBigRoad;                                                        // 0xc9d00d (the player is near a big road)
 unsigned g_9e0c30_425; // 0x9e0c30 init guard of the statics below
 CNodeAddress g_9e0c2c_425; // 0x9e0c2c
 CNodeAddress g_9e0c28_425; // 0x9e0c28
@@ -1265,12 +1265,12 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
             unsigned short nl = gPaths.m_pNaviLinks[(unsigned short)n->field_12][n->field_10];
             if (gPaths.m_pPathNodes[nl >> 10]) {
                 CCarPathLink* navi = gPaths.m_pNaviNodes[nl >> 10] + (nl & 0x3ff);
-                g_c9d00d = 0;
+                gPlayerNearBigRoad = 0;
                 if ((navi->field_b & 7) >= 2 || (navi->field_b & 0x38) >= 0x10) {
                     float nx = (float)(navi->x * 0.125) - pos.x;
                     float ny = (float)(navi->y * 0.125) - pos.y;
                     if ((float)sqrt(nx * nx + ny * ny) < 40.0f && n->f19_45 >= 2)
-                        g_c9d00d = 1;
+                        gPlayerNearBigRoad = 1;
                 }
             }
         }
@@ -1339,7 +1339,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                 out->x = p.x * inv;
                 out->y = p.y * inv;
                 out->z = p.z * inv;
-                if (gCamera.IsSphereVisibleM(out, 5.0f, &gCamera.field_a4c) || (gCamera.field_970 && gCamera.IsSphereVisibleM(out, 5.0f, &gCamera.field_a94))) {
+                if (gCamera.IsSphereVisibleM(out, 5.0f, &gCamera.field_a4c) || (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(out, 5.0f, &gCamera.field_a94))) {
                     *t = (float)(a / sum);
                     found = true;
                 }
@@ -1458,8 +1458,8 @@ int ChooseCarModelToLoad_4266d0(int* type) {
     }
     if ((g_c98fa8 + g_c98fac + g_c98fa4) / t <= f) {
         *type = 0;
-        if (g_abbe10 != -1)
-            return g_abbe10;
+        if (gForcedCarModel != -1)
+            return gForcedCarModel;
         return gAppropriateCars.ChooseModel(1, 0);
     }
     if (!GangWarFightingGoingOn() && !g_c9d00c) {

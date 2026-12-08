@@ -1098,7 +1098,7 @@ void Func_407fb0(char a0);                                  // 0x407fb0
 void Func_45e7a0();                                         // 0x45e7a0
 void Func_740290();                                         // 0x740290
 void Func_578940(char a0);                                  // 0x578940
-void Func_75cb70();                                         // 0x75cb70
+void ReleaseWeather();                                         // 0x75cb70
 void SetSpecialCharDeletable(int slot);                     // 0x40c440
 void Func_74ec70(char a0);                                  // 0x74ec70
 void ResetGameLogicState(char keep);                        // 0x4441f0
@@ -1112,7 +1112,7 @@ void RemoveDecisionMaker(int i);                            // 0x624030
 void RemoveGroup(int group);                                // 0x617430
 void RemoveScriptSearchLight(int h);                                    // 0x498b20
 void RemoveScriptCheckpoint(int h);                                    // 0x4990c0
-void Func_46ab90();                                         // 0x46ab90
+void ReleaseScriptTxd();                                         // 0x46ab90
 int GetPedTypeBit(int a0);                                  // 0x6251d0
 void Func_6253e0(int a, int b);                             // 0x6253e0
 char gFadeInAfterMission; // 0xabb8f7
@@ -1131,7 +1131,7 @@ extern int g_abbe14;                        // 0xabbe14
 extern char g_ce94ea;                       // 0xce94ea
 extern char g_9e2212;                       // 0x9e2212
 extern int g_bffbb0;                   // 0xbffbb0
-int g_abbe10; // 0xabbe10
+int gForcedCarModel; // 0xabbe10
 extern char gIplLoadingDisabled;            // 0x95c796
 extern short gFlashItem;                    // 0xc36300
 extern float g_abbe1c;                 // 0xabbe1c
@@ -1160,7 +1160,7 @@ char g_abbe21[6]; // 0xabbe21 six flags, cleared by the loop in InitScripts
 int g_abbe44_46d3; // 0xabbe44
 char g_abbe36_46d3; // 0xabbe36
 extern char g_940296;                       // 0x940296
-extern float g_9158a4;                 // 0x9158a4
+extern float gHearingRangeOverride;                 // 0x9158a4
 extern char g_cb92e8;                       // 0xcb92e8
 extern float g_9409e8;                      // 0x9409e8
 extern char gFlag;                          // 0xabbe28
@@ -1230,12 +1230,12 @@ void CMissionCleanup::Process() {
         Func_578940(0);
     for (unsigned short i = 0; i < 4; i++)
         AudioEngine.ClearMissionAudio(i);
-    Func_75cb70();
+    ReleaseWeather();
     g_bffbb0 = 99999;
     for (int i = 0; i < 10; i++)
         SetSpecialCharDeletable(i);
     Func_46f730();
-    g_abbe10 = -1;
+    gForcedCarModel = -1;
     gIplLoadingDisabled = 0;
     gFlashItem = -1;
     g_c35528 = 0;
@@ -1315,7 +1315,7 @@ void CMissionCleanup::Process() {
     }
     g_940296 = 1;
     g_cb92e8 = 0;
-    g_9158a4 = -1.0f;
+    gHearingRangeOverride = -1.0f;
     g_9409e8 = 200.0f;
     if (!gFlag) {
         if (!gPlayerInfos[gPlayerIndex].m_pRemoteVehicle)
@@ -1374,7 +1374,7 @@ void CMissionCleanup::Process() {
                     CTaskComplexSequence* sq = gSequences + i;
                     if (!sq->m_RefCnt) {
                         sq->m_bFlushTasks = 0;
-                        sq->Func_654f90();
+                        sq->ClearTasks();
                     } else {
                         sq->m_bFlushTasks = 1;
                     }
@@ -1396,7 +1396,7 @@ void CMissionCleanup::Process() {
                     RemoveScriptCheckpoint(en->handle);
                 break;
             case 13:
-                Func_46ab90();
+                ReleaseScriptTxd();
                 break;
         }
         Remove(en->handle, en->type);
@@ -1511,7 +1511,7 @@ loaded:
     ReadMissionInfo();
     if (!g_bffbe0)
         gStreamedScripts.Init();
-    g_abbe10 = -1;
+    gForcedCarModel = -1;
     g_abbe1c = 0.0f;
     g_abbe29 = 0;
     g_abbe18 = 0.0f;

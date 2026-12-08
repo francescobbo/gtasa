@@ -21,7 +21,7 @@ CTaskSimpleThrowControl::CTaskSimpleThrowControl(CEntity* target, CVector* pos) 
     tgt->y = 0.0f;
     tgt->z = 0.0f;
     field_8 = 0;
-    field_9 = 0;
+    throw_started = 0;
     if (m_TargetEntity)
         m_TargetEntity->RegisterReference(&m_TargetEntity);
     if (pos)
@@ -62,10 +62,10 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed* p) {
             return false;
         }
     } else {
-        if (field_9)
+        if (throw_started)
             return true;
         tm->SetTaskSecondary(new CTaskSimpleThrowProjectile(m_TargetEntity, m_TargetPos), 0);
-        field_9 = 1;
+        throw_started = 1;
     }
     CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)(ped->m_intelligence)->GetTaskThrow();
     CVector zero = {0.0f, 0.0f, 0.0f};
@@ -79,7 +79,7 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed* p) {
         d.z = to->z - me->z;
         ped->m_fAimingRotation = atan2f(-d.x, d.y);
     }
-    if (field_9) {
+    if (throw_started) {
         if (thrown->m_bIsFinished)
             return true;
         if (pos)

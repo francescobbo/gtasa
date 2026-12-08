@@ -9,7 +9,7 @@
 // a new target for the point-arm task: entity (referenced, +0x40 set when there is one), bone and offset, the
 // move speed and the blend time; a running chain takes the target over (0x635b80, 0x635ba0, 0x635bc0). Same
 // shape as CTaskSimpleIKLookAt::Func_6564b0 (unit_655e00.cpp).
-void CTaskSimpleIKPointArm::Func_656830(const char* name, CEntity* entity, int boneId, CVector offset, float speed, int blendTime) {
+void CTaskSimpleIKPointArm::SetTarget(const char* name, CEntity* entity, int boneId, CVector offset, float speed, int blendTime) {
     if (m_TargetEntity)
         m_TargetEntity->CleanUpOldReference(&m_TargetEntity);
     m_TargetEntity = entity;

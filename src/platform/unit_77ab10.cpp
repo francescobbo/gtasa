@@ -98,7 +98,7 @@ HRESULT GetMouseState(DIMOUSESTATE2* st) {
 
 // unacquires and releases the mouse device
 // 0x77ade0
-void Func_77ade0() {
+void ReleaseMouseDevice() {
     if (!gp_ca3dc0->field_1c)
         return;
     gp_ca3dc0->field_1c->Unacquire();
@@ -188,7 +188,7 @@ unsigned GetDirectXVersion();                       // 0x779640 (unit_70a21d.cpp
 HRESULT GetVideoMemory(DWORD* total, DWORD* avail); // 0x7795e0 (unit_70a21d.cpp)
 int HaveSoundCard();                                // 0x7798b0 (unit_70a21d.cpp): no sound card = WIN_NSC
 
-extern int gField_d19020;    // 0xd19020: WinMain state
+extern int gWinMainState;    // 0xd19020: WinMain state
 int gOsType; // 0xd18ac8 0 Win95, 1 Win98, 2 NT4, 3 Win2000, 4 XP or later
 unsigned gDxVersion; // 0xd18acc
 SIZE_T gTotalPhys; // 0xd18ad0
@@ -315,7 +315,7 @@ int Func_77b340() {
     Func_548680();
     Func_636e30(GetUserFilesDir());
     DetectLanguage();
-    gField_d19020 = 0;
+    gWinMainState = 0;
     DetectCpu();
 
     OSVERSIONINFOA vi;
@@ -342,7 +342,7 @@ int Func_77b340() {
             gOsType = 0;
         }
     }
-    gMenu.Func_590720();
+    gMenu.LoadSettings();
     gDxVersion = GetDirectXVersion();
     Func_421900("DirectX version 0x%x\n", gDxVersion);
     if (gOsType == 0) {
@@ -410,7 +410,7 @@ void Func_77b5d0(int, const char* movie) {
         Func_421900("FAILED(hr=0x%x) in pGB->RenderFile(&wFileName[0]", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, ComOut(gPtr_d1dc38));
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, ComOut(gMediaControl));
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
@@ -448,7 +448,7 @@ void Func_77b5d0(int, const char* movie) {
         return;
     }
     Func_77a820();
-    hr = gPtr_d1dc38->Run();
+    hr = gMediaControl->Run();
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pMC->Run()...\n", hr);
         return;
@@ -572,10 +572,10 @@ extern unsigned gPadMask_94db2c[14];   // 0x94db2c: 14 button masks, 4 bytes apa
 unsigned gPadPrev_bfd704; // 0xbfd704 flags of the previous poll
 unsigned gPadCur_bfd708; // 0xbfd708 flags of this poll
 char gPadValid; // 0xbfd70c set once polled (char, as gPadValid in unit_586ad0.cpp)
-float gPadRX_d18b10; // 0xd18b10
-float gPadRY_d18b14; // 0xd18b14
-float gPadLX_d18b18; // 0xd18b18
-float gPadLY_d18b1c; // 0xd18b1c
+float gPadRX; // 0xd18b10
+float gPadRY; // 0xd18b14
+float gPadLX; // 0xd18b18
+float gPadLY; // 0xd18b1c
 
 // Flag bit set by each mask in gPadMask_94db2c, in table order.
 static const unsigned kPadFlag[14] = {0x2, 0x1, 0x4, 0x8, 0x800, 0x100, 0x10, 0x20, 0x1000, 0x4000, 0x8000, 0x2000, 0x200, 0x400};
@@ -592,10 +592,10 @@ int Func_77bf30(int, XINPUT_STATE* st) {
         gPadPrev_bfd704 = gPadCur_bfd708;
     gPadValid = 1;
 
-    gPadLX_d18b18 = (float)(st->Gamepad.sThumbLX * 0.000030517578125);
-    gPadLY_d18b1c = (float)(st->Gamepad.sThumbLY * -0.000030517578125);
-    gPadRX_d18b10 = (float)(st->Gamepad.sThumbRX * 0.000030517578125);
-    gPadRY_d18b14 = (float)(st->Gamepad.sThumbRY * 0.000030517578125);
+    gPadLX = (float)(st->Gamepad.sThumbLX * 0.000030517578125);
+    gPadLY = (float)(st->Gamepad.sThumbLY * -0.000030517578125);
+    gPadRX = (float)(st->Gamepad.sThumbRX * 0.000030517578125);
+    gPadRY = (float)(st->Gamepad.sThumbRY * 0.000030517578125);
 
     unsigned cur = 0;
     for (int i = 0; i < 14; i++)

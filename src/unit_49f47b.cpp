@@ -547,13 +547,13 @@ char g_b0eac1_4a2; // 0xb0eac1
 int gShopItemIds_b0f5d8[0x230]; // 0xb0f5d8
 char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
 extern unsigned char gPlayerIndex; // 0xc100bc
-extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc)
+extern CClothes gSavedClothes;          // 0xb12040 (the player's clothes saved before the shop; 0x78 bytes, gta-reversed CPedClothesDesc)
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
 // 0x4a1190
 void Func_4a1190() {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     CPlayerPedData* p = ped->m_playerData;
-    g_b12040 = *p->m_pPedClothesDesc;
+    gSavedClothes = *p->m_pPedClothesDesc;
     g_b0eac1_4a2 = 1;
 }
 
@@ -710,7 +710,7 @@ void Func_4a1fe0(int id, int unused) { // the script caller (0x4711e8) pushes a 
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
     int* block = ped->m_playerData->m_pPedClothesDesc->field_0;
     if (g_b0eac1_4a2)
-        block = g_b12040.field_0;
+        block = gSavedClothes.field_0;
 
     int price = (int)((double)slot->field_4 * g_91521c_tbl[g_c3099c]);
     gPlayerInfos[player].m_nMoney -= price;
@@ -1700,11 +1700,11 @@ void CFx::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
 }
 
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
-int g_b125d4; // 0xb125d4 (particle ring index, 0..3)
+int gParticleRingIndex; // 0xb125d4 (particle ring index, 0..3)
 
 // 0x4a5de0
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
-// index g_b125d4 selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
+// index gParticleRingIndex selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
 void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
@@ -1734,9 +1734,9 @@ void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
         gFx.prt_cardebris->Func_4b1c50(1, 0);
         gFx.prt_cardebris->Func_4b1c50(2, 0);
         gFx.prt_cardebris->Func_4b1c50(3, 0);
-        gFx.prt_cardebris->Func_4b1c50(g_b125d4, 1);
+        gFx.prt_cardebris->Func_4b1c50(gParticleRingIndex, 1);
         gFx.prt_cardebris->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
-        g_b125d4 = (g_b125d4 + 1) & 3;
+        gParticleRingIndex = (gParticleRingIndex + 1) & 3;
     }
 }
 
@@ -2636,7 +2636,7 @@ void Func_4a11d0() {
     unsigned int* puVar2;
     unsigned int* puVar3;
 
-    puVar2 = (unsigned int*)g_b12040.field_0;
+    puVar2 = (unsigned int*)gSavedClothes.field_0;
     puVar3 = (unsigned int*)gPlayerInfos[(unsigned int)gPlayerIndex].m_ped->m_playerData->m_pPedClothesDesc->field_0;
     for (iVar1 = 0x1e; iVar1 != 0; iVar1 = iVar1 + -1) {
         *puVar3 = *puVar2;
@@ -3220,5 +3220,5 @@ float Func_4a7c40(float angle) {
     return gSinTable_c40ef0[(int)(angle * 256.0 / TWO_PI + 64.0) & 0xff];
 }
 
-// 0x8998c0 target: ??__Eg_b12040@@YAXXZ
-CClothes g_b12040; // 0xb12040
+// 0x8998c0 target: ??__EgSavedClothes@@YAXXZ
+CClothes gSavedClothes; // 0xb12040

@@ -160,7 +160,7 @@ void ProcessWaitingForScriptBrain() {
 int GetPedTypeBit(int pedType);                              // 0x6251d0
 void Func_5bc1d0(CPed* ped, char keepFatMuscle);             // 0x5bc1d0 rebuilds the player clump from its clothes
 void Func_462c70();                                          // 0x462c70
-int Func_586840(const char* name, int type);                 // 0x586840 navigation zone index by name (type 2), -1
+int GetNavZoneIndexByName(const char* name, int type);                 // 0x586840 navigation zone index by name (type 2), -1
 int GetActualBlipArrayIndex(int handle);                                 // 0x59f940 blip index of a handle, -1 when stale
 int GetActualScriptThingIndex(int handle, unsigned char type);     // 0x488d00
 CDecisionMakers* GetDecisionMakers();                        // 0x46d320
@@ -567,7 +567,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x76b: { // zone info byte +0xa of a navigation zone (name) -> value
             char name[8];
             ReadTextLabel(name, 8);
-            short z = (short)Func_586840(name, 2);
+            short z = (short)GetNavZoneIndexByName(name, 2);
             char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].m_ZoneInfoIndex];
             gScriptParams[0].iParam = (unsigned char)info[0xa];
             StoreParameters(1);
@@ -970,7 +970,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char name[8];
             ReadTextLabel(name, 8);
             CollectParameters(1);
-            short z = (short)Func_586840(name, 2);
+            short z = (short)GetNavZoneIndexByName(name, 2);
             if (z < 0)
                 return 0;
             char* info = ((char(*)[0x11])&gZoneInfos)[(unsigned short)gNavigZones_c309a0[z].m_ZoneInfoIndex];

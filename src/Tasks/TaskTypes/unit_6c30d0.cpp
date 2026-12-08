@@ -430,7 +430,7 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
                     route->Add_4939e0(Pos_6c3((CEntity*)m_TargetPed));
                     m_SubTaskCreateCheckTimer = gTimeMs - 0x14c;
                     if (Func_6399d0(Tasks_6c3(ped)->GetSimplestActiveTask()))
-                        ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->Func_66a600(Pos_6c3((CEntity*)m_TargetPed), 0.5f, 0);
+                        ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->SetTargetAndRadius(Pos_6c3((CEntity*)m_TargetPed), 0.5f, 0);
                 }
                 route = m_PointRoute;
                 if ((unsigned)(gTimeMs - m_SubTaskCreateCheckTimer) < 0xa6 || route->count >= 8) {
@@ -472,7 +472,7 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
                     float total = d4.MagnitudeSqr() + len;
                     m_MoveState = total <= 12.25f ? 4 : 6;
                     if (m_pSubTask->GetTaskType() == 900)
-                        ((CTaskSimpleGoTo*)m_pSubTask)->field_8 = m_MoveState; // the follow-route's move state
+                        ((CTaskSimpleGoTo*)m_pSubTask)->move_state = m_MoveState; // the follow-route's move state
                     return sub;
                 }
             }

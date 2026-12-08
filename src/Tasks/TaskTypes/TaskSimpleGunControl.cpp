@@ -29,7 +29,7 @@ CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity* e, CVector* a, CVector* b,
     m_burstAmmoCnt = d;
     m_leisureDurMs = time;
     m_nextAtkTimeMs = 0;
-    field_38 = 1;
+    command_changed = 1;
     field_39 = 0;
 }
 
@@ -57,7 +57,7 @@ bool CTaskSimpleGunControl::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (intel->GetTaskUseGun()) {
         unsigned char bl = (b == 1) ? 2 : 10;
         CTask* t = (&intel->m_TaskMgr)->GetTaskSecondary(0);
-        ((CTaskSimpleGunControl*)t)->field_38 = bl;
+        ((CTaskSimpleGunControl*)t)->command_changed = bl;
         ((CTaskSimpleGunControl*)t)->field_b = 0;
     }
     if (ped->m_nPedFlags & 0x4000000) {

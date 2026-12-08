@@ -1630,12 +1630,12 @@ void CPed::Func_45d8f0() {
         return;
     if (this->m_nPedFlags & 0x100)
         return;
-    unsigned int n = this->field_756;
+    unsigned int n = this->m_shockValue;
     if (n < 10)
         return;
     CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
     CPickups::CreateSomeMoney(*pos, n);
-    this->field_756 = 0;
+    this->m_shockValue = 0;
 }
 
 // 0x45d980
@@ -2237,7 +2237,7 @@ void CPickups::PictureTaken() {
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
         if (dist < (70.0 / gCamera.FindCamFOV()) * 40.0) {
             if (gCamera.IsSphereVisibleM(&pos, 0.5f, &gCamera.field_a4c) ||
-                (gCamera.field_970 && gCamera.IsSphereVisibleM(&pos, 0.5f, &gCamera.field_a94))) {
+                (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&pos, 0.5f, &gCamera.field_a94))) {
                 if (dist < bestDist) {
                     bestDist = dist;
                     bestIdx = i;

@@ -664,7 +664,7 @@ void Func_569a80() {
 
 // ---- the main entity render pass (slice3 round 3)
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
-float gF_940158 = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
+float gLodListZShift = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
 CVector gStreamPos; // 0xc09aac
 // list B (the opaque entities; vehicles and peds with alpha go through 0x768c10 / 0x768410 first),
 // then list A (lod parents) with the camera z shifted by 0x940158
@@ -717,7 +717,7 @@ void Func_569b30() {
     }
     float z = gRwCamera->zShift;
     RwCameraEndUpdate((gRwCamera));
-    gRwCamera->zShift = gF_940158 + gRwCamera->zShift;
+    gRwCamera->zShift = gLodListZShift + gRwCamera->zShift;
     RwCameraBeginUpdate((gRwCamera));
     for (int i = 0; i < gNumListA; i++)
         RenderOneEntity_569290(gListA[i]);
@@ -1513,7 +1513,7 @@ void Func_56cdc0() {
     for (CChain* rec = gChains; rec < gChains + 8; rec++) {
         if (!rec->type)
             continue;
-        if (!gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, &gCamera.field_a4c) && !(gCamera.field_970 && gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, &gCamera.field_a94)))
+        if (!gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, &gCamera.field_a4c) && !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, &gCamera.field_a94)))
             continue;
         CPlaceable* c = &gCamera;
         CVector* cp = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
@@ -2615,7 +2615,7 @@ void Func_572640(int reset) {
 extern int gIntStats_c0c228[0xdf];                         // 0xc0c228
 extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern char gStatsC[8];                             // 0xc0bc28 (a mission pack name, or empty)
-unsigned gStatsD_c0c700[11]; // 0xc0c700 stat timers in ms (to 0xc0c72c)
+unsigned gStatTimers[11]; // 0xc0c700 stat timers in ms (to 0xc0c72c)
 extern CAudioEngine AudioEngine;                      // 0x93c998
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CEntity* gLastVehicle_c0c744; // 0xc0c744 (registered reference)
@@ -2694,7 +2694,7 @@ void InitStats() {
     LoadStatMessages_56ffc0();
     static const unsigned char z[] = {0, 1, 3, 5, 6, 7, 8, 9, 10};
     for (int k = 0; k < (int)sizeof z; k++)
-        gStatsD_c0c700[z[k]] = 0;
+        gStatTimers[z[k]] = 0;
 }
 
 extern unsigned char gPlayerIndex;      // 0xc100bc
@@ -2771,8 +2771,8 @@ static unsigned ExerciseFrameMilliseconds_573() {
 
 // 0x572fb0
 void UpdateExerciseStats_573(int rate) {
-    if ((float)gStatsD_c0c700[9] > gStatReactions_c0c138[STATREACT_ExerciseInterval] * 1000.0) {
-        gStatsD_c0c700[9] = 0;
+    if ((float)gStatTimers[9] > gStatReactions_c0c138[STATREACT_ExerciseInterval] * 1000.0) {
+        gStatTimers[9] = 0;
         if (g_c0c5a8[0x15] <= 0.0f) {
             if (gStatReactions_c0c138[STATREACT_ExerciseMuscleLoss] > 0.0f) {
                 float left = g_c0c5a8[0x17] - gStatReactions_c0c138[STATREACT_ExerciseMuscleLoss];
@@ -2797,7 +2797,7 @@ void UpdateExerciseStats_573(int rate) {
             }
         }
     } else {
-        gStatsD_c0c700[9] += (unsigned)(int)(gTimeStep / 50.0 * 1000.0) * rate / 10;
+        gStatTimers[9] += (unsigned)(int)(gTimeStep / 50.0 * 1000.0) * rate / 10;
     }
     if ((float)gLungStatTime_573 <= gStatReactions_c0c138[STATREACT_LungStatInterval] * 1000.0) {
         gLungStatTime_573 += ExerciseFrameMilliseconds_573();
@@ -2813,12 +2813,12 @@ __declspec(noinline) void DisplayStatUpdate(int how, unsigned stat, float value)
 // 0x5732c0
 void UpdateRunningStats_627() {
     UpdateExerciseStats_573((unsigned)gStatReactions_c0c138[STATREACT_RunExerciseRate]);
-    if ((float)gStatsD_c0c700[10] > gStatReactions_c0c138[STATREACT_RunStatInterval] * 1000.0) {
-        gStatsD_c0c700[10] = 0;
+    if ((float)gStatTimers[10] > gStatReactions_c0c138[STATREACT_RunStatInterval] * 1000.0) {
+        gStatTimers[10] = 0;
         IncrementStat_572cd0(0x16, gStatReactions_c0c138[STATREACT_RunStatAmount]);
         DisplayStatUpdate(1, 0x16, gStatReactions_c0c138[STATREACT_RunStatAmount]);
     } else {
-        gStatsD_c0c700[10] += (unsigned)(gTimeStep / 50.0 * 1000.0);
+        gStatTimers[10] += (unsigned)(gTimeStep / 50.0 * 1000.0);
     }
 }
 
@@ -2839,16 +2839,16 @@ void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
         exercise = false;
     if (exercise) {
         UpdateExerciseStats_573((unsigned)rate);
-        if (gStatsD_c0c700[1] <= gStatReactions_c0c138[STATREACT_CyclingRunInterval] * 1000.0) {
-            gStatsD_c0c700[1] += ExerciseFrameMilliseconds_573();
+        if (gStatTimers[1] <= gStatReactions_c0c138[STATREACT_CyclingRunInterval] * 1000.0) {
+            gStatTimers[1] += ExerciseFrameMilliseconds_573();
         } else {
-            gStatsD_c0c700[1] = 0;
+            gStatTimers[1] = 0;
             IncrementStat_572cd0(0x16, gStatReactions_c0c138[0]);
             DisplayStatUpdate(1, 0x16, gStatReactions_c0c138[0]);
         }
     }
-    if (gStatReactions_c0c138[STATREACT_CyclingStatInterval] * 1000.0 < gStatsD_c0c700[2]) {
-        gStatsD_c0c700[2] = 0;
+    if (gStatReactions_c0c138[STATREACT_CyclingStatInterval] * 1000.0 < gStatTimers[2]) {
+        gStatTimers[2] = 0;
         IncrementStat_572cd0(0xe6, gStatReactions_c0c138[STATREACT_CyclingStatAmount]);
         DisplayStatUpdate(1, 0xe6, gStatReactions_c0c138[STATREACT_CyclingStatAmount]);
         return;
@@ -2862,16 +2862,16 @@ void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
     else
         return;
     float elapsed = (float)ceil((float)((float)ExerciseFrameMilliseconds_573() * scale));
-    gStatsD_c0c700[2] += (unsigned)(__int64)elapsed;
+    gStatTimers[2] += (unsigned)(__int64)elapsed;
 }
 
 unsigned Func_41cbe0();                               // 0x41cbe0
 
 // 0x5737b0
 void UpdateDrivingStat_562(CVehicle* vehicle) {
-    unsigned elapsed = gStatsD_c0c700[5];
+    unsigned elapsed = gStatTimers[5];
     if (gStatReactions_c0c138[STATREACT_DrivingStatInterval] * 1000.0 < elapsed) {
-        gStatsD_c0c700[5] = 0;
+        gStatTimers[5] = 0;
         IncrementStat_572cd0(0xa0, gStatReactions_c0c138[STATREACT_DrivingStatAmount]);
         DisplayStatUpdate(1, 0xa0, gStatReactions_c0c138[STATREACT_DrivingStatAmount]);
         return;
@@ -2881,9 +2881,9 @@ void UpdateDrivingStat_562(CVehicle* vehicle) {
     float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
     if ((double)0.8f < speed || (vehicle->m_nVehicleType == 0 && ((CAutomobile*)v)->m_nNumContactWheels == 0)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
-        gStatsD_c0c700[5] = (unsigned)(elapsed + ms * 1.5);
+        gStatTimers[5] = (unsigned)(elapsed + ms * 1.5);
     } else if ((double)0.2f < speed) {
-        gStatsD_c0c700[5] = (unsigned)(elapsed + Func_41cbe0() * 0.5);
+        gStatTimers[5] = (unsigned)(elapsed + Func_41cbe0() * 0.5);
     }
 }
 
@@ -2892,25 +2892,25 @@ void UpdateFlyingStat_562(CVehicle* vehicle) {
     CVehicle* v = vehicle;
     if (vehicle->m_nVehicleType != 0)
         return;
-    unsigned elapsed = gStatsD_c0c700[6];
+    unsigned elapsed = gStatTimers[6];
     if (gStatReactions_c0c138[STATREACT_FlyingStatInterval] * 1000.0 < elapsed) {
-        gStatsD_c0c700[6] = 0;
+        gStatTimers[6] = 0;
         IncrementStat_572cd0(0xdf, gStatReactions_c0c138[STATREACT_FlyingStatAmount]);
         DisplayStatUpdate(1, 0xdf, gStatReactions_c0c138[STATREACT_FlyingStatAmount]);
     } else if (!((CAutomobile*)v)->m_nNumContactWheels) {
         float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
         if (1.3f < speed || vehicle->m_matrix->at.z < 0.0f)
-            gStatsD_c0c700[6] = (unsigned)(elapsed + Func_41cbe0() * 1.5);
+            gStatTimers[6] = (unsigned)(elapsed + Func_41cbe0() * 1.5);
         else if (0.5f < speed)
-            gStatsD_c0c700[6] = (unsigned)(elapsed + Func_41cbe0() * 0.5);
+            gStatTimers[6] = (unsigned)(elapsed + Func_41cbe0() * 0.5);
     }
 }
 
 // 0x573b00
 void UpdateBikeStat_562(CVehicle* vehicle) {
-    unsigned elapsed = gStatsD_c0c700[8];
+    unsigned elapsed = gStatTimers[8];
     if (gStatReactions_c0c138[STATREACT_BikeStatInterval] * 1000.0 < elapsed) {
-        gStatsD_c0c700[8] = 0;
+        gStatTimers[8] = 0;
         IncrementStat_572cd0(0xe5, gStatReactions_c0c138[STATREACT_BikeStatAmount]);
         DisplayStatUpdate(1, 0xe5, gStatReactions_c0c138[STATREACT_BikeStatAmount]);
         return;
@@ -2920,9 +2920,9 @@ void UpdateBikeStat_562(CVehicle* vehicle) {
     CVehicle* v = vehicle;
     if (0.2f < speed || (((CBike*)v)->m_nNoOfContactWheels < 3 && 0.1f < speed)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
-        gStatsD_c0c700[8] = (unsigned)(elapsed + ms * 1.5);
+        gStatTimers[8] = (unsigned)(elapsed + ms * 1.5);
     } else if ((double)0.2f < speed) {
-        gStatsD_c0c700[8] = (unsigned)(elapsed + Func_41cbe0() * 0.5);
+        gStatTimers[8] = (unsigned)(elapsed + Func_41cbe0() * 0.5);
     }
 }
 
@@ -4084,7 +4084,7 @@ extern unsigned char gPlayerIndex;       // 0xc100bc
 extern char gCheated;                 // 0x9e0cb4
 char gGxtBuf2[552]; // 0xca7a20
 short gCurrStatId; // 0xc0c6f4
-CStatLineEntry gStatCat0_940200[25] = { // 0x940200 25 entries: first 0xff9d end entry at index 24 (Func_571120 walks to it)
+CStatLineEntry gStatCat0_940200[25] = { // 0x940200 25 entries: first 0xff9d end entry at index 24 (FormatStatLine walks to it)
     {21, 10, 1, 0, 0},
     {22, 10, 1, 0, 0},
     {64, 10, 1, 0, 0},
@@ -4473,7 +4473,7 @@ void Func_56bf00(intptr_t id, CVector speed) { // speed by value: the original c
 }
 
 // 0x56bf50
-bool Func_56bf50(intptr_t id, float t, CVector* outPos, CVector* outSpeed) {
+bool GetRopePoint(intptr_t id, float t, CVector* outPos, CVector* outSpeed) {
     for (int idx = 0; idx < 8; idx++) {
         if (gChains[idx].type && gChains[idx].id == id) {
             if (0.0 > t)
@@ -4591,7 +4591,7 @@ void CChain::Func_56c930() {
 // 0x56c9b0
 void CChain::Func_56c9b0() {
     if (!gCamera.IsSphereVisibleM(&pos[16], 20.0f, &gCamera.field_a4c) &&
-        !(gCamera.field_970 && gCamera.IsSphereVisibleM(&pos[16], 20.0f, &gCamera.field_a94)))
+        !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&pos[16], 20.0f, &gCamera.field_a94)))
         return;
     CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector diff;
@@ -4725,7 +4725,7 @@ bool Func_56f5c0() {
 }
 
 // 0x56f710
-int Func_56f710() {
+int GetCriminalRatingRank() {
     int rating = gPlayerInfos[gPlayerIndex].m_nMoney / 5000 + (int)((float)gIntStats_c0c228[13] * 30.0f) + (int)((float)gIntStats_c0c228[15] * 30.0f) + gIntStats_c0c228[4] - (int)((float)gIntStats_c0c228[31] * 3.0f) - (int)((float)gIntStats_c0c228[32] * 3.0f) + (int)((float)gIntStats_c0c228[38] * 2.0f) + (int)((float)gIntStats_c0c228[39] * 5.0f) + gIntStats_c0c228[57];
     if (gCheated || (float)gIntStats_c0c228[0x11] > 0.0f) {
         rating -= (int)((float)gIntStats_c0c228[0x11] * 10.0f);
@@ -4824,7 +4824,7 @@ bool Func_56fc90(unsigned char stat) {
 
 // 0x570ae0
 const char* Func_570ae0() {
-    int r = Func_56f710();
+    int r = GetCriminalRatingRank();
     if (r < 0) {
         if (r > -500) return gText.Get("RATNG53");
         if (r > -2000) return gText.Get("RATNG54");
@@ -4894,7 +4894,7 @@ const char* Func_570ae0() {
 }
 
 // 0x571120
-int Func_571120(int targetIndex, unsigned char category) {
+int FormatStatLine(int targetIndex, unsigned char category) {
     CStatLineEntry* table;
     switch (category) {
         case 0: table = gStatCat0_940200; break;
@@ -5335,36 +5335,36 @@ int Func_571120(int targetIndex, unsigned char category) {
 // 0x5731f0
 void Func_5731f0() {
     UpdateExerciseStats_573((unsigned)gStatReactions_c0c138[30]);
-    double t = (unsigned)gStatsD_c0c700[0];
+    double t = (unsigned)gStatTimers[0];
     if (t > gStatReactions_c0c138[35] * 1000.0) {
-        gStatsD_c0c700[0] = 0;
+        gStatTimers[0] = 0;
         IncrementStat_572cd0(0x16, gStatReactions_c0c138[2]);
         DisplayStatUpdate(1, 0x16, gStatReactions_c0c138[2]);
         return;
     }
-    gStatsD_c0c700[0] += (unsigned)((gTimeStep / 50.0) * 1000.0);
+    gStatTimers[0] += (unsigned)((gTimeStep / 50.0) * 1000.0);
 }
 
 // 0x573620
 void Func_573620(char a, char b) {
     float v = (!a && !b) ? gStatReactions_c0c138[28] : gStatReactions_c0c138[29];
     UpdateExerciseStats_573((unsigned)v);
-    double t = gStatsD_c0c700[3];
+    double t = gStatTimers[3];
     if (t <= gStatReactions_c0c138[34] * 1000.0) {
-        gStatsD_c0c700[3] += (int)((gTimeStep / (float)50.0) * 1000.0);
+        gStatTimers[3] += (int)((gTimeStep / (float)50.0) * 1000.0);
     } else {
-        gStatsD_c0c700[3] = 0;
+        gStatTimers[3] = 0;
         IncrementStat_572cd0(0x16, gStatReactions_c0c138[1]);
         DisplayStatUpdate(1, 0x16, gStatReactions_c0c138[1]);
     }
     if (!a)
         return;
-    t = (float)gStatsD_c0c700[4];
+    t = (float)gStatTimers[4];
     if (t <= gStatReactions_c0c138[44] * 1000.0) {
-        gStatsD_c0c700[4] += (int)((gTimeStep / (float)50.0) * 1000.0);
+        gStatTimers[4] += (int)((gTimeStep / (float)50.0) * 1000.0);
         return;
     }
-    gStatsD_c0c700[4] = 0;
+    gStatTimers[4] = 0;
     IncrementStat_572cd0(0xe1, gStatReactions_c0c138[10]);
     DisplayStatUpdate(1, 0xe1, gStatReactions_c0c138[10]);
 }
