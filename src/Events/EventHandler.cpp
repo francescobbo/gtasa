@@ -1820,73 +1820,12 @@ done:
 // the response task (+0xe) of e to the ped other: attractors, cowering, fleeing, fighting, ...
 // 0x4c8db0
 void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
-    CEventEditableResponse* e = (CEventEditableResponse*)ev;
     CTask* t;
-    switch (e->field_e) {
+    // case order = the order of the original's `new` sites (its EH state numbers 0..0x16)
+    switch (((CEventEditableResponse*)ev)->field_e) {
         case 200:
         case 0xfb:
             m_EventResponseTask = 0;
-            return;
-        case 0x102: {
-            CTaskComplexUseClosestFreeScriptedAttractor* t = new CTaskComplexUseClosestFreeScriptedAttractor(0);
-            m_EventResponseTask = (CTask*)t;
-            return;
-        }
-        case 0x105: {
-            CTask* t = new CTaskComplexUseClosestFreeScriptedAttractorRun();
-            m_EventResponseTask = t;
-            return;
-        }
-        case 0x106: {
-            CTask* t = new CTaskComplexUseClosestFreeScriptedAttractorSprint();
-            m_EventResponseTask = t;
-            return;
-        }
-        case 0x19f: {
-            if ((ped->m_intelligence)->GetTaskDuck(1))
-                return;
-            CTaskSimpleDuck* t = new CTaskSimpleDuck(0, RandomRange(2000, 5000), -1);
-            m_EventResponseTask = (CTask*)t;
-            return;
-        }
-        case 0x1ab: {
-            CTaskSimpleDuck* t = new CTaskSimpleDuck(0, 0xe0ff, -1);
-            m_EventResponseTask = (CTask*)t;
-            return;
-        }
-        case 0x201: {
-            m_EventResponseTask = new CTaskComplexDiveFromAttachedEntityAndGetUp(0);
-            return;
-        }
-        case 0x2d6:
-            if (ped->m_pVehicle && (ped->m_pVehicle)->IsDriver(ped)) {
-                m_EventResponseTask = FleeScene_4cca(ped->m_pVehicle);
-                return;
-            }
-            m_EventResponseTask = CopFleeCase_4ca(ped, other) ? FleeCop_4ca(other) : Flee_4ca(other);
-            return;
-        case 0x2d9:
-            if (!(ped->m_nPedFlags & 0x100) || !ped->m_pVehicle)
-                m_EventResponseTask = Task_640c70_4ca(other, -1);
-            else
-                m_EventResponseTask = new CTaskComplexCarDriveMissionKillPed(ped->m_pVehicle, other);
-            return;
-        case 0x38d:
-            if (ped->field_478 & 0x800) {
-                t = FleeCop_4ca(other);
-            } else {
-                CTask* t = new CTaskComplexFleeEntity(other, false, g_9484c8_4ca, g_8ba790, g_8ba794, 1.0f);
-            }
-            m_EventResponseTask = t;
-            ped->Say(0xb2, 0, 1.0f, 0, 0, 0);
-            return;
-        case 0x38f:
-            m_EventResponseTask = CopFleeCase_4ca(ped, other) ? FleeCop_4ca(other) : Flee_4ca(other);
-            ped->Say(0xb2, 0, 1.0f, 0, 0, 0);
-            return;
-        case 0x39f:
-            m_EventResponseTask = FleeCop_4ca(other);
-            ped->Say(0xb2, 0, 1.0f, 0, 0, 0);
             return;
         case 1000:
             if (Func_4c5680(ped, other, ev)) {
@@ -1903,25 +1842,84 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
             }
             m_EventResponseTask = Flee_4ca(other);
             return;
-        case 0x404: {
-            CTaskComplexKillPedOnFootStealth* t = new CTaskComplexKillPedOnFootStealth((CPed *)other);
-            m_EventResponseTask = (CTask*)t;
-            return;
-        }
         case 0x451:
             if (((CPed*)other)->IsPlayer()) {
                 m_EventResponseTask = 0;
                 return;
             }
-            if (!Func_4c5680(ped, other, ev)) {
+            if (Func_4c5680(ped, other, ev)) {
+                CTaskComplexKillCriminal* k = new CTaskComplexKillCriminal((CPed*)other, 0);
+                m_EventResponseTask = (CTask*)k;
+            } else {
                 m_EventResponseTask = Flee_4ca(other);
-                return;
-            }
-            {
-                CTaskComplexKillCriminal* t = new CTaskComplexKillCriminal((CPed*)other, 0);
-                m_EventResponseTask = (CTask*)t;
             }
             return;
+        case 0x38f:
+            m_EventResponseTask = CopFleeCase_4ca(ped, other) ? FleeCop_4ca(other) : Flee_4ca(other);
+            ped->Say(0xb2, 0, 1.0f, 0, 0, 0);
+            return;
+        case 0x38d:
+            if (ped->field_478 & 0x800) {
+                t = FleeCop_4ca(other);
+            } else {
+                t = new CTaskComplexFleeEntity(other, false, g_9484c8_4ca, g_8ba790, g_8ba794, 1.0f);
+            }
+            m_EventResponseTask = t;
+            ped->Say(0xb2, 0, 1.0f, 0, 0, 0);
+            return;
+        case 0x201: {
+            m_EventResponseTask = new CTaskComplexDiveFromAttachedEntityAndGetUp(0);
+            return;
+        }
+        case 0x19f: {
+            if ((ped->m_intelligence)->GetTaskDuck(1))
+                return;
+            CTaskSimpleDuck* d = new CTaskSimpleDuck(0, RandomRange(2000, 5000), -1);
+            m_EventResponseTask = (CTask*)d;
+            return;
+        }
+        case 0x102: {
+            CTaskComplexUseClosestFreeScriptedAttractor* a = new CTaskComplexUseClosestFreeScriptedAttractor(0);
+            m_EventResponseTask = (CTask*)a;
+            return;
+        }
+        case 0x105: {
+            CTask* r = new CTaskComplexUseClosestFreeScriptedAttractorRun();
+            m_EventResponseTask = r;
+            return;
+        }
+        case 0x106: {
+            CTask* s = new CTaskComplexUseClosestFreeScriptedAttractorSprint();
+            m_EventResponseTask = s;
+            return;
+        }
+        case 0x39f:
+            m_EventResponseTask = FleeCop_4ca(other);
+            ped->Say(0xb2, 0, 1.0f, 0, 0, 0);
+            return;
+        case 0x2d6:
+            if (ped->m_pVehicle && (ped->m_pVehicle)->IsDriver(ped)) {
+                m_EventResponseTask = FleeScene_4cca(ped->m_pVehicle);
+                return;
+            }
+            m_EventResponseTask = CopFleeCase_4ca(ped, other) ? FleeCop_4ca(other) : Flee_4ca(other);
+            return;
+        case 0x2d9:
+            if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
+                m_EventResponseTask = new CTaskComplexCarDriveMissionKillPed(ped->m_pVehicle, other);
+            else
+                m_EventResponseTask = Task_640c70_4ca(other, -1);
+            return;
+        case 0x404: {
+            CTaskComplexKillPedOnFootStealth* st = new CTaskComplexKillPedOnFootStealth((CPed *)other);
+            m_EventResponseTask = (CTask*)st;
+            return;
+        }
+        case 0x1ab: {
+            CTaskSimpleDuck* d = new CTaskSimpleDuck(0, 0xe0ff, -1);
+            m_EventResponseTask = (CTask*)d;
+            return;
+        }
     }
 }
 
@@ -1941,9 +1939,9 @@ static bool DamageRepeated_4c95(CEventHandler* h, CEventDamage* e) {
 // 0x4c95e0
 void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simplest, CTask* task) {
     CEventDamage* e = (CEventDamage*)ev;
-    CPed* me = ped;
-    if (!me->IsAlive())
+    if (!ped->IsAlive())
         return;
+    CPed* me = ped;
     CEntity* by = e->m_pSourceEntity;
     int weapon = e->m_weaponType;
     if (!e->m_bAddToEventGroup) {

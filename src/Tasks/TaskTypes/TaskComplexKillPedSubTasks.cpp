@@ -1144,7 +1144,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         CVector tmp;
         tgtOff = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &tgtOff);
     }
-    (&ped->m_weapons[ped->m_currentWeaponSlot])->Func_775590(ped, &muzzle, &muzzle, target, noOff ? 0 : &tgtOff, &aimPoint);
+    (&ped->m_weapons[ped->m_currentWeaponSlot])->Fire(ped, &muzzle, &muzzle, target, noOff ? 0 : &tgtOff, &aimPoint);
     ped->Func_5fb420(g_946bb0, 0);
 }
 
@@ -1545,7 +1545,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 weapon = ent->m_weapons[(signed char)ent->m_currentWeaponSlot].type;
                 CEventDamage ev((CEntity*)ent, gTimeMs, weapon, 3, 0, false, (arg2->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(arg2)) {
-                    calc.Func_4bdb30((CEntity*)arg2, &ev.response, true);
+                    calc.ComputeDamageResponse((CEntity*)arg2, &ev.response, true);
                     ev.m_fAnimBlend = 8.0f;
                     ev.m_nAnimGroup = this->m_animGrpId;
                     ev.m_fAnimSpeed = 1.0f;

@@ -281,7 +281,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             CEventDamage ev(e, gTimeMs, 0x36, 3, dir, false, false);
             if (ev.AffectsPed(this)) {
                 CDamageCalc calc(e, dmg, 0x36, 3, false);
-                calc.Func_4bdb30(this, &ev.response, true);
+                calc.ComputeDamageResponse(this, &ev.response, true);
                 m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             }
         } else if (!ducking && fall && rel.z < gTimeStep * -0.016 && ((CPhysical*)m_pVehicle) != e) {
@@ -289,7 +289,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             CEventDamage ev(e, gTimeMs, 0x36, 3, 2, false, false);
             if (ev.AffectsPed(this)) {
                 CDamageCalc calc(e, 15.0f, 0x36, 3, false);
-                calc.Func_4bdb30(this, &ev.response, true);
+                calc.ComputeDamageResponse(this, &ev.response, true);
                 m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             }
         }
@@ -476,19 +476,20 @@ void CPed::Func_5ff800() {
 // 0x5ff890
 unsigned char CPed::GetWeaponSkill(int type) {
     if ((unsigned)(type - 0x16) <= 10) {
-        if (m_pedType != 0 && m_pedType != 1) {
-            if (type == 0x16 && m_pedType == 6)
-                return 3;
-            return field_72c;
+        int pedType = m_pedType;
+        if (pedType == 0 || pedType == 1) {
+            int stat = Func_777250(type);
+            int w = GetWeaponInfo_7771e0(type, 2)->m_nReqStatLevel;
+            if (Func_56f540((unsigned short)stat) >= w)
+                return 2;
+            w = GetWeaponInfo_7771e0(type, 1)->m_nReqStatLevel;
+            if (Func_56f540((unsigned short)stat) >= w)
+                return 1;
+            return 0;
         }
-        int stat = Func_777250(type);
-        int w = GetWeaponInfo_7771e0(type, 2)->m_nReqStatLevel;
-        if (Func_56f540((unsigned short)stat) >= w)
-            return 2;
-        w = GetWeaponInfo_7771e0(type, 1)->m_nReqStatLevel;
-        if (Func_56f540((unsigned short)stat) >= w)
-            return 1;
-        return 0;
+        if (type != 0x16 || pedType != 6)
+            return field_72c;
+        return 3;
     }
     return 1;
 }

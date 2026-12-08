@@ -449,7 +449,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 delta = (float)(vs.Magnitude() * 12.0 + 4.0);
                 animSpeed = (float)(vs.Magnitude() * 16.0 + 1.0);
             }
-            calc.Func_4bdb30(this, &ev.response, true);
+            calc.ComputeDamageResponse(this, &ev.response, true);
             ev.m_fAnimBlend = delta;
             ev.m_nAnimGroup = 0;
             ev.m_fAnimSpeed = animSpeed;
@@ -487,7 +487,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         CEventDamage ev((CEntity*)veh, gTimeMs, 0x31, 3, quadrant, false, (m_nPedFlags >> 8) & 1);
         quadrant += 0x18;
         if (ev.AffectsPed(this)) {
-            calc.Func_4bdb30(this, &ev.response, true);
+            calc.ComputeDamageResponse(this, &ev.response, true);
             ev.m_fAnimBlend = 8.0f;
             ev.m_nAnimGroup = 0;
             ev.m_fAnimSpeed = 1.0f;

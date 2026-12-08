@@ -1598,11 +1598,15 @@ char* Draft_551d90(char* param_1, int param_2) {
 // 0x552730
 void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, float y, float z) {
     if (gMenu.field_20 != 0 && g_bd6f3d == 0) {
-        CVector* cam = CameraPos_54b();
-        float dy = cam->y - y;
-        float dx = cam->x - x;
-        float dz = cam->z - z;
-        y = (float)sqrt(dy * dy + dx * dx + dz * dz);
+        // six copies of the camera position: the original reads each term through its own register
+        CVector* c1 = CameraPos_54b();
+        CVector* c2 = CameraPos_54b();
+        CVector* c3 = CameraPos_54b();
+        CVector* c4 = CameraPos_54b();
+        CVector* c5 = CameraPos_54b();
+        CVector* c6 = CameraPos_54b();
+        float d2 = (c3->y - y) * (c4->y - y) + (c1->x - x) * (c2->x - x) + (c5->z - z) * (c6->z - z);
+        y = (float)sqrt(d2);
         if (!(y < 7e+01f))
             return;
         if (param_3 == 0) {
@@ -1610,7 +1614,7 @@ void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, fl
             this->ShakeFreq = 0;
             return;
         }
-        if (this->ShakeDur < param_2) {
+        if (param_2 > this->ShakeDur) {
             this->ShakeDur = param_2;
             this->ShakeFreq = param_3;
         }

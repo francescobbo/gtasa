@@ -394,7 +394,8 @@ void CPlayerPed::MakeGroupRespondToPlayerTakingDamage(CEventDamage* e) {
     if (!gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle)
         return;
     CPedGroupIntelligence* intel = &gPedGroups[m_playerData->m_nPlayerGroup].intel;
-    CEventGroupEvent ev(this, ((CEvent*)e)->Clone());
+    CEvent* src = (CEvent*)e;
+    CEventGroupEvent ev(this, src->Clone());
     intel->AddEvent(&ev);
 }
 
@@ -597,19 +598,14 @@ float GetStatModifier(int); // 0x570260
 
 // 0x626ca0
 void CPed::Func_626ca0(bool a0) {
-    if ((signed char)m_pedStats->m_nTemper >= 52) {
-        if (a0) {
-            if ((signed char)m_pedStats->m_nTemper < 55) {
-                m_pedStats->m_nTemper++;
-            } else {
-                m_pedStats->m_nTemper = 46;
-            }
-            return;
-        } else {
-            return;
-        }
+    if ((signed char)m_pedStats->m_nTemper < 52) {
+        m_pedStats->m_nTemper++;
+    } else if (a0) {
+        if ((signed char)m_pedStats->m_nTemper < 55)
+            m_pedStats->m_nTemper++;
+        else
+            m_pedStats->m_nTemper = 46;
     }
-    m_pedStats->m_nTemper++;
 }
 
 // 0x6275f0

@@ -167,7 +167,7 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
     unsigned saved = ped->field_470;
     ped->field_470 = saved & 0xfdffffff;
-    w.Func_772e30((CEntity*)gPlayerInfos[player].m_ped, &src, &src, 0, &target, 0, 1, 1);
+    w.FireInstantHit((CEntity*)gPlayerInfos[player].m_ped, &src, &src, 0, &target, 0, 1, 1);
     ped = gPlayerInfos[player].m_ped;
     ped->field_470 ^= ((((saved >> 25) & 1) << 25) ^ ped->field_470) & 0x2000000;
 }

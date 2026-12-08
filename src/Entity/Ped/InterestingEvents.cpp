@@ -158,8 +158,7 @@ void CInterestingEvents::Add(int what, CPed* ped) {
         d.x = pp->x - cam.x;
         d.y = pp->y - cam.y;
         d.z = pp->z - cam.z;
-        field_148.x = d.x;
-        field_148.y = d.y;
+        field_148 = d;
         field_148.z = 0.0f;
         if (0.0f == field_148.NormaliseAndMag()) {
             CMatrixLink* m = pl->m_matrix;
@@ -167,26 +166,31 @@ void CInterestingEvents::Add(int what, CPed* ped) {
         }
         float r = m_fRadius;
         CVector o;
-        o.x = field_148.x * r;
+        o.x = r * field_148.x;
         o.y = field_148.y * r;
         o.z = r * field_148.z;
         pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;
-        m_vecCenter.x = pp->x + o.x;
-        m_vecCenter.y = pp->y + o.y;
-        m_vecCenter.z = pp->z + o.z;
+        CVector c;
+        c.x = pp->x + o.x;
+        c.y = pp->y + o.y;
+        c.z = pp->z + o.z;
+        m_vecCenter = c;
     }
     float r2 = m_fRadius * m_fRadius;
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    float dx = m_vecCenter.x - q->x;
-    float dy = m_vecCenter.y - q->y;
-    float d2 = dx * dx + dy * dy;
+    CVector dist;
+    dist.x = m_vecCenter.x - q->x;
+    dist.y = m_vecCenter.y - q->y;
+    float d2 = dist.x * dist.x + dist.y * dist.y;
     if (!(d2 <= r2))
         return;
     if (field_12c & 2) {
-        float c = -(field_148.x * cam.x + cam.y * field_148.y + cam.z * field_148.z);
+        float dot = field_148.x * cam.x + cam.y * field_148.y + cam.z * field_148.z;
+        float c = -dot;
         q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float s = q->y * field_148.y + q->x * field_148.x + q->z * field_148.z;
-        if (s + c < 0.0f)
+        s += c;
+        if (s < 0.0f)
             return;
     }
     q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -206,9 +210,7 @@ void CInterestingEvents::Add(int what, CPed* ped) {
             e->entity = 0;
             break;
         }
-        if (!t)
-            break;
-        if ((prio >= bytes[t] || stale) && due && !fixed)
+        if (!t || ((prio >= bytes[t] || stale) && due && !fixed))
             break;
     }
     if (i == 8)

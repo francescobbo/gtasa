@@ -420,23 +420,33 @@ float __fastcall Func_7772e0(CWeaponInfo* info) {
 
 // 0x777310
 int CWeaponInfo::GetWeaponReloadTime() {
+    // flags read as bit fields (bTwinPistol bit 11, bReload bit 12, bLongReload bit 15: gta-reversed tWeaponFlags)
     unsigned f = flags;
-    if ((f >> 12) & 1)
-        return 1000 + ((f >> 11) & 1) * 1000;
-    if ((f >> 15) & 1)
+    unsigned char b = f >> 12;
+    if (b & 1) {
+        unsigned char t = f >> 11;
+        return (t & 1) ? 2000 : 1000;
+    }
+    unsigned char c = f >> 15;
+    if (c & 1)
         return 1000;
-    WeaponEffectRecord* rec = &gWeaponEffects_d162e8[m_nAimOffsetIndex];
-    int v = rec->field_10;
-    if (v + 100 > 400)
+    int idx = m_nAimOffsetIndex;
+    int lim = 400;
+    int v = gWeaponEffects_d162e8[idx].field_10;
+    int t = v + 100;
+    if (t > lim)
         return v + 100;
-    v = rec->field_14;
-    if (v + 100 > 400)
+    v = gWeaponEffects_d162e8[idx].field_14;
+    t = v + 100;
+    if (t > lim)
         return v + 100;
-    v = rec->field_12;
-    if (v + 100 > 400)
+    v = gWeaponEffects_d162e8[idx].field_12;
+    t = v + 100;
+    if (t > lim)
         return v + 100;
-    v = rec->field_16;
-    return (v + 100 > 400) ? v + 100 : 400;
+    v = gWeaponEffects_d162e8[idx].field_16;
+    t = v + 100;
+    return (t > lim) ? v + 100 : lim;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

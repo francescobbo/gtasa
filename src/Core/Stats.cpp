@@ -1417,18 +1417,23 @@ void IncrementStat_572cd0(unsigned short stat, float v) {
     if (!(v > 0))
         return;
     if (stat < 0x52) {
-        float s = v + g_c0c5a8[stat];
-        g_c0c5a8[stat] = s;
-        if (Func_56fd40(stat))
-            g_c0c5a8[stat] = s < 1000.0 ? s : 1000.0f;
+        v += g_c0c5a8[stat];
+        g_c0c5a8[stat] = v;
+        if (Func_56fd40(stat)) {
+            v = v < 1000.0 ? v : 1000.0f;
+            g_c0c5a8[stat] = v;
+        }
     } else {
         CPlayerInfo* pi = &gPlayerInfos[gPlayerIndex];
-        if (stat == 0xf5) {
+        unsigned int s = stat;
+        switch (s) {
+        case 0xf5: {
             int room = (int)((float)pi->m_nMaxHealth - pi->m_ped->m_fHealth);
             IncrementStat_572cd0(0x14f, v);
             if ((float)room < v)
                 IncrementStat_572cd0(0x15, (v - (float)room) * 0.5);
-        } else if (stat == 0x14f) {
+        } break;
+        case 0x14f: {
             float t = (float)pi->m_nNumHoursDidntEat - v * 0.5;
             if (t < 0.0)
                 t = 0;
@@ -1441,14 +1446,16 @@ void IncrementStat_572cd0(unsigned short stat, float v) {
                 v = (float)room;
             }
             pi->m_ped->m_fHealth += v;
-            Func_573e70((int)v);
-        } else {
-            gIntStats_c0c228[stat - 0x78] += (short)(int)v;
-            int n = gIntStats_c0c228[stat - 0x78];
+            Func_573e70((unsigned int)v);
+        } break;
+        default: {
+            gIntStats_c0c228[s - 0x78] += (short)(int)v;
+            int n = gIntStats_c0c228[s - 0x78];
             if (Func_56fd40(stat)) {
                 float f = (float)n;
-                gIntStats_c0c228[stat - 0x78] = (int)(f < 1000.0 ? f : 1000.0f);
+                gIntStats_c0c228[s - 0x78] = (int)(f < 1000.0 ? f : 1000.0f);
             }
+        }
         }
     }
     Func_5722b0((unsigned char)stat);

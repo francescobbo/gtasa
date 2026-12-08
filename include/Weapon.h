@@ -69,13 +69,13 @@ public:
     CWeapon* Func_444b70(CWeapon* p0);                                                                                   // 0x444b70 the same, returns this
     void Func_443e00(char a0);                                                                                           // 0x443e00 field_14b = a0
     CWeapon(int type, int ammo);                                                                                         // 0x76df20
-    bool Func_772e30(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
+    bool FireInstantHit(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
     void FireAreaEffect_76e050(CVehicle* owner, void* origin, void* dir, float a);                                                  // 0x76e050
-    unsigned char Func_774610(CEntity* owner, CVector* pos, CEntity* target, CVector* p4, float force);                                    // 0x774610 (from WeaponProjectiles.cpp)
+    unsigned char FireProjectile(CEntity* owner, CVector* pos, CEntity* target, CVector* p4, float force);                                    // 0x774610 (from WeaponProjectiles.cpp)
     bool Func_76da70(CVector* out, float* outDist);                                                                     // 0x76da70 the camera's aim line hit point (from WeaponProjectiles.cpp)
-    bool Func_76edb0(CPed* ped, CEntity* a2, CVector* a3);                                                                        // 0x76edb0 (from WeaponProjectiles.cpp; ret 0xc, a2/a3 unused)
-    bool Func_76f190(CPed* owner, CVector* ent);                                                                             // 0x76f190 (from WeaponProjectiles.cpp; ret 8, `this` unused)
-    char Func_774e80(CEntity* owner);                                                                                        // 0x774e80 (from WeaponProjectiles.cpp; ret 4)
+    bool FireSniper(CPed* ped, CEntity* a2, CVector* a3);                                                                        // 0x76edb0 (from WeaponProjectiles.cpp; ret 0xc, a2/a3 unused)
+    bool TakePhotograph(CPed* owner, CVector* ent);                                                                             // 0x76f190 (from WeaponProjectiles.cpp; ret 8, `this` unused)
+    char FireM16_1stPerson(CEntity* owner);                                                                                        // 0x774e80 (from WeaponProjectiles.cpp; ret 4)
     void DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CVector* end, CColPoint* cp, int incremental); // 0x76e1d0 (ret 0x18; re3 name, by behaviour: damage, blood, sparks, sounds of one hit)
     void Shutdown();                                                                                              // 0x76d690 drops the weapon: model refs released, slot cleared
     void Reload(CPed* ped);                                                                                              // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
@@ -87,9 +87,9 @@ public:
     void StopWeaponEffect();                                                                                                  // 0x76de50  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
     bool HasWeaponAmmoToBeUsed();                                                                                                  // 0x76dda0  (from Entity/Ped/PlayerPedControl.cpp) (gta-reversed, by behaviour)
     bool Func_771290();                                                                                                  // 0x771290  (from Entity/Ped/PlayerPedControl.cpp)
-    char Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e);                             // 0x775590 (returns al: the draft's 0/1)  (from TaskSimplePlayerOnFoot.cpp)
+    char Fire(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e);                             // 0x775590 (returns al: the draft's 0/1)  (from TaskSimplePlayerOnFoot.cpp)
     void Func_771a90(CVector pos, CVector dir);                                                                          // 0x771a90 starts or moves the flamethrower / spraycan / extinguisher effect
-    int Func_771be0(CEntity* owner, float* from, CEntity* target, float* aim);                                           // 0x771be0 the shot step: direction, spawn, effect
+    bool Func_771be0(CEntity* owner, float* from, CEntity* target, float* aim);                                           // 0x771be0 the shot step: direction, spawn, effect
     int type;                                                                                                            // +0x0
     int state;                                                                                                           // +0x4 (3: out of ammo, see CPed::GiveWeapon)
     int inClip;                                                                                                          // +0x8

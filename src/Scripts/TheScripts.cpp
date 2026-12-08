@@ -6180,7 +6180,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
             CDamageCalc calc(0, 1000.0f, 0x22, 9, false);
             CEventDamage ev(0, gTimeMs, 0x22, 9, 0, false, (ped->m_nPedFlags >> 8) & 1);
             if (ev.AffectsPed(ped))
-                calc.Func_4bdb30((CEntity*)ped, &ev.response, true);
+                calc.ComputeDamageResponse((CEntity*)ped, &ev.response, true);
             else
                 ev.response.field_a = 1;
             (ped->GetIntelligence()->GetEventGroup())->Add(&ev, false);
@@ -10567,7 +10567,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             p.y = m.y + r->y;
             p.z = m.z + r->z;
             a = p;
-            w.Func_772e30((CEntity*)v, &a, &a, 0, 0, 0, 0, 1);
+            w.FireInstantHit((CEntity*)v, &a, &a, 0, 0, 0, 0, 1);
             CVector d;
             d.x = 0.0f;
             d.y = 0.1f; // d.z stays uninitialised, as in the original

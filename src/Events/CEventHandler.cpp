@@ -484,25 +484,23 @@ void CEventHandler::ComputeVehicleToStealResponse(CEvent* ev, CTask* active, CTa
 // from the damage (9) or the vehicle dying / on fire (0x23, 0x4f)): fall / die, and the group follows
 // 0x4c3110
 void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    CPed* me = ped;
     CEventKnockOffBike* kob = 0;
     CEventKnockOffBike local;
+    CVector speed;
+    CVector v;
     if (ev->GetEventType() == 8) {
         kob = (CEventKnockOffBike*)ev;
         CEventDamage dmg(kob->field_38, gTimeMs, 0x36, 3, 2, true, false);
         if (dmg.AffectsPed(ped)) {
             CDamageCalc calc(kob->field_38, kob->field_28, 0x36, 3, true);
-            calc.Func_4bdb30((CEntity*)ped, &dmg.response, true);
+            calc.ComputeDamageResponse((CEntity*)ped, &dmg.response, true);
         }
     } else if (ev->GetEventType() == 9) {
-        CPhysical* veh = (CPhysical*)me->m_pVehicle;
-        CVector speed;
-        speed.x = (float)(veh->m_moveSpeed[0] * 0.75);
-        speed.y = (float)(veh->m_moveSpeed[1] * 0.75);
-        speed.z = (float)(0.75 * veh->m_moveSpeed[2]);
+        CPhysical* veh = (CPhysical*)ped->m_pVehicle;
+        CVector t = {(float)(veh->m_moveSpeed[0] * 0.75), (float)(veh->m_moveSpeed[1] * 0.75), (float)(0.75 * veh->m_moveSpeed[2])};
+        speed = t;
         unsigned char dir = ((CEventDamage*)ev)->m_ucDirection;
-        CMatrix* m = me->m_matrix;
-        CVector v;
+        CMatrix* m = ped->m_matrix;
         if (dir == 0) {
             v.x = (float)(m->up.x * -1.0);
             v.y = (float)(m->up.y * -1.0);
@@ -516,19 +514,16 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
             v.y = (float)(m->right.y * -1.0);
             v.z = (float)(-1.0 * m->right.z);
         }
-        CEventKnockOffBike tmp((CEntity*)me->m_pVehicle, &speed, &v, 50.0f, 0.0f,
+        CEventKnockOffBike tmp((CEntity*)ped->m_pVehicle, &speed, &v, 50.0f, 0.0f,
                                (unsigned char)((CEventDamage*)ev)->m_weaponType, dir, 0, 0, false, false);
         local.Set_4bc6b0(&tmp);
         kob = &local;
     } else if (ev->GetEventType() == 0x23 || ev->GetEventType() == 0x4f) {
-        CPhysical* veh = (CPhysical*)me->m_pVehicle;
-        CVector speed;
-        speed.x = (float)(veh->m_moveSpeed[0] * 0.75);
-        speed.y = (float)(veh->m_moveSpeed[1] * 0.75);
-        speed.z = (float)(0.75 * veh->m_moveSpeed[2]);
+        CPhysical* veh = (CPhysical*)ped->m_pVehicle;
+        CVector t = {(float)(veh->m_moveSpeed[0] * 0.75), (float)(veh->m_moveSpeed[1] * 0.75), (float)(0.75 * veh->m_moveSpeed[2])};
+        speed = t;
         int dir = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 4.0);
-        CMatrix* m = me->m_matrix;
-        CVector v;
+        CMatrix* m = ped->m_matrix;
         if (dir == 0) {
             v.x = (float)(m->up.x * -1.0);
             v.y = (float)(m->up.y * -1.0);
@@ -542,7 +537,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
             v.y = (float)(m->right.y * -1.0);
             v.z = (float)(-1.0 * m->right.z);
         }
-        CEventKnockOffBike tmp((CEntity*)me->m_pVehicle, &speed, &v, 50.0f, 0.0f, 0x33,
+        CEventKnockOffBike tmp((CEntity*)ped->m_pVehicle, &speed, &v, 50.0f, 0.0f, 0x33,
                                (unsigned char)dir, 0, 0, false, false);
         local.Set_4bc6b0(&tmp);
         kob = &local;
@@ -553,28 +548,28 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
     if (!bike)
         return;
     // the ped must be the driver (+0x460) or a passenger (+0x464..+0x46c)
-    if (((CVehicle*)bike)->m_driver != me && ((CVehicle*)bike)->m_passengers[0] != me && ((CVehicle*)bike)->m_passengers[1] != me && ((CVehicle*)bike)->m_passengers[2] != me)
+    if (((CVehicle*)bike)->m_driver != ped && ((CVehicle*)bike)->m_passengers[0] != ped && ((CVehicle*)bike)->m_passengers[1] != ped && ((CVehicle*)bike)->m_passengers[2] != ped)
         return;
-    g_c97e88.Add(0x10, me);
-    if (!kob->SetPedSafePosition(me)) {
-        if (me->m_nPedFlags & 0x100)
-            ((CEntity*)me)->m_flags &= ~1;
+    g_c97e88.Add(0x10, ped);
+    if (!kob->SetPedSafePosition(ped)) {
+        if (ped->m_nPedFlags & 0x100)
+            ((CEntity*)ped)->m_flags &= ~1;
         return;
     }
-    kob->SetPedOutCar(me);
-    int anim = kob->CalcForcesAndAnims(me);
+    kob->SetPedOutCar(ped);
+    int anim = kob->CalcForcesAndAnims(ped);
     if (kob->field_36 == 0x35) {
-        me->m_nPedFlags &= ~1;
-        me->m_nPedFlags &= ~2;
-        me->m_nPedFlags |= 0x200;
-        me->m_physicalFlags |= 0x100;
-        me->m_physicalFlags |= 0x8000000;
-        if (0.0f < me->m_fHealth) {
+        ped->m_nPedFlags &= ~1;
+        ped->m_nPedFlags &= ~2;
+        ped->m_nPedFlags |= 0x200;
+        ped->m_physicalFlags |= 0x100;
+        ped->m_physicalFlags |= 0x8000000;
+        if (0.0f < ped->m_fHealth) {
             m_EventResponseTask = new CTaskComplexInAirAndLand(0, 0);
         } else {
             m_EventResponseTask = new CTaskComplexDie((signed char)kob->field_36, 0, anim, 4.0f, 0.0f, 0, 0, 0, 0);
         }
-    } else if (!(0.0f < me->m_fHealth)) {
+    } else if (!(0.0f < ped->m_fHealth)) {
         if (anim == 0xbf) {
             switch ((signed char)kob->field_34) {
                 case 0:
@@ -590,14 +585,14 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
             }
         }
         m_EventResponseTask = new CTaskComplexDie((signed char)kob->field_36, 0, anim, 4.0f, 0.0f, 0, 0, 0, 0);
-        me->m_nPedFlags &= ~1;
+        ped->m_nPedFlags &= ~1;
         goto clearBike;
     } else if (kob->field_36) {
         m_EventResponseTask = new CTaskComplexFallAndGetUp(anim, 0, anim2c);
-        CPedGroup* group = FindPedGroupOf(me);
+        CPedGroup* group = FindPedGroupOf(ped);
         if (group) {
             CPedGroupMembership* members = &group->membership;
-            if (!members->IsLeader(me) && !kob->field_35_b0) {
+            if (!members->IsLeader(ped) && !kob->field_35_b0) {
                 CPed* leader = members->GetLeader();
                 if (leader && (leader->m_nPedFlags & 0x100) && !(leader->m_intelligence)->GetEventGroup()->GetEventOfType(8)) {
                     CTaskComplexSequence* seq = new CTaskComplexSequence;
@@ -605,16 +600,16 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
                     seq->AddTask(new CTaskComplexEnterCarAsPassenger((CVehicle*)bike, 0, true));
                     m_EventResponseTask = seq;
                 }
-            } else if (members->IsLeader(me)) {
-                CEventGroupEvent ge(me, new CEventLeaderExitedCarAsDriver);
+            } else if (members->IsLeader(ped)) {
+                CEventGroupEvent ge(ped, new CEventLeaderExitedCarAsDriver);
                 group->intel.AddEvent(&ge);
             }
         }
-        me->m_nPedFlags &= ~1;
+        ped->m_nPedFlags &= ~1;
     }
     if (kob->field_30) {
         CEventDraggedOutCar dragged(bike, kob->field_30, kob->field_35_b0);
-        (me->m_intelligence)->GetEventGroup()->Add(&dragged, true);
+        (ped->m_intelligence)->GetEventGroup()->Add(&dragged, true);
         if (((CVehicle*)bike)->m_nVehicleType == 9) // a bike
             ((CBike*)bike)->m_bikeFlags |= 0x10;
         return;

@@ -873,8 +873,22 @@ found:
 bool PedsInSameGroup(CPed* a, CPed* b) {
     if (!a || !b)
         return false;
-    for (int i = 0; i < 8; i++) {
-        if (gPedGroupActive[i] && gPedGroups[i].membership.IsMember(a) && gPedGroups[i].membership.IsMember(b))
+    CPedGroup* g = gPedGroups;
+    for (int i = 0; g < &gPedGroups[8]; i++, g++) {
+        if (!gPedGroupActive[i])
+            continue;
+        // IsMember (0x612120) inlined: followers, then the leader; each lookup is a separate loop
+        int j = 0;
+        for (; j < 7; j++)
+            if (g->membership.members[j] == a)
+                goto foundA;
+        if (g->membership.leader != a)
+            continue;
+    foundA:
+        for (j = 0; j < 7; j++)
+            if (g->membership.members[j] == b)
+                return true;
+        if (g->membership.leader == b)
             return true;
     }
     return false;

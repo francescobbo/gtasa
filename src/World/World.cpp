@@ -1245,7 +1245,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CDamageCalc calc(creator, 1e+03f, 0x33, 3, false);
                 CEventDamage ev(creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
-                    calc.Func_4bdb30(e, &ev.response, true);
+                    calc.ComputeDamageResponse(e, &ev.response, true);
                 CPedIntelligence* intel = ((CPed*)e)->m_intelligence;
                 intel->GetEventGroup()->Add(&ev, false); // 0x5813c9: the group at +0x68 (the draft had +0x14)
             } else {
@@ -1275,7 +1275,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CDamageCalc calc(creator, scale * 250.0, 0x33, 3, false);
                 CEventDamage ev(creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
-                    calc.Func_4bdb30(e, &ev.response, true);
+                    calc.ComputeDamageResponse(e, &ev.response, true);
                 CPedIntelligence* intel = ((CPed*)e)->m_intelligence;
                 intel->GetEventGroup()->Add(&ev, false); // 0x5813c9: the group at +0x68 (the draft had +0x14)
             }
@@ -1598,30 +1598,32 @@ float FindCeilingZFor2DCoord_582b70(float x, float y) {
 // 0x5831a0
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies, bool checkTime) {
-    int x0 = SectorXd_57d(centre.x - radius), y0 = SectorXd_57d(centre.y - radius);
-    int x1 = SectorXd_57d(centre.x + radius), y1 = SectorXd_57d(centre.y + radius);
+    CEntity* found = 0;
+    int x0 = SectorXd_57d(centre.x - radius);
+    int y0 = SectorXd_57d(centre.y - radius);
+    int x1 = SectorXd_57d(centre.x + radius);
+    int y1 = SectorXd_57d(centre.y + radius);
     NextScanCode_57d();
-    for (int x = x0; x <= x1; x++)
-        for (int y = y0; y <= y1; y++) {
-            int sy = y > 0 ? y : 0;
-            if (sy >= 119) sy = 119;
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
             int sx = x > 0 ? x : 0;
             if (sx >= 119) sx = 119;
-            CPtrNode** sec = SectorHeads(sy + sx * 120);
-            CPtrNode** rep = RepeatHeads((y & 15) + (x & 15) * 16);
-            CEntity* e;
-            if (buildings && (e = Func_57f3f0(&sec[0], centre, radius, ignore, 0)) != 0)
-                return e;
-            if (vehicles && (e = Func_57f3f0(&rep[0], centre, radius, ignore, 0)) != 0)
-                return e;
-            if (peds && (e = Func_57f3f0(&rep[1], centre, radius, ignore, 0)) != 0)
-                return e;
-            if (objects && (e = Func_57f3f0(&rep[2], centre, radius, ignore, checkTime)) != 0)
-                return e;
-            if (dummies && (e = Func_57f3f0(&sec[1], centre, radius, ignore, 0)) != 0)
-                return e;
+            int sy = y > 0 ? y : 0;
+            if (sy >= 119) sy = 119;
+            CPtrNode** sec = SectorHeads(sx + sy * 120);
+            CPtrNode** rep = RepeatHeads((x & 15) + ((y & 15) << 4));
+            if (buildings && (found = Func_57f3f0(&sec[0], centre, radius, ignore, 0)) != 0)
+                return found;
+            if (vehicles && (found = Func_57f3f0(&rep[0], centre, radius, ignore, 0)) != 0)
+                return found;
+            if (peds && (found = Func_57f3f0(&rep[1], centre, radius, ignore, 0)) != 0)
+                return found;
+            if (objects && (found = Func_57f3f0(&rep[2], centre, radius, ignore, checkTime)) != 0)
+                return found;
+            if (dummies && (found = Func_57f3f0(&sec[1], centre, radius, ignore, 0)) != 0)
+                return found;
         }
-    return 0;
+    return found;
 }
 
 bool IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0 (visible on screen)

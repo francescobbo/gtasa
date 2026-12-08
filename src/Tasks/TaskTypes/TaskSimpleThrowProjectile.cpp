@@ -149,7 +149,7 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed* p) {
     RwV3dTransformPoints(&v, &v, 1, &RpHAnimHierarchyGetMatrixArray(hier)[bone]);
     CVector zero = {0.0f, 0.0f, 0.0f};
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
-    w->Func_775590(ped, &v, &v, 0, VectorsDiffer(&m_TargetPos, &zero) ? &m_TargetPos : 0, 0);
+    w->Fire(ped, &v, &v, 0, VectorsDiffer(&m_TargetPos, &zero) ? &m_TargetPos : 0, 0);
     return false;
 }
 

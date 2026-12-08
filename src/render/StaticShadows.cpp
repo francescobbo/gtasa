@@ -549,21 +549,17 @@ float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415
 // the petrol shadow nearest the segment a-b (z scaled by 0.27, within 1) catches fire
 // 0x746ca0
 void Func_746ca0(CVector* a, CVector* b) {
-    CVector p0, p1, p;
-    p0.x = a->x;
     float best = 1.0f;
-    p0.y = a->y;
-    p0.z = a->z * 0.27;
-    p1.x = b->x;
-    p1.y = b->y;
-    p1.z = b->z * 0.27;
+    CVector p0 = *a;
+    CVector p1 = *b;
+    p0.z = p0.z * 0.27;
+    p1.z = p1.z * 0.27;
     int found = -1;
     for (int i = 0; i < 48; i++) {
         CPermanentShadow* s = &gPermShadows_ce5b30[i];
         if (s->type == 4 || s->type == 8) {
-            p.x = s->pos.x;
-            p.y = s->pos.y;
-            p.z = 0.27 * s->pos.z;
+            CVector p = s->pos;
+            p.z = p.z * 0.27;
             float d = DistToLine(&p0, &p1, &p);
             if (d < best) {
                 found = i;

@@ -21,5 +21,7 @@ extern float gFlt_943ff0; // 0x943ff0 blend factor (1.0 in the data)
 // 0x5b5f80
 float Func_5b5f80(unsigned char packed, float scale) {
     float f = gFlt_943ff0;
-    return f * ((packed >> 4) * scale / 15.0) + (1.0f - f) * (scale * (packed & 0xf) / 15.0);
+    float lo = (scale * (packed & 0xf)) / 15.0;
+    float hi = (scale * (packed >> 4)) / 15.0;
+    return f * hi + (1.0f - f) * lo;
 }

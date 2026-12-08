@@ -237,7 +237,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                     ::new (calc) CDamageCalc(ped, 0.0f, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, false);
                     ::new (ev) CEventDamage(ped, gTimeMs, ped->m_weapons[ped->m_currentWeaponSlot].type, 3, 0, false, ((((CPed*)tgt)->m_nPedFlags >> 8) & 1) != 0);
                     if (((CEventDamage*)ev)->AffectsPed(tgt)) {
-                        ((CDamageCalc*)calc)->Func_4bdb30(tgt, (CDamageResponse*)resp, false);
+                        ((CDamageCalc*)calc)->ComputeDamageResponse(tgt, (CDamageResponse*)resp, false);
                         ((CPed*)tgt)->m_intelligence->GetEventGroup()->Add((CEvent*)ev, 0);
                         ReportCrime(0x12, tgt, ped);
                         ped->m_weaponAudio.Func_4f1c70(0x9c);
@@ -288,7 +288,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             CWeapon* cw = &ped->m_weapons[ped->m_currentWeaponSlot];
             if (cw->type == 0x28) {
                 CVector* pos = PosOf_6b26(ped);
-                cw->Func_775590(ped, pos, pos, 0, 0, 0);
+                cw->Fire(ped, pos, pos, 0, 0, 0);
             } else if ((unsigned)(cw->type - 0x2c) <= 1 && !(intptr_t)ped->m_intelligence->m_TaskMgr.primary[3]) {
                 CTask* task = new CTaskComplexUseGoggles();
                 tm->SetTask(task, 3, 0);
@@ -375,7 +375,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 v.z = 0.6f;
                 CVector out;
                 v = *MultiplyMatrixWithVector(&out, ped->m_matrix, &v);
-                ped->m_weapons[ped->m_currentWeaponSlot].Func_775590(ped, &v, 0, 0, 0, 0);
+                ped->m_weapons[ped->m_currentWeaponSlot].Fire(ped, &v, 0, 0, 0, 0);
             }
             break;
     }

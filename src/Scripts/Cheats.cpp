@@ -454,7 +454,7 @@ void Func_43b3e0() {
     CDamageCalc a(0, 1000.0f, 0, 3, 0);
     CEventDamage b(0, gTimeMs, 0, 3, 0, 0, 0);
     if (b.AffectsPed(FindPlayerPed(-1))) {
-        a.Func_4bdb30((CEntity*)FindPlayerPed(-1), &b.response, true);
+        a.ComputeDamageResponse((CEntity*)FindPlayerPed(-1), &b.response, true);
     } else {
         b.response.field_a = 1;
     }

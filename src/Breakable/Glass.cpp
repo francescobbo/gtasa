@@ -523,8 +523,8 @@ void WasGlassHitByBullet(CObject* o, CVector centre) {
     CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
     if (!mi)
         return;
-    unsigned short kind = mi->m_nFlags & 0x7800;
-    if ((kind == 0x2000 || kind == 0x2800) && (o->m_flags & 1)) {
+    unsigned short kind = mi->m_nFlags;
+    if (((kind & 0x7800) == 0x2000 || (kind & 0x7800) == 0x2800) && (o->m_flags & 1)) {
         if (!(o->m_objectFlags & 0x10)) {
             o->m_objectFlags |= 0x10;
             return;

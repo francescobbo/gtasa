@@ -3949,7 +3949,7 @@ void Func_71fac0(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixed
 }
 
 CPosWithFixedPoint* DraftFunc_70ad60_71fb10(CPosWithFixedPoint* out, CPosWithFixedPoint from, CPosWithFixedPoint to, float t); // 0x71fb10
-CEntity* Func_772c40(CVector pos, CVector dir, float maxRatio, CEntity* exclude, int favourAir, CEntity* preferred); // 0x772c40
+CEntity* PickTargetForHeatSeekingMissile(CVector pos, CVector dir, float maxRatio, CEntity* exclude, int favourAir, CEntity* preferred); // 0x772c40
 
 // 0x71fc50
 void Func_71fc50(Sample20* param_1, Sample20* param_2, Sample20* param_3, float* param_4) {
@@ -5380,7 +5380,7 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
     local_20.x = pvM->x + local_38;
     local_14 = local_20.z;
     local_10 = local_20.y;
-    ((CWeapon*)local_6c)->Func_772e30((CEntity*)param_1, &local_20, &local_20, 0, 0, 0, false, false);
+    ((CWeapon*)local_6c)->FireInstantHit((CEntity*)param_1, &local_20, &local_20, 0, 0, 0, false, false);
     if (bVar3) {
         param_1->DoPlaneGunFireFX(local_6c, &local_2c.x, (unsigned int*)&local_20.x, (param_1->field_4a9 & 3) * '\x02');
         pfVar7 = (float*)param_1->Func_70e4d0(&local_44.x, param_1->field_4a9 & 3);
@@ -5397,7 +5397,7 @@ void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
         local_20.x = local_44.x;
         local_20.y = local_44.y;
         local_20.z = local_44.z;
-        ((CWeapon*)local_6c)->Func_772e30((CEntity*)param_1, &local_20, &local_20, 0, 0, 0, false, false);
+        ((CWeapon*)local_6c)->FireInstantHit((CEntity*)param_1, &local_20, &local_20, 0, 0, 0, false, false);
         bVar4 = (param_1->field_4a9 & 3) * '\x02' + 1;
     } else {
         bVar4 = param_1->field_4a9 & 3;
@@ -5459,7 +5459,7 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
             v.x = V[0] + p->x;
             v.y = p->y + V[1];
             v.z = p->z + V[2];
-            weapon->Func_774610(this, &v, 0, 0, 0.0f);
+            weapon->FireProjectile(this, &v, 0, 0, 0.0f);
             p = (CVector*)(this)->Func_70e8c0(&o.x, param_2);
             v.x = -p->x;
             v.y = p->y;
@@ -5477,7 +5477,7 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
             v.x = V[0] + p->x;
             v.y = p->y + V[1];
             v.z = p->z + V[2];
-            weapon->Func_774610(this, &v, 0, 0, 0.0f);
+            weapon->FireProjectile(this, &v, 0, 0, 0.0f);
             if (this->m_driver != 0 && this->m_driver->IsPlayer()) {
                 int type = this->m_driver->m_pedType;
                 if (type == 0 || type == 1) {
@@ -5518,51 +5518,24 @@ void CVehicle::ReactToVehicleDamage(CPed* p) {
 
 // 0x711d10
 void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVector at) {
-    CEntity* param_2 = damager;
-    float fVar1;
-    int iVar2;
-    float fVar3;
-    char cVar4;
-    unsigned short uVar5;
-    int iVar6;
-    CEntity* player;
-    unsigned int uVar7;
-    CVector* pvDummy;
-    CEntity** piVar9;
-    CPed** ppPassenger;
-    unsigned int uVar10;
-    double fVar11;
-    unsigned int uVar12;
-    unsigned char** local_80[8];
-    unsigned char** local_60[8];
-    unsigned char local_40[12];
-    CVector local_34;
-    CVector local_28;
-    float local_1c;
-    float local_18;
-    char local_11;
-
-    local_11 = '\0';
-    cVar4 = CanVehicleBeDamaged(damager, param_3, &local_11);
-    if (cVar4 == '\0') {
+    char local_11 = '\0';
+    if (!CanVehicleBeDamaged(damager, param_3, &local_11)) {
         return;
     }
-    if (((m_typeStatus & 0xf8) == 0) &&
-        (fVar11 = (double)Func_56f8c0(), (double)100.0 <= fVar11)) {
-        param_4 = param_4 * (float)0.5;
+    if ((m_typeStatus & 0xf8) == 0 && 100.0 <= (double)Func_56f8c0()) {
+        param_4 = param_4 * 0.5;
     }
-    if ((10.0f < param_4) &&
-        (((player = FindPlayerPed(0xffffffff), param_2 == player ||
-                                                            (player = FindPlayerVehicle(0xffffffff, false), param_2 == player)) &&
-          ((m_typeStatus & 0xf8) != 0x28)))) {
-        gPlayerInfos[gPlayerIndex].m_nHavocCaused = gPlayerInfos[gPlayerIndex].m_nHavocCaused + 2;
-        gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue = gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue + (float)1.0;
-        iVar6 = rand();
-        IncrementStat_572cd0(0x7d, (float)(iVar6 % 0x14 + 5));
+    if (param_4 > 10.0f) {
+        CEntity* player = FindPlayerPed(-1);
+        if ((damager == player || (player = FindPlayerVehicle(-1, false), damager == player)) &&
+            (m_typeStatus & 0xf8) != 0x28) {
+            gPlayerInfos[gPlayerIndex].m_nHavocCaused += 2;
+            gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue += 1.0;
+            IncrementStat_572cd0(0x7d, (float)(rand() % 0x14 + 5));
+        }
     }
-    if (((param_2 != 0) && ((damager->m_typeStatus & 7) == 3)) &&
-        ((m_nVehicleType == 0 || (m_nVehicleType == 9)))) {
-        uVar10 = 0;
+    if (damager && (damager->m_typeStatus & 7) == 3 && (m_nVehicleType == 0 || m_nVehicleType == 9)) {
+        unsigned int uVar10 = 0;
         switch (param_3) {
             case 0x16:
             case 0x17:
@@ -5580,138 +5553,117 @@ void CVehicle::InflictDamage(CEntity* damager, int param_3, float param_4, CVect
             case 0x1f:
                 uVar10 = 10;
         }
-        cVar4 = ((CPed*)param_2)->IsPlayer();
-        if (cVar4 != '\0') {
+        if (((CPed*)damager)->IsPlayer()) {
             uVar10 = 0;
         }
-        if ((((CPed*)param_2)->m_pVehicle == 0) || (((CPed*)param_2)->m_pVehicle->m_nVehicleSubType != 9)) {
-            if ((m_modelIndex != 0x20b) ||
-                ((m_driver == 0 || (m_driver->m_pedType != 6)))) goto LAB_00711e96;
-        } else {
-            if (uVar10 < 2) {
-            LAB_00711e96:
-                if (uVar10 == 0) goto LAB_00711f18;
+        bool skip = false;
+        if (((CPed*)damager)->m_pVehicle == 0 || ((CPed*)damager)->m_pVehicle->m_nVehicleSubType != 9) {
+            skip = m_modelIndex == 0x20b && m_driver != 0 && m_driver->m_pedType == 6;
+        } else if (uVar10 > 1) {
+            uVar10 = 1;
+        }
+        if (!skip && uVar10 != 0 && (m_vehicleFlagBytes[3] & 0x80) == 0 && (rand() & 0x7f) < (int)uVar10) {
+            if (m_nVehicleType == 9) {
+                BurstTyre((unsigned char)(Func_711c40(at.x, at.y) + '\r'), 0);
             } else {
-                uVar10 = 1;
-            }
-            if (((m_vehicleFlagBytes[3] & 0x80) == 0) &&
-                (uVar7 = rand(), (uVar7 & 0x7f) < uVar10)) {
-                if (m_nVehicleType == 9) {
-                    uVar12 = 0;
-                    cVar4 = Func_711c40(at.x, at.y);
-                    BurstTyre((unsigned char)(cVar4 + '\r'), 0);
-                } else {
-                    iVar6 = Func_70b040();
-                    if (iVar6 == 1) {
-                        cVar4 = Func_711c40(at.x, at.y);
-                        BurstTyre((unsigned char)(cVar4 + '\r'), iVar6); // iVar6 == 1 here
-                    }
+                int iVar6 = Func_70b040();
+                if (iVar6 == 1) {
+                    BurstTyre((unsigned char)(Func_711c40(at.x, at.y) + '\r'), iVar6);
                 }
             }
         }
     }
-LAB_00711f18:
-    if (((((m_vehicleLowerFlagBytes[2] & 0x40) != 0) && (local_11 != '\0')) && (param_2 != 0)) &&
-        (((damager->m_typeStatus & 7) == 3 && (cVar4 = ((CPed*)param_2)->IsPlayer(), cVar4 != '\0')))) {
+    if ((m_vehicleLowerFlagBytes[2] & 0x40) && local_11 != '\0' && damager &&
+        (damager->m_typeStatus & 7) == 3 && ((CPed*)damager)->IsPlayer()) {
+        CVector local_28;
         local_28.x = 0.0;
-        CVehicleStructure* pVehStruct = ((CVehicleModelInfo*)gModelInfos[m_modelIndex])->m_pVehicleStruct;
         local_28.y = 0.0;
-        local_34.x = pVehStruct->m_avDummyPos[8].x; // +0x60: dummy 8
         local_28.z = 0.0;
-        local_34.y = pVehStruct->m_avDummyPos[8].y;
-        local_34.z = pVehStruct->m_avDummyPos[8].z;
-        cVar4 = VectorsDiffer(&local_34, &local_28);
-        if (cVar4 != '\0') {
-            pvDummy = MultiplyMatrixWithVector((CVector*)(local_40), m_matrix, &local_34);
-            local_34.x = at.x - pvDummy->x;
-            local_34.y = at.y - pvDummy->y;
-            local_34.z = at.z - pvDummy->z;
-            local_28.x = local_34.x;
-            local_28.y = local_34.y;
-            local_28.z = local_34.z;
-            local_1c = local_34.z;
-            local_18 = local_34.y;
-            fVar11 = (double)local_34.Magnitude();
-            if ((fVar11 < (double)0.25f) &&
-                (param_4 = 1100.0f, m_fHealth < 1100.0f)) {
+        CVehicleStructure* pVehStruct = ((CVehicleModelInfo*)gModelInfos[m_modelIndex])->m_pVehicleStruct;
+        CVector local_34 = pVehStruct->m_avDummyPos[8]; // +0x60: dummy 8
+        if (VectorsDiffer(&local_34, &local_28)) {
+            CVector local_40;
+            CVector* pvDummy = MultiplyMatrixWithVector(&local_40, m_matrix, &local_34);
+            local_28 = *pvDummy; // struct copy through the same slot as the zero vector
+            local_34.x = at.x - local_28.x;
+            local_34.y = at.y - local_28.y;
+            local_34.z = at.z - local_28.z;
+            if (local_34.Magnitude() < 0.25f) {
                 param_4 = m_fHealth;
+                if (param_4 >= 1100.0f) {
+                    param_4 = 1100.0f;
+                }
             }
         }
     }
-    if ((((m_nVehicleSubType == 3) || (m_nVehicleSubType == 4)) &&
-         (((this->m_vehicleLowerFlagBytes[0]) & 0x80) == 0)) &&
-        (((param_3 != 0x33 && (param_3 != 0x10)) && ((param_3 != 0x13 && (param_3 != 0x14)))))) {
-        param_4 = param_4 * (float)0.4000000059604645;
+    if ((m_nVehicleSubType == 3 || m_nVehicleSubType == 4) && (m_vehicleLowerFlagBytes[0] & 0x80) == 0 &&
+        param_3 != 0x33 && param_3 != 0x10 && param_3 != 0x13 && param_3 != 0x14) {
+        param_4 = param_4 * 0.4000000059604645;
     }
-    if (0.0 < m_fHealth) {
-        this->m_vehicleAudio.m_Sound.field_2_lo = (char)param_3;
-        if (param_2 != 0) {
-            m_pLastDamageEntity = param_2;
-            param_2->RegisterReference(&this->m_pLastDamageEntity);
+    if (m_fHealth > 0.0f) {
+        m_vehicleAudio.m_Sound.field_2_lo = (char)param_3;
+        if (damager) {
+            m_pLastDamageEntity = damager;
+            damager->RegisterReference(&m_pLastDamageEntity);
         }
+        CEntity** piVar9 = 0;
         if (m_fHealth <= param_4) {
-            m_fHealth = 0;
-            player = FindPlayerPed(0xffffffff);
-            if (param_2 == player) {
-                if ((m_nVehicleSubType == 3) && (((this->m_vehicleLowerFlagBytes[0]) & 0x80) == 0)) {
+            m_fHealth = 0.0f;
+            CEntity* player = FindPlayerPed(-1);
+            if (damager == player) {
+                unsigned int uVar12;
+                if (m_nVehicleSubType == 3 && (m_vehicleLowerFlagBytes[0] & 0x80) == 0) {
                     uVar12 = 0xc;
-                } else if ((m_nVehicleSubType == 4) && (((this->m_vehicleLowerFlagBytes[0]) & 0x80) == 0)) {
+                } else if (m_nVehicleSubType == 4 && (m_vehicleLowerFlagBytes[0] & 0x80) == 0) {
                     uVar12 = 0x10;
                 } else {
                     uVar12 = 0x14;
                 }
-                ReportCrime(uVar12, this, (CPed*)(param_2));
+                ReportCrime(uVar12, this, (CPed*)damager);
             }
             if (param_3 != 0x33) {
-                BlowUpCar(param_2, 0);
-                goto LAB_007122a8;
+                BlowUpCar(damager, 0);
+            } else {
+                unsigned short uVar5 = rand();
+                m_wBombTimer = (uVar5 & 0x7ff) + 1000;
+                piVar9 = &m_pWhoDetonatedMe;
             }
-            uVar5 = rand();
-            m_wBombTimer = (uVar5 & 0x7ff) + 1000;
-            piVar9 = &m_pWhoDetonatedMe;
         } else {
-            fVar1 = m_fHealth;
-            uVar10 = (unsigned int)(m_typeStatus >> 3);
+            float fVar1 = m_fHealth;
+            unsigned int uVar10 = (unsigned int)(m_typeStatus >> 3);
             m_fHealth = m_fHealth - param_4;
-            if ((((uVar10 == 0) || (uVar10 - 2 < 2)) && (param_2 != 0)) &&
-                ((damager->m_typeStatus & 7) == 3)) {
+            if ((uVar10 == 0 || uVar10 - 2 < 2) && damager && (damager->m_typeStatus & 7) == 3) {
                 if (m_driver != 0) {
-                    {
-                        CEventVehicleDamageWeapon ev(this, damager, param_3); // the constructor at 4b91f0 + the derived vtable 0x8b8444
-                        m_driver->m_intelligence->GetEventGroup()->Add(&ev, false);
-                    }
+                    CEventVehicleDamageWeapon ev(this, damager, param_3);
+                    m_driver->m_intelligence->GetEventGroup()->Add(&ev, false);
                 }
-                param_4 = 0.0;
-                if ((char)m_nMaxPassengers != '\0') {
-                    ppPassenger = m_passengers;
+                if (m_nMaxPassengers != 0) {
+                    int iPass = 0;
+                    CPed** ppPassenger = m_passengers;
                     do {
                         if (*ppPassenger != 0) {
-                            {
-                                CEventVehicleDamageWeapon ev(this, damager, param_3);
-                                (*ppPassenger)->m_intelligence->GetEventGroup()->Add(&ev, false);
-                            }
+                            CEventVehicleDamageWeapon ev(this, damager, param_3);
+                            (*ppPassenger)->m_intelligence->GetEventGroup()->Add(&ev, false);
                         }
-                        param_4 = (float)((int)param_4 + 1);
+                        iPass++;
                         ppPassenger = ppPassenger + 1;
-                    } while ((int)param_4 < (int)(unsigned int)this->m_nMaxPassengers);
+                    } while (iPass < (int)m_nMaxPassengers);
                 }
             }
-            fVar3 = (float)250.0;
-            if (((fVar3 < fVar1 == (fVar3 == fVar1)) || (fVar3 <= m_fHealth)) ||
-                (m_nVehicleType != 0)) goto LAB_007122a8;
-            ((CAutomobile*)this)->m_damageManager.SetEngineStatus(0xe1);
-            piVar9 = &((CAutomobile*)this)->field_928;
+            if (fVar1 >= 250.0f && m_fHealth < 250.0f && m_nVehicleType == 0) {
+                ((CAutomobile*)this)->m_damageManager.SetEngineStatus(0xe1);
+                piVar9 = &((CAutomobile*)this)->field_928;
+            }
         }
-        *piVar9 = param_2;
-        if (param_2 != 0) {
-            param_2->RegisterReference((CEntity**)piVar9);
+        if (piVar9) {
+            *piVar9 = damager;
+            if (damager) {
+                damager->RegisterReference(piVar9);
+            }
         }
     }
-LAB_007122a8:
-    if (((this->m_vehicleFlagBytes[0] & 1) != 0) &&
-        (player = FindPlayerPed(0xffffffff), param_2 == player)) {
-        uVar12 = 1;
-        (FindPlayerPed(-1))->RaiseWantedLevel(1);
+    if ((m_vehicleFlagBytes[0] & 1) && damager == FindPlayerPed(-1)) {
+        FindPlayerPed(-1)->RaiseWantedLevel(1);
     }
 }
 
@@ -5750,7 +5702,7 @@ void CVehicle::KillPedsGettingInVehicle() {
                     if (!evd.AffectsPed((void*)iVar5)) {
                         evd.response.field_a = 1;
                     } else {
-                        calc.Func_4bdb30((CEntity*)iVar5, &evd.response, true);
+                        calc.ComputeDamageResponse((CEntity*)iVar5, &evd.response, true);
                     }
                     iVar5->m_intelligence->GetEventGroup()->Add(&evd, false);
                 }
@@ -6844,7 +6796,7 @@ bool CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* bladeCol, CMa
                 if (!evd.AffectsPed(ped)) {
                     evd.response.field_a = 1;
                 } else {
-                    calc.Func_4bdb30(ped, &evd.response, true);
+                    calc.ComputeDamageResponse(ped, &evd.response, true);
                 }
                 ped->m_intelligence->GetEventGroup()->Add(&evd, false);
             }
@@ -7057,7 +7009,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boat, float* param_3, bool 
                     if (!evd.AffectsPed(this->m_driver)) {
                         evd.response.field_a = 1;
                     } else {
-                        calc.Func_4bdb30(this->m_driver, &evd.response, true);
+                        calc.ComputeDamageResponse(this->m_driver, &evd.response, true);
                     }
                     this->m_driver->GetIntelligence()->GetEventGroup()->Add(&evd, false);
                 }
@@ -8269,7 +8221,7 @@ CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* param_2) {
 
     CMatrix* mtx = this->m_matrix;
     CVector* pv = mtx ? &mtx->pos : param_1->m_placement.GetPos();
-    iVar4 = Func_772c40(*pv, mtx->up, 1.2f,
+    iVar4 = PickTargetForHeatSeekingMissile(*pv, mtx->up, 1.2f,
                         param_1, 1, param_2);
     local_8 = 0;
     if (this->m_nVehicleSubType == 4) {

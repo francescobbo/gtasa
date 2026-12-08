@@ -156,7 +156,7 @@ public:
     void Func_479df0(char a0); // 0x479df0 field_cef = a0
     void Func_479e00(char a0); // 0x479e00 field_cee = a0
     void Func_479e10(char a0); // 0x479e10 field_ced = a0
-    unsigned int Func_521880(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
+    bool Func_521880(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
     bool Func_52bac0(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
     unsigned char field_18; // +0x18 (CCamera::Func_5d99d0 clears from here on: memset(+0x18, 0, 0xd60))
     unsigned char field_19; // +0x19

@@ -165,7 +165,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     CDamageCalc calc(e, dmg, 0x31, 3, false);
                     CEventDamage ev(e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->m_nPedFlags >> 8) & 1) != 0);
                     if (ev.AffectsPed(ped))
-                        calc.Func_4bdb30(ped, &resp, true);
+                        calc.ComputeDamageResponse(ped, &resp, true);
                     break;
                 }
                 ped->HandleHitByVehicle(e, d8, 0);
@@ -178,7 +178,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 CDamageCalc calc(e, dmg, 0x31, 3, false);
                 CEventDamage ev(e, gTimeMs, 0x31, 3, (unsigned char)r, false, ((ped->m_nPedFlags >> 8) & 1) != 0);
                 if (ev.AffectsPed(ped))
-                    calc.Func_4bdb30(ped, &resp, true);
+                    calc.ComputeDamageResponse(ped, &resp, true);
                 break;
             }
             if (ped->IsPlayer())

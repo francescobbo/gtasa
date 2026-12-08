@@ -818,7 +818,8 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     void* hier = GetAnimHierarchyFromSkinClump(m_rwObject);
     int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, bone);
     RwMatrix* mats = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier);
-    RwV3dTransformPoints(pos, pos, 1, &mats[idx]);
+    RwMatrix* m = &mats[idx];
+    RwV3dTransformPoints(pos, pos, 1, m);
 }
 
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.

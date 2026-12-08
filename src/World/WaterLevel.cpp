@@ -138,27 +138,62 @@ void MarkWaterBlockVisible_71ff40(int bx, int by, bool interior) {
 // draft: the original also writes out->z and returns al (bool)
 // 0x720900
 bool Func_720900(CVector from, CVector to, CVector* out) {
-    if (from.z == to.z)
+    float xmin = from.x < to.x ? from.x : to.x, xmax = from.x < to.x ? to.x : from.x;
+    float ymin = from.y < to.y ? from.y : to.y, ymax = from.y < to.y ? to.y : from.y;
+    float zmin = from.z < to.z ? from.z : to.z, zmax = from.z < to.z ? to.z : from.z;
+    // no crossing of z = 0 inside the segment: nothing to test (the original's cell loop only runs then)
+    if (!(zmin < 0.0f && zmax > 0.0f))
         return false;
-    float t = -from.z / (to.z - from.z);
-    if (t < 0.0f || t > 1.0f)
+    // point where the segment crosses z = 0, parametrised from its lower end
+    const CVector& lo = from.z < to.z ? from : to;
+    const CVector& hi = from.z < to.z ? to : from;
+    float t = -lo.z / (hi.z - lo.z);
+    CVector p;
+    p.x = lo.x + t * (hi.x - lo.x);
+    p.y = lo.y + t * (hi.y - lo.y);
+    p.z = lo.z + t * (hi.z - lo.z);
+    // cells of the segment's x / y box, 500 units each, origin at -3000
+    int bxMin = (int)floor(xmin / 50.0 + 60.0);
+    int bxMax = (int)floor(xmax / 50.0 + 60.0);
+    int byMin = (int)floor(ymin / 50.0 + 60.0);
+    int byMax = (int)floor(ymax / 50.0 + 60.0);
+    if (bxMin > bxMax)
         return false;
-    float px = from.x + t * (to.x - from.x);
-    float py = from.y + t * (to.y - from.y);
-    int bx = (int)floor(px / 50.0 + 60.0);
-    int by = (int)floor(py / 50.0 + 60.0);
-    if ((unsigned)bx >= 12 || (unsigned)by >= 12)
-        return false;
-    unsigned e = gWaterBlocks_cbe200[by + bx * 12];
-    if ((e >> 14) == 1) {
-        const CWaterQuad& q = gWaterQuads_cbe320[e & 0x3fff];
-        const CWaterVertex& v0 = gWaterVertices_cbef90[q.v[0]];
-        const CWaterVertex& v1 = gWaterVertices_cbef90[q.v[1]];
-        const CWaterVertex& v2 = gWaterVertices_cbef90[q.v[2]];
-        if (v0.x <= px && px <= v1.x && v0.y <= py && py <= v2.y) {
-            out->x = px;
-            out->y = py;
-            return true;
+    for (int bx = bxMin; bx <= bxMax; bx++) {
+        for (int by = byMin; by <= byMax; by++) {
+            if ((unsigned)bx >= 12 || (unsigned)by >= 12) {
+                // outside the water grid the sea is flat at z = 0: the crossing point is water in its cell
+                if ((int)floor(p.x / 50.0 + 60.0) == bx && (int)floor(p.y / 50.0 + 60.0) == by) {
+                    *out = p;
+                    return true;
+                }
+                continue;
+            }
+            unsigned e = gWaterBlocks_cbe200[by + bx * 12];
+            unsigned type = e >> 14;
+            if (type == 1) {
+                const CWaterQuad& q = gWaterQuads_cbe320[e & 0x3fff];
+                const CWaterVertex& v0 = gWaterVertices_cbef90[q.v[0]];
+                const CWaterVertex& v1 = gWaterVertices_cbef90[q.v[1]];
+                const CWaterVertex& v2 = gWaterVertices_cbef90[q.v[2]];
+                *out = p;
+                if (v0.x <= p.x && p.x <= v1.x && v0.y <= p.y && p.y <= v2.y)
+                    return true;
+            } else if (type == 3) {
+                // list of quads (type 1 entries) in gWaterBlockLists_cbdc88, 0-terminated
+                for (unsigned i = e & 0x3fff; gWaterBlockLists_cbdc88[i] & 0xc000; i++) {
+                    unsigned le = gWaterBlockLists_cbdc88[i];
+                    if (le >> 14 != 1)
+                        continue;
+                    const CWaterQuad& q = gWaterQuads_cbe320[le & 0x3fff];
+                    const CWaterVertex& v0 = gWaterVertices_cbef90[q.v[0]];
+                    const CWaterVertex& v1 = gWaterVertices_cbef90[q.v[1]];
+                    const CWaterVertex& v2 = gWaterVertices_cbef90[q.v[2]];
+                    *out = p;
+                    if (v0.x <= p.x && p.x <= v1.x && v0.y <= p.y && p.y <= v2.y)
+                        return true;
+                }
+            }
         }
     }
     return false;

@@ -612,18 +612,17 @@ void Func_74e580();                      // 0x74e580 renders the buffered triang
 // a shot along start-end kills the first bird its line passes within 0.5 of
 // 0x72b260
 void Func_72b260(const CVector& start, const CVector& end) {
-    for (int i = 0; i < 6; i++) {
-        CBird& bird = gBirds_cc9ee0[i];
-        if (bird.active) {
+    for (CBird* bird = gBirds_cc9ee0; bird != gBirds_cc9ee0 + 6; bird++) {
+        if (bird->active) {
             CColLine line(start, end);
             CSphere sphere;
-            sphere.m_center = bird.pos;
+            sphere.m_center = bird->pos;
             sphere.m_radius =0.5f;
             if (TestLineSphere(&line.start.x, &sphere.m_center.x)) {
-                gBirdKilledPos_cca078 = bird.pos;
+                gBirdKilledPos_cca078 = bird->pos;
                 gNumBirds_cc9edc--;
                 g_cc9ed8_72a = 1;
-                bird.active = 0;
+                bird->active = 0;
             }
         }
     }

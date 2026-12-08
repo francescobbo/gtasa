@@ -24,7 +24,7 @@ void Func_655800(CPed* ped, float* out) {
     if (ped->field_730) by = ped->field_730->m_EntityStartedFire;
     float dmg = ped->field_734 * 500.0 * gTimeStep / 1000.0;
     CDamageCalc calc(by, dmg, 0x25, 3, false);
-    calc.Func_4bdb30(ped, (CDamageResponse*)out, false);
+    calc.ComputeDamageResponse(ped, (CDamageResponse*)out, false);
 }
 
 extern float g_9484d4;                                                                                     // 0x9484d4

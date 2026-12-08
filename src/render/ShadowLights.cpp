@@ -540,34 +540,28 @@ void AddLight(char type, CVector pos, CVector dir, float range, float r, float g
     if (n >= 0x20)
         return;
     c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
-    float oz = pos.z - c->z;
-    float d = sqrtf(ox * ox + oy * oy + oz * oz);
+    float d = sqrtf(ox * ox + oy * oy + (pos.z - c->z) * (pos.z - (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->z));
     if (!(lim > d))
         return;
-    CPointLight* l = &gPointLights_cda010[n];
-    l->type = type;
-    l->fog = fog;
-    l->pos.x = pos.x;
-    l->pos.y = pos.y;
-    l->pos.z = pos.z;
-    l->dir.x = dir.x;
-    l->dir.y = dir.y;
-    l->dir.z = dir.z;
-    l->range = range;
-    l->generateShadows = shadows;
-    l->entity = (void*)entity;
+    gPointLights_cda010[n].type = type;
+    gPointLights_cda010[n].fog = fog;
+    gPointLights_cda010[n].pos = pos;
+    gPointLights_cda010[n].dir = dir;
+    gPointLights_cda010[n].range = range;
+    gPointLights_cda010[n].generateShadows = shadows;
+    gPointLights_cda010[n].entity = (void*)entity;
     if (lim * 0.75 > d) {
         gNumPointLights = n + 1;
-        l->r = r;
-        l->g = g;
-        l->b = b;
+        gPointLights_cda010[n].r = r;
+        gPointLights_cda010[n].g = g;
+        gPointLights_cda010[n].b = b;
         return;
     }
     gNumPointLights = n + 1;
     float f = (float)(1.0 - (d / lim - 0.75) * 4.0);
-    l->r = f * r;
-    l->g = f * g;
-    l->b = f * b;
+    gPointLights_cda010[n].r = f * r;
+    gPointLights_cda010[n].g = f * g;
+    gPointLights_cda010[n].b = f * b;
 }
 
 void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b); // 0x7626b0

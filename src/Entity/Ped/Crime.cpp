@@ -117,8 +117,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
         if (((char)victim->m_typeStatus & 7) == 3 && IsPedPointerValid((CPed*)victim)) {
             CWanted* w = by->m_playerData ? by->m_playerData->m_pWanted : 0;
             if (w->m_WantedLevel == 0 && (((CPed*)victim)->m_nPedFlags & 0x800000)) {
-                int state = ((CPed*)victim)->m_pedState;
-                if (state == 0x36 || state == 0x37)
+                if (((CPed*)victim)->m_pedState == 0x36 || ((CPed*)victim)->m_pedState == 0x37)
                     return;
                 PrintBig(gText.Get("GOODBOY"), 5000, 0);
                 gPlayerInfos[gPlayerIndex].m_nMoney += 50;
@@ -130,10 +129,12 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
     CVector pos = *PosOf_541(by);
     if (((FindPlayerPed(-1)))->m_playerData->m_pWanted->m_Multiplier >= 0.0f) {
         if (!Func_57b710(*PosOf_541(by), Func_5418d0(type)) && !((type == 4 || type == 5 || type == 0xd || type == 0xe) && Func_54d720())) {
-            ((FindPlayerPed(-1)))->m_playerData->m_pWanted->RegisterCrime(type, &pos, (CPed*)victim, policeVictim);
+            CPed* player = FindPlayerPed(-1);
+            player->m_playerData->m_pWanted->RegisterCrime(type, &pos, (CPed*)victim, policeVictim);
         } else {
-            ((FindPlayerPed(-1)))->m_playerData->m_pWanted->Func_57b540(type, &pos, (CPed*)victim, policeVictim);
-            ((FindPlayerPed(-1)))->m_playerData->m_pWanted->SetWantedLevelNoDrop(1);
+            CPed* player = FindPlayerPed(-1);
+            player->m_playerData->m_pWanted->Func_57b540(type, &pos, (CPed*)victim, policeVictim);
+            FindPlayerPed(-1)->m_playerData->m_pWanted->SetWantedLevelNoDrop(1);
         }
     }
     if (type == 3)

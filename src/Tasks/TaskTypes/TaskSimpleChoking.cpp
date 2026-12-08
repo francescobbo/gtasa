@@ -23,7 +23,8 @@ CTaskSimpleChoking::CTaskSimpleChoking(CPed* attacker, unsigned char b) {
     finished = 0;
     if (attacker)
         ((CEntity*)attacker)->RegisterReference((CEntity**)&m_Attacker);
-    m_TimeRemaining = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
+    float r = (float)(rand() & 0xffff) * 3.0517578125e-05; // stored as a float before the *1000 (fstp/fld in the asm)
+    m_TimeRemaining = (unsigned)((double)r * 1000.0) + 1000;
     m_TimeStarted = gTimeMs;
 }
 
@@ -131,15 +132,19 @@ void CTaskSimpleChoking::SetAttacker(CPed* ped, CPed* attacker, unsigned char b)
     }
     if (finished)
         finished = 0;
-    if (field_c && field_c->animId != 0x15) {
-        field_c->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
-        field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
-        field_c->SetFinishCallback(Func_640180, this);
-        float r = rand() / 32767.0;
-        field_c->speed = r * 0.30000001192092896 + 0.800000011920929;
-        m_TimeStarted = gTimeMs - m_TimeRemaining;
+    if (!field_c || field_c->animId == 0x15) {
+        float t = (float)(rand() & 0xffff) * 3.0517578125e-05;
+        m_TimeRemaining = (int)(t * 1000.0) + 1000;
+        return;
     }
-    m_TimeRemaining = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
+    field_c->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
+    field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
+    field_c->SetFinishCallback(Func_640180, this);
+    float r = rand() / 32767.0;
+    field_c->speed = r * 0.30000001192092896 + 0.800000011920929;
+    m_TimeStarted = gTimeMs - m_TimeRemaining;
+    float t = (float)(rand() & 0xffff) * 3.0517578125e-05;
+    m_TimeRemaining = (int)(t * 1000.0) + 1000;
 }
 
 // 0x646220 target: ??_GCTaskSimpleChoking@@UAEPAXI@Z

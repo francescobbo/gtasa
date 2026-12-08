@@ -4506,7 +4506,7 @@ LAB_0051e7a1:
     if (pPlayerData->m_nFireHSMissilePressedTime == 0) {
         pPlayerData->m_nFireHSMissilePressedTime = gTimeMs;
     }
-    iVar8 = Func_772c40(this->m_vecSource, this->m_vecFront, 1.2f, iVar7, 0, pPlayerData->m_LastHSMissileTarget);
+    iVar8 = PickTargetForHeatSeekingMissile(this->m_vecSource, this->m_vecFront, 1.2f, iVar7, 0, pPlayerData->m_LastHSMissileTarget);
     if ((iVar8 == 0) ||
         (uVar3 = pPlayerData->m_nLastHSMissileLOSBits, gTimeMs - ((uVar3 & 0x7fffffff) == 0) < 0x3e9)) {
         bVar5 = (unsigned char)((unsigned int)pPlayerData->m_nLastHSMissileLOSBits >> 0x1f);
@@ -5562,77 +5562,64 @@ LAB_00520a85:
 }
 
 // 0x520c10
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ CPed* CCam::Func_520c10(CVector* param_2_v) {
-    CCam* param_1 = this;
-    unsigned int uVar1;
-    float fVar2;
-    unsigned char uVar3;
-    CWeaponInfo* iVar4;
-    float* pfVar5;
-    float fVar6;
-    float* pfPos;
-    float fVar8;
-    CPlayerPed* iVar9;
-    double fVar10;
-    CVector local_28;
-    float local_1c;
-    float local_18;
-    float local_14;
-    CPed* local_10;
-    float local_c;
-    float local_8;
-
-    iVar9 = gPlayerInfos[0].m_ped;
+CPed* CCam::Func_520c10(CVector* param_2_v) {
+    CPlayerPed* iVar9 = gPlayerInfos[0].m_ped;
     if ((gPlayerInfos[0].m_ped->m_pVehicle != 0) &&
         (gPlayerInfos[0].m_ped->m_pVehicle->m_driver != gPlayerInfos[0].m_ped)) {
         iVar9 = gPlayerInfos[1].m_ped;
     }
-    uVar1 =(unsigned int)iVar9->m_weapons[iVar9->m_currentWeaponSlot].type;
-    uVar3 = ((CPed*)(intptr_t)((intptr_t)iVar9))->GetCurrentWeaponSkill();
-    iVar4 = GetWeaponInfo_7771e0(uVar1, uVar3);
-    if (((intptr_t)iVar9->m_matrix) == 0) {
-        pfPos = &iVar9->m_placement.x;
-    } else {
+    unsigned int uVar1 = (unsigned int)iVar9->m_weapons[iVar9->m_currentWeaponSlot].type;
+    CWeaponInfo* iVar4 = GetWeaponInfo_7771e0(uVar1, iVar9->GetCurrentWeaponSkill());
+    float* pfPos;
+    if (((intptr_t)iVar9->m_matrix) != 0) {
         pfPos = &iVar9->m_matrix->pos.x;
-    }
-    local_8 = iVar4->range;
-    local_8 += local_8;
-    local_10 = Func_7715e0(this->m_fX_Targetting, this->m_fY_Targetting, local_8, *(CVector*)pfPos, 0, 0);
-    if (local_10 == 0) {
-        CrossProduct(&local_28, (const CVector*)(&param_1->m_vecFront.x), (const CVector*)(&param_1->m_vecUp.x));
-        local_8 = param_1->m_fFOV * (float)0.01745329238474369 * (float)0.5;
-        fVar10 = (double)tan(local_8);
-        local_c = (float)fVar10;
-        fVar2 = (local_c * param_1->m_fY_Targetting) / g_ccef30;
-        fVar6 = param_1->m_vecUp.y;
-        fVar8 = param_1->m_vecUp.z;
-        local_8 = param_1->m_fX_Targetting;
-        local_1c = param_1->m_vecFront.x + local_c * local_8 * local_28.x;
-        local_18 = param_1->m_vecFront.y + local_28.y * local_8 * local_c;
-        local_14 = param_1->m_vecFront.z + local_c * local_8 * local_28.z;
-        local_28.x = local_1c - fVar2 * param_1->m_vecUp.x;
-        param_2_v->x = local_28.x;
-        fVar6 = local_18 - fVar6 * fVar2;
-        fVar8 = local_14 - fVar2 * fVar8;
-        local_28.y = fVar6;
-        local_28.z = fVar8;
     } else {
-        if (((intptr_t)local_10->m_matrix) == 0) {
-            pfVar5 = &local_10->m_placement.x;
-        } else {
-            pfVar5 = &local_10->m_matrix->pos.x;
-        }
-        local_1c = *pfVar5 - param_1->m_vecSource.x;
-        fVar6 = pfVar5[1] - param_1->m_vecSource.y;
-        fVar8 = pfVar5[2] - param_1->m_vecSource.z;
-        param_2_v->x = local_1c;
-        local_18 = fVar6;
-        local_14 = fVar8;
+        pfPos = &iVar9->m_placement.x;
     }
-    param_2_v->y = fVar6;
-    param_2_v->z = fVar8;
+    float range2 = iVar4->range;
+    range2 += range2;
+    CPed* target = Func_7715e0(this->m_fX_Targetting, this->m_fY_Targetting, range2, *(CVector*)pfPos, 0, 0);
+    CVector r;
+    if (target != 0) {
+        float* pfVar5;
+        if (((intptr_t)target->m_matrix) != 0) {
+            pfVar5 = &target->m_matrix->pos.x;
+        } else {
+            pfVar5 = &target->m_placement.x;
+        }
+        float rx = pfVar5[0] - m_vecSource.x;
+        param_2_v->x = rx;
+        r.y = pfVar5[1] - m_vecSource.y;
+        r.z = pfVar5[2] - m_vecSource.z;
+    } else {
+        CVector up;
+        CVector cross;
+        CrossProduct(&cross, &m_vecFront, &m_vecUp);
+        float angle = m_fFOV * 0.01745329238474369 * 0.5;
+        float fTan = tan(angle);
+        float f2 = (m_fY_Targetting * fTan) / g_ccef30;
+        up.x = m_vecUp.x * f2;
+        up.y = m_vecUp.y * f2;
+        up.z = m_vecUp.z * f2;
+        CVector s;
+        s.x = cross.x * m_fX_Targetting;
+        s.y = cross.y * m_fX_Targetting;
+        s.z = cross.z * m_fX_Targetting;
+        s.x *= fTan;
+        s.y *= fTan;
+        s.z *= fTan;
+        CVector sum;
+        sum.x = m_vecFront.x + s.x;
+        sum.y = m_vecFront.y + s.y;
+        sum.z = m_vecFront.z + s.z;
+        param_2_v->x = sum.x - up.x;
+        r.y = sum.y - up.y;
+        r.z = sum.z - up.z;
+    }
+    param_2_v->y = r.y;
+    param_2_v->z = r.z;
     param_2_v->Normalise();
-    return local_10;
+    return target;
 }
 
 // 0x520e50
@@ -5897,69 +5884,52 @@ void CCamera::FinishCutscene() {
 }
 
 // 0x521880
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int CCamera::Func_521880(float param_2, CVector at, float* param_6, float* param_7) {
-    CCamera* param_1 = this;
-    CCam* pCam = &param_1->m_cams[param_1->m_nActiveCam];
-    float fVar1;
-    float fVar2;
-    float fVar3;
-    float fVar4;
-    double fVar8;
-    unsigned char local_24[12];
-    float local_18;
-    float local_14;
-    float local_10;
-    float local_c;
-    float local_8;
-
-    local_8 = (pCam->m_fFOV * (float)0.5 * (float)3.1415927410125732) /
-              (float)180.0;
+bool CCamera::Func_521880(float range, CVector at, float* start, float* end) {
+    CCam* pCam = &m_cams[m_nActiveCam];
+    float local_8 = (float)(pCam->m_fFOV * 0.5 * 3.1415927410125732 / 180.0);
     float tn = (float)tan(local_8);
-    fVar3 = g_ccef30;
-    fVar1 = (float)2.0;
-    local_8 = tn * (g_bfc054 - (float)0.5) * fVar1;
-    fVar2 = (float)0.5 - g_bfc050;
-    *param_6 = pCam->m_vecSource.x;
-    param_6[1] = pCam->m_vecSource.y;
-    param_6[2] = pCam->m_vecSource.z;
-    pCam = &param_1->m_cams[param_1->m_nActiveCam];
-    local_c = (1.0 / fVar3) * fVar2 * fVar1 * tn;
-    *param_7 = pCam->m_vecFront.x;
-    param_7[1] = pCam->m_vecFront.y;
-    param_7[2] = pCam->m_vecFront.z;
+    local_8 = (float)(tn * (g_bfc054 - 0.5) * 2.0);
+    *(CVector*)start = pCam->m_vecSource;
+    float local_c = (float)((1.0 / g_ccef30) * ((0.5 - g_bfc050) * 2.0) * tn);
+    pCam = &m_cams[m_nActiveCam];
+    *(CVector*)end = pCam->m_vecFront;
+    pCam = &m_cams[m_nActiveCam];
     if (pCam->GetMode() == 0x31) {
-        param_1->m_cams[param_1->m_nActiveCam].Func_520c10((CVector*)param_7);
+        pCam->Func_520c10((CVector*)end);
     } else {
-        local_18 = local_c * pCam->m_vecUp.x;
-        local_14 = pCam->m_vecUp.y * local_c;
-        local_10 = local_c * pCam->m_vecUp.z;
-        *param_7 = *param_7 + local_18;
-        param_7[1] = param_7[1] + local_14;
-        param_7[2] = local_10 + param_7[2];
-        CVector* pCross = CrossProduct((CVector*)(local_24), &pCam->m_vecFront, &pCam->m_vecUp);
-        local_18 = local_8 * pCross->x;
-        local_14 = pCross->y * local_8;
-        local_10 = local_8 * pCross->z;
-        *param_7 = *param_7 + local_18;
-        param_7[1] = param_7[1] + local_14;
-        param_7[2] = local_10 + param_7[2];
-        ((CVector*)(intptr_t)(param_7))->Normalise();
+        float ox = local_c * pCam->m_vecUp.x;
+        float oy = pCam->m_vecUp.y * local_c;
+        float oz = local_c * pCam->m_vecUp.z;
+        end[0] = end[0] + ox;
+        end[1] = end[1] + oy;
+        end[2] = oz + end[2];
+        CVector cross;
+        CVector* pCross = CrossProduct(&cross, &m_cams[m_nActiveCam].m_vecFront, &m_cams[m_nActiveCam].m_vecUp);
+        ox = local_8 * pCross->x;
+        oy = pCross->y * local_8;
+        oz = local_8 * pCross->z;
+        end[0] = end[0] + ox;
+        end[1] = end[1] + oy;
+        end[2] = oz + end[2];
+        ((CVector*)end)->Normalise();
     }
-    fVar3 = (at.z - param_6[2]) * param_7[2] +
-            *param_7 * (at.x - *param_6) + param_7[1] * (at.y - param_6[1]);
-    fVar1 = param_7[1];
-    fVar2 = param_7[2];
-    fVar4 = *param_6 + fVar3 * *param_7;
-    *param_6 = fVar4;
-    fVar1 = param_6[1] + fVar1 * fVar3;
-    param_6[1] = fVar1;
-    fVar2 = fVar3 * fVar2 + param_6[2];
-    param_6[2] = fVar2;
-    *param_7 = param_2 * *param_7 + fVar4;
-    param_7[1] = fVar1 + param_7[1] * param_2;
-    fVar2 = fVar2 + param_2 * param_7[2];
-    param_7[2] = fVar2;
-    return CONCAT31((int)((unsigned int)fVar2 >> 8), 1);
+    float dx = at.x - start[0];
+    float dy = at.y - start[1];
+    float dz = at.z - start[2];
+    float dot = dx * end[0] + dy * end[1] + dz * end[2];
+    float tx = dot * end[0];
+    float ty = end[1] * dot;
+    float tz = dot * end[2];
+    float rx = range * end[0];
+    float ry = end[1] * range;
+    float rz = range * end[2];
+    start[0] = start[0] + tx;
+    start[1] = start[1] + ty;
+    start[2] = tz + start[2];
+    end[0] = start[0] + rx;
+    end[1] = start[1] + ry;
+    end[2] = start[2] + rz;
+    return true;
 }
 
 // heights under this entity from a vertical line test (redone after it moved more than 20 on

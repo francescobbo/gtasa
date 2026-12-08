@@ -851,7 +851,8 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     m_lastDamageType = type;
     CObjectInfo* d = m_objectData;
     int broke = 0;
-    if (damage * d->colDamageMultiplier > 150.0 || m_health == 0.0f) {
+    float dm = damage * d->colDamageMultiplier;
+    if (dm > 150.0 || m_health == 0.0f) {
         switch ((unsigned char)m_damageEffect) {
             case 200:
             case 202: {
@@ -860,7 +861,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                 v.y = d->breakVelocity[1];
                 v.z = d->breakVelocity[2];
                 gBreakMgr_5b5110.Func_5b58a0(this, &v, d->breakVelocityRand,
-                                             damage * d->colDamageMultiplier > 150.0 * d->smashMultiplier);
+                                             dm > 150.0 * d->smashMultiplier);
                 m_flags &= ~0x81;
                 if (!IsStaticOrWaitingForCollision())
                     RemoveFromMovingList();

@@ -83,11 +83,12 @@ CDamageCalc::CDamageCalc(CEntity* a0, float a1, int a2, int a3, bool a4) {
 // 0x4b4c20
 CDamageCalc::~CDamageCalc() {}
 
+// name from gta-reversed (by behaviour, signature): CPedDamageResponseCalculator::AccountForPedDamageStats
 // 0x4b4c30
-void CDamageCalc::Func_4b4c30(CPed* ped, CDamageResponse* resp) {
+void CDamageCalc::AccountForPedDamageStats(CPed* ped, CDamageResponse* resp) {
     bool unchanged = field_4 == g_9158a8;
     if (ped->IsPlayer())
-        field_4 = field_4 * 0.33;
+        field_4 = field_4 * 0.33000001311302185; // the original's double constant holds 0.33f's bits
     else
         field_4 = ped->m_pedStats->m_fDefendWeakness * field_4;
     CEntity* src = field_0;
@@ -102,7 +103,7 @@ void CDamageCalc::Func_4b4c30(CPed* ped, CDamageResponse* resp) {
         if (ped && ped->IsPlayer()) {
             if (!field_0)
                 return;
-            if (field_0->m_type == 3 && Func_61e110(ped, (CPed*)field_0))
+            if (field_0->m_type == 3 && (char)Func_61e110(ped, (CPed*)field_0))
                 goto scale;
         }
         if (!field_0)
@@ -117,14 +118,16 @@ void CDamageCalc::Func_4b4c30(CPed* ped, CDamageResponse* resp) {
             return;
     }
 scale:
-    float f = field_4 * 0.1;
+    // volatile: the original stores f and reloads it before the compare (codegen only)
+    volatile float f = field_4 * 0.10000000149011612; // the original's double constant holds 0.1f's bits
     if (f > 12.5)
         f = 12.5f;
     field_4 = f;
 }
 
+// name from gta-reversed (by behaviour, signature): CPedDamageResponseCalculator::AccountForPedArmour
 // 0x4b4d60
-void CDamageCalc::Func_4b4d60(CPed* ped, CDamageResponse* resp) {
+void CDamageCalc::AccountForPedArmour(CPed* ped, CDamageResponse* resp) {
     if (ped->m_fArmour != 0.0f && field_c != 0x35 && field_c != 0x36) {
         if ((CPed*)FindPlayerPed(-1) == ped)
             gPlayerInfos[gPlayerIndex].m_nLastTimeArmourLost = gTimeMs;
@@ -140,41 +143,29 @@ void CDamageCalc::Func_4b4d60(CPed* ped, CDamageResponse* resp) {
     }
 }
 
+// name from gta-reversed (by behaviour, signature): CPedDamageResponseCalculator::ComputeWillForceDeath
 // 0x4b4e20
-bool CDamageCalc::Func_4b4e20(CPed* ped, CDamageResponse* resp) {
-    bool result = false;
+bool CDamageCalc::ComputeWillForceDeath(CPed* ped, CDamageResponse* resp) {
+    volatile bool result = false; // the original keeps it in its stack slot ([ebp-1]), no free register
     if (ped->field_470 & 0x1000)
         return false;
     switch (field_c) {
         case 8: {
             CEntity* src = field_0;
             if (!src || src->m_type != 3 || !((CPed*)src)->IsPlayer())
-                return result;
+                goto done;
             CPed* p = (CPed*)field_0;
             if (!p->GetIntelligence()->GetTaskFighting())
-                return result;
+                goto done;
             if (((CTaskSimpleFight*)p->GetIntelligence()->GetTaskFighting())->m_nComboSet != 11)
-                return result;
+                goto done;
             if (((CTaskSimpleFight*)p->GetIntelligence()->GetTaskFighting())->combo_move == 2 && (rand() & 1))
                 break;
             if (rand() & 7)
-                return result;
-            return true;
+                goto done;
+            result = true;
+            return result;
         }
-        case 0x10:
-        case 0x23:
-        case 0x24:
-        case 0x27:
-        case 0x33:
-            if (!Func_54d7e0())
-                return result;
-            if (ped->IsPlayer())
-                return result;
-            if (ped->m_nPedFlags & 0x100)
-                return result;
-            if (ped->m_fHealth >= field_4 + 1.0)
-                return result;
-            break;
         case 0x16:
         case 0x17:
         case 0x18:
@@ -204,22 +195,39 @@ bool CDamageCalc::Func_4b4e20(CPed* ped, CDamageResponse* resp) {
                         goto headshot;
                 }
                 if (chance)
-                    return result;
+                    goto done;
             }
         headshot:
             if (field_8 != 9)
-                return result;
-            return true;
-        }
-        default:
+                goto done;
+            result = true;
             return result;
+        }
+        case 0x10:
+        case 0x23:
+        case 0x24:
+        case 0x27:
+        case 0x33:
+            if (!Func_54d7e0())
+                goto done;
+            if (ped->IsPlayer())
+                goto done;
+            if (ped->m_nPedFlags & 0x100)
+                goto done;
+            if (!(field_4 + 1.0 > ped->m_fHealth))
+                goto done;
+            break;
+        default:
+            goto done;
     }
     result = true;
+done:
     return result;
 }
 
+// name from gta-reversed (by behaviour, signature): CPedDamageResponseCalculator::IsBleedingWeapon
 // 0x4b5030
-bool CDamageCalc::Func_4b5030(CPed* ped) {
+bool CDamageCalc::IsBleedingWeapon(CPed* ped) {
     if (ped->IsPlayer())
         return false;
     if (field_c == 4 || field_c == 8 || field_c == 9)
@@ -227,12 +235,13 @@ bool CDamageCalc::Func_4b5030(CPed* ped) {
     return false;
 }
 
+// name from gta-reversed (by behaviour, signature): CPedDamageResponseCalculator::ComputeWillKillPed
 // 0x4bada0
-void CDamageCalc::Func_4bada0(CPed* ped, CDamageResponse* resp, bool speech) {
+void CDamageCalc::ComputeWillKillPed(CPed* ped, CDamageResponse* resp, bool speech) {
     if (ped->IsPlayer() && gCheatActive[61] && field_c < 0x2f)
         return;
     float oldHealth = ped->m_fHealth;
-    resp->field_9 = Func_4b4e20(ped, resp);
+    resp->field_9 = ComputeWillForceDeath(ped, resp);
     if (gCheatActive[67] && (field_c == 0 || field_c == 1 || field_c == 0x2e))
         field_4 = ped->m_fHealth;
     if (resp->field_9)
@@ -272,38 +281,39 @@ killed:
     ped->m_fHealth = 0.0f;
 }
 
+// name from gta-reversed (by behaviour, signature): CPedDamageResponseCalculator::ComputeDamageResponse (our class: CDamageCalc)
 // 0x4bdb30
-void CDamageCalc::Func_4bdb30(CEntity* target, CDamageResponse* response, bool speech) {
-    CDamageResponse* resp = response;
-    if (resp->field_a)
+void CDamageCalc::ComputeDamageResponse(CEntity* target, CDamageResponse* response, bool speech) {
+    if (response->field_a)
         return;
     CPed* ped = (CPed*)target;
-    resp->field_0 = 0.0f;
-    resp->field_4 = 0.0f;
-    resp->field_8 = 0;
-    resp->field_9 = 0;
-    resp->field_a = 0;
-    resp->field_b = 1;
-    Func_4b4c30(ped, resp);
-    Func_4b4d60(ped, resp);
-    Func_4bada0(ped, resp, speech);
+    response->field_0 = 0.0f;
+    response->field_4 = 0.0f;
+    response->field_8 = 0;
+    response->field_9 = 0;
+    response->field_a = 1; // 0x4bdb69 writes 0x01010000: +0xa = 1, +0xb = 1
+    response->field_b = 1;
+    AccountForPedDamageStats(ped, response);
+    AccountForPedArmour(ped, response);
+    ComputeWillKillPed(ped, response, speech);
     if (field_0) {
         CEntity* src = field_0;
         if (src == (CEntity*)FindPlayerPed(-1) || (src = field_0, src == (CEntity*)FindPlayerVehicle(-1, false))) {
-            if (src != target && resp->field_0 + resp->field_4 > 3.0)
+            if (src != (CEntity*)ped && response->field_0 + response->field_4 > 3.0)
                 gPlayerInfos[gPlayerIndex].m_nHavocCaused++;
         }
     }
-    if (target == (CEntity*)FindPlayerPed(-1))
+    if (ped == (CPed*)FindPlayerPed(-1))
         ((CPed*)FindPlayerPed(-1))->Func_626ca0(false);
     if (ped->IsPlayer() && field_0 && field_0->m_type == 3) {
-        CEventDamage ev(field_0, 0, field_c, field_8, 0, false, (ped->m_nPedFlags >> 8) & 1);
+        auto flags = ped->m_nPedFlags; // a copy reproduces the original's operand order (shape only)
+        CEventDamage ev(field_0, 0, field_c, field_8, 0, false, (flags >> 8) & 1);
         ((CPlayerPed*)ped)->MakeGroupRespondToPlayerTakingDamage(&ev);
     }
-    if (resp->field_0 + resp->field_4 > 0.0) {
+    if (response->field_0 + response->field_4 > 0.0) {
         if (!ped->IsPlayer() && (field_c == 4 || field_c == 8 || field_c == 9))
             ped->field_72f = (char)200;
-        if (target == (CEntity*)FindPlayerPed(-1))
+        if (ped == (CPed*)FindPlayerPed(-1))
             gPlayerInfos[gPlayerIndex].m_nLastTimeEnergyLost = gTimeMs;
         ped->field_760 = (char)field_c;
         if (field_0) {

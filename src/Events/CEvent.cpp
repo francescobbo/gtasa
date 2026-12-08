@@ -435,9 +435,9 @@ bool CEventEditableResponse::TriggerLookAt(CPed* ped) {
 
 // 0x4b3e20
 CEventGunShot::CEventGunShot(CEntity* e, CVector a, CVector b, bool c) {
+    m_firedBy = e;
     m_startPoint = a;
     m_endPoint = b;
-    m_firedBy = e;
     m_bHasNoSound = c;
     if (e)
         m_firedBy->RegisterReference(&m_firedBy);
@@ -944,7 +944,8 @@ void CEventDamage::ChooseAnim(int* out) {
 
 // 0x4b5590
 void CEventDamage::Func_4b5590(int* out) {
-    *out = 0;
+    // sic: the original stores a byte (bool*), the caller's int is zeroed first; the declaration should be bool*
+    *(char*)out = 0;
     switch (m_weaponType) {
         case 0:
         case 1:
@@ -964,7 +965,7 @@ void CEventDamage::Func_4b5590(int* out) {
         case 0xf:
         case 0x2e:
             if (DamageResponse(this)->field_9)
-                *out = 1;
+                *(char*)out = 1;
             break;
         case 0x16:
         case 0x17:
@@ -982,7 +983,7 @@ void CEventDamage::Func_4b5590(int* out) {
         case 0x26:
         case 0x34:
             if (DamageResponse(this)->field_9 && m_pedPieceType == 9)
-                *out = 1;
+                *(char*)out = 1;
             break;
     }
 }
@@ -2879,24 +2880,19 @@ void CEventDamage::ReportCriminalEvent(CPed* p) {
 // 0x4bb140
 bool CEventDamage::AffectsPed(void* p) {
     CEventDamage* ev = this;
-    CEntity* ped = (CEntity*)p;
-    CPlayerPed* player;
     CEntity* by;
     CTask* r;
     float d[3];
-    float dot;
-    unsigned char cl;
     if (ev->response.field_a != 0 && ev->response.field_b == 0)
         return true;
+    CEntity* ped = (CEntity*)p;
     if (!((CPed*)ped)->IsAlive())
         return false;
-    player = FindPlayerPed(-1);
-    if (ped == player && ((unsigned char)player->m_playerData->m_nPlayerFlags & 0x10) == 0)
+    if (ped == FindPlayerPed(-1) && (FindPlayerPed(-1)->m_playerData->m_nPlayerFlags & 0x10) == 0)
         return false;
     if (ev->m_weaponType == 0x35 && (((CPed*)ped)->field_470 & 0x100000) == 0)
         return false;
-    player = FindPlayerPed(-1);
-    if (ped == player) {
+    if (ped == FindPlayerPed(-1)) {
         by = ev->m_pSourceEntity;
         if (by && ((char)by->m_typeStatus & 7) == 3 && ((CPed*)by)->m_pedType == 8 && ev->m_weaponType >= 0x10) {
             r = (TaskMgrOf_4bb((CPed*)by))->FindActiveTaskByType(1000);
@@ -2904,15 +2900,14 @@ bool CEventDamage::AffectsPed(void* p) {
                 return false;
         }
     }
-    player = FindPlayerPed(-1);
-    if (ped == player && gPlayerInfos[gPlayerIndex].m_bFireProof != 0) {
+    if (ped == FindPlayerPed(-1) && gPlayerInfos[gPlayerIndex].m_bFireProof != 0) {
         int t = ev->m_weaponType;
         if (t == 0x12 || t == 0x25)
             return false;
     }
     if (((CPhysical*)ped)->m_physicalFlags & 0x400000) {
         if (GetSourceEntity() != FindPlayerPed(-1) && ev->m_weaponType != 0x35 &&
-            ev->m_weaponType != 0x33 && 0.0f < ((CPed*)ped)->m_fHealth)
+            ev->m_weaponType != 0x33 && ((CPed*)ped)->m_fHealth > 0.0f)
             return false;
     }
     if (((CPed*)ped)->field_478 & 1) {
@@ -2923,57 +2918,46 @@ bool CEventDamage::AffectsPed(void* p) {
                 return false;
         }
     }
-    cl = ev->m_bAddToEventGroup;
-    if (cl != 0)
-        goto L_3d8;
-    if (ev->m_weaponType == 0x17) {
-        by = ev->m_pSourceEntity;
-        if (!by || ((char)by->m_typeStatus & 7) != 3)
-            return false;
-        if (ev->m_bWitnessedInVehicle == 0)
-            return false;
-        if ((((CPed*)ped)->m_nPedFlags & 0x100) == 0)
-            return false;
-    }
-    by = ev->m_pSourceEntity;
-    if (!by || ((char)by->m_typeStatus & 7) != 3)
-        goto L_3d8;
-    if (!(TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0())
-        goto L_3d8;
-    {
-        CTask* t2 = (TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0();
-        if (t2->GetTaskType() == 0x403) {
-            float* pf6 = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
-            float* pf5 = by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
-            d[0] = pf5[0] - pf6[0];
-            d[1] = pf5[1] - pf6[1];
-            d[2] = pf5[2] - pf6[2];
-            ((CVector*)d)->Normalise();
-            float f = ((CPed*)ped)->m_intelligence->CanSeeEntityWithLights(by, 0);
-            if (f <= 0.0f)
+    unsigned char cl = ev->m_bAddToEventGroup;
+    if (cl == 0) {
+        if (ev->m_weaponType == 0x17) {
+            by = ev->m_pSourceEntity;
+            if (!by || ((char)by->m_typeStatus & 7) != 3)
                 return false;
-            dot = DotProduct(ped->m_matrix->up, *(CVector*)d);
-            if (dot < g_c97e7c)
+            if (ev->m_bWitnessedInVehicle == 0)
+                return false;
+            if ((((CPed*)ped)->m_nPedFlags & 0x100) == 0)
                 return false;
         }
-    }
-    // fall through to the common tail
-L_3d8:
-    by = ev->m_pSourceEntity;
-    if (!by || ((char)by->m_typeStatus & 7) != 3 || ((CPed*)by)->IsPlayer()) {
-        // L_415 is reached on any of the above
-    } else if (PedsInSameGroup((CPed*)ped, (CPed*)by) && ev->m_weaponType != 0x33) {
-        return false;
-    }
-    {
-        int t = ev->m_weaponType;
-        bool bl = ((CPhysical*)ped)->CanPhysicalBeDamaged(t, nullptr);
-        if (t == 0x36) {
-            if ((((CPhysical*)ped)->m_physicalFlags & 0x100000) || ((CPhysical*)ped)->m_attachedTo != 0) {
-                bl = false;
-            } else if (0.0f < ((CPed*)ped)->m_fHealth && ((CPed*)ped)->m_intelligence->GetTaskJetPack()) {
-                bl = false;
+        by = ev->m_pSourceEntity;
+        if (by && ((char)by->m_typeStatus & 7) == 3 && (TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0()) {
+            CTask* t2 = (TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0();
+            if (t2->GetTaskType() == 0x403) {
+                float* pf6 = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
+                float* pf5 = by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
+                d[0] = pf5[0] - pf6[0];
+                d[1] = pf5[1] - pf6[1];
+                d[2] = pf5[2] - pf6[2];
+                ((CVector*)d)->Normalise();
+                float f = ((CPed*)ped)->m_intelligence->CanSeeEntityWithLights(by, 0);
+                if (f <= 0.0f)
+                    return false;
+                if (DotProduct(ped->m_matrix->up, *(CVector*)d) < g_c97e7c)
+                    return false;
             }
+        }
+    }
+    by = ev->m_pSourceEntity;
+    if (by && ((char)by->m_typeStatus & 7) == 3 && !((CPed*)by)->IsPlayer() &&
+        PedsInSameGroup((CPed*)ped, (CPed*)by) && ev->m_weaponType != 0x33)
+        return false;
+    {
+        bool bl = ((CPhysical*)ped)->CanPhysicalBeDamaged(ev->m_weaponType, nullptr);
+        if (ev->m_weaponType == 0x36) {
+            if ((((CPhysical*)ped)->m_physicalFlags & 0x100000) || ((CPhysical*)ped)->m_attachedTo != 0)
+                return false;
+            if (((CPed*)ped)->m_fHealth > 0.0f && ((CPed*)ped)->m_intelligence->GetTaskJetPack())
+                return false;
         }
         return bl;
     }
@@ -3015,7 +2999,7 @@ bool CEventDamage::AffectsPedGroup(CPedGroup* g) {
 
 // 0x4bb5c0
 void CEventDamage::Func_4bb5c0(CPed* ped) {
-    int anim;
+    int anim = 0;
     ChooseAnim(&anim);
     if (anim)
         ped->RemoveBodyPart(anim, m_ucDirection);

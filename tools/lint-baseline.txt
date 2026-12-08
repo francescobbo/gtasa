@@ -21,7 +21,7 @@ no-pointer-int-cast 0
 one-owner 1
 one-global-type 0
 one-function-name 0
-no-address-function-names 3696
+no-address-function-names 3680
 no-address-file-names 0
 global-defined 0
 global-overlap 0

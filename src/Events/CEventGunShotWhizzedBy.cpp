@@ -21,5 +21,10 @@ bool CEventGunShotWhizzedBy::CanBeInterruptedBySameEvent() { return true; }
 // 0x4b9a00
 int CEventGunShotWhizzedBy::GetEventPriority() { return 36; }
 
+// Body of CEventGunShot::~CEventGunShot (0x4b3f40), inlined by the original's dtor: defined inline here.
+inline CEventGunShot::~CEventGunShot() {
+    if (m_firedBy) m_firedBy->CleanUpOldReference(&m_firedBy);
+}
+
 // 0x4b9a10
 CEventGunShotWhizzedBy::~CEventGunShotWhizzedBy() {}

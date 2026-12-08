@@ -449,7 +449,7 @@ bool CTaskSimpleHurtPedWithCar::ProcessPed(CPed* p) {
     CEventDamage damage((CPhysical*)m_Car, gTimeMs, 49, 3, (unsigned char)direction, false,
                         (bool)((ped->m_nPedFlags >> 8) & 1));
     if (damage.AffectsPed(ped))
-        calculator.Func_4bdb30(ped, &damage.response, true);
+        calculator.ComputeDamageResponse(ped, &damage.response, true);
     m_bWillKillPed = damage.response.field_8;
     if (m_bWillKillPed)
         ped->m_intelligence->GetEventGroup()->Add((CEvent*)&damage, false);
@@ -1292,7 +1292,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
         case 3: damage.m_pedPieceType = 6; break;
     }
     if (damage.AffectsPed(ped))
-        calc.Func_4bdb30(ped, &damage.response, true);
+        calc.ComputeDamageResponse(ped, &damage.response, true);
     else
         damage.response.field_a = 1;
     ped->m_intelligence->GetEventGroup()->Add((CEvent*)&damage, false);

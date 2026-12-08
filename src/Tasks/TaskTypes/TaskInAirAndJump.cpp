@@ -100,7 +100,6 @@ const float g_948df4 = 0.5f;   // 0x948df4
 // 0x6a4e50
 unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     CPed* self = ped;
-    int perm[4] = {0, 1, 2, 3};
     CMatrixLink* pm; // the matrix (right/up rows)
     CVector* pv7;    // the position (matrix pos, else the placeable's own)
     CVector* pv6;
@@ -112,15 +111,19 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     CVector start; // base + off
     CVector ahead; // start + dir * 0.7
     CVector chest; // the position 0.375 up
+    int perm[4];
     char cVar3;
     int iVar8;
     float fVar1, fVar2;
 
-    if ((ped->m_nPedFlags & 0x100) != 0) return 0;
-    if ((self->m_physicalFlags & 0x100) != 0) return 0;
+    if ((ped->m_nPedFlags & 0x100) != 0 || (self->m_physicalFlags & 0x100) != 0) return 0;
 
     pm = ped->m_matrix; // the matrix (right at +0x0, up at +0x10); pv7 takes the position below
 
+    perm[0] = 0;
+    perm[1] = 1;
+    perm[2] = 2;
+    perm[3] = 3;
     // shuffle the four indices with pairs of random picks
     iVar8 = 8;
     do {
@@ -1148,7 +1151,7 @@ bool CTaskSimpleGetUp::StartGetUpAnim(CPed* p) {
         CDamageCalc calc(veh, dmg, 0x32, 3, false);
         CEventDamage ev(veh, gTimeMs, 0x32, 3, 0, false, (bool)((ped->m_nPedFlags >> 8) & 1));
         if (ev.AffectsPed(ped))
-            calc.Func_4bdb30(ped, &ev.response, true);
+            calc.ComputeDamageResponse(ped, &ev.response, true);
         else
             ev.response.field_a = 1;
         ped->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), 0);

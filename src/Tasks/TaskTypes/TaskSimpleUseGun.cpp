@@ -551,7 +551,7 @@ LAB_0063e819:
         pTarget = this->field_1c;
         piVar3 =&param_2->m_weapons[ped->m_currentWeaponSlot].type;
     }
-    ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)((intptr_t)param_2), &local_10, &local_1c, pTarget,(CVector*)(pfVar2), (CVector*)0);
+    ((CWeapon*)(piVar3))->Fire((CPed*)(intptr_t)((intptr_t)param_2), &local_10, &local_1c, pTarget,(CVector*)(pfVar2), (CVector*)0);
     if (param_2->m_weapons[ped->m_currentWeaponSlot].state == 1) {
         ((CPed*)(intptr_t)((intptr_t)param_2))->Func_5fb420((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
     }

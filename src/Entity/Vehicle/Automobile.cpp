@@ -1986,7 +1986,7 @@ void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
             CDamageCalc calc(this, gTimeStep, 0x35, 3, 0);
             CEventDamage ev((CEntity*)this, gTimeMs, 0x35, 3, 0, 0, 1);
             if (ev.AffectsPed(p))
-                calc.Func_4bdb30(p, &ev.response, 1);
+                calc.ComputeDamageResponse(p, &ev.response, 1);
             else
                 ev.response.field_a = 1;
             p->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), 0);
@@ -5906,7 +5906,7 @@ void CAutomobile::TankControl() {
         pos.x += gTimeStep * this->m_moveSpeed[0];
         pos.y += gTimeStep * this->m_moveSpeed[1];
         pos.z += gTimeStep * this->m_moveSpeed[2];
-        wep->Func_772e30(this, &pos, &pos, 0, 0, 0, 0, 1);
+        wep->FireInstantHit(this, &pos, &pos, 0, 0, 0, 0, 1);
         CVector dir;
         dir.x = 0.0f;
         dir.y = 0.1f;

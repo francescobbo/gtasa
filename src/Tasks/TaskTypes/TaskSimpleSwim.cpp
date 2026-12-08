@@ -604,7 +604,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
                 CDamageCalc dc(0, gTimeStep, 0x35, 3, false);
                 CEventDamage ev(0, gTimeMs, 0x35, 3, 0, 0, (ped->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(ped))
-                    dc.Func_4bdb30(ped, &ev.response, true);
+                    dc.ComputeDamageResponse(ped, &ev.response, true);
                 else
                     ev.response.field_a = 1;
                 ped->GetIntelligence()->GetEventGroup()->Add(&ev, false);
