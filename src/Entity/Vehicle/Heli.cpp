@@ -225,8 +225,6 @@ void CHeli::Fix() {
 
 // 0x6f9130 target: ??_GCHeli@@UAEPAXI@Z
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-
 // 0x6f8a10
 CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)param_3, true) {
     unsigned int uVar1;
@@ -1072,7 +1070,6 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
 
 // 0x6fb5d0 and 0x6fb920: callees and data. Thiscall callees live in one dummy class (MSVC rejects
 // __thiscall on free functions); the object pointer is passed as `this`.
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gPlayerIndex;                                                                      // 0xc100bc (player index)
 extern char g_c0fee4;                                                                               // 0xc0fee4
 bool PlayerNoRain();                                                                               // 0x7608e0

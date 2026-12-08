@@ -984,7 +984,6 @@ extern float gTimeStep;                                                         
 extern char g_c33928;                                                                                     // 0xc33928
 float TrainScriptProximity_444580(CVector position, CVector velocity, char bothDirections, CVector* out); // 0x444580
 void ScanForPedDanger(CVehicle* vehicle);                                                                     // 0x42ecb0
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 static void UpdateTrainStationStop_708(CTrain* engine, unsigned char preserve, unsigned char set, char passengerStep) {
     for (CTrain* car = engine; car; car = car->m_pNextCarriage) {
