@@ -35,7 +35,7 @@ public:
     bool HandleSprintEnergy(bool use, float rate);                      // 0x6271e0  (from unit_627771.cpp) (gta-reversed, by behaviour)
     float FindTargetPriority(class CPed* p);                            // 0x626a10 (PlayerPed.cpp: a weight for the ped p by its type, group and tasks) (gta-reversed, by behaviour)
     void Func_626b90(int level);                                 // 0x626b90 the player's wanted record (player data +0x0) 0x57b660
-    bool CanIKReachThisTarget(CVector at, int* p, int a5);  // 0x626bd0 (gta-reversed, by behaviour)
+    bool CanIKReachThisTarget(CVector at, CWeapon* weapon, int a5); // 0x626bd0 (gta-reversed, by behaviour; reads the weapon type)
     void TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3);                 // 0x626e40 the group gather / disband command (gta-reversed, by behaviour)
     void MakePlayerGroupDisappear();                                          // 0x6270d0 the player group's members' flags saved and changed (gta-reversed, by behaviour)
 };

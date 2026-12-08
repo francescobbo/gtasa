@@ -326,8 +326,8 @@ void CPlayerPed::Func_626b90(int level) {
 }
 
 // 0x626bd0
-bool CPlayerPed::CanIKReachThisTarget(CVector at, int* p, int a5) {
-    int type = *p;
+bool CPlayerPed::CanIKReachThisTarget(CVector at, CWeapon* weapon, int a5) {
+    int type = weapon->type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, (char)GetWeaponSkill(type));
     if (info->flags & 2)
         return true;

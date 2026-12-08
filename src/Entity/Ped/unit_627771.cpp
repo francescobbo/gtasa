@@ -534,7 +534,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
         Func_4a3410(target) == 0xff)
         return true;
     CVector at = *q;
-    return !((CPlayerPed*)this)->CanIKReachThisTarget(at, &other, 0);
+    return !((CPlayerPed*)this)->CanIKReachThisTarget(at, w, 0);
 }
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
@@ -1767,7 +1767,7 @@ bool CPed::AcquireTarget() {
                 if (o->m_rwObject == 0)
                     continue;
                 CVector* op = PLACEABLE_POS(o);
-                if (((CPlayerPed*)this)->CanIKReachThisTarget(*op, (int*)&self->m_weapons[self->m_currentWeaponSlot], 1))
+                if (((CPlayerPed*)this)->CanIKReachThisTarget(*op, &self->m_weapons[self->m_currentWeaponSlot], 1))
                     this->Func_62a120(o, &chosen, &best, wp->m_fTargetRange, heading, 1);
             } while (i != 0);
         }
@@ -1788,7 +1788,7 @@ bool CPed::AcquireTarget() {
                 if (o->m_nVehicleSubType == 10)
                     continue;
                 CVector* op = PLACEABLE_POS(o);
-                if (((CPlayerPed*)this)->CanIKReachThisTarget(*op, (int*)&self->m_weapons[self->m_currentWeaponSlot], 1))
+                if (((CPlayerPed*)this)->CanIKReachThisTarget(*op, &self->m_weapons[self->m_currentWeaponSlot], 1))
                     this->Func_62a120(o, &chosen, &best, wp->m_fTargetRange, heading, 1);
             } while (i != 0);
         }
