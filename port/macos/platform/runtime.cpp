@@ -3,7 +3,15 @@
 
 #include <direct.h>
 #include <dlfcn.h>
+#ifdef __APPLE__
 #include <malloc/malloc.h>
+#else
+#include <dirent.h>
+#include <malloc.h>
+#include <map>
+#include <mutex>
+#define malloc_size malloc_usable_size
+#endif
 #include <algorithm>
 #include <new>
 #include <string>
@@ -21,6 +29,54 @@
 #include <stdexcept>
 
 namespace port {
+
+#ifndef __APPLE__
+// Windows (and macOS) file names ignore letter case, Linux's do not: the game opens "ANIM\\CUTS.IMG", "models\\gta3.img"
+// and the like whatever the case on disk. Each name that does not exist as written is looked up in its folder
+// ignoring case (folder listings are cached; a name not found stays as written, for a file about to be created).
+static std::string ResolveCase(const std::string& path) {
+    if (path.empty() || access(path.c_str(), F_OK) == 0) return path;
+    static std::mutex m;
+    static std::map<std::string, std::map<std::string, std::string>> dirs;  // folder -> lower-case name -> name
+    std::lock_guard<std::mutex> lock(m);
+    std::string out = path[0] == '/' ? "/" : "";
+    size_t i = path[0] == '/' ? 1 : 0;
+    bool found = true;
+    while (i <= path.size()) {
+        size_t j = path.find('/', i);
+        if (j == std::string::npos) j = path.size();
+        std::string part = path.substr(i, j - i);
+        if (found && !part.empty() && part != "." && part != "..") {
+            std::string dir = out.empty() ? "." : out;
+            std::string probe = out + part;
+            if (access(probe.c_str(), F_OK) != 0) {
+                auto it = dirs.find(dir);
+                if (it == dirs.end()) {
+                    std::map<std::string, std::string> names;
+                    if (DIR* d = opendir(dir.c_str())) {
+                        while (dirent* e = readdir(d)) {
+                            std::string n = e->d_name, l = n;
+                            for (char& c : l) c = (char)tolower((unsigned char)c);
+                            names.emplace(l, n);
+                        }
+                        closedir(d);
+                    }
+                    it = dirs.emplace(dir, std::move(names)).first;
+                }
+                std::string l = part;
+                for (char& c : l) c = (char)tolower((unsigned char)c);
+                auto n = it->second.find(l);
+                if (n != it->second.end()) part = n->second;
+                else { found = false; dirs.erase(it); }  // not there: a file may be made here, list it again next time
+            }
+        }
+        out += part;
+        if (j < path.size()) out += '/';
+        i = j + 1;
+    }
+    return out;
+}
+#endif
 
 std::string Path(const char* winPath) {
     std::string p = winPath ? winPath : "";
@@ -42,6 +98,9 @@ std::string Path(const char* winPath) {
         if (j < p.size()) out += '/';
         i = j + 1;
     }
+#ifndef __APPLE__
+    out = ResolveCase(out);
+#endif
     return out;
 }
 
@@ -100,13 +159,13 @@ int TextRead(void* c, char* buf, int n) {
     t->pos += k;
     return (int)k;
 }
-fpos_t TextSeek(void* c, fpos_t off, int whence) {
+long long TextSeek(void* c, long long off, int whence) {
     TextFile* t = (TextFile*)c;
-    fpos_t base = whence == SEEK_SET ? 0 : whence == SEEK_CUR ? (fpos_t)t->pos : (fpos_t)t->data.size();
-    fpos_t p = base + off;
+    long long base = whence == SEEK_SET ? 0 : whence == SEEK_CUR ? (long long)t->pos : (long long)t->data.size();
+    long long p = base + off;
     if (p < 0) return -1;
     t->pos = std::min((size_t)p, t->data.size());
-    return (fpos_t)t->pos;
+    return (long long)t->pos;
 }
 int TextClose(void* c) {
     delete (TextFile*)c;
@@ -140,7 +199,20 @@ extern "C" FILE* fopen(const char* name, const char* mode) {
     for (size_t i = 0; i < d.size(); i++)
         if (!(d[i] == '\r' && i + 1 < d.size() && d[i + 1] == '\n')) d[w++] = d[i];
     d.resize(w);
+#ifdef __APPLE__
     return funopen(t, TextRead, nullptr, TextSeek, TextClose);
+#else
+    cookie_io_functions_t io = {};
+    io.read = [](void* c, char* buf, size_t n) -> ssize_t { return TextRead(c, buf, (int)std::min(n, (size_t)1 << 30)); };
+    io.seek = [](void* c, off64_t* off, int whence) -> int {
+        long long r = TextSeek(c, (long long)*off, whence);
+        if (r < 0) return -1;
+        *off = r;
+        return 0;
+    };
+    io.close = TextClose;
+    return fopencookie(t, "r", io);
+#endif
 }
 
 // ---- realloc that shrinks in place ----
@@ -258,8 +330,8 @@ int _ftol2_sse(...) {
 // (the exe links by address; here C and C++ names differ). C++ cannot declare both, so the C ones are asm labels.
 void* RwMalloc(size_t size, unsigned int hint);  // 0x778660 (src/MemoryMgr.cpp: RwUInt32 hint)
 void RwFree(void* p);                   // 0x778680
-extern "C" void* RwMalloc_C(size_t size, int hint) __asm__("_RwMalloc");
-extern "C" void RwFree_C(void* p) __asm__("_RwFree");
+extern "C" void* RwMalloc_C(size_t size, int hint) __asm__(PORT_ASM_NAME("RwMalloc"));
+extern "C" void RwFree_C(void* p) __asm__(PORT_ASM_NAME("RwFree"));
 void* RwMalloc_C(size_t size, int hint) { return RwMalloc(size, (unsigned int)hint); }
 void RwFree_C(void* p) { RwFree(p); }
 

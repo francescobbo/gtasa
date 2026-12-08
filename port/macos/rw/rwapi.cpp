@@ -6,7 +6,12 @@
 // Prototypes: the SDK's, as rw_api.h declares them. The per-unit declarations of the same functions under other
 // parameter types are in rwapi_aliases.cpp.
 #include <typeinfo>
+#ifdef __APPLE__
 #include <malloc/malloc.h>
+#else
+#include <malloc.h>
+#define malloc_size malloc_usable_size
+#endif
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -1323,8 +1328,8 @@ RpAtomic* AtomicDefaultRenderCallBack(RpAtomic* a) {
 }
 // 0x956690: the UV animation dictionary schema (rpuvanim.h). The RtDict functions above take librw's
 // UVAnimDictionary whatever schema they get; the game only passes this one's address.
-extern "C" char port_rpUVAnimDictSchema[0x40] __asm__("__rpUVAnimDictSchema");
+extern "C" char port_rpUVAnimDictSchema[0x40] __asm__(PORT_ASM_NAME("_rpUVAnimDictSchema"));
 char port_rpUVAnimDictSchema[0x40];
 // src/Core/unit_5b0b80.cpp declares RwMatrixDestroy with C linkage (extern "C" int RwMatrixDestroy(void*))
-extern "C" int port_RwMatrixDestroy_C(void* m) __asm__("_RwMatrixDestroy");
+extern "C" int port_RwMatrixDestroy_C(void* m) __asm__(PORT_ASM_NAME("RwMatrixDestroy"));
 int port_RwMatrixDestroy_C(void* m) { return RwMatrixDestroy((RwMatrix*)m); }
