@@ -1,5 +1,5 @@
-// Boundary: unproven: objmap medium at 0x6c2d40-0x6c5ce0 (one object; the seek-position calculators at 0x6c2d40-0x6c2f30 and CGangFollowerOffsets were merged in from the fragment Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp). Named after the first constructor of the run
-// (0x6c30d0, CTaskComplexFollowLeaderInFormation). The file also holds CTaskComplexFollowPedFootsteps, SeekEntityAiming,
+// Boundary: unproven: objmap medium at 0x6c2d40-0x6c5ce0 (one object; the seek-position calculators at 0x6c2d40-0x6c2f10 were merged in from the fragment Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp).
+// Moved out by the inlining trial: CGangFollowerOffsets' constructor 0x6c2f30 (GangFollowerOffsets.cpp). The file also holds CTaskComplexFollowPedFootsteps, SeekEntityAiming,
 // the SeekEntityAnyMeans template, and CVehicleSlotPoint / CVec3Record helpers (RTTI names). Slot names are placeholders.
 #include "Task.h"
 #include "RdataConsts.h"
@@ -80,43 +80,6 @@ bool __stdcall Func_6c2ef0(CEntity* subject, CEntity* entity, CVector* closest) 
 
 // 0x6c2f10
 void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* out) { Func_611320(ped, &pos, out); }
-
-// 0x6c2f30
-CGangFollowerOffsets::CGangFollowerOffsets() {
-    spacing = 1.0f;
-    xy[0] = -1.0f;
-    xy[1] = 1.0f;
-    xy[2] = 1.0f;
-    xy[3] = 1.0f;
-    xy[4] = 0.0f;
-    xy[5] = spacing;
-    xy[6] = -spacing;
-    xy[7] = 0.0f;
-    xy[8] = spacing;
-    xy[9] = 0.0f;
-    xy[10] = -spacing;
-    xy[11] = -spacing;
-    xy[12] = 0.0f;
-    xy[13] = -spacing;
-    xy[14] = spacing;
-    xy[15] = -spacing;
-    xy[16] = -spacing;
-    xy[17] = 0.0f;
-    xy[18] = spacing;
-    xy[19] = 0.0f;
-    xy[20] = 0.0f;
-    xy[21] = -(spacing + 0.25);
-    xy[22] = -(spacing + 0.25);
-    xy[23] = -(spacing + 0.25);
-    xy[24] = spacing + 0.25;
-    xy[25] = -(spacing + 0.25);
-    xy[26] = 0.0f;
-    xy[27] = (spacing + 0.25) * -2.0;
-    xy[28] = -spacing;
-    xy[29] = (spacing + 0.25) * -2.0;
-    xy[30] = spacing;
-    xy[31] = (spacing + 0.25) * -2.0;
-}
 
 // 0x89c2f0 target: ??__EgGangFollowerOffsets@@YAXXZ
 // 0x89de10 target: ??__FgGangFollowerOffsets@@YAXXZ

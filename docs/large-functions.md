@@ -86,6 +86,12 @@ run `score.py --relocs` on the function itself.
 - Count call sites by resolved target, repeats included, and use them as anchors. Tell repeated calls apart
   by what consumes their result. Then compare block by block between anchors.
 - Compare the float constants loaded, in order.
+- **A callee the original calls from some functions and inlines in others is an inline function, not a unit boundary.**
+  `tools/inlinetrial.py` marks each `[unit]` callee `noinline` and reports which callers' calls become equal; that is
+  necessary, not sufficient. Of 32 callees moved to their own file on that evidence, 8 cost MATCHes or near-matches elsewhere
+  (`CTaskSimpleKillPedWithCar` ctor into `Clone`, `CPickup::Remove` into `ReInit`, `ScaleX`/`ScaleY` into `0x5883c0`,
+  `CPedList::FillUpHoles` into `0x6c8310`...) because the original inlines them at those sites. After a move, compare every
+  function of the old file against its earlier status, and undo the move when a MATCH or an 80%+ function falls.
 - This is the only phase that parallelises: 4, then 8 address windows, one agent each on its own copy, scored
   on its window, merged three-way. The merge kept about 90% of the summed gains (87% to 95% aligned in one
   afternoon). From phase 1 on every change is coupled function-wide; extra agents only help as independent

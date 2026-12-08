@@ -77,15 +77,6 @@ void CBox::Recalc() {
     }
 }
 
-// 0x410040
-void CColBox::Set(const CVector& mn, const CVector& mx, unsigned char m, unsigned char p, unsigned char l) {
-    m_min = mn;
-    m_max = mx;
-    m_Surface.m_nMaterial = m;
-    m_Surface.m_nPiece = p;
-    m_Surface.m_nLighting = l;
-}
-
 // 0x410080
 CColBox* CColBox::Assign(const CColBox* o) {
     m_min = o->m_min;

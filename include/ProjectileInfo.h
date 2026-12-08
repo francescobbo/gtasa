@@ -21,3 +21,4 @@ typedef char CProjectileInfo_size_check[sizeof(CProjectileInfo) == 0x24 || sizeo
 
 extern CObject* gFxState_d14b98[32];            // 0xd14b98 (the projectiles' objects)
 extern CProjectileInfo gFxRecords_d14c20[32];  // 0xd14c20
+void Func_76add0();                            // 0x76add0 destroys every record's fx (ProjectileFxClear.cpp)

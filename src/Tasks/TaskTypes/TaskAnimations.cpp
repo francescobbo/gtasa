@@ -29,19 +29,6 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
 
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);                   // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
 void Func_639f60(CAnimBlendAssociation* a0, void* p1); // 0x639f60 finish callback: the task is done
-// 0x639da0
-CTaskSimpleAnim::~CTaskSimpleAnim() {
-    if (m_pAnim) {
-        m_pAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-        m_pAnim->flags |= 4;
-        if (!(field_c & 4)) {
-            CAnimBlendAssociation* a = m_pAnim;
-            if (0.0f < a->blendAmount && 0.0f <= a->blendDelta)
-                a->blendDelta = -4.0f;
-        }
-        m_pAnim = 0;
-    }
-}
 
 // b: 2 (urgent) or 1 drop the anim at once; else it is blended out (unless +0xc bit 2) and the
 // task only ends when +0xc bit 2 is set. Kept (bit 1 set) for everything but an event 0x20 (whose

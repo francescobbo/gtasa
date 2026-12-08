@@ -754,14 +754,7 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
     return false;
 }
 
-// 0x6b8f40
-// Callers not identified yet. __stdcall: the original pops its one argument (ret 4).
-void __stdcall Func_6b8f40(CPed* cop) {
-    if (FindPlayerPed(-1)) {
-        CWanted* wanted = FindPlayerWanted(-1);
-        wanted->RemovePursuitCop(cop);
-    }
-}
+void __stdcall Func_6b8f40(CPed* cop); // 0x6b8f40 (PursuitCopRemoval.cpp)
 
 // 0x6b8f70
 // Partial reconstruction. Unwritten call paths stop at their original addresses.

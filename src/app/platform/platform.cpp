@@ -383,18 +383,9 @@ int Func_637750() {
     return 1;
 }
 
-int ShowErrorMessageBox(const char* text); // 0x7791b0
-
-// Input-handler notification 0x1d with a 0x420 payload, then the error box.
-// 0x637990
-void Func_637990(const char* text) {
-    int local = 0x420;
-    if (gKeyboardHandlerSet)
-        gKeyboardHandler(0x1d, &local);
-    ShowErrorMessageBox(text);
-}
-
 int ShowWarningMessageBox(const char* text); // 0x7791d0
+
+void Func_637990(const char* text); // 0x637990 (ErrorMessageBox.cpp)
 
 // Same as Func_637990 with the warning box.
 // 0x6379d0

@@ -132,13 +132,6 @@ void CPed::SayScript(int a, unsigned char b, unsigned char c, unsigned char d) {
     s->AddScriptSayEvent(0x35, a, b, c, d);
 }
 
-// 0x60bd00
-int CPed::Say(short a0, int a1, float a2, char a3, char a4, char a5) {
-    if (a0)
-        return m_speechAudio.AddSayEvent(0x34, a0, a1, a2, a3, a4, a5);
-    return -1;
-}
-
 // 0x60bd80
 // RwFrameForAllObjects callback: clears the object's flags (RwObject flags, +0x2) when a1 is 0
 RwObject* Func_60bd80(RwObject* p0, void* a1) {

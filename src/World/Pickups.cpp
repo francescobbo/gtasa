@@ -1638,15 +1638,6 @@ void CPed::Func_45d8f0() {
     this->m_shockValue = 0;
 }
 
-// 0x45d980
-void CPed::CreateDeadPedPickupCoors(float* param_2, float* param_3, float* param_4) {
-    // the matrix's position, or the placement's (the original loads the three floats as floats)
-    CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
-    CPickups::CreatePickupCoorsCloseToCoors(pos->x, pos->y, pos->z, (float*)(param_2), (float*)(param_3), (float*)(param_4));
-    return;
-}
-
-
 // 0x459640
 void CPickups::AddToCollectedPickupsArray(unsigned int param_1) {
     unsigned int v = param_1 | (unsigned int)gPickups[param_1].m_nReferenceIndex << 16;

@@ -10,7 +10,9 @@
 004063e0 00406de0     16  wip   streaming/CdStream.cpp  CD stream: file table, channel table, request ring, reader thread (gta-reversed CdStreamInfo.cpp; one object by address run; start: high objmap boundary); trace: 4 hit, not ours
 00406de0 004071e0     24  wip   streaming/MiscHelpers.cpp  (24 annotated) trivial helpers and getters of several classes; objmap high confidence: 0x4063e0-0x4071e0 is one object, so one file; name is a theme
 004071e0 0040ff50    145  wip   streaming/Streaming.cpp  model streaming, regional ped model lookup (0x408000); zone car query, per-frame car streaming, sector accessors and upgrade wrappers match; sector eviction and zone car request helpers match
-0040ff50 00419b40    113  wip   Collision/CollisionTests.cpp  (91 annotated) collision helpers, including swept-sphere tests; boundary unproven: objmap low confidence, kept as one file (theme name)
+004086d0 00408720      1  wip   streaming/TxdParentLookup.cpp  txd parent slot (0x4086d0); called from 0x409ef0 in Streaming.cpp; split out by the inlining trial (unproven boundary)
+0040ff50 00419b40    113  wip   Collision/CollisionTests.cpp  (91 annotated) collision helpers, including swept-sphere tests; boundary unproven: objmap low confidence, kept as one file (theme name); CColBox::Set (0x410040) moved out to Collision/ColBox.cpp (row below)
+00410040 00410080      1 wip   Collision/ColBox.cpp  CColBox::Set (0x410040, MATCH); unproven boundary: 0x418950 (TestSphereEntity) calls it, our build inlined it (inlining trial)
 00419b40 00419d70      8  wip   Plugins/CollisionPlugin.cpp  collision RW plugin callbacks, SetColModelInfo; boundary unproven: objmap medium
 00419d70 0041b080     38  wip   Collision/ColModel.cpp  CColData (0x419d70-0x41a480) and CColModel (0x41a480-0x41b080) in one TU (the CColData ctor must be visible to the inlined new/copy in CColModel); CColSphere/CColDisk/CColPoint, CVector ops; boundary unproven: objmap medium/low
 0041b0e0 0041c331     70  wip   Collision/ColStore.cpp  collision store, mission collision availability, global col models (0x89xxxx data), ObjectPool<CColDef>; boundary unproven: objmap low; 0x41b080–0x41b0c0 tail is in Collision/ColModel.cpp
@@ -37,6 +39,7 @@
 00456e70 00458120      5  wip   Path/PathGridSearch.cpp  the five grid path search functions 0x456e70-0x457a40 (old PathGridSearch.cpp, kept as its own TU: inlining there matches 0x457a40 at its baseline 15.0%); 0x457a40 15.0%, not MATCH
 00458120 0045f3e0     30  wip   World/PhoneBooth.cpp  CPhoneBoothList, CPhoneBooth dtor, CAnimBlendAssociation accessors and CPickup accessors by address (Boundary unproven); 23 of 30 match
 00458e20 0045f3e0     82  wip   unit_458e20.cpp  (38 annotated) pickups, car recordings; start: low objmap boundary (after the path-node accessors); trace: 24 hit, not ours; additional car-recording helpers match
+0045d980 0045d9e0      1  wip   Entity/Ped/PedDeadPickupCoors.cpp  CPed::CreateDeadPedPickupCoors (18.8%, was not matching before); boundary unproven: called by 0x45d9e0 DropWeapons_45d9e0, separate object from Pickups.cpp (inlining trial)
 0045f3e0 00464ef0     75  wip   World/Replay.cpp  replay recorder and playback (address range, theme name, Boundary unproven; script functions at 0x464bd0-0x464d40 moved to Scripts/); 50 of 75 match
 00464ef0 00465600     10  wip   World/Restart.cpp  (7 annotated) start: high objmap boundary; trace: 2 hit, not ours; matrix translation wrapper 0x4655c0 matches
 00465600 00466292     12  wip   Tasks/TaskTypes/TaskComplexWanderCop.cpp  (4 annotated) CTaskComplexWanderCop
@@ -72,7 +75,8 @@
 00499ad0 0049ccaf      8  wip   Scripts/RunningScriptCommands1600.cpp  script commands 1600-1699 dispatcher (0x499ad0); the seek-entity template members 0x49b9b0-0x49c560 are in Tasks/TaskTypes/TaskComplexSeekEntityRadiusAngleOffsetTasks.cpp
 0049ccaf 0049f280     19  ?     unit_49ccaf
 0049f280 0049f47b      5  wip   Tasks/TaskTypes/TaskComplexBeCop.cpp  CTaskComplexBeCop (ctor/Clone partial: the original inlines the wander-cop ctor; 0x49f2e0 is this object's copy of ~CTaskComplexWanderCop)
-0049f47b 004a81e0    148  wip   Fx/CFx.cpp  dominant class CFx; one address run, boundary unproven; shop data, traffic lights, stunt jumps, the FX front end 0xb125e0 (sparks at 0x4a5630, 0x49f9e0 cases stubbed)
+0049f47b 004a81e0    148  wip   Fx/CFx.cpp  (Func_4a09d0 moved to Fx/NameToKey.cpp)  dominant class CFx; one address run, boundary unproven; shop data, traffic lights, stunt jumps, the FX front end 0xb125e0 (sparks at 0x4a5630, 0x49f9e0 cases stubbed)
+004a09d0 004a0a30      1  wip   Fx/NameToKey.cpp  Func_4a09d0: name to key by type code (hash, weapon type, model id); inside the CFx row's range; moved out of CFx.cpp by the unit-boundary pass
 004a81e0 004a9590     10  wip   Fx/FxEmitter_c.cpp  FxEmitter_c, FxEmitterBP_c ctor/heat haze (include/Fx.h); boundary unproven
 004a9590 004aab10      5  wip   Fx/FxEmitterBP_c.cpp  FxEmitterBP_c CreateInstance/Update/Render (boundary unproven; Update and Render are not matching in the original file either, 4a9640/4a99f0)
 004aab10 004ab0fb      4  wip   Fx/FxEmitterParticles.cpp  FxEmitter_c AddParticle, AddParticleMat, CreateParticles, Update (boundary unproven)
@@ -121,7 +125,9 @@
 004d9540 004d9e60     17  wip   Animation/AnimBlendHierarchy.cpp  CAnimBlendHierarchy (20 annotated, 12 MATCH); own object: 0x4d9db0 calls CAnimManager::RemoveFromUncompressedCache 0x4de4a0 (72 bytes), which the aggregate inlined, and every call into or out of the range is kept; start: the uncalled sequence frame getters 0x4d9540/0x4d9570 that CalcTotalTime inlines; end: 0x4d9e60-0x4da020 are uncalled inline copies used by CAnimBlendSequence/CAnimBlendNode
 004d9e60 004db1c0     25  wip   Animation/AnimBlendAggregate.cpp  see the first row (CInterpFrame helpers, quaternion encoders, CAnimBlendNode)
 004db1c0 004db910     16  wip   Animation/AnimBlendSequence.cpp  CAnimBlendSequence members and frame encoders; own object: 0x4d9d70 calls the empty 0x4db7d0 in a loop (ours dropped the calls in one unit), every member is called, never inlined, from AnimBlendHierarchy.cpp and 0x4dedcd-0x4df5b3, nothing here calls back; start: after the CAnimBlendNode functions; end: 0x4db910 starts CInterpFrame
-004db910 004e0e80    137  wip   Animation/AnimBlendAggregate.cpp  see the first row
+004db910 004ddca0     44  wip   Animation/AnimBlendAggregate.cpp  see the first row
+004ddca0 004ddd20      1  wip   Animation/AnimManager.cpp  CAnimManager::AddAnimationAndSync; unproven boundary: 0x4de870 (BlendAnimation, in the aggregate) calls it, our build inlined it (inlining trial)
+004ddd20 004e0e80     92  wip   Animation/AnimBlendAggregate.cpp  see the first row
 004e0e80 004e1ae0     11  wip   Audio/Managers/AEAmbienceTrackManager.cpp  shared 0x2c layout; ambience state machine; 0x4e1ad0 hardware helper remains in AEAudioHardware.cpp
 004e1ae0 004e20f2     17  wip   Audio/Hardware/AEAudioChannel.cpp  CAEAudioChannel (14/17; SDK interfaces, current/original frequency, shared 0x60 layout; Steam virtual SetVolume slot 8)
 004e20f2 004e4ae0     97  wip   Audio/Hardware/AEAudioHardware.cpp  hardware/environment/utility/collision emissions; 79/106 incl 9 outside-range emissions; shared 0x1014 hardware layout, 10 previously unannotated helpers named
@@ -190,6 +196,7 @@
 00548a80 0054a290   37  wip   src/Fx/Fire.cpp  CFire / CFireMgr (ceil stubs and GetDummyPos included); Boundary: unproven: objmap medium/low
 0054a290 0054b850    3  wip   src/Fx/FireUpdate.cpp  CFire::ProcessFire, CFireMgr::Func_54ac90; Boundary: unproven: objmap high at 0x54a290
 0054b850 0054c190    8  wip   src/platform/GameStep.cpp  game shutdown / new game (0x54b9e0), one game step (0x54bc50) and helpers; Boundary: unproven: objmap low
+0054bfe0 0054c010      1  wip   Collision/ColTriangleMove.cpp  ColQuery triangle pointer move (0x54bfe0); called from 0x54c010 in ColQuery.cpp; split out by the inlining trial (unproven boundary)
 0054c190 0054c800   17  wip   src/Core/PtrVec.cpp  CPtrIter / CPtrVec helpers and Draft_ functions in this run (interleaved with Maths and GameFlags); Boundary: unproven
 0054c9d0 0054ced0    7  wip   src/Core/Maths.cpp  LimitAngle, GetRadianAngleBetweenPoints, GetATanOfXY, GetNodeHeadingFromVector, SolveQuadratic; Boundary: unproven: objmap low
 0054cf20 0054cf20    1  wip   src/platform/GameIni.cpp  gta3.ini reader; Boundary: unproven
@@ -221,18 +228,25 @@
 00577c00 00578960     21  wip   src/render/ColourSet.cpp  CColourSet (clock and weather colour sets, interpolation) plus static initialisers 0x89ace0-0x89d720; 21/21 match
 00578960 0057a570     17  wip   World/TimeCycle.cpp  (16 annotated) time cycle boxes; start: low objmap boundary (behaviour agrees); trace: 4 hit, not ours; slice3 bring-up (mostly behavioural): 0x578e80 colours for a point
 0057a570 0057abf0     17  wip   platform/Timer.cpp  (14 annotated) timer and pause-map zone label; start: high objmap boundary; trace: 1 hit, not ours; slice3 bring-up (mostly behavioural)
-0057abf0 0057c2e0     35  wip   Entity/Ped/Wanted.cpp  (19 annotated) wanted level; start: low objmap boundary (behaviour agrees); trace: 10 hit, not ours; slice3 bring-up (mostly behavioural)
+0057abf0 0057c2e0     35  wip   Entity/Ped/Wanted.cpp  (19 annotated) wanted level; start: low objmap boundary (behaviour agrees); trace: 10 hit, not ours; slice3 bring-up (mostly behavioural); 0x57afc0, 0x57bce0, 0x57c160 moved out (rows below)
+0057afc0 0057b0a0      1 wip   Entity/Ped/WantedLevelLimits.cpp  SetMaxWantedLevel (0x57afc0, 70%: the original is a switch with a jump table); unproven boundary: 0x57b660 CheatWantedLevel calls it, our build inlined it (inlining trial)
+0057bce0 0057be20      1 wip   Entity/Ped/PursuitCopSelect.cpp  Func_57bce0 (pursuit cop picker, 24.6%); unproven boundary: 0x57be60 calls it, our build inlined it (inlining trial)
+0057c160 0057c1b0      1 wip   Entity/Ped/PursuitCopJoin.cpp  Func_57c160 (pursuit join loop, 18.5%); unproven boundary: 0x57c1b0 calls it, our build inlined it (inlining trial)
 0057c2e0 00585a10     81  wip   World/World.cpp  world add/remove; start: low objmap boundary; WorldRemove and line-of-sight sector helpers 0x57c4b0/0x57d780/0x584640 match; ceiling queries and additional sector helpers match
 00585a10 00586ad0     26  wip   World/TheZones.cpp  (20 annotated) zones; start: low objmap boundary (behaviour agrees); trace: 6 hit, not ours; slice3 bring-up (mostly behavioural)
-00586ad0 00594860     74  wip   src/menu/MenuMgr.cpp  CMenuMgr (frontend pages, drawing, settings, controls) with the CPad mouse helpers 0x590230-0x590320; 39/74 match
+00586ad0 00594860     74  wip   src/menu/MenuMgr.cpp  CMenuMgr (frontend pages, drawing, settings, controls) with the CPad mouse helpers 0x590230-0x590320; 39/74 match; ScaleX/ScaleY stay here (a move out cost 0x5883c0 55 points: the original inlines them there)
+00590230 00590250      1  wip   src/platform/PadWheel.cpp  CPad::Func_590230 (mouse wheel up pressed this frame); moved out of MenuMgr.cpp by the unit-boundary pass
 00594860 005966f0     20  wip   src/menu/HudMessages.cpp  unproven: help and big-message text, sprite release, ped and HUD helpers (HudMessages.h declares SetHelpMessage and SetBigMessage); 12/20 match
 005966f0 0059c690     18  wip   src/menu/MenuPages.cpp  unproven: large frontend and HUD draw routines (no class name in the code); 3/18 match
 0059c690 0059c820      5  wip   src/menu/HudColours.cpp  CHudColours (HudColours.h): colour getters and the 0x89b1a0 static initialiser; 4/5 match
 0059c820 0059eca0     29  wip   src/menu/LoadingScreen.cpp  unproven: loading screen functions (DrawLoadingScreen, LoadLoadingScreens, LoadingScreenStep) and sprites; 16/29 match
 0059eca0 0059f8b0     20  wip   src/menu/MenuRows.cpp  unproven: menu table helpers (gMenus_c36470) and CVector2D::operator/=; 13/20 match
-0059f8b0 005a6240     65  wip   menu/Radar.cpp  radar map, tiles, masks, coordinate blips; pause-map streaming wrappers, tile drawing, and legend drawing implemented; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2c80 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; not written: 5a16b0 (and 757890 outside)
+0059f8b0 005a6240     65  wip   menu/Radar.cpp  radar map, tiles, masks, coordinate blips; pause-map streaming wrappers, tile drawing, and legend drawing implemented; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2c80 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; not written: 5a16b0 (and 757890 outside); 5a16b0 moved out (row below)
+005a16b0 005a1bf0      1 wip   menu/RadarBlipMarker.cpp  Func_5a16b0 (radar marker helper, 80%: the draft body (four calls to 0x48b350) is not the original's, which has an FPU prologue); unproven boundary: 0x5a4220 and 0x5a44b0 call it, our build inlined it (inlining trial)
 005a6240 005a67e0     26  wip   src/Interior/FurnitureClasses.cpp  furniture classes FurnitureGroup_c, FurnitureItem, FurnitureSubGroup_c, Furniture_c, FurnitureManager_c; 23/26 match
-005a67e0 005aa1a0     31  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): tiles, placement, AddPickups, Exit, IsVisible; 5/31 match
+005a67e0 005a6b10      5  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): placement and goto points, 0x5a67e0-0x5a6b10; 0x5a6b10-0x5a6c70 is InteriorTiles.cpp
+005a6b10 005a6c70      2  wip   src/Interior/InteriorTiles.cpp  Interior_c::CheckTilesEmpty (0x5a6b10), Interior_c::SetTilesStatus (0x5a6ba0); boundary unproven (inlining trial: the original calls them from 0x5a70f0 and 0x5a9920); own object
+005a6c70 005aa1a0     25  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): tiles, placement, AddPickups, Exit, IsVisible; 5/31 match (before the tile split)
 005aa1a0 005ac600     26  wip   src/Interior/InteriorGroup.cpp  InteriorGroup_c (RTTI class); 14/26 match
 005ac600 005adf40      7  wip   src/Interior/InteriorFurnish.cpp  unproven: Interior_c kitchen and lounge furnishing between two InteriorGroup_c runs; 0/7 match
 005adf40 005af210     29  wip   src/Interior/InteriorManager.cpp  InteriorManager_c (RTTI class); the empty InteriorGroup_c ctor and dtor open the run; 20/29 match
@@ -240,7 +254,7 @@
 005b0410 005b0420      1  done  src/Interior/InteriorShopCeiling.cpp  Interior_c::Shop_FurnishCeiling (empty, MATCH): FurnishOffice (0x5afdb0) calls it, our build inlined it in InteriorOffice.cpp, so it is a unit boundary
 005b0420 005b0b80      4  wip   src/Interior/InteriorShop.cpp  unproven: Interior_c shop furnishing (FurnishShop, Shop_FurnishEdges, Shop_FurnishAisles, Shop_AddShelfInfo); 0/4 match
 005b0b80 005b27a0     44  wip   src/Core/Matrix.cpp  CMatrix (Matrix.h) with CCompressedMatrix (Decompress, Compress) in one run; kept together because Func_5b2530 needs the CMatrix dtor and InvertMatrix of the same TU; 33/44 match
-005b27a0 005b3160     10  wip   src/Core/Quaternion.cpp  CQuaternion (Quaternion.h); 7/10 match
+005b27a0 005b3160     10  wip   src/Core/Quaternion.cpp  CQuaternion (Quaternion.h); 7/10 match; also 0x4dbc80 CQuaternion::Normalise (unproven boundary: the aggregate's 0x4dd2a0 calls it, our build inlined it)
 005b3160 005b3470      8  done  src/Core/Vector.cpp  CVector helpers (matrix x vector, CrossProduct, Normalise, NormaliseAndMag), all 8 MATCH; CrossProduct (0x5b3220) is called from CCompressedMatrix::Decompress in Matrix.cpp
 005b3470 005b3620      6  wip   src/Core/AnimBlendCallbacks.cpp  unproven: the animation callback table gAnimBlendCallbacks (0x943410) and its users; 5/6 match
 005b3620 005b3832      9  wip   src/Network/NetworkPC.cpp  CNetworkPC (NetworkPC.h, BugstarInterface.h) with the CBugstarNetwork deleting dtor 0x5b3620 and the WSAStartup pair 0x5b3670/0x5b3690 (unproven, same run); 8/9 match
@@ -260,7 +274,11 @@
 005cd0de 005cd100      1  ?     BoxOwner [src/Collision/BoxOwner.cpp]  (0 annotated; fragment, named by its class) objmap: part of the CCutsceneObject object (0x5cca20-0x5cd100); trace: 0 hit, not ours
 005cd100 005cddb0     56  wip   Collision/ColAccel.cpp  (42 annotated) col accel cache + trivial functions; start: low objmap boundary; trace: 0 hit, not ours
 005cddb0 005d4090     53  wip   FileLoader [src/streaming/FileLoader.cpp]  (36 annotated; unproven: the data-file loaders) data file loading; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
-005d4090 005d4d60     14  wip   Audio/AudioInitialise.cpp  audio startup and emitted initializers; class owners named; high start, provisional end
+005d4090 005d46e0      7  wip   Audio/AudioInitialise.cpp  audio startup and emitted initializers; class owners named; high start, provisional end
+005d46e0 005d4700      1  wip   Audio/PedAudioBanks.cpp  LoadPedAudioBanks (MATCH); boundary: the original calls it from CAudioEngine::Initialise 0x5d4b60, a separate object (inlining trial)
+005d4700 005d4b30      5  wip   Audio/AudioInitialise.cpp  audio startup (continued): InitialisePedSpeechState, vehicle audio, frontend, mission and collision initialisers
+005d4b30 005d4b60      1  wip   Audio/PoliceScannerState.cpp  InitialisePoliceScannerState (MATCH); boundary: the original calls it from CAudioEngine::Initialise 0x5d4b60, a separate object (inlining trial)
+005d4b60 005d4d60      1  wip   Audio/AudioInitialise.cpp  CAudioEngine::Initialise (continued from the row above; provisional end)
 005d4d60 005d7270     11  wip   Fx/FxProjectLoading.cpp  FX project/text curve loading extracted from the audio aggregate; provisional boundary
 005d7270 005d7360      2  done  Models/VehicleAnimGroup.cpp  CVehicleAnimGroup::CopyAnimGroup, InitAnimGroup. Boundary proved: operator= (0x5dab00) calls CopyAnimGroup and reloads `this`
 005d7360 005dd340     30  wip   GameStartup [src/platform/GameStartup.cpp]  (unproven: mixed start-up loaders, named by content) anim groups, game start-up data loading (likely several objects); start: low (behaviour); trace: 6 hit, not ours; slice3 bring-up (mostly behavioural); end: libjpeg starts
@@ -268,7 +286,8 @@
 005de8c0 005ebb90    237  done  libjpeg  IJG jpeg-6b jc*..jmemnobs, all MATCH [third_party/jpeg-6b, see GTA.md]
 005ebb90 005ec200     18  done  Plugins/JPegCompressPlugin/JPegFrontEnd.cpp  game JPEG front end (screen -> JPEG, JPEG -> raster; jpeg source/dest managers), all MATCH; links between jmemnobs and jutils
 005ec200 005ec2c7      5  done  libjpeg  jutils, all MATCH [third_party/jpeg-6b]
-005ec2c7 005f1820    104  wip   SaveGame [src/save/SaveGame.cpp]  (5 annotated; unproven: the save and its structures by address run) start: libjpeg ends; trace: 0 hit, not ours
+005ec2c7 005f1820    104  wip   SaveGame [src/save/SaveGame.cpp]  (CPlayerInfo::Func_5ef770 moved to save/PlayerInfoLoad.cpp)  (5 annotated; unproven: the save and its structures by address run) start: libjpeg ends; trace: 0 hit, not ours
+005ef770 005ef7b0      1  wip   save/PlayerInfoLoad.cpp  CPlayerInfo::Func_5ef770 (load of the 0x28-byte player save record); inside the SaveGame row's range; moved out of SaveGame.cpp by the unit-boundary pass; PlayerInfo.cpp (not touched) is its class's file
 005f1820 005f3950     80  wip   render/CustomPipelines.cpp  custom render pipelines (likely several objects; also holds 0x5f3b90-0x5f6f90 and 0x5f76c0-0x5f9b50); start: low objmap boundary (behaviour agrees); trace: 40 hit, not ours; slice3 bring-up (mostly behavioural); 36 scoped render helpers match; 0x5f6680 supplies a verified adjacent boundary
 005f3950 005f3b90     12  wip   render/BuildingPipeline.cpp  building / vertex-colour pipeline setup and day/night balance; own object: 0x5f39d0/0x5f3a10/0x5f3990/0x5f39b0/0x5f39c0 call 0x5f2940, 0x5f2c90, 0x5f3910, 0x5f3850, 0x5f2bd0, 0x5f2e80, 0x5f1d60, 0x5f2de0 (one-liners an in-object caller inlines); 0x5f3b50/0x5f3b60 repeat 0x5f1bc0/0x5f1bd0 (header inline emitted again); 0x5f3970/0x5f3980 unwritten
 005f3b90 005f6f90    103  wip   render/CustomPipelines.cpp  car env-map pipeline, plants rendering (see the first row)
@@ -289,6 +308,7 @@
 00605a20 00606350     39  wip   PedAttractorQueues [src/Entity/Ped/PedAttractorQueues.cpp]  CPedTaskPair, CPedAttractor and CPedShelterAttractor methods, std::vector instances (unproven: named by content)
 00606350 0060ba50    217  class Entity/Ped/PedAttractor.cpp  CPedAtmAttractor,CPedAttractor,CPedLookAtAttractor,CPedParkAttractor,CPedPizzaAttractor,CPedScriptedAttractor,CPedSeatAttractor,CPedShelterAttractor,CPedStepAttractor,CPedStopAttractor,CPedTriggerScriptAttractor,std::bad_alloc
 0060ba50 00611790     63  wip   Entity/Ped/PedObstacleRouting.cpp  (37 annotated) pedestrian obstacle routing, model line-of-sight check at 0x60ed80
+0060bd00 0060bd80      1  wip   Entity/Ped/PedSay.cpp  CPed::Say (59b MATCH); boundary unproven: called by 0x60c060 CPed::HandleHitByVehicle, separate object from PedObstacleRouting.cpp (inlining trial)
 00611790 00614135     87  class Entity/Ped/PedGroupTaskAllocation.cpp  CEventCreatePartnerTask,CEventPlayerCommandToGroupAttack,CPedGroupDefaultTaskAllocatorChat,CPedGroupDefaultTaskAllocatorFollowAnyMeans,CPedGroupDefaultTaskAllocatorFollowLimited,CPedGroupDefaultTaskAllocatorRandom,CPedGroupDefaultTaskAllocatorSitInLeaderCar,CPedGroupDefaultTaskAllocatorStandStill,CTaskAllocatorKillThreatsBasicRandomGroup,CTaskComplexBeStill,CTaskSimpleChat,CTaskSimpleWaitUntilLeaderAreaCodesMatch; drive-by allocator factory at 0x613550
 00614135 00614eb0     13  ?     unit_614135
 00614eb0 00617381     32  class Entity/Ped/PedGroupResponses.cpp  group event responses: CFormation, CPedGroupMembership, CPedGroup (0x615940 group stare response)
@@ -326,11 +346,14 @@
 006347f0 006355b0     26  wip   Ragdoll/IKBone.cpp  (was Ragdoll/IKBone.cpp; CIKBone and CIKBonePool, kept whole; unproven, objmap medium; trace: 13 hit, not ours)
 006355d0 00636940     40  wip   Ragdoll/IkMgr.cpp  (was Ragdoll/IkMgr.cpp; IK chain manager CIkMgr and IKChain_c, interleaved, kept whole; look-at blend-out at 0x636020; objmap high at start; trace: not ours)
 00636ad0 006372f0     25  wip   save/SaveFiles.cpp  (7 annotated) save files (GTASAsf, slot dates); start: medium objmap boundary; trace: 0 hit, not ours
-00637310 00638000     23  wip   app/platform/platform.cpp  (7 annotated) platform event dispatcher used by WinMain, input handlers, settings block 0xca3dac; start: medium objmap boundary; trace: 0 hit, not ours
+00637310 00638000     23  wip   app/platform/platform.cpp  (7 annotated) platform event dispatcher used by WinMain, input handlers, settings block 0xca3dac; start: medium objmap boundary; trace: 0 hit, not ours; the error box 0x637990 is its own row (ErrorMessageBox.cpp)
+00637990 006379c3      1  wip   app/platform/ErrorMessageBox.cpp  error box 0x637990 (input notification 0x1d, then ShowErrorMessageBox); unproven boundary: 0x637c00 (views.txt reader, platform.cpp) calls it, our build inlined it (inlining trial)
 00638000 00639990     24  wip   Entity/Ped/PedSlots.cpp  (1 annotated) start: medium objmap boundary (objmap: object runs to 0x63d6f0); trace: 8 hit, not ours
 006399c0 00639d37     17  wip   Tasks/Task.cpp  (17 annotated) CTask
 00639d37 00639d60      0  ?     unit_639d37
-00639d60 0063b910     51  wip   Tasks/TaskTypes/TaskAnimations.cpp  animation tasks, including hand signal streaming, selection, and playback
+00639d60 00639da0      1  wip   Tasks/TaskTypes/TaskAnimations.cpp  animation tasks, including hand signal streaming, selection, and playback (CTaskSimpleAnim ctor 0x639d60)
+00639da0 00639e50      1  wip   Tasks/TaskTypes/TaskSimpleAnim.cpp  CTaskSimpleAnim::~CTaskSimpleAnim (0x639da0, detaches the anim); boundary unproven (inlining trial: the original calls it from 0x63a5a0, the hand-signal anim dtor); own object
+00639e50 0063b910     50  wip   Tasks/TaskTypes/TaskAnimations.cpp  animation tasks, including hand signal streaming, selection, and playback
 0063b950 0063bb00     10  wip   Weapon/WeaponInfoSetters.cpp  (was WeaponInfoSetters.cpp; CWeaponInfoSetters families; unproven, kept whole)
 0063bb20 0063ca30     17  wip   Tasks/TaskTypes/TaskSimpleFightCombo.cpp  (was Tasks/TaskTypes/TaskSimpleFightCombo.cpp; CEventVehicleDamageWeapon and the front of CTaskSimpleFight; rest of CTaskSimpleFight in src/Tasks/TaskTypes/TaskSimpleFight.cpp; unproven)
 0063cd1e 0063d6f0      5  ?     TaskSimpleFight
@@ -472,8 +495,11 @@
 00679435 00679480      0  ?     unit_679435
 00679480 0067f891    148  wip   Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp  (148 annotated across task sources) CTaskComplexEvasiveCower,CTaskComplexEvasiveDiveAndGetUp,CTaskComplexEvasiveStep,CTaskComplexHitPedWithCar,CTaskComplexMoveBackAndJump,CTaskComplexWalkRoundBuildingAttempt,CTaskComplexWalkRoundCar,CTaskComplexWalkRoundFire,CTaskComplexWalkRoundObject,CTaskSimpleEvasiveDive,CTaskSimpleEvasiveStep,CTaskSimpleHitHead,CTaskSimpleHitWall,CTaskSimpleHurtPedWithCar,CTaskSimpleKillPedWithCar; building detour route search, fallback and subtask factory reconstructed
 0067f891 0067f8f0      1  ?     Tasks/TaskTypes/Vec3CopyHelper.cpp
-0067f8f0 00682ea0     89  wip   Tasks/TaskTypes/TaskEmergencyServices.cpp  (10 annotated) CTaskComplexDriveFireTruck,CTaskComplexExtinguishFireOnFoot,CTaskComplexMedicTreatInjuredPed,CTaskComplexPresentIDToCop,CTaskComplexTreatAccident,CTaskComplexUseSwatRope,CTaskComplexUseWaterCannon,CTaskComplexWanderMedic,CTaskSimpleAbseil,CTaskSimpleGiveCPR
+0067f8f0 0067faa0      8  wip   Tasks/TaskTypes/TaskEmergencyServices.cpp  (split: the CPR ctor 0x67faa0 is kept here: its move lost MATCH at 0x680cb0, where the original inlines it) CTaskComplexDriveFireTruck,CTaskComplexExtinguishFireOnFoot,CTaskComplexMedicTreatInjuredPed,CTaskComplexPresentIDToCop,CTaskComplexTreatAccident,CTaskComplexUseSwatRope,CTaskComplexUseWaterCannon,CTaskComplexWanderMedic,CTaskSimpleAbseil,CTaskSimpleGiveCPR
+0067fad0 00682ea0     88  wip   Tasks/TaskTypes/TaskEmergencyServices.cpp  (split from the row above; the rest of the emergency-services unit)
 00682ea0 00682ed0      2  done  Core/TimedRecord.cpp  CTimedRecord (2 functions)
+00683a00 00683a40      1  wip   Tasks/TaskTypes/TaskComplexSmartFleePoint.cpp  CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir (56b MATCH); boundary unproven: called by 0x683a90 CreateSubTask, separate object from TaskComplexFlee.cpp (inlining trial)
+006843c0 00684570      1  wip   Tasks/TaskTypes/TaskComplexSmartFleeEntity.cpp  CTaskComplexSmartFleeEntity::CreateSubTask (23.6%, was not matching before); boundary unproven: called by 0x684570 CreateFirstSubTask (inlining trial); RandomUpTo_682 shared via FleeRandom.h
 00682ed0 00685fca     65  wip   Tasks/TaskTypes/TaskComplexFlee.cpp  (4 annotated; named by content, boundary unproven) CTaskComplexFleeAnyMeans,CTaskComplexFleeEntity,CTaskComplexFleePoint,CTaskComplexFleeShooting,CTaskComplexSmartFleeEntity,CTaskComplexSmartFleePoint,CTaskComplexWanderFlee
 00685fca 00686050      1  wip   Entity/PhysicalApplyTurnForce.cpp  CPhysical::Func_685fd0 (ApplyTurnForce wrapper, 12.5%)
 00686050 00686446     16  class Events/LeanAndPassObjectEvents.cpp  CEventLeanOnVehicle,CEventPassObject
@@ -522,14 +548,21 @@
 006b260a 006b5690      7  ?     unit_6b260a
 006b5690 006b876a     17  wip   Tasks/TaskTypes/TaskSimpleSwim.cpp  (1 annotated) CTaskSimpleSwim
 006b876a 006bd391     48  wip   Tasks/TaskTypes/PoliceTasks.cpp  (unproven, theme: police and criminal tasks; 0x6b8790/0x6b87c0 CPed accessors merged in from Tasks/TaskTypes/PoliceTasks.cpp; 6 annotated; 0x6badf0, 0x6bb6b0 drafts: compile, unmatched ~16%) CTaskComplexArrestPed,CTaskComplexCopInCar,CTaskComplexKillCriminal,CTaskComplexPolicePursuit,CTaskSimpleArrestPed
+006b8f40 006b8f70      1  wip   Tasks/TaskTypes/PursuitCopRemoval.cpp  remove a cop from the player's pursuit (0x6b8f40); called from 0x6b8f70 in PoliceTasks.cpp; split out by the inlining trial (unproven boundary)
 006bd391 006bed10     11  wip   Tasks/TaskTypes/TaskComplexCopInCar.cpp  (unproven: cop-in-car and pursuit functions, CTaskDataSetters; CTaskComplexPolicePursuit slots 9-10 (??_G 0x6be920 is in PoliceTasks.cpp))
 006bed10 006c2d2b     94  wip   Tasks/TaskTypes/TaskSimpleHoldEntity.cpp  (8 annotated) CTaskComplexFacial,CTaskComplexGoPickUpEntity,CTaskSimpleAffectSecondaryBehaviour,CTaskSimpleDuck,CTaskSimpleDuckWhileShotsWhizzing,CTaskSimpleFacial,CTaskSimpleHoldEntity,CTaskSimplePickUpEntity,CTaskSimplePutDownEntity,CTaskSimpleShakeFist
-006c2d2b 006c5cdd     57  wip   Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp  (4 annotated; 0x6c2d40-0x6c2f30 seek-position calculators and CGangFollowerOffsets merged in from Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp) ::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntityAnyMeans,CTaskComplexFollowLeaderAnyMeans,CTaskComplexFollowLeaderInFormation,CTaskComplexFollowPedFootsteps,CTaskComplexSeekEntityAiming
+006c2d2b 006c5cdd     57  wip   Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp  (4 annotated; 0x6c2d40-0x6c2f10 seek-position calculators merged in from Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp; 0x6c2f30 and 0x6c30d0 moved out, the two rows below)
+006c2f30 006c30cd      1 wip   Tasks/TaskTypes/GangFollowerOffsets.cpp  CGangFollowerOffsets ctor (0x6c2f30); unproven boundary: the static initializer 0x89c2f0 calls it, our build inlined it (inlining trial)
+::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntityAnyMeans,CTaskComplexFollowLeaderAnyMeans,CTaskComplexFollowLeaderInFormation,CTaskComplexFollowPedFootsteps,CTaskComplexSeekEntityAiming
 006c5cdd 006c5ce0      0  ?     unit_6c5cdd
 006c5ce0 006c7ba2     36  wip   Tasks/TaskTypes/TaskComplexInvestigateDeadPed.cpp  (5 annotated) CTaskComplexExtinguishFires,CTaskComplexInvestigateDeadPed,CTaskComplexReactToGunAimedAt,CTaskComplexWaitForBackup
-006c7ba2 006c9550     26  wip   Entity/Ped/Formation.cpp  (unproven: CFormation with CPedList / CPointList; header FormationHelpers.h)
+006c7ba2 006c9550     26  wip   Entity/Ped/Formation.cpp  (unproven: CFormation with CPedList / CPointList; header FormationHelpers.h); CPedList::FillUpHoles (0x6c7da0) moved out (row below)
 006c9550 006cb669     41  class CTaskAllocatorKillThreatsDriveby  [src/Tasks/TaskAllocator.cpp] CTaskAllocator,CTaskAllocatorAttack,CTaskAllocatorKillOnFoot,CTaskAllocatorKillThreatsBasic,CTaskAllocatorKillThreatsDriveby,CTaskAllocatorPlayerCommandAttack; drive-by allocation path through pool and timer, task assignment pending
-006cb669 006cdfd0     57  wip   menu/Text.cpp  (CText, include/Text.h; header TextFunctions.h) GXT lookup and mission text; Get, mission lookup and copy helpers match; text buffer and key rebasing helpers match
+006cb669 006cce50     27  wip   menu/Text.cpp  (CText, include/Text.h; header TextFunctions.h) GXT lookup and mission text; Get, mission lookup and copy helpers match; text buffer and key rebasing helpers match
+006cce50 006ccee0      1  wip   menu/GxtTables.cpp  CKeyArray::Load (TKEY chunk reader, 0x6cce50); boundary unproven (inlining trial: the original calls it from 0x6cdba0 CText::Load); own object
+006ccee0 006ccf90      3  wip   menu/Text.cpp  CKeyArray::Unload, Update, BinarySearch (still in Text.cpp; 0x6cce50 and 0x6ccf90 moved to GxtTables.cpp)
+006ccf90 006cd000      1  wip   menu/GxtTables.cpp  CData::Load (TDAT chunk reader, 0x6ccf90); boundary unproven (inlining trial: the original calls it from 0x6cdba0 CText::Load); own object
+006cd000 006cdfd0     26  wip   menu/Text.cpp  CData::Unload, GxtToAnsi, CMissionTextOffsets, CText::Load and the rest (the tail 0x6cdb40-0x6cdfd0 holds the CRecordTable, CHandlingMgr, CDamageManager, CParamBlock functions)
 006cdfd0 006ce0a7      5  class CEventVehicleDamageCollision  CEventVehicleDamageCollision
 006ce0a7 006cfae0      6  ?     Entity/Vehicle/AutomobileHydraulics.cpp  (unproven: objmap floats; model-info getters, model nodes, hydraulics, moving collision)
 006cfae0 006e3e57    108  class CAutomobile  CAutomobile; eight additional automobile methods match; door dispatch and tilt queries match; bonnet detachment 0x6d8450 matches; flying-component spawn 0x6d6670 implemented; static vehicle vector initializer 0x89c5a0 matches
@@ -575,7 +608,8 @@
 0073fcc0 00740290    13  wip   PostFxHelpers.cpp  post-effect helpers: RandPos, blur and wobble primitives (11/13 match; boundary unproven)
 00740290 00744ae0    46  wip   render/PostEffects.cpp  screen post effects: infrared, night vision, heat haze, radiosity, speed fx (25/46 match)
 00744ae0 00746420    56  wip   render/RealTimeShadow.cpp  CShadowCamera, CRealTimeShadow and its manager; globals 0x89cbd0.. and 0x89e040 (37/56 match)
-00746420 0074c880    33  wip   render/StaticShadows.cpp  static and real-time shadow storage, casting and rendering (5/33 match)
+00746420 0074c880    33  wip   render/StaticShadows.cpp  static and real-time shadow storage, casting and rendering (5/33 match); CastRtShadowOnEntity 0x749840 and AddRtShadowTriangle 0x749500 moved to render/RtShadowOnEntity.cpp
+00749500 00749c10     2  wip   render/RtShadowOnEntity.cpp  CastRtShadowOnEntity 0x749840 (real-time shadow onto one entity's collision triangles) and its helper AddRtShadowTriangle 0x749500; inside the StaticShadows row's range; moved out of StaticShadows.cpp by the unit-boundary pass
 0074c880 0074d320     10  wip   Fx/Skidmarks.cpp  skid marks, wheel skid registration, cos/sin helpers (boundary unproven: objmap medium, class CSkidmark in Skidmark.h)
 0074d320 0074ebb0     26  wip   render/C3dMarker.cpp  C3dMarker object (ctor, dtor, Init, Render, Z), diamonds, direction arrows, screen effects, motion blur (boundary unproven)
 0074ebb0 0074fb10     14  wip   render/MarkerRecords.cpp  marker records and clumps, checkpoint creation, mirror rasters, diamond render (boundary unproven)
@@ -584,7 +618,12 @@
 00753ae0 00756980     18  wip   render/SpriteDraw.cpp  screen sprites, quads, batch flush (4 match); boundary unproven: objmap low, behaviour agrees; trace: 6 hit, not ours
 00756980 00756aa0      6  wip   render/Sprite2dTexture.cpp  CSprite2d texture and addressing methods (4 match); boundary unproven, same object run as SpriteDraw.cpp
 00756aa0 007587d0     33  wip   render/Sprite2d.cpp  2d sprites, radar quad and polygon vertices; start: low objmap boundary (behaviour agrees); trace: 5 hit, not ours
-007587d0 00760c90     80  wip   World/Weather.cpp  (8 annotated) one object (dyn-init thunks 0x89ce20..0x89cee0 in one order): stencil shadows, water cannon, weather, wind modifiers, cull zones; start: low objmap boundary (behaviour agrees); trace: 36 hit, not ours
+00757690 00757730      1  wip   render/DrawRect.cpp  DrawRect (54.9%, was not matching before); boundary unproven: called by 0x758200 DrawBarChart, separate object from Sprite2d.cpp (inlining trial); SetRenderState shared via SpriteRenderState.h
+007587d0 00759f90     13  wip   World/Weather.cpp  (8 annotated) one object (dyn-init thunks 0x89ce20..0x89cee0 in one order): stencil shadows, water cannon, weather, wind modifiers, cull zones; start: low objmap boundary (behaviour agrees); trace: 36 hit, not ours
+00759f90 0075a140      1  wip   World/StencilShadowObject.cpp  CStencilShadowObject::Init_759f90 (the class has no file yet); boundary: the original calls it from FindOrTakeRec_75a570 0x75a570, a separate object (inlining trial); 87% before and after the move (not MATCH)
+0075a140 0075cb80     27  wip   World/Weather.cpp  (split from the row above) stencil render, water cannon, weather update, wind modifiers, cull zones
+0075cb80 0075cbf0      1  wip   World/WeatherCycle.cpp  Func_75cb80 (MATCH): the weather cycle of the current region; boundary: the original calls it from Func_75cbf0_4f5 0x75cbf0, a separate object (inlining trial)
+0075cbf0 00760c90     37  wip   World/Weather.cpp  (split from the row above) weather cycle window, cull zones and the rest of the Weather.cpp object
 00760c90 00761260      8  wip   streaming/ClumpStream.cpp  stream readers (IntArrayDraft, clump stream globals); unproven: split from RwHelpers by shared stream globals
 00761260 00761e80     42  wip   RenderWare/RwHelpers.cpp  (35 match) RenderWare helpers: traversal callbacks, texture lookup by key, Im2D, render states; unproven (objmap medium)
 00761e80 00762390      6  wip   RenderWare/RwSkinLights.cpp  skin and bone code (bone table gRec_d137b0 in ClumpStream.cpp), time-cycle light setup 0x762380; unproven
@@ -592,15 +631,20 @@
 00763a90 00763c20      9  wip   Plugins/NodeNamePlugin/NodeNamePlugin.cpp  (8 annotated) frame node-name RW plugin (0x253f2fe, offset gPlugin_d13c6c); start: medium objmap boundary; trace: 0 hit, not ours
 00763c20 007650c0     40  wip   RenderWare/D3DResourceSystem.cpp  (17 annotated) pipeline ids, camera size, texture pool; start: high objmap boundary; trace: 4 hit, not ours; camera and D3D pool teardown
 007650c0 007657e0      5  wip   streaming/TxdStreamRead.cpp  (1 match of 5) texture dictionary stream readers (own globals); start: high objmap boundary; trace: 0 hit, not ours
-007657e0 00765c20      4  wip   streaming/LoadingProgress.cpp  (2 match of 4) CAPS.DAT read, progress screen, wait loop, CDirectory allocation; unproven (shares no global with TxdStreamRead)
+007657e0 00765c20      4  wip   streaming/LoadingProgress.cpp  (2 match of 4) CAPS.DAT read, wait loop, CDirectory allocation; unproven (shares no global with TxdStreamRead); progress screen 0x765890 is its own row (ProgressScreen.cpp)
+00765890 00765b3e      1  wip   streaming/ProgressScreen.cpp  loading progress screen 0x765890; unproven boundary: the wait loop 0x765b40 calls it, our build inlined it (inlining trial)
 00765c20 007667c0     42  wip   streaming/TxdStore.cpp  (30 annotated) txd store; start: low objmap boundary (behaviour agrees); trace: 2 hit, not ours
 007667c0 00768cb0     96  wip   render/VisibilityPlugins.cpp  atomic and clump helpers, including high-detail vehicle render callbacks and alpha sorting; render buffer teardown
-00768cb0 00775da0     78  wip   Weapon/WeaponProjectiles.cpp  (9 annotated) one object by dyn-init thunks 0x89cf50..0x89e110 (projectiles, bullets, explosions, CWeapon, CVehicle drive-by); start: medium objmap boundary; trace: 8 hit, not ours
+00768cb0 0076add0     18  wip   Weapon/WeaponProjectiles.cpp  (9 annotated) one object by dyn-init thunks 0x89cf50..0x89e110 (projectiles, bullets, explosions, CWeapon, CVehicle drive-by); start: medium objmap boundary; trace: 8 hit, not ours
+0076add0 0076ae00      1  wip   Weapon/ProjectileFxClear.cpp  Func_76add0 (destroys every projectile record's fx, 0x76add0, MATCH); boundary unproven (inlining trial: the original calls it from 0x76d640); own object
+0076ae00 00775da0     61  wip   Weapon/WeaponProjectiles.cpp  (rest of the projectiles unit, 0x76ae00-0x775da0)
 00775da0 007773a0     14  wip   Weapon/WeaponEffects.cpp  (24 functions: crosshair, lock-on, weapon info; one object by dyn-init thunks 0x89d020..0x89d090); shutdown and target helpers 0x775eb0/0x775f30/0x775fc0/0x775fd0 match; start: low objmap boundary
 007773a0 00777f30      2  wip   platform/Keyboard.cpp  (2 annotated) keyboard (CKeyboardState gTempKeyState); start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
 00777f30 00778130      5  wip   platform/InputHandlers.cpp  (2 annotated) input handlers (keyboard and pad); start: high objmap boundary; trace: 0 hit, not ours
 00778130 00778630      7  wip   platform/DebugOverlay.cpp  (4 annotated) debug overlay (trigger and trap counters); also CByteIntSetters_778130 setters; unproven: start: medium objmap boundary; trace: 0 hit, not ours
-00778630 00778f60     37  wip   platform/MemoryMgr.cpp  (10 annotated) memory wrappers; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
+00778630 00778970     22  wip   platform/MemoryMgr.cpp  (10 annotated) memory wrappers; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
+00778970 007789b0      1  wip   platform/MemoryBlockStats.cpp  Func_778970 (MATCH): live block count and bytes per allocation; boundary: the original calls it from Func_778a50 0x778a50, a separate object (inlining trial)
+007789b0 00778f60     14  wip   platform/MemoryMgr.cpp  (split from the row above) memory free helpers, realloc, stack and pad helpers
 00778f60 0077aab0     50  wip   platform/Win32Platform.cpp  (29 annotated) Windows API wrappers; start: at or before 0x778f60 (inlined into 0x778fa0; objmap: low 0x778fa0, floating from 0x778d30; WinMain object starts here or earlier); trace: 0 hit, not ours; bounds checks for the video mode list and saved selections
 0077aab0 0077ab10      1  wip   platform/SingleInstance.cpp  (IsAlreadyRunning MATCH; window title and class-name globals; boundary unproven)
 0077ab10 0077c230     21  wip   platform/PlatformHelpers.cpp  (7/21: platform helpers: pad and key, gamma ramp, system info, movie player 0x77b5d0); boundary unproven

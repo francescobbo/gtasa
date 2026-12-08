@@ -12,7 +12,7 @@ struct CKeyArray {
         unsigned hash;
     };
     ~CKeyArray(); // 0x6cd970
-    bool Load(unsigned size, FILE* f, int* offset, int skipRead);
+    bool Load(unsigned size, FILE* f, int* offset, int skipRead); // 0x6cce50 (GxtTables.cpp)
     void Update(unsigned base);
     Key* BinarySearch(unsigned hash, Key* entries, short lo, short hi);
     char* Search(const char* key, bool* found); // 0x6cd9d0
@@ -23,7 +23,7 @@ struct CKeyArray {
 // TDAT: the raw text block.
 struct CData {
     ~CData(); // 0x6cd9a0
-    bool Load(unsigned size, FILE* f, int* offset, int skipRead);
+    bool Load(unsigned size, FILE* f, int* offset, int skipRead); // 0x6ccf90 (GxtTables.cpp)
     void Unload();   // 0x6cd000
     char* m_data;    // +0x0
     unsigned m_size; // +0x4

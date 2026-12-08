@@ -2456,17 +2456,6 @@ bool CTaskComplexCarSlowBeDraggedOut::MakeAbortable(CPed* a, int b, CEvent* c) {
     return false;
 }
 
-// 0x672630
-CTaskSimple* CTaskComplexCarSlowBeDraggedOut::CreateSubTask_672630(int type) {
-    switch (type) {
-        case 0x330: return new CTaskSimpleCarSetPedOut(m_Vehicle, m_Door, m_IsDraggedBySelf == 0);
-        case 0x335: return new CTaskSimpleCarSlowBeDraggedOut(m_Vehicle, m_Door, (CLineUp*)field_18, m_IsDraggedBySelf);
-        case 0x336: return new CTaskSimpleCarSetPedSlowDraggedOut(m_Vehicle, m_Door);
-        case 0x342: return new CTaskSimpleCarFallOut(m_Vehicle, m_Door, (CLineUp*)field_18);
-    }
-    return 0;
-}
-
 // 0x6727d0
 CTask* CTaskComplexCarSlowBeDraggedOut::CreateNextSubTask(CPed* p) {
     CPed* ped = p;

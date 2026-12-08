@@ -49,6 +49,7 @@
 #include "ColStore.h"
 #include "Camera.h"
 void DeleteRwObjectsBehindCamera(int limit); // 0x40e940 (defined below)
+int GetTxdParent_4086d0(int slot); // 0x4086d0 (TxdParentLookup.cpp)
 unsigned short gPedGroupModels[57][21]; // 0xc9c6b0
 CImgSlot gImgs[8]; // 0x95c4d0
 CStreamingChannel gChannels[2]; // 0x95c650
@@ -612,13 +613,6 @@ bool IsTxdSlotOccupied_408660(int slot) {
 void* GetTxdOfSlot_4086a0(int slot) {
     CTxdDef* s = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
     return s->txd;
-}
-
-// a txd's parent slot (a free slot reads through NULL, sic)
-// 0x4086d0
-int GetTxdParent_4086d0(int slot) {
-    CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
-    return d->parent;
 }
 
 // clears the image list and opens MODELS\GTA3.IMG and MODELS\GTA_INT.IMG

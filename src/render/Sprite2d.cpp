@@ -18,6 +18,7 @@
 #include "RGBA.h"
 #include "Im2DVertex.h"
 #include "RwGlobals.h"
+#include "SpriteRenderState.h"
 #include "RwCamera.h"
 #include "RwRaster.h"
 #include "RwD3D9Raster.h"
@@ -163,7 +164,6 @@ void SetSpriteVertices(const CRect& rc, const CRGBA& bl, const CRGBA& br,
 }
 
 int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
-static void SetRenderState(int s, unsigned v) { gRwEngineInstance->dOpenDevice.fpRenderStateSet(s, (void*)(intptr_t)(v)); }
 
 // quad vertices with explicit texture coordinates (corners tl, tr, br, bl)
 // 0x757520 target: ?SetQuadVertices_757520@@YAXPAUCIm2DVertex@@ABUCRect@@PBE222MMMMMMMM@Z
@@ -209,16 +209,6 @@ void CSprite2d::SetRenderState() {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, 0);
     else
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)m_pTexture)->raster);
-}
-
-// Untextured rectangle (vertex alpha on unless opaque).
-// 0x757690
-void DrawRect(const CRect& rc, const CRGBA& c) {
-    SetRenderState(1, 0);
-    SetSpriteVertices(rc, c, c, c, c);
-    SetRenderState(0xc, c.a != 0xff);
-    Im2DRenderPrimitive(5, gSpriteVerts, 4);
-    SetRenderState(0xc, 0);
 }
 
 

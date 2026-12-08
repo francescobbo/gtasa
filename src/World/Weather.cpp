@@ -505,28 +505,6 @@ extern int gScreenH;                      // 0xca3db4
 void Sprite2dInitPerFrame();              // 0x756aa0
 // stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
-// claims a free record for entity id (kind 1 vehicle, 2 object) and gives it a triangle buffer; the
-// shadow data of the entity supplies the triangle count. Returns this, or 0 when it cannot.
-// 0x759f90
-CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned char kind) {
-    if (kind == 0 || kind > 2)
-        return 0;
-    CColData* sd = (id)->GetColModel()->m_pColData;
-    if (!sd || !(sd->field_7 & 4))
-        return 0;
-    int n = sd->m_nNumShadowTriangles;
-    if (n <= 0)
-        return 0;
-    numTris = (short)n;
-    f8 = n * 9;
-    this->id = id;
-    this->kind = (char)kind;
-    fc = 0;
-    data = (CVector*)RwMalloc(f8 * sizeof(CVector), 0);
-    this->id->RegisterReference((CEntity**)this);
-    MoveRec_759870(&gFreeRecs_d0bba0, &gRecUsed_d0bba4, this);
-    return this;
-}
 // 0x75a140
 bool RenderStencilShadows() {
     if (gFx.GetFxQuality() < 1 || gRwCamera->frameBuffer->depth < 0x20)
@@ -1359,18 +1337,7 @@ signed char gWeatherCycle1_94d5b0[0x40] = {2, 2, 0, 0, 0, 2, 2, 2, 3, 0, 3, 2, 0
 signed char gWeatherCycle2_94d5f0[0x40] = {5, 5, 5, 5, 5, 7, 7, 9, 9, 7, 5, 5, 5, 5, 5, 7, 7, 7, 8, 8, 7, 7, 5, 5, 5, 5, 6, 6, 5, 7, 9, 9, 7, 5, 5, 7, 5, 5, 6, 6, 5, 5, 5, 7, 7, 8, 8, 7, 7, 9, 9, 5, 5, 6, 6, 6, 5, 5, 6, 7, 7, 6, 6, 5}; // 0x94d5f0
 signed char gWeatherCycle3_94d630[0x40] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 11, 11, 11, 11, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 12, 12, 10, 12, 10, 10}; // 0x94d630
 signed char gWeatherCycle4_94d670[0x40] = {17, 17, 17, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17}; // 0x94d670
-// the weather cycle of the current region (0xd0d064)
-// 0x75cb80
-signed char* Func_75cb80() {
-    switch (gWeatherRegion) {
-        case 0: return gWeatherCycle0_94d570;
-        case 1: return gWeatherCycle1_94d5b0;
-        case 2: return gWeatherCycle2_94d5f0;
-        case 3: return gWeatherCycle3_94d630;
-        case 4: return gWeatherCycle4_94d670;
-    }
-    return gWeatherCycle0_94d570;
-}
+signed char* Func_75cb80(); // 0x75cb80 the weather cycle of the current region (WeatherCycle.cpp)
 
 // 0x75cbf0
 // True if weather type `weather` is in the cycle window [index, index + a] (wrapping over 0x40 entries).

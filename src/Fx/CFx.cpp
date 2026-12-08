@@ -2337,25 +2337,6 @@ void Func_4a0910(int param_1) {
     return;
 }
 
-// 0x4a09d0
-int Func_4a09d0(const char* param_1, int param_2) {
-    int iVar1;
-
-    if (((param_2 != 4) && (param_2 != 6)) && (param_2 != 5)) {
-        if (param_2 == 9) {
-            iVar1 = FindWeaponType(param_1);
-            return iVar1;
-        }
-        if (param_2 != 2) {
-            param_2 = -1;
-            GetModelInfoByName(param_1, (int*)(&param_2));
-        }
-        return param_2;
-    }
-    iVar1 = HashKeyUpper(param_1);
-    return iVar1;
-}
-
 // 0x4a0f50
 void Func_4a0f50(int param_1, int param_2) {
     if (param_1 != -1) {

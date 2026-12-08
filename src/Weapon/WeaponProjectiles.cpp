@@ -726,16 +726,6 @@ void CProjectileInfo::Func_76ad90(bool destroy) {
         fx = 0;
     }
 }
-// 0x76add0
-void Func_76add0() {
-    for (int i = 0; i < 32; i++) {
-        CProjectileInfo* r = &gFxRecords_d14c20[i];
-        if (r->fx) {
-            gFxManager.DestroyFxSystem((CFxSystem*)r->fx);
-            r->fx = 0;
-        }
-    }
-}
 // 0x76ae00
 CProjectileInfo* Func_76ae00(int i) { return &gFxRecords_d14c20[i]; }
 // the 0x769940 call takes the position by value (3 dwords, copied into its argument block)

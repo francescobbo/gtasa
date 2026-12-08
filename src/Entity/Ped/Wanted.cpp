@@ -183,14 +183,7 @@ void CWanted::UpdateWantedLevel() {
 }
 
 extern int gMaxChaos; // 0x940884
-// 0x57afc0
-void SetMaxWantedLevel(int level) {
-    static const int chaos[7] = {0, 0x73, 0x16d, 0x36b, 0x708, 0xdac, 0x1af4};
-    if ((unsigned)level <= 6) {
-        g_940880 = level;
-        gMaxChaos = chaos[level];
-    }
-}
+void SetMaxWantedLevel(int level); // 0x57afc0 (defined in WantedLevelLimits.cpp)
 
 // 0x57b0a0
 int CWanted::AreSwatRequired() {
@@ -540,6 +533,7 @@ void Func_57b400(CPed* param_1, CPed** param_2, char* param_3) {
 
 CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2);  // 0x57bce0
 void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
+unsigned int Func_57c160(CPlaceable* param_1, unsigned char param_2, CPed** param_3, unsigned char* param_4); // 0x57c160 (defined in PursuitCopJoin.cpp)
 
 // 0x57b6c0
 void CWanted::ClearWantedLevelAndGoOnParole() {
@@ -581,23 +575,6 @@ void CWanted::RemoveExcessPursuitCops() {
     return;
 }
 
-// 0x57c160
-unsigned int Func_57c160(CPlaceable* param_1, unsigned char param_2, CPed** param_3, unsigned char* param_4) {
-    CPed* iVar1;
-
-    if (param_2 == 0) {
-        return 0;
-    }
-    while (true) {
-        if (*param_4 < param_2) {
-            return 1;
-        }
-        iVar1 = Func_57bce0(param_1, param_3);
-        if (iVar1 == 0) break;
-        Func_57b400(iVar1, param_3, (char*)(param_4));
-    }
-    return 0;
-}
 
 // Fields of CWanted used here: +0x18 count, +0x19 limit, +0x1e flags, +0x1f4 int[10] (see Wanted.h).
 // 0x57c1b0
@@ -639,68 +616,6 @@ bool CWanted::SetPursuitCop(CPlaceable* ped) {
 }
 
 
-// 0x57bce0
-CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2) {
-    CPed* iVar1;
-    float fVar2;
-    CPlaceable* uVar3;
-    float* pfVar4;
-    float* pfVar5;
-    int iVar6;
-    CPed* local_c;
-    float local_8;
-
-    local_8 = 1.0;
-    local_c = 0;
-    if (param_1 != 0) {
-        pfVar5 = &param_1->m_matrix->pos.x;
-        if (param_1->m_matrix == 0) {
-            pfVar5 = &param_1->m_placement.x;
-        }
-        uVar3 = (CPlaceable*)FindPlayerPed(-1);
-        if (uVar3->m_matrix == 0) {
-            pfVar4 = &uVar3->m_placement.x;
-        } else {
-            pfVar4 = &uVar3->m_matrix->pos.x;
-        }
-        local_8 = (pfVar4[2] - pfVar5[2]) * (pfVar4[2] - pfVar5[2]) +
-                  (*pfVar4 - *pfVar5) * (*pfVar4 - *pfVar5) +
-                  (pfVar4[1] - pfVar5[1]) * (pfVar4[1] - pfVar5[1]);
-        if (local_8 < 1.0) {
-            local_8 = 1.0;
-        }
-    }
-    iVar6 = 0;
-    do {
-        iVar1 = param_2[iVar6];
-        if (iVar1 != 0) {
-            bool alive = ((iVar1))->IsAlive();
-            iVar1 = param_2[iVar6];
-            if (!alive) {
-                return iVar1;
-            }
-            pfVar5 = &iVar1->m_matrix->pos.x;
-            if (iVar1->m_matrix == 0) {
-                pfVar5 = &iVar1->m_placement.x;
-            }
-            uVar3 = (CPlaceable*)FindPlayerPed(-1);
-            if (uVar3->m_matrix == 0) {
-                pfVar4 = &uVar3->m_placement.x;
-            } else {
-                pfVar4 = &uVar3->m_matrix->pos.x;
-            }
-            fVar2 = (pfVar4[2] - pfVar5[2]) * (pfVar4[2] - pfVar5[2]) +
-                    (pfVar4[1] - pfVar5[1]) * (pfVar4[1] - pfVar5[1]) +
-                    (*pfVar4 - *pfVar5) * (*pfVar4 - *pfVar5);
-            if (local_8 < fVar2) {
-                local_c = param_2[iVar6];
-                local_8 = fVar2;
-            }
-        }
-        iVar6 = iVar6 + 1;
-    } while (iVar6 < 10);
-    return local_c;
-}
 
 
 // 0x57b580

@@ -3,6 +3,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #define CEVENT_VEHDMGWEAPON_INLINE // the original inlines the CEventVehicleDamageWeapon ctor (0x4b91f0 + vtable store)
 #include "Task.h"
+#include "FleeRandom.h"
 #include "RdataConsts.h"
 #include <new>
 #include "DraftArg.h"
@@ -40,11 +41,6 @@ static float* PosOf_685cb0_682(CEntity* e) {
     return m ? &m->pos.x : &e->m_placement.x;
 }
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
-// rand() / 32768 * range, as the inlined random-number helper
-static int RandomUpTo_682(double range) {
-    float f = (float)(unsigned short)rand() * (1.0 / 32768.0);
-    return (int)(f * range);
-}
 
 // 0x682ed0 target: ??0CTaskComplexWanderFlee@@QAE@HE@Z
 // 0x682f00
@@ -341,25 +337,6 @@ CTaskComplexSmartFleeEntity::~CTaskComplexSmartFleeEntity() {
         m_fleeFrom->CleanUpOldReference(&m_fleeFrom);
         return;
     }
-}
-
-// 0x6843c0
-CTask* CTaskComplexSmartFleeEntity::CreateSubTask(int type) {
-    switch (type) {
-        case 203:
-            return new CTaskSimpleStandStill(RandomUpTo_682(50.0), false, false, 8.0f);
-        case 910: {
-            field_34 = gTimeMs;
-            field_38 = m_posCheckPeriod;
-            field_3c = 1;
-            CEntity* e = m_fleeFrom;
-            m_pos = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
-            return new CTaskComplexSmartFleePoint(&m_pos, m_pedScream, m_safeDistance, m_time);
-        }
-        case 1302:
-            return 0;
-    }
-    return 0;
 }
 
 // 0x684570
@@ -680,14 +657,6 @@ CTaskComplexFleeEntity::CTaskComplexFleeEntity(CEntity* e, bool a, float b, int 
     this->m_posChangeTolerance = f;
     CEntity** slot = &m_entity;
     if (*slot) (*slot)->RegisterReference(slot);
-}
-
-// 0x683a00
-void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed* ped) {
-    CTask* t = (ped->m_intelligence)->m_TaskMgr.primary[4];
-    if (t && t->GetTaskType() == 912) {
-        ((CTaskComplexWander*)t)->SetPathNodesFrom((CTaskComplexWander*)m_pSubTask);
-    }
 }
 
 // 0x683a40

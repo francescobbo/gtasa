@@ -213,18 +213,6 @@ void Func_7788f0(unsigned limit, int param) {
     }
 }
 
-// 0x778970
-void Func_778970(char* p) {
-    int n = ((tMemBlockHeader*)p)[-1].size + 0x10;
-    int idx = ((tMemBlockHeader*)p)[-1].idx;
-    gLiveBlockCount = gLiveBlockCount + 1;
-    gLiveBlockBytes = gLiveBlockBytes + n;
-    if (idx != -1) {
-        g_d18988[idx] += n;
-        g_d18984[idx] += 1;
-    }
-}
-
 // 0x7789b0
 void Func_7789b0(char* p) {
     if (p) {

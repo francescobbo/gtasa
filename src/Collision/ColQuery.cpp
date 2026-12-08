@@ -192,21 +192,7 @@ extern char g_c100bb; // 0xc100bb
 extern float gTimeStep;        // 0xc0fd50
 static CVector* EntityPos_54a2(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
-// 0x54bfe0
-bool Func_54bfe0(CColTriangle** param_1) {
-    void* iVar1;
-    CColTriangle* v = *param_1;
-
-    if (v != 0) {
-        gDraft_bffbb4 = gDraft_bffbb4 + 1;
-        iVar1 = RwMemoryMove(v);
-        if (iVar1 != *param_1) {
-            *param_1 = (CColTriangle*)iVar1;
-            return true;
-        }
-    }
-    return false;
-}
+bool Func_54bfe0(CColTriangle** param_1); // 0x54bfe0 (ColTriangleMove.cpp)
 
 // 0x54ba50
 void Draft_54ba50() {

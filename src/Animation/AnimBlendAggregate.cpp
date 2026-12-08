@@ -1615,21 +1615,6 @@ bool CAnimBlendNode::Update(float* trans, CQuaternion* rot, float weight) {
     return looped;
 }
 
-// to unit length (identity w when zero)
-// 0x4dbc80
-void CQuaternion::Normalise() {
-    float l2 = y * y + x * x + z * z + w * w;
-    if (l2 == 0.0f) {
-        w = 1.0f;
-        return;
-    }
-    float inv = 1.0f / (float)sqrt(l2);
-    x *= inv;
-    y *= inv;
-    z *= inv;
-    w *= inv;
-}
-
 __forceinline static float PartialBlend_4db(CAnimBlendNode** nodes, bool skipFlag400) {
     float sum = 0.0f;
     if (nodes[0])
@@ -2714,27 +2699,6 @@ CAnimBlendAssociation* GetAssoc(RwObject* clump, int, CAnimBlendHierarchy* hier)
         if (link[4] == hier)
             return CAnimBlendAssociation::FromLink(link);
     return 0;
-}
-
-// like 0x4ddc10, synced to the given association (if movement)
-// 0x4ddca0
-CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(RwObject* clump_, CAnimBlendAssociation* sync, int group, int id) {
-    RwObject* clump = clump_;
-    CAnimBlendAssociation* a = gAnimAssocGroups[group].CopyAnimation(id);
-    void** list = *RWPLUGINOFFSET(void**, clump, gPluginAnim);
-    bool isMove = (a->flags >> 5) & 1;
-    if (isMove && sync) {
-        a->SyncAnimation(sync);
-        a->flags |= 1;
-    } else
-        a->Start(0.0f);
-    void** link = a->link;
-    if (*list)
-        ((void**)*list)[1] = link;
-    link[0] = *list;
-    link[1] = list;
-    *list = link;
-    return a;
 }
 
 // blends the anim in at delta: others of the same kind (partial flag 0x10, flag 0x8000) fade out

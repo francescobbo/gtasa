@@ -205,6 +205,21 @@ void CQuaternion::Func_5b2d00(float rx, float ry, float rz) {
     z = cxsy * cz - sxcy * sz;
 }
 
+// to unit length (identity w when zero)
+// 0x4dbc80
+void CQuaternion::Normalise() {
+    float l2 = y * y + x * x + z * z + w * w;
+    if (l2 == 0.0f) {
+        w = 1.0f;
+        return;
+    }
+    float inv = 1.0f / (float)sqrt(l2);
+    x *= inv;
+    y *= inv;
+    z *= inv;
+    w *= inv;
+}
+
 // spherical interpolation from a to b by t (theta = their angle, 1/sin(theta) given); b when theta is 0,
 // the shorter way round past pi/2
 

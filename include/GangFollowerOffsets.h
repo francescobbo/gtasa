@@ -1,7 +1,7 @@
 #pragma once
 // x, y offsets of the gang follower slots (16 pairs) and their spacing (+0x80); one global at
-// 0xca6da0, built by its static initializer (ctor 0x6c2f30 in Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp, which still has
-// its own copy of this struct). Name from behaviour (no RTTI or string names it).
+// 0xca6da0, built by its static initializer (ctor 0x6c2f30 in Tasks/TaskTypes/GangFollowerOffsets.cpp; the global
+// stays in Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp). Name from behaviour (no RTTI or string names it).
 struct CGangFollowerOffsets {
     CGangFollowerOffsets();
     ~CGangFollowerOffsets() {}        // the atexit dtor 0x89de10 is a plain ret

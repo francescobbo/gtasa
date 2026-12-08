@@ -207,11 +207,7 @@ void InitialiseAudioTimeAndAttenuation() {
     gAudioStartTimeMs = CAEAudioUtility::GetCurrentTimeInMS();
 }
 
-// 0x5d46e0
-void LoadPedAudioBanks() {
-    AEAudioHardware.LoadSoundBank(0, 0x29);
-    AEAudioHardware.LoadSoundBank(0x80, 0x20);
-}
+void LoadPedAudioBanks(); // 0x5d46e0
 
 // 0x5d4700
 void InitialisePedSpeechState() {
@@ -343,15 +339,7 @@ void CAECollisionAudioEntity::Initialise() {
     m_LastBulletHitSoundID = -1;
 }
 
-// 0x5d4b30
-void InitialisePoliceScannerState() {
-    g_bf1304 = 0.0f;
-    g_bf135c = 0;
-    g_bf1309 = 0;
-    g_bf1358 = 0;
-    g_bf1354 = 0;
-    gScannerCurrentReport = 0;
-}
+void InitialisePoliceScannerState(); // 0x5d4b30
 
 void Func_59cbe0();  // 0x59cbe0
 void CdStreamRead(); // 0x59cbf0

@@ -1621,16 +1621,6 @@ bool CPlayerInfo::Func_5ef730() {
     return true;
 }
 
-// 0x5ef770
-bool CPlayerInfo::Func_5ef770() {
-    CPlayerInfoSaveStructure s;
-    int size;
-    Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, 0x28);
-    s.Extract(this);
-    return true;
-}
-
 float Func_56f540(unsigned short stat);           // 0x56f540
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(unsigned short stat, float v);  // 0x570900

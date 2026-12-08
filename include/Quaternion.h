@@ -5,7 +5,7 @@
 class CQuaternion {
 public:
     void Get(struct RwMatrix* rwMatrix);                                 // 0x5b27a0 the rotation into a RwMatrix (gta-reversed)
-    void Normalise();                                            // 0x4dbc80 (Animation/AnimBlendAggregate.cpp: the interpolated frame's rotation)
+    void Normalise();                                            // 0x4dbc80 (Core/Quaternion.cpp: the interpolated frame's rotation)
     void Set(struct CVector* axis, float angle);                  // 0x5b2e20 from an axis and an angle (gta-reversed Set(RwV3d*, float))
     void Multiply(const CQuaternion* p0, const CQuaternion* p1); // 0x5b2890 this = p0 * p1, Hamilton product (gta-reversed Multiply(a, b): name by behaviour)
     void Func_5b2930(const float* m);                            // 0x5b2930

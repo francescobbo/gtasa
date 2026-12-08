@@ -2973,14 +2973,6 @@ void CMenuMgr::DrawFrontEnd() {
     DrawBackgroundAndPage();
 }
 
-// 0x590230
-bool CPad::Func_590230() {
-    if (gMouseCur.wheelUp && !gMouseOld.wheelUp) {
-        return true;
-    }
-    return false;
-}
-
 // 0x590250
 bool CPad::Func_590250() {
     if (gMouseCur.wheelDown && !gMouseOld.wheelDown) {
