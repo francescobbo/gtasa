@@ -102,6 +102,7 @@ bool VkDown(int vk, const bool* ks) {
 std::deque<MSG> gQueue;
 HWND gMainWindow;  // the first window created: the game has one
 std::vector<bool> gAutoDown(256);  // keys an autokeys press holds
+extern "C" void PortToggleFullscreen();  // rw/rwapi.cpp: Cmd/Alt+Enter
 float gMouseDx, gMouseDy, gWheel;
 bool gResized;  // the window's pixel size changed: PortWindowResized at the next message poll
 BYTE gMouseButtons[8];
@@ -223,11 +224,7 @@ void Pump() {
             // game has no windowed mode). The game does not see the key.
             if ((e.key.scancode == SDL_SCANCODE_RETURN || e.key.scancode == SDL_SCANCODE_KP_ENTER) &&
                 (e.key.mod & (SDL_KMOD_GUI | SDL_KMOD_ALT))) {
-                port::Window* w = gMainWindow ? port::WindowFrom(gMainWindow) : nullptr;
-                if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && w && w->sdl) {
-                    SDL_Window* sw = (SDL_Window*)w->sdl;
-                    SDL_SetWindowFullscreen(sw, !(SDL_GetWindowFlags(sw) & SDL_WINDOW_FULLSCREEN));
-                }
+                if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) PortToggleFullscreen();
                 break;
             }
             VkEntry k = VkFromScancode(e.key.scancode);
