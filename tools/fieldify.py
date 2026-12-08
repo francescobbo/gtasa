@@ -14,14 +14,14 @@ Why: an offset is right for one layout only. A named field is right for every la
 code should not change; ./match decides (see "Verify" below).
 
 How: libclang parses each unit as i686-pc-windows-msvc (the MSVC record layout; tools/clangdb.py flags when
-msvc/ exists, else port/macos/check.py --abi32 flags). A site is `*` of a cast to `T*` of `B + K`, where K is
+msvc/ exists, else port/posix/check.py --abi32 flags). A site is `*` of a cast to `T*` of `B + K`, where K is
 an integer constant and B is a pointer to a class, cast to a char pointer or to an integer. K is looked up in
 the class's layout (bases, nested structs, arrays): a field that starts at K and has T's size gives
 `p->field`, a field that starts at K with another type or size gives `(*(T*)&p->field)`. Anything else is
 reported, not changed: no field at K (the header needs it), K inside a field, the vtable pointer, a base
 that is an int/char* variable (drafts: `int self`), a macro that does more than the access.
 Only sites in .cpp files are changed (a header site is reported). After the edit each changed file must
-still compile in every gate (check.py arm64 and --abi32 where port/macos exists, else clangdb flags); a
+still compile in every gate (check.py arm64 and --abi32 where port/posix exists, else clangdb flags); a
 file that fails is bisected and the failing sites are left as they were.
 
 Usage:
@@ -126,7 +126,9 @@ def init():
 
 def gate_flags():
     """[(name, clang args without the compiler, -fsyntax-only or the file)]: every gate a changed file must pass."""
-    port = os.path.join(ROOT, "port", "macos", "check.py")
+    # the port folder was port/macos, now port/posix (branch macos-port): take whichever exists
+    port = next((q for q in (os.path.join(ROOT, "port", d, "check.py") for d in ("posix", "macos"))
+                 if os.path.exists(q)), os.path.join(ROOT, "port", "posix", "check.py"))
     gates = []
     if os.path.exists(port):
         sys.path.insert(0, os.path.dirname(port))
@@ -151,7 +153,7 @@ def layout_flags(gates):
     """The 32-bit MSVC parse: real MSVC headers if there, else the port's --abi32 setup."""
     d = dict(gates)
     if not d.get("msvc-headers") and not d.get("abi32"):
-        sys.exit("fieldify: no 32-bit MSVC parse available: needs msvc/ (tools/clangdb.py) or port/macos/check.py")
+        sys.exit("fieldify: no 32-bit MSVC parse available: needs msvc/ (tools/clangdb.py) or port/posix/check.py")
     return d.get("msvc-headers") or d["abi32"]
 
 
