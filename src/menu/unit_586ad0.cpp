@@ -2144,7 +2144,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         }
         if (text) {
             float x, y;
-            if (gSaveSlotState[i - 1] == 0 && type >= 1 && type <= 8) {
+            if (gSaveSlotState[i - 1] == 0 && type >= 1 && type <= 8) { // sic: state before type, entry 0 reads 0xca3c50 (as 0x58de70)
                 y = Func_587080((float)ey);
                 x = Func_587040((float)ex + Func_587040(25.0f));
                 PrintString(x, y, text);

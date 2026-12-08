@@ -4069,6 +4069,8 @@ void CAutomobile::ProcessControl() {
             unsigned char st = m_typeStatus >> 3;
             bool apply = false;
             if (st == 3) {
+                // sic: no check for index -1 (no hydraulics); the original then reads the row before the table
+                // (0xcb9220 = 0.004f, 0xcb9228 = an RpClump*), so the test is false in practice
                 if ((gHydraulics_6ce[m_vehicleSpecialColIndex][6] > 0.5f && gHydraulics_6ce[m_vehicleSpecialColIndex][7] > 0.5f) || (gHydraulics_6ce[m_vehicleSpecialColIndex][8] > 0.5f && gHydraulics_6ce[m_vehicleSpecialColIndex][9] > 0.5f))
                     apply = true;
             }

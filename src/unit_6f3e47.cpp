@@ -1221,7 +1221,8 @@ void CBuoyancy::FindWaterLevelNorm(const CVector* vecInitialZPos, CVector* outVe
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-float gBranchDraft_94a684 = 2.5f; // 0x94a684
+// damage factor per component group (the group 0x6f5330 returns, 0..6; name by behaviour)
+float gDamageGroupFactor[7] = {2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f}; // 0x94a684
 float gBranchDraft_94a6f0 = 1.0f; // 0x94a6f0
 
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2); // 0x6f5330
@@ -1237,7 +1238,7 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
     char sub;
     Func_6f5330(part, (unsigned int*)&comp, &sub); // the original passes this in ecx too; 0x6f5330 ignores it
     int group = comp;
-    float dmg = (&gBranchDraft_94a684)[group] * param_4;
+    float dmg = gDamageGroupFactor[group] * param_4;
     if (part == 0xf)
         dmg = (float)(dmg * 0.6000000238418579);
     if (150.0f >= dmg)
