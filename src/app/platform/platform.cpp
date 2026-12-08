@@ -22,6 +22,9 @@
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
 
 // Block of globals at 0xca3dac (see SingleInstance.cpp); names from usage only.
+#ifdef GTA_PORT
+int PortFrameRate(); // port/posix/game/debugstart.cpp
+#endif
 int gKeyboardInputDeviceType; // 0xca3dc4 (= rsKEYBOARD 0)
 int gMouseInputDeviceType; // 0xca3dd0 (= rsMOUSE 1)
 int gPadInputDeviceType; // 0xca3ddc (= rsPAD 2)
@@ -143,7 +146,11 @@ int RsInitialize() {
     gWindowTitle = "GTA: San Andreas";
     gScreenW = 640;
     gScreenH = 480;
+#ifdef GTA_PORT
+    gMaxFPS = PortFrameRate(); // the frame limiter's rate: 30, or GTA_FPS (port/posix/game/debugstart.cpp)
+#else
     gMaxFPS = 30;
+#endif
     gQuitFlag = 0;
     gKeyboardInputDeviceType = 0;
     gKeyboardHandler = 0;
