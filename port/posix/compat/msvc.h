@@ -4,6 +4,8 @@
 #ifdef __cplusplus
 #include <cstddef>
 #include <cstdint>
+#include <new>
+#define __PLACEMENT_NEW_INLINE // MSVC's guard of placement new: include/PlacementNew.h defines it only without <new>
 #else
 #include <stddef.h>
 #include <stdint.h>
