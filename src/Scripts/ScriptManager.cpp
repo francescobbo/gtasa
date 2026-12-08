@@ -589,7 +589,7 @@ loaded:
     gLargestExclusive_abbe30 = 0;
     ReadMissionInfo();
     if (!g_bffbe0)
-        gStreamedScripts.Init();
+        gStreamedScripts.ReadStreamedScriptData(); // 0x475f50: the sizes and script-file index of each registered streamed script
     gForcedCarModel = -1;
     g_abbe1c = 0.0f;
     g_abbe29 = 0;
