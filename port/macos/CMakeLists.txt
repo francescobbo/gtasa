@@ -23,7 +23,12 @@ set(GTA_DIALECT
 # RenderWare on librw (rw/): compiled like the game, linked into it and into the port's tests
 file(GLOB GTA_PORT_RW_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/rw/*.cpp")
 add_library(gta_rw OBJECT ${GTA_PORT_RW_SOURCES})
-add_library(gta_game STATIC ${GTA_GAME_SOURCES} $<TARGET_OBJECTS:gta_rw>)
+# the game's hand-written static initializers, called from main before WinMain (initializers.py)
+set(GTA_INITIALIZERS_CPP "${CMAKE_CURRENT_BINARY_DIR}/game_initializers.cpp")
+add_custom_command(OUTPUT "${GTA_INITIALIZERS_CPP}"
+    COMMAND python3 "${CMAKE_CURRENT_SOURCE_DIR}/initializers.py" "${GTA_ROOT}/src" "${GTA_INITIALIZERS_CPP}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/initializers.py" ${GTA_GAME_SOURCES})
+add_library(gta_game STATIC ${GTA_GAME_SOURCES} "${GTA_INITIALIZERS_CPP}" $<TARGET_OBJECTS:gta_rw>)
 # headers live next to their unit: every src/ folder that holds one is on the include path
 file(GLOB_RECURSE GTA_SRC_HEADERS "${GTA_ROOT}/src/*.h")
 set(GTA_SRC_INCLUDE_DIRS "")
