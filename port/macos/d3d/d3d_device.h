@@ -21,15 +21,29 @@ namespace d3d {
 
 class Device;
 
-// COM boilerplate: reference count, no interfaces to query
-template <class I>
-struct Com : I {
+// COM boilerplate: reference count, no interfaces to query. As in D3D9, what the device binds (textures, streams,
+// indices, declarations) it holds by an internal reference: Release() returns the public count alone, and the
+// object lives until both are 0. RW relies on it: its vertex declaration cache (0x82f460) drops an entry when
+// Release() returns 0, while the device may still have the declaration set.
+struct ComBase {
     ULONG refs = 1;
+    ULONG bound = 0;
+    virtual ~ComBase() {}
+};
+template <class I>
+struct Com : I, ComBase {
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void** out) override { if (out) *out = nullptr; return E_NOINTERFACE; }
     ULONG STDMETHODCALLTYPE AddRef() override { return ++refs; }
-    ULONG STDMETHODCALLTYPE Release() override { ULONG r = --refs; if (r == 0) delete this; return r; }
+    ULONG STDMETHODCALLTYPE Release() override { ULONG r = --refs; if (r == 0 && bound == 0) delete this; return r; }
     virtual ~Com() {}
 };
+// the device's internal reference
+inline void ComBind(IUnknown* p) { if (p) dynamic_cast<ComBase*>(p)->bound++; }
+inline void ComUnbind(IUnknown* p) {
+    if (!p) return;
+    ComBase* c = dynamic_cast<ComBase*>(p);
+    if (--c->bound == 0 && c->refs == 0) delete c;
+}
 
 // IDirect3DResource9 methods shared by every resource
 template <class I, D3DRESOURCETYPE TYPE>
