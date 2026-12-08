@@ -45,8 +45,6 @@
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "Camera.h"
-int _strnicmp(const char* a, const char* b, unsigned int n); // 0x87df70 (__strnicmp)
-const char* strchr(const char* s, int c); // 0x8533d0 (_strchr)
 struct CVector;
 void SetEntryExitFlagByName(const char* name, int flag, char on); // 0x4419d0
 void TransformEntryExitPosition(CVector* pos);                    // 0x441c00

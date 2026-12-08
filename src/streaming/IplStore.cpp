@@ -24,8 +24,6 @@
 #include "Pools.h"
 #include "IplPool.h"
 #include "IplBinaryHeader.h"
-int _strnicmp(const char* a, const char* b, unsigned int n); // 0x87df70 (__strnicmp)
-const char* strchr(const char* s, int c); // 0x8533d0 (_strchr)
 CQuadTreeNode* gIplQuadTree; // 0x95bbb8
 CIplPool* gIplPool; // 0x95bbbc
 
