@@ -41,19 +41,19 @@
 // Declarations the other pieces of the old Entity/Ped/PedScriptedTaskRecordData.cpp had at file level.
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FindPedType(const char* name);
-CDecisionMakers* gDecisionMakers; // 0xc97e78
+extern CDecisionMakers* gDecisionMakers; // 0xc97e78
 CAcquaintance* gPedRelations_c98f80; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
-ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
+extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
 CTask* GetScriptedBrainTask(void* ped);                                          // 0x657d00 (Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
-int g_c97e80; // 0xc97e80
+extern int g_c97e80; // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
 bool GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-int gScanIntervalMs = 500; // 0x94571c scan interval (ms)
-int g_945720_623 = 3000; // 0x945720
-int g_945724_623 = 200; // 0x945724
+extern int gScanIntervalMs; // 0x94571c scan interval (ms)
+extern int g_945720_623; // 0x945720
+extern int g_945724_623; // 0x945724
 extern float g_c97e7c;                                              // 0xc97e7c
 bool IsPlayerInSpecialArea();                                           // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                               // 0x620010

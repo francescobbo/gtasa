@@ -41,7 +41,7 @@
 // Declarations the other pieces of the old Entity/Ped/PedScriptedTaskRecordData.cpp had at file level.
 extern const char* gPedTypeNames_945a60[32]; // 0x945a60 (defined in PedScriptedTaskRecordData.cpp)
 extern CDecisionMakers* gDecisionMakers; // 0xc97e78
-CAcquaintance* gPedRelations_c98f80; // 0xc98f80
+extern CAcquaintance* gPedRelations_c98f80; // 0xc98f80
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;

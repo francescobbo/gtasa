@@ -90,7 +90,7 @@ extern short gW_c35598;
 extern char gArr_c355a8 [0x190];
 extern char gArr_c35738 [0x190];
 extern char gArr_c358c8 [0x190];
-char g_c35de8[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
+extern char g_c35de8[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
 extern char gArr_c36168 [0x190];
 extern const char* gHudZoneNameNext;
 extern unsigned char g_cb92d3;
@@ -137,7 +137,7 @@ void SetUserFilesWorkDir();                      // 0x548800
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned char gB_c354ba;
 extern unsigned char gCounterOn_c354c4 [4];
-unsigned gBreathBarDueTime; // 0xc3552c (last time the breath bar was due)
+extern unsigned gBreathBarDueTime; // 0xc3552c (last time the breath bar was due)
 extern int gD_c35530;
 extern int g_c35534;
 extern int g_c35538;
@@ -270,7 +270,7 @@ void Func_572640(int a);                               // 0x572640
 __declspec(noinline) void Func_594c80(const char* a, int b);   // 0x594c80
 extern CAudioEngine AudioEngine;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
-char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
+extern char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
 extern tSpriteNameMask gFrontendSprites3_940988[2];
 void Func_54d6c0(); // 0x54d6c0
 void Func_54d6e0(); // 0x54d6e0
@@ -458,7 +458,7 @@ void GxtStrncpy(char* dst, const char* src, unsigned short n);                  
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
 bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
-char g_c35a68_595[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
+extern char g_c35a68_595[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
 extern float g_c354c8;            // 0xc354c8
 extern short g_c36304;            // 0xc36304
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
@@ -476,7 +476,7 @@ void Func_5998d0();                     // 0x5998d0
 void Func_5992a0(int a);                // 0x5992a0
 extern const char* gDisplayedName;
 extern int g_c35a58;                    // 0xc35a58: state 0 off, 1 hold, 2 fade in, 3 fade out, 4 fade to next
-int gNameFade; // 0xc35a5c fade (0..1000)
+extern int gNameFade; // 0xc35a5c fade (0..1000)
 extern int g_c35a60;                    // 0xc35a60: time shown (ms)
 extern char g_abbe20;
 extern int g_9e22a4;                    // 0x9e22a4
@@ -513,12 +513,12 @@ void Func_736da0(float a);                 // 0x736da0
 float Func_56f540(unsigned short stat);   // 0x56f540
 int CGameLogic_IsCoopGameGoingOn();              // 0x444000
 extern char g_bd6f3d;           // 0xbd6f3d
-char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
+extern char gSubtitleDrawnInCutscene; // 0xc36324 (the subtitle was drawn in a cutscene)
 extern char g_abbe37;           // 0xabbe37 (script-set subtitle position)
-char g_c36302; // 0xc36302 (a wider HUD element shown)
-float g_c354f0_598; // 0xc354f0 (slide position)
-float g_c354d4_598; // 0xc354d4 (alpha)
-float g_c354dc_599; // 0xc354dc (text alpha)
+extern char g_c36302; // 0xc36302 (a wider HUD element shown)
+extern float g_c354f0_598; // 0xc354f0 (slide position)
+extern float g_c354d4_598; // 0xc354d4 (alpha)
+extern float g_c354dc_599; // 0xc354dc (text alpha)
 extern float gTimeStep;    // 0xc0fd50
 extern char g_abb8f6;                  // 0xabb8f6 (which pass draws the style 3 text)
 static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
@@ -534,19 +534,19 @@ static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigne
     Font_736db0(c);
     FontSetColor(*gHudColours.GetRGBA(&c, colour));
 }
-float g_c354f4_599; // 0xc354f4 (slide position)
-float g_c354d8_599; // 0xc354d8 (alpha)
+extern float g_c354f4_599; // 0xc354f4 (slide position)
+extern float g_c354d8_599; // 0xc354d8 (alpha)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
 extern float gNearClip;                                                                                       // 0xccef2c (sprite near z)
 extern char gStarsShown_c36338;
-unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
+extern unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 struct CTask;
 extern float g_bfc054;                                 // 0xbfc054 (the scope centre, screen fraction)
 extern float g_bfc050;                                 // 0xbfc050
-int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
+extern int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
-char** gDefaultCrosshairTexture; // 0xc36314 (the default crosshair texture)
+extern char** gDefaultCrosshairTexture; // 0xc36314 (the default crosshair texture)
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
 static inline int Weapon_59a(CPlayerPed* p) {
@@ -659,7 +659,7 @@ extern float g_9409e0;
 extern float g_9409fc;
 extern float g_940a1c;
 extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
-short g_c0076c; // 0xc0076c (pad state, see 0x591590)
+extern short g_c0076c; // 0xc0076c (pad state, see 0x591590)
 extern short g_c004fc;
 short g_c0078a; // 0xc0078a
 short g_c0051a; // 0xc0051a
@@ -730,7 +730,7 @@ static inline void CountRows_59e(CMenuPanel* m) {
         }
     }
 }
-unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (g_bc5dc1) is 128 * 4 + 1
+extern unsigned gCarColours[128]; // 0xbc5bc0 (RGB); 128 entries: the gap to the next global (g_bc5dc1) is 128 * 4 + 1
 extern short gMouseWheelUp; // 0xc00756 (mouse wheel up, see 0x59d820)
 extern short g_c004e6; // 0xc004e6
 extern short gMouseWheelDown; // 0xc00758 (mouse wheel down)

@@ -270,7 +270,7 @@ void Func_572640(int a);                               // 0x572640
 __declspec(noinline) void Func_594c80(const char* a, int b);   // 0x594c80
 extern CAudioEngine AudioEngine;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
-char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
+extern char gMenuBackgroundSet; // 0xc35454 background set in use (0 = frontend2)
 extern tSpriteNameMask gFrontendSprites3_940988[2];
 void Func_54d6c0(); // 0x54d6c0
 void Func_54d6e0(); // 0x54d6e0
@@ -458,7 +458,7 @@ void GxtStrncpy(char* dst, const char* src, unsigned short n);                  
 void ExpandKeyTokens(char* s);                                                                    // 0x6cbc50
 bool GxtStrncmp(const char* a, const char* b, unsigned short n);                                  // 0x6cb700
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
-char g_c35a68_595[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
+extern char g_c35a68_595[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
 extern float g_c354c8;            // 0xc354c8
 extern short g_c36304;            // 0xc36304
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
@@ -644,7 +644,7 @@ extern float gLoadingBarTime_c36448;
 extern float g_c3643c;                     // 0xc3643c
 extern char g_c36378 [16];
 void RemoveTxdSlot(int slot);          // 0x766310
-int gLoadingCount_940a08 = -1; // 0x940a08 loading steps so far (0x8c in all)
+extern int gLoadingCount_940a08; // 0x940a08 loading steps so far (0x8c in all)
 extern int gLoadingFirst_940a0c;
 extern float gLoadingProgress;   // 0xc36440: percent
 extern float gLoadingLastTime;   // 0xc3644c: seconds
@@ -660,7 +660,7 @@ extern float g_9409e0;
 extern float g_9409fc;
 extern float g_940a1c;
 extern char gStatNameBuf[356]; // 0xbfe9b0 scratch string buffer
-short g_c0076c; // 0xc0076c (pad state, see 0x591590)
+extern short g_c0076c; // 0xc0076c (pad state, see 0x591590)
 extern short g_c004fc;
 extern short g_c0078a;
 extern short g_c0051a;

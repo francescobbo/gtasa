@@ -35,6 +35,9 @@
 #include "ScriptedEffectPairs.h"
 #include "DataGlobalsC.h"
 #include "Common.h"
+
+// This unit inlines the ctor (0x654b70 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
 // CTaskSimpleStandStill's ctor and dtor: the original defines them in the object that spans
 // 0x6513d0-0x65d753 (out-of-line copies 0x651550/0x6515a0, inlined into Clone 0x658270, the
 // local at 0x657b35 and ??_G 0x659e00). Our split units can't share a TU, so they're inline here.

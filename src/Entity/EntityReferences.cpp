@@ -125,10 +125,10 @@ void Func_6f9070();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
 void RequestModel_408b00(int id, int flags);   // 0x408b00
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
-char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
+extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodPairs_c07788;
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
-float gLodListZShift = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
+extern float gLodListZShift; // 0x940158 (-100: z shift for the lod list pass)
 extern CVector gStreamPos;
 class CTimeInfo;
 extern unsigned short gScanCode;             // 0xc100c0
@@ -274,7 +274,7 @@ enum StatReaction {
     STATREACT_ExerciseInterval = 42,
     STATREACT_LungStatInterval = 45,
 };
-float gStatReactions_c0c138[0x3c]; // 0xc0c138 one per stat line of AR_STATS.DAT (runs to gIntStats_c0c228)
+extern float gStatReactions_c0c138[0x3c]; // 0xc0c138 one per stat line of AR_STATS.DAT (runs to gIntStats_c0c228)
 extern float g_9407cc;
 extern float g_9407d0;
 extern float g_9407d4;
@@ -313,10 +313,10 @@ unsigned char Func_56fd00(float* p, float v); // 0x56fd00
 extern int gIntStats_c0c228[0xdf];                         // 0xc0c228
 extern int gStatsB[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern char gStatsC[8];                             // 0xc0bc28 (a mission pack name, or empty)
-unsigned gStatTimers[11]; // 0xc0c700 stat timers in ms (to 0xc0c72c)
+extern unsigned gStatTimers[11]; // 0xc0c700 stat timers in ms (to 0xc0c72c)
 extern CAudioEngine AudioEngine;                      // 0x93c998
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-CEntity* gLastVehicle_c0c744; // 0xc0c744 (registered reference)
+extern CEntity* gLastVehicle_c0c744; // 0xc0c744 (registered reference)
 extern unsigned char gPlayerIndex;      // 0xc100bc
 void Func_573e70(int n);                // 0x573e70
 extern unsigned gLungStatTime_573;
@@ -592,262 +592,14 @@ extern unsigned char gPlayerIndex;       // 0xc100bc
 extern char gCheated;                 // 0x9e0cb4
 extern char gGxtBuf2 [552];
 extern short gCurrStatId;
-CStatLineEntry gStatCat0_940200[25] = { // 0x940200 25 entries: first 0xff9d end entry at index 24 (FormatStatLine walks to it)
-    {21, 10, 1, 0, 0},
-    {22, 10, 1, 0, 0},
-    {64, 10, 1, 0, 0},
-    {225, 10, 1, 0, 0},
-    {25, 10, 1, 0, 0},
-    {23, 10, 1, 0, 0},
-    {160, 10, 1, 0, 0},
-    {223, 10, 1, 0, 0},
-    {229, 10, 1, 0, 0},
-    {230, 10, 1, 0, 0},
-    {164, 0, 1, 1, 0},
-    {81, 10, 0, 0, 0},
-    {330, 0, 1, 1, 0},
-    {170, 0, 1, 0, 0},
-    {135, 0, 1, 0, 0},
-    {184, 0, 0, 0, 0},
-    {186, 0, 0, 0, 0},
-    {188, 0, 0, 0, 0},
-    {185, 0, 0, 0, 0},
-    {187, 0, 0, 0, 0},
-    {189, 0, 0, 0, 0},
-    {190, 0, 0, 0, 0},
-    {200, 0, 1, 0, 0},
-    {233, 0, 1, 0, 0},
-    {0xff9d, 0, 0, 0, 0},
-};
-CStatLineEntry gStatCat1_940298[20] = { // 0x940298 20 entries: first 0xff9d end entry at index 19
-    {53, 3, 0, 0, 0},
-    {13, 3, 1, 0, 0},
-    {14, 3, 1, 0, 0},
-    {15, 3, 1, 0, 0},
-    {16, 3, 1, 0, 0},
-    {30, 3, 1, 0, 0},
-    {31, 3, 1, 0, 0},
-    {33, 3, 1, 0, 0},
-    {54, 3, 1, 0, 0},
-    {55, 3, 1, 0, 0},
-    {20, 3, 1, 0, 0},
-    {62, 3, 1, 0, 0},
-    {35, 3, 0, 0, 0},
-    {37, 3, 0, 0, 0},
-    {334, 3, 0, 1, 0},
-    {38, 3, 0, 0, 0},
-    {39, 3, 0, 0, 0},
-    {41, 3, 0, 0, 0},
-    {40, 3, 0, 0, 0},
-    {0xff9d, 0, 0, 0, 0},
-};
-CStatLineEntry gStatCat2_940310[6] = { // 0x940310 6 entries: first 0xff9d end entry at index 5
-    {328, 0, 1, 1, 0},
-    {329, 0, 1, 1, 0},
-    {126, 0, 1, 0, 0},
-    {127, 0, 1, 0, 0},
-    {128, 0, 1, 0, 0},
-    {0xff9d, 0, 0, 0, 0},
-};
-CStatLineEntry gStatCat3_940338[25] = { // 0x940338 25 entries: first 0xff9d end entry at index 24
-    {191, 0, 0, 0, 0},
-    {192, 0, 0, 0, 0},
-    {182, 0, 0, 0, 0},
-    {183, 0, 0, 0, 0},
-    {194, 0, 0, 0, 0},
-    {131, 0, 1, 0, 0},
-    {132, 0, 1, 0, 0},
-    {133, 0, 1, 0, 0},
-    {155, 0, 0, 0, 0},
-    {217, 0, 0, 0, 0},
-    {218, 0, 0, 0, 0},
-    {325, 0, 1, 1, 0},
-    {324, 0, 1, 1, 0},
-    {120, 0, 1, 0, 0},
-    {121, 0, 1, 0, 0},
-    {122, 0, 1, 0, 0},
-    {123, 0, 1, 0, 0},
-    {124, 0, 1, 0, 0},
-    {125, 3, 1, 0, 0},
-    {129, 0, 1, 0, 0},
-    {130, 0, 1, 0, 0},
-    {216, 0, 1, 0, 0},
-    {176, 0, 0, 0, 0},
-    {177, 0, 1, 0, 0},
-    {0xff9d, 0, 0, 0, 0},
-};
-CStatLineEntry gStatCat4_9403d0[14] = { // 0x9403d0 14 entries: first 0xff9d end entry at index 13
-    {323, 0, 1, 1, 0},
-    {234, 0, 0, 0, 0},
-    {235, 0, 0, 0, 0},
-    {337, 0, 0, 1, 0},
-    {236, 0, 0, 0, 0},
-    {237, 0, 0, 0, 0},
-    {238, 0, 0, 0, 0},
-    {163, 0, 0, 0, 0},
-    {239, 0, 0, 0, 0},
-    {240, 0, 0, 0, 0},
-    {331, 0, 1, 1, 0},
-    {332, 0, 1, 1, 0},
-    {333, 0, 1, 1, 0},
-    {0xff9d, 0, 0, 0, 0},
-};
-CStatLineEntry gStatCat5_940428[50] = { // 0x940428 50 entries: first 0xff9d end entry at index 49
-    {252, 0, 0, 1, 0},
-    {253, 0, 0, 1, 0},
-    {254, 0, 0, 1, 0},
-    {255, 0, 0, 1, 0},
-    {256, 0, 0, 1, 0},
-    {257, 0, 0, 1, 0},
-    {3, 7, 0, 0, 0},
-    {26, 7, 0, 0, 0},
-    {4, 7, 0, 0, 0},
-    {27, 7, 0, 0, 0},
-    {5, 7, 0, 0, 0},
-    {6, 7, 0, 0, 0},
-    {7, 7, 0, 0, 0},
-    {8, 7, 0, 0, 0},
-    {9, 7, 0, 0, 0},
-    {28, 7, 0, 0, 0},
-    {169, 0, 1, 1, 0},
-    {173, 0, 1, 1, 0},
-    {44, 9, 0, 0, 0},
-    {29, 7, 0, 0, 0},
-    {45, 9, 0, 0, 0},
-    {143, 0, 1, 1, 0},
-    {144, 0, 1, 1, 0},
-    {145, 0, 1, 1, 0},
-    {10, 7, 1, 0, 0},
-    {17, 9, 1, 0, 0},
-    {11, 7, 1, 0, 0},
-    {18, 9, 1, 0, 0},
-    {12, 7, 1, 0, 0},
-    {19, 9, 1, 0, 0},
-    {139, 7, 1, 0, 0},
-    {140, 0, 1, 0, 0},
-    {141, 4, 1, 0, 0},
-    {142, 4, 1, 0, 0},
-    {52, 9, 1, 0, 0},
-    {51, 9, 1, 0, 0},
-    {156, 0, 0, 0, 0},
-    {2, 7, 0, 0, 0},
-    {46, 5, 0, 0, 0},
-    {47, 5, 0, 0, 0},
-    {205, 0, 0, 0, 0},
-    {206, 0, 0, 0, 0},
-    {207, 0, 0, 0, 0},
-    {208, 0, 0, 0, 0},
-    {209, 0, 0, 0, 0},
-    {322, 0, 1, 1, 0},
-    {231, 0, 1, 1, 0},
-    {243, 0, 1, 1, 0},
-    {241, 0, 1, 1, 0},
-    {0xff9d, 0, 0, 0, 0},
-};
-CStatLineEntry gStatCat6_940558[87] = { // 0x940558 87 entries: first 0xff9d end entry at index 86
-    {146, 0, 1, 0, 0},
-    {147, 0, 1, 0, 0},
-    {157, 0, 0, 0, 0},
-    {152, 0, 0, 0, 0},
-    {159, 0, 0, 0, 0},
-    {153, 0, 0, 0, 0},
-    {158, 0, 0, 0, 0},
-    {151, 0, 0, 0, 0},
-    {149, 3, 0, 0, 0},
-    {150, 0, 0, 0, 0},
-    {161, 0, 0, 0, 0},
-    {162, 3, 0, 0, 0},
-    {210, 0, 0, 0, 0},
-    {171, 0, 0, 0, 0},
-    {36, 3, 0, 0, 0},
-    {213, 0, 0, 1, 0},
-    {214, 0, 0, 0, 0},
-    {201, 3, 0, 0, 0},
-    {202, 9, 0, 0, 0},
-    {154, 0, 0, 0, 0},
-    {166, 0, 0, 0, 0},
-    {167, 0, 0, 1, 0},
-    {168, 0, 0, 1, 0},
-    {246, 9, 0, 0, 0},
-    {247, 9, 0, 0, 0},
-    {248, 9, 0, 0, 0},
-    {249, 9, 0, 0, 0},
-    {250, 9, 0, 0, 0},
-    {172, 0, 0, 0, 0},
-    {48, 9, 0, 0, 0},
-    {212, 9, 0, 0, 0},
-    {221, 0, 0, 0, 0},
-    {220, 9, 0, 0, 0},
-    {219, 9, 0, 0, 0},
-    {49, 9, 0, 0, 0},
-    {222, 9, 0, 0, 0},
-    {174, 0, 0, 1, 0},
-    {175, 0, 0, 1, 0},
-    {179, 9, 0, 0, 0},
-    {178, 0, 0, 0, 0},
-    {211, 0, 0, 0, 0},
-    {215, 0, 0, 0, 0},
-    {258, 0, 0, 0, 0},
-    {259, 9, 0, 0, 0},
-    {260, 0, 0, 0, 0},
-    {261, 9, 0, 0, 0},
-    {262, 0, 0, 0, 0},
-    {263, 9, 0, 0, 0},
-    {264, 0, 0, 0, 0},
-    {265, 9, 0, 0, 0},
-    {266, 0, 0, 0, 0},
-    {267, 9, 0, 0, 0},
-    {268, 0, 0, 0, 0},
-    {269, 9, 0, 0, 0},
-    {270, 0, 0, 0, 0},
-    {271, 9, 0, 0, 0},
-    {272, 0, 0, 0, 0},
-    {273, 9, 0, 0, 0},
-    {274, 0, 0, 0, 0},
-    {275, 9, 0, 0, 0},
-    {276, 0, 0, 0, 0},
-    {277, 9, 0, 0, 0},
-    {278, 0, 0, 0, 0},
-    {279, 9, 0, 0, 0},
-    {280, 0, 0, 0, 0},
-    {281, 9, 0, 0, 0},
-    {282, 0, 0, 0, 0},
-    {283, 9, 0, 0, 0},
-    {284, 0, 0, 0, 0},
-    {285, 9, 0, 0, 0},
-    {286, 0, 0, 0, 0},
-    {287, 9, 0, 0, 0},
-    {288, 0, 0, 0, 0},
-    {289, 9, 0, 0, 0},
-    {290, 0, 0, 0, 0},
-    {291, 9, 0, 0, 0},
-    {292, 0, 0, 0, 0},
-    {293, 9, 0, 0, 0},
-    {294, 0, 0, 0, 0},
-    {295, 9, 0, 0, 0},
-    {296, 9, 0, 0, 0},
-    {297, 9, 0, 0, 0},
-    {298, 9, 0, 0, 0},
-    {299, 9, 0, 0, 0},
-    {300, 9, 0, 0, 0},
-    {301, 9, 0, 0, 0},
-    {0xff9d, 0, 0, 0, 0},
-};
-CStatLineEntry gStatCat7_940768[13] = { // 0x940768 13 entries: first 0xff9d end entry at index 12
-    {0, 0, 1, 1, 0},
-    {320, 0, 1, 1, 0},
-    {134, 0, 1, 0, 0},
-    {136, 0, 1, 0, 0},
-    {137, 0, 0, 0, 0},
-    {138, 0, 1, 0, 0},
-    {326, 0, 1, 1, 0},
-    {327, 0, 1, 1, 0},
-    {195, 0, 0, 0, 0},
-    {196, 0, 0, 0, 0},
-    {197, 0, 0, 0, 0},
-    {198, 0, 0, 0, 0},
-    {0xff9d, 0, 0, 0, 0},
-};
+extern CStatLineEntry gStatCat0_940200[25]; // 0x940200 25 entries: first 0xff9d end entry at index 24 (FormatStatLine walks to it)
+extern CStatLineEntry gStatCat1_940298[20]; // 0x940298 20 entries: first 0xff9d end entry at index 19
+extern CStatLineEntry gStatCat2_940310[6]; // 0x940310 6 entries: first 0xff9d end entry at index 5
+extern CStatLineEntry gStatCat3_940338[25]; // 0x940338 25 entries: first 0xff9d end entry at index 24
+extern CStatLineEntry gStatCat4_9403d0[14]; // 0x9403d0 14 entries: first 0xff9d end entry at index 13
+extern CStatLineEntry gStatCat5_940428[50]; // 0x940428 50 entries: first 0xff9d end entry at index 49
+extern CStatLineEntry gStatCat6_940558[87]; // 0x940558 87 entries: first 0xff9d end entry at index 86
+extern CStatLineEntry gStatCat7_940768[13]; // 0x940768 13 entries: first 0xff9d end entry at index 12
 extern int gTerritoryCounts_446[3];    // 0x9e25cc the top 3 gangs' territory counts (stats 0x14b-0x14d)
 extern int gTerritoryFactions_446[3];  // 0x9e25d8 the top 3 gangs
 extern float g_9e263c;                  // 0x9e263c

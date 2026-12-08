@@ -125,10 +125,10 @@ void Func_6f9070();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
 void RequestModel_408b00(int id, int flags);   // 0x408b00
 static inline void PreRender_5697(CEntity* e) { e->PreRender(); }
-char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
+extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs; they start at the scratch buffer's 6th pointer, 0xd19c40)
 extern char** gLodPairs_c07788;
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
-float gLodListZShift = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
+extern float gLodListZShift; // 0x940158 (-100: z shift for the lod list pass)
 extern CVector gStreamPos;
 class CTimeInfo;
 extern unsigned short gScanCode;             // 0xc100c0
