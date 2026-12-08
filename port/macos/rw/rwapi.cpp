@@ -1101,9 +1101,35 @@ RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* info, RwInt32 i) {
     info->format = 0;
     return info;
 }
+// The window's pixel size changed (a video mode, Cmd+Enter fullscreen, the window's own controls): the device's
+// back buffer follows, then the game gets WM_SIZE. Windows sends WM_SIZE inside SetWindowPos, before the mode
+// change returns; the game resizes its camera there (window procedure 0x77c230 -> event 0 via 0x637a10) and right
+// after the mode change sizes its screen-copy raster from the camera (0x7437b0). SDL's resize sends nothing:
+// without this the camera and the post effects keep the old size (a second, smaller picture over the new one).
+namespace port { HWND InputMainWindow(); }  // platform/input.cpp
+extern "C" void PortWindowResized() {
+#ifdef RW_GL3
+    if (!gPortWindowSlot || !*gPortWindowSlot) return;
+    int pw = 0, ph = 0;
+    SDL_GetWindowSizeInPixels(*gPortWindowSlot, &pw, &ph);
+    static int sLastW, sLastH;
+    if (pw <= 0 || ph <= 0 || (pw == sLastW && ph == sLastH)) return;
+    sLastW = pw;
+    sLastH = ph;
+    if (gDevice) {
+        D3DPRESENT_PARAMETERS pp = {};
+        pp.BackBufferWidth = (UINT)pw;
+        pp.BackBufferHeight = (UINT)ph;
+        gDevice->Reset(&pp);
+    }
+    if (HWND hw = port::InputMainWindow())
+        SendMessageA(hw, WM_SIZE, 0 /* SIZE_RESTORED */, (LPARAM)((DWORD)(WORD)pw | (DWORD)(WORD)ph << 16));
+#endif
+}
+
 // 0x82ce90 (RwD3D9ChangeVideoMode): a mode out of range or the current one changes nothing (returns 1). Otherwise
-// the window takes the mode's size (the desktop mode: the size it was opened with) and the device's back buffer
-// follows; the game resizes its camera from the window's WM_SIZE. Returns 1, as the original does.
+// the window takes the mode's size (the desktop mode: the size it was opened with; a fullscreen window leaves
+// fullscreen first) and PortWindowResized follows. Returns 1, as the original does.
 RwBool PortChangeVideoMode(RwInt32 mode) {
     if (mode < 0 || mode >= (RwInt32)PortModes().size() || mode == gPortMode) return 1;
     gPortMode = mode;
@@ -1113,16 +1139,10 @@ RwBool PortChangeVideoMode(RwInt32 mode) {
         static int sDesktopW, sDesktopH;
         if (!sDesktopW) SDL_GetWindowSize(*gPortWindowSlot, &sDesktopW, &sDesktopH);
         int w = m.flags ? m.width : sDesktopW, h = m.flags ? m.height : sDesktopH;
+        SDL_SetWindowFullscreen(*gPortWindowSlot, false);
         SDL_SetWindowSize(*gPortWindowSlot, w, h);
         SDL_SyncWindow(*gPortWindowSlot);
-        int pw = 0, ph = 0;
-        SDL_GetWindowSizeInPixels(*gPortWindowSlot, &pw, &ph);
-        if (gDevice) {
-            D3DPRESENT_PARAMETERS pp = {};
-            pp.BackBufferWidth = (UINT)pw;
-            pp.BackBufferHeight = (UINT)ph;
-            gDevice->Reset(&pp);
-        }
+        PortWindowResized();
     }
 #endif
     return 1;

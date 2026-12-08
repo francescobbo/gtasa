@@ -103,6 +103,7 @@ std::deque<MSG> gQueue;
 HWND gMainWindow;  // the first window created: the game has one
 std::vector<bool> gAutoDown(256);  // keys an autokeys press holds
 float gMouseDx, gMouseDy, gWheel;
+bool gResized;  // the window's pixel size changed: PortWindowResized at the next message poll
 BYTE gMouseButtons[8];
 bool gMouseAcquired;
 POINT gCursor;
@@ -135,8 +136,9 @@ LPARAM KeyLParam(UINT vk, bool ext, bool up, bool repeat) {
 // ---- autokeys ----
 struct AutoStep {
     Uint64 at;  // ms after the start
-    UINT vk;
+    UINT vk;  // 0: a mouse move of mx pixels
     bool ext, up;
+    int mx;
 };
 std::vector<AutoStep> gAuto;
 size_t gAutoNext;
@@ -166,6 +168,10 @@ void ParseAutoKeys() {
             t += (Uint64)atoi(tok.c_str() + 5);
             continue;
         }
+        if (tok.compare(0, 3, "mx:") == 0) {  // mx:N moves the mouse N pixels right (negative: left)
+            gAuto.push_back({t, 0, false, false, atoi(tok.c_str() + 3)});
+            continue;
+        }
         int hold = 100;
         size_t star = tok.find('*');
         if (star != std::string::npos) {
@@ -181,9 +187,9 @@ void ParseAutoKeys() {
             fprintf(stderr, "[port] AUTOKEYS unknown key %s\n", tok.c_str());
             continue;
         }
-        gAuto.push_back({t, vk, ext, false});
+        gAuto.push_back({t, vk, ext, false, 0});
         t += (Uint64)hold;
-        gAuto.push_back({t, vk, ext, true});
+        gAuto.push_back({t, vk, ext, true, 0});
     }
 }
 
@@ -194,6 +200,11 @@ void RunAutoKeys() {
     if (!gAutoStart) gAutoStart = now;
     while (gAutoNext < gAuto.size() && now - gAutoStart >= gAuto[gAutoNext].at) {
         const AutoStep& a = gAuto[gAutoNext++];
+        if (!a.vk) {
+            fprintf(stderr, "[port] AUTOKEYS mouse %+d\n", a.mx);
+            gMouseDx += (float)a.mx;
+            continue;
+        }
         fprintf(stderr, "[port] AUTOKEYS vk 0x%x %s\n", a.vk, a.up ? "up" : "down");
         gAutoDown[a.vk & 0xff] = !a.up;
         Post(a.up ? WM_KEYUP : WM_KEYDOWN, a.vk, KeyLParam(a.vk, a.ext, a.up, false));
@@ -208,6 +219,17 @@ void Pump() {
         case SDL_EVENT_QUIT: Post(WM_CLOSE, 0, 0); break;
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP: {
+            // Cmd+Enter / Alt+Enter: fullscreen on the desktop's resolution, or back to the window (port only: the
+            // game has no windowed mode). The game does not see the key.
+            if ((e.key.scancode == SDL_SCANCODE_RETURN || e.key.scancode == SDL_SCANCODE_KP_ENTER) &&
+                (e.key.mod & (SDL_KMOD_GUI | SDL_KMOD_ALT))) {
+                port::Window* w = gMainWindow ? port::WindowFrom(gMainWindow) : nullptr;
+                if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && w && w->sdl) {
+                    SDL_Window* sw = (SDL_Window*)w->sdl;
+                    SDL_SetWindowFullscreen(sw, !(SDL_GetWindowFlags(sw) & SDL_WINDOW_FULLSCREEN));
+                }
+                break;
+            }
             VkEntry k = VkFromScancode(e.key.scancode);
             if (!k.vk) break;
             bool up = e.type == SDL_EVENT_KEY_UP;
@@ -216,6 +238,7 @@ void Pump() {
                  KeyLParam(k.vk, k.ext, up, e.key.repeat));
             break;
         }
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: gResized = true; break;  // handled between frames
         case SDL_EVENT_MOUSE_MOTION:
             gMouseDx += e.motion.xrel;
             gMouseDy += e.motion.yrel;
@@ -330,14 +353,20 @@ struct DirectInput final : IDirectInput8A {
 
 }  // namespace
 
+extern "C" void PortWindowResized();  // rw/rwapi.cpp: device back buffer, then WM_SIZE
 namespace port {
 void InputSetMainWindow(HWND h) {
     if (!gMainWindow) gMainWindow = h;
 }
+HWND InputMainWindow() { return gMainWindow; }
 // The next message for PeekMessageA: SDL's events and the autokeys, in order.
 bool InputNextMessage(MSG* msg, bool remove) {
     RunAutoKeys();
     Pump();
+    if (gResized) {  // here, between frames, as Windows delivers WM_SIZE: not inside a mouse read mid-frame
+        gResized = false;
+        PortWindowResized();
+    }
     if (gQueue.empty()) return false;
     *msg = gQueue.front();
     if (remove) gQueue.pop_front();
