@@ -7,8 +7,8 @@ source.
 ## Build
 
 ```
-python3 -I port/macos/check.py [--errors]          # syntax check of every unit, build/macos/check.tsv
-cmake -S port/macos -B build/macos/cmake -G Ninja
+python3 -I port/posix/check.py [--errors]          # syntax check of every unit, build/macos/check.tsv
+cmake -S port/posix -B build/macos/cmake -G Ninja
 ninja -C build/macos/cmake                          # -> build/macos/cmake/libgta_game.a (arm64)
 ninja -C build/macos/cmake gta_sa                   # the executable: lists what is still undefined
 ```
@@ -22,7 +22,7 @@ The same tree builds on Linux (tested: Debian trixie, arm64, clang 19, in Docker
 
 ```
 apt install clang cmake ninja-build python3 libsdl3-dev libvorbis-dev libgl-dev
-cmake -S port/macos -B build/linux -G Ninja -DGTA_LIBRW_GL3=ON && ninja -C build/linux gta_sa
+cmake -S port/posix -B build/linux -G Ninja -DGTA_LIBRW_GL3=ON && ninja -C build/linux gta_sa
 ```
 
 What differs (`#ifdef __APPLE__` in `platform/`, `CMakeLists.txt`):
@@ -215,7 +215,7 @@ Status of layer 3 (`rw/rw_pipeline.cpp`, both builds; step 4.3):
   display asleep the vsync present blocks.
 - The test links the game units it runs (`src/render/unit_5f1820.cpp`, `RenderWare/D3DResourceSystem.cpp`,
   `Core/unit_5b0b80.cpp`, `VisibilityPlugins.cpp`); every other game symbol they reference is a stand-in
-  (`tests/game_standins.cpp`, regenerate with `python3 -I port/macos/tests/standins.py <build> gta_rw_test`):
+  (`tests/game_standins.cpp`, regenerate with `python3 -I port/posix/tests/standins.py <build> gta_rw_test`):
   a function aborts with its name, a variable is zero bytes. `rw_test.cpp` defines the few the path needs
   (`CRGBA::CRGBA`, `CFx::GetFxQuality`: one-liners of units too large to link).
 - 64-bit: librw rounds each plugin slot to `sizeof(void*)`; the game's plugin data is typed (no pointer in a

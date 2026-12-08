@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile every src/ unit for macOS (clang, arm64) with the compat headers; report which units fail.
 
-Usage: python3 -I port/macos/check.py [--abi32] [--errors] [FILE...]
+Usage: python3 -I port/posix/check.py [--abi32] [--errors] [FILE...]
   --errors   print the most common error messages (normalised) across all units
   --abi32    the base build instead: clang as 32-bit MSVC (i686-pc-windows-msvc record layout, GTA_PORT
              undefined, MSVC branches incl. inline asm), so every size check runs with the original's

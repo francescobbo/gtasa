@@ -5,7 +5,7 @@
 #include "RpGeometry.h"
 #include "RpTriangle.h"
 #include "IKBone.h"
-#include "../port/macos/rw/rwport_base.h"
+#include "../port/posix/rw/rwport_base.h"
 
 RWP_SAME_LAYOUT(RpTriangle, rw::Triangle);
 RWP_SAME_OFFSET(RpTriangle, field_6, rw::Triangle, matId);

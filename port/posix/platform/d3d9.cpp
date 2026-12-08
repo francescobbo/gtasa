@@ -1,5 +1,5 @@
 // macOS port: IDirect3D9, the adapter queries the game makes itself (0x77a130 FindRefreshRate: the display modes
-// of the adapter). The device is RW's (the D3D9 driver in port/macos/rw makes it); CreateDevice is not offered.
+// of the adapter). The device is RW's (the D3D9 driver in port/posix/rw makes it); CreateDevice is not offered.
 // One adapter, the main display; its modes are SDL's fullscreen modes, in every 16/32-bit back buffer format.
 #include "platform.h"
 
@@ -9,7 +9,7 @@
 #include <atomic>
 #include <vector>
 
-const void* RwD3D9GetCaps();  // port/macos/rw/rw_internals.cpp: the RW device's caps
+const void* RwD3D9GetCaps();  // port/posix/rw/rw_internals.cpp: the RW device's caps
 
 namespace {
 

@@ -1,5 +1,5 @@
 // macOS port: RenderWare functions the game calls under placeholder names (main has no SDK name for them yet),
-// on librw and on the port's D3D9 device (port/macos/d3d/). Each one keeps the declaration the game's unit uses;
+// on librw and on the port's D3D9 device (port/posix/d3d/). Each one keeps the declaration the game's unit uses;
 // the comment gives the asm evidence for what it is. When main names one, its definition moves to rwapi.cpp under
 // the SDK name. README.md, "Rendering", layer 2: RW's D3D9 driver on the device.
 //
@@ -370,7 +370,7 @@ void _rwD3D9DeviceSetRestoreCallback(rwD3D9DeviceRestoreCallBack cb) { gRestoreC
 rwD3D9DeviceRestoreCallBack _rwD3D9DeviceGetRestoreCallback() { return gRestoreCallback; }
 
 // 0x82e480: does the adapter take a DXT1..DXT5 texture (IDirect3D9::CheckDeviceFormat for each)? The device's
-// format table decodes all five (port/macos/d3d/resources.cpp).
+// format table decodes all five (port/posix/d3d/resources.cpp).
 RwBool RwD3D9DeviceSupportsDXTTexture() { return 1; }
 
 // 0x82cb50: begins a scene once per frame. The original first resets a lost device (D3DERR_DEVICENOTRESET):

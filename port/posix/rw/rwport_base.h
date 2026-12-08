@@ -1,4 +1,4 @@
-// macOS port: the game's RenderWare object types as librw objects (port/macos/README.md, phase 4).
+// macOS port: the game's RenderWare object types as librw objects (port/posix/README.md, phase 4).
 //
 // Each RW object struct in include/ (RpAtomic, RwFrame, ...) is, under GTA_PORT, a struct derived from the librw
 // class (rw::Atomic, rw::Frame, ...) with no data of its own: a pointer from librw is the game's pointer. The fields

@@ -15,7 +15,7 @@ struct Object {
 };
 
 // A window (HWND points to one). The SDL window behind it is made by librw's GL3 backend at RwEngineStart
-// (port/macos/rw/rwapi.cpp), which opens on the window the game created.
+// (port/posix/rw/rwapi.cpp), which opens on the window the game created.
 struct Window {
     WNDPROC proc = nullptr;
     std::string title;
