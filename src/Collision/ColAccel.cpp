@@ -18,6 +18,7 @@
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "DataGlobalsC.h"
+#include "Camera.h"
 int* g_c510c4_5cd; // 0xc510c4
 
 // Unit 0x5cd100-0x5cddb0 (split from unit_5cd0de.cpp; start: low objmap boundary, end of the CCutsceneObject
@@ -186,7 +187,6 @@ void ColAccelFinish_5cd550(void** ents, int) {
     gColAccelIplFile_c510e0++;
 }
 
-extern float g_bfc538; // 0xbfc538
 // records what 0x5cf8a0 did for entity i (big building, shared col, lod flags) while building the cache
 // 0x5cd680
 void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
@@ -197,7 +197,7 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
     short lodModel = l->m_modelIndex;
     unsigned what = 0;
     int model = e->m_modelIndex;
-    if (e->m_numLodChildren || gModelInfos[model]->m_fDrawDistance * g_bfc538 > 300.0f)
+    if (e->m_numLodChildren || gModelInfos[model]->m_fDrawDistance * gCamera.field_f0 > 300.0f)
         what = 8;
     int lod = -1;
     for (int k = 0; k < n; k++)

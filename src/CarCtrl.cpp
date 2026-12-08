@@ -220,7 +220,6 @@ int ChooseCarModelFromGroup(int group) {
 }
 
 static CPathNode* Node_4234(unsigned a);
-extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
 // 0x423730
 // draft: the two path-node ids of a vehicle at +0x390/+0x394 (0xffff = none); height-weighted blend of the
@@ -250,7 +249,7 @@ float Func_423730(CEntity* e) {
 // draft: the clamped factor of a link's record (14-byte car path link); structure from the asm, the
 // operands of the distance are not confirmed
 float Ext_423a40(CBmx* v, unsigned short link) {
-    CCarPathLink* r = gCarPathLinks[link >> 10] + (link & 0x3ff);
+    CCarPathLink* r = gPaths.m_pNaviNodes[link >> 10] + (link & 0x3ff);
     float x = (float)(r->x * 0.125), z = (float)(r->y * 0.125); // the header's y (+2) is the draft's z
     float d = sqrtf(x * x + z * z);
     if (d < 5.0f)
@@ -275,7 +274,7 @@ void Ext_423bf0(CBmx* vehicle, unsigned short link, char dir, float* angle, floa
     unsigned area = (link >> 10) & 0x3f;
     if (gPaths.m_pPathNodes[area] == 0)
         return;
-    CCarPathLink* r = gCarPathLinks[area] + (link & 0x3ff);
+    CCarPathLink* r = gPaths.m_pNaviNodes[area] + (link & 0x3ff);
     float fx = (float)r->dirX * 0.009999999776482582 * (float)dir;
     float fy = (float)r->dirY * 0.009999999776482582 * (float)dir;
     CMatrixLink* q = v->m_matrix;
@@ -1215,12 +1214,6 @@ int GangWarFightingGoingOn();                                 // 0x446950
 int Func_632290(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
-extern CAutoPilotNodeAddress* gPathLinks[64];                                               // 0x9e74d4 (ThePaths +0xa44: links per area)
-extern unsigned short* gPathCarLinks[64];                                    // 0x9e7834 (ThePaths +0xda4)
-// 0x9e73b4 gCarPathLinks: CCarPathLink* (declared above)
-extern char gCamMat[72];                                                       // 0xbfce94
-extern char gCamMatrix2[192];                                                   // 0xbfcedc
-extern char g_bfcdb8;                                                        // 0xbfcdb8
 extern char g_c9d00d;                                                        // 0xc9d00d (the player is near a big road)
 unsigned g_9e0c30_425; // 0x9e0c30 init guard of the statics below
 CNodeAddress g_9e0c2c_425; // 0x9e0c2c
@@ -1268,9 +1261,9 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
         g_9e0c10_425 = gTimeMs + 5000;
         if (g_9e0c2c_425.m_wAreaId != 0xffff && gPaths.m_pPathNodes[g_9e0c2c_425.m_wAreaId]) {
             CPathNode* n = Node_425(g_9e0c2c_425);
-            unsigned short nl = gPathCarLinks[(unsigned short)n->field_12][n->field_10];
+            unsigned short nl = gPaths.m_pNaviLinks[(unsigned short)n->field_12][n->field_10];
             if (gPaths.m_pPathNodes[nl >> 10]) {
-                CCarPathLink* navi = gCarPathLinks[nl >> 10] + (nl & 0x3ff);
+                CCarPathLink* navi = gPaths.m_pNaviNodes[nl >> 10] + (nl & 0x3ff);
                 g_c9d00d = 0;
                 if ((navi->field_b & 7) >= 2 || (navi->field_b & 0x38) >= 0x10) {
                     float nx = (float)(navi->x * 0.125) - pos.x;
@@ -1311,8 +1304,8 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
         int i;
         for (i = 0; i < n; i++) {
             int li = cn->field_10 + (gSeqBackwards_9e0bb0 ? i + gSeqStart_9e0bb4 : gSeqStart_9e0bb4 + gSeqCount_9e0bb8 - i) % gSeqCount_9e0bb8;
-            next.SetRaw(gPathLinks[cur.m_wAreaId][li].Raw());
-            if (!gPaths.m_pPathNodes[next.m_wAreaId] || !gPaths.m_pPathNodes[gPathCarLinks[cur.m_wAreaId][li] >> 10])
+            next.SetRaw(gPaths.m_pNodeLinks[cur.m_wAreaId][li].Raw());
+            if (!gPaths.m_pPathNodes[next.m_wAreaId] || !gPaths.m_pPathNodes[gPaths.m_pNaviLinks[cur.m_wAreaId][li] >> 10])
                 continue;
             nn = Node_425(next);
             bool seen = false;
@@ -1345,7 +1338,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                 out->x = p.x * inv;
                 out->y = p.y * inv;
                 out->z = p.z * inv;
-                if (gCamera.IsSphereVisibleM(out, 5.0f, gCamMat) || (g_bfcdb8 && gCamera.IsSphereVisibleM(out, 5.0f, gCamMatrix2))) {
+                if (gCamera.IsSphereVisibleM(out, 5.0f, &gCamera.field_a4c) || (gCamera.field_970 && gCamera.IsSphereVisibleM(out, 5.0f, &gCamera.field_a94))) {
                     *t = (float)(a / sum);
                     found = true;
                 }
@@ -1397,7 +1390,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                     return 0;
                 CPathNode* a = Node_425(*nodeA);
                 for (int k = 0; k < a->m_nNumLinks; k++)
-                    if (gPathLinks[nodeA->m_wAreaId][a->field_10 + k].Raw() == nodeB->Raw())
+                    if (gPaths.m_pNodeLinks[nodeA->m_wAreaId][a->field_10 + k].Raw() == nodeB->Raw())
                         break;
                 // the original formats this whether or not the link was found (a leftover debug check)
                 sprintf(gStatNameBuf, "tell Obbe it happened again %d/%d %d/%d", nodeA->m_wAreaId, nodeA->m_wNodeId,
@@ -1476,9 +1469,6 @@ int ChooseCarModelToLoad_4266d0(int* type) {
 }
 
 extern unsigned char gPlayerIndex;      // 0xc100bc
-extern unsigned char gActiveCam;               // 0xbfc4a1
-extern float g_bfc53c;                         // 0xbfc53c
-extern float g_bfcdd4;                         // 0xbfcdd4
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
 bool Func_6f5300(CVehicle* v);                 // 0x6f5300
 int GetClumpPluginInt(void* rw);               // 0x767220
@@ -1509,12 +1499,12 @@ void RemoveDistantCar(CVehicle* v) {
         float dx = PosOf_4269(veh)->x - c.x, dy = PosOf_4269(veh)->y - c.y;
         float dist = (float)sqrt(dy * dy + dx * dx);
         float range;
-        CCam* cam = &gCamera.m_cams[gActiveCam];
+        CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         if (((CEntity*)v)->IsOnScreen() || cam->m_bLookingLeft || cam->m_bLookingRight || cam->m_bLookingBehind || !gCamera.Func_5175b0() || veh->m_nCreatedBy == 3 || veh->m_modelIndex == 0x1a0 || veh->m_modelIndex == 0x197 || (veh->m_vehicleFlagBytes[0] & 1) || (veh->m_vehicleFlagBytes[3] & 2) || gTimeMs < veh->m_nTimeTillWeNeedThisCar || (veh->m_vehicleLowerFlagBytes[0] & 0x40))
-            range = g_bfc53c * 170.0f;
+            range = gCamera.field_f4 * 170.0f;
         else
             range = 45.0f;
-        if (g_bfcdd4 < -0.9f)
+        if (gCamera.field_974.up.z < -0.9f)
             range = 70.0f;
         float size = 170.0f;
         if (size < veh->m_nExtendedRemovalRange)

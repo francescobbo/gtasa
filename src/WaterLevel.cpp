@@ -45,7 +45,6 @@ unsigned char g_cbd000[2048]; // 0xcbd000
 CRGBA gWaterColour_cbbffc; // 0xcbbffc
 CRGBA gWaterColour_723; // 0xcbd800
 CIm3DVertex gTempVerts[0x800]; // 0xcef2a8
-RwCamera* g_bfcd9c; // 0xbfcd9c
 float gWaterBlend_cbef20[2]; // 0xcbef20
 unsigned int gWaterWaveStart_721; // 0xcbef34
 RwTexture* g_cbef3c; // 0xcbef3c
@@ -464,24 +463,24 @@ void WaterBlockCB_721310(int bx, int by) {
 // 0x721380
 void MarkVisibleWater_721380() {
     gNumEdgeBlocks_cbd81c = 0;
-    float f = g_bfcd9c->farPlane;
+    float f = gCamera.m_pRwCamera->farPlane;
     CVector p[5];
-    p[0].x = -g_bfcd9c->viewWindow.x * f;
-    p[0].y = g_bfcd9c->viewWindow.y * f;
+    p[0].x = -gCamera.m_pRwCamera->viewWindow.x * f;
+    p[0].y = gCamera.m_pRwCamera->viewWindow.y * f;
     p[0].z = f;
-    p[1].x = g_bfcd9c->viewWindow.x * f;
-    p[1].y = g_bfcd9c->viewWindow.y * f;
+    p[1].x = gCamera.m_pRwCamera->viewWindow.x * f;
+    p[1].y = gCamera.m_pRwCamera->viewWindow.y * f;
     p[1].z = f;
-    p[2].x = g_bfcd9c->viewWindow.x * f;
-    p[2].y = -g_bfcd9c->viewWindow.y * f;
+    p[2].x = gCamera.m_pRwCamera->viewWindow.x * f;
+    p[2].y = -gCamera.m_pRwCamera->viewWindow.y * f;
     p[2].z = f;
-    p[3].x = -g_bfcd9c->viewWindow.x * f;
-    p[3].y = -g_bfcd9c->viewWindow.y * f;
+    p[3].x = -gCamera.m_pRwCamera->viewWindow.x * f;
+    p[3].y = -gCamera.m_pRwCamera->viewWindow.y * f;
     p[3].z = f;
     p[4].x = 0.0f;
     p[4].y = 0.0f;
     p[4].z = 0.0f;
-    RwV3dTransformPoints(p, p, 5, &g_bfcd9c->object.object.parent->modelling);
+    RwV3dTransformPoints(p, p, 5, &gCamera.m_pRwCamera->object.object.parent->modelling);
     float b[10];
     for (int i = 0; i < 5; i++) {
         b[i * 2] = p[i].x / 500.0 + 6.0;
@@ -1199,8 +1198,6 @@ void SetWaterBounds_7241e0() {
     gWaterMaxY_cbbfe8 = (int)(float)ceil((float)((c->y + r) * 0.5)) * 2;
 }
 
-float g_bfc52c; // 0xbfc52c
-float gWavyWaterLevel; // 0xbfc530
 float gWaterBlendTarget_cbef28[2]; // 0xcbef28
 // over all quads, from the camera's x / y: the 2D distance to the nearest one with waves (and its
 // level) and the flow at the nearest corner of the nearest one (zeros outside +-3000)
@@ -1212,8 +1209,8 @@ void Func_724300() {
     float bestWavy = 10000000.0f, best = 10000000.0f;
     float level = 0.0f;
     if (!(cx > -3000.0f) || !(3000.0f > cx) || !(cy > -3000.0f) || !(3000.0f > cy)) {
-        g_bfc52c = 0.0f;
-        gWavyWaterLevel = 0.0f;
+        gCamera.m_fDistToWavyWater = 0.0f;
+        gCamera.m_fWavyWaterLevel = 0.0f;
         gWaterBlendTarget_cbef28[1] = 0.0f;
         gWaterBlendTarget_cbef28[0] = 0.0f;
         return;
@@ -1266,8 +1263,8 @@ void Func_724300() {
             gWaterBlendTarget_cbef28[1] = (float)(p.flowY * 0.015625);
         }
     }
-    g_bfc52c = bestWavy;
-    gWavyWaterLevel = level;
+    gCamera.m_fDistToWavyWater = bestWavy;
+    gCamera.m_fWavyWaterLevel = level;
 }
 char gWaterRectsOn_94bd44 = 1; // 0x94bd44
 int gNumWaterRects_cbef74; // 0xcbef74
@@ -1871,9 +1868,6 @@ void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar a, C
     RenderWaterRect_7265a0(x0, x1, at, y1, left, right, c, d);
 }
 
-extern char gCamMat[72];              // 0xbfce94
-extern char gCamMatrix2[192];          // 0xbfcedc
-extern char g_bfcdb8;               // 0xbfcdb8
 void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
                             CRenPar d, int pass, int numTriangles, int numVertices, int nx, int ny); // 0x7237b0
 
@@ -1884,8 +1878,8 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar a, C
     float halfWidth = (float)((x1 - x0) * 0.5);
     float halfHeight = (float)((y0 - y1) * 0.5);
     float radius = sqrtf(halfWidth * halfWidth + halfHeight * halfHeight);
-    if (!gCamera.IsSphereVisibleM(&centre, radius, gCamMat) &&
-        !(g_bfcdb8 && gCamera.IsSphereVisibleM(&centre, radius, gCamMatrix2)))
+    if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a4c) &&
+        !(gCamera.field_970 && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))
         return;
 
     int ylo = y0 < y1 ? y0 : y1;
@@ -2354,8 +2348,8 @@ void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CR
                                    CRenPar c) {
     CVector centre = {(float)(x0 + x1 + x2) * (float)0.3333333134651184, (float)(y0 + y1 + y2) * (float)0.3333333134651184, a.z};
     float radius = (float)(x1 - x0) * (float)0.7099999785423279;
-    if (!gCamera.IsSphereVisibleM(&centre, radius, gCamMat) &&
-        !(g_bfcdb8 && gCamera.IsSphereVisibleM(&centre, radius, gCamMatrix2)))
+    if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a4c) &&
+        !(gCamera.field_970 && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))
         return;
     int h = (x1 - x0) / 2;
     int sq = h * h;

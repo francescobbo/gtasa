@@ -519,7 +519,6 @@ static CCutsceneObject* ObjAtHandle_836(int h) {
 }
 void Func_578940(char a0); // 0x578940
 // commands 2100-2199; written lazily: a command not written yet stops at its original case label
-extern unsigned char gActiveCam;                                                                               // 0xbfc4a1
 struct CZone* FindSmallestZone(float* pos, char skipFlagged);                                                   // 0x585d70
 int Draft_431b00(int modelIndex, float x, float y, float z);                                                    // 0x431b00
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                             // 0x45ef80
@@ -803,7 +802,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x834: // the active cam: DoCamBump(param 0, param 1) (floats)
             CollectParameters(2);
-            gCamera.m_cams[gActiveCam].DoCamBump(gScriptParams[0].fParam, gScriptParams[1].fParam);
+            gCamera.m_cams[gCamera.m_nActiveCam].DoCamBump(gScriptParams[0].fParam, gScriptParams[1].fParam);
             return 0;
         case 0x83f: { // vehicle (handle) matrix word +0x28 -> param
             CollectParameters(1);
@@ -1244,8 +1243,6 @@ void Func_74ed20(int id, CVector* p);                        // 0x74ed20
 void Func_41d800(CVehicle* a, CVehicle* b, float f);         // 0x41d800
 extern CText gText;         // 0x949960
 // ---- commands 2047..2099 (part 2) ----
-char g_bfc48d; // 0xbfc48d
-extern int g_bfc4fc;      // 0xbfc4fc
 extern int g_bffbb0;      // 0xbffbb0
 extern float g_9408b8[6]; // 0x9408b8 a box: maximum x, y, z, then minimum x, y, z (owner: World.cpp, by the .data order)
 bool IsBoatModel(int id);  // 0x4cfad0 (unit_4ce300.cpp)
@@ -1369,7 +1366,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         }
         case 0x801: // the active camera's int at +0xb4
-            memcpy(&gScriptParams[0].iParam, &gCamera.m_cams[gActiveCam].m_fFOV, sizeof(int)); // the fov bits
+            memcpy(&gScriptParams[0].iParam, &gCamera.m_cams[gCamera.m_nActiveCam].m_fFOV, sizeof(int)); // the fov bits
             StoreParameters(1);
             return 0;
         case 0x804: { // ped (handle) task: go to a point and stand still, then slide to it playing a named anim
@@ -1470,10 +1467,10 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x822: // byte 0xbfc48d = !param 0 (and 0xbfc4fc = 2 when it is set)
             CollectParameters(1);
             if (gScriptParams[0].iParam) {
-                g_bfc48d = 0;
+                gCamera.field_45 = 0;
             } else {
-                g_bfc48d = 1;
-                g_bfc4fc = 2;
+                gCamera.field_45 = 1;
+                gCamera.m_nCarZoom = 2;
             }
             return 0;
         case 0x823: { // two peds (handles), a float and an int: each gets a partner greet task aimed at the other

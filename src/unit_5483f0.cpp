@@ -105,7 +105,6 @@ CMouseControllerState gMouseNew; // 0xc007a4
 CPad gPads[2]; // 0xc007e8
 CMouseSettings gMouseSettings; // 0xc33930
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
-char g_c33994; // 0xc33994
 RpWorld* gWorld; // 0xca3da4
 RwCamera* gRwCamera; // 0xca3da8
 char g_ccef34; // 0xccef34
@@ -553,7 +552,6 @@ CFire::CFire() {
 
 // 0x54a290-0x54c190: unit_54a290.cpp
 extern float g_ccef24;                                   // 0xccef24
-extern char g_c3396b;                                    // 0xc3396b
 void Func_7646e0(int n);                                 // 0x7646e0
 void Func_764920(int n);                                 // 0x764920
 DWORD TimerRead();                                       // 0x57a890
@@ -930,7 +928,7 @@ extern float g_ccef30;                                 // 0xccef30
 void Func_766fe0(RwCamera* cam);                           // 0x766fe0
 int RsCameraBeginUpdate(RwCamera* cam);                    // 0x6372a0
 // 0x54d740
-bool IsMetric() { return gLanguage ? true : false; }
+bool IsMetric() { return gMenu.field_84 ? true : false; }
 
 // 0x54d750
 bool BloodOn() { return true; }
@@ -1069,7 +1067,6 @@ void Func_5c0870();                                    // 0x5c0870
 void Func_541b70();                                    // 0x541b70
 void Func_761290();                                    // 0x761290
 void Func_637290(RwCamera* cam);                           // 0x637290: show raster
-extern char g_c3396b;                                  // 0xc3396b
 extern int g_ca3dbc;                                   // 0xca3dbc
 extern float g_ccef30;                                 // 0xccef30: aspect ratio
 char g_ccef35; // 0xccef35 (fade colour g)
@@ -1080,11 +1077,8 @@ char g_ca3c74; // 0xca3c74
 char g_ca3c75; // 0xca3c75
 unsigned g_ca3c78_54e; // 0xca3c78
 unsigned g_946378_54e = 1750; // 0x946378 1750
-char g_bfc49d_54e; // 0xbfc49d
 extern int gScreenH;                                             // 0xca3db4
 short g_bfff20_54e; // 0xbfff20
-char g_c33998; // 0xc33998 load a saved game
-char g_c33995; // 0xc33995
 extern CAudioEngine AudioEngine;                          // 0x93c998
 void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00
 void LoadingScreenStep();                                        // 0x59d660
@@ -1118,7 +1112,6 @@ extern int gMirrorsOn;                              // 0xce9500
 char gRenderingMirror; // 0xce9504
 float g_93fd70_54e = 5.9604645e-8f; // 0x93fd70
 float g_93fd74_54e = 2.0f; // 0x93fd74
-extern unsigned char gActiveCam;                    // 0xbfc4a1
 // the 3d scene: the world, then (with the near plane pulled in) the effects drawn close up
 // 0x54e2b0
 void Func_54e2b0() {
@@ -1150,7 +1143,7 @@ void Func_54e2b0() {
     if (!gRenderingMirror) {
         float k = g_93fd74_54e * g_93fd70_54e;
         float n = gRwCamera->nearPlane;
-        float v = gCamera.m_cams[gActiveCam].m_vecFront.z;
+        float v = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.z;
         float t = v <= 0.0f ? -v : 0.0f;
         float f = gRwCamera->farPlane;
         float d = (f - n) * (float)((0.25 * k - k) * t + k); // rounded to float before + n (0x54e422)
@@ -1215,7 +1208,7 @@ void Func_54e510() {
     Func_7342d0();
     Func_768070();
     RenderCoronas();
-    gFx.Func_4a4c00((RwCamera_fx*)g_bfcd9c, false);
+    gFx.Func_4a4c00((RwCamera_fx*)gCamera.m_pRwCamera, false);
     Func_75bf50();
     RenderWaterFog();
     RenderLowFog();
@@ -1238,7 +1231,6 @@ void Func_54e510() {
 
 void DisplayReplayText();                    // 0x460870
 void Func_62d150();                          // 0x62d150
-extern char g_c33983;                        // 0xc33983
 extern int gScreenH;                         // 0xca3db4
 void Func_59c440();                          // 0x59c440
 void RenderScreenEffects();                  // 0x74d9f0
@@ -1257,13 +1249,13 @@ void Func_54e5d0() {
     DisplayReplayText();
     Func_62d150();
     CPickups::RenderPickUpText();
-    if (gCameraWideScreenOn && !g_c33983)
+    if (gCamera.field_3d && !gMenu.m_bWidescreenOn)
         gCamera.DrawBorders_521770();
     CPlayerPed* ped = FindPlayerPed(-1);
     int weapon; // sic: no ped means the original reads an uninitialised local here
     if (ped)
         weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
-    short mode = gCamera.m_cams[gActiveCam].GetMode();
+    short mode = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
     bool scope = false;
     if (mode == 7 || mode == 0x27 || mode == 8 || mode == 0x28 || mode == 0x2e || mode == 0x2d)
         scope = true;
@@ -1314,8 +1306,8 @@ void Func_54e920() {
     g_bfff20_54e = 0x61;
     Func_54b9e0("DATA\\GTA.DAT");
     AudioEngine.Restart();
-    if (g_c33998)
-        g_c33995 = 1;
+    if (gMenu.field_60)
+        gMenu.m_bStartGameLoading = 1;
 }
 
 // timed camera fade, then the full-screen fade rectangle
@@ -1343,7 +1335,7 @@ void Func_54e9a0() {
     if (!a)
         return;
     unsigned char c[4];
-    if (g_bfc49d_54e)
+    if (gCamera.m_bFadeTargetIsSplashScreen)
         *(int*)c = 0;
     else if (!a)
         *(int*)c = 0;
@@ -1370,8 +1362,8 @@ void Func_54eaf0() {
     Sprite2dInitPerFrame();
     Func_737110();
     Func_552d70();
-    if (g_c3396b)
-        g_c33994 = 1;
+    if (gMenu.m_bActivateMenuNextFrame)
+        gMenu.field_5c = 1;
     gMenu.Func_58f1f0();
     if (g_ca3dbc)
         return;
@@ -1384,14 +1376,14 @@ void Func_54eaf0() {
     if (!RsCameraBeginUpdate(gRwCamera))
         return;
     Func_7612a0();
-    if (g_c33994)
+    if (gMenu.field_5c)
         gMenu.Func_5900c0();
     Func_7782d0();
     Func_54e9a0();
     Func_599b80();
     Func_6cc9a0(0);
     FontRender();
-    if (g_cceee0 && !g_c33994)
+    if (g_cceee0 && !gMenu.field_5c)
         Func_5c0870();
     FontRender();
     Func_541b70();
@@ -1433,8 +1425,6 @@ template void CLinkList<CPed*>::Remove(CLinkNode<CPed*>*);
 template void CLinkList<CPed*>::RemoveAll();
 void Func_54e510();                       // 0x54e510
 void Func_54e5d0();                       // 0x54e5d0
-extern unsigned int g_bfc4d8;        // 0xbfc4d8
-float g_bfc58c_54ec; // 0xbfc58c
 // Game frame (dispatcher event 0x1a): frame limiter, timers and updates; with arg, the world update
 // and render (or the menu frame while the front end or a save load is up), then the 2d layers.
 // 0x54ecc0
@@ -1452,9 +1442,9 @@ void Func_54ecc0(void* arg) {
     SetLightsFromTimeCycle(gWorld);
     if (!arg)
         return;
-    if (!g_c33998 && !g_c33995) {
+    if (!gMenu.field_60 && !gMenu.m_bStartGameLoading) {
         bool menuFrame = true;
-        if (!g_c33994) {
+        if (!gMenu.field_5c) {
             if (gCamera.GetScreenFadeStatus() != 2) {
                 CVector2D v;
                 v.x = gScreenW * 0.5f;
@@ -1484,12 +1474,12 @@ void Func_54ecc0(void* arg) {
                 RenderPedWeapons();
                 gWeaponPedsForPC.RemoveAll();
                 Func_54e510();
-                if ((g_bfc4d8 == 0 || g_bfc4d8 == 2) && !(0.0f >= g_bfc58c_54ec))
+                if ((gCamera.m_nBlurAlpha == 0 || gCamera.m_nBlurAlpha == 2) && !(0.0f >= gCamera.m_fScreenReductionPercentage))
                     gCamera.SetMotionBlurAlpha(150);
                 gCamera.RenderMotionBlur();
                 Func_54e5d0();
                 menuFrame = false;
-            } else if (g_c33998 || g_c33995)
+            } else if (gMenu.field_60 || gMenu.m_bStartGameLoading)
                 menuFrame = false;
         }
         if (menuFrame) {
@@ -1502,7 +1492,7 @@ void Func_54ecc0(void* arg) {
                 return;
         }
     }
-    if (g_c33994)
+    if (gMenu.field_5c)
         gMenu.Func_5900c0();
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, 0); // render state 1 = 0
     Func_54e9a0();
@@ -1510,12 +1500,12 @@ void Func_54ecc0(void* arg) {
     Func_6cc9a0(0);
     FontRender();
     if (g_cceee0) {
-        if (!g_c33994)
+        if (!gMenu.field_5c)
             Func_5c0870();
-        if (g_cceee0 && !g_c33994)
+        if (g_cceee0 && !gMenu.field_5c)
             Func_5c0870();
     }
-    if (!g_c33998 && !g_c33995) {
+    if (!gMenu.field_60 && !gMenu.m_bStartGameLoading) {
         Func_541b70();
         Func_761290();
         RwCameraEndUpdate(gRwCamera);
@@ -1654,7 +1644,7 @@ CMouseControllerState CMouseSettings::Func_54fd90() {
     r.x2 = 0;
     if (!gp_ca3dc0->field_1c) {
         bool exclusive = false;
-        if (!g_c33994 && Func_779d00())
+        if (!gMenu.field_5c && Func_779d00())
             exclusive = true;
         CreateMouseDevice(exclusive);
         if (!gp_ca3dc0->field_1c)
@@ -1692,7 +1682,7 @@ void CPad::UpdateMouse() {
         return;
     if (!gMouseDevice_d18b04) {
         bool exclusive = false;
-        if (!g_c33994 && Func_779d00())
+        if (!gMenu.field_5c && Func_779d00())
             exclusive = true;
         CreateMouseDevice(exclusive);
         if (!gMouseDevice_d18b04)
@@ -1702,7 +1692,7 @@ void CPad::UpdateMouse() {
     if (FAILED(GetMouseState(&st)))
         return;
     int sx = 1, sy = 1;
-    if (!g_c33994) {
+    if (!gMenu.field_5c) {
         if (gMouseSettings.invert[1])
             sy = -1;
         if (gMouseSettings.invert[0])
@@ -1770,13 +1760,12 @@ CControllerState* CPad::Reconcile(CControllerState* out, CControllerState* a, CC
 // 0x550470
 void CPad::Func_550470(int a) { DrunkDrivingBufferUsed = a; }
 
-char gVibration; // 0xc33958 (menu: vibration on)
 extern char g_bd6f3d;               // 0xbd6f3d
 // pad shake: freq 0 stops it; otherwise (unless a stronger one still runs) the longer duration and its
 // frequency (+0x10c / +0x110), the frequency and end time (+0x130 / +0x12c) of this one
 // 0x550480
 void CPad::StartShake(int dur, unsigned char freq, int time) { // dur is an int: CBike::ProcessControl passes one (the stored value is the short)
-    if (!gVibration || g_bd6f3d)
+    if (!gMenu.field_20 || g_bd6f3d)
         return;
     if (!freq) {
         this->ShakeDur = 0;
@@ -3097,7 +3086,6 @@ float gDraft_93fd5c = 2.0f; // 0x93fd5c
 float gDraft_93fd58 = 5.9604645e-8f; // 0x93fd58
 short NumberOfScriptSearchLights; // 0xb02d9c
 extern char g_bd6f3d;            // 0xbd6f3d
-extern unsigned char gActiveCam;   // 0xbfc4a1
 extern unsigned char g_bfee48[1024]; // 0xbfee48
 int g_bffbb0; // 0xbffbb0
 extern int g_bffbb8;             // 0xbffbb8
@@ -3130,11 +3118,6 @@ extern char g_c007a2;            // 0xc007a2
 short gDraft_c007ec; // 0xc007ec
 short gDraft_c007ee; // 0xc007ee
 char g_c100bb; // 0xc100bb
-extern char gVibration;            // 0xc33958
-char gDraft_c33985; // 0xc33985
-char gDraft_c33989; // 0xc33989
-unsigned char gDraft_c3398a; // 0xc3398a
-extern char g_c33998;            // 0xc33998
 extern std::vector<CTask*> g_c9671c; // 0xc9671c (the attractor code's task list, unit_606350.cpp)
 extern int g_c97e80;             // 0xc97e80
 extern int gScreenH;             // 0xca3db4
@@ -3742,10 +3725,10 @@ void Draft_54c4d0() {
     CRGBA col(0xff, 0xff, 0xff, 0xff);
     Func_57a5b0();
     g_c97e80 = 0;
-    if (g_c33998 != 0) {
+    if (gMenu.field_60 != 0) {
         gMenu.ShowMessage("FELD_WR", 1, 0);
         gMenu.ShowMessage("FELD_WR", 1, 0);
-        if (g_c33998 != 0) {
+        if (gMenu.field_60 != 0) {
             Func_636de0();
             RemoveUnusedBuildingModels_409750();
         }
@@ -3754,8 +3737,8 @@ void Draft_54c4d0() {
     Func_578c80();
     InitWeaponEffects();
     Func_6ffb30();
-    if (g_c33998 != 0) {
-        g_c33998 = 0;
+    if (gMenu.field_60 != 0) {
+        gMenu.field_60 = 0;
         Func_636c50();
         if (Func_5ed1d0(&flag)) {
             InitTrains();
@@ -3772,7 +3755,7 @@ void Draft_54c4d0() {
             Draft_54c3a0();
             StreamingDisableTimer();
             Func_57a5b0();
-            g_c33998 = 0;
+            gMenu.field_60 = 0;
             Draft_54ba50();
             g_bffbdc = 0;
             LoadCollisionAroundCamera();
@@ -3781,11 +3764,11 @@ void Draft_54c4d0() {
     StreamingEnableTimer();
     AudioEngine.ResetSoundEffects();
     AudioEngine.Restart();
-    AudioEngine.SetMusicMasterVolume((char)g_c33988_45f);
-    AudioEngine.SetEffectsMasterVolume((char)g_c33987_45f);
-    AudioEngine.SetBassEnhanceOnOff(gDraft_c33989);
-    AudioEngine.SetRadioAutoRetuneOnOff(gDraft_c33985);
-    AudioEngine.InitialiseRadioStationID(gDraft_c3398a);
+    AudioEngine.SetMusicMasterVolume((char)gMenu.m_nRadioVolume);
+    AudioEngine.SetEffectsMasterVolume((char)gMenu.m_nSfxVolume);
+    AudioEngine.SetBassEnhanceOnOff(gMenu.m_bRadioEq);
+    AudioEngine.SetRadioAutoRetuneOnOff(gMenu.m_bRadioAutoSelect);
+    AudioEngine.InitialiseRadioStationID((unsigned char)gMenu.m_nRadioStation);
     Func_764d40(1);
 }
 
@@ -3970,7 +3953,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     float nearClip = gRwCamera->nearPlane;
     float farClip = gRwCamera->farPlane;
     float f1 = 0.0f;
-    float camVal = gCamera.m_cams[gActiveCam].m_vecFront.z;
+    float camVal = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.z;
     if (camVal <= 0.0f)
         f1 = -camVal;
     f1 = (farClip - nearClip) * (((float)0.25 * f2 - f2) * f1 + f2);
@@ -4000,7 +3983,7 @@ RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RenderWeaponEffects();
     RenderFogEffect_73f370();
     Func_7342d0();
-    gFx.Func_4a4c00((RwCamera_fx*)g_bfcd9c, 0);
+    gFx.Func_4a4c00((RwCamera_fx*)gCamera.m_pRwCamera, 0);
     RwCameraEndUpdate(gRwCamera);
     RpWorldRemoveCamera(gWorld, gRwCamera);
     gRwCamera = (RwCamera*)(intptr_t)prevCam;
@@ -4377,7 +4360,7 @@ char* Draft_551d90(char* param_1, int param_2) {
 
 // 0x552730
 void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, float y, float z) {
-    if (gVibration != 0 && g_bd6f3d == 0) {
+    if (gMenu.field_20 != 0 && g_bd6f3d == 0) {
         CVector* cam = CameraPos_54b();
         float dy = cam->y - y;
         float dx = cam->x - x;
@@ -4404,7 +4387,7 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 
 // 0x552810
 void CPad::StartShake_Train(float param_2, float param_3) {
-    if (gVibration != 0 && g_bd6f3d == 0) {
+    if (gMenu.field_20 != 0 && g_bd6f3d == 0) {
         if (FindPlayerVehicle(-1, false) == 0 || (FindPlayerVehicle(-1, false))->m_nVehicleType != 6) {
             float* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x;
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);

@@ -590,7 +590,7 @@ finish_transition:
     LoadAllRequestedModels_40fc00(0);
     SuspendCounter();
     if (gCurrArea == 0) {
-        RwCameraSetFarClipPlane(g_bfcd9c, Func_57a4c0(*(CVector*)destPos));
+        RwCameraSetFarClipPlane(gCamera.m_pRwCamera, Func_57a4c0(*(CVector*)destPos));
     }
     g_9e229c->RequestObjectsInFrustum();
     LoadScene_40fd60(destPos);

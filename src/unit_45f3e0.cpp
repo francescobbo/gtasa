@@ -55,13 +55,12 @@
 #include "tReplayPedBlock.h"
 #include "tReplayBulletBlock.h"
 #include "World.h"
+#include "MenuMgr.h"
 extern char gStatNameBuf[356]; // 0xbfe9b0 (unit_568ca0.cpp)
 extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 char gReplayMode; // 0xabaa48
 int g_9f7534_462; // 0x9f7534
 char* g_9f7538_462; // 0x9f7538
-unsigned char g_c33987_45f; // 0xc33987
-unsigned char g_c33988_45f; // 0xc33988
 extern int gScreenW; // 0xca3db0
 extern int gScreenH; // 0xca3db4
 extern unsigned char g_ccef37; // 0xccef37 (debug replay keys)
@@ -449,7 +448,6 @@ void Func_462c70() {
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 float g_914abc = 0.0004f; // 0x914abc
 extern char g_bd6f3e; // 0xbd6f3e
-extern char g_c33994; // 0xc33994
 extern int g_9e22a4;                                    // 0x9e22a4
 unsigned gLastRecord_9f7504; // 0x9f7504
 void Func_464d40();                                        // 0x464d40 playback step
@@ -462,8 +460,6 @@ void Func_462c70();                                        // 0x462c70
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState[8];                  // 0x9f7540: 1 full, 2 current
 extern unsigned char gPlayerIndex;                         // 0xc100bc
-int g_bfc4a4_462; // 0xbfc4a4
-float g_bfc574; // 0xbfc574
 void Func_4619f0();                                        // 0x4619f0 (below)
 // the vehicle's virtual at vtable +0xbc (slot 47 = CVehicle::GetRideAnimData, 0x6d4180); this unit reads its result as a vector
 static CVector* CallVfunc_bc_462(CVehicle* v) { return (CVector*)v->GetRideAnimData(); }
@@ -628,8 +624,8 @@ void RecordThisFrame_462de0() {
     }
     tReplayCameraBlock* cb = ReplayWriteCur<tReplayCameraBlock>();
     cb->type = 0xc;
-    cb->field_4 = g_bfc4a4_462;
-    cb->field_8 = g_bfc574;
+    cb->field_4 = gCamera.m_nCamShakeStart;
+    cb->field_8 = gCamera.m_fCamShakeForce;
     cb->flags ^= (cb->flags ^ g_ce94e9) & 1;
     cb->flags ^= (g_ce94ea * 2 ^ cb->flags) & 2;
     cb->area = (char)gCurrArea;
@@ -672,7 +668,7 @@ void RecordPedDeleted(CPed* p) {
 // stop a replay; in cutscenes, menus and the like playback ends and 0x462c70 runs
 // 0x464da0
 void UpdateReplay() {
-    if (g_bd6f3e || (*(short*)&(CPad::GetPad(0))->field_10e) || g_c33994 || g_9e22a4) {
+    if (g_bd6f3e || (*(short*)&(CPad::GetPad(0))->field_10e) || gMenu.field_5c || g_9e22a4) {
         if (gReplayMode == 1)
             Func_463900();
         Func_462c70();
@@ -1030,11 +1026,6 @@ void Func_461eb0(CVector* out) {
 // ---- Drafted functions (29) ----
 
 // Externs for drafted functions
-extern float gFlt;          // 0xc007c4
-extern float gFlt_c007c8;          // 0xc007c8
-extern float gFlt;        // 0xc007c4
-extern float gFlt_c007c8;        // 0xc007c8
-char g_c007b9; // 0xc007b9
 int g_9f7054_45f[1]; // 0x9f7054
 char g_9f74b7_45f; // 0x9f74b7
 float g_9f7050_45f; // 0x9f7050
@@ -1043,7 +1034,6 @@ float g_9f7048_45f; // 0x9f7048
 float g_9f74f4_45f; // 0x9f74f4
 float g_9f74f0_45f; // 0x9f74f0
 float g_9f74ec_45f; // 0x9f74ec
-float g_bfcd50_45f[3]; // 0xbfcd50
 char g_9f74ac_45f; // 0x9f74ac
 char g_9f7045_45f; // 0x9f7045
 char g_9f7046_45f; // 0x9f7046
@@ -1147,8 +1137,8 @@ void Func_45f3e0(unsigned char param_1) {
 
 // 0x45f500
 void __stdcall Func_45f500(unsigned int* param_1) {
-    param_1[0] = gFlt;
-    param_1[1] = gFlt_c007c8;
+    param_1[0] = gMouseCur.x;
+    param_1[1] = gMouseCur.y;
 }
 
 // 0x460120
@@ -1419,7 +1409,7 @@ CPed* Func_461500(tReplayPedBlock* rec, char param_2, const tReplayClothesBlock*
 
 // 0x4616c0
 void Func_4616c0() {
-    RwFrame* frame = g_bfcd9c->object.object.parent;
+    RwFrame* frame = gCamera.m_pRwCamera->object.object.parent;
     if (g_9f74b7_45f == 1) {
         gCamera.field_974.pos.x = g_9f7050_45f;
         gCamera.field_974.pos.y = g_9f704c_45f;
@@ -1479,9 +1469,9 @@ void Func_4616c0() {
         frame->modelling.right.z = gCamera.field_974.right.z;
     }
     CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    g_bfcd50_45f[0] = camPos->x;
-    g_bfcd50_45f[1] = camPos->y;
-    g_bfcd50_45f[2] = camPos->z;
+    gCamera.field_908.x = camPos->x;
+    gCamera.field_908.y = camPos->y;
+    gCamera.field_908.z = camPos->z;
     gCamera.CalculateDerivedValues(false, true);
     RwMatrixUpdate(&frame->modelling);
     RwFrameUpdateObjects(frame);
@@ -1577,9 +1567,9 @@ static __forceinline float ABS461(float x) { return x >= 0.0f ? x : -x; }
 void Func_461ff0() {
     if (g_9f74ac_45f != 0) {
         CPad::GetPad(0);
-        float dx = gFlt * 0.005f;
+        float dx = gMouseCur.x * 0.005f;
         CPad::GetPad(0);
-        float dy = gFlt_c007c8 * 0.005f;
+        float dy = gMouseCur.y * 0.005f;
         if (ABS461(dx) > 0.001f || ABS461(dy) > 0.001f) {
             if (g_9f749c_462 == 0) {
                 CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -1602,7 +1592,7 @@ void Func_461ff0() {
                 g_9f74a8_45f += dx;
                 g_9f749c_462--;
                 CPad::GetPad(0);
-                if (gMouseCur.lmb != 0 && (CPad::GetPad(0), g_c007b9 != 0)) {
+                if (gMouseCur.lmb != 0 && (CPad::GetPad(0), gMouseCur.rmb != 0)) {
                     g_9f74a0_45f += dy * 2.0f;
                     if (g_9f74a0_45f >= 15.0f)
                         g_9f74a0_45f = 15.0f;
@@ -1615,7 +1605,7 @@ void Func_461ff0() {
                     if (g_9f74a4_45f > 1.0f)
                         g_9f74a4_45f = 1.0f;
                 }
-                RwFrame* frame = g_bfcd9c->object.object.parent;
+                RwFrame* frame = gCamera.m_pRwCamera->object.object.parent;
                 CVector offs;
                 float cElev = (float)cos(g_9f74a4_45f);
                 offs.x = (float)sin(g_9f74a8_45f) * g_9f74a0_45f * cElev;
@@ -1906,8 +1896,8 @@ void Func_463900() {
     gCamera.ProcessFade();
     gCamera.Fade(1.0f, 1);
     gFireManager.CreateAllFxSystems();
-    AudioEngine.SetEffectsMasterVolume(g_c33987_45f);
-    AudioEngine.SetMusicMasterVolume(g_c33988_45f);
+    AudioEngine.SetEffectsMasterVolume(gMenu.m_nSfxVolume);
+    AudioEngine.SetMusicMasterVolume(gMenu.m_nRadioVolume);
     if (FindPlayerVehicle(-1, false) && (((FindPlayerVehicle(-1, false))->m_typeStatus & 0xf8) != 0x28)) {
         (FindPlayerVehicle(-1, false))->GetVehicleAudio().TurnOnRadioForVehicle();
         AudioEngine.RetuneRadio((unsigned char)g_9f748c_45f);
@@ -2101,7 +2091,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                     mRows[k * 4 + 2] *= param_2;
                 }
                 gCamera.field_974.Func_5b1250(&m);
-                RwFrame* frame = g_bfcd9c->object.object.parent;
+                RwFrame* frame = gCamera.m_pRwCamera->object.object.parent;
                 frame->modelling.pos.x = gCamera.field_974.pos.x;
                 frame->modelling.pos.y = gCamera.field_974.pos.y;
                 frame->modelling.pos.z = gCamera.field_974.pos.z;
@@ -2147,8 +2137,8 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                 break;
             }
             case 0xc:
-                g_bfc4a4_462 = ((tReplayCameraBlock*)rec)->field_4;
-                g_bfc574 = ((tReplayCameraBlock*)rec)->field_8;
+                gCamera.m_nCamShakeStart = ((tReplayCameraBlock*)rec)->field_4;
+                gCamera.m_fCamShakeForce = ((tReplayCameraBlock*)rec)->field_8;
                 g_ce94e9 = ((tReplayCameraBlock*)rec)->flags & 1;
                 g_ce94ea = (((tReplayCameraBlock*)rec)->flags >> 1) & 1;
                 gCurrArea = ((tReplayCameraBlock*)rec)->area;
@@ -2412,8 +2402,8 @@ void Func_464c20() {
 // 0x464d40
 void Func_464d40() {
     if ((char)Func_463c50(&g_9f7528_462, 1.0f, 0) != 0) {
-        AudioEngine.SetEffectsMasterVolume(g_c33987_45f);
-        AudioEngine.SetMusicMasterVolume(g_c33988_45f);
+        AudioEngine.SetEffectsMasterVolume(gMenu.m_nSfxVolume);
+        AudioEngine.SetMusicMasterVolume(gMenu.m_nRadioVolume);
         return;
     }
     Func_461ff0();

@@ -551,7 +551,6 @@ char CRunningScript::ProcessCommands0To99(int command) {
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek); // 0x53b260 (unit_516ff4.cpp)
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a, char b); // 0x4367a0
 extern CText gText;                                                     // 0x949960
-char gSubtitles; // 0xc3397c (menu: subtitles on)
 extern float gTimeStep;                                                     // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y);                              // 0x5829f0
 extern tUsedObject gUsedObjects[395]; // 0xabc4e0
@@ -564,7 +563,6 @@ void ClearPrints(bool keep);                                                   /
 int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   // 0x53afb0
 extern unsigned char gClockHours; // 0xbfd4c7
 extern unsigned char gClockMinutes; // 0xbfd4c6
-extern char gSubtitles;                                                        // 0xc3397c (menu: subtitles on)
 CVehicle* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
 void RemoveThisPed(CPed* ped_);                                                // 0x48b780
 void WorldRemove(class CEntity* e);                                                     // 0x57c480
@@ -1003,7 +1001,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             ReadTextLabel(label, 8);
             char* text = gText.Get(label);
             CollectParameters(2);
-            if (!(text && text[0] == '~' && text[1] == 'z' && text[2] == '~' && !gSubtitles))
+            if (!(text && text[0] == '~' && text[1] == 'z' && text[2] == '~' && !gMenu.m_bShowSubtitles))
                 PrintMessage(text, gScriptParams[0].iParam, (short)gScriptParams[1].iParam, gHelpFlag != 0);
             gHelpFlag = 1;
             return 0;
@@ -1067,7 +1065,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             ReadTextLabel(key, 8);
             char* t = gText.Get(key);
             CollectParameters(2);
-            if (!(t && t[0] == '~' && t[1] == 'z' && t[2] == '~' && !gSubtitles))
+            if (!(t && t[0] == '~' && t[1] == 'z' && t[2] == '~' && !gMenu.m_bShowSubtitles))
                 PrintMessageNow(t, gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam, gHelpFlag != 0);
             gHelpFlag = 1;
             return 0;
@@ -1131,10 +1129,6 @@ extern char g_c9d00c;                       // 0xc9d00c
 extern char g_9e3a75;                       // 0x9e3a75
 extern char g_d13785;                       // 0xd13785
 extern char g_bffc44;                  // 0xbffc44
-int g_bfc48e_46d3; // 0xbfc48e
-int g_bfc492_46d3; // 0xbfc492
-extern char g_bfc48d;                  // 0xbfc48d
-extern char g_bfd138;                       // 0xbfd138
 extern float g_93f200;                      // 0x93f200
 extern char g_bfc061;                       // 0xbfc061
 char g_9e2306; // 0x9e2306
@@ -1145,7 +1139,6 @@ extern int g_bffbb0;                   // 0xbffbb0
 int g_abbe10; // 0xabbe10
 extern char gIplLoadingDisabled;            // 0x95c796
 extern short gFlashItem;                    // 0xc36300
-char g_c3396c; // 0xc3396c
 extern float g_abbe1c;                 // 0xabbe1c
 extern float g_abbe18;                 // 0xabbe18
 extern char g_abbe20;                       // 0xabbe20
@@ -1169,7 +1162,6 @@ int g_abbe2c; // 0xabbe2c
 char gMiscAbbe3a; // 0xabbe3a
 char g_abbe21[6]; // 0xabbe21 six flags, cleared by the loop in InitScripts
 // 0xc967ac (+ group * 0x2d4): gPedGroups (PedGroup.h)
-short g_c10115_46d3; // 0xc10115
 int g_abbe44_46d3; // 0xabbe44
 char g_abbe36_46d3; // 0xabbe36
 extern char g_940296;                       // 0x940296
@@ -1222,10 +1214,13 @@ void CMissionCleanup::Process() {
     gPaths.TidyUpNodeSwitchesAfterMission();
     Func_45e7a0();
     gCamera.Func_5188d0();
-    g_bfc48e_46d3 = 0x310032;
-    g_bfc492_46d3 = 0x300003;
-    g_bfc48d = 0;
-    g_bfd138 = 0;
+    // the original stores these as two dwords (0x46d4c9)
+    gCamera.m_nModeForTwoPlayersSeparateCars = 0x32;
+    gCamera.m_nModeForTwoPlayersSameCarShootingAllowed = 0x31;
+    gCamera.m_nModeForTwoPlayersSameCarShootingNotAllowed = 3;
+    gCamera.m_nModeForTwoPlayersNotBothInCar = 0x30;
+    gCamera.field_45 = 0;
+    gCamera.m_bCinemaCamera = 0;
     gCamera.InitialiseScriptableComponents();
     gCamera.ResetDuckingSystem(0);
     g_93f200 = 1.0f;
@@ -1252,7 +1247,7 @@ void CMissionCleanup::Process() {
     g_c354d2_9b9 = 0;
     g_c354bb = 0;
     g_c354d3 = 0;
-    g_c3396c = 0;
+    gMenu.m_bMenuAccessWidescreen = 0;
     g_abbe21[2] = 0;
     g_abbe21[1] = 0;
     g_abbe21[0] = 0;
@@ -1279,7 +1274,9 @@ void CMissionCleanup::Process() {
     ((CPed*)gPlayerInfos[0].m_ped)->Func_627140();
     gPlayerInfos[0].m_ped->m_playerData->m_nScriptLimitToGangSize = 0x63;
     gPlayerInfos[0].m_ped->field_734 = 1.0f;
-    g_c10115_46d3 = 1;
+    // the original stores these as one word (0x46d6b5)
+    gPlayerInfos[0].m_PlayerData.m_nFadeDrunkenness = 1;
+    gPlayerInfos[0].m_PlayerData.m_nDrugLevel = 0;
     ((CPed*)gPlayerInfos[0].m_ped)->EnableSpeech();
     ((CPed*)gPlayerInfos[0].m_ped)->EnableAllSpeech();
     CPad::GetPad(0)->Func_550470(0);
@@ -2020,7 +2017,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
 // 0x46ee20
 char CRunningScript::Process() {
     if (skipTarget && IsSkipPressed()) {
-        gBigMsg0_c35e68[0] = 0;
+        g_c35de8[1][0] = 0;
         int t = skipTarget;
         if (t < 0)
             ip = base - t;

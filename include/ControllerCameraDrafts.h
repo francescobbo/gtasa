@@ -123,21 +123,6 @@ extern char gDraft_DAT_00bfc0aa;            // 0xbfc0aa
 extern char gDraft_DAT_00bfc0ab;            // 0xbfc0ab
 extern char gDraft_DAT_00bfc0ac;            // 0xbfc0ac
 extern CVector g_bfc438;                    // 0xbfc438: the target of the last call (0xbfc438..0xbfc440)
-extern char gDraft_DAT_00bfc474;            // 0xbfc474
-extern char gDraft_DAT_00bfc475;            // 0xbfc475
-extern unsigned char gDraft_DAT_00bfc479;   // 0xbfc479
-extern char g_bfc47f;            // 0xbfc47f
-extern unsigned char gDraft_DAT_00bfc486;   // 0xbfc486
-extern char gDraft_DAT_00bfc487;            // 0xbfc487
-extern char g_bfc499;            // 0xbfc499
-extern char g_bfc4a0;            // 0xbfc4a0
-extern unsigned int g_bfc4d8;    // 0xbfc4d8
-extern unsigned int g_bfc510;    // 0xbfc510
-extern CVector gDraft_DAT_00bfcd80;         // 0xbfcd80
-extern CVector gDraft_DAT_00bfcd8c;         // 0xbfcd8c
-extern unsigned int gDraft_DAT_00bfd078;    // 0xbfd078
-extern unsigned int g_bfd090;    // 0xbfd090
-extern CEntity* gDraft_DAT_00bfd094[13];      // 0xbfd094 entity list, count at 0xbfd090 (the values are CTaskSimpleHoldEntity::m_pEntityToHold)
 extern unsigned int gDraft_DAT_00bfd354;    // 0xbfd354
 extern char gDraft_DAT_00bfd36c;            // 0xbfd36c
 extern unsigned int gDraft_DAT_00bfd378;    // 0xbfd378
@@ -171,20 +156,6 @@ extern unsigned int gDraft_DAT_00bfd4a0;    // 0xbfd4a0
 extern unsigned int gDraft_DAT_00bfd4a4;    // 0xbfd4a4
 extern unsigned int gDraft_DAT_00bfd4a8;    // 0xbfd4a8
 extern char gDraft_DAT_00bffc16;            // 0xbffc16
-extern char g_c007b9;            // 0xc007b9
-extern char gDraft_DAT_00c007ba;            // 0xc007ba
-extern char g_c007bb;            // 0xc007bb
-extern char g_c007bc;            // 0xc007bc
-extern char g_c007bd;            // 0xc007bd
-extern char g_c007be;            // 0xc007be
-extern float gDraft_DAT_00c007c0;           // 0xc007c0
-extern char g_c007cd;            // 0xc007cd
-extern char gDraft_DAT_00c007ce;            // 0xc007ce
-extern char g_c007cf;            // 0xc007cf
-extern char g_c007d0;            // 0xc007d0
-extern char g_c007d1;            // 0xc007d1
-extern char g_c007d2;            // 0xc007d2
-extern char g_c35ee8;            // 0xc35ee8
 extern unsigned int g_d1627c;    // 0xd1627c
 extern unsigned char g_d1628e;   // 0xd1628e
 extern float gDraft__DAT_0093ea1c;          // 0x93ea1c
@@ -318,16 +289,6 @@ extern float g_bfc074;          // 0xbfc074
 extern float gDraft__DAT_00bfc084;          // 0xbfc084
 extern float gDraft__DAT_00bfc094;          // 0xbfc094
 extern float gDraft__DAT_00bfc09c;          // 0xbfc09c
-extern float gDraft__DAT_00bfc4b4;          // 0xbfc4b4
-extern int gDraft__DAT_00bfc4cc;          // 0xbfc4cc
-extern int gDraft__DAT_00bfc4d0;          // 0xbfc4d0
-extern int gDraft__DAT_00bfc4d4;          // 0xbfc4d4
-extern float gDraft__DAT_00bfc4e8;          // 0xbfc4e8
-extern float gDraft__DAT_00bfc568;          // 0xbfc568
-extern float gDraft__DAT_00bfc594;          // 0xbfc594
-extern float gDraft__DAT_00bfc5ac;          // 0xbfc5ac
-extern float gDraft__DAT_00bfcd98;          // 0xbfcd98
-extern float gDraft__DAT_00bfd068;          // 0xbfd068
 extern float gDraft__DAT_00bfd33c;          // 0xbfd33c
 extern float gDraft__DAT_00bfd340;          // 0xbfd340
 extern float gDraft__DAT_00bfd344;          // 0xbfd344

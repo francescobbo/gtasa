@@ -8,8 +8,6 @@
 #include "World.h"
 void ClosestPointOnLine(CVector* out, CVector* a, CVector* b, CVector* p); // 0x4ab500 (unit_4ab0fb)
 class CEntity;
-CVector* gFxWindDir_b1267c; // 0xb1267c the effects manager's wind direction
-float* gFxWindStrength_b12680; // 0xb12680 and strength
 // a random unit-cube component in [-1, 1)
 #define FX_RAND1() ((rand() % 10000) * 0.0002f - 1.0)
 // the lookup time: the system time, or the particle's age over its life
@@ -112,7 +110,7 @@ void FxInfoEmRate_c::GetValue(float time, float sysTime, float dt, float life, b
 FxInfoEmSize_c::FxInfoEmSize_c() {
     m_type = 0x1004;
     m_data.m_numCurves = 7;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(7 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(7 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ab990
@@ -138,7 +136,7 @@ void FxInfoEmSize_c::GetValue(float time, float sysTime, float dt, float life, b
 FxInfoEmSpeed_c::FxInfoEmSpeed_c() {
     m_type = 0x1008;
     m_data.m_numCurves = 2;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4abac0
@@ -158,7 +156,7 @@ void FxInfoEmSpeed_c::GetValue(float time, float sysTime, float dt, float life, 
 FxInfoEmDir_c::FxInfoEmDir_c() {
     m_type = 0x1010;
     m_data.m_numCurves = 3;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4abbd0
@@ -179,7 +177,7 @@ void FxInfoEmDir_c::GetValue(float time, float sysTime, float dt, float life, bo
 FxInfoEmAngle_c::FxInfoEmAngle_c() {
     m_type = 0x1020;
     m_data.m_numCurves = 2;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4abcf0
@@ -199,7 +197,7 @@ void FxInfoEmAngle_c::GetValue(float time, float sysTime, float dt, float life, 
 FxInfoEmLife_c::FxInfoEmLife_c() {
     m_type = 0x1040;
     m_data.m_numCurves = 2;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4abe00
@@ -219,7 +217,7 @@ void FxInfoEmLife_c::GetValue(float time, float sysTime, float dt, float life, b
 FxInfoEmPos_c::FxInfoEmPos_c() {
     m_type = 0x1080;
     m_data.m_numCurves = 3;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4abf10
@@ -240,7 +238,7 @@ void FxInfoEmPos_c::GetValue(float time, float sysTime, float dt, float life, bo
 FxInfoEmWeather_c::FxInfoEmWeather_c() {
     m_type = 0x1100;
     m_data.m_numCurves = 4;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ac030
@@ -262,7 +260,7 @@ void FxInfoEmWeather_c::GetValue(float time, float sysTime, float dt, float life
 FxInfoEmRotation_c::FxInfoEmRotation_c() {
     m_type = 0x1200;
     m_data.m_numCurves = 2;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ac150
@@ -282,7 +280,7 @@ void FxInfoEmRotation_c::GetValue(float time, float sysTime, float dt, float lif
 FxInfoNoise_c::FxInfoNoise_c() {
     m_type = 0x2001;
     m_data.m_numCurves = 1;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ac260
@@ -321,7 +319,7 @@ void FxInfoNoise_c::GetValue(float time, float sysTime, float dt, float life, bo
 FxInfoForce_c::FxInfoForce_c() {
     m_type = 0x2002;
     m_data.m_numCurves = 3;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ac470
@@ -344,7 +342,7 @@ void FxInfoForce_c::GetValue(float time, float sysTime, float dt, float life, bo
 FxInfoFriction_c::FxInfoFriction_c() {
     m_type = 0x2004;
     m_data.m_numCurves = 1;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ac5b0
@@ -368,7 +366,7 @@ void FxInfoFriction_c::GetValue(float time, float sysTime, float dt, float life,
 FxInfoAttractPt_c::FxInfoAttractPt_c() {
     m_type = 0x2008;
     m_data.m_numCurves = 4;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ac710
@@ -405,7 +403,7 @@ void FxInfoAttractPt_c::GetValue(float time, float sysTime, float dt, float life
 FxInfoAttractLine_c::FxInfoAttractLine_c() {
     m_type = 0x2010;
     m_data.m_numCurves = 7;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(7 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(7 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ac8c0
@@ -449,7 +447,7 @@ void FxInfoAttractLine_c::GetValue(float time, float sysTime, float dt, float li
 FxInfoGroundCollide_c::FxInfoGroundCollide_c() {
     m_type = 0x2020;
     m_data.m_numCurves = 3;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4acaa0
@@ -461,7 +459,7 @@ void FxInfoGroundCollide_c::Load(FILE* f, int version) {
 FxInfoWind_c::FxInfoWind_c() {
     m_type = 0x2040;
     m_data.m_numCurves = 1;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4acb80
@@ -475,17 +473,17 @@ void FxInfoWind_c::GetValue(float time, float sysTime, float dt, float life, boo
     sysTime = FX_T();
     m_data.GetVal(v, sysTime);
     CFxMovementValues* m = (CFxMovementValues*)out;
-    float s = v[0] * *gFxWindStrength_b12680 * dt;
-    m->m_vel.x += gFxWindDir_b1267c->x * s;
-    m->m_vel.y += gFxWindDir_b1267c->y * s;
-    m->m_vel.z += gFxWindDir_b1267c->z * s;
+    float s = v[0] * *gFxManager.m_windStrength * dt;
+    m->m_vel.x += gFxManager.m_windDir->x * s;
+    m->m_vel.y += gFxManager.m_windDir->y * s;
+    m->m_vel.z += gFxManager.m_windDir->z * s;
 }
 
 // 0x4acc20
 FxInfoJitter_c::FxInfoJitter_c() {
     m_type = 0x2080;
     m_data.m_numCurves = 1;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4acce0
@@ -517,7 +515,7 @@ void FxInfoJitter_c::GetValue(float time, float sysTime, float dt, float life, b
 FxInfoRotSpeed_c::FxInfoRotSpeed_c() {
     m_type = 0x2100;
     m_data.m_numCurves = 4;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4aceb0
@@ -573,7 +571,7 @@ void FxInfoUnderwater_c::GetValue(float time, float sysTime, float dt, float lif
 FxInfoColour_c::FxInfoColour_c() {
     m_type = 0x4001;
     m_data.m_numCurves = 4;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ad1a0
@@ -597,7 +595,7 @@ void FxInfoColour_c::GetValue(float time, float sysTime, float dt, float life, b
 FxInfoSize_c::FxInfoSize_c() {
     m_type = 0x4002;
     m_data.m_numCurves = 4;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ad340
@@ -628,7 +626,7 @@ void FxInfoSize_c::GetValue(float time, float sysTime, float dt, float life, boo
 FxInfoSpriteRect_c::FxInfoSpriteRect_c() {
     m_type = 0x4004;
     m_data.m_numCurves = 4;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(4 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ad490
@@ -668,7 +666,7 @@ void FxInfoHeatHaze_c::GetValue(float time, float sysTime, float dt, float life,
 FxInfoTrail_c::FxInfoTrail_c() {
     m_type = 0x4010;
     m_data.m_numCurves = 2;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(2 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ad6a0
@@ -692,7 +690,7 @@ void FxInfoTrail_c::GetValue(float time, float sysTime, float dt, float life, bo
 FxInfoFlat_c::FxInfoFlat_c() {
     m_type = 0x4020;
     m_data.m_numCurves = 9;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(9 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(9 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ad7e0
@@ -723,7 +721,7 @@ void FxInfoFlat_c::GetValue(float time, float sysTime, float dt, float life, boo
 FxInfoDir_c::FxInfoDir_c() {
     m_type = 0x4040;
     m_data.m_numCurves = 3;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(3 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ad940
@@ -749,7 +747,7 @@ void FxInfoDir_c::GetValue(float time, float sysTime, float dt, float life, bool
 FxInfoAnimTexture_c::FxInfoAnimTexture_c() {
     m_type = 0x4080;
     m_data.m_numCurves = 1;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4adaa0
@@ -771,7 +769,7 @@ void FxInfoAnimTexture_c::GetValue(float time, float sysTime, float dt, float li
 FxInfoColourRange_c::FxInfoColourRange_c() {
     m_type = 0x4100;
     m_data.m_numCurves = 7;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(7 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(7 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4adbd0
@@ -814,7 +812,7 @@ void FxInfoSelfLit_c::GetValue(float time, float sysTime, float dt, float life, 
 FxInfoColourBright_c::FxInfoColourBright_c() {
     m_type = 0x4400;
     m_data.m_numCurves = 5;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(5 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(5 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4adeb0
@@ -840,7 +838,7 @@ void FxInfoColourBright_c::GetValue(float time, float sysTime, float dt, float l
 FxInfoSmoke_c::FxInfoSmoke_c() {
     m_type = 0x8001;
     m_data.m_numCurves = 8;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(8 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(8 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ae090
@@ -868,7 +866,7 @@ void FxInfoSmoke_c::GetValue(float time, float sysTime, float dt, float life, bo
 FxInfoEmRate_c::FxInfoEmRate_c() {
     m_type = 0x1001;
     m_data.m_numCurves = 1;
-    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * 4, 4);
+    m_data.m_values = (void**)gFxManager.m_pool.GetMem(1 * sizeof(void*), sizeof(void*));
 }
 
 // 0x4ab7f0

@@ -25,6 +25,7 @@
 #include "Zone.h"
 #include "DataGlobalsC.h"
 #include "World.h"
+#include "Camera.h"
 int gLastPlaneTime; // 0xcb918c
 
 extern char g_94b3e8;                              // 0x94b3e8 (generation enabled)
@@ -50,7 +51,6 @@ void SetModelTxdIsDeletable(int id); // 0x40a0c0
 static CVector EntPos_702(CHeli* e) { return *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement); }
 
 // 0x8a8c68 / 0x8a36c8 (military) or 0x8b0050 / 0x8a2454 (civil) are the scale / base floats
-extern CVector gCamFront_bfcdcc;                                                                         // 0xbfcdcc (camera front vector)
 extern unsigned short gScanCode;                                                                         // 0xc100c0
 void ClearScanCodes();                                                                                   // 0x57c660
 float GetATanOfXY(float x, float y);                                                                     // 0x54cbd0
@@ -80,9 +80,9 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         q[1] = src->y;
         q[2] = src->z;
         float t3 = (float)((double)(rand() & 0x1f) + 20.0);
-        float o0 = t3 * gCamFront_bfcdcc.x;
-        float o1 = gCamFront_bfcdcc.y * t3;
-        float o2 = t3 * gCamFront_bfcdcc.z;
+        float o0 = t3 * gCamera.field_974.up.x;
+        float o1 = gCamera.field_974.up.y * t3;
+        float o2 = t3 * gCamera.field_974.up.z;
         q[0] = q[0] + o0;
         q[1] = q[1] + o1;
         q[2] = q[2] + o2 + *speed;

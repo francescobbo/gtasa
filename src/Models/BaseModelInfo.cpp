@@ -25,7 +25,6 @@
 #include "VehicleUpgradeName.h"
 #include "ModelStores.h"
 void CompareName(int);                 // 0x8559f4
-extern float g_bfc538;                 // 0xbfc538
 void AddTxdRef(int);                   // 0x766060
 void RpClumpForAllAtomics(int, int, int);       // 0x77e360
 int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910

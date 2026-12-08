@@ -29,6 +29,7 @@
 #include "rw_api.h"
 #include "World.h"
 #include "events/EventGlobalGroup.h"
+#include "Camera.h"
 
 
 // 0x6bed10
@@ -393,7 +394,6 @@ static inline float* PosOf_6bed10(CEntity* o) {
     CMatrixLink* m = o->m_matrix;
     return m ? &m->pos.x : &o->m_placement.x;
 }
-extern float g_bfc598;             // 0xbfc598
 int gLayoutDraft_949384 = 5000; // 0x949384
 int gLayoutDraft_949388 = 8000; // 0x949388
 void RequestModel_408b00(int id, int flags);  // 0x408b00
@@ -484,7 +484,7 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
                 float* pedPos = PosOf_6bed10(ped);
                 CTaskComplexGoToPointAndStandStill* goTo = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
                 float fVar1 = (float)atan2((double)-(goTo->m_vecTargetPoint.x - pedPos[0]), (double)(goTo->m_vecTargetPoint.y - pedPos[1])); // the heading to the go-to target
-                float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - g_bfc598;
+                float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - gCamera.field_150;
                 if (angle <= fVar1 + 3.1415927410125732) {
                     if (angle < fVar1 - 3.1415927410125732)
                         angle += 6.2831854820251465;

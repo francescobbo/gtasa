@@ -32,6 +32,7 @@
 #include "World.h"
 #include "StreamingInfo_407.h"
 #include "Im3DVertex.h"
+#include "MouseState.h"
 extern int gCarCounts[7]; // 0x9e0bd4
 int d6c_cb92d4; // 0xcb92d4
 float g_cb9054; // 0xcb9054
@@ -307,8 +308,6 @@ void Func_6f8ff0() {
 }
 
 // Draft callees and globals for 0x6f9160 / 0x6f9710 (conventions and types not verified).
-extern float gFlt;          // 0xc007c4
-extern float gFlt_c007c8;          // 0xc007c8
 extern float gTimeStep;          // 0xc0fd50
 float __CIpow();                       // 0x854b20 (x87 return)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
@@ -354,15 +353,15 @@ void CHeli::ProcessControlInputs(int a0) {
         s = pad->GetSteeringLeftRight();
     } else {
         CPad::GetPad(param_2);
-        if (gFlt != 0.0f || (CPad::GetPad(param_2), gFlt_c007c8 != 0.0f)) {
+        if (gMouseCur.x != 0.0f || (CPad::GetPad(param_2), gMouseCur.y != 0.0f)) {
         LAB_6f92c5:
             d6c_cb92d4 = 2;
             p = CPad::GetPad(param_2);
             if (p->field_2c == 0) {
                 CPad::GetPad(param_2);
-                this->field_994 -= gFlt * 0.0024999999441206455;
+                this->field_994 -= gMouseCur.x * 0.0024999999441206455;
                 CPad::GetPad(param_2);
-                this->field_990 = gFlt_c007c8 * 0.0024999999441206455 + this->field_990;
+                this->field_990 = gMouseCur.y * 0.0024999999441206455 + this->field_990;
             }
             if (Abs_6f8(this->field_994) < 0.5f)
                 this->field_994 = (float)pow(0.98, (double)gTimeStep) * this->field_994;

@@ -229,16 +229,13 @@ bool SetProcObjFlag(CBaseModelInfo* mi) {
 }
 
 
-extern char gCamMat[72]; // 0xbfce94
-extern char g_bfcdb8;   // 0xbfcdb8
-extern char gCamMatrix2[192]; // 0xbfcedc
 
 // 0x5f7210
 int Func_5f7210(CPlantLocTri* obj) {
     float radius = obj->m_radius;
-    if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, gCamMat) != 0)
+    if (gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.field_a4c) != 0)
         return 1;
-    if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, gCamMatrix2) != 0)
+    if (gCamera.field_970 != 0 && gCamera.IsSphereVisibleM((CVector*)&obj->field_0[9], radius, &gCamera.field_a94) != 0)
         return 1;
     return 0;
 }

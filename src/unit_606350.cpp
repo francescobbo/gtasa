@@ -874,17 +874,17 @@ CPedAttractor::~CPedAttractor() {
     if (m_Entity)
         m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
     if (field_2c)
-        operator delete(field_2c);
+        ::operator delete(field_2c);
     field_2c = 0;
     field_30 = 0;
     field_34 = 0;
     if (field_1c)
-        operator delete(field_1c);
+        ::operator delete(field_1c);
     field_1c = 0;
     field_20 = 0;
     field_24 = 0;
     if (field_c)
-        operator delete(field_c);
+        ::operator delete(field_c);
     field_c = 0;
     field_10 = 0;
     field_14 = 0;

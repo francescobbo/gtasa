@@ -129,11 +129,10 @@ void Func_738740(CEntity* e) {
         gList_cd20f0[gCount_cd2170++] = e;
 }
 
-extern CVector gCamFront_bfcdcc; // 0xbfcdcc
 // alpha from the camera direction reflected about the normal n: (r.x + r.y - r.z) * 0.57, to the 6th power
 // 0x738760
 unsigned char Func_738760(const CVector* n) {
-    CVector c = gCamFront_bfcdcc;
+    CVector c = gCamera.field_974.up;
     float d = c.y * n->y + c.x * n->x + c.z * n->z;
     d = d + d;
     CVector r;

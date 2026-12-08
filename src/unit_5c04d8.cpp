@@ -278,7 +278,6 @@ CCutsceneObject* Func_5cb180(int model);                          // 0x5cb180 cr
 void Func_5cb260(const char* anim, CCutsceneObject* object);      // 0x5cb260
 
 float gSplineGap_9436e0 = 32.0f; // 0x9436e0 (32.0 ms)
-float gCutCamOffset_bfcccc[3]; // 0xbfcccc (the camera's cutscene offset)
 COctTreeBase* g_c4ed2c; // 0xc4ed2c
 char g_c4ed30; // 0xc4ed30
 
@@ -3571,7 +3570,7 @@ void Func_5c0870() {
     uVar4 = gText.Get("CRED716");
     Func_5c0660(1.1f, 1.1f, uVar4, piVar5, fVar6, uVar7);
     RenderFontBuffer();
-    if (gCameraWideScreenOn != '\0') {
+    if (gCamera.field_3d != '\0') {
         gCamera.DrawBorders_521770();
     }
     fVar6 = (float)(gScreenH + local_8);
@@ -3625,9 +3624,9 @@ void Func_5c9ba0(float* out, float* spl, float t, unsigned* idx) {
         out[1] = u3 * p1[1] + c1[1] * b * v + c0[1] * a + v3 * p0[1];
         out[2] = p0[2] * v3 + c0[2] * a + c1[2] * b * v + p1[2] * u3;
     }
-    out[0] += gCutCamOffset_bfcccc[0];
-    out[1] += gCutCamOffset_bfcccc[1];
-    out[2] += gCutCamOffset_bfcccc[2];
+    out[0] += gCamera.field_884.x;
+    out[1] += gCamera.field_884.y;
+    out[2] += gCamera.field_884.z;
 }
 
 // the same for a 4-float-per-point spline of one value (time, value, two controls)
@@ -3717,37 +3716,33 @@ void CCamera::Func_5ca030(FILE* f) {
 // the cutscene camera (cam mode 0x11): position (+0x19c), target and front (+0x190), up from the
 // roll spline (+0x1b4), FOV (+0xb4) from the camera's 4 splines (0x5ca030) at the cutscene time (+0x90 ms)
 // (the 4 args of 0x5ca180 are unused; types from the caller 0x534e40)
-char g_bfc465; // 0xbfc465 (camera flag)
-char g_bfc47b; // 0xbfc47b (fly-by started)
 extern float gTimeStep_c0fd4c;           // 0xc0fd4c
-float* gCutSplines_bfcda8[4]; // 0xbfcda8 FOV, roll, position, target
 unsigned gCutSplineIdx_c4ed54[4]; // 0xc4ed54 FOV, roll, target, position
 float gCutFov_c4ed4c; // 0xc4ed4c
 float g_c4ed50; // 0xc4ed50
-float gCutTimeFrac_bfc588; // 0xbfc588
 // 0x5ca180
 void CCam::Process_FlyBy(CVector*, float, float, float) {
     float roll = 0.0f;
-    if (g_bfc465)
+    if (gCamera.m_bCutsceneFinished)
         return;
     CVector* up = &m_vecUp;
     up->x = 0.0f;
     up->y = 0.0f;
     up->z = 1.0f;
-    float* fov = gCutSplines_bfcda8[0];
-    float* rol = gCutSplines_bfcda8[1];
-    float* pos = gCutSplines_bfcda8[2];
-    float* tgt = gCutSplines_bfcda8[3];
+    float* fov = gCamera.field_960[0].m_pArrPathData;
+    float* rol = gCamera.field_960[1].m_pArrPathData;
+    float* pos = gCamera.field_960[2].m_pArrPathData;
+    float* tgt = gCamera.field_960[3].m_pArrPathData;
     unsigned* ix = gCutSplineIdx_c4ed54;
-    if (!g_bfc47b) {
+    if (!gCamera.field_33) {
         this->m_fTimeElapsedFloat = 0.0f;
         this->m_nFinishTime = (int)(__int64)(pos[(int)pos[0] * 10 - 9] * 1000.0);
-        g_bfc47b = 1;
+        gCamera.field_33 = 1;
         ix[3] = 0xb;
         ix[2] = 0xb;
         ix[1] = 5;
         ix[0] = 5;
-        g_c4ed50 = gCutSplines_bfcda8[0][2];
+        g_c4ed50 = gCamera.field_960[0].m_pArrPathData[2];
         gCutFov_c4ed4c = g_c4ed50;
     } else
         this->m_fTimeElapsedFloat = (float)(gTimeStep_c0fd4c / 50.0) * 1000.0f + this->m_fTimeElapsedFloat;
@@ -3756,7 +3751,7 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
     CVector* front = &m_vecFront;
     CVector* src = GetSource();
     if (t < total) {
-        gCutTimeFrac_bfc588 = t / total;
+        gCamera.m_fPositionAlongSpline = t / total;
         while ((pos[ix[3]] - pos[1]) * 1000.0f <= t)
             ix[3] += 10;
         Func_5c9ba0(&src->x, pos, t, &ix[3]);
@@ -3786,7 +3781,7 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         up->x = cosf(roll);
         up->z = sinf(roll);
         Func_5c9e50(&gCutFov_c4ed4c, fov, t, &ix[0]);
-        gCutTimeFrac_bfc588 = 1.0f;
+        gCamera.m_fPositionAlongSpline = 1.0f;
         ix[3] = 0;
         ix[2] = 0;
         ix[1] = 0;
@@ -4549,7 +4544,7 @@ void Func_5cc4e0() {
 
 // 0x5cc720
 void Func_5cc720() {
-    gBigMsg0_c35e68[0] = 0;
+    g_c35de8[1][0] = 0;
     g_bd6f40 = 1;
     Func_5cb3c0();
 }
@@ -4561,7 +4556,6 @@ extern float gTimeStep_c0fd4c;                                                 /
 extern CText gText;                                                            // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void Func_5cb0b0(RwObject* clump, int model);                                      // 0x5cb0b0
-extern unsigned char gActiveCam;                                               // 0xbfc4a1
 bool IsSkipPressed();                                                          // 0x4dfea0
 // per frame: finish loading (state 1), or run the cutscene (state 2): start-up steps, particle
 // effects, subtitles, special model animations, the skip check
@@ -4620,13 +4614,13 @@ void Func_5cc740() {
         if ((unsigned)(mi - 300) <= 0x13)
             Func_5cb0b0(o->m_rwObject, mi);
     }
-    if (gCutCamLoaded && _stricmp(gCutsceneName_c50f7c, "finale") && gCamera.m_cams[gActiveCam].GetMode() == 0x11 && gCutsceneState == 2) {
+    if (gCutCamLoaded && _stricmp(gCutsceneName_c50f7c, "finale") && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x11 && gCutsceneState == 2) {
         if (ms + 1000 > gCamera.GetCutSceneFinishTime() && !g_c4ed68) {
             g_c4ed68 = 1;
             gCamera.Fade(1.0f, 0);
         }
         if (IsSkipPressed()) {
-            gBigMsg0_c35e68[0] = 0;
+            g_c35de8[1][0] = 0;
             g_bd6f40 = 1;
             Func_5cb3c0();
         }

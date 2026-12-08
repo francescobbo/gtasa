@@ -1890,7 +1890,7 @@ void CVehicle::SetupRender() {
     CBaseModelInfo* model = gModelInfos[this->m_modelIndex];
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)1);
     if (this->m_nVehicleType == 0)
-        ((CAutomobile*)this)->CustomCarPlate_BeforeRenderingStart((CAutomobile*)model);
+        ((CAutomobile*)this)->CustomCarPlate_BeforeRenderingStart((CVehicleModelInfo*)model);
     short& currentTxd = this->m_nPreviousRemapTxd;
     short& pendingTxd = this->m_nRemapTxd;
     void*& texture = this->m_pRemapTexture;
@@ -2829,7 +2829,6 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);                         // 0x4e07c0
 float Func_56f540(unsigned short a0);                              // 0x56f540
 int gDriveAnimSets_94ba54[10][4] = {61, 68, 69, 78, 81, 82, 83, 84, 62, 70, 71, 79, 62, 87, 88, 79, 60, 66, 67, 78, 60, 85, 86, 78, 63, 72, 73, 80, 63, 89, 90, 80, 91, 92, 93, 94, 95, 96, 97, 98}; // 0x94ba54 (sets of 4 anim ids, 0x10 each): 10 sets, indices 0..9 used by ProcessDrivingAnims (0x719710), floats follow at +0xa0
-extern unsigned char gActiveCam;                                   // 0xbfc4a1
 // 0x719710
 void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
     CVehicle* v = this;
@@ -2875,7 +2874,7 @@ void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
     }
     if (1.0f > a0n->blendAmount)
         return;
-    CCam* cam = &gCamera.m_cams[gActiveCam];
+    CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
     if (a3n && cam->GetMode() == 0x10 && cam->m_nDirectionWasLooking == 1)
         a3n->blendDelta = -1000.0f;
     CAnimBlendAssociation* look = GetAssociation(ped->m_rwObject, 0x4a);
@@ -3223,8 +3222,6 @@ void WaterCreatureManager_c::Update(float t) {
     }
 }
 
-extern unsigned char gActiveCam;                               // 0xbfc4a1
-extern float g_bfc538;                                         // 0xbfc538
 float gHeadlampCoronaScale_71ad = 0.4f; // 0x94bbe4
 float gTaillampCoronaScale_71ad = 0.2f; // 0x94bbe8
 void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g, unsigned char b,
@@ -3238,7 +3235,7 @@ static CVector LampOffset_71ad(CVehicle* vehicle, int index, bool rear) {
 }
 
 static bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
-    return gCamera.m_cams[gActiveCam].GetMode() != 0x10 || FindPlayerVehicle(-1, false) != vehicle;
+    return gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 0x10 || FindPlayerVehicle(-1, false) != vehicle;
 }
 
 static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVector* offset) {
@@ -3280,7 +3277,7 @@ bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool di
         bool train = vehicle->m_nVehicleSubType == 6 && vehicle->m_modelIndex != 0x1c1;
         bool cool = (v->m_pHandling->m_nHandlingFlags & 0x400000) != 0;
         uintptr_t id = (uintptr_t)vehicle + (unsigned)right + index * 2;
-        float farClip = (float)(g_bfc538 * 150.0);
+        float farClip = (float)(gCamera.field_f0 * 150.0);
         if ((train ? 0.85f : 0.9f) < angle && distance < 40.0f) {
             unsigned char yellow = cool ? 150 : 160;
             RegisterCorona(id + 4, vehicle, yellow, yellow, cool ? 195 : 140, 255, &position,
@@ -3336,7 +3333,7 @@ bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool di
     else if (lights)
         red = (unsigned char)(int)(brightness * 96.0);
     uintptr_t id = (uintptr_t)vehicle + (unsigned)right + 8 + index * 2;
-    float farClip = (float)(g_bfc538 * 150.0);
+    float farClip = (float)(gCamera.field_f0 * 150.0);
     RegisterCorona(id, vehicle, red, 0, 0, 128, &position, size, farClip, 1, 0, 1, 0, 0,
                    angle, 0, 0.5f, 0, 15.0f, 0, 0);
     return braking || lights;
@@ -3605,7 +3602,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
             bool train = type == 6 && vehicle->m_modelIndex != 0x1c1;
             bool cool = (v->m_pHandling->m_nHandlingFlags & 0x400000) != 0;
             uintptr_t id = (uintptr_t)vehicle + (right ? 3 : 2);
-            float farClip = (float)(g_bfc538 * 150.0);
+            float farClip = (float)(gCamera.field_f0 * 150.0);
             if (angle > (train ? 0.85f : 0.9f) && distance < 40.0f) {
                 unsigned char yellow = cool ? 150 : 160;
                 RegisterCorona(id + 4, vehicle, yellow, yellow, cool ? 195 : 140, 255, &position,
@@ -7777,7 +7774,6 @@ void __fastcall DraftFunc_70ad60_7179b0(CVehicle* param_1) {
     int iVar16;
     unsigned int uVar17;
     unsigned short in_FPUControlWord;
-    double extraout_ST0;
     double fVar18;
     unsigned long long uVar19;
     unsigned char local_130[48];
@@ -7851,7 +7847,7 @@ void __fastcall DraftFunc_70ad60_7179b0(CVehicle* param_1) {
     if ((int)uVar19 != 1) {
         return;
     }
-    if (extraout_ST0 < (double)gSunGlare) {
+    if (0.0 < (double)gSunGlare) { // the original compares the 0.0 its first test left on the x87 stack
         iVar16 = 0;
         local_38 = 0;
         pfVar13 = &pMtx->pos;

@@ -25,11 +25,6 @@ extern int g_9e22a4;                                         // 0x9e22a4
 CEntryExit* gEntryExitActive; // 0x9e22ac (the entry exit being used)
 extern char g_bd6f3e;                                        // 0xbd6f3e
 char g_9e2212; // 0x9e2212
-extern char g_bfcdb8;                                        // 0xbfcdb8
-extern CVector gCamFront_bfcdcc;                             // 0xbfcdcc (camera front vector)
-float gCamFrontY; // 0xbfcdd0 (its y)
-extern char gCamMat[72]; // 0xbfce94
-extern char gCamMatrix2[192]; // 0xbfcedc
 int CGameLogic_IsCoopGameGoingOn();                                           // 0x444000
 bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
 void PlaceMarkerCone(intptr_t id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
@@ -114,8 +109,8 @@ void UpdateEntryExits() {
     if (!g_9e22a4) {
         CPtrList list;
         CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-        float cx = cam->x + gCamFront_bfcdcc.x * 30.0;
-        float cy = cam->y + gCamFrontY * 30.0;
+        float cx = cam->x + gCamera.field_974.up.x * 30.0;
+        float cy = cam->y + gCamera.field_974.up.y * 30.0;
         CRect r;
         r.left = cx - 30.0;
         r.top = cy - 30.0;
@@ -133,7 +128,7 @@ void UpdateEntryExits() {
             p.x = (e->m_entranceRect.right + e->m_entranceRect.left) * 0.5;
             p.y = (e->m_entranceRect.top + e->m_entranceRect.bottom) * 0.5;
             p.z = e->m_entranceZ;
-            if (!gCamera.IsSphereVisibleM(&p, 1.0f, gCamMat) && (!g_bfcdb8 || !gCamera.IsSphereVisibleM(&p, 1.0f, gCamMatrix2)))
+            if (!gCamera.IsSphereVisibleM(&p, 1.0f, &gCamera.field_a4c) && (!gCamera.field_970 || !gCamera.IsSphereVisibleM(&p, 1.0f, &gCamera.field_a94)))
                 continue;
             if (busy || !GetIsTimeInRange(e->m_TimeOn, e->m_TimeOff))
                 continue;

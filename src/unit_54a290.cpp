@@ -150,7 +150,6 @@ extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 extern char g_bffc14;            // 0xbffc14
 extern char g_bffc15;            // 0xbffc15
 extern char g_c100bb; // 0xc100bb
-extern char g_c33998; // 0xc33998 load a saved game
 
 // ---- one record's frame (0x54a290). Record (0x28): field_0 +0 (1 active, 2 script, 8, 0x10), position
 // +4, entity on fire +0x10 (a reference), creator +0x14, end time +0x18, strength +0x1c (grows
@@ -335,7 +334,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
                     float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-float gCamHeading_bfc458; // 0xbfc458
 unsigned char g_93f814_54a = 64; // 0x93f814
 unsigned char g_93f815_54a = 50; // 0x93f815
 unsigned char g_93f816_54a = 32; // 0x93f816
@@ -387,8 +385,8 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
         if (gCamera.m_matrix) {
             fwd = gCamera.m_matrix->up;
         } else {
-            fwd.x = -sinf(gCamHeading_bfc458);
-            fwd.y = cosf(gCamHeading_bfc458);
+            fwd.x = -sinf(gCamera.m_placement.heading);
+            fwd.y = cosf(gCamera.m_placement.heading);
             fwd.z = 0.0f;
         }
         if (hit && hit->m_flagBits.bit16 && found && p.z > 0.5f) {
@@ -585,14 +583,12 @@ void Func_54b990() {
 }
 
 
-char g_c33a1d; // 0xc33a1d
-char g_c3396b; // 0xc3396b
 
 // Sets 0xc3396b unless 0xc33a1d or 0xc33994 (called from the window procedure).
 // 0x54b9c0
 void Func_54b9c0() {
-    if (!g_c33a1d && !g_c33994)
-        g_c3396b = 1;
+    if (!gMenu.field_e5 && !gMenu.field_5c)
+        gMenu.m_bActivateMenuNextFrame = 1;
 }
 
 void Func_7646e0(int n);                                             // 0x7646e0
@@ -798,7 +794,7 @@ void Func_54bc50() {
             RemoveDistantCars();
             RemoveCarsIfThePoolGetsFull();
         }
-        gFx.Func_4a4be0((RwCamera_fx*)g_bfcd9c, (float)(gTimeStep / 50.0));
+        gFx.Func_4a4be0((RwCamera_fx*)gCamera.m_pRwCamera, (float)(gTimeStep / 50.0));
         gBreakMgr_5b5110.Update(gTimeStep);
         g_interiorMan.Update();
         g_c44d20.Func_5ba320();
@@ -888,7 +884,7 @@ void Draft_54ba50() {
     gRealTimeShadows.Init();
     ReleasePedSlots();
     AudioEngine.ResetStatistics();
-    if (g_c33998 == 0) {
+    if (gMenu.field_60 == 0) {
         Func_6f52c0();
         Func_469dd0();
         ProcessScripts();

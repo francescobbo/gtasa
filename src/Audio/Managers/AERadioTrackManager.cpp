@@ -26,11 +26,11 @@
 #include "StaticObjects.h"
 #include "Timer.h"
 #include "Zone.h"
+#include "MenuMgr.h"
 float g_938dd8 = 0.0004f; // 0x938dd8
 float g_93b9d0 = 0.0004f; // 0x93b9d0
 unsigned char gDaysInMonth[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; // 0x93f66c
 unsigned short gUserTrackCount; // 0xbfaf4e
-float gCameraAverageSpeed; // 0xbfc56c
 unsigned char gCodePause; // 0xc0fd39
 
 // Radio manager and inline emissions; original object boundaries remain provisional.
@@ -665,7 +665,7 @@ void FontRender();                                  // 0x737b80
 // the station name while retuning (for 2.5 s after the radio starts), centred at the top
 // 0x4f5510
 void CAERadioTrackManager::DisplayRadioStationName() {
-    if (gUserPause || gCodePause || gCameraWideScreenOn)
+    if (gUserPause || gCodePause || gCamera.field_3d)
         return;
     if (!FindPlayerVehicle(-1, false) || gReplayMode == 1)
         return;
@@ -711,7 +711,7 @@ void CAERadioTrackManager::UpdateRadioVolumes() {
     if (!((gUserPause || gCodePause) && m_EnabledInPauseMode)) {
         if (IsSlowMotionActive())
             vol = -100.0f;
-        else if (gCameraWideScreenOn)
+        else if (gCamera.field_3d)
             vol = -16.0f;
         else if (AEAudioHardware.GetEffectsMasterScalingFactor() > 0.0f && AEAudioHardware.GetMusicMasterScalingFactor() > 0.0f) {
             bool duck = gPedSpeechPlaying != 0;
@@ -977,7 +977,7 @@ void CAERadioTrackManager::CheckForTrackConcatenation() {
     if (m_ActiveSettings.TrackQueue[1] == -1) {
         char st = m_ActiveSettings.StationID;
         if (st == 0xc) {
-            if (!gUserTrackRadioMode && RandomBool(0.33f)) {
+            if (!gMenu.field_ac && RandomBool(0.33f)) {
                 settings.TrackQueue[n] = ChooseAdvertIndex(0xc);
                 settings.TrackTypes[n] = RADIO_TRACK_ADVERT;
                 n++;
@@ -1171,7 +1171,7 @@ bool CAERadioTrackManager::TrackRadioStation(char station, int skipTrack) {
         if (m_RadioStates[12].TrackQueue[0] != -1 && m_RadioStates[12].TrackTypes[0] == 7)
             gUserTracks.SetCurrentTrackIndex(m_RadioStates[12].TrackQueue[0]);
         QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
-        if (gUserTrackRadioMode || !RandomBool(0.33f))
+        if (gMenu.field_ac || !RandomBool(0.33f))
             goto done;
         kindNext = 1;
     } else {
@@ -1226,7 +1226,7 @@ void CAERadioTrackManager::ChooseTracksForStation(char station) {
         if (station == 0xc) {
             QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
             QueueUpTracksForStation(0xc, &n, RADIO_TRACK_MUSIC, settings);
-            if (!gUserTrackRadioMode && RandomBool(0.33f))
+            if (!gMenu.field_ac && RandomBool(0.33f))
                 QueueUpTracksForStation(0xc, &n, RADIO_TRACK_ADVERT, settings);
             return;
         }
@@ -1395,7 +1395,7 @@ change:
         StopRadio(0, 0);
     }
     AudioEngine.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
-    unsigned wait = gCameraAverageSpeed > 0.9f ? 4000 : 2000;
+    unsigned wait = gCamera.m_fCameraAverageSpeed > 0.9f ? 4000 : 2000;
     if (m_TimeRadioStationRetuned + 1500 < gTimeMs && m_PlayBeginTime + wait < gTimeMs) {
         StartRadio(s, m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain, 0);
         m_StationsListDown = 0;

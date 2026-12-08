@@ -255,7 +255,8 @@ public:
     float m_fPedZoomValueScript; // +0xd8
     float field_dc; // +0xdc the camera's forward direction in 2d, normalised (0x521f00)
     float field_e0; // +0xe0 its y
-    char pad_e4[0xec - 0xe4];                    // +0xe4
+    float m_fDistToWavyWater; // +0xe4 the distance to the nearest wavy water (set by WaterLevel.cpp, read by the ambience audio; name by behaviour)
+    float m_fWavyWaterLevel; // +0xe8 that water's level (z) (name by behaviour)
     float m_fFOVDuringInter; // +0xec (gta-reversed name; StoreValuesDuringInterPol 0x518a40 stores it)
     float field_f0; // +0xf0 (70 / gFov, then scaled by g_940130)
     float field_f4; // +0xf4 (copy of field_f0 before the scaling)
@@ -280,7 +281,7 @@ public:
     float m_fPositionAlongSpline; // +0x140
     float m_fScreenReductionPercentage; // +0x144 (gta-reversed name; 30 while widescreen, 0x5397c0)
     float field_148; // +0x148 (the reset 0x5d99d0 sets 0)
-    char pad_14c[4];                             // +0x14c
+    float m_fCamVerticalAngle; // +0x14c a sub-camera's vertical angle, stored by its process code in unit_516ff4.cpp (name by behaviour)
     float field_150; // +0x150 (0x5397c0 keeps it plus pi as a heading; not named)
     float field_154; // +0x154 (the reset 0x5d99d0 sets 1.0)
     float field_158; // +0x158 (CameraPedModeSpecialCases 0x522b30: the blend of field_160 and field_15c)

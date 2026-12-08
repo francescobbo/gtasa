@@ -35,6 +35,7 @@
 #include "KeyFrameTrans.h"
 #include "ColData.h"
 #include "World.h"
+#include "Camera.h"
 int GetPedTypeBit(int pedType);                   // 0x6251d0
 
 // 0x674a40
@@ -466,7 +467,6 @@ int Func_675900(CVehicle* veh, int door) {
     return -1;
 }
 
-extern float g_bfc598;                                                            // 0xbfc598 camera heading
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 // the player gives up entering: always with the vehicle's +0x490 set; never while the pad's +0x10e is
 // set; else (after 0.5 s, or at once with 0x550db0 during subtask 0x2c0 / 0x322..0x324 / 0x331 / 0x334)
@@ -540,7 +540,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
         return false;
     float x = (float)pad->Func_550650();
     float y = (float)pad->Func_550700();
-    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - g_bfc598;
+    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.field_150;
     float mag = (float)(sqrt(x * x + y * y) * 0.0078125);
     if (heading + PI < a)
         a = (float)(a - TWO_PI);

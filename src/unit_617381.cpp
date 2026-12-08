@@ -1488,9 +1488,6 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
 }
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
-extern char gCamMat[72];                                                 // 0xbfce94 (area)
-extern char gCamMatrix2[192];                                                 // 0xbfcedc (area)
-extern char g_bfcdb8;                                                   // 0xbfcdb8 (flag)
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
 static CVector* EntityPos_617(CPed* e) {
@@ -1503,7 +1500,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     int g = AddPedGroup();
     if (g < 0)
         return 0;
-    if (gCamera.IsSphereVisibleM(p, 3.0f, gCamMat) || (g_bfcdb8 && gCamera.IsSphereVisibleM(p, 3.0f, gCamMatrix2))) {
+    if (gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a4c) || (gCamera.field_970 && gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a94))) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
         if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
@@ -1595,7 +1592,8 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
     if (g < 0)
         return 0;
     float spacing = 6.2831854820251465 / (float)a1;
-    float r = 0.5 / (1.0f - (float)cos(0.0f /* x87 operand lost in the draft */)) /* _CIcos */;
+    float r = (float)cos(spacing);
+    r = 0.5 / (1.0f - r);
     float len = (float)sqrt(r);
     if (gCamera.IsSphereVisible(p, len)) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
@@ -1609,9 +1607,15 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
     int groupCount = 0;
     CPed* peds[8];
     for (int i = 0; i < a1 && placed < 8; i++) { // shortcut: capped at 8 peds (local array size)
-        float dist = len * (((float)rand() / 32767.0) * 0.4000000059604645 - 0.20000000298023224) * spacing;
-        float ca = (float)cos(0.0f /* x87 operand lost in the draft */); // _CIcos
-        float sa = (float)sin(0.0f /* x87 operand lost in the draft */); // _CIsin
+        float jitter = (float)(rand() / 32767.0);
+        jitter = jitter * 0.4000000059604645 - 0.20000000298023224;
+        float angleJitter = jitter * spacing;
+        float distJitter = (float)(rand() / 32767.0);
+        distJitter = distJitter * 0.4000000059604645 - 0.20000000298023224;
+        double dist = len + distJitter * len;
+        float angle = i * spacing + angleJitter;
+        float ca = (float)cos(angle);
+        float sa = (float)sin(angle);
         float px = p->x + ca * dist;
         float py = p->y + sa * dist;
         float pz = p->z + 1.0;

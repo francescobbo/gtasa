@@ -5,10 +5,12 @@
 #include <string.h>
 #include <math.h>
 #include "Fx.h"
+#include "FxManager.h"
 #include "FxInfoBase.h"
 #include "rw_min.h"
 #include "RwGlobals.h"
 #include "rw_api.h"
+#include "Camera.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // 0x4a81e0
@@ -23,9 +25,7 @@ int gFxBlendModes_9157dc[11] = { // 0x9157dc RwBlendFunction by the prim's src/d
     rwBLENDZERO, rwBLENDONE, rwBLENDSRCCOLOR, rwBLENDINVSRCCOLOR, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA,
     rwBLENDDESTALPHA, rwBLENDINVDESTALPHA, rwBLENDDESTCOLOR, rwBLENDINVDESTCOLOR, rwBLENDSRCALPHASAT,
 };
-extern CFxSystem* gFxSmoke;                     // 0xb12600 (the front end's prt_smoke_huge)
 extern float gTimeStep;                         // 0xc0fd50 frame time step (50 = 1 s)
-CVector gCamMove_bfce34; // 0xbfce34 (the camera's movement this frame)
 void FxRenderBegin(void* raster, int a1, int a2); // 0x4a7cb0
 void FxRenderEnd();                             // 0x4a7ec0
 void FxRenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
@@ -426,7 +426,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             mult.m_life = rv.m_smokeVals[6];
             CVector spos = p->m_pos;
             CVector svel = V3_4a9(0.0f, 0.0f, 0.0f);
-            gFxSmoke->AddParticle(&spos, &svel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
+            gFx.prt_smoke_huge->AddParticle(&spos, &svel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
         }
         RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
         m->at.z = 1.0f;
@@ -463,8 +463,8 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             if (rv.m_trailMode == 2) {
                 float k = gTimeStep / 50.0;
                 CVector rel = V3_4a9(p->m_pos.x - camMat->pos.x, p->m_pos.y - camMat->pos.y, p->m_pos.z - camMat->pos.z);
-                CVector prev = V3_4a9(p->m_pos.x - k * p->m_vel.x - gCamMove_bfce34.x, p->m_pos.y - p->m_vel.y * k - gCamMove_bfce34.y,
-                                      p->m_pos.z - k * p->m_vel.z - gCamMove_bfce34.z);
+                CVector prev = V3_4a9(p->m_pos.x - k * p->m_vel.x - gCamera.field_9bc.pos.x, p->m_pos.y - p->m_vel.y * k - gCamera.field_9bc.pos.y,
+                                      p->m_pos.z - k * p->m_vel.z - gCamera.field_9bc.pos.z);
                 trail.x = rv.m_trail * (rel.x - prev.x);
                 trail.y = (rel.y - prev.y) * rv.m_trail;
                 trail.z = rv.m_trail * (rel.z - prev.z);

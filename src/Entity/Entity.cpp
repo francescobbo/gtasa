@@ -907,9 +907,6 @@ bool CEntity::IsPointInBoundSphere(CVector* p, float r) {
 
 // is the bounding sphere visible to the camera (0xbfc448), with its first matrix (0xbfce94) or,
 // while 0xbfcdb8 is set, the second (0xbfcedc)?
-extern char gCamMat[72];     // 0xbfce94
-extern char gCamMatrix2[192]; // 0xbfcedc
-extern char g_bfcdb8;      // 0xbfcdb8
 // 0x544140
 bool CEntity::IsOnScreen() {
     CVector c;
@@ -920,16 +917,13 @@ bool CEntity::IsOnScreen() {
     } else
         TransformSimple(&c, &m_placement, v);
     float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-    if (gCamera.IsSphereVisibleM(&c, r, gCamMat))
+    if (gCamera.IsSphereVisibleM(&c, r, &gCamera.field_a4c))
         return true;
-    if (g_bfcdb8)
-        return gCamera.IsSphereVisibleM(&c, r, gCamMatrix2);
+    if (gCamera.field_970)
+        return gCamera.IsSphereVisibleM(&c, r, &gCamera.field_a94);
     return false;
 }
 
-CVector gFrustumNormals_bfcf9c[2]; // 0xbfcf9c (camera; placeholder)
-CVector gFrustumNormals2_bfcfcc[2]; // 0xbfcfcc (the second matrix's)
-float gFrustumDist_bfcffc[8]; // 0xbfcffc (the second matrix's from +0x10)
 int gNumCulled_bfeb20; // 0xbfeb20
 // false (and 0xbfeb20 counted) when the col box lies wholly beyond one of the two planes
 // 0x544210
@@ -943,24 +937,24 @@ bool CEntity::GetIsBoundingBoxOnScreen() {
     if (m_matrix) {
         CMatrix inv;
         InvertMatrix(m_matrix, &inv);
-        Func_55fac0(n, 2, &inv, gFrustumNormals_bfcf9c);
+        Func_55fac0(n, 2, &inv, gCamera.field_b54);
     } else {
         CSimpleTransform t = {0.0f, 0.0f, 0.0f, 0.0f};
         t.Func_560130(&m_placement);
-        Func_55fff0(n, 2, &t, gFrustumNormals_bfcf9c);
+        Func_55fff0(n, 2, &t, gCamera.field_b54);
     }
     for (int i = 0; i < 2; i++) {
         CVector c = {box[n[i].x < 0.0f].x, box[n[i].y < 0.0f].y,
                      box[n[i].z < 0.0f].z};
         CVector w;
         c = *GetOffset_542e50(&w, &c);
-        float d = gFrustumNormals_bfcf9c[i].x * c.x + gFrustumNormals_bfcf9c[i].y * c.y +
-                  gFrustumNormals_bfcf9c[i].z * c.z;
-        if (d > gFrustumDist_bfcffc[i]) {
-            if (g_bfcdb8) {
-                d = gFrustumNormals2_bfcfcc[i].x * c.x + gFrustumNormals2_bfcfcc[i].y * c.y +
-                    gFrustumNormals2_bfcfcc[i].z * c.z;
-                if (!(d > gFrustumDist_bfcffc[i + 4]))
+        float d = gCamera.field_b54[i].x * c.x + gCamera.field_b54[i].y * c.y +
+                  gCamera.field_b54[i].z * c.z;
+        if (d > gCamera.field_bb4[i]) {
+            if (gCamera.field_970) {
+                d = gCamera.field_b84[i].x * c.x + gCamera.field_b84[i].y * c.y +
+                    gCamera.field_b84[i].z * c.z;
+                if (!(d > gCamera.field_bc4[i]))
                     continue;
             }
             gNumCulled_bfeb20++;

@@ -33,6 +33,7 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include <stdlib.h>
+#include "MouseState.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 
@@ -102,8 +103,6 @@ void CBoat::ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, float a4) {}
 // 0x6f1220
 bool CBoat::IsComponentPresent(int a0) { return true; }
 
-extern CVector gCamFront_bfcdcc;              // 0xbfcdcc (camera front: x read here)
-extern float gCamFrontY;                      // 0xbfcdd0
 CVehicle* gNearBoats[4]; // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
@@ -139,7 +138,6 @@ unsigned int gD_00ca8940; // 0xca8940
 struct RwRaster;
 extern RwRaster* gWaterClearRaster_cbef38; // 0xcbef38
 extern float gTimeStep;                                      // 0x00c0fd50
-extern float gFlt;                                      // 0x00c007c4
 float gWakeLifetime = 150.0f; // 0x94a624
 float g_94a628 = 0.4f; // 0x94a628
 float g_94a62c = 0.05f; // 0x94a62c
@@ -526,7 +524,7 @@ void CBoat::ProcessControlInputs(int a0) {
         local_8 = gTimeStep;
         sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
     } else {
-        if (gFlt == 0.0f) {
+        if (gMouseCur.x == 0.0f) {
             if (0.0f < fabsf(m_fRawSteerAngle) && (*(unsigned int*)&d6c_cb92d4) == 2) {
                 if (CPad::GetPad(bVar3)->GetSteeringLeftRight() == 0) {
                     goto LAB_stick_zero;
@@ -541,7 +539,7 @@ void CBoat::ProcessControlInputs(int a0) {
         } else {
         LAB_stick_zero:
             if (CPad::GetPad(bVar3)->field_2c == 0) {
-                m_fRawSteerAngle = m_fRawSteerAngle - gFlt * (float)0.0035000001080334187;
+                m_fRawSteerAngle = m_fRawSteerAngle - gMouseCur.x * (float)0.0035000001080334187;
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
             if (fabsf(m_fRawSteerAngle) < 0.5f || CPad::GetPad(bVar3)->field_2c != 0) {
@@ -617,8 +615,8 @@ void Func_6f3810() {
     short n = 0;
     float camX = PosOf_6f3(&gCamera)->x;
     float camY = PosOf_6f3(&gCamera)->y;
-    float dirX = gCamFront_bfcdcc.x;
-    float dirY = gCamFrontY;
+    float dirX = gCamera.field_974.up.x;
+    float dirY = gCamera.field_974.up.y;
     float len = sqrtf(dirX * dirX + dirY * dirY);
     if (len > 0.0f) {
         dirX /= len;

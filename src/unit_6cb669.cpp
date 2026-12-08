@@ -431,7 +431,7 @@ void Func_6cc460(const char* text) {
 void Func_6cc760(int g) {
     if (gArr_ca74c0[g][0].Text)
         Func_6cc5e0(gArr_ca74c0[g][0].Text);
-    ((char(*)[0x80])&g_c35de8)[g][0] = 0;
+    g_c35de8[g][0] = 0;
     gArr_c3550c[g] = 0.0f;
 }
 
@@ -787,7 +787,7 @@ void CText::LoadMissionText(const char* name) {
         return;
     SetWorkDir("TEXT");
     char file[20];
-    switch (gLanguage) {
+    switch (gMenu.field_84) {
         case 0: strcpy(file, "AMERICAN.GXT"); break;
         case 1: strcpy(file, "FRENCH.GXT"); break;
         case 2: strcpy(file, "GERMAN.GXT"); break;
@@ -919,7 +919,7 @@ void CText::Load(bool keepMissionPack) {
     m_bIsMissionTextOffsetsLoaded = false;
     Unload(keepMissionPack);
     SetWorkDir("TEXT");
-    switch (gLanguage) {
+    switch (gMenu.field_84) {
         case 0: sprintf(name, "AMERICAN.GXT"); break;
         case 1: sprintf(name, "FRENCH.GXT"); break;
         case 2: sprintf(name, "GERMAN.GXT"); break;

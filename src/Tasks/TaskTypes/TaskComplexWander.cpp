@@ -71,7 +71,6 @@ inline CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(int moveState, CVector* target
     bit4 = 0;
 }
 
-extern CPathNode* gPathNodes[64]; // 0x9e7294 path nodes per area (0x1c each)
 
 // 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z
 
@@ -86,8 +85,8 @@ void CTaskComplexWander::UpdateDir(CPed* p) {
     CTaskComplexWander* b = this;
     unsigned char newDir = (char)b->m_nDir;
     unsigned short area = this->field_1c;
-    if (area != 0xffff && gPathNodes[area]) {
-        CPathNode* node = gPathNodes[this->field_1c] + ((unsigned int)b->node >> 16);
+    if (area != 0xffff && gPaths.m_pPathNodes[area]) {
+        CPathNode* node = gPaths.m_pPathNodes[this->field_1c] + ((unsigned int)b->node >> 16);
         if (node && node->m_nNumLinks >= 3 && gFrameCounter != this->m_nLastUpdateDirFrameCount &&((char)b->m_nFlags & 1)) {
             this->m_nLastUpdateDirFrameCount = gFrameCounter;
             unsigned char r = (unsigned char)(((unsigned short)ped->m_randomSeed + gFrameCounter * 3) % 100);
@@ -143,10 +142,9 @@ void CTaskComplexWander::SetPathNodesFrom(CTaskComplexWander* other) {
 }
 
 // ---- FollowNodeRoute internals
-extern CPathNode* gPathNodes[64];                                        // 0x9e7294 the nodes of each area (0x1c each)
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 static inline CPathNode* NodeOf_699(int addr) {
-    return gPathNodes[addr & 0xffff] + ((unsigned)addr >> 16);
+    return gPaths.m_pPathNodes[addr & 0xffff] + ((unsigned)addr >> 16);
 }
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                           // 0x54cae0
 // the route pools (0x4680e0 / 0x468180 forward to these; called directly here: 0x467f30 / 0x468050 are
@@ -290,7 +288,7 @@ void CTaskComplexFollowNodeRoute::Func_693240() {
     int n = this->m_NodeRoute->count;
     for (int i = 0; i < n; i++) {
         int a = this->m_NodeRoute->nodes[i];
-        CPathNode* area = gPathNodes[a & 0xffff]; // sic: no 0xffff check
+        CPathNode* area = gPaths.m_pPathNodes[a & 0xffff]; // sic: no 0xffff check
         if (!area)
             continue;
         CPathNode* node = NodeOf_699(a);
@@ -1445,7 +1443,7 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(CPed* p) {
     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dz = fabsf(pp->z - target->z);
     double slack = this->m_FollowNodeThresholdHeightChange > dz ? 3.0 : 50.0;
-    if (route->count > 0 && !(field_4c & 1) && (unsigned short)route->nodes[0] != 0xffff && gPathNodes[route->nodes[0] & 0xffff]) {
+    if (route->count > 0 && !(field_4c & 1) && (unsigned short)route->nodes[0] != 0xffff && gPaths.m_pPathNodes[route->nodes[0] & 0xffff]) {
         CVector np;
         NodeOf_699(route->nodes[0])->Func_690970(&np);
         CVector a;
@@ -1465,7 +1463,7 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(CPed* p) {
         CVector np;
         for (int i = 0; i < this->m_NodeRoute->count;) {
             int n = this->m_NodeRoute->nodes[i];
-            if ((unsigned short)n != 0xffff && gPathNodes[n & 0xffff]) {
+            if ((unsigned short)n != 0xffff && gPaths.m_pPathNodes[n & 0xffff]) {
                 short* c = &(NodeOf_699(n))->field_8;
                 np.x = (float)(c[0] * 0.125);
                 np.y = (float)(c[1] * 0.125);
@@ -1482,7 +1480,7 @@ void CTaskComplexFollowNodeRoute::ComputePathNodes(CPed* p) {
         }
     } else {
         CNodeRoute* r = this->m_NodeRoute;
-        if (r->count && (unsigned short)r->nodes[0] != 0xffff && gPathNodes[(unsigned short)r->nodes[0]]) {
+        if (r->count && (unsigned short)r->nodes[0] != 0xffff && gPaths.m_pPathNodes[(unsigned short)r->nodes[0]]) {
             Interior_c* mine = g_interiorMan.GetPedsInterior(ped); // the interior record (+0x3f0 its node)
             CVector np;
             NodeOf_699(r->nodes[0])->Func_690970(&np);

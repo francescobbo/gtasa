@@ -46,6 +46,7 @@
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
+#include "Camera.h"
 extern char* gStreamingBuffers[2]; // 0x95c890
 CObjectInfo gObjectData[160]; // 0xc41b18
 unsigned short g_93fe24 = 65535; // 0x93fe24
@@ -684,7 +685,6 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
 void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
 void ColAccelFinish_5cd550(void** ents, int n);                // 0x5cd550
 void WorldAdd(CEntity* e); // 0x57c410
-extern float g_bfc538;                                         // 0xbfc538
 int gNumInstances; // 0xc590f0
 void* gInstances[4096]; // 0xc590f8
 // links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
@@ -713,7 +713,7 @@ void Func_5cf8a0(int extra) { // extra: the number of entities SetupIplEntities 
             continue;
         }
         CEntity* e = (CEntity*)(gInstances[i]);
-        if ((char)e->m_numLodChildren || gModelInfos[e->m_modelIndex]->m_fDrawDistance * g_bfc538 > 300.0f)
+        if ((char)e->m_numLodChildren || gModelInfos[e->m_modelIndex]->m_fDrawDistance * gCamera.field_f0 > 300.0f)
             (e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
         CEntity* l = e->m_lod;

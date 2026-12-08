@@ -8,6 +8,7 @@ extern "C" {
 }
 #include "rw_api.h"
 #include "RpMaterial.h" // RwRGBA
+#include "MenuMgr.h"
 
 // Unit 0x5ebb90-0x5ec1f3: the game's JPEG front end, linked between libjpeg's jmemnobs and jutils.
 // Screen grab -> JPEG (into a memory buffer or a file) and JPEG (memory) -> raster, through jpeg
@@ -18,7 +19,6 @@ JOCTET g_c5db20[0x32000]; // 0xc5db20 staging buffer
 char** g_c8fb20; // 0xc8fb20 memory destination: the caller's buffer
 unsigned int g_c8fb24; // 0xc8fb24 memory destination: its size
 unsigned int g_c8fb28; // 0xc8fb28 memory destination: bytes written
-char* g_c339d0; // 0xc339d0 memory source
 static int g_c5d114;             // 0xc5d114 memory source: read offset
 FILE* g_c5d118; // 0xc5d118 file handle
 int* g_c5d110; // 0xc5d110 raster pixel write pointer
@@ -65,7 +65,7 @@ void Func_5ebc30(j_compress_ptr cinfo) {
 
 // 0x5ebc80
 boolean Func_5ebc80(j_decompress_ptr cinfo) {
-    memcpy(g_c5db20, g_c339d0 + g_c5d114, 0x32000);
+    memcpy(g_c5db20, gMenu.m_pJpegSource + g_c5d114, 0x32000);
     cinfo->src->next_input_byte = g_c5db20;
     cinfo->src->bytes_in_buffer = 0x32000;
     g_c5d114 += 0x32000;
@@ -206,7 +206,7 @@ bool Func_5ec120(RwRaster* raster, char* buffer) {
     if (!buffer)
         return false;
     g_c5d114 = 0;
-    memcpy(g_c5db20, g_c339d0, 0x32000);
+    memcpy(g_c5db20, gMenu.m_pJpegSource, 0x32000);
     src.init_source = Func_5ebb90;
     src.fill_input_buffer = Func_5ebc80;
     src.skip_input_data = Func_5ebcd0;

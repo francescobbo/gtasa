@@ -37,7 +37,7 @@
 #include "unit_4d9422.h"
 #include "unit_60ba50.h"
 #include <string.h>
-extern float g_bfc538; // 0xbfc538
+#include "Camera.h"
 
 
 bool Func_6399d0(CTask* t); // 0x6399d0
@@ -1147,7 +1147,7 @@ void CBaseModelInfo::Func_4ce290(int a0) {
 
 // 0x4ce2b0
 int CBaseModelInfo::Func_4ce2b0(float a0) {
-    if (a0 < m_fDrawDistance * g_bfc538) {
+    if (a0 < m_fDrawDistance * gCamera.field_f0) {
         return 1;
     }
     return 0;

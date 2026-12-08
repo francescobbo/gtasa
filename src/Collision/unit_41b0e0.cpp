@@ -502,8 +502,6 @@ void CColTrianglePlane::Set(const CCompressedVector* verts, const CColTriangle* 
         axis = n.y <= 0.0f ? 3 : 2;
 }
 
-extern CPathNode* gPathNodes[64];                                                                       // 0x9e7294
-extern CCarPathLink* gCarPathLinks[72];                                                                // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 
 // 0x41c710
@@ -529,13 +527,13 @@ void CAutoPilot::ModifySpeed(float s) {
     float progress = (float)(unsigned)(gTimeMs - this->field_c) / (float)this->field_10;
     unsigned short n1a = this->m_nCurrentPathNodeInfo;
     this->m_speed = s;
-    if (!gPathNodes[n1a >> 10])
+    if (!gPaths.m_pPathNodes[n1a >> 10])
         return;
     unsigned short n2a = this->m_nNextPathNodeInfo;
-    if (!gPathNodes[n2a >> 10])
+    if (!gPaths.m_pPathNodes[n2a >> 10])
         return;
-    CCarPathLink* n1 = gCarPathLinks[n1a >> 10] + (n1a & 0x3ff);
-    CCarPathLink* n2 = gCarPathLinks[n2a >> 10] + (n2a & 0x3ff);
+    CCarPathLink* n1 = gPaths.m_pNaviNodes[n1a >> 10] + (n1a & 0x3ff);
+    CCarPathLink* n2 = gPaths.m_pNaviNodes[n2a >> 10] + (n2a & 0x3ff);
     float k = (float)0.009999999776482582;
     float d1x = (signed char)(char)n1->dirX * k * (signed char)field_25, d1y = (signed char)(char)n1->dirY * k * (signed char)field_25;
     float d2x = (signed char)(char)n2->dirX * k * (signed char)field_26, d2y = (signed char)field_26 * (signed char)(char)n2->dirY * k;

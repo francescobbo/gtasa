@@ -71,7 +71,6 @@ int gPluginMatFx_d266ac; // 0xd266ac
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 CPPTriPlantBuffer g_c8fd38; // 0xc8fd38
 int GetPipelineId(RpAtomic* atomic);                   // 0x763d10
-void* g_c908c0[4]; // 0xc908c0
 __declspec(noinline) RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic);   // 0x5f61c0 (defined below; kept out of line: the original calls it)
 __declspec(noinline) void Func_5f4820(CustomEnvMapPipeMaterialData* param_1, float* param_2); // 0x5f4820 (kept out of line: the original calls it)
 struct RxPipeline* g_c8fb80; // 0xc8fb80
@@ -928,12 +927,12 @@ void PackEnvMat_5f47a0(const EnvMapPipeMaterialDataBuffer* f, CustomEnvMapPipeMa
 
 // 0x5f4910
 void* Func_5f4910(void* obj, RwInt32 offset, RwInt32) {
-    *RWPLUGINOFFSET(int, obj, offset) = 0;
+    *RWPLUGINOFFSET(CustomEnvMapPipeAtomicData*, obj, offset) = 0;
     return obj;
 }
 // 0x5f4930
 void* Func_5f4930(void* obj, RwInt32, RwInt32) {
-    *RWPLUGINOFFSET(int, obj, gPlugin_944000) = 0;
+    *RWPLUGINOFFSET(CustomSpecMapPipeMaterialData*, obj, gPlugin_944000) = 0;
     return obj;
 }
 
@@ -1083,7 +1082,7 @@ CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slo
             return 0;
         e->dword[0] = gDefaultEnvMat_5f4.dword[0];
         e->dword[1] = gDefaultEnvMat_5f4.dword[1];
-        e->dword[2] = gDefaultEnvMat_5f4.dword[2];
+        e->Texture = gDefaultEnvMat_5f4.Texture;
     }
     return e;
 }
@@ -1131,7 +1130,7 @@ RwStream* ReadEnvMat(RwStream* s, RwInt32 len, void* mat, RwInt32 offset, RwInt3
             if (p) {
                 p->dword[0] = e.dword[0];
                 p->dword[1] = e.dword[1];
-                p->dword[2] = e.dword[2];
+                p->Texture = e.Texture;
                 return s;
             }
             break;
@@ -1432,7 +1431,7 @@ void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex) {
             return;
         e->dword[0] = gDefaultEnvMat_5f4.dword[0];
         e->dword[1] = gDefaultEnvMat_5f4.dword[1];
-        e->dword[2] = gDefaultEnvMat_5f4.dword[2];
+        e->Texture = gDefaultEnvMat_5f4.Texture;
     }
     if (!e)
         return;
@@ -1455,7 +1454,7 @@ void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex) {
 // Plugins 0x253f2fc, 0x253f2f4, 0x253f2f6.
 // 0x5f5ff0
 int Func_5f5ff0() {
-    gPlugin_943ff8 = RpMaterialRegisterPlugin(4, 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
+    gPlugin_943ff8 = RpMaterialRegisterPlugin(sizeof(CustomEnvMapPipeMaterialData*), 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
     if (gPlugin_943ff8 < 0)
         return 0;
     if (RpMaterialRegisterPluginStream(0x253f2fc, ReadEnvMat, Func_5f48a0, Func_5f48e0) < 0) {
@@ -1466,10 +1465,10 @@ int Func_5f5ff0() {
     gDefaultEnvMat_5f4.shininess = 0xff;
     gDefaultEnvMat_5f4.Texture = 0;
     gDefaultEnvMat_5f4.renderFrameCount = 0;
-    gPlugin_943ffc = RpAtomicRegisterPlugin(4, 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
+    gPlugin_943ffc = RpAtomicRegisterPlugin(sizeof(CustomEnvMapPipeAtomicData*), 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
     if (gPlugin_943ffc < 0)
         return 0;
-    gPlugin_944000 = RpMaterialRegisterPlugin(4, 0x253f2f6, Func_5f4930, SpecMatPluginFree, SpecMatCopy);
+    gPlugin_944000 = RpMaterialRegisterPlugin(sizeof(CustomSpecMapPipeMaterialData*), 0x253f2f6, Func_5f4930, SpecMatPluginFree, SpecMatCopy);
     if (gPlugin_944000 < 0)
         return 0;
     if (RpMaterialRegisterPluginStream(0x253f2f6, ReadSpecMat, Func_5f4950, Func_5f49c0) < 0) {
@@ -1696,20 +1695,20 @@ void** CPPTriPlantBuffer::GetPlantModelsTab(int a0) {
 }
 
 // 0x5f6890
-bool Func_5f6890(int a0, void* a1) {
+bool Func_5f6890(int a0, void** a1) {
     if ((unsigned)a0 >= 4) {
         return false;
     }
-    g_c908c0[a0] = a1;
+    g_c8fd38.m_pPlantModelsTab[a0] = a1;
     return true;
 }
 
 // 0x5f68b0
-void* Func_5f68b0(int a0) {
+void** Func_5f68b0(int a0) {
     if ((unsigned)a0 >= 4) {
         return 0;
     }
-    return g_c908c0[a0];
+    return g_c8fd38.m_pPlantModelsTab[a0];
 }
 
 static inline float Rand01_5f6() { return (float)(rand() / 32767.0); }
@@ -1901,12 +1900,9 @@ void** gGrassTexSets_c90930[4]; // 0xc90930
 void* gGrassAtomics1_c90950[4]; // 0xc90950
 void** gGrassAtomicSets_c90980[4]; // 0xc90980
 void* gGrassShadowTex_c960c4; // 0xc960c4 gras07Si
-__declspec(noinline) bool Func_5f6890(int a0, void* a1);   // 0x5f6890
+__declspec(noinline) bool Func_5f6890(int a0, void** a1);  // 0x5f6890
 __declspec(noinline) void Func_5f67a0(float a0, float a1); // 0x5f67a0
 
-extern char gCamMat[72]; // 0xbfce94
-extern char gCamMatrix2[192]; // 0xbfcedc
-extern char g_bfcdb8;                                        // 0xbfcdb8 (the second frustum is tested too)
 __declspec(noinline) void Func_5f6e80(CPPTriPlant* plant, int set); // 0x5f6e80
 // draws the four plant lists: each visible placement (3 plant kinds of its surface, 0x28 each from
 // +4) as a 0x5c-byte batch entry, coloured by the record's day/night light byte (+0x47) and 0x943ff0
@@ -1939,7 +1935,7 @@ void Func_5f7860() {
             for (int k = 0; k < 3; k++) {
                 CPlantSurfPropPlantData* def = &s->m_e[k];
                 float r = e->m_radius;
-                if (!gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, gCamMat) && !(g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, gCamMatrix2)))
+                if (!gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.field_a4c) && !(gCamera.field_970 && gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, &gCamera.field_a94)))
                     continue;
                 if (def->field_0 == 0xffff)
                     continue;
@@ -3556,7 +3552,7 @@ void Func_5f5e70(char* material, float scaleX, float scaleY) {
             return;
         env->dword[0] = gDefaultEnvMat_5f4.dword[0];
         env->dword[1] = gDefaultEnvMat_5f4.dword[1];
-        env->dword[2] = gDefaultEnvMat_5f4.dword[2];
+        env->Texture = gDefaultEnvMat_5f4.Texture;
     }
     if (env != 0) {
         env->scaleX = (signed char)(int)(scaleX * 8.0f);
@@ -3575,7 +3571,7 @@ void Func_5f5ee0(char* material, float transX, float transY) {
             return;
         env->dword[0] = gDefaultEnvMat_5f4.dword[0];
         env->dword[1] = gDefaultEnvMat_5f4.dword[1];
-        env->dword[2] = gDefaultEnvMat_5f4.dword[2];
+        env->Texture = gDefaultEnvMat_5f4.Texture;
     }
     if (env != 0) {
         env->transScaleX = (signed char)(int)(transX * 8.0f);
@@ -3594,7 +3590,7 @@ void Func_5f5f50(char* material, float shininess) {
             return;
         env->dword[0] = gDefaultEnvMat_5f4.dword[0];
         env->dword[1] = gDefaultEnvMat_5f4.dword[1];
-        env->dword[2] = gDefaultEnvMat_5f4.dword[2];
+        env->Texture = gDefaultEnvMat_5f4.Texture;
     }
     if (env != 0) {
         env->shininess = (unsigned char)(int)(shininess * 255.0f);

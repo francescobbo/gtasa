@@ -30,6 +30,7 @@
 #include "CallbackList.h"
 #include "rw_api.h"
 #include <new> // the CLinkList Init / Shutdown here call operator new[] / delete[] (??_U 0x852ef2, ??_V 0x8533b5)
+#include "Camera.h"
 CLinkList<AlphaObjectInfo> gAlphaList; // 0xd14068
 CLinkList<AlphaObjectInfo> gAlphaBoatAtomicList; // 0xd140c0
 CLinkList<AlphaObjectInfo> gAlphaEntityList; // 0xd14118
@@ -107,8 +108,6 @@ void* Func_7668a0(void* obj, int, int) { return obj; }
 int GetAtomicModel(void* atomic) { return RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->modelId; }
 
 
-extern float g_bfc538;        // 0xbfc538: draw distance factor
-extern float g_bfc53c;        // 0xbfc53c
 RwCamera* gPtr; // 0xd14054 current camera
 float g_d14030; // 0xd14030
 float g_d14034; // 0xd14034
@@ -141,7 +140,6 @@ void SetUpgradeAtomicFlags(RpAtomic* atomic, unsigned flags) { // unsigned: 0x70
 
 // 0x766940
 void AddUpgradeAtomicFlags(RpAtomic* atomic, unsigned short flag) { RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags |= flag; }
-extern float g_bfc538;       // 0xbfc538
 extern float gStreamRange;   // 0xc077a4
 extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
 // the alpha an entity of model mi fades to at camera distance dist: full up to its draw distance
@@ -149,7 +147,7 @@ extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 
 // 0x766bb0
 int GetObjectFadeAlpha_766bb0(CBaseModelInfo* mi, CEntity* e, float dist) {
     float fade = 20.0f;
-    float lod = g_bfc538 * mi->m_fDrawDistance;
+    float lod = gCamera.field_f0 * mi->m_fDrawDistance;
     float r = mi->m_pColModel->m_boundSphereRadius + gStreamRange;
     float d = r > lod ? lod : r;
     if (!e->m_lod) {
@@ -330,7 +328,7 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb) {
 // camera for the visibility checks and the squared LOD distances
 // 0x766fe0
 void Func_766fe0(RwCamera* cam) {
-    float a = g_bfc538, b = g_bfc53c;
+    float a = gCamera.field_f0, b = gCamera.field_f4;
     gPtr = cam;
     g_d14058 = &cam->object.object.parent->modelling.pos;
     g_d14034 = (float)((a * 20.0) * (a * 20.0));
@@ -611,7 +609,7 @@ RpAtomic* RenderWeaponCB(RpAtomic* atomic) {
     float x = position->x - camera->x;
     float y = position->y - camera->y;
     float z = position->z - camera->z;
-    float range = model->m_fDrawDistance * g_bfc538;
+    float range = model->m_fDrawDistance * gCamera.field_f0;
     float distanceSquared = (x * x + y * y) + z * z;
     if (distanceSquared < range * range)
         AtomicDefaultRenderCallBack(atomic);

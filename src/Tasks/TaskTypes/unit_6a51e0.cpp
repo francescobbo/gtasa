@@ -635,7 +635,6 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
-extern float g_bfc598;                                                            // 0xbfc598 the camera heading
 // 0x6a7350
 CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
     if (taskId < 0xd4) {
@@ -713,7 +712,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
                 float x = (float)(pad)->Func_550650();
                 float y = (float)(pad)->Func_550700();
                 if (fabsf(x) > 0.0f || fabsf(y) > 0.0f) {
-                    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - g_bfc598;
+                    float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.field_150;
                     ped->m_fAimingRotation = LimitAngle(a);
                 }
                 if (pad->Func_5511a0()) {
@@ -1852,7 +1851,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
             ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         } else {
             float a = GetRadianAngleBetweenPoints_54cae0(0, 0, -fVar1, local18);
-            ped->m_fAimingRotation = LimitAngle(a - g_bfc598);
+            ped->m_fAimingRotation = LimitAngle(a - gCamera.field_150);
             (this->field_14) = g_948e30 * -0.75 * fVar8 * 0.46875;
         }
     }

@@ -567,7 +567,7 @@ bool Func_4f00a0(CPed* a, CPed* b) {
         return false;
     {
         // CamDistSq_4f0 written out (the original inlines it)
-        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
+        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         CVector* p = a->m_matrix ? &a->m_matrix->pos : (CVector*)&a->m_placement.x;
         CVector d;
         d.x = p->x - c->x;
@@ -1163,7 +1163,7 @@ float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(short s) {
 // a scripted line (event 0x35) for mission audio id `id`
 // 0x4eff40
 void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int flag, int frontend) {
-    if (!this->m_IsInitialized || g_bf0a16 || gCameraWideScreenOn || ev != 0x35 || (this->m_IsSpeechDisabled && !(char)force) || this->m_IsPlayingSpeech || (char)IsVeryBusy()) // the original tests al only
+    if (!this->m_IsInitialized || g_bf0a16 || gCamera.field_3d || ev != 0x35 || (this->m_IsSpeechDisabled && !(char)force) || this->m_IsPlayingSpeech || (char)IsVeryBusy()) // the original tests al only
         return;
     unsigned short slot;
     if (this->m_PedAudioType == 2) {
@@ -1528,7 +1528,7 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, CPed* e, int delay
         return -1;
     if (!e || g_bf0a16 || this->m_IsSpeechForScriptsDisabled)
         return -1;
-    if (gCameraWideScreenOn && !((CAEPedSpeechAudioEntity*)this)->IsGlobalContextPain((short)s))
+    if (gCamera.field_3d && !((CAEPedSpeechAudioEntity*)this)->IsGlobalContextPain((short)s))
         return -1;
     if (g_9e2307 == 2 || !RandomBool(probability) || ev != 0x34)
         return -1;
@@ -1596,7 +1596,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
         return -1;
     if (this->m_IsSpeechForScriptsDisabled)
         return -1;
-    if (gCameraWideScreenOn && !IsGlobalContextPain(a1))
+    if (gCamera.field_3d && !IsGlobalContextPain(a1))
         return -1;
     if (g_9e2307 == 2)
         return -1;
@@ -1638,7 +1638,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
         if (this->m_Entity != (CPed*)FindPlayerPed(0))
             return -1;
     }
-    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     ped = (CPed*)this->m_Entity;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement.x;
     CVector t;

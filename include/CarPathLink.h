@@ -17,4 +17,3 @@ public:
     char pad_d;
 };
 typedef char CCarPathLink_size_check[sizeof(CCarPathLink) == 0xe || sizeof(void*) != 4 ? 1 : -1];
-extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4 (ThePaths +0x924: one table per area)

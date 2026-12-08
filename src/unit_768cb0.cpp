@@ -1642,7 +1642,7 @@ float Func_76de70(CEntity* a, CEntity* b) {
     }
     if ((b->m_typeStatus & 7) != 3 || !((CPed*)b)->IsPlayer())
         return 1.0f;
-    int cam = gActiveCam;
+    int cam = gCamera.m_nActiveCam;
     short mode = gCamera.m_cams[cam].GetMode();
     if (mode == 0x31)
         return 2.0f;
@@ -1966,12 +1966,12 @@ bool CWeapon::Func_76edb0(CPed* ped, int a2, int a3) { // a2, a3: unused (ret 0x
     (void)a3;
     if (FindPlayerPed(-1) != ped)
         return 0;
-    short mode = gCamera.m_cams[gActiveCam].GetMode();
+    short mode = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
     if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a ||
         mode == 0x27 || mode == 0x28 || mode == 0x34)
         return 0;
     GetWeaponInfo_7771e0(type, 1);
-    CCam& cam = gCamera.m_cams[gActiveCam];
+    CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
     float from[3] = {cam.m_vecSource.x, cam.m_vecSource.y, cam.m_vecSource.z};
     float dir[3] = {cam.m_vecFront.x, cam.m_vecFront.y, cam.m_vecFront.z};
     if (0.996999979019165 < dir[2] * 0.14499999582767487 + (dir[0] * 0.0 - dir[1] * 0.9894000291824341))
@@ -2015,7 +2015,6 @@ bool CWeapon::Func_76edb0(CPed* ped, int a2, int a3) { // a2, a3: unused (ret 0x
 void IncrementStat_572cd0(unsigned short stat, float v);                           // 0x572cd0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 extern int gScreenH;                          // 0xca3db4
-extern CVector gCamFront_bfcdcc;                     // 0xbfcdcc (camera front vector, x y z)
 
 // the camera position the 0x76f190 scans measure from (the player's position when no camera target is set)
 static CVector* CamPos_76f190() {
@@ -2025,8 +2024,8 @@ static CVector* CamPos_76f190() {
 // the point the line of sight starts from: the camera plus a fixed offset along the camera basis
 static CVector CamOffset_76f190() {
     CVector* c = CamPos_76f190();
-    CVector o = {c->x + gCamFront_bfcdcc.x * 2.0, c->y + gCamFront_bfcdcc.y * 2.0,
-                 c->z + gCamFront_bfcdcc.z * 2.0};
+    CVector o = {c->x + gCamera.field_974.up.x * 2.0, c->y + gCamera.field_974.up.y * 2.0,
+                 c->z + gCamera.field_974.up.z * 2.0};
     return o;
 }
 // does the line of sight from `from` to `to` reach nothing but `self`
@@ -2044,7 +2043,7 @@ bool CWeapon::Func_76f190(int param_1, CVector* ent) { // thiscall in the origin
     CFxSystem* flash;
     if (ent && (flash = gFxManager.CreateFxSystemByName("camflash", ent, 0, false)) != 0) // sic: the draft's second argument is the entity pointer itself
         flash->PlayAndKill();                                                                       // 0x4b19f0
-    if (gCamera.m_cams[gActiveCam].GetMode() != 0x2e)                                             // draft: the asm's mode read is not checked
+    if (gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 0x2e)                                             // draft: the asm's mode read is not checked
         return 0;
     CPickups::PictureTaken();
     g_d16228_76d = 1;
@@ -2375,7 +2374,6 @@ void CWeapon::Update(CPed* ped) {
     }
 }
 
-char g_bfc477_775; // 0xbfc477
 
 // the drive-by of a bike's (or other open vehicle's) player driver with a slot 4 weapon: the look
 // left / right (or, with the vehicle's own ride anims, slot 47, the fire button) aim anims, firing
@@ -2420,9 +2418,9 @@ void CVehicle::DoDriveByShootings() {
         }
     }
     weapon->Update(0);
-    CCam& cam = gCamera.m_cams[gActiveCam];
+    CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
     unsigned short mode = cam.m_nMode;
-    if (mode == 1 || g_bfc477_775 || mode == 0x31) {
+    if (mode == 1 || gCamera.field_2f || mode == 0x31) {
         if (pad->GetLookLeft())
             left = true;
         if (pad->GetLookRight())
@@ -2668,7 +2666,7 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
 bool CWeapon::Func_76da70(CVector* out, float* outDist) {
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
     float scale = info->range;
-    unsigned char idx = gActiveCam;
+    unsigned char idx = gCamera.m_nActiveCam;
     CCam& t = gCamera.m_cams[idx];
     float v0 = (float)(t.m_vecFront.x * 0.5);
     float v1 = (float)(t.m_vecFront.y * 0.5);
@@ -3197,7 +3195,7 @@ void CVehicle::Func_7712e0() {
 // per-ped update while the camera is in mode 3: fire when the pad's button is held and the ped can fire,
 // otherwise (when the timer at +0x4d4 is old) set +0x4ab to 0x14
 void CVehicle::Func_772770() {
-    if (gCamera.m_cams[gActiveCam].m_nDirectionWasLooking != 3)
+    if (gCamera.m_cams[gCamera.m_nActiveCam].m_nDirectionWasLooking != 3)
         return;
     CPad* pad = CPad::GetPad(0);
     CPed* owner = this->m_driver;
@@ -3349,7 +3347,6 @@ unsigned char CWeapon::Func_774610(CVehicle* owner, CVector* pos, int target, in
 }
 
 // Draft-level externs for 0x774e80 / 0x775590 (callees and data, names by address).
-extern unsigned char gActiveCam; // 0xbfc4a1 current camera index (CCamera::m_cams, stride 0x238)
 extern float k_8a1fc8, k_8a23c4, k_8a1e10, k_8a251c;                      // dword reads
 extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a2228; // qword reads
 extern float gTimeStep;                                                   // 0xc0fd50
@@ -3362,7 +3359,7 @@ void ClearVehicleTarget(CEntity* target);                                       
 // draft: the camera-aimed shot probe for weapon types 0x22, 0x07, 0x2e, 0x08, 0x33, 0x2a, 0x27, 0x28, 0x34, 0x2d.
 // Ghidra shows the owner argument as a float, but it is used as a pointer and later reused as a float: kept raw here.
 char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 4
-    CCam& cam = gCamera.m_cams[gActiveCam];
+    CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
     short type = (short)cam.m_nMode;
     if (type != 0x22 && type != 7 && type != 0x2e && type != 8 && type != 0x33 &&
         type != 0x2a && type != 0x27 && type != 0x28 && type != 0x34 && type != 0x2d)

@@ -85,7 +85,6 @@ float gLockonOffX_d162dc; // 0xd162dc
 float gLockonOffY_d162d8; // 0xd162d8
 float gArrowSize_94da00 = 15.0f; // 0x94da00
 float gSpreadScale_94da08 = 30.0f; // 0x94da08
-extern unsigned char gActiveCam;                                                                    // 0xbfc4a1
 void* gLockTarget_d162d4; // 0xd162d4
 unsigned gLockTime_d162d0; // 0xd162d0
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
@@ -137,7 +136,7 @@ static CVector* EntityPos_776(CPlaceable* e) {
 // camera-weapon crosshair with its lock-on
 // 0x776040
 void RenderWeaponEffects() {
-    if (gCameraWideScreenOn)
+    if (gCamera.field_3d)
         return;
     // loop pointers: t steps one crosshair, ppi one player info
     CWeaponEffects* t = gCrossHair;
@@ -313,7 +312,7 @@ void RenderWeaponEffects() {
         RwRenderStateSet(8, 1);
         RwRenderStateSet(6, 1);
     }
-    int cam = gActiveCam;
+    int cam = gCamera.m_nActiveCam;
     if (gCamera.m_cams[cam].GetMode() == 0x31) {
         RwRenderStateSet(8, 0);
         RwRenderStateSet(6, 0);

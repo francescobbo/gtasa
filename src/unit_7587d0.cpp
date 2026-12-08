@@ -864,7 +864,6 @@ void Func_75b160(CAutomobile* id, const CVector* a, const CVector* b) {
 
 // the stream's Im3D quad strip: 12 vertices (3 quads of 4), indices at 0xd0c470 (18 shorts, set by Func_75af80)
 CIm3DVertex gWaterCannonVerts_d0c2c0[12]; // 0xd0c2c0
-extern CVector gCamFront_bfcdcc; // 0xbfcdcc (defined below)
 // a random float in [min, max] (the inline rand() / 32767 helper)
 static inline float RandomInRange_75b(float min, float max) {
     float r = rand() / 32767.0;
@@ -905,7 +904,7 @@ void CWaterCannon::Func_75b290() {
                 if (!haveWidths) {
                     CVector dd = d;
                     CVector tmp;
-                    widths[0] = *CrossProduct(&tmp, &dd, &gCamFront_bfcdcc);
+                    widths[0] = *CrossProduct(&tmp, &dd, &gCamera.field_974.up);
                     float len = sqrt(widths[0].x * widths[0].x + widths[0].y * widths[0].y + widths[0].z * widths[0].z);
                     haveWidths = true;
                     float f = 0.05000000074505806 / len;
@@ -1082,8 +1081,6 @@ void Func_75bf50() {
 
 extern float gTimeStep;            // 0xc0fd50
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
-extern unsigned char gActiveCam;                                 // 0xbfc4a1 (index byte)
-CVector gCamFront_bfcdcc; // 0xbfcdcc (camera front: x, y read here)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float __CIatan2();                                           // 0x8547ea
@@ -1123,7 +1120,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         this->m_fDoomVerticalRotation = a;
         this->m_fDoomHorizontalRotation = sinf((float)((float)(gTimeMs & 0xfff) * (double)6.28f * (1.0 / 4096))) * 0.15000000596046448 + 0.0;
     } else {
-        unsigned idx = gActiveCam;
+        unsigned idx = gCamera.m_nActiveCam;
         CVector* fb = &gCamera.m_cams[idx].m_vecFront;
         float fpi = 3.1415927410125732;
         if (gCamera.m_cams[idx].m_nMode == 0x12) {
@@ -1455,8 +1452,8 @@ void Func_75ce50() {
     char prt[0x1c];
     ((CFxPrtMult*)prt)->SetUp_4b29d0(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f);
     float* pf = (gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
-    float px = pf[0] + gCamFront_bfcdcc.x * 10.0;
-    float py = 10.0 * gCamFront_bfcdcc.y + pf[1];
+    float px = pf[0] + gCamera.field_974.up.x * 10.0;
+    float py = 10.0 * gCamera.field_974.up.y + pf[1];
     float pz = pf[2];
     CVector pos;
     pos.x = px + ((float)rand() / 32767.0 * 40.0 - 20.0);
@@ -1467,9 +1464,7 @@ void Func_75ce50() {
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, false);
 }
 float RandomFloat(float lo, float hi); // 0x41cc40
-extern float g_bfc598;                                       // 0xbfc598
 float gWindScale_94d76c = 1.0f; // 0x94d76c
-CFxSystem* gFxRain_b125fc; // 0xb125fc
 // rain splashes and lightning around the camera when it rains outdoors (state part; the particle
 // part is not written yet)
 // 0x75d000
@@ -1519,7 +1514,7 @@ void Func_75d000() {
             if (rr & 1)
                 a = (float)((rand() & 0xff) * 0.024531250819563866);
             else
-                a = (float)(((rr & 0xff) - 0x80) * 0.0062500000931322575 + g_bfc598);
+                a = (float)(((rr & 0xff) - 0x80) * 0.0062500000931322575 + gCamera.field_150);
             float x = sinf(a) * d + CamPos_75d()->x;
             float y = cosf(a) * d + CamPos_75d()->y;
             CVector pt;
@@ -1560,8 +1555,8 @@ void Func_75d000() {
     ((CFxPrtMult*)prt)->SetUp_4b29d0(0.9f, 0.9f, 1.0f, g_d0d0c8, 1.0f, 0.0f, 0.2f);
     CVector c = *CamPos_75d();
     CVector p;
-    p.x = (float)(gCamFront_bfcdcc.x * 10.0 + c.x);
-    p.y = (float)(gCamFront_bfcdcc.y * 10.0) + c.y;
+    p.x = (float)(gCamera.field_974.up.x * 10.0 + c.x);
+    p.y = (float)(gCamera.field_974.up.y * 10.0) + c.y;
     p.z = c.z;
     p.x = RandomFloat(-20.0f, 20.0f) + p.x;
     p.y = RandomFloat(-20.0f, 20.0f) + p.y;
@@ -1570,7 +1565,7 @@ void Func_75d000() {
     vel.x = (float)(gWindDir.x * 15.0);
     vel.y = (float)(gWindDir.y * 15.0);
     vel.z = (float)(gWindDir.z * 15.0);
-    gFxRain_b125fc->AddParticle(&p, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, 0);
+    gFx.prt_sand2->AddParticle(&p, &vel, 0.0f, (CFxPrtMult*)prt, -1.0f, 1.2f, 0.6f, 0);
 }
 
 extern int g_c0d060;                   // 0xc0d060
@@ -1579,7 +1574,6 @@ int* gStreakX_d0d0d8; // 0xd0d0d8
 int* gStreakY_d0d0d4; // 0xd0d0d4
 int* gStreakZ_d0d0d0; // 0xd0d0d0
 unsigned char* gStreakA_d0d0cc; // 0xd0d0cc
-float g_bfcdd4; // 0xbfcdd4
 void* operator_new_852ef2(unsigned n);        // 0x852ef2 (allocation)
 int RandomRange(int lo, int hi);       // 0x407320
 static inline float Rnd_75d() { return (float)(rand() / 32767.0); }
@@ -1627,15 +1621,15 @@ void RenderRainStreaks() {
             c = CamPos_75d();
             float r = Rnd_75d();
             r = (float)(r * 5.0 - 2.5);
-            gStreakX_d0d0d8[i] = (int)(gCamFront_bfcdcc.x * 6.0 + c->x + r);
+            gStreakX_d0d0d8[i] = (int)(gCamera.field_974.up.x * 6.0 + c->x + r);
             c = CamPos_75d();
             r = Rnd_75d();
-            double b = gCamFront_bfcdcc.y * 6.0 + c->y;
+            double b = gCamera.field_974.up.y * 6.0 + c->y;
             r = (float)(r * 5.0 - 2.5);
             gStreakY_d0d0d4[i] = (int)(b + r);
             c = CamPos_75d();
             r = Rnd_75d();
-            b = g_bfcdd4 * 6.0 + c->z;
+            b = gCamera.field_974.up.z * 6.0 + c->z;
             r = (float)(r * 5.0 - 2.5);
             gStreakZ_d0d0d0[i] = (int)(b + r);
             gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);

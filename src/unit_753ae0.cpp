@@ -385,8 +385,6 @@ void DrawSpriteGradient_7548d0(float x, float y, float z, float w, float h, unsi
     Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
 }
 
-float gCamFrontX; // 0xbfc524
-float gCamFrontY_bfc528; // 0xbfc528
 float g_ced220; // 0xced220 (screen rhw)
 static inline unsigned Rgba_754(const unsigned char* c) { return (((unsigned)c[3] << 8 | c[0]) << 8 | c[1]) << 8 | c[2]; }
 // writes four explicit screen vertices (corners given as x/y pairs, colours as rgba bytes), z and rhw from the globals
@@ -430,8 +428,8 @@ float Func_755250() {
     CVector v;
     v.x = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->x;
     v.y = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos())->y;
-    v.x = v.x + gCamFrontX * 3000.0;
-    v.y = v.y + gCamFrontY_bfc528 * 3000.0;
+    v.x = v.x + gCamera.field_dc * 3000.0;
+    v.y = v.y + gCamera.field_e0 * 3000.0;
     v.z = 0.0f;
     CVector out;
     CVector t = *MultiplyMatrixWithVector(&out, &gCamera.m_mViewMatrix, &v);

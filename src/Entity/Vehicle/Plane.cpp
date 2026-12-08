@@ -11,6 +11,7 @@
 #include "DraftArg.h"
 #include "AEAudioEntity.h"
 #include "Fx.h"
+#include "FxManager.h"
 #include "Pad.h"
 #include "VehicleModelInfo.h"
 #include "DamageMgr.h"
@@ -32,6 +33,7 @@
 #include "ColModel.h"
 #include "ColData.h"
 #include "ColLine.h"
+#include "MouseState.h"
 extern int gCarCounts[7]; // 0x9e0bd4
 char g_94b3e8 = 1; // 0x94b3e8
 extern int gPlaneState;    // 0xcb9188
@@ -39,7 +41,6 @@ extern int gPlaneState;    // 0xcb9188
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // Callees of the 0x6fdb00 family (signatures guessed; see each draft).
 float __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2);                       // 0x70c760 (static; the caller's ecx is unused)
-extern CFxSystem* gFxSmoke;                                                                 // 0xb12600
 class CBaseModelInfo;
 void UpdateWheelMatrix(int, int);           // 0x6d84f0
 void Attach(int, int);           // 0x5b2470
@@ -227,8 +228,8 @@ void CPlane::ProcessControl() {
         vel[1] = -b->m_moveSpeed[1] * local_93f578;
         vel[2] = local_93f578 * -b->m_moveSpeed[2];
         CFxPrtMult mult(0, 0, 0, 0.2f, 1.0f, 1.0f, 0.1f);
-        gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, -1.0f, 1.2f, 0.6f, false);
-        gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, 0.05f,&mult, -1.0f, 1.2f, 0.6f, false);
+        gFx.prt_smoke_huge->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, -1.0f, 1.2f, 0.6f, false);
+        gFx.prt_smoke_huge->AddParticle(&local_78.pos, (CVector*)vel, 0.05f,&mult, -1.0f, 1.2f, 0.6f, false);
         if (b->field_9fc < 1 || (b->m_vehicleFlagBytes[3] & 0x40) != 0) {
             ((CFxSystem*)(intptr_t)b->m_pSmokeParticle)->Kill();
             b->m_pSmokeParticle = 0;
@@ -710,7 +711,7 @@ afterSurfaces:
             vel.x = vx;
             vel.y = vy;
             vel.z = vz - 3.0;
-            gFxSmoke->AddParticle(&pos2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+            gFx.prt_smoke_huge->AddParticle(&pos2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
         } else if (m_modelIndex == 0x201) {
             CFxPrtMult mult(1.0f, 0.0f, 0.0f, 0.4f, 1.0f, 1.0f, 0.3f);
             CVector pos2;
@@ -726,7 +727,7 @@ afterSurfaces:
             vel.x = vx;
             vel.y = vy;
             vel.z = vz;
-            gFxSmoke->AddParticle(&pos2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+            gFx.prt_smoke_huge->AddParticle(&pos2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
         }
     }
     if (m_modelIndex == 0x1cc && (m_physicalFlags & 0x100)) {
@@ -794,8 +795,6 @@ float g_94b498 = 0.05f; // 0x94b498
 float g_94b49c = 0.2f; // 0x94b49c
 int g_94b4a0 = 2500; // 0x94b4a0
 float g_94b4a4 = 0.8f; // 0x94b4a4
-extern float gFlt;
-extern float gFlt_c007c8;
 extern unsigned char g_cb92d3;
 extern int d6c_cb92d4; // 0xcb92d4 (defined in Heli.cpp)
 
@@ -820,7 +819,7 @@ void CPlane::ProcessControlInputs(int a0) {
         goto LAB_6ffe80;
     }
     CPad::GetPad(p2);
-    if (gFlt == 0.0f && (CPad::GetPad(p2), gFlt_c007c8 == 0.0f)) {
+    if (gMouseCur.x == 0.0f && (CPad::GetPad(p2), gMouseCur.y == 0.0f)) {
         if (((0.0f < fabsf(s->field_990)) || (0.0f < fabsf(s->field_98c))) && d6c_cb92d4 == 2) {
             s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
             if (s7 == 0) {
@@ -849,9 +848,9 @@ LAB_6ffd16:
         CPad* pad = CPad::GetPad(p2);
         if (pad->field_2c == 0) {
             CPad::GetPad(p2);
-            s->field_990 = gFlt * 0.001500000013038516 + s->field_990;
+            s->field_990 = gMouseCur.x * 0.001500000013038516 + s->field_990;
             CPad::GetPad(p2);
-            s->field_98c = gFlt_c007c8 * 0.001500000013038516 + s->field_98c;
+            s->field_98c = gMouseCur.y * 0.001500000013038516 + s->field_98c;
         }
     }
     if (fabsf(s->field_990) < 0.15f)
@@ -972,7 +971,7 @@ LAB_6ffe80:
             goto LAB_7004c1;
         }
     }
-    // shortcut: the original tests the x87 st0 left by an earlier __CIsqrt; the speed length stands in for it
+    // the speed length (0x700452..0x70047e: the sum of squares through __CIsqrt, then < 0.1)
     if (sqrtf(s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2]) < 0.10000000149011612) {
         s7 = (CPad::GetPad(p2))->GetBrake();
         if (s7 < 10) {

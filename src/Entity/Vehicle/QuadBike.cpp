@@ -18,6 +18,7 @@
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
 #include "HandlingMgr.h"
+#include "MouseState.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 class CQuadBike;
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
@@ -34,8 +35,6 @@ float g_94b4c8 = 0.995f; // 0x94b4c8
 float g_94b4cc = 1.0f; // 0x94b4cc
 extern char g_cb92d2;   // 0xcb92d2
 extern float gTimeStep;  // 0xc0fd50
-extern float gFlt;  // 0xc007c4
-extern float gFlt_c007c8;  // 0xc007c8
 extern char gUseCarAI[16]; // 0x9f50c0
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
@@ -167,7 +166,7 @@ void CQuadBike::ProcessControlInputs(int param_2) {
     } else {
         uVar4 = param_2 & 0xff;
         CPad::GetPad(uVar4);
-        if (gFlt == 0.0f && (CPad::GetPad(uVar4), gFlt_c007c8 == 0.0f)) {
+        if (gMouseCur.x == 0.0f && (CPad::GetPad(uVar4), gMouseCur.y == 0.0f)) {
             if (AbsF(this->m_fRawSteerAngle) > 0.0f && d6c_cb92d4 == 2) {
                 sVar2 = CPad::GetPad(uVar4)->GetSteeringLeftRight();
                 if (sVar2 == 0) {
@@ -187,7 +186,7 @@ void CQuadBike::ProcessControlInputs(int param_2) {
         iVar3 = CPad::GetPad(uVar4);
         if (iVar3->field_2c == 0) {
             CPad::GetPad(uVar4);
-            this->m_RideAnimData.leanFwd = this->m_RideAnimData.leanFwd - gFlt_c007c8 * 0.0035000001080334187;
+            this->m_RideAnimData.leanFwd = this->m_RideAnimData.leanFwd - gMouseCur.y * 0.0035000001080334187;
         }
         if (0.35f <= AbsF(this->m_RideAnimData.leanFwd)) {
             iVar3 = CPad::GetPad(uVar4);
@@ -336,7 +335,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                     this->m_fWheelsSuspensionCompression[2] == 1.0f && this->m_fWheelsSuspensionCompression[3] == 1.0f && local != 0) {
                     param_2 = (float)local->GetSteeringLeftRight() * 0.0078125;
                     if (g_bfc063 != 0 && AbsF(param_2) < 0.05000000074505806) {
-                        param_2 = gFlt * 0.009999999776482582;
+                        param_2 = gMouseCur.x * 0.009999999776482582;
                         if (param_2 < -1.5)
                             param_2 = -1.5f;
                     }

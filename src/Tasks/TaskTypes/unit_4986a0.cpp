@@ -198,7 +198,6 @@ int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
 void Func_498980(int handle);        // 0x498980
-extern unsigned char gActiveCam;       // 0xbfc4a1
 int GetScriptedTaskStatus(CPed* ped, int a1);      // 0x625070
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----
@@ -783,8 +782,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x68d:
         case 0x68e: { // active camera source / source + front
-            float* s = &gCamera.m_cams[gActiveCam].m_vecSource.x;
-            float* f = &gCamera.m_cams[gActiveCam].m_vecFront.x;
+            float* s = &gCamera.m_cams[gCamera.m_nActiveCam].m_vecSource.x;
+            float* f = &gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.x;
             if (command == 0x68d) {
                 gScriptParams[0].fParam = s[0];
                 gScriptParams[1].fParam = s[1];

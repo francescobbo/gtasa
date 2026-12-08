@@ -49,9 +49,11 @@ public:
     void Unload(bool keepMissionPack);           // 0x6cd8f0  (from unit_778f60.cpp)
     unsigned char GetUpperCase(unsigned char c); // 0x6cd0f0 c in upper case for the language (+0x20)
     void LoadMissionPackText();                  // 0x6cd370 the mission pack's TEXT.GXT into the second pair
-    // inlined into the static initializer 0x89c540; the zeroing is a loop because our compiler drops plain stores of
-    // zero into a zero-initialised global (gMissingText is only declared here, so its memset stays)
+    // inlined into the static initializer 0x89c540; the compiler folds its constant stores into gText's .data
+    // (m_nLangCode = 'e' at 0x949980), so the zeroing is a loop to stay code (gMissingText is only declared here,
+    // so its memset stays)
     CText() {
+        m_nLangCode = 'e';
         for (int i = 0; i < 8; i++)
             m_szMissionName[i] = 0;
         memset(gMissingText, 0, 0x19);

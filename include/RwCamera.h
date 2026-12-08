@@ -51,4 +51,3 @@ typedef char RwCamera_off_viewWindow[offsetof(RwCamera, viewWindow) == 0x68 || s
 typedef char RwCamera_off_farPlane[offsetof(RwCamera, farPlane) == 0x84 || sizeof(void*) != 4 ? 1 : -1];
 typedef char RwCamera_off_zShift[offsetof(RwCamera, zShift) == 0x90 || sizeof(void*) != 4 ? 1 : -1];
 extern RwCamera* gRwCamera; // 0xca3da8: main camera
-extern RwCamera* g_bfcd9c; // 0xbfcd9c

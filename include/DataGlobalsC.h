@@ -14,11 +14,6 @@ extern unsigned int g_c2eff4; // 0xc2eff4
 extern unsigned short g_c30934; // 0xc30934
 extern char g_c30938_586[100]; // 0xc30938
 extern CZone gNavigZones_c309a0[380]; // 0xc309a0
-extern unsigned char g_c33987_45f; // 0xc33987
-extern unsigned char g_c33988_45f; // 0xc33988
-extern char g_c33994; // 0xc33994
-extern char gLanguage; // 0xc339bc
-extern char g_c33a04_a4b; // 0xc33a04
 extern char g_c354bb; // 0xc354bb
 extern unsigned short gTimerFlash_c354bc[4]; // 0xc354bc
 extern char g_c354d2_9b9; // 0xc354d2
@@ -36,10 +31,7 @@ extern short gW_c35598; // 0xc35598
 extern char gArr_c355a8[0x190]; // 0xc355a8
 extern char gArr_c35738[0x190]; // 0xc35738
 extern char gArr_c358c8[0x190]; // 0xc358c8
-extern char g_c35de8; // 0xc35de8
-extern char gBigMsg0_c35e68[128]; // 0xc35e68
-extern char gBigMsg3_c35fe8[128]; // 0xc35fe8
-extern char g_c36068_595[0x80]; // 0xc36068
+extern char g_c35de8[7][0x80]; // 0xc35de8 (7 text slots of 0x80)
 extern char gArr_c36168[0x190]; // 0xc36168
 extern const char* gField_c362fc; // 0xc362fc the zone name the HUD shows next
 extern int gRadarTxds_c365f8[12*12]; // 0xc365f8
@@ -118,8 +110,7 @@ extern int g_00cceedc; // 0xcceedc
 extern float gFarClip; // 0xccef28
 extern char g_ccef34; // 0xccef34
 extern unsigned char g_ccef37; // 0xccef37
-extern char gFontBuffer_cd1c58[0x1cc]; // 0xcd1c58
-extern float gF_cdb008; // 0xcdb008
+extern char gFontBuffer_cd1c58[0x200]; // 0xcd1c58 (up to the next global 0xcd1e58; flushed at +0x1cc)
 extern struct RwRaster* g_cdb1e0; // 0xcdb1e0 (the camera raster, RwRasterCreate in 0x743a50)
 extern char g_cdb1e8; // 0xcdb1e8
 extern unsigned char g_cdb201_d; // 0xcdb201

@@ -32,6 +32,7 @@
 #include "QueuedRoadBlock.h"
 #include "NodeAddress.h"
 #include "RGBA.h"
+#include "PathFind.h"
 ObjectPool<CPointRoute>* g_c018c8; // 0xc018c8
 ObjectPool<CPatrolRoute>* g_c018cc; // 0xc018cc
 ObjectPool<CNodeRoute>* g_c018d0; // 0xc018d0
@@ -45,7 +46,6 @@ extern CNodeAddress gRoadBlockNodes[325]; // 0xabaf30 (gta-reversed RoadBlockNod
 char gRoadBlockDone[0x145]; // 0xabadd8
 char gRoadBlocksActive; // 0xabaf24
 CQueuedRoadBlock gQueuedRoadBlocks_abb448[16]; // 0xabb448
-extern CPathNode* gPathNodes[64];                                           // 0x9e7294 (ThePaths +0x804)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
 bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
@@ -445,7 +445,7 @@ void GenerateRoadBlocks() {
         gRoadBlocksActive = 1;
         for (int i = lo; i < (gNumRoadBlockNodes_abaf20 < hi ? gNumRoadBlockNodes_abaf20 : hi); i++) {
             unsigned addr = gRoadBlockNodes[i].m_wAreaId | (gRoadBlockNodes[i].m_wNodeId << 16);
-            CPathNode* base = gPathNodes[addr & 0xffff];
+            CPathNode* base = gPaths.m_pPathNodes[addr & 0xffff];
             if (!base)
                 continue;
             CPathNode* node = base + (addr >> 16);
@@ -488,9 +488,9 @@ void GenerateRoadBlocks() {
                 int j;
                 for (j = 0; j < gNumRoadBlockNodes_abaf20; j++) {
                     unsigned addr2 = gRoadBlockNodes[j].m_wAreaId | (gRoadBlockNodes[j].m_wNodeId << 16);
-                    if (i == j || gRoadBlockDone[j] || !gPathNodes[addr2 & 0xffff])
+                    if (i == j || gRoadBlockDone[j] || !gPaths.m_pPathNodes[addr2 & 0xffff])
                         continue;
-                    CPathNode* other = gPathNodes[addr2 & 0xffff] + (addr2 >> 16);
+                    CPathNode* other = gPaths.m_pPathNodes[addr2 & 0xffff] + (addr2 >> 16);
                     double ox = node->GetPos().x;
                     float ddx = (float)(ox - other->GetPos().x);
                     if (!(-30.0 < ddx) || !(ddx < 30.0))

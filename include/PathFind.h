@@ -105,7 +105,7 @@ public:
     CPathNode* m_pathFindHashTable[512];    // +0x4 buckets by key & 0x1ff, doubly linked (0x450ad0)
     CPathNode* m_pPathNodes[72];               // +0x804 per area (64 map + 8 interior), 0x1c-byte nodes (PathNode.h)
     CCarPathLink* m_pNaviNodes[72];            // +0x924 (the car path links of each area, 0xe bytes each)
-    char* m_pNodeLinks[72];                    // +0xa44
+    CAutoPilotNodeAddress* m_pNodeLinks[72];   // +0xa44 (the link records of each area: (area, node) pairs, 4 bytes each)
     char* m_pLinkLengths[72];                  // +0xb64
     char* m_pPathIntersections[72];            // +0xc84
     unsigned short* m_pNaviLinks[64];          // +0xda4 (one table of unsigned short link words per area)

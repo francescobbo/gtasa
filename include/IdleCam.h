@@ -7,7 +7,7 @@ class CCam;
 // The idle camera, the global object at 0x93f2d0 (TheCamera.m_IdleCam). Name and field names from gta-reversed
 // CIdleCam (size 0x9c); offsets match every access in unit_5154c2.cpp.
 // The original's CVector(x, y, z) constructor, inline (CVector stays an aggregate here): each call builds its own
-// temporary, which the member assignment copies (CIdleCam's ctor below).
+// temporary (gObj_93f2d0's initializer, unit_516ff4.cpp).
 inline CVector IdleCamVector(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -18,12 +18,8 @@ inline CVector IdleCamVector(float x, float y, float z) {
 
 class CIdleCam {
 public:
-    // Inline: the static initializer of gObj_93f2d0 (0x89a900) zeroes these two vectors through one reused
-    // temporary and calls nothing; the empty dtor is its atexit 0x89d630.
-    CIdleCam() {
-        m_PositionToSlerpFrom = IdleCamVector(0.0f, 0.0f, 0.0f);
-        m_LastIdlePos = IdleCamVector(0.0f, 0.0f, 0.0f);
-    }
+    // An aggregate with a brace initializer (gObj_93f2d0): .data holds the constant members, the static initializer
+    // 0x89a900 writes only the two vectors (one reused temporary); the empty dtor is its atexit 0x89d630.
     ~CIdleCam() {}
     CIdleCam* Func_5247c0();           // 0x5247c0 Init(), returns this: ctor-shaped but not the ctor the global uses, unreferenced
     __declspec(noinline) void Init();  // 0x51b090 the defaults, then Reset(false) (name from gta-reversed)

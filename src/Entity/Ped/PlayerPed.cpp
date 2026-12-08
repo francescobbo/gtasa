@@ -47,7 +47,6 @@ float g_945b20_626[4][8] = { // 0x945b20 (8 floats, 0x20 bytes per move type; 4 
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 1.0f, 0.3f, 0.3f},
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
 };
-extern unsigned char gActiveCam;         // 0xbfc4a1
 int Func_5bc0b0();                             // 0x5bc0b0
 void RequestModel_408b00(int id, int flags);   // 0x408b00
 // 0x626010
@@ -166,7 +165,7 @@ void CPlayerPed::Func_6264a0() {
     if (f50 > -0.8726646304130554 && f50 < 0.8726646304130554)
         cameraPath = false;
     else
-        cameraPath = ((CCam*)gCamera.m_cams)[gActiveCam].Using3rdPersonMouseCam() && Func_5fb160();
+        cameraPath = ((CCam*)gCamera.m_cams)[gCamera.m_nActiveCam].Using3rdPersonMouseCam() && Func_5fb160();
     if (cameraPath) {
         if (group == 0x36)
             goto player1;

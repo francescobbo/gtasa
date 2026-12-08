@@ -39,7 +39,7 @@ static inline float GetSoundChannelFrequency(CAESound* s) {
         f = GetDopplerRelativeFrequency(s->m_PrevCamDist, s->m_CurrCamDist, (unsigned&)s->m_PrevTimeUpdateMs, (unsigned&)s->m_CurrTimeUpdateMs,
                                         s->m_Doppler) *
             f;
-    float slow = (!((unsigned char&)s->m_Flags & 0x10) && IsSlowMotionActive() && gCamera.m_cams[gActiveCam].GetMode() != 0x2e)
+    float slow = (!((unsigned char&)s->m_Flags & 0x10) && IsSlowMotionActive() && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 0x2e)
                      ? gSlowMotionFrequencyScale
                      : 1.0f;
     return slow * f;

@@ -14,6 +14,7 @@
 #include "DataGlobalsC.h"
 #include "Pad.h"
 #include "TheZones.h"
+#include "MouseState.h"
 extern char g_abbe21[6]; // 0xabbe21
 CZone gMapZones_c2eb10[39]; // 0xc2eb10
 CZoneInfo gZoneInfos[380]; // 0xc2eff8
@@ -26,8 +27,6 @@ char g_c30938_586[100]; // 0xc30938
 // Unit 0x585a10-0x586ad0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): zones.
 extern short g_c004d8;       // 0xc004d8
 extern short g_c00748;       // 0xc00748
-extern char g_c007b9;        // 0xc007b9
-char g_c007cd; // 0xc007cd
 extern float g_940130;       // 0x940130
 
 extern int g_c3099c;                        // 0xc3099c
@@ -343,7 +342,7 @@ bool CPad::Func_5869a0() {
 
 // 0x586a90
 bool Func_586a90() {
-    if (g_c007b9 && !g_c007cd) {
+    if (gMouseCur.rmb && !gMouseOld.rmb) {
         return true;
     }
     return false;

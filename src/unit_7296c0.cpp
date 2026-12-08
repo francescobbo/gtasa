@@ -480,9 +480,7 @@ void Func_72a1c0() {
 // birds (6 records of 0x44 at 0xcc9ee0; their count 0xcc9edc), layout from the code below
 extern unsigned char gClockHours;                                                          // 0xbfd4c7
 extern float gTimeStep;                                                                        // 0xc0fd50
-extern float g_bfc52c;                                                                         // 0xbfc52c
 extern short gWeatherRegion;                                                                   // 0xd0d064
-extern CVector gCamFront_bfcdcc;                                                               // 0xbfcdcc
 int RandomRange(int lo, int hi);                                                               // 0x407320
 float RandomFloat(float lo, float hi);                                                         // 0x41cc40
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
@@ -565,7 +563,7 @@ void UpdateBirds() {
         (gFrameCounter & 0x1ff) == 6) {
         int n = RandomRange(1, 7 - gNumBirds_cc9edc);
         int type;
-        if (g_bfc52c < 30.0)
+        if (gCamera.m_fDistToWavyWater < 30.0)
             type = 0;
         else if (gWeatherRegion == 4) {
             type = 1;
@@ -593,7 +591,7 @@ void UpdateBirds() {
                 if (rand() & 1) {
                     a = (float)((rand() & 0xff) * 0.024531250819563866);
                 } else {
-                    CVector d = gCamFront_bfcdcc;
+                    CVector d = gCamera.field_974.up;
                     d.z = 0.0f;
                     if (d.x == 0.0f)
                         d.x = 0.01f;
@@ -608,7 +606,7 @@ void UpdateBirds() {
                 p.z = z;
                 float lvl;
                 if (!GetWaterLevelNoWaves_722bc0(p.x, p.y, p.z, &lvl, 0, 0) || z > lvl + 4.0) {
-                    CVector d = gCamFront_bfcdcc;
+                    CVector d = gCamera.field_974.up;
                     d.z = 0.0f;
                     d.Normalise();
                     CVector t;
@@ -658,7 +656,6 @@ void UpdateBirds() {
     }
 }
 
-extern float g_bfc598;                                            // 0xbfc598 (camera heading used for the clouds)
 extern float gWind;                                               // 0xd0d040 (weather wind, 0x75df20)
 extern float gTimeStep;                                           // 0xc0fd50
 float gCloudShift; // 0xcca0a0
@@ -700,7 +697,7 @@ void Func_72b3b0() {
 // cloud drift with the wind
 // 0x72b400
 void Func_72b400() {
-    float c = sinf((float)(g_bfc598 - 0.85f)); // sin: the original calls 0x854480
+    float c = sinf((float)(gCamera.field_150 - 0.85f)); // sin: the original calls 0x854480
     gCloudShift = c * 0.001f * gWind + gCloudShift;
     gCloudRot_cca09c = (unsigned)((gWind * gTimeStep * 0.5 + 0.3f) * 60.0 + gCloudRot_cca09c);
 }
@@ -1114,7 +1111,7 @@ clouds:
         unsigned char r = (unsigned char)(int)(s * gCurColours_c0f6a0.m_nLowCloudsRed);
         unsigned char g = (unsigned char)(int)(gCurColours_c0f6a0.m_nLowCloudsGreen * s);
         unsigned char b = (unsigned char)(int)(gCurColours_c0f6a0.m_nLowCloudsBlue * s);
-        RwRenderStateSet(1, *(int*)*(void**)gCloudTex_cca0a8);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, ((RwTexture*)gCloudTex_cca0a8)->raster);
         CMatrixLink* m = gCamera.m_matrix;
         if (m) {
             float len = sqrtf(m->right.x * m->right.x + m->right.y * m->right.y);
@@ -1728,9 +1725,9 @@ void RenderVolumetricClouds() {
             p.y = vp->y + m->up.y * d;
             p.z = vp->z + m->up.z * d;
         } else {
-            p.x = gCamFront_bfcdcc.x * d + cam.x;
-            p.y = cam.y + gCamFront_bfcdcc.y * d;
-            p.z = gCamFront_bfcdcc.z * d + cam.z;
+            p.x = gCamera.field_974.up.x * d + cam.x;
+            p.y = cam.y + gCamera.field_974.up.y * d;
+            p.z = gCamera.field_974.up.z * d + cam.z;
         }
         p.x = RandomFloat(-200.0f, 200.0f) + p.x;
         p.y = RandomFloat(-200.0f, 200.0f) + p.y;
@@ -2090,7 +2087,6 @@ void RenderCoronas() {
 }
 int gCamChangedFrames_ccdfcc; // 0xccdfcc
 unsigned gCamState_cceed8; // 0xcceed8
-extern unsigned char gActiveCam;     // 0xbfc4a1
 // fades the corona's alpha towards its target (out when occluded, below the camera with flag 1, or
 // new); the sun (id 2) dims the flare strength; frees it once faded and not re-registered
 // 0x72f5a0
@@ -2163,7 +2159,7 @@ void UpdateCoronas() {
     if (1.0f < f)
         f = 1.0f;
     gLightMult = f;
-    CCam& cam = gCamera.m_cams[gActiveCam];
+    CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
     unsigned state = cam.m_bLookingLeft ? 1 : 0;
     if (cam.m_bLookingRight)
         state |= 2;

@@ -11,7 +11,7 @@
 #include "PopCycleGroups.h"
 #include "AnimBlock.h"
 #include "StreamChannel.h"
-extern float g_bfc538;                   // 0xbfc538
+#include "Camera.h"
 extern short gPedGroupCounts[36];        // 0xc9bfd0 36 entries (see unit_5d7270.cpp)
 extern int g_945cc0[54];                   // 0x945cc0
 extern short gGroupCounts[60];             // 0xc9c018
@@ -365,7 +365,7 @@ CVector* CVector::Set_406ea0(float x, float y, float z) {
 }
 
 // 0x406f70
-float CBaseModelInfo::Func_406f70() { return (float)(m_fDrawDistance * g_bfc538); }
+float CBaseModelInfo::Func_406f70() { return (float)(m_fDrawDistance * gCamera.field_f0); }
 
 // 0x406f90
 void CBaseModelInfo::Func_406f90(char a0) { m_nAlpha = a0; }

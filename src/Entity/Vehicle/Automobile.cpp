@@ -72,6 +72,7 @@
 #include "unit_768cb0.h"
 #include "CarCtrl.h"
 #include "WaterLevel.h"
+#include "MouseState.h"
 extern int gCarCounts[7]; // 0x9e0bd4
 extern char gCheatActive[0x5c]; // 0x9e0c58
 CVector g_ca8298; // 0xca8298
@@ -101,7 +102,6 @@ float g_94b9e0 = 0.95f; // 0x94b9e0
 float g_94b9e4 = 0.7f; // 0x94b9e4
 extern float g_d0d090;                                           // 0xd0d090
 extern float gHydraulics_6ce[4][10]; // 0xcb9230 (unit_6ce0a7.cpp)
-extern unsigned char gActiveCam;                                 // 0xbfc4a1
 CSurfaceInfos gSurfaceInfos; // 0xc0c750
 bool Func_4258f0(float x, float y);                              // 0x4258f0
 unsigned Func_41cbe0();                                          // 0x41cbe0
@@ -117,8 +117,6 @@ CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);             // 0x5b1b70 (the in
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 bool TestSphereBox(const float* sphere, const float* box);      // 0x4109f0
 extern char gUseCarAI[16];                                         // 0x9f50c0 (indexed by the signed byte at vehicle +0x424)
-extern float gFlt;                                          // 0xc007c4
-extern float gFlt_c007c8;                                          // 0xc007c8
 extern float g_d0d058;                                          // 0xd0d058
 float g_94a3f0 = 0.08f; // 0x94a3f0
 extern float g_94b9ec;                                          // 0x94b9ec
@@ -142,7 +140,6 @@ unsigned short g_94a3f8 = 10000; // 0x94a3f8 tow arm: lowest while towing
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                                bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 // --- effects ---
-CFxSystem* gFxSmoke; // 0xb12600 (a particle system)
 extern unsigned gCarColours[128];  // 0xbc5bc0 (rgba by colour index)
 int RandomRange(int lo, int hi);                                                                                            // 0x407320
 float RandomFloat(float lo, float hi);                                                                                      // 0x41cc40
@@ -368,9 +365,8 @@ void CAutomobile::Render() {
 }
 
 // 0x6d0b50
-void CAutomobile::CustomCarPlate_BeforeRenderingStart(CAutomobile* p0) {
-    // sic: p0's m_references (+0x24) is read as an RW object (the asm does the same)
-    RpMaterial* a = (RpMaterial*)p0->m_references;
+void CAutomobile::CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* model) {
+    RpMaterial* a = (RpMaterial*)model->m_pPlateMaterial;
     if (a) {
         RwTexture* tex = a->texture;
         ++tex->refCount;
@@ -1267,7 +1263,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(CVector* pos, float imp, int weap
     if (puffs < 1)
         puffs = 1;
     for (int i = puffs; i > 0; i--)
-        gFxSmoke->AddParticle(&p2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+        gFx.prt_smoke_huge->AddParticle(&p2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
     if (((CVector*)m_moveSpeed)->MagnitudeSqrInline() > 0.0625f) {
         unsigned c = gCarColours[this->m_nPrimaryColor];
         unsigned char rgba[4];
@@ -1339,7 +1335,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(char a0) {
                             pos.x = RandomFloat(-2.0f, 2.0f) + pos.x;
                             pos.y = RandomFloat(-2.0f, 2.0f) + pos.y;
                         }
-                        gFxSmoke->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+                        gFx.prt_smoke_huge->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
                     }
                     unsigned char st = m_typeStatus >> 3;
                     if (st != 0 && st != 8) {
@@ -2324,7 +2320,7 @@ steered:
                     v.z = v.z + 2.0;
                     gFx.prt_watersplash->AddParticle(&cp, &v, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
                 } else {
-                    gFxSmoke->AddParticle(&cp, &v, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+                    gFx.prt_smoke_huge->AddParticle(&cp, &v, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
                 }
             } else if (gSurfaceInfos.Func_576e90(surf)) {
                 CFxPrtMult mult2(0.81f, 0.67f, 0.57f, 0.35f, 0.5f, 0.0f, 0.05f);
@@ -2360,7 +2356,6 @@ void RegisterCorona(uintptr_t id, void* entity, unsigned char r, unsigned char g
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                     char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
-extern float g_bfc538;                                        // 0xbfc538
 extern float g_d0d074;                                        // 0xd0d074
 extern short g_94a404;                                        // 0x94a404
 float g_94a3fc = 0.4f; // 0x94a3fc
@@ -2580,11 +2575,11 @@ void CAutomobile::PreRender() {
                     switch (((gTimeMs + i * 0x40) >> 8) & 3) {
                         case 0:
                             RegisterCorona((uintptr_t)this + i + 0x15, this, r1, z1, z1, 0xff, &q, 0.4f,
-                                           (float)(g_bfc538 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
+                                           (float)(gCamera.field_f0 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                             break;
                         case 2:
                             RegisterCorona((uintptr_t)this + i + 0x15, this, r2, g2, b2, 0xff, &q, 0.4f,
-                                           (float)(g_bfc538 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
+                                           (float)(gCamera.field_f0 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                             break;
                     }
                 }
@@ -2601,7 +2596,7 @@ void CAutomobile::PreRender() {
                 CVector p;
                 MultiplyMatrixWithVector(&p, m_matrix, &off);
                 unsigned char c = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_fSpriteBrightness / 10.0) * 100.0);
-                float farClip = (float)(g_bfc538 * 150.0);
+                float farClip = (float)(gCamera.field_f0 * 150.0);
                 RegisterCorona((uintptr_t)this + 0x11, this, c, c, 0, 0xff, &off, 0.8f, farClip, 1, 0, 1, 0, 0, 0.0f, 0,
                                1.5f, 0, 15.0f, 0, 1);
                 CVector dir = {0.0f, 0.0f, 0.0f};
@@ -2620,7 +2615,7 @@ void CAutomobile::PreRender() {
                     CVector* f = gCamera.GetForward(&cf);
                     float d = m->up.x * f->x + m->up.y * f->y + m->up.z * f->z;
                     if (d < 0.0f) {
-                        float farClip = (float)(g_bfc538 * 150.0);
+                        float farClip = (float)(gCamera.field_f0 * 150.0);
                         RegisterCorona((uintptr_t)this + 0x15, this, 0, 0, 0xff, 0xff, &off, 0.4f, farClip, 0, 0, 0, 0, 0,
                                        0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
                     }
@@ -3879,7 +3874,7 @@ void CAutomobile::ProcessControl() {
                          mat->up.z * m_moveSpeed[2];
         if ((m_vehicleFlagBytes[3] & 0x20) && m_gasPedal > (double)0.4f && m_brakePedal < (double)0.1f &&
             fwdSpeed > 0.15f && FindPlayerVehicle(-1, false) == this &&
-            gCamera.m_cams[gActiveCam].GetMode() != 0x10) {
+            gCamera.m_cams[gCamera.m_nActiveCam].GetMode() != 0x10) {
             if ((m_typeStatus & 0xf8) == 0 && !(m_pHandling->m_nModelFlags & 2)) {
                 unsigned t = m_nBusDoorTimerEnd;
                 if (t) {
@@ -4463,11 +4458,11 @@ flagsDone:
                     float sx = pad->GetSteeringLeftRight() * 0.0078125;
                     float sy = pad->Func_550590() * 0.0078125;
                     if (g_bfc063 && fabsf(sx) < 0.05 && fabsf(sy) < 0.05) {
-                        float v = gFlt * 0.019999999552965164;
+                        float v = gMouseCur.x * 0.019999999552965164;
                         if (v < -1.5)
                             v = -1.5f;
                         sx = v > 1.5 ? 1.5f : v;
-                        v = gFlt_c007c8 * 0.019999999552965164;
+                        v = gMouseCur.y * 0.019999999552965164;
                         if (v < -1.5)
                             v = -1.5f;
                         sy = v > 1.5 ? 1.5f : v;
@@ -5576,7 +5571,7 @@ void CAutomobile::ProcessHarvester() {
         if (BloodOn() && (this->m_harvesterParticleCounter % 3) == 0) {
             CFxPrtMult mult;
             mult.SetUp_4b29d0(0.15f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-            gFxSmoke->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+            gFx.prt_smoke_huge->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
         }
     }
 }
@@ -5641,7 +5636,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
         d6c_cb92d4 = 0;
     } else {
         bool mouseSteer = false;
-        if (gFlt != 0.0f) {
+        if (gMouseCur.x != 0.0f) {
             mouseSteer = true;
         } else if (fabs(this->m_fRawSteerAngle) > 0.0 && d6c_cb92d4 == 2 && CPad::GetPad(padIdx)->GetSteeringLeftRight() == 0) {
             mouseSteer = true;
@@ -5649,7 +5644,7 @@ void CAutomobile::ProcessControlInputs(int a0) {
         if (mouseSteer) {
             CPad* padRaw = CPad::GetPad(padIdx);
             if (padRaw->field_2c == 0) {
-                this->m_fRawSteerAngle -= gFlt * (float)0.0035000001080334187;
+                this->m_fRawSteerAngle -= gMouseCur.x * (float)0.0035000001080334187;
             }
             d6c_cb92d4 = 2;
             if ((float)fabs(this->m_fRawSteerAngle) < 0.7f || CPad::GetPad(padIdx)->field_2c != 0) {
@@ -5935,7 +5930,7 @@ void CAutomobile::TankControl() {
     if (!this->m_driver->IsPlayer()) return;
     if (this->m_driver->GetPad() == 0) return;
 
-    unsigned int camIdx = gActiveCam;
+    unsigned int camIdx = gCamera.m_nActiveCam;
     if (gCamera.m_cams[camIdx].GetMode() == 0x12) {
         CVector camFwd;
         camFwd.x = gCamera.m_cams[camIdx].m_vecFront.x;

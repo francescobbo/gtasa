@@ -89,7 +89,7 @@ CFxParticle* CFxManager::GetParticle(bool none) {
 }
 
 // 0x4b0980
-void CFxManager::SetWindData(void* dir, void* strength) {
+void CFxManager::SetWindData(CVector* dir, float* strength) {
     m_windDir = dir;
     m_windStrength = strength;
 }

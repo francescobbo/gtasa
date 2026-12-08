@@ -6,6 +6,7 @@
 #include "List_4b0300.h"
 
 class CVehicle;
+class CIm3DVertex;
 
 class CPlaceable;
 // the particle effects front end at 0xb125e0: 17 named particle systems (prt_*), entity effects
@@ -16,7 +17,7 @@ public:
     void Func_4a4c00(RwCamera_fx* camera, bool a1);
     void Func_4a4fe0(int quality); // 0x4a4fe0 sets field_54
     int GetFxQuality();            // 0x4a4ff0 (the getter of field_54)
-    int Func_4a0930(int i);        // 0x4a0930 field_5c + i * 0x20 + 0xb4
+    int Func_4a0930(int i);        // 0x4a0930 [this+0x5c] + i * 0x20 + 0xb4: dead (no caller, no vtable), the class is a guess
     void Func_4a4c10();
     void Func_4a4df0();
     bool Func_4a5030();
@@ -67,8 +68,15 @@ public:
     CList m_entityFx;         // +0x44 FxEntitySystem (FxEntitySystem.h)
     int field_50;                    // +0x50
     int field_54;                    // +0x54 FxQuality (setter 0x4a4fe0, getter 0x4a4ff0; gta-reversed Fx_c::m_FxQuality)
-    char pad_58[4];
-    int field_5c; // +0x5c (the base 0x4a0930 adds to)
+    // the im3d triangle batch of FxRenderBegin/FxRenderAddTri/FxRenderEnd (0x4a7cb0-0x4a7ec0, free functions that
+    // address these as absolute globals; the region runs up to gFxManager at 0xb12650)
+    int m_numVerts;        // +0x58 0xb12638 vertices in the batch (flushed at 0x7fd)
+    int m_numTris;         // +0x5c 0xb1263c triangles in the batch (flushed at 0xfff)
+    int m_im3dFlags;       // +0x60 0xb12640 RwIm3DTransform flags
+    void* m_raster;        // +0x64 0xb12644 the raster of the batch (0: no uvs)
+    int m_ltm;             // +0x68 0xb12648 RwIm3DTransform matrix (every caller of FxRenderBegin passes 0)
+    CIm3DVertex* m_nextVert; // +0x6c 0xb1264c the next vertex of gTempVerts
 };
+typedef char CFx_size_check[sizeof(CFx) == 0x70 || sizeof(void*) != 4 ? 1 : -1];
 
 extern CFx gFx; // 0xb125e0 (defined in unit_49f47b.cpp)

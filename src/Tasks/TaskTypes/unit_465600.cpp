@@ -36,6 +36,7 @@
 #include "Placeable.h"
 #include "unit_623985.h"
 #include <stdlib.h>
+#include "PathFind.h"
 
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
@@ -68,22 +69,20 @@ void Func_4658a0() {
         gQueuedRoadBlocks_abb448[i].used = 0;
 }
 
-extern CPathNode* gPathNodes[64];            // 0x9e7294
-extern unsigned short* gPathCarLinks[64]; // 0x9e7834
 
 // 0x4658c0
 bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDir) {
     unsigned short area = (unsigned short)nodeAddr;
     int nodeIdx = nodeAddr >> 16;
-    int linkIdx = gPathNodes[area][nodeIdx].field_10;
-    unsigned short link1 = gPathCarLinks[area][linkIdx];
-    unsigned short link2 = gPathCarLinks[area][linkIdx + 1];
+    int linkIdx = gPaths.m_pPathNodes[area][nodeIdx].field_10;
+    unsigned short link1 = gPaths.m_pNaviLinks[area][linkIdx];
+    unsigned short link2 = gPaths.m_pNaviLinks[area][linkIdx + 1];
     unsigned short area1 = link1 >> 10;
-    if (gPathNodes[area1] != 0) {
+    if (gPaths.m_pPathNodes[area1] != 0) {
         unsigned short area2 = link2 >> 10;
-        if (gPathNodes[area2] != 0) {
-            CCarPathLink* p1 = &gCarPathLinks[area1][link1 & 0x3ff];
-            CCarPathLink* p2 = &gCarPathLinks[area2][link2 & 0x3ff];
+        if (gPaths.m_pPathNodes[area2] != 0) {
+            CCarPathLink* p1 = &gPaths.m_pNaviNodes[area1][link1 & 0x3ff];
+            CCarPathLink* p2 = &gPaths.m_pNaviNodes[area2][link2 & 0x3ff];
             unsigned char b1 = p1->field_b;
             unsigned char b2 = p2->field_b;
             unsigned char lanes1 = (unsigned char)(((b1 >> 3) & 7) + (b1 & 7));

@@ -76,15 +76,11 @@ float Func_429a70_41e(CVehicle* v) {
     return 0.7f < angle ? 0.7f : angle;
 }
 
-CPathNode* gPathNodes[64]; // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
-CAutoPilotNodeAddress* gPathLinks[64]; // 0x9e74d4 (+0xa44): link addresses per area
-unsigned short* gPathCarLinks[64]; // 0x9e7834 (+0xda4): car path link index per link; 64 = PathFind.h m_pNaviLinks[64] (+0xea4 is m_aTempNodes)
-int gVehiclePathNodeCount_42d[2799]; // 0x9e7b54 (count per area, used by the directed car-link search)
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
-static short FirstLink_42d(unsigned a) { return gPathNodes[a & 0xffff][a >> 16].field_10; }
+static short FirstLink_42d(unsigned a) { return gPaths.m_pPathNodes[a & 0xffff][a >> 16].field_10; }
 static unsigned PackNode(const CAutoPilotNodeAddress& a) { return a.Raw(); }
 static void UnpackNode(CAutoPilotNodeAddress& a, unsigned v) { a.m_wAreaId = (unsigned short)v; a.m_wNodeId = (unsigned short)(v >> 16); } // (SetRaw scores lower in 0x431b80)
-static int NumLinks_42d(unsigned a) { return gPathNodes[a & 0xffff][a >> 16].m_nNumLinks; }
+static int NumLinks_42d(unsigned a) { return gPaths.m_pPathNodes[a & 0xffff][a >> 16].m_nNumLinks; }
 
 static CVector LinkNodePosition_42d(const CPathNode* node) {
     CVector position = {(float)(node->field_8 * 0.125), (float)(node->field_a * 0.125), (float)(node->field_c * 0.125)};
@@ -102,17 +98,17 @@ void Func_42d290(CVehicle* v_) {
     if ((unsigned short)v->m_nForcedRandomRouteSeed)
         srand(((unsigned short)v->m_nForcedRandomRouteSeed));
     unsigned cur = v->m_autoPilot.m_currentAddress.Raw();
-    CPathNode* nodes = gPathNodes[cur & 0xffff];
+    CPathNode* nodes = gPaths.m_pPathNodes[cur & 0xffff];
     short k = 0;
     do {
         unsigned short ni = (unsigned short)(cur >> 16);
         short first = nodes[ni].field_10;
-        CAutoPilotNodeAddress* l = gPathLinks[cur & 0xffff] + first + k;
+        CAutoPilotNodeAddress* l = gPaths.m_pNodeLinks[cur & 0xffff] + first + k;
         if ((short)l->m_wAreaId == (short)v->m_autoPilot.m_startingRouteNode.m_wAreaId && (short)l->m_wNodeId == (short)v->m_autoPilot.m_startingRouteNode.m_wNodeId)
             break;
         k++;
     } while (k < 0xc);
-    v->m_autoPilot.m_nNextPathNodeInfo = gPathCarLinks[cur & 0xffff][FirstLink_42d(cur) + k];
+    v->m_autoPilot.m_nNextPathNodeInfo = gPaths.m_pNaviLinks[cur & 0xffff][FirstLink_42d(cur) + k];
     unsigned short ca = (unsigned short)cur, cn = v->m_autoPilot.m_currentAddress.m_wNodeId;
     unsigned short na = v->m_autoPilot.m_startingRouteNode.m_wAreaId, nn = v->m_autoPilot.m_startingRouteNode.m_wNodeId;
     v->m_autoPilot.field_26 = ca < na || ca == na && cn < nn ? (char)-1 : 1;
@@ -122,13 +118,13 @@ void Func_42d290(CVehicle* v_) {
         best = -1;
         for (int i = 0; i < NumLinks_42d(v->m_autoPilot.m_currentAddress.Raw()); i++) {
             unsigned c = v->m_autoPilot.m_currentAddress.Raw();
-            unsigned o = gPathLinks[c & 0xffff][FirstLink_42d(c) + i].Raw();
+            unsigned o = gPaths.m_pNodeLinks[c & 0xffff][FirstLink_42d(c) + i].Raw();
             if ((short)o == (short)v->m_autoPilot.m_startingRouteNode.m_wAreaId && (short)(o >> 16) == (short)v->m_autoPilot.m_startingRouteNode.m_wNodeId)
                 continue;
-            if (!gPathNodes[o & 0xffff])
+            if (!gPaths.m_pPathNodes[o & 0xffff])
                 continue;
-            CPathNode* p1 = &gPathNodes[c & 0xffff][c >> 16];
-            CPathNode* p2 = &gPathNodes[o & 0xffff][o >> 16];
+            CPathNode* p1 = &gPaths.m_pPathNodes[c & 0xffff][c >> 16];
+            CPathNode* p2 = &gPaths.m_pPathNodes[o & 0xffff][o >> 16];
             CVector a, b;
             a.x = (float)(p1->field_8 * 0.125);
             a.y = (float)(p1->field_a * 0.125);
@@ -147,8 +143,8 @@ void Func_42d290(CVehicle* v_) {
         cur = v->m_autoPilot.m_currentAddress.Raw();
     }
     int li = FirstLink_42d(cur) + best;
-    v->m_autoPilot.m_nCurrentPathNodeInfo = gPathCarLinks[cur & 0xffff][li];
-    CAutoPilotNodeAddress* to = gPathLinks[cur & 0xffff] + li;
+    v->m_autoPilot.m_nCurrentPathNodeInfo = gPaths.m_pNaviLinks[cur & 0xffff][li];
+    CAutoPilotNodeAddress* to = gPaths.m_pNodeLinks[cur & 0xffff] + li;
     unsigned short oa = v->m_autoPilot.m_currentAddress.m_wAreaId, on = v->m_autoPilot.m_currentAddress.m_wNodeId;
     v->m_autoPilot.field_25 = oa <= to->m_wAreaId && (to->m_wAreaId != oa || on <= to->m_wNodeId) ? 1 : (char)-1;
 }
@@ -261,10 +257,10 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
     for (int x = firstColumn; x <= lastColumn; ++x) {
         for (int y = firstRow; y <= lastRow; ++y) {
             unsigned area = x + y * 8;
-            CPathNode* nodes = gPathNodes[area];
+            CPathNode* nodes = gPaths.m_pPathNodes[area];
             if (!nodes)
                 continue;
-            for (int i = 0; i < gVehiclePathNodeCount_42d[area]; ++i) {
+            for (int i = 0; i < gPaths.m_anNumVehicleNodes[area]; ++i) {
                 CPathNode* node = &nodes[i];
                 CVector start = LinkNodePosition_42d(node);
                 CVector difference = {start.x - VehiclePos_42d(vehicle)->x, start.y - VehiclePos_42d(vehicle)->y, start.z - VehiclePos_42d(vehicle)->z};
@@ -274,8 +270,8 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
                 int links = node->m_nNumLinks;
                 CVector scaledStart = {start.x, start.y, start.z * 3.0f};
                 for (int j = 0; j < links; ++j) {
-                    unsigned other = gPathLinks[area][linkStart + j].Raw();
-                    CPathNode* otherNodes = gPathNodes[other & 0xffff];
+                    unsigned other = gPaths.m_pNodeLinks[area][linkStart + j].Raw();
+                    CPathNode* otherNodes = gPaths.m_pPathNodes[other & 0xffff];
                     if (!otherNodes)
                         continue;
                     CVector end = LinkNodePosition_42d(&otherNodes[other >> 16]);
@@ -298,7 +294,6 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
     *to = bestTo;
 }
 
-extern CPathNode* gPathNodes[64];  // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 // 0x42e090
 bool Func_42e090_42f() {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
@@ -325,7 +320,7 @@ static CVector* Pos_42f(CPlaceable* e) {
 }
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-static CPathNode* Node_42f(unsigned a) { return &gPathNodes[a & 0xffff][a >> 16]; }
+static CPathNode* Node_42f(unsigned a) { return &gPaths.m_pPathNodes[a & 0xffff][a >> 16]; }
 static CVector* Pos_42f(char* e) { return Pos_42f((CPlaceable*)e); }
 float DistAlongLine2D(float px, float py, float dx, float dy, float x, float y); // 0x4114d0
 void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise);          // 0x427bc0
@@ -450,7 +445,7 @@ void ScanSteeringObjects_42f(CPtrNode** list, CVehicle* vehicle,
 // 0x42f900
 bool Func_42f900(CVehicle* v, unsigned prev, unsigned cur, unsigned next, char blocked, char unused) {
     CVehicle* v_t = v;
-    CPathNode* nb = gPathNodes[next & 0xffff];
+    CPathNode* nb = gPaths.m_pPathNodes[next & 0xffff];
     if (!nb || ((unsigned short)prev == (unsigned short)next && prev >> 16 == next >> 16))
         return false;
     CPathNode* c = Node_42f(cur);
@@ -528,14 +523,11 @@ bool Func_42f900(CVehicle* v, unsigned prev, unsigned cur, unsigned next, char b
     return blocked == 0;
 }
 
-CCarPathLink* gCarPathLinks[72]; // 0x9e73b4 (+0x924): 0xe-byte car path links
-extern CAutoPilotNodeAddress* gPathLinks[64];                                                                    // 0x9e74d4 (+0xa44): link addresses per area
-extern unsigned short* gPathCarLinks[64];                                                             // 0x9e7834 (+0xda4): car path link index per link
 void InitRandomOrder(int n);                                                                          // 0x422900
 int GetRandomOrderItem(int i);                                                                        // 0x422930
 char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp);                              // 0x423410
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-static CCarPathLink* CarLink_42f(unsigned short l) { return &gCarPathLinks[l >> 10][l & 0x3ff]; }
+static CCarPathLink* CarLink_42f(unsigned short l) { return &gPaths.m_pNaviNodes[l >> 10][l & 0x3ff]; }
 
 // the vehicle's autopilot (+0x390) moves on to a random next node: first one the vehicle may take in the
 // lane's turn direction, then any not back and not into a 0x20 area, then any with lanes our way, else
@@ -546,13 +538,13 @@ void Func_42fcf0(CVehicle* v_) {
     char oneWay = 0;
     if ((unsigned short)v->m_nForcedRandomRouteSeed)
         srand(((unsigned short)v->m_nForcedRandomRouteSeed));
-    if (!gPathNodes[(unsigned short)v->m_autoPilot.m_currentAddress.Raw()])
+    if (!gPaths.m_pPathNodes[(unsigned short)v->m_autoPilot.m_currentAddress.Raw()])
         return;
     unsigned nxt = v->m_autoPilot.m_startingRouteNode.Raw();
-    if (!gPathNodes[(unsigned short)nxt])
+    if (!gPaths.m_pPathNodes[(unsigned short)nxt])
         return;
     unsigned short nl = v->m_autoPilot.m_nNextPathNodeInfo;
-    if (!gPathNodes[nl >> 10])
+    if (!gPaths.m_pPathNodes[nl >> 10])
         return;
     CPathNode* nNode = Node_42f(nxt);
     int numLinks = nNode->m_nNumLinks;
@@ -596,15 +588,15 @@ void Func_42fcf0(CVehicle* v_) {
     int i;
     for (i = 0; i < numLinks; i++) {
         int li = nNode->field_10 + GetRandomOrderItem(i);
-        unsigned cand = gPathLinks[area][li].Raw();
+        unsigned cand = gPaths.m_pNodeLinks[area][li].Raw();
         v->m_autoPilot.m_startingRouteNode.SetRaw(cand);
-        if (!gPathNodes[cand & 0xffff])
+        if (!gPaths.m_pPathNodes[cand & 0xffff])
             continue;
         bool sharp;
         char dir = FindPathDirection(cur, v->m_autoPilot.m_currentAddress.Raw(), cand, &sharp);
-        newLink = gPathCarLinks[area][li];
+        newLink = gPaths.m_pNaviLinks[area][li];
         char b1 = 0, b2 = 0;
-        if (!gPathNodes[newLink >> 10] || ((v->m_typeStatus & 0xf8) == 0x10 && sharp))
+        if (!gPaths.m_pPathNodes[newLink >> 10] || ((v->m_typeStatus & 0xf8) == 0x10 && sharp))
             continue;
         CCarPathLink* l = CarLink_42f(newLink);
         unsigned char there;
@@ -625,12 +617,12 @@ void Func_42fcf0(CVehicle* v_) {
     for (int pass = 0; pass < 2; pass++)
         for (i = 0; i < numLinks; i++) {
             int li = nNode->field_10 + GetRandomOrderItem(i);
-            unsigned cand = gPathLinks[area][li].Raw();
+            unsigned cand = gPaths.m_pNodeLinks[area][li].Raw();
             v->m_autoPilot.m_startingRouteNode.SetRaw(cand);
-            if (!gPathNodes[cand & 0xffff])
+            if (!gPaths.m_pPathNodes[cand & 0xffff])
                 continue;
-            newLink = gPathCarLinks[area][li];
-            if (!gPathNodes[newLink >> 10])
+            newLink = gPaths.m_pNaviLinks[area][li];
+            if (!gPaths.m_pPathNodes[newLink >> 10])
                 continue;
             CCarPathLink* l = CarLink_42f(newLink);
             unsigned char there;
@@ -690,10 +682,10 @@ found:
     int numLanes;
     if ((unsigned short)nxt < (unsigned short)nn || ((unsigned short)nxt == (unsigned short)nn && (unsigned short)(nxt >> 16) < (unsigned short)(nn >> 16))) {
         v->m_autoPilot.field_26 = -1;
-        numLanes = gPathNodes[newLink >> 10] ? CarLink_42f(newLink)->field_b >> 3 & 7 : 1;
+        numLanes = gPaths.m_pPathNodes[newLink >> 10] ? CarLink_42f(newLink)->field_b >> 3 & 7 : 1;
     } else {
         v->m_autoPilot.field_26 = 1;
-        numLanes = gPathNodes[newLink >> 10] ? CarLink_42f(newLink)->field_b & 7 : 1;
+        numLanes = gPaths.m_pPathNodes[newLink >> 10] ? CarLink_42f(newLink)->field_b & 7 : 1;
     }
     CCarPathLink* la = CarLink_42f(v->m_autoPilot.m_nCurrentPathNodeInfo);
     CCarPathLink* lb = CarLink_42f(newLink);
@@ -841,15 +833,15 @@ void JoinCarWithRoadSystem(CVehicle* v) {
     CMatrixLink* m = v->m_matrix;
     CNodeAddress r = gPaths.FindNodeClosestToCoorsFavourDirection(m ? m->pos : *v->m_placement.GetPos(), 0, m->up.x, m->up.y);
     unsigned near = r.Raw();
-    if ((short)near == -1 || !gPathNodes[near & 0xffff])
+    if ((short)near == -1 || !gPaths.m_pPathNodes[near & 0xffff])
         return;
-    CPathNode* nn = &gPathNodes[near & 0xffff][near >> 16];
+    CPathNode* nn = &gPaths.m_pPathNodes[near & 0xffff][near >> 16];
     int links = nn->m_nNumLinks;
     float bestDist = 999999.875f;
     best = 0xffff;
     for (int i = 0; i < links; i++) {
-        unsigned o = gPathLinks[near & 0xffff][nn->field_10 + i].Raw();
-        CPathNode* on = gPathNodes[o & 0xffff];
+        unsigned o = gPaths.m_pNodeLinks[near & 0xffff][nn->field_10 + i].Raw();
+        CPathNode* on = gPaths.m_pPathNodes[o & 0xffff];
         if (!on)
             continue;
         CPathNode* qn = &on[o >> 16];
@@ -866,7 +858,7 @@ void JoinCarWithRoadSystem(CVehicle* v) {
     float fx = m->up.x, fy = m->up.y;
     if (fx == 0.0f && fy == 0.0f)
         fx = 1.0f;
-    CPathNode* bn = &gPathNodes[best & 0xffff][best >> 16];
+    CPathNode* bn = &gPaths.m_pPathNodes[best & 0xffff][best >> 16];
     float bx = (float)(bn->field_8 * 0.125), by = (float)(bn->field_a * 0.125);
     unsigned oldN = best, newN = near;
     if (((float)(nn->field_a * 0.125) - by) * fy + fx * ((float)(nn->field_8 * 0.125) - bx) < 0.0) {
@@ -915,10 +907,6 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
 }
 
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
-extern CPathNode* gPathNodes[64];       // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
-extern CAutoPilotNodeAddress* gPathLinks[64]; // 0x9e74d4 (+0xa44): link addresses per area (4 bytes each)
-extern unsigned short* gPathCarLinks[64];  // 0x9e7834 (+0xda4): car path link index per link
-extern CCarPathLink* gCarPathLinks[72]; // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern float g_9141a4;                   // 0x9141a4
 int g_9141a8 = 12; // 0x9141a8
@@ -1052,10 +1040,6 @@ void Func_431b80(CVehicle* vehicle) {
 }
 extern char g_bffc15; // 0xbffc15
 extern char g_bffc14; // 0xbffc14
-extern float g_bfcdd4;                                // 0xbfcdd4
-extern float gCamFrontX; // 0xbfc524
-extern float gCamFrontY_bfc528; // 0xbfc528
-extern float g_bfc53c;                                // 0xbfc53c
 char g_9e0c02; // 0x9e0c02
 CVector* FindPlayerCoors_560f20(int player);     // 0x560f20
 CVector* FindPlayerSpeed(int player);                 // 0x560d60
@@ -1093,8 +1077,8 @@ void Func_41cf20_41b(CVehicle* veh, bool a);                                    
 void MaybeSetModelDeletable(int id);                                     // 0x40ca50
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v) { return v->GetHeightAboveRoad(); }
-static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a) { return gPathNodes[a.m_wAreaId] + a.m_wNodeId; }
-static CCarPathLink* CarLink_431(unsigned short l) { return gCarPathLinks[l >> 10] + (l & 0x3ff); }
+static CPathNode* NodeOf_431(const CAutoPilotNodeAddress& a) { return gPaths.m_pPathNodes[a.m_wAreaId] + a.m_wNodeId; }
+static CCarPathLink* CarLink_431(unsigned short l) { return gPaths.m_pNaviNodes[l >> 10] + (l & 0x3ff); }
 static void Delete_431(CVehicle* v) { delete v; }
 static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -1102,6 +1086,9 @@ static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->po
 // spawn point on a car path found ahead of the player (0x425a60); the car is placed on the link between
 // the two nodes, oriented along it, given cruise speed, lane, colours and its route, and kept only if it
 // is out of sight (or far enough), on the ground and coming towards the player
+extern float g_c98fa4; // 0xc98fa4
+extern float g_c98fa8; // 0xc98fa8
+extern float g_c98fac; // 0xc98fac
 // 0x431fb0
 void GenerateOneRandomCar_431fb0() {
     CAutoPilotNodeAddress nodeA, nodeB;
@@ -1117,7 +1104,7 @@ void GenerateOneRandomCar_431fb0() {
     float ftotal = (float)total;
     if (Func_62f560() * (g_9141a8 * density) <= ftotal)
         return;
-    if (((&g_c98fa0)[2] + (&g_c98fa0)[3] + (&g_c98fa0)[1] + (&g_c98fa0)[0]) * (Func_62f560() * density) <= ftotal)
+    if ((g_c98fa8 + g_c98fac + g_c98fa4 + g_c98fa0) * (Func_62f560() * density) <= ftotal)
         return;
     int model, type;
     CWanted* w = FindPlayerWanted(-1);
@@ -1138,7 +1125,7 @@ void GenerateOneRandomCar_431fb0() {
     // spawn direction (dx, dy), the cone (angle) and whether behind counts (flag)
     float dx, dy, angle;
     int flag = 0;
-    if (g_bfcdd4 < -0.9) {
+    if (gCamera.field_974.up.z < -0.9) {
         lookingDown = 1;
         dx = dy = 0.707f;
         angle = -1.0f;
@@ -1187,8 +1174,8 @@ void GenerateOneRandomCar_431fb0() {
                     break;
             }
         } else {
-            dx = gCamFrontX;
-            dy = gCamFrontY_bfc528;
+            dx = gCamera.field_dc;
+            dy = gCamera.field_e0;
             angle = 0.707f;
             flag = (gFrameCounter & 1) ? 0 : 1;
         }
@@ -1196,7 +1183,7 @@ void GenerateOneRandomCar_431fb0() {
     bool notCopWanted = !(type == 0xd && (FindPlayerWanted(-1))->m_WantedLevel >= 1);
     CVector pos;
     float t = dy;
-    if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(g_bfc53c * 160.0), 38.0f, &pos, (CNodeAddress*)&nodeA, (CNodeAddress*)&nodeB, &t,
+    if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(gCamera.field_f4 * 160.0), 38.0f, &pos, (CNodeAddress*)&nodeA, (CNodeAddress*)&nodeB, &t,
                                notCopWanted, 0))
         return;
     CPathNode* na = NodeOf_431(nodeA);
@@ -1232,11 +1219,11 @@ void GenerateOneRandomCar_431fb0() {
     int nlinks = na->m_nNumLinks;
     short k = 0;
     for (; k < nlinks; k++) {
-        CAutoPilotNodeAddress* l = gPathLinks[nodeA.m_wAreaId] + na->field_10 + k;
+        CAutoPilotNodeAddress* l = gPaths.m_pNodeLinks[nodeA.m_wAreaId] + na->field_10 + k;
         if (l->m_wAreaId == nodeB.m_wAreaId && l->m_wNodeId == nodeB.m_wNodeId)
             break;
     }
-    unsigned short link = gPathCarLinks[nodeA.m_wAreaId][(na->field_10) + k];
+    unsigned short link = gPaths.m_pNaviLinks[nodeA.m_wAreaId][(na->field_10) + k];
     CCarPathLink* cl = CarLink_431(link);
     int lanes = (&cl->node)->IsEqual(&nodeB) ? cl->field_b & 7 : ((unsigned char)cl->field_b >> 3) & 7;
     if ((short)lanes > 1) {
@@ -1347,14 +1334,14 @@ void GenerateOneRandomCar_431fb0() {
     short kk;
     do {
         kk = (short)(rand() % na->m_nNumLinks);
-        next = gPathCarLinks[nodeA.m_wAreaId][(na->field_10) + kk];
+        next = gPaths.m_pNaviLinks[nodeA.m_wAreaId][(na->field_10) + kk];
     } while (next == v->m_autoPilot.m_nNextPathNodeInfo);
     v->m_autoPilot.m_nCurrentPathNodeInfo = next;
-    if (!gPathNodes[next >> 10]) {
+    if (!gPaths.m_pPathNodes[next >> 10]) {
         Delete_431(v);
         return;
     }
-    v->m_autoPilot.field_25 = (gPathLinks[nodeA.m_wAreaId] + na->field_10 + kk)->IsLess(&nodeA) ? (char)0xff : 1;
+    v->m_autoPilot.field_25 = (gPaths.m_pNodeLinks[nodeA.m_wAreaId] + na->field_10 + kk)->IsLess(&nodeA) ? (char)0xff : 1;
     // orientation along A -> B
     {
         CVector a = na->GetPos(), b = nb->GetPos();
@@ -1553,7 +1540,7 @@ void GenerateOneRandomCar_431fb0() {
         float lim = (float)v->m_nExtendedRemovalRange;
         if (!(lim < 170.0))
             lim = 170.0f;
-        if (g_bfc53c * lim < dist || g_bfc53c * 150.0 > dist) {
+        if (gCamera.field_f4 * lim < dist || gCamera.field_f4 * 150.0 > dist) {
             Delete_431(v);
             return;
         }
@@ -1562,7 +1549,7 @@ void GenerateOneRandomCar_431fb0() {
         c.x = cp->x - vp->x;
         c.y = cp->y - vp->y;
         c.z = cp->z - vp->z;
-        if (g_bfc53c * 120.0 > c.Magnitude2D() || lookingDown || v->m_modelIndex == 0x1e4) {
+        if (gCamera.field_f4 * 120.0 > c.Magnitude2D() || lookingDown || v->m_modelIndex == 0x1e4) {
             Delete_431(v);
             return;
         }
@@ -1834,8 +1821,8 @@ bool Func_429140_434(CVehicle* vehicle_) {
     unsigned area = currentNode.m_wAreaId;
     short linkIndex = Node_42f(currentNode.Raw())->field_10;
     for (short i = 0;; ++i) {
-        if (gPathLinks[area][linkIndex + i].Raw() == nextNode.Raw()) {
-            nextLink = gPathCarLinks[area][linkIndex + i];
+        if (gPaths.m_pNodeLinks[area][linkIndex + i].Raw() == nextNode.Raw()) {
+            nextLink = gPaths.m_pNaviLinks[area][linkIndex + i];
             break;
         }
     }
@@ -1882,7 +1869,7 @@ bool Func_429140_434(CVehicle* vehicle_) {
     segmentTime = (int)(1000.0 / vehicle->m_autoPilot.m_speed * length);
     if (segmentTime < 11)
         segmentTime = 10;
-    if (gPathNodes[nextNode.m_wAreaId] && Node_42f(nextNode.Raw())->f1a_hi == 2) {
+    if (gPaths.m_pPathNodes[nextNode.m_wAreaId] && Node_42f(nextNode.Raw())->f1a_hi == 2) {
         SlowVehicleAtPathNode(vehicle);
         vehicle->m_autoPilot.m_nCarMission = 0x2d;
     }
@@ -1936,7 +1923,7 @@ bool Func_434cd0(CVehicle* v_) {
     unsigned nodeRef = v->m_autoPilot.m_startingRouteNode.Raw();
     unsigned short lo = (unsigned short)nodeRef;
     unsigned hi = nodeRef >> 16;
-    CPathNode* n = &gPathNodes[lo][hi];
+    CPathNode* n = &gPaths.m_pPathNodes[lo][hi];
     v->m_autoPilot.field_41 = n->f19_45;
     if ((unsigned char)(n->f1a_hi - 8) < 2)
         v->m_autoPilot.field_41 = (char)0xff;
@@ -2712,7 +2699,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
 
     unsigned short& currentLink = vehicle->m_autoPilot.m_nCurrentPathNodeInfo;
     unsigned short& nextLink = vehicle->m_autoPilot.m_nNextPathNodeInfo;
-    if (!gPathNodes[currentLink >> 10] || !gPathNodes[nextLink >> 10]) {
+    if (!gPaths.m_pPathNodes[currentLink >> 10] || !gPaths.m_pPathNodes[nextLink >> 10]) {
         *brake = 1.0f;
         *gas = *steer = 0.0f;
         *handbrake = 0;
@@ -2775,7 +2762,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
                 return;
             }
         }
-        if (!gPathNodes[currentLink >> 10] || !gPathNodes[nextLink >> 10]) {
+        if (!gPaths.m_pPathNodes[currentLink >> 10] || !gPaths.m_pPathNodes[nextLink >> 10]) {
             *brake = 1.0f;
             *gas = *steer = 0.0f;
             *handbrake = 0;
@@ -3031,15 +3018,10 @@ void Func_42ca30(CVehicle* param_1) {
 
 // --- Rough first drafts for 30 unstarted functions in unit_427520 ---
 
-extern CPathNode* gPathNodes[64];           // 0x9e7294
-extern CCarPathLink* gCarPathLinks[72];   // 0x9e73b4
-extern CAutoPilotNodeAddress* gPathLinks[64];          // 0x9e74d4
-extern unsigned short* gPathCarLinks[64]; // 0x9e7834
 extern float gTimeStep;                 // 0xc0fd50
 extern unsigned char gPlayerIndex;    // 0xc100bc
 extern short gWeatherRegion;              // 0xd0d064
 unsigned int gForbiddenNode = 65535; // 0x914840
-extern float g_c98fa8;                         // 0xc98fa8
 
 // .rdata float/double constants
 
@@ -3135,7 +3117,7 @@ bool Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz, CEntity* targ
     if (gWeatherRegion == 0 || gWeatherRegion == 4)
         maxDist = 5e+01f;
     unsigned area = curNode & 0xffff;
-    CPathNode* curPtr = &gPathNodes[area][curNode >> 16];
+    CPathNode* curPtr = &gPaths.m_pPathNodes[area][curNode >> 16];
     float scale = (float)0.125;
     short count = 0;
     float pathDist = 0.0f;
@@ -3160,14 +3142,14 @@ bool Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz, CEntity* targ
             nextNode = nodes[0].Raw();
             int base = curPtr->field_10;
             linkIdx = 0;
-            while (gPathLinks[area][base + linkIdx].Raw() != nodes[0].Raw())
+            while (gPaths.m_pNodeLinks[area][base + linkIdx].Raw() != nodes[0].Raw())
                 linkIdx++;
             found = true;
         } else if (count == 2 && nodes[1].Raw() != curNode) {
             nextNode = nodes[1].Raw();
             int base = curPtr->field_10;
             linkIdx = 0;
-            while (gPathLinks[area][base + linkIdx].Raw() != nodes[1].Raw())
+            while (gPaths.m_pNodeLinks[area][base + linkIdx].Raw() != nodes[1].Raw())
                 linkIdx++;
             found = true;
         }
@@ -3180,9 +3162,9 @@ bool Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz, CEntity* targ
         nextNode = 0xffff;
         linkIdx = 0;
         for (int i = 0; i < numLinks; ++i) {
-            unsigned cand = gPathLinks[area][curPtr->field_10 + i].Raw();
-            if ((cand != oldNode || numLinks < 2) && gPathNodes[cand & 0xffff]) {
-                CPathNode* np = &gPathNodes[cand & 0xffff][cand >> 16];
+            unsigned cand = gPaths.m_pNodeLinks[area][curPtr->field_10 + i].Raw();
+            if ((cand != oldNode || numLinks < 2) && gPaths.m_pPathNodes[cand & 0xffff]) {
+                CPathNode* np = &gPaths.m_pPathNodes[cand & 0xffff][cand >> 16];
                 float dx = np->field_8 * scale - curPtr->field_8 * scale;
                 float dy = np->field_a * scale - curPtr->field_a * scale;
                 float diff = WrapAngle_427520(GetATanOfXY(dx, dy) - targetHeading);
@@ -3204,7 +3186,7 @@ bool Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz, CEntity* targ
     veh->m_autoPilot.m_nCurrentPathNodeInfo = veh->m_autoPilot.m_nNextPathNodeInfo;
     veh->m_autoPilot.field_25 = veh->m_autoPilot.field_26;
     veh->m_autoPilot.m_nCurrentLane = veh->m_autoPilot.m_nNextLane;
-    veh->m_autoPilot.m_nNextPathNodeInfo = gPathCarLinks[area][curPtr->field_10 + linkIdx];
+    veh->m_autoPilot.m_nNextPathNodeInfo = gPaths.m_pNaviLinks[area][curPtr->field_10 + linkIdx];
     if (CheckRouteNodesLoaded(veh))
         return 1;
     unsigned short newLink = veh->m_autoPilot.m_nNextPathNodeInfo;
@@ -3213,14 +3195,14 @@ bool Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz, CEntity* targ
         ((unsigned short)curNode == veh->m_autoPilot.m_startingRouteNode.m_wAreaId &&
          (unsigned short)(curNode >> 16) < veh->m_autoPilot.m_startingRouteNode.m_wNodeId)) {
         veh->m_autoPilot.field_26 = -1;
-        lanes = gCarPathLinks[newLink >> 10][newLink & 0x3ff].field_b & 7;
+        lanes = gPaths.m_pNaviNodes[newLink >> 10][newLink & 0x3ff].field_b & 7;
     } else {
         veh->m_autoPilot.field_26 = 1;
-        lanes = (gCarPathLinks[newLink >> 10][newLink & 0x3ff].field_b >> 3) & 7;
+        lanes = (gPaths.m_pNaviNodes[newLink >> 10][newLink & 0x3ff].field_b >> 3) & 7;
     }
     unsigned short prevLink = veh->m_autoPilot.m_nCurrentPathNodeInfo;
-    CCarPathLink* la = &gCarPathLinks[prevLink >> 10][prevLink & 0x3ff];
-    CCarPathLink* lb = &gCarPathLinks[newLink >> 10][newLink & 0x3ff];
+    CCarPathLink* la = &gPaths.m_pNaviNodes[prevLink >> 10][prevLink & 0x3ff];
+    CCarPathLink* lb = &gPaths.m_pNaviNodes[newLink >> 10][newLink & 0x3ff];
     float lx = lb->x * scale - la->x * scale;
     float ly = lb->y * scale - la->y * scale;
     char mission = veh->m_autoPilot.m_nCarMission;
@@ -3268,10 +3250,10 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
         wideAngle = (PI / 3.0f);
     }
     *outSpeedFactor = 1.0f;
-    if (!gPathNodes[link1 >> 10] || !gPathNodes[link2 >> 10])
+    if (!gPaths.m_pPathNodes[link1 >> 10] || !gPaths.m_pPathNodes[link2 >> 10])
         return 0;
-    CCarPathLink* l1 = gCarPathLinks[link1 >> 10] + (link1 & 0x3ff);
-    CCarPathLink* l2 = gCarPathLinks[link2 >> 10] + (link2 & 0x3ff);
+    CCarPathLink* l1 = gPaths.m_pNaviNodes[link1 >> 10] + (link1 & 0x3ff);
+    CCarPathLink* l2 = gPaths.m_pNaviNodes[link2 >> 10] + (link2 & 0x3ff);
     float scale = (float)0.125;
     float x1 = l1->x * scale;
     float y1 = l1->y * scale;
@@ -3281,7 +3263,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
     if (dist > (float)60.0)
         return 0;
     if (link3 != 0xffff) {
-        CCarPathLink* l3 = gCarPathLinks[link3 >> 10] + (link3 & 0x3ff);
+        CCarPathLink* l3 = gPaths.m_pNaviNodes[link3 >> 10] + (link3 & 0x3ff);
         float dx = l2->x * scale - l3->x * scale;
         float dy = l2->y * scale - l3->y * scale;
         if (dx * dx + dy * dy < (float)100.0) {
@@ -3289,7 +3271,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
             dir2 = dir3;
         }
         if (link4 != 0xffff) {
-            CCarPathLink* l4 = gCarPathLinks[link4 >> 10] + (link4 & 0x3ff);
+            CCarPathLink* l4 = gPaths.m_pNaviNodes[link4 >> 10] + (link4 & 0x3ff);
             dx = l2->x * scale - l4->x * scale;
             dy = l2->y * scale - l4->y * scale;
             if (dx * dx + dy * dy < (float)100.0) {
@@ -4070,7 +4052,7 @@ CAutomobile* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
             return 0;
         if (FindSpawnPoint(pc, 0.707f, 0.707f, -1.0f, 1,
                        160.0f, 160.0f, &spawnPos, (CNodeAddress*)&node1, (CNodeAddress*)&node2, &t, 0, 0)) {
-            if (!(gPathNodes[node1 & 0xffff][node1 >> 16].f18_7)) {
+            if (!(gPaths.m_pPathNodes[node1 & 0xffff][node1 >> 16].f18_7)) {
                 short count = 0;
                 FindObjectsInRange(&spawnPos, 10.0f, 1, &count, 2, 0, 0, 1, 1, 0, 0);
                 if (count == 0)
@@ -4105,8 +4087,8 @@ CAutomobile* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
     m->at.y = 0.0f;
     m->at.z = 1.0f;
     float scale = (float)0.125;
-    float z1 = gPathNodes[node1 & 0xffff][node1 >> 16].field_c * scale;
-    float z2 = gPathNodes[node2 & 0xffff][node2 >> 16].field_c * scale;
+    float z1 = gPaths.m_pPathNodes[node1 & 0xffff][node1 >> 16].field_c * scale;
+    float z2 = gPaths.m_pPathNodes[node2 & 0xffff][node2 >> 16].field_c * scale;
     spawnPos.z = (1.0f - t) * z1 + t * z2;
     float bestZ = 1000000000.0f;
     CColPoint cp;
@@ -4170,7 +4152,7 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
     CVehicle* police = CreateVehicleForModel(model, 1);
     if (!police)
         return 0;
-    CVector spawnPos = gPathNodes[nodeAddress & 0xffff][nodeAddress >> 16].GetPos();
+    CVector spawnPos = gPaths.m_pPathNodes[nodeAddress & 0xffff][nodeAddress >> 16].GetPos();
     CVector pos = {spawnPos.x, spawnPos.y, spawnPos.z};
     float bestZ = 1000000000.0f;
     CColPoint cp;
@@ -4582,15 +4564,15 @@ void Draft_435f40(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     CVehicle* veh = veh_;
     unsigned n1 = veh->m_autoPilot.m_startingRouteNode.Raw();
     unsigned n0 = veh->m_autoPilot.m_currentAddress.Raw();
-    if (!gPathNodes[n1 & 0xffff] || !gPathNodes[n0 & 0xffff]) {
+    if (!gPaths.m_pPathNodes[n1 & 0xffff] || !gPaths.m_pPathNodes[n0 & 0xffff]) {
         veh->m_autoPilot.m_nCarMission = 0xb;
         *brake = 0.0f;
         *gas = 0.0f;
         *steer = 0.0f;
         return;
     }
-    CPathNode* p1 = &gPathNodes[n1 & 0xffff][n1 >> 16];
-    CPathNode* p0 = &gPathNodes[n0 & 0xffff][n0 >> 16];
+    CPathNode* p1 = &gPaths.m_pPathNodes[n1 & 0xffff][n1 >> 16];
+    CPathNode* p0 = &gPaths.m_pPathNodes[n0 & 0xffff][n0 >> 16];
     float scale = (float)0.125;
     float tx, ty;
     if (veh->m_autoPilot.m_nCarMission == 0x2e) {
@@ -4636,7 +4618,7 @@ void Draft_4362e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     CVehicle* veh = veh_;
     unsigned n1 = veh->m_autoPilot.m_startingRouteNode.Raw();
     unsigned n0 = veh->m_autoPilot.m_currentAddress.Raw();
-    if (!gPathNodes[n1 & 0xffff] || !gPathNodes[n0 & 0xffff]) {
+    if (!gPaths.m_pPathNodes[n1 & 0xffff] || !gPaths.m_pPathNodes[n0 & 0xffff]) {
         veh->m_autoPilot.m_nCarMission = 0xb;
         *brake = 0.0f;
         *gas = 0.0f;
@@ -4644,8 +4626,8 @@ void Draft_4362e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
         return;
     }
     float scale = (float)0.125;
-    CPathNode* p1 = &gPathNodes[n1 & 0xffff][n1 >> 16];
-    CPathNode* p0 = &gPathNodes[n0 & 0xffff][n0 >> 16];
+    CPathNode* p1 = &gPaths.m_pPathNodes[n1 & 0xffff][n1 >> 16];
+    CPathNode* p0 = &gPaths.m_pPathNodes[n0 & 0xffff][n0 >> 16];
     if (veh->m_autoPilot.m_nCarMission == 0x2d) {
         float a[3] = {p1->field_8 * scale, p1->field_a * scale, 0.0f};
         float b[3] = {p0->field_8 * scale, p0->field_a * scale, 0.0f};
@@ -4700,7 +4682,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
     }
     unsigned short linkA = veh->m_autoPilot.m_nCurrentPathNodeInfo;
     unsigned short linkB = veh->m_autoPilot.m_nNextPathNodeInfo;
-    if (!gPathNodes[linkA >> 10] || !gPathNodes[linkB >> 10]) {
+    if (!gPaths.m_pPathNodes[linkA >> 10] || !gPaths.m_pPathNodes[linkB >> 10]) {
         *brake = 1.0f;
         *gas = 0.0f;
         *steer = 0.0f;
@@ -4708,8 +4690,8 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         return;
     }
     float scale = (float)0.125;
-    CCarPathLink* la = gCarPathLinks[linkA >> 10] + (linkA & 0x3ff);
-    CCarPathLink* lb = gCarPathLinks[linkB >> 10] + (linkB & 0x3ff);
+    CCarPathLink* la = gPaths.m_pNaviNodes[linkA >> 10] + (linkA & 0x3ff);
+    CCarPathLink* lb = gPaths.m_pNaviNodes[linkB >> 10] + (linkB & 0x3ff);
     float ax = la->x * scale, ay = la->y * scale;
     float bx = lb->x * scale, by = lb->y * scale;
     float* vp = EntityPos_427520(veh);
@@ -4751,11 +4733,11 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         veh->m_autoPilot.m_nCurrentLane = veh->m_autoPilot.m_nNextLane;
         unsigned cur = veh->m_autoPilot.m_currentAddress.Raw();
         unsigned area = cur & 0xffff;
-        int base = gPathNodes[area][cur >> 16].field_10;
+        int base = gPaths.m_pPathNodes[area][cur >> 16].field_10;
         int k = 0;
-        while (gPathLinks[area][base + k].Raw() != veh->m_autoPilot.m_startingRouteNode.Raw())
+        while (gPaths.m_pNodeLinks[area][base + k].Raw() != veh->m_autoPilot.m_startingRouteNode.Raw())
             k++;
-        veh->m_autoPilot.m_nNextPathNodeInfo = gPathCarLinks[area][base + k];
+        veh->m_autoPilot.m_nNextPathNodeInfo = gPaths.m_pNaviLinks[area][base + k];
         if (veh->m_autoPilot.m_currentAddress.m_wAreaId < veh->m_autoPilot.m_startingRouteNode.m_wAreaId ||
             (veh->m_autoPilot.m_currentAddress.m_wAreaId == veh->m_autoPilot.m_startingRouteNode.m_wAreaId &&
              veh->m_autoPilot.m_currentAddress.m_wNodeId < veh->m_autoPilot.m_startingRouteNode.m_wNodeId)) {
@@ -4813,29 +4795,29 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         desiredAngle = curAngle;
         for (int i = 5; i >= 2; --i) {
             if (links[i] != 0xffff) {
-                CCarPathLink* li = gCarPathLinks[links[i] >> 10] + (links[i] & 0x3ff);
+                CCarPathLink* li = gPaths.m_pNaviNodes[links[i] >> 10] + (links[i] & 0x3ff);
                 Ext_423bf0(veh, links[i], dirs[i], &desiredAngle, li->x * scale, li->y * scale);
             }
         }
         unsigned short lb2 = veh->m_autoPilot.m_nNextPathNodeInfo;
-        CCarPathLink* plb = gCarPathLinks[lb2 >> 10] + (lb2 & 0x3ff);
+        CCarPathLink* plb = gPaths.m_pNaviNodes[lb2 >> 10] + (lb2 & 0x3ff);
         Ext_423bf0(veh, lb2, veh->m_autoPilot.field_26, &desiredAngle, plb->x * scale, plb->y * scale);
         float t = Ext_423a40(veh, veh->m_autoPilot.m_nCurrentPathNodeInfo);
         unsigned short la2 = veh->m_autoPilot.m_nCurrentPathNodeInfo;
-        CCarPathLink* pla = gCarPathLinks[la2 >> 10] + (la2 & 0x3ff);
+        CCarPathLink* pla = gPaths.m_pNaviNodes[la2 >> 10] + (la2 & 0x3ff);
         px = plb->x * scale * (1.0f - t) + pla->x * scale * t;
         py = plb->y * scale * (1.0f - t) + pla->y * scale * t;
     } else {
         if ((short)veh->m_autoPilot.m_nCurrentPathNodeInfo != turnLink) {
             unsigned short lb2 = veh->m_autoPilot.m_nNextPathNodeInfo;
-            CCarPathLink* plb = gCarPathLinks[lb2 >> 10] + (lb2 & 0x3ff);
+            CCarPathLink* plb = gPaths.m_pNaviNodes[lb2 >> 10] + (lb2 & 0x3ff);
             Ext_423bf0(veh, lb2, veh->m_autoPilot.field_26, &desiredAngle, plb->x * scale, plb->y * scale);
         }
         float t = (float)((Ext_423a40(veh, veh->m_autoPilot.m_nCurrentPathNodeInfo) + 2.0) / 3.0);
         unsigned short la2 = veh->m_autoPilot.m_nCurrentPathNodeInfo;
         unsigned short lb2 = veh->m_autoPilot.m_nNextPathNodeInfo;
-        CCarPathLink* pla = gCarPathLinks[la2 >> 10] + (la2 & 0x3ff);
-        CCarPathLink* plb = gCarPathLinks[lb2 >> 10] + (lb2 & 0x3ff);
+        CCarPathLink* pla = gPaths.m_pNaviNodes[la2 >> 10] + (la2 & 0x3ff);
+        CCarPathLink* plb = gPaths.m_pNaviNodes[lb2 >> 10] + (lb2 & 0x3ff);
         px = plb->x * scale * (1.0f - t) + pla->x * scale * t;
         py = plb->y * scale * (1.0f - t) + pla->y * scale * t;
     }

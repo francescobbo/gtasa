@@ -44,7 +44,6 @@ extern unsigned char gGangColR[12]; // 0x944164
 extern unsigned char gGangColG[12]; // 0x944170
 extern unsigned char gGangColB[12]; // 0x94417c
 extern char gCheatActive[0x5c]; // 0x9e0c58
-short g_bfcc78; // 0xbfcc78
 
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
@@ -61,7 +60,6 @@ void Func_5fba50(CAnimBlendAssociation* assoc, void* ped);                      
 void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
 int Func_5bc0b0();                                                                                                                                         // 0x5bc0b0
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
-extern unsigned char gActiveCam; // 0xbfc4a1
 static void DeleteAssociation_627(CAnimBlendAssociation* association) {
     delete association;
 }
@@ -234,7 +232,7 @@ void CPlayerPed::Func_627780() {
     } else {
         // no move input, no sprint: the pad turn anims (0x89 / 0x8a), then the idle / aim-less anims
         if (GetPad()->Func_551510() && GetPad()->AimWeaponLeftRight(0) &&
-            (unsigned short)gCamera.m_cams[gActiveCam].GetMode() == 4) {
+            (unsigned short)gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 4) {
             CAnimBlendAssociation* turn;
             if ((double)GetPad()->AimWeaponLeftRight(0) < 0.0) {
                 turn = a89;
@@ -290,7 +288,7 @@ tail:
         if (sprint) sprint->speed = v;
     }
     if (sprint) {
-        if ((unsigned short)gCamera.m_cams[gActiveCam].GetMode() == 0xf) {
+        if ((unsigned short)gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0xf) {
             sprint->speed = 0.7f;
             return;
         }
@@ -337,7 +335,6 @@ void CPlayerPed::Func_628270(int type) {
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
 void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
-extern unsigned char gActiveCam;                                                                           // 0xbfc4a1
 extern CEntity* gIgnoredEntity;                                                                           // 0xc100b0
 extern char g_c100b7;                                                                                       // 0xc100b7
 
@@ -361,8 +358,8 @@ void CPed::UpdateAimedAtPed(bool b) {
         gCamera.Func_521880(range, *(CVector*)posBase, &start.x, &end.x);
     } else {
         // the active camera's source and front
-        start = gCamera.m_cams[gActiveCam].m_vecSource;
-        CVector front = gCamera.m_cams[gActiveCam].m_vecFront;
+        start = gCamera.m_cams[gCamera.m_nActiveCam].m_vecSource;
+        CVector front = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront;
         float dot = front.y * (start.y - src.y) + front.x * (start.x - src.x) + front.z * (start.z - src.z);
         if (dot < 0.0f) { // the camera behind the ped: start level with it
             start.x -= dot * front.x;
@@ -831,7 +828,7 @@ void CPlayerPed::Func_62adb0(CPad* p) {
     CPlayerPedData* pd = m_playerData;
     if (!field_71c && !(pd->m_nPlayerFlags & 8) && !pd->m_bDontAllowWeaponChange && !(pd->m_nPlayerFlags & 0x800)) {
         if (pad->CycleWeaponRightJustDown()) {
-            short m = g_bfcc78;
+            short m = gCamera.field_830;
             if (m != 0x22 && m != 0x2a && m != 7 && m != 0x27 && m != 8 && m != 0x28 && m != 0x33 && m != 0x34 && m != 0x2e) {
                 m_playerData->m_nChosenWeapon = m_currentWeaponSlot + 1;
                 for (; (char)m_playerData->m_nChosenWeapon < 13; m_playerData->m_nChosenWeapon++) {
@@ -845,7 +842,7 @@ void CPlayerPed::Func_62adb0(CPad* p) {
                 m_playerData->m_nChosenWeapon = 0;
             }
         } else if (pad->CycleWeaponLeftJustDown()) {
-            short m = g_bfcc78;
+            short m = gCamera.field_830;
             if (m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e) {
                 m_playerData->m_nChosenWeapon = m_currentWeaponSlot - 1;
                 for (;;) {
@@ -872,7 +869,7 @@ picked:
     if (m_weapons[m_currentWeaponSlot].total > 0)
         goto change;
     {
-        short m = g_bfcc78;
+        short m = gCamera.field_830;
         if (m == 0x22 || m == 7 || m == 8 || m == 0x33)
             return;
     }
@@ -924,7 +921,6 @@ int RandomRange(int lo, int hi);                                                
 char Func_440df0();                                                              // 0x440df0
 float LimitAngle(float a);                                                       // 0x54ca40
 extern float gTimeStep;                                                          // 0xc0fd50 time step
-extern unsigned char gActiveCam;                                                 // 0xbfc4a1 the active camera
 // the player's per-frame control: timers, the base ped control, aiming / heading from the
 // camera, standing still, breath under water and remarks to the group
 // 0x62c1a0
@@ -1028,10 +1024,10 @@ void CPlayerPed::ProcessControl() {
     }
     self->Func_6264a0();
     if (pad) {
-        CCam* cam = &gCamera.m_cams[gActiveCam];
+        CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         if (cam->GetMode() == 4 && !cam->m_nDirectionWasLooking) {
             field_748 = 0;
-            cam = &gCamera.m_cams[gActiveCam];
+            cam = &gCamera.m_cams[gCamera.m_nActiveCam];
             float y = -cam->m_vecFront.x;
             float x = cam->m_vecFront.y;
             float h = (float)atan2(y, x);
@@ -1157,7 +1153,6 @@ void CPlayerPed::Func_62a0f0(int param_2) {
 
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
 // Constants are the original's float/double literals (names unproven).
-extern CVector gCamFront_bfcdcc;                                  // 0xbfcdcc (camera front: x, y read here)
 CVector* FindPlayerCoors_560ce0(CVector*, int);                       // 0x560ce0
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 // 0x629540
@@ -1165,8 +1160,8 @@ CPed* CPed::Func_629540() {
     CPlayerPedData* pd = this->m_playerData;
     CVector origin;
     FindPlayerCoors_560ce0(&origin, -1);
-    float probe[3] = {origin.x + gCamFront_bfcdcc.x * (float)100.0,
-                      origin.y + gCamFront_bfcdcc.y * (float)100.0,
+    float probe[3] = {origin.x + gCamera.field_974.up.x * (float)100.0,
+                      origin.y + gCamera.field_974.up.y * (float)100.0,
                       0.0f};
     float best = 99999.9f;
     ObjectPool<CPed>* pool = gPedPool;
@@ -1395,7 +1390,6 @@ void CPed::Func_62a330(CEntity* other, CEntity** outIdx, float* outBest, float m
 // Partial draft of 0x62b200 (2553 bytes; Ped.h calls it AcquireTarget, the decomp returns int). Drafted:
 // the held-target check and the setup. NOT drafted yet: the scans of the three pools (DAT_00c018a8,
 // DAT_00c018ac, DAT_00c018b4) and the probe-based candidate search, so this does not reach the asm.
-extern float g_bfc598;                   // 0xbfc598
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);               // 0x54ca40
 
@@ -1440,7 +1434,7 @@ void CPed::AcquireTarget() {
     (void)heading;
     (void)a;
     (void)1.5707963705062866;
-    (void)g_bfc598;
+    (void)gCamera.field_150;
     (void)LimitAngle;
     (void)GetRadianAngleBetweenPoints_54cae0;
     // The pool scans are not drafted yet: no candidate is chosen here.
@@ -1450,7 +1444,6 @@ void CPed::AcquireTarget() {
 // Partial draft of 0x62bc00 (1434 bytes; Ped.h calls it SwitchTarget). Drafted: the setup and the
 // commit of the chosen target. NOT drafted yet: the three pool scans (0xc018a8, 0xc018b4, 0xc018ac) that
 // call 0x62a330, and the task-creation branch with its EH frame (0x4b7f60, 0x4b2b30, 0x612ef0, ...).
-extern CVector gCamFront_bfcdcc; // 0xbfcdcc (x, y: the no-object fallback offset)
 // (redeclaration of Func_602970 dropped: stubbed above)
 // 0x62bc00
 void CPed::SwitchTarget(CEntity* arg2, int arg3) {
@@ -1464,8 +1457,8 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     float range = wp->m_fTargetRange;
     CEntity* chosen = 0;
     float bestScore = -10000.0f;
-    float dx = gCamFront_bfcdcc.x;
-    float dy = gCamFront_bfcdcc.y;
+    float dx = gCamera.field_974.up.x;
+    float dy = gCamera.field_974.up.y;
     (void)b;
     (void)bestScore;
     if (target != 0) {

@@ -407,7 +407,7 @@ bool CIkMgr::Func_636590(CPed* ped, float range) {
         return false;
     if (!ped->IsAlive() || !ped->IsOnScreen())
         return false;
-    if (g_bfcc78 == 7)
+    if (gCamera.field_830 == 7)
         return true;
     if (!(range < 999.0))
         return true;

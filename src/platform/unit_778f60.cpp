@@ -26,7 +26,7 @@
 #include "PsGlobal.h"
 #include "rw_api.h"
 #include "utils.h"
-char gLanguage; // 0xc339bc
+#include "MenuMgr.h"
 IMediaEventEx* gMovie_d1dc3c; // 0xd1dc3c
 IVideoWindow* gMovie_d1dc40; // 0xd1dc40
 IMediaSeeking* gMovie_d1dc44; // 0xd1dc44
@@ -94,7 +94,6 @@ int ShowErrorMessageBox(const char* text) { return MessageBoxA(NULL, text, gWind
 // 0x7791d0
 int ShowWarningMessageBox(const char* text) { return MessageBoxA(NULL, text, gWindowTitle, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST); }
 
-bool gField_c33984; // 0xc33984 frame limiter / vsync setting?
 extern bool gLoadingInited;                      // 0xc36428
 
 int Func_637a10(int msg, void* arg);    // 0x637a10: event dispatcher
@@ -114,7 +113,7 @@ char Func_779500() { return '\\'; }
 // Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
 // 0x779220
 RwCamera* ShowCameraRaster(RwCamera* cam) {
-    return RwCameraShowRaster(cam, gp_ca3dc0->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
+    return RwCameraShowRaster(cam, gp_ca3dc0->hWnd, gMenu.m_bPrefsFrameLimiter || gLoadingInited ? 1 : 0);
 }
 
 // timeGetTime with the timer resolution raised to its minimum period around the call.
@@ -477,10 +476,6 @@ unsigned gTsc_d1dc68; // 0xd1dc68 rdtsc low
 int gField_d1dc78; // 0xd1dc78 more than one subsystem
 int gVideoMode = -1; // 0x94db24
 extern int gField_94db14;                                 // 0x94db14: insist on 800x600x32 fullscreen
-int gField_c33a0c; // 0xc33a0c saved video mode
-int gField_c33a08; // 0xc33a08
-int gField_c3398c; // 0xc3398c
-int gField_c339fc; // 0xc339fc
 bool gField_d1dc28; // 0xd1dc28 32-bit mode
 
 extern int gField_94db20;     // 0x94db20: window active (set by the window procedure)
@@ -518,9 +513,9 @@ void Func_779d30() {
     SendMessageA(cbSub, CB_SETCURSEL, gCurSubSystem, 0);
     Func_779990(cbMode);
     char** names = GetVideoModeNames();
-    if (gVideoMode == -1 && gField_c33a0c < RwEngineGetNumVideoModes() && names[gField_c33a0c] != 0) {
+    if (gVideoMode == -1 && gMenu.field_d4 < RwEngineGetNumVideoModes() && names[gMenu.field_d4] != 0) {
         for (int i = 0; i < RwEngineGetNumVideoModes(); i++) {
-            if (SendMessageA(cbMode, CB_GETITEMDATA, i, 0) == gField_c33a0c) {
+            if (SendMessageA(cbMode, CB_GETITEMDATA, i, 0) == gMenu.field_d4) {
                 gVideoMode = i;
                 break;
             }
@@ -604,9 +599,9 @@ int SelectVideoDevice() {
             return 0;
         if (!gField_d1dc5c) {
             char** usable = GetVideoModeNames();
-            if (usable && gField_c33a0c > 0 && gField_c33a0c < RwEngineGetNumVideoModes() && usable[gField_c33a0c]) {
-                gField_c33a08 = gField_c33a0c;
-                gVideoMode = gField_c33a0c;
+            if (usable && gMenu.field_d4 > 0 && gMenu.field_d4 < RwEngineGetNumVideoModes() && usable[gMenu.field_d4]) {
+                gMenu.field_d0 = gMenu.field_d4;
+                gVideoMode = gMenu.field_d4;
             } else {
                 for (;;) {
                     if (gVideoMode >= RwEngineGetNumVideoModes()) {
@@ -624,7 +619,7 @@ int SelectVideoDevice() {
         }
     }
     RwEngineGetVideoModeInfo(&vm, gVideoMode);
-    gField_c3398c = 0;
+    gMenu.m_nCurrentScreenItem = 0;
     if (!RwEngineSetVideoMode(gVideoMode))
         return 0;
     if (vm.flags & 1) {
@@ -642,7 +637,7 @@ int SelectVideoDevice() {
     }
     if (vm.depth == 32)
         gField_d1dc28 = true;
-    RwD3D9EngineSetMultiSamplingLevels(gField_c339fc);
+    RwD3D9EngineSetMultiSamplingLevels(gMenu.field_c4);
     return 1;
 }
 
@@ -697,8 +692,6 @@ void Func_54d6c0();           // 0x54d6c0
 void Func_54d6e0();           // 0x54d6e0
 void Func_54d700();           // 0x54d700
 extern CText gText;           // 0x949960
-int gSystemLanguage; // 0xc339b4 PRIMARYLANGID of the system LCID
-extern int gKeyboardLanguage; // 0xc339b8: 0 other, 1 French, 2 German, 3 Italian, 4 Spanish
 
 // Language detection from GetSystemDefaultLCID / GetUserDefaultLCID / GetKeyboardLayout (primary
 // language ids 7 German, 0xa Spanish, 0xc French, 0x10 Italian; 9 English as the fallback).
@@ -721,20 +714,20 @@ void DetectLanguage() {
         lang = user;
     else
         lang = sub == 3 ? -99 : 9; // sic? sublanguage 3 gives no language
-    gSystemLanguage = sys;
+    gMenu.field_7c = sys;
     switch (kb) {
-        case 0xc: gKeyboardLanguage = 1; break;
-        case 7: gKeyboardLanguage = 2; break;
-        case 0xa: gKeyboardLanguage = 4; break;
-        case 0x10: gKeyboardLanguage = 3; break;
-        default: gKeyboardLanguage = 0; break;
+        case 0xc: gMenu.field_80 = 1; break;
+        case 7: gMenu.field_80 = 2; break;
+        case 0xa: gMenu.field_80 = 4; break;
+        case 0x10: gMenu.field_80 = 3; break;
+        default: gMenu.field_80 = 0; break;
     }
     switch (lang) {
-        case 0xc: gLanguage = 1; break;
-        case 7: gLanguage = 2; break;
-        case 0xa: gLanguage = 4; break;
-        case 0x10: gLanguage = 3; break;
-        default: gLanguage = 0; break;
+        case 0xc: gMenu.field_84 = 1; break;
+        case 7: gMenu.field_84 = 2; break;
+        case 0xa: gMenu.field_84 = 4; break;
+        case 0x10: gMenu.field_84 = 3; break;
+        default: gMenu.field_84 = 0; break;
     }
     gText.Unload(0);
     gText.Load(0);

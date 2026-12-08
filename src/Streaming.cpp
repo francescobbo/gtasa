@@ -37,6 +37,7 @@
 #include "Pools.h"
 #include "LinkList.h"
 #include "PlayerInfo.h"
+#include "Vehicle.h"
 #include "ImgSlot.h"
 #include "StreamingChannel.h"
 #include "StreamingRequestTable.h"
@@ -46,6 +47,7 @@
 #include "TheZones.h"
 #include "unit_4d9422.h"
 #include "unit_41b0e0.h"
+#include "Camera.h"
 void DeleteRwObjectsBehindCamera(int limit); // 0x40e940 (defined below)
 unsigned short gPedGroupModels[57][21]; // 0xc9c6b0
 CImgSlot gImgs[8]; // 0x95c4d0
@@ -978,7 +980,7 @@ bool IsEntityInRange(CEntity* e, float* pos, float range); // 0x56b070
 // 0x4097e0
 void RequestDummyModelsNear_4097e0(float* pos) {
     ObjectPool<CBuilding>* p = gBuildingPool;
-    float range = g_bfcd9c->farPlane;
+    float range = gCamera.m_pRwCamera->farPlane;
     for (int i = p->size; i;) {
         i--;
         if (p->flags[i].free)
@@ -1388,7 +1390,6 @@ void StreamCopModels_40a5e0(int level) {
     RequestModel_408b00(gCopCars[level], 2);
 }
 
-extern float g_bfc538;                                      // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 class CTimeInfo;
 // an entity of a sector list wanted now (not yet loaded, streamed, this area, visible at this hour)
@@ -1881,7 +1882,7 @@ void ProcessEntitiesInSectorList_40d470(CPtrList* list, float x, float y, float 
         CBaseModelInfo* mi = WantedModel_40d(e);
         if (!mi)
             continue;
-        float lod = mi->m_fDrawDistance * g_bfc538;
+        float lod = mi->m_fDrawDistance * gCamera.field_f0;
         float d2max = lod * lod;
         if (r2 < d2max)
             d2max = r2;
@@ -2313,7 +2314,6 @@ extern char g_c07781;                                            // 0xc07781
 extern char g_bd6f3e;                                       // 0xbd6f3e
 extern char g_95c4cf;                                       // 0x95c4cf
 char gIplLoadingDisabled; // 0x95c796
-CPlaceable* gStreamingFocus; // 0xc10180
 void RequestLodsAround_40d730(CVector* pos, int flags);       // 0x40d730
 void AddModelsToRequestList_40e5a0(float* pos, int flags);      // 0x40e5a0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);       // 0x560ce0
@@ -2366,14 +2366,14 @@ void Update() {
     LoadRequestedModels();
     CVector pos;
     FindPlayerCoors_560ce0(&pos, -1);
-    if (gStreamingFocus) {
+    if (gPlayerInfos[0].m_pRemoteVehicle) {
         Func_41b0f0(&pos);
-        LoadCollisionAt(*PosOf_40f8(gStreamingFocus), 0);
-        LoadCollisionNow(PosOf_40f8(gStreamingFocus));
+        LoadCollisionAt(*PosOf_40f8(gPlayerInfos[0].m_pRemoteVehicle), 0);
+        LoadCollisionNow(PosOf_40f8(gPlayerInfos[0].m_pRemoteVehicle));
         SetIplExtraPos(&pos);
-        CVector* f = PosOf_40f8(gStreamingFocus);
+        CVector* f = PosOf_40f8(gPlayerInfos[0].m_pRemoteVehicle);
         LoadIpls(*f, 0);
-        LoadIplsNow(&PosOf_40f8(gStreamingFocus)->x);
+        LoadIplsNow(&PosOf_40f8(gPlayerInfos[0].m_pRemoteVehicle)->x);
     } else {
         LoadCollisionAt(pos, 0);
         LoadCollisionNow(&pos);
@@ -2509,7 +2509,6 @@ CStreamingInfo* g_95c844; // 0x95c844
 extern char gScriptBrainUsers[82][0x20]; // 0xabf4d4
 extern char g_9dd098;                           // 0x9dd098
 extern CIdList gSpecialCars;               // 0xc9bcf0
-extern float g_bfc538;                          // 0xbfc538
 extern float gEvictBigScale;                    // 0x940134
 
 static short StreamedModelReferences_40e(int id) {
@@ -2562,7 +2561,7 @@ __declspec(noinline) bool RemoveLoadedVehicle_40d220() {
 bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char flags) {
     CLinkNode<CEntity*>* node = gRwObjectList.usedTail.prev;
     CPed* player = (CPed*)FindPlayerPed(-1);
-    float farClip = g_bfcd9c->farPlane;
+    float farClip = gCamera.m_pRwCamera->farPlane;
     for (; node != &gRwObjectList.usedHead;) {
         CEntity* entity = node->data;
         node = node->prev;
@@ -2570,7 +2569,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
             continue;
         int id = entity->m_modelIndex;
         CBaseModelInfo* model = (gModelInfos[id]); // char*: the typed field read changes the schedule (0x409ba0)
-        float lodRange = model->m_fDrawDistance * g_bfc538;
+        float lodRange = model->m_fDrawDistance * gCamera.field_f0;
         if (entity->m_flags & 0x100)
             lodRange *= gEvictBigScale;
         CEntity* lod = entity->m_lod;
@@ -3175,7 +3174,6 @@ bool StreamCopModels2_40ac30(char load) {
     return false;
 }
 
-extern CVector gCamFront_bfcdcc; // 0xbfcdcc (camera front: x, y read here)
 static inline int Clamp119_40e9(int v) { return v > 0 ? (v > 0x76 ? 0x77 : v) : 0; }
 // while the memory use is at or above limit: the sectors around the camera (10 each way) behind it drop
 // unused models (0x409db0), then the not visible ones (0x409e50), loaded txds, then the sectors ahead;
@@ -3188,8 +3186,8 @@ void DeleteRwObjectsBehindCamera(int limit) {
     int px = (int)(float)floor((float)(cam->x / 50.0 + 60.0));
     cam = CamPos_40f8();
     int py = (int)(float)floor((float)(cam->y / 50.0 + 60.0));
-    float fx = gCamFront_bfcdcc.x;
-    float fy = gCamFront_bfcdcc.y;
+    float fx = gCamera.field_974.up.x;
+    float fy = gCamera.field_974.up.y;
     int start, end, step;
     if ((float)fabs(fx) <= (float)fabs(fy)) {
         int x0 = px - 10 > 0 ? px - 10 : 0;

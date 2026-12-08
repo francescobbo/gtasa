@@ -115,7 +115,6 @@ void CCarGenerator::Func_6f40a0() { count = 0; }
 int gNumCarGenerators; // 0xca8974
 
 extern unsigned char gPlayerIndex;             // 0xc100bc
-extern float g_bfc53c;                         // 0xbfc53c (camera range scale)
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
 CVector* FindPlayerSpeed(int player);          // 0x560d60
 CVehicle* Func_560e30(int player);                 // 0x560e30
@@ -136,7 +135,7 @@ bool CCarGenerator::CheckIfWithinRangeOfAnyPlayers() {
     if (dz > 50.0)
         return false;
     float dist = sqrtf(dx * dx + dy * dy);
-    if (m_nModelId > 0 && ((CVehicleModelInfo*)gModelInfos[m_nModelId])->m_nVehicleType == 5 && g_bfc53c * 240.0 > dist) {
+    if (m_nModelId > 0 && ((CVehicleModelInfo*)gModelInfos[m_nModelId])->m_nVehicleType == 5 && gCamera.field_f4 * 240.0 > dist) {
         CVector c;
         c.x = gx;
         c.y = gy;
@@ -150,7 +149,7 @@ bool CCarGenerator::CheckIfWithinRangeOfAnyPlayers() {
                 visible = true;
         }
     }
-    float range = g_bfc53c * 160.0;
+    float range = gCamera.field_f4 * 160.0;
     if (!(dist < range) && !visible) {
         if (m_nFlags & 1)
             m_nFlags &= ~1;
@@ -289,8 +288,6 @@ CZoneInfo* GetZoneInfo(float* pos, CZone** zone); // 0x585e90
 void RequestModel_408b00(int id, int flags);       // 0x408b00
 bool IsBoatModel(int model);                // 0x4cfad0
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
-extern CPathNode* gPathNodes[64];                                          // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
-extern CAutoPilotNodeAddress* gPathLinks[64];                                   // 0x9e74d4
 void WorldAdd(class CEntity* e);                                               // 0x57c410
 void SetUpCarOccupants(CVehicle* veh, int a, int b, int c, int d, int e); // 0x422980
 CPed* AddPed(int type, int model, CVector* p, bool a);              // 0x6301e0
@@ -432,10 +429,10 @@ void CCarGenerator::DoInternalProcessing() {
         CVector* p = vh->m_matrix ? &vh->m_matrix->pos : (CVector*)&vh->m_placement;
         CNodeAddress n = gPaths.FindNodeClosestToCoors(*p, 0, 20.0f, false, false, false, false, true);
         if (n.m_wAreaId != 0xffff) {
-            CPathNode* node = gPathNodes[n.m_wAreaId] + n.m_wNodeId;
+            CPathNode* node = gPaths.m_pPathNodes[n.m_wAreaId] + n.m_wNodeId;
             if (node->m_nNumLinks) {
-                CAutoPilotNodeAddress link = gPathLinks[n.m_wAreaId][node->field_10];
-                if (gPathNodes[link.m_wAreaId]) {
+                CAutoPilotNodeAddress link = gPaths.m_pNodeLinks[n.m_wAreaId][node->field_10];
+                if (gPaths.m_pPathNodes[link.m_wAreaId]) {
                     (vh)->SetVehicleCreatedBy(1);
                     vh->m_vehicleLowerFlagBytes[0] |= 0x40;
                     vh->m_autoPilot.m_nCruiseSpeed = 7;
@@ -686,7 +683,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         } else
             speed = (float)(speed * (double)0.97f);
     } else {
-        bool reacts = !gCameraWideScreenOn && (vehicleType != 0 || (char)vehicle->m_nNumContactWheels);
+        bool reacts = !gCamera.field_3d && (vehicleType != 0 || (char)vehicle->m_nNumContactWheels);
         speed = (float)(speed + impulse * (reacts ? (double)0.025f : 0.0));
         float damping = (float)pow((double)(reacts ? 0.98f : 0.95f), (double)step);
         speed *= damping;

@@ -144,7 +144,6 @@ unsigned Func_41cbe0();    // 0x41cbe0 the frame's time step (ms)
 int Func_65d7f0(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);          // 0x4e07c0 the clump's anim by id
 int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000
-extern unsigned char gActiveCam;                                    // 0xbfc4a1
 int RandomRange(int lo, int hi);                                    // 0x407320
 
 static void AddScriptCommand_669(CPed* ped, CTask* t) {
@@ -530,7 +529,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
             field_5c |= 0x10;
         }
         ProcessBopping(ped, true);
-        if (ped->IsPlayer() && CGameLogic_IsCoopGameGoingOn() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped) && gCamera.m_cams[gActiveCam].GetMode() == 0x31) {
+        if (ped->IsPlayer() && CGameLogic_IsCoopGameGoingOn() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x31) {
             bool notRear = (*veh)->m_passengers[1] != ped;
             CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, notRear);
             AddScriptCommand_669(ped, t);

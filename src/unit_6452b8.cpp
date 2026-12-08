@@ -1147,7 +1147,6 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     ped->Func_5fb420(g_946bb0, 0);
 }
 
-extern unsigned char gActiveCam;                                  // 0xbfc4a1 the active cam
 
 // the vehicle's heading: atan2(-up.x, up.y) of its matrix, else the placement's
 static inline float VehHeading_6452(CVehicle* v) {
@@ -1163,7 +1162,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     float pitch = 0.0f;
     if (ped->IsPlayer()) {
         float range = 20.0f;
-        CCam* cam = &gCamera.m_cams[gActiveCam];
+        CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         unsigned short mode = cam->m_nMode;
         if (mode == 0x31) {
             CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

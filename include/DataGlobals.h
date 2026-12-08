@@ -216,7 +216,6 @@ extern int gUSJState_b120c8; // 0xb120c8
 extern int gUSJCount; // 0xb120cc
 extern unsigned int gUSJDone_b120d0; // 0xb120d0
 extern int g_bfc07c; // 0xbfc07c
-extern short g_bfcc78; // 0xbfcc78
 // .data / .bss of the vehicle code (Vehicle.cpp)
 extern unsigned short g_94a3f4; // 0x94a3f4
 extern short g_94b3f0; // 0x94b3f0

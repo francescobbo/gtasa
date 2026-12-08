@@ -74,6 +74,7 @@
 #include "Pools.h"
 #include "Camera.h"
 #include "StatDisplayEntry.h"
+#include "MenuMgr.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern char g_abbe21[6]; // 0xabbe21
 extern int gScrMisc_abf01c; // 0xabf01c
@@ -724,7 +725,6 @@ void GxtStrcpy(const char* src, char* dst);      // 0x735c40: ASCII to GXT
 void GxtCopy(char* out, const char* in); // 0x6cd2e0 GXT string copy
 int GxtStrlen_735ce0(const char* s);             // 0x735ce0
 int g_bffbdc; // 0xbffbdc
-CVector gCamSource_bfcdec; // 0xbfcdec
 extern int g_bfd4d0;                             // 0xbfd4d0
 extern int gClockLastTick;                             // 0xbfd4cc
 extern unsigned char gClockMonth;                // 0xbfd4c9
@@ -745,8 +745,6 @@ extern short g_d0d068;                           // 0xd0d068
 extern float gInterp;                            // 0xd0d05c
 extern int gWeatherCycleIndex;                   // 0xd0d060
 extern float g_d0d074;                           // 0xd0d074
-extern int g_bfc4fc;                         // 0xbfc4fc
-extern unsigned int g_bfc510;                // 0xbfc510
 extern char g_c007a2;                            // 0xc007a2
 int g_c0d05c; // 0xc0d05c
 extern int g_c0f694;                             // 0xc0f694
@@ -759,7 +757,6 @@ extern int gMaxChaos;                            // 0x940884
 extern char gFlag_bffed9;                        // 0xbffed9
 extern char gFlag_bffeda;                        // 0xbffeda
 extern char gFlag_bffed8;                        // 0xbffed8
-int g_c33964; // 0xc33964
 char gJackHelpShown_661; // 0xc98f99
 extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8 the cheat functions: [91] (0x914444) is called instead of toggling
                                            // 0x9e0cb3 when set, [90] (0x914440) likewise for 0x9e0cb2
@@ -788,9 +785,9 @@ void CSimpleVariablesSaveStructure::Construct() {
     m_nVersionId = Func_5ec960();
     field_68 = g_bffbe0;
     field_6c = g_bffbdc;
-    field_70 = gCamSource_bfcdec.x;
-    field_74 = gCamSource_bfcdec.y;
-    field_78 = gCamSource_bfcdec.z;
+    field_70 = gCamera.field_974.pos.x;
+    field_74 = gCamera.field_974.pos.y;
+    field_78 = gCamera.field_974.pos.z;
     field_7c = g_bfd4d0;
     m_nLastClockTick = gClockLastTick;
     m_nGameMonth = gClockMonth;
@@ -816,8 +813,8 @@ void CSimpleVariablesSaveStructure::Construct() {
     field_b0 = gInterp;
     field_b4 = gWeatherCycleIndex;
     field_b8 = g_d0d074;
-    field_bc = g_bfc4fc;
-    field_c0 = g_bfc510;
+    field_bc = gCamera.m_nCarZoom;
+    field_c0 = gCamera.field_c8;
     field_11c = gB_93ea11;
     field_c4 = gCurrArea;
     field_c8 = g_c007a2 != 0;
@@ -834,7 +831,7 @@ void CSimpleVariablesSaveStructure::Construct() {
     field_ec = gFlag_bffeda;
     field_ee = gFlag_bffed8;
     GetLocalTime(&m_systemTime);
-    field_130 = g_c33964;
+    field_130 = gMenu.m_nTargetBlipIndex;
     field_134 = gJackHelpShown_661;
     field_135 = gCheatActive[91] != 0;
     field_136 = gCheatActive[90] != 0;
@@ -875,8 +872,8 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
     gInterp = field_b0;
     gWeatherCycleIndex = field_b4;
     g_d0d074 = field_b8;
-    g_bfc4fc = field_bc;
-    g_bfc510 = field_c0;
+    gCamera.m_nCarZoom = field_bc;
+    gCamera.field_c8 = field_c0;
     gB_93ea11 = field_11c;
     gCurrArea = field_c4;
     g_c007a2 = field_c8;
@@ -892,7 +889,7 @@ void CSimpleVariablesSaveStructure::Extract(int* version) {
     gFlag_bffed9 = field_ed;
     gFlag_bffeda = field_ec;
     gFlag_bffed8 = field_ee;
-    g_c33964 = field_130;
+    gMenu.m_nTargetBlipIndex = field_130;
     gJackHelpShown_661 = field_134;
     if (field_135) {
         if (gCheatFuncs_9142d8[91])

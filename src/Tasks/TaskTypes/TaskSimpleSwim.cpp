@@ -138,7 +138,6 @@ void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
 static inline float __CIcos(float x) { return (float)cos((double)x); }                                                // 0x854350 _CIcos (x87: the argument is in st0)
 static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
 float Min(float a, float b);                                                                                              // 0x404350
-CFxSystem* gFxSys_b12614; // 0xb12614
 float Draft_54ced0(float x1, float y1, float x2, float y2);                                                                      // 0x54ced0 (x87 result)
 float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
 void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)
@@ -379,7 +378,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
         CFxPrtMult buf74(1.0f, 1.0f, 1.0f, (float)0.2f, (float)0.4f, 0.0f, (float)0.5f);
         float v58[3] = {0.0f, 0.0f, 0.0f};
         float v34[3] = {0.0f, 0.0f, 0.0f};
-        gFxSys_b12614->AddParticle((CVector*)v34, (CVector*)v58, 0.0f, &buf74, b + (float)180.0, (float)1.2f, (float)0.6f, false);
+        gFx.prt_wake->AddParticle((CVector*)v34, (CVector*)v58, 0.0f, &buf74, b + (float)180.0, (float)1.2f, (float)0.6f, false);
         (&p->m_audio)->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;

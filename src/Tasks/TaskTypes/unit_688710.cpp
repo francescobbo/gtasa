@@ -36,6 +36,7 @@
 #include "World.h"
 #include "AEPedSpeechAudioEntity.h"
 #include "CarEnterExit.h" // 0x674f20 Func_674f20: the door's world position
+#include "Camera.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
 unsigned short gModelId = 65535; // 0x93ffb4
@@ -1820,7 +1821,6 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* p_param_2) {
 
 // Draft helpers for 0x68ff70 (callee shapes guessed; the x87 distance tests are read, not verified).
 extern float gTimeStep;                                                                            // 0xc0fd50 (time step)
-extern int g_bfc4f8;                                                                              // 0xbfc4f8 (mode flag)
 // 0x551c60 is CPad::Func_551c60 (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
 void IncrementStat_572cd0(unsigned short stat, float v);                                                   // 0x572cd0 (IncrementStat)
 
@@ -1883,7 +1883,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     }
     if (SlotCall4_688(sub) != 0x2d5) return this->m_pSubTask;
 
-    if (g_bfc4f8 == 1) {
+    if (gCamera.m_nWhoIsInControlOfTheCamera == 1) {
         F = (F & 0xfeff) | 0x880;
         this->field_1c = now;
         TM = 0x1f40;

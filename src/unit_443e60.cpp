@@ -110,13 +110,12 @@ void ResetGameLogicState(char keep) {
     (CPad::GetPad(0))->field_10e &= 0xfeff;
 }
 
-char g_bfc499; // 0xbfc499
 CEntity* gSkipVehicle_9e2350_4442; // 0x9e2350 (0: any)
 // the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
 // 0x444250
 bool SkipCanBeActivated() {
-    if (gCurrArea || g_bfc499)
+    if (gCurrArea || gCamera.m_bFading)
         return false;
     int s = gGameLogicState;
     if (s != 1 && s != 4)
@@ -315,14 +314,11 @@ float g_9146a4 = 20.0f; // 0x9146a4 two-player max distance (20)
 extern char gByte;                                                     // 0x9146a0 wasted costs money
 extern char gByte_9146a1;                                              // 0x9146a1 busted costs money
 extern char g_9146a2;                                                  // 0x9146a2
-extern char g_bfc499;                                              // 0xbfc499
-extern char g_c35ee8;                                                  // 0xc35ee8
 extern char g_ababfa;                                                  // 0xababfa
 extern char g_ababf9;                                                  // 0xababf9
 extern unsigned char gPlayerIndex;                                     // 0xc100bc
 extern float g_9e2300;                                                 // 0x9e2300 restart heading (radians)
 extern CVector g_9e244c;                                               // 0x9e244c restart position
-extern float g_bfc574;                                                 // 0xbfc574
 extern char g_9e0c00;                                                  // 0x9e0c00
 extern char g_c9bd1f;                                                  // 0xc9bd1f
 extern CText gText;                                                    // 0x949960
@@ -413,7 +409,6 @@ unsigned gSkipTimer_9e2354; // 0x9e2354
 CVector gSkipPos_9e2374; // 0x9e2374
 float gSkipHeading_9e235c; // 0x9e235c
 char g_9e2305_445; // 0x9e2305
-extern unsigned char gActiveCam;                                 // 0xbfc4a1
 bool SkipCanBeActivated();                                          // 0x444250
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 void SuspendCounter();                                           // 0x57a7e0
@@ -493,7 +488,7 @@ sw:
                 sp.y = m->up.y * 0.4000000059604645;
                 sp.z = 0.4000000059604645 * m->up.z;
                 (*(CVector*)&(FindPlayerVehicle(-1, false))->m_moveSpeed) = sp;
-                gCamera.m_cams[gActiveCam].m_fHorizontalAngle =
+                gCamera.m_cams[gCamera.m_nActiveCam].m_fHorizontalAngle =
                     (float)(((CPlaceable*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerPed(-1));
@@ -573,7 +568,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     ped = gPlayerInfos[0].m_ped;
     CVector* p = PosOf_445((CPed*)ped);
     SortOutStreamingAndMemory(p, ((CPlaceable*)ped)->GetHeading());
-    g_bfc574 = 0.0f;
+    gCamera.m_fCamShakeForce = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
     (CPad::GetPad(0))->Func_550510(0);
     Func_568dc0();
@@ -673,7 +668,7 @@ void UpdateGameLogic() {
             ((CPed*)pi->m_ped)->Say(0xf, 0x8fc, 1.0f, 1, 1, 1);
             g_9e2307 = 2;
             g_9e2360 = gTimeMs;
-            if (i == 1 && !g_c35ee8) {
+            if (i == 1 && !g_c35de8[2][0]) {
                 const char* busted = gText.Get("BUSTED");
                 PrintBig(busted, 5000, 2);
             }
@@ -692,7 +687,7 @@ void UpdateGameLogic() {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(2.0f, 0);
             }
-            if (g_bfc499)
+            if (gCamera.m_bFading)
                 break;
             if ((!gPlayerInfos[0].m_ped || !gPlayerInfos[1].m_ped) && gByte) {
                 if (pi->m_bFreeHealthCare)
@@ -724,7 +719,7 @@ void UpdateGameLogic() {
                 } else
                     pi->m_nBustedAudioStatus = 2;
             }
-            if (el < 4000 || g_bfc499)
+            if (el < 4000 || gCamera.m_bFading)
                 break;
             pi->m_nPlayerState = 0;
             g_9e2307 = 0;
@@ -762,7 +757,7 @@ void UpdateGameLogic() {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(2.0f, 0);
             }
-            if (g_bfc499)
+            if (gCamera.m_bFading)
                 break;
             pi->m_nPlayerState = 0;
             g_9e2307 = 0;
@@ -1463,7 +1458,6 @@ extern unsigned char gClockHours;      // 0xbfd4c7
 extern unsigned char gClockMinutes;    // 0xbfd4c6
 extern unsigned char gClockDayOfWeek;        // 0xbfd4c3
 extern int g_9e22a0;                          // 0x9e22a0
-extern float g_bfc52c;                        // 0xbfc52c
 extern int gPedTypeGroups[30];                        // 0x945d98
 extern short gGroupCounts[60];                      // 0xc9c018
 int g_9e2660_d; // 0x9e2660
@@ -1545,7 +1539,7 @@ void Remove2ndPlayerIfPresent() {
 void SortOutStreamingAndMemory(CVector* pos, float heading) {
     StreamingDisableTimer();
     float f = Func_57a4c0(*pos);
-    RwCameraSetFarClipPlane(g_bfcd9c, f);
+    RwCameraSetFarClipPlane(gCamera.m_pRwCamera, f);
     RemoveRequestedModels();
     DeleteRwObjectsAwayFrom(&pos->x);
     Func_407d60();
@@ -1699,7 +1693,7 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     CAudioZones::Update(1, x, y, z);
     AudioEngine.StopPoliceScanner(1); // the original passes ecx = 0x93c998 (AudioEngine), not gCamera
     Func_724300();
-    g_bfc52c = 99999.9f;
+    gCamera.m_fDistToWavyWater = 99999.9f;
 }
 
 // 0x445170
@@ -1739,7 +1733,7 @@ void ResetStuffUponResurrection() {
     float h = HeadingInline_445((CPlaceable*)ped2);
     CVector* p2 = PosOf_445((CPed*)ped2);
     SortOutStreamingAndMemory(p2, h);
-    g_bfc574 = 0.0f;
+    gCamera.m_fCamShakeForce = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
     (CPad::GetPad(0))->Func_550510(0);
     Func_568dc0();

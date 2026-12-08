@@ -119,7 +119,6 @@ void Func_62fa50(CPed* ped, CVector* player);                                   
 extern short gWeatherRegion;                                                    // 0xd0d064
 int g_c9d014; // 0xc9d014
 extern char g_bd6f3e;                                                           // 0xbd6f3e
-float g_bfc53c; // 0xbfc53c
 void Func_6340c0();                                                             // 0x6340c0
 bool AnySpecialCarFlag_4075e0();                                                // 0x4075e0
 void RequestModel_408b00(int id, int flags);                                    // 0x408b00
@@ -969,8 +968,6 @@ int CIdList::ChooseModel(char lowWanted, char filtered) {
 
 int GangWarFightingGoingOn();                // 0x446950
 int GetClumpPluginInt(void* obj); // 0x767220
-extern unsigned char gActiveCam;  // 0xbfc4a1 current camera index
-extern float g_bfc53c;            // 0xbfc53c
 // the pair of a gang follower slot for a (-1..1, -1..1) grid cell (0,0 gives the first pair)
 // 0x62f9b0
 float* CGangFollowerOffsets::Func_62f9b0(int x, int y) {
@@ -1020,9 +1017,9 @@ void Func_62fa50(CPed* ped, CVector* centre) {
             d = (float)(d - 30.0);
         else if ((ped->field_470 & 0x400000) && ped->m_VehDeadInFrontOf)
             d = 0.0f;
-        if (g_bfc53c * 65.0 * Func_62f090() < (double)d)
+        if (gCamera.field_f4 * 65.0 * Func_62f090() < (double)d)
             goto offscreen;
-        if (!(ped->field_470 & 0x40) && Func_62f090() * 54.5 * g_bfc53c < (double)d)
+        if (!(ped->field_470 & 0x40) && Func_62f090() * 54.5 * gCamera.field_f4 < (double)d)
             goto offscreen;
         if (!(Func_62f090() * 25.0 < (double)d)) {
             ped->m_nTimeTillWeNeedThisPed = gTimeMs + (t == 6 ? 10000 : 4000);
@@ -1032,7 +1029,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         unsigned now = gTimeMs;
         if (now > (unsigned)ped->m_nTimeTillWeNeedThisPed) {
             if (!seen) {
-                CCam& cam = gCamera.m_cams[gActiveCam];
+                CCam& cam = gCamera.m_cams[gCamera.m_nActiveCam];
                 short mode = cam.GetMode();
                 if (mode == 7 || mode == 0x27 || mode == 0x2e || cam.m_bLookingLeft || cam.m_bLookingRight || cam.m_bLookingBehind)
                     return;
@@ -1346,10 +1343,6 @@ extern short gWeatherRegion; // 0xd0d064
 // a couple's two models (the second picked to go with the first); both -1 unless both or
 // neither are of kind 0x28
 // Declarations for the 0x630840 / 0x630f60 / 0x6319b0 drafts (ABIs guessed where marked).
-extern char gCamMat[72];                                                                                                                                       // 0xbfce94 (an arg of 0x421df0)
-extern char gCamMatrix2[192];                                                                                                                                   // 0xbfcedc (an arg of 0x421df0)
-extern char g_bfcdb8;                                                                                                                                    // 0xbfcdb8
-extern CPathNode* gPathNodes[64];                                                                                                                                 // 0x9e7294 (pointers, indexed by short)
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                                                // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                        // 0x582a50
 CPed* AddPed(int type, int model, CVector* pos, bool tasks);                                                                                                 // 0x6301e0
@@ -1373,8 +1366,8 @@ static void DeletePed_62d(CPed* ped) {
 // Draft: spawns a ped at pos (param_1) for requester param_2 when the spot is free; 0 when refused.
 // The ped and its event objects are freed again on every refusal path.
 void* Func_630840(float* param_1, CEntity* param_2) {
-    if (gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, gCamMat) ||
-        (g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, gCamMatrix2))) {
+    if (gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a4c) ||
+        (gCamera.field_970 && gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a94))) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
         CVector* pf = pl->m_matrix == 0 ? pl->m_placement.GetPos() : &pl->m_matrix->pos;
         float dy = param_1[1] - pf->y;
@@ -1546,7 +1539,7 @@ void Func_630f60(CVector pos, float param_4) {
                     continue;
                 CAutomobile* veh = new CAutomobile(n, 1, true);
                 veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
-                CPathNode* node = gPathNodes[picks[i] & 0xffff] + (picks[i] >> 16); // a path node: x, y, z as shorts
+                CPathNode* node = gPaths.m_pPathNodes[picks[i] & 0xffff] + (picks[i] >> 16); // a path node: x, y, z as shorts
                 CVector npos;
                 npos.x = (float)(node->field_8 * 0.125);
                 npos.y = (float)(node->field_a * 0.125);
@@ -2001,7 +1994,6 @@ int GetLoadedCopPed();                                                          
 bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
 int RandomRange(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
 // ---- 0x632500: the population's add-ped tick
-extern CPathNode* gPathNodes[64]; // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
 CTask* GetWanderTaskByPedType(CPed* ped);                                                                                            // 0x69ece0
 CEntity* Func_725200(CVector* pos, int kind);                                                                                               // 0x725200 (an object at pos)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                                                                    // 0x62d4d0 the next ped type / model
@@ -2141,8 +2133,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     if (!gPaths.GeneratePedCreationCoors(player.x, player.y, r1, r2, r3, r4, &pos, &nodeA, &nodeB, &dir, cops, 0))
         return underBudget;
     {
-        unsigned char db = gPathNodes[(unsigned short)nodeB][nodeB >> 16].f1a_lo;
-        unsigned char da = gPathNodes[(unsigned short)nodeA][nodeA >> 16].f1a_lo;
+        unsigned char db = gPaths.m_pPathNodes[(unsigned short)nodeB][nodeB >> 16].f1a_lo;
+        unsigned char da = gPaths.m_pPathNodes[(unsigned short)nodeA][nodeA >> 16].f1a_lo;
         unsigned char d = da < db ? da : db;
         if ((rand() & 0xf) > d)
             return underBudget;
@@ -2795,10 +2787,10 @@ void Func_6345c0(char generate) {
     n[1] = n[16] + n[17] + n[2] + n[3];
     if (g_bd6f3e || !generate)
         return;
-    if (Func_632500(g_bfc53c * 42.5 * Func_62f090(), g_bfc53c * 50.5 * Func_62f090(),
+    if (Func_632500(gCamera.field_f4 * 42.5 * Func_62f090(), gCamera.field_f4 * 50.5 * Func_62f090(),
                     Func_62f090() * 25.0 - 10.0, Func_62f090() * 25.0)) {
         CVector* p = FindPlayerCoors_560f20(gPlayerIndex);
-        Func_6337f0(*p, g_bfc53c * 42.5 * Func_62f090(), g_bfc53c * 50.5 * Func_62f090(),
+        Func_6337f0(*p, gCamera.field_f4 * 42.5 * Func_62f090(), gCamera.field_f4 * 50.5 * Func_62f090(),
                     Func_62f090() * 25.0 - 10.0, Func_62f090() * 25.0, (gCurrArea != 0) * 8 - 1, 1);
     }
 }

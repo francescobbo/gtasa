@@ -73,7 +73,6 @@ extern float gTimeStep;                          // 0xc0fd50
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id);     // 0x4e07c0
 class CPed;
 
-extern unsigned char gActiveCam; // 0xbfc4a1
 CColData* gPlayerColData; // 0x9e09cc
 float Func_5b5f80(unsigned char packed, float scale);                                     // 0x5b5f80
 float gF_945084_5fe = 0.1f; // 0x945084 (0.1: lighting blend per step)
@@ -96,10 +95,10 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     CColPoint lineCp[2];
     if (field_474 & 0x8000) {
         if (m_flags & 1) {
-            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gActiveCam].GetMode() == 0x35 && m_intelligence->GetTaskUseGun() && ((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->field_30 && (((((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->field_30)->flags >> 1) & 1)) {
+            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x35 && m_intelligence->GetTaskUseGun() && ((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->field_30 && (((((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->field_30)->flags >> 1) & 1)) {
                 aimHeading = this->GetHeading();
-                float fx = -gCamera.m_cams[gActiveCam].m_vecFront.x;
-                float fy = gCamera.m_cams[gActiveCam].m_vecFront.y;
+                float fx = -gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.x;
+                float fy = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.y;
                 SetHeading(atan2f(fx, fy));
             }
             colModel = &gColModel_9e09a0; // a col model used while aiming
@@ -1770,7 +1769,6 @@ float gF_9441a8_6029 = 0.2f; // 0x9441a8
 float gF_945090_6029 = 5.0f; // 0x945090
 float g_d0d090; // 0xd0d090
 extern float g_d0d074;                                                               // 0xd0d074
-float gF_bfc5a0_6029; // 0xbfc5a0
 extern CVector gAxisX;                                                               // 0x9456dc (1, 0, 0)
 
 static CVector* Pos_6029(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -1976,7 +1974,7 @@ void CPed::DoPreRender() {
         dir.x = (float)(0.6000000238418579 * m_matrix->at.x);
         gFx.AddBlood(&bp, &dir, 0x10, m_fContactSurfaceBrightness);
     }
-    if (0.30000001192092896 < g_d0d074 && gF_bfc5a0_6029 > 15.0 && !(this->m_nPedFlags & 0x100) && !gCurrArea && Pos_6029(this)->z < 900.0 && !WheelEffectsInterior()) {
+    if (0.30000001192092896 < g_d0d074 && gCamera.field_158 > 15.0 && !(this->m_nPedFlags & 0x100) && !gCurrArea && Pos_6029(this)->z < 900.0 && !WheelEffectsInterior()) {
         CVector* c = Pos_6029(&gCamera);
         CVector* me = Pos_6029(this);
         CVector d = {c->x - me->x, c->y - me->y, c->z - me->z};
@@ -2021,7 +2019,6 @@ void CPed::DoPreRender() {
         m_fContactSurfaceBrightness = this->m_pVehicle->m_fContactSurfaceBrightness;
 }
 
-extern float g_bfc538;                                                         // 0xbfc538
 extern char gRenderingMirror;                                                  // 0xce9504
 extern int gMirrorsOn;                                                         // 0xce9500
 bool PickupSpecialCoronaZone();                                                // 0x742760
@@ -2065,7 +2062,7 @@ void CPed::Render() {
             d.y = cam->y - me->y;
             d.z = cam->z - me->z;
             float d2 = d.MagnitudeSqr();
-            double lod = g_bfc538 * (vt == 5 ? 40.0 : 25.0);
+            double lod = gCamera.field_f0 * (vt == 5 ? 40.0 : 25.0);
             if (d2 > lod * lod)
                 return;
         }

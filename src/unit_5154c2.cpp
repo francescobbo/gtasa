@@ -23,7 +23,6 @@ CAccidentManager* gAccidentManager; // 0xbfc040
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 float Func_516610(float, int);  // 0x516610
 extern float gNearClip;         // 0xccef2c
-char g_bfc472_516; // 0xbfc472 camera +0x2a (a cut this frame)
 
 // entries with a ped whose +0x40 flag 0x100 is clear and both bytes 0
 // 0x515a70
@@ -149,7 +148,7 @@ void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float
     static float prevHeading = *heading;
     static float prevElev = *elev;
     static float prevFov = *fov;
-    if (g_bfc472_516) {
+    if (gCamera.m_bJust_Switched) {
         prevPos = *pos;
         prevTarget = *target;
         prevUp = *up;
@@ -482,11 +481,6 @@ void __stdcall Func_516920(CVector* v, float* elevation, float* heading) {
     *elevation = GetATanOfXY(v->z, (float)sqrt(xy));
 }
 
-extern char g_bfc462;                                                                            // 0xbfc462
-extern char g_bfc463;                                                                            // 0xbfc463
-char g_bfc47f; // 0xbfc47f
-extern char g_bfc4a0;                                                                            // 0xbfc4a0
-extern unsigned char gActiveCam;                                                                   // 0xbfc4a1 the active cam of the camera's three
 void Func_516050(float target, float* cur, float* speed, float accel, float damp, bool isAngle); // 0x516050
 // behind a vehicle target: the heading eased towards the target's (its move direction when moving), the
 // source pulled along on the circle of the current distance
@@ -517,28 +511,28 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
         diff = (float)(diff - TWO_PI);
     while (diff < -PI)
         diff = (float)(diff + TWO_PI);
-    if (fabs(diff) > 0.34906578f && forward && !g_bfc4a0)
+    if (fabs(diff) > 0.34906578f && forward && !gCamera.m_bTransitionState)
         m_bFixingBeta = 1;
     char look;
     if ((CPad::GetPad(0))->GetLookBehindForCar() || (CPad::GetPad(0))->Func_5508a0() || (CPad::GetPad(0))->GetLookLeft() || (CPad::GetPad(0))->GetLookRight() || m_nDirectionWasLooking == 3) {
-        look = g_bfc462;
+        look = gCamera.m_bCamDirectlyBehind;
     } else {
         look = 1;
-        g_bfc462 = 1;
+        gCamera.m_bCamDirectlyBehind = 1;
     }
-    char back = g_bfc463;
-    if (!m_bFixingBeta && !g_bfc47f && !look && !back)
+    char back = gCamera.m_bCamDirectlyInFront;
+    if (!m_bFixingBeta && !gCamera.field_37 && !look && !back)
         return false;
     bool active = false;
-    if ((look == 1 || back == 1 || g_bfc47f == 1) && &gCamera.m_cams[gActiveCam] == this)
+    if ((look == 1 || back == 1 || gCamera.field_37 == 1) && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
         active = true;
     if (m_bFixingBeta || active) {
         Func_516050(heading, h, &m_fBetaSpeed, 0.1f, 0.003f, 1);
-        if (g_bfc462 == 1 && &gCamera.m_cams[gActiveCam] == this)
+        if (gCamera.m_bCamDirectlyBehind == 1 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
             *h = heading;
-        if (g_bfc463 == 1 && &gCamera.m_cams[gActiveCam] == this)
+        if (gCamera.m_bCamDirectlyInFront == 1 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
             *h = (float)(heading + PI);
-        if (g_bfc47f && &gCamera.m_cams[gActiveCam] == this)
+        if (gCamera.field_37 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
             *h = m_fTransitionBeta;
         float ox = -(float)cos(*h) * dist;
         float oy = -(float)sin(*h) * dist;
@@ -552,6 +546,6 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
         if (fabs(diff) < (PI * 2.0f / 180.0f))
             m_bFixingBeta = 0;
     }
-    g_bfc462 = 0;
+    gCamera.m_bCamDirectlyBehind = 0;
     return true;
 }

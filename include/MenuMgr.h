@@ -142,7 +142,9 @@ public:
     char field_8c; // +0x8c
     char pad_8d[0x3]; // +0x8d
     int field_90;     // +0x90 selected row of the controls screen (0x592790 draws 25 / 16 / 22 rows; 0x590b70, 0x592ff0, 0x5933b0 store it); no name proved
-    char pad_94[0x14]; // +0x94
+    char pad_94[4];    // +0x94
+    char* m_pJpegSource; // +0x98 the JPEG compress plugin's memory source (unit_5ebb90.cpp; name by behaviour)
+    char pad_9c[0xc];  // +0x9c
     int field_a8;     // +0xa8
     char field_ac;    // +0xac
     unsigned char field_ad[6]; // +0xad six on/off options (the display page items 0x2f..0x34, toggled by case 0x2f..0x34; saved one byte each)

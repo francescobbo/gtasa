@@ -40,12 +40,6 @@ extern float gWindAddB_bfb088;                   // 0xbfb088
 extern CEntity* gWindHitB_bfb08c;                // 0xbfb08c
 extern float gWindAddA_bfb090;                   // 0xbfb090
 extern CEntity* gWindHitA_bfb094;                // 0xbfb094
-extern CVector gCamPos;                          // 0xbfc44c
-extern char gCameraWideScreenOn;                 // 0xbfc485
-extern unsigned char gActiveCam;                 // 0xbfc4a1
-extern float g_bfc52c;                           // 0xbfc52c
-extern float gWavyWaterLevel;                    // 0xbfc530
-extern float gCameraAverageSpeed;                // 0xbfc56c
 extern unsigned char gClockHours;                // 0xbfd4c7
 extern unsigned char gClockDay;                  // 0xbfd4c8
 extern unsigned char gClockMonth;                // 0xbfd4c9
@@ -53,10 +47,6 @@ extern char gWorkDir[128];                       // 0xbfed40
 extern CSurfaceInfos gSurfaceInfos;              // 0xc0c750
 extern float gTimeScale;                         // 0xc0fd58
 extern unsigned char gPlayerIndex;               // 0xc100bc
-extern int g_c339e0;                             // 0xc339e0
-extern char gUserTrackRadioMode;                 // 0xc339e4
-extern char gAutoScanUserTracks;                 // 0xc339f9
-extern char g_c33a1d;                            // 0xc33a1d
 extern int gScreenW;                             // 0xca3db0
 extern int gScreenH;                             // 0xca3db4
 extern unsigned gLightningFlashLength;           // 0xd0d018

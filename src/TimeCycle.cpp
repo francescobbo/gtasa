@@ -12,6 +12,7 @@
 #include "Camera.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
+#include "MenuMgr.h"
 extern short gOldWeather; // 0xd0d070
 extern short gNewWeather; // 0xd0d06c
 float gUnderWaterness; // 0xd0d07c
@@ -182,8 +183,6 @@ extern int g_c0d058; // 0xc0d058
 extern int g_c0d05c; // 0xc0d05c
 extern int g_c0f694; // 0xc0f694
 extern unsigned char gFogCol[4]; // 0xc0f69c (r, g, b, a; the R byte is written here, G and B below)
-extern int g_c33974;                                                                                  // 0xc33974
-extern float g_bfcdd4;                                                                                // 0xbfcdd4
 extern float gTimeStep;                                                                               // 0xc0fd50
 // unit_5d7270.cpp's TIMECYC.DAT fields, [hour][weather]; indexed flat here (hour * 23 + weather) as [0][i]
 extern unsigned char gTimeCyc[8][23]; // 0xc0f188
@@ -469,7 +468,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         Func_746e20(gSunDirs[i][0], gSunDirs[i][1], gSunDirs[i][2], &gTc[i], &gTc_c0d168[i],
                     &gTc_c0d128[i], &gTc_c0d0e8[i], &gTc_c0d0a8[i], &gTc_c0d068[i]);
     }
-    if (!(g_bfcdd4 < -0.9) && (g_d0d000 || (!PlayerNoRain() && !WheelEffectsInterior() && !g_bd6f3d))) {
+    if (!(gCamera.field_974.up.z < -0.9) && (g_d0d000 || (!PlayerNoRain() && !WheelEffectsInterior() && !g_bd6f3d))) {
         int v = g_c0d060 - 1;
         g_c0d060 = v <= 0 ? 0 : v;
     } else if (++g_c0d060 >= 0x40)
@@ -498,7 +497,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     out->field_18[1] = out->m_fAmbientGreen;
     out->field_18[2] = out->m_fAmbientBlue;
     {
-        float g = (float)g_c33974;
+        float g = (float)gMenu.field_3c;
         float t;
         if (g < 256.0f) {
             t = (float)(g * 0.00390625 * 0.8 + 0.2);

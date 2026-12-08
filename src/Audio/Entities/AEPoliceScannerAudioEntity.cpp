@@ -217,7 +217,7 @@ CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
 // 0x4f2160
 void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) {
     unsigned now = gTimeMs;
-    if (g_bf1358 || now < g_bf135c || gCameraWideScreenOn || g_bf1309)
+    if (g_bf1358 || now < g_bf135c || gCamera.field_3d || g_bf1309)
         return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
     g_bf1310 = 0;
@@ -337,7 +337,7 @@ report:
 // (0xbf1308, forced by 0xbfc485) resets it
 // 0x4f28c0
 void CAEPoliceScannerAudioEntity::Service() {
-    if (gCameraWideScreenOn && g_bf1358)
+    if (gCamera.field_3d && g_bf1358)
         g_bf1308 = 1;
     switch (g_bf1358) {
         case 0:

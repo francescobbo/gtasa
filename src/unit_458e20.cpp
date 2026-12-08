@@ -202,7 +202,7 @@ bool CPickup::PickUpShouldBeInvisible() {
         if (v.Magnitude2D() < 10.0f)
             return true;
     }
-    if (gCameraWideScreenOn && m_nPickupType != 0x10 && m_nModelIndex != 0x16e)
+    if (gCamera.field_3d && m_nPickupType != 0x10 && m_nModelIndex != 0x16e)
         return true;
     if (CGameLogic_IsCoopGameGoingOn() && !Func_76dd30(CPickups::WeaponForModel(m_nModelIndex)))
         return true;
@@ -341,7 +341,6 @@ bool CPickup::IsVisible() {
     return sqrtf(dx * dx + dy * dy) < 100.0;
 }
 
-extern unsigned char gActiveCam;               // 0xbfc4a1
 extern unsigned char gClockHours;              // 0xbfd4c7
 unsigned char gPickupColours_459[0x36][8] = {128, 128, 128, 0, 0, 0, 128, 63, 128, 128, 128, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 97, 97, 97, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 27, 89, 130, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 149, 194, 24, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 45, 155, 90, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 254, 137, 0, 0, 0, 0, 128, 63, 255, 227, 79, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 249, 131, 215, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 164, 40, 178, 0, 0, 0, 128, 63, 97, 194, 247, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 69, 69, 69, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 128, 255, 128, 0, 0, 0, 128, 63, 100, 100, 255, 0, 0, 0, 128, 63, 255, 255, 100, 0, 0, 0, 128, 63, 255, 100, 100, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63, 54, 104, 44, 0, 0, 0, 128, 63}; // 0x9148d8 54 rows: index 0x35 is used (line 391); row 54 at 0x914a88 is float data (0x39a3d70a), not a colour row (every row has 00 00 80 3f at +4)
 extern CText gText;                        // 0x949960
@@ -359,7 +358,7 @@ void CPickups::DoPickUpEffects(CEntity* object) {
     CPickup* pickup = CPickups::FindPickUpForThisObject(object);
     int model = object->m_modelIndex;
     if (model == gModelId_93fe60) {
-        if (gCamera.m_cams[gActiveCam].GetMode() == 0x2e)
+        if (gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x2e)
             ((CObject*)object)->m_objectFlagBits.bit25 = 0;
         else {
             ((CObject*)object)->m_objectFlagBits.bit25 = 1;
@@ -1933,9 +1932,6 @@ void Func_45e6d0(int param_1) {
 
 // ---- Drafted unstarted functions (22) ----
 
-extern char g_bfcdb8;             // 0xbfcdb8
-extern char gCamMat[72];                 // 0xbfce94
-extern char gCamMatrix2[192];                 // 0xbfcedc
 
 void IncrementStat_572cd0(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
 float Func_56f540(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
@@ -2240,8 +2236,8 @@ void CPickups::PictureTaken() {
         float dz = pos.z - cam.z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
         if (dist < (70.0 / gCamera.FindCamFOV()) * 40.0) {
-            if (gCamera.IsSphereVisibleM(&pos, 0.5f, gCamMat) ||
-                (g_bfcdb8 && gCamera.IsSphereVisibleM(&pos, 0.5f, gCamMatrix2))) {
+            if (gCamera.IsSphereVisibleM(&pos, 0.5f, &gCamera.field_a4c) ||
+                (gCamera.field_970 && gCamera.IsSphereVisibleM(&pos, 0.5f, &gCamera.field_a94))) {
                 if (dist < bestDist) {
                     bestDist = dist;
                     bestIdx = i;

@@ -710,11 +710,11 @@ static CVector* EntityPos_46a(CEntity* e) {
 bool HasCollisionLoaded(float* pos, int area); // 0x41baa0 (unit_41b0e0.cpp)
 bool HasIplLoaded(float* pos, int area);       // 0x4056f0 (IplStore.cpp)
 template <class P>
-static char* PoolAt_46a3(P* p, int h, int size) {
+static CPhysical* PoolAt_46a3(P* p, int h) {
     int i = h >> 8;
     if ((char)((unsigned char*)p->flags)[i] != (char)h)
         return 0;
-    return ((char*)p->objects) + i * size;
+    return &p->objects[i];
 }
 // mission entities (0x4b slots {type, handle}) frozen until the collision / IPL around them is in:
 // then flag 0x40000 is cleared and they become dynamic again
@@ -729,13 +729,13 @@ void CMissionCleanup::CheckCollisionLoaded() {
             continue;
         switch (type) {
             case 1:
-                e = (CPhysical*)PoolAt_46a3(gVehiclePool, h, 0xa18);
+                e = PoolAt_46a3(gVehiclePool, h);
                 break;
             case 2:
-                e = (CPhysical*)PoolAt_46a3(gPedPool, h, 0x7c4);
+                e = PoolAt_46a3(gPedPool, h);
                 break;
             case 3:
-                e = (CPhysical*)PoolAt_46a3(gObjectPool, h, 0x19c);
+                e = PoolAt_46a3(gObjectPool, h);
                 break;
             default:
                 continue;
@@ -1025,16 +1025,13 @@ void CStuckCarCheck::RemoveCarFromCheck(int handle) {
     } while (--n);
 }
 
-extern char g_bfcdb8;                                                                                                   // 0xbfcdb8
-extern char gCamMat[72];                                                                                                 // 0xbfce94
-extern char gCamMatrix2[192];                                                                                                 // 0xbfcedc
 void Func_5825a0(CVector* mn, CVector* mx, short* count, short max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x5825a0 (World.cpp)
 void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int a5, char a6);                                              // 0x4367a0
 
 // 0x468960
 bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle* v,CVector* pos, float heading) {
-    if (!gCamera.IsSphereVisibleM(pos, 4.0f, gCamMat)) {
-        if (g_bfcdb8 != 0 && gCamera.IsSphereVisibleM(pos, 4.0f, gCamMatrix2))
+    if (!gCamera.IsSphereVisibleM(pos, 4.0f, &gCamera.field_a4c)) {
+        if (gCamera.field_970 != 0 && gCamera.IsSphereVisibleM(pos, 4.0f, &gCamera.field_a94))
             return false;
         CVector maxPos;
         maxPos.x = pos->x + 4.0;

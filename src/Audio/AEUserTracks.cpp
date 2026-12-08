@@ -31,6 +31,7 @@
 #include "UserTrackEntry.h"
 #include "UserTrackExtension.h"
 #include "CUserTrackStorageAllocator.h"
+#include "MenuMgr.h"
 int g_93beb4 = 4; // 0x93beb4
 
 // Helpers emitted with user-track pointer vectors. Names describe operations, not recovered template spellings.
@@ -167,30 +168,30 @@ char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
 // 0x4ff700
 int CUserTracks::SelectTrackIndex() {
     unsigned short count = m_nTracks;
-    if (!count || gUserTrackRadioMode < 0 || (gUserTrackRadioMode > 1 && gUserTrackRadioMode != 2))
+    if (!count || gMenu.field_ac < 0 || (gMenu.field_ac > 1 && gMenu.field_ac != 2))
         return -1;
-    if (gUserTrackRadioMode > 1) {
-        g_c339e0 = (int)(((unsigned)g_c339e0 + 1) % count);
-        while (IsTrackRemoved(g_c339e0))
-            g_c339e0 = (int)(((unsigned)g_c339e0 + 1) % (unsigned)(unsigned short)m_nTracks);
-        return g_c339e0;
+    if (gMenu.field_ac > 1) {
+        gMenu.field_a8 = (int)(((unsigned)gMenu.field_a8 + 1) % count);
+        while (IsTrackRemoved(gMenu.field_a8))
+            gMenu.field_a8 = (int)(((unsigned)gMenu.field_a8 + 1) % (unsigned)(unsigned short)m_nTracks);
+        return gMenu.field_a8;
     }
     int track;
     do {
         int last = (unsigned short)m_nTracks;
         track = RandomTrackIndex(0, last - 1);
-    } while (track == g_c339e0 || IsTrackRemoved(track));
-    g_c339e0 = track;
+    } while (track == gMenu.field_a8 || IsTrackRemoved(track));
+    gMenu.field_a8 = track;
     return track;
 }
 
 // 0x4ff7b0
-char CUserTracks::GetPlayMode() { return gUserTrackRadioMode; }
+char CUserTracks::GetPlayMode() { return gMenu.field_ac; }
 
 // 0x4ff7c0
 void CUserTracks::SetCurrentTrackIndex(int a0) {
     if (a0 != -1) {
-        g_c339e0 = a0;
+        gMenu.field_a8 = a0;
     }
 }
 
@@ -569,7 +570,7 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     }
     FileClose(index);
     SetWorkDir("");
-    g_c339e0 = 0;
+    gMenu.field_a8 = 0;
     scan->m_scanState = 2;
     CoUninitialize();
     return 0;
@@ -622,5 +623,3 @@ void CUserTracks::StopScan_4ff6c0() {
 CUserTracks gUserTracks; // 0xbfaf34
 
 // Shared audio state storage.
-int g_c339e0 = 0;             // 0xc339e0
-char gUserTrackRadioMode = 0; // 0xc339e4

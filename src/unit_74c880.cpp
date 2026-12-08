@@ -417,7 +417,6 @@ char g_ce94ea; // 0xce94ea
 extern char g_ce94eb;                    // 0xce94eb
 extern int gScreenH;                     // 0xca3db4
 extern float gTimeScale;                 // 0xc0fd58
-extern unsigned char gActiveCam;         // 0xbfc4a1
 extern char gStatNameBuf[356];                  // 0xbfe9b0
 void FontSetScale(float a, float b);                         // 0x736c00 (font scale)
 void Font_736e90(unsigned char a, unsigned char b);          // 0x736e90
@@ -484,8 +483,8 @@ void RenderScreenEffects() {
     }
     if (g_ce94eb) {
         unsigned n = ++g_ce94f0;
-        gCamera.m_cams[gActiveCam].m_fAlphaSpeed = 0.0f;
-        gCamera.m_cams[gActiveCam].m_fBetaSpeed = 0.0f;
+        gCamera.m_cams[gCamera.m_nActiveCam].m_fAlphaSpeed = 0.0f;
+        gCamera.m_cams[gCamera.m_nActiveCam].m_fBetaSpeed = 0.0f;
         if (n > 0x14) {
             g_ce94eb = 0;
             gTimeScale = 1.0f;
@@ -936,7 +935,6 @@ float gArrowV_94d3dc[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f}; // 0x
 float gArrowU_94d3f4[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f}; // 0x94d3f4
 short gArrowIdx_94d40c[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5}; // 0x94d40c
 float gDiscRadius_94d4a8 = 0.1f; // 0x94d4a8
-extern float g_bfc538;                              // 0xbfc538
 // queues a marker when type is set, fewer than 32 are queued and it is within 60 (fov scaled)
 // 0x750d70
 void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,
@@ -947,7 +945,7 @@ void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz,
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float dx = x - c->x, dy = y - c->y, dz = z - c->z;
     CQueuedMarker* m = &gQueuedMarkers_ce9920[g_ce94e0_752];
-    m->dist = sqrtf(dy * dy + dx * dx + dz * dz) / g_bfc538;
+    m->dist = sqrtf(dy * dy + dx * dx + dz * dz) / gCamera.field_f0;
     if (!(m->dist <= 60.0))
         return;
     m->pos.x = x;
@@ -1427,7 +1425,6 @@ bool C3dMarker::Init(intptr_t id, unsigned short type, float size, unsigned char
     return atomic != 0;
 }
 void DirectionArrowsDraw_74d5a0(); // 0x74d5a0
-char gCamMat[72]; // 0xbfce94
 // renders the used 3D markers near enough (or all, or the type 4 ones) that the camera sees, frees
 // the objects of unused ones, then the direction arrows
 // 0x751780
@@ -1440,7 +1437,7 @@ void Render3dMarkers() {
     for (C3dMarker* mk = gMarkerArray; mk < gMarkerArray + 32; mk++) {
         if (mk->m_IsActive) { // +0x53 (not `placed` at +0x52: sic, the original tests the byte after it)
             if (mk->dist < 150.0f || g_ce94e8 || mk->type == 4)
-                if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, gCamMat))
+                if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, &gCamera.field_a4c))
                     mk->Render();
             gNumActiveMarkers++;
             mk->placed = 0;
@@ -2078,7 +2075,6 @@ void PlaceMarkerSet(intptr_t id, unsigned short type, CVector* pos, float size, 
 unsigned char g_94d3db_753 = 255; // 0x94d3db marker cone alpha
 // a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
 // 0x94d3db and rot is unused
-extern unsigned char gActiveCam;                                                                          // 0xbfc4a1
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha); // 0x74fb10
 // a random part of a shot from -> to as a bullet line (none from the player, nearly standing, in an
 // aiming / first person camera)
@@ -2086,7 +2082,7 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
 void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter) {
     if (shooter == FindPlayerPed(-1) ||
         (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false) == shooter)) {
-        short mode = gCamera.m_cams[gActiveCam].GetMode();
+        short mode = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
         if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a || mode == 0x27 ||
             mode == 0x28 || mode == 0x34 || mode == 0x2d) {
             CPhysical* e = (CPhysical*)(FindPlayerVehicle(-1, false) ? (CEntity*)FindPlayerVehicle(-1, false) : (CEntity*)FindPlayerPed(-1));
@@ -2160,9 +2156,6 @@ void RenderMirror() {
 }
 
 struct CCullZoneReflection* Func_7603b0(CVector p); // 0x7603b0 the mirror zone containing p
-extern char g_bfcdb8;                                    // 0xbfcdb8
-extern char gCamMat[72];                            // 0xbfce94
-extern char gCamMatrix2[192];                               // 0xbfcedc
 CVector gMirrorQuads_94d430[2][4] = {
     {{-1333.453f, -221.898f, 1079.141f}, {-1333.453f, -189.898f, 1079.141f}, {-1333.453f, -189.898f, 1067.141f}, {-1333.453f, -221.898f, 1067.141f}},
     {{-1477.845f, -189.969f, 1079.141f}, {-1477.845f, -221.969f, 1079.141f}, {-1477.845f, -221.969f, 1067.141f}, {-1477.845f, -189.969f, 1067.141f}}}; // 0x94d430
@@ -2209,13 +2202,13 @@ void SetupMirrors() {
     if (z->flags & 2) {
         visible = false;
         for (CVector* q = gMirrorQuads_94d430[0]; q < gMirrorQuads_94d430[2]; q += 4) {
-            g_bfcdb8 = 0;
+            gCamera.field_970 = 0;
             CVector m;
             m.x = (q[1].x + q[0].x + q[2].x + q[3].x) * 0.25f;
             m.y = (q[1].y + q[0].y + q[2].y + q[3].y) * 0.25f;
             m.z = (q[1].z + q[0].z + q[2].z + q[3].z) * 0.25f;
-            if (gCamera.IsSphereVisibleM(&m, 8.0f, gCamMat) ||
-                (g_bfcdb8 && gCamera.IsSphereVisibleM(&m, 8.0f, gCamMatrix2)))
+            if (gCamera.IsSphereVisibleM(&m, 8.0f, &gCamera.field_a4c) ||
+                (gCamera.field_970 && gCamera.IsSphereVisibleM(&m, 8.0f, &gCamera.field_a94)))
                 visible = true;
         }
         if (!visible)

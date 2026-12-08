@@ -44,6 +44,7 @@
 #include "Pools.h"
 #include "PlayerPed.h"
 #include "unit_74c880.h"
+#include "MenuMgr.h"
 tRadarTrace gBlips_c36858[175]; // 0xc36858
 int gRadarTxds_c365f8[12*12]; // 0xc365f8
 
@@ -59,13 +60,7 @@ void Func_5a2c80();                           // 0x5a2c80
 float* Func_5610d0(float* out, int player);   // 0x5610d0: player position
 void Func_5a06c0(float* radar, float* world); // 0x5a06c0: world -> radar
 float Func_5a0420(float* v);                  // 0x5a0420
-char gMapDrawing; // 0xc33991
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
-float g_c339a8; // 0xc339a8
-float g_c339ac; // 0xc339ac
-float g_c3399c; // 0xc3399c
-float g_c339a0; // 0xc339a0
-float g_c339a4; // 0xc339a4
 
 // 0x943158: radar blip texture and mask names (64 entries; mask is "" in all of them)
 RadarBlipTextureName gRadarBlipNames_943158[64] = {
@@ -251,7 +246,7 @@ int SetEntityBlip(int type, int entity, int unused, int display, const char* unu
 // 0x5a0ea0
 void ChangeBlipScale(int handle, int scale) {
     int i = GetActualBlipArrayIndex(handle);
-    if (gMapDrawing)
+    if (gMenu.m_bDrawingMap)
         scale = 1;
     if (i != -1)
         gBlips_c36858[i].m_nBlipSize = (short)scale;
@@ -286,7 +281,7 @@ static void RadarRenderState(int state, uintptr_t value);     // render state vi
 // draft: a two-rect square marker (black outline, then the coloured fill) around (x, y) at radius z
 // 0x5a1130
 void Func_5a1130(float x, float y, int z, int r, int g, int b, int a) {
-    if (gMapDrawing) {
+    if (gMenu.m_bDrawingMap) {
         x = (float)(gScreenW / 640.0) * x;
         y = (float)(gScreenH / 448.0) * y;
         Func_5a04b0(&x, &y);
@@ -385,7 +380,7 @@ void RadarStreamAround(float* pos) {
 void Func_5a2e50() {
     if (!FindPlayerPed(-1))
         return;
-    gMapDrawing = 1;
+    gMenu.m_bDrawingMap = 1;
     Func_5a2c80();
     float pos[3];
     Func_5610d0(pos, 0);
@@ -395,11 +390,11 @@ void Func_5a2e50() {
     float r[2];
     Func_5a06c0(r, w);
     Func_5a0420(r);
-    g_c339a8 = pos[0];
-    gMapDrawing = 0;
-    g_c339ac = pos[1];
-    g_c339a0 = (float)(320.0 - g_c3399c * r[0]);
-    g_c339a4 = (float)(g_c3399c * r[1] + 224.0);
+    gMenu.m_vMousePosX = pos[0];
+    gMenu.m_bDrawingMap = 0;
+    gMenu.m_vMousePosY = pos[1];
+    gMenu.m_vMapOriginX = (float)(320.0 - gMenu.m_fMapZoom * r[0]);
+    gMenu.m_vMapOriginY = (float)(gMenu.m_fMapZoom * r[1] + 224.0);
 }
 
 bool Func_469de0();                   // 0x469de0
@@ -497,7 +492,6 @@ CVector* FindPlayerSpeed(int player);          // 0x560d60
 int CGameLogic_IsCoopGameGoingOn();                             // 0x444000 (two players)
 float g_c383b0; // 0xc383b0 radar centre x
 float g_c383b4; // 0xc383b4 radar centre y
-extern int g_c3395c;                           // 0xc3395c
 void Func_5a3cd0();                            // 0x5a3cd0
 float gRadarRange; // 0xc36494
 // the radar range (planes by height: 340..350 over 60..180 m; other vehicles by speed: 180..350; on foot
@@ -553,7 +547,7 @@ void Func_5a3fb0() {
         g_c383b0 = (float)(sx * 0.5);
         g_c383b4 = (float)(0.5 * sy);
     }
-    if (!gCurrArea && !FindPlayerPed(-1)->m_areaCode && g_c3395c != 1)
+    if (!gCurrArea && !FindPlayerPed(-1)->m_areaCode && gMenu.field_24 != 1)
         Func_5a3cd0();
 }
 
@@ -625,17 +619,9 @@ char Func_5a0d20(int sprite, char layer);                                       
 void Func_5a1bf0(float x, float y);                                                               // 0x5a1bf0
 void Func_5a1ac0(CSprite2d* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
 float Func_561100(int player);                                                                    // 0x561100: heading
-char g_c339b0_5a5; // 0xc339b0
-int g_c339f0_5a5; // 0xc339f0 map cursor x
-int g_c339f4_5a5; // 0xc339f4 map cursor y
-char g_c339ec_5a5; // 0xc339ec
-char g_c3397d_5a5; // 0xc3397d
-char g_c3397e_5a5; // 0xc3397e
-char g_c33980_5a5; // 0xc33980
 float g_c36488; // 0xc36488 radar rotation (cos?)
 float g_c3648c; // 0xc3648c radar rotation (sin?)
 float g_c36490_5a5; // 0xc36490 radar angle
-extern unsigned char gActiveCam;                                                                  // 0xbfc4a1
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 extern CIm2DVertex gSpriteVerts[8];                                            // 0xd0bac0
@@ -653,7 +639,7 @@ static void RadarRenderState(int state, uintptr_t value) {
 // 0x5a0420
 float Func_5a0420(float* v) {
     float length = sqrtf(v[0] * v[0] + v[1] * v[1]);
-    if (!gMapDrawing && length > 1.0) {
+    if (!gMenu.m_bDrawingMap && length > 1.0) {
         float inverse = (float)(1.0 / length);
         v[0] *= inverse;
         v[1] *= inverse;
@@ -663,9 +649,9 @@ float Func_5a0420(float* v) {
 
 // 0x5a0620
 void Func_5a0620(float* screen, float* radar) {
-    if (gMapDrawing) {
-        screen[0] = radar[0] * g_c3399c + g_c339a0;
-        screen[1] = g_c339a4 - radar[1] * g_c3399c;
+    if (gMenu.m_bDrawingMap) {
+        screen[0] = radar[0] * gMenu.m_fMapZoom + gMenu.m_vMapOriginX;
+        screen[1] = gMenu.m_vMapOriginY - radar[1] * gMenu.m_fMapZoom;
         return;
     }
     double sx = gScreenW / 640.0;
@@ -687,11 +673,10 @@ void Func_5a06c0(float* radar, float* world) {
     radar[1] = c * dy - s * dx;
 }
 
-extern float gCamHeading_bfc458; // 0xbfc458
 
 // 0x5a0810
 void Func_5a0810() {
-    if (gMapDrawing) {
+    if (gMenu.m_bDrawingMap) {
         g_c3648c = 0.0f;
         g_c36488 = 1.0f;
         return;
@@ -700,10 +685,10 @@ void Func_5a0810() {
     float angle;
     if (state == 3) {
         CMatrix* matrix = gCamera.m_matrix;
-        angle = matrix ? atan2f(-matrix->up.x, matrix->up.y) : gCamHeading_bfc458;
+        angle = matrix ? atan2f(-matrix->up.x, matrix->up.y) : gCamera.m_placement.heading;
         g_c36490_5a5 = angle;
     } else {
-        CCam& active = gCamera.m_cams[gActiveCam];
+        CCam& active = gCamera.m_cams[gCamera.m_nActiveCam];
         CEntity* target = active.m_pCamTargetEntity;
         CVector direction;
         if (active.GetMode() == 0x10) {
@@ -815,7 +800,7 @@ void Func_5a2660(float* rect, int color, char clip) {
         Func_5a0620(scr[k], &clipped[k].x);
         uv[k][0] = world[k][0];
         uv[k][1] = world[k][1];
-        if (gMapDrawing) {
+        if (gMenu.m_bDrawingMap) {
             scr[k][0] *= (float)(gScreenW / 640.0);
             uv[k][0] *= (float)(gScreenW / 640.0);
             scr[k][1] *= (float)(gScreenH / 448.0);
@@ -924,7 +909,6 @@ void DrawRadarTile_5a3570(int x, int y) {
         Im2DRenderPrimitive(5, gSpriteVerts, count);
 }
 
-char gRadarTerritoriesVisible_5a3; // 0xc33981
 float gRadarTerritoryBounds_5a3[4]; // 0xc384c4
 unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
 
@@ -937,7 +921,7 @@ void DrawRadarTerritories_5a3a80(int) {
         gRadarTerritoryBounds_5a3[1] = -1000000.0f;
         gRadarTerritoryBounds_5a3[2] = -1000000.0f;
     }
-    if (g_9e2630 && gRadarTerritoriesVisible_5a3 && g_c30934)
+    if (g_9e2630 && gMenu.m_ShowGangAreaBlips && g_c30934)
         gta_missing_at(0x5a3ae6, "draw the radar territory overlay");
 }
 
@@ -970,7 +954,7 @@ void Func_5a3cd0() {
 
 // 0x5a1ac0
 void Func_5a1ac0(CSprite2d* sprite, float x, float y, float angle, int w, int h, CRGBA color) {
-    if (gMapDrawing) {
+    if (gMenu.m_bDrawingMap) {
         x = (float)(gScreenW / 640.0 * x);
         y = (float)(gScreenH / 448.0 * y);
         Func_5a04b0(&x, &y);
@@ -1056,8 +1040,8 @@ static int RadarSpriteLayer(int sprite) {
 }
 
 static bool RadarLayerEnabled(int layer) {
-    return layer == 1 ? g_c3397d_5a5 != 0 : layer == 3 ? g_c3397e_5a5 != 0
-                                                       : g_c33980_5a5 != 0;
+    return layer == 1 ? gMenu.m_ShowLocationsBlips != 0 : layer == 3 ? gMenu.m_ShowContactsBlips != 0
+                                                       : gMenu.m_ShowOtherBlips != 0;
 }
 
 // 0x5a0d20
@@ -1073,7 +1057,7 @@ unsigned short gRadarLegendCount_5a3; // 0xc36838
 
 // 0x5a32f0
 void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
-    if (gMapDrawing) {
+    if (gMenu.m_bDrawingMap) {
         x = (float)(gScreenW / 640.0 * x);
         y = (float)(gScreenH / 448.0 * y);
         Func_5a04b0(&x, &y);
@@ -1094,7 +1078,7 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     rect.top = y - h;
     rect.bottom = y + h;
     g_c383b8[sprite].Func_757ee0(rect, CRGBA(255, 255, 255, alpha));
-    if (!gMapDrawing)
+    if (!gMenu.m_bDrawingMap)
         return;
     short legendId = (signed char)sprite;
     for (int i = 0; i < 175; ++i)
@@ -1108,7 +1092,7 @@ bool Func_585a70(float x, float y); // 0x585a70
 // 0x5a0cc0
 bool RadarBlipZoneVisible_5a0cc0(int index) {
     tRadarTrace* blip = &gBlips_c36858[index];
-    if (gMapDrawing && (blip->m_flags & 4) && g_c2eff4 < 80)
+    if (gMenu.m_bDrawingMap && (blip->m_flags & 4) && g_c2eff4 < 80)
         return Func_585a70(blip->m_vPosition.x, blip->m_vPosition.y);
     return true;
 }
@@ -1117,25 +1101,25 @@ bool RadarBlipZoneVisible_5a0cc0(int index) {
 // centre (0xc339a0, 0xc339a4)
 // 0x5a04b0
 void Func_5a04b0(float* x, float* y) {
-    short half = g_c339b0_5a5 ? (short)(int)g_c3399c : 140;
+    short half = gMenu.field_78 ? (short)(int)gMenu.m_fMapZoom : 140;
     int k = half;
-    double v = ((g_c339a0 - k) * (gScreenW / 640.0));
+    double v = ((gMenu.m_vMapOriginX - k) * (gScreenW / 640.0));
     if (*x < v)
         *x = (float)v;
-    v = ((g_c339a0 + k) * (gScreenW / 640.0));
+    v = ((gMenu.m_vMapOriginX + k) * (gScreenW / 640.0));
     if (*x > v)
         *x = (float)v;
-    v = ((g_c339a4 - k) * (gScreenH / 448.0));
+    v = ((gMenu.m_vMapOriginY - k) * (gScreenH / 448.0));
     if (*y < v)
         *y = (float)v;
-    v = ((g_c339a4 + k) * (gScreenH / 448.0));
+    v = ((gMenu.m_vMapOriginY + k) * (gScreenH / 448.0));
     if (*y > v)
         *y = (float)v;
 }
 
 // 0x5a0580
 unsigned char RadarBlipAlpha_5a0580(float distance) {
-    if (gMapDrawing)
+    if (gMenu.m_bDrawingMap)
         return 255;
     float alpha = (float)(unsigned)(255 - (int)(distance / 6.0 * 255.0));
     if (alpha < 70.0)
@@ -1144,7 +1128,6 @@ unsigned char RadarBlipAlpha_5a0580(float distance) {
 }
 
 extern const char gDbgScriptAreas;                                                     // 0x8a3648
-char gRadarHeightMarkersVisible_5a4; // 0xc3397f
 void Func_5a16b0(float param_1, float param_2, float param_3, unsigned int param_4, float param_5); // 0x5a16b0
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c); // 0x758150
@@ -1157,7 +1140,7 @@ unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
 // 0x5a1240
 void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, unsigned char g,
                                   unsigned char b, unsigned char a, char height) {
-    if (gMapDrawing) {
+    if (gMenu.m_bDrawingMap) {
         x = (float)(gScreenW / 640.0 * x);
         y = (float)(gScreenH / 448.0 * y);
         Func_5a04b0(&x, &y);
@@ -1359,7 +1342,7 @@ void Func_5a2c80() {
 // (by the friendly bit), -2 object, -1 coordinate, -5 others, with its colour stored)
 // 0x5a2d10
 void AddRadarLegendMarker_5a2d10(char marker, int index) {
-    if (!gMapDrawing)
+    if (!gMenu.m_bDrawingMap)
         return;
     signed char id = (signed char)index;
     if (marker) {
@@ -1420,7 +1403,7 @@ void Func_5a4220(int index, char pass) {
         alpha = (unsigned char)color;
     Func_5a0620(&screen.x, &radar.x);
     if (sprite) {
-        if ((!(flags & 4) || length <= 1.0f || gMapDrawing) && RadarBlipZoneVisible_5a0cc0(index))
+        if ((!(flags & 4) || length <= 1.0f || gMenu.m_bDrawingMap) && RadarBlipZoneVisible_5a0cc0(index))
             Func_5a32f0(sprite, screen.x, screen.y, 255);
         return;
     }
@@ -1428,7 +1411,7 @@ void Func_5a4220(int index, char pass) {
     Func_5610d0(&player.x, 0);
     int height = player.z < position.z - 2.0 ? 0 : player.z <= position.z + 4.0 ? 2
                                                                                 : 1;
-    if (!gMapDrawing || gRadarHeightMarkersVisible_5a4) {
+    if (!gMenu.m_bDrawingMap || gMenu.m_ShowMissionBlips) {
         DrawRadarHeightMarker_5a1240(screen.x, screen.y, blip->m_nBlipSize,
                                      (unsigned char)(color >> 24), (unsigned char)(color >> 16),
                                      (unsigned char)(color >> 8), alpha, height);
@@ -1607,7 +1590,7 @@ void Func_5a44b0(int index, char pass) {
     Func_5a06c0(&radar.x, &world.x);
     float length = Func_5a0420(&radar.x);
     Func_5a0620(&screen.x, &radar.x);
-    if ((blip->m_flags & 4) && length > 1.0f && !gMapDrawing)
+    if ((blip->m_flags & 4) && length > 1.0f && !gMenu.m_bDrawingMap)
         return;
     int type = (unsigned char)blip->m_type >> 2 & 0xf;
     if (g_abbe21[2] && !FindPlayerVehicle(-1, false) && type != 3 && type != 7) {
@@ -1618,7 +1601,7 @@ void Func_5a44b0(int index, char pass) {
         float heading = 0.0f;
         if (entity)
             heading = entity->GetHeading();
-        if (gMapDrawing && !gRadarHeightMarkersVisible_5a4)
+        if (gMenu.m_bDrawingMap && !gMenu.m_ShowMissionBlips)
             return;
         float z = position.z;
         CVector player;
@@ -1634,7 +1617,7 @@ void Func_5a44b0(int index, char pass) {
             height = 1;
         } else {
             CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-            float angle = gCamera.m_cams[gActiveCam].GetMode() == 1
+            float angle = gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 1
                               ? (float)(heading + PI)
                               : (float)(heading - (g_c36490_5a5 + PI));
             Func_5a1ac0(&g_c383b8[2], screen.x, screen.y, angle, (int)(gScreenW / 640.0 * 8.0),
@@ -1653,11 +1636,11 @@ void Func_5a44b0(int index, char pass) {
     }
     if (blip->m_nBlipSprite)
         return;
-    if (gMapDrawing && !gRadarHeightMarkersVisible_5a4)
+    if (gMenu.m_bDrawingMap && !gMenu.m_ShowMissionBlips)
         return;
     if (thing) {
         if (sqrtf(radar.x * radar.x + radar.y * radar.y) <= 0.8999999761581421) {
-            if (gMapDrawing)
+            if (gMenu.m_bDrawingMap)
                 return;
             float radius = (float)(gScreenW / 640.0 * 94.0 / gRadarRange * thing->m_fTargetRadius *
                                    0.6000000238418579);
@@ -1670,7 +1653,7 @@ void Func_5a44b0(int index, char pass) {
         return; // the legend below is for height markers only
     }
     if (runway) {
-        if (!gMapDrawing && ((CVector2D*)&radar)->Magnitude() < 0.8999999761581421 && runwayDistance < 500.0)
+        if (!gMenu.m_bDrawingMap && ((CVector2D*)&radar)->Magnitude() < 0.8999999761581421 && runwayDistance < 500.0)
             Func_5a1ac0(&g_c383b8[56], screen.x, screen.y, 0.0f, (int)(gScreenW / 640.0 * 8.0),
                         (int)(gScreenH / 448.0 * 8.0), CRGBA(0xff, 0xff, 0xff, 0xff));
         position = blip->m_vPosition;
@@ -1679,14 +1662,14 @@ void Func_5a44b0(int index, char pass) {
         Func_5a0420(&radar.x);
         Func_5a0620(&screen.x, &radar.x);
         unsigned char rr = (unsigned char)g_c36480_5a5;
-        if (gMapDrawing) {
+        if (gMenu.m_bDrawingMap) {
             float heading = gRadarRunways_5a5[rr][2];
             if (rr != 1)
                 heading = (float)(heading - 90.0);
             Func_5a1ac0(&g_c383b8[57], screen.x, screen.y, (float)(heading * PI / 180.0),
                         (int)(gScreenW / 640.0 * 16.0), (int)(gScreenH / 448.0 * 16.0),
                         CRGBA(0xff, 0xff, 0xff, 0xff));
-            if (!gMapDrawing)
+            if (!gMenu.m_bDrawingMap)
                 return;
             bool found = false;
             for (int i = 0; i < 175; i++)
@@ -1712,7 +1695,7 @@ void Func_5a44b0(int index, char pass) {
     DrawRadarHeightMarker_5a1240(screen.x, screen.y, blip->m_nBlipSize, (unsigned char)(color >> 24),
                                  (unsigned char)(color >> 16), (unsigned char)(color >> 8), (unsigned char)color,
                                  height);
-    if (gMapDrawing)
+    if (gMenu.m_bDrawingMap)
         AddRadarLegendMarker_5a2d10(1, index);
 }
 
@@ -1788,7 +1771,7 @@ void Func_5a59f0() {
     float scr[2];
     Func_5a0620(scr, zero);
     float v[2];
-    if (!gMapDrawing) {
+    if (!gMenu.m_bDrawingMap) {
         float n[2];
         float d = (float)(gRadarRange * 1.4142135381698608);
         n[0] = (float)(g_c383b0 + 0.0);
@@ -1797,11 +1780,11 @@ void Func_5a59f0() {
         Func_5a0420(v);
         Func_5a0620(scr, v);
         Func_5a32f0(4, scr[0], scr[1], 0xff);
-    } else if (g_c339b0_5a5) {
+    } else if (gMenu.field_78) {
         CPad::GetPad(0);
-        if (!gMouseCur.lmb && y0 < g_c339f4_5a5 && g_c339f4_5a5 < y1 && x0 < g_c339f0_5a5 && g_c339f0_5a5 < x1 ||
-            !g_c339ec_5a5) {
-            float c[2] = {g_c339a8, g_c339ac};
+        if (!gMouseCur.lmb && y0 < gMenu.m_nMousePosY && gMenu.m_nMousePosY < y1 && x0 < gMenu.m_nMousePosX && gMenu.m_nMousePosX < x1 ||
+            !gMenu.m_DisplayTheMouse) {
+            float c[2] = {gMenu.m_vMousePosX, gMenu.m_vMousePosY};
             Func_5a06c0(v, c);
             Func_5a0420(v);
             Func_5a0620(scr, v);
@@ -1876,7 +1859,7 @@ void Func_5a59f0() {
                                 case 54:
                                 case 55:
                                 case 63:
-                                    if (!(g_c3397d_5a5 && (signed char)layer < 0) && layer != 1)
+                                    if (!(gMenu.m_ShowLocationsBlips && (signed char)layer < 0) && layer != 1)
                                         continue;
                                     break;
                                 case 8:
@@ -1905,11 +1888,11 @@ void Func_5a59f0() {
                                 case 60:
                                 case 61:
                                 case 62:
-                                    if (!(g_c3397e_5a5 && (signed char)layer < 0) && layer != 3)
+                                    if (!(gMenu.m_ShowContactsBlips && (signed char)layer < 0) && layer != 3)
                                         continue;
                                     break;
                                 default: // 19, 20, 31, 32, 41, 56, 57 and above 63
-                                    if (!(g_c33980_5a5 && (signed char)layer < 0) && layer != 2)
+                                    if (!(gMenu.m_ShowOtherBlips && (signed char)layer < 0) && layer != 2)
                                         continue;
                                     break;
                             }
@@ -1935,7 +1918,7 @@ void Func_5a59f0() {
                     }
                     case 6:
                     case 8:
-                        if (layer == 3 && (!g_abbe21[3] || !gMapDrawing))
+                        if (layer == 3 && (!g_abbe21[3] || !gMenu.m_bDrawingMap))
                             Func_5a44b0(i, pass);
                         break;
                 }
@@ -1953,11 +1936,11 @@ void Func_5a59f0() {
         pass = !pass;
     } while (!pass);
     float p[3];
-    if (gMapDrawing) {
+    if (gMenu.m_bDrawingMap) {
         Func_5610d0(p, 0);
         WorldToScreen_5a5(scr, p);
         Func_5a1bf0(scr[0], scr[1]);
-        if (gMapDrawing)
+        if (gMenu.m_bDrawingMap)
             return;
     }
     for (int i = 0; i < 2; i++) {
@@ -1973,7 +1956,7 @@ void Func_5a59f0() {
                              ? CRGBA(0x32, 0x32, 0x50, 0xff)
                              : CRGBA(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);
-        float a = gCamera.m_cams[gActiveCam].GetMode() == 1 ? (float)(h + PI)
+        float a = gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 1 ? (float)(h + PI)
                                                              : (float)(h - (g_c36490_5a5 + PI));
         Func_5a1ac0(&g_c383b8[2], scr[0], scr[1], a, sz, sz, c);
     }

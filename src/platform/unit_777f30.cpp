@@ -14,6 +14,7 @@
 #include "Camera.h"
 #include "ControllerConfig.h"
 #include "DataGlobalsC.h"
+#include "MenuMgr.h"
 
 // Unit 0x777f30-0x778130 (split from platform/unit_70a21d.cpp; start: high objmap boundary): input handlers.
 typedef int (*InputHandler)(int event, void* param);
@@ -39,7 +40,6 @@ int KeyboardHandler(int msg, void* param) {
 void __stdcall Draft_53bbc0(int param_1, int param_2); // 0x53bbc0 (stdcall, ret 8: no object)
 void __stdcall Draft_53bde0(int param_1, int param_2); // 0x53bde0 (stdcall, ret 8: no object)
 extern char g_c007a0;            // 0xc007a0: debug pad on the keyboard
-extern unsigned char gActiveCam; // 0xbfc4a1
 
 // 0x777f70
 int PadDown_777f70(void) {
@@ -57,7 +57,7 @@ int PadDown_777f70(void) {
     gControls.Func_53d7b0(flag);
     for (int i = 1; i < 0x11; i++) {
         int pad = gControls.field_b65[i - 1] == 1 ? i : 0; // button i - 1 is pad i (0xbfe044 + i)
-        if (g_c33994 != 0 || local)
+        if (gMenu.field_5c != 0 || local)
             Draft_53bbc0(pad, flag);
         else
             gControls.Func_540360(pad, 3);
@@ -76,13 +76,13 @@ int PadUp_778000(void) {
         flag = true;
     else
         flag = false;
-    unsigned short mode = (unsigned short)gCamera.m_cams[gActiveCam].GetMode();
+    unsigned short mode = (unsigned short)gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
     if (mode == 0x11 || mode == 0xf)
         camFlag = true;
     gControls.Func_53d7b0(flag);
     for (int i = 2; i < 0x11; i++) {
         int pad = gControls.field_b65[i - 1] == 0 ? i : 0;
-        if (g_c33994 != 0 || flag || camFlag)
+        if (gMenu.field_5c != 0 || flag || camFlag)
             Draft_53bde0(pad, flag);
         else
             gControls.Func_540520(pad, 3);

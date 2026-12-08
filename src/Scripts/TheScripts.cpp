@@ -122,6 +122,7 @@
 #include "unit_62d160.h"
 #include "AEPedSpeechAudioEntity.h"
 #include "rw_api.h"
+#include "MouseState.h"
 char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align); // 0x59f3d0 (menu/unit_586ad0.cpp: a menu)
 void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
@@ -192,7 +193,6 @@ void Func_4a1dc0(int a, unsigned int b);                                 // 0x4a
 char Func_59d7c0_8d8(int a);                                             // 0x59d7c0
 void Func_59f110_8d6(unsigned char a, unsigned char b, unsigned char c); // 0x59f110
 void Func_59ebd0(unsigned char menu, unsigned char row, char on);        // 0x59ebd0
-extern char g_bfd138;                                                    // 0xbfd138
 char Func_4a1570(int id);                                                // 0x4a1570
 void Func_4a1210();                                                      // 0x4a1210 (unit_49f47b.cpp)
 void Func_4a1350_96c();                                                  // 0x4a1350
@@ -209,9 +209,7 @@ extern CText gText;                                                  // 0x949960
 void Func_594c80(const char* v, int force);                                      // 0x594c80
 void Func_59eca0(unsigned char menu, unsigned char row, char flag);      // 0x59eca0
 void Func_43d3e0(int a);                                                 // 0x43d3e0
-extern char g_c3396c;                                                    // 0xc3396c
 char g_abbe27; // 0xabbe27
-extern char g_c33983;                                                    // 0xc33983
 extern int g_abbe14;                                                     // 0xabbe14
 // commands 2200-2299; written lazily: a command not written yet stops at its original case label
 extern char gChainUp; // 0xabb9ff
@@ -938,8 +936,6 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
 
 char Func_594c10();                                   // 0x594c10
 void ClearStreamedScriptFlag(int script);             // 0x4758c0
-char gByte_bfd137_47b; // 0xbfd137
-char gByte_bfd136_47b; // 0xbfd136
 short FindGarageIndex(const char* name);              // 0x44a550
 extern CAudioEngine AudioEngine;                       // 0x93c998
 int Func_5701b0();                                    // 0x5701b0
@@ -959,12 +955,10 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
 CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 extern char g_abbe37;                                                                                        // 0xabbe37
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);                    // 0x725b30
-char g_bfd135_931; // 0xbfd135
 unsigned short gScriptRectIndex; // 0xabc4cc
 // case 0x941 writes byte +1 of ScriptSearchLightArray[i] (0xb0c6c1 + i * 0x7c): tScriptSearchlight::m_bClipIfColliding
 void SetUpSkip(CVector pos, float heading, unsigned char flag, CVehiclePoolSlot* veh, char arg7);                          // 0x445170
 void ResetGameLogicState(char keep);                                                                              // 0x4441f0 (unit_443e60.cpp)
-extern CFxSystem* gFxSmoke;                                                                                      // 0xb12600
 // 0x47bbc0
 char CRunningScript::ProcessCommands2300To2399(int command) {
     static const unsigned kCases_47bbc0[100] = {
@@ -1089,7 +1083,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         }
         case 0x931: // byte 0xbfd135 = param != 0
             CollectParameters(1);
-            g_bfd135_931 = gScriptParams[0].iParam != 0;
+            gCamera.m_bBlockZoom = gScriptParams[0].iParam != 0;
             return 0;
         case 0x933: // camera 0x47a150
             UpdateCompareFlag(gCamera.VectorMoveRunning());
@@ -1234,7 +1228,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             vel.y = p[4];
             vel.z = p[5];
             CFxPrtMult mult(p[6], p[7], p[8], p[9], p[10], 1.0f, p[11]);
-            gFxSmoke->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
+            gFx.prt_smoke_huge->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
             return 0;
         }
         case 0x95e: { // vehicle (handle): door (param 1) ratio (int param 3) when not negative, status param 2
@@ -1463,7 +1457,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             return 0;
         case 0x93d: // flag 0xbfd138 = param != 0
             CollectParameters(1);
-            g_bfd138 = gScriptParams[0].iParam != 0;
+            gCamera.m_bCinemaCamera = gScriptParams[0].iParam != 0;
             return 0;
         case 0x942: // condition: 0x4a1570 (param)
             CollectParameters(1);
@@ -1565,11 +1559,11 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         }
         case 0x92f: // byte 0xbfd137 = param != 0
             CollectParameters(1);
-            gByte_bfd137_47b = gScriptParams[0].iParam != 0;
+            gCamera.m_bCameraPersistTrack = gScriptParams[0].iParam != 0;
             return 0;
         case 0x930: // byte 0xbfd136 = param != 0
             CollectParameters(1);
-            gByte_bfd136_47b = gScriptParams[0].iParam != 0;
+            gCamera.m_bCameraPersistPosition = gScriptParams[0].iParam != 0;
             return 0;
         case 0x93a: { // garage (name) flag bit 7 at +0x4e
             char name[8];
@@ -1694,7 +1688,6 @@ extern float g_9158a4;            // 0x9158a4
 extern char g_cdb1e6;                                                                   // 0xcdb1e6
 extern char g_c9d00c;                                                                   // 0xc9d00c
 extern char g_abbe21[6]; // 0xabbe21: six flags (cleared by the loop in InitScripts)
-extern int g_bfc4fc;                                                                    // 0xbfc4fc
 extern int g_abbe10;                                                                    // 0xabbe10
 char gHelpFlag; // 0xabb9fa
 bool Func_47d5a0(CVector* pos, float x1, float y1, float x2, float y2, float width);          // 0x47d5a0
@@ -1850,7 +1843,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         case 0x9ad: // 0xbfc4fc = param unless 4
             CollectParameters(1);
             if (gScriptParams[0].iParam != 4)
-                g_bfc4fc = gScriptParams[0].iParam;
+                gCamera.m_nCarZoom = gScriptParams[0].iParam;
             return 0;
         case 0x9af: { // 0x445170 at (x, y, z), heading param 3 (flag 1, no vehicle)
             CollectParameters(4);
@@ -2498,8 +2491,6 @@ void ToggleCheat(int a);        // 0x43a770
 extern char g_9e2306;           // 0x9e2306
 float g_94b9ec = 0.003f; // 0x94b9ec
 float g_94b9f0_a45 = 0.003f; // 0x94b9f0
-extern float gFlt;                  // 0xc007c4
-extern float gFlt_c007c8;                  // 0xc007c8
 
 // 0x47f470
 char CRunningScript::ProcessCommands2600To2699(int command) {
@@ -2667,7 +2658,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             g_cb92e8 = (char)gScriptParams[0].iParam;
             return 0;
         case 0xa39: // result: 0xbfc4fc
-            gScriptParams[0].iParam = g_bfc4fc;
+            gScriptParams[0].iParam = gCamera.m_nCarZoom;
             StoreParameters(1);
             return 0;
         case 0xa3a: { // condition: player (param 0) +0xa0 == param 1 (negative: the first field of record -param 1 at 0xabc4f8)
@@ -2747,13 +2738,13 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             return 0;
         case 0xa4a: // results: the floats 0xc007c4 and 0xc007c8 (after two reads of pad 0, sic)
             CPad::GetPad(0);
-            gScriptParams[0].fParam = gFlt;
+            gScriptParams[0].fParam = gMouseCur.x;
             CPad::GetPad(0);
-            gScriptParams[1].fParam = gFlt_c007c8;
+            gScriptParams[1].fParam = gMouseCur.y;
             StoreParameters(2);
             return 0;
         case 0xa4b: // condition: byte 0xc33a04
-            UpdateCompareFlag(g_c33a04_a4b != 0);
+            UpdateCompareFlag(gMenu.field_cc != 0);
             return 0;
         case 0xa30: { // vehicle (handle) vtable slot 50 (+0xc8), then +0x4c0 = 1000
             CollectParameters(1);
@@ -2767,14 +2758,14 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
             return 0;
         case 0xa48: // flag 0xc3396c = param != 0
             CollectParameters(1);
-            g_c3396c = gScriptParams[0].iParam != 0;
+            gMenu.m_bMenuAccessWidescreen = gScriptParams[0].iParam != 0;
             return 0;
         case 0xa44: // flag 0xabbe27 = param != 0
             CollectParameters(1);
             g_abbe27 = gScriptParams[0].iParam != 0;
             return 0;
         case 0xa2b: // condition: byte 0xc33983
-            UpdateCompareFlag(g_c33983);
+            UpdateCompareFlag(gMenu.m_bWidescreenOn);
             return 0;
         case 0xa2f: // 0xabbe14 = param ? 2 : 0
             CollectParameters(1);
@@ -2842,7 +2833,6 @@ void StreamingDisableTimer();                                                   
 void Func_56be00(CVector* pos, float heading, int unused);                              // 0x56be00 (the caller pushes 0x20)
 void LoadScene_40fd60(float* pos);                                                      // 0x40fd60
 void StreamingEnableTimer();                                                            // 0x57a920
-extern char gSubtitles;                                                                 // 0xc3397c
 char Func_7075a0_a06(CTrain* v);                                                          // 0x7075a0
 extern CAudioEngine AudioEngine;                                                         // 0x93c998
 unsigned char Func_59f330_a22(unsigned char a, unsigned char b); // 0x59f330
@@ -2857,12 +2847,7 @@ int Func_675820(CVehicle* veh, CPed* ped);                                      
 void ClearVehicleTarget(CEntity* target);                                                                                // 0x57f360 (World.cpp)
 void Func_441cc0(char flag);                                                                                                 // 0x441cc0
 extern char g_bfc061;                                                                                                    // 0xbfc061
-int g_bfd17c_9ef; // 0xbfd17c
-float g_bfd180_9ef; // 0xbfd180
-float g_bfd184_9ef; // 0xbfd184
-float g_bfd188_9ef; // 0xbfd188
 // commands 2548-2599 (part 2); suffix _x1 = this block's declarations
-extern unsigned char gActiveCam;                                                   // 0xbfc4a1
 extern char g_d13785;                                                                 // 0xd13785
 extern char g_9e3a75;                                                                 // 0x9e3a75
 void Func_6cc760(int g);                                                              // 0x6cc760
@@ -3147,18 +3132,18 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         case 0xa25: { // active camera record: floats +0xac, +0xbc = params; then 0x530790 / 0x5321c0 at the player's position
             CollectParameters(2);
             float* f = &gScriptParams[0].fParam;
-            gCamera.m_cams[gActiveCam].m_fVerticalAngle = f[0];
-            gCamera.m_cams[gActiveCam].m_fHorizontalAngle = f[1];
-            if (gCamera.m_cams[gActiveCam].m_nMode == 4) {
+            gCamera.m_cams[gCamera.m_nActiveCam].m_fVerticalAngle = f[0];
+            gCamera.m_cams[gCamera.m_nActiveCam].m_fHorizontalAngle = f[1];
+            if (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode == 4) {
                 CPed* p = (CPed*)FindPlayerPed(-1);
                 CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-                gCamera.m_cams[gActiveCam].Process_FollowPed_SA(pos, 0.0f, 0.0f, 0.0f, true);
+                gCamera.m_cams[gCamera.m_nActiveCam].Process_FollowPed_SA(pos, 0.0f, 0.0f, 0.0f, true);
             } else if (FindPlayerVehicle(-1, false)) {
-                unsigned short mode = gCamera.m_cams[gActiveCam].m_nMode;
+                unsigned short mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;
                 if (mode == 0x12 || mode == 0x16 || mode == 3) {
                     CVehicle* p = FindPlayerVehicle(-1, false);
                     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-                    gCamera.m_cams[gActiveCam].Process_FollowCar_SA(pos, 0.0f, 0.0f, 0.0f, true);
+                    gCamera.m_cams[gCamera.m_nActiveCam].Process_FollowCar_SA(pos, 0.0f, 0.0f, 0.0f, true);
                 }
             }
             return 0;
@@ -3311,16 +3296,16 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         }
         case 0x9ef: // 0xbfd17c = param 0, 0xbfd180..88 = params 1..3 (floats)
             CollectParameters(4);
-            g_bfd17c_9ef = gScriptParams[0].iParam;
-            g_bfd180_9ef = gScriptParams[1].fParam;
-            g_bfd184_9ef = gScriptParams[2].fParam;
-            g_bfd188_9ef = gScriptParams[3].fParam;
+            gCamera.field_cf4[4].ModelID = gScriptParams[0].iParam;
+            gCamera.field_cf4[4].Dist = gScriptParams[1].fParam;
+            gCamera.field_cf4[4].Alt = gScriptParams[2].fParam;
+            gCamera.field_cf4[4].Angle = gScriptParams[3].fParam;
             return 0;
         case 0x9f0: // reset: 0xbfd17c = -1, 0xbfd180..88 = 1, 1, 0
-            g_bfd17c_9ef = -1;
-            g_bfd180_9ef = 1.0f;
-            g_bfd184_9ef = 1.0f;
-            g_bfd188_9ef = 0.0f;
+            gCamera.field_cf4[4].ModelID = -1;
+            gCamera.field_cf4[4].Dist = 1.0f;
+            gCamera.field_cf4[4].Alt = 1.0f;
+            gCamera.field_cf4[4].Angle = 0.0f;
             return 0;
         case 0x9d2: // flag 0xbffc44 = (param != 0) (original case 0x48032f)
             CollectParameters(1);
@@ -3477,7 +3462,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             StoreParameters(1);
             return 0;
         case 0x9fb: // get current language
-            gScriptParams[0].iParam = gLanguage;
+            gScriptParams[0].iParam = gMenu.field_84;
             StoreParameters(1);
             return 0;
         case 0x9ca: { // object (handle) flag bits 18, 19, 23, 20, 21 of +0x40 from params 1..5
@@ -3525,7 +3510,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             return 0;
         }
         case 0x9c8: // condition: flag 0xc3397c
-            UpdateCompareFlag(gSubtitles);
+            UpdateCompareFlag(gMenu.m_bShowSubtitles);
             return 0;
         case 0x9e8: // ped (handle) byte +0x2f
             CollectParameters(1);
@@ -3651,7 +3636,6 @@ int SetEntityBlip(int type, int handle, int colour, int display, const char* nam
 void ChangeBlipScale(int blip, int scale);                                            // 0x5a0ea0
 void StoreClock();                                                            // 0x53b130
 void Func_53b180();                                                               // 0x53b180
-char g_bfc46d_la; // 0xbfc46d
 extern CAudioEngine AudioEngine;                                                    // 0x93c998
 extern CAudioEngine AudioEngine;                                                   // 0x93c998
 bool IsPedStopped(CPed* ped);                                                  // 0x48b640
@@ -5266,7 +5250,6 @@ bool Func_5cb480();                                                             
 void Func_4e0060();                                                                               // 0x4e0060
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);                           // 0x48bfe0
 extern CSurfaceInfos gSurfaceInfos;                                                               // 0xc0c750
-char gNoPhoto; // 0xc33997
 extern short gFlashItem;                                                                          // 0xc36300
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void SuspendCounter();                               // 0x57a7e0
@@ -5295,7 +5278,6 @@ static inline CVector* EntityPos_c7(CEntity* e) {                               
 static inline int ModelParam_c7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
 // commands 700-799; written lazily: a command not written yet stops at its original case label
 // declarations of commands 0x2c0..0x31e (worker 700_0)
-extern CPathNode* gPathNodes[64];                                                            // 0x9e7294 (ThePaths +0x804: nodes per area)
 char Func_4317b0_41e(CEntity* v, CVector* destination, int a, int water);                    // 0x4317b0
 bool __stdcall Func_48edb0(int type, int a, int b, int c);                                // 0x48edb0
 bool Func_586790(CVector* pos, CZoneName name, int type);                                      // 0x586790
@@ -5427,7 +5409,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
                 gScriptParams[2].iParam = 0;
                 found = 0;
             } else {
-                CPathNode* n = gPathNodes[(unsigned short)node] + (unsigned)node / 0x10000;
+                CPathNode* n = gPaths.m_pPathNodes[(unsigned short)node] + (unsigned)node / 0x10000;
                 CVector p = n->GetPos();
                 gScriptParams[0].fParam = p.x;
                 gScriptParams[1].fParam = p.y;
@@ -6150,7 +6132,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         }
         case 0x32a: { // camera call by the active camera's mode word (param 0)
             CollectParameters(1);
-            unsigned short mode = gCamera.m_cams[gActiveCam].m_nMode;
+            unsigned short mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nMode;
             if (mode == 4)
                 gCamera.SetZoomValueFollowPedScript((unsigned short)gScriptParams[0].iParam);
             else if (mode == 0x12)
@@ -7276,7 +7258,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
                 return 0;
             if (((CPed*)FindPlayerPed(-1))->m_nPedFlags & 0x100)
                 return 0;
-            gNoPhoto = 1;
+            gMenu.field_5f = 1;
             CPed* p = (CPed*)FindPlayerPed(-1);
             p->m_vecMoveSpeed.x = 0.0f;
             p->m_vecMoveSpeed.y = 0.0f;
@@ -7288,7 +7270,7 @@ char CRunningScript::ProcessCommands900To999(int command) {
             return 0;
         }
         case 0x3d9: // neither 0xc33994 nor 0xc33997 set
-            UpdateCompareFlag(!g_c33994 && !gNoPhoto);
+            UpdateCompareFlag(!gMenu.field_5c && !gMenu.field_5f);
             return 0;
         case 0x394: // audio track 1 / 2 (+10), then 0x513320(1)
             CollectParameters(1);
@@ -8926,7 +8908,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
             return 0;
         case 0x43c: // 0xbfc46d = (param == 0)
             CollectParameters(1);
-            g_bfc46d_la = gScriptParams[0].iParam == 0;
+            gCamera.field_25 = gScriptParams[0].iParam == 0;
             return 0;
         case 0x441: // vehicle (handle) model
             CollectParameters(1);

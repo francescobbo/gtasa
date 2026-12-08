@@ -2717,11 +2717,10 @@ CVector CCompressedVector::Uncompress() const {
 // 0x410760
 CTask* CPedIntelligence::FindTaskByType_410760(int type) { return m_TaskMgr.FindActiveTaskByType(type); }
 
-extern CVector gCamSource_bfcdec; // 0xbfcdec
 // collision around the camera (area 0) requested and loaded
 // 0x410790
 void LoadCollisionAroundCamera() {
-    LoadCollisionAt(gCamSource_bfcdec, 0);
+    LoadCollisionAt(gCamera.field_974.pos, 0);
     LoadAllRequestedModels_40fc00(false);
 }
 

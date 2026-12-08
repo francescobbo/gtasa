@@ -38,6 +38,7 @@
 #include "Zone.h"
 #include "PsGlobal.h"
 #include "utils.h"
+#include "MenuMgr.h"
 // the DirectSound / EAX interface and property set ids (IIDs in .rdata: 0x8a279c, 0x8a8af4, 0x8a8b04)
 extern const GUID gIID_IDirectSound3DListener = {0x279afa84, 0x4981, 0x11ce, {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60}}; // 0x8a279c
 extern const GUID gEaxContextPropertySet = {0x1d4870ad, 0x0def, 0x43c0, {0xa4, 0x0c, 0x52, 0x36, 0x32, 0x29, 0x63, 0x42}}; // 0x8a8af4
@@ -72,7 +73,6 @@ tAudioZoneReverb gAudioZoneReverbTable[68] = { // 0x91d750 (environment, depth) 
     {4, {0, 0, 0}, -12}, {4, {0, 0, 0}, -12}, {2, {0, 0, 0}, -20}, {4, {0, 0, 0}, -12},
 };
 float gCollisionAudioInitScaleBase = 0.0004f; // 0x91d97c
-char gAutoScanUserTracks; // 0xc339f9
 class CAEMP3BankLoader;
 class CAEMP3TrackLoader;
 
@@ -165,7 +165,7 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
     cameraMatrix.m_attached = 0;
     cameraMatrix.m_ownsAttached = 0;
     if (worldPosition) {
-        int cameraMode = gCamera.m_cams[gActiveCam].GetMode();
+        int cameraMode = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
         CPlaceable* camera = &gCamera;
         CVector cameraOffset;
         if (cameraMode < 7 || (cameraMode > 8 && cameraMode != 0x10)) {
@@ -901,7 +901,7 @@ bool CAEAudioHardware::Initialise() {
     m_aChannels[0] = m_pStreamingChannel;
     m_pStreamingChannel->SetVolume(-100.0f);
     m_aChannelFlags[0] = 0x37;
-    if (gAutoScanUserTracks) {
+    if (gMenu.field_c1) {
         gUserTracks.ScanUserTracks();
         for (;;) {
             int st = gUserTrackState;

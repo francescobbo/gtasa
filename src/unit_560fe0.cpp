@@ -107,7 +107,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger() {
         return;
     static unsigned char lastHour = gClockHours; // 0xc017fe
     field_146 = 0;
-    if ((CPad::GetPad(0))->field_10e || g_c3647b || gCameraWideScreenOn || g_bd6f3d || CGameLogic_IsCoopGameGoingOn() || m_pRemoteVehicle)
+    if ((CPad::GetPad(0))->field_10e || g_c3647b || gCamera.field_3d || g_bd6f3d || CGameLogic_IsCoopGameGoingOn() || m_pRemoteVehicle)
         return;
     CPed* ped = (CPed*)m_ped;
     if (!ped || ped->m_attachedTo)

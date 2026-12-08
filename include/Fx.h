@@ -340,7 +340,7 @@ struct CFxManager {
     void CalcFrustumInfo(RwCamera_fx* cam);                                                                  // 0x4b0650
     void Render(RwCamera_fx* cam, bool b);                                                                   // 0x4b0810
     CFxSystemBP* FindFxSystemBP(const char* name);                                                           // 0x4b0900
-    void SetWindData(void* dir, void* strength);                                                             // 0x4b0980
+    void SetWindData(CVector* dir, float* strength);                                                           // 0x4b0980
     RwMatrix_fx* FxRwMatrixCreate();                                                                         // 0x4b09e0 (from the 8-matrix stack)
     void FxRwMatrixDestroy(RwMatrix_fx* m);                                                                  // 0x4b0a00
     bool ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds);          // 0x4b0aa0
@@ -361,8 +361,8 @@ struct CFxManager {
     CFxParticle* m_particles;                                                                                // +0x18
     CList m_freeParticles;                                                                            // +0x1c
     int m_txdSlot;                                                                                           // +0x28
-    void* m_windDir;                                                                                         // +0x2c
-    void* m_windStrength;                                                                                    // +0x30
+    CVector* m_windDir;                                                                                      // +0x2c
+    float* m_windStrength;                                                                                   // +0x30
     CFxFrustum m_frustum;                                                                                    // +0x34
     int m_numMatrices;                                                                                       // +0x88
     RwMatrix_fx* m_matrices[8];                                                                              // +0x8c

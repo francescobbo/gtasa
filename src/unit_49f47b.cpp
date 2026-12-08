@@ -60,6 +60,7 @@
 #include "ShopLayoutEntry.h"
 #include "World.h"
 #include "Task.h"
+#include "PathFind.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 tTagDesc gTagDesc[150]; // 0xb120d8
@@ -82,11 +83,6 @@ int gUSJCount; // 0xb120cc
 unsigned int gUSJDone_b120d0; // 0xb120d0
 unsigned int gPreRenderCount; // 0xb12588
 int g_b1258c; // 0xb1258c
-int g_b12638; // 0xb12638
-int g_b1263c; // 0xb1263c
-int g_b12640; // 0xb12640
-int g_b12648; // 0xb12648
-CIm3DVertex* g_b1264c; // 0xb1264c the next vertex of gTempVerts (gta-reversed Fx_c::m_pVerts)
 const char* gShopTypeNames_9151f0[11] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"}; // 0x9151f0 None, CarMods, ... Property
 unsigned short Func_766a40(void* atomic); // 0x766a40
 int g_b0eae4; // 0xb0eae4
@@ -402,7 +398,7 @@ void Func_4a0890() {
 const char* Func_4a0900(int a0) { return gShopTypeNames_9151f0[a0]; }
 
 // 0x4a0930
-int CFx::Func_4a0930(int a0) { return field_5c + (a0 << 5) + 180; }
+int CFx::Func_4a0930(int a0) { return m_numTris + (a0 << 5) + 180; }
 
 // 0x4a0960
 int Func_4a0960(const char* a0) {
@@ -1224,28 +1220,27 @@ char Func_4a3860() {
     return 2;
 }
 
-extern CPathNode* gPathNodes[64]; // 0x9e7294
 // whether the vehicle's link at +0x3a6 has flag 4 and the one at +0x3a4 hasn't (not vehicle kinds 3/5)
 // 0x4a38e0
 char Func_4a38e0(CVehicle* v) {
     if (v->Func_70b040() == 3 || v->Func_70b040() == 5)
         return false;
     unsigned short a = v->m_autoPilot.m_nNextPathNodeInfo;
-    if (a == 0xffff || !gPathNodes[a >> 10])
+    if (a == 0xffff || !gPaths.m_pPathNodes[a >> 10])
         return false;
     unsigned short b = v->m_autoPilot.m_nCurrentPathNodeInfo;
-    if (b == 0xffff || !gPathNodes[b >> 10])
+    if (b == 0xffff || !gPaths.m_pPathNodes[b >> 10])
         return false;
-    if ((gCarPathLinks[a >> 10][a & 0x3ff].flags & 4) && !(gCarPathLinks[b >> 10][b & 0x3ff].flags & 4))
+    if ((gPaths.m_pNaviNodes[a >> 10][a & 0x3ff].flags & 4) && !(gPaths.m_pNaviNodes[b >> 10][b & 0x3ff].flags & 4))
         return true;
     return false;
 }
 
 // one of the vehicle's links: 0 not at a light (or no stop), 1 stop, 2 the light is not red (don't stop)
 static inline int StopAtLink_4a3(CVehicle* v, unsigned short addr, CAutoPilotNodeAddress* nodeAt, signed char* dirAt, float limit, char force, bool needCar) {
-    if (addr == 0xffff || !gPathNodes[addr >> 10])
+    if (addr == 0xffff || !gPaths.m_pPathNodes[addr >> 10])
         return needCar ? 2 : 0;
-    CCarPathLink* link = &gCarPathLinks[addr >> 10][addr & 0x3ff];
+    CCarPathLink* link = &gPaths.m_pNaviNodes[addr >> 10][addr & 0x3ff];
     if (needCar && (v->m_typeStatus & 0xf8) != 0x18)
         return 2;
     unsigned char kind = link->flags & 3;
@@ -1311,7 +1306,6 @@ bool IsTrafficLight(int a0) {
     return true;
 }
 
-extern CVector gCamFront_bfcdcc;                                // 0xbfcdcc
 extern float g_d0cffc;                                          // 0xd0cffc
 unsigned char gLightR_91526c[4] = {0, 255, 255}; // 0x91526c by light state (green, amber, red)
 unsigned char gLightG_915270[16] = {255, 128, 0, 0, 10, 215, 163, 57, 10, 215, 163, 60, 228, 56, 222, 65}; // 0x915270
@@ -1354,7 +1348,7 @@ void Func_4a4050(CPlaceable* e) {
     unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();
     CBaseModelInfo* mi = gModelInfos[model];
     m = GetMatrix_4a3(e);
-    float d = m->up.y * gCamFront_bfcdcc.y + gCamFront_bfcdcc.x * m->up.x + m->up.z * gCamFront_bfcdcc.z;
+    float d = m->up.y * gCamera.field_974.up.y + gCamera.field_974.up.x * m->up.x + m->up.z * gCamera.field_974.up.z;
     bool facing = 0.0f < d;
     CVector sum;
     sum.x = sum.y = sum.z = 0.0f;
@@ -1557,7 +1551,7 @@ int CFx::GetFxQuality() { return field_54; }
 bool CFx::Func_4a5030() {
     gFxManager.Init();
     gFxManager.LoadFxProject("models\\effects.fxp");
-    gFxManager.SetWindData(&gWindDir.x, &gWind); // gWindDir is the wind direction
+    gFxManager.SetWindData(&gWindDir, &gWind);
     Func_4a4c10();
     field_50 = 0;
     return true;
@@ -1570,7 +1564,6 @@ void CFx::Func_4a5080() {
 }
 
 extern float gTimeStep;             // 0xc0fd50
-CFxSystem* gSparkSystem_4a5; // 0xb1260c (prt_spark_2)
 
 
 // 0x4a53f0
@@ -1622,7 +1615,7 @@ void CFx::AddSparks(CVector* position, CVector* direction, float speed, int coun
         velocity.z += (float)(rand() / 32767.0 * width - spread);
         velocity = speed * velocity;
         CVector origin = *position - fraction * trail;
-        gSparkSystem_4a5->AddParticle(&origin, &velocity, (float)(fraction * (double)0.05f),
+        gFx.prt_spark_2->AddParticle(&origin, &velocity, (float)(fraction * (double)0.05f),
                                       &multipliers, -1.0f, 1.2f, 0.6f, false);
     }
 }
@@ -1708,8 +1701,6 @@ void CFx::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
 
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
 int g_b125d4; // 0xb125d4 (particle ring index, 0..3)
-CFxSystem* gPrtDebris_b125ec; // 0xb125ec (CFx::prt_cardebris)
-CFxSystem* gPrtGlass_b12620; // 0xb12620 (CFx::prt_glass)
 
 // 0x4a5de0
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
@@ -1739,12 +1730,12 @@ void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
         t = (float)((double)rand() / 32767.0);
         t = (float)(t * 0.14999999850988388 + 0.10000000149011612);
         vel.z = (float)(t * 20.0);
-        gPrtDebris_b125ec->Func_4b1c50(0, 0);
-        gPrtDebris_b125ec->Func_4b1c50(1, 0);
-        gPrtDebris_b125ec->Func_4b1c50(2, 0);
-        gPrtDebris_b125ec->Func_4b1c50(3, 0);
-        gPrtDebris_b125ec->Func_4b1c50(g_b125d4, 1);
-        gPrtDebris_b125ec->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
+        gFx.prt_cardebris->Func_4b1c50(0, 0);
+        gFx.prt_cardebris->Func_4b1c50(1, 0);
+        gFx.prt_cardebris->Func_4b1c50(2, 0);
+        gFx.prt_cardebris->Func_4b1c50(3, 0);
+        gFx.prt_cardebris->Func_4b1c50(g_b125d4, 1);
+        gFx.prt_cardebris->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
         g_b125d4 = (g_b125d4 + 1) & 3;
     }
 }
@@ -1777,7 +1768,7 @@ void CFx::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
         t = (float)((double)rand() / 32767.0);
         t = (float)(t * 0.14999999850988388 + 0.10000000149011612);
         vel.z = (float)(t * 20.0);
-        gPrtGlass_b12620->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
+        gFx.prt_glass->AddParticle(pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
     }
 }
 
@@ -1811,8 +1802,7 @@ near_camera:
 }
 
 // Constants of 0x4a6600..0x4a6b30 (values not yet named by evidence).
-void* g_b1261c; // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
-// 0x4b1a90 as the spray calls it: ecx = g_b1261c, eight stack arguments (the 6-argument Func_4b1a90 above is another shape).
+// 0x4b1a90 as the spray calls it: ecx = gFx.prt_wheeldirt, eight stack arguments (the 6-argument Func_4b1a90 above is another shape).
 
 // Shared body of 0x4a6600 / 0x4a68a0 / 0x4a6b30: a splash-like spray of three particles at `point`,
 // only for the player's vehicle (or the player's ped in it) and within 25 units of the camera.
@@ -1855,7 +1845,7 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
         pos.x += (float)(r5 * 0.4000000059604645 - 0.20000000298023224);
         float r6 = (float)(rand() / 32767.0);
         pos.y += (float)(r6 * 0.4000000059604645 - 0.20000000298023224);
-        ((CFxSystem*)g_b1261c)->AddParticle(&pos, vel, 0.0f, (CFxPrtMult*)buf, -1.0f, brightness, 0.6f, false);
+        gFx.prt_wheeldirt->AddParticle(&pos, vel, 0.0f, (CFxPrtMult*)buf, -1.0f, brightness, 0.6f, false);
     }
 }
 
@@ -2130,18 +2120,17 @@ void CFx::Func_4a7bb0() {
 // 0x4a7be0
 float Func_4a7be0(float a0) { return sqrt(a0); }
 
-void* g_b12644; // 0xb12644 the raster of the current batch (0: no uvs)
 typedef int (*RwRenderState_4a7)(int state, void* value);
 // starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
 // 0x4a7cb0
 void FxRenderBegin(void* old, int a1, int a2) {
     void* raster = old; // sic: the original passes the address of the argument for the read-back
-    g_b12648 = a1;
-    g_b1263c = 0;
-    g_b12638 = 0;
-    g_b12644 = raster;
-    g_b12640 = a2;
-    g_b1264c = gTempVerts;
+    gFx.m_ltm = a1;
+    gFx.m_numTris = 0;
+    gFx.m_numVerts = 0;
+    gFx.m_raster = raster;
+    gFx.m_im3dFlags = a2;
+    gFx.m_nextVert = gTempVerts;
     ((RwRenderState_4a7)gRwEngineInstance->dOpenDevice.fpRenderStateGet)(1, &old);
     if (old != raster)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, raster);
@@ -2149,13 +2138,13 @@ void FxRenderBegin(void* old, int a1, int a2) {
 
 // one vertex: position, colour 0xaarrggbb at +0x18 (uv at +0x1c, written by the caller below)
 static void AddVertex_4a7(float x, float y, float z, int r, int g, int b, int a) {
-    CIm3DVertex* v = g_b1264c;
+    CIm3DVertex* v = gFx.m_nextVert;
     v->pos.x = x;
     v->pos.y = y;
     v->pos.z = z;
     v->color = ((a << 8 | r) << 8 | g) << 8 | b;
-    g_b1264c++;
-    g_b12638++;
+    gFx.m_nextVert++;
+    gFx.m_numVerts++;
 }
 
 // adds a triangle to the batch; flushes it when the buffer is full
@@ -2166,8 +2155,8 @@ void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, 
     AddVertex_4a7(x0, y0, z0, r0, g0, b0, a0);
     AddVertex_4a7(x1, y1, z1, r1, g1, b1, a1);
     AddVertex_4a7(x2, y2, z2, r2, g2, b2, a2);
-    if (g_b12644) {
-        CIm3DVertex* nv = g_b1264c;
+    if (gFx.m_raster) {
+        CIm3DVertex* nv = gFx.m_nextVert;
         nv[-3].u = u0;
         nv[-3].v = v0;
         nv[-2].u = u1;
@@ -2175,28 +2164,28 @@ void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, 
         nv[-1].u = u2;
         nv[-1].v = v2;
     }
-    g_b1263c++;
-    if (g_b12638 >= 0x7fd || g_b1263c >= 0xfff) {
-        if (RwIm3DTransform(gTempVerts, g_b1263c * 3, (void*)(intptr_t)g_b12648, g_b12640)) {
+    gFx.m_numTris++;
+    if (gFx.m_numVerts >= 0x7fd || gFx.m_numTris >= 0xfff) {
+        if (RwIm3DTransform(gTempVerts, gFx.m_numTris * 3, (void*)(intptr_t)gFx.m_ltm, gFx.m_im3dFlags)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd();
         }
-        g_b1263c = 0;
-        g_b12638 = 0;
-        g_b1264c = gTempVerts;
+        gFx.m_numTris = 0;
+        gFx.m_numVerts = 0;
+        gFx.m_nextVert = gTempVerts;
     }
 }
 
 // 0x4a7ec0
 void FxRenderEnd() {
-    if (g_b1263c) {
-        if (RwIm3DTransform(gTempVerts, g_b1263c + g_b1263c * 2, (void*)(intptr_t)g_b12648, g_b12640)) {
+    if (gFx.m_numTris) {
+        if (RwIm3DTransform(gTempVerts, gFx.m_numTris + gFx.m_numTris * 2, (void*)(intptr_t)gFx.m_ltm, gFx.m_im3dFlags)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd();
         }
-        g_b1263c = 0;
-        g_b12638 = 0;
-        g_b1264c = gTempVerts;
+        gFx.m_numTris = 0;
+        gFx.m_numVerts = 0;
+        gFx.m_nextVert = gTempVerts;
         return;
     }
 }
@@ -2245,7 +2234,7 @@ void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
 }
 
 // 0x4a81c0 target: ??_UCFxParticle@@SAPAXI@Z
-void* CFxParticle::operator new[](size_t size) { return gFxManager.m_pool.GetMem(size, 4); }
+void* CFxParticle::operator new[](size_t size) { return gFxManager.m_pool.GetMem(size, sizeof(void*)); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -2968,7 +2957,7 @@ void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetA
             g_b1258c = g_b1258c + 1;
         }
     }
-    if ((justTagged) && (gCameraWideScreenOn == '\0')) {
+    if ((justTagged) && (gCamera.field_3d == '\0')) {
         if (g_b1258c == numTags) {
             ShowGarageMessage_44aa80("TAG_ALL",(short)(-1), (unsigned short)(5000), (short)(-1));
             return;

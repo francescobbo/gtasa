@@ -15,7 +15,7 @@ no-draft-helper 0
 no-long 2
 no-inline-asm 23
 no-field-pun 0
-no-offset-field-names 1865
+no-offset-field-names 1864
 no-this-offset-math 0
 no-pointer-int-cast 0
 one-owner 1
@@ -24,4 +24,4 @@ one-function-name 0
 no-address-function-names 3889
 global-defined 0
 global-overlap 0
-no-address-global-names 2392
+no-address-global-names 2205

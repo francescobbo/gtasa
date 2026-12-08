@@ -25,8 +25,8 @@
 #include "VehicleUpgradeName.h"
 #include "ModelStores.h"
 #include "rw_api.h"
+#include "Camera.h"
 void CompareName(int);                 // 0x8559f4
-extern float g_bfc538;                 // 0xbfc538
 void AddTxdRef(int);                   // 0x766060
 int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
@@ -74,7 +74,7 @@ void CAtomicModelInfo::Init() { CBaseModelInfo::Init(); }
 
 // 0x4ce460
 RwObject* CBaseModelInfo::Func_4ce460(float a0) {
-    if (a0 < m_fDrawDistance * g_bfc538) {
+    if (a0 < m_fDrawDistance * gCamera.field_f0) {
         return m_pRwObject;
     }
     return 0;

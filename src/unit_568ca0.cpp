@@ -366,7 +366,6 @@ void CCutsceneObject::RemoveLighting(int a0) {
     Func_762b10();
 }
 
-float g_bfc538; // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 // an entity of this area (or area 13) visible now and within range of pos and its lod distance
 CEntity* gEntity; // 0xc07790
@@ -526,10 +525,6 @@ CEntity* gListC_c07a40[64]; // 0xc07a40
 int gNumListC_c07794; // 0xc07794
 CEntity* gListD[160]; // 0xc077c0
 int gNumLodList; // 0xc07798
-AlphaObjectNode* gRenderListA_d14128; // 0xd14128 (head; sentinel 0xd1412c)
-AlphaObjectNode gRenderListAEnd_d1412c; // 0xd1412c
-AlphaObjectNode* gRenderListB_d14180; // 0xd14180 (head; sentinel 0xd14184)
-AlphaObjectNode gRenderListBEnd_d14184; // 0xd14184
 void Func_767260(void* obj, float dist);      // 0x767260 (a render callback, compared by address)
 void Func_6f9070();                            // 0x6f9070
 void StoreCarLightShadows();                   // 0x747730
@@ -630,12 +625,12 @@ void Func_569980() {
         PreRender_5697(gListC_c07a40[i]);
     for (i = 0; i < gNumLodList; i++)
         PreRender_5697(gListD[i]);
-    for (AlphaObjectNode* n = gRenderListA_d14128; n != &gRenderListAEnd_d1412c; n = n->next)
+    for (AlphaObjectNode* n = gAlphaEntityList.usedHead.next; n != &gAlphaEntityList.usedTail; n = n->next)
         if (n->data.callback == Func_767260) {
             ((CEntity*)n->data.obj)->m_flags &= 0xfffdffff;
             PreRender_5697((CEntity*)n->data.obj);
         }
-    for (AlphaObjectNode* n = gRenderListB_d14180; n != &gRenderListBEnd_d14184; n = n->next)
+    for (AlphaObjectNode* n = gAlphaUnderwaterEntityList.usedHead.next; n != &gAlphaUnderwaterEntityList.usedTail; n = n->next)
         if (n->data.callback == Func_767260) {
             ((CEntity*)n->data.obj)->m_flags &= 0xfffdffff;
             PreRender_5697((CEntity*)n->data.obj);
@@ -668,7 +663,6 @@ void Func_569a80() {
 
 // ---- the main entity render pass (slice3 round 3)
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
-extern unsigned char gActiveCam;  // 0xbfc4a1
 float gF_940158 = -100.0f; // 0x940158 (-100: z shift for the lod list pass)
 CVector gStreamPos; // 0xc09aac
 // list B (the opaque entities; vehicles and peds with alpha go through 0x768c10 / 0x768410 first),
@@ -689,7 +683,7 @@ void Func_569b30() {
                 bool byAlpha = true;
                 if ((e->m_typeStatus & 7) == 2) {
                     if (((CVehicle*)e)->m_nVehicleType == 5) {
-                        short mode = gCamera.m_cams[gActiveCam].GetMode();
+                        short mode = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
                         int k;
                         if (!(mode == 0xe || (mode == 0x10 && (k = gCamera.Func_5175b0()) != 3 && gCamera.Func_5175b0() != 0)) && GetClumpPluginInt(e->m_rwObject) == 0xff)
                             byAlpha = false;
@@ -751,7 +745,7 @@ bool IsEntityInRange(CEntity* e, float* pos, float range) {
     p.z -= pos[2];
     float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
     float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
-    if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
+    if (d <= r + range && d < mi->m_fDrawDistance * gCamera.field_f0)
         return true;
     return false;
 }
@@ -778,8 +772,6 @@ void Func_569780(CEntity* e, float d);              // 0x569780
 extern int gMirrorsOn;                              // 0xce9500
 extern unsigned char g_bfc060; // 0xbfc060
 extern char gReplayMode; // 0xabaa48
-char g_bfc46a; // 0xbfc46a
-extern unsigned char gActiveCam; // 0xbfc4a1
 extern CEntity* gListD[160];                           // 0xc077c0 (up to 0x95)
 extern int gNumLodList;                      // 0xc07798
 extern char gIplLoadingDisabled; // 0x95c796
@@ -819,7 +811,7 @@ static inline bool ZoneHidden_56a(CEntity* e) {
 int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
     float margin = 20.0f;
     CEntity* lod = e->m_lod;
-    float lodDist = mi->m_fDrawDistance * g_bfc538;
+    float lodDist = mi->m_fDrawDistance * gCamera.field_f0;
     float draw = mi->m_pColModel->m_boundSphereRadius + gStreamRange;
     if (!(draw <= lodDist))
         draw = lodDist;
@@ -912,12 +904,12 @@ int Func_56a350(CEntity* e, float* dist) {
     if (!atomic) {
         if (MiType_56a(mi) != 5 && MiType_56a(mi) != 4) {
             if ((CEntity*)FindPlayerVehicle(-1, false) == e && g_bfc060 && gReplayMode != 1) {
-                int mode = gCamera.m_cams[gActiveCam].m_nDirectionWasLooking;
+                int mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nDirectionWasLooking;
                 if (!((FindPlayerVehicle(-1, false))->m_nVehicleType == 9 && (((CBike*)FindPlayerVehicle(-1, false))->m_bikeFlags & 0x80))) {
                     if (mode == 3)
                         return 2;
                     short m = e->m_modelIndex;
-                    if (m == 0x1b0 || m == 0x1b5 || g_bfc46a)
+                    if (m == 0x1b0 || m == 0x1b5 || gCamera.field_22)
                         return 2;
                     bool skip = false;
                     if (mode == 0) {
@@ -979,7 +971,7 @@ int Func_56a350(CEntity* e, float* dist) {
     float d = sqrtf(dy * dy + dx * dx + dz * dz);
     *dist = d;
     if (300.0f < d) {
-        float fd = mi->m_fDrawDistance * g_bfc538;
+        float fd = mi->m_fDrawDistance * gCamera.field_f0;
         if (300.0 < fd && d < fd + 20.0)
             *dist = (float)(fd - 300.0) + d;
     }
@@ -1070,9 +1062,9 @@ void Func_56a9b0(int x, int y) {
             switch (Func_56a350(e, &d)) {
                 case 0:
                     if ((e->m_typeStatus & 7) == 4) {
-                        RpAtomic* atomic = (RpAtomic*)AtomicInfo_56a(gModelInfos[e->m_modelIndex]);
+                        CAtomicModelInfo* atomic = (CAtomicModelInfo*)AtomicInfo_56a(gModelInfos[e->m_modelIndex]);
                         unsigned short f;
-                        if (atomic && ((f = atomic->field_12 & 0x7800) == 0x2000 || f == 0x2800))
+                        if (atomic && ((f = atomic->m_nFlags & 0x7800) == 0x2000 || f == 0x2800))
                             goto invisible;
                     }
                     break;
@@ -1163,15 +1155,14 @@ char g_c07782; // 0xc07782
 extern char g_c07783; // 0xc07783
 CVector gPrevCamPos_c09ac4; // 0xc09ac4
 CVector gPrevCamFwd_c09ab8; // 0xc09ab8
-extern CVector gCamFront_bfcdcc;                                              // 0xbfcdcc
 // the world scan for the render list: the camera's view frustum as 13 points (apex, the far corners,
 // the corners at 300 m and those narrowed to 0.2), in world space, then the sector cells under the near
 // polygon (0x56a9b0) and the lod cells under the far one (0x56acc0); 0xc07782 is set while the camera
 // barely moved or turned since last frame
 // 0x56b1d0
 void Func_56b1d0() {
-    float farDist = g_bfcd9c->farPlane;
-    float wx = g_bfcd9c->viewWindow.x, wy = g_bfcd9c->viewWindow.y;
+    float farDist = gCamera.m_pRwCamera->farPlane;
+    float wx = gCamera.m_pRwCamera->viewWindow.x, wy = gCamera.m_pRwCamera->viewWindow.y;
     float v[13][3];
     v[0][0] = 0.0f;
     v[0][1] = 0.0f;
@@ -1189,7 +1180,7 @@ void Func_56b1d0() {
     v[4][1] = -wy * farDist;
     v[4][2] = farDist;
     memset(v[5], 0, 0x60);
-    RwFrame* frame = g_bfcd9c->object.object.parent;
+    RwFrame* frame = gCamera.m_pRwCamera->object.object.parent;
     gEntity = 0;
     Func_768be0();
     if (gScanCode < 0xffff)
@@ -1200,12 +1191,12 @@ void Func_56b1d0() {
     }
     CVector* cp = CamPos_56b1();
     float dx = cp->x - gPrevCamPos_c09ac4.x, dy = cp->y - gPrevCamPos_c09ac4.y, dz = cp->z - gPrevCamPos_c09ac4.z;
-    if (dx * dx + dy * dy + dz * dz < 16.0f && gCamFront_bfcdcc.y * gPrevCamFwd_c09ab8.y + gCamFront_bfcdcc.x * gPrevCamFwd_c09ab8.x + gCamFront_bfcdcc.z * gPrevCamFwd_c09ab8.z > 0.98)
+    if (dx * dx + dy * dy + dz * dz < 16.0f && gCamera.field_974.up.y * gPrevCamFwd_c09ab8.y + gCamera.field_974.up.x * gPrevCamFwd_c09ab8.x + gCamera.field_974.up.z * gPrevCamFwd_c09ab8.z > 0.98)
         g_c07782 = 1;
     else
         g_c07782 = 0;
     gPrevCamPos_c09ac4 = *CamPos_56b1();
-    gPrevCamFwd_c09ab8 = gCamFront_bfcdcc;
+    gPrevCamFwd_c09ab8 = gCamera.field_974.up;
     float inv = 1.0f / farDist;
     static const int near_[4] = {5, 6, 9, 10}, src[4] = {1, 2, 3, 4}, narrow[4] = {7, 8, 11, 12};
     for (int k = 0; k < 4; k++) {
@@ -1263,7 +1254,7 @@ void RequestModelsInList_56b730(CPtrNode** list) {
         p.z -= gStreamPos.z;
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
         float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
-        if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
+        if (d <= r + range && d < mi->m_fDrawDistance * gCamera.field_f0)
             RequestModel_408b00(e->m_modelIndex,gStreamFlags_c07784);
     }
 }
@@ -1327,7 +1318,7 @@ void Func_56b890() {
     CPlaceable* c = &gCamera;
     float heading = c->m_matrix ? atan2f(-c->m_matrix->up.x, c->m_matrix->up.y) : c->m_placement.heading;
     gCamHeading = heading;
-    gStreamRange = g_bfcd9c->farPlane;
+    gStreamRange = gCamera.m_pRwCamera->farPlane;
     gLodPairs_c0778c = &gColPluginBuf.pairs[6];
     gLodPairs_c07788 = &gColPluginBuf.pairs[0x800]; // the second half of the scratch buffer (0xd1bc28)
     Func_56b1d0();
@@ -1349,7 +1340,7 @@ void RequestModelsInSector_56bac0(int x, int y) {
 // frame when 0), streamed with flags; the triangle's far edge at 300 m on the side facing the ground
 // 0x56bb20
 void Func_56bb20(RwMatrix* m, int flags) {
-    RwCamera* cam = g_bfcd9c;
+    RwCamera* cam = gCamera.m_pRwCamera;
     float farDist = cam->farPlane;
     float wx = cam->viewWindow.x, wy = cam->viewWindow.y;
     float v[13][3];
@@ -1372,7 +1363,7 @@ void Func_56bb20(RwMatrix* m, int flags) {
     else {
         ClearScanCodes();
         gScanCode = 1;
-        cam = g_bfcd9c;
+        cam = gCamera.m_pRwCamera;
     }
     if (!m)
         m = &cam->object.object.parent->modelling;
@@ -1511,9 +1502,6 @@ void CChain::Func_56c180() {
 }
 
 // sets up (or, for a known id, resets to pos) the chain id; returns 0 when all 8 are in use
-extern char gCamMat[72]; // 0xbfce94
-char gCamMatrix2[192]; // 0xbfcedc
-char g_bfcdb8; // 0xbfcdb8 (the second matrix is used)
 unsigned short gLineIndices[70] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 32, 55050, 14755, 55050, 15523, 14564, 16862}; // 0x940160
 void Func_7612a0();                                               // 0x7612a0
 // debug outlines of the 8 records near the camera (32 points as a line list; type 6 also a line to
@@ -1524,7 +1512,7 @@ void Func_56cdc0() {
     for (CChain* rec = gChains; rec < gChains + 8; rec++) {
         if (!rec->type)
             continue;
-        if (!gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, gCamMat) && !(g_bfcdb8 && gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, gCamMatrix2)))
+        if (!gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, &gCamera.field_a4c) && !(gCamera.field_970 && gCamera.IsSphereVisibleM(&rec->pos[16], 20.0f, &gCamera.field_a94)))
             continue;
         CPlaceable* c = &gCamera;
         CVector* cp = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
@@ -2183,7 +2171,7 @@ CStatDisplayEntry gStatMessages_c0b428[0x80]; // 0xc0b428
 __declspec(noinline) void CheckStatMessages_56fed0();
 // 0x56fed0
 void CheckStatMessages_56fed0() {
-    if ((CPad::GetPad(0))->m_JustOutOfFrontEnd || !g_940296 || gCameraWideScreenOn || g_bd6f3e || Func_594c10() || g_c3647b)
+    if ((CPad::GetPad(0))->m_JustOutOfFrontEnd || !g_940296 || gCamera.field_3d || g_bd6f3e || Func_594c10() || g_c3647b)
         return;
     for (unsigned i = 0; i < gNumStatMessages_c0c6f8 && i < 0x80; i++) {
         CStatDisplayEntry& m = gStatMessages_c0b428[i];
@@ -2481,7 +2469,7 @@ void Func_594e20(char plus, short a, float b, float time);           // 0x594e20
 // the HUD's "stat increased" message for a changed stat (with the stat's display maximum)
 // 0x572370
 void DisplayStatUpdate(int how, unsigned stat, float value) {
-    if ((CPad::GetPad(0))->m_JustOutOfFrontEnd || !g_940296 || gCameraWideScreenOn || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
+    if ((CPad::GetPad(0))->m_JustOutOfFrontEnd || !g_940296 || gCamera.field_3d || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
         gStatMessageShown_c0c6fc = 0;
         return;
     }
@@ -4092,9 +4080,6 @@ extern CAudioEngine AudioEngine;                                                
 
 CEntity** gEntityOut_c09aa4; // 0xc09aa4
 extern float gTimeStep;               // 0xc0fd50
-extern char gCamMat[72];           // 0xbfce94
-extern char g_bfcdb8;                   // 0xbfcdb8
-extern char gCamMatrix2[192];           // 0xbfcedc
 extern unsigned short gLineIndices[70]; // 0x940160
 char gStatNameBuf[356]; // 0xbfe9b0
 char gStatValBuf_bfe850[352]; // 0xbfe850
@@ -4444,7 +4429,7 @@ void Func_5696b0(int x, int y) {
 
 // 0x56ae40
 int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix) {
-    RwCamera* cam = g_bfcd9c;
+    RwCamera* cam = gCamera.m_pRwCamera;
     CVector pts[13];
     pts[0].x = 0.0f;
     pts[0].y = 0.0f;
@@ -4467,7 +4452,7 @@ int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix) {
     } else {
         ClearScanCodes();
         gScanCode = 1;
-        cam = g_bfcd9c;
+        cam = gCamera.m_pRwCamera;
     }
     RwMatrix* mat = (RwMatrix*)(matrix ? (void*)matrix : (void*)&cam->object.object.parent->modelling);
     CVector* pos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -4618,8 +4603,8 @@ void CChain::Func_56c930() {
 
 // 0x56c9b0
 void CChain::Func_56c9b0() {
-    if (!gCamera.IsSphereVisibleM(&pos[16], 20.0f, gCamMat) &&
-        !(g_bfcdb8 && gCamera.IsSphereVisibleM(&pos[16], 20.0f, gCamMatrix2)))
+    if (!gCamera.IsSphereVisibleM(&pos[16], 20.0f, &gCamera.field_a4c) &&
+        !(gCamera.field_970 && gCamera.IsSphereVisibleM(&pos[16], 20.0f, &gCamera.field_a94)))
         return;
     CVector* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector diff;

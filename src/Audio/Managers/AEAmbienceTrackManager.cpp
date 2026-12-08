@@ -10,6 +10,8 @@
 #include <math.h>
 #include "Timer.h"
 #include "Zone.h"
+#include "Camera.h"
+#include "MenuMgr.h"
 // placeholder: the ambience track player (0x4e1900 per frame, 0x4e1040 picks the track): state +8
 // (0 start, 1 starting, 2 ready, 3 playing, 4..7 stopping, 8 idle), script track +0xc, the track's
 // resume time +0x10 / time stamp +0x14, volume +0x18 (dB), speed +0x1c, track +0x20
@@ -67,7 +69,7 @@ void CAEAmbienceTrackManager::StartTrackPlayback() {
 // the speed (0 while paused / in the menu)
 // 0x4e0fd0
 void CAEAmbienceTrackManager::CheckForPause() {
-    float v = (!gUserPause && !gCodePause && !g_c33a1d) ? m_FreqFactor : 0.0f;
+    float v = (!gUserPause && !gCodePause && !gMenu.field_e5) ? m_FreqFactor : 0.0f;
     AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
     AEAudioHardware.SetChannelFrequencyScalingFactor((unsigned short&)m_HwClientHandle, 0, v);
 }
@@ -76,8 +78,8 @@ void CAEAmbienceTrackManager::CheckForPause() {
 class CAudioEngine; // Audio.h
 int Func_56f630();  // 0x56f630
 
-static inline CVector* CamPos_4e1() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos; }
-static inline float CamZ_4e1() { return gCamera.m_matrix ? gCamera.m_matrix->pos.z : gCamPos.z; }
+static inline CVector* CamPos_4e1() { return gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos(); }
+static inline float CamZ_4e1() { return gCamera.m_matrix ? gCamera.m_matrix->pos.z : gCamera.m_placement.z; }
 
 // picks the track (script, ambient level, audio zone, or the sea / altitude one 0xae) and fades
 // its volume / speed; a zone may want a radio station instead
@@ -242,8 +244,8 @@ chosen:
         return;
     }
     if (gUnderWaterness < 0.5f) {
-        float dz = CamZ_4e1() - gWavyWaterLevel;
-        float dist = (float)(sqrtf(dz * dz + g_bfc52c * g_bfc52c) / 1.75);
+        float dz = CamZ_4e1() - gCamera.m_fWavyWaterLevel;
+        float dist = (float)(sqrtf(dz * dz + gCamera.m_fDistToWavyWater * gCamera.m_fDistToWavyWater) / 1.75);
         vol = (float)(GetDistanceAttenuation(dist) - 12.0);
         speed = 1.0f;
         if (vol <= -34.0f) {
@@ -320,7 +322,7 @@ chosen:
 // stream state with the channel's state (-2 ready, -6 stopped, -7 failed)
 // 0x4e1900
 void CAEAmbienceTrackManager::Service(int streamState) {
-    if (!AudioEngine.IsCutsceneTrackActive() && !gUserPause && !gCodePause && !g_c33a1d)
+    if (!AudioEngine.IsCutsceneTrackActive() && !gUserPause && !gCodePause && !gMenu.field_e5)
         UpdateAmbienceTrackAndVolume();
     switch (m_AmbienceStatus) {
         case 0: {

@@ -68,15 +68,12 @@
 #include "unit_568ca0.h"
 #include "unit_734240.h"
 int gSaveSlotState[8]; // 0xca3c54
-char gBigMsg0_c35e68[128]; // 0xc35e68
-char gBigMsg3_c35fe8[128]; // 0xc35fe8
 char gGxtBuf[552]; // 0xca7c48
 CMouseControllerState gMouseCur; // 0xc007b8
 CMouseControllerState gMouseOld; // 0xc007cc
 CHudColours gHudColours; // 0xc3633c
 CGammaControl gGammaControl; // 0xd1dc80
 int gScreenW; // 0xca3db0
-char gCameraWideScreenOn; // 0xbfc485
 unsigned gTime2; // 0xc0fd78
 char g_c354bb; // 0xc354bb
 unsigned short gTimerFlash_c354bc[4]; // 0xc354bc
@@ -94,8 +91,7 @@ short gW_c35598; // 0xc35598
 char gArr_c355a8[0x190]; // 0xc355a8
 char gArr_c35738[0x190]; // 0xc35738
 char gArr_c358c8[0x190]; // 0xc358c8
-char g_c35de8; // 0xc35de8
-char g_c36068_595[0x80]; // 0xc36068
+char g_c35de8[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
 char gArr_c36168[0x190]; // 0xc36168
 const char* gField_c362fc; // 0xc362fc
 unsigned char g_cb92d3; // 0xcb92d3
@@ -105,16 +101,7 @@ extern char gMsg[8]; // 0x9e3aa4
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
 extern short g_c004d8;            // 0xc004d8
 extern short g_c00748;            // 0xc00748
-char g_c007bb; // 0xc007bb
-char g_c007cf; // 0xc007cf
-char g_c007bc; // 0xc007bc
-char g_c007d0; // 0xc007d0
-char g_c007bd; // 0xc007bd
-char g_c007d1; // 0xc007d1
-char g_c007be; // 0xc007be
-char g_c007d2; // 0xc007d2
 int gHelpState; // 0xc3559c
-char g_c35ee8; // 0xc35ee8
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 extern bool g_counterSuspendEnabled;  // 0xc0fd38
@@ -394,7 +381,6 @@ char g_cb92d2; // 0xcb92d2
 float g_940130 = 1.2f; // 0x940130
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
-int gSaveSlots_ca3c50[1]; // 0xca3c50
 #define gTime2 gTime2
 extern CAudioEngine AudioEngine;           // 0x93c998
 unsigned char gPlayerIndex; // 0xc100bc current player index
@@ -1463,7 +1449,7 @@ void CMenuMgr::Func_58a690() {
     if (!this->field_5c || (page = this->m_nCurrentScreen) == 0x29 || page == 0x10 || page == 0x16) {
         CPad::GetPad(this->m_nPlayerNumber);
         if (!gNewKeyState.extended[0] || gOldKeyState.extended[0] || gReplayMode == 1 ||
-            (gCameraWideScreenOn && !this->m_bMenuAccessWidescreen))
+            (gCamera.field_3d && !this->m_bMenuAccessWidescreen))
             goto check_requests;
         goto check_audio;
     }
@@ -2041,7 +2027,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             Font_736ef0(1);
             int n = i;
             bool named = false;
-            if (gSaveSlots_ca3c50[i] == 0) {
+            if (gSaveSlotState[i - 1] == 0) {
                 n = i - 1;
                 SaveSlotName(n);
                 sprintf(gStatNameBuf, "%s", GxtToAnsi(SaveSlotName(n), 0));
@@ -2053,7 +2039,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 }
                 value = SaveSlotDate_636ae0(n);
                 named = *text != 0;
-            } else if (gSaveSlots_ca3c50[i] == 2 && (text = gText.Get("FESZ_CS")) != 0)
+            } else if (gSaveSlotState[i - 1] == 2 && (text = gText.Get("FESZ_CS")) != 0)
                 named = *text != 0;
             if (!named) {
                 sprintf(gStatNameBuf, "FEM_SL%d", n);
@@ -2158,7 +2144,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         }
         if (text) {
             float x, y;
-            if (gSaveSlots_ca3c50[i] == 0 && type >= 1 && type <= 8) {
+            if (gSaveSlotState[i - 1] == 0 && type >= 1 && type <= 8) {
                 y = Func_587080((float)ey);
                 x = Func_587040((float)ex + Func_587040(25.0f));
                 PrintString(x, y, text);
@@ -2361,7 +2347,7 @@ void CMenuMgr::Func_58f230(char down, char up, char enter, char back, char lr) {
         if (!back) {
             signed char target = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].type;
             int ev = 1;
-            if (!this->field_f0 && target >= 1 && target <= 8 && gSaveSlots_ca3c50[this->m_nCurrentScreenItem])
+            if (!this->field_f0 && target >= 1 && target <= 8 && gSaveSlotState[this->m_nCurrentScreenItem - 1])
                 ev = 4;
             AudioEngine.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
         }
@@ -2598,7 +2584,7 @@ void CMenuMgr::Func_5900c0() {
 
 // 0x590230
 bool CPad::Func_590230() {
-    if (g_c007bb && !g_c007cf) {
+    if (gMouseCur.wheelUp && !gMouseOld.wheelUp) {
         return true;
     }
     return false;
@@ -2606,7 +2592,7 @@ bool CPad::Func_590230() {
 
 // 0x590250
 bool CPad::Func_590250() {
-    if (g_c007bc && !g_c007d0) {
+    if (gMouseCur.wheelDown && !gMouseOld.wheelDown) {
         return true;
     }
     return false;
@@ -2614,7 +2600,7 @@ bool CPad::Func_590250() {
 
 // 0x590270
 bool CPad::Func_590270() {
-    if (g_c007bd && !g_c007d1) {
+    if (gMouseCur.x1 && !gMouseOld.x1) {
         return true;
     }
     return false;
@@ -2622,7 +2608,7 @@ bool CPad::Func_590270() {
 
 // 0x590290
 bool CPad::Func_590290() {
-    if (g_c007be && !g_c007d2) {
+    if (gMouseCur.x2 && !gMouseOld.x2) {
         return true;
     }
     return false;
@@ -2824,7 +2810,6 @@ unsigned g_c354b0; // 0xc354b0
 int g_c354ac; // 0xc354ac
 unsigned g_c354a8; // 0xc354a8
 unsigned g_c354a4; // 0xc354a4
-extern char gMapDrawing;                                                            // 0xc33991
 unsigned gMapLastInput; // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
 int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display, const char* name); // 0x5a09f0
@@ -2844,7 +2829,7 @@ void CMenuMgr::MapPageInput_58b040() {
     if ((signed char)this->m_nSysMenu >= 0 || (gNewKeyState.standardKeys[32] && gOldKeyState.standardKeys[32]))
         gta_missing_at(0x58c505, "map blip filter menu");
 
-    gMapDrawing = 1;
+    gMenu.m_bDrawingMap = 1;
     if (((pad->field_22 && !pad->field_52) || (Func_586a90() && !gMouseCur.lmb) ||
          (gNewKeyState.standardKeys[84] && !gOldKeyState.standardKeys[84]) || (gNewKeyState.standardKeys[116] && !gOldKeyState.standardKeys[116])) &&
         !g_abbe21[0] && !g_abbe21[3]) {
@@ -3008,7 +2993,7 @@ void CMenuMgr::MapPageInput_58b040() {
         this->m_bMapLegend = !this->m_bMapLegend;
     if (tick)
         gMapLastInput = now;
-    gMapDrawing = 0;
+    gMenu.m_bDrawingMap = 0;
 }
 
 static bool IsSliderAction_593ec0(unsigned char a) {
@@ -3993,7 +3978,7 @@ void Func_5948e0() {
     gVehNameFade = 0;
     gVehNameState = 0;
     memset(gArr_c36168, 0, 0x190);
-    memset(((char(*)[0x80])&g_c35de8), 0, 0x380); // all 7 entries
+    memset(g_c35de8, 0, 0x380); // all 7 entries
     gHelpYOff = 150.0f;
     gArr_c3550c[0] = 0.0f;
     gF_c354cc = 0.0f;
@@ -4066,7 +4051,7 @@ void Func_594b00(bool keep) {
     memset(gArr_c36168, 0, 0x190);
     for (int i = 0; i < 7; i++) {
         if (gArr_c3550c[i] == 0.0f && (!keep || (i != 1 && i != 4)))
-            memset(((char(*)[0x80])&g_c35de8)[i], 0, 0x80);
+            memset(g_c35de8[i], 0, 0x80);
     }
 }
 
@@ -4104,7 +4089,7 @@ int Func_594860(int value) { return (unsigned)value - 10 <= 5; }
 
 // 0x594cb0
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief) {
-    if (gBigMsg3_c35fe8[0] || gMsg[0] || gReplayMode == 1 || g_bd6f3d)
+    if (g_c35de8[4][0] || gMsg[0] || gReplayMode == 1 || g_bd6f3d)
         return;
     memset(gArr_c355a8, 0, 400);
     memset(gArr_c35738, 0, 400);
@@ -4153,8 +4138,7 @@ void SetHelpMessage_595090(const char* s) {
     gArr_c36168[i] = 0;
 }
 
-char g_c35a68_595[640]; // 0xc35a68 (parallel to 0xc35de8)
-char g_c35ce8_595[0x80]; // 0xc35ce8
+char g_c35a68_595[0x380]; // 0xc35a68 (parallel to 0xc35de8: 7 slots of 0x80)
 extern float g_c354c8;            // 0xc354c8
 extern short g_c36304;            // 0xc36304
 // text into a free slot (5: also 0xc35ce8 / 0xc36068, restarting 0xc354c8 when it changed; other
@@ -4166,28 +4150,28 @@ void SetBigMessage(char* text, unsigned short slot) {
     unsigned short i = 0;
     if (slot == 5) {
         for (; i < 0x80 && text[i]; i++) {
-            if (text[i] != g_c35ce8_595[i]) {
+            if (text[i] != g_c35a68_595[5 * 0x80 + i]) {
                 g_c354c8 = 0.0f;
                 g_c36304 = 0;
             }
-            g_c36068_595[i] = text[i];
-            g_c35ce8_595[i] = text[i];
+            g_c35de8[5][i] = text[i];
+            g_c35a68_595[5 * 0x80 + i] = text[i];
         }
     } else {
         for (; i < 0x80 && text[i]; i++)
-            ((char(*)[0x80])&g_c35de8)[slot][i] = text[i];
+            g_c35de8[slot][i] = text[i];
         text[0] = 0;
     }
-    ((char(*)[0x80])&g_c35de8)[slot][i] = 0;
+    g_c35de8[slot][i] = 0;
     (&g_c35a68_595[0])[slot * 0x80 + i] = 0;
 }
 
 // 0x5951b0
 void Func_5951b0() {
     gArr_c3550c[2] = 0.0f;
-    g_c35ee8 = 0;
+    g_c35de8[2][0] = 0;
     gArr_c3550c[0] = 0.0f;
-    g_c35de8 = 0;
+    g_c35de8[0][0] = 0;
 }
 
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
@@ -4290,7 +4274,6 @@ extern int gScreenH;                    // 0xca3db4
 unsigned Func_41cbe0();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 
-int g_c3395c; // 0xc3395c radar mode (1 no frame, 2 off)
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
 void Func_5a59f0();                 // 0x5a59f0: radar blips
 static CVector* EntPos_5966(CPlaceable* e) {
@@ -4302,12 +4285,12 @@ static CVector* EntPos_5966(CPlaceable* e) {
 // black disc quarters; then the blips (0x5a59f0)
 // 0x5966f0
 void Func_5966f0() {
-    if (g_9e22a4 == 1 || g_9e22a4 == 2 || g_c3395c == 2 || (gFlashItem == 8 && !(gFrameCounter & 8)))
+    if (g_9e22a4 == 1 || g_9e22a4 == 2 || gMenu.field_24 == 2 || (gFlashItem == 8 && !(gFrameCounter & 8)))
         return;
     RwRenderStateSet(9, 2);
     RwRenderStateSet(7, 1);
     Func_5a3fb0();
-    if (g_c3395c != 1) {
+    if (gMenu.field_24 != 1) {
         if (VEH_5966 && VEH_5966->m_nVehicleSubType == 4 && VEH_5966->m_modelIndex != 0x21b) {
             CMatrix* m1 = VEH_5966->m_matrix;
             CMatrix* m2 = VEH_5966->m_matrix;
@@ -4595,7 +4578,7 @@ float Func_594c20(unsigned char player, float y, char a); // 0x594c20
 // 0x597560
 void Func_597560() {
     COnscreenTimer* t = &gOnscreenTimer;
-    if (gBigMsg3_c35fe8[0] && !g_c354d3)
+    if (g_c35de8[4][0] && !g_c354d3)
         return;
     if (gMsg[0])
         return;
@@ -4699,7 +4682,6 @@ extern float g_9409e8;                     // 0x9409e8 (box width, 200 by defaul
 extern float gHelpYOff;                    // 0x9409ec
 extern float gTimeStep;                    // 0xc0fd50
 extern char g_bd6f3d;                      // 0xbd6f3d
-extern char g_c33983;                      // 0xc33983
 extern char gStatNameBuf[356];                    // 0xbfe9b0
 void Func_736da0(float a);                 // 0x736da0
 float Func_56f540(unsigned short stat);   // 0x56f540
@@ -4758,7 +4740,7 @@ void Func_597b40() {
             }
             break;
         case 2:
-            if (gCameraWideScreenOn)
+            if (gCamera.field_3d)
                 break;
             gHelpFade += Func_41cbe0() * 2;
             if ((float)gHelpFade > 0.0f) {
@@ -4769,7 +4751,7 @@ void Func_597b40() {
             break;
         case 3:
             gHelpFade -= Func_41cbe0() * 2;
-            if ((float)gHelpFade < 0.0f || gCameraWideScreenOn) {
+            if ((float)gHelpFade < 0.0f || gCamera.field_3d) {
                 gHelpState = 0;
                 gHelpFade = 0;
             }
@@ -4794,7 +4776,7 @@ void Func_597b40() {
     unsigned short stat = (unsigned short)gW_c35598;
     CRGBA c(0, 0, 0, 0);
     if (!stat) {
-        if (g_c35de8 || gBigMsg3_c35fe8[0] || gMsg[0])
+        if (g_c35de8[0][0] || g_c35de8[4][0] || gMsg[0])
             goto done;
         Font_736ef0(1);
         FontSetBackground(0);
@@ -4808,7 +4790,7 @@ void Func_597b40() {
         Func_736eb0(CRGBA(0, 0, 0, (unsigned char)(int)alpha));
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
         unsigned char off = 0;
-        if (gCameraWideScreenOn && !g_c33983)
+        if (gCamera.field_3d && !gMenu.m_bWidescreenOn)
             off = 0x38;
         double kh = gScreenH / 448.0;
         PrintString((float)(SW / 640.0 * 34.0),
@@ -4816,7 +4798,7 @@ void Func_597b40() {
                     gArr_c355a8);
         Font_736d70((float)SW);
     } else {
-        if (gCameraWideScreenOn)
+        if (gCamera.field_3d)
             goto done;
         if (stat < 10)
             sprintf(gStatNameBuf, "STAT00%d", stat);
@@ -4909,7 +4891,6 @@ void Func_5985a0(int beforeFade) {
 }
 
 int CGameLogic_IsCoopGameGoingOn();              // 0x444000
-extern char gSubtitles;         // 0xc3397c
 extern char g_bd6f3d;           // 0xbd6f3d
 char g_c36324_598; // 0xc36324 (the subtitle was drawn in a cutscene)
 extern char g_abbe37;           // 0xabbe37 (script-set subtitle position)
@@ -4921,7 +4902,7 @@ char g_c36302; // 0xc36302 (a wider HUD element shown)
 void Func_598790() {
     if (!gArr_c36168[0])
         return;
-    if (g_c35ee8 && !(char)CGameLogic_IsCoopGameGoingOn())
+    if (g_c35de8[2][0] && !(char)CGameLogic_IsCoopGameGoingOn())
         return;
     if (gVehNameState)
         gVehNameState = 3;
@@ -4937,9 +4918,9 @@ void Func_598790() {
     Func_736e40(2);
     Font_736db0(CRGBA(0, 0, 0, 0xff));
     float x, y;
-    if (gCameraWideScreenOn) {
+    if (gCamera.field_3d) {
         g_c36324_598 = 1;
-        if (!gSubtitles && g_bd6f3d) {
+        if (!gMenu.m_bShowSubtitles && g_bd6f3d) {
             Func_736e40(0);
             return;
         }
@@ -4979,14 +4960,13 @@ void Func_598790() {
 extern float gTimeStep;                // 0xc0fd50
 float g_c354f0_598; // 0xc354f0 (slide position)
 float g_c354d4_598; // 0xc354d4 (alpha)
-char gBigMsg2[128]; // 0xc35f68 (text slot 2)
 // the slot 0 text (0xc35de8) at the screen centre (10 of 448 above the middle; 25 lower with a slot 2 / 4
 // text, 15 higher when it takes several lines): placed on its first frame, then it slides / fades in,
 // holds 120 frames and fades out
 // 0x598c10
 void Func_598c10() {
     static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 10.0;
-    if (!g_c35de8) {
+    if (!g_c35de8[0][0]) {
         gArr_c3550c[0] = 0.0f;
         return;
     }
@@ -4995,11 +4975,11 @@ void Func_598c10() {
         g_c354f0_598 = -60.0f;
         gArr_c3550c[0] = 1.0f;
         g_c354d4_598 = 0.0f;
-        if (gBigMsg2[0] || g_c36068_595[0])
+        if (g_c35de8[3][0] || g_c35de8[5][0])
             y = (float)((float)(gScreenH / 2) - k * 10.0 + k * 25.0);
-        else if (g_c35ee8)
+        else if (g_c35de8[2][0])
             y = (float)((float)(gScreenH / 2) - k * 10.0);
-        else if (GetNumberLines_738050((float)(SW / 2), (float)((float)(gScreenH / 2) - k * 10.0), &g_c35de8) > 1)
+        else if (GetNumberLines_738050((float)(SW / 2), (float)((float)(gScreenH / 2) - k * 10.0), g_c35de8[0]) > 1)
             y = (float)((float)(gScreenH / 2) - k * 10.0 - k * 15.0);
         else
             y = (float)((float)(gScreenH / 2) - k * 10.0);
@@ -5031,10 +5011,10 @@ void Func_598c10() {
         }
         if (!(0.0f < g_c354d4_598)) {
             g_c354d4_598 = 0.0f;
-            g_c35de8 = 0;
+            g_c35de8[0][0] = 0;
         }
     }
-    PrintString((float)(w / 2), y, &g_c35de8);
+    PrintString((float)(w / 2), y, g_c35de8[0]);
 }
 
 float g_c354dc_599; // 0xc354dc (text alpha)
@@ -5043,7 +5023,7 @@ extern float gTimeStep;    // 0xc0fd50
 // 0x599020
 void Func_599020() {
     unsigned int c; // CRGBA without a constructor call: GetRGB fills it
-    if (g_c35ee8) {
+    if (g_c35de8[2][0]) {
         static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 30.0;
         if (gArr_c3550c[2] == 0.0f) {
             gArr_c3550c[2] = 1.0f;
@@ -5053,7 +5033,7 @@ void Func_599020() {
             if (g_c35a58)
                 g_c35a58 = 0;
             // the original computes y twice here (g_c35de8 picks which copy); the copies are identical
-            if (g_c35de8) {
+            if (g_c35de8[0][0]) {
                 y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 30.0;
                 return;
             }
@@ -5072,15 +5052,13 @@ void Func_599020() {
         Font_736e60(3);
         Font_736db0(CRGBA(0, 0, 0, (unsigned char)g_c354dc_599));
         FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 4, (unsigned char)g_c354dc_599));
-        PrintStringFromBottom_738290((float)(SW / 2), y, &g_c35ee8);
+        PrintStringFromBottom_738290((float)(SW / 2), y, g_c35de8[2]);
         return;
     }
     gArr_c3550c[2] = 0.0f;
 }
 
 extern char g_abb8f6;                  // 0xabb8f6 (which pass draws the style 3 text)
-extern char gBigMsg2[128];                // 0xc35f68
-char gBigMsg5_c360e8[128]; // 0xc360e8
 static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     Font_736e90(0, 0);
     FontSetBackground(0);
@@ -5100,23 +5078,23 @@ static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigne
 // 0x5992a0
 void Func_5992a0(int a) {
     char after = (char)a;
-    if (after == g_abb8f6 && !gBigMsg0_c35e68[0] && gBigMsg3_c35fe8[0]) {
+    if (after == g_abb8f6 && !g_c35de8[1][0] && g_c35de8[4][0]) {
         BigMsgFont_599(0.6f, 1.35f, 350.0f, 2, 6);
-        PrintStringFromBottom_738290((float)(SW / 2), (float)(SH / 448.0 * 140.0), gBigMsg3_c35fe8);
+        PrintStringFromBottom_738290((float)(SW / 2), (float)(SH / 448.0 * 140.0), g_c35de8[4]);
     }
     if (!after)
         return;
-    if (gBigMsg5_c360e8[0]) {
+    if (g_c35de8[6][0]) {
         BigMsgFont_599(1.0f, 1.8f, 500.0f, 3, 3);
-        PrintString((float)(SW / 2), (float)(SH / 448.0 * 60.0), gBigMsg5_c360e8);
+        PrintString((float)(SW / 2), (float)(SH / 448.0 * 60.0), g_c35de8[6]);
     }
-    if (gBigMsg2[0]) {
+    if (g_c35de8[3][0]) {
         BigMsgFont_599(0.6f, 1.35f, 500.0f, 2, 6);
-        PrintString((float)(SW / 2), (float)(SH / 448.0 * 155.0), gBigMsg2);
+        PrintString((float)(SW / 2), (float)(SH / 448.0 * 155.0), g_c35de8[3]);
     }
     if (g_c354c8 > 0.0f)
         g_c354c8 = g_c354c8 - (float)(unsigned)(__int64)(gTimeStep / 50.0 * 1000.0);
-    if (!g_c36068_595[0] || g_c354c8 > 0.0f)
+    if (!g_c35de8[5][0] || g_c354c8 > 0.0f)
         return;
     switch (g_c36304) {
         case 0:
@@ -5151,7 +5129,7 @@ void Func_5992a0(int a) {
             break;
         }
     }
-    if (gBigMsg0_c35e68[0])
+    if (g_c35de8[1][0])
         return;
     Font_736e90(0, 0);
     Func_736c20((float)(SW / 640.0 * 0.6000000238418579), (float)(SH / 448.0 * 1.350000023841858));
@@ -5163,7 +5141,7 @@ void Func_5992a0(int a) {
     CRGBA c(0, 0, 0, 0xff);
     Font_736db0(c);
     FontSetColor(*gHudColours.GetRGBA(&c, 4));
-    PrintString((float)(SW / 2), (float)(SH / 448.0 * 217.0), g_c36068_595);
+    PrintString((float)(SW / 2), (float)(SH / 448.0 * 217.0), g_c35de8[5]);
 }
 
 float g_c354f4_599; // 0xc354f4 (slide position)
@@ -5172,7 +5150,7 @@ float g_c354d8_599; // 0xc354d8 (alpha)
 // shows 120 frames (0xc35510 counts the time step), then fades by the frame time and ends
 // 0x5998d0
 void Func_5998d0() {
-    if (gBigMsg0_c35e68[0]) {
+    if (g_c35de8[1][0]) {
         if (gArr_c3550c[1] == 0.0f) {
             g_c354f4_599 = -60.0f;
             g_c35a58 = 0;
@@ -5198,7 +5176,7 @@ void Func_5998d0() {
             }
             if (g_c354d8_599 <= 0.0f) {
                 g_c354d8_599 = 0.0f;
-                gBigMsg0_c35e68[0] = 0;
+                g_c35de8[1][0] = 0;
                 gArr_c3550c[1] = 0.0f;
             }
         }
@@ -5209,7 +5187,7 @@ void Func_5998d0() {
             FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 6, (unsigned char)g_c354d8_599));
         }
         PrintStringFromBottom_738290((float)(SW - SW / 640.0 * 20.0),
-                                     (float)(gScreenH - gScreenH / 448.0 * 115.0), gBigMsg0_c35e68);
+                                     (float)(gScreenH - gScreenH / 448.0 * 115.0), g_c35de8[1]);
         Font_736e60(0);
     } else {
         gArr_c3550c[1] = 0.0f;
@@ -5226,9 +5204,9 @@ void Func_599b80() {
         return;
     if ((!FindPlayerVehicle(-1, false) || ((FindPlayerVehicle(-1, false))->m_nVehicleSubType != 4 &&
                                      (FindPlayerVehicle(-1, false))->m_nVehicleSubType != 3)) &&
-        !g_bd6f3e && !g_c33994 && !gCameraWideScreenOn && !g_c354bb)
+        !g_bd6f3e && !gMenu.field_5c && !gCamera.field_3d && !g_c354bb)
         Func_596e00();
-    if (!g_c35de8)
+    if (!g_c35de8[0][0])
         Func_5985a0(0);
     if (!g_abb8eb)
         Func_598790();
@@ -5385,8 +5363,6 @@ void Func_59a0f0() {
 
 struct CTask;
 struct CWeaponInfo;
-extern unsigned char gActiveCam;                       // 0xbfc4a1
-extern char g_bfc4a0;                                  // 0xbfc4a0
 extern float g_bfc054;                                 // 0xbfc054 (the scope centre, screen fraction)
 extern float g_bfc050;                                 // 0xbfc050
 int g_abbe14; // 0xabbe14 (crosshair forced: 2 the textured one)
@@ -5394,7 +5370,7 @@ extern float gNearClip;                                // 0xccef2c (sprite near 
 char** g_c36314_59a; // 0xc36314 (the default crosshair texture)
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
-#define CAMMODE_59A (gCamera.m_cams[gActiveCam].m_nMode)
+#define CAMMODE_59A (gCamera.m_cams[gCamera.m_nActiveCam].m_nMode)
 static inline int Weapon_59a(CPlayerPed* p) {
     CPed* ped = (CPed*)p;
     return ped->m_weapons[ped->m_currentWeaponSlot].type;
@@ -5427,7 +5403,7 @@ void Func_59a7f0() {
         if ((m == 0x35 || m == 0x37 || m == 0x41) && ped->m_pedState != 0x3b && ped->m_pedState != 0x39) {
             int w = WEAPON_59A(ped);
             if ((w >= 0x16 && w <= 0x1f) || w == 0x20 || w == 0x21 || w == 0x26 || w == 0x25) {
-                if (m == 0x35 && g_bfc4a0)
+                if (m == 0x35 && gCamera.m_bTransitionState)
                     scope = false;
                 else
                     scope = true;
@@ -5753,8 +5729,6 @@ void Func_59b2f0() {
 #undef FADESTEP_59B
 #undef FADECLAMP_59B
 
-extern char g_c3396b;         // 0xc3396b
-char g_c33959_59c; // 0xc33959
 extern char g_c36302;         // 0xc36302
 char g_c36339_59c; // 0xc36339
 char g_c3647b; // 0xc3647b
@@ -5774,7 +5748,7 @@ bool SkipCanBeActivated();           // 0x444250
 // the HUD draw (behavioural): render states, then the HUD parts unless a cutscene / menu flag is set
 // 0x59c440
 void Func_59c440() {
-    if (gReplayMode == 1 || g_d16229 || g_c3396b || g_bfc07c == gFrameCounter)
+    if (gReplayMode == 1 || g_d16229 || gMenu.m_bActivateMenuNextFrame || g_bfc07c == gFrameCounter)
         return;
     RwRenderStateSet(9, 1);
     RwRenderStateSet(0xc, 0);
@@ -5788,9 +5762,9 @@ void Func_59c440() {
     RwRenderStateSet(7, 1);
     RwRenderStateSet(0x1d, 5);
     RwRenderStateSet(0x1e, 0);
-    if (!gCameraWideScreenOn) {
+    if (!gCamera.field_3d) {
         Func_59a7f0();
-        if (g_c33959_59c && g_abbe20) {
+        if (gMenu.m_bHudOn && g_abbe20) {
             Func_59b2f0();
             Func_59a0f0();
         }
@@ -5798,7 +5772,7 @@ void Func_59c440() {
             Func_597240();
         Func_597560();
     }
-    if (!g_c35528 && !gCameraWideScreenOn) {
+    if (!g_c35528 && !gCamera.field_3d) {
         if (CPad::GetPad(0)->GetDisplayVitalStats(FindPlayerPed(-1)) &&!FindPlayerVehicle(-1, false)) {
             g_c36302 = 1;
             Func_595890();
@@ -5815,11 +5789,11 @@ void Func_59c440() {
         } else
             g_c36339_59c = 0;
     }
-    if ((char)gB_c35529 == 1 && !gCameraWideScreenOn)
+    if ((char)gB_c35529 == 1 && !gCamera.field_3d)
         DrawBlipMarkers();
     if (gUserPause)
         return;
-    if (!g_c35de8) {
+    if (!g_c35de8[0][0]) {
         if (g_c3647b)
             Func_59f6f0(-99);
         Func_5985a0(1);
@@ -6553,7 +6527,7 @@ bool CMenuMgr::CheckMissionPackValidMenu() {
 // a help message (text key) shown for time ms (sign '+'/'-' in front), unless the same one is up
 // 0x594e20
 void Func_594e20(char plus, short a, float b, float time) {
-    if (gBigMsg3_c35fe8[0] || gMsg[0] || gReplayMode == 1 || g_bd6f3e)
+    if (g_c35de8[4][0] || gMsg[0] || gReplayMode == 1 || g_bd6f3e)
         return;
     memset(gArr_c355a8, 0, 400);
     memset(gArr_c35738, 0, 400);
@@ -6580,7 +6554,7 @@ int GxtStrlen(const char* s); // 0x6cb670
 // 0x594f60
 void Func_594f60(const char* text, int number, unsigned char a, char quick) {
     char buf[0x320];
-    if (gBigMsg3_c35fe8[0] || gMsg[0] || gReplayMode == 1 || g_bd6f3e)
+    if (g_c35de8[4][0] || gMsg[0] || gReplayMode == 1 || g_bd6f3e)
         return;
     InsertNumbers(text, number, -1, -1, -1, -1, -1, buf);
     GxtStrlen(buf);
@@ -7731,7 +7705,7 @@ static inline void StatBar_595(float x, short y, short barX, short barOff, float
 // weapon's skill, then stats 0x16, 0x17, 0x15, 0x19, and the day of the week
 // 0x595890
 void Func_595890() {
-    if (gReplayMode == 1 || gCameraWideScreenOn)
+    if (gReplayMode == 1 || gCamera.field_3d)
         return;
     CPlayerPed* ped = FindPlayerPed(-1);
     int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type; // the current slot's weapon type

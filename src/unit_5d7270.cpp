@@ -60,6 +60,7 @@
 #include "AnimManager.h"
 #include "LinkList.h"
 #include "rw_api.h"
+#include "MenuMgr.h"
 unsigned short g_93fd80 = 65535; // 0x93fd80
 unsigned short g_93fd88 = 65535; // 0x93fd88
 unsigned short g_93fd8c = 65535; // 0x93fd8c
@@ -203,7 +204,6 @@ tSpriteNameMask gHudSpriteNames[6] = {{"fist", "fistm"}, {"siteM16", "siteM16m"}
 
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
-extern char g_c33995;                          // 0xc33995
 extern float g_bfc050;                         // 0xbfc050
 extern float g_bfc054;                         // 0xbfc054
 extern float g_bfc058;                        // 0xbfc058
@@ -1311,7 +1311,7 @@ void CCamera::Func_5d99d0() {
     this->field_56 = 0;
     this->field_154 = 1.0f;
     this->m_fPedOrientForBehindOrInFront = 0.0f;
-    if (!g_c33995) {
+    if (!gMenu.m_bStartGameLoading) {
         this->m_bFading = 0;
         g_ccef37 = 0;
         this->m_fFadeAlpha = 0.0f;
@@ -1321,7 +1321,7 @@ void CCamera::Func_5d99d0() {
         g_bfc05c = 0.0025f;
         g_bfc058 = 0.0015f;
     }
-    if (g_c33995 == 1)
+    if (gMenu.m_bStartGameLoading == 1)
         this->m_fTimeToFadeMusic = 0.0f;
     this->m_fPedZoomValueScript = 0.0f;
     this->m_fCarZoomValueScript = 0.0f;
@@ -1726,7 +1726,6 @@ int g_94d27c_5da = 8; // 0x94d27c
 int g_94d280_5da = 8; // 0x94d280
 int g_94d284_5da = 8; // 0x94d284
 extern char g_cdb1f6;     // 0xcdb1f6
-int g_c33974; // 0xc33974
 // stream.ini (game folder): memory, devkit_memory (wins over memory), vehicles and post effect values
 // 0x5da210
 void Func_5da210() {
@@ -1763,7 +1762,7 @@ void Func_5da210() {
         else if (!_stricmp(key, "pe_bRadiosity"))
             g_cdb1f6 = atoi(v) != 0;
         else if (!_stricmp(key, "def_brightness_pal"))
-            g_c33974 = atoi(v);
+            gMenu.field_3c = atoi(v);
     }
     FileClose(f);
 }

@@ -30,7 +30,6 @@
 #include "rw_api.h"
 #include "RpHAnimHierarchy.h"
 #include "RwMatrixWeights.h"
-extern float g_bfc538;                 // 0xbfc538
 void AddTxdRef(int);                   // 0x766060
 int IsMatFxAtomic(RpAtomic*);                  // 0x5f1910
 void Func_5f18a0(RpAtomic*);                 // 0x5f18a0
@@ -826,16 +825,16 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(RwObject* clump) {
     return m_pHitColModel;
 }
 
-// searches the frame tree for the frame with hierarchy id data[0], stored in data[1]
+// searches the frame tree for the frame with hierarchy id data->id, stored in data->found
 // 0x4cf3b0
 RwFrame* FindFrameByIdCB(RwFrame* frame, void* data) {
-    void** d = (void**)data;
-    if ((intptr_t)d[0] == GetFrameHierarchyId(frame)) {
-        d[1] = frame;
+    FrameSearch* d = (FrameSearch*)data;
+    if (d->id == GetFrameHierarchyId(frame)) {
+        d->found = frame;
         return 0;
     }
     RwFrameForAllChildren(frame, FindFrameByIdCB, data);
-    return d[1] ? 0 : frame;
+    return d->found ? 0 : frame;
 }
 
 void* CreateRtAnimation(RpHAnimHierarchy* hanim);                     // 0x4e0290

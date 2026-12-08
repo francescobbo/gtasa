@@ -597,7 +597,6 @@ void CEventHandler::ComputeDeathResponse(CEvent* ev, CTask* active, CTask* simpl
     m_EventResponseTask = t;
 }
 
-extern unsigned char gActiveCam; // 0xbfc4a1 current camera index
 float g_9484d0 = 60.0f; // 0x9484d0
 extern float g_9484d4;           // 0x9484d4
 extern const int g_8ba7a4; // 0x8ba7a4 (1000000, .rdata int) defined in unit_682ed0.cpp (a definition here folds the constant into pushes at 0x4c2c10)
@@ -621,7 +620,7 @@ void CEventHandler::ComputeDeadPedResponse(CEvent* ev, CTask* active, CTask* sim
             return;
         if (gIkMgr.Func_635f30(ped))
             return;
-        CCam* cam = &gCamera.m_cams[gActiveCam];
+        CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         unsigned short mode = cam->m_nMode;
         if (mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x10 || mode == 0x2d)
             return;
