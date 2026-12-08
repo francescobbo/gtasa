@@ -15,6 +15,26 @@
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);                        // 0x613a80
 
+// This unit inlines these ctors (0x6a3e00, 0x6a4140, 0x6a43f0, 0x6a5760 are their out-of-line copies, in other units): it saw inline definitions, theirs a declaration only.
+inline CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) {
+    m_nFallAnimId = a0;
+    m_nFallAnimGroup = a1;
+    m_nFallDownTime = a2;
+}
+inline CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0, int a1) {
+    field_c = a0;
+    field_10 = a1;
+}
+inline CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) {
+    m_bUsingJumpGlide = a0;
+    m_bUsingFallGlide = a1;
+    m_bInvalidClimb = 0;
+}
+inline CTaskComplexJump::CTaskComplexJump(int a0) {
+    m_ForceClimb = a0;
+    m_UsePlayerLaunchForce = 0;
+}
+
 // 0x6a35d0
 CTaskSimpleGetUp::CTaskSimpleGetUp() {
     anim_dropped = 0;

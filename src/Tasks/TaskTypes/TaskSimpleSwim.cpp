@@ -460,8 +460,16 @@ void CTaskSimpleSwim::StopRipplesFx() {
     }
 }
 
+// This unit inlines the ctor (0x6b23a0 is its out-of-line copy, in TaskSimplePlayerOnFoot.cpp): it saw an inline definition.
+inline CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
+    m_PlayerIdlesAnimBlockId = CAnimManager::GetAnimationBlockIndex("playidles");
+    field_14 = 0.0f;
+    m_FrameCounter = gFrameCounter;
+    field_10 = 0;
+    m_LookingAtEntity = 0;
+}
+
 // 0x6b8160
-// The original inlines CTaskSimplePlayerOnFoot's ctor (0x6b23a0) into its Clone, so this is the same call.
 CTask* CTaskSimplePlayerOnFoot::Clone() { return new CTaskSimplePlayerOnFoot(); }
 
 // 0x6b8200

@@ -52,6 +52,218 @@ inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool 
     ends_with_idle_anim = idle;
 }
 inline CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
+// This unit inlines the ctor (0x6517c0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char a0) { m_StayInSamePlace = a0; }
+
+// This unit inlines the ctor (0x651840 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char a0) { m_bKindaStayInSamePlace = a0; }
+
+// This unit inlines the ctor (0x6518c0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int a0) { field_8 = a0; }
+
+// This unit inlines the ctor (0x651c20 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed) {
+    m_blendDelta = blend;
+    int i = id;
+    m_animGroupId = group;
+    m_animSpeed = speed;
+    m_animHierarchy = 0;
+    m_animFlags = 0;
+    m_nFlags &= 0xfc;
+    m_animAssociation = 0;
+    m_animId = i;
+}
+
+// This unit inlines the ctor (0x651d00 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDie::CTaskSimpleDie(void* hier, int flags, float blend, float speed) {
+    m_blendDelta = blend;
+    CAnimBlendHierarchy* h = (CAnimBlendHierarchy*)hier;
+    int f = flags;
+    m_animSpeed = speed;
+    m_animGroupId = 0;
+    m_animAssociation = 0;
+    m_nFlags &= 0xfc;
+    m_animId = 0xf;
+    m_animHierarchy = h;
+    m_animFlags = f;
+}
+
+// This unit inlines the ctor (0x652150 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f) {
+    m_bShouldExecute = 1;
+}
+
+// This unit inlines the ctor (0x651e40 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDieInCar::CTaskSimpleDieInCar(int group, int id) : CTaskSimpleDie(group, id, 4.0f, 0.0f) {}
+
+// This unit inlines the ctor (0x651f00 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) {
+    m_nWeaponType = weapon;
+    m_nTimeMS = 0;
+    m_nOffset = 0;
+    m_bPreparedForDeath = 0;
+    m_bUpdateTime = 0;
+}
+
+// This unit inlines the ctor (0x652200 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}
+
+// This unit inlines the ctor (0x652310 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8) {
+    m_fBlendDelta = a3;
+    m_fAnimSpeed = a4;
+    m_nWeaponType = a0;
+    m_nAnimGroup = a1;
+    m_nAnimID = a2;
+    m_nFlags = ((a8 & 1) + (a8 & 1) | a6 & 1) + ((a8 & 1) + (a8 & 1) | a6 & 1) | a5 & 1 | m_nFlags & -8;
+    m_nFallToDeathDir = a7;
+}
+
+// This unit inlines the ctor (0x6528a0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) {
+    m_TimeOfDeathMs = a0;
+    field_c = (a1 & 1) + (a1 & 1) | field_c & 249 | 1;
+}
+
+// This unit inlines the ctor (0x652fb0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleTired::CTaskSimpleTired(int time) {
+    m_TiredDurationMs = time;
+    m_AnimStartMs = 0;
+    m_TiredDurationMs_Copy = 0;
+    m_AnimHasStarted = 0;
+    m_TiredAnim = 0;
+}
+
+// This unit inlines the ctor (0x6530d0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {
+    m_sitOnStep = a0;
+    m_animFinished = 0;
+    m_anim = 0;
+}
+
+// This unit inlines the ctor (0x653210 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {
+    m_bSitAfterStep = flag;
+    m_anim = (CAnimBlendAssociation*)(intptr_t)(0);
+    m_durationMs = time;
+    field_14 = 0;
+    field_18 = 0;
+    field_1c = 0;
+    field_1d = 0;
+}
+
+// This unit inlines the ctor (0x6533a0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
+    m_sitAfterStep = a0;
+    m_hasAnimFinished = 0;
+    m_anim = 0;
+}
+
+// This unit inlines the ctor (0x653540 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) {
+    m_durationMs = a0;
+    m_sitOnStep = a1;
+    m_doInstantly = a2;
+    m_animBlockRefAdded = 0;
+}
+
+// This unit inlines the ctor (0x653860 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights() {
+    field_c = 0;
+    field_10 = 0;
+    field_14 = 0;
+}
+
+// This unit inlines the ctor (0x653a20 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(int a0, float a1) {
+    m_fTargetHeading = a1;
+    m_nDurationInMs = a0;
+}
+
+// This unit inlines the ctor (0x653ca0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int a0, float a1) {
+    m_fTargetHeading = a1;
+    m_nDuration = a0;
+}
+
+// This unit inlines the ctor (0x653f40 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleTurn180::CTaskSimpleTurn180() {
+    field_8 = 0;
+    field_c = 0;
+}
+
+// This unit inlines the ctor (0x654000 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexHitResponse::CTaskComplexHitResponse(int a0) { m_HitSide = a0; }
+
+// This unit inlines the ctor (0x654060 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(int a0) { m_HitSide = a0; }
+
+// This unit inlines the ctor (0x654510 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffectAttractor* fx, CEntity* e) {
+    m_2dFx = fx;
+    m_Entity = e;
+    m_PedAttractor = 0;
+    m_Ped = 0;
+    m_MoveState = 4;
+    m_bAbort = false;
+    if (e)
+        e->RegisterReference((CEntity**)&m_Entity);
+}
+
+// This unit inlines the ctor (0x654920 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(CPedAttractor* a0, int a1) {
+    m_attractor = (CPedAttractor*)(intptr_t)a0;
+    m_slot = a1;
+}
+
+// This unit inlines the ctor (0x654a20 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexUseAttractor::CTaskComplexUseAttractor(CPedAttractor* a0) { m_attractor = (CPedAttractor*)(intptr_t)a0; }
+
+// This unit inlines the ctor (0x654c80 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexWaitForBus::CTaskComplexWaitForBus() { m_BusToWaitFor = nullptr; }
+
+// This unit inlines the ctor (0x654dc0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleWaitForBus::CTaskSimpleWaitForBus() { m_bus = 0; }
+
+// This unit inlines the ctor (0x655250 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
+    m_nGroupId = a0;
+    m_Ped = nullptr;
+    m_MainTask = nullptr;
+    m_SecondaryTask = nullptr;
+    m_bIsLeader = a1;
+    m_nMainTaskId = 200;
+    m_nSecondaryTaskSlot = -1;
+}
+
+// This unit inlines the ctor (0x6555d0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* a0) {
+    m_Attractor = a0;
+    m_Partner = 0;
+    we_lead = 0;
+    field_18 = 0;
+    slot_index = 0;
+    field_20 = 0;
+}
+
+// This unit inlines the ctor (0x655680 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char a0, const CScriptedEffectPair* a1) {
+    m_IsLeader = a0;
+    field_10 = a1;
+}
+
+// This unit inlines the ctor (0x6556f0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(char a0, const CScriptedEffectPair* a1) {
+    m_IsLeader = a0;
+    m_CurrentFxPair = a1;
+}
+
+// This unit inlines the ctor (0x655760 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(CPedAttractor* a0) { m_attractor = (CPedAttractor*)(intptr_t)a0; }
+
+// This unit inlines the ctor (0x6557c0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexOnFire::CTaskComplexOnFire() {}
+
 void Func_657d30(CTask*); // 0x657d30
 
 // 0x656b20

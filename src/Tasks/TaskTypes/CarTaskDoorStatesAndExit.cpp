@@ -50,6 +50,32 @@ bool Func_624a40(CVector* pos);                 // 0x624a40
 void Func_66b690(CAnimBlendAssociation* assoc, void* task); // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 
+// This unit inlines the ctor (0x66aab0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, CLineUp* a) {
+    anim_finished = 0;
+    this->m_anim = 0;
+    m_veh = veh;
+    m_doorPos = *doorPos;
+    this->m_door = door;
+    this->m_lineUpTask = a;
+    if (veh)
+        veh->RegisterReference((CEntity**)&m_veh);
+}
+
+// This unit inlines the ctor (0x66ade0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, CLineUp* a, bool b) {
+    this->m_doorOpenAngleRatio = 0.0f;
+    this->m_door = door;
+    this->m_finished = 0;
+    this->m_anim = 0;
+    (this->m_veh) = veh;
+    this->m_disallowPlayerDriverToExitCar = b;
+    this->m_hasSetPlayerCanExitCarFlag = 0;
+    this->m_lineUpTask = a;
+    if (veh)
+        veh->RegisterReference((CEntity**)&m_veh);
+}
+
 // 0x66c0b0
 CTaskSimpleCarSetPedInAsPassenger::CTaskSimpleCarSetPedInAsPassenger(CVehicle* veh, int a1, CLineUp* a2)
     : field_8(0), m_Anim(0), m_TargetVehicle(veh), m_TargetDoor(a1), m_Utility(a2), m_WarpingInToCar(0), m_DoorFlagsToClear(0), m_NumGettingInToClear(0) {

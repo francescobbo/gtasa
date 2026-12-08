@@ -39,6 +39,24 @@
 #include "CarEnterExit.h" // 0x674f20 Func_674f20: the door's world position
 #include "Camera.h"
 extern char gCheatActive[0x5c]; // 0x9e0c58
+
+// This unit inlines the ctor (0x6864f0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
+    timer_start = 0;
+    timer_interval = 0;
+    timer_started = 0;
+    timer_restart = 0;
+    field_1c = 0;
+    field_20 = 0;
+    field_24 = 0;
+    field_25 = 0;
+    field_28 = 0;
+    field_2c = 0;
+    field_30 = 0;
+    field_31 = 0;
+    m_AnimsReferenced = 0;
+    m_Gang = g;
+}
 unsigned short gModelId_93ffb0 = 65535; // 0x93ffb0
 unsigned short gModelId = 65535; // 0x93ffb4
 // 0x4db9e0 DefaultAnimCB_4db9e0 (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature                                                           // 0x4db9e0, an empty function used as a callback

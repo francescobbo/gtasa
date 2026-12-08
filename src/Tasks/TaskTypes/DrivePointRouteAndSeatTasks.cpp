@@ -32,6 +32,34 @@
 extern char gCheatActive[0x5c]; // 0x9e0c58
 void Func_4680f0(CPointRoute*);                     // 0x4680f0
 
+// This unit inlines the ctors below (0x65da60, 0x664120, 0x664170 are their out-of-line copies, in other units): it saw inline definitions.
+inline CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : m_Car(veh) {
+    flag_10_0 = a;
+    flag_10_1 = b;
+    flag_10_2 = c;
+    flag_10_3 = d;
+    m_TargetDoor = 0;
+    field_18 = 0;
+    field_1c = 0;
+    field_20 = 0;
+    m_MoveState = 6;
+    field_28 = 0;
+    line_up = 0;
+    m_bAborting = 0;
+    field_40 = (CPed*)(intptr_t)(0);
+    m_DoorFlagsSet = 0;
+    m_CruiseSpeed = -1.0f;
+    if (m_Car)
+        m_Car->RegisterReference((CEntity**)&m_Car);
+}
+
+inline CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle* veh) : CTaskComplexEnterCar(veh, true, false, false, false) {}
+
+inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* veh, int a1, bool a2)
+    : CTaskComplexEnterCar(veh, false, false, false, a2) {
+    field_1c = a1;
+}
+
 // 0x667c00
 // the second argument is a list: a count, then 3-int items, copied into a 100-byte pool block
 CTaskComplexDrivePointRoute::CTaskComplexDrivePointRoute(CVehicle* a0, CPointRoute* list, float f0, int a1, int a2, float f1, int a3) {

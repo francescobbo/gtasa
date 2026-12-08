@@ -23,6 +23,16 @@ void Func_4680f0(CPointRoute* route); // 0x4680f0 (CPointRoute pool delete)
 int Func_675820(CVehicle*, CPed*); // 0x675820
 class CPed;
 
+// This unit inlines the ctor (0x6641c0 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexOpenDriverDoor::CTaskComplexOpenDriverDoor(CVehicle* veh) : CTaskComplexEnterCar(veh, true, true, false, false) {
+    field_1c = 10;
+}
+
+// This unit inlines the ctor (0x664210 is its out-of-line copy, in another unit): it saw an inline definition.
+inline CTaskComplexOpenPassengerDoor::CTaskComplexOpenPassengerDoor(CVehicle* veh, int door) : CTaskComplexEnterCar(veh, false, true, false, false) {
+    field_1c = door;
+}
+
 // 0x65e660
 int CTaskComplexEnterCarAsDriverTimed::GetTaskType() { return 713; }
 

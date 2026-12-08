@@ -70,6 +70,18 @@ inline CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(int moveState, CVector* target
     bit3 = a4;
     bit4 = 0;
 }
+// This unit inlines these ctors (0x6914d0, 0x692560 are their out-of-line copies, in TaskGoToPoint.cpp): it saw inline definitions, theirs a declaration only.
+inline CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) {
+    field_14 &= 254;
+    m_DesiredHeadingRad = a0;
+    m_HeadingChangeRate = a1;
+    m_HeadingToleranceRad = a2;
+}
+inline CTaskComplexGoToPointAndStandStillAndAchieveHeading::CTaskComplexGoToPointAndStandStillAndAchieveHeading(
+    int moveState, CVector* target, float heading, float radius, float a, float b)
+    : m_MoveState(moveState), m_TargetPos(*target), m_Radius(radius), m_Angle(heading), m_ChangeRateMult(a), m_MaxHeading(b) {
+    m_HasNewTarget |= 1;
+}
 
 
 // 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z

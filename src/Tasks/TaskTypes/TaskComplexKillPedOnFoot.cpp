@@ -39,6 +39,26 @@
 #include "CollisionTests.h"
 #include "events/EventGlobalGroup.h"
 #include "Glass.h"
+
+// This unit inlines the ctors below (0x63d6f0 and 0x63f830 are their out-of-line copies, in other units): it saw inline definitions.
+inline CTaskSimpleFightingControl::CTaskSimpleFightingControl(CEntity* target, float a, float b) {
+    field_a = 0;
+    field_8 = 0;
+    m_target = target;
+    if (target) {
+        target->RegisterReference(&m_target);
+    }
+    m_angleRad = a;
+    field_1c = 0;
+    m_maxAttackRange = b;
+    field_20 = 0;
+    field_18 = 1.0f;
+}
+
+inline CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
+    field_8 = 0;
+    m_Anim = nullptr;
+}
 CColPoint g_c2e008[32]; // 0xc2e008
 CMeleeCombo gMeleeCombos[13]; // 0xca4908
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
