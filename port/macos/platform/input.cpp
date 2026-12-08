@@ -353,7 +353,9 @@ struct DirectInput final : IDirectInput8A {
 
 }  // namespace
 
-extern "C" void PortWindowResized();  // rw/rwapi.cpp: device back buffer, then WM_SIZE
+extern "C" int PortWindowResized();  // rw/rwapi.cpp: device back buffer, then WM_SIZE; 1 if the size changed
+int RwEngineGetCurrentVideoMode();  // rw/rwapi.cpp
+void Func_779cc0(int mode);  // 0x779cc0 (src/platform/unit_778f60.cpp): the game's video mode change
 namespace port {
 void InputSetMainWindow(HWND h) {
     if (!gMainWindow) gMainWindow = h;
@@ -365,7 +367,10 @@ bool InputNextMessage(MSG* msg, bool remove) {
     Pump();
     if (gResized) {  // here, between frames, as Windows delivers WM_SIZE: not inside a mouse read mid-frame
         gResized = false;
-        PortWindowResized();
+        // A resize the game did not ask for (Cmd+Enter, the window's controls): after WM_SIZE, the rest of the
+        // game's own mode change, with the current mode (RW then changes nothing): the post-effect screen copy
+        // (0x7437b0) and the screen size globals follow the camera. Without it the old-size copy stays on screen.
+        if (PortWindowResized()) Func_779cc0(RwEngineGetCurrentVideoMode());
     }
     if (gQueue.empty()) return false;
     *msg = gQueue.front();
