@@ -938,7 +938,7 @@ bool Func_56fd40(short a0) {
 
 // 0x56fed0
 void CheckStatMessages_56fed0() {
-    if ((CPad::GetPad(0))->m_JustOutOfFrontEnd || !g_940296 || gCamera.field_3d || g_bd6f3e || Func_594c10() || g_c3647b)
+    if (CPad::GetPad(0)->m_JustOutOfFrontEnd || !g_940296 || gCamera.field_3d || g_bd6f3e || Func_594c10() || g_c3647b)
         return;
     for (unsigned i = 0; i < gNumStatMessages_c0c6f8 && i < 0x80; i++) {
         CStatDisplayEntry& m = gStatMessages_c0b428[i];
@@ -1214,7 +1214,7 @@ void Func_5722b0(unsigned char stat) {
 
 // 0x572370
 void DisplayStatUpdate(int how, unsigned stat, float value) {
-    if ((CPad::GetPad(0))->m_JustOutOfFrontEnd || !g_940296 || gCamera.field_3d || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
+    if (CPad::GetPad(0)->m_JustOutOfFrontEnd || !g_940296 || gCamera.field_3d || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
         gStatMessageShown_c0c6fc = 0;
         return;
     }
@@ -1265,10 +1265,10 @@ void DisplayStatUpdate(int how, unsigned stat, float value) {
             return;
         case 0x150:
             if (FindPlayerPed(-1)) {
-                CPlayerPedData* pd = (FindPlayerPed(-1))->m_playerData; // the original keeps it in edx across the call
+                CPlayerPedData* pd = FindPlayerPed(-1)->m_playerData; // the original keeps it in edx across the call
                 unsigned v = Func_5701b0();
                 if ((int)pd->m_nScriptLimitToGangSize <= (int)v)
-                    v = (FindPlayerPed(-1))->m_playerData->m_nScriptLimitToGangSize;
+                    v = FindPlayerPed(-1)->m_playerData->m_nScriptLimitToGangSize;
                 Func_594e20(how,0x150, value, (float)(int)v);
             }
             return;
@@ -1572,7 +1572,7 @@ void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
         scale = sprinting ? 1.5f : 1.0f;
     else
         return;
-    float elapsed = (float)ceil((float)((float)ExerciseFrameMilliseconds_573() * scale));
+    float elapsed = ceil(((float)ExerciseFrameMilliseconds_573() * scale));
     gStatTimers[2] += (unsigned)(__int64)elapsed;
 }
 
@@ -1588,7 +1588,7 @@ void UpdateDrivingStat_562(CVehicle* vehicle) {
     }
 
     CVehicle* v = vehicle;
-    float speed = (float)sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
+    float speed = sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
     if ((double)0.8f < speed || (vehicle->m_nVehicleType == 0 && ((CAutomobile*)v)->m_nNumContactWheels == 0)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
         gStatTimers[5] = (unsigned)(elapsed + ms * 1.5);
@@ -1608,7 +1608,7 @@ void UpdateFlyingStat_562(CVehicle* vehicle) {
         IncrementStat_572cd0(0xdf, gStatReactions_c0c138[STATREACT_FlyingStatAmount]);
         DisplayStatUpdate(1, 0xdf, gStatReactions_c0c138[STATREACT_FlyingStatAmount]);
     } else if (!((CAutomobile*)v)->m_nNumContactWheels) {
-        float speed = (float)sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
+        float speed = sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
         if (1.3f < speed || vehicle->m_matrix->at.z < 0.0f)
             gStatTimers[6] = (unsigned)(elapsed + Func_41cbe0() * 1.5);
         else if (0.5f < speed)
@@ -1626,7 +1626,7 @@ void UpdateBikeStat_562(CVehicle* vehicle) {
         return;
     }
 
-    float speed = (float)sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
+    float speed = sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
     CVehicle* v = vehicle;
     if (0.2f < speed || (((CBike*)v)->m_nNoOfContactWheels < 3 && 0.1f < speed)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
@@ -1827,7 +1827,7 @@ void Func_573cb0(unsigned int param_1) {
     int iVar1;
     int iVar4;
 
-    uVar3 = Func_777250((int)(param_1));
+    uVar3 = Func_777250((int)param_1);
     iVar1 = uVar3 - 0x45;
     unsigned short us = (unsigned short)uVar3;
     if (us < 0x52) {
@@ -1837,7 +1837,7 @@ void Func_573cb0(unsigned int param_1) {
     }
     iVar4 = CGameLogic_IsCoopGameGoingOn();
     if (((char)iVar4 == '\0') && (fVar2 < 1000.0)) {
-        IncrementStat_572cd0((unsigned short)((unsigned short)uVar3), (float)(gStatReactions_c0c138[12 + iVar1]));
+        IncrementStat_572cd0(((unsigned short)uVar3), gStatReactions_c0c138[12 + iVar1]);
         if (gBranchDraft_c0c73c != iVar1) {
             gBranchDraft_c0c73c = iVar1;
             gBranchDraft_c0c72c = 0;
@@ -1863,7 +1863,7 @@ void __stdcall Func_573df0() { // never reads ecx: a plain stdcall (declcheck)
     // the counter as an unsigned value (+2^32 when negative)
     if (gStatReactions_c0c138[57] < (gBranchDraft_c0c730 < 0 ? (float)gBranchDraft_c0c730 + 4294967300.0f : (float)gBranchDraft_c0c730)) {
         if (g_c0c5a8[24] > 400.0) {
-            IncrementStat_572cd0((unsigned short)(0x18), (float)(gStatReactions_c0c138[25]));
+            IncrementStat_572cd0((unsigned short)0x18, gStatReactions_c0c138[25]);
             DisplayStatUpdate(0, 0x18, gStatReactions_c0c138[25]);
         }
         gBranchDraft_c0c730 = 0;
@@ -1881,7 +1881,7 @@ void Func_573e70(int param_1) {
     gBranchDraft_c0c738 = gBranchDraft_c0c738 + param_1;
     fVar1 = (float)gBranchDraft_c0c738;
     if (fVar1 > gStatReactions_c0c138[58]) {
-        IncrementStat_572cd0((unsigned short)(0x18), (float)(gStatReactions_c0c138[STATREACT_LungStatAmount]));
+        IncrementStat_572cd0((unsigned short)0x18, gStatReactions_c0c138[STATREACT_LungStatAmount]);
         DisplayStatUpdate(1, 0x18, gStatReactions_c0c138[STATREACT_LungStatAmount]); // 0x572370
         gBranchDraft_c0c738 = 0;
     }
@@ -2528,7 +2528,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
 // 0x5731f0
 void Func_5731f0() {
     UpdateExerciseStats_573((unsigned)gStatReactions_c0c138[30]);
-    double t = (unsigned)gStatTimers[0];
+    double t = gStatTimers[0];
     if (t > gStatReactions_c0c138[35] * 1000.0) {
         gStatTimers[0] = 0;
         IncrementStat_572cd0(0x16, gStatReactions_c0c138[2]);

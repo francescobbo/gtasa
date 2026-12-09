@@ -308,7 +308,7 @@ void CStuckCarCheck::Process() {
             if (now > e->m_CheckTime + e->m_LastChecked) {
                 CVector* p = EntityPos_46a(v);
                 float dx = p->x - last->x, dy = p->y - last->y, dz = p->z - last->z;
-                float d = (float)sqrt(dz * dz + dx * dx + dy * dy);
+                float d = sqrt(dz * dz + dx * dx + dy * dy);
                 e->m_CarStuck = e->m_StuckRadius <= d ? 0 : 1;
                 *last = *p;
                 e->m_LastChecked = now;

@@ -90,7 +90,7 @@ void CAttractorScanner::ScanList_61fa00(CPtrList* list, CPed* ped) {
         }
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
         for (int i = 0; i < mi->m_n2dfxCount; i++) {
-            C2dEffectAttractor* fx = (C2dEffectAttractor*)(mi)->Get2dEffect(i);
+            C2dEffectAttractor* fx = (C2dEffectAttractor*)mi->Get2dEffect(i);
             if (fx->m_Type == 3 && (!(fx->field_37 & 1) || flag))
                 Func_61c250(fx, e, ped);
         }
@@ -114,7 +114,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
         m_timer.start = gTimeMs;
         m_timer.reset = false;
     }
-    bool due = m_timer.start + m_timer.length <= (unsigned)gTimeMs;
+    bool due = m_timer.start + m_timer.length <= gTimeMs;
     if (!due)
         return;
     m_timer.start = gTimeMs;
@@ -123,7 +123,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
     if (!t || !Func_6399d0(t))
         return;
-    CEntity* veh = (ped->m_intelligence)->m_vehicleScanner.m_pClosestEntityInRange;
+    CEntity* veh = ped->m_intelligence->m_vehicleScanner.m_pClosestEntityInRange;
     if (!veh)
         return;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
@@ -166,7 +166,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
         return;
     if (!(0.5f < len))
         return;
-    int mode = (ped->m_intelligence)->GetMoveStateFromGoToTask();
+    int mode = ped->m_intelligence->GetMoveStateFromGoToTask();
     CEventPotentialWalkIntoVehicle ev(veh, mode);
     ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, 0);
 }
@@ -196,9 +196,9 @@ bool CPedAcquaintanceScanner::Func_61ff50(CPed* ped) {
     if (r) {
         CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
         if (ev && ev->GetEventType() == 0x24) {
-            if (!(ped->m_intelligence)->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->ComputeResponseTaskOfType(ped, 0x6a4))
+            if (!ped->m_intelligence->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->ComputeResponseTaskOfType(ped, 0x6a4))
                 return false;
-            if (!(ped->m_intelligence)->FindRespectedFriendInInformRange())
+            if (!ped->m_intelligence->FindRespectedFriendInInformRange())
                 return false;
         }
     }
@@ -219,7 +219,7 @@ void CSexyPedScanner::Func_620120(CPed* ped, CPed** peds, int n) {
         m_timer.start = gTimeMs;
         m_timer.reset = false;
     }
-    if (!(m_timer.start + m_timer.length <= (unsigned)gTimeMs))
+    if (!(m_timer.start + m_timer.length <= gTimeMs))
         return;
     m_timer.start = gTimeMs;
     m_timer.length = 500;
@@ -275,7 +275,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
         m_timer.start = gTimeMs;
         m_timer.reset = false;
     }
-    if (!(m_timer.start + m_timer.length <= (unsigned)gTimeMs))
+    if (!(m_timer.start + m_timer.length <= gTimeMs))
         return;
     m_timer.start = gTimeMs;
     m_timer.length = 100;
@@ -284,7 +284,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
     CTask* t = tm->GetSimplestActiveTask();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->move_state;
     CTask* active = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
-    CFire* fire = (gFireManager.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false));
+    CFire* fire = gFireManager.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false);
     float d2;
     float dz;
     if (fire) {

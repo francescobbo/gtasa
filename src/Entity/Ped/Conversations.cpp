@@ -397,7 +397,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
     int seed = ped->m_randomSeed;
     switch (g_9e0ccc_43d) {
         case 0: {
-            CVehicle* veh = (CVehicle*)(gPlayerLastVehicle); // the player's last vehicle (gPlayerLastVehicle)
+            CVehicle* veh = (CVehicle*)gPlayerLastVehicle; // the player's last vehicle (gPlayerLastVehicle)
             if (!veh)
                 return false;
             CVector d;
@@ -446,7 +446,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
         }
         case 2: {
             int v = (int)(Func_56f540(0x42) + (seed & 0x1ff) - 256.0);
-            char** d = (*(char***)&(((CPed*)FindPlayerPed(-1)))->m_playerData);
+            char** d = (*(char***)&((CPed*)FindPlayerPed(-1))->m_playerData);
             if (!((CClothes*)d[1])->Func_5bb6b0(0))
                 return false;
             if (v > 500) {
@@ -489,7 +489,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             else if (g_9e0ccc_43d == 5)
                 v = (int)(Func_56f540(0x19) + (seed & 0x1ff) - 256.0);
             else {
-                char** d = (*(char***)&(((CPed*)FindPlayerPed(-1)))->m_playerData);
+                char** d = (*(char***)&((CPed*)FindPlayerPed(-1))->m_playerData);
                 if (!((CClothes*)d[1])->Func_5bb710())
                     return false;
                 v = RandomRange(0, 1000);
@@ -558,14 +558,14 @@ bool CConversationForPed::IsPlayerInPositionForConversation(int checkGroup) {
     if ((float)sqrt((double)(vx * vx + vy * vy)) > 0.01f)
         return false;
 
-    if ((partner->m_pLastEntityDamage) == ((CPed*)FindPlayerPed(-1)) && gTimeMs < partner->m_nLastDamageTime + 6000)
+    if (partner->m_pLastEntityDamage == ((CPed*)FindPlayerPed(-1)) && gTimeMs < partner->m_nLastDamageTime + 6000)
         return false;
     if ((char)checkGroup) {
-        int group = ((((CPed*)FindPlayerPed(-1)))->m_playerData)->m_nPlayerGroup;
+        int group = ((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup;
         if (gPedGroups[group].membership.CountFollowers() > 0)
             return false;
     }
-    return (((CPed*)FindPlayerPed(-1)))->CanTalkToPlayer((char)checkGroup) && partner->CanTalkToPlayer((char)checkGroup);
+    return ((CPed*)FindPlayerPed(-1))->CanTalkToPlayer((char)checkGroup) && partner->CanTalkToPlayer((char)checkGroup);
 }
 
 // 0x43d3e0
@@ -897,9 +897,9 @@ float EasedProgress_43ed50(float t, float T, float w, float* out) {
         *out = 0.5f;
         return 0.0f;
     }
-    float c = cos((float)(t / T * PI));
+    float c = cos((t / T * PI));
     *out = 0.5 - c * 0.5;
-    float s = sin((float)(t * TWO_PI / T));
+    float s = sin((t * TWO_PI / T));
     double k = T / TWO_PI * w * s;
     T = (float)(((1.0f - (w + w)) + 1.0f) * 0.5); // sic: the parameter is reused for the linear weight
     return k + T * t;
@@ -974,7 +974,7 @@ void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da,
         t2 = -((b->x - a->x) * da->y - (b->y - a->y) * da->x) / den;
     float legA, legB, mid;
     if (t1 <= 0.0f || t2 <= 0.0f) {
-        float dist = (float)sqrt((a->y - b->y) * (a->y - b->y) + (a->x - b->x) * (a->x - b->x));
+        float dist = sqrt((a->y - b->y) * (a->y - b->y) + (a->x - b->x) * (a->x - b->x));
         float len = dist / (1.0f - score);
         float w;
         float s = EasedProgress_43ed50(len * t, len, score, &w);

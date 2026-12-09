@@ -187,7 +187,7 @@ void Func_5f1950() { // returns true in the original (unused)
                 unsigned char* p = px + (y * w + x) * 4;
                 char c = (char)(add / 16);
                 for (int k = 0; k < 3; k++)
-                    p[k] = (char)((int)(p[k] * i) / 16) + c;
+                    p[k] = (char)((p[k] * i) / 16) + c;
             }
         RwRasterUnlock(r);
     }
@@ -408,7 +408,7 @@ void Func_5f25d0(RpAtomic* atomic, float balance) {
         pre[i].green = (RwUInt8)(night[i].green * balance + day[i].green * inv);
         pre[i].alpha = (RwUInt8)(night[i].alpha * balance + day[i].alpha * inv);
     }
-    RpGeometryUnlock((g));
+    RpGeometryUnlock(g);
 }
 
 // 0x5f27a0
@@ -1722,7 +1722,7 @@ int Func_5f68d0(CPPTriPlant* p, int count, RpAtomic** atomics, int a3) {
     float* cam = &gPlantCam_c8fd28.x;
     for (int i = 0; i < count; i++, p++) {
         float dx = p->centre.x - cam[0], dy = p->centre.y - cam[1], dz = p->centre.z - cam[2];
-        float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+        float dist = sqrt(dx * dx + dy * dy + dz * dz);
         float fade = gFx.GetFxQuality() >= 2 ? g_944064 : (float)(g_944064 * 0.5);
         float farDist = (float)(fade + 20.0);
         if (farDist < dist)
@@ -1743,14 +1743,14 @@ int Func_5f68d0(CPPTriPlant* p, int count, RpAtomic** atomics, int a3) {
                 f2 = 0.0f;
             alpha = (unsigned char)(int)f2;
         }
-        float lf = (float)(unsigned char)p->intensity;
+        float lf = (float)p->intensity;
         if (!(lf < 255.0))
             lf = 255.0f;
         unsigned light = (unsigned short)(int)lf;
         unsigned char c[4];
-        c[0] = (unsigned char)(((unsigned char)p->colour[0] * light) >> 8);
-        c[2] = (unsigned char)(((unsigned char)p->colour[2] * light) >> 8);
-        c[1] = (unsigned char)(((unsigned char)p->colour[1] * light) >> 8);
+        c[0] = (unsigned char)((p->colour[0] * light) >> 8);
+        c[2] = (unsigned char)((p->colour[2] * light) >> 8);
+        c[1] = (unsigned char)((p->colour[1] * light) >> 8);
         c[3] = alpha;
         g_c8fd20 = p->texture;
         RpGeometryForAllMaterials(atomic->geometry, Func_5f67d0, (void *)c);
@@ -1766,7 +1766,7 @@ int Func_5f68d0(CPPTriPlant* p, int count, RpAtomic** atomics, int a3) {
             CVector pos;
             Func_5f6690(&pos, &p->v1, &p->v2, &p->v3, u, v);
             float ex = pos.x - cam[0], ey = pos.y - cam[1], ez = pos.z - cam[2];
-            float d = (float)sqrt(ex * ex + ey * ey + ez * ez);
+            float d = sqrt(ex * ex + ey * ey + ez * ez);
             if (d < (float)(g_c8fd1c - 2.0)) {
                 rand();
                 rand();
@@ -1999,7 +1999,7 @@ float Func_5f7be0(CEntity* e, CVector* p) {
     d.z = p->z - c.z;
     float r = col->m_boundSphere.m_radius;
     float sum = d.x * d.x + d.y * d.y + d.z * d.z;
-    float dist = (float)sqrt(sum);
+    float dist = sqrt(sum);
     if (r < dist) {
         dist = dist - r;
         return dist * dist;
@@ -2015,7 +2015,7 @@ static __forceinline float DistSqr_5f7(const CVector* a, float x, float y, float
 // centre and edge midpoints are all at least 100 from cam; flags pending object records first
 // 0x5f7d40
 void Func_5f7d40(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last) {
-    (r->m_entity)->GetColModel();
+    r->m_entity->GetColModel();
     for (int i = first; i <= last; i++) {
         CPlantLocTri* t = r->m_tris[i];
         if (t && (t->m_flags & 2) && !(t->m_flags & 4) && g_c44d20.Func_5bb3e0(t))
@@ -2141,16 +2141,16 @@ bool Func_5f83d0(CVector* cam, char unloadAll) {
     if (!g_c908e8_5f)
         return true;
     float x = cam->x, y = cam->y;
-    int x0 = (int)(float)floor((float)((x - 340.0) / 50.0 + 60.0));
+    int x0 = (int)floor((float)((x - 340.0) / 50.0 + 60.0));
     if (x0 <= 0)
         x0 = 0;
-    int y0 = (int)(float)floor((float)((y - 340.0) / 50.0 + 60.0));
+    int y0 = (int)floor((float)((y - 340.0) / 50.0 + 60.0));
     if (y0 <= 0)
         y0 = 0;
-    int x1 = (int)(float)floor((float)((x + 340.0) / 50.0 + 60.0));
+    int x1 = (int)floor((float)((x + 340.0) / 50.0 + 60.0));
     if (x1 >= 119)
         x1 = 119;
-    int y1 = (int)(float)floor((float)((y + 340.0) / 50.0 + 60.0));
+    int y1 = (int)floor((float)((y + 340.0) / 50.0 + 60.0));
     if (y1 >= 119)
         y1 = 119;
     if (gScanCode < 0xffff)
@@ -2397,7 +2397,7 @@ void* Func_5f9080(RpAtomic* atomic) {
     }
     RpGeometryUnlock(ng);
     ng->flags |= 2;
-    RpAtomicSetGeometry((atomic), ng, 1);
+    RpAtomicSetGeometry(atomic, ng, 1);
     return (void*)atomic;
 }
 
@@ -2436,10 +2436,10 @@ bool Func_5f91b0(void** out, const char** names) {
         }
         white = colour;
         RpGeometryForAllMaterials(a->geometry, Func_5f9030, &white);
-        RpAtomic* c = RpAtomicClone((a));
+        RpAtomic* c = RpAtomicClone(a);
         RpClumpDestroy((RpClump *)clump);
         Func_761be0(c, 2);
-        RpAtomicSetFrame((c), RwFrameCreate());
+        RpAtomicSetFrame(c, RwFrameCreate());
         *out++ = (void*)c;
     }
     return true;
@@ -2733,7 +2733,7 @@ void Func_5f4820(CustomEnvMapPipeMaterialData* param_1, float* param_2) {
     param_2[1] = (float)(int)param_1->scaleY * fVar1;
     param_2[2] = (float)(int)param_1->transScaleX * fVar1;
     param_2[3] = (float)(int)param_1->transScaleY * fVar1;
-    param_2[4] = (float)(unsigned char)param_1->shininess * 0.003921568859368563;
+    param_2[4] = (float)param_1->shininess * 0.003921568859368563;
     param_2[5] = *(float*)&param_1->Texture; // sic: the Texture pointer's bits, as the stream's float
     return;
 }
@@ -2814,7 +2814,7 @@ RwStream* Func_5f4950(RwStream* param_1, RwInt32 param_2, const void* param_3, R
             strncpy((char*)s.b, puVar1->Texture->name, 0x18); // the texture's name
         }
     }
-    RwStreamWrite(param_1, &s, (unsigned int)(param_2));
+    RwStreamWrite(param_1, &s, (unsigned int)param_2);
     return param_1;
 }
 
@@ -3601,7 +3601,7 @@ void Func_5f5f50(char* material, float shininess) {
 // 0x5f6800
 void Func_5f6800(RpAtomic* atomic, int data, int val) {
     g_c8fd20 = (void*)(intptr_t)val;
-    RpGeometryForAllMaterials((RpGeometry *)((intptr_t)(atomic)->geometry), Func_5f67d0, (void *)&data);
+    RpGeometryForAllMaterials((RpGeometry *)((intptr_t)atomic->geometry), Func_5f67d0, (void *)&data);
 }
 
 // 0x5f7210, 0x5f7330: Plant/PlantRecords.cpp
@@ -3633,7 +3633,7 @@ void Func_5f76c0() {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
             if (gGrassTex_c908f0[j * 4 + i] != 0) {
-                RwTextureDestroy((RwTexture *)(gGrassTex_c908f0[j * 4 + i]));
+                RwTextureDestroy((RwTexture *)gGrassTex_c908f0[j * 4 + i]);
                 gGrassTex_c908f0[j * 4 + i] = 0;
             }
         }

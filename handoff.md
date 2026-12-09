@@ -1,5 +1,31 @@
 # Handoff
 
+## 2026-12-09 clang-tidy expression cleanup
+
+- Removed 2,701 redundant casts across 221 files. Retained 138 casts in
+  functions where removal regressed matching, chiefly x87 float expressions.
+  Affected-unit verification preserved all 6,014 previous matches.
+- Applied 2,966 readability-redundant-parentheses fixes across 244 files.
+  Follow-up lint: zero findings/errors; 9,997 functions checked in affected
+  units, all 6,106 previous matches preserved. No full match/check run.
+- Reports and pre-cleanup snapshots: build/redundant-casts/ and
+  build/redundant-parentheses/.
+
+## 2026-12-09 CEmergencyPed unit complete
+
+- ProcessControl 0x5fa3c0 now MATCHes all 120 bytes. Entity's inline bool
+  GetWasPostponed accessor supplies the original dword-load/shift/test; direct
+  bitfield/mask conditions selected a shorter byte test. Added CPed's inline
+  GetActiveWeapon accessor and use it separately before each Update call.
+- A single bound CWeapon reference does not match: it retains one pointer in
+  edi, while the original reloads the slot after the first Update. The final
+  redundant medic/fireman guard uses switch to retain the original sub/dec
+  branch form; an equivalent && expression emits separate cmp instructions.
+- All three unit functions now MATCH (ctor 95, deleting dtor 39, control 120
+  bytes), and all 17 relocations verify. units.txt marks the unit done. Only
+  targeted one-function variants/unit verification were run; no full gate.
+  Trial sources, results and relocation report: build/emergency-process-trial/.
+
 ## 2026-12-09 CPed subclass/storage split completed
 
 - CPed ends at field_798, sizeof 0x79c. CPlayerPed owns its mouse target/expiry

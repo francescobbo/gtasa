@@ -224,7 +224,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED001");
@@ -240,7 +240,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED003");
@@ -256,7 +256,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED005");
@@ -277,7 +277,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED008");
@@ -293,7 +293,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRD009A");
@@ -319,7 +319,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED019");
@@ -335,7 +335,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED010");
@@ -351,7 +351,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED012");
@@ -382,7 +382,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED016");
@@ -408,7 +408,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED028");
@@ -424,7 +424,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED030");
@@ -440,7 +440,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED032");
@@ -471,7 +471,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED047");
@@ -487,7 +487,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED049");
@@ -513,7 +513,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED053");
@@ -529,7 +529,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED055");
@@ -550,7 +550,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED058");
@@ -566,7 +566,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED060");
@@ -592,7 +592,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED021");
@@ -608,7 +608,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED023");
@@ -639,7 +639,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED064");
@@ -655,7 +655,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED066");
@@ -676,7 +676,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED069");
@@ -692,7 +692,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED071");
@@ -723,7 +723,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED037");
@@ -739,7 +739,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED039");
@@ -755,7 +755,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED041");
@@ -776,7 +776,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED044");
@@ -802,7 +802,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED076");
@@ -852,7 +852,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED088");
@@ -901,7 +901,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED103");
@@ -917,7 +917,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED105");
@@ -933,7 +933,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED107");
@@ -949,7 +949,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED109");
@@ -965,7 +965,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED111");
@@ -976,7 +976,7 @@ void Func_5c0870() {
     }
     uVar7 = 0;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 25.0);
+    local_93f584 = (int)Round(dVar2 + 25.0);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED112");
@@ -987,7 +987,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED113");
@@ -1008,7 +1008,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED116");
@@ -1024,7 +1024,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED118");
@@ -1149,7 +1149,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED144");
@@ -1165,7 +1165,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED146");
@@ -1181,7 +1181,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED148");
@@ -1197,7 +1197,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED150");
@@ -1213,7 +1213,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED152");
@@ -1244,7 +1244,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED155");
@@ -1260,7 +1260,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED157");
@@ -1279,14 +1279,14 @@ void Func_5c0870() {
     if (local_8 < 0) {
         dVar2 = dVar2 + 4294967296.0;
     }
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     dVar2 = (double)local_93f584;
     if (local_93f584 < 0) {
         dVar2 = dVar2 + 4294967296.0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED199");
@@ -1297,7 +1297,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED200");
@@ -1313,7 +1313,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED202");
@@ -1329,7 +1329,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED204");
@@ -1345,7 +1345,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED206");
@@ -1361,7 +1361,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED208");
@@ -1377,7 +1377,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED210");
@@ -1393,7 +1393,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED212");
@@ -1409,7 +1409,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED214");
@@ -1435,7 +1435,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED218");
@@ -1505,7 +1505,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED235");
@@ -1521,7 +1521,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED237");
@@ -1542,7 +1542,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED240");
@@ -1578,7 +1578,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED246");
@@ -1594,7 +1594,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED248");
@@ -1615,7 +1615,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED251");
@@ -1636,7 +1636,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED254");
@@ -1657,7 +1657,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED257");
@@ -1673,7 +1673,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED259");
@@ -1689,7 +1689,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED261");
@@ -1700,7 +1700,7 @@ void Func_5c0870() {
     }
     uVar7 = 0;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 25.0);
+    local_93f584 = (int)Round(dVar2 + 25.0);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED262");
@@ -1711,7 +1711,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED263");
@@ -1727,7 +1727,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED265");
@@ -1748,7 +1748,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED999");
@@ -1759,7 +1759,7 @@ void Func_5c0870() {
     }
     uVar7 = 0;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 25.0);
+    local_93f584 = (int)Round(dVar2 + 25.0);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED998");
@@ -1770,7 +1770,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED268");
@@ -1806,7 +1806,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED274");
@@ -1825,14 +1825,14 @@ void Func_5c0870() {
     if (local_8 < 0) {
         dVar2 = dVar2 + 4294967296.0;
     }
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     dVar2 = (double)local_93f584;
     if (local_93f584 < 0) {
         dVar2 = dVar2 + 4294967296.0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED277");
@@ -1843,7 +1843,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED278");
@@ -1859,7 +1859,7 @@ void Func_5c0870() {
     }
     uVar7 = 0;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 12.5);
+    local_93f584 = (int)Round(dVar2 + 12.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED280");
@@ -1986,7 +1986,7 @@ void Func_5c0870() {
     }
     uVar7 = 0;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 12.5);
+    local_93f584 = (int)Round(dVar2 + 12.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRD308M");
@@ -1995,14 +1995,14 @@ void Func_5c0870() {
     if (local_8 < 0) {
         dVar2 = dVar2 + 4294967296.0;
     }
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     dVar2 = (double)local_93f584;
     if (local_93f584 < 0) {
         dVar2 = dVar2 + 4294967296.0;
     }
     uVar7 = 0;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 12.5);
+    local_93f584 = (int)Round(dVar2 + 12.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRD308N");
@@ -2013,7 +2013,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED309");
@@ -2029,7 +2029,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED311");
@@ -2050,7 +2050,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED314");
@@ -2428,7 +2428,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED398");
@@ -2444,7 +2444,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED400");
@@ -2465,7 +2465,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED403");
@@ -2503,7 +2503,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 12.5);
+    local_93f584 = (int)Round(dVar2 + 12.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED410");
@@ -2538,7 +2538,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED417");
@@ -2685,7 +2685,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED450");
@@ -2701,7 +2701,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED452");
@@ -2717,7 +2717,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED454");
@@ -2733,7 +2733,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRD455A");
@@ -2749,7 +2749,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRD455C");
@@ -2765,7 +2765,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED456");
@@ -2911,7 +2911,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED499");
@@ -2932,7 +2932,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED502");
@@ -2953,7 +2953,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED505");
@@ -3096,7 +3096,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED542");
@@ -3120,14 +3120,14 @@ void Func_5c0870() {
     if (local_8 < 0) {
         dVar2 = dVar2 + 4294967296.0;
     }
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     dVar2 = (double)local_93f584;
     if (local_93f584 < 0) {
         dVar2 = dVar2 + 4294967296.0;
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED600");
@@ -3138,7 +3138,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED601");
@@ -3154,7 +3154,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED603");
@@ -3170,7 +3170,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED605");
@@ -3196,7 +3196,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED609");
@@ -3242,7 +3242,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED620");
@@ -3284,7 +3284,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED629");
@@ -3300,7 +3300,7 @@ void Func_5c0870() {
     }
     uVar7 = 1;
     piVar5 = &local_8;
-    local_93f584 = (int)(long long)Round(dVar2 + 37.5);
+    local_93f584 = (int)Round(dVar2 + 37.5);
     local_8 = local_93f584;
     fVar6 = fVar1;
     uVar4 = gText.Get("CRED700");

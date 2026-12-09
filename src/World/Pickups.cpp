@@ -150,7 +150,7 @@ unsigned short gDefaultAmmo_914878[48] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 void CPickup::ExtractAmmoFromPickup(CEntity* ped) {
     CEntity* o = (CEntity*)m_pObject;
     int w = CPickups::WeaponForModel(o->m_modelIndex);
-    int slot = (GetWeaponInfo_7771e0(w, 1))->slot;
+    int slot = GetWeaponInfo_7771e0(w, 1)->slot;
     if (m_nPickupType == 1 || (slot != 3 && slot != 4 && slot != 5))
         return;
     if (m_nAmmo)
@@ -493,7 +493,7 @@ void CPickups::RemoveUnnecessaryPickups(const CVector* pos, float r) {
         d.x = t.x - pos->x;
         d.y = t.y - pos->y;
         d.z = t.z - pos->z;
-        if (!((float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z) < r))
+        if (!(sqrt(d.x * d.x + d.y * d.y + d.z * d.z) < r))
             goto next;
         int i = off >> 5;
         ClearBlip(7, gPickups[i].m_nReferenceIndex << 16 | i);
@@ -561,7 +561,7 @@ have:
     (*obj)->m_flags |= 0x200000;
     ((CObject*)*obj)->m_objectFlagBits.bit25 = PickUpShouldBeInvisible();
     (*obj)->m_flags |= 0x80000000;
-    (*obj)->RegisterReference((CEntity**)obj);
+    (*obj)->RegisterReference(obj);
     if (m_nModelIndex == (short)gModel_93fe54)
         ((CObject*)*obj)->m_pickupAmmo = (char)m_nAmmo;
     else if (m_nModelIndex == (short)gModel_93fe78)
@@ -751,9 +751,9 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         revenue = v;
         if (m_pObject) {
             if (v < 10.0f)
-                (m_pObject)->m_wCostValue = 0;
+                m_pObject->m_wCostValue = 0;
             else
-                (m_pObject)->m_wCostValue = (unsigned short)(int)(v / 5.0);
+                m_pObject->m_wCostValue = (unsigned short)(int)(v / 5.0);
         }
     }
     if (m_nFlags & 1) {
@@ -912,7 +912,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                 goto done;
             }
             if (wt) {
-                int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
+                int slot = GetWeaponInfo_7771e0(wt, 1)->slot;
                 CWeapon* w = &pedp->m_weapons[slot]; // the ped's weapon in that slot: type +0, ammo +0xc
                 if (w->type != wt) {
                     if (gStreamingInfo[((CEntity*)m_pObject)->m_modelIndex].loadState != 1)
@@ -1148,9 +1148,9 @@ void CPickups::Update() {
         g_9f505c = 0;
     CPedIntelligence* tm = gPlayerInfos[0].m_ped->m_intelligence;
     bool two = false;
-    bool one = !tm->Func_61d280(0x2bd) && !(gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x640);
+    bool one = !tm->Func_61d280(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x640);
     if (gPlayerInfos[1].m_ped) // sic: the tasks are checked on player 1's ped again
-        two = !(gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x2bd) && !(gPlayerInfos[0].m_ped->m_intelligence)->Func_61d280(0x640);
+        two = !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x2bd) && !gPlayerInfos[0].m_ped->m_intelligence->Func_61d280(0x640);
     k = (int)(gFrameCounter % 6) * 0x26c;
     for (int i = k / 6; i < (k + 0x26c) / 6; i++) {
         CPickup* p = &gPickups[i];
@@ -1327,7 +1327,7 @@ void Func_45e900(int slot, CVector pos) {
             diff.y = pos.y - p.y;
             diff.z = pos.z - p.z;
             float sum = diff.MagnitudeSqr();
-            float d = (float)sqrt(sum);
+            float d = sqrt(sum);
             if (d < best) {
                 best = d;
                 gPlaybackIndex[slot] = off;
@@ -2041,7 +2041,7 @@ char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
 // 0x4599e0
 bool CPickups::TryToMerge_WeaponType(float x, float y, float z, int weaponType, char pickupType, int ammo, int unk) {
     (void)unk;
-    int model = (GetWeaponInfo_7771e0(weaponType, 1))->model;
+    int model = GetWeaponInfo_7771e0(weaponType, 1)->model;
     for (int i = 0; i < 364; i++) {
         CPickup* p = &gPickups[i];
         if (p->m_nPickupType == (unsigned char)pickupType && (unsigned short)p->m_nModelIndex == model) {
@@ -2297,8 +2297,8 @@ void CPickups::CreateSomeMoney(CVector pos, int money) {
 void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* outX, float* outY, float* outZ) {
     for (int attempt = 0; attempt < 32; attempt++) {
         float angle = (float)(rand() & 0xff) * 0.024543693;
-        float px = x + (float)sin(angle) * 1.5;
-        float py = y + (float)cos(angle) * 1.5;
+        float px = x + sin(angle) * 1.5;
+        float py = y + cos(angle) * 1.5;
         bool found = false;
         float pz = GroundZ(px, py, z, &found, 0) + 0.5f;
         if (found) {
@@ -2359,7 +2359,7 @@ void CPed::DropWeapons_45d9e0() {
             float x, y, z;
             CreateDeadPedPickupCoors(&x, &y, &z);
             z += 0.5;
-            int maxAmmo = (int)(gDefaultAmmo_914878[wt] >> 1);
+            int maxAmmo = (gDefaultAmmo_914878[wt] >> 1);
             int ammo = slot->total < maxAmmo ? slot->total : maxAmmo;
             if (!CPickups::TryToMerge_WeaponType(x, y, z, wt, 4, ammo, 0)) {
                 unsigned char pType = (this->m_nFourthPedFlags & 0x80000) ? 0x16 : 4;

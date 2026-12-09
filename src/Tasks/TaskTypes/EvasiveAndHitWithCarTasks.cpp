@@ -508,7 +508,7 @@ void CTaskComplexWalkRoundCar::SetCar(CVehicle* car, unsigned char side) {
     m_Veh->RegisterReference((CEntity**)&m_Veh);
     field_d |= 2;
     field_e = (field_e & 0xf0) | (side & 0xf);
-    (m_Route)->count = 0;
+    m_Route->count = 0;
 }
 
 // 0x67a900
@@ -705,7 +705,7 @@ CTaskComplexWalkRoundBuildingAttempt::~CTaskComplexWalkRoundBuildingAttempt() {
 bool CTaskComplexWalkRoundBuildingAttempt::MakeAbortable(CPed* ped, int b, CEvent* c) {
     bool aborted = m_pSubTask->MakeAbortable(ped, b, c);
     if (aborted)
-        (ped)->m_nFourthPedFlags &= ~0x40;
+        ped->m_nFourthPedFlags &= ~0x40;
     return aborted;
 }
 
@@ -1255,14 +1255,14 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(CPed* p) {
             top = origin->z + height;
             travel = forwardSpeed > 0.0f ? front : front - rear;
         } else {
-            top = (float)(launchMatrix.at.z * roof) + origin->z; // operand order as in the original
+            top = (launchMatrix.at.z * roof) + origin->z; // operand order as in the original
             travel = forwardSpeed > 0.0f ? front : -rear;
         }
         float magnitudeSquared = ((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr();
         float travelTime = travel / sqrt(magnitudeSquared);
         position = ped->m_matrix ? &ped->m_matrix->pos : (const CVector*)&ped->m_placement;
         float lift = (top - position->z) / travelTime;
-        CVector speed = *(CVector*)(&(m_Car)->m_vecMoveSpeed.x);
+        CVector speed = *(CVector*)(&m_Car->m_vecMoveSpeed.x);
         speed.Normalise();
         speed.x *= lift;
         speed.y *= lift;
@@ -1525,9 +1525,9 @@ CTask* CTaskComplexWalkRoundObject::CreateFirstSubTask(CPed* p) {
     if (!m_object)
         return 0;
     CPed* ped = p;
-    (m_pointRoute)->count = 0;
+    m_pointRoute->count = 0;
     float planeDistance = BuildRoute(ped);
-    if (!(m_pointRoute)->count)
+    if (!m_pointRoute->count)
         return 0;
 
     unsigned duration = m_moveState == 4 ? 8000 : 4000;
@@ -1705,7 +1705,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(CPed* p) {
             Func_67b1c0(ped, &out);
             CVector lateral = out;
             float r = (float)(rand() / 32767.0);
-            float offset = (float)(r * 0.4f - 0.2f) + field_4a;
+            float offset = (r * 0.4f - 0.2f) + field_4a;
             lateral.x *= offset;
             lateral.y *= offset;
             lateral.z *= offset;
@@ -1727,7 +1727,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(CPed* p) {
             else
                 side -= 3;
             CVector candidate = CVector(m_pos.x + lateral.x, m_pos.y + lateral.y,
-                                 (float)((float)(m_pos.z + lateral.z) - 0.5));
+                                 (float)((m_pos.z + lateral.z) - 0.5));
             CVector rear = CVector(candidate.x - setback.x, candidate.y - setback.y, candidate.z - setback.z);
             const CVector& pos = *ped->Func_4701d0(); // 0x4701d0: the copy the original calls here (same body as GetPosition)
             float startY = pos.y - 0.0f;
@@ -1843,7 +1843,7 @@ CTask* CTaskComplexMoveBackAndJump::CreateFirstSubTask(CPed*) {
 // 0x67e8a0
 CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed* p) {
     if (m_pSubTask->GetTaskType() == 0x386)
-        (p)->DetachFromEntity();
+        p->DetachFromEntity();
     return CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(p);
 }
 
@@ -1868,10 +1868,10 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed* p) {
                 float leftDistance = DotProduct(*position, normals[1]);
                 leftDistance += distances[1];
                 position = matrix ? &matrix->pos : (CVector*)&ped->m_placement;
-                float left = (float)fabs(leftDistance);
+                float left = fabs(leftDistance);
                 float rightDistance = DotProduct(*position, normals[3]);
                 rightDistance += distances[3];
-                float right = (float)fabs(rightDistance);
+                float right = fabs(rightDistance);
                 if (left < right)
                     m_DiveDir = directions[1];
                 else
@@ -1939,11 +1939,11 @@ CTask* CTaskComplexWalkRoundFire::ControlSubTask(CPed* p) {
 // 0x67f410
 CTask* CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    (m_Route)->count = 0;
+    m_Route->count = 0;
     float planeDistance = (m_Veh->m_vehicleFlagBytes[1] & 4)
                               ? BuildUprightRoute(ped)
                               : BuildRoute(ped);
-    if (!(m_Route)->count)
+    if (!m_Route->count)
         return 0;
 
     int duration = 15000;
@@ -1984,7 +1984,7 @@ CTask* CTaskComplexWalkRoundCar::CreateFirstSubTask(CPed* p) {
     CTaskSimpleStandStill standStill(0, false, false, 8.0f);
     standStill.ProcessPed(ped);
     const CVector& updatedPos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
-    const CVector& waypoint = (m_Route)->points[0];
+    const CVector& waypoint = m_Route->points[0];
     const float x = waypoint.x - updatedPos.x;
     const float y = waypoint.y - updatedPos.y;
     float heading = GetRadianAngleBetweenPoints_54cae0(x, y, 0.0f, 0.0f);

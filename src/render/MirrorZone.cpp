@@ -261,7 +261,7 @@ void SetupMirrors() {
         gMirrorsInit = false;
         FreeMirrorRasters_753();
     }
-    CVehicle* veh = (FindPlayerVehicle(-1, false));
+    CVehicle* veh = FindPlayerVehicle(-1, false);
     CMirrorZone* z;
     if (veh && (veh->m_nVehicleSubType == 3 || veh->m_nVehicleSubType == 4))
         goto none;
@@ -349,7 +349,7 @@ void RenderMirror() {
     gRwCamera->zBuffer = gMirrorZRaster;
     gCamera.SetCameraUpForMirror();
     unsigned col = 0xff000000;
-    RwCameraClear((gRwCamera), (RwRGBA *)(&col), Func_7587a0() ? 7 : 3);
+    RwCameraClear(gRwCamera, (RwRGBA *)(&col), Func_7587a0() ? 7 : 3);
     if (RsCameraBeginUpdate(gRwCamera)) {
         gRenderingMirror = 1;
         Func_7612a0();
@@ -357,7 +357,7 @@ void RenderMirror() {
         RenderPedWeapons();
         gWeaponPedsForPC.RemoveAll();
         gRenderingMirror = 0;
-        RwCameraEndUpdate((gRwCamera));
+        RwCameraEndUpdate(gRwCamera);
         gRwCamera->frameBuffer = r;
         gRwCamera->zBuffer = z;
         gCamera.RestoreCameraAfterMirror();

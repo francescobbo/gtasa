@@ -1347,7 +1347,7 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
         gNumTempVerts = n + 2;
         y = (int)((float)y + step);
     }
-    float sn = sinf((float)(gTimeMs * speed + (float)y * freq));
+    float sn = sinf((gTimeMs * speed + (float)y * freq));
     int n = gNumTempVerts;
     int rw = g_cdb208->width;
     v[n].u = (amp + sn) / rw;

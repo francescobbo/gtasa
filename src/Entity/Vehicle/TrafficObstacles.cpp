@@ -258,7 +258,7 @@ void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise) {
     float fwd = dy * m->up.y + dx * m->up.x + dz * m->up.z;
     if (fwd <= 0.0f || 2e+01f <= fwd)
         return;
-    float side = (float)fabs(dy * m->right.y + dx * m->right.x + dz * m->right.z);
+    float side = fabs(dy * m->right.y + dx * m->right.x + dz * m->right.z);
     float vehW = gModelInfos[veh->m_modelIndex]->m_pColModel->m_vecMax.x;
     float objR = gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     if (vehW + objR <= side)
@@ -382,7 +382,7 @@ void Func_428560(CEntity* obstacle, CVehicle* vehicle, float* left, float* right
         rightOffset = 0.0f;
         forwardOffset = -0.048f;
     } else {
-        if (!((CAtomicModelInfo*)(gModelInfos[model]))->Func_4224b0())
+        if (!((CAtomicModelInfo*)gModelInfos[model])->Func_4224b0())
             return;
         rightOffset = 0.0f;
         forwardOffset = 0.0f;

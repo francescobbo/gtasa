@@ -64,7 +64,7 @@ CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3,
         m_rot = t2;
     }
 
-    CMatrix m3((RwMatrix*)&this->m_matrix, false); // [ebp-0x218]: CMatrix(rw, owns) on the interior's own rw matrix (+0x18)
+    CMatrix m3((&this->m_matrix), false); // [ebp-0x218]: CMatrix(rw, owns) on the interior's own rw matrix (+0x18)
     CMatrix m7;                                    // [ebp-0x68]
     m7.SetUnity();
     m7.RotateZ((float)((double)mode * 3.1415927410125732 * 0.5));

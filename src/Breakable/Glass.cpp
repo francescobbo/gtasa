@@ -80,15 +80,15 @@ void CFallingGlassPane::Update() {
     }
     CVector* s = (CVector*)spin;
     CVector t;
-    CVector d = (t = CrossProduct(*(s), m.right));
+    CVector d = (t = CrossProduct(*s, m.right));
     m.right.x = m.right.x + d.x;
     m.right.y = m.right.y + d.y;
     m.right.z = m.right.z + d.z;
-    d = (t = CrossProduct(*(s), m.up));
+    d = (t = CrossProduct(*s, m.up));
     m.up.x = m.up.x + d.x;
     m.up.y = d.y + m.up.y;
     m.up.z = m.up.z + d.z;
-    d = (t = CrossProduct(*(s), m.at));
+    d = (t = CrossProduct(*s, m.at));
     m.at.x = d.x + m.at.x;
     m.at.y = m.at.y + d.y;
     m.at.z = m.at.z + d.z;
@@ -406,8 +406,8 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                 m.pos.z = s1.z / len1 * (cy * step1 + o1) + pos.z + s2.z / len2 * (cx * step2 + o2);
                 int r0 = rand();
                 int r1 = rand();
-                p->speed[0] = (int)((r1 & 0x7f) - 0x40) * 0.0015 + speed.x;
-                p->speed[1] = speed.y + 0.0015 * (int)((r0 & 0x7f) - 0x40);
+                p->speed[0] = ((r1 & 0x7f) - 0x40) * 0.0015 + speed.x;
+                p->speed[1] = speed.y + 0.0015 * ((r0 & 0x7f) - 0x40);
                 p->speed[2] = speed.z + 0.0;
                 if (push != 0.0f) {
                     CVector d;
@@ -422,9 +422,9 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                 int r2 = rand();
                 int r3 = rand();
                 int r4 = rand();
-                p->spin[0] = (int)((r4 & 0x7f) - 0x40) * 0.002f;
-                p->spin[1] = (int)((r3 & 0x7f) - 0x40) * 0.002f;
-                p->spin[2] = 0.002f * (int)((r2 & 0x7f) - 0x40);
+                p->spin[0] = ((r4 & 0x7f) - 0x40) * 0.002f;
+                p->spin[1] = ((r3 & 0x7f) - 0x40) * 0.002f;
+                p->spin[2] = 0.002f * ((r2 & 0x7f) - 0x40);
                 if (mode == 0) {
                     p->startTime = gTimeMs;
                 } else if (mode == 1) {

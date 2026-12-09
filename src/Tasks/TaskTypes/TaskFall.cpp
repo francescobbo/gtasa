@@ -70,7 +70,7 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
             return;
         }
         if (!a) return;
-        if (!((double)(a->hier->totalTime) * 0.800000011920929 < (double)a->currentTime)) return;
+        if (!((double)a->hier->totalTime * 0.800000011920929 < (double)a->currentTime)) return;
         unsigned short fl = a->flags;
         if ((fl >> 0xb) & 1) CAnimManager::BlendAnimation(((void*)rw), 0, 0x7d, 8.0f);
         else CAnimManager::BlendAnimation(((void*)rw), 0, 0x7c, 8.0f);

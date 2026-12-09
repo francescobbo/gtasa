@@ -138,10 +138,10 @@ struct RwRect;
 
 
 // 0x548a80
-float Func_548a80(float f) { return (float)ceil(f); }
+float Func_548a80(float f) { return ceil(f); }
 
 // 0x548aa0
-float Func_548aa0(float f) { return (float)ceil(f); }
+float Func_548aa0(float f) { return ceil(f); }
 
 // 0x548b60
 CFire::~CFire() {}
@@ -214,7 +214,7 @@ __declspec(noinline) void CFire::Func_549220() {
         else if (t == 2)
             ((CVehicle*)e)->m_pFire = 0;
         if (field_10)
-            (field_10)->CleanUpOldReference((CEntity**)&field_10);
+            field_10->CleanUpOldReference((CEntity**)&field_10);
         field_10 = 0;
     }
 }
@@ -448,9 +448,9 @@ bool CFireMgr::Extinguish(CVector p, float r, float a) {
                 local_34.x = 0;
                 local_34.y = 0;
                 local_34.z = 1.4f;
-                CFxPrtMult prt((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.6f), (float)(0.75f), (float)(0.0), (float)(0.4f));
-                gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_28, (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
-                gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_34, (float)(0.0), &prt, (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+                CFxPrtMult prt((float)1.0, (float)1.0, (float)1.0, 0.6f, 0.75f, (float)0.0, 0.4f);
+                gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_28, (float)0.0, &prt, (-1.0f), 1.2f, 0.6f, false);
+                gFx.prt_smokeII_3_expand->AddParticle(&local_1c, &local_34, (float)0.0, &prt, (-1.0f), 1.2f, 0.6f, false);
                 rec->field_0 = rec->field_0 | 8;
                 if (0.0 <= rec->field_1c) {
                     iVar4 = (int)local_c; // _ftol of the float at [ebp-0xc]
@@ -587,7 +587,7 @@ static __forceinline void StartFx_5499e0(CFire* f, CVector* pos) {
     }
     f->field_24 = fx;
     if (fx != 0)
-        (fx)->Play();
+        fx->Play();
 }
 // 0x5499e0
 void CFireMgr::CreateAllFxSystems() {
@@ -705,7 +705,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
             p->field_20 = (unsigned char)g;
             p->field_1c = 1.0f;
             if (creator != 0)
-                (creator)->RegisterReference(&p->m_EntityStartedFire);
+                creator->RegisterReference(&p->m_EntityStartedFire);
             p->Draft_5491a0(&p->pos, 0);
             return p;
         }
@@ -776,12 +776,12 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     if (p->field_10 != 0)
         p->field_10->CleanUpOldReference(&p->field_10);
     p->field_10 = entity;
-    (entity)->RegisterReference(&p->field_10);
+    entity->RegisterReference(&p->field_10);
     if (p->m_EntityStartedFire != 0)
         p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
     p->m_EntityStartedFire = (CEntity*)(intptr_t)creator;
     if (creator != 0)
-        (creator)->RegisterReference(&p->m_EntityStartedFire);
+        creator->RegisterReference(&p->m_EntityStartedFire);
     p->field_0 |= 4;
     if (gFireManager.field_960 <= (char)gen)
         gen = (unsigned char)gFireManager.field_960;
@@ -858,7 +858,7 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a
         }
     }
     if (createFx)
-        (p)->Draft_5491a0(fxPos, 0);
+        p->Draft_5491a0(fxPos, 0);
     return GetScriptThingHandle_488ad0(((intptr_t)p - (intptr_t)this) / (int)sizeof(CFire), 5);
 }
 

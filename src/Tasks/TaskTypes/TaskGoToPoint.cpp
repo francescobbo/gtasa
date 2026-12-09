@@ -317,7 +317,7 @@ CTask* CTaskComplexGoToPointAiming::ControlSubTask(CPed* p) {
                 v.y = (float)(f * -1.0);
                 float len2 = v.x * v.x + v.y * v.y;
                 if (len2 > m_moveTargetRadius * m_moveTargetRadius) {
-                    float inv = 1.0f / (float)sqrt(len2);
+                    float inv = 1.0f / sqrt(len2);
                     v.x = inv * v.x;
                     v.y = inv * v.y;
                 } else {

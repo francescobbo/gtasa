@@ -212,9 +212,9 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if (ped) {
                 intptr_t target = 0;
                 if (ped->GetIntelligence()->GetTaskHold(0)) {
-                    CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)(ped)->GetIntelligence()->GetTaskHold(0);
+                    CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)ped->GetIntelligence()->GetTaskHold(0);
                     if (t->SetPedPosition(ped))
-                        target = (intptr_t)((CTaskSimpleHoldEntity*)(ped)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
+                        target = (intptr_t)((CTaskSimpleHoldEntity*)ped->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
                 }
                 if (obj) {
                     if ((intptr_t)obj == target)
@@ -229,9 +229,9 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                         continue;
                     intptr_t target = 0;
                     if (p->GetIntelligence()->GetTaskHold(0)) {
-                        CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)(p)->GetIntelligence()->GetTaskHold(0);
+                        CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)p->GetIntelligence()->GetTaskHold(0);
                         if (t->SetPedPosition(p))
-                            target = (intptr_t)((CTaskSimpleHoldEntity*)(p)->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
+                            target = (intptr_t)((CTaskSimpleHoldEntity*)p->GetIntelligence()->GetTaskHold(0))->m_pEntityToHold;
                     }
                     if (obj) {
                         if ((intptr_t)obj == target)
@@ -275,7 +275,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 }
             }
             if (found >= 0) {
-                (gPedPool->GetAtRef(found))->SetCharCreatedBy(2);
+                gPedPool->GetAtRef(found)->SetCharCreatedBy(2);
                 (gPedTypeCounts_c9bf78 + 1)[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
@@ -286,7 +286,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x741: // condition: ped (handle) +0x530 == 0x3f
             CollectParameters(1);
-            UpdateCompareFlag((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_pedState == 0x3f);
+            UpdateCompareFlag(gPedPool->GetAtRef(gScriptParams[0].iParam)->m_pedState == 0x3f);
             return 0;
         case 0x742: { // vehicle (handle) +0x998 = float
             CollectParameters(2);
@@ -592,13 +592,13 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x71e: // object (handle) +0x154 (float) -> int
             CollectParameters(1);
-            gScriptParams[0].iParam = (int)(gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_health;
+            gScriptParams[0].iParam = (int)gObjectPool->GetAtRef(gScriptParams[0].iParam)->m_health;
             StoreParameters(1);
             return 0;
         case 0x71f: { // object (handle) +0x154 = (float)param 1
             CollectParameters(2);
             float f = (float)gScriptParams[1].iParam;
-            (gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_health = f;
+            gObjectPool->GetAtRef(gScriptParams[0].iParam)->m_health = f;
             return 0;
         }
         case 0x723: { // object (handle, flag): glass -> impulse; else 0x5b58a0 break + stop it
@@ -744,7 +744,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             char f = gScriptParams[1].iParam != 0;
             if (ped->GetIntelligence()->GetTaskHold(0))
-                ((CTaskSimpleHoldEntity*)(ped)->GetIntelligence()->GetTaskHold(0))->DropEntity(ped, f);
+                ((CTaskSimpleHoldEntity*)ped->GetIntelligence()->GetTaskHold(0))->DropEntity(ped, f);
             return 0;
         }
         case 0x717: // 0x43cde0 (ped handle)
@@ -836,7 +836,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x74f: // (ped, type): intelligence 0x61d150
             CollectParameters(2);
-            UpdateCompareFlag(((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_intelligence)->IsRespondingToEvent(gScriptParams[1].iParam));
+            UpdateCompareFlag(gPedPool->GetAtRef(gScriptParams[0].iParam)->m_intelligence->IsRespondingToEvent(gScriptParams[1].iParam));
             return 0;
         case 0x750: { // (object flag 0x80 at +0x1c) (object, on)
             CollectParameters(2);

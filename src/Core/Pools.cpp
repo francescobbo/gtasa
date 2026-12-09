@@ -82,7 +82,7 @@ void Func_567550() {
         do {
             i--;
             if (!pool->flags[i].free) {
-                CCutsceneObject* obj = &(pool->objects)[i];
+                CCutsceneObject* obj = &pool->objects[i];
                 if (obj != 0 && obj->m_objectType == 5) {
                     CMatrixLink* base = obj->m_matrix;
                     if (base == 0) {

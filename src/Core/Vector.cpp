@@ -60,7 +60,7 @@ void CVector::Normalise() {
         x = 1.0f;
         return;
     }
-    float inv = 1.0f / (float)sqrt(lenSq);
+    float inv = 1.0f / sqrt(lenSq);
     x *= inv;
     y *= inv;
     z *= inv;

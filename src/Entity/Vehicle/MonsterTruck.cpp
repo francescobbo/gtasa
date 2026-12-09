@@ -47,23 +47,23 @@ void CMonsterTruck::ResetSuspension() {
 float g_94b3b8 = 0.0004f; // 0x94b3b8
 // 0x6fc6f0
 void CMonsterTruck::Func_6fc6f0() {
-    m_wheelPosition[0] = (float)(m_wheelPosition[0] - field_998 * g_94b3a8 * gTimeStep);
-    if (!((float)(m_wheelPosition[0] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[0])) {
+    m_wheelPosition[0] = (m_wheelPosition[0] - field_998 * g_94b3a8 * gTimeStep);
+    if (!((m_wheelPosition[0] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[0])) {
         if (m_wheelPosition[0] > m_aSuspensionSpringLength[0]) {
             m_wheelPosition[0] = m_aSuspensionSpringLength[0];
             m_fWheelsSuspensionCompression[0] = 1.0f;
-            m_wheelPosition[1] = (float)(m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep);
-            if (!((float)(m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[1])) {
+            m_wheelPosition[1] = (m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep);
+            if (!((m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[1])) {
                 if (m_wheelPosition[1] > m_aSuspensionSpringLength[1]) {
                     m_wheelPosition[1] = m_aSuspensionSpringLength[1];
                     m_fWheelsSuspensionCompression[1] = 1.0f;
-                    m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-                    if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+                    m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+                    if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
                         if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
                             m_wheelPosition[2] = m_aSuspensionSpringLength[2];
                             m_fWheelsSuspensionCompression[2] = 1.0f;
-                            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
                             } else {
                                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -74,8 +74,8 @@ void CMonsterTruck::Func_6fc6f0() {
                             return;
                         } else {
                             m_fWheelsSuspensionCompression[2] = 1.0f;
-                            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
                             } else {
                                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -88,8 +88,8 @@ void CMonsterTruck::Func_6fc6f0() {
                     }
                     m_wheelPosition[2] = m_aSuspensionLineLength[2];
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -100,13 +100,13 @@ void CMonsterTruck::Func_6fc6f0() {
                     return;
                 } else {
                     m_fWheelsSuspensionCompression[1] = 1.0f;
-                    m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-                    if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+                    m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+                    if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
                         if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
                             m_wheelPosition[2] = m_aSuspensionSpringLength[2];
                             m_fWheelsSuspensionCompression[2] = 1.0f;
-                            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
                             } else {
                                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -117,8 +117,8 @@ void CMonsterTruck::Func_6fc6f0() {
                             return;
                         } else {
                             m_fWheelsSuspensionCompression[2] = 1.0f;
-                            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
                             } else {
                                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -131,8 +131,8 @@ void CMonsterTruck::Func_6fc6f0() {
                     }
                     m_wheelPosition[2] = m_aSuspensionLineLength[2];
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -145,13 +145,13 @@ void CMonsterTruck::Func_6fc6f0() {
             }
             m_wheelPosition[1] = m_aSuspensionLineLength[1];
             m_fWheelsSuspensionCompression[1] = 1.0f;
-            m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-            if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+            m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+            if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
                 if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
                     m_wheelPosition[2] = m_aSuspensionSpringLength[2];
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -162,8 +162,8 @@ void CMonsterTruck::Func_6fc6f0() {
                     return;
                 } else {
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -176,8 +176,8 @@ void CMonsterTruck::Func_6fc6f0() {
             }
             m_wheelPosition[2] = m_aSuspensionLineLength[2];
             m_fWheelsSuspensionCompression[2] = 1.0f;
-            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
             } else {
                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -188,18 +188,18 @@ void CMonsterTruck::Func_6fc6f0() {
             return;
         } else {
             m_fWheelsSuspensionCompression[0] = 1.0f;
-            m_wheelPosition[1] = (float)(m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep);
-            if (!((float)(m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[1])) {
+            m_wheelPosition[1] = (m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep);
+            if (!((m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[1])) {
                 if (m_wheelPosition[1] > m_aSuspensionSpringLength[1]) {
                     m_wheelPosition[1] = m_aSuspensionSpringLength[1];
                     m_fWheelsSuspensionCompression[1] = 1.0f;
-                    m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-                    if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+                    m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+                    if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
                         if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
                             m_wheelPosition[2] = m_aSuspensionSpringLength[2];
                             m_fWheelsSuspensionCompression[2] = 1.0f;
-                            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
                             } else {
                                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -210,8 +210,8 @@ void CMonsterTruck::Func_6fc6f0() {
                             return;
                         } else {
                             m_fWheelsSuspensionCompression[2] = 1.0f;
-                            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
                             } else {
                                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -224,8 +224,8 @@ void CMonsterTruck::Func_6fc6f0() {
                     }
                     m_wheelPosition[2] = m_aSuspensionLineLength[2];
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -236,13 +236,13 @@ void CMonsterTruck::Func_6fc6f0() {
                     return;
                 } else {
                     m_fWheelsSuspensionCompression[1] = 1.0f;
-                    m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-                    if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+                    m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+                    if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
                         if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
                             m_wheelPosition[2] = m_aSuspensionSpringLength[2];
                             m_fWheelsSuspensionCompression[2] = 1.0f;
-                            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
                             } else {
                                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -253,8 +253,8 @@ void CMonsterTruck::Func_6fc6f0() {
                             return;
                         } else {
                             m_fWheelsSuspensionCompression[2] = 1.0f;
-                            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
                             } else {
                                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -267,8 +267,8 @@ void CMonsterTruck::Func_6fc6f0() {
                     }
                     m_wheelPosition[2] = m_aSuspensionLineLength[2];
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -281,13 +281,13 @@ void CMonsterTruck::Func_6fc6f0() {
             }
             m_wheelPosition[1] = m_aSuspensionLineLength[1];
             m_fWheelsSuspensionCompression[1] = 1.0f;
-            m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-            if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+            m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+            if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
                 if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
                     m_wheelPosition[2] = m_aSuspensionSpringLength[2];
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -298,8 +298,8 @@ void CMonsterTruck::Func_6fc6f0() {
                     return;
                 } else {
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -312,8 +312,8 @@ void CMonsterTruck::Func_6fc6f0() {
             }
             m_wheelPosition[2] = m_aSuspensionLineLength[2];
             m_fWheelsSuspensionCompression[2] = 1.0f;
-            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
             } else {
                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -326,18 +326,18 @@ void CMonsterTruck::Func_6fc6f0() {
     }
     m_wheelPosition[0] = m_aSuspensionLineLength[0];
     m_fWheelsSuspensionCompression[0] = 1.0f;
-    m_wheelPosition[1] = (float)(m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep);
-    if (!((float)(m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[1])) {
+    m_wheelPosition[1] = (m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep);
+    if (!((m_wheelPosition[1] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[1])) {
         if (m_wheelPosition[1] > m_aSuspensionSpringLength[1]) {
             m_wheelPosition[1] = m_aSuspensionSpringLength[1];
             m_fWheelsSuspensionCompression[1] = 1.0f;
-            m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-            if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+            m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+            if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
                 if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
                     m_wheelPosition[2] = m_aSuspensionSpringLength[2];
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -348,8 +348,8 @@ void CMonsterTruck::Func_6fc6f0() {
                     return;
                 } else {
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -362,8 +362,8 @@ void CMonsterTruck::Func_6fc6f0() {
             }
             m_wheelPosition[2] = m_aSuspensionLineLength[2];
             m_fWheelsSuspensionCompression[2] = 1.0f;
-            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
             } else {
                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -374,13 +374,13 @@ void CMonsterTruck::Func_6fc6f0() {
             return;
         } else {
             m_fWheelsSuspensionCompression[1] = 1.0f;
-            m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-            if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+            m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+            if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
                 if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
                     m_wheelPosition[2] = m_aSuspensionSpringLength[2];
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -391,8 +391,8 @@ void CMonsterTruck::Func_6fc6f0() {
                     return;
                 } else {
                     m_fWheelsSuspensionCompression[2] = 1.0f;
-                    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-                    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+                    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+                    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                         m_wheelPosition[3] = m_aSuspensionLineLength[3];
                     } else {
                         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -405,8 +405,8 @@ void CMonsterTruck::Func_6fc6f0() {
             }
             m_wheelPosition[2] = m_aSuspensionLineLength[2];
             m_fWheelsSuspensionCompression[2] = 1.0f;
-            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
             } else {
                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -419,13 +419,13 @@ void CMonsterTruck::Func_6fc6f0() {
     }
     m_wheelPosition[1] = m_aSuspensionLineLength[1];
     m_fWheelsSuspensionCompression[1] = 1.0f;
-    m_wheelPosition[2] = (float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
-    if (!((float)(m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
+    m_wheelPosition[2] = (m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep);
+    if (!((m_wheelPosition[2] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[2])) {
         if (m_wheelPosition[2] > m_aSuspensionSpringLength[2]) {
             m_wheelPosition[2] = m_aSuspensionSpringLength[2];
             m_fWheelsSuspensionCompression[2] = 1.0f;
-            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
             } else {
                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -436,8 +436,8 @@ void CMonsterTruck::Func_6fc6f0() {
             return;
         } else {
             m_fWheelsSuspensionCompression[2] = 1.0f;
-            m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-            if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+            m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+            if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
                 m_wheelPosition[3] = m_aSuspensionLineLength[3];
             } else {
                 if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -450,8 +450,8 @@ void CMonsterTruck::Func_6fc6f0() {
     }
     m_wheelPosition[2] = m_aSuspensionLineLength[2];
     m_fWheelsSuspensionCompression[2] = 1.0f;
-    m_wheelPosition[3] = (float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
-    if ((float)(m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
+    m_wheelPosition[3] = (m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep);
+    if ((m_wheelPosition[3] - field_998 * g_94b3a8 * gTimeStep) < m_aSuspensionLineLength[3]) {
         m_wheelPosition[3] = m_aSuspensionLineLength[3];
     } else {
         if (m_wheelPosition[3] > m_aSuspensionSpringLength[3]) {
@@ -491,7 +491,7 @@ void CMonsterTruck::PreRender() {
 
 // 0x6fca90
 void CMonsterTruck::SetupSuspensionLines() {
-    CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
+    CMonsterTruck* param_1 = (CMonsterTruck*)((intptr_t)this);
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
     CColModel* cm = mi->m_pColModel;
     CColData* d = mi->m_pColModel->m_pColData;
@@ -558,7 +558,7 @@ unsigned char gTypedDraft_94b3dc = 1; // 0x94b3dc
 
 // 0x6fcd50
 void CMonsterTruck::ProcessControl() {
-    CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
+    CMonsterTruck* param_1 = (CMonsterTruck*)((intptr_t)this);
     float fVar1;
     char cVar2;
 
@@ -607,7 +607,7 @@ void CMonsterTruck::ProcessControl() {
     if ((this->m_flags >> 6 & 1) == 0) {
         if ((((this->m_vecMoveSpeed.x == 0.0) && (this->m_vecMoveSpeed.y == 0.0)) &&
              (this->m_vecMoveSpeed.z == 0.0)) &&
-            ((this->m_vecTurnSpeed.x == 0.0 && (this->m_vecTurnSpeed.y == 0.0)))) {
+            (this->m_vecTurnSpeed.x == 0.0 && (this->m_vecTurnSpeed.y == 0.0))) {
             if (this->m_vecTurnSpeed.z != 0.0) {
                 param_1->Func_6fc6f0();
                 return;
@@ -673,7 +673,7 @@ void CMonsterTruck::Vfunc70() {
     }
     for (int i = 0; i < 4; i++) {
         if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
-            float push = (float)(this->field_998 * g_94b3e0);
+            float push = (this->field_998 * g_94b3e0);
             float* spring = &this->m_wheelColPoint[i].point.z;
             ApplySpringCollision(push, (CVector*)rest[i], (CVector*)rel[i], push, 0.0f, (CVector*)spring, rest[i]);
         }

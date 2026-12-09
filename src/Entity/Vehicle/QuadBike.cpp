@@ -72,7 +72,7 @@ void CQuadBike::ProcessControl() {
         local_93f578 = g_94b4c4;
         local_93f584 = g_94b4c8;
         local_10 = g_94b4cc;
-        *((CVector*)local_30) = Multiply3x3_VM(m_vecTurnSpeed, *(this->m_matrix));
+        *((CVector*)local_30) = Multiply3x3_VM(m_vecTurnSpeed, *this->m_matrix);
         if (this->m_fWheelsSuspensionCompression[0] == 1.0f && this->m_fWheelsSuspensionCompression[2] == 1.0f) {
             local_8 = 0.995f;
             fVar2 = local_93f578;
@@ -156,7 +156,7 @@ void CQuadBike::ProcessControlInputs(int param_2) {
     double fVar5;
     float local_8;
 
-    CAutomobile::ProcessControlInputs((int)param_2); // 0x6dbd20, a direct call
+    CAutomobile::ProcessControlInputs(param_2); // 0x6dbd20, a direct call
     if (g_bfc063 == 0 || g_cb92d2 == 0) {
         local_8 = gTimeStep;
         sVar2 = CPad::GetPad(param_2 & 0xff)->Func_550590();

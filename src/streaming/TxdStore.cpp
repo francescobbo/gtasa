@@ -179,7 +179,7 @@ void CreateEmptyTxd(int slot) { gTxdPool->GetAt(slot)->txd = RwTexDictionaryCrea
 
 // Makes the slot's dictionary current (a free slot reads through NULL, sic).
 // 0x766020
-void SetCurrentTxd(int slot) { RwTexDictionarySetCurrent((RwTexDictionary *)(gTxdPool->GetAt(slot)->txd)); }
+void SetCurrentTxd(int slot) { RwTexDictionarySetCurrent((RwTexDictionary *)gTxdPool->GetAt(slot)->txd); }
 
 // 0x766060
 void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4++; }

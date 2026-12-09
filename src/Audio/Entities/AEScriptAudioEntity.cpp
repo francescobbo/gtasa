@@ -115,7 +115,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
                     AESoundManager.CancelSoundsInBankSlot(0x28, 0);
                 AEAudioHardware.LoadSoundBank(0x2c, 0x28);
             }
-            (this->m_Crane) = (void*)entity;
+            this->m_Crane = (void*)entity;
             field_7d = 1;
             return;
         case 0x3fc:
@@ -137,7 +137,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
                 return;
             AESoundManager.CancelSoundsInBankSlot(0x28, 1);
             Func_4f7f30(0x28, 0x2c, 3, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 2.5f);
-            (this->m_Crane) = 0;
+            this->m_Crane = 0;
             field_7d = 0;
             return;
         case 0x401:
@@ -793,7 +793,7 @@ void CAEScriptAudioEntity::AttachMissionAudioToPhysical(unsigned char slot, CPhy
 void CAEScriptAudioEntity::Reset() {
     for (int i = 0; i < 4; i++)
         ClearMissionAudio(i); // the original inlines ClearMissionAudio here
-    this->m_Crane = (void*)(intptr_t)(0);
+    this->m_Crane = (void*)(intptr_t)0;
     this->field_8c = 2.0f;
     this->field_7c = 0;
     this->field_7d = 0;

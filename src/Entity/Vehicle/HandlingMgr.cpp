@@ -204,7 +204,7 @@ void CHandlingMgr::Func_6f85b0(tHandlingData* p) {
         float drag = car->m_fDragMult;
         float r;
         if (0.01f > drag)
-            r = (float)(-next * (1.0f / (drag * next * next + 1.0f) - 1.0f));
+            r = (-next * (1.0f / (drag * next * next + 1.0f) - 1.0f));
         else
             r = (float)(next * next * (drag * 0.5 / 1000.0));
         v = next;

@@ -62,7 +62,7 @@ bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
             return ped->m_intelligence->GetEventGroup()->Add(&ev, 0) != 0;
         }
         case 4: {
-            float f = (ped->m_intelligence)->CanSeeEntityWithLights(other, 0);
+            float f = ped->m_intelligence->CanSeeEntityWithLights(other, 0);
             if (!(f > 0.0f)) {
                 if (!(f < 0.0f))
                     return false;

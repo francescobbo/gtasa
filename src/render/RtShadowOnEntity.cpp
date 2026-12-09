@@ -135,7 +135,7 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
     CColData* col = colModel->m_pColData;
     if (!col)
         return;
-    ColModelGetTrianglePlanes((colModel));
+    ColModelGetTrianglePlanes(colModel);
     CVector xAxis;
     xAxis.x = 1.0f;
     xAxis.y = 0.0f;

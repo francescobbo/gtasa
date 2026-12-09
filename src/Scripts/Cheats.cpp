@@ -604,7 +604,7 @@ void Func_43b7f0() {
         uVar1->m_playerData->m_pPedClothesDesc->Func_5bbef0("gimpleg", "gimpleg", 0x11);
         uVar1 = FindPlayerPed(-1);
         if (uVar1->m_pedState != 0x32) {
-            Func_5bc1d0(FindPlayerPed(-1), (char)('\0'));
+            Func_5bc1d0(FindPlayerPed(-1), '\0');
         }
     }
     return;
@@ -1162,7 +1162,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
     if (veh) {
         short vehModel = veh->m_modelIndex;
         float dist = gModelInfos[vehModel]->m_pColModel->m_boundSphere.m_radius + 2.0;
-        CPed* p = (((CPed*)FindPlayerPed(-1)));
+        CPed* p = ((CPed*)FindPlayerPed(-1));
         CVector* pPos = p->m_matrix ? &p->m_matrix->pos : p->m_placement.GetPos();
         CVector pos = *pPos;
         CMatrixLink* pMat = ((CPed*)FindPlayerPed(-1))->m_matrix;
@@ -1171,7 +1171,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
         pos.z += pMat->up.z * dist;
 
         veh->SetPosnV(&pos);
-        float heading = (((CPed*)FindPlayerPed(-1)))->m_fCurrentRotation + 1.5707963705062866;
+        float heading = ((CPed*)FindPlayerPed(-1))->m_fCurrentRotation + 1.5707963705062866;
         veh->SetOrientation(0.0f, 0.0f, heading);
         veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
         veh->m_nDoorLock = 1;

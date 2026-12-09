@@ -52,7 +52,7 @@ CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4
         }
         CVector t;
         p = *MultiplyMatrixWithVector(&t, e->m_matrix, &p);
-        float h = e->m_matrix ? (float)atan2(-e->m_matrix->up.x, e->m_matrix->up.y) : e->m_placement.heading;
+        float h = e->m_matrix ? atan2(-e->m_matrix->up.x, e->m_matrix->up.y) : e->m_placement.heading;
         heading += h;
     }
     p.x = p.x - sinf(heading) * g_948e0c;
@@ -263,7 +263,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         return true;
     }
 
-    CEntity* target = (this->m_ClimbEntity);
+    CEntity* target = this->m_ClimbEntity;
     unsigned char targetType = 0;
     if (!target ||
         ((targetType = target->m_type & 7) == 4 &&
@@ -295,7 +295,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
     climbPos.y = this->handhold_y;
     climbPos.z = this->handhold_z;
 
-    target = (this->m_ClimbEntity);
+    target = this->m_ClimbEntity;
     unsigned char t = target->m_type & 7;
     if (t > 1 && t < 5) {
         if (!target->m_matrix) {
@@ -304,8 +304,8 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         }
         CVector tmp;
         climbPos = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &climbPos);
-        target = (this->m_ClimbEntity);
-        float h = target->m_matrix ? (float)atan2(-target->m_matrix->up.x, target->m_matrix->up.y)
+        target = this->m_ClimbEntity;
+        float h = target->m_matrix ? atan2(-target->m_matrix->up.x, target->m_matrix->up.y)
                                    : target->m_placement.heading;
         heading += h;
     }
@@ -382,7 +382,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
             scaled.y = diff.y * 0.25;
             scaled.z = diff.z * 0.25;
             CVector vel;
-            ped->m_vecMoveSpeed = (vel = ((scaled) / (gTimeStep)));
+            ped->m_vecMoveSpeed = (vel = (scaled / gTimeStep));
             float mag = ped->m_vecMoveSpeed.Magnitude();
             if (mag > 0.20000000298023224) {
                 float s = 0.20000000298023224 / mag;
@@ -410,7 +410,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
             }
         } else {
             CVector vel;
-            ped->m_vecMoveSpeed = (vel = ((diff) / (gTimeStep)));
+            ped->m_vecMoveSpeed = (vel = (diff / gTimeStep));
             ped->m_vecMoveSpeed.x += targetVel.x;
             ped->m_vecMoveSpeed.y += targetVel.y;
             ped->m_vecMoveSpeed.z += targetVel.z;

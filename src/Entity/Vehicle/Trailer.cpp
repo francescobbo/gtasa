@@ -149,8 +149,8 @@ bool CTrailer::Vfunc66(int* param_2) {
     bVar3 = CAutomobile::Vfunc66(param_2);
     bVar4 = param_1->m_typeStatus >> 3;
     if ((bVar4 == 4) &&
-        ((0.5f < this->field_9ec ||
-          (-1000.0 == (double)this->field_9ec)))) {
+        (0.5f < this->field_9ec ||
+          (-1000.0 == (double)this->field_9ec))) {
         ScanForTowLink();
         return bVar3;
     }
@@ -159,9 +159,9 @@ bool CTrailer::Vfunc66(int* param_2) {
             this->m_brakePedal = this->m_pTowingVehicle->m_brakePedal;
             return bVar3;
         }
-        fVar5 = (long double)(this->m_pTowingVehicle->GetHeading());
+        fVar5 = (long double)this->m_pTowingVehicle->GetHeading();
         fVar1 = (float)fVar5;
-        fVar5 = (long double)(this->GetHeading());
+        fVar5 = (long double)this->GetHeading();
         fVar2 = (float)fVar5;
         if (fVar2 + (float)3.1415927410125732 < fVar1) {
             this->m_steerAngle = (fVar1 - (float)6.2831854820251465) - fVar2;
@@ -196,12 +196,12 @@ void CTrailer::PreRender() {
     local_2c = 0;
     local_28 = 0;
     if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->field_6)) &&
-        (((this->m_vecMoveSpeed.x != 0.0 ||
-           ((((this->m_vecMoveSpeed.y != 0.0 || (this->m_vecMoveSpeed.z != 0.0)) ||
+        ((this->m_vecMoveSpeed.x != 0.0 ||
+           (((this->m_vecMoveSpeed.y != 0.0 || (this->m_vecMoveSpeed.z != 0.0)) ||
               (this->m_vecTurnSpeed.x != 0.0)) ||
-             ((this->m_vecTurnSpeed.y != 0.0 || (this->m_vecTurnSpeed.z != 0.0)))))) ||
-          (this->m_restFrames == 0)))) {
-        ((CMatrix*)(local_6c))->Attach(&this->m_aCarNodes[20]->modelling, (bool)(false));
+             (this->m_vecTurnSpeed.y != 0.0 || (this->m_vecTurnSpeed.z != 0.0)))) ||
+          (this->m_restFrames == 0))) {
+        ((CMatrix*)local_6c)->Attach(&this->m_aCarNodes[20]->modelling, false);
         local_93f584 = (this->field_9e4 + this->field_9e0) * (float)0.5;
         local_24 = local_3c;
         local_20 = local_38;
@@ -216,8 +216,8 @@ void CTrailer::PreRender() {
         if (this->field_9e8 < local_1c) {
             local_1c = this->field_9e8;
         }
-        ((CMatrix*)(local_6c))->SetTranslate((float)(local_3c), (float)(local_38), (float)(local_1c));
-        ((CMatrix*)(local_6c))->UpdateRW();
+        ((CMatrix*)local_6c)->SetTranslate(local_3c, local_38, local_1c);
+        ((CMatrix*)local_6c)->UpdateRW();
     }
     if (this->m_modelIndex == 0x262) {
         if ((float)TWO_PI < this->m_fPropRotate) {
@@ -236,7 +236,7 @@ void CTrailer::PreRender() {
         }
         bVar2 = (float)0.0 <= local_93f584;
         local_93f584 = 0.0;
-        if ((bVar2) &&
+        if (bVar2 &&
             (local_93f584 = 0.1f,
              mtx->up.z * this->m_vecMoveSpeed.z +
                      mtx->up.x * this->m_vecMoveSpeed.x +
@@ -250,7 +250,7 @@ void CTrailer::PreRender() {
         this->m_fPropRotate = local_93f578;
         this->SetComponentRotation(this->m_aCarNodes[21], 0, local_93f578, true);
     }
-    ((CMatrix*)(local_6c))->~CMatrix();
+    ((CMatrix*)local_6c)->~CMatrix();
     return;
 }
 
@@ -376,9 +376,9 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     if (this->m_pTowingVehicle == other || this->m_pVehicleBeingTowed == other) {
         sVar12 = local_8->m_nNumTriangles;
         local_8->m_nNumTriangles = 0;
-        CColModel* o = (other)->GetColModel();
+        CColModel* o = other->GetColModel();
         sVar5 = o->m_pColData->m_nNumTriangles;
-        o = (other)->GetColModel();
+        o = other->GetColModel();
         o->m_pColData->m_nNumTriangles = 0;
     }
     if (other->m_matrix == 0) {
@@ -389,9 +389,9 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
     int local_c;
     CColPoint local_144[6]; // 4 contact points then 2 more
     local_c = ProcessColModels_417140(local_93f578, local_10, other->m_matrix,
-                                      (other)->GetColModel(), param3, local_144, ratios, false);
+                                      other->GetColModel(), param3, local_144, ratios, false);
     if (sVar12 > -1) local_8->m_nNumTriangles = sVar12;
-    if (sVar5 > -1) (other)->GetColModel()->m_pColData->m_nNumTriangles = sVar5;
+    if (sVar5 > -1) other->GetColModel()->m_pColData->m_nNumTriangles = sVar5;
 
     if (local_8->field_6 == 0) {
         local_8->field_6 = 6;
@@ -601,7 +601,7 @@ void CTrailer::SetupSuspensionLines() {
 
     for (int i = 0; i < 4; i++) {
         float t2 = info->Func_6ce0b0(true);
-        this->m_wheelPosition[i] = (float)(t2 * (float)0.5 - this->m_fFrontHeightAboveRoad);
+        this->m_wheelPosition[i] = (t2 * (float)0.5 - this->m_fFrontHeightAboveRoad);
     }
 }
 

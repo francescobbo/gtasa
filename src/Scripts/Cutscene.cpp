@@ -442,7 +442,7 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
     } else
         this->m_fTimeElapsedFloat = (float)(gTimeStep_c0fd4c / 50.0) * 1000.0f + this->m_fTimeElapsedFloat;
     float t = (float)(unsigned)this->m_fTimeElapsedFloat;
-    float total = (float)(unsigned)this->m_nFinishTime;
+    float total = (float)this->m_nFinishTime;
     CVector* front = &m_vecFront;
     CVector* src = GetSource();
     if (t < total) {
@@ -457,7 +457,7 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
             ix[1] += 4;
         Func_5c9e50(&roll, rol, t, &ix[1]);
         roll = (float)(roll * PI / 180.0);
-        roll = (float)(roll + HALF_PI);
+        roll = (roll + HALF_PI);
         up->x = cosf(roll);
         up->z = sinf(roll);
         while ((fov[ix[0]] - fov[1]) * 1000.0f <= t)
@@ -469,8 +469,8 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         *front = d;
         front->Normalise();
         CVector right, t2;
-        right = (t2 = CrossProduct(*(up), *(front)));
-        *up = (t2 = CrossProduct(*(front), right));
+        right = (t2 = CrossProduct(*up, *front));
+        *up = (t2 = CrossProduct(*front, right));
         up->Normalise();
         this->m_fFOV = gCutFov_c4ed4c;
     } else if (total <= t) {
@@ -482,7 +482,7 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         Func_5c9ba0(&front->x, tgt, t, &ix[2]);
         Func_5c9e50(&roll, rol, t, &ix[1]);
         roll = (float)(roll * PI / 180.0);
-        roll = (float)(roll + HALF_PI);
+        roll = (roll + HALF_PI);
         up->x = cosf(roll);
         up->z = sinf(roll);
         Func_5c9e50(&gCutFov_c4ed4c, fov, t, &ix[0]);
@@ -496,8 +496,8 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         *front = d;
         front->Normalise();
         CVector right, t2;
-        right = (t2 = CrossProduct(*(up), *(front)));
-        *up = (t2 = CrossProduct(*(front), right));
+        right = (t2 = CrossProduct(*up, *front));
+        *up = (t2 = CrossProduct(*front, right));
         up->Normalise();
         this->m_fFOV = gCutFov_c4ed4c;
     } else {
@@ -566,7 +566,7 @@ void Func_5ca990() {
             if ((found[i]->m_flags >> 7) & 1) {
                 CEntity** slot = &gCutRemoved_c4f9d8[gNumCutRemoves_c51068];
                 *slot = found[i];
-                found[i]->RegisterReference((CEntity**)slot);
+                found[i]->RegisterReference(slot);
                 gCutRemoved_c4f9d8[gNumCutRemoves_c51068]->m_flags &= ~0x80u;
                 gNumCutRemoves_c51068++;
             }
@@ -606,7 +606,7 @@ void Func_5caa90() {
     FileClose(f);
     gCutsceneTime_c50f78 = 0.0f;
     gCutsceneState = 2;
-    char* pd = (*(char **)&(FindPlayerPed(-1))->m_playerData);
+    char* pd = (*(char **)&FindPlayerPed(-1)->m_playerData);
     ((CWanted*)(pd ? *(char**)pd : 0))->ClearQdCrimes();
 }
 
@@ -684,8 +684,8 @@ void Func_5cac20() {
     ClearIplExtraPos();
     gCutsceneState = 0;
     g_bd6f3d = 0;
-    (FindPlayerPed(-1))->m_flags |= 0x80;
-    (CPad::GetPad(0))->field_10e &= 0xff7f;
+    FindPlayerPed(-1)->m_flags |= 0x80;
+    CPad::GetPad(0)->field_10e &= 0xff7f;
     gPlayerInfos[gPlayerIndex].MakePlayerSafe(0, 10000.0f);
     if (_stricmp(gCutsceneName_c50f7c, "finale")) {
         AudioEngine.StopCutsceneTrack(1);
@@ -704,12 +704,12 @@ void Func_5cac20() {
         gCutsceneLoaded = 0;
         CPlayerPed* ped = FindPlayerPed(-1);
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
-            int model = (GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model;
+            int model = GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1)->model;
             unsigned char flags = gStreamingInfo[model].flags;
             RequestModel_408b00(model, 2);
             LoadAllRequestedModels_40fc00(false);
-            if ((GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model2 != -1) {
-                RequestModel_408b00((GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1))->model2, 0);
+            if (GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1)->model2 != -1) {
+                RequestModel_408b00(GetWeaponInfo_7771e0(gSavedWeaponTypes_c4eda4[i], 1)->model2, 0);
                 LoadAllRequestedModels_40fc00(false);
             }
             if (!(flags & 2))
@@ -726,8 +726,8 @@ void Func_5cac20() {
     StreamZonePeds(FindPlayerCoors_560ce0(&p, -1));
     ResumeCounter();
     SetLoadSceneArg(1);
-    (CPad::GetPad(0))->m_JustOutOfFrontEnd = 1;
-    (CPad::GetPad(1))->m_JustOutOfFrontEnd = 1;
+    CPad::GetPad(0)->m_JustOutOfFrontEnd = 1;
+    CPad::GetPad(1)->m_JustOutOfFrontEnd = 1;
 }
 
 // atomic callback: grows *data to the atomic's bounding sphere reach (centre in clump space + radius)
@@ -827,7 +827,7 @@ void Func_5cb3c0() {
         gCutsceneTime_c50f78 = (float)(gCamera.GetCutSceneFinishTime() / 1000.0);
         gCamera.FinishCutscene();
     }
-    (FindPlayerPed(-1))->m_flags |= 0x80;
+    FindPlayerPed(-1)->m_flags |= 0x80;
     gPlayerInfos[gPlayerIndex].MakePlayerSafe(0, 10000.0f);
 }
 
@@ -882,13 +882,13 @@ void Func_5cb4b0() {
         g_c4fd30[i][0] = 0;
     gCamera.SetNearClipScript(0.1f);
     Func_746350(0);
-    CPlayerPed* ped = (FindPlayerPed(-1));
+    CPlayerPed* ped = FindPlayerPed(-1);
     CPlayerInfo* info = gPlayerInfos + gPlayerIndex;
     CPlayerPedData* pd = ped->m_playerData;
-    ((pd ? pd->m_pWanted : 0))->ClearQdCrimes();
+    (pd ? pd->m_pWanted : 0)->ClearQdCrimes();
     ped->m_flags &= ~0x80u;
     ped->ResetSprintEnergy();
-    (CPad::GetPad(0))->field_10e |= 0x80;
+    CPad::GetPad(0)->field_10e |= 0x80;
     info->MakePlayerSafe(1, 10000.0f);
     sprintf(gStatNameBuf, "%s.CUT", gCutsceneName_c50f7c);
     unsigned offset, size;
@@ -1147,7 +1147,7 @@ void Func_5cc1d0() {
         CCutsceneObject* o = (CCutsceneObject*)gCutsceneObjects[a->object];
         CCutsceneObject* to = (CCutsceneObject*)gCutsceneObjects[a->attachTo];
         int bone = a->bone;
-        to->m_attachBone = RpHAnimIDGetIndex((RpHAnimHierarchy *)(GetAnimHierarchyFromSkinClump(o->m_rwObject)), bone);
+        to->m_attachBone = RpHAnimIDGetIndex((RpHAnimHierarchy *)GetAnimHierarchyFromSkinClump(o->m_rwObject), bone);
         to->m_attachTo = (CObject*)o;
     }
 }
@@ -1435,7 +1435,7 @@ void Func_5cb330(CCutsceneObject* param_1, CCutsceneObject* param_2, unsigned in
     unsigned int uVar2;
 
     hier = GetAnimHierarchyFromSkinClump(param_2->m_rwObject);
-    uVar2 = RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, (int)(param_3));
+    uVar2 = RpHAnimIDGetIndex((RpHAnimHierarchy*)hier, (int)param_3);
     param_1->m_attachTo = param_2;
     param_1->m_attachBone = uVar2;
     return;

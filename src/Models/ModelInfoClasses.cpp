@@ -621,7 +621,7 @@ RpAtomic* SetAtomicHierarchyCB_4cef30(RpAtomic* atomic, void* h) {
         RpSkinAtomicSetHAnimHierarchy(atomic, (RpHAnimHierarchy *)h);
         return 0;
     }
-    RpSkinAtomicSetHAnimHierarchy(atomic, (RpHAnimHierarchy *)(GetAnimHierarchyFromFrame(atomic->parent)));
+    RpSkinAtomicSetHAnimHierarchy(atomic, (RpHAnimHierarchy *)GetAnimHierarchyFromFrame(atomic->parent));
     return atomic;
 }
 
@@ -855,12 +855,12 @@ RwObject* CClumpModelInfo::CreateInstance() {
     if (a && RpSkinGeometryGetSkin(a->geometry) && !(this->m_nFlags & 0x200)) {
         RpHAnimHierarchy* h = (RpHAnimHierarchy*)GetAnimHierarchyFromClump(c);
         RpClumpForAllAtomics((RpClump *)c, SetAtomicHierarchyCB_4cef30, h);
-        RtAnimInterpolatorSetCurrentAnim(h->currentAnim, (RtAnimAnimation *)(CreateRtAnimation(h)));
+        RtAnimInterpolatorSetCurrentAnim(h->currentAnim, (RtAnimAnimation *)CreateRtAnimation(h));
         h->flags = 0x3000;
     }
     if (this->m_nFlags & 0x100) {
         InitClumpAnimData(c);
-        CAnimBlendHierarchy* an = CAnimManager::GetAnimation((unsigned)this->m_nKey, &gAnimBlocks[self->m_nAnimFileIndex]);
+        CAnimBlendHierarchy* an = CAnimManager::GetAnimation(this->m_nKey, &gAnimBlocks[self->m_nAnimFileIndex]);
         if (an)
             CAnimManager::BlendAnimation(c, an, 2, 1.0f);
     }
@@ -1177,7 +1177,7 @@ void* SwapAtomicCB_4d0f40(RpAtomic* atomic, char*** data) {
     RpClump* clump = atomic->clump;
     char* other = **data;
     RpClump* otherClump = ((RpAtomic*)other)->clump;
-    RpAtomicSetFrame((RpAtomic *)other, ((atomic)->parent));
+    RpAtomicSetFrame((RpAtomic *)other, atomic->parent);
     RpClumpRemoveAtomic(otherClump, (RpAtomic *)other);
     RpClumpAddAtomic(clump, (RpAtomic *)other);
     (*data)++;

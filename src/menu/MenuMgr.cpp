@@ -1867,7 +1867,7 @@ int CMenuMgr::Func_58a400(float x, float y, float minH, float maxH, float w, flo
 void CMenuMgr::Func_58a690() {
     if (!(g_c35470 & 1)) {
         g_c35470 |= 1;
-        g_c3546c = (*(short*)&(CPad::GetPad(this->m_nPlayerNumber))->field_10e);
+        g_c3546c = (*(short*)&CPad::GetPad(this->m_nPlayerNumber)->field_10e);
     }
     char page;
     bool toggle = false;
@@ -1937,14 +1937,14 @@ do_toggle:
         Func_5882f0();
         Func_57a910();
         StreamingEnableTimer();
-        (CPad::GetPad(this->m_nPlayerNumber))->m_JustOutOfFrontEnd = 1;
+        CPad::GetPad(this->m_nPlayerNumber)->m_JustOutOfFrontEnd = 1;
         CPad::GetPad(this->m_nPlayerNumber)->m_lastTouchedTime = 0;
         CPad::GetPad(1)->m_lastTouchedTime = 0;
         gGammaControl.SetBrightness((float)(this->field_3c * 0.001953125), true);
         if (this->field_f0) {
-            CPed* ped = (CPed*)(FindPlayerPed(-1));
+            CPed* ped = (CPed*)FindPlayerPed(-1);
             signed char t = ped->m_currentWeaponSlot;
-            if (ped->m_weapons[t].type != 0x2b || (unsigned)ped->m_weapons[t].field_10 <= (unsigned)gTimeMs) {
+            if (ped->m_weapons[t].type != 0x2b || (unsigned)ped->m_weapons[t].field_10 <= gTimeMs) {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(0.0f, 0);
                 gCamera.ProcessFade();
@@ -1953,7 +1953,7 @@ do_toggle:
         }
         this->field_f0 = 0;
         if (g_c35468) {
-            (*(short*)&(CPad::GetPad(this->m_nPlayerNumber))->field_10e) = g_c3546c;
+            (*(short*)&CPad::GetPad(this->m_nPlayerNumber)->field_10e) = g_c3546c;
             g_c35468 = 0;
         }
     } else if (!this->field_f0) {
@@ -1982,8 +1982,8 @@ start:
         Func_54dbc0();
         AudioEngine.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
         AudioEngine.Service();
-        g_c3546c = (*(short*)&(CPad::GetPad(this->m_nPlayerNumber))->field_10e);
-        (*(short*)&(CPad::GetPad(this->m_nPlayerNumber))->field_10e) = 1;
+        g_c3546c = (*(short*)&CPad::GetPad(this->m_nPlayerNumber)->field_10e);
+        (*(short*)&CPad::GetPad(this->m_nPlayerNumber)->field_10e) = 1;
         g_c35468 = 1;
         this->field_5f = 0;
         this->field_5c = 1;
@@ -2122,7 +2122,7 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             return;
         case 0x1e:
             this->m_bRadioEq = !this->m_bRadioEq;
-            AudioEngine.SetBassEnhanceOnOff((this->m_bRadioEq) != 0);
+            AudioEngine.SetBassEnhanceOnOff(this->m_bRadioEq != 0);
             SaveSettings();
             return;
         case 0x1f:
@@ -2445,7 +2445,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             case 0x18: value = gText.Get(OnOff_58d120(this->m_bPrefsFrameLimiter)); break;
             case 0x19: value = gText.Get(OnOff_58d120(this->m_bShowSubtitles)); break;
             case 0x1a: value = gText.Get(OnOff_58d120(this->m_bWidescreenOn)); break;
-            case 0x1e: value = gText.Get(OnOff_58d120((this->m_bRadioEq))); break;
+            case 0x1e: value = gText.Get(OnOff_58d120(this->m_bRadioEq)); break;
             case 0x1f: value = gText.Get(OnOff_58d120(this->m_bRadioAutoSelect)); break;
             case 0x20: value = AudioEngine.RadioStationName(this->m_nRadioStation); break;
             case 0x21: value = gText.Get(OnOff_58d120(this->m_bMapLegend)); break;
@@ -2797,12 +2797,12 @@ void CMenuMgr::DrawBackgroundAndPage() {
             bg.top = 0.0f;
             bg.bottom = ScaleY(256.0f);
         } else if (gPageBackgroundSprite == 0x13) {
-            bg.left = (float)(fw - ScaleX(300.0f));
+            bg.left = (fw - ScaleX(300.0f));
             bg.top = 0.0f;
             bg.right = fw;
             bg.bottom = ScaleY(200.0f);
         } else {
-            bg.left = (float)(fw - ScaleX(256.0f));
+            bg.left = (fw - ScaleX(256.0f));
             bg.top = 0.0f;
             bg.right = fw;
             bg.bottom = ScaleY(256.0f);
@@ -3723,7 +3723,7 @@ void CMenuMgr::Func_591980(int kind) {
     AudioEngine.ReportFrontendAudioEvent(cancel || reserved ? 4 : 1, 0.0f, 1.0f);
     if (reserved || this->field_1ae4)
         return;
-    if (!cancel && (this->field_1b07)) {
+    if (!cancel && this->field_1b07) {
         for (int i = 0; i < 4; ++i)
             gControls.Func_53e3c0(action, i);
         this->field_1b07 = 0;
@@ -3846,7 +3846,7 @@ bool CMenuMgr::RedefineControl() {
                 this->m_pKeyPressedCode = 0;
                 this->m_KeyPressedCode = -1;
                 this->field_1b04 = 0, this->field_1b05 = 0;
-            } else if ((this->field_1b06)) {
+            } else if (this->field_1b06) {
                 AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
                 this->m_controlsWaitingForKey = 0;
                 this->field_1b06 = 0;
@@ -3900,7 +3900,7 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
             continue;
         }
         int count = 0;
-        if (!selected || !(this->field_1b07)) {
+        if (!selected || !this->field_1b07) {
             for (int rank = 1; rank <= 4; ++rank) {
                 const char* label = gControls.BindingLabel(action, rank);
                 if (label) {
@@ -3935,7 +3935,7 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
             FontSetColor(CRGBA(0, 0, 0, 255));
             PrintString((float)x, y, gText.Get("FEC_QUE"));
         }
-        Func_5920a0((this->field_1b06) ? "FET_CIG" : "FET_RIG");
+        Func_5920a0(this->field_1b06 ? "FET_CIG" : "FET_RIG");
         this->m_controlsWaitingForKey = 1;
     }
 }
@@ -4674,7 +4674,7 @@ void CMenuMgr::Func_589ee0() {
     }
     if (!gBriefArrowOn_9409c5)
         return;
-    if ((unsigned char)this->m_firstBriefShown < 0x13 && gPreviousBriefs[(unsigned char)this->m_firstBriefShown + 1].m_pText) {
+    if (this->m_firstBriefShown < 0x13 && gPreviousBriefs[this->m_firstBriefShown + 1].m_pText) {
         float y4 = gScreenH == 448 ? 100.0f : (float)(gScreenH * 0.2232142835855484);
         float x4 = gScreenW == 640 ? 50.0f : (float)(gScreenW * 0.078125);
         float y3 = gScreenH == 448 ? 110.0f : (float)(gScreenH * 0.2455357164144516);
@@ -4685,7 +4685,7 @@ void CMenuMgr::Func_589ee0() {
         float x1 = gScreenW == 640 ? 50.0f : (float)(0.078125 * gScreenW);
         DrawQuad_758150(x1, y1, x2, y2, x3, y3, x4, y4, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     }
-    if ((unsigned char)this->m_firstBriefShown > 3) {
+    if (this->m_firstBriefShown > 3) {
         float y4 = gScreenH == 448 ? 348.0f : (float)(gScreenH * 0.7767857313156128);
         float x4 = gScreenW == 640 ? 50.0f : (float)(gScreenW * 0.078125);
         float y3 = gScreenH == 448 ? 338.0f : (float)(gScreenH * 0.7544642686843872);
@@ -4749,7 +4749,7 @@ void CMenuMgr::Func_5885a0() {
             continue;
         FormatStatLine(i, page);
         if (!gGxtBuf[0])
-            y = (float)(y - ScaleY(37.0f));
+            y = (y - ScaleY(37.0f));
         float f1 = ScaleY(330.0f);
         if (f1 > y && y > ScaleY(300.0f))
             alpha = (f1 - y) * 8.0;

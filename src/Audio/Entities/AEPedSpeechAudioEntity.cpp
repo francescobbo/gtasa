@@ -216,7 +216,7 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
     CPedIntelligence* tm = ((CPed*)this->m_Entity)->m_intelligence;
     if (tm) {
         if ((&tm->m_TaskMgr)->GetTaskSecondary(3))
-            ((CTaskComplexFacial*)(((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3)))->StopAll();
+            ((CTaskComplexFacial*)((CPed*)this->m_Entity)->m_intelligence->m_TaskMgr.GetTaskSecondary(3))->StopAll();
     }
     if (gSpeechSlots[this->m_speechSlot].Status == 5) {
         if (this->field_a0)
@@ -244,7 +244,7 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
             s->ReservedForPlayerConversation = 1;
             s->Status = 4;
         } else
-            (s)->Reset();
+            s->Reset();
     }
     this->m_IsPlayingSpeech = 0;
     if (this->m_PedAudioType == 2)
@@ -715,8 +715,8 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     this->field_a0 = 0;
     this->m_SoundID = -1;
     this->m_BankID = -1;
-    if ((this->m_AttachedTo)) {
-        ((this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
+    if (this->m_AttachedTo) {
+        this->m_AttachedTo->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
         this->m_AttachedTo = 0;
     }
 }
@@ -750,9 +750,9 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     }
     if (this->m_IsForcedAudible)
         this->m_Sound.m_Volume = gSpeech_9382bc;
-    if ((this->m_AttachedTo)) {
+    if (this->m_AttachedTo) {
         snd->RegisterWithPhysicalEntity(this->m_AttachedTo);
-        ((this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
+        this->m_AttachedTo->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
         this->m_AttachedTo = 0;
     }
     this->field_a0 = AESoundManager.RequestNewSound(snd);
@@ -839,18 +839,18 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         if (ped->m_intelligence) {
             CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
             if (tm->GetTaskSecondary(3))
-                ((CTaskComplexFacial*)(tm->GetTaskSecondary(3)))->StopAll();
+                ((CTaskComplexFacial*)tm->GetTaskSecondary(3))->StopAll();
         }
         return;
     }
     gSpeechSlots[this->m_speechSlot].Status = 5;
     CPed* ped = (CPed*)m_Entity;
     if ((ped->m_nPedFlags & 0x8000) && ped->m_nBodypartToRemove == 2)
-        (s)->StopSound();
+        s->StopSound();
     else if (!this->m_IsFrontend && ped) {
         CPlaceable* p = (CPlaceable*)ped;
         CVector* v = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-        (s)->SetPosition(*v);
+        s->SetPosition(*v);
     }
 }
 
@@ -1183,7 +1183,7 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
     this->m_IsForcedAudible = (char)flag;
     this->m_EventVolume = (float)force;
     // m_Entity is re-read at each use (no ped local: it would take edi from the slot)
-    if ((((CEntity*)((CPed*)m_Entity)->m_pVehicle)) && (((CPed*)m_Entity)->m_nPedFlags & 0x100) && (((CEntity*)((CPed*)m_Entity)->m_pVehicle)) == FindVehicleOfPlayer())
+    if (((CEntity*)((CPed*)m_Entity)->m_pVehicle) && (((CPed*)m_Entity)->m_nPedFlags & 0x100) && ((CEntity*)((CPed*)m_Entity)->m_pVehicle) == FindVehicleOfPlayer())
         this->m_IsFrontend = 1;
     if (this->m_PedAudioType == 2)
         this->m_EventVolume += gSpeech_9382b8;
@@ -1205,14 +1205,14 @@ short GetCurrentCJMood() {
         return 5;
     char cool = Func_56f540(0x42) > gSpeech_9382c8 && Func_56f540(0xe) > gSpeech_9382cc;
     char gang = 0;
-    CPedGroupMembership* g = &gPedGroups[(((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup].membership;
+    CPedGroupMembership* g = &gPedGroups[((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup].membership;
     short n = g->CountFollowers();
     if (n >= 2)
         gang = 1;
     else if (n == 1) {
-        g = &gPedGroups[(((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup].membership;
+        g = &gPedGroups[((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup].membership;
         for (int i = 0; i < 8; i++) {
-            CPed* m = (g->GetMember(i));
+            CPed* m = g->GetMember(i);
             if (m && (m->m_pedType == 8 || m->m_speechAudio.m_PedAudioType == 3 && (m->m_speechAudio.m_VoiceID == 0x1a || m->m_speechAudio.m_VoiceID == 0x25 || m->m_speechAudio.m_VoiceID == 0x20)))
                 gang = 1;
         }
@@ -1449,8 +1449,8 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
         gSpeechSlots[this->m_speechSlot].Sound = s;
         gSpeechSlots[this->m_speechSlot].Status = 5;
         if (this->m_LastGCtx != 0x152 && this->m_LastGCtx != 0x151) {
-            CTaskManager* tm = &(((CPed*)ped)->m_intelligence)->m_TaskMgr;
-            ((CTaskComplexFacial*)(tm->GetTaskSecondary(3)))->SetRequest(7, 0xaf0, -1, 0);
+            CTaskManager* tm = &((CPed*)ped)->m_intelligence->m_TaskMgr;
+            ((CTaskComplexFacial*)tm->GetTaskSecondary(3))->SetRequest(7, 0xaf0, -1, 0);
         }
     }
 }
@@ -1696,7 +1696,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     int m = ((CEntity*)ped)->m_modelIndex;
     if (m < 0)
         return;
-    CPedModelInfo* mi = (CPedModelInfo*)(gModelInfos[m]);
+    CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[m];
     short type = mi->m_nAudioPedType;
     this->m_PedAudioType = type;
     if (type < 0 || type >= 6)
@@ -1711,7 +1711,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
             return;
         mi->IncrementVoice();
     }
-    mi = (CPedModelInfo*)(gModelInfos[m]);
+    mi = (CPedModelInfo*)gModelInfos[m];
     unsigned short t = (unsigned short)mi->m_nAudioPedType;
     if (t > 5)
         return;

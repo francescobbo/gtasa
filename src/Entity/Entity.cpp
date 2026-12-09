@@ -121,7 +121,7 @@ static inline bool IsClumpSkinned_5424(RwObject* clump) {
 void CEntity::UpdateRpHAnim() {
     if (IsClumpSkinned_5424(m_rwObject) && !m_flagBits.bit23) {
         RwObject* clump = m_rwObject;
-        RpHAnimHierarchyUpdateMatrices((RpHAnimHierarchy *)(GetAnimHierarchyFromSkinClump(((void*)clump))));
+        RpHAnimHierarchyUpdateMatrices((RpHAnimHierarchy *)GetAnimHierarchyFromSkinClump(((void*)clump)));
     }
 }
 
@@ -455,8 +455,8 @@ void CEntity::SetModelIndexNoCreate(int id) {
     if (!(mi->m_nFlags & 0x40))
         m_flagBits.bit27 = 0;
     CBaseModelInfo* v = mi;
-    if ((v->AsAtomicModelInfoPtr()) && !((short)(v->AsAtomicModelInfoPtr())->m_nFlags & 0x8000) &&
-        ((short)(v->AsAtomicModelInfoPtr())->m_nFlags & 0x7800) == 0x3000)
+    if (v->AsAtomicModelInfoPtr() && !((short)v->AsAtomicModelInfoPtr()->m_nFlags & 0x8000) &&
+        ((short)v->AsAtomicModelInfoPtr()->m_nFlags & 0x7800) == 0x3000)
         AddPreRenderEntity_4a30d0(this);
 }
 
@@ -609,7 +609,7 @@ void CEntity::Remove2dEffects() {
 void CEntity::CreateRwObject() {
     if (!m_flagBits.bit7)
         return;
-    CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     if (m_flagBits.bit9) {
         gCreatingDamaged = 1;
         m_rwObject = mi->CreateInstance();
@@ -697,7 +697,7 @@ void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
             n->AddToList(&gListMovingEntityPtrs);
         }
     }
-    ((gModelInfos[m_modelIndex]))->AddRef();
+    gModelInfos[m_modelIndex]->AddRef();
     m_pStreamingLink = GetLodIndex(this);
     Process2dEffects();
 }
@@ -706,10 +706,10 @@ void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
 // 0x543890
 void CEntity::DetachFromRwObject() {
     if (m_rwObject) {
-        ((gModelInfos[m_modelIndex]))->RemoveRef();
+        gModelInfos[m_modelIndex]->RemoveRef();
         RemoveTxdRef_409b50(m_pStreamingLink);
         m_pStreamingLink = 0;
-        CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
+        CBaseModelInfo* mi = gModelInfos[m_modelIndex];
         if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
             (m_typeStatus & 7) != 4)
             gListMovingEntityPtrs.DeleteItem(this);
@@ -738,12 +738,12 @@ void CEntity::DeleteRwObject() {
         RpClumpDestroy((RpClump *)rw);
     }
     m_rwObject = 0;
-    ((gModelInfos[m_modelIndex]))->RemoveRef();
+    gModelInfos[m_modelIndex]->RemoveRef();
     RemoveTxdRef_409b50(m_pStreamingLink);
     m_pStreamingLink = 0;
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
-    CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
         (m_typeStatus & 7) != 4)
         gListMovingEntityPtrs.DeleteItem(this);
@@ -863,8 +863,8 @@ void CEntity::Render() {
     bool set = false;
     if ((gModelInfos[id]->m_nFlags & 8) || id == gModelId_93fecc || id == gModelId_93fed0) {
         set = true;
-        (gRwEngineInstance->dOpenDevice.fpRenderStateGet)(0x1e, &old);
-        (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, 0);
+        gRwEngineInstance->dOpenDevice.fpRenderStateGet(0x1e, &old);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, 0);
     }
     RwObject* rw = m_rwObject;
     m_flags |= 0x2000;
@@ -875,7 +875,7 @@ void CEntity::Render() {
     SetTxdCurrent(m_pStreamingLink);
     RenderRoadSigns();
     if (set)
-        (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, old);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, old);
     m_flags &= 0xffffdfff;
 }
 
@@ -1060,7 +1060,7 @@ void CEntity::ApplyWindSway() {
         else
             m->at.x = sinf((float)((gTimeMs + (uintptr_t)this) & 0xfff) * 0.0015332032f) * 0.008f;
     } else {
-        unsigned t = (gTimeMs * 8 + (unsigned short)m_randomSeed) & 0xffff;
+        unsigned t = (gTimeMs * 8 + m_randomSeed) & 0xffff;
         unsigned hi = t >> 12 & 0xf;
         float f = (float)(t & 0xfff) * 0.00024414062f;
         float s = (1.0f - f) * gWindTable_93f6f8[hi] + 1.0f + f * gWindTable_93f6f8[(hi + 1) & 0xf];
@@ -1279,7 +1279,7 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
 // 0x545dc0
 void CEntity::PreRender() {
     CVector d1, p1, d2, p2, d, a, b;
-    CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     CAtomicModelInfo* ami = mi->AsAtomicModelInfoPtr();
     CBaseModelInfo* mb = mi;
     if ((char)mb->m_n2dfxCount)

@@ -293,7 +293,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
                     rel.z = pv3->m_vecMoveSpeed.z - bytes->m_vecMoveSpeed.z;
                     float nearDist = (float)(rel.Magnitude() * 12.0 + 2.0);
                     float* p = PosOf_439140(bytes);
-                    float dist = (float)sqrt((p[0] - tgt.x) * (p[0] - tgt.x) + (p[1] - tgt.y) * (p[1] - tgt.y));
+                    float dist = sqrt((p[0] - tgt.x) * (p[0] - tgt.x) + (p[1] - tgt.y) * (p[1] - tgt.y));
                     if (dist < nearDist && bytes->m_autoPilot.m_nTempAction == 0) {
                         bytes->m_autoPilot.m_nTempAction = 8 - ((bytes->m_randomSeed & 2) != 0);
                         bytes->m_autoPilot.m_nTempActionTime = gTimeMs + 250;

@@ -69,29 +69,29 @@ void CTaskComplexDie::SayDeathSample(CPed* param_2) {
 
     switch (m_nWeaponType) {
         case 0x35:
-            param_2->Say((short)(0x155), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            param_2->Say((short)0x155, 0, (float)1.0, '\0', '\0', '\0');
             return;
         case 0x31:
         case 0x32:
-            param_2->Say((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            param_2->Say((short)0x156, 0, (float)1.0, '\0', '\0', '\0');
             return;
         case 0x33:
             goto switchD_006523e2_caseD_33;
         default:
-            param_2->Say((short)(0x157), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            param_2->Say((short)0x157, 0, (float)1.0, '\0', '\0', '\0');
             return;
         case 0x36:
             bVar1 = param_2->IsPlayer();
             if (bVar1) {
                 pvVar2 = FindPlayerPed(-1);
-                if (((pvVar2))->GetPlayerInfoForThisPlayerPed()->field_146 != '\0') {
+                if (pvVar2->GetPlayerInfoForThisPlayerPed()->field_146 != '\0') {
                     return;
                 }
             }
-            param_2->Say((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
+            param_2->Say((short)0x156, 0, (float)1.0, '\0', '\0', '\0');
             bVar1 = BloodOn();
             if (bVar1) {
-                param_2->m_audio.Func_4ed9e0((int)(0x77), (float)(0.0), (float)(1.0), (CEntity*)param_2, (int)(0), (int)(0), (int)(0));
+                param_2->m_audio.Func_4ed9e0(0x77, (float)0.0, (float)1.0, (CEntity*)param_2, 0, 0, 0);
             }
         switchD_006523e2_caseD_33:
             return;
@@ -110,7 +110,7 @@ CTask* CTaskComplexDie::CreateFirstSubTask(CPed* p) {
         }
     }
     ped->SetPedState(0x36);
-    (ped->m_intelligence)->ClearTasks(false, true);
+    ped->m_intelligence->ClearTasks(false, true);
     if (ped->m_nPedFlags & 0x100) {
         // draft: the original inlines the ctor body (vtable 0x8b8ce4); 0x651f00 is the real ctor
         return new CTaskComplexDieInCar(m_nWeaponType);

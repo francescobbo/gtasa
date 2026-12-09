@@ -138,7 +138,7 @@ static __forceinline void LoadAnimBlock_626(unsigned* slot, int id) {
 char CPed::CanPickUpWeapon(int wt, int b) {
     if (m_pedType == 0 || m_pedType == 1)
         CPad::GetPad(m_pedType);
-    int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
+    int slot = GetWeaponInfo_7771e0(wt, 1)->slot;
     int cur = m_weapons[slot].type;
     if (cur == wt || cur == 0)
         return 1;
@@ -146,8 +146,8 @@ char CPed::CanPickUpWeapon(int wt, int b) {
         return 0;
     CPedIntelligence* intel = m_intelligence;
     if (intel->GetTaskJetPack() && m_currentWeaponSlot == slot) {
-        if (((*(int*)&(GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur)))->flags) >> 1) & 1) {
-            if (!(((*(int*)&(GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur)))->flags) >> 1) & 1))
+        if (((*(int*)&GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur))->flags) >> 1) & 1) {
+            if (!(((*(int*)&GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur))->flags) >> 1) & 1))
                 return 0;
         }
     }
@@ -201,7 +201,7 @@ void CPlayerPed::Func_6264a0() {
         group = 0x3c;
         goto add;
     }
-    if ((m_playerData->m_pPedClothesDesc)->Func_5bb690()) {
+    if (m_playerData->m_pPedClothesDesc->Func_5bb690()) {
         group = 0x45;
         goto set;
     }

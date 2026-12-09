@@ -382,7 +382,7 @@ void CMissionCleanup::Remove(int handle, char type) {
     for (int n = 0x4b; n; n--, p++) {
         if (p->type != type || p->handle != handle)
             continue;
-        CPhysical* ent = (CPhysical*)(0);
+        CPhysical* ent = (CPhysical*)0;
         int k = handle >> 8;
         if (type == 1) {
             if ((char)gVehiclePool->GetFlagsByte(k) == (char)handle)
@@ -417,7 +417,7 @@ void CMissionCleanup::Process() {
         if (s != 2 && s != 1)
             gCamera.Fade(0.5f, 1);
     }
-    (CPad::GetPad(zero.v))->field_10e &= 0xffdf;
+    CPad::GetPad(zero.v)->field_10e &= 0xffdf;
     Func_706060(zero.v);
     Func_706e20();
     Func_701af0(1);
@@ -520,13 +520,13 @@ void CMissionCleanup::Process() {
     CTask* t = gPlayerInfos[0].m_ped->m_intelligence->GetTaskManager()->FindTaskByTypeInSlot(3, 0x640);
     if (t) {
         if (t->GetTaskType() == 0x640)
-            ((CTaskComplexUseMobilePhone*)t)->Func_656ee0((CPed*)(gPlayerInfos[0].m_ped));
+            ((CTaskComplexUseMobilePhone*)t)->Func_656ee0((CPed*)gPlayerInfos[0].m_ped);
     }
     g_cb92d0 = 0;
     g_cb92d1 = 0;
     ResetGameLogicState(1);
     char s2 = g_9e2307;
-    if (s2 != 2 && s2 != 1 && (FindPlayerPed(-1))->m_pedState != 0x37 && (FindPlayerPed(-1))->m_pedState != 0x36)
+    if (s2 != 2 && s2 != 1 && FindPlayerPed(-1)->m_pedState != 0x37 && FindPlayerPed(-1)->m_pedState != 0x36)
         Func_465150();
     g_abbe21[4] = 0;
     gFireManager.ClearAllScriptFireFlags();

@@ -372,7 +372,7 @@ void COctTree::ReduceTree() {
             psVar4 = psVar4 + 1;
             local_c = local_c + -1;
         } while (local_c != 0);
-        if ((1 < iVar2) && ((local_8 < gMergeMinColours || (gMergeCandidate == 0)))) {
+        if ((1 < iVar2) && (local_8 < gMergeMinColours || (gMergeCandidate == 0))) {
             gMergeMinColours = local_8;
             gMergeCandidate = (COctTreeBase*)this;
         }

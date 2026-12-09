@@ -14,19 +14,19 @@ CEmergencyPed::CEmergencyPed(int pedType, int model) : CPed(pedType) {
 // 0x5fa3c0
 void CEmergencyPed::ProcessControl() {
     CPed::ProcessControl();
-    if (m_flagBits.bit6)
+    if (GetWasPostponed() || m_pedState == 0x37) // dead
         return;
-    if (m_pedState == 0x37)
-        return;
-    m_weapons[m_currentWeaponSlot].Update(0);
-    if (m_pedState == 0x36)
-        return;
-    m_weapons[m_currentWeaponSlot].Update(0);
-    switch (m_pedType) {
-        case 0x12:
-            return;
-        case 0x13:
-            IsPedInControl();
-            return;
+
+    GetActiveWeapon().Update(0);
+    if (m_pedState != 0x36) { // dying
+        // The original reloads the active slot after the first Update.
+        GetActiveWeapon().Update(0);
+        switch (m_pedType) { // Preserve the original's redundant medic check.
+            case 0x12: // medic
+                return;
+            case 0x13: // fireman
+                CPed::IsPedInControl();
+                return;
+        }
     }
 }

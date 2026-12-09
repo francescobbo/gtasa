@@ -544,7 +544,7 @@ RpAtomic* SetAtomicEditableMaterials_4d2700(RpAtomic* atomic, void* data) {
 // 0x4d2750
 void SetupVehicleClumpMaterials_710(RwObject* clump) {
     tRestoreEntry* next = gMaterialRestores_bc5328;
-    RpClumpForAllAtomics((RpClump *)(clump), SetAtomicEditableMaterials_4d2700, &next);
+    RpClumpForAllAtomics((RpClump *)clump, SetAtomicEditableMaterials_4d2700, &next);
     next->m_pAddress = 0;
 }
 
@@ -584,15 +584,15 @@ void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* 
         *c4 = '~';
         return;
     }
-    m_nLastColorVariation = (unsigned char)((int)(m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
+    m_nLastColorVariation = (unsigned char)((m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
     *c1 = m_anPrimaryColours[m_nLastColorVariation];
     *c2 = m_anSecondaryColours[m_nLastColorVariation];
     *c3 = m_anTertiaryColours[m_nLastColorVariation];
     *c4 = m_anQuaternaryColours[m_nLastColorVariation];
     if (m_nNumColorVariations > 1) {
-        CVehicle* v = (FindPlayerVehicle(-1, false));
-        if (v && (gModelInfos[v->m_modelIndex]) == (CBaseModelInfo*)this &&(char)v->m_nPrimaryColor == *c1 && (char)v->m_nSecondaryColor == *c2 && (char)v->m_nTertiaryColor == *c3 && (char)v->m_nQuaternaryColor == *c4) {
-            m_nLastColorVariation = (unsigned char)((int)(m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
+        CVehicle* v = FindPlayerVehicle(-1, false);
+        if (v && gModelInfos[v->m_modelIndex] == (CBaseModelInfo*)this &&(char)v->m_nPrimaryColor == *c1 && (char)v->m_nSecondaryColor == *c2 && (char)v->m_nTertiaryColor == *c3 && (char)v->m_nQuaternaryColor == *c4) {
+            m_nLastColorVariation = (unsigned char)((m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
             *c1 = m_anPrimaryColours[m_nLastColorVariation];
             *c2 = m_anSecondaryColours[m_nLastColorVariation];
             *c3 = m_anTertiaryColours[m_nLastColorVariation];
@@ -888,7 +888,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                 if (!(f & 8)) {
                     if (!(f & 0x20000)) {
                         void* a = GetFirstObject(fr);
-                        RpClumpRemoveAtomic((clump), (RpAtomic *)a);
+                        RpClumpRemoveAtomic(clump, (RpAtomic *)a);
                         RwFrameRemoveChild(fr);
                         SetComponentFlags_4d1f10(fr, f);
                         vs->extras[vs->numExtras] = a;
@@ -956,14 +956,14 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
             if ((f & 0x200000) && other) {
                 RpAtomic* a = RpAtomicClone((RpAtomic *)other);
                 RpAtomicSetFrame(a, (RwFrame *)fr);
-                RpClumpAddAtomic((clump), a);
+                RpClumpAddAtomic(clump, a);
                 SetAtomicRenderCB(a, VehicleAtomicRenderCB_766a70);
             }
         } else if (wheel) {
             if (!(f & 0x10000)) {
                 RpAtomic* a = RpAtomicClone(wheel);
                 RpAtomicSetFrame(a, (RwFrame *)fr);
-                RpClumpAddAtomic((clump), a);
+                RpClumpAddAtomic(clump, a);
                 SetAtomicRenderCB(a, VehicleAtomicRenderCB_766a70);
                 if (t[i].m_dwHierarchyId != 2 && t[i].m_dwHierarchyId != 5 && (hflags & 0x20000000)) {
                     RpAtomic* b = RpAtomicClone(wheel);
@@ -984,7 +984,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                     m->pos.z = 0.0f;
                     m->pos.y = 0.0f;
                     m->pos.x = (float)(0.0 - gWheelMirrorOffset_9177a8 * 0.25);
-                    RpClumpAddAtomic((clump), b);
+                    RpClumpAddAtomic(clump, b);
                     SetAtomicRenderCB(b, VehicleAtomicRenderCB_766a70);
                 }
             } else {
@@ -1042,7 +1042,7 @@ void CVehicleModelInfo::SetEnvMapCoeff(float light) {
     RpClump* clump = (RpClump*)m_pRwObject;
     if (clump) {
         float scaled = (float)(light * 1000.0);
-        float rounded = (float)floor(scaled);
+        float rounded = floor(scaled);
         RpClumpForAllAtomics(clump, Func_4d3780, (void *)(intptr_t)((unsigned)rounded));
     }
 }
@@ -1087,8 +1087,8 @@ static __forceinline void AddChosenExtra_4d39f0(RpClump* clump, RwFrame* parent,
         void* f = RwFrameCreate();
         RwFrameTransform((RwFrame *)f, &((RpAtomic*)src)->parent->modelling, (RwOpCombineType)0);
         RpAtomicSetFrame((RpAtomic *)a, (RwFrame *)f);
-        RpClumpAddAtomic((clump), (RpAtomic *)a);
-        RwFrameAddChild((parent), (RwFrame *)f);
+        RpClumpAddAtomic(clump, (RpAtomic *)a);
+        RwFrameAddChild(parent, (RwFrame *)f);
     }
 }
 // a new clump instance with the chosen extras (+0x5c structure +0x2f4 atomics) added under the

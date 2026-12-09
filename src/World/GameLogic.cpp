@@ -1,13 +1,9 @@
 // Boundary: unproven: objmap low confidence; split by game-logic helpers by address (0x443e60-0x445920); name is a theme, not gta-reversed-confirmed. gta-reversed addresses and names were not used as proof.
 #include "Common.h"
-#include <stdlib.h>
-#include "rw_min.h"
 #include "Maths.h"
 #include "PlayerPed.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "DraftArg.h"
 #include "EntryExit.h"
 #include "PlayerInfo.h"
 #include "Vehicle.h"
@@ -15,8 +11,8 @@
 #include "Text.h"
 #include "EventGroup.h"
 #include "Pad.h"
+#include "VehiclePoolSlot.h"
 #include "Weapon.h"
-#include "HandlingMgr.h"
 #include "Garage.h"
 #include "AEAudioEntity.h"
 #include "Camera.h"
@@ -28,59 +24,39 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
-#include "HashSlotAccessors.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Automobile.h"
 #include "Bike.h"
-#include "CivilianPed.h"
-#include <new>
 #include "Fire.h"
 #include "Wanted.h"
 #include "Clothes.h"
-#include "Matrix.h"
-#include "StaticObjects.h"
 #include "Timer.h"
 #include "Zone.h"
 #include "PedGroup.h"
 #include "PathFind.h"
 #include "PathNode.h"
 #include "ZoneInfo.h"
-#include "PopCycleGroups.h"
 #include "DataGlobalsC.h"
 #include "RwCamera.h"
-#include "Pools.h"
 #include "World.h"
 #include "Task.h"
 #include "Pickups.h"
-#include "ScriptParam.h"
 #include "Brains.h"
 #include "RunningScript.h"
 #include "BuildingSwaps.h"
-#include "PatrolRoute.h"
-#include "MenuMgr.h"
-#include "ScrObj.h"
-#include "MissionCleanup.h"
 #include "UpsideDownCarCheck.h"
 #include "TheScriptsData.h"
 #include "Sprite2d.h"
-#include "RGBA.h"
 #include "StuckCarCheck.h"
 #include "FireMgr.h"
 #include "AEAudioPlatform.h"
 #include "DecisionMakers.h"
 #include "Fx.h"
-#include "EmergencyPed.h"
-#include "CopPed.h"
 #include "Vector.h"
-#include "BaseModelInfo.h"
-#include "TxdPool.h"
-#include "PopulationCounts.h"
 #include "AEAudioGameState.h"
 #include "PedScriptedTaskRecord.h"
 #include "ScriptModelList.h"
-#include "PlacedSlotParams.h"
-#include "CByteField_e.h"
 #include "StreamedScripts.h"
 #include "WaitingForBrain.h"    // gWaitingEntities (0xabf020): entity, short brain index
 extern char gCheatActive[0x5c]; // 0x9e0c58
@@ -476,7 +452,7 @@ char g_9e2305_445;          // 0x9e2305
 // a reference slot released: the old target cleans it up
 static __forceinline void ClearRef_445(CEntity** ref) {
     if (*ref)
-        (*ref)->CleanUpOldReference((CEntity**)ref);
+        (*ref)->CleanUpOldReference(ref);
 }
 
 static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, CVector& rp, float& heading) {
@@ -490,7 +466,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
             if (ve->m_status != 5)
                 ve->m_status = 4;
         } else
-            (veh)->RemovePassenger((CPed*)ped);
+            veh->RemovePassenger((CPed*)ped);
     }
     ClearPrints(false);
     if (kind != 3)
@@ -522,11 +498,11 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     SortOutStreamingAndMemory(p, ((CPlaceable*)ped)->GetHeading());
     gCamera.m_fCamShakeForce = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
-    (CPad::GetPad(0))->Func_550510(0);
+    CPad::GetPad(0)->Func_550510(0);
     Func_568dc0();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
-    (*(short*)&(CPad::GetPad(gPlayerIndex))->field_10e) = 0;
+    (*(short*)&CPad::GetPad(gPlayerIndex)->field_10e) = 0;
 }
 
 // wasted / busted cost: money (+0xb8) down by fine, not below 0 (skipped once when +0x151/+0x152 is set)
@@ -577,8 +553,8 @@ void Func_443e90() {
     gPlayerInfos[gPlayerIndex].m_nPlayerState = 1;
     g_9e2307 = 1;
     g_9e2360 = iVar1 + -0xbb9;
-    gCamera.RestoreWithJumpCut((char)('\0'), (char)('\0'), (char)('\0'));
-    gCamera.Fade((float)(4.0f), (short)(0));
+    gCamera.RestoreWithJumpCut('\0', '\0', '\0');
+    gCamera.Fade(4.0f, 0);
     return;
 }
 
@@ -686,7 +662,7 @@ void ResetGameLogicState(char keep) {
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
-    (CPad::GetPad(0))->field_10e &= 0xfeff;
+    CPad::GetPad(0)->field_10e &= 0xfeff;
 }
 // the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
@@ -698,11 +674,11 @@ bool SkipCanBeActivated() {
     if (s != 1 && s != 4)
         return false;
     // the original looks the vehicle up again for each kind test (no cached local)
-    if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 9 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 0 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 1 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 2 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 10)) {
+    if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->m_nVehicleSubType == 9 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 0 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 1 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 2 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 10)) {
         if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle(-1, false))
             return true;
     }
-    if (gGameLogicState == 4 && ((CPedIntelligence*)(*(char**)&(FindPlayerPed(-1))->m_intelligence))->GetTaskSwim())
+    if (gGameLogicState == 4 && ((CPedIntelligence*)(*(char**)&FindPlayerPed(-1)->m_intelligence))->GetTaskSwim())
         return true;
     return false;
 }
@@ -742,7 +718,7 @@ void CheckRestrictedAreas(char force) {
     CVector t;
     if (!(FindPlayerCoors_560ce0(&t, -1)->z <= 950.0))
         return;
-    if (((CPedIntelligence*)(*(char**)&(FindPlayerPed(-1))->m_intelligence))->GetTaskSwim())
+    if (((CPedIntelligence*)(*(char**)&FindPlayerPed(-1)->m_intelligence))->GetTaskSwim())
         return;
     CPlayerPed* pd = FindPlayerPed(-1);
     CWanted* w = pd->m_playerData ? pd->m_playerData->m_pWanted : 0;
@@ -793,12 +769,12 @@ int Func_4448b0(CVector p) {
     v.x = (float)(p.x - 1670.0);
     v.y = (float)(p.y - -1137.0);
     d1 = v.x * v.x + v.y * v.y;
-    d1 = (float)sqrt(d1);
+    d1 = sqrt(d1);
     r = 1;
     v.x = (float)(p.x - 2161.0);
     v.y = (float)(p.y - 2140.0);
     d2 = v.x * v.x + v.y * v.y;
-    d2 = (float)sqrt(d2);
+    d2 = sqrt(d2);
     if (d2 < d1) {
         r = 3;
         d1 = d2;
@@ -806,7 +782,7 @@ int Func_4448b0(CVector p) {
     v.x = (float)(p.x - -1810.0);
     v.y = (float)(p.y - 884.0);
     float& z = p.z;
-    z = (float)(v.x * v.x + v.y * v.y);
+    z = v.x * v.x + v.y * v.y;
     z = (float)sqrt((double)z);
     if (z < d1)
         return 2;
@@ -900,12 +876,12 @@ bool Func_444bb0(CPed* ped, CVector dir, float f) {
     }
     CPlayerPed* p1 = gPlayerInfos[0].m_ped;
     CPlayerPed* p2 = gPlayerInfos[1].m_ped;
-    float dist = (float)sqrt((PosOf_445((CPed*)p1)->y - PosOf_445((CPed*)p2)->y) * (PosOf_445((CPed*)p1)->y - PosOf_445((CPed*)p2)->y) +
-                             (PosOf_445((CPed*)p1)->x - PosOf_445((CPed*)p2)->x) * (PosOf_445((CPed*)p1)->x - PosOf_445((CPed*)p2)->x));
+    float dist = sqrt((PosOf_445(p1)->y - PosOf_445(p2)->y) * (PosOf_445(p1)->y - PosOf_445(p2)->y) +
+                             (PosOf_445(p1)->x - PosOf_445(p2)->x) * (PosOf_445(p1)->x - PosOf_445(p2)->x));
     if (dist < gTwoPlayerMaxDistance + f)
         return true;
-    CVector* a = PosOf_445((CPed*)p1);
-    CVector* b = PosOf_445((CPed*)p2);
+    CVector* a = PosOf_445(p1);
+    CVector* b = PosOf_445(p2);
     CVector d;
     d.x = a->x - b->x;
     d.y = a->y - b->y;
@@ -932,7 +908,7 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
-    (CPad::GetPad(0))->field_10e &= 0xfeff;
+    CPad::GetPad(0)->field_10e &= 0xfeff;
     if (ped->m_fHealth <= 0.0f) {
         Func_573df0();
     }
@@ -1035,7 +1011,7 @@ void SetUpSkip(CVector pos, float heading, unsigned char flag, CVehiclePoolSlot*
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
-    (CPad::GetPad(0))->field_10e &= 0xfeff;
+    CPad::GetPad(0)->field_10e &= 0xfeff;
     gSkipHeading_9e235c = heading;
     gGameLogicState = flag ? 4 : 1;
     gSkipPos_9e2374 = pos;
@@ -1054,7 +1030,7 @@ void UpdateSkip() {
         CVector t;
         CVector* p = FindPlayerCoors_560ce0(&t, -1);
         float dx = p->x - gSkipPos_9e2374.x, dy = p->y - gSkipPos_9e2374.y;
-        float d = (float)sqrt(dx * dx + dy * dy);
+        float d = sqrt(dx * dx + dy * dy);
         if (d < 25.0) {
             gGameLogicState = st = 0;
             goto sw;
@@ -1076,7 +1052,7 @@ sw:
             if (ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2c0))
                 return;
             gGameLogicState = 2;
-            (CPad::GetPad(0))->field_10e |= 0x100;
+            CPad::GetPad(0)->field_10e |= 0x100;
             gCamera.RestoreWithJumpCut(0, 0, 0);
             gCamera.Fade(2.5f, 0);
             gSkipTimer_9e2354 = gTimeMs + 3000;
@@ -1092,24 +1068,24 @@ sw:
             CVector t;
             CVector* p = FindPlayerCoors_560ce0(&t, -1);
             float dx = gSkipPos_9e2374.x - p->x, dy = gSkipPos_9e2374.y - p->y;
-            float d = (float)sqrt(dx * dx + dy * dy);
+            float d = sqrt(dx * dx + dy * dy);
             if (FindPlayerVehicle(-1, false)) {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerVehicle(-1, false));
                 FindPlayerVehicle(-1, false)->Teleport(gSkipPos_9e2374, 0);
                 float h = (float)(gSkipHeading_9e235c * PI / 180.0);
                 ((CPlaceable*)FindPlayerVehicle(-1, false))->SetHeading(h);
-                if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 9)
+                if (FindPlayerVehicle(-1, false)->m_nVehicleType == 9)
                     ((CBike*)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
-                else if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 0)
+                else if (FindPlayerVehicle(-1, false)->m_nVehicleType == 0)
                     ((CAutomobile*)FindPlayerVehicle(-1, false))->AutomobileSetup();
-                CMatrixLink* m = (FindPlayerVehicle(-1, false))->m_matrix;
+                CMatrixLink* m = FindPlayerVehicle(-1, false)->m_matrix;
                 CVector sp;
                 sp.x = m->up.x * 0.4000000059604645;
                 sp.y = m->up.y * 0.4000000059604645;
                 sp.z = 0.4000000059604645 * m->up.z;
-                (FindPlayerVehicle(-1, false))->m_vecMoveSpeed = sp;
+                FindPlayerVehicle(-1, false)->m_vecMoveSpeed = sp;
                 gCamera.m_cams[gCamera.m_nActiveCam].m_fHorizontalAngle =
-                    (float)(((CPlaceable*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
+                    ((CPlaceable*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI;
             } else {
                 ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerPed(-1));
                 FindPlayerPed(-1)->Teleport(gSkipPos_9e2374, 0);
@@ -1122,7 +1098,7 @@ sw:
             CGameLogic_PassTime((int)(d / 20.0 + 23.0));
             if (g_9e2305_445) {
                 gGameLogicState = 5;
-                (CPad::GetPad(0))->field_10e &= 0xfeff;
+                CPad::GetPad(0)->field_10e &= 0xfeff;
                 return;
             }
             gCamera.RestoreWithJumpCut(0, 0, 0);
@@ -1133,7 +1109,7 @@ sw:
         case 3:
             if (gTimeMs > gSkipTimer_9e2354) {
                 gGameLogicState = 0;
-                (CPad::GetPad(0))->field_10e &= 0xfeff;
+                CPad::GetPad(0)->field_10e &= 0xfeff;
             }
             return;
     }
@@ -1151,8 +1127,8 @@ void Func_4456e0(char param_1) {
     int iVar8;
     int iVar9;
 
-    pvVar1 = FindPlayerPed((int)(0));
-    puVar2 = ((CPed*)pvVar1)->m_weapons;
+    pvVar1 = FindPlayerPed(0);
+    puVar2 = pvVar1->m_weapons;
     puVar4 = gSavedWeapons;
     do {
         puVar5 = puVar4 + 1;
@@ -1163,24 +1139,24 @@ void Func_4456e0(char param_1) {
     if (param_1 != '\0') {
         iVar3 = 0; // weapon slot 0..12 (CWeapon is 0x1c bytes; m_weapons at +0x5a0)
         do {
-            pvVar1 = FindPlayerPed((int)(0));
-            if (((CPed*)pvVar1)->m_weapons[iVar3].type != 0) {
+            pvVar1 = FindPlayerPed(0);
+            if (pvVar1->m_weapons[iVar3].type != 0) {
                 iVar9 = 1;
-                pvVar1 = FindPlayerPed((int)(0));
-                iVar8 = ((CPed*)pvVar1)->m_weapons[iVar3].total;
-                pvVar1 = FindPlayerPed((int)(0));
-                iVar7 = ((CPed*)pvVar1)->m_weapons[iVar3].type;
-                pvVar1 = FindPlayerPed((int)(1));
-                ((CPed*)(pvVar1))->GiveWeapon((int)(iVar9), (int)(iVar7), (int)(iVar8));
+                pvVar1 = FindPlayerPed(0);
+                iVar8 = pvVar1->m_weapons[iVar3].total;
+                pvVar1 = FindPlayerPed(0);
+                iVar7 = pvVar1->m_weapons[iVar3].type;
+                pvVar1 = FindPlayerPed(1);
+                pvVar1->GiveWeapon(iVar9, iVar7, iVar8);
             }
             iVar3 = iVar3 + 1;
         } while (iVar3 < 13);
-        pvVar1 = FindPlayerPed((int)(0));
-        ((pvVar1))->PickWeaponAllowedFor2Player();
-        pvVar1 = FindPlayerPed((int)(0));
-        CPlayerPedData* src = ((CPed*)pvVar1)->m_playerData;
-        pvVar1 = FindPlayerPed((int)(1));
-        CPlayerPedData* dst = ((CPed*)pvVar1)->m_playerData;
+        pvVar1 = FindPlayerPed(0);
+        pvVar1->PickWeaponAllowedFor2Player();
+        pvVar1 = FindPlayerPed(0);
+        CPlayerPedData* src = pvVar1->m_playerData;
+        pvVar1 = FindPlayerPed(1);
+        CPlayerPedData* dst = pvVar1->m_playerData;
         dst->m_nChosenWeapon = src->m_nChosenWeapon;
     }
     return;
@@ -1206,11 +1182,11 @@ void ResetStuffUponResurrection() {
     SortOutStreamingAndMemory(p2, h);
     gCamera.m_fCamShakeForce = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
-    (CPad::GetPad(0))->Func_550510(0);
+    CPad::GetPad(0)->Func_550510(0);
     Func_568dc0();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
-    (CPad::GetPad(gPlayerIndex))->field_10e = 0;
+    CPad::GetPad(gPlayerIndex)->field_10e = 0;
     ped2->RemoveAllWeapons();
     g_9e2307 = 0;
     g_9e2360 = 0;
@@ -1233,7 +1209,7 @@ void UpdateGameLogic() {
         CVector* a = PosOfD_445(gPlayerInfos[1].m_ped);
         CVector* b = PosOfD_445(gPlayerInfos[0].m_ped);
         CVector df = Sub_445(*b, *a);
-        float d = (float)sqrt(df.x * df.x + df.y * df.y);
+        float d = sqrt(df.x * df.x + df.y * df.y);
         if (d > 100.0) {
             if (g_9e2307 != 3) {
                 g_9e2307 = 3;
@@ -1241,20 +1217,20 @@ void UpdateGameLogic() {
             }
         } else if (85.0f < d && gLastTwoPlayerDistance <= 85.0f)
             SetHelpMessage(gText.Get("WRN_2P"), 0, 0, 0);
-        else if (gTwoPlayerMaxDistance < d && (unsigned)g_9e236c < 5) {
+        else if (gTwoPlayerMaxDistance < d && g_9e236c < 5) {
             if (gLastTwoPlayerDistance <= gTwoPlayerMaxDistance) {
-                if (gTimeMs > (unsigned)g_9e2368) {
+                if (gTimeMs > g_9e2368) {
                     SetHelpMessage(gText.Get("WRN1_2P"), 0, 0, 0);
                     g_9e2368 = gTimeMs + 15000;
                     g_9e236c += 1;
                 }
-            } else if (gTimeMs > (unsigned)g_9e2368) {
+            } else if (gTimeMs > g_9e2368) {
                 SetHelpMessage(gText.Get("WRN2_2P"), 0, 0, 0);
                 g_9e2368 = gTimeMs + 60000;
                 g_9e236c += 1;
             }
         }
-        if (g_9146a8 != 2 && (unsigned)g_9e2368 > 0)
+        if (g_9146a8 != 2 && g_9e2368 > 0)
             g_9e2368 = gTimeMs + 30000;
         gLastTwoPlayerDistance = d;
     }
@@ -1288,7 +1264,7 @@ void UpdateGameLogic() {
     }
     CPlayerInfo* pi = &gPlayerInfos[0];
     CVector t1, t2, t3;
-    switch ((unsigned char)g_9e2307) {
+    switch (g_9e2307) {
         unsigned el1;
         case 1:
             Func_775fc0_445();
@@ -1379,7 +1355,7 @@ void UpdateGameLogic() {
             break;
     }
     if (g_9146a2 && gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
-        float d = (float)sqrt((PosOf_445((CPed*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) * (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) +
+        float d = sqrt((PosOf_445((CPed*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) * (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->y - PosOfD_445(gPlayerInfos[1].m_ped)->y) +
                               (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x) * (PosOf_445((CPed*)gPlayerInfos[0].m_ped)->x - PosOfD_445(gPlayerInfos[1].m_ped)->x));
         if (d > gTwoPlayerMaxDistance) {
             CVector* p = PosOf_445((CPed*)gPlayerInfos[0].m_ped);

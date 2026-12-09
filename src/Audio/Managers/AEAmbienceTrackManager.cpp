@@ -99,7 +99,7 @@ void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume() {
         m_StartAmbienceAtBeginning = 1;
         (char&)m_OverrideRadio = 1;
     } else if (g_d0d044 > 0.0f) {
-        if (!(int&)gCurrArea && !PlayerNoRain() && !WheelEffectsInterior()) {
+        if (!gCurrArea && !PlayerNoRain() && !WheelEffectsInterior()) {
             track = 0xa7;
             vol = (float)(log10(g_d0d044) * 20.0 - 6.0);
         }
@@ -249,7 +249,7 @@ chosen:
         vol = (float)(GetDistanceAttenuation(dist) - 12.0);
         speed = 1.0f;
         if (vol <= -34.0f) {
-            if (!IsPlayerInSpecialArea() || (int&)gCurrArea) {
+            if (!IsPlayerInSpecialArea() || gCurrArea) {
                 if (m_AmbienceStatus == 8)
                     return;
                 if (m_RequestedSettings.TrackID == 0xae) {
@@ -383,4 +383,4 @@ void CAEAmbienceTrackManager::Service(int streamState) {
 }
 
 // 0x4e1ac0
-float AudioFloatAbs(float value) { return (float)fabs(value); }
+float AudioFloatAbs(float value) { return fabs(value); }

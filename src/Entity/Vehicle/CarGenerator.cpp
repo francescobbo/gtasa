@@ -227,7 +227,7 @@ void CCarGenerator::Func_6f40c0(float a0, float a1, float a2, float a3, short a4
     m_nMinDelay = a10;
     m_nMaxDelay = a11;
     // flag bits: bit4 from a13, bit1 from a7, the rest kept (bit0 always cleared)
-    m_nFlags = (char)((((a13 & 1) << 4) | ((a7 & 1) << 1) | (m_nFlags & 0xe4)));
+    m_nFlags = (char)(((a13 & 1) << 4) | ((a7 & 1) << 1) | (m_nFlags & 0xe4));
     m_nNextGenTime = gTimeMs + 1;
     m_nVehicleHandle = -1;
     count = 0;
@@ -530,10 +530,10 @@ void CCarGenerator::DoInternalProcessing() {
     CVehicle* vh = v; // typed view (v is assigned per vehicle subclass above)
     vh->SetIsStatic(0); // virtual slot 4 (0x403e20)
     vh->m_vehicleFlagBytes[0] &= 0xef;
-    float h = (vh)->GetDistanceFromCentreOfMassToBase();
+    float h = vh->GetDistanceFromCentreOfMassToBase();
     h = h + z;
-    (vh)->SetPosn((float)(field_4 * 0.125), (float)(field_6 * 0.125), h);
-    (vh)->SetOrientation(0.0f, 0.0f, (float)(m_nAngle * 0.02454369328916073));
+    vh->SetPosn((float)(field_4 * 0.125), (float)(field_6 * 0.125), h);
+    vh->SetOrientation(0.0f, 0.0f, (float)(m_nAngle * 0.02454369328916073));
     vh->m_typeStatus = (vh->m_typeStatus & 7) | 0x20;
     vh->m_nDoorLock = 1;
     vh->m_vehicleFlagBytes[2] ^= ((m_nFlags >> 2) ^ vh->m_vehicleFlagBytes[2]) & 2;
@@ -546,7 +546,7 @@ void CCarGenerator::DoInternalProcessing() {
             if (node->m_nNumLinks) {
                 CAutoPilotNodeAddress link = gPaths.m_pNodeLinks[n.m_wAreaId][node->field_10];
                 if (gPaths.m_pPathNodes[link.m_wAreaId]) {
-                    (vh)->SetVehicleCreatedBy(1);
+                    vh->SetVehicleCreatedBy(1);
                     vh->m_vehicleLowerFlagBytes[0] |= 0x40;
                     vh->m_autoPilot.m_nCruiseSpeed = 7;
                     vh->m_autoPilot.m_nCarMission = 1;
@@ -561,7 +561,7 @@ void CCarGenerator::DoInternalProcessing() {
             }
         }
     }
-    WorldAdd((CEntity*)(vh));
+    WorldAdd((CEntity*)vh);
     if (join != -1)
         SetUpCarOccupants(vh, join, 0, 0, 0, 99);
     if (mi == 0x24c && m_nModelId == 0x24c && gStreamingInfo[168].loadState == 1) {
@@ -611,7 +611,7 @@ extern char g_bd6f3e;                         // 0xbd6f3e
 // attempt is a minute later
 // 0x6f51a0
 void CCarGenerator::Process() {
-    if (m_nVehicleHandle == -1 && (gGeneratorsForced > 0 || (unsigned)gTimeMs >= (unsigned)m_nNextGenTime) && count != 0 &&
+    if (m_nVehicleHandle == -1 && (gGeneratorsForced > 0 || gTimeMs >= (unsigned)m_nNextGenTime) && count != 0 &&
         CheckIfWithinRangeOfAnyPlayers())
         DoInternalProcessing();
     if (m_nVehicleHandle == -1)

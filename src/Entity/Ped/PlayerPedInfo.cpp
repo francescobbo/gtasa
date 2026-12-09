@@ -27,11 +27,11 @@ void CPlayerPed::UpdatePlayerInfo() {
     local_1c[5] = 0;
     do {
         iVar1 = local_1c[local_1c[5]];
-        pvVar2 = GetAssociation(this->m_rwObject, (int)(iVar1));
+        pvVar2 = GetAssociation(this->m_rwObject, iVar1);
         if (pvVar2 != (void*)0x0) {
-            pvVar3 = CAnimManager::GetAnimAssociation((int)(this->m_animGroup), (int)(iVar1));
+            pvVar3 = CAnimManager::GetAnimAssociation(this->m_animGroup, iVar1);
             if (pvVar2->hier->hash != pvVar3->hier->hash) {
-                pvVar4 = CAnimManager::AddAnimation((void*)(this->m_rwObject), (int)(this->m_animGroup), (int)(iVar1));
+                pvVar4 = CAnimManager::AddAnimation((void*)this->m_rwObject, this->m_animGroup, iVar1);
                 pvVar4->blendDelta = pvVar2->blendDelta;
                 pvVar4->blendAmount = pvVar2->blendAmount;
                 pvVar2->flags = pvVar2->flags | 4;
@@ -46,20 +46,20 @@ void CPlayerPed::UpdatePlayerInfo() {
 // 0x626b30
 void CPed::SetWantedLevel(int param_2) {
     if (this->m_playerData != 0) {
-        this->m_playerData->m_pWanted->Func_57b580((int)(param_2));
+        this->m_playerData->m_pWanted->Func_57b580(param_2);
         return;
     }
-    ((CWanted*)((unsigned int*)0x0))->Func_57b580((int)(param_2));
+    ((CWanted*)((unsigned int*)0x0))->Func_57b580(param_2);
     return;
 }
 
 // 0x626b60
 void CPed::RaiseWantedLevel(int param_2) {
     if (this->m_playerData != 0) {
-        this->m_playerData->m_pWanted->SetWantedLevelNoDrop((int)(param_2));
+        this->m_playerData->m_pWanted->SetWantedLevelNoDrop(param_2);
         return;
     }
-    ((CWanted*)((void*)0x0))->SetWantedLevelNoDrop((int)(param_2));
+    ((CWanted*)((void*)0x0))->SetWantedLevelNoDrop(param_2);
     return;
 }
 
@@ -101,8 +101,8 @@ float CPed::GetCrosshairScale() {
     float local_8;
 
     iVar1 = m_weapons[m_currentWeaponSlot].type;
-    bVar3 = ((param_1))->GetCurrentWeaponSkill();
-    piVar4 = GetWeaponInfo_7771e0((int)(iVar1), (char)(bVar3));
+    bVar3 = param_1->GetCurrentWeaponSkill();
+    piVar4 = GetWeaponInfo_7771e0(iVar1, (char)bVar3);
     local_8 = (float)0.5 / piVar4->m_fAccuracy;
     if (piVar4->fireType != 0) {
         if (((iVar1 == 0x19) || (iVar1 == 0x1a)) || (iVar1 == 0x1b)) {

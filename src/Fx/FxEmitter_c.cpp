@@ -289,7 +289,7 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
         float rx = RandPm1_4a8();
         float ry = RandPm1_4a8();
         float rz = RandPm1_4a8();
-        float inv = 1.0f / (float)sqrt(ry * ry + rx * rx + rz * rz);
+        float inv = 1.0f / sqrt(ry * ry + rx * rx + rz * rz);
         float f = ev->m_radius >= 0.0f ? Rand01_4a8() * inv : inv;
         f = f * ev->m_radius;
         x = f * rx;

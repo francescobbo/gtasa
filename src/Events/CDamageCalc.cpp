@@ -323,12 +323,12 @@ void CDamageCalc::ComputeDamageResponse(CEntity* target, CDamageResponse* respon
             gPlayerInfos[gPlayerIndex].m_nLastTimeEnergyLost = gTimeMs;
         ped->m_nLastWeaponDamage = (char)field_c;
         if (field_0) {
-            ped->m_pLastEntityDamage = (CPed*)(intptr_t)((intptr_t)field_0);
+            ped->m_pLastEntityDamage = (CPed*)((intptr_t)field_0);
             field_0->RegisterReference((CEntity**)&ped->m_pLastEntityDamage);
             ped->m_nLastDamageTime = gTimeMs;
             CEntity* src = field_0;
             if (src->m_type == 3 && ((CPed*)src)->IsPlayer()) {
-                int idx = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup; // the player's group
+                int idx = ((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup; // the player's group
                 gPedGroups[idx].membership.IsMember(ped);
             }
         }

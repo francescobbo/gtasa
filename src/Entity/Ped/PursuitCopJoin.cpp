@@ -19,7 +19,7 @@ unsigned int Func_57c160(CPlaceable* param_1, unsigned char param_2, CPed** para
         }
         iVar1 = Func_57bce0(param_1, param_3);
         if (iVar1 == 0) break;
-        Func_57b400(iVar1, param_3, (char*)(param_4));
+        Func_57b400(iVar1, param_3, (char*)param_4);
     }
     return 0;
 }

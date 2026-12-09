@@ -144,7 +144,7 @@ inline CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {
 // This unit inlines the ctor (0x653210 is its out-of-line copy, in another unit): it saw an inline definition.
 inline CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {
     m_bSitAfterStep = flag;
-    m_anim = (CAnimBlendAssociation*)(intptr_t)(0);
+    m_anim = (CAnimBlendAssociation*)(intptr_t)0;
     m_durationMs = time;
     field_14 = 0;
     field_18 = 0;
@@ -533,7 +533,7 @@ CTask* CTaskComplexUseAttractor::CreateFirstSubTask(CPed* ped) {
         }
     }
     if (!t)
-        GetPedAttractorManager()->Func_608fa0((ped), m_attractor);
+        GetPedAttractorManager()->Func_608fa0(ped, m_attractor);
     ped->m_nThirdPedFlags &= ~0x200000u;
     return t;
 }
@@ -802,7 +802,7 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* p) {
                 start_time = gTimeMs;
                 timer_restart = 0;
             }
-            if ((unsigned)(field_14 + start_time) <= (unsigned)gTimeMs)
+            if ((unsigned)(field_14 + start_time) <= gTimeMs)
                 t = new CTaskSimpleRunAnim(0, 0x92, 4.0f, 0x643, "PhoneOut", 0);
         }
     }
@@ -810,7 +810,7 @@ CTask* CTaskComplexUseMobilePhone::ControlSubTask(CPed* p) {
         ped->m_playerData->m_bPlayerSprintDisabled = 1;
         if (ped->m_playerData->m_fTimeCanRun < 0.0f)
             ped->m_playerData->m_fTimeCanRun = 0.0f;
-        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)(ped->m_intelligence)->Func_61d280(0);
+        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)ped->m_intelligence->Func_61d280(0);
         if (onFoot)
             onFoot->PlayerControlZelda(ped, 1);
         ped->m_playerData->m_bPlayerSprintDisabled = 0;
@@ -857,7 +857,7 @@ CTask* CTaskComplexUseGoggles::ControlSubTask(CPed* p) {
         ped->m_playerData->m_bPlayerSprintDisabled = 1;
         if (ped->m_playerData->m_fTimeCanRun < 0.0f)
             ped->m_playerData->m_fTimeCanRun = 0.0f;
-        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)(ped->m_intelligence)->Func_61d280(0);
+        CTaskSimplePlayerOnFoot* onFoot = (CTaskSimplePlayerOnFoot*)ped->m_intelligence->Func_61d280(0);
         if (onFoot)
             onFoot->PlayerControlZelda(ped, 1);
         ped->m_playerData->m_bPlayerSprintDisabled = 0;
@@ -893,8 +893,8 @@ CTask* CTaskComplexInWater::CreateFirstSubTask(CPed* p) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.GetLeader() && g->membership.GetLeader()->m_playerData)
         return new CTaskSimpleSwim(0, g->membership.GetLeader());
-    if (ped->m_createdBy == 2 && (ped->m_intelligence)->Func_61d280(900)) {
-        CVector target = ((CTaskSimpleGoToPoint*)(ped->m_intelligence)->Func_61d280(900))->m_vecTargetPoint;
+    if (ped->m_createdBy == 2 && ped->m_intelligence->Func_61d280(900)) {
+        CVector target = ((CTaskSimpleGoToPoint*)ped->m_intelligence->Func_61d280(900))->m_vecTargetPoint;
         return new CTaskSimpleSwim(&target, 0);
     }
     return new CTaskSimpleRunAnim(0, 0xe, 8.0f, 0);
@@ -902,7 +902,7 @@ CTask* CTaskComplexInWater::CreateFirstSubTask(CPed* p) {
 
 // 0x657920
 bool CTaskSimpleSetCharDecisionMaker::ProcessPed(CPed* p) {
-    (p->m_intelligence)->SetPedDecisionMakerType(m_decisionMaker);
+    p->m_intelligence->SetPedDecisionMakerType(m_decisionMaker);
     return true;
 }
 
@@ -1311,8 +1311,8 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* p) {
             driver->m_intelligence->GetEventGroup()->Add(e, false);
             delete e;
         }
-        for (int i = 0; i < (ped->m_pVehicle)->m_nMaxPassengers; i++) {
-            CPed* pass = (ped->m_pVehicle)->m_passengers[i];
+        for (int i = 0; i < ped->m_pVehicle->m_nMaxPassengers; i++) {
+            CPed* pass = ped->m_pVehicle->m_passengers[i];
             if (pass && pass != ped) {
                 CEvent* e = ev->Clone();
                 ((CEventEditableResponse*)e)->m_bAddToEventGroup = 0;
@@ -1326,7 +1326,7 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* p) {
     if (!(ped->m_nFourthPedFlags & 0x80) && m_nWeaponType != 0x33 && vtype != 4 && vtype != 3) {
         if (veh->CanPedStepOutCar(0))
             return new CTaskComplexLeaveCarAndDie(ped->m_pVehicle, 0, 0);
-        if ((ped->m_pVehicle)->Func_70b040() != 1 || (ped->m_pVehicle)->m_driver != ped)
+        if (ped->m_pVehicle->Func_70b040() != 1 || ped->m_pVehicle->m_driver != ped)
             return CreateSubTask(0xd6, ped);
         Func_651f80(ped->m_pVehicle);
         m_nTimeMS = gTimeMs;
@@ -1349,8 +1349,8 @@ CTask* CTaskComplexDieInCar::ControlSubTask(CPed* p) {
             m_nTimeMS = gTimeMs;
             m_bUpdateTime = 0;
         }
-        if ((unsigned)(m_nOffset + m_nTimeMS) <= (unsigned)gTimeMs) {
-            if (ped->m_createdBy != 2 && !(ped->m_pVehicle)->CanPedStepOutCar(0))
+        if ((unsigned)(m_nOffset + m_nTimeMS) <= gTimeMs) {
+            if (ped->m_createdBy != 2 && !ped->m_pVehicle->CanPedStepOutCar(0))
                 return CreateSubTask(0xd6, ped);
             return new CTaskComplexLeaveCarAndDie(ped->m_pVehicle, 0, 0);
         }
@@ -1381,7 +1381,7 @@ bool CTaskSimpleTired::ProcessPed(CPed* ped) {
             m_AnimStartMs = gTimeMs;
             field_15 = 0;
         }
-        if ((unsigned)(m_TiredDurationMs_Copy + m_AnimStartMs) <= (unsigned)gTimeMs) {
+        if ((unsigned)(m_TiredDurationMs_Copy + m_AnimStartMs) <= gTimeMs) {
             MakeAbortable(ped, 0, 0);
             return true;
         }
@@ -1629,7 +1629,7 @@ CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx); // 0x72a030 the slot 
 int GetEffectIndex(C2dEffectAttractor* fx);          // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 extern int gScrIds[0x40];    // 0xcc5f10
-static CTaskManager* TaskMgrOf(CPed* ped) { return &(ped->m_intelligence)->m_TaskMgr; }
+static CTaskManager* TaskMgrOf(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 
 // 0x65bc10
 void CTaskComplexUsePairedAttractor::SeekPartnership(CPed* ped) {

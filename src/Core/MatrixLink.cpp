@@ -57,7 +57,7 @@ void CPlaceable::SetMatrix_560620(CMatrix* m) {
             t.x = m->pos.x;
             t.y = m->pos.y;
             t.z = m->pos.z;
-            t.heading = (float)atan2(-m->up.x, m->up.y);
+            t.heading = atan2(-m->up.x, m->up.y);
             m_placement = t;
             return;
         }

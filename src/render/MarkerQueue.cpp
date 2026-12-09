@@ -801,7 +801,7 @@ void Render3dMarkers() {
             mk->placed = 0;
             mk->m_IsActive = 0;
             RwFrame* f = a->parent;
-            RpAtomicDestroy((a));
+            RpAtomicDestroy(a);
             RwFrameDestroy(f);
             mk->atomic = 0;
         }
@@ -860,7 +860,7 @@ C3dMarker* PlaceMarker_751860(intptr_t id, unsigned short type, CVector* pos, fl
             m->type = 0x101; // type free, placed / +0x53 cleared
             m->placed = 0;
             m->m_IsActive = 0;
-            RwFrame* f = (m->atomic)->parent;
+            RwFrame* f = m->atomic->parent;
             RpAtomicDestroy(m->atomic);
             RwFrameDestroy(f);
             m->atomic = 0;

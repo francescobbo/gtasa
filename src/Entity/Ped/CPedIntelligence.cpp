@@ -76,9 +76,9 @@ float Func_4b37b0(float a, float b) {
         return b;
     if (a == 0.0f)
         return b;
-    a = (float)pow(10.0f, a * 0.1f);
-    b = (float)pow(10.0f, b * 0.1f);
+    a = pow(10.0f, a * 0.1f);
+    b = pow(10.0f, b * 0.1f);
     b = (b + a) / a;
-    b = (float)log10(b);
+    b = log10(b);
     return b * 10.0;
 }

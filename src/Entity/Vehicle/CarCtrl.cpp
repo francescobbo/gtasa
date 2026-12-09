@@ -264,8 +264,8 @@ float Ext_423a40(CBmx* v, unsigned short link) {
 
 // 0x423b60
 void Func_423b60(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float* p8, float* p9) {
-    *p8 = a2 * ((float)(a2 * a7 - a3 * a6) != 0.0f ? (float)(a7 * (a4 - a0) - a6 * (a5 - a1)) / (float)(a2 * a7 - a3 * a6) : 0.0f) + a0;
-    *p9 = a1 + a3 * ((float)(a2 * a7 - a3 * a6) != 0.0f ? (float)(a7 * (a4 - a0) - a6 * (a5 - a1)) / (float)(a2 * a7 - a3 * a6) : 0.0f);
+    *p8 = a2 * ((a2 * a7 - a3 * a6) != 0.0f ? (a7 * (a4 - a0) - a6 * (a5 - a1)) / (a2 * a7 - a3 * a6) : 0.0f) + a0;
+    *p9 = a1 + a3 * ((a2 * a7 - a3 * a6) != 0.0f ? (a7 * (a4 - a0) - a6 * (a5 - a1)) / (a2 * a7 - a3 * a6) : 0.0f);
 }
 
 float GetATanOfXY(float, float); // 0x54cbd0
@@ -443,11 +443,11 @@ int Func_4242d0(CPhysical* p0, float p1, float p2, float* out) {
     float py = pp[1] + p0->m_vecMoveSpeed.y * fk;
     float pz = pp[2] + p0->m_vecMoveSpeed.z * fk;
     float from[3] = {px, py, pz};
-    CVector dir = CVector((float)cos(p2), (float)sin(p2), 0.0f);
+    CVector dir = CVector(cos(p2), sin(p2), 0.0f);
     dir.Normalise();
-    float sb = (float)sin(p1);
+    float sb = sin(p1);
     float len = (float)0.0 * sb;
-    float cb = (float)cos(p1);
+    float cb = cos(p1);
     float v[3] = {cb * dir.x + len, cb * dir.y + len, cb * dir.z + sb};
     float scale = (float)200.0;
     float to[3] = {v[0] * scale + from[0], v[1] * scale + from[1], v[2] * scale + from[2]};
@@ -467,8 +467,8 @@ int Func_4242d0(CPhysical* p0, float p1, float p2, float* out) {
 float Func_424450(CPhysical* p1, float ang) {
     float best = 0.0f;
     int i = 0;
-    float ox = (float)cos(ang);
-    float oy = (float)sin(ang);
+    float ox = cos(ang);
+    float oy = sin(ang);
     do {
         float fk = (float)50.0;
         float probe = g_9142a8[i];
@@ -480,9 +480,9 @@ float Func_424450(CPhysical* p1, float ang) {
         float from[3] = {pp[0] + dx, pp[1] + dy, pp[2] + dz};
         CVector dir = CVector(ox, oy, 0.0f);
         dir.Normalise();
-        float c = (float)sin(probe);
+        float c = sin(probe);
         float s = (float)0.0 * c;
-        float cs = (float)cos(probe);
+        float cs = cos(probe);
         float sc = (float)200.0;
         float to[3] = {(cs * dir.x + s) * sc + from[0], (cs * dir.y + s) * sc + from[1], (cs * dir.z + c) * sc + from[2]};
         CColPoint buf;
@@ -490,7 +490,7 @@ float Func_424450(CPhysical* p1, float ang) {
         char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, &buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (ok != '\0') {
             if (i == 0)
-                return (float)100000.0f;
+                return 100000.0f;
             float r = buf.point.z;
             if (best <= r)
                 best = r;
@@ -518,7 +518,7 @@ void Func_424610(CVehicle* obj) {
     int iVar14;
     unsigned uVar13;
     unsigned short f20 = v->m_randomSeed;
-    if ((f20 + (unsigned)gTimeMs) % 1000 < ((unsigned)gPrevTimeInMs + f20) % 1000) {
+    if ((f20 + gTimeMs) % 1000 < (gPrevTimeInMs + f20) % 1000) {
         fVar15 = GetATanOfXY(v->m_matrix->up.x, v->m_matrix->up.y);
         char cVar6 = v->m_autoPilot.m_nTempAction;
         fVar1 = fVar15;
@@ -575,18 +575,18 @@ void Func_424610(CVehicle* obj) {
         v->m_fWheelsSuspensionCompression[2] < 1.0f || v->m_fWheelsSuspensionCompression[3] < 1.0f) {
         v->m_nStartedFlyingTime = gTimeMs;
     }
-    if ((unsigned)(gTimeMs - v->m_nStartedFlyingTime) < 0xfa1) {
+    if ((gTimeMs - v->m_nStartedFlyingTime) < 0xfa1) {
         bVar8 = true;
         fVar2 = 0.4f;
         if (fVar7 < fVar1) fVar2 = 0.0f;
     } else {
         bVar8 = false;
-        if (v->m_LandingGearAngle != 1.0f) (v)->SetGearUp();
+        if (v->m_LandingGearAngle != 1.0f) v->SetGearUp();
         fVar2 = v->m_vecMoveSpeed.z;
         CVector* pp = m ? &m->pos : v->m_placement.GetPos();
         fVar9 = 100.0;
         fVar3 = pp->z;
-        fVar4 = (float)asin(v->m_matrix->up.z); // 0x8545b0 (_CIasin, name from use as pitch)
+        fVar4 = asin(v->m_matrix->up.z); // 0x8545b0 (_CIasin, name from use as pitch)
         fVar5 = v->field_9bc;
         fVar10 = 100.0 / gTimeStep;
         v->field_9bc = fVar4;
@@ -640,7 +640,7 @@ void Func_424610(CVehicle* obj) {
         local10 = 0.0f;
     } else {
         // the roll angle: atan2(right.z, +-sqrt(right.x^2 + right.y^2)), the sign of at.z
-        float rollLen = (float)sqrt(v->m_matrix->right.x * v->m_matrix->right.x + v->m_matrix->right.y * v->m_matrix->right.y);
+        float rollLen = sqrt(v->m_matrix->right.x * v->m_matrix->right.x + v->m_matrix->right.y * v->m_matrix->right.y);
         if (v->m_matrix->at.z < 0.0f)
             rollLen = (float)(rollLen * -1.0);
         local10 = (float)atan2((double)v->m_matrix->right.z, (double)rollLen);
@@ -714,7 +714,7 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
     CVector* pfVar11;
     CVector* pfVar14;
     unsigned short f20 = v->m_randomSeed;
-    if ((f20 + (unsigned)gTimeMs) % 500 < ((unsigned)gPrevTimeInMs + f20) % 500) {
+    if ((f20 + gTimeMs) % 500 < (gPrevTimeInMs + f20) % 500) {
         v->field_9ac = v->m_fMaxAltitude;
         float k = (float)50.0;
         CMatrixLink* m = v->m_matrix;
@@ -724,8 +724,8 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
         local_20.x = pfVar11->x + v->m_vecMoveSpeed.x * k;
         local_20.y = p1;
         local_8 = local_20.z;
-        float cosv = (float)cos(a2);
-        float sinv = (float)sin(a2);
+        float cosv = cos(a2);
+        float sinv = sin(a2);
         local_93f584 = cosv;
         local_10 = sinv;
         local_c = -1.0f;
@@ -873,12 +873,12 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
     float d2x = (float)(t - nb->GetPos().x);
     t = nc->GetPos().y;
     float d2y = (float)(t - nb->GetPos().y);
-    float l = (float)sqrt(d1x * d1x + d1y * d1y);
+    float l = sqrt(d1x * d1x + d1y * d1y);
     if (l == 0.0f)
         return 0;
     d1x /= l;
     d1y /= l;
-    l = (float)sqrt(d2x * d2x + d2y * d2y);
+    l = sqrt(d2x * d2x + d2y * d2y);
     if (l == 0.0f)
         return 0;
     d2x /= l;
@@ -954,8 +954,8 @@ bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, c
                                         bool obstacleWider) {
     float projectedX = cosf(heading) * speed;
     float projectedY = sinf(heading) * speed;
-    float deltaX = (float)((float)(vx - projectedX) * 100.0);
-    float deltaY = (float)((float)(vy - projectedY) * 100.0);
+    float deltaX = (float)((vx - projectedX) * 100.0);
+    float deltaY = (float)((vy - projectedY) * 100.0);
     if (obstacleWider) {
         deltaX = -deltaX;
         deltaY = -deltaY;
@@ -995,9 +995,9 @@ bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, c
 // 0x4238e0
 float SteeringAngleSpeedFactor_4238e0(float angle, float start, float end, float minimum) {
     while (angle < -PI)
-        angle = (float)(angle + TWO_PI);
+        angle = (angle + TWO_PI);
     while (angle > PI)
-        angle = (float)(angle - TWO_PI);
+        angle = (angle - TWO_PI);
     if (angle < 0.0f)
         angle = -angle;
     angle = (float)(angle - start < 0.0 ? 0.0 : angle - start);
@@ -1257,7 +1257,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
     if (!(g_9e0c30_425 & 0x10))
         g_9e0c30_425 |= 0x10;
     float ex = pos.x - g_9e0c14_425.x, ey = pos.y - g_9e0c14_425.y;
-    if ((float)sqrt(ex * ex + ey * ey) > 10.0f || gTimeMs > g_9e0c10_425) {
+    if (sqrt(ex * ex + ey * ey) > 10.0f || gTimeMs > g_9e0c10_425) {
         gPaths.FindNodePairClosestToCoors(pos, &g_9e0c2c_425, &g_9e0c28_425, 1);
         gPaths.FindNodePairClosestToCoors(pos, &g_9e0c24_425, &g_9e0c20_425, 0);
         g_9e0c14_425 = pos;
@@ -1271,7 +1271,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                 if ((navi->field_b & 7) >= 2 || (navi->field_b & 0x38) >= 0x10) {
                     float nx = (float)(navi->x * 0.125) - pos.x;
                     float ny = (float)(navi->y * 0.125) - pos.y;
-                    if ((float)sqrt(nx * nx + ny * ny) < 40.0f && n->f19_45 >= 2)
+                    if (sqrt(nx * nx + ny * ny) < 40.0f && n->f19_45 >= 2)
                         gPlayerNearBigRoad = 1;
                 }
             }
@@ -1322,12 +1322,12 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
             return 0;
         float cx = Coord_425(cn->field_8), cy = Coord_425(cn->field_a);
         float dx1 = pos.x - cx, dy1 = pos.y - cy;
-        float dCur = (float)sqrt(dx1 * dx1 + dy1 * dy1);
+        float dCur = sqrt(dx1 * dx1 + dy1 * dy1);
         float nx = Coord_425(nn->field_8), ny = Coord_425(nn->field_a);
         float dx2 = pos.x - nx, dy2 = pos.y - ny;
-        float dNext = (float)sqrt(dx2 * dx2 + dy2 * dy2);
+        float dNext = sqrt(dx2 * dx2 + dy2 * dy2);
         bool found = false;
-        if (!(((nn->f18_5) || (cn->f18_5)) && cars)) {
+        if (!((nn->f18_5 || cn->f18_5) && cars)) {
             float a = dCur - dist, b = dNext - dist;
             if (a * b < 0.0f) { // the link crosses the dist circle: there in view of the camera
                 a = fabs(a);
@@ -1371,7 +1371,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
         if (found) {
             float lx = Coord_425(cn->field_8) - Coord_425(nn->field_8), ly = Coord_425(cn->field_a) - Coord_425(nn->field_a);
             float dz = fabs(Coord_425(cn->field_c) - Coord_425(nn->field_c));
-            if (!(dz > (float)sqrt(lx * lx + ly * ly) * 0.5)) {
+            if (!(dz > sqrt(lx * lx + ly * ly) * 0.5)) {
                 if (rand() & 8) {
                     *nodeA = cur;
                     *nodeB = next;
@@ -1384,7 +1384,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
                 if (b->f18_4 &&gPaths.Func_450bf0(b, Node_425(*nodeA)) && cars)
                     return 0;
                 float vx = out->x - pos.x, vy = out->y - pos.y;
-                float l = (float)sqrt(vx * vx + vy * vy);
+                float l = sqrt(vx * vx + vy * vy);
                 float dot = vx / l * dx + vy / l * dy;
                 if ((char)flag) {
                     if (!(angle < dot))
@@ -1402,7 +1402,7 @@ char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, floa
             }
         }
         float ax = Coord_425(nn->field_8) - Coord_425(cn->field_8), ay = Coord_425(nn->field_a) - Coord_425(cn->field_a);
-        total += (float)sqrt(ax * ax + ay * ay);
+        total += sqrt(ax * ax + ay * ay);
         visited[count++] = next;
         cur = next;
     }
@@ -1497,7 +1497,7 @@ void RemoveDistantCar(CVehicle* v) {
             return;
         }
         float dx = PosOf_4269(veh)->x - c.x, dy = PosOf_4269(veh)->y - c.y;
-        float dist = (float)sqrt(dy * dy + dx * dx);
+        float dist = sqrt(dy * dy + dx * dx);
         float range;
         CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         if (((CEntity*)v)->IsOnScreen() || cam->m_bLookingLeft || cam->m_bLookingRight || cam->m_bLookingBehind || !gCamera.Func_5175b0() || veh->m_nCreatedBy == 3 || veh->m_modelIndex == 0x1a0 || veh->m_modelIndex == 0x197 || (veh->m_vehicleFlagBytes[0] & 1) || (veh->m_vehicleFlagBytes[3] & 2) || gTimeMs < veh->m_nTimeTillWeNeedThisCar || (veh->m_vehicleLowerFlagBytes[0] & 0x40))
@@ -1696,7 +1696,7 @@ void Func_424ea0(CVehicle* param_1) {
     } else {
         pfVar2 = &iVar1->pos;
     }
-    fVar4 = (long double)GetATanOfXY((float)(plane->m_autoPilot.m_vecDestinationCoors.x - pfVar2->x), (float)(plane->m_autoPilot.m_vecDestinationCoors.y - iVar3->y));
+    fVar4 = (long double)GetATanOfXY((plane->m_autoPilot.m_vecDestinationCoors.x - pfVar2->x), (plane->m_autoPilot.m_vecDestinationCoors.y - iVar3->y));
     plane->field_9b4 = (float)fVar4;
     Func_424610(param_1);
     return;
@@ -1734,7 +1734,7 @@ void Func_424f10(CVehicle* param_1) {
     if (iVar3 == 0) {
         pfVar4 = plane->m_placement.GetPos();
     }
-    fVar8 = (long double)GetATanOfXY((float)(pfVar6->x - pfVar4->x), (float)(iVar5->y - iVar7->y));
+    fVar8 = (long double)GetATanOfXY((pfVar6->x - pfVar4->x), (iVar5->y - iVar7->y));
     plane->field_9b4 = (float)fVar8;
     CMatrixLink* tm = plane->m_autoPilot.m_TargetEntity->m_matrix;
     CVector* tp;

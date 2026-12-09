@@ -269,7 +269,7 @@ void COnscreenTimerEntry::Process() {
                 this->m_szDisplayedText[0] = 0;
                 return;
             }
-            if (((unsigned int)(iVar2 / 1000) < (unsigned int)m_nClockBeepCountdownSecs) && (gCamera.field_3d == '\0')) {
+            if (((unsigned int)(iVar2 / 1000) < m_nClockBeepCountdownSecs) && (gCamera.field_3d == '\0')) {
                 AudioEngine.ReportFrontendAudioEvent(0x21, 0.0f, 1.0f);
                 return;
             }

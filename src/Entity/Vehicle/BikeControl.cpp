@@ -328,7 +328,7 @@ void CBike::PlayCarHorn() {
     if (low < 2) {
     } else if (low < 4) {
         if (!driver || !(m_autoPilot.m_nCarCtrlFlags & 1)) {
-            this->m_hornTimer = (0x2d);
+            this->m_hornTimer = 0x2d;
             return;
         }
         driver->Say(0x16, 0, 1.0f, 0, 0, 0);
@@ -337,7 +337,7 @@ void CBike::PlayCarHorn() {
             driver->Say(0x16, 0, 1.0f, 0, 0, 0);
         return;
     }
-    this->m_hornTimer = (0x2d);
+    this->m_hornTimer = 0x2d;
 }
 
 // 0x6e5900
@@ -492,7 +492,7 @@ bool ApplyBikeImpact(CVehicle* bike, float impulse, unsigned short piece, CEntit
     if (!(1e+01f < damage))
         return false;
     CTaskManager* tasks = driver->m_intelligence->GetTaskManager();
-    if (tasks->Func_6ad8d0() && (tasks->Func_6ad8d0())->GetTaskType() == 0x3fe &&
+    if (tasks->Func_6ad8d0() && tasks->Func_6ad8d0()->GetTaskType() == 0x3fe &&
         driver->m_pedType != 6)
         return false;
 
@@ -526,7 +526,7 @@ bool ApplyBikeImpact(CVehicle* bike, float impulse, unsigned short piece, CEntit
     if (bike->m_driver) {
         float up = m->up.y * dir.y + m->up.x * dir.x + m->up.z * dir.z;
         if (up > 0.0f)
-            k = (float)((1.0 - (bike->m_driver)->GetBikeRidingSkill() * (double)0.6f) * k);
+            k = (float)((1.0 - bike->m_driver->GetBikeRidingSkill() * (double)0.6f) * k);
     }
     m = bike->m_matrix;
     float along = m->at.y * dir.y + dir.x * m->at.x + m->at.z * dir.z;
@@ -561,7 +561,7 @@ bool ApplyBikeImpact(CVehicle* bike, float impulse, unsigned short piece, CEntit
         quadrant = driver->GetDirectionQuadrant(flat);
         CEventKnockOffBike ev(bike, (CVector*)(&bike->m_vecMoveSpeed.x), direction, impulse, (float)(damage * (double)0.05f), 0x31,
                               quadrant, 0, 0, true, false);
-        (bike->m_driver)->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
+        bike->m_driver->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
     }
     passenger = bike->m_passengers[0];
     if (passenger) {
@@ -569,7 +569,7 @@ bool ApplyBikeImpact(CVehicle* bike, float impulse, unsigned short piece, CEntit
             quadrant = passenger->GetDirectionQuadrant(flat);
         CEventKnockOffBike ev(bike, (CVector*)(&bike->m_vecMoveSpeed.x), direction, impulse, (float)(damage * (double)0.05f), 0x31,
                               quadrant, 0, 0, false, false);
-        (bike->m_passengers[0])->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
+        bike->m_passengers[0]->m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), false);
     }
     return true;
 }
@@ -826,7 +826,7 @@ void CBike::ProcessControl() {
         (wheelSpeed = gBikeAngularDamping_94a578);
 #define damping wheelSpeed
         CVector angular;
-        angular = Multiply3x3_VM(m_vecTurnSpeed, *(m_matrix));
+        angular = Multiply3x3_VM(m_vecTurnSpeed, *m_matrix);
         if ((m_typeStatus >> 3) == 0) {
             float* compression = m_suspensionCompression;
             if (compression[0] >= 1.0f && compression[1] >= 1.0f) {
@@ -860,12 +860,12 @@ void CBike::ProcessControl() {
         forwardDelta = angular.y * damping.y - angular.y;
 #undef damping
         CMatrix* matrix = m_matrix;
-        CVector forwardForce = ((m_turnMass) * (((((matrix->at) * (-1.0f))) * (forwardDelta))));
+        CVector forwardForce = (m_turnMass * ((matrix->at * (-1.0f)) * forwardDelta));
         const CVector& rvec = matrix->right;
         ApplyTurnForce(forwardForce, BikeRotAdd_R(matrix, &m_vecCentreOfMass, rvec));
         matrix = m_matrix;
         axisp = &matrix->at;
-        CVector rightForce = ((((*axisp) * (rightDelta))) * (m_turnMass));
+        CVector rightForce = (((*axisp) * rightDelta) * m_turnMass);
         ApplyTurnForce(rightForce, BikeRotAdd_L(matrix, &m_vecCentreOfMass));
         status = m_status;
         if (status != 0) {
@@ -897,7 +897,7 @@ void CBike::ProcessControl() {
             sharedVecA.x = ax;
             sharedVecA.y = ay;
             sharedVecA.z = az;
-            const CVector& average = (sharedVecB = ((sharedVecA) / (2.0f)));
+            const CVector& average = (sharedVecB = (sharedVecA / 2.0f));
             averagedSpeed = average;
         }
         CVector& averagedTurn = *reinterpret_cast<CVector*>(&m_vecTorque.x);
@@ -908,7 +908,7 @@ void CBike::ProcessControl() {
             sharedVecA.x = x;
             sharedVecA.y = y;
             sharedVecA.z = z;
-            const CVector& average = (sharedVecB = ((sharedVecA) / (2.0f)));
+            const CVector& average = (sharedVecB = (sharedVecA / 2.0f));
             averagedTurn = average;
         }
         if ((averagedSpeed.MagnitudeSqr() <= SqBike(velocityThreshold * gTimeStep) &&
@@ -1004,7 +1004,7 @@ void CBike::ProcessControl() {
                         // MSVC calls the visible dot product and keeps the matrix base across the call.
                         if (DotProduct(*reinterpret_cast<const CVector*>((&m_vecMoveSpeed.x)), mm->up) > 0.25f) {
                             float push = (float)(m_mass * (double)0.2f * (double)0.008f * gTimeStep);
-                            ApplyMoveForce(((push) * (m_matrix->up)));
+                            ApplyMoveForce((push * m_matrix->up));
                             bikeFlags |= 0x20;
                         }
                     }
@@ -1044,7 +1044,7 @@ void CBike::ProcessControl() {
         CMatrix* suspMatrix;
         for (int i = 0; i < 4; ++i) {
             if (ratio[i] < 1.0f) {
-                points[i] = ((m_wheelColPoints[i].point) - (*GetPosition()));
+                points[i] = (m_wheelColPoints[i].point - (*GetPosition()));
                 CColLine* linePtr = lines + i;
                 float lx = linePtr->end.x - linePtr->start.x;
                 float ly = linePtr->end.y - linePtr->start.y;
@@ -1174,8 +1174,8 @@ void CBike::ProcessControl() {
             if (m_nNoOfContactWheels == 1) {
                 m_groundNormal = normal;
             } else {
-                m_groundNormal.x = ((m_groundNormal.x + normal.x));
-                m_groundNormal.y = (((m_groundNormal.y + normal.y)));
+                m_groundNormal.x = (m_groundNormal.x + normal.x);
+                m_groundNormal.y = (m_groundNormal.y + normal.y);
                 m_groundNormal.z = (m_groundNormal.z + normal.z);
             }
         }
@@ -1346,11 +1346,11 @@ void CBike::ProcessControl() {
                         const float& tm = m_turnMass;
                         float force = (float)(steer * tm * (double)-0.0007f);
                         const CVector& direction = m_matrix->right;
-                        ApplyTurnForce(points[2], ((gTimeStep) * (CBikeVectorC(direction.x * force, direction.y * force, direction.z * force)))); // sic: the original passes the point first
+                        ApplyTurnForce(points[2], (gTimeStep * (CBikeVectorC(direction.x * force, direction.y * force, direction.z * force)))); // sic: the original passes the point first
                     } else if (m_burnout < 1.0f && m_gasPedal > 0.75f) {
                         rearAxleGrip *= m_burnout;
                         float force = (float)((1.0f - m_burnout) * steer * m_turnMass * (double)-0.0007f);
-                        ApplyTurnForce(points[2], ((gTimeStep) * (((force) * (m_matrix->right))))); // sic: the original passes the point first
+                        ApplyTurnForce(points[2], (gTimeStep * (force * m_matrix->right))); // sic: the original passes the point first
                     }
                 }
                 if (gBikeWheelDrive_6e > 0.0f && brake > 0.0f)
@@ -1504,11 +1504,11 @@ void CBike::ProcessControl() {
             } else if (m_nNoOfContactWheels == 0) {
                 lateral = (float)(steer / (handling->m_fSteeringLock * (double)PI / 180.0) * -0.5 * (double)0.008f * gTimeStep);
             } else if (m_physicalFlags & 4) {
-                CVector diff = ((preWheelSpeed) - (m_previousMoveSpeed));
+                CVector diff = (preWheelSpeed - m_previousMoveSpeed);
                 m_previousMoveSpeed = preWheelSpeed;
                 lateral = DotProduct(m_leanAxis, diff);
             } else {
-                lateral = DotProduct(m_leanAxis, ((m_vecMoveSpeed) - (preWheelSpeed)));
+                lateral = DotProduct(m_leanAxis, (m_vecMoveSpeed - preWheelSpeed));
             }
             float minimumStep = (double)0.01f > gTimeStep ? 0.01f : gTimeStep;
             lateral = (float)(lateral / (minimumStep * (double)0.008f));
@@ -1650,11 +1650,11 @@ commonTail:
         float centreY = centre.y;
         float centreZ = centre.z;
         if (flags & 2) {
-            ApplyTurnForce(((gTimeStep) * ((((float)(alignment * (double)-0.07f * m_turnMass)) * (m_matrix->at)))), ((centre) + (m_matrix->right)));
+            ApplyTurnForce((gTimeStep * (((float)(alignment * (double)-0.07f * m_turnMass)) * m_matrix->at)), (centre + m_matrix->right));
             bikeFlags &= 0xef;
         } else {
             const CVector& axis = m_matrix->at;
-            ApplyTurnForce(((gTimeStep) * ((((float)(alignment * (double)-0.1f * m_turnMass)) * (axis)))), ((centre) + (m_matrix->right)));
+            ApplyTurnForce((gTimeStep * (((float)(alignment * (double)-0.1f * m_turnMass)) * axis)), (centre + m_matrix->right));
         }
         if ((m_typeStatus & 0xf8) == 0) {
             float* contactTime = m_contactTime;
@@ -1675,19 +1675,19 @@ commonTail:
                 } else if (error < -0.08f) {
                     error = -0.14f - error > 0.0f ? 0.0f : -0.14f - error;
                 }
-                float speed = sqrtf((m_vecMoveSpeed).MagnitudeSqr());
+                float speed = sqrtf(m_vecMoveSpeed.MagnitudeSqr());
                 // The original takes a second square root with a fresh float spill.
                 const float& limit = speed > (double)0.1f ? 0.1f : sqrtf(m_vecMoveSpeed.MagnitudeSqr());
                 error = m_BikeHandling->m_fWheelieStabMult * limit * error;
                 error *= GetStatModifier(12);
-                ApplyTurnForce((((float)(gTimeStep * 0.5 * error * m_turnMass)) * (m_matrix->at)), ((centre) + (m_matrix->up)));
-                ApplyTurnForce((((float)(gTimeStep * 0.5 * m_leanInput * m_BikeHandling->m_fWheelieSteer * m_turnMass)) * (m_matrix->right)), ((centre) + (m_matrix->up)));
+                ApplyTurnForce((((float)(gTimeStep * 0.5 * error * m_turnMass)) * m_matrix->at), (centre + m_matrix->up));
+                ApplyTurnForce((((float)(gTimeStep * 0.5 * m_leanInput * m_BikeHandling->m_fWheelieSteer * m_turnMass)) * m_matrix->right), (centre + m_matrix->up));
                 speed = sqrtf(m_vecMoveSpeed.MagnitudeSqr());
                 const CVector& right = m_matrix->right;
                 push = sqrtf(m_vecMoveSpeed.MagnitudeSqr()) *
                        gBikeWheelieMoveScale_94a5dc * gTimeStep * m_leanInput *
                        m_BikeHandling->m_fWheelieSteer * m_mass;
-                CVector force = ((push) * (right));
+                CVector force = (push * right);
                 ApplyMoveForce(CBikeVectorC(speed * force.x, speed * force.y, speed * force.z));
                 m_leanAngle += gTimeStep * wheelieLeanScale * m_leanInput;
                 return;
@@ -1704,14 +1704,14 @@ commonTail:
                 float limit = speed > 0.1f ? 0.1f : speed;
                 error = m_BikeHandling->m_fStoppieStabMult * limit * error;
                 error *= GetStatModifier(12);
-                ApplyTurnForce((((float)(gTimeStep * 0.5 * error * m_turnMass)) * (m_matrix->at)), ((centre) + (m_matrix->up)));
+                ApplyTurnForce((((float)(gTimeStep * 0.5 * error * m_turnMass)) * m_matrix->at), (centre + m_matrix->up));
                 float damping = gBikeStoppieDamping_94a5d4 * m_turnMass * gTimeStep * DotProduct(m_vecMoveSpeed, m_matrix->right);
                 sharedVecB.x = 0.0f;
                 sharedVecB.y = 0.0f;
                 sharedVecB.z = 1.0f;
                 sharedVecA = CrossProduct(sharedVecB, m_matrix->right);
                 sharedVecA.Normalise();
-                ApplyTurnForce(((-damping) * (m_matrix->right)), (-sharedVecA));
+                ApplyTurnForce(((-damping) * m_matrix->right), (-sharedVecA));
             }
         }
     }
@@ -1976,12 +1976,12 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandli
             pitchBack = CAnimManager::AddAnimation(ped->m_rwObject, anims->animGroup,0xc6);
         if (0.0f <= anims->animLeanFwd) {
             pitchForward->blendAmount = pitchWeight;
-            pitchForward->SetCurrentTime((pitchForward->hier)->totalTime * anims->animLeanFwd);
+            pitchForward->SetCurrentTime(pitchForward->hier->totalTime * anims->animLeanFwd);
             pitchForward->flags &= 0xfffe;
             pitchBack->blendAmount = 0.0f;
         } else {
             pitchBack->blendAmount = pitchWeight;
-            pitchBack->SetCurrentTime((pitchBack->hier)->totalTime * -anims->animLeanFwd);
+            pitchBack->SetCurrentTime(pitchBack->hier->totalTime * -anims->animLeanFwd);
             pitchBack->flags &= 0xfffe;
             pitchForward->blendAmount = 0.0f;
         }
@@ -1992,12 +1992,12 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandli
         leanRight = CAnimManager::AddAnimation(ped->m_rwObject, anims->animGroup,0xc5);
     if (0.0f <= anims->animLeanLeft) {
         leanRight->blendAmount = leanWeight;
-        leanRight->SetCurrentTime((leanRight->hier)->totalTime * anims->animLeanLeft);
+        leanRight->SetCurrentTime(leanRight->hier->totalTime * anims->animLeanLeft);
         leanRight->flags &= 0xfffe;
         leanLeft->blendAmount = 0.0f;
     } else {
         leanLeft->blendAmount = leanWeight;
-        leanLeft->SetCurrentTime((leanLeft->hier)->totalTime * -anims->animLeanLeft);
+        leanLeft->SetCurrentTime(leanLeft->hier->totalTime * -anims->animLeanLeft);
         leanLeft->flags &= 0xfffe;
         leanRight->blendAmount = 0.0f;
     }
@@ -2167,7 +2167,7 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     local_1c.y = local_5c.pos.y;
     local_10 = iVar1->m_fWheelSizeFront * (float)0.5;
     local_1c.z = local_5c.pos.z;
-    local_c->m_pSpheres[0].Set_41aa80(local_10, local_1c, (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
+    local_c->m_pSpheres[0].Set_41aa80(local_10, local_1c, (unsigned char)0x43, (unsigned char)0xd, (unsigned char)0xff);
     iVar2 = this->m_aBikeNodes[5];
     local_5c = iVar2->modelling;
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
@@ -2180,7 +2180,7 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     local_1c.x = local_5c.pos.x;
     local_1c.y = local_5c.pos.y;
     local_1c.z = local_5c.pos.z;
-    local_c->m_pSpheres[1].Set_41aa80(iVar1->m_fWheelSizeRear * (float)0.5, local_1c, (unsigned char)(0x43), (unsigned char)(0xf), (unsigned char)(0xff));
+    local_c->m_pSpheres[1].Set_41aa80(iVar1->m_fWheelSizeRear * (float)0.5, local_1c, (unsigned char)0x43, (unsigned char)0xf, (unsigned char)0xff);
     puVar3->m_nNumSpheres = 2;
     return 1;
 }

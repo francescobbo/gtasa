@@ -317,14 +317,14 @@ void MakeSureSlotInObjectPoolIsEmpty(int slot) {
         return;
     CObject* obj = &gObjectPool->objects[slot];
     if (obj->m_objectType == 3) {
-        WorldRemove((CEntity*)(obj));
+        WorldRemove((CEntity*)obj);
         delete obj;
         return;
     }
     if (Func_76cd00(obj))
         return;
     CObject* dst = new CObject(obj->m_modelIndex, false);
-    WorldRemove((CEntity*)(obj));
+    WorldRemove((CEntity*)obj);
     memcpy(((void*)dst), obj, sizeof(CCutsceneObject)); // the whole pool slot: slots are 0x19c, the size of the largest CObject subclass (CCutsceneObject), though dst is built as a 0x17c CObject
     WorldAdd((CEntity*)dst);
     obj->m_rwObject = 0;

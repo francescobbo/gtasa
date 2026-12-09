@@ -376,7 +376,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             }
         }
     }
-    CEntity* standing = (((pped->m_pContactEntity)));
+    CEntity* standing = pped->m_pContactEntity;
     if (standing) {
         int mi = standing->m_modelIndex;
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
@@ -384,7 +384,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
-    if ((*f46c & 0x100) && ((pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !ped->IsPlayer()) {
+    if ((*f46c & 0x100) && pped->m_pVehicle && pped->m_pVehicle->m_nVehicleType == 5 && !ped->IsPlayer()) {
         CVehicle* veh = pped->m_pVehicle;
         if (FindPlayerPed(-1)->m_pContactEntity == (CEntity*)veh) {
             CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);

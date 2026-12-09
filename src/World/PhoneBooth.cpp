@@ -233,7 +233,7 @@ void Func_458160(CAnimBlendAssociation* param_1, void* data) {
     counter = 6;
     do {
         if (*puVar4 != 0) {
-            PrintMessageNow(*puVar4, 3000, (short)(0), (char)('\x01'));
+            PrintMessageNow(*puVar4, 3000, (short)0, '\x01');
             uVar5 = uVar5 + 3000;
         }
         puVar4 = puVar4 + 1;
@@ -255,10 +255,10 @@ void Func_458160(CAnimBlendAssociation* param_1, void* data) {
     }
     iVar3 = gD44a_9ef5e8;
     gD44a_9ef5e8->m_nMoveState = 1;
-    CAnimManager::BlendAnimation((void*)(intptr_t)((intptr_t)iVar3->m_rwObject),(int)(iVar3->m_animGroup), (int)(3), (float)(8.0f));
+    CAnimManager::BlendAnimation((void*)((intptr_t)iVar3->m_rwObject),iVar3->m_animGroup, 3, 8.0f);
     if (0.5f < param_1->blendAmount) {
         if (gD44a_9ef5e8 != 0) {
-            CAnimManager::BlendAnimation((void*)gD44a_9ef5e8->m_rwObject,(int)(0), (int)(0x93), (float)(8.0f));
+            CAnimManager::BlendAnimation((void*)gD44a_9ef5e8->m_rwObject,0, 0x93, 8.0f);
         }
         gD44a_9ef5e8 = 0;
         return;
@@ -278,7 +278,7 @@ void Func_458260(CAnimBlendAssociation* param_1, void* data) {
         param_2->m_nPedFlags = param_2->m_nPedFlags | 0x4000;
     }
     if (param_2->m_pedState == 0x13) {
-        param_2->SetPedState((int)(1));
+        param_2->SetPedState(1);
     }
     return;
 }

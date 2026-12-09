@@ -463,7 +463,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(CPed* p) {
             if (m_fBlendDelta > 100.0 && a) {
                 CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 float dx = pos->x - bone.x, dy = pos->y - bone.y, dz = pos->z - bone.z;
-                if ((float)sqrt(dx * dx + dy * dy + dz * dz) > 1.0f) {
+                if (sqrt(dx * dx + dy * dy + dz * dz) > 1.0f) {
                     a->flags |= 4;
                     a->blendDelta = (float)(m_fBlendDelta * -1.0);
                 }
@@ -514,7 +514,7 @@ void Func_63a180(CAnimBlendAssociation* assoc, void* data) {
     CAnimBlendNode* iVar1;
 
     iVar1 = param_1->GetNode(0);
-    ((iVar1))->GetCurrentTranslation(&param_2->m_vecOffsetAtEnd.x, (float)(0.0));
+    iVar1->GetCurrentTranslation(&param_2->m_vecOffsetAtEnd.x, (float)0.0);
     param_2->field_c = param_2->field_c | 0x40;
     param_1->flags = param_1->flags | 0x2000;
     if ((((unsigned char)param_1->flags >> 3 & 1) == 0) && (param_1->callback != 2)) {

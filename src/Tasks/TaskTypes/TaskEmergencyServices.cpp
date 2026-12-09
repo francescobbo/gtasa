@@ -382,7 +382,7 @@ CTask* CTaskComplexUseWaterCannon::CreateFirstSubTask(CPed* ped) {
 // 0x680ab0
 bool CTaskComplexUseWaterCannon::Func_680ab0(CPed* ped) {
     CVehicle* veh = ped->m_pVehicle;
-    if (veh->m_status == 3 && ((field_c)->field_0 & 1)) {
+    if (veh->m_status == 3 && (field_c->field_0 & 1)) {
         ((CAutomobile*)veh)->FireTruckControl(field_c);
         return false;
     }
@@ -595,7 +595,7 @@ CTask* CTaskComplexUseWaterCannon::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 0x2c5) {
         CVehicle* veh = ped->m_pVehicle;
-        if (veh->m_status == 3 && ((field_c)->field_0 & 1))
+        if (veh->m_status == 3 && (field_c->field_0 & 1))
             ((CAutomobile*)veh)->FireTruckControl(field_c);
         else
             return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 0);
@@ -694,7 +694,7 @@ CTask* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(CPed* p) {
             float dx = pos->x - m_vecAccidentPosition.x;
             float dy = pos->y - m_vecAccidentPosition.y;
             float dz = pos->z - m_vecAccidentPosition.z;
-            float dist = (float)sqrt(dy * dy + dx * dx);
+            float dist = sqrt(dy * dy + dx * dx);
             if (!(1.0f < dist) && fabs(dz) <= 2.0f)
                 return new CTaskComplexTreatAccident(m_pAccident);
             return CreateDealWithNextAccidentTask(ped, m_pAccident);
@@ -786,7 +786,7 @@ CTask* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* p) {
                     if (m_pVehicle->IsPassenger(m_pPartnerMedic))
                         return CreateSubTask(0x2c7);
                 } else if (!m_bLeftCarOnce && m_pPartnerMedic) {
-                    CTaskComplexMedicTreatInjuredPed* t = (CTaskComplexMedicTreatInjuredPed*)(m_pPartnerMedic)->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
+                    CTaskComplexMedicTreatInjuredPed* t = (CTaskComplexMedicTreatInjuredPed*)m_pPartnerMedic->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
                     if (t && t->GetTaskType() == 100 && t->m_pAccident && t->m_pAccident->m_pPed) {
                         m_vecAccidentPosition.x = t->m_vecAccidentPosition.x;
                         m_vecAccidentPosition.y = t->m_vecAccidentPosition.y;

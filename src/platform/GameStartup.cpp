@@ -2317,15 +2317,15 @@ void LoadWeaponData_5dbd50() {
             if (g >= 0xb && g <= 0x1f)
                 w->m_nAimOffsetIndex = (short)(g - 0xb);
             bool setModel = skill == 1 && wt != 0x28;
-            float d = (float)(w->m_fAnimLoopEnd - w->m_fAnimLoopStart); // stored as float first (fstp dword at 0x5dc234)
+            float d = (w->m_fAnimLoopEnd - w->m_fAnimLoopStart); // stored as float first (fstp dword at 0x5dc234)
             float t = (float)((double)d / 0.019999999552965164 + 0.10000000149011612);
-            t = (float)floor(t);
+            t = floor(t);
             t = (float)(t * 0.019999999552965164);
             t = (float)(t - 0.006000000104308123);
             w->m_fAnimLoopEnd = t + w->m_fAnimLoopStart;
-            float d2 = (float)(w->m_fAnimLoop2End - w->m_fAnimLoop2Start); // float first, as above (0x5dc28e)
+            float d2 = (w->m_fAnimLoop2End - w->m_fAnimLoop2Start); // float first, as above (0x5dc28e)
             t = (float)((double)d2 / 0.019999999552965164 + 0.10000000149011612);
-            t = (float)floor(t);
+            t = floor(t);
             t = (float)(t * 0.019999999552965164);
             t = (float)(t - 0.006000000104308123);
             w->m_fAnimLoop2End = t + w->m_fAnimLoop2Start;
@@ -2852,14 +2852,14 @@ RwCamera* Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     if (pvVar1 != (void*)0x0) {
         uVar2 = RwFrameCreate();
         _rwObjectHasFrameSetFrame(((void*)pvVar1), uVar2);
-        pvVar1->frameBuffer = RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
+        pvVar1->frameBuffer = RwRasterCreate(param_1, param_2, (unsigned int)0, (unsigned int)2);
         if (param_3 != 0) {
-            pvVar1->zBuffer = RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));
+            pvVar1->zBuffer = RwRasterCreate(param_1, param_2, (unsigned int)0, (unsigned int)1);
         }
         if ((((pvVar1->object.object.parent != 0) && (pvVar1->frameBuffer != 0)) &&
              (pvVar1->frameBuffer->parent != 0)) &&
-            ((param_3 == 0 ||
-              ((pvVar1->zBuffer != 0 && (pvVar1->zBuffer->parent != 0)))))) {
+            (param_3 == 0 ||
+              (pvVar1->zBuffer != 0 && (pvVar1->zBuffer->parent != 0)))) {
             return pvVar1;
         }
     }

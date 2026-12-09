@@ -632,7 +632,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                     inInst = false;
                 else {
-                    CEntity* e = (LoadObjectInstance(l));
+                    CEntity* e = LoadObjectInstance(l);
                     e->m_IplIndex = (char)slot;
                     LinkLod_405(e, lods);
                     if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
@@ -742,7 +742,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                     inInst = false;
                 else {
-                    CEntity* e = (LoadObjectInstance(l));
+                    CEntity* e = LoadObjectInstance(l);
                     e->m_IplIndex = (char)slot;
                     if (e->m_lodIndex == -1) // the file holds the lod's index here
                         e->m_lod = 0;

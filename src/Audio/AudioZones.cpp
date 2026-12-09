@@ -92,7 +92,7 @@ void CAudioZones::SwitchAudioZone(const char* name, unsigned char on) {
 void CAudioZones::Update(bool force, float x, float y, float z) {
     if (!force && (gFrameCounter & 0xf) != 6) {
         float dx = x - gAudioZonePos_bfc034[0], dy = y - gAudioZonePos_bfc034[1], dz = z - gAudioZonePos_bfc034[2];
-        if ((float)sqrt(dy * dy + dx * dx + dz * dz) < 20.0f)
+        if (sqrt(dy * dy + dx * dx + dz * dz) < 20.0f)
             return;
     }
     gAudioZonePos_bfc034[0] = x;
@@ -104,7 +104,7 @@ void CAudioZones::Update(bool force, float x, float y, float z) {
         tAudioZoneSphere* s = &gAudioSpheres_bfbfe0[i];
         if (s->m_Flags & 1) {
             float dx = x - s->m_Centre.x, dy = y - s->m_Centre.y, dz = z - s->m_Centre.z;
-            if ((float)sqrt(dy * dy + dx * dx + dz * dz) < s->m_fRadius && gNumActiveAudioSpheres < 10)
+            if (sqrt(dy * dy + dx * dx + dz * dz) < s->m_fRadius && gNumActiveAudioSpheres < 10)
                 gActiveAudioSphereIndices[gNumActiveAudioSpheres++] = i;
         }
     }

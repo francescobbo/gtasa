@@ -68,8 +68,8 @@ void Func_4b3c00();
 
 // 0x4b8910
 bool CEventLeaderQuitEnteringCarAsDriver::AffectsPedGroup(CPedGroup* g) {
-    CEventGroupEvent* e = (CEventGroupEvent*)(g)->intel.m_CurrentEvent;
-    if (e && (e->m_GroupEvent)->GetEventType() == 0x36)
+    CEventGroupEvent* e = (CEventGroupEvent*)g->intel.m_CurrentEvent;
+    if (e && e->m_GroupEvent->GetEventType() == 0x36)
         return true;
     return false;
 }

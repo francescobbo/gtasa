@@ -314,7 +314,7 @@ void Func_4467b0(int param_1) {
     int iVar2;
 
     if (((g_9e2633 != '\0') || (bVar1 = Func_469de0(), !bVar1)) &&
-        ((param_1 == 7 || (param_1 == 9)))) {
+        (param_1 == 7 || (param_1 == 9))) {
         int count = g_9e2634;
         if (count != 0) {
             iVar2 = 0;
@@ -436,7 +436,7 @@ bool PickZoneToAttack() {
                                     CVector* p = FindPlayerCoors_560ce0(&tmp, -1);
                                     float dx = gAttackPos_9e2654.x - p->x;
                                     float dy = gAttackPos_9e2654.y - p->y;
-                                    float d = (float)sqrt(dx * dx + dy * dy);
+                                    float d = sqrt(dx * dx + dy * dy);
                                     if (d > (float)60.0) {
                                         return true;
                                     }
@@ -600,7 +600,7 @@ void StartDefensiveGangWar() {
         d.x = p->x - gAttackPos_9e2654.x;
         d.y = p->y - gAttackPos_9e2654.y;
         float dist = d.x * d.x + d.y * d.y;
-        dist = (float)sqrt(dist);
+        dist = sqrt(dist);
         g_9e25e4 = (int)(dist * 200.0 + 240000.0);
         unsigned int color =
             (((unsigned int)gGangColR[gGangIndex] << 24) |
@@ -799,7 +799,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                     float dx = prevSpawn.x - cand.x;
                     float dy = prevSpawn.y - cand.y;
                     float dz = prevSpawn.z - cand.z;
-                    if ((float)sqrt(dx * dx + dy * dy + dz * dz) > (float)15.0) {
+                    if (sqrt(dx * dx + dy * dy + dz * dz) > (float)15.0) {
                         break;
                     }
                 } else if (!foundNode) {
@@ -952,7 +952,7 @@ bool CreateDefendingGroup(int unused) {
     FindPlayerCoors_560ce0(&playerPos, -1);
     float dx = nodePos.x - playerPos.x;
     float dy = nodePos.y - playerPos.y;
-    if ((float)sqrt(dx * dx + dy * dy) <= 4e+01f) {
+    if (sqrt(dx * dx + dy * dy) <= 4e+01f) {
         return false;
     }
 
@@ -1028,7 +1028,7 @@ bool CreateDefendingGroup(int unused) {
         FindPlayerCoors_560ce0(&p, -1);
         float cdx = p.x - cPos.x;
         float cdy = p.y - cPos.y;
-        if ((float)sqrt(cdx * cdx + cdy * cdy) > (float)25.0) {
+        if (sqrt(cdx * cdx + cdy * cdy) > (float)25.0) {
             int carModel = Func_632290(gGangIndex);
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector dir = CVector(cPos.y - nodePos.y, nodePos.x - cPos.x, 0.0f);
@@ -1079,7 +1079,7 @@ bool AttackWaveOvercome() {
                     dx = pPos->x - pp->x;
                     dy = pPos->y - pp->y;
                     dist = dx * dx + dy * dy;
-                    dist = (float)sqrt(dist);
+                    dist = sqrt(dist);
                     if (dist < 45.0f) {
                         nearCount++;
                     }
@@ -1429,7 +1429,7 @@ void UpdateGangWars() {
         case 0:
             if (Func_469de0() || g_9e2631)
                 break;
-            if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4))
+            if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->m_nVehicleSubType == 3 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4))
                 break;
             if (g_9e2604 == 0) {
                 double e = g_9e25e8;
@@ -1444,7 +1444,7 @@ void UpdateGangWars() {
         case 1: {
             CVector* p = FindPlayerCoors_560ce0(&c4, -1);
             float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
-            if ((float)sqrt(dy * dy + dx * dx) < 70.0f) {
+            if (sqrt(dy * dy + dx * dx) < 70.0f) {
                 if (CreateDefendingGroup(0)) {
                     g_9e25e4 += 30000;
                     g_9e25ec = 2;
@@ -1509,7 +1509,7 @@ void UpdateGangWars() {
         return;
     CVector* p = FindPlayerCoors_560ce0(&c4, -1);
     float dx = p->x - gAttackPos_9e2654.x, dy = p->y - gAttackPos_9e2654.y;
-    if (!((float)sqrt(dx * dx + dy * dy) < 150.0f))
+    if (!(sqrt(dx * dx + dy * dy) < 150.0f))
         g_9e2632 = 0;
     else if (!g_9e2632) {
         StreamGangs(FindPlayerCoors_560ce0(&c4, -1));

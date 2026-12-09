@@ -22,7 +22,7 @@ int CTaskComplexBeCop::GetTaskType() { return 1104; }
 
 // 0x49f350
 CTask* CTaskComplexBeCop::Clone() {
-    return new CTaskComplexBeCop(m_nMoveState, (unsigned char)m_nDir, m_pGoToPointAndStandStillTask ? m_pGoToPointAndStandStillTask->Clone() : 0);
+    return new CTaskComplexBeCop(m_nMoveState, m_nDir, m_pGoToPointAndStandStillTask ? m_pGoToPointAndStandStillTask->Clone() : 0);
 }
 
 // 0x49f410 target: ??_GCTaskComplexBeCop@@UAEPAXI@Z

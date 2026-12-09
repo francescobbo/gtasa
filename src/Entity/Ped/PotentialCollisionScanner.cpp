@@ -41,7 +41,7 @@ CObjectScanner::CObjectScanner() {}
 
 static __forceinline int SectorIndex_622(float v) {
     float f = (float)(v / 50.0 + 60.0);
-    return (int)(float)floor(f);
+    return (int)floor(f);
 }
 // every 1.5 s (3 s in task 0xe9): the nearest usable attractor around the ped (sectors within 15,
 // script attractors allowed for its model / type) reported as an attractor event
@@ -69,7 +69,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
         b->m_timer.start = gTimeMs;
         b->m_timer.reset = 0;
     }
-    if ((unsigned)(b->m_timer.length + b->m_timer.start) > gTimeMs)
+    if ((b->m_timer.length + b->m_timer.start) > gTimeMs)
         return;
     b->m_timer.start = gTimeMs;
     b->m_timer.length = 1500;
@@ -161,7 +161,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         return;
     CPedIntelligence* intel = ped->m_intelligence;
     CTask* t = (&intel->m_TaskMgr)->GetSimplestActiveTask();
-    if (!t || !Func_6399d0(t) || (ped->m_intelligence)->GetMoveStateFromGoToTask() == 1)
+    if (!t || !Func_6399d0(t) || ped->m_intelligence->GetMoveStateFromGoToTask() == 1)
         return;
     CVector* target = &((CTaskSimpleGoTo*)t)->m_vecTargetPoint; // Func_6399d0: task type 900 or 926 (go-to family)
     float best = 6.25f;
@@ -208,7 +208,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
                 return;
         }
     }
-    CEventPotentialWalkIntoPed ev((CEntity*)closest, target, (ped->m_intelligence)->GetMoveStateFromGoToTask());
+    CEventPotentialWalkIntoPed ev((CEntity*)closest, target, ped->m_intelligence->GetMoveStateFromGoToTask());
     ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
 }
 

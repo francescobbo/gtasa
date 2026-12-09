@@ -83,13 +83,13 @@ CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity* e, int t, int rt, flo
     bit0 = b0;
     moveState = 6;
     if (entity)
-        entity->RegisterReference((CEntity**)&entity);
+        entity->RegisterReference((&entity));
 }
 
 template <class T>
 CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity() {
     if (entity)
-        entity->CleanUpOldReference((CEntity**)&entity);
+        entity->CleanUpOldReference((&entity));
 }
 
 // the subtask of a type: stand still (0xcb), tired (0xdb), a look-at-and-stand sequence (0xf4),

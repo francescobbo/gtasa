@@ -86,7 +86,7 @@ bool CTaskSimpleChoking::ProcessPed(CPed* p) {
         d.z = his->z - mine->z;
         float dot = m->up.y * d.y + m->up.x * d.x + m->up.z * d.z;
         if (dot > 0.0f)
-            ped->m_fAimingRotation = (float)atan2(-d.x, d.y);
+            ped->m_fAimingRotation = atan2(-d.x, d.y);
     }
     unsigned step = (unsigned)(gTimeStep / 50.0 * 1000.0);
     if (m_TimeRemaining > step)

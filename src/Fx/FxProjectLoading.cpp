@@ -222,7 +222,7 @@ void FxInterpInfoFloat_c::Load(FILE* f) {
         m_numKeys = (signed char)n;
         if (c == 0)
             m_times = (short*)gFxManager.m_pool.GetMem((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxManager.m_pool.GetMem(m_numKeys * 4, 4);
+        m_values[c] = gFxManager.m_pool.GetMem(m_numKeys * 4, 4);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -254,7 +254,7 @@ void FxInterpInfoU255_c::Load(FILE* f) {
         m_numKeys = (signed char)n;
         if (c == 0)
             m_times = (short*)gFxManager.m_pool.GetMem((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
+        m_values[c] = gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -287,7 +287,7 @@ void FxInterpInfo32_c::Load(FILE* f) {
         m_numKeys = (signed char)n;
         if (c == 0)
             m_times = (short*)gFxManager.m_pool.GetMem((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
+        m_values[c] = gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -320,7 +320,7 @@ void FxInterpInfo255_c::Load(FILE* f) {
         m_numKeys = (signed char)n;
         if (c == 0)
             m_times = (short*)gFxManager.m_pool.GetMem((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
+        m_values[c] = gFxManager.m_pool.GetMem(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);

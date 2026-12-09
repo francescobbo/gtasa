@@ -203,8 +203,8 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
             m_nextAtkTimeMs = 0;
             command_changed = 0;
             field_3a = 0;
-        } else if ((tasks->GetTaskSecondary(0))->GetTaskType() != 0x3f9) {
-            (tasks->GetTaskSecondary(0))->MakeAbortable(ped, 1, 0);
+        } else if (tasks->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
+            tasks->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
             return false;
         } else if (command_changed) {
             m_nextAtkTimeMs = 0;
@@ -223,7 +223,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
     } else if (type == 6 && ped->m_nMoveState == 1 && ped->m_nSwimmingMoveState == 1) {
         if (!ug)
             skipUg = true;
-        else if (ug->weapon_info && ((ug->weapon_info)->flags & 2))
+        else if (ug->weapon_info && (ug->weapon_info->flags & 2))
             anim = true;
     }
     if (!skipUg) {
@@ -338,7 +338,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
         flag = true;
     }
     if (ug)
-        (ug)->Func_63db60(ped, m_targetEntity, (char)cmd);
+        ug->Func_63db60(ped, m_targetEntity, (char)cmd);
     CVector d;
     if (!m_targetEntity) {
         if (m_targetPos.x == 0.0f && m_targetPos.y == 0.0f)
@@ -354,7 +354,7 @@ bool CTaskSimpleGunControl::ProcessPed(CPed* p) {
         d.y = his->y - mine->y;
         d.z = his->z - mine->z;
     }
-    ped->m_fAimingRotation = (float)atan2(-d.x, d.y);
+    ped->m_fAimingRotation = atan2(-d.x, d.y);
     float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
     if (ug) {
         bool aim;
@@ -830,7 +830,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateSubTask(int type, CPed* ped) {
             return new CTaskSimplePause(100);
         }
         case 0x38b: {
-            float t = field_58 ? (float)(unsigned)(gTimeMs - field_58) : 0.0f;
+            float t = field_58 ? (float)(gTimeMs - field_58) : 0.0f;
             CTask* task;
             if (t < 3000.0f) {
                 task = new CTaskComplexSeekEntityStandard(m_target, 50000, 1000, 6.0f, 2.0f, 2.0f, 1, 1);
@@ -907,7 +907,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateSubTask(int type, CPed* ped) {
 
 static inline float VehicleHeading(CEntity* veh) {
     if (veh->m_matrix)
-        return (float)atan2(-veh->m_matrix->up.x, veh->m_matrix->up.y);
+        return atan2(-veh->m_matrix->up.x, veh->m_matrix->up.y);
     return veh->m_placement.heading;
 }
 
@@ -993,13 +993,13 @@ void CTaskSimpleGangDriveBy::SetupStaticAnimForNPC(CPed* ped) {
         d.y = m_vecCoords.y - mine->y;
         d.z = m_vecCoords.z - mine->z;
     }
-    float dist = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-    float ang = (float)atan2(-d.x, d.y);
+    float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    float ang = atan2(-d.x, d.y);
     ang = ang - VehicleHeading((CEntity*)ped->m_pVehicle);
     if (ang > PI)
-        ang = (float)(ang - TWO_PI);
+        ang = (ang - TWO_PI);
     else if (ang < -PI)
-        ang = (float)(ang + TWO_PI);
+        ang = (ang + TWO_PI);
     m_bInRangeToShoot = 0;
     m_bInWeaponRange = range > dist ? 1 : 0;
     if (!m_bReachedAbortRange) {
@@ -1034,9 +1034,9 @@ void CTaskSimpleGangDriveBy::SetupStaticAnimForNPC(CPed* ped) {
     char lr = 0;
     char fb = 0;
     if (side != 0 && side != 1 && side != 5 && side != 6) {
-        float a = (float)(ang + QUARTER_PI);
+        float a = (ang + QUARTER_PI);
         if (a < 0.0f)
-            a = (float)(a + TWO_PI);
+            a = (a + TWO_PI);
         quad = (char)(int)(a / HALF_PI);
         if ((PI / 12.0f) < ang && 2.8797934f > ang)
             lr = -1;
@@ -1144,7 +1144,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
             CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             CVector* src = cam->GetSource();
             CVector d = CVector(pp->x - src->x, pp->y - src->y, pp->z - src->z);
-            range = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
+            range = sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
             range = (float)(range + 20.0);
         } else if (mode != 0x37) {
             return;
@@ -1252,7 +1252,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
 
 // the vehicle's heading: atan2(-up.x, up.y) of its matrix, else the placement's
 static inline float VehHeading_6452(CVehicle* v) {
-    return v->m_matrix ? (float)atan2(-v->m_matrix->up.x, v->m_matrix->up.y) : v->m_placement.heading;
+    return v->m_matrix ? atan2(-v->m_matrix->up.x, v->m_matrix->up.y) : v->m_placement.heading;
 }
 
 // 0x648fd0
@@ -1270,7 +1270,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
             CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             CVector* src = cam->GetSource();
             CVector d = CVector(pp->x - src->x, pp->y - src->y, pp->z - src->z);
-            range = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
+            range = sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
             range = (float)(range + 20.0);
         } else if (mode != 0x37) {
             return;
@@ -1312,15 +1312,15 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     if (veh && veh->m_nVehicleType == 9) {
         float dx = bone.x - off.x;
         float dy = bone.y - off.y;
-        float dist = (float)sqrt(dx * dx + dy * dy);
+        float dist = sqrt(dx * dx + dy * dy);
         pitch = GetRadianAngleBetweenPoints_54cae0(off.z, dist, bone.z, 0.0f);
-        float s = (float)sin(ang - VehHeading_6452(veh));
+        float s = sin(ang - VehHeading_6452(veh));
         pitch = s * ((CBike*)veh)->m_leanAngle + pitch;
-        float c = (float)cos(ang - VehHeading_6452(veh));
+        float c = cos(ang - VehHeading_6452(veh));
         float t = veh->m_matrix->up.z; // sic: no null check, as in the original
         float v1 = (-1.0 <= t) ? t : -1.0f;
         float v2 = (v1 <= 1.0) ? ((t >= -1.0) ? t : -1.0f) : 1.0f;
-        pitch = (float)asin(v2) * c + pitch; // 0x8545b0 (_CIasin: name from its use as the pitch)
+        pitch = asin(v2) * c + pitch; // 0x8545b0 (_CIasin: name from its use as the pitch)
     }
     bool flag = false;
     unsigned short anim = (unsigned short)m_pAnimAssoc->animId;
@@ -1422,7 +1422,7 @@ CTask* CTaskComplexDestroyCarMelee::CreateSubTask(int type, CPed* a) {
             *timeField = -1;
             float fa = this->m_MaxAtkAngleRad;
             float fb = this->m_MaxAtkRange;
-            return new CTaskSimpleFightingControl((this->m_VehToDestroy), fa, fb);
+            return new CTaskSimpleFightingControl(this->m_VehToDestroy, fa, fb);
         }
         case 0x516:
             *timeField = -1;
@@ -1443,7 +1443,7 @@ void CTaskComplexDestroyCarMelee::Func_6497b0(CEntity* e) {
     float z = (float)(model->m_pColModel->m_boundSphere.m_radius + 0.3499999940395355);
     m_MaxAtkRange = z;
     m_MaxArriveRange = z;
-    this->m_MaxAtkAngleRad = (float)atan2(d.x, -d.y);
+    this->m_MaxAtkAngleRad = atan2(d.x, -d.y);
 }
 
 
@@ -1460,7 +1460,7 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(CPed* p) {
     field_14[6] = field_14[3] - field_14[0];
     field_14[7] = field_14[4] - field_14[1];
     field_14[8] = field_14[5] - field_14[2];
-    m_PedVehDist = (float)sqrt(field_14[6] * field_14[6] + field_14[7] * field_14[7] + field_14[8] * field_14[8]);
+    m_PedVehDist = sqrt(field_14[6] * field_14[6] + field_14[7] * field_14[7] + field_14[8] * field_14[8]);
     CPed* ped = p;
     int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
@@ -1573,7 +1573,7 @@ CTask* CTaskComplexKillAllThreats::CreateFirstSubTask(CPed* p) {
     scan.m_bScanAllowedScriptPed = 1;
     scan.m_bScanAllowedInVehicle = 0;
     int idx;
-    scan.Func_6240a0(p, 4, (p->m_intelligence)->m_pedScanner.m_apEntities, 0x10, &p, &idx);
+    scan.Func_6240a0(p, 4, p->m_intelligence->m_pedScanner.m_apEntities, 0x10, &p, &idx);
     if (!p)
         return new CTaskSimpleStandStill(0, false, false, 8.0f);
     return new CTaskComplexKillPedOnFoot(p, -1, field_c, field_10, field_14, 1);
@@ -1700,7 +1700,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
 // ??_G copies of dtors whose class lives in src/Tasks/TaskTypes/TaskComplexKillPedOnFoot.cpp: ctor and dtor are redefined `inline`
 // (COMDAT, no link clash) so this TU emits the vtable and the deleting dtor with the dtor inlined.
 inline CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle* veh, int a, int b, int c) {
-    m_VehToDestroy = (CVehicle*)(intptr_t)((intptr_t)veh);
+    m_VehToDestroy = (CVehicle*)((intptr_t)veh);
     for (int i = 0; i < 10; i++)
         field_14[i] = 0.0f;
     field_58 = a;
@@ -1771,7 +1771,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
         CPed* local14 = 0;
         if (m_PedToKill->IsPlayer()) local14 = m_PedToKill; // ecx = the target (field_10), not the ped
         if (ped->m_nPedFlags & 0x100) {
-            return new CTaskSimpleCarDriveTimed(((ped->m_pVehicle)), 2000);
+            return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
         }
         (void)local14;
         // the original adds an optional speech/ped-event call here (FUN_00602450/660/5faca0)

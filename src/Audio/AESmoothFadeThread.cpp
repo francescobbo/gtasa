@@ -50,7 +50,7 @@ bool CAESmoothFadeThread::Fade(IDirectSoundBuffer* buffer, float volume, int fad
     float now = (float)(v / 100.0);
     if (now == volume || AreAudioFloatsEqual(now, volume, 0.1f)) {
         if ((char)stopAtEnd)
-            (buffer)->Stop();
+            buffer->Stop();
         return true;
     }
     short duration = (short)fadeTimeMs;
@@ -64,7 +64,7 @@ bool CAESmoothFadeThread::Fade(IDirectSoundBuffer* buffer, float volume, int fad
                 found = true;
                 idx = i;
             }
-        } else if (f->state == 1 && f->buffer == buffer && (unsigned)(f->startTime - m_nTime + duration) > 1) {
+        } else if (f->state == 1 && f->buffer == buffer && (f->startTime - m_nTime + duration) > 1) {
             found = true;
             idx = i;
             break;
@@ -157,7 +157,7 @@ void CAESmoothFadeThread::Service() {
                 p = p - 1.0f;
                 float r = p * ((float)elapsed / (int)duration);
                 r = 1.0f + r;
-                r = (float)log10(r);
+                r = log10(r);
                 r = (float)(r * 20.0 + f->start);
                 f->current = r;
                 f->buffer->SetVolume((LONG)(r * 100.0));
@@ -211,7 +211,7 @@ DWORD RunSmoothFadeThread(void* param) { // sic: cdecl (plain ret) passed to Cre
                     p = p - 1.0f;
                     float r = p * ((float)elapsed / f->duration);
                     r = 1.0f + r;
-                    r = (float)log10(r);
+                    r = log10(r);
                     r = (float)(r * 20.0 + f->start);
                     f->current = r;
                     f->buffer->SetVolume((LONG)(r * 100.0));

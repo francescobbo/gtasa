@@ -50,7 +50,7 @@ void CAEPedWeaponAudioEntity::Terminate() {
 
 // 0x4f1d60
 void CAEPedWeaponAudioEntity::Service() {
-    if (m_ped && !(m_ped->m_nPedFlags & 0x100) && !(m_ped->m_intelligence)->GetTaskSwim()) {
+    if (m_ped && !(m_ped->m_nPedFlags & 0x100) && !m_ped->m_intelligence->GetTaskSwim()) {
         CPed* ped = m_ped; // reloaded after the call, as the original does
         int* w = &ped->m_weapons[ped->m_currentWeaponSlot].type;
         if (w && *w == 0x25) {

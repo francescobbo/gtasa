@@ -125,7 +125,7 @@ static float* FleeTargetPos_682(CTaskComplexFleeEntity* s) {
 
 // 0x6837b0
 CTask* CTaskComplexFleeEntity::ControlSubTask(CPed* p) {
-    if ((this->m_entity) == 0) {
+    if (this->m_entity == 0) {
         m_pSubTask->MakeAbortable(p, 0, 0);
         return m_pSubTask;
     }
@@ -383,7 +383,7 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
                 this->start_time = gTimeMs;
                 this->stopped = 0;
             }
-            if ((unsigned)(this->start_time + this->field_4c) <= gTimeMs) {
+            if ((this->start_time + this->field_4c) <= gTimeMs) {
                 int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
                 unsigned char r = ped->GetCurrentWeaponSkill();
                 CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, (char)r);
@@ -401,7 +401,7 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
         this->m_moveState = 6;
         if (sec->GetTaskType() == 0x3f9) {
             int mode = 3;
-            if (!this->field_50 || gTimeMs < (unsigned)(this->start_time + this->field_4c)) {
+            if (!this->field_50 || gTimeMs < (this->start_time + this->field_4c)) {
                 mode = 3;
             } else if (((CTaskSimpleUseGun*)sec)->field_10 == 3) {
                 this->start_time = gTimeMs;
@@ -581,14 +581,14 @@ CTask* CTaskComplexFleePoint::ControlSubTask(CPed* ped) {
     }
     CTask* r = 0;
     if (this->scream)
-        (ped)->Say(0x15b, 0, 0.1f, 0, 0, 0);
+        ped->Say(0x15b, 0, 0.1f, 0, 0, 0);
     if (this->new_flee_pos_set == 0) {
         if (this->timer_running) {
             if (this->field_31) {
                 this->timer_start = gTimeMs;
                 this->field_31 = 0;
             }
-            if ((unsigned)(this->timer_interval + this->timer_start) <= gTimeMs)
+            if ((this->timer_interval + this->timer_start) <= gTimeMs)
                 r = this->CreateSubTask(0xf4);
         }
     } else {
@@ -639,8 +639,8 @@ void CTaskComplexFleePoint::ComputeTargetPoint(CEntity* arg) {
     float sn = (float)sin((double)ang);
     float r2 = (float)((double)rand() / 32767.0);
     float s5 = (float)((double)r2 * 3.0 + 3.0);
-    float t1 = (float)((v.x * cs + v.y * sn) * s5);
-    float t2 = (float)((v.x * cs - v.y * sn) * s5);
+    float t1 = ((v.x * cs + v.y * sn) * s5);
+    float t2 = ((v.x * cs - v.y * sn) * s5);
     float px = pf[0] + t1;
     float py = pf[1] + t2;
     this->flee_to_pos[0] = px;
@@ -651,7 +651,7 @@ void CTaskComplexFleePoint::ComputeTargetPoint(CEntity* arg) {
 
 // 0x683500
 CTaskComplexFleeEntity::CTaskComplexFleeEntity(CEntity* e, bool a, float b, int c, int d, float f) : CTaskComplex() {
-    (this->m_entity) = e;
+    this->m_entity = e;
     this->m_time = c;
     this->timer_start = 0;
     this->timer_interval =0;
@@ -821,12 +821,12 @@ CTask* CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed* ped) {
         case 0x2be:
             if ((p->m_nPedFlags & 0x100) && p->m_pVehicle) {
                 CTaskComplexCarDriveMission* r = new CTaskComplexCarDriveMission(p->m_pVehicle, 0, 1, 3, 40.0f);
-                (this->m_stealVeh) = 0;
+                this->m_stealVeh = 0;
                 return (CTask*)r;
             }
             {
                 CTaskComplex* r = (CTaskComplex*)CreateFirstSubTask(ped); // vtable slot 9
-                (this->m_stealVeh) = 0;
+                this->m_stealVeh = 0;
                 return (CTask*)r;
             }
         case 0x2d4:
@@ -834,8 +834,8 @@ CTask* CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed* ped) {
                 return CreateFirstSubTask(ped);
             return new CTaskComplexCarDriveMission(p->m_pVehicle, 0, 1, 3, 40.0f);
         case 0x385:
-            if ((this->m_stealVeh) == 0) {
-                (this->m_stealVeh) = 0;
+            if (this->m_stealVeh == 0) {
+                this->m_stealVeh = 0;
                 return CreateFirstSubTask(ped);
             }
             return new CTaskComplexStealCar(this->m_stealVeh);
@@ -896,7 +896,7 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* ped) {
         return this->m_pSubTask;
 
     if (*slot)
-        (*slot)->CleanUpOldReference((CEntity**)slot);
+        (*slot)->CleanUpOldReference(slot);
     *slot = tgt;
     tgt->RegisterReference(slot);
 

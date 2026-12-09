@@ -415,7 +415,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6ff: { // condition: another ped within a radius of ped (handle) (param 1)
             CollectParameters(2);
-            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             const CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
             float r = PF_1700(1);
             float r2 = r * r;
@@ -480,7 +480,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x704: { // vehicle (handle) placed at (x, y, z; z <= -100: the ground there) + its height above the road
             CollectParameters(4);
-            CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             float x = PF_1700(1), y = PF_1700(2), z = PF_1700(3);
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
@@ -501,7 +501,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (c <= 1)
                 c = 1;
             veh->m_autoPilot.m_nCruiseSpeed = c;
-            (veh->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+            veh->m_autoPilot.m_nTimeToStartMission = gTimeMs;
             return 0;
         }
         case 0x705: // start the recorded path param 1 on vehicle (handle) (0x45ef80)
@@ -577,10 +577,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6ac: { // speed of ped (handle), or of its vehicle, times 50 (name from behaviour: 0x408600 is a vector's length)
             CollectParameters(1);
-            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             CPhysical* e = (CPhysical*)ped;
-            if ((ped->m_nPedFlags & 0x100) && ((ped->m_pVehicle)))
-                e = (CPhysical*)((ped->m_pVehicle));
+            if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
+                e = (CPhysical*)ped->m_pVehicle;
             float m = e->m_vecMoveSpeed.Magnitude();
             gScriptParams[0].fParam = (float)(m * 50.0);
             StoreParameters(1);
@@ -751,7 +751,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6e5: // vehicle (handle) model upgrade slot (param 1) -> model
             CollectParameters(2);
-            gScriptParams[0].iParam = ((CVehicleModelInfo*)gModelInfos[(gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_modelIndex])->m_anUpgrades[gScriptParams[1].iParam];
+            gScriptParams[0].iParam = ((CVehicleModelInfo*)gModelInfos[gVehiclePool->GetAtRef(gScriptParams[0].iParam)->m_modelIndex])->m_anUpgrades[gScriptParams[1].iParam];
             StoreParameters(1);
             return 0;
         case 0x6e9: // request vehicle mod (model)
@@ -773,7 +773,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6ec: // vehicle (handle) model info 0x4d2990 -> value
             CollectParameters(1);
-            gScriptParams[0].iParam = ((CVehicleModelInfo*)gModelInfos[(gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_modelIndex])->GetNumRemaps();
+            gScriptParams[0].iParam = ((CVehicleModelInfo*)gModelInfos[gVehiclePool->GetAtRef(gScriptParams[0].iParam)->m_modelIndex])->GetNumRemaps();
             StoreParameters(1);
             return 0;
         case 0x6ed: // vehicle (handle) 0x70aa60 (param 1)

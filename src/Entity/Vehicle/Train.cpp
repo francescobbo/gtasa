@@ -203,7 +203,7 @@ void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
         if (--idx < 0)
             idx += 6;
     }
-    float d = (float)fabs(a - gFloatTable[idx]);
+    float d = fabs(a - gFloatTable[idx]);
     if (d < 100.0) {
         if (flag)
             idx++;
@@ -369,7 +369,7 @@ tail:
         float z = (door->m_openAngle - door->m_closedAngle) * dt + door->m_closedAngle;
         m.SetTranslate(sx, z, sz);
     } else {
-        off[(unsigned char)door->m_axis] = door->m_angle;
+        off[door->m_axis] = door->m_angle;
         m.SetRotateXYZ(off[0], off[1], off[2]);
         m.pos.x += sx;
         m.pos.y += sy;
@@ -431,7 +431,7 @@ void Func_706ce0() {
         if (!v || v->m_nVehicleType != 6)
             continue;
         if (v != FindPlayerVehicle(-1, false) && (((CTrain*)v)->field_5b8 & 0x20)) {
-            WorldRemove((CEntity*)(v));
+            WorldRemove((CEntity*)v);
             delete (CVehicle*)v;
         }
     }
@@ -467,7 +467,7 @@ void Func_706d60() {
                     puVar5 = *piVar1;
                 } while (*piVar1 != 0);
                 if (!bVar2) {
-                    WorldRemove((CEntity*)(puVar8));
+                    WorldRemove((CEntity*)puVar8);
                     delete puVar8;
                 }
             }
@@ -526,11 +526,11 @@ void CTrain::Func_706f90() {
         float x2 = (float)(n2->x * 0.125), y2 = (float)(n2->y * 0.125);
         CVector pos = *((CPlaceable*)this)->GetPosition();
         float dx = x2 - x1, dy = y2 - y1;
-        float len = (float)sqrt(dx * dx + dy * dy + 0.0f * 0.0f);
+        float len = sqrt(dx * dx + dy * dy + 0.0f * 0.0f);
         float f = ((pos.x - x1) * dx + (pos.y - y1) * dy + 0.0f * 0.0f) / (len * len);
         if (0.001f < f && f < 1.001f) {
             float cx = dx * f + x1 - pos.x, cy = dy * f + y1 - pos.y, cz = 0.0f * f + 0.0f - 0.0f;
-            float dist = (float)sqrt(cx * cx + cy * cy + cz * cz);
+            float dist = sqrt(cx * cx + cy * cy + cz * cz);
             if (dist < 3.0f) {
                 float d1 = (float)(n1->dist / 3.0), d2 = (float)(n2->dist / 3.0);
                 float d = (d2 - d1) * f + d1;
@@ -541,7 +541,7 @@ void CTrain::Func_706f90() {
                 if (0.0f > d)
                     this->m_fCurrentRailDistance = d + gTrackLengths[track];
                 float* ms = &m_vecMoveSpeed.x;
-                float sp = (float)sqrt(ms[1] * ms[1] + ms[0] * ms[0] + ms[2] * ms[2]);
+                float sp = sqrt(ms[1] * ms[1] + ms[0] * ms[0] + ms[2] * ms[2]);
                 this->m_fTrainSpeed = sp;
                 bool fwd = dx * ms[0] + ms[1] * dy + ms[2] * 0.0f > 0.0f;
                 if ((field_5b8 >> 6 & 1) == fwd)
@@ -1541,9 +1541,9 @@ void CTrain::ProcessControl() {
     velocity.z = (matrix->pos.z - previousPosition.z) * inverseStep;
     float headingChange = GetHeading() - previousHeading;
     if (headingChange > PI)
-        headingChange = (float)(headingChange - TWO_PI);
+        headingChange = (headingChange - TWO_PI);
     else if (headingChange < -PI)
-        headingChange = (float)(headingChange + TWO_PI);
+        headingChange = (headingChange + TWO_PI);
     turn.x = 0.0f;
     turn.y = 0.0f;
     turn.z = headingChange / gTimeStep;

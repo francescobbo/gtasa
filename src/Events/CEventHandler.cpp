@@ -250,7 +250,7 @@ void CEventHandler::ComputeDeadPedResponse(CEvent* ev, CTask* active, CTask* sim
     if (ped->IsPlayer()) {
         if (!(0.5625001f > dist2))
             return;
-        if ((ped->m_intelligence)->GetTaskFighting())
+        if (ped->m_intelligence->GetTaskFighting())
             return;
         if (gIkMgr.Func_635f30(ped))
             return;
@@ -453,7 +453,7 @@ void CEventHandler::ComputePedFriendResponse(CEvent* ev, CTask* active, CTask* s
             return;
         }
         case 0x51d: {
-            if ((ped->m_intelligence)->Func_61d280(0x51d))
+            if (ped->m_intelligence->Func_61d280(0x51d))
                 return;
             if (ped->m_nPedFlags & 0x100)
                 return;
@@ -593,7 +593,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
             CPedGroupMembership* members = &group->membership;
             if (!members->IsLeader(ped) && !kob->field_35_b0) {
                 CPed* leader = members->GetLeader();
-                if (leader && (leader->m_nPedFlags & 0x100) && !(leader->m_intelligence)->GetEventGroup()->GetEventOfType(8)) {
+                if (leader && (leader->m_nPedFlags & 0x100) && !leader->m_intelligence->GetEventGroup()->GetEventOfType(8)) {
                     CTaskComplexSequence* seq = new CTaskComplexSequence;
                     seq->AddTask(m_EventResponseTask);
                     seq->AddTask(new CTaskComplexEnterCarAsPassenger((CVehicle*)bike, 0, true));
@@ -608,7 +608,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
     }
     if (kob->field_30) {
         CEventDraggedOutCar dragged(bike, kob->field_30, kob->field_35_b0);
-        (ped->m_intelligence)->GetEventGroup()->Add(&dragged, true);
+        ped->m_intelligence->GetEventGroup()->Add(&dragged, true);
         if (((CVehicle*)bike)->m_nVehicleType == 9) // a bike
             ((CBike*)bike)->m_bikeFlags |= 0x10;
         return;
@@ -777,7 +777,7 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent* ev, CTask* active, CTask*
     me = ped;
     me->m_vecMoveSpeed.y = (float)((0.6 * dir->y + me->m_vecMoveSpeed.y) * 0.5);
     me = ped;
-    float len = (float)sqrt(me->m_vecMoveSpeed.x * me->m_vecMoveSpeed.x + me->m_vecMoveSpeed.y * me->m_vecMoveSpeed.y);
+    float len = sqrt(me->m_vecMoveSpeed.x * me->m_vecMoveSpeed.x + me->m_vecMoveSpeed.y * me->m_vecMoveSpeed.y);
     if (0.2 < len) {
         float s = (float)(0.2 / len);
         me->m_vecMoveSpeed.x *= s;
@@ -1062,7 +1062,7 @@ void CEventHandler::ComputeShotFiredWhizzedByResponse(CEvent* ev, CTask* active,
                 m_EventResponseTask = new CTaskSimpleDuck(1, RandomRange(3000, 5000), 1000);
                 return;
             }
-            duck = (ped->m_intelligence)->GetTaskDuck(1);
+            duck = ped->m_intelligence->GetTaskDuck(1);
         }
         ((CTaskSimpleDuck*)duck)->Func_6c0680(ped);
     }
@@ -1155,7 +1155,7 @@ void CEventHandler::ComputeDangerResponse(CEvent* ev, CTask* active, CTask* simp
     short r = ((CEventDanger*)ev)->field_e;
     if (r == 0x2d6) {
         if (me->m_nPedFlags & 0x100) {
-            if (!(me->m_pVehicle)->IsDriver(me)) {
+            if (!me->m_pVehicle->IsDriver(me)) {
                 m_EventResponseTask = 0;
                 return;
             }
@@ -1314,13 +1314,13 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
             m_EventResponseTask = 0;
             return;
         case 0x19f:
-            if ((ped->m_intelligence)->GetTaskDuck(1))
+            if (ped->m_intelligence->GetTaskDuck(1))
                 return;
             t = new CTaskSimpleDuck(0, 3000, -1);
             break;
         case 0x2d6: {
             CPed* me = ped;
-            if (me->m_pVehicle && (me->m_pVehicle)->IsDriver(me)) {
+            if (me->m_pVehicle && me->m_pVehicle->IsDriver(me)) {
                 m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(ped->m_pVehicle);
                 return;
             }
@@ -1338,12 +1338,12 @@ void CEventHandler::ComputeShotFiredResponse(CEvent* ev, CTask* active, CTask* s
                 break;
             }
             CPed* me = ped;
-            if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && (me->m_pVehicle)->IsDriver(me)) {
+            if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && me->m_pVehicle->IsDriver(me)) {
                 m_EventResponseTask = new CTaskComplexCarDriveMissionFleeScene(ped->m_pVehicle);
                 return;
             }
             me = ped;
-            if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && (me->m_pVehicle->m_driver)) {
+            if ((me->m_nPedFlags & 0x100) && me->m_pVehicle && me->m_pVehicle->m_driver) {
                 m_EventResponseTask = 0;
                 return;
             }

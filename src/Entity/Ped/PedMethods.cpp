@@ -77,8 +77,8 @@ void CPed::Func_5fabf0(float a0) { m_vecTurnSpeed.y = a0; }
 
 // 0x5fac00
 float CPed::Func_5fac00(float a0) {
-    m_vecTurnSpeed.y = (float)(a0 + m_vecTurnSpeed.y);
-    return (float)(a0 + m_vecTurnSpeed.y);
+    m_vecTurnSpeed.y = (a0 + m_vecTurnSpeed.y);
+    return (a0 + m_vecTurnSpeed.y);
 }
 
 // 0x5fac50
@@ -109,7 +109,7 @@ void CPed::SetMoveAnimSpeed(CAnimBlendAssociation* out) {
     if (m_createdBy == 2)
         out->speed = c + 1.0;
     else
-        out->speed = c + 1.2 - (unsigned short)m_randomSeed * 0.4 / 32767.0;
+        out->speed = c + 1.2 - m_randomSeed * 0.4 / 32767.0;
 }
 
 void* GetAnimHierarchy(void* clump); // 0x4dbc50
@@ -134,7 +134,7 @@ void CPed::Func_5fadf0() {
 
 // 0x5fae60
 void CPed::Func_5fae60(float a0, int a1, char a2) {
-    if ((unsigned)m_nLookTime >= gTimeMs && !a2) {
+    if (m_nLookTime >= gTimeMs && !a2) {
         return;
     }
     m_fLookDirection = a0;
@@ -154,9 +154,9 @@ void CPed::Func_5fae60(float a0, int a1, char a2) {
 int CPed::GetDirectionQuadrant(float* dir) {
     float a = atan2f(-dir[0], dir[1]);
     a = a - m_fCurrentRotation;
-    a = (float)(a + QUARTER_PI);
+    a = (a + QUARTER_PI);
     while (a < 0.0f)
-        a = (float)(a + TWO_PI);
+        a = (a + TWO_PI);
     int q = (int)(a / HALF_PI);
     if (q > 3)
         q -= ((unsigned)(q - 4) >> 2) * 4 + 4;
@@ -218,17 +218,17 @@ bool CPed::CanBeDeleted() {
 
 // 0x5fb240
 void CPed::RemoveHeadClump() {
-    void* clump = (void*)m_pGogglesObject;
+    void* clump = m_pGogglesObject;
     if (!clump)
         return;
     GetClumpModelInfo((RpClump*)clump)->RemoveRef();
-    void* a = GetFirstAtomic((void*)m_pGogglesObject);
+    void* a = GetFirstAtomic(m_pGogglesObject);
     if (a && RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0)
-        RpClumpForAllAtomics((RpClump *)((void*)m_pGogglesObject), AtomicRemoveAnimFromSkin, 0);
-    RpClumpDestroy((RpClump *)((void*)m_pGogglesObject));
+        RpClumpForAllAtomics((RpClump *)m_pGogglesObject, AtomicRemoveAnimFromSkin, 0);
+    RpClumpDestroy((RpClump *)m_pGogglesObject);
     m_pGogglesObject = 0;
     if (m_pGogglesState) {
-        *(char*)m_pGogglesState = 0;
+        *m_pGogglesState = 0;
         m_pGogglesState = 0;
     }
 }
@@ -338,7 +338,7 @@ void Func_5fb660(RwObject* clump) {
 
 // 0x5fb980
 void CPed::SetLookTimer(int a0) {
-    if ((unsigned)gTimeMs > m_nLookTime) {
+    if (gTimeMs > m_nLookTime) {
         m_nLookTime = gTimeMs + a0;
         return;
     }
@@ -532,7 +532,7 @@ void CPed::AddWeaponAmmo(int param_2, int param_3) {
     unsigned int uVar3;
     int iVar5;
 
-    CWeaponInfo* info = GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
+    CWeaponInfo* info = GetWeaponInfo_7771e0(((short)param_2), '\x01');
     uVar3 = (unsigned int)info->slot;
     if (uVar3 != 0xffffffff) {
         piVar2 = &param_1->m_weapons[uVar3].total;
@@ -556,7 +556,7 @@ void CPed::Func_5fb360(unsigned int param_2, int param_3) {
     CWeaponInfo* info;
     int iVar3;
 
-    info = GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
+    info = GetWeaponInfo_7771e0(((short)param_2), '\x01');
     if (info->slot != -1) {
         // sic: the typed m_weapons[slot] form scores 13%, the offset form it replaced scored 56%
         CWeapon* w = &param_1->m_weapons[info->slot];
@@ -682,13 +682,13 @@ bool CPed::Func_5fb420(int a0, char a1) {
     if (ped->m_pWeaponObject == 0 || ped->m_pGunflashObject == 0)
         return false;
     if (a1) {
-        (ped->m_nWeaponGunflashAlphaMP2) = gFlashDuration;
-        (ped->m_nWeaponGunFlashAlphaProgMP2) = (unsigned short)((int)gFlashDuration / a0);
+        ped->m_nWeaponGunflashAlphaMP2 = gFlashDuration;
+        ped->m_nWeaponGunFlashAlphaProgMP2 = (unsigned short)((int)gFlashDuration / a0);
     } else {
-        (ped->m_nWeaponGunflashAlphaMP1) = gFlashDuration;
-        (ped->m_nWeaponGunFlashAlphaProgMP1) = (unsigned short)((int)gFlashDuration / a0);
+        ped->m_nWeaponGunflashAlphaMP1 = gFlashDuration;
+        ped->m_nWeaponGunFlashAlphaProgMP1 = (unsigned short)((int)gFlashDuration / a0);
     }
-    float t = (float)((int)rand() / 32767.0);
+    float t = (float)(rand() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);
     RwMatrixRotate(&((RwFrame*)ped->m_pGunflashObject)->modelling, &gAxisX, angle, (RwOpCombineType)1);
     return true;
@@ -731,8 +731,8 @@ void CPed::PositionOnAttachedEntity() {
     acc[1] = d->y;
     acc[2] = d->z;
     float* mf = (float*)mat;
-    h = (float)atan2(-mf[4], mf[5]);
-    float x = (float)LimitAngle(h);
+    h = atan2(-mf[4], mf[5]);
+    float x = LimitAngle(h);
     // m_pedType 0 and 1 (players) skip the heading lerp below
     if (this->m_pedType != 0 && this->m_pedType != 1) {
         short t = m_attachType;
@@ -747,8 +747,8 @@ void CPed::PositionOnAttachedEntity() {
                 tgt = x - (float)1.5707963705062866;
         }
         h = x;
-        float cur = (float)LimitAngle(m_fCurrentRotation);
-        tgt = (float)LimitAngle(tgt);
+        float cur = LimitAngle(m_fCurrentRotation);
+        tgt = LimitAngle(tgt);
         m_fCurrentRotation = cur;
         float diff = tgt - cur;
         if (diff <= (float)3.1415927410125732) {
@@ -763,14 +763,14 @@ void CPed::PositionOnAttachedEntity() {
         } else {
             m_fCurrentRotation = cur + m_attachHeadingRange;
         }
-        m_fCurrentRotation = (float)LimitAngle(m_fCurrentRotation);
+        m_fCurrentRotation = LimitAngle(m_fCurrentRotation);
     }
     (void)mf;
     (void)acc;
     ((CMatrix*)seg)->SetRotateZ(m_fCurrentRotation - h);
     *(CMatrix*)mat = *(CMatrix*)mat * *(CMatrix*)seg;
     this->SetMatrix_560620((CMatrix*)mat);
-    CEntity* a2 = (((this->m_attachedTo)));
+    CEntity* a2 = this->m_attachedTo;
     unsigned char bVar6 = a2->m_typeStatus & 7;
     if (bVar6 == 2 || bVar6 == 4) {
         // copies the attached entity's +0x44..0x58 into the ped (six dwords)

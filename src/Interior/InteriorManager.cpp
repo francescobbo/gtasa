@@ -357,7 +357,7 @@ int InteriorManager_c::FindStealableObjectIdAt(int param_2, int param_3, float p
         piVar1 = &m_Objects[0];
         do {
             if ((((piVar1->interiorId == param_2) && (piVar1->modelId == param_3)) && (piVar1->pos.x == param_4)) &&
-                ((piVar1->pos.y == param_5 && (piVar1->pos.z == param_6)))) {
+                (piVar1->pos.y == param_5 && (piVar1->pos.z == param_6))) {
                 return iVar2;
             }
             iVar2 = iVar2 + 1;
@@ -422,7 +422,7 @@ Interior_c* InteriorManager_c::GetVectorsInterior(CVector* param_2) {
         piVar4 = iVar1->m_interiors;
         do {
             if ((*piVar4 != 0) &&
-                (iVar2 = (*piVar4)->IsPtInside(param_2, (float)(0.0), (float)(0.0), (float)(0.0)), (char)iVar2 != '\0')) {
+                (iVar2 = (*piVar4)->IsPtInside(param_2, (float)0.0, (float)0.0, (float)0.0), (char)iVar2 != '\0')) {
                 return iVar1->m_interiors[iVar3];
             }
             iVar3 = iVar3 + 1;
@@ -481,8 +481,8 @@ Interior_c* InteriorManager_c::GetPedsInterior(CPed* param_2) {
                             fVar8 = 0.0;
                             fVar7 = 0.0;
                             fVar6 = 0.0;
-                            pfVar2 = ((CPlaceable*)(param_2))->GetPosition();
-                            iVar3 = in->IsPtInside(pfVar2, (float)(fVar6), (float)(fVar7), (float)(fVar8));
+                            pfVar2 = ((CPlaceable*)param_2)->GetPosition();
+                            iVar3 = in->IsPtInside(pfVar2, fVar6, fVar7, fVar8);
                             if ((char)iVar3 != '\0') {
                                 return iVar4->m_interiors[iVar1];
                             }
@@ -617,8 +617,8 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
     float camRadius = 100.0f; // (extern below)
     float* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.GetPos()->x;
     FindObjectsInRange_57dc80((CVector*)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
-    for (int i = 0; i < (short)count; i++) {
-        CEntity* ent = (found[i]);
+    for (int i = 0; i < count; i++) {
+        CEntity* ent = found[i];
         CBaseModelInfo* model = gModelInfos[ent->m_modelIndex];
         if (ent->m_rwObject == 0) continue;
         if (!(ent->m_areaCode == gCurrArea || ent->m_areaCode == 0xd)) continue;
@@ -627,7 +627,7 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
         InteriorEffectInfo_t* info = e + iVar6; // the slot the next effect of this entity goes to
         int iVar5 = iVar6;
         while (local_10 < (int)(unsigned int)(unsigned char)(char)model->m_n2dfxCount) {
-            C2dEffectInterior* eff = (C2dEffectInterior*)(model)->Get2dEffect(local_10);
+            C2dEffectInterior* eff = (C2dEffectInterior*)model->Get2dEffect(local_10);
             iVar6 = iVar5;
             if (eff->m_Type == 5 && IsInteriorEffectVisible(eff, found[i])) {
                 bool dup = false;

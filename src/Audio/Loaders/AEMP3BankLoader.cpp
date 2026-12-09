@@ -121,7 +121,7 @@ void CAEMP3BankLoader::Service() {
         switch (state) {
             case 1:
                 if (!CdStreamGetStatus(this->m_StreamingChannel)) {
-                    int sectors = sound == -1 ? ((unsigned)(request.Size + 0x12c4) >> 11) + 2 : 4;
+                    int sectors = sound == -1 ? ((request.Size + 0x12c4) >> 11) + 2 : 4;
                     unsigned off = request.StreamOffset;
                     char* buf = (char*)RwMalloc(sectors << 11, 0);
                     request.Data = buf + request.StreamOffset - (off >> 11) * 0x800;
@@ -134,7 +134,7 @@ void CAEMP3BankLoader::Service() {
                 if (!CdStreamGetStatus(this->m_StreamingChannel)) {
                     tAEBankSlot& bankSlot = m_BankSlots[slot];
                     if (sound == -1) {
-                        memcpy((char*)m_BankBuffer + request.BankSlot->BufferOffset, request.Data + 0x12c4, request.Size);
+                        memcpy(m_BankBuffer + request.BankSlot->BufferOffset, request.Data + 0x12c4, request.Size);
                         memcpy(bankSlot.Sounds, request.Data + 4, 0x12c0);
                         bankSlot.BankID = bank;
                         bankSlot.NumSounds = ((tAESoundBankHeader*)request.Data)->NumSounds;
@@ -171,7 +171,7 @@ void CAEMP3BankLoader::Service() {
             case 3:
                 if (!CdStreamGetStatus(this->m_StreamingChannel) && sound != -1) {
                     tAEBankSlot& bankSlot = m_BankSlots[slot];
-                    memcpy((char*)m_BankBuffer + request.BankSlot->BufferOffset, request.Data, request.Size);
+                    memcpy(m_BankBuffer + request.BankSlot->BufferOffset, request.Data, request.Size);
                     bankSlot.BankID = bank;
                     bankSlot.Sounds[sound].Offset = 0;
                     bankSlot.Sounds[(sound + 1) % 400].Offset = request.Size;

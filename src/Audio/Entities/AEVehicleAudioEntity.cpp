@@ -199,9 +199,9 @@ void CAEVehicleAudioEntity::UpdateGasPedalAudio(CVehicle* vehicle, int type) {
     if (type != 0) {
         if (type != 9)
             return;
-        p = &(((CBike*)vehicle)->m_GasPedalAudioRevs);
+        p = &((CBike*)vehicle)->m_GasPedalAudioRevs;
     } else {
-        p = &(((CAutomobile*)vehicle)->m_GasPedalAudioRevs);
+        p = &((CAutomobile*)vehicle)->m_GasPedalAudioRevs;
     }
     if (!(v <= *p)) {
         if (*p + gGasPedalAudioRiseStep < v) {
@@ -792,7 +792,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(tVehicleAudioParams* params) 
         skidType = ((CBike*)v)->m_GasPedalAudioRevs;
         on = (char)((CBike*)v)->m_nNoOfContactWheels;
         stateRear = ((CBike*)v)->m_wheelState[1];
-        states = (((CBike*)v)->m_wheelState);
+        states = ((CBike*)v)->m_wheelState;
         n = 2;
         skids = ((CBike*)v)->m_contactTime;
         if (stateRear == 2)
@@ -800,7 +800,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(tVehicleAudioParams* params) 
     } else {
         skidType = ((CAutomobile*)v)->m_GasPedalAudioRevs;
         on = (char)((CAutomobile*)v)->m_nNumContactWheels;
-        states = (((CAutomobile*)v)->m_WheelStates);
+        states = ((CAutomobile*)v)->m_WheelStates;
         skids = ((CAutomobile*)v)->m_WheelCounts;
         n = 4;
         if (((CAutomobile*)v)->m_WheelStates[1] == 2)
@@ -1285,7 +1285,7 @@ void CAEVehicleAudioEntity::GetHornState(char* out, tVehicleAudioParams* params)
         if (v->m_typeStatus & 0xf8) {
             // Matching: the clamp uses an unsigned dword despite the legacy signed timer field.
             if (0x2c < (unsigned&)v->m_hornTimer)
-                v->m_hornTimer = (0x2c);
+                v->m_hornTimer = 0x2c;
             if (params->Vehicle->m_hornTimer == 0x2c)
                 params->Vehicle->m_nHornPattern = (char)RandomTrackIndex(0, 7);
             if (!gVehicleHornPatterns[(unsigned char)params->Vehicle->m_nHornPattern][0x2c - params->Vehicle->m_hornTimer]) {
@@ -2407,8 +2407,8 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(tVehicleAudioParams* params) {
 void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(tVehicleAudioParams* params) {
     CPad* pad = CPad::GetPad(0);
     CVehicle* v = params->Vehicle;
-    float sp = (((CTrain*)v)->trainFlags.bNotOnARailRoad) ? 0.0f : ((CTrain*)v)->m_fTrainSpeed;
-    if (!(((CTrain*)v)->trainFlags.bClockwiseDirection))
+    float sp = ((CTrain*)v)->trainFlags.bNotOnARailRoad ? 0.0f : ((CTrain*)v)->m_fTrainSpeed;
+    if (!((CTrain*)v)->trainFlags.bClockwiseDirection)
         sp = -sp;
     float f = sp < 0.0f ? -sp : sp;
     if (1.0f < f)
@@ -3853,7 +3853,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(tVehicleAudioParams* params) {
     x = c >= 0.0 ? (1.0f < x ? 1.0f : x) : 0.0f;
     float rev = GetPiecewiseLinear(x, 3, gPropellerRevCurve);
     GetAccelAndBrake(params);
-    static_cast<CMatrix&>(cam) = gCamera.field_974;
+    cam = gCamera.field_974;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector* vp = GetAircraftAudioPosition(m_Entity);
     float dx = vp->x - cp->x, dy = vp->y - cp->y, dz = vp->z - cp->z;
@@ -3870,7 +3870,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(tVehicleAudioParams* params) {
     float v1 = (float)(AudioLog10((1.0f - gAircraftRearVolumeFactor * back) * rev) * 20.0 + 8.0);
     float v2 = (float)(AudioLog10((float)((back * 0.5 + 0.5) * rev)) * 20.0 + 8.0);
     float v3 = (float)(AudioLog10(rev) * 20.0 + 8.0);
-    float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+    float dist = sqrt(dx * dx + dy * dy + dz * dz);
     float v4;
     if (dist >= 128.0f)
         v4 = (float)(AudioLog10(rev) * 20.0 + 8.0);
@@ -4417,19 +4417,19 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(tVehicleAudioParams* para
     if (params->BaseVehicleType == 0) {
         params->NumDriveWheelsOnGround = (char)((CAutomobile*)v)->m_NumDriveWheelsOnGround;
         params->NumDriveWheelsOnGroundLastFrame = (char)((CAutomobile*)v)->m_NumDriveWheelsOnGroundLastFrame;
-        params->GasPedalAudioRevs = &(((CAutomobile*)v)->m_GasPedalAudioRevs);
-        params->WheelState = (((CAutomobile*)v)->m_WheelStates);
+        params->GasPedalAudioRevs = &((CAutomobile*)v)->m_GasPedalAudioRevs;
+        params->WheelState = ((CAutomobile*)v)->m_WheelStates;
         // Preserve the original bit copy for matching.
-        (int&)params->PrevSpeed = (int&)(((CAutomobile*)v)->m_PrevSpeed);
+        (int&)params->PrevSpeed = (int&)((CAutomobile*)v)->m_PrevSpeed;
     } else {
         if (params->BaseVehicleType != 9)
             return;
         params->NumDriveWheelsOnGround = (char)((CBike*)v)->m_rearWheelContact;
         params->NumDriveWheelsOnGroundLastFrame = (char)((CBike*)v)->m_previousRearWheelContact;
-        params->GasPedalAudioRevs = &(((CBike*)v)->m_GasPedalAudioRevs);
-        params->WheelState = (((CBike*)v)->m_wheelState);
+        params->GasPedalAudioRevs = &((CBike*)v)->m_GasPedalAudioRevs;
+        params->WheelState = ((CBike*)v)->m_wheelState;
         // Preserve the original bit copy for matching.
-        (int&)params->PrevSpeed = (int&)(((CBike*)v)->m_PrevSpeed);
+        (int&)params->PrevSpeed = (int&)((CBike*)v)->m_PrevSpeed;
     }
     if (m_IsSingleGear) {
         if ((char&)params->RealGear)

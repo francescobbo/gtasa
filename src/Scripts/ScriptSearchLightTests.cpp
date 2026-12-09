@@ -65,7 +65,7 @@ unsigned int Func_4993c0(unsigned int param_1, CPed* param_2) {
     CVector* puVar3;
     CVector local_10;
 
-    iVar2 = GetActualScriptThingIndex((unsigned int)(param_1), (unsigned char)(2));
+    iVar2 = GetActualScriptThingIndex(param_1, (unsigned char)2);
     if (-1 < iVar2) {
         if ((intptr_t)param_2->m_matrix == 0) {
             puVar3 = param_2->m_placement.GetPos();
@@ -73,7 +73,7 @@ unsigned int Func_4993c0(unsigned int param_1, CPed* param_2) {
             puVar3 = &param_2->m_matrix->pos;
         }
         local_10 = *puVar3;
-        cVar1 = IsPointWithinSearchLight(&local_10, (int)(iVar2));
+        cVar1 = IsPointWithinSearchLight(&local_10, iVar2);
         if (cVar1 != '\0') {
             return 1;
         }
@@ -90,7 +90,7 @@ char IsEntityWithinAnySearchLight(CPlaceable* a0, int* out) {
     CVector p = *src;
     for (int i = 0; i < 16; i++) {
         if (ScriptSearchLightArray[i].m_bUsed && IsPointWithinSearchLight(&p, i)) {
-            unsigned v = (unsigned)(unsigned short)ScriptSearchLightArray[i].m_nId << 16;
+            unsigned v = (unsigned)ScriptSearchLightArray[i].m_nId << 16;
             *out = v | i;
             return 1;
         }
@@ -123,7 +123,7 @@ static __forceinline bool SearchLightFar(const CVector* tgt, const CVector* pos,
     d.x = tgt->x - pos->x;
     d.y = tgt->y - pos->y;
     d.z = tgt->z - pos->z;
-    return speed < (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    return speed < sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
 }
 // 8 search lights (0x7c): in use, state (0x80 flag | 1 to A, 2 to B, 3 to an entity, 4 to A
 // once), the target point moves along the path, then the bulb and the housing are turned to face it
@@ -188,8 +188,8 @@ void ProcessAllSearchLights() {
         t.y = pos->y - p->y;
         t.z = pos->z - p->z;
         t.Normalise();
-        float heading = (float)atan2(-t.x, t.y);
-        float pitch = (float)atan2(t.z, (float)sqrt(t.x * t.x + t.y * t.y));
+        float heading = atan2(-t.x, t.y);
+        float pitch = atan2(t.z, sqrt(t.x * t.x + t.y * t.y));
         CVector at = ea->m_matrix->pos;
         Face_499(ea, pitch, heading, at);
         Face_499(E.m_Housing, pitch, heading, at); // the original reuses the first entity's position
@@ -223,7 +223,7 @@ void Func_499910() {
                     pvVar5->AllocateMatrix();
                     pvVar5->m_placement.UpdateMatrix(pvVar5->m_matrix);
                 }
-                pfVar1 = Multiply3x3_MV((CVector*)(local_20), pvVar5->m_matrix, &local_14);
+                pfVar1 = Multiply3x3_MV((CVector*)local_20, pvVar5->m_matrix, &local_14);
                 if (pvVar5->m_matrix == 0) {
                     pfVar2 = pvVar5->m_placement.GetPos();
                 } else {

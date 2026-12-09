@@ -109,7 +109,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
     short bestIdx = -1;
     if (g_ababfb != 0) {
         *outPos = g_abada8;
-        *(float*)outHeading = g_abac0c_464;
+        *outHeading = g_abac0c_464;
         g_ababfb = 0;
         return;
     }
@@ -122,7 +122,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
         float dx = pos.x - gPos.x;
         float dy = pos.y - gPos.y;
         float dz = pos.z - gPos.z;
-        if ((float)sqrt(dx * dx + dy * dy + dz * dz) < extraRadius) {
+        if (sqrt(dx * dx + dy * dy + dz * dz) < extraRadius) {
             *outPos = gPos;
             *outHeading = gFloat_abac04;
             return;
@@ -135,7 +135,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
             float dx = pos.x - gListAPos[i].x;
             float dy = pos.y - gListAPos[i].y;
             float dz = pos.z - gListAPos[i].z;
-            float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+            float dist = sqrt(dx * dx + dy * dy + dz * dz);
             if (posZone != 0 && posZone != GetLevelFromPosition_585c80(&gListAPos[i].x)) {
                 dist = dist * (float)6.0;
             }
@@ -159,7 +159,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
     short bestIdx = -1;
     if (g_ababfb != 0) {
         *outPos = g_abada8;
-        *(float*)outHeading = g_abac0c_464;
+        *outHeading = g_abac0c_464;
         g_ababfb = 0;
         return;
     }
@@ -172,7 +172,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
         float dx = pos.x - gPos_abadc0.x;
         float dy = pos.y - gPos_abadc0.y;
         float dz = pos.z - gPos_abadc0.z;
-        if ((float)sqrt(dx * dx + dy * dy + dz * dz) < extraRadius) {
+        if (sqrt(dx * dx + dy * dy + dz * dz) < extraRadius) {
             *outPos = gPos_abadc0;
             *outHeading = g_ababfc;
             return;
@@ -185,7 +185,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
             float dx = pos.x - gListBPos[i].x;
             float dy = pos.y - gListBPos[i].y;
             float dz = pos.z - gListBPos[i].z;
-            float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+            float dist = sqrt(dx * dx + dy * dy + dz * dz);
             if (posZone != 0 && posZone != GetLevelFromPosition_585c80(&gListBPos[i].x)) {
                 dist = dist * (float)6.0;
             }

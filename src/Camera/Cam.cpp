@@ -109,13 +109,13 @@ float Func_515c80(float x, float* intPart) {
 }
 
 // 0x515cb0
-float Func_515cb0(float x) { return (float)tan(x); }
+float Func_515cb0(float x) { return tan(x); }
 
 // 0x515cd0
-float Func_515cd0(float x) { return (float)tan(x); }
+float Func_515cd0(float x) { return tan(x); }
 
 // 0x515cf0
-float Func_515cf0(float x) { return (float)asin(x); }
+float Func_515cf0(float x) { return asin(x); }
 
 // 0x515ed0
 void CCam::Func_515ed0(int a0, char a1) {
@@ -148,9 +148,9 @@ void Func_516050(float target, float* cur, float* speed, float accel, float damp
     float targetSpeed = delta * accel;
     float d = targetSpeed - *speed;
     if (0.0f > d)
-        *speed -= (float)fabs(d) * damp * gTimeStep;
+        *speed -= fabs(d) * damp * gTimeStep;
     else
-        *speed += (float)fabs(d) * damp * gTimeStep;
+        *speed += fabs(d) * damp * gTimeStep;
     if (targetSpeed < 0.0f) {
         if (*speed < targetSpeed)
             *speed = targetSpeed;
@@ -312,23 +312,23 @@ void CIdleCam::Func_516700(bool a) {
     this->m_TimeLastZoomIn = -1.0f;
     this->field_24 = 1.0f;
     if (a)
-        (CPad::GetPad(0))->m_lastTouchedTime = gTimeMs;
+        CPad::GetPad(0)->m_lastTouchedTime = gTimeMs;
 }
 
 // +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
 // 0x5167b0
 void CIdleCam::Func_5167b0() {
-    if (this->m_LastTimePadTouched == (CPad::GetPad(0))->m_lastTouchedTime) {
+    if (this->m_LastTimePadTouched == CPad::GetPad(0)->m_lastTouchedTime) {
         this->m_IdleTickerFrames += (int)(gTimeStep / 50.0 * 1000.0);
         return;
     }
-    this->m_LastTimePadTouched = (CPad::GetPad(0))->m_lastTouchedTime;
+    this->m_LastTimePadTouched = CPad::GetPad(0)->m_lastTouchedTime;
     this->m_IdleTickerFrames = 0;
 }
 
 // 0x516850
 void CIdleCam::Func_516850(CEntity* target) {
-    float now = (float)(unsigned)gTimeMs;
+    float now = (float)gTimeMs;
     CEntity* old = m_Target;
     if (old) {
         this->m_PositionToSlerpFrom = this->m_LastIdlePos;
@@ -358,9 +358,9 @@ void CIdleCam::Func_516850(CEntity* target) {
 
 // 0x516920
 void __stdcall Func_516920(CVector* v, float* elevation, float* heading) {
-    *heading = (float)(GetATanOfXY(v->x, v->y) + PI);
+    *heading = GetATanOfXY(v->x, v->y) + PI;
     float xy = v->y * v->y + v->x * v->x;
-    *elevation = GetATanOfXY(v->z, (float)sqrt(xy));
+    *elevation = GetATanOfXY(v->z, sqrt(xy));
 }
 
 // the camera's per-model vehicle settings: 5 entries at +0xcf4 (model, three floats; filled once,
@@ -424,19 +424,19 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     float sx = ph->m_vecMoveSpeed.x, sy = ph->m_vecMoveSpeed.y;
     float sp = sy * sy + sx * sx + 0.0f * 0.0f;
     if (sp > 0.0036)
-        heading = (float)(atan2(-sx, sy) - HALF_PI);
+        heading = (atan2(-sx, sy) - HALF_PI);
     float dx = m_vecSource.x - pos->x, dy = m_vecSource.y - pos->y;
-    float dist = (float)sqrt(dy * dy + dx * dx);
+    float dist = sqrt(dy * dy + dx * dx);
     float* h = &m_fHorizontalAngle;
     float diff = heading - *h;
     while (diff > PI)
-        diff = (float)(diff - TWO_PI);
+        diff = (diff - TWO_PI);
     while (diff < -PI)
-        diff = (float)(diff + TWO_PI);
+        diff = (diff + TWO_PI);
     if (fabs(diff) > 0.34906578f && forward && !gCamera.m_bTransitionState)
         m_bFixingBeta = 1;
     char look;
-    if ((CPad::GetPad(0))->GetLookBehindForCar() || (CPad::GetPad(0))->Func_5508a0() || (CPad::GetPad(0))->GetLookLeft() || (CPad::GetPad(0))->GetLookRight() || m_nDirectionWasLooking == 3) {
+    if (CPad::GetPad(0)->GetLookBehindForCar() || CPad::GetPad(0)->Func_5508a0() || CPad::GetPad(0)->GetLookLeft() || CPad::GetPad(0)->GetLookRight() || m_nDirectionWasLooking == 3) {
         look = gCamera.m_bCamDirectlyBehind;
     } else {
         look = 1;
@@ -453,18 +453,18 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
         if (gCamera.m_bCamDirectlyBehind == 1 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
             *h = heading;
         if (gCamera.m_bCamDirectlyInFront == 1 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
-            *h = (float)(heading + PI);
+            *h = (heading + PI);
         if (gCamera.field_37 && &gCamera.m_cams[gCamera.m_nActiveCam] == this)
             *h = m_fTransitionBeta;
-        float ox = -(float)cos(*h) * dist;
-        float oy = -(float)sin(*h) * dist;
+        float ox = -cos(*h) * dist;
+        float oy = -sin(*h) * dist;
         m_vecSource.x = pos->x - ox;
         m_vecSource.y = pos->y - oy;
         diff = heading - *h;
         while (diff > PI)
-            diff = (float)(diff - TWO_PI);
+            diff = (diff - TWO_PI);
         while (diff < -PI)
-            diff = (float)(diff + TWO_PI);
+            diff = (diff + TWO_PI);
         if (fabs(diff) < (PI * 2.0f / 180.0f))
             m_bFixingBeta = 0;
     }

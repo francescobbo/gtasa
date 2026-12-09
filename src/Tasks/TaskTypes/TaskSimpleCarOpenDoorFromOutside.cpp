@@ -30,7 +30,7 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* v
     this->m_door = door;
     this->m_finished = 0;
     this->m_anim = 0;
-    (this->m_veh) = veh;
+    this->m_veh = veh;
     this->m_disallowPlayerDriverToExitCar = b;
     this->m_hasSetPlayerCanExitCarFlag = 0;
     this->m_lineUpTask = a;
@@ -48,10 +48,10 @@ int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
 // 0x66ae70
 CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
-    CVehicle*& veh = (this->m_veh);
+    CVehicle*& veh = this->m_veh;
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
-    if ((this->m_anim))
+    if (this->m_anim)
         this->m_anim->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
     if (this->m_hasSetPlayerCanExitCarFlag) {
         this->m_hasSetPlayerCanExitCarFlag = 0;

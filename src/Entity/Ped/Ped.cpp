@@ -7,7 +7,6 @@
 #include "ColData.h"
 #include "ColLine.h"
 #include "DataGlobals.h"
-#include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "RealTimeShadowManager.h"
 #include "tasks/TaskComplexClasses.h"
@@ -93,7 +92,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     CColPoint lineCp[2];
     if (m_nThirdPedFlags & 0x8000) {
         if (m_flags & 1) {
-            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x35 && m_intelligence->GetTaskUseGun() && ((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->weapon_info && (((((CTaskSimpleUseGun*)(m_intelligence)->GetTaskUseGun())->weapon_info)->flags >> 1) & 1)) {
+            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 0x35 && m_intelligence->GetTaskUseGun() && ((CTaskSimpleUseGun*)m_intelligence->GetTaskUseGun())->weapon_info && ((((CTaskSimpleUseGun*)m_intelligence->GetTaskUseGun())->weapon_info->flags >> 1) & 1)) {
                 aimHeading = this->GetHeading();
                 float fx = -gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.x;
                 float fy = gCamera.m_cams[gCamera.m_nActiveCam].m_vecFront.y;
@@ -185,12 +184,12 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             unsigned char t2 = e->m_typeStatus & 7;
             if (!standing && (t2 == 2 || t2 == 4)) {
                 m_standingOnEntity = e;
-                e->RegisterReference((CEntity**)&m_standingOnEntity);
+                e->RegisterReference((&m_standingOnEntity));
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector off = CVector(lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z);
-                m_pContactEntity = (CEntity*)(intptr_t)((intptr_t)e);
+                m_pContactEntity = (CEntity*)e;
                 this->m_contactOffset = off;
-                e->RegisterReference((CEntity**)&m_pContactEntity);
+                e->RegisterReference((&m_pContactEntity));
                 if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
                     m_nSecondPedFlags |= 2;
                 else
@@ -198,8 +197,8 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 if ((e->m_typeStatus & 7) == 2)
                     m_fContactSurfaceBrightness = ((CPhysical*)m_standingOnEntity)->m_fContactSurfaceBrightness;
             } else {
-                m_pContactEntity = (CEntity*)(intptr_t)((intptr_t)e);
-                e->RegisterReference((CEntity**)&m_pContactEntity);
+                m_pContactEntity = (CEntity*)e;
+                e->RegisterReference((&m_pContactEntity));
                 m_nSecondPedFlags &= 0xffffff7d;
             }
             unsigned char t3 = e->m_typeStatus & 7;
@@ -422,13 +421,13 @@ void CPed::RemoveWeaponModel(int model) {
                 goto done;
         }
         GetClumpModelInfo((RpClump*)m_pWeaponObject)->RemoveRef();
-        void* a = GetFirstAtomic((void*)m_pWeaponObject);
+        void* a = GetFirstAtomic(m_pWeaponObject);
         bool skinned = false;
         if (a)
             skinned = RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0;
         if (skinned)
-            RpClumpForAllAtomics((void*)m_pWeaponObject, AtomicRemoveAnimFromSkin, 0);
-        RpClumpDestroy((void*)m_pWeaponObject);
+            RpClumpForAllAtomics(m_pWeaponObject, AtomicRemoveAnimFromSkin, 0);
+        RpClumpDestroy(m_pWeaponObject);
         m_pWeaponObject = 0;
         m_pGunflashObject = 0;
     }
@@ -445,12 +444,12 @@ float Func_56f540(unsigned short a0); // 0x56f540 stat value
 // 0x5ff7b0
 void CPed::AttachHeadClump_5ff7b0(int model, char* visible) {
     if (model != -1) {
-        CBaseModelInfo* info = (gModelInfos[model]);
+        CBaseModelInfo* info = gModelInfos[model];
         if (m_pGogglesObject)
             RemoveHeadClump();
         m_pGogglesObject = info->CreateInstance();
         info->AddRef();
-        m_pGogglesState = (char*)visible;
+        m_pGogglesState = visible;
         *visible = 1;
     }
 }
@@ -567,7 +566,7 @@ void CPed::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* a4,
             *p19 = 1;
             goto orf;
         }
-        if ((((CObject*)e)->m_objectData)->uprootLimit > 0.0f || (f40 & 4)) {
+        if (((CObject*)e)->m_objectData->uprootLimit > 0.0f || (f40 & 4)) {
             if (!(0.001f <= fabsf(e->m_vecMoveSpeed.x) || 0.001f <= fabsf(e->m_vecMoveSpeed.y) || 0.001f <= fabsf(e->m_vecMoveSpeed.z))) {
                 *p2a = 1;
                 goto tail;
@@ -601,7 +600,7 @@ void WorldAdd(CEntity* e);    // 0x57c410
 void CPed::Teleport(CVector pos, char) {
     int type = this->m_pedType;
     if (type == 0 || type == 1 || (&m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x2c0))
-        (m_intelligence)->FlushImmediately(true);
+        m_intelligence->FlushImmediately(true);
     WorldRemove(this);
     if (m_matrix) {
         m_matrix->pos.x = pos.x;
@@ -612,10 +611,10 @@ void CPed::Teleport(CVector pos, char) {
         m_placement.y = pos.y;
         m_placement.z = pos.z;
     }
-    CEntity** ref = (CEntity**)&m_collisionEntity;
+    CEntity** ref = (&m_collisionEntity);
     m_nPedFlags &= ~1u;
     if (*ref)
-        (*ref)->CleanUpOldReference((CEntity**)(ref));
+        (*ref)->CleanUpOldReference(ref);
     *ref = 0;
     WorldAdd(this);
     m_vecTurnSpeed.z = m_vecTurnSpeed.y = m_vecTurnSpeed.x = m_vecMoveSpeed.z = m_vecMoveSpeed.y = m_vecMoveSpeed.x = 0.0f;
@@ -638,13 +637,13 @@ unsigned char CPed::GetCollisionSubSteps(char*, char*) {
     if (m_playerData) {
         float t;
         if (m_standingOnEntity) {
-            t = (float)((d + d) / 0.3f);
-            float c = (float)ceil(t);
-            t = c < 4.0 ? 4.0f : (float)ceil(t); // at least 4 steps
+            t = (d + d) / 0.3f;
+            float c = ceil(t);
+            t = c < 4.0 ? 4.0f : ceil(t); // at least 4 steps
         } else {
-            t = (float)(d / 0.3f);
-            float c = (float)ceil(t);
-            t = c < 2.0 ? 2.0f : (float)ceil(t); // at least 2 steps
+            t = (d / 0.3f);
+            float c = ceil(t);
+            t = c < 2.0 ? 2.0f : ceil(t); // at least 2 steps
         }
         n = (unsigned char)(int)t;
     } else
@@ -723,13 +722,13 @@ void Func_600940(CPed* ped) {
 // 0x600990 target: ??2CPed@@SAPAXI@Z
 void* CPed::operator new(size_t size) {
     (void)size;
-    return (gPedPool)->New();
+    return gPedPool->New();
 }
 
 // 0x6009a0 target: ??2CPed@@SAPAXIH@Z
 void* CPed::operator new(size_t size, int handle) {
     (void)size;
-    return (gPedPool)->NewAt(handle);
+    return gPedPool->NewAt(handle);
 }
 
 // 0x600a00 target: ??3CPed@@SAXPAX@Z
@@ -810,7 +809,7 @@ void CPed::SetPositionInVehicle() {
         return;
     CVehicle* v = m_pVehicle;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[v->m_modelIndex];
-    CMatrix m(*(v->m_matrix));
+    CMatrix m(*v->m_matrix);
     CMatrix tmp;
     tmp.m_attached = 0;
     tmp.m_ownsAttached = 0;
@@ -864,7 +863,7 @@ void CPed::SetPositionInVehicle() {
     v = m_pVehicle;
     if (v->m_pHandlingData[0xde] == 0xd) {
         if (self == v->m_passengers[1]) {
-            m_fCurrentRotation = (float)(Heading_600((CPlaceable*)v) - HALF_PI);
+            m_fCurrentRotation = (Heading_600((CPlaceable*)v) - HALF_PI);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
             tmp.RotateZ(-HALF_PI);
             tmp.pos.x = tmp.pos.x + 0.0f;
@@ -872,7 +871,7 @@ void CPed::SetPositionInVehicle() {
             tmp.pos.z = tmp.pos.z + 0.0f;
             m = m * tmp;
         } else if (self == v->m_passengers[2]) {
-            m_fCurrentRotation = (float)(((CPlaceable*)v)->GetHeading() + HALF_PI);
+            m_fCurrentRotation = ((CPlaceable*)v)->GetHeading() + HALF_PI;
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
             tmp.RotateZ(HALF_PI);
             m *= tmp;
@@ -976,7 +975,7 @@ CObject* CPed::CreateHeldObject(int model, char replace) {
     WorldAdd(o);
     CVector off = CVector(0.0f, 0.0f, 0.0f);
     CTaskSimpleHoldEntity* t = new CTaskSimpleHoldEntity(o, &off, 6, 0x10, 0xbf, 0, 1);
-    (&m_intelligence->m_TaskMgr)->SetTaskSecondary((CTask*)(t), 4);
+    (&m_intelligence->m_TaskMgr)->SetTaskSecondary((CTask*)t, 4);
     return o;
 }
 
@@ -1097,7 +1096,7 @@ void CPed::Vfunc23() {
             break;
         case 7:
             CPed* leader;
-            if (IsInPedGroup(this) && (&(FindPedGroupOf(this))->membership)->GetLeader() && (leader = (&(FindPedGroupOf(this))->membership)->GetLeader(), leader->m_nMoveState >= 6))
+            if (IsInPedGroup(this) && (&FindPedGroupOf(this)->membership)->GetLeader() && (leader = (&FindPedGroupOf(this)->membership)->GetLeader(), leader->m_nMoveState >= 6))
                 a = CAnimManager::BlendAnimation(m_rwObject, 0x36, 2, 1.0f);
             else
                 a = CAnimManager::BlendAnimation(m_rwObject, group, 2, 1.0f);
@@ -1179,7 +1178,7 @@ void CPed::UpdateHeadingAndLean() {
         if (m_pedState != 0x36 && !(m_nThirdPedFlags & 0x100000)) {
             if (m_nMoveState < 4 || gSurfaceInfos.Func_576f50(this->m_nContactSurface) || (m_nFourthPedFlags & 0x4000)) {
                 if (lean518 != 0.0f || lean520 != 0.0f)
-                    k = (float)pow(0.9f, gTimeStep);
+                    k = pow(0.9f, gTimeStep);
                 if (fabsf(lean518) <= 0.01f)
                     lean518 = 0.0f;
                 else
@@ -1196,7 +1195,7 @@ void CPed::UpdateHeadingAndLean() {
         lean518 = (float)(lean518 * 0.75 + asinf(Clamp1_600f(dF)) * 0.25);
     } else if (m_nMoveState >= 4 && m_pedType != 0 && m_pedType != 1) {
         if (fabsf(lean520) > 0.02f)
-            lean520 = (float)pow(0.9f, gTimeStep) * lean520;
+            lean520 = pow(0.9f, gTimeStep) * lean520;
         lean520 = 0.0f; // sic: the decayed value is overwritten
     }
 vel:
@@ -1342,7 +1341,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
     if (moving) {
         m_Wobble = TWO_PI;
         this->m_WobbleSpeed =
-            (float)((m_fAnimMovingShiftX * m_fAnimMovingShiftX +*(float*)&m_fAnimMovingShiftY * *(float*)&m_fAnimMovingShiftY) * 20.0 + 0.4);
+            (float)((m_fAnimMovingShiftX * m_fAnimMovingShiftX + m_fAnimMovingShiftY * m_fAnimMovingShiftY) * 20.0 + 0.4);
     }
     CVector* target;
     CVector q;
@@ -1449,14 +1448,14 @@ void CPed::ProcessFootsteps() {
             if (0.0f < cur && !(cur - step > 0.0)) {
                 if (this->m_audio.m_bCanAddEvent) {
                     float v = walk->animId == 0 ? 0.75f : 1.0f;
-                    float r = (float)log10(v);
+                    float r = log10(v);
                     r = (float)(r * 20.0);
                     au->Func_4ed9e0(0x38, r, v, 0, 0, 0, 0);
                 }
             } else if (thr < cur && !(cur - step > thr)) {
                 if (this->m_audio.m_bCanAddEvent) {
                     float v = walk->animId == 0 ? 0.75f : 1.0f;
-                    float r = (float)log10(v);
+                    float r = log10(v);
                     r = (float)(r * 20.0);
                     au->Func_4ed9e0(0x39, r, v, 0, 0, 0, 0);
                 }
@@ -1468,7 +1467,7 @@ void CPed::ProcessFootsteps() {
         if (!(cur < t1) && cur - step < t1) {
             foot = 1;
             if (IsPlayer() && m_playerData) {
-                bool b = (m_playerData->m_pPedClothesDesc)->Func_5bb690();
+                bool b = m_playerData->m_pPedClothesDesc->Func_5bb690();
                 int ms = m_nMoveState;
                 float loud;
                 bool ev = false;
@@ -1553,7 +1552,7 @@ void CPed::AddWeaponModel(int model) {
         RemoveWeaponModel(-1);
     m_pWeaponObject = mi->CreateInstance();
     if (m_pWeaponObject)
-        m_pGunflashObject = (void*)GetFrameFromName((void*)m_pWeaponObject, "gunflash");
+        m_pGunflashObject = GetFrameFromName(m_pWeaponObject, "gunflash");
     else
         m_pGunflashObject = 0;
     mi->AddRef();
@@ -1799,14 +1798,14 @@ void CPed::DoPreRender() {
     CPed* p = this; // only for DoShadowThisFrame(char*) (0x7462e0, RealTimeShadow.cpp)
     CPedIntelligence* intel = m_intelligence;
     if (intel->GetTaskSwim()) {
-        ((CTaskSimpleSwim*)(m_intelligence)->GetTaskSwim())->Func_6b7940(this);
+        ((CTaskSimpleSwim*)m_intelligence->GetTaskSwim())->Func_6b7940(this);
         this->m_pedIK.m_flags &= ~8u;
     } else if (m_intelligence->GetTaskJetPack()) {
-        ((CTaskSimpleJetPack*)(m_intelligence)->GetTaskJetPack())->Func_6a6fd0(this);
+        ((CTaskSimpleJetPack*)m_intelligence->GetTaskJetPack())->Func_6a6fd0(this);
         this->m_pedIK.m_flags &= ~8u;
     }
     if (m_intelligence->GetTaskInAir()) {
-        ((CTaskSimpleInAir*)(m_intelligence)->GetTaskInAir())->Func_6a45f0(this);
+        ((CTaskSimpleInAir*)m_intelligence->GetTaskInAir())->Func_6a45f0(this);
         this->m_pedIK.m_flags &= ~8u;
     } else if ((this->m_pedIK.m_flags >> 3 & 1) || (this->m_pedType != 0 && this->m_pedType != 1 && this->m_pedIK.m_fSlopePitch != 0.0f)) {
         m_pedIK.PitchForSlope();
@@ -1848,7 +1847,7 @@ void CPed::DoPreRender() {
                 char bl = 1;
                 if (this->m_nPedFlags & 0x100) {
                     bl = 0;
-                    CVehicle* v = (((this->m_pVehicle)));
+                    CVehicle* v = this->m_pVehicle;
                     if (v) {
                         int k = v->m_nVehicleSubType;
                         if (k == 10 || k == 9 || k == 2)
@@ -1898,7 +1897,7 @@ void CPed::DoPreRender() {
             nearBlast = 1;
     }
     if (m_pedState == 0x32) {
-        CVehicle* v = (((this->m_pVehicle)));
+        CVehicle* v = this->m_pVehicle;
         if (v) {
             if (v->m_nVehicleType == 9 || (v->m_nVehicleType == 0 && v->IsOpenTopCar()))
                 onBoat = 1;
@@ -1915,12 +1914,12 @@ void CPed::DoPreRender() {
     if (!vest && (nearBlast || onBoat)) {
         float c = 0.0f;
         if (onBoat) {
-            CVehicle* v = (((this->m_pVehicle)));
+            CVehicle* v = this->m_pVehicle;
             CMatrix* m = v->m_matrix;
             c = v->m_vecMoveSpeed.y * m->up.y + v->m_vecMoveSpeed.x * m->up.x + v->m_vecMoveSpeed.z * m->up.z;
         }
         if (nearBlast) {
-            float d = (float)fabs(wobble - 1.0f);
+            float d = fabs(wobble - 1.0f);
             if (c < d)
                 c = d;
         }
@@ -1951,7 +1950,7 @@ void CPed::DoPreRender() {
     }
     CVector axisZ = CVector(0.0f, 0.0f, 1.0f);
     if (0.0f < m_Wobble) {
-        float a = -(float)sin(m_Wobble) * gF_945090_6029;
+        float a = -sin(m_Wobble) * gF_945090_6029;
         m_Wobble = m_Wobble - this->m_WobbleSpeed * gTimeStep;
         if (this->m_pedType != 0 && this->m_pedType != 1) {
             RotateBone_6029(hier, 0x12e, &axisZ, a, 1);
@@ -1962,7 +1961,7 @@ void CPed::DoPreRender() {
     if (0.0f < g_d0d090) {
         float lo = -g_d0d090, hi = g_d0d090;
         float r = (float)(rand() / 32767.0);
-        float a = (float)((float)((hi - lo) * r + lo) * 0.0024999999441206455);
+        float a = (float)(((hi - lo) * r + lo) * 0.0024999999441206455);
         static const int bones[] = {0x2a, 0x34, 0x21, 0x17, 0x20, 0x16, 0x2b, 0x35, 0x22, 0x18, 5};
         for (int k = 0; k < 11; k++)
             RotateBone_6029(hier, bones[k], &axisZ, a, 2);
@@ -2019,7 +2018,7 @@ void CPed::DoPreRender() {
         mult.m_mult[3] = (float)((char)m_playerData->m_nWetness / 100.0 * mult.m_mult[3]);
         gFx.prt_watersplash->AddParticle(&pp, &vel, 0.0f, (&mult), -1.0f, 1.2f, 0.6f, 0);
     }
-    if ((this->m_nPedFlags & 0x100) && ((this->m_pVehicle)))
+    if ((this->m_nPedFlags & 0x100) && this->m_pVehicle)
         m_fContactSurfaceBrightness = this->m_pVehicle->m_fContactSurfaceBrightness;
 }
 
@@ -2053,10 +2052,10 @@ void CPed::Render() {
     if (!(m_flags & 0x80) && (!gRenderingMirror || gMirrorsOn == 2))
         return;
     CTaskManager* tm = &m_intelligence->m_TaskMgr;
-    if ((m_nPedFlags & 0x100) && ((this->m_pVehicle)) && !tm->FindActiveTaskByType(0x2c0) && !tm->FindActiveTaskByType(0x338)) {
+    if ((m_nPedFlags & 0x100) && this->m_pVehicle && !tm->FindActiveTaskByType(0x2c0) && !tm->FindActiveTaskByType(0x338)) {
         if (!(m_nPedFlags & 0x2000))
             return;
-        CVehicle* veh = (((this->m_pVehicle)));
+        CVehicle* veh = this->m_pVehicle;
         int vt = veh->m_nVehicleType;
         if (vt != 9 && veh->m_nVehicleSubType != 2 && !IsPlayer()) {
             CVector* me = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -2082,7 +2081,7 @@ void CPed::Render() {
     bool showWeapon = !(m_playerData && !(m_playerData->m_nPlayerFlags & 0x1000));
     if (m_pWeaponObject && showWeapon && (!(m_physicalFlags & 0x100) || !m_intelligence->GetTaskSwim()) && !m_intelligence->GetTaskHold(0)) {
         Func_600940(this);
-        if ((this->m_nWeaponGunflashAlphaMP1) > 0 || (this->m_nWeaponGunflashAlphaMP2) > 0)
+        if (this->m_nWeaponGunflashAlphaMP1 > 0 || this->m_nWeaponGunflashAlphaMP2 > 0)
             ResetGunFlashAlpha();
     }
     RwObject* att = (RwObject*)this->m_pGogglesObject;
@@ -2102,7 +2101,7 @@ void CPed::Render() {
         RpClumpRender(this->m_pGogglesObject);
     }
     if (m_intelligence->GetTaskJetPack())
-        ((CTaskSimpleJetPack*)((m_intelligence)->GetTaskJetPack()))->RenderJetPack(this);
+        ((CTaskSimpleJetPack*)m_intelligence->GetTaskJetPack())->RenderJetPack(this);
     m_nThirdPedFlags |= 0x20000000;
     type = this->m_pedType;
     if (type == 0 || type == 1)
@@ -2113,7 +2112,7 @@ void CPed::Render() {
 void CPed::SetLook(float a0) {
     if (!(m_nPedFlags & 1536) && m_pedState != 54 && m_pedState != 55 && m_pedState != 63) {
         m_pedState = 3;
-        if ((unsigned)m_nLookTime < gTimeMs) {
+        if (m_nLookTime < gTimeMs) {
             m_fLookDirection = a0;
             m_nPedFlags = m_nPedFlags & -9 | 4;
             if (m_pLookTarget) {
@@ -2153,8 +2152,8 @@ void CPed::Func_603eb0(CEntity* param_2) {
     if (((((this->m_nPedFlags & 0x600) == 0) &&
           (iVar2 = this->m_pedState, iVar2 != 0x36)) &&
          (iVar2 != 0x37)) &&
-        ((iVar2 != 0x3f &&
-          ((this->m_pedState = 2), this->m_nLookTime < gTimeMs)))) {
+        (iVar2 != 0x3f &&
+          ((this->m_pedState = 2), this->m_nLookTime < gTimeMs))) {
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
         puVar1 = &this->m_pLookTarget;
         if (this->m_pLookTarget != 0) {
@@ -2174,7 +2173,7 @@ void CPed::Func_603eb0(CEntity* param_2) {
 
 // 0x603f80
 bool IsPedPoolPointerValid_603f80(CPed* ped) {
-    return (gPedPool)->IsValidPointer(ped);
+    return gPedPool->IsValidPointer(ped);
 }
 
 // 0x603fc0
@@ -2194,11 +2193,11 @@ void CPed::MarkForRemoval() {
                 m_pVehicle->m_typeStatus = (char)m_pVehicle->m_typeStatus & 7 | 0x20;
         }
     } else
-        (veh)->RemovePassenger(this);
+        veh->RemovePassenger(this);
     m_nPedFlags &= ~0x100u;
     if (IsVehiclePointerValid(m_pVehicle) && m_pVehicle)
         ((CEntity*)m_pVehicle)->CleanUpOldReference((CEntity**)&m_pVehicle);
-    m_pVehicle = (CVehicle*)(intptr_t)(0);
+    m_pVehicle = (CVehicle*)(intptr_t)0;
     if (m_createdBy == 2) {
         if (m_pCoverPoint) {
             m_pCoverPoint->Func_638830(this);
@@ -2225,8 +2224,8 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
         return 0;
     if (m_nPedFlags & 0x100)
         return 0;
-    m_attachedTo = (CEntity*)(intptr_t)((intptr_t)entity);
-    entity->RegisterReference((CEntity**)&m_attachedTo);
+    m_attachedTo = entity;
+    entity->RegisterReference((&m_attachedTo));
     m_attachHeadingRange = angle;
     m_attachOffset = offset;
     m_attachType = (short)heading;
@@ -2234,7 +2233,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
     if (pedType == 0 || pedType == 1) {
         m_flags &= ~1u;
     } else if ((entity->m_typeStatus & 7) == 2) {
-        (this->m_ignoredCollisionEntity) = entity;
+        this->m_ignoredCollisionEntity = entity;
     }
     if (m_nSavedWeapon == 0x37) {
         CWeapon* cur = &m_weapons[(int)m_currentWeaponSlot];
@@ -2286,7 +2285,7 @@ CEntity* CPed::Func_6042b0(CEntity* entity, CVector offset, int heading, float a
 // 0x604310
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CPed::DetachFromEntity() {
-    CPed* param_1 = (CPed*)(intptr_t)((intptr_t)this);
+    CPed* param_1 = this;
     CMatrixLink* iVar1;
     float fVar2;
     float fVar3;
@@ -2309,12 +2308,12 @@ void CPed::DetachFromEntity() {
         return;
     }
     if (this->m_pedState != 0x37) {
-        CAnimManager::BlendAnimation((void*)(this->m_rwObject),(int)(this->m_animGroup), (int)(3), (float)(1000.0f));
+        CAnimManager::BlendAnimation((void*)this->m_rwObject, this->m_animGroup, 3, 1000.0f);
         this->m_flags = this->m_flags | 1;
         if (this->m_nSavedWeapon != 0x37) {
             this->m_weapons[this->m_currentWeaponSlot].inClip = 0;
             this->m_weapons[this->m_currentWeaponSlot].total = 0;
-            CWeaponInfo* pWeaponInfo = GetWeaponInfo_7771e0((int)(this->m_nSavedWeapon), (char)('\x01'));
+            CWeaponInfo* pWeaponInfo = GetWeaponInfo_7771e0(this->m_nSavedWeapon, '\x01');
             this->SetCurrentWeaponSlot(pWeaponInfo->slot);
             this->m_weapons[this->m_currentWeaponSlot].total =
                 this->m_attachSavedAmmo;
@@ -2332,7 +2331,7 @@ CPed::CPed(int pedType) : m_fAnimMovingShiftLocalX(0.0f), m_fAnimMovingShiftLoca
     m_physicalFlags |= 0x10000010;
     m_typeStatus = (m_typeStatus & 0xfb) | 3;
     m_createdBy = 1;
-    m_pVehicle = (CVehicle*)(intptr_t)(0);
+    m_pVehicle = (CVehicle*)(intptr_t)0;
     field_52c = 0;
     m_nUnconsciousTimer = 0;
     m_nAttackTimer = 0;
@@ -2345,7 +2344,7 @@ CPed::CPed(int pedType) : m_fAnimMovingShiftLocalX(0.0f), m_fAnimMovingShiftLoca
     m_nWeaponShootingRate = 0x28;
     m_fHeadingChangeRate = 15.0f;
     field_594 = 0;
-    m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
+    m_ignoredCollisionEntity = (CEntity*)(intptr_t)0;
     m_fHeadingChangeBlend = 0.1f;
     m_nSwimmingMoveState = 0;
     m_pFire = 0;
@@ -2368,7 +2367,7 @@ CPed::CPed(int pedType) : m_fAnimMovingShiftLocalX(0.0f), m_fAnimMovingShiftLoca
     m_pedState = 1;
     m_nMoveState = 1;
     m_airResistance = 0.0057142857f;
-    m_pContactEntity = (CEntity*)(intptr_t)(0);
+    m_pContactEntity = (CEntity*)(intptr_t)0;
     m_nBodypartToRemove = (char)0xff;
     m_elasticity = 0.05f;
     m_nPedFlags = (m_nPedFlags & 0xfffe2000) | 0x2000;
@@ -2399,9 +2398,9 @@ CPed::CPed(int pedType) : m_fAnimMovingShiftLocalX(0.0f), m_fAnimMovingShiftLoca
     *(float*)&field_468 = 0.0f;
     m_nWeaponAccuracy = 0x3c;
     m_nLastWeaponDamage = (char)0xff;
-    m_pLastEntityDamage = (CPed*)(intptr_t)(0);
+    m_pLastEntityDamage = (CPed*)(intptr_t)0;
     m_nLastDamageTime = 0;
-    m_attachedTo = (CEntity*)(intptr_t)(0);
+    m_attachedTo = (CEntity*)(intptr_t)0;
     m_attachSavedAmmo = 0;
     field_460 = 0;
     m_nWeaponModelId = -1;
@@ -2418,13 +2417,13 @@ CPed::CPed(int pedType) : m_fAnimMovingShiftLocalX(0.0f), m_fAnimMovingShiftLoca
     m_nWeaponGunflashAlphaMP2 = 0;
     m_nWeaponGunFlashAlphaProgMP2 = 0;
     m_pCoverPoint = 0;
-    m_pEnex = (void*)(intptr_t)(0);
+    m_pEnex = (void*)(intptr_t)0;
     field_798 = -1;
     m_intelligence = new CPedIntelligence(this);
     m_playerData = 0;
     if (m_pedType != 0 && m_pedType != 1) {
         CTaskComplexFacial* t = new CTaskComplexFacial();
-        (&m_intelligence->m_TaskMgr)->SetTaskSecondary((CTask*)(t), 3);
+        (&m_intelligence->m_TaskMgr)->SetTaskSecondary((CTask*)t, 3);
     }
     CTaskSimpleStandStill* t = new CTaskSimpleStandStill(0, 1, 0, 8.0f);
     (&m_intelligence->m_TaskMgr)->SetTask((CTask*)t, 4, 0);
@@ -2467,7 +2466,7 @@ CPed::~CPed() {
     ClearConversationsForPed(this);
     if (m_pVehicle)
         ((CEntity*)m_pVehicle)->CleanUpOldReference((CEntity**)&m_pVehicle);
-    m_pVehicle = (CVehicle*)(intptr_t)(0);
+    m_pVehicle = (CVehicle*)(intptr_t)0;
     if (m_pFire)
         m_pFire->Func_549220();
     if (m_pCoverPoint) {
@@ -2491,7 +2490,7 @@ CPed::~CPed() {
         PedIntelligenceDelete(in);
     }
     if (m_pLookTarget)
-        (m_pLookTarget)->CleanUpOldReference((CEntity**)&m_pLookTarget);
+        m_pLookTarget->CleanUpOldReference((CEntity**)&m_pLookTarget);
     // the members' destructors (weapons, then the three audio entities) run here
 }
 
@@ -2538,7 +2537,7 @@ void CPed::ProcessControl() {
         if (!(FindPlayerCoors_560ce0(&v, -1)->z <= 950.0))
             return;
     }
-    if (((unsigned short)m_randomSeed + gFrameCounter) % 32 == 0)
+    if ((m_randomSeed + gFrameCounter) % 32 == 0)
         PruneReferences();
     int a = GetClumpPluginInt(m_rwObject);
     if (m_nSecondPedFlags & 8) {
@@ -2560,7 +2559,7 @@ void CPed::ProcessControl() {
             int n = ProcessColModels_417140(m_matrix, mcol, veh->m_matrix, vcol, gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 m_nSecondPedFlags &= 0x7fffffff;
-                m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
+                m_ignoredCollisionEntity = (CEntity*)(intptr_t)0;
             }
         } else
             m_nSecondPedFlags = f470 & 0x7fffffff;
@@ -2570,7 +2569,7 @@ void CPed::ProcessControl() {
         if (p->z + 1.5 < m_fCeilingCollisionZ)
             m_nSecondPedFlags &= ~0x200000u;
     }
-    short t = (this->m_nWeaponGunflashAlphaMP1);
+    short t = this->m_nWeaponGunflashAlphaMP1;
     m_nPedFlags &= 0xfffefffd;
     m_fCeilingCollisionZ = 99999.992f;
     m_physicalFlags &= ~0x100u;
@@ -2580,24 +2579,24 @@ void CPed::ProcessControl() {
     if (t > 0) {
         unsigned ms = Func_41cbe0();
         short rate = this->m_nWeaponGunFlashAlphaProgMP1;
-        if ((unsigned)(int)t <= (unsigned)(rate * ms))
-            (this->m_nWeaponGunflashAlphaMP1) = 0;
+        if ((unsigned)(int)t <= (rate * ms))
+            this->m_nWeaponGunflashAlphaMP1 = 0;
         else
-            (this->m_nWeaponGunflashAlphaMP1) = t - (short)(rate * ms);
+            this->m_nWeaponGunflashAlphaMP1 = t - (short)(rate * ms);
     }
-    t = (this->m_nWeaponGunflashAlphaMP2);
+    t = this->m_nWeaponGunflashAlphaMP2;
     if (t > 0) {
         unsigned ms = Func_41cbe0();
         short rate = this->m_nWeaponGunFlashAlphaProgMP2;
-        if ((unsigned)(int)t <= (unsigned)(rate * ms))
-            (this->m_nWeaponGunflashAlphaMP2) = 0;
+        if ((unsigned)(int)t <= (rate * ms))
+            this->m_nWeaponGunflashAlphaMP2 = 0;
         else
-            (this->m_nWeaponGunflashAlphaMP2) = t - (short)(rate * ms);
+            this->m_nWeaponGunflashAlphaMP2 = t - (short)(rate * ms);
     }
     if (!(m_nPedFlags & 1))
         m_nSecondPedFlags &= ~0x200000u;
     if (m_createdBy == 2 && (CPed*)FindPlayerPed(-1) != this) {
-        CPlayerPedData* pd = (FindPlayerPed(-1))->m_playerData;
+        CPlayerPedData* pd = FindPlayerPed(-1)->m_playerData;
         if (gPedGroups[pd->m_nPlayerGroup].membership.IsMember(this))
             m_nFourthPedFlags &= ~0x100u;
     }
@@ -2623,7 +2622,7 @@ void CPed::ProcessControl() {
         if (m_playerData)
             m_vecMoveSpeed.z = 0.25f;
         else {
-            float f = (float)pow(0.95f, gTimeStep);
+            float f = pow(0.95f, gTimeStep);
             CVector v = CVector(f * m_vecMoveSpeed.x, m_vecMoveSpeed.y * f, f * m_vecMoveSpeed.z);
             *(CVector*)(&m_vecMoveSpeed.x) = v;
         }
@@ -2672,7 +2671,7 @@ void CPed::ProcessControl() {
     } else
         PedStatsInit(this, 0);
 said:
-    if ((((unsigned short)m_randomSeed + gFrameCounter) & 0x3fff) == 0 && (m_nFourthPedFlags & 0x400))
+    if (((m_randomSeed + gFrameCounter) & 0x3fff) == 0 && (m_nFourthPedFlags & 0x400))
         Say(0x51, 0, 1.0f, 0, 0, 0);
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(m_nPedFlags & 0x100) && !m_intelligence->GetTaskSwim())
         m_weaponAudio.Func_4f1c70(0x99);
@@ -2681,7 +2680,6 @@ said:
 
 // 0x604ce0
 void CPed::Func_604ce0(float param_2) {
-    CPed* param_1 = this;
     unsigned char bVar1;
     CWeaponInfo* pvVar2;
 
@@ -2695,8 +2693,8 @@ void CPed::Func_604ce0(float param_2) {
     if ((this->m_nPedFlags & 0x4000000) != 0) {
         this->m_pedIK.m_flags = this->m_pedIK.m_flags & 0xfffffffb;
     }
-    bVar1 = this->GetWeaponSkill((int)(param_1->m_weapons[this->m_currentWeaponSlot].type));
-    pvVar2 = GetWeaponInfo_7771e0((int)(param_1->m_weapons[this->m_currentWeaponSlot].type), (char)(bVar1));
+    bVar1 = this->GetWeaponSkill(this->m_weapons[this->m_currentWeaponSlot].type);
+    pvVar2 = GetWeaponInfo_7771e0(this->m_weapons[this->m_currentWeaponSlot].type, (char)bVar1);
     bool bFlag = (bool)((pvVar2->flags >> 1) & 1);
     if (bFlag) {
         this->m_pedIK.m_flags = this->m_pedIK.m_flags | 4;
@@ -2774,23 +2772,22 @@ bool IsPedPointerValid(CPed* ped) {
 
 // 0x604fc0
 void CPed::Func_604fc0() {
-    CPed* param_1 = this;
     CWeaponInfo* pvVar1;
 
     if ((this->m_createdBy != '\x02') &&
-        (param_1->m_weapons[this->m_currentWeaponSlot].type == 0)) {
+        (this->m_weapons[this->m_currentWeaponSlot].type == 0)) {
         switch (this->m_pedType) {
             case 0x11:
             case 0x14:
             case 0x16:
                 if (((this->m_randomSeed & 0x3ff) < 200) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(4, 0x32);
-                    pvVar1 = GetWeaponInfo_7771e0((int)(4), (char)('\x01'));
+                    pvVar1 = GetWeaponInfo_7771e0(4, '\x01');
                     this->SetCurrentWeaponSlot(pvVar1->slot);
                 }
                 if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
-                    pvVar1 = GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
+                    pvVar1 = GetWeaponInfo_7771e0(0x16, '\x01');
                     this->SetCurrentWeaponSlot(pvVar1->slot);
                     return;
                 }
@@ -2807,7 +2804,7 @@ void CPed::Func_604fc0() {
             case 0x10:
                 if (((this->m_randomSeed & 0x3ff) < 400) && (this->m_nDelayedWeapon == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
-                    pvVar1 = GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
+                    pvVar1 = GetWeaponInfo_7771e0(0x16, '\x01');
                     this->SetCurrentWeaponSlot(pvVar1->slot);
                 }
                 break;
@@ -2842,26 +2839,25 @@ template CPed* ObjectPool<CPed>::NewAt(int);
 
 // 0x605100
 void CPed::Func_605100() {
-    CPed* param_1 = this;
     CWeaponInfo* pvW;
 
-    if ((param_1->m_weapons[this->m_currentWeaponSlot].type == 0) &&
+    if ((this->m_weapons[this->m_currentWeaponSlot].type == 0) &&
         (this->m_nDelayedWeapon == 0x37)) {
         if (gCheatActive[77] != '\0') {
-            ((param_1))->SetPendingWeapon(0x1e, 200);
-            pvW = GetWeaponInfo_7771e0((short)(0x1e), (char)('\x01'));
-            ((param_1))->SetCurrentWeaponSlot((int)(pvW->slot));
+            SetPendingWeapon(0x1e, 200);
+            pvW = GetWeaponInfo_7771e0(0x1e, '\x01');
+            SetCurrentWeaponSlot(pvW->slot);
             return;
         }
         if (gCheatActive[78] != '\0') {
-            ((param_1))->SetPendingWeapon(0x23, 200);
-            pvW = GetWeaponInfo_7771e0((short)(0x23), (char)('\x01'));
-            ((param_1))->SetCurrentWeaponSlot((int)(pvW->slot));
+            SetPendingWeapon(0x23, 200);
+            pvW = GetWeaponInfo_7771e0(0x23, '\x01');
+            SetCurrentWeaponSlot(pvW->slot);
             return;
         }
-        ((param_1))->SetPendingWeapon(0x16, 200);
-        pvW = GetWeaponInfo_7771e0((short)(0x16), (char)('\x01'));
-        ((param_1))->SetCurrentWeaponSlot((int)(pvW->slot));
+        SetPendingWeapon(0x16, 200);
+        pvW = GetWeaponInfo_7771e0(0x16, '\x01');
+        SetCurrentWeaponSlot(pvW->slot);
     }
     return;
 }

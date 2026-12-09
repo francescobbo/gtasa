@@ -220,7 +220,7 @@ void Func_53b180() {
 void Func_53b1c0(int param_1) {
     if (param_1 != 0) {
         gClockDay = gClockDay + 1;
-        if (gClockDay > (unsigned char)gDaysInMonth[gClockMonth - 1]) {
+        if (gClockDay > gDaysInMonth[gClockMonth - 1]) {
             gClockDay = 1;
             gClockMonth = gClockMonth + 1;
             if (0xc < gClockMonth) {

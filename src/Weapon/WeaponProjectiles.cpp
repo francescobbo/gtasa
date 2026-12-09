@@ -12,8 +12,6 @@
 #include "ShadowLights.h"
 #include "Maths.h"
 #include "Ped.h"
-#include "RdataConsts.h"
-#include "DraftArg.h"
 #include "FireMgr.h"
 #include "Cam.h"
 #include "AnimAssoc.h"
@@ -37,7 +35,6 @@
 #include "Object.h"
 #include "TaskManager.h"
 #include "Pad.h"
-#include "Speech.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include "DamageCalc.h"
@@ -57,8 +54,6 @@
 #include "VehicleModelInfo.h"
 #include "rw_min.h"
 #include <stdlib.h>
-#include <string.h>
-#include <stdio.h>
 #include <math.h>
 #include "ColData.h"
 #include "ColTriangle.h"
@@ -223,7 +218,7 @@ bool AddBullet_768d80(CEntity* owner, int weapon, CVector pos, CVector speed) {
     }
     gBulletInfos_d14260[i].owner = owner;
     gBulletInfos_d14260[i].weapon = weapon;
-    short damage = ((GetWeaponInfo_7771e0(weapon, 1))->m_nDamage);
+    short damage = GetWeaponInfo_7771e0(weapon, 1)->m_nDamage;
     gBulletInfos_d14260[i].pos.x = pos.x;
     gBulletInfos_d14260[i].speed.x = speed.x;
     gBulletInfos_d14260[i].damage = damage;
@@ -349,7 +344,7 @@ void UpdateBullets_768e40() {
                 d.Normalise();
                 float dot = DotProduct(d, cp.normal);
                 if (dot < 0.0f) {
-                    float ang = (float)((float)asin(-dot) * 180.0 / PI); // 0x8545b0 is _CIasin (was acos: wrong callee)
+                    float ang = (float)(asin(-dot) * 180.0 / PI); // 0x8545b0 is _CIasin (was acos: wrong callee)
                     AudioEngine.ReportBulletHit(hit, cp.surfaceB, &cp.point, ang);
                 }
             }
@@ -793,7 +788,7 @@ bool AddProjectile_76aeb0(CEntity* creator, int type, CVector pos, float force, 
             if (type == 0x27)
                 speed = (float)(speed * 0.5);
             if (creator->m_matrix)
-                heading = (float)atan2(-creator->m_matrix->up.x, creator->m_matrix->up.y);
+                heading = atan2(-creator->m_matrix->up.x, creator->m_matrix->up.y);
             else
                 heading = creator->m_placement.heading;
             if ((creator->m_typeStatus & 7) == 2)
@@ -1013,7 +1008,7 @@ void Func_76cc60() {
             continue;
         r->active = 0;
         if (r->fx) {
-            gFxManager.DestroyFxSystem((CFxSystem*)(r->fx));
+            gFxManager.DestroyFxSystem((CFxSystem*)r->fx);
             r->fx = 0;
         }
         int idx = (CCutsceneObject*)obj - gObjectPool->objects;
@@ -1306,7 +1301,7 @@ void UpdateProjectiles_76bc90() {
         }
         if (gTimeMs > r->endTime && r->endTime) {
             if (r->type == 0x27) {
-                CPed* o = (CPed*)(r->owner);
+                CPed* o = (CPed*)r->owner;
                 if ((o->m_typeStatus & 7) == 3 && o->IsPlayer()) {
                     if (o->m_weapons[o->GetWeaponSlot(0x28)].type != 0x28 ||
                         !o->m_weapons[o->GetWeaponSlot(0x28)].total)
@@ -1433,7 +1428,7 @@ void UpdateProjectiles_76bc90() {
                     turn = (float)(turn * 1.2);
                 if (lockedVeh) {
                     turn = 0.15f;
-                    damp = (float)pow(gHeatSeekDamp_94d988, gTimeStep);
+                    damp = pow(gHeatSeekDamp_94d988, gTimeStep);
                 }
                 mv[0] = damp * mv[0];
                 mv[1] = mv[1] * damp;
@@ -1802,7 +1797,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                 float dot = DotProduct(cp->normal, d);
                 if (dot < 0.0f)
                     AudioEngine.ReportBulletHit(victim, cp->surfaceB, &cp->point,
-                                                (float)((float)asin(-dot) * 180.0 / PI));
+                                                (float)(asin(-dot) * 180.0 / PI));
                 CVector p = *EntPos_76d(victim);
                 float dir[2];
                 dir[0] = start->x - p.x;
@@ -1948,7 +1943,7 @@ void CWeapon::DoBulletImpact(CEntity* owner, CEntity* victim, CVector* start, CV
                 float dot = DotProduct(cp->normal, d);
                 if (dot < 0.0f)
                     AudioEngine.ReportBulletHit(victim, cp->surfaceB, &cp->point,
-                                                (float)((float)asin(-dot) * 180.0 / PI));
+                                                (float)(asin(-dot) * 180.0 / PI));
             }
         }
     } else
@@ -2374,7 +2369,7 @@ void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* 
     dir.y = to[1] - from[1];
     dir.z = to[2] - from[2];
     float sq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-    float len = (float)sqrt(sq);
+    float len = sqrt(sq);
     if (!owner)
         return;
     CEntity* list[32];
@@ -2402,7 +2397,7 @@ void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* 
             w.x = EntPos_76d(e)->x - sp->x;
             w.y = EntPos_76d(e)->y - sp->y;
             w.z = EntPos_76d(e)->z - sp->z;
-            float L = (float)sqrt(w.x * w.x + w.y * w.y + w.z * w.z);
+            float L = sqrt(w.x * w.x + w.y * w.y + w.z * w.z);
             float X;
             if (L >= 5.0) {
                 CVector* sp2 = skip->GetPosition();
@@ -2410,7 +2405,7 @@ void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* 
                 w2.x = EntPos_76d(e)->x - sp2->x;
                 w2.y = EntPos_76d(e)->y - sp2->y;
                 w2.z = EntPos_76d(e)->z - sp2->z;
-                X = (float)sqrt(w2.x * w2.x + w2.y * w2.y + w2.z * w2.z);
+                X = sqrt(w2.x * w2.x + w2.y * w2.y + w2.z * w2.z);
             } else {
                 X = 5.0f;
             }
@@ -2421,7 +2416,7 @@ void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* 
             w.x = EntPos_76d(e)->x - op->x;
             w.y = EntPos_76d(e)->y - op->y;
             w.z = EntPos_76d(e)->z - op->z;
-            float L = (float)sqrt(w.x * w.x + w.y * w.y + w.z * w.z);
+            float L = sqrt(w.x * w.x + w.y * w.y + w.z * w.z);
             score = L * 0.15f + d;
         }
         CVector v1, v2;
@@ -2443,17 +2438,17 @@ void DoDriveByAutoAiming(CPlayerPed* owner, CVehicle* skip, float* from, float* 
     float u;
     if (t > 1.0f) {
         float a = (float)((double)t * (double)PI / 180.0);
-        u = (float)tan(a);
+        u = tan(a);
     } else {
         u = 2.5f;
     }
     if (best < u) {
         float ux = from[0] - to[0], uy = from[1] - to[1], uz = from[2] - to[2];
-        float L1 = (float)sqrt(ux * ux + uy * uy + uz * uz);
+        float L1 = sqrt(ux * ux + uy * uy + uz * uz);
         CEntity* hit = list[bestIdx];
         CVector* ep = EntPos_76d(hit);
         float wx = from[0] - ep->x, wy = from[1] - ep->y, wz = from[2] - ep->z;
-        float L2 = (float)sqrt(wx * wx + wy * wy + wz * wz);
+        float L2 = sqrt(wx * wx + wy * wy + wz * wz);
         float r = L1 / L2;
         float vx = ep->x - from[0], vy = ep->y - from[1], vz = ep->z - from[2];
         float tx = vx * r, ty = vy * r, tz = vz * r;
@@ -2500,7 +2495,7 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0
 extern unsigned char gPlayerIndex;                             // 0xc100bc
 static inline void ReloadSound_770(CPed* owner, unsigned t, int ev) {
     if (t && gPrevTimeInMs < t && t <= gTimeMs)
-        (owner)->m_weaponAudio.Func_4f1c70(ev);
+        owner->m_weaponAudio.Func_4f1c70(ev);
 }
 // 0x770c00
 void CWeapon::Update(CPed* ped) {
@@ -2537,12 +2532,12 @@ void CWeapon::Update(CPed* ped) {
                             anim = GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID());
                         bool busy = ped->m_intelligence->GetTaskUseGun() != 0;
                         if (anim) {
-                            float t = (float)(info->Func_76d590((ped->m_nPedFlags >> 26) & 1) * 0.001f);
+                            float t = (info->Func_76d590((ped->m_nPedFlags >> 26) & 1) * 0.001f);
                             if (t <= anim->currentTime && anim->currentTime - anim->timeStep < t)
-                                (owner)->m_weaponAudio.Func_4f1c70(0x92);
-                            t = (float)(info->Func_76d5c0((ped->m_nPedFlags >> 26) & 1) * 0.001f);
+                                owner->m_weaponAudio.Func_4f1c70(0x92);
+                            t = (info->Func_76d5c0((ped->m_nPedFlags >> 26) & 1) * 0.001f);
                             if (t <= anim->currentTime && anim->currentTime - anim->timeStep < t)
-                                (owner)->m_weaponAudio.Func_4f1c70(0x93);
+                                owner->m_weaponAudio.Func_4f1c70(0x93);
                             if (gTimeMs > (unsigned)field_10 &&
                                 anim->currentTime / anim->hier->totalTime < 0.8999999761581421)
                                 field_10 = gTimeMs;
@@ -3039,7 +3034,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
         dir.Normalise(); // 0x5b3380
         float dot = DotProduct(dir, hit.normal);
         if (dot < 0.0f) {
-            float ang = (float)((float)asin(-dot) * 180.0 / PI); // 0x8545b0 is _CIasin
+            float ang = (float)(asin(-dot) * 180.0 / PI); // 0x8545b0 is _CIasin
             AudioEngine.ReportBulletHit(hitEnt, hit.surfaceB, &hit.point, ang);
         }
     }
@@ -3179,7 +3174,7 @@ void CWeapon::Func_771a90(CVector pos, CVector dir) { // thiscall, ret 0x18
         m_pFxSystem->Func_4b1c70(m);
         m_pFxSystem->SetConstTime(1, 1.0f); // 0x4b1d00
     }
-    RwMatrixDestroy((m));
+    RwMatrixDestroy(m);
 }
 
 // 0x771be0
@@ -3223,7 +3218,7 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
         float deg; // the owner's heading in degrees (the draft dropped it)
         if (owner->m_matrix != 0) {
             CMatrix* om = owner->m_matrix;
-            deg = (float)atan2(-om->up.x, om->up.y); // 0x8547ea is _CIatan2
+            deg = atan2(-om->up.x, om->up.y); // 0x8547ea is _CIatan2
         } else
             deg = owner->m_placement.heading;
         deg = (float)(deg * 180.0 / PI);
@@ -3239,11 +3234,11 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
             l20 = b; // the far end of the aim line (the output at [ebp-0x1c])
         } else {
             float rad = (float)(deg * 0.017453216016292572);
-            dv.x = -(float)sin(rad); // 0x854480
-            dv.y = (float)cos(rad);  // 0x854350
+            dv.x = -sin(rad); // 0x854480
+            dv.y = cos(rad);  // 0x854350
             dv.z = 0.0f;
             if ((owner->m_typeStatus & 7) == 3 && ((CPed*)owner)->m_playerData != 0) {
-                dv.z = -(float)tan(((CPed*)owner)->m_playerData->m_fLookPitch); // 0x857060 is tan (as in Func_515cb0)
+                dv.z = -tan(((CPed*)owner)->m_playerData->m_fLookPitch); // 0x857060 is tan (as in Func_515cb0)
                 (&dv)->Normalise();                           // 0x5b3380
             }
             l20.x = dv.x + org.x;
@@ -3440,7 +3435,7 @@ void CVehicle::FireVehicleWeapon() {
         CMatrix* ent = this->m_matrix;
         float dx = ent->up.x;
         float dy = ent->up.y;
-        float len = (float)sqrt(dx * dx + dy * dy);
+        float len = sqrt(dx * dx + dy * dy);
         if (len < 0.10000000149011612)
             len = 0.1f;
         this->m_nGunFiringTime = now;
@@ -3495,7 +3490,7 @@ void CVehicle::FireVehicleWeapon() {
             Func_770fe0(&from, &to, 0xf);
         }
         AudioEngine.ReportWeaponEvent(0x95, 0x1f, (CEntity*)this); // 0x5130c0
-        unsigned char* cnt = (unsigned char*)&this->m_nAmmoInClip;
+        unsigned char* cnt = (&this->m_nAmmoInClip);
         *cnt = *cnt - 1;
         if (*cnt == 0) {
             *cnt = 0x14;
@@ -3802,9 +3797,9 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
                     t44.Normalise();
                 }
                 float ang = (float)gTimeMs * g_94d9c4;
-                float s = (float)sin(ang);
+                float s = sin(ang);
                 end += Mul_e30(Mul_e30(t50, accuracy), s);
-                float cs = (float)cos(ang);
+                float cs = cos(ang);
                 end += Mul_e30(Mul_e30(t44, accuracy), cs);
                 pd->m_fAttackButtonCounter = (float)(info->m_nDamage / 25.0 + pd->m_fAttackButtonCounter);
             }
@@ -3825,7 +3820,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             if (hit) {
                 float dx = cp.point.x - t34.x;
                 float dy = cp.point.y - t34.y;
-                double dd = (float)sqrt(dx * dx + dy * dy);
+                double dd = sqrt(dx * dx + dy * dy);
                 float rg = Range_e30(info);
                 if (dd <= Func_76de70(hit, ped) * rg) {
                     if (hit)
@@ -3859,7 +3854,7 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
             end.y = end.y - start.y;
             end.z = end.z - start.z;
             float sq = end.x * end.x + end.y * end.y + end.z * end.z;
-            float inv = 1.0f / ((float)sqrt(sq) > 0.009999999776482582 ? (float)sqrt(sq) : 0.01f);
+            float inv = 1.0f / (sqrt(sq) > 0.009999999776482582 ? sqrt(sq) : 0.01f);
             end.x = inv * end.x;
             dir.x = end.x;
             end.y = inv * end.y;
@@ -3894,9 +3889,9 @@ bool CWeapon::FireInstantHit(CEntity* owner, CVector* from, CVector* to, CEntity
                 }
                 t44.Normalise();
                 float ang = (float)gTimeMs * g_94d9c4;
-                float s = (float)sin(ang);
+                float s = sin(ang);
                 end += Mul_e30(Mul_e30(t44, accuracy), s);
-                float cs = (float)cos(ang);
+                float cs = cos(ang);
                 end += Mul_e30(Mul_e30(t50, accuracy), cs);
                 pd->m_fAttackButtonCounter = (float)(info->m_nDamage / 25.0 + pd->m_fAttackButtonCounter);
             } else if (0.0f < accuracy) {
@@ -4438,8 +4433,8 @@ char CWeapon::FireM16_1stPerson(CEntity* owner) { // thiscall (ecx = the weapon)
             fp = 0.0002f;
         else if (this->type == 0x1f)
             fp = 0.0003f;
-        CPed* pl = (CPed*)(FindPlayerPed(-1));
-        if ((pl->m_nPedFlags & 0x4000000) != 0 || ((FindPlayerPed(-1))->m_attachedTo) != 0)
+        CPed* pl = (CPed*)FindPlayerPed(-1);
+        if ((pl->m_nPedFlags & 0x4000000) != 0 || FindPlayerPed(-1)->m_attachedTo != 0)
             fp *= 0.30000001192092896;
 
         int r = (rand() & 0x7f) - 0x40;
@@ -4500,14 +4495,14 @@ char CWeapon::Fire(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg5, CVec
     if (this->field_14b != 0) {
         float heading;
         if (arg2->m_matrix)
-            heading = (float)atan2(-arg2->m_matrix->up.x, arg2->m_matrix->up.y);
+            heading = atan2(-arg2->m_matrix->up.x, arg2->m_matrix->up.y);
         else
             heading = arg2->m_placement.heading;
         float deg = (float)(heading * 180.0 / PI);
         float rad = (float)(deg * 0.017453216016292572);
         double px = arg3->x;
-        arg3->x = (float)(px - (float)sin(rad) * 0.15000000596046448);
-        arg3->y = (float)((float)cos(rad) * 0.15000000596046448 + arg3->y);
+        arg3->x = (float)(px - sin(rad) * 0.15000000596046448);
+        arg3->y = (float)(cos(rad) * 0.15000000596046448 + arg3->y);
     }
     int st = this->state;
     if (st != 0 && st != 1)

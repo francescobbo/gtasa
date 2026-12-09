@@ -51,12 +51,12 @@ void CPedAttractor::ComputeAttractTime(int a0, char a1, float* out) {
 
 // 0x605b20
 float CPedAttractor::ComputeDeltaPos() {
-    return (float)((float)(-m_DeltaPos) + (m_DeltaPos - (float)(-m_DeltaPos)) * (float)(rand() / 32767.0));
+    return ((-m_DeltaPos) + (m_DeltaPos - (-m_DeltaPos)) * (float)(rand() / 32767.0));
 }
 
 // 0x605b70
 float CPedAttractor::ComputeDeltaHeading() {
-    return (float)((float)(-m_DeltaHeading) + (m_DeltaHeading - (float)(-m_DeltaHeading)) * (float)(rand() / 32767.0));
+    return ((-m_DeltaHeading) + (m_DeltaHeading - (-m_DeltaHeading)) * (float)(rand() / 32767.0));
 }
 
 // 0x605bc0

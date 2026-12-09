@@ -326,7 +326,7 @@ void CPtrVec::Func_54c750() {
 
     _Dst = first;
     if (_Dst != last) {
-        memmove((void*)(_Dst), (const void*)last, (size_t)(0));
+        memmove(_Dst, (const void*)last, (size_t)0);
         last = _Dst;
     }
     return;
@@ -447,8 +447,8 @@ void Draft_54c4d0() {
     StreamingEnableTimer();
     AudioEngine.ResetSoundEffects();
     AudioEngine.Restart();
-    AudioEngine.SetMusicMasterVolume((char)gMenu.m_nRadioVolume);
-    AudioEngine.SetEffectsMasterVolume((char)gMenu.m_nSfxVolume);
+    AudioEngine.SetMusicMasterVolume(gMenu.m_nRadioVolume);
+    AudioEngine.SetEffectsMasterVolume(gMenu.m_nSfxVolume);
     AudioEngine.SetBassEnhanceOnOff(gMenu.m_bRadioEq);
     AudioEngine.SetRadioAutoRetuneOnOff(gMenu.m_bRadioAutoSelect);
     AudioEngine.InitialiseRadioStationID((unsigned char)gMenu.m_nRadioStation);

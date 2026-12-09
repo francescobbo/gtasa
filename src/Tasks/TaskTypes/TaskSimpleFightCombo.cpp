@@ -85,7 +85,7 @@ CTaskSimpleFight::~CTaskSimpleFight() {
 bool CTaskSimpleDuck::IsTaskInUseByOtherTasks() {
     if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
          (this->m_DuckAnim != 0)) &&
-        (((1.0 <= this->m_DuckAnim->blendAmount && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1)))) {
+        ((1.0 <= this->m_DuckAnim->blendAmount && (this->field_18[1] == '\0')) && (this->m_ShotWhizzingCounter < 1))) {
         return 0;
     }
     return 1;
@@ -95,7 +95,7 @@ bool CTaskSimpleDuck::IsTaskInUseByOtherTasks() {
 bool CTaskSimpleDuck::StopFireGun() {
     if ((((this->field_1c == 0.0) && (this->m_DuckAnim != 0)) &&
          (1.0 <= this->m_DuckAnim->blendAmount)) &&
-        ((this->field_18[1] == '\0' && (this->m_ShotWhizzingCounter < 1)))) {
+        (this->field_18[1] == '\0' && (this->m_ShotWhizzingCounter < 1))) {
         return 0;
     }
     return 1;
@@ -121,7 +121,7 @@ char CTaskSimpleFight::PickCombo(CPed* ped, int a3) {
         if ((iVar3 != 0x21) && (this->field_a == '\0')) {
             pbVar1 = gAnimAssocGroups[iVar3].block;
             if (pbVar1 == 0) {
-                blockName = CAnimManager::GetAnimBlockName((int)(iVar3));
+                blockName = CAnimManager::GetAnimBlockName(iVar3);
                 pbVar1 = CAnimManager::GetAnimationBlock(blockName);
             }
             if (pbVar1->isLoaded != 0) {
@@ -139,7 +139,7 @@ char CTaskSimpleFight::PickCombo(CPed* ped, int a3) {
             return '\0';
         }
     }
-    puVar2 = GetWeaponInfo_7771e0((short)((short)(unsigned int)param_2->m_weapons[ped->m_currentWeaponSlot].type), (char)('\x01'));
+    puVar2 = GetWeaponInfo_7771e0(((short)(unsigned int)param_2->m_weapons[ped->m_currentWeaponSlot].type), '\x01');
     cStack0000000b = puVar2->m_nBaseCombo;
     if (param_3 == '\f') {
         cStack0000000b = ped->m_nFightingStyle;
@@ -170,11 +170,11 @@ LAB_0063c148:
     }
     pbVar1 = gAnimAssocGroups[this->anim_group].block;
     if (pbVar1 == 0) {
-        blockName = CAnimManager::GetAnimBlockName((int)(this->anim_group));
+        blockName = CAnimManager::GetAnimBlockName(this->anim_group);
         pbVar1 = CAnimManager::GetAnimationBlock(blockName);
     }
     if (pbVar1->isLoaded == 0) {
-        RequestModel_408b00((int)(pbVar1 - gAnimBlocks) + 0x63e7, (unsigned int)(8));
+        RequestModel_408b00((int)(pbVar1 - gAnimBlocks) + 0x63e7, (unsigned int)8);
         if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
             this->field_26 = 0xb;
         }
@@ -197,7 +197,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
 
     bVar1 = gMeleeCombos[this->m_nComboSet - 4].damage[this->combo_move];
     local_8 = (float)bVar1;
-    bVar3 = ((param_2))->IsPlayer();
+    bVar3 = param_2->IsPlayer();
     if (!bVar3) {
         iVar2 = param_2->m_weapons[param_2->m_currentWeaponSlot].type;
         if (iVar2 == 1) {
@@ -211,7 +211,7 @@ long double CTaskSimpleFight::Func_63bfa0(CPed* param_2) {
     if ((param_2->m_playerData->m_nPlayerFlags & 2) != 0) {
         return (long double)5e+01f;
     }
-    fVar4 = (long double)GetStatModifier((int)(4));
+    fVar4 = (long double)GetStatModifier(4);
     return (long double)(float)(fVar4 * (long double)bVar1);
 }
 
@@ -287,7 +287,7 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     if (this->field_26 != 0 || this->m_nComboSet != 0) {
         float sumSq = arg2->m_playerData->m_vecFightMovementX * arg2->m_playerData->m_vecFightMovementX +
                       arg2->m_playerData->m_vecFightMovementY * arg2->m_playerData->m_vecFightMovementY;
-        fightLen = (float)sqrt(sumSq);
+        fightLen = sqrt(sumSq);
     }
     if ((this->field_26 != 0 || this->m_nComboSet != 0) &&
         0.10000000149011612 <= fightLen) {
@@ -355,13 +355,13 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             char cv = this->combo_move;
             if (cv < 0 || cv > 2) return 0;
             arg2->m_audio.Func_4ed9e0(gMeleeCombos[idx].animB[cv], -9.0f, 1.0f, arg3, 0, 0, g_946710[cv]);
-            return (CPed*)(0);
+            return (CPed*)0;
         }
     }
     GetWeaponInfo_7771e0((int)(unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type, 1);
     int iVar4 = this->m_nComboSet - 4;
     unsigned int uVar6 = (int)Func_63bfa0(param_2); // the damage: the function returns it in st0
-    (this->field_14) = 0xff;
+    this->field_14 = 0xff;
     CVector* iVar7 = (arg2->m_matrix == 0) ? (CVector*)&param_2->m_placement : &arg2->m_matrix->pos;
     unsigned int uVar8 = Func_60d170(param_3, iVar7);
     long long local_18 = (long long)uVar8 << 32;
@@ -379,8 +379,8 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         } else if (this->m_nComboSet == 7 && this->combo_move == 1) {
             arg2->m_audio.Func_4ed9e0(gMeleeCombos[iVar4].animA[1], 0.0f, 1.0f, arg3, 0, 0, g_946710[1]);
             int i7 = this->combo_move;
-            float fVar1 = (float)(int)g_946710[i7];
-            if ((int)g_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
+            float fVar1 = (float)g_946710[i7];
+            if (g_946710[i7] < 0) fVar1 = fVar1 + 4294967300.0f;
             uVar8 = gMeleeCombos[iVar4].animA[i7];
             float scaled = fVar1 * (float)2.799999952316284;
             local_18 = (long long)(scaled >= 0 ? scaled + 0.5f : scaled - 0.5f);

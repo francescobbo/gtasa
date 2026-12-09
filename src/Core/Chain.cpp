@@ -893,14 +893,14 @@ void CChain::Func_56da80() {
         } else if (controlled) {
             if (gChainUp) {
                 float ts = gTimeStep;
-                float d = (CPad::GetPad(0))->field_1c * ts * 0.00001f;
+                float d = CPad::GetPad(0)->field_1c * ts * 0.00001f;
                 if (d > 0 && c->field_31c + d < 0.9f)
                     AudioEngine.ReportMissionAudioEventAtEntity(0x68, c->attached, 0, 1.0f);
                 c->field_31c = d + c->field_31c;
             }
             if (gChainDown) {
                 float ts = gTimeStep;
-                float d = (CPad::GetPad(0))->field_20 * ts * 0.00001f;
+                float d = CPad::GetPad(0)->field_20 * ts * 0.00001f;
                 if (d > 0 && c->field_31c - d > 0.01f)
                     AudioEngine.ReportMissionAudioEventAtEntity(0x68, c->attached, 0, 1.0f);
                 c->field_31c = c->field_31c - d;

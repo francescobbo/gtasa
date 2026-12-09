@@ -1241,3 +1241,13 @@ and deleting-destructor callers, then verify their relocations. This evidence
 supports the leaf moves; tiny base constructors still have many required direct
 calls, and some header-defined members still exceed the inliner's caller budget.
 Reports: build/task-header-trials/.
+
+### Boolean getters versus direct bit tests (2026-12-09)
+
+CEmergencyPed::ProcessControl (0x5fa3c0) uses a dword load, shift, then `test al,1`
+for the postponed flag. A direct unsigned-bitfield/mask condition collapses to
+`test byte ptr [this+1c],40`. A normal inline bool getter returning that bitfield
+reproduces the original extraction. The full 120-byte function MATCHes with
+separate GetActiveWeapon calls: binding one reference across Update retains the
+pointer instead of the original's slot reload. Its redundant medic/fireman guard
+also retains different instructions as a switch versus an equivalent && test.

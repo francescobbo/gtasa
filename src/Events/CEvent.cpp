@@ -90,11 +90,11 @@ int GetPedGroupIndex(void* g);  // 0x613a50
 template <class T>
 static inline T& At_4bb(void* base, int off) { return *(T*)((char*)base + off); }
 
-static inline void* Func_61d2d0_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetTaskFighting(); }
+static inline void* Func_61d2d0_4bb(CPed* ped) { return ped->GetIntelligence()->GetTaskFighting(); }
 
-static inline void* Func_61d310_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetTaskUseGun(); }
+static inline void* Func_61d310_4bb(CPed* ped) { return ped->GetIntelligence()->GetTaskUseGun(); }
 
-static inline void* Func_4c1cf0_4bb(CPed* ped) { return (ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
+static inline void* Func_4c1cf0_4bb(CPed* ped) { return ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
 
 static void PushAway_4bb(CPed* p, CEntity* by, float k) {
     float* pb = by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
@@ -294,7 +294,7 @@ void CDelayedEvent::Process() {
         field_8 = -1;
         return;
     }
-    if ((unsigned)field_8 >= (unsigned)gTimeMs)
+    if ((unsigned)field_8 >= gTimeMs)
         return;
     ((CPed*)field_0)->GetIntelligence()->GetEventGroup()->Add(field_4, false);
     Flush();
@@ -615,7 +615,7 @@ CEventObjectCollision::~CEventObjectCollision() {
 // 0x4b4630
 bool CEventObjectCollision::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (((ped->m_attachedTo)))
+    if (ped->m_attachedTo)
         return false;
     if (!m_object)
         return false;
@@ -1067,7 +1067,7 @@ bool CEventGroupEvent::AffectsPed(void* p) { return false; }
 
 // 0x4b5910
 bool CEventGroupEvent::AffectsPedGroup(CPedGroup* group) {
-    return (group)->membership.IsMember(field_c) != 0;
+    return group->membership.IsMember(field_c) != 0;
 }
 
 // 0x4b5930
@@ -1080,7 +1080,7 @@ bool CEventGroupEvent::BaseEventTakesPriorityOverBaseEvent(CEvent* other) {
         return true;
     if (theirsPreferred)
         return false;
-    return (m_GroupEvent)->TakesPriorityOver(((CEventGroupEvent*)other)->m_GroupEvent);
+    return m_GroupEvent->TakesPriorityOver(((CEventGroupEvent*)other)->m_GroupEvent);
 }
 
 // 0x4b59d0
@@ -1571,7 +1571,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
     if (INTEL(ped)->Func_61d280(0x4bf))
         return false;
     if (((CPed*)ped)->m_pedType == 6 && GetEventType() == 27) {
-        if ((FindPlayerWanted(-1))->m_WantedLevel)
+        if (FindPlayerWanted(-1)->m_WantedLevel)
             return false;
         if (m_2dEffect->u.t3.b34 != 5 || !Func_62eac0(((CPed*)ped)->m_modelIndex, m_2dEffect->u.t3.name))
             return false;
@@ -1848,7 +1848,7 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
             ped->m_vecMoveSpeed.x = field_c.x;
             ped->m_vecMoveSpeed.y = field_c.y;
             ped->m_vecMoveSpeed.z = field_c.z;
-            ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)field_38);
+            ped->m_ignoredCollisionEntity = (CEntity*)((intptr_t)field_38);
             return 0xbf;
         case 0x31: {
             ped->m_vecMoveSpeed.x = field_c.x;
@@ -1861,7 +1861,7 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
             ped->ApplyMoveForceXYZ(f * field_18.x, field_18.y * f, 0.0f);
             float hi = ((CVehicle*)field_38)->m_nVehicleSubType == 10 ? 6.0f : 5.0f;
             ped->m_vecMoveSpeed.z = (float)(RandomFloat(3.0f, hi) / 70.0 + ped->m_vecMoveSpeed.z);
-            ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)field_38);
+            ped->m_ignoredCollisionEntity = (CEntity*)((intptr_t)field_38);
             switch ((signed char)field_34) {
                 case 0: anim = 0x1a; break;
                 case 1: anim = 0x17; break;
@@ -1879,7 +1879,7 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
             ped->m_vecMoveSpeed.x = x;
             ped->m_vecMoveSpeed.y = y;
             ped->m_vecMoveSpeed.z = 0.0f;
-            ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)field_38);
+            ped->m_ignoredCollisionEntity = (CEntity*)((intptr_t)field_38);
             return anim;
         }
         case 0x36: {
@@ -1889,7 +1889,7 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
             double f = massRatio * -0.3 * field_24;
             float z = RandomFloat(3.0f, 5.0f);
             ped->ApplyMoveForceXYZ((float)(f * field_18.x), (float)(field_18.y * f), z);
-            ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)field_38);
+            ped->m_ignoredCollisionEntity = (CEntity*)((intptr_t)field_38);
             switch ((signed char)field_34) {
                 case 0: anim = 0x1a; break;
                 case 1: anim = 0x17; break;
@@ -1907,7 +1907,7 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
                     anim = 0x6a;
                     if (s[1] * s[1] + s[0] * s[0] + s[2] * s[2] < 0.09f)
                         PushOffVehicle(ped, (CVehicle*)field_38, -6.0, 5.0);
-                    ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)field_38);
+                    ped->m_ignoredCollisionEntity = (CEntity*)((intptr_t)field_38);
                     return anim;
                 case 1:
                 case 2:
@@ -1919,9 +1919,9 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
                         PushOffVehicle(ped, (CVehicle*)field_38, 8.0, 4.0);
                     } else {
                         anim = 0x19;
-                        ped->m_vecMoveSpeed.x = (float)(s[0] * 0.3f);
-                        ped->m_vecMoveSpeed.y = (float)(s[1] * 0.3f);
-                        ped->m_vecMoveSpeed.z = (float)(s[2] * 0.3f);
+                        ped->m_vecMoveSpeed.x = (s[0] * 0.3f);
+                        ped->m_vecMoveSpeed.y = (s[1] * 0.3f);
+                        ped->m_vecMoveSpeed.z = (s[2] * 0.3f);
                         PushOffVehicle(ped, (CVehicle*)field_38, 6.0, 5.0);
                     }
                     return anim;
@@ -1934,9 +1934,9 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
                         PushOffVehicle(ped, (CVehicle*)field_38, -8.0, 4.0);
                     } else {
                         anim = 0x1b;
-                        ped->m_vecMoveSpeed.x = (float)(s[0] * 0.3f);
-                        ped->m_vecMoveSpeed.y = (float)(s[1] * 0.3f);
-                        ped->m_vecMoveSpeed.z = (float)(s[2] * 0.3f);
+                        ped->m_vecMoveSpeed.x = (s[0] * 0.3f);
+                        ped->m_vecMoveSpeed.y = (s[1] * 0.3f);
+                        ped->m_vecMoveSpeed.z = (s[2] * 0.3f);
                         PushOffVehicle(ped, (CVehicle*)field_38, -6.0, 5.0);
                     }
                     break;
@@ -2039,7 +2039,7 @@ CTask* CEventScriptCommand::CloneScriptTask() {
 // 0x4b8390
 bool CEventScriptCommand::IsValid(CPed* ped) {
     if (ped)
-        return static_cast<CPed*>(ped)->IsAlive();
+        return ped->IsAlive();
     return field_8 || field_4 <= GetLifeTime();
 }
 
@@ -2292,7 +2292,7 @@ int CEventStuckInAir::GetEventPriority() {
 // 0x4b8fa0
 int CEvent::Func_4b8fa0(CPed* p) {
     if (p)
-        return (p)->IsAlive();
+        return p->IsAlive();
     if (!field_8 && GetLifeTime() < field_4)
         return 0;
     return 1;
@@ -2365,7 +2365,7 @@ bool CEventVehicleDamage::AffectsPed(void* p) {
         return false;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         CVehicle* v = ped->m_pVehicle;
-        if (v->IsPassenger(ped) && (ped->m_pVehicle)->m_driver)
+        if (v->IsPassenger(ped) && ped->m_pVehicle->m_driver)
             return false;
     }
     if (field_14 && ((intptr_t)ped->m_pVehicle) == (intptr_t)field_14)
@@ -2468,8 +2468,8 @@ CEventCarUpsideDown::~CEventCarUpsideDown() {
 // 0x4b96f0
 bool CEventCarUpsideDown::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->IsPlayer() && (ped->m_nFourthPedFlags & 0x20000) && (ped->m_nPedFlags & 0x100) && (ped->m_createdBy != 2 || (ped->m_pVehicle && (ped->m_pVehicle)->m_nVehicleType != 5))) {
-        int type = (ped->m_pVehicle)->m_nVehicleType;
+    if (!ped->IsPlayer() && (ped->m_nFourthPedFlags & 0x20000) && (ped->m_nPedFlags & 0x100) && (ped->m_createdBy != 2 || (ped->m_pVehicle && ped->m_pVehicle->m_nVehicleType != 5))) {
+        int type = ped->m_pVehicle->m_nVehicleType;
         if (type != 9 && type != 2)
             return ped->IsAlive();
     }
@@ -2545,7 +2545,7 @@ void CEventVehicleHitAndRun::ReportCriminalEvent(CPed* p) {
     CVehicle* veh = m_vehicle;
     CVector* pos = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     int crime = m_victim->m_pedType == 6 ? 0xb : 10;
-    (FindPlayerWanted(-1))->RegisterCrime(crime, pos, veh->m_driver, false);
+    FindPlayerWanted(-1)->RegisterCrime(crime, pos, veh->m_driver, false);
 }
 
 // sound level heard at pos: Vfunc12 minus 10 log10(d^2) and d / 100 for the distance d (at least
@@ -2609,7 +2609,7 @@ CDelayedGroupEvent::~CDelayedGroupEvent() {
 // 0x4ba480
 void CDelayedGroupEvent::Process() {
     if (field_0) {
-        if ((unsigned)field_c >= (unsigned)gTimeMs)
+        if ((unsigned)field_c >= gTimeMs)
             return;
         CPedGroup* group = FindPedGroupOf((CPed*)field_0);
         if (group) {
@@ -2710,10 +2710,10 @@ bool CEventGunShot::AffectsPed(void* p) {
         return false;
     if (src->m_type == 3 && PedsInSameGroup(ped, (CPed*)src))
         return false;
-    if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle && (ped->m_pVehicle)->IsPassenger(ped) && (ped->m_pVehicle)->m_driver)
+    if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle && ped->m_pVehicle->IsPassenger(ped) && ped->m_pVehicle->m_driver)
         return false;
-    if (ped->m_pedType == 6 && (int)(FindPlayerWanted(-1))->m_WantedLevel > 0) {
-        if ((FindPlayerWanted(-1))->IsInPursuit(ped) || (FindPlayerWanted(-1))->CanCopJoinPursuit(ped)) {
+    if (ped->m_pedType == 6 && FindPlayerWanted(-1)->m_WantedLevel > 0) {
+        if (FindPlayerWanted(-1)->IsInPursuit(ped) || FindPlayerWanted(-1)->CanCopJoinPursuit(ped)) {
             if (m_firedBy != FindPlayerPed(-1))
                 return false;
         }
@@ -2874,7 +2874,7 @@ void CEventDamage::ReportCriminalEvent(CPed* p) {
         pos = EntityPos(m_pSourceEntity);
         crime = ped->m_pedType == 6 ? 0xb : 10;
     }
-    (FindPlayerWanted(-1))->RegisterCrime(crime, pos, ped, police);
+    FindPlayerWanted(-1)->RegisterCrime(crime, pos, ped, police);
 }
 
 // 0x4bb140
@@ -2895,7 +2895,7 @@ bool CEventDamage::AffectsPed(void* p) {
     if (ped == FindPlayerPed(-1)) {
         by = ev->m_pSourceEntity;
         if (by && ((char)by->m_typeStatus & 7) == 3 && ((CPed*)by)->m_pedType == 8 && ev->m_weaponType >= 0x10) {
-            r = (TaskMgrOf_4bb((CPed*)by))->FindActiveTaskByType(1000);
+            r = TaskMgrOf_4bb((CPed*)by)->FindActiveTaskByType(1000);
             if (!r || ((CTaskComplexKillPedOnFoot*)r)->m_PedToKill != (CPed*)ped)
                 return false;
         }
@@ -2930,8 +2930,8 @@ bool CEventDamage::AffectsPed(void* p) {
                 return false;
         }
         by = ev->m_pSourceEntity;
-        if (by && ((char)by->m_typeStatus & 7) == 3 && (TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0()) {
-            CTask* t2 = (TaskMgrOf_4bb((CPed*)by))->Func_6ad8d0();
+        if (by && ((char)by->m_typeStatus & 7) == 3 && TaskMgrOf_4bb((CPed*)by)->Func_6ad8d0()) {
+            CTask* t2 = TaskMgrOf_4bb((CPed*)by)->Func_6ad8d0();
             if (t2->GetTaskType() == 0x403) {
                 float* pf6 = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
                 float* pf5 = by->m_matrix ? &by->m_matrix->pos.x : &by->m_placement.x;
@@ -2972,7 +2972,7 @@ bool CEventDamage::AffectsPedGroup(CPedGroup* g) {
         return true;
     if (!((CPed*)m_pSourceEntity)->GetIntelligence()->GetTaskManager()->Func_6ad8d0())
         return true;
-    if ((((CPed*)m_pSourceEntity)->GetIntelligence()->GetTaskManager()->Func_6ad8d0())->GetTaskType() != 0x403)
+    if (((CPed*)m_pSourceEntity)->GetIntelligence()->GetTaskManager()->Func_6ad8d0()->GetTaskType() != 0x403)
         return true;
     bool result = false;
     CPedGroupMembership* m = &g->membership;
@@ -3022,8 +3022,8 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     ev->m_nAnimID = 0xf;
     if (p->m_nPedFlags & 0x100)
         goto set_bf;
-    if (flag && (TaskMgrOf_4bb(p))->Func_6ad8d0()) {
-        vt = (TaskMgrOf_4bb(p))->Func_6ad8d0();
+    if (flag && TaskMgrOf_4bb(p)->Func_6ad8d0()) {
+        vt = TaskMgrOf_4bb(p)->Func_6ad8d0();
         if (!vt->MakeAbortable(p, 1, (CEvent*)ev))
             goto set_bf;
     }
@@ -3037,8 +3037,8 @@ void CEventDamage::ComputeDeathAnim(CPed* ped, int a) {
     p->GetBonePosition_600510((CVector*)vec, 5, false);
     {
         float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-        if (vec[2] < pp[2] - 0.20000000298023224 && (TaskMgrOf_4bb(p))->GetSimplestActiveTask()) {
-            CTask* tk = (TaskMgrOf_4bb(p))->GetSimplestActiveTask();
+        if (vec[2] < pp[2] - 0.20000000298023224 && TaskMgrOf_4bb(p)->GetSimplestActiveTask()) {
+            CTask* tk = TaskMgrOf_4bb(p)->GetSimplestActiveTask();
             if (tk->GetTaskType() == 0xcf || tk->GetTaskType() == 0xcd) {
                 ev->m_bFallDown = 1;
                 ev->m_nAnimID = (FirstAssocWithFlag(((void*)p->m_rwObject), 0x800) ? 3 : 0) + 0x24;
@@ -3235,7 +3235,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     }
     cc = ev->m_ucDirection;
     p->GetBonePosition_600510((CVector*)vec, 5, false);
-    CTask* piv = (TaskMgrOf_4bb(p))->GetSimplestActiveTask();
+    CTask* piv = TaskMgrOf_4bb(p)->GetSimplestActiveTask();
     {
         float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
         bool cond = pp[2] <= vec[2] || p->IsPlayer() || piv == 0 ||
@@ -3374,8 +3374,8 @@ L_bdcd:
         ev->m_nAnimID = 0xbf;
     }
 L_c28d:
-    if (flag && (TaskMgrOf_4bb(p))->Func_6ad8d0()) {
-        CTask* vt = (TaskMgrOf_4bb(p))->Func_6ad8d0();
+    if (flag && TaskMgrOf_4bb(p)->Func_6ad8d0()) {
+        CTask* vt = TaskMgrOf_4bb(p)->Func_6ad8d0();
         if (!vt->MakeAbortable(p, 1, (CEvent*)ev)) {
             ev->m_bFallDown = 0;
             ev->m_nAnimGroup = 0;
@@ -3424,7 +3424,7 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
         moveState == 1 || ((CPed*)ped)->m_attachedTo || object->m_attachedTo == ped ||
         (object->m_physicalFlags & 0x20))
         return false;
-    CColModel* bounds = gModelInfos[(object->m_modelIndex)]->m_pColModel; // the col model's bounding box (min, max)
+    CColModel* bounds = gModelInfos[object->m_modelIndex]->m_pColModel; // the col model's bounding box (min, max)
     if (!(0.01 <= bounds->m_vecMax.x - bounds->m_vecMin.x && 0.01 <= bounds->m_vecMax.y - bounds->m_vecMin.y &&
           0.01 <= bounds->m_vecMax.z - bounds->m_vecMin.z))
         return false;
@@ -3489,7 +3489,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
     // the bike's heading (atan2(-forward.x, forward.y), else the placement's), turned round when upside down
     float h;
     CMatrixLink* bm = bike->m_matrix;
-    float bh = bm ? (float)atan2(-bm->up.x, bm->up.y) : bike->m_placement.heading;
+    float bh = bm ? atan2(-bm->up.x, bm->up.y) : bike->m_placement.heading;
     if (0.0f <= bm->at.z)
         h = bh;
     else
@@ -3563,7 +3563,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
 done:
     p->m_nSecondPedFlags |= 0x80000000u;
     if (p->m_standingOnEntity) {
-        (p->m_standingOnEntity)->CleanUpOldReference(&p->m_standingOnEntity);
+        p->m_standingOnEntity->CleanUpOldReference(&p->m_standingOnEntity);
         p->m_standingOnEntity = nullptr;
     }
     p->m_nPedFlags &= 0xfffffffcu;
@@ -3585,7 +3585,7 @@ void CEventKnockOffBike::ReportCriminalEvent(CPed* p) {
         pos = &ped->m_matrix->pos;
     else
         pos = (CVector*)&ped->m_placement; // x, y, z lead the transform
-    (FindPlayerWanted(-1))->RegisterCrime(5, pos, ped, false);
+    FindPlayerWanted(-1)->RegisterCrime(5, pos, ped, false);
 }
 
 // 0x4bcba0
@@ -3596,7 +3596,7 @@ bool CEventGunAimedAt::AffectsPed(void* p) {
         CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (ped->GetIntelligence()->IsInSeeingRange(pos) && ped->IsAlive() && !PedsInSameGroup(ped, m_AimedBy)) {
             if (ped->m_nPedFlags & 0x100) {
-                if (ped->m_pVehicle && (ped->m_pVehicle)->IsPassenger(ped) && (ped->m_pVehicle)->m_driver)
+                if (ped->m_pVehicle && ped->m_pVehicle->IsPassenger(ped) && ped->m_pVehicle->m_driver)
                     return false;
             }
             if (ped->m_pedType == 6)
@@ -3647,7 +3647,7 @@ void CEventVehicleDamage::ReportCriminalEvent(CPed* p) {
         return;
     CEntity* e = m_attacker;
     CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-    (FindPlayerWanted(-1))->RegisterCrime(8, pos, ped, police);
+    FindPlayerWanted(-1)->RegisterCrime(8, pos, ped, police);
 }
 
 // 0x4bce00
@@ -4112,7 +4112,7 @@ bool InformGroupEventQueueAdd(CPed* ped, CPedGroup* group, CEventEditableRespons
     for (int i = 0; i < 8; i++) {
         CDelayedGroupEvent* e = &gDelayedGroupEvents[i];
         if (e->field_0 == ped) {
-            if (ev->GetEventType() == (e->field_8)->GetEventType())
+            if (ev->GetEventType() == e->field_8->GetEventType())
                 return false;
         } else if (slot == -1 && !e->field_8)
             slot = i;
@@ -4123,7 +4123,7 @@ bool InformGroupEventQueueAdd(CPed* ped, CPedGroup* group, CEventEditableRespons
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->ComputeResponseTaskTypeForGroup(group);
         int idx = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
-        if (!gPedGroups[idx].membership.IsMember(ped) && ped->m_createdBy != 2 &&((((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
+        if (!gPedGroups[idx].membership.IsMember(ped) && ped->m_createdBy != 2 &&(((CEventAcquaintancePed*)ev)->m_AcquaintancePed->m_nPedFlags & 0x100)) {
             delay = 5000;
             if (200 == ev->field_e)
                 delay = 0;

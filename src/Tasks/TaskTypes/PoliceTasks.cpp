@@ -189,7 +189,7 @@ void CTaskComplexPolicePursuit::Func_6b8cf0(CPed* ped) {
     CWanted* wanted = FindPlayerWanted(-1);
     if (wanted->m_WantedLevel < 2 || CurrentSlot_6b8810(ped) != 0) {
         if (wanted->m_WantedLevel != 1) return;
-        if ((intptr_t)(FindPlayerPed(-1))->m_standingOnEntity != 0) return;
+        if ((intptr_t)FindPlayerPed(-1)->m_standingOnEntity != 0) return;
         if (ped->m_pedState == 0x31) return;
         if (ped->Func_5fb3e0(3)) {
             if (GetWeaponInfo_7771e0(CurrentSlot_6b8810((CPed*)FindPlayerPed(-1)), 1)->fireType != 1 &&
@@ -200,9 +200,9 @@ void CTaskComplexPolicePursuit::Func_6b8cf0(CPed* ped) {
         }
     }
     if (ped->Func_5fb3e0(0x19))
-        (ped)->SetCurrentWeapon(0x19);
+        ped->SetCurrentWeapon(0x19);
     else
-        (ped)->SetCurrentWeapon(0x16);
+        ped->SetCurrentWeapon(0x16);
 }
 
 // 0x6b8e00
@@ -215,7 +215,7 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(CPlaceable* ped) {
         if (!cand) continue;
         CMatrixLink* owner = cand->m_matrix;
         float* at = owner ? &owner->pos.x : &cand->m_placement.x;
-        float* from = &(ped)->GetPosition()->x;
+        float* from = &ped->GetPosition()->x;
         float dx = at[0] - from[0];
         float dy = at[1] - from[1];
         float dz = at[2] - from[2];
@@ -291,7 +291,7 @@ CTask* CTaskComplexKillCriminal::Func_6b9200(int taskType, CPed* ent, char force
         result = new CTaskComplexKillPedOnFoot(owner, -1, 0, 0, 0, 1);
     } else {
         if (taskType != 0x3fe) {
-            if (taskType == 0x516 && owner) (owner)->SetPedDefaultDecisionMaker();
+            if (taskType == 0x516 && owner) owner->SetPedDefaultDecisionMaker();
             return 0;
         }
         result = new CTaskSimpleGangDriveBy((CEntity*)owner, 0, 70.0f, 0x46, 8, 0);
@@ -617,7 +617,7 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
     if (b->m_nVehicleType == 5 || b->m_nVehicleSubType == 4 || b->m_nVehicleSubType == 3)
         goto L716;
     if (CurWeapon_76dcb0(ped) == 0) {
-        if ((FindPlayerWanted(-1))->IsClosestCop(p, 2) != 0)
+        if (FindPlayerWanted(-1)->IsClosestCop(p, 2) != 0)
             goto L8a9;
     } else {
     L8a9:
@@ -640,7 +640,7 @@ apply:
     if (ped != 0 && ped->IsPlayer() != 0) {
         // sic: the original calls 0x560f00 twice here; the 2nd call's result is unused
         if (FindPlayerWanted(-1)->m_NumCopsInPursuit == 1)
-            (p)->Say(199, 0, 1.0f, 0, 0, 0);
+            p->Say(199, 0, 1.0f, 0, 0, 0);
         else
             FindPlayerWanted(-1);
     }
@@ -653,7 +653,7 @@ apply:
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     CCopPed* cop = m_Pursuer;
     if (cop && FindPlayerPed(-1))
-        (FindPlayerWanted(-1))->RemovePursuitCop(cop);
+        FindPlayerWanted(-1)->RemovePursuitCop(cop);
     if (ped_to_arrest)
         ((CEntity*)ped_to_arrest)->CleanUpOldReference((CEntity**)&ped_to_arrest);
 }
@@ -712,17 +712,17 @@ void CTaskSimpleArrestPed::StartArrestAnim(CPed* param_2) {
     CPlayerPedData* pPlayerData;
     CPed** ppArrestingCop;
 
-    pvVar4 = CAnimManager::BlendAnimation((void*)((void*)param_2->m_rwObject), (int)(0), (int)(0x8b), (float)(4.0f));
+    pvVar4 = CAnimManager::BlendAnimation(((void*)param_2->m_rwObject), 0, 0x8b, 4.0f);
     this->m_Assoc = pvVar4;
     pvVar4->flags = pvVar4->flags | 1;
     this->m_Assoc->SetDeleteCallback(Func_6b89c0, (CTaskSimple*)param_1);
     bVar3 = this->m_Ped->IsPlayer();
     if (bVar3) {
-        param_2->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
+        param_2->Say((short)0xd, 0, (float)1.0, '\x01', '\x01', '\x01');
     }
     bVar3 = this->m_Ped->CanSetPedState();
     if (bVar3) {
-        this->m_Ped->SetPedState((int)(0x3f));
+        this->m_Ped->SetPedState(0x3f);
     }
     if (param_2->m_pedType == 6) {
         iVar2 = this->m_Ped->m_pedType;
@@ -735,7 +735,7 @@ void CTaskSimpleArrestPed::StartArrestAnim(CPed* param_2) {
     }
     puVar1 = &this->m_Ped->m_nThirdPedFlags;
     *puVar1 = *puVar1 | 0x40;
-    param_2->SetPedState((int)(0x31));
+    param_2->SetPedState(0x31);
     return;
 }
 
@@ -782,7 +782,7 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(CPed* p_param_2) {
         pvVar3 = FindPlayerPed(-1);
         if (pvVar3 != (void*)0x0) {
             pvVar3 = FindPlayerWanted(-1);
-            ((CWanted*)(pvVar3))->RemovePursuitCop(param_2);
+            ((CWanted*)pvVar3)->RemovePursuitCop(param_2);
         }
     } else {
         bVar1 = Func_760870();
@@ -807,8 +807,8 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(CPed* p_param_2) {
         Func_6b8f40(param_2);
     }
 LAB_006b9009:
-    ((pvVar2))->RemoveExcessPursuitCops();
-    return ((pvVar2))->IsInPursuit((CPed*)(intptr_t)((intptr_t)param_2)); // eax of the last call is the result
+    pvVar2->RemoveExcessPursuitCops();
+    return pvVar2->IsInPursuit((CPed*)((intptr_t)param_2)); // eax of the last call is the result
 }
 
 // 0x6b9020
@@ -866,7 +866,7 @@ bool CTaskComplexCopInCar::MakeAbortable(CPed* a1, int a2, CEvent* a3) {
         // type 9 is CEventDamage (its GetEventType): +0x40 = response.field_8, +0xc = m_bAddToEventGroup
         if (a3->GetEventType() == 9 && ((CEventDamage*)a3)->response.field_8 != 0 &&
             ((CEventDamage*)a3)->m_bAddToEventGroup != 0 && (a1->m_nPedFlags & 0x100) != 0 &&
-            (a1)->m_pVehicle == field_c && field_c != 0 &&
+            a1->m_pVehicle == field_c && field_c != 0 &&
             field_c->IsDriver(a1)) {
             CVehicle* veh = field_c;
             veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
@@ -1297,7 +1297,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
     char cVar5 = 0;
     CTask* owner = local_20;
 
-    if ((this->m_Criminal) != 0) {
+    if (this->m_Criminal != 0) {
         tgt = this->m_Criminal;
         if (tgt->IsPlayer()) return 0;
         iVar6 = tgt->m_pedType;
@@ -1310,7 +1310,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
     // the player's record: FindPlayerPed(-1) -> *(+0x480) -> first word
     CWanted* playerWanted = 0;
     {
-        CPed* pl = (CPed*)(FindPlayerPed(-1));
+        CPed* pl = (CPed*)FindPlayerPed(-1);
         CPlayerPedData* pp = pl->m_playerData;
         playerWanted = pp ? pp->m_pWanted : 0;
     }
@@ -1318,7 +1318,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
         // sic: Ghidra passes ped as a second argument to FindPlayerWanted here, which is not modelled
         CWanted* w = FindPlayerWanted(-1);
         cVar5 = w->CanCopJoinPursuit(ped);
-        if (cVar5 != 0 && (owner->MakeAbortable(ped, 1, 0)) != false) return 0;
+        if (cVar5 != 0 && owner->MakeAbortable(ped, 1, 0) != false) return 0;
     }
     if (g_bffc28.m_bEnableAmbientCrime == 0) return 0;
 

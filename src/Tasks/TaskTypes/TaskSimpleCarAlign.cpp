@@ -69,7 +69,7 @@ bool CTaskSimpleCarAlign::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 bool CTaskSimpleCarAlign::SetPedPosition(void* p) {
     CVector doorPos;
     Func_674f20(&doorPos, m_veh, this->m_door);
-    (this->m_lineUpTask)->Func_677940((CPed*)p, m_veh, this->m_anim);
+    this->m_lineUpTask->Func_677940((CPed*)p, m_veh, this->m_anim);
     return true;
 }
 

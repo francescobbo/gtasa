@@ -442,7 +442,7 @@ void RenderScreenEffects() {
         }
         gTimeScale = 0.0f;
         if (n < 10) {
-            unsigned char a = (unsigned char)(int)((float)(unsigned)(0xff - n * 0xff / 10) * 0.65f);
+            unsigned char a = (unsigned char)(int)((float)(0xff - n * 0xff / 10) * 0.65f);
             RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDONE);
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDONE);
             float H = (float)gScreenH, W = (float)gScreenW;
@@ -605,11 +605,11 @@ bool C3dMarker::Init(intptr_t id, unsigned short type, float size, unsigned char
     mat.SetUnity();
     void* src = 0;
     if (type == 2)
-        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[1]), GetAtomic_74e650, &src);
+        RpClumpForAllAtomics((RpClump *)gMarkerClumps[1], GetAtomic_74e650, &src);
     else if (type == 3)
-        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[0]), GetAtomic_74e650, &src);
+        RpClumpForAllAtomics((RpClump *)gMarkerClumps[0], GetAtomic_74e650, &src);
     else
-        RpClumpForAllAtomics((RpClump *)(gMarkerClumps[type]), GetAtomic_74e650, &src);
+        RpClumpForAllAtomics((RpClump *)gMarkerClumps[type], GetAtomic_74e650, &src);
     RpAtomic* at = RpAtomicClone((RpAtomic *)src);
     RpAtomicSetFrame(at, RwFrameCreate());
     SetAtomicRenderCB(at, 0);
@@ -675,9 +675,9 @@ void C3dMarker::Render() {
             up.y = 0.0f;
             up.z = 1.0f;
             CVector tmp, a, b;
-            a = (tmp = CrossProduct(up, *(n)));
+            a = (tmp = CrossProduct(up, *n));
             a.Normalise();
-            b = (tmp = CrossProduct(*(n), a));
+            b = (tmp = CrossProduct(*n, a));
             b.Normalise();
             rot.right = a;
             rot.up = b;
@@ -718,7 +718,7 @@ CBaseModelInfo* GetAtomicModelInfo(RpAtomic* atomic); // 0x7668f0 the atomic's m
 // RpClumpForAllAtomics callback: drops the model info reference of the atomic
 // 0x74ead0
 RpAtomic* Func_74ead0(RpAtomic* atomic, void* data) {
-    (GetAtomicModelInfo(atomic))->RemoveRef();
+    GetAtomicModelInfo(atomic)->RemoveRef();
     return atomic;
 }
 
@@ -738,7 +738,7 @@ void ShutdownMarkers3d_74eb10() {
             m->type = 0x101; // type free; the dword write also cleared placed and m_IsActive
             m->placed = 0;
             m->m_IsActive = 0;
-            RwFrame* frame = (m->atomic)->parent;
+            RwFrame* frame = m->atomic->parent;
             RpAtomicDestroy(m->atomic);
             RwFrameDestroy(frame);
             m->atomic = 0;
@@ -746,8 +746,8 @@ void ShutdownMarkers3d_74eb10() {
     }
     for (int i = 0; i < 7; i++) {
         if (gMarkerClumps[i]) {
-            RpClumpForAllAtomics((RpClump *)(gMarkerClumps[i]), Func_74ead0, 0);
-            RpClumpDestroy((RpClump *)(gMarkerClumps[i]));
+            RpClumpForAllAtomics((RpClump *)gMarkerClumps[i], Func_74ead0, 0);
+            RpClumpDestroy((RpClump *)gMarkerClumps[i]);
             for (int k = 0; k < 7; k++)
                 if (i != k && gMarkerClumps[k] == gMarkerClumps[i])
                     gMarkerClumps[k] = 0;

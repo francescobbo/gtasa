@@ -380,7 +380,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 if (f & 0x40000) {
                     v->m_flags = f & ~0x40000u;
                     if (!v->IsStaticOrWaitingForCollision())
-                        (v)->AddToMovingList();
+                        v->AddToMovingList();
                 }
             }
             return 0;
@@ -492,7 +492,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             v.x = (float)(v.x * 0.02);
             v.y = (float)(v.y * 0.02);
             v.z = (float)(v.z * 0.02);
-            if (!(o->m_flagBits.bit2)) {
+            if (!o->m_flagBits.bit2) {
                 CVector dir = o->m_vecMoveSpeed;
                 dir.Normalise();
                 CVector dirCopy = dir;
@@ -554,7 +554,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 ok = 0;
             } else {
                 X = d1 == 0.0 ? A : (float)((double)(float)((double)k1 - k2) / den);
-                Y = dy1 == 0.0 ? B : (float)(num / den);
+                Y = dy1 == 0.0 ? B : (num / den);
                 float xlo1 = A < C ? A : C, xhi1 = A < C ? C : A;
                 float ylo1 = B < D ? B : D, yhi1 = B < D ? D : B;
                 float xlo2 = E < G ? E : G, xhi2 = E < G ? G : E;
@@ -587,7 +587,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             float dot = x1 * x2 + y1 * y2;
             float la = (float)sqrt((double)(x1 * x1 + y1 * y1)); // double sqrt (0x853d40), as the original
             float lb = (float)sqrt((double)(x2 * x2 + y2 * y2));
-            float a = (float)acos(dot / (lb * la));
+            float a = acos(dot / (lb * la));
             gScriptParams[0].fParam = (float)(a * 180.0 / PI);
             StoreParameters(1);
             return 0;
@@ -611,7 +611,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 if (f & 0x40000) {
                     v->m_flags = f & ~0x40000u;
                     if (!v->IsStaticOrWaitingForCollision())
-                        (v)->AddToMovingList();
+                        v->AddToMovingList();
                 }
             }
             return 0;
@@ -640,7 +640,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         }
         case 0x59f: { // object (handle) speed * 50 -> x, y, z
             CollectParameters(1);
-            float* s = &(gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_vecMoveSpeed.x;
+            float* s = &gObjectPool->GetAtRef(gScriptParams[0].iParam)->m_vecMoveSpeed.x;
             gScriptParams[0].fParam = (float)(s[0] * 50.0);
             gScriptParams[1].fParam = (float)(s[1] * 50.0);
             gScriptParams[2].fParam = (float)(s[2] * 50.0);
@@ -651,7 +651,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(1);
             CObject* o = (CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
             CVector t = o->m_vecTurnSpeed, r;
-            t = (r = Multiply3x3_VM(t, *(o->m_matrix)));
+            t = (r = Multiply3x3_VM(t, *o->m_matrix));
             gScriptParams[0].fParam = (float)(t.x * 50.0);
             gScriptParams[1].fParam = (float)(t.y * 50.0);
             gScriptParams[2].fParam = (float)(t.z * 50.0);

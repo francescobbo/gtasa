@@ -49,6 +49,7 @@ struct CEntityFlags {
 // slot names from behaviour (Entity.cpp)
 class CEntity : public CPlaceable { // vtable 0x8ae4b4
 public:
+    bool GetWasPostponed() const { return m_flagBits.bit6; }
     int IsPhysical();                                                                // 0x4e4770: vehicle, ped, or object
     void SetType(char type);                                                         // 0x4e9a70
     void SetFlagBit12_552(unsigned char value);                                      // 0x552f90

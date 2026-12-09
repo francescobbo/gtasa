@@ -19,7 +19,7 @@ void MoveRec_759870(CStencilShadowObject** from, CStencilShadowObject** to, CSte
 CStencilShadowObject* CStencilShadowObject::Init_759f90(CEntity* id, unsigned char kind) {
     if (kind == 0 || kind > 2)
         return 0;
-    CColData* sd = (id)->GetColModel()->m_pColData;
+    CColData* sd = id->GetColModel()->m_pColData;
     if (!sd || !(sd->field_7 & 4))
         return 0;
     int n = sd->m_nNumShadowTriangles;

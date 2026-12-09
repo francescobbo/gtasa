@@ -326,7 +326,7 @@ bool Func_6376d0(RwCamera* param_1) {
         if (g_ca3dec <= gGlobalDraft_946600) {
             gGlobalDraft_946600 = 0;
         }
-        uVar1 = GlobalBulkCall_637600(param_1, (int)(gGlobalDraft_946600));
+        uVar1 = GlobalBulkCall_637600(param_1, (int)gGlobalDraft_946600);
         return uVar1 != 0;
     }
     return false;
@@ -341,7 +341,7 @@ bool Func_637710(RwCamera* param_1) {
         if (gGlobalDraft_946600 < 0) {
             gGlobalDraft_946600 = g_ca3dec + -1;
         }
-        uVar1 = GlobalBulkCall_637600(param_1, (int)(gGlobalDraft_946600));
+        uVar1 = GlobalBulkCall_637600(param_1, (int)gGlobalDraft_946600);
         return uVar1 != 0;
     }
     return false;

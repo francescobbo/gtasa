@@ -432,8 +432,8 @@ void CShadowCamera::ReInitRaster() {
 // far plane 2 * size, near plane size / 1000, view window size x size; the camera
 // 0x744ba0
 void* CShadowCamera::SetSize(float size) {
-    RwCameraSetFarClipPlane(camera, (float)(size + size));
-    RwCameraSetNearClipPlane(camera, (float)(size * 0.001f));
+    RwCameraSetFarClipPlane(camera, (size + size));
+    RwCameraSetNearClipPlane(camera, (size * 0.001f));
     float vw[2];
     vw[0] = size;
     vw[1] = size;
@@ -465,7 +465,7 @@ void* CShadowCamera::SetCenter(CVector* c) {
     (&m->pos)->x = (&m->pos)->x + (&m->at)->x * k;
     (&m->pos)->y = k * (&m->at)->y + (&m->pos)->y;
     (&m->pos)->z = k * (&m->at)->z + (&m->pos)->z;
-    RwMatrixUpdate((m));
+    RwMatrixUpdate(m);
     RwFrameUpdateObjects(frame);
     RwFrameOrthoNormalize(frame);
     return camera;
@@ -1161,7 +1161,7 @@ CEntity* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float maxX, 
         if ((short)e->m_ScanCode == (short)gScanCode)
             continue;
         e->m_ScanCode = gScanCode;
-        if (!(e->m_flags & 1) || (skip1e && (e->m_flags & 0x10000)) || ((unsigned char)e->m_areaCode != (unsigned char)gCurrArea && e->m_areaCode != 0xd))
+        if (!(e->m_flags & 1) || (skip1e && (e->m_flags & 0x10000)) || (e->m_areaCode != (unsigned char)gCurrArea && e->m_areaCode != 0xd))
             continue;
         if (upright) {
             if (!e->m_matrix) {

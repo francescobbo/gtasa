@@ -143,7 +143,7 @@ void CDirectory::ReadDirFile(const char* name) {
 // 0x541d20
 bool CRecordBuffer::SaveToFile(const char* fileName) {
     FILE* file = FileOpenWrite(fileName);
-    int written = (int)(FileWrite(file, records, count << 5));
+    int written = FileWrite(file, records, count << 5);
     FileClose(file);
     return written == (int)(count << 5);
 }

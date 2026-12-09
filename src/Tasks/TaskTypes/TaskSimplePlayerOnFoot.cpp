@@ -116,7 +116,7 @@ tail:
     gCamera.ClearPlayerWeaponMode();
     Func_775fa0(ped->m_pedType);
     if (ped->m_pTargetedObject)
-        (ped->m_pTargetedObject)->CleanUpOldReference((CEntity**)&ped->m_pTargetedObject);
+        ped->m_pTargetedObject->CleanUpOldReference((CEntity**)&ped->m_pTargetedObject);
     ped->m_pTargetedObject = 0;
     return r;
 }
@@ -268,7 +268,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             CTask* task = new CTaskSimpleFight(ped->m_pTargetedObject, mode, 2000);
             tm->SetTaskSecondary(task, 0);
         } else if (intel->GetTaskFighting()) {
-            ((CTaskSimpleFight*)(tm->GetTaskSecondary(0)))->Func_63be20(ped->m_pTargetedObject, mode);
+            ((CTaskSimpleFight*)tm->GetTaskSecondary(0))->Func_63be20(ped->m_pTargetedObject, mode);
         }
         goto tail;
     melee_idle:
@@ -299,7 +299,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
     }
     if (!pad->GetWeapon(ped)) {
         if (intel->GetTaskThrow())
-            ((CTaskSimpleThrowProjectile*)(tm->GetTaskSecondary(0)))->Func_63f430(1, 0, 0);
+            ((CTaskSimpleThrowProjectile*)tm->GetTaskSecondary(0))->Func_63f430(1, 0, 0);
         goto tail;
     }
     if (ped->m_nMoveState == 7 || (char)ped->m_playerData->m_nChosenWeapon != ped->m_currentWeaponSlot)
@@ -324,7 +324,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
                 tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
             } else if (intel->GetTaskUseGun()) {
-                ((CTaskSimpleUseGun*)(tm->GetTaskSecondary(0)))->Func_63db60(ped, ped->m_pTargetedObject, how);
+                ((CTaskSimpleUseGun*)tm->GetTaskSecondary(0))->Func_63db60(ped, ped->m_pTargetedObject, how);
             }
             if (!pad->GetTarget()) {
                 if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x2a)
@@ -346,7 +346,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
                     tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
                 } else if (intel->GetTaskUseGun()) {
-                    ((CTaskSimpleUseGun*)(tm->GetTaskSecondary(0)))->Func_63db60(ped, ped->m_pTargetedObject, how);
+                    ((CTaskSimpleUseGun*)tm->GetTaskSecondary(0))->Func_63db60(ped, ped->m_pTargetedObject, how);
                 }
                 break;
             }
@@ -383,7 +383,7 @@ tail:
     // the reload / crouch anim
     if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2 && ((info->flags >> 12) & 1)) {
         if (intel->GetTaskUseGun()) {
-            ((CTaskSimpleUseGun*)(tm->GetTaskSecondary(0)))->Func_63db60(ped, ped->m_pTargetedObject, 4);
+            ((CTaskSimpleUseGun*)tm->GetTaskSecondary(0))->Func_63db60(ped, ped->m_pTargetedObject, 4);
         } else if (ped->m_nPedFlags & 0x4000000) {
             if (info->GetCrouchReloadAnimationID() && g_949286 && intel->GetTaskDuck(1) && !((CTaskSimpleDuck*)intel->GetTaskDuck(1))->IsTaskInUseByOtherTasks() && !GetAssociation(ped->m_rwObject, info->GetCrouchReloadAnimationID()))
                 CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, info->GetCrouchReloadAnimationID(), 4.0f);
@@ -400,7 +400,7 @@ tail:
             if (!ped->m_pTargetedObject) {
                 if (!g_bfc063) {
                     if (pad->GetEnterTargeting() || gCamera.field_20 || m_FrameCounter < gFrameCounter - 1)
-                        (ped)->AcquireTarget();
+                        ped->AcquireTarget();
                 } else {
                     ped->ClearWeaponTarget();
                 }
@@ -429,12 +429,12 @@ tail:
                 }
                 if (ped->m_pTargetedObject) {
                     if (pad->Func_551280())
-                        (ped)->SwitchTarget(ped->m_pTargetedObject, 1);
+                        ped->SwitchTarget(ped->m_pTargetedObject, 1);
                     if (pad->Func_5512b0())
-                        (ped)->SwitchTarget(ped->m_pTargetedObject, 0);
+                        ped->SwitchTarget(ped->m_pTargetedObject, 0);
                 }
                 CPed* tp = (CPed*)ped->m_pTargetedObject;
-                if (GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3 && (tp->m_intelligence)->IsInSeeingRange(PosOf_6b26(ped))) {
+                if (GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3 && tp->m_intelligence->IsInSeeingRange(PosOf_6b26(ped))) {
                     CTask* tt = tp->GetIntelligence()->GetActivePrimaryTask();
                     if (!tt || tt->GetTaskType() != 0x259) {
                         if (ped->m_weapons[ped->m_currentWeaponSlot].type != 0x17)
@@ -459,9 +459,9 @@ tail:
         } else if ((pdat->m_nPlayerFlags & 8) && aimFlag && (pad->Func_551280() || pad->Func_5512b0()) && !g_bfc063) {
             if (ped->m_pTargetedObject) {
                 if (pad->Func_551280())
-                    (ped)->SwitchTarget(ped->m_pTargetedObject, 1);
+                    ped->SwitchTarget(ped->m_pTargetedObject, 1);
                 if (pad->Func_5512b0())
-                    (ped)->SwitchTarget(ped->m_pTargetedObject, 0);
+                    ped->SwitchTarget(ped->m_pTargetedObject, 0);
             } else {
                 ped->SwitchTarget(0, pad->Func_551280());
             }
@@ -510,7 +510,7 @@ tail:
         }
     aim_update:
         if (intel->GetTaskUseGun())
-            ((CTaskSimpleUseGun*)(tm->GetTaskSecondary(0)))->Func_63db60(ped, ped->m_pTargetedObject, 1);
+            ((CTaskSimpleUseGun*)tm->GetTaskSecondary(0))->Func_63db60(ped, ped->m_pTargetedObject, 1);
         goto look;
     }
     if ((ped->m_pTargetedObject || (ped->m_playerData->m_nPlayerFlags & 8)) && intel->GetTaskFighting())
@@ -527,12 +527,12 @@ tail:
             ((CTaskSimpleUseGun*)intel->GetTaskUseGun())->Func_63dbc0();
         CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         if (!((info->flags >> 1) & 1) && cam->GetMode() == 4)
-            ped->m_fAimingRotation = (float)atan2(-cam->m_vecFront.x, cam->m_vecFront.y);
+            ped->m_fAimingRotation = atan2(-cam->m_vecFront.x, cam->m_vecFront.y);
         if (ped->m_pTargetedObject || (ped->m_playerData->m_nPlayerFlags & 8))
             ((CTaskSimpleUseGun*)intel->GetTaskUseGun())->AbortIK(ped);
     }
     if (ped->m_pTargetedObject)
-        (ped)->ClearWeaponTarget();
+        ped->ClearWeaponTarget();
     ((CPlayerPed*)ped)->ClearAimedAtPed();
     ped->m_playerData->m_nPlayerFlags &= ~8;
 look:
@@ -783,7 +783,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPed* p, char noJump) {
     CPad* pad = ped->GetPad();
     float x = (float)pad->Func_550650();
     float y = (float)pad->Func_550700();
-    float len = (float)sqrt(y * y + x * x);
+    float len = sqrt(y * y + x * x);
     float speed = len / 60.0;
     if (ped->m_attachedTo)
         speed = 0.0f;
@@ -797,8 +797,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPed* p, char noJump) {
         float h = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - camHeading;
         h = LimitAngle(h);
         ped->m_fAimingRotation = h;
-        float c = (float)cos(h);
-        float sn = (float)sin(h);
+        float c = cos(h);
+        float sn = sin(h);
         CVector dir;
         dir.x = -sn;
         dir.y = c;

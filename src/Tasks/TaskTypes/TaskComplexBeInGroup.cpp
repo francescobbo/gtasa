@@ -95,7 +95,7 @@ void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed* p) {
     if (t == m_SecondaryTask)
         return;
     if ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(m_nSecondaryTaskSlot))
-        ((&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(m_nSecondaryTaskSlot))->MakeAbortable(ped, 0, 0);
+        (&ped->m_intelligence->m_TaskMgr)->GetTaskSecondary(m_nSecondaryTaskSlot)->MakeAbortable(ped, 0, 0);
     if (cur && !cur->MakeAbortable(ped, 1, 0))
         return;
     m_SecondaryTask = t;

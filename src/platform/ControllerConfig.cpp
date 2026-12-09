@@ -133,7 +133,7 @@ static inline int GetKey_53e(CControllerConfig* c, int action, int type) { retur
 __forceinline void CControllerConfig::ApplyKey_540600(int key, int slot, CControllerState CPad::* stateMember) {
     CPad* pad = CPad::GetPad(0);
     bool inCar = false, special = false;
-    if ((FindPlayerVehicle(-1, 0))) {
+    if (FindPlayerVehicle(-1, 0)) {
         CPlayerPed* ped = FindPlayerPed(-1);
         if (ped && ped->m_pedState == 0x32) {
             inCar = true;
@@ -1123,43 +1123,43 @@ bool __stdcall Draft_53d390(int param_1) {
     switch (param_1 + -1) {
         case 0:
             CPad::GetPad(0);
-            if ((gMouseCur.lmb == '\0') && ((intptr_t)(CPad::GetPad(0)), gMouseOld.lmb != '\0')) {
+            if ((gMouseCur.lmb == '\0') && ((intptr_t)CPad::GetPad(0), gMouseOld.lmb != '\0')) {
                 return 1;
             }
             break;
         case 1:
             CPad::GetPad(0);
-            if ((gMouseCur.rmb == '\0') && ((intptr_t)(CPad::GetPad(0)), gMouseOld.rmb != '\0')) {
+            if ((gMouseCur.rmb == '\0') && ((intptr_t)CPad::GetPad(0), gMouseOld.rmb != '\0')) {
                 return 1;
             }
             break;
         case 2:
             CPad::GetPad(0);
-            if ((gMouseCur.mmb == '\0') && ((intptr_t)(CPad::GetPad(0)), gMouseOld.mmb != '\0')) {
+            if ((gMouseCur.mmb == '\0') && ((intptr_t)CPad::GetPad(0), gMouseOld.mmb != '\0')) {
                 return 1;
             }
             break;
         case 3:
             CPad::GetPad(0);
-            if ((gMouseCur.wheelUp == '\0') && ((intptr_t)(CPad::GetPad(0)), gMouseOld.wheelUp != '\0')) {
+            if ((gMouseCur.wheelUp == '\0') && ((intptr_t)CPad::GetPad(0), gMouseOld.wheelUp != '\0')) {
                 return 1;
             }
             break;
         case 4:
             CPad::GetPad(0);
-            if ((gMouseCur.wheelDown == '\0') && ((intptr_t)(CPad::GetPad(0)), gMouseOld.wheelDown != '\0')) {
+            if ((gMouseCur.wheelDown == '\0') && ((intptr_t)CPad::GetPad(0), gMouseOld.wheelDown != '\0')) {
                 return 1;
             }
             break;
         case 5:
             CPad::GetPad(0);
-            if ((gMouseCur.x1 == '\0') && ((intptr_t)(CPad::GetPad(0)), gMouseOld.x1 != '\0')) {
+            if ((gMouseCur.x1 == '\0') && ((intptr_t)CPad::GetPad(0), gMouseOld.x1 != '\0')) {
                 return 1;
             }
             break;
         case 6:
             CPad::GetPad(0);
-            if ((gMouseCur.x2 == '\0') && ((intptr_t)(CPad::GetPad(0)), gMouseOld.x2 != '\0')) {
+            if ((gMouseCur.x2 == '\0') && ((intptr_t)CPad::GetPad(0), gMouseOld.x2 != '\0')) {
                 return 1;
             }
     }
@@ -2113,7 +2113,7 @@ void CControllerConfig::Func_540360(int param_1, unsigned int param_2) {
             *((unsigned char*)&param_2 + 3) = (iVar4->field_10e == 0);
         }
         sVar1 = gCamera.m_cams[gCamera.m_nActiveCam].GetMode();
-        if (((((sVar1 == 0x10) || (sVar1 == 7)) || (sVar1 == 8)) || ((sVar1 == 0x33 || (sVar1 == 0x22)))) || (sVar1 == 0x2e)) {
+        if (((((sVar1 == 0x10) || (sVar1 == 7)) || (sVar1 == 8)) || (sVar1 == 0x33 || (sVar1 == 0x22))) || (sVar1 == 0x2e)) {
             bVar2 = true;
         }
         switch (uVar3) {
@@ -2176,7 +2176,7 @@ void CControllerConfig::Func_540520(int param_2, unsigned int param_3) {
         default:
             break; // sic: the original uses the key code itself as the state here (no such slot exists)
     }
-    if (bVar1 && (intptr_t)(CPad::GetPad(0)) != 0 && !gMenu.field_5c) {
+    if (bVar1 && (intptr_t)CPad::GetPad(0) != 0 && !gMenu.field_5c) {
         if (((CControllerBinding*)field_b78)[184 + param_3].key == param_2)
             esi->w[0x14] = 0;
         if (((CControllerBinding*)field_b78)[148 + param_3].key == param_2)
@@ -2252,22 +2252,22 @@ void CControllerConfig::Func_540b70(int param_2, int param_3, int param_4) {
     }
     {
         if (param_3 == param_1->field_b78[11][param_4].key) {
-            param_1->Func_53e3c0((int)(0xb), (int)(param_4));
+            param_1->Func_53e3c0(0xb, param_4);
         }
         if (param_3 == param_1->field_b78[46][param_4].key) {
-            param_1->Func_53e3c0((int)(0x2e), (int)(param_4));
+            param_1->Func_53e3c0(0x2e, param_4);
         }
         if (param_3 == param_1->field_b78[55][param_4].key) {
-            param_1->Func_53e3c0((int)(0x37), (int)(param_4));
+            param_1->Func_53e3c0(0x37, param_4);
         }
         if (param_3 == param_1->field_b78[54][param_4].key) {
-            param_1->Func_53e3c0((int)(0x36), (int)(param_4));
+            param_1->Func_53e3c0(0x36, param_4);
         }
         if (param_3 == param_1->field_b78[56][param_4].key) {
-            param_1->Func_53e3c0((int)(0x38), (int)(param_4));
+            param_1->Func_53e3c0(0x38, param_4);
         }
         if (param_3 == param_1->field_b78[57][param_4].key) {
-            param_1->Func_53e3c0((int)(0x39), (int)(param_4));
+            param_1->Func_53e3c0(0x39, param_4);
         }
     }
 switchD_00540b84_default:
@@ -2292,50 +2292,50 @@ void CControllerConfig::Func_540c30(int param_2, int param_3, int param_4) {
     }
     {
         if (param_3 == param_1->field_b78[6][param_4].key) {
-            param_1->Func_53e3c0((int)(6), (int)(param_4));
+            param_1->Func_53e3c0(6, param_4);
         }
         if (param_3 == param_1->field_b78[7][param_4].key) {
-            param_1->Func_53e3c0((int)(7), (int)(param_4));
+            param_1->Func_53e3c0(7, param_4);
         }
         if (param_3 == param_1->field_b78[49][param_4].key) {
-            param_1->Func_53e3c0((int)(0x31), (int)(param_4));
+            param_1->Func_53e3c0(0x31, param_4);
         }
         if (param_3 == param_1->field_b78[50][param_4].key) {
-            param_1->Func_53e3c0((int)(0x32), (int)(param_4));
+            param_1->Func_53e3c0(0x32, param_4);
         }
         if (param_3 == param_1->field_b78[48][param_4].key) {
-            param_1->Func_53e3c0((int)(0x30), (int)(param_4));
+            param_1->Func_53e3c0(0x30, param_4);
         }
         if (param_3 == param_1->field_b78[47][param_4].key) {
-            param_1->Func_53e3c0((int)(0x2f), (int)(param_4));
+            param_1->Func_53e3c0(0x2f, param_4);
         }
         if (param_3 == param_1->field_b78[3][param_4].key) {
-            param_1->Func_53e3c0((int)(3), (int)(param_4));
+            param_1->Func_53e3c0(3, param_4);
         }
         if (param_3 == param_1->field_b78[2][param_4].key) {
-            param_1->Func_53e3c0((int)(2), (int)(param_4));
+            param_1->Func_53e3c0(2, param_4);
         }
         if (param_3 == param_1->field_b78[12][param_4].key) {
-            param_1->Func_53e3c0((int)(0xc), (int)(param_4));
+            param_1->Func_53e3c0(0xc, param_4);
         }
         if (param_3 == param_1->field_b78[13][param_4].key) {
-            param_1->Func_53e3c0((int)(0xd), (int)(param_4));
+            param_1->Func_53e3c0(0xd, param_4);
         }
         if (param_3 == param_1->field_b78[14][param_4].key) {
-            param_1->Func_53e3c0((int)(0xe), (int)(param_4));
+            param_1->Func_53e3c0(0xe, param_4);
         }
         if (param_3 == param_1->field_b78[15][param_4].key) {
-            param_1->Func_53e3c0((int)(0xf), (int)(param_4));
+            param_1->Func_53e3c0(0xf, param_4);
         }
         if ((param_3 == param_1->field_b78[16][param_4].key) &&
-            (((param_2 != 1 && (gMenu.field_cc == '\x01')) || (gMenu.field_cc == '\0')))) {
-            param_1->Func_53e3c0((int)(0x10), (int)(param_4));
+            ((param_2 != 1 && (gMenu.field_cc == '\x01')) || (gMenu.field_cc == '\0'))) {
+            param_1->Func_53e3c0(0x10, param_4);
         }
         if (param_3 == param_1->field_b78[17][param_4].key) {
-            param_1->Func_53e3c0((int)(0x11), (int)(param_4));
+            param_1->Func_53e3c0(0x11, param_4);
         }
         if ((gMenu.field_cc == '\x01') && (param_3 == param_1->field_b78[44][param_4].key)) {
-            param_1->Func_53e3c0((int)(0x2c), (int)(param_4));
+            param_1->Func_53e3c0(0x2c, param_4);
         }
     }
 switchD_00540c44_default:
@@ -2362,33 +2362,33 @@ void CControllerConfig::Func_540db0(int param_2, int param_3, int param_4) {
     }
     {
         if ((param_3 == param_1->field_b78[1][param_4].key) &&
-            (((param_2 != 0x10 && (gMenu.field_cc == '\x01')) || (gMenu.field_cc == '\0')))) {
-            param_1->Func_53e3c0((int)(1), (int)(param_4));
+            ((param_2 != 0x10 && (gMenu.field_cc == '\x01')) || (gMenu.field_cc == '\0'))) {
+            param_1->Func_53e3c0(1, param_4);
         }
         if (param_3 == param_1->field_b78[0][param_4].key) {
-            param_1->Func_53e3c0((int)(0), (int)(param_4));
+            param_1->Func_53e3c0(0, param_4);
         }
         if (param_3 == param_1->field_b78[45][param_4].key) {
-            param_1->Func_53e3c0((int)(0x2d), (int)(param_4));
+            param_1->Func_53e3c0(0x2d, param_4);
         }
         if (param_3 == param_1->field_b78[4][param_4].key) {
-            param_1->Func_53e3c0((int)(4), (int)(param_4));
+            param_1->Func_53e3c0(4, param_4);
         }
         if (param_3 == param_1->field_b78[5][param_4].key) {
-            param_1->Func_53e3c0((int)(5), (int)(param_4));
+            param_1->Func_53e3c0(5, param_4);
         }
         if (gMenu.field_cc == '\x01') {
             if (param_3 == param_1->field_b78[32][param_4].key) {
-                param_1->Func_53e3c0((int)(0x20), (int)(param_4));
+                param_1->Func_53e3c0(0x20, param_4);
             }
             if (param_3 == param_1->field_b78[33][param_4].key) {
-                param_1->Func_53e3c0((int)(0x21), (int)(param_4));
+                param_1->Func_53e3c0(0x21, param_4);
             }
             if (param_3 == param_1->field_b78[52][param_4].key) {
-                param_1->Func_53e3c0((int)(0x34), (int)(param_4));
+                param_1->Func_53e3c0(0x34, param_4);
             }
             if (param_3 == param_1->field_b78[51][param_4].key) {
-                param_1->Func_53e3c0((int)(0x33), (int)(param_4));
+                param_1->Func_53e3c0(0x33, param_4);
             }
         }
     }
@@ -2414,70 +2414,70 @@ void CControllerConfig::Func_540ec0(int param_2, int param_3, int param_4) {
     }
     {
         if (param_3 == param_1->field_b78[19][param_4].key) {
-            param_1->Func_53e3c0((int)(0x13), (int)(param_4));
+            param_1->Func_53e3c0(0x13, param_4);
         }
         if (param_3 == param_1->field_b78[18][param_4].key) {
-            param_1->Func_53e3c0((int)(0x12), (int)(param_4));
+            param_1->Func_53e3c0(0x12, param_4);
         }
         if (param_3 == param_1->field_b78[20][param_4].key) {
-            param_1->Func_53e3c0((int)(0x14), (int)(param_4));
+            param_1->Func_53e3c0(0x14, param_4);
         }
         if (param_3 == param_1->field_b78[21][param_4].key) {
-            param_1->Func_53e3c0((int)(0x15), (int)(param_4));
+            param_1->Func_53e3c0(0x15, param_4);
         }
         if (param_3 == param_1->field_b78[22][param_4].key) {
-            param_1->Func_53e3c0((int)(0x16), (int)(param_4));
+            param_1->Func_53e3c0(0x16, param_4);
         }
         if (param_3 == param_1->field_b78[23][param_4].key) {
-            param_1->Func_53e3c0((int)(0x17), (int)(param_4));
+            param_1->Func_53e3c0(0x17, param_4);
         }
         if (param_3 == param_1->field_b78[24][param_4].key) {
-            param_1->Func_53e3c0((int)(0x18), (int)(param_4));
+            param_1->Func_53e3c0(0x18, param_4);
         }
         if (param_3 == param_1->field_b78[25][param_4].key) {
-            param_1->Func_53e3c0((int)(0x19), (int)(param_4));
+            param_1->Func_53e3c0(0x19, param_4);
         }
         if (param_3 == param_1->field_b78[26][param_4].key) {
-            param_1->Func_53e3c0((int)(0x1a), (int)(param_4));
+            param_1->Func_53e3c0(0x1a, param_4);
         }
         if (param_3 == param_1->field_b78[27][param_4].key) {
-            param_1->Func_53e3c0((int)(0x1b), (int)(param_4));
+            param_1->Func_53e3c0(0x1b, param_4);
         }
         if (param_3 == param_1->field_b78[28][param_4].key) {
-            param_1->Func_53e3c0((int)(0x1c), (int)(param_4));
+            param_1->Func_53e3c0(0x1c, param_4);
         }
         if (param_3 == param_1->field_b78[29][param_4].key) {
-            param_1->Func_53e3c0((int)(0x1d), (int)(param_4));
+            param_1->Func_53e3c0(0x1d, param_4);
         }
         if (param_3 == param_1->field_b78[30][param_4].key) {
-            param_1->Func_53e3c0((int)(0x1e), (int)(param_4));
+            param_1->Func_53e3c0(0x1e, param_4);
         }
         if (param_3 == param_1->field_b78[31][param_4].key) {
-            param_1->Func_53e3c0((int)(0x1f), (int)(param_4));
+            param_1->Func_53e3c0(0x1f, param_4);
         }
         if (param_3 == param_1->field_b78[34][param_4].key) {
-            param_1->Func_53e3c0((int)(0x22), (int)(param_4));
+            param_1->Func_53e3c0(0x22, param_4);
         }
         if (param_3 == param_1->field_b78[35][param_4].key) {
-            param_1->Func_53e3c0((int)(0x23), (int)(param_4));
+            param_1->Func_53e3c0(0x23, param_4);
         }
         if (param_3 == param_1->field_b78[36][param_4].key) {
-            param_1->Func_53e3c0((int)(0x24), (int)(param_4));
+            param_1->Func_53e3c0(0x24, param_4);
         }
         if (param_3 == param_1->field_b78[37][param_4].key) {
-            param_1->Func_53e3c0((int)(0x25), (int)(param_4));
+            param_1->Func_53e3c0(0x25, param_4);
         }
         if (param_3 == param_1->field_b78[38][param_4].key) {
-            param_1->Func_53e3c0((int)(0x26), (int)(param_4));
+            param_1->Func_53e3c0(0x26, param_4);
         }
         if (param_3 == param_1->field_b78[39][param_4].key) {
-            param_1->Func_53e3c0((int)(0x27), (int)(param_4));
+            param_1->Func_53e3c0(0x27, param_4);
         }
         if (param_3 == param_1->field_b78[40][param_4].key) {
-            param_1->Func_53e3c0((int)(0x28), (int)(param_4));
+            param_1->Func_53e3c0(0x28, param_4);
         }
         if (param_3 == param_1->field_b78[41][param_4].key) {
-            param_1->Func_53e3c0((int)(0x29), (int)(param_4));
+            param_1->Func_53e3c0(0x29, param_4);
         }
     }
 switchD_00540ed4_default:
@@ -2505,7 +2505,7 @@ void CControllerConfig::Func_5410b0(int param_2, int param_3, int param_4) {
             return;
     }
     if (param_3 == param_1->field_b78[10][param_4].key) {
-        param_1->Func_53e3c0((int)(10), (int)(param_4));
+        param_1->Func_53e3c0(10, param_4);
     }
 }
 
@@ -2526,10 +2526,10 @@ void CControllerConfig::Func_541110(int param_2, int param_3, int param_4) {
             return;
     }
     if (param_3 == param_1->field_b78[8][param_4].key) {
-        param_1->Func_53e3c0((int)(8), (int)(param_4));
+        param_1->Func_53e3c0(8, param_4);
     }
     if (param_3 == param_1->field_b78[9][param_4].key) {
-        param_1->Func_53e3c0((int)(9), (int)(param_4));
+        param_1->Func_53e3c0(9, param_4);
     }
 }
 

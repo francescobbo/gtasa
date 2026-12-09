@@ -804,11 +804,11 @@ void Func_568dc0() {
     CEntity* ped = (CEntity*)FindPlayerPed(-1);
     if (ped) {
         ((CEntity*)FindPlayerPed(-1))->ResolveReferences();
-        int idx = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup;
+        int idx = ((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup;
         CPedGroupMembership* p1 = &gPedGroups[idx].membership;
         CPed* p2 = (CPed*)FindPlayerPed(-1);
         p1->SetLeader(p2);
-        idx = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup;
+        idx = ((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup;
         gPedGroups[idx].Process();
     }
 }

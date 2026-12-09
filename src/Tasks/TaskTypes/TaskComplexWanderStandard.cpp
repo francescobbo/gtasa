@@ -56,7 +56,7 @@ int CTaskComplexWanderCriminal::GetWanderType() {
 
 // 0x494030
 void CPedIntelligence::Func_494030(unsigned int* param_2) {
-    m_TaskMgr.SetTaskSecondary((CTask*)(param_2), 2);
+    m_TaskMgr.SetTaskSecondary((CTask*)param_2, 2);
 }
 
 // The deleting dtors of the three simple tasks (vtable slot 0 of each): the body is the base dtor call plus the

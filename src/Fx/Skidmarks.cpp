@@ -323,7 +323,7 @@ void RenderSkidmarks() {
             case 2: c = gSkidColours_94d3b4[1]; break;
             case 3: c = gSkidColours_94d3b4[3]; break;
         }
-        float f = (float)((float)(1.0f - gFlt_943ff0) * 0.6 + 0.4);
+        float f = (float)((1.0f - gFlt_943ff0) * 0.6 + 0.4);
         unsigned char r = (unsigned char)(int)((c & 0xff) * f);
         unsigned char g = (unsigned char)(int)((c >> 8 & 0xff) * f);
         unsigned char b = (unsigned char)(int)((c >> 16 & 0xff) * f);
@@ -475,10 +475,10 @@ void Func_74d220(uintptr_t key, CVector* point, float dirX, float dirY, char* mu
 }
 
 // 0x74d270
-float Func_74d270(float x) { return (float)cos(x); }
+float Func_74d270(float x) { return cos(x); }
 
 // 0x74d290
-float Func_74d290(float x) { return (float)sin(x); }
+float Func_74d290(float x) { return sin(x); }
 
 // 0x74d2b0
 bool CCamera::Func_74d2b0(CVector* c, float r) {

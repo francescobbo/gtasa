@@ -1106,8 +1106,8 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         if ((m_typeStatus & 0xf8) != 0x18 || dt == 0.0f)
             return;
         CMatrixLink* ref = this->m_matrix;
-        float a = (float)atan2(PLACEABLE_POS(this)->x - fire->pos.x, fire->pos.y - PLACEABLE_POS(this)->y);
-        float b = ref == 0 ? this->m_placement.heading : (float)atan2(-ref->up.x, ref->up.y);
+        float a = atan2(PLACEABLE_POS(this)->x - fire->pos.x, fire->pos.y - PLACEABLE_POS(this)->y);
+        float b = ref == 0 ? this->m_placement.heading : atan2(-ref->up.x, ref->up.y);
         a = WrapAngleNear(a, b) - b;
         a = WrapAngleNear(a, this->m_fDoomVerticalRotation);
         float d = a - this->m_fDoomVerticalRotation;
@@ -1123,9 +1123,9 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         if (gCamera.m_cams[idx].m_nMode == 0x12) {
             CVector v = CVector(fb->x, fb->y, fb->z);
             CVector tmp;
-            CVector* pr = (&(tmp = Multiply3x3_VM(v, *(this->m_matrix))));
+            CVector* pr = (&(tmp = Multiply3x3_VM(v, *this->m_matrix)));
             v = *pr;
-            float cur = WrapAngleNear((float)atan2(-v.x, v.y), this->m_fDoomVerticalRotation);
+            float cur = WrapAngleNear(atan2(-v.x, v.y), this->m_fDoomVerticalRotation);
             float f4 = cur - this->m_fDoomVerticalRotation;
             float f5 = 0.05000000074505806 * gTimeStep;
             float nv = cur;
@@ -1136,7 +1136,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
                 nv = f5 + this->m_fDoomVerticalRotation;
             }
             this->m_fDoomVerticalRotation = nv;
-            float tgt = (this->m_modelIndex == 0x259 ? 0.38397247f : 0.2617994f) + (float)atan2(v.z, (float)sqrt(v.x * v.x + v.y * v.y));
+            float tgt = (this->m_modelIndex == 0x259 ? 0.38397247f : 0.2617994f) + atan2(v.z, sqrt(v.x * v.x + v.y * v.y));
             float df = tgt - this->m_fDoomHorizontalRotation;
             float f6 = 0.019999999552965164 * gTimeStep;
             if (df <= f6) {
@@ -1191,12 +1191,12 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         pos.y = m->pos.y;
         pos.z = m->pos.z;
     }
-    float c1 = (float)cos(this->m_fDoomHorizontalRotation);
-    float s1 = (float)sin(this->m_fDoomVerticalRotation);
+    float c1 = cos(this->m_fDoomHorizontalRotation);
+    float s1 = sin(this->m_fDoomVerticalRotation);
     float x0 = -s1 * c1;
-    float c2 = (float)cos(this->m_fDoomVerticalRotation);
+    float c2 = cos(this->m_fDoomVerticalRotation);
     float y0 = c2 * c1;
-    float z0 = (float)sin(this->m_fDoomHorizontalRotation);
+    float z0 = sin(this->m_fDoomHorizontalRotation);
     CVector dir = CVector(x0, y0, z0);
     CVector rot;
     CVector* pr = Multiply3x3_MV(&rot, this->m_matrix, &dir);
@@ -1228,7 +1228,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
 // 0x75c770
 void CWaterCannon::Func_75c770(int frame) {
     char* alive = (char*)field_30c; // the per-point flag bytes
-    if ((unsigned)m_nCreationTime + 0x96 < (unsigned)gTimeMs) {
+    if ((unsigned)m_nCreationTime + 0x96 < gTimeMs) {
         short& k = m_nSectionsCount;
         k = (k + 1) & 31;
         alive[k] = 0;
@@ -1267,7 +1267,7 @@ void Func_75c8c0() {
         r->m_audio.Service();
         if (r->m_nId == 0)
             continue;
-        if ((unsigned)gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
+        if (gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
             short& k = r->m_nSectionsCount;
             k = (k + 1) % 32;
             ((char*)r->field_30c)[k] = 0;
@@ -1288,7 +1288,7 @@ void Func_75c8c0() {
             if (((char*)r->field_30c)[k])
                 gFireManager.Extinguish(r->m_sectionPoint[k], 2.0f, 0.5f);
         if (!((i + gFrameCounter) & 3))
-            (r)->Func_75ba00();
+            r->Func_75ba00();
         short k;
         for (k = 0; k < 32; k++)
             if (((char*)r->field_30c)[k])
@@ -1435,7 +1435,7 @@ void SetWeatherRegion_75cc60(CVector* p) {
 // 0x75ce50
 void Func_75ce50() {
     CFxPrtMult prt(0.67f, 0.65f, 0.55f, 0.25f, 1.0f, 0.0f, 0.2f); // the original constructs it by its ctor (0x4b2990), not SetUp_4b29d0
-    float* pf = (gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
+    float* pf = gCamera.m_matrix == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float px = pf[0] + gCamera.field_974.up.x * 10.0;
     float py = 10.0 * gCamera.field_974.up.y + pf[1];
     float pz = pf[2];
@@ -1942,7 +1942,7 @@ heatDone:
     {
         unsigned i = time >> 10 & 0xf;
         float x = (float)((time & 0x3ff) * 0.0009765625);
-        x = (float)(x * PI);
+        x = (x * PI);
         float c = cosf(x);
         float f = (float)(0.5 - c * 0.5);
         float g = 1.0f - f;
@@ -1961,7 +1961,7 @@ heatDone:
         }
         unsigned k = time >> 11 & 0xf;
         float y = (float)((time & 0x7ff) * 0.00048828125);
-        y = (float)(y * PI);
+        y = (y * PI);
         float c2 = cosf(y);
         float f2 = (float)(0.5 - c2 * 0.5);
         float m = (1.0f - f2) * gWindScaleTable_94d770[k] + gWindScaleTable_94d770[(k + 1) & 0xf] * f2;
@@ -2102,9 +2102,9 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
                 continue;
             float a = GetATanOfXY(pts[i * 2] - pts[cur * 2], pts[i * 2 + 1] - pts[cur * 2 + 1]) - ang;
             while (a < 0.0f)
-                a = (float)(a + TWO_PI);
+                a = (a + TWO_PI);
             while (a >= TWO_PI) // a NaN leaves the loop (the original's test)
-                a = (float)(a - TWO_PI);
+                a = (a - TWO_PI);
             if (bestA > a) {
                 bestA = a;
                 best = i;

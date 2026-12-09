@@ -104,8 +104,8 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
     if (!tm->GetTaskSecondary(0)) {
         tm->SetTaskSecondary(new CTaskSimpleFight(m_target, 0, 60000), 0);
         field_1c = 0;
-    } else if ((tm->GetTaskSecondary(0))->GetTaskType() != 0x3f8) {
-        (tm->GetTaskSecondary(0))->MakeAbortable(ped, 1, 0);
+    } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f8) {
+        tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
         return false;
     } else if ((unsigned)field_1c <= gTimeMs) {
         field_1c = 0;
@@ -132,7 +132,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
     m_maxAttackRange = *(float*)&((int(*)[0x22])&gMeleeCombos)[combo][1];
     if (field_1c == 0) {
         field_1c = 2000;
-        float t = (float)((float)rand() / 32767.0 + 0.25) / (float)((double)(field_18 * skill / 50.0) * (double)0.7f + (double)0.3f);
+        float t = (float)((float)rand() / 32767.0 + 0.25) / (float)((field_18 * skill / 50.0) * (double)0.7f + (double)0.3f);
         field_1c = (int)(t * (float)(unsigned)field_1c) + gTimeMs;
     }
     if (fight->m_nComboSet <= 1) {

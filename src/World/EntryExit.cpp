@@ -376,12 +376,12 @@ void Func_442a00(void* arg) {
 
 // 0x442b40
 bool CEntryExit::TransitionStarted(CPed* pd) {
-    if (((this->m_Flags) & 0x4000) == 0 || g_9e22a4 != 0 ||
+    if ((this->m_Flags & 0x4000) == 0 || g_9e22a4 != 0 ||
         GetIsTimeInRange(this->m_TimeOn, this->m_TimeOff) == 0) {
         return false;
     }
     if ((pd->m_nPedFlags & 0x100) == 0) {
-        if (((this->m_Flags) & 0x800) != 0) {
+        if ((this->m_Flags & 0x800) != 0) {
             return false;
         }
     } else {
@@ -393,10 +393,10 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
         if ((veh->m_pHandlingData[0xcc] & 8) != 0) {
             return false;
         }
-        if (((this->m_Flags) & 0x20) == 0 && vehType == 0) {
+        if ((this->m_Flags & 0x20) == 0 && vehType == 0) {
             return false;
         }
-        if (((this->m_Flags) & 0x40) == 0 && vehType == 9) {
+        if ((this->m_Flags & 0x40) == 0 && vehType == 9) {
             return false;
         }
     }
@@ -418,10 +418,10 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
     if (pd->Func_626110() == 0) {
         return false;
     }
-    (this->m_Flags) |= 0x2000;
+    this->m_Flags |= 0x2000;
     g_9e2298 = 0;
     pd->m_nThirdPedFlags &= 0xfbffffffu;
-    if (((this->m_Flags) & 0x202) == 0 && (pd->m_nPedFlags & 0x100) == 0) {
+    if ((this->m_Flags & 0x202) == 0 && (pd->m_nPedFlags & 0x100) == 0) {
         g_9e2211 = (10.0f < ((CVector*)diff)->Magnitude()) ? 1 : 0;
         ((CVector*)diff)->Normalise();
         CEntity* ent = Func_442170(this, 10.0f);
@@ -437,7 +437,7 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
             ((CVector*)diff)->Normalise();
         } else {
             if (g_9e2211 != 0) {
-                (this->m_Flags) |= 2;
+                this->m_Flags |= 2;
                 return true;
             }
             float dest[3];
@@ -485,7 +485,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         playerVeh->m_areaCode = (unsigned char)gCurrentEntryExit->field_32;
     }
     char* textKey = m_Name; // 0x441080 returns the object itself as the text key
-    if (((this->m_Flags) & 0x202) == 0 && (ped->m_nPedFlags & 0x100u) == 0) {
+    if ((this->m_Flags & 0x202) == 0 && (ped->m_nPedFlags & 0x100u) == 0) {
         Func_41b0f0((CVector*)destPos);
         SetIplExtraPos((CVector*)destPos);
         if (g_9e2211 != 0) {
@@ -578,7 +578,7 @@ finish_transition:
     CPad* playerInfo = CPad::GetPad(0);
     playerInfo->field_10e &= 0xfff7;
     Func_5bc2b0(ped);
-    if (((this->m_Flags) & 0x200) != 0) {
+    if ((this->m_Flags & 0x200) != 0) {
         gCurrentEntryExit->m_Flags &= 0xdfff;
         return true;
     }
@@ -644,7 +644,7 @@ finish_transition:
         if ((gCurrentEntryExit->m_Flags & 8) != 0) {
             Func_4a1b80(m_Name);
             if (this->m_link != 0) {
-                (this->m_Flags) |= 0x10;
+                this->m_Flags |= 0x10;
             }
         }
     } else {

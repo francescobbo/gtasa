@@ -15,7 +15,7 @@
 // 0x653210
 CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {
     m_bSitAfterStep = flag;
-    m_anim = (CAnimBlendAssociation*)(intptr_t)(0);
+    m_anim = (CAnimBlendAssociation*)(intptr_t)0;
     m_durationMs = time;
     field_14 = 0;
     field_18 = 0;
@@ -44,10 +44,10 @@ bool CTaskSimpleSitIdle::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         if (anim) {
             anim->blendDelta = -1000.0f;
             t->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            t->m_anim = (CAnimBlendAssociation*)(intptr_t)(0);
+            t->m_anim = (CAnimBlendAssociation*)(intptr_t)0;
         }
-        if (gIkMgr.Func_635f30((ped)))
-            gIkMgr.AbortLookAt((ped), 0x2ee);
+        if (gIkMgr.Func_635f30(ped))
+            gIkMgr.AbortLookAt(ped, 0x2ee);
         return true;
     }
     t->m_durationMs = -1;
@@ -71,7 +71,7 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
     if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
-            CEntity* other = (ped->m_intelligence)->m_pedScanner.GetClosestPedInRange();
+            CEntity* other = ped->m_intelligence->m_pedScanner.GetClosestPedInRange();
             r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             float time = (float)(3000 - (int)(r * -5000.0));
             bool done = false;
@@ -113,7 +113,7 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed* p) {
             this->field_14 = gTimeMs;
             this->field_1d = 0;
         }
-        if ((unsigned)(this->field_18 + this->field_14) <= (unsigned)gTimeMs) {
+        if ((unsigned)(this->field_18 + this->field_14) <= gTimeMs) {
             if (gIkMgr.Func_635f30(ped))
                 gIkMgr.AbortLookAt(ped, 0x2ee);
             return true;

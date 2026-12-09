@@ -120,7 +120,7 @@ void SetSpriteMaskVertices_757430(int count, const float* positions, float z) {
 __declspec(noinline) void FlushSpriteBuffer_756b20() { // 0x757d90 jumps here
     if (gField_d0bab4 <= 0)
         return;
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)2);
     Im2DRenderIndexed(3, gQuadVerts, gField_d0bab4, gTempIndices, gField_d0bab0);
     gField_d0bab4 = 0;
     gField_d0bab0 = 0;
@@ -428,7 +428,7 @@ extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, int segments) {
     const float kPi = PI, kDeg = 180.0f, kTable = 256.0f, kTwoPi = TWO_PI;
     const float kQuarter = 64.0f, kHalf = 0.5f;
-    float step = (float)(int)(360 / segments);
+    float step = (float)(360 / segments);
     unsigned packed = PackColor(colour);
     CIm2DVertex* v = gSpriteVerts;
     v[0].x = centre[0];
@@ -494,7 +494,7 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
                   signed char shadow, char showPercent, char border, CRGBA color,
                   CRGBA bg) {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, 0);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(7, (void*)(intptr_t)(1));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(7, (void*)(intptr_t)1);
     if (progress < 0.0f)
         progress = 0.0f;
     float fill = x + progress / (float)100.0 * (float)width;
@@ -582,7 +582,7 @@ void CSprite2d::Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
     SetSpriteVertices(rc, bl, br, tl, tr);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, m_pTexture ? ((RwTexture*)m_pTexture)->raster : NULL);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(0));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)0);
 }
 
 extern int gNumTempIndices; // 0xced2a0: used count of gTempIndices (no name evidence yet)

@@ -301,7 +301,7 @@
 005fa281 005fa290      0  ?     unit_5fa281
 005fa290 005fa2e7      2  class CDummyPed  CDummyPed [src/Entity/Dummy/DummyPed.cpp]
 005fa2e7 005fa300      0  ?     unit_5fa2e7
-005fa300 005fa438      3  class CEmergencyPed  CEmergencyPed
+005fa300 005fa438      3  done  Entity/Ped/EmergencyPed.cpp  CEmergencyPed (RTTI); all 3 MATCH, ProcessControl 120 bytes; 17 targeted relocations verified
 005fa440 005fa8c0     22  wip   GangInfo [src/Entity/Ped/GangInfo.cpp]  (unproven: named by the dominant class CGangInfo; CPed::Func_5fa440 and the CParamBlock_5fa438 functions share the run); gang weapons, gang ped models, dynamic init of gGangs; slice3 bring-up (mostly behavioural)
 005fa920 005fa9e0      2  class CAEPedAudioEntity  AEPedAudioDtors [src/Audio/Entities/AEPedAudioDtors.cpp]  destructors of CAEPedAudioEntity and CAEPedWeaponAudioEntity
 005faa00 005fc40e     69  wip   Entity/Ped/PedMethods.cpp  (46 annotated) CEventSoundQuiet and walk animation speed; slice3 bring-up (mostly behavioural)

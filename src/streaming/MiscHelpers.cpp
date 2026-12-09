@@ -21,22 +21,22 @@ extern int g_945cc0[54];                   // 0x945cc0
 extern short gGroupCounts[60];             // 0xc9c018
 
 // 0x406de0
-float Abs_406de0(float a0) { return (float)fabs(a0); }
+float Abs_406de0(float a0) { return fabs(a0); }
 
 // 0x406df0
-float Floor_406df0(float a0) { return (float)floor(a0); }
+float Floor_406df0(float a0) { return floor(a0); }
 
 // 0x406e10
 float Func_406e10(float a0) { return sqrt(a0); }
 
 // 0x406e50
-float Floor_406e50(float a0) { return (float)floor(a0); }
+float Floor_406e50(float a0) { return floor(a0); }
 
 // 0x406e70
 float Func_406e70(float a0) { return sqrt(a0); }
 
 // 0x406e90
-float Abs_406e90(float a0) { return (float)fabs(a0); }
+float Abs_406e90(float a0) { return fabs(a0); }
 
 // 0x406ea0 target: ??0CVector@@QAE@MMM@Z
 
@@ -47,7 +47,7 @@ float Abs_406e90(float a0) { return (float)fabs(a0); }
 // 0x406f30 target: ?MagnitudeSqr@CVector@@QBEMXZ
 
 // 0x406f70
-float CBaseModelInfo::Func_406f70() { return (float)(m_fDrawDistance * gCamera.field_f0); }
+float CBaseModelInfo::Func_406f70() { return (m_fDrawDistance * gCamera.field_f0); }
 
 // 0x406f90
 void CBaseModelInfo::Func_406f90(char a0) { m_nAlpha = a0; }

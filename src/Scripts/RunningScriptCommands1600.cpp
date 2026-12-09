@@ -310,7 +310,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x6a2: { // vehicle (handle) move speed * 50 (+0x44)
             CollectParameters(1);
-            float* v = &(gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_vecMoveSpeed.x;
+            float* v = &gVehiclePool->GetAtRef(gScriptParams[0].iParam)->m_vecMoveSpeed.x;
             float x = v[0], y = v[1], z = v[2];
             gScriptParams[0].fParam = (float)(x * 50.0);
             gScriptParams[1].fParam = (float)(y * 50.0);
@@ -435,7 +435,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (h != -1) {
                 CPed* ped = gPedPool->GetAtRef(h);
                 int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
-                CWeaponInfo* wi = (GetWeaponInfo_7771e0(type, 1));
+                CWeaponInfo* wi = GetWeaponInfo_7771e0(type, 1);
                 if (wi->flags >> 8 & 1) { // the weapon throws
                     t = new CTaskSimpleThrowControl(0, &pos);
                 }
@@ -611,7 +611,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x665: // ped (handle) model
             CollectParameters(1);
-            gScriptParams[0].iParam = (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_modelIndex;
+            gScriptParams[0].iParam = gPedPool->GetAtRef(gScriptParams[0].iParam)->m_modelIndex;
             StoreParameters(1);
             return 0;
         case 0x667: { // task 0x63eff0 (ped, x, y, z, time)
@@ -725,7 +725,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x687: // clear char tasks
             CollectParameters(1);
-            ((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_intelligence)->ClearTasks(true, true);
+            gPedPool->GetAtRef(gScriptParams[0].iParam)->m_intelligence->ClearTasks(true, true);
             return 0;
     }
     unsigned label = kCases_499ad0[command - 1600];

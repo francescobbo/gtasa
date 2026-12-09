@@ -70,7 +70,7 @@ bool CObject::CanBeDeleted() {
 // 0x5b6040
 void CObject::SetDummy(CEntity* e) {
     m_pDummyObject = e;
-    e->RegisterReference((CEntity**)&m_pDummyObject);
+    e->RegisterReference((&m_pDummyObject));
 }
 
 extern RwTexture* g_bc5bb8;                  // 0xbc5bb8
@@ -272,7 +272,7 @@ CObject::~CObject() {
         gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 0);
     }
     if (m_fire)
-        (m_fire)->Func_549220();
+        m_fire->Func_549220();
 }
 
 void Func_5b9ef0(int model, CObject* o);                                                                        // 0x5b9ef0 object data of the model into o
@@ -326,7 +326,7 @@ void CObject::Init() {
     if (mi == g_93fd84 || mi == g_93fe9c || mi == g_93fda0 || mi == g_93fda4 || mi == g_93fda8 || mi == g_93fdac ||
         mi == g_93fd8c || mi == g_93fd88 ||
         (m_modelIndex != -1 && gModelInfos[mi]->AsAtomicModelInfoPtr() &&
-         (gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr())->Func_4224b0()))
+         gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr()->Func_4224b0()))
         m_objectFlags |= 0x100;
     else
         m_objectFlags &= ~0x100;
@@ -409,7 +409,7 @@ void CObject::GetLightingFromCollisionBelow() {
 void CObject::PreRender() {
     if (m_objectFlags & 0x800000)
         GetLightingFromCollisionBelow();
-    if ((unsigned)m_nBurnTime > (unsigned)gTimeMs)
+    if ((unsigned)m_nBurnTime > gTimeMs)
         EmitParticles();
     if (!m_attachedTo)
         m_fContactSurfaceBrightness = Func_5b5f80(m_nColLighting, 0.5f);
@@ -501,7 +501,7 @@ void CObject::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* 
             *skip = true;
             if ((e->m_typeStatus & 7) != 2)
                 return;
-            m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
+            m_ignoredCollisionEntity = (CEntity*)((intptr_t)e);
             goto end;
         }
         unsigned char t = e->m_typeStatus & 7;
@@ -518,7 +518,7 @@ void CObject::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* 
                     *out5 = true;
                 goto end;
             }
-            if ((unsigned char)m_damageEffect >= 0x14)
+            if (m_damageEffect >= 0x14)
                 goto end;
             CColModel* b = ((CEntity*)this)->GetColModel();
             if (!(1.0f > b->m_vecMax.x) || !(1.0f > b->m_vecMax.y) || !(1.0f > b->m_vecMax.z))
@@ -534,12 +534,12 @@ void CObject::GetCollisionFlags(CEntity* a0, bool a1, char* a2, char* a3, char* 
             CVector* epos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             if (epos->z > p.z) {
                 *skip = true;
-                m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
+                m_ignoredCollisionEntity = (CEntity*)((intptr_t)e);
             } else {
                 inv = *InvertMatrix(e->m_matrix, &inv); // sic: assigns the inverse to itself
                 if (MultiplyMatrixWithVector(&q, &inv, &p)->z < 0.0f) {
                     *skip = true;
-                    m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
+                    m_ignoredCollisionEntity = (CEntity*)((intptr_t)e);
                 }
             }
             goto end;
@@ -573,7 +573,7 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
                       gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius) {
             float r2 = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
             float s = sqrtf(d2);
-            steps = (unsigned char)ceil((float)(s / r2));
+            steps = (unsigned char)ceil((s / r2));
         }
     } else if (f & 0x20) {
         const float& ax = ((CVector*)GetColModel())[1].x;
@@ -637,7 +637,7 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
             float d2 = ((CVector*)(&m_vecMoveSpeed.x))->MagnitudeSqr() * gTimeStep * gTimeStep;
             if (d2 >= e * e) {
                 float q = sqrtf(d2);
-                steps = (unsigned char)Func_548aa0((float)(q / e));
+                steps = (unsigned char)Func_548aa0((q / e));
             }
         }
     }
@@ -676,10 +676,10 @@ void CObject::ProcessSamSite() {
     float heading = GetATanOfXY(m_matrix->up.x, m_matrix->up.y);
     float diff;
     if (FindPlayerVehicle(-1, false) &&
-        (FindPlayerVehicle(-1, false))->Func_70b040() != 2 &&
-        (FindPlayerVehicle(-1, false))->Func_70b040() != 1)
+        FindPlayerVehicle(-1, false)->Func_70b040() != 2 &&
+        FindPlayerVehicle(-1, false)->Func_70b040() != 1)
         target = (CEntity*)FindPlayerVehicle(-1, false);
-    else if ((((CPed*)FindPlayerPed(-1))->m_intelligence)->GetTaskJetPack())
+    else if (((CPed*)FindPlayerPed(-1))->m_intelligence->GetTaskJetPack())
         target = (CEntity*)FindPlayerPed(-1);
     if (target) {
         CVector* tp = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
@@ -694,9 +694,9 @@ void CObject::ProcessSamSite() {
             float angle = GetATanOfXY(dx, dy);
             diff = angle - heading;
             while (diff > PI)
-                diff = (float)(diff - TWO_PI);
+                diff = (diff - TWO_PI);
             while (diff < -PI)
-                diff = (float)(diff + TWO_PI);
+                diff = (diff + TWO_PI);
             float step = (float)(gTimeStep * 0.05000000074505806);
             float ad = diff < 0.0f ? -diff : diff;
             if (ad > step) {
@@ -712,7 +712,7 @@ void CObject::ProcessSamSite() {
         }
     } else
         heading = (float)(gTimeStep * 0.004999999888241291 + heading);
-    m_matrix->SetRotateZOnly((float)(heading - HALF_PI));
+    m_matrix->SetRotateZOnly((heading - HALF_PI));
     if (m_rwObject) {
         RwMatrix* rw = &m_rwObject->parent->modelling;
         if (m_matrix)
@@ -756,7 +756,7 @@ void SetTilt_5b60d0(CMatrix* m, float angle);          // 0x5b60d0
 // models tilt their barrier (acos of at.z) down while closed, up to 1.35 when open
 // 0x5b7c30
 void CObject::ProcessTrainCrossing() {
-    if (!(((unsigned short)m_randomSeed + gFrameCounter) & 0x10)) {
+    if (!((m_randomSeed + gFrameCounter) & 0x10)) {
         CEntity* train = FindNearestTrain_7073a0(*(m_matrix ? &m_matrix->pos : (CVector*)&m_placement), 1);
         unsigned f = m_objectFlags;
         bool wasClosed = (f >> 11) & 1;
@@ -824,7 +824,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     m_health = h;
     if (h < 0.0f)
         m_health = 0.0f;
-    if (!(unsigned char)m_damageEffect)
+    if (!m_damageEffect)
         return;
     if ((m_physicalFlags & 0x400000) && by != (CEntity*)FindPlayerPed(-1) && by != (CEntity*)FindPlayerVehicle(-1, false))
         return;
@@ -852,7 +852,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     int broke = 0;
     float dm = damage * d->colDamageMultiplier;
     if (dm > 150.0 || m_health == 0.0f) {
-        switch ((unsigned char)m_damageEffect) {
+        switch (m_damageEffect) {
             case 200:
             case 202: {
                 CVector v;
@@ -979,7 +979,7 @@ void CObject::Explode() {
     CVector p = *pp;
     p.z += 0.5;
     AddExplosion(this, (CEntity*)FindPlayerPed(-1), 9, p, 100, 1, -1.0f, 0);
-    if ((unsigned char)m_damageEffect == 202 || (unsigned char)m_damageEffect == 200) {
+    if (m_damageEffect == 202 || m_damageEffect == 200) {
         p.z -= 1.0;
         CVector up;
         up.x = 0.0f;
@@ -1026,7 +1026,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
     m_health = h;
     if (h < 0.0f)
         m_health = 0.0f;
-    if (!(unsigned char)m_damageEffect)
+    if (!m_damageEffect)
         return;
     if ((m_physicalFlags & 0x400000) && creator != (CEntity*)FindPlayerPed(-1) &&
         creator != (CEntity*)FindPlayerVehicle(-1, false))
@@ -1037,7 +1037,7 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
     }
     if (m_health == 0.0f) {
         m_nBurnTime = 0;
-        switch ((unsigned char)m_damageEffect) {
+        switch (m_damageEffect) {
             case 1:
                 if (!(m_flags & 0x200)) {
                     m_flags |= 0x200;
@@ -1180,7 +1180,7 @@ void CObject::GrabObjectToCarryWithRope(CEntity* e) {
     gChains[i].Func_56c140();
     CEntity** held = &gChains[i].held;
     *held = e;
-    e->RegisterReference((CEntity**)held);
+    e->RegisterReference(held);
     float top = ColTop_56d(e);
     CVector v;
     v.x = 0.0f;
@@ -1202,7 +1202,7 @@ bool CObject::CanBeUsedToTakeCoverBehind() {
     if (m_modelIndex == g_93fe1c)
         return true;
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
-    if (mi->AsAtomicModelInfoPtr() && ((mi->AsAtomicModelInfoPtr())->m_nFlags & 0x7800) == 0x5800)
+    if (mi->AsAtomicModelInfoPtr() && (mi->AsAtomicModelInfoPtr()->m_nFlags & 0x7800) == 0x5800)
         return false;
     CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
     float h = col->m_vecMax.z - col->m_vecMin.z;
@@ -1345,13 +1345,13 @@ void CObject::ProcessControl() {
     if (mi->GetRwModelType() == 2 && (mi->m_nFlags & 0x100) && m_rwObject)
         animated = true;
     if (m_collisionImpulse > 0.0f && (m_objectFlags & 0x80000) && !m_attachedTo && !Func_5b5f10(m_modelIndex) && !(m_physicalFlags & 0x60)) {
-        if (m_collisionEntity && ((unsigned short)(m_collisionEntity)->m_modelIndex == 0x196 || ((unsigned short)(m_collisionEntity)->m_modelIndex == 0x212 && ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
+        if (m_collisionEntity && ((unsigned short)m_collisionEntity->m_modelIndex == 0x196 || ((unsigned short)m_collisionEntity->m_modelIndex == 0x212 && ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
             !Func_56c090(this)) {
-            if ((unsigned char)m_damageEffect && m_collisionImpulse > 5.0f)
+            if (m_damageEffect && m_collisionImpulse > 5.0f)
                 TakeDamage(m_collisionImpulse, &m_vecLastCollisionPosn.x, &m_vecLastCollisionImpactVelocity.x, m_collisionEntity, 0x31);
             if (m_vecLastCollisionImpactVelocity.z > 0.3f) {
                 CPhysical* e = (CPhysical*)m_collisionEntity;
-                *(unsigned char*)&m_restFrames = 0;
+                *(&m_restFrames) = 0;
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                 CVector off, rel;
@@ -1381,22 +1381,22 @@ void CObject::ProcessControl() {
             sum.x = m_vecMoveSpeed.x + avgMove->x;
             sum.y = avgMove->y + m_vecMoveSpeed.y;
             sum.z = avgMove->z + m_vecMoveSpeed.z;
-            *avgMove = (t = ((sum) / (2.0f)));
+            *avgMove = (t = (sum / 2.0f));
             sum.x = m_vecTurnSpeed.x + avgTurn->x;
             sum.y = avgTurn->y + m_vecTurnSpeed.y;
             sum.z = avgTurn->z + m_vecTurnSpeed.z;
-            *avgTurn = (t = ((sum) / (2.0f)));
+            *avgTurn = (t = (sum / 2.0f));
             float lim = (float)(gTimeStep * 0.003000000026077032);
             if (avgMove->MagnitudeSqr() < Sqr_5b9(lim) && avgTurn->MagnitudeSqr() < Sqr_5b9(lim)) {
-                if (++*(unsigned char*)&m_restFrames > 10 && !((f40 >> 25) & 1)) {
-                    *(unsigned char*)&m_restFrames = 10;
+                if (++*(&m_restFrames) > 10 && !((f40 >> 25) & 1)) {
+                    *(&m_restFrames) = 10;
                     if (!animated)
                         SetIsStatic(1);
                     ResetSpeeds_5b9(this);
                     return;
                 }
             } else
-                *(unsigned char*)&m_restFrames = 0;
+                *(&m_restFrames) = 0;
         }
     }
     if (!(m_flags & 4) && !(m_flags & 0x40000))
@@ -1448,9 +1448,9 @@ void CObject::ProcessControl() {
     if ((m_physicalFlags & 0x20) && m_restHeading > 0.0) {
         float h = m_matrix ? atan2f(-m_matrix->up.x, m_matrix->up.y) : m_placement.heading;
         if (h > m_restHeading + PI)
-            h = (float)(h - TWO_PI);
+            h = (h - TWO_PI);
         else if (h < m_restHeading - PI)
-            h = (float)(h + TWO_PI);
+            h = (h + TWO_PI);
         float d = m_restHeading - h;
         if (fabsf(d) > (PI / 6.0f))
             m_objectFlags |= 0x8000;

@@ -96,7 +96,7 @@ void Func_41c180();      // 0x41c180
 int g_9dd14c_414; // 0x9dd14c
 
 // 0x410140
-float Func_410140(float a0) { return (float)(a0 * a0); }
+float Func_410140(float a0) { return (a0 * a0); }
 
 // 0x410180
 float Func_410180(short a0) { return (float)(a0 * 0.0078125); }
@@ -289,7 +289,7 @@ bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* 
     if (!(s[3] >= dist))
         return false;
     cp->point = nearP;
-    cp->normal = ((d) / (dist));
+    cp->normal = (d / dist);
     const CColSphere* sp = (const CColSphere*)s;
     const CColBox* bx = box;
     cp->surfaceA = sp->m_Surface.m_nMaterial;
@@ -1405,16 +1405,16 @@ float DistToLine(const CVector* a, const CVector* b, const CVector* p) {
     float vx = p->x - a->x, vy = p->y - a->y, vz = p->z - a->z;
     float dot = vx * lx + vy * ly + vz * lz;
     if (dot <= 0.0f)
-        return (float)sqrt(vx * vx + vy * vy + vz * vz);
+        return sqrt(vx * vx + vy * vy + vz * vz);
     float len2 = lx * lx + ly * ly + lz * lz;
     if (dot >= len2) {
         float wx = p->x - b->x, wy = p->y - b->y, wz = p->z - b->z;
-        return (float)sqrt(wx * wx + wy * wy + wz * wz);
+        return sqrt(wx * wx + wy * wy + wz * wz);
     }
     float r = vx * vx + vy * vy + vz * vz - dot * dot / len2;
     if (r <= 0.0f)
         return 0.0f;
-    return (float)sqrt(r);
+    return sqrt(r);
 }
 static bool SkipSurface_415(char seeThrough, char shootThrough, int s) {
     return (seeThrough && gSurfaceInfos.IsSeeThrough(s)) || (shootThrough && gSurfaceInfos.IsShootThrough(s));
@@ -1649,7 +1649,7 @@ bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const CColSphe
 void ClosestPointOnSegment_416b50(const CVector* point, const CVector* start, const CVector* end, CVector* out) {
     CVector offset = CVector(point->x - start->x, point->y - start->y, point->z - start->z);
     CVector direction = CVector(end->x - start->x, end->y - start->y, end->z - start->z);
-    float length = (float)sqrt(direction.MagnitudeSqr());
+    float length = sqrt(direction.MagnitudeSqr());
     float reciprocalLength = 1.0f / length;
     // The original normalises even a zero-length segment.
     direction.x *= reciprocalLength;
@@ -2265,7 +2265,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
     CColSphere sa, sb;
     sa.Set_41aa80(sphere[3], local.start, 0, 0, 0xff);
     sb.Set_41aa80(sphere[3], local.end, 0, 0, 0xff);
-    CColModel* cm = (e->GetColModel());
+    CColModel* cm = e->GetColModel();
     CColData* data = cm->m_pColData;
     if (!data)
         return false;
@@ -2343,7 +2343,7 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
     CVehicle* v = FindPlayerVehicle(-1, false);
     bool skipFlagged = v && v->m_physicalFlagBit24;
     for (; n; n = n->next) {
-        CEntity* e = ((CEntity*)(n->item));
+        CEntity* e = ((CEntity*)n->item);
         if (e->m_ScanCode == gScanCode)
             continue;
         e->m_ScanCode = gScanCode;
@@ -2424,7 +2424,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sp
 bool TestSphereSectorObjects_419550(int x, int y, void* unused, const float* sphere, void* a, void* b) {
     bool hit = false;
     for (CPtrNodeDouble* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[2].first; n; n = n->next) {
-        CEntity* e = ((CEntity*)(n->item));
+        CEntity* e = ((CEntity*)n->item);
         if (e->m_ScanCode == gScanCode)
             continue;
         e->m_ScanCode = gScanCode;
@@ -2470,17 +2470,17 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     CColSphere s;
     s.Set_41aa80(sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * 0.5, c, 0, 0, 0xff);
     float t = box[0] / 50.0 + 60.0;
-    int x0 = (int)(float)floor(t);
+    int x0 = (int)floor(t);
     x0 = x0 > 0 ? x0 : 0;
     t = box[1] / 50.0 + 60.0;
-    int y0 = (int)(float)floor(t);
+    int y0 = (int)floor(t);
     y0 = y0 > 0 ? y0 : 0;
     t = box[3] / 50.0 + 60.0;
-    int x1 = (int)(float)floor(t);
+    int x1 = (int)floor(t);
     if (x1 >= 119)
         x1 = 119;
     t = box[4] / 50.0 + 60.0;
-    int y1 = (int)(float)floor(t);
+    int y1 = (int)floor(t);
     if (y1 >= 119)
         y1 = 119;
     g_9dd10c = x1;
@@ -2500,7 +2500,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     char testVehicles = g_914117;
     CEntity* saved = gIgnoredEntity;
     if (!gIgnoredEntity) {
-        CPed* ped = (CPed*)(FindPlayerPed(0));
+        CPed* ped = (CPed*)FindPlayerPed(0);
         CTask* task = ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bd);
         if (task || (task = ped->m_intelligence->GetTaskManager()->FindActiveTaskByType(0x2bc)))
             gIgnoredEntity = (CEntity*)((CTaskComplexEnterCar*)task)->GetCameraAvoidVehicle();

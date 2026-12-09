@@ -124,19 +124,19 @@ int CAutoPilotNodeAddress::IsNotEqual(const void* p) {
 // 0x421af0
 int CAutoPilotNodeAddress::IsLess(CAutoPilotNodeAddress* p) {
     const CAutoPilotNodeAddress* o = (const CAutoPilotNodeAddress*)p;
-    if ((unsigned short)m_wAreaId >= (unsigned short)o->m_wAreaId && ((unsigned short)m_wAreaId != (unsigned short)o->m_wAreaId || (unsigned short)m_wNodeId >= (unsigned short)o->m_wNodeId))
+    if (m_wAreaId >= (unsigned short)o->m_wAreaId && (m_wAreaId != (unsigned short)o->m_wAreaId || m_wNodeId >= (unsigned short)o->m_wNodeId))
         return 0;
     return 1;
 }
 
 // 0x421b40
 unsigned short CAutoPilotNodeAddress::Func_421b40(const CAutoPilotNodeAddress* o) {
-    return ((unsigned short)(((unsigned short)(unsigned char)((char)((unsigned short)m_wAreaId >> 8)) << 8) | (unsigned char)(m_wAreaId == o->m_wAreaId)));
+    return ((unsigned short)(((unsigned short)(unsigned char)((char)(m_wAreaId >> 8)) << 8) | (unsigned char)(m_wAreaId == o->m_wAreaId)));
 }
 
 // 0x421b60
 unsigned short CAutoPilotNodeAddress::Func_421b60(const CAutoPilotNodeAddress* o) {
-    return ((unsigned short)(((unsigned short)(unsigned char)((char)((unsigned short)m_wAreaId >> 8)) << 8) | (unsigned char)(m_wAreaId != o->m_wAreaId)));
+    return ((unsigned short)(((unsigned short)(unsigned char)((char)(m_wAreaId >> 8)) << 8) | (unsigned char)(m_wAreaId != o->m_wAreaId)));
 }
 
 // 0x421b80

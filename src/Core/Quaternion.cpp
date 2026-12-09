@@ -213,7 +213,7 @@ void CQuaternion::Normalise() {
         w = 1.0f;
         return;
     }
-    float inv = 1.0f / (float)sqrt(l2);
+    float inv = 1.0f / sqrt(l2);
     x *= inv;
     y *= inv;
     z *= inv;
@@ -226,11 +226,11 @@ void CQuaternion::Normalise() {
 // 0x5b2e20
 void CQuaternion::Set(CVector* axis, float angle) {
     float half = (float)(angle * 0.5);
-    float sinHalf = (float)sin(half);
+    float sinHalf = sin(half);
     x = axis->x * sinHalf;
     y = axis->y * sinHalf;
     z = axis->z * sinHalf;
-    w = (float)cos(half);
+    w = cos(half);
 }
 
 // 0x5b2e80
@@ -278,7 +278,7 @@ void CQuaternion::Slerp(const CQuaternion* a, const CQuaternion* b, float theta,
     }
     float wa, wb;
     if (theta > HALF_PI) {
-        theta = (float)(PI - theta);
+        theta = (PI - theta);
         wa = sinf((1.0f - t) * theta) * invSinTheta;
         wb = -sinf(theta * t) * invSinTheta;
     } else {

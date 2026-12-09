@@ -407,7 +407,7 @@ extern unsigned short gClockSeconds; // 0xbfd4c4
 void Func_72f4a0() {
     for (int i = 0; i < 10; i++) {
         if (gCoronaTextures[i]) {
-            RwTextureDestroy((RwTexture *)(gCoronaTextures[i]));
+            RwTextureDestroy((RwTexture *)gCoronaTextures[i]);
             gCoronaTextures[i] = 0;
         }
     }
@@ -540,11 +540,11 @@ void RenderCoronas() {
     RwRaster* raster = gRwCamera->frameBuffer;
     int W = raster->width, H = raster->height;
     int cx = W / 2, cy = H / 2;
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(0));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)(2));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)2);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)2);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
     char ztest = 1;
     CLensFlareDef* fl = 0;
     for (int i = 0; i < 64; i++) {
@@ -581,11 +581,11 @@ void RenderCoronas() {
         unsigned short in = (unsigned short)(int)(c->fadeAlpha * fade);
         if (!(c->flags34 & 1)) {
             if (!ztest) {
-                gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
+                gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
                 ztest = 1;
             }
         } else if (ztest) {
-            gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(0));
+            gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
             ztest = 0;
         }
         if (c->texture) {
@@ -593,7 +593,7 @@ void RenderCoronas() {
             float fog = (float)(z * gWeatherA / 40.0 + 1.0);
             if (c->id == 1)
                 sc.z = (float)(gRwCamera->farPlane * 0.95);
-            gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
+            gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)c->texture)->raster);
             CVector p = pos;
             CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -617,7 +617,7 @@ void RenderCoronas() {
             fl = gHeadlightFlares_94c720;
         else if (c->flare == 2)
             fl = gSunFlares_94c940;
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(0));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
         float k = (float)(c->fadeAlpha * ((float)(rand() / 32767.0) * 0.3 + 0.7) * 1.52587890625e-05);
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCoronaTextures[0])->raster);
         for (; fl->tex; fl++) {
@@ -635,7 +635,7 @@ void RenderCoronas() {
                                        s, s, col, 0xff, 0xff);
             }
         }
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
         if (c->flare == 2 && gWetRoads_72f != 0.0f && !gCurrArea && gSunFlares_94c940[0].tex) {
             for (CLensFlareDef* f = gSunFlares_94c940;; f++) {
                 unsigned char col[4];
@@ -789,9 +789,9 @@ void RenderSunReflection() {
     f = FadeByCameraDist_730510(2372.0f, -1854.0f, 0.0f, 350.0f) * f;
     f = FadeByCameraDist_730510(-1633.0f, 106.0f, 0.0f, 250.0f) * f;
     f = (float)(f * 0.25);
-    unsigned char r = (unsigned char)(int)(((unsigned short)gCurColours_c0f6a0.m_nSunCoreRed + (unsigned short)gCurColours_c0f6a0.m_nSunCoronaRed) * f);
-    unsigned char g = (unsigned char)(int)(((unsigned short)gCurColours_c0f6a0.m_nSunCoreGreen + (unsigned short)gCurColours_c0f6a0.m_nSunCoronaGreen) * f);
-    unsigned char b = (unsigned char)(int)(f * ((unsigned short)gCurColours_c0f6a0.m_nSunCoreBlue + (unsigned short)gCurColours_c0f6a0.m_nSunCoronaBlue));
+    unsigned char r = (unsigned char)(int)((gCurColours_c0f6a0.m_nSunCoreRed + gCurColours_c0f6a0.m_nSunCoronaRed) * f);
+    unsigned char g = (unsigned char)(int)((gCurColours_c0f6a0.m_nSunCoreGreen + gCurColours_c0f6a0.m_nSunCoronaGreen) * f);
+    unsigned char b = (unsigned char)(int)(f * (gCurColours_c0f6a0.m_nSunCoreBlue + gCurColours_c0f6a0.m_nSunCoronaBlue));
     CVector* cp = CamPos_72b();
     float px = (float)(sun[0] * 40.0) + cp->x;
     float py = cp->y + (float)(sun[1] * 40.0);
@@ -1105,9 +1105,9 @@ void CEntity::ProcessLightsForEntity() {
                     pos.y = tc.y + pos.y;
                     pos.z = tc.z + pos.z;
                     RegisterCorona(((uintptr_t)eb + u + 0x21), 0,
-                                   (unsigned char)(int)(f * ((unsigned short)gCurColours_c0f6a0.m_nSunCoreRed + 0x1fe) / 3.0),
-                                   (unsigned char)(int)(((unsigned short)gCurColours_c0f6a0.m_nSunCoreGreen + 0x1fe) * f / 3.0),
-                                   (unsigned char)(int)(f * ((unsigned short)gCurColours_c0f6a0.m_nSunCoreBlue + 0x1fe) / 3.0),
+                                   (unsigned char)(int)(f * (gCurColours_c0f6a0.m_nSunCoreRed + 0x1fe) / 3.0),
+                                   (unsigned char)(int)((gCurColours_c0f6a0.m_nSunCoreGreen + 0x1fe) * f / 3.0),
+                                   (unsigned char)(int)(f * (gCurColours_c0f6a0.m_nSunCoreBlue + 0x1fe) / 3.0),
                                    0xff, &pos, (float)(sqrtf(dist) * (gSunGlare * 0.5)), 120.0f, 0, 0, 0,
                                    0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
                 }

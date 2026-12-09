@@ -59,15 +59,15 @@ void CAEPedAudioEntity::Terminate() {
     m_bCanAddEvent = 0;
     m_pPed = 0;
     if (m_JetPackSound0) {
-        (m_JetPackSound0)->StopSoundAndForget();
+        m_JetPackSound0->StopSoundAndForget();
         m_JetPackSound0 = 0;
     }
     if (m_JetPackSound1) {
-        (m_JetPackSound1)->StopSoundAndForget();
+        m_JetPackSound1->StopSoundAndForget();
         m_JetPackSound1 = 0;
     }
     if (m_JetPackSound2) {
-        (m_JetPackSound2)->StopSoundAndForget();
+        m_JetPackSound2->StopSoundAndForget();
         m_JetPackSound2 = 0;
     }
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
@@ -657,15 +657,15 @@ void CAEPedAudioEntity::TurnOnJetPack() {
 // 0x4ed880
 void CAEPedAudioEntity::TurnOffJetPack() {
     if (m_JetPackSound0) {
-        (m_JetPackSound0)->StopSoundAndForget();
+        m_JetPackSound0->StopSoundAndForget();
         m_JetPackSound0 = 0;
     }
     if (m_JetPackSound1) {
-        (m_JetPackSound1)->StopSoundAndForget();
+        m_JetPackSound1->StopSoundAndForget();
         m_JetPackSound1 = 0;
     }
     if (m_JetPackSound2) {
-        (m_JetPackSound2)->StopSoundAndForget();
+        m_JetPackSound2->StopSoundAndForget();
         m_JetPackSound2 = 0;
     }
     m_bJetPackPlaying = 0;
@@ -772,7 +772,7 @@ void CAEPedAudioEntity::Func_4edce0() {
         onFoot = false;
     if (ped->m_pedState == 0x32 && ped->m_pVehicle) {
         int type = ped->m_pVehicle->m_nVehicleType;
-        if (type == 9 || type == 0 && (ped->m_pVehicle)->IsOpenTopCar()) {
+        if (type == 9 || type == 0 && ped->m_pVehicle->IsOpenTopCar()) {
             CVehicle* veh = PED->m_pVehicle;
             float* v = &veh->m_vecMoveSpeed.x;
             float s = sqrtf(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
@@ -797,7 +797,7 @@ void CAEPedAudioEntity::Func_4edce0() {
             speed = speed >= 0.5f ? (speed - 0.5f) / g_bf0a0c : 0.0f;
         } else {
             vol = -7.0f;
-            CAnimBlendAssociation* as = (CAnimBlendAssociation*)(GetAnimAssociation_4e0780(p->m_rwObject, "FALL_SkyDive_accel"));
+            CAnimBlendAssociation* as = (CAnimBlendAssociation*)GetAnimAssociation_4e0780(p->m_rwObject, "FALL_SkyDive_accel");
             if (as)
                 skydive = as->blendAmount;
             skydive = Clamp01_4ed(skydive);
@@ -926,7 +926,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     if (!ped)
         return;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    (s)->SetPosition(*p);
+    s->SetPosition(*p);
 }
 
 // 0x4ebb80

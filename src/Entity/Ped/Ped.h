@@ -4,7 +4,7 @@
 #include "PlayerPedData.h"
 #include "CoverPoint.h"
 #include "Acquaintance.h"
-#include "AnimBlendClumpData.h" // CAnimBlendFrameData (field_488)
+#include "AnimBlendClumpData.h" // CAnimBlendFrameData
 #include "PedStats.h" // CPedStat (m_pedStats)
 #include "PedIK.h" // CPedIK: the CPed member at +0x50c (m_pedIK)
 class CObject;
@@ -78,6 +78,7 @@ public:
     // non-virtual members (Ped.cpp); names only where behaviour shows them
     void ClearAimFlag();                                                                                      // 0x5fafd0 clears flag 0x10 (sets 0x20) (gta-reversed, by behaviour)
     void ClearLookFlag();                                                                                      // 0x5fd600 clears flag 4 (sets 8) with a timer (gta-reversed, by behaviour)
+    CWeapon& GetActiveWeapon() { return m_weapons[m_currentWeaponSlot]; }
     bool IsPedInControl();                                                                                      // 0x5ff670 (gta-reversed, by behaviour)
     void HandleHitByVehicle(CEntity* by, float impulse, bool blend);                                         // 0x60c060 (hit by a vehicle, from 0x55c9d0) (name from behaviour)
     void Func_5fbed0();                                                                                      // 0x5fbed0

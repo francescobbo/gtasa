@@ -197,7 +197,7 @@ Furniture_c* FurnitureGroup_c::GetFurniture(int param_2, unsigned int param_3, u
         if (iVar1->m_SubGroupId == param_2) break;
         iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
-    uVar2 = iVar1->GetFurniture((short)((short)param_3), (unsigned char)((unsigned char)param_4));
+    uVar2 = iVar1->GetFurniture(((short)param_3), ((unsigned char)param_4));
     return uVar2;
 }
 
@@ -214,7 +214,7 @@ unsigned int FurnitureGroup_c::GetRandomId(int param_2, unsigned int param_3) {
         if (iVar1->m_SubGroupId == param_2) break;
         iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
-    uVar2 = iVar1->GetRandomId((unsigned char)((unsigned char)param_3));
+    uVar2 = iVar1->GetRandomId(((unsigned char)param_3));
     return uVar2;
 }
 
@@ -231,7 +231,7 @@ Furniture_c* FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned
         if (iVar1->m_SubGroupId == param_3) break;
         iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
-    uVar2 = iVar1->GetFurniture((short)((short)param_4), (unsigned char)((unsigned char)param_5));
+    uVar2 = iVar1->GetFurniture(((short)param_4), ((unsigned char)param_5));
     return uVar2;
 }
 
@@ -249,7 +249,7 @@ unsigned int FurnitureManager_c::GetRandomId(int param_2, int param_3, unsigned 
         if (iVar1->m_SubGroupId == param_3) break;
         iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)((intptr_t)iVar1))->GetRandomId((unsigned char)((unsigned char)param_4));
+    uVar2 = ((FurnitureSubGroup_c*)((intptr_t)iVar1))->GetRandomId(((unsigned char)param_4));
     return uVar2;
 }
 
@@ -284,12 +284,12 @@ Furniture_c* FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char para
             int nCount = m_list.Func_4b03d0();
             float fRand = (float)(rand() & 0xffff) * 0.000030517578125;
             iVar0 = (int)((float)nCount * fRand); // 0x853e30 = _ftol
-            pvVar2 = m_list.GetAt((bool)(true), (int)(iVar0));
+            pvVar2 = m_list.GetAt(true, iVar0);
             return (Furniture_c*)pvVar2;
         }
         int nCount = 0;
         for (iVar1 = (Furniture_c*)m_list.head; iVar1 != 0; iVar1 = (Furniture_c*)iVar1->m_pair.next) {
-            if (((unsigned char)param_3 >= (unsigned char)iVar1->m_nWealthMin) && (param_3 <= (unsigned char)iVar1->m_nWealthMax)) {
+            if ((param_3 >= (unsigned char)iVar1->m_nWealthMin) && (param_3 <= (unsigned char)iVar1->m_nWealthMax)) {
                 nCount++;
             }
         }
@@ -297,7 +297,7 @@ Furniture_c* FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char para
         iVar3 = (int)(fRand * (float)nCount); // 0x853e30 = _ftol
         iVar4 = 0;
         for (iVar1 = (Furniture_c*)m_list.head; iVar1 != 0; iVar1 = (Furniture_c*)iVar1->m_pair.next) {
-            if (((unsigned char)param_3 >= (unsigned char)iVar1->m_nWealthMin) && (param_3 <= (unsigned char)iVar1->m_nWealthMax)) {
+            if ((param_3 >= (unsigned char)iVar1->m_nWealthMin) && (param_3 <= (unsigned char)iVar1->m_nWealthMax)) {
                 if (iVar4 == iVar3) {
                     return iVar1;
                 }

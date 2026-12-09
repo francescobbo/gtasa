@@ -582,7 +582,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
     switch (command) {
         case 0xa7: { // vehicle (handle) drives to (x, y, z) (z <= -100: the ground there, plus the height above the road)
             CollectParameters(4);
-            CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             CVector dest;
             dest.x = ScriptParamF(1);
             dest.y = ScriptParamF(2);
@@ -601,24 +601,24 @@ char CRunningScript::ProcessCommands100To199(int command) {
             v->Func_41cc90(1);
             unsigned char t = (unsigned char)(char)v->m_autoPilot.m_nCruiseSpeed;
             v->m_autoPilot.m_nCruiseSpeed = t > 1 ? t : 1;
-            (v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+            v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
             return 0;
         }
         case 0xa8: { // vehicle (handle): join the road system, status 1 (unless 0x39 / 0x3a), as 0xaf
             CollectParameters(1);
-            CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             JoinCarWithRoadSystem(v);
             if ((char)v->m_autoPilot.m_nCarMission != 0x39 && (char)v->m_autoPilot.m_nCarMission != 0x3a)
                 v->m_autoPilot.m_nCarMission = 1;
             v->Func_41cc90(1);
             unsigned char t = (unsigned char)(char)v->m_autoPilot.m_nCruiseSpeed;
             v->m_autoPilot.m_nCruiseSpeed = t > 1 ? t : 1;
-            (v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+            v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
             return 0;
         }
         case 0xad: { // vehicle (handle) +0x3d0 = param 1, then at most (float at +0x384's +0x88) * 60
             CollectParameters(2);
-            CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             v->m_autoPilot.m_nCruiseSpeed = (char)(int)ScriptParamF(1);
             float a = (float)(unsigned char)(char)v->m_autoPilot.m_nCruiseSpeed;
             double b = v->m_handlingData[0x88 / 4] * 60.0;
@@ -627,7 +627,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xb0: { // is vehicle in area 2d (vehicle, x1, y1, x2, y2, highlight)
             CollectParameters(6);
-            CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             float* f = &gScriptParams[0].fParam;
             UpdateCompareFlag(((CEntity*)v)->IsWithinArea(f[1], f[2], f[3], f[4]));
             if (gScriptParams[5].iParam)
@@ -636,7 +636,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xb1: { // is vehicle in area 3d (vehicle, x1, y1, z1, x2, y2, z2, highlight)
             CollectParameters(8);
-            CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             float* f = &gScriptParams[0].fParam;
             UpdateCompareFlag(((CEntity*)v)->IsWithinArea_560290(f[1], f[2], f[3], f[4], f[5], f[6]));
             if (gScriptParams[7].iParam)
@@ -789,7 +789,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)ped);
             if (missionCleanup)
                 ped->m_flags |= 0x40000;
-            WorldAdd((CEntity*)(ped));
+            WorldAdd((CEntity*)ped);
             (gPedTypeCounts_c9bf78 + 1)[0]++;
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
@@ -805,7 +805,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             return 0;
         case 0xa0: { // get char coordinates (its vehicle's when in one)
             CollectParameters(1);
-            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             float* p = EntityPos_46e2(PedInVehicle_46e2(ped) ? (CEntity*)ped->m_pVehicle : (CEntity*)ped);
             float x = p[0], y = p[1], z = p[2];
             ScriptParamF(0) = x;
@@ -852,7 +852,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xa6: { // delete car
             CollectParameters(1);
-            CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if (veh) {
                 WorldRemove((CEntity*)veh);
                 RemoveReferencesToDeletedObject(veh);
@@ -920,18 +920,18 @@ char CRunningScript::ProcessCommands100To199(int command) {
             return 0;
         case 0xa9: { // vehicle (handle): status +0x3ba = 0 unless it is 0x39 / 0x3a
             CollectParameters(1);
-            CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if ((char)v->m_autoPilot.m_nCarMission != 0x39 && (char)v->m_autoPilot.m_nCarMission != 0x3a)
                 v->m_autoPilot.m_nCarMission = 0;
             return 0;
         }
         case 0xaf: { // vehicle (handle): status +0x3ba = param 1 (unless 0x39 / 0x3a), its time, 0x41cc90 (1)
             CollectParameters(2);
-            CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if ((char)v->m_autoPilot.m_nCarMission == 0x39 || (char)v->m_autoPilot.m_nCarMission == 0x3a)
                 return 0;
             v->m_autoPilot.m_nCarMission = (char)gScriptParams[1].iParam;
-            (v->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+            v->m_autoPilot.m_nTimeToStartMission = gTimeMs;
             v->Func_41cc90(1);
             return 0;
         }
@@ -1068,12 +1068,12 @@ char CRunningScript::ProcessCommands200To299(int command) {
     switch (command) {
         case 0xd9: { // kept car (ped): the ped's vehicle becomes the kept one; the previous one is released
             CollectParameters(1);
-            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             CVehicle* veh = (ped->m_nPedFlags & 0x100) ? ped->m_pVehicle : 0;
             int idx = gVehiclePool->GetIndex((CVehiclePoolSlot*)veh);
             int handle = gVehiclePool->GetFlagsByte(idx) + (idx << 8);
             if (handle != g_abbe44_46d3 && missionCleanup) {
-                CVehicle* old = (CVehicle*)(gVehiclePool->GetAtRef(g_abbe44_46d3));
+                CVehicle* old = (CVehicle*)gVehiclePool->GetAtRef(g_abbe44_46d3);
                 if (old) {
                     RemoveKeptCar((CEntity*)old);
                     if ((char)old->m_nCreatedBy == 2 && g_abbe36_46d3) {
@@ -1142,26 +1142,26 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0xdb: { // is char in car (ped, vehicle)
             CollectParameters(2);
-            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
-            CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[1].iParam));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             UpdateCompareFlag(PedInVehicle_46e2(ped) && ped->m_pVehicle == veh);
             return 0;
         }
         case 0xdd: { // is char in model (ped, vehicle model)
             CollectParameters(2);
-            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             UpdateCompareFlag(PedInVehicle_46e2(ped) && ped->m_pVehicle->m_modelIndex == gScriptParams[1].iParam);
             return 0;
         }
         case 0xdf: { // is char in any car
             CollectParameters(1);
-            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             UpdateCompareFlag(PedInVehicle_46e2(ped));
             return 0;
         }
         case 0xe1: // is button pressed (pad, button), not while pad 0 is disabled (+0x117)
             CollectParameters(2);
-            UpdateCompareFlag(this->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !(CPad::GetPad(0))->m_JustOutOfFrontEnd);
+            UpdateCompareFlag(this->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !CPad::GetPad(0)->m_JustOutOfFrontEnd);
             return 0;
         case 0xe2: // pad (index) button (n): the button's state becomes param 0
             CollectParameters(2);
@@ -1190,7 +1190,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 e->MarkAsLodEntity();
             float pos[3] = {x, y, z};
             ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, obj);
-            WorldAdd((obj));
+            WorldAdd(obj);
             int i = gObjectPool->GetIndex((CCutsceneObject*)obj);
             gScriptParams[0].iParam = (i << 8) + gObjectPool->GetFlagsByte(i);
             StoreParameters(1);
@@ -1203,13 +1203,13 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0x119: { // is car dead (vehicle): no vehicle, status wrecked (0x28 in +0x36 & 0xf8), or flag +0x42b bit 6
             CollectParameters(1);
-            CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             UpdateCompareFlag(!veh || ((char)veh->m_typeStatus & 0xf8) == 0x28 || ((char)veh->m_vehicleFlagBytes[3] >> 6 & 1));
             return 0;
         }
         case 0x129: { // create char inside car (vehicle, ped type, model) -> handle, as its driver
             CollectParameters(3);
-            CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* veh = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             CPed* ped = NewScriptPed_46e2(this, gScriptParams[1].iParam, &gScriptParams[2].iParam);
             ped->SetCharCreatedBy(2);
             ped->m_nPedFlags &= 0x7fffffff;
@@ -1244,7 +1244,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0x118: { // is char dead (no ped, or ped state 54..56)
             CollectParameters(1);
-            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             // the original calls the state test 0x469e00 (ped's m_pedState 54..56) when there is a ped
             UpdateCompareFlag(!ped || Func_469e00(ped));
             return 0;
@@ -1273,7 +1273,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0x114: // char (handle) 0x5fb2f0 (params 1, 2)
             CollectParameters(3);
-            (gPedPool->GetAtRef(gScriptParams[0].iParam))->AddWeaponAmmo(gScriptParams[1].iParam, gScriptParams[2].iParam);
+            gPedPool->GetAtRef(gScriptParams[0].iParam)->AddWeaponAmmo(gScriptParams[1].iParam, gScriptParams[2].iParam);
             return 0;
         case 0x10b: // player (index) money (+0xb8)
             CollectParameters(1);

@@ -167,7 +167,7 @@ void CAutomobile::HydraulicControl() {
     bool lowerSound = false;
     float old[4];
     CColLine* lines = data->m_pLines;
-    if (ped && (((CPlayerPed*)ped)->GetPad())->HornJustDown()) {
+    if (ped && ((CPlayerPed*)ped)->GetPad()->HornJustDown()) {
         // the hop button: all wheels raised (or back to normal)
         if (this->m_wMiscComponentAngle < 500)
             this->m_wMiscComponentAngle = 500;
@@ -395,11 +395,11 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         if (pad != 0) {
             if ((double)pad->GetCarGunUpDown() < -10.0) {
                 short d = (short)(int)(2 * (int)pad->GetCarGunUpDown() * 10.0 * gTimeStep * 0.0078125);
-                this->m_wMiscComponentAngle = (short)(unsigned)Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)this->m_wMiscComponentAngle - (unsigned)(unsigned short)d));
+                this->m_wMiscComponentAngle = (short)(unsigned)Min((float)g_94a404, (float)(int)((unsigned)this->m_wMiscComponentAngle - (unsigned)(unsigned short)d));
                 return false;
             }
             if (this->m_wMiscComponentAngle != 0) {
-                float f = (float)((int)(unsigned short)this->m_wMiscComponentAngle - (int)(short)(int)((pad->GetCarGunUpDown() + 100) * 10.0 * gTimeStep * 0.0078125));
+                float f = (float)((int)this->m_wMiscComponentAngle - (int)(short)(int)((pad->GetCarGunUpDown() + 100) * 10.0 * gTimeStep * 0.0078125));
                 if (f < 0.0)
                     f = 0.0f;
                 this->m_wMiscComponentAngle = (short)(unsigned)f;
@@ -429,12 +429,12 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
         if (this->m_modelIndex == 0x212)
             k = ((double)pad->GetCarGunUpDown() < 0.0) ? -10.0f : -20.0f;
         short r;
-        if ((short)(int)((double)pad->GetCarGunUpDown() * k * gTimeStep * 0.0078125) + (unsigned short)this->m_wMiscComponentAngle < 0)
+        if ((short)(int)((double)pad->GetCarGunUpDown() * k * gTimeStep * 0.0078125) + this->m_wMiscComponentAngle < 0)
             r = 0;
         else
-            r = (short)(int)((double)pad->GetCarGunUpDown() * k * gTimeStep * 0.0078125) + (unsigned short)this->m_wMiscComponentAngle;
+            r = (short)(int)((double)pad->GetCarGunUpDown() * k * gTimeStep * 0.0078125) + this->m_wMiscComponentAngle;
         this->m_wMiscComponentAngle = r;
-        if ((int)g_94a404 < (int)(unsigned short)this->m_wMiscComponentAngle)
+        if ((int)g_94a404 < (int)this->m_wMiscComponentAngle)
             this->m_wMiscComponentAngle = g_94a404;
     } else {
         this->m_wMiscComponentAngle = (short)(unsigned)((float)g_94a404 * a0);
@@ -444,28 +444,28 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     CMatrix* mat = &matObj;
     float base[3] = {0.0f, 0.0f, 0.0f};
     if (this->m_modelIndex == 0x1e6 && this->m_aCarNodes[20] != 0) {
-        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * 0.00019999999494757503);
+        mat->SetRotateX((float)this->m_wMiscComponentAngle * 0.00019999999494757503);
         RwFrame* m = this->m_aCarNodes[20];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;
         base[2] = m->modelling.pos.z;
     } else if (this->m_modelIndex == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
-        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3a4);
+        mat->SetRotateX((float)this->m_wMiscComponentAngle * g_94b3a4);
         RwFrame* m = this->m_aCarNodes[22];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;
         base[2] = m->modelling.pos.z;
     } else if (this->m_modelIndex == 0x250 && this->m_aCarNodes[24] != 0) {
-        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3ec);
+        mat->SetRotateX((float)this->m_wMiscComponentAngle * g_94b3ec);
         RwFrame* m = this->m_aCarNodes[24];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;
         base[2] = m->modelling.pos.z;
     } else if (this->m_modelIndex != 0x1bb || this->m_aCarNodes[20] == 0) {
         if (this->m_modelIndex == 0x212 && this->m_aCarNodes[20] != 0)
-            mat->SetTranslate(0.0f, 0.0f, (float)((float)(unsigned short)this->m_wMiscComponentAngle * 0.0006000000284984708));
+            mat->SetTranslate(0.0f, 0.0f, (float)((float)this->m_wMiscComponentAngle * 0.0006000000284984708));
     } else {
-        mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * -0.00009999999747378752);
+        mat->SetRotateX((float)this->m_wMiscComponentAngle * -0.00009999999747378752);
         RwFrame* m = this->m_aCarNodes[20];
         base[0] = m->modelling.pos.x;
         base[1] = m->modelling.pos.y;

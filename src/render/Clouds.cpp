@@ -755,12 +755,12 @@ void RenderCloudBottoms() {
         hi = (float)(k + 190.0);
     }
     gCloudScroll_ccdf74 = (float)(gTimeStep * gWind * 0.25 + gCloudScroll_ccdf74);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(0));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)(0));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)(5));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)5);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
     int alpha = (int)gCurColours_c0f6a0.m_fCloudAlpha;
     double range = (double)(hi - lo);
@@ -869,10 +869,10 @@ void RenderCloudBottoms() {
         }
     }
     FlushSpriteBatch();
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(0));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)(0));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
 }
 
 static inline float Rand01_72e() { return (float)(rand() / 32767.0); }
@@ -963,10 +963,10 @@ void RenderVolumetricClouds() {
     }
     SaveRenderStates();
     SetRenderStates();
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudHighTex)->raster);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
-    CVehicle* veh = (FindPlayerVehicle(-1, false));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)2);
+    CVehicle* veh = FindPlayerVehicle(-1, false);
     CVector pl;
     FindPlayerCoors_560ce0(&pl, -1);
     bool moved = false;
@@ -1109,9 +1109,9 @@ void RenderLowFog() {
     right = gCamera.GetRight();
     SaveRenderStates();
     SetRenderStates();
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)(2));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(9, (void*)(intptr_t)2);
     unsigned r = gCurColours_c0f6a0.m_nSkyBottomRed + 0x84;
     if (r > 0xff) r = 0xff;
     unsigned g = gCurColours_c0f6a0.m_nSkyBottomGreen + 0x84;

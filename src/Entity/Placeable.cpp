@@ -76,7 +76,7 @@ void CPlaceable::FreeMatrix() {
     t.x = l->pos.x;
     t.y = l->pos.y;
     t.z = l->pos.z;
-    t.heading = (float)atan2(-l->up.x, l->up.y);
+    t.heading = atan2(-l->up.x, l->up.y);
     m_placement = t;
     m_matrix = 0;
     l->owner = 0;

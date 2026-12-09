@@ -258,7 +258,7 @@ void CAESoundManager::Service() {
     short* loops = m_aVirtualChannelLoopStartTimes;
     int i;
     for (short c = 0; c < (int)numCh; c++)
-        (m_pPrioritisedSoundList)[c] = -1;
+        m_pPrioritisedSoundList[c] = -1;
     unsigned t;
     unsigned short delta;
     if (!IsSoundManagerPaused(this)) {
@@ -292,7 +292,7 @@ void CAESoundManager::Service() {
     for (short c = 0; c < (int)numCh; c++) {
         short k = m_pPhysicallyPlayingSoundList[c].m_nSoundIndex;
         if (k != -1) {
-            m_aSounds[k].m_PlayTime = (m_pChannelPositions)[c];
+            m_aSounds[k].m_PlayTime = m_pChannelPositions[c];
             if (m_aSounds[m_pPhysicallyPlayingSoundList[c].m_nSoundIndex].m_HasRequestedStopped)
                 AEAudioHardware.StopSound((unsigned short&)m_nAudioHardwareHandle, c);
         }
@@ -321,7 +321,7 @@ void CAESoundManager::Service() {
             s->m_PlayTime = (short)(pos % len + loop);
     }
     for (short c = 0; c < (int)numCh; c++)
-        if ((m_pChannelPositions)[c] == -1)
+        if (m_pChannelPositions[c] == -1)
             m_pPhysicallyPlayingSoundList[c].m_nSoundIndex = -1;
     for (i = 0; i < 300; i++) {
         CAESound* s = (&m_aSounds[i]);
@@ -347,13 +347,13 @@ void CAESoundManager::Service() {
     }
     for (i = 0; i < 300; i++)
         if (m_aSounds[i].m_IsInUse)
-            ((&m_aSounds[i]))->CalculateVolume();
+            (&m_aSounds[i])->CalculateVolume();
     // the sounds keeping their channels first
     int locked = 0;
     for (short c = 0; c < (int)numCh; c++) {
         short k = m_pPhysicallyPlayingSoundList[c].m_nSoundIndex;
         if (k != -1 && ((unsigned char&)m_aSounds[k].m_Flags & 2))
-            (m_pPrioritisedSoundList)[(short)locked++] = k;
+            m_pPrioritisedSoundList[(short)locked++] = k;
     }
     // then by volume (and priority), into the free places of the order
     for (i = 0; i < 300; i++) {
@@ -364,18 +364,18 @@ void CAESoundManager::Service() {
         unsigned prio = ((unsigned char&)s->m_Flags >> 3) & 1;
         int last = numCh - 1;
         short j = (short)last;
-        while (j >= (short)locked && (m_pPrioritisedSoundList)[j] == -1)
+        while (j >= (short)locked && m_pPrioritisedSoundList[j] == -1)
             j--;
         while (j >= (short)locked) {
-            CAESound* o = (&m_aSounds[(m_pPrioritisedSoundList)[j]]);
+            CAESound* o = (&m_aSounds[m_pPrioritisedSoundList[j]]);
             if (o->m_ListenerVolume > vol && prio <= (((unsigned char&)o->m_Flags >> 3) & 1u))
                 break;
             j--;
         }
         if ((int)j != (int)numCh - 1) {
             for (short n = (short)last; (int)n > j + 1; n--)
-                (m_pPrioritisedSoundList)[n] = (m_pPrioritisedSoundList)[n - 1];
-            (m_pPrioritisedSoundList)[j + 1] = (short)i;
+                m_pPrioritisedSoundList[n] = m_pPrioritisedSoundList[n - 1];
+            m_pPrioritisedSoundList[j + 1] = (short)i;
         }
     }
     // channels whose sound is no longer in the order stop
@@ -384,10 +384,10 @@ void CAESoundManager::Service() {
         if (k == -1)
             continue;
         short n = 0;
-        while ((int)n < (int)numCh && k != (m_pPrioritisedSoundList)[n])
+        while ((int)n < (int)numCh && k != m_pPrioritisedSoundList[n])
             n++;
         if ((int)n != (int)numCh)
-            (m_pPrioritisedSoundList)[n] = -1;
+            m_pPrioritisedSoundList[n] = -1;
         else {
             m_aSounds[k].m_IsPhysicallyPlaying = 0;
             m_pPhysicallyPlayingSoundList[c].m_nSoundIndex = -1;
@@ -397,7 +397,7 @@ void CAESoundManager::Service() {
     // the rest start on free channels
     short ch = 0;
     for (short n = 0; n < (int)numCh; n++) {
-        short k = (m_pPrioritisedSoundList)[n];
+        short k = m_pPrioritisedSoundList[n];
         if (k == -1 || ch >= (int)numCh)
             continue;
         while (m_pPhysicallyPlayingSoundList[ch].m_nSoundIndex != -1)
@@ -405,7 +405,7 @@ void CAESoundManager::Service() {
                 goto next;
         {
             m_pPhysicallyPlayingSoundList[ch].m_nSoundIndex = k;
-            CAESound* s = (&m_aSounds[(m_pPrioritisedSoundList)[n]]);
+            CAESound* s = (&m_aSounds[m_pPrioritisedSoundList[n]]);
             s->m_IsPhysicallyPlaying = 1;
             float spd = GetSoundChannelFrequency(s);
             unsigned short f = (unsigned short&)s->m_Flags;

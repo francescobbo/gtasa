@@ -112,9 +112,9 @@ CColData* CColData::Copy(const CColData* o) {
         if (field_6 != o->field_6 || (field_7 & 1) != (o->field_7 & 1)) {
             field_6 = o->field_6;
             if (field_10) RwFree(field_10);
-            field_10 = (char*)RwMalloc((signed char)field_6 * boxSize, 0);
+            field_10 = (char*)RwMalloc(field_6 * boxSize, 0);
         }
-        for (int i = 0; i < (signed char)field_6; i++)
+        for (int i = 0; i < field_6; i++)
             memcpy(field_10 + i * boxSize, o->field_10 + i * boxSize, boxSize);
     }
     field_7 ^= (field_7 ^ o->field_7) & 1;
@@ -489,14 +489,14 @@ bool CColSphere::IntersectLine(const CVector* a, const CVector* b, CVector* in, 
     d.x = b->x - a->x;
     d.y = b->y - a->y;
     d.z = b->z - a->z;
-    float len = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    float len = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     d.Normalise();
     float k = rx * d.x + ry * d.y + rz * d.z;
     k = k + k;
     float disc = k * k - ((ry * ry + rx * rx + rz * rz) - r * r) * 4.0f;
     if (!(disc >= 0.0f))
         return false;
-    float s = (float)sqrt(disc);
+    float s = sqrt(disc);
     float t2 = (s - k) * 0.5f;
     float t1 = 0.5f * (-k - s);
     if (!(len >= t1))

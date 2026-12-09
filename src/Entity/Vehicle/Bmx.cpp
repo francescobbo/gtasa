@@ -89,7 +89,7 @@ float gBmxLeanPhase_ca889c; // 0xca889c
 static __forceinline float BmxAnimationSine_6ee(CAnimBlendAssociation* animation, float phase) {
     float time = animation->currentTime;
     float duration = animation->hier->totalTime;
-    return sinf((float)(time * TWO_PI / duration + phase));
+    return sinf((time * TWO_PI / duration + phase));
 }
 
 // 0x6ee730
@@ -123,7 +123,7 @@ static bool BmxAnimNeedsBlendIn_6ee(CAnimBlendAssociation* anim) {
 }
 
 static float BmxAnimPhase_6ee(CAnimBlendAssociation* anim) {
-    return (float)(0.0f - anim->currentTime * TWO_PI / anim->hier->totalTime);
+    return (0.0f - anim->currentTime * TWO_PI / anim->hier->totalTime);
 }
 
 // the rider's pedalling (0xcf), sprint (0xd0), lean / jump (0xc4 / 0xc5 / 0xc7) and get-off
@@ -138,7 +138,7 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
     this->m_nFixRightHand = 1;
     CAnimBlendAssociation* standing = GetAssociation(ped->m_rwObject, 0xce);
     if (standing) {
-        crank = (float)((1.0f - standing->blendAmount) * crank + standing->blendAmount * HALF_PI);
+        crank = ((1.0f - standing->blendAmount) * crank + standing->blendAmount * HALF_PI);
     } else {
         if (ped->m_playerData)
             ped->SetMoveState(0);
@@ -219,7 +219,7 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
                         start = 1.5707964f;
                 }
                 if (start > -1000.0) {
-                    float phase = (float)((0.0f - start) / TWO_PI);
+                    float phase = ((0.0f - start) / TWO_PI);
                     if (phase < 0.0f)
                         phase = (float)(phase + 1.0);
                     pedal->SetCurrentTime(phase * pedal->hier->totalTime);
@@ -227,7 +227,7 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
                 } else
                     crank = BmxAnimPhase_6ee(pedal);
             } else
-                crank = (float)pow(0.97f, gTimeStep) * crank;
+                crank = pow(0.97f, gTimeStep) * crank;
             if (fabsf(this->m_animLeanLeft) > (double)0.05f || fabsf(this->m_animLeanFwd) > (double)0.05f) {
                 this->m_animLeanLeft = (float)(this->m_animLeanLeft * 0.949999988079071);
                 this->m_animLeanFwd = (float)(0.949999988079071 * this->m_animLeanFwd);
@@ -255,14 +255,14 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
             crank = driving ? BmxAnimPhase_6ee(driving) : 0.0f;
             if (animC4 && animC4->blendAmount > (double)0.1f) {
                 this->m_bIsFreewheeling = 1;
-                crank = (float)((1.0f - animC4->blendAmount) * crank + animC4->blendAmount * PI);
+                crank = ((1.0f - animC4->blendAmount) * crank + animC4->blendAmount * PI);
             } else if (animC5 && animC5->blendAmount > (double)0.1f) {
                 this->m_bIsFreewheeling = 1;
                 crank = (float)((1.0f - animC5->blendAmount) * crank + animC5->blendAmount * 0.0);
             } else if (animC7 && animC7->blendAmount > (double)0.1f)
-                crank = (float)((1.0f - animC7->blendAmount) * crank + animC7->blendAmount * HALF_PI);
+                crank = ((1.0f - animC7->blendAmount) * crank + animC7->blendAmount * HALF_PI);
             else
-                crank = (float)pow(0.97f, gTimeStep) * crank;
+                crank = pow(0.97f, gTimeStep) * crank;
             if (getOff) {
                 this->m_nFixRightHand = 0;
                 this->m_bIsFreewheeling = 1;
@@ -276,11 +276,11 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
             tBikeHandlingData* bikeHandling = this->m_BikeHandling;
             if (!(0.0f < wheelTouch[0]) && !(0.0f < wheelTouch[1]) && 0.0f < upZ &&
                 (0.0f < wheelTouch[2] || 0.0f < wheelTouch[3])) {
-                if (bikeHandling->m_fWheelieAng * 0.5 > (float)(bikeHandling->m_fWheelieAng - upZ))
+                if (bikeHandling->m_fWheelieAng * 0.5 > (bikeHandling->m_fWheelieAng - upZ))
                     bikeFlags |= 0x80;
             } else if (!(0.0f < wheelTouch[2]) && !(0.0f < wheelTouch[3]) && upZ < 0.0f &&
                        (0.0f < wheelTouch[0] || 0.0f < wheelTouch[1])) {
-                if (bikeHandling->m_fStoppieAng * 0.6000000238418579 < (float)(bikeHandling->m_fStoppieAng - upZ))
+                if (bikeHandling->m_fStoppieAng * 0.6000000238418579 < (bikeHandling->m_fStoppieAng - upZ))
                     bikeFlags |= 0x80;
             }
         }
@@ -350,7 +350,7 @@ void CBmx::Func_6ef340() {
             fade = false;
             if (pad->m_NewLeftShoulder1) {
                 if (!(hop->flags & 1)) {
-                    charge = (float)(charge + gTimeStep);
+                    charge = (charge + gTimeStep);
                     if (25.0 < charge)
                         charge = 25.0f;
                     hop->SetCurrentTime((float)(charge * 0.20000000298023224 / 25.0));
@@ -376,7 +376,7 @@ void CBmx::Func_6ef340() {
     }
     if (0.5f < hop->blendAmount) {
         this->m_gasPedal = 0.0f;
-        (((CPed*)FindPlayerPed(-1))->m_playerData)->m_fMoveSpeed = 0.0f;
+        ((CPed*)FindPlayerPed(-1))->m_playerData->m_fMoveSpeed = 0.0f;
         if (!(this->m_vehicleFlagBytes[0] & 0x20)) {
             float* suspension = &this->m_suspensionCompression[0];
             if (suspension[0] < 1.0f || suspension[1] < 1.0f || suspension[2] < 1.0f || suspension[3] < 1.0f)
@@ -396,7 +396,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 // 0x6ef610
 void CBmx::PreRender() {
     CVehicle::PreRender();
-    CColModel* colModel = (GetColModel());
+    CColModel* colModel = GetColModel();
     CColData* colData = colModel->m_pColData;
     float* suspension = &this->m_suspensionCompression[0];
     float* contact = &this->m_previousCompression[0];
@@ -730,7 +730,7 @@ bool CBmx::ProcessAI(int* flags) {
             else
                 input &= ~0x20;
             gas = 0.0f;
-            this->m_hornTimer = (0);
+            this->m_hornTimer = 0;
             if ((driver || this->m_passengers[0] || immobile) && !(bikeFlags & 0x10))
                 *flags += 2;
             bikeFlags &= ~0x80;
@@ -744,7 +744,7 @@ bool CBmx::ProcessAI(int* flags) {
             input |= 0x20;
             bikeFlags &= ~0x80;
             brake = 0.05f;
-            this->m_hornTimer = (0);
+            this->m_hornTimer = 0;
             this->m_steerAngle = gas = sprint = 0.0f;
             this->m_animLeanLeft = this->m_animLeanFwd = 0.0f;
             break;
@@ -757,7 +757,7 @@ bool CBmx::ProcessAI(int* flags) {
                 brake = 1.0f;
             }
             this->m_steerAngle = gas = sprint = 0.0f;
-            this->m_hornTimer = (0);
+            this->m_hornTimer = 0;
             *flags += 2;
             bikeFlags &= ~0x80;
             break;

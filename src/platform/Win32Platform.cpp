@@ -102,7 +102,7 @@ int Func_637a10(int msg, void* arg);    // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
 int CameraBeginUpdate_7791f0(RwCamera* unused) {
-    if (!RwCameraBeginUpdate((gRwCamera))) {
+    if (!RwCameraBeginUpdate(gRwCamera)) {
         Func_637a10(0x26, 0);
         return 0;
     }
@@ -416,8 +416,8 @@ int FreeVideoModeNames() {
     int n = RwEngineGetNumVideoModes();
     if (gModeNames) {
         for (int i = 0; i < n; i++)
-            (gRwEngineInstance->memoryFuncs.rwfree)(gModeNames[i]);
-        (gRwEngineInstance->memoryFuncs.rwfree)(gModeNames);
+            gRwEngineInstance->memoryFuncs.rwfree(gModeNames[i]);
+        gRwEngineInstance->memoryFuncs.rwfree(gModeNames);
         gModeNames = 0;
     }
     return 1;

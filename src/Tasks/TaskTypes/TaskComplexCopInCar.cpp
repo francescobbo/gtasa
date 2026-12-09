@@ -126,7 +126,7 @@ chosen:
 // Both arms build the same CTaskSimpleCarDrive(field_c, 0, 0); the original differs only in the EH state
 // it sets (8 or 0) on the frame, which is not reproduced here.
 CTask* CTaskComplexCopInCar::CreateFirstSubTask(CPed* ped) {
-    (ped->m_intelligence)->SetPedDecisionMakerType(6);
+    ped->m_intelligence->SetPedDecisionMakerType(6);
     if (m_Cop == 0)
         m_IsDriver = 1;
     if (m_IsDriver == 0) {
@@ -391,33 +391,33 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         return 0;
     if ((t->m_PedToArrest->m_nThirdPedFlags & 0x40) != 0 && t->m_pSubTask->GetTaskType() != 0x44c) {
         if (t->m_pSubTask->GetTaskType() != 0x38b)
-            return (CTask*)(intptr_t)(t->Func_6ba090(0x38b, P));
+            return (CTask*)(intptr_t)t->Func_6ba090(0x38b, P);
         if (((CTaskComplexSeekEntityStandard*)t->m_pSubTask)->bit2 == 0)
-            return (CTask*)(intptr_t)(t->Func_6ba090(0x38b, P));
-        return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
+            return (CTask*)(intptr_t)t->Func_6ba090(0x38b, P);
+        return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
     }
     int ev = t->m_pSubTask->GetTaskType();
     if (ev < 0x38c) {
         if (ev == 0x38b) {
             CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(t->m_PedToArrest, 0xd0);
             if (a == 0 || !a->IsFalling() || ((CTaskComplexSeekEntityStandard*)t->m_pSubTask)->bit2 == 0)
-                return (CTask*)(intptr_t)(Tail_6be(t));
+                return (CTask*)(intptr_t)Tail_6be(t);
             if (Near_6be(t, t->m_PedToArrest, P)) {
                 a->SetDownTime(100000);
-                return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
+                return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
             }
-            return (CTask*)(intptr_t)(Tail_6be(t));
+            return (CTask*)(intptr_t)Tail_6be(t);
         }
         switch (ev) {
             case 0x2bf: {
                 CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(t->m_PedToArrest, 0xd0);
                 if (a == 0 || !a->IsFalling() || ((CTaskComplexEnterCar*)t->m_pSubTask)->flag_10_2 != 0)
-                    return (CTask*)(intptr_t)(Tail_6be(t));
+                    return (CTask*)(intptr_t)Tail_6be(t);
                 if (Near_6be(t, t->m_PedToArrest, P)) {
                     a->SetDownTime(100000);
-                    return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
+                    return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
                 }
-                return (CTask*)(intptr_t)(Tail_6be(t));
+                return (CTask*)(intptr_t)Tail_6be(t);
             }
             case 0x2d2:
             case 0x2d8: {
@@ -427,16 +427,16 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
                         t->field_20 = veh;
                 }
                 if (!t->m_PedToArrest->IsAlive())
-                    return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
+                    return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
                 if ((t->m_PedToArrest->m_nPedFlags & 0x100) != 0 && ((CTaskComplexEnterCar*)t->m_pSubTask)->flag_10_1 == 0) {
                     if (FindTask_6be(t->m_PedToArrest, 0x2c0) == 0)
-                        return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
-                    return (CTask*)(intptr_t)(Tail_6be(t));
+                        return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
+                    return (CTask*)(intptr_t)Tail_6be(t);
                 }
-                return (CTask*)(intptr_t)(Tail_6be(t));
+                return (CTask*)(intptr_t)Tail_6be(t);
             }
             case 0x33d:
-                return (CTask*)(intptr_t)(Tail_6be(t));
+                return (CTask*)(intptr_t)Tail_6be(t);
             default:
                 return 0;
         }
@@ -444,7 +444,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
     if (ev != 1000)
         return 0;
     if (t->m_PedToArrest->m_fHealth <= 0.0f)
-        return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
+        return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
     CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(t->m_PedToArrest, 0xd0);
     if (a != 0 && a->IsFalling()) {
         CVector* pa = Pos_6bd391(P);
@@ -455,7 +455,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         if (gap > 2.0f || ((CVector*)t)->MagnitudeSqr() > 9.0f) // stand-in receiver, as in Near_6be
             return (CTask*)(intptr_t)t->Func_6ba090(0x38b, P);
         a->SetDownTime(100000);
-        return (CTask*)(intptr_t)(t->Func_6ba090(0x44c, P));
+        return (CTask*)(intptr_t)t->Func_6ba090(0x44c, P);
     }
     if (P->m_pedType != 6 && P->IsPlayer()) {
         CPlayerPedData* piVar3 = t->m_PedToArrest->m_playerData;
@@ -463,7 +463,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
         if (iVar5->m_NumCopsInPursuit != 0)
             return 0;
     }
-    return (CTask*)(intptr_t)(Tail_6be(t));
+    return (CTask*)(intptr_t)Tail_6be(t);
 }
 
 // The 0x20-byte object of 0x6be720's last two arms: new, then 641bc0(ped's vehicle, 0, 0, 0).
@@ -495,7 +495,7 @@ CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* p) {
                 a = 0x19;
             } else {
                 if (!pt->Func_5fb3e0(0x16))
-                    (p)->GiveWeapon(0x16, 10, 0);
+                    p->GiveWeapon(0x16, 10, 0);
                 a = 0x16;
             }
             p->SetCurrentWeapon(a);

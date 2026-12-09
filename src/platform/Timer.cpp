@@ -176,7 +176,7 @@ void StreamingEnableTimer() {
     if (!gUserPause && !gCodePause)
         delta = gTimeScale * delta;
     gCounterStart = now;
-    gTime2 = (int)(unsigned)((double)delta / gCounterPerMs + (unsigned)gTime2);
+    gTime2 = (int)(unsigned)((double)delta / gCounterPerMs + gTime2);
     if (gUserPause || gCodePause)
         delta = 0.0f;
     Func_57a6a0(delta);

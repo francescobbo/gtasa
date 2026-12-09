@@ -41,8 +41,8 @@ CTaskSimpleInAir::~CTaskSimpleInAir() {
 
 // 0x6a4530
 bool CTaskSimpleInAir::MakeAbortable(CPed* p, int priority, CEvent* cause) {
-    CPed* ped = static_cast<CPed*>(p);
-    CEvent* event = static_cast<CEvent*>(cause);
+    CPed* ped = p;
+    CEvent* event = cause;
     if (priority == 1) {
         if (!(ped->m_nSecondPedFlags & 0x80000) &&
             (!event || (!(event->GetEventType() == 0x20 && event->GetEventPriority() == 0x47) &&

@@ -42,9 +42,9 @@ CTaskSimpleThrowControl::~CTaskSimpleThrowControl() {
 // 0x63f5d0
 bool CTaskSimpleThrowControl::MakeAbortable(CPed* p, int a, CEvent* b) {
     CPed* ped = p;
-    if ((ped->m_intelligence)->GetTaskThrow()) {
+    if (ped->m_intelligence->GetTaskThrow()) {
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-        return (tm->GetTaskSecondary(0))->MakeAbortable(ped, a, b);
+        return tm->GetTaskSecondary(0)->MakeAbortable(ped, a, b);
     }
     return true;
 }
@@ -57,8 +57,8 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed* p) {
     ped->SetMoveState(1);
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
     if (tm->GetTaskSecondary(0)) {
-        if ((tm->GetTaskSecondary(0))->GetTaskType() != 0x3fa) {
-            (tm->GetTaskSecondary(0))->MakeAbortable(ped, 1, 0);
+        if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3fa) {
+            tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
             return false;
         }
     } else {
@@ -67,7 +67,7 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed* p) {
         tm->SetTaskSecondary(new CTaskSimpleThrowProjectile(m_TargetEntity, m_TargetPos), 0);
         throw_started = 1;
     }
-    CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)(ped->m_intelligence)->GetTaskThrow();
+    CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)ped->m_intelligence->GetTaskThrow();
     CVector zero = CVector(0.0f, 0.0f, 0.0f);
     CVector* pos = VectorsDiffer(&m_TargetPos, &zero) ? &m_TargetPos : 0;
     if (m_TargetEntity || pos) {

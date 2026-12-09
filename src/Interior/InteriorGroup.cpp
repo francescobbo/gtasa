@@ -200,7 +200,7 @@ int InteriorGroup_c::GetNumInteriorInfos(int param_2) {
         if ((iVar1 != 0) && (iVar4 = (int)iVar1->m_interiorInfosCount, 0 < iVar4)) {
             pcVar3 = iVar1->m_aInteriorInfos;
             do {
-                if ((char)pcVar3->type == param_2) {
+                if (pcVar3->type == param_2) {
                     iVar2 = iVar2 + 1;
                 }
                 pcVar3 = pcVar3 + 1;
@@ -286,9 +286,9 @@ void InteriorGroup_c::Setup() {
         iVar1 = iVar1 + 1;
         piVar3 = piVar3 + 1;
     } while (iVar1 < 8);
-    uVar2 = param_1->ContainsInteriorType((unsigned int)(6));
+    uVar2 = param_1->ContainsInteriorType((unsigned int)6);
     if ((char)uVar2 == '\0') {
-        uVar2 = param_1->ContainsInteriorType((unsigned int)(1));
+        uVar2 = param_1->ContainsInteriorType((unsigned int)1);
         param_1->m_groupType = (-((char)uVar2 != '\0') & 3U) - 1;
         param_1->ReferenceAnims();
         return;
@@ -371,7 +371,7 @@ void InteriorGroup_c::Update() {
 // second node's byte from the group type, the others test != -1; every block fills the interior's own fields once)
 static __forceinline void SetupPaths_DoorBlock(InteriorGroup_c* g, Interior_c* in, int rec, int slotBase, bool& first, int& startId,
                                                SetupPathsPass2State& st, bool block0) {
-    InteriorDoorRec* r = (InteriorDoorRec*)((char*)&in->field_512 + 0x20 * rec);
+    InteriorDoorRec* r = (InteriorDoorRec*)((&in->field_512) + 0x20 * rec);
     unsigned short out1[2];
     gPaths.Func_454a80((short*)out1, r->m_pos1[0], r->m_pos1[1], r->m_pos1[2], 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
     unsigned firstAddr = out1[0] | ((unsigned)out1[1] << 16);
@@ -713,7 +713,7 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
         InteriorInfo_t* e = obj->m_aInteriorInfos;
         int k;
         for (k = 0; k < count; k++, e++) {
-            if (kind != -1 && (char)e->type != kind) continue;
+            if (kind != -1 && e->type != kind) continue;
             if (e->inUse != 0) continue;
             float dx = pos.x - e->pos.x;
             float dy = pos.y - e->pos.y;
@@ -940,7 +940,7 @@ bool InteriorGroup_c::FindInteriorInfo(int id, InteriorInfo_t** outEntry, Interi
         int cnt = obj->m_interiorInfosCount;
         for (int j = 0; j < cnt; ++j) {
             InteriorInfo_t* e = &obj->m_aInteriorInfos[j];
-            if ((char)e->type == id && e->inUse == 0) {
+            if (e->type == id && e->inUse == 0) {
                 entries[n] = e;
                 owners[n] = obj;
                 ++n;

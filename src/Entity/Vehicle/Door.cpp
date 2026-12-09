@@ -158,7 +158,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
-    turning = CrossProduct(*(previousTurn), *(position));
+    turning = CrossProduct(*previousTurn, *position);
     // the original inlines the vector operators here (no call to 0x410200 / 0x410240)
     CVector sum = CVector(turning.x + previousMove->x, turning.y + previousMove->y, turning.z + previousMove->z);
     CVector delta = CVector(movement.x - sum.x, movement.y - sum.y, movement.z - sum.z);
@@ -256,7 +256,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
-    turning = CrossProduct(*(previousTurn), *(position));
+    turning = CrossProduct(*previousTurn, *position);
     CVector delta = movement - (turning + *previousMove);
     CMatrix matrix(*automobile->m_matrix);
 
@@ -326,7 +326,7 @@ bool CDoor::IsClosed() {
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 // 0x6f6320
-bool CDoor::IsFullyOpen() { return (float)fabs(m_angle) >= (float)fabs(m_openAngle) - 0.5 ? true : false; }
+bool CDoor::IsFullyOpen() { return fabs(m_angle) >= fabs(m_openAngle) - 0.5 ? true : false; }
 
 // 0x6f6360
 bool CDoor::Func_6f6360() {
@@ -399,7 +399,7 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
     r[1] = local_38[1] - (pf[1] + va.y);
     r[2] = local_38[2] - (pf[2] + va.z);
     r[3] = r[2];
-    pf = &(*((CVector*)local_44) = Multiply3x3_VM(*((CVector*)r), *(p2->m_matrix))).x;
+    pf = &(*((CVector*)local_44) = Multiply3x3_VM(*((CVector*)r), *p2->m_matrix)).x;
     r[0] = pf[0];
     r[1] = pf[1];
     r[2] = pf[2];

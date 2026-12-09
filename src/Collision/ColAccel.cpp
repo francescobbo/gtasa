@@ -128,7 +128,7 @@ void EndColAccelCache() {
         FileWrite(f, &gColAccelCount_c510d4, 4);
         FileWrite(f, gColAccel_c510d0, gColAccelCount_c510d4 * 0x30);
         FileWrite(f, &gColAccelIplFile_c510e0, 4);
-        FileWrite(f, (int*)g_c510c4_5cd, gColAccelIplFile_c510e0 * 4);
+        FileWrite(f, g_c510c4_5cd, gColAccelIplFile_c510e0 * 4);
         FileWrite(f, gColAccelIplBounds, 0x3400);
         FileWrite(f, &gColBoundsIndex_c510e4, 4);
         FileWrite(f, gColAccelColBounds, gColBoundsIndex_c510e4 * 0x18);
@@ -144,7 +144,7 @@ void EndColAccelCache() {
         operator delete[](gColAccel_c510d0);
         gColAccel_c510d0 = 0;
     }
-    operator delete[]((int*)g_c510c4_5cd);
+    operator delete[](g_c510c4_5cd);
     g_c510c4_5cd = 0;
     operator delete[](gColAccelIplBounds);
     gColAccelIplBounds = 0;
@@ -482,7 +482,7 @@ void CVehicleModelInfo::Func_5cdc10(int param_2, float param_3, float param_4) {
 // 0x5cdbc0
 // (+0x32 is the vehicle's game-name area, see VehicleModelInfo.h)
 void CVehicleModelInfo::Func_5cdbc0(char* param_2) {
-    strncpy(this->m_szGameName, (const char*)(param_2), (size_t)(8));
+    strncpy(this->m_szGameName, (const char*)param_2, (size_t)8);
     return;
 }
 

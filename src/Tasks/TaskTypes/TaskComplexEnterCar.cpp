@@ -66,7 +66,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c
     field_28 = 0;
     line_up = 0;
     m_bAborting = 0;
-    field_40 = (CPed*)(intptr_t)(0);
+    field_40 = (CPed*)(intptr_t)0;
     m_DoorFlagsSet = 0;
     m_CruiseSpeed = -1.0f;
     if (m_Car)

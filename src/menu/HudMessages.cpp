@@ -880,7 +880,7 @@ char Func_594c10() { return gHelpState != 0; }
 // 0x594c20
 float Func_594c20(unsigned char player, float y, char rows) {
     float r = y;
-    if ((unsigned char)gPlayerInfos[player].m_nMaxHealth < 101.0)
+    if (gPlayerInfos[player].m_nMaxHealth < 101.0)
         r = y - SH / 448.0 * rows;
     return r;
 }
@@ -991,7 +991,7 @@ void Func_5951d0(int player, int x, int y) {
         CRGBA c;
         DrawBarChart((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
                          (float)(gPlayerInfos[player].m_ped->m_fArmour /
-                                 (unsigned char)gPlayerInfos[player].m_nMaxArmour * 100.0),
+                                 gPlayerInfos[player].m_nMaxArmour * 100.0),
                          0, 0, 1, *gHudColours.GetRGBA(&c, 4), CRGBA(0, 0, 0, 0));
     }
 }
@@ -1005,10 +1005,10 @@ void Func_595410(int player, int x, int y) {
     if (gFlashItem != 4 || (frame & 8)) {
         if ((short)gPlayerInfos[player].m_ped->m_fHealth >= 10 || (frame & 8)) {
             CRGBA c;
-            unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * (unsigned char)gPlayerInfos[player].m_nMaxHealth /
+            unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * gPlayerInfos[player].m_nMaxHealth /
                                                 GetStatModifier(10));
             float progress = gPlayerInfos[player].m_ped->m_fHealth * 100.0 /
-                             (unsigned char)gPlayerInfos[player].m_nMaxHealth;
+                             gPlayerInfos[player].m_nMaxHealth;
             DrawBarChart(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
                              1, *gHudColours.GetRGBA(&c, 0), CRGBA(0, 0, 0, 0));
         }
@@ -1022,7 +1022,7 @@ void Func_595410(int player, int x, int y) {
 // 0x595580
 void Func_595580(CPed* ped, int x, int y, float alpha) {
     int type = WSLOT_595(ped)->type;
-    int clipSize = (GetWeaponInfo_7771e0(type, ped->GetCurrentWeaponSkill()))->clipSize;
+    int clipSize = GetWeaponInfo_7771e0(type, ped->GetCurrentWeaponSkill())->clipSize;
     int total = WSLOT_595(ped)->total;
     if (clipSize >= 2 && clipSize < 1000) {
         if (WSLOT_595(ped)->type == 0x25) {
@@ -1052,7 +1052,7 @@ void Func_595580(CPed* ped, int x, int y, float alpha) {
     if (left <= 9999.0 && left != 9999.0f && !CDarkel::FrenzyOnGoing()) {
         int t = WSLOT_595(ped)->type;
         if (t != 0 && t != 0x28 && (unsigned)(t - 10) > 5 && t != 0x2e && GetWeaponInfo_7771e0(t, 1)->fireType != 5 &&
-            (GetWeaponInfo_7771e0(WSLOT_595(ped)->type, 1))->slot > 1) {
+            GetWeaponInfo_7771e0(WSLOT_595(ped)->type, 1)->slot > 1) {
             CRGBA c;
             FontSetColor(*gHudColours.GetRGB(&c, 3, (unsigned char)alpha));
             PrintString((float)x, (float)y, gGxtBuf);
@@ -1225,7 +1225,7 @@ void Func_595890() {
             f = 1.0f;
         } else {
             float t = (float)(gStatReactions_c0c138[12 + stat - 0x45] * 0.1 + v) / level;
-            t = (float)floor(t);
+            t = floor(t);
             f = (float)(level / 1000.0 * t);
         }
         StatBar_595(lx, y, barX, barOff, (float)(f * 100.0));

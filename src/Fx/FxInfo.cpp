@@ -357,7 +357,7 @@ void FxInfoFriction_c::GetValue(float time, float sysTime, float dt, float life,
     float v[16];
     sysTime = FX_T();
     m_data.GetVal(v, sysTime);
-    float f = (float)pow(v[0], (float)(dt * 50.0f));
+    float f = pow(v[0], (dt * 50.0f));
     CFxMovementValues* m = (CFxMovementValues*)out;
     m->m_vel.x *= f;
     m->m_vel.y *= f;

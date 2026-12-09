@@ -69,7 +69,7 @@ void Func_4b3c00();
 // 0x4b8fe0
 bool CEventLeanOnVehicle::IsValid(CPed* p) {
     if (p)
-        return (p)->IsAlive();
+        return p->IsAlive();
     if (!field_8 && GetLifeTime() < field_4)
         return 0;
     return 1;

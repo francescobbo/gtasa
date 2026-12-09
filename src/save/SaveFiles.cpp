@@ -143,14 +143,14 @@ float g_ca3c94 = g_946394 * 10.0; // 0xca3c94
 // 0x636b10
 unsigned int CGameTimeStamp::Func_636b10(CGameTimeStamp* p) {
     if ((field_14 <= p->field_14) &&
-        ((field_14 != p->field_14 ||
-          ((field_10 <= p->field_10 &&
-            ((field_10 != p->field_10 ||
-              ((field_c <= p->field_c &&
-                ((field_c != p->field_c ||
-                  ((field_8 <= p->field_8 &&
-                    ((field_8 != p->field_8 ||
-                      ((field_4 <= p->field_4 && ((field_4 != p->field_4 || (field_0 <= p->field_0)))))))))))))))))))) {
+        (field_14 != p->field_14 ||
+          (field_10 <= p->field_10 &&
+            (field_10 != p->field_10 ||
+              (field_c <= p->field_c &&
+                (field_c != p->field_c ||
+                  (field_8 <= p->field_8 &&
+                    (field_8 != p->field_8 ||
+                      (field_4 <= p->field_4 && (field_4 != p->field_4 || (field_0 <= p->field_0))))))))))) {
         return 0;
     }
     return 1;
@@ -159,14 +159,14 @@ unsigned int CGameTimeStamp::Func_636b10(CGameTimeStamp* p) {
 // 0x636b70
 unsigned int CGameTimeStamp::Func_636b70(CGameTimeStamp* p) {
     if ((p->field_14 <= field_14) &&
-        ((field_14 != p->field_14 ||
-          ((p->field_10 <= field_10 &&
-            ((field_10 != p->field_10 ||
-              ((p->field_c <= field_c &&
-                ((field_c != p->field_c ||
-                  ((p->field_8 <= field_8 &&
-                    ((field_8 != p->field_8 ||
-                      ((p->field_4 <= field_4 && ((field_4 != p->field_4 || (p->field_0 <= field_0)))))))))))))))))))) {
+        (field_14 != p->field_14 ||
+          (p->field_10 <= field_10 &&
+            (field_10 != p->field_10 ||
+              (p->field_c <= field_c &&
+                (field_c != p->field_c ||
+                  (p->field_8 <= field_8 &&
+                    (field_8 != p->field_8 ||
+                      (p->field_4 <= field_4 && (field_4 != p->field_4 || (p->field_0 <= field_0))))))))))) {
         return 0;
     }
     return 1;
@@ -238,7 +238,7 @@ void Func_636d30() {
     IncrementStat_572cd0(0x88, 1.0f);
     CGameLogic_PassTime(0x168);
     gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
-    (FindPlayerPed(-1))->ResetSprintEnergy();
+    FindPlayerPed(-1)->ResetSprintEnergy();
     ((CPed*)FindPlayerPed(-1))->SetWantedLevel(0);
     Func_54c2f0(1, 0);
 }

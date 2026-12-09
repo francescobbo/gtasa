@@ -950,7 +950,7 @@ bool CPad::CollectPickupJustDown() {
 bool CPad::Func_551510() {
     if (this->field_10e)
         return false;
-    switch ((unsigned short)this->Mode) {
+    switch (this->Mode) {
         case 0:
         case 1:
             if (this->m_NewLeftShoulder1)
@@ -1185,14 +1185,14 @@ HRESULT Func_77c950(int pad); // 0x77c950: poll joystick
 bool CPad::Func_551c30() {
     if (field_10e)
         return false;
-    return !(this->field_16) && this->field_46;
+    return !this->field_16 && this->field_46;
 }
 
 // 0x551c60
 bool CPad::Func_551c60() {
     if (field_10e)
         return false;
-    return !(this->field_14) && this->field_44;
+    return !this->field_14 && this->field_44;
 }
 
 // per-frame pad update: mouse, joystick, controller config, both pads; keyboard states shift
@@ -1283,7 +1283,7 @@ unsigned short CPad::Func_551810(CPed* ped) {
     unsigned short uVar1;
 
     uVar1 = 0;
-    if ((field_10e == 0) && ((gDraft_c007a3 != '\0' || (g_bfc063 != '\0')))) {
+    if ((field_10e == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
         if ((ped != 0) && (ped->m_attachedTo != 0)) {
             return 0;
         }
@@ -1300,7 +1300,7 @@ unsigned short CPad::GetPedWalkUpDown(CPed* ped) {
     unsigned short uVar1;
 
     uVar1 = 0;
-    if ((this->field_10e == 0) && ((gDraft_c007a3 != '\0' || (g_bfc063 != '\0')))) {
+    if ((this->field_10e == 0) && (gDraft_c007a3 != '\0' || (g_bfc063 != '\0'))) {
         if ((ped != 0) && (ped->m_attachedTo != 0)) {
             return 0;
         }
@@ -1585,7 +1585,7 @@ void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, fl
         CVector* c5 = CameraPos_54b();
         CVector* c6 = CameraPos_54b();
         float d2 = (c3->y - y) * (c4->y - y) + (c1->x - x) * (c2->x - x) + (c5->z - z) * (c6->z - z);
-        y = (float)sqrt(d2);
+        y = sqrt(d2);
         if (!(y < 7e+01f))
             return;
         if (param_3 == 0) {
@@ -1608,7 +1608,7 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 // 0x552810
 void CPad::StartShake_Train(float param_2, float param_3) {
     if (gMenu.field_20 != 0 && g_bd6f3d == 0) {
-        if (FindPlayerVehicle(-1, false) == 0 || (FindPlayerVehicle(-1, false))->m_nVehicleType != 6) {
+        if (FindPlayerVehicle(-1, false) == 0 || FindPlayerVehicle(-1, false)->m_nVehicleType != 6) {
             float* camPos = gCamera.m_matrix ? &gCamera.m_matrix->pos.x : &gCamera.m_placement.x;
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);
             if (4.9e+03f > param_3 && 100 > this->ShakeDur) {

@@ -232,7 +232,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         case 2:
             if (gTime_91e784 + gLastTime_bf09cc < gTimeMs) {
                 if (gGateSound)
-                    (gGateSound)->StopSound();
+                    gGateSound->StopSound();
                 gState_bf098c = 3;
                 break;
             }
@@ -251,7 +251,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
         case 4:
             if (gTime_91e784 + gLastTime_bf09cc < gTimeMs) {
                 if (gGateSound)
-                    (gGateSound)->StopSound();
+                    gGateSound->StopSound();
                 gState_bf098c = 0;
                 break;
             }
@@ -264,7 +264,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
                 break;
             for (int i = 0; i < 3; i++)
                 if (gPlaneSounds[i])
-                    (gPlaneSounds[i])->StopSound();
+                    gPlaneSounds[i]->StopSound();
             gState_bf098c = 0;
             break;
     }

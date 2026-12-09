@@ -33,7 +33,7 @@ void CAEWeaponAudioEntity::Terminate() { AESoundManager.CancelSoundsOwnedByAudio
 // 0x50ea50
 void CAEWeaponAudioEntity::StopFlameThrowerIdleGasLoop() {
     if (m_FlameThrowerIdleGasLoopSound) {
-        (m_FlameThrowerIdleGasLoopSound)->StopSoundAndForget();
+        m_FlameThrowerIdleGasLoopSound->StopSoundAndForget();
         m_FlameThrowerIdleGasLoopSound = 0;
         return;
     }

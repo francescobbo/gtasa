@@ -127,7 +127,7 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
     } else if (type == 0)
         return;
     CVector pos = *PosOf_541(by);
-    if (((FindPlayerPed(-1)))->m_playerData->m_pWanted->m_Multiplier >= 0.0f) {
+    if (FindPlayerPed(-1)->m_playerData->m_pWanted->m_Multiplier >= 0.0f) {
         if (!Func_57b710(*PosOf_541(by), Func_5418d0(type)) && !((type == 4 || type == 5 || type == 0xd || type == 0xe) && Func_54d720())) {
             CPed* player = FindPlayerPed(-1);
             player->m_playerData->m_pWanted->RegisterCrime(type, &pos, (CPed*)victim, policeVictim);
@@ -138,9 +138,9 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
         }
     }
     if (type == 3)
-        ((FindPlayerPed(-1)))->RaiseWantedLevel(1);
+        FindPlayerPed(-1)->RaiseWantedLevel(1);
     else if (type == 5 || type == 0x13)
-        ((FindPlayerPed(-1)))->RaiseWantedLevel(2);
+        FindPlayerPed(-1)->RaiseWantedLevel(2);
 }
 
 // 0x541b50

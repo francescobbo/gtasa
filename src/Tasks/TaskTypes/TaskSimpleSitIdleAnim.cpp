@@ -16,7 +16,7 @@ void CTaskSimpleSitIdle::StartIdleAnim(CPed* ped) {
     field_1c = 1; // a byte store
     CAnimBlendAssociation* anim = m_bSitAfterStep ? CAnimManager::BlendAnimation(ped->m_rwObject, 0x35, 0x136, 256.0f)
                                           : CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x96, 256.0f);
-    m_anim = (anim);
+    m_anim = anim;
     if (anim)
         anim->speed = (float)((float)(rand() / 32767.0) * 0.6000000238418579 + 0.8999999761581421);
 }

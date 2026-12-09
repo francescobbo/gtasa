@@ -45,7 +45,7 @@ CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
 // 0x465660 target: ??1CTaskComplexWanderCop@@UAE@XZ
 
 // 0x4656c0
-CTask* CTaskComplexWanderCop::Clone() { return new CTaskComplexWanderCop(m_nMoveState, (unsigned char)m_nDir); }
+CTask* CTaskComplexWanderCop::Clone() { return new CTaskComplexWanderCop(m_nMoveState, m_nDir); }
 
 // 0x465650
 int CTaskComplexWander::GetTaskType() { return 912; }
@@ -88,7 +88,7 @@ bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDi
             unsigned char lanes1 = (unsigned char)(((b1 >> 3) & 7) + (b1 & 7));
             unsigned char lanes2 = (unsigned char)(((b2 >> 3) & 7) + (b2 & 7));
             unsigned char b = (lanes2 < lanes1) ? b1 : b2;
-            *outWidth = (float)(5.0 + (double)(int)(((b >> 3) & 7) + (b & 7)) * 5.0);
+            *outWidth = (float)(5.0 + (double)(((b >> 3) & 7) + (b & 7)) * 5.0);
             double scale = 0.125;
             outDir->x = (float)((double)(float)((double)p2->y * scale) - (double)(float)((double)p1->y * scale));
             outDir->y = -(float)((double)(float)((double)p2->x * scale) - (double)(float)((double)p1->x * scale));
@@ -396,7 +396,7 @@ LAB_00465da0:
                 obj->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
                 local_30 = local_30 + 0xc;
                 local_2c_i = local_2c_i + 1;
-            } while (local_2c_i < (int)(unsigned char)veh->m_nNumPedsForRoadBlock);
+            } while (local_2c_i < (int)veh->m_nNumPedsForRoadBlock);
         }
     }
     return true;

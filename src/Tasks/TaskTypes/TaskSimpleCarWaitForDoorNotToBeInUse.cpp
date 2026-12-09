@@ -52,7 +52,7 @@ bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed* unused0) {
     if (this->field_8 == nullptr) {
         return true;
     }
-    bVar1 = Func_6753b0(this->field_8, (int)(this->field_c), (int)(this->field_10));
+    bVar1 = Func_6753b0(this->field_8, this->field_c, this->field_10);
     return !bVar1;
 }
 

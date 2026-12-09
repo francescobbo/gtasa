@@ -414,7 +414,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
     pos[1] = p[1];
     pos[2] = p[2];
     unsigned int r = GetWaterLevel(pos[0], pos[1], pos[2], &m_fWaterLevel,
-                                   ((a2->m_physicalFlags) >> 0x1b) & 1, 0)
+                                   (a2->m_physicalFlags >> 0x1b) & 1, 0)
                          ? 1u
                          : 0u;
     if (!(char)r) return false;

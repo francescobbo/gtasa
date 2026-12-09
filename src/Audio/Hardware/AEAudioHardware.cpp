@@ -104,7 +104,7 @@ float GetDistanceAttenuation(float distance) {
     if (distance >= 128.0f)
         attenuation = -100.0f;
     else {
-        float index = (float)floor((float)(distance * 10.0));
+        float index = floor((float)(distance * 10.0));
         attenuation = gAudioDistanceAttenuationTable[(int)index];
     }
     return attenuation;
@@ -429,7 +429,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
     float maxGlobalVolume = 0.0f, maxSecondaryVolume = 0.0f, duckableGainSum = 0.0f, unduckableGainSum = 0.0f;
     unsigned char globalSlowFadeout = 0, secondarySlowFadeout = 0;
     int i;
-    for (i = 0; i < (unsigned short)m_nNumChannels; i++) {
+    for (i = 0; i < m_nNumChannels; i++) {
         if (!channels[i] || channels[i]->GetPlayTime() == -1)
             volumes[i] = -100.0f;
         else {
@@ -471,7 +471,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
             }
         }
     }
-    for (i = 0; i < (unsigned short)m_nNumChannels; i++) {
+    for (i = 0; i < m_nNumChannels; i++) {
         float v = 0.0f;
         if (!(flags[i] & 4))
             v = (flags[i] & 1) ? volumes[i] - maxSecondaryVolume : volumes[i] - maxGlobalVolume;
@@ -508,7 +508,7 @@ void CAEAudioHardware::RescaleChannelVolumes() {
         duckingScale = (float)((6.400000095367432 - unduckableGainSum * 0.800000011920929) * maxAmplitude) / duckableGainSum;
     if (maxAmplitude < duckingScale)
         duckingScale = 16383.0f;
-    for (i = 0; i < (unsigned short)m_nNumChannels; i++) {
+    for (i = 0; i < m_nNumChannels; i++) {
         float k = (flags[i] & 2) ? maxAmplitude : duckingScale;
         gains[i] = gains[i] * k;
         float masterScale = (flags[i] & 0x10) ? m_fMusicFaderScalingFactor * m_fMusicMasterScalingFactor
@@ -537,7 +537,7 @@ void CAEAudioHardware::UpdateReverbEnvironment() {
     int channelIndex = 0;
     CAEAudioChannel** channel;
     // the channel pointer is set inside the loop: hoisting it above the count test changes the registers
-    for (; channelIndex < (unsigned short)m_nNumChannels; channelIndex++) {
+    for (; channelIndex < m_nNumChannels; channelIndex++) {
         channel = m_aChannels + channelIndex;
         if (*channel && (*channel)->SetReverbAndDepth(environment, depth)) {
             m_nReverbEnvironment = environment;
@@ -745,7 +745,7 @@ bool CAEAudioHardware::CheckDVD() { return m_pMP3TrackLoader->IsCurrentAudioStre
 // 0x4e3b50
 void CAEAudioHardware::PauseAllSounds() {
     if (m_bInitialised) {
-        for (int i = 0; i < (unsigned short)m_nNumChannels; i++) {
+        for (int i = 0; i < m_nNumChannels; i++) {
             CAEAudioChannel** channels = m_aChannels + i;
             (*channels)->SetFrequencyScalingFactor(0.0f);
         }
@@ -867,7 +867,7 @@ bool CAEAudioHardware::Initialise() {
     m_pMP3TrackLoader = new CAEMP3TrackLoader;
     if (!m_pMP3BankLoader->Initialise())
         return false;
-    if (!(m_pMP3TrackLoader)->Initialise())
+    if (!m_pMP3TrackLoader->Initialise())
         return false;
     CoInitialize(0);
     IDirectSound8** ds = &m_pDirectSound;
@@ -895,7 +895,7 @@ bool CAEAudioHardware::Initialise() {
         m_bHardwareMixAvailable = 0;
         gVolumeFader.m_nNumAvailableBuffers = 0x30;
     }
-    for (int i = 1; i < (unsigned short)m_nNumChannels; i++) {
+    for (int i = 1; i < m_nNumChannels; i++) {
         m_aChannels[i] = new CAEStaticChannel(*ds, (short)i, m_bHardwareMixAvailable != 0, 44100, 16);
     }
     m_aChannels[0] = m_pStreamingChannel;
@@ -926,7 +926,7 @@ bool CAEAudioHardware::Initialise() {
 
 // 0x4e4240
 int RandomTrackIndex(int lo, int hi) {
-    float r = (float)((rand() & 0xffff) * RAND_SCALE);
+    float r = ((rand() & 0xffff) * RAND_SCALE);
     return (int)(r * (hi - lo + 1)) + lo;
 }
 
@@ -966,7 +966,7 @@ bool GetBankAndSoundFromScriptSlotAudioEvent(int* id, int* bank, int* sfx, int s
         return true;
     }
     float f = (float)((*id - 2000) / 200.0);
-    *bank = (int)(float)floor(f) + 0x93;
+    *bank = (int)floor(f) + 0x93;
     *sfx = (*id - 2000) % 200;
     return true;
 }
@@ -1027,7 +1027,7 @@ int ConvertFromMSToBytes(int ms, int rate, unsigned short channels) {
     float m = (float)(unsigned)ms;
     float p = (float)(n * (double)0.002f * m);
     int v = (int)floor(p);
-    return v + v % (int)(channels * 2);
+    return v + v % (channels * 2);
 }
 
 // 0x4e4610
@@ -1044,7 +1044,7 @@ int ConvertFromMSToBytesCopy(int ms, int rate, unsigned short channels) {
     float m = (float)(unsigned)ms;
     float p = (float)(n * (double)0.002f * m);
     int v = (int)floor(p);
-    return v + v % (int)(channels * 2);
+    return v + v % (channels * 2);
 }
 
 // 0x4e46e0

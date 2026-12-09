@@ -131,7 +131,7 @@ void Interior_c::Shop_AddShelfInfo(int param_2, int param_3, int param_4) {
         float fRnd = (float)(rand() & 0xffff) * 3.0517578125e-05; // 1/32768, stored as float
         iVar1 = (int)(fRnd * 100.0);
         if (0x3c < iVar1) {
-            ((Interior_c*)(intptr_t)param_1)->AddInteriorInfo((unsigned char)(8), (float)((float)param_2), (float)((float)param_3), (int)(param_4), 0);
+            ((Interior_c*)(intptr_t)param_1)->AddInteriorInfo((unsigned char)8, ((float)param_2), ((float)param_3), param_4, 0);
             gBranchDraft_9433f8 = 1;
             return;
         }
@@ -149,10 +149,10 @@ void Interior_c::FurnishShop(unsigned char param_2) {
     param_1->m_furnitureGroupId = param_2; // +0x790
     iVar1 = (int)param_1->m_box->m_door;
     if ((5 < iVar1 + -1) || (5 < (int)((unsigned int)param_1->m_box->m_width - iVar1))) {
-        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(0), (int)(0), (int)(1), (int)(1), (int)(2), (char)('\0'));
-        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(0), (int)(param_1->m_box->m_depth - 1), (int)(1), (int)(1), (int)(2), (char)('\0'));
-        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(param_1->m_box->m_width - 1), (int)(0), (int)(1), (int)(1), (int)(2), (char)('\0'));
-        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(param_1->m_box->m_width - 1), (int)(param_1->m_box->m_depth - 1), (int)(1), (int)(1), (int)(2), (char)('\0'));
+        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(0, 0, 1, 1, 2, '\0');
+        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(0, (param_1->m_box->m_depth - 1), 1, 1, 2, '\0');
+        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((param_1->m_box->m_width - 1), 0, 1, 1, 2, '\0');
+        ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((param_1->m_box->m_width - 1), (param_1->m_box->m_depth - 1), 1, 1, 2, '\0');
         param_1->Shop_PlaceFixedUnits();
         param_1->Shop_FurnishEdges();
         param_1->Shop_FurnishAisles();

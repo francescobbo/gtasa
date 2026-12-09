@@ -128,10 +128,10 @@ bool CProcSurfaceInfo::Init(const char* surfaceName, const char* modelName, floa
 
 // 0x5ba180
 bool CObject::Func_5ba180(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8, float a9, float a10, float a11, float a12, float a13, float* p14) {
-    if (0.0f >= (float)((a3 - a1) * (a2 - a5) + (a2 - a0) * (a6 - a3))) {
-        if (0.0f >= (float)((a9 - a6) * (a5 - a0) + (a5 - a8) * (a6 - a1))) {
-            if (0.0f >= (float)((a3 - a9) * (a8 - a0) + (a9 - a1) * (a8 - a2))) {
-                *p14 = (a0 * -a11 - a1 * a12 - (float)(-(a4 * a13 + (a2 * a11 + a3 * a12)))) / a13;
+    if (0.0f >= ((a3 - a1) * (a2 - a5) + (a2 - a0) * (a6 - a3))) {
+        if (0.0f >= ((a9 - a6) * (a5 - a0) + (a5 - a8) * (a6 - a1))) {
+            if (0.0f >= ((a3 - a9) * (a8 - a0) + (a9 - a1) * (a8 - a2))) {
+                *p14 = (a0 * -a11 - a1 * a12 - (-(a4 * a13 + (a2 * a11 + a3 * a12)))) / a13;
                 return true;
             }
             return false;
@@ -373,8 +373,8 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
     float w = field_1c[4] + (field_1c[5] - field_1c[4]) * r4;
 
     if (field_34 && nz < 0.95) {
-        float cs = (float)cos(sz); // 0x854350
-        float sn = (float)sin(sz); // 0x854480
+        float cs = cos(sz); // 0x854350
+        float sn = sin(sz); // 0x854480
         CVector dirXY;
         dirXY.x = cs;
         dirXY.y = sn;

@@ -312,7 +312,7 @@ void Func_775fa0(int pedType);                                  // 0x775fa0
 void CPlayerPed::Func_628270(int type) {
     CWeapon* w = &m_weapons[m_currentWeaponSlot];
     if (w)
-        (w)->StopWeaponEffect();
+        w->StopWeaponEffect();
     if (m_pedState == 0xc)
         gCamera.ClearPlayerWeaponMode();
     ((CPed*)this)->SetCurrentWeapon(type);
@@ -332,7 +332,7 @@ void CPlayerPed::Func_628270(int type) {
     }
     if (!((info->flags >> 3) & 1))
         m_playerData->m_nPlayerFlags &= ~8;
-    CAnimBlendAssociation* a = (GetAssociation(m_rwObject, 0xe0));
+    CAnimBlendAssociation* a = GetAssociation(m_rwObject, 0xe0);
     if (a)
         a->flags |= 9;
     gCamera.ClearPlayerWeaponMode();
@@ -354,7 +354,7 @@ void CPlayerPed::UpdateAimedAtPed(bool b) {
         return;
     }
     CWeapon* rec = &m_weapons[m_currentWeaponSlot]; // weapon slot record, stride 0x1c
-    float range = (GetWeaponInfo_7771e0(rec->type, this->GetCurrentWeaponSkill()))->m_fTargetRange;
+    float range = GetWeaponInfo_7771e0(rec->type, this->GetCurrentWeaponSkill())->m_fTargetRange;
     float* posBase = this->m_matrix ? &this->m_matrix->pos.x : &m_placement.x;
     CVector src;
     src.x = posBase[0];
@@ -399,7 +399,7 @@ void CPlayerPed::UpdateAimedAtPed(bool b) {
     m_nMouseTargetExpiryTime = gTimeMs + 1000;
     if (GetWeaponInfo_7771e0(rec->type, 1)->fireType == 0) // melee
         return;
-    if (!((*(unsigned char*)&(GetWeaponInfo_7771e0(rec->type, this->GetCurrentWeaponSkill()))->flags) & 1))
+    if (!((*(unsigned char*)&GetWeaponInfo_7771e0(rec->type, this->GetCurrentWeaponSkill())->flags) & 1))
         return;
     CPedIntelligence* tIntel = target->m_intelligence;
     if (!tIntel->IsInSeeingRange((CVector*)posBase))
@@ -532,8 +532,8 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float d[3] = {q->x - p->x, q->y - p->y, q->z - p->z};
     int other = w->type;
     unsigned char skill = this->GetWeaponSkill(other);
-    float range = (GetWeaponInfo_7771e0(other, skill))->m_fTargetRange;
-    float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    float range = GetWeaponInfo_7771e0(other, skill)->m_fTargetRange;
+    float dist = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
     if (other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
         Func_4a3410(target) == 0xff)
@@ -585,7 +585,7 @@ void CPlayerPed::SetPlayerMoveBlendRatio(CVector* target) {
         float d[2];
         d[0] = target->x - pos->x;
         d[1] = target->y - pos->y;
-        ped->m_playerData->m_fMoveBlendRatio = (float)sqrt(d[1] * d[1] + d[0] * d[0]) * 2.0f;
+        ped->m_playerData->m_fMoveBlendRatio = sqrt(d[1] * d[1] + d[0] * d[0]) * 2.0f;
         if (2.0f >= ped->m_playerData->m_fMoveBlendRatio)
             ped->m_playerData->m_fMoveBlendRatio = 2.0f;
     } else {
@@ -662,7 +662,7 @@ void CPlayerPed::Func_629d70() {
             if (IsGlassBreakable((CEntity*)t))
                 return;
             if ((t->m_typeStatus & 7) == 4 &&
-                reinterpret_cast<CObject*>(t)->CanBeTargetted())
+                t->CanBeTargetted())
                 return;
         }
         target = Func_629540();
@@ -684,7 +684,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->ClearAimFlag();
     p->ClearLookFlag();
     this->m_nPedFlags |= 0x2000;
-    if ((this->m_pFire))
+    if (this->m_pFire)
         this->m_pFire->Func_549220();
     p->SetPedState(1);
     p->SetMoveState(1);
@@ -703,7 +703,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     this->m_pedStats->m_nTemper = 0x32;
     if (this->m_attachedTo && !(this->m_flags & 1))
         this->m_flags |= 1;
-    this->m_attachedTo = (CEntity*)(intptr_t)(0);
+    this->m_attachedTo = (CEntity*)(intptr_t)0;
     this->m_attachSavedAmmo = 0;
     t = new CTaskComplexFacial;
     this->m_intelligence->GetTaskManager()->SetTaskSecondary(t, 3);
@@ -1020,7 +1020,7 @@ void CPlayerPed::ProcessControl() {
     CPlayerPed* self = this;
     CPlayerPedData* pd = m_playerData;
     if (pd->m_nCarDangerCounter)
-        (pd->m_nCarDangerCounter)--;
+        pd->m_nCarDangerCounter--;
     if (!m_playerData->m_nCarDangerCounter)
         m_playerData->m_pDangerCar = 0;
     pd = m_playerData;
@@ -1082,7 +1082,7 @@ void CPlayerPed::ProcessControl() {
         }
     }
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(m_nPedFlags & 0x100))
-        (m_intelligence)->GetTaskSwim();
+        m_intelligence->GetTaskSwim();
     if (m_pTargetedObject) {
         // the lock-on marker (crosshair slot of the ped type, 0x775f30) at the target's predicted position,
         // coloured red -> green by its health, sized by the distance
@@ -1192,7 +1192,7 @@ void CPlayerPed::ProcessControl() {
         d2.x = pos.x - me->x;
         d2.y = pos.y - me->y;
         d2.z = pos.z - me->z;
-        float dist = (float)sqrt(d2.x * d2.x + d2.y * d2.y + d2.z * d2.z);
+        float dist = sqrt(d2.x * d2.x + d2.y * d2.y + d2.z * d2.z);
         float size = (float)(1.0 - dist / 50.0);
         Func_775f30(m_pedType, pos, cr, cg, cb, 0xff, size, 0);
     }
@@ -1233,7 +1233,7 @@ void CPlayerPed::ProcessControl() {
             cam = &gCamera.m_cams[gCamera.m_nActiveCam];
             float y = -cam->m_vecFront.x;
             float x = cam->m_vecFront.y;
-            float h = (float)atan2(y, x);
+            float h = atan2(y, x);
             float want = LimitAngle(h);
             float diff = fabsf(want - m_fCurrentRotation);
             if (m_pedState == 0x10) {
@@ -1348,7 +1348,7 @@ void CPlayerPed::ProcessControl() {
 void CPlayerPed::Func_62a0f0(int param_2) {
     CPlayerPed* param_1 = this;
     if (param_2 != -1) {
-        ((param_1))->Func_628270((int)((unsigned int)param_1->m_weapons[param_2].type));
+        param_1->Func_628270((int)((unsigned int)param_1->m_weapons[param_2].type));
     }
     return;
 }
@@ -1457,7 +1457,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     ped->m_nSecondPedFlags &= 0xffefffffu;
     IncrementStat_572cd0(0xee, 1.0f);
     DisplayStatUpdate(1, 0x150, 1.0f);
-    int idx = (int)(gPedPool->GetIndex(ped));
+    int idx = gPedPool->GetIndex(ped);
     unsigned rgb = (((unsigned)gGangColR[1] << 24) | ((unsigned)gGangColG[1] << 16) | ((unsigned)gGangColB[1] << 8)) | 0xff;
     // the slot's flag byte: id in bits 0-6, free in bit 7 (struct PoolFlags)
     unsigned flagByte = (unsigned)gPedPool->flags[idx].id | ((unsigned)gPedPool->flags[idx].free << 7);
@@ -1521,7 +1521,7 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
 
     iVar1 = param_1;
     if ((param_1->m_typeStatus & 7) == 3) {
-        ((CPed*)param_1)->GetBonePosition_600510(&local_10, (int)(4), (bool)(false));
+        ((CPed*)param_1)->GetBonePosition_600510(&local_10, 4, false);
         if ((((CPed*)iVar1)->m_nPedFlags & 0x4000000) != 0) {
             local_10.z = local_10.z + (float)0.3499999940395355;
         }
@@ -1537,7 +1537,7 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
     }
     iVar1 = param_2;
     if ((param_2->m_typeStatus & 7) == 3) {
-        ((CPed*)param_2)->GetBonePosition_600510(&local_1c, (int)(4), (bool)(false));
+        ((CPed*)param_2)->GetBonePosition_600510(&local_1c, 4, false);
     } else {
         if (param_2->m_matrix == 0) {
             puVar3 = param_2->m_placement.GetPos();
@@ -1548,7 +1548,7 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
         local_1c.y = puVar3->y;
         local_1c.z = puVar3->z;
     }
-    bVar2 = ProcessLineOfSight(&local_10, &local_1c, &local_48, &param_1, (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
+    bVar2 = ProcessLineOfSight(&local_10, &local_1c, &local_48, &param_1, true, false, false, true, false, false, false, true);
     if (!bVar2) {
         return false;
     }
@@ -1637,7 +1637,7 @@ bool CPed::AcquireTarget() {
     }
     if (self->m_weapons[self->m_currentWeaponSlot].type == 0x29) {
         CMatrix* m = self->m_matrix;
-        float h2 = m ? (float)atan2(-m->up.x, m->up.y) : self->m_placement.heading;
+        float h2 = m ? atan2(-m->up.x, m->up.y) : self->m_placement.heading;
         float bestD = 3.1415927410125732f;
         CVector off;
         off.x = m->up.x * 8.0;
@@ -1664,7 +1664,7 @@ bool CPed::AcquireTarget() {
                 d.z = ep->z - me->z;
                 float s2 = d.x * d.x + d.y * d.y + d.z * d.z;
                 if (s2 < range * range) {
-                    float ang = (float)atan2(-d.x, d.y) - h2;
+                    float ang = atan2(-d.x, d.y) - h2;
                     if (ang < -3.1415927410125732)
                         ang += 6.2831854820251465;
                     else if (ang > 3.1415927410125732)

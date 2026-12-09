@@ -189,7 +189,7 @@ void CLoadMonitor::EndFrame() {
                 v = &veh->m_vecMoveSpeed.x;
         }
         float x = v[0] * 50.0f, y = v[1] * 50.0f, z = v[2] * 50.0f;
-        m_iCyclesThisFrame[3] = (int)(float)sqrt(y * y + x * x + z * z);
+        m_iCyclesThisFrame[3] = (int)sqrt(y * y + x * x + z * z);
     }
     for (int i = 0; i < 4; i++) {
         if ((unsigned)m_iCyclesThisFrame[i] > (unsigned)m_iMaxCycles[i])

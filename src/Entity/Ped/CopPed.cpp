@@ -74,7 +74,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     this->field_7a4 = 0;
     CEntity** ref = &m_pTargetedObject;
     if (*ref)
-        (*ref)->CleanUpOldReference((CEntity**)(ref));
+        (*ref)->CleanUpOldReference(ref);
     *ref = 0;
     m_speechAudio.Initialise(this);
     CPedIntelligence* intel = m_intelligence;
@@ -101,7 +101,7 @@ void CCopPed::ClearCriminalsToKill() {
         ((CPed*)*r)->m_nSecondPedFlags &= ~0x40u;
         ((CPed*)*r)->m_fRemovalDistMultiplier = 1.0f;
         if (*r)
-            (*r)->CleanUpOldReference((CEntity**)(r));
+            (*r)->CleanUpOldReference(r);
         *r = 0;
     }
 }
@@ -112,7 +112,7 @@ CCopPed::~CCopPed() {
         FindPlayerWanted(-1)->RemovePursuitCop(this);
     CEntity** r = (CEntity**)&m_pCopPartner;
     if (*r)
-        (*r)->CleanUpOldReference((CEntity**)(r));
+        (*r)->CleanUpOldReference(r);
     ClearCriminalsToKill();
 }
 
@@ -121,8 +121,8 @@ CCopPed::~CCopPed() {
 // frame) when the line from the camera to 0.7 above the cop is blocked
 // 0x5fa110
 void CCopPed::ProcessControl() {
-    if ((FindPlayerWanted(-1))->m_WantedLevel && m_intelligence->m_nDecisionMakerType == 7)
-        (m_intelligence)->SetPedDecisionMakerType(1);
+    if (FindPlayerWanted(-1)->m_WantedLevel && m_intelligence->m_nDecisionMakerType == 7)
+        m_intelligence->SetPedDecisionMakerType(1);
     CPed::ProcessControl();
     if (m_flags >> 6 & 1)
         return;

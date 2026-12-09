@@ -280,7 +280,7 @@ int LoadTimeObject_5ce4a0(const char* l) {
                    &off);
     }
     CBaseModelInfo* m = (CBaseModelInfo*)AddTimeModel_4d08d0(id);
-    CTimeInfo* t = (m)->GetTimeInfo();
+    CTimeInfo* t = m->GetTimeInfo();
     m->m_fDrawDistance = dist;
     m->m_nKey = HashKeyUpper(model);
     m->SetTexDictionary(txd);
@@ -723,9 +723,9 @@ void Func_5cf8a0(int extra) { // extra: the number of entities SetupIplEntities 
             n = gNumInstances;
             continue;
         }
-        CEntity* e = (CEntity*)(gInstances[i]);
+        CEntity* e = (CEntity*)gInstances[i];
         if ((char)e->m_numLodChildren || gModelInfos[e->m_modelIndex]->m_fDrawDistance * gCamera.field_f0 > 300.0f)
-            (e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
+            e->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
         CEntity* l = e->m_lod;
         if (l) {
@@ -2099,7 +2099,7 @@ void SetBaseModelInfoFlags(CBaseModelInfo*, unsigned int); // 0x5ce130
 
 // 0x5ce300
 void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
-    SetBaseModelInfoFlags(param_1, (unsigned int)(param_2));
+    SetBaseModelInfoFlags(param_1, param_2);
     if ((param_2 & 0x20) != 0) {
         param_1->m_nFlags = param_1->m_nFlags | 0x400;
         return;
@@ -2112,10 +2112,10 @@ void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
 void Func_5cdf10(const RwTexDictionary* param_1, const void* param_2) {
     RwStream* stream;
 
-    stream = RwStreamOpen((RwStreamType)((unsigned int)(2)), (RwStreamAccessType)((int)(2)), param_2);
+    stream = RwStreamOpen((RwStreamType)((unsigned int)2), (RwStreamAccessType)2, param_2);
     if (stream != 0) {
         RwTexDictionaryStreamWrite(param_1, stream);
-        RwStreamClose(stream, (unsigned int*)(0));
+        RwStreamClose(stream, (unsigned int*)0);
     }
     return;
 }

@@ -453,7 +453,7 @@ void Func_46a080() {
     if (s == 2 || s == 1)
         return;
     gCamera.Fade(0.5f, 1);
-    (CPad::GetPad(0))->field_10e &= 0xffdf;
+    CPad::GetPad(0)->field_10e &= 0xffdf;
 }
 
 // 0x46a0d0 target: ?GetAtRef@?$ObjectPool@VCCutsceneObject@@@@QAEPAVCCutsceneObject@@H@Z
@@ -542,7 +542,7 @@ void InitScripts() {
             if (!gMenu.CheckMissionPackValidMenu())
                 goto done_pack;
             SetUserFilesWorkDir();
-            sprintf(gStatNameBuf, "MPACK//MPACK%d//SCR.SCM", (unsigned char)g_bffbe0);
+            sprintf(gStatNameBuf, "MPACK//MPACK%d//SCR.SCM", g_bffbe0);
             FILE* f = FileOpen(gStatNameBuf, "rb");
             if ((intptr_t)f > 0) {
                 n = FileRead(f, gScriptSpace, 200000);

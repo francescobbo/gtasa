@@ -796,7 +796,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CollectParameters(1);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             char r = 0;
-            if ((ped->m_nPedFlags & 0x100) && ((ped->m_pVehicle))) {
+            if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
                 short m = ped->m_pVehicle->m_modelIndex;
                 if (m == 0x1a4 || m == 0x1b6)
                     r = 1;

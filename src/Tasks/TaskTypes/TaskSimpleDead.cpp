@@ -100,12 +100,12 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             b = -1.0f;
         else if (b > 1.0)
             b = 1.0f;
-        ped->m_pedIK.m_fSlopeRoll = (float)asin(b); // 0x8545b0 is _CIasin (the original; was acos)
+        ped->m_pedIK.m_fSlopeRoll = asin(b); // 0x8545b0 is _CIasin (the original; was acos)
         if (a < -1.0)
             a = -1.0f;
         else if (a > 1.0)
             a = 1.0f;
-        ped->m_pedIK.m_fSlopePitch = (float)asin(a);
+        ped->m_pedIK.m_fSlopePitch = asin(a);
     }
     // sic: 0x6e28b0 is CAutomobile's method (Automobile.cpp), and the original calls it with this = the ped
     ((CAutomobile*)ped)->Func_6e28b0();
@@ -117,7 +117,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
         else if (dt > 7000)
             t = 0.75000012f;
         else
-            t = (float)((unsigned)(dt - 2000) * 0.0001500000071246177);
+            t = (float)((dt - 2000) * 0.0001500000071246177);
         CEntity** peds = ped->m_intelligence->m_pedScanner.m_apEntities;
         for (int i = 0; i < 16; i++) {
             CPed* o = (CPed*)peds[i];

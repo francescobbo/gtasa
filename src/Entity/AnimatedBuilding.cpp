@@ -167,7 +167,7 @@ placed:
         }
         e->m_matrix->SetRotate(q);
     } else {
-        float h = inst->rot[2] >= 0.0f ? (float)acos(inst->rot[3]) * -2.0f : (float)acos(inst->rot[3]) * 2.0f;
+        float h = inst->rot[2] >= 0.0f ? acos(inst->rot[3]) * -2.0f : acos(inst->rot[3]) * 2.0f;
         if (!e->m_matrix)
             e->m_placement.heading = h;
         else

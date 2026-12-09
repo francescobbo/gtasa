@@ -514,7 +514,7 @@ CIdList gLoadedVehicles; // 0x95c80c
 // the player's vehicle is of type 4, or of type 3 and faster than 0x8a1d10 (2D)
 // 0x408210
 bool IsPlayerVehicleFast() {
-    CVehicle* v = (FindPlayerVehicle(-1, false));
+    CVehicle* v = FindPlayerVehicle(-1, false);
     if (v) {
         int t = v->m_nVehicleSubType;
         if (t == 4)
@@ -657,13 +657,13 @@ void InstanceLoadedModels_408890(float* pos) {
     float xa = pos[0] + r;
     float yr = pos[1] - r;
     float ya = pos[1] + r;
-    int x0 = (int)(float)floor((float)(xr / 50.0 + 60.0));
+    int x0 = (int)floor((float)(xr / 50.0 + 60.0));
     x0 = x0 > 0 ? x0 : 0;
-    int y0 = (int)(float)floor((float)(yr / 50.0 + 60.0));
+    int y0 = (int)floor((float)(yr / 50.0 + 60.0));
     y0 = y0 > 0 ? y0 : 0;
-    int x1 = (int)(float)floor((float)(xa / 50.0 + 60.0));
+    int x1 = (int)floor((float)(xa / 50.0 + 60.0));
     if (x1 >= 0x77) x1 = 0x77;
-    int y1 = (int)(float)floor((float)(ya / 50.0 + 60.0));
+    int y1 = (int)floor((float)(ya / 50.0 + 60.0));
     if (y1 >= 0x77) y1 = 0x77;
     for (int j = y0; j <= y1; j++)
         for (int i = x0; i <= x1; i++) {
@@ -1276,7 +1276,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
                 break;
             CObject* o = &gObjectPool->objects[i];
             if (!gObjectPool->flags[i].free && o && o->m_modelIndex == id && o->CanBeDeleted()) {
-                WorldRemove((CEntity*)(o));
+                WorldRemove((CEntity*)o);
                 RemoveReferencesToDeletedObject(o);
                 delete o;
             }
@@ -1356,7 +1356,7 @@ void StreamCopModels_40a5e0(int level) {
     unsigned now;
     if (gCurrArea)
         return;
-    if (!FindPlayerWanted(-1) || (FindPlayerWanted(-1))->m_WantedLevel >= 3 || !level || g_9dd09b)
+    if (!FindPlayerWanted(-1) || FindPlayerWanted(-1)->m_WantedLevel >= 3 || !level || g_9dd09b)
         g_9dd09a = 0;
     else {
         now = gTimeMs;
@@ -1402,7 +1402,7 @@ static __forceinline CBaseModelInfo* WantedModel_40d(CEntity* e) {
 }
 static void RequestEntityModel_40d(CEntity* e, CBaseModelInfo* mi, int flags) {
     if (mi->m_pRwObject && !(intptr_t)e->m_rwObject)
-        (e)->CreateRwObject();
+        e->CreateRwObject();
     RequestModel_408b00(e->m_modelIndex, flags);
 }
 bool IsPlayerVehicleFast();                         // 0x408210
@@ -1753,7 +1753,7 @@ unsigned short gModelId_93ff78 = 65535; // 0x93ff78
 // 0x40c670
 void StreamWantedAndZoneModels_40c670() {
     StreamCopModels_40a5e0(g_c3099c);
-    if ((FindPlayerWanted(-1))->AreSwatRequired()) {
+    if (FindPlayerWanted(-1)->AreSwatRequired()) {
         RequestModel_408b00(0x1ab, 2);
         RequestModel_408b00(0x11d, 2);
     } else {
@@ -1761,7 +1761,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[427].loadState != 1)
             SetModelIsDeletable_40a060(0x11d);
     }
-    if ((FindPlayerWanted(-1))->AreFbiRequired()) {
+    if (FindPlayerWanted(-1)->AreFbiRequired()) {
         RequestModel_408b00(0x1ea, 2);
         RequestModel_408b00(0x11e, 2);
     } else {
@@ -1769,7 +1769,7 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[490].loadState != 1)
             SetModelIsDeletable_40a060(0x11e);
     }
-    if ((FindPlayerWanted(-1))->AreArmyRequired()) {
+    if (FindPlayerWanted(-1)->AreArmyRequired()) {
         RequestModel_408b00(0x1b0, 2);
         RequestModel_408b00(0x1b1, 2);
         RequestModel_408b00(0x11f, 2);
@@ -1779,9 +1779,9 @@ void StreamWantedAndZoneModels_40c670() {
         if (gStreamingInfo[433].loadState != 1 && gStreamingInfo[432].loadState != 1)
             SetModelIsDeletable_40a060(0x11f);
     }
-    if ((FindPlayerWanted(-1))->NumOfHelisRequired() > 0) {
+    if (FindPlayerWanted(-1)->NumOfHelisRequired() > 0) {
         RequestModel_408b00(0x1f1, 2);
-        if ((FindPlayerWanted(-1))->NumOfHelisRequired() > 1 && g_c0fee4)
+        if (FindPlayerWanted(-1)->NumOfHelisRequired() > 1 && g_c0fee4)
             RequestModel_408b00(0x1e8, 2);
         else
             SetModelIsDeletable_40a060(0x1e8);
@@ -2136,15 +2136,15 @@ void AddModelsToRequestList_40e5a0(float* pos, int flags) {
     float r = gCurrArea ? 40.0f : 80.0f;
     float minX = pos[0] - r, maxX = pos[0] + r, minY = pos[1] - r, maxY = pos[1] + r;
     int cells = (int)(r / 50.0);
-    int cx = (int)(float)floor((float)(pos[0] / 50.0 + 60.0));
-    int cy = (int)(float)floor((float)(pos[1] / 50.0 + 60.0));
-    int x0 = (int)(float)floor((float)(minX / 50.0 + 60.0));
+    int cx = (int)floor((float)(pos[0] / 50.0 + 60.0));
+    int cy = (int)floor((float)(pos[1] / 50.0 + 60.0));
+    int x0 = (int)floor((float)(minX / 50.0 + 60.0));
     if (x0 < 0) x0 = 0;
-    int y0 = (int)(float)floor((float)(minY / 50.0 + 60.0));
+    int y0 = (int)floor((float)(minY / 50.0 + 60.0));
     if (y0 < 0) y0 = 0;
-    int x1 = (int)(float)floor((float)(maxX / 50.0 + 60.0));
+    int x1 = (int)floor((float)(maxX / 50.0 + 60.0));
     if (x1 >= 0x77) x1 = 0x77;
-    int y1 = (int)(float)floor((float)(maxY / 50.0 + 60.0));
+    int y1 = (int)floor((float)(maxY / 50.0 + 60.0));
     if (y1 >= 0x77) y1 = 0x77;
     if (gScanCode < 0xffff)
         gScanCode++;
@@ -2559,7 +2559,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         if (entity->m_flags & 0x2400)
             continue;
         int id = entity->m_modelIndex;
-        CBaseModelInfo* model = (gModelInfos[id]); // char*: the typed field read changes the schedule (0x409ba0)
+        CBaseModelInfo* model = gModelInfos[id]; // char*: the typed field read changes the schedule (0x409ba0)
         float lodRange = model->m_fDrawDistance * gCamera.field_f0;
         if (entity->m_flags & 0x100)
             lodRange *= gEvictBigScale;
@@ -2570,7 +2570,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         delta.x = position->x - cam->x;
         delta.y = position->y - cam->y;
         delta.z = position->z - cam->z;
-        float distance = (float)sqrt(delta.MagnitudeSqr());
+        float distance = sqrt(delta.MagnitudeSqr());
         unsigned char area = entity->m_areaCode;
         if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->IsOnScreen()) &&
             (area == gCurrArea || area == 0xd) && distance <= lodRange + 50.0 &&
@@ -2579,7 +2579,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         CStreamingInfo& info = gStreamingInfo[id];
         if (info.next == -1 || (info.flags & flags))
             continue;
-        if (player && !(player->m_nPedFlags & 0x100) && (player->m_pContactEntity) == entity)
+        if (player && !(player->m_nPedFlags & 0x100) && player->m_pContactEntity == entity)
             continue;
         entity->DeleteRwObject();
         if (!StreamedModelReferences_40e(id)) {
@@ -2742,11 +2742,11 @@ void ReRequestChannelModels_4093f0(int ch) {
 // every streamed entity more than 3 sectors away from pos drops its rw object
 // 0x409580
 void DeleteRwObjectsAwayFrom(float* pos) {
-    int px = (int)(float)floor((float)(pos[0] / 50.0 + 60.0));
-    int py = (int)(float)floor((float)(pos[1] / 50.0 + 60.0));
+    int px = (int)floor((float)(pos[0] / 50.0 + 60.0));
+    int py = (int)floor((float)(pos[1] / 50.0 + 60.0));
     for (int y = 0; y < 120; y++)
         for (int x = 0; x < 120; x++) {
-            if ((float)fabs((float)(px - y)) > 3.0f && (float)fabs((float)(py - x)) > 3.0f) {
+            if (fabs((float)(px - y)) > 3.0f && fabs((float)(py - x)) > 3.0f) {
                 int cy = y > 0 ? y : 0;
                 cy = cy < 0x77 ? cy : 0x77;
                 int cx = x > 0 ? x : 0;
@@ -3174,13 +3174,13 @@ void DeleteRwObjectsBehindCamera(int limit) {
     if (gMemoryUsed < limit)
         return;
     CVector* cam = CamPos_40f8();
-    int px = (int)(float)floor((float)(cam->x / 50.0 + 60.0));
+    int px = (int)floor((float)(cam->x / 50.0 + 60.0));
     cam = CamPos_40f8();
-    int py = (int)(float)floor((float)(cam->y / 50.0 + 60.0));
+    int py = (int)floor((float)(cam->y / 50.0 + 60.0));
     float fx = gCamera.field_974.up.x;
     float fy = gCamera.field_974.up.y;
     int start, end, step;
-    if ((float)fabs(fx) <= (float)fabs(fy)) {
+    if (fabs(fx) <= fabs(fy)) {
         int x0 = px - 10 > 0 ? px - 10 : 0;
         int x1 = px + 10 > 0x76 ? 0x77 : px + 10;
         if (fy > 0.0f) {

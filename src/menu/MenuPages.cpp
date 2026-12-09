@@ -778,9 +778,9 @@ void Func_5966f0() {
         if (VEH_5966 && VEH_5966->m_nVehicleSubType == 4 && VEH_5966->m_modelIndex != 0x21b) {
             CMatrix* m1 = VEH_5966->m_matrix;
             CMatrix* m2 = VEH_5966->m_matrix;
-            float t = (float)atan2(-m2->right.z, m1->at.z);
+            float t = atan2(-m2->right.z, m1->at.z);
             float ang = -t;
-            ang = (float)(ang - QUARTER_PI);
+            ang = (ang - QUARTER_PI);
             double w = gScreenW / 640.0;
             double rx = w * 94.0 - w * 18.0;
             double cx = w * 50.0 + w * 94.0 * 0.5;
@@ -790,9 +790,9 @@ void Func_5966f0() {
             double cy = fh - h * 104.0 + h * 76.0 * 0.5;
             float c[4][2];
             for (int i = 0; i < 4; i++) {
-                float a = (float)(i * HALF_PI + ang);
-                float s = (float)cos(a);
-                float k = (float)sin(a);
+                float a = (i * HALF_PI + ang);
+                float s = cos(a);
+                float k = sin(a);
                 c[i][0] = (float)((s + k * 0.0f) * rx + cx);
                 c[i][1] = (float)((k - s * 0.0f) * ry + cy);
             }
@@ -1468,7 +1468,7 @@ void Func_598c10() {
         gArr_c3550c[0] = gTimeStep + gArr_c3550c[0];
         if (!(gArr_c3550c[0] < 120.0)) {
             gArr_c3550c[0] = 120.0f;
-            g_c354d4_598 = (float)(g_c354d4_598 - (float)(unsigned)Func_41cbe0() * 0.30000001192092896);
+            g_c354d4_598 = (float)(g_c354d4_598 - (float)Func_41cbe0() * 0.30000001192092896);
         }
         if (!(0.0f < g_c354d4_598)) {
             g_c354d4_598 = 0.0f;
@@ -1618,7 +1618,7 @@ void Func_5998d0() {
             gArr_c3550c[1] = gTimeStep + gArr_c3550c[1];
             if (gArr_c3550c[1] >= 120.0) {
                 gArr_c3550c[1] = 120.0f;
-                g_c354d8_599 = (float)(g_c354d8_599 - (float)(unsigned)Func_41cbe0());
+                g_c354d8_599 = (g_c354d8_599 - (float)Func_41cbe0());
             }
             if (g_c354d8_599 <= 0.0f) {
                 g_c354d8_599 = 0.0f;
@@ -1649,8 +1649,8 @@ void Func_599b80() {
     RwRenderStateSet(0xc, 0);
     if (gUserPause || gReplayMode == 1 || g_d16229)
         return;
-    if ((!FindPlayerVehicle(-1, false) || ((FindPlayerVehicle(-1, false))->m_nVehicleSubType != 4 &&
-                                     (FindPlayerVehicle(-1, false))->m_nVehicleSubType != 3)) &&
+    if ((!FindPlayerVehicle(-1, false) || (FindPlayerVehicle(-1, false)->m_nVehicleSubType != 4 &&
+                                     FindPlayerVehicle(-1, false)->m_nVehicleSubType != 3)) &&
         !g_bd6f3e && !gMenu.field_5c && !gCamera.field_3d && !g_c354bb)
         Func_596e00();
     if (!g_c35de8[0][0])
@@ -1701,8 +1701,8 @@ void Func_599ee0(CPed* ped, int x, int y, float alpha) {
 
 // 0x59a0f0
 void Func_59a0f0() {
-    int level = (FindPlayerWanted(-1))->m_WantedLevel;
-    int chaos = (FindPlayerWanted(-1))->m_WantedLevelBeforeParole;
+    int level = FindPlayerWanted(-1)->m_WantedLevel;
+    int chaos = FindPlayerWanted(-1)->m_WantedLevelBeforeParole;
     float alpha = 255.0f;
     int time = gD_c3554c, fade = gD_c35548, state = gD_c35544;
     bool changed = gD_c35550 != level;
@@ -1776,12 +1776,12 @@ void Func_59a0f0() {
         Font_736db0(CRGBA(0, 0, 0, a));
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
-            if ((unsigned)gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFrameCounter & 4)) {
+            if (gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFrameCounter & 4)) {
                 CRGBA c;
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
                 float y = (float)(114.0 * hh);
-                if (!((float)(unsigned char)gPlayerInfos[gPlayerIndex].m_nMaxHealth >= 101.0))
+                if (!((float)gPlayerInfos[gPlayerIndex].m_nMaxHealth >= 101.0))
                     y = (float)(y - hh * 12.0);
                 PrintString(x, y, (const char*)buf);
             }
@@ -1816,8 +1816,8 @@ void Func_59a7f0() {
     bool scope = false;
     if (mode == 7 || mode == 0x10 || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x2d || mode == 0x2e) {
         if (mode == 0x10 && FindPlayerVehicle(-1, false) &&
-            ((FindPlayerVehicle(-1, false))->m_modelIndex == 0x208 ||
-             (FindPlayerVehicle(-1, false))->m_modelIndex == 0x1a9))
+            (FindPlayerVehicle(-1, false)->m_modelIndex == 0x208 ||
+             FindPlayerVehicle(-1, false)->m_modelIndex == 0x1a9))
             show = true;
         if (CAMMODE_59A != 0x10 && ped && !ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0())
             show = true;
@@ -1978,12 +1978,12 @@ void Func_59b2f0() {
     g_c35564 = state;
     if (state) {
         Func_595410(id, (int)(SW - SW / 640.0 * 141.0), (int)Func_594c20(gPlayerIndex, SH / 448.0 * 77.0, 10));
-        if ((gPlayerInfos[1].m_ped))
+        if (gPlayerInfos[1].m_ped)
             Func_595410(1, (int)(SW - SW / 640.0 * 141.0),
                               (int)Func_594c20(1, Func_594c20(gPlayerIndex, SH / 448.0 * 194.0, 12), 12));
         unsigned char p = gPlayerIndex;
         Func_5951d0(p, (int)(SW - SW / 640.0 * 94.0), (int)Func_594c20(p, SH / 448.0 * 48.0, 3));
-        if ((gPlayerInfos[1].m_ped))
+        if (gPlayerInfos[1].m_ped)
             Func_5951d0(1, (int)(SW - SW / 640.0 * 94.0),
                               (int)Func_594c20(1, Func_594c20(gPlayerIndex, SH / 448.0 * 164.0, 12), 12));
         bool breath = false, breath2 = false;
@@ -1992,12 +1992,12 @@ void Func_59b2f0() {
             ((ped->m_nPedFlags & 0x100) && (v = ped->m_pVehicle) && (v->m_physicalFlags & 0x100) &&
              (v->m_vehicleFlagBytes[3] & 0x40)) ||
             (GetStatModifier(8) > ped->m_playerData->m_fBreath &&
-             gBreathBarDueTime + 500 > (unsigned)gTimeMs)) {
+             gBreathBarDueTime + 500 > gTimeMs)) {
             breath = true;
             gBreathBarDueTime = gTimeMs;
         }
-        if ((gPlayerInfos[1].m_ped) &&
-            ((gPlayerInfos[1].m_ped->m_intelligence)->GetTaskSwim() ||
+        if (gPlayerInfos[1].m_ped &&
+            (gPlayerInfos[1].m_ped->m_intelligence->GetTaskSwim() ||
              ((gPlayerInfos[1].m_ped->m_nPedFlags & 0x100) && (v = gPlayerInfos[1].m_ped->m_pVehicle) &&
               (v->m_physicalFlags & 0x100) && (v->m_vehicleFlagBytes[3] & 0x40)) ||
              GetStatModifier(8) > gPlayerInfos[1].m_ped->m_playerData->m_fBreath)) {
@@ -2008,7 +2008,7 @@ void Func_59b2f0() {
             unsigned char p = gPlayerIndex;
             Func_5952f0(p, (int)(SW - SW / 640.0 * 94.0), (int)Func_594c20(p, SH / 448.0 * 62.0, 6));
         }
-        if (breath2 && (gPlayerInfos[1].m_ped))
+        if (breath2 && gPlayerInfos[1].m_ped)
             Func_5952f0(1, (int)(SW - SW / 640.0 * 94.0),
                               (int)Func_594c20(1, Func_594c20(gPlayerIndex, SH / 448.0 * 179.0, 12), 12));
     }

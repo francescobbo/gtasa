@@ -438,7 +438,7 @@ void InitShadows() {
 // 0x7465f0
 void Func_7465f0() {
     for (int i = 0; i < 12; i++)
-        RwTextureDestroy((RwTexture *)(gShadowTextures_cdb2f0[i]));
+        RwTextureDestroy((RwTexture *)gShadowTextures_cdb2f0[i]);
 }
 
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
@@ -705,7 +705,7 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
             return;
     }
 
-    const float distance = (float)sqrt(distanceSquared);
+    const float distance = sqrt(distanceSquared);
     const double halfRange = gRtShadowFade_94d39c * 0.5;
     short intensity;
     if (distance < halfRange)
@@ -729,7 +729,7 @@ void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, fl
         return;
     CVector pos = e->m_matrix ? e->m_matrix->pos : *e->m_placement.GetPos();
     if (((char)e->m_typeStatus & 7) == 3)
-        (e)->GetBonePosition_600510(&pos, 0, 0);
+        e->GetBonePosition_600510(&pos, 0, 0);
     CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
     if (!(gRtShadowRange2 > d2))
@@ -752,8 +752,8 @@ void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, fl
     n.x = -sun[0];
     n.y = -sun[1];
     n.z = -sun[2];
-    float b = (float)-((float)atan2(n.y, n.z) * 180.0 / PI);
-    float a = (float)((float)atan2(n.x, n.y) * 180.0 / PI);
+    float b = (float)-(atan2(n.y, n.z) * 180.0 / PI);
+    float a = (float)(atan2(n.x, n.y) * 180.0 / PI);
     RwFrame* frame = (RwFrame*)sh->SetLightAngle(a, b, 1);
     CVector ld = frame->modelling.at;
     ld.Normalise();
@@ -990,7 +990,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
     CColData* col = colModel->m_pColData;
     if (!col || !col->m_nNumTriangles)
         return;
-    ColModelGetTrianglePlanes((colModel));
+    ColModelGetTrianglePlanes(colModel);
     if (!e->m_matrix) {
         e->AllocateMatrix();
         (&e->m_placement)->UpdateMatrix((CMatrix*)e->m_matrix);
@@ -1124,7 +1124,7 @@ extern CSurfaceInfos gSurfaceInfos;                                             
 bool TestSphereTriangle(const float* s, const CCompressedVector* verts, const CColTriangle* tri, const CColTrianglePlane* plane); // 0x414c50
 void ClearScanCodes();              // 0x57c660
 static inline int SectorIndex_74a(float c) {
-    float f = (float)floor((float)(c / 50.0 + 60.0));
+    float f = floor((float)(c / 50.0 + 60.0));
     return (int)f;
 }
 // 0x749c10

@@ -1876,13 +1876,13 @@ void CPedSaveStructure::Extract(CPed* ped) {
     ped->m_areaCode = m_AreaCode;
     if (m_EnexIndex != -1) {
         if (gEntryExits->flags[m_EnexIndex].free) {
-            ped->m_pEnex = (void*)(intptr_t)(0);
+            ped->m_pEnex = (void*)(intptr_t)0;
             return;
         }
-        ped->m_pEnex = (void*)(intptr_t)((intptr_t)&gEntryExits->objects[m_EnexIndex]);
+        ped->m_pEnex = (void*)((intptr_t)&gEntryExits->objects[m_EnexIndex]);
         return;
     }
-    ped->m_pEnex = (void*)(intptr_t)(0);
+    ped->m_pEnex = (void*)(intptr_t)0;
 }
 
 // 0x5f0350

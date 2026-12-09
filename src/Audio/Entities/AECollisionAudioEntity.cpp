@@ -534,7 +534,7 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
     if (type == 3) {
         if (!force)
             return;
-        if ((((CPed*)e)->m_intelligence)->GetTaskSwim())
+        if (((CPed*)e)->m_intelligence->GetTaskSwim())
             return;
         speed = 1.26f;
         base = (float)(base - 6.0);

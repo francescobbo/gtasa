@@ -70,8 +70,8 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         p[1] = src->y;
         p[2] = src->z;
         *speed = (float)(rand() & 0xf) + base + (float)i;
-        p[0] += (float)cos(t) * scale; // _CIcos
-        float t2 = (float)sin(t);      // _CIsin
+        p[0] += cos(t) * scale; // _CIcos
+        float t2 = sin(t);      // _CIsin
         p[1] += t2 * scale;
         p[2] += *speed;
         CVector buf2;
@@ -249,10 +249,10 @@ void PlaneGeneration() {
         return;
     }
     if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle(-1, false)) {
-        int t = (FindPlayerVehicle(-1, false))->m_nVehicleSubType;
-        if ((t == 4 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3) &&
-            (FindPlayerVehicle(-1, false))->m_modelIndex != 0x241 &&
-            (FindPlayerVehicle(-1, false))->m_modelIndex != 0x250 &&
+        int t = FindPlayerVehicle(-1, false)->m_nVehicleSubType;
+        if ((t == 4 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 3) &&
+            FindPlayerVehicle(-1, false)->m_modelIndex != 0x241 &&
+            FindPlayerVehicle(-1, false)->m_modelIndex != 0x250 &&
             gTimeMs > gLastPlaneTime + 60000) {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {

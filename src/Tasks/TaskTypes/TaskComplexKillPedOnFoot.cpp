@@ -430,7 +430,7 @@ bool CTaskSimpleBeHit::ProcessPed(CPed* p) {
         CVector* his = EntityPos(m_Attacker);
         float dx = his->x - mine->x;
         float dy = his->y - mine->y;
-        ped->m_fAimingRotation = (float)atan2(-dx, dy);
+        ped->m_fAimingRotation = atan2(-dx, dy);
     }
     if (!m_Anim) {
         if (!m_Attacker || !((CPed*)m_Attacker)->IsPlayer() || ped->m_pedType != 8 || (ped->DisableSpeech(1), ped->EnableSpeech(), ped->Say(0x10, 1000, 1.0f, 0, 0, 0) < 0))
@@ -714,7 +714,7 @@ bool CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack(CPed* ped) {
         clear = false;
     }
     if (restore) {
-        CEntity* veh = (CEntity*)(m_target)->m_pVehicle;
+        CEntity* veh = (CEntity*)m_target->m_pVehicle;
         veh->m_flags ^= (saved ^ veh->m_flags) & 1;
     }
     return clear;
@@ -776,21 +776,21 @@ void CTaskSimpleGangDriveBy::SetupStaticAnimForPlayer(CPed* ped) {
         CVector front = cam->m_vecFront;
         if (cam->GetMode() == 0x31)
             gCamera.m_cams[gCamera.m_nActiveCam].Func_520c10(&front);
-        float a = (float)atan2(-front.x, front.y);
+        float a = atan2(-front.x, front.y);
         CEntity* veh = (CEntity*)ped->m_pVehicle;
         float h;
         if (veh->m_matrix)
-            h = (float)atan2(-veh->m_matrix->up.x, veh->m_matrix->up.y);
+            h = atan2(-veh->m_matrix->up.x, veh->m_matrix->up.y);
         else
             h = veh->m_placement.heading;
         a = a - h;
         if (a > PI)
-            a = (float)(a - TWO_PI);
+            a = (a - TWO_PI);
         else if (a < -PI)
-            a = (float)(a + TWO_PI);
-        a = (float)(a + QUARTER_PI);
+            a = (a + TWO_PI);
+        a = (a + QUARTER_PI);
         if (a < 0.0f)
-            a = (float)(a + TWO_PI);
+            a = (a + TWO_PI);
         switch ((char)(int)(a / HALF_PI)) {
             case 0: m_nRequiredAnimID = m_bSeatRHS ? 0xed : 0xe9; break;
             case 1: m_nRequiredAnimID = m_bSeatRHS ? 0xec : 0xe7; break;
@@ -899,7 +899,7 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed* p, int prio, CEvent* e) {
 
 // 0x641f30
 CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle* veh, int a, int b, int c) {
-    m_VehToDestroy = (CVehicle*)(intptr_t)((intptr_t)veh);
+    m_VehToDestroy = (CVehicle*)((intptr_t)veh);
     for (int i = 0; i < 10; i++)
         field_14[i] = 0.0f;
     field_58 = a;
@@ -945,7 +945,7 @@ CPed* CTaskComplexKillAllThreats::FindFirstThreat(CPed* ped) {
     int idx;
     scan.m_bScanAllowedScriptPed = 1;
     scan.m_bScanAllowedInVehicle = 0;
-    scan.Func_6240a0(ped, 4, (ped->m_intelligence)->m_pedScanner.m_apEntities, 0x10, &found, &idx);
+    scan.Func_6240a0(ped, 4, ped->m_intelligence->m_pedScanner.m_apEntities, 0x10, &found, &idx);
     return found;
 }
 
@@ -1246,7 +1246,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
         }
         CPlayerPedData* pd = ped->m_playerData;
         if (pd && 0.0f < pd->m_fAttackButtonCounter)
-            pd->m_fAttackButtonCounter = pd->m_fAttackButtonCounter * (float)pow(g_946738, gTimeStep);
+            pd->m_fAttackButtonCounter = pd->m_fAttackButtonCounter * pow(g_946738, gTimeStep);
         if (!m_IsInControl) {
             m_HasFiredGun = 0;
             field_14 = 0.0f;
@@ -1451,7 +1451,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                     CVector buf;
                     pos.x = pos.x + 0.0f;
                     pos.y = pos.y + 0.0f;
-                    pos.z = (float)(pos.z + 0.7f);
+                    pos.z = (pos.z + 0.7f);
                     gCamera.Func_521880(20.0f, pos, &buf.x, &v.x);
                 } else {
                     v = field_20;
@@ -1464,9 +1464,9 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                     v.Normalise();
                     float ang = atan2f(-v.x, v.y) - ped->m_fCurrentRotation;
                     if (ang > PI)
-                        ang = (float)(ang - TWO_PI);
+                        ang = (ang - TWO_PI);
                     else if (ang < -PI)
-                        ang = (float)(ang + TWO_PI);
+                        ang = (ang + TWO_PI);
                     if ((float)(2.0071287f - (double)(int)lowTarget * 0.6981317f) < ang || ang < (float)((double)(int)lowTarget * 0.6981317f - 2.268928f))
                         field_e = 1;
                     CVector upTmp;
@@ -1555,7 +1555,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
         SetupStaticAnimForPlayer(ped);
     else
         SetupStaticAnimForNPC(ped);
-    if (m_nRequiredAnimGroup == 0x4a && (ped->m_pVehicle)->m_nVehicleType == 9)
+    if (m_nRequiredAnimGroup == 0x4a && ped->m_pVehicle->m_nVehicleType == 9)
         ((CBike*)ped->m_pVehicle)->m_nFixLeftHand = 1; // vehicle type 9 is a bike
     if (Func_648750(ped)) {
         CAnimBlendAssociation* an = m_pAnimAssoc;
@@ -2199,7 +2199,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
         if (p) {
             if (hitLevel[combo_move] >= 4)
                 r = (float)(radius[combo_move] * 0.5 + r);
-            if ((p->m_flags & 1) || !p->IsAlive() || ((p->m_nPedFlags & 0x100) && p->m_pVehicle && (p->m_pVehicle)->m_nVehicleType == 9))
+            if ((p->m_flags & 1) || !p->IsAlive() || ((p->m_nPedFlags & 0x100) && p->m_pVehicle && p->m_pVehicle->m_nVehicleType == 9))
                 check = true;
         }
         if (!check) {
@@ -2228,7 +2228,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             continue;
         if (p) {
             int tries = 0;
-            CColData* data = (((CPedModelInfo*)(gModelInfos[p->m_modelIndex]))->AnimatePedColModelSkinnedWorld(p->m_rwObject))->m_pColData;
+            CColData* data = ((CPedModelInfo*)gModelInfos[p->m_modelIndex])->AnimatePedColModelSkinnedWorld(p->m_rwObject)->m_pColData;
             for (;;) {
                 short n = (short)data->m_nNumSpheres;
                 CColSphere* sph = data->m_pSpheres;
@@ -2300,9 +2300,9 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
 
 static inline float WrapAngle(float a) {
     if (a > PI)
-        a = (float)(a - TWO_PI);
+        a = (a - TWO_PI);
     else if (a < -PI)
-        a = (float)(a + TWO_PI);
+        a = (a + TWO_PI);
     return a;
 }
 
@@ -2376,8 +2376,8 @@ short CTaskSimpleFight::GetNextComboMove(CPed* ped) {
             double y = EntityPos(p)->y;
             float ry = (float)(y - ped->GetPosition()->y);
             float rx = EntityPos(p)->x - ped->GetPosition()->x;
-            float angle = (float)atan2(-rx, ry);
-            float diff = (float)fabs(WrapAngle(angle - ped->m_fCurrentRotation));
+            float angle = atan2(-rx, ry);
+            float diff = fabs(WrapAngle(angle - ped->m_fCurrentRotation));
             if (best > diff) {
                 best = diff;
                 bestAngle = angle;
@@ -2419,9 +2419,9 @@ int CTaskSimpleFightingControl::CalcMoveCommand(CPed* ped) {
     d.x = his->x - mine->x;
     d.y = his->y - mine->y;
     d.z = his->z - mine->z;
-    float dist = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
-    float angle = (float)atan2(-d.x, d.y);
-    float diff = (float)fabs(WrapAngle(angle - ped->m_fCurrentRotation));
+    float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    float angle = atan2(-d.x, d.y);
+    float diff = fabs(WrapAngle(angle - ped->m_fCurrentRotation));
     if (diff > gFightFacingTolerance) {
         field_1c += (int)(gTimeStep / 50.0 * 1000.0);
         return 0;

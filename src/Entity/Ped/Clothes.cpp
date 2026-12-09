@@ -536,9 +536,9 @@ RpClump* Func_5bcb00(RpClump* clump) {
     FlushChannels_40f660();
     RwV3d vec = CVector(0.0f, 0.0f, 0.0f);
     RwFrameScale(p, &vec, rwCOMBINEREPLACE);
-    RwCameraBeginUpdate((gRwCamera));
+    RwCameraBeginUpdate(gRwCamera);
     RpClumpForAllAtomics(clump, Func_5bcae0, 0);
-    RwCameraEndUpdate((gRwCamera));
+    RwCameraEndUpdate(gRwCamera);
     RwMemory mem = {gStreamingBuffers[0], (unsigned int)gMaxEntrySize << 12};
     RwStream* s = RwStreamOpen((RwStreamType)3, (RwStreamAccessType)3, &mem);
     if (s) {
@@ -777,7 +777,7 @@ RpGeometry* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c
         nrm[0][0] = nrm[2][0] * wc + nrm[0][0] * wa + nrm[1][0] * wb;
         nrm[0][1] = nrm[2][1] * wc + wa * nrm[0][1] + nrm[1][1] * wb;
         nrm[0][2] = wa * nrm[0][2] + nrm[1][2] * wb + nrm[2][2] * wc;
-        RwV3dNormalize((RwV3d *)(nrm[0]), (const RwV3d *)(nrm[0]));
+        RwV3dNormalize((RwV3d *)nrm[0], (const RwV3d *)nrm[0]);
         uv[0][0] = wb * uv[1][0] + wa * uv[0][0] + wc * uv[2][0];
         uv[0][1] = uv[2][1] * wc + uv[0][1] * wa + uv[1][1] * wb;
         unsigned char idx[8];
@@ -1178,7 +1178,7 @@ RpGeometry* Func_5bd840(void* clump, const char* a, const char* b, float wa, flo
             pos[0][k] = wa * pos[0][k] + wb * pos[1][k];
         for (int k = 0; k < 3; k++)
             nrm[0][k] = wa * nrm[0][k] + wb * nrm[1][k];
-        RwV3dNormalize((RwV3d *)(nrm[0]), (const RwV3d *)(nrm[0]));
+        RwV3dNormalize((RwV3d *)nrm[0], (const RwV3d *)nrm[0]);
         for (int k = 0; k < 2; k++)
             uv[0][k] = wa * uv[0][k] + wb * uv[1][k];
         unsigned char idx[8];
@@ -1521,9 +1521,9 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int
     RwTexDictionarySetCurrent((RwTexDictionary *)txd);
     for (int i = 0; i < 10; i++) {
         if (geoms[i])
-            RpGeometryDestroy((RpGeometry *)(geoms[i]));
+            RpGeometryDestroy((RpGeometry *)geoms[i]);
         if (mats[i])
-            RpMaterialDestroy((mats[i]));
+            RpMaterialDestroy(mats[i]);
     }
     return newClump;
 }
@@ -1532,9 +1532,9 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothesPrev* old, int
 bool CClothes::Func_5bb710() {
     if (((((this->field_0[14] == 0) && (this->field_0[15] == 0)) &&
           (this->field_0[16] == 0)) &&
-         ((this->field_0[17] == 0 && (this->field_0[18] == 0)))) &&
-        ((this->field_0[19] == 0 &&
-          ((this->field_0[20] == 0 && (this->field_0[21] == 0)))))) {
+         (this->field_0[17] == 0 && (this->field_0[18] == 0))) &&
+        (this->field_0[19] == 0 &&
+          (this->field_0[20] == 0 && (this->field_0[21] == 0)))) {
         return this->field_0[22] != 0;
     }
     return true;

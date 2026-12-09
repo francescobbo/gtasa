@@ -285,7 +285,7 @@ bool IsObjectIgnored(CEntity* e) {
     if (IsModelGarageDoor(e->m_modelIndex))
         return false;
     bool lt = g_93eb11 < 10;
-    switch ((((CObject*)e)->m_objectData)->cameraAvoid) {
+    switch (((CObject*)e)->m_objectData->cameraAvoid) {
         case 0: return true;
         case 1: return !lt;
         case 2: return false;
@@ -404,7 +404,7 @@ void Func_57da00() {
         CPhysical* e = &pool->objects[i];
         if (!e || !e->m_attachedTo)
             continue;
-        e->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(e->m_attachedTo);
+        e->m_ignoredCollisionEntity = (CEntity*)(intptr_t)e->m_attachedTo;
         e->UpdateAttachedPosition();
         UpdateRW_57d(e);
     }
@@ -419,14 +419,14 @@ void Func_57da00() {
         e->Remove();
         unsigned char t = e->m_typeStatus & 7;
         if (t > 1 && t < 5)
-            (e)->RemoveFromMovingList();
+            e->RemoveFromMovingList();
         e->UpdateAttachedPosition();
         UpdateRW_57d(e);
         UpdateRW_57d(e); // sic: twice
         e->Add();
         t = e->m_typeStatus & 7;
         if (t != 1 && t != 5 && !(e->m_flags & 4) && !(e->m_flags & 0x40000))
-            (e)->AddToMovingList();
+            e->AddToMovingList();
     }
 }
 
@@ -705,7 +705,7 @@ void ClearVehicleTarget(CEntity* target) {
                 CEntity** reference = &vehicle->m_pWhoDetonatedMe;
                 *reference = tracked;
                 if (tracked)
-                    tracked->RegisterReference((CEntity**)reference);
+                    tracked->RegisterReference(reference);
             }
         }
     }
@@ -909,7 +909,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             continue;
         if (a6 && !IsModelGarageDoor(e->m_modelIndex)) {
             bool lowHour = g_93eb11 < 10;
-            switch ((((CObject*)e)->m_objectData)->cameraAvoid) {
+            switch (((CObject*)e)->m_objectData->cameraAvoid) {
                 case 1:
                     if (!lowHour)
                         continue;
@@ -927,7 +927,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
         CColModel* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
             if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->m_nFourthPedFlags & 0x100000)))
-                col = ((CPedModelInfo*)(gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
+                col = ((CPedModelInfo*)gModelInfos[e->m_modelIndex])->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
         } else if (e->m_flags & 1)
             col = e->GetColModel();
         if (col && col->m_pColData) {
@@ -1095,7 +1095,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                                 else
                                     gFx.Func_4a7570((CVector*)&e->m_placement);
                                 ((CObject*)e)->m_objectFlags |= 0x40;
-                            } else if ((e->m_typeStatus & 7) == 4 && (char)(((CObject*)e)->m_objectData)->causesExplosion == 0) {
+                            } else if ((e->m_typeStatus & 7) == 4 && (char)((CObject*)e)->m_objectData->causesExplosion == 0) {
                                 ((CObject*)e)->m_objectFlags |= 0x40;
                             }
                         } else {
@@ -1158,15 +1158,15 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             zero.y = 0.0f;
             zero.z = 0.0f;
             ((CVehicle*)e)->InflictDamage(creator, 0x33, scale * 1100.0 * a7, zero);
-            if (a6 && (unsigned short)((CVehicle*)e)->m_wBombTimer != 0)
-                ((CVehicle*)e)->m_wBombTimer = (unsigned short)((unsigned short)((CVehicle*)e)->m_wBombTimer / 10 + 1);
+            if (a6 && ((CVehicle*)e)->m_wBombTimer != 0)
+                ((CVehicle*)e)->m_wBombTimer = (unsigned short)(((CVehicle*)e)->m_wBombTimer / 10 + 1);
 
             CVector negD;
             negD.x = -dx;
             negD.y = -dy;
             negD.z = -dz;
             CVector localCenter;
-            localCenter = Multiply3x3_VM(negD, *(e->m_matrix));
+            localCenter = Multiply3x3_VM(negD, *e->m_matrix);
             CColSphere sph;
             sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
             CColBox box;
@@ -1359,7 +1359,7 @@ void Func_581770() {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if (!(e->m_flags & 0x800))
-            (e)->UpdateAnim();
+            e->UpdateAnim();
     }
     for (n = gListMovingEntityPtrs.first; n;) {
         CEntity* e = (CEntity*)n->item;
@@ -1460,9 +1460,9 @@ void Func_581770() {
         n = n->next;
         if ((e->m_typeStatus & 7) != 3)
             continue;
-        (((CPed*)e)->m_intelligence)->ProcessAfterProcCol();
+        ((CPed*)e)->m_intelligence->ProcessAfterProcCol();
         if (((CPhysical*)e)->m_attachedTo) {
-            ((CPhysical*)e)->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(((CPhysical*)e)->m_attachedTo);
+            ((CPhysical*)e)->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((CPhysical*)e)->m_attachedTo;
             ((CPed*)e)->PositionOnAttachedEntity();
             UpdateRW_57d(e);
         }
@@ -2259,7 +2259,7 @@ void Func_57e4a0(CPtrNode** list, float* box, CMatrix* m, CVector* origin, short
         sph[0] = sph[0] - origin->x;
         sph[1] = sph[1] - origin->y;
         sph[2] = sph[2] - origin->z;
-        CVector* r = (&(t = Multiply3x3_VM(*((CVector*)sph), *(m))));
+        CVector* r = (&(t = Multiply3x3_VM(*((CVector*)sph), *m)));
         *(CVector*)sph = *r;
         if (TestSphereBox(sph, box) && *count < max) {
             if (out)
@@ -2592,7 +2592,7 @@ CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
             float dv[3];
             dv[0] = x - p->x;
             dv[1] = y - p->y;
-            float d = (float)sqrt(dv[0] * dv[0] + dv[1] * dv[1]);
+            float d = sqrt(dv[0] * dv[0] + dv[1] * dv[1]);
             if (d < best) {
                 p = Pos_57e(v);
                 CVector t;
@@ -2635,7 +2635,7 @@ CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
         float dv[2];
         dv[0] = x - pos->x;
         dv[1] = y - pos->y;
-        float d = (float)sqrt(dv[0] * dv[0] + dv[1] * dv[1]);
+        float d = sqrt(dv[0] * dv[0] + dv[1] * dv[1]);
         if (d < best) {
             pos = Pos_57e(p);
             to.x = tx - pos->x;
@@ -2861,7 +2861,7 @@ void Func_582bd0(CEntity* e) {
     if (m == gModel_93fdd0 || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == g_93fe1c || m == g_93fe84 || m == gModelId_93fe94 || m == gModel_93fdd4 || m == g_93fea8 || m == gModelId_93feb0 || m == gModelId_93fea0)
         goto ground;
     {
-        CAtomicModelInfo* mi = (CAtomicModelInfo*)((gModelInfos[m]));
+        CAtomicModelInfo* mi = (CAtomicModelInfo*)gModelInfos[m];
         if (mi->Func_4224b0())
             goto ground;
         if (m != g_93fda0 && m != g_93fda4 && m != g_93fda8 && m != g_93fd84 && m != g_93fd88 && m != g_93fd8c && m != g_93fd90 && m != g_93fd94 && m != g_93fd98 && m != g_93fe9c && m != g_93fdb0 && m != g_93fdb4)

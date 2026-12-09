@@ -391,7 +391,7 @@ void Func_4b2060(CFxParticle* param_1, int param_2, float** param_3) {
 
 // 0x4b1c50
 void CFxSystem::Func_4b1c50(int param_2, unsigned char param_3) {
-    m_prims[param_2]->Func_4b1560((char)(param_3));
+    m_prims[param_2]->Func_4b1560((char)param_3);
 }
 
 // 0x4b2270
@@ -407,7 +407,7 @@ void CFxSystem::Func_4b2270(CFxSphere* param_2) {
         *m_sphere = *param_2; // the 5 dwords of the sphere (CVector, radius, plane)
         return;
     }
-    if ((m_sphere) != (CFxSphere*)0x0) {
+    if (m_sphere != (CFxSphere*)0x0) {
         RwFree(m_sphere);
         m_sphere = 0;
     }
@@ -427,7 +427,7 @@ void CFxSystem::Func_4b22f0() {
         *m_sphere = *m_bp->m_sphere; // the 5 dwords of the bp's sphere
         return;
     }
-    if ((m_sphere) != (CFxSphere*)0x0) {
+    if (m_sphere != (CFxSphere*)0x0) {
         RwFree(m_sphere);
         m_sphere = 0;
     }

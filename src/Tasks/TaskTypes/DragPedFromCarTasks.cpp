@@ -42,7 +42,7 @@ CTaskComplexDragPedFromCar::~CTaskComplexDragPedFromCar() {
 
 // 0x664390
 CTask* CTaskComplexDragPedFromCar::ControlSubTask(CPed* p) {
-    if (!(char)field_28 && dragged_ped && !(dragged_ped->m_nPedFlags & 0x100) && m_pSubTask->MakeAbortable(p, 1, 0))
+    if (!field_28 && dragged_ped && !(dragged_ped->m_nPedFlags & 0x100) && m_pSubTask->MakeAbortable(p, 1, 0))
         return CreateSubTask(200, p);
     return CTaskComplexEnterCar::ControlSubTask(p);
 }
@@ -205,7 +205,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
             if (!(ped->m_nPedFlags & 0x100))
                 return 0;
             CVehicle* v = ped->m_pVehicle;
-            if (!v->IsPassenger(ped) && !(ped->m_pVehicle)->IsDriver(ped)) {
+            if (!v->IsPassenger(ped) && !ped->m_pVehicle->IsDriver(ped)) {
                 ped->m_nPedFlags &= ~0x100u;
                 return 0;
             }
@@ -350,7 +350,7 @@ CTask* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* p) {
             g->intel.AddEvent(&ge);
         }
         if (!ped->IsPlayer())
-            (ped)->Func_5fba70();
+            ped->Func_5fba70();
         else if (ped->m_pVehicle)
             ped->m_pVehicle->GetVehicleAudio().PlayerAboutToExitVehicleAsDriver();
     }

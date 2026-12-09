@@ -7,7 +7,7 @@
 
 // 0x683a00
 void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed* ped) {
-    CTask* t = (ped->m_intelligence)->m_TaskMgr.primary[4];
+    CTask* t = ped->m_intelligence->m_TaskMgr.primary[4];
     if (t && t->GetTaskType() == 912) {
         ((CTaskComplexWander*)t)->SetPathNodesFrom((CTaskComplexWander*)m_pSubTask);
     }

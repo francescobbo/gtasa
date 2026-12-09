@@ -43,7 +43,7 @@ void CTaskComplexEnterCar::PreparePedForVehicleEnter(CPed* ped) {
     ped->m_flags &= ~1u;
     CPedIntelligence* intel = ped->m_intelligence;
     if (intel->GetTaskDuck(1))
-        (ped->m_intelligence)->GetTaskDuck(1)->MakeAbortable(ped, 1, 0);
+        ped->m_intelligence->GetTaskDuck(1)->MakeAbortable(ped, 1, 0);
 }
 
 // 0x65e550

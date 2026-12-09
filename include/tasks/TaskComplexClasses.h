@@ -2646,7 +2646,7 @@ public:
         if (m_Ped && m_PedAttractor)
             GetPedAttractorManager()->Func_60a630(m_Ped, m_PedAttractor);
         if (m_Entity)
-            m_Entity->CleanUpOldReference((CEntity**)&m_Entity);
+            m_Entity->CleanUpOldReference((&m_Entity));
     }
     CTask* Clone();                              // 0x658cf0
     int GetTaskType();

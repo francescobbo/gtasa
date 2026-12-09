@@ -202,9 +202,9 @@ CCoverPoint* Func_638c60(CEntity* param_1, float* param_2, char param_3) {
                     // 0x854480 = sin, 0x854350 = cos of the heading byte * 0x8a3468 (x87 argument)
                     float dx = param_2[0] - r->pos.x, dy = param_2[1] - r->pos.y, dz = param_2[2] - r->pos.z;
                     float ang = (float)(r->field_2 * 0.02454369328916073);
-                    float sn = (float)sin(ang);
+                    float sn = sin(ang);
                     float ns = -sn;
-                    float cs = (float)cos(ang);
+                    float cs = cos(ang);
                     if (cs * dy + ns * dx + dz * 0.0 <= 0.0f) {
                         goto next;
                     }
@@ -557,7 +557,7 @@ void Func_638080(float* param_1, unsigned short* param_2, unsigned int* param_3,
     uVar4 = (unsigned int)*param_2;
     uVar3 = *param_3;
     if (((uVar4 == uVar3) || (uVar4 == param_3[1])) &&
-        ((uVar4 = (unsigned int)param_2[1], uVar4 == uVar3 || (uVar4 == param_3[1])))) {
+        (uVar4 = (unsigned int)param_2[1], uVar4 == uVar3 || (uVar4 == param_3[1]))) {
         uVar4 = (unsigned int)param_2[2];
     }
     pfVar1 = &param_4[uVar3];
@@ -693,7 +693,7 @@ void CCoverPoint::Func_638830(CPed* ped) {
         iVar1 = *piVar2;
         if (iVar1 == param_2) {
             if (iVar1 != 0) {
-                ((CEntity*)(iVar1))->CleanUpOldReference((CEntity**)piVar2);
+                ((CEntity*)iVar1)->CleanUpOldReference((CEntity**)piVar2);
             }
             *piVar2 = 0;
         }

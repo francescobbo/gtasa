@@ -832,127 +832,127 @@ float CSurfaceInfos::GetWetMultiplier(int surface) {
 }
 
 // 0x576dd0
-int CSurfaceInfos::GetSkidmarkType(int a0) { return (unsigned)entries[a0].flags >> 3 & 3; }
+int CSurfaceInfos::GetSkidmarkType(int a0) { return entries[a0].flags >> 3 & 3; }
 
 // 0x576df0
-int CSurfaceInfos::Func_576df0(int a0) { return (unsigned)entries[a0].flags >> 5 & 7; }
+int CSurfaceInfos::Func_576df0(int a0) { return entries[a0].flags >> 5 & 7; }
 
 // 0x576e10
-int CSurfaceInfos::GetFxKind(int a0) { return (unsigned)entries[a0].flags >> 8 & 7; }
+int CSurfaceInfos::GetFxKind(int a0) { return entries[a0].flags >> 8 & 7; }
 
 // 0x576e30
-bool CSurfaceInfos::Func_576e30(int a0) { return (unsigned)entries[a0].flags >> 11 & 1; }
+bool CSurfaceInfos::Func_576e30(int a0) { return entries[a0].flags >> 11 & 1; }
 
 // 0x576e50
-int CSurfaceInfos::IsSeeThrough(int a0) { return (unsigned)entries[a0].flags >> 12 & 1; }
+int CSurfaceInfos::IsSeeThrough(int a0) { return entries[a0].flags >> 12 & 1; }
 
 // 0x576e70
-int CSurfaceInfos::IsShootThrough(int a0) { return (unsigned)entries[a0].flags >> 13 & 1; }
+int CSurfaceInfos::IsShootThrough(int a0) { return entries[a0].flags >> 13 & 1; }
 
 // 0x576e90
-bool CSurfaceInfos::Func_576e90(int a0) { return (unsigned)entries[a0].flags >> 14 & 1; }
+bool CSurfaceInfos::Func_576e90(int a0) { return entries[a0].flags >> 14 & 1; }
 
 // 0x576eb0
-bool CSurfaceInfos::Func_576eb0(int a0) { return (unsigned)entries[a0].flags >> 15 & 1; }
+bool CSurfaceInfos::Func_576eb0(int a0) { return entries[a0].flags >> 15 & 1; }
 
 // 0x576ed0
-bool CSurfaceInfos::Func_576ed0(int a0) { return (unsigned)entries[a0].flags >> 16 & 1; }
+bool CSurfaceInfos::Func_576ed0(int a0) { return entries[a0].flags >> 16 & 1; }
 
 // 0x576ef0
-int CSurfaceInfos::Func_576ef0(int a0) { return (unsigned)entries[a0].flags >> 17 & 1; }
+int CSurfaceInfos::Func_576ef0(int a0) { return entries[a0].flags >> 17 & 1; }
 
 // 0x576f10
-bool CSurfaceInfos::Func_576f10(int a0) { return (unsigned)entries[a0].flags >> 18 & 1; }
+bool CSurfaceInfos::Func_576f10(int a0) { return entries[a0].flags >> 18 & 1; }
 
 // 0x576f30
-bool CSurfaceInfos::Func_576f30(int a0) { return (unsigned)entries[a0].flags >> 19 & 1; }
+bool CSurfaceInfos::Func_576f30(int a0) { return entries[a0].flags >> 19 & 1; }
 
 // 0x576f50
-bool CSurfaceInfos::Func_576f50(int a0) { return (unsigned)entries[a0].flags >> 20 & 1; }
+bool CSurfaceInfos::Func_576f50(int a0) { return entries[a0].flags >> 20 & 1; }
 
 // 0x576f70
-int CSurfaceInfos::Func_576f70(int a0) { return (unsigned)entries[a0].flags >> 21 & 1; }
+int CSurfaceInfos::Func_576f70(int a0) { return entries[a0].flags >> 21 & 1; }
 
 // 0x576f90
-int CSurfaceInfos::Func_576f90(int a0) { return (unsigned)entries[a0].flags >> 22 & 1; }
+int CSurfaceInfos::Func_576f90(int a0) { return entries[a0].flags >> 22 & 1; }
 
 // 0x576fb0
-int CSurfaceInfos::GetRoughness(int a0) { return (unsigned)entries[a0].flags >> 23 & 3; }
+int CSurfaceInfos::GetRoughness(int a0) { return entries[a0].flags >> 23 & 3; }
 
 // 0x576fd0
-int CSurfaceInfos::Func_576fd0(int a0) { return (unsigned)entries[a0].flags >> 25 & 3; }
+int CSurfaceInfos::Func_576fd0(int a0) { return entries[a0].flags >> 25 & 3; }
 
 // 0x576ff0
-int CSurfaceInfos::Func_576ff0(int a0) { return (unsigned)entries[a0].flags >> 27 & 1; }
+int CSurfaceInfos::Func_576ff0(int a0) { return entries[a0].flags >> 27 & 1; }
 
 // 0x577010
-bool CSurfaceInfos::Func_577010(int a0) { return (unsigned)entries[a0].flags >> 28 & 1; }
+bool CSurfaceInfos::Func_577010(int a0) { return entries[a0].flags >> 28 & 1; }
 
 // 0x577030
-bool CSurfaceInfos::Func_577030(int a0) { return (unsigned)entries[a0].flags >> 29 & 1; }
+bool CSurfaceInfos::Func_577030(int a0) { return entries[a0].flags >> 29 & 1; }
 
 // 0x577050
-bool CSurfaceInfos::Func_577050(int a0) { return (unsigned)entries[a0].flags >> 30 & 1; }
+bool CSurfaceInfos::Func_577050(int a0) { return entries[a0].flags >> 30 & 1; }
 
 // 0x577070
-int CSurfaceInfos::Func_577070(int a0) { return (unsigned)entries[a0].flags >> 31; }
+int CSurfaceInfos::Func_577070(int a0) { return entries[a0].flags >> 31; }
 
 // 0x577090
 int CSurfaceInfos::Func_577090(int a0) { return entries[a0].flags2 & 1; }
 
 // 0x5770b0
-bool CSurfaceInfos::Func_5770b0(int a0) { return (unsigned)entries[a0].flags2 >> 1 & 1; }
+bool CSurfaceInfos::Func_5770b0(int a0) { return entries[a0].flags2 >> 1 & 1; }
 
 // 0x5770d0
-bool CSurfaceInfos::Func_5770d0(int a0) { return (unsigned)entries[a0].flags2 >> 2 & 1; }
+bool CSurfaceInfos::Func_5770d0(int a0) { return entries[a0].flags2 >> 2 & 1; }
 
 // 0x5770f0
-bool CSurfaceInfos::Func_5770f0(int a0) { return (unsigned)entries[a0].flags2 >> 3 & 1; }
+bool CSurfaceInfos::Func_5770f0(int a0) { return entries[a0].flags2 >> 3 & 1; }
 
 // 0x577110
-bool CSurfaceInfos::Func_577110(int a0) { return (unsigned)entries[a0].flags2 >> 4 & 1; }
+bool CSurfaceInfos::Func_577110(int a0) { return entries[a0].flags2 >> 4 & 1; }
 
 // 0x577130
-bool CSurfaceInfos::Func_577130(int a0) { return (unsigned)entries[a0].flags2 >> 5 & 1; }
+bool CSurfaceInfos::Func_577130(int a0) { return entries[a0].flags2 >> 5 & 1; }
 
 // 0x577150
-bool CSurfaceInfos::Func_577150(int a0) { return (unsigned)entries[a0].flags2 >> 6 & 1; }
+bool CSurfaceInfos::Func_577150(int a0) { return entries[a0].flags2 >> 6 & 1; }
 
 // 0x577170
-bool CSurfaceInfos::IsProcObjSurface1(int a0) { return (unsigned)entries[a0].flags2 >> 7 & 1; }
+bool CSurfaceInfos::IsProcObjSurface1(int a0) { return entries[a0].flags2 >> 7 & 1; }
 
 // 0x577190
-bool CSurfaceInfos::IsProcObjSurface2(int a0) { return (unsigned)entries[a0].flags2 >> 8 & 1; }
+bool CSurfaceInfos::IsProcObjSurface2(int a0) { return entries[a0].flags2 >> 8 & 1; }
 
 // 0x5771b0
-int CSurfaceInfos::Func_5771b0(int a0) { return (unsigned)entries[a0].flags2 >> 9 & 1; }
+int CSurfaceInfos::Func_5771b0(int a0) { return entries[a0].flags2 >> 9 & 1; }
 
 // 0x5771d0
-int CSurfaceInfos::IsAudioConcrete(int a0) { return (unsigned)entries[a0].flags2 >> 10 & 1; }
+int CSurfaceInfos::IsAudioConcrete(int a0) { return entries[a0].flags2 >> 10 & 1; }
 
 // 0x5771f0
-int CSurfaceInfos::IsAudioGrass(int a0) { return (unsigned)entries[a0].flags2 >> 11 & 1; }
+int CSurfaceInfos::IsAudioGrass(int a0) { return entries[a0].flags2 >> 11 & 1; }
 
 // 0x577210
-int CSurfaceInfos::IsAudioSand(int a0) { return (unsigned)entries[a0].flags2 >> 12 & 1; }
+int CSurfaceInfos::IsAudioSand(int a0) { return entries[a0].flags2 >> 12 & 1; }
 
 // 0x577230
-int CSurfaceInfos::IsAudioGravel(int a0) { return (unsigned)entries[a0].flags2 >> 13 & 1; }
+int CSurfaceInfos::IsAudioGravel(int a0) { return entries[a0].flags2 >> 13 & 1; }
 
 // 0x577250
-int CSurfaceInfos::IsAudioWater(int a0) { return (unsigned)entries[a0].flags2 >> 14 & 1; }
+int CSurfaceInfos::IsAudioWater(int a0) { return entries[a0].flags2 >> 14 & 1; }
 
 // 0x577270
-int CSurfaceInfos::Func_577270(int a0) { return (unsigned)entries[a0].flags2 >> 15 & 1; }
+int CSurfaceInfos::Func_577270(int a0) { return entries[a0].flags2 >> 15 & 1; }
 
 // 0x577290
 int CSurfaceInfos::IsAudioWood(int a0) { return (unsigned short)(entries[a0].flags2 >> 16) & 1; }
 
 // 0x5772b0
-int CSurfaceInfos::IsAudioLongGrass(int a0) { return (unsigned)entries[a0].flags2 >> 17 & 1; }
+int CSurfaceInfos::IsAudioLongGrass(int a0) { return entries[a0].flags2 >> 17 & 1; }
 
 // 0x5772d0
-int CSurfaceInfos::IsAudioTile(int a0) { return (unsigned)entries[a0].flags2 >> 18 & 1; }
+int CSurfaceInfos::IsAudioTile(int a0) { return entries[a0].flags2 >> 18 & 1; }
 
 // 0x5772f0
 float CSurfaceInfos::GetAdhesiveLimit(void* colPoint) {

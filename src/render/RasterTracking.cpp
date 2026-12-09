@@ -765,9 +765,9 @@ void FreePaletteId(unsigned short id) {
     if (gFreeIdCount >= gFreeIdCapacity) {
         gFreeIdCapacity += 0x200;
         if (!gFreeIds)
-            gFreeIds = (unsigned short*)(gRwEngineInstance->memoryFuncs.rwmalloc)(gFreeIdCapacity * 2, 0x1030411);
+            gFreeIds = (unsigned short*)gRwEngineInstance->memoryFuncs.rwmalloc(gFreeIdCapacity * 2, 0x1030411);
         else
-            gFreeIds = (unsigned short*)(gRwEngineInstance->memoryFuncs.rwrealloc)(gFreeIds, gFreeIdCapacity * 2, 0x1030411);
+            gFreeIds = (unsigned short*)gRwEngineInstance->memoryFuncs.rwrealloc(gFreeIds, gFreeIdCapacity * 2, 0x1030411);
     }
     gFreeIds[gFreeIdCount++] = id;
 }
@@ -996,7 +996,7 @@ void FreeRasterTracking_4d6240() {
     gFreeIdCapacity = 0;
     gNextPaletteId = 0;
     if (gFreeIds) {
-        (gRwEngineInstance->memoryFuncs.rwfree)(gFreeIds);
+        gRwEngineInstance->memoryFuncs.rwfree(gFreeIds);
         gFreeIds = 0;
     }
     if (gPaletteFreeList) {
@@ -1354,7 +1354,7 @@ int NativeTextureRead(void* stream, RwTexture** out, int length) {
         D3DFORMAT f = h2.d3dFormat;
         if (!CheckTextureFormat(f))
             return 0;
-        r = (RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat));
+        r = RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat);
         if (!r)
             return 0;
         ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
@@ -1382,7 +1382,7 @@ int NativeTextureRead(void* stream, RwTexture** out, int length) {
         ext->autoMip = (ext->autoMip & 0xf) | 0x10; // compressed
         ext->d3dFormat = f;
     } else if (h2.flags & 2) {
-        r = (RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat));
+        r = RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat);
         if (!r)
             return 0;
         ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
@@ -1398,7 +1398,7 @@ int NativeTextureRead(void* stream, RwTexture** out, int length) {
         r->flags &= 0x7f;
         ext->alpha = h2.flags & 1;
     } else if (h2.rasterFormat & ~0x9000u) {
-        r = (RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | h2.rasterFormat));
+        r = RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | h2.rasterFormat);
         if (!r)
             return 0;
         ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);
@@ -1957,7 +1957,7 @@ RwRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags) {
     unsigned fl = flags;
     if ((flags & 7) == 0 || (flags & 7) == 1)
         fl = flags & 0xffff6fff;
-    RwRaster* r = (RwRasterCreate(w, h, 0, fl | 0x80));
+    RwRaster* r = RwRasterCreate(w, h, 0, fl | 0x80);
     if (!r)
         return 0;
     CRasterExt* ext = RWPLUGINOFFSET(CRasterExt, r, gRasterExtOffset);

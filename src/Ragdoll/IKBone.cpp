@@ -131,7 +131,7 @@ void CIKBone::Func_634990(RwMatrix* parent) {
     m.at.y = yz - wx;
     m.at.z = 1.0f - (xx + yy);
     RwMatrixMultiply(&matrix, &m, parent);
-    for (CIKBone* c = (CIKBone*)field_30.head; c; c = (((CIKBone*)c->field_0.next)))
+    for (CIKBone* c = (CIKBone*)field_30.head; c; c = ((CIKBone*)c->field_0.next))
         c->Func_634990(&matrix);
 }
 
@@ -168,13 +168,13 @@ void CIKBone::Func_634b20(float blend) {
             fs = SlerpSin_634(c.omega * fs);
             ts = SlerpSin_634(c.omega * blend);
         }
-        (this->field_c)->x = c.from.x * fs;
-        (this->field_c)->y = c.from.y * fs;
-        (this->field_c)->z = c.from.z * fs;
-        (this->field_c)->x += c.to.x * ts;
-        (this->field_c)->y += c.to.y * ts;
-        (this->field_c)->z += c.to.z * ts;
-        (this->field_c)->w = c.to.w * ts + c.from.w * fs;
+        this->field_c->x = c.from.x * fs;
+        this->field_c->y = c.from.y * fs;
+        this->field_c->z = c.from.z * fs;
+        this->field_c->x += c.to.x * ts;
+        this->field_c->y += c.to.y * ts;
+        this->field_c->z += c.to.z * ts;
+        this->field_c->w = c.to.w * ts + c.from.w * fs;
     }
 }
 
@@ -199,7 +199,7 @@ void Func_634d80(RtQuat* src, CVector* out) {
     float m12 = 2.0f * src->y * src->z + 2.0f * src->w * src->x;
     float m22 = 1.0f - 2.0f * src->x * src->x - 2.0f * src->y * src->y;
     float s = -m02;
-    float c = (float)sqrt(1.0f - s * s);
+    float c = sqrt(1.0f - s * s);
     out->y = (float)RAD2DEG_634((float)atan2(s, c));
     if (s != 1.0f && s != -1.0f) {
         out->x = (float)RAD2DEG_634((float)atan2((float)(m12 / c), (float)(m22 / c)));
@@ -276,8 +276,8 @@ void Func_635230(CVector* angles, RtQuat* quat) {
     hy = (float)(hy * 0.5);
     float hz = (float)(angles->z * PI * 0.0055555556900799274);
     hz = (float)(hz * 0.5);
-    float cx = (float)cos(hx), cy = (float)cos(hy), cz = (float)cos(hz);
-    float sx = (float)sin(hx), sy = (float)sin(hy), sz = (float)sin(hz);
+    float cx = cos(hx), cy = cos(hy), cz = cos(hz);
+    float sx = sin(hx), sy = sin(hy), sz = sin(hz);
     float a = cx * cz, b = cx * sz, c = sx * cz, d = sx * sz;
     float x = cy * c - sy * b;
     float y = sy * a + cy * d;
@@ -323,7 +323,7 @@ void CIKBone::Func_635420(float unused) {
         if (r >= g_945e60 + 32)
             i = -1;
         CIKBoneRec rec = g_945e60[i];
-        float t = (float)fabs(v.x);
+        float t = fabs(v.x);
         t = (float)(1.0f - t / 45.0);
         if (t < 0.0)
             t = 0.0f;

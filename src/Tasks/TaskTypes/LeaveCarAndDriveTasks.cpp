@@ -176,18 +176,18 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
     CVehicle* v = ped->m_pVehicle;
     if (0.0f < g_d0d074) {
         v->ClearWindowOpenFlag(10);
-        (ped->m_pVehicle)->ClearWindowOpenFlag(8);
-        (ped->m_pVehicle)->ClearWindowOpenFlag(11);
-        (ped->m_pVehicle)->ClearWindowOpenFlag(9);
+        ped->m_pVehicle->ClearWindowOpenFlag(8);
+        ped->m_pVehicle->ClearWindowOpenFlag(11);
+        ped->m_pVehicle->ClearWindowOpenFlag(9);
         a = false;
     } else if (v->m_driver == ped)
-        (v)->SetWindowOpenFlag(10);
+        v->SetWindowOpenFlag(10);
     else if (v->m_passengers[0] == ped)
-        (v)->SetWindowOpenFlag(8);
+        v->SetWindowOpenFlag(8);
     else if (v->m_passengers[1] == ped)
-        (v)->SetWindowOpenFlag(11);
+        v->SetWindowOpenFlag(11);
     else if (v->m_passengers[2] == ped)
-        (v)->SetWindowOpenFlag(9);
+        v->SetWindowOpenFlag(9);
     int anim = 0xa2;
     v = ped->m_pVehicle;
     if (v->m_passengers[0] == ped || v->m_passengers[2] == ped)

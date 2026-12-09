@@ -94,13 +94,13 @@ void CBike::PlaceOnRoadProperly() {
     }
     double len = rear + front;
     float a = (float)atan((fz - rz) / len);
-    float c = (float)cos(a);
+    float c = cos(a);
     m->right.x = (float)((fy - ry) / len);
     m->right.y = (float)-((fx - rx) / len);
     m->right.z = 0.0f;
     m->up.x = -c * m->right.y;
     m->up.y = c * m->right.x;
-    m->up.z = (float)sin(a);
+    m->up.z = sin(a);
     CVector t;
     CVector* at = (&(t = CrossProduct(m->right, m->up)));
     m->at.x = at->x;
@@ -137,7 +137,7 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     upright = CrossProduct(side, this->m_matrix->up);
     m = this->m_matrix;
     float k = m->at.y * side.y + m->at.x * side.x + m->at.z * side.z;
-    CColModel* col = (GetColModel());
+    CColModel* col = GetColModel();
     float h = 0.0f;
     if (col->m_vecMax.x < col->m_vecMax.z)
         h = col->m_vecMax.z - col->m_vecMax.x;
@@ -200,7 +200,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
     unsigned otherType = other->m_typeStatus & 7;
     if ((m_typeStatus >> 3) != 2)
         m_vehicleFlagBytes[3] |= 1;
-    CColModel* col = (GetColModel());
+    CColModel* col = GetColModel();
     CColData* data = col->m_pColData;
     float* ratios = m_suspensionCompression;
     float previous[4];
@@ -261,7 +261,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
             if (otherType == 2 || otherType == 4) {
                 CEntity** contact = &m_aGroundPhysicalPtrs[wheel];
                 *contact = other;
-                other->RegisterReference((CEntity**)contact);
+                other->RegisterReference(contact);
                 m_contactOffsets[wheel] = point->point - *other->GetPosition();
                 if (otherType == 2)
                     m_anCollisionLighting[wheel] = ((CVehicle*)other)->m_anCollisionLighting[wheel];
@@ -371,7 +371,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_autoPilot.m_nTempAction = 0;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfb;
     this->m_vehicleFlagBytes[1] &= 0xf0;
-    (this->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
+    this->m_autoPilot.m_nTimeToStartMission = gTimeMs;
     this->m_typeStatus = (this->m_typeStatus & 7) | 0x10;
     this->m_nNumPassengers = this->m_bLeanMatrixCalculated = 0;
     GetLeanMatrix() = *this->m_matrix;
@@ -423,7 +423,7 @@ bool CBike::ProcessAI(int* flags) {
                     if ((brake == 0.0f && !(input & 0x20)) || !this->m_nNoOfContactWheels) {
                         float mag = m_vecMoveSpeed.Magnitude();
                         float limit = mag > 0.1 ? 0.1f : mag;
-                                                float t = (Max((float)(limit / 0.1), gas) * 0.5 + gas * 0.5) * (float)(m_turnMass * lean * bikeHandling->m_fLeanBakForce * limit);
+                                                float t = (Max((float)(limit / 0.1), gas) * 0.5 + gas * 0.5) * (m_turnMass * lean * bikeHandling->m_fLeanBakForce * limit);
                         float force = GetStatModifier(11) * t;
                         CVector point = CVector(m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z);
                         force = -force * gTimeStep;
@@ -435,7 +435,7 @@ bool CBike::ProcessAI(int* flags) {
                     if (brake < 0.0f || !this->m_nNoOfContactWheels) {
                         float mag = m_vecMoveSpeed.Magnitude();
                         float limit = mag > 0.1 ? 0.1f : mag;
-                                                float t = (Max((float)(limit / 0.1), brake) * 0.5 + brake * 0.5) * (float)(m_turnMass * lean * bikeHandling->m_fLeanFwdForce * limit);
+                                                float t = (Max((float)(limit / 0.1), brake) * 0.5 + brake * 0.5) * (m_turnMass * lean * bikeHandling->m_fLeanFwdForce * limit);
                         float force = GetStatModifier(11) * t;
                         CVector point = CVector(m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z);
                         force = -force * gTimeStep;
@@ -503,7 +503,7 @@ bool CBike::ProcessAI(int* flags) {
             gas = 0.0f;
             hazardTimer = 0;
             bool immobile = (this->m_vehicleFlagBytes[2] & 8) != 0;
-            if (((this->m_driver) || this->m_passengers[0] || immobile) && !(bikeFlags & 0x10))
+            if ((this->m_driver || this->m_passengers[0] || immobile) && !(bikeFlags & 0x10))
                 *flags += 2;
             bikeFlags &= 0x7f;
             this->m_animLeanLeft = this->m_animLeanFwd = 0.0f;
@@ -636,9 +636,9 @@ clamp:
             brake = 0.0f;
         input &= ~0x20;
         if (gTimeMs & 0x800)
-            this->m_steerAngle = (float)(this->m_steerAngle + 0.08f);
+            this->m_steerAngle = (this->m_steerAngle + 0.08f);
         else
-            this->m_steerAngle = (float)(this->m_steerAngle - 0.03f);
+            this->m_steerAngle = (this->m_steerAngle - 0.03f);
     }
     if (CPad::GetPad(0)->field_10e && gGameLogicState != 2) {
         input |= 0x20;
@@ -702,7 +702,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandli
 // 0x6ee060
 void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
     if (((m_flags & 0x20000) == 0) || ((m_typeStatus & 0xf8) == 0)) {
-        Func_6e5ab0((CPed*)(intptr_t)((intptr_t)param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_BikeHandling, (int)(0));
+        Func_6e5ab0((CPed*)((intptr_t)param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_BikeHandling, 0);
     }
     return;
 }
@@ -848,7 +848,7 @@ void CBike::PreRender() {
                 line = (m_previousCompression[3] >= 1.0f && m_previousCompression[2] < 1.0f) ? 2 : 3;
             int effects = (wheel == 0 && !rearState2) ? 4 : 0;
             CColModel* wheelCol = GetColModel();
-            float side = (float)(wheelCol->m_vecMin.z * 0.800000011920929 * (float)sin(m_leanAngle));
+            float side = (float)(wheelCol->m_vecMin.z * 0.800000011920929 * sin(m_leanAngle));
             CVector pos = m_wheelColPoints[line].point;
             pos.x = side * m_matrix->right.x + pos.x;
             pos.y = m_matrix->right.y * side + pos.y;
@@ -906,11 +906,11 @@ void CBike::PreRender() {
     CMatrix mat;
     mat.m_attached = 0; // the original's local starts detached (our CMatrix() leaves these unset)
     mat.m_ownsAttached = 0;
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)(gModelInfos[m_modelIndex]);
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
     // the wheels' spin: the front wheel rolls along the steered direction, the rear along the bike's
     CVector steerDir, steerLocal;
-    steerLocal.x = -(float)sin(m_steerAngle);
-    steerLocal.y = (float)cos(m_steerAngle);
+    steerLocal.x = -sin(m_steerAngle);
+    steerLocal.y = cos(m_steerAngle);
     steerLocal.z = 0.0f;
     Multiply3x3_MV(&steerDir, m_matrix, &steerLocal);
     CVector rearDir = m_matrix->up;
@@ -1002,7 +1002,7 @@ void CBike::PreRender() {
     saved.z = m_aWheelSuspensionHeights[0] - m_fForkZOffset;
     saved.y = (float)((lines[1].start.y + lines[0].start.y) * 0.5) - m_fForkYOffset - (m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0]) * m_fSteerAngleTan;
     if (m_wheelStatus[0] == 1)
-        mat.SetRotateXYZ(m_wheelRotation[0], 0.0f, (float)((float)sin(m_wheelRotation[0]) * 0.05000000074505806));
+        mat.SetRotateXYZ(m_wheelRotation[0], 0.0f, (float)(sin(m_wheelRotation[0]) * 0.05000000074505806));
     else
         mat.SetRotateX(m_wheelRotation[0]);
     mat.pos.x += saved.x;
@@ -1017,7 +1017,7 @@ void CBike::PreRender() {
     mat.Attach(&m_aBikeNodes[5]->modelling, false);
     saved = mat.pos;
     if (m_wheelStatus[1] == 1)
-        mat.SetRotateXYZ(m_wheelRotation[1], 0.0f, (float)((float)sin(m_wheelRotation[1]) * 0.07000000029802322));
+        mat.SetRotateXYZ(m_wheelRotation[1], 0.0f, (float)(sin(m_wheelRotation[1]) * 0.07000000029802322));
     else
         mat.SetRotateX(m_wheelRotation[1]);
     mat.pos.x += saved.x;
@@ -1028,7 +1028,7 @@ void CBike::PreRender() {
         // chassis: leaned, lowered by the lean
         mat.Attach(&m_aBikeNodes[1]->modelling, false);
         saved = mat.pos;
-        float c = (float)cos(m_leanAngle);
+        float c = cos(m_leanAngle);
         saved.z = (float)(colModel->m_vecMin.z * 0.8999999761581421) * (1.0f - c);
         mat.SetRotateX((float)(fabs(m_leanAngle) * -0.05000000074505806));
         mat.RotateY(m_leanAngle);

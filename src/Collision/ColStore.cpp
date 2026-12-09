@@ -102,7 +102,7 @@ void SetIfCollisionIsRequired_41b120(float* pos, void* item) {
 void Func_41b180(float* param_1, CColDef* param_2) {
     if ((((param_2->interior != '\0') && (param_2->left <= *param_1)) &&
          (*param_1 <= param_2->right)) &&
-        ((param_2->top <= param_1[1] && (param_1[1] <= param_2->bottom)))) {
+        (param_2->top <= param_1[1] && (param_1[1] <= param_2->bottom))) {
         param_2->field_29 = 1;
     }
     return;
@@ -338,7 +338,7 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void LoadCollisionNow(CVector* pos) {
     if (gIplLoadingDisabled)
         return;
-    if (FindPlayerPed(-1) && (unsigned char)(char)(FindPlayerPed(-1))->m_areaCode != gCurrArea)
+    if (FindPlayerPed(-1) && (unsigned char)(char)FindPlayerPed(-1)->m_areaCode != gCurrArea)
         return;
     CPlayerPed* p = FindPlayerPed(-1);
     void (*cb)(float*, void*);

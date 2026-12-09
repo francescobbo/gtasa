@@ -41,11 +41,11 @@ CDummyObject* CDummyObject::Func_5b5910(CEntity* param_2) {
     unsigned char bVar1;
 
     this->CDummyObject::CDummyObject(); // CDummy ctor, then the CDummyObject vtable (0x8b1cf4)
-    ((CEntity*)this)->CEntity::SetModelIndexNoCreate((int)((int)param_2->m_modelIndex));
+    ((CEntity*)this)->CEntity::SetModelIndexNoCreate(((int)param_2->m_modelIndex));
     if ((intptr_t)param_2->m_rwObject != 0) {
         ((CEntity*)this)->AttachToRwObject(param_2->m_rwObject, true);
     }
-    ((param_2))->DetachFromRwObject();
+    param_2->DetachFromRwObject();
     bVar1 = (unsigned char)param_2->m_IplIndex;
     m_IplIndex = bVar1;
     m_areaCode = param_2->m_areaCode;

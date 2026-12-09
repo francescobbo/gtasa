@@ -83,7 +83,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
     float& d8 = ped->m_collisionImpulse;
     CVector* normal = &pp->m_vecLastCollisionImpactVelocity;
     CVector* point = &pp->m_vecLastCollisionPosn;
-    if (!(ped->m_collisionEntity) || d8 == 0.0f) {
+    if (!ped->m_collisionEntity || d8 == 0.0f) {
         busy = 0;
         return;
     }
@@ -92,7 +92,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
         CTask* t = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
         mode = (t && Func_6399d0(t)) ? ((CTaskSimpleGoTo*)t)->move_state : 1;
     }
-    CEntity* e = (ped->m_collisionEntity);
+    CEntity* e = ped->m_collisionEntity;
     switch (e->m_type) {
         case 2: { // a vehicle
             if (busy)
@@ -100,7 +100,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             CVector* ms = &((CVehicle*)e)->m_vecMoveSpeed;
             float vm2 = ms->MagnitudeSqr();
             if (((CVehicle*)e)->m_nVehicleSubType == 6 && (((CVehicle*)e)->m_physicalFlags & 4) && ((ped->m_flags >> 4) & 1) && (ped->m_nPedFlags & 1) && !ped->m_standingOnEntity && vm2 > 0.0001)
-                (ped)->HandleHitByVehicle(e, 15.0f, 0);
+                ped->HandleHitByVehicle(e, 15.0f, 0);
             CEntity* fc = ped->m_attachedTo;
             if (0.0025f < vm2) {
                 float imp = d8;
@@ -130,9 +130,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     d.x = c.x - p->x;
                     d.y = c.y - p->y;
                     d.z = c.z - p->z;
-                    float a = (float)atan2(-d.x, d.y);
+                    float a = atan2(-d.x, d.y);
                     float ang = LimitAngle(h - a);
-                    float b = (float)atan2(mx.x - mn.x, mx.y - mn.y);
+                    float b = atan2(mx.x - mn.x, mx.y - mn.y);
                     CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                     p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                     CVector dir;
@@ -184,7 +184,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             if (ped->IsPlayer())
                 break;
             {
-                int r = (ped->m_intelligence)->GetMoveStateFromGoToTask();
+                int r = ped->m_intelligence->GetMoveStateFromGoToTask();
                 char ev[0x40];
                 // explicit ctor / dtor calls on a raw buffer (MSVC extension): the original's code has no null check
                 // (placement new) and no EH state for it (a local object)
@@ -196,7 +196,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
         }
         case 3: { // a ped
             CPed* op = (CPed*)e;
-            int r = (op->m_intelligence)->GetMoveStateFromGoToTask();
+            int r = op->m_intelligence->GetMoveStateFromGoToTask();
             if (ped->IsPlayer()) {
                 CEventPlayerCollisionWithPed ev(ped->m_collisionPiece, d8, (CPed*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
@@ -204,7 +204,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             } else if (op->IsPlayer()) {
                 CEventPedCollisionWithPlayer ev(ped->m_collisionPiece, d8, (CPed*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
-                (ped->m_intelligence)->IncrementAngerAtPlayer(1);
+                ped->m_intelligence->IncrementAngerAtPlayer(1);
                 ped->Say(0x1c, 0, 1.0f, 0, 0, 0);
                 if (ped->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(op->m_pedType)) {
                     CEventAcquaintancePedHate h(op);
@@ -228,7 +228,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             } else if (ped->IsPlayer()) {
                 CEventPedCollisionWithPlayer ev(ped->m_collisionPiece, d8, ped, &n, point, (short)mode, (short)r);
                 oe->Add(&ev, 0);
-                (op->m_intelligence)->IncrementAngerAtPlayer(1);
+                op->m_intelligence->IncrementAngerAtPlayer(1);
                 if (op->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(ped->m_pedType)) {
                     CEventAcquaintancePedHate h(ped);
                     oe->Add(&h, 0);
@@ -250,14 +250,14 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 }
             }
             float limit = ped->m_playerData ? g_9459c0 : g_9459c4;
-            if (limit < imp && !e->IsStaticOrWaitingForCollision() && moving && e != (ped->m_pContactEntity) && !(((CPhysical*)e)->m_attachedTo && (intptr_t)e == ((intptr_t)((CPhysical*)e)->m_attachedTo))) {
+            if (limit < imp && !e->IsStaticOrWaitingForCollision() && moving && e != ped->m_pContactEntity && !(((CPhysical*)e)->m_attachedTo && (intptr_t)e == ((intptr_t)((CPhysical*)e)->m_attachedTo))) {
                 imp = g_9459bc / limit * imp;
                 float dir[2];
                 dir[0] = -normal->x;
                 dir[1] = -normal->y;
                 int dirIdx = ped->GetDirectionQuadrant(dir);
                 GenerateDamageEvent(ped, e, 0x36, (int)imp, 3, dirIdx);
-                (ped->m_ignoredCollisionEntity) = e;
+                ped->m_ignoredCollisionEntity = e;
                 break;
             }
             CEventObjectCollision ev(ped->m_collisionPiece, d8, (CPed*)e, normal, point, mode);
@@ -275,9 +275,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
     // the player's pad rumble and a quiet sound event for a hard hit
     CPlayerPedData* pd = ped->m_playerData;
     if (pd) {
-        CEntity* dc = (ped->m_collisionEntity);
-        if ((dc->m_type == 1 || dc->m_type == 4) && (pd->m_pPedClothesDesc)->Func_5bb690()) {
-            dc = (ped->m_collisionEntity);
+        CEntity* dc = ped->m_collisionEntity;
+        if ((dc->m_type == 1 || dc->m_type == 4) && pd->m_pPedClothesDesc->Func_5bb690()) {
+            dc = ped->m_collisionEntity;
             unsigned char t = dc->m_type;
             float level;
             if (t > 1 && t < 5 && (((CPhysical*)dc)->m_physicalFlags & 0x20)) {

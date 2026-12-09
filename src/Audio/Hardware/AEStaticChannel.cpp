@@ -103,13 +103,13 @@ bool CAEStaticChannel::SetAudioBuffer(void* sampleData, unsigned dataSize, short
     }
     unsigned introLength = m_nLoopStartOffset;
     if (!introLength) {
-        memcpy(lockedData, (void*)m_pSampleData, dataSize);
+        memcpy(lockedData, m_pSampleData, dataSize);
         if (dataSize < m_nLengthInBytes)
             memset((char*)lockedData + dataSize, 0, m_nLengthInBytes - dataSize);
         m_bOverwriteIntroWhenWrapped = 0;
     } else {
         startOffset = m_nTotalBufferSize - introLength;
-        memcpy((char*)lockedData + startOffset, (void*)m_pSampleData, introLength);
+        memcpy((char*)lockedData + startOffset, m_pSampleData, introLength);
         unsigned short numLoopsCoverIntro = (unsigned short)(m_nLoopStartOffset / m_nLoopLengthBytes) + 1;
         m_nNumLoopsCoverIntro = numLoopsCoverIntro;
         m_nIntroOverwriteOffset = m_nTotalBufferSize - numLoopsCoverIntro * m_nLoopLengthBytes;
@@ -152,7 +152,7 @@ void CAEStaticChannel::SynchPlayback() {
 void CAEStaticChannel::Service() {
     if (m_pBuffer) {
         IDirectSoundBuffer* buffer = m_pBuffer;
-        if (m_bOverwriteIntroWhenWrapped && (unsigned)(gTimeMs - m_nSyncTime) > m_nIntroLengthMs) {
+        if (m_bOverwriteIntroWhenWrapped && (gTimeMs - m_nSyncTime) > m_nIntroLengthMs) {
             void* lockedData;
             DWORD lockedBytes;
             buffer->Lock(m_nIntroOverwriteOffset, m_nLoopLengthBytes, &lockedData, &lockedBytes, 0, 0, 0);

@@ -154,7 +154,7 @@ void* CSetPiece::TryToGenerateCopPed(float x, float y) {
     m->pos.x = p.x;
     m->pos.y = p.y;
     m->pos.z = p.z;
-    WorldAdd((CEntity*)(ped));
+    WorldAdd((CEntity*)ped);
     return ped;
 }
 
@@ -212,7 +212,7 @@ CVehicle* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2)
         return 0;
     }
     veh->ChangeLawEnforcerState(1);
-    WorldAdd((CEntity*)(veh));
+    WorldAdd((CEntity*)veh);
     return veh;
 }
 
@@ -310,7 +310,7 @@ void CSetPiece::Update() {
             CVector2D d = GetTargetCoord2(), b = GetSpawnCoord2();
             CVehicle* v2 = TryToGenerateCopCar(b.x, b.y, d.x, d.y);
             if (!v2) {
-                WorldRemove((CEntity*)(v1));
+                WorldRemove((CEntity*)v1);
                 delete v1;
                 return;
             }
@@ -571,7 +571,7 @@ void Func_4a1350_96c() {
     for (int i = 0; i < 15; i++) {
         short* slot = &v->m_anUpgrades[0] + i;
         if (*slot != -1)
-            (v)->Func_719ba0(*slot);
+            v->Func_719ba0(*slot);
         *slot = g_b0eac4[i];
         if (g_b0eac4[i] != -1)
             RequestVehicleUpgrade(g_b0eac4[i], 10);
@@ -937,7 +937,7 @@ void Func_4a2820() {
             }
             gUSJTimer_b120c4 = before + Func_41cbe0();
             if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
-                CPed* p = (FindPlayerVehicle(-1, false))->PickRandomPassenger();
+                CPed* p = FindPlayerVehicle(-1, false)->PickRandomPassenger();
                 if (p)
                     p->Say(0x25, 0, 1.0f, 0, 0, 0);
             }
@@ -1104,7 +1104,7 @@ void SetupBreakableGlass(CEntity* e) {
 }
 
 // 0x4a3220
-int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)gPreRenderCount * 100.0); }
+int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)gPreRenderCount * 100.0); }
 
 int gTagMaterialColour_b12590; // 0xb12590
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
@@ -1389,8 +1389,8 @@ void Func_4a4050(CPlaceable* e) {
                 int g = gLightG_915270[state] < 50 ? 50 : gLightG_915270[state];
                 int r = gLightR_91526c[state] < 50 ? 50 : gLightR_91526c[state];
                 CVector dir = CVector(0.0f, 0.0f, 0.0f);
-                AddLight(0, sum, dir, 14.0f, (float)(0.0015686275f * r),
-                         (float)(0.0015686275f * g), (float)(0.0015686275f * b), 1, 1, 0);
+                AddLight(0, sum, dir, 14.0f, (0.0015686275f * r),
+                         (0.0015686275f * g), (0.0015686275f * b), 1, 1, 0);
             }
             if (g_d0cffc > 0.05) {
                 float k = (float)(gCurColours_c0f6a0.m_fLightsOnGroundBrightness / 10.0);
@@ -1944,7 +1944,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     float mult = 1.5f;
     if (vehicle->m_nVehicleSubType == 10 || vehicle->m_nVehicleSubType == 9 || vehicle->m_nVehicleSubType == 2)
         mult = 2.0f;
-    int n = (int)((float)sqrt(step.x * step.x + step.y * step.y + step.z * step.z) * mult);
+    int n = (int)(sqrt(step.x * step.x + step.y * step.y + step.z * step.z) * mult);
     if (n < 1) n = 1;
     double spread = (double)((scale + (float)0.800000011920929) - (float)0.20000000298023224);
     for (int i = 0; i < n; i++) {
@@ -1957,7 +1957,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
         pos.x = point.x - frac * step.x;
         pos.y = point.y - frac * step.y;
         pos.z = point.z - frac * step.z;
-        (gFx.prt_sand)->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, -1.0f, brightness, 0.7f, false);
+        gFx.prt_sand->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, -1.0f, brightness, 0.7f, false);
     }
 }
 
@@ -2356,7 +2356,7 @@ void SetModelIsDeletable_40a060(int);                    // 0x40a060
 
 // 0x4a0910
 void Func_4a0910(int param_1) {
-    SetModelIsDeletable_40a060((int)(param_1 + 0x63e7));
+    SetModelIsDeletable_40a060((param_1 + 0x63e7));
     return;
 }
 
@@ -2366,7 +2366,7 @@ void Func_4a0f50(int param_1, int param_2) {
         if ((param_1 == 0x42) || (param_1 == 0x50)) {
             param_2 = param_2 * 10;
         }
-        AddSignedStatDelta((int)(param_1), (float)((float)param_2));
+        AddSignedStatDelta(param_1, ((float)param_2));
     }
     return;
 }
@@ -2389,7 +2389,7 @@ void Func_4a1ef0(int param_1, int param_2) {
             if ((iVar1 == 0x42) || (iVar1 == 0x50)) {
                 param_1 = param_2 * 10;
             }
-            AddSignedStatDelta((int)(iVar1), (float)((float)param_1));
+            AddSignedStatDelta(iVar1, ((float)param_1));
         }
     }
     return;
@@ -2397,7 +2397,7 @@ void Func_4a1ef0(int param_1, int param_2) {
 
 // 0x4a3190
 void Func_4a3190(RwObject* param_1, unsigned char param_2) {
-    SetAtomicFlags((RpAtomic*)param_1, (unsigned short)(param_2));
+    SetAtomicFlags((RpAtomic*)param_1, (unsigned short)param_2);
     return;
 }
 
@@ -2497,12 +2497,12 @@ void Func_4a1ef0(int, int);            // 0x4a1ef0
 // 0x4a1f60
 void Func_4a1f60(int param_1, char param_2) {
     if (param_2 != '\0') {
-        Func_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][0]), (int)((int)(char)gShopItemStats_b0ed18[param_1][1]));
-        Func_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][2]), (int)((int)(char)gShopItemStats_b0ed18[param_1][3]));
+        Func_4a1ef0(((int)(char)gShopItemStats_b0ed18[param_1][0]), ((int)(char)gShopItemStats_b0ed18[param_1][1]));
+        Func_4a1ef0(((int)(char)gShopItemStats_b0ed18[param_1][2]), ((int)(char)gShopItemStats_b0ed18[param_1][3]));
         return;
     }
-    Func_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][0]), (int)(-(int)(char)gShopItemStats_b0ed18[param_1][1]));
-    Func_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][2]), (int)(-(int)(char)gShopItemStats_b0ed18[param_1][3]));
+    Func_4a1ef0(((int)(char)gShopItemStats_b0ed18[param_1][0]), (-(int)(char)gShopItemStats_b0ed18[param_1][1]));
+    Func_4a1ef0(((int)(char)gShopItemStats_b0ed18[param_1][2]), (-(int)(char)gShopItemStats_b0ed18[param_1][3]));
     return;
 }
 
@@ -2524,7 +2524,7 @@ void Func_4a3460(float* param_1, unsigned char param_2) { // CTagManager::SetAlp
         if ((((*param_1 <= *pfVar2) && (*pfVar2 <= param_1[2])) && (param_1[3] <= pfVar2[1])) &&
             (pfVar2[1] <= param_1[1])) {
             if (tag->m_rwObject != 0) {
-                SetAtomicFlags((RpAtomic*)tag->m_rwObject, (unsigned short)((unsigned short)param_2));
+                SetAtomicFlags((RpAtomic*)tag->m_rwObject, ((unsigned short)param_2));
             }
             gTagDesc[iVar3].Alpha = param_2;
         }
@@ -2547,12 +2547,12 @@ unsigned short Func_4a36e0(float param_1, float param_2, float param_3, float pa
 
     fVar1 = ((param_6 - param_2) * (param_3 - param_1) - (param_5 - param_1) * (param_4 - param_2)) *
             ((param_8 - param_2) * (param_3 - param_1) - (param_7 - param_1) * (param_4 - param_2));
-    uVar2 = (unsigned short)(0.0 < fVar1) << 8 | (unsigned short)((fVar1) != (fVar1)) << 10 | (unsigned short)(fVar1 == 0.0) << 0xe;
+    uVar2 = (unsigned short)(0.0 < fVar1) << 8 | (unsigned short)(fVar1 != fVar1) << 10 | (unsigned short)(fVar1 == 0.0) << 0xe;
     if (0.0 >= fVar1) {
         fVar1 = ((param_7 - param_5) * (param_4 - param_6) - (param_3 - param_5) * (param_8 - param_6)) * ((param_2 - param_6) * (param_7 - param_5) - (param_1 - param_5) * (param_8 - param_6));
-        uVar2 = (unsigned short)(fVar1 < 0.0) << 8 | (unsigned short)((fVar1) != (fVar1)) << 10 | (unsigned short)(fVar1 == 0.0) << 0xe;
+        uVar2 = (unsigned short)(fVar1 < 0.0) << 8 | (unsigned short)(fVar1 != fVar1) << 10 | (unsigned short)(fVar1 == 0.0) << 0xe;
         if (fVar1 < 0.0 || (fVar1 == 0.0) != 0) {
-            return ((unsigned short)(((unsigned short)(unsigned char)((char)(uVar2 >> 8)) << 8) | (unsigned char)(1)));
+            return ((unsigned short)(((unsigned short)(unsigned char)((char)(uVar2 >> 8)) << 8) | (unsigned char)1));
         }
     }
     return uVar2;
@@ -2585,7 +2585,7 @@ void Func_4a0db0() {
     const char* p = gShopTypeNames_9151f0[gNextDraft_b12010]; // local only to match the register
     iVar1 = CAnimManager::GetAnimationBlockIndex(p);
     if (iVar1 != -1) {
-        SetModelIsDeletable_40a060((int)(iVar1 + 0x63e7));
+        SetModelIsDeletable_40a060((iVar1 + 0x63e7));
     }
     gNextDraft_b12010 = 0;
     return;
@@ -2714,7 +2714,7 @@ void Func_4a1210() {
     unsigned char* puVar7;
     int local_8;
 
-    pvVar2 = FindPlayerVehicle((int)(-1), (bool)(false));
+    pvVar2 = FindPlayerVehicle((-1), false);
     puVar3 = (unsigned short*)g_b0eac4;
     puVar5 = (unsigned short*)pvVar2->m_anUpgrades;
     do {
@@ -2729,38 +2729,38 @@ void Func_4a1210() {
         do {
             switch (iVar6) {
                 case 0:
-                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetWheelStatus((int)(2));
+                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetWheelStatus(2);
                     *puVar7 = (char)iVar4;
                     break;
                 default:
                     *puVar7 = 0;
                     break;
                 case 2:
-                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetWheelStatus((int)(3));
+                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetWheelStatus(3);
                     *puVar7 = (char)iVar4;
                     break;
                 case 3:
-                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetWheelStatus((int)(0));
+                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetWheelStatus(0);
                     *puVar7 = (char)iVar4;
                     break;
                 case 5:
-                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetWheelStatus((int)(1));
+                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetWheelStatus(1);
                     *puVar7 = (char)iVar4;
                     break;
                 case 10:
-                    uVar1 = (unsigned char)((CAutomobile*)pvVar2)->m_damageManager.GetPanelStatus((int)(5));
+                    uVar1 = (unsigned char)((CAutomobile*)pvVar2)->m_damageManager.GetPanelStatus(5);
                     *puVar7 = uVar1;
                     break;
                 case 0xb:
-                    uVar1 = (unsigned char)((CAutomobile*)pvVar2)->m_damageManager.GetPanelStatus((int)(6));
+                    uVar1 = (unsigned char)((CAutomobile*)pvVar2)->m_damageManager.GetPanelStatus(6);
                     *puVar7 = uVar1;
                     break;
                 case 0xe:
-                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetDoorStatus((int)(0));
+                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetDoorStatus(0);
                     *puVar7 = (char)iVar4;
                     break;
                 case 0xf:
-                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetDoorStatus((int)(1));
+                    iVar4 = ((CAutomobile*)pvVar2)->m_damageManager.GetDoorStatus(1);
                     *puVar7 = (char)iVar4;
             }
             iVar6 = iVar6 + 1;
@@ -2780,16 +2780,16 @@ void Func_4a1e40(const char* param_1, char* param_2) {
 
     iVar2 = 0;
     do {
-        iVar1 = _stricmp((const char*)(param_2), gShopTypeNames_9151f0[iVar2]);
+        iVar1 = _stricmp((const char*)param_2, gShopTypeNames_9151f0[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
                 iVar2 = (int)HashKeyUpper(param_1);
-                Func_4a0c50((int)(iVar2));
+                Func_4a0c50(iVar2);
                 return;
             }
             if (iVar2 == 9) {
                 iVar2 = FindWeaponType(param_1);
-                Func_4a0c50((int)(iVar2));
+                Func_4a0c50(iVar2);
                 return;
             }
             if (iVar2 == 2) goto LAB_004a1eb8;
@@ -2798,9 +2798,9 @@ void Func_4a1e40(const char* param_1, char* param_2) {
         iVar2 = iVar2 + 1;
     } while (iVar2 < 0xb);
     local_8 = -1;
-    GetModelInfoByName(param_1, (int*)(&local_8));
+    GetModelInfoByName(param_1, (&local_8));
 LAB_004a1eb8:
-    Func_4a0c50((int)(local_8));
+    Func_4a0c50(local_8);
     return;
 }
 
@@ -2813,16 +2813,16 @@ void Func_4a25b0(const char* param_1, char* param_2, unsigned int param_3) {
 
     iVar2 = 0;
     do {
-        iVar1 = _stricmp((const char*)(param_2), gShopTypeNames_9151f0[iVar2]);
+        iVar1 = _stricmp((const char*)param_2, gShopTypeNames_9151f0[iVar2]);
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
                 iVar2 = (int)HashKeyUpper(param_1);
-                Func_4a1dc0((int)(iVar2), (unsigned int)(param_3));
+                Func_4a1dc0(iVar2, param_3);
                 return;
             }
             if (iVar2 == 9) {
                 iVar2 = FindWeaponType(param_1);
-                Func_4a1dc0((int)(iVar2), (unsigned int)(param_3));
+                Func_4a1dc0(iVar2, param_3);
                 return;
             }
             if (iVar2 == 2) goto LAB_004a262c;
@@ -2831,9 +2831,9 @@ void Func_4a25b0(const char* param_1, char* param_2, unsigned int param_3) {
         iVar2 = iVar2 + 1;
     } while (iVar2 < 0xb);
     local_8 = -1;
-    GetModelInfoByName(param_1, (int*)(&local_8));
+    GetModelInfoByName(param_1, (&local_8));
 LAB_004a262c:
-    Func_4a1dc0((int)(local_8), (unsigned int)(param_3));
+    Func_4a1dc0(local_8, param_3);
     return;
 }
 
@@ -2893,7 +2893,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                     iVar4 = rand();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_20.z = ((fVar1 + fVar1) - (float)1.0) + local_20.z;
-                    gFx.prt_blood->AddParticle((CVector*)(param_2), &local_20, (float)(0.0), &local_3c, (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
+                    gFx.prt_blood->AddParticle((CVector*)param_2, &local_20, (float)0.0, &local_3c, (-1.0f), param_5, 0.6f, false);
                     param_4 = param_4 + -1;
                     param_1 = local_8;
                 } while (param_4 != 0);
@@ -2951,7 +2951,7 @@ tTagDesc* Func_4a3100(CEntity* param_1) {
 void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetAlpha
     bool justTagged = false;
     if (param_1->m_rwObject != (void*)0x0) {
-        SetAtomicFlags((RpAtomic*)(param_1->m_rwObject), (short)((unsigned short)param_2));
+        SetAtomicFlags((RpAtomic*)param_1->m_rwObject, (short)((unsigned short)param_2));
     }
     tTagDesc* tag = FindPreRender_4a31(param_1); // sic: null when the entity isn't listed
     if ((0xe4 < param_2) && (tag->Alpha < 0xe5)) {
@@ -2967,12 +2967,12 @@ void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetA
             g_b1258c = g_b1258c + 1;
         }
     }
-    if ((justTagged) && (gCamera.field_3d == '\0')) {
+    if (justTagged && (gCamera.field_3d == '\0')) {
         if (g_b1258c == numTags) {
-            ShowGarageMessage_44aa80("TAG_ALL",(short)(-1), (unsigned short)(5000), (short)(-1));
+            ShowGarageMessage_44aa80("TAG_ALL",(short)(-1), (unsigned short)5000, (short)(-1));
             return;
         }
-        ShowGarageMessage_44aa80("TAG_ONE",(short)((short)g_b1258c), (unsigned short)(5000), (short)((short)numTags));
+        ShowGarageMessage_44aa80("TAG_ONE",((short)g_b1258c), (unsigned short)5000, ((short)numTags));
     }
     return;
 }

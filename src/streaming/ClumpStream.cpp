@@ -86,7 +86,7 @@ IntArrayDraft* Func_760e90(IntArrayDraft* arr) {
     if (arr->count != 0) {
         for (int i = 0; i < arr->count; i++) {
             if (arr->data[i] != 0)
-                RpGeometryDestroy((RpGeometry *)(arr->data[i]));
+                RpGeometryDestroy((RpGeometry *)arr->data[i]);
         }
         RwFree((void *)((intptr_t)arr->data));
     }
@@ -109,7 +109,7 @@ RpAtomic* Func_760db0(RwStream* stream, rwFrameList* frames, IntArrayDraft* geom
     RpAtomic* atomic = RpAtomicCreate();
     if (atomic == nullptr)
         return nullptr;
-    atomic->object.flags = (unsigned char)((unsigned char*)buf)[8];
+    atomic->object.flags = ((unsigned char*)buf)[8];
     if (frames->numFrames != 0)
         RpAtomicSetFrame(atomic, frames->frames[buf[0]]);
     if (geoms->count != 0) {

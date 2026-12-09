@@ -99,7 +99,7 @@ CTask* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(CPed* p) {
     if ((ped->m_nPedFlags & 0x200000) == 0) {
         return CreateSubTask(0x38b, ped);
     }
-    if (m_pauseTimer != -1 && (unsigned)(gTimeMs - m_pauseTimer) > 3000) {
+    if (m_pauseTimer != -1 && (gTimeMs - m_pauseTimer) > 3000) {
         m_pauseTimer = -1;
         return 0;
     }
@@ -699,7 +699,7 @@ CTask* CTaskComplexDestroyCar::CreateNextSubTask(CPed* p) {
     }
     if (r == 0x2c0) {
         if (!CurWeapon_64d340(p)->Func_76dcb0())
-            return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
+            return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, this->field_14,
                                this->field_18, this->field_1c);
         return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
     }
@@ -707,7 +707,7 @@ CTask* CTaskComplexDestroyCar::CreateNextSubTask(CPed* p) {
         return 0;
     }
     if (!CurWeapon_64d340(p)->Func_76dcb0())
-        return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
+        return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, this->field_14,
                            this->field_18, this->field_1c);
     return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
 }
@@ -721,7 +721,7 @@ CTask* CTaskComplexDestroyCar::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if ((intptr_t)ped->m_pVehicle == 0 || (ped->m_nPedFlags & 0x100) == 0) {
         if (!CurWeapon_64d340(p)->Func_76dcb0())
-            return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, (this->field_14),
+            return new CTaskComplexDestroyCarArmed(this->m_VehicleToDestroy, this->field_14,
                                this->field_18, this->field_1c);
         return new CTaskComplexDestroyCarMelee(this->m_VehicleToDestroy);
     }
@@ -792,7 +792,7 @@ CTask* CTaskComplexDestroyCarMelee::CreateNextSubTask(CPed* p) {
     if (r == 0xca || r == 0x3fb) {
         if (ped->m_nPedFlags & 0x200000) {
             int* t = &m_PauseTimer;
-            if (*t != -1 && (unsigned)(gTimeMs - *t) > 3000) {
+            if (*t != -1 && (gTimeMs - *t) > 3000) {
                 *t = -1;
                 return 0;
             }
@@ -917,7 +917,7 @@ void* __fastcall Func_649fe0(CTaskComplexRoadRage* self, int, int type, CPed* pe
 // 0x64fee0
 CTask* CTaskComplexDestroyCarArmed::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    if (((this->m_VehToDestroy)) == 0) {
+    if (this->m_VehToDestroy == 0) {
         return 0;
     }
     field_c = 0;
@@ -1083,8 +1083,8 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(CPed* a_) {
     CEntity** ref2 = (CEntity**)&s->m_coverPed;
     if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
-    *ref2 = (CEntity*)(self)->GetCoverPed(a);
-    *ref1 = (CEntity*)(self)->FindLiveGroupMember();
+    *ref2 = (CEntity*)self->GetCoverPed(a);
+    *ref1 = (CEntity*)self->FindLiveGroupMember();
     CTaskComplexSequence* ret = 0;
     if (*ref2 != 0 && *ref1 != 0) {
         (*ref1)->RegisterReference(ref1);
@@ -1113,7 +1113,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
     CTask* holder = s->m_pSubTask;
     if (*ref1 == 0 || !((CPed*)*ref1)->IsAlive()) {
         if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
-        *ref1 = (CEntity*)(self)->FindLiveGroupMember();
+        *ref1 = (CEntity*)self->FindLiveGroupMember();
         if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
             if (holder->MakeAbortable(p, 1, 0)) {
@@ -1123,7 +1123,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(CPed* ped) {
     }
     if (*ref2 != 0 && ((CPed*)*ref2)->IsAlive()) return holder;
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
-    *ref2 = (CEntity*)(self)->FindLiveGroupMember();
+    *ref2 = (CEntity*)self->FindLiveGroupMember();
     if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
         if (holder->MakeAbortable(p, 1, 0)) {

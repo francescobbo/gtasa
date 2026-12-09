@@ -264,7 +264,7 @@ CTask* CTaskComplexInvestigateDeadPed::ControlSubTask(CPed* p) {
                 field_10.start = gTimeMs;
                 field_10.reset = false;
             }
-            if (field_10.length + field_10.start <= (unsigned)gTimeMs)
+            if (field_10.length + field_10.start <= gTimeMs)
                 return 0;
         }
         CVector old = m_targetPos;
@@ -465,7 +465,7 @@ CTask* CTaskComplexReactToGunAimedAt::ControlSubTask(CPed* p) {
             field_10.start = gTimeMs;
             field_10.reset = false;
         }
-        if (field_10.length + field_10.start <= (unsigned)gTimeMs && m_pSubTask->MakeAbortable(p, 1, 0))
+        if (field_10.length + field_10.start <= gTimeMs && m_pSubTask->MakeAbortable(p, 1, 0))
             sub = 0;
     }
     return sub;

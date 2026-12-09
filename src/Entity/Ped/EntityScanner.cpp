@@ -107,19 +107,19 @@ void CEntityScanner::ScanForEntitiesInRange(int list, CPed* ped) {
         dists[i] = 3.402823466e+38F;
     float f;
     f = (float)((pos->x - range) / 50.0 + 60.0);
-    f = (float)floor(f);
+    f = floor(f);
     int x0 = (int)f;
     if (x0 <= 0) x0 = 0;
     f = (float)((pos->y - range) / 50.0 + 60.0);
-    f = (float)floor(f);
+    f = floor(f);
     int y0 = (int)f;
     if (y0 <= 0) y0 = 0;
     f = (float)((pos->x + range) / 50.0 + 60.0);
-    f = (float)floor(f);
+    f = floor(f);
     int x1 = (int)f;
     if (x1 >= 0x77) x1 = 0x77;
     f = (float)((pos->y + range) / 50.0 + 60.0);
-    f = (float)floor(f);
+    f = floor(f);
     int y1 = (int)f;
     if (y1 >= 0x77) y1 = 0x77;
     if (gScanCode < 0xffff) {
@@ -197,10 +197,10 @@ void CVehicleScanner::ScanForVehiclesInRange(CPed* p) {
             CEntityScanner::ScanForEntitiesInRange(0, p);
         CEntity** slot = &m_pClosestEntityInRange;
         if (*slot)
-            (*slot)->CleanUpOldReference((CEntity**)slot);
+            (*slot)->CleanUpOldReference(slot);
         *slot = (CEntity*)p->m_pVehicle;
         if (*slot)
-            (*slot)->RegisterReference((CEntity**)slot);
+            (*slot)->RegisterReference(slot);
         return;
     }
     CEntityScanner::ScanForEntitiesInRange(0, p);
@@ -331,7 +331,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
         if (modelId == -1 || modelId == ent->m_modelIndex) {
             CBaseModelInfo* mi = gModelInfos[ent->m_modelIndex];
             for (int j = 0; j < mi->m_n2dfxCount; j++) {
-                C2dEffectAttractor* fx = (C2dEffectAttractor*)(mi)->Get2dEffect(j);
+                C2dEffectAttractor* fx = (C2dEffectAttractor*)mi->Get2dEffect(j);
                 if ((ignoreFx == 0 || ignoreFx != (void*)fx) && fx->m_Type == 3 && fx->type == attrType && (scriptName == 0 || _stricmp(scriptName, fx->m_szScriptName) == 0)) {
                     if (checkSpace != 0) {
                         if (!GetPedAttractorManager()->HasSpace(fx, ent))

@@ -84,7 +84,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
     }
     {
         CPedIntelligence* in = ped->m_intelligence;
-        if (in->GetTaskSwim() || (ped->m_intelligence)->GetTaskJetPack() || (ped->m_intelligence)->GetTaskClimb())
+        if (in->GetTaskSwim() || ped->m_intelligence->GetTaskJetPack() || ped->m_intelligence->GetTaskClimb())
             goto reset;
     }
     {
@@ -133,7 +133,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                 *(int*)&count = 0;
                 goto done;
             }
-            CEntity* gnd = (ped->m_collisionEntity);
+            CEntity* gnd = ped->m_collisionEntity;
             if (0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_vecLastCollisionImpactVelocity.z) {
                 ped->m_nPedFlags |= 1;
                 *(int*)&count = 0;
@@ -206,7 +206,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                 else if (z2 > Pos_61f(ped)->z - 1.0f && 5001.0f > z2)
                     side_ = 2;
                 if (side_ > 0 && !(ped->m_nSecondPedFlags & 0x200000)) {
-                    CEntity* gnd = (ped->m_collisionEntity);
+                    CEntity* gnd = ped->m_collisionEntity;
                     if (!(0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_vecLastCollisionImpactVelocity.z)) {
                         ((CPlaceable*)ped)->SetPosnV(side_ == 2 ? &cp2.point : &cp1.point);
                         CVector* q = Pos_61f(ped);

@@ -82,7 +82,7 @@ void IKChain_c::Func_635630() {
         if (!(d < 0.996999979019165))
             continue;
         float w = b->Func_634970();
-        float ang = (float)((float)acos(d) * (180.0f / PI) * this->m_Speed * w);
+        float ang = (acos(d) * (180.0f / PI) * this->m_Speed * w);
         CVector axis;
         axis.x = toEnd.y * toTarget.z - toEnd.z * toTarget.y;
         axis.y = toEnd.z * toTarget.x - toEnd.x * toTarget.z;
@@ -162,7 +162,7 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, CAnimBlendFrameDat
         CIKBone* b = gBonePool.Func_635070();
         int k = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, id);
         b->Func_6353c0(id, (const CIKBonePose*)frames[k].frame);
-        tmp[(this->m_BonesCount)++] = b;
+        tmp[this->m_BonesCount++] = b;
         id = g_945e60[Func_634d50(id)].parent;
     }
     CIKBone** bones = new CIKBone*[this->m_BonesCount];
@@ -238,7 +238,7 @@ CIkMgr::~CIkMgr() {}
 // 0x6355f0
 void IKChain_c::Func_6355f0() {
     for (int i = 0; i < this->m_BonesCount; i++)
-        gBonePool.Func_635080((this->m_Bones)[i]);
+        gBonePool.Func_635080(this->m_Bones[i]);
     operator delete[](m_Bones);
     m_Bones = 0;
 }
@@ -260,7 +260,7 @@ void CIkMgr::Func_635ed0(IKChain_c* chain) {
 float g_945e58 = 0.0004f; // 0x945e58
 // 0x635f30
 bool CIkMgr::Func_635f30(CPed* ped) {
-    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (!t)
         return false;
     return t->GetTaskAtSlot(0) != 0;
@@ -268,7 +268,7 @@ bool CIkMgr::Func_635f30(CPed* ped) {
 
 // 0x635f70
 CEntity* CIkMgr::Func_635f70(CPed* ped) {
-    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (t) {
         CTaskSimpleIKManager* s = (CTaskSimpleIKManager*)t->GetTaskAtSlot(0);
         if (s)
@@ -291,7 +291,7 @@ void CIkMgr::AbortLookAt(CPed* ped, int t) {
 // the ped's IK task (secondary slot 5) has chain `chain` (its sub task chain + 1)
 // 0x636060
 bool CIkMgr::HasChain(int chain, CPed* ped) {
-    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (!t)
         return false;
     return t->GetTaskAtSlot(chain + 1) != 0;
@@ -321,7 +321,7 @@ bool IKChain_c::Func_636130(const char* name, int a2, CPed* a3, int a4, CVector 
     this->m_EffectorPos = v1;
     this->m_Target = (CEntity*)(intptr_t)a7;
     if (a7)
-        (a7)->RegisterReference(&m_Target);
+        a7->RegisterReference(&m_Target);
     this->m_OffsetBone = a8;
     this->field_38 = v2;
     this->m_Speed = f;
@@ -348,7 +348,7 @@ void IKChain_c::Func_636250(float t) {
 void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
     CIKBone* b = 0;
     for (int i = 0; i < this->m_BonesCount; i++) {
-        if ((m_Bones[i])->field_8 == boneId) {
+        if (m_Bones[i]->field_8 == boneId) {
             b = m_Bones[i];
             break;
         }
@@ -437,7 +437,7 @@ bool CIkMgr::CanAcceptLookAt(CPed* ped) {
         CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
         CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)tm->GetTaskSecondary(5);
         if (t && t->GetTaskAtSlot(0)) {
-            CTaskSimpleIKManager* t2 = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+            CTaskSimpleIKManager* t2 = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
             CTaskSimpleIKChain* s = t2->GetTaskAtSlot(0);
             if (s)
                 s->StartBlendOut(250);
@@ -467,13 +467,13 @@ void CIkMgr::LookAt(const char* a1, CPed* ped, CEntity* a3, int a4, int a5, CVec
                                 float a8, int a9, int a10, char force) {
     if (!force && (!CanAcceptLookAt(ped) || g_ca21d4_636))
         return;
-    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (!t) {
         CTaskSimpleIKManager* EmitIKManager(void* p); // src/Tasks/TaskTypes/TaskSimpleIKManager.cpp
         void* mem = CTask::operator new(0x1c);
         CTaskSimpleIKManager* nt = mem ? EmitIKManager(mem) : 0;
-        (ped->GetIntelligence()->GetTaskManager())->SetTaskSecondary((CTask*)nt, 5);
-        t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+        ped->GetIntelligence()->GetTaskManager()->SetTaskSecondary((CTask*)nt, 5);
+        t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     }
     CVector v;
     v.x = 0.0f;
@@ -505,11 +505,11 @@ void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, CEntity* target
                                 int a8, float range) {
     if (!CanAccept(ped, range))
         return;
-    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (!t) {
         CTaskSimpleIKManager* nt = new CTaskSimpleIKManager();
-        (ped->GetIntelligence()->GetTaskManager())->SetTaskSecondary((CTask*)nt, 5);
-        t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+        ped->GetIntelligence()->GetTaskManager()->SetTaskSecondary((CTask*)nt, 5);
+        t = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     }
     CVector v;
     v.x = 0.0f;
@@ -638,7 +638,7 @@ void IKChain_c::UpdateEntity(CEntity* param_2) {
 
 // 0x635fb0
 void CIkMgr::Func_635fb0(CPed* ped, CVector* out) {
-    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (manager) {
         CTaskSimpleIKChain* chain = manager->GetTaskAtSlot(0);
         if (chain) {
@@ -652,7 +652,7 @@ void CIkMgr::Func_635fb0(CPed* ped, CVector* out) {
 
 // 0x6360a0
 void CIkMgr::Func_6360a0(int chain, CPed* ped, int time) {
-    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     CTaskSimpleIKChain* c = manager->GetTaskAtSlot(chain + 1);
     if (c)
         c->StartBlendOut(time);
@@ -660,7 +660,7 @@ void CIkMgr::Func_6360a0(int chain, CPed* ped, int time) {
 
 // 0x6360e0
 bool CIkMgr::Func_6360e0(CPed* ped, int chain) {
-    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
+    CTaskSimpleIKManager* manager = (CTaskSimpleIKManager*)ped->GetIntelligence()->GetTaskManager()->GetTaskSecondary(5);
     if (manager) {
         CTaskSimpleIKChain* c = manager->GetTaskAtSlot(chain);
         if (c)
@@ -675,8 +675,8 @@ float IKChain_c::Func_6363c0(int id) {
     int i = 0;
     if (m_BonesCount > 0) {
         do {
-            if ((m_Bones[i])->field_8 == id)
-                return (m_Bones[i])->Func_634970();
+            if (m_Bones[i]->field_8 == id)
+                return m_Bones[i]->Func_634970();
             i++;
         } while (i < m_BonesCount);
     }

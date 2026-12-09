@@ -239,7 +239,7 @@ void Func_74ebb0() {
         if (!m->placed)
             continue;
         m->mat.UpdateRW();
-        RwFrameUpdateObjects((m->atomic)->parent);
+        RwFrameUpdateObjects(m->atomic->parent);
         m->m_IsActive = 1; // the byte after `placed`: set once the frame is updated (0x751780 tests it)
     }
 }
@@ -321,8 +321,8 @@ void Func_74eda0(int id, float heading) {
         CCheckpoint* m = &gCheckPtArray[i];
         if (m->m_ID == id) {
             float a = (float)(heading * M_PI / 180.0);
-            m->m_Fwd.x = (float)cos(a);
-            m->m_Fwd.y = (float)sin(a);
+            m->m_Fwd.x = cos(a);
+            m->m_Fwd.y = sin(a);
             m->m_Fwd.Normalise();
             return;
         }

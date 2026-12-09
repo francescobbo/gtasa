@@ -39,7 +39,7 @@ CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2) {
     do {
         iVar1 = param_2[iVar6];
         if (iVar1 != 0) {
-            bool alive = ((iVar1))->IsAlive();
+            bool alive = iVar1->IsAlive();
             iVar1 = param_2[iVar6];
             if (!alive) {
                 return iVar1;

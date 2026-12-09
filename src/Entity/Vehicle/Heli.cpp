@@ -60,7 +60,7 @@ CHeli::~CHeli() {
         int n = Func_70e170();
         if (0 < n) {
             do {
-                void* fx = (this->m_ppGunflashFx)[i];
+                void* fx = this->m_ppGunflashFx[i];
                 if (fx != 0) {
                     ((CFxSystem*)fx)->Kill();
                     gFxManager.DestroyFxSystem((CFxSystem*)fx);
@@ -361,9 +361,9 @@ void CHeli::ProcessControlInputs(int a0) {
             goto LAB_6f93e2;
         }
         if (((0.0f < Abs_6f8(this->field_994)) || (0.0f < Abs_6f8(this->field_990))) && d6c_cb92d4 == 2) {
-            s = (CPad::GetPad(param_2))->GetSteeringLeftRight();
+            s = CPad::GetPad(param_2)->GetSteeringLeftRight();
             if (s == 0) {
-                s = (CPad::GetPad(param_2))->Func_550590();
+                s = CPad::GetPad(param_2)->Func_550590();
                 if (s == 0) goto LAB_6f92c5;
             }
         }
@@ -416,7 +416,7 @@ LAB_6f93e2:
     self->m_gasPedal = 0.0f;
     if (pad->field_10e != 0) {
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
-        len = (float)sqrt(this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y +
+        len = sqrt(this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y +
                           this->m_vecMoveSpeed.z * this->m_vecMoveSpeed.z);
         if (0.28f < len) {
             float k = 0.2800000011920929 / len;
@@ -539,7 +539,7 @@ LAB_6f9b1d:
         this->m_wheelSpeed[1] < 0.154f && 0.0044f < this->m_wheelSpeed[1] &&
         self->m_aCarNodes[12] != 0) {
         pa = (self->m_matrix == 0) ? &self->m_placement.x : &self->m_matrix->pos.x;
-        pb = ((gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
+        pb = (gCamera.m_matrix == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
         local_2c = pb[0] - pa[0];
         local_30 = pb[1] - pa[1];
         local_93f584 = pb[2] - pa[2];
@@ -557,7 +557,7 @@ LAB_6f9b1d:
             axis.x = pf[0];
             axis.y = pf[1];
             axis.z = pf[2];
-            local_93f578 = (float)sqrt(local_93f578);
+            local_93f578 = sqrt(local_93f578);
             local_1c = local_93f578;
             if (local_93f578 < 0.009999999776482582) local_1c = 0.01f;
             local_1c = 1.0f / local_1c;
@@ -949,8 +949,8 @@ CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
 
     CMatrix* m = heli->m_matrix;
     heli->m_wheelSpeed[1] = 0.165f;
-    m->right.x = (float)sin(ang);
-    m->right.y = -(float)cos(ang);
+    m->right.x = sin(ang);
+    m->right.y = -cos(ang);
     m->right.z = 0.0f;
     m->up.x = -m->right.y;
     m->up.y = m->right.x;
@@ -980,7 +980,7 @@ unsigned char Func_6fb110(float* from, float* to) {
     float dx = to[0] - from[0];
     float dy = to[1] - from[1];
     float dz = to[2] - from[2];
-    float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
+    float len = sqrt(dx * dx + dy * dy + dz * dz);
     double lim = (double)dz;
     if ((double)len * 0.5 <= lim) {
         return 0;
@@ -1002,7 +1002,7 @@ unsigned char Func_6fb110(float* from, float* to) {
         if (!(t >= 0.800000011920929)) {
             continue;
         }
-        int r = (int)rand();
+        int r = rand();
         int lt = (r < 0x3fff) ? 1 : 0;
         h->m_fRotationBalance = (float)((double)lt * 0.10000000149011612 - 0.05000000074505806);
         CPlayerPed* res = FindPlayerPed(-1);
@@ -1043,7 +1043,7 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
     float dx = src[0] - tgt[0];
     float dy = src[1] - tgt[1];
     float dz = src[2] - tgt[2];
-    float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+    float dist = sqrt(dx * dx + dy * dy + dz * dz);
     if (!((double)dist > 50.0)) return 0;
     if (!((double)((CVector*)(&self->m_vecMoveSpeed.x))->Magnitude() > 0.10000000149011612)) return 0;
 
@@ -1227,8 +1227,8 @@ void CHeli::ProcessControl() {
         if ((char)self->m_autoPilot.m_nCarMission == 0x28) {
             sel = 1;
             if (FindPlayerVehicle(-1, false)) {
-                if ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3) sel = 0;
-                else if ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4) sel = 0;
+                if (FindPlayerVehicle(-1, false)->m_nVehicleSubType == 3) sel = 0;
+                else if (FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4) sel = 0;
             }
         }
         if (sel == 1) {
@@ -1322,7 +1322,7 @@ void CHeli::ProcessControl() {
             float dx = sumX - hp[0];
             float dy = sumY - hp[1];
             float d2 = dy * dy + dx * dx;
-            float dist = (float)sqrt(d2);
+            float dist = sqrt(d2);
             float inten;
             if (dist <= 60.0) {
                 if (40.0f <= dist) inten = (float)(1.0 - (dist - 40.0) / 20.0);
@@ -1375,8 +1375,8 @@ void CHeli::ProcessControl() {
                     }
                     if (gTimeMs > this->field_a04 + limit && gTimeMs > this->m_nTimeForMinigunFiring) {
                         CVector C = P3;
-                        C.x = (float)(((rand() & 0xff) - 128) * 0.02f + C.x);
-                        C.y = (float)(((rand() & 0xff) - 128) * 0.02f + C.y);
+                        C.x = (((rand() & 0xff) - 128) * 0.02f + C.x);
+                        C.y = (((rand() & 0xff) - 128) * 0.02f + C.y);
                         CVector E;
                         E.x = P3.x - A.x;
                         E.y = P3.y - A.y;

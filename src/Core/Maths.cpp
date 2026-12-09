@@ -159,12 +159,12 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
         y = 0.0001f;
     if (x > 0.0f) {
         if (y > 0.0f)
-            return (float)(HALF_PI + (HALF_PI - atanf(x / y)));
-        return (float)(HALF_PI - (atanf(x / y) + HALF_PI));
+            return (HALF_PI + (HALF_PI - atanf(x / y)));
+        return (HALF_PI - (atanf(x / y) + HALF_PI));
     }
     if (y > 0.0f)
-        return (float)(-HALF_PI - (atanf(x / y) + HALF_PI));
-    return (float)((HALF_PI - atanf(x / y)) - HALF_PI);
+        return (-HALF_PI - (atanf(x / y) + HALF_PI));
+    return ((HALF_PI - atanf(x / y)) - HALF_PI);
 }
 
 // 0x54cbd0
@@ -207,10 +207,10 @@ float GetATanOfXY(float x, float y) {
 unsigned char GetNodeHeadingFromVector(float x, float y) {
     float a = GetRadianAngleBetweenPoints_54cae0(x, y, 0.0f, 0.0f);
     if (a < 0.0f)
-        a = (float)(a + TWO_PI);
-    a = (float)(TWO_PI - a + (PI / 8.0f));
+        a = (a + TWO_PI);
+    a = (TWO_PI - a + (PI / 8.0f));
     if (a >= TWO_PI)
-        a = (float)(a - TWO_PI);
+        a = (a - TWO_PI);
     return (unsigned char)floor((float)(a / TWO_PI * 8.0));
 }
 

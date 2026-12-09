@@ -606,7 +606,7 @@ RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, 
 // 0x734130
 void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
     RpAtomic* rw = atomic;
-    const CVector& pos = reinterpret_cast<RpAtomic*>(rw)->parent->modelling.pos;
+    const CVector& pos = rw->parent->modelling.pos;
     CVector delta; // the difference inline (the original does not call operator- here)
     delta.x = camera->x - pos.x;
     delta.y = camera->y - pos.y;
@@ -617,11 +617,11 @@ void* RenderRoadSign_734130(RpAtomic* atomic, CVector* camera) {
     if (distance >= 1600.0) {
         unsigned char alpha = static_cast<unsigned char>(static_cast<int>(
             (250000.0 - distance) / 248400.0 * 254.0));
-        RpGeometryForAllMaterials(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
+        RpGeometryForAllMaterials(rw->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)alpha);
     } else {
         typedef void (*RenderStateSet)(int, int);
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));
-        RpGeometryForAllMaterials(reinterpret_cast<RpAtomic*>(rw)->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)255);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)100);
+        RpGeometryForAllMaterials(rw->geometry, SetRoadSignAlpha_732fa0, (void *)(intptr_t)255);
     }
     rw->renderCallBack(atomic);
     return (void*)atomic;

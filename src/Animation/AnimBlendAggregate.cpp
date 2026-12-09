@@ -1112,7 +1112,7 @@ void CreateAnimAssocGroups() {
                 ag.idOffset = descs[0].AnimId;
                 ag.CreateAssociations(d.BlockName, clump, d.AnimNames, d.NumAnims);
                 for (unsigned k = 0; k < (unsigned)ag.numAssocs; k++)
-                    (ag.GetAnimation(descs[k].AnimId))->flags |= (unsigned short)descs[k].Flags;
+                    ag.GetAnimation(descs[k].AnimId)->flags |= (unsigned short)descs[k].Flags;
                 if (clump) {
                     RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
                     if (a && RpSkinGeometryGetSkin(a->geometry))
@@ -1254,7 +1254,7 @@ void CAnimManager::UncompressAnimation(CAnimBlendHierarchy* h) {
         l->data = h;
         l->Remove();
         gAnimCache.usedHead.InsertAfter(l);
-        h->field_14 = (void*)(l);
+        h->field_14 = (void*)l;
         h->Uncompress();
         return;
     }
@@ -1262,8 +1262,8 @@ void CAnimManager::UncompressAnimation(CAnimBlendHierarchy* h) {
     lru->data->RemoveUncompressedData();
     lru->Remove();
     gAnimCache.freeHead.InsertAfter(lru);
-    lru->data->field_14 = (void*)(intptr_t)(0);
-    h->field_14 = (void*)(gAnimCache.Insert(h));
+    lru->data->field_14 = (void*)(intptr_t)0;
+    h->field_14 = (void*)gAnimCache.Insert(h);
     h->Uncompress();
 }
 // the hierarchy out of the cache (its link back to the free list)
@@ -1274,7 +1274,7 @@ void CAnimManager::RemoveFromUncompressedCache(CAnimBlendHierarchy* h) {
         return;
     link->Remove();
     gAnimCache.freeHead.InsertAfter(link);
-    h->field_14 = (void*)(intptr_t)(0);
+    h->field_14 = (void*)(intptr_t)0;
 }
 
 
@@ -2656,7 +2656,7 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name) {
     char** head = *RWPLUGINOFFSET(char**, clump, gPluginAnim);
     unsigned key = HashKeyUpper(name);
     for (char* link = *head; link; link = *(char**)link)
-        if ((CAnimBlendAssociation::FromLink(link))->hier->hash == key)
+        if (CAnimBlendAssociation::FromLink(link)->hier->hash == key)
             return CAnimBlendAssociation::FromLink(link);
     return 0;
 }
@@ -2673,13 +2673,13 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id) {
 // 0x4e0a30
 void PauseClumpAssociations(char* clump) {
     for (char* link = **RWPLUGINOFFSET(char**, clump, gPluginAnim); link; link = *(char**)link)
-        (CAnimBlendAssociation::FromLink(link))->flags &= 0xfffe;
+        CAnimBlendAssociation::FromLink(link)->flags &= 0xfffe;
 }
 
 // 0x4e0a60
 void ResumeClumpAssociations(char* clump) {
     for (char* link = **RWPLUGINOFFSET(char**, clump, gPluginAnim); link; link = *(char**)link)
-        (CAnimBlendAssociation::FromLink(link))->flags |= 1;
+        CAnimBlendAssociation::FromLink(link)->flags |= 1;
 }
 
 // 0x4e0a90
@@ -2941,8 +2941,8 @@ void Func_4dfda0() {
         unsigned int flags = gStreamingInfo[modelId].flags;
         RequestModel_408b00(modelId, 2);
         LoadAllRequestedModels_40fc00(false);
-        if ((GetWeaponInfo_7771e0(g_bd6280[i], 1))->model2 != -1) {
-            int modelId2 = (GetWeaponInfo_7771e0(g_bd6280[i], 1))->model2;
+        if (GetWeaponInfo_7771e0(g_bd6280[i], 1)->model2 != -1) {
+            int modelId2 = GetWeaponInfo_7771e0(g_bd6280[i], 1)->model2;
             RequestModel_408b00(modelId2, 0);
             LoadAllRequestedModels_40fc00(false);
         }

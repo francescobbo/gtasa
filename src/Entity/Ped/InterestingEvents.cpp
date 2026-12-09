@@ -332,7 +332,7 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
     do {
         if (s->entity != 0 && now < (unsigned int)times[s->field_0] + s->field_4) {
             int rank = bytes[s->field_0];
-            if (rank > bestRank || (int)(rand() & 0xffff) < 0x80) {
+            if (rank > bestRank || (rand() & 0xffff) < 0x80) {
                 bestRank = bytes[s->field_0];
                 best = i;
             }

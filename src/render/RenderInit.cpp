@@ -197,8 +197,8 @@ bool BeginClearedFrame(char r, char g, char b, char r2, char g2, char b2, short 
     unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
     unsigned char fill[4] = {(unsigned char)r2, (unsigned char)g2, (unsigned char)b2, (unsigned char)a};
     float aspect = g_ccef30;
-    float t = (float)(gFov * (PI / 360.0f));
-    CameraSize(gRwCamera, 0, (float)tan(t), aspect);
+    float t = (gFov * (PI / 360.0f));
+    CameraSize(gRwCamera, 0, tan(t), aspect);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)clear, 2);
     if (!RsCameraBeginUpdate(gRwCamera))
@@ -220,9 +220,9 @@ void RenderSkyBackdrop();   // 0x72c930
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
 // 0x54db10
 bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, short) {
-    float t = (float)(gFov * (PI / 360.0f));
+    float t = (gFov * (PI / 360.0f));
     Func_734240();
-    CameraSize(gRwCamera, 0, (float)tan(t), g_ccef30);
+    CameraSize(gRwCamera, 0, tan(t), g_ccef30);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 6);
     if (!RsCameraBeginUpdate(gRwCamera))

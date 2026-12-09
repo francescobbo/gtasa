@@ -124,19 +124,19 @@ static float BitsF_5a9920(unsigned int b) {
 void Interior_c::Lounge_AddChairInfo(int param_2, int param_3, CEntity* param_4) {
     Interior_c* param_1 = this;
     if (param_2 == 0) {
-        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + (float)0.5), (float)((float)(int)(this->m_box->m_depth - 1) - (float)1.0), (int)(2), param_4);
+        param_1->AddInteriorInfo((unsigned char)1, ((float)param_3 + (float)0.5), ((float)(this->m_box->m_depth - 1) - (float)1.0), 2, param_4);
         return;
     }
     if (param_2 == 2) {
-        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + (float)0.5), (float)(1.0), (int)(0), param_4);
+        param_1->AddInteriorInfo((unsigned char)1, ((float)param_3 + (float)0.5), (float)1.0, 0, param_4);
         return;
     }
     if (param_2 == 1) {
-        param_1->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + (float)0.5), (int)(3), param_4);
+        param_1->AddInteriorInfo((unsigned char)1, (float)1.0, ((float)param_3 + (float)0.5), 3, param_4);
         return;
     }
     if (param_2 == 3) {
-        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)(int)(this->m_box->m_width - 1) - (float)1.0), (float)((float)param_3 + (float)0.5), (int)(1), param_4);
+        param_1->AddInteriorInfo((unsigned char)1, ((float)(this->m_box->m_width - 1) - (float)1.0), ((float)param_3 + (float)0.5), 1, param_4);
     }
     return;
 }
@@ -149,28 +149,28 @@ void Interior_c::Lounge_AddSofaInfo(int param_2, int param_3, CEntity* param_4) 
 
     if (param_2 == 0) {
         fVar1 = (float)0.5;
-        fVar2 = (float)(int)(this->m_box->m_depth - 1) - (float)1.0;
-        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1), (float)(fVar2), (int)(2), param_4);
-        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1 + (float)1.0), (float)(fVar2), (int)(2), param_4);
+        fVar2 = (float)(this->m_box->m_depth - 1) - (float)1.0;
+        param_1->AddInteriorInfo((unsigned char)1, ((float)param_3 + fVar1), fVar2, 2, param_4);
+        param_1->AddInteriorInfo((unsigned char)1, ((float)param_3 + fVar1 + (float)1.0), fVar2, 2, param_4);
         return;
     }
     if (param_2 == 2) {
         fVar1 = (float)0.5;
-        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1), (float)(1.0), (int)(0), param_4);
-        param_1->AddInteriorInfo((unsigned char)(1), (float)((float)param_3 + fVar1 + (float)1.0), (float)(1.0), (int)(0), param_4);
+        param_1->AddInteriorInfo((unsigned char)1, ((float)param_3 + fVar1), (float)1.0, 0, param_4);
+        param_1->AddInteriorInfo((unsigned char)1, ((float)param_3 + fVar1 + (float)1.0), (float)1.0, 0, param_4);
         return;
     }
     if (param_2 == 1) {
         fVar1 = (float)0.5;
-        param_1->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + fVar1), (int)(3), param_4);
-        param_1->AddInteriorInfo((unsigned char)(1), (float)(1.0), (float)((float)param_3 + fVar1 + (float)1.0), (int)(3), param_4);
+        param_1->AddInteriorInfo((unsigned char)1, (float)1.0, ((float)param_3 + fVar1), 3, param_4);
+        param_1->AddInteriorInfo((unsigned char)1, (float)1.0, ((float)param_3 + fVar1 + (float)1.0), 3, param_4);
         return;
     }
     if (param_2 == 3) {
-        fVar1 = (float)(int)(this->m_box->m_width - 1) - (float)1.0;
+        fVar1 = (float)(this->m_box->m_width - 1) - (float)1.0;
         fVar2 = (float)0.5;
-        param_1->AddInteriorInfo((unsigned char)(1), (float)(fVar1), (float)((float)param_3 + fVar2), (int)(1), param_4);
-        param_1->AddInteriorInfo((unsigned char)(1), (float)(fVar1), (float)((float)param_3 + fVar2 + (float)1.0), (int)(1), param_4);
+        param_1->AddInteriorInfo((unsigned char)1, fVar1, ((float)param_3 + fVar2), 1, param_4);
+        param_1->AddInteriorInfo((unsigned char)1, fVar1, ((float)param_3 + fVar2 + (float)1.0), 1, param_4);
     }
     return;
 }
@@ -547,7 +547,7 @@ void Interior_c::FurnishLounge() {
     if (iVar4b != 1) p->SetCornerTiles(1, 2, 0, 0);
     if (iVar4b != 3) p->SetCornerTiles(3, 2, 0, 0);
     r = p->PlaceFurnitureOnWall(2, 6, -1, 0, 1, -1, -1, 0, &local_8, 0, &local_28, &local_24, 0, 0);
-    if (r != 0) (p)->Lounge_AddHifi(local_8, local_28, local_24, 0);
+    if (r != 0) p->Lounge_AddHifi(local_8, local_28, local_24, 0);
     p->PlaceFurnitureOnWall(2, 5, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
     p->PlaceFurnitureOnWall(8, 0, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
     p->PlaceFurnitureOnWall(8, 0, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0, 0, 0);
@@ -614,10 +614,10 @@ void Interior_c::FurnishLounge() {
                 p->AddInteriorInfo(2, (float)local_10, (float)(int)local_20, 0, 0);
             }
             local_10 = i + 1;
-        } while (local_10 < (int)(d->m_width - 1));
+        } while (local_10 < (d->m_width - 1));
     }
     local_10 = 1;
-    if (1 < (int)(d->m_depth - 2)) {
+    if (1 < (d->m_depth - 2)) {
         do {
             int i = local_10;
             unsigned char r1 = p->GetTileStatus(0, local_10);
@@ -628,6 +628,6 @@ void Interior_c::FurnishLounge() {
                 p->AddInteriorInfo(2, (float)(int)local_20, (float)local_10, 3, 0);
             }
             local_10 = i + 1;
-        } while (local_10 < (int)(d->m_depth - 2));
+        } while (local_10 < (d->m_depth - 2));
     }
 }

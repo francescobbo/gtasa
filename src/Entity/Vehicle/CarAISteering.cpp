@@ -222,7 +222,7 @@ bool Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz, CEntity* targ
             return 1;
         float* vp = EntityPos_427520(veh);
         float d2 = (tx - vp[0]) * (tx - vp[0]) + (ty - vp[1]) * (ty - vp[1]);
-        if ((float)sqrt(d2) * (float)3.0 < pathDist)
+        if (sqrt(d2) * (float)3.0 < pathDist)
             return 1;
     }
     short linkIdx = 0;
@@ -426,7 +426,7 @@ void Func_42ef00_434(CEntity* other, CEntity* veh, float* speed, float cruise);
 // 0x429a70
 float Func_429a70_41e(CVehicle* v) {
     CVector* velocity = &v->m_vecMoveSpeed;
-    float speed = (float)sqrt(velocity->MagnitudeSqr());
+    float speed = sqrt(velocity->MagnitudeSqr());
     float angle = speed > 0.7f ? 0.2f : (float)((double)0.9f - speed);
     return 0.7f < angle ? 0.7f : angle;
 }
@@ -468,7 +468,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
     float x1 = l1->x * scale;
     float y1 = l1->y * scale;
     float* vp = EntityPos_427520(veh);
-    float dist = (float)sqrt((x1 - vp[0]) * (x1 - vp[0]) + (y1 - vp[1]) * (y1 - vp[1]));
+    float dist = sqrt((x1 - vp[0]) * (x1 - vp[0]) + (y1 - vp[1]) * (y1 - vp[1]));
     *outDist = dist;
     if (dist > (float)60.0)
         return 0;
@@ -544,7 +544,7 @@ unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link
     } else {
         Func_423b60(innerX, innerY, dx1, dy1, ex, ey, dx2, dy2, &outCorner[0], &outCorner[1]);
     }
-    float kTurn = (float)fabs(turn * (float)2.0 / (float)PI);
+    float kTurn = fabs(turn * (float)2.0 / (float)PI);
     if (kTurn > 1.0f) kTurn = 1.0f;
     if (*outDist < slowDist) {
         *outSpeedFactor = 1.0f - (kTurn * (float)0.6000000238418579 * (slowDist - *outDist)) / slowDist;
@@ -600,7 +600,7 @@ void Draft_42a420(CVehicle* veh_, float tx, float ty, float vx, float vy,
         veh->m_nCopsInCarTimer = 0;
     } else {
         pv = FindPlayerVehicle(-1, false);
-        float pvSpd = (float)sqrt(pv->m_vecMoveSpeed.x * pv->m_vecMoveSpeed.x +
+        float pvSpd = sqrt(pv->m_vecMoveSpeed.x * pv->m_vecMoveSpeed.x +
                                   pv->m_vecMoveSpeed.y * pv->m_vecMoveSpeed.y +
                                   pv->m_vecMoveSpeed.z * pv->m_vecMoveSpeed.z);
         if (pvSpd >= (float)0.05000000074505806) {
@@ -630,7 +630,7 @@ void Draft_42a420(CVehicle* veh_, float tx, float ty, float vx, float vy,
 void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, float* brake) {
     CVehicle* veh = veh_;
     float fx = veh->m_matrix->up.x, fy = veh->m_matrix->up.y;
-    float len = (float)sqrt(fx * fx + fy * fy);
+    float len = sqrt(fx * fx + fy * fy);
     if (len != 0.0f) {
         fx /= len;
         fy /= len;
@@ -645,8 +645,8 @@ void Draft_42a680(CVehicle* veh_, float tx, float ty, float* steer, float* gas, 
     while (diff > (float)3.1415927410125732) diff -= (float)6.2831854820251465;
     if (diff < -0.5f) diff = -0.5f;
     else if (diff > 0.5f) diff = 0.5f;
-    double cruise = (unsigned char)veh->m_autoPilot.m_nCruiseSpeed;
-    float spd = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+    double cruise = veh->m_autoPilot.m_nCruiseSpeed;
+    float spd = sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
                             veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
     float sc = (float)(spd * 60.0);
     float delta = (float)(cruise - sc);
@@ -677,13 +677,13 @@ void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     CVector ppos;
     CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
     float dx = pp->x - vp[0], dy = pp->y - vp[1], dz = pp->z - vp[2];
-    float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
+    float dist = sqrt(dx * dx + dy * dy + dz * dz);
     float lead = (float)2.0;
     if (dist / 20.0 < lead)
         lead = dist / 20.0;
     CMatrix* m = veh->m_matrix;
     float fx = m->up.x, fy = m->up.y;
-    float flen = (float)sqrt(fx * fx + fy * fy);
+    float flen = sqrt(fx * fx + fy * fy);
     if (flen == 0.0f) {
         fx = 1.0f;
     } else {
@@ -694,8 +694,8 @@ void Draft_42a8e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     float ty = FindPlayerCoors_560ce0(&ppos, -1)->y + FindPlayerSpeed(-1)->y * lead * 60.0;
     vp = EntityPos_427520(veh);
     float angle = WrapAngle_427520(GetATanOfXY(tx - vp[0], ty - vp[1]) - GetATanOfXY(fx, fy));
-    float cruise = (float)(unsigned char)veh->m_autoPilot.m_nCruiseSpeed;
-    float spd = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+    float cruise = (float)veh->m_autoPilot.m_nCruiseSpeed;
+    float spd = sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
                             veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
     float delta = cruise - spd * (float)60.0;
     if (delta > 0.0f) {
@@ -738,7 +738,7 @@ void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     float tx = pp2->x + dir.x;
     float ty = pp2->y + dir.y;
     float fx = veh->m_matrix->up.x, fy = veh->m_matrix->up.y;
-    float flen = (float)sqrt(fx * fx + fy * fy);
+    float flen = sqrt(fx * fx + fy * fy);
     if (flen != 0.0f) {
         fx /= flen;
         fy /= flen;
@@ -749,8 +749,8 @@ void Draft_42ac00(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     float a1 = GetATanOfXY(tx - vp[0], ty - vp[1]);
     float a2 = GetATanOfXY(fx, fy);
     float angle = WrapAngle_427520((float)((double)a1 - a2));
-    double cruise = (unsigned char)veh->m_autoPilot.m_nCruiseSpeed;
-    float spd = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+    double cruise = veh->m_autoPilot.m_nCruiseSpeed;
+    float spd = sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
                             veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
     float sc = (float)(spd * 60.0);
     float delta = (float)(cruise - sc);
@@ -778,7 +778,7 @@ void Draft_42aeb0(CVehicle* veh, CVehicle* other) {
     d.y = vp[1] - op[1];
     d.z = vp[2] - op[2];
     d.x = vp[0] - op[0];
-    float dist = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (dist >= 70.0f)
         return;
     d.Normalise();
@@ -831,7 +831,7 @@ void Draft_42b0f0(CVehicle* veh, CEntity* target) {
     d.x = dx;
     d.y = dy;
     d.z = dz;
-    float dist = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (!(dist < 150.0f))
         return;
     d.Normalise();
@@ -853,7 +853,7 @@ void Draft_42b1d0(CVehicle* veh, CEntity* target) {
     d.x = tp[0] - vp[0];
     d.y = dy;
     d.z = dz;
-    float dist = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
+    float dist = sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
     if (gTimeMs / 2000 != gPrevTimeInMs / 2000 &&
         160.0f > dist && dist > 30.0) {
         d.Normalise();
@@ -893,7 +893,7 @@ void Func_42b390(CVehicle* param_1) {
     CVehicle* pvVar3 = FindPlayerVehicle(-1, false);
     if (pvVar3 != 0) {
         pvVar3 = FindPlayerVehicle(-1, false);
-        if (((pvVar3))->Func_70b040() == 5) {
+        if (pvVar3->Func_70b040() == 5) {
             pvVar3 = FindPlayerVehicle(-1, false);
             Draft_42aeb0(param_1, pvVar3);
         }

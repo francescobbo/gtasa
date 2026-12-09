@@ -80,7 +80,7 @@ void CAutoPilot::AdvanceRoute() {
 void CAutoPilot::ModifySpeed(float s) {
     if (s <= 0.0099999998f)
         s = 0.0099999998f;
-    float progress = (float)(unsigned)(gTimeMs - this->field_c) / (float)this->field_10;
+    float progress = (float)(gTimeMs - this->field_c) / (float)this->field_10;
     unsigned short n1a = this->m_nCurrentPathNodeInfo;
     this->m_speed = s;
     if (!gPaths.m_pPathNodes[n1a >> 10])
@@ -91,10 +91,10 @@ void CAutoPilot::ModifySpeed(float s) {
     CCarPathLink* n1 = gPaths.m_pNaviNodes[n1a >> 10] + (n1a & 0x3ff);
     CCarPathLink* n2 = gPaths.m_pNaviNodes[n2a >> 10] + (n2a & 0x3ff);
     float k = (float)0.009999999776482582;
-    float d1x = (signed char)(char)n1->dirX * k * (signed char)field_25, d1y = (signed char)(char)n1->dirY * k * (signed char)field_25;
-    float d2x = (signed char)(char)n2->dirX * k * (signed char)field_26, d2y = (signed char)field_26 * (signed char)(char)n2->dirY * k;
-    float l1 = (float)(((signed char)m_nCurrentLane + n1->OneWayLaneOffset()) * 5.400000095367432);
-    float l2 = (float)(((signed char)m_nNextLane + n2->OneWayLaneOffset()) * 5.400000095367432);
+    float d1x = (signed char)(char)n1->dirX * k * field_25, d1y = (signed char)(char)n1->dirY * k * field_25;
+    float d2x = (signed char)(char)n2->dirX * k * field_26, d2y = field_26 * (signed char)(char)n2->dirY * k;
+    float l1 = (float)((m_nCurrentLane + n1->OneWayLaneOffset()) * 5.400000095367432);
+    float l2 = (float)((m_nNextLane + n2->OneWayLaneOffset()) * 5.400000095367432);
     float p2[3], p1[3];
     p2[0] = l2 * d2y + (float)(n2->x * 0.125);
     p2[1] = (float)(n2->y * 0.125) - d2x * l2;
@@ -102,11 +102,11 @@ void CAutoPilot::ModifySpeed(float s) {
     p1[0] = l1 * d1y + (float)(n1->x * 0.125);
     p1[1] = (float)(n1->y * 0.125) - d1x * l1;
     p1[2] = 0.0f;
-    float len = PathLengthEstimate(p1, p2, (signed char)field_25 * (signed char)(char)n1->dirX * k, (signed char)(char)n1->dirY * k * (signed char)field_25,
-                                   (signed char)(char)n2->dirX * k * (signed char)field_26, (signed char)(char)n2->dirY * k * (signed char)field_26);
+    float len = PathLengthEstimate(p1, p2, field_25 * (signed char)(char)n1->dirX * k, (signed char)(char)n1->dirY * k * field_25,
+                                   (signed char)(char)n2->dirX * k * field_26, (signed char)(char)n2->dirY * k * field_26);
     int t = (int)(1000.0 / this->m_speed * len);
     this->field_10 = t;
-    this->field_c = (int)((float)(unsigned)gTimeMs - (float)t * progress);
+    this->field_c = (int)((float)gTimeMs - (float)t * progress);
 }
 
 // empty in the shipped game

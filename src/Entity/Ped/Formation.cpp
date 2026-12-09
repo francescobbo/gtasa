@@ -263,7 +263,7 @@ void CPedList::Func_6c8230(CPedGroupMembership* m) {
     count = 0;
     for (int i = 0; i < 7; i++) {
         CPed* p = m->GetMember(i);
-        if (p && !(p->m_intelligence)->Func_61e0c0()) {
+        if (p && !p->m_intelligence->Func_61e0c0()) {
             p = m->GetMember(i);
             if (count < 30) {
                 peds[count] = p;
@@ -304,7 +304,7 @@ void CPedList::RemovePedsThatDontListenToPlayer() {
 void CPedList::Func_6c83b0(int pedType) {
     int n = count;
     for (int i = 0; i < n; i++) {
-        CTask* t = (peds[i]->m_intelligence)->Func_61d280(1000);
+        CTask* t = peds[i]->m_intelligence->Func_61d280(1000);
         if (!t || !((CTaskComplexKillPedOnFoot*)t)->m_PedToKill || ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill->m_pedType != pedType) {
             peds[i] = 0;
             count--;
@@ -573,7 +573,7 @@ void CFormation::DistributeDestinations_PedsToAttack(CPedList* peds) {
         return;
     for (int i = 0; i < 8; i++)
         CFormation::m_aFinalPedLinkToDestinations[i] = -1;
-    int per = (int)(float)ceil((float)peds->count / (float)CFormation::m_DestinationPeds.count);
+    int per = (int)ceil((float)peds->count / (float)CFormation::m_DestinationPeds.count);
     if (per < 2)
         per = 2;
     int left[30];

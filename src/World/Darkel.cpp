@@ -313,70 +313,70 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
         if (0x2e < CDarkel::WeaponType) goto LAB_0044019f;
     }
     if (CDarkel::InterruptedWeaponType != 0) {
-        wi = GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponType), (char)('\x01'));
+        wi = GetWeaponInfo_7771e0((int)CDarkel::InterruptedWeaponType, '\x01');
         gModelInfos[wi->model]->RemoveRef();
     }
-    wi = GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+    wi = GetWeaponInfo_7771e0(iVar6, '\x01');
     cVar3 = '\x01';
     iSlot = (unsigned int)(unsigned char)wi->slot;
-    ped = FindPlayerPed((int)(-1));
-    wi = GetWeaponInfo_7771e0((int)(ped->m_weapons[iSlot].type), (char)(cVar3));
+    ped = FindPlayerPed((-1));
+    wi = GetWeaponInfo_7771e0(ped->m_weapons[iSlot].type, cVar3);
     iVar2 = wi->model;
-    ped = FindPlayerPed((int)(-1));
-    ((CPed*)(ped))->RemoveWeaponModel((int)(iVar2));
-    ped = FindPlayerPed((int)(-1));
+    ped = FindPlayerPed((-1));
+    ((CPed*)ped)->RemoveWeaponModel(iVar2);
+    ped = FindPlayerPed((-1));
     ped->m_weapons[iSlot].type = 0;
-    ped = FindPlayerPed((int)(-1));
+    ped = FindPlayerPed((-1));
     ped->m_weapons[iSlot].total = 0;
-    ped = FindPlayerPed((int)(-1));
+    ped = FindPlayerPed((-1));
     ped->m_weapons[iSlot].inClip = 0;
-    ped = FindPlayerPed((int)(-1));
+    ped = FindPlayerPed((-1));
     uVar4 = -1000.0f;
     ped->m_weapons[iSlot].state = 0;
     iVar2 = iVar6;
-    FindPlayerPed((int)(-1))->Func_60bf60(iVar6, -1000.0f);
-    wi = GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+    FindPlayerPed((-1))->Func_60bf60(iVar6, -1000.0f);
+    wi = GetWeaponInfo_7771e0(iVar6, '\x01');
     if (0 < gModelInfos[wi->model]->m_nRefCount) {
-        wi = GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
+        wi = GetWeaponInfo_7771e0(iVar6, '\x01');
         gModelInfos[wi->model]->RemoveRef();
     }
-    ped = FindPlayerPed((int)(-1));
+    ped = FindPlayerPed((-1));
     pd = ped->m_playerData;
-    wi = GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponTypeSelected), (char)('\x01'));
+    wi = GetWeaponInfo_7771e0((int)CDarkel::InterruptedWeaponTypeSelected, '\x01');
     pd->m_nChosenWeapon = (unsigned char)wi->slot;
     iVar5 = 1;
     iVar6 = CDarkel::InterruptedWeaponType;
     iVar2 = CDarkel::AmmoInterruptedWeapon;
-    ped = FindPlayerPed((int)(-1));
-    ((CPed*)(ped))->GiveWeapon((int)(iVar6), (int)(iVar2), (int)(iVar5));
+    ped = FindPlayerPed((-1));
+    ((CPed*)ped)->GiveWeapon(iVar6, iVar2, iVar5);
 LAB_0044019f:
     veh = FindPlayerVehicle(-1, false);
     if (veh != (void*)0x0) {
-        ped = FindPlayerPed((int)(-1));
-        wi = GetWeaponInfo_7771e0((int)(ped->m_weapons[ped->m_currentWeaponSlot].type), (char)('\x01'));
+        ped = FindPlayerPed((-1));
+        wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, '\x01');
         iVar6 = wi->model;
-        ped = FindPlayerPed((int)(-1));
-        ((CPed*)(ped))->RemoveWeaponModel((int)(iVar6));
-        ped = FindPlayerPed((int)(-1));
+        ped = FindPlayerPed((-1));
+        ((CPed*)ped)->RemoveWeaponModel(iVar6);
+        ped = FindPlayerPed((-1));
         // CPed +0x610 is m_weapons[4].type (0x5a0 + 4 * 0x1c)
         if (ped->m_weapons[4].type == 0) {
-            ped = FindPlayerPed((int)(-1));
+            ped = FindPlayerPed((-1));
             ped->m_playerData->m_nChosenWeapon = 0;
-            ped = FindPlayerPed((int)(-1));
+            ped = FindPlayerPed((-1));
             cVar3 = ped->m_playerData->m_nChosenWeapon;
         } else {
-            ped = FindPlayerPed((int)(-1));
+            ped = FindPlayerPed((-1));
             ped->m_playerData->m_nChosenWeapon = 4;
-            ped = FindPlayerPed((int)(-1));
+            ped = FindPlayerPed((-1));
             cVar3 = ped->m_playerData->m_nChosenWeapon;
         }
         iVar6 = (int)cVar3;
-        ped = FindPlayerPed((int)(-1));
-        ((CPed*)(ped))->SetCurrentWeaponSlot((int)(iVar6));
-        ped = FindPlayerPed((int)(-1));
+        ped = FindPlayerPed((-1));
+        ((CPed*)ped)->SetCurrentWeaponSlot(iVar6);
+        ped = FindPlayerPed((-1));
         iVar6 = ped->m_weapons[ped->m_currentWeaponSlot].type;
-        ped = FindPlayerPed((int)(-1));
-        ((ped))->Func_628270((int)(iVar6));
+        ped = FindPlayerPed((-1));
+        ped->Func_628270(iVar6);
     }
     return;
 }
@@ -394,7 +394,7 @@ void Func_62de70();                                                  // 0x62de70
 void CDarkel::RegisterKillNotByPlayer(CPed* ped, int weaponType) { // weaponType: its only caller (0x4c249d) pushes it, unused
     CPed* player = FindPlayerPed(-1);
     if (ped != player) {
-        CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
+        CPlayerPedData* playerData = FindPlayerPed(-1)->m_playerData;
         int unitIdx = playerData->m_nPlayerGroup;
         if (gPedGroups[unitIdx].membership.IsMember(ped)) {
             DecrementStat(0x44, 2.0f);
@@ -453,7 +453,7 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
     if (actualWeapon < 0x2f) {
         CPed* player = FindPlayerPed(-1);
         CDarkel::InterruptedWeaponTypeSelected = (unsigned int)player->m_weapons[player->m_currentWeaponSlot].type;
-        (FindPlayerPed(-1))->Func_60bf60((int)CDarkel::InterruptedWeaponTypeSelected, -1000.0f);
+        FindPlayerPed(-1)->Func_60bf60((int)CDarkel::InterruptedWeaponTypeSelected, -1000.0f);
 
         CWeaponInfo* wInfo = GetWeaponInfo_7771e0(actualWeapon, 1);
         int slot = wInfo->slot;
@@ -475,7 +475,7 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
             if (p != 0) {
                 ((CPed*)FindPlayerPed(i))->GiveWeapon(actualWeapon, 30000, 1);
                 FindPlayerPed(i)->SetCurrentWeapon(actualWeapon);
-                (FindPlayerPed(i))->Func_628270(actualWeapon);
+                FindPlayerPed(i)->Func_628270(actualWeapon);
             }
         }
 
@@ -689,7 +689,7 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
         case 8:
             DecrementStat(0x44, 5.0f);
             IncrementStat_572cd0(0xf0, 1.0f);
-            CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
+            CPlayerPedData* playerData = FindPlayerPed(-1)->m_playerData;
             int unitIdx = playerData->m_nPlayerGroup;
             if (gPedGroups[unitIdx].membership.IsMember(ped)) {
                 IncrementStat_572cd0(0xa3, 1.0f);

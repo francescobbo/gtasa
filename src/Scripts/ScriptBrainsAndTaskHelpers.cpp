@@ -550,7 +550,7 @@ void CRunningScript::Func_470360(int command) {
         t = new CTaskSimpleHoldEntity((CEntity*)obj, &off, bone, flags, anim, block, animFlags);
     if (pedHandle != -1) {
         CPed* ped = gPedPool->GetAtRef(pedHandle);
-        ped->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
+        ped->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)t, command == 0x70a ? 4 : 0);
         ms_scriptedTasks[GetScriptedTaskSlot()].SetTask((CEntity*)ped, command, (CTask*)t);
         return;
     }
@@ -933,7 +933,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                 dm = GetActualScriptThingIndex(gScriptParams[1].iParam, 7);
             if (ped != -1) {
                 CPed* p = gPedPool->GetAtRef(ped);
-                (p->m_intelligence)->SetPedDecisionMakerType(dm);
+                p->m_intelligence->SetPedDecisionMakerType(dm);
             } else {
                 CTask* t = new CTaskSimpleSetCharDecisionMaker(dm);
                 GivePedScriptedTask(-1, t, command);
@@ -1009,9 +1009,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x770: // ped (handle) +0x470 bit 29 = param
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nSecondPedFlags |= 0x20000000;
+                gPedPool->GetAtRef(gScriptParams[0].iParam)->m_nSecondPedFlags |= 0x20000000;
             else
-                (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nSecondPedFlags &= ~0x20000000u;
+                gPedPool->GetAtRef(gScriptParams[0].iParam)->m_nSecondPedFlags &= ~0x20000000u;
             return 0;
         case 0x771: { // model info (index), when its virtual +0x10 is 6 and +0x24 is set: byte +0x31 = param
             CollectParameters(2);
@@ -1053,7 +1053,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x77c: // ped (handle) acquaintance (how) reset
             CollectParameters(2);
-            (&(gPedPool->GetAtRef(gScriptParams[0].iParam))->m_acquaintance)->ClearAcquaintances(gScriptParams[1].iParam);
+            (&gPedPool->GetAtRef(gScriptParams[0].iParam)->m_acquaintance)->ClearAcquaintances(gScriptParams[1].iParam);
             return 0;
         case 0x77d: { // vehicle (handle) pitch in degrees (0..360)
             CollectParameters(1);
@@ -1080,9 +1080,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                 veh->m_autoPilot.m_nCarMission = 0x33;
             CEntity** ref = (CEntity**)&veh->m_autoPilot.m_TargetEntity;
             if (*ref)
-                (*ref)->CleanUpOldReference((CEntity**)ref);
+                (*ref)->CleanUpOldReference(ref);
             *ref = target;
-            target->RegisterReference((CEntity**)ref); // sic: no null check
+            target->RegisterReference(ref); // sic: no null check
             ((CHeli*)veh)->m_fMinAltitude = b; // sic: no type check; CPlane::m_minAltitude has the same offset (Heli.h)
             veh->m_autoPilot.m_nCruiseSpeed = 0x64;
             veh->m_autoPilot.m_ucHeliTargetDist = (char)(int)a;
@@ -1231,7 +1231,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x784: // player (index) data +8: 0x5bbec0 (texture, model, slot)
             CollectParameters(4);
-            (gPlayerInfos[gScriptParams[0].iParam].m_PlayerData.m_pPedClothesDesc)->Func_5bbec0(gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam);
+            gPlayerInfos[gScriptParams[0].iParam].m_PlayerData.m_pPedClothesDesc->Func_5bbec0(gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam);
             return 0;
         case 0x78c: { // string var = 0x4a0d20 (param) (8 chars)
             CollectParameters(1);
@@ -1385,7 +1385,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x792: // ped (handle) intelligence reset (0x61da30 with true)
             CollectParameters(1);
-            ((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_intelligence)->FlushImmediately(true);
+            gPedPool->GetAtRef(gScriptParams[0].iParam)->m_intelligence->FlushImmediately(true);
             return 0;
         case 0x793: // 0x4a1190
             Func_4a1190();
@@ -1458,7 +1458,7 @@ void CBulkView_46f3a0::Func_470250(char* param_2) {
 void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* param_2) {
     int iVar2;
 
-    unsigned short uVar1 = GetIndexOfScriptBrainWithThisName(param_2, (char)('\x05'));
+    unsigned short uVar1 = GetIndexOfScriptBrainWithThisName(param_2, '\x05');
     short sIdx = (short)uVar1;
     if (sIdx >= 0) {
         iVar2 = m_aScriptForBrains[sIdx].m_StreamedScriptIndex;

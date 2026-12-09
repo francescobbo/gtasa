@@ -15,14 +15,14 @@ CTask* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
         return CTaskComplexKillPedOnFoot::CreateFirstSubTask(p);
     if (m_PedToKill)
         (void)(1.0f > m_PedToKill->m_fHealth); // sic: the compare result is dropped (fld1/fcomp/fnstsw only)
-    (p)->m_nThirdPedFlags &= 0xffbfffff;
+    p->m_nThirdPedFlags &= 0xffbfffff;
     return 0;
 }
 
 
 // 0x64cf30
 CTask* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(CPed* param_2) {
-    ((param_2))->Say(0xcd, 0, 1.0f, 0, 0, 0);
+    param_2->Say(0xcd, 0, 1.0f, 0, 0, 0);
     return CTaskComplexKillPedOnFoot::CreateFirstSubTask(param_2);
 }
 

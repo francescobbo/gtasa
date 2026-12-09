@@ -26,7 +26,7 @@ void CloseDoorInAnimFinished_66b4a0(CAnimBlendAssociation* assoc, void* task) {
     if (t->field_10) {
         int group, anim;
         t->GetAnimIds_66b420(&group, &anim);
-        (t->field_10)->ProcessOpenDoor(0, t->field_14, group, anim, 1.0f);
+        t->field_10->ProcessOpenDoor(0, t->field_14, group, anim, 1.0f);
     }
     if (t->field_c) {
         t->field_c->blendDelta = -1000.0f;

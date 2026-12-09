@@ -106,7 +106,7 @@ void CPedIntelligence::ProcessStaticCounter() {
     CVector& last = m_vecLastPedPosDuringDamageEntity;
     CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
     if (t && Func_6399d0(t)) {
-        t = (&(m_pPed->m_intelligence)->m_TaskMgr)->GetSimplestActiveTask();
+        t = (&m_pPed->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
         if (t && Func_6399d0(t)) {
             int mode = ((CTaskSimpleGoTo*)t)->move_state;
             if (mode == 4 || mode == 6 || mode == 7) {
@@ -229,7 +229,7 @@ void CInterestingEvents::ScanForNearbyEntities() {
     if (!(g_c97e88.field_12c & 1)) // the original reads the global's flags (sic)
         return;
     CInterestingEvents* self = this;
-    if ((unsigned int)(gTimeMs - self->m_nLastScanTimeUpdate) < 500)
+    if ((gTimeMs - self->m_nLastScanTimeUpdate) < 500)
         return;
     self->m_nLastScanTimeUpdate = gTimeMs;
     CEntity* pl = (CEntity*)FindPlayerPed(-1);

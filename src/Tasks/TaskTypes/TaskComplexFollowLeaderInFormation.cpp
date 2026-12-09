@@ -48,13 +48,13 @@ void CEntitySeekPosCalculatorRadiusAngleOffset::Compute(CPed* ped, CEntity* e, C
     if (e->m_matrix) {
         dir = e->m_matrix->up;
     } else {
-        dir.x = -(float)sin(e->m_placement.heading);
-        dir.y = (float)cos(e->m_placement.heading);
+        dir.x = -sin(e->m_placement.heading);
+        dir.y = cos(e->m_placement.heading);
     }
     float a = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
     a = LimitAngle(angle + a);
-    dir.x = -(float)sin(a);
-    dir.y = (float)cos(a);
+    dir.x = -sin(a);
+    dir.y = cos(a);
     float r = radius;
     dir.x = r * dir.x;
     dir.y = r * dir.y;
@@ -227,7 +227,7 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
         case 203:
             return new CTaskSimpleStandStill(500, false, false, 8.0f);
         case 700:
-            return new CTaskComplexEnterCarAsPassenger((m_Leader)->m_pVehicle, 0, false);
+            return new CTaskComplexEnterCarAsPassenger(m_Leader->m_pVehicle, 0, false);
         case 902: {
             // face a random other member (the leader when the pick is ped) one time in 50, else keep the heading
             CPedGroupMembership* g = &m_Group->membership;
@@ -324,7 +324,7 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
                 CVehicle* veh = m_Leader->m_pVehicle;
                 if (veh->m_nNumPassengers < veh->m_nMaxPassengers // passengers < max
                     && m_pSubTask->MakeAbortable(ped, 0, 0))
-                    sub = new CTaskComplexEnterCarAsPassenger((m_Leader)->m_pVehicle, 0, false);
+                    sub = new CTaskComplexEnterCarAsPassenger(m_Leader->m_pVehicle, 0, false);
             } else if (m_MaxDist * m_MaxDist > distSq && m_pSubTask->MakeAbortable(ped, 0, 0)) {
                 sub = CreateSubTask(907, ped);
             }
@@ -469,7 +469,7 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
         } else if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) { // intelligence +0x274
             next = 500;
         } else {
-            if ((unsigned)(gTimeMs - m_LineOfSightCheckTimer) > 500) {
+            if ((gTimeMs - m_LineOfSightCheckTimer) > 500) {
                 m_LineOfSightCheckTimer = gTimeMs;
                 m_HasLineOfSight = (m_HasLineOfSight & ~1) | (IsLineOfSightClear(Pos_6c3(ped), Pos_6c3(target), 1, 0, 0, 1, 0, 0, 0) & 1);
             }
@@ -495,7 +495,7 @@ CTask* CTaskComplexFollowPedFootsteps::ControlSubTask(CPed* p) {
                         ((CTaskSimpleGoTo*)Tasks_6c3(ped)->GetSimplestActiveTask())->SetTargetAndRadius(Pos_6c3((CEntity*)m_TargetPed), 0.5f, 0);
                 }
                 route = m_PointRoute;
-                if ((unsigned)(gTimeMs - m_SubTaskCreateCheckTimer) < 0xa6 || route->count >= 8) {
+                if ((gTimeMs - m_SubTaskCreateCheckTimer) < 0xa6 || route->count >= 8) {
                     if (m_pSubTask->GetTaskType() != 203 || m_PointRoute->count < 2)
                         return sub;
                     next = 900;
@@ -705,7 +705,7 @@ CTask* CTaskComplexSeekEntityAnyMeans<T>::ControlSubTask(CPed* p) {
                 timer.start = gTimeMs;
                 timer.reset = false;
             }
-            if (timer.length + timer.start <= (unsigned)gTimeMs) {
+            if (timer.length + timer.start <= gTimeMs) {
                 timer.start = gTimeMs;
                 timer.length = retargetTime;
                 timer.set = true;

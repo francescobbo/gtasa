@@ -424,7 +424,7 @@ void Func_440e00(CEntryExit* param_1) {
     if (param_1->m_link != 0) {
         iVar1 = param_1->m_link;
     }
-    int n = (int)g_9e22a0;
+    int n = g_9e22a0;
     if (0 < n && gEntryExitStack_9e2200[n - 1] == iVar1) {
         g_9e22a0 = n - 1;
         return;
@@ -506,7 +506,7 @@ void CEntryExit::RequestAmbientPeds() {
         ReleaseSomePedSlots();
         return;
     }
-    iVar1 = _stricmp((const char*)("bar1"), (const char*)(param_1));
+    iVar1 = _stricmp((const char*)"bar1", (const char*)param_1);
     if (iVar1 == 0) {
         blk[0] = 0xc;
         blk[1] = 0x38;
@@ -518,7 +518,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[7] = 0x3c;
         SetPedSlots(blk);
     }
-    iVar1 = _stricmp((const char*)("strip2"), (const char*)(param_1));
+    iVar1 = _stricmp((const char*)"strip2", (const char*)param_1);
     if (iVar1 == 0) {
         blk[0] = 0x100;
         blk[1] = 0x101;
@@ -530,7 +530,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[7] = 0xffffffff;
         SetPedSlots(blk);
     }
-    iVar1 = _stricmp((const char*)("LAstrip"), (const char*)(param_1));
+    iVar1 = _stricmp((const char*)"LAstrip", (const char*)param_1);
     if (iVar1 == 0) {
         blk[0] = 0x57;
         blk[1] = 0xf4;
@@ -542,7 +542,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[7] = 0xffffffff;
         SetPedSlots(blk);
     }
-    iVar1 = _stricmp((const char*)("MAFCAS"), (const char*)(param_1));
+    iVar1 = _stricmp((const char*)"MAFCAS", (const char*)param_1);
     if (iVar1 == 0) {
         blk[0] = 9;
         blk[1] = 0x28;
@@ -554,7 +554,7 @@ void CEntryExit::RequestAmbientPeds() {
         blk[7] = 0xe;
         SetPedSlots(blk);
     }
-    iVar1 = _stricmp((const char*)("TRICAS"), (const char*)(param_1));
+    iVar1 = _stricmp((const char*)"TRICAS", (const char*)param_1);
     if (iVar1 == 0) {
         blk[0] = 0xc;
         blk[1] = 0x14;
@@ -582,13 +582,13 @@ void CEntryExit::Func_4412c0(float* param_2) {
         Func_630f60(*(CVector*)param_2, (float)(gCurrentEntryExit->m_ExitAngle * 3.1415927410125732 / 180.0));
         return;
     }
-    iVar2 = _stricmp((const char*)("POLICE1"), (const char*)(param_1));
+    iVar2 = _stricmp((const char*)"POLICE1", (const char*)param_1);
     if (iVar2 != 0) {
-        iVar2 = _stricmp((const char*)("POLICE2"), (const char*)(param_1));
+        iVar2 = _stricmp((const char*)"POLICE2", (const char*)param_1);
         if (iVar2 != 0) {
-            iVar2 = _stricmp((const char*)("POLICE3"), (const char*)(param_1));
+            iVar2 = _stricmp((const char*)"POLICE3", (const char*)param_1);
             if (iVar2 != 0) {
-                iVar2 = _stricmp((const char*)("POLICE4"), (const char*)(param_1));
+                iVar2 = _stricmp((const char*)"POLICE4", (const char*)param_1);
                 if (iVar2 != 0) goto LAB_00441375;
             }
         }
@@ -600,8 +600,8 @@ LAB_00441375:
     } else {
         cVar1 = field_36;
     }
-    g_945cbc = (int)cVar1;
-    Func_6343d0((int)cVar1, *(CVector*)param_2);
+    g_945cbc = cVar1;
+    Func_6343d0(cVar1, *(CVector*)param_2);
 }
 
 // 0x441440
@@ -636,7 +636,7 @@ void Func_441770() {
     CEntity** piVar5;
 
     piVar5 = gCastDraft_d19d28;
-    iVar2 = Func_56ae40(piVar5, (float)(6.0f), (RwMatrix*)(0));
+    iVar2 = Func_56ae40(piVar5, 6.0f, (RwMatrix*)0);
     pvVar3 = FindPlayerPed(-1);
     iVar4 = 0;
     g_9e22b4 = 0;
@@ -725,7 +725,7 @@ void SetEntryExitFlagByName(const char* name, int flag, char on) { // int: the c
 // sets or clears flag bits of one entry exit (a free slot writes through NULL, sic)
 // 0x441a40
 void SetEntryExitFlag(int i, unsigned short flag, char on) {
-    CEntryExit* e = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
+    CEntryExit* e = gEntryExits->flags[i].free ? 0 : &gEntryExits->objects[i];
     if (on) {
         e->m_Flags |= flag;
         return;
@@ -739,7 +739,7 @@ __declspec(noinline) int FindEntryExit(const char* name, unsigned char want, uns
     int i = gEntryExits->size;
     while (i) {
         i--;
-        CEntryExit* e = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
+        CEntryExit* e = gEntryExits->flags[i].free ? 0 : &gEntryExits->objects[i];
         if (e && (e->m_Flags & want) == want && !(reject & e->m_Flags) &&
             !_strnicmp(e->m_Name, name, 8))
             return i;
@@ -753,13 +753,13 @@ void LinkEntryExits() {
     int i = gEntryExits->size;
     while (i) {
         i--;
-        CEntryExit* e = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
+        CEntryExit* e = gEntryExits->flags[i].free ? 0 : &gEntryExits->objects[i];
         if (!e || !(e->m_Flags & 4) || e->m_link)
             continue;
         int j = FindEntryExit(e->m_Name, 0, 4);
         if (j == -1)
             continue;
-        CEntryExit* o = (gEntryExits->flags[j].free) ? 0 : &gEntryExits->objects[j];
+        CEntryExit* o = gEntryExits->flags[j].free ? 0 : &gEntryExits->objects[j];
         e->m_link = o;
         if (!o->m_link)
             o->m_link = e;
@@ -961,7 +961,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     if (e->m_Flags & 4) {
         int i = FindEntryExit(e->m_Name, 0, 4);
         if (i != -1) {
-            CEntryExit* o = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
+            CEntryExit* o = gEntryExits->flags[i].free ? 0 : &gEntryExits->objects[i];
             e->m_link = o;
             if (!o->m_link)
                 o->m_link = e;
@@ -1051,7 +1051,7 @@ void ShutdownEntryExitsLevel_443870() {
 // 0x443960
 void UpdateEntryExits() {
     char busy = 0;
-    if (g_bd6f3e || (*(short*)&(CPad::GetPad(0))->field_10e) || CGameLogic_IsCoopGameGoingOn() || gReplayMode == 1 || g_9e2212)
+    if (g_bd6f3e || (*(short*)&CPad::GetPad(0)->field_10e) || CGameLogic_IsCoopGameGoingOn() || gReplayMode == 1 || g_9e2212)
         busy = 1;
     if (!g_9e22a4) {
         CPtrList list;
@@ -1088,7 +1088,7 @@ void UpdateEntryExits() {
             PlaceMarkerCone((intptr_t)e, &p, 2.0f, 0xff, 0xff, 0, 0xff, 0x400, 1.0f, 5, 0);
         }
     }
-    CPed* player = (CPed*)(FindPlayerPed(-1));
+    CPed* player = (CPed*)FindPlayerPed(-1);
     if (gEntryExitActive) {
         if (gEntryExitActive->TransitionFinished(player))
             gEntryExitActive = 0;
@@ -1108,7 +1108,7 @@ void UpdateEntryExits() {
     bool inside = false;
     for (CPtrNode* n = list.head; n; n = n->next) {
         CEntryExit* e = (CEntryExit*)n->item;
-        if (!e->IsInArea(&pos) || !((e->m_Flags) & 0x4000))
+        if (!e->IsInArea(&pos) || !(e->m_Flags & 0x4000))
             continue;
         inside = true;
         if (!busy && e->TransitionStarted(player)) {

@@ -318,7 +318,7 @@ void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLi
         bird.pos = p;
         CVector direction = CVector(target.x - p.x, target.y - p.y, target.z - p.z); // vector operators written out (the original inlines them)
         direction.Normalise();
-        float k = static_cast<float>(radius * 2.4f);
+        float k = (radius * 2.4f);
         CVector ahead = CVector(p.x + k * direction.x, p.y + k * direction.y, p.z + k * direction.z);
         target = ahead;
         if (checkLine && !IsLineOfSightClear(&bird.pos, &target, true, false, false, false, false, false, false))
@@ -418,7 +418,7 @@ void UpdateBirds() {
                         d.x = 0.01f;
                     d.Normalise();
                     double off = ((rand() & 0xff) - 0x80) * 0.00390625;
-                    float at = (float)atan2(d.x, d.y);
+                    float at = atan2(d.x, d.y);
                     a = (float)(at + off);
                 }
                 CVector p;
@@ -473,7 +473,7 @@ void UpdateBirds() {
         r->pos.x = r->vel.x * t + r->pos.x;
         r->pos.y = r->vel.y * t + r->pos.y;
         r->pos.z = r->vel.z * t + r->pos.z;
-        r->angle = (float)atan2(T.x, T.y);
+        r->angle = atan2(T.x, T.y);
     }
 }
 
@@ -601,11 +601,11 @@ void RenderBirds() {
         gNumTempVerts += 0x10;
     }
     if (gNumTempIndices) {
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)(5));
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(2, (void*)(intptr_t)(3));
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)(0));
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)(1));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)5);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(2, (void*)(intptr_t)3);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)0);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)1);
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, ((RwTexture*)gCloudMaskedTex)->raster);
         Func_74e580();
     }
@@ -646,7 +646,7 @@ void Func_72b3b0() {
 // cloud drift with the wind
 // 0x72b400
 void Func_72b400() {
-    float c = sinf((float)(gCamera.field_150 - 0.85f)); // sin: the original calls 0x854480
+    float c = sinf((gCamera.field_150 - 0.85f)); // sin: the original calls 0x854480
     gCloudShift = c * 0.001f * gWind + gCloudShift;
     gCloudRot_cca09c = (unsigned)((gWind * gTimeStep * 0.5 + 0.3f) * 60.0 + gCloudRot_cca09c);
 }

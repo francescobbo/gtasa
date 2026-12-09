@@ -68,9 +68,9 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
         return;
     }
     puVar3 = FirstAssocWithFlag(param_2->m_rwObject, 0x800);
-    piVar4 = CAnimManager::BlendAnimation(param_2->m_rwObject,(int)(0), (int)((-(unsigned int)(puVar3 != 0) & 3) + 0x24), (float)(8.0f));
+    piVar4 = CAnimManager::BlendAnimation(param_2->m_rwObject,0, (int)((-(unsigned int)(puVar3 != 0) & 3) + 0x24), 8.0f);
     this->m_Anim = piVar4;
-    this->m_Anim->SetCurrentTime((float)(0.0));
+    this->m_Anim->SetCurrentTime((float)0.0);
     this->m_Anim->flags = this->m_Anim->flags | 1;
     this->m_Anim->flags = this->m_Anim->flags & 0xfff7;
     bVar2 = Func_54d790();
@@ -79,7 +79,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(CPed* param_2_) {
         local_pt.y = 0.0f;
         local_pt.z = 0.0f;
         uVar5 = GetAnimHierarchyFromSkinClump(param_2->m_rwObject);
-        iVar6 = RpHAnimIDGetIndex((RpHAnimHierarchy*)uVar5, (int)param_2->m_apBones[2]->nodeId);
+        iVar6 = RpHAnimIDGetIndex((RpHAnimHierarchy*)uVar5, param_2->m_apBones[2]->nodeId);
         pMatrix = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy*)uVar5);
         RwV3dTransformPoints(&local_pt, &local_pt, 1, pMatrix + iVar6);
     }

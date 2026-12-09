@@ -193,7 +193,7 @@ __declspec(noinline) int ChooseCivilianModel(char a0, char a1, int a2, int a3, i
 int GangWarFightingGoingOn();                                                                                                             // 0x446950
 static inline float Scaled_62d4(float v) {
     if (2.0f > v)
-        v = (float)((float)(rand() / 32767.0) * (1.0f - 0.0f) + 0.0f) * v;
+        v = ((float)(rand() / 32767.0) * (1.0f - 0.0f) + 0.0f) * v;
     return v;
 }
 // 0x62d4d0
@@ -361,8 +361,8 @@ int Func_62dcf0() {
     float f = sqrtf(g_d0d074);
     f = (float)(1.0 - f * 0.7999999970197678);
     if (Func_469de0()) {
-        CPed* p = (CPed*)(FindPlayerPed(-1));
-        if (p && (p->m_nPedFlags & 0x100) && ((p->m_pVehicle))) {
+        CPed* p = (CPed*)FindPlayerPed(-1);
+        if (p && (p->m_nPedFlags & 0x100) && p->m_pVehicle) {
             int m = p->m_pVehicle->m_modelIndex;
             if (m == 0x1a4 || m == 0x1b6)
                 f = 1.0f;
@@ -765,10 +765,10 @@ void PedStatsInit(CPed* pedBytes, char remove) {
 // 0x62f090
 float Func_62f090() {
     if (FindPlayerVehicle(-1, false)) {
-        float* a = &(FindPlayerVehicle(-1, false))->m_vecMoveSpeed.x;
-        float* b = &(FindPlayerVehicle(-1, false))->m_vecMoveSpeed.x;
-        float* c = &(FindPlayerVehicle(-1, false))->m_vecMoveSpeed.x;
-        float* d = &(FindPlayerVehicle(-1, false))->m_vecMoveSpeed.x;
+        float* a = &FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x;
+        float* b = &FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x;
+        float* c = &FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x;
+        float* d = &FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x;
         float s = sqrt(d[1] * c[1] + b[0] * a[0]);
         float r = s - 0.1 + 1.0;
         if (r < 1.0)
@@ -997,7 +997,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         return;
     if (ped->m_nPedFlags & 0x100)
         return;
-    CEntity* gr = (ped->m_attachedTo);
+    CEntity* gr = ped->m_attachedTo;
     if (gr && gr->m_type == 2)
         return;
     int age = gTimeMs - ped->m_nDeathTimeMS;
@@ -1056,13 +1056,13 @@ CTask* GetWanderTaskByPedType(CPed* ped);         // 0x69ece0
 int RandomRange(int lo, int hi);                  // 0x407320
 static void GiveWeapon_630(CPed* ped, int w) {
     ped->SetPendingWeapon(w, 25001);
-    ped->SetCurrentWeaponSlot((GetWeaponInfo_7771e0(w, 1))->slot);
+    ped->SetCurrentWeaponSlot(GetWeaponInfo_7771e0(w, 1)->slot);
 }
 // ---- 0x62fe50
 extern unsigned short gScanCode;                                                                                    // 0xc100c0
 static inline int SectorIndex_62f(float v, float r, bool hi) {
     float f = (float)((hi ? v + r : v - r) / 50.0 + 60.0);
-    f = (float)floor(f);
+    f = floor(f);
     return (int)f;
 }
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
@@ -1369,7 +1369,7 @@ static void DeletePed_62d(CPed* ped) {
 void* Func_630840(float* param_1, CEntity* param_2) {
     if (gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a4c) ||
         (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM((CVector*)param_1, 2.0f, &gCamera.field_a94))) {
-        CPed* pl = (CPed*)(FindPlayerPed(-1));
+        CPed* pl = (CPed*)FindPlayerPed(-1);
         CVector* pf = pl->m_matrix == 0 ? pl->m_placement.GetPos() : &pl->m_matrix->pos;
         float dy = param_1[1] - pf->y;
         float dx = param_1[0] - pf->x;
@@ -1384,7 +1384,7 @@ void* Func_630840(float* param_1, CEntity* param_2) {
     if (gModelInfos[7]->m_pRwObject == 0) return 0; // 0xb12834 is gModelInfos[7]
 
     float at[3] = {param_1[0], param_1[1], z};
-    CPed* ped = (AddPed(4, 7, (CVector*)at, false));
+    CPed* ped = AddPed(4, 7, (CVector*)at, false);
     CTaskComplexDie* task = new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
     CEventScriptCommand ev(4, (CTask*)task, false);
     ped->m_intelligence->GetEventGroup()->Add(&ev, false);
@@ -1498,7 +1498,7 @@ extern float g_d0d074;                                         // 0xd0d074 rain
 // path finder picks around pos (tier: how many), then up to 20 cops are spawned in a fan around that point.
 void Func_630f60(CVector pos, float param_4) {
     pos.z = (float)(pos.z + 1.0);
-    CPed* pl = (CPed*)(FindPlayerPed(-1));
+    CPed* pl = (CPed*)FindPlayerPed(-1);
     CPlayerPedData* w = pl->m_playerData;
     CWanted* obj = w ? w->m_pWanted : 0;
     int kind = obj ? obj->m_WantedLevel : 0;
@@ -1586,8 +1586,8 @@ void Func_630f60(CVector pos, float param_4) {
             float s = (float)(step * 0.20000000298023224);
             float ang1 = (r + (s - r) * b);
             float ang = ang1 + param_4;
-            tgt.x = (float)sin(ang) * c + pos.x;
-            tgt.y = (float)cos(ang) * c + tgt.y;
+            tgt.x = sin(ang) * c + pos.x;
+            tgt.y = cos(ang) * c + tgt.y;
             if (IsLineOfSightClear(&pos, &tgt, 1, 1, 0, 1, 0, 0, 0)) {
                 short hit = 0;
                 int list[1];
@@ -1610,13 +1610,13 @@ void Func_630f60(CVector pos, float param_4) {
                         }
                         CVector rel = CVector(pos.x - tgt.x, pos.y - tgt.y, pos.z - gz);
                         rel.Normalise();
-                        float yaw = (float)atan2(-rel.x, rel.y);
+                        float yaw = atan2(-rel.x, rel.y);
                         p->m_fAimingRotation = yaw;
                         p->m_fCurrentRotation = yaw;
                         if (p->m_matrix == 0) p->m_placement.heading = yaw;
                         else p->m_matrix->SetRotateZOnly(yaw);
                         WorldAdd((CEntity*)p);
-                        CPed* pl2 = (CPed*)(FindPlayerPed(-1));
+                        CPed* pl2 = (CPed*)FindPlayerPed(-1);
                         CPlayerPedData* w2 = pl2->m_playerData;
                         CWanted* o2 = w2 ? w2->m_pWanted : 0;
                         if (o2->m_WantedLevel > 1) {
@@ -1628,7 +1628,7 @@ void Func_630f60(CVector pos, float param_4) {
                         kt->field_c |= 0x30;
                         CEventScriptCommand ev(3, kt, false);
                         p->m_intelligence->GetEventGroup()->Add(&ev, false);
-                        (p->m_intelligence)->Process();
+                        p->m_intelligence->Process();
                         lvl--;
                     }
                 }
@@ -1758,10 +1758,10 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, CVector pos
     if (param_1 != 4 || param_3 != 5) return;
     if (IsPlayerInSpecialArea()) return;
     if (gCamera.IsSphereVisible(&pos, 1.5f)) {
-        CPed* pl = (CPed*)(FindPlayerPed(-1));
+        CPed* pl = (CPed*)FindPlayerPed(-1);
         CVector* pf = (pl->m_matrix == 0) ? pl->m_placement.GetPos() : &pl->m_matrix->pos;
         float dy = pos.y - pf->y;
-        float dist = (float)sqrt((pos.x - pf->x) * (pos.x - pf->x) + dy * dy);
+        float dist = sqrt((pos.x - pf->x) * (pos.x - pf->x) + dy * dy);
         if (dist < Func_62f090() * 42.5) return;
     }
     int iVar5 = param_2;
@@ -1796,7 +1796,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, CVector pos
         (&ped1->m_intelligence->m_TaskMgr)->SetTask(t1, 3, 0);
         t2 = new CTaskComplexBeInCouple(ped1, 1, 1, 1, 10.0f);
     }
-    (&((fA <= fB ? ped1 : ped2)->m_intelligence)->m_TaskMgr)->SetTask(t2, 3, 0);
+    (&(fA <= fB ? ped1 : ped2)->m_intelligence->m_TaskMgr)->SetTask(t2, 3, 0);
     CPed* base = ped1; // iVar5 in the original is now the new ped
     CVector* pf = (ped1->m_matrix == 0) ? base->m_placement.GetPos() : &ped1->m_matrix->pos;
     CVector pos2;
@@ -1865,8 +1865,8 @@ bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int
     CEventAttractor ev((C2dEffect*)fx, e, true);
     ev.field_e = 0xe9;
     ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
-    (ped->m_intelligence)->ProcessEventHandler();
-    (ped->m_intelligence)->Process();
+    ped->m_intelligence->ProcessEventHandler();
+    ped->m_intelligence->Process();
     return true;
 }
 
@@ -2031,7 +2031,7 @@ bool IsGlassModel(CEntity* obj); // 0x46f6c0
 // (flag 0x80 at +0x1c cleared again unless 0x46f6c0 or the model's +0x12 bits 0x7800 are 0x2800)
 // 0x632470
 void Func_632470(CEntity* obj) {
-    CDummyObject* dummy = (CDummyObject*)(((CObject*)obj)->m_pDummyObject);
+    CDummyObject* dummy = (CDummyObject*)((CObject*)obj)->m_pDummyObject;
     if (dummy) {
         if (!Func_62fde0(obj))
             return;
@@ -2734,7 +2734,7 @@ void Func_6343d0(int count, CVector at) { // at by value: the caller copies a CV
         pos.z += (float)0.8999999761581421;
         CPed* ped = AddPed(type, model, &pos, true);
         count -= 1;
-        (ped->m_intelligence)->SetPedDecisionMakerType(7);
+        ped->m_intelligence->SetPedDecisionMakerType(7);
         // a "jogger" model becomes a "man" when the ped's model is the jogger slot
         int idx = 0;
         bool hit = false;
@@ -2896,7 +2896,7 @@ int CIdList::Func_62f910(int param_2) {
             iVar5 = (int)param_1->ids[iVar3];
             sVar1 = gModelInfos[iVar5]->m_nRefCount;
             if ((sVar1 < sVar6) ||
-                ((sVar1 == sVar6 && (((CVehicleModelInfo*)gModelInfos[iVar5])->field_50 < local_c)))) {
+                (sVar1 == sVar6 && (((CVehicleModelInfo*)gModelInfos[iVar5])->field_50 < local_c))) {
                 sVar6 = gModelInfos[iVar5]->m_nRefCount;
                 local_c = (int)((CVehicleModelInfo*)gModelInfos[iVar5])->field_50;
                 iVar2 = iVar5;

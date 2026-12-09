@@ -1207,7 +1207,7 @@ void Func_6ccd40(char* text, int time, unsigned short style) {
 
 // 0x6cd0f0
 unsigned char CText::GetUpperCase(unsigned char c) {
-    switch ((unsigned char)m_nLangCode) {
+    switch (m_nLangCode) {
         case 'e':
             if ((unsigned char)(c - 'a') <= 25)
                 return c - 0x20;

@@ -368,7 +368,7 @@ void CPedGroupMembership::Flush() {
                 ClearBlip(2, gPedPool->GetRef(p));
                 (*slot)->m_nThirdPedFlags &= ~0x2000;
             }
-            ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
+            (*slot)->m_intelligence->RestorePedDecisionMakerType();
             if (leader && leader->m_playerData)
                 (*slot)->m_nSecondPedFlags |= 0x100000;
         }
@@ -393,7 +393,7 @@ void CPedGroupMembership::Func_616d30(CPed* p) {
             ClearBlip(2, gPedPool->GetRef(*slot));
             (*slot)->m_nThirdPedFlags &= ~0x2000u;
         }
-        ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
+        (*slot)->m_intelligence->RestorePedDecisionMakerType();
         if (leader && leader->m_playerData)
             (*slot)->m_nSecondPedFlags |= 0x100000;
     }
@@ -423,7 +423,7 @@ void CPedGroupMembership::PromoteFollower() {
                 break;
     }
     if (!leader->IsPlayer())
-        (leader->m_intelligence)->SetPedDecisionMakerType(0);
+        leader->m_intelligence->SetPedDecisionMakerType(0);
 }
 
 // a respect/like event (0x26/0x27): about a ped outside the player's group and this one
@@ -799,7 +799,7 @@ void CPedGroupIntelligence::Process() {
             CEvent* in8 = ((CEventGroupEvent*)field_8)->m_GroupEvent;
             CEvent* in4 = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
             int t8 = in8->GetEventType();
-            if (t8 == in4->GetEventType() && (((CEventGroupEvent*)field_8)->m_GroupEvent)->CanBeInterruptedBySameEvent())
+            if (t8 == in4->GetEventType() && ((CEventGroupEvent*)field_8)->m_GroupEvent->CanBeInterruptedBySameEvent())
                 repeat = field_8->Clone();
         }
     }
@@ -907,7 +907,7 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
         float ox = (float)(cosf(a) * rad);
         float oy = (float)(sinf(a) * rad);
         bool found;
-        float z = (float)(GroundZ((float)(pos->x + ox), (float)(pos->y + oy), (float)(pos->z + 1.0), &found, 0) + 1.0);
+        float z = (float)(GroundZ((pos->x + ox), (pos->y + oy), (float)(pos->z + 1.0), &found, 0) + 1.0);
         if (!found)
             continue;
         if (!(pos->z < z))
@@ -919,7 +919,7 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
         if (i == 0)
             first = at;
         int model = Func_62ef20((short)(pedType - 7));
-        if (!(gModelInfos[model]->m_pRwObject))
+        if (!gModelInfos[model]->m_pRwObject)
             continue;
         CEntity* near_[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
         Func_624980(&at, gModelInfos[model]->m_pColModel->m_boundSphere.m_radius, 9, near_, 1, 1, 1);
@@ -1052,7 +1052,7 @@ void CPedIK::Func_619840(RwMatrix* m, float* a, float* b) {
         d = -1.0f;
     else if (1.0f < d)
         d = 1.0f;
-    *a = (float)acos(d);
+    *a = acos(d);
     if (0.0f < m->up.x)
         *a = -*a;
     d = m->right.y * 0.0f + 0.0f * m->right.x + m->right.z;
@@ -1060,7 +1060,7 @@ void CPedIK::Func_619840(RwMatrix* m, float* a, float* b) {
         d = -1.0f;
     else if (1.0f < d)
         d = 1.0f;
-    *b = (float)acos(d);
+    *b = acos(d);
     if (0.0f < m->up.z)
         *b = -*b;
 }
@@ -1069,7 +1069,7 @@ void CPedIK::Func_619840(RwMatrix* m, float* a, float* b) {
 // 0x619950
 int CPedIK::Func_619950(float* cur, float x, float y, float* lim) {
     int r = 1;
-    float d = (float)fabs(cur[0] - x);
+    float d = fabs(cur[0] - x);
     if (lim[2] > d) {
         r = 2;
         cur[0] = x;
@@ -1085,7 +1085,7 @@ int CPedIK::Func_619950(float* cur, float x, float y, float* lim) {
         cur[0] = lim[1];
         r = 0;
     }
-    d = (float)fabs(cur[1] - y);
+    d = fabs(cur[1] - y);
     if (lim[5] > d) {
         cur[1] = y;
     } else if (cur[1] < y) {
@@ -1109,8 +1109,8 @@ int CPedIK::Func_619950(float* cur, float x, float y, float* lim) {
 // 0x619a70
 int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
     int r = 1;
-    out[0] = (float)(x * s);
-    out[1] = (float)(y * s);
+    out[0] = (x * s);
+    out[1] = (y * s);
     if (lim[0] < out[0]) {
         out[0] = lim[0];
         r = 0;
@@ -1157,17 +1157,17 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         ok = false;
     else if (r == 2)
         m_flags |= 1;
-    RwMatrix* mats = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)(GetAnimHierarchyFromSkinClump(m_ped->m_rwObject)));
-    float ang = (float)atan2(-mats[2].at.y, -mats[2].at.x);
+    RwMatrix* mats = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject));
+    float ang = atan2(-mats[2].at.y, -mats[2].at.x);
     ang = -LimitAngle(ang - m_ped->m_fCurrentRotation);
     CVector axis;
     axis.x = 0.0f;
     if (b) {
-        axis.y = (float)cos(ang);
-        axis.z = (float)sin(ang);
+        axis.y = cos(ang);
+        axis.z = sin(ang);
     } else {
-        axis.y = -(float)sin(ang);
-        axis.z = (float)cos(ang);
+        axis.y = -sin(ang);
+        axis.z = cos(ang);
     }
     RtQuat* bone = m_ped->m_apBones[1]->hanimFrame;
     RtQuatRotate(bone, &axis, (float)(field_8 * 180.0 / (double)PI), rwCOMBINEPOSTCONCAT);
@@ -1205,7 +1205,7 @@ void CPedIK::Func_619de0(CVector* target, float s) {
     float yaw = GetRadianAngleBetweenPoints_54cae0(target->x, target->y, o.x, o.y);
     float dx = o.x - target->x;
     float dy = o.y - target->y;
-    float dist = (float)sqrt(dx * dx + dy * dy);
+    float dist = sqrt(dx * dx + dy * dy);
     float pitch = GetRadianAngleBetweenPoints_54cae0(target->z, dist, o.z, 0.0f);
     Func_619b30(yaw, pitch, false, s);
 }
@@ -1215,14 +1215,14 @@ char g_945718 = 1; // 0x945718
 void CPedIK::RotateTorsoForArm(CVector* target) {
     CPed* p = m_ped;
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
-    float a = (float)atan2(-(target->x - pos->x), target->y - pos->y);
+    float a = atan2(-(target->x - pos->x), target->y - pos->y);
     if (p->m_fCurrentRotation + (double)PI < a)
         a = (float)(a - (double)TWO_PI);
     else if (p->m_fCurrentRotation - (double)PI > a)
         a = (float)(a + (double)TWO_PI);
     a = a - p->m_fCurrentRotation;
     if (QUARTER_PI < a) {
-        a = (float)(a - QUARTER_PI);
+        a = (a - QUARTER_PI);
         if (a > QUARTER_PI)
             a = 0.7853982f;
         else if (a == 0.0f)
@@ -1293,7 +1293,7 @@ void CPedIK::PitchForSlope() {
         if (m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) {
             RtQuat* frame = BONE_FRAME_61A(data, hier, 2);
             CTask* task = m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0();
-            if (task && (m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0())->GetTaskType() == 0x403) {
+            if (task && m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0()->GetTaskType() == 0x403) {
                 RtQuatRotate(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
                 m_ped->m_nSecondPedFlags |= 0x4000;
             } else {
@@ -1302,10 +1302,10 @@ void CPedIK::PitchForSlope() {
                 for (int side = 0; side < 2; side++) {
                     int b = side ? 0x29 : 0x33;
                     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, b);
-                    float a = (float)asin(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[i].up.z);
+                    float a = asin(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier)[i].up.z);
                     float v = a;
                     if (g_c97e20)
-                        v = (float)fabs(a);
+                        v = fabs(a);
                     RtQuatRotate(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * m_fSlopePitch), rwCOMBINEPOSTCONCAT);
                     float t = -m_fSlopePitch * a;
                     if (t < 0.0)
@@ -1322,13 +1322,13 @@ void CPedIK::PitchForSlope() {
                 r.SetTranslate(0.0f, 0.0f, 0.0f);
                 r.RotateX((float)(-m_fSlopePitch * 0.5));
                 m = m * r;
-                float s = (float)((float)sin(m_fSlopePitch) * 0.75);
+                float s = (float)(sin(m_fSlopePitch) * 0.75);
                 CMatrixLink* pm = m_ped->m_matrix;
                 float x = pm->up.x * s, y = pm->up.y * s, z = pm->up.z * s;
                 m.pos.x += x;
                 m.pos.y += y;
                 m.pos.z += z;
-                float dz = (float)(0.30000001192092896 / (float)cos(m_fSlopeRoll) - 0.30000001192092896);
+                float dz = (float)(0.30000001192092896 / cos(m_fSlopeRoll) - 0.30000001192092896);
                 m.pos.x += 0.0f;
                 m.pos.y += 0.0f;
                 m.pos.z += dz;
@@ -1345,9 +1345,9 @@ void CPedIK::PitchForSlope() {
                 int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, b);
                 RtQuat* frame = data->frames[i].hanimFrame;
                 RwMatrix* mt = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + i;
-                float h = LimitAngle((float)atan2(mt->at.y, mt->at.x) - m_ped->m_fCurrentRotation);
-                axis.y = (float)cos(h);
-                axis.z = (float)sin(h);
+                float h = LimitAngle(atan2(mt->at.y, mt->at.x) - m_ped->m_fCurrentRotation);
+                axis.y = cos(h);
+                axis.z = sin(h);
                 RtQuatRotate(frame, &axis, (float)(m_fSlopeRoll * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
             }
             m_ped->m_nSecondPedFlags |= 0x4000;
@@ -1507,7 +1507,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     if (gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a4c) || (gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(p, 3.0f, &gCamera.field_a94))) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
-        if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
+        if (sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
             return 0;
     }
     if (!Func_624980(p, 3.0f, -1, 0, 1, 1, 1))
@@ -1521,7 +1521,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
         z = p->z;
     short kind = (short)(a0 - 7);
     int model = Func_62ef20(kind);
-    if ((gModelInfos[model]->m_pRwObject) == 0)
+    if (gModelInfos[model]->m_pRwObject == 0)
         return 0;
     float at[3] = {p->x, p->y, z};
     CPed* first = AddPed(a0, model, (CVector*)at, 0);
@@ -1532,7 +1532,7 @@ char CPlacer_6196d0::Func_6186a0(int a0, int a1, CVector* a2, int type) {
     peds[0] = first;
     for (int k = 1; k < a1 && n < 8; k++) { // shortcut: group capped at 8 peds (the original's local array size)
         model = Func_62ef20(kind);
-        if ((gModelInfos[model]->m_pRwObject) == 0)
+        if (gModelInfos[model]->m_pRwObject == 0)
             continue;
         float q[3] = {p->x, p->y, z};
         CPed* np = AddPed(a0, model, (CVector*)q, 0);
@@ -1596,13 +1596,13 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
     if (g < 0)
         return 0;
     float spacing = 6.2831854820251465 / (float)a1;
-    float r = (float)cos(spacing);
+    float r = cos(spacing);
     r = 0.5 / (1.0f - r);
-    float len = (float)sqrt(r);
+    float len = sqrt(r);
     if (gCamera.IsSphereVisible(p, len)) {
         CVector* pp = EntityPos_617((CPed*)FindPlayerPed(-1));
         float dx = p->x - pp->x, dy = p->y - pp->y;
-        if ((float)sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
+        if (sqrt(dx * dx + dy * dy) < Func_62f090() * 42.5)
             return 0;
     }
     if (!Func_624980(p, len, -1, 0, 1, 1, 1))
@@ -1619,8 +1619,8 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
         distJitter = distJitter * 0.4000000059604645 - 0.20000000298023224;
         double dist = len + distJitter * len;
         float angle = i * spacing + angleJitter;
-        float ca = (float)cos(angle);
-        float sa = (float)sin(angle);
+        float ca = cos(angle);
+        float sa = sin(angle);
         float px = p->x + ca * dist;
         float py = p->y + sa * dist;
         float pz = p->z + 1.0;
@@ -1638,7 +1638,7 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
             first[2] = cand[2];
         }
         int model = Func_62ef20((short)(a0 - 7));
-        if ((gModelInfos[model]->m_pRwObject) == 0)
+        if (gModelInfos[model]->m_pRwObject == 0)
             continue;
         // objects already within the model's bounding sphere of the spot (9 slots); a slot that is not one of our peds blocks it
         CEntity* hits[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};

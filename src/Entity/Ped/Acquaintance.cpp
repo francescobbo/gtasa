@@ -169,18 +169,18 @@ float g_c98578 = g_945a58 * 10.0; // 0xc98578
 // 0x625970
 float CWeaponInfo::Func_625970(bool param_2) {
     if (param_2 != '\0') {
-        return (long double)(this->m_fAnimLoop2Start);
+        return (long double)this->m_fAnimLoop2Start;
     }
-    return (long double)(this->m_fAnimLoopStart);
+    return (long double)this->m_fAnimLoopStart;
 }
 
 
 // 0x6259a0
 float CWeaponInfo::Func_6259a0(bool param_2) {
     if (param_2 != '\0') {
-        return (long double)(this->m_fAnimLoop2End);
+        return (long double)this->m_fAnimLoop2End;
     }
-    return (long double)(this->m_fAnimLoopEnd);
+    return (long double)this->m_fAnimLoopEnd;
 }
 
 int FindPedType(unsigned char*); // 0x6250f0

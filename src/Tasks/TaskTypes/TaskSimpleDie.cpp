@@ -69,15 +69,15 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
             ped->m_nSwimmingMoveState = 1;
             CPedIntelligence* in = ped->m_intelligence;
             if ((ped->m_nPedFlags & 0x4000000) && in->GetTaskDuck(0))
-                ((CTaskSimpleDuck*)(ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
+                ((CTaskSimpleDuck*)ped->m_intelligence->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
             else
                 CAnimManager::BlendAnimation(ped->m_rwObject,ped->m_animGroup, 3, blend_delta);
             if (ped->m_playerData)
                 ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
     }
-    if ((ped->m_nPedFlags & 0x4000000) && (ped->m_intelligence)->GetTaskDuck(0))
-        ((CTaskSimpleDuck*)(ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
+    if ((ped->m_nPedFlags & 0x4000000) && ped->m_intelligence->GetTaskDuck(0))
+        ((CTaskSimpleDuck*)ped->m_intelligence->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
     else
         ped->SetMoveState(1);
     if (ends_with_idle_anim) {
@@ -231,7 +231,7 @@ bool CTaskSimpleDuckToggle::ProcessPed(CPed* p) {
     CPed* ped = p;
 #define MGR (&ped->m_intelligence->m_TaskMgr)
     if ((field_8 == 0 || field_8 == -1) && ped->m_intelligence->GetTaskDuck(0)) {
-        (ped->m_intelligence->GetTaskDuck(0))->MakeAbortable(ped, 0, 0);
+        ped->m_intelligence->GetTaskDuck(0)->MakeAbortable(ped, 0, 0);
     done:
         if (!ped->m_intelligence->GetTaskUseGun())
             return true;
@@ -345,7 +345,7 @@ CTask* CTaskComplexDieInCar::CreateSubTask(int type, CPed* ped) {
     }
     CVehicle* veh = ped->m_pVehicle;
     if (type == 0xd6) {
-        bool isMoving = reinterpret_cast<CVehicle*>(veh)->IsDriver(ped);
+        bool isMoving = veh->IsDriver(ped);
         return new CTaskSimpleDieInCar(0, isMoving ? 0xbb : 0xbc);
     }
     if (type == 0x2c1) {

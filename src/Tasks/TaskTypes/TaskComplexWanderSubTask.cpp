@@ -37,7 +37,7 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
     if (m_pSubTask->GetTaskType() == 900) {
         ((CTaskSimpleGoTo*)m_pSubTask)->move_state = self->m_nMoveState;
         if (self->m_nMoveState <= 4)
-            (ped)->Say(45, 0, 0.1f, 0, 0, 0);
+            ped->Say(45, 0, 0.1f, 0, 0, 0);
     }
     if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0))

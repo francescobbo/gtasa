@@ -58,7 +58,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         if (!(flags & 4) && !(flags & 0x40000)) {
             float k = (((CPhysical*)o)->m_physicalFlags & 0x80) ? -0.1f : -0.5f;
             CVector* pb = obj->m_matrix ? &obj->m_matrix->pos : obj->m_placement.GetPos();
-            Func_553b20(obj, (float)(k * n.x), (float)(k * n.y), (float)(k * n.z),
+            Func_553b20(obj, (k * n.x), (k * n.y), (k * n.z),
                         pos->x - pb->x, pos->y - pb->y, pos->z - pb->z, 1);
         }
     }
@@ -104,7 +104,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
 
     if (target) {
         if ((target->m_typeStatus & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
-            return target == ((ped->m_standingOnEntity));
+            return target == ped->m_standingOnEntity;
         }
         GetBonePosition(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {

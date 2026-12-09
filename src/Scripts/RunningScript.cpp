@@ -563,7 +563,7 @@ int CRunningScript::PeekIntParam() {
             break;
         }
         case 4:
-            v = (char)*ip;
+            v = (*ip);
             ip += 1;
             break;
         case 5: {

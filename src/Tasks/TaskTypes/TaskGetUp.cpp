@@ -97,7 +97,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
 void Func_6a3770(CAnimBlendAssociation* assoc, void* data) {
     CTaskSimpleGetUp* t = (CTaskSimpleGetUp*)data;
     t->anim_finished = 1;
-    (t->field_c)->blendDelta = -1000.0f;
+    t->field_c->blendDelta = -1000.0f;
     t->field_c = 0;
     t->anim_dropped = 1;
 }
@@ -200,8 +200,8 @@ CTaskSimpleClimb::~CTaskSimpleClimb() {
 void CTaskSimpleClimb::StartSpeech(CPed* ped) {
     if (ped->IsPlayer()) {
         int t = (signed char)m_HeightForAnim;
-        if (t == 3) (ped)->Say((short)0x163, 0, 1.0f, 0, 0, 0);
-        else if (t == 2) (ped)->Say((short)0x162, 0, 1.0f, 0, 0, 0);
+        if (t == 3) ped->Say((short)0x163, 0, 1.0f, 0, 0, 0);
+        else if (t == 2) ped->Say((short)0x162, 0, 1.0f, 0, 0, 0);
     }
 }
 

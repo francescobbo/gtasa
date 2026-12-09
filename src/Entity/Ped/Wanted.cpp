@@ -372,7 +372,7 @@ bool CWanted::IsClosestCop(CPed* a0, int a1) {
             list[n++] = m_CopsInPursuit[i];
     }
     // the position: the matrix's +0x30 when there is one, else the entity's +4
-    CPed* ref = (CPed*)(FindPlayerPed(-1));
+    CPed* ref = (CPed*)FindPlayerPed(-1);
     CVector* rp = ref->m_matrix ? &ref->m_matrix->pos : (CVector*)&ref->m_placement.x;
     for (int i = 0; i < n; i++) {
         CPed* e = list[i];
@@ -446,7 +446,7 @@ void CWanted::Func_57beb0() {
     if (gTimeMs - this->m_LastTimeWantedDecreased > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
         if (this->m_WantedLevel <= 1 || calm && !gCurrArea) {
-            if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->IsLawEnforcementVehicle() || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3)) {
+            if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false)->IsLawEnforcementVehicle() || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4 || FindPlayerVehicle(-1, false)->m_nVehicleSubType == 3)) {
                 this->m_LastTimeWantedDecreased = gTimeMs;
             } else {
                 CVector tmp;
@@ -540,7 +540,7 @@ void CWanted::ClearWantedLevelAndGoOnParole() {
     CWanted* puVar1;
     CWanted* iVar2;
 
-    IncrementStat_572cd0((unsigned int)(0x84),(float)((float)(int)m_WantedLevel));
+    IncrementStat_572cd0((unsigned int)0x84,((float)m_WantedLevel));
     puVar1 = FindPlayerWanted(-1);
     m_ChaosLevelBeforeParole = puVar1->m_ChaosLevel;
     iVar2 = FindPlayerWanted(-1);
@@ -761,7 +761,7 @@ clamp:
 void CWanted::Func_57b540(int param_2, CVector* param_3, CPed* param_4, unsigned int param_5) {
     unsigned int uVar1;
 
-    uVar1 = AddCrimeToQ((int)(param_2), param_4, param_3, (char)('\x01'), (unsigned char)((unsigned char)param_5));
+    uVar1 = AddCrimeToQ(param_2, param_4, param_3, '\x01', ((unsigned char)param_5));
     if ((char)uVar1 == '\0') {
         ReportCrimeNow((unsigned int)param_2, param_3, (int)param_5);
     }

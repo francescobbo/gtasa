@@ -193,7 +193,7 @@ void CMatrix::ConvertFromEulerAngles(float x, float y, float z, unsigned order) 
 void Func_5b10e0() {
     for (int i = 0; i < 0x100; i++) {
         float a = (float)(i * 0.02454369328916073);
-        gSinTable_c40ef0[i] = (float)sin(a);
+        gSinTable_c40ef0[i] = sin(a);
     }
 }
 
@@ -356,8 +356,8 @@ void CMatrix::SetTranslateOnly(float a0, float a1, float a2) {
 
 // 0x5b14e0
 void CMatrix::RotateY(float a) {
-    float c = (float)cos(a);
-    float s = (float)sin(a);
+    float c = cos(a);
+    float s = sin(a);
     struct {
         float rx, rz, ux, uz, ax, az, px, pz;
     } rotated;
@@ -383,8 +383,8 @@ void CMatrix::RotateY(float a) {
 
 // 0x5b15d0
 void CMatrix::RotateZ(float a) {
-    float c = (float)cos(a);
-    float s = (float)sin(a);
+    float c = cos(a);
+    float s = sin(a);
     float rx = right.x * c - s * right.y, ry = right.x * s + right.y * c;
     float ux = c * up.x - up.y * s, uy = up.y * c + s * up.x;
     float ax = c * at.x - at.y * s, ay = at.y * c + s * at.x;
@@ -572,8 +572,8 @@ void CMatrix::SetRotateZOnly(float h) {
 
 // 0x5b1e40
 void CMatrix::SetRotateXOnly(float angle) {
-    const float c = (float)cosf(angle);
-    const float s = (float)sinf(angle);
+    const float c = cosf(angle);
+    const float s = sinf(angle);
     right.x = 1.0f;
     right.y = 0.0f;
     right.z = 0.0f;
@@ -587,8 +587,8 @@ void CMatrix::SetRotateXOnly(float angle) {
 
 // 0x5b1ea0
 void CMatrix::SetRotateYOnly(float angle) {
-    const float c = (float)cosf(angle);
-    const float s = (float)sinf(angle);
+    const float c = cosf(angle);
+    const float s = sinf(angle);
     right.x = c;
     right.y = 0.0f;
     right.z = -s;
@@ -808,8 +808,8 @@ CMatrix::CMatrix(RwMatrix* rw, bool owns) {
 
 // 0x5b13f0
 void CMatrix::RotateX(float angle) {
-    float c = (float)cos(angle);
-    float s = (float)sin(angle);
+    float c = cos(angle);
+    float s = sin(angle);
     float t[8];
     t[0] = c * right.y - s * right.z;
     t[1] = right.y * s + right.z * c;
@@ -911,6 +911,6 @@ void CCompressedMatrix::Decompress(CMatrix* m) {
     param_2[0xc] = pos.x;
     param_2[0xd] = pos.y;
     param_2[0xe] = pos.z;
-    ((CMatrix*)(param_2))->Reorthogonalise();
+    ((CMatrix*)param_2)->Reorthogonalise();
     return;
 }

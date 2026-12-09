@@ -161,7 +161,7 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                     float v20 = param_1->normal.x;
                     float v1c = param_1->normal.y;
                     float v18 = param_1->normal.z;
-                    float localC = (float)acos((float)((pfVar10[0] * v20 + pfVar10[1] * v1c) + v18 * pfVar10[2])); // 0x854db0 = __CIacos
+                    float localC = acos(((pfVar10[0] * v20 + pfVar10[1] * v1c) + v18 * pfVar10[2])); // 0x854db0 = __CIacos
                     if (0.01f < fabsf(localC)) {
                         float cross[3];
                         cross[0] = v18 * pfVar10[1] - v1c * pfVar10[2];
@@ -679,17 +679,17 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     iVar3 = rand();
     local_93f578 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
-    RwV3dNormalize((RwV3d *)((float*)(&local_20)), (const RwV3d *)((float*)(&local_20)));
+    RwV3dNormalize((RwV3d *)(&local_20), (const RwV3d *)(&local_20));
     fVar1 = gBranchDraft_943538 * param_3;
     local_20 = local_20 * fVar1;
     local_1c = local_1c * fVar1;
     local_93f578 = fVar1 * local_93f578;
-    fVar6 = (long double)RwV3dLength((const RwV3d *)((float*)(&local_93f584)));
+    fVar6 = (long double)RwV3dLength((const RwV3d *)(&local_93f584));
     fVar1 = (float)fVar6;
     local_93f584 = local_20 + local_93f584;
     local_10 = local_1c + local_10;
     local_c = local_93f578 + local_c;
-    RwV3dNormalize((RwV3d *)((float*)(&local_93f584)), (const RwV3d *)((float*)(&local_93f584)));
+    RwV3dNormalize((RwV3d *)(&local_93f584), (const RwV3d *)(&local_93f584));
     fVar2 = gBranchDraft_943534;
     local_93f584 = fVar1 * local_93f584;
     local_10 = fVar1 * local_10;
@@ -709,7 +709,7 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
         return;
     }
 LAB_005b4a9c:
-    ::new (local_60) CFxPrtMult((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.1f), (float)(0.3f), (float)(0.0), (float)(0.15f));
+    ::new (local_60) CFxPrtMult((float)1.0, (float)1.0, (float)1.0, 0.1f, 0.3f, (float)0.0, 0.15f);
     iVar3 = 4;
     do {
         local_2c.x = piece->pos.x;
@@ -724,12 +724,12 @@ LAB_005b4a9c:
         iVar4 = rand();
         local_38.y = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
         local_38.z = 0;
-        gFx.prt_smokeII_3_expand->AddParticle(&local_2c, &local_38, (float)(0.0), (CFxPrtMult*)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));
+        gFx.prt_smokeII_3_expand->AddParticle(&local_2c, &local_38, (float)0.0, (CFxPrtMult*)local_60, (-1.0f), 1.2f, 0.6f, false);
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     if (field_2 != '\0') {
         // a spark burst at the piece: count by its speed, straight up, no extra movement
-        float speedLen = RwV3dLength((const RwV3d *)((float*)(&param_2->speed.x)));
+        float speedLen = RwV3dLength((const RwV3d *)(&param_2->speed.x));
         CVector position = CVector(param_2->pos.x, param_2->pos.y, param_2->pos.z);
         CVector up = CVector(0.0f, 0.0f, 1.0f);
         CVector movement = CVector(0.0f, 0.0f, 0.0f);
@@ -823,7 +823,7 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     Func_5b3f40(m, v, f);
     brightAlpha = (unsigned char)a;
     active = 1;
-    field_2 = (char)(o->m_objectData)->sparksOnImpact; // the low byte of +0x4c
+    field_2 = (char)o->m_objectData->sparksOnImpact; // the low byte of +0x4c
     pass = (char)((o->m_flags >> 14) & 1);
     frames = 0;
 

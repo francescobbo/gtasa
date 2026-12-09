@@ -765,14 +765,14 @@ void GenerateOneRandomCar_431fb0() {
         return;
     int model, type;
     CWanted* w = FindPlayerWanted(-1);
-    if (w->m_WantedLevel > 1 && gCarCounts[1] < (unsigned char)(char)(FindPlayerWanted(-1))->field_1a && (unsigned char)(char)(FindPlayerWanted(-1))->m_NumCopsInPursuit < (unsigned char)(char)(FindPlayerWanted(-1))->m_MaxCopsInPursuit && !gCurrArea && !GangWarFightingGoingOn() && ((FindPlayerWanted(-1))->m_WantedLevel > 3 || ((FindPlayerWanted(-1))->m_WantedLevel > 2 && gTimeMs > gLastCopCar_9e0bf8 + 5000) || gTimeMs > gLastCopCar_9e0bf8 + 8000)) {
+    if (w->m_WantedLevel > 1 && gCarCounts[1] < (unsigned char)(char)FindPlayerWanted(-1)->field_1a && (unsigned char)(char)FindPlayerWanted(-1)->m_NumCopsInPursuit < (unsigned char)(char)FindPlayerWanted(-1)->m_MaxCopsInPursuit && !gCurrArea && !GangWarFightingGoingOn() && (FindPlayerWanted(-1)->m_WantedLevel > 3 || (FindPlayerWanted(-1)->m_WantedLevel > 2 && gTimeMs > gLastCopCar_9e0bf8 + 5000) || gTimeMs > gLastCopCar_9e0bf8 + 8000)) {
         model = ChoosePoliceCarModel(0);
         type = 0xd;
     } else {
         model = ChooseCarModelToLoad_4266d0(&type);
         if (model == -1)
             return;
-        if ((type == 0xd || type == 0x18) && (FindPlayerWanted(-1))->m_WantedLevel >= 1)
+        if ((type == 0xd || type == 0x18) && FindPlayerWanted(-1)->m_WantedLevel >= 1)
             return;
     }
     if (IsPlayerInSpecialArea() && !g_bffc15 && (char)(rand() & 0x7f) < 0x37) {
@@ -837,7 +837,7 @@ void GenerateOneRandomCar_431fb0() {
             flag = (gFrameCounter & 1) ? 0 : 1;
         }
     }
-    bool notCopWanted = !(type == 0xd && (FindPlayerWanted(-1))->m_WantedLevel >= 1);
+    bool notCopWanted = !(type == 0xd && FindPlayerWanted(-1)->m_WantedLevel >= 1);
     CVector pos;
     float t = dy;
     if (!FindSpawnPoint(pc, dx, dy, angle, flag, (float)(gCamera.field_f4 * 160.0), 38.0f, &pos, (CNodeAddress*)&nodeA, (CNodeAddress*)&nodeB, &t,
@@ -880,9 +880,9 @@ void GenerateOneRandomCar_431fb0() {
         if (l->m_wAreaId == nodeB.m_wAreaId && l->m_wNodeId == nodeB.m_wNodeId)
             break;
     }
-    unsigned short link = gPaths.m_pNaviLinks[nodeA.m_wAreaId][(na->field_10) + k];
-    CCarPathLink* cl = gPaths.m_pNaviNodes[(link) >> 10] + ((link) & 0x3ff);
-    int lanes = (&cl->node)->IsEqual(&nodeB) ? cl->field_b & 7 : ((unsigned char)cl->field_b >> 3) & 7;
+    unsigned short link = gPaths.m_pNaviLinks[nodeA.m_wAreaId][na->field_10 + k];
+    CCarPathLink* cl = gPaths.m_pNaviNodes[link >> 10] + (link & 0x3ff);
+    int lanes = (&cl->node)->IsEqual(&nodeB) ? cl->field_b & 7 : (cl->field_b >> 3) & 7;
     if ((short)lanes > 1) {
         if (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType == 10)
             return;
@@ -905,7 +905,7 @@ void GenerateOneRandomCar_431fb0() {
     unsigned char& cruise = v->m_autoPilot.m_nCruiseSpeed;
     if (type == 0xd) {
         v->m_autoPilot.m_nTempAction = 0;
-        if ((FindPlayerWanted(-1))->m_WantedLevel == 0) {
+        if (FindPlayerWanted(-1)->m_WantedLevel == 0) {
             float r = RandomFloat(18.0f, 24.0f);
             v->m_autoPilot.m_nCarDrivingStyle = 0;
             v->m_autoPilot.m_nCarMission = 1;
@@ -933,7 +933,7 @@ void GenerateOneRandomCar_431fb0() {
             cruise = (unsigned char)(int)RandomFloat(10.0f, 15.0f);
         CColModel* cm = gModelInfos[v->m_modelIndex]->m_pColModel;
         if (cm->m_vecMax.y - cm->m_vecMin.y > 10.0 || type == 5)
-            cruise = (unsigned char)((int)(cruise * 3) / 4);
+            cruise = (unsigned char)((cruise * 3) / 4);
         if (boat) {
             short m = v->m_modelIndex;
             if (m == 0x1be || m == 0x1c4 || m == 0x1ed)
@@ -965,7 +965,7 @@ void GenerateOneRandomCar_431fb0() {
     }
     // keep the car at least half its length from both nodes
     CColModel* cm = gModelInfos[v->m_modelIndex]->m_pColModel;
-    float half = (float)(cm->m_vecMax.y - cm->m_vecMin.y);
+    float half = (cm->m_vecMax.y - cm->m_vecMin.y);
     half = (float)(half * 0.5 + 1.0);
     {
         CVector a = na->GetPos(), b = nb->GetPos();
@@ -991,7 +991,7 @@ void GenerateOneRandomCar_431fb0() {
     short kk;
     do {
         kk = (short)(rand() % na->m_nNumLinks);
-        next = gPaths.m_pNaviLinks[nodeA.m_wAreaId][(na->field_10) + kk];
+        next = gPaths.m_pNaviLinks[nodeA.m_wAreaId][na->field_10 + kk];
     } while (next == v->m_autoPilot.m_nNextPathNodeInfo);
     v->m_autoPilot.m_nCurrentPathNodeInfo = next;
     if (!gPaths.m_pPathNodes[next >> 10]) {
@@ -1029,7 +1029,7 @@ void GenerateOneRandomCar_431fb0() {
     {
         CAutoPilotNodeAddress n0 = v->m_autoPilot.m_currentAddress, n1 = v->m_autoPilot.m_startingRouteNode;
         CVector lo, t1;
-        ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[(v->m_autoPilot.m_nNextPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nNextPathNodeInfo) & 0x3ff))->ToVector(&lo);
+        ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector(&lo);
         CVector p0 = NodeOf_431(n0)->GetPos();
         CVector u;
         u.x = lo.x - p0.x;
@@ -1041,10 +1041,10 @@ void GenerateOneRandomCar_431fb0() {
         u2.x = lo.x - p1.x;
         u2.y = lo.y - p1.y;
         u2.z = lo.z - p1.z;
-        float f = (float)(d1 / (u2.Magnitude2D() + d1));
+        float f = (d1 / (u2.Magnitude2D() + d1));
         CVector ln;
         if (f > t) {
-            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[(v->m_autoPilot.m_nCurrentPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nCurrentPathNodeInfo) & 0x3ff))->ToVector(&ln);
+            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector(&ln);
             p0 = NodeOf_431(n0)->GetPos();
             CVector e;
             e.x = ln.x - p0.x;
@@ -1056,17 +1056,17 @@ void GenerateOneRandomCar_431fb0() {
             g.x = pos.x - p0.x;
             g.y = pos.y - p0.y;
             g.z = pos.z - p0.z;
-            p = (float)((g.Magnitude2D() + el) / (el + d1));
+            p = ((g.Magnitude2D() + el) / (el + d1));
         } else {
             Func_42fcf0(v);
             n0 = v->m_autoPilot.m_currentAddress;
             p0 = NodeOf_431(n0)->GetPos();
-            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[(v->m_autoPilot.m_nNextPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nNextPathNodeInfo) & 0x3ff))->ToVector(&lo);
+            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff))->ToVector(&lo);
             CVector uu;
             uu.x = lo.x - p0.x;
             uu.y = lo.y - p0.y;
             uu.z = lo.z - p0.z;
-            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[(v->m_autoPilot.m_nCurrentPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nCurrentPathNodeInfo) & 0x3ff))->ToVector(&ln);
+            ((CAutoPilotNodeAddress*)gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff))->ToVector(&ln);
             CVector e;
             e.x = ln.x - p0.x;
             e.y = ln.y - p0.y;
@@ -1086,8 +1086,8 @@ void GenerateOneRandomCar_431fb0() {
             p = 0.0f;
     }
     // link directions, lane offsets and the two lane end points
-    CCarPathLink* cOld = gPaths.m_pNaviNodes[(v->m_autoPilot.m_nNextPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nNextPathNodeInfo) & 0x3ff);
-    CCarPathLink* cNew = gPaths.m_pNaviNodes[(v->m_autoPilot.m_nCurrentPathNodeInfo) >> 10] + ((v->m_autoPilot.m_nCurrentPathNodeInfo) & 0x3ff);
+    CCarPathLink* cOld = gPaths.m_pNaviNodes[v->m_autoPilot.m_nNextPathNodeInfo >> 10] + (v->m_autoPilot.m_nNextPathNodeInfo & 0x3ff);
+    CCarPathLink* cNew = gPaths.m_pNaviNodes[v->m_autoPilot.m_nCurrentPathNodeInfo >> 10] + (v->m_autoPilot.m_nCurrentPathNodeInfo & 0x3ff);
     float nxNew = (float)((char)cNew->dirX * 0.009999999776482582 * v->m_autoPilot.field_25);
     float nyNew = (float)((char)cNew->dirY * 0.009999999776482582 * v->m_autoPilot.field_25);
     float nxOld = (float)((char)cOld->dirX * 0.009999999776482582 * v->m_autoPilot.field_26);
@@ -1123,7 +1123,7 @@ void GenerateOneRandomCar_431fb0() {
     dNew.y = nyNew;
     dNew.z = 0.0f;
     CVector speed;
-    PathPositionAndSpeed(&B, &A, &dNew, &dOld, (float)((float)(unsigned)(gTimeMs - start) / (float)time), time, &pos, &speed);
+    PathPositionAndSpeed(&B, &A, &dNew, &dOld, ((float)(gTimeMs - start) / (float)time), time, &pos, &speed);
     // a probe 2 m towards A, on the ground (or the water) at the node heights
     CVector pr;
     {
@@ -1172,7 +1172,7 @@ void GenerateOneRandomCar_431fb0() {
     v->m_vecMoveSpeed.y = 0.0f;
     v->m_vecMoveSpeed.z = 0.0f;
     CVector sp;
-    sp = ((speed) / (60.0f));
+    sp = (speed / 60.0f);
     float rvx = sp.x - ps.x, rvy = sp.y - ps.y;
     float rpx = pos.x - pc.x, rpy = pos.y - pc.y;
     unsigned char& st = v->m_typeStatus;
@@ -1184,7 +1184,7 @@ void GenerateOneRandomCar_431fb0() {
         st = (st & 7) | 0x10;
     SetClumpPluginInt(v->m_rwObject, 0);
     if (gCheatActive[70] && v->m_nVehicleType == 0)
-        (v)->Func_71d740(gModel);
+        v->Func_71d740(gModel);
     // visibility: seen cars between 150 and the limit (scaled), unseen ones not too far
     CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
     CVector* vp = m ? &m->pos : ((CPlaceable*)v)->m_placement.GetPos();
@@ -1279,7 +1279,7 @@ void GenerateOneRandomCar_431fb0() {
             v->m_vecMoveSpeed.x = (float)(s.x * 0.019999999552965164);
             v->m_vecMoveSpeed.y = (float)(s.y * 0.019999999552965164);
             v->m_vecMoveSpeed.z = (float)(0.019999999552965164 * s.z);
-            if ((IsPlayerInSpecialArea() || gCheatActive[31]) && (v->m_driver))
+            if ((IsPlayerInSpecialArea() || gCheatActive[31]) && v->m_driver)
                 v->m_driver->m_nFourthPedFlags |= 0x800;
             v->m_vehicleLowerFlagBytes[2] |= 8;
         }
@@ -1290,7 +1290,7 @@ void GenerateOneRandomCar_431fb0() {
     } else
         Func_41cf20_41b(v, 0);
     if (type == 0xd || type == 0x18)
-        (v)->ChangeLawEnforcerState(1);
+        v->ChangeLawEnforcerState(1);
     MaybeSetModelDeletable(v->m_modelIndex);
     ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->Func_422310();
 }
@@ -1420,14 +1420,14 @@ void RemoveCarsIfThePoolGetsFull() {
         diff.x = c->x - q->x;
         diff.y = c->y - q->y;
         diff.z = c->z - q->z;
-        float d = (float)sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+        float d = sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
         if (d < best) {
             best = d;
             found = v;
         }
     }
     if (found) {
-        WorldRemove((CEntity*)(found));
+        WorldRemove((CEntity*)found);
         delete (CEntity*)found;
     }
 }

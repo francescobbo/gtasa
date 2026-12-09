@@ -72,7 +72,7 @@ int GetScriptFxHandle(CFxSystem* param_1) {
     }
     gScriptFx[uVar2].m_bUsed = 1;
     gScriptFx[uVar2].m_pFxSystem = (void*)(intptr_t)param_1;
-    return (int)GetScriptThingHandle_488ad0((unsigned int)(uVar2), (unsigned char)(1));
+    return GetScriptThingHandle_488ad0(uVar2, (unsigned char)1);
 }
 
 
@@ -134,7 +134,7 @@ int AddScriptSearchLight(CVector pos, void* veh, float a, float b, float c, floa
     DropRef_4989(&r.m_Housing);
     DropRef_4989(&r.m_Bulb);
     NumberOfScriptSearchLights++;
-    return (int)GetScriptThingHandle_488ad0((unsigned int)i, (unsigned char)2);
+    return GetScriptThingHandle_488ad0((unsigned int)i, (unsigned char)2);
 }
 
 // 0x498b20
@@ -280,7 +280,7 @@ unsigned int Func_498fb0(float x, float y, float z, float toX, float toY, float 
         i++;
     }
     gScrN[i].m_bUsed = 1;
-    int handle = GetScriptThingHandle_488ad0((int)(i), (unsigned char)(3));
+    int handle = GetScriptThingHandle_488ad0((int)i, (unsigned char)3);
     CVector pos = MakeVector(x, y, z);
     CVector to = MakeVector(toX, toY, toZ);
     unsigned char a, b, g, r; // sic: left unset for a type above 8 (the original passes whatever its argument slots hold)
@@ -305,7 +305,7 @@ unsigned int Func_498fb0(float x, float y, float z, float toX, float toY, float 
     g = 0;
     r = 0xff;
 switchD_00499040_default:
-    CCheckpoint* pCheckpoint = Func_74f0c0(handle, (short)type, &pos, &to, radius, r, g, b, a, (short)(0x400), (float)(0.075f), (short)(0));
+    CCheckpoint* pCheckpoint = Func_74f0c0(handle, (short)type, &pos, &to, radius, r, g, b, a, (short)0x400, 0.075f, (short)0);
     gNumScriptThings3_abb9f8_4990 = gNumScriptThings3_abb9f8_4990 + 1;
     gScrN[i].m_Checkpoint = pCheckpoint;
     return (unsigned int)handle;

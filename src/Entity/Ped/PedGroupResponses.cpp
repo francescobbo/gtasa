@@ -333,7 +333,7 @@ float CPedGroup::FindDistanceToFurthestMember() {
         float dx = pos->x - lp->x;
         float dy = pos->y - lp->y;
         float dz = pos->z - lp->z;
-        float d = (float)sqrt(dy * dy + dx * dx + dz * dz);
+        float d = sqrt(dy * dy + dx * dx + dz * dz);
         if (!(d < best))
             best = d;
     }

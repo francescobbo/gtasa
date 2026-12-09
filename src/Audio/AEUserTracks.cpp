@@ -143,7 +143,7 @@ bool FileSeek(FILE* file, int offset, int origin); // 0x548930
 // 0x4ff470
 char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
     int idx = (int)track; // the slot holds the int track index here; it is pointer-sized for the FILE* later
-    if (idx >= (unsigned short)m_nTracks) // sic: a negative track is not rejected
+    if (idx >= m_nTracks) // sic: a negative track is not rejected
         return 0;
     SetUserFilesWorkDir();
     FILE* file = FileOpen("sa-ufiles.dat", "rb");
@@ -173,12 +173,12 @@ int CUserTracks::SelectTrackIndex() {
     if (gMenu.field_ac > 1) {
         gMenu.field_a8 = (int)(((unsigned)gMenu.field_a8 + 1) % count);
         while (IsTrackRemoved(gMenu.field_a8))
-            gMenu.field_a8 = (int)(((unsigned)gMenu.field_a8 + 1) % (unsigned)(unsigned short)m_nTracks);
+            gMenu.field_a8 = (int)(((unsigned)gMenu.field_a8 + 1) % (unsigned)m_nTracks);
         return gMenu.field_a8;
     }
     int track;
     do {
-        int last = (unsigned short)m_nTracks;
+        int last = m_nTracks;
         track = RandomTrackIndex(0, last - 1);
     } while (track == gMenu.field_a8 || IsTrackRemoved(track));
     gMenu.field_a8 = track;
@@ -280,7 +280,7 @@ bool CUserTracks::Initialise() {
 CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
     if (!field_18)
         return 0;
-    if (track >= 0 && track < (unsigned short)m_nTracks &&
+    if (track >= 0 && track < m_nTracks &&
         m_decoderOk[m_pTracks[track].decoder]) {
         char* file = LoadTrackFilename(track);
         if (file) {

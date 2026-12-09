@@ -1281,8 +1281,8 @@ CVector* Func_60b1c0(int i) {
                 close = false;
                 float a = (float)((float)(rand() / 32767.0) * ((double)TWO_PI - 0.0f) + 0.0);
                 float r = (float)((float)(rand() / 32767.0) * (2.0 - 0.0f) + 0.0);
-                v.x = (float)cos(a) * r;
-                v.y = (float)sin(a) * r;
+                v.x = cos(a) * r;
+                v.y = sin(a) * r;
                 v.z = 0.0f;
                 int n = g_c9672c.size();
                 for (int j = 0; j < n; j++) {

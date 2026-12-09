@@ -398,9 +398,9 @@ int Func_612050() {
     float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
     int n = (int)(r * 100.0);
     if (n < 33)
-        return (unsigned short)gModelId;
+        return gModelId;
     if (n < 66)
-        return (unsigned short)gModelId_93ffb0;
+        return gModelId_93ffb0;
     return -1;
 }
 
@@ -482,7 +482,7 @@ void CPedGroupMembership::SetMember(CPed* p, int i) {
                 break;
     }
     if (!(*slot)->IsPlayer())
-        ((*slot)->m_intelligence)->SetPedDecisionMakerType(0);
+        (*slot)->m_intelligence->SetPedDecisionMakerType(0);
 }
 
 // one follow-leader-any-means task per follower (all, or only ped's), a gang wander for the leader
@@ -725,9 +725,9 @@ bool CPedGroupIntelligence::IsGroupResponding() {
 // false when the group event (type 0x47) comes from one of the group's own members
 // 0x613280
 bool CPedGroupIntelligence::IsCurrentEventValid() {
-    if (m_CurrentEvent && (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x47) {
+    if (m_CurrentEvent && ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent->GetEventType() == 0x47) {
         CEvent* in = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
-        if (in->GetSourceEntity() && (in->GetSourceEntity())->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))
+        if (in->GetSourceEntity() && in->GetSourceEntity()->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))
             return false;
     }
     return true;
@@ -784,7 +784,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
     if (l && l->IsAlive())
         l->Teleport(*pos, 0);
-    if (intel.m_CurrentEvent && (((CEventGroupEvent*)intel.m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x4d)
+    if (intel.m_CurrentEvent && ((CEventGroupEvent*)intel.m_CurrentEvent)->m_GroupEvent->GetEventType() == 0x4d)
         return;
     if (l && !(l->m_nPedFlags & 0x100)) {
         CPed** m = membership.members;
@@ -902,7 +902,7 @@ void CPedGroupMembership::RemoveMember(int i) {
             ClearBlip(2, gPedPool->GetRef(*slot));
             (*slot)->m_nThirdPedFlags &= ~0x2000u;
         }
-        ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
+        (*slot)->m_intelligence->RestorePedDecisionMakerType();
         if (leader && leader->m_playerData)
             (*slot)->m_nSecondPedFlags |= 0x100000;
     }
@@ -937,7 +937,7 @@ void CPedGroupMembership::AddFollower(CPed* p) {
                 break;
     }
     if (!(*slot)->IsPlayer())
-        ((*slot)->m_intelligence)->SetPedDecisionMakerType(0);
+        (*slot)->m_intelligence->SetPedDecisionMakerType(0);
     if (!group->field_2d0 && p->m_weapons[p->m_currentWeaponSlot].type == 0) {
         int model = Func_612050();
         if (model != -1)

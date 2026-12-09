@@ -15,7 +15,7 @@ void CMentalState::IncrementAnger(char a0) {
             timer.start = gTimeMs;
             timer.reset = 0;
         }
-        if (((unsigned)(timer.length + timer.start) <= gTimeMs)) {
+        if (((timer.length + timer.start) <= gTimeMs)) {
             timer.start = gTimeMs;
             timer.length = 3000;
             timer.set = 1;
@@ -34,7 +34,7 @@ void CPedIntelligence::IncrementAngerAtPlayer(char a0) {
             m_mentalState.timer.start = gTimeMs;
             m_mentalState.timer.reset = 0;
         }
-        if (((unsigned)(m_mentalState.timer.length + m_mentalState.timer.start) <= gTimeMs)) {
+        if (((m_mentalState.timer.length + m_mentalState.timer.start) <= gTimeMs)) {
             m_mentalState.timer.start = gTimeMs;
             m_mentalState.timer.length = 3000;
             m_mentalState.timer.set = 1;

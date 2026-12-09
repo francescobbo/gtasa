@@ -202,7 +202,7 @@ void CFire::ProcessFire() {
             field_24->Func_4b1ca0(&p);
         }
     }
-    if ((!field_10 || ((char)field_10->m_typeStatus & 7) != 2) && !FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->m_pFire && !((FindPlayerPed(-1))->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
+    if ((!field_10 || ((char)field_10->m_typeStatus & 7) != 2) && !FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->m_pFire && !(FindPlayerPed(-1)->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
         CVector* pp = EntityPos_54a2(FindPlayerPed(-1));
         float dx = pp->x - pos.x, dy = pp->y - pos.y, dz = pp->z - pos.z;
         if (dz * dz + dx * dx + dy * dy < 1.2f)
@@ -286,7 +286,7 @@ void CFire::ProcessFire() {
     }
     if (field_24) {
         float frac = field_1c - (int)field_1c;
-        float t = (float)((double)(unsigned)(field_18 - gTimeMs) / 3500.0);
+        float t = (float)((double)(field_18 - gTimeMs) / 3500.0);
         field_24->SetConstTime(1, t <= frac ? t : frac);
     }
     bool light;
@@ -442,7 +442,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 float len = sqrtf(diff.x * diff.x + diff.y * diff.y);
                 if (len < 6.0f) {
                     sum = records[i].field_1c + sum;
-                    float cl = (float)ceil(records[i].field_1c);
+                    float cl = ceil(records[i].field_1c);
                     cnt += (int)cl;
                     remaining--;
                     used[i] = 1;

@@ -310,7 +310,7 @@ void Func_54e510() {
         Func_6f8ff0();
     }
     RenderWeaponEffects();
-    if (gReplayMode != 1 && !(*(short*)&(CPad::GetPad(0))->field_10e))
+    if (gReplayMode != 1 && !(*(short*)&CPad::GetPad(0)->field_10e))
         FindPlayerPed(-1)->RenderAimedAtPedMarker();
     Func_7531a0();
     Func_45e5a0();
@@ -430,9 +430,9 @@ void Func_54e9a0() {
     else if (!a)
         *(int*)c = 0;
     else {
-        c[0] = (unsigned char)((int)((unsigned char)g_ccef34 * a) / (int)a);
-        c[1] = (unsigned char)((int)((unsigned char)g_ccef35 * a) / (int)a);
-        c[2] = (unsigned char)((int)((unsigned char)g_ccef36 * a) / (int)a);
+        c[0] = (unsigned char)(((unsigned char)g_ccef34 * a) / a);
+        c[1] = (unsigned char)(((unsigned char)g_ccef35 * a) / a);
+        c[2] = (unsigned char)(((unsigned char)g_ccef36 * a) / a);
         c[3] = (unsigned char)a;
     }
     CRect r;
@@ -459,7 +459,7 @@ void Func_54eaf0() {
         return;
     AudioEngine.Service();
     float a = gFov * (PI / 360.0f);
-    float t = (float)tan(a);
+    float t = tan(a);
     CameraSize(gRwCamera, 0, t, g_ccef30);
     Func_766fe0(gRwCamera);
     RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);
@@ -562,7 +562,7 @@ void Func_54ecc0(void* arg) {
         }
         if (menuFrame) {
             Func_734240();
-            float t = (float)tan((float)(gFov * (PI / 360.0f))); // half-angle rounded to float (0x54eef8)
+            float t = tan((gFov * (PI / 360.0f))); // half-angle rounded to float (0x54eef8)
             CameraSize(gRwCamera, 0, t, g_ccef30);
             Func_766fe0(gRwCamera);
             RwCameraClear(gRwCamera, (RwRGBA *)gClearColours, 2);

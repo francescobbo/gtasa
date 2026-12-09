@@ -145,7 +145,7 @@ RpAtomic* SetAtomicModelCB_5471e0(RpAtomic* atomic, void* clump) {
     GetNameAndDamage_547130(GetFrameNodeName(atomic->parent), name, &damaged);
     SetAtomicRenderCB(atomic, 0);
     if (damaged)
-        (mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic(atomic);
+        mi->AsDamageAtomicModelInfoPtr()->SetDamagedAtomic(atomic);
     else
         mi->SetAtomic(atomic);
     RpClumpRemoveAtomic((RpClump *)clump, atomic);

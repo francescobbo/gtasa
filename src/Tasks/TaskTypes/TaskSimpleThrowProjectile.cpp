@@ -61,7 +61,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (c) {
         CEvent* o = c;
         int r = c->GetEventType();
-        if (r == 9 && (((((CEventDamage*)o)->response.field_8) && ((CEventDamage*)o)->m_bAddToEventGroup) || ((CEventDamage*)o)->m_bFallDown)) {
+        if (r == 9 && ((((CEventDamage*)o)->response.field_8 && ((CEventDamage*)o)->m_bAddToEventGroup) || ((CEventDamage*)o)->m_bFallDown)) {
             if (m_Anim) {
                 m_Anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                 m_Anim->blendDelta = -4.0f;

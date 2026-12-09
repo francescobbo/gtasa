@@ -77,7 +77,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
     diff.x = b.x - a.x;
     diff.y = b.y - a.y;
     diff.z = b.z - a.z;
-    float dist = (float)sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    float dist = sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
 
     CVector dir = diff;
     float half = (float)0.5;
@@ -109,9 +109,9 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
         CWanted* wanted = FindPlayerWanted(-1);
         if (wanted->AreArmyRequired()) {
             modelId = 433; // barracks
-        } else if ((FindPlayerWanted(-1))->AreFbiRequired()) {
+        } else if (FindPlayerWanted(-1)->AreFbiRequired()) {
             modelId = 490; // fbiranch
-        } else if ((FindPlayerWanted(-1))->AreSwatRequired()) {
+        } else if (FindPlayerWanted(-1)->AreSwatRequired()) {
             modelId = 427; // enforcer
         } else {
             modelId = GetLoadedCopCar(0);
@@ -255,7 +255,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                     RwObject* rwObj = veh->m_rwObject;
                     if (rwObj) {
-                        RwMatrix* rwMat = &(rwObj->parent)->modelling;
+                        RwMatrix* rwMat = &rwObj->parent->modelling;
                         CMatrix* entMat = veh->m_matrix;
                         if (!entMat) {
                             ((CPlaceable*)veh)->m_placement.UpdateRwMatrix(rwMat); // 0x560070 reads this+0xc: the placement at +4
@@ -266,7 +266,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                     veh->m_nDoorLock = 1;
                     JoinCarWithRoadSystem(veh);
-                    (veh->m_vehicleLowerFlagBytes[0]) |= 0x40;
+                    veh->m_vehicleLowerFlagBytes[0] |= 0x40;
                     veh->m_autoPilot.m_speed = 0.0f;
                     veh->m_vehicleFlagBytes[0] &= 0xe7;
                     bool onFire = false;
@@ -435,7 +435,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
 // 0x467280
 void GenerateRoadBlocks() {
-    if (!(FindPlayerWanted(-1))->m_ChanceOnRoadBlock || !FindPlayerVehicle(-1, false))
+    if (!FindPlayerWanted(-1)->m_ChanceOnRoadBlock || !FindPlayerVehicle(-1, false))
         gRoadBlocksActive = 0;
     else {
         if (!gRoadBlocksActive)
@@ -459,14 +459,14 @@ void GenerateRoadBlocks() {
             dy = FindPlayerCoors_560ce0(&t, -1)->y - ny;
             if (dy <= -90.0f || 90.0f <= dy)
                 goto far;
-            if (!((float)sqrt(dx * dx + dy * dy) < 90.0f))
+            if (!(sqrt(dx * dx + dy * dy) < 90.0f))
                 goto far;
             if (gRoadBlockDone[i])
                 continue;
             gRoadBlockDone[i] = 1;
             {
                 int r = rand() & 0x7f;
-                if (r >= (*(unsigned short*)&(FindPlayerWanted(-1))->m_ChanceOnRoadBlock))
+                if (r >= (*(unsigned short*)&FindPlayerWanted(-1)->m_ChanceOnRoadBlock))
                     continue;
                 float width;
                 CVector dir;
@@ -552,7 +552,7 @@ void GenerateRoadBlocks() {
     mid.z = 0.5 * (q->a.z + q->b.z);
     CVector* p = FindPlayerCoors_560ce0(&t, -1);
     float dx = mid.x - p->x, dy = mid.y - p->y, dz = mid.z - p->z;
-    float d = (float)sqrt(dx * dx + dy * dy + dz * dz);
+    float d = sqrt(dx * dx + dy * dy + dz * dz);
     if (90.0f <= d)
         q->armed = 1;
     else if (q->armed) {

@@ -61,9 +61,9 @@ bool CTaskSimpleCarWaitToSlowDown::ProcessPed(CPed* ped) {
         case 0:
             if (m_TargetVehicle->CanPedStepOutCar(0))
                 return true;
-            return (m_TargetVehicle)->CanPedJumpOutCar(ped);
+            return m_TargetVehicle->CanPedJumpOutCar(ped);
         case 1:
-            return (m_TargetVehicle)->CanPedStepOutCar(0);
+            return m_TargetVehicle->CanPedStepOutCar(0);
     }
     return false;
 }

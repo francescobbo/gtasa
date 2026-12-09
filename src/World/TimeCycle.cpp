@@ -220,7 +220,7 @@ static inline CVector* PlaceablePos_578e(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
 static inline unsigned short Mix16_578e(unsigned char t, float s, unsigned short v, float inv) {
-    return (unsigned short)(int)((float)(t * s) + (float)(v * inv));
+    return (unsigned short)(int)((t * s) + (v * inv));
 }
 static inline bool NoAmbient_578e(int i) { return !gTimeCyc[0][i] && !gTimeCyc_c0f0d0[0][i] && !gTimeCyc_c0f018[0][i]; }
 
@@ -257,7 +257,7 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
     int next = (cur + 1) % 8;
     gOldWeather_c0fd18 = gOldWeather;
     gNewWeather_c0fd1c = gNewWeather;
-    float hb = (float)((time - gTimeCycleHours_940840[cur]) / (gTimeCycleHours_940840[cur + 1] - gTimeCycleHours_940840[cur]));
+    float hb = ((time - gTimeCycleHours_940840[cur]) / (gTimeCycleHours_940840[cur + 1] - gTimeCycleHours_940840[cur]));
     float ha = 1.0f - hb;
     float wb = gInterp;
     int exType = 0, exHour = 0;
@@ -368,53 +368,53 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
             out->m_nSkyBottomBlue = Mix16_578e(gTimeCyc_c0edf0[0][i], s, out->m_nSkyBottomBlue, inv);
         }
         if ((int)gTimeCyc_c0dcb0[0][i] != -1) {
-            out->m_fWater[0] = (float)(out->m_fWater[0] * inv) + (float)(gTimeCyc_c0dcb0[0][i] * s);
-            out->m_fWater[1] = (float)(gTimeCyc_c0dbf8[0][i] * s) + (float)(out->m_fWater[1] * inv);
-            out->m_fWater[2] = (float)(gTimeCyc_c0db40[0][i] * s) + (float)(inv * out->m_fWater[2]);
-            out->m_fWater[3] = (float)(gTimeCyc_c0da88[0][i] * s) + (float)(out->m_fWater[3] * inv);
+            out->m_fWater[0] = (out->m_fWater[0] * inv) + (gTimeCyc_c0dcb0[0][i] * s);
+            out->m_fWater[1] = (gTimeCyc_c0dbf8[0][i] * s) + (out->m_fWater[1] * inv);
+            out->m_fWater[2] = (gTimeCyc_c0db40[0][i] * s) + (inv * out->m_fWater[2]);
+            out->m_fWater[3] = (gTimeCyc_c0da88[0][i] * s) + (out->m_fWater[3] * inv);
         }
         if ((int)gTimeCyc_c0f5d8[0][i] != -1) {
-            out->m_fAmbientRed = (float)(gTimeCyc_c0f5d8[0][i] * s) + (float)(inv * out->m_fAmbientRed);
-            out->m_fAmbientGreen = (float)(gTimeCyc_c0f520[0][i] * s) + (float)(out->m_fAmbientGreen * inv);
-            out->m_fAmbientBlue = (float)(gTimeCyc_c0f468[0][i] * s) + (float)(inv * out->m_fAmbientBlue);
+            out->m_fAmbientRed = (gTimeCyc_c0f5d8[0][i] * s) + (inv * out->m_fAmbientRed);
+            out->m_fAmbientGreen = (gTimeCyc_c0f520[0][i] * s) + (out->m_fAmbientGreen * inv);
+            out->m_fAmbientBlue = (gTimeCyc_c0f468[0][i] * s) + (inv * out->m_fAmbientBlue);
         }
         if ((int)gTimeCyc_c0f3b0[0][i] != -1) {
-            out->m_fAmbientRed_Obj = (float)(gTimeCyc_c0f3b0[0][i] * s) + (float)(inv * out->m_fAmbientRed_Obj);
-            out->m_fAmbientGreen_Obj = (float)(gTimeCyc_c0f2f8[0][i] * s) + (float)(out->m_fAmbientGreen_Obj * inv);
-            out->m_fAmbientBlue_Obj = (float)(gTimeCyc_c0f240[0][i] * s) + (float)(out->m_fAmbientBlue_Obj * inv);
+            out->m_fAmbientRed_Obj = (gTimeCyc_c0f3b0[0][i] * s) + (inv * out->m_fAmbientRed_Obj);
+            out->m_fAmbientGreen_Obj = (gTimeCyc_c0f2f8[0][i] * s) + (out->m_fAmbientGreen_Obj * inv);
+            out->m_fAmbientBlue_Obj = (gTimeCyc_c0f240[0][i] * s) + (out->m_fAmbientBlue_Obj * inv);
         }
         short fc = (&gTimeCyc_c0e3e0[0][0])[i];
         if (fc != -1) {
             float v = out->m_fFarClip <= (float)fc ? out->m_fFarClip : (float)fc;
-            out->m_fFarClip = (float)(v * s) + (float)(out->m_fFarClip * inv);
+            out->m_fFarClip = (v * s) + (out->m_fFarClip * inv);
         }
         short fs = (&gTimeCyc_c0e270[0][0])[i];
         if (fs != -1)
-            out->m_fFogStart = (float)(fs * s) + (float)(out->m_fFogStart * inv);
+            out->m_fFogStart = (fs * s) + (out->m_fFogStart * inv);
         if ((int)gTimeCyc_c0d9d0[0][i] != -1) {
-            out->m_fPostFx[0] = (float)(gTimeCyc_c0d9d0[0][i] * s) + (float)(out->m_fPostFx[0] * inv);
-            out->m_fPostFx[1] = (float)(gTimeCyc_c0d918[0][i] * s) + (float)(out->m_fPostFx[1] * inv);
-            out->m_fPostFx[2] = (float)(gTimeCyc_c0d860[0][i] * s) + (float)(out->m_fPostFx[2] * inv);
-            out->m_fPostFx[3] = (float)(gTimeCyc_c0d7a8[0][i] * s) + (float)(inv * out->m_fPostFx[3]);
+            out->m_fPostFx[0] = (gTimeCyc_c0d9d0[0][i] * s) + (out->m_fPostFx[0] * inv);
+            out->m_fPostFx[1] = (gTimeCyc_c0d918[0][i] * s) + (out->m_fPostFx[1] * inv);
+            out->m_fPostFx[2] = (gTimeCyc_c0d860[0][i] * s) + (out->m_fPostFx[2] * inv);
+            out->m_fPostFx[3] = (gTimeCyc_c0d7a8[0][i] * s) + (inv * out->m_fPostFx[3]);
         }
         if ((int)gTimeCyc_c0d6f0[0][i] != -1) {
-            out->m_fPostFx[4] = (float)(inv * out->m_fPostFx[4]) + (float)(gTimeCyc_c0d6f0[0][i] * s);
-            out->m_fPostFx[5] = (float)(gTimeCyc_c0d638[0][i] * s) + (float)(out->m_fPostFx[5] * inv);
-            out->m_fPostFx[6] = (float)(gTimeCyc_c0d580[0][i] * s) + (float)(out->m_fPostFx[6] * inv);
-            out->m_fPostFx[7] = (float)(gTimeCyc_c0d4c8[0][i] * s) + (float)(out->m_fPostFx[7] * inv);
+            out->m_fPostFx[4] = (inv * out->m_fPostFx[4]) + (gTimeCyc_c0d6f0[0][i] * s);
+            out->m_fPostFx[5] = (gTimeCyc_c0d638[0][i] * s) + (out->m_fPostFx[5] * inv);
+            out->m_fPostFx[6] = (gTimeCyc_c0d580[0][i] * s) + (out->m_fPostFx[6] * inv);
+            out->m_fPostFx[7] = (gTimeCyc_c0d4c8[0][i] * s) + (out->m_fPostFx[7] * inv);
         }
     }
     if (lodBox) {
         float k = (float)(lodBox->lodDistMult * 0.03125);
-        out->m_fLodDistMult = (float)(k * lodStr) + (float)((one - lodStr) * out->m_fLodDistMult);
+        out->m_fLodDistMult = (k * lodStr) + ((one - lodStr) * out->m_fLodDistMult);
     }
     if (fc1) {
         float v = out->m_fFarClip <= (float)fc1->farClip ? out->m_fFarClip : (float)fc1->farClip;
-        out->m_fFarClip = (float)((one - fcStr1) * out->m_fFarClip) + (float)(v * fcStr1);
+        out->m_fFarClip = ((one - fcStr1) * out->m_fFarClip) + (v * fcStr1);
     }
     if (fc2) {
         float v = out->m_fFarClip <= (float)fc2->farClip ? out->m_fFarClip : (float)fc2->farClip;
-        out->m_fFarClip = (float)((one - fcStr2) * out->m_fFarClip) + (float)(v * fcStr2);
+        out->m_fFarClip = ((one - fcStr2) * out->m_fFarClip) + (v * fcStr2);
     }
 
     bool fade;
@@ -487,12 +487,12 @@ void CalcColoursForPoint(CVector pos, CColourSet* out) {
         }
     }
     {
-        unsigned char b = (unsigned char)(int)((float)(gTable_940860[cur] * ha) + (float)(gTable_940860[next] * hb));
+        unsigned char b = (unsigned char)(int)((gTable_940860[cur] * ha) + (gTable_940860[next] * hb));
         float inv = one - gUnderWaterness;
         float a = b * inv;
-        gFogCol.r = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
-        gFogCol.g = (unsigned char)(int)((float)(gCurColours_c0f6a0.m_nSkyBottomGreen * gUnderWaterness) + a);
-        gFogCol.b = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
+        gFogCol.r = (unsigned char)(int)((gCurColours_c0f6a0.m_nSkyBottomRed * gUnderWaterness) + a);
+        gFogCol.g = (unsigned char)(int)((gCurColours_c0f6a0.m_nSkyBottomGreen * gUnderWaterness) + a);
+        gFogCol.b = (unsigned char)(int)(a + (gCurColours_c0f6a0.m_nSkyBottomBlue * gUnderWaterness));
     }
     out->field_18[0] = out->m_fAmbientRed;
     out->field_18[1] = out->m_fAmbientGreen;

@@ -248,7 +248,7 @@ void CPed::ProcessBuoyancy() {
         if (stop)
             return;
     }
-    float f = (float)pow(0.9f, gTimeStep);
+    float f = pow(0.9f, gTimeStep);
     m_vecMoveSpeed.x = f * m_vecMoveSpeed.x;
     m_vecMoveSpeed.y = m_vecMoveSpeed.y * f;
     if (m_vecMoveSpeed.z < 0.0f)
@@ -263,10 +263,10 @@ void CPed::SetPedDefaultDecisionMaker() {
             this->m_intelligence->SetPedDecisionMakerType((int)(signed char)this->m_pedStats->m_nDefaultDecisionMaker);
             return;
         }
-        this->m_intelligence->SetPedDecisionMakerType((int)(-1));
+        this->m_intelligence->SetPedDecisionMakerType((-1));
         return;
     }
-    this->m_intelligence->SetPedDecisionMakerType((int)(-2));
+    this->m_intelligence->SetPedDecisionMakerType((-2));
     return;
 }
 
@@ -333,7 +333,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     int k;
 
     if (!veh) {
-        veh = (((CEntity*)this->m_pVehicle));
+        veh = ((CEntity*)this->m_pVehicle);
         if (!veh)
             return false;
     }
@@ -384,7 +384,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     if (!ok) {
         // side candidates: the ped's own offset projected on the vehicle's first axis, then the sweep
         float off = -vi->m_vecMin.z < vi->m_vecMax.z ? vi->m_vecMax.z : -vi->m_vecMin.z;
-        float dist = (float)(fabs(m->right.z) * off + (vi->m_vecMin.x - (float)0.35499998927116394));
+        float dist = (fabs(m->right.z) * off + (vi->m_vecMin.x - (float)0.35499998927116394));
         if (door == 8 || door == 9)
             dist = (float)0.35499998927116394 + vi->m_vecMax.x;
         float dot = dist - (m->right.z * (pedPos.z - vehPos.z) + m->right.x * (pedPos.x - vehPos.x) +
@@ -497,7 +497,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.x = 0;
         *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.y = 0;
         *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.z = 0;
-        *(float*)&((CVehicle*)veh)->m_vecMoveSpeed.z = 0.0f + 0.02f;
+        *(&((CVehicle*)veh)->m_vecMoveSpeed.z) = 0.0f + 0.02f;
         return true;
     }
     this->m_nThirdPedFlags |= 1;
@@ -514,7 +514,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.x = 0;
         *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.y = 0;
         *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.z = 0;
-        *(float*)&((CVehicle*)veh)->m_vecMoveSpeed.z = 0.0f - (float)0.05000000074505806;
+        *(&((CVehicle*)veh)->m_vecMoveSpeed.z) = 0.0f - (float)0.05000000074505806;
     }
     return true;
 }
@@ -536,11 +536,11 @@ void CPed::MoveToNearbyFreeSpot() {
         CVector p = CVector(ref->x - (float)3.5, y, z);
         for (int ix = 15; ix != 0; ix--) {
             Func_624a40(&p);
-            if (TestSphereAgainstWorld(p, (float)0.6f, this, 1, 0, 0, 1, 0, 0) == 0) {
+            if (TestSphereAgainstWorld(p, 0.6f, this, 1, 0, 0, 1, 0, 0) == 0) {
                 ref = this->GetPosition();
                 float d = (p.z - ref->z) * (p.z - ref->z) + (p.x - ref->x) * (p.x - ref->x) +
                           (p.y - ref->y) * (p.y - ref->y);
-                lastProbe = TestSphereAgainstWorld(p, (float)0.6f, this, 0, 1, 0, 0, 0, 0);
+                lastProbe = TestSphereAgainstWorld(p, 0.6f, this, 0, 1, 0, 0, 0, 0);
                 if (lastProbe == 0) {
                     if (d < best1) {
                         best1 = (int)d;
@@ -654,10 +654,10 @@ long double CPed::Func_5fd6a0(float param_2) {
                 this->m_playerData->m_fFPSMoveHeading = -HALF_PI;
             }
         } else {
-            fVar5 = (long double)GetRadianAngleBetweenPoints_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
+            fVar5 = (long double)GetRadianAngleBetweenPoints_54cae0((float)0, (float)0, (-fVar2), ((float)(int)sVar3));
             this->m_playerData->m_fFPSMoveHeading = (float)fVar5;
         }
-        fVar5 = (long double)LimitAngle((float)(this->m_playerData->m_fFPSMoveHeading + param_2));
+        fVar5 = (long double)LimitAngle((this->m_playerData->m_fFPSMoveHeading + param_2));
         return fVar5;
     }
     return (long double)0;

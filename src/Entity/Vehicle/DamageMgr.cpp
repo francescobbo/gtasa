@@ -289,7 +289,7 @@ unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, CAutomobi
         switch (cVar2) {
             case '\0':
             case '\x01':
-                param_3->m_doors[uVar3].Open((float)(0.0));
+                param_3->m_doors[uVar3].Open((float)0.0);
                 param_1->m_aDoorsStatus[uVar3] = 2;
                 return 1;
             case '\x02':
@@ -367,7 +367,7 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
         case 3:
         case 4:
             if (this->ProgressDoorDamage((unsigned char)sub, param_2) & 0xff)
-                (param_2)->SetDoorDamage((unsigned char)sub, 0);
+                param_2->SetDoorDamage((unsigned char)sub, 0);
             return 1;
         case 5:
             this->m_nLightsStatus =
@@ -376,9 +376,9 @@ unsigned int CDamageManager::ApplyDamage(CAutomobile* vehicle, int comp, float p
         case 0:
             if (this->ProgressPanelDamage(sub) & 0xff) {
                 if (group == 0)
-                    (param_2)->SetBumperDamage((unsigned char)sub, 0);
+                    param_2->SetBumperDamage((unsigned char)sub, 0);
                 else
-                    (param_2)->SetPanelDamage((unsigned char)sub, 0);
+                    param_2->SetPanelDamage((unsigned char)sub, 0);
             }
     }
     return 1;

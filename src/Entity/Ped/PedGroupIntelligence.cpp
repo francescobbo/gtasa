@@ -122,14 +122,14 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup() {
     if (!(FindPlayerWanted(-1)->m_Flags & 4)) // +0x1e flags
         return;
     CPedGroup* g = group;
-    if (m_CurrentEvent && (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x4d)
+    if (m_CurrentEvent && ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent->GetEventType() == 0x4d)
         return;
-    if (m_CurrentEvent && (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x36)
+    if (m_CurrentEvent && ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent->GetEventType() == 0x36)
         return;
     if (g->membership.leader != FindPlayerPed(-1)) {
         if (!m_CurrentEvent)
             return;
-        CEntity* src = (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetSourceEntity();
+        CEntity* src = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent->GetSourceEntity();
         if (!src || src->m_type != 3)
             return;
         CPedGroup* other = FindPedGroupOf((CPed*)src);

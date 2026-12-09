@@ -28,7 +28,7 @@ bool CTaskSimpleSay::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 bool CTaskSimpleSay::ProcessPed(CPed* p) {
     CPed* ped = p;
     if (!m_Timer.set) {
-        m_Timer.start = (unsigned)gTimeMs;
+        m_Timer.start = gTimeMs;
         m_Timer.length = m_Duration;
         m_Timer.set = true;
     }
@@ -36,10 +36,10 @@ bool CTaskSimpleSay::ProcessPed(CPed* p) {
     if (!m_Timer.set)
         return false;
     if (m_Timer.reset) {
-        m_Timer.start = (unsigned)gTimeMs;
+        m_Timer.start = gTimeMs;
         m_Timer.reset = false;
     }
-    return m_Timer.start + m_Timer.length <= (unsigned)gTimeMs;
+    return m_Timer.start + m_Timer.length <= gTimeMs;
 }
 
 // 0x493da0 target: ??_GCTaskSimpleSay@@UAEPAXI@Z

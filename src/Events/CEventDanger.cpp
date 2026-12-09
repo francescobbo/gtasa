@@ -18,14 +18,14 @@ int CEventDanger::GetEventPriority() { return 20; }
 // 0x4ba010
 CEventDanger::CEventDanger(CEntity* entity, float f) : m_dangerFrom(entity) {
     if (m_dangerFrom)
-        m_dangerFrom->RegisterReference((CEntity**)&m_dangerFrom);
+        m_dangerFrom->RegisterReference((&m_dangerFrom));
     m_dangerRadius = f;
 }
 
 // 0x4ba0b0
 CEventDanger::~CEventDanger() {
     if (m_dangerFrom)
-        m_dangerFrom->CleanUpOldReference((CEntity**)&m_dangerFrom);
+        m_dangerFrom->CleanUpOldReference((&m_dangerFrom));
 }
 
 // 0x4ba110

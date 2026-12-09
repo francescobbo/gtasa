@@ -925,7 +925,7 @@ void CBoat::Teleport(CVector pos, char param_5) {
         this->m_matrix->pos.z = pos.z;
     }
     if (param_5 != '\0') {
-        ((CEntity*)(param_1))->SetOrientation(0.0f, 0.0f, 0.0f);
+        ((CEntity*)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
     }
     this->m_vecMoveSpeed.x = 0.0f;
     this->m_vecMoveSpeed.y = 0.0f;
@@ -975,8 +975,8 @@ CBoat::~CBoat() {
 void CBoat::DisplayHandlingData() {
     char local_44[64];
 
-    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(m_pHandling->m_transmissionData.m_EngineAcceleration * m_pHandling->m_fMass));
-    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)m_pHandling->m_fSteeringLock);
+    sprintf((char*)local_44, (const char*)"Thrust %3.2f", (double)(m_pHandling->m_transmissionData.m_EngineAcceleration * m_pHandling->m_fMass));
+    sprintf((char*)local_44, (const char*)"Rudder Angle  %3.2f", (double)m_pHandling->m_fSteeringLock);
     return;
 }
 
@@ -1184,10 +1184,10 @@ void CBoat::ProcessControl() {
         this->m_vecMoveSpeed.y = 0.0f;
         CMatrix* m = this->m_matrix;
         if (this->m_LockedHeading == -9999.99f) {
-            this->m_LockedHeading = m ? (float)atan2(-m->up.x, m->up.y) : this->m_placement.heading;
+            this->m_LockedHeading = m ? atan2(-m->up.x, m->up.y) : this->m_placement.heading;
             return;
         }
-        float heading = m ? (float)atan2(-m->up.x, m->up.y) : this->m_placement.heading;
+        float heading = m ? atan2(-m->up.x, m->up.y) : this->m_placement.heading;
         float turn = this->m_LockedHeading - heading;
         CVector* pp = PosOf_6f3(this);
         CVector saved = *pp;
@@ -1254,7 +1254,7 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     RwFrame* dst = RwFrameCreate();
     RwObject* r = (RwObject*)RpAtomicClone((RpAtomic *)out) /* the original reuses the dead argument slot for 'out' */;
     dst->modelling = *fr; // rep movsd of the 64-byte matrix
-    RpAtomicSetFrame((RpAtomic *)(((intptr_t)r)), dst);
+    RpAtomicSetFrame((RpAtomic *)((intptr_t)r), dst);
     SetAtomicRenderCB((RpAtomic*)r, 0);
     ((CEntity*)obj)->AttachToRwObject(r, true);
 

@@ -234,14 +234,14 @@ void RenderAtomicWithAlpha_766b30(RpAtomic* atomic, int alpha) {
 void Func_766ca0(char* e) {
     typedef void (*RS)(int, int);
     if (e[0x12] & 4)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)2);
 }
 
 // 0x766cc0
 void Func_766cc0(char* e) {
     typedef void (*RS)(int, int);
     if (e[0x12] & 4)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
 }
 
 // the same, additive (dest blend 2) for entities with flag 4 at +0x12
@@ -249,10 +249,10 @@ void Func_766cc0(char* e) {
 void Func_766ce0(CBaseModelInfo* e, RpAtomic* atomic, int alpha) {
     typedef void (*RS)(int, int);
     if (e->m_nFlags & 4)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)2);
     RenderAtomicWithAlpha_766b30(atomic, alpha);
     if (e->m_nFlags & 4)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
 }
 
 // 0x766d30
@@ -266,10 +266,10 @@ RpAtomic* RenderClumpAtomicWithAlpha_766d30(RpAtomic* atomic, void* data) {
 void RenderClumpWithAlpha_766d60(CBaseModelInfo* model, RwObject* clump, int alpha) {
     typedef void (*RS)(int, int);
     if (model->m_nFlags & 4)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)2);
     RpClumpForAllAtomics((RpClump *)clump, RenderClumpAtomicWithAlpha_766d30, &alpha);
     if (model->m_nFlags & 4)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
 }
 
 __declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags); // 0x766db0
@@ -373,15 +373,15 @@ void Func_767260(void* obj, float dist) {
     typedef void (*RS)(int, int);
     if (!e->m_rwObject)
         return;
-    CBaseModelInfo* model = gModelInfos[static_cast<short>(e->m_modelIndex)];
+    CBaseModelInfo* model = gModelInfos[e->m_modelIndex];
     if (model->m_nFlags & 8)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(0));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)0);
     if (e->m_flags & 0x8000) {
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)0);
         int alpha = GetObjectFadeAlpha_766bb0(model, e, dist);
         e->m_flags |= 0x2000;
         if (!(e->m_flags & 0x8000000))
-            gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
+            gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)1);
         bool lighting = e->SetupLighting();
         RwObject* object = e->m_rwObject;
         if (object->type == 1)
@@ -391,16 +391,16 @@ void Func_767260(void* obj, float dist) {
         e->RemoveLighting(lighting);
         e->m_flags &= ~0x2000;
         if (!(e->m_flags & 0x8000000))
-            gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(2));
+            gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)2);
     } else {
         if (!gCurrArea && !(model->m_nFlags & 8))
-            gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(100));
+            gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)100);
         else
-            gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0));
+            gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)0);
         RenderOneEntity_569290(e);
     }
     if (model->m_nFlags & 8)
-        gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(1));
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)1);
 }
 // 0x767220
 int GetClumpPluginInt(void* obj) { return RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->alpha; }
@@ -706,9 +706,9 @@ typedef int (*RenderStateSet_768)(int state, int value);
 // sorted list 1, the largest key first, with back-face culling off (render state 0x14 cull mode 1, then 2)
 // 0x768500
 void Func_768500() {
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)1);
     CallAllBackwards_768(gAlphaBoatAtomicList);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(2));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)2);
 }
 // 0x768560
 void Func_768560() {
@@ -723,18 +723,18 @@ void Func_762b10(); // 0x762b10
 // 0x768070
 void Func_768070() {
     typedef void (*RS)(int, int);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(0));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)(5));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)5);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)1);
     Func_762be0();
     Func_762b10();
     CallAllBackwards_768(gAlphaReallyDrawLastList);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)(0));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)0);
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
@@ -770,12 +770,12 @@ void FreeRenderBuffers_54b() {
 // 0x7676a0
 void RenderPedWeapons() {
     typedef void (*RS)(int, int);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)(5));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)(0x14));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xe, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(10, (void*)(intptr_t)5);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)6);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)0x14);
     for (CLinkNode<CPed*>* n = gWeaponPedsForPC.usedTail.prev; n != &gWeaponPedsForPC.usedHead; n = n->prev) {
         CPed* ped = n->data;
         if (!ped || !ped->m_pWeaponObject)
@@ -795,7 +795,7 @@ void RenderPedWeapons() {
         RwFrameUpdateObjects(frame);
         RpClumpRender((RpClump *)ped->m_pWeaponObject);
         int t = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
-        if ((GetWeaponInfo_7771e0(t, ped->GetCurrentWeaponSkill()))->flags >> 11 & 1) {
+        if (GetWeaponInfo_7771e0(t, ped->GetCurrentWeaponSkill())->flags >> 11 & 1) {
             RwMatrix* l = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + RpHAnimIDGetIndex((RpHAnimHierarchy *)h, 0x22);
             memcpy(&frame->modelling,l, 0x40);
             RwMatrixRotate(&frame->modelling,&gLeftGunAxis_94d8a8, 180.0f, (RwOpCombineType)1);
@@ -1004,7 +1004,7 @@ bool Func_7684a0(void* a, float key) {
 RpAtomic* Func_768720(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c < g_d14040) {
         RpClump* clump = atomic->clump;
-        RwFrame* clumpFrame = (clump)->object.parent;
+        RwFrame* clumpFrame = clump->object.parent;
         RwMatrix* pos = RwFrameGetLTM(atomic->parent);
         RwMatrix* m = RwFrameGetLTM(clumpFrame);
         CVector* cam = gCameraPosition;
@@ -1028,7 +1028,7 @@ RpAtomic* Func_768720(RpAtomic* atomic) {
 RpAtomic* Func_7687e0(RpAtomic* atomic) {
     if (gVehicleCameraDistanceSquared_d1402c < g_d14048) {
         RpClump* clump = atomic->clump;
-        RwFrame* clumpFrame = (clump)->object.parent;
+        RwFrame* clumpFrame = clump->object.parent;
         RwMatrix* pos = RwFrameGetLTM(atomic->parent);
         RwMatrix* m = RwFrameGetLTM(clumpFrame);
         CVector* cam = gCameraPosition;
@@ -1040,7 +1040,7 @@ RpAtomic* Func_7687e0(RpAtomic* atomic) {
         float r = -(m->right.x * t.x + m->right.y * t.y + m->right.z * t.z) - (m->up.x * t.x + m->up.y * t.y + m->up.z * t.z);
         d.obj = atomic;
         d.callback = RenderQueuedVehicleAtomic_767240;
-        d.distance = (float)(r + gVehicleCameraDistanceSquared_d1402c);
+        d.distance = (r + gVehicleCameraDistanceSquared_d1402c);
         if (!gAlphaList.InsertSorted(&d))
             AtomicDefaultRenderCallBack(atomic);
     }

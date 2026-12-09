@@ -113,7 +113,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
         return m_pSubTask;
     CAnimBlendAssociation* walk = GetAssociation(ped->m_rwObject, 0);
     CPed* leader = field_10;
-    int m = (leader->m_intelligence)->GetMoveStateFromGoToTask();
+    int m = leader->m_intelligence->GetMoveStateFromGoToTask();
     bool running = m == 4 || m == 6 || m == 7;
     field_20 = GetFollowOffset();
     CVector* lp = Pos_687(leader);
@@ -235,7 +235,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     }
     if (!bit0 || ped->m_nMoveState >= 6)
         return m_pSubTask;
-    CEntity* held = (ped->GetHeldEntity());
+    CEntity* held = ped->GetHeldEntity();
     if (held) {
         CAnimBlendAssociation* a1 = GetAssociation(ped->m_rwObject, 0x12b);
         CAnimBlendAssociation* a2 = GetAssociation(ped->m_rwObject, 0x12c);

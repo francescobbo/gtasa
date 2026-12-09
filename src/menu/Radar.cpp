@@ -386,10 +386,10 @@ bool Func_5a1ff0(CVector2D* p0) {
 // 0x5a2b80
 void RadarStreamAround(float* pos) {
     float x = (float)((pos[0] + 3000.0) / 500.0);
-    float y = (float)ceil((float)(11.0 - (3000.0 + pos[1]) / 500.0));
+    float y = ceil((float)(11.0 - (3000.0 + pos[1]) / 500.0));
     int iy = (int)y;
     if (!gIplLoadingDisabled)
-        StreamRadarSections_5a1f10((int)(float)floor(x), iy);
+        StreamRadarSections_5a1f10((int)floor(x), iy);
 }
 
 // map page: centres the map on the player
@@ -438,7 +438,7 @@ void DrawBlipMarkers() {
         float size;
         switch (d >> 2 & 0xf) {
             case 1: {
-                CEntity* v = ((CEntity*)(gVehiclePool->GetAtRef(b->m_nEntityHandle)));
+                CEntity* v = ((CEntity*)gVehiclePool->GetAtRef(b->m_nEntityHandle));
                 if (!shown)
                     continue;
                 float h = v->GetColModel()->m_vecMax.z;
@@ -519,10 +519,10 @@ void Func_5a3fb0() {
     Func_5a0810();
     float r;
     if (!FindPlayerVehicle(-1, false) || gPlayerInfos[gPlayerIndex].IsPlayerInRemoteMode()) {
-        r = g_abbe21[2] ? (float)(int)(180 - g_abbe21[2]) : 180.0f;
-    } else if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4 &&
-               (FindPlayerVehicle(-1, false))->m_modelIndex != 0x21b) {
-        CVehicle* v = (FindPlayerVehicle(-1, false));
+        r = g_abbe21[2] ? (float)(180 - g_abbe21[2]) : 180.0f;
+    } else if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->m_nVehicleSubType == 4 &&
+               FindPlayerVehicle(-1, false)->m_modelIndex != 0x21b) {
+        CVehicle* v = FindPlayerVehicle(-1, false);
         CVector* p = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
         float z = (float)(p->z / 200.0);
         if (z < 0.3f)
@@ -534,7 +534,7 @@ void Func_5a3fb0() {
     } else {
         CVector* s = FindPlayerSpeed(-1);
         float m = s->x * s->x + s->y * s->y + s->z * s->z;
-        m = (float)sqrt(m);
+        m = sqrt(m);
         if (m < 0.3f)
             r = 180.0f;
         else if (m < 0.8999999761581421)
@@ -1037,7 +1037,7 @@ void Func_5a3cd0() {
         band[0] = (float)(position.x - 1000.0);
         band[1] = (float)(position.y + 2000.0);
         band[2] = (float)(position.x + 1000.0);
-        band[3] = (float)(position.y - (float)(pitch * 180.0 / PI * 2));
+        band[3] = (position.y - (float)(pitch * 180.0 / PI * 2));
         Func_5a2660(band, CRGBA(20, 175, 20, 200), 0);
         g_c3648c = savedSin;
         g_c36488 = savedCos;
@@ -1379,7 +1379,7 @@ void DrawRadarLegendEntry(int x, int y, int sprite) {
         return;
     }
 
-    const unsigned now = (unsigned)gTime2;
+    const unsigned now = gTime2;
     if (now - gRadarLegendPhaseTime > 600) {
         gRadarLegendPhaseTime = now;
         gRadarLegendPhase = gRadarLegendPhase == 2 ? 0 : gRadarLegendPhase + 1;
@@ -1512,21 +1512,21 @@ void Func_5a4220(int index, char pass) {
 // 0x5a1bf0
 void Func_5a1bf0(float x, float y) {
     if (gMapPlayerBlink_94337c) {
-        if ((unsigned)(gTime2 - gMapPlayerBlinkTime_c384c0) > 500) {
+        if ((gTime2 - gMapPlayerBlinkTime_c384c0) > 500) {
             gMapPlayerBlinkTime_c384c0 = gTime2;
             gMapPlayerBlink_94337c = 0;
             goto legend;
         }
     } else {
-        if ((unsigned)(gTime2 - gMapPlayerBlinkTime_c384c0) <= 200)
+        if ((gTime2 - gMapPlayerBlinkTime_c384c0) <= 200)
             goto legend;
         gMapPlayerBlinkTime_c384c0 = gTime2;
         gMapPlayerBlink_94337c = 1;
     }
     {
-        float angle = (float)(Func_561100(0) + PI);
+        float angle = (Func_561100(0) + PI);
         CRGBA white(0xff, 0xff, 0xff, 0xff);
-        float a = (float)(angle + HALF_PI);
+        float a = (angle + HALF_PI);
         int h = (int)(gScreenH / 448.0 * 25.0);
         int w = (int)(gScreenW / 640.0 * 25.0);
         double py = y;
@@ -1581,7 +1581,7 @@ void Func_5a44b0(int index, char pass) {
                 return;
             position = *EntPos_5a2(entity);
             if ((entity->m_typeStatus & 7) == 3 && ((char*)((CPed*)entity)->m_pEnex))
-                (((CEntryExit*)((CPed*)entity)->m_pEnex))->Func_441440(&position);
+                ((CEntryExit*)((CPed*)entity)->m_pEnex)->Func_441440(&position);
             break;
         case 6: {
             int i = GetActualScriptThingIndex(blip->m_nEntityHandle, 2);
@@ -1637,7 +1637,7 @@ void Func_5a44b0(int index, char pass) {
             RadarPoint moved = {position.x, position.y};
             WorldToRadar(&radar.x, &moved.x);
             float length = sqrtf(radar.x * radar.x + radar.y * radar.y);
-            if (length < 0.8999999761581421 && (unsigned)(gTime2 - gRunwayApproachLast_5a4) <= 3) {
+            if (length < 0.8999999761581421 && (gTime2 - gRunwayApproachLast_5a4) <= 3) {
                 Func_5a0420(&radar.x);
                 break;
             }
@@ -1707,11 +1707,11 @@ void Func_5a44b0(int index, char pass) {
             // The original repeats the sprite call in each camera-mode branch.
             if (gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 1) {
                 CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-                Func_5a1ac0(&gRadarSprites[2], screen.x, screen.y, (float)(heading + PI), (int)(gScreenW / 640.0 * 8.0),
+                Func_5a1ac0(&gRadarSprites[2], screen.x, screen.y, (heading + PI), (int)(gScreenW / 640.0 * 8.0),
                             (int)(gScreenH / 448.0 * 8.0), c);
             } else {
                 CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-                Func_5a1ac0(&gRadarSprites[2], screen.x, screen.y, (float)(heading - (gRadarAngle + PI)),
+                Func_5a1ac0(&gRadarSprites[2], screen.x, screen.y, (heading - (gRadarAngle + PI)),
                             (int)(gScreenW / 640.0 * 8.0), (int)(gScreenH / 448.0 * 8.0), c);
             }
             return;
@@ -2036,8 +2036,8 @@ void Func_5a59f0() {
     for (int i = 0; i < 2; i++) {
         if (!FindPlayerPed(i))
             continue;
-        if (FindPlayerVehicle(i, false) && (FindPlayerVehicle(i, false))->m_nVehicleSubType == 4 &&
-            (FindPlayerVehicle(i, false))->m_modelIndex != 0x21b)
+        if (FindPlayerVehicle(i, false) && FindPlayerVehicle(i, false)->m_nVehicleSubType == 4 &&
+            FindPlayerVehicle(i, false)->m_modelIndex != 0x21b)
             continue;
         Func_5610d0(p, 0); // player 0 for both (as the original)
         float v[2];
@@ -2049,8 +2049,8 @@ void Func_5a59f0() {
                              ? CRGBA(0x32, 0x32, 0x50, 0xff)
                              : CRGBA(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);
-        float a = gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 1 ? (float)(h + PI)
-                                                             : (float)(h - (gRadarAngle + PI));
+        float a = gCamera.m_cams[gCamera.m_nActiveCam].GetMode() == 1 ? (h + PI)
+                                                             : (h - (gRadarAngle + PI));
         Func_5a1ac0(&gRadarSprites[2], scr[0], scr[1], a, sz, sz, c);
     }
 }
@@ -2240,7 +2240,7 @@ void Func_5a1eb0() {
         piVar3 = piVar1;
         do {
             if (((local_8 < 0x2d) && (uVar2 < 0xc)) && (*piVar3 != -1)) {
-                RemoveModel_408cd0((int)(*piVar3 + 20000));
+                RemoveModel_408cd0((*piVar3 + 20000));
             }
             uVar2 = uVar2 + 1;
             piVar3 = piVar3 + 0xc;

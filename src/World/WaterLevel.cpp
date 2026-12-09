@@ -531,8 +531,8 @@ void Func_721d50() { gWaterWaveStart_721 = gTimeMs; }
 
 // 0x721d60
 bool BulkCall_721d60(float* p, int r) {
-    int x = (int)(float)floor((float)(p[0] / 50.0 + 60.0));
-    int y = (int)(float)floor((float)(p[1] / 50.0 + 60.0));
+    int x = (int)floor((float)(p[0] / 50.0 + 60.0));
+    int y = (int)floor((float)(p[1] / 50.0 + 60.0));
     if (x >= r && x < 0x78 - r && y >= r && y < 0x78 - r)
         return 0;
     return 1;
@@ -803,7 +803,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
         fy = fy - (float)floor((double)fy);
         rowZ = fy;
     }
-    float* camOff = ((gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
+    float* camOff = (gCamera.m_matrix == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float camX = camOff[0];
     float camY = camOff[1];
 
@@ -826,7 +826,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
         float rowAddX = (float)j;
         int cellBase = rowIdx + baseYi;
         float cellXfrac = 0.0f;
-        float cellXBase = (float)baseX;
+        float cellXBase = baseX;
         float fx0 = rowAddX * zRowX;
         float fy0 = rowAddX * zRowY;
         float fz0 = rowAddX * dzCol2;
@@ -853,7 +853,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                                              &cellXfrac, &gWaterVertexNormal);
                 // mode-0 vertex: position, height, colour
                 CIm3DVertex* v = &gTempVerts[vi];
-                v->pos.x = p13 + (float)cellXBase * (float)0.07999999821186066;
+                v->pos.x = p13 + cellXBase * (float)0.07999999821186066;
                 v->pos.y = (float)0.07999999821186066 * (float)baseYi + rowZ;
                 v->pos.z = wx;
                 v->normal.x = wy;
@@ -868,16 +868,16 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                 gWaterLightingIndex_cbbff8++;
             } else if (p19 == 1) {
                 CIm3DVertex* v = &gTempVerts[vi];
-                v->pos.x = p13 + (float)cellXBase * (float)0.03999999910593033;
+                v->pos.x = p13 + cellXBase * (float)0.03999999910593033;
                 v->pos.y = (float)0.03999999910593033 * (float)baseYi + rowZ;
                 v->pos.z = wx;
                 gWaterLightingIndex_cbbff8++;
             } else if (p19 == 2) {
                 CIm3DVertex* v = &gTempVerts[vi];
-                v->pos.x = gWaterRandU + gWaterRandWobble * (float)cellXBase;
+                v->pos.x = gWaterRandU + gWaterRandWobble * cellXBase;
                 v->pos.y = gWaterRandWobble * (float)baseYi + gWaterRandV;
                 v->pos.z = wx + (float)0.10000000149011612;
-                unsigned c = (unsigned)(int)((float)gFarLayerColourScale * wz) & 0xff;
+                unsigned c = (unsigned)(int)(gFarLayerColourScale * wz) & 0xff;
                 v->color = ((c | 0xffffff00u) << 8 | c) << 8 | c;
             }
             if (colStart != 0 && i != 0) {
@@ -994,15 +994,15 @@ void RenderFlatWaterRect_723e90(int x0, int x1, int y0, int y1, CRenPar a, CRenP
     if (pass == 0) {
         float fu = (float)(gWaterU1 + x0 * 0.08);
         float fv = (float)(0.08 * y0 + gWaterV1);
-        u = fu - (float)floor(fu);
-        vv = fv - (float)floor(fv);
+        u = fu - floor(fu);
+        vv = fv - floor(fv);
         scale = 0.08f;
         alpha = (unsigned char)gWaterAlpha2;
     } else if (pass == 1) {
         float fu = (float)(gWaterU2 + x0 * 0.04);
         float fv = (float)(0.04 * y0 + gWaterV2);
-        u = fu - (float)floor(fu);
-        vv = fv - (float)floor(fv);
+        u = fu - floor(fu);
+        vv = fv - floor(fv);
         scale = 0.04f;
         alpha = (unsigned char)gWaterAlpha;
     }
@@ -1134,8 +1134,8 @@ void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b
     double scale = pass == 0 ? (double)0.08f : (double)0.04f;
     float texU = (float)(x0 * scale + (pass == 0 ? gWaterU1 : gWaterU2));
     float texV = (float)(y0 * scale + (pass == 0 ? gWaterV1 : gWaterV2));
-    texU -= (float)floor(texU);
-    texV -= (float)floor(texV);
+    texU -= floor(texU);
+    texV -= floor(texV);
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : *gCamera.m_placement.GetPos();
     float cameraX = camera.x;
     float cameraY = camera.y;
@@ -1224,14 +1224,14 @@ int gWaterMaxY_cbbfe8; // 0xcbbfe8
 void SetWaterBounds_7241e0() {
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     float r = (float)gWaterRadius;
-    gWaterMinX_cbbff4 = (int)(float)floor((float)((c->x - r) * 0.5)) * 2;
+    gWaterMinX_cbbff4 = (int)floor((float)((c->x - r) * 0.5)) * 2;
     c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    gWaterMaxX_cbbff0 = (int)(float)ceil((float)((c->x + r) * 0.5)) * 2;
+    gWaterMaxX_cbbff0 = (int)ceil((float)((c->x + r) * 0.5)) * 2;
     c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     r = (float)gWaterRadius;
-    gWaterMinY_cbbfec = (int)(float)floor((float)((c->y - r) * 0.5)) * 2;
+    gWaterMinY_cbbfec = (int)floor((float)((c->y - r) * 0.5)) * 2;
     c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    gWaterMaxY_cbbfe8 = (int)(float)ceil((float)((c->y + r) * 0.5)) * 2;
+    gWaterMaxY_cbbfe8 = (int)ceil((float)((c->y + r) * 0.5)) * 2;
 }
 
 float gWaterBlendTarget_cbef28[2]; // 0xcbef28
@@ -1431,8 +1431,8 @@ void RenderWaterFog() {
     }
     SaveRenderStates();
     SetRenderStates();
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(0));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)0);
     unsigned alpha = (unsigned char)(gWaterFogCol_94bd58 >> 24);
     int count = (int)((1.0f - gWaterFogFade_cbef78) * fl);
     int vn = 0;
@@ -1592,7 +1592,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
     void* mem = CObject::operator new(sizeof(CObject)); // `new CObject` (the original's EH form) scores lower here for now
     CObject* obj = 0;
     if (mem != 0)
-        obj = ::new (mem) CObject((int)(unsigned short)model, true);
+        obj = ::new (mem) CObject((int)model, true);
     if (obj == 0)
         return 0;
     obj->SetPosnV(pos);
@@ -1705,7 +1705,7 @@ void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* 
         if (normal) {
             CVector ex = CVector(2.0f, 0.0f, u - c);
             CVector ey = CVector(0.0f, 2.0f, v - c);
-            *(normal) = CrossProduct(ex, ey);
+            *normal = CrossProduct(ex, ey);
             normal->Normalise();
         }
     } else {
@@ -1716,7 +1716,7 @@ void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* 
         if (normal) {
             CVector ex = CVector(-2.0f, 0.0f, u - c);
             CVector ey = CVector(0.0f, -2.0f, v - c);
-            *(normal) = CrossProduct(ex, ey);
+            *normal = CrossProduct(ex, ey);
             normal->Normalise();
         }
     }
@@ -2160,7 +2160,7 @@ void Func_551d80();                                                   // 0x551d8
 static inline float WakeZ_7247(float x, float y, float phase, float amp, float base) {
     double a = (x + 3072.0) * 0.03125, b = (y + 3072.0) * 0.03125;
     float fa = (float)(a - (float)floor(a)), fb = (float)(b - (float)floor(b));
-    return (float)(sin((float)((fb + fa) * (double)TWO_PI + phase)) * amp + base);
+    return (sin((float)((fb + fa) * (double)TWO_PI + phase)) * amp + base);
 }
 // one wake segment from edge a-b (alpha a1) to edge d-c (alpha a2), as 4 quads along it, waving with
 // the wind, into the temp buffer (flushed first when nearly full)
@@ -2199,12 +2199,12 @@ void AddWakeSegment_7247d0(float* a, float* b, float* c, float* d, float* w1, fl
         if (u2 < mu) mu = u2;
         if (u1 < mu) mu = u1;
         if (u0 < mu) mu = u0;
-        mu = (float)floor(mu);
+        mu = floor(mu);
         float mv = v3;
         if (v2 < mv) mv = v2;
         if (v1 < mv) mv = v1;
         if (v0 < mv) mv = v0;
-        mv = (float)floor(mv);
+        mv = floor(mv);
         v[0].u = u0 - mu;
         v[0].v = v0 - mv;
         v[1].u = u1 - mu;
@@ -2247,7 +2247,7 @@ void Func_6f3810();             // 0x6f3810 (collects the boats)
 // 0x7271a0
 void RenderBoatWakes_7271a0() {
     typedef void (*RS)(int, int);
-    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)((intptr_t)gWaterWakeRaster_cbef48));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)((intptr_t)gWaterWakeRaster_cbef48));
     Func_6f3810();
     float z = -0.03f;
     for (short bi = 0; bi < 4; bi++) {
@@ -2284,7 +2284,7 @@ void RenderBoatWakes_7271a0() {
                 if (l > 13.0)
                     ok = false;
             }
-            float f1 = (float)((unsigned char)e->m_WakeFlags[i] * 0.01);
+            float f1 = (float)(e->m_WakeFlags[i] * 0.01);
             float age1 = (gWakeLifetime - e->m_WakePtCounters[i]) / gWakeLifetime;
             float width1 = (float)((f1 * 4.0 + 0.5) * w0) * age1 + w0;
             float q0[2] = {p[0] - width0 * pdy, p[1] + width0 * pdx};
@@ -2426,8 +2426,8 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar a, int x1, int y1, C
         FlushWater_721cf0();
     int ni = gNumTempIndices;
     int vi = gNumTempVerts;
-    float u = (float)(gWaterU2 + (float)x0 * (float)0.03999999910593033);
-    float v = (float)((float)0.03999999910593033 * (float)y0 + gWaterV2);
+    float u = (gWaterU2 + (float)x0 * (float)0.03999999910593033);
+    float v = ((float)0.03999999910593033 * (float)y0 + gWaterV2);
     float flu = (float)floor((double)u);
     float flv = (float)floor((double)v);
     v = v - flv;

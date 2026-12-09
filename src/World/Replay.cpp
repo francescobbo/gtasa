@@ -281,7 +281,7 @@ void Func_45f3e0(unsigned char param_1) {
         // the original re-reads the player's vehicle after the call
         veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
         int idx = (int)((CVehiclePoolSlot*)veh - gVehiclePool->objects);
-        MissionCleanUp.Remove((unsigned int)(unsigned char)gVehiclePool->GetFlagsByte(idx) + idx * 0x100, 1);
+        MissionCleanUp.Remove((unsigned int)gVehiclePool->GetFlagsByte(idx) + idx * 0x100, 1);
     }
     veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     veh->m_vehicleFlagBytes[0] &= 0xf7;
@@ -865,7 +865,7 @@ void RecordPed_460fb0(CPed* p, int index) {
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle) {
         CVehicle* v = p->m_pVehicle;
         int i = (int)((CVehiclePoolSlot*)v - gVehiclePool->objects);
-        b->vehicleIndex = (char)(((unsigned char)gVehiclePool->GetFlagsByte(i) + (i << 8)) >> 8) + 1;
+        b->vehicleIndex = (char)((gVehiclePool->GetFlagsByte(i) + (i << 8)) >> 8) + 1;
     } else
         b->vehicleIndex = 0;
     b->weaponModel = (short)p->m_nWeaponModelId;
@@ -952,11 +952,11 @@ void tReplayTrainBlock::StoreTrain(CTrain* v, int index) {
     this->length = v->m_fLength;
     trackId = v->m_nTrackId;
     this->prevCarriageRef = 0;
-    (this->nextCarriageRef) = 0;
+    this->nextCarriageRef = 0;
     if (v->m_pPrevCarriage)
         this->prevCarriageRef = ((CVehiclePoolSlot*)v->m_pPrevCarriage - gVehiclePool->objects) + 1;
     if (v->m_pNextCarriage)
-        (this->nextCarriageRef) = ((CVehiclePoolSlot*)v->m_pNextCarriage - gVehiclePool->objects) + 1;
+        this->nextCarriageRef = ((CVehiclePoolSlot*)v->m_pNextCarriage - gVehiclePool->objects) + 1;
 }
 
 // 0x461410
@@ -976,11 +976,11 @@ void tReplayTrainBlock::ExtractTrainUpdateData(CTrain* v, float param_3) {
         if (veh != 0)
             veh->RegisterReference((CEntity**)ref);
     }
-    if ((this->nextCarriageRef) != 0) {
+    if (this->nextCarriageRef != 0) {
         CTrain** ref = &v->m_pNextCarriage;
         if (*ref != 0)
             (*ref)->CleanUpOldReference((CEntity**)ref);
-        int slot = g_9f7054_45f[(this->nextCarriageRef)];
+        int slot = g_9f7054_45f[this->nextCarriageRef];
         CTrain* veh = (!gVehiclePool->flags[slot].free) ? (CTrain*)&gVehiclePool->objects[slot] : 0;
         *ref = veh;
         if (veh != 0)
@@ -1172,7 +1172,7 @@ void Func_461a70() {
 CPed* Func_461bd0() {
     CPed* playerPed = 0;
     for (int i = 0; i < 8; i++) {
-        int idx = ((unsigned char)gReplayCursor.bufIdx + i) % 8;
+        int idx = (gReplayCursor.bufIdx + i) % 8;
         if (gReplayBufferState[idx] != 0) {
             char* buf = gReplayBuffer + idx * 100000;
             int off = 0;
@@ -1242,11 +1242,11 @@ void Func_461ff0() {
                 d.x = pp->x - camPos->x;
                 d.y = pp->y - camPos->y;
                 d.z = pp->z - camPos->z;
-                float dist = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+                float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
                 g_9f74a0_45f = dist;
                 g_9f74a0_45f = Clamp461(g_9f74a0_45f);
                 CVector ppos2, ppos3;
-                g_9f74a8_45f = (float)atan2(camPos->y - FindPlayerCoors_560ce0(&ppos2, -1)->y, camPos->x - FindPlayerCoors_560ce0(&ppos3, -1)->x);
+                g_9f74a8_45f = atan2(camPos->y - FindPlayerCoors_560ce0(&ppos2, -1)->y, camPos->x - FindPlayerCoors_560ce0(&ppos3, -1)->x);
             }
             g_9f749c_462 = 0x3c;
         }
@@ -1270,10 +1270,10 @@ void Func_461ff0() {
                 }
                 RwFrame* frame = gCamera.m_pRwCamera->object.object.parent;
                 CVector offs;
-                float cElev = (float)cos(g_9f74a4_45f);
-                offs.x = (float)sin(g_9f74a8_45f) * g_9f74a0_45f * cElev;
-                offs.y = (float)cos(g_9f74a8_45f) * g_9f74a0_45f * cElev;
-                offs.z = (float)sin(g_9f74a4_45f) * g_9f74a0_45f;
+                float cElev = cos(g_9f74a4_45f);
+                offs.x = sin(g_9f74a8_45f) * g_9f74a0_45f * cElev;
+                offs.y = cos(g_9f74a8_45f) * g_9f74a0_45f * cElev;
+                offs.z = sin(g_9f74a4_45f) * g_9f74a0_45f;
                 CVector cam = offs;
                 float target[3] = {g_9f7050_45f, g_9f704c_45f, g_9f7048_45f};
                 cam.x = target[0] + offs.x;
@@ -1337,10 +1337,10 @@ void Func_461ff0() {
     }
     RwCameraSetNearClipPlane(gRwCamera, 70.0f);
     if (g_9f749c_462 != 0) {
-        CPed* p = (CPed*)(FindPlayerPed(-1));
+        CPed* p = (CPed*)FindPlayerPed(-1);
         if (p)
             p->m_flags |= 0x80u;
-        CVehicle* v = (FindPlayerVehicle(-1, false));
+        CVehicle* v = FindPlayerVehicle(-1, false);
         if (v)
             v->m_flags |= 0x80u;
     }
@@ -1715,7 +1715,7 @@ void RecordPedDeleted(CPed* p) {
         Func_462d80();
     tReplayRemoveBlock* b = ReplayWriteCur<tReplayRemoveBlock>();
     b->type = 0xe;
-    b->index = (short)((int)(gPedPool->GetIndex(p)));
+    b->index = (short)gPedPool->GetIndex(p);
     g_9f7534_462 += 4;
     g_9f7538_462[g_9f7534_462] = 0;
 }
@@ -1877,8 +1877,8 @@ void Func_463900() {
     gFireManager.CreateAllFxSystems();
     AudioEngine.SetEffectsMasterVolume(gMenu.m_nSfxVolume);
     AudioEngine.SetMusicMasterVolume(gMenu.m_nRadioVolume);
-    if (FindPlayerVehicle(-1, false) && (((FindPlayerVehicle(-1, false))->m_typeStatus & 0xf8) != 0x28)) {
-        (FindPlayerVehicle(-1, false))->GetVehicleAudio().TurnOnRadioForVehicle();
+    if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false)->m_typeStatus & 0xf8) != 0x28)) {
+        FindPlayerVehicle(-1, false)->GetVehicleAudio().TurnOnRadioForVehicle();
         AudioEngine.RetuneRadio((unsigned char)g_9f748c_45f);
     }
 }
@@ -1930,7 +1930,7 @@ void Func_463a40() {
     g_9f7440_45f[2] = (gPedTypeCounts_c9bf78 + 1)[3];
     g_9f7440_45f[1] = (gPedTypeCounts_c9bf78 + 1)[2];
     g_9f7440_45f[0] = (gPedTypeCounts_c9bf78 + 1)[1];
-    g_9f7054_45f[0] = (int)(gPedTypeCounts_c9bf78 + 1)[0];
+    g_9f7054_45f[0] = (gPedTypeCounts_c9bf78 + 1)[0];
 }
 
 // 0x463c50
@@ -2394,7 +2394,7 @@ void Func_464d40() {
 // stop a replay; in cutscenes, menus and the like playback ends and 0x462c70 runs
 // 0x464da0
 void UpdateReplay() {
-    if (g_bd6f3e || (*(short*)&(CPad::GetPad(0))->field_10e) || gMenu.field_5c || g_9e22a4) {
+    if (g_bd6f3e || (*(short*)&CPad::GetPad(0)->field_10e) || gMenu.field_5c || g_9e22a4) {
         if (gReplayMode == 1)
             Func_463900();
         Func_462c70();

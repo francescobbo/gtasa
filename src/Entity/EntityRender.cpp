@@ -811,7 +811,7 @@ bool CCutsceneObject::SetupLighting() {
 
 // 0x569450
 float Func_569450(const float* from, const float* to) {
-    return (float)((to[0] - from[0]) / (to[1] - from[1]));
+    return ((to[0] - from[0]) / (to[1] - from[1]));
 }
 
 // sorts an entity to render: 0x768c10 may take it (flag bits 15 / 14), else lod parents with children
@@ -1024,7 +1024,7 @@ void Func_569b30() {
                     diff.x = gStreamPos.x - p->x;
                     diff.y = gStreamPos.y - p->y;
                     diff.z = gStreamPos.z - p->z;
-                    float d = (float)sqrt(diff.y * diff.y + diff.x * diff.x + diff.z * diff.z);
+                    float d = sqrt(diff.y * diff.y + diff.x * diff.x + diff.z * diff.z);
                     rendered = AddToRenderList(e, d);
                 } else {
                     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1032,7 +1032,7 @@ void Func_569b30() {
                     diff.x = gStreamPos.x - p->x;
                     diff.y = gStreamPos.y - p->y;
                     diff.z = gStreamPos.z - p->z;
-                    float d = (float)sqrt(diff.y * diff.y + diff.x * diff.x + diff.z * diff.z);
+                    float d = sqrt(diff.y * diff.y + diff.x * diff.x + diff.z * diff.z);
                     rendered = Func_768410(e, d);
                 }
                 if (rendered)
@@ -1042,14 +1042,14 @@ void Func_569b30() {
         }
     }
     float z = gRwCamera->zShift;
-    RwCameraEndUpdate((gRwCamera));
+    RwCameraEndUpdate(gRwCamera);
     gRwCamera->zShift = gLodListZShift + gRwCamera->zShift;
-    RwCameraBeginUpdate((gRwCamera));
+    RwCameraBeginUpdate(gRwCamera);
     for (int i = 0; i < gNumListA; i++)
         RenderOneEntity_569290(gListA[i]);
-    RwCameraEndUpdate((gRwCamera));
+    RwCameraEndUpdate(gRwCamera);
     gRwCamera->zShift = z;
-    RwCameraBeginUpdate((gRwCamera));
+    RwCameraBeginUpdate(gRwCamera);
 }
 
 // 0x569470

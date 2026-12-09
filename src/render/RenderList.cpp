@@ -629,7 +629,7 @@ bool IsEntityInRange(CEntity* e, float* pos, float range) {
     p.x -= pos[0];
     p.y -= pos[1];
     p.z -= pos[2];
-    float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+    float d = sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
     float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     if (d <= r + range && d < mi->m_fDrawDistance * gCamera.field_f0)
         return true;
@@ -744,7 +744,7 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
 
 // 0x56a350
 int Func_56a350(CEntity* e, float* dist) {
-    CBaseModelInfo* mi = ((gModelInfos[e->m_modelIndex]));
+    CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     void* atomic = AtomicInfo_56a(mi);
     bool timeOk = true;
     if ((e->m_typeStatus & 7) == 2 && ZoneHidden_56a(e))
@@ -753,7 +753,7 @@ int Func_56a350(CEntity* e, float* dist) {
         if (MiType_56a(mi) != 5 && MiType_56a(mi) != 4) {
             if ((CEntity*)FindPlayerVehicle(-1, false) == e && g_bfc060 && gReplayMode != 1) {
                 int mode = gCamera.m_cams[gCamera.m_nActiveCam].m_nDirectionWasLooking;
-                if (!((FindPlayerVehicle(-1, false))->m_nVehicleType == 9 && (((CBike*)FindPlayerVehicle(-1, false))->m_bikeFlags & 0x80))) {
+                if (!(FindPlayerVehicle(-1, false)->m_nVehicleType == 9 && (((CBike*)FindPlayerVehicle(-1, false))->m_bikeFlags & 0x80))) {
                     if (mode == 3)
                         return 2;
                     short m = e->m_modelIndex;
@@ -891,8 +891,8 @@ void Func_56a9b0(int x, int y) {
     float dx = (float)((x - 60) * 50.0 + 25.0) - gStreamPos.x;
     float dy = (float)(50.0 * (y - 60) + 25.0) - gStreamPos.y;
     if (!(dx * dx + dy * dy < 10000.0f)) {
-        float a = (float)(atan2f(-dx, dy) - gCamHeading);
-        if ((float)fabs(LimitAngle(a)) < 0.36f)
+        float a = (atan2f(-dx, dy) - gCamHeading);
+        if (fabs(LimitAngle(a)) < 0.36f)
             inView = true;
     } else
         inView = true;
@@ -970,8 +970,8 @@ void Func_56acc0(int x, int y) {
     if (d2 < 80000.0f)
         inView = true;
     else {
-        float a = (float)(atan2f(-dx, dy) - gCamHeading);
-        if ((float)fabs(LimitAngle(a)) <= 0.7f)
+        float a = (atan2f(-dx, dy) - gCamHeading);
+        if (fabs(LimitAngle(a)) <= 0.7f)
             inView = true;
     }
     for (; n; n = n->next) {
@@ -1050,7 +1050,7 @@ void Func_56b1d0() {
         w[1] = (float)(n[1] * 0.2);
         w[2] = n[2];
     }
-    RwV3dTransformPoints((RwV3d *)(v[0]), (const RwV3d *)(v[0]), 13, &frame->modelling);
+    RwV3dTransformPoints((RwV3d *)v[0], (const RwV3d *)v[0], 13, &frame->modelling);
     g_c07783 = 0;
     float poly[10];
     static const int nearPoly[5] = {0, 5, 6, 9, 10}, farPoly[5] = {0, 1, 2, 3, 4};
@@ -1210,7 +1210,7 @@ void Func_56bb20(RwMatrix* m, int flags) {
     v[6][0] = inv * (b[0] * 300.0f);
     v[6][1] = inv * (b[1] * 300.0f);
     v[6][2] = inv * (b[2] * 300.0f);
-    RwV3dTransformPoints((RwV3d *)(v[0]), (const RwV3d *)(v[0]), 13, m);
+    RwV3dTransformPoints((RwV3d *)v[0], (const RwV3d *)v[0], 13, m);
     float poly[6];
     poly[0] = (float)(v[0][0] / 50.0 + 60.0);
     poly[1] = (float)(v[0][1] / 50.0 + 60.0);

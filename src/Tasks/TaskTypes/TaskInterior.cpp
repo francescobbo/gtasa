@@ -632,7 +632,7 @@ CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
     p->m_fAimingRotation = heading;
     p->m_fCurrentRotation = heading;
     if (p->m_matrix != 0) {
-        ((CMatrix*)(p)->m_matrix)->SetRotateZOnly(heading);
+        ((CMatrix*)p->m_matrix)->SetRotateZOnly(heading);
         return 0;
     }
     p->m_placement.heading = heading;
@@ -698,7 +698,7 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
     CTaskInteriorLieInBed* t = this;
     int cur = -1;
     if (t->m_Anim)
-        cur = (short)t->m_Anim->animId;
+        cur = t->m_Anim->animId;
     ped->SetMoveState(1);
     if (t->m_LastAnimFinished && !GetAssociation(ped->m_rwObject, t->m_BaseAnimId + 2)) {
     done:
@@ -785,14 +785,14 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed* p) {
             t->timer_start = gTimeMs;
             t->timer_restarts = 0;
         }
-        if (t->timer_length + t->timer_start <= gTimeMs && (short)t->m_Anim->animId != t->m_BaseAnimId + 2) {
+        if (t->timer_length + t->timer_start <= gTimeMs && t->m_Anim->animId != t->m_BaseAnimId + 2) {
             t->m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             t->m_Anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, t->m_BaseAnimId + 2, 1000.0f);
             t->m_Anim->SetFinishCallback(Func_6a13d0, this);
             t->m_UpdatePedPos = 1;
         }
     }
-    if ((short)t->m_Anim->animId == t->m_BaseAnimId)
+    if (t->m_Anim->animId == t->m_BaseAnimId)
         AlignToInfo_6a2850(ped, t->m_IntInfo);
     return false;
 }
@@ -850,7 +850,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
     CTaskInteriorSitAtDesk* t = this;
     int cur = -1;
     if (t->field_14)
-        cur = (short)t->field_14->animId;
+        cur = t->field_14->animId;
     ped->SetMoveState(1);
     if (t->m_TaskFinished && !GetAssociation(ped->m_rwObject, 0x149)) {
         float h = LimitAngle((float)(ped->m_fCurrentRotation + 3.1415927410125732));
@@ -928,7 +928,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
         t->m_UpdatePedPos = 0;
     }
     if (t->sit_timer.set && (t->sit_timer.reset ? (t->sit_timer.start = gTimeMs, t->sit_timer.reset = 0) : 0, t->sit_timer.length + t->sit_timer.start <= gTimeMs)) {
-        if ((short)t->field_14->animId != 0x149) {
+        if (t->field_14->animId != 0x149) {
             t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, 0x149, 1000.0f);
             t->field_14->SetFinishCallback(Func_6a15f0, this);
@@ -943,7 +943,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed* p) {
                 (this)->StartSitAnim(ped, 4.0f);
         }
     }
-    if ((short)t->field_14->animId == 0x148)
+    if (t->field_14->animId == 0x148)
         AlignToInfo_6a2850(ped, t->m_InteriorInfo);
     return false;
 }
@@ -956,7 +956,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
     CTaskInteriorSitInChair* t = this;
     int cur = -1;
     if (t->m_pAnim)
-        cur = (short)t->m_pAnim->animId;
+        cur = t->m_pAnim->animId;
     ped->SetMoveState(1);
     if (t->field_29 && !GetAssociation(ped->m_rwObject, 0x158))
         return true;
@@ -1023,18 +1023,18 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* p) {
             t->sit_timer.start = gTimeMs;
             t->sit_timer.reset = 0;
         }
-        if (t->sit_timer.length + t->sit_timer.start <= gTimeMs && (short)t->m_pAnim->animId != 0x158) {
+        if (t->sit_timer.length + t->sit_timer.start <= gTimeMs && t->m_pAnim->animId != 0x158) {
             t->m_pAnim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             t->m_pAnim = CAnimManager::BlendAnimation(ped->m_rwObject, 0x54, 0x158, 1000.0f);
             t->m_pAnim->SetFinishCallback(Func_6a11e0, this);
             t->follow_up_anim = 1;
         }
     }
-    if ((short)t->m_pAnim->animId == 0x157)
+    if (t->m_pAnim->animId == 0x157)
         AlignToInfo_6a2850(ped, t->m_pInteriorInfo);
 tail:
     // sitting (0x159): now and then the ped says something to a nearby object (speech through the IK manager)
-    if (t->m_pAnim && (short)t->m_pAnim->animId == 0x159) {
+    if (t->m_pAnim && t->m_pAnim->animId == 0x159) {
         if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 1000) > 0x3d4) {
             InteriorGroup_c* node = g_interiorMan.GetPedsInteriorGroup(ped);
             if (node) {

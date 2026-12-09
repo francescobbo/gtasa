@@ -1349,18 +1349,18 @@ void CAERadioTrackManager::CheckForStationRetune() {
         tVehicleAudioSettings* vehicleSettings;
         if (!AudioEngine.GetCutsceneTrackStatus() && (vehicleSettings = StaticGetPlayerVehicleAudioSettingsForRadio()) != 0 && (vehicleSettings->RadioType == 0 || vehicleSettings->RadioType == 3 || vehicleSettings->RadioType == 2) &&
             gReplayMode != 1) {
-            if ((StaticGetPlayerVehicleAudioSettingsForRadio())->RadioType != 0)
+            if (StaticGetPlayerVehicleAudioSettingsForRadio()->RadioType != 0)
                 return;
             if (m_RadioStationScriptRequest >= 0) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed = m_RadioStationScriptRequest - m_RequestedSettings.StationID;
                 m_RadioStationScriptRequest = -1;
                 m_TimeRadioStationRetuned = gTimeMs;
-            } else if ((CPad::GetPad(0))->NextStationJustUp()) {
+            } else if (CPad::GetPad(0)->NextStationJustUp()) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed += 1;
                 m_TimeRadioStationRetuned = gTimeMs;
-            } else if ((CPad::GetPad(0))->LastStationJustUp()) {
+            } else if (CPad::GetPad(0)->LastStationJustUp()) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed -= 1;
                 m_TimeRadioStationRetuned = gTimeMs;
@@ -1522,7 +1522,7 @@ service:
                 m_ActiveSettings.CurrTrackIdx = m_ActiveSettings.PrevTrackIdx;
             }
             if (m_ActiveSettings.StationID == 0xc && (m_ActiveSettings.TrackTypes[0] == RADIO_TRACK_USER || !gUserTracks.GetPlayMode())) {
-                if ((CPad::GetPad(0))->IsRadioTrackSkipPressed()) {
+                if (CPad::GetPad(0)->IsRadioTrackSkipPressed()) {
                     StopRadio(0, 1);
                     while (IsRadioOn()) {
                         Service(AEAudioHardware.GetTrackPlayTime());

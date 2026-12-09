@@ -301,7 +301,7 @@ void CPlane::PreRender() {
                     if (x <= 1.0) {
                         y = t < -1.0 ? -1.0f : t;
                     }
-                    { float a = (float)asin(y); fVar9 = -a; }
+                    { float a = asin(y); fVar9 = -a; }
                 }
                 m_wheelRotation[iVar8] = fVar9;
             }
@@ -353,11 +353,11 @@ void CPlane::PreRender() {
         if (m_aCarNodes[20]) {
             float scale = 1.0f;
             float off = 0.0f;
-            if (1.0f < m_pFlyingHandlingData->m_fGearDownL && (float)fabs(m_LandingGearAngle) < 1.0f &&
+            if (1.0f < m_pFlyingHandlingData->m_fGearDownL && fabs(m_LandingGearAngle) < 1.0f &&
                 (m_aCarNodes[21] || m_aCarNodes[22])) {
-                off = (float)fabs(m_LandingGearAngle);
+                off = fabs(m_LandingGearAngle);
                 scale = (1.0f - off) * 0.5 + 1.0;
-                off = (float)((1.0f - (float)fabs(m_LandingGearAngle)) * 0.30000001192092896);
+                off = (float)((1.0f - fabs(m_LandingGearAngle)) * 0.30000001192092896);
             }
             mat.Attach(&m_aCarNodes[20]->modelling, false);
             mat.UpdateRW();
@@ -503,17 +503,17 @@ void CPlane::PreRender() {
         sc = -2.268928f;
         break;
     }
-    SetComponentRotation(m_aCarNodes[21], axis, (float)fabs(m_LandingGearAngle) * sa, true);
-    SetComponentRotation(m_aCarNodes[22], axis, sb * (float)fabs(m_LandingGearAngle), true);
+    SetComponentRotation(m_aCarNodes[21], axis, fabs(m_LandingGearAngle) * sa, true);
+    SetComponentRotation(m_aCarNodes[22], axis, sb * fabs(m_LandingGearAngle), true);
     if (axis2 > -1) {
-        SetComponentRotation(m_aCarNodes[23], axis2, sc * (float)fabs(m_LandingGearAngle), true);
+        SetComponentRotation(m_aCarNodes[23], axis2, sc * fabs(m_LandingGearAngle), true);
         if (sd > 0.0f) {
-            SetComponentRotation(m_aCarNodes[24], axis2, sd * (float)fabs(m_LandingGearAngle), true);
+            SetComponentRotation(m_aCarNodes[24], axis2, sd * fabs(m_LandingGearAngle), true);
         }
     }
 afterSurfaces:
     if (m_modelIndex == 0x250) {
-        SetComponentRotation(m_aCarNodes[24], 0, (float)(m_wMiscComponentAngle * g_94b3ec), true);
+        SetComponentRotation(m_aCarNodes[24], 0, (m_wMiscComponentAngle * g_94b3ec), true);
     } else if (m_modelIndex == 0x208) {
         float rot = (float)(m_wMiscComponentAngle * 1.5707963705062866 / (int)g_94b3f0);
         SetComponentRotation(m_aCarNodes[6], 0, rot, true);
@@ -605,7 +605,7 @@ afterSurfaces:
         // clamp(x, -lim, lim) with its argument evaluated again in every expansion, as the original's macros did
         mat.at.y = PL_MAX(PL_MIN(DotProduct(M->up, m_vecMoveSpeed) * gPlaneTiltSpeedScale, gPlaneTiltSpeedLimit), -gPlaneTiltSpeedLimit);
         mat.at.x = PL_MAX(PL_MIN(DotProduct(M->right, m_vecMoveSpeed) * gPlaneTiltSpeedScale, gPlaneTiltSpeedLimit), -gPlaneTiltSpeedLimit);
-        float damp = (float)pow(gPlaneTiltDamping, gTimeStep);
+        float damp = pow(gPlaneTiltDamping, gTimeStep);
         CColLine* lines = colData->m_pLines;
         float pitch = ((m_wheelPosition[2] - m_wheelPosition[3]) + (m_wheelPosition[0] - m_wheelPosition[1])) * 0.5 /
                       (lines[0].start.y - lines[1].start.y);
@@ -636,8 +636,8 @@ afterSurfaces:
 
     CPanel* panel = m_panels;
     for (int k = 3; k != 0; k--) {
-        if ((short)panel->field_0 > -1) {
-            panel->Func_6f64d0(this, m_aCarNodes[(short)panel->field_0], m_moveForce, m_turnForce, gPlanePanelSpring, gPlanePanelDamping);
+        if (panel->field_0 > -1) {
+            panel->Func_6f64d0(this, m_aCarNodes[panel->field_0], m_moveForce, m_turnForce, gPlanePanelSpring, gPlanePanelDamping);
         }
         panel += 1;
     }
@@ -812,10 +812,10 @@ void CPlane::ProcessControlInputs(int a0) {
     short s7;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         d6c_cb92d4 = 0;
-        s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
+        s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
         s->field_990 = ((float)s7 * 0.0078125 - s->field_990) * 0.20000000298023224 * fVar1 + s->field_990;
         local_c = gTimeStep;
-        s7 = (CPad::GetPad(p2))->Func_550590();
+        s7 = CPad::GetPad(p2)->Func_550590();
         fVar1 = ((float)s7 * 0.0078125 - s->field_98c) * 0.20000000298023224 * local_c + s->field_98c;
         s->field_98c = fVar1;
         goto LAB_6ffe80;
@@ -823,23 +823,23 @@ void CPlane::ProcessControlInputs(int a0) {
     CPad::GetPad(p2);
     if (gMouseCur.x == 0.0f && (CPad::GetPad(p2), gMouseCur.y == 0.0f)) {
         if (((0.0f < fabsf(s->field_990)) || (0.0f < fabsf(s->field_98c))) && d6c_cb92d4 == 2) {
-            s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
+            s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
             if (s7 == 0) {
-                s7 = (CPad::GetPad(p2))->Func_550590();
+                s7 = CPad::GetPad(p2)->Func_550590();
                 if (s7 == 0) goto LAB_6ffd16;
             }
         }
-        s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
+        s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
         if (s7 == 0) {
-            s7 = (CPad::GetPad(p2))->Func_550590();
+            s7 = CPad::GetPad(p2)->Func_550590();
             if (s7 == 0 && d6c_cb92d4 == 2) goto LAB_6ffe80;
         }
         fVar1 = gTimeStep;
         d6c_cb92d4 = 0;
-        s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
+        s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
         s->field_990 = ((float)s7 * 0.0078125 - s->field_990) * 0.20000000298023224 * fVar1 + s->field_990;
         local_c = gTimeStep;
-        s7 = (CPad::GetPad(p2))->Func_550590();
+        s7 = CPad::GetPad(p2)->Func_550590();
         fVar1 = ((float)s7 * 0.0078125 - s->field_98c) * 0.20000000298023224 * local_c + s->field_98c;
         s->field_98c = fVar1;
         goto LAB_6ffe80;
@@ -874,16 +874,16 @@ LAB_6ffe80:
     s->field_98c = fVar1;
     fVar1 = gTimeStep;
     if (s->m_modelIndex == 0x21b) {
-        s7 = (CPad::GetPad(p2))->GetSteeringLeftRight();
+        s7 = CPad::GetPad(p2)->GetSteeringLeftRight();
         fVar3 = ((float)s7 * 0.0078125 - s->m_fLeftRightSkid) * 0.20000000298023224 * fVar1 + s->m_fLeftRightSkid;
         s->m_fLeftRightSkid = fVar3;
         fVar1 = -1.0f;
         if (-1.0f < fVar3 && (fVar1 = 1.0f, fVar3 < 1.0f))
             fVar1 = fVar3;
     } else {
-        unsigned char b5 = (CPad::GetPad(p2))->GetLookRight();
+        unsigned char b5 = CPad::GetPad(p2)->GetLookRight();
         float tgt = (float)b5;
-        char c6 = (CPad::GetPad(p2))->GetLookLeft();
+        char c6 = CPad::GetPad(p2)->GetLookLeft();
         fVar1 = -1.0f;
         if (c6 != 0)
             tgt = -1.0f;
@@ -899,15 +899,15 @@ LAB_6ffe80:
     s->m_steerAngle = -s->m_fLeftRightSkid *
                     ((((CPlane*)(intptr_t)s->m_pHandlingData)->m_buoyancyConstant * 3.1415927410125732) / 180.0) * fVar1;
     if (s->m_modelIndex == 0x21b) {
-        s7 = (CPad::GetPad(p2))->GetHandBrake();
+        s7 = CPad::GetPad(p2)->GetHandBrake();
         if (s7 != 0) {
             fVar1 = 1.5;
             s->m_steerAngle = s->m_steerAngle * fVar1;
             s->m_fLeftRightSkid = fVar1 * s->m_fLeftRightSkid;
         }
     }
-    short a = (CPad::GetPad(p2))->GetAccelerate();
-    short b = (CPad::GetPad(p2))->GetBrake();
+    short a = CPad::GetPad(p2)->GetAccelerate();
+    short b = CPad::GetPad(p2)->GetBrake();
     s->m_fAccelerationBreakStatus = (float)((int)a - (int)b) / 255.0;
     {
         CPad* pad = CPad::GetPad(p2);
@@ -942,32 +942,32 @@ LAB_6ffe80:
         }
     }
     if (s->m_modelIndex == 0x208) {
-        s7 = (CPad::GetPad(p2))->GetCarGunUpDown();
+        s7 = CPad::GetPad(p2)->GetCarGunUpDown();
         if (10.0f < fabsf((float)s7)) {
             s->m_wMiscComponentAnglePrev = (short)s->m_wMiscComponentAngle;
-            short t = (short)((CPad::GetPad(p2))->GetCarGunUpDown() * 25.0f * gTimeStep * 0.0078125);
+            short t = (short)(CPad::GetPad(p2)->GetCarGunUpDown() * 25.0f * gTimeStep * 0.0078125);
             unsigned short u;
             if ((int)(t + (unsigned short)(short)s->m_wMiscComponentAngle) < 0) {
                 u = 0;
             } else {
-                t = (short)((CPad::GetPad(p2))->GetCarGunUpDown() * 25.0f * gTimeStep * 0.0078125);
+                t = (short)(CPad::GetPad(p2)->GetCarGunUpDown() * 25.0f * gTimeStep * 0.0078125);
                 u = (unsigned short)(t + (short)s->m_wMiscComponentAngle);
             }
             s->m_wMiscComponentAngle = (short)u;
             if ((int)g_94b3f0 < (int)(unsigned int)u)
-                s->m_wMiscComponentAngle = (short)g_94b3f0;
+                s->m_wMiscComponentAngle = g_94b3f0;
         }
     }
     s->m_vehicleFlagBytes[0] = s->m_vehicleFlagBytes[0] & 0xdf;
     s->m_gasPedal = 0;
     if (0.0f < fVar2) {
-        s7 = (CPad::GetPad(p2))->GetBrake();
+        s7 = CPad::GetPad(p2)->GetBrake();
         if (s7 != 0) {
             if (fVar2 <= 0.35f) {
-                s7 = (CPad::GetPad(p2))->GetBrake();
+                s7 = CPad::GetPad(p2)->GetBrake();
                 fVar2 = (float)s7 / 255.0;
             } else {
-                s7 = (CPad::GetPad(p2))->GetBrake();
+                s7 = CPad::GetPad(p2)->GetBrake();
                 fVar2 = ((float)s7 * 0.5) / 255.0;
             }
             goto LAB_7004c1;
@@ -975,9 +975,9 @@ LAB_6ffe80:
     }
     // the speed length (0x700452..0x70047e: the sum of squares through __CIsqrt, then < 0.1)
     if (sqrtf(s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z) < 0.10000000149011612) {
-        s7 = (CPad::GetPad(p2))->GetBrake();
+        s7 = CPad::GetPad(p2)->GetBrake();
         if (s7 < 10) {
-            s7 = (CPad::GetPad(p2))->GetAccelerate();
+            s7 = CPad::GetPad(p2)->GetAccelerate();
             fVar2 = 0.5f;
             if (s7 < 10)
                 goto LAB_7004c1;
@@ -1078,7 +1078,7 @@ void CPlane::Vfunc68() {
                         float b = (float)g_94b4a0;
                         if (g_94b4a0 < 0)
                             b += 4294967300.0f;
-                        float sn = (float)sin((float)((a * 6.2831854820251465) / b));
+                        float sn = sin((float)((a * 6.2831854820251465) / b));
                         float w = lo2 + t * (hi2 - lo2);
                         s->m_fAccelerationBreakStatus = fc * g_94b49c * fc * gTimeStep * w * (sn - 1.0) + s->m_fAccelerationBreakStatus;
                     }
@@ -1358,7 +1358,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             diff.x = p5[0] - base->x;
             diff.y = p5[1] - base->y;
             diff.z = p5[2] - base->z;
-            diff = *(CVector*)(&(rot = Multiply3x3_VM(diff, *(s->m_matrix))));
+            diff = *(CVector*)(&(rot = Multiply3x3_VM(diff, *s->m_matrix)));
             float best = 1000.0f; // 0x8bd06c
             int nearest = -1;
             for (int i = 12; i < 0x19; i++) { // m_aCarNodes[12..24] (+0x678..), the car nodes' frames
@@ -1464,13 +1464,13 @@ bool Func_701a30() {
     float dx = (float)(c.x - 1522.0);
     float dy = (float)(c.y + 1237.0);
     float d2 = dx * dx + dy * dy;
-    float d = (float)sqrt(d2);
+    float d = sqrt(d2);
     if (d < 800.0)
         return true;
     dx = (float)(c.x + 1836.0);
     dy = (float)(c.y - 659.0);
     d2 = dx * dx + dy * dy;
-    d = (float)sqrt(d2);
+    d = sqrt(d2);
     if (d < 800.0)
         return true;
     return false;
@@ -1486,7 +1486,7 @@ void Func_701af0(char on) {
                 continue;
             int k = v->m_nVehicleSubType;
             if ((k == 3 || k == 4) && (char)v->m_nCreatedBy == 1) {
-                WorldRemove((CEntity*)(v));
+                WorldRemove((CEntity*)v);
                 delete v;
             }
         }
@@ -1631,7 +1631,7 @@ void CPlane::OpenDoor(CPed* param_2, int param_3, int param_4, float param_5, bo
         local_93f578 = (param_1->m_doors[param_4].m_angle -
                     param_1->m_doors[param_4].m_prevAngle) +
                    local_30;
-        ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_93f578, *(float*)&local_2c);
+        ((CMatrix*)local_64)->SetTranslate(*(float*)&local_34, local_93f578, *(float*)&local_2c);
         ((CMatrix*)((intptr_t)local_64))->UpdateRW();
         ((CMatrix*)((intptr_t)local_64))->~CMatrix();
     }

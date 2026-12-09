@@ -85,7 +85,7 @@ void StopVehicleTextures() {
 CVehicleStructure::~CVehicleStructure() { // name from gta-reversed (releases the extra atomics and their frames)
     for (int i = 0; i < numExtras; ++i) {
         RwFrame* frame = ((RpAtomic*)extras[i])->parent;
-        RpAtomicDestroy((RpAtomic *)(extras[i]));
+        RpAtomicDestroy((RpAtomic *)extras[i]);
         RwFrameDestroy(frame);
     }
     // The upgrade slots' destructor at 0x4d1610 is empty.

@@ -320,7 +320,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (field_5c & 0x20) {
         m_pAnimCloseDoorRolling->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
         if (m_pVehicle)
-            (m_pVehicle)->ClearGettingOutFlags(1);
+            m_pVehicle->ClearGettingOutFlags(1);
     }
 }
 
@@ -548,7 +548,7 @@ void CTaskComplexCarDriveMission::SetUpCar() {
     this->m_Veh->m_autoPilot.m_TargetEntity = this->m_pTargetVehicle;
     this->m_Veh->m_autoPilot.m_nTimeToStartMission = gTimeMs;
     if (this->m_pTargetVehicle)
-        ((this->m_pTargetVehicle))->RegisterReference((CEntity**)&this->m_Veh->m_autoPilot.m_TargetEntity);
+        this->m_pTargetVehicle->RegisterReference((CEntity**)&this->m_Veh->m_autoPilot.m_TargetEntity);
     v = this->m_Veh;
     if (!(v->m_vehicleLowerFlagBytes[1] & 2))
         v->m_vehicleFlagBytes[0] |= 0x10;
@@ -1084,9 +1084,9 @@ CTask* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* p) {
                     }
                 } else if (!m_Veh->m_passengers[Func_675900(veh, target_door)]) {
                     if (m_Veh->m_driver == ped)
-                        (m_Veh)->RemoveDriver(1);
+                        m_Veh->RemoveDriver(1);
                     else
-                        (m_Veh)->RemovePassenger(ped);
+                        m_Veh->RemovePassenger(ped);
                     return new CTaskSimpleCarSetPedInAsPassenger(m_Veh, target_door, (CLineUp*)field_24);
                 }
                 break;

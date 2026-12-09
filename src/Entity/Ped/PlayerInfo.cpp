@@ -174,14 +174,14 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
     c.y = p->y + off.y;
     c.z = p->z + off.z;
     float cx = c.x, cy = c.y, cz = c.z;
-    int x0 = (int)(float)floor((float)((cx - 3.0) / 50.0 + 60.0));
+    int x0 = (int)floor((float)((cx - 3.0) / 50.0 + 60.0));
     x0 = x0 > 0 ? x0 : 0;
-    int y0 = (int)(float)floor((float)((cy - 3.0) / 50.0 + 60.0));
+    int y0 = (int)floor((float)((cy - 3.0) / 50.0 + 60.0));
     y0 = y0 > 0 ? y0 : 0;
-    int x1 = (int)(float)floor((float)((cx + 3.0) / 50.0 + 60.0));
+    int x1 = (int)floor((float)((cx + 3.0) / 50.0 + 60.0));
     if (x1 >= 0x77)
         x1 = 0x77;
-    int y1 = (int)(float)floor((float)((cy + 3.0) / 50.0 + 60.0));
+    int y1 = (int)floor((float)((cy + 3.0) / 50.0 + 60.0));
     if (y1 >= 0x77)
         y1 = 0x77;
     if (gScanCode < 0xffff)
@@ -284,7 +284,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger() {
         return;
     static unsigned char lastHour = gClockHours; // 0xc017fe
     field_146 = 0;
-    if ((CPad::GetPad(0))->field_10e || g_c3647b || gCamera.field_3d || g_bd6f3d || CGameLogic_IsCoopGameGoingOn() || m_pRemoteVehicle)
+    if (CPad::GetPad(0)->field_10e || g_c3647b || gCamera.field_3d || g_bd6f3d || CGameLogic_IsCoopGameGoingOn() || m_pRemoteVehicle)
         return;
     CPed* ped = (CPed*)m_ped;
     if (!ped || ped->m_attachedTo)
@@ -363,11 +363,11 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
         ((CPed*)m_ped)->m_physicalFlags |= 0x800000;
         ((CPed*)m_ped)->m_physicalFlags |= 0x100000;
         ((CPed*)m_ped)->m_physicalFlags |= 0x200000;
-        (((CPed*)m_ped)->m_playerData)->m_nPlayerFlags &= ~0x10u;
+        ((CPed*)m_ped)->m_playerData->m_nPlayerFlags &= ~0x10u;
         m_ped->ClearAdrenaline();
         if (m_PlayerData.m_fTimeCanRun < 0.0f)
             m_PlayerData.m_fTimeCanRun = 0.0f;
-        (((CPed*)m_ped)->m_intelligence)->ClearTasks(1, 0);
+        ((CPed*)m_ped)->m_intelligence->ClearTasks(1, 0);
         CVector* v = PlayerPos_561((CPed*)m_ped);
         gFireManager.ExtinguishPoint(v->x, v->y, v->z, radius);
         v = PlayerPos_561((CPed*)m_ped);
@@ -388,7 +388,7 @@ void CPlayerInfo::MakePlayerSafe(char on, float radius) {
     ((CPed*)m_ped)->m_physicalFlags &= ~0x800000u;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x100000u;
     ((CPed*)m_ped)->m_physicalFlags &= ~0x200000u;
-    (((CPed*)m_ped)->m_playerData)->m_nPlayerFlags |= 0x10;
+    ((CPed*)m_ped)->m_playerData->m_nPlayerFlags |= 0x10;
     Func_57fb50(1);
     Func_45f6c0();
 }
@@ -550,7 +550,7 @@ void CPlayerInfo::Clear() {
     field_138 = 0;
     field_13c = 0;
     m_nHavocCaused = 0;
-    gPlayerInfos[(unsigned char)gPlayerIndex].m_nNumHoursDidntEat = 0;
+    gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
     m_fCurrentChaseValue = 0;
     m_nLastBustMessageNumber = 1;
     m_nBustedAudioStatus = 0;
@@ -583,7 +583,7 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
         n = n->next;
         if (v->m_ScanCode == gScanCode || !(v->m_flags & 1) || (v->m_typeStatus & 7) != 2)
             continue;
-        unsigned char status = (unsigned char)v->m_typeStatus >> 3;
+        unsigned char status = v->m_typeStatus >> 3;
         v->m_ScanCode = gScanCode;
         if (status == 5 || status == 6)
             continue;
@@ -720,9 +720,9 @@ void CPlayerInfo::Func_5626e0(int player) {
         if (balancing) {
             field_f8 += Func_41cbe0();
             field_fc += veh->m_movedDistance;
-            float grace = (float)(unsigned)field_114 - Func_41cbe0() * 0.5f;
+            float grace = (float)field_114 - Func_41cbe0() * 0.5f;
             field_114 = grace < 0.0f ? 0 : (unsigned)grace;
-        } else if (onePairRaised && field_f8 && (unsigned)field_114 < 500) {
+        } else if (onePairRaised && field_f8 && field_114 < 500) {
             field_114 += Func_41cbe0();
         } else if (onePairRaised || field_f8) {
             unsigned duration = field_f8;
@@ -747,11 +747,11 @@ void CPlayerInfo::Func_5626e0(int player) {
                 if (w[2] < 1.0f || (w[3] < 1.0f && zero == 0.0f)) {
                     field_104 += Func_41cbe0();
                     field_108 += veh->m_movedDistance;
-                    float grace = (float)(unsigned)field_114 - (float)Func_41cbe0() * 0.2000000029802322;
+                    float grace = (float)field_114 - (float)Func_41cbe0() * 0.2000000029802322;
                     field_f8 = 0;
                     m_nCarLess3WheelCounter = 0;
                     field_114 = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
-                } else if (field_104 && (unsigned)field_114 < 500) {
+                } else if (field_104 && field_114 < 500) {
                     field_114 += Func_41cbe0();
                     field_f8 = 0;
                     m_nCarLess3WheelCounter = 0;
@@ -763,11 +763,11 @@ void CPlayerInfo::Func_5626e0(int player) {
                 if (w[0] < 1.0f || (w[1] < 1.0f && zero == 0.0f)) {
                     field_10c += Func_41cbe0();
                     field_110 += veh->m_movedDistance;
-                    float grace = (float)(unsigned)field_114 - (float)Func_41cbe0() * 0.2000000029802322;
+                    float grace = (float)field_114 - (float)Func_41cbe0() * 0.2000000029802322;
                     field_f8 = 0;
                     m_nCarLess3WheelCounter = 0;
                     field_114 = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
-                } else if (field_10c && (unsigned)field_114 < 500) {
+                } else if (field_10c && field_114 < 500) {
                     field_114 += Func_41cbe0();
                     field_f8 = 0;
                     m_nCarLess3WheelCounter = 0;
@@ -910,7 +910,7 @@ void CPlayerInfo::Func_5626e0(int player) {
                 goto enterExitDone;
             CTask* t = new CTaskComplexGoPickUpEntity(pickUp, 0x51);
             CEventScriptCommand ev(3, t, false);
-            CPed* cur = (CPed*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
+            CPed* cur = (CPed*)gPlayerInfos[gPlayerIndex].m_ped;
             cur->m_intelligence->GetEventGroup()->Add(&ev, 0);
             goto enterExitDone;
         }
@@ -923,10 +923,10 @@ void CPlayerInfo::Func_5626e0(int player) {
         float x1 = (float)(p->x + 10.0);
         float y0 = (float)(p->y - 10.0);
         float y1 = (float)(p->y + 10.0);
-        int sx0 = (int)(float)floor((float)(x0 / 50.0 + 60.0));
-        int sy0 = (int)(float)floor((float)(y0 / 50.0 + 60.0));
-        int sx1 = (int)(float)floor((float)(x1 / 50.0 + 60.0));
-        int sy1 = (int)(float)floor((float)(y1 / 50.0 + 60.0));
+        int sx0 = (int)floor((float)(x0 / 50.0 + 60.0));
+        int sy0 = (int)floor((float)(y0 / 50.0 + 60.0));
+        int sx1 = (int)floor((float)(x1 / 50.0 + 60.0));
+        int sy1 = (int)floor((float)(y1 / 50.0 + 60.0));
         IncrementScanCode();
         if (sy0 > sy1)
             goto enterExitDone;
@@ -1055,7 +1055,7 @@ enterExitDone:
         }
     }
 
-    CPlayerPed* cur = gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
+    CPlayerPed* cur = gPlayerInfos[gPlayerIndex].m_ped;
     CVehicle* currentVehicle = cur && (cur->m_nPedFlags & 0x100)
                                    ? cur->m_pVehicle
                                    : 0;
@@ -1069,7 +1069,7 @@ enterExitDone:
             field_f0 += currentVehicle->m_matrix->at.z < -0.5f ? 2 : 1;
         } else
             field_f0 = 0;
-        if ((unsigned)field_f0 > 6 && (currentVehicle->m_vehicleFlagBytes[2] & 0x20)) {
+        if (field_f0 > 6 && (currentVehicle->m_vehicleFlagBytes[2] & 0x20)) {
             CPlayerPed* vp = gPlayerInfos[gPlayerIndex].m_ped;
             CVehicle* v = vp && (vp->m_nPedFlags & 0x100) ? vp->m_pVehicle : 0;
             v->m_fHealth = v->m_fHealth > 249.0 ? 249.0f : v->m_fHealth; // cap at 249 (compiled as a select)
@@ -1119,12 +1119,12 @@ enterExitDone:
     } else if (0.0f < cur->m_movedDistance) {
         CPedIntelligence* in = ((CPed*)m_ped)->m_intelligence;
         if (in->GetTaskSwim()) {
-            if ((CPad::GetPad(0))->Func_550650() || (CPad::GetPad(0))->GetAccelerate())
-                IncrementStat_572cd0(0x1a, gPlayerInfos[(unsigned char)gPlayerIndex].m_ped->m_movedDistance);
-        } else if ((((CPed*)m_ped)->m_intelligence)->GetTaskJetPack())
+            if (CPad::GetPad(0)->Func_550650() || CPad::GetPad(0)->GetAccelerate())
+                IncrementStat_572cd0(0x1a, gPlayerInfos[gPlayerIndex].m_ped->m_movedDistance);
+        } else if (((CPed*)m_ped)->m_intelligence->GetTaskJetPack())
             IncrementStat_572cd0(0xad, (float)(gTimeStep * 16.0));
         else
-            IncrementStat_572cd0(3, gPlayerInfos[(unsigned char)gPlayerIndex].m_ped->m_movedDistance);
+            IncrementStat_572cd0(3, gPlayerInfos[gPlayerIndex].m_ped->m_movedDistance);
     }
 
     CWanted* pd = ((CPed*)m_ped)->m_playerData ? ((CPed*)m_ped)->m_playerData->m_pWanted : 0;
@@ -1206,8 +1206,8 @@ void CPlayerInfo::ArrestPlayer() {
         m_nPlayerState = 2;
         m_nBustedAudioStatus = 0;
         CDarkel::ResetOnPlayerDeath();
-        IncrementStat_572cd0((unsigned short)(0x85), (float)(1.0));
-        EndGangWar((char)('\0'));
+        IncrementStat_572cd0((unsigned short)0x85, (float)1.0);
+        EndGangWar('\0');
     }
     return;
 }
@@ -1234,7 +1234,7 @@ void CPlayerInfo::BlowUpRCBuggy(int a) {
         return;
     Func_45f3e0((unsigned char)a);
     if ((char)a) {
-        CPlayerPed* player = gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
+        CPlayerPed* player = gPlayerInfos[gPlayerIndex].m_ped;
         ent = m_pRemoteVehicle;
         // the original pushes the player, then 0 (bHideExplosion = false): BlowUpCar(player, false), slot 41
         ent->BlowUpCar(player, false);

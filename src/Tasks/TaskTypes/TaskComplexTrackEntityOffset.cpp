@@ -135,14 +135,14 @@ void CTaskComplexTrackEntity::Func_688140(CPed* a0) {
     if (!field_1c) {
         if ((float)(sqrt(field_40) * 3.0) > 2.0f) {
             field_40 = 2.0f;
-            if ((float)(field_40 - m_fMoveRatio) > 0.20000000298023224) {
+            if ((field_40 - m_fMoveRatio) > 0.20000000298023224) {
                 m_fMoveRatio = 0.20000000298023224 + m_fMoveRatio;
             } else {
                 m_fMoveRatio = field_40;
             }
             return;
         } else {
-            if ((float)(field_40 - m_fMoveRatio) > 0.20000000298023224) {
+            if ((field_40 - m_fMoveRatio) > 0.20000000298023224) {
                 m_fMoveRatio = 0.20000000298023224 + m_fMoveRatio;
             } else {
                 m_fMoveRatio = field_40;
@@ -150,7 +150,7 @@ void CTaskComplexTrackEntity::Func_688140(CPed* a0) {
             return;
         }
     }
-    if ((float)(field_40 - m_fMoveRatio) > 0.20000000298023224) {
+    if ((field_40 - m_fMoveRatio) > 0.20000000298023224) {
         m_fMoveRatio = 0.20000000298023224 + m_fMoveRatio;
     } else {
         m_fMoveRatio = field_40;
@@ -194,7 +194,7 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
         entity_pos.y = field_10.y + entity_pos.y;
     } else {
         if (tgt->m_matrix == 0) {
-            ((CPlaceable*)(tgt))->AllocateMatrix();
+            ((CPlaceable*)tgt)->AllocateMatrix();
             tgt->m_placement.UpdateMatrix(tgt->m_matrix);
         }
         CMatrix* m1 = tgt->m_matrix;
@@ -203,7 +203,7 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
         fVar4 = m1->right.y;
         fVar5 = m1->right.z;
         if (tgt->m_matrix == 0) {
-            ((CPlaceable*)(tgt))->AllocateMatrix();
+            ((CPlaceable*)tgt)->AllocateMatrix();
             tgt->m_placement.UpdateMatrix(tgt->m_matrix);
         }
         fVar1 = field_10.x;

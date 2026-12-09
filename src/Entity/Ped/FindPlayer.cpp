@@ -267,7 +267,7 @@ const CVector* FindMapPlayerPosition(int player) {
     CVehicle* entity = gPlayerInfos[player].m_pRemoteVehicle;
     if (entity)
         return MapEntityPosition((CPhysical*)entity);
-    const int index = player < 0 ? (unsigned char)gPlayerIndex : player;
+    const int index = player < 0 ? gPlayerIndex : player;
     CPlayerPed* ped = gPlayerInfos[index].m_ped;
     if (ped && (ped->m_nPedFlags & 0x100)) {
         CVehicle* vehicle = ped->m_pVehicle;
