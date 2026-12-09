@@ -13,16 +13,12 @@
 #include "AEVehicleAudioState.h"
 #include "AEUserTracks.h"
 // Grouped by class ownership/behaviour; original object boundaries remain provisional.
-#include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include "Pool.h"
 #include <new>
-#include <stddef.h>
-#include <stdlib.h>
 #include <mmsystem.h>
 #include <dsound.h>
 #include "AEAudioChannel.h"
@@ -199,7 +195,7 @@ void InitialiseAudioTimeAndAttenuation() {
         float v = (float)pow(1.2000000476837158, (double)i);
         v = (float)(10.0 / v);
         *p = v;
-        g_bd87b4 = (float)log10(v); // the original stores to this one address on every pass
+        g_bd87b4 = log10(v); // the original stores to this one address on every pass
     }
     if (!QueryPerformanceFrequency(&gAudioPerformanceFrequency))
         GetLastError();
@@ -313,7 +309,7 @@ void CAEScriptAudioEntity::InitialiseMissionAudioSlots() {
     // Matching: the original is the four slots unrolled, with the -1000.0f position copied through stack temporaries.
     for (int i = 0; i < 4; i++) {
         CAEMissionAudioSlot& slot = m_aMissionAudioSlots[i];
-        CVector pos = {-1000.0f, -1000.0f, -1000.0f};
+        CVector pos = CVector(-1000.0f, -1000.0f, -1000.0f);
         slot.m_Position = pos;
         slot.m_Entity = 0;
         slot.m_Sound = 0;

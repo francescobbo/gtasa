@@ -507,7 +507,7 @@ void LoadPickup_5cee20(const char* l) {
         case 0x37: m = 0x173; break;
         default: return;
     }
-    CVector pos = {x, y, z};
+    CVector pos = CVector(x, y, z);
     CPickups::GenerateNewOne(pos, m, 2, 0, 0, false, 0);
 }
 

@@ -534,7 +534,7 @@ extern int gMaxEntrySize;                                                       
 RpClump* Func_5bcb00(RpClump* clump) {
     RwFrame* p = clump->object.parent;
     FlushChannels_40f660();
-    RwV3d vec = {0.0f, 0.0f, 0.0f};
+    RwV3d vec = CVector(0.0f, 0.0f, 0.0f);
     RwFrameScale(p, &vec, rwCOMBINEREPLACE);
     RwCameraBeginUpdate((gRwCamera));
     RpClumpForAllAtomics(clump, Func_5bcae0, 0);

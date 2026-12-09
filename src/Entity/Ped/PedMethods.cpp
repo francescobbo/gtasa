@@ -100,7 +100,7 @@ void CPed::SetMoveState(int a0) { m_nMoveState = a0; }
 // less 0.4 x the random seed / 32767
 // 0x5facb0
 void CPed::SetMoveAnimSpeed(CAnimBlendAssociation* out) {
-    float v = this->m_member50c.m_fSlopePitch;
+    float v = this->m_pedIK.m_fSlopePitch;
     float c = v <= 0.3 ? v : 0.3f;
     if (c >= -0.3)
         c = v <= 0.3 ? v : 0.3f;
@@ -134,18 +134,18 @@ void CPed::Func_5fadf0() {
 
 // 0x5fae60
 void CPed::Func_5fae60(float a0, int a1, char a2) {
-    if ((unsigned)field_748 >= gTimeMs && !a2) {
+    if ((unsigned)m_nLookTime >= gTimeMs && !a2) {
         return;
     }
-    field_73c = a0;
+    m_fLookDirection = a0;
     m_nPedFlags = m_nPedFlags & -9 | 4;
-    if (field_738) {
-        field_738->CleanUpOldReference(&field_738);
+    if (m_pLookTarget) {
+        m_pLookTarget->CleanUpOldReference(&m_pLookTarget);
     }
-    field_738 = 0;
-    field_748 = 0;
+    m_pLookTarget = 0;
+    m_nLookTime = 0;
     if (m_pedState != 50 && m_pedState != 58 && !(m_nPedFlags & 0x4000000)) {
-        m_member50c.m_flags &= 0xfffffffd;
+        m_pedIK.m_flags &= 0xfffffffd;
     }
 }
 
@@ -227,9 +227,9 @@ void CPed::RemoveHeadClump() {
         RpClumpForAllAtomics((RpClump *)((void*)m_pGogglesObject), AtomicRemoveAnimFromSkin, 0);
     RpClumpDestroy((RpClump *)((void*)m_pGogglesObject));
     m_pGogglesObject = 0;
-    if (field_500) {
-        *(char*)field_500 = 0;
-        field_500 = 0;
+    if (m_pGogglesState) {
+        *(char*)m_pGogglesState = 0;
+        m_pGogglesState = 0;
     }
 }
 
@@ -244,11 +244,11 @@ int gFlashAlphaScale = 350; // 0x94507c flash alpha scale
 // left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
 // 0x5fb4e0
 void CPed::SetGunFlashAlpha(char left) {
-    short t = left ? this->field_508 : this->field_504;
+    short t = left ? this->m_nWeaponGunflashAlphaMP2 : this->m_nWeaponGunflashAlphaMP1;
     void* fr = this->m_pGunflashObject;
     if (!fr)
         return;
-    if (this->field_504 < 0 && this->field_508 < 0)
+    if (this->m_nWeaponGunflashAlphaMP1 < 0 && this->m_nWeaponGunflashAlphaMP2 < 0)
         return;
     char* a = (char*)GetFirstObject(fr);
     if (a) {
@@ -262,10 +262,10 @@ void CPed::SetGunFlashAlpha(char left) {
         a[2] = 4;
     }
     if (!left) {
-        if (this->field_504 == 0)
-            this->field_504 = -1;
-    } else if (this->field_508 == 0) {
-        this->field_508 = -1;
+        if (this->m_nWeaponGunflashAlphaMP1 == 0)
+            this->m_nWeaponGunflashAlphaMP1 = -1;
+    } else if (this->m_nWeaponGunflashAlphaMP2 == 0) {
+        this->m_nWeaponGunflashAlphaMP2 = -1;
     }
 }
 
@@ -338,8 +338,8 @@ void Func_5fb660(RwObject* clump) {
 
 // 0x5fb980
 void CPed::SetLookTimer(int a0) {
-    if ((unsigned)gTimeMs > field_748) {
-        field_748 = gTimeMs + a0;
+    if ((unsigned)gTimeMs > m_nLookTime) {
+        m_nLookTime = gTimeMs + a0;
         return;
     }
 }
@@ -629,19 +629,19 @@ void CPedIntelligence::Func_5fabd0(CTask* param_2, int param_3) {
 void CPed::Func_5faef0(CEntity* param_2, unsigned int param_3, char param_4) {
     CEntity** piVar1;
 
-    if ((this->field_748 < gTimeMs) || (param_4 != '\0')) {
-        piVar1 = &this->field_738;
+    if ((this->m_nLookTime < gTimeMs) || (param_4 != '\0')) {
+        piVar1 = &this->m_pLookTarget;
         this->m_nPedFlags = this->m_nPedFlags & 0xfffffff7 | 4;
         if (*piVar1 != 0) {
             (*piVar1)->CleanUpOldReference(piVar1);
         }
         *piVar1 = param_2;
         param_2->RegisterReference(piVar1);
-        this->field_73c = 999999.0f;
-        this->field_748 = 0;
+        this->m_fLookDirection = 999999.0f;
+        this->m_nLookTime = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
             ((this->m_nPedFlags & 0x4000000) == 0)) {
-            this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffd;
+            this->m_pedIK.m_flags = this->m_pedIK.m_flags & 0xfffffffd;
         }
     }
     return;
@@ -653,13 +653,13 @@ void CPed::Func_5faf80(CEntity* param_2) {
     CEntity** piVar1;
 
     this->m_nPedFlags = this->m_nPedFlags & 0xffffffdf | 0x10;
-    piVar1 = &this->field_738;
+    piVar1 = &this->m_pLookTarget;
     if (*piVar1 != 0) {
         (*piVar1)->CleanUpOldReference(piVar1);
     }
     *piVar1 = param_2;
     param_2->RegisterReference(piVar1);
-    this->field_748 = 0;
+    this->m_nLookTime = 0;
 }
 
 // 0x5fb3e0
@@ -682,11 +682,11 @@ bool CPed::Func_5fb420(int a0, char a1) {
     if (ped->m_pWeaponObject == 0 || ped->m_pGunflashObject == 0)
         return false;
     if (a1) {
-        (ped->field_508) = gFlashDuration;
-        (ped->field_50a) = (unsigned short)((int)gFlashDuration / a0);
+        (ped->m_nWeaponGunflashAlphaMP2) = gFlashDuration;
+        (ped->m_nWeaponGunFlashAlphaProgMP2) = (unsigned short)((int)gFlashDuration / a0);
     } else {
-        (ped->field_504) = gFlashDuration;
-        (ped->field_506) = (unsigned short)((int)gFlashDuration / a0);
+        (ped->m_nWeaponGunflashAlphaMP1) = gFlashDuration;
+        (ped->m_nWeaponGunFlashAlphaProgMP1) = (unsigned short)((int)gFlashDuration / a0);
     }
     float t = (float)((int)rand() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);
@@ -804,11 +804,11 @@ extern CVector gBoneOffsets_9441e0[303];                                    // 0
 void* GetAnimHierarchyFromSkinClump(void* clump);                           // 0x761890
 void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
     if (b) {
-        if (!(field_474 & 0x400)) {
+        if (!(m_nThirdPedFlags & 0x400)) {
             UpdateRpHAnim();
-            field_474 |= 0x400;
+            m_nThirdPedFlags |= 0x400;
         }
-    } else if (!(field_474 & 0x400)) {
+    } else if (!(m_nThirdPedFlags & 0x400)) {
         CVector t;
         CMatrixLink* m = m_matrix;
         CVector* src = MultiplyMatrixWithVector(&t, m, gBoneOffsets_9441e0 + bone);

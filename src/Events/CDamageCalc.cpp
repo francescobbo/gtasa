@@ -153,7 +153,7 @@ void CDamageCalc::AccountForPedArmour(CPed* ped, CDamageResponse* resp) {
 // 0x4b4e20
 bool CDamageCalc::ComputeWillForceDeath(CPed* ped, CDamageResponse* resp) {
     volatile bool result = false; // the original keeps it in its stack slot ([ebp-1]), no free register
-    if (ped->field_470 & 0x1000)
+    if (ped->m_nSecondPedFlags & 0x1000)
         return false;
     switch (field_c) {
         case 8: {
@@ -188,13 +188,13 @@ bool CDamageCalc::ComputeWillForceDeath(CPed* ped, CDamageResponse* resp) {
         case 0x26:
         case 0x34: {
             int chance;
-            if (ped->IsPlayer() || (ped->field_470 & 0x1000))
+            if (ped->IsPlayer() || (ped->m_nSecondPedFlags & 0x1000))
                 chance = 1;
             else if (field_c == 0x22 || field_c == 0x21)
                 chance = 0;
             else
                 chance = rand() & 7;
-            if (!((ped->m_nPedFlags & 0x100) && ped->m_pVehicle && !ped->IsPlayer() && !(ped->field_470 & 0x1000))) {
+            if (!((ped->m_nPedFlags & 0x100) && ped->m_pVehicle && !ped->IsPlayer() && !(ped->m_nSecondPedFlags & 0x1000))) {
                 if (!ped->IsPlayer() && field_0 && field_0->m_type == 3 && ((CPed*)field_0)->IsPlayer()) {
                     CPlayerPedData* data = ((CPed*)field_0)->m_playerData;
                     if (data->m_nTargetBone == 5 || (data->m_nPlayerFlags & 8))
@@ -318,14 +318,14 @@ void CDamageCalc::ComputeDamageResponse(CEntity* target, CDamageResponse* respon
     }
     if (response->field_0 + response->field_4 > 0.0) {
         if (!ped->IsPlayer() && (field_c == 4 || field_c == 8 || field_c == 9))
-            ped->field_72f = (char)200;
+            ped->m_nBleedingFrames = (char)200;
         if (ped == (CPed*)FindPlayerPed(-1))
             gPlayerInfos[gPlayerIndex].m_nLastTimeEnergyLost = gTimeMs;
-        ped->field_760 = (char)field_c;
+        ped->m_nLastWeaponDamage = (char)field_c;
         if (field_0) {
-            ped->field_764 = (CPed*)(intptr_t)((intptr_t)field_0);
-            field_0->RegisterReference((CEntity**)&ped->field_764);
-            ped->field_768 = gTimeMs;
+            ped->m_pLastEntityDamage = (CPed*)(intptr_t)((intptr_t)field_0);
+            field_0->RegisterReference((CEntity**)&ped->m_pLastEntityDamage);
+            ped->m_nLastDamageTime = gTimeMs;
             CEntity* src = field_0;
             if (src->m_type == 3 && ((CPed*)src)->IsPlayer()) {
                 int idx = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup; // the player's group

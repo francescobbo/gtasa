@@ -553,12 +553,12 @@ bool CConversationForPed::IsPlayerInPositionForConversation(int checkGroup) {
     if (p.y * a.y + p.x * a.x + p.z * a.z > 0.0f)
         return false;
     player = ((CPed*)FindPlayerPed(-1));
-    float vx = player->m_moveSpeed[0];
-    float vy = player->m_moveSpeed[1];
+    float vx = player->m_vecMoveSpeed.x;
+    float vy = player->m_vecMoveSpeed.y;
     if ((float)sqrt((double)(vx * vx + vy * vy)) > 0.01f)
         return false;
 
-    if ((partner->field_764) == ((CPed*)FindPlayerPed(-1)) && gTimeMs < partner->field_768 + 6000)
+    if ((partner->m_pLastEntityDamage) == ((CPed*)FindPlayerPed(-1)) && gTimeMs < partner->m_nLastDamageTime + 6000)
         return false;
     if ((char)checkGroup) {
         int group = ((((CPed*)FindPlayerPed(-1)))->m_playerData)->m_nPlayerGroup;
@@ -661,7 +661,7 @@ void UpdatePedToPlayerConversations() {
                 CPed* ped = gPedPool->GetAt(gPedScanIndex);
                 if (!ped || ped->m_createdBy != 1)
                     continue;
-                if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())
+                if (!ped->CanTalkToPlayer(1) || (ped->m_nThirdPedFlags & 0x800000) || !ped->IsOnScreen())
                     continue;
                 CVector f, d;
                 CVector* pp = PosOf_43d(ped);

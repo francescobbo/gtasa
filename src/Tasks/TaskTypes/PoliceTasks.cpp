@@ -36,10 +36,10 @@
 #include "AEAudioPlatform.h"
 
 // 0x6b8790
-void CPed::Func_6b8790(char a0) { field_7c0 = a0; }
+void CCopPed::Func_6b8790(char a0) { m_isTheDriver = a0; }
 
 // 0x6b87c0
-CPed* CPed::Func_6b87c0(int a0) { return m_apCriminals[a0]; }
+CPed* CCopPed::Func_6b87c0(int a0) { return m_apCriminals[a0]; }
 
 // 0x6b8810
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
@@ -83,7 +83,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) {
                     m_Ped->SetPedState(0x32);
                 else
                     m_Ped->SetPedState(0);
-                m_Ped->field_474 &= ~0x40;
+                m_Ped->m_nThirdPedFlags &= ~0x40;
             }
             return true;
         }
@@ -451,7 +451,7 @@ static inline bool CurWeapon_76dcb0(CPed* ped) {
 CTask* CTaskComplexPolicePursuit::CreateSubTask(int type, CPed* ped) {
     if (type == 0x38b) {
         CVehicle* veh = ped->m_pVehicle;
-        float radius = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float radius = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         radius = (float)(radius + 1.0);
         return new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)veh, 50000, 1000, radius, 2.0f, 2.0f, true, true);
     }
@@ -474,7 +474,7 @@ CTask* CTaskComplexArrestPed::Func_6ba090(int type, CPed* other) {
     int iv;
     if (type < 0x38c) {
         if (type == 0x38b) {
-            float dist = (ped->field_474 & 0x40) ? 4.0f : 3.0f;
+            float dist = (ped->m_nThirdPedFlags & 0x40) ? 4.0f : 3.0f;
             return new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)ped->m_pVehicle, 50000, 1000, dist, 2.0f, 2.0f, true, true);
         } else if (type == 0x2bf) {
             return new CTaskComplexDragPedFromCar((CPed*)(intptr_t)ped, 100000);
@@ -531,7 +531,7 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
             ret = CreateFirstSubTask(p);
         goto apply;
     }
-    if ((ped->field_474 & 0x40) != 0 &&
+    if ((ped->m_nThirdPedFlags & 0x40) != 0 &&
         next->GetTaskType() != 0x44c && next->GetTaskType() != 0x38b) {
         state = 0x38b;
         goto apply;
@@ -676,8 +676,8 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
     }
     if (field_10) {
         field_10->m_nTimeTillWeNeedThisPed = gTimeMs;
-        field_10->field_470 = field_10->field_470 & 0xffffffbf;
-        field_10->field_790 = 1.0f;
+        field_10->m_nSecondPedFlags = field_10->m_nSecondPedFlags & 0xffffffbf;
+        field_10->m_fRemovalDistMultiplier = 1.0f;
         if (field_10->m_pVehicle) {
             field_10->m_pVehicle->m_nExtendedRemovalRange = 0;
             field_10->m_pVehicle->m_vehicleLowerFlagBytes[0] &= 0xbf;
@@ -733,7 +733,7 @@ void CTaskSimpleArrestPed::StartArrestAnim(CPed* param_2) {
             ((CEntity*)param_2)->RegisterReference((CEntity**)ppArrestingCop);
         }
     }
-    puVar1 = &this->m_Ped->field_474;
+    puVar1 = &this->m_Ped->m_nThirdPedFlags;
     *puVar1 = *puVar1 | 0x40;
     param_2->SetPedState((int)(0x31));
     return;
@@ -762,7 +762,7 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed* p) {
     ped->m_fAimingRotation = h;
     ped->m_fCurrentRotation = h;
     ped->SetOrientation(0.0f, 0.0f, h);
-    ped->m_member50c.Func_619de0(&pos, m_Assoc->blendAmount);
+    ped->m_pedIK.Func_619de0(&pos, m_Assoc->blendAmount);
     return false;
 }
 
@@ -972,7 +972,7 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
     }
     field_10 = (CCopPed*)ped;
     ped->RegisterReference((CEntity**)&field_10);
-    if (m_Randomize && !(crim->field_478 & 0x800)) {
+    if (m_Randomize && !(crim->m_nFourthPedFlags & 0x800)) {
         if (!(crim->m_nPedFlags & 0x100) || !crim->m_pVehicle || !(crim->m_pVehicle->m_vehicleLowerFlagBytes[2] & 8))
             return 0;
         if (RandomRange(0, 3) != 0)
@@ -987,7 +987,7 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
     if ((cop->m_nPedFlags & 0x100) && cop->m_pVehicle) {
         CPed* driver = cop->m_pVehicle->m_driver;
         if (driver == ped) {
-            cop->field_7c0 = 1;
+            cop->m_isTheDriver = 1;
             cop = field_10;
             if (!cop->m_pCopPartner) {
                 CVehicle* v = cop->m_pVehicle;
@@ -1004,31 +1004,31 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
         } else {
             if (driver && driver->m_pedType == 6) {
                 cop->SetPartner((CCopPed*)driver);
-                field_10->m_pVehicle->m_driver->field_7c0 = 1;
+                ((CCopPed*)field_10->m_pVehicle->m_driver)->m_isTheDriver = 1;
             }
-            CPed* partner = field_10->m_pCopPartner;
+            CCopPed* partner = field_10->m_pCopPartner;
             if (!partner) {
-                field_10->field_7c0 = 1;
+                field_10->m_isTheDriver = 1;
                 if (SubIs_6badf0(m_pSubTask, 0x2c0))
                     result = m_pSubTask;
                 else
                     result = new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
                 if (result)
                     goto LAB_006bb488;
-            } else if (partner->field_7c0 != 0) {
+            } else if (partner->m_isTheDriver != 0) {
                 CTask* t = partner->m_intelligence->Func_61d280(0x451);
                 if (!t || ((CTaskComplexKillCriminal*)t)->m_Criminal != m_Criminal) {
                     Hate_6badf0(field_10->m_pCopPartner, m_Criminal, 0x451);
                     return 0;
                 }
-                field_10->field_7c0 = 0;
+                field_10->m_isTheDriver = 0;
                 field_10->m_nPedFlags |= 0x20000000;
             }
         }
         // the cop rides: the cop's car goes for the criminal
         crim = m_Criminal;
         if ((crim->m_nPedFlags & 0x100) && crim->m_pVehicle) {
-            if (field_10->field_7c0 != 0) {
+            if (field_10->m_isTheDriver != 0) {
                 if (SubIs_6badf0(m_pSubTask, 0x2d4)) {
                     result = m_pSubTask;
                 } else if (!ped->m_pVehicle) {
@@ -1047,16 +1047,16 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
             result = KillOnFoot_6badf0(crim, ped);
         }
     } else {
-        CPed* partner = cop->m_pCopPartner;
+        CCopPed* partner = cop->m_pCopPartner;
         if (!partner || !(0.0f < partner->m_fHealth))
-            cop->field_7c0 = 1;
+            cop->m_isTheDriver = 1;
         if (SubIs_6badf0(m_pSubTask, 1000))
             result = m_pSubTask;
         else
             result = KillOnFoot_6badf0(m_Criminal, ped);
     }
 LAB_006bb488:
-    if (ped->m_pVehicle && field_10->field_7c0 != 0) {
+    if (ped->m_pVehicle && field_10->m_isTheDriver != 0) {
         m_nSavedDrivingStyle = ped->m_pVehicle->m_autoPilot.m_nCarDrivingStyle;
         m_nSavedCarMission = ped->m_pVehicle->m_autoPilot.m_nCarMission;
         m_nSavedCruiseSpeed = ped->m_pVehicle->m_autoPilot.m_nCruiseSpeed;
@@ -1091,9 +1091,9 @@ LAB_006bb488:
             }
         }
     }
-    ped->field_790 = 0.3f;
+    ped->m_fRemovalDistMultiplier = 0.3f;
     ped->m_nTimeTillWeNeedThisPed = gTimeMs + 300000;
-    ped->field_470 |= 0x40;
+    ped->m_nSecondPedFlags |= 0x40;
     if (ped->m_pVehicle) {
         ped->m_pVehicle->m_nExtendedRemovalRange = 0xff;
         ped->m_pVehicle->m_vehicleLowerFlagBytes[0] |= 0x40;
@@ -1113,15 +1113,15 @@ static __forceinline CTask* CarDrive_6bb6b0(CTask* sub, CPed* ped) {
 // The next subtask after the one that ended (its type decides): drive / enter a car, go on foot, give up.
 // Written from the asm in its own order; the original copies the chase / on-foot blocks per branch.
 CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* ped) {
-    CPed* partner = field_10->m_pCopPartner;
+    CCopPed* partner = field_10->m_pCopPartner;
     int prev = m_pSubTask->GetTaskType(); // sic: no null test
     CPed* crim;
     if (prev > 0x2c0) {
         if (prev != 1000) {
             if (prev != 0x3fe)
                 return 0;
-            field_10->field_7c0 = 0;
-            if (field_10->field_7c0 != 0) { // dead in the original too (its je reuses the flags of the type compare); the compiler drops it here, so 3 chase `new` + 2 ctor calls are missing in the count
+            field_10->m_isTheDriver = 0;
+            if (field_10->m_isTheDriver != 0) { // dead in the original too (its je reuses the flags of the type compare); the compiler drops it here, so 3 chase `new` + 2 ctor calls are missing in the count
                 if (SubIs_6badf0(m_pSubTask, 0x2d4))
                     return m_pSubTask;
                 if (!ped->m_pVehicle)
@@ -1142,7 +1142,7 @@ CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* ped) {
         CTask* result;
         if (field_1a == 0 && ped->m_pVehicle) {
             CCopPed* cop = field_10;
-            if (cop->field_7c0 != 0) {
+            if (cop->m_isTheDriver != 0) {
                 if (SubIs_6badf0(m_pSubTask, 0x2bd))
                     result = m_pSubTask;
                 else
@@ -1153,7 +1153,7 @@ CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* ped) {
                 else
                     result = new CTaskComplexEnterCarAsPassenger(ped->m_pVehicle, 0, false);
             } else {
-                cop->field_7c0 = 1;
+                cop->m_isTheDriver = 1;
                 field_10->SetPartner(0);
                 if (SubIs_6badf0(m_pSubTask, 0x2bd))
                     result = m_pSubTask;
@@ -1324,8 +1324,8 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
 
     fVar2 = field_10->m_pCopPartner;
     other = fVar2;
-    if (field_10->field_7c0 == 0 && (fVar2 == 0 || fVar2->m_fHealth <= 0.0f)) {
-        field_10->field_7c0 = 1;
+    if (field_10->m_isTheDriver == 0 && (fVar2 == 0 || fVar2->m_fHealth <= 0.0f)) {
+        field_10->m_isTheDriver = 1;
         field_10->SetPartner(0);
         if ((ped->m_nPedFlags & 0x100) != 0 && ped->m_pVehicle != 0)
             local_93f584 = 0x2c0;
@@ -1343,7 +1343,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
                 if ((ped->m_nPedFlags & 0x100) == 0) goto LAB_006bcee5;
             } else if ((ped->m_nPedFlags & 0x100) == 0) {
                 if (this->field_1a == 0) {
-                    local_93f584 = (field_10->field_7c0 != 0) + 700;
+                    local_93f584 = (field_10->m_isTheDriver != 0) + 700;
                     goto LAB_006bceec;
                 }
                 goto LAB_006bcea9;
@@ -1355,7 +1355,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
             // (the 0x2c5 branch continues in the original: pursuit-mode checks, not transcribed)
         } else {
             // the target is alive
-            if (field_10->field_7c0 == 0) {
+            if (field_10->m_isTheDriver == 0) {
                 local_93f584 = 1000;
                 if (((((fVar2->m_nPedFlags & 0x100) != 0) ||
                       (fVar2->m_intelligence->Func_61d280(0x2bd) != 0)) &&

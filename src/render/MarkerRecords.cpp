@@ -513,9 +513,9 @@ void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, f
     m->at.x = 0.0f;
     m->at.y = 0.0f;
     m->at.z = 1.0f;
-    m->right = *CrossProduct(&t, &m->at, &m->up);
+    m->right = (t = CrossProduct(m->at, m->up));
     m->right.Normalise();
-    m->at = *CrossProduct(&t, &m->up, &m->right);
+    m->at = (t = CrossProduct(m->up, m->right));
 }
 
 void ShutdownMarkers3d_74eb10();    // 0x74eb10

@@ -37,8 +37,7 @@ CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : m_
 
 // 0x4223a0 target: ?MakeAbortable@CTaskComplex@@UAE_NPAVCPed@@HPAVCEvent@@@Z
 
-// 0x4223b0
-CTaskComplexLeaveAnyCar::~CTaskComplexLeaveAnyCar() {}
+// 0x4223b0 target: ??1CTaskComplexLeaveAnyCar@@UAE@XZ
 
 // A copy built from the fields.
 

@@ -360,7 +360,6 @@ void RequestModel_408b00(int model, int flags);                                 
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                              // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                           // 0x6009a0
 void Func_5bc1d0(CPed* ped, char a1);                                               // 0x5bc1d0
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);            // 0x5b3220
 void* operator_new_852ef2(unsigned int sz);                                         // 0x852ef2
 void SetTimeOfDay(unsigned char hours, unsigned char minutes, char dayOfWeek);      // 0x53b260 (Camera.cpp)
 void LoadCollisionAroundCamera();                                                   // 0x410790
@@ -1133,7 +1132,7 @@ int CPad::Func_443d40() {
 // 0x443d90
 void CPhysical::SetMoveSpeed(float x, float y, float z) {
     float v[3] = {x, y, z};
-    memcpy(m_moveSpeed, v, sizeof v);
+    memcpy((&m_vecMoveSpeed.x), v, sizeof v);
 }
 
 // 0x443dc0

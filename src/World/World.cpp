@@ -553,7 +553,7 @@ void Func_57e270(CPtrNode** list, CVector* pos, float radius, bool flat, short* 
         d.y = pos->y - p->y;
         d.z = pos->z - p->z;
         float dist = flat ? sqrtf(d.x * d.x + d.y * d.y) : sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-        if (dist < gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius + radius && *count < max) {
+        if (dist < gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius + radius && *count < max) {
             if (out)
                 out[*count] = e;
             ++*count;
@@ -570,7 +570,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* p = &pool->objects[i];
+        CPed* p = ((CPed*)(&pool->objects[i]));
         if (!p || p == e)
             continue;
         ((CPhysical*)p)->RemoveCollidedEntity(e);
@@ -611,7 +611,7 @@ void Func_57ef90() {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* e = &pool->objects[i];
+        CPed* e = ((CPed*)(&pool->objects[i]));
         if (!e)
             continue;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -633,7 +633,7 @@ void Func_57ef90() {
             v.z = (float)(n->field_c * 0.125) + 2.0;
             e->Teleport(v, 0);
         }
-        float* speed = e->m_moveSpeed;
+        float* speed = (&e->m_vecMoveSpeed.x);
         speed[0] = 0.0f;
         speed[1] = 0.0f;
         speed[2] = 0.0f;
@@ -673,7 +673,7 @@ void Func_57f140() {
                 v.z = (float)(n->field_c * 0.125) + 3.0;
             }
             e->Teleport(v, 1);
-            float* speed = b->m_moveSpeed;
+            float* speed = (&b->m_vecMoveSpeed.x);
             speed[0] = 0.0f;
             speed[1] = 0.0f;
             speed[2] = 0.0f;
@@ -725,10 +725,10 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
     for (int i = 0; i < 3; i++) {
         (&col.m_vecMin.x)[i] = -radius;
         (&col.m_vecMax.x)[i] = radius;
-        (&col.m_boundSphereCenter.x)[i] = 0.0f;
+        (&col.m_boundSphere.m_center.x)[i] = 0.0f;
         sph[i] = 0.0f;
     }
-    col.m_boundSphereRadius = radius;
+    col.m_boundSphere.m_radius = radius;
     sph[3] = radius;
     col.m_pColData = &data;
     data.m_nNumSpheres = 1;
@@ -762,7 +762,7 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
         CVector* c = e->GetBoundCentre(&bc);
         float dx = centre.x - c->x, dy = centre.y - c->y, dz = centre.z - c->z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        float rad = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float rad = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         if (!(dist < rad + radius))
             continue;
         if (!e->m_matrix) {
@@ -841,7 +841,7 @@ void Func_57fea0() {
             continue;
         CVehiclePoolSlot* v = &pool->objects[i];
         if (v && (v->m_vehicleFlagBytes[0] & 1)) {
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             v->m_vecMoveSpeed = zero;
         }
     }
@@ -864,7 +864,7 @@ static __forceinline void GrowCol_580(CColModel* col, float g) {
     col->m_vecMax.x += g;
     col->m_vecMax.y += g;
     col->m_vecMax.z += g;
-    col->m_boundSphereRadius += g;
+    col->m_boundSphere.m_radius += g;
     CColData* data = col->m_pColData;
     for (int i = 0; i < (short)data->m_nNumSpheres; i++)
         data->m_pSpheres[i].m_radius += g;
@@ -926,7 +926,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
         float d2 = best;
         CColModel* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
-            if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
+            if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->m_nFourthPedFlags & 0x100000)))
                 col = ((CPedModelInfo*)(gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
         } else if (e->m_flags & 1)
             col = e->GetColModel();
@@ -1166,7 +1166,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             negD.y = -dy;
             negD.z = -dz;
             CVector localCenter;
-            Multiply3x3_VM(&localCenter, &negD, e->m_matrix);
+            localCenter = Multiply3x3_VM(negD, *(e->m_matrix));
             CColSphere sph;
             sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
             CColBox box;
@@ -1252,7 +1252,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 if (attached == 0) {
                     if (mass * 0.25 < impulse)
                         impulse = mass * 0.25;
-                    float* vel = ((CPhysical*)e)->m_moveSpeed;
+                    float* vel = (&((CPhysical*)e)->m_vecMoveSpeed.x);
                     float proj = (dirX * vel[0] + dirY * vel[1] + dirZ * vel[2]) * mass;
                     if (impulse + impulse < proj) {
                         impulse -= proj;
@@ -1316,7 +1316,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CVector turnPt;
                 turnPt.x = 0.0f;
                 turnPt.y = 0.0f;
-                turnPt.z = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius * 0.5;
+                turnPt.z = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius * 0.5;
                 ((CPhysical*)e)->ApplyTurnForce(turnF, turnPt);
             }
             ((CObject*)e)->TakeDamage(scale * 300.0, 0, 0, creator, 0x33);
@@ -1433,7 +1433,7 @@ void Func_581770() {
                     e->m_flags |= 0x10;
                     if (!(e->m_typeStatus & 0xf8)) {
                         float f = powf(gSpeedDampingBase, gTimeStep);
-                        float* sp = ((CPhysical*)e)->m_moveSpeed;
+                        float* sp = (&((CPhysical*)e)->m_vecMoveSpeed.x);
                         sp[0] *= f;
                         sp[1] *= f;
                         sp[2] *= f;
@@ -1650,7 +1650,7 @@ void ClearArea(CVector* centre, float radius, bool a3) {
     for (int i = 0; i < pn; i++) {
         if (peds->flags[i].free)
             continue;
-        CPed* ped = &peds->objects[i];
+        CPed* ped = ((CPed*)(&peds->objects[i]));
         if (!ped || ped->IsPlayer() || !ped->CanBeRemoved())
             continue;
         CVector p = *EntPos_583((CPhysical*)ped);
@@ -2063,13 +2063,13 @@ void Func_57cc50(CPtrNode** list, float x1, float y1, float x2, float y2, float 
         }
         if (touches) {
             if ((v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->x > (x2 + x1) * 0.5)
-                v->m_moveSpeed[0] = v->m_moveSpeed[0] >= 0.0 ? v->m_moveSpeed[0] : 0.0f;
+                v->m_vecMoveSpeed.x = v->m_vecMoveSpeed.x >= 0.0 ? v->m_vecMoveSpeed.x : 0.0f;
             else
-                v->m_moveSpeed[0] = v->m_moveSpeed[0] <= 0.0 ? v->m_moveSpeed[0] : 0.0f;
+                v->m_vecMoveSpeed.x = v->m_vecMoveSpeed.x <= 0.0 ? v->m_vecMoveSpeed.x : 0.0f;
             if ((v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement)->y > (y2 + y1) * 0.5)
-                v->m_moveSpeed[1] = v->m_moveSpeed[1] >= 0.0 ? v->m_moveSpeed[1] : 0.0f;
+                v->m_vecMoveSpeed.y = v->m_vecMoveSpeed.y >= 0.0 ? v->m_vecMoveSpeed.y : 0.0f;
             else
-                v->m_moveSpeed[1] = v->m_moveSpeed[1] <= 0.0 ? v->m_moveSpeed[1] : 0.0f;
+                v->m_vecMoveSpeed.y = v->m_vecMoveSpeed.y <= 0.0 ? v->m_vecMoveSpeed.y : 0.0f;
         }
     }
 }
@@ -2222,7 +2222,7 @@ void Func_57d860(float x1, float y1, float x2, float y2) {
 }
 
 static inline CVector* Pos_57e(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline float ColRadius_57e(CEntity* e) { return gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius; } // model's col model, bounding sphere radius
+static inline float ColRadius_57e(CEntity* e) { return gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius; } // model's col model, bounding sphere radius
 
 // entities of the list (new scan code) whose bounding sphere's cube overlaps the box mn..mx, up to max, into out
 // 0x57e370
@@ -2259,7 +2259,7 @@ void Func_57e4a0(CPtrNode** list, float* box, CMatrix* m, CVector* origin, short
         sph[0] = sph[0] - origin->x;
         sph[1] = sph[1] - origin->y;
         sph[2] = sph[2] - origin->z;
-        CVector* r = Multiply3x3_VM(&t, (CVector*)sph, m);
+        CVector* r = (&(t = Multiply3x3_VM(*((CVector*)sph), *(m))));
         *(CVector*)sph = *r;
         if (TestSphereBox(sph, box) && *count < max) {
             if (out)
@@ -2334,8 +2334,8 @@ void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* p = &pool->objects[i];
-        if (!p || p->m_pedState == 0x37 || (p->m_nPedFlags & 0x100) || p->field_730 || (p->m_physicalFlags & 0x80000))
+        CPed* p = ((CPed*)(&pool->objects[i]));
+        if (!p || p->m_pedState == 0x37 || (p->m_nPedFlags & 0x100) || p->m_pFire || (p->m_physicalFlags & 0x80000))
             continue;
         if (fabsf(Pos_57e(p)->z - z) >= 5.0)
             continue;
@@ -2356,8 +2356,8 @@ void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* p = &pool->objects[i];
-        if (!p || p->m_pedState == 0x37 || (p->m_nPedFlags & 0x100) || p->field_730 || (p->m_physicalFlags & 0x80000) || p->m_createdBy == 2)
+        CPed* p = ((CPed*)(&pool->objects[i]));
+        if (!p || p->m_pedState == 0x37 || (p->m_nPedFlags & 0x100) || p->m_pFire || (p->m_physicalFlags & 0x80000) || p->m_createdBy == 2)
             continue;
         if (fabsf(Pos_57e(p)->z - z) >= 5.0)
             continue;
@@ -2531,7 +2531,7 @@ void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2) {
     for (int i = 0; i < n; i++) {
         if (peds->flags[i].free)
             continue;
-        CPed* ped = &peds->objects[i];
+        CPed* ped = ((CPed*)(&peds->objects[i]));
         if (!ped || ped->IsPlayer() || !ped->CanBeRemoved())
             continue;
         CVector* p = EntPos_583((CPhysical*)ped);
@@ -2620,7 +2620,7 @@ CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* p = &pool->objects[i];
+        CPed* p = ((CPed*)(&pool->objects[i]));
         if (!p || p->m_createdBy != 1 || !p->IsAlive())
             continue;
         int type = p->m_pedType;

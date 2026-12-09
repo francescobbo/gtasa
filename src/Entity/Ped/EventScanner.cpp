@@ -155,14 +155,14 @@ bool CPedIntelligence::Func_621900(CEntity* param_2) {
     fVar4 = pfVar7->x - pfVar8->x;
     fVar5 = pfVar7->y - pfVar8->y;
     fVar6 = pfVar7->z - pfVar8->z;
-    fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     fVar4 = (fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6) - fVar1 * fVar1;
     fVar1 = m_fSeeingRange * m_fSeeingRange;
     if (fVar1 < fVar4) {
         return false; // the asm (0x6219b4) clears al; the draft returned the x87 status word with the pointer's high half
     }
     iVar3 = iVar2->m_matrix;
-    fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     if (iVar3 == 0) {
         pfVar8 = (CVector*)&iVar2->m_placement;
     } else {

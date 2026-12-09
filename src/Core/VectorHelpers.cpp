@@ -20,9 +20,8 @@ float Min(float a, float b) {
     return b;
 }
 
-// the original's empty default ctor of a CVector local (0x6d2ee6, three in a row): plain method, CVector stays an aggregate
-// 0x404370
-CVector* CVector::Func_404370() { return this; }
+// The original's empty default ctor of a CVector local (0x6d2ee6, three in a row).
+// 0x404370 target: ??0CVector@@QAE@XZ
 
 // 0x404390
 CVector2D::CVector2D(const CVector2D& v) {

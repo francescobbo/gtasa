@@ -9,7 +9,6 @@
 #include "AESound.h"
 
 #define SEMITONES_3 1.18921f
-#include "Fx.h"
 #include <math.h>
 float gExplosionSpeeds_91e734[3] = {1.12f, 1.0f, 0.88f}; // 0x91e734
 
@@ -17,7 +16,7 @@ float gExplosionSpeeds_91e734[3] = {1.12f, 1.0f, 0.88f}; // 0x91e734
 // 0x4e7670
 void CAEExplosionAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     CAESound* sound = s;
-    if ((short)playPos <= 0)
+    if (playPos <= 0)
         return;
     float v = sound->m_Volume;
     if (v > 0.0f) {
@@ -27,8 +26,8 @@ void CAEExplosionAudioEntity::UpdateParameters(CAESound* s, short playPos) {
 
 // 0x4e76c0
 void CAEExplosionAudioEntity::AddAudioEvent_4e76c0(int ev, CVector* pos, float vol) {
-    CVector left = {-1.0f, 0.0f, 0.0f};
-    CVector right = {1.0f, 0.0f, 0.0f};
+    CVector left = CVector(-1.0f, 0.0f, 0.0f);
+    CVector right = CVector(1.0f, 0.0f, 0.0f);
     CAESound sound;
     float v;
     if (ev != 0x81)
@@ -51,11 +50,11 @@ void CAEExplosionAudioEntity::AddAudioEvent_4e76c0(int ev, CVector* pos, float v
     float speedR, speedL;
     v = GetDistanceAttenuation(sqrtf(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z) / 12.0f) + vv;
     if (RandomBool(0.5f)) {
-        speedL = (float)(gExplosionSpeeds_91e734[i] * SEMITONES_3);
+        speedL = gExplosionSpeeds_91e734[i] * SEMITONES_3;
         speedR = gExplosionSpeeds_91e734[i];
     } else {
         speedL = gExplosionSpeeds_91e734[i];
-        speedR = (float)(gExplosionSpeeds_91e734[i] * SEMITONES_3);
+        speedR = gExplosionSpeeds_91e734[i] * SEMITONES_3;
     }
     v = v - 3.0;
     sound.Initialise(4, 1, this, left, v, 12.0f, speedL, 1.0f, false, 0x1405, 0.0f, 0);

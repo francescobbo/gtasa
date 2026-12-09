@@ -69,7 +69,7 @@ void CBrains::CheckIfNewEntityNeedsScript(CEntity* e, char type, int) { // the t
     unsigned char i = 0;
     bool started = false;
     if (!type) {
-        unsigned flags = ((CPed*)e)->field_474;
+        unsigned flags = ((CPed*)e)->m_nThirdPedFlags;
         if (flags & 0x800000)
             return;
         if (flags & 0x1000000)
@@ -107,7 +107,7 @@ void CCameraFieldAccessors::Func_4757f0(CCameraFieldAccessors* p0) {
 char* CStreamedScripts::Func_475840(int a0) { return entries[a0].m_StreamedScriptMemory; }
 
 // 0x475850
-void CPed::SetBit22(unsigned char a0) { m_pedFlagBit22 = a0; }
+void CPed::SetBit22(unsigned char a0) { bKindaStayInSamePlace = a0; }
 
 void ClearModelFlag4(int id); // 0x40a130
 // 0x475880

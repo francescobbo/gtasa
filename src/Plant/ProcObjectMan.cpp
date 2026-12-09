@@ -85,9 +85,9 @@ void Func_5b9ef0(int model, CObject* o) {
             return;
         case 8:
             o->m_physicalFlags |= 0x40;
-            o->m_centreOfMass = 0.0f;
-            o->m_centreOfMassY = 0.0f;
-            o->m_centreOfMassZ = (float)(gModelInfos[model]->m_pColModel->m_vecMin.z * 0.800000011920929);
+            o->m_vecCentreOfMass.x = 0.0f;
+            o->m_vecCentreOfMass.y = 0.0f;
+            o->m_vecCentreOfMass.z = (float)(gModelInfos[model]->m_pColModel->m_vecMin.z * 0.800000011920929);
             return;
         case 9:
             o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0x80;
@@ -343,9 +343,9 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
             return 0;
         }
         obj->m_objectType = 5;
-        obj->m_moveSpeed[0] = 0.0f;
-        obj->m_moveSpeed[1] = 0.0f;
-        obj->m_moveSpeed[2] = 0.0f;
+        obj->m_vecMoveSpeed.x = 0.0f;
+        obj->m_vecMoveSpeed.y = 0.0f;
+        obj->m_vecMoveSpeed.z = 0.0f;
         gObjectPool->creating = 0;
         gNumTempObjects++;
     } else {
@@ -380,9 +380,9 @@ CProcObjectListItem* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, fl
         dirXY.y = sn;
         dirXY.z = 0.0f;
         CVector t1, t2;
-        CrossProduct(&t1, (CVector*)&nx, &dirXY); // 0x5b3220
+        t1 = CrossProduct(*((CVector*)&nx), dirXY); // 0x5b3220
         t1.Normalise();                           // 0x5b3380
-        CrossProduct(&t2, &t1, (CVector*)&nx);    // 0x5b3220
+        t2 = CrossProduct(t1, *((CVector*)&nx));    // 0x5b3220
         t2.Normalise();                           // 0x5b3380
         float T = w - vOff.z;
         float px = x + T * nx;
@@ -496,7 +496,7 @@ int CProcSurfaceInfo::Func_5bab40(const float* tri) {
     e3.y = v2.y - v0.y;
     e3.z = v2.z - v0.z;
     CVector n;
-    CrossProduct(&n, &e3, &e1);
+    n = CrossProduct(e3, e1);
     int count = 0;
     if (field_38 == 0.0f) {
         float minX = v0.x > v1.x ? v1.x : v0.x;

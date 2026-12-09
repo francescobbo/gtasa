@@ -723,7 +723,7 @@ int Func_62ef30(int a0) { return a0; }
 // 0x62ef40
 void PedStatsInit(CPed* pedBytes, char remove) {
     CPed* ped = pedBytes; // typed view (callers pass char*)
-    unsigned& flags = ped->field_474;
+    unsigned& flags = ped->m_nThirdPedFlags;
     int type = ped->m_pedType;
     int d;
     if (!remove) {
@@ -765,10 +765,10 @@ void PedStatsInit(CPed* pedBytes, char remove) {
 // 0x62f090
 float Func_62f090() {
     if (FindPlayerVehicle(-1, false)) {
-        float* a = &(FindPlayerVehicle(-1, false))->m_moveSpeed[0];
-        float* b = &(FindPlayerVehicle(-1, false))->m_moveSpeed[0];
-        float* c = &(FindPlayerVehicle(-1, false))->m_moveSpeed[0];
-        float* d = &(FindPlayerVehicle(-1, false))->m_moveSpeed[0];
+        float* a = &(FindPlayerVehicle(-1, false))->m_vecMoveSpeed.x;
+        float* b = &(FindPlayerVehicle(-1, false))->m_vecMoveSpeed.x;
+        float* c = &(FindPlayerVehicle(-1, false))->m_vecMoveSpeed.x;
+        float* d = &(FindPlayerVehicle(-1, false))->m_vecMoveSpeed.x;
         float s = sqrt(d[1] * c[1] + b[0] * a[0]);
         float r = s - 0.1 + 1.0;
         if (r < 1.0)
@@ -1000,10 +1000,10 @@ void Func_62fa50(CPed* ped, CVector* centre) {
     CEntity* gr = (ped->m_attachedTo);
     if (gr && gr->m_type == 2)
         return;
-    int age = gTimeMs - ped->field_750;
+    int age = gTimeMs - ped->m_nDeathTimeMS;
     if (ped->m_pedState == 0x37 && (age > 30000 || (CDarkel::FrenzyOnGoing() && age > 15000) || (age > 8000 && GangWarFightingGoingOn())))
-        ped->field_470 |= 8;
-    if ((ped->field_470 & 8) && !GetClumpPluginInt(ped->m_rwObject))
+        ped->m_nSecondPedFlags |= 8;
+    if ((ped->m_nSecondPedFlags & 8) && !GetClumpPluginInt(ped->m_rwObject))
         goto remove;
     {
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1012,15 +1012,15 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         float dy = p->y - centre->y;
         float d2 = dx * dx + dy * dy;
         float d = sqrtf(d2);
-        d = d * ped->field_790;
+        d = d * ped->m_fRemovalDistMultiplier;
         int t = ped->m_pedType;
         if (t >= 7 && t <= 16)
             d = (float)(d - 30.0);
-        else if ((ped->field_470 & 0x400000) && ped->m_VehDeadInFrontOf)
+        else if ((ped->m_nSecondPedFlags & 0x400000) && ped->m_VehDeadInFrontOf)
             d = 0.0f;
         if (gCamera.field_f4 * 65.0 * Func_62f090() < (double)d)
             goto offscreen;
-        if (!(ped->field_470 & 0x40) && Func_62f090() * 54.5 * gCamera.field_f4 < (double)d)
+        if (!(ped->m_nSecondPedFlags & 0x40) && Func_62f090() * 54.5 * gCamera.field_f4 < (double)d)
             goto offscreen;
         if (!(Func_62f090() * 25.0 < (double)d)) {
             ped->m_nTimeTillWeNeedThisPed = gTimeMs + (t == 6 ? 10000 : 4000);
@@ -1043,7 +1043,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
     }
 offscreen:
     if (ped->IsOnScreen()) {
-        ped->field_470 |= 8;
+        ped->m_nSecondPedFlags |= 8;
         return;
     }
 remove:
@@ -1074,7 +1074,7 @@ bool Func_62fde0(CEntity* obj) {
     CVector tmp;
     c = *((CObject*)obj)->m_pDummyObject->GetBoundCentre(&tmp);
     short n;
-    FindObjectsInRange(&c, gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphereRadius, false, &n, 2, 0,
+    FindObjectsInRange(&c, gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphere.m_radius, false, &n, 2, 0,
                        false, true, true, false, false);
     return n == 0 ? true : false; // the ?: only to match
 }
@@ -1083,7 +1083,7 @@ bool Func_62fde0(CEntity* obj) {
 // 0x62fe50
 bool Func_62fe50(CEntity* e) {
     CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
-    float r = col->m_boundSphereRadius;
+    float r = col->m_boundSphere.m_radius;
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     int x0 = SectorIndex_62f(p->x, r, false) < 1 ? 0 : SectorIndex_62f((e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x, r, false);
     p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1092,7 +1092,7 @@ bool Func_62fe50(CEntity* e) {
     int x1 = SectorIndex_62f(p->x, r, true) >= 0x78 ? 0x78 : SectorIndex_62f((e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x, r, true);
     p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     int y1 = SectorIndex_62f(p->y, r, true) >= 0x78 ? 0x78 : SectorIndex_62f((e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y, r, true);
-    float radius = col->m_boundSphereRadius;
+    float radius = col->m_boundSphere.m_radius;
     CVector centre;
     e->GetBoundCentreNoReturn(&centre);
     static CColPoint colPoints[32]; // 0xc9d040 (its guard 0xc9d5c0: the constructor is empty)
@@ -1266,7 +1266,7 @@ placed:
             i--;
             if (pool->flags[i].free)
                 continue;
-            CPed* o = &pool->objects[i];
+            CPed* o = ((CPed*)(&pool->objects[i]));
             if (!o || o == ped)
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -1388,8 +1388,8 @@ void* Func_630840(float* param_1, CEntity* param_2) {
     CTaskComplexDie* task = new CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
     CEventScriptCommand ev(4, (CTask*)task, false);
     ped->m_intelligence->GetEventGroup()->Add(&ev, false);
-    ped->field_470 |= 0x400000;
-    ped->m_shockValue = 0;
+    ped->m_nSecondPedFlags |= 0x400000;
+    ped->m_nMoneyCount = 0;
     ped->m_VehDeadInFrontOf = (CVehicle*)param_2;
     param_2->RegisterReference((CEntity**)&ped->m_VehDeadInFrontOf);
 
@@ -1532,7 +1532,7 @@ void Func_630f60(CVector pos, float param_4) {
         if (n > 0) {
             unsigned picks[3] = {0xffff, 0xffff, 0xffff};
             unsigned out;
-            CVector at = {pos.x, pos.y, pos.z};
+            CVector at = CVector(pos.x, pos.y, pos.z);
             unsigned* r = gPaths.Func_4533f0(&out, at, 0, 30.0f, 0, 0, 3, 0, 1, &picks[1]);
             picks[0] = *r;
             for (int i = 0; i < 3; i++) {
@@ -1548,7 +1548,7 @@ void Func_630f60(CVector pos, float param_4) {
                 ((CPlaceable*)veh)->SetPosnV(&npos);
                 CPlaceable* vp = (CPlaceable*)veh;
                 float* vpos = vp->m_matrix ? &vp->m_matrix->pos.x : &veh->m_placement.x;
-                CVector rel = {pos.x - vpos[0], pos.y - vpos[1], 0.0f};
+                CVector rel = CVector(pos.x - vpos[0], pos.y - vpos[1], 0.0f);
                 rel.Normalise();
                 CMatrix* vm = vp->m_matrix;
                 vm->up = rel;
@@ -1582,7 +1582,7 @@ void Func_630f60(CVector pos, float param_4) {
             float c = (float)(a + a + 8.0);
             float r = (float)(fan * 0.20000000298023224);
             float b = (float)((double)rand() / 32767.0);
-            CVector tgt = {pos.x, pos.y, pos.z};
+            CVector tgt = CVector(pos.x, pos.y, pos.z);
             float s = (float)(step * 0.20000000298023224);
             float ang1 = (r + (s - r) * b);
             float ang = ang1 + param_4;
@@ -1608,7 +1608,7 @@ void Func_630f60(CVector pos, float param_4) {
                             q2[1] = tgt.y;
                             q2[2] = gz;
                         }
-                        CVector rel = {pos.x - tgt.x, pos.y - tgt.y, pos.z - gz};
+                        CVector rel = CVector(pos.x - tgt.x, pos.y - tgt.y, pos.z - gz);
                         rel.Normalise();
                         float yaw = (float)atan2(-rel.x, rel.y);
                         p->m_fAimingRotation = yaw;
@@ -1765,19 +1765,19 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, CVector pos
         if (dist < Func_62f090() * 42.5) return;
     }
     int iVar5 = param_2;
-    float radius = gModelInfos[param_2]->m_pColModel->m_boundSphereRadius;
+    float radius = gModelInfos[param_2]->m_pColModel->m_boundSphere.m_radius;
     if (!Func_624980(&pos, radius, -1, nullptr, true, true, true)) return;
     float gz = GroundZ(pos.x, pos.y, pos.z + 1.0, &found, nullptr);
     float z = gz + 1.0;
     if (!found) return;
     if (z < pos.z) z = pos.z;
     if (gModelInfos[iVar5]->m_pRwObject == 0) return;
-    CVector p1 = {pos.x, pos.y, z};
+    CVector p1 = CVector(pos.x, pos.y, z);
     CPed* ped1 = AddPed(4, iVar5, &p1, true);
     if (ped1 == nullptr) return;
     SetClumpPluginInt(ped1->m_rwObject, 0);
     if (gModelInfos[param_4]->m_pRwObject == 0) return;
-    CVector p2 = {pos.x, pos.y, z};
+    CVector p2 = CVector(pos.x, pos.y, z);
     CPed* ped2 = AddPed(5, param_4, &p2, true);
     if (ped2 == nullptr) return;
     float fA = ped1->GetWalkAnimationSpeed();
@@ -1814,7 +1814,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, CVector pos
     if (z3 < pos2.z) z3 = pos2.z;
     ((CPlaceable*)ped2)->SetPosn(pos2.x, pos2.y, z3);
     CEntity* found3[3] = {nullptr, nullptr, nullptr};
-    Func_624980(&pos2, gModelInfos[param_4]->m_pColModel->m_boundSphereRadius, 3, found3, true, true, true);
+    Func_624980(&pos2, gModelInfos[param_4]->m_pColModel->m_boundSphere.m_radius, 3, found3, true, true, true);
     for (int i = 0;; i++) {
         CEntity* e = found3[i];
         if (!(e == nullptr || e == (CEntity*)ped1 || e == (CEntity*)ped2)) break;
@@ -1838,7 +1838,7 @@ bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int
         i--;
         if (pp->flags[i].free)
             continue;
-        CEntity* o = &pp->objects[i];
+        CEntity* o = ((CPed*)(&pp->objects[i]));
         if (!o)
             continue;
         CVector* q = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -1861,7 +1861,7 @@ bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int
     CTask* wander = GetWanderTaskByPedType(ped);
     ped->m_intelligence->GetTaskManager()->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, 0.02f);
-    ped->field_474 |= 0x200000;
+    ped->m_nThirdPedFlags |= 0x200000;
     CEventAttractor ev((C2dEffect*)fx, e, true);
     ev.field_e = 0xe9;
     ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
@@ -1910,7 +1910,7 @@ float Func_6321b0(int type, CVector pos) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* o = &gPedPool->objects[i];
+        CPed* o = ((CPed*)(&gPedPool->objects[i]));
         if (!o || o->m_pedType != type)
             continue;
         CVector* q = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -1983,9 +1983,9 @@ void Func_632380(CEntity* dummy) {
     if (obj->m_modelIndex == g_93fe90 || (obj->m_physicalFlags >> 25 & 1)) {
         obj->SetIsStatic(0);
         obj->m_physicalFlags |= 0x8000000;
-        obj->m_moveSpeed[0] = 0.0f;
-        obj->m_moveSpeed[1] = 0.0f;
-        obj->m_moveSpeed[2] = -0.001f;
+        obj->m_vecMoveSpeed.x = 0.0f;
+        obj->m_vecMoveSpeed.y = 0.0f;
+        obj->m_vecMoveSpeed.z = -0.001f;
         obj->AddToMovingList();
     }
 }
@@ -2007,7 +2007,6 @@ CPed* AddPed(int type, int model, CVector* pos, bool b);                        
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                               // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                       // 0x582a50 ground z
 float RandomFloat(float lo, float hi);                                                                                                      // 0x41cc40
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                    // 0x5b3220
 bool IsPlayerInSpecialArea();                                                                                                               // 0x4449a0
 bool DontCreateCivilians();                                                                                                                         // 0x446840
 bool Func_7608b0();                                                                                                                         // 0x7608b0
@@ -2161,7 +2160,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             if (Func_62f090() * 42.5 > dd)
                 return underBudget;
         }
-        if (!Func_624980(&p, gModelInfos[model1]->m_pColModel->m_boundSphereRadius, -1, 0, 1, 1, 1))
+        if (!Func_624980(&p, gModelInfos[model1]->m_pColModel->m_boundSphere.m_radius, -1, 0, 1, 1, 1))
             return underBudget;
         bool found;
         float gz = (float)(GroundZ(p.x, p.y, (float)(p.z + 1.0), &found, 0) + 1.0);
@@ -2225,7 +2224,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         float z2 = gz2 < np.z ? np.z : gz2;
         b->SetPosn(np.x, np.y, z2);
         CEntity* near_[3] = {0, 0, 0};
-        Func_624980(&np, gModelInfos[model2]->m_pColModel->m_boundSphereRadius, 3, near_, 1, 1, 1);
+        Func_624980(&np, gModelInfos[model2]->m_pColModel->m_boundSphere.m_radius, 3, near_, 1, 1, 1);
         for (int i = 0; i < 3; i++) {
             if (near_[i] && near_[i] != (CEntity*)a && near_[i] != (CEntity*)b) {
                 RemovePed_62e8f0(a);
@@ -2371,10 +2370,10 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                                         m->at = cp2.normal;
                                         CVector t1;
                                         m = obj->m_matrix;
-                                        m->right = *CrossProduct(&t1, &m->at, &m->up);
+                                        m->right = (t1 = CrossProduct(m->at, m->up));
                                         CVector t2;
                                         m = obj->m_matrix;
-                                        m->up = *CrossProduct(&t2, &m->at, &m->right);
+                                        m->up = (t2 = CrossProduct(m->at, m->right));
                                         obj->UpdateRW();
                                         obj->UpdateRwFrame();
                                         if (!(rand() & 3)) {
@@ -2661,8 +2660,8 @@ void Func_6340c0() {
     }
     for (int i = peds->size; i;) {
         i--;
-        if (!peds->flags[i].free && &peds->objects[i])
-            Func_62fa50(&peds->objects[i], &player);
+        if (!peds->flags[i].free && ((CPed*)(&peds->objects[i])))
+            Func_62fa50(((CPed*)(&peds->objects[i])), &player);
     }
 }
 
@@ -2686,7 +2685,7 @@ void Func_634220() {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* p = &pool->objects[i];
+        CPed* p = ((CPed*)(&pool->objects[i]));
         if (!p || !p->CanBeRemoved())
             continue;
         CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -2965,7 +2964,7 @@ void Func_62fd70() {
     ObjectPool<CPed>* pp = gPedPool;
     for (int i = pp->size; i != 0;) {
         --i;
-        CPed* slot = &pp->objects[i];
+        CPed* slot = ((CPed*)(&pp->objects[i]));
         if (pp->flags[i].free) continue;
         if (slot == 0) continue;
         CPed* ped = slot;

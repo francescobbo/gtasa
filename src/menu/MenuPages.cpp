@@ -1825,7 +1825,7 @@ void Func_59a7f0() {
     mode = CAMMODE_59A;
     if (mode == 0x2a || mode == 0x28 || mode == 0x34 || mode == 0x27)
         scope = true;
-    if (!ped->field_71c && (ped->m_playerData->m_nPlayerFlags & 8) &&
+    if (!ped->m_pTargetedObject && (ped->m_playerData->m_nPlayerFlags & 8) &&
         (!ped->m_intelligence->GetTaskUseGun() ||
          !((CTaskSimpleUseGun*)ped->m_intelligence->GetTaskUseGun())->field_e)) {
         short m = CAMMODE_59A;

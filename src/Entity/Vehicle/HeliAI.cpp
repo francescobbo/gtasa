@@ -83,9 +83,9 @@ bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, c
 void Draft_42b4a0(CHeli* veh) {
     CPhysical* target = (CPhysical*)veh->m_autoPilot.m_TargetEntity;
     double lead = 50.0;
-    float ax = target->m_moveSpeed[0] * lead;
-    float ay = target->m_moveSpeed[1] * lead;
-    float az = target->m_moveSpeed[2] * lead;
+    float ax = target->m_vecMoveSpeed.x * lead;
+    float ay = target->m_vecMoveSpeed.y * lead;
+    float az = target->m_vecMoveSpeed.z * lead;
     float* tp = EntityPos_427520(target);
     float tx = tp[0] + ax;
     float ty = tp[1] + ay;
@@ -118,8 +118,8 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
     CHeli* veh = veh_;
     bool slowNear = false;
     if (veh->m_autoPilot.m_nCarMission == 0x29 && dist < (float)(unsigned char)veh->m_autoPilot.m_ucHeliTargetDist2) {
-        float spd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
-                                veh->m_moveSpeed[1] * veh->m_moveSpeed[1]);
+        float spd = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+                                veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
         if (spd < 0.01f) {
             slowNear = true;
             targetAngle += (float)1.5707963705062866;
@@ -130,16 +130,16 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
         veh->field_9ac = veh->m_fMaxAltitude;
         float lead = (float)50.0;
         CVector* vp = EntityVec_427520(veh);
-        CVector p0 = {
-            vp->x + veh->m_moveSpeed[0] * lead,
-            vp->y + veh->m_moveSpeed[1] * lead,
-            vp->z + veh->m_moveSpeed[2] * lead};
+        CVector p0 = CVector(
+            vp->x + veh->m_vecMoveSpeed.x * lead,
+            vp->y + veh->m_vecMoveSpeed.y * lead,
+            vp->z + veh->m_vecMoveSpeed.z * lead);
         float sx = (float)cos(targetAngle) /* _CIcos */;
         float sy = (float)sin(targetAngle);
-        CVector dir = {sx, sy, -1.0f};
+        CVector dir = CVector(sx, sy, -1.0f);
         dir.Normalise();
         float probe = (float)60.0;
-        CVector p1 = {p0.x + dir.x * probe, p0.y + dir.y * probe, p0.z + dir.z * probe};
+        CVector p1 = CVector(p0.x + dir.x * probe, p0.y + dir.y * probe, p0.z + dir.z * probe);
         CColPoint hitPos;
         CEntity* hitEnt = 0;
         if (ProcessLineOfSight(&p0, &p1, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
@@ -149,8 +149,8 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
             if (newZ > veh->field_9ac)
                 veh->field_9ac = newZ;
         }
-        float spd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
-                                veh->m_moveSpeed[1] * veh->m_moveSpeed[1]);
+        float spd = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+                                veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
         float lookAhead = spd * (float)100.0 + (float)(((veh->m_vehicleLowerFlagBytes[0]) & 0x80) ? 5.0 : 30.0);
         veh->field_9b8 = 1;
         p1.x = p0.x + sx * lookAhead;
@@ -161,13 +161,13 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
             veh->field_994 = 0.0f;
         } else {
             CMatrix* m = veh->m_matrix;
-            CVector right = {m->right.x, m->right.y, 0.0f};
+            CVector right = CVector(m->right.x, m->right.y, 0.0f);
             right.Normalise();
             float sideDist = (float)10.0;
             float leftClear = 1000.0f, rightClear = 1000.0f;
             vp = EntityVec_427520(veh);
-            CVector sp = {vp->x + right.x * sideDist, vp->y + right.y * sideDist, vp->z + right.z * sideDist};
-            CVector ep = {sp.x + sx * lookAhead, sp.y + sy * lookAhead, sp.z};
+            CVector sp = CVector(vp->x + right.x * sideDist, vp->y + right.y * sideDist, vp->z + right.z * sideDist);
+            CVector ep = CVector(sp.x + sx * lookAhead, sp.y + sy * lookAhead, sp.z);
             if (ProcessLineOfSight(vp, &sp, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
                 rightClear = 0.0f;
             } else if (ProcessLineOfSight(&sp, &ep, &hitPos, &hitEnt, 1, 0, 0, 0, 0, 0, 0, 1)) {
@@ -196,7 +196,7 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
     CMatrix* m = veh->m_matrix;
     float curAngle = GetATanOfXY(m->up.x, m->up.y);
     float* vp = EntityPos_427520(veh);
-    float zDiff = veh->field_9ac - (veh->m_moveSpeed[2] * (float)100.0 + vp[2]);
+    float zDiff = veh->field_9ac - (veh->m_vecMoveSpeed.z * (float)100.0 + vp[2]);
     float zScale = (float)(zDiff > 0.0f ? 10.0 : 5.0);
     float thrust = zDiff / zScale + (float)0.0;
     thrust += ((float)(rand() & 0xf) - (float)7.0) * (float)0.0020000000949949026;
@@ -211,8 +211,8 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
     if (dist > (float)60.0 || !flag) {
         veh->field_990 = -0.8f;
     } else {
-        float px = vp[0] + veh->m_moveSpeed[0] * (float)50.0 - veh->m_autoPilot.m_vecDestinationCoors.x;
-        float py = vp[1] + veh->m_moveSpeed[1] * (float)50.0 - veh->m_autoPilot.m_vecDestinationCoors.y;
+        float px = vp[0] + veh->m_vecMoveSpeed.x * (float)50.0 - veh->m_autoPilot.m_vecDestinationCoors.x;
+        float py = vp[1] + veh->m_vecMoveSpeed.y * (float)50.0 - veh->m_autoPilot.m_vecDestinationCoors.y;
         float d = (float)sqrt(px * px + py * py) - (float)(unsigned char)veh->m_autoPilot.m_ucHeliTargetDist2;
         if (d >= 0.0f) {
             veh->field_990 = (float)((d * -0.800000011920929) / (30.0 - (float)(unsigned char)veh->m_autoPilot.m_ucHeliTargetDist2));
@@ -224,7 +224,7 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
         if (k < 0.0f) k = 0.0f;
         veh->field_990 *= k;
         if (ad > (float)1.5707963705062866) {
-            float fwdSpd = veh->m_moveSpeed[0] * m->up.x + veh->m_moveSpeed[1] * m->up.y + veh->m_moveSpeed[2] * m->up.z;
+            float fwdSpd = veh->m_vecMoveSpeed.x * m->up.x + veh->m_vecMoveSpeed.y * m->up.y + veh->m_vecMoveSpeed.z * m->up.z;
             if (fwdSpd > 0.0f)
                 veh->field_990 = 0.3f;
         }
@@ -234,7 +234,7 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
         veh->field_990 *= (1.0f - c);
     }
     if (veh->field_990 < 0.0f) {
-        float fwdSpd = veh->m_moveSpeed[0] * m->up.x + veh->m_moveSpeed[1] * m->up.y + veh->m_moveSpeed[2] * m->up.z;
+        float fwdSpd = veh->m_vecMoveSpeed.x * m->up.x + veh->m_vecMoveSpeed.y * m->up.y + veh->m_vecMoveSpeed.z * m->up.z;
         float f = ((float)(unsigned char)veh->m_autoPilot.m_nCruiseSpeed - fwdSpd * (float)60.0) / (float)10.0;
         if (f < 0.0f) f = 0.0f;
         else if (f > 1.0f) f = 1.0f;
@@ -242,14 +242,14 @@ void Draft_42b6c0(CHeli* veh_, float targetAngle, float dist, char flag) {
             veh->field_990 = -f;
         if (veh->m_autoPilot.m_ucHeliSpeedMult != 0 && veh->field_990 < (float)-0.20000000298023224 && (char)veh->field_9b8 == 0) {
             float boost = (float)veh->m_autoPilot.m_ucHeliSpeedMult * (float)0.0010000000474974513 * gTimeStep;
-            veh->m_moveSpeed[0] += boost * m->up.x;
-            veh->m_moveSpeed[1] += boost * m->up.y;
+            veh->m_vecMoveSpeed.x += boost * m->up.x;
+            veh->m_vecMoveSpeed.y += boost * m->up.y;
         }
     }
     if ((char)veh->field_9b8 != 0) {
-        CVector f = {m->up.x, m->up.y, 0.0f};
+        CVector f = CVector(m->up.x, m->up.y, 0.0f);
         f.Normalise();
-        float dot = veh->m_moveSpeed[0] * f.x + veh->m_moveSpeed[1] * f.y + veh->m_moveSpeed[2] * f.z;
+        float dot = veh->m_vecMoveSpeed.x * f.x + veh->m_vecMoveSpeed.y * f.y + veh->m_vecMoveSpeed.z * f.z;
         veh->field_990 = dot + dot;
     }
     float pitch = veh->field_990;
@@ -308,7 +308,7 @@ void Draft_42c440(CHeli* veh) {
         veh->m_fMaxAltitude = z;
     }
     if (veh->m_fForcedOrientation > 0.0f) {
-        CVector tpos = {tp[0], tp[1], tp[2]};
+        CVector tpos = CVector(tp[0], tp[1], tp[2]);
         Func_425080(veh, veh->m_fForcedOrientation, tpos, 1);
     } else {
         Draft_42b6c0(veh,angle, dist, 1);
@@ -463,8 +463,8 @@ void Draft_42cad0(CHeli* veh) {
                              (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(veh)[0]) *
                                  (veh->m_autoPilot.m_vecDestinationCoors.x - EntityPos_427520(veh)[0]));
     Draft_42b6c0(veh,angle, dist, 1);
-    float spd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
-                            veh->m_moveSpeed[1] * veh->m_moveSpeed[1]);
+    float spd = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+                            veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
     if (1e+01f > dist && spd < 0.05000000074505806) {
         veh->m_fMinAltitude = 0.0f;
         veh->m_fMaxAltitude = 0.0f;
@@ -502,7 +502,7 @@ void Draft_42cc60(CHeli* veh) {
     veh->m_autoPilot.m_vecDestinationCoors.x = tp[0];
     veh->m_autoPilot.m_vecDestinationCoors.y = tp[1];
     veh->m_autoPilot.m_vecDestinationCoors.z = tp[2];
-    float zDiff = veh->m_fMaxAltitude - (veh->m_moveSpeed[2] * (float)100.0 + vp[2]);
+    float zDiff = veh->m_fMaxAltitude - (veh->m_vecMoveSpeed.z * (float)100.0 + vp[2]);
     float zScale = (float)(zDiff > 0.0f ? 10.0 : 5.0);
     float thrust = zDiff / zScale + (float)0.30000001192092896;
     thrust += ((float)(rand() & 0xf) - (float)7.0) * (float)0.0020000000949949026;
@@ -512,14 +512,14 @@ void Draft_42cc60(CHeli* veh) {
     float roll = 0.5f;
     if (dist >= radius * (float)0.5) {
         if (dist <= radius)
-            roll = veh->m_moveSpeed[0] * m->right.x + veh->m_moveSpeed[1] * m->right.y + veh->m_moveSpeed[2] * m->right.z;
+            roll = veh->m_vecMoveSpeed.x * m->right.x + veh->m_vecMoveSpeed.y * m->right.y + veh->m_vecMoveSpeed.z * m->right.z;
         else
             roll = -0.5f;
     }
     veh->field_994 = roll;
     veh->field_990 = 0.0f;
     if (dist < radius * (float)1.5) {
-        veh->field_990 = veh->m_moveSpeed[0] * m->up.x + veh->m_moveSpeed[1] * m->up.y + veh->m_moveSpeed[2] * m->up.z;
+        veh->field_990 = veh->m_vecMoveSpeed.x * m->up.x + veh->m_vecMoveSpeed.y * m->up.y + veh->m_vecMoveSpeed.z * m->up.z;
     }
 }
 

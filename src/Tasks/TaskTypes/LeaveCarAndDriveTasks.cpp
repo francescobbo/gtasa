@@ -44,9 +44,9 @@ inline CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
 extern float g_d0d074;                                                                  // 0xd0d074
-extern const CVector g_8b9c00_667 = {0.0f, 0.0f, 1.0f};                                                      // 0x8b9c00 (0, 0, 1)
-extern const CVector g_8b9c0c_667 = {1.0f, 0.0f, 0.0f};                                                      // 0x8b9c0c (1, 0, 0)
-extern const CVector g_8b9c18_667 = {0.0f, 0.0f, 1.0f};                                                      // 0x8b9c18 (0, 0, 1)
+extern const CVector g_8b9c00_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c00 (0, 0, 1)
+extern const CVector g_8b9c0c_667 = CVector(1.0f, 0.0f, 0.0f);                                                      // 0x8b9c0c (1, 0, 0)
+extern const CVector g_8b9c18_667 = CVector(0.0f, 0.0f, 1.0f);                                                      // 0x8b9c18 (0, 0, 1)
 
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 
@@ -161,7 +161,7 @@ void CTaskSimpleCarDrive::HeadTurn(CPed* ped, bool a, float distSq) {
         if (field_38 >= 1)
             RtQuatRotate(frame, &g_8b9c0c_667, m_nBoppingCompletedTimes ? -ang : ang, rwCOMBINEPRECONCAT);
         RtQuatRotate(frame, &g_8b9c00_667, field_38 == 2 ? ang : -ang, rwCOMBINEPRECONCAT);
-        ped->field_470 |= 0x4000;
+        ped->m_nSecondPedFlags |= 0x4000;
     }
 }
 
@@ -250,7 +250,7 @@ void CTaskSimpleCarDrive::PlayInCarIdleAnims(CPed* ped, bool a, float distSq) {
             ang = (float)((m_fBoppingProgress - 0.75) * 45.0);
         CAnimBlendFrameData* bone = anim == 0xa2 ? ped->m_apBones[5] : ped->m_apBones[6]; // +0x49c / +0x4a0
         RtQuatRotate(bone->hanimFrame, &g_8b9c18_667, -ang, rwCOMBINEPRECONCAT);
-        ped->field_470 |= 0x4000;
+        ped->m_nSecondPedFlags |= 0x4000;
     }
     if (gTimeMs - field_48 > 5000 && RandomRange(0, 1000) > 995) {
         assoc->blendDelta = -4.0f;
@@ -324,7 +324,7 @@ bool CTaskComplexDriveToPoint::FindEntityNearTarget(CPed* p, CEntity** list, int
     CEntity* veh = (CEntity*)ped->m_pVehicle;
     if (!veh)
         return false;
-    float myR = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    float myR = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     float x = vp->x - this->m_Point.x;
     float y = vp->y - this->m_Point.y;
@@ -338,7 +338,7 @@ bool CTaskComplexDriveToPoint::FindEntityNearTarget(CPed* p, CEntity** list, int
         float ex = ep->x - this->m_Point.x;
         float ey = ep->y - this->m_Point.y;
         float ez = ep->z - this->m_Point.z;
-        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         float e2 = ey * ey + ex * ex + ez * ez;
         float r2 = r * r;
         if (r2 > e2) {
@@ -417,7 +417,7 @@ CTask* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed* p) {
                 return CreateSubTask(0x38e);
             CVector up = ((CMatrix*)veh->m_matrix)->up; // sic: no null check
             veh = (CEntity*)ped->m_pVehicle;
-            float r = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+            float r = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
             r *= -2.0;
             up.x *= r;
             up.y *= r;

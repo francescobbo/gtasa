@@ -52,7 +52,7 @@ bool CTaskSimpleFall::MakeAbortable(CPed* a, int b, CEvent* c) {
 
 // 0x6a3c00
 void CTaskSimpleFall::ProcessFall(CPed* ped) {
-    unsigned t = ped->field_470;
+    unsigned t = ped->m_nSecondPedFlags;
     RwObject* rw = ped->m_rwObject;
     if (ped->IsPlayer() && ((t & 0x10) || (int)t < 0) && !(ped->m_nPedFlags & 1)) {
         CAnimBlendAssociation* a = FirstAssocWithFlag(((void*)rw), 0x10);
@@ -80,12 +80,12 @@ void CTaskSimpleFall::ProcessFall(CPed* ped) {
         CAnimBlendAssociation* anim = GetAssociation(rw, 0x7c);
         if (!anim) anim = GetAssociation(rw, 0x7d);
         if (anim) {
-            ped->field_470 &= ~0x10u;
+            ped->m_nSecondPedFlags &= ~0x10u;
             anim->speed = 3.0f;
             return;
         }
         CAnimBlendAssociation* p = FirstAssocWithFlag(((void*)rw), 0x10);
-        if (p && !(p->flags & 1)) ped->field_470 &= ~0x10u;
+        if (p && !(p->flags & 1)) ped->m_nSecondPedFlags &= ~0x10u;
     }
 }
 
@@ -142,7 +142,7 @@ int CTaskComplexFallAndGetUp::IsFalling() {
 bool CTaskComplexFallAndGetUp::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2) return m_pSubTask->MakeAbortable(a, 2, c);
     CPed* ped = a;
-    if (ped->m_pedState != 0x3f && !(ped->field_474 & 0x40)) {
+    if (ped->m_pedState != 0x3f && !(ped->m_nThirdPedFlags & 0x40)) {
         if (b == 1) return m_pSubTask->MakeAbortable(a, 1, c);
         if (m_pSubTask->GetTaskType() != 0xcf) {
             m_nFallDownTime = 0;

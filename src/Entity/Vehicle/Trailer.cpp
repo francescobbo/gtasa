@@ -196,10 +196,10 @@ void CTrailer::PreRender() {
     local_2c = 0;
     local_28 = 0;
     if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->field_6)) &&
-        (((this->m_moveSpeed[0] != 0.0 ||
-           ((((this->m_moveSpeed[1] != 0.0 || (this->m_moveSpeed[2] != 0.0)) ||
-              (this->m_turnSpeed[0] != 0.0)) ||
-             ((this->m_turnSpeed[1] != 0.0 || (this->m_turnSpeed[2] != 0.0)))))) ||
+        (((this->m_vecMoveSpeed.x != 0.0 ||
+           ((((this->m_vecMoveSpeed.y != 0.0 || (this->m_vecMoveSpeed.z != 0.0)) ||
+              (this->m_vecTurnSpeed.x != 0.0)) ||
+             ((this->m_vecTurnSpeed.y != 0.0 || (this->m_vecTurnSpeed.z != 0.0)))))) ||
           (this->m_restFrames == 0)))) {
         ((CMatrix*)(local_6c))->Attach(&this->m_aCarNodes[20]->modelling, (bool)(false));
         local_93f584 = (this->field_9e4 + this->field_9e0) * (float)0.5;
@@ -224,13 +224,13 @@ void CTrailer::PreRender() {
             this->m_fPropRotate = this->m_fPropRotate - (float)TWO_PI;
         }
         CMatrix* mtx = this->m_matrix;
-        if (mtx->up.z * this->m_moveSpeed[2] +
-                this->m_moveSpeed[0] * mtx->up.x +
-                mtx->up.y * this->m_moveSpeed[1] <=
+        if (mtx->up.z * this->m_vecMoveSpeed.z +
+                this->m_vecMoveSpeed.x * mtx->up.x +
+                mtx->up.y * this->m_vecMoveSpeed.y <=
             (float)0.10000000149011612) {
-            local_93f584 = mtx->up.z * this->m_moveSpeed[2] +
-                       this->m_moveSpeed[0] * mtx->up.x +
-                       mtx->up.y * this->m_moveSpeed[1];
+            local_93f584 = mtx->up.z * this->m_vecMoveSpeed.z +
+                       this->m_vecMoveSpeed.x * mtx->up.x +
+                       mtx->up.y * this->m_vecMoveSpeed.y;
         } else {
             local_93f584 = 0.1f;
         }
@@ -238,13 +238,13 @@ void CTrailer::PreRender() {
         local_93f584 = 0.0;
         if ((bVar2) &&
             (local_93f584 = 0.1f,
-             mtx->up.z * this->m_moveSpeed[2] +
-                     mtx->up.x * this->m_moveSpeed[0] +
-                     mtx->up.y * this->m_moveSpeed[1] <=
+             mtx->up.z * this->m_vecMoveSpeed.z +
+                     mtx->up.x * this->m_vecMoveSpeed.x +
+                     mtx->up.y * this->m_vecMoveSpeed.y <=
                  (float)0.10000000149011612)) {
-            local_93f584 = mtx->up.z * this->m_moveSpeed[2] +
-                       this->m_moveSpeed[0] * mtx->up.x +
-                       mtx->up.y * this->m_moveSpeed[1];
+            local_93f584 = mtx->up.z * this->m_vecMoveSpeed.z +
+                       this->m_vecMoveSpeed.x * mtx->up.x +
+                       mtx->up.y * this->m_vecMoveSpeed.y;
         }
         local_93f578 = this->m_fPropRotate - local_93f584 * gTimeStep;
         this->m_fPropRotate = local_93f578;
@@ -308,19 +308,19 @@ bool CTrailer::SetTowLink(CAutomobile* a0, int a1) {
         } else {
             this->m_placement.heading = local_c;
         }
-        CVector vA = {0.0f, 0.0f, 0.0f};
-        CVector vB = {0.0f, 0.0f, 0.0f};
+        CVector vA = CVector(0.0f, 0.0f, 0.0f);
+        CVector vB = CVector(0.0f, 0.0f, 0.0f);
         if (!GetTowHitchPos(&vA, true, this)) return false;
         if (!((CVehicle*)other)->GetTowBarPos(&vB, true, this)) return false;
         CVector* P = (this->m_matrix != 0) ? &this->m_matrix->pos : this->m_placement.GetPos();
         vA.x -= P->x;
         vA.y -= P->y;
         vA.z -= P->z;
-        CVector tmp = {vB.x - vA.x, vB.y - vA.y, vB.z - vA.z};
+        CVector tmp = CVector(vB.x - vA.x, vB.y - vA.y, vB.z - vA.z);
         ((CPlaceable*)this)->SetPosnV(&tmp);
-        this->m_moveSpeed[0] = ((CPhysical*)other)->m_moveSpeed[0];
-        this->m_moveSpeed[1] = ((CPhysical*)other)->m_moveSpeed[1];
-        this->m_moveSpeed[2] = ((CPhysical*)other)->m_moveSpeed[2];
+        this->m_vecMoveSpeed.x = ((CPhysical*)other)->m_vecMoveSpeed.x;
+        this->m_vecMoveSpeed.y = ((CPhysical*)other)->m_vecMoveSpeed.y;
+        this->m_vecMoveSpeed.z = ((CPhysical*)other)->m_vecMoveSpeed.z;
         ((CAutomobile*)this)->AutomobileSetup();
     }
     ((CVehicle*)other)->GetVehicleAudio().AddAudioEvent(0x71, 0.0f);
@@ -556,8 +556,8 @@ void CTrailer::SetupSuspensionLines() {
     if (l1 <= l2) {
         l1 = sqrtf(col->m_vecMax.y * col->m_vecMax.y + fVar1 + col->m_vecMax.z * col->m_vecMax.z);
     }
-    if (col->m_boundSphereRadius < l1) {
-        col->m_boundSphereRadius = l1;
+    if (col->m_boundSphere.m_radius < l1) {
+        col->m_boundSphere.m_radius = l1;
     }
 
     RwFrame* node = this->m_aCarNodes[20];

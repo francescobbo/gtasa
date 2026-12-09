@@ -79,9 +79,9 @@ void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, CEntity*
         switch (type) {
             case 0:
             case 3: {
-                if (((CPed*)e)->field_474 & 0x800000) // types 0 and 3: a ped
+                if (((CPed*)e)->m_nThirdPedFlags & 0x800000) // types 0 and 3: a ped
                     return;
-                if (((CPed*)e)->field_474 & 0x1000000)
+                if (((CPed*)e)->m_nThirdPedFlags & 0x1000000)
                     return;
                 break;
             }
@@ -105,8 +105,8 @@ void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, CEntity*
     if (gStreamingInfo[script + 0x6676].loadState != 1) {
         RequestModel_408b00(script + 0x6676, 4);
         if ((type == 0 || (type > 2 && type < 5)) && check) {
-            ((CPed*)e)->field_474 |= 0x1000000;
-            ((CPed*)e)->field_794 = brain;
+            ((CPed*)e)->m_nThirdPedFlags |= 0x1000000;
+            ((CPed*)e)->m_StreamedScriptBrainToLoad = brain;
             AddToWaitingForBrain(e, brain);
         }
         return;
@@ -137,7 +137,7 @@ void ProcessWaitingForScriptBrain() {
             switch (type) {
                 case 0:
                 case 3:
-                    StartBrain_472(type, e, (unsigned char)((CPed*)e)->field_794, ((CObject*)e)->m_objectFlags); // sic: reads +0x140 of a ped too (unused by type 0 / 3)
+                    StartBrain_472(type, e, (unsigned char)((CPed*)e)->m_StreamedScriptBrainToLoad, ((CObject*)e)->m_objectFlags); // sic: reads +0x140 of a ped too (unused by type 0 / 3)
                     break;
                 case 1:
                 case 4: {

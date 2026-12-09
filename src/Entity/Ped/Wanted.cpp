@@ -309,7 +309,7 @@ int Func_57b710(CVector pos, float radius) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* e = &pool->objects[i];
+        CPed* e = ((CPed*)(&pool->objects[i]));
         if (!e || e->m_pedType != 6)
             continue;
         if (!e->IsAlive())

@@ -54,12 +54,12 @@ CTaskComplexGangLeader::~CTaskComplexGangLeader() {
 bool CTaskComplexGangLeader::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
     if (m_pSubTask) {
         if (m_pSubTask->MakeAbortable(ped, priority, ev)) {
-            ped->field_474 &= ~0x400000u;
+            ped->m_nThirdPedFlags &= ~0x400000u;
             return true;
         }
         return false;
     }
-    ped->field_474 &= ~0x400000u;
+    ped->m_nThirdPedFlags &= ~0x400000u;
     return true;
 }
 

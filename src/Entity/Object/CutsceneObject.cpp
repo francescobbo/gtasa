@@ -63,7 +63,7 @@ void CCutsceneObject::SetModelIndex(int id) {
     RwObject* rw = m_rwObject;
     if (rw->type == 2) {
         InitClumpAnimData(rw);
-        (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->pedPosition = m_moveSpeed;
+        (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->pedPosition = (&m_vecMoveSpeed.x);
         (*RWPLUGINOFFSET(CAnimBlendClumpData*, m_rwObject, gPluginAnim))->frames->flags |= 0x10;
         Func_5ccb00(id, m_rwObject);
     }
@@ -104,21 +104,21 @@ void CCutsceneObject::ProcessControl() {
         f = 1.0f / gTimeStep;
     else
         f = (float)100.0;
-    m_moveSpeed[0] *= f;
-    m_moveSpeed[1] *= f;
-    m_moveSpeed[2] *= f;
+    m_vecMoveSpeed.x *= f;
+    m_vecMoveSpeed.y *= f;
+    m_vecMoveSpeed.z *= f;
     if (!(m_physicalFlags & 0x2000) && !(m_physicalFlags & 0x20)) {
-        m_moved.x += gTimeStep * m_moveSpeed[0];
-        m_moved.y += m_moveSpeed[1] * gTimeStep;
-        m_moved.z += gTimeStep * m_moveSpeed[2];
+        m_moved.x += gTimeStep * m_vecMoveSpeed.x;
+        m_moved.y += m_vecMoveSpeed.y * gTimeStep;
+        m_moved.z += gTimeStep * m_vecMoveSpeed.z;
         m_matrix->pos.x = m_offset.x + m_moved.x;
         m_matrix->pos.y = m_offset.y + m_moved.y;
         m_matrix->pos.z = m_offset.z + m_moved.z;
         return;
     }
-    m_moveSpeed[2] = 0.0f;
-    m_moveSpeed[1] = 0.0f;
-    m_moveSpeed[0] = 0.0f;
+    m_vecMoveSpeed.z = 0.0f;
+    m_vecMoveSpeed.y = 0.0f;
+    m_vecMoveSpeed.x = 0.0f;
 }
 
 void* GetFirstAtomic(void* clump);         // 0x761690

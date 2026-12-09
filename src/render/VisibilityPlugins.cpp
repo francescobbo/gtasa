@@ -148,7 +148,7 @@ extern float gEvictBigScale; // 0x940134 (distance scale for entities with flag 
 int GetObjectFadeAlpha_766bb0(CBaseModelInfo* mi, CEntity* e, float dist) {
     float fade = 20.0f;
     float lod = gCamera.field_f0 * mi->m_fDrawDistance;
-    float r = mi->m_pColModel->m_boundSphereRadius + gStreamRange;
+    float r = mi->m_pColModel->m_boundSphere.m_radius + gStreamRange;
     float d = r > lod ? lod : r;
     if (!e->m_lod) {
         float raw = mi->m_fDrawDistance;
@@ -198,7 +198,10 @@ unsigned short Func_766a40(void* atomic) {
 RpAtomic* Func_766a90(RpAtomic* atomic) {
     CMatrix* m = (CMatrix*)RwFrameGetLTM(atomic->parent);
     CVector* camera = gCameraPosition;
-    CVector d = {m->pos.x - camera->x, m->pos.y - camera->y, m->pos.z - camera->z};
+    CVector d;
+    d.x = m->pos.x - camera->x;
+    d.y = m->pos.y - camera->y;
+    d.z = m->pos.z - camera->z;
     float len = RwV3dLength(&d);
     float dot = m->up.x * d.x + m->up.y * d.y + m->up.z * d.z;
     if (dot < -0.30000001192092896 * len && len > 8.0f)
@@ -275,7 +278,7 @@ __declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, 
 // 0x766db0
 float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags) {
     const CVector* camera = (const CVector*)gCameraPosition;
-    CVector delta = {atomic->pos.x - camera->x, atomic->pos.y - camera->y, atomic->pos.z - camera->z};
+    CVector delta = CVector(atomic->pos.x - camera->x, atomic->pos.y - camera->y, atomic->pos.z - camera->z);
     float depth = 0.0f;
     if (flags & 0x30)
         depth = delta.x * clump->up.x + delta.y * clump->up.y + delta.z * clump->up.z;
@@ -442,7 +445,7 @@ RpAtomic* RenderVehicleLoDetail_766f30(RpAtomic* atomic) {
 float DistanceFromCameraSquared_7673a0(RwFrame* frame) {
     const RwV3d* position = &RwFrameGetLTM(frame)->pos;
     const CVector* camera = gCameraPosition;
-    CVector offset = {position->x - camera->x, position->y - camera->y, position->z - camera->z};
+    CVector offset = CVector(position->x - camera->x, position->y - camera->y, position->z - camera->z);
     return offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
 }
 
@@ -454,7 +457,7 @@ void Func_767900(RwObject* rwObject) {
         gVehicleCameraDistanceSquared_d1402c = DistanceFromCameraSquared_7673a0(frame);
         const CVector* camera = gCameraPosition;
         const RwV3d* position = &frame->modelling.pos;
-        CVector offset = {camera->x - position->x, camera->y - position->y, camera->z - position->z};
+        CVector offset = CVector(camera->x - position->x, camera->y - position->y, camera->z - position->z);
         float horizontal = sqrtf(offset.x * offset.x + offset.y * offset.y);
         gVehicleElevationAngle_d14028 = atan2f(offset.z, horizontal);
     }
@@ -623,8 +626,8 @@ RwBool TestClumpVisibility(RpClump* clump) {
     CBaseModelInfo* model = RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->modelInfo;
     CColModel* col = model->m_pColModel;
     RwSphere sphere;
-    sphere.radius = col->m_boundSphereRadius;
-    sphere.center = col->m_boundSphereCenter;
+    sphere.radius = col->m_boundSphere.m_radius;
+    sphere.center = col->m_boundSphere.m_center;
     RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetLTM(frame));
     return RwCameraFrustumTestSphere(gPtr, &sphere) != 0;
 }
@@ -735,10 +738,10 @@ void Func_768070() {
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
-CVector gParachuteOffset_94d8b4 = {0.1f, -0.15f, 0.0f}; // 0x94d8b4
+CVector gParachuteOffset_94d8b4 = CVector(0.1f, -0.15f, 0.0f); // 0x94d8b4
 extern CVector g_9456e8;                                // 0x9456e8
-CVector gLeftGunAxis_94d8a8 = {1.0f, 0.0f, 0.0f};       // 0x94d8a8
-CVector gLeftGunOffset_94d89c = {0.04f, -0.05f, 0.0f};  // 0x94d89c
+CVector gLeftGunAxis_94d8a8 = CVector(1.0f, 0.0f, 0.0f);       // 0x94d8a8
+CVector gLeftGunOffset_94d89c = CVector(0.04f, -0.05f, 0.0f);  // 0x94d89c
 // renders the weapons the peds on list 0xd1421c hold: at the right hand bone (the parachute at the
 // spine, turned 90 degrees), and twin weapons (info flag 0x800) again at the left hand
 char* gRenderBuffer_d140b8; // 0xd140b8

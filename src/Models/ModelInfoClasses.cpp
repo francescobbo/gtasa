@@ -748,7 +748,7 @@ void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
     CColSphere* s = col->m_pColData->m_pSpheres;
     for (int i = 0; i < 12; i++, s += 1) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
-        CVector p = {e.x, e.y, e.z};
+        CVector p = CVector(e.x, e.y, e.z);
         *m = *inv;
         int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, e.bone);
         RwMatrixTransform(m, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx), (RwOpCombineType)1);
@@ -758,9 +758,9 @@ void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
         s->m_Surface.m_nMaterial = 0x3e;
         s->m_Surface.m_nPiece = (char)e.piece;
     }
-    CVector c = {0.0f, 0.0f, 0.0f};
+    CVector c = CVector(0.0f, 0.0f, 0.0f);
     col->m_boundSphere.Set(1.5f, c);
-    CVector mx = {0.5f, 0.5f, 1.2f}, mn = {-0.5f, -0.5f, -1.2f};
+    CVector mx = CVector(0.5f, 0.5f, 1.2f), mn = CVector(-0.5f, -0.5f, -1.2f);
     col->SetBox(&mn, &mx);
     col->m_colSlot = 0;
     m_pHitColModel = col;
@@ -782,20 +782,20 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
     RwMatrixInvert(inverse, (const RwMatrix *)&frame->modelling);
     for (int i = 0; i < 12; ++i) {
         const PedHitSphere& sphere = gPedHitSpheres_9162f4[i];
-        CVector point = {sphere.x, sphere.y, sphere.z};
+        CVector point = CVector(sphere.x, sphere.y, sphere.z);
         *combined = *inverse;
         int index = RpHAnimIDGetIndex((RpHAnimHierarchy *)hierarchy, sphere.bone);
         RwMatrixTransform(combined, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy) + index), (RwOpCombineType)1);
         RwV3dTransformPoints(&point, &point, 1, combined);
         spheres[i].m_center = point;
     }
-    CVector centre = {0.0f, 0.0f, 0.0f};
+    CVector centre = CVector(0.0f, 0.0f, 0.0f);
     *combined = *inverse;
     int spine = RpHAnimIDGetIndex((RpHAnimHierarchy *)hierarchy, 3);
     RwMatrixTransform(combined, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy) + spine), (RwOpCombineType)1);
     RwV3dTransformPoints(&centre, &centre, 1, combined);
     col->m_boundSphere.Set(1.5f, centre);
-    const CVector extent = {1.2f, 1.2f, 1.2f};
+    const CVector extent = CVector(1.2f, 1.2f, 1.2f);
     {
         CVector lo = centre - extent, hi = centre + extent;
         col->SetBox(&lo, &hi);
@@ -813,17 +813,17 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(RwObject* clump) {
     void* h = GetAnimHierarchyFromSkinClump((void*)(intptr_t)clump);
     for (int i = 0; i < 12; i++) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
-        CVector p = {e.x, e.y, e.z};
+        CVector p = CVector(e.x, e.y, e.z);
         int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, e.bone);
         RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx));
         data->m_pSpheres[i].m_center = p;
     }
-    CVector c = {0.0f, 0.0f, 0.0f};
+    CVector c = CVector(0.0f, 0.0f, 0.0f);
     int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, 3);
     RwV3dTransformPoints(&c, &c, 1, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx));
     (&m_pHitColModel->m_boundSphere)->Set(1.5f, c);
-    CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
-    CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
+    CVector mx = CVector((float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158));
+    CVector mn = CVector((float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158));
     m_pHitColModel->SetBox(&mn, &mx);
     return m_pHitColModel;
 }

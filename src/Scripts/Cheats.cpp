@@ -876,8 +876,8 @@ void Func_43c0a0() {
             do {
                 idx--;
                 offset -= 0x7c4;
-                if ((pool->flags[idx].free == 0) && (&pool->objects[idx] != 0)) {
-                    CPed* ped = &pool->objects[idx];
+                if ((pool->flags[idx].free == 0) && (((CPed*)(&pool->objects[idx])) != 0)) {
+                    CPed* ped = ((CPed*)(&pool->objects[idx]));
                     if (!ped->IsPlayer()) {
                         int j = 4;
                         do {
@@ -908,8 +908,8 @@ void BulkCall_43c1f0() {
             do {
                 idx--;
                 offset -= 0x7c4;
-                if ((pool->flags[idx].free == 0) && (&pool->objects[idx] != 0)) {
-                    CPed* ped = &pool->objects[idx];
+                if ((pool->flags[idx].free == 0) && (((CPed*)(&pool->objects[idx])) != 0)) {
+                    CPed* ped = ((CPed*)(&pool->objects[idx]));
                     if (!ped->IsPlayer()) {
                         unsigned int mask = GetPedTypeBit(0);
                         ped->m_acquaintance.SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]
@@ -1161,7 +1161,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
 
     if (veh) {
         short vehModel = veh->m_modelIndex;
-        float dist = gModelInfos[vehModel]->m_pColModel->m_boundSphereRadius + 2.0;
+        float dist = gModelInfos[vehModel]->m_pColModel->m_boundSphere.m_radius + 2.0;
         CPed* p = (((CPed*)FindPlayerPed(-1)));
         CVector* pPos = p->m_matrix ? &p->m_matrix->pos : p->m_placement.GetPos();
         CVector pos = *pPos;

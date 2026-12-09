@@ -391,7 +391,7 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
                     this->start_time = gTimeMs;
                     this->field_4c = this->shoot_time;
                     this->field_50 = 1;
-                    CVector zero = {0.0f, 0.0f, 0.0f};
+                    CVector zero = CVector(0.0f, 0.0f, 0.0f);
                     CTaskSimpleUseGun* task = new CTaskSimpleUseGun(this->m_fleeFrom, zero, 3, 3, 0);
                     slots->SetTaskSecondary((CTask*)task, 0);
                 }
@@ -795,8 +795,8 @@ CTaskComplex* CTaskComplexFleeAnyMeans::CreateSubTask(int type, CPed* ped) {
             CVehicle* v = this->m_stealVeh;
             CVector* pos = (v->m_matrix == 0) ? (CVector*)&v->m_placement : &v->m_matrix->pos;
             CBaseModelInfo* tbl = gModelInfos[v->m_modelIndex];
-            float r = tbl->m_pColModel->m_boundSphereRadius + 0.3499999940395355;
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            float r = tbl->m_pColModel->m_boundSphere.m_radius + 0.3499999940395355;
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             return new CTaskComplexGoToPointShooting(6, pos, (CEntity*)this->m_stealVeh, zero, r, 4.0f);
         }
     } else if (type == 0x3a0) {

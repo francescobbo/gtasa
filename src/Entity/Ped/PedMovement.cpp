@@ -69,18 +69,18 @@ void CPed::UpdateMoveSpeed() {
     CPhysical* on = (CPhysical*)m_standingOnEntity;
     if (!on) {
         if (!gSurfaceInfos.Func_576f10(this->m_nContactSurface) || (m_surfaceNormal.x == 0.0f && m_surfaceNormal.y == 0.0f)) {
-            d.x = field_550 - m_moveSpeed[0];
-            d.y = field_554 - m_moveSpeed[1];
+            d.x = m_fAnimMovingShiftX - m_vecMoveSpeed.x;
+            d.y = m_fAnimMovingShiftY - m_vecMoveSpeed.y;
         } else {
             CVector2D n;
             n.x = m_surfaceNormal.x;
             n.y = m_surfaceNormal.y;
             n.Normalise();
-            m_moveSpeed[0] = 0.0f;
-            m_moveSpeed[1] = 0.0f;
-            m_moveSpeed[2] = -0.001f;
-            d.x = (float)(n.x * 0.02 + field_550);
-            d.y = (float)(field_554 + n.y * 0.02);
+            m_vecMoveSpeed.x = 0.0f;
+            m_vecMoveSpeed.y = 0.0f;
+            m_vecMoveSpeed.z = -0.001f;
+            d.x = m_fAnimMovingShiftX + n.x * 0.02f;
+            d.y = m_fAnimMovingShiftY + n.y * 0.02f;
             float dot = d.y * n.y + d.x * n.x;
             if (dot < 0.0f) {
                 d.x -= dot * n.x;
@@ -95,27 +95,27 @@ void CPed::UpdateMoveSpeed() {
         } else {
             CVector* p = PosOf_5fd(this);
             CVector* q = PosOf_5fd(on);
-            CVector r = {p->x - q->x, p->y - q->y, (float)(p->z - 1.0) - q->z};
+            CVector r = CVector(p->x - q->x, p->y - q->y, (float)(p->z - 1.0) - q->z);
             CVector c;
-            CVector* w = CrossProduct(&c, (CVector*)on->m_turnSpeed, &r);
-            s.x = on->m_moveSpeed[0] + w->x;
-            s.y = on->m_moveSpeed[1] + w->y;
-            s.z = on->m_moveSpeed[2] + w->z;
-            float k = (float)(((CVector*)on->m_turnSpeed)->MagnitudeSqr() * -1.0);
+            CVector* w = (&(c = CrossProduct(*((CVector*)(&on->m_vecTurnSpeed.x)), r)));
+            s.x = on->m_vecMoveSpeed.x + w->x;
+            s.y = on->m_vecMoveSpeed.y + w->y;
+            s.z = on->m_vecMoveSpeed.z + w->z;
+            float k = (float)(((CVector*)(&on->m_vecTurnSpeed.x))->MagnitudeSqr() * -1.0);
             s.x = gTimeStep * (k * r.x) + s.x;
             s.y = r.y * k * gTimeStep + s.y;
             s.z = gTimeStep * (k * r.z) + s.z;
-            m_moveSpeed[2] = s.z;
+            m_vecMoveSpeed.z = s.z;
         }
-        d.x = field_550 + s.x - m_moveSpeed[0];
-        d.y = field_554 + s.y - m_moveSpeed[1];
-        m_fCurrentRotation = ((CPhysical*)m_standingOnEntity)->m_turnSpeed[2] * gTimeStep + m_fCurrentRotation;
-        m_fAimingRotation = ((CPhysical*)m_standingOnEntity)->m_turnSpeed[2] * gTimeStep + m_fAimingRotation;
+        d.x = m_fAnimMovingShiftX + s.x - m_vecMoveSpeed.x;
+        d.y = m_fAnimMovingShiftY + s.y - m_vecMoveSpeed.y;
+        m_fCurrentRotation = ((CPhysical*)m_standingOnEntity)->m_vecTurnSpeed.z * gTimeStep + m_fCurrentRotation;
+        m_fAimingRotation = ((CPhysical*)m_standingOnEntity)->m_vecTurnSpeed.z * gTimeStep + m_fAimingRotation;
     }
     on = (CPhysical*)m_standingOnEntity;
     float mag, lim;
     if (!on || on->m_attachedTo || ((on->m_physicalFlags & 4) && !(on->m_physicalFlags & 8))) {
-        if (!(field_474 & 0x100000) || on)
+        if (!(m_nThirdPedFlags & 0x100000) || on)
             goto apply;
         mag = d.Magnitude();
         lim = (float)(gTimeStep * 0.01);
@@ -129,7 +129,7 @@ void CPed::UpdateMoveSpeed() {
             else {
                 int vt = ((CVehicle*)on)->m_nVehicleType;
                 lim = mag;
-                if (vt == 9 && 0.04f < ((CVector*)on->m_moveSpeed)->MagnitudeSqr())
+                if (vt == 9 && 0.04f < ((CVector*)(&on->m_vecMoveSpeed.x))->MagnitudeSqr())
                     lim = (float)(gTimeStep * 0.0002);
                 else if (vt == 0)
                     lim = (float)(gTimeStep * 0.01);
@@ -142,8 +142,8 @@ void CPed::UpdateMoveSpeed() {
     d.x = lim / mag * d.x;
     d.y = lim / mag * d.y;
 apply:
-    m_moveSpeed[0] = d.x + m_moveSpeed[0];
-    m_moveSpeed[1] = m_moveSpeed[1] + d.y;
+    m_vecMoveSpeed.x = d.x + m_vecMoveSpeed.x;
+    m_vecMoveSpeed.y = m_vecMoveSpeed.y + d.y;
 }
 
 float Func_578d80();                                                                      // 0x578d80
@@ -193,14 +193,14 @@ void CPed::ProcessBuoyancy() {
     Func_578da0();
     Func_578dc0();
     rand();
-    if (!(m_physicalFlags & 0x8000000) && m_moveSpeed[2] < -0.01f) {
+    if (!(m_physicalFlags & 0x8000000) && m_vecMoveSpeed.z < -0.01f) {
         float ts = gTimeStep;
-        CVector d = {ts * m_moveSpeed[0], m_moveSpeed[1] * ts, ts * m_moveSpeed[2]};
+        CVector d = CVector(ts * m_vecMoveSpeed.x, m_vecMoveSpeed.y * ts, ts * m_vecMoveSpeed.z);
         d.x = (float)(d.x * 4.0);
         d.y = (float)(d.y * 4.0);
         d.z = (float)(4.0 * d.z);
         CVector* p = PosOf_5fd(this);
-        CVector q = {d.x + p->x, p->y + d.y, p->z + d.z};
+        CVector q = CVector(d.x + p->x, p->y + d.y, p->z + d.z);
         CVector at = q;
         float level = q.z;
         if (GetWaterLevel(q.x, q.y, q.z, &level, true, 0)) {
@@ -220,7 +220,7 @@ void CPed::ProcessBuoyancy() {
         }
         if (!m_playerData)
             return;
-        CVector off = {0.0f, 0.0f, 0.1f};
+        CVector off = CVector(0.0f, 0.0f, 0.1f);
         GetTransformedBonePosition(&off, 5, 0);
         if (gBuoyancy.m_fWaterLevel <= off.z)
             return;
@@ -230,7 +230,7 @@ void CPed::ProcessBuoyancy() {
     bool stop = false;
     if (m_pedType != 0 && m_pedType != 1) {
         m_nPedFlags &= ~1u;
-        field_470 |= 0x80000;
+        m_nSecondPedFlags |= 0x80000;
         CEventInWater ev(0.75f);
         m_intelligence->GetEventGroup()->Add(&ev, false);
     } else {
@@ -244,15 +244,15 @@ void CPed::ProcessBuoyancy() {
             m_intelligence->GetEventGroup()->Add(&ev, false);
         }
         m_nPedFlags &= ~1u;
-        field_470 |= 0x80000;
+        m_nSecondPedFlags |= 0x80000;
         if (stop)
             return;
     }
     float f = (float)pow(0.9f, gTimeStep);
-    m_moveSpeed[0] = f * m_moveSpeed[0];
-    m_moveSpeed[1] = m_moveSpeed[1] * f;
-    if (m_moveSpeed[2] < 0.0f)
-        m_moveSpeed[2] = f * m_moveSpeed[2];
+    m_vecMoveSpeed.x = f * m_vecMoveSpeed.x;
+    m_vecMoveSpeed.y = m_vecMoveSpeed.y * f;
+    if (m_vecMoveSpeed.z < 0.0f)
+        m_vecMoveSpeed.z = f * m_vecMoveSpeed.z;
 }
 
 
@@ -337,7 +337,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         if (!veh)
             return false;
     }
-    if (this->field_474 & 1)
+    if (this->m_nThirdPedFlags & 1)
         return true;
 
     vi = veh->GetColModel();
@@ -348,9 +348,9 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     this->m_flagBits.bit0 = 0;
     self->m_physicalFlags |= 0x10000;
     gIgnoredEntity = veh;
-    this->m_moveSpeed[0] = 0.0f;
-    this->m_moveSpeed[1] = 0.0f;
-    this->m_moveSpeed[2] = 0.0f;
+    this->m_vecMoveSpeed.x = 0.0f;
+    this->m_vecMoveSpeed.y = 0.0f;
+    this->m_vecMoveSpeed.z = 0.0f;
 
     // the door spot: the vehicle's own door point, or the boat-special spots
     if (!((CVehicle*)veh)->IsOnItsSide() || ((CVehicle*)veh)->m_nVehicleType == 9) {
@@ -484,37 +484,37 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             this->m_matrix->SetRotateZOnly(heading);
         else
             this->m_placement.heading = heading;
-        this->field_474 |= 1;
-        this->m_moveSpeed[0] = 0.0f;
-        this->m_moveSpeed[1] = 0.0f;
-        this->m_moveSpeed[2] = 0.0f;
-        this->m_turnSpeed[0] = 0.0f;
-        this->m_turnSpeed[1] = 0.0f;
-        this->m_turnSpeed[2] = 0.0f;
-        *(int*)&((CVehicle*)veh)->m_moveSpeed[0] = 0;
-        *(int*)&((CVehicle*)veh)->m_moveSpeed[1] = 0;
-        *(int*)&((CVehicle*)veh)->m_moveSpeed[2] = 0;
-        *(int*)&((CVehicle*)veh)->m_turnSpeed[0] = 0;
-        *(int*)&((CVehicle*)veh)->m_turnSpeed[1] = 0;
-        *(int*)&((CVehicle*)veh)->m_turnSpeed[2] = 0;
-        *(float*)&((CVehicle*)veh)->m_moveSpeed[2] = 0.0f + 0.02f;
+        this->m_nThirdPedFlags |= 1;
+        this->m_vecMoveSpeed.x = 0.0f;
+        this->m_vecMoveSpeed.y = 0.0f;
+        this->m_vecMoveSpeed.z = 0.0f;
+        this->m_vecTurnSpeed.x = 0.0f;
+        this->m_vecTurnSpeed.y = 0.0f;
+        this->m_vecTurnSpeed.z = 0.0f;
+        *(int*)&((CVehicle*)veh)->m_vecMoveSpeed.x = 0;
+        *(int*)&((CVehicle*)veh)->m_vecMoveSpeed.y = 0;
+        *(int*)&((CVehicle*)veh)->m_vecMoveSpeed.z = 0;
+        *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.x = 0;
+        *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.y = 0;
+        *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.z = 0;
+        *(float*)&((CVehicle*)veh)->m_vecMoveSpeed.z = 0.0f + 0.02f;
         return true;
     }
-    this->field_474 |= 1;
-    this->m_moveSpeed[0] = 0.0f;
-    this->m_moveSpeed[1] = 0.0f;
-    this->m_moveSpeed[2] = 0.0f;
-    this->m_turnSpeed[0] = 0.0f;
-    this->m_turnSpeed[1] = 0.0f;
-    this->m_turnSpeed[2] = 0.0f;
+    this->m_nThirdPedFlags |= 1;
+    this->m_vecMoveSpeed.x = 0.0f;
+    this->m_vecMoveSpeed.y = 0.0f;
+    this->m_vecMoveSpeed.z = 0.0f;
+    this->m_vecTurnSpeed.x = 0.0f;
+    this->m_vecTurnSpeed.y = 0.0f;
+    this->m_vecTurnSpeed.z = 0.0f;
     if (((CVehicle*)veh)->m_nVehicleType != 9 || b) {
-        *(int*)&((CVehicle*)veh)->m_moveSpeed[0] = 0;
-        *(int*)&((CVehicle*)veh)->m_moveSpeed[1] = 0;
-        *(int*)&((CVehicle*)veh)->m_moveSpeed[2] = 0;
-        *(int*)&((CVehicle*)veh)->m_turnSpeed[0] = 0;
-        *(int*)&((CVehicle*)veh)->m_turnSpeed[1] = 0;
-        *(int*)&((CVehicle*)veh)->m_turnSpeed[2] = 0;
-        *(float*)&((CVehicle*)veh)->m_moveSpeed[2] = 0.0f - (float)0.05000000074505806;
+        *(int*)&((CVehicle*)veh)->m_vecMoveSpeed.x = 0;
+        *(int*)&((CVehicle*)veh)->m_vecMoveSpeed.y = 0;
+        *(int*)&((CVehicle*)veh)->m_vecMoveSpeed.z = 0;
+        *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.x = 0;
+        *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.y = 0;
+        *(int*)&((CVehicle*)veh)->m_vecTurnSpeed.z = 0;
+        *(float*)&((CVehicle*)veh)->m_vecMoveSpeed.z = 0.0f - (float)0.05000000074505806;
     }
     return true;
 }
@@ -533,7 +533,7 @@ void CPed::MoveToNearbyFreeSpot() {
 
     for (int iy = 15; iy != 0; iy--) {
         CVector* ref = this->GetPosition();
-        CVector p = {ref->x - (float)3.5, y, z};
+        CVector p = CVector(ref->x - (float)3.5, y, z);
         for (int ix = 15; ix != 0; ix--) {
             Func_624a40(&p);
             if (TestSphereAgainstWorld(p, (float)0.6f, this, 1, 0, 0, 1, 0, 0) == 0) {

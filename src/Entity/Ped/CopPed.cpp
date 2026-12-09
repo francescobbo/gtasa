@@ -19,7 +19,7 @@ int GetLoadedCopPed(); // 0x407ea0 (model of a cop for the current zone)
 // sight (+0x548) and the cop state from +0x79c on
 // 0x5f9c50
 CCopPed::CCopPed(int copType) : CPed(6) {
-    this->field_7a0 = copType;
+    this->m_nCopTypeOrModelID = copType;
     float sight;
     switch (copType) {
         case 1:
@@ -68,10 +68,11 @@ CCopPed::CCopPed(int copType) : CPed(6) {
             break;
     }
     m_fArmour = sight;
-    field_74c = 0;
-    this->field_79c = 0;
+    m_nAttackTimer = 0;
+    m_bDontPursuit = 0;
+    field_79d = 0;
     this->field_7a4 = 0;
-    CEntity** ref = &field_71c;
+    CEntity** ref = &m_pTargetedObject;
     if (*ref)
         (*ref)->CleanUpOldReference((CEntity**)(ref));
     *ref = 0;
@@ -82,7 +83,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     m_pCopPartner = 0;
     for (int i = 0; i < 5; i++)
         m_apCriminals[i] = 0;
-    field_7c0 = 0;
+    m_isTheDriver = 0;
 }
 
 // 0x5fa260 target: ??_GCCopPed@@UAEPAXI@Z
@@ -97,8 +98,8 @@ void CCopPed::ClearCriminalsToKill() {
         if (!c)
             continue;
         ((CPed*)c)->m_nTimeTillWeNeedThisPed = gTimeMs;
-        ((CPed*)*r)->field_470 &= ~0x40u;
-        ((CPed*)*r)->field_790 = 1.0f;
+        ((CPed*)*r)->m_nSecondPedFlags &= ~0x40u;
+        ((CPed*)*r)->m_fRemovalDistMultiplier = 1.0f;
         if (*r)
             (*r)->CleanUpOldReference((CEntity**)(r));
         *r = 0;
@@ -130,7 +131,7 @@ void CCopPed::ProcessControl() {
     m_weapons[m_currentWeaponSlot].Update(this);
     if (m_pedState == 0x36)
         return;
-    if (field_71c)
+    if (m_pTargetedObject)
         Say(0xdc, 0, 1.0f, 0, 0, 0);
     if (!field_79d)
         return;
@@ -151,9 +152,8 @@ void CCopPed::ProcessControl() {
     MarkForRemoval();
 }
 
-// the cop's partner (+0x7a8) and up to 5 criminals (+0x7ac): CPed's declared size (0x7c4, the pool slot)
-// already covers these subclass fields, so they are reached by offset as in the ctor above
-static CCopPed*& Partner_5f9(CCopPed* c) { return (CCopPed*&)c->m_pCopPartner; } // a CPed* slot of the base, read as CCopPed*
+// The cop's partner (+0x7a8) and up to five criminal references (+0x7ac).
+static CCopPed*& Partner_5f9(CCopPed* c) { return c->m_pCopPartner; }
 static CPed** Criminals_5f9(CCopPed* c) { return c->m_apCriminals; }
 
 // 0x5f9e50
@@ -192,10 +192,10 @@ int CCopPed::AddCriminalToKill(CPed* ped) {
         CPed** s = &Criminals_5f9(this)[freeSlot];
         *s = ped;
         ped->RegisterReference((CEntity**)s);
-        ped->field_478 |= 0x800;
-        ped->field_790 = 0.3f;
+        ped->m_nFourthPedFlags |= 0x800;
+        ped->m_fRemovalDistMultiplier = 0.3f;
         ped->m_nTimeTillWeNeedThisPed = gTimeMs + 300000;
-        ped->field_470 |= 0x40;
+        ped->m_nSecondPedFlags |= 0x40;
         if (ped->m_pVehicle) {
             CVehicle* v = ped->m_pVehicle;
             v->m_nExtendedRemovalRange = 0xff;

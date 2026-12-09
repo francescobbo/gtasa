@@ -2,7 +2,6 @@
 #include "AnimManager.h"
 #include "AnimBlendAssoc.h"
 #include "AnimBlendAssocGroup.h"
-#include "AnimBlendHierarchy.h"
 #include "rw_min.h"
 
 // the animation plugin's offset in a clump (defined in AnimBlendAggregate.cpp)

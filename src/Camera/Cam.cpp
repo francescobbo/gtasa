@@ -90,7 +90,6 @@ float GetATanOfXY(float x, float y);                   // 0x54cbd0
 extern float gShakeAngle; // 0xbfc06c shake angle (degrees)
 extern float gNearClip;  // 0xccef2c
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 float GetATanOfXY(float, float); // 0x54cbd0
 float Func_516610(float, int);  // 0x516610
 float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))
@@ -125,7 +124,7 @@ void CCam::Func_515ed0(int a0, char a1) {
 }
 
 // 0x515ef0
-void CCam::Func_515ef0(char a0) { field_12c_b0 = a0; }
+void CCam::Func_515ef0(char a0) { m_deltas.pos.field_z_b0 = a0; }
 
 // 0x515f90
 int Func_515f90(int a0) {
@@ -213,9 +212,9 @@ void CCam::GetVectorsReadyForRW() {
         front.y = 0.0001f;
     }
     CVector tmp;
-    CVector right = *CrossProduct(&tmp, &front, &up);
+    CVector right = (tmp = CrossProduct(front, up));
     right.Normalise();
-    up = *CrossProduct(&tmp, &right, &front);
+    up = (tmp = CrossProduct(right, front));
 }
 
 // a ped target's current weapon's +0x14 byte
@@ -419,10 +418,10 @@ bool CCam::RotCamIfInFrontCar(CVector* pos, float heading) {
     CPhysical* ph = (CPhysical*)t;
     CMatrix* m = t->m_matrix;
     bool forward = false;
-    float fwd = ph->m_moveSpeed[1] * m->up.y + m->up.x * ph->m_moveSpeed[0] + ph->m_moveSpeed[2] * m->up.z;
+    float fwd = ph->m_vecMoveSpeed.y * m->up.y + m->up.x * ph->m_vecMoveSpeed.x + ph->m_vecMoveSpeed.z * m->up.z;
     if (fwd > 0.1)
         forward = true;
-    float sx = ph->m_moveSpeed[0], sy = ph->m_moveSpeed[1];
+    float sx = ph->m_vecMoveSpeed.x, sy = ph->m_vecMoveSpeed.y;
     float sp = sy * sy + sx * sx + 0.0f * 0.0f;
     if (sp > 0.0036)
         heading = (float)(atan2(-sx, sy) - HALF_PI);

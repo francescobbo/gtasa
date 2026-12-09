@@ -72,9 +72,9 @@ void CPedIntelligence::ProcessFirst() {
         CEntity* e = ped->m_collisionEntity;
         if (e && ((char)e->m_typeStatus & 7) != 3) {
             CMatrixLink* m = ped->m_matrix;
-            float d = ped->m_collisionNormal[1] * m->up.y + ped->m_collisionNormal[0] * m->up.x + ped->m_collisionNormal[2] * m->up.z;
+            float d = ped->m_vecLastCollisionImpactVelocity.y * m->up.y + ped->m_vecLastCollisionImpactVelocity.x * m->up.x + ped->m_vecLastCollisionImpactVelocity.z * m->up.z;
             if (d < -0.5f)
-                ped->field_478 |= 0x4000;
+                ped->m_nFourthPedFlags |= 0x4000;
         }
     }
     ped = m_pPed;
@@ -85,7 +85,7 @@ void CPedIntelligence::ProcessFirst() {
             ((CBike*)m_pPed->m_pVehicle)->m_nFixRightHand = 0;
         }
     }
-    m_pPed->field_478 &= ~0x10000u;
+    m_pPed->m_nFourthPedFlags &= ~0x10000u;
     g_bffc28.EndTimer(0);
 }
 
@@ -354,13 +354,13 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         if (!cur || in->GetEventHandler()->history.GetCurrentEvent()->GetEventType() != 0x21)
             *f46c &= ~0x200u;
     }
-    if (pped->field_730) {
+    if (pped->m_pFire) {
         CEventOnFire ev;
         CTask* t;
         if (ped->IsPlayer() || !(t = in->GetTaskManager()->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
             in->GetEventGroup()->Add(&ev, 0);
         else
-            GenerateDamageEvent(pped, pped->field_730->m_EntityStartedFire, 0x25, 5, 3, 0);
+            GenerateDamageEvent(pped, pped->m_pFire->m_EntityStartedFire, 0x25, 5, 3, 0);
     }
     m_sexyPedScanner.Func_620120(pped, (CPed**)list130, 16);
     CTaskManager* tm = pped->m_intelligence->GetTaskManager();

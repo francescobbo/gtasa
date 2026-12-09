@@ -353,11 +353,11 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
                 return;
             }
         }
-        ped->m_moveSpeed[0] = veh->m_moveSpeed[0] * 0.9;
-        ped->m_moveSpeed[1] = veh->m_moveSpeed[1] * 0.9;
-        ped->m_moveSpeed[2] = veh->m_moveSpeed[2] * 0.9;
+        ped->m_vecMoveSpeed.x = veh->m_vecMoveSpeed.x * 0.9;
+        ped->m_vecMoveSpeed.y = veh->m_vecMoveSpeed.y * 0.9;
+        ped->m_vecMoveSpeed.z = veh->m_vecMoveSpeed.z * 0.9;
         ped->m_nPedFlags |= 1;
-        ped->m_moveSpeed[2] -= 0.1;
+        ped->m_vecMoveSpeed.z -= 0.1;
         if (!ped->m_standingOnEntity) {
             ped->m_standingOnEntity = veh;
             veh->RegisterReference((CEntity**)&ped->m_standingOnEntity);
@@ -367,12 +367,12 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     gIgnoredEntity = (CEntity*)veh;
     bool blocked = false;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector q = {p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2)};
+    CVector q = CVector(p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2));
     CEntity* e = TestSphereAgainstWorld(q, 0.4f, veh, true, true, false, false, false, false);
     if (e && e != (veh->m_attachedTo))
         blocked = true;
     p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector r = {p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2)};
+    CVector r = CVector(p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2));
     e = TestSphereAgainstWorld(r, 0.4f, veh, true, true, false, false, false, false);
     if (e && e != (veh->m_attachedTo))
         blocked = true;
@@ -402,9 +402,9 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pp) {
     Func_675dc0(ped);
     ped->Func_5fadf0();
     if (!field_13 && !field_12 && field_8->m_nVehicleSubType != 5) {
-        ped->m_moveSpeed[0] = 0.0f;
-        ped->m_moveSpeed[1] = 0.0f;
-        ped->m_moveSpeed[2] = 0.0f;
+        ped->m_vecMoveSpeed.x = 0.0f;
+        ped->m_vecMoveSpeed.y = 0.0f;
+        ped->m_vecMoveSpeed.z = 0.0f;
     }
     if (ped->m_pVehicle) {
         if (field_14)
@@ -430,7 +430,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pp) {
     }
     if (!field_12 && !field_13) {
         CVehicle* veh = ped->m_pVehicle;
-        if (veh && veh->m_nVehicleType == 9 && 0.1 > (float)fabs(veh->m_moveSpeed[0]) && (float)fabs(veh->m_moveSpeed[1]) < 0.1)
+        if (veh && veh->m_nVehicleType == 9 && 0.1 > (float)fabs(veh->m_vecMoveSpeed.x) && (float)fabs(veh->m_vecMoveSpeed.y) < 0.1)
             ((CBike*)veh)->m_bikeFlags |= 0x10;
     }
     CTask* t;
@@ -442,7 +442,7 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* pp) {
         t = GetWanderTaskByPedType(ped);
     (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 4, 0);
     ped->RestoreSavedWeapon();
-    ped->field_474 |= 8;
+    ped->m_nThirdPedFlags |= 8;
     ped->m_pedState = 1;
     if (field_8 && (field_8->m_physicalFlags & 0x8000000))
         ped->m_physicalFlags |= 0x8000000;
@@ -1026,13 +1026,13 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* p) {
     if (!a || (a->currentTime < 0.73333335f && (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)) || (a->currentTime < 0.44999998807907104 && veh->m_nVehicleType == 0)) {
         float k = (float)pow(0.9599999785423279, (double)gTimeStep);
         m_initialVehSpeed = k * m_initialVehSpeed;
-        ped->field_4dc += m_initialVehSpeed * gTimeStep;
+        ped->m_fAnimMovingShiftLocalY += m_initialVehSpeed * gTimeStep;
     }
     if (!(ped->m_nPedFlags & 0x100)) {
         veh = field_10;
         if (veh && veh->m_nVehicleType == 0) {
-            ped->m_member50c.m_flags |= 8;
-            ped->field_474 |= 0x100000;
+            ped->m_pedIK.m_flags |= 8;
+            ped->m_nThirdPedFlags |= 0x100000;
         }
         return field_c == 0;
     }
@@ -1064,10 +1064,10 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed* p) {
         ped->m_fAimingRotation = h;
         ped->SetHeading(ped->m_fCurrentRotation = ped->m_fAimingRotation);
         v = field_10;
-        ((int*)ped->m_moveSpeed)[0] = ((int*)v->m_moveSpeed)[0];
-        ((int*)ped->m_moveSpeed)[1] = ((int*)v->m_moveSpeed)[1];
-        ((int*)ped->m_moveSpeed)[2] = ((int*)v->m_moveSpeed)[2];
-        ped->field_470 |= 0x80000000;
+        ((int*)(&ped->m_vecMoveSpeed.x))[0] = ((int*)(&v->m_vecMoveSpeed.x))[0];
+        ((int*)(&ped->m_vecMoveSpeed.x))[1] = ((int*)(&v->m_vecMoveSpeed.x))[1];
+        ((int*)(&ped->m_vecMoveSpeed.x))[2] = ((int*)(&v->m_vecMoveSpeed.x))[2];
+        ped->m_nSecondPedFlags |= 0x80000000;
         ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(field_10);
         veh = field_10;
         if (veh->m_nVehicleType == 0) {
@@ -1866,7 +1866,7 @@ bool CTaskSimpleWaitUntilPedIsInCar::ProcessPed(CPed* p) {
     other = m_pedToWaitFor;
     if ((&other->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x327))
         return true;
-    if (!m_pedToWaitFor->IsPlayer() && (m_pedToWaitFor->field_478 & 8))
+    if (!m_pedToWaitFor->IsPlayer() && (m_pedToWaitFor->m_nFourthPedFlags & 8))
         return true;
     return (m_pedToWaitFor)->m_nPedFlags >> 8 & 1;
 }
@@ -2058,7 +2058,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed* p) {
         if (gCamera.IsSphereVisible(&node_pos, 3.0f))
             return true;
         if (gCamera.IsSphereVisible(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement,
-                                    gModelInfos[ped->m_modelIndex]->m_pColModel->m_boundSphereRadius))
+                                    gModelInfos[ped->m_modelIndex]->m_pColModel->m_boundSphere.m_radius))
             return true;
         if (!Func_624980(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, 3.0f, -1, 0, true, true, true))
             return true;
@@ -2147,9 +2147,9 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* p) {
     pos.y = pp->y + pos.y;
     pos.z = pp->z + pos.z;
     Func_624a40(&pos);
-    ped->m_moveSpeed[0] = 0.0f;
-    ped->m_moveSpeed[1] = 0.0f;
-    ped->m_moveSpeed[2] = 0.0f;
+    ped->m_vecMoveSpeed.x = 0.0f;
+    ped->m_vecMoveSpeed.y = 0.0f;
+    ped->m_vecMoveSpeed.z = 0.0f;
     if (ped->m_matrix) {
         ped->m_matrix->pos.x = pos.x;
         ped->m_matrix->pos.y = pos.y;
@@ -2166,9 +2166,9 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed* p) {
     CVector spot;
     if (!Func_676ba0(field_8, field_c, &spot))
         ped->PlaceClearOfVehicle(field_c, field_8, true);
-    ped->field_474 |= 8;
+    ped->m_nThirdPedFlags |= 8;
     ped->m_pedState = 1;
-    ped->field_538 = 1;
+    ped->m_nSwimmingMoveState = 1;
     ped->Vfunc23();
     return true;
 }
@@ -2275,7 +2275,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::MakeAbortable(CPed* a, int b, CEvent* c)
         }
         if (m_hasSetPlayerCanExitCarFlag) {
             m_hasSetPlayerCanExitCarFlag = 0;
-            ((CPed*)FindPlayerPed(-1))->field_474 |= 0x4000000u;
+            ((CPed*)FindPlayerPed(-1))->m_nThirdPedFlags |= 0x4000000u;
         }
         return true;
     }
@@ -2370,12 +2370,12 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     CVehicle* veh = m_veh;
     veh->m_restFrames = 0;
     float inc = (float)0.0010000000474974513;
-    veh->m_moveSpeed[0] += inc;
-    veh->m_moveSpeed[1] += inc;
-    veh->m_moveSpeed[2] += inc;
-    veh->m_turnSpeed[0] += inc;
-    veh->m_turnSpeed[1] += inc;
-    veh->m_turnSpeed[2] += inc;
+    veh->m_vecMoveSpeed.x += inc;
+    veh->m_vecMoveSpeed.y += inc;
+    veh->m_vecMoveSpeed.z += inc;
+    veh->m_vecTurnSpeed.x += inc;
+    veh->m_vecTurnSpeed.y += inc;
+    veh->m_vecTurnSpeed.z += inc;
     if (ped->IsPlayer()) {
         int sel = ped->m_pedType;
         CPad* padp = sel == 0 ? CPad::GetPad(0) : sel == 1 ? CPad::GetPad(1)

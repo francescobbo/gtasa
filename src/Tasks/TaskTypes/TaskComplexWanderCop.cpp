@@ -281,9 +281,9 @@ bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
     }
 LAB_00465da0:
     {
-        float local_2c = veh->GetColModel()->m_boundSphereRadius;
+        float local_2c = veh->GetColModel()->m_boundSphere.m_radius;
         int iVar3 = GetLoadedCopCar(0);
-        float denom = gModelInfos[iVar3]->m_pColModel->m_boundSphereRadius;
+        float denom = gModelInfos[iVar3]->m_pColModel->m_boundSphere.m_radius;
         int local_2c_i = 0;
         float local_40 = local_2c / denom;
         if (veh->m_nNumPedsForRoadBlock != '\0') {
@@ -347,7 +347,7 @@ LAB_00465da0:
                     iVar8->pos.z = iVar8->pos.z + local_44;
                 }
                 if (param_3 == 6) {
-                    obj->field_79c_byte = 1; // the original stores the low byte only
+                    ((CCopPed*)obj)->m_bDontPursuit = 1; // the original stores the low byte only
                     unsigned short uVar2 = rand() & 0xffff;
                     float f1 = (float)uVar2 * 0.000030517578125;
                     unsigned char dir = (unsigned char)(int)(f1 * 8.0);
@@ -367,7 +367,7 @@ LAB_00465da0:
                 obj->m_nPedFlags = uVar6;
                 obj->m_pVehicle = veh;
                 veh->RegisterReference((CEntity**)&obj->m_pVehicle);
-                obj->field_470 = obj->field_470 | 0x40;
+                obj->m_nSecondPedFlags = obj->m_nSecondPedFlags | 0x40;
                 SetClumpPluginInt(obj->m_rwObject, 0);
                 if (param_3 != 6) {
                     unsigned short uVar2 = rand() & 0xffff;

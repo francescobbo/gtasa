@@ -80,7 +80,6 @@ extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 float Draft_54ced0(float x1, float y1, float x2, float y2);
 float Func_54c9d0(float param_1);
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
@@ -365,7 +364,7 @@ static inline CVector* EntityPos_6f4(CEntity* e) {
 // 0x6f4650
 bool CCarGenerator::CheckForBlockage(int modelId) {
     CColModel* col = gModelInfos[modelId]->m_pColModel;
-    float radius = col ? col->m_boundSphereRadius : 2.0f;
+    float radius = col ? col->m_boundSphere.m_radius : 2.0f;
     CVector pos;
     pos.x = field_4 * 0.125;
     pos.y = field_6 * 0.125;

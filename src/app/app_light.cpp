@@ -1,24 +1,19 @@
-#include "Placeable.h"
-#include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
 #include <dsound.h>
 #include <d3d9.h>
-#include "Pool.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
 #include "MemoryHeap.h"
-#include "StaticObjects.h"
 #include "Timer.h"
 #include "Zone.h"
 #include "DataGlobalsC.h"
 #include "rw_api.h"
 #include "RpLight.h"
 #include "FileIO.h"
-#include "GameFlags.h"
 #include "app_light.h"
 float gDirCol_d13c0c[3]; // 0xd13c0c
 RpLight* gAmbientLight; // 0xd13c40

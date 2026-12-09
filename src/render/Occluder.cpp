@@ -307,7 +307,7 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
             !((float)gScreenH * 0.07 <= gOccMaxY_cd4280 - gOccMinY_cd4284))
             return false;
         CVector n;
-        CrossProduct(&n, &a, &b);
+        n = CrossProduct(a, b);
         n.Normalise();
         o->normals[0] = n;
         o->numPlanes = 1;
@@ -454,13 +454,13 @@ bool CEntity::IsOccluded() {
         return false;
     if (!(sx < sy))
         sy = sx;
-    float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius * sy * 0.9;
+    float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius * sy * 0.9;
     for (int i = 0; i < gNumActiveOccluders_cd42a0; i++) {
         CActiveOccluder* o = &gActiveOccluders_cd8bd8[i];
         CColModel* cm = gModelInfos[m_modelIndex]->m_pColModel;
-        if (!(o->dist < s.z - cm->m_boundSphereRadius))
+        if (!(o->dist < s.z - cm->m_boundSphere.m_radius))
             continue;
-        if (o->ScreenPointInside(s.x, s.y, r) && o->PointBehind(c, cm->m_boundSphereRadius))
+        if (o->ScreenPointInside(s.x, s.y, r) && o->PointBehind(c, cm->m_boundSphere.m_radius))
             return true;
         if (!o->ScreenPointInside(s.x, s.y, 0.0f))
             continue;

@@ -67,7 +67,7 @@ CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
     float y = this->field_10 * gFallScale_948e00;
     float z = field_21_b3 ? gFallZPos_948dfc : gFallZNeg_948df8;
     edi->m_nPedFlags &= ~1u;
-    CVector f = {x, y, z};
+    CVector f = CVector(x, y, z);
     edi->ApplyMoveForce(f);
     switch (m_nFallToDeathDir) {
         case 0: this->m_nAnimId = 0x18; break;
@@ -128,6 +128,6 @@ CTask* CTaskComplexFallToDeath::ControlSubTask(CPed* ped) {
     if (!(edi->m_physicalFlags & 0x100)) return 0;
     if (field_21_b1) return 0;
     field_21_b1 = 1;
-    edi->field_470 |= 0x80000;
+    edi->m_nSecondPedFlags |= 0x80000;
     return new CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 0.0f, 0, 0, 0, 0);
 }

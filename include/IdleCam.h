@@ -1,18 +1,19 @@
 #pragma once
 #include "Vector.h"
+#include <string.h>
 
 class CEntity;
 class CCam;
 
 // The idle camera, the global object at 0x93f2d0 (TheCamera.m_IdleCam). Name and field names from gta-reversed
 // CIdleCam (size 0x9c); offsets match every access in Cam.cpp.
-// The original's CVector(x, y, z) constructor, inline (CVector stays an aggregate here): each call builds its own
-// temporary (gIdleCam's initializer, Camera.cpp).
+// Matching: the global initializer copies each vector through the same stack
+// temporary. Keep the bitwise copy so real CVector constructors do not fold those
+// writes into static data and lose 0x89a900's existing match.
 inline CVector IdleCamVector(float x, float y, float z) {
+    float components[3] = {x, y, z};
     CVector v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
+    memcpy(&v, components, sizeof v);
     return v;
 }
 

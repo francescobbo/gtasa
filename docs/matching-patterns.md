@@ -165,6 +165,65 @@ pattern was proven.
 
 ## Callers depend on their callees' bodies
 
+- **Canonical vector APIs** (2026-12-09): Magnitude/Magnitude2D/MagnitudeSqr are
+  const, DotProduct is inline, and the old MagnitudeSqrInline/DotProductInline
+  spellings are removed. CrossProductTo takes the explicit output pointer at
+  0x5b3220; CrossProduct returns by value through one inline wrapper. CrossProductV
+  is removed. Changing names/const signatures preserves all 3,420 prior MATCHes
+  in 124 affected units; field arithmetic and operand order remain unchanged.
+  Cross/Scale replace the old Cross_OG/Func_60d090 member names; reference inputs
+  preserve their pointer-width thiscall ABI. Checks: build/vector-cleanup/.
+- **Real CVector constructors with MSVC 16** (2026-12-09): use CVector(x,y,z),
+  not aggregate braces; the empty constructor does not zero the components.
+  Preserve old zero-value initialization explicitly, including omitted local array
+  elements. Argument evaluation can reverse the component initialization order:
+  five formerly matching callers need separate x/y/z assignments to retain their
+  code. IdleCamVector's local float[3] + memcpy preserves the original initializer's
+  one temporary; direct constructor initialization folds it into static data and
+  loses the 95-byte MATCH at 0x89a900. Scope vector declarations in switch cases
+  (or hoist them before the switch): jumping past a nontrivial default constructor
+  is rejected even when its body is empty. Constructor migration gains MATCHes
+  at 0x413fc0 and 0x66a500 with no prior matched caller lost in the checked units.
+- **Header moves need both caller and emitted-body checks** (2026-12-09): ordinary
+  inline definitions of CVector subtraction, addition and `float * CVector` in
+  Vector.h still emit matching 38-byte bodies in CollisionTests.obj. Addition
+  removes nine unwanted caller/target findings; `float * CVector` removes seven.
+  ProcessCarWheelPair still needs the original's retained calls. The reversed
+  `CVector * float` overload is header-defined too. It does not emit its addressed
+  body there after the move: the owner explicitly accepts this loss of the former
+  38-byte MATCH at 0x4102b0, pending evidence for the original's emitted copy.
+  DotProduct is header-defined too: the 38 affected units lose no existing MATCH,
+  including its emitted 37-byte body. Seven functions gain the original's call count
+  (22 excess calls removed); nine previously correct counts change in already
+  nonmatching functions. Total dot-product findings go from 13 to 15. Owner's rule:
+  preserve matched callers; missing emitted bodies are explicitly accepted for these
+  header moves. Required calls in nonmatching functions are follow-up source-shape
+  work, not a reason to revert.
+  Check missing emitted symbols as regressions, not only functions that extract.
+- **CVector member header trials** (2026-12-09): `operator*=`, `operator-=`,
+  `operator/=` and MagnitudeSqr now have their bodies in Vector.h. Focused checks
+  lose only their emitted copies at 0x41ab70, 0x406f00, 0x410410 and 0x406f30;
+  no matched caller regresses and no new full MATCH is gained. These emitted-body
+  losses are accepted by the owner. `operator*=` fixes one extra call;
+  `operator-=` changes ProcessCarWheelPair from one call to zero (original: two);
+  `operator/=` retains its original caller's one call. MagnitudeSqr fixes four excess
+  calls across three functions, but ten previously correct counts change in already
+  nonmatching functions: its findings go from 10 to 17. Per-function counts and
+  before/after match snapshots: build/vector-header-audit/.
+- Sum and Difference are also header-defined after a focused trial. Neither has a
+  source caller; the move loses their emitted 37-byte MATCHes at 0x41ab10/0x41ab40,
+  with no other match-status, code-size or score changes in ColModel.cpp. The
+  owner accepts missing emitted bodies; no matching improvement was observed.
+- **Remaining CVector members** (2026-12-09): constructor-view helpers, the three
+  setters (now one behaviour-named Set), scaling, Cross_OG, Magnitude, Magnitude2D,
+  NormaliseAndMag and FromMultiply3x3 are header-defined. Set's consolidation
+  changes no generated code in its three original units. The small-member trial
+  changes no call findings. Magnitude findings go 18 -> 21 (one excess call fixed,
+  four new discrepancies); Magnitude2D 4 -> 6; NormaliseAndMag 1 -> 1;
+  FromMultiply3x3 0 -> 1. No new full MATCH is gained and no matched caller is lost
+  in the retained changes. Missing emitted bodies are accepted by the owner.
+  Normalise and FromMultiply were restored after losing matched callers; see
+  docs/binary-facts.md. Focused snapshots: build/vector-header-audit/remaining/.
 - MSVC tracks which registers a function defined earlier in the same file clobbers, and its
   callers keep values (e.g. `this` in `ecx`) across the call when the callee leaves them alone.
   Rewriting a callee can therefore break matching callers (`0x53d8d0` rewrite broke `0x53eaf0`,
@@ -1119,3 +1178,66 @@ scalar `??3` (0x8534bd) / `??2` (0x8535ae) unless a declaration of `operator del
 scope, which `<new>` brings: then `??_V` (0x8533b5) / `??_U` (0x852ef2). `./match` masks the call target, only
 `relocs.py` sees it. So a shared header must not include `<new>` or declare them: the unit does, when its
 original calls `??_V` / `??_U`. A unit that needs placement new but calls `??3` includes `PlacementNew.h`.
+
+### Value-return matrix helpers and explicit output buffers (2026-12-09)
+
+A three-float CVector value return uses a hidden output pointer under our MSVC
+x86 ABI. Direct value-return definitions of 0x5b3260 / 0x5b32c0 / 0x5b3320 all
+match the explicit-buffer forms exactly. This does not prove which declaration
+was present in the original source. At callers, assigning a value into an
+existing output object can introduce a temporary/copy where an explicit-buffer
+call forwards storage directly. In the matrix-helper trial this lost 15 matched
+callers for the MV/translated helpers; VM's 23 migrated calls preserve matches.
+Investigate the enclosing caller's own return/output signature before forcing
+one source-level API from callee bytes alone. Reports: build/matrix-vector-api/.
+
+### Header-defined derived constructors can restore base calls (2026-12-09)
+
+Moving a tiny derived constructor to a header need not inline its base. The
+low/high anger event constructors are empty bodies over the out-of-line
+CEventEditableResponse constructor. Exposing them in CMentalState::Process
+(0x61cbc0) eliminates three unwanted derived-constructor call instructions and
+restores its base-constructor count from six to the original's nine. Both
+standalone derived constructor bodies still MATCH (18 bytes). Check the base
+call target/count as well as removal of the derived call. Exposing plain default
+initialization can also eliminate dead stores before full assignment (PointInfo
+in patrol-route reversal; CAcquaintance in CPed construction). Focused results:
+build/constructor-header-trials/.
+
+### A missing helper call can explain dozens of EXTRA targets (2026-12-09)
+
+Before moving each extra constructor/matrix method to a header, look for a
+MISSING same-unit helper shared by the affected callers. Interior_c's furniture
+callers retained Func_5a82c0 in the original, but our compiler inlined its body.
+Moving only that helper to InteriorFurniture.cpp removed 54 calldiff findings
+(46 EXTRA, five COUNT, three MISSING) with no new findings or matched regressions.
+Its raw object bytes and all 52 relocations stayed identical. The unwanted
+constructors, destructors, list/world operations belonged inside that call;
+header moves for those individual targets would have treated the symptom.
+
+### Restore internal blocks before inferring call boundaries (2026-12-09)
+
+An extracted source-only helper can distort both the caller's call multiset and
+its compiler inlining budget. Restoring PlayerInfo's enter/exit block inside
+0x5626e0 removes the unresolved EnterExitButton_562 call and restores required
+calls to 0x5608f0 / 0x5619e0 / 0x5622f0 without splitting their unit. Its early
+exits rejoin at 0x563a17, rather than returning from the player update.
+
+Address-only comments are function metadata even when indented: an internal
+`// 0x5637ff` marker was included in match._starts(), truncating the original
+caller and producing false EXTRA targets and external jumps. Describe internal
+blocks as `// Internal block at 0x5637ff.` instead. Record reporting corrections
+separately from source-code improvements. Reports: build/playerinfo-callee-trial/.
+
+### Header-defined leaf task destructors can retain base calls (2026-12-09)
+
+Moving the WaitUntilLeaderAreaCodesMatch constructor/destructor pair to its
+header makes 0x615490 MATCH by exposing the leaf setup/vtable writes while
+retaining calls to the base at 0x657a50 / 0x657af0. Moving GoToPointAiming's
+destructor makes the derived GoToPointShooting deleting destructor 0x697be0
+MATCH: reference cleanup and the CTaskComplex destructor are now called directly
+as in the original. All moved standalone bodies still MATCH. Test both direct
+and deleting-destructor callers, then verify their relocations. This evidence
+supports the leaf moves; tiny base constructors still have many required direct
+calls, and some header-defined members still exceed the inliner's caller budget.
+Reports: build/task-header-trials/.

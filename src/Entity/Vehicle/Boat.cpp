@@ -872,7 +872,7 @@ again: // the original's loop over the two pairs (not aligned as a loop top)
 
     field_610 = AddV_6f2(m_vecMoveSpeed, m_vecFrictionMoveSpeed);
     field_61c = AddV_6f2(m_vecTurnSpeed, m_vecFrictionTurnSpeed);
-    float speed = sqrt(m_vecMoveSpeed.MagnitudeSqrInline());
+    float speed = sqrt(m_vecMoveSpeed.MagnitudeSqr());
     for (int i = 0; i < 2; i++) {
         RwMatrix* m = (RwMatrix*)GetModellingMatrix();
         if (!field_628[i] && m && this->m_BoatNodes[8 + 2 * i]) {
@@ -908,7 +908,7 @@ again: // the original's loop over the two pairs (not aligned as a loop top)
             }
         }
     }
-    DoBoatSplashes(sqrt(field_630.MagnitudeSqrInline()));
+    DoBoatSplashes(sqrt(field_630.MagnitudeSqr()));
 }
 
 // 0x6f31d0
@@ -927,12 +927,12 @@ void CBoat::Teleport(CVector pos, char param_5) {
     if (param_5 != '\0') {
         ((CEntity*)(param_1))->SetOrientation(0.0f, 0.0f, 0.0f);
     }
-    this->m_moveSpeed[0] = 0.0f;
-    this->m_moveSpeed[1] = 0.0f;
-    this->m_moveSpeed[2] = 0.0f;
-    this->m_turnSpeed[0] = 0.0f;
-    this->m_turnSpeed[1] = 0.0f;
-    this->m_turnSpeed[2] = 0.0f;
+    this->m_vecMoveSpeed.x = 0.0f;
+    this->m_vecMoveSpeed.y = 0.0f;
+    this->m_vecMoveSpeed.z = 0.0f;
+    this->m_vecTurnSpeed.x = 0.0f;
+    this->m_vecTurnSpeed.y = 0.0f;
+    this->m_vecTurnSpeed.z = 0.0f;
     WorldAdd(param_1);
     return;
 }
@@ -1055,14 +1055,14 @@ void CBoat::ProcessControl() {
             this->m_gasPedal = 0.0f;
             CVector* pos = PosOf_6f3(this);
             const CVector* player = FindMapPlayerPosition(0);
-            CVector d = {pos->x - player->x, pos->y - player->y, pos->z - player->z};
+            CVector d = CVector(pos->x - player->x, pos->y - player->y, pos->z - player->z);
             if (d.Magnitude() > 150.0f) {
-                this->m_moveSpeed[0] = 0.0f;
-                this->m_moveSpeed[1] = 0.0f;
-                this->m_moveSpeed[2] = 0.0f;
-                this->m_turnSpeed[0] = 0.0f;
-                this->m_turnSpeed[1] = 0.0f;
-                this->m_turnSpeed[2] = 0.0f;
+                this->m_vecMoveSpeed.x = 0.0f;
+                this->m_vecMoveSpeed.y = 0.0f;
+                this->m_vecMoveSpeed.z = 0.0f;
+                this->m_vecTurnSpeed.x = 0.0f;
+                this->m_vecTurnSpeed.y = 0.0f;
+                this->m_vecTurnSpeed.z = 0.0f;
                 return;
             }
             break;
@@ -1164,15 +1164,15 @@ void CBoat::ProcessControl() {
 
     bool inWater = (this->m_flags >> 12 & 1) != 0;
     bool hit = false;
-    if (0.0f < this->m_collisionImpulse && 0.1 < this->m_collisionNormal[2])
+    if (0.0f < this->m_collisionImpulse && 0.1 < this->m_vecLastCollisionImpactVelocity.z)
         hit = true;
     this->CPhysical::ProcessControl();
     this->ProcessBoatControl(this->m_BoatHandling, &this->m_PrevVolume, inWater, hit);
 
     if (this->m_modelIndex == 0x1cc) {
         if (gPropSpeedMin < this->m_EngineSpeed ||
-            0.05 < this->m_moveSpeed[0] * this->m_moveSpeed[0] + this->m_moveSpeed[1] * this->m_moveSpeed[1] +
-                       this->m_moveSpeed[2] * this->m_moveSpeed[2])
+            0.05 < this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y +
+                       this->m_vecMoveSpeed.z * this->m_vecMoveSpeed.z)
             ((CVehicle*)this)->Func_712740(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
     } else if (gCheatActive[0x23]) {
         ((CVehicle*)this)->Func_712740(5, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
@@ -1180,8 +1180,8 @@ void CBoat::ProcessControl() {
 
     // anchored: the boat holds its heading
     if (this->m_nBoatFlags & 4) {
-        this->m_moveSpeed[0] = 0.0f;
-        this->m_moveSpeed[1] = 0.0f;
+        this->m_vecMoveSpeed.x = 0.0f;
+        this->m_vecMoveSpeed.y = 0.0f;
         CMatrix* m = this->m_matrix;
         if (this->m_LockedHeading == -9999.99f) {
             this->m_LockedHeading = m ? (float)atan2(-m->up.x, m->up.y) : this->m_placement.heading;
@@ -1220,7 +1220,7 @@ static CVector* Pos_6f3290(CPlaceable* p) {
 // 0x6f3290
 void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     if (!(m_vehicleFlagBytes[2] & 0x20)) return;
-    m_moveSpeed[2] = m_moveSpeed[2] + (float)0.12999999523162842;
+    m_vecMoveSpeed.z = m_vecMoveSpeed.z + (float)0.12999999523162842;
     m_typeStatus = (unsigned char)((m_typeStatus & 0x7) | 0x28);
     m_physicalFlags |= 0x20000000;
     d6c_766980(m_rwObject, 0x4000);
@@ -1269,19 +1269,19 @@ void CBoat::BlowUpCar(CEntity* damager, bool noEffect) {
     obj->SetIsStatic(0);
     obj->m_objectFlags &= 0xfffffffeu;
     obj->m_removalTime = gTimeMs + 0x4e20;
-    obj->m_moveSpeed[0] = m_moveSpeed[0];
-    obj->m_moveSpeed[1] = m_moveSpeed[1];
-    obj->m_moveSpeed[2] = m_moveSpeed[2];
+    obj->m_vecMoveSpeed.x = m_vecMoveSpeed.x;
+    obj->m_vecMoveSpeed.y = m_vecMoveSpeed.y;
+    obj->m_vecMoveSpeed.z = m_vecMoveSpeed.z;
 
     // approximate branch: the x87 test against frame +0x28 picks one of two constants
     CMatrixLink* frm = m_matrix;
     float f28 = frm ? frm->at.z : 0.0f;
-    obj->m_moveSpeed[2] = (0.0f > f28) ? 0.3f : 0.0f;
+    obj->m_vecMoveSpeed.z = (0.0f > f28) ? 0.3f : 0.0f;
 
     float k1 = (float)2.0;
-    obj->m_turnSpeed[0] = 0.5f;
-    obj->m_turnSpeed[1] = m_turnSpeed[1] * k1;
-    obj->m_turnSpeed[2] = obj->m_turnSpeed[1] * m_turnSpeed[2];
+    obj->m_vecTurnSpeed.x = 0.5f;
+    obj->m_vecTurnSpeed.y = m_vecTurnSpeed.y * k1;
+    obj->m_vecTurnSpeed.z = obj->m_vecTurnSpeed.y * m_vecTurnSpeed.z;
 
     // the unit direction from this object's position to the one at +0x14 (Normalise on a stack vector)
     CVector* Pb = Pos_6f3290(obj);
@@ -1389,9 +1389,9 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
 
     this->m_mass = e->m_fMass;
     this->m_turnMass = (float)(e->m_fTurnMass * 0.5);
-    this->m_centreOfMass = e->m_vecCentreOfMass.x;
-    this->m_centreOfMassY = e->m_vecCentreOfMass.y;
-    this->m_centreOfMassZ = e->m_vecCentreOfMass.z;
+    this->m_vecCentreOfMass.x = e->m_vecCentreOfMass.x;
+    this->m_vecCentreOfMass.y = e->m_vecCentreOfMass.y;
+    this->m_vecCentreOfMass.z = e->m_vecCentreOfMass.z;
     this->m_elasticity = 0.1f;
     this->m_buoyancyConstant = e->m_fBuoyancyConstant;
     this->m_airResistance = e->m_fDragMult; // approximate: the x87 divide branch is not written

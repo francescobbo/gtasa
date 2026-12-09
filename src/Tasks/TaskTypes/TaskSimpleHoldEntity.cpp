@@ -568,7 +568,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
                 if ((p->flags >> 4) & 1)
                     p->blendDelta = speed;
                 CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, -speed);
-                ped->field_538 = 1;
+                ped->m_nSwimmingMoveState = 1;
             }
             if (b == 1) {
                 m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -1169,8 +1169,8 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
             w.y -= pp->y;
             w.z -= pp->z;
             float k = (float)0.1;
-            ped->field_4d8 += (m->right.y * w.y + m->right.x * w.x + m->right.z * w.z) * k / gTimeStep;
-            ped->field_4dc += k * (w.z * m->up.z + m->up.y * w.y + m->up.x * w.x) / gTimeStep;
+            ped->m_fAnimMovingShiftLocalX += (m->right.y * w.y + m->right.x * w.x + m->right.z * w.z) * k / gTimeStep;
+            ped->m_fAnimMovingShiftLocalY += k * (w.z * m->up.z + m->up.y * w.y + m->up.x * w.x) / gTimeStep;
             pp = m ? &m->pos : (CVector*)&ped->m_placement;
             CVector* ep = m_pEntityToHold->m_matrix ? &m_pEntityToHold->m_matrix->pos : (CVector*)&m_pEntityToHold->m_placement;
             float dx = ep->x - pp->x;
@@ -1217,7 +1217,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
     }
     CEntity* e = m_pEntityToHold;
     e->m_flags ^= (ped->m_flags ^ e->m_flags) & 0x80;
-    if (!(ped->field_474 & 0x400)) {
+    if (!(ped->m_nThirdPedFlags & 0x400)) {
         m_pEntityToHold->SetPosnV(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
     } else if (m_bBoneFlags & 0x10) {
         CVector v;
@@ -1241,7 +1241,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
         CVector tmp;
         CVector v = *Multiply3x3_MV(&tmp, ped->m_matrix, &off);
         RwMatrix* bone = BoneMatrix_6c2(ped, (unsigned char)m_nBoneFrameId);
-        CVector bp = {bone->pos.x, bone->pos.y, bone->pos.z};
+        CVector bp = CVector(bone->pos.x, bone->pos.y, bone->pos.z);
         v.x = bp.x + v.x;
         v.y = bp.y + v.y;
         v.z = bp.z + v.z;
@@ -1384,12 +1384,12 @@ CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     e = this->m_EntityToPickUp;
     if ((e->m_typeStatus & 7) == 4) {
         CPhysical* ph = (CPhysical*)e;
-        ph->m_moveSpeed[0] = 0;
-        ph->m_moveSpeed[2] = 0;
-        ph->m_turnSpeed[1] = 0;
-        ph->m_moveSpeed[1] = 0;
-        ph->m_turnSpeed[0] = 0;
-        ph->m_turnSpeed[2] = 0;
+        ph->m_vecMoveSpeed.x = 0;
+        ph->m_vecMoveSpeed.z = 0;
+        ph->m_vecTurnSpeed.y = 0;
+        ph->m_vecMoveSpeed.y = 0;
+        ph->m_vecTurnSpeed.x = 0;
+        ph->m_vecTurnSpeed.z = 0;
         e->SetIsStatic(1); // vtable slot 4
     }
     RwObject* t = this->m_EntityToPickUp->m_rwObject;

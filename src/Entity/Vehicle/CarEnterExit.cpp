@@ -542,7 +542,7 @@ void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
     CVehicle* v = veh;
     for (int i = 0; i < (unsigned char)(char)v->m_nMaxPassengers; i++) {
         CPed* p = (&v->m_passengers[0])[i];
-        if (p && p != ped && !(p->field_470 & 0x800000)) {
+        if (p && p != ped && !(p->m_nSecondPedFlags & 0x800000)) {
             CEventPedEnteredMyVehicle ev((CEntity*)entering, (CEntity*)veh, Func_675820(veh, p));
             p->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
@@ -824,7 +824,7 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, CAnimBlendAssociati
         out.y -= vp->y;
         out.z -= vp->z;
         CVector r;
-        out = *Multiply3x3_VM(&r, &out, vehicle->m_matrix);
+        out = (r = Multiply3x3_VM(out, *(vehicle->m_matrix)));
     }
     return out;
 }
@@ -1192,9 +1192,9 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
     CPlaceable* veh = (CPlaceable*)vehicle;
     bool upsideDown = false;
     if (mode == 0) {
-        ped->m_moveSpeed[0] = 0.0f;
-        ped->m_moveSpeed[1] = 0.0f;
-        ped->m_moveSpeed[2] = 0.0f;
+        ped->m_vecMoveSpeed.x = 0.0f;
+        ped->m_vecMoveSpeed.y = 0.0f;
+        ped->m_vecMoveSpeed.z = 0.0f;
     }
     CMatrix* vm = vehicle->m_matrix;
     float vh;
@@ -1301,15 +1301,15 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
     if (mode == 1 || mode == 2) {
         CVector* pp = PosOf_6749((CPlaceable*)p);
         pos.z = pp->z;
-        float vz = (float)(ped->m_moveSpeed[2] - gTimeStep * 0.00800000037997961);
+        float vz = (float)(ped->m_vecMoveSpeed.z - gTimeStep * 0.00800000037997961);
         if (vz + pos.z < target.z) {
             pos.z = target.z;
             target.x = target.y = target.z = 0.0f;
-            ped->m_moveSpeed[0] = 0.0f;
-            ped->m_moveSpeed[1] = 0.0f;
-            ped->m_moveSpeed[2] = 0.0f;
+            ped->m_vecMoveSpeed.x = 0.0f;
+            ped->m_vecMoveSpeed.y = 0.0f;
+            ped->m_vecMoveSpeed.z = 0.0f;
         } else {
-            ped->m_moveSpeed[2] = vz;
+            ped->m_vecMoveSpeed.z = vz;
             pos.z = PosOf_6749((CPlaceable*)p)->z;
         }
     }
@@ -1543,12 +1543,7 @@ float g_948390 = 0.0004f; // 0x948390
 // 0x89c0a0 target: ??__Eg_ca6468@@YAXXZ
 float g_ca6468 = g_948390 * 10.0; // 0xca6468
 
-// 0x674cf0
-void CVector::Func_674cf0(float a0, float a1, float a2) {
-    x = a0;
-    y = a1;
-    z = a2;
-}
+// 0x674cf0 target: ?Set@CVector@@QAEXMMM@Z
 
 // CTaskSimpleCreateCarAndGetIn's deleting destructor (declared in tasks/TaskSimpleClasses.h)
 // 0x674c60

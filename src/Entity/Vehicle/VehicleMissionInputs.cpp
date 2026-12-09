@@ -288,9 +288,9 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
                     }
                     CVehicle* pv3 = FindPlayerVehicle(-1, false);
                     CVector rel;
-                    rel.x = pv3->m_moveSpeed[0] - bytes->m_moveSpeed[0];
-                    rel.y = pv3->m_moveSpeed[1] - bytes->m_moveSpeed[1];
-                    rel.z = pv3->m_moveSpeed[2] - bytes->m_moveSpeed[2];
+                    rel.x = pv3->m_vecMoveSpeed.x - bytes->m_vecMoveSpeed.x;
+                    rel.y = pv3->m_vecMoveSpeed.y - bytes->m_vecMoveSpeed.y;
+                    rel.z = pv3->m_vecMoveSpeed.z - bytes->m_vecMoveSpeed.z;
                     float nearDist = (float)(rel.Magnitude() * 12.0 + 2.0);
                     float* p = PosOf_439140(bytes);
                     float dist = (float)sqrt((p[0] - tgt.x) * (p[0] - tgt.x) + (p[1] - tgt.y) * (p[1] - tgt.y));
@@ -306,7 +306,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
                     tgt.y = FindPlayerSpeed(-1)->y * f + tgt.y;
                 }
                 if (bytes->m_vehicleFlagBytes[0] & 1) {
-                    if (((CVector*)FindPlayerVehicle(-1, false)->m_moveSpeed)->Magnitude2D() > 0.4) {
+                    if (((CVector*)(&FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x))->Magnitude2D() > 0.4) {
                         CPed* passenger = FindPlayerVehicle(-1, false)->PickRandomPassenger();
                         if (passenger)
                             passenger->Say(0x26, 0, 1.0f, 0, 0, 0);
@@ -346,7 +346,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
             float* pos = PosOf_439140(target);
             CPhysical* phys = (CPhysical*)target;
-            Draft_4358d0(bytes, target, pos[0], pos[1], phys->m_moveSpeed[0], phys->m_moveSpeed[1],
+            Draft_4358d0(bytes, target, pos[0], pos[1], phys->m_vecMoveSpeed.x, phys->m_vecMoveSpeed.y,
                          steer, gas, brake, handbrake);
             return;
         }
@@ -354,7 +354,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
             CEntity* target = bytes->m_autoPilot.m_TargetEntity;
             float* pos = PosOf_439140(target);
             CPhysical* phys = (CPhysical*)target;
-            Draft_42a420(bytes, pos[0], pos[1], phys->m_moveSpeed[0], phys->m_moveSpeed[1], steer, gas, brake, handbrake);
+            Draft_42a420(bytes, pos[0], pos[1], phys->m_vecMoveSpeed.x, phys->m_vecMoveSpeed.y, steer, gas, brake, handbrake);
             return;
         }
         case 0x15: Draft_42a8e0(bytes, steer, gas, brake, handbrake); return;
@@ -412,16 +412,16 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
                 CMatrix* m1 = FindPlayerVehicle(-1, false)->m_matrix;
                 CMatrix* m2 = FindPlayerVehicle(-1, false)->m_matrix;
                 if (dx * m1->up.x + dx * m2->up.y > 0.0) { // sic: both terms use the x difference
-                    CVector front = {4.0f, 0.0f, 0.0f};
+                    CVector front = CVector(4.0f, 0.0f, 0.0f);
                     CVector a;
                     MultiplyMatrixWithVector(&a, FindPlayerVehicle(-1, false)->m_matrix, &front);
-                    CVector back = {-4.0f, 0.0f, 0.0f};
+                    CVector back = CVector(-4.0f, 0.0f, 0.0f);
                     CVector b;
                     MultiplyMatrixWithVector(&b, FindPlayerVehicle(-1, false)->m_matrix, &back);
                     float* p = PosOf_439140(bytes);
-                    CVector d1 = {p[0] - a.x, p[1] - a.y, p[2] - a.z};
+                    CVector d1 = CVector(p[0] - a.x, p[1] - a.y, p[2] - a.z);
                     p = PosOf_439140(bytes);
-                    CVector d2 = {p[0] - b.x, p[1] - b.y, p[2] - b.z};
+                    CVector d2 = CVector(p[0] - b.x, p[1] - b.y, p[2] - b.z);
                     float l1 = d1.Magnitude();
                     float l2 = d2.Magnitude();
                     tgt = (l1 < l2) ? a : b;
@@ -437,12 +437,12 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
             target = bytes->m_autoPilot.m_TargetEntity;
             tp = PosOf_439140(target);
             float* vp = PosOf_439140(bytes);
-            CVector d = {vp[0] - tp[0], vp[1] - tp[1], vp[2] - tp[2]};
+            CVector d = CVector(vp[0] - tp[0], vp[1] - tp[1], vp[2] - tp[2]);
             float dist = d.Magnitude();
             double follow = (double)bytes->m_autoPilot.m_ucCarFollowDist;
             if (dist < follow + 10.0) {
-                float targetSpeed = (float)(((CVector*)((CPhysical*)target)->m_moveSpeed)->Magnitude2D() * 60.0);
-                float ownSpeed = (float)(((CVector*)bytes->m_moveSpeed)->Magnitude2D() * 60.0);
+                float targetSpeed = (float)(((CVector*)(&((CPhysical*)target)->m_vecMoveSpeed.x))->Magnitude2D() * 60.0);
+                float ownSpeed = (float)(((CVector*)(&bytes->m_vecMoveSpeed.x))->Magnitude2D() * 60.0);
                 float gap = (float)(dist - follow);
                 float f = (float)((gap >= 0.0f ? gap + gap : gap * 5.0) + targetSpeed);
                 f = f - ownSpeed;
@@ -463,7 +463,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
             if (!target)
                 return;
             float* tp0 = PosOf_439140(target);
-            CVector tp = {tp0[0], tp0[1], tp0[2]};
+            CVector tp = CVector(tp0[0], tp0[1], tp0[2]);
             float* vp = PosOf_439140(bytes);
             CVector dir;
             dir.x = tp.y - vp[1];
@@ -568,7 +568,7 @@ void DriveBikeAI(CVehicle* vehicle) {
                     SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &pathHandbrake);
                     steer = -steer;
                 }
-                float speed = DotProduct(*(CVector*)vehicle->m_moveSpeed, vehicle->m_matrix->up);
+                float speed = DotProduct(*(CVector*)(&vehicle->m_vecMoveSpeed.x), vehicle->m_matrix->up);
                 if (speed <= (reverse ? 0.04f : 0.1f)) {
                     gas = -0.5f;
                     brake = 0.0f;
@@ -649,9 +649,9 @@ void DriveBikeAI(CVehicle* vehicle) {
                 CVector forward;
                 ((CPlaceable*)vehicle)->GetForward(&forward);
                 float impulse = (float)(gTimeStep * (double)0.012f);
-                vehicle->m_moveSpeed[0] += impulse * forward.x;
-                vehicle->m_moveSpeed[1] += impulse * forward.y;
-                vehicle->m_moveSpeed[2] += impulse * forward.z;
+                vehicle->m_vecMoveSpeed.x += impulse * forward.x;
+                vehicle->m_vecMoveSpeed.y += impulse * forward.y;
+                vehicle->m_vecMoveSpeed.z += impulse * forward.z;
                 if (actionEnd < now)
                     action = 0;
                 break;

@@ -1514,9 +1514,9 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
             break;
     }
 
-    const CVector vertical = {0.0f, 0.0f, 1.0f};
+    const CVector vertical = CVector(0.0f, 0.0f, 1.0f);
     CVector side;
-    CrossProduct(&side, &matrix.up, &vertical);
+    side = CrossProduct(matrix.up, vertical);
     float sideLength = sqrtf(side.x * side.x + side.y * side.y);
     if (sideLength < 0.5f) {
         side.x = side.x / sideLength * 0.5f;
@@ -1540,7 +1540,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     side.y = ss * side.y;
     side.z = ss * side.z;
     bool force = (vehicle->m_vehicleLowerFlagBytes[0] & 0x80) || vehicle == FindPlayerVehicle(-1, false);
-    CVector& speed = *(CVector*)vehicle->m_moveSpeed;
+    CVector& speed = *(CVector*)(&vehicle->m_vecMoveSpeed.x);
     unsigned char color = (unsigned char)intensity;
     if (sqrtf(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z) * gTimeStep <= 0.1f && !force) { // Magnitude, inline
         StoreStaticShadow((uintptr_t)vehicle + 1, 1, texture, &position, front.x, front.y, side.x, side.y,
@@ -1573,7 +1573,7 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, uintptr_t idOffset, void*
             blue = (unsigned char)(int)(blue * fade);
         }
     }
-    CVector& speed = *(CVector*)vehicle->m_moveSpeed;
+    CVector& speed = *(CVector*)(&vehicle->m_vecMoveSpeed.x);
     // the original looks up the player's vehicle in each branch (once in the test, once for the argument)
     if (sqrtf(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z) * gTimeStep <= 0.4f && vehicle != FindPlayerVehicle(-1, false)) { // Magnitude, inline
         StoreStaticShadow((uintptr_t)vehicle + idOffset, 2, texture, position, frontX, frontY, sideX, sideY,

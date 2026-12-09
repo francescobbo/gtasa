@@ -89,8 +89,8 @@ void CObject::Render() {
     CEntity::Render();
 }
 
-// CVector operator* (0x410280) as the original inlines it here; Vector.h keeps it out of line because 14
-// other non-matching functions get worse when it is inlined tree-wide (they call it)
+// CVector operator* (0x410280) as the original inlines it here; keep this explicit
+// arithmetic to preserve this caller's existing code shape.
 static inline CVector Scale_5b6(float f, const CVector& v) {
     CVector r;
     r.x = f * v.x;
@@ -101,22 +101,21 @@ static inline CVector Scale_5b6(float f, const CVector& v) {
 // tilts the matrix by angle about its right axis, from upright
 // 0x5b60d0
 void SetTilt_5b60d0(CMatrix* m, float angle) {
-    CVector fwd, at;
-    {
-        CVector z = {0.0f, 0.0f, 1.0f};
-        CrossProduct(&fwd, &z, &m->right);
-    }
+    CVector fwd = CrossProduct(CVector(0.0f, 0.0f, 1.0f), m->right);
     CVector b = Scale_5b6(cosf(angle), fwd);
     CVector a;
     {
-        CVector k = {0.0f, 0.0f, 1.0f};
+        CVector k;
+        k.x = 0.0f;
+        k.y = 0.0f;
+        k.z = 1.0f;
         a = Scale_5b6(sinf(angle), k);
     }
     CVector up;
     up.x = a.x + b.x;
     up.y = a.y + b.y;
     up.z = a.z + b.z;
-    CrossProduct(&at, &m->right, &up);
+    CVector at = CrossProduct(m->right, up);
     m->at.x = at.x;
     m->at.y = at.y;
     m->at.z = at.z;
@@ -230,14 +229,14 @@ void CObject::ResetDoorAngle() {
         a.x = 0.0f;
         a.y = 0.0f;
         a.z = 0.0f;
-        *(CVector*)&m_moveSpeed = a;
-        *(CVector*)&m_turnSpeed[3] = a;
+        m_vecMoveSpeed = a;
+        *(CVector*)&m_vecFrictionMoveSpeed.x = a;
         CVector b;
         b.x = 0.0f;
         b.y = 0.0f;
         b.z = 0.0f;
-        *(CVector*)&m_turnSpeed[0] = b;
-        *(CVector*)&m_turnSpeed[6] = b;
+        *(CVector*)&m_vecTurnSpeed.x = b;
+        *(CVector*)&m_vecFrictionTurnSpeed.x = b;
         if (m_rwObject) {
             RwMatrix* rw = &m_rwObject->parent->modelling;
             if (m_matrix)
@@ -301,7 +300,7 @@ void CObject::Init() {
         if (ami) {
             unsigned short f = ami->m_nFlags & 0x7800;
             if ((f == 0x800 || f == 0x1000) && !(m_physicalFlags & 4))
-                m_centreOfMassZ = (col->m_vecMax.z - col->m_vecMin.z) * 0.20000000298023224 + col->m_vecMin.z;
+                m_vecCentreOfMass.z = (col->m_vecMax.z - col->m_vecMin.z) * 0.20000000298023224 + col->m_vecMin.z;
         }
     } else
         m_objectFlags &= ~0x10000;
@@ -568,11 +567,11 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
     char kind;
     unsigned f = m_physicalFlags;
     if ((char)f < 0 || (kind = m_objectData->specialColResponse) == 5) {
-        float d = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
+        float d = m_vecMoveSpeed.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.z * m_vecMoveSpeed.z;
         float d2 = d * gTimeStep * gTimeStep;
-        if (d2 >= gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius *
-                      gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius) {
-            float r2 = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        if (d2 >= gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius *
+                      gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius) {
+            float r2 = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
             float s = sqrtf(d2);
             steps = (unsigned char)ceil((float)(s / r2));
         }
@@ -585,7 +584,7 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
         float m = mx < my ? ((CVector*)GetColModel())[0].x : ((CVector*)GetColModel())[0].y;
         if (-m > a)
             a = -m;
-        float t = fabsf(m_turnSpeed[2] * a);
+        float t = fabsf(m_vecTurnSpeed.z * a);
         float d = t;
         if (d > 0.10000000149011612)
             steps = (unsigned char)ceil((float)(d / 0.10000000149011612));
@@ -622,7 +621,7 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
                 steps = (unsigned char)Func_548aa0((float)(q / 0.30000001192092896));
             }
         } else if (!(m_objectFlags & 0x2000) && kind != 2 && kind != 4) {
-            float d2 = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
+            float d2 = ((CVector*)(&m_vecMoveSpeed.x))->MagnitudeSqr() * gTimeStep * gTimeStep;
             if (d2 >= 0.09f) {
                 float q = sqrtf(d2);
                 steps = (unsigned char)Func_548aa0((float)(q / 0.30000001192092896));
@@ -635,7 +634,7 @@ unsigned char CObject::GetCollisionSubSteps(char* a0, char* a1) {
             if (e > b->m_vecMax.z - b->m_vecMin.z)
                 e = b->m_vecMax.z - b->m_vecMin.z;
             e = g_9435d8 * e;
-            float d2 = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
+            float d2 = ((CVector*)(&m_vecMoveSpeed.x))->MagnitudeSqr() * gTimeStep * gTimeStep;
             if (d2 >= e * e) {
                 float q = sqrtf(d2);
                 steps = (unsigned char)Func_548aa0((float)(q / e));
@@ -866,12 +865,12 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                 if (!IsStaticOrWaitingForCollision())
                     RemoveFromMovingList();
                 m_flags |= 4;
-                m_moveSpeed[0] = 0.0f;
-                m_moveSpeed[1] = 0.0f;
-                m_moveSpeed[2] = 0.0f;
-                m_turnSpeed[0] = 0.0f;
-                m_turnSpeed[1] = 0.0f;
-                m_turnSpeed[2] = 0.0f;
+                m_vecMoveSpeed.x = 0.0f;
+                m_vecMoveSpeed.y = 0.0f;
+                m_vecMoveSpeed.z = 0.0f;
+                m_vecTurnSpeed.x = 0.0f;
+                m_vecTurnSpeed.y = 0.0f;
+                m_vecTurnSpeed.z = 0.0f;
                 m_physicalFlags |= 0x800000;
                 m_objectFlags |= 0x400;
                 DeleteRwObject();
@@ -890,12 +889,12 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                 if (!IsStaticOrWaitingForCollision())
                     RemoveFromMovingList();
                 m_flags |= 4;
-                m_moveSpeed[0] = 0.0f;
-                m_moveSpeed[1] = 0.0f;
-                m_moveSpeed[2] = 0.0f;
-                m_turnSpeed[0] = 0.0f;
-                m_turnSpeed[1] = 0.0f;
-                m_turnSpeed[2] = 0.0f;
+                m_vecMoveSpeed.x = 0.0f;
+                m_vecMoveSpeed.y = 0.0f;
+                m_vecMoveSpeed.z = 0.0f;
+                m_vecTurnSpeed.x = 0.0f;
+                m_vecTurnSpeed.y = 0.0f;
+                m_vecTurnSpeed.z = 0.0f;
                 m_physicalFlags |= 0x800000;
                 broke = 1;
                 DeleteRwObject();
@@ -906,12 +905,12 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                     if (!IsStaticOrWaitingForCollision())
                         RemoveFromMovingList();
                     m_flags |= 4;
-                    m_moveSpeed[0] = 0.0f;
-                    m_moveSpeed[1] = 0.0f;
-                    m_moveSpeed[2] = 0.0f;
-                    m_turnSpeed[0] = 0.0f;
-                    m_turnSpeed[1] = 0.0f;
-                    m_turnSpeed[2] = 0.0f;
+                    m_vecMoveSpeed.x = 0.0f;
+                    m_vecMoveSpeed.y = 0.0f;
+                    m_vecMoveSpeed.z = 0.0f;
+                    m_vecTurnSpeed.x = 0.0f;
+                    m_vecTurnSpeed.y = 0.0f;
+                    m_vecTurnSpeed.z = 0.0f;
                     m_physicalFlags |= 0x800000;
                     DeleteRwObject();
                     broke = 1;
@@ -988,9 +987,9 @@ void CObject::Explode() {
         up.z = 1.0f;
         TakeDamage(10000.0f, &p, &up, this, 0x33);
     } else if (!(m_physicalFlags & 4)) {
-        m_moveSpeed[2] += 0.5;
-        m_moveSpeed[0] += ((rand() & 0xff) - 128) * 0.0002f;
-        m_moveSpeed[1] += ((rand() & 0xff) - 128) * 0.0002f;
+        m_vecMoveSpeed.z += 0.5;
+        m_vecMoveSpeed.x += ((rand() & 0xff) - 128) * 0.0002f;
+        m_vecMoveSpeed.y += ((rand() & 0xff) - 128) * 0.0002f;
         if ((m_flags & 4) || (m_flags & 0x40000)) {
             SetIsStatic(0);
             AddToMovingList();
@@ -1062,12 +1061,12 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
                 if (!(m_flags & 4) && !(m_flags & 0x40000))
                     RemoveFromMovingList();
                 m_flags |= 4;
-                m_moveSpeed[0] = 0.0f;
-                m_moveSpeed[1] = 0.0f;
-                m_moveSpeed[2] = 0.0f;
-                m_turnSpeed[0] = 0.0f;
-                m_turnSpeed[1] = 0.0f;
-                m_turnSpeed[2] = 0.0f;
+                m_vecMoveSpeed.x = 0.0f;
+                m_vecMoveSpeed.y = 0.0f;
+                m_vecMoveSpeed.z = 0.0f;
+                m_vecTurnSpeed.x = 0.0f;
+                m_vecTurnSpeed.y = 0.0f;
+                m_vecTurnSpeed.z = 0.0f;
                 m_physicalFlags |= 0x800000;
                 m_objectFlags |= 0x400;
                 DeleteRwObject();
@@ -1349,8 +1348,8 @@ void CObject::ProcessControl() {
         if (m_collisionEntity && ((unsigned short)(m_collisionEntity)->m_modelIndex == 0x196 || ((unsigned short)(m_collisionEntity)->m_modelIndex == 0x212 && ((CAutomobile*)m_collisionEntity)->m_wMiscComponentAngle > 0)) &&
             !Func_56c090(this)) {
             if ((unsigned char)m_damageEffect && m_collisionImpulse > 5.0f)
-                TakeDamage(m_collisionImpulse, &m_collisionNormal[3], &m_collisionNormal[0], m_collisionEntity, 0x31);
-            if (m_collisionNormal[2] > 0.3f) {
+                TakeDamage(m_collisionImpulse, &m_vecLastCollisionPosn.x, &m_vecLastCollisionImpactVelocity.x, m_collisionEntity, 0x31);
+            if (m_vecLastCollisionImpactVelocity.z > 0.3f) {
                 CPhysical* e = (CPhysical*)m_collisionEntity;
                 *(unsigned char*)&m_restFrames = 0;
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1360,11 +1359,11 @@ void CObject::ProcessControl() {
                 off.y = p->y - ep->y;
                 off.z = p->z - ep->z;
                 CVector* sp = e->GetSpeedAtPoint(&off, off);
-                rel.x = sp->x - m_moveSpeed[0];
-                rel.y = sp->y - m_moveSpeed[1];
-                rel.z = sp->z - m_moveSpeed[2];
+                rel.x = sp->x - m_vecMoveSpeed.x;
+                rel.y = sp->y - m_vecMoveSpeed.y;
+                rel.z = sp->z - m_vecMoveSpeed.z;
                 if (rel.MagnitudeSqr() < 9.999999747378752e-05 &&
-                    ((CVector*)&m_turnSpeed[0])->MagnitudeSqr() < 9.999999747378752e-05) {
+                    ((CVector*)&m_vecTurnSpeed.x)->MagnitudeSqr() < 9.999999747378752e-05) {
                     AttachToEntityKeeping(e, 0, 0);
                     m_elasticity = 0.2f;
                 }
@@ -1376,17 +1375,17 @@ void CObject::ProcessControl() {
     if (!m_flagBits.bit4 && !(f & 4) && !(f & 0x40000)) {
         unsigned f40 = m_physicalFlags;
         if (!(f40 & 0xe0)) {
-            CVector* avgMove = (CVector*)&m_turnSpeed[9];
-            CVector* avgTurn = (CVector*)&m_turnSpeed[12];
+            CVector* avgMove = (CVector*)&m_vecForce.x;
+            CVector* avgTurn = (CVector*)&m_vecTorque.x;
             CVector sum, t;
-            sum.x = m_moveSpeed[0] + avgMove->x;
-            sum.y = avgMove->y + m_moveSpeed[1];
-            sum.z = avgMove->z + m_moveSpeed[2];
-            *avgMove = *DivideVector(&t, &sum, 2.0f);
-            sum.x = m_turnSpeed[0] + avgTurn->x;
-            sum.y = avgTurn->y + m_turnSpeed[1];
-            sum.z = avgTurn->z + m_turnSpeed[2];
-            *avgTurn = *DivideVector(&t, &sum, 2.0f);
+            sum.x = m_vecMoveSpeed.x + avgMove->x;
+            sum.y = avgMove->y + m_vecMoveSpeed.y;
+            sum.z = avgMove->z + m_vecMoveSpeed.z;
+            *avgMove = (t = ((sum) / (2.0f)));
+            sum.x = m_vecTurnSpeed.x + avgTurn->x;
+            sum.y = avgTurn->y + m_vecTurnSpeed.y;
+            sum.z = avgTurn->z + m_vecTurnSpeed.z;
+            *avgTurn = (t = ((sum) / (2.0f)));
             float lim = (float)(gTimeStep * 0.003000000026077032);
             if (avgMove->MagnitudeSqr() < Sqr_5b9(lim) && avgTurn->MagnitudeSqr() < Sqr_5b9(lim)) {
                 if (++*(unsigned char*)&m_restFrames > 10 && !((f40 >> 25) & 1)) {
@@ -1411,19 +1410,19 @@ void CObject::ProcessControl() {
         ApplyMoveForce(force);
         ApplyTurnForce(force, point);
         float k = (float)pow(0.9700000286102295, (double)gTimeStep);
-        m_moveSpeed[0] *= k;
-        m_moveSpeed[1] *= k;
-        m_moveSpeed[2] *= k;
-        m_turnSpeed[0] *= k;
-        m_turnSpeed[1] *= k;
-        m_turnSpeed[2] *= k;
+        m_vecMoveSpeed.x *= k;
+        m_vecMoveSpeed.y *= k;
+        m_vecMoveSpeed.z *= k;
+        m_vecTurnSpeed.x *= k;
+        m_vecTurnSpeed.y *= k;
+        m_vecTurnSpeed.z *= k;
     } else if (m_modelIndex != g_93fe90)
         m_physicalFlags &= ~0x8000000;
     if (m_objectData->causesExplosion && (m_objectFlags & 0x40) && (m_flags & 0x80) && (rand() & 0x1f) == 10) {
         m_flags &= ~0x81;
-        m_moveSpeed[0] = 0.0f;
-        m_moveSpeed[1] = 0.0f;
-        m_moveSpeed[2] = 0.0f;
+        m_vecMoveSpeed.x = 0.0f;
+        m_vecMoveSpeed.y = 0.0f;
+        m_vecMoveSpeed.z = 0.0f;
         m_physicalFlags = (m_physicalFlags & ~2) | 0x800000;
         DeleteRwObject();
     }
@@ -1433,16 +1432,16 @@ void CObject::ProcessControl() {
         back.y = -m_matrix->up.y;
         back.z = -m_matrix->up.z;
         float k = (float)(m_turnMass * -0.05000000074505806);
-        drag.x = k * m_moveSpeed[0];
-        drag.y = k * m_moveSpeed[1];
-        drag.z = k * m_moveSpeed[2];
+        drag.x = k * m_vecMoveSpeed.x;
+        drag.y = k * m_vecMoveSpeed.y;
+        drag.z = k * m_vecMoveSpeed.z;
         ApplyTurnForce(drag, back);
-        float m = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
+        float m = m_vecMoveSpeed.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.z * m_vecMoveSpeed.z;
         float b = (float)(1.0 - m * 0.20000000298023224);
         float s = (float)pow((double)b, (double)gTimeStep);
-        m_moveSpeed[0] *= s;
-        m_moveSpeed[1] *= s;
-        m_moveSpeed[2] *= s;
+        m_vecMoveSpeed.x *= s;
+        m_vecMoveSpeed.y *= s;
+        m_vecMoveSpeed.z *= s;
     }
     if (m_flags & 0x100)
         m_flags |= 0x20;
@@ -1459,13 +1458,13 @@ void CObject::ProcessControl() {
             d = g_9435e4;
         else if (d < -g_9435e4)
             d = -g_9435e4;
-        if ((d > 0.0f && m_turnSpeed[2] < g_9435e0) || (d < 0.0f && -g_9435e0 < m_turnSpeed[2]))
-            m_turnSpeed[2] = g_9435dc * d * gTimeStep + m_turnSpeed[2];
+        if ((d > 0.0f && m_vecTurnSpeed.z < g_9435e0) || (d < 0.0f && -g_9435e0 < m_vecTurnSpeed.z))
+            m_vecTurnSpeed.z = g_9435dc * d * gTimeStep + m_vecTurnSpeed.z;
         if (d != 0.0f && (m_objectFlags & 0x4000))
             AudioEngine.ReportDoorMovement(this);
         f = m_flags;
         if (!((f >> 4) & 1) && !(f & 4) && !(f & 0x40000) && fabsf(d) < 0.01f &&
-            ((m_objectFlags & 0x4000) || fabsf(m_turnSpeed[2]) < 0.01f)) {
+            ((m_objectFlags & 0x4000) || fabsf(m_vecTurnSpeed.z) < 0.01f)) {
             SetIsStatic(1);
             ResetSpeeds_5b9(this);
             if ((m_objectFlags & 0x4000) && (m_objectFlags & 0x8000))

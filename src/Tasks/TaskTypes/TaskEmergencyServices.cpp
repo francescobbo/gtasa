@@ -345,9 +345,9 @@ bool CTaskComplexUseSwatRope::MakeAbortable(CPed* a, int b, CEvent* c) {
         if (m_pSubTask->MakeAbortable(a, b, c)) {
             ped->m_flags |= 1;
             ped->m_nPedFlags &= ~1;
-            ped->m_moveSpeed[0] = 0.0f;
-            ped->m_moveSpeed[1] = 0.0f;
-            ped->m_moveSpeed[2] = 0.0f;
+            ped->m_vecMoveSpeed.x = 0.0f;
+            ped->m_vecMoveSpeed.y = 0.0f;
+            ped->m_vecMoveSpeed.z = 0.0f;
             return true;
         }
     }
@@ -366,9 +366,9 @@ CTask* CTaskComplexUseSwatRope::CreateSubTask(int type, CPed* p) {
             return new CTaskSimplePause(100000);
         case 0x516:
             ped->m_flags |= 1;
-            ped->m_moveSpeed[0] = 0.0f;
-            ped->m_moveSpeed[1] = 0.0f;
-            ped->m_moveSpeed[2] = 0.0f;
+            ped->m_vecMoveSpeed.x = 0.0f;
+            ped->m_vecMoveSpeed.y = 0.0f;
+            ped->m_vecMoveSpeed.z = 0.0f;
             return 0;
     }
     return 0;
@@ -538,9 +538,9 @@ CTask* CTaskComplexUseSwatRope::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 200 || type == 0xca) {
         ped->m_flags |= 1;
-        ped->m_moveSpeed[0] = 0.0f;
-        ped->m_moveSpeed[1] = 0.0f;
-        ped->m_moveSpeed[2] = 0.0f;
+        ped->m_vecMoveSpeed.x = 0.0f;
+        ped->m_vecMoveSpeed.y = 0.0f;
+        ped->m_vecMoveSpeed.z = 0.0f;
     } else if (type == 0x1a7) {
         return new CTaskSimplePause(100000);
     }
@@ -558,9 +558,9 @@ CTask* CTaskComplexUseSwatRope::ControlSubTask(CPed* p) {
         if ((!heli || heli->m_autoPilot.m_nCarMission == 0x3a || !(0.0f < heli->m_fHealth)) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
             ped->m_flags |= 1;
             ped->m_nPedFlags &= ~1;
-            ped->m_moveSpeed[0] = 0.0f;
-            ped->m_moveSpeed[1] = 0.0f;
-            ped->m_moveSpeed[2] = 0.0f;
+            ped->m_vecMoveSpeed.x = 0.0f;
+            ped->m_vecMoveSpeed.y = 0.0f;
+            ped->m_vecMoveSpeed.z = 0.0f;
             return 0;
         }
     }
@@ -580,7 +580,7 @@ CTask* CTaskComplexUseSwatRope::ControlSubTask(CPed* p) {
     if (GetRopePoint(m_nRopeId, m_fCoorAlongRope, &point, 0)) {
         ped->SetPosnV(&point);
         ped->m_fAimingRotation = ped->m_fCurrentRotation - gTimeStep * 0.05;
-        ped->m_moveSpeed[2] = -0.03f;
+        ped->m_vecMoveSpeed.z = -0.03f;
         ped->Say(0xb1, 0, 1.0f, 0, 0, 0);
         return sub;
     }
@@ -642,9 +642,9 @@ CTask* CTaskComplexTreatAccident::CreateNextSubTask(CPed* p) {
             return 0;
         case 0x386: {
             CPed* victim = m_pAccident->m_pPed;
-            if (!victim || (victim->field_470 & 8))
+            if (!victim || (victim->m_nSecondPedFlags & 8))
                 return 0;
-            victim->field_750 = gTimeMs;
+            victim->m_nDeathTimeMS = gTimeMs;
             CTask* t = new CTaskSimpleGiveCPR(m_pAccident);
             float heading = ComputeHeading(ped);
             ped->m_fCurrentRotation = heading;
@@ -659,8 +659,8 @@ CTask* CTaskComplexTreatAccident::CreateNextSubTask(CPed* p) {
 CTask* CTaskComplexTreatAccident::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     CPed* victim = m_pAccident->m_pPed;
-    if (victim && !(victim->field_470 & 8)) {
-        victim->field_750 = gTimeMs;
+    if (victim && !(victim->m_nSecondPedFlags & 8)) {
+        victim->m_nDeathTimeMS = gTimeMs;
         ped->Say(0xe8, 0, 1.0f, 0, 0, 0);
         gIkMgr.LookAt("TaskTreatAccident", ped, (CEntity*)m_pAccident->m_pPed, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
         float heading = ComputeHeading(ped);

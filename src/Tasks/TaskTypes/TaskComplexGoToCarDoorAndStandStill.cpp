@@ -144,13 +144,13 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
         case 0xca:
             return new CTaskSimplePause(1);
         case 0x33c: {
-            ped->field_474 |= 8;
+            ped->m_nThirdPedFlags |= 8;
             return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(m_Vehicle, m_TargetDoor, &m_TargetPt, m_MoveState);
         }
         case 0x389:
             return new CTaskComplexFollowPointRoute(m_MoveState, (void*)this->m_RouteToDoor, 0, 0.5f, 5.0f, false, false, false);
         case 0x384:
-            ped->field_474 |= 8;
+            ped->m_nThirdPedFlags |= 8;
             return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
     }
     return 0;
@@ -238,7 +238,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         ((CTaskSimpleGoTo*)m_pSubTask)->SetTargetAndRadius(&m_TargetPt, m_TargetRadius, 0);
         st = m_pSubTask;
     }
-    ped->field_474 |= 0x80000000;
+    ped->m_nThirdPedFlags |= 0x80000000;
     return st;
 }
 
@@ -271,12 +271,13 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
             return 0;
         case 0x33c:
             return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_Vehicle, m_TargetDoor, 0);
-        case 0x389:
+        case 0x389: {
             CVector t;
             Func_674f20(&t, m_Vehicle, m_TargetDoor);
             m_TargetPt = t;
-            ped->field_474 |= 8;
+            ped->m_nThirdPedFlags |= 8;
             return new CTaskSimpleGoToPoint(m_MoveState, &m_TargetPt, m_TargetRadius, true, false);
+        }
         case 0x384: {
             CPlaceable* pl = (CPlaceable*)ped; // GetPosition (0x404b30) inlined, as in the original
             CVector* pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;

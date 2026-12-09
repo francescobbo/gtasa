@@ -292,7 +292,7 @@ void CPedList::BuildListOfPedsOfPedType(int pedType) {
 void CPedList::RemovePedsThatDontListenToPlayer() {
     int n = count;
     for (int i = 0; i < n; i++) {
-        if (peds[i]->field_474 & 0x20) {
+        if (peds[i]->m_nThirdPedFlags & 0x20) {
             peds[i] = 0;
             count--;
         }
@@ -339,7 +339,7 @@ void __stdcall Func_6c84f0(CPointList* to, CPointList* from) {
         int i;
         for (i = 0; i < n; i++) {
             CVector d = V3(to->points[i].x - p.x, to->points[i].y - p.y, to->points[i].z - p.z);
-            if (sqrtf(d.MagnitudeSqrInline()) < 1.5f)
+            if (sqrtf(d.MagnitudeSqr()) < 1.5f)
                 break;
         }
         if (i < n)
@@ -614,12 +614,12 @@ void CFormation::FindCoverPoints(float x, float y, float z, float maxDist) {
         i--;
         CVehicle* v = gVehiclePool->GetAt(i);
         if (v && v->m_nVehicleType == 0) { // the vehicle's type (0: automobile)
-            float speed = sqrtf(v->m_moveSpeed[2] * v->m_moveSpeed[2] + v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1]);
+            float speed = sqrtf(v->m_vecMoveSpeed.z * v->m_vecMoveSpeed.z + v->m_vecMoveSpeed.x * v->m_vecMoveSpeed.x + v->m_vecMoveSpeed.y * v->m_vecMoveSpeed.y);
             CColModel* col = gModelInfos[v->m_modelIndex]->m_pColModel;
             if (speed < 0.005f && col->m_vecMax.z < 1.5f) {
                 CPointList pts;
                 col = gModelInfos[v->m_modelIndex]->m_pColModel;
-                FindCoverPointsBehindBox(&pts, x, y, z, v->m_matrix, &col->m_boundSphereCenter, &col->m_vecMin, &col->m_vecMax, maxDist);
+                FindCoverPointsBehindBox(&pts, x, y, z, v->m_matrix, &col->m_boundSphere.m_center, &col->m_vecMin, &col->m_vecMax, maxDist);
                 for (int k = 0; k < pts.count; k++)
                     Add_6c7(pts.points[k]);
             }

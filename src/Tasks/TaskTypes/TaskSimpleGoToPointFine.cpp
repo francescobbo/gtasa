@@ -100,11 +100,11 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         ((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(0))->ControlDuckMove(Arg_687670(0.0f), Arg_687670(v));
         return;
     }
-    if (ped->field_470 & 1) {
+    if (ped->m_nSecondPedFlags & 1) {
         if (a0) a0->SetCurrentTime(0.0f);
         if (a1) a1->SetCurrentTime(0.0f);
         if (a2) a2->SetCurrentTime(0.0f);
-        ped->field_470 &= ~1;
+        ped->m_nSecondPedFlags &= ~1;
     }
     if (m_fMoveRatio == 0.0f) {
         if (!a3)
@@ -137,7 +137,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         if (a1) delete a1;
         if (a2) delete a2;
         ped->SetMoveState(4);
-        ped->field_538 = 4;
+        ped->m_nSwimmingMoveState = 4;
         move_state = 4;
         return;
     }
@@ -160,7 +160,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
         a1->blendDelta = 0.0f;
         if (a2) delete a2;
         ped->SetMoveState(6);
-        ped->field_538 = 6;
+        ped->m_nSwimmingMoveState = 6;
         move_state = 6;
         return;
     }
@@ -184,7 +184,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* ped) {
     a2->blendAmount = (float)(m_fMoveRatio - 2.0);
     a2->blendDelta = 0.0f;
     ped->SetMoveState(7);
-    ped->field_538 = 7;
+    ped->m_nSwimmingMoveState = 7;
     move_state = 7;
 }
 

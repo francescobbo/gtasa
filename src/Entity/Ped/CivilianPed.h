@@ -7,3 +7,5 @@ public:
     virtual ~CCivilianPed() {}
     virtual void ProcessControl();
 };
+
+typedef char CCivilianPed_size_check[sizeof(CCivilianPed) == 0x79c || sizeof(void*) != 4 ? 1 : -1];

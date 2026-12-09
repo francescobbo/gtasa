@@ -110,7 +110,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed* p) {
     } else if ((unsigned)field_1c <= gTimeMs) {
         field_1c = 0;
         move = 0xb;
-        if (ped->field_72d != 4) {
+        if (ped->m_nFightingStyle != 4) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0)
                 move = 0xc;
         }

@@ -157,7 +157,7 @@ static inline char MiType_56a(CBaseModelInfo* mi) { return mi->GetModelType(); }
 static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return mi->GetTimeInfo(); }
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {
-    CVector d = {p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z};
+    CVector d = CVector(p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z);
     return (&d)->Magnitude();
 }
 static inline void PushLodPair_56a(CEntity* e, float d) {
@@ -223,7 +223,7 @@ extern unsigned short gModel_93ffbc; // 0x93ffbc
 extern unsigned short gModel_93ffc0; // 0x93ffc0
 extern unsigned short gModel_93ffc4; // 0x93ffc4
 static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
+static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
 static __forceinline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
 }
@@ -729,7 +729,7 @@ int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char cou
     for (i = 0; i < 8; i++) {
         if (gChains[i].type && gChains[i].id == id) {
             CChain* c = &gChains[i];
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             c->flags |= 1;
             c->pos[0].x = pos.x;
             c->pos[0].y = pos.y;
@@ -752,7 +752,7 @@ int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char cou
     if (i == 8)
         return 0;
     CChain* c = &gChains[i];
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     c->id = id;
     c->field_304 = 0;
     c->pos[0].x = pos.x;
@@ -1040,7 +1040,7 @@ void CChain::Func_56da80() {
                     i--;
                     if (pool->flags[i].free)
                         continue;
-                    CEntity* p = &pool->objects[i];
+                    CEntity* p = ((CPed*)(&pool->objects[i]));
                     if (!p || ((CPed*)p)->m_pedState == 0x37 || ((CPed*)p)->IsPlayer() || (((CPed*)p)->m_nPedFlags & 0x100))
                         continue;
                     CVector pp = *EntPos_56d(p);
@@ -1232,11 +1232,11 @@ bool GetRopePoint(intptr_t id, float t, CVector* outPos, CVector* outSpeed) {
             int seg = (int)tmp;
             float frac = tmp - (float)seg;
             CVector& p1 = gChains[idx].pos[seg + 1];
-            CVector b = {p1.x * frac, p1.y * frac, p1.z * frac};
+            CVector b = CVector(p1.x * frac, p1.y * frac, p1.z * frac);
             CVector& p0 = gChains[idx].pos[seg];
             float inv = 1.0f - frac;
-            CVector a = {p0.x * inv, p0.y * inv, p0.z * inv};
-            CVector r = {a.x + b.x, a.y + b.y, a.z + b.z};
+            CVector a = CVector(p0.x * inv, p0.y * inv, p0.z * inv);
+            CVector r = CVector(a.x + b.x, a.y + b.y, a.z + b.z);
             *outPos = r;
             if (outSpeed)
                 *outSpeed = gChains[idx].speed[seg + 1];
@@ -1252,7 +1252,7 @@ bool CChain::Func_56c2a0(CVector p, float r, CVector* out) {
     int start = count;
     CVector base = pos[start];
     float maxLen = (float)(31 - start) * segLength;
-    CVector diff = {p.x - base.x, p.y - base.y, p.z - base.z};
+    CVector diff = CVector(p.x - base.x, p.y - base.y, p.z - base.z);
     float dist = sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
     pos[31] = p;
     if (maxLen <= dist) {
@@ -1396,7 +1396,7 @@ void CChain::Func_56cc70(CEntity* entity) {
     }
     held = entity;
     entity->RegisterReference((CEntity**)&held);
-    CVector local = {0.0f, 0.0f, gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMax.z};
+    CVector local = CVector(0.0f, 0.0f, gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMax.z);
     CVector worldPos;
     MultiplyMatrixWithVector(&worldPos, held->m_matrix, &local);
     if (object->m_matrix)

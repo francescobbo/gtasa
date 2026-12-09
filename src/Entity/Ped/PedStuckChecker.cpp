@@ -128,22 +128,22 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
             if (!ProcessVerticalLine(&up, zMin, &cp, &hit, 1, 1, 0, 1, 0, 0, 0))
                 goto done;
             float gz = cp.point.z;
-            if ((ped->field_470 & 0x200000) && !(Pos_61f(ped)->z > gz + 1.0)) {
+            if ((ped->m_nSecondPedFlags & 0x200000) && !(Pos_61f(ped)->z > gz + 1.0)) {
                 ped->m_nPedFlags |= 1;
                 *(int*)&count = 0;
                 goto done;
             }
             CEntity* gnd = (ped->m_collisionEntity);
-            if (0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_collisionNormal[2]) {
+            if (0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_vecLastCollisionImpactVelocity.z) {
                 ped->m_nPedFlags |= 1;
                 *(int*)&count = 0;
                 goto done;
             }
             up.z = (float)(gz + 1.0);
             ((CPlaceable*)ped)->SetPosnV(&up);
-            if (ped->field_470 & 0x200000) {
+            if (ped->m_nSecondPedFlags & 0x200000) {
                 ped->m_nPedFlags |= 1;
-                ped->field_470 &= ~0x200000;
+                ped->m_nSecondPedFlags &= ~0x200000;
             } else {
                 ped->m_nPedFlags |= 1;
             }
@@ -205,9 +205,9 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
                     side_ = 1;
                 else if (z2 > Pos_61f(ped)->z - 1.0f && 5001.0f > z2)
                     side_ = 2;
-                if (side_ > 0 && !(ped->field_470 & 0x200000)) {
+                if (side_ > 0 && !(ped->m_nSecondPedFlags & 0x200000)) {
                     CEntity* gnd = (ped->m_collisionEntity);
-                    if (!(0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_collisionNormal[2])) {
+                    if (!(0.0f < ped->m_collisionImpulse && gnd && gnd->m_type == 3 && 0.3f < ped->m_vecLastCollisionImpactVelocity.z)) {
                         ((CPlaceable*)ped)->SetPosnV(side_ == 2 ? &cp2.point : &cp1.point);
                         CVector* q = Pos_61f(ped);
                         q->z = (float)(q->z + 1.0);

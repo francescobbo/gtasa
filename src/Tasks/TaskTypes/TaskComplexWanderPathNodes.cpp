@@ -49,8 +49,8 @@ static __forceinline float WanderNodeDistanceSquared_693(unsigned short area, un
     if (area == 0xffff || !gPaths.m_pPathNodes[area])
         return 999999.0f;
     CPathNode* n = gPaths.m_pPathNodes[area] + node;
-    CVector delta = {n->field_8 * 0.125f - ped.x, n->field_a * 0.125f - ped.y,
-                     n->field_c * 0.125f - ped.z};
+    CVector delta = CVector(n->field_8 * 0.125f - ped.x, n->field_a * 0.125f - ped.y,
+                     n->field_c * 0.125f - ped.z);
     return delta.z * delta.z + delta.x * delta.x + delta.y * delta.y;
 }
 

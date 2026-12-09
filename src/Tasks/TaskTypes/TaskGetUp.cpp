@@ -57,7 +57,7 @@ unsigned Func_41cbe0();  // 0x41cbe0
 bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
     if (b == 2) {
         if (field_c) field_c->blendDelta = -1000.0f;
-        ped->field_478 &= 0xfffffff7;
+        ped->m_nFourthPedFlags &= 0xfffffff7;
         return true;
     }
     if (b != 1) return false;
@@ -88,7 +88,7 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
         anim_dropped = 1;
         anim_finished = 1;
     }
-    ped->field_478 &= 0xfffffff7;
+    ped->m_nFourthPedFlags &= 0xfffffff7;
     return true;
 }
 

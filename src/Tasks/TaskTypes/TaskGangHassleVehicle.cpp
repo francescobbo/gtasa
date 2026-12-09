@@ -255,19 +255,19 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* p) {
             }
         }
         if (hitTime < anim->currentTime && anim->currentTime - anim->timeStep <= hitTime) {
-            CVector force = {0.0f, 0.0f, m_Vehicle->m_mass * 0.019999999552965164};
+            CVector force = CVector(0.0f, 0.0f, m_Vehicle->m_mass * 0.019999999552965164);
             CVector dir;
             CMatrixLink* vm;
             int side = m_nHasslePosId;
             if (side == 0 || side == 2) {
                 vm = m_Vehicle->m_matrix;
-                CVector n = {-vm->right.x, -vm->right.y, -vm->right.z};
+                CVector n = CVector(-vm->right.x, -vm->right.y, -vm->right.z);
                 dir = n;
             } else if (side == 1 || side == 3) {
                 dir = m_Vehicle->m_matrix->right;
             } else if (side == 4) {
                 vm = m_Vehicle->m_matrix;
-                CVector n = {-vm->up.x, -vm->up.y, -vm->up.z};
+                CVector n = CVector(-vm->up.x, -vm->up.y, -vm->up.z);
                 dir = n;
             } else if (side == 5) {
                 dir = m_Vehicle->m_matrix->up;

@@ -178,19 +178,19 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound* soundAddress, short pla
         case 1:
             return;
         case 2:
-            if ((short)playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
+            if (playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
                 s->m_Speed = 1.26f;
             return;
         case 3:
-            if ((short)playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
+            if (playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
                 s->m_Speed = 0.94f;
             return;
         case 0x80:
-            if ((short)playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
+            if (playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
                 s->m_Speed = 0.56f;
             return;
         default:
-            if ((short)playPos != -1)
+            if (playPos != -1)
                 return;
             for (int i = 0; i < 300; i++) {
                 tCollisionSound& entry = m_CollisionSoundList[i];
@@ -215,13 +215,13 @@ static float GetCollisionScrapeSpeed(CPhysical* a, CPhysical* b, unsigned char s
     float mv[3], tn[3];
     if (sA == 0x3f && sB == 0x3f) {
         for (int i = 0; i < 3; i++) {
-            mv[i] = a->m_moveSpeed[i] - b->m_moveSpeed[i];
-            tn[i] = a->m_turnSpeed[i] - b->m_turnSpeed[i];
+            mv[i] = (&a->m_vecMoveSpeed.x)[i] - (&b->m_vecMoveSpeed.x)[i];
+            tn[i] = (&a->m_vecTurnSpeed.x)[i] - (&b->m_vecTurnSpeed.x)[i];
         }
     } else if (sA == 0x3f && sB != 0x3e || sB == 0x3f && sA != 0x3e) {
         for (int i = 0; i < 3; i++) {
-            mv[i] = a->m_moveSpeed[i];
-            tn[i] = a->m_turnSpeed[i];
+            mv[i] = (&a->m_vecMoveSpeed.x)[i];
+            tn[i] = (&a->m_vecTurnSpeed.x)[i];
         }
     } else
         return 0.0f;
@@ -514,7 +514,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CObject* o) {
 // 0x4e5600
 void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char force) {
     CPhysical* ph = (CPhysical*)e;
-    if (ph->m_moveSpeed[2] > -0.1 && vol == -100.0) {
+    if (ph->m_vecMoveSpeed.z > -0.1 && vol == -100.0) {
         if (!force)
             return;
     } else if (!force) {
@@ -551,7 +551,7 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
         ev = 2;
     }
     if (vol <= -100.0) {
-        CVector* mv = (CVector*)ph->m_moveSpeed;
+        CVector* mv = (CVector*)(&ph->m_vecMoveSpeed.x);
         float m = mv->Magnitude();
         if (!(m < 0.6f))
             m = 0.6f;

@@ -60,7 +60,6 @@ void WorldAdd(class CEntity* e);                                     // 0x57c410
 void IncrementStat_572cd0(unsigned short stat, float v);    // 0x572cd0
 float Func_56f540(unsigned short a0);                       // 0x56f540
 void SetStatValue(unsigned short stat, float v);            // 0x570900
-CVector* Multiply3x3_VM(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth()

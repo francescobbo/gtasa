@@ -142,11 +142,11 @@ char CTaskSimpleFight::PickCombo(CPed* ped, int a3) {
     puVar2 = GetWeaponInfo_7771e0((short)((short)(unsigned int)param_2->m_weapons[ped->m_currentWeaponSlot].type), (char)('\x01'));
     cStack0000000b = puVar2->m_nBaseCombo;
     if (param_3 == '\f') {
-        cStack0000000b = ped->field_72d;
+        cStack0000000b = ped->m_nFightingStyle;
     } else {
         if (cStack0000000b == '\x04') {
             if ((param_3 != '\x02') && (param_3 != '\0')) goto LAB_0063c148;
-            cStack0000000b = ped->field_72d;
+            cStack0000000b = ped->m_nFightingStyle;
         }
         if ((param_3 == '\0') && ((gMeleeCombos[cStack0000000b - 4].flags & 0x400) == 0)) {
             return '\x04';

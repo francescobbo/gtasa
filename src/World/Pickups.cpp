@@ -1326,7 +1326,7 @@ void Func_45e900(int slot, CVector pos) {
             diff.x = pos.x - p.x;
             diff.y = pos.y - p.y;
             diff.z = pos.z - p.z;
-            float sum = diff.MagnitudeSqrInline();
+            float sum = diff.MagnitudeSqr();
             float d = (float)sqrt(sum);
             if (d < best) {
                 best = d;
@@ -1506,7 +1506,6 @@ CPhoneBooth::CPhoneBooth() {}
 CPhoneBooth g_9ef608[50]; // 0x9ef608
 
 
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);            // 0x5b3220
 
 
 // 0x45e720 target: ?SmoothCarRecordingTimes_45e720@@YAXH@Z
@@ -1548,7 +1547,7 @@ void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CVehicleStateEachFrame*
     matrix->up.y = (float)(frame->forward[1] / 127.0);
     matrix->up.z = (float)(frame->forward[2] / 127.0);
     CVector cross;
-    CVector at = *CrossProduct(&cross, &matrix->right, &matrix->up);
+    CVector at = (cross = CrossProduct(matrix->right, matrix->up));
     matrix->at.x = at.x;
     matrix->at.y = at.y;
     matrix->at.z = at.z;
@@ -1560,12 +1559,12 @@ void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CVehicleStateEachFrame*
 // 0x45e0c0
 void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop) {
     DecodeRecordingMatrix_45e000(((CMatrix*)v->m_matrix), frame);
-    float* velocity = &v->m_moveSpeed[0];
+    float* velocity = &v->m_vecMoveSpeed.x;
     for (int i = 0; i < 3; ++i)
         velocity[i] = (float)(frame->velocity[i] / 16383.5);
-    v->m_turnSpeed[0] = 0.0f;
-    v->m_turnSpeed[1] = 0.0f;
-    v->m_turnSpeed[2] = 0.0f;
+    v->m_vecTurnSpeed.x = 0.0f;
+    v->m_vecTurnSpeed.y = 0.0f;
+    v->m_vecTurnSpeed.z = 0.0f;
     v->m_steerAngle = (float)(frame->steer / 20.0);
     v->m_gasPedal = (float)(frame->accelerator / 100.0);
     v->m_brakePedal = (float)(frame->brake / 100.0);
@@ -1621,7 +1620,7 @@ void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t
     CMatrix sum;
     AddMatrices_5b26e0(&sum, &to, &from);
     v->m_matrix->CMatrix::operator=(sum);
-    float* velocity = &v->m_moveSpeed[0];
+    float* velocity = &v->m_vecMoveSpeed.x;
     for (int i = 0; i < 3; ++i)
         velocity[i] = t * ((float)frame->velocity[i] / 16383.0f) + velocity[i] * complement;
 }
@@ -1635,16 +1634,16 @@ void CPed::Func_45d8f0() {
     int v = this->m_pedType;
     if (v == 6 || v == 0x12 || v == 0x13)
         return;
-    if (this->m_createdBy == 2 && (this->field_470 & 0x20000) == 0)
+    if (this->m_createdBy == 2 && (this->m_nSecondPedFlags & 0x20000) == 0)
         return;
     if (this->m_nPedFlags & 0x100)
         return;
-    unsigned int n = this->m_shockValue;
+    unsigned int n = this->m_nMoneyCount;
     if (n < 10)
         return;
     CVector* pos = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
     CPickups::CreateSomeMoney(*pos, n);
-    this->m_shockValue = 0;
+    this->m_nMoneyCount = 0;
 }
 
 // 0x459640
@@ -2053,7 +2052,7 @@ bool CPickups::TryToMerge_WeaponType(float x, float y, float z, int weaponType, 
             d.x = pos.x - x;
             d.y = pos.y - y;
             d.z = pos.z - z;
-            if (sqrtf(d.MagnitudeSqrInline()) < 3.0f) {
+            if (sqrtf(d.MagnitudeSqr()) < 3.0f) {
                 gPickups[i].m_nAmmo += ammo;
                 return true;
             }
@@ -2078,7 +2077,7 @@ static inline CMatrixLink* PlaceableMatrix_458(CPlaceable* p) {
 void CPickups::DoCollectableEffects(CEntity* entity) {
     CVector pos = *PlaceablePos_458(entity);
     const CVector& cam = *PlaceablePos_458(&gCamera);
-    CVector d = {cam.x - pos.x, cam.y - pos.y, cam.z - pos.z};
+    CVector d = CVector(cam.x - pos.x, cam.y - pos.y, cam.z - pos.z);
     float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (dist < 14.0) {
         float phase = (float)((gTimeMs + (uintptr_t)entity) & 0x7ff) * 0.003066406352445483;
@@ -2109,7 +2108,7 @@ void CPickups::DoCollectableEffects(CEntity* entity) {
 void CPickups::DoMineEffects(CEntity* entity) {
     CVector pos = *PlaceablePos_458(entity);
     const CVector& cam = *PlaceablePos_458(&gCamera);
-    CVector d = {cam.x - pos.x, cam.y - pos.y, cam.z - pos.z};
+    CVector d = CVector(cam.x - pos.x, cam.y - pos.y, cam.z - pos.z);
     float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (dist < 20.0f) {
         float phase = (float)((gTimeMs + (uintptr_t)entity) & 0x1ff) * 0.012265625409781933;
@@ -2140,8 +2139,8 @@ void CPickups::DoMineEffects(CEntity* entity) {
 bool CPickups::TestForPickupsInBubble(float x, float y, float z, float radius) {
     for (int i = 0; i < 620; i++) {
         CPickup* p = &gPickups[i];
-        CVector q = {p->m_vecPos.x * 0.125, p->m_vecPos.y * 0.125, p->m_vecPos.z * 0.125};
-        CVector d = {q.x - x, q.y - y, q.z - z};
+        CVector q = CVector(p->m_vecPos.x * 0.125, p->m_vecPos.y * 0.125, p->m_vecPos.z * 0.125);
+        CVector d = CVector(q.x - x, q.y - y, q.z - z);
         if (sqrtf(d.x * d.x + d.y * d.y + d.z * d.z) < radius)
             return true;
     }
@@ -2332,7 +2331,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
             if (ok) {
                 bool checkDyn = attempt < 16;
                 if (IsLineOfSightClear(&end, &start, true, checkDyn, false, checkDyn, false, false, false)) {
-                    CVector probe = {px, py, pz};
+                    CVector probe = CVector(px, py, pz);
                     if (attempt > 16 ||
                         TestSphereAgainstWorld(probe, 0.3f, 0, false, true, false, false, false, false) == 0) {
                         *outX = px;
@@ -2351,7 +2350,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
 
 // 0x45d9e0
 void CPed::DropWeapons_45d9e0() {
-    if ((this->m_nPedFlags & 0x100) != 0 || (this->field_474 & 0x200) != 0)
+    if ((this->m_nPedFlags & 0x100) != 0 || (this->m_nThirdPedFlags & 0x200) != 0)
         return;
     CWeapon* slot = m_weapons;
     for (int i = 0; i < 13; i++, slot++) {
@@ -2363,8 +2362,8 @@ void CPed::DropWeapons_45d9e0() {
             int maxAmmo = (int)(gDefaultAmmo_914878[wt] >> 1);
             int ammo = slot->total < maxAmmo ? slot->total : maxAmmo;
             if (!CPickups::TryToMerge_WeaponType(x, y, z, wt, 4, ammo, 0)) {
-                unsigned char pType = (this->field_478 & 0x80000) ? 0x16 : 4;
-                CVector pos = {x, y, z};
+                unsigned char pType = (this->m_nFourthPedFlags & 0x80000) ? 0x16 : 4;
+                CVector pos = CVector(x, y, z);
                 CPickups::GenerateNewOne_WeaponType(pos, wt, pType, ammo, false, 0); // the original calls the weapon-type overload
             }
         }

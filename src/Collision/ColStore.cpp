@@ -269,8 +269,8 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
     if (FindPlayerPed(-1) && !noLookAhead) {
         CVehicle* v = FindPlayerVehicle(-1, false);
         if (v) {
-            pos.x = pos.x + v->m_moveSpeed[0] * 20.0;
-            pos.y = 20.0 * v->m_moveSpeed[1] + pos.y;
+            pos.x = pos.x + v->m_vecMoveSpeed.x * 20.0;
+            pos.y = 20.0 * v->m_vecMoveSpeed.y + pos.y;
         }
     }
     CPlayerPed* p = FindPlayerPed(-1);

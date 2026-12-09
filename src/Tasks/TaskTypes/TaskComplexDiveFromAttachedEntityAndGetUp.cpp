@@ -76,7 +76,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 // original does (0x679a30). The real source construct is unknown.
 inline float AngleArg_679(float a) { return a; }
 
-static CVector gZeroDirection_4987d0 = {0.0f, 0.0f, 0.0f}; // the ctor's zero direction (a local in the original)
+static CVector gZeroDirection_4987d0 = CVector(0.0f, 0.0f, 0.0f); // the ctor's zero direction (a local in the original)
 
 // 0x4987d0 target: ??0CTaskComplexDiveFromAttachedEntityAndGetUp@@QAE@H@Z
 CTaskComplexDiveFromAttachedEntityAndGetUp::CTaskComplexDiveFromAttachedEntityAndGetUp(int side)
@@ -86,7 +86,7 @@ CTaskComplexDiveFromAttachedEntityAndGetUp::CTaskComplexDiveFromAttachedEntityAn
 // thiscall (ecx = owner): new CTaskComplexDiveFromAttachedEntityAndGetUp(0, owner->+0x10, zero, true);
 // the header ctor passes side 0, so the side is stored after it (the ctor only copies it)
 CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() {
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     CTaskComplexDiveFromAttachedEntityAndGetUp* t = new CTaskComplexDiveFromAttachedEntityAndGetUp(&zero);
     if (t) t->m_UnconsciousTime = m_UnconsciousTime;
     return t;
@@ -114,6 +114,6 @@ int GetScriptThingHandle_488ad0(int index, unsigned char type);                 
 
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries
 static inline CVector MakeVector(float x, float y, float z) {
-    CVector v = {x, y, z};
+    CVector v = CVector(x, y, z);
     return v;
 }

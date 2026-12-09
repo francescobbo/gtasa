@@ -319,7 +319,7 @@ void RenderTimedLines() {
         float len = sqrtf(dir.z * dir.z + dir.x * dir.x + dir.y * dir.y);
         dir.Normalise();
         CVector side;
-        CrossProduct(&side, &toCam, &dir);
+        side = CrossProduct(toCam, dir);
         side.Normalise();
         float f = 1.0f - (float)(gTimeMs - l->m_nCreationTime) / (float)l->m_nLifeTime;
         CIm3DVertex v[6];
@@ -1294,7 +1294,7 @@ void Func_7531f0(CVector* from, CVector* to, int unused, CEntity* shooter) {
         if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a || mode == 0x27 ||
             mode == 0x28 || mode == 0x34 || mode == 0x2d) {
             CPhysical* e = (CPhysical*)(FindPlayerVehicle(-1, false) ? (CEntity*)FindPlayerVehicle(-1, false) : (CEntity*)FindPlayerPed(-1));
-            float* v = &e->m_moveSpeed[0];
+            float* v = &e->m_vecMoveSpeed.x;
             if (sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) < 0.05f)
                 return;
         }

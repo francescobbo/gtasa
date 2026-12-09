@@ -164,7 +164,7 @@ void CFire::ProcessFire() {
         pos = *EntityPos_54a2(e);
         unsigned char type = (char)e->m_typeStatus & 7;
         if (type == 3) {
-            if (e->field_730 != this) {
+            if (e->m_pFire != this) {
                 Func_549220();
                 return;
             }
@@ -183,7 +183,7 @@ void CFire::ProcessFire() {
                 return;
             }
             if (!(field_0 & 2)) {
-                CVector z = {0.0f, 0.0f, 0.0f};
+                CVector z = CVector(0.0f, 0.0f, 0.0f);
                 ((CVehicle*)e)->InflictDamage(m_EntityStartedFire, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
             CVehicle* v = (CVehicle*)field_10;
@@ -198,11 +198,11 @@ void CFire::ProcessFire() {
         if (field_24) {
             CPhysical* v = (CPhysical*)field_10;
             float t = gTimeStep + gTimeStep;
-            CVector p = {pos.x + t * v->m_moveSpeed[0], pos.y + v->m_moveSpeed[1] * t, pos.z + t * v->m_moveSpeed[2]};
+            CVector p = CVector(pos.x + t * v->m_vecMoveSpeed.x, pos.y + v->m_vecMoveSpeed.y * t, pos.z + t * v->m_vecMoveSpeed.z);
             field_24->Func_4b1ca0(&p);
         }
     }
-    if ((!field_10 || ((char)field_10->m_typeStatus & 7) != 2) && !FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->field_730 && !((FindPlayerPed(-1))->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
+    if ((!field_10 || ((char)field_10->m_typeStatus & 7) != 2) && !FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->m_pFire && !((FindPlayerPed(-1))->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
         CVector* pp = EntityPos_54a2(FindPlayerPed(-1));
         float dx = pp->x - pos.x, dy = pp->y - pos.y, dz = pp->z - pos.z;
         if (dz * dz + dx * dx + dy * dy < 1.2f)
@@ -252,10 +252,10 @@ void CFire::ProcessFire() {
         if (n < 25) {
             float r1 = (float)(rand() / 32767.0);
             float r2 = (float)(rand() / 32767.0);
-            CVector d = {(float)(r2 * 2.0 - 1.0), (float)(2.0 * r1 - 1.0), 0.0f};
+            CVector d = CVector((float)(r2 * 2.0 - 1.0), (float)(2.0 * r1 - 1.0), 0.0f);
             d.Normalise();
             float dist = (float)((float)(rand() / 32767.0) + 2.0);
-            CVector p = {pos.x + d.x * dist, pos.y + d.y * dist, (float)(pos.z + dist * d.z + 2.0)};
+            CVector p = CVector(pos.x + d.x * dist, pos.y + d.y * dist, (float)(pos.z + dist * d.z + 2.0));
             StartFireAt(p, (unsigned char)(field_20 - 1), 0, field_0 >> 1 & 1, 10.0f);
         }
     }
@@ -263,10 +263,10 @@ void CFire::ProcessFire() {
         float u = (float)((unsigned short)rand() * 3.0517578125e-05);
         CFire* o = &gFireManager.records[(int)(u * 60.0)];
         if (o != this && (o->field_0 & 1) && !(o->field_0 & 2) && o->field_1c <= 1.0f) {
-            CVector d = {pos.x - o->pos.x, pos.y - o->pos.y, pos.z - o->pos.z};
+            CVector d = CVector(pos.x - o->pos.x, pos.y - o->pos.y, pos.z - o->pos.z);
             if (d.Magnitude() < 3.5) {
-                CVector a = {(float)(o->pos.x * 0.30000001192092896), (float)(o->pos.y * 0.30000001192092896), (float)(0.30000001192092896 * o->pos.z)};
-                CVector c = {(float)(pos.x * 0.699999988079071), (float)(pos.y * 0.699999988079071), (float)(0.699999988079071 * pos.z)};
+                CVector a = CVector((float)(o->pos.x * 0.30000001192092896), (float)(o->pos.y * 0.30000001192092896), (float)(0.30000001192092896 * o->pos.z));
+                CVector c = CVector((float)(pos.x * 0.699999988079071), (float)(pos.y * 0.699999988079071), (float)(0.699999988079071 * pos.z));
                 pos.x = c.x + a.x;
                 pos.y = c.y + a.y;
                 pos.z = c.z + a.z;
@@ -308,7 +308,7 @@ void CFire::ProcessFire() {
         return;
     }
     float f = (float)((short)(rand() & 0x7f) * 0.001953125);
-    CVector z = {0.0f, 0.0f, 0.0f};
+    CVector z = CVector(0.0f, 0.0f, 0.0f);
     AddLight(0, pos, z, 8.0f, f, f, 0.0f, 0, 0, 0);
 }
 
@@ -330,7 +330,7 @@ static inline float RandRange_54a(float lo, float hi) {
     return (hi - lo) * r + lo;
 }
 static inline CVector Sub_54a(const CVector& a, const CVector& b) {
-    CVector r = {a.x - b.x, a.y - b.y, a.z - b.z};
+    CVector r = CVector(a.x - b.x, a.y - b.y, a.z - b.z);
     return r;
 }
 // updates every active record (0x54a290); then, while the player is in the special area (0x4449a0), every
@@ -471,7 +471,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 d.y = ty2;
                 d.z = tz2;
                 d.Normalise();
-                CVector t = {(float)(d.x * 3.5), (float)(d.y * 3.5), (float)(d.z * 3.5)};
+                CVector t = CVector((float)(d.x * 3.5), (float)(d.y * 3.5), (float)(d.z * 3.5));
                 cp.x = t.x + cp.x;
                 cp.y = t.y + cp.y;
                 cp.z = t.z + cp.z;
@@ -487,14 +487,14 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
                 cp.z = (float)(cp.z - 2.0);
                 rt.z = 0.0f;
                 rt.Normalise();
-                CVector t2 = {(float)(rt.x * 2.0), (float)(rt.y * 2.0), (float)(rt.z * 2.0)};
+                CVector t2 = CVector((float)(rt.x * 2.0), (float)(rt.y * 2.0), (float)(rt.z * 2.0));
                 cp.x = t2.x + cp.x;
                 cp.y = t2.y + cp.y;
                 cp.z = t2.z + cp.z;
                 RegisterCorona((uintptr_t)rec + 2, 0, (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                                (unsigned char)(g_93f816_54a * f), 0xff, &cp, csz, 70.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0,
                                15.0f, 0, 0);
-                CVector t3 = {(float)(rt.x * 4.0), (float)(rt.y * 4.0), (float)(rt.z * 4.0)};
+                CVector t3 = CVector((float)(rt.x * 4.0), (float)(rt.y * 4.0), (float)(rt.z * 4.0));
                 cp.x = cp.x - t3.x;
                 cp.y = cp.y - t3.y;
                 cp.z = cp.z - t3.z;

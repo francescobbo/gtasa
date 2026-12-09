@@ -1580,8 +1580,8 @@ void Func_5a44b0(int index, char pass) {
             if (!entity)
                 return;
             position = *EntPos_5a2(entity);
-            if ((entity->m_typeStatus & 7) == 3 && ((char*)((CPed*)entity)->field_78c))
-                (((CEntryExit*)((CPed*)entity)->field_78c))->Func_441440(&position);
+            if ((entity->m_typeStatus & 7) == 3 && ((char*)((CPed*)entity)->m_pEnex))
+                (((CEntryExit*)((CPed*)entity)->m_pEnex))->Func_441440(&position);
             break;
         case 6: {
             int i = GetActualScriptThingIndex(blip->m_nEntityHandle, 2);
@@ -1830,7 +1830,7 @@ void Func_5a55a0() {
         }
     }
     if (!g_c36484_5a5) {
-        CVector position = {gRadarRunways_5a5[g_c36480_5a5][0], gRadarRunways_5a5[g_c36480_5a5][1], 0.0f};
+        CVector position = CVector(gRadarRunways_5a5[g_c36480_5a5][0], gRadarRunways_5a5[g_c36480_5a5][1], 0.0f);
         g_c36484_5a5 = SetCoordBlip(8, position, 0, 2, "CODEAIR"); // 0x8b1b40
     }
 }

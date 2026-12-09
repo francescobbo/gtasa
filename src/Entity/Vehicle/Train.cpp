@@ -94,7 +94,7 @@ float CTrain::GetDooorAngleOpenRatioU32(int a0) {
 
 int FileLoad(const char* name, char* buf, int size, const char* mode); // 0x548830
 extern char gStatNameBuf[356];                                                // 0xbfe9b0
-extern CVector gTrainStations_94b940[6] = {{1741.0f, -1954.0f, 15.0f}, {1297.0f, -1898.0f, 3.0f}, {-1945.0f, 128.0f, 29.0f}, {1434.0f, 2632.0f, 13.0f}, {2783.0f, 1758.0f, 12.0f}, {2865.0f, 1281.0f, 12.0f}}; // 0x94b940 (initial values from the exe; filled from tracks.dat)
+extern CVector gTrainStations_94b940[6] = {CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f), CVector(1434.0f, 2632.0f, 13.0f), CVector(2783.0f, 1758.0f, 12.0f), CVector(2865.0f, 1281.0f, 12.0f)}; // 0x94b940 (initial values from the exe; filled from tracks.dat)
 // reads a track file ("processed" header optional, node count, then "x y z station" lines) once,
 // then sets every node's distance along the track and the track length
 // 0x705840
@@ -294,9 +294,9 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     h = t->m_pHandling;
     this->m_mass = h->m_fMass;
     this->m_turnMass = h->m_fTurnMass;
-    this->m_centreOfMass = h->m_vecCentreOfMass.x;
-    this->m_centreOfMassY = h->m_vecCentreOfMass.y;
-    this->m_centreOfMassZ = h->m_vecCentreOfMass.z;
+    this->m_vecCentreOfMass.x = h->m_vecCentreOfMass.x;
+    this->m_vecCentreOfMass.y = h->m_vecCentreOfMass.y;
+    this->m_vecCentreOfMass.z = h->m_vecCentreOfMass.z;
     this->m_elasticity = 0.05f;
     this->m_buoyancyConstant = h->m_fBuoyancyConstant;
     float drag = h->m_fDragMult;
@@ -411,7 +411,7 @@ void __fastcall Func_706b10(CTrain* train) {
         if (r == 0xc) r = 0xb;
         CPed* veh = Func_631570(train, dir == 0, (rand() & 0xffff) < 100 ? 0x19 : r, 0, 0, 0);
         if (veh) {
-            veh->field_478 |= 0x40000;
+            veh->m_nFourthPedFlags |= 0x40000;
             unsigned char b = train->m_nPassengerCounts;
             *slot = veh;
             train->m_nPassengerCounts = (unsigned char)((((unsigned char)(b - 1)) ^ b) & 0xf ^ b);
@@ -1144,10 +1144,10 @@ static __forceinline void ControlPlayerTrain_708(CTrain* train, CTrainNode* node
         float a[3], b[3], c[3];
         nodes[prev].Func_705640(a);
         nodes[train->m_nNodeIndex].Func_705640(b);
-        CVector ahead = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+        CVector ahead = CVector(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
         nodes[prev2].Func_705640(c);
         nodes[prev].Func_705640(a);
-        CVector behind = {a[0] - c[0], a[1] - c[1], a[2] - c[2]};
+        CVector behind = CVector(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
         ahead.Normalise();
         behind.Normalise();
         if (behind.x * ahead.x + behind.y * ahead.y + behind.z * ahead.z < gDerailBendLimit) {
@@ -1181,10 +1181,10 @@ static __forceinline CVector TrainInterpolateNode_708(CTrainNode* nodes, int cou
     float t = (distance - startDistance) / segment;
     *fraction = t;
     float s = (float)(1.0 - t);
-    CVector position = {
+    CVector position = CVector(
         (float)(start.x * 0.125 * s + end.x * 0.125 * t),
         (float)(start.y * 0.125 * s + end.y * 0.125 * t),
-        (float)(start.z * 0.125 * s + end.z * 0.125 * t)};
+        (float)(start.z * 0.125 * s + end.z * 0.125 * t));
     return position;
 }
 
@@ -1222,7 +1222,7 @@ void CTrain::Func_708510() {
     CPed** slot = &train->m_pTemporaryPassenger;
     if (*slot) {
         CPed* cur = *slot;
-        unsigned bit12 = (cur->field_478 >> 0x12) & 1;
+        unsigned bit12 = (cur->m_nFourthPedFlags >> 0x12) & 1;
         if (bit12 == 0 && !(cur->m_nPedFlags & 0x100))
             return;
         if (bit12 != 0 && (cur->m_nPedFlags & 0x100))
@@ -1232,7 +1232,7 @@ void CTrain::Func_708510() {
         if (*slot)
             ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
         cur = *slot;
-        if (!(cur->field_478 & 0x40000) && (cur->m_nPedFlags & 0x100) && cur->m_pVehicle == train)
+        if (!(cur->m_nFourthPedFlags & 0x40000) && (cur->m_nPedFlags & 0x100) && cur->m_pVehicle == train)
             RemovePed_62e8f0(cur);
         *slot = 0;
     }
@@ -1253,7 +1253,7 @@ void CTrain::Func_708510() {
         idx--;
         if (PoolIsFree(mgr, idx))
             continue;
-        CPed* e = &mgr->objects[idx];
+        CPed* e = ((CPed*)(&mgr->objects[idx]));
         if (!e || e->m_createdBy != 1)
             continue;
         if (FindPedGroupOf(e) != 0 || e->m_playerData != 0)
@@ -1262,7 +1262,7 @@ void CTrain::Func_708510() {
             continue;
         if (e->m_nPedFlags & 0x100)
             continue;
-        if (e->field_478 & 0x40000)
+        if (e->m_nFourthPedFlags & 0x40000)
             continue;
         int type = e->m_pedState;
         if (type == 0x36 || type == 0x37 || type == 0x38)
@@ -1366,7 +1366,7 @@ void CTrain::ProcessControl() {
                 c = 0.0009f;
                 b = 0.005f;
             }
-            CVector t = {m_vecForce.x + m_vecMoveSpeed.x, m_vecMoveSpeed.y + m_vecForce.y, m_vecMoveSpeed.z + m_vecForce.z};
+            CVector t = CVector(m_vecForce.x + m_vecMoveSpeed.x, m_vecMoveSpeed.y + m_vecForce.y, m_vecMoveSpeed.z + m_vecForce.z);
             CVector ha;
             ha.x = (float)(t.x * 0.5);
             ha.y = (float)(t.y * 0.5);
@@ -1382,10 +1382,10 @@ void CTrain::ProcessControl() {
             m_vecTorque = hb;
             float v = a * gTimeStep, w;
             CVector* pos;
-            if (v * v < m_vecForce.MagnitudeSqrInline())
+            if (v * v < m_vecForce.MagnitudeSqr())
                 goto resetRest;
             w = gTimeStep * c;
-            if (w * w < m_vecTorque.MagnitudeSqrInline())
+            if (w * w < m_vecTorque.MagnitudeSqr())
                 goto resetRest;
             if (b <= m_movedDistance)
                 goto resetRest;
@@ -1396,9 +1396,9 @@ void CTrain::ProcessControl() {
                 if (!Func_4258f0(pos->x, pos->y)) {
                     if (m_restFrames > 10)
                         m_restFrames = 10;
-                    CVector zeroMove = {0.0f, 0.0f, 0.0f};
+                    CVector zeroMove = CVector(0.0f, 0.0f, 0.0f);
                     m_vecMoveSpeed = zeroMove;
-                    CVector zeroTurn = {0.0f, 0.0f, 0.0f};
+                    CVector zeroTurn = CVector(0.0f, 0.0f, 0.0f);
                     m_vecTurnSpeed = zeroTurn;
                     SkipPhysics();
                     return;
@@ -1514,18 +1514,18 @@ void CTrain::ProcessControl() {
     matrix->pos.z = (float)((rear.z + front.z) * 0.5);
     float height = -collision->m_vecMin.z + train->m_pHandling->m_fSuspensionLowerLimit;
     matrix->pos.z += height;
-    CVector forward = {front.x - rear.x, front.y - rear.y, front.z - rear.z};
+    CVector forward = CVector(front.x - rear.x, front.y - rear.y, front.z - rear.z);
     forward.Normalise();
     if (!(flags & 0x40)) {
         forward.x = -forward.x;
         forward.y = -forward.y;
         forward.z = -forward.z;
     }
-    CVector vertical = {0.0f, 0.0f, 1.0f};
+    CVector vertical = CVector(0.0f, 0.0f, 1.0f);
     CVector right;
-    CrossProduct(&right, &forward, &vertical);
+    right = CrossProduct(forward, vertical);
     right.Normalise();
-    CrossProduct(&vertical, &right, &forward);
+    vertical = CrossProduct(right, forward);
     matrix->right = right;
     matrix->up = forward;
     matrix->at = vertical;
@@ -1564,16 +1564,16 @@ void CTrain::ProcessControl() {
     UpdateSectorEntries();
     m_flags = (m_flags & ~0x50u) | 0x20u;
     CVector currentPosition = *GetPosition();
-    CVector movement = {previousPosition.x - currentPosition.x,
+    CVector movement = CVector(previousPosition.x - currentPosition.x,
                         previousPosition.y - currentPosition.y,
-                        previousPosition.z - currentPosition.z};
-    m_movedDistance = sqrtf(movement.MagnitudeSqrInline());
+                        previousPosition.z - currentPosition.z);
+    m_movedDistance = sqrtf(movement.MagnitudeSqr());
     if (train->field_5b8 & 0x18) {
         float front = collision->m_vecMax.y;
-        CVector probe = {
+        CVector probe = CVector(
             currentPosition.x + matrix->up.x * front + velocity.x * gTimeStep,
             currentPosition.y + matrix->up.y * front + velocity.y * gTimeStep,
-            currentPosition.z + matrix->up.z * front + velocity.z * gTimeStep};
+            currentPosition.z + matrix->up.z * front + velocity.z * gTimeStep);
         MarkPlaybackArea(probe, 3.0f, (CPhysical*)train, false);
     }
     if (!(train->m_vehicleFlagBytes[1] & 0x20))
@@ -1735,12 +1735,12 @@ void CTrain::Teleport(CVector pos, char param_5) {
     if (param_5 != '\0') {
         ((CPlaceable*)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
     }
-    m_moveSpeed[0] = 0;
-    m_moveSpeed[1] = 0;
-    m_moveSpeed[2] = 0;
-    m_turnSpeed[0] = 0;
-    m_turnSpeed[1] = 0;
-    m_turnSpeed[2] = 0;
+    m_vecMoveSpeed.x = 0;
+    m_vecMoveSpeed.y = 0;
+    m_vecMoveSpeed.z = 0;
+    m_vecTurnSpeed.x = 0;
+    m_vecTurnSpeed.y = 0;
+    m_vecTurnSpeed.z = 0;
     WorldAdd((CEntity*)param_1);
     return;
 }

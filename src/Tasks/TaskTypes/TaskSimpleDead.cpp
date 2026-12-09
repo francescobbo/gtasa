@@ -58,9 +58,9 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
         field_c &= ~1;
         if ((ped->m_nPedFlags & 1) || ((ped->m_nPedFlags >> 1) & 1))
             fallen = true;
-        if (((CPed*)FindPlayerPed(0))->field_71c == ped)
+        if (((CPed*)FindPlayerPed(0))->m_pTargetedObject == ped)
             isPlayer = true;
-        else if (FindPlayerPed(1) && ((CPed*)FindPlayerPed(1))->field_71c == ped)
+        else if (FindPlayerPed(1) && ((CPed*)FindPlayerPed(1))->m_pTargetedObject == ped)
             isPlayer = true;
         if (!(field_c & 2) && !ped->m_standingOnEntity && !isPlayer)
             ped->m_flags &= ~1u;
@@ -84,8 +84,8 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
         a->flags &= 0xfff7;
         lean = true;
     } else if ((ped->m_flags & 1) && !(field_c & 2) && (ped->m_nPedFlags & 1) && !ped->m_standingOnEntity &&
-               ((CPed*)FindPlayerPed(0))->field_71c != ped &&
-               (!FindPlayerPed(1) || ((CPed*)FindPlayerPed(1))->field_71c != ped) && !isPlayer) {
+               ((CPed*)FindPlayerPed(0))->m_pTargetedObject != ped &&
+               (!FindPlayerPed(1) || ((CPed*)FindPlayerPed(1))->m_pTargetedObject != ped) && !isPlayer) {
         ped->m_flags &= ~1u;
         lean = true;
     } else if (fallen) {
@@ -100,12 +100,12 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             b = -1.0f;
         else if (b > 1.0)
             b = 1.0f;
-        ped->m_member50c.m_fSlopeRoll = (float)asin(b); // 0x8545b0 is _CIasin (the original; was acos)
+        ped->m_pedIK.m_fSlopeRoll = (float)asin(b); // 0x8545b0 is _CIasin (the original; was acos)
         if (a < -1.0)
             a = -1.0f;
         else if (a > 1.0)
             a = 1.0f;
-        ped->m_member50c.m_fSlopePitch = (float)asin(a);
+        ped->m_pedIK.m_fSlopePitch = (float)asin(a);
     }
     // sic: 0x6e28b0 is CAutomobile's method (Automobile.cpp), and the original calls it with this = the ped
     ((CAutomobile*)ped)->Func_6e28b0();
@@ -131,7 +131,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
                 float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
                 if (d2 < t * t) {
                     o->m_nPedFlags |= 0x10000000;
-                    o->field_750 = 200;
+                    o->m_nDeathTimeMS = 200;
                 }
             }
         }
@@ -166,14 +166,14 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
     if (field_c & 2) {
         ped->m_nPedFlags &= ~3u;
     } else {
-        ped->m_member50c.m_flags |= 8;
+        ped->m_pedIK.m_flags |= 8;
         CVector z;
         z.x = 0.0f;
         z.y = 0.0f;
         z.z = 0.0f;
-        ped->m_moveSpeed[0] = z.x;
-        ped->m_moveSpeed[1] = z.y;
-        ped->m_moveSpeed[2] = z.z;
+        ped->m_vecMoveSpeed.x = z.x;
+        ped->m_vecMoveSpeed.y = z.y;
+        ped->m_vecMoveSpeed.z = z.z;
     }
     return false;
 }

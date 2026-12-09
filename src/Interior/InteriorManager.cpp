@@ -564,14 +564,14 @@ bool InteriorManager_c::IsInteriorEffectVisible(C2dEffectInterior* effect, CEnti
     float p0 = src[0], p1 = src[1], p2 = src[2], p3 = src[3], p4 = src[4], p5 = src[5];
     // the eight corners, as the decomp's stack slots lay them out (inputs to the transform below)
     CVector c[8] = {
-        {p0, p1, p2},
-        {p0, p4, p2},
-        {p3, p4, p2},
-        {p3, p1, p2},
-        {p0, p1, p5},
-        {p0, p4, p5},
-        {p3, p4, p5},
-        {p3, p1, p5},
+        CVector(p0, p1, p2),
+        CVector(p0, p4, p2),
+        CVector(p3, p4, p2),
+        CVector(p3, p1, p2),
+        CVector(p0, p1, p5),
+        CVector(p0, p4, p5),
+        CVector(p3, p4, p5),
+        CVector(p3, p1, p5),
     };
     float mn[3] = {999999.0f, 999999.0f, 999999.0f};
     float mx[3] = {-999999.0f, -999999.0f, -999999.0f};

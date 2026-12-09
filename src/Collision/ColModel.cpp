@@ -257,10 +257,10 @@ void CColModel::MakeMultipleAlloc() {
 // box and sphere, then a deep copy of the data (0x419e70) when this model has data
 // 0x41a540 target: ??4CColModel@@QAEAAV0@ABV0@@Z
 CColModel& CColModel::operator=(const CColModel& m) {
-    m_boundSphereCenter.x = m.m_boundSphereCenter.x;
-    m_boundSphereCenter.y = m.m_boundSphereCenter.y;
-    m_boundSphereCenter.z = m.m_boundSphereCenter.z;
-    m_boundSphereRadius = m.m_boundSphereRadius;
+    m_boundSphere.m_center.x = m.m_boundSphere.m_center.x;
+    m_boundSphere.m_center.y = m.m_boundSphere.m_center.y;
+    m_boundSphere.m_center.z = m.m_boundSphere.m_center.z;
+    m_boundSphere.m_radius = m.m_boundSphere.m_radius;
     m_vecMin.x = m.m_vecMin.x;
     m_vecMin.y = m.m_vecMin.y;
     m_vecMin.z = m.m_vecMin.z;
@@ -439,28 +439,11 @@ void CColDisk::Set(float startRadius, const CVector& start, const CVector& end, 
     this->light = light;
 }
 
-// where the ray from + t * dir meets the sphere (both roots)
-// 0x41ab10
-void CVector::Sum(CVector* p0, CVector* p1) {
-    x = p0->x + p1->x;
-    y = p0->y + p1->y;
-    z = p0->z + p1->z;
-}
+// 0x41ab10 target: ?Sum@CVector@@QAEXABU1@0@Z
 
-// 0x41ab40
-void CVector::Difference(CVector* p0, CVector* p1) {
-    x = p0->x - p1->x;
-    y = p0->y - p1->y;
-    z = p0->z - p1->z;
-}
+// 0x41ab40 target: ?Difference@CVector@@QAEXABU1@0@Z
 
 // 0x41ab70 target: ??XCVector@@QAEAAU0@M@Z
-CVector& CVector::operator*=(float f) {
-    x = f * x;
-    y = y * f;
-    z = f * z;
-    return *this;
-}
 
 void RequestModel_408b00(int id, int flags);         // 0x408b00
 void RemoveModel_408cd0(int id);                     // 0x408cd0

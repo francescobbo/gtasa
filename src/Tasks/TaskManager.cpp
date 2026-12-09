@@ -218,7 +218,6 @@ extern float g_948e18;                                // 0x948e18
 float g_949068_6ac = -0.05f; // 0x949068
 float g_94906c_6ac = 0.02f; // 0x94906c
 extern float g_ca66b4;                                // 0xca66b4
-CVector* DivideVector(CVector* out, const CVector* v, float f); // 0x4102e0 out = v / f
 
 // 0x6acd70
 bool CTaskSimpleJump::ProcessPed(CPed* p) {
@@ -244,7 +243,7 @@ bool CTaskSimpleJump::ProcessPed(CPed* p) {
         return true;
     }
     if (ped->IsPlayer()) {
-        CVector zero = {0.0f, 0.0f, 0.0f};
+        CVector zero = CVector(0.0f, 0.0f, 0.0f);
         CEventSoundQuiet ev((CEntity*)p, 45.0f, -1, &zero);
         GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
     }
@@ -355,7 +354,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
         diff.z = targetPos.z - pedPos->z;
         float distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
 
-        CVector targetVel = {0.0f, 0.0f, 0.0f};
+        CVector targetVel = CVector(0.0f, 0.0f, 0.0f);
         if ((target->m_flags & 4) == 0 &&
             (target->m_flags & 0x40000) == 0) {
             unsigned char tt = target->m_type & 7;
@@ -383,7 +382,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
             scaled.y = diff.y * 0.25;
             scaled.z = diff.z * 0.25;
             CVector vel;
-            ped->m_vecMoveSpeed = *DivideVector(&vel, &scaled, gTimeStep);
+            ped->m_vecMoveSpeed = (vel = ((scaled) / (gTimeStep)));
             float mag = ped->m_vecMoveSpeed.Magnitude();
             if (mag > 0.20000000298023224) {
                 float s = 0.20000000298023224 / mag;
@@ -411,7 +410,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
             }
         } else {
             CVector vel;
-            ped->m_vecMoveSpeed = *DivideVector(&vel, &diff, gTimeStep);
+            ped->m_vecMoveSpeed = (vel = ((diff) / (gTimeStep)));
             ped->m_vecMoveSpeed.x += targetVel.x;
             ped->m_vecMoveSpeed.y += targetVel.y;
             ped->m_vecMoveSpeed.z += targetVel.z;
@@ -444,7 +443,7 @@ check_finish:
             ped->m_vecMoveSpeed.z = m->up.z * 0.05000000074505806 - 0.009999999776482582;
         }
         if (ped->IsPlayer()) {
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             CEventSoundQuiet ev((CEntity*)p, 50.0f, -1, &zero);
             GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
         }

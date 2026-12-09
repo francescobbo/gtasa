@@ -229,13 +229,13 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
             offset += stepAfter;
 
             CVector tmpMin, tmpMax;
-            Multiply3x3_VM(&tmpMin, &bbMin, &mat);
+            tmpMin = Multiply3x3_VM(bbMin, mat);
             CVector worldMin;
             worldMin.x = tmpMin.x + mat.pos.x;
             worldMin.y = tmpMin.y + mat.pos.y;
             worldMin.z = tmpMin.z + mat.pos.z;
 
-            Multiply3x3_VM(&tmpMax, &bbMax, &mat);
+            tmpMax = Multiply3x3_VM(bbMax, mat);
             CVector worldMax;
             worldMax.x = tmpMax.x + mat.pos.x;
             worldMax.y = tmpMax.y + mat.pos.y;
@@ -400,13 +400,13 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
             if (found) {
                 mat.pos.z -= bbMin.z;
                 CVector tmpMin, tmpMax;
-                Multiply3x3_VM(&tmpMin, &bbMin, &mat);
+                tmpMin = Multiply3x3_VM(bbMin, mat);
                 CVector worldMin;
                 worldMin.x = tmpMin.x + mat.pos.x;
                 worldMin.y = tmpMin.y + mat.pos.y;
                 worldMin.z = tmpMin.z + mat.pos.z;
 
-                Multiply3x3_VM(&tmpMax, &bbMax, &mat);
+                tmpMax = Multiply3x3_VM(bbMax, mat);
                 CVector worldMax;
                 worldMax.x = tmpMax.x + mat.pos.x;
                 worldMax.y = tmpMax.y + mat.pos.y;

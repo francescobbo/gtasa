@@ -3183,7 +3183,7 @@ __forceinline void CMenuMgr::MapPageInput_58b040() {
         !g_abbe21[0] && !g_abbe21[3]) {
         if (!this->m_nTargetBlipIndex) {
             AudioEngine.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
-            const CVector position = {this->m_vMousePosX, this->m_vMousePosY, 0.0f};
+            const CVector position = CVector(this->m_vMousePosX, this->m_vMousePosY, 0.0f);
             this->m_nTargetBlipIndex = SetCoordBlip(4, position, 0, 2, "CODEWAY"); // 0x8b0120
             SetBlipSprite(this->m_nTargetBlipIndex, 0x29);
         } else {

@@ -566,14 +566,9 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
     }
 }
 
-// effects quality above 0 and a raster of at least 32 bits depth
-// 0x758680
-void CVector::Cross_OG(CVector* p0, CVector* p1) {
-    x = p0->y * p1->z - p0->z * p1->y;
-    y = p0->z * p1->x - p0->x * p1->z;
-    z = p0->x * p1->y - p1->x * p0->y;
-}
+// 0x758680 target: ?Cross@CVector@@QAEXABU1@0@Z
 
+// effects quality above 0 and a raster of at least 32 bits depth
 // 0x7587a0
 bool Func_7587a0() {
     if (gFx.GetFxQuality() < 1 || gRwCamera->frameBuffer->depth < 0x20)

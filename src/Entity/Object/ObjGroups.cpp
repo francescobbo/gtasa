@@ -367,9 +367,9 @@ void CEscalator::Update() {
             pos.z = p[2].z - t * dir.z;
             o->m_matrix->CMatrix::operator=(matrix);
             o->m_matrix->pos = pos;
-            o->m_moveSpeed[0] = sx;
-            o->m_moveSpeed[1] = sy;
-            o->m_moveSpeed[2] = sz;
+            o->m_vecMoveSpeed.x = sx;
+            o->m_vecMoveSpeed.y = sy;
+            o->m_vecMoveSpeed.z = sz;
             UpdateStep_735(o);
         }
     }
@@ -396,9 +396,9 @@ void CEscalator::Update() {
             CObject* o = objects[n];
             o->m_matrix->CMatrix::operator=(matrix);
             o->m_matrix->pos = pos;
-            o->m_moveSpeed[0] = sx;
-            o->m_moveSpeed[1] = sy;
-            o->m_moveSpeed[2] = sz;
+            o->m_vecMoveSpeed.x = sx;
+            o->m_vecMoveSpeed.y = sy;
+            o->m_vecMoveSpeed.z = sz;
             UpdateStep_735(o);
         }
     }
@@ -425,9 +425,9 @@ void CEscalator::Update() {
             CObject* o = objects[n];
             o->m_matrix->CMatrix::operator=(matrix);
             o->m_matrix->pos = pos;
-            o->m_moveSpeed[0] = sx;
-            o->m_moveSpeed[1] = sy;
-            o->m_moveSpeed[2] = sz;
+            o->m_vecMoveSpeed.x = sx;
+            o->m_vecMoveSpeed.y = sy;
+            o->m_vecMoveSpeed.z = sz;
             UpdateStep_735(o);
         }
     }

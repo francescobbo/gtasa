@@ -69,7 +69,7 @@ void Func_4b3c00();
 // 0x4b7310
 bool CEventAcquaintancePedHateBadlyLit::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!m_AcquaintancePed || ped->field_730 || !ped->IsAlive() || !m_AcquaintancePed->IsAlive() || PedsInSameGroup(ped, m_AcquaintancePed))
+    if (!m_AcquaintancePed || ped->m_pFire || !ped->IsAlive() || !m_AcquaintancePed->IsAlive() || PedsInSameGroup(ped, m_AcquaintancePed))
         return false;
     CEvent* cur = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (cur && cur->GetEventType() == 0x3f && cur->GetSourceEntity() == GetSourceEntity()) {

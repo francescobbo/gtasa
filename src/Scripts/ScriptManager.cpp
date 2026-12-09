@@ -758,7 +758,7 @@ void ProcessScripts() {
     ObjectPool<CPed>* peds = gPedPool;
     for (int i = peds->size; i;) {
         i--;
-        CPed* p = peds->objects + i;
+        CPed* p = ((CPed*)(peds->objects + i));
         if (!(peds->GetFlagsByte(i) & 0x80) && p && p->m_createdBy == 2)
             p->m_intelligence->RecordEventForScript(0, 0);
     }

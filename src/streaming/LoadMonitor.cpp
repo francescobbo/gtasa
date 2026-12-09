@@ -182,11 +182,11 @@ void CLoadMonitor::EndTimer(int i) { m_iCyclesThisFrame[i] += TimerRead() - m_iS
 void CLoadMonitor::EndFrame() {
     CPlayerPed* ped = FindPlayerPed(-1);
     if (ped) {
-        float* v = &ped->m_moveSpeed[0];
+        float* v = &ped->m_vecMoveSpeed.x;
         if (ped->m_nPedFlags & 0x100) {
             CVehicle* veh = ped->m_pVehicle;
             if (veh)
-                v = &veh->m_moveSpeed[0];
+                v = &veh->m_vecMoveSpeed.x;
         }
         float x = v[0] * 50.0f, y = v[1] * 50.0f, z = v[2] * 50.0f;
         m_iCyclesThisFrame[3] = (int)(float)sqrt(y * y + x * x + z * z);

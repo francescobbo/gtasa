@@ -24,12 +24,12 @@ CTask* CTaskComplexUseAttractor::CreateNextSubTask(CPed* p) {
     int t = m_attractor->GetType();
     if (t == 0) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        ped->m_shockValue += (short)(int)(r * 50.0) * 20 + 20;
+        ped->m_nMoneyCount += (short)(int)(r * 50.0) * 20 + 20;
     } else if (t == 3) {
-        if (ped->m_shockValue > 10)
-            ped->m_shockValue -= 10;
+        if (ped->m_nMoneyCount > 10)
+            ped->m_nMoneyCount -= 10;
         else
-            ped->m_shockValue = 0;
+            ped->m_nMoneyCount = 0;
     }
     GetPedAttractorManager()->Func_608fa0(ped, m_attractor);
     return 0;

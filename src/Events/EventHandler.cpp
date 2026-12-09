@@ -70,7 +70,7 @@ static CTask* Task_640c70_4ca(CEntity* other, int time) {
     return t;
 }
 static bool CopFleeCase_4ca(CPed* ped, CEntity* other) {
-    return (ped->field_478 & 0x800) && ((CPed*)other)->m_pedType == 6; // other is a ped (m_pedType, +0x598)
+    return (ped->m_nFourthPedFlags & 0x800) && ((CPed*)other)->m_pedType == 6; // other is a ped (m_pedType, +0x598)
 }
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
 unsigned char BuildObjectDetour(CPed* a, CEntity* b, void* c, void* pts, int d); // 0x611710
@@ -120,7 +120,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
     other->m_intelligence->GetTaskManager()->GetSimplestActiveTask(); // sic: result unused
     CVector* pm = Pos_4c6(me);
     CVector* po = Pos_4c6(other);
-    CVector d = {po->x - pm->x, po->y - pm->y, po->z - pm->z};
+    CVector d = CVector(po->x - pm->x, po->y - pm->y, po->z - pm->z);
     CMatrix* mm = me->m_matrix;
     CMatrix* om = other->m_matrix;
     float d1 = d.y * mm->up.y + d.x * mm->up.x + d.z * mm->up.z;
@@ -141,9 +141,9 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
         if (myGroup == otherGroup) {
             same = true;
             if (other == myLeader)
-                other->field_474 |= 0x80000000;
+                other->m_nThirdPedFlags |= 0x80000000;
             if (me == myLeader)
-                me->field_474 |= 0x80000000;
+                me->m_nThirdPedFlags |= 0x80000000;
         }
         if (other->IsPlayer()) {
             m_SayTask = new CTaskSimpleSay(0x1c, -1);
@@ -177,7 +177,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
                 if (leader && ty && (walk || tx)) {
                     CVector* pl = Pos_4c6(leader);
                     CVector* pp = Pos_4c6(me);
-                    CVector dl = {pp->x - pl->x, pp->y - pl->y, 0.0f};
+                    CVector dl = CVector(pp->x - pl->x, pp->y - pl->y, 0.0f);
                     float dist = dl.Magnitude();
                     if (walk)
                         ((CTaskComplexAvoidOtherPedWhileWandering*)walk)->field_5c |= 2;
@@ -193,7 +193,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
         }
     evade:
         {
-            CVector dir = {mm->up.x, -mm->up.y, 0.0f};
+            CVector dir = CVector(mm->up.x, -mm->up.y, 0.0f);
             dir.Normalise();
             result = new CTaskComplexEvasiveStep((CEntity*)other, &dir);
             goto done;
@@ -537,7 +537,7 @@ void CEventHandler::ComputePedThreatResponse(CEvent* ev, CTask* active, CTask* s
             CVector* p1 = m1 ? &m1->pos : (CVector*)&ped->m_placement;
             CMatrix* m2 = other->m_matrix;
             CVector* p2 = m2 ? &m2->pos : (CVector*)&other->m_placement;
-            CVector d = {p2->x - p1->x, p2->y - p1->y, p2->z - p1->z};
+            CVector d = CVector(p2->x - p1->x, p2->y - p1->y, p2->z - p1->z);
             if (!(d.Magnitude() < r)) {
                 m_EventResponseTask = 0;
                 return;
@@ -621,7 +621,7 @@ void CEventHandler::ComputePotentialPedCollideResponse(CEvent* ev, CTask* active
                     if (t2 && rank < 6) {
                         CVector* a = EntityPos_4cb(ped);
                         CVector* b = EntityPos_4cb(leader);
-                        CVector d = {b->x - a->x, b->y - a->y, 0.0f};
+                        CVector d = CVector(b->x - a->x, b->y - a->y, 0.0f);
                         float d2 = d.MagnitudeSqr();
                         float r = ((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)t2)->radius2;
                         float r2 = r * r;
@@ -637,7 +637,7 @@ void CEventHandler::ComputePotentialPedCollideResponse(CEvent* ev, CTask* active
             return;
         }
         case 0x4b9: {
-            CVector z = {0.0f, 0.0f, 0.0f};
+            CVector z = CVector(0.0f, 0.0f, 0.0f);
             m_EventResponseTask = new CTaskComplexPartnerShove("CompPotPedCollResp", (CPed*)other, 1, 0.5f, 1, z);
             return;
         }
@@ -691,13 +691,13 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
     Func_60f5f0(pedestrian, vehicle, &escape);
 
     const CMatrix& matrix = *vehicle->m_matrix;
-    const float* speed = vehicle->m_moveSpeed;
+    const float* speed = (&vehicle->m_vecMoveSpeed.x);
     float forwardSpeed = speed[1] * matrix.up.y + speed[0] * matrix.up.x + speed[2] * matrix.up.z;
     const CVector& a = corners[forwardSpeed > 0.0f ? 0 : 1];
     const CVector& b = corners[forwardSpeed > 0.0f ? 3 : 2];
     const CVector& currentPos = *EntityPos_4cb(ped);
-    CVector fromEdge = {currentPos.x - (a.x + b.x) * 0.5f, currentPos.y - (a.y + b.y) * 0.5f,
-                        currentPos.z - (a.z + b.z) * 0.5f};
+    CVector fromEdge = CVector(currentPos.x - (a.x + b.x) * 0.5f, currentPos.y - (a.y + b.y) * 0.5f,
+                        currentPos.z - (a.z + b.z) * 0.5f);
     float longitudinal = (float)fabs(fromEdge.y * matrix.up.y + fromEdge.x * matrix.up.x + fromEdge.z * matrix.up.z);
     float lateral = fromEdge.y * matrix.right.y + fromEdge.x * matrix.right.x + fromEdge.z * matrix.right.z;
     const char* lookName = "CompVehiclePotCollResp";
@@ -1499,8 +1499,8 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* ev, CTask* active, C
     if (!veh)
         return;
     CPed* me = ped;
-    me->field_470 &= ~0x8000000;
-    float speed = sqrtf(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] + veh->m_moveSpeed[1] * veh->m_moveSpeed[1] + veh->m_moveSpeed[2] * veh->m_moveSpeed[2]);
+    me->m_nSecondPedFlags &= ~0x8000000;
+    float speed = sqrtf(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x + veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y + veh->m_vecMoveSpeed.z * veh->m_vecMoveSpeed.z);
     float damage = e->m_fDamageIntensity;
     if (e->m_evadeType == 1) {
         CVector dir;
@@ -1510,7 +1510,7 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* ev, CTask* active, C
     if (speed > 0.05f) {
         if (me->IsPlayer() && (me->m_nPedFlags & 1)) {
             CMatrix* m = (CMatrix*)me->m_matrix;
-            float s = me->field_4dc;
+            float s = me->m_fAnimMovingShiftLocalY;
             float fx = s * m->up.x, fy = s * m->up.y, fz = s * m->up.z;
             float d = e->m_impactNormal.y * fy + e->m_impactNormal.x * fx + e->m_impactNormal.z * fz;
             if (d < 0.0f) {
@@ -1527,7 +1527,7 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* ev, CTask* active, C
         } else
             m_EventResponseTask = new CTaskComplexHitPedWithCar((CEntity*)veh, e->m_fDamageIntensity);
         if (me->m_ignoredCollisionEntity != veh)
-            me->field_470 |= 0x8000000;
+            me->m_nSecondPedFlags |= 0x8000000;
         goto done;
     }
     if (!(((me->IsPlayer() && (intptr_t)(ped->m_intelligence)->m_TaskMgr.primary[3]) || !me->IsPlayer()) && simplest && Func_6399d0(simplest))) {
@@ -1695,7 +1695,7 @@ static void Look_4c7(CPed* me, CPed* other) {
 // step out of the way of other, sideways to its heading
 static CTask* Evade_4c7(CPed* other) {
     CMatrix* m = (CMatrix*)other->m_matrix;
-    CVector dir = {-m->up.y, m->up.x, 0.0f};
+    CVector dir = CVector(-m->up.y, m->up.x, 0.0f);
     dir.Normalise();
     return new CTaskComplexEvasiveStep((CEntity*)other, &dir);
 }
@@ -1704,7 +1704,7 @@ static CTask* Evade_4c7(CPed* other) {
 static void KeepToLeader_4c7(CPed* me, CTask* follow, CTask* walk, CTask* t384, CTask* t38b) {
     CVector* pl = Pos_4c6(((CTaskComplexGangFollower*)follow)->field_10);
     CVector* pp = Pos_4c6(me);
-    CVector d = {pp->x - pl->x, pp->y - pl->y, 0.0f};
+    CVector d = CVector(pp->x - pl->x, pp->y - pl->y, 0.0f);
     float dist = d.Magnitude();
     if (walk)
         ((CTaskComplexAvoidOtherPedWhileWandering*)walk)->field_5c |= 2;
@@ -1725,7 +1725,7 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
     CPed* me = ped;
     CVector* pm = Pos_4c6(me);
     CVector* po = Pos_4c6(other);
-    CVector d = {po->x - pm->x, po->y - pm->y, po->z - pm->z};
+    CVector d = CVector(po->x - pm->x, po->y - pm->y, po->z - pm->z);
     CMatrix* mm = me->m_matrix;
     CMatrix* om = other->m_matrix;
     bool frontal = d.y * mm->up.y + d.x * mm->up.x + d.z * mm->up.z >= 0.0f;
@@ -1859,7 +1859,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, CEntity* other) {
             ped->Say(0xb2, 0, 1.0f, 0, 0, 0);
             return;
         case 0x38d:
-            if (ped->field_478 & 0x800) {
+            if (ped->m_nFourthPedFlags & 0x800) {
                 t = FleeCop_4ca(other);
             } else {
                 t = new CTaskComplexFleeEntity(other, false, g_9484c8_4ca, g_8ba790, g_8ba794, 1.0f);
@@ -1974,7 +1974,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
             if (e->m_nAnimID == 0xbf || e->m_nAnimID == 0xc0) {
                 if (simplest && simplest->GetTaskType() == 0xcf) {
                     if (e->m_weaponType == 0x36 && e->response.field_4 + e->response.field_0 > 20.0f) {
-                        CVector dir = {0.0f, 0.0f, 2.0f};
+                        CVector dir = CVector(0.0f, 0.0f, 2.0f);
                         for (int i = 10; i; i--) {
                             CVector pos = *Pos_4c6(ped);
                             pos.x += RandomFloat(-0.5f, 0.5f);

@@ -551,7 +551,7 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
             float top = y + rowHeight * 0.95f;
             float half = width * 0.5f;
             int v = i * 4;
-            CVector quad[] = {{-half, y, 0.0f}, {half, y, 0.0f}, {half, top, 0.0f}, {-half, top, 0.0f}};
+            CVector quad[] = {CVector(-half, y, 0.0f), CVector(half, y, 0.0f), CVector(half, top, 0.0f), CVector(-half, top, 0.0f)};
             const float quadUv[] = {0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f};
             memcpy(vertices + v, quad, sizeof quad);
             memcpy(uv + 2 * v, quadUv, sizeof quadUv);

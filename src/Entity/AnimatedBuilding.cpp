@@ -41,8 +41,8 @@ __forceinline static void LoadColVer234_548(const char* buf, int size, CColModel
     const tColFileHeader234* h = (const tColFileHeader234*)buf;
     col->m_vecMin = h->boundMin;
     col->m_vecMax = h->boundMax;
-    col->m_boundSphereCenter = h->boundCenter;
-    col->m_boundSphereRadius = h->boundRadius;
+    col->m_boundSphere.m_center = h->boundCenter;
+    col->m_boundSphere.m_radius = h->boundRadius;
     unsigned flags = h->flags;
     col->m_flags ^= ((flags >> 1) ^ col->m_flags) & 1;
     if (size - hdr == 0)

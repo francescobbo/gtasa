@@ -15,7 +15,7 @@ bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(CPedGroup* group) {
     CPedGroupMembership* m = &group->membership;
     for (int i = 0; i < 7; i++) {
         CPed* p = m->GetMember(i);
-        if (p && !(p->field_474 & 0x20))
+        if (p && !(p->m_nThirdPedFlags & 0x20))
             return true;
     }
     return false;

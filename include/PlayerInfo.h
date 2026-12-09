@@ -36,7 +36,6 @@ public:
     __declspec(noinline) void GivePlayerParachute(); // 0x5619e0
     __declspec(noinline) void Func_5622f0(class CPtrNode** list, CPed* ped, float x0, float y0, float x1, float y1,
                                           float* bestScore, CVehicle** best); // 0x5622f0
-    void EnterExitButton_562(CPed* ped, int player);
     void LoadPlayerSkin();                   // 0x5625d0 (from GameStartup.cpp)
     void EvaluateCarPosition(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best); // 0x5607a0 (gta-reversed, by behaviour)
     CEntity* Func_5608f0(CPed* ped);                                                           // 0x5608f0 object to pick up in front of the ped
@@ -52,7 +51,7 @@ public:
     int field_cc; // +0xcc a game-time stamp, advanced in whole seconds (read by 0x5626e0)
     unsigned m_nVehicleTimeCounter; // +0xd0 gta-reversed (CAutomobile stores the game time here; the layout +0xd8/+0xdc below matches gta-reversed)
     char field_d4; // +0xd4 read by 0x5626e0 (the vehicle-time branch)
-    char m_enterExitLatch; // +0xd5 the enter/exit button latch (0x5626e0, EnterExitButton_562)
+    char m_enterExitLatch; // +0xd5 the enter/exit button latch (0x5626e0)
     char pad_d6[2];
     CVehicle* m_pLastTargetVehicle; // +0xd8 a registered reference (0x560750 replaces it: CleanUpOldReference, RegisterReference) (gta-reversed, by use)
     unsigned char m_nPlayerState; // +0xdc gta-reversed ePlayerState (0 playing; the script condition on it, see TheScripts.cpp)

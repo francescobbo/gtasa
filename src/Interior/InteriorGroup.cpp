@@ -313,14 +313,14 @@ bool InteriorGroup_c::ArePathsLoaded() {
     float* p = &gModelInfos[param_1->m_pEntity->m_modelIndex]->m_pColModel->m_vecMin.x; // the col model starts with the box's six floats
     float x0 = p[0], y0 = p[1], z0 = p[2], x1 = p[3], y1 = p[4], z1 = p[5];
     CVector box[8] = {
-        {x0, y0, z0},
-        {x0, y1, z0},
-        {x1, y1, z0},
-        {x1, y0, z0},
-        {x0, y0, z1},
-        {x0, y1, z1},
-        {x1, y1, z1},
-        {x1, y0, z1},
+        CVector(x0, y0, z0),
+        CVector(x0, y1, z0),
+        CVector(x1, y1, z0),
+        CVector(x1, y0, z0),
+        CVector(x0, y0, z1),
+        CVector(x0, y1, z1),
+        CVector(x1, y1, z1),
+        CVector(x1, y0, z1),
     };
     CVector out;
     float minX = 999999.0f, minY = 999999.0f, minZ = 999999.0f;
@@ -542,7 +542,7 @@ void InteriorGroup_c::SetupPaths() {
 // The SEH frame of the original is not drafted.
 void InteriorGroup_c::SetupHousePeds() {
     InteriorGroup_c* param_1 = this;
-    CVector local_30 = {0, 0, 0};
+    CVector local_30 = CVector(0, 0, 0);
     CVector* puVar2;
     int iVar3, iVar7;
     float fVar4;
@@ -805,7 +805,7 @@ void InteriorGroup_c::UpdateOfficePeds() {
 
     {
         CEntity* inner = Entity();
-        CVector posBuf = {0, 0, 0};
+        CVector posBuf = CVector(0, 0, 0);
         CVector* p;
         int n;
         int half;

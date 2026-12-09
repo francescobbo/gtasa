@@ -359,7 +359,7 @@ CTask* CTaskComplexStealCar::CreateNextSubTask(CPed* p) {
             return 0;
         r = new CTaskComplexCarDriveMissionFleeScene(field_c);
         if (ped->m_pedType == 0x14)
-            ped->field_478 |= 0x800;
+            ped->m_nFourthPedFlags |= 0x800;
         if (ped->m_pedType == 0x14) {
             CVehicle* veh = ped->m_pVehicle;
             veh->m_vehicleLowerFlagBytes[2] |= 8;
@@ -524,7 +524,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
     }
     v = *veh;
     if (v->m_nVehicleType == 9 || v->m_nVehicleSubType == 2 || v->m_modelIndex == 0x213)
-        ped->field_478 |= 0x100000;
+        ped->m_nFourthPedFlags |= 0x100000;
     if (ped->IsPlayer() && (*veh)->m_driver == ped) {
         CPad* pad = ((CPlayerPed*)ped)->GetPad();
         if (gCheatActive[73] && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && (*veh)->CanPedLeanOut(ped)) {

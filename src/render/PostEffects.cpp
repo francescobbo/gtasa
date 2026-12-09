@@ -672,7 +672,7 @@ void Func_7404e0(CPed* ped) {
         return;
     float r = g_94d1ec[0], g = g_94d1ec[1], b = g_94d1ec[2], a = g_94d1ec[3];
     if (ped->m_pedState == 0x37) {
-        int t = gTimeMs - ped->field_750;
+        int t = gTimeMs - ped->m_nDeathTimeMS;
         if (t < 0)
             t = -t;
         float d = (float)(t / 10000.0);

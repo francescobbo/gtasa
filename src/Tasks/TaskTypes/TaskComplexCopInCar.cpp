@@ -208,7 +208,7 @@ CTask* CTaskComplexCopInCar::CreateNextSubTask(CPed* p) {
         HoldSub_6bd510(t);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
-    if ((t->m_Suspect->field_474 & 0x40) != 0)
+    if ((t->m_Suspect->m_nThirdPedFlags & 0x40) != 0)
         return 0;
     if ((t->m_Suspect->m_nPedFlags & 0x100) == 0 || t->m_Suspect->m_pVehicle == t->field_c) {
         HoldSub_6bd510(t);
@@ -389,7 +389,7 @@ CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* p) {
     CPed* P = p;
     if (t->m_PedToArrest == 0)
         return 0;
-    if ((t->m_PedToArrest->field_474 & 0x40) != 0 && t->m_pSubTask->GetTaskType() != 0x44c) {
+    if ((t->m_PedToArrest->m_nThirdPedFlags & 0x40) != 0 && t->m_pSubTask->GetTaskType() != 0x44c) {
         if (t->m_pSubTask->GetTaskType() != 0x38b)
             return (CTask*)(intptr_t)(t->Func_6ba090(0x38b, P));
         if (((CTaskComplexSeekEntityStandard*)t->m_pSubTask)->bit2 == 0)

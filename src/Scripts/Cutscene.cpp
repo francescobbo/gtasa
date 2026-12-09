@@ -465,12 +465,12 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         Func_5c9e50(&gCutFov_c4ed4c, fov, t, &ix[0]);
         // the frame tail (below) is written out in both branches: the original repeats it (two copies, 2 Normalise + 2 CrossProduct each)
         this->m_vecTargetCoorsForFudgeInter = *front;
-        CVector d = {front->x - src->x, front->y - src->y, front->z - src->z};
+        CVector d = CVector(front->x - src->x, front->y - src->y, front->z - src->z);
         *front = d;
         front->Normalise();
         CVector right, t2;
-        right = *CrossProduct(&t2, up, front);
-        *up = *CrossProduct(&t2, front, &right);
+        right = (t2 = CrossProduct(*(up), *(front)));
+        *up = (t2 = CrossProduct(*(front), right));
         up->Normalise();
         this->m_fFOV = gCutFov_c4ed4c;
     } else if (total <= t) {
@@ -492,12 +492,12 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
         ix[1] = 0;
         ix[0] = 0;
         this->m_vecTargetCoorsForFudgeInter = *front;
-        CVector d = {front->x - src->x, front->y - src->y, front->z - src->z};
+        CVector d = CVector(front->x - src->x, front->y - src->y, front->z - src->z);
         *front = d;
         front->Normalise();
         CVector right, t2;
-        right = *CrossProduct(&t2, up, front);
-        *up = *CrossProduct(&t2, front, &right);
+        right = (t2 = CrossProduct(*(up), *(front)));
+        *up = (t2 = CrossProduct(*(front), right));
         up->Normalise();
         this->m_fFOV = gCutFov_c4ed4c;
     } else {
@@ -558,7 +558,7 @@ void Func_5ca990() {
         int id;
         if (!GetModelInfoByName(r->name, &id))
             continue;
-        CVector pos = {r->x, r->y, r->z};
+        CVector pos = CVector(r->x, r->y, r->z);
         short count;
         CEntity* found[32];
         Func_57def0(id, &pos, 1.5f, true, &count, 0x20, found, true, false, false, true, true);
@@ -751,14 +751,14 @@ RpAtomic* Func_5cb000(RpAtomic* atomic, void* data) {
 // 0x5cb0b0
 void Func_5cb0b0(RwObject* clump, int model) {
     CColModel* cm = &gCutColModels[model - 300];
-    float old = cm->m_boundSphereRadius;
+    float old = cm->m_boundSphere.m_radius;
     float r = old;
     RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_5cb000, &r);
     if (old < 20.0f)
         old = 20.0f;
     if (old < r)
         r = old;
-    cm->m_boundSphereRadius = r;
+    cm->m_boundSphere.m_radius = r;
     cm->m_vecMin.x = cm->m_vecMin.y = cm->m_vecMin.z = -r;
     cm->m_vecMax.x = r;
     cm->m_vecMax.y = r;
@@ -772,7 +772,7 @@ CCutsceneObject* Func_5cb180(int model) {
     if ((unsigned)(model - 300) < 0x14) {
         CColModel* cm = &gCutColModels[model - 300];
         gModelInfos[model]->SetColModel(cm, false);
-        cm->m_boundSphereRadius = 0.0f;
+        cm->m_boundSphere.m_radius = 0.0f;
         Func_5cb0b0(gModelInfos[model]->m_pRwObject, model);
     }
     CCutsceneObject* o = new CCutsceneObject; // CObject::operator new (0x5b90b0), 0x19c

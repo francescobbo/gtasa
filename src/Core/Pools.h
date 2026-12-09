@@ -1,16 +1,16 @@
 #pragma once
 #include "Pool.h"
 #include "Ped.h"
+#include "CopPed.h"
 #include "Vehicle.h"
 #include "Object.h"
 #include "Building.h"
 #include "Dummy.h"
 // The entity pools: one ObjectPool<T> each, one global each (the pool pointers in .data).
-// Names of the globals are ours; the element types follow gta-reversed (CPools::ms_pPedPool is a
-// CPool<CPed, CPlayerPed>, ms_pVehiclePool a CPool<CVehicle, CHeli>, ms_pObjectPool a
-// CPool<CObject, CCutsceneObject>): the slot is the size of the largest class, so the element type here
-// has that size (0x7c4 ped, 0xa18 vehicle, 0x19c object). The pool has no vtable; its handle functions
-// (GetAtRef/GetRef) are in Pool.h.
+// Names of the globals are ours. Each pool exposes a base type but its storage
+// must fit the largest derived class: ObjectPool<CPed> uses CCopPed slots through
+// ObjectPoolStorage (0x7c4 on x86). The vehicle/object storage types are already
+// CVehiclePoolSlot (0xa18) and CCutsceneObject (0x19c). Handle functions are in Pool.h.
 
 #include "VehiclePoolSlot.h" // CVehiclePoolSlot: the vehicle pool's 0xa18-byte slot
 

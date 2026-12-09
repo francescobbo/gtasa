@@ -2,27 +2,27 @@
 00401000 00403e00     31  ?     Core/RC5.cpp  (RC5-shaped cipher 0x403638/0x4036c1, two accessors); boundary unproven: objmap low confidence
 00403e00 0040418d     24  done  CBuilding  CBuilding (all 24 MATCH; 0x403ec0 missing from functions.tsv) [src/Entity/Building.cpp]
 0040418d 00404350      5  wip   Rect.cpp  (5 annotated) CRect methods (gta-reversed Rect.cpp hooks 0x404200, 0x404260, 0x404290); split from Core/Rect.cpp; the header stays in include/Rect.h (shared)
-00404350 004043a0      3  wip   Core/VectorHelpers.cpp  Min, CVector::Func_404370, CVector2D copy ctor; boundary unproven (objmap low)
+00404350 004043a0      3  wip   Core/VectorHelpers.cpp  Min, CVector default ctor (header-defined; 0x404370 emitted copy pending, accepted MATCH loss), CVector2D copy ctor; boundary unproven (objmap low)
 004043f0 00404458      4  wip   Entity/EntityAccessors.cpp  CEntity accessors 0x4043f0-0x404450; boundary unproven (objmap low)
 004044d0 00404560      5  wip   streaming/StreamingRequests.cpp  IsModelLoaded, GetModelFlags, IPL request/remove/flags; boundary unproven (objmap low)
 004045c0 004045c1      1  wip   Core/QuadTreeNode.cpp  CQuadTreeNode scalar deleting dtor; boundary unproven (objmap low); trace: 4 hit, not ours
 004045f0 004063e0     54  wip   streaming/IplStore.cpp  (28 annotated) IPL store, including the mission IPL availability check (0x4056f0)
 004063e0 00406de0     16  wip   streaming/CdStream.cpp  CD stream: file table, channel table, request ring, reader thread (gta-reversed CdStreamInfo.cpp; one object by address run; start: high objmap boundary); trace: 4 hit, not ours
-00406de0 004071e0     24  wip   streaming/MiscHelpers.cpp  (24 annotated) trivial helpers and getters of several classes; objmap high confidence: 0x4063e0-0x4071e0 is one object, so one file; name is a theme
-004071e0 0040ff50    145  wip   streaming/Streaming.cpp  model streaming, regional ped model lookup (0x408000); zone car query, per-frame car streaming, sector accessors and upgrade wrappers match; sector eviction and zone car request helpers match
+00406de0 004071e0     24  wip   streaming/MiscHelpers.cpp  (24 annotated) trivial helpers and getters of several classes; objmap high confidence: 0x4063e0-0x4071e0 is one object, so one file; name is a theme; CVector three-float ctor/Magnitude2D/operator-=/MagnitudeSqr header-defined, emitted copies 0x406ea0/0x406ec0/0x406f00/0x406f30 pending (accepted MATCH losses)
+004071e0 0040ff50    145  wip   streaming/Streaming.cpp  model streaming, regional ped model lookup (0x408000); zone car query, per-frame car streaming, sector accessors and upgrade wrappers match; sector eviction and zone car request helpers match; CVector::Magnitude header-defined, emitted copy 0x408600 pending (accepted MATCH loss)
 004086d0 00408720      1  wip   streaming/TxdParentLookup.cpp  txd parent slot (0x4086d0); called from 0x409ef0 in Streaming.cpp; split out by the inlining trial (unproven boundary)
-0040ff50 00419b40    113  wip   Collision/CollisionTests.cpp  (91 annotated) collision helpers, including swept-sphere tests; boundary unproven: objmap low confidence, kept as one file (theme name); CColBox::Set (0x410040) moved out to Collision/ColBox.cpp (row below)
+0040ff50 00419b40    113  wip   Collision/CollisionTests.cpp  (91 annotated) collision helpers, including swept-sphere tests; boundary unproven: objmap low confidence, kept as one file (theme name); CColBox::Set (0x410040) moved out to Collision/ColBox.cpp (row below); CVector arithmetic/DotProduct header-defined, emitted copies 0x4102b0/0x410410 pending (accepted MATCH losses)
 00410040 00410080      1 wip   Collision/ColBox.cpp  CColBox::Set (0x410040, MATCH); unproven boundary: 0x418950 (TestSphereEntity) calls it, our build inlined it (inlining trial)
 00419b40 00419d70      8  wip   Plugins/CollisionPlugin.cpp  collision RW plugin callbacks, SetColModelInfo; boundary unproven: objmap medium
-00419d70 0041b080     38  wip   Collision/ColModel.cpp  CColData (0x419d70-0x41a480) and CColModel (0x41a480-0x41b080) in one TU (the CColData ctor must be visible to the inlined new/copy in CColModel); CColSphere/CColDisk/CColPoint, CVector ops; boundary unproven: objmap medium/low
+00419d70 0041b080     38  wip   Collision/ColModel.cpp  CColData (0x419d70-0x41a480) and CColModel (0x41a480-0x41b080) in one TU (the CColData ctor must be visible to the inlined new/copy in CColModel); CColSphere/CColDisk/CColPoint, CVector ops; boundary unproven: objmap medium/low; CVector::Sum/Difference/operator*= header-defined, emitted copies 0x41ab10/0x41ab40/0x41ab70 pending (accepted MATCH losses)
 0041b0e0 0041c331     70  wip   Collision/ColStore.cpp  collision store, mission collision availability, global col models (0x89xxxx data), ObjectPool<CColDef>; boundary unproven: objmap low; 0x41b080–0x41b0c0 tail is in Collision/ColModel.cpp
 0041c350 0041c750      4  wip   Collision/ColTrianglePlane.cpp  CColTrianglePlane::Set, FreeSharedCollision, CTrainNode accessors; boundary unproven
 0041c750 0041cd40     22  wip   Entity/Vehicle/AutoPilot.cpp  CAutoPilot (AdvanceRoute, ModifySpeed), CPathFind, small vehicle helpers; boundary unproven
 0041cd40 00421900     38  wip   Entity/Vehicle/SimpleBikeAI.cpp  UpdateSimpleBikeAI and its vehicle/placeable helpers; boundary unproven: objmap low
-00421900 00422040     31  wip   Path/PathFindHelpers.cpp  CAutoPilotNodeAddress, CPathNode, CPathFind with camera/timer helpers; boundary unproven: objmap low
+00421900 00422040     31  wip   Path/PathFindHelpers.cpp  CAutoPilotNodeAddress, CPathNode, CPathFind with camera/timer helpers; boundary unproven: objmap low; CVector::Set header-defined, emitted copy 0x421c80 pending (accepted MATCH loss)
 00422040 004221c6     15  class CEventAcquaintancePedHate  CEventAcquaintancePedHate,CEventEditableResponse
 004221c6 00422340      6  wip   Entity/Ped/MentalState.cpp  CMentalState/CPedIntelligence anger, CCompressedFloatPair, CVehicleModelInfo fragments; boundary unproven: objmap low
-00422340 00422467      9  wip   Tasks/TaskTypes/TaskComplexLeaveAnyCar.cpp  (9 annotated) CTaskComplex,CTaskComplexLeaveAnyCar
+00422340 00422467      9  wip   Tasks/TaskTypes/TaskComplexLeaveAnyCar.cpp  (9 annotated) CTaskComplex,CTaskComplexLeaveAnyCar; LeaveAnyCar dtor header-defined, emitted body MATCH
 00422467 004224e0      1  wip   Models/AtomicModelInfoFlags.cpp  CAtomicModelInfo flag test; boundary unproven (objmap low; may be TaskComplexLeaveAnyCar)
 004224e0 00427520     48  wip   Entity/Vehicle/CarCtrl.cpp  kept-car registration, road collision availability, and steering speed and footprint checks
 00427520 00439140     72  wip   TrafficObstacles.cpp, CarAISteering.cpp, HeliAI.cpp, CarRoadLinks.cpp, CarGeneration.cpp, PathSteering.cpp  car generation, path steering, nearby road-link search, and obstacle avoidance (split by class runs: 0x427520 TrafficObstacles, 0x4288a0 CarAISteering, 0x42b4a0 HeliAI, 0x42d290 CarRoadLinks, 0x431fb0 CarGeneration, 0x4347f0 PathSteering); including traffic collision prediction and the vehicle autopilot mission scan at 0x42e090
@@ -44,10 +44,10 @@
 00464ef0 00465600     10  wip   World/Restart.cpp  (7 annotated) start: high objmap boundary; trace: 2 hit, not ours; matrix translation wrapper 0x4655c0 matches
 00465600 00466292     12  wip   Tasks/TaskTypes/TaskComplexWanderCop.cpp  (4 annotated) CTaskComplexWanderCop
 00466360 00467d80      2  wip   Path/RoadBlocks.cpp  CreateRoadBlockBetween, GenerateRoadBlocks (address range, Boundary unproven); 0 of 2 match
-00467d80 00468400     34  wip   Path/Routes.cpp  CPointRoute/CPatrolRoute/CNodeRoute pools, camera/vector/script one-liners by address (theme, Boundary unproven); 33 of 34 match
+00467d80 00468400     34  wip   Path/Routes.cpp  CPointRoute/CPatrolRoute/CNodeRoute pools, camera/vector/script one-liners by address (theme, Boundary unproven); formerly 33 of 34 match; CVector::Set header-defined, emitted copy 0x4681d0 pending (accepted MATCH loss)
 00468400 00468620     15  wip   Tasks/TaskTypes/CTaskSimpleNone.cpp  CTaskSimpleNone and CTaskSimpleFinishBrain (FinishBrain lives here now, not in Routes.cpp); Boundary unproven
 00468620 0046f3a0     ~150 wip   Scripts/ScriptManager.cpp  script system, interleaved by class with: MissionCleanup.cpp (CMissionCleanup), StuckCarCheck.cpp (CStuckCarCheck, CUpsideDownCarCheck), DecisionMakers.cpp (CDecisionMaker), PlacedSlotParams.cpp (0x46f1d0-0x46f370), Scripts/RunningScript.cpp (CRunningScript), Scripts/ScriptCommands.cpp (ProcessCommands0To99/100To199/200To299); Boundary unproven; split by class (mangled names), ranges interleave
-0046f3a0 004724f0     67  wip   Scripts/ScriptBrainsAndTaskHelpers.cpp  one address run, boundary unproven; a split by class was tried and failed (emitted template and dtor functions need their users in the same TU); (46 annotated) CEntitySeekPosCalculator,CEntitySeekPosCalculatorStandard,CTaskComplexClimb,CTaskSimpleCarDriveTimed,CTaskSimpleSetCharDecisionMaker; script car predicates and task sequence helpers match
+0046f3a0 004724f0     67  wip   Scripts/ScriptBrainsAndTaskHelpers.cpp  one address run, boundary unproven; a split by class was tried and failed (emitted template and dtor functions need their users in the same TU); (46 annotated) CEntitySeekPosCalculator,CEntitySeekPosCalculatorStandard,CTaskComplexClimb,CTaskSimpleCarDriveTimed,CTaskSimpleSetCharDecisionMaker; script car predicates and task sequence helpers match; PointInfo default ctor header-defined (0x470240 body no longer emitted, accepted)
 004724f0 00472860      3  wip   Scripts/Brains.cpp; CBrains start/request/waiting-list code (boundary unproven); vehicle check helpers match
 00472860 004747b0      1  wip   Scripts/RunningScriptCommands1800.cpp  CRunningScript::ProcessCommands1800To1899 (one function; the object boundary before it is unproven)
 004747b0 004756df      4  wip   Tasks/TaskTypes/TaskComplexSeekEntityStandard.cpp  CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> Clone (MATCH), slots 8-10 (partial; template in include/tasks/TaskComplexSeekEntity.h)
@@ -209,7 +209,7 @@
 0054f8d0 00550000  99  wip   src/platform/Pad.cpp  CPad, CControllerState, CKeyboardState, CMouseControllerState (input); Boundary: unproven: objmap low
 00552e00 00553130   20  wip   src/Entity/EntityFlags.cpp  CEntity flag setters, CPhysical flags, CEntryInfoNode, CColData; Boundary: unproven
 0055fcb0 00560620    4  wip   src/Core/MatrixLink.cpp  CMatrixLinkList init and CPlaceable::SetMatrix; Boundary: unproven: objmap low
-005606d0 005608f0   27  wip   src/Entity/Ped/PlayerInfo.cpp  CPlayerInfo methods (0x5606d0-0x5648d0 interleaved with FindPlayer); Boundary: unproven: objmap low at 0x560fe0
+005606d0 005608f0   27  wip   src/Entity/Ped/PlayerInfo.cpp  CPlayerInfo methods (0x5606d0-0x5648d0 interleaved with FindPlayer); Boundary: unproven: objmap low at 0x560fe0; 5626e0 enter/exit block restored (no separate helper), internal 5637ff marker corrected; focused calldiff now 9 COUNT only, all 14 MATCHes preserved
 00560ce0 00561100   11  wip   src/Entity/Ped/FindPlayer.cpp  FindPlayer* helpers and FindMapPlayerPosition; Boundary: unproven: objmap low
 00561a10 00561d40    2  wip   src/Camera/Crosshair.cpp  CCrosshair::Func_561a10 and Func_561d40 (aim overlay)
 00562610 00564830    5  wip   src/Entity/Ped/PlayerPedData.cpp  CPlayerPedData and CWanted::Func_562650
@@ -246,7 +246,9 @@
 005a6240 005a67e0     26  wip   src/Interior/FurnitureClasses.cpp  furniture classes FurnitureGroup_c, FurnitureItem, FurnitureSubGroup_c, Furniture_c, FurnitureManager_c; 23/26 match
 005a67e0 005a6b10      5  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): placement and goto points, 0x5a67e0-0x5a6b10; 0x5a6b10-0x5a6c70 is InteriorTiles.cpp
 005a6b10 005a6c70      2  wip   src/Interior/InteriorTiles.cpp  Interior_c::CheckTilesEmpty (0x5a6b10), Interior_c::SetTilesStatus (0x5a6ba0); boundary unproven (inlining trial: the original calls them from 0x5a70f0 and 0x5a9920); own object
-005a6c70 005aa1a0     25  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): tiles, placement, AddPickups, Exit, IsVisible; 5/31 match (before the tile split)
+005a6c70 005a82c0     15  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): tiles, AddPickups, Exit, IsVisible; furniture helper separated below
+005a82c0 005a8890      1  wip   src/Interior/InteriorFurniture.cpp  Interior_c::Func_5a82c0 places furniture (name inferred); boundary inferred: 5a8890/5a8aa0/5a9920 retain calls in original, inline it when co-located; splitting removes 54 calldiff findings, preserves all 5 prior MATCHes and callee bytes/52 relocations
+005a8890 005aa1a0      8  wip   src/Interior/Interior.cpp  Interior_c (Interior.h): furniture callers, PlaceObject, ResetTiles, Init, GetBoundingBox, FurnishBedroom
 005aa1a0 005ac600     26  wip   src/Interior/InteriorGroup.cpp  InteriorGroup_c (RTTI class); 14/26 match
 005ac600 005adf40      7  wip   src/Interior/InteriorFurnish.cpp  unproven: Interior_c kitchen and lounge furnishing between two InteriorGroup_c runs; 0/7 match
 005adf40 005af210     29  wip   src/Interior/InteriorManager.cpp  InteriorManager_c (RTTI class); the empty InteriorGroup_c ctor and dtor open the run; 20/29 match
@@ -255,7 +257,7 @@
 005b0420 005b0b80      4  wip   src/Interior/InteriorShop.cpp  unproven: Interior_c shop furnishing (FurnishShop, Shop_FurnishEdges, Shop_FurnishAisles, Shop_AddShelfInfo); 0/4 match
 005b0b80 005b27a0     44  wip   src/Core/Matrix.cpp  CMatrix (Matrix.h) with CCompressedMatrix (Decompress, Compress) in one run; kept together because Func_5b2530 needs the CMatrix dtor and InvertMatrix of the same TU; 33/44 match
 005b27a0 005b3160     10  wip   src/Core/Quaternion.cpp  CQuaternion (Quaternion.h); 7/10 match; also 0x4dbc80 CQuaternion::Normalise (unproven boundary: the aggregate's 0x4dd2a0 calls it, our build inlined it)
-005b3160 005b3470      8  done  src/Core/Vector.cpp  CVector helpers (matrix x vector, CrossProduct, Normalise, NormaliseAndMag), all 8 MATCH; CrossProduct (0x5b3220) is called from CCompressedMatrix::Decompress in Matrix.cpp
+005b3160 005b3470      8  wip   src/Core/Vector.cpp  CVector helpers (matrix x vector, CrossProductTo, Normalise); FromMultiply3x3/NormaliseAndMag header-defined, emitted copies 0x5b31c0/0x5b33f0 pending (accepted MATCH losses); remaining 6 MATCH; CrossProductTo (0x5b3220) is called from CCompressedMatrix::Decompress in Matrix.cpp
 005b3470 005b3620      6  wip   src/Core/AnimBlendCallbacks.cpp  unproven: the animation callback table gAnimBlendCallbacks (0x943410) and its users; 5/6 match
 005b3620 005b3832      9  wip   src/Network/NetworkPC.cpp  CNetworkPC (NetworkPC.h, BugstarInterface.h) with the CBugstarNetwork deleting dtor 0x5b3620 and the WSAStartup pair 0x5b3670/0x5b3690 (unproven, same run); 8/9 match
 005b3832 005b58f0     21  wip   BreakManager [src/Breakable/BreakManager.cpp]  (9 annotated; the acos wrapper 0x5b3840 is kept by address adjacency, unproven); slice3 bring-up (mostly behavioural)
@@ -304,12 +306,12 @@
 005fa920 005fa9e0      2  class CAEPedAudioEntity  AEPedAudioDtors [src/Audio/Entities/AEPedAudioDtors.cpp]  destructors of CAEPedAudioEntity and CAEPedWeaponAudioEntity
 005faa00 005fc40e     69  wip   Entity/Ped/PedMethods.cpp  (46 annotated) CEventSoundQuiet and walk animation speed; slice3 bring-up (mostly behavioural)
 005fc40e 005fe210     10  wip   PedMovement [src/Entity/Ped/PedMovement.cpp]  (3 annotated); slice3 bring-up (mostly behavioural)
-005fe210 00605a20     69  class CPed  CPed [src/Entity/Ped/Ped.cpp]  (36 annotated); slice3 bring-up (mostly behavioural): 0x5ff2b0/0x5ff490 static (foot position in esi in the original); five additional pedestrian methods match; weapon slots and head-clump attachment helpers match
+005fe210 00605a20     69  class CPed  CPed [src/Entity/Ped/Ped.cpp]  (36 annotated); slice3 bring-up (mostly behavioural): 0x5ff2b0/0x5ff490 static (foot position in esi in the original); five additional pedestrian methods match; weapon slots and head-clump attachment helpers match; CPed 47 fields renamed from corroborated reference/behaviour, affected code/data unchanged; base79c and derived cop/player tails separated; pool keeps raw cop-sized storage
 00605a20 00606350     39  wip   PedAttractorQueues [src/Entity/Ped/PedAttractorQueues.cpp]  CPedTaskPair, CPedAttractor and CPedShelterAttractor methods, std::vector instances (unproven: named by content)
 00606350 0060ba50    217  class Entity/Ped/PedAttractor.cpp  CPedAtmAttractor,CPedAttractor,CPedLookAtAttractor,CPedParkAttractor,CPedPizzaAttractor,CPedScriptedAttractor,CPedSeatAttractor,CPedShelterAttractor,CPedStepAttractor,CPedStopAttractor,CPedTriggerScriptAttractor,std::bad_alloc
-0060ba50 00611790     63  wip   Entity/Ped/PedObstacleRouting.cpp  (37 annotated) pedestrian obstacle routing, model line-of-sight check at 0x60ed80
+0060ba50 00611790     63  wip   Entity/Ped/PedObstacleRouting.cpp  (37 annotated) pedestrian obstacle routing, model line-of-sight check at 0x60ed80; CVector::Scale header-defined, emitted copy 0x60d090 pending (accepted MATCH loss)
 0060bd00 0060bd80      1  wip   Entity/Ped/PedSay.cpp  CPed::Say (59b MATCH); boundary unproven: called by 0x60c060 CPed::HandleHitByVehicle, separate object from PedObstacleRouting.cpp (inlining trial)
-00611790 00614135     87  class Entity/Ped/PedGroupTaskAllocation.cpp  CEventCreatePartnerTask,CEventPlayerCommandToGroupAttack,CPedGroupDefaultTaskAllocatorChat,CPedGroupDefaultTaskAllocatorFollowAnyMeans,CPedGroupDefaultTaskAllocatorFollowLimited,CPedGroupDefaultTaskAllocatorRandom,CPedGroupDefaultTaskAllocatorSitInLeaderCar,CPedGroupDefaultTaskAllocatorStandStill,CTaskAllocatorKillThreatsBasicRandomGroup,CTaskComplexBeStill,CTaskSimpleChat,CTaskSimpleWaitUntilLeaderAreaCodesMatch; drive-by allocator factory at 0x613550
+00611790 00614135     87  class Entity/Ped/PedGroupTaskAllocation.cpp  CEventCreatePartnerTask,CEventPlayerCommandToGroupAttack,CPedGroupDefaultTaskAllocatorChat,CPedGroupDefaultTaskAllocatorFollowAnyMeans,CPedGroupDefaultTaskAllocatorFollowLimited,CPedGroupDefaultTaskAllocatorRandom,CPedGroupDefaultTaskAllocatorSitInLeaderCar,CPedGroupDefaultTaskAllocatorStandStill,CTaskAllocatorKillThreatsBasicRandomGroup,CTaskComplexBeStill,CTaskSimpleChat,CTaskSimpleWaitUntilLeaderAreaCodesMatch; drive-by allocator factory at 0x613550; WaitUntilLeaderAreaCodesMatch ctor/dtor header-defined; caller 615490 now MATCH
 00614135 00614eb0     13  ?     unit_614135
 00614eb0 00617381     32  class Entity/Ped/PedGroupResponses.cpp  group event responses: CFormation, CPedGroupMembership, CPedGroup (0x615940 group stare response)
 00617381 0061aec0     53  class Entity/Ped/PedIK.cpp  CPedIK (9 functions); also group, placer, id-match and decision-param methods (one object, unproven split)
@@ -319,7 +321,7 @@
 0061b0e7 0061b0f0      0  ?     unit_61b0e7
 0061b0f0 0061b1c7      5  class CEventScriptedAttractor  CEventScriptedAttractor
 0061b1c7 0061b1d0      0  ?     unit_61b1c7
-0061b1d0 0061bb76     72  class Events/EventPedReactionOverrides.cpp  CEventAcquaintancePedDislike,CEventAcquaintancePedHateBadlyLit,CEventAcquaintancePedLike,CEventAcquaintancePedRespect,CEventEscalator,CEventHealthLow,CEventHealthReallyLow,CEventHighAngerAtPlayer,CEventLowAngerAtPlayer,CEventOnFire,CEventSeenCop
+0061b1d0 0061bb76     72  class Events/EventPedReactionOverrides.cpp  CEventAcquaintancePedDislike,CEventAcquaintancePedHateBadlyLit,CEventAcquaintancePedLike,CEventAcquaintancePedRespect,CEventEscalator,CEventHealthLow,CEventHealthReallyLow,CEventHighAngerAtPlayer,CEventLowAngerAtPlayer,CEventOnFire,CEventSeenCop; Low/HighAnger constructors header-defined, emitted 18-byte bodies still MATCH
 0061bc00 0061c5c0     11  wip   Entity/Ped/EntityScanner.cpp  (was Entity/Ped/PedIntelligenceCore.cpp; entity/vehicle/ped/object scanners and CAttractorScanner init; unproven: objmap low confidence, address run named by dominant class)
 0061c7d0 006209c0     12  wip   Entity/Ped/Decision.cpp  (was Entity/Ped/PedIntelligenceCore.cpp; CDecision/CDecisionChoice/CDecisionMakers helpers; 0x6209c0 moved here with its inlined callee CDecision::Reset; unproven, address run)
 0061cbc0 0061e750     48  wip   Entity/Ped/PedIntelligenceCore.cpp  (was Entity/Ped/PedIntelligenceCore.cpp; CPedIntelligence members; unproven, address run)
@@ -337,7 +339,7 @@
 00623990 00624b60    18  wip   Entity/Ped/PedIntelligenceProcess.cpp  (was Entity/Ped/PedScriptedTaskRecordData.cpp; CPedIntelligence::ProcessFirst/Process, CPedAcquaintanceScanner funcs, LoadDecisionFile; unproven, address run)
 00624c60 00624f20    14  wip   Entity/Ped/PedScriptedTaskRecordData.cpp  (was Entity/Ped/PedScriptedTaskRecordData.cpp; CPedScriptedTaskRecordData members, owns ms_scriptedTasks and gPedTypeNames_945a60; unproven, address run)
 00624f50 006253e0    17  wip   Entity/Ped/PedTypes.cpp  (was Entity/Ped/PedScriptedTaskRecordData.cpp; ProcessScriptedTaskRecords, FindPedType, ped stats; unproven, address run)
-006250e0 006259f0    14  wip   Entity/Ped/Acquaintance.cpp  (was Entity/Ped/PedScriptedTaskRecordData.cpp; CAcquaintance ctor/dtor/array dtor, InitPedRelations, CPed::SetPedType; unproven, address run)
+006250e0 006259f0    14  wip   Entity/Ped/Acquaintance.cpp  (was Entity/Ped/PedScriptedTaskRecordData.cpp; CAcquaintance ctor/dtor/array dtor, InitPedRelations, CPed::SetPedType; unproven, address run); ctor header-defined, emitted 19-byte body still MATCH
 00625a00 00625f00    23  done  Events/EventNewGangMember.cpp  (was Events/EventNewGangMember.cpp + Events/EventNewGangMember.cpp; CEventNewGangMember, CEventDontJoinPlayerGroup, CEventPlayerCommandToGroupGather, Func_625f00 merged in by objmap; 23/23 match)
 00625f30 00627771     37  class CPlayerPed  CPlayerPed [src/Entity/Ped/PlayerPed.cpp]
 006261d0 00627620     5  wip   Entity/Ped/PlayerPedInfo.cpp  (was Entity/Ped/PlayerPedInfo.cpp; CPlayerPed::UpdatePlayerInfo, CPed wanted level and crosshair scale, CPlayerPed::Func_627620; objmap: 0x624f50-0x62d160 is one object, split by address run; unproven)
@@ -464,7 +466,7 @@
 00665280 0066668a      6  class CTaskComplexLeaveCar  CTaskComplexLeaveCar
 0066668a 00667c00     25  ?     Tasks/TaskTypes/LeaveCarAndDriveTasks.cpp
 00667c00 0066a24c     39  wip   Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp,Tasks/TaskTypes/DrivePointRouteAndSeatTasks.cpp  (2 annotated) CTaskComplexDrivePointRoute
-0066a24c 0066a6a0     11  ?     Tasks/TaskTypes/CarTaskSteeringAndGroupHelpers.cpp
+0066a24c 0066a6a0     11  ?     Tasks/TaskTypes/CarTaskSteeringAndGroupHelpers.cpp  vector-return helper 0x66a500 now MATCH with real CVector constructors
 0066a6a0 0066a7b8      3  wip   Tasks/TaskTypes/TaskComplexGoToCarDoorAndStandStill.cpp  (1 annotated) CTaskComplexGoToCarDoorAndStandStill
 0066a7b8 0066aab0      2  ?     unit_66a7b8
 0066aab0 0066ac2a      5  wip   Tasks/TaskTypes/TaskSimpleCarAlign.cpp  (1 annotated) CTaskSimpleCarAlign
@@ -490,7 +492,7 @@
 0066bef0 0066bff5      4  wip   Tasks/TaskTypes/TaskSimpleCarGoToPointNearDoorUntilDoorNotInUse.cpp  (2 annotated) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse
 0066bff5 0066c0b0      1  wip   Tasks/TaskTypes/CarTaskGoToPointNearDoorCompute.cpp  bulk reconstruction drafts
 0066c0b0 006749a5    215  wip   Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp  (32 annotated) CTaskComplexCarSlowBeDraggedOut,CTaskComplexCarSlowBeDraggedOutAndStandUp,CTaskComplexGetOnBoatSeat,CTaskComplexGoToBoatSteeringWheel,CTaskSimpleBikeJacked,CTaskSimpleCarFallOut,CTaskSimpleCarForcePedOut,CTaskSimpleCarGetOut,CTaskSimpleCarJumpOut,CTaskSimpleCarSetPedInAsDriver,CTaskSimpleCarSetPedInAsPassenger,CTaskSimpleCarSetPedOut,CTaskSimpleCarSetPedSlowDraggedOut,CTaskSimpleCarSlowBeDraggedOut,CTaskSimpleCarSlowDragPedOut,CTaskSimpleCreateCarAndGetIn,CTaskSimpleSetPedAsAutoDriver,CTaskSimpleWaitUntilPedIsInCar,CTaskSimpleWaitUntilPedIsOutCar
-006749a5 006793c0     48  wip   Entity/Vehicle/CarEnterExit.cpp  car door positions (0x674f20), door usable (0x676ba0), door a ped would use (0x678d90); bring-up (behavioural)
+006749a5 006793c0     48  wip   Entity/Vehicle/CarEnterExit.cpp  car door positions (0x674f20), door usable (0x676ba0), door a ped would use (0x678d90); bring-up (behavioural); setter 0x674cf0 now maps to header-defined CVector::Set (different spill shape, already nonmatching)
 006793c0 00679435      2  class CTaskSimpleHitFromBehind  CTaskSimpleHitFromBehind
 00679435 00679480      0  ?     unit_679435
 00679480 0067f891    148  wip   Tasks/TaskTypes/EvasiveAndHitWithCarTasks.cpp  (148 annotated across task sources) CTaskComplexEvasiveCower,CTaskComplexEvasiveDiveAndGetUp,CTaskComplexEvasiveStep,CTaskComplexHitPedWithCar,CTaskComplexMoveBackAndJump,CTaskComplexWalkRoundBuildingAttempt,CTaskComplexWalkRoundCar,CTaskComplexWalkRoundFire,CTaskComplexWalkRoundObject,CTaskSimpleEvasiveDive,CTaskSimpleEvasiveStep,CTaskSimpleHitHead,CTaskSimpleHitWall,CTaskSimpleHurtPedWithCar,CTaskSimpleKillPedWithCar; building detour route search, fallback and subtask factory reconstructed
@@ -520,7 +522,7 @@
 00691013 00691060      1  wip   Tasks/EntitySeekPosCalculatorDtor.cpp  out-of-line CEntitySeekPosCalculator dtor copy (named by content)
 00691060 0069140b      8  class CTaskSimpleGoTo  CTaskSimpleGoTo
 0069140b 006914d0      1  ?     unit_69140b
-006914d0 00692737     26  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (4 annotated; named by content, boundary unproven) CTaskComplexGoToPointAiming,CTaskComplexGoToPointShooting,CTaskSimpleAchieveHeading
+006914d0 00692737     26  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (4 annotated; named by content, boundary unproven) CTaskComplexGoToPointAiming,CTaskComplexGoToPointShooting,CTaskSimpleAchieveHeading; GoToPointAiming dtor header-defined; derived deleting dtor 697be0 now MATCH
 00692737 00693530     14  wip   Tasks/TaskTypes/TaskGoToPoint.cpp  (fragment 0x692737 merged in: 0x692740, 0x692d60, 0x692d80)
 00693530 00693738      5  wip   Tasks/TaskTypes/TaskComplexWander.cpp  (same file as the 0x6939c0 row: one original object; 0x69d210 inlines ~CTaskComplexWander)
 00693738 006939c0      4  wip   Tasks/TaskTypes/TaskComplexWanderPathNodes.cpp  CTaskComplexWander path-node helpers (named by content)
@@ -617,7 +619,7 @@
 00753480 00753ae0      5  wip   render/MirrorZone.cpp  marker cone, mirror setup and render, screen coordinates (boundary unproven)
 00753ae0 00756980     18  wip   render/SpriteDraw.cpp  screen sprites, quads, batch flush (4 match); boundary unproven: objmap low, behaviour agrees; trace: 6 hit, not ours
 00756980 00756aa0      6  wip   render/Sprite2dTexture.cpp  CSprite2d texture and addressing methods (4 match); boundary unproven, same object run as SpriteDraw.cpp
-00756aa0 007587d0     33  wip   render/Sprite2d.cpp  2d sprites, radar quad and polygon vertices; start: low objmap boundary (behaviour agrees); trace: 5 hit, not ours
+00756aa0 007587d0     33  wip   render/Sprite2d.cpp  2d sprites, radar quad and polygon vertices; start: low objmap boundary (behaviour agrees); trace: 5 hit, not ours; CVector::Cross header-defined, emitted copy 0x758680 pending (accepted MATCH loss)
 00757690 00757730      1  wip   render/DrawRect.cpp  DrawRect (54.9%, was not matching before); boundary unproven: called by 0x758200 DrawBarChart, separate object from Sprite2d.cpp (inlining trial); SetRenderState shared via SpriteRenderState.h
 007587d0 00759f90     13  wip   World/Weather.cpp  (8 annotated) one object (dyn-init thunks 0x89ce20..0x89cee0 in one order): stencil shadows, water cannon, weather, wind modifiers, cull zones; start: low objmap boundary (behaviour agrees); trace: 36 hit, not ours
 00759f90 0075a140      1  wip   World/StencilShadowObject.cpp  CStencilShadowObject::Init_759f90 (the class has no file yet); boundary: the original calls it from FindOrTakeRec_75a570 0x75a570, a separate object (inlining trial); 87% before and after the move (not MATCH)

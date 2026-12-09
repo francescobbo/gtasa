@@ -462,7 +462,7 @@ void CPedIntelligence::ProcessAfterProcCol() {
         ((CEntity*)m_pPed)->UpdateRwFrame();
     }
 out:
-    m_pPed->field_474 &= ~0x400;
+    m_pPed->m_nThirdPedFlags &= ~0x400;
     g_bffc28.EndTimer(0);
 }
 
@@ -582,7 +582,7 @@ void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* cou
 // 0x61e4c0
 void CPedIntelligence::LookAtInterestingEntities() {
     CPed* ped = m_pPed;
-    if (ped->field_474 & 0x400000)
+    if (ped->m_nThirdPedFlags & 0x400000)
         return;
     for (int i = 0; i < 3; i++)
         if (m_apInterestingEntities[i])

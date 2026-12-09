@@ -306,9 +306,9 @@ void CEventHandler::ComputeReviveResponse(CEvent* ev, CTask* active, CTask* simp
     CPed* p = ped;
     p->m_fHealth = 100.0f;
     ((CEntity*)p)->m_flags |= 1;
-    p->field_470 &= ~0x10;
-    p->field_470 &= ~0x80000000;
-    p->field_474 &= ~0x100;
+    p->m_nSecondPedFlags &= ~0x10;
+    p->m_nSecondPedFlags &= ~0x80000000;
+    p->m_nThirdPedFlags &= ~0x100;
     p->m_pedState = 1;
     p->m_physicalFlags &= ~0x20000000;
     p->Func_5fadf0();
@@ -333,7 +333,7 @@ void CEventHandler::ComputeChatPartnerResponse(CEvent* ev, CTask* active, CTask*
         return;
     }
     rand();
-    CVector z = {0.0f, 0.0f, 0.0f};
+    CVector z = CVector(0.0f, 0.0f, 0.0f);
     CTask* t = new CTaskComplexPartnerChat("EventChatPartnerResponse", (CPed*)target, b, 0.5f, 4, 1, 0, z);
     m_EventResponseTask = t;
 }
@@ -496,7 +496,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
         }
     } else if (ev->GetEventType() == 9) {
         CPhysical* veh = (CPhysical*)ped->m_pVehicle;
-        CVector t = {(float)(veh->m_moveSpeed[0] * 0.75), (float)(veh->m_moveSpeed[1] * 0.75), (float)(0.75 * veh->m_moveSpeed[2])};
+        CVector t = CVector((float)(veh->m_vecMoveSpeed.x * 0.75), (float)(veh->m_vecMoveSpeed.y * 0.75), (float)(0.75 * veh->m_vecMoveSpeed.z));
         speed = t;
         unsigned char dir = ((CEventDamage*)ev)->m_ucDirection;
         CMatrix* m = ped->m_matrix;
@@ -519,7 +519,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* ev, CTask* active, CTask
         kob = &local;
     } else if (ev->GetEventType() == 0x23 || ev->GetEventType() == 0x4f) {
         CPhysical* veh = (CPhysical*)ped->m_pVehicle;
-        CVector t = {(float)(veh->m_moveSpeed[0] * 0.75), (float)(veh->m_moveSpeed[1] * 0.75), (float)(0.75 * veh->m_moveSpeed[2])};
+        CVector t = CVector((float)(veh->m_vecMoveSpeed.x * 0.75), (float)(veh->m_vecMoveSpeed.y * 0.75), (float)(0.75 * veh->m_vecMoveSpeed.z));
         speed = t;
         int dir = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 4.0);
         CMatrix* m = ped->m_matrix;
@@ -682,7 +682,7 @@ void CEventHandler::ComputeLowHealthResponse(CEvent* ev, CTask* active, CTask* s
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x201) {
-        CVector z = {0.0f, 0.0f, 0.0f};
+        CVector z = CVector(0.0f, 0.0f, 0.0f);
         m_EventResponseTask = new CTaskComplexDiveFromAttachedEntityAndGetUp(&z);
     }
 }
@@ -695,7 +695,7 @@ void CEventHandler::ComputeReallyLowHealthResponse(CEvent* ev, CTask* active, CT
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x201) {
-        CVector z = {0.0f, 0.0f, 0.0f};
+        CVector z = CVector(0.0f, 0.0f, 0.0f);
         m_EventResponseTask = new CTaskComplexDiveFromAttachedEntityAndGetUp(&z);
     }
 }
@@ -770,18 +770,18 @@ void CEventHandler::ComputeWaterCannonResponse(CEvent* ev, CTask* active, CTask*
     me->Say(0x158, 0, 1.0f, 0, 0, 0);
     int side = Func_60dca0(me, dir);
     m_EventResponseTask = new CTaskComplexFallAndGetUp(side, 0);
-    CVector f = {0.0f, 0.0f, gTimeStep + gTimeStep};
+    CVector f = CVector(0.0f, 0.0f, gTimeStep + gTimeStep);
     ped->ApplyMoveForce(f);
     me = ped;
-    me->m_moveSpeed[0] = (float)((me->m_moveSpeed[0] + dir->x * 0.6) * 0.5);
+    me->m_vecMoveSpeed.x = (float)((me->m_vecMoveSpeed.x + dir->x * 0.6) * 0.5);
     me = ped;
-    me->m_moveSpeed[1] = (float)((0.6 * dir->y + me->m_moveSpeed[1]) * 0.5);
+    me->m_vecMoveSpeed.y = (float)((0.6 * dir->y + me->m_vecMoveSpeed.y) * 0.5);
     me = ped;
-    float len = (float)sqrt(me->m_moveSpeed[0] * me->m_moveSpeed[0] + me->m_moveSpeed[1] * me->m_moveSpeed[1]);
+    float len = (float)sqrt(me->m_vecMoveSpeed.x * me->m_vecMoveSpeed.x + me->m_vecMoveSpeed.y * me->m_vecMoveSpeed.y);
     if (0.2 < len) {
         float s = (float)(0.2 / len);
-        me->m_moveSpeed[0] *= s;
-        ped->m_moveSpeed[1] *= s;
+        me->m_vecMoveSpeed.x *= s;
+        ped->m_vecMoveSpeed.y *= s;
     }
 }
 
@@ -833,7 +833,7 @@ void CEventHandler::ComputeCreatePartnerTaskResponse(CEvent* ev, CTask* active, 
         return;
     }
     int n = ((CEventCreatePartnerTask*)ev)->m_PartnerType;
-    CVector z = {0.0f, 0.0f, 0.0f};
+    CVector z = CVector(0.0f, 0.0f, 0.0f);
     CTask* t;
     if (n == 0) {
         t = new CTaskComplexPartnerDeal("CompPartnerTaskResp", target,

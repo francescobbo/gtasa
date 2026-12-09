@@ -38,6 +38,39 @@
   `1bf99f206271ecdb`, `c1.dll` `0792033fc3d2fec2`, `c1xx.dll` `f014b3bee650224a`, `c2.dll` `6c8e3988a5ccd69a`.
 - **Ghidra project:** `/opt/ghidra/support/analyzeHeadless ghidra gta-sa -import ~/Projects/gta-sa/gta-sa.exe` (~2.5 min).
 
+## clang-tidy
+
+Install LLVM (`brew install llvm` on macOS) and put its `bin` directory on PATH.
+For Homebrew, use `export PATH="$(brew --prefix llvm)/bin:$PATH"`, or set
+`CLANG_TIDY=/opt/homebrew/opt/llvm/bin/clang-tidy` for the runner below.
+
+From the repository root:
+
+```sh
+python3 -I tools/tidy.py src/Core/Vector.cpp
+python3 -I tools/tidy.py src/Core/Vector.cpp src/Core/Matrix.cpp
+```
+
+The runner refreshes `build/clang/compile_commands.json` and the Windows-header
+shim via `tools/clangdb.py`, then analyzes the requested game units with the
+32-bit MSVC target. The MSVC and SDK headers above must be installed. It never
+applies fixes. `.clang-tidy` enables a small set of bug checks; findings need
+comparison against the original assembly, since matching code can be unusual.
+Warnings are advisory; tool/parse failures return nonzero.
+
+For additional clang-tidy options, invoke it directly after generating the database:
+
+```sh
+python3 -I tools/clangdb.py
+clang-tidy -p build/clang src/Core/Vector.cpp
+clang-tidy -p build/clang --verify-config src/Core/Vector.cpp
+```
+
+Editors should use `build/clang` as their compilation database directory (already
+configured for clangd in `.clangd`). Avoid automatic fixes on save: even valid
+rewrites can break byte matching. After intentional source changes, run the usual
+matching and relocation checks.
+
 ## Regenerating the maps
 
 Only needed after re-analysis:

@@ -38,27 +38,13 @@ float Func_406e70(float a0) { return sqrt(a0); }
 // 0x406e90
 float Abs_406e90(float a0) { return (float)fabs(a0); }
 
-// 0x406ea0
-CVector* CVector::Set_406ea0(float x, float y, float z) {
-    this->x = x;
-    this->y = y;
-    this->z = z;
-    return this;
-}
+// 0x406ea0 target: ??0CVector@@QAE@MMM@Z
 
-// 0x406ec0
-float CVector::Magnitude2D() { return sqrt(x * x + y * y); }
+// 0x406ec0 target: ?Magnitude2D@CVector@@QBEMXZ
 
 // 0x406f00 target: ??ZCVector@@QAEAAU0@ABU0@@Z
-CVector& CVector::operator-=(const CVector& v) {
-    x -= v.x;
-    y -= v.y;
-    z -= v.z;
-    return *this;
-}
 
-// 0x406f30
-float CVector::MagnitudeSqr() { return x * x + y * y + z * z; }
+// 0x406f30 target: ?MagnitudeSqr@CVector@@QBEMXZ
 
 // 0x406f70
 float CBaseModelInfo::Func_406f70() { return (float)(m_fDrawDistance * gCamera.field_f0); }

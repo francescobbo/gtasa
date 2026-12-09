@@ -347,7 +347,7 @@ CVector* FindPlayerSpeed(int player); // 0x560d60
 CPhysical* Func_560df0_41e(int player);       // 0x560df0
 // 0x5b3380 CVector::Normalise on a vector held in three scalar locals
 static inline void Norm3(float& x, float& y, float& z) {
-    CVector v = {x, y, z};
+    CVector v = CVector(x, y, z);
     v.Normalise();
     x = v.x;
     y = v.y;
@@ -396,7 +396,7 @@ void Func_423fc0(CPhysical* p1, unsigned* out0, float* out1, float* out2, char* 
         if (p1->m_matrix == 0)
             pp = &p1->m_placement.x;
         cp = FindPlayerCoors_560ce0(nullptr, -1);
-        float fv = by * p1->m_moveSpeed[1] + bx * p1->m_moveSpeed[0] + bz * p1->m_moveSpeed[2];
+        float fv = by * p1->m_vecMoveSpeed.y + bx * p1->m_vecMoveSpeed.x + bz * p1->m_vecMoveSpeed.z;
         t = ((cp->y - pp[1]) * by + (cp->x - pp[0]) * bx + (cp->z - pp[2]) * bz + t * (bz * (float)0.0 + bx * vx + by * vy)) - fv * t;
         if (t <= 0.0f) {
             if (fv <= 0.0f) {
@@ -439,11 +439,11 @@ int Func_4242d0(CPhysical* p0, float p1, float p2, float* out) {
     CMatrixLink* m = p0->m_matrix;
     float* pp = m ? &m->pos.x : &p0->m_placement.x;
     float fk = (float)50.0;
-    float px = pp[0] + p0->m_moveSpeed[0] * fk;
-    float py = pp[1] + p0->m_moveSpeed[1] * fk;
-    float pz = pp[2] + p0->m_moveSpeed[2] * fk;
+    float px = pp[0] + p0->m_vecMoveSpeed.x * fk;
+    float py = pp[1] + p0->m_vecMoveSpeed.y * fk;
+    float pz = pp[2] + p0->m_vecMoveSpeed.z * fk;
     float from[3] = {px, py, pz};
-    CVector dir = {(float)cos(p2), (float)sin(p2), 0.0f};
+    CVector dir = CVector((float)cos(p2), (float)sin(p2), 0.0f);
     dir.Normalise();
     float sb = (float)sin(p1);
     float len = (float)0.0 * sb;
@@ -472,13 +472,13 @@ float Func_424450(CPhysical* p1, float ang) {
     do {
         float fk = (float)50.0;
         float probe = g_9142a8[i];
-        float dx = p1->m_moveSpeed[0] * fk;
-        float dy = p1->m_moveSpeed[1] * fk;
-        float dz = p1->m_moveSpeed[2] * fk;
+        float dx = p1->m_vecMoveSpeed.x * fk;
+        float dy = p1->m_vecMoveSpeed.y * fk;
+        float dz = p1->m_vecMoveSpeed.z * fk;
         CMatrixLink* m = p1->m_matrix;
         float* pp = m ? &m->pos.x : &p1->m_placement.x;
         float from[3] = {pp[0] + dx, pp[1] + dy, pp[2] + dz};
-        CVector dir = {ox, oy, 0.0f};
+        CVector dir = CVector(ox, oy, 0.0f);
         dir.Normalise();
         float c = (float)sin(probe);
         float s = (float)0.0 * c;
@@ -570,7 +570,7 @@ void Func_424610(CVehicle* obj) {
     if ((v->m_vehicleLowerFlagBytes[0] & 0x80) != 0) fVar1 = g_9142d0;
     fVar15 = GetATanOfXY(v->m_matrix->up.x, v->m_matrix->up.y);
     CMatrixLink* m = v->m_matrix;
-    fVar7 = (m->up.x * v->m_moveSpeed[0] + m->up.y * v->m_moveSpeed[1]) * 60.0;
+    fVar7 = (m->up.x * v->m_vecMoveSpeed.x + m->up.y * v->m_vecMoveSpeed.y) * 60.0;
     if (v->m_fWheelsSuspensionCompression[0] < 1.0f || v->m_fWheelsSuspensionCompression[1] < 1.0f ||
         v->m_fWheelsSuspensionCompression[2] < 1.0f || v->m_fWheelsSuspensionCompression[3] < 1.0f) {
         v->m_nStartedFlyingTime = gTimeMs;
@@ -582,7 +582,7 @@ void Func_424610(CVehicle* obj) {
     } else {
         bVar8 = false;
         if (v->m_LandingGearAngle != 1.0f) (v)->SetGearUp();
-        fVar2 = v->m_moveSpeed[2];
+        fVar2 = v->m_vecMoveSpeed.z;
         CVector* pp = m ? &m->pos : v->m_placement.GetPos();
         fVar9 = 100.0;
         fVar3 = pp->z;
@@ -719,9 +719,9 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
         float k = (float)50.0;
         CMatrixLink* m = v->m_matrix;
         pfVar11 = m ? &m->pos : v->m_placement.GetPos();
-        p1 = pfVar11->y + v->m_moveSpeed[1] * k;
-        local_20.z = pfVar11->z + k * v->m_moveSpeed[2];
-        local_20.x = pfVar11->x + v->m_moveSpeed[0] * k;
+        p1 = pfVar11->y + v->m_vecMoveSpeed.y * k;
+        local_20.z = pfVar11->z + k * v->m_vecMoveSpeed.z;
+        local_20.x = pfVar11->x + v->m_vecMoveSpeed.x * k;
         local_20.y = p1;
         local_8 = local_20.z;
         float cosv = (float)cos(a2);
@@ -748,7 +748,7 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
     local_8 = fVar15;
     CMatrixLink* m = v->m_matrix;
     pfVar14 = m ? &m->pos : v->m_placement.GetPos();
-    p1 = v->field_9ac - (v->m_moveSpeed[2] * 100.0 + pfVar14->z);
+    p1 = v->field_9ac - (v->m_vecMoveSpeed.z * 100.0 + pfVar14->z);
     v->m_fAccelerationBreakStatus = 0.0f;
     double dVar5 = 5.0;
     if (0.0f < p1) dVar5 = 10.0;
@@ -777,8 +777,8 @@ void Func_425080(CHeli* vehicle, float a2, CVector target, int a5) {
     CVector* pn = pm ? &pm->pos : v->m_placement.GetPos();
     v->field_98c = fVar6;
     fVar6 = 5.0f;
-    fVar2 = pm->right.z * v->m_moveSpeed[2] + v->m_moveSpeed[0] * pm->right.x + pm->right.y * v->m_moveSpeed[1];
-    fVar4 = pm->up.z * v->m_moveSpeed[2] + v->m_moveSpeed[0] * pm->up.x + pm->up.y * v->m_moveSpeed[1];
+    fVar2 = pm->right.z * v->m_vecMoveSpeed.z + v->m_vecMoveSpeed.x * pm->right.x + pm->right.y * v->m_vecMoveSpeed.y;
+    fVar4 = pm->up.z * v->m_vecMoveSpeed.z + v->m_vecMoveSpeed.x * pm->up.x + pm->up.y * v->m_vecMoveSpeed.y;
     fVar8 = fVar2 * 80.0 + (target.y - pn->y) * pm->right.y + (target.x - pn->x) * pm->right.x + pm->right.z * 0.0f;
     fVar7 = pm->up.y * (target.y - pn->y) + pm->up.x * (target.x - pn->x) + pm->up.z * 0.0f + fVar4 * 80.0;
     p2 = fVar8;
@@ -1574,7 +1574,7 @@ void SlowCarDownForPeds(CPtrListDouble* list, CVehicle* vehicle, float x1, float
     CColModel* bb = gModelInfos[v->m_modelIndex]->m_pColModel;
     float width = bb->m_vecMax.x;
     CMatrixLink* m = v->m_matrix;
-    float fwdSpeed = m->up.y * v->m_moveSpeed[1] + m->up.x * v->m_moveSpeed[0] + m->up.z * v->m_moveSpeed[2];
+    float fwdSpeed = m->up.y * v->m_vecMoveSpeed.y + m->up.x * v->m_vecMoveSpeed.x + m->up.z * v->m_vecMoveSpeed.z;
     float look = (float)(fwdSpeed * 50.0 * 4.0);
     float absSpeed = fabs(fwdSpeed);
     float warnDist = (float)(50.0 * absSpeed);

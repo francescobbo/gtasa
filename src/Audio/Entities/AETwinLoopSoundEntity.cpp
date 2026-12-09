@@ -99,7 +99,7 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector pos, float volume, float 
 // a loop that ended is forgotten; the first one's update swaps the loops when it is time
 // 0x4ff290
 void CAETwinLoopSoundEntity::UpdateParameters(CAESound* sound, short playPos) {
-    if ((short)playPos == -1) {
+    if (playPos == -1) {
         if (sound == m_Sounds[0])
             m_Sounds[0] = 0;
         if (sound == m_Sounds[1])

@@ -247,9 +247,9 @@ static void LaunchCar_49f(CVehicle* veh, unsigned short mission) {
     v->m_autoPilot.m_nTempActionTime = gTimeMs + 100;
     v->m_nTimeTillWeNeedThisCar = gTimeMs + 10000;
     CMatrix* m = v->m_matrix;
-    v->m_moveSpeed[0] = m->up.x * 0.6666667f;
-    v->m_moveSpeed[1] = m->up.y * 0.6666667f;
-    v->m_moveSpeed[2] = 0.6666667f * m->up.z;
+    v->m_vecMoveSpeed.x = m->up.x * 0.6666667f;
+    v->m_vecMoveSpeed.y = m->up.y * 0.6666667f;
+    v->m_vecMoveSpeed.z = 0.6666667f * m->up.z;
     Func_41cf20_41b(veh, false);
 }
 
@@ -257,7 +257,7 @@ static void LaunchCar_49f(CVehicle* veh, unsigned short mission) {
 static void SetupCop_49f(CCopPed* ped, float zx, float zy, float tx, float ty) {
     float z = FindGroundZFor2DCoord(zx, zy);
     CPed* cp = (CPed*)ped;
-    cp->field_470 |= 0x40;
+    cp->m_nSecondPedFlags |= 0x40;
     cp->m_nTimeTillWeNeedThisPed = gTimeMs + 10000;
     CVector p;
     p.x = tx;
@@ -1388,7 +1388,7 @@ void Func_4a4050(CPlaceable* e) {
                 int b = gLightB_b12598[state] < 50 ? 50 : gLightB_b12598[state];
                 int g = gLightG_915270[state] < 50 ? 50 : gLightG_915270[state];
                 int r = gLightR_91526c[state] < 50 ? 50 : gLightR_91526c[state];
-                CVector dir = {0.0f, 0.0f, 0.0f};
+                CVector dir = CVector(0.0f, 0.0f, 0.0f);
                 AddLight(0, sum, dir, 14.0f, (float)(0.0015686275f * r),
                          (float)(0.0015686275f * g), (float)(0.0015686275f * b), 1, 1, 0);
             }
@@ -1663,7 +1663,7 @@ void CFx::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, flo
     if (!(distSq <= 22500.0f))
         return;
     if (kind == 1) {
-        CVector zero = {0.0f, 0.0f, 0.0f};
+        CVector zero = CVector(0.0f, 0.0f, 0.0f);
         AddSparks(pos, normal, 3.0f, n, zero, kind, 0.4f, 1.0f);
         CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.15f, 0.4f, 0.0f, 0.075f);
         int count = 2;
@@ -1858,10 +1858,10 @@ static __forceinline void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector po
         CVector pos = point;
         float r1 = (float)(rand() / 32767.0);
         buf[4] = (float)(r1 * 0.029999999329447746 + 0.029999999329447746);
-        float t = (float)(vehicle->m_moveSpeed[0] * -1.5);
+        float t = (float)(vehicle->m_vecMoveSpeed.x * -1.5);
         float r2 = (float)(rand() / 32767.0);
         vel->x = t * r2;
-        t = (float)(vehicle->m_moveSpeed[1] * -1.5);
+        t = (float)(vehicle->m_vecMoveSpeed.y * -1.5);
         float r3 = (float)(rand() / 32767.0);
         vel->y = t * r3;
         float r4 = (float)(rand() / 32767.0);
@@ -1925,9 +1925,9 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     float absZ = fabsf(vehicle->m_gasPedal);
     float scale = 1.0f;
     if (!slow) {
-        float vx = vehicle->m_moveSpeed[0];
-        float vy = vehicle->m_moveSpeed[1];
-        float vz = vehicle->m_moveSpeed[2];
+        float vx = vehicle->m_vecMoveSpeed.x;
+        float vy = vehicle->m_vecMoveSpeed.y;
+        float vz = vehicle->m_vecMoveSpeed.z;
         float speed = sqrtf(vx * vx + vy * vy + vz * vz);
         if (speed + speed <= 1.0f) scale = ent->m_vecMoveSpeed.Magnitude() * 2.0f;
     }
@@ -1937,9 +1937,9 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     new (buf) CFxPrtMult(k1, k2, k3, 0.5f, 1.0f, 0.0f, 0.0f);
 
     CVector step;
-    step.x = gTimeStep * vehicle->m_moveSpeed[0];
-    step.y = gTimeStep * vehicle->m_moveSpeed[1];
-    step.z = gTimeStep * vehicle->m_moveSpeed[2];
+    step.x = gTimeStep * vehicle->m_vecMoveSpeed.x;
+    step.y = gTimeStep * vehicle->m_vecMoveSpeed.y;
+    step.z = gTimeStep * vehicle->m_vecMoveSpeed.z;
     // the particle count: the length of this frame's step times a multiplier by vehicle kind (2.0 for kinds 2, 9, 10; else 1.5, 0x8a2000)
     float mult = 1.5f;
     if (vehicle->m_nVehicleSubType == 10 || vehicle->m_nVehicleSubType == 9 || vehicle->m_nVehicleSubType == 2)
@@ -1949,8 +1949,8 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     double spread = (double)((scale + (float)0.800000011920929) - (float)0.20000000298023224);
     for (int i = 0; i < n; i++) {
         CVector dir;
-        dir.x = absZ * vehicle->m_moveSpeed[0] * (float)-40.0 * ((float)rand() / (float)32767.0);
-        dir.y = absZ * vehicle->m_moveSpeed[1] * (float)-40.0 * ((float)rand() / (float)32767.0);
+        dir.x = absZ * vehicle->m_vecMoveSpeed.x * (float)-40.0 * ((float)rand() / (float)32767.0);
+        dir.y = absZ * vehicle->m_vecMoveSpeed.y * (float)-40.0 * ((float)rand() / (float)32767.0);
         dir.z = ((float)rand() / (float)32767.0) * (float)spread + (float)0.20000000298023224;
         float frac = 1.0f - (float)i / (float)n;
         CVector pos;
@@ -2013,7 +2013,7 @@ void CFx::Func_4a7600(CPlaceable* param_1, CVector* param_2, CVector* param_3, c
             placeable->m_placement.UpdateMatrix(placeable->m_matrix);
         }
         CVector out;
-        CVector* res = Multiply3x3_VM(&out, &d, ((CMatrix*)entity->m_matrix));
+        CVector* res = (&(out = Multiply3x3_VM(d, *((CMatrix*)entity->m_matrix))));
         offset = *res;
         RwObject* obj = ((CEntity*)entity)->m_rwObject; // +0x18
         if (obj == 0) return;

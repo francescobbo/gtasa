@@ -1066,7 +1066,7 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* e) {
         CPlayerPed* pp = gPlayerInfos[gPlayerIndex].m_ped;
         CVehicle* veh = pp->m_pVehicle;
         if ((pp->m_nPedFlags & 0x100) && veh) {
-            float* v = &veh->m_moveSpeed[0];
+            float* v = &veh->m_vecMoveSpeed.x;
             if (0.09f < v[2] * v[2] + v[0] * v[0] + v[1] * v[1])
                 ok = false;
         }

@@ -417,22 +417,22 @@ void CMatrix::Rotate(float x, float y, float z) {
     float zy = sy * sz - sinXCosZ * cy;
     float zz = cx * cy;
 
-    CVector newRight = {
+    CVector newRight = CVector(
         yx * right.y + xx * right.x + zx * right.z,
         yy * right.y + xy * right.x + zy * right.z,
-        sx * right.y + xz * right.x + zz * right.z};
-    CVector newUp = {
+        sx * right.y + xz * right.x + zz * right.z);
+    CVector newUp = CVector(
         yx * up.y + xx * up.x + zx * up.z,
         yy * up.y + xy * up.x + zy * up.z,
-        sx * up.y + xz * up.x + zz * up.z};
-    CVector newAt = {
+        sx * up.y + xz * up.x + zz * up.z);
+    CVector newAt = CVector(
         xx * at.x + yx * at.y + zx * at.z,
         xy * at.x + yy * at.y + zy * at.z,
-        xz * at.x + sx * at.y + zz * at.z};
-    CVector newPos = {
+        xz * at.x + sx * at.y + zz * at.z);
+    CVector newPos = CVector(
         yx * pos.y + xx * pos.x + zx * pos.z,
         yy * pos.y + xy * pos.x + zy * pos.z,
-        sx * pos.y + xz * pos.x + zz * pos.z};
+        sx * pos.y + xz * pos.x + zz * pos.z);
     right = newRight;
     up = newUp;
     at = newAt;
@@ -901,7 +901,7 @@ void CCompressedMatrix::Decompress(CMatrix* m) {
     param_2[4] = (float)(int)this->up[0] / 127.0;
     param_2[5] = (float)(int)this->up[1] / 127.0;
     param_2[6] = (float)(int)this->up[2] / 127.0;
-    pfVar2 = &CrossProduct((CVector*)local_20, &m->right, &m->up)->x;
+    pfVar2 = &(*((CVector*)local_20) = CrossProduct(m->right, m->up)).x;
     local_93f584 = *pfVar2;
     local_10 = pfVar2[1];
     local_c = pfVar2[2];

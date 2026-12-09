@@ -154,7 +154,7 @@ tStuckCar* CStuckCarCheck::ResetArrayElement(unsigned short index) {
 // 0x468900
 void CStuckCarCheck::Init() {
     float c = -5000.0f;
-    CVector p = {c, c, c};
+    CVector p = CVector(c, c, c);
     for (int i = 0; i < 16; ++i) {
         tStuckCar* e = &m_aStuckCars[i];
         e->m_LastPos.x = p.x;
@@ -182,7 +182,7 @@ bool CStuckCarCheck::AttemptToWarpVehicle(CVehicle* v,CVector* pos, float headin
         maxPos.x = pos->x + 4.0;
         maxPos.y = pos->y + 4.0;
         maxPos.z = pos->z + 4.0;
-        CVector minPos = {pos->x - 4.0, pos->y - 4.0, pos->z - 4.0};
+        CVector minPos = CVector(pos->x - 4.0, pos->y - 4.0, pos->z - 4.0);
         short count;
         Func_5825a0(&minPos, &maxPos, &count, 2, 0, 1, 1, 1);
         if (count == 0) {
@@ -206,7 +206,7 @@ void CStuckCarCheck::RemoveCarFromCheck(int handle) {
     do {
         if (e->m_CarHandle == handle) {
             e->m_CarHandle = -1;
-            CVector p = {-5000.0f, -5000.0f, -5000.0f};
+            CVector p = CVector(-5000.0f, -5000.0f, -5000.0f);
             e->m_LastPos.x = p.x;
             e->m_LastPos.y = p.y;
             e->m_LastPos.z = p.z;

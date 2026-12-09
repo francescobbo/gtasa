@@ -81,7 +81,6 @@ extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 float Draft_54ced0(float x1, float y1, float x2, float y2);
 float Func_54c9d0(float param_1);
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
@@ -156,7 +155,7 @@ bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* force, CVector* to
         float fVar1 = (gTimeStep < 0.699999988079071) ? 0.7f : gTimeStep;
         fVar1 = this->m_fEntityWaterImmersion * this->m_fBuoyancy * fVar1;
         torque->z = fVar1;
-        float fVar2 = entity->m_mass * entity->m_moveSpeed[2];
+        float fVar2 = entity->m_mass * entity->m_vecMoveSpeed.z;
         if (fVar1 * 4.0 < fVar2) {
             fVar1 = fVar1 - fVar2;
             if (fVar1 < 0.0) {
@@ -524,7 +523,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
     CPhysical* p = entity;
     float seg[3] = {argB.x - argA.x, argB.y - argA.y, argB.z - argA.z};
     float segLen = (float)sqrt((double)(seg[1] * seg[1] + seg[0] * seg[0] + seg[2] * seg[2]));
-    float dir[3] = {p->m_moveSpeed[0], p->m_moveSpeed[1], p->m_moveSpeed[2]};
+    float dir[3] = {p->m_vecMoveSpeed.x, p->m_vecMoveSpeed.y, p->m_vecMoveSpeed.z};
     float speed = (float)sqrt((double)(dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2]));
     if (g_94a7c4 < speed) {
         float inv = 1.0f / speed;
@@ -547,7 +546,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
     // inlined vector arithmetic with a zero factor, kept as the original computes it
     float s1[3] = {dir[0] * zero, dir[1] * zero, (float)(dir[2] * -1.0)};
     float A[3] = {(float)(s1[0] * 120.0), (float)(s1[1] * 120.0), (float)(120.0 * s1[2])};
-    float mv[3] = {p->m_moveSpeed[0], p->m_moveSpeed[1], p->m_moveSpeed[2] * zero};
+    float mv[3] = {p->m_vecMoveSpeed.x, p->m_vecMoveSpeed.y, p->m_vecMoveSpeed.z * zero};
     float B[3] = {mv[0] * zero, mv[1] * zero, mv[2] * zero};
     double range = 0.5 - (double)zero;
     for (int i = 0; i < count; ++i) {
@@ -584,7 +583,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         float ang = Draft_54ced0(mat->up.x, mat->up.y, 0.0f, 0.0f);
         float rot = (float)((double)Func_54c9d0(ang) + 180.0);
         CFxPrtMult wakeMult(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
-        CVector wvel = {0.0f, 0.0f, 0.0f};
+        CVector wvel = CVector(0.0f, 0.0f, 0.0f);
         CVector fwd;
         CMatrix* m2 = (CMatrix*)p->m_matrix;
         if (m2) {
@@ -629,7 +628,7 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
         float y = this->m_vecBoundingMin.y;
         for (int iy = 0; iy < 3; iy++) {
             pt->x = pt->y = pt->z = 0.0f;
-            CVector sample = {x, y, 0.0f};
+            CVector sample = CVector(x, y, 0.0f);
             unsigned int level;
             FindWaterLevel(&m_vecInitialZPos, &sample, (tWaterLevel*)&level);
             gBranchDraft_94a6f0 = 1.0f; // the original stores the bits 0x3f800000
@@ -651,21 +650,21 @@ void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
 #define IN_BAND(v) (mid < (v).z && (v).z < top)
     for (int i = 0; i < 2; i++) {
         if (IN_BAND(pts[3 * i]) && IN_BAND(pts[3 * i + 3])) {
-            CVector dir = {0.0f, -1.0f, 0.0f};
+            CVector dir = CVector(0.0f, -1.0f, 0.0f);
             AddSplashParticles(entity, pts[3 * i], pts[3 * i + 3], dir, 0); // 0x6f803e
         }
         if (IN_BAND(pts[3 * i + 2]) && IN_BAND(pts[3 * i + 5])) {
-            CVector dir = {0.0f, 1.0f, 0.0f};
+            CVector dir = CVector(0.0f, 1.0f, 0.0f);
             AddSplashParticles(entity, pts[3 * i + 2], pts[3 * i + 5], dir, 0); // 0x6f80d6
         }
     }
     for (int j = 0; j < 2; j++) {
         if (IN_BAND(pts[j]) && IN_BAND(pts[j + 1])) {
-            CVector dir = {-1.0f, 0.0f, 0.0f};
+            CVector dir = CVector(-1.0f, 0.0f, 0.0f);
             AddSplashParticles(entity, pts[j], pts[j + 1], dir, 0); // 0x6f8188
         }
         if (IN_BAND(pts[6 + j]) && IN_BAND(pts[7 + j])) {
-            CVector dir = {1.0f, 0.0f, 0.0f};
+            CVector dir = CVector(1.0f, 0.0f, 0.0f);
             AddSplashParticles(entity, pts[6 + j], pts[7 + j], dir, 0); // 0x6f8220
         }
     }

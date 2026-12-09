@@ -364,13 +364,13 @@ void CPedGroupMembership::Flush() {
         (*slot)->CleanUpOldReference((CEntity**)slot);
         if (!(*slot)->IsPlayer()) {
             CPed* p = *slot;
-            if (p->field_474 & 0x2000) {
+            if (p->m_nThirdPedFlags & 0x2000) {
                 ClearBlip(2, gPedPool->GetRef(p));
-                (*slot)->field_474 &= ~0x2000;
+                (*slot)->m_nThirdPedFlags &= ~0x2000;
             }
             ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
             if (leader && leader->m_playerData)
-                (*slot)->field_470 |= 0x100000;
+                (*slot)->m_nSecondPedFlags |= 0x100000;
         }
         *slot = 0;
     }
@@ -389,13 +389,13 @@ void CPedGroupMembership::Func_616d30(CPed* p) {
     if (*slot)
         (*slot)->CleanUpOldReference((CEntity**)slot);
     if (!(*slot)->IsPlayer()) {
-        if ((*slot)->field_474 & 0x2000) {
+        if ((*slot)->m_nThirdPedFlags & 0x2000) {
             ClearBlip(2, gPedPool->GetRef(*slot));
-            (*slot)->field_474 &= ~0x2000u;
+            (*slot)->m_nThirdPedFlags &= ~0x2000u;
         }
         ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
         if (leader && leader->m_playerData)
-            (*slot)->field_470 |= 0x100000;
+            (*slot)->m_nSecondPedFlags |= 0x100000;
     }
     *slot = 0;
 }
@@ -570,7 +570,7 @@ void CPedGroupMembership::Process() {
     }
     for (int i = 0; i < 7; i++) {
         CPed* p = members[i];
-        if (!p || (p->field_474 & 0x4000))
+        if (!p || (p->m_nThirdPedFlags & 0x4000))
             continue;
         CPed* l = leader;
         CVector* lp = l->m_matrix ? &l->m_matrix->pos : (CVector*)&l->m_placement;
@@ -922,7 +922,7 @@ char CPlacer_6196d0::Func_619130(int pedType, int n, CVector* pos, int type) {
         if (!(gModelInfos[model]->m_pRwObject))
             continue;
         CEntity* near_[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-        Func_624980(&at, gModelInfos[model]->m_pColModel->m_boundSphereRadius, 9, near_, 1, 1, 1);
+        Func_624980(&at, gModelInfos[model]->m_pColModel->m_boundSphere.m_radius, 9, near_, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9; k++) {
             if (!near_[k])
@@ -1134,7 +1134,7 @@ int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
 float LimitAngle(float a);                                                           // 0x54ca40
 void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
 float gArmLimits[6] = {0.87266463f, -0.87266463f, 0.05235988f, 1.0471976f, -0.9599311f, 0.08726647f}; // 0x945694 the arm limits (0x619950)
-CVector gAxisX = {1.0f, 0.0f, 0.0f};                                               // 0x9456dc (1, 0, 0)
+CVector gAxisX = CVector(1.0f, 0.0f, 0.0f);                                               // 0x9456dc (1, 0, 0)
 // 0x619b30
 char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     bool ok = true;
@@ -1172,17 +1172,17 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     RtQuat* bone = m_ped->m_apBones[1]->hanimFrame;
     RtQuatRotate(bone, &axis, (float)(field_8 * 180.0 / (double)PI), rwCOMBINEPOSTCONCAT);
     RtQuatRotate(bone, &gAxisX, (float)(field_4 * 180.0 / (double)PI), rwCOMBINEPOSTCONCAT);
-    m_ped->field_470 |= 0x4000;
+    m_ped->m_nSecondPedFlags |= 0x4000;
     return ok;
 }
 
-CVector g_9456f4 = {0.0f, 0.0f, 1.0f}; // 0x9456f4 (0, 0, 1)
+CVector g_9456f4 = CVector(0.0f, 0.0f, 1.0f); // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::Func_619d50(CAnimBlendFrameData* frame, float* ang, bool replace) {
     RtQuat* m = frame->hanimFrame;
     RtQuatRotate(m, &gAxisX, (float)(ang[0] * 180.0 / (double)PI), replace ? rwCOMBINEPRECONCAT : rwCOMBINEREPLACE);
     RtQuatRotate(m, &g_9456f4, (float)(ang[1] * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
-    m_ped->field_470 |= 0x4000;
+    m_ped->m_nSecondPedFlags |= 0x4000;
 }
 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
@@ -1251,7 +1251,7 @@ void CPedIK::PitchForSlope() {
     CPed* ped = m_ped;
     int st = ped->m_pedState;
     bool whole = false;
-    if (st == 0x36 || st == 0x37 || (ped->field_474 & 0x100000))
+    if (st == 0x36 || st == 0x37 || (ped->m_nThirdPedFlags & 0x100000))
         whole = true;
     if ((m_fSlopePitch > 0.01f || m_fSlopePitch < -0.01f) && st != 0x36 && st != 0x37) {
         float k = 1.0f;
@@ -1295,10 +1295,10 @@ void CPedIK::PitchForSlope() {
             CTask* task = m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0();
             if (task && (m_ped->m_intelligence->m_TaskMgr.Func_6ad8d0())->GetTaskType() == 0x403) {
                 RtQuatRotate(frame, &g_9456f4, (float)(m_fSlopePitch * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
-                m_ped->field_470 |= 0x4000;
+                m_ped->m_nSecondPedFlags |= 0x4000;
             } else {
                 RtQuatRotate(frame, &g_9456f4, (float)(-m_fSlopePitch * 180.0 / (double)PI * 0.75), rwCOMBINEPRECONCAT);
-                m_ped->field_470 |= 0x4000;
+                m_ped->m_nSecondPedFlags |= 0x4000;
                 for (int side = 0; side < 2; side++) {
                     int b = side ? 0x29 : 0x33;
                     int i = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, b);
@@ -1350,7 +1350,7 @@ void CPedIK::PitchForSlope() {
                 axis.z = (float)sin(h);
                 RtQuatRotate(frame, &axis, (float)(m_fSlopeRoll * 180.0 / (double)PI), rwCOMBINEPRECONCAT);
             }
-            m_ped->field_470 |= 0x4000;
+            m_ped->m_nSecondPedFlags |= 0x4000;
         } else
             m_fSlopeRoll = 0.0f;
     }
@@ -1642,7 +1642,7 @@ char CPlacer_6196d0::Func_618be0(int a0, int a1, CVector* a2, int type) {
             continue;
         // objects already within the model's bounding sphere of the spot (9 slots); a slot that is not one of our peds blocks it
         CEntity* hits[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-        Func_624980((CVector*)cand, gModelInfos[model]->m_pColModel->m_boundSphereRadius, 9, hits, 1, 1, 1);
+        Func_624980((CVector*)cand, gModelInfos[model]->m_pColModel->m_boundSphere.m_radius, 9, hits, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9 && !blocked; k++) {
             if (!hits[k])

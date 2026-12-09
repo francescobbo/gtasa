@@ -239,7 +239,7 @@ set:
                 LoadAnimBlock_626(&m_playerData->m_nMeleeWeaponAnimReferenced, id);
             }
         }
-        unsigned char slot2 = field_72d;
+        unsigned char slot2 = m_nFightingStyle;
         if (slot2 == 4) {
             if (m_playerData->m_nMeleeWeaponAnimReferencedExtra)
                 drop4c = true;
@@ -277,20 +277,20 @@ skip48:
 // 0x626880
 void CPed::ClearWeaponTarget() {
     if (!m_pedType || m_pedType == 1) {
-        if (field_71c) {
-            field_71c->CleanUpOldReference(&field_71c);
+        if (m_pTargetedObject) {
+            m_pTargetedObject->CleanUpOldReference(&m_pTargetedObject);
         }
-        field_71c = 0;
+        m_pTargetedObject = 0;
         gCamera.ClearPlayerWeaponMode();
         Func_775fa0(m_pedType);
     }
 }
 
 // 0x626af0
-void CPed::ClearAimedAtPed() {
-    if (field_79c) {
-        field_79c->CleanUpOldReference(&field_79c);
-        field_79c = 0;
+void CPlayerPed::ClearAimedAtPed() {
+    if (m_p3rdPersonMouseTarget) {
+        m_p3rdPersonMouseTarget->CleanUpOldReference(&m_p3rdPersonMouseTarget);
+        m_p3rdPersonMouseTarget = 0;
         return;
     }
 }
@@ -311,7 +311,7 @@ float CPlayerPed::FindTargetPriority(CPed* p) {
             if (p->m_intelligence->GetTaskManager()->FindActiveTaskByType(1000) ||
                 p->m_intelligence->GetTaskManager()->FindActiveTaskByType(1101))
                 r = 0.8f;
-            if (p->field_470 & 0x20000000)
+            if (p->m_nSecondPedFlags & 0x20000000)
                 r = 1.0f;
             return r;
         case 4: {
@@ -409,8 +409,8 @@ void CPlayerPed::MakePlayerGroupDisappear() {
         CPed* m = g->GetMember(i);
         if (m && m->m_createdBy != 2) {
             m->m_flags &= ~0x81u;
-            g_c98f8c_627[i] = (m->field_474 >> 14) & 1;
-            m->field_474 |= 0x4000;
+            g_c98f8c_627[i] = (m->m_nThirdPedFlags >> 14) & 1;
+            m->m_nThirdPedFlags |= 0x4000;
         }
     }
 }
@@ -425,7 +425,7 @@ void CPed::Func_627140() {
             m->m_flags |= 0x80;
             if (!(m->m_nPedFlags & 0x100))
                 m->m_flags |= 1;
-            m->field_474 ^= ((unsigned)g_c98f8c_627[i] << 14 ^ m->field_474) & 0x4000;
+            m->m_nThirdPedFlags ^= ((unsigned)g_c98f8c_627[i] << 14 ^ m->m_nThirdPedFlags) & 0x4000;
         }
     }
 }
@@ -644,7 +644,7 @@ CPlayerPed::~CPlayerPed() {
         CAnimManager::RemoveAnimBlockRef(gAnimAssocGroups[idx].block - gAnimBlocks);
         m_playerData->m_nMeleeWeaponAnimReferencedExtra = 0;
     }
-    if (!(field_478 & 0x200000))
+    if (!(m_nFourthPedFlags & 0x200000))
         RemoveGroup(m_playerData->m_nPlayerGroup);
 }
 // 0x626390

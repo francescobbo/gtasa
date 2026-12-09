@@ -433,7 +433,7 @@ public:
 
 class CEventHighAngerAtPlayer : public CEventEditableResponse { // vtable 0x8b797c
 public:
-    CEventHighAngerAtPlayer();              // 0x61b8c0
+    CEventHighAngerAtPlayer() {}            // 0x61b8c0
     ~CEventHighAngerAtPlayer();             // 0x61b8e0
     CEvent* CloneEditable();                // 0x61b910
     bool AffectsPed(void* ped);             // 0x4b87c0 (ped->IsAlive() != 0)
@@ -611,7 +611,7 @@ public:
 
 class CEventLowAngerAtPlayer : public CEventEditableResponse { // vtable 0x8b7934
 public:
-    CEventLowAngerAtPlayer();               // 0x61b7f0
+    CEventLowAngerAtPlayer() {}             // 0x61b7f0
     ~CEventLowAngerAtPlayer();              // 0x61b810
     CEvent* CloneEditable();                // 0x61b840
     bool AffectsPed(void* ped);             // 0x4b87a0 (ped->IsAlive() != 0)

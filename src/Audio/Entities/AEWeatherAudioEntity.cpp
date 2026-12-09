@@ -37,14 +37,14 @@ CEntity* gWindHitA_bfb094; // 0xbfb094
 // at the volume of the frontend's 0x8d plus 20 log10 of the flash length (at most 0 dB; events 2)
 // 0x511fc0
 void CAEWeatherAudioEntity::Func_511fc0(int ev) {
-    CVector a = {-0.906f, 0.423f, 0.0f};
-    CVector b = {0.906f, 0.423f, 0.0f};
+    CVector a = CVector(-0.906f, 0.423f, 0.0f);
+    CVector b = CVector(0.906f, 0.423f, 0.0f);
     CAESound sound;
     if (ev == 0x8d && gCurrArea == 0 && !PlayerNoRain() && !WheelEffectsInterior()) {
         if (!AEAudioHardware.IsSoundBankLoaded(0x34, 4)) {
             AEAudioHardware.LoadSoundBank(0x34, 4);
         } else {
-            float l = (float)log10((float)((float)gLightningFlashLength * 0.75 / 20.0 + 0.25));
+            float l = log10((float)((float)gLightningFlashLength * 0.75 / 20.0 + 0.25));
             double t = l * 20.0;
             float vol = (float)(t + gFrontendVolumes[0x8d]);
             m_nThunderFrequencyVariationCounter = (char)((m_nThunderFrequencyVariationCounter + 1) % 3);
@@ -86,8 +86,8 @@ void CAEWeatherAudioEntity::StaticReset() {
 // rain level, with a random one-shot from the bank whenever a loop switches
 // 0x510a00
 void CAEWeatherAudioEntity::Func_510a00() {
-    CVector a = {-0.906f, 0.423f, 0.0f}, b = {0.906f, 0.423f, 0.0f};
-    CVector c = {-0.906f, -0.423f, 0.0f}, d = {0.906f, -0.423f, 0.0f};
+    CVector a = CVector(-0.906f, 0.423f, 0.0f), b = CVector(0.906f, 0.423f, 0.0f);
+    CVector c = CVector(-0.906f, -0.423f, 0.0f), d = CVector(0.906f, -0.423f, 0.0f);
     CAESound sound;
     if (gCurrArea == 0) {
         if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(3, this)) {
@@ -205,12 +205,12 @@ static inline CVector* EntPos_511(CPlayerPed* e) {
 static __forceinline void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float side, CEntity** lastHit, float* lastAdd, CPed* ped) {
     float add = 0.0f, speed = 1.0f;
     CEntity* hit = 0;
-    CVector start = {P.x + F.x * side, P.y + F.y * side, P.z + F.z * side};
-    CVector end = {P.x + F.x * 4.0f * side, P.y + F.y * 4.0f * side, P.z + F.z * 4.0f * side};
+    CVector start = CVector(P.x + F.x * side, P.y + F.y * side, P.z + F.z * side);
+    CVector end = CVector(P.x + F.x * 4.0f * side, P.y + F.y * 4.0f * side, P.z + F.z * 4.0f * side);
     CColPoint colPoint;
     ProcessLineOfSight(&start, &end, &colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
     if (hit && hit != *lastHit && fabsf(CamPos_511()->z - P.z) < 6.0f) {
-        CVector v1 = {0.0f, 0.0f, 0.0f}, v2 = {0.0f, 0.0f, 0.0f};
+        CVector v1 = CVector(0.0f, 0.0f, 0.0f), v2 = CVector(0.0f, 0.0f, 0.0f);
         CVehicle* veh;
         if (ped && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle) != 0 && veh->m_nVehicleType == 10)
             v1 = veh->m_vecMoveSpeed;
@@ -221,12 +221,12 @@ static __forceinline void WindSide_511(CAESound* snd, float base, CVector P, CVe
         R.Normalise();
         float d2 = R.z * v2.z + R.x * v2.x + R.y * v2.y;
         float d1 = v1.y * R.y + v1.x * R.x + v1.z * R.z;
-        CVector D = {d1 * R.x - d2 * R.x, d1 * R.y - d2 * R.y, R.z * d1 - d2 * R.z};
+        CVector D = CVector(d1 * R.x - d2 * R.x, d1 * R.y - d2 * R.y, R.z * d1 - d2 * R.z);
         float m = (&D)->Magnitude();
         if (0.35f < m) {
             float k = (float)((m - 0.35) / 0.95);
-            CVector Q = {F.x + P.x, P.y + F.y, F.z + P.z}; // sic: P + F on both sides
-            CVector diff = {Q.x - colPoint.point.x, Q.y - colPoint.point.y, Q.z - colPoint.point.z};
+            CVector Q = CVector(F.x + P.x, P.y + F.y, F.z + P.z); // sic: P + F on both sides
+            CVector diff = CVector(Q.x - colPoint.point.x, Q.y - colPoint.point.y, Q.z - colPoint.point.z);
             float s = (float)(1.0 - (&diff)->Magnitude() / 6.0) * k;
             add = (float)(log10f(s) * 20.0 + 30.0);
             speed = (float)(k * 1.75 + 1.75);
@@ -256,7 +256,7 @@ static __forceinline void WindSide_511(CAESound* snd, float base, CVector P, CVe
 // 0x511160
 void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     CAESound* snd = sound;
-    short pos = (short)playPos;
+    short pos = playPos;
     if (pos <= 0)
         return;
     int ev = snd->m_Event;
@@ -326,7 +326,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         CVector F;
         F = gCamera.CPlaceable::GetRight();
         F.Normalise();
-        CVector a = {-0.906f, 0.423f, 0.0f};
+        CVector a = CVector(-0.906f, 0.423f, 0.0f);
         if (Func_46fd30(&snd->m_CurrPos, &a))
             WindSide_511(snd, base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090, ped);
         else

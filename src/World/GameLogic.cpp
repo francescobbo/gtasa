@@ -432,7 +432,7 @@ float gArea2_9146c0[9][3] = {28.0f, -3000.0f, 0.0f, -30.0f, -1280.0f, 0.0f, -148
 
 static __forceinline void ConsiderTrainRestriction_444(double x, double y, const CVector& position, const CVector& velocity,
                                                        char bothDirections, CVector* out, float& closest) {
-    CVector offset = {(float)(x - position.x), (float)(y - position.y), 0.0f - position.z};
+    CVector offset = CVector((float)(x - position.x), (float)(y - position.y), 0.0f - position.z);
     float projection = velocity.x * offset.x + velocity.y * offset.y + velocity.z * offset.z;
     if (!(0.0f < projection) && !bothDirections)
         return;
@@ -500,8 +500,8 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     ClearArea(gPlayerInfos[0].GetPos(&t), 4000.0f, true);
     ped = gPlayerInfos[0].m_ped;
     pos = *PosOf_445((CPed*)ped);
-    if (ped->field_78c)
-        ((CEntryExit*)ped->field_78c)->Func_441440(&pos);
+    if (ped->m_pEnex)
+        ((CEntryExit*)ped->m_pEnex)->Func_441440(&pos);
     if (kind == 1)
         Func_465160(pos, &rp, &heading);
     else
@@ -631,7 +631,7 @@ void Remove2ndPlayerIfPresent() {
         }
         gPlayerInfos[1].m_ped = 0;
         Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
-        gPlayerInfos[0].m_ped->field_474 &= 0xe7ffffffu;
+        gPlayerInfos[0].m_ped->m_nThirdPedFlags &= 0xe7ffffffu;
     }
     g_9146a8 = 2;
 }
@@ -941,7 +941,7 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     ped->m_flags |= 0x80;
     ped->m_nPedFlags &= 0xefffffff;
     ped->m_physicalFlags &= 0xdfffffff;
-    ped->field_750 = 0;
+    ped->m_nDeathTimeMS = 0;
     ped->m_fHealth = (float)maxHealth;
     ped->m_fArmour = 0;
     ped->m_playerData->m_nDrunkenness = 0;
@@ -950,11 +950,11 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     ped->m_playerData->m_nDrugLevel = 0;
     ped->ClearAdrenaline();
     ped->ResetSprintEnergy();
-    CFire* fire = ped->field_730;
+    CFire* fire = ped->m_pFire;
     if (fire != 0) {
         fire->field_0 &= 0xfd;
         fire->Func_549220();
-        ped->field_730 = 0;
+        ped->m_pFire = 0;
     }
     ped->m_audio.TurnOffJetPack(); // this = ped + 0x138
     ped->m_nPedFlags &= 0xfffffeff;
@@ -977,7 +977,7 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     ped->m_acquaintance.m_bits[3] = dm->m_bits[3];
     ped->m_acquaintance.m_bits[4] = dm->m_bits[4];
     Func_4256c0();
-    CVector at = {x + 0.0f, y + 0.0f, z + (float)1.0};
+    CVector at = CVector(x + 0.0f, y + 0.0f, z + (float)1.0);
     ped->Teleport(at, 0);
     ped->m_vecMoveSpeed.x = 0;
     ped->m_vecMoveSpeed.y = 0;
@@ -998,7 +998,7 @@ void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, flo
     ClearArea(&pos, 4e+03f, true);
     ped->ResetTurnSpeed();
     ped->m_areaCode = 0;
-    ped->field_78c = 0;
+    ped->m_pEnex = 0;
     g_9e22a0 = 0;
     gCurrArea = 0;
     g_c9d00e_d = 0;
@@ -1107,7 +1107,7 @@ sw:
                 sp.x = m->up.x * 0.4000000059604645;
                 sp.y = m->up.y * 0.4000000059604645;
                 sp.z = 0.4000000059604645 * m->up.z;
-                (*(CVector*)&(FindPlayerVehicle(-1, false))->m_moveSpeed) = sp;
+                (FindPlayerVehicle(-1, false))->m_vecMoveSpeed = sp;
                 gCamera.m_cams[gCamera.m_nActiveCam].m_fHorizontalAngle =
                     (float)(((CPlaceable*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
@@ -1266,7 +1266,7 @@ void UpdateGameLogic() {
         ped->m_intelligence->GetTaskManager()->GetSimplestActiveTask();
         ped = pi->m_ped;
         int st = ped->m_pedState;
-        if (st == 0x37 || (st == 0x36 && (ped->field_478 & 0x20))) {
+        if (st == 0x37 || (st == 0x36 && (ped->m_nFourthPedFlags & 0x20))) {
             ped->ClearAdrenaline();
             pi->KillPlayer();
             g_9e2307 = 1;
@@ -1287,8 +1287,8 @@ void UpdateGameLogic() {
         }
     }
     CPlayerInfo* pi = &gPlayerInfos[0];
+    CVector t1, t2, t3;
     switch ((unsigned char)g_9e2307) {
-        CVector t1, t2, t3;
         unsigned el1;
         case 1:
             Func_775fc0_445();

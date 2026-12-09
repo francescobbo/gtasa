@@ -5,7 +5,10 @@
 // The CPed member at +0x4e0 (Ped.h m_acquaintance) is this class; its methods are defined in Entity/Ped/PedScriptedTaskRecordData.cpp.
 class CAcquaintance {
 public:
-    CAcquaintance();                                // 0x6254c0 all five masks cleared
+    CAcquaintance() { // 0x6254c0
+        for (int i = 0; i < 5; i++)
+            m_bits[i] = 0;
+    }
     ~CAcquaintance();                               // 0x6250e0 (empty; the array new / delete[] call it per element)
     unsigned GetAcquaintances(int how);            // 0x625320 the bits of relation how (respect, like, neutral, dislike, hate)
     void SetAcquaintances(int how, unsigned bits);  // 0x625310

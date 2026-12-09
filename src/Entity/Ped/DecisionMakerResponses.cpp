@@ -162,7 +162,7 @@ void CDecisionMakers::Remove(int i) {
             for (int k = pool->size; k--;) {
                 if (pool->flags[k].free)
                     continue;
-                CPed* ped = &pool->objects[k];
+                CPed* ped = ((CPed*)(&pool->objects[k]));
                 if (!ped)
                     continue;
                 CPedIntelligence* intel = ped->m_intelligence;

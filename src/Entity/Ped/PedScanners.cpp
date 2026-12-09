@@ -156,7 +156,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     float r = ((CVehicle*)veh)->m_nVehicleSubType == 6 ? 10.0f : 5.0f;
     if (!between)
         return;
-    if (!(ped->field_474 & 8)) {
+    if (!(ped->m_nThirdPedFlags & 8)) {
         double rr = r;
         if (!(rr * rr > d.MagnitudeSqr()))
             return;
@@ -363,7 +363,7 @@ CPed* GetAttractorPed(char* fx) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* ped = &pool->objects[i];
+        CPed* ped = ((CPed*)(&pool->objects[i]));
         if (!ped)
             continue;
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;

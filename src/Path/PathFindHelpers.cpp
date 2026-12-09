@@ -170,12 +170,7 @@ CPathNode* CPathFind::GetPathNode(CNodeAddress address) {
 // 0x421c60
 void Func_421c60(int a0) { srand(a0); }
 
-// 0x421c80
-void CVector::Func_421c80(float a0, float a1, float a2) {
-    x = a0;
-    y = a1;
-    z = a2;
-}
+// 0x421c80 target: ?Set@CVector@@QAEXMMM@Z
 
 // the pitch of the matrix: atan2(right.z, |(right.x, right.y)|), negated when at.z < 0 (name unknown)
 // 0x421ca0

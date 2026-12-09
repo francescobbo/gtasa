@@ -14,7 +14,7 @@ float gWaterCannon_93c5cc[9] = {6.0f, 1.78f, 2.0f, -9.0f, 0.5f, 2.0f, -3.0f, 1.0
 // 0x50e410
 void CAEWaterCannonAudioEntity::ClearSplashInfo() {
     m_bSplashInfoEnabled = 0;
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     m_SplashPosition = zero;
     m_SplashMagnitude = zero.x;
 }
@@ -77,7 +77,7 @@ void CAEWaterCannonAudioEntity::Service() {
 // 0x50e570
 void CAEWaterCannonAudioEntity::Initialise(CWaterCannon* owner) {
     this->m_Entity = (CEntity*)owner;
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     m_SplashPosition = zero;
     m_SplashMagnitude = zero.x;
     m_bInitialised = 1;
@@ -94,7 +94,7 @@ void CAEWaterCannonAudioEntity::Func_50e5c0() {
 
 // 0x50e3e0
 void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
-    if ((short)playPos == -1) {
+    if (playPos == -1) {
         CAESound** p = m_Sounds;
         for (int i = 4; i != 0; i--, p++) {
             if (*p == sound)

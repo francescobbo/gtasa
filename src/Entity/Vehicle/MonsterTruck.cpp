@@ -546,7 +546,7 @@ void CMonsterTruck::SetupSuspensionLines() {
     l0 = sqrtf(cm->m_vecMin.z * cm->m_vecMin.z + cm->m_vecMin.x * cm->m_vecMin.x + cm->m_vecMin.y * cm->m_vecMin.y);
     l1 = sqrtf(cm->m_vecMax.x * cm->m_vecMax.x + cm->m_vecMax.y * cm->m_vecMax.y + cm->m_vecMax.z * cm->m_vecMax.z);
     if (l0 <= l1) l0 = l1;
-    if (!(l0 <= cm->m_boundSphereRadius)) cm->m_boundSphereRadius = l0;
+    if (!(l0 <= cm->m_boundSphere.m_radius)) cm->m_boundSphere.m_radius = l0;
 }
 
 // 0x89c790 target: ??__Eg_cb9180@@YAXXZ
@@ -605,10 +605,10 @@ void CMonsterTruck::ProcessControl() {
     }
     CAutomobile::ProcessControl();
     if ((this->m_flags >> 6 & 1) == 0) {
-        if ((((this->m_moveSpeed[0] == 0.0) && (this->m_moveSpeed[1] == 0.0)) &&
-             (this->m_moveSpeed[2] == 0.0)) &&
-            ((this->m_turnSpeed[0] == 0.0 && (this->m_turnSpeed[1] == 0.0)))) {
-            if (this->m_turnSpeed[2] != 0.0) {
+        if ((((this->m_vecMoveSpeed.x == 0.0) && (this->m_vecMoveSpeed.y == 0.0)) &&
+             (this->m_vecMoveSpeed.z == 0.0)) &&
+            ((this->m_vecTurnSpeed.x == 0.0 && (this->m_vecTurnSpeed.y == 0.0)))) {
+            if (this->m_vecTurnSpeed.z != 0.0) {
                 param_1->Func_6fc6f0();
                 return;
             }
@@ -821,8 +821,8 @@ CMonsterTruck::CMonsterTruck(int model, int createdBy) : CAutomobile(model, crea
     } else {
         r = (float)__CIsqrt(colModel->m_vecMax.x * colModel->m_vecMax.x + colModel->m_vecMax.y * colModel->m_vecMax.y + colModel->m_vecMax.z * colModel->m_vecMax.z);
     }
-    if (colModel->m_boundSphereRadius < r) {
-        colModel->m_boundSphereRadius = r;
+    if (colModel->m_boundSphere.m_radius < r) {
+        colModel->m_boundSphere.m_radius = r;
     }
     this->m_autoFlags |= 0x80;
     this->m_nVehicleSubType = 1;

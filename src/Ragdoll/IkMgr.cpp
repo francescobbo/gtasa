@@ -70,11 +70,11 @@ void IKChain_c::Func_635630() {
         epos.x += off.x;
         epos.y += off.y;
         epos.z += off.z;
-        CVector toEnd = {epos.x - bpos.x, epos.y - bpos.y, epos.z - bpos.z};
+        CVector toEnd = CVector(epos.x - bpos.x, epos.y - bpos.y, epos.z - bpos.z);
         if (!(RwV3dLength(&toEnd) > 1.0e-5f))
             continue;
         RwV3dNormalize(&toEnd, &toEnd);
-        CVector toTarget = {target->x - bpos.x, target->y - bpos.y, target->z - bpos.z};
+        CVector toTarget = CVector(target->x - bpos.x, target->y - bpos.y, target->z - bpos.z);
         if (!(RwV3dLength(&toTarget) > 1.0e-5f))
             continue;
         RwV3dNormalize(&toTarget, &toTarget);
@@ -306,7 +306,7 @@ bool IKChain_c::Func_636130(const char* name, int a2, CPed* a3, int a4, CVector 
     this->m_Ped = ped;
     RwObject* clump = ped->m_rwObject;
     CAnimBlendFrameData* skin = (*RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim))->frames;
-    if ((skin->flags & 0x20) || !(skin->flags & 0x80) || !(ped->field_474 & 0x20000000))
+    if ((skin->flags & 0x20) || !(skin->flags & 0x80) || !(ped->m_nThirdPedFlags & 0x20000000))
         return false;
     void* h = GetAnimHierarchyFromSkinClump(((void*)clump));
     int k = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, a4);
@@ -433,7 +433,7 @@ bool CIkMgr::CanAccept(CPed* ped, float range) {
 bool CIkMgr::CanAcceptLookAt(CPed* ped) {
     if (!CanAccept(ped, 20.0f))
         return false;
-    if (ped->field_474 & 0x400000) {
+    if (ped->m_nThirdPedFlags & 0x400000) {
         CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
         CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)tm->GetTaskSecondary(5);
         if (t && t->GetTaskAtSlot(0)) {
@@ -444,7 +444,7 @@ bool CIkMgr::CanAcceptLookAt(CPed* ped) {
         }
         return false;
     }
-    unsigned flags = ped->m_member50c.m_flags;
+    unsigned flags = ped->m_pedIK.m_flags;
     bool busy = ((flags >> 4) & 1) != 0;
     if (busy)
         return false;

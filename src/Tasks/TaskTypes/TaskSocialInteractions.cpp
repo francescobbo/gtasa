@@ -602,7 +602,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     CPed* p = ped;
     CPed* b = other;
     if (FindPlayerPed(-1) != b || b == 0 || !(other->m_nPedFlags & 0x100) ||
-        ((other->m_pVehicle)) == 0 || (other->field_474 & 0x40))
+        ((other->m_pVehicle)) == 0 || (other->m_nThirdPedFlags & 0x40))
         return false;
     CPed* t = other->m_playerData->m_pCurrentProstitutePed;
     if (t != 0 && t != p) return false;
@@ -877,7 +877,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* p) {
             CVector* a = m_pPed->m_matrix ? &m_pPed->m_matrix->pos : (CVector*)&m_pPed->m_placement;
             CPed* leader = group->membership.GetLeader();
             CVector* b = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
-            CVector distance = {a->x - b->x, a->y - b->y, a->z - b->z};
+            CVector distance = CVector(a->x - b->x, a->y - b->y, a->z - b->z);
             if (distance.MagnitudeSqr() < 64.0f) {
                 CTaskManager* manager = &ped->m_intelligence->m_TaskMgr;
                 if (!manager->GetTaskSecondary(4) && RandomRange(0, 100) == 50) {
@@ -906,7 +906,7 @@ CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the g
 // 0x68add0
 CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
     CPed* ped = p;
-    ped->field_474 &= ~0x400000u;
+    ped->m_nThirdPedFlags &= ~0x400000u;
     if (!m_AnimsReferenced) {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
@@ -990,7 +990,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
     if (a12b || a12c || a12d || a12e) {
         if (gIkMgr.Func_635f30(ped))
             gIkMgr.AbortLookAt(ped, 0xfa);
-        ped->field_474 |= 0x400000;
+        ped->m_nThirdPedFlags |= 0x400000;
         if (((a12c && a12c->currentTime < 0.5f) || (a12e && a12e->currentTime < 0.5f)) && !field_30) {
             field_28 = gTimeMs;
             field_2c = 0xa8c;
@@ -1395,14 +1395,14 @@ CTask* CTaskComplexSeekEntityXYOffset::ControlSubTask(CPed* p) {
                 // attach the follower to the leader's vehicle, at the point 0.25 beyond the ped towards it
                 CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-                CVector d = {vp->x - pp->x, vp->y - pp->y, vp->z - pp->z};
+                CVector d = CVector(vp->x - pp->x, vp->y - pp->y, vp->z - pp->z);
                 CVector n = d;
                 n.Normalise();
                 d.x = d.x - (float)(n.x * 0.25);
                 d.y = d.y - (float)(n.y * 0.25);
                 d.z = d.z - (float)(n.z * 0.25);
                 vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
-                CVector dest = {vp->x - d.x, vp->y - d.y, vp->z - d.z};
+                CVector dest = CVector(vp->x - d.x, vp->y - d.y, vp->z - d.z);
                 if (Func_624a40(&dest))
                     d = dest;
                 vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
@@ -1507,7 +1507,7 @@ tail:
 CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     if (!field_10) {
-        ped->field_478 &= ~0x10000u;
+        ped->m_nFourthPedFlags &= ~0x10000u;
         return 0;
     }
     bool far = ped->m_intelligence->m_AnotherStaticCounter > g_8b764c;
@@ -1515,7 +1515,7 @@ CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* p) {
         field_c->membership.Func_616d30(ped);
         CTask* t = new CTaskComplexWanderGang(4, (unsigned char)RandomRange(0, 8), 30000, true, 0.5f);
         (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 4, 0);
-        ped->field_478 &= ~0x10000u;
+        ped->m_nFourthPedFlags &= ~0x10000u;
         return 0;
     }
     if (!far && !(m_pSubTask->GetTaskType() == 0x38b && field_10->m_nMoveState < 4)) {
@@ -1555,7 +1555,7 @@ CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* p) {
 CTask* CTaskComplexGangFollower::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (!field_10) {
-        ped->field_478 &= ~0x10000;
+        ped->m_nFourthPedFlags &= ~0x10000;
         return 0;
     }
     bool inCar = (ped->m_nPedFlags >> 8) & 1;
@@ -1934,9 +1934,9 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     CVehicle* obj = ped->m_pVehicle;
     CVector v;
     double scale = 50.0;
-    v.x = (float)(obj->m_moveSpeed[0] * scale);
-    v.y = (float)(obj->m_moveSpeed[1] * scale);
-    v.z = (float)(obj->m_moveSpeed[2] * scale);
+    v.x = (float)(obj->m_vecMoveSpeed.x * scale);
+    v.y = (float)(obj->m_vecMoveSpeed.y * scale);
+    v.z = (float)(obj->m_vecMoveSpeed.z * scale);
     bool far = v.MagnitudeSqr() > 0.5625f;
     bool near_ = !far;
     if (far || (F & 0x80)) {
@@ -2054,8 +2054,8 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
         float py = ((t & 1) ? ppos.y : sp->y) - vpos.y;
         sp = param_2->m_matrix ? &param_2->m_matrix->pos : (CVector*)&param_2->m_placement;
         float px = ((t & 1) ? ppos.x : sp->x) - vpos.x;
-        CVector force = {0.0f, 0.0f, mag * rnd};
-        CVector point = {px, py, 0.0f};
+        CVector force = CVector(0.0f, 0.0f, mag * rnd);
+        CVector point = CVector(px, py, 0.0f);
         veh->Func_685fd0(force, point);
         veh->m_vehicleAudio.AddAudioEvent(0x6c, 0.0f);
         if ((F & 0x200) && t > 0xfffffff) {
@@ -2077,7 +2077,7 @@ CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* p_param_2) {
     } else if (b->m_nMoney >= 2) {
         b->m_nMoney -= 2;
         IncrementStat_572cd0(0x21, 1.0f);
-        param_2->m_shockValue += 1;
+        param_2->m_nMoneyCount += 1;
     } else {
         b->m_nMoney = 0;
         F = (F & 0xfffd) | 4;

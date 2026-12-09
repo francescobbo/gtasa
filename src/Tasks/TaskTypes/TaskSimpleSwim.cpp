@@ -406,7 +406,7 @@ void CTaskSimpleSwim::Func_6b6900(CPed* ped) {
             } else {
                 CAnimManager::BlendAnimation(p->m_rwObject, 0x47, 0x13c, 8.0f);
                 m_AnimID = 0x13c;
-                p->m_moveSpeed[2] = (float)(8.0 / p->m_mass);
+                p->m_vecMoveSpeed.z = (float)(8.0 / p->m_mass);
                 m_pEntity = Func_6ac4c0(p, &climb_point, &climb_heading, &field_4c, 1);
                 if (m_pEntity)
                     m_pEntity->RegisterReference(&m_pEntity);
@@ -582,8 +582,8 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
             if (w < 0.0f) w = 0.0f;
             CMatrix* m = p->m_matrix;
             k = w * (float)0.550000011920929 + k;
-            float sx = p->field_4d8;
-            float sy = p->field_4dc;
+            float sx = p->m_fAnimMovingShiftLocalX;
+            float sy = p->m_fAnimMovingShiftLocalY;
             vx = sy * m->up.x + sx * m->right.x;
             vy = m->up.y * sy + m->right.y * sx;
             vz = sy * m->up.z + sx * m->right.z;
@@ -591,8 +591,8 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
         }
         case 3: {
             CMatrix* m = p->m_matrix;
-            float sx = p->field_4d8;
-            float sy = p->field_4dc;
+            float sx = p->m_fAnimMovingShiftLocalX;
+            float sy = p->m_fAnimMovingShiftLocalY;
             vx = sy * m->up.x + sx * m->right.x;
             vy = m->up.y * sy + m->right.y * sx;
             vz = sy * m->up.z + sx * m->right.z;
@@ -603,8 +603,8 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
         }
         case 4: {
             CMatrix* m = p->m_matrix;
-            float sx = p->field_4d8;
-            float sy = p->field_4dc;
+            float sx = p->m_fAnimMovingShiftLocalX;
+            float sy = p->m_fAnimMovingShiftLocalY;
             float c0 = __CIcos((this->m_fRotationX));
             float s0 = Func_854480((this->m_fRotationX));
             vx = sy * c0 * m->up.x + sx * m->right.x;
@@ -632,14 +632,14 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
     // Blend the stroke vector into the ped's motion (+0x44..+0x4c).
     float s = (float)pow(0.8999999761581421, (double)gTimeStep);
     float r = 1.0f - s;
-    p->m_moveSpeed[0] = p->m_moveSpeed[0] * s + r * vx;
-    p->m_moveSpeed[1] = p->m_moveSpeed[1] * s + vy * r;
-    p->m_moveSpeed[2] = s * p->m_moveSpeed[2] + r * vz;
+    p->m_vecMoveSpeed.x = p->m_vecMoveSpeed.x * s + r * vx;
+    p->m_vecMoveSpeed.y = p->m_vecMoveSpeed.y * s + vy * r;
+    p->m_vecMoveSpeed.z = s * p->m_vecMoveSpeed.z + r * vz;
     // Position used for the water test: the frame's translation, or the ped's own when it has no frame.
     float* pos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
     float surface = 0.0f;
-    bool inWater = GetWaterLevel(gTimeStep * p->m_moveSpeed[0] + pos[0],
-                               pos[1] + gTimeStep * p->m_moveSpeed[1],
+    bool inWater = GetWaterLevel(gTimeStep * p->m_vecMoveSpeed.x + pos[0],
+                               pos[1] + gTimeStep * p->m_vecMoveSpeed.y,
                                pos[2], &surface, true, 0) != 0;
     if (inWater) {
         float fVar7 = 0.0f;
@@ -685,21 +685,21 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
                 f = (float)0.10000000149011612 * gTimeStep;
             if (f < (float)-0.10000000149011612 * gTimeStep)
                 f = (float)-0.10000000149011612 * gTimeStep;
-            f = f - p->m_moveSpeed[2];
+            f = f - p->m_vecMoveSpeed.z;
             if ((float)0.019999999552965164 * gTimeStep < f)
                 f = (float)0.019999999552965164 * gTimeStep;
             if (gTimeStep * (float)-0.019999999552965164 <= f)
-                p->m_moveSpeed[2] = p->m_moveSpeed[2] + f;
+                p->m_vecMoveSpeed.z = p->m_vecMoveSpeed.z + f;
             else
-                p->m_moveSpeed[2] = p->m_moveSpeed[2] + gTimeStep * (float)-0.019999999552965164;
+                p->m_vecMoveSpeed.z = p->m_vecMoveSpeed.z + gTimeStep * (float)-0.019999999552965164;
         }
     }
     // Keep the ped above the bottom of the water test.
     if ((float)-69.0f <= pos[2])
         return;
     pos[2] = (float)-69.0f;
-    if (p->m_moveSpeed[2] < (float)0.0)
-        p->m_moveSpeed[2] = 0.0f;
+    if (p->m_vecMoveSpeed.z < (float)0.0)
+        p->m_vecMoveSpeed.z = 0.0f;
 }
 
 // 0x6b7940
@@ -708,7 +708,7 @@ void CTaskSimpleSwim::Func_6b7190(CPed* ped) {
 // The CMatrix temporaries and their destructor calls are not tied to objects here.
 void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     float ang[2] = {(this->m_fAimingRotation), (this->m_fUpperTorsoRotationX)};
-    ped->m_member50c.Func_619d50(ped->m_apBones[4], ang, false);
+    ped->m_pedIK.Func_619d50(ped->m_apBones[4], ang, false);
     RwObject* root = ped->m_rwObject;
     RwMatrix* frame = root ? &root->parent->modelling : 0;
     CMatrix A(frame, false); // the constructor at 5b2770
@@ -918,7 +918,7 @@ bool CTaskSimpleSwim::MakeAbortable(CPed* p, int priority, CEvent* event) {
         CPed* ped = p;
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->m_nMoveState = 1;
-        ped->field_538 = 1;
+        ped->m_nSwimmingMoveState = 1;
         if (m_AnimID != 0xbf) {
             CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject,m_AnimID);
             if (anim)
@@ -955,12 +955,12 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
     if (m_pEntity) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->m_nMoveState = 1;
-        ped->field_538 = 1;
+        ped->m_nSwimmingMoveState = 1;
     } else if (m_fSwimStopTime > g_949224 || (ped->m_nPedFlags & 0x100)) {
         CAnimBlendAssociation* anim = 0;
         if (m_AnimID != 0xbf)
             anim = GetAssociation(ped->m_rwObject,m_AnimID);
-        ped->field_538 = 1;
+        ped->m_nSwimmingMoveState = 1;
         ped->m_nMoveState = 1;
         int id = 3;
         if (anim) {
@@ -971,11 +971,11 @@ bool CTaskSimpleSwim::ProcessPed(CPed* p) {
             if (m_AnimID == 0x137) {
                 id = 0;
                 ped->m_nMoveState = 4;
-                ped->field_538 = 4;
+                ped->m_nSwimmingMoveState = 4;
             } else if (m_AnimID == 0x138) {
                 id = 1;
                 ped->m_nMoveState = 6;
-                ped->field_538 = 6;
+                ped->m_nSwimmingMoveState = 6;
             }
         }
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, id, 4.0f);

@@ -60,7 +60,6 @@ void WorldAdd(class CEntity* e);                                     // 0x57c410
 void IncrementStat_572cd0(unsigned short stat, float v);    // 0x572cd0
 float Func_56f540(unsigned short a0);                       // 0x56f540
 void SetStatValue(unsigned short stat, float v);            // 0x570900
-CVector* Multiply3x3_VM(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth()
@@ -542,8 +541,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             } else if (ev2.field_e == 0x5e8) {
                 CTaskComplexEnterCarAsPassenger enter(veh, 0, true);
                 grp->intel.SetScriptCommandTask(ped, &enter);
-                if (!(ped->field_474 & 0x2000000)) {
-                    ped->field_474 |= 0x2000000;
+                if (!(ped->m_nThirdPedFlags & 0x2000000)) {
+                    ped->m_nThirdPedFlags |= 0x2000000;
                     CTaskComplexSequence seq;
                     CTaskSimpleCarDrive* d = new CTaskSimpleCarDrive(veh, 0, 1);
                     seq.AddTask((CTask*)d);
@@ -572,7 +571,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             float r1 = gScriptParams[5].fParam, r2 = gScriptParams[6].fParam;
             CPed* target = gPedPool->GetAtRef(gScriptParams[7].iParam);
             float pos[3] = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             CTaskComplexGoToPointShooting* t = new CTaskComplexGoToPointShooting(gScriptParams[4].iParam, (CVector*)pos, (CEntity*)target, zero, r1, r2);
             GivePedScriptedTask(ped, t, command);
             return 0;

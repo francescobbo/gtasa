@@ -490,7 +490,7 @@ CTask* CTaskComplexUseAttractor::CreateFirstSubTask(CPed* ped) {
         case 1:
         case 9: {
             int time = RandomRange(0, 100) > 0x28 ? 9999999 : RandomRange(15000, 60000);
-            t = new CTaskComplexSitDownThenIdleThenStandUp(time, m_attractor->GetType() == 9, (ped->field_474 >> 21) & 1);
+            t = new CTaskComplexSitDownThenIdleThenStandUp(time, m_attractor->GetType() == 9, (ped->m_nThirdPedFlags >> 21) & 1);
             break;
         }
         case 2: {
@@ -507,13 +507,13 @@ CTask* CTaskComplexUseAttractor::CreateFirstSubTask(CPed* ped) {
             break;
         }
         case 5: {
-            if ((ped->field_474 & 0x800000) || !gBrains.HasAttractorScriptBrainWithThisNameLoaded(m_attractor->field_84))
+            if ((ped->m_nThirdPedFlags & 0x800000) || !gBrains.HasAttractorScriptBrainWithThisNameLoaded(m_attractor->field_84))
                 break;
             CEntity* e = m_attractor->m_Entity;
             if (!e)
                 break;
             if ((e->m_typeStatus & 7) != 4 || ((CObject*)e)->m_objectFlagBits.bit24)
-                gBrains.StartAttractorScriptBrainWithThisName(m_attractor->field_84, ped, (ped->field_474 >> 21) & 1);
+                gBrains.StartAttractorScriptBrainWithThisName(m_attractor->field_84, ped, (ped->m_nThirdPedFlags >> 21) & 1);
             Func_657da0((CEntity*)ped);
             t = new CTaskComplexUseScriptedBrain(m_attractor->field_84);
             break;
@@ -534,7 +534,7 @@ CTask* CTaskComplexUseAttractor::CreateFirstSubTask(CPed* ped) {
     }
     if (!t)
         GetPedAttractorManager()->Func_608fa0((ped), m_attractor);
-    ped->field_474 &= ~0x200000u;
+    ped->m_nThirdPedFlags &= ~0x200000u;
     return t;
 }
 
@@ -704,16 +704,16 @@ bool CTaskComplexUseMobilePhone::MakeAbortable(CPed* p, int b, CEvent* e) {
     if (b == 2) {
         bool r = m_pSubTask->MakeAbortable(p, 2, e);
         if (r) {
-            ped->field_478 &= ~2u;
-            ped->field_474 &= ~0x400000u;
+            ped->m_nFourthPedFlags &= ~2u;
+            ped->m_nThirdPedFlags &= ~0x400000u;
             if (ped->m_nSavedWeapon != 55)
                 PutAwayPhone_656da0(ped);
         }
         return r;
     }
     if (m_pSubTask->GetTaskType() == 0xca) {
-        ped->field_478 &= ~2u;
-        ped->field_474 &= ~0x400000u;
+        ped->m_nFourthPedFlags &= ~2u;
+        ped->m_nThirdPedFlags &= ~0x400000u;
         return true;
     }
     if (ev) {
@@ -755,16 +755,16 @@ CTask* CTaskComplexUseMobilePhone::CreateNextSubTask(CPed* p) {
         default:
             return 0;
     }
-    ped->field_478 &= ~2u;
-    ped->field_474 &= ~0x400000u;
+    ped->m_nFourthPedFlags &= ~2u;
+    ped->m_nThirdPedFlags &= ~0x400000u;
     return 0;
 }
 
 // 0x6570e0
 CTask* CTaskComplexUseMobilePhone::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    ped->field_478 |= 2;
-    ped->field_474 |= 0x400000;
+    ped->m_nFourthPedFlags |= 2;
+    ped->m_nThirdPedFlags |= 0x400000;
     if (ped->IsPlayer())
         ped->ClearWeaponTarget();
     CTaskSimpleRunAnim* t = 0;
@@ -888,7 +888,7 @@ CTask* CTaskComplexInWater::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (ped->IsPlayer() || Func_62f140(ped->m_modelIndex))
         return new CTaskSimpleSwim(0, 0);
-    if (ped->field_470 & 0x100000)
+    if (ped->m_nSecondPedFlags & 0x100000)
         return new CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 0.0f, 0, 0, 0, 0);
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.GetLeader() && g->membership.GetLeader()->m_playerData)
@@ -1290,7 +1290,7 @@ void CTaskSimpleDie::StartDeathAnim(CPed* p) {
     ped->Func_6016a0();
     ped->m_fHealth = 0.0f;
     ped->StopNonPartialAnims();
-    ped->field_750 = gTimeMs;
+    ped->m_nDeathTimeMS = gTimeMs;
 }
 
 // 0x659fd0 target: ??_GCTaskSimpleDieInCar@@UAEPAXI@Z
@@ -1323,7 +1323,7 @@ CTask* CTaskComplexDieInCar::CreateFirstSubTask(CPed* p) {
     }
     CVehicle* veh = ped->m_pVehicle;
     int vtype = veh->m_nVehicleSubType; // the vehicle type
-    if (!(ped->field_478 & 0x80) && m_nWeaponType != 0x33 && vtype != 4 && vtype != 3) {
+    if (!(ped->m_nFourthPedFlags & 0x80) && m_nWeaponType != 0x33 && vtype != 4 && vtype != 3) {
         if (veh->CanPedStepOutCar(0))
             return new CTaskComplexLeaveCarAndDie(ped->m_pVehicle, 0, 0);
         if ((ped->m_pVehicle)->Func_70b040() != 1 || (ped->m_pVehicle)->m_driver != ped)
@@ -1452,8 +1452,8 @@ CTask* CTaskComplexSunbathe::ControlSubTask(CPed* p) {
         }
     }
     if (field_d) {
-        ped->m_member50c.m_flags |= 8;
-        ped->field_474 |= 0x100000;
+        ped->m_pedIK.m_flags |= 8;
+        ped->m_nThirdPedFlags |= 0x100000;
     }
     if (!IsSunbathingWeather()) {
         if (sunbathe_time.set) {
@@ -1851,10 +1851,10 @@ CTask* CTaskComplexOnFire::CreateFirstSubTask(CPed* p) {
 CTask* CTaskComplexOnFire::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
-    if ((ped->m_physicalFlags & 0x100) && ped->field_730)
-        ped->field_730->Func_549220();
+    if ((ped->m_physicalFlags & 0x100) && ped->m_pFire)
+        ped->m_pFire->Func_549220();
     if (m_pSubTask->GetTaskType() == 0x38f) {
-        if (!ped->field_730) {
+        if (!ped->m_pFire) {
             if (m_pSubTask->MakeAbortable(p, 1, 0))
                 return 0;
         } else {
@@ -1867,7 +1867,7 @@ CTask* CTaskComplexOnFire::ControlSubTask(CPed* p) {
             Func_655800(ped, out);
             if (*(char*)&out[2] && m_pSubTask->MakeAbortable(p, 1, 0)) {
                 void* t = CreateSubTask(0xd9);
-                Func_4c23f0(ped, ped->field_730->m_EntityStartedFire, 0x12, 0);
+                Func_4c23f0(ped, ped->m_pFire->m_EntityStartedFire, 0x12, 0);
                 return (CTask*)t;
             }
         }
@@ -1965,7 +1965,7 @@ bool CTaskComplexUseSequence::MakeAbortable(CPed* p, int b, CEvent* e) {
 // 0x65cc50
 bool CTaskSimpleDie::ProcessPed(CPed* p) {
     CPed* ped = p;
-    ped->m_member50c.m_flags |= 8;
+    ped->m_pedIK.m_flags |= 8;
     if (!(m_nFlags & 1) && m_animId != 0xbf) {
         if (!m_animAssociation) {
             StartDeathAnim(p);
@@ -1973,7 +1973,7 @@ bool CTaskSimpleDie::ProcessPed(CPed* p) {
         }
         return false;
     }
-    ped->field_478 |= 0x20;
+    ped->m_nFourthPedFlags |= 0x20;
     if (!(m_nFlags & 2)) {
         unsigned pf = ped->m_physicalFlags;
         if (!(pf & 0x100) && (ped->m_flags & 1) && !(pf & 0x2000)) {
@@ -1985,7 +1985,7 @@ bool CTaskSimpleDie::ProcessPed(CPed* p) {
         CEventDeath ev(m_animId == 0x8c);
         ped->m_intelligence->GetEventGroup()->Add(&ev, false);
         m_nFlags |= 2;
-        ped->field_478 &= ~0x20u;
+        ped->m_nFourthPedFlags &= ~0x20u;
     }
     return false;
 }

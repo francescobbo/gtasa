@@ -49,7 +49,6 @@ extern float gTimeStep;     // 0xc0fd50
 extern CAudioEngine AudioEngine; // 0x93c998
 
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v);              // 0x5b3260
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 
 // CPhysical ctor: entity base, a unit matrix, mass / turn mass 1, zero velocities and forces
 // 0x5531f0
@@ -64,29 +63,29 @@ CPhysical::CPhysical() {
     m_fVelocityFrequency = 1.0f;
     m_airResistance = 0.1f;
     // the speed vectors (move, turn, the two pushes, +0x74, +0x80), each from a zero CVector
-    CVector z0 = {0.0f, 0.0f, 0.0f};
-    *(CVector*)m_moveSpeed = z0;
-    CVector z1 = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_turnSpeed[0] = z1;
-    CVector z2 = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_turnSpeed[3] = z2;
-    CVector z3 = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_turnSpeed[6] = z3;
-    CVector z4 = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_turnSpeed[9] = z4;
-    CVector z5 = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_turnSpeed[12] = z5;
+    CVector z0 = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)(&m_vecMoveSpeed.x) = z0;
+    CVector z1 = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecTurnSpeed.x = z1;
+    CVector z2 = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecFrictionMoveSpeed.x = z2;
+    CVector z3 = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecFrictionTurnSpeed.x = z3;
+    CVector z4 = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecForce.x = z4;
+    CVector z5 = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecTorque.x = z5;
     for (int i = 0; i < 6; i++)
         m_collidedEntities[i] = 0;
     m_collisionImpulse = 0.0f;
-    CVector z6 = {0.0f, 0.0f, 0.0f};
+    CVector z6 = CVector(0.0f, 0.0f, 0.0f);
     m_collisionPiece = 0;
     m_flags |= 1;
-    *(CVector*)&m_collisionNormal[0] = z6;
-    CVector z7 = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_collisionNormal[3] = z7;
+    *(CVector*)&m_vecLastCollisionImpactVelocity.x = z6;
+    CVector z7 = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecLastCollisionPosn.x = z7;
     field_38 = 100.0f;
-    CVector z8 = {0.0f, 0.0f, 0.0f};
+    CVector z8 = CVector(0.0f, 0.0f, 0.0f);
     m_movedDistance = 0.0f;
     m_attachQuatW = 0.0f;
     m_attachQuatX = 0.0f;
@@ -94,7 +93,7 @@ CPhysical::CPhysical() {
     m_attachQuatZ = 0.0f;
     m_dynamicLighting = 0.0f;
     m_fContactSurfaceBrightness = 1.0f;
-    *(CVector*)&m_centreOfMass = z8;
+    *(CVector*)&m_vecCentreOfMass.x = z8;
     m_collisionEntity = (CEntity*)(intptr_t)(0);
     m_attachedTo = (CEntity*)(intptr_t)(0);
     m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
@@ -258,9 +257,9 @@ void CPhysical::RecordCollision(float a, CEntity* other, CColPoint* colPoint, fl
             (m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
         m_collisionEntity = (CEntity*)(intptr_t)((intptr_t)other);
         other->RegisterReference((CEntity**)&m_collisionEntity);
-        CVector n = {b * cp->normal.x, cp->normal.y * b, b * cp->normal.z};
-        *(CVector*)&m_collisionNormal[3] = cp->point;
-        *(CVector*)&m_collisionNormal[0] = n;
+        CVector n = CVector(b * cp->normal.x, cp->normal.y * b, b * cp->normal.z);
+        *(CVector*)&m_vecLastCollisionPosn.x = cp->point;
+        *(CVector*)&m_vecLastCollisionImpactVelocity.x = n;
         if (m_type == 4 && cp->surfaceB == 'A')
             ((CObject*)this)->m_objectFlags |= 0x80000;
         else if (other->m_type == 4 && cp->surfaceA == 'A')
@@ -281,9 +280,9 @@ void CPhysical::ApplyMoveForce(CVector f) {
     f.x *= inv;
     f.y *= inv;
     f.z *= inv;
-    m_moveSpeed[0] += f.x;
-    m_moveSpeed[1] += f.y;
-    m_moveSpeed[2] += f.z;
+    m_vecMoveSpeed.x += f.x;
+    m_vecMoveSpeed.y += f.y;
+    m_vecMoveSpeed.z += f.z;
 }
 
 // a turn impulse only: turn speed += (point - centre of mass) x f / turn mass (+0x90); none with
@@ -293,10 +292,10 @@ void CPhysical::ApplyTurnForce(CVector f, CVector point) {
     unsigned flags = m_physicalFlags;
     if (flags & 0x10)
         return;
-    CVector com = {0.0f, 0.0f, 0.0f};
+    CVector com = CVector(0.0f, 0.0f, 0.0f);
     CVector r; // also the centre of mass's result (the original's slot sharing)
     if (!(m_physicalFlags & 0x40))
-        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_centreOfMass);
+        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_vecCentreOfMass.x);
     if (m_physicalFlags & 0x20) {
         f.z = 0.0f;
         point.z = 0.0f;
@@ -305,13 +304,12 @@ void CPhysical::ApplyTurnForce(CVector f, CVector point) {
     r.y = point.y - com.y;
     r.z = point.z - com.z;
     float turnMass = m_turnMass;
-    CVector t;
-    CVector* c = CrossProduct(&t, &r, &f);
+    const CVector& c = CrossProduct(r, f);
     float inv = 1.0f / turnMass;
-    CVector d = {c->x * inv, c->y * inv, c->z * inv};
-    m_turnSpeed[0] += d.x;
-    m_turnSpeed[1] += d.y;
-    m_turnSpeed[2] += d.z;
+    CVector d = CVector(c.x * inv, c.y * inv, c.z * inv);
+    m_vecTurnSpeed.x += d.x;
+    m_vecTurnSpeed.y += d.y;
+    m_vecTurnSpeed.z += d.z;
 }
 
 // an impulse f at a point: move speed += f / mass (none with flags 0x60, no z with 0x80); with
@@ -328,7 +326,7 @@ void CPhysical::ApplyForce(CVector f, CVector point, bool turn) {
         fm.x *= inv;
         fm.y *= inv;
         fm.z *= inv;
-        CVector* ms = (CVector*)m_moveSpeed;
+        CVector* ms = (CVector*)(&m_vecMoveSpeed.x);
         ms->x += fm.x;
         ms->y += fm.y;
         ms->z += fm.z;
@@ -336,13 +334,13 @@ void CPhysical::ApplyForce(CVector f, CVector point, bool turn) {
     unsigned flags = m_physicalFlags;
     if ((flags & 0x10) || !turn)
         return;
-    CVector com = {0.0f, 0.0f, 0.0f};
+    CVector com = CVector(0.0f, 0.0f, 0.0f);
     float turnMass = m_turnMass;
     CVector r;
     if (m_physicalFlags & 0x40)
-        turnMass = m_mass * 0.5 * m_centreOfMassZ * m_centreOfMassZ + turnMass;
+        turnMass = m_mass * 0.5 * m_vecCentreOfMass.z * m_vecCentreOfMass.z + turnMass;
     else
-        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_centreOfMass);
+        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_vecCentreOfMass.x);
     if (m_physicalFlags & 0x20) {
         f.z = 0.0f;
         point.z = 0.0f;
@@ -350,14 +348,13 @@ void CPhysical::ApplyForce(CVector f, CVector point, bool turn) {
     r.x = point.x - com.x;
     r.y = point.y - com.y;
     r.z = point.z - com.z;
-    CVector t;
-    CVector* c = CrossProduct(&t, &r, &f);
+    const CVector& c = CrossProduct(r, f);
     float inv = 1.0f / turnMass;
-    CVector d = {c->x * inv, c->y * inv, c->z * inv};
-    m_turnSpeed[0] += d.x;
-    float y = m_turnSpeed[1]; // a local only to match (the add operand order)
-    m_turnSpeed[1] = d.y + y;
-    m_turnSpeed[2] += d.z;
+    CVector d = CVector(c.x * inv, c.y * inv, c.z * inv);
+    m_vecTurnSpeed.x += d.x;
+    float y = m_vecTurnSpeed.y; // a local only to match (the add operand order)
+    m_vecTurnSpeed.y = d.y + y;
+    m_vecTurnSpeed.z += d.z;
 }
 
 // the speed of the body at point p (relative to the matrix position): move + push speeds plus
@@ -366,23 +363,23 @@ void CPhysical::ApplyForce(CVector f, CVector point, bool turn) {
 CVector* CPhysical::GetSpeedAtPoint(CVector* out, CVector p) {
     CVector w;
     CVector r;
-    CVector com = {0.0f, 0.0f, 0.0f};
+    CVector com = CVector(0.0f, 0.0f, 0.0f);
     if (!(m_physicalFlags & 0x40))
-        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_centreOfMass);
+        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_vecCentreOfMass.x);
     r.x = p.x - com.x;
     r.y = p.y - com.y;
     r.z = p.z - com.z;
-    w.x = m_turnSpeed[6] + m_turnSpeed[0];
-    w.y = m_turnSpeed[7] + m_turnSpeed[1];
-    w.z = m_turnSpeed[8] + m_turnSpeed[2];
+    w.x = m_vecFrictionTurnSpeed.x + m_vecTurnSpeed.x;
+    w.y = m_vecFrictionTurnSpeed.y + m_vecTurnSpeed.y;
+    w.z = m_vecFrictionTurnSpeed.z + m_vecTurnSpeed.z;
     CVector t;
-    CVector* c = CrossProduct(&t, &w, &r);
-    com.x = m_moveSpeed[0] + c->x;
-    com.y = c->y + m_moveSpeed[1];
-    com.z = c->z + m_moveSpeed[2];
-    out->x = m_turnSpeed[3] + com.x;
-    out->y = m_turnSpeed[4] + com.y;
-    out->z = m_turnSpeed[5] + com.z;
+    CVector* c = (&(t = CrossProduct(w, r)));
+    com.x = m_vecMoveSpeed.x + c->x;
+    com.y = c->y + m_vecMoveSpeed.y;
+    com.z = c->z + m_vecMoveSpeed.z;
+    out->x = m_vecFrictionMoveSpeed.x + com.x;
+    out->y = m_vecFrictionMoveSpeed.y + com.y;
+    out->z = m_vecFrictionMoveSpeed.z + com.z;
     return out;
 }
 
@@ -399,14 +396,14 @@ CVector CPhysical::GetSpeedAtPoint(CVector point) {
 // 0x553d70
 void CPhysical::ApplyMoveSpeed() {
     if (!(m_physicalFlags & 8192) && !(m_physicalFlags & 32)) {
-        m_matrix->pos.x = m_moveSpeed[0] * gTimeStep + m_matrix->pos.x;
-        m_matrix->pos.y = m_moveSpeed[1] * gTimeStep + m_matrix->pos.y;
-        m_matrix->pos.z = m_moveSpeed[2] * gTimeStep + m_matrix->pos.z;
+        m_matrix->pos.x = m_vecMoveSpeed.x * gTimeStep + m_matrix->pos.x;
+        m_matrix->pos.y = m_vecMoveSpeed.y * gTimeStep + m_matrix->pos.y;
+        m_matrix->pos.z = m_vecMoveSpeed.z * gTimeStep + m_matrix->pos.z;
         return;
     }
-    m_moveSpeed[2] = 0.0f;
-    m_moveSpeed[1] = 0.0f;
-    m_moveSpeed[0] = 0.0f;
+    m_vecMoveSpeed.z = 0.0f;
+    m_vecMoveSpeed.y = 0.0f;
+    m_vecMoveSpeed.x = 0.0f;
 }
 float Func_578e10();                                   // 0x578e10
 float Func_578e30();                                   // 0x578e30
@@ -417,29 +414,29 @@ float g_940060_555 = 0.5f; // 0x940060
 // 0x553dd0
 void CPhysical::ApplyTurnSpeed() {
     if (m_physicalFlags & 0x2000) {
-        m_turnSpeed[2] = 0.0f;
-        m_turnSpeed[1] = 0.0f;
-        m_turnSpeed[0] = 0.0f;
+        m_vecTurnSpeed.z = 0.0f;
+        m_vecTurnSpeed.y = 0.0f;
+        m_vecTurnSpeed.x = 0.0f;
         return;
     }
-    CVector w = {m_turnSpeed[0] * gTimeStep, m_turnSpeed[1] * gTimeStep, gTimeStep * m_turnSpeed[2]};
+    CVector w = CVector(m_vecTurnSpeed.x * gTimeStep, m_vecTurnSpeed.y * gTimeStep, gTimeStep * m_vecTurnSpeed.z);
     CVector r;
-    CrossProduct(&r, &w, &m_matrix->right);
+    r = CrossProduct(w, m_matrix->right);
     m_matrix->right.x += r.x;
     m_matrix->right.y += r.y;
     m_matrix->right.z += r.z;
-    r = CrossProductV(w, m_matrix->up);
+    r = CrossProduct(w, m_matrix->up);
     m_matrix->up.x += r.x;
     m_matrix->up.y += r.y;
     m_matrix->up.z += r.z;
-    r = CrossProductV(w, m_matrix->at);
+    r = CrossProduct(w, m_matrix->at);
     m_matrix->at.x += r.x;
     m_matrix->at.y += r.y;
     m_matrix->at.z += r.z;
     if (!(m_physicalFlags & 0x60)) {
-        CVector com = {-m_centreOfMass, -m_centreOfMassY, -m_centreOfMassZ};
+        CVector com = CVector(-m_vecCentreOfMass.x, -m_vecCentreOfMass.y, -m_vecCentreOfMass.z);
         CVector rc, t2;
-        r = *CrossProduct(&t2, &w, RotateVectorTo(&rc, *m_matrix, com));
+        r = (t2 = CrossProduct(w, *(RotateVectorTo(&rc, *m_matrix, com))));
         m_matrix->pos.x += r.x;
         m_matrix->pos.y += r.y;
         m_matrix->pos.z += r.z;
@@ -453,12 +450,12 @@ void CPhysical::ApplyGravity() {
     if (!(m_physicalFlags & 2) || (m_physicalFlags & 0x20))
         return;
     if (m_physicalFlags & 0x40) {
-        CVector f = {0.0f, 0.0f, (float)(gTimeStep * -0.008f * m_mass)};
+        CVector f = CVector(0.0f, 0.0f, (float)(gTimeStep * -0.008f * m_mass));
         CVector p;
-        RotateVectorTo(&p, *m_matrix, *(CVector*)&m_centreOfMass);
+        RotateVectorTo(&p, *m_matrix, *(CVector*)&m_vecCentreOfMass.x);
         ApplyForce(f, p, true);
     } else if (m_flags & 1)
-        m_moveSpeed[2] -= gTimeStep * 0.008f;
+        m_vecMoveSpeed.z -= gTimeStep * 0.008f;
 }
 
 // a push impulse (into +0x5c) divided by the mass; none with flags 0x60, no z with flag 0x80
@@ -472,9 +469,9 @@ void CPhysical::ApplyFrictionMoveForce(CVector f) {
     f.x *= inv;
     f.y *= inv;
     f.z *= inv;
-    m_turnSpeed[3] += f.x;
-    m_turnSpeed[4] += f.y;
-    m_turnSpeed[5] += f.z;
+    m_vecFrictionMoveSpeed.x += f.x;
+    m_vecFrictionMoveSpeed.y += f.y;
+    m_vecFrictionMoveSpeed.z += f.z;
 }
 
 // the turn part of 0x554180 alone: push turn speed (+0x68) += (point - centre of mass) x f / turn
@@ -484,13 +481,13 @@ void CPhysical::ApplyFrictionTurnForce(CVector f, CVector point) {
     unsigned flags = m_physicalFlags;
     if (flags & 0x10)
         return;
-    CVector com = {0.0f, 0.0f, 0.0f};
+    CVector com = CVector(0.0f, 0.0f, 0.0f);
     float turnMass = m_turnMass;
     CVector r;
     if (m_physicalFlags & 0x40)
-        turnMass = m_mass * 0.5 * m_centreOfMassZ * m_centreOfMassZ + turnMass;
+        turnMass = m_mass * 0.5 * m_vecCentreOfMass.z * m_vecCentreOfMass.z + turnMass;
     else
-        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_centreOfMass);
+        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_vecCentreOfMass.x);
     if (m_physicalFlags & 0x20) {
         f.z = 0.0f;
         point.z = 0.0f;
@@ -498,13 +495,12 @@ void CPhysical::ApplyFrictionTurnForce(CVector f, CVector point) {
     r.x = point.x - com.x;
     r.y = point.y - com.y;
     r.z = point.z - com.z;
-    CVector t;
-    CVector* c = CrossProduct(&t, &r, &f);
+    const CVector& c = CrossProduct(r, f);
     float inv = 1.0f / turnMass;
-    CVector d = {c->x * inv, c->y * inv, c->z * inv};
-    m_turnSpeed[6] += d.x;
-    m_turnSpeed[7] += d.y;
-    m_turnSpeed[8] += d.z;
+    CVector d = CVector(c.x * inv, c.y * inv, c.z * inv);
+    m_vecFrictionTurnSpeed.x += d.x;
+    m_vecFrictionTurnSpeed.y += d.y;
+    m_vecFrictionTurnSpeed.z += d.z;
 }
 
 // like 0x553b20 (always with turn) but into the push speeds (+0x5c move, +0x68 turn)
@@ -518,7 +514,7 @@ void CPhysical::ApplyFrictionForce(CVector f, CVector point) {
         fm.x *= (inv * 1); // sic: "* 1" only to match (it reorders the later adds; found by permute.py)
         fm.y *= inv;
         fm.z *= inv;
-        CVector* ms = (CVector*)&m_turnSpeed[3];
+        CVector* ms = (CVector*)&m_vecFrictionMoveSpeed.x;
         ms->x += fm.x;
         ms->y += fm.y;
         ms->z += fm.z;
@@ -526,13 +522,13 @@ void CPhysical::ApplyFrictionForce(CVector f, CVector point) {
     unsigned flags = m_physicalFlags;
     if (flags & 0x10)
         return;
-    CVector com = {0.0f, 0.0f, 0.0f};
+    CVector com = CVector(0.0f, 0.0f, 0.0f);
     float turnMass = m_turnMass;
     CVector r;
     if (m_physicalFlags & 0x40)
-        turnMass = m_mass * 0.5 * m_centreOfMassZ * m_centreOfMassZ + turnMass;
+        turnMass = m_mass * 0.5 * m_vecCentreOfMass.z * m_vecCentreOfMass.z + turnMass;
     else
-        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_centreOfMass);
+        com = *RotateVectorTo(&r, *m_matrix, *(CVector*)&m_vecCentreOfMass.x);
     if (m_physicalFlags & 0x20) {
         f.z = 0.0f;
         point.z = 0.0f;
@@ -540,13 +536,12 @@ void CPhysical::ApplyFrictionForce(CVector f, CVector point) {
     r.x = point.x - com.x;
     r.y = point.y - com.y;
     r.z = point.z - com.z;
-    CVector t;
-    CVector* c = CrossProduct(&t, &r, &f);
+    const CVector& c = CrossProduct(r, f);
     float inv = 1.0f / turnMass;
-    CVector d = {c->x * inv, c->y * inv, c->z * inv};
-    m_turnSpeed[6] += d.x;
-    m_turnSpeed[7] += d.y;
-    m_turnSpeed[8] += d.z;
+    CVector d = CVector(c.x * inv, c.y * inv, c.z * inv);
+    m_vecFrictionTurnSpeed.x += d.x;
+    m_vecFrictionTurnSpeed.y += d.y;
+    m_vecFrictionTurnSpeed.z += d.z;
 }
 
 // the per-frame reset of 0x559670 without the physics step: flags cleared, the touched entity
@@ -564,11 +559,11 @@ void CPhysical::SkipPhysics() {
     m_collisionPiece = 0;
     if (m_collisionEntity)
         (m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
-    CVector zero = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_turnSpeed[6] = zero;
-    CVector zero2 = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecFrictionTurnSpeed.x = zero;
+    CVector zero2 = CVector(0.0f, 0.0f, 0.0f);
     m_collisionEntity = (CEntity*)(intptr_t)(0);
-    *(CVector*)&m_turnSpeed[3] = zero2;
+    *(CVector*)&m_vecFrictionMoveSpeed.x = zero2;
 }
 
 // a collision with e: flag 0x200 and the time (+0x3c); vehicles hitting each other get +0x45c
@@ -620,12 +615,12 @@ bool CPhysical::HasCollidedWithObject() {
 // 1 / (|(r - centre of mass) x dir|^2 / turn mass + 1 / mass): the mass felt at r along dir
 static float EffMass_556(CPhysical* p, const CVector& r, CVector* dir, bool origin40 = false, bool roundSquares = false) {
     CVector tmp;
-    CVector com = *Multiply3x3_MV(&tmp, p->m_matrix, (CVector*)&p->m_centreOfMass);
+    CVector com = *Multiply3x3_MV(&tmp, p->m_matrix, (CVector*)&p->m_vecCentreOfMass.x);
     if (origin40 && (p->m_physicalFlags & 0x40))
         com.x = com.y = com.z = 0.0f;
-    CVector rc = {r.x - com.x, r.y - com.y, r.z - com.z};
+    CVector rc = CVector(r.x - com.x, r.y - com.y, r.z - com.z);
     CVector c;
-    CrossProduct(&c, &rc, dir);
+    c = CrossProduct(rc, *(dir));
     if (roundSquares) {
         volatile float square = c.y * c.y + c.x * c.x + c.z * c.z;
         return 1.0f / (square / p->m_turnMass + 1.0f / p->m_mass);
@@ -644,10 +639,10 @@ bool CPhysical::ApplyStaticCollision(CEntity* other, CColPoint* colPoint, float*
     CColPoint* cp = colPoint;
     if (m_physicalFlags & 0x10) {
         CVector* normal = &cp->normal;
-        float velocity = DotProductInline(*(CVector*)m_moveSpeed, *normal);
+        float velocity = DotProduct(*(CVector*)(&m_vecMoveSpeed.x), *normal);
         if (velocity < 0.0f) {
             float imp = *impulse = m_mass * -velocity;
-            CVector force = {normal->x * imp, normal->y * imp, imp * normal->z};
+            CVector force = CVector(normal->x * imp, normal->y * imp, imp * normal->z);
             ApplyMoveForce(force);
             AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, cp, normal, *impulse / m_mass, 1.0f, false, false);
             return true;
@@ -665,11 +660,11 @@ bool CPhysical::ApplyStaticCollision(CEntity* other, CColPoint* colPoint, float*
             CVector speed = GetSpeedAtPoint(r);
             normal = &cp->normal;
             direction = *normal;
-            velocity = DotProductInline(speed, direction);
+            velocity = DotProduct(speed, direction);
         }
         if (velocity < 0.0f) {
             CVector com;
-            Multiply3x3_MV(&com, m_matrix, (CVector*)&m_centreOfMass);
+            Multiply3x3_MV(&com, m_matrix, (CVector*)&m_vecCentreOfMass.x);
             CVector t;
             float mass;
             {
@@ -677,7 +672,7 @@ bool CPhysical::ApplyStaticCollision(CEntity* other, CColPoint* colPoint, float*
                 dist.x = r.x - com.x;
                 dist.y = r.y - com.y;
                 dist.z = r.z - com.z;
-                CVector* c = CrossProduct(&t, &dist, &direction);
+                CVector* c = (&(t = CrossProduct(dist, direction)));
                 mass = c->y * c->y + c->x * c->x + c->z * c->z;
             }
             mass = 1.0f / (mass / m_turnMass + 1.0f / m_mass);
@@ -715,11 +710,11 @@ bool CPhysical::ApplySoftCollision(CEntity* other, CColPoint* colPoint, float* i
         normal = cp->normal;
         if (m_type == 2 && ((CVehicle*)this)->m_nVehicleSubType == 1) {
             CVector* up = &m_matrix->at;
-            float upward = DotProductInline(*up, normal);
+            float upward = DotProduct(*up, normal);
             if (upward < (double)-0.9f)
                 return false;
             if (upward < 0.0f) {
-                CVector d = {upward * up->x, up->y * upward, upward * up->z};
+                CVector d = CVector(upward * up->x, up->y * upward, upward * up->z);
                 normal.x -= d.x;
                 normal.y -= d.y;
                 normal.z -= d.z;
@@ -727,12 +722,12 @@ bool CPhysical::ApplySoftCollision(CEntity* other, CColPoint* colPoint, float* i
             } else if (upward > 0.5f)
                 damping = gSoftContactUpwardDamping_554;
         }
-        velocity = DotProductInline(speed, normal);
+        velocity = DotProduct(speed, normal);
     }
     CVector com;
-    Multiply3x3_MV(&com, m_matrix, (CVector*)&m_centreOfMass);
+    Multiply3x3_MV(&com, m_matrix, (CVector*)&m_vecCentreOfMass.x);
     if (m_physicalFlags & 0x40) {
-        CVector zero = {0.0f, 0.0f, 0.0f};
+        CVector zero = CVector(0.0f, 0.0f, 0.0f);
         com = zero;
     }
     float sq;
@@ -742,7 +737,7 @@ bool CPhysical::ApplySoftCollision(CEntity* other, CColPoint* colPoint, float* i
         dist.y = r.y - com.y;
         dist.z = r.z - com.z;
         CVector t;
-        CVector* c = CrossProduct(&t, &dist, &normal);
+        CVector* c = (&(t = CrossProduct(dist, normal)));
         sq = c->y * c->y + c->x * c->x + c->z * c->z;
     }
     float mass = 1.0f / (sq / m_turnMass + 1.0f / m_mass);
@@ -751,9 +746,9 @@ bool CPhysical::ApplySoftCollision(CEntity* other, CColPoint* colPoint, float* i
         if (velocity < 0.0f)
             *impulse = imp - velocity * gSoftContactWheelDamping_554 * mass;
         CVector* right = &m_matrix->right;
-        float side = DotProductInline(*right, normal);
+        float side = DotProduct(*right, normal);
         side = side * (double)0.9f;
-        CVector d = {right->x * side, right->y * side, side * right->z};
+        CVector d = CVector(right->x * side, right->y * side, side * right->z);
         normal.x -= d.x;
         normal.y -= d.y;
         normal.z -= d.z;
@@ -770,7 +765,7 @@ bool CPhysical::ApplySoftCollision(CEntity* other, CColPoint* colPoint, float* i
     if (*impulse == 0.0f)
         return false;
     float imp = *impulse;
-    CVector force = {imp * normal.x, normal.y * imp, imp * normal.z};
+    CVector force = CVector(imp * normal.x, normal.y * imp, imp * normal.z);
     ApplyForce(force, r, true);
     if (*impulse < 0.0f)
         *impulse *= -1.0;
@@ -787,7 +782,7 @@ bool CPhysical::ApplySpringForce(float strength, CVector* dir, CVector* point, f
     float impulse = (mass + mass) * strength * frac * step * bias;
     *force = impulse;
     impulse = -impulse;
-    CVector spring = {impulse * dir->x, dir->y * impulse, impulse * dir->z};
+    CVector spring = CVector(impulse * dir->x, dir->y * impulse, impulse * dir->z);
     ApplyForce(spring, *point, true);
     return true;
 }
@@ -813,7 +808,7 @@ bool CPhysical::ApplySpringCollision(float strength, CVector* normal, CVector* p
     if (m_physicalFlags & 1)
         *force = *force * 0.75;
     float k = *force;
-    CVector imp = {k * dir->x, dir->y * k, k * dir->z};
+    CVector imp = CVector(k * dir->x, dir->y * k, k * dir->z);
     ApplyForce(imp, *point, true);
     return true;
 }
@@ -850,13 +845,12 @@ bool CPhysical::ApplySpringDamping(float damping, float speedLimit, CVector* nor
             a = 0.0f;
     }
     CVector com;
-    Multiply3x3_MV(&com, m_matrix, (CVector*)&m_centreOfMass);
+    Multiply3x3_MV(&com, m_matrix, (CVector*)&m_vecCentreOfMass.x);
     r.x = point->x - com.x;
     r.y = point->y - com.y;
     r.z = point->z - com.z;
-    CVector t;
-    CVector* c = CrossProduct(&t, &r, normal);
-    float sq = c->y * c->y + c->x * c->x + c->z * c->z;
+    const CVector& c = CrossProduct(r, *normal);
+    float sq = c.y * c.y + c.x * c.x + c.z * c.z;
     float eff = 1.0f / (sq / m_turnMass + 1.0f / m_mass);
     a = eff * a;
     if (a > (float)fabs(speedLimit) * g_94004c_554) a = (float)fabs(speedLimit) * g_94004c_554;
@@ -967,9 +961,9 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
             m_turnMass = ((CObject*)this)->m_objectData->turnMass;
         } else {
             m_physicalFlags |= 8;
-            CVector zero = {0.0f, 0.0f, 0.0f};
-            *(CVector*)m_turnSpeed = zero;
-            *(CVector*)m_moveSpeed = zero;
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
+            *(CVector*)(&m_vecTurnSpeed.x) = zero;
+            *(CVector*)(&m_vecMoveSpeed.x) = zero;
             push = false;
         }
     }
@@ -977,8 +971,8 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
         CPhysical* p = (CPhysical*)m_attachedTo;
         unsigned char type = p->m_type; // a local only for the code order (0x555210 matches with it)
         if (type > 1 && p->m_type < 5) {
-            CVector* ms = (CVector*)m_moveSpeed;
-            *ms = *(CVector*)p->m_moveSpeed;
+            CVector* ms = (CVector*)(&m_vecMoveSpeed.x);
+            *ms = *(CVector*)(&p->m_vecMoveSpeed.x);
             ms->x += v.x;
             ms->y += v.y;
             ms->z += v.z;
@@ -986,7 +980,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     }
     if (push) {
         float hx = v.x * 0.5, hy = v.y * 0.5, hz = v.z * 0.5;
-        CVector half = {hx, hy, hz};
+        CVector half = CVector(hx, hy, hz);
         ApplyTurnForce(v, half);
     }
     m_attachQuatW = 0.0f;
@@ -994,7 +988,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     m_attachQuatX = 0.0f;
     m_attachQuatY = 0.0f;
     m_attachQuatZ = 0.0f;
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     *(CVector*)m_attachOffset = zero;
 }
 
@@ -1008,14 +1002,14 @@ void CPhysical::DetachFromEntity() {
     *(unsigned char*)&m_restFrames = 0;
     if (m_physicalFlags & 4) {
         m_physicalFlags |= 8;
-        CVector zero = {0.0f, 0.0f, 0.0f};
-        *(CVector*)m_turnSpeed = zero;
-        *(CVector*)m_moveSpeed = zero;
+        CVector zero = CVector(0.0f, 0.0f, 0.0f);
+        *(CVector*)(&m_vecTurnSpeed.x) = zero;
+        *(CVector*)(&m_vecMoveSpeed.x) = zero;
     } else {
         CPhysical* a = (CPhysical*)m_attachedTo;
         if (a->m_type == 2) {
-            *(CVector*)m_moveSpeed = *(CVector*)a->m_moveSpeed;
-            *(CVector*)m_turnSpeed = *(CVector*)a->m_turnSpeed;
+            *(CVector*)(&m_vecMoveSpeed.x) = *(CVector*)(&a->m_vecMoveSpeed.x);
+            *(CVector*)(&m_vecTurnSpeed.x) = *(CVector*)(&a->m_vecTurnSpeed.x);
         }
     }
     m_attachQuatW = 0.0f;
@@ -1024,7 +1018,7 @@ void CPhysical::DetachFromEntity() {
     m_attachedTo = (CEntity*)(intptr_t)(0);
     m_attachQuatY = 0.0f;
     m_attachQuatZ = 0.0f;
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     *(CVector*)m_attachOffset = zero;
     if (m_type == 4)
         m_elasticity = (((CObject*)this)->m_objectData)->elasticity;
@@ -1197,8 +1191,8 @@ float g_94b9e8_555 = 2.5f; // 0x94b9e8
 void CPhysical::ApplyAirResistance() {
     if (m_airResistance > 0.1 && m_type != 2) {
         float f = pow(m_airResistance, gTimeStep);
-        CVector* ms = (CVector*)m_moveSpeed;
-        CVector* ts = (CVector*)m_turnSpeed;
+        CVector* ms = (CVector*)(&m_vecMoveSpeed.x);
+        CVector* ts = (CVector*)(&m_vecTurnSpeed.x);
         ms->x *= f;
         ms->y *= f;
         ms->z *= f;
@@ -1207,7 +1201,7 @@ void CPhysical::ApplyAirResistance() {
         ts->z *= f;
         return;
     }
-    float s = sqrt(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
+    float s = sqrt(m_vecMoveSpeed.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.z * m_vecMoveSpeed.z);
     s *= m_airResistance;
     if (DoExtraAirResistanceForPlayer() && m_type == 2) {
         int t = ((CVehicle*)this)->m_nVehicleSubType;
@@ -1216,12 +1210,12 @@ void CPhysical::ApplyAirResistance() {
     }
     s = 1.0f - s;
     float f = pow(s, gTimeStep);
-    m_moveSpeed[0] *= f;
-    m_moveSpeed[1] *= f;
-    m_moveSpeed[2] *= f;
-    m_turnSpeed[0] *= 0.99;
-    m_turnSpeed[1] *= 0.99;
-    m_turnSpeed[2] *= 0.99;
+    m_vecMoveSpeed.x *= f;
+    m_vecMoveSpeed.y *= f;
+    m_vecMoveSpeed.z *= f;
+    m_vecTurnSpeed.x *= 0.99;
+    m_vecTurnSpeed.y *= 0.99;
+    m_vecTurnSpeed.z *= 0.99;
 }
 
 // a collision with other at cp (point +0, normal +0x10, surfaces +0x20 / +0x23) against a body
@@ -1238,10 +1232,10 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, floa
     }
     if (m_physicalFlags & 0x10) {
         CVector* normal = &cp->normal;
-        float vn = DotProductInline(*(CVector*)m_moveSpeed, *normal);
+        float vn = DotProduct(*(CVector*)(&m_vecMoveSpeed.x), *normal);
         if (vn < 0.0f) {
             float imp = *impulse = -vn * m_mass;
-            CVector f = {normal->x * imp, normal->y * imp, imp * normal->z};
+            CVector f = CVector(normal->x * imp, normal->y * imp, imp * normal->z);
             ApplyMoveForce(f);
             AudioEngine.ReportCollision(this, other, cp->surfaceA, cp->surfaceB, cp, normal, *impulse / m_mass, 1.0f, false, false);
             return true;
@@ -1251,7 +1245,7 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, floa
     float ry = cp->point.y - m_matrix->pos.y;
     float rz = cp->point.z - m_matrix->pos.z;
     float rx = cp->point.x - m_matrix->pos.x;
-    CVector r = {rx, ry, rz};
+    CVector r = CVector(rx, ry, rz);
     CVector nn;
     float vn;
     {
@@ -1272,9 +1266,9 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, floa
     float mass;
     {
         CVector com;
-        Multiply3x3_MV(&com, m_matrix, (CVector*)&m_centreOfMass);
+        Multiply3x3_MV(&com, m_matrix, (CVector*)&m_vecCentreOfMass.x);
         if (m_physicalFlags & 0x40) {
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             com = zero;
         }
         CVector dist;
@@ -1282,7 +1276,7 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, floa
         dist.y = r.y - com.y;
         dist.z = r.z - com.z;
         CVector t;
-        CVector* c = CrossProduct(&t, &dist, &nn);
+        CVector* c = (&(t = CrossProduct(dist, nn)));
         float sq = c->y * c->y + c->x * c->x + c->z * c->z;
         mass = 1.0f / (sq / m_turnMass + 1.0f / m_mass);
     }
@@ -1306,11 +1300,11 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, floa
     }
     float volume = 1.0f;
     if (mode == 1) {
-        if (!(bool)((m_flags >> 3) & 1) && fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0f) {
+        if (!(bool)((m_flags >> 3) & 1) && fabsf(m_vecMoveSpeed.x) < limit && fabsf(m_vecMoveSpeed.y) < limit && fabsf(m_vecMoveSpeed.z) < limit * 2.0f) {
             *impulse = vn * -0.98f * mass; // sic: overwritten by the elastic impulse below
             volume = 0.0f;
         }
-    } else if (mode == 3 && fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0f || mode == 2 && fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0f || mode == 4 && fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0f) {
+    } else if (mode == 3 && fabsf(m_vecMoveSpeed.x) < limit && fabsf(m_vecMoveSpeed.y) < limit && fabsf(m_vecMoveSpeed.z) < limit * 2.0f || mode == 2 && fabsf(m_vecMoveSpeed.x) < limit && fabsf(m_vecMoveSpeed.y) < limit && fabsf(m_vecMoveSpeed.z) < limit * 2.0f || mode == 4 && fabsf(m_vecMoveSpeed.x) < limit && fabsf(m_vecMoveSpeed.y) < limit && fabsf(m_vecMoveSpeed.z) < limit * 2.0f) {
         *impulse = vn * -0.95f * mass;
         volume = 0.0f;
         goto applied;
@@ -1321,15 +1315,15 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, CColPoint* colPoint, floa
 applied:
     {
         float imp = *impulse;
-        CVector force = {imp * nn.x, nn.y * imp, imp * nn.z};
+        CVector force = CVector(imp * nn.x, nn.y * imp, imp * nn.z);
         if (!(m_physicalFlags & 0xe0)) {
             CVector dv;
-            DivideVector(&dv, &force, m_mass);
+            dv = ((force) / (m_mass));
             if (m_type == 2) {
-                if ((bool)((m_flags >> 12) & 1) && (((CVector*)m_moveSpeed)->MagnitudeSqr() > 0.1f || other->m_type != 1 && !(((CPhysical*)other)->m_physicalFlags & 4))) {
+                if ((bool)((m_flags >> 12) & 1) && (((CVector*)(&m_vecMoveSpeed.x))->MagnitudeSqr() > 0.1f || other->m_type != 1 && !(((CPhysical*)other)->m_physicalFlags & 4))) {
                     *moveOut += dv;
                 } else {
-                    CVector s = {dv.x * 1.2f, dv.y * 1.2f, 1.2f * dv.z};
+                    CVector s = CVector(dv.x * 1.2f, dv.y * 1.2f, 1.2f * dv.z);
                     *moveOut += s;
                 }
                 force.x = force.x * 0.8f;
@@ -1339,13 +1333,13 @@ applied:
                 *moveOut += dv;
             }
             CVector com;
-            Multiply3x3_MV(&com, m_matrix, (CVector*)&m_centreOfMass);
+            Multiply3x3_MV(&com, m_matrix, (CVector*)&m_vecCentreOfMass.x);
             CVector dist;
             dist.x = r.x - com.x;
             dist.y = r.y - com.y;
             dist.z = r.z - com.z;
             CVector t, dt;
-            DivideVector(&dt, CrossProduct(&t, &dist, &force), m_turnMass);
+            dt = ((t = CrossProduct(dist, force)) / (m_turnMass));
             turnOut->x = turnOut->x + dt.x;
             turnOut->y = dt.y + turnOut->y;
             turnOut->z = turnOut->z + dt.z;
@@ -1361,15 +1355,15 @@ extern CSurfaceInfos gSurfaceInfos;                    // 0xc0c750
 // maxImpulse: the tangential speed there is taken out (0x554180), with sparks for fast scrapes
 // on hard surfaces; with flag 0x10 only the move push (+0x5c) is changed. False when nothing moved.
 static inline CVector Sub_556(const CVector& a, const CVector& b) {
-    CVector r = {a.x - b.x, a.y - b.y, a.z - b.z};
+    CVector r = CVector(a.x - b.x, a.y - b.y, a.z - b.z);
     return r;
 }
 static inline CVector Add_556(const CVector& a, const CVector& b) {
-    CVector r = {a.x + b.x, a.y + b.y, a.z + b.z};
+    CVector r = CVector(a.x + b.x, a.y + b.y, a.z + b.z);
     return r;
 }
 static inline CVector Mul_556(float f, const CVector& a) {
-    CVector r = {f * a.x, f * a.y, f * a.z};
+    CVector r = CVector(f * a.x, f * a.y, f * a.z);
     return r;
 }
 // 0x5563b0
@@ -1378,8 +1372,8 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
         return false;
     if (m_physicalFlags & 0x10) {
         CVector* n = &colPoint->normal;
-        float vn = m_moveSpeed[1] * n->y + m_moveSpeed[0] * n->x + m_moveSpeed[2] * n->z;
-        CVector t = Sub_556(*(CVector*)m_moveSpeed, Mul_556(vn, *n));
+        float vn = m_vecMoveSpeed.y * n->y + m_vecMoveSpeed.x * n->x + m_vecMoveSpeed.z * n->z;
+        CVector t = Sub_556(*(CVector*)(&m_vecMoveSpeed.x), Mul_556(vn, *n));
         float speed = sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
         if (speed > 0.0f) {
             float inv = 1.0f / speed;
@@ -1390,9 +1384,9 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
             if (imp < lim)
                 imp = lim;
             CVector f = Mul_556(imp, dir);
-            m_turnSpeed[3] = f.x + m_turnSpeed[3];
-            m_turnSpeed[4] = f.y + m_turnSpeed[4];
-            m_turnSpeed[5] += 0.0;
+            m_vecFrictionMoveSpeed.x = f.x + m_vecFrictionMoveSpeed.x;
+            m_vecFrictionMoveSpeed.y = f.y + m_vecFrictionMoveSpeed.y;
+            m_vecFrictionMoveSpeed.z += 0.0;
             return true;
         }
         return false;
@@ -1407,12 +1401,12 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
     float speed = sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
     if (speed > 0.0f) {
         float inv = 1.0f / speed;
-        CVector dir = {inv * t.x, inv * t.y, inv * t.z};
+        CVector dir = CVector(inv * t.x, inv * t.y, inv * t.z);
         CVector com;
-        RotateVectorTo(&com, *m_matrix, *(CVector*)&m_centreOfMass);
-        CVector r = {rel.x - com.x, rel.y - com.y, rel.z - com.z};
+        RotateVectorTo(&com, *m_matrix, *(CVector*)&m_vecCentreOfMass.x);
+        CVector r = CVector(rel.x - com.x, rel.y - com.y, rel.z - com.z);
         CVector tmp;
-        float msq = CrossProduct(&tmp, &r, &dir)->MagnitudeSqrInline();
+        float msq = (tmp = CrossProduct(r, dir)).MagnitudeSqr();
         float eff = 1.0f / (msq / m_turnMass + 1.0f / m_mass);
         float imp = -speed * eff;
         maxImpulse = -maxImpulse;
@@ -1426,7 +1420,7 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
             float s = 0.25 * speed;
             CVector across = Mul_556(s, dir);
             CVector perp;
-            CrossProduct(&perp, n, (CVector*)m_moveSpeed);
+            perp = CrossProduct(*(n), *((CVector*)(&m_vecMoveSpeed.x)));
             float size = speed * 12.5;
             CVector nv = Mul_556(0.1, *n);
             vel.x = nv.x + vel.x;
@@ -1437,7 +1431,7 @@ bool CPhysical::ApplyFriction(float maxImpulse, CColPoint* colPoint) {
                 float k = rand() / 32767.0;
                 k = k * 0.4 - 0.2;
                 CVector p = Mul_556(k, perp);
-                CVector pos = {p.x + cp->point.x, p.y + cp->point.y, p.z + cp->point.z};
+                CVector pos = CVector(p.x + cp->point.x, p.y + cp->point.y, p.z + cp->point.z);
                 gFx.AddSparks(&pos, &vel, size, 1, across, 0, 0.1f, 1.0f);
             }
         }
@@ -1460,8 +1454,8 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
     unsigned simple = (m_physicalFlags >> 4) & 1;
     if (simple && (o->m_physicalFlags & 0x10)) {
         CVector* n = &colPoint->normal;
-        CVector* ms = (CVector*)m_moveSpeed;
-        CVector* os = (CVector*)o->m_moveSpeed;
+        CVector* ms = (CVector*)(&m_vecMoveSpeed.x);
+        CVector* os = (CVector*)(&o->m_vecMoveSpeed.x);
         float va = ms->x * n->x + ms->y * n->y + ms->z * n->z;
         float vb = os->x * n->x + os->y * n->y + os->z * n->z;
         CVector ta = Sub_556(*ms, Mul_556(va, *n));
@@ -1492,17 +1486,17 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
         CVector* n = &colPoint->normal;
         if ((o->m_typeStatus & 7) == 2)
             return false;
-        CVector rb = {p->x - o->m_matrix->pos.x, p->y - o->m_matrix->pos.y, p->z - o->m_matrix->pos.z};
+        CVector rb = CVector(p->x - o->m_matrix->pos.x, p->y - o->m_matrix->pos.y, p->z - o->m_matrix->pos.z);
         CVector b;
         o->GetSpeedAtPoint(&b, rb);
-        float va = m_moveSpeed[2] * n->z + n->y * m_moveSpeed[1] + m_moveSpeed[0] * n->x;
+        float va = m_vecMoveSpeed.z * n->z + n->y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * n->x;
         float vb = b.z * n->z + b.x * n->x + b.y * n->y;
-        CVector ta = {m_moveSpeed[0] - va * n->x, m_moveSpeed[1] - n->y * va, m_moveSpeed[2] - va * n->z};
-        CVector tb = {b.x - vb * n->x, b.y - n->y * vb, b.z - vb * n->z};
+        CVector ta = CVector(m_vecMoveSpeed.x - va * n->x, m_vecMoveSpeed.y - n->y * va, m_vecMoveSpeed.z - va * n->z);
+        CVector tb = CVector(b.x - vb * n->x, b.y - n->y * vb, b.z - vb * n->z);
         float sa = sqrtf(ta.x * ta.x + ta.y * ta.y + ta.z * ta.z);
         float sb = sqrtf(tb.x * tb.x + tb.y * tb.y + tb.z * tb.z);
         float inv = 1.0f / sa;
-        CVector dir = {inv * ta.x, inv * ta.y, inv * ta.z};
+        CVector dir = CVector(inv * ta.x, inv * ta.y, inv * ta.z);
         float ma = m_mass;
         float mb = EffMass_556(o, rb, &dir);
         float vc = (sb * mb + sa * ma) / (mb + ma);
@@ -1515,8 +1509,8 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
             ia = -adhesion;
         if (adhesion < ib)
             ib = adhesion;
-        CVector fa = {dir.x * ia, dir.y * ia, dir.z * ia};
-        CVector fb = {ib * dir.x, dir.y * ib, dir.z * ib};
+        CVector fa = CVector(dir.x * ia, dir.y * ia, dir.z * ia);
+        CVector fb = CVector(ib * dir.x, dir.y * ib, dir.z * ib);
         ApplyFrictionMoveForce(fa);
         if (o->m_physicalFlags & 4)
             return true;
@@ -1528,17 +1522,17 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
         CVector* n = &colPoint->normal;
         if ((m_typeStatus & 7) == 2)
             return false;
-        CVector ra = {p->x - m_matrix->pos.x, p->y - m_matrix->pos.y, p->z - m_matrix->pos.z};
+        CVector ra = CVector(p->x - m_matrix->pos.x, p->y - m_matrix->pos.y, p->z - m_matrix->pos.z);
         CVector a;
         GetSpeedAtPoint(&a, ra);
         float va = a.z * n->z + a.y * n->y + a.x * n->x;
-        float vb = n->z * o->m_moveSpeed[2] + o->m_moveSpeed[1] * n->y + o->m_moveSpeed[0] * n->x;
-        CVector ta = {a.x - va * n->x, a.y - n->y * va, a.z - va * n->z};
-        CVector tb = {o->m_moveSpeed[0] - vb * n->x, o->m_moveSpeed[1] - n->y * vb, o->m_moveSpeed[2] - vb * n->z};
+        float vb = n->z * o->m_vecMoveSpeed.z + o->m_vecMoveSpeed.y * n->y + o->m_vecMoveSpeed.x * n->x;
+        CVector ta = CVector(a.x - va * n->x, a.y - n->y * va, a.z - va * n->z);
+        CVector tb = CVector(o->m_vecMoveSpeed.x - vb * n->x, o->m_vecMoveSpeed.y - n->y * vb, o->m_vecMoveSpeed.z - vb * n->z);
         float sa = sqrtf(ta.x * ta.x + ta.y * ta.y + ta.z * ta.z);
         float sb = sqrtf(tb.x * tb.x + tb.y * tb.y + tb.z * tb.z);
         float inv = 1.0f / sa;
-        CVector dir = {inv * ta.x, ta.y * inv, inv * ta.z};
+        CVector dir = CVector(inv * ta.x, ta.y * inv, inv * ta.z);
         float ma = EffMass_556(this, ra, &dir);
         float mb = o->m_mass;
         float vc = (sb * mb + sa * ma) / (mb + ma);
@@ -1551,8 +1545,8 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
             ia = -adhesion;
         if (adhesion < ib)
             ib = adhesion;
-        CVector fa = {dir.x * ia, dir.y * ia, dir.z * ia};
-        CVector fb = {ib * dir.x, dir.y * ib, dir.z * ib};
+        CVector fa = CVector(dir.x * ia, dir.y * ia, dir.z * ia);
+        CVector fb = CVector(ib * dir.x, dir.y * ib, dir.z * ib);
         if (!(m_physicalFlags & 4))
             ApplyFrictionForce(fa, ra);
         o->ApplyFrictionMoveForce(fb);
@@ -1560,8 +1554,8 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
     }
     CVector* p = (CVector*)colPoint;
     CVector* n = &colPoint->normal;
-    CVector ra = {p->x - m_matrix->pos.x, p->y - m_matrix->pos.y, p->z - m_matrix->pos.z};
-    CVector rb = {p->x - o->m_matrix->pos.x, p->y - o->m_matrix->pos.y, p->z - o->m_matrix->pos.z};
+    CVector ra = CVector(p->x - m_matrix->pos.x, p->y - m_matrix->pos.y, p->z - m_matrix->pos.z);
+    CVector rb = CVector(p->x - o->m_matrix->pos.x, p->y - o->m_matrix->pos.y, p->z - o->m_matrix->pos.z);
     CVector a, b;
     GetSpeedAtPoint(&a, ra);
     o->GetSpeedAtPoint(&b, rb);
@@ -1569,12 +1563,12 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
     float vb = b.z * n->z + b.x * n->x + b.y * n->y;
     if (fabsf(va) < g_9400a0_556 * g_94009c_556)
         adhesion = g_940098_556 * adhesion;
-    CVector ta = {a.x - va * n->x, a.y - n->y * va, a.z - va * n->z};
-    CVector tb = {b.x - vb * n->x, b.y - n->y * vb, b.z - vb * n->z};
+    CVector ta = CVector(a.x - va * n->x, a.y - n->y * va, a.z - va * n->z);
+    CVector tb = CVector(b.x - vb * n->x, b.y - n->y * vb, b.z - vb * n->z);
     float sa = sqrtf(ta.x * ta.x + ta.y * ta.y + ta.z * ta.z);
     float sb = sqrtf(tb.x * tb.x + tb.y * tb.y + tb.z * tb.z);
     float inv = 1.0f / sa;
-    CVector dir = {inv * ta.x, ta.y * inv, inv * ta.z};
+    CVector dir = CVector(inv * ta.x, ta.y * inv, inv * ta.z);
     float ma = EffMass_556(this, ra, &dir);
     float mb = EffMass_556(o, rb, &dir);
     float vc = (sb * mb + sa * ma) / (mb + ma);
@@ -1586,8 +1580,8 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, CColPoint*
         ia = -adhesion;
     if (adhesion < ib)
         ib = adhesion;
-    CVector fa = {dir.x * ia, dir.y * ia, dir.z * ia};
-    CVector fb = {ib * dir.x, dir.y * ib, dir.z * ib};
+    CVector fa = CVector(dir.x * ia, dir.y * ia, dir.z * ia);
+    CVector fb = CVector(ib * dir.x, dir.y * ib, dir.z * ib);
     if (!(m_physicalFlags & 4))
         ApplyFrictionForce(fa, ra);
     if (o->m_physicalFlags & 4)
@@ -1606,12 +1600,12 @@ extern float gTimeStep;                // 0xc0fd50
 // 13..16) summed, capped to unit length and scaled by the deepest point; vehicles also get a
 // little move speed. False when nothing was hit
 static inline CVector Scale_557(const CVector& v, float f) {
-    CVector r = {v.x * f, v.y * f, v.z * f};
+    CVector r = CVector(v.x * f, v.y * f, v.z * f);
     return r;
 }
 // 0x5575f0
 bool CPhysical::ProcessShiftSector(int x, int y) {
-    CVector shift = {0.0f, 0.0f, 0.0f};
+    CVector shift = CVector(0.0f, 0.0f, 0.0f);
     float maxDepth = 0.0f;
     char skip = 0, skipCol = 0, b25 = 0, b1d = 0;
     float radius = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
@@ -1670,7 +1664,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                     continue;
                 hits++;
                 if ((m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 3 && nrm.z < 0.0f) {
-                    CVector t = {nrm.x, nrm.y, nrm.z * 0.0f};
+                    CVector t = CVector(nrm.x, nrm.y, nrm.z * 0.0f);
                     shift.x = t.x + shift.x;
                     shift.y = t.y + shift.y;
                     shift.z = t.z + shift.z;
@@ -1724,9 +1718,9 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
             if (0.0f > shift.z)
                 shift.z = 0.0f;
             CVector u = Scale_557(Scale_557(shift, 0.008), gTimeStep);
-            m_moveSpeed[0] = u.x + m_moveSpeed[0];
-            m_moveSpeed[1] = u.y + m_moveSpeed[1];
-            m_moveSpeed[2] = m_moveSpeed[2] + u.z;
+            m_vecMoveSpeed.x = u.x + m_vecMoveSpeed.x;
+            m_vecMoveSpeed.y = u.y + m_vecMoveSpeed.y;
+            m_vecMoveSpeed.z = m_vecMoveSpeed.z + u.z;
         }
         return true;
     }
@@ -1849,7 +1843,7 @@ void CPhysical::UpdateAttachedPosition() {
                 goto drop;
             if (1.0f < Impulse_558(to) && to->m_matrix->up.z > 0.87)
                 goto drop;
-            if (Impulse_558(to) > 500.0 && DotProduct(*(CVector*)to->m_collisionNormal, to->m_matrix->at) < 0.7f && ((CVector*)to->m_moveSpeed)->MagnitudeSqr() < 0.09f)
+            if (Impulse_558(to) > 500.0 && DotProduct(*(CVector*)(&to->m_vecLastCollisionImpactVelocity.x), to->m_matrix->at) < 0.7f && ((CVector*)(&to->m_vecMoveSpeed.x))->MagnitudeSqr() < 0.09f)
                 goto drop;
             goto attached;
         drop:
@@ -1857,17 +1851,17 @@ void CPhysical::UpdateAttachedPosition() {
             if (!(m_physicalFlags & 4)) {
                 float r = RandomFloat(-1.0f, 1.0f);
                 CMatrix* tm = to->GetMatrix();
-                CVector a = {tm->right.x * r, tm->right.y * r, r * tm->right.z};
+                CVector a = CVector(tm->right.x * r, tm->right.y * r, r * tm->right.z);
                 tm = to->GetMatrix();
-                CVector b = {r * tm->up.x, tm->up.y * r, r * tm->up.z};
-                CVector d = {b.x + a.x, b.y + a.y, b.z + a.z};
+                CVector b = CVector(r * tm->up.x, tm->up.y * r, r * tm->up.z);
+                CVector d = CVector(b.x + a.x, b.y + a.y, b.z + a.z);
                 float k = m_mass * 0.01;
-                CVector f = {d.x * k, d.y * k, k * d.z};
+                CVector f = CVector(d.x * k, d.y * k, k * d.z);
                 ApplyMoveForce(f);
                 if (car->m_wMiscComponentAngle > car->m_wMiscComponentAnglePrev) {
                     tm = to->GetMatrix();
                     float k2 = m_mass * 0.02;
-                    CVector g = {k2 * tm->at.x, tm->at.y * k2, k2 * tm->at.z};
+                    CVector g = CVector(k2 * tm->at.x, tm->at.y * k2, k2 * tm->at.z);
                     ApplyMoveForce(g);
                 }
             }
@@ -1890,7 +1884,7 @@ attached:
         float dx = p->x - ((float*)m_attachOffset)[3];
         float dy = p->y - ((float*)m_attachOffset)[4];
         float dz = p->z - ((float*)m_attachOffset)[5];
-        CVector d = {dx, dy, dz};
+        CVector d = CVector(dx, dy, dz);
         *(CVector*)&m_attachOffset[3] = *(m_matrix ? &m_matrix->pos : (CVector*)&m_placement);
         float len2 = dx * dx + dy * dy + dz * dz;
         if (len2 > 4.0f) {
@@ -1903,20 +1897,20 @@ attached:
         if (1.0f > step)
             step = 1.0f;
         float inv = 1.0f / step;
-        CVector v = {inv * d.x, inv * d.y, inv * d.z};
-        CVector dv = {v.x - m_moveSpeed[0], v.y - m_moveSpeed[1], v.z - m_moveSpeed[2]};
-        *(CVector*)m_moveSpeed = v;
+        CVector v = CVector(inv * d.x, inv * d.y, inv * d.z);
+        CVector dv = CVector(v.x - m_vecMoveSpeed.x, v.y - m_vecMoveSpeed.y, v.z - m_vecMoveSpeed.z);
+        *(CVector*)(&m_vecMoveSpeed.x) = v;
         float k = -m_mass;
-        CVector f = {k * dv.x, k * dv.y, k * dv.z};
-        CVector c = RotateVector(*m_matrix, *(CVector*)&m_centreOfMass);
+        CVector f = CVector(k * dv.x, k * dv.y, k * dv.z);
+        CVector c = RotateVector(*m_matrix, *(CVector*)&m_vecCentreOfMass.x);
         ApplyForce(f, c, true);
         to = (CPhysical*)m_attachedTo;
         if (to->m_type == 2 || to->m_type == 4) {
             if ((to->m_flags & 1) && !(to->m_physicalFlags & 4)) {
                 CVector* tp = to->m_matrix ? &to->m_matrix->pos : (CVector*)&to->m_placement;
                 CVector* mp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-                CVector r = {c.x + mp->x - tp->x, mp->y + c.y - tp->y, mp->z + c.z - tp->z};
-                CVector nf = {-f.x, -f.y, -f.z};
+                CVector r = CVector(c.x + mp->x - tp->x, mp->y + c.y - tp->y, mp->z + c.z - tp->z);
+                CVector nf = CVector(-f.x, -f.y, -f.z);
                 to->ApplyForce(nf, r, true);
             }
             to = (CPhysical*)m_attachedTo;
@@ -1931,17 +1925,17 @@ attached:
                 dh = g_9400b4_558;
             else if (dh < -g_9400b4_558)
                 dh = -g_9400b4_558;
-            m_turnSpeed[2] += dh * m_mass * g_9400b0_558;
+            m_vecTurnSpeed.z += dh * m_mass * g_9400b0_558;
         }
     } else {
         to = (CPhysical*)m_attachedTo;
         if (to->m_type == 2 || to->m_type == 4) {
             CVector* tp = to->m_matrix ? &to->m_matrix->pos : (CVector*)&to->m_placement;
             CVector* mp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-            CVector r = {mp->x - tp->x, mp->y - tp->y, mp->z - tp->z};
+            CVector r = CVector(mp->x - tp->x, mp->y - tp->y, mp->z - tp->z);
             CVector tmp;
-            *(CVector*)m_moveSpeed = *to->GetSpeedAtPoint(&tmp, r);
-            *(CVector*)m_turnSpeed = *(CVector*)((CPhysical*)m_attachedTo)->m_turnSpeed;
+            *(CVector*)(&m_vecMoveSpeed.x) = *to->GetSpeedAtPoint(&tmp, r);
+            *(CVector*)(&m_vecTurnSpeed.x) = *(CVector*)(&((CPhysical*)m_attachedTo)->m_vecTurnSpeed.x);
         }
     }
 }
@@ -1956,7 +1950,7 @@ extern float g_9408b8[6]; // 0x9408b8 (maximum x, y, z, minimum x, y, z; defined
 void CPhysical::PlaceAttached(CPhysical* a, CPhysical* b, CVector offset) {
     CVector pos = *a->m_matrix * offset;
     float t = gTimeStep * (double)0.9f;
-    CVector v = {a->m_moveSpeed[0] * t, a->m_moveSpeed[1] * t, t * a->m_moveSpeed[2]};
+    CVector v = CVector(a->m_vecMoveSpeed.x * t, a->m_vecMoveSpeed.y * t, t * a->m_vecMoveSpeed.z);
     pos.x = (v.x * 1) + pos.x;
     pos.y += v.y;
     pos.z += v.z;
@@ -1971,7 +1965,7 @@ void CPhysical::PlaceAttached(CPhysical* a, CPhysical* b, CVector offset) {
         b->m_placement.y = pos.y;
         b->m_placement.z = pos.z;
     }
-    *(CVector*)b->m_moveSpeed = *(CVector*)a->m_moveSpeed;
+    *(CVector*)(&b->m_vecMoveSpeed.x) = *(CVector*)(&a->m_vecMoveSpeed.x);
     if (b->m_rwObject) {
         RwMatrix* rw = &b->m_rwObject->parent->modelling;
         if (b->m_matrix)
@@ -1995,8 +1989,8 @@ float CPhysical::ApplyStaticHit(CVector normal, float elasticity, float friction
         cp.point = *point;
     else {
         CVector p = m_matrix ? m_matrix->pos : *(CVector*)&m_placement;
-        float r = GetColModel()->m_boundSphereRadius;
-        CVector d = {normal.x * r, normal.y * r, r * normal.z};
+        float r = GetColModel()->m_boundSphere.m_radius;
+        CVector d = CVector(normal.x * r, normal.y * r, r * normal.z);
         p.x -= d.x;
         p.y -= d.y;
         p.z -= d.z;
@@ -2023,68 +2017,68 @@ void CPhysical::ApplySpeed() {
     if (f & 0x80) {
         CMatrix* m = m_matrix;
         if (f & 2) {
-            if (m_moveSpeed[2] * gTimeStep + m->pos.z < g_9408b8[5]) {
+            if (m_vecMoveSpeed.z * gTimeStep + m->pos.z < g_9408b8[5]) {
                 m->pos.z = g_9408b8[5];
                 {
-                    CVector zero = {0.0f, 0.0f, 0.0f};
-                    *(CVector*)m_moveSpeed = zero;
+                    CVector zero = CVector(0.0f, 0.0f, 0.0f);
+                    *(CVector*)(&m_vecMoveSpeed.x) = zero;
                 }
                 {
-                    CVector zero = {0.0f, 0.0f, 0.0f};
-                    *(CVector*)m_turnSpeed = zero;
+                    CVector zero = CVector(0.0f, 0.0f, 0.0f);
+                    *(CVector*)(&m_vecTurnSpeed.x) = zero;
                 }
             }
         } else {
             tx = 1000.0f;
             ty = 1000.0f;
-            if (m_moveSpeed[0] * gTimeStep + m->pos.x > g_9408b8[0] && m_moveSpeed[0] > 0.0f)
-                tx = (g_9408b8[0] - m->pos.x) / m_moveSpeed[0];
-            else if (m_moveSpeed[0] * gTimeStep + m->pos.x < g_9408b8[3] && m_moveSpeed[0] < 0.0f)
-                tx = (g_9408b8[3] - m->pos.x) / m_moveSpeed[0];
-            if (m_moveSpeed[1] * gTimeStep + m->pos.y > g_9408b8[1] && m_moveSpeed[1] > 0.0f)
-                ty = (g_9408b8[1] - m->pos.y) / m_moveSpeed[1];
-            else if (m_moveSpeed[1] * gTimeStep + m->pos.y < g_9408b8[4] && m_moveSpeed[1] < 0.0f)
-                ty = (g_9408b8[4] - m->pos.y) / m_moveSpeed[1];
+            if (m_vecMoveSpeed.x * gTimeStep + m->pos.x > g_9408b8[0] && m_vecMoveSpeed.x > 0.0f)
+                tx = (g_9408b8[0] - m->pos.x) / m_vecMoveSpeed.x;
+            else if (m_vecMoveSpeed.x * gTimeStep + m->pos.x < g_9408b8[3] && m_vecMoveSpeed.x < 0.0f)
+                tx = (g_9408b8[3] - m->pos.x) / m_vecMoveSpeed.x;
+            if (m_vecMoveSpeed.y * gTimeStep + m->pos.y > g_9408b8[1] && m_vecMoveSpeed.y > 0.0f)
+                ty = (g_9408b8[1] - m->pos.y) / m_vecMoveSpeed.y;
+            else if (m_vecMoveSpeed.y * gTimeStep + m->pos.y < g_9408b8[4] && m_vecMoveSpeed.y < 0.0f)
+                ty = (g_9408b8[4] - m->pos.y) / m_vecMoveSpeed.y;
             bool wideY = true;
             if (g_9408b8[1] - g_9408b8[4] > g_9408b8[0] - g_9408b8[3])
                 wideY = false;
-            CVector n = {0.0f, 0.0f, 0.0f};
+            CVector n = CVector(0.0f, 0.0f, 0.0f);
             float impact = 0.0f;
             if (tx < ty && tx < 1000.0) {
-                impact = (float)fabs(m_moveSpeed[0]);
-                n.x = m_moveSpeed[0] <= 0.0f ? 1.0f : -1.0f;
+                impact = (float)fabs(m_vecMoveSpeed.x);
+                n.x = m_vecMoveSpeed.x <= 0.0f ? 1.0f : -1.0f;
                 SetTimeStep(tx);
                 ApplyMoveSpeed();
                 ApplyTurnSpeed();
                 m = m_matrix;
                 if (g_9408b8[1] - 0.06f < m->pos.y || m->pos.y < g_9408b8[4] + 0.06f || (!wideY && m->pos.y > (g_9408b8[4] + g_9408b8[1]) * 0.5f - 0.06f && m->pos.y < (g_9408b8[4] + g_9408b8[1]) * 0.5f + 0.06f)) {
                     m_physicalFlags |= 2;
-                    float v = step * m_moveSpeed[0];
+                    float v = step * m_vecMoveSpeed.x;
                     if (v > 0.03f)
-                        m_moveSpeed[0] = 0.03f / step;
+                        m_vecMoveSpeed.x = 0.03f / step;
                     else if (v < -0.03f)
-                        m_moveSpeed[0] = -0.03f / step;
+                        m_vecMoveSpeed.x = -0.03f / step;
                 } else
-                    m_moveSpeed[0] *= -1.0f;
+                    m_vecMoveSpeed.x *= -1.0f;
                 rem = step - tx;
             } else {
                 if (ty >= 1000.0)
                     goto common;
-                impact = (float)fabs(m_moveSpeed[1]);
-                n.y = m_moveSpeed[1] <= 0.0f ? 1.0f : -1.0f;
+                impact = (float)fabs(m_vecMoveSpeed.y);
+                n.y = m_vecMoveSpeed.y <= 0.0f ? 1.0f : -1.0f;
                 SetTimeStep(ty);
                 ApplyMoveSpeed();
                 ApplyTurnSpeed();
                 m = m_matrix;
                 if (g_9408b8[0] - 0.06f < m->pos.x || m->pos.x < g_9408b8[3] + 0.06f || (wideY && m->pos.x > (g_9408b8[3] + g_9408b8[0]) * 0.5f - 0.06f && m->pos.x < (g_9408b8[3] + g_9408b8[0]) * 0.5f + 0.06f)) {
                     m_physicalFlags |= 2;
-                    float v = step * m_moveSpeed[1];
+                    float v = step * m_vecMoveSpeed.y;
                     if (v > 0.03f)
-                        m_moveSpeed[1] = 0.03f / step;
+                        m_vecMoveSpeed.y = 0.03f / step;
                     else if (v < -0.03f)
-                        m_moveSpeed[1] = -0.03f / step;
+                        m_vecMoveSpeed.y = -0.03f / step;
                 } else
-                    m_moveSpeed[1] *= -1.0f;
+                    m_vecMoveSpeed.y *= -1.0f;
                 rem = step - ty;
             }
             SetTimeStep(rem);
@@ -2112,14 +2106,14 @@ void CPhysical::ApplySpeed() {
         else if (h < rest - PI)
             h += 2 * PI;
         float t = -1000.0f;
-        if (m_turnSpeed[2] > 0.0f && gTimeStep * m_turnSpeed[2] + h > g_9400bc_558 + rest)
-            t = (g_9400bc_558 + rest - h) / m_turnSpeed[2];
-        else if (m_turnSpeed[2] < 0.0f && gTimeStep * m_turnSpeed[2] + h < rest - g_9400bc_558)
-            t = (rest - g_9400bc_558 - h) / m_turnSpeed[2];
+        if (m_vecTurnSpeed.z > 0.0f && gTimeStep * m_vecTurnSpeed.z + h > g_9400bc_558 + rest)
+            t = (g_9400bc_558 + rest - h) / m_vecTurnSpeed.z;
+        else if (m_vecTurnSpeed.z < 0.0f && gTimeStep * m_vecTurnSpeed.z + h < rest - g_9400bc_558)
+            t = (rest - g_9400bc_558 - h) / m_vecTurnSpeed.z;
         if (-gTimeStep < t) {
             SetTimeStep(t);
             ApplyTurnSpeed();
-            m_turnSpeed[2] = g_9400b8_558 * m_turnSpeed[2];
+            m_vecTurnSpeed.z = g_9400b8_558 * m_vecTurnSpeed.z;
             SetTimeStep(step - t);
             m_physicalFlags |= 0x40000000;
         }
@@ -2138,19 +2132,19 @@ void CPhysical::ApplySpeed() {
             if (fabs(d2) < 0.001f)
                 d2 = 0.0f;
             if (d2 * d1 < 0.0)
-                m_turnSpeed[2] = 0.0f;
+                m_vecTurnSpeed.z = 0.0f;
         }
         return;
     }
 common:
     if (!(m_physicalFlags & 0x2000) && !(m_physicalFlags & 0x20)) {
-        m_matrix->pos.x = gTimeStep * m_moveSpeed[0] + m_matrix->pos.x;
-        m_matrix->pos.y = m_moveSpeed[1] * gTimeStep + m_matrix->pos.y;
-        m_matrix->pos.z = m_moveSpeed[2] * gTimeStep + m_matrix->pos.z;
+        m_matrix->pos.x = gTimeStep * m_vecMoveSpeed.x + m_matrix->pos.x;
+        m_matrix->pos.y = m_vecMoveSpeed.y * gTimeStep + m_matrix->pos.y;
+        m_matrix->pos.z = m_vecMoveSpeed.z * gTimeStep + m_matrix->pos.z;
     } else {
-        m_moveSpeed[2] = 0.0f;
-        m_moveSpeed[1] = 0.0f;
-        m_moveSpeed[0] = 0.0f;
+        m_vecMoveSpeed.z = 0.0f;
+        m_vecMoveSpeed.y = 0.0f;
+        m_vecMoveSpeed.x = 0.0f;
     }
     ApplyTurnSpeed();
     if (step <= 0.00001f)
@@ -2171,35 +2165,35 @@ float g_9400c8_559 = 0.05f; // 0x9400c8
 void CPhysical::ApplyFrictionSpeeds() {
     if (m_physicalFlags & 0x80) {
         float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-        CVector d = {0.0 * r, 0.0 * r, r};
+        CVector d = CVector(0.0 * r, 0.0 * r, r);
         CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CColPoint cp;
-        CVector p = {pos->x - d.x, pos->y - d.y, pos->z - d.z};
+        CVector p = CVector(pos->x - d.x, pos->y - d.y, pos->z - d.z);
         cp.point = p;
-        CVector n = {0.0f, 0.0f, 1.0f};
+        CVector n = CVector(0.0f, 0.0f, 1.0f);
         cp.normal = n;
         ApplyFriction(gTimeStep * (double)0.001f, &cp);
-        m_turnSpeed[2] *= pow(0.98f, gTimeStep);
+        m_vecTurnSpeed.z *= pow(0.98f, gTimeStep);
     }
-    m_moveSpeed[0] = m_moveSpeed[0] + m_turnSpeed[3];
-    m_moveSpeed[1] += m_turnSpeed[4];
-    m_moveSpeed[2] += m_turnSpeed[5];
-    m_turnSpeed[0] += m_turnSpeed[6];
-    m_turnSpeed[1] += m_turnSpeed[7];
-    m_turnSpeed[2] += m_turnSpeed[8];
-    CVector zero = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_turnSpeed[3] = zero;
-    CVector zero2 = {0.0f, 0.0f, 0.0f};
-    *(CVector*)&m_turnSpeed[6] = zero2;
+    m_vecMoveSpeed.x = m_vecMoveSpeed.x + m_vecFrictionMoveSpeed.x;
+    m_vecMoveSpeed.y += m_vecFrictionMoveSpeed.y;
+    m_vecMoveSpeed.z += m_vecFrictionMoveSpeed.z;
+    m_vecTurnSpeed.x += m_vecFrictionTurnSpeed.x;
+    m_vecTurnSpeed.y += m_vecFrictionTurnSpeed.y;
+    m_vecTurnSpeed.z += m_vecFrictionTurnSpeed.z;
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecFrictionMoveSpeed.x = zero;
+    CVector zero2 = CVector(0.0f, 0.0f, 0.0f);
+    *(CVector*)&m_vecFrictionTurnSpeed.x = zero2;
     if (m_type == 2 && ((CVehicle*)this)->m_nVehicleType == 9 && !(m_physicalFlags & 0x80000000) && (m_typeStatus & 0xf8) == 0x20 && fabs(m_matrix->at.z) < 0.707f) {
         double a = g_9400c8_559;
-        if (a * a > ((CVector*)m_moveSpeed)->MagnitudeSqr()) {
+        if (a * a > ((CVector*)(&m_vecMoveSpeed.x))->MagnitudeSqr()) {
             double b = g_9400c4_559;
-            if (b * b > ((CVector*)m_turnSpeed)->MagnitudeSqr()) {
+            if (b * b > ((CVector*)(&m_vecTurnSpeed.x))->MagnitudeSqr()) {
                 float f = pow(g_9400c0_559, gTimeStep);
-                m_moveSpeed[0] *= f;
-                m_moveSpeed[1] *= f;
-                m_moveSpeed[2] *= f;
+                m_vecMoveSpeed.x *= f;
+                m_vecMoveSpeed.y *= f;
+                m_vecMoveSpeed.z *= f;
             }
         }
     }
@@ -2207,8 +2201,8 @@ void CPhysical::ApplyFrictionSpeeds() {
 
 // 0x5593d0
 void CPhysical::UnapplySpeed() {
-    CVector* ms = (CVector*)m_moveSpeed;
-    CVector* ts = (CVector*)m_turnSpeed;
+    CVector* ms = (CVector*)(&m_vecMoveSpeed.x);
+    CVector* ts = (CVector*)(&m_vecTurnSpeed.x);
     ms->x *= -1.0;
     ms->y *= -1.0;
     ms->z *= -1.0;
@@ -2288,7 +2282,7 @@ static inline float DotN_559(const CVector& v, CColPoint* cp) {
     return v.x * CpNormal_559(cp)->x + v.y * CpNormal_559(cp)->y + v.z * CpNormal_559(cp)->z;
 }
 static inline CVector Scale_559(CColPoint* cp, float k) {
-    CVector r = {CpNormal_559(cp)->x * k, CpNormal_559(cp)->y * k, CpNormal_559(cp)->z * k};
+    CVector r = CVector(CpNormal_559(cp)->x * k, CpNormal_559(cp)->y * k, CpNormal_559(cp)->z * k);
     return r;
 }
 // the speed of e at the offset r (plus the vehicle slot-49 extra on surface 0x41)
@@ -2307,8 +2301,8 @@ static inline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
 static inline float EffMass_559(CPhysical* e, CVector d, CColPoint* cp, float mf) {
     CVector c;
     if (e->m_physicalFlags & 0x20)
-        return 1.0f / (CrossProduct(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf));
-    return 1.0f / (CrossProduct(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
+        return 1.0f / ((c = CrossProduct(d, *(CpNormal_559(cp)))).MagnitudeSqr() / (e->m_turnMass * mf));
+    return 1.0f / ((c = CrossProduct(d, *(CpNormal_559(cp)))).MagnitudeSqr() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
 }
 static inline void StatHit_559() {
     gPlayerInfos[gScanIdx_559()].m_nHavocCaused += 2;
@@ -2350,9 +2344,9 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
         lockOther = 0;
     }
     CVector comThis, comOther;
-    Multiply3x3_MV(&comThis, m_matrix, (CVector*)&m_centreOfMass);
-    Multiply3x3_MV(&comOther, other->m_matrix, (CVector*)&other->m_centreOfMass);
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    Multiply3x3_MV(&comThis, m_matrix, (CVector*)&m_vecCentreOfMass.x);
+    Multiply3x3_MV(&comOther, other->m_matrix, (CVector*)&other->m_vecCentreOfMass.x);
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     if (m_physicalFlags & 0x40)
         comThis = zero;
     if (other->m_physicalFlags & 0x40)
@@ -2365,7 +2359,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
         // other is fixed
         CObjectInfo* info = ((CObject*)other)->m_objectData;
         if (m_physicalFlags & 0x10) {
-            float vn = DotN_559(*(CVector*)m_moveSpeed, cp);
+            float vn = DotN_559(*(CVector*)(&m_vecMoveSpeed.x), cp);
             if (vn < 0.0f) {
                 if ((other->m_typeStatus & 7) != 4) {
                     if (other->m_physicalFlags & 4)
@@ -2378,7 +2372,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                     if ((other->m_physicalFlags & 4) || !(info->uprootLimit < 9999.0f) || !(info->uprootLimit < *a))
                         return ApplyStaticCollision(other, cp, a);
                     if (IsGlassModel(other))
-                        Func_739910((CObject*)other, *a, *(CVector*)m_moveSpeed, *(CVector*)cp, 0);
+                        Func_739910((CObject*)other, *a, *(CVector*)(&m_vecMoveSpeed.x), *(CVector*)cp, 0);
                     else if (!(other->m_physicalFlags & 4)) {
                         other->SetIsStatic(0);
                         StatHit_559();
@@ -2386,7 +2380,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                 }
             }
         } else {
-            CVector r = {cp->point.x - m_matrix->pos.x, cp->point.y - m_matrix->pos.y, cp->point.z - m_matrix->pos.z};
+            CVector r = CVector(cp->point.x - m_matrix->pos.x, cp->point.y - m_matrix->pos.y, cp->point.z - m_matrix->pos.z);
             CVector v = SpeedAt_559(this, r, ucp->surfaceA);
             float vn = DotN_559(v, cp);
             if (vn < 0.0f) {
@@ -2396,9 +2390,9 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                     other->SetIsStatic(0);
                     StatHit_559();
                 } else {
-                    CVector d = {r.x - comThis.x, r.y - comThis.y, r.z - comThis.z};
+                    CVector d = CVector(r.x - comThis.x, r.y - comThis.y, r.z - comThis.z);
                     CVector c;
-                    float k = CrossProduct(&c, &d, CpNormal_559(cp))->MagnitudeSqr() / m_turnMass;
+                    float k = (c = CrossProduct(d, *(CpNormal_559(cp)))).MagnitudeSqr() / m_turnMass;
                     float eff = 1.0f / (k + 1.0f / m_mass);
                     if ((m_flags >> 12) & 1)
                         *a = (float)(vn * -1.0) * eff;
@@ -2413,7 +2407,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                         if (!(other->m_flags & 1)) {
                             if (!(m_physicalFlags & 4)) {
                                 CVector f = Scale_559(cp, *a), q;
-                                ApplyForce(*DivideVector(&q, &f, info->colDamageMultiplier + info->colDamageMultiplier), r, true);
+                                ApplyForce((q = ((f) / (info->colDamageMultiplier + info->colDamageMultiplier))), r, true);
                             }
                             AudioEngine.ReportCollision(this, other, ucp->surfaceA, ucp->surfaceB, ((void*)cp), CpNormal_559(cp),
                                                    (*a / eff + *a / eff) * info->colDamageMultiplier, 1.0f, false, false);
@@ -2427,7 +2421,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                         return ApplyStaticCollision(other, cp, a);
                     }
                     if (IsGlassModel(other))
-                        Func_739910((CObject*)other, *a, *(CVector*)m_moveSpeed, *(CVector*)cp, 0);
+                        Func_739910((CObject*)other, *a, *(CVector*)(&m_vecMoveSpeed.x), *(CVector*)cp, 0);
                     else
                         other->SetIsStatic(0);
                     unsigned mi = (unsigned)other->m_modelIndex;
@@ -2447,7 +2441,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                     if (!(m_physicalFlags & 4) && 200.0 < info->uprootLimit) {
                         CVector n2 = Scale_559(cp, gF_9400d0);
                         float imp = *a;
-                        CVector f = {imp * n2.x, n2.y * imp, imp * n2.z};
+                        CVector f = CVector(imp * n2.x, n2.y * imp, imp * n2.z);
                         ApplyForce(f, r, true);
                     }
                 }
@@ -2466,12 +2460,12 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
         if (of40 & 0x10) {
             // neither turns
             bool both = false;
-            float uA = DotN_559(*(CVector*)m_moveSpeed, cp), uB = DotN_559(*(CVector*)other->m_moveSpeed, cp);
+            float uA = DotN_559(*(CVector*)(&m_vecMoveSpeed.x), cp), uB = DotN_559(*(CVector*)(&other->m_vecMoveSpeed.x), cp);
             float mA = m_mass, mB = other->m_mass, v;
             if (!(tf40 & 4) && !(tf40 & 0x2000)) {
                 v = uB;
                 if (!(of40 & 4) && !(of40 & 0x2000)) {
-                    if (((CPed*)this)->field_474 & 0x80000000) {
+                    if (((CPed*)this)->m_nThirdPedFlags & 0x80000000) {
                         both = true;
                         v = (uA * mA * gF_9400cc + mB * uB) / (mB + mA * gF_9400cc);
                     } else if (!(uB < 0.0f))
@@ -2505,12 +2499,12 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
             return true;
         }
         // this doesn't turn, other does
-        CVector rB = {cp->point.x - other->m_matrix->pos.x, cp->point.y - other->m_matrix->pos.y,
-                      cp->point.z - other->m_matrix->pos.z};
+        CVector rB = CVector(cp->point.x - other->m_matrix->pos.x, cp->point.y - other->m_matrix->pos.y,
+                      cp->point.z - other->m_matrix->pos.z);
         CVector vB = SpeedAt_559(other, rB, ucp->surfaceB);
-        float uA = DotN_559(*(CVector*)m_moveSpeed, cp), uB = DotN_559(vB, cp);
+        float uA = DotN_559(*(CVector*)(&m_vecMoveSpeed.x), cp), uB = DotN_559(vB, cp);
         float mA = m_mass * mfThis;
-        CVector dB = {rB.x - comOther.x, rB.y - comOther.y, rB.z - comOther.z};
+        CVector dB = CVector(rB.x - comOther.x, rB.y - comOther.y, rB.z - comOther.z);
         float mB = EffMass_559(other, dB, cp, mfOther);
         float v = f2a ? uB : (mA * uA + uB * mB) / (mA + mB);
         if (!(uA - v < 0.0f))
@@ -2541,17 +2535,17 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
         return true;
     }
 
-    CVector rA = {cp->point.x - m_matrix->pos.x, cp->point.y - m_matrix->pos.y, cp->point.z - m_matrix->pos.z};
+    CVector rA = CVector(cp->point.x - m_matrix->pos.x, cp->point.y - m_matrix->pos.y, cp->point.z - m_matrix->pos.z);
     if (!(other->m_physicalFlags & 0x10)) {
         // both turn
-        CVector rB = {cp->point.x - other->m_matrix->pos.x, cp->point.y - other->m_matrix->pos.y,
-                      cp->point.z - other->m_matrix->pos.z};
+        CVector rB = CVector(cp->point.x - other->m_matrix->pos.x, cp->point.y - other->m_matrix->pos.y,
+                      cp->point.z - other->m_matrix->pos.z);
         CVector vA = SpeedAt_559(this, rA, ucp->surfaceA);
         CVector vB = SpeedAt_559(other, rB, ucp->surfaceB);
         float uA = DotN_559(vA, cp), uB = DotN_559(vB, cp);
-        CVector dA = {rA.x - comThis.x, rA.y - comThis.y, rA.z - comThis.z};
+        CVector dA = CVector(rA.x - comThis.x, rA.y - comThis.y, rA.z - comThis.z);
         float mA = EffMass_559(this, dA, cp, mfThis);
-        CVector dB = {rB.x - comOther.x, rB.y - comOther.y, rB.z - comOther.z};
+        CVector dB = CVector(rB.x - comOther.x, rB.y - comOther.y, rB.z - comOther.z);
         float mB = EffMass_559(other, dB, cp, mfOther);
         float v = (uB * mB + uA * mA) / (mB + mA);
         if (!(uA - v < 0.0f))
@@ -2573,7 +2567,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                 pA.z = (float)(pA.z * 0.8);
             }
             if (g_c100ba) {
-                CVector t = {(float)(fA.x * -0.3), (float)(fA.y * -0.3), (float)(-0.3 * fA.z)};
+                CVector t = CVector((float)(fA.x * -0.3), (float)(fA.y * -0.3), (float)(-0.3 * fA.z));
                 ApplyFrictionForce(t, pA);
             }
         }
@@ -2586,7 +2580,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
                 pB.z = (float)(0.8 * pB.z);
             }
             if (g_c100ba) {
-                CVector t = {(float)(fB.x * -0.3), (float)(fB.y * -0.3), (float)(-0.3 * fB.z)};
+                CVector t = CVector((float)(fB.x * -0.3), (float)(fB.y * -0.3), (float)(-0.3 * fB.z));
                 other->ApplyFrictionForce(t, pB);
             }
         }
@@ -2609,8 +2603,8 @@ bool CPhysical::ApplyCollision(CEntity* otherE, CColPoint* cp, float* a, float* 
     }
     // this turns, other doesn't
     CVector vA = SpeedAt_559(this, rA, ucp->surfaceA);
-    float uA = DotN_559(vA, cp), uB = DotN_559(*(CVector*)other->m_moveSpeed, cp);
-    CVector dA = {rA.x - comThis.x, rA.y - comThis.y, rA.z - comThis.z};
+    float uA = DotN_559(vA, cp), uB = DotN_559(*(CVector*)(&other->m_vecMoveSpeed.x), cp);
+    CVector dA = CVector(rA.x - comThis.x, rA.y - comThis.y, rA.z - comThis.z);
     float mA = EffMass_559(this, dA, cp, mfThis);
     float mB = other->m_mass * mfOther;
     float v = (uB * mB + uA * mA) / (mB + mA);
@@ -2675,8 +2669,8 @@ static inline bool InRange13to16_55c(unsigned char v) { return v >= 0xd && v <= 
 // the col point loop shared by the three "not both static" cases of 0x55c9d0
 static __forceinline float ContactMass_55b(CPhysical* body, const CVector& offset, CColPoint* contact, float scale) {
     CVector cross;
-    CrossProduct(&cross, &offset, CpNormal_559(contact));
-    return (float)(1.0 / (cross.MagnitudeSqrInline() / (scale * body->m_turnMass) + 1.0 / (body->m_mass * scale)));
+    cross = CrossProduct(offset, *(CpNormal_559(contact)));
+    return (float)(1.0 / (cross.MagnitudeSqr() / (scale * body->m_turnMass) + 1.0 / (body->m_mass * scale)));
 }
 
 static void ContactSound_55b(CPhysical* first, CPhysical* second, CColPoint* contact, bool reverse, float speed) {
@@ -2727,11 +2721,11 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
         onB = false;
 
     CVector offsetA = *static_cast<CVector*>(contact) - m_matrix->pos;
-    CVector centreA = {0.0f, 0.0f, 0.0f}, centreB = centreA;
+    CVector centreA = CVector(0.0f, 0.0f, 0.0f), centreB = centreA;
     if (!(m_physicalFlags & 0x40))
-        Multiply3x3_MV(&centreA, m_matrix, reinterpret_cast<CVector*>(&m_centreOfMass));
+        Multiply3x3_MV(&centreA, m_matrix, reinterpret_cast<CVector*>(&m_vecCentreOfMass.x));
     if (!(other->m_physicalFlags & 0x40))
-        Multiply3x3_MV(&centreB, other->m_matrix, reinterpret_cast<CVector*>(&other->m_centreOfMass));
+        Multiply3x3_MV(&centreB, other->m_matrix, reinterpret_cast<CVector*>(&other->m_vecCentreOfMass.x));
     if ((other->m_flags & 0x40004) && !fixedB) {
         if (linearA)
             return ApplySoftCollision(other, (CColPoint*)contact, a);
@@ -2766,7 +2760,7 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
                     return true;
                 }
                 if (IsGlassModel(other))
-                    Func_739910((CObject*)other, *a, *reinterpret_cast<CVector*>(m_moveSpeed),
+                    Func_739910((CObject*)other, *a, *reinterpret_cast<CVector*>((&m_vecMoveSpeed.x)),
                                 *static_cast<CVector*>(contact), 0);
                 else if (!(other->m_physicalFlags & 4))
                     other->SetIsStatic(0);
@@ -2793,12 +2787,12 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
             other->AddToMovingList();
     }
 
-    CVector speedA = linearA ? *reinterpret_cast<CVector*>(m_moveSpeed)
+    CVector speedA = linearA ? *reinterpret_cast<CVector*>((&m_vecMoveSpeed.x))
                              : SpeedAt_559(this, offsetA, surfaces[0x20]);
     float uA = DotN_559(speedA, (CColPoint*)contact);
     float restitution = (float)((m_elasticity + other->m_elasticity) * 0.5);
     if (linearA && linearB) {
-        float uB = DotN_559(*reinterpret_cast<CVector*>(other->m_moveSpeed), (CColPoint*)contact);
+        float uB = DotN_559(*reinterpret_cast<CVector*>((&other->m_vecMoveSpeed.x)), (CColPoint*)contact);
         bool both = reinterpret_cast<CPed*>(this)->m_pedState == 0xb;
         float massA = m_mass, massB = other->m_mass;
         float shared = both ? (uA * (massA + massA) + massB * uB) / (massB + massA + massA)
@@ -2821,7 +2815,7 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
     }
 
     CVector offsetB = *static_cast<CVector*>(contact) - other->m_matrix->pos;
-    CVector speedB = linearB ? *reinterpret_cast<CVector*>(other->m_moveSpeed)
+    CVector speedB = linearB ? *reinterpret_cast<CVector*>((&other->m_vecMoveSpeed.x))
                              : SpeedAt_559(other, offsetB, surfaces[0x23]);
     float uB = DotN_559(speedB, (CColPoint*)contact);
     float massA = linearA ? m_mass * factorA : ContactMass_55b(this, offsetA - centreA, (CColPoint*)contact, factorA);
@@ -2873,8 +2867,8 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
             ApplyForce(forceA, offsetA, true);
         if (!(other->m_physicalFlags & 4)) {
             if (other->m_flags & 0x20) { // UnapplySpeed inlined here (the original does not call it)
-                CVector* ms = (CVector*)other->m_moveSpeed;
-                CVector* ts = (CVector*)other->m_turnSpeed;
+                CVector* ms = (CVector*)(&other->m_vecMoveSpeed.x);
+                CVector* ts = (CVector*)(&other->m_vecTurnSpeed.x);
                 ms->x *= -1.0;
                 ms->y *= -1.0;
                 ms->z *= -1.0;
@@ -2910,7 +2904,7 @@ static __forceinline void CollideMoving_55c(CPhysical* self, CEntity* e, CColPoi
                 self->RecordCollision(*a, e, cp, 1.0f);
                 ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
                 float f = gSurfaceInfos.GetAdhesiveLimit(cp) / n;
-                if ((self->m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 2 && (gF_940058 < ((CVector*)self->m_moveSpeed)->MagnitudeSqr() || gF_94005c < ((CVector*)self->m_turnSpeed)->MagnitudeSqr()))
+                if ((self->m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 2 && (gF_940058 < ((CVector*)(&self->m_vecMoveSpeed.x))->MagnitudeSqr() || gF_94005c < ((CVector*)(&self->m_vecTurnSpeed.x))->MagnitudeSqr()))
                     f = gF_940054 * *a * f;
                 if (e->IsStaticOrWaitingForCollision()) {
                     if (self->ApplyFriction(f, cp))
@@ -3018,31 +3012,31 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 pe->RecordCollision(b, this, cp, -1.0f);
                             }
                         } else if ((bool)((m_flags >> 3) & 1)) {
-                            CVector v5c = *(CVector*)&m_turnSpeed[3], v68 = *(CVector*)&m_turnSpeed[6];
+                            CVector v5c = *(CVector*)&m_vecFrictionMoveSpeed.x, v68 = *(CVector*)&m_vecFrictionTurnSpeed.x;
                             m_flags &= ~8u;
                             {
-                                CVector zero = {0.0f, 0.0f, 0.0f};
-                                *(CVector*)&m_turnSpeed[3] = zero;
+                                CVector zero = CVector(0.0f, 0.0f, 0.0f);
+                                *(CVector*)&m_vecFrictionMoveSpeed.x = zero;
                             }
                             {
-                                CVector zero = {0.0f, 0.0f, 0.0f};
-                                *(CVector*)&m_turnSpeed[6] = zero;
+                                CVector zero = CVector(0.0f, 0.0f, 0.0f);
+                                *(CVector*)&m_vecFrictionTurnSpeed.x = zero;
                             }
                             CollideMoving_55c(this, e, cps, n, E, true, &a, &b, &maxA, &maxB, &count);
                             if (!(bool)((m_flags >> 3) & 1)) {
                                 m_flags |= 8;
-                                *(CVector*)&m_turnSpeed[3] = v5c;
-                                *(CVector*)&m_turnSpeed[6] = v68;
+                                *(CVector*)&m_vecFrictionMoveSpeed.x = v5c;
+                                *(CVector*)&m_vecFrictionTurnSpeed.x = v68;
                             }
                         } else if ((bool)((e->m_flags >> 3) & 1)) {
                             CVector v5c = pe->m_vecFrictionMoveSpeed, v68 = pe->m_vecFrictionTurnSpeed;
                             e->m_flags &= ~8u;
                             {
-                                CVector zero = {0.0f, 0.0f, 0.0f};
+                                CVector zero = CVector(0.0f, 0.0f, 0.0f);
                                 pe->m_vecFrictionMoveSpeed = zero;
                             }
                             {
-                                CVector zero = {0.0f, 0.0f, 0.0f};
+                                CVector zero = CVector(0.0f, 0.0f, 0.0f);
                                 pe->m_vecFrictionTurnSpeed = zero;
                             }
                             CollideMoving_55c(this, e, cps, n, E, true, &a, &b, &maxA, &maxB, &count);
@@ -3055,9 +3049,9 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             CollideMoving_55c(this, e, cps, n, E, false, &a, &b, &maxA, &maxB, &count);
 
                         unsigned char te = e->m_typeStatus & 7, tt = m_typeStatus & 7;
-                        if (te == 3 && tt == 2 && (!((CPed*)e)->IsPlayer() || ((e->m_flags & 0x1000) && 0.0025f < ((CVector*)m_moveSpeed)->MagnitudeSqr())))
+                        if (te == 3 && tt == 2 && (!((CPed*)e)->IsPlayer() || ((e->m_flags & 0x1000) && 0.0025f < ((CVector*)(&m_vecMoveSpeed.x))->MagnitudeSqr())))
                             ((CPed*)e)->HandleHitByVehicle(this, maxB, 0);
-                        else if (tt == 3 && te == 2 && ((CVehicle*)e)->m_nVehicleSubType == 6 && (0.2f < DotProduct(*(CVector*)pe->m_moveSpeed, *(CVector*)&m_collisionNormal[0]) || ((((CPed*)this)->field_474 & 0x100000) && 0.0005f < ((CVector*)pe->m_moveSpeed)->MagnitudeSqr())))
+                        else if (tt == 3 && te == 2 && ((CVehicle*)e)->m_nVehicleSubType == 6 && (0.2f < DotProduct(*(CVector*)(&pe->m_vecMoveSpeed.x), *(CVector*)&m_vecLastCollisionImpactVelocity.x) || ((((CPed*)this)->m_nThirdPedFlags & 0x100000) && 0.0005f < ((CVector*)(&pe->m_vecMoveSpeed.x))->MagnitudeSqr())))
                             ((CPed*)this)->HandleHitByVehicle(e, maxA + maxA, 0);
                         else if (te == 4 && (e->m_flags & 1) && tt == 2) {
                             unsigned char c = ((CObject*)e)->m_damageEffect;
@@ -3068,7 +3062,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 CMatrix inv;
                                 CColModel* box = gModelInfos[e->m_modelIndex]->m_pColModel;
                                 float dx = box->m_vecMax.x - box->m_vecMin.x, dy = box->m_vecMax.y - box->m_vecMin.y, dz = box->m_vecMax.z - box->m_vecMin.z;
-                                CVector d = {dx, dy, dz};
+                                CVector d = CVector(dx, dy, dz);
                                 CVector t;
                                 d = *MultiplyMatrixWithVector(&t, e->m_matrix, &d);
                                 if (GetPosition()->z <= d.z) {
@@ -3086,7 +3080,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 CMatrix inv;
                                 CColModel* box = gModelInfos[m_modelIndex]->m_pColModel;
                                 float dx = box->m_vecMax.x - box->m_vecMin.x, dy = box->m_vecMax.y - box->m_vecMin.y, dz = box->m_vecMax.z - box->m_vecMin.z;
-                                CVector d = {dx, dy, dz};
+                                CVector d = CVector(dx, dy, dz);
                                 CVector t;
                                 d = *MultiplyMatrixWithVector(&t, m_matrix, &d);
                                 CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -3115,7 +3109,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                         if (n <= 0)
                             continue;
                         float maxA = 0.0f;
-                        CVector move = {0.0f, 0.0f, 0.0f}, turn = {0.0f, 0.0f, 0.0f};
+                        CVector move = CVector(0.0f, 0.0f, 0.0f), turn = CVector(0.0f, 0.0f, 0.0f);
                         unsigned char hits = 0;
                         CColPoint* cp = cps;
                         if ((m_flags >> 3) & 1) {
@@ -3157,7 +3151,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                             unsigned char st = m_status;
                                             if (st == 5)
                                                 f = f * 3.0f;
-                                            else if (0.3f < m_matrix->at.z && !(gF_940058 <= ((CVector*)m_moveSpeed)->MagnitudeSqr()) && !(gF_94005c <= ((CVector*)m_turnSpeed)->MagnitudeSqr()))
+                                            else if (0.3f < m_matrix->at.z && !(gF_940058 <= ((CVector*)(&m_vecMoveSpeed.x))->MagnitudeSqr()) && !(gF_94005c <= ((CVector*)(&m_vecTurnSpeed.x))->MagnitudeSqr()))
                                                 f = 0.0f;
                                             else if (st == 4 || DotProduct(cp->normal, m_matrix->at) < 0.707f)
                                                 f = gF_940050 * a / m_mass * f;
@@ -3180,22 +3174,22 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                         if (hits == 0)
                             continue;
                         float inv = 1.0f / hits;
-                        m_moveSpeed[0] += move.x * inv;
-                        m_moveSpeed[1] += move.y * inv;
-                        m_moveSpeed[2] += move.z * inv;
-                        m_turnSpeed[0] += turn.x * inv;
-                        m_turnSpeed[1] += turn.y * inv;
-                        m_turnSpeed[2] += turn.z * inv;
-                        if (!g_c100ba && m_status == 0 && (m_typeStatus & 7) == 2 && 0.2f < fabsf(m_moveSpeed[0]) && 0.2f < fabsf(m_moveSpeed[1]) && !(m_physicalFlags & 0x100)) {
+                        m_vecMoveSpeed.x += move.x * inv;
+                        m_vecMoveSpeed.y += move.y * inv;
+                        m_vecMoveSpeed.z += move.z * inv;
+                        m_vecTurnSpeed.x += turn.x * inv;
+                        m_vecTurnSpeed.y += turn.y * inv;
+                        m_vecTurnSpeed.z += turn.z * inv;
+                        if (!g_c100ba && m_status == 0 && (m_typeStatus & 7) == 2 && 0.2f < fabsf(m_vecMoveSpeed.x) && 0.2f < fabsf(m_vecMoveSpeed.y) && !(m_physicalFlags & 0x100)) {
                             float fn = (float)n;
-                            m_turnSpeed[3] -= move.x * 0.3f / fn;
-                            m_turnSpeed[4] -= move.y * 0.3f / fn;
-                            CVector tt = {turn.x * -0.3f, turn.y * -0.3f, turn.z * -0.3f};
+                            m_vecFrictionMoveSpeed.x -= move.x * 0.3f / fn;
+                            m_vecFrictionMoveSpeed.y -= move.y * 0.3f / fn;
+                            CVector tt = CVector(turn.x * -0.3f, turn.y * -0.3f, turn.z * -0.3f);
                             CVector q;
-                            CVector* p = DivideVector(&q, &tt, fn);
-                            m_turnSpeed[6] += p->x;
-                            m_turnSpeed[7] += p->y;
-                            m_turnSpeed[8] += p->z;
+                            CVector* p = (&(q = ((tt) / (fn))));
+                            m_vecFrictionTurnSpeed.x += p->x;
+                            m_vecFrictionTurnSpeed.y += p->y;
+                            m_vecFrictionTurnSpeed.z += p->z;
                         }
                         if ((e->m_typeStatus & 7) == 4 && ((CObject*)e)->m_damageEffect && 20.0f < maxA)
                             ((CObject*)e)->TakeDamage(maxA, cps, &cps->normal, this, 0x37);
@@ -3266,31 +3260,31 @@ bool CPhysical::ProcessCollisionRepeatSector(CPtrListDouble* lists) {
             if ((bool)((m_flags >> 3) & 1) && (bool)((e->m_flags >> 3) & 1))
                 CollideAll_55(this, e, colPoints, n, false, &a, &b);
             else if ((bool)((m_flags >> 3) & 1)) {
-                CVector v5c = *(CVector*)&m_turnSpeed[3], v68 = *(CVector*)&m_turnSpeed[6];
+                CVector v5c = *(CVector*)&m_vecFrictionMoveSpeed.x, v68 = *(CVector*)&m_vecFrictionTurnSpeed.x;
                 m_flags &= ~8u;
                 {
-                    CVector zero = {0.0f, 0.0f, 0.0f};
-                    *(CVector*)&m_turnSpeed[3] = zero;
+                    CVector zero = CVector(0.0f, 0.0f, 0.0f);
+                    *(CVector*)&m_vecFrictionMoveSpeed.x = zero;
                 }
                 {
-                    CVector zero = {0.0f, 0.0f, 0.0f};
-                    *(CVector*)&m_turnSpeed[6] = zero;
+                    CVector zero = CVector(0.0f, 0.0f, 0.0f);
+                    *(CVector*)&m_vecFrictionTurnSpeed.x = zero;
                 }
                 CollideAll_55(this, e, colPoints, n, true, &a, &b);
                 if (!(bool)((m_flags >> 3) & 1)) {
                     m_flags |= 8;
-                    *(CVector*)&m_turnSpeed[3] = v5c;
-                    *(CVector*)&m_turnSpeed[6] = v68;
+                    *(CVector*)&m_vecFrictionMoveSpeed.x = v5c;
+                    *(CVector*)&m_vecFrictionTurnSpeed.x = v68;
                 }
             } else if ((bool)((e->m_flags >> 3) & 1)) {
                 CVector v5c = p->m_vecFrictionMoveSpeed, v68 = p->m_vecFrictionTurnSpeed;
                 e->m_flags &= ~8u;
                 {
-                    CVector zero = {0.0f, 0.0f, 0.0f};
+                    CVector zero = CVector(0.0f, 0.0f, 0.0f);
                     p->m_vecFrictionMoveSpeed = zero;
                 }
                 {
-                    CVector zero = {0.0f, 0.0f, 0.0f};
+                    CVector zero = CVector(0.0f, 0.0f, 0.0f);
                     p->m_vecFrictionTurnSpeed = zero;
                 }
                 CollideAll_55(this, e, colPoints, n, true, &a, &b);
@@ -3465,8 +3459,8 @@ void CPhysical::ProcessShift() {
     m_movedDistance = 0.0f;
     if (m_status == 2 || (m_physicalFlags & 0x20) || (m_physicalFlags & 0x40) || (m_physicalFlags & 0x80)) {
         if ((m_physicalFlags & 0x20) || (m_physicalFlags & 0x40) || (m_physicalFlags & 0x80)) {
-            CVector zero = {0.0f, 0.0f, 0.0f};
-            *(CVector*)&m_turnSpeed[0] = zero;
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
+            *(CVector*)&m_vecTurnSpeed.x = zero;
         }
         m_flagBits.bit4 = 0;
         m_flagBits.bit5 = 1;
@@ -3477,13 +3471,13 @@ void CPhysical::ProcessShift() {
         CPhysical* v;
         if (((m_typeStatus & 7) == 3 && (!(v = (CPhysical*)((CPed*)this)->m_standingOnEntity) || !(v->m_physicalFlags & 4) || (v->m_physicalFlags & 8))) || g_c100b4) {
             float f = pow(gF_940030, gTimeStep);
-            m_moveSpeed[0] *= f;
-            m_moveSpeed[1] *= f;
-            m_moveSpeed[2] *= f;
+            m_vecMoveSpeed.x *= f;
+            m_vecMoveSpeed.y *= f;
+            m_vecMoveSpeed.z *= f;
             f = pow(gF_940030, gTimeStep);
-            m_turnSpeed[0] *= f;
-            m_turnSpeed[1] *= f;
-            m_turnSpeed[2] *= f;
+            m_vecTurnSpeed.x *= f;
+            m_vecTurnSpeed.y *= f;
+            m_vecTurnSpeed.z *= f;
         }
     }
     CMatrix saved(*m_matrix);
@@ -3535,7 +3529,7 @@ bool CPhysical::TestCollision(int moveFirst) {
     m_flagBits.bit0 = 0;
     m_physicalFlags |= 0x11000;
     bool flagged = false;
-    unsigned* f474 = &((CPed*)this)->field_474; // only used when m_type == 3 (a ped)
+    unsigned* f474 = &((CPed*)this)->m_nThirdPedFlags; // only used when m_type == 3 (a ped)
     unsigned char type = m_type;
     if (type == 3 && (*f474 & 0x8000)) {
         flagged = true;
@@ -3598,7 +3592,7 @@ void CPhysical::ProcessCollision() {
             CVector p0 = *m_matrix * line->start;
             CVector p1 = *m_matrix * line->end;
             cps[i].field_28 = 0.0f;
-            CVector up = {0.0f, 0.0f, 1.0f};
+            CVector up = CVector(0.0f, 0.0f, 1.0f);
             cps[i].normal = up;
             cps[i].surfaceA = 60;
             cps[i].surfaceB = 1;
@@ -3615,15 +3609,15 @@ void CPhysical::ProcessCollision() {
                 cps[i].point = p1;
             }
             CVector* pos = GetPosition();
-            CVector o = {cps[i].point.x - pos->x, cps[i].point.y - pos->y, cps[i].point.z - pos->z};
+            CVector o = CVector(cps[i].point.x - pos->x, cps[i].point.y - pos->y, cps[i].point.z - pos->z);
             offsets[i] = o;
         }
-        m_moveSpeed[2] = 0.0f;
-        m_turnSpeed[1] = 0.0f;
-        m_turnSpeed[0] = 0.0f;
+        m_vecMoveSpeed.z = 0.0f;
+        m_vecTurnSpeed.y = 0.0f;
+        m_vecTurnSpeed.x = 0.0f;
         m_flagBits.bit4 = 0;
         m_flagBits.bit5 = 1;
-        CVector up = {0.0f, 0.0f, 1.0f};
+        CVector up = CVector(0.0f, 0.0f, 1.0f);
         m_matrix->ForceUpVector(up);
         CMatrix* m = m_matrix;
         m->pos.z = ((CVehicle*)this)->GetHeightAboveRoad() + Func_423730(this);
@@ -3636,7 +3630,7 @@ void CPhysical::ProcessCollision() {
     CVehicle* self = (CVehicle*)this; // only dereferenced when m_type == 2 (a vehicle)
     float saved9c = m_elasticity;
     float step = gTimeStep;
-    CVector savedSpeed = *(CVector*)m_moveSpeed;
+    CVector savedSpeed = *(CVector*)(&m_vecMoveSpeed.x);
     char flagA = 0, flagB = 0;
     CMatrix saved(*m_matrix);
     unsigned char steps = GetCollisionSubSteps(&flagA, &flagB);
@@ -3652,7 +3646,7 @@ void CPhysical::ProcessCollision() {
         if (hit) {
             m_flagBits.bit0 = usesCol;
             SetMatrix_55(m_matrix, saved);
-            *(CVector*)m_moveSpeed = savedSpeed;
+            *(CVector*)(&m_vecMoveSpeed.x) = savedSpeed;
             if (m_type == 2 && (self->m_vehicleFlagBytes[0] & 1))
                 m_elasticity *= gF_94002c;
         } else {
@@ -3669,12 +3663,12 @@ void CPhysical::ProcessCollision() {
         gTimeStep = t;
         ApplySpeed();
         if (!ProcessCollisionSectors()) {
-            if (m_type == 3 && m_moveSpeed[2] == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
+            if (m_type == 3 && m_vecMoveSpeed.z == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
                 saved.pos.z = m_matrix->pos.z;
             SetMatrix_55(m_matrix, saved);
             SetTimeStep(step);
         } else {
-            if (m_type == 3 && m_moveSpeed[2] == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
+            if (m_type == 3 && m_vecMoveSpeed.z == 0.0f && !(bool)((((CPed*)this)->m_nPedFlags >> 1) & 1) && (((CPed*)this)->m_nPedFlags & 1))
                 saved.pos.z = m_matrix->pos.z;
             SetMatrix_55(m_matrix, saved);
             SetTimeStep(step);
@@ -3703,7 +3697,7 @@ void CPhysical::ProcessCollision() {
     ApplySpeed();
     m_matrix->Reorthogonalise();
     m_physicalFlags &= ~0x9000u;
-    if (m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && m_turnSpeed[0] == 0.0f && m_turnSpeed[1] == 0.0f && m_turnSpeed[2] == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 && !(m_type == 2 && (self->m_vehicleLowerFlagBytes[0] & 2)) && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->field_474 & 0x8000) || !(((CPed*)this)->m_nPedFlags & 1)))) {
+    if (m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f && m_vecMoveSpeed.z == 0.0f && m_vecTurnSpeed.x == 0.0f && m_vecTurnSpeed.y == 0.0f && m_vecTurnSpeed.z == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 && !(m_type == 2 && (self->m_vehicleLowerFlagBytes[0] & 2)) && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->m_nThirdPedFlags & 0x8000) || !(((CPed*)this)->m_nPedFlags & 1)))) {
         if (m_type == 3)
             ((CPed*)this)->m_nPedFlags |= 1;
     } else {

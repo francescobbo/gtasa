@@ -69,7 +69,7 @@ void Func_4b3c00();
 // 0x4b8950
 bool CEventOnFire::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->field_730 || (ped->m_physicalFlags & 0x80000))
+    if (!ped->m_pFire || (ped->m_physicalFlags & 0x80000))
         return false;
     CTask* t = ped->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
     if (t && t->GetTaskType() == 0xfa)

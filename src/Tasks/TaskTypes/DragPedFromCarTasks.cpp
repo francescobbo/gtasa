@@ -126,7 +126,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
                 delta = 8.0f;
             } else {
             other:
-                if (e->GetEventType() != 0x42 || !(-0.3f > ped->m_moveSpeed[2]))
+                if (e->GetEventType() != 0x42 || !(-0.3f > ped->m_vecMoveSpeed.z))
                     return false;
                 delta = 16.0f;
             }
@@ -304,7 +304,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
                 return 0;
             if (field_30)
                 return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
-            if (ped->field_470 & 0x80000)
+            if (ped->m_nSecondPedFlags & 0x80000)
                 return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
             veh->ClearGettingOutFlags(m_nDoorFlagsSet);
             unsigned char n = m_nNumGettingInSet;
@@ -336,7 +336,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
 // 0x666370
 CTask* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
-    if ((ped->m_pedState == 0x3f || (ped->field_474 & 0x40)) && ped->IsPlayer())
+    if ((ped->m_pedState == 0x3f || (ped->m_nThirdPedFlags & 0x40)) && ped->IsPlayer())
         return new CTaskSimplePause(-1);
     if (!(ped->m_nPedFlags & 0x100)) {
         printf("CTaskComplexLeaveCar - ped not in car");

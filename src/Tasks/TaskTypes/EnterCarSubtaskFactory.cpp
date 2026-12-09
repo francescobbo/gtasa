@@ -533,7 +533,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
     CTask* res = 0;
     CPed*& occupant = (this->field_40);
     {
-        float* ms = &m_Car->m_moveSpeed[0];
+        float* ms = &m_Car->m_vecMoveSpeed.x;
         if ((!ped->IsPlayer() && 0.1f < (float)sqrt(ms[0] * ms[0] + ms[1] * ms[1])) || (ped->IsPlayer() && 0.2f < (float)sqrt(ms[0] * ms[0] + ms[1] * ms[1]))) {
             ped->m_flags |= 1;
             res = CreateSubTask(ped->IsPlayer() ? 0x516 : 0xd0, ped);

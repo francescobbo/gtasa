@@ -1,5 +1,112 @@
 # What we know about gta-sa.exe (and how we know it)
 
+## CPed subclass/storage correction completed (2026-12-09)
+
+CPed is now 0x79c, CPlayerPed 0x7a4, CCopPed 0x7c4. Player mouse-target storage
+and cop pursuit/partner/criminal fields live in their respective subclasses;
+player-only methods and cop accessors have matching owners. The ped pool still
+uses cop-sized slots, independently of its public CPed type. Its storage is raw,
+pointer-aligned bytes, so slots can hold different dynamic ped types. Pool index
+arithmetic explicitly uses the storage stride. Both 32- and 64-bit probes and
+mixed-type ASan/UBSan tests pass; all 1,591 checked existing MATCHes survive.
+This completes the structural issue documented in the earlier field-name audit.
+
+
+## CPed names, actual base size, and subclass overlays (2026-12-09)
+
+Comparison with `../gta-reversed` (commit
+`7beed6d04dc4a113dcce06e096c1d432882896de`) plus our Steam code uses identifies
+41 formerly unnamed members and six existing names/flag bits. The typed rename
+pass preserves all types and layout. The complete offset/name/evidence ledger is
+`build/ped-field-audit/fields.tsv`; behaviour-inferred names are marked in Ped.h.
+
+Important corrections beyond copying reference names:
+
+- `+0x756` is carried money (`m_nMoneyCount`), not shock. ATM tasks add money,
+  other attractors spend it, and model initialization supplies random cash.
+- `+0x72f` counts blood-effect processing frames; `+0x768` timestamps damage by
+  the recorded entity. Both remain unnamed upstream but have clear local uses.
+- `+0x588` stores the minimum world Z hit by the upward/head collision line,
+  reset to 99999.992; it caps the ped's height. `+0x564` is the signed turning-rate
+  blend/ramp. `+0x780` limits attached-camera pitch and `+0x784` saves/restores
+  active-weapon ammo across attachment, despite upstream's turret terminology.
+- Base CPed ends at **0x79c**, not the **0x7c4** pool stride. Steam AddPed pushes
+  0x79c at 0x63021b before allocating/constructing a civilian, but pushes 0x7c4
+  at 0x6302ce for a cop. PlayerPed initializes its own +79c/+7a0 at 0x62ac3b /
+  0x62ac41 after calling the base. Cop initialization writes its flag word at
+  +79c (0x5f9cec) and driver-role byte at +7c0 (0x5f9d53).
+- Our CPed header still contains this subclass tail: player mouse target and cop
+  flag bytes overlap at79c; cop type/model and player unknown overlap at7a0.
+  Split the subclasses before giving those fields one CPed-level interpretation.
+  This pass annotates that problem but preserves the existing shared view.
+- Do not copy upstream's `m_roadRageWith` at460: the Steam constructor writes a
+  byte there, while the reference's apparent pointer use is a vehicle receiver
+  accessing its driver. Our464/594 apparent ped uses are also mistyped vehicles.
+  Those fields remain unknown;468 is initialized with float zero;52c and798
+  have no corroborated meaning beyond initialization in this bounded search.
+
+Verification: 110 objects have identical code/data/relocation targets, all 3,083
+existing MATCHes in 5,246 checked functions survive, and 116 field/union/bitfield
+layout records are unchanged. Types needing separate investigation include the
+arbitrary-entity damager at764 and entry-exit pointer at78c. Evidence is static
+local source/disassembly; raw instruction addresses are retained in
+`build/ped-field-audit/steam-ped-boundary.json`.
+
+## Vector setters and header boundaries (2026-12-09)
+
+- Vector.h's public queries are now const and no longer have separate *Inline
+  names. The explicit-result cross-product entry is CrossProductTo at 0x5b3220;
+  the value-returning CrossProduct is an inline convenience wrapper, not a second
+  addressed body. This describes our canonical API without asserting the original
+  source's overload spelling. All affected existing MATCHes survive the cleanup.
+- 0x421c80 and 0x4681d0 are identical 24-byte thiscall setters: stack floats
+  at +8/+0xc/+0x10 go to ECX+0/+4/+8; `ret 12`, no returned this pointer.
+  0x674cf0 has the same inputs/stores/return convention but spills each float
+  through a stack temporary (47 bytes). One behaviour-named inline CVector::Set
+  replaces the three placeholder APIs; their original unit annotations retain
+  all addresses. The third copy's exact source shape remains unresolved.
+- Normalise's header trial regressed matched callers at 0x7597b0 and 0x5f4440.
+  FromMultiply's trial regressed the matched wrapper at 0x605c10. Both methods
+  remain out of line; restoring them restores these caller MATCHes. Normalise
+  remains a 111-byte MATCH and FromMultiply a 92-byte MATCH. FromMultiply3x3's
+  inline body lives after the CMatrix definition in Matrix.h (complete type needed).
+- CVector now has real default / three-float constructors at 0x404370 / 0x406ea0.
+  The empty default constructor leaves existing bytes untouched. The migration
+  preserves explicit zero initialization, including the omitted second element
+  of CVehicle's local two-vector array and two former CVector() value-init uses.
+- MSVC 16 rejects aggregate vector lists (C2552) and unions with constructor-bearing
+  vectors/containing records (C2620). The constructor migration replaces the legacy
+  overlays in CPhysical, CAESound and CColModel with named fields of the same layout.
+  CCam's position delta has a scalar-only Z/bit union; keeping it inside a vector
+  union would be rejected. 0x515ef0's bit setter remains a 24-byte MATCH.
+- Explicit 32-bit probes verify CVector (12), CPhysical (0x138), CAESound (0x74),
+  CColModel (0x30), CCam (0x238), CCamera (0xd78), and the affected field offsets.
+  All 37 pinned CVector globals (including the 303-entry bone table's zero tail)
+  and the idle-camera static data retain original bytes. PE virtual zero-fill must
+  be treated as zeros rather than reading file bytes beyond a section's raw extent.
+
+## Two-input vector members (2026-12-09)
+
+- 0x41ab10 and 0x41ab40 write the component-wise sum/difference of two input
+  vectors into the incoming ECX destination. Inputs are at [ebp+8] and [ebp+0xc];
+  both end in `ret 8`. EAX remains the first input pointer, not the destination.
+  This supports the current void two-input member reconstruction, not an ordinary
+  returning operator+/- or a one-input operator+=/-=.
+- A minimal MSVC 16 experiment with `void V::Sum(const V&, const V&)` reproduces
+  all 37 bytes of 0x41ab10. Member operator+, member operator+=, free operator+
+  and a fastcall returning sum have different code/argument layouts. Before the
+  header move, both pointer-argument member reconstructions MATCH (37 bytes each). Pointer versus
+  reference parameters and const qualification are not resolved by these bytes.
+- A direct call/jump scan of game code (0x401000..0x77d704) finds no sites targeting
+  either member. Sum/Difference are behaviour-based names; the old header claim
+  that these are copies of operator+/- was unsupported. Scratch evidence:
+  build/vector-member-investigation/results.log.
+- Header trial: both bodies now live in Vector.h. ColModel.obj no longer emits
+  either body (accepted losses of their two MATCHes); the other annotated functions'
+  match statuses, code sizes and byte-match percentages do not change. There are
+  no source callers, so this trial produces no call-count or matching gains.
+  Evidence: build/vector-header-audit/sum-difference/{before,after}.json.
+
 ## Collision audio layouts (2026-12-04)
 
 - `ReportObjectDestruction` at 0x4e545c follows model-info +0x14 to the

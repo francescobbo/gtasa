@@ -87,11 +87,11 @@ void CPlayerPed::Func_627780() {
     CAnimBlendAssociation* a10 = GetAssociation(clump, 10);
     CPlayerPedData* pd = this->m_playerData;
     int& moveState = this->m_nMoveState;
-    if (this->field_470 & 1) {
+    if (this->m_nSecondPedFlags & 1) {
         if (walk) walk->SetCurrentTime(0.0f);
         if (run) run->SetCurrentTime(0.0f);
         if (sprint) sprint->SetCurrentTime(0.0f);
-        this->field_470 &= ~1u;
+        this->m_nSecondPedFlags &= ~1u;
     }
     if ((a6 && (a6->flags & 1)) || (a7 && (a7->flags & 1))) {
         // anim 6/7 playing
@@ -324,9 +324,9 @@ void CPlayerPed::Func_628270(int type) {
     cw->inClip = cw->total < clip ? cw->total : clip;
     unsigned flags = info->flags;
     if (!(flags & 1) && (m_pedType == 0 || m_pedType == 1)) {
-        if (field_71c)
-            field_71c->CleanUpOldReference(&field_71c);
-        field_71c = 0;
+        if (m_pTargetedObject)
+            m_pTargetedObject->CleanUpOldReference(&m_pTargetedObject);
+        m_pTargetedObject = 0;
         gCamera.ClearPlayerWeaponMode();
         Func_775fa0(m_pedType);
     }
@@ -346,11 +346,11 @@ extern CEntity* gIgnoredEntity;                                                 
 extern char g_c100b7;                                                                                       // 0xc100b7
 
 // 0x6284a0
-void CPed::UpdateAimedAtPed(bool b) {
+void CPlayerPed::UpdateAimedAtPed(bool b) {
     CPed* target = nullptr;
     if (!g_bfc063) {
-        if (field_79c && (unsigned)field_7a0 < gTimeMs)
-            field_79c = 0;
+        if (m_p3rdPersonMouseTarget && (unsigned)m_nMouseTargetExpiryTime < gTimeMs)
+            m_p3rdPersonMouseTarget = 0;
         return;
     }
     CWeapon* rec = &m_weapons[m_currentWeaponSlot]; // weapon slot record, stride 0x1c
@@ -386,17 +386,17 @@ void CPed::UpdateAimedAtPed(bool b) {
         target = (CPed*)hit;
     Func_57c3b0();
     if (!target) {
-        if (field_79c && (unsigned)field_7a0 < gTimeMs)
-            field_79c = 0;
+        if (m_p3rdPersonMouseTarget && (unsigned)m_nMouseTargetExpiryTime < gTimeMs)
+            m_p3rdPersonMouseTarget = 0;
         return;
     }
-    if (target != (CPed*)field_79c) {
-        if (field_79c)
-            field_79c->CleanUpOldReference(&field_79c);
-        field_79c = target;
-        ((CEntity*)target)->RegisterReference(&field_79c);
+    if (target != (CPed*)m_p3rdPersonMouseTarget) {
+        if (m_p3rdPersonMouseTarget)
+            m_p3rdPersonMouseTarget->CleanUpOldReference(&m_p3rdPersonMouseTarget);
+        m_p3rdPersonMouseTarget = target;
+        ((CEntity*)target)->RegisterReference(&m_p3rdPersonMouseTarget);
     }
-    field_7a0 = gTimeMs + 1000;
+    m_nMouseTargetExpiryTime = gTimeMs + 1000;
     if (GetWeaponInfo_7771e0(rec->type, 1)->fireType == 0) // melee
         return;
     if (!((*(unsigned char*)&(GetWeaponInfo_7771e0(rec->type, this->GetCurrentWeaponSkill()))->flags) & 1))
@@ -429,7 +429,7 @@ void CPed::UpdateAimedAtPed(bool b) {
 // the distance, facing the camera; the vertices are pulled one unit towards the camera.
 // 0x628900
 void CPlayerPed::RenderAimedAtPedMarker() {
-    if (field_79c) {
+    if (m_p3rdPersonMouseTarget) {
         RwRenderStateSet(8, 0);
         RwRenderStateSet(6, 1);
         RwRenderStateSet(10, 5);
@@ -437,7 +437,7 @@ void CPlayerPed::RenderAimedAtPedMarker() {
         RwRenderStateSet(0xc, 1);
         RwRenderStateSet(1, 0);
         RwRenderStateSet(0x1d, 8);
-        CPed* target = (CPed*)field_79c;
+        CPed* target = (CPed*)m_p3rdPersonMouseTarget;
         float health = target->m_fHealth / target->m_fMaxHealth;
         if (health > 1.0f)
             health = 1.0f;
@@ -559,7 +559,7 @@ void CPed::Func_6290b0() {
             ped->MarkForRemoval(); // CEntity slot 21 (0x403eb0; CPed overrides it at 0x603fc0)
             continue;
         }
-        if (((CPed*)ped)->field_478 & 0x10) continue;
+        if (((CPed*)ped)->m_nFourthPedFlags & 0x10) continue;
         CPedIntelligence* pedGroup = ((CPed*)ped)->m_intelligence;
         CTaskComplexSmartFleeEntity* task = (CTaskComplexSmartFleeEntity*)pedGroup->Func_61d280(0x38f);
         if (task && task->m_fleeFrom == this) continue;
@@ -645,15 +645,15 @@ void CPed::Func_6298c0(bool on) {
 
 bool IsGlassBreakable(CEntity* e); // 0x4a3130
 // 0x629d70
-void CPed::Func_629d70() {
+void CPlayerPed::Func_629d70() {
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)
         return;
     if (!gPedGroups[m_playerData->m_nPlayerGroup].m_bMembersEnterLeadersVehicle)
         return;
     gPedGroups[m_playerData->m_nPlayerGroup].intel.FlushTasks_614450();
-    CObject* t = (CObject*)field_71c;
+    CObject* t = (CObject*)m_pTargetedObject;
     if (g_bfc063 != 0 && t == 0)
-        t = (CObject*)field_79c;
+        t = (CObject*)m_p3rdPersonMouseTarget;
     CPed* target = 0;
     if (t != 0 && (t->m_typeStatus & 7) == 3) {
         target = (CPed*)t;
@@ -684,12 +684,12 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->ClearAimFlag();
     p->ClearLookFlag();
     this->m_nPedFlags |= 0x2000;
-    if ((this->field_730))
-        this->field_730->Func_549220();
+    if ((this->m_pFire))
+        this->m_pFire->Func_549220();
     p->SetPedState(1);
     p->SetMoveState(1);
     this->m_nPedFlags &= 0xfbffffff;
-    this->field_474 = (this->field_474 & 0xffffffbd) | 0x4000000;
+    this->m_nThirdPedFlags = (this->m_nThirdPedFlags & 0xffffffbd) | 0x4000000;
     this->m_intelligence->FlushIntelligence();
     RemoveAllAssociations(this->m_rwObject);
     CTask* t = new CTaskSimplePlayerOnFoot;
@@ -704,7 +704,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     if (this->m_attachedTo && !(this->m_flags & 1))
         this->m_flags |= 1;
     this->m_attachedTo = (CEntity*)(intptr_t)(0);
-    this->field_784 = 0;
+    this->m_attachSavedAmmo = 0;
     t = new CTaskComplexFacial;
     this->m_intelligence->GetTaskManager()->SetTaskSecondary(t, 3);
     data = this->m_playerData;
@@ -744,9 +744,9 @@ void CPlayerPed::Func_62a550(CPad* p) {
     CPad* pad = p;
     if (gReplayMode == 1)
         return;
-    CEntity* tgt = field_71c;
+    CEntity* tgt = m_pTargetedObject;
     if (g_bfc063 && !tgt)
-        tgt = field_79c;
+        tgt = m_p3rdPersonMouseTarget;
     if (!FindPlayerVehicle(-1, false)) {
 if (pad->Func_551bf0()) {
             CPlayerPedData* pd = m_playerData;
@@ -823,7 +823,7 @@ if (pad->Func_551c10()) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* ped = &pool->objects[i];
+        CPed* ped = ((CPed*)(&pool->objects[i]));
         if (!ped || ped->m_pedType != 8)
             continue;
         CPlayerPed* pp = FindPlayerPed(-1);
@@ -839,7 +839,7 @@ if (pad->Func_551c10()) {
 // CPlayerPed ctor: player data, model 0, initial state; a non-group player gets its own ped group
 // (led by it); health from the stats
 // 0x62aac0
-void CPed::Func_62aac0() { Func_629d70(); }
+void CPlayerPed::Func_62aac0() { Func_629d70(); }
 
 // 0x62aad0
 CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
@@ -847,7 +847,7 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
     gPlayerInfos[idx].m_PlayerData.Func_564830();
     SetModelIndex(0);
     SetInitialState(groupMember);
-    CEntity** ref = &field_71c;
+    CEntity** ref = &m_pTargetedObject;
     if (*ref)
         (*ref)->CleanUpOldReference(ref);
     *ref = 0;
@@ -868,15 +868,15 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
     float h = GetStatModifier(9);
     m_fMaxHealth = h;
     m_fHealth = h;
-    field_72d = 0xf; // the original stores the short 0xf0f over +0x72d / +0x72e
-    field_72e = 0xf;
-    field_79c = 0;
-    field_7a0 = 0;
+    m_nFightingStyle = 0xf; // the original stores the short 0xf0f over +0x72d / +0x72e
+    m_nAllowedAttackMoves = 0xf;
+    m_p3rdPersonMouseTarget = 0;
+    m_nMouseTargetExpiryTime = 0;
     m_speechAudio.Initialise(this);
     CPedIntelligence* in = m_intelligence;
     in->m_fDmRadius = 30.0f;
     in->m_nDmNumPedsToScan = 2;
-    field_478 ^= ((unsigned)(unsigned char)groupMember << 0x15 ^ field_478) & 0x200000;
+    m_nFourthPedFlags ^= ((unsigned)(unsigned char)groupMember << 0x15 ^ m_nFourthPedFlags) & 0x200000;
 }
 
 // player ped idx created (index 1: the second player's ped type) and added to the world
@@ -918,7 +918,7 @@ void CPlayerPed::Func_62adb0(CPad* p) {
     if (m_intelligence->GetTaskJetPack())
         return;
     CPlayerPedData* pd = m_playerData;
-    if (!field_71c && !(pd->m_nPlayerFlags & 8) && !pd->m_bDontAllowWeaponChange && !(pd->m_nPlayerFlags & 0x800)) {
+    if (!m_pTargetedObject && !(pd->m_nPlayerFlags & 8) && !pd->m_bDontAllowWeaponChange && !(pd->m_nPlayerFlags & 0x800)) {
         if (pad->CycleWeaponRightJustDown()) {
             short m = gCamera.field_830;
             if (m != 0x22 && m != 0x2a && m != 7 && m != 0x27 && m != 8 && m != 0x28 && m != 0x33 && m != 0x34 && m != 0x2e) {
@@ -1044,7 +1044,7 @@ void CPlayerPed::ProcessControl() {
     }
     m_playerData->m_nPlayerFlags |= 0x80;
     CPed::ProcessControl();
-    field_478 |= 0x100;
+    m_nFourthPedFlags |= 0x100;
     if ((m_flags >> 6) & 1)
         return;
     CPad* pad;
@@ -1083,23 +1083,23 @@ void CPlayerPed::ProcessControl() {
     }
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(m_nPedFlags & 0x100))
         (m_intelligence)->GetTaskSwim();
-    if (field_71c) {
+    if (m_pTargetedObject) {
         // the lock-on marker (crosshair slot of the ped type, 0x775f30) at the target's predicted position,
         // coloured red -> green by its health, sized by the distance
-        if (field_79c) {
-            field_79c->CleanUpOldReference(&field_79c);
-            field_79c = 0;
+        if (m_p3rdPersonMouseTarget) {
+            m_p3rdPersonMouseTarget->CleanUpOldReference(&m_p3rdPersonMouseTarget);
+            m_p3rdPersonMouseTarget = 0;
         }
         CVector pos;
         pos.x = pos.y = pos.z = 0.0f;
-        CEntity* tgt = field_71c;
+        CEntity* tgt = m_pTargetedObject;
         float health = 1.0f;
         unsigned char tt = tgt->m_type;
         if (tt == 3) {
             CPed* tp = (CPed*)tgt;
             int wt = m_weapons[m_currentWeaponSlot].type;
             CWeaponInfo* info = GetWeaponInfo_7771e0(wt, GetCurrentWeaponSkill());
-            tp = (CPed*)field_71c;
+            tp = (CPed*)m_pTargetedObject;
             health = tp->m_fHealth / tp->m_fMaxHealth;
             float range = Func_7772e0(info);
             CPlayerPedData* pd = m_playerData;
@@ -1128,14 +1128,14 @@ void CPlayerPed::ProcessControl() {
             pos.z = pd->m_vecTargetBoneOffset[2];
             tp->GetTransformedBonePosition(&pos, pd->m_nTargetBone, false);
             if (health > 0.0f && !(tp->m_nPedFlags & 0x100) && tp->m_nMoveState != 1) {
-                pos.x += tp->m_moveSpeed[0] * gTimeStep;
-                pos.y += tp->m_moveSpeed[1] * gTimeStep;
-                pos.z += tp->m_moveSpeed[2] * gTimeStep;
+                pos.x += tp->m_vecMoveSpeed.x * gTimeStep;
+                pos.y += tp->m_vecMoveSpeed.y * gTimeStep;
+                pos.z += tp->m_vecMoveSpeed.z * gTimeStep;
             } else if ((tp->m_nPedFlags & 0x100) && tp->m_pVehicle) {
                 CVehicle* v = tp->m_pVehicle;
-                float sx = v->m_moveSpeed[0] + v->m_turnSpeed[0];
-                float sy = v->m_moveSpeed[1] + v->m_turnSpeed[1];
-                float sz = v->m_moveSpeed[2] + v->m_turnSpeed[2];
+                float sx = v->m_vecMoveSpeed.x + v->m_vecTurnSpeed.x;
+                float sy = v->m_vecMoveSpeed.y + v->m_vecTurnSpeed.y;
+                float sz = v->m_vecMoveSpeed.z + v->m_vecTurnSpeed.z;
                 pos.x += sx * gTimeStep;
                 pos.y += sy * gTimeStep;
                 pos.z += sz * gTimeStep;
@@ -1143,9 +1143,9 @@ void CPlayerPed::ProcessControl() {
         } else if (tt == 2) {
             CVehicle* v = (CVehicle*)tgt;
             health = (float)(v->m_fHealth / 1000.0);
-            float sx = v->m_moveSpeed[0] + v->m_turnSpeed[0];
-            float sy = v->m_moveSpeed[1] + v->m_turnSpeed[1];
-            float sz = v->m_moveSpeed[2] + v->m_turnSpeed[2];
+            float sx = v->m_vecMoveSpeed.x + v->m_vecTurnSpeed.x;
+            float sy = v->m_vecMoveSpeed.y + v->m_vecTurnSpeed.y;
+            float sz = v->m_vecMoveSpeed.z + v->m_vecTurnSpeed.z;
             float mx = sx * gTimeStep;
             float my = sy * gTimeStep;
             float mz = sz * gTimeStep;
@@ -1156,9 +1156,9 @@ void CPlayerPed::ProcessControl() {
         } else if (tt == 4) {
             CObject* o = (CObject*)tgt;
             health = (float)(o->m_health / 1000.0);
-            float mx = o->m_moveSpeed[0] * gTimeStep;
-            float my = o->m_moveSpeed[1] * gTimeStep;
-            float mz = o->m_moveSpeed[2] * gTimeStep;
+            float mx = o->m_vecMoveSpeed.x * gTimeStep;
+            float my = o->m_vecMoveSpeed.y * gTimeStep;
+            float mz = o->m_vecMoveSpeed.z * gTimeStep;
             CVector* p = PLACEABLE_POS(o);
             pos.x = p->x + mx;
             pos.y = p->y + my;
@@ -1229,7 +1229,7 @@ void CPlayerPed::ProcessControl() {
     if (pad) {
         CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
         if (cam->GetMode() == 4 && !cam->m_nDirectionWasLooking) {
-            field_748 = 0;
+            m_nLookTime = 0;
             cam = &gCamera.m_cams[gCamera.m_nActiveCam];
             float y = -cam->m_vecFront.x;
             float x = cam->m_vecFront.y;
@@ -1245,9 +1245,9 @@ void CPlayerPed::ProcessControl() {
                 if (2.617994f < diff && diff < (PI * 7.0f / 6.0f)) {
                     float a = LimitAngle((float)(m_fCurrentRotation - 2.6179940700531006));
                     float b = LimitAngle((float)(m_fCurrentRotation + 2.6179940700531006));
-                    if (field_73c != 999999.0 && !(m_nPedFlags & 0x4000000)) {
-                        float da = fabsf(a - field_73c);
-                        float db = fabsf(b - field_73c);
+                    if (m_fLookDirection != 999999.0 && !(m_nPedFlags & 0x4000000)) {
+                        float da = fabsf(a - m_fLookDirection);
+                        float db = fabsf(b - m_fLookDirection);
                         h2 = da > db ? b : a;
                     } else {
                         h2 = a;
@@ -1264,8 +1264,8 @@ void CPlayerPed::ProcessControl() {
         self->SetLookTimer(0xfa);
     }
     {
-        float mx = this->m_moveSpeed[0];
-        float my = this->m_moveSpeed[1];
+        float mx = this->m_vecMoveSpeed.x;
+        float my = this->m_vecMoveSpeed.y;
         float sp = sqrtf(mx * mx + my * my);
         pd = m_playerData;
         if (sp < 0.1) {
@@ -1373,7 +1373,7 @@ CPed* CPed::Func_629540() {
     if (count == 0)
         return 0;
     for (int i = count - 1; i >= 0; i--) {
-        CPed* ped = &pool->objects[i];
+        CPed* ped = ((CPed*)(&pool->objects[i]));
         if (pool->flags[i].free || ped == 0) // 0x6295dd: the null test of the slot pointer (pool base + offset)
             continue;
         if (ped->IsPlayer() || !ped->IsAlive() || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
@@ -1415,7 +1415,7 @@ void Func_5a10a0(int handle, char on);                            // 0x5a10a0
 // 0x629930
 void CPlayerPed::Func_629930(CEntity* e) {
     CPed* ped = (CPed*)e;
-    if (ped->field_478 & 0x400) {
+    if (ped->m_nFourthPedFlags & 0x400) {
         this->Say(0x52, 0, 1.0f, 0, 0, 0);
         return;
     }
@@ -1454,10 +1454,10 @@ void CPlayerPed::Func_629930(CEntity* e) {
     ped->Func_605100();
     CEventGroupEvent joined(this, new CEventNewGangMember((CEntity*)ped));
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.AddEvent(&joined);
-    ped->field_470 &= 0xffefffffu;
+    ped->m_nSecondPedFlags &= 0xffefffffu;
     IncrementStat_572cd0(0xee, 1.0f);
     DisplayStatUpdate(1, 0x150, 1.0f);
-    int idx = (int)(ped - gPedPool->objects);
+    int idx = (int)(gPedPool->GetIndex(ped));
     unsigned rgb = (((unsigned)gGangColR[1] << 24) | ((unsigned)gGangColG[1] << 16) | ((unsigned)gGangColB[1] << 8)) | 0xff;
     // the slot's flag byte: id in bits 0-6, free in bit 7 (struct PoolFlags)
     unsigned flagByte = (unsigned)gPedPool->flags[idx].id | ((unsigned)gPedPool->flags[idx].free << 7);
@@ -1465,7 +1465,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     ChangeBlipScale(snd, 2);
     ChangeBlipColour(snd, rgb);
     Func_5a10a0(snd, 1);
-    ped->field_474 |= 0x2000;
+    ped->m_nThirdPedFlags |= 0x2000;
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.m_separationRange = 120.0f;
     ped->Say(0x7e, 0x9c4, 1.0f, 1, 0, 0);
 }
@@ -1606,7 +1606,7 @@ bool CPed::AcquireTarget() {
     unsigned weapon = (unsigned int)self->m_weapons[self->m_currentWeaponSlot].type;
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, this->GetCurrentWeaponSkill());
     float range = wp->m_fTargetRange;
-    CEntity** slot = &self->field_71c;
+    CEntity** slot = &self->m_pTargetedObject;
     if (*slot != 0) {
         CEntity* target = *slot;
         float dx = PLACEABLE_POS(target)->x - PLACEABLE_POS(this)->x;
@@ -1677,7 +1677,7 @@ bool CPed::AcquireTarget() {
             }
         }
         if (bestC != 0 && !Func_6283b0(this, bestC)) {
-            CEntity** s = &self->field_71c;
+            CEntity** s = &self->m_pTargetedObject;
             if (*s != 0)
                 (*s)->CleanUpOldReference(s);
             *s = bestC;
@@ -1695,7 +1695,7 @@ bool CPed::AcquireTarget() {
                 i--;
                 if (pool->flags[i].free)
                     continue;
-                CPed* o = &pool->objects[i];
+                CPed* o = ((CPed*)(&pool->objects[i]));
                 if (o == 0 || o == this)
                     continue;
                 if (o->m_pedState == 0x36 || o->m_pedState == 0x37)
@@ -1707,7 +1707,7 @@ bool CPed::AcquireTarget() {
                     if (v->m_nVehicleType != 9 && !(v->m_vehicleLowerFlagBytes[1] & 4))
                         continue;
                 }
-                if (o->field_470 & 0x10000000)
+                if (o->m_nSecondPedFlags & 0x10000000)
                     continue;
                 if ((o->m_pedType == 0 || o->m_pedType == 1) && g_9e2365 != 0)
                     continue;
@@ -1800,7 +1800,7 @@ bool CPed::AcquireTarget() {
     }
     if (chosen == 0)
         return false;
-    CEntity** s2 = &self->field_71c;
+    CEntity** s2 = &self->m_pTargetedObject;
     if ((chosen->m_typeStatus & 7) == 3) {
         if (*s2 != 0)
             (*s2)->CleanUpOldReference(s2);
@@ -1859,7 +1859,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     gta_missing_at(0x62bcf7, "SwitchTarget pool scans");
     if (chosen == 0)
         return;
-    CEntity** slot = &self->field_71c;
+    CEntity** slot = &self->m_pTargetedObject;
     if (*slot != 0)
         (*slot)->CleanUpOldReference(slot);
     *slot = chosen;

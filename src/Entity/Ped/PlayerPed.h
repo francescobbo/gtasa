@@ -38,4 +38,13 @@ public:
     bool CanIKReachThisTarget(CVector at, CWeapon* weapon, int a5); // 0x626bd0 (gta-reversed, by behaviour; reads the weapon type)
     void TellGroupToStartFollowingPlayer(bool a1, bool a2, bool a3);                 // 0x626e40 the group gather / disband command (gta-reversed, by behaviour)
     void MakePlayerGroupDisappear();                                          // 0x6270d0 the player group's members' flags saved and changed (gta-reversed, by behaviour)
+    void ClearAimedAtPed();                                                                                  // 0x626af0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    void UpdateAimedAtPed(bool b);                                                                           // 0x6284a0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    void Func_629d70();                                                                                      // 0x629d70  (from Entity/Ped/PlayerPedControl.cpp)
+    void Func_62aac0();                                                                                      // 0x62aac0  (from TaskSimplePlayerOnFoot.cpp)
+
+    CEntity* m_p3rdPersonMouseTarget; // +0x79c registered mouse-aim target
+    int m_nMouseTargetExpiryTime; // +0x7a0 inferred: game-ms expiry of the mouse target
 };
+
+typedef char CPlayerPed_size_check[sizeof(CPlayerPed) == 0x7a4 || sizeof(void*) != 4 ? 1 : -1];

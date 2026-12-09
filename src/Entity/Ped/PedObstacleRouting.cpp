@@ -178,7 +178,7 @@ void CPed::RemoveBodyPart(int a0, int a1) {
     }
     if (GetIsOnScreenComplex()) {
         m_nPedFlags |= 0x8000;
-        field_754 = (char)a0;
+        m_nBodypartToRemove = (char)a0;
     }
 }
 
@@ -265,9 +265,9 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     CTask* t = GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x3ec);
     if (t && ((CTaskComplexDestroyCarMelee*)t)->m_VehToDestroy == veh) {
         CVector s;
-        s.x = veh->m_moveSpeed[0];
-        s.y = veh->m_moveSpeed[1];
-        s.z = veh->m_moveSpeed[2];
+        s.x = veh->m_vecMoveSpeed.x;
+        s.y = veh->m_vecMoveSpeed.y;
+        s.z = veh->m_vecMoveSpeed.z;
         if (s.MagnitudeSqr() < 0.0225f)
             return;
     }
@@ -279,8 +279,8 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     d.z = pp->z - vp->z;
     int animId = 0xbf;
     float animSpeed = 1.0f;
-    CVector& vs = *(CVector*)veh->m_moveSpeed;
-    CVector& ms = *(CVector*)m_moveSpeed;
+    CVector& vs = *(CVector*)(&veh->m_vecMoveSpeed.x);
+    CVector& ms = *(CVector*)(&m_vecMoveSpeed.x);
     if (impulse > 12.0f && !IsPlayer()) {
         unsigned char hitKind = 0; // 1: thrown over the vehicle, 2: front, 3 / 4: side
         unsigned char r = rand() & 3;
@@ -294,8 +294,8 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         }
         m_nPedFlags &= ~1u;
         float dir[2];
-        dir[0] = -veh->m_moveSpeed[0];
-        dir[1] = -veh->m_moveSpeed[1];
+        dir[0] = -veh->m_vecMoveSpeed.x;
+        dir[1] = -veh->m_vecMoveSpeed.y;
         int quadrant = GetDirectionQuadrant(dir);
         float halfWidth = veh->GetColModel()->m_vecMax.x;
         float side = DotProduct(d, veh->m_matrix->right);
@@ -379,7 +379,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                             v.y = (float)(ms.y - vm->right.y * 0.1) + (float)(vm->at.y * 0.5);
                             v.z = (float)(ms.z - vm->right.z * 0.1) + (float)(vm->at.z * 0.5);
                         }
-                        *(CVector*)bonnet->m_moveSpeed = v;
+                        *(CVector*)(&bonnet->m_vecMoveSpeed.x) = v;
                         CVector f;
                         f.x = (float)(vm->at.x * 10.0);
                         f.y = (float)(vm->at.y * 10.0);
@@ -455,23 +455,23 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             if (!m_ignoredCollisionEntity)
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)veh);
             if (hitKind == 1) {
-                field_470 |= 0x10;
+                m_nSecondPedFlags |= 0x10;
                 m_intelligence->m_collisionScanner.busy = 1;
             } else {
-                field_470 &= ~0x10u;
+                m_nSecondPedFlags &= ~0x10u;
                 m_intelligence->m_collisionScanner.busy = 1;
             }
         } else {
-            field_470 &= ~0x10u;
+            m_nSecondPedFlags &= ~0x10u;
         }
         Say(0x156, 0, 1.0f, 0, 0, 0);
     } else {
-        if ((m_collisionNormal[2] >= -0.8 || impulse <= 3.0f) && (impulse <= 6.0f || IsPlayer() && impulse <= 10.0f))
+        if ((m_vecLastCollisionImpactVelocity.z >= -0.8 || impulse <= 3.0f) && (impulse <= 6.0f || IsPlayer() && impulse <= 10.0f))
             return;
         m_nPedFlags &= ~1u;
         float dir[2];
-        dir[0] = -veh->m_moveSpeed[0];
-        dir[1] = -veh->m_moveSpeed[1];
+        dir[0] = -veh->m_vecMoveSpeed.x;
+        dir[1] = -veh->m_vecMoveSpeed.y;
         int quadrant = GetDirectionQuadrant(dir);
         float dmg = 30.0f;
         if (IsPlayer() && veh->m_nVehicleSubType == 6)
@@ -490,11 +490,11 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 ev.m_bAnimAdded = 1;
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
-            if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_collisionNormal[2] < -0.8)
+            if (!IsPlayer() || (m_flags & 0x1000) || veh->m_nVehicleSubType == 6 || m_vecLastCollisionImpactVelocity.z < -0.8)
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)veh);
             m_intelligence->m_collisionScanner.busy = 1;
         }
-        field_470 &= ~0x10u;
+        m_nSecondPedFlags &= ~0x10u;
         if (veh->m_nVehicleSubType == 6) {
             if (m_flags & 0x1000) {
                 ms.x = ms.y = ms.z = 0.0f;
@@ -521,14 +521,14 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     }
     // knock the vehicle back: across its up axis (at), at a point a quarter of the way to the ped
     CMatrix* m = veh->m_matrix;
-    float along = DotProductInline(m->at, d);
+    float along = DotProduct(m->at, d);
     d.x -= m->at.x * along;
     d.y -= m->at.y * along;
     d.z -= m->at.z * along;
     CVector n = d;
     n.Normalise();
-    float f = DotProductInline(vs, n);
-    if (!(field_470 & 0x10))
+    float f = DotProduct(vs, n);
+    if (!(m_nSecondPedFlags & 0x10))
         n.z = (float)(n.z - 0.2);
     f *= veh->m_nVehicleType == 9 ? gBikeImpulseScale : gCarImpulseScale;
     CVector point;
@@ -550,12 +550,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
 // 0x60d070
 float CVector2D::MagnitudeSqr() { return (float)(y * y + x * x); }
 
-// 0x60d090
-void CVector::Func_60d090(CVector* p0, float a1) {
-    x = p0->x * a1;
-    y = p0->y * a1;
-    z = a1 * p0->z;
-}
+// 0x60d090 target: ?Scale@CVector@@QAEXABU1@M@Z
 
 // 0x60d0f0
 CVector* CPointRoute::Func_60d0f0(int a0) { return &points[a0]; }
@@ -1115,8 +1110,8 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
             dir.z = 0.0f;
             dir /= len;
             float r = data->m_pSpheres->m_radius;
-            CVector t = {dir.x * len, dir.y * len, dir.z * len};
-            CVector u = {t.x * r, t.y * r, t.z * r};
+            CVector t = CVector(dir.x * len, dir.y * len, dir.z * len);
+            CVector u = CVector(t.x * r, t.y * r, t.z * r);
             dir.x += u.x;
             dir.y += u.y;
             dir.z += u.z;
@@ -1125,9 +1120,9 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
             dir.y *= s;
             dir.z *= s;
         } else {
-            CVector t = {dir.x * len, dir.y * len, dir.z * len};
+            CVector t = CVector(dir.x * len, dir.y * len, dir.z * len);
             float r = data->m_pSpheres->m_radius;
-            CVector u = {t.x * r, t.y * r, t.z * r};
+            CVector u = CVector(t.x * r, t.y * r, t.z * r);
             dir.x += u.x;
             dir.y += u.y;
             dir.z += u.z;
@@ -1135,12 +1130,12 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
     } else if (!IsInPedGroup((CPed*)ped)) {
         pos.z -= 0.15;
     }
-    CVector end = {pos.x + dir.x, pos.y + dir.y, pos.z + dir.z};
+    CVector end = CVector(pos.x + dir.x, pos.y + dir.y, pos.z + dir.z);
     if (!IsLineOfSightClear(&pos, &end, 1, 0, 0, 1, 0, 0, 0))
         return false;
     bool found = false;
-    CVector d3 = {dir.x * 3.0, dir.y * 3.0, dir.z * 3.0};
-    CVector ahead = {d3.x + pos.x, d3.y + pos.y, d3.z + pos.z};
+    CVector d3 = CVector(dir.x * 3.0, dir.y * 3.0, dir.z * 3.0);
+    CVector ahead = CVector(d3.x + pos.x, d3.y + pos.y, d3.z + pos.z);
     float drop = ahead.z - GroundZ(ahead.x, ahead.y, ahead.z, &found, 0);
     if (!found)
         return false;
@@ -1156,7 +1151,7 @@ CPed* Func_60f450(CVector* p) {
         i--;
         if (gPedPool->flags[i].free)
             continue;
-        CPed* ped = &gPedPool->objects[i];
+        CPed* ped = ((CPed*)(&gPedPool->objects[i]));
         if (!ped)
             continue;
         CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1329,7 +1324,7 @@ void Func_60fad0(CEntity* ped, CEntity* e, CColSphere* out) {
 // 0x60d500
 CVector* Func_60d500(const CVector* corners, const CVector* centre, CVector* normals, float* offsets) {
     for (int i = 0; i < 4; ++i) {
-        CVector n = {-(corners[i].y - centre->y), corners[i].x - centre->x, 0.0f};
+        CVector n = CVector(-(corners[i].y - centre->y), corners[i].x - centre->x, 0.0f);
         normals[i] = n;
         offsets[i] = -DotProduct(corners[i], n);
     }
@@ -1376,7 +1371,7 @@ void GetAttachedEntitySideDirections_67e(CPhysical* entity, CVector* directions)
 CVector* Func_60e980(float z, CEntity* entity, CVector* normals, float* offsets) {
     CVector corners[4];
     Func_60ddc0(z, entity, corners);
-    CVector centre = {0.0f, 0.0f, z};
+    CVector centre = CVector(0.0f, 0.0f, z);
     for (int i = 0; i < 4; ++i) {
         centre.x += corners[i].x;
         centre.y += corners[i].y;
@@ -1464,9 +1459,9 @@ static CEntity* CheckDetour_60fd(CEntity* ped, CEntity* obstacle, CVector* path,
     for (int i = 1; i < count; ++i) {
         CVector from = path[i - 1];
         CVector to = path[i];
-        CVector direction = {to.x - from.x, to.y - from.y, 0.0f};
+        CVector direction = CVector(to.x - from.x, to.y - from.y, 0.0f);
         direction.Normalise();
-        CVector shift = {0.5f * direction.y, -0.5f * direction.x, 0.0f};
+        CVector shift = CVector(0.5f * direction.y, -0.5f * direction.x, 0.0f);
         if (DotProduct(to - centre, shift) < 0.0f)
             shift = -1.0f * shift;
         CEntity* hit = 0;
@@ -1545,8 +1540,8 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
     if (!touches) {
         CColSphere sphere;
         Func_60fad0(ped, obstacle, &sphere);
-        CVector ray = {delta.x, delta.y, 0.0f};
-        if (ray.MagnitudeSqrInline() == 0.0f)
+        CVector ray = CVector(delta.x, delta.y, 0.0f);
+        if (ray.MagnitudeSqr() == 0.0f)
             return 0;
         ray.Normalise();
         CVector origin = *from;

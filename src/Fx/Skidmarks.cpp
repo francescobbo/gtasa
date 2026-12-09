@@ -436,7 +436,7 @@ void RegisterWheelSkidmark_718(uintptr_t key, CVector* point, float dirX, float 
                 continue;
             CVector center = 0.5f * (mark.pos[0] + mark.pos[mark.count]);
             CVector delta = mark.pos[0] - center;
-            float radius = sqrtf(delta.MagnitudeSqrInline());
+            float radius = sqrtf(delta.MagnitudeSqr());
             if (!gCamera.IsSphereVisible(&center, radius)) {
                 oldest = mark.lastSample;
                 slot = i;

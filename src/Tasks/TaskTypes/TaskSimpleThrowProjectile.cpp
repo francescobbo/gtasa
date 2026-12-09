@@ -147,7 +147,7 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed* p) {
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int bone = RpHAnimIDGetIndex(hier, ped->m_apBones[24]->nodeId);
     RwV3dTransformPoints(&v, &v, 1, &RpHAnimHierarchyGetMatrixArray(hier)[bone]);
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
     w->Fire(ped, &v, &v, 0, VectorsDiffer(&m_TargetPos, &zero) ? &m_TargetPos : 0, 0);
     return false;

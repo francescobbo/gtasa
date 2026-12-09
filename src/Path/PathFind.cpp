@@ -1648,7 +1648,7 @@ void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char pa
     float p8x = (float)(n8->field_8 * fVar4);
     float p8y = (float)(n8->field_a * fVar4);
     float p8z = (float)(n8->field_c * fVar4);
-    CVector hv = {p8x - p24x, p8y - p24y, p8z - p24z};
+    CVector hv = CVector(p8x - p24x, p8y - p24y, p8z - p24z);
     hv.z = 0.0f;
     hv.Normalise();
     float ang = (float)atan2(-hv.x, hv.y);
@@ -1747,7 +1747,7 @@ int CPathFind::CountNeighboursToBeSwitchedOff(CPathNode* node) {
 // 0x454080
 uintptr_t CPathFind::MarkRoadNodeAsDontWander(unsigned int x, unsigned int y, unsigned int z) {
     // the three arguments are float bits; the result is written over the first one (the out pointer)
-    CVector pos = {*(float*)&x, *(float*)&y, *(float*)&z};
+    CVector pos = CVector(*(float*)&x, *(float*)&y, *(float*)&z);
     CNodeAddress na = FindNodeClosestToCoors(pos, 0, 999999.9f, false, false, false, false, false);
     // eax: the flag byte's address, or the raw node address when there is none (no caller reads it)
     unsigned node = na.Raw();
@@ -2437,8 +2437,8 @@ int __fastcall Func_455d20(CPathFind* self, int, float ax, float ay, float az, i
         float f;
     } td;
     td.i = type;
-    CVector a = {ax, ay, az};
-    CVector b = {bx, by, bz};
+    CVector a = CVector(ax, ay, az);
+    CVector b = CVector(bx, by, bz);
     self->DoPathSearch(td.i, a, 0xffff, b, 0, &gD44a_9e6a68, 0, &td.f, 50.0f, 0, 100.0f, 0, gForbiddenNode, 0, 0);
     return td.f < 100.0;
 }

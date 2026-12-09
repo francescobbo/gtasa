@@ -66,7 +66,7 @@ bool CTaskSimpleStandStill::ProcessPed(CPed* p) {
         field_14 = 1;
         if (!(ped->m_nPedFlags & 0x100)) {
             ped->SetMoveState(1);
-            ped->field_538 = 1;
+            ped->m_nSwimmingMoveState = 1;
             CPedIntelligence* in = ped->m_intelligence;
             if ((ped->m_nPedFlags & 0x4000000) && in->GetTaskDuck(0))
                 ((CTaskSimpleDuck*)(ped->m_intelligence)->GetTaskDuck(0))->ControlDuckMove(0.0f, 0.0f);
@@ -302,11 +302,11 @@ bool CTaskSimpleDie::MakeAbortable(CPed* ped, int b, CEvent* ev) {
         p->SetPedState(1);
         p->SetMoveState(1);
         ped->Vfunc23();
-        p->field_478 &= 0xffffffdf;
+        p->m_nFourthPedFlags &= 0xffffffdf;
         return true;
     }
     if (ev && ev->GetEventType() == 10) {
-        p->field_478 &= 0xffffffdf;
+        p->m_nFourthPedFlags &= 0xffffffdf;
         return true;
     }
     return false;

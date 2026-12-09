@@ -1,7 +1,6 @@
 // Ped-owned weapon sounds; RTTI and the +0xa0/+0xa4 layout identify the subclass.
 #include "AEAudioEntity.h"
 #include "Ped.h"
-#include "Vehicle.h"
 #include "Weapon.h"
 #include "PedIntelligence.h"
 // 0x4f1c70

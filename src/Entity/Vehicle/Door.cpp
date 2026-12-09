@@ -81,7 +81,6 @@ extern float gWakeLifetime;
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2);
 float Draft_54ced0(float x1, float y1, float x2, float y2);
 float Func_54c9d0(float param_1);
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);
 
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2, unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay, unsigned short maxDelay, unsigned char ipl, unsigned char flag2);
 void RemoveCarGeneratorsForIpl(unsigned char ipl);
@@ -159,17 +158,17 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
-    CrossProduct(&turning, previousTurn, position);
+    turning = CrossProduct(*(previousTurn), *(position));
     // the original inlines the vector operators here (no call to 0x410200 / 0x410240)
-    CVector sum = {turning.x + previousMove->x, turning.y + previousMove->y, turning.z + previousMove->z};
-    CVector delta = {movement.x - sum.x, movement.y - sum.y, movement.z - sum.z};
+    CVector sum = CVector(turning.x + previousMove->x, turning.y + previousMove->y, turning.z + previousMove->z);
+    CVector delta = CVector(movement.x - sum.x, movement.y - sum.y, movement.z - sum.z);
     float step = gTimeStep;
     delta.z = (float)(delta.z + step * ((flags & 0x20) ? (double)0.0016f : (double)0.008f));
     CMatrix matrix(*automobile->m_matrix);
     CVector localDelta;
-    Multiply3x3_VM(&localDelta, &delta, &matrix);
+    localDelta = Multiply3x3_VM(delta, matrix);
 
-    CVector direction = {0.0f, 0.0f, 0.0f};
+    CVector direction = CVector(0.0f, 0.0f, 0.0f);
     switch (flags & 0xf) {
         case 0: direction.x = 1.0f; break;
         case 1: direction.y = 1.0f; break;
@@ -186,14 +185,14 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         direction.z = direction.z * cosine + direction.y * sine;
         direction.y = y;
         CVector torque;
-        CrossProduct(&torque, &localDelta, &direction);
+        torque = CrossProduct(localDelta, direction);
         impulse = torque.x;
     } else if (axis == 2) {
         float x = direction.x * cosine - direction.y * sine;
         direction.y = direction.y * cosine + direction.x * sine;
         direction.x = x;
         CVector torque;
-        CrossProduct(&torque, &localDelta, &direction);
+        torque = CrossProduct(localDelta, direction);
         impulse = torque.z;
     }
     int vehicleType = automobile->m_nVehicleType;
@@ -257,7 +256,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
-    CrossProduct(&turning, previousTurn, position);
+    turning = CrossProduct(*(previousTurn), *(position));
     CVector delta = movement - (turning + *previousMove);
     CMatrix matrix(*automobile->m_matrix);
 
@@ -276,7 +275,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
         }
         if (door->m_axis == 0 || door->m_axis == 2) {
             CVector torque;
-            CrossProduct(&torque, &delta, &direction);
+            torque = CrossProduct(delta, direction);
             impulse = door->m_axis == 0 ? torque.x : torque.z;
         }
     } else if (door->m_axis == 0 || door->m_axis == 2) {
@@ -395,12 +394,12 @@ void CPanel::Func_6f64d0(CAutomobile* a2, struct RwFrame* a3, CVector va, CVecto
     at.y = local_2c[1];
     at.z = local_2c[2];
     p2->GetSpeedAtPoint((CVector*)local_38, at);
-    pf = &CrossProduct((CVector*)local_44, (CVector*)vin, (CVector*)local_2c)->x;
+    pf = &(*((CVector*)local_44) = CrossProduct(*((CVector*)vin), *((CVector*)local_2c))).x;
     r[0] = local_38[0] - (va.x + pf[0]);
     r[1] = local_38[1] - (pf[1] + va.y);
     r[2] = local_38[2] - (pf[2] + va.z);
     r[3] = r[2];
-    pf = &Multiply3x3_VM((CVector*)local_44, (CVector*)r, p2->m_matrix)->x;
+    pf = &(*((CVector*)local_44) = Multiply3x3_VM(*((CVector*)r), *(p2->m_matrix))).x;
     r[0] = pf[0];
     r[1] = pf[1];
     r[2] = pf[2];

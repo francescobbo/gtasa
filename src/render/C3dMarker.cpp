@@ -340,9 +340,9 @@ void DirectionArrowsDraw_74d5a0() {
             up.y = 0.0f;
             up.z = 1.0f;
             CVector tmp, a, b;
-            a = *CrossProduct(&tmp, &up, &dir);
+            a = (tmp = CrossProduct(up, dir));
             a.Normalise();
-            b = *CrossProduct(&tmp, &dir, &a);
+            b = (tmp = CrossProduct(dir, a));
             b.Normalise();
             rot.right = a;
             rot.up = b;
@@ -675,9 +675,9 @@ void C3dMarker::Render() {
             up.y = 0.0f;
             up.z = 1.0f;
             CVector tmp, a, b;
-            a = *CrossProduct(&tmp, &up, n);
+            a = (tmp = CrossProduct(up, *(n)));
             a.Normalise();
-            b = *CrossProduct(&tmp, n, &a);
+            b = (tmp = CrossProduct(*(n), a));
             b.Normalise();
             rot.right = a;
             rot.up = b;

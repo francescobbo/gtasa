@@ -33,7 +33,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* p) {
         field_c = 5000;
         field_10 = 1;
     }
-    if (((intptr_t)ped->field_730) == r)
+    if (((intptr_t)ped->m_pFire) == r)
         return true;
     bool done = false;
     if (field_10 != r) {
@@ -44,7 +44,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed* p) {
         done = (unsigned)(field_c + field_8) <= gTimeMs;
     }
     if (done || ped->GetIntelligence()->GetTaskSwim()) {
-        ped->field_730->Func_549220();
+        ped->m_pFire->Func_549220();
         return true;
     }
     if ((CPed*)gPlayerInfos[0].m_ped == ped && gPlayerInfos[0].m_bFireProof != r)

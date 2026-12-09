@@ -33,7 +33,7 @@ CTaskSimpleGoTo::~CTaskSimpleGoTo() {}
 bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector p = *q;
-    if (!(ped->field_478 & 0x40)) {
+    if (!(ped->m_nFourthPedFlags & 0x40)) {
         if (!(fabsf(p.z - m_vecTargetPoint.z) < 2.0f))
             return false;
     }

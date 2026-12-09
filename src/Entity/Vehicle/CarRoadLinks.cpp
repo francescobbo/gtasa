@@ -119,7 +119,7 @@ static float* EntityPos_427520(CPlaceable* e) {
 }
 static short FirstLink_42d(unsigned a) { return gPaths.m_pPathNodes[a & 0xffff][a >> 16].field_10; }
 static CVector LinkNodePosition_42d(const CPathNode* node) {
-    CVector position = {(float)(node->field_8 * 0.125), (float)(node->field_a * 0.125), (float)(node->field_c * 0.125)};
+    CVector position = CVector((float)(node->field_8 * 0.125), (float)(node->field_a * 0.125), (float)(node->field_c * 0.125));
     return position;
 }
 static int NumLinks_42d(unsigned a) { return gPaths.m_pPathNodes[a & 0xffff][a >> 16].m_nNumLinks; }
@@ -128,7 +128,7 @@ static const float* SteeringBounds_428(CEntity* entity) {
     return &gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMin.x; // the six floats of m_vecMin, m_vecMax
 }
 static CVector TrafficForward2D(const CMatrix* matrix) {
-    CVector forward = {matrix->up.x, matrix->up.y, 0.0f};
+    CVector forward = CVector(matrix->up.x, matrix->up.y, 0.0f);
     volatile float lengthSquared = forward.x * forward.x + forward.y * forward.y;
     float length = (float)sqrt((double)lengthSquared);
     if (length == 0.0f) {
@@ -163,7 +163,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -392,9 +391,9 @@ CAutomobile* Draft_42d630(int modelIndex, CVector target) {
         spawnPos.z = ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase() + bestZ;
         ((CPlaceable*)veh)->SetPosnV(&spawnPos);
         float v0 = (float)(0.01666666753590107 * 0.0);
-        veh->m_moveSpeed[0] = v0;
-        veh->m_moveSpeed[1] = v0;
-        veh->m_moveSpeed[2] = v0;
+        veh->m_vecMoveSpeed.x = v0;
+        veh->m_vecMoveSpeed.y = v0;
+        veh->m_vecMoveSpeed.z = v0;
         veh->AutomobileSetup();
         WorldAdd(veh);
         switch (modelIndex) {
@@ -460,23 +459,23 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
                 CPathNode* node = &nodes[i];
                 CVector start = LinkNodePosition_42d(node);
                 CVector* pos = vehicle->GetPosition(); // the original calls GetPosition here
-                CVector difference = {start.x - pos->x, start.y - pos->y, start.z - pos->z};
-                if (!(sqrtf(difference.MagnitudeSqrInline()) < 150.0f))
+                CVector difference = CVector(start.x - pos->x, start.y - pos->y, start.z - pos->z);
+                if (!(sqrtf(difference.MagnitudeSqr()) < 150.0f))
                     continue;
                 int linkStart = node->field_10;
                 int links = node->m_nNumLinks;
-                CVector scaledStart = {start.x, start.y, start.z * 3.0f};
+                CVector scaledStart = CVector(start.x, start.y, start.z * 3.0f);
                 for (int j = 0; j < links; ++j) {
                     unsigned other = gPaths.m_pNodeLinks[area][linkStart + j].Raw();
                     CPathNode* otherNodes = gPaths.m_pPathNodes[other & 0xffff];
                     if (!otherNodes)
                         continue;
                     CVector end = LinkNodePosition_42d(&otherNodes[other >> 16]);
-                    CVector scaledEnd = {end.x, end.y, end.z * 3.0f};
+                    CVector scaledEnd = CVector(end.x, end.y, end.z * 3.0f);
                     CVector* p = vehicle->GetPosition();
-                    CVector scaledPosition = {p->x, p->y, p->z * 3.0f};
+                    CVector scaledPosition = CVector(p->x, p->y, p->z * 3.0f);
                     float distance = DistToLine(&scaledStart, &scaledEnd, &scaledPosition);
-                    CVector direction = {end.x - start.x, end.y - start.y, end.z - start.z};
+                    CVector direction = CVector(end.x - start.x, end.y - start.y, end.z - start.z);
                     direction.Normalise();
                     const CVector& up = vehicle->m_matrix->up; // DotProduct inlined, as the original does
                     float facing = direction.x * up.x + direction.y * up.y + direction.z * up.z;
@@ -564,7 +563,7 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
     if (!police)
         return 0;
     CVector spawnPos = gPaths.m_pPathNodes[nodeAddress & 0xffff][nodeAddress >> 16].GetPos();
-    CVector pos = {spawnPos.x, spawnPos.y, spawnPos.z};
+    CVector pos = CVector(spawnPos.x, spawnPos.y, spawnPos.z);
     float bestZ = 1000000000.0f;
     CColPoint cp;
     CEntity* hit = 0;
@@ -577,7 +576,7 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
     }
     if (bestZ <= (float)1000000000.0) {
         pos.z = police->GetHeightAboveRoad() + bestZ; // the vtable slot 0x35 of CVehicle (0x6f21c0)
-        float rad = gModelInfos[police->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float rad = gModelInfos[police->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         short count = 1;
         if (((CEntity*)police)->IsOnScreen() || !gCamera.IsSphereVisible(&pos, rad)) {
             FindObjectsInRange(&pos, rad, 1, &count, 2, 0, 0, 1, 1, 0, 0);
@@ -591,15 +590,15 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
             float fwd[3];
             ((CPlaceable*)veh)->GetForward((CVector*)fwd);
             float k = (float)spd * (float)0.019999999552965164;
-            veh->m_moveSpeed[0] = fwd[0] * k;
-            veh->m_moveSpeed[1] = fwd[1] * k;
-            veh->m_moveSpeed[2] = fwd[2] * k;
+            veh->m_vecMoveSpeed.x = fwd[0] * k;
+            veh->m_vecMoveSpeed.y = fwd[1] * k;
+            veh->m_vecMoveSpeed.z = fwd[2] * k;
             SetUpCarOccupants(veh, a2, 2, 1, 1, 99);
             *((CPlaceable*)police)->m_matrix = *((CPlaceable*)veh)->m_matrix; // 0x42e412: ecx = police's matrix (the draft passed police itself)
             ((CPlaceable*)police)->SetPosnV(&pos);
-            police->m_moveSpeed[0] = veh->m_moveSpeed[0];
-            police->m_moveSpeed[1] = veh->m_moveSpeed[1];
-            police->m_moveSpeed[2] = veh->m_moveSpeed[2];
+            police->m_vecMoveSpeed.x = veh->m_vecMoveSpeed.x;
+            police->m_vecMoveSpeed.y = veh->m_vecMoveSpeed.y;
+            police->m_vecMoveSpeed.z = veh->m_vecMoveSpeed.z;
             police->m_vehicleLowerFlagBytes[0] |= 1;
             police->m_typeStatus = (police->m_typeStatus & 7) | 0x18;
             police->ChangeLawEnforcerState(1);
@@ -609,11 +608,11 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
             else
                 ((CAutomobile*)police)->AutomobileSetup();
             Func_41cf20_41b(police, 1);
-            veh->m_driver->field_478 |= 0x800;
+            veh->m_driver->m_nFourthPedFlags |= 0x800;
             for (int i = 0; i < (unsigned char)veh->m_nMaxPassengers; ++i) {
                 CPed* pass = veh->m_passengers[i];
                 if (pass)
-                    pass->field_478 |= 0x800;
+                    pass->m_nFourthPedFlags |= 0x800;
             }
             CTaskComplexCarDriveWander* task = new CTaskComplexCarDriveWander(police, 0, 10.0f);
             CPed* pdrv = police->m_driver;
@@ -636,7 +635,7 @@ char Draft_42e580(CVehicle* veh_, int a2) {
     char spawnedAny = 0;
     float rr = (float)((unsigned short)rand() * 0.000030517578125);
     int r = (int)(rr * 100.0); // 0x853e30 = _ftol
-    float rad = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    float rad = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     veh->m_nForcedRandomRouteSeed = (short)veh->m_randomSeed;
     int num = (r > 0x32 ? 1 : 0) + 2;
     CVehicle* prev = veh;
@@ -647,10 +646,10 @@ char Draft_42e580(CVehicle* veh_, int a2) {
         CMatrixLink* m = veh->m_matrix;
         float spacing = (rad + rad + (float)2.5) * (float)(i + 1);
         CVector* vp = ((CPlaceable*)veh)->GetPosition();
-        CVector pos = {
+        CVector pos = CVector(
             vp->x - spacing * m->up.x,
             vp->y - spacing * m->up.y,
-            vp->z - spacing * m->up.z};
+            vp->z - spacing * m->up.z);
         float bestZ = 1000000000.0f;
         CColPoint cp;
         CEntity* hit = 0;
@@ -673,18 +672,18 @@ char Draft_42e580(CVehicle* veh_, int a2) {
                     float fwd[3];
                     ((CPlaceable*)veh)->GetForward((CVector*)fwd);
                     float k = spd * (float)0.019999999552965164;
-                    veh->m_moveSpeed[0] = fwd[0] * k;
-                    veh->m_moveSpeed[1] = fwd[1] * k;
-                    veh->m_moveSpeed[2] = fwd[2] * k;
+                    veh->m_vecMoveSpeed.x = fwd[0] * k;
+                    veh->m_vecMoveSpeed.y = fwd[1] * k;
+                    veh->m_vecMoveSpeed.z = fwd[2] * k;
                 }
                 *((CPlaceable*)car)->m_matrix = *((CPlaceable*)veh)->m_matrix; // the draft passed car itself as the destination (this) of 0x5b1e10
                 float* cp2 = EntityPos_427520((CPlaceable*)car);
                 cp2[0] = pos.x;
                 cp2[1] = pos.y;
                 cp2[2] = pos.z;
-                car->m_moveSpeed[0] = veh->m_moveSpeed[0];
-                car->m_moveSpeed[1] = veh->m_moveSpeed[1];
-                car->m_moveSpeed[2] = veh->m_moveSpeed[2];
+                car->m_vecMoveSpeed.x = veh->m_vecMoveSpeed.x;
+                car->m_vecMoveSpeed.y = veh->m_vecMoveSpeed.y;
+                car->m_vecMoveSpeed.z = veh->m_vecMoveSpeed.z;
                 car->m_vehicleFlagBytes[3] |= 8;
                 car->m_typeStatus = (veh->m_typeStatus & 0xf8) | (car->m_typeStatus & 7);
                 WorldAdd(car);
@@ -829,8 +828,8 @@ void Func_42ef00_434(CEntity* other, CEntity* vehicle, float* speed, float cruis
     if ((a.y - b.y) * forward.y + (a.x - b.x) * forward.x < 0.0)
         return;
 
-    volatile float vx = (float)(60.0 * ((CPhysical*)other)->m_moveSpeed[0]);
-    volatile float vy = (float)(60.0 * ((CPhysical*)other)->m_moveSpeed[1]);
+    volatile float vx = (float)(60.0 * ((CPhysical*)other)->m_vecMoveSpeed.x);
+    volatile float vy = (float)(60.0 * ((CPhysical*)other)->m_vecMoveSpeed.y);
     float cruiseX = cruise * forward.x;
     float cruiseY = cruise * forward.y;
     if (!obstacle->m_matrix) {
@@ -890,12 +889,12 @@ static SteeringFootprint BuildSteeringFootprint(CEntity* entity, float dx, float
     float dotRight = dx * matrix->right.x + dy * matrix->right.y;
     bool minY = obstacle ? 0.0f <= dotUp : dotUp <= 0.0f;
     bool minX = obstacle ? 0.0f <= dotRight : dotRight <= 0.0f;
-    CVector horizontalOrigin = {(float)(bounds[0] - margin),
-                                (float)(minY ? bounds[1] - margin : bounds[4] + margin), 0.0f};
-    CVector horizontalAxis = {(float)((bounds[3] + margin) - bounds[0] - margin), 0.0f, 0.0f};
-    CVector verticalOrigin = {(float)(minX ? bounds[0] - margin : bounds[3] + margin),
-                              (float)(bounds[1] - margin), 0.0f};
-    CVector verticalAxis = {0.0f, (float)((bounds[4] + margin) - bounds[1] - margin), 0.0f};
+    CVector horizontalOrigin = CVector((float)(bounds[0] - margin),
+                                (float)(minY ? bounds[1] - margin : bounds[4] + margin), 0.0f);
+    CVector horizontalAxis = CVector((float)((bounds[3] + margin) - bounds[0] - margin), 0.0f, 0.0f);
+    CVector verticalOrigin = CVector((float)(minX ? bounds[0] - margin : bounds[3] + margin),
+                              (float)(bounds[1] - margin), 0.0f);
+    CVector verticalAxis = CVector(0.0f, (float)((bounds[4] + margin) - bounds[1] - margin), 0.0f);
     MultiplyMatrixWithVector(&footprint.horizontalOrigin, matrix, &horizontalOrigin);
     Multiply3x3_MV(&footprint.horizontalAxis, matrix, &horizontalAxis);
     MultiplyMatrixWithVector(&footprint.verticalOrigin, matrix, &verticalOrigin);
@@ -1027,18 +1026,18 @@ bool Func_42f900(CVehicle* v, unsigned prev, unsigned cur, unsigned next, char b
                 if (!blocked) {
                     CVector* vp = Pos_42f(v_t);
                     CVector np = n->GetPos();
-                    CVector d1 = {np.x - vp->x, np.y - vp->y, np.z - vp->z};
+                    CVector d1 = CVector(np.x - vp->x, np.y - vp->y, np.z - vp->z);
                     CVector cp = c->GetPos();
                     np = n->GetPos();
-                    CVector d2 = {np.x - cp.x, np.y - cp.y, np.z - cp.z};
+                    CVector d2 = CVector(np.x - cp.x, np.y - cp.y, np.z - cp.z);
                     CVector x;
-                    if (!(0.0f <= CrossProduct(&x, &d2, &d1)->z))
+                    if (!(0.0f <= (x = CrossProduct(d2, d1)).z))
                         return false;
                 }
             } else if (!blocked) {
                 CVector* vp = Pos_42f(v_t);
                 CVector np = n->GetPos();
-                CVector d = {np.x - vp->x, np.y - vp->y, np.z - vp->z};
+                CVector d = CVector(np.x - vp->x, np.y - vp->y, np.z - vp->z);
                 CVector r = v_t->GetRight(); // 0x41db90 is CPlaceable::GetRight (by value)
                 if (!(DotProduct(r, d) >= 0.0f))
                     return false;
@@ -1290,7 +1289,7 @@ bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float
 // 0x80000000 of +0x1c) and resets +0x3e1; no hit keeps the previous height
 static float GroundHeight_430(CVehicle* v, float x, float y, float z, float margin, CStoredCollPoly* tri, float prev) {
     CColPoint cp;
-    CVector p = {x, y, z + margin};
+    CVector p = CVector(x, y, z + margin);
     if (ProcessVerticalLineStoredTri(&p.x, z - margin, &cp.point, &tri->verts[0].x))
         return cp.point.z;
     CEntity* ent;
@@ -1317,8 +1316,8 @@ void Func_430be0(CVehicle* v, CVector* target) {
     float len = (float)((cm->m_vecMax.y - cm->m_vecMin.y) * 0.949999988079071);
     float margin = v_t->m_autoPilot.field_51 > 0x10 ? 100.0f : 3.0f;
     CMatrix* m = v_t->m_matrix;
-    CVector oldFwd = {m->up.x, m->up.y, m->up.z};
-    CVector fwd = {m->up.x, m->up.y, m->up.z};
+    CVector oldFwd = CVector(m->up.x, m->up.y, m->up.z);
+    CVector fwd = CVector(m->up.x, m->up.y, m->up.z);
     CVector* pos = Pos_42f(v_t);
     float rx = pos->x - len * fwd.x * 0.5;
     float ry = Pos_42f(v_t)->y - fwd.y * len * 0.5;
@@ -1357,7 +1356,7 @@ void Func_430be0(CVehicle* v, CVector* target) {
     m->up.y = c * m->right.x;
     m->up.z = (float)sin(a);
     CVector up;
-    CrossProduct(&up, &m->right, &m->up);
+    up = CrossProduct(m->right, m->up);
     m->at.x = up.x;
     m->at.y = up.y;
     m->at.z = up.z;
@@ -1372,7 +1371,7 @@ void Func_430be0(CVehicle* v, CVector* target) {
     else
         *v_t->m_placement.GetPos() = p;
     CVector t;
-    CrossProduct(&t, &v_t->m_matrix->up, &oldFwd);
+    t = CrossProduct(v_t->m_matrix->up, oldFwd);
     float turn = (float)(t.z * -10.0);
     if (!(turn < 0.5f))
         turn = 0.5f;
@@ -1720,7 +1719,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0

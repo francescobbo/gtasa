@@ -669,7 +669,7 @@ void TiltDoor_44a8e0(CPlaceable* door, float f) {
     at.x = -s * mp->up.y;
     at.z = c;
     CVector r;
-    CrossProduct(&r, &mp->up, &at);
+    r = CrossProduct(mp->up, at);
     CMatrix* m = MatrixOf_44a(door);
     m->right.x = r.x;
     MatrixOf_44a(door)->right.y = r.y;
@@ -1296,7 +1296,7 @@ bool CGarage::IsPlayerOutsideGarage(float margin) {
 // and one of its col spheres is inside the garage
 // 0x44bf80
 bool CGarage::IsEntityTouching3D(CEntity* v) {
-    float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     CPlaceable* e = v;
     CVector* p = e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
     if (p->x < m_fLeftCoord - r || m_fRightCoord + r < p->x || m_fFrontCoord - r > p->y || m_fBackCoord + r < p->y || m_vPosn.z - r > p->z || p->z > m_fTopZ + r)
@@ -1405,7 +1405,7 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(CEntity* param_2) {
     if (iVar6 != 0) {
         do {
             iVar6 = iVar6 - 1;
-            CEntity* entity = &pool->objects[iVar6];
+            CEntity* entity = ((CPed*)(&pool->objects[iVar6]));
             if (!pool->flags[iVar6].free && entity != 0 && entity != param_2 &&
                 this->IsEntityTouching3D(entity)) {
                 CColData* cd = entity->GetColModel()->m_pColData;
@@ -1624,7 +1624,7 @@ bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
                 }
                 break;
             default:
-                CVector pt = {x, y, z};
+                CVector pt = CVector(x, y, z);
                 if (g->IsPointInsideGarage(pt, 0.5f))
                     return true;
                 break;
@@ -2093,7 +2093,7 @@ bool CGarage::IsGarageEmpty() {
     FindObjectsIntersectingCube(&mn, &mx, &count, 16, (CEntity**)list, false, true, true, false, false);
     for (int i = 0; (short)i < count; i++) {
         CEntity* v = (CEntity*)(list[(short)i]);
-        float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         if (PosOf_44b(v)->x < m_fLeftCoord - r || PosOf_44b(v)->x > r + m_fRightCoord || PosOf_44b(v)->y < m_fFrontCoord - r || PosOf_44b(v)->y > m_fBackCoord + r || PosOf_44b(v)->z < m_vPosn.z - r || PosOf_44b(v)->z > m_fTopZ + r)
             continue;
         CColData* data = v->GetColModel()->m_pColData;

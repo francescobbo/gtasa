@@ -200,57 +200,16 @@ CMatrixLink* CPlaceable::GetMatrix() {
     return m_matrix;
 }
 
-// 0x410150
-float DotProduct(const CVector& a, const CVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; }
+// 0x410150 target: ?DotProduct@@YAMABUCVector@@0@Z
 
 // 0x410200 target: ??H@YA?AUCVector@@ABU0@0@Z
-CVector operator+(const CVector& a, const CVector& b) {
-    CVector r;
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-    r.z = a.z + b.z;
-    return r;
-}
 
 // 0x410240 target: ??G@YA?AUCVector@@ABU0@0@Z
-CVector operator-(const CVector& a, const CVector& b) {
-    CVector r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
-    r.z = a.z - b.z;
-    return r;
-}
 
 // 0x410280 target: ??D@YA?AUCVector@@MABU0@@Z
-CVector operator*(float f, const CVector& v) {
-    CVector r;
-    r.x = f * v.x;
-    r.y = v.y * f;
-    r.z = f * v.z;
-    return r;
-}
 
-__declspec(noinline) CVector* DivideVector(CVector* out, const CVector* v, float f); // 0x4102e0
 
-// v / f into out (the callers' view: struct return through out); returns out
-// 0x4102e0
-CVector* DivideVector(CVector* out, const CVector* v, float f) {
-    f = 1.0f / f;
-    out->x = f * v->x;
-    out->y = v->y * f;
-    out->z = f * v->z;
-    return out;
-}
-
-// operator/: the by-value view of 0x4102e0 (Vector.h: the original declared it so; one function there). A
-// definition of its own so that both declarations link without the original's code (the 64-bit port: there the
-// two forms are not the same ABI); on x86 the ABI is the same (the result through a hidden pointer, returned),
-// and the original's callers resolve to 0x4102e0 by address.
-CVector operator/(const CVector& v, float f) {
-    CVector r;
-    DivideVector(&r, &v, f);
-    return r;
-}
+// 0x4102e0 target: ??K@YA?AUCVector@@ABU0@M@Z
 
 // compressed vector (shorts, 1/128 units) to floats
 // 0x4101a0
@@ -272,13 +231,6 @@ int CColData::GetNumFaceGroups() {
 CVector* CColPoint::Func_410400() { return &normal; }
 
 // 0x410410 target: ??_0CVector@@QAEAAU0@M@Z
-CVector& CVector::operator/=(float f) {
-    float g = 1.0f / f;
-    x = x * g;
-    y = y * g;
-    z = z * g;
-    return *this;
-}
 
 // 0x410480
 void CColPoint::Func_410480(char v) { surfaceA = v; }
@@ -294,7 +246,7 @@ int TestSphereSphere_4107d0(const float* a, const float* b) {
     d.y = a[1] - b[1];
     d.z = a[2] - b[2];
     float r = a[3] + b[3];
-    float dd = d.MagnitudeSqrInline();
+    float dd = d.MagnitudeSqr();
     float rr = r * r;
     if (dd < rr)
         return 1;
@@ -337,7 +289,7 @@ bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* 
     if (!(s[3] >= dist))
         return false;
     cp->point = nearP;
-    DivideVector(&cp->normal, &d, dist);
+    cp->normal = ((d) / (dist));
     const CColSphere* sp = (const CColSphere*)s;
     const CColBox* bx = box;
     cp->surfaceA = sp->m_Surface.m_nMaterial;
@@ -1002,7 +954,7 @@ float SweepEdgeDistanceSq_4140e0(const CVector& start, const CVector& a, const C
     CVector edge = b - a;
     CVector offset = start - a;
     float edgeMove = DotProduct(edge, move);
-    float edgeLengthSq = edge.MagnitudeSqrInline();
+    float edgeLengthSq = edge.MagnitudeSqr();
     float offsetMove = DotProduct(offset, move);
     float offsetEdge = DotProduct(offset, edge);
     const float epsilon = 0.00001f;
@@ -1045,20 +997,20 @@ float SweepEdgeDistanceSq_4140e0(const CVector& start, const CVector& a, const C
     float alongMove = fabsf(moveNumerator) < epsilon ? 0.0f : moveNumerator / moveDenominator;
     float alongEdge = fabsf(edgeNumerator) < epsilon ? 0.0f : edgeNumerator / edgeDenominator;
     CVector separation = alongMove * move + offset - alongEdge * edge;
-    return separation.MagnitudeSqrInline();
+    return separation.MagnitudeSqr();
 }
 
 // 0x413fc0
 void SelectClosestOfThree(const CVector* candidates, CVector* point) {
-    const CVector first = {
-        point->x - candidates[0].x, point->y - candidates[0].y, point->z - candidates[0].z};
-    float firstDistance = first.MagnitudeSqrInline();
-    const CVector second = {
-        point->x - candidates[1].x, point->y - candidates[1].y, point->z - candidates[1].z};
-    float secondDistance = second.MagnitudeSqrInline();
-    const CVector third = {
-        point->x - candidates[2].x, point->y - candidates[2].y, point->z - candidates[2].z};
-    float thirdDistance = third.MagnitudeSqrInline();
+    const CVector first = CVector(
+        point->x - candidates[0].x, point->y - candidates[0].y, point->z - candidates[0].z);
+    float firstDistance = first.MagnitudeSqr();
+    const CVector second = CVector(
+        point->x - candidates[1].x, point->y - candidates[1].y, point->z - candidates[1].z);
+    float secondDistance = second.MagnitudeSqr();
+    const CVector third = CVector(
+        point->x - candidates[2].x, point->y - candidates[2].y, point->z - candidates[2].z);
+    float thirdDistance = third.MagnitudeSqr();
     if (firstDistance < secondDistance) {
         if (thirdDistance > firstDistance) {
             *point = candidates[0];
@@ -1078,8 +1030,8 @@ bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const CColTr
     const CVector& start = *(const CVector*)a;
     CVector move = *(const CVector*)b - start;
     float radius = a[3];
-    CVector normal = {plane->normalX * 0.000244140625f, plane->normalY * 0.000244140625f,
-                      plane->normalZ * 0.000244140625f};
+    CVector normal = CVector(plane->normalX * 0.000244140625f, plane->normalY * 0.000244140625f,
+                      plane->normalZ * 0.000244140625f);
     float distance = DotProduct(normal, start) - plane->dist * 0.0078125f;
     CVector vertices[3];
     for (int i = 0; i < 3; ++i) {
@@ -1104,7 +1056,7 @@ bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const CColTr
     }
     if (PointInProjectedTriangle_413dc0(point, tri, normal, vertices))
         return true;
-    const float lengthSq = move.MagnitudeSqrInline();
+    const float lengthSq = move.MagnitudeSqr();
     radius *= radius;
     return SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[1], move, lengthSq) < radius || SweepEdgeDistanceSq_4140e0(start, vertices[2], vertices[1], move, lengthSq) < radius || SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[2], move, lengthSq) < radius;
 }
@@ -1227,7 +1179,7 @@ static __forceinline void TriFrame_414c(SphereTriFrame& f, const float* s, const
     e2.y = inv * f.ab.y;
     e2.z = inv * f.ab.z;
     CVector e1;
-    CrossProduct(&e1, &e2, &f.n);
+    e1 = CrossProduct(e2, f.n);
     f.ac.x = f.vc.x - f.va.x;
     f.ac.y = f.vc.y - f.va.y;
     f.ac.z = f.vc.z - f.va.z;
@@ -1604,7 +1556,7 @@ bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float
     ac.y = tri[7] - tri[1];
     ac.z = tri[8] - tri[2];
     CVector n;
-    n = *CrossProduct(&n, &ac, &ab);
+    n = (n = CrossProduct(ac, ab));
     n.Normalise();
     float d = n.z * tri[2] + n.y * tri[1] + n.x * tri[0];
     int axis;
@@ -1695,9 +1647,9 @@ bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const CColSphe
 
 // 0x416b50
 void ClosestPointOnSegment_416b50(const CVector* point, const CVector* start, const CVector* end, CVector* out) {
-    CVector offset = {point->x - start->x, point->y - start->y, point->z - start->z};
-    CVector direction = {end->x - start->x, end->y - start->y, end->z - start->z};
-    float length = (float)sqrt(direction.MagnitudeSqrInline());
+    CVector offset = CVector(point->x - start->x, point->y - start->y, point->z - start->z);
+    CVector direction = CVector(end->x - start->x, end->y - start->y, end->z - start->z);
+    float length = (float)sqrt(direction.MagnitudeSqr());
     float reciprocalLength = 1.0f / length;
     // The original normalises even a zero-length segment.
     direction.x *= reciprocalLength;
@@ -1712,9 +1664,9 @@ void ClosestPointOnSegment_416b50(const CVector* point, const CVector* start, co
         *out = *end;
         return;
     }
-    CVector projected = {
-        direction.x * projection, direction.y * projection, direction.z * projection};
-    CVector result = {start->x + projected.x, projected.y + start->y, start->z + projected.z};
+    CVector projected = CVector(
+        direction.x * projection, direction.y * projection, direction.z * projection);
+    CVector result = CVector(start->x + projected.x, projected.y + start->y, start->z + projected.z);
     *out = result;
 }
 
@@ -1745,7 +1697,7 @@ bool TestSphereSweepList_416d60(const CColSphere* sphere, const CVector* move,
     float endX = sphere->m_center.x + move->x;
     float endY = sphere->m_center.y + move->y;
     float endZ = sphere->m_center.z + move->z;
-    CVector endCenter = {endX, endY, endZ};
+    CVector endCenter = CVector(endX, endY, endZ);
     CColSphere end;
     end.m_center = endCenter;
     end.m_radius = sphere->m_radius;
@@ -1924,8 +1876,8 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
     gColMatAtoB_9e04f0 = *InvertMatrix(mB, &gColMatAtoB_9e04f0);
     gColMatAtoB_9e04f0 = gColMatAtoB_9e04f0 * *mA;
     float sA[4]; // A's bounding sphere in B's space
-    sA[3] = cmA->m_boundSphereRadius;
-    *(CVector*)sA = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, &cmA->m_boundSphereCenter);
+    sA[3] = cmA->m_boundSphere.m_radius;
+    *(CVector*)sA = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, &cmA->m_boundSphere.m_center);
     if (!TestSphereBox(sA, &cmB->m_vecMin.x))
         return 0;
     gColMatBtoA_9e04a8 = *InvertMatrix(mA, &gColMatBtoA_9e04a8);
@@ -2180,8 +2132,8 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
     int nRev = 0;
     if (nSphB > 0 && ((short)dA->m_nNumTriangles || (short)dA->m_nNumBoxes)) {
         float sB[4]; // B's bounding sphere in A's space
-        sB[3] = cmB->m_boundSphereRadius;
-        *(CVector*)sB = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, &cmB->m_boundSphereCenter);
+        sB[3] = cmB->m_boundSphere.m_radius;
+        *(CVector*)sB = *MultiplyMatrixWithVector(&t, &gColMatBtoA_9e04a8, &cmB->m_boundSphere.m_center);
         int nTriA = 0, nBoxA = 0;
         if ((short)dA->m_nNumTriangles) {
             if (cmA->m_pColData)
@@ -2399,7 +2351,7 @@ bool TestSphereSectorBuildings(int x, int y, void* unused, const float* sphere, 
             continue;
         if (gIgnoredEntity == e)
             continue;
-        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector c;
         CColSphere s;
         s.Set_41aa80(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
@@ -2451,13 +2403,13 @@ bool TestSphereSectorVehicles_419350(int x, int y, void* unused, const float* sp
         }
         if (pos) {
             CVector d;
-            d.x = pos->x - ((CPhysical*)e)->m_moveSpeed[0];
-            d.y = pos->y - ((CPhysical*)e)->m_moveSpeed[1];
-            d.z = pos->z - ((CPhysical*)e)->m_moveSpeed[2];
-            if (d.MagnitudeSqrInline() >= g_914120)
+            d.x = pos->x - ((CPhysical*)e)->m_vecMoveSpeed.x;
+            d.y = pos->y - ((CPhysical*)e)->m_vecMoveSpeed.y;
+            d.z = pos->z - ((CPhysical*)e)->m_vecMoveSpeed.z;
+            if (d.MagnitudeSqr() >= g_914120)
                 continue;
         }
-        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector c;
         CColSphere s;
         s.Set_41aa80(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
@@ -2478,7 +2430,7 @@ bool TestSphereSectorObjects_419550(int x, int y, void* unused, const float* sph
         e->m_ScanCode = gScanCode;
         if (IsObjectIgnored(e) || gIgnoredEntity == e)
             continue;
-        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector c;
         CColSphere s;
         s.Set_41aa80(r, *e->GetBoundCentre(&c), 0, 0, 0xff);
@@ -2653,13 +2605,6 @@ void LoadSceneCollision(CVector* pos) {
 }
 
 // 0x4102b0 target: ??D@YA?AUCVector@@ABU0@M@Z
-CVector operator*(const CVector& v, float f) {
-    CVector r;
-    r.x = f * v.x;
-    r.y = v.y * f;
-    r.z = f * v.z;
-    return r;
-}
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CVector::operator+= for 0x410350

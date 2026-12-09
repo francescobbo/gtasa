@@ -7,3 +7,5 @@ public:
     virtual ~CEmergencyPed() {}            // 0x5fa390 (deleting dtor)
     virtual void ProcessControl();         // 0x5fa3c0 (name from behaviour)
 };
+
+typedef char CEmergencyPed_size_check[sizeof(CEmergencyPed) == 0x79c || sizeof(void*) != 4 ? 1 : -1];

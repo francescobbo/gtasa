@@ -955,7 +955,7 @@ void Func_5d7d50() {
     b.y = -0.2f;
     b.z = -0.2f;
     gColModel_9e0b20.SetBox(&b, &a);
-    gColModel_9e0b50.m_boundSphereRadius = 0.25f;
+    gColModel_9e0b50.m_boundSphere.m_radius = 0.25f;
     gColModel_9e0b20.m_colSlot = 0;
     b.x = -0.25f;
     b.y = -0.25f;

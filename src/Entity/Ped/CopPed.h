@@ -10,4 +10,18 @@ public:
     void SetPartner(CCopPed* partner);       // 0x5f9e50 (gta-reversed, by behaviour)
     int AddCriminalToKill(CPed* ped);               // 0x5f9e80 (gta-reversed, by behaviour)
     void RemoveCriminalToKill(CPed* unused, int slot); // 0x5fa000 (gta-reversed, by behaviour)
+    unsigned char m_bDontPursuit; // +0x79c
+    unsigned char field_79d;     // +0x79d unknown cop flag
+    char pad_79e[2];
+    int m_nCopTypeOrModelID;      // +0x7a0
+    int field_7a4;               // +0x7a4 unknown
+    CCopPed* m_pCopPartner;      // +0x7a8 registered reference
+    CPed* m_apCriminals[5];      // +0x7ac registered criminal references
+    char m_isTheDriver;          // +0x7c0 driver/passenger role
+    char pad_7c1[3];
+
+    void Func_6b8790(char a0); // 0x6b8790 sets the driver role
+    CPed* Func_6b87c0(int a0); // 0x6b87c0 reads a criminal reference
 };
+
+typedef char CCopPed_size_check[sizeof(CCopPed) == 0x7c4 || sizeof(void*) != 4 ? 1 : -1];

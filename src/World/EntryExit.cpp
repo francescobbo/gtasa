@@ -260,7 +260,7 @@ void __stdcall Func_441d30(CPed* ped) {
             CVector* leaderPos = ped->GetPosition();
             float dx = leaderPos->x - memberPos->x;
             float dy = leaderPos->y - memberPos->y;
-            CVector diffv = {dx, dy, 0.0f};
+            CVector diffv = CVector(dx, dy, 0.0f);
             diffv.Normalise();
             float heading = GetRadianAngleBetweenPoints_54cae0(diffv.x, diffv.y, 0.0f, 0.0f);
             heading = LimitAngle(heading);
@@ -274,7 +274,7 @@ void __stdcall Func_441d30(CPed* ped) {
                 member->m_matrix->SetRotateZOnly(heading);
             }
             member->m_areaCode = ped->m_areaCode;
-            member->field_78c = ped->field_78c;
+            member->m_pEnex = ped->m_pEnex;
         }
         offsetY = nextOffsetY;
     }
@@ -420,7 +420,7 @@ bool CEntryExit::TransitionStarted(CPed* pd) {
     }
     (this->m_Flags) |= 0x2000;
     g_9e2298 = 0;
-    pd->field_474 &= 0xfbffffffu;
+    pd->m_nThirdPedFlags &= 0xfbffffffu;
     if (((this->m_Flags) & 0x202) == 0 && (pd->m_nPedFlags & 0x100) == 0) {
         g_9e2211 = (10.0f < ((CVector*)diff)->Magnitude()) ? 1 : 0;
         ((CVector*)diff)->Normalise();
@@ -572,9 +572,9 @@ finish_transition:
     if (ped->m_pVehicle != 0 && (ped->m_nPedFlags & 0x100u) != 0) {
         ped->m_pVehicle->m_areaCode = (unsigned char)gCurrArea;
     }
-    ped->field_78c = (gCurrArea != 0) ? this : 0;
+    ped->m_pEnex = (gCurrArea != 0) ? this : 0;
     Func_440e00(this);
-    ped->field_474 |= 0x4000000;
+    ped->m_nThirdPedFlags |= 0x4000000;
     CPad* playerInfo = CPad::GetPad(0);
     playerInfo->field_10e &= 0xfff7;
     Func_5bc2b0(ped);
@@ -615,7 +615,7 @@ finish_transition:
     Func_746350(gCurrentEntryExit->m_Flags & 1);
     if ((ped->m_nPedFlags & 0x100u) == 0) {
         Func_441550((CVector*)destPos);
-        CVector pedAt = {destPos[0], destPos[1], destPos[2]};
+        CVector pedAt = CVector(destPos[0], destPos[1], destPos[2]);
         ped->Teleport(pedAt, 0);
         float heading = gCurrentEntryExit->m_ExitAngle * 3.1415927410125732 / 180.0;
         ped->m_fCurrentRotation = heading;
@@ -628,7 +628,7 @@ finish_transition:
     } else {
         CVehicle* veh = ped->m_pVehicle;
         float z = veh->GetHeightAboveRoad() + (destPos[2] - 1.0); // vtable slot 53 (0xd4)
-        CVector vehAt = {destPos[0], destPos[1], z};
+        CVector vehAt = CVector(destPos[0], destPos[1], z);
         veh->Teleport(vehAt, 0);
         float heading = gCurrentEntryExit->m_ExitAngle * 3.1415927410125732 / 180.0;
         if (veh->m_matrix == 0) {

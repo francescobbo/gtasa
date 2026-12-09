@@ -1421,7 +1421,12 @@ public:
     CTask* ControlSubTask(CPed* p);              // 0x6921d0
     CTask* CreateFirstSubTask(CPed* p);          // 0x697a10
     CTask* Clone();                             // 0x696830
-    ~CTaskComplexGoToPointAiming();
+    ~CTaskComplexGoToPointAiming() { // 0x692060
+        if (m_aimAtEntity) {
+            m_aimAtEntity->CleanUpOldReference(&m_aimAtEntity);
+            return;
+        }
+    }
     int GetTaskType();
     CTask* CreateNextSubTask(CPed*);
     bool Func_691ea0(CPed* ped, int priority, CEvent* ev);       // 0x691ea0 (unreferenced; next to this class)
@@ -1833,7 +1838,7 @@ public:
 
 class CTaskComplexLeaveAnyCar : public CTaskComplex { // vtable 0x8a21e4
 public:
-    ~CTaskComplexLeaveAnyCar();
+    ~CTaskComplexLeaveAnyCar() {} // 0x4223b0
     CTaskComplexLeaveAnyCar(int delay, bool a, bool b); // 0x422340
     CTask* Clone();
     int GetTaskType();

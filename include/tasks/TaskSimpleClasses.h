@@ -2356,8 +2356,9 @@ public:
 class CTaskSimpleWaitUntilLeaderAreaCodesMatch : public CTaskSimpleWaitUntilAreaCodesMatch { // vtable 0x8b749c
 public:
     int GetTaskType();
-    CTaskSimpleWaitUntilLeaderAreaCodesMatch(CPed* leader); // 0x611e80
-    ~CTaskSimpleWaitUntilLeaderAreaCodesMatch();            // 0x611eb0
+    CTaskSimpleWaitUntilLeaderAreaCodesMatch(CPed* leader) // 0x611e80
+        : CTaskSimpleWaitUntilAreaCodesMatch(leader), field_24(0), leader_task_found(0) {}
+    ~CTaskSimpleWaitUntilLeaderAreaCodesMatch() {}          // 0x611eb0
     CTask* Clone();                                         // 0x611ec0
     bool MakeAbortable(CPed* ped, int b, CEvent* ev);         // 0x657ba0
     bool ProcessPed(CPed* ped);                             // 0x657bc0

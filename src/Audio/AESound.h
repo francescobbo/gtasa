@@ -69,7 +69,7 @@ struct CAESound {                                // gta-reversed name (was CAESo
     void SetPosition(CVector pos);               // 0x4fb740 (the position by value, as the original's callers pass it)
     // transitional: older call sites still pass x, y, z (the original builds the CVector there too)
     void SetPosition(float x, float y, float z) {
-        CVector p = {x, y, z};
+        CVector p = CVector(x, y, z);
         SetPosition(p);
     }
     void RegisterWithPhysicalEntity(CEntity* entity); // 0x4fb6d0 (registers the entity)
@@ -78,7 +78,7 @@ struct CAESound {                                // gta-reversed name (was CAESo
     // transitional: older call sites still pass x, y, z (the original builds the CVector there too)
     void Initialise(short bankSlot, short sfx, CAEAudioEntity* entity, float x, float y, float z, float volume, float a6,
                     float a7, float a8, bool a9, unsigned short flags, float a11, short a12) {
-        CVector p = {x, y, z};
+        CVector p = CVector(x, y, z);
         Initialise(bankSlot, sfx, (CAEAudioEntity*)((void*)entity), p, volume, a6, a7, a8, a9, flags, a11, a12);
     }
     // fields +0x0..+0x70 as the ctor 0x4fbcc0 / copy ctor 0x4fae80 set them
@@ -112,14 +112,8 @@ struct CAESound {                                // gta-reversed name (was CAESo
         float field_1c;
     }; // +0x1c the speed (Initialise's a7) (field_1c: the old name, still used by src/Audio/unit_4e9ad7.cpp)
     float m_SpeedVariance; // +0x20 speed variance
-    union {
-        CVector m_CurrPos;
-        CVector field_24;
-    }; // +0x24
-    union {
-        CVector m_PrevPos;
-        CVector field_30;
-    }; // +0x30
+    CVector m_CurrPos; // +0x24
+    CVector m_PrevPos; // +0x30
     int m_LastFrameUpdatedAt;   // +0x3c
     int m_CurrTimeUpdateMs;     // +0x40 a time (0x4fb250)
     int m_PrevTimeUpdateMs;     // +0x44 a time (0x4fb250)

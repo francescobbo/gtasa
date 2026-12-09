@@ -222,18 +222,18 @@ void CTaskComplexTrackEntity::Func_687f50(CPed* param_2) {
     CPhysical* phys = (CPhysical*)this->m_toTrack; // types 2 and 3 (vehicle, ped) are physicals
     bVar12 = phys->m_typeStatus & 7;
     if (bVar12 == 2) {
-        fVar4 = phys->m_moveSpeed[1] * gTimeStep;
-        fVar3 = gTimeStep * phys->m_moveSpeed[2];
+        fVar4 = phys->m_vecMoveSpeed.y * gTimeStep;
+        fVar3 = gTimeStep * phys->m_vecMoveSpeed.z;
         entity_pos.x =
-            entity_pos.x + gTimeStep * phys->m_moveSpeed[0];
+            entity_pos.x + gTimeStep * phys->m_vecMoveSpeed.x;
         entity_pos.y = entity_pos.y + fVar4;
         fVar3 = entity_pos.z + fVar3;
     } else {
         if (bVar12 != 3) goto LAB_006880fd;
-        fVar4 = phys->m_moveSpeed[1] * gTimeStep;
-        fVar3 = gTimeStep * phys->m_moveSpeed[2];
+        fVar4 = phys->m_vecMoveSpeed.y * gTimeStep;
+        fVar3 = gTimeStep * phys->m_vecMoveSpeed.z;
         entity_pos.x =
-            entity_pos.x + gTimeStep * phys->m_moveSpeed[0];
+            entity_pos.x + gTimeStep * phys->m_vecMoveSpeed.x;
         entity_pos.y = entity_pos.y + fVar4;
         fVar3 = fVar3 + entity_pos.z;
     }

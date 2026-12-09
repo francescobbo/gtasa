@@ -30,9 +30,20 @@ inline void PoolSetFree(P* p, int i, char v) {
 template <class P>
 inline void PoolSetId(P* p, int i, char id) { p->flags[i].id = id; }
 
+// Pool storage may be larger than its public base type (the ped pool holds cops too).
+class CPed;
+class CCopPed;
+template <class T> union PoolStorageBytes {
+    char bytes[sizeof(T)];
+    void* alignment; // pointer-aligned storage for polymorphic objects
+};
+template <class T> struct ObjectPoolStorage { typedef T Type; };
+template <> struct ObjectPoolStorage<CPed> { typedef PoolStorageBytes<CCopPed> Type; };
+
 template <class T>
 struct ObjectPool {
-    T* objects;       // +0x0
+    typedef typename ObjectPoolStorage<T>::Type SlotType;
+    SlotType* objects; // +0x0
     PoolFlags* flags; // +0x4, one per slot
     int size;         // +0x8
     int firstFree;    // +0xc, search start for New, lowered by Delete
@@ -69,23 +80,23 @@ struct ObjectPool {
     // 0x639ae0 (task pool)
     int GetSize() { return size; }
     // 0x639af0 (task pool)
-    T* GetAt(int i) { return flags[i].free ? 0 : &objects[i]; }
+    T* GetAt(int i) { return flags[i].free ? 0 : (T*)&objects[i]; }
     // 0x639b10 (task pool)
     int GetId(int i) { return flags[i].id; }
     // 0x404880 (IPL pool), 0x4048c0 / 0x404950 (building / dummy pool): slot index of p (name ours)
-    int GetIndex(T* p) { return p - objects; }
+    int GetIndex(T* p) { return (SlotType*)p - objects; }
     // 0x4049b0 (vehicle pool), 0x4049e0 (ped pool), 0x46a0d0 (object pool): the slot of a handle
     // ((index << 8) + the slot's flags byte), 0 when the byte differs (name from gta-reversed)
     T* GetAtRef(int ref) {
         if ((signed char)flags[ref >> 8].byte == (char)ref)
-            return &objects[ref >> 8];
+            return (T*)&objects[ref >> 8];
         return 0;
     }
     // the flag byte of slot i (bit 7 free, bits 0-6 the id: the low byte of a handle) (name ours)
     unsigned char GetFlagsByte(int i) { return flags[i].byte; }
     // 0x46a100 (object pool): the handle of a slot (name from gta-reversed)
     int GetRef(T* p) {
-        int index = p - objects;
+        int index = (SlotType*)p - objects;
         return (index << 8) + flags[index].byte;
     }
     // 0x404a10 (name ours)
@@ -114,11 +125,11 @@ struct ObjectPool {
         } while (!PoolIsFree(this, firstFree));
         PoolSetFree(this, firstFree, false);
         PoolSetId(this, firstFree, PoolGetId(this, firstFree) + 1);
-        return &objects[firstFree];
+        return (T*)&objects[firstFree];
     }
     bool IsValidPointer(T* object) {
         // The pointer may come from outside this pool: its element distance may be out of range.
-        int index = (int)(object - objects);
+        int index = (int)((SlotType*)object - objects);
         if (index < 0 || index >= size)
             return false;
         // sic: the original tests the free bit as ((byte >> 7) ^ 0xff) & 1
@@ -131,7 +142,7 @@ struct ObjectPool {
 
     // 0x639be0 (task pool)
     void Delete(T* p) {
-        int i = p - objects;
+        int i = (SlotType*)p - objects;
         flags[i].free = 1;
         if (i < firstFree) firstFree = i;
     }
@@ -145,20 +156,20 @@ struct ObjectPool {
     }
     // 0x5b8db0 (object pool): that slot (name from behaviour)
     T* NewAt(int handle) {
-        T* p = &objects[handle >> 8];
+        T* p = (T*)&objects[handle >> 8];
         SetUsedAt(handle);
         return p;
     }
     // 0x5b8ea0 (object pool): p is a used slot of this pool (name from behaviour)
     bool IsValidPtr(T* p) {
-        int i = p - objects;
+        int i = (SlotType*)p - objects;
         if (i >= 0 && i < size)
             return flags[i].free ? false : true;
         return false;
     }
     // 0x5c0090 (octree pool): the pool over the caller's arrays, every slot free (name from behaviour)
     void Init(int n, T* objs, PoolFlags* fl) {
-        objects = objs;
+        objects = (SlotType*)objs;
         flags = fl;
         ownsArrays = false;
         size = n;

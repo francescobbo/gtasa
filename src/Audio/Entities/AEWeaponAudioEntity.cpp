@@ -322,9 +322,9 @@ have:
         float s1, s2 = speed2;
         if (!RandomBool(0.5f)) {
             s1 = speed2;
-            s2 = (float)(speed2 * SEMITONES_3);
+            s2 = speed2 * SEMITONES_3;
         } else
-            s1 = (float)(SEMITONES_3 * speed2);
+            s1 = SEMITONES_3 * speed2;
         GetEntityPositionRelativeToCamera(&d3, e);
         double range = k * 3.5;
         float ev2 = (float)(vol - 20.0 + GetDistanceAttenuation((float)(d3.Magnitude() / range)));
@@ -488,7 +488,7 @@ CAETwinLoopSoundEntity g_93c760; // 0x93c760
 void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     CAESound* s = sound;
     unsigned now = gTimeMs;
-    short pos = (short)playPos;
+    short pos = playPos;
     if (pos < 0) {
         if (pos == -1) {
             if (sound == m_FlameThrowerIdleGasLoopSound) {
@@ -518,7 +518,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     float v, lim;
     switch (s->m_Event) {
         case 1:
-            if ((int&)gCurrArea) {
+            if (gCurrArea) {
                 s->m_Volume = (float)(s->m_Volume - 1.0);
                 return;
             }
@@ -566,7 +566,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 PlayMiniGunStopSound(s->m_PhysicalEntity);
             if (m_MiniGunState != 0 && m_MiniGunState != 1) {
                 s->StopSoundAndForget();
-                *(char*)&field_7c = 0; // +0x7c used as a byte here
+                *&field_7c = 0; // +0x7c used as a byte here
                 return;
             }
             break;
@@ -575,7 +575,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
                 PlayMiniGunStopSound(s->m_PhysicalEntity);
             if (m_MiniGunState != 1) {
                 s->StopSoundAndForget();
-                ((char*)&field_7c)[1] = 0; // +0x7d
+                (&field_7c)[1] = 0; // +0x7d
                 return;
             }
             break;

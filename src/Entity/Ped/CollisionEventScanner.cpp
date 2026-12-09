@@ -105,7 +105,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             if (0.0025f < vm2) {
                 float imp = d8;
                 if (ped->m_nPedFlags & 1) {
-                    float dot = ped->field_554 * normal->y + ped->field_550 * normal->x;
+                    float dot = ped->m_fAnimMovingShiftY * normal->y + ped->m_fAnimMovingShiftX * normal->x;
                     if (dot < 0.0f) {
                         float v = dot * ped->m_mass + imp;
                         imp = 0.0f > v ? 0.0f : v;
@@ -243,7 +243,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             bool moving = ped->m_nPedFlags & 1;
             float imp = d8;
             if (moving && !e->IsStaticOrWaitingForCollision()) {
-                float dot = ped->field_554 * normal->y + normal->x * ped->field_550;
+                float dot = ped->m_fAnimMovingShiftY * normal->y + normal->x * ped->m_fAnimMovingShiftX;
                 if (dot < 0.0f) {
                     float v = dot * ped->m_mass + imp;
                     imp = v < 0.0 ? 0.0f : v;
@@ -281,7 +281,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             unsigned char t = dc->m_type;
             float level;
             if (t > 1 && t < 5 && (((CPhysical*)dc)->m_physicalFlags & 0x20)) {
-                if (!(g_9459b8 < fabsf(((CPhysical*)dc)->m_turnSpeed[2])) || !(gTimeMs > g_c97fe4 + 2000))
+                if (!(g_9459b8 < fabsf(((CPhysical*)dc)->m_vecTurnSpeed.z)) || !(gTimeMs > g_c97fe4 + 2000))
                     goto out;
                 g_c97fe4 = gTimeMs;
                 level = 40.0f;

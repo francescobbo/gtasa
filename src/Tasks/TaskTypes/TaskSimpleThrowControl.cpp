@@ -68,7 +68,7 @@ bool CTaskSimpleThrowControl::ProcessPed(CPed* p) {
         throw_started = 1;
     }
     CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)(ped->m_intelligence)->GetTaskThrow();
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     CVector* pos = VectorsDiffer(&m_TargetPos, &zero) ? &m_TargetPos : 0;
     if (m_TargetEntity || pos) {
         CVector* me = EntityPos(ped);

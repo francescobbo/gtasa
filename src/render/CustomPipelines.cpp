@@ -715,10 +715,10 @@ static bool Func_5f40a0(RpAtomic* atomic, float* out, CustomEnvMapPipeAtomicData
         float sumNew = Tri_5f4(py, sy) + Tri_5f4(px, sx);
         float lastX = state->PrevPosX, lastY = state->PrevPosY;
         float sumOld = Tri_5f4(lastY, sy) + Tri_5f4(lastX, sx);
-        CVector d = {px - lastX, py - lastY, 0.0f};
+        CVector d = CVector(px - lastX, py - lastY, 0.0f);
         bool forward = true;
         if (0.0f < d.x * d.x + d.y * d.y + 0.0f * 0.0f) {
-            CVector up = {m->up.x, m->up.y, m->up.z};
+            CVector up = CVector(m->up.x, m->up.y, m->up.z);
             d.Normalise();
             up.Normalise();
             if (d.x * up.x + up.y * d.y + d.z * up.z < 0.0f)
@@ -1987,17 +1987,17 @@ float Func_5f7be0(CEntity* e, CVector* p) {
     CVector c;
     CColModel* col = e->GetColModel();
     if (e->m_matrix) {
-        CVector local = col->m_boundSphereCenter;
+        CVector local = col->m_boundSphere.m_center;
         CVector tmp;
         c = *MultiplyMatrixWithVector(&tmp, (CMatrix*)e->m_matrix, &local);
     } else {
-        TransformSimple(&c, &e->m_placement, &col->m_boundSphereCenter);
+        TransformSimple(&c, &e->m_placement, &col->m_boundSphere.m_center);
     }
     CVector d;
     d.x = p->x - c.x;
     d.y = p->y - c.y;
     d.z = p->z - c.z;
-    float r = col->m_boundSphereRadius;
+    float r = col->m_boundSphere.m_radius;
     float sum = d.x * d.x + d.y * d.y + d.z * d.z;
     float dist = (float)sqrt(sum);
     if (r < dist) {
@@ -2063,7 +2063,7 @@ float Func_5f8050(CPlantLocTri* r) {
     b.x = r->field_0[6] - r->field_0[0];
     b.y = r->field_0[7] - r->field_0[1];
     b.z = r->field_0[8] - r->field_0[2];
-    CrossProduct(&n, &a, &b);
+    n = CrossProduct(a, b);
     return sqrtf(n.z * n.z + n.x * n.x + n.y * n.y) * 0.5;
 }
 

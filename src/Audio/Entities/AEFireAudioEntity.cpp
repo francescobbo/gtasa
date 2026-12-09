@@ -28,7 +28,7 @@ void CAEFireAudioEntity::Terminate() {
 // 0x4e7a90
 void CAEFireAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosition) {
     CAESound* sound = soundAddress;
-    if ((short)playPosition > 0) {
+    if (playPosition > 0) {
         if (m_FxSystem) {
             RwMatrix_fx m;
             m_FxSystem->GetCompositeMatrix(&m);
@@ -59,7 +59,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosi
             if (v > -100.0)
                 sound->m_Volume = (float)(v - 1.0);
         }
-    } else if ((short)playPosition == -1) {
+    } else if (playPosition == -1) {
         if (sound == m_SoundLeft)
             m_SoundLeft = 0;
         else if (sound == m_SoundRight)

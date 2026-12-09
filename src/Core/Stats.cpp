@@ -157,7 +157,7 @@ static inline char MiType_56a(CBaseModelInfo* mi) { return mi->GetModelType(); }
 static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return mi->GetTimeInfo(); }
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {
-    CVector d = {p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z};
+    CVector d = CVector(p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z);
     return (&d)->Magnitude();
 }
 static inline void PushLodPair_56a(CEntity* e, float d) {
@@ -223,7 +223,7 @@ extern unsigned short gModel_93ffbc; // 0x93ffbc
 extern unsigned short gModel_93ffc0; // 0x93ffc0
 extern unsigned short gModel_93ffc4; // 0x93ffc4
 static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
+static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
 static inline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
 }
@@ -1564,11 +1564,11 @@ void UpdateCyclingStats(bool sprinting, CVehicle* vehicle) {
         DisplayStatUpdate(1, 0xe6, gStatReactions_c0c138[STATREACT_CyclingStatAmount]);
         return;
     }
-    CVector& speed = *(CVector*)vehicle->m_moveSpeed;
+    CVector& speed = *(CVector*)(&vehicle->m_vecMoveSpeed.x);
     float scale;
-    if (((CBike*)vehicle)->m_nNoOfContactWheels < 2 /* caller: CBmx::ProcessAI */ && speed.MagnitudeSqrInline() > 0.0025f)
+    if (((CBike*)vehicle)->m_nNoOfContactWheels < 2 /* caller: CBmx::ProcessAI */ && speed.MagnitudeSqr() > 0.0025f)
         scale = 3.0f;
-    else if (speed.MagnitudeSqrInline() > 0.04f)
+    else if (speed.MagnitudeSqr() > 0.04f)
         scale = sprinting ? 1.5f : 1.0f;
     else
         return;
@@ -1588,7 +1588,7 @@ void UpdateDrivingStat_562(CVehicle* vehicle) {
     }
 
     CVehicle* v = vehicle;
-    float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
+    float speed = (float)sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
     if ((double)0.8f < speed || (vehicle->m_nVehicleType == 0 && ((CAutomobile*)v)->m_nNumContactWheels == 0)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);
         gStatTimers[5] = (unsigned)(elapsed + ms * 1.5);
@@ -1608,7 +1608,7 @@ void UpdateFlyingStat_562(CVehicle* vehicle) {
         IncrementStat_572cd0(0xdf, gStatReactions_c0c138[STATREACT_FlyingStatAmount]);
         DisplayStatUpdate(1, 0xdf, gStatReactions_c0c138[STATREACT_FlyingStatAmount]);
     } else if (!((CAutomobile*)v)->m_nNumContactWheels) {
-        float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
+        float speed = (float)sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
         if (1.3f < speed || vehicle->m_matrix->at.z < 0.0f)
             gStatTimers[6] = (unsigned)(elapsed + Func_41cbe0() * 1.5);
         else if (0.5f < speed)
@@ -1626,7 +1626,7 @@ void UpdateBikeStat_562(CVehicle* vehicle) {
         return;
     }
 
-    float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
+    float speed = (float)sqrt(((CVector*)(&vehicle->m_vecMoveSpeed.x))->MagnitudeSqr());
     CVehicle* v = vehicle;
     if (0.2f < speed || (((CBike*)v)->m_nNoOfContactWheels < 3 && 0.1f < speed)) {
         unsigned ms = (unsigned)(gTimeStep / 50.0 * 1000.0);

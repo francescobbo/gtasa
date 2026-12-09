@@ -263,10 +263,10 @@ bool FinishLoadClumpFile(void* stream, int model) {
 // the bounds of a version 1 collision file record: radius, centre, box min / max
 // 0x547560
 void LoadCollisionBounds_547560(const float* src, CColModel* m) {
-    m->m_boundSphereRadius = src[0];
-    m->m_boundSphereCenter.x = src[1];
-    m->m_boundSphereCenter.y = src[2];
-    m->m_boundSphereCenter.z = src[3];
+    m->m_boundSphere.m_radius = src[0];
+    m->m_boundSphere.m_center.x = src[1];
+    m->m_boundSphere.m_center.y = src[2];
+    m->m_boundSphere.m_center.z = src[3];
     m->m_vecMin.x = src[4];
     m->m_vecMin.y = src[5];
     m->m_vecMin.z = src[6];

@@ -1,5 +1,272 @@
 # Handoff
 
+## 2026-12-09 CPed subclass/storage split completed
+
+- CPed ends at field_798, sizeof 0x79c. CPlayerPed owns its mouse target/expiry
+  (0x79c/0x7a0), sizeof 0x7a4. CCopPed owns pursuit flags, type/model, partner,
+  criminal references and driver role, sizeof 0x7c4. Civilian/emergency remain
+  0x79c. Cop ctor now clears the actual two flag bytes, as the original does.
+- Moved four mouse-target/player methods to CPlayerPed and two cop accessors
+  to CCopPed; corrected callers/downcasts under their existing type contracts.
+- ObjectPoolStorage separates public CPed from pointer-aligned raw cop-sized
+  storage. GamePool allocates storage-sized slots. Index/ref/New/Delete and raw
+  scan conversions retain stride 0x7c4; local WeaponProjectiles array indexing
+  also uses the storage type. Existing pool template names/API stay intact.
+- 56 affected units compile, 2,801 functions checked; all 1,591 prior MATCHes
+  survive. Scoped calldiff adds no findings (two old unresolved/missing vector
+  mapping entries clear on refresh). Mixed-type pool allocation/handle tests
+  pass ASan/UBSan. i686 and x86_64 layout/fit/alignment probes pass; x64 storage
+  follows sizeof(CCopPed)=0x9c0, not a hardcoded x86 stride. No full match gate.
+- tools/layout64.py understands the ped pool's separate storage type. Reports,
+  baseline objects, layout and sanitizer harness: build/ped-layout-split/.
+
+## 2026-12-09 CPed field investigation and rename pass (uncommitted)
+
+- Compared every CPed field_* member with ../gta-reversed at commit
+  7beed6d04dc4a113dcce06e096c1d432882896de, local uses, and focused original
+  Steam disassembly. Renamed 47 members through tools/fieldrename.py's typed
+  libclang engine: 41 placeholders plus four flag bits, m_member50c -> m_pedIK,
+  and the misleading m_shockValue -> m_nMoneyCount. 1,072 typed edits in 110 cpp
+  files plus Ped.h. field_* member count falls 53 -> 12.
+- Names cover animation displacement components, gunflash alpha/progression,
+  skill/style/attack masks, look/fire/weapon fields and timers. Behaviour-inferred
+  names include bleeding frames (+72f), ceiling-hit Z (+588), heading-change
+  blend (+564), last-damage time (+768), attachment pitch range (+780) and saved
+  attachment ammo (+784). Header comments distinguish inferred names.
+- Every existing type, width, scalar/vector representation and offset is kept.
+  110 affected units compile, 5,246 annotated functions; all 3,083 prior MATCHes
+  survive. All 110 objects have identical code AND data plus relocation targets;
+  all 116 recorded fields/union members/bitfields have identical 32-bit layout.
+  No full match/check script or game run. Current calldiff totals unchanged.
+- Key structural discovery: Steam civilian allocations request 0x79c (0x63021b),
+  cops 0x7c4 (0x6302ce). CPed base ends at 0x79c; ours wrongly includes subclass
+  storage to the pool stride 0x7c4. PlayerPed mouse target overlaps cop pursuit
+  flag bytes at +79c. Tail is deliberately not globally renamed or structurally
+  changed in this pass; header now identifies it as a compatibility overlay.
+- Six genuine base unknowns remain: 460,464,468,52c,594,798. Reference's
+  m_roadRageWith at460 is not supported: Steam writes one byte; its upstream
+  non-init use is actually a vehicle driver through a mistyped receiver. Our
+  apparent464/594 uses are likewise vehicle passenger/subtype accesses.
+  Reference's AntiSpazTimer52c lacks behavioural corroboration (init only).
+- Type issues recorded for later:500 char* vs bool* goggles state;764 CPed* vs
+  arbitrary CEntity* damager;78c void* vs CEntryExit*; unsigned money representation
+  differs from reference and is retained because local uses read it unsigned.
+- Evidence and complete mapping: build/ped-field-audit/fields.tsv,
+  low-fields.json, high-fields.json, steam-ped-boundary.json, provenance.json,
+  summary.json. Before snapshots, typed edit manifest, layout and full object
+  identity reports/scripts are in the same directory. Separate unrelated
+  concurrent BikeControl cast/include cleanup was preserved; its generated code
+  is also unchanged. REA native provider unavailable; binary evidence came from
+  the repository's original-exe tools, not REA analysis.
+
+## 2026-12-09 Task header trials: two new exact matches
+
+- Moved WaitUntilLeaderAreaCodesMatch ctor/dtor (0x611e80 / 0x611eb0),
+  LeaveAnyCar dtor (0x4223b0), and GoToPointAiming dtor (0x692060) into their
+  shared task headers. Unit annotations retain explicit mangled targets.
+- New MATCHes: task allocator factory 0x615490 (266 bytes) and
+  GoToPointShooting deleting destructor 0x697be0 (108 bytes). All four moved
+  standalone bodies still MATCH (36 / 11 / 11 / 89 bytes respectively).
+- Combined 18-unit verification: 1,082 functions, 628 MATCHes; all 626 prior
+  MATCHes survive. Targeted relocation checks: 44 OK, zero unknown/mismatch.
+  No full match/check scripts. Source-move diffs preserve destructor behavior.
+- Scoped calldiff 232 -> 223: four EXTRA and five MISSING removed, none added,
+  no changed existing counts. Base calls remain out of line and now align.
+  Global report refreshed by replacing those 18 units: COUNT 1116, MISSING 648,
+  EXTRA 277, UNRESOLVED 244; total 2285 (was 2294).
+- Task-family audit initially found 23 ctor targets / 39 EXTRA and five dtor
+  targets / six EXTRA. That is not a blanket header prescription: GoTo and
+  LeaveBoat ctors already have header bodies but still generate extras. Base
+  CTaskSimple / CTaskComplex ctors have 123 / 176 observed matched callers
+  requiring direct calls; CTaskSimple dtor has 165. Avoid indiscriminate moves.
+- Evidence supports header visibility for the tested leaf members; it does not
+  prove most original task constructors/destructors were header-defined.
+  Full audit: build/task-header-audit/. Trial baselines, reports and scripts:
+  build/task-header-trials/.
+
+## 2026-12-09 PlayerInfo block restoration and calldiff marker correction
+
+- Internal comment // 0x5637ff in EnterExitButton_562 was accidentally parsed as
+  a function annotation. _starts() then truncated the original 0x5626e0 at that
+  block and counted subsequent internal jumps as external callees. Corrected
+  the comment to an internal-block description. This changes no machine code:
+  the unit's reported findings fall 55 -> 34 (measurement correction, NOT 21
+  source-code wins). All 25 initially reported EXTRA targets were false.
+- Restored the unaddressed EnterExitButton_562 helper's body to its original
+  internal position in CPlayerInfo::Func_5626e0. All 19 helper early returns map
+  to enterExitDone, original rejoin 0x563a17; scoped ped argument stays local.
+  Removed its unused declaration. Source-move check confirms body preserved
+  apart from the explicit getter change and mapped exits.
+- Full caller structure now retains calls to Func_5608f0 / GivePlayerParachute /
+  Func_5622f0 without a unit split or noinline. Do not infer boundaries solely
+  from missing calls before restoring the complete caller shape.
+- Existing PLACEABLE_POS macro replaces the unwanted player getter in this
+  block and two vehicle getters in Func_5622f0. Original helper calls getter
+  six times on the ped; vehicle accesses inline. Its count now agrees.
+- Real code improvement: corrected calldiff 34 -> 9 (25 net). Remaining nine
+  are COUNT findings in 0x5626e0; no EXTRA/MISSING/UNRESOLVED in this unit.
+  Focused compile checks 26 real annotated functions, all 14 prior MATCHes
+  survive; only 0x5622f0 and 0x5626e0 change code. No full match/check scripts.
+- Updated global report by replacing this unit: COUNT 1116, MISSING 653,
+  EXTRA 281, UNRESOLVED 244; total 2294 (was 2340). Reduction comprises
+  21 measurement corrections plus 25 real code fixes. Report snapshots,
+  intermediate stages and source-move check: build/playerinfo-callee-trial/.
+
+## 2026-12-09 Interior furniture boundary: 54 calldiff findings removed
+
+- Moved Interior_c::Func_5a82c0 (0x5a82c0-0x5a8890) unchanged into
+  src/Interior/InteriorFurniture.cpp (name inferred). The original retains calls
+  from 0x5a8890, 0x5a8aa0, 0x5a9920; co-location had inlined the helper and
+  exposed all its constructor/matrix/list/world calls in those callers.
+- Two affected units compile, 29 functions checked, all 5 prior MATCHes survive.
+  Only the three expected callers change code. Callee raw object bytes AND all
+  52 relocation offsets/types/symbols are identical before/after.
+- Scoped calldiff 61 -> 7: removed 46 EXTRA, 5 COUNT, 3 MISSING; no additions
+  or worsening existing counts. Wall/corner placement now have zero calldiff
+  findings. These callers still do not byte-match; this fixes call structure.
+- Updated global report by replacing these two units in the prior report:
+  COUNT 1114, MISSING 675, EXTRA 306, UNRESOLVED 245; total 2340 (was 2394).
+  No full match/check scripts. Remaining Interior findings concern unrelated
+  draft functions and one conversion-count difference in FurnishBedroom.
+- units.txt records the inferred boundary. Baselines, reports and callee identity
+  check: build/interior-boundary-trial/. No behavioural source changes.
+
+## 2026-12-09 First constructor header batch (uncommitted)
+
+- Moved CPatrolRoute::PointInfo(), CAcquaintance(), CEventLowAngerAtPlayer(),
+  and CEventHighAngerAtPlayer() to their shared headers. Original unit annotations
+  retain explicit mangled targets; removed cpp definitions.
+- PointInfo removes 2 EXTRA findings; Acquaintance removes 1. Anger events remove
+  2 EXTRA and restore EditableResponse base-constructor calls in 0x61cbc0 from
+  6 to the original's 9, clearing 1 COUNT. No new findings/count regressions.
+- Combined 7-unit check: all compile, 512 functions checked. All 333 previously
+  matching functions other than PointInfo's standalone body remain MATCH.
+  PointInfo's own 10-byte body is no longer emitted (owner accepts this);
+  Acquaintance's 19-byte and both anger constructors' 18-byte bodies still MATCH.
+  Targeted constructor relocation checks: 4 OK. No full match/check scripts.
+- Updated build/calldiff.tsv by replacing exactly the seven checked units in the
+  last full report: COUNT 1119, MISSING 678, EXTRA 352, UNRESOLVED 245;
+  total 2394 (down 6 from 2400). This is a scoped refresh, not a new global run.
+- Remaining first-audit candidates: LeaderQuitEnteringCarAsDriver (3 EXTRA),
+  WaitUntilLeaderAreaCodesMatch (1), TaskAllocatorKillThreatsBasicRandomGroup
+  (1), LeaveBoat (1), CarSetPedSlowDraggedOut (1). Preserve base calls and watch
+  header dependencies, especially vehicle reference registration in the last.
+- Baselines, per-trial and final match/call reports, scoped report runner, and
+  global merged report: build/constructor-header-trials/.
+
+## 2026-12-09 Constructor EXTRA audit (read-only)
+
+- 35 mapped real constructor targets account for 60 EXTRA findings (67 extra
+  call instructions) out of the current 357 global EXTRA findings. Cached latest
+  match/relocs objects plus current calldiff; no new compiles or source edits.
+- Nine constructors / 12 EXTRA findings have no observed required direct calls
+  in the annotated code: CEventLeaderQuitEnteringCarAsDriver (3),
+  CPatrolRoute::PointInfo default (2), and one each for LowAngerAtPlayer,
+  HighAngerAtPlayer, CAcquaintance, WaitUntilLeaderAreaCodesMatch,
+  TaskAllocatorKillThreatsBasicRandomGroup, LeaveBoat, CarSetPedSlowDraggedOut.
+  These are trial candidates, not verified net wins. Preserve base calls:
+  LeaderQuit requires CEvent 0x4b3720; anger events keep EditableResponse.
+- Task base headers are mixed cases: CTaskSimple has 6 EXTRA findings but 123
+  observed MATCHed callers require direct calls; CTaskComplex has 3 EXTRA but
+  176 such callers. EditableResponse similarly has 13 matched direct callers.
+- CBuilding and CMatrix(RwMatrix*,bool) each have 3 EXTRA findings, all from
+  0x5a8890/0x5a8aa0/0x5a9920. Our compiler inlines Func_5a82c0 whereas the
+  original calls it. These six findings are boundary symptoms, not evidence
+  for moving those constructors to headers.
+- Full machine-readable ranked report and evidence: build/constructor-extra-audit/
+  summary.tsv, constructors.json, evidence.log, scripts. Caller counts are
+  observed annotated-code direct-call counts, not a whole-binary xref census.
+
+## 2026-12-09 Callee-difference marathon: refreshed global scoreboard
+
+- Fresh tools/calldiff.py report after vector/matrix work: COUNT 1120,
+  MISSING 678, EXTRA 357, UNRESOLVED 245; 2,400 findings in 864 callers.
+  Initial: COUNT 1120, MISSING 643, EXTRA 394, UNRESOLVED 245;
+  2,402 findings in 873 callers. Net improvement only TWO findings: 59 old
+  (caller,kind,target) entries removed and 57 new entries appeared.
+- Selected CVector/matrix target family: 115 -> 104 findings. EXTRA 45 -> 3,
+  COUNT 46 -> 41, MISSING 24 -> 60. Header moves removed unwanted calls but
+  also inlined many calls the original retained. Missing CALL findings are
+  distinct from accepted absent emitted standalone bodies.
+- Operator minus: 15 -> 1 (remaining MISSING), plus 10 -> 1, float*vector
+  8 -> 1; vector*float 1 -> 0; *= 1 -> 0. MagnitudeSqr 10 -> 17,
+  Magnitude 17 -> 20, DotProduct 13 -> 14, division 1 -> 6.
+- Next useful focus is missing required vector calls (especially magnitudes,
+  DotProduct, division), rather than moving more functions to headers blindly.
+  Largest other game target families include CTask::operator new (58),
+  CPlaceable::GetPosition (32), CMatrix destructor (29).
+- 661 units, zero compile failures: 575 compiled, 86 valid objects reused;
+  parallel warmup followed by calldiff. No full match/check scripts.
+  build/calldiff.tsv is current; frozen before/current reports, comparison JSON,
+  target list, log and reproducible runner: build/calldiff-progress/.
+
+## 2026-12-09 Matrix/vector ABI consolidation (uncommitted)
+
+- Tested direct value-return bodies for Multiply3x3_MV (0x5b3260, 84 bytes),
+  Multiply3x3_VM (0x5b32c0, 84 bytes), and MultiplyMatrixWithVector
+  (0x5b3320, 93 bytes): all three independently MATCH. This proves ABI/codegen
+  compatibility, not the original source declarations or two original overloads.
+- Migrating every explicit-buffer call to a value assignment lost 15 MATCHes.
+  They belong to the MV / translated helpers, not VM. Several forward an output
+  buffer directly; their own reconstructed interfaces need investigation before
+  replacing that API. Rolled back that trial.
+- Kept VM as one const-reference/value-return function and migrated its 23 calls.
+  MV and translated helpers retain their explicit-buffer definitions. Their value
+  convenience adapters now live inline in Matrix.h; removed the duplicate
+  out-of-line wrapper bodies and unsupported original-declaration claim.
+- Focused verification: 87 units compile, 4,721 functions checked, all 2,887
+  baseline MATCHes preserved, no gains/losses. All three helper bodies MATCH;
+  22 matched helper-call relocations OK. Native arithmetic/adapter checks pass
+  ASan/UBSan. No full-tree gate. Reports and pre-task backups:
+  build/matrix-vector-api/ (before, after = rejected all-value trial, final).
+
+## 2026-12-09 Vector.h API cleanup (uncommitted)
+
+- One const API for Magnitude/Magnitude2D/MagnitudeSqr; removed MagnitudeSqrInline
+  and DotProductInline and migrated callers. Cross_OG / Func_60d090 are now the
+  behaviour-named Cross / Scale. Sum, Difference, Cross and Scale take read-only
+  references. Their original unit annotations use the new mangled signatures.
+- CrossProductTo is the explicit-destination function at 0x5b3220. CrossProduct
+  returns a value through one inline convenience wrapper; removed CrossProductV
+  and the duplicate out-of-line value wrapper. Updated typed call sites, including
+  Glass's macro. g_ca8298 is no longer declared by the vector header (only
+  Automobile.cpp owns/uses it). Header order is now by operation, not address.
+- All 124 affected units compile; all 3,420 prior MATCHes in 5,864 checked
+  functions survive, zero new MATCHes. Changed-API relocation checks: 12 OK,
+  zero mismatches. Native const/reference/output-form API harness passes ASan/
+  UBSan. No full-tree gate or game run. Reports: build/vector-cleanup/.
+
+## 2026-12-09 CVector header trials (uncommitted)
+
+- CVector arithmetic, Sum/Difference, ctor views, setters, scaling, Cross_OG,
+  magnitudes and NormaliseAndMag are now header-defined. FromMultiply3x3's inline
+  definition is in Matrix.h after CMatrix is complete. Only Normalise and
+  FromMultiply remain member bodies in src/: their trials regressed matched
+  callers (0x7597b0 / 0x5f4440 and 0x605c10), recovered on restoring them.
+- Owner accepts missing emitted bodies, but preserve previously matching callers.
+  No new full MATCH was gained. Call findings are mixed; do not describe the
+  header moves as uniform matching improvements. Focused snapshots and logs:
+  build/vector-header-audit/ (no full-match gate run, per owner's speed constraint).
+- The three identical-looking setter APIs became one behaviour-named Set.
+  0x421c80 / 0x4681d0 are identical 24-byte bodies; 0x674cf0 uses extra temporaries.
+  Original unit annotations retain all three addresses. Consolidation changes no
+  code in those units. Sum/Difference's two-input member ABI was confirmed with
+  a 37-byte exact MSVC probe; the earlier operator-copy comments were wrong.
+- Real CVector() / CVector(float,float,float) now replace Set_406ea0 / Func_404370.
+  Migrated 939 aggregate vector initializers and removed constructor-incompatible
+  overlays in CPhysical, CAESound, CColModel and CCam. Named vector fields replace
+  the old scalar-array aliases. The default ctor intentionally leaves components
+  uninitialized; old explicit zero initializations (including the partial local
+  array) remain explicit. Three-float ctor and setter remain separate APIs.
+- Constructor migration checks: 298 affected/control-flow units compile; all
+  6,886 prior MATCHes in the 11,102 checked functions survive, two gained
+  (0x413fc0, 0x66a500). No full-tree gate or game run. 32-bit sizes/offsets pass;
+  37 pinned vector globals and idle-camera data retain original bytes. Focused
+  relocation check: 82 OK, zero mismatches/unknown. ASan/UBSan constructor harness
+  passes. Matching recoveries keep component evaluation order in five callers;
+  IdleCamVector uses a three-float memcpy temporary to retain 0x89a900's MATCH.
+  Baseline copies, reports and scripts: build/vector-header-audit/constructors/.
+
 ## 2026-12-08 No `unit_*` file is left (lint rule `no-address-file-names`: 295 -> 0)
 
 Every unit file got a real name: 222 `unit_<addr>.cpp` (+ headers) were renamed, merged into neighbours or split by class

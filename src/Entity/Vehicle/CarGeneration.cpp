@@ -152,7 +152,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -201,7 +200,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -254,7 +252,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -285,7 +282,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -325,7 +321,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -368,7 +363,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -395,7 +389,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -421,7 +414,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -448,7 +440,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -477,7 +468,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -510,7 +500,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -529,7 +518,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -547,7 +535,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -564,7 +551,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -580,7 +566,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -597,7 +582,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -612,7 +596,6 @@ float PathLengthEstimate(const float* p, const float* q, float ax, float ay, flo
 static CCarPathLink* CarLink_42f(unsigned short l);
 
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -623,7 +606,6 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (slot 53 = CVehicle::GetHeightAboveRoad, 0x6f21c0): a height above its base
 static float VehHeight_431(CVehicle* v);
 
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -699,7 +681,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -750,7 +731,6 @@ float GetFactor(char v);                                                        
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 bool IsBoatModel(int id);                                                // 0x4cfad0
-CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(class CEntity* e);                                              // 0x57c410
 int Draft_42e0f0(CVehicle* veh, int a2, unsigned nodeAddress);               // 0x42e0f0
@@ -811,8 +791,8 @@ void GenerateOneRandomCar_431fb0() {
         CVehicle* v = FindPlayerVehicle(-1, false);
         float sx = 0.0f, sy = 0.0f, len = 0.0f;
         if (v) {
-            sx = v->m_moveSpeed[0];
-            sy = v->m_moveSpeed[1];
+            sx = v->m_vecMoveSpeed.x;
+            sy = v->m_vecMoveSpeed.y;
             len = sqrt(sy * sy + sx * sx);
         }
         if (v && len > 0.4) {
@@ -1188,11 +1168,11 @@ void GenerateOneRandomCar_431fb0() {
     } else
         pr.z = VehHeight_431(v) + ground;
     ((CPlaceable*)v)->SetPosnV(&pr);
-    v->m_moveSpeed[0] = 0.0f;
-    v->m_moveSpeed[1] = 0.0f;
-    v->m_moveSpeed[2] = 0.0f;
+    v->m_vecMoveSpeed.x = 0.0f;
+    v->m_vecMoveSpeed.y = 0.0f;
+    v->m_vecMoveSpeed.z = 0.0f;
     CVector sp;
-    DivideVector(&sp, &speed, 60.0f);
+    sp = ((speed) / (60.0f));
     float rvx = sp.x - ps.x, rvy = sp.y - ps.y;
     float rpx = pos.x - pc.x, rpy = pos.y - pc.y;
     unsigned char& st = v->m_typeStatus;
@@ -1242,7 +1222,7 @@ void GenerateOneRandomCar_431fb0() {
             return;
         }
     }
-    float rad = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    float rad = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     FindObjectsInRange(m ? &m->pos : ((CPlaceable*)v)->m_placement.GetPos(), rad, true, &cnt, 2, 0, false, true, true, false, false);
     if (cnt || !(rvy * rpy + rvx * rpx < 0.0)) {
         Delete_431(v);
@@ -1296,11 +1276,11 @@ void GenerateOneRandomCar_431fb0() {
             s.x = fw->x * cs;
             s.y = fw->y * cs;
             s.z = cs * fw->z;
-            v->m_moveSpeed[0] = (float)(s.x * 0.019999999552965164);
-            v->m_moveSpeed[1] = (float)(s.y * 0.019999999552965164);
-            v->m_moveSpeed[2] = (float)(0.019999999552965164 * s.z);
+            v->m_vecMoveSpeed.x = (float)(s.x * 0.019999999552965164);
+            v->m_vecMoveSpeed.y = (float)(s.y * 0.019999999552965164);
+            v->m_vecMoveSpeed.z = (float)(0.019999999552965164 * s.z);
             if ((IsPlayerInSpecialArea() || gCheatActive[31]) && (v->m_driver))
-                v->m_driver->field_478 |= 0x800;
+                v->m_driver->m_nFourthPedFlags |= 0x800;
             v->m_vehicleLowerFlagBytes[2] |= 8;
         }
     } else if (type != 0xd && type != 0x18) {

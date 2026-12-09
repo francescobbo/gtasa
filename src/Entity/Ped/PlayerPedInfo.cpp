@@ -75,7 +75,7 @@ bool GenerateDamageEvent(CPed* ped_, CEntity* by, int weapon, int damage, int pi
 void CPlayerPed::Func_627620(char underWater, float rate) {
     if (underWater && !gCheatActive[62]) {
         float loss = gTimeStep * rate;
-        if (m_playerData->m_fBreath > 0.0f && (this->field_470 & 0x100000)) {
+        if (m_playerData->m_fBreath > 0.0f && (this->m_nSecondPedFlags & 0x100000)) {
             float breath = m_playerData->m_fBreath - loss;
             m_playerData->m_fBreath = 0.0 > breath ? 0.0f : breath;
         } else {

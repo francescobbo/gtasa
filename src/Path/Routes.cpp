@@ -278,12 +278,7 @@ void* Func_468180() { return gNodeRoutePool->New(); }
 // 0x468190
 void Func_468190(CNodeRoute* route) { gNodeRoutePool->Delete(route); }
 
-// 0x4681d0
-void CVector::Func_4681d0(float a0, float a1, float a2) {
-    x = a0;
-    y = a1;
-    z = a2;
-}
+// 0x4681d0 target: ?Set@CVector@@QAEXMMM@Z
 
 // 0x4681f0
 void CCamera::Func_4681f0(char a0) { m_bCinemaCamera = a0; }

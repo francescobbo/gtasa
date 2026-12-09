@@ -51,7 +51,7 @@ CTask* CTaskComplexDie::CreateNextSubTask(CPed* p) {
     int t = m_pSubTask->GetTaskType();
     if (t <= 0xd8) {
         if (t < 0xd7 && (unsigned int)(t - 0xd4) > 1) return 0;
-        p->field_474 |= 0x100;
+        p->m_nThirdPedFlags |= 0x100;
         return 0;
     }
     if (t != 0x2c0) return 0;
@@ -103,7 +103,7 @@ CTask* CTaskComplexDie::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     // draft: the original runs an SEH frame around this (not modelled here)
     SayDeathSample(p);
-    if (m_nWeaponType == 0x35 && (ped->m_nPedFlags & 0x100) && !(ped->field_478 & 0x80)) {
+    if (m_nWeaponType == 0x35 && (ped->m_nPedFlags & 0x100) && !(ped->m_nFourthPedFlags & 0x80)) {
         CVehicle* veh = ped->m_pVehicle;
         if (!veh || (veh->m_nVehicleSubType != 4 && veh->m_nVehicleSubType != 3)) {
             return new CTaskComplexLeaveCar(veh, 0, 0, 0, 1);

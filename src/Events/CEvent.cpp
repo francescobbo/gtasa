@@ -685,7 +685,7 @@ bool CEventBuildingCollision::AffectsPed(void* p) {
         return false;
     if (ped->m_attachedTo)
         return false;
-    CVector normal = {m_impactNormal[0], m_impactNormal[1], 0.0f};
+    CVector normal = CVector(m_impactNormal[0], m_impactNormal[1], 0.0f);
     normal.Normalise();
     const CVector& forward = ped->m_matrix->up;
     float facing = forward.x * normal.x + forward.y * normal.y + forward.z * normal.z;
@@ -1684,7 +1684,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(CPedGroup* group) {
 bool CEventAcquaintancePed::AffectsPed(void* ped) {
     if (!m_AcquaintancePed)
         return false;
-    if (((CPed*)ped)->field_730 || !ALIVE(ped) || !m_AcquaintancePed->IsAlive())
+    if (((CPed*)ped)->m_pFire || !ALIVE(ped) || !m_AcquaintancePed->IsAlive())
         return false;
     return !PedsInSameGroup((CPed*)ped, m_AcquaintancePed);
 }
@@ -1797,7 +1797,7 @@ bool CEventKnockOffBike::AffectsPed(void* p) {
     CVehicle* bike = (CVehicle*)field_38;
     if (bike && bike->m_status == 12)
         return false;
-    if ((ped->field_474 & 0x18000000) == 0x08000000 && !field_35_b1)
+    if ((ped->m_nThirdPedFlags & 0x18000000) == 0x08000000 && !field_35_b1)
         return false;
 
     if (!bike)
@@ -1845,22 +1845,22 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
     switch ((signed char)field_36) {
         case 0:
         case 0x37:
-            ped->m_moveSpeed[0] = field_c.x;
-            ped->m_moveSpeed[1] = field_c.y;
-            ped->m_moveSpeed[2] = field_c.z;
+            ped->m_vecMoveSpeed.x = field_c.x;
+            ped->m_vecMoveSpeed.y = field_c.y;
+            ped->m_vecMoveSpeed.z = field_c.z;
             ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)field_38);
             return 0xbf;
         case 0x31: {
-            ped->m_moveSpeed[0] = field_c.x;
+            ped->m_vecMoveSpeed.x = field_c.x;
             float scale = -0.3f;
-            ped->m_moveSpeed[1] = field_c.y;
-            ped->m_moveSpeed[2] = field_c.z;
+            ped->m_vecMoveSpeed.y = field_c.y;
+            ped->m_vecMoveSpeed.z = field_c.z;
             if (((CVehicle*)field_38)->m_nVehicleSubType == 10)
                 scale = -0.2f;
             float f = scale * massRatio * field_24;
             ped->ApplyMoveForceXYZ(f * field_18.x, field_18.y * f, 0.0f);
             float hi = ((CVehicle*)field_38)->m_nVehicleSubType == 10 ? 6.0f : 5.0f;
-            ped->m_moveSpeed[2] = (float)(RandomFloat(3.0f, hi) / 70.0 + ped->m_moveSpeed[2]);
+            ped->m_vecMoveSpeed.z = (float)(RandomFloat(3.0f, hi) / 70.0 + ped->m_vecMoveSpeed.z);
             ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)field_38);
             switch ((signed char)field_34) {
                 case 0: anim = 0x1a; break;
@@ -1868,24 +1868,24 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
                 case 2: anim = 0x18; break;
                 case 3: anim = 0x16; break;
             }
-            ped->field_470 |= 0x80000000;
+            ped->m_nSecondPedFlags |= 0x80000000;
             ped->IsPlayer(); // sic: result unused
             return anim;
         }
         case 0x35: {
             anim = 0x78;
-            float x = (float)(veh->m_moveSpeed[0] * 0.2);
-            float y = (float)(veh->m_moveSpeed[1] * 0.2);
-            ped->m_moveSpeed[0] = x;
-            ped->m_moveSpeed[1] = y;
-            ped->m_moveSpeed[2] = 0.0f;
+            float x = (float)(veh->m_vecMoveSpeed.x * 0.2);
+            float y = (float)(veh->m_vecMoveSpeed.y * 0.2);
+            ped->m_vecMoveSpeed.x = x;
+            ped->m_vecMoveSpeed.y = y;
+            ped->m_vecMoveSpeed.z = 0.0f;
             ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)field_38);
             return anim;
         }
         case 0x36: {
-            ped->m_moveSpeed[0] = field_c.x;
-            ped->m_moveSpeed[1] = field_c.y;
-            ped->m_moveSpeed[2] = field_c.z;
+            ped->m_vecMoveSpeed.x = field_c.x;
+            ped->m_vecMoveSpeed.y = field_c.y;
+            ped->m_vecMoveSpeed.z = field_c.z;
             double f = massRatio * -0.3 * field_24;
             float z = RandomFloat(3.0f, 5.0f);
             ped->ApplyMoveForceXYZ((float)(f * field_18.x), (float)(field_18.y * f), z);
@@ -1897,11 +1897,11 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
                 case 3: anim = 0x16; break;
             }
             if (!keepFlag)
-                ped->field_470 |= 0x80000000;
+                ped->m_nSecondPedFlags |= 0x80000000;
             return anim;
         }
         default: {
-            float* s = veh->m_moveSpeed;
+            float* s = (&veh->m_vecMoveSpeed.x);
             switch ((signed char)field_34) {
                 case 0:
                     anim = 0x6a;
@@ -1912,31 +1912,31 @@ int CEventKnockOffBike::CalcForcesAndAnims(CPed* ped) {
                 case 1:
                 case 2:
                     if (s[1] * s[1] + s[0] * s[0] + s[2] * s[2] <= 0.09f) {
-                        ped->m_moveSpeed[0] = s[0];
-                        ped->m_moveSpeed[1] = s[1];
-                        ped->m_moveSpeed[2] = s[2];
+                        ped->m_vecMoveSpeed.x = s[0];
+                        ped->m_vecMoveSpeed.y = s[1];
+                        ped->m_vecMoveSpeed.z = s[2];
                         anim = 0x16;
                         PushOffVehicle(ped, (CVehicle*)field_38, 8.0, 4.0);
                     } else {
                         anim = 0x19;
-                        ped->m_moveSpeed[0] = (float)(s[0] * 0.3f);
-                        ped->m_moveSpeed[1] = (float)(s[1] * 0.3f);
-                        ped->m_moveSpeed[2] = (float)(s[2] * 0.3f);
+                        ped->m_vecMoveSpeed.x = (float)(s[0] * 0.3f);
+                        ped->m_vecMoveSpeed.y = (float)(s[1] * 0.3f);
+                        ped->m_vecMoveSpeed.z = (float)(s[2] * 0.3f);
                         PushOffVehicle(ped, (CVehicle*)field_38, 6.0, 5.0);
                     }
                     return anim;
                 case 3:
                     if (s[1] * s[1] + s[0] * s[0] + s[2] * s[2] <= 0.09f) {
-                        ped->m_moveSpeed[0] = s[0];
-                        ped->m_moveSpeed[1] = s[1];
-                        ped->m_moveSpeed[2] = s[2];
+                        ped->m_vecMoveSpeed.x = s[0];
+                        ped->m_vecMoveSpeed.y = s[1];
+                        ped->m_vecMoveSpeed.z = s[2];
                         anim = 0x17;
                         PushOffVehicle(ped, (CVehicle*)field_38, -8.0, 4.0);
                     } else {
                         anim = 0x1b;
-                        ped->m_moveSpeed[0] = (float)(s[0] * 0.3f);
-                        ped->m_moveSpeed[1] = (float)(s[1] * 0.3f);
-                        ped->m_moveSpeed[2] = (float)(s[2] * 0.3f);
+                        ped->m_vecMoveSpeed.x = (float)(s[0] * 0.3f);
+                        ped->m_vecMoveSpeed.y = (float)(s[1] * 0.3f);
+                        ped->m_vecMoveSpeed.z = (float)(s[2] * 0.3f);
                         PushOffVehicle(ped, (CVehicle*)field_38, -6.0, 5.0);
                     }
                     break;
@@ -2468,7 +2468,7 @@ CEventCarUpsideDown::~CEventCarUpsideDown() {
 // 0x4b96f0
 bool CEventCarUpsideDown::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->IsPlayer() && (ped->field_478 & 0x20000) && (ped->m_nPedFlags & 0x100) && (ped->m_createdBy != 2 || (ped->m_pVehicle && (ped->m_pVehicle)->m_nVehicleType != 5))) {
+    if (!ped->IsPlayer() && (ped->m_nFourthPedFlags & 0x20000) && (ped->m_nPedFlags & 0x100) && (ped->m_createdBy != 2 || (ped->m_pVehicle && (ped->m_pVehicle)->m_nVehicleType != 5))) {
         int type = (ped->m_pVehicle)->m_nVehicleType;
         if (type != 9 && type != 2)
             return ped->IsAlive();
@@ -2559,7 +2559,7 @@ float CEventEditableResponse::Func_4ba280(CPed* entity, CVector* pos) {
     float dist = 1000.0f;
     if (GetEventType() == 62) {
         CVector* p = &((CEventSoundQuiet*)this)->m_position;
-        CVector d = {pos->x - p->x, pos->y - p->y, pos->z - p->z};
+        CVector d = CVector(pos->x - p->x, pos->y - p->y, pos->z - p->z);
         dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
         if (!(1.0f <= dist))
             dist = 1.0f;
@@ -2567,7 +2567,7 @@ float CEventEditableResponse::Func_4ba280(CPed* entity, CVector* pos) {
         CEntity* e = GetSourceEntity();
         CMatrix* m = e->m_matrix;
         CVector* p = m ? &m->pos : e->m_placement.GetPos();
-        CVector d = {pos->x - p->x, pos->y - p->y, pos->z - p->z};
+        CVector d = CVector(pos->x - p->x, pos->y - p->y, pos->z - p->z);
         dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
         if (!(1.0f <= dist))
             dist = 1.0f;
@@ -2890,7 +2890,7 @@ bool CEventDamage::AffectsPed(void* p) {
         return false;
     if (ped == FindPlayerPed(-1) && (FindPlayerPed(-1)->m_playerData->m_nPlayerFlags & 0x10) == 0)
         return false;
-    if (ev->m_weaponType == 0x35 && (((CPed*)ped)->field_470 & 0x100000) == 0)
+    if (ev->m_weaponType == 0x35 && (((CPed*)ped)->m_nSecondPedFlags & 0x100000) == 0)
         return false;
     if (ped == FindPlayerPed(-1)) {
         by = ev->m_pSourceEntity;
@@ -2910,7 +2910,7 @@ bool CEventDamage::AffectsPed(void* p) {
             ev->m_weaponType != 0x33 && ((CPed*)ped)->m_fHealth > 0.0f)
             return false;
     }
-    if (((CPed*)ped)->field_478 & 1) {
+    if (((CPed*)ped)->m_nFourthPedFlags & 1) {
         CWeaponInfo* rowp = GetWeaponInfo_7771e0(ev->m_weaponType, 1);
         if (rowp->fireType == 1) {
             int s = ev->m_pedPieceType;
@@ -3219,7 +3219,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
         return;
     }
     hi6 = (t == 0x18 || t == 0x19 || t == 0x1a || t == 0x1b || t == 0x21);
-    if (p->field_478 & 4)
+    if (p->m_nFourthPedFlags & 4)
         hi6 = false;
     if (ev->m_pSourceEntity && ((char)ev->m_pSourceEntity->m_typeStatus & 7) == 3) {
         c = (CTaskSimpleFight*)Func_61d2d0_4bb((CPed*)ev->m_pSourceEntity);
@@ -3251,7 +3251,7 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
                     if (p->IsPlayer())
                         bVar14 = false;
                 }
-                if ((p->field_478 & 4) == 0 && (p->m_nPedFlags & 0x4000000) == 0 &&
+                if ((p->m_nFourthPedFlags & 4) == 0 && (p->m_nPedFlags & 0x4000000) == 0 &&
                     (intptr_t)p->m_attachedTo == 0 && bVar14 && ev->m_pSourceEntity != 0) {
                     strength = 5.0f;
                 } else if (t > 8 || 15.0 <= p->m_fHealth) {
@@ -3302,7 +3302,7 @@ L_bdcd:
     }
     X = t < 0x16 || t > 0x21 || (hi6 && !p->IsPlayer()) ||
         ((!p->IsPlayer() || hi6) && hi534 < 2 && (p->m_nPedFlags & 0x4000000) == 0 &&
-         (p->field_478 & 4) == 0);
+         (p->m_nFourthPedFlags & 4) == 0);
     cc = ev->m_ucDirection;
     if (X) {
         if (p->IsPlayer() && t > 0x15) {
@@ -3408,7 +3408,7 @@ bool CEventDeadPed::AffectsPed(void* ped) {
     float* dp = PosOf_4bc((CEntity*)dead);
     float d[3] = {dp[0] - pp[0], dp[1] - pp[1], dp[2] - pp[2]};
     float dist2 = d[2] * d[2] + d[1] * d[1] + d[0] * d[0];
-    if (!(dead->field_474 & 0x100))
+    if (!(dead->m_nThirdPedFlags & 0x100))
         return dist2 < (float)400.0;
     // dead's flagged case: the ped's entity must face the dead one, then the distance band
     float dot = DotProduct(((CPed*)ped)->m_matrix->up, *(CVector*)d);
@@ -3561,7 +3561,7 @@ bool CEventKnockOffBike::SetPedSafePosition(CPed* ped) {
     }
     p->m_ignoredCollisionEntity = bike;
 done:
-    p->field_470 |= 0x80000000u;
+    p->m_nSecondPedFlags |= 0x80000000u;
     if (p->m_standingOnEntity) {
         (p->m_standingOnEntity)->CleanUpOldReference(&p->m_standingOnEntity);
         p->m_standingOnEntity = nullptr;
@@ -3684,7 +3684,7 @@ bool CEventSoundQuiet::AffectsPed(void* ped) {
         return false;
     CEventSoundQuiet* cur = (CEventSoundQuiet*)((CPed*)ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
     if (cur && cur->GetEventType() == 62 && cur->GetSourceEntity() == GetSourceEntity()) {
-        CVector d = {m_position.x - cur->m_position.x, m_position.y - cur->m_position.y, m_position.z - cur->m_position.z};
+        CVector d = CVector(m_position.x - cur->m_position.x, m_position.y - cur->m_position.y, m_position.z - cur->m_position.z);
         if (m_startTimeInMs - cur->m_startTimeInMs >= 2000 && !(d.MagnitudeSqr() <= 1.0f))
             return true;
         m = ((CPed*)ped)->m_matrix;

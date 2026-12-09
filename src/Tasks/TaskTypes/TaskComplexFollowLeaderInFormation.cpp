@@ -211,7 +211,7 @@ static inline CVector Sub_6c5(CVector* a, CVector* b) {
 // the leader's vehicle's bounding radius (model info +0x14 col model, +0x24)
 static inline float VehicleRadius_6c5(CPed* leader) {
     CVehicle* veh = leader->m_pVehicle;
-    return gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    return gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
 }
 
 int RandomRange(int lo, int hi);                                                  // 0x407320
@@ -334,7 +334,7 @@ CTask* CTaskComplexFollowLeaderInFormation::ControlSubTask(CPed* p) {
             sub = CreateFirstSubTask(ped);
     } else if (m_pSubTask->GetTaskType() == 202 || m_pSubTask->GetTaskType() == 203) {
         CVector d = Sub_6c5(Pos_6c5(p), Pos_6c5(m_Leader));
-        if (d.MagnitudeSqrInline() < m_MaxDist * m_MaxDist)
+        if (d.MagnitudeSqr() < m_MaxDist * m_MaxDist)
             sub = NewSeek_6c5(this);
     }
     return sub;
@@ -429,7 +429,7 @@ CTask* CTaskComplexFollowPedFootsteps::CreateNextSubTask(CPed* p) {
             CVector* o = Pos_6c3(ped);
             CVector* t = Pos_6c3((CEntity*)m_TargetPed);
             CVector d = V3(t->x - o->x, t->y - o->y, t->z - o->z);
-            if (1.4f < d.MagnitudeSqrInline())
+            if (1.4f < d.MagnitudeSqr())
                 return CreateSubTask(907, ped);
             return CreateSubTask(203, ped);
         }
@@ -448,7 +448,7 @@ CTask* CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed* p) {
     CVector* o = Pos_6c3(ped);
     CVector* t = Pos_6c3((CEntity*)m_TargetPed);
     CVector d = V3(t->x - o->x, t->y - o->y, t->z - o->z);
-    if (1.4f < d.MagnitudeSqrInline())
+    if (1.4f < d.MagnitudeSqr())
         return CreateSubTask(907, ped);
     return CreateSubTask(203, ped);
 }

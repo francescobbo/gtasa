@@ -290,7 +290,7 @@ static CPhysical* PoolAt_46a3(P* p, int h) {
     int i = h >> 8;
     if ((char)((unsigned char*)p->flags)[i] != (char)h)
         return 0;
-    return &p->objects[i];
+    return (CPhysical*)&p->objects[i];
 }
 CStuckCarCheck gStuckCars;  // 0xb08408
 unsigned char g_9435be = 1; // 0x9435be
@@ -507,7 +507,7 @@ void CMissionCleanup::Process() {
     ((CPed*)gPlayerInfos[0].m_ped)->Func_6298c0(0);
     ((CPed*)gPlayerInfos[0].m_ped)->Func_627140();
     gPlayerInfos[0].m_ped->m_playerData->m_nScriptLimitToGangSize = 0x63;
-    gPlayerInfos[0].m_ped->field_734 = 1.0f;
+    gPlayerInfos[0].m_ped->m_fireDmgMult = 1.0f;
     // the original stores these as one word (0x46d6b5)
     gPlayerInfos[0].m_PlayerData.m_nFadeDrunkenness = 1;
     gPlayerInfos[0].m_PlayerData.m_nDrugLevel = 0;

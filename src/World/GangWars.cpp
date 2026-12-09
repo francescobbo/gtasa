@@ -639,7 +639,7 @@ void Func_4473c0() {
     while (i != 0) {
         i--;
         if (!pool->flags[i].free) {
-            CPed* ped = &pool->objects[i];
+            CPed* ped = ((CPed*)(&pool->objects[i]));
             if (ped && !ped->IsPlayer()) {
                 int pedType = ped->m_pedType;
                 if (pedType == 4 || pedType == 5) {
@@ -660,7 +660,7 @@ void TellGangMembersTo(int mode) {
     while (i != 0) {
         i--;
         if (!pool->flags[i].free) {
-            CPed* ped = &pool->objects[i];
+            CPed* ped = ((CPed*)(&pool->objects[i]));
             if (ped && !ped->IsPlayer()) {
                 int pedType = ped->m_pedType;
                 if (pedType < 7 || pedType > 0x10 || pedType == 8) {
@@ -779,13 +779,13 @@ bool CreateAttackWave(int difficulty, int wave) {
     }
 
     bool spawnedAny = false;
-    CVector prevSpawn = {999999.9f, 999999.9f, 999999.9f};
+    CVector prevSpawn = CVector(999999.9f, 999999.9f, 999999.9f);
     int curGang = gGangIndex;
 
     for (int side = 0; side < 2; side++) {
         bool foundNode = false;
         curGang = (side == 0) ? gGangIndex : g_9e25f0;
-        CVector spawnPos = {0.0f, 0.0f, 0.0f};
+        CVector spawnPos = CVector(0.0f, 0.0f, 0.0f);
         for (int tries = 0; tries < 20; tries++) {
             unsigned short nodeA[2] = {0xffff, 0};
             unsigned short nodeB[2] = {0xffff, 0};
@@ -810,7 +810,7 @@ bool CreateAttackWave(int difficulty, int wave) {
         }
         if (foundNode) {
             prevSpawn = spawnPos;
-            CVector perp = {playerPos.y - spawnPos.y, spawnPos.x - playerPos.x, 0.0f};
+            CVector perp = CVector(playerPos.y - spawnPos.y, spawnPos.x - playerPos.x, 0.0f);
             perp.Normalise();
             float step = (float)1.2000000476837158;
             perp.x *= step;
@@ -841,7 +841,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                         int chosenWeap = (RandomFloat(-0.3f, 1.3f) <= g_9e2620) ? weap2 : weap1;
                         ((CPed*)newPed)->GiveWeapon(chosenWeap, 5000, 0);
                         ((CPed*)newPed)->SetCurrentWeapon(chosenWeap);
-                        newPed->field_474 |= 0x3000u;
+                        newPed->m_nThirdPedFlags |= 0x3000u;
                         newPed->m_nWeaponAccuracy = (unsigned char)(int)(g_9e2620 * (float)25.0 + (float)70.0);
                         newPed->m_fMaxHealth = 1.2e+02f;
                         newPed->m_fHealth = 1.2e+02f;
@@ -916,7 +916,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                     int blip = SetEntityBlip(2, (int)gPedPool->GetFlagsByte(poolIdx) + (poolIdx << 8), color, 2, "CODEGW3");
                     ChangeBlipScale(blip, 3);
                     ChangeBlipColour(blip, color);
-                    driver->field_474 |= 0x2000u;
+                    driver->m_nThirdPedFlags |= 0x2000u;
                 }
             }
         }
@@ -1003,7 +1003,7 @@ bool CreateDefendingGroup(int unused) {
                     ((CPed*)newPed)->SetCurrentWeapon(0x1d);
                     break;
             }
-            newPed->field_474 |= 0x3000u;
+            newPed->m_nThirdPedFlags |= 0x3000u;
             int poolIdx = gPedPool->GetIndex(newPed);
             unsigned int color =
                 (((unsigned int)gGangColR[gGangIndex] << 24) |
@@ -1031,7 +1031,7 @@ bool CreateDefendingGroup(int unused) {
         if ((float)sqrt(cdx * cdx + cdy * cdy) > (float)25.0) {
             int carModel = Func_632290(gGangIndex);
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
-                CVector dir = {cPos.y - nodePos.y, nodePos.x - cPos.x, 0.0f};
+                CVector dir = CVector(cPos.y - nodePos.y, nodePos.x - cPos.x, 0.0f);
                 dir.Normalise();
                 CVehicle* veh = CreateCar(carModel, cPos, false);
                 veh->m_matrix->up = dir;
@@ -1064,11 +1064,11 @@ bool AttackWaveOvercome() {
     while (i != 0) {
         i--;
         if (!pool->flags[i].free) {
-            CPed* ped = &pool->objects[i];
-            if (ped && (ped->field_474 & 0x1000)) {
+            CPed* ped = ((CPed*)(&pool->objects[i]));
+            if (ped && (ped->m_nThirdPedFlags & 0x1000)) {
                 int state = ped->m_pedState;
                 if (state == 0x37 || state == 0x36) {
-                    ped->field_474 &= 0xffffefffu;
+                    ped->m_nThirdPedFlags &= 0xffffefffu;
                     ped->SetCharCreatedBy(1);
                 } else {
                     alive++;
@@ -1099,14 +1099,14 @@ int ReleasePedsInAttackWave(char blips, char wander) {
         i--;
         CPed* p = 0;
         if (!pool->flags[i].free) {
-            p = &pool->objects[i];
-            if (p && (p->field_474 & 0x1000)) {
-                p->field_474 &= ~0x1000u;
+            p = ((CPed*)(&pool->objects[i]));
+            if (p && (p->m_nThirdPedFlags & 0x1000)) {
+                p->m_nThirdPedFlags &= ~0x1000u;
                 p->SetCharCreatedBy(1);
                 count++;
                 int idx = gPedPool->GetIndex(p);
                 ClearBlip(2, gPedPool->GetFlagsByte(idx) + (idx << 8));
-                p->field_474 &= ~0x2000u;
+                p->m_nThirdPedFlags &= ~0x2000u;
                 if (wander) {
                     CEventScriptCommand ev(3, GetWanderTaskByPedType(p), false);
                     p->m_intelligence->GetEventGroup()->Add(&ev, 0);
@@ -1114,10 +1114,10 @@ int ReleasePedsInAttackWave(char blips, char wander) {
                 }
             }
         }
-        if (blips && p && (p->field_474 & 0x2000)) {
+        if (blips && p && (p->m_nThirdPedFlags & 0x2000)) {
             int idx = gPedPool->GetIndex(p);
             ClearBlip(2, gPedPool->GetFlagsByte(idx) + (idx << 8));
-            p->field_474 &= ~0x2000u;
+            p->m_nThirdPedFlags &= ~0x2000u;
         }
     }
     return count;

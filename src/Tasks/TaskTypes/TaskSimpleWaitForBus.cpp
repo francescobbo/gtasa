@@ -26,7 +26,7 @@ bool CTaskSimpleWaitForBus::ProcessPed(CPed* p) {
     do {
         CVehicle* veh = (CVehicle*)intel->m_vehicleScanner.m_apEntities[i]; // the vehicle scanner finds vehicles
         if (veh && (veh->m_vehicleFlagBytes[1] & 2)) {
-            float* mv = veh->m_moveSpeed;
+            float* mv = (&veh->m_vecMoveSpeed.x);
             float sq = mv[1] * mv[1] + mv[0] * mv[0] + mv[2] * mv[2];
             if (sq < 0.0001 && veh->m_nNumPassengers < (int)veh->m_nMaxPassengers - 1) {
                 m_bus = veh;

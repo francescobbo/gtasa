@@ -13,12 +13,8 @@
 
 #include "Ped.h"
 #include "Wanted.h"
-#include "Speech.h"
-#include "PedModelInfo.h"
-#include "Matrix.h"
 #include "PedIntelligence.h"
 #include "AEAudioEntity.h"
-#include "BaseModelInfo.h"
 #include "AESound.h"
 #include "Vehicle.h"
 #include "Weapon.h"
@@ -57,7 +53,7 @@ void Func_4f1f50() {
         return;
     short* state = gScannerSlotStateWords.state;
     for (int i = 0; i < 5; i++) {
-        short* r = (short*)gScannerCurrentReport + i * 2;
+        short* r = gScannerCurrentReport + i * 2;
         if (state[i] == 0) {
             if (r[0] < 0 || r[1] < 0)
                 state[i] = 1;
@@ -97,7 +93,7 @@ void CAEPoliceScannerAudioEntity::Reset() {
 // 0x4f21f0
 void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
     CAESound s;
-    CVector origin = {0.0f, 1.0f, 0.0f};
+    CVector origin = CVector(0.0f, 1.0f, 0.0f);
     short* state = gScannerSlotStateWords.state;
     short i;
     for (i = 0; i < 5; i++)
@@ -173,7 +169,7 @@ void PopulateScannerDialogueLists(int* a, int* b) {
 // 0x4f1e40
 void CAEPoliceScannerAudioEntity::PrepSlots() {
     short* state = gScannerSlotStateWords.state;
-    short* r = (short*)gScannerCurrentReport;
+    short* r = gScannerCurrentReport;
     if (!r)
         return;
     unsigned n = 5;
@@ -394,7 +390,7 @@ void CAEPoliceScannerAudioEntity::Service() {
 // a report sound: ended (or near its end, unless sfx bank 0x25) the next one starts; a cut report fades
 // 0x4f2820
 void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
-    short pos = (short)playPos;
+    short pos = playPos;
     if (pos == -1) {
         g_bf130c = 0;
         if (g_bf1308) {

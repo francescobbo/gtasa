@@ -15,7 +15,7 @@ CTask* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
         return CTaskComplexKillPedOnFoot::CreateFirstSubTask(p);
     if (m_PedToKill)
         (void)(1.0f > m_PedToKill->m_fHealth); // sic: the compare result is dropped (fld1/fcomp/fnstsw only)
-    (p)->field_474 &= 0xffbfffff;
+    (p)->m_nThirdPedFlags &= 0xffbfffff;
     return 0;
 }
 
@@ -53,7 +53,7 @@ CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     } else if (inRange) {
         CVector* pp = Func_64cf70_pos(p);
         CVector* pa = Func_64cf70_pos(m_PedToKill);
-        CVector v = {pa->x - pp->x, pa->y - pp->y, pa->z - pp->z};
+        CVector v = CVector(pa->x - pp->x, pa->y - pp->y, pa->z - pp->z);
         v.Normalise();
         CMatrix* m = p->m_matrix;
         float dot = m->up.y * v.y + m->up.x * v.x + m->up.z * v.z;

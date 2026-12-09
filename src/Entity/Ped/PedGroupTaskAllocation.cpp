@@ -132,15 +132,9 @@ int CTaskComplexBeStill::GetTaskType() { return 274; }
 
 // 0x611da0 target: ??_GCTaskComplexBeStill@@UAEPAXI@Z
 
-// 0x611e80
-CTaskSimpleWaitUntilLeaderAreaCodesMatch::CTaskSimpleWaitUntilLeaderAreaCodesMatch(CPed* leader)
-    : CTaskSimpleWaitUntilAreaCodesMatch(leader) {
-    field_24 = 0;
-    leader_task_found = 0;
-}
+// 0x611e80 target: ??0CTaskSimpleWaitUntilLeaderAreaCodesMatch@@QAE@PAVCPed@@@Z
 
-// 0x611eb0
-CTaskSimpleWaitUntilLeaderAreaCodesMatch::~CTaskSimpleWaitUntilLeaderAreaCodesMatch() {}
+// 0x611eb0 target: ??1CTaskSimpleWaitUntilLeaderAreaCodesMatch@@UAE@XZ
 
 // 0x611ec0
 CTask* CTaskSimpleWaitUntilLeaderAreaCodesMatch::Clone() { return new CTaskSimpleWaitUntilLeaderAreaCodesMatch(m_pedToWaitFor); }
@@ -904,22 +898,22 @@ void CPedGroupMembership::RemoveMember(int i) {
     if (*slot)
         (*slot)->CleanUpOldReference((CEntity**)slot);
     if (!(*slot)->IsPlayer()) {
-        if ((*slot)->field_474 & 0x2000) {
+        if ((*slot)->m_nThirdPedFlags & 0x2000) {
             ClearBlip(2, gPedPool->GetRef(*slot));
-            (*slot)->field_474 &= ~0x2000u;
+            (*slot)->m_nThirdPedFlags &= ~0x2000u;
         }
         ((*slot)->m_intelligence)->RestorePedDecisionMakerType();
         if (leader && leader->m_playerData)
-            (*slot)->field_470 |= 0x100000;
+            (*slot)->m_nSecondPedFlags |= 0x100000;
     }
     *slot = 0;
 }
 
 // 0x613c10
 void CPedGroupMembership::AddFollower(CPed* p) {
-    p->field_474 &= ~0x2000000;
+    p->m_nThirdPedFlags &= ~0x2000000;
     if (leader && leader->m_playerData)
-        p->field_470 &= ~0x100000;
+        p->m_nSecondPedFlags &= ~0x100000;
     for (int i = 0; i < 7; i++)
         if (members[i] == p)
             return;

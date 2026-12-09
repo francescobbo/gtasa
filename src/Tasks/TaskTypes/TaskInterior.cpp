@@ -400,7 +400,7 @@ CTask* CTaskInteriorSitAtDesk::Clone() {
 
 // 0x6a1670
 CTask* CTaskInteriorBeInHouse::CreateNextSubTask(CPed* ped) {
-    ped->field_474 |= 0x80;
+    ped->m_nThirdPedFlags |= 0x80;
     int time;
     PickInteriorInfo(ped, &time);
     return new CTaskInteriorUseInfo(m_IntInfo, m_Int, time, 0);
@@ -415,7 +415,7 @@ CTask* CTaskInteriorBeInHouse::CreateFirstSubTask(CPed* ped) {
 
 // 0x6a17b0
 CTask* CTaskInteriorBeInOffice::CreateNextSubTask(CPed* ped) {
-    ped->field_474 |= 0x80;
+    ped->m_nThirdPedFlags |= 0x80;
     int time;
     GetInfoForPedToUse(&time);
     return new CTaskInteriorUseInfo(m_CurrIntInfo, m_CurrInt, time, 0);
@@ -603,8 +603,8 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t* info) {
     d.x = n.x * len;
     d.y = n.y * len;
     d.z = n.z * len;
-    ped->field_4d8 = d.x * right.x + d.y * right.y + d.z * right.z;
-    ped->field_4dc = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
+    ped->m_fAnimMovingShiftLocalX = d.x * right.x + d.y * right.y + d.z * right.z;
+    ped->m_fAnimMovingShiftLocalY = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
     ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(info->dir.x, info->dir.y, 0.0f, 0.0f));
 }
 // 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAVCTask@@PAVCPed@@@Z

@@ -161,7 +161,7 @@ bool Func_638bc0(CEntity* e) {
     float dz = bc->z - pp->z;
     float d = sqrt(dx * dx + dy * dy + dz * dz);
     CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
-    if (col->m_boundSphereRadius + 30.0 > d)
+    if (col->m_boundSphere.m_radius + 30.0 > d)
         return true;
     return false;
 }
@@ -293,7 +293,7 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             if (!e) return false;
             CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
             CPointList rr;
-            CFormation::FindCoverPointsBehindBox(&rr, from[0], from[1], from[2], e->m_matrix, &col->m_boundSphereCenter,
+            CFormation::FindCoverPointsBehindBox(&rr, from[0], from[1], from[2], e->m_matrix, &col->m_boundSphere.m_center,
                         &col->m_vecMin, &col->m_vecMax, 1000000.0f);
             if (rr.count != 2) return false;
             CVector* p = who->m_matrix ? &who->m_matrix->pos : (CVector*)&who->m_placement;
@@ -632,16 +632,16 @@ unsigned int Func_6382a0(unsigned short* param_1, int param_2, CVector* param_3,
                     param_6 + (param_9 - param_6) * t,
                     param_7 + (param_10 - param_7) * t,
                 };
-                CVector ab = {b->x - a->x, b->y - a->y, b->z - a->z};
-                CVector bc = {c->x - b->x, c->y - b->y, c->z - b->z};
-                CVector ca = {a->x - c->x, a->y - c->y, a->z - c->z};
-                CVector pa = {p[0] - a->x, p[1] - a->y, p[2] - a->z};
-                CVector pb = {p[0] - b->x, p[1] - b->y, p[2] - b->z};
-                CVector pc = {p[0] - c->x, p[1] - c->y, p[2] - c->z};
+                CVector ab = CVector(b->x - a->x, b->y - a->y, b->z - a->z);
+                CVector bc = CVector(c->x - b->x, c->y - b->y, c->z - b->z);
+                CVector ca = CVector(a->x - c->x, a->y - c->y, a->z - c->z);
+                CVector pa = CVector(p[0] - a->x, p[1] - a->y, p[2] - a->z);
+                CVector pb = CVector(p[0] - b->x, p[1] - b->y, p[2] - b->z);
+                CVector pc = CVector(p[0] - c->x, p[1] - c->y, p[2] - c->z);
                 CVector c1, c2, c3;
-                CrossProduct(&c1, &ab, &pa); // 0x5b3220 (the original calls it 3 times here)
-                CrossProduct(&c2, &bc, &pb);
-                CrossProduct(&c3, &ca, &pc);
+                c1 = CrossProduct(ab, pa); // 0x5b3220 (the original calls it 3 times here)
+                c2 = CrossProduct(bc, pb);
+                c3 = CrossProduct(ca, pc);
                 float d1 = n->x * c1.x + n->y * c1.y + n->z * c1.z;
                 float d2 = n->x * c2.x + n->y * c2.y + n->z * c2.z;
                 float d3 = n->x * c3.x + n->y * c3.y + n->z * c3.z;

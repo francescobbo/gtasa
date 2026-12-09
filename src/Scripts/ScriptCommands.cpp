@@ -816,7 +816,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xa1: { // set char coordinates (char, x, y, z)
             CollectParameters(4);
-            CVec_46e2 pos = {ScriptParamF(1), ScriptParamF(2), ScriptParamF(3)};
+            CVec_46e2 pos = CVector(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3));
             this->SetCharCoordinates(gPedPool->GetAtRef(gScriptParams[0].iParam), pos, true, true);
             return 0;
         }
@@ -842,7 +842,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xa5: { // create car (model, x, y, z) -> handle
             CollectParameters(4);
-            CVec_46e2 pos = {ScriptParamF(1), ScriptParamF(2), ScriptParamF(3)};
+            CVec_46e2 pos = CVector(ScriptParamF(1), ScriptParamF(2), ScriptParamF(3));
             CVehiclePoolSlot* veh = (CVehiclePoolSlot*)CreateCar(gScriptParams[0].iParam, pos, missionCleanup != 0);
             ObjectPool<CVehiclePoolSlot>* vp = gVehiclePool;
             int i = vp->GetIndex(veh);

@@ -48,7 +48,6 @@
 #include "MouseState.h"
 
 class CEntity;
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);        // 0x5b3220
 // the bike put on the ground: vertical line tests (5 above to 5 below) under its front (col max y) and
 // rear (col min y) ends give the wheels' surfaces (+0x544 / +0x570), the touched entity (+0x48c, its
 // +0x1c bits 30 / 31 copied) and heights; the matrix pitched to them, the position halfway plus the
@@ -59,7 +58,7 @@ void CBike::PlaceOnRoadProperly() {
     float front = GetColModel()->m_vecMax.y;
     float rear = -GetColModel()->m_vecMin.y;
     CMatrixLink* m = this->m_matrix;
-    CVector fwd = {m->up.x, m->up.y, m->up.z};
+    CVector fwd = CVector(m->up.x, m->up.y, m->up.z);
     float* pos = m ? &m->pos.x : &b->m_placement.x;
     float rx = pos[0] - fwd.x * rear, ry = pos[1] - fwd.y * rear;
     float fx = pos[0] + fwd.x * front, fy = pos[1] + fwd.y * front;
@@ -103,7 +102,7 @@ void CBike::PlaceOnRoadProperly() {
     m->up.y = c * m->right.x;
     m->up.z = (float)sin(a);
     CVector t;
-    CVector* at = CrossProduct(&t, &m->right, &m->up);
+    CVector* at = (&(t = CrossProduct(m->right, m->up)));
     m->at.x = at->x;
     m->at.y = at->y;
     m->at.z = at->z;
@@ -134,8 +133,8 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     z.y = 0.0f;
     z.z = 1.0f;
     CVector side, upright;
-    CrossProduct(&side, &m->up, &z);
-    CrossProduct(&upright, &side, &this->m_matrix->up);
+    side = CrossProduct(m->up, z);
+    upright = CrossProduct(side, this->m_matrix->up);
     m = this->m_matrix;
     float k = m->at.y * side.y + m->at.x * side.x + m->at.z * side.z;
     CColModel* col = (GetColModel());
@@ -325,9 +324,9 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     this->m_nFixRightHand = 0;
     this->m_mass = handling->m_fMass;
     this->m_turnMass = handling->m_fTurnMass;
-    this->m_centreOfMass = handling->m_vecCentreOfMass.x;
-    this->m_centreOfMassY = handling->m_vecCentreOfMass.y;
-    this->m_centreOfMassZ = 0.1f;
+    this->m_vecCentreOfMass.x = handling->m_vecCentreOfMass.x;
+    this->m_vecCentreOfMass.y = handling->m_vecCentreOfMass.y;
+    this->m_vecCentreOfMass.z = 0.1f;
     float drag = handling->m_fDragMult;
     this->m_airResistance = drag > 0.01f ? (float)(drag * 0.5 / 1000.0) : drag;
     this->m_elasticity = 0.05f;
@@ -426,9 +425,9 @@ bool CBike::ProcessAI(int* flags) {
                         float limit = mag > 0.1 ? 0.1f : mag;
                                                 float t = (Max((float)(limit / 0.1), gas) * 0.5 + gas * 0.5) * (float)(m_turnMass * lean * bikeHandling->m_fLeanBakForce * limit);
                         float force = GetStatModifier(11) * t;
-                        CVector point = {m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z};
+                        CVector point = CVector(m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z);
                         force = -force * gTimeStep;
-                        CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
+                        CVector turn = CVector(force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z);
                         ApplyTurnForce(turn, point);
                     }
                 } else {
@@ -438,9 +437,9 @@ bool CBike::ProcessAI(int* flags) {
                         float limit = mag > 0.1 ? 0.1f : mag;
                                                 float t = (Max((float)(limit / 0.1), brake) * 0.5 + brake * 0.5) * (float)(m_turnMass * lean * bikeHandling->m_fLeanFwdForce * limit);
                         float force = GetStatModifier(11) * t;
-                        CVector point = {m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z};
+                        CVector point = CVector(m_matrix->up.x + this->m_vecCentreOfMass.x, this->m_vecCentreOfMass.y + m_matrix->up.y, this->m_vecCentreOfMass.z + m_matrix->up.z);
                         force = -force * gTimeStep;
-                        CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
+                        CVector turn = CVector(force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z);
                         ApplyTurnForce(turn, point);
                     }
                 }
@@ -497,7 +496,7 @@ bool CBike::ProcessAI(int* flags) {
         case 4: {
             brake = 0.0f;
             CVector& speed = m_vecMoveSpeed;
-            if (speed.MagnitudeSqrInline() < 0.01f || (bikeFlags & 0x10))
+            if (speed.MagnitudeSqr() < 0.01f || (bikeFlags & 0x10))
                 input |= 0x20;
             else
                 input &= ~0x20;
@@ -524,7 +523,7 @@ bool CBike::ProcessAI(int* flags) {
             this->m_animLeanLeft = this->m_animLeanFwd = 0.0f;
             break;
         case 9:
-            if (m_vecMoveSpeed.MagnitudeSqrInline() >= 0.01f) {
+            if (m_vecMoveSpeed.MagnitudeSqr() >= 0.01f) {
                 input &= ~0x20;
                 brake = 0.0f;
             } else {
@@ -646,7 +645,7 @@ clamp:
         brake = 1.0f;
         gas = 0.0f;
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
-        float magnitude = sqrtf(speed.MagnitudeSqrInline());
+        float magnitude = sqrtf(speed.MagnitudeSqr());
         if (magnitude > 0.28f) {
             float scale = (float)(0.2800000011920929 / magnitude);
             speed.x = scale * speed.x;
@@ -676,12 +675,12 @@ void CBike::Teleport(CVector pos, char param_5) {
     if (param_5 != '\0') {
         this->SetOrientation(0.0f, 0.0f, 0.0f);
     }
-    this->m_moveSpeed[0] = 0.0f;
-    this->m_moveSpeed[1] = 0.0f;
-    this->m_moveSpeed[2] = 0.0f;
-    this->m_turnSpeed[0] = 0.0f;
-    this->m_turnSpeed[1] = 0.0f;
-    this->m_turnSpeed[2] = 0.0f;
+    this->m_vecMoveSpeed.x = 0.0f;
+    this->m_vecMoveSpeed.y = 0.0f;
+    this->m_vecMoveSpeed.z = 0.0f;
+    this->m_vecTurnSpeed.x = 0.0f;
+    this->m_vecTurnSpeed.y = 0.0f;
+    this->m_vecTurnSpeed.z = 0.0f;
     this->m_wheelRotation[0] = 0.0f;
     this->m_wheelRotation[1] = 0.0f;
     this->m_wheelState[0] = 0;
@@ -762,14 +761,14 @@ bool CBike::BurstTyre(int a0, int a1) {
             float f = RandomFloat(-g_94a558, g_94a558);
             float fx = f * m_mass;
             {
-                CVector force = {fx * m->right.x, m->right.y * fx, fx * m->right.z};
+                CVector force = CVector(fx * m->right.x, m->right.y * fx, fx * m->right.z);
                 this->ApplyMoveForce(force);
             }
             f = RandomFloat(-g_94a558, g_94a558);
             fx = f * m_turnMass;
             {
-                CVector force = {fx * m->right.x, m->right.y * fx, fx * m->right.z};
-                CVector point = {m->up.x, m->up.y, m->up.z};
+                CVector force = CVector(fx * m->right.x, m->right.y * fx, fx * m->right.z);
+                CVector point = CVector(m->up.x, m->up.y, m->up.z);
                 this->ApplyTurnForce(force, point);
             }
         }
@@ -783,10 +782,10 @@ bool CBike::BurstTyre(int a0, int a1) {
         }
         // draft: the sqrt test and the wheel 0 / wheel 1 bodies below are the original's, not checked
         if (wheel == 0) {
-            CEventKnockOffBike ev(this, &m_vecMoveSpeed, (CVector*)m_collisionNormal, 0.0f, 0.0f, 0x31, 0, 0, 0, true, false);
+            CEventKnockOffBike ev(this, &m_vecMoveSpeed, (CVector*)(&m_vecLastCollisionImpactVelocity.x), 0.0f, 0.0f, 0x31, 0, 0, 0, true, false);
             m_driver->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             if (m_passengers[0] != 0) {
-                CEventKnockOffBike ev2(this, &m_vecMoveSpeed, (CVector*)m_collisionNormal, 0.0f, 0.0f, 0x31, 0, 0, 0, false, false);
+                CEventKnockOffBike ev2(this, &m_vecMoveSpeed, (CVector*)(&m_vecLastCollisionImpactVelocity.x), 0.0f, 0.0f, 0x31, 0, 0, 0, false, false);
                 m_passengers[0]->m_intelligence->GetEventGroup()->Add((CEvent*)&ev2, false);
             }
             return result;
@@ -794,8 +793,8 @@ bool CBike::BurstTyre(int a0, int a1) {
         CMatrix* m = m_matrix;
         float f = (g_94a558 + g_94a558) * m_turnMass;
         {
-            CVector force = {f * m->right.x, m->right.y * f, f * m->right.z};
-            CVector point = {m->up.x, m->up.y, m->up.z};
+            CVector force = CVector(f * m->right.x, m->right.y * f, f * m->right.z);
+            CVector point = CVector(m->up.x, m->up.y, m->up.z);
             this->ApplyTurnForce(force, point);
         }
     }
@@ -896,8 +895,8 @@ void CBike::PreRender() {
         float lx = (float)(m_matrix->at.x * 0.5) + (p.x + m_matrix->up.x);
         float ly = (float)(m_matrix->at.y * 0.5) + (m_matrix->up.y + p.y);
         float lz = (float)(m_matrix->at.z * 0.5) + (m_matrix->up.z + p.z);
-        CVector l = {lx, ly, lz};
-        CVector dir = {0.0f, 0.0f, 0.0f};
+        CVector l = CVector(lx, ly, lz);
+        CVector dir = CVector(0.0f, 0.0f, 0.0f);
         AddLight(0, l, dir, 10.0f, (float)(red * 0.0009765625), 0.0f, (float)(blue * 0.0009765625),
                  0, 1, 0);
     }

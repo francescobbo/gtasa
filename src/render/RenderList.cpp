@@ -157,7 +157,7 @@ static inline char MiType_56a(CBaseModelInfo* mi) { return mi->GetModelType(); }
 static inline CTimeInfo* MiTime_56a(CBaseModelInfo* mi) { return mi->GetTimeInfo(); }
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static __forceinline float CamDist_56a(CVector* p) {
-    CVector d = {p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z};
+    CVector d = CVector(p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z);
     return (&d)->Magnitude();
 }
 static inline void PushLodPair_56a(CEntity* e, float d) {
@@ -223,7 +223,7 @@ extern unsigned short gModel_93ffbc; // 0x93ffbc
 extern unsigned short gModel_93ffc0; // 0x93ffc0
 extern unsigned short gModel_93ffc4; // 0x93ffc4
 static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
+static inline CVector* Speed_56d(CEntity* e) { return (CVector*)(&((CPhysical*)e)->m_vecMoveSpeed.x); }
 static inline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
 }
@@ -630,7 +630,7 @@ bool IsEntityInRange(CEntity* e, float* pos, float range) {
     p.y -= pos[1];
     p.z -= pos[2];
     float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-    float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     if (d <= r + range && d < mi->m_fDrawDistance * gCamera.field_f0)
         return true;
     return false;
@@ -659,7 +659,7 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
     float margin = 20.0f;
     CEntity* lod = e->m_lod;
     float lodDist = mi->m_fDrawDistance * gCamera.field_f0;
-    float draw = mi->m_pColModel->m_boundSphereRadius + gStreamRange;
+    float draw = mi->m_pColModel->m_boundSphere.m_radius + gStreamRange;
     if (!(draw <= lodDist))
         draw = lodDist;
     if (ZoneHidden_56a(e))
@@ -1094,7 +1094,7 @@ void RequestModelsInList_56b730(CPtrNode** list) {
         p.y -= gStreamPos.y;
         p.z -= gStreamPos.z;
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
-        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         if (d <= r + range && d < mi->m_fDrawDistance * gCamera.field_f0)
             RequestModel_408b00(e->m_modelIndex,gStreamFlags_c07784);
     }

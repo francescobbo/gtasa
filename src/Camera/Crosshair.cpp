@@ -153,23 +153,23 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
     Func_517000(&gCamera, 0.2f);
     float t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924 * 0.5));
     float s = t * y / g_ccef30;
-    CVector up = {s * gCamera.field_974.at.x, gCamera.field_974.at.y * s, s * gCamera.field_974.at.z};
+    CVector up = CVector(s * gCamera.field_974.at.x, gCamera.field_974.at.y * s, s * gCamera.field_974.at.z);
     t = tanf((float)(gCamera.FindCamFOV() * 0.0174532924 * 0.5));
     float xx = x;
-    CVector r = {xx * gCamera.field_974.right.x, gCamera.field_974.right.y * xx, xx * gCamera.field_974.right.z};
-    CVector r2 = {r.x * t, r.y * t, t * r.z};
-    CVector f = {gCamera.field_974.up.x - r2.x, gCamera.field_974.up.y - r2.y, gCamera.field_974.up.z - r2.z};
-    CVector dir = {f.x - up.x, f.y - up.y, f.z - up.z};
-    CVector target = {(float)(dir.x * 200.0) + gCamera.field_974.pos.x, (float)(dir.y * 200.0) + gCamera.field_974.pos.y,
-                      gCamera.field_974.pos.z + (float)(dir.z * 200.0)};
+    CVector r = CVector(xx * gCamera.field_974.right.x, gCamera.field_974.right.y * xx, xx * gCamera.field_974.right.z);
+    CVector r2 = CVector(r.x * t, r.y * t, t * r.z);
+    CVector f = CVector(gCamera.field_974.up.x - r2.x, gCamera.field_974.up.y - r2.y, gCamera.field_974.up.z - r2.z);
+    CVector dir = CVector(f.x - up.x, f.y - up.y, f.z - up.z);
+    CVector target = CVector((float)(dir.x * 200.0) + gCamera.field_974.pos.x, (float)(dir.y * 200.0) + gCamera.field_974.pos.y,
+                      gCamera.field_974.pos.z + (float)(dir.z * 200.0));
     CWeapon w(0x1f, 5000);
     CVector src = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
-    unsigned saved = ped->field_470;
-    ped->field_470 = saved & 0xfdffffff;
+    unsigned saved = ped->m_nSecondPedFlags;
+    ped->m_nSecondPedFlags = saved & 0xfdffffff;
     w.FireInstantHit((CEntity*)gPlayerInfos[player].m_ped, &src, &src, 0, &target, 0, 1, 1);
     ped = gPlayerInfos[player].m_ped;
-    ped->field_470 ^= ((((saved >> 25) & 1) << 25) ^ ped->field_470) & 0x2000000;
+    ped->m_nSecondPedFlags ^= ((((saved >> 25) & 1) << 25) ^ ped->m_nSecondPedFlags) & 0x2000000;
 }
 
 // resets the player ped data (CPed +0x480; a copy lives at CPlayerInfo +4; two values from the stat modifiers 7 and 8)

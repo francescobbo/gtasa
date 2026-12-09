@@ -1,7 +1,6 @@
 #include "AEAudioUtility.h"
 #include "Maths.h"
 #include "AEGlobalWeaponAudioState.h"
-#include "AEPedSpeechState.h"
 #include "AEAudioGameState.h"
 #include "AEAudioData.h"
 #include "Camera.h"
@@ -10,10 +9,7 @@
 #include "AudioEngine.h"
 #include "AEGlobalWeaponAudioEntity.h"
 #include "AESound.h"
-#include "VecMag.h"
 #include <windows.h>
-#include <stdio.h>
-#include <string.h>
 #include "Placeable.h"
 #include <math.h>
 #include "Timer.h"
@@ -33,7 +29,7 @@ int gState_bf098c; // 0xbf098c
 // 0x4e9a90
 void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosition) {
     CAESound* sound = soundAddress;
-    short pos = (short)playPosition;
+    short pos = playPosition;
     if (pos != -1)
         return;
     if (sound == gGateSound) {
@@ -78,7 +74,7 @@ __forceinline static CVector* CamPos_4e9() {
 }
 static inline CVector* PlPos_4e9(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 __forceinline static float Dist2_4e9(CVector* a, CVector* b) {
-    CVector d = {a->x - b->x, a->y - b->y, a->z - b->z};
+    CVector d = CVector(a->x - b->x, a->y - b->y, a->z - b->z);
     return d.MagnitudeSqr();
 }
 // the per-frame ambience state machine at 0xbf098c (0 idle, 1 gunfire burst, 2-4 the gate sound, 5 the plane)
@@ -109,7 +105,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, CEntity* entity, int e
                 return;
             }
             p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-            sound->Initialise(0x13, 0x1a, this, *p, (float)vol, 3.0f, (float)(gSpeeds_91e754[i] * 1.25),
+            sound->Initialise(0x13, 0x1a, this, *p, vol, 3.0f, (float)(gSpeeds_91e754[i] * 1.25),
                               1.0f, false, 0x80, 0.02f, 0);
             sound->RegisterWithPhysicalEntity((CEntity*)e);
             AESoundManager.RequestNewSound(sound);
@@ -211,7 +207,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             CVector pc;
             CVector* p = FindPlayerCoors_560ce0(&pc, -1);
             CVector* q = PlPos_4e9(PLANE);
-            CVector d = {p->x - q->x, p->y - q->y, p->z - q->z};
+            CVector d = CVector(p->x - q->x, p->y - q->y, p->z - q->z);
             if (24.0f < (&d)->Magnitude()) {
                 PLANE->m_typeStatus = PLANE->m_typeStatus & 0xfe | 6;
                 AudioEngine.ReportWeaponEvent(0x91, gType_bf0984, (CEntity*)PLANE);
@@ -301,11 +297,11 @@ void CAEGlobalWeaponAudioEntity::AddAudioEvent(int event, int a1, CEntity* a2) {
 float g_bf097c = g_91e76c * 10.0; // 0xbf097c
 
 // Owned settings / state (original initial image).
-CVector gPt_bf09c0 = {};                     // 0xbf09c0
-CVector gPt_bf09b4 = {};                     // 0xbf09b4
-CVector gPt_bf09a8 = {};                     // 0xbf09a8
-CVector gPt_bf099c = {};                     // 0xbf099c
-CVector gPt_bf0990 = {};                     // 0xbf0990
+CVector gPt_bf09c0 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09c0
+CVector gPt_bf09b4 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09b4
+CVector gPt_bf09a8 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf09a8
+CVector gPt_bf099c = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf099c
+CVector gPt_bf0990 = CVector(0.0f, 0.0f, 0.0f);                     // 0xbf0990
 float gGate_91e79c = 60.0f;                  // 0x91e79c
 float gGate_91e7a0 = 1.0f;                   // 0x91e7a0
 float gGate_91e7a4 = 12.0f;                  // 0x91e7a4

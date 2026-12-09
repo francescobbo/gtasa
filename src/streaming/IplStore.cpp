@@ -33,7 +33,7 @@ CIplPool* gIplPool; // 0x95bbbc
 void** gLodArrays_95bb18[40]; // 0x95bb18
 int gNumLodArrays; // 0x95bb10
 
-CVector gIplExtraPosV_95bbc8 = {0.0f, 0.0f, 0.0f}; // 0x95bbc8
+CVector gIplExtraPosV_95bbc8 = CVector(0.0f, 0.0f, 0.0f); // 0x95bbc8
 // file-static: the flag store does not alias the read through pos, so it is scheduled after the z load
 static bool gIplExtraPosPending_95bb14; // 0x95bb14
 // an extra position whose IPLs are kept required (0x405270)
@@ -324,11 +324,11 @@ void LoadIpls(CVector pos, char noLookAhead) {
     if (FindPlayerPed(-1) && !noLookAhead) {
         CVehicle* v = FindPlayerVehicle(-1, false);
         if (v) {
-            float d = (float)(v->m_moveSpeed[0] * 80.0);
+            float d = (float)(v->m_vecMoveSpeed.x * 80.0);
             if (40.0 < d)
                 d = 40.0f;
             pos.x = d + pos.x;
-            d = (float)(v->m_moveSpeed[1] * 80.0);
+            d = (float)(v->m_vecMoveSpeed.y * 80.0);
             if (40.0 < d)
                 d = 40.0f;
             pos.y = d + pos.y;

@@ -1605,12 +1605,12 @@ CEntity* Func_725200(CVector* pos, int kind) {
             obj->m_matrix->UpdateRwMatrix(m);
     }
     obj->m_objectType = 3;
-    obj->m_moveSpeed[0] = 0;
-    obj->m_moveSpeed[1] = 0;
-    obj->m_moveSpeed[2] = 0;
-    obj->m_turnSpeed[0] = 0;
-    obj->m_turnSpeed[1] = 0;
-    obj->m_turnSpeed[2] = 0;
+    obj->m_vecMoveSpeed.x = 0;
+    obj->m_vecMoveSpeed.y = 0;
+    obj->m_vecMoveSpeed.z = 0;
+    obj->m_vecTurnSpeed.x = 0;
+    obj->m_vecTurnSpeed.y = 0;
+    obj->m_vecTurnSpeed.z = 0;
     obj->SetIsStatic(variant);
     gNumTempObjects++;
     obj->m_removalTime = gTimeMs + 43200000;
@@ -1703,9 +1703,9 @@ void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* 
         Func_7218c0(ix, iy + 2, a, b, &v);
         *level += fy * (v - c) + fx * (u - c) + c;
         if (normal) {
-            CVector ex = {2.0f, 0.0f, u - c};
-            CVector ey = {0.0f, 2.0f, v - c};
-            CrossProduct(normal, &ex, &ey);
+            CVector ex = CVector(2.0f, 0.0f, u - c);
+            CVector ey = CVector(0.0f, 2.0f, v - c);
+            *(normal) = CrossProduct(ex, ey);
             normal->Normalise();
         }
     } else {
@@ -1714,9 +1714,9 @@ void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* 
         Func_7218c0(ix + 2, iy, a, b, &v);
         *level += (1.0f - fy) * (v - c) + (1.0f - fx) * (u - c) + c;
         if (normal) {
-            CVector ex = {-2.0f, 0.0f, u - c};
-            CVector ey = {0.0f, -2.0f, v - c};
-            CrossProduct(normal, &ex, &ey);
+            CVector ex = CVector(-2.0f, 0.0f, u - c);
+            CVector ey = CVector(0.0f, -2.0f, v - c);
+            *(normal) = CrossProduct(ex, ey);
             normal->Normalise();
         }
     }
@@ -1910,7 +1910,7 @@ void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b
 // 0x725cf0
 void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b,
                                     CRenPar c, CRenPar d) {
-    CVector centre = {(float)((x0 + x1) * 0.5), (float)((y0 + y1) * 0.5), a.z};
+    CVector centre = CVector((float)((x0 + x1) * 0.5), (float)((y0 + y1) * 0.5), a.z);
     float halfWidth = (float)((x1 - x0) * 0.5);
     float halfHeight = (float)((y0 - y1) * 0.5);
     float radius = sqrtf(halfWidth * halfWidth + halfHeight * halfHeight);
@@ -2382,7 +2382,7 @@ bool BulkCall_724eb0(float* param_1, unsigned int* param_2, unsigned char* param
 // 0x7275e0
 void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
                                    CRenPar c) {
-    CVector centre = {(float)(x0 + x1 + x2) * (float)0.3333333134651184, (float)(y0 + y1 + y2) * (float)0.3333333134651184, a.z};
+    CVector centre = CVector((float)(x0 + x1 + x2) * (float)0.3333333134651184, (float)(y0 + y1 + y2) * (float)0.3333333134651184, a.z);
     float radius = (float)(x1 - x0) * (float)0.7099999785423279;
     if (!gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a4c) &&
         !(gCamera.m_bMirrorActive && gCamera.IsSphereVisibleM(&centre, radius, &gCamera.field_a94)))

@@ -3,53 +3,19 @@
 // other member here is called, never inlined, from AnimBlendHierarchy.cpp (0x4d9540-0x4d9e60) and 0x4dedcd-0x4df5b3;
 // nothing here calls back into either. Start: after the CAnimBlendNode functions (to 0x4dae90+); end: 0x4db910 starts
 // CInterpFrame. Unit name inferred.
-#include "VisibilityPlugins.h"
-#include "StaticObjects.h"
 #include "AudioEngine.h"
-#include "Pad.h"
-#include "AnimBlendAssoc.h"
-#include "PlayerPed.h"
-#include "Directory.h"
 #include "Quaternion.h"
 #include <windows.h>
-#include <stdio.h>
-#include <string.h>
 #include <math.h>
-#include "PlacementNew.h"
 #include "Vector.h"
-#include "BaseModelInfo.h"
-#include "AnimBlock.h"
-#include "AnimBlendAssocGroup.h"
-#include "AnimBlendHierarchy.h"
 #include "AnimBlendSequence.h"
-#include "NodeNamePlugin.h"
-#include "AnimBlendAggregate.h"
 #include "KeyFrame.h"
 #include "KeyFrameTrans.h"
 #include "KeyFrameCompressed.h"
 #include "KeyFrameTransCompressed.h"
-#include "AnimSequenceChunk.h"
-#include "AnimFileChunkHeader.h"
-#include "AnimManager.h"
-#include "AnimBlendClumpData.h"
 #include "AnimBlendNode.h"
-#include "RpAtomic.h"
-#include "RpHAnimHierarchy.h"
-#include "AnimStaticAssoc.h"
-#include "LinkList.h"
-#include "DataGlobalsC.h"
-#include "KeyboardState.h"
-#include "MouseState.h"
-#include "Common.h"
-#include "AnimAssocDefinition.h"
-#include "InterpFrame.h"
-#include "RtAnimInterpolatorInfo.h"
-#include "RtAnimAnimation.h"
-#include "RdataConsts.h"
-#include "RootSums.h"
 #include "Weapon.h"
 #include "rw_api.h"
-#include "StreamingInfo_407.h"
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 void* RwMemoryMove(void* a0);                   // 0x778760
 

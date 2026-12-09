@@ -365,7 +365,7 @@ float AvoidSteeringObstacles(CPlaceable* vehicleParam, CEntity* ignore, float he
     // the vehicle parameter's slot is reused for the radius (vehicle is kept in a register)
     CVehicle* vehicle = (CVehicle*)vehicleParam;
     float& radius = *(float*)&vehicleParam;
-    radius = vehicle->m_moveSpeed[0] * vehicle->m_moveSpeed[0] + vehicle->m_moveSpeed[1] * vehicle->m_moveSpeed[1];
+    radius = vehicle->m_vecMoveSpeed.x * vehicle->m_vecMoveSpeed.x + vehicle->m_vecMoveSpeed.y * vehicle->m_vecMoveSpeed.y;
     radius = (float)sqrt(radius);
     radius = radius / 0.4f + 1.0f;
     if (!(radius < 2.0f))
@@ -619,8 +619,8 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     float wantSpd = gPlaybackSpeed[idx] * (float)60.0 * recSpd;
     if (off < 0x321 && wantSpd <= 5.0f)
         wantSpd = 5.0f;
-    float curSpd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
-                               veh->m_moveSpeed[1] * veh->m_moveSpeed[1]) *
+    float curSpd = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+                               veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y) *
                    (float)60.0;
     float diff = wantSpd - curSpd;
     *brake = 0.0f;
@@ -663,7 +663,7 @@ void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y
         wantedHeading = AvoidSteeringObstacles((CPlaceable*)vehicle, ignore, wantedHeading, heading, 1.0f);
     float steering = WrapSteeringAngle_434(wantedHeading - heading);
     CVector& velocity = vehicle->m_vecMoveSpeed;
-    if (0.3f < (float)sqrt(velocity.MagnitudeSqrInline()) && 0.7f < fabsf(steering))
+    if (0.3f < (float)sqrt(velocity.MagnitudeSqr()) && 0.7f < fabsf(steering))
         *handbrake = 1;
     float limit = Func_429a70_41e(vehicle);
     if (steering < -limit)
@@ -674,7 +674,7 @@ void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y
     position = Pos_42f(vehicle);
     wantedHeading = GetATanOfXY(x - position->x, y - position->y);
     float headingSpeed = SteeringAngleSpeedFactor_4238e0(wantedHeading - heading, 0.4f, 1.2f, 0.4f);
-    float speed = (float)(sqrtf(velocity.MagnitudeSqrInline()) * 60.0);
+    float speed = (float)(sqrtf(velocity.MagnitudeSqr()) * 60.0);
     float speedError = (unsigned char)(char)vehicle->m_autoPilot.m_nCruiseSpeed * headingSpeed - speed;
     *brake = 0.0f;
     if (speedError <= 0.0f) {
@@ -715,8 +715,8 @@ void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
     float localOff[3] = {offX, offY, 0.0f};
     float worldOff[3];
     MultiplyMatrixWithVector((CVector*)worldOff, target->m_matrix, (CVector*)localOff);
-    float tx = worldOff[0] + target->m_moveSpeed[0];
-    float ty = worldOff[1] + target->m_moveSpeed[1];
+    float tx = worldOff[0] + target->m_vecMoveSpeed.x;
+    float ty = worldOff[1] + target->m_vecMoveSpeed.y;
     *handbrake = 0;
     CMatrixLink* m = veh->m_matrix;
     float fx = m->up.x, fy = m->up.y;
@@ -751,8 +751,8 @@ void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
         }
         wantSpd = 8.0f;
     } else {
-        float tSpd = (float)sqrt(target->m_moveSpeed[0] * target->m_moveSpeed[0] +
-                                 target->m_moveSpeed[1] * target->m_moveSpeed[1]) *
+        float tSpd = (float)sqrt(target->m_vecMoveSpeed.x * target->m_vecMoveSpeed.x +
+                                 target->m_vecMoveSpeed.y * target->m_vecMoveSpeed.y) *
                      (float)60.0;
         if (dist >= (float)15.0) {
             wantSpd = 3e+02f;
@@ -766,8 +766,8 @@ void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
         if (wantSpd > tSpd + (float)10.0)
             wantSpd = tSpd + (float)10.0;
     }
-    float curSpd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
-                               veh->m_moveSpeed[1] * veh->m_moveSpeed[1]) *
+    float curSpd = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+                               veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y) *
                    (float)60.0;
     float diff = wantSpd - curSpd;
     *brake = 0.0f;
@@ -804,10 +804,10 @@ void Draft_435f40(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     float scale = (float)0.125;
     float tx, ty;
     if (veh->m_autoPilot.m_nCarMission == 0x2e) {
-        CVector d = {
+        CVector d = CVector(
             p1->field_8 * scale - p0->field_8 * scale,
             p1->field_a * scale - p0->field_a * scale,
-            0.0f};
+            0.0f);
         d.Normalise();
         tx = p1->field_8 * scale + d.x;
         ty = p1->field_a * scale + d.y;
@@ -939,13 +939,13 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int b, char add
     gStuckCars.ClearStuckFlagForCar(handle);
     {
         if (veh->m_nVehicleType == 5) {
-            CVector q = {x, y, z};
+            CVector q = CVector(x, y, z);
             veh->Teleport(q, b);
             ClearSpaceForMissionEntity_48bfe0(&q, (CEntity*)veh);
             veh->m_autoPilot.m_nTempAction = 0;
             return;
         }
-        CVector q = {x, y, z};
+        CVector q = CVector(x, y, z);
         veh->Teleport(q, b);
     }
     int type = veh->m_nVehicleType;
@@ -959,7 +959,7 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int b, char add
             break;
     }
     {
-        CVector q = {x, y, z};
+        CVector q = CVector(x, y, z);
         ClearSpaceForMissionEntity_48bfe0(&q, (CEntity*)veh);
     }
     Func_434e70_4367(veh);
@@ -1098,9 +1098,9 @@ void Func_436c40(CVehicle* v_) {
 }
 
 static CVector RouteLinkDirection_436(CCarPathLink* link, signed char direction) {
-    CVector result = {
+    CVector result = CVector(
         (float)(link->dirX * 0.009999999776482582 * direction),
-        (float)(link->dirY * 0.009999999776482582 * direction), 0.0f};
+        (float)(link->dirY * 0.009999999776482582 * direction), 0.0f);
     return result;
 }
 
@@ -1109,9 +1109,9 @@ static float RouteLaneOffset_436(CCarPathLink* link, signed char lane) {
 }
 
 static CVector RouteLanePosition_436(CCarPathLink* link, const CVector& direction, float offset) {
-    CVector result = {
+    CVector result = CVector(
         (float)(link->x * 0.125 + direction.y * offset),
-        (float)(link->y * 0.125 - direction.x * offset), 0.0f};
+        (float)(link->y * 0.125 - direction.x * offset), 0.0f);
     return result;
 }
 
@@ -1289,7 +1289,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     if ((v->m_autoPilot.m_nCarMission == 8 || v->m_autoPilot.m_nCarMission == 0xc) && v->m_autoPilot.m_nTempAction == 0) {
         const CVector* position = Pos_42f(v);
         const CVector* destination = &v->m_autoPilot.m_vecDestinationCoors;
-        CVector difference = {position->x - destination->x, position->y - destination->y, position->z - destination->z};
+        CVector difference = CVector(position->x - destination->x, position->y - destination->y, position->z - destination->z);
         float remaining = difference.Magnitude();
         if (remaining < 8.0f && fabsf(DotProduct(*position, matrix->up)) / remaining < 0.20000000298023224) {
             v->m_autoPilot.m_nTempAction = 3;
@@ -1305,7 +1305,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
     if (CheckRouteNodesLoaded((CVehicle*)veh))
         return;
     CMatrixLink* m = veh->m_matrix;
-    float fwdSpd = (m->up.y * veh->m_moveSpeed[1] + m->up.x * veh->m_moveSpeed[0] + m->up.z * veh->m_moveSpeed[2]) * (float)60.0;
+    float fwdSpd = (m->up.y * veh->m_vecMoveSpeed.y + m->up.x * veh->m_vecMoveSpeed.x + m->up.z * veh->m_vecMoveSpeed.z) * (float)60.0;
     float fx = m->up.x, fy = m->up.y;
     float flen = (float)sqrt(fx * fx + fy * fy);
     if (flen == 0.0f) {
@@ -1338,8 +1338,8 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         dot / (segLen * distA) > (float)0.699999988079071 || linkB == linkA) {
         short* pathCount = &veh->m_autoPilot.m_nPathFindNodesCount;
         if (*pathCount < 4) {
-            CVector vehPos = {vp[0], vp[1], vp[2]};
-            CVector routeEnd = {veh->m_autoPilot.m_vecDestinationCoors.x, veh->m_autoPilot.m_vecDestinationCoors.y, veh->m_autoPilot.m_vecDestinationCoors.z};
+            CVector vehPos = CVector(vp[0], vp[1], vp[2]);
+            CVector routeEnd = CVector(veh->m_autoPilot.m_vecDestinationCoors.x, veh->m_autoPilot.m_vecDestinationCoors.y, veh->m_autoPilot.m_vecDestinationCoors.z);
             gPaths.DoPathSearch(
                 0, vehPos, veh->m_autoPilot.m_startingRouteNode.Raw(), routeEnd,
                 veh->m_autoPilot.m_aPathFindNodesInfo, pathCount, 8, 0, 999999.9f, 0, 999999.9f,
@@ -1458,9 +1458,9 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
     Ext_423bf0(veh, veh->m_autoPilot.m_nCurrentPathNodeInfo, veh->m_autoPilot.field_25, &desiredAngle, px, py);
     desiredAngle = AvoidSteeringObstacles((CPlaceable*)veh, 0, desiredAngle, curAngle, 2.0f);
     float st = WrapAngle_427520(desiredAngle - curAngle);
-    float vmag = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
-                             veh->m_moveSpeed[1] * veh->m_moveSpeed[1] +
-                             veh->m_moveSpeed[2] * veh->m_moveSpeed[2]);
+    float vmag = (float)sqrt(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x +
+                             veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y +
+                             veh->m_vecMoveSpeed.z * veh->m_vecMoveSpeed.z);
     float maxSt = 0.2f;
     if (vmag <= 0.7f)
         maxSt = (float)0.8999999761581421 - vmag;
@@ -1538,7 +1538,7 @@ void MoveSimpleBike(CVehicle* v_) {
     switch (ta) {
         case 1:
         case 0x18: {
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             v->m_vecMoveSpeed = zero;
             (&v->m_autoPilot)->ModifySpeed(0.0f);
             if (v->m_autoPilot.m_nTempActionTime < gTimeMs) {
@@ -1549,7 +1549,7 @@ void MoveSimpleBike(CVehicle* v_) {
             return;
         }
         case 12: {
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             v->m_vecMoveSpeed = zero;
             (&v->m_autoPilot)->ModifySpeed(0.0f);
             return;

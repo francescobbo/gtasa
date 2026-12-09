@@ -210,7 +210,7 @@ __declspec(noinline) void CFire::Func_549220() {
     if (e) {
         unsigned char t = (char)e->m_typeStatus & 7;
         if (t == 3)
-            ((CPed*)e)->field_730 = 0;
+            ((CPed*)e)->m_pFire = 0;
         else if (t == 2)
             ((CVehicle*)e)->m_pFire = 0;
         if (field_10)
@@ -330,7 +330,7 @@ CVector* CVehicleModelInfo::GetDummyPos(int param_2) {
 
 // 0x548b00
 void CFire::Func_548b00() {
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     this->field_2 = 1;
     this->pos = zero;
     this->field_1c = 1.0f;
@@ -526,7 +526,7 @@ void CFireMgr::RemoveAllScriptFires() {
                 if (ent != 0) {
                     unsigned char t = ent->m_typeStatus & 7;
                     if (t == 3)
-                        ((CPed*)ent)->field_730 = 0;
+                        ((CPed*)ent)->m_pFire = 0;
                     else if (t == 2)
                         ((CVehicle*)ent)->m_pFire = 0;
                     if (p->field_10 != 0)
@@ -619,7 +619,7 @@ void CFireMgr::Shutdown() { // clears the script flag and extinguishes every act
             if (ent != 0) {
                 unsigned char t = ent->m_typeStatus & 7;
                 if (t == 3)
-                    ((CPed*)ent)->field_730 = 0;
+                    ((CPed*)ent)->m_pFire = 0;
                 else if (t == 2)
                     ((CVehicle*)ent)->m_pFire = 0;
                 if (r->field_10 != 0)
@@ -653,7 +653,7 @@ CFire* CFireMgr::GetNextFreeFire(bool force) {
                     if (ent != 0) {
                         unsigned char t = ent->m_typeStatus & 7;
                         if (t == 3)
-                            ((CPed*)ent)->field_730 = 0;
+                            ((CPed*)ent)->m_pFire = 0;
                         else if (t == 2)
                             ((CVehicle*)ent)->m_pFire = 0;
                         if (p->field_10 != 0)
@@ -720,7 +720,7 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     unsigned char gen = (unsigned char)genArg;
     unsigned char t = entity->m_typeStatus & 7;
     if (t == 3) {
-        if (((CPed*)entity)->field_730 != 0)
+        if (((CPed*)entity)->m_pFire != 0)
             return 0;
         if (!((CPed*)entity)->IsPedInControl())
             return 0;
@@ -745,7 +745,7 @@ CFire* CFireMgr::StartFire(CPhysical* entityP, CEntity* creatorP, float size, in
     CFire* p = &records[i];
     t = entity->m_typeStatus & 7;
     if (t == 3) {
-        ((CPed*)entity)->field_730 = p;
+        ((CPed*)entity)->m_pFire = p;
         FindPlayerPed(-1);
         if (creator != 0) {
             if (((CPed*)entity)->m_pedType == 6)
@@ -798,7 +798,7 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a
     if (entity != 0) {
         unsigned char t = entity->m_typeStatus & 7;
         if (t == 3) {
-            CFire* f = ((CPed*)entity)->field_730;
+            CFire* f = ((CPed*)entity)->m_pFire;
             if (f != 0) {
                 f->field_0 &= 0xfd;
                 f->Func_549220();
@@ -840,7 +840,7 @@ int CFireMgr::StartScriptFire(CVector* posV, CPhysical* entityP, float a3, int a
     if (entity != 0) {
         unsigned char t = entity->m_typeStatus & 7;
         if (t == 3) {
-            ((CPed*)entity)->field_730 = p;
+            ((CPed*)entity)->m_pFire = p;
             float* ep = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
             localPos[0] = ep[0];
             localPos[1] = ep[1];

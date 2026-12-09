@@ -13,7 +13,6 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include <string.h>
-#include "DraftArg.h"
 #include "Matrix.h"
 #include "TaskManager.h"
 #include "Task.h"
@@ -21,12 +20,10 @@
 #include "Clothes.h"
 #include "AEAudioEntity.h"
 #include "AESound.h"
-#include "StaticObjects.h"
 #include "PedIntelligence.h"
 #include "Weapon.h"
 #include "BaseModelInfo.h"
 #include "PedGroup.h"
-#include "Speech.h"
 #include "PedModelInfo.h"
 #include "Wanted.h"
 #include "Timer.h"
@@ -396,7 +393,7 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(CAESound* a0, short a1) {
     unused.m_ownsAttached = 0;
     CAESound* sound = a0;
     CAEPedSpeechSlot* s = &gSpeechSlots[this->m_speechSlot];
-    if ((short)a1 == -1) {
+    if (a1 == -1) {
         this->m_IsPlayingSpeech = 0;
         // ClearSlot_4ef's order differs; this is the original's
         s->Status = 0;
@@ -823,7 +820,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     CMatrix unused; // an unused local (only its destructor runs)
     unused.m_attached = 0;
     unused.m_ownsAttached = 0;
-    if (m1 == (short)playPos) {
+    if (m1 == playPos) {
         this->m_IsPlayingSpeech = 0;
         if (this->m_PedAudioType == 2)
             g_bf0a13 = 0;
@@ -848,7 +845,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     }
     gSpeechSlots[this->m_speechSlot].Status = 5;
     CPed* ped = (CPed*)m_Entity;
-    if ((ped->m_nPedFlags & 0x8000) && ped->field_754 == 2)
+    if ((ped->m_nPedFlags & 0x8000) && ped->m_nBodypartToRemove == 2)
         (s)->StopSound();
     else if (!this->m_IsFrontend && ped) {
         CPlaceable* p = (CPlaceable*)ped;
@@ -1563,11 +1560,11 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, CPed* e, int delay
         return -1;
     CEntity** ref = &this->m_AttachedTo;
     if (*ref) {
-        (*ref)->CleanUpOldReference((CEntity**)ref);
+        (*ref)->CleanUpOldReference(ref);
         *ref = 0;
     }
     *ref = (CEntity*)e;
-    ((CEntity*)e)->RegisterReference((CEntity**)ref);
+    ((CEntity*)e)->RegisterReference(ref);
     SetNextPlayTime((short)s);
     force = gFrontendVolumes[0x34];
     this->m_IsFrontend = frontend;

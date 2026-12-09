@@ -65,8 +65,8 @@ bool CTaskComplexSunbathe::Func_6544a0() {
     CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;
     CVehicle* v = p->m_pVehicle;
     if (!(p->m_nPedFlags & 0x100) || !v) return true;
-    float s = v->m_moveSpeed[1] * v->m_moveSpeed[1] + v->m_moveSpeed[0] * v->m_moveSpeed[0] +
-              v->m_moveSpeed[2] * v->m_moveSpeed[2];
+    float s = v->m_vecMoveSpeed.y * v->m_vecMoveSpeed.y + v->m_vecMoveSpeed.x * v->m_vecMoveSpeed.x +
+              v->m_vecMoveSpeed.z * v->m_vecMoveSpeed.z;
     if (s <= 0.040000003f) return true;
     return false;
 }

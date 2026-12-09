@@ -1,7 +1,6 @@
 #include "Common.h"
 #include "AEPedAudioState.h"
 #include "AEAudioUtility.h"
-#include "AEAudioPlatform.h"
 #include "AEPedSpeechState.h"
 #include "AEAudioGameState.h"
 #include "AEAudioData.h"
@@ -302,7 +301,7 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     if (b) {
         this->m_Sound.m_SpeedVariance = 0.0f;
         this->m_Sound.m_Speed = 0.0f;
-        this->m_Sound.m_ClientVariable = (float)(unsigned)(gTimeMs + b);
+        this->m_Sound.m_ClientVariable = (float)(gTimeMs + b);
         this->m_Sound.m_Event = ev;
         m_Sound.SetFlags(4, 1);
     }
@@ -775,7 +774,7 @@ void CAEPedAudioEntity::Func_4edce0() {
         int type = ped->m_pVehicle->m_nVehicleType;
         if (type == 9 || type == 0 && (ped->m_pVehicle)->IsOpenTopCar()) {
             CVehicle* veh = PED->m_pVehicle;
-            float* v = &veh->m_moveSpeed[0];
+            float* v = &veh->m_vecMoveSpeed.x;
             float s = sqrtf(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
             if (s < 0.0f)
                 s = -s;
@@ -791,7 +790,7 @@ void CAEPedAudioEntity::Func_4edce0() {
         chute = (PED->m_intelligence)->GetUsingParachute();
     if (onFoot) {
         CPed* p = PED;
-        float s = sqrtf(p->m_moveSpeed[1] * p->m_moveSpeed[1] + p->m_moveSpeed[0] * p->m_moveSpeed[0] + p->m_moveSpeed[2] * p->m_moveSpeed[2]);
+        float s = sqrtf(p->m_vecMoveSpeed.y * p->m_vecMoveSpeed.y + p->m_vecMoveSpeed.x * p->m_vecMoveSpeed.x + p->m_vecMoveSpeed.z * p->m_vecMoveSpeed.z);
         speed = s / 0.7f;
         if (!chute) {
             vol = -16.0f;
@@ -850,27 +849,27 @@ CAEPedSpeechSlot::~CAEPedSpeechSlot() {}
 // 0x4ebea0
 void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     if (s == m_JetPackSound1) {
-        if ((short)playPos == -1) {
+        if (playPos == -1) {
             m_JetPackSound1 = 0;
             return;
         }
     } else if (s == m_JetPackSound0) {
-        if ((short)playPos == -1) {
+        if (playPos == -1) {
             m_JetPackSound0 = 0;
             return;
         }
     } else if (s == m_JetPackSound2) {
-        if ((short)playPos == -1) {
+        if (playPos == -1) {
             m_JetPackSound2 = 0;
             return;
         }
     } else {
         if (s == field_150) {
-            if ((short)playPos == -1)
+            if (playPos == -1)
                 field_150 = 0;
             return;
         }
-        if ((short)playPos < 0)
+        if (playPos < 0)
             return;
         CAESound* sound = s;
         unsigned start;

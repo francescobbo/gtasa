@@ -87,13 +87,7 @@ static unsigned ReadTypeMask_625(char* l) {
 }
 // DATA\PED.DAT: a ped type line, then its Hate / Dislike / Like / Respect lines
 
-// 0x6254c0
-CAcquaintance::CAcquaintance() {
-    for (int i = 0; i < 5; i++)
-        m_bits[i] = 0;
-}
-
-
+// 0x6254c0 target: ??0CAcquaintance@@QAE@XZ
 
 // 0x625510 target: ?LoadPedRelations_625510@@YAXXZ
 __declspec(noinline) void LoadPedRelations_625510() {

@@ -170,7 +170,7 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
             d.y = target->y - q->y;
             d.z = target->z - q->z;
             float dot = DotProduct(d, ped->m_matrix->up);
-            float speed = ped->field_4dc;
+            float speed = ped->m_fAnimMovingShiftLocalY;
             float t;
             if (0.01f > speed) {
                 t = 8.0f;
@@ -275,13 +275,7 @@ CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(int moveState, CVector*
 // 0x692050
 int CTaskComplexGoToPointAiming::GetTaskType() { return 924; }
 
-// 0x692060
-CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming() {
-    if (m_aimAtEntity) {
-        m_aimAtEntity->CleanUpOldReference(&m_aimAtEntity);
-        return;
-    }
-}
+// 0x692060 target: ??1CTaskComplexGoToPointAiming@@UAE@XZ
 
 // 0x6920c0
 CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {

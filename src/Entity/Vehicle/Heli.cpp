@@ -306,7 +306,6 @@ void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 CPhysical* Func_560df0_41e(int player);                         // 0x560df0
 bool GetWaterLevelNoWaves_722bc0(float, float, float, float*, float*, float*); // 0x722bc0
 void d6c_766980(RwObject* clump, int flags);                 // 0x766980
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 void Func_75ef10(float a, float b, float c, int d, float f);      // 0x75ef10
 
 // Clamp used twice in 0x6f9160: result is lo, or alt when fv is below alt (or fv itself, see the order).
@@ -391,23 +390,23 @@ LAB_6f93e2:
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
-        CrossProduct((CVector*)vecOut, (CVector*)vecIn, (CVector*)self->m_matrix);
+        *((CVector*)vecOut) = CrossProduct(*((CVector*)vecIn), *((CVector*)self->m_matrix));
         ((CVector*)vecOut)->Normalise();
-        fv = (this->m_moveSpeed[2] * vecOut[2] + this->m_moveSpeed[0] * vecOut[0] +
-              this->m_moveSpeed[1] * vecOut[1]) *
+        fv = (this->m_vecMoveSpeed.z * vecOut[2] + this->m_vecMoveSpeed.x * vecOut[0] +
+              this->m_vecMoveSpeed.y * vecOut[1]) *
              self->m_pFlyingHandlingData->m_fPitchStab;
         this->field_990 = Clamp_6f9160(fv, 2.0, -2.0);
 
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
-        CVector* pfv = CrossProduct((CVector*)vecOut2, &self->m_matrix->up, (CVector*)vecIn);
+        CVector* pfv = (&(*((CVector*)vecOut2) = CrossProduct(self->m_matrix->up, *((CVector*)vecIn))));
         vecOut[0] = pfv->x;
         vecOut[1] = pfv->y;
         vecOut[2] = pfv->z;
         ((CVector*)vecOut)->Normalise();
-        fv = (this->m_moveSpeed[2] * vecOut[2] + this->m_moveSpeed[0] * vecOut[0] +
-              this->m_moveSpeed[1] * vecOut[1]) *
+        fv = (this->m_vecMoveSpeed.z * vecOut[2] + this->m_vecMoveSpeed.x * vecOut[0] +
+              this->m_vecMoveSpeed.y * vecOut[1]) *
              self->m_pFlyingHandlingData->m_fRollStab;
         this->field_994 = Clamp_6f9160(fv, 2.0, -2.0);
     }
@@ -417,13 +416,13 @@ LAB_6f93e2:
     self->m_gasPedal = 0.0f;
     if (pad->field_10e != 0) {
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
-        len = (float)sqrt(this->m_moveSpeed[0] * this->m_moveSpeed[0] + this->m_moveSpeed[1] * this->m_moveSpeed[1] +
-                          this->m_moveSpeed[2] * this->m_moveSpeed[2]);
+        len = (float)sqrt(this->m_vecMoveSpeed.x * this->m_vecMoveSpeed.x + this->m_vecMoveSpeed.y * this->m_vecMoveSpeed.y +
+                          this->m_vecMoveSpeed.z * this->m_vecMoveSpeed.z);
         if (0.28f < len) {
             float k = 0.2800000011920929 / len;
-            this->m_moveSpeed[0] = k * this->m_moveSpeed[0];
-            this->m_moveSpeed[1] = this->m_moveSpeed[1] * k;
-            this->m_moveSpeed[2] = k * this->m_moveSpeed[2];
+            this->m_vecMoveSpeed.x = k * this->m_vecMoveSpeed.x;
+            this->m_vecMoveSpeed.y = this->m_vecMoveSpeed.y * k;
+            this->m_vecMoveSpeed.z = k * this->m_vecMoveSpeed.z;
         }
     }
     if (this->m_fHealth < 250.0) {
@@ -481,9 +480,9 @@ void CHeli::Vfunc68() {
         if ((this->m_physicalFlags & 0x8000000) != 0 && (ty == 0x1bf || ty == 0x1a1)) bVar3 = true;
         if ((self->m_vehicleLowerFlagBytes[0] & 0x80) == 0) {
             if ((((unsigned char)(char)self->m_nNumContactWheels > 3 || bVar3) && this->m_fAccelerationBreakStatus <= 0.0f) &&
-                Abs_6f8(this->m_moveSpeed[0]) <= 0.02f &&
-                Abs_6f8(this->m_moveSpeed[1]) <= 0.02f &&
-                Abs_6f8(this->m_moveSpeed[2]) <= 0.02f)
+                Abs_6f8(this->m_vecMoveSpeed.x) <= 0.02f &&
+                Abs_6f8(this->m_vecMoveSpeed.y) <= 0.02f &&
+                Abs_6f8(this->m_vecMoveSpeed.z) <= 0.02f)
                 goto LAB_6f9915;
             mode = 6;
         } else {
@@ -600,8 +599,8 @@ void CHeli::PreRender() {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[sh];
 
     if (field_a11 != 0 && 0.0f < m_fSearchLightIntensity && GetIsTimeInRange(0x13, 6) != 0) {
-        CVector v8c = {0.0f, 3.5f, -0.3f};
-        CVector v7c = {m_vecSearchLightTarget[0], m_vecSearchLightTarget[1], m_vecSearchLightTarget[2]};
+        CVector v8c = CVector(0.0f, 3.5f, -0.3f);
+        CVector v7c = CVector(m_vecSearchLightTarget[0], m_vecSearchLightTarget[1], m_vecSearchLightTarget[2]);
         pos[0] = v7c.x;
         pos[1] = v7c.y;
         CVector* vp = MultiplyMatrixWithVector(&buf98, m_matrix, &v8c);
@@ -742,9 +741,9 @@ extern int gNumTempIndices;              // 0xced2a0
 void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadius, float power, unsigned char clip,
                  unsigned char drawShadow, CVector* outTarget, CVector* outRimA, CVector* outRimB, unsigned int a10,
                  float baseRadius, float a12, float a13, float a14) {
-    CVector dir = {target.x - origin.x, target.y - origin.y, target.z - origin.z};
+    CVector dir = CVector(target.x - origin.x, target.y - origin.y, target.z - origin.z);
     dir.Normalise();
-    CVector ext = {dir.x * 3.0, dir.y * 3.0, dir.z * 3.0};
+    CVector ext = CVector(dir.x * 3.0, dir.y * 3.0, dir.z * 3.0);
     target.x = ext.x + target.x;
     target.y = ext.y + target.y;
     target.z = target.z + ext.z;
@@ -755,11 +754,11 @@ void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadiu
     ext.x = dir.x * 100.0;
     ext.y = dir.y * 100.0;
     ext.z = dir.z * 100.0;
-    CVector farEnd = {ext.x + origin.x, ext.y + origin.y, ext.z + origin.z};
+    CVector farEnd = CVector(ext.x + origin.x, ext.y + origin.y, ext.z + origin.z);
     CVector* cam = PLACEABLE_POS(&gCamera);
-    CVector toCam = {cam->x - origin.x, cam->y - origin.y, cam->z - origin.z};
+    CVector toCam = CVector(cam->x - origin.x, cam->y - origin.y, cam->z - origin.z);
     toCam.Normalise();
-    float facing = DotProductInline(toCam, dir);
+    float facing = DotProduct(toCam, dir);
     if (facing < 0.0f)
         facing = 0.0f;
     facing = facing * facing * facing * facing * facing * facing;
@@ -773,35 +772,35 @@ void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadiu
     float shade[82];
     CVector rimA, rimB;
     for (int i = 0; i <= 40; i++) {
-        CVector up = {0.0f, 0.0f, 1.0f};
+        CVector up = CVector(0.0f, 0.0f, 1.0f);
         CVector side;
-        CrossProduct(&side, &dir, &up);
+        side = CrossProduct(dir, up);
         side.Normalise();
         CVector side2;
-        CrossProduct(&side2, &side, &dir);
+        side2 = CrossProduct(side, dir);
         side2.Normalise();
         float angle = i * 0.15707963705062866;
         float s = sin(angle);
         float c = cos(angle);
-        CVector a = {side.x * s, side.y * s, side.z * s};
-        CVector ab = {a.x * baseRadius, a.y * baseRadius, a.z * baseRadius};
-        CVector p = {ab.x + origin.x, ab.y + origin.y, ab.z + origin.z};
-        CVector b = {side2.x * c, side2.y * c, side2.z * c};
-        CVector bb = {b.x * baseRadius, b.y * baseRadius, b.z * baseRadius};
+        CVector a = CVector(side.x * s, side.y * s, side.z * s);
+        CVector ab = CVector(a.x * baseRadius, a.y * baseRadius, a.z * baseRadius);
+        CVector p = CVector(ab.x + origin.x, ab.y + origin.y, ab.z + origin.z);
+        CVector b = CVector(side2.x * c, side2.y * c, side2.z * c);
+        CVector bb = CVector(b.x * baseRadius, b.y * baseRadius, b.z * baseRadius);
         p.x = bb.x + p.x;
         p.y = bb.y + p.y;
         p.z = bb.z + p.z;
-        CVector at = {a.x * targetRadius, a.y * targetRadius, a.z * targetRadius};
-        CVector q = {at.x + farEnd.x, at.y + farEnd.y, at.z + farEnd.z};
-        CVector bt = {b.x * targetRadius, b.y * targetRadius, b.z * targetRadius};
+        CVector at = CVector(a.x * targetRadius, a.y * targetRadius, a.z * targetRadius);
+        CVector q = CVector(at.x + farEnd.x, at.y + farEnd.y, at.z + farEnd.z);
+        CVector bt = CVector(b.x * targetRadius, b.y * targetRadius, b.z * targetRadius);
         q.x = bt.x + q.x;
         q.y = bt.y + q.y;
         q.z = bt.z + q.z;
         // where the edge p..q reaches the target's height
         float t = (p.z - target.z) / (p.z - q.z);
-        CVector pq = {q.x - p.x, q.y - p.y, q.z - p.z};
-        CVector off = {pq.x * t, pq.y * t, pq.z * t};
-        CVector e = {off.x + p.x, off.y + p.y, off.z + p.z};
+        CVector pq = CVector(q.x - p.x, q.y - p.y, q.z - p.z);
+        CVector off = CVector(pq.x * t, pq.y * t, pq.z * t);
+        CVector e = CVector(off.x + p.x, off.y + p.y, off.z + p.z);
         q = e;
         switch (i) {
         case 0:
@@ -814,12 +813,12 @@ void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadiu
             rimB = e;
             break;
         }
-        CVector seg = {e.x - p.x, e.y - p.y, e.z - p.z};
+        CVector seg = CVector(e.x - p.x, e.y - p.y, e.z - p.z);
         if (sqrt(seg.x * seg.x + seg.y * seg.y + seg.z * seg.z) > 100.0) {
             CVector n = seg;
             n.Normalise();
-            CVector n100 = {n.x * 100.0, n.y * 100.0, n.z * 100.0};
-            CVector clipped = {p.x + n100.x, p.y + n100.y, p.z + n100.z};
+            CVector n100 = CVector(n.x * 100.0, n.y * 100.0, n.z * 100.0);
+            CVector clipped = CVector(p.x + n100.x, p.y + n100.y, p.z + n100.z);
             q = clipped;
         }
         gTempVerts[gNumTempVerts].pos.x = p.x;
@@ -829,7 +828,7 @@ void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadiu
         gTempVerts[gNumTempVerts + 1].pos.y = q.y;
         gTempVerts[gNumTempVerts + 1].pos.z = q.z;
         float bright = gFlt_943ff0 * 0.15000000596046448 + 0.10000000149011612;
-        CVector rel = {p.x - origin.x, p.y - origin.y, p.z - origin.z};
+        CVector rel = CVector(p.x - origin.x, p.y - origin.y, p.z - origin.z);
         rel.Normalise();
         float f = rel.x * toCam.x + rel.y * toCam.y + rel.z * toCam.z;
         if (f < 0.0f)
@@ -874,14 +873,14 @@ void Func_6fa220(uintptr_t id, CVector origin, CVector target, float targetRadiu
     outRimB->y = rimB.y - target.y;
     outRimB->z = rimB.z - target.z;
     if (drawShadow) {
-        CVector spot = {target.x, target.y, target.z + 5.0};
+        CVector spot = CVector(target.x, target.y, target.z + 5.0);
         float ax = outRimA->x * 1.2000000476837158;
         float ay = outRimA->y * 1.2000000476837158;
         float bx = outRimB->x * 1.2000000476837158;
         float by = outRimB->y * 1.2000000476837158;
         if (sqrt(ay * ay + ax * ax) < 100.0 && sqrt(by * by + bx * bx) < 100.0) {
             CVector* cp2 = PLACEABLE_POS(&gCamera);
-            CVector d = {target.x - cp2->x, target.y - cp2->y, 0.0f};
+            CVector d = CVector(target.x - cp2->x, target.y - cp2->y, 0.0f);
             float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
             if (dist <= 25.0) {
                 float strength = (1.0 - dist * 0.03999999910593033) * power;
@@ -1046,7 +1045,7 @@ unsigned char __fastcall Func_6fb260(CHeli* self) {
     float dz = src[2] - tgt[2];
     float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
     if (!((double)dist > 50.0)) return 0;
-    if (!((double)((CVector*)self->m_moveSpeed)->Magnitude() > 0.10000000149011612)) return 0;
+    if (!((double)((CVector*)(&self->m_vecMoveSpeed.x))->Magnitude() > 0.10000000149011612)) return 0;
 
     char mat[0x48];
     new (mat) CMatrix(*hp);
@@ -1119,12 +1118,12 @@ void CHeli::BlowUpCar(CEntity* damager, bool noEffect) {
     if (this->m_modelIndex == 0x1e8) g_c0fee4 = 0;
     if (((char)self->m_typeStatus & 0xf8) == 0) {
         self->m_flags &= 0xffffff7e;
-        this->m_moveSpeed[2] = 0.0f;
-        this->m_moveSpeed[1] = 0.0f;
-        this->m_moveSpeed[0] = 0.0f;
-        this->m_turnSpeed[2] = 0.0f;
-        this->m_turnSpeed[1] = 0.0f;
-        this->m_turnSpeed[0] = 0.0f;
+        this->m_vecMoveSpeed.z = 0.0f;
+        this->m_vecMoveSpeed.y = 0.0f;
+        this->m_vecMoveSpeed.x = 0.0f;
+        this->m_vecTurnSpeed.z = 0.0f;
+        this->m_vecTurnSpeed.y = 0.0f;
+        this->m_vecTurnSpeed.x = 0.0f;
     }
     self->m_physicalFlags |= 0x20000000;
     self->m_typeStatus = (char)(((char)self->m_typeStatus & 7) | 0x28);
@@ -1262,9 +1261,9 @@ void CHeli::ProcessControl() {
                 pos[0] = q[0];
                 pos[1] = q[1];
                 pos[2] = q[2];
-                vel[0] = ((CPhysical*)edi)->m_moveSpeed[0];
-                vel[1] = ((CPhysical*)edi)->m_moveSpeed[1];
-                vel[2] = ((CPhysical*)edi)->m_moveSpeed[2];
+                vel[0] = ((CPhysical*)edi)->m_vecMoveSpeed.x;
+                vel[1] = ((CPhysical*)edi)->m_vecMoveSpeed.y;
+                vel[2] = ((CPhysical*)edi)->m_vecMoveSpeed.z;
             } else {
                 // no target: the point 10 ahead of and 30 below the heli (asm 0x6fbab1)
                 CVector tmpUp, tmpFwd;
@@ -1282,9 +1281,9 @@ void CHeli::ProcessControl() {
                 pos[0] = (h[0] + b.x) + a.x;
                 pos[1] = (h[1] + b.y) + a.y;
                 pos[2] = (h[2] + b.z) + a.z;
-                vel[0] = self->m_moveSpeed[0];
-                vel[1] = self->m_moveSpeed[1];
-                vel[2] = self->m_moveSpeed[2];
+                vel[0] = self->m_vecMoveSpeed.x;
+                vel[1] = self->m_vecMoveSpeed.y;
+                vel[2] = self->m_vecMoveSpeed.z;
             }
 
             // Advance the 1000 ms ring at +0x9c0 (three 3-float slots) by whole steps.

@@ -11,15 +11,9 @@ class CColModel {
 public:
     CVector m_vecMin; // +0x0 gta-reversed: m_boundBox.m_vecMin
     CVector m_vecMax; // +0xc gta-reversed: m_boundBox.m_vecMax
-    union {
-        CSphere m_boundSphere; // +0x18 (0x10 bytes: centre, radius; Set at 0x41aa60 in the bound sphere; CColSphere has a ctor: no union member)
-        struct {
-            CVector m_boundSphereCenter; // +0x18 gta-reversed m_boundSphere (CSphere: centre, radius)
-            float m_boundSphereRadius;   // +0x24
-            char m_colSlot;              // +0x28
-            unsigned char m_flags;       // +0x29 bit 1: data in one block, bit 2: owns its data
-        };
-    };
+    CSphere m_boundSphere;   // +0x18 (centre at +0x18, radius at +0x24)
+    char m_colSlot;          // +0x28
+    unsigned char m_flags;   // +0x29 bit 1: data in one block, bit 2: owns its data
     CColData* m_pColData; // +0x2c gta-reversed
     CColModel();          // 0x41a8c0
     ~CColModel();         // 0x41a480
@@ -34,6 +28,8 @@ public:
     // Bounding box (min, max) at +0: the layout of CBox (Box.h), so CBox::Set runs on this (SetBox in other copies).
     void SetBox(const void* mn, const void* mx) { ((CBox*)this)->Set(*(const CVector*)mn, *(const CVector*)mx); }
 };
+
+typedef char CColModel_size_check[sizeof(CColModel) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 
 // The global col models (units 0x41b0e0 and 0x719630 construct them; each has its own static initializer).
 extern CColModel gColModel_9e057c; // 0x9e057c clump (hier) models' col model (0x5ce6c0)

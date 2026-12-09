@@ -6,12 +6,23 @@ class CEntity;
 // Layout 0x238 bytes. Member names from gta-reversed (CCam): its field order agrees with the constructor
 // 0x51ae10's stores (value by value) and with the uses in Camera.cpp, so every offset below +0x234 is
 // named after its counterpart. Where behaviour disagrees (+0x110/+0x114, +0x2c's value) the comment says so.
-// the three deltas KeepTrackOfTheSpeed stores each frame
+// Position delta's Z storage also has a byte flag written by 0x515ef0 (sic).
+// Keep this union of scalar views separate from the constructor-bearing vectors.
+struct CamPositionDelta {
+    float x, y;
+    union {
+        float z;
+        unsigned char field_z_b0 : 1;
+    };
+};
+// The three deltas KeepTrackOfTheSpeed stores each frame.
 struct CamMotionDeltas {
-    CVector pos;
+    CamPositionDelta pos;
     CVector target;
     CVector up;
 };
+typedef char CamPositionDelta_size_check[sizeof(CamPositionDelta) == 0xc ? 1 : -1];
+typedef char CamMotionDeltas_size_check[sizeof(CamMotionDeltas) == 0x24 ? 1 : -1];
 class CCam {
 public:
     CCam() { Init(); } // 0x524790
@@ -168,13 +179,7 @@ public:
     int m_nCamBumpedTime; // +0x120
     // +0x124: the per-frame deltas of position, target and up (KeepTrackOfTheSpeed, 0x5154c2; 0x516ff4 copies the 36 bytes).
     // +0x12c is both the z of the position delta and a bit that Func_515ef0 sets (sic: a conflict, see Cam.cpp)
-    union {
-        CamMotionDeltas m_deltas; // +0x124
-        struct {
-            float pad_124[2];
-            unsigned char field_12c_b0 : 1; // +0x12c
-        };
-    };
+    CamMotionDeltas m_deltas; // +0x124 (position delta Z / flag at +0x12c)
     CVector m_vecTargetCoorsForFudgeInter; // +0x148 (gta-reversed CCam::m_vecTargetCoorsForFudgeInter; here a copy of the front, 12 bytes)
     CVector m_vecCamFixedModeVector; // +0x154
     CVector m_vecCamFixedModeSource; // +0x160

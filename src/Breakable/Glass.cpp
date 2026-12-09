@@ -59,7 +59,6 @@ void InitLights() {
     gLightCentres_cd20c8[9] = (gLightShapes[4][1] + gLightShapes[4][3] + gLightShapes[4][5]) / k;
 }
 extern float gTimeStep;                                                      // 0xc0fd50
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 extern CAudioEngine AudioEngine;                                                  // 0x93c998
 // one piece: moved (gravity; slowed when +0x6f), the rows spun; on reaching the ground a sound and,
 // unless slowed, four small particles
@@ -81,15 +80,15 @@ void CFallingGlassPane::Update() {
     }
     CVector* s = (CVector*)spin;
     CVector t;
-    CVector d = *CrossProduct(&t, s, &m.right);
+    CVector d = (t = CrossProduct(*(s), m.right));
     m.right.x = m.right.x + d.x;
     m.right.y = m.right.y + d.y;
     m.right.z = m.right.z + d.z;
-    d = *CrossProduct(&t, s, &m.up);
+    d = (t = CrossProduct(*(s), m.up));
     m.up.x = m.up.x + d.x;
     m.up.y = d.y + m.up.y;
     m.up.z = m.up.z + d.z;
-    d = *CrossProduct(&t, s, &m.at);
+    d = (t = CrossProduct(*(s), m.at));
     m.at.x = d.x + m.at.x;
     m.at.y = m.at.y + d.y;
     m.at.z = m.at.z + d.z;
@@ -208,7 +207,7 @@ void UpdatePieces() {
     {                                                     \
         CVector* row = rows[r];                           \
         CVector t;                                        \
-        CVector d = *CrossProduct(&t, spin, row);         \
+        CVector d = (t = CrossProduct(*spin, *row));         \
         row->x = row->x + d.x;                            \
         row->y = d.y + row->y;                            \
         row->z = row->z + d.z;                            \
@@ -398,7 +397,7 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                 m.at.y = s1.y * step1 / len1;
                 m.at.z = s1.z * step1 / len1;
                 CVector t;
-                CVector up = *CrossProduct(&t, &m.right, &m.at);
+                CVector up = (t = CrossProduct(m.right, m.at));
                 up.Normalise();
                 m.up = up;
                 float cy = gLightCentres_cd20c8[k * 2 + 1], cx = gLightCentres_cd20c8[k * 2];
@@ -611,9 +610,9 @@ void Func_739f50(CPhysical* veh) {
         n.y = pn->normalY * 0.000244140625;
         n.z = pn->normalZ * 0.000244140625;
         n = *Multiply3x3_MV(&t, veh->m_matrix, &n);
-        CVector a = *CrossProduct(&t, (CVector*)veh->m_matrix, &n);
+        CVector a = (t = CrossProduct(*((CVector*)veh->m_matrix), n));
         a.Normalise();
-        CVector b = *CrossProduct(&t, &n, &veh->m_matrix->at);
+        CVector b = (t = CrossProduct(n, veh->m_matrix->at));
         b.Normalise();
         CVector v[6];
         short* verts = (short*)data->m_pVertices;
@@ -662,9 +661,9 @@ void Func_739f50(CPhysical* veh) {
         s2.x = lenB * b.x;
         s2.y = b.y * lenB;
         s2.z = b.z * lenB;
-        speed.x = veh->m_moveSpeed[0];
-        speed.y = veh->m_moveSpeed[1];
-        speed.z = veh->m_moveSpeed[2];
+        speed.x = veh->m_vecMoveSpeed.x;
+        speed.y = veh->m_vecMoveSpeed.y;
+        speed.z = veh->m_vecMoveSpeed.z;
         Func_739380(2, v[best], s1, s2, speed, centre, 0.1f, 0, 0, 2, 1);
         return;
     }

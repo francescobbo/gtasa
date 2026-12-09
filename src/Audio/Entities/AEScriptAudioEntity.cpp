@@ -1,6 +1,5 @@
 #include "AEAudioUtility.h"
 #include "AEAudioGameState.h"
-#include "AEAudioData.h"
 #include "AEAudioHardware.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
@@ -8,9 +7,7 @@
 #include "Entity.h"
 #include <windows.h>
 #include <math.h>
-#include <stddef.h>
 #include "AEAudioEntity.h"
-#include "AEAudioChannel.h"
 #include "AESound.h"
 #include "Ped.h"
 #include "Matrix.h"
@@ -1017,7 +1014,7 @@ play:
 // 0x4f82c0
 void CAEScriptAudioEntity::Service() {
     float pos[3] = {-1000.0f, -1000.0f, -1000.0f};
-    if (this->m_Crane && (short)AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
+    if (this->m_Crane && AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(0x3fb, this) == 0)
         Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, (CEntity*)this->m_Crane, 0.0f, 1.0f, 0, 2.5f);
 }
 
@@ -1032,7 +1029,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     for (int i = 0; i < 4; i++) {
         CAEMissionAudioSlot* t = &m_aMissionAudioSlots[i];
         if (t->m_Sound == s) {
-            if ((short)playPos == -1) {
+            if (playPos == -1) {
                 t->m_Sound = 0;
                 return;
             }

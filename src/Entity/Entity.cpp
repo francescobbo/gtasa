@@ -195,16 +195,16 @@ void CEntity::BuildWindSockMatrix() {
     CVector up = gWindDir;
     up.x += 0.01f;
     up.y += 0.01f;
-    CVector t = {-up.x, -up.y, 0.1f};
+    CVector t = CVector(-up.x, -up.y, 0.1f);
     up = t;
     up.Normalise();
     CVector right, at, tmp;
     {
-        CVector z = {0.0f, 0.0f, 1.0f};
-        right = *CrossProduct(&tmp, &z, &up);
+        CVector z = CVector(0.0f, 0.0f, 1.0f);
+        right = (tmp = CrossProduct(z, up));
     }
     right.Normalise();
-    at = *CrossProduct(&tmp, &up, &right);
+    at = (tmp = CrossProduct(up, right));
     GetMatrixInl_542(this)->right.x = right.x;
     GetMatrixInl_542(this)->right.y = right.y;
     GetMatrixInl_542(this)->right.z = right.z;
@@ -502,8 +502,8 @@ void CEntity::Process2dEffects() {
                 break;
             }
             case 6: {
-                CVector exitOff = {fx->u.t6.f[3], fx->u.t6.f[4], fx->u.t6.f[5]};
-                CVector p = {fx->pos.x + exitOff.x, fx->pos.y + exitOff.y, fx->pos.z + exitOff.z};
+                CVector exitOff = CVector(fx->u.t6.f[3], fx->u.t6.f[4], fx->u.t6.f[5]);
+                CVector p = CVector(fx->pos.x + exitOff.x, fx->pos.y + exitOff.y, fx->pos.z + exitOff.z);
                 CVector pos, tmp;
                 GetOffset_542de0(&pos, &fx->pos);
                 p = *GetOffset_542e50(&tmp, &p);
@@ -530,11 +530,11 @@ void CEntity::Process2dEffects() {
             case 10: {
                 CVector a, bb, c, d;
                 GetOffset_542de0(&a, &fx->pos);
-                CVector v1 = {fx->u.t10.f[0], fx->u.t10.f[1], fx->u.t10.f[2]};
+                CVector v1 = CVector(fx->u.t10.f[0], fx->u.t10.f[1], fx->u.t10.f[2]);
                 GetOffset_542de0(&bb, &v1);
-                CVector v2 = {fx->u.t10.f[3], fx->u.t10.f[4], fx->u.t10.f[5]};
+                CVector v2 = CVector(fx->u.t10.f[3], fx->u.t10.f[4], fx->u.t10.f[5]);
                 GetOffset_542de0(&c, &v2);
-                CVector v3 = {fx->u.t10.f[6], fx->u.t10.f[7], fx->u.t10.f30};
+                CVector v3 = CVector(fx->u.t10.f[6], fx->u.t10.f[7], fx->u.t10.f30);
                 GetOffset_542de0(&d, &v3);
                 Func_734fe0(&a, &bb, &c, &d, fx->u.t10.b34 == 0, this);
                 break;
@@ -888,8 +888,11 @@ bool CEntity::GetIsTouching(CEntity* e) {
     e->GetOffset_542de0(&c2, &gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_center);
     float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphere.m_radius +
               gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-    CVector d = {c1.x - c2.x, c1.y - c2.y, c1.z - c2.z};
-    return d.MagnitudeSqrInline() < r * r;
+    CVector d;
+    d.x = c1.x - c2.x;
+    d.y = c1.y - c2.y;
+    d.z = c1.z - c2.z;
+    return d.MagnitudeSqr() < r * r;
 }
 
 // 0x544060
@@ -943,8 +946,8 @@ bool CEntity::GetIsBoundingBoxOnScreen() {
         Func_55fff0(n, 2, &t, gCamera.field_b54);
     }
     for (int i = 0; i < 2; i++) {
-        CVector c = {box[n[i].x < 0.0f].x, box[n[i].y < 0.0f].y,
-                     box[n[i].z < 0.0f].z};
+        CVector c = CVector(box[n[i].x < 0.0f].x, box[n[i].y < 0.0f].y,
+                     box[n[i].z < 0.0f].z);
         CVector w;
         c = *GetOffset_542e50(&w, &c);
         float d = gCamera.field_b54[i].x * c.x + gCamera.field_b54[i].y * c.y +
@@ -1097,13 +1100,11 @@ void CEntity::ModifyMatrixForBannerInWind() {
         k = 0.66f;
     k = k * s;
     float z = sqrtf(1.0f - k * k);
-    CVector r;
-    CrossProduct(&r, &GetMatrixInl_542(this)->up, &GetMatrixInl_542(this)->at);
+    CVector r = CrossProduct(GetMatrixInl_542(this)->up, GetMatrixInl_542(this)->at);
     r.z = 0.0f;
     r.Normalise();
-    CVector at = {r.x * k, r.y * k, z};
-    CVector tmp;
-    r = *CrossProduct(&tmp, &GetMatrixInl_542(this)->up, &at);
+    CVector at = CVector(r.x * k, r.y * k, z);
+    r = CrossProduct(GetMatrixInl_542(this)->up, at);
     GetMatrixInl_542(this)->right.x = r.x;
     GetMatrixInl_542(this)->right.y = r.y;
     GetMatrixInl_542(this)->right.z = r.z;
@@ -1133,15 +1134,15 @@ CColModel* CEntity::GetColModel() {
 
 // inline vector arithmetic as the original has it here (the out-of-line operators are 0x410200-0x410280)
 static inline CVector VecAdd_545(const CVector& a, const CVector& b) {
-    CVector r = {a.x + b.x, a.y + b.y, a.z + b.z};
+    CVector r = CVector(a.x + b.x, a.y + b.y, a.z + b.z);
     return r;
 }
 static inline CVector VecSub_545(const CVector& a, const CVector& b) {
-    CVector r = {a.x - b.x, a.y - b.y, a.z - b.z};
+    CVector r = CVector(a.x - b.x, a.y - b.y, a.z - b.z);
     return r;
 }
 static inline CVector VecScale_545(float f, const CVector& v) {
-    CVector r = {f * v.x, f * v.y, f * v.z};
+    CVector r = CVector(f * v.x, f * v.y, f * v.z);
     return r;
 }
 // the four ground corners (z = the position's) of the col box's projection: the longest of the
@@ -1169,7 +1170,7 @@ void CEntity::CalculateBBProjection(CVector* o1, CVector* o2, CVector* o3, CVect
     CVector dir, c1, c2;
     float a, b, c, d;
     if (dx > dy && dx > dz) {
-        CVector t = {GetMatrixInl_542(this)->right.x, GetMatrixInl_542(this)->right.y, 0.0f};
+        CVector t = CVector(GetMatrixInl_542(this)->right.x, GetMatrixInl_542(this)->right.y, 0.0f);
         dir = t;
         c1 = VecAdd_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sx, dir));
         c2 = VecSub_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sx, dir));
@@ -1179,7 +1180,7 @@ void CEntity::CalculateBBProjection(CVector* o1, CVector* o2, CVector* o3, CVect
         b = (GetMatrixInl_542(this)->at.y * dir.y + GetMatrixInl_542(this)->at.x * dir.x) * sz;
         d = (GetMatrixInl_542(this)->at.y * dir.x - GetMatrixInl_542(this)->at.x * dir.y) * sz;
     } else if (dy > dz) {
-        CVector t = {GetMatrixInl_542(this)->up.x, GetMatrixInl_542(this)->up.y, 0.0f};
+        CVector t = CVector(GetMatrixInl_542(this)->up.x, GetMatrixInl_542(this)->up.y, 0.0f);
         dir = t;
         c1 = VecAdd_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sy, dir));
         c2 = VecSub_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sy, dir));
@@ -1189,7 +1190,7 @@ void CEntity::CalculateBBProjection(CVector* o1, CVector* o2, CVector* o3, CVect
         b = (GetMatrixInl_542(this)->at.y * dir.y + GetMatrixInl_542(this)->at.x * dir.x) * sz;
         d = (GetMatrixInl_542(this)->at.y * dir.x - GetMatrixInl_542(this)->at.x * dir.y) * sz;
     } else {
-        CVector t = {GetMatrixInl_542(this)->at.x, GetMatrixInl_542(this)->at.y, 0.0f};
+        CVector t = CVector(GetMatrixInl_542(this)->at.x, GetMatrixInl_542(this)->at.y, 0.0f);
         dir = t;
         c1 = VecAdd_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sz, dir));
         c2 = VecSub_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sz, dir));
@@ -1199,7 +1200,7 @@ void CEntity::CalculateBBProjection(CVector* o1, CVector* o2, CVector* o3, CVect
         b = (GetMatrixInl_542(this)->up.x * dir.x + GetMatrixInl_542(this)->up.y * dir.y) * sy;
         d = (GetMatrixInl_542(this)->up.y * dir.x - GetMatrixInl_542(this)->up.x * dir.y) * sy;
     }
-    CVector perp = {dir.y, -dir.x, 0.0f};
+    CVector perp = CVector(dir.y, -dir.x, 0.0f);
     float w1 = (b < 0.0f ? -b : b) + (a < 0.0f ? -a : a);
     float w2 = (d < 0.0f ? -d : d) + (c < 0.0f ? -c : c);
     CVector pw = VecScale_545(w2, perp);
@@ -1267,7 +1268,7 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
                                       float lr, float lg, float lb, unsigned char cr, unsigned char cg, unsigned char cb) {
     CVector p = *EntPos_545(e);
     StoreShadowToBeRendered(2, gShadowTextures_cdb2f0[5], &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
-    CVector zero = {0.0f, 0.0f, 0.0f};
+    CVector zero = CVector(0.0f, 0.0f, 0.0f);
     AddLight(0, p, zero, lightRange, lr, lg, lb, 0, 1, 0);
     RegisterCorona_730ca0((uintptr_t)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTextures[0], 0, 1, 0, 0, 0.0f, 0,
                           1.5f, 0, 15.0f, 0, 0);

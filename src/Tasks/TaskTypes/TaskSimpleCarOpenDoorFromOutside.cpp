@@ -55,7 +55,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
         this->m_anim->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
     if (this->m_hasSetPlayerCanExitCarFlag) {
         this->m_hasSetPlayerCanExitCarFlag = 0;
-        FindPlayerPed(-1)->field_474 |= 0x4000000;
+        FindPlayerPed(-1)->m_nThirdPedFlags |= 0x4000000;
     }
 }
 
@@ -86,7 +86,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(CPed* p) {
         m_doorOpenAngleRatio = veh->GetDooorAngleOpenRatioU32(m_door);
         StartAnim_6704b0(ped);
         if (m_veh && m_veh->m_driver && m_veh->m_driver->IsPlayer() && m_disallowPlayerDriverToExitCar && ped && ped->m_pedType == 6) {
-            m_veh->m_driver->field_474 &= ~0x4000000u;
+            m_veh->m_driver->m_nThirdPedFlags &= ~0x4000000u;
             m_hasSetPlayerCanExitCarFlag = 1;
         }
     }

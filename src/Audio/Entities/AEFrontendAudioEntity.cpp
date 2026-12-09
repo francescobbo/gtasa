@@ -10,7 +10,6 @@
 #include "Vector.h"
 
 #define SEMITONES_3 1.18921f
-#include "Fx.h"
 #include <math.h>
 #include "Timer.h"
 
@@ -74,7 +73,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound* soundAddress, short play
     goto done;
 place:
     {
-        CVector v = {x, 0.0f, t};
+        CVector v = CVector(x, 0.0f, t);
         sound->SetPosition(v);
     }
 done:
@@ -111,8 +110,8 @@ bool CAEFrontendAudioEntity::IsRadioTuneSoundActive() {
 
 // 0x4e8030
 void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
-    CVector front = {0.0f, 1.0f, 0.0f}, left = {-1.0f, 0.0f, 0.0f}, right = {1.0f, 0.0f, 0.0f};
-    CVector r1 = {-0.1f, -1.0f, 0.0f}, r2 = {-0.1f, 1.0f, 0.0f}, r3 = {0.1f, -1.0f, 0.0f}, r4 = {0.1f, 1.0f, 0.0f};
+    CVector front = CVector(0.0f, 1.0f, 0.0f), left = CVector(-1.0f, 0.0f, 0.0f), right = CVector(1.0f, 0.0f, 0.0f);
+    CVector r1 = CVector(-0.1f, -1.0f, 0.0f), r2 = CVector(-0.1f, 1.0f, 0.0f), r3 = CVector(0.1f, -1.0f, 0.0f), r4 = CVector(0.1f, 1.0f, 0.0f);
     CAESound s;
     float v = (float)gFrontendVolumes[ev] + vol;
     CAESoundManager& sm = AESoundManager;

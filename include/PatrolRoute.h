@@ -9,7 +9,7 @@ public:
     // two names (0x18 + 0x10 chars): the anim and its block (both given to CTaskSimpleRunNamedAnim).
     // gta-reversed's CPatrolRoute::PointInfo (AnimationName[24], AnimationFile[16]), same layout
     struct PointInfo {
-        PointInfo();                     // 0x470240 both names cleared
+        PointInfo() { name[0] = 0; name2[0] = 0; } // 0x470240
         PointInfo(const char* first, const char* second); // 0x46f270 both names set (strcpy)
         void CopyFrom(const PointInfo* source);           // 0x46f2d0 both names copied (strcpy)
         ~PointInfo();                    // 0x46f2b0 (empty)

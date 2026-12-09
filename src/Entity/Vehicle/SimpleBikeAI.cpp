@@ -540,7 +540,7 @@ char Func_41dc50_41e(CPhysical* e, CVehicle* v) {
     CMatrix* mv = (CMatrix*)v->m_matrix;
     const CVector* pe = me ? &me->pos : e->m_placement.GetPos();
     const CVector* pv = mv ? &mv->pos : v->m_placement.GetPos();
-    CVector d = {pe->x - pv->x, pe->y - pv->y, pe->z - pv->z};
+    CVector d = CVector(pe->x - pv->x, pe->y - pv->y, pe->z - pv->z);
     d.Normalise();
     CVector fwd;
     if (me) {
@@ -751,7 +751,7 @@ void Func_41e360_41e(CVehicle* v) {
     }
 tail:
     if (FindPlayerVehicle(-1, false) == 0) {
-        float* sp = &(FindPlayerPed(-1))->m_moveSpeed[0];
+        float* sp = &(FindPlayerPed(-1))->m_vecMoveSpeed.x;
         float speed = sqrtf(sp[0] * sp[0] + sp[1] * sp[1] + sp[2] * sp[2]);
         if (speed < 0.07f) {
             CVector* p = Pos_41e((CEntity*)v);
@@ -772,10 +772,10 @@ tail:
 // and sets their temp action (+0x3bb) and its end time (+0x3bc). Field meanings not yet known; draft.
 void Func_41e650(CVehicle* veh) {
     CVehicle* v = veh;
-    float speed = sqrtf(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] + veh->m_moveSpeed[1] * veh->m_moveSpeed[1]);
+    float speed = sqrtf(veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x + veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y);
     if (speed < (float)0.10000000149011612) return;
-    float dirX = veh->m_moveSpeed[0] / speed;
-    float dirY = veh->m_moveSpeed[1] / speed;
+    float dirX = veh->m_vecMoveSpeed.x / speed;
+    float dirY = veh->m_vecMoveSpeed.y / speed;
     unsigned now = gTimeMs;
     for (int i = gVehiclePool->size - 1; i >= 0; i--) {
         CVehicle* o = &gVehiclePool->objects[i];
@@ -802,11 +802,11 @@ void Func_41e650(CVehicle* veh) {
         float dy = op->y - v->GetPosition()->y;               // 0x41e810
         float dist = sqrtf(dx * dx + dy * dy);
         if (!(dist < speed * (float)45.0 + (float)40.0)) continue;
-        float oSpeed = sqrtf(o->m_moveSpeed[0] * o->m_moveSpeed[0] + o->m_moveSpeed[1] * o->m_moveSpeed[1]);
+        float oSpeed = sqrtf(o->m_vecMoveSpeed.x * o->m_vecMoveSpeed.x + o->m_vecMoveSpeed.y * o->m_vecMoveSpeed.y);
         if (!((float)0.05000000074505806 < oSpeed)) continue;
 
         float along = (dirY * dy + dirX * dx) / dist;
-        float ovx = o->m_moveSpeed[0], ovy = o->m_moveSpeed[1];
+        float ovx = o->m_vecMoveSpeed.x, ovy = o->m_vecMoveSpeed.y;
         char act = o->m_autoPilot.m_nTempAction;
         // ahead of v's motion: the other car is moving toward v
         bool closing = dx * ovx + ovy * dy < (float)0.0;
@@ -1174,7 +1174,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
     }
 common:
     {
-        float sp2 = veh->m_moveSpeed[0] * veh->m_moveSpeed[0] + veh->m_moveSpeed[1] * veh->m_moveSpeed[1];
+        float sp2 = veh->m_vecMoveSpeed.x * veh->m_vecMoveSpeed.x + veh->m_vecMoveSpeed.y * veh->m_vecMoveSpeed.y;
         if (sp2 > 0.0025f) {
             (veh->m_autoPilot.m_nTimeSwitchedToRealPhysics) = gTimeMs;
             (veh->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
@@ -1375,7 +1375,7 @@ common:
             i--;
             if (gPedPool->GetFlagsByte(i) & 0x80)
                 continue;
-            CPed* p = &gPedPool->objects[i];
+            CPed* p = ((CPed*)(&gPedPool->objects[i]));
             if (!p)
                 continue;
             int type = p->m_pedType;

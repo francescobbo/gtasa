@@ -283,7 +283,7 @@ bool CTaskSimpleOnEscalator::ProcessPed(CPed* p) {
     CTaskSimpleStandStill::ProcessPed(p);
     CEntity* ground = ped->m_pContactEntity;
     if (ground && (ground->m_modelIndex == gModelId_93fefc || ground->m_modelIndex == gModelId_93ff00)) {
-        float a = GetRadianAngleBetweenPoints_54cae0(((CPhysical*)ground)->m_moveSpeed[0], ((CPhysical*)ground)->m_moveSpeed[1], 0.0f, 0.0f); // the escalator is an object
+        float a = GetRadianAngleBetweenPoints_54cae0(((CPhysical*)ground)->m_vecMoveSpeed.x, ((CPhysical*)ground)->m_vecMoveSpeed.y, 0.0f, 0.0f); // the escalator is an object
         ped->m_fAimingRotation = LimitAngle(a);
         return false;
     }

@@ -121,7 +121,6 @@ extern char g_94bd45;                                                        // 
 extern char g_abbe20;                                                        // 0xabbe20
 int CGameLogic_IsCoopGameGoingOn();                                                           // 0x444000
 CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                  // 0x5b3260 rotation only
-CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 float FindGroundZFor2DCoord(float x, float y);                               // 0x5829f0
 void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVehicles); // 0x706960 (Train.cpp)
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e);     // 0x48bfe0
@@ -266,7 +265,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         case 0x804: { // ped (handle) task: go to a point and stand still, then slide to it playing a named anim
             CollectParameters(6);
-            CVector pos = {PF_s0(1), PF_s0(2), PF_s0(3)};
+            CVector pos = CVector(PF_s0(1), PF_s0(2), PF_s0(3));
             int ped = gScriptParams[0].iParam;
             float heading = (float)(PF_s0(4) * PI / 180.0);
             float speed = PF_s0(5);
@@ -373,7 +372,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CPed* a = (gPedPool->GetAtRef(gScriptParams[0].iParam));
             CPed* b = (gPedPool->GetAtRef(gScriptParams[1].iParam));
             float f = PF_s0(2);
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             CTask* t = new CTaskComplexPartnerGreet("COMMAND_TASK_GREET_PARTNER", b, true, f, gScriptParams[3].iParam, zero);
             GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             t = new CTaskComplexPartnerGreet("COMMAND_TASK_GREET_PARTNER", a, false, f, gScriptParams[3].iParam, zero);
@@ -427,9 +426,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7da: { // vehicle (handle): turn speed += (x, y, z) / 50 rotated by its matrix
             CollectParameters(4);
             CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            float* ts = &v->m_turnSpeed[0];
-            CVector old = {ts[0], ts[1], ts[2]};
-            CVector in = {(float)(PF_s0(1) / 50.0), (float)(PF_s0(2) / 50.0), (float)(PF_s0(3) / 50.0)};
+            float* ts = &v->m_vecTurnSpeed.x;
+            CVector old = CVector(ts[0], ts[1], ts[2]);
+            CVector in = CVector((float)(PF_s0(1) / 50.0), (float)(PF_s0(2) / 50.0), (float)(PF_s0(3) / 50.0));
             CVector t;
             CVector* r = Multiply3x3_MV(&t, v->m_matrix, &in);
             old.x += r->x;
@@ -447,7 +446,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7db: { // vehicle (handle): (x, y, z) * time step rotated by its matrix, applied by 0x45f520 / 50
             CollectParameters(4);
             CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            CVector in = {gTimeStep * PF_s0(1), gTimeStep * PF_s0(2), gTimeStep * PF_s0(3)};
+            CVector in = CVector(gTimeStep * PF_s0(1), gTimeStep * PF_s0(2), gTimeStep * PF_s0(3));
             CVector t;
             CVector* r = Multiply3x3_MV(&t, v->m_matrix, &in);
             CVector p = *r;
@@ -491,7 +490,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         }
         case 0x7e1: { // ped (handle, -1: the open sequence) task: its swim task's position (0x61d410) set, else a new 0x6b5690 task
             CollectParameters(4);
-            CVector pos = {PF_s0(1), PF_s0(2), PF_s0(3)};
+            CVector pos = CVector(PF_s0(1), PF_s0(2), PF_s0(3));
             int handle = gScriptParams[0].iParam;
             if (handle != -1) {
                 CPed* ped = (gPedPool->GetAtRef(handle));
@@ -546,7 +545,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         }
         case 0x7ef: { // (x, y, z) -> 0x585c80
             CollectParameters(3);
-            CVector pos = {PF_s0(0), PF_s0(1), PF_s0(2)};
+            CVector pos = CVector(PF_s0(0), PF_s0(1), PF_s0(2));
             gScriptParams[0].iParam = GetLevelFromPosition_585c80(&pos.x);
             StoreParameters(1);
             return 0;
@@ -554,7 +553,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         case 0x7f0: { // condition: an object of model (negative: a used object) with bit 0x400 of +0x140 within a
                       // radius of (x, y, z; ground when z <= -100)
             CollectParameters(5);
-            CVector pos = {PF_s0(0), PF_s0(1), PF_s0(2)};
+            CVector pos = CVector(PF_s0(0), PF_s0(1), PF_s0(2));
             if (pos.z <= -100.0)
                 pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
             float radius = PF_s0(3);
@@ -568,7 +567,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 if (o && (o->m_objectFlags & 0x400) && o->m_modelIndex == model) {
                     CMatrixLink* m = o->m_matrix;
                     float* op = m ? &m->pos.x : &o->m_placement.x;
-                    CVector d = {pos.x - op[0], pos.y - op[1], pos.z - op[2]};
+                    CVector d = CVector(pos.x - op[0], pos.y - op[1], pos.z - op[2]);
                     if (!(radius < d.Magnitude()))
                         found = true;
                 }
@@ -592,7 +591,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         }
         case 0x7f3: { // script thing (handle, type 3) -> its object's +4 and a position, 0x74ed20
             CollectParameters(4);
-            CVector pos = {PF_s0(1), PF_s0(2), PF_s0(3)};
+            CVector pos = CVector(PF_s0(1), PF_s0(2), PF_s0(3));
             int i = GetActualScriptThingIndex(gScriptParams[0].iParam, 3);
             if (i < 0)
                 return 0;
@@ -635,17 +634,17 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                       // 2..5: set bit 0..3, 6: all four)
             CollectParameters(3);
             CPed* p = (gPedPool->GetAtRef(gScriptParams[0].iParam));
-            if ((unsigned char)p->field_72d != gScriptParams[1].iParam) {
-                p->field_72d = (char)gScriptParams[1].iParam;
-                p->field_72e = 0;
+            if ((unsigned char)p->m_nFightingStyle != gScriptParams[1].iParam) {
+                p->m_nFightingStyle = (char)gScriptParams[1].iParam;
+                p->m_nAllowedAttackMoves = 0;
             }
             switch (gScriptParams[2].iParam) {
-                case 1: p->field_72e = 0; break;
-                case 2: p->field_72e |= 1; break;
-                case 3: p->field_72e |= 2; break;
-                case 4: p->field_72e |= 4; break;
-                case 5: p->field_72e |= 8; break;
-                case 6: p->field_72e |= 0xf; break;
+                case 1: p->m_nAllowedAttackMoves = 0; break;
+                case 2: p->m_nAllowedAttackMoves |= 1; break;
+                case 3: p->m_nAllowedAttackMoves |= 2; break;
+                case 4: p->m_nAllowedAttackMoves |= 4; break;
+                case 5: p->m_nAllowedAttackMoves |= 8; break;
+                case 6: p->m_nAllowedAttackMoves |= 0xf; break;
             }
             return 0;
         }
@@ -653,8 +652,8 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                       // 1 / (1 / mass + |r x dir|^2 / turn mass)
             CollectParameters(7);
             CVehicle* v = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            CVector f = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
-            CVector off = {gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam};
+            CVector f = CVector(gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam);
+            CVector off = CVector(gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam);
             CVector t;
             CVector* c = Multiply3x3_MV(&t, v->m_matrix, &v->m_vecCentreOfMass);
             off.x += c->x;
@@ -664,11 +663,11 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             dir.Normalise();
             CVector t2;
             c = Multiply3x3_MV(&t2, v->m_matrix, &v->m_vecCentreOfMass);
-            CVector r = {off.x - c->x, off.y - c->y, off.z - c->z};
+            CVector r = CVector(off.x - c->x, off.y - c->y, off.z - c->z);
             CVector cr;
-            float m = CrossProduct(&cr, &r, &dir)->MagnitudeSqr() / v->m_turnMass;
+            float m = (cr = CrossProduct(r, dir)).MagnitudeSqr() / v->m_turnMass;
             float k = 1.0f / (m + 1.0f / v->m_mass);
-            CVector imp = {k * f.x, k * f.y, k * f.z};
+            CVector imp = CVector(k * f.x, k * f.y, k * f.z);
             ((CPhysical*)v)->ApplyForce(imp, off, true);
             return 0;
         }
@@ -676,13 +675,13 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                       // step (each component within -1..1), then placed there with the space cleared
             CollectParameters(4);
             CObject* o = (CObject*)(gObjectPool->GetAtRef(gScriptParams[0].iParam));
-            CVector p = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
+            CVector p = CVector(gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam);
             if (p.z <= -100.0)
                 p.z = FindGroundZFor2DCoord(p.x, p.y);
             CVector* cur = o->m_matrix ? &o->m_matrix->pos : o->m_placement.GetPos();
-            CVector d = {p.x - cur->x, p.y - cur->y, p.z - cur->z};
+            CVector d = CVector(p.x - cur->x, p.y - cur->y, p.z - cur->z);
             CVector s = d / gTimeStep;
-            float* sp = &o->m_moveSpeed[0];
+            float* sp = &o->m_vecMoveSpeed.x;
             sp[0] = s.x;
             sp[1] = s.y;
             sp[2] = s.z;
@@ -731,7 +730,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (p->m_nPedFlags & 0x200) {
                 r = true;
             } else if (!(p->m_nPedFlags & 1)) {
-                int f = (int)p->field_470;
+                int f = (int)p->m_nSecondPedFlags;
                 if ((f & 0x10) || f < 0) {
                     CTaskManager* tm = p->m_intelligence->GetTaskManager();
                     if (tm->GetSimplestActiveTask()) {
@@ -804,7 +803,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         case 0x81a: // ped (handle) byte +0x72c = param 1
             CollectParameters(2);
-            (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_72c = (char)gScriptParams[1].iParam;
+            (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nWeaponSkill = (char)gScriptParams[1].iParam;
             return 0;
         case 0x80e: // ped (handle) intelligence byte +0xd1
             CollectParameters(1);

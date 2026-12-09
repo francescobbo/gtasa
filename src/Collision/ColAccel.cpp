@@ -57,8 +57,8 @@ void ColAccelAdd_5cd260(int colSlot, CColModel* col) {
     e.colSlot = colSlot;
     e.vecMin = col->m_vecMin;
     e.vecMax = col->m_vecMax;
-    e.boundSphereCenter = col->m_boundSphereCenter;
-    e.boundSphereRadius = col->m_boundSphereRadius;
+    e.boundSphereCenter = col->m_boundSphere.m_center;
+    e.boundSphereRadius = col->m_boundSphere.m_radius;
     e.slot = col->m_colSlot;
     e.flag = col->m_flags & 1;
     gColAccelCount_c510d4++;
@@ -76,8 +76,8 @@ void ColAccelLoad_5cd300() {
         CColModel* col = new CColModel;
         col->m_vecMin = e.vecMin;
         col->m_vecMax = e.vecMax;
-        col->m_boundSphereCenter = e.boundSphereCenter;
-        col->m_boundSphereRadius = e.boundSphereRadius;
+        col->m_boundSphere.m_center = e.boundSphereCenter;
+        col->m_boundSphere.m_radius = e.boundSphereRadius;
         col->m_colSlot = e.slot;
         col->m_flags ^= (e.flag ^ col->m_flags) & 1;
         gModelInfos[e.colSlot]->SetColModel(col, true);

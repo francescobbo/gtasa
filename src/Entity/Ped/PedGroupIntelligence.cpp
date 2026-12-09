@@ -273,8 +273,8 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                     }
                 }
                 }
-                if ((t->field_474 & 0x2000000) == 0) {
-                    t->field_474 |= 0x2000000;
+                if ((t->m_nThirdPedFlags & 0x2000000) == 0) {
+                    t->m_nThirdPedFlags |= 0x2000000;
                     CTaskComplexSequence seq2;
                     seq2.AddTask(new CTaskSimpleCarDrive((CVehicle*)src, 0, 1));
                     // the +0x1ec default pair of t: its task replaced when the response differs
@@ -320,8 +320,8 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
     }
 
     // the leader's own response, when the group is not held by the player's command
-    if (!leader->IsPlayer() && (leader->field_474 & 0x2000000) == 0) {
-        leader->field_474 |= 0x2000000;
+    if (!leader->IsPlayer() && (leader->m_nThirdPedFlags & 0x2000000) == 0) {
+        leader->m_nThirdPedFlags |= 0x2000000;
         CTaskComplexSequence seq3;
         seq3.AddTask(new CTaskSimpleCarDrive((CVehicle*)src, 0, 1));
     }

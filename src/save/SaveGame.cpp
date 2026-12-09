@@ -1821,10 +1821,10 @@ void CPedSaveStructure::Construct(CPed* ped) {
     m_CreatedBy = ped->m_createdBy;
     m_ActiveWeaponSlot = ped->m_currentWeaponSlot;
     m_AreaCode = ped->m_areaCode;
-    m_FightingStyle = ped->field_72d;
-    m_AllowedAttackMoves = ped->field_72e;
+    m_FightingStyle = ped->m_nFightingStyle;
+    m_AllowedAttackMoves = ped->m_nAllowedAttackMoves;
     m_EnexIndex = -1;
-    CEntryExit* e = (CEntryExit*)ped->field_78c;
+    CEntryExit* e = (CEntryExit*)ped->m_pEnex;
     if (e) {
         CEntryExit* t = e;
         if (e->m_link)
@@ -1853,8 +1853,8 @@ void CPedSaveStructure::Extract(CPed* ped) {
     ped->m_fArmour = m_Armour;
     ped->m_currentWeaponSlot = m_ActiveWeaponSlot;
     ped->SetCharCreatedBy(m_CreatedBy);
-    ped->field_72d = m_FightingStyle;
-    ped->field_72e = m_AllowedAttackMoves;
+    ped->m_nFightingStyle = m_FightingStyle;
+    ped->m_nAllowedAttackMoves = m_AllowedAttackMoves;
     for (int i = 0; i < 13; i++) {
         CWeapon* w = &m_weapons[i];
         if (w->type) {
@@ -1876,13 +1876,13 @@ void CPedSaveStructure::Extract(CPed* ped) {
     ped->m_areaCode = m_AreaCode;
     if (m_EnexIndex != -1) {
         if (gEntryExits->flags[m_EnexIndex].free) {
-            ped->field_78c = (void*)(intptr_t)(0);
+            ped->m_pEnex = (void*)(intptr_t)(0);
             return;
         }
-        ped->field_78c = (void*)(intptr_t)((intptr_t)&gEntryExits->objects[m_EnexIndex]);
+        ped->m_pEnex = (void*)(intptr_t)((intptr_t)&gEntryExits->objects[m_EnexIndex]);
         return;
     }
-    ped->field_78c = (void*)(intptr_t)(0);
+    ped->m_pEnex = (void*)(intptr_t)(0);
 }
 
 // 0x5f0350
@@ -2029,7 +2029,7 @@ bool Func_5f0880() {
     for (int i = 0; i < size; i++) {
         if (gPedPool->flags[i].free)
             continue;
-        CPed* p = &gPedPool->objects[i];
+        CPed* p = ((CPed*)(&gPedPool->objects[i]));
         if (p && !(p->m_nPedFlags & 0x100) && p->m_pedType == 0)
             count++;
     }
@@ -2037,7 +2037,7 @@ bool Func_5f0880() {
     for (int i = 0; i < size; i++) {
         if (gPedPool->flags[i].free)
             continue;
-        CPed* p = &gPedPool->objects[i];
+        CPed* p = ((CPed*)(&gPedPool->objects[i]));
         if (p && !(p->m_nPedFlags & 0x100) && p->m_pedType == 0) {
             int handle = GetPedRef(p);
             int model = p->m_modelIndex;

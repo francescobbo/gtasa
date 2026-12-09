@@ -730,9 +730,9 @@ LAB_005b4a9c:
     if (field_2 != '\0') {
         // a spark burst at the piece: count by its speed, straight up, no extra movement
         float speedLen = RwV3dLength((const RwV3d *)((float*)(&param_2->speed.x)));
-        CVector position = {param_2->pos.x, param_2->pos.y, param_2->pos.z};
-        CVector up = {0.0f, 0.0f, 1.0f};
-        CVector movement = {0.0f, 0.0f, 0.0f};
+        CVector position = CVector(param_2->pos.x, param_2->pos.y, param_2->pos.z);
+        CVector up = CVector(0.0f, 0.0f, 1.0f);
+        CVector movement = CVector(0.0f, 0.0f, 0.0f);
         gFx.AddSparks(&position, &up, 2.0f, (int)(speedLen * 100.0), movement, 1, 0.4f, 1.0f);
     }
     return;

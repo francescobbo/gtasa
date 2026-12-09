@@ -6,7 +6,7 @@
 #include "Acquaintance.h"
 #include "AnimBlendClumpData.h" // CAnimBlendFrameData (field_488)
 #include "PedStats.h" // CPedStat (m_pedStats)
-#include "PedIK.h" // CPedIK: the CPed member at +0x50c (m_member50c)
+#include "PedIK.h" // CPedIK: the CPed member at +0x50c (m_pedIK)
 class CObject;
 // CPed (split out of Placeable.h). Conventions: see Placeable.h.
 
@@ -43,8 +43,6 @@ public:
     void Func_43a800(void* a0);                                                                               // 0x43a800 field_4f8 = a0 (no caller; receiver inferred from the offset)
     void Func_5606d0(unsigned char v);                                                                        // 0x5606d0 sets bit 4 (0x10) of m_playerData->m_nPlayerFlags to v (no caller; receiver: +0x480 is m_playerData)
     CPlayerPedData* Func_43a810();                                                                        // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
-    void Func_6b8790(char a0);                                                                                // 0x6b8790 field_7c0 = a0 (no caller)
-    CPed* Func_6b87c0(int a0);                                                                                 // 0x6b87c0 returns field_7ac[a0] (no caller)
     void AttachHeadClump_5ff7b0(int model, char* visible);                                                    // 0x5ff7b0
     void Func_5ff800();                                                                                       // 0x5ff800
     bool TurnBody();                                                                                       // 0x5ffde0 (gta-reversed, by behaviour)
@@ -159,10 +157,7 @@ public:
     void RenderAimedAtPedMarker();                                                                           // 0x628900  (from Pad.cpp) (name from behaviour)
     bool CanPedHoldConversation_60bcc0();                                                                    // 0x60bcc0 its voice has sound 0xa9  (from AEPedSpeechAudioEntity.cpp)
     void ClearWeaponTarget();                                                                                // 0x626880  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
-    void ClearAimedAtPed();                                                                                  // 0x626af0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
-    void UpdateAimedAtPed(bool b);                                                                           // 0x6284a0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     bool ShouldDropTarget(CEntity* target, CWeapon* w);                                                      // 0x628f80  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
-    void Func_62aac0();                                                                                      // 0x62aac0  (from TaskSimplePlayerOnFoot.cpp)
     bool AcquireTarget();                                                                                    // 0x62b200  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void SwitchTarget(CEntity* target, int b);                                                           // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void RaiseWantedLevel(int a);                                                                            // 0x626b60  (from Weather.cpp) (name from behaviour)
@@ -176,7 +171,6 @@ public:
     void RestoreSavedWeapon();                                                                               // 0x602890  (from Tasks/TaskTypes/CarTaskDoorStatesAndExit.cpp) (name from behaviour)
     float GetWalkAnimationSpeed();                                                                           // 0x5fc1e0  (from Entity/Ped/PedPopulation.cpp) (name from behaviour)
     bool IsPlayingHandSignalAnim();                                                                          // 0x5fc190  (from Tasks/TaskTypes/TaskSocialInteractions.cpp) (name from behaviour)
-    void Func_629d70();                                                                                      // 0x629d70  (from Entity/Ped/PlayerPedControl.cpp)
     void Func_45d8f0();                                                                                      // 0x45d8f0
     void CreateDeadPedPickupCoors(float* outX, float* outY, float* outZ);                                                 // 0x45d980 (gta-reversed, by behaviour)
     void DropWeapons_45d9e0();                                                                               // 0x45d9e0
@@ -193,33 +187,34 @@ public:
     long double Func_5fd6a0(float a);                                                                        // 0x5fd6a0 players: the player data's (+0x480) angle +0x50 from the stick, plus a
     bool CanTalkToPlayer(char checkWanted);                                                                  // 0x43d1a0 on foot, not talking, no task 0x4b4 / event 0x13, not ped type 5..7 (name from behaviour)
     void Func_6016a0();                                                                                      // 0x6016a0 (from Tasks/TaskTypes/TaskComplexUseMobilePhone.cpp)
-    // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
+    // Fields: offsets proven by Ped.cpp / ctor 0x6044a0. Names corroborated against
+    // gta-reversed and local uses; explicitly marked names are inferred from behaviour.
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294
     CAEPedWeaponAudioEntity m_weaponAudio; // +0x394
-    char pad_43c[0x460 - 0x43c];
-    char field_460; // +0x460
+    char pad_43c[0x460 - 0x43c]; // +0x43c unknown storage, not proven padding
+    char field_460; // +0x460 unknown byte: Steam ctor writes BYTE, not a road-rage pointer
     char pad_461[3];
-    CPed* field_464; // +0x464
-    int field_468;   // +0x468
+    CPed* field_464; // +0x464 unknown; apparent uses are mistyped vehicle passengers
+    int field_468;   // +0x468 unknown; ctor writes float zero through this storage
     union {
         unsigned m_nPedFlags;              // +0x46c flags (0x100 in a vehicle, see FindPlayerCoors 0x560ce0) (gta-reversed, by use)
         struct {
-            unsigned m_pedFlagBit0 : 1; // 0x4b3320
-            unsigned m_pedFlagBit1 : 1; // 0x4b3340
+            unsigned bIsStanding : 1; // 0x4b3320
+            unsigned bWasStanding : 1; // 0x4b3340
             unsigned : 19;
-            unsigned m_pedFlagBit21 : 1; // 0x486520
-            unsigned m_pedFlagBit22 : 1; // 0x475850
+            unsigned bStayInSamePlace : 1; // 0x486520
+            unsigned bKindaStayInSamePlace : 1; // 0x475850
             unsigned : 9;
         };
         unsigned char m_pedFlagBytes[4]; // +0x46c as bytes (gta-reversed's pedFlags bitfield: +0x46e bit 0 bFiringWeapon, scripts 0x2d6 / 0x2e0)
     };
-    unsigned field_470;                                                           // +0x470 flags
+    unsigned m_nSecondPedFlags;                                                           // +0x470 flags
     union {
-        unsigned field_474;                // +0x474 flags (0x2000: has a blip)
-        unsigned char field_474Bytes[4];   // +0x474 as bytes: [2] is +0x476 (bit 0: 0x476 & 1 tested by CTaskSimpleUseGun::ProcessPed)
+        unsigned m_nThirdPedFlags;                // +0x474 flags (0x2000: has a blip)
+        unsigned char m_thirdPedFlagBytes[4];   // +0x474 as bytes: [2] is +0x476 (bit 0: 0x476 & 1 tested by CTaskSimpleUseGun::ProcessPed)
     };
-    unsigned field_478;                                                           // +0x478 flags
+    unsigned m_nFourthPedFlags;                                                           // +0x478 flags
     class CPedIntelligence* m_intelligence;                                       // +0x47c CPedIntelligence (ctor 0x6236b0)
     class CPedIntelligence* GetIntelligence() { return m_intelligence; } // PedIntelligence.h
     CPlayerPedData* m_playerData;                                                 // +0x480
@@ -227,38 +222,38 @@ public:
     char pad_485[3];
     CAnimBlendFrameData* m_apBones[19]; // +0x488 bone frames (0x4e0c50), 19 pointers (+0x10 the RwFrame, +0x14 the node id: gta-reversed m_apBones)
     int m_animGroup;                 // +0x4d4 from the model info (+0x24)
-    float field_4d8;                 // +0x4d8
-    float field_4dc;                 // +0x4dc
+    float m_fAnimMovingShiftLocalX;                 // +0x4d8
+    float m_fAnimMovingShiftLocalY;                 // +0x4dc
     CAcquaintance m_acquaintance; // +0x4e0 from the ped type (0x625370); the ped type's acquaintance bits (Acquaintance.h)
     void* m_pWeaponObject;                 // +0x4f4 (gta-reversed, by use)
     void* m_pGunflashObject;                 // +0x4f8
     void* m_pGogglesObject;                 // +0x4fc (gta-reversed, by use)
-    char* field_500;                 // +0x500
-    short field_504;                 // +0x504 (the code stores an int-slot-sized 0 there)
-    short field_506; // +0x506 rate: field_504 counts down by rate * ms (ProcessControl; set with field_504 by 0x5fb420)
-    short field_508; // +0x508
-    short field_50a; // +0x50a rate: field_508 counts down by rate * ms (ProcessControl; set with field_508 by 0x5fb420)
-    CPedIK m_member50c; // +0x50c
-    int field_52c;              // +0x52c
+    char* m_pGogglesState;                 // +0x500
+    short m_nWeaponGunflashAlphaMP1;                 // +0x504 (the code stores an int-slot-sized 0 there)
+    short m_nWeaponGunFlashAlphaProgMP1; // +0x506 rate: m_nWeaponGunflashAlphaMP1 counts down by rate * ms (ProcessControl; set with m_nWeaponGunflashAlphaMP1 by 0x5fb420)
+    short m_nWeaponGunflashAlphaMP2; // +0x508
+    short m_nWeaponGunFlashAlphaProgMP2; // +0x50a rate: m_nWeaponGunflashAlphaMP2 counts down by rate * ms (ProcessControl; set with m_nWeaponGunflashAlphaMP2 by 0x5fb420)
+    CPedIK m_pedIK; // +0x50c
+    int field_52c;              // +0x52c only initialization proven (reference calls it AntiSpazTimer)
     int m_pedState;             // +0x530
     int m_nMoveState;              // +0x534 (1 in the ctor, like m_pedState)
-    int field_538;              // +0x538
-    char pad_53c[4];
+    int m_nSwimmingMoveState;              // +0x538
+    char pad_53c[4]; // +0x53c unknown storage, not proven padding
     float m_fHealth;       // +0x540 100 in the ctor (gta-reversed, by use)
     float m_fMaxHealth;       // +0x544 100 in the ctor (gta-reversed, by use)
     float m_fArmour;       // +0x548 (gta-reversed, by use)
     int m_nTimeTillWeNeedThisPed;         // +0x54c (gta-reversed, by use)
-    float field_550;       // +0x550 (float: the ped's velocity along the ground; Ped.cpp)
-    float field_554;       // +0x554 (float: read as float by the Ped.cpp and Entity/Ped/PedIntelligenceCore.cpp uses)
+    float m_fAnimMovingShiftX;       // +0x550 (float: the ped's velocity along the ground; Ped.cpp)
+    float m_fAnimMovingShiftY;       // +0x554 (float: read as float by the Ped.cpp and Entity/Ped/PedIntelligenceCore.cpp uses)
     float m_fCurrentRotation;       // +0x558 (heading, see 0x481890 command 0x173)
     float m_fAimingRotation;       // +0x55c (heading, likewise)
     float m_fHeadingChangeRate;       // +0x560 from the ped stats (+0x20); 15 in the ctor
-    float field_564;       // +0x564 0.1 in the ctor
+    float m_fHeadingChangeBlend; // +0x564 inferred: signed turning-rate ramp in [-1,1]
     CEntity* m_standingOnEntity;    // +0x568 (gta-reversed, by use)
     CVector m_contactOffset;     // +0x56c..+0x577: x, y, z of the contact offset (copied as a vector: Ped.cpp, PedMovement.cpp)
     CVector m_surfaceNormal;     // +0x578..+0x583: a vector (the ctor stores {0,0,1}; Ped.cpp copies a surface normal here)
     CEntity* m_pContactEntity;    // +0x584 (gta-reversed, by use)
-    float field_588;       // +0x588 99999.99 in the ctor
+    float m_fCeilingCollisionZ; // +0x588 inferred: lowest head/ceiling hit world Z; 99999.992 = none
     CVehicle* m_pVehicle;   // +0x58c (the vehicle while flag 0x100, see 0x481890) (gta-reversed, by use)
     CVehicle* m_VehDeadInFrontOf;   // +0x590 (registered reference; zeroed by the ctor, set by 0x630840)
     int field_594;         // +0x594
@@ -272,55 +267,42 @@ public:
     char m_nWeaponShootingRate;           // +0x719 0x28 in the ctor (gta-reversed, by use)
     char m_nWeaponAccuracy;           // +0x71a 0x3c in the ctor
     char pad_71b;
-    CEntity* field_71c;           // +0x71c the lock-on target (gta-reversed m_pTargetedObject; registered reference, CleanUpOldReference'd)
+    CEntity* m_pTargetedObject;           // +0x71c the lock-on target (gta-reversed m_pTargetedObject; registered reference, CleanUpOldReference'd)
     CVector m_lastMeleeStrikePos;            // +0x720 where the last melee strike was tested (0x6442c0)
-    char field_72c;               // +0x72c (the ctor stores 0x401 as a short over +0x72c / +0x72d)
-    char field_72d;               // +0x72d
-    char field_72e;               // +0x72e
-    char field_72f;               // +0x72f
-    class CFire* field_730;       // +0x730 the fire the ped burns in (gta-reversed m_pFire; Func_549220() is called on it, +0x14 = its creator)
-    float field_734;              // +0x734 1 in the ctor
-    class CEntity* field_738;     // +0x738
-    float field_73c;              // +0x73c
-    int field_740;                // +0x740 -1 in the ctor
-    int field_744;                // +0x744
-    unsigned field_748;           // +0x748 game time (ms) of a timer
-    int field_74c;                // +0x74c
-    int field_750;                // +0x750
-    char field_754;               // +0x754 -1 in the ctor
+    char m_nWeaponSkill;               // +0x72c (the ctor stores 0x401 as a short over +0x72c / +0x72d)
+    char m_nFightingStyle;               // +0x72d
+    char m_nAllowedAttackMoves;               // +0x72e
+    char m_nBleedingFrames; // +0x72f inferred: finite blood-effect countdown
+    class CFire* m_pFire;       // +0x730 the fire the ped burns in (gta-reversed m_pFire; Func_549220() is called on it, +0x14 = its creator)
+    float m_fireDmgMult;              // +0x734 1 in the ctor
+    class CEntity* m_pLookTarget;     // +0x738
+    float m_fLookDirection;              // +0x73c
+    int m_nWeaponModelId;                // +0x740 -1 in the ctor
+    int m_nUnconsciousTimer;                // +0x744
+    unsigned m_nLookTime;           // +0x748 game time (ms) of a timer
+    int m_nAttackTimer;                // +0x74c
+    int m_nDeathTimeMS;                // +0x750
+    char m_nBodypartToRemove;               // +0x754 -1 in the ctor
     char pad_755;
-    unsigned short m_shockValue; // +0x756 random shock value (read as unsigned: unit_458e20, TaskComplexUseAttractor)
-    float field_758; // +0x758
-    float field_75c; // +0x75c (set when moving: sum of squares of field_550 / field_554 * 20 + 0.4, Ped.cpp; field_758 decays by it)
-    char field_760; // +0x760 -1 in the ctor
+    unsigned short m_nMoneyCount; // +0x756 carried cash (read as unsigned by attractor/task code)
+    float m_Wobble; // +0x758
+    float m_WobbleSpeed; // +0x75c (set when moving: sum of squares of m_fAnimMovingShiftX / m_fAnimMovingShiftY * 20 + 0.4, Ped.cpp; m_Wobble decays by it)
+    char m_nLastWeaponDamage; // +0x760 -1 in the ctor
     char pad_761[3];
-    CPed* field_764;        // +0x764
-    unsigned int field_768; // +0x768 a game time (gTimeMs; compared unsigned in 0x43c620)
+    CPed* m_pLastEntityDamage; // +0x764 actual damager can be any CEntity; type retained for this pass
+    unsigned int m_nLastDamageTime; // +0x768 inferred: last entity-damage timestamp (game ms)
     CVector m_attachOffset; // +0x76c (0x5fbad0)
     short m_attachType;     // +0x778 1..3: heading offset of 90, 180, -90 degrees
     char pad_77a[2];
     float m_attachHeadingRange; // +0x77c
-    float field_780; // +0x780 the extra argument of 0x6042b0
-    int field_784;   // +0x784
+    float m_attachPitchRange; // +0x780 inferred: attached-camera vertical angle range (radians)
+    int m_attachSavedAmmo; // +0x784 inferred: active-weapon ammo saved/restored across attachment
     CCoverPoint* m_pCoverPoint; // +0x788 a record of the table at 0xca3e08 (0x638830 on death)
-    void* field_78c; // +0x78c
-    float field_790; // +0x790 1 in the ctor
-    short field_794; // +0x794 -1 in the ctor
+    void* m_pEnex; // +0x78c entry-exit portal (CEntryExit*; type retained for this pass)
+    float m_fRemovalDistMultiplier; // +0x790 scales population culling distance
+    short m_StreamedScriptBrainToLoad; // +0x794 script-brain table index; -1 = none
     char pad_796[2];
-    int field_798; // +0x798 -1 in the ctor
-    union {
-        CEntity* field_79c;         // +0x79c a registered reference to an entity (0 in the CPlayerPed ctor)
-        struct {
-            unsigned char field_79c_byte; // +0x79c the low byte, read and stored alone by 0x6452b8, 0x465600 and the cop wander task
-            unsigned char field_79d;      // +0x79d tested alone by CCopPed::ProcessControl (0x5fa1ae)
-        };
-    };
-    int field_7a0; // +0x7a0 (0 in the CPlayerPed ctor)
-    int field_7a4; // +0x7a4 set to 0 by CCopPed (CopPed.cpp)
-    CPed* m_pCopPartner; // +0x7a8 CCopPed's partner (a ped; CCopPed uses it, see CopPed.cpp)
-    CPed* m_apCriminals[5]; // +0x7ac the criminals a CCopPed deals with (registered references, CopPed.cpp; 0x6b87c0 reads it by index)
-    char field_7c0;   // +0x7c0 (0x6b8790 writes it, 0x6b87a0 reads it)
-    char pad_7c1[3];
+    int field_798; // +0x798 unknown, initialized to -1
 };
-// 0x7c4: the ped pool's slot size (0x600870)
-typedef char CPed_size_check[sizeof(CPed) == 0x7c4 || sizeof(void*) != 4 ? 1 : -1];
+// Base CPed ends at 0x79c; the ped pool stores cop-sized slots (0x7c4).
+typedef char CPed_size_check[sizeof(CPed) == 0x79c || sizeof(void*) != 4 ? 1 : -1];

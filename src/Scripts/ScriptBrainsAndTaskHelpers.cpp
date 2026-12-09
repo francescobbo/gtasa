@@ -489,11 +489,7 @@ void CMatrix::Func_470200(const CVector& v) {
     pos.z = pos.z + t2;
 }
 
-// 0x470240
-CPatrolRoute::PointInfo::PointInfo() {
-    name[0] = 0;
-    name2[0] = 0;
-}
+// 0x470240 target: ??0PointInfo@CPatrolRoute@@QAE@XZ
 
 // 0x470290
 bool CPatrolRoute::Add(const CVector* pos, const PointInfo* namesIn) {
@@ -537,7 +533,7 @@ void CRunningScript::Func_470360(int command) {
     CollectParameters(7);
     int pedHandle = gScriptParams[0].iParam;
     CCutsceneObject* obj = gObjectPool->GetAtRef(gScriptParams[1].iParam);
-    CVector off = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
+    CVector off = CVector(gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam);
     char bone = (char)gScriptParams[5].iParam;
     char flags = (char)gScriptParams[6].iParam;
     char anim[0x18];
@@ -654,14 +650,14 @@ void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool 
         case 3:
         case 5: {
             CPed* ped = (CPed*)e;
-            int i = ped - gPedPool->objects;
+            int i = gPedPool->GetIndex(ped);
             s->locals[0] = gPedPool->GetFlagsByte(i) + i * 0x100;
-            ped->field_474 |= 0x800000;
+            ped->m_nThirdPedFlags |= 0x800000;
             if (r->m_TypeOfBrain == 5)
                 s->locals[1] = (unsigned char)b;
-            ped->field_474 &= 0xfeffffff;
-            RemoveFromWaitingForBrain(e, ped->field_794);
-            ped->field_794 = -1;
+            ped->m_nThirdPedFlags &= 0xfeffffff;
+            RemoveFromWaitingForBrain(e, ped->m_StreamedScriptBrainToLoad);
+            ped->m_StreamedScriptBrainToLoad = -1;
             return;
         }
         case 1:
@@ -676,7 +672,7 @@ void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool 
 
 // 0x4707c0
 void CBrains::StartAttractorScriptBrainWithThisName(const char* name, CPed* ped, bool b) {
-    if ((ped->field_474 & 0x1800000) == 0) {
+    if ((ped->m_nThirdPedFlags & 0x1800000) == 0) {
         short index = GetIndexOfScriptBrainWithThisName(name, 5);
         if (index >= 0)
             StartNewStreamedScriptBrain(index, ped, b);
@@ -1013,9 +1009,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x770: // ped (handle) +0x470 bit 29 = param
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_470 |= 0x20000000;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nSecondPedFlags |= 0x20000000;
             else
-                (gPedPool->GetAtRef(gScriptParams[0].iParam))->field_470 &= ~0x20000000u;
+                (gPedPool->GetAtRef(gScriptParams[0].iParam))->m_nSecondPedFlags &= ~0x20000000u;
             return 0;
         case 0x771: { // model info (index), when its virtual +0x10 is 6 and +0x24 is set: byte +0x31 = param
             CollectParameters(2);
@@ -1140,7 +1136,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                         break;
                     }
                     case 3: {
-                        int i = (CPed*)e - gPedPool->objects;
+                        int i = gPedPool->GetIndex((CPed*)e);
                         gScriptParams[1].iParam = (i << 8) + (unsigned char)((gPedPool->flags[i].free << 7) | gPedPool->flags[i].id);
                         break;
                     }
@@ -1284,9 +1280,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(2);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam)
-                ped->field_474 &= ~0x20u;
+                ped->m_nThirdPedFlags &= ~0x20u;
             else
-                ped->field_474 |= 0x20;
+                ped->m_nThirdPedFlags |= 0x20;
             return 0;
         }
         case 0x797: // object (handle) 0x5b6280 (float)
@@ -1305,7 +1301,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                         break;
                     }
                     case 3: {
-                        int i = (CPed*)e - gPedPool->objects;
+                        int i = gPedPool->GetIndex((CPed*)e);
                         gScriptParams[1].iParam = (i << 8) + (unsigned char)((gPedPool->flags[i].free << 7) | gPedPool->flags[i].id);
                         break;
                     }

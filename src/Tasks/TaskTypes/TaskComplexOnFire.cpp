@@ -21,8 +21,8 @@ int CTaskComplexOnFire::GetTaskType() { return 250; }
 void Func_655800(CPed* ped, float* out) {
     if (ped->m_physicalFlags & 0x80000) return;
     CEntity* by = nullptr;
-    if (ped->field_730) by = ped->field_730->m_EntityStartedFire;
-    float dmg = ped->field_734 * 500.0 * gTimeStep / 1000.0;
+    if (ped->m_pFire) by = ped->m_pFire->m_EntityStartedFire;
+    float dmg = ped->m_fireDmgMult * 500.0 * gTimeStep / 1000.0;
     CDamageCalc calc(by, dmg, 0x25, 3, false);
     calc.ComputeDamageResponse(ped, (CDamageResponse*)out, false);
 }

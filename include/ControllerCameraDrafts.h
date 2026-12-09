@@ -57,7 +57,7 @@ inline double __CIfmod(double x = 0.0, double y = 0.0) { return fmod(x, y); }
 
 // a CVector by value (ret 0xc)
 inline CVector MakeVecArg_51ff(float x, float y, float z) {
-    CVector v = {x, y, z};
+    CVector v = CVector(x, y, z);
     return v;
 }
 

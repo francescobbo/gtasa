@@ -918,10 +918,10 @@ void CRunningScript::Shutdown() {
             int i = h >> 8;
             if ((char)peds->GetFlagsByte(i) != (char)h)
                 break;
-            CPed* p = &peds->objects[i];
+            CPed* p = ((CPed*)(&peds->objects[i]));
             if (!p)
                 break;
-            p->field_474 &= 0xff7fffff;
+            p->m_nThirdPedFlags &= 0xff7fffff;
             if (brainType == 5) {
                 SetScriptedBrainTask(p, new CTaskSimpleFinishBrain());
             }
@@ -948,7 +948,7 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
         unsigned char bt = brainType;
         if (bt == 5 || bt == 2 || bt == 0 || bt == 3)
             brainPed = PedAt_46ad(*(isMission ? gMissionLocals : locals));
-        if ((ped->field_474 & 0x800000) && brainPed != ped) {
+        if ((ped->m_nThirdPedFlags & 0x800000) && brainPed != ped) {
             if (task)
                 delete (CTask*)task;
             return;

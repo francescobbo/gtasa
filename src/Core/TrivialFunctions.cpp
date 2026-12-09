@@ -15,12 +15,12 @@ float Func_4b3280(float a0) { return log10(a0); }
 
 // 0x4b32e0
 void CPhysical::ApplyMoveForceXYZ(float x, float y, float z) {
-    CVector f = {x, y, z};
+    CVector f = CVector(x, y, z);
     ApplyMoveForce(f);
 }
 
 // 0x4b3320
-void CPed::SetBit0(unsigned char a0) { m_pedFlagBit0 = a0; }
+void CPed::SetBit0(unsigned char a0) { bIsStanding = a0; }
 
 // 0x4b3340
-void CPed::SetBit1(unsigned char a0) { m_pedFlagBit1 = a0; }
+void CPed::SetBit1(unsigned char a0) { bWasStanding = a0; }

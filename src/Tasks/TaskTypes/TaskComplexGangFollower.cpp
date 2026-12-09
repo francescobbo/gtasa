@@ -63,14 +63,14 @@ CTaskComplexGangFollower::~CTaskComplexGangFollower() {
 bool CTaskComplexGangFollower::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
     if (m_pSubTask) {
         if (m_pSubTask->MakeAbortable(ped, priority, ev)) {
-            ped->field_478 &= ~0x10000u;
-            ped->field_474 &= ~0x400000u;
+            ped->m_nFourthPedFlags &= ~0x10000u;
+            ped->m_nThirdPedFlags &= ~0x400000u;
             return true;
         }
         return false;
     }
-    ped->field_478 &= ~0x10000u;
-    ped->field_474 &= ~0x400000u;
+    ped->m_nFourthPedFlags &= ~0x10000u;
+    ped->m_nThirdPedFlags &= ~0x400000u;
     return true;
 }
 
@@ -101,10 +101,10 @@ static void Chat_687(CPed* ped, int r) {
 // 0x68b4e0
 CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     CPed* ped = p;
-    ped->field_474 &= ~0x400000u;
+    ped->m_nThirdPedFlags &= ~0x400000u;
     if (!field_10) {
         if (m_pSubTask->MakeAbortable(ped, 1, 0)) {
-            ped->field_478 &= ~0x10000u;
+            ped->m_nFourthPedFlags &= ~0x10000u;
             return 0;
         }
         return m_pSubTask;
@@ -184,7 +184,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
             }
         }
     }
-    ped->field_478 = (ped->field_478 & ~0x10000u) | ((unsigned)sync << 16);
+    ped->m_nFourthPedFlags = (ped->m_nFourthPedFlags & ~0x10000u) | ((unsigned)sync << 16);
     if (!bit0) {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
@@ -245,7 +245,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
         if (anim) {
             if (gIkMgr.Func_635f30(ped))
                 gIkMgr.AbortLookAt(ped, 250);
-            ped->field_474 |= 0x400000;
+            ped->m_nThirdPedFlags |= 0x400000;
             if ((a2 && 0.5f > a2->currentTime) || (!(a2 && 0.5f > a2->currentTime) && a4 && 0.5f > a4->currentTime)) {
                 if (!timer_started) {
                     timer_start = gTimeMs;

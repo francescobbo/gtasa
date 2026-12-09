@@ -85,12 +85,12 @@ static SteeringFootprint BuildSteeringFootprint(CEntity* entity, float dx, float
     float dotRight = dx * matrix->right.x + dy * matrix->right.y;
     bool minY = obstacle ? 0.0f <= dotUp : dotUp <= 0.0f;
     bool minX = obstacle ? 0.0f <= dotRight : dotRight <= 0.0f;
-    CVector horizontalOrigin = {(float)(bounds[0] - margin),
-                                (float)(minY ? bounds[1] - margin : bounds[4] + margin), 0.0f};
-    CVector horizontalAxis = {(float)((bounds[3] + margin) - bounds[0] - margin), 0.0f, 0.0f};
-    CVector verticalOrigin = {(float)(minX ? bounds[0] - margin : bounds[3] + margin),
-                              (float)(bounds[1] - margin), 0.0f};
-    CVector verticalAxis = {0.0f, (float)((bounds[4] + margin) - bounds[1] - margin), 0.0f};
+    CVector horizontalOrigin = CVector((float)(bounds[0] - margin),
+                                (float)(minY ? bounds[1] - margin : bounds[4] + margin), 0.0f);
+    CVector horizontalAxis = CVector((float)((bounds[3] + margin) - bounds[0] - margin), 0.0f, 0.0f);
+    CVector verticalOrigin = CVector((float)(minX ? bounds[0] - margin : bounds[3] + margin),
+                              (float)(bounds[1] - margin), 0.0f);
+    CVector verticalAxis = CVector(0.0f, (float)((bounds[4] + margin) - bounds[1] - margin), 0.0f);
     MultiplyMatrixWithVector(&footprint.horizontalOrigin, matrix, &horizontalOrigin);
     Multiply3x3_MV(&footprint.horizontalAxis, matrix, &horizontalAxis);
     MultiplyMatrixWithVector(&footprint.verticalOrigin, matrix, &verticalOrigin);
@@ -235,7 +235,7 @@ float TrafficFrontEdgeCrossing_4278e0(CEntity* moving, CEntity* target, float dx
 }
 
 static CVector TrafficForward2D(const CMatrix* matrix) {
-    CVector forward = {matrix->up.x, matrix->up.y, 0.0f};
+    CVector forward = CVector(matrix->up.x, matrix->up.y, 0.0f);
     volatile float lengthSquared = forward.x * forward.x + forward.y * forward.y;
     float length = (float)sqrt((double)lengthSquared);
     if (length == 0.0f) {
@@ -260,7 +260,7 @@ void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise) {
         return;
     float side = (float)fabs(dy * m->right.y + dx * m->right.x + dz * m->right.z);
     float vehW = gModelInfos[veh->m_modelIndex]->m_pColModel->m_vecMax.x;
-    float objR = gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+    float objR = gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     if (vehW + objR <= side)
         return;
     if (fwd < (float)7.0) {
@@ -292,11 +292,11 @@ void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right
     SteeringFootprint own = BuildSteeringFootprint((CEntity*)vehicle, dx, dy, false);
     SteeringFootprint other = BuildSteeringFootprint(obstacle, dx, dy, true);
     bool obstacleWider = SteeringBounds_428((CEntity*)vehicle)[3] < SteeringBounds_428(obstacle)[3];
-    float vx = vehicle->m_moveSpeed[0];
-    float vy = vehicle->m_moveSpeed[1];
+    float vx = vehicle->m_vecMoveSpeed.x;
+    float vy = vehicle->m_vecMoveSpeed.y;
     float speed = sqrtf(vx * vx + vy * vy);
-    vx = ((CPhysical*)obstacle)->m_moveSpeed[0];
-    vy = ((CPhysical*)obstacle)->m_moveSpeed[1];
+    vx = ((CPhysical*)obstacle)->m_vecMoveSpeed.x;
+    vy = ((CPhysical*)obstacle)->m_vecMoveSpeed.y;
     const double fullTurn = TWO_PI;
     const double step = (PI * 6.0f / 180.0f);
     for (int i = 0; i < 8; ++i) {

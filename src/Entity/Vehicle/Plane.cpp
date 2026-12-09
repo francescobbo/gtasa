@@ -222,12 +222,12 @@ void CPlane::ProcessControl() {
         b->field_9fc = b->field_9fc - (int)local_10;
         RwMatrix_fx local_78; // the composite matrix; its position row (+0x30) is the particle position
         ((CFxSystem*)(intptr_t)b->m_pSmokeParticle)->GetCompositeMatrix(&local_78);
-        float local_93f584 = -b->m_moveSpeed[0];
+        float local_93f584 = -b->m_vecMoveSpeed.x;
         float local_93f578 = 5.0;
         float vel[3];
         vel[0] = local_93f584 * local_93f578;
-        vel[1] = -b->m_moveSpeed[1] * local_93f578;
-        vel[2] = local_93f578 * -b->m_moveSpeed[2];
+        vel[1] = -b->m_vecMoveSpeed.y * local_93f578;
+        vel[2] = local_93f578 * -b->m_vecMoveSpeed.z;
         CFxPrtMult mult(0, 0, 0, 0.2f, 1.0f, 1.0f, 0.1f);
         gFx.prt_smoke_huge->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, -1.0f, 1.2f, 0.6f, false);
         gFx.prt_smoke_huge->AddParticle(&local_78.pos, (CVector*)vel, 0.05f,&mult, -1.0f, 1.2f, 0.6f, false);
@@ -535,7 +535,7 @@ afterSurfaces:
             for (int k = 4; k != 0; k--) {
                 void* rwm = GetModellingMatrix();
                 if (rwm && !*fxp) {
-                    CVector zero = {0.0f, 0.0f, 0.0f};
+                    CVector zero = CVector(0.0f, 0.0f, 0.0f);
                     CFxSystem* fx = gFxManager.CreateFxSystemByName("jetthrust", &zero, (RwMatrix_fx*)rwm, false);
                     *fxp = fx;
                     if (fx) {
@@ -603,8 +603,8 @@ afterSurfaces:
         mat.Attach(&m_aCarNodes[23]->modelling, false);
         CMatrix* M = m_matrix;
         // clamp(x, -lim, lim) with its argument evaluated again in every expansion, as the original's macros did
-        mat.at.y = PL_MAX(PL_MIN(DotProductInline(M->up, m_vecMoveSpeed) * gPlaneTiltSpeedScale, gPlaneTiltSpeedLimit), -gPlaneTiltSpeedLimit);
-        mat.at.x = PL_MAX(PL_MIN(DotProductInline(M->right, m_vecMoveSpeed) * gPlaneTiltSpeedScale, gPlaneTiltSpeedLimit), -gPlaneTiltSpeedLimit);
+        mat.at.y = PL_MAX(PL_MIN(DotProduct(M->up, m_vecMoveSpeed) * gPlaneTiltSpeedScale, gPlaneTiltSpeedLimit), -gPlaneTiltSpeedLimit);
+        mat.at.x = PL_MAX(PL_MIN(DotProduct(M->right, m_vecMoveSpeed) * gPlaneTiltSpeedScale, gPlaneTiltSpeedLimit), -gPlaneTiltSpeedLimit);
         float damp = (float)pow(gPlaneTiltDamping, gTimeStep);
         CColLine* lines = colData->m_pLines;
         float pitch = ((m_wheelPosition[2] - m_wheelPosition[3]) + (m_wheelPosition[0] - m_wheelPosition[1])) * 0.5 /
@@ -666,7 +666,7 @@ afterSurfaces:
     // the shadow lights under the wings (their alpha follows the lift)
     if (!(m_vehicleFlagBytes[3] & 0x40) && m_modelIndex != 0x21b && m_modelIndex != 0x1d0) {
         CMatrix* M = m_matrix;
-        float lift = (float)fabs(DotProductInline(M->at, m_vecMoveSpeed) * (m_pFlyingHandlingData->m_fAttackLift * 6400.0));
+        float lift = (float)fabs(DotProduct(M->at, m_vecMoveSpeed) * (m_pFlyingHandlingData->m_fAttackLift * 6400.0));
         float alphaF = (float)(lift - 32.0);
         if (alphaF < 0.0) {
             alphaF = 0.0f;
@@ -808,7 +808,7 @@ void CPlane::ProcessControlInputs(int a0) {
     float fVar1 = gTimeStep;
     float fVar2, fVar3, local_c;
     CMatrixLink* m = s->m_matrix;
-    fVar2 = m->up.z * s->m_moveSpeed[2] + m->up.x * s->m_moveSpeed[0] + m->up.y * s->m_moveSpeed[1];
+    fVar2 = m->up.z * s->m_vecMoveSpeed.z + m->up.x * s->m_vecMoveSpeed.x + m->up.y * s->m_vecMoveSpeed.y;
     short s7;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         d6c_cb92d4 = 0;
@@ -974,7 +974,7 @@ LAB_6ffe80:
         }
     }
     // the speed length (0x700452..0x70047e: the sum of squares through __CIsqrt, then < 0.1)
-    if (sqrtf(s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2]) < 0.10000000149011612) {
+    if (sqrtf(s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z) < 0.10000000149011612) {
         s7 = (CPad::GetPad(p2))->GetBrake();
         if (s7 < 10) {
             s7 = (CPad::GetPad(p2))->GetAccelerate();
@@ -994,12 +994,12 @@ LAB_7004c1:
             s->m_gasPedal = 0;
             ((CPed*)FindPlayerPed(-1))->Func_6290b0();
             // the length test of the speed vector against g_8bc5e0 (__CIsqrt in the original)
-            float len = sqrtf(s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2]);
+            float len = sqrtf(s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z);
             if (0.28f < len) {
                 fVar2 = (double)0.28f / len;
-                s->m_moveSpeed[0] = fVar2 * s->m_moveSpeed[0];
-                s->m_moveSpeed[1] = fVar2 * s->m_moveSpeed[1];
-                s->m_moveSpeed[2] = fVar2 * s->m_moveSpeed[2];
+                s->m_vecMoveSpeed.x = fVar2 * s->m_vecMoveSpeed.x;
+                s->m_vecMoveSpeed.y = fVar2 * s->m_vecMoveSpeed.y;
+                s->m_vecMoveSpeed.z = fVar2 * s->m_vecMoveSpeed.z;
                 return;
             }
         }
@@ -1033,8 +1033,8 @@ void CPlane::Vfunc68() {
     int iVar6 = rand();
     s->m_planeDamageWave += (unsigned int)((float)iVar7 * (lo + (float)(iVar6 / 32767.0) * (hi - lo)));
 
-    float speed2 = s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[2] * s->m_moveSpeed[2];
-    float local_10 = (1.0f < (float)(sqrt(speed2) * 3.0)) ? 1.0f : (float)(sqrt(s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[2] * s->m_moveSpeed[2]) * 3.0); // the original calls sqrt twice (the second sum is recomputed in another order: asm 0x700693)
+    float speed2 = s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z;
+    float local_10 = (1.0f < (float)(sqrt(speed2) * 3.0)) ? 1.0f : (float)(sqrt(s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z) * 3.0); // the original calls sqrt twice (the second sum is recomputed in another order: asm 0x700693)
 
     float fx = s->m_fLeftRightSkid, fy = s->field_98c, fz = s->field_990;
     if (s->m_fHealth < 250.0 && (s->m_typeStatus & 0xf8) == 0) {
@@ -1179,9 +1179,9 @@ void CPlane::Vfunc68() {
             float buf[7]; // 0x4b2990 fills the 7 floats of a CFxPrtMult (r g b a size rotation life)
             new (buf) CFxPrtMult(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, local_93f584);
             CVector v0;
-            v0.x = (float)(s->m_moveSpeed[0] * 0.25);
-            v0.y = (float)(s->m_moveSpeed[1] * 0.25);
-            v0.z = (float)(s->m_moveSpeed[2] * 0.25);
+            v0.x = (float)(s->m_vecMoveSpeed.x * 0.25);
+            v0.y = (float)(s->m_vecMoveSpeed.y * 0.25);
+            v0.z = (float)(s->m_vecMoveSpeed.z * 0.25);
             CVector vel;
             vel.x = (float)(v0.x * 50.0);
             vel.y = (float)(v0.y * 50.0);
@@ -1256,7 +1256,7 @@ void CPlane::Vfunc68() {
         }
     } else if ((s->m_vehicleFlagBytes[0] & 0x10) != 0) {
         if (s->m_fPropSpeed <= gPropSpeedMin) {
-            float fVar3 = s->m_moveSpeed[1] * s->m_moveSpeed[1] + s->m_moveSpeed[0] * s->m_moveSpeed[0] + s->m_moveSpeed[2] * s->m_moveSpeed[2];
+            float fVar3 = s->m_vecMoveSpeed.y * s->m_vecMoveSpeed.y + s->m_vecMoveSpeed.x * s->m_vecMoveSpeed.x + s->m_vecMoveSpeed.z * s->m_vecMoveSpeed.z;
             if (fVar3 <= 0.05)
                 return;
         }
@@ -1274,8 +1274,6 @@ void CPlane::Vfunc68() {
         ((CVehicle*)s)->Func_712740(3, fx, fy, fz, s->m_fAccelerationBreakStatus);
     }
 }
-
-void* Multiply3x3_VM(void* out, void* v, void* m); // 0x5b32c0
 int RandomRange(int lo, int hi);                   // 0x407320
 extern int __cdecl DraftCall_00853e0c(...);        // 0x853e0c (a random roll)
 // 0x701310
@@ -1304,7 +1302,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             fVar1 = fVar3;
             if (fVar3 < 1.0)
                 fVar1 = 1.0f;
-            p5 = &s->m_collisionNormal[3];
+            p5 = &s->m_vecLastCollisionPosn.x;
             local_10 = fVar1 * local_10;
             local_c = fVar3 * local_c;
             if (p2 <= 0.0f)
@@ -1360,7 +1358,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
             diff.x = p5[0] - base->x;
             diff.y = p5[1] - base->y;
             diff.z = p5[2] - base->z;
-            diff = *(CVector*)Multiply3x3_VM(&rot, &diff, s->m_matrix);
+            diff = *(CVector*)(&(rot = Multiply3x3_VM(diff, *(s->m_matrix))));
             float best = 1000.0f; // 0x8bd06c
             int nearest = -1;
             for (int i = 12; i < 0x19; i++) { // m_aCarNodes[12..24] (+0x678..), the car nodes' frames
@@ -1528,15 +1526,15 @@ void CPlane::BlowUpCar(CEntity* damager, bool noEffect) {
             // +0x460 is m_driver, +0x464.. the eight m_passengers (the same slots AtI reads)
             CPed* h = i == 0 ? p->m_driver : p->m_passengers[i - 1];
             if (h)
-                h->field_474 |= 2;
+                h->m_nThirdPedFlags |= 2;
         }
         p->m_flags &= 0xffffff7e;
-        p->m_moveSpeed[2] = 0.0f;
-        p->m_moveSpeed[1] = 0.0f;
-        p->m_moveSpeed[0] = 0.0f;
-        p->m_turnSpeed[2] = 0.0f;
-        p->m_turnSpeed[1] = 0.0f;
-        p->m_turnSpeed[0] = 0.0f;
+        p->m_vecMoveSpeed.z = 0.0f;
+        p->m_vecMoveSpeed.y = 0.0f;
+        p->m_vecMoveSpeed.x = 0.0f;
+        p->m_vecTurnSpeed.z = 0.0f;
+        p->m_vecTurnSpeed.y = 0.0f;
+        p->m_vecTurnSpeed.x = 0.0f;
     }
     p->m_physicalFlags |= 0x20000000;
     p->m_typeStatus = (p->m_typeStatus & 7) | 0x28;

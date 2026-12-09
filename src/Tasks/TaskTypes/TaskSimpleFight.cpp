@@ -26,8 +26,8 @@ extern CColModel gColModel_ca505c; // 0xca505c (the col model owner's type; the 
 // callees (this-call with the object in ecx): member calls on the class that declares the address.
 static inline void Func_5537f0(CEntity* self) { ((CPhysical*)self)->AddToMovingList(); }
 static inline void Func_553b20(CEntity* self, float fx, float fy, float fz, float px, float py, float pz, int turn) {
-    CVector f = {fx, fy, fz};
-    CVector p = {px, py, pz};
+    CVector f = CVector(fx, fy, fz);
+    CVector p = CVector(px, py, pz);
     ((CPhysical*)self)->ApplyForce(f, p, turn != 0);
 }
 static inline void Func_5b7ee0(CEntity* self, float f, CVector* pos, CVector* normal, CPed* by, int type) {
@@ -80,10 +80,10 @@ void CTaskSimpleFight::Func_63cf50(float radius) {
         gColData_ca508c.m_pSpheres = &gFightSphere_ca4ff4;
         gColData_ca508c.m_nNumSpheres = 1;
     }
-    CVector c = {0.0f, 0.0f, 0.0f};
+    CVector c = CVector(0.0f, 0.0f, 0.0f);
     gColData_ca508c.m_pSpheres->Set_41aa80(radius, c, 0, 0, 0xff);
-    gColModel_ca505c.m_boundSphereRadius = radius;
-    gColModel_ca505c.m_boundSphereCenter.x = gColModel_ca505c.m_boundSphereCenter.y = gColModel_ca505c.m_boundSphereCenter.z = 0.0f;
+    gColModel_ca505c.m_boundSphere.m_radius = radius;
+    gColModel_ca505c.m_boundSphere.m_center.x = gColModel_ca505c.m_boundSphere.m_center.y = gColModel_ca505c.m_boundSphere.m_center.z = 0.0f;
     radius = -radius;
     gColModel_ca505c.m_vecMin.x = gColModel_ca505c.m_vecMin.y = gColModel_ca505c.m_vecMin.z = radius;
     radius = -radius;
@@ -96,7 +96,7 @@ void CTaskSimpleFight::Func_63cf50(float radius) {
 bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     if (!Func_54d790()) return false;
     CPed* ped_c = ped;
-    CVector origin = {0.0f, 0.0f, 0.0f};
+    CVector origin = CVector(0.0f, 0.0f, 0.0f);
     float row = gMeleeCombos[this->m_nComboSet - 4].radius[3];
     float reachLo = (float)(0.20000000298023224 + (row + gMeleeLevels_ca5008[2][1])); // [ebp-0x18]
     float reachHi = (float)((row + gMeleeLevels_ca5008[2][1]) + 0.4000000059604645); // [ebp-0x10]

@@ -82,7 +82,7 @@ void CColTrianglePlane::Set(const CCompressedVector* verts, const CColTriangle* 
     ac.y = c.y - a.y;
     ac.z = c.z - a.z;
     CVector t, n;
-    n = *CrossProduct(&t, &ac, &ab);
+    n = (t = CrossProduct(ac, ab));
     n.Normalise();
     normalX = (short)(n.x * 4096.0);
     normalY = (short)(n.y * 4096.0);

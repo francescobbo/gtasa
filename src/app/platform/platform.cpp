@@ -1,12 +1,8 @@
 #include <windows.h>
-#include "RdataConsts.h"
-#include "DraftArg.h"
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
 #include <math.h>
-#include "Placeable.h"
-#include <new>
 #include "PtrListDouble.h"
 #include "PointList.h"
 #include "AEAudioGameState.h"
@@ -181,7 +177,7 @@ void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) 
         if (fVar1 < -1.0f)
             local_8 = -1.0f;
     }
-    float local_c = (float)acos(local_8); // 0x854db0 = __CIacos (tools/exe/build.py)
+    float local_c = acos(local_8); // 0x854db0 = __CIacos (tools/exe/build.py)
     *param_1 = (float)90.0 - (local_c * (float)180.0) / (float)3.1415927410125732;
     float v[3];
     v[0] = ltm->at.x - local_8 * gVec_9465dc[0];
@@ -301,9 +297,9 @@ extern float gVec_9465dc[3];                                                    
 
 // 0x637600
 unsigned int GlobalBulkCall_637600(RwCamera* param_1, int param_2) {
-    if (param_1 == 0 || g_ca3dec == 0 || param_2 >= (int)g_ca3dec || param_2 < 0)
+    if (param_1 == 0 || g_ca3dec == 0 || param_2 >= g_ca3dec || param_2 < 0)
         return 0;
-    int count = (int)g_ca3dec - param_2 - 1;
+    int count = g_ca3dec - param_2 - 1;
     CViewPreset* node = gViewPresets;
     RwFrame* frame = param_1->object.object.parent;
     gGlobalDraft_946600 = param_2;

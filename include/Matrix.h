@@ -76,13 +76,21 @@ typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 || sizeof(void*) != 4 ? 
 // MultiplyMatrixWithVector), paired by behaviour and by their order in the binary. Its CMatrix::operator= is
 // our operator= above (Func_5b1e10 is its declaration-only placeholder); its ~CMatrix is ours.
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v);           // 0x5b3260 rotation only
-CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m);           // 0x5b32c0 transposed rotation
+CVector Multiply3x3_VM(const CVector& v, const CMatrix& m); // 0x5b32c0 transposed rotation
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
-// the same functions as the original declared them, returning by value (callers' result
-// temporaries then share stack slots as in the original), and the inline wrappers the original
-// called them through (they give its argument register order)
-CVector Multiply3x3_MV(const CMatrix& m, const CVector& v); // 0x5b3260 Multiply3x3_MV by value
-CVector MultiplyMatrixWithVector(const CMatrix& m, const CVector& v);    // 0x5b3320 MultiplyMatrixWithVector by value
+// Convenience adapters for value expressions. The binary proves one implementation
+// per address; its explicit-buffer and hidden-result-pointer interpretations share
+// the x86 ABI. Keep the explicit-buffer calls until their callers are reconstructed.
+inline CVector Multiply3x3_MV(const CMatrix& m, const CVector& v) {
+    CVector r;
+    Multiply3x3_MV(&r, (CMatrix*)&m, (CVector*)&v);
+    return r;
+}
+inline CVector MultiplyMatrixWithVector(const CMatrix& m, const CVector& v) {
+    CVector r;
+    MultiplyMatrixWithVector(&r, (CMatrix*)&m, (CVector*)&v);
+    return r;
+}
 inline CVector RotateVector(const CMatrix& m, const CVector& v) { return Multiply3x3_MV(m, v); }
 inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v) { return Multiply3x3_MV(out, (CMatrix*)&m, (CVector*)&v); }
 inline CVector operator*(const CMatrix& m, const CVector& v) { return MultiplyMatrixWithVector(m, v); }

@@ -96,8 +96,7 @@ CEvent* CEventHealthReallyLow::CloneEditable() { return new CEventHealthReallyLo
 
 // 0x61b7c0 target: ??_GCEventHealthReallyLow@@UAEPAXI@Z
 
-// 0x61b7f0
-CEventLowAngerAtPlayer::CEventLowAngerAtPlayer() {}
+// 0x61b7f0 target: ??0CEventLowAngerAtPlayer@@QAE@XZ
 
 // 0x61b810
 CEventLowAngerAtPlayer::~CEventLowAngerAtPlayer() {}
@@ -113,8 +112,7 @@ CEvent* CEventLowAngerAtPlayer::CloneEditable() { return new CEventLowAngerAtPla
 
 // 0x61b890 target: ??_GCEventLowAngerAtPlayer@@UAEPAXI@Z
 
-// 0x61b8c0
-CEventHighAngerAtPlayer::CEventHighAngerAtPlayer() {}
+// 0x61b8c0 target: ??0CEventHighAngerAtPlayer@@QAE@XZ
 
 // 0x61b8e0
 CEventHighAngerAtPlayer::~CEventHighAngerAtPlayer() {}

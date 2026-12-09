@@ -171,9 +171,9 @@ void SetLightsFromTimeCycle(void*) { // the argument is not read (the caller pas
         z.y = 0.0f;
         z.z = 1.0f;
         CVector t;
-        CVector right = *CrossProduct(&t, &z, &dir);
+        CVector right = (t = CrossProduct(z, dir));
         right.Normalise();
-        CVector up = *CrossProduct(&t, &right, &dir);
+        CVector up = (t = CrossProduct(right, dir));
         struct {
             CVector right;
             int flags;

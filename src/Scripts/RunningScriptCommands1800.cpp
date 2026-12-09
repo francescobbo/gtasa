@@ -258,7 +258,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             for (int n = gPedPool->size; n;) {
                 n--;
                 CPed* p = gPedPool->GetAt(n);
-                if (!p || (unsigned char)p->m_createdBy != 1 || (p->m_flags & 0x800) || (p->field_470 & 8))
+                if (!p || (unsigned char)p->m_createdBy != 1 || (p->m_flags & 0x800) || (p->m_nSecondPedFlags & 8))
                     continue;
                 if (this->Func_469e00(p))
                     continue;
@@ -267,7 +267,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 if (FindPedGroupOf(p))
                     continue;
                 float* q = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
-                CVector d = {q[0] - px, q[1] - py, q[2] - pz};
+                CVector d = CVector(q[0] - px, q[1] - py, q[2] - pz);
                 float dist = d.Magnitude();
                 if (r > dist && best > dist) {
                     best = dist;
@@ -409,7 +409,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x755: { // add a patrol point (x, y, z, anim, anim block) to 0xca6508 (an empty anim name clears both names)
             CollectParameters(3);
-            CVector pos = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
+            CVector pos = CVector(gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam);
             char name[0x18];
             char block[0x10];
             ReadTextLabel(name, 0x18);
@@ -533,7 +533,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x713: { // task 0x3fe (ped or -1, target ped or -1, target vehicle or -1, x, y, z, float, char, bool, int)
             CollectParameters(10);
-            CVector pos = {gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam};
+            CVector pos = CVector(gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam);
             float rad = gScriptParams[6].fParam;
             char c7 = (char)gScriptParams[7].iParam;
             bool c8 = gScriptParams[8].iParam != 0;
@@ -572,7 +572,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x716: { // condition: object (model, or a used-object index < 0) within radius of (x, y, z; z == -100 -> ground): flags
             CollectParameters(7);
-            CVector pos = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
+            CVector pos = CVector(gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam);
             if (pos.z == -100.0)
                 pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
             float rad = gScriptParams[3].fParam;
@@ -606,28 +606,28 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CCutsceneObject* e = gObjectPool->GetAtRef(gScriptParams[0].iParam);
             if (IsGlassModel(e)) {
                 float* p = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
-                CVector zero = {0.0f, 0.0f, 0.0f};
-                CVector pos = {p[0], p[1], p[2]};
+                CVector zero = CVector(0.0f, 0.0f, 0.0f);
+                CVector pos = CVector(p[0], p[1], p[2]);
                 Func_739910((CObject*)e, 99999.9f, zero, pos, 0);
                 e->m_objectFlags |= 0x400;
                 return 0;
             }
             CObjectInfo* m = e->m_objectData;
-            CVector v = {m->breakVelocity[0], m->breakVelocity[1], m->breakVelocity[2]};
+            CVector v = CVector(m->breakVelocity[0], m->breakVelocity[1], m->breakVelocity[2]);
             float f = m->breakVelocityRand;
             gBreakMgr_5b5110.Func_5b58a0((CObject*)e, &v, f, gScriptParams[1].iParam != 0 ? 1 : 0);
             e->m_flags &= 0xffffff7e;
             if (!((CEntity*)e)->IsStaticOrWaitingForCollision())
                 ((CPhysical*)e)->RemoveFromMovingList();
-            e->m_moveSpeed[0] = 0.0f;
+            e->m_vecMoveSpeed.x = 0.0f;
             e->m_flags |= 4;
-            e->m_moveSpeed[1] = 0.0f;
+            e->m_vecMoveSpeed.y = 0.0f;
             e->m_physicalFlags |= 0x800000;
-            e->m_moveSpeed[2] = 0.0f;
+            e->m_vecMoveSpeed.z = 0.0f;
             e->m_objectFlags |= 0x400;
-            e->m_turnSpeed[0] = 0.0f;
-            e->m_turnSpeed[1] = 0.0f;
-            e->m_turnSpeed[2] = 0.0f;
+            e->m_vecTurnSpeed.x = 0.0f;
+            e->m_vecTurnSpeed.y = 0.0f;
+            e->m_vecTurnSpeed.z = 0.0f;
             e->DeleteRwObject();
             return 0;
         }
@@ -686,7 +686,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             float deg = gScriptParams[1].fParam;
             CVector* p = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
-            CVector pos = {p->x, p->y, p->z};
+            CVector pos = CVector(p->x, p->y, p->z);
             CMatrix* m = v->m_matrix;
             m->SetRotateZ(v->GetHeading());
             m->RotateY((float)(deg * PI / 180.0));
@@ -725,7 +725,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 if (v->m_modelIndex != gScriptParams[4].iParam && (gScriptParams[4].iParam >= 0 || !v->CanBeDeleted()))
                     continue;
                 CVector* p = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
-                CVector d = {p->x - px, p->y - py, p->z - pz};
+                CVector d = CVector(p->x - px, p->y - py, p->z - pz);
                 float dist = d.Magnitude();
                 if (r > dist && best > dist) {
                     best = dist;

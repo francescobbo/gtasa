@@ -806,7 +806,7 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
 
     CDarkel::RegisteredKills[playerIndex + ped->m_modelIndex * 2] += 1;
     IncrementStat_572cd0(0x79, 1.0f);
-    if ((ped->field_470 & 0x400) == 0) {
+    if ((ped->m_nSecondPedFlags & 0x400) == 0) {
         gStatsB[ped->m_pedType] += 1;
     } else {
         gStatsB[20] += 1;

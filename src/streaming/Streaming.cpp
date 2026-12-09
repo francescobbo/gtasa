@@ -519,7 +519,7 @@ bool IsPlayerVehicleFast() {
         int t = v->m_nVehicleSubType;
         if (t == 4)
             return true;
-        float* sp = &v->m_moveSpeed[0];
+        float* sp = &v->m_vecMoveSpeed.x;
         if (t == 3 && sqrt(sp[0] * sp[0] + sp[1] * sp[1]) > 0.1f)
             return true;
     }
@@ -597,8 +597,7 @@ template void CLinkList<CEntity*>::Remove(CLinkNode<CEntity*>*);
 template CPed* ObjectPool<CPed>::GetAt(int i);
 // 0x4085d0 target: ?GetAt@?$ObjectPool@VCPed@@@@QAEPAVCPed@@H@Z
 
-// 0x408600
-float CVector::Magnitude() { return sqrt(x * x + y * y + z * z); }
+// 0x408600 target: ?Magnitude@CVector@@QBEMXZ
 
 // the dictionary of a txd slot (sic: a free slot reads address 0)
 // 0x408640
@@ -1267,7 +1266,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             i--;
             if (mi->m_nRefCount < 1)
                 break;
-            CPed* p = &gPedPool->objects[i];
+            CPed* p = ((CPed*)(&gPedPool->objects[i]));
             if (!gPedPool->flags[i].free && p && p->m_modelIndex == id && !p->IsPlayer() && p->CanBeDeleted())
                 RemoveThisPed(p);
         }
@@ -2571,11 +2570,11 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         delta.x = position->x - cam->x;
         delta.y = position->y - cam->y;
         delta.z = position->z - cam->z;
-        float distance = (float)sqrt(delta.MagnitudeSqrInline());
+        float distance = (float)sqrt(delta.MagnitudeSqr());
         unsigned char area = entity->m_areaCode;
         if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->IsOnScreen()) &&
             (area == gCurrArea || area == 0xd) && distance <= lodRange + 50.0 &&
-            distance <= model->m_pColModel->m_boundSphereRadius + farClip)
+            distance <= model->m_pColModel->m_boundSphere.m_radius + farClip)
             continue;
         CStreamingInfo& info = gStreamingInfo[id];
         if (info.next == -1 || (info.flags & flags))

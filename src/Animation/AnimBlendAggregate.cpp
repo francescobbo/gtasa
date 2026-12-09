@@ -2,7 +2,6 @@
 // 0x4d9430-0x4e0e80): CAnimBlendClumpData, CAnimBlendNode, CAnimBlendAssociation, CAnimBlendHierarchy, CAnimManager and
 // CPad functions. Class runs here are mixed (no run above half), and splitting the block broke TU-level emission, so it stays whole.
 #include "VisibilityPlugins.h"
-#include "StaticObjects.h"
 #include "AudioEngine.h"
 #include "Pad.h"
 #include "AnimBlendAssoc.h"
@@ -13,7 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-#include "PlacementNew.h"
 #include "Vector.h"
 #include "BaseModelInfo.h"
 #include "AnimBlock.h"
@@ -43,7 +41,6 @@
 #include "InterpFrame.h"
 #include "RtAnimInterpolatorInfo.h"
 #include "RtAnimAnimation.h"
-#include "RdataConsts.h"
 #include "RootSums.h"
 #include "Weapon.h"
 #include "rw_api.h"
@@ -134,7 +131,7 @@ void DecodeAnimTranslationVector(CVector* out, const short* components) {
 
 // 0x4db910
 float CInterpFrame::Func_4db910() {
-    return (float)(q.y * q.y + q.x * q.x + q.z * q.z + q.w * q.w);
+    return q.y * q.y + q.x * q.x + q.z * q.z + q.w * q.w;
 }
 
 // 0x4db940
@@ -2837,7 +2834,7 @@ bool CAnimBlendNode::NextKeyFrameNoCalc() {
     }
     prevFrame = frame - 1;
     if (prevFrame < 0)
-        prevFrame += (short)numFrames;
+        prevFrame += numFrames;
     return looped;
 }
 

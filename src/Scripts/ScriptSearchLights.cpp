@@ -50,7 +50,7 @@ int GetScriptThingHandle_488ad0(int index, unsigned char type);                 
 
 // CVector is an aggregate (C++03): the original's CVector(x, y, z) temporaries
 static inline CVector MakeVector(float x, float y, float z) {
-    CVector v = {x, y, z};
+    CVector v = CVector(x, y, z);
     return v;
 }
 tScriptCheckpoint gScrN[0x14]; // 0xabba00

@@ -61,7 +61,6 @@ void WorldAdd(class CEntity* e);                                     // 0x57c410
 void IncrementStat_572cd0(unsigned short stat, float v);    // 0x572cd0
 float Func_56f540(unsigned short a0);                       // 0x56f540
 void SetStatValue(unsigned short stat, float v);            // 0x570900
-CVector* Multiply3x3_VM(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
 // the original calls CTaskComplexGoToPointAndStandStillTimed's inline ctor out of line here (0x691db0):
 // no inlining in this dispatcher keeps that copy emitted
 #pragma inline_depth(1)
@@ -223,7 +222,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 gIkMgr.LookAt("COMMAND_TASK_LOOK_AT", gPedPool->GetAtRef(ped), (CEntity*)target, time, 5, 0, false, 0.25f, 500, 6, 1);
                 return 0;
             }
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt((CEntity*)target, time, 5, zero, 1, 0.25f, 1000, 3);
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
@@ -240,7 +239,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 gIkMgr.LookAt("COMMAND_TASK_LOOK_AT_VEHICLE", gPedPool->GetAtRef(ped), target, time, -1, 0, false, 0.25f, 500, 6, 1);
                 return 0;
             }
-            CVector zero = {0.0f, 0.0f, 0.0f};
+            CVector zero = CVector(0.0f, 0.0f, 0.0f);
             CTaskSimpleTriggerLookAt* t = new CTaskSimpleTriggerLookAt(target, time, -1, zero, 1, 0.25f, 1000, 3);
             gSequences[gOpenSequence].AddTask((CTask*)t);
             return 0;
@@ -321,7 +320,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(5);
             int ped = gScriptParams[0].iParam;
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
-            CVector pos = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
+            CVector pos = CVector(gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam);
             CTaskComplexLeaveCarAndFlee* t = new CTaskComplexLeaveCarAndFlee((CVehicle *)veh, &pos, 0, 0, 0);
             GivePedScriptedTask(ped, ((void*)t), command);
             return 0;
@@ -329,7 +328,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5da: { // task flee point (ped, x, y, z, radius, time)
             CollectParameters(6);
             int ped = gScriptParams[0].iParam, time = gScriptParams[5].iParam;
-            CVector pos = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
+            CVector pos = CVector(gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam);
             float r = gScriptParams[4].fParam;
             CTaskComplexFleePoint* t = new CTaskComplexFleePoint(&pos, true, r, time);
             GivePedScriptedTask(ped, ((void*)t), command);
@@ -389,9 +388,9 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x58a: { // light (radius 5, colour 1 / 0.8 / 0) at (x1, y1, z1) and an effect from there towards (x2, y2, z2)
             CollectParameters(6);
             float* f = &gScriptParams[0].fParam;
-            CVector pos = {f[0], f[1], f[2]};
-            CVector q = {f[3], f[4], f[5]};
-            CVector dir = {f[3] - f[0], f[4] - f[1], f[5] - f[2]};
+            CVector pos = CVector(f[0], f[1], f[2]);
+            CVector q = CVector(f[3], f[4], f[5]);
+            CVector dir = CVector(f[3] - f[0], f[4] - f[1], f[5] - f[2]);
             dir.Normalise();
             q.x = q.y = q.z = 0.0f; // the original reuses q as the (zero) light direction
             AddLight(0, pos, q, 5.0f, 1.0f, 0.8f, 0.0f, 0, 0, 0);
@@ -445,7 +444,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CObject* o = (CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
             float* f = &gScriptParams[0].fParam;
             CVector cur = o->m_vecTurnSpeed;
-            CVector v = {(float)(f[1] / 50.0), (float)(f[2] / 50.0), (float)(f[3] / 50.0)};
+            CVector v = CVector((float)(f[1] / 50.0), (float)(f[2] / 50.0), (float)(f[3] / 50.0));
             CVector r;
             CVector* res = Multiply3x3_MV(&r, o->m_matrix, &v);
             cur.x = cur.x + res->x;
@@ -463,7 +462,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CObject* o = (CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
             float* f = &gScriptParams[0].fParam;
             float ts = gTimeStep;
-            CVector v = {ts * f[1], ts * f[2], ts * f[3]};
+            CVector v = CVector(ts * f[1], ts * f[2], ts * f[3]);
             CVector r;
             v = *Multiply3x3_MV(&r, o->m_matrix, &v);
             if (o->m_flagBits.bit2) {
@@ -486,7 +485,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CObject* o = (CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
             float* f = &gScriptParams[0].fParam;
             float ts = gTimeStep;
-            CVector v = {f[1], f[2], f[3]};
+            CVector v = CVector(f[1], f[2], f[3]);
             v.x = ts * v.x;
             v.y = ts * v.y;
             v.z = ts * v.z;
@@ -498,11 +497,11 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 dir.Normalise();
                 CVector dirCopy = dir;
                 if (dir.z != 1.0f) {
-                    CVector up = {0.0f, 0.0f, 1.0f};
+                    CVector up = CVector(0.0f, 0.0f, 1.0f);
                     CVector t1, t2;
-                    CVector right = *CrossProduct(&t1, &dir, &up);
+                    CVector right = (t1 = CrossProduct(dir, up));
                     right.Normalise();
-                    CVector up2 = *CrossProduct(&t2, &right, &dirCopy);
+                    CVector up2 = (t2 = CrossProduct(right, dirCopy));
                     up2.Normalise();
                     CVector sp = o->m_vecMoveSpeed;
                     float ax = v.x * right.x, ay = v.x * right.y, az = v.x * right.z;
@@ -641,7 +640,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         }
         case 0x59f: { // object (handle) speed * 50 -> x, y, z
             CollectParameters(1);
-            float* s = &(gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_moveSpeed[0];
+            float* s = &(gObjectPool->GetAtRef(gScriptParams[0].iParam))->m_vecMoveSpeed.x;
             gScriptParams[0].fParam = (float)(s[0] * 50.0);
             gScriptParams[1].fParam = (float)(s[1] * 50.0);
             gScriptParams[2].fParam = (float)(s[2] * 50.0);
@@ -652,7 +651,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(1);
             CObject* o = (CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam);
             CVector t = o->m_vecTurnSpeed, r;
-            t = *Multiply3x3_VM(&r, &t, o->m_matrix);
+            t = (r = Multiply3x3_VM(t, *(o->m_matrix)));
             gScriptParams[0].fParam = (float)(t.x * 50.0);
             gScriptParams[1].fParam = (float)(t.y * 50.0);
             gScriptParams[2].fParam = (float)(t.z * 50.0);

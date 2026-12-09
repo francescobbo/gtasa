@@ -70,7 +70,7 @@ void Func_4b3c00();
 bool CEventSeenCop::AffectsPed(void* ped) {
     if (!m_AcquaintancePed)
         return false;
-    if (((CPed*)ped)->field_730)
+    if (((CPed*)ped)->m_pFire)
         return false;
     if (!ALIVE(ped))
         return false;

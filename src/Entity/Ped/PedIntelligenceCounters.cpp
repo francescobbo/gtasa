@@ -189,7 +189,7 @@ void Func_621da0() {
     for (int i = 0; i < size; i++) {
         if (pool->flags[i].free)
             continue;
-        CPed* ped = &pool->objects[i];
+        CPed* ped = ((CPed*)(&pool->objects[i]));
         if (!ped)
             continue;
         CPedIntelligence* intel = ped->m_intelligence;

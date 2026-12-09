@@ -29,6 +29,7 @@ POOL_HEADER = os.path.join(ROOT, "include", "PoolClasses.h")
 TARGETS = ("i686-pc-windows-msvc", "x86_64-pc-windows-msvc")
 # slot type -> the base class of what the pool holds, where the slot is not that class itself
 HOLDS = {
+    "CCopPed": "CPed",
     "CTaskPoolSlot": "CTask",
     "CEventPoolSlot": "CEvent",
     "CVehiclePoolSlot": "CVehicle",
@@ -42,9 +43,10 @@ SIZE = re.compile(r"\[sizeof=(\d+)")
 
 
 def pools():
-    """[(pool name, slot type, global address)] from PoolClasses.h."""
+    """[(storage type, pool name, global address)] from PoolClasses.h."""
     text = open(POOL_HEADER).read()
-    return re.findall(r"^typedef GamePool<(\w+)> (\w+);\s*// (0x[0-9a-f]+)", text, re.M)
+    return [("CCopPed" if slot == "CPed" else slot, name, addr)
+            for slot, name, addr in re.findall(r"^typedef GamePool<(\w+)> (\w+);\s*// (0x[0-9a-f]+)", text, re.M)]
 
 
 def compile_args():

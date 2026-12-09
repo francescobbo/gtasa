@@ -196,11 +196,11 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, CEntity* a) {
         float dot = DotProduct(ped->m_matrix->up, closest->m_matrix->up);
         if (!(dot < 0.923)) {
             CVector va, vb;
-            va.x = ped->m_moveSpeed[0] * 50.0;
-            va.y = ped->m_moveSpeed[1] * 50.0;
+            va.x = ped->m_vecMoveSpeed.x * 50.0;
+            va.y = ped->m_vecMoveSpeed.y * 50.0;
             va.z = 0.0f;
-            vb.x = closest->m_moveSpeed[0] * 50.0;
-            vb.y = 50.0 * closest->m_moveSpeed[1];
+            vb.x = closest->m_vecMoveSpeed.x * 50.0;
+            vb.y = 50.0 * closest->m_vecMoveSpeed.y;
             vb.z = 0.0f;
             float ma = va.MagnitudeSqr();
             float mb = (float)(vb.MagnitudeSqr() + 0.25);
@@ -258,7 +258,7 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
             float zLo = pp->z - 1.0f;
             pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             float zHi = pp->z + 1.0f;
-            float r = gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphereRadius;
+            float r = gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
             float oLo = c->z - r;
             float oHi = c->z + r;
             if (zLo <= oHi && oLo <= zHi) {

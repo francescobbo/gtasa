@@ -309,11 +309,11 @@ void BmxHopFinished_6ef(CAnimBlendAssociation* anim, void* data) {
         hop = (float)(hop * 5.0);
     float force = (float)(hop * 0.05999999865889549 * bmx->m_mass);
     CVector& at = bmx->m_matrix->at;
-    CVector push = {force * at.x, force * at.y, force * at.z};
+    CVector push = CVector(force * at.x, force * at.y, force * at.z);
     bmx->ApplyMoveForce(push);
     float turn = (float)(hop * 0.009999999776482582 * bmx->m_turnMass);
     CVector point = bmx->m_matrix->up;
-    CVector spin = {turn * bmx->m_matrix->at.x, turn * bmx->m_matrix->at.y, turn * bmx->m_matrix->at.z};
+    CVector spin = CVector(turn * bmx->m_matrix->at.x, turn * bmx->m_matrix->at.y, turn * bmx->m_matrix->at.z);
     bmx->ApplyTurnForce(spin, point);
 }
 
@@ -426,7 +426,7 @@ void CBmx::PreRender() {
     float lean = this->m_leanAngle;
     if (status <= 3) {
         CVector& velocity = this->m_vecMoveSpeed;
-        float speed = sqrtf(velocity.MagnitudeSqrInline());
+        float speed = sqrtf(velocity.MagnitudeSqr());
         for (int wheel = 0; wheel < 2; ++wheel) {
             int ray = wheel == 0 ? 0 : 3;
             int alternate = wheel == 0 ? 1 : 2;
@@ -454,7 +454,7 @@ void CBmx::PreRender() {
     CColLine* lines = colData->m_pLines;
     CVehicleModelInfo* model = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
     float steering = this->m_steerAngle;
-    CVector steer = {-sinf(steering), cosf(steering), 0.0f};
+    CVector steer = CVector(-sinf(steering), cosf(steering), 0.0f);
     CVector frontDirection;
     Multiply3x3_MV(&frontDirection, m_matrix, &steer);
     CVector rearDirection = m_matrix->up;
@@ -464,8 +464,8 @@ void CBmx::PreRender() {
             continue;
         float fraction = contact[i + 1] <= contact[i] ? contact[i + 1] : contact[i];
         float radius = (float)((&model->m_fWheelSizeFront)[wheel] * 0.5);
-        CVector point = {0.0f, (float)((lines[i + 1].start.y + lines[i].start.y) * 0.5),
-                         (float)(lines[i].start.z - springLength[i] * fraction - model->m_fWheelSizeFront * 0.5)};
+        CVector point = CVector(0.0f, (float)((lines[i + 1].start.y + lines[i].start.y) * 0.5),
+                         (float)(lines[i].start.z - springLength[i] * fraction - model->m_fWheelSizeFront * 0.5));
         CVector speed;
         GetSpeedAtPoint(&speed, point);
         wheelTurn[wheel] = ((CVehicle*)this)->ProcessWheelRotation(wheel == 0 ? 0 : this->m_wheelState[1],
@@ -487,7 +487,7 @@ void CBmx::PreRender() {
         rotation.SetUnity();
         rotation.UpdateRW();
         float rake = (float)(model->m_fBikeSteerAngle * (double)PI / 180.0);
-        CVector axis = {0.0f, sinf(rake), -cosf(rake)};
+        CVector axis = CVector(0.0f, sinf(rake), -cosf(rake));
         axis.Normalise();
         CQuaternion q;
         q.Set(&axis, -this->m_leanInput);
@@ -612,19 +612,19 @@ bool CBmx::ProcessAI(int* flags) {
                         float force = this->m_modelIndex == 468
                                           ? (float)((gas * 0.7 + 0.3) * lean * m_turnMass * bikeHandling->m_fLeanBakForce * limit)
                                           : (float)((gas * 0.5 + 0.5) * lean * m_turnMass * bikeHandling->m_fLeanBakForce * limit);
-                        CVector point = {com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z};
+                        CVector point = CVector(com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z);
                         force = -force * gTimeStep;
-                        CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
+                        CVector turn = CVector(force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z);
                         ApplyTurnForce(turn, point);
                     }
                 } else {
                     com.y = bikeHandling->m_fLeanFwdCOM * lean + handling->m_vecCentreOfMass.y;
                     if (brake < 0.0f || !this->m_nNoOfContactWheels) {
                         float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
-                        CVector point = {com.x + m_matrix->up.x, m_matrix->up.y + com.y, m_matrix->up.z + com.z};
+                        CVector point = CVector(com.x + m_matrix->up.x, m_matrix->up.y + com.y, m_matrix->up.z + com.z);
                         float force = m_turnMass * lean * bikeHandling->m_fLeanFwdForce * limit;
                         force = -force * gTimeStep;
-                        CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
+                        CVector turn = CVector(force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z);
                         ApplyTurnForce(turn, point);
                     }
                 }
@@ -634,14 +634,14 @@ bool CBmx::ProcessAI(int* flags) {
                 DoSoftGroundResistance(flags);
                 float* suspension = &this->m_suspensionCompression[0];
                 if (suspension[0] == 1.0f && suspension[1] == 1.0f && suspension[2] == 1.0f && suspension[3] == 1.0f) {
-                    float spin = DotProduct(*(CVector*)&m_turnSpeed[0], m_matrix->at);
+                    float spin = DotProduct(*(CVector*)&m_vecTurnSpeed.x, m_matrix->at);
                     if ((spin < 0.04f && pad->GetSteeringLeftRight() < 0.0) ||
                         (spin > -0.04f && pad->GetSteeringLeftRight() > 0.0)) {
                         float step = gTimeStep;
                         CMatrixLink* matrix = m_matrix;
                         CVector point = matrix->up;
                         float force = (float)(pad->GetSteeringLeftRight() * 0.0078125 * step * 0.002f * m_turnMass);
-                        CVector turn = {force * matrix->right.x, force * matrix->right.y, force * matrix->right.z};
+                        CVector turn = CVector(force * matrix->right.x, force * matrix->right.y, force * matrix->right.z);
                         ApplyTurnForce(turn, point);
                     }
                 }
@@ -725,7 +725,7 @@ bool CBmx::ProcessAI(int* flags) {
             break;
         case 4:
             brake = 0.0f;
-            if (speed.MagnitudeSqrInline() < 0.01f || (bikeFlags & 0x10))
+            if (speed.MagnitudeSqr() < 0.01f || (bikeFlags & 0x10))
                 input |= 0x20;
             else
                 input &= ~0x20;
@@ -749,7 +749,7 @@ bool CBmx::ProcessAI(int* flags) {
             this->m_animLeanLeft = this->m_animLeanFwd = 0.0f;
             break;
         case 9:
-            if (speed.MagnitudeSqrInline() >= 0.01f) {
+            if (speed.MagnitudeSqr() >= 0.01f) {
                 input &= ~0x20;
                 brake = 0.0f;
             } else {
@@ -799,7 +799,7 @@ bool CBmx::ProcessAI(int* flags) {
         else if (this->m_vehicleLowerFlagBytes[3] & 2)
             scale *= 1.25f;
         scale = (float)(scale * 0.30000001192092896 * m_mass * 0.00800000037997961 * gTimeStep);
-        CVector impulse = {scale * m_matrix->up.x, scale * m_matrix->up.y, scale * m_matrix->up.z};
+        CVector impulse = CVector(scale * m_matrix->up.x, scale * m_matrix->up.y, scale * m_matrix->up.z);
         ApplyMoveForce(impulse);
     }
     return true;

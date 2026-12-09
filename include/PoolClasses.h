@@ -16,12 +16,12 @@
 // it if the constructor throws). The out-of-line instances at 0x565380-0x565f40 (PoolInstances.cpp, explicit
 // instantiations; no caller), each followed by its destructor, are the template's COMDAT copies.
 // The constructor takes the slot count and a second stack argument it never reads (ret 0x8; gta-reversed
-// CPool(size, name)): count elements of sizeof(T), then count flag bytes set to 0x80. The pool has no vtable.
-// The element type is the pool's slot: the largest class it holds (tools/layout64.py checks that on 64-bit).
+// CPool(size, name)): count storage-sized elements, then flag bytes set to 0x80. The pool has no vtable.
+// ObjectPoolStorage<T> selects the largest class held (normally T; CCopPed for CPed).
 
-// sizeof(T) bytes without T's constructor: `new PoolSlotBytes<T>[n]` is the original's allocation, n * sizeof(T)
+// Raw storage without a constructor: `new PoolSlotBytes<SlotType>[n]` allocates n * sizeof(SlotType)
 // overflow-checked (mul, seto: 0x56538e) through operator new[] (0x852ef2, <new> is included); the slots are
-// constructed later by the users' placement news. On 64-bit the stride stays sizeof(T), a multiple of its
+// constructed later by the users' placement news. On 64-bit the stride follows SlotType, a multiple of its
 // alignment, and operator new[] returns memory aligned for any type.
 template <class T>
 struct PoolSlotBytes {
@@ -30,8 +30,9 @@ struct PoolSlotBytes {
 
 template <class T>
 struct GamePool : ObjectPool<T> {
+    typedef typename ObjectPool<T>::SlotType SlotType;
     GamePool(unsigned int count, int) {
-        this->objects = (T*)new PoolSlotBytes<T>[count];
+        this->objects = (SlotType*)new PoolSlotBytes<SlotType>[count];
         this->flags = new PoolFlags[count];
         this->ownsArrays = true;
         this->size = count;
@@ -45,7 +46,7 @@ struct GamePool : ObjectPool<T> {
     // scalar deleting destructors 0x566ef0-0x5674f0 and ShutdownPools (0x567600) inlines them
     ~GamePool() { this->Flush(); }
 };
-// Names ours, after the element type. The element type of each is the class whose size is the pool's stride
+// Names ours, after the public element type. ObjectPoolStorage selects each pool's storage stride
 // (gta-reversed names the largest class of each pool, in the same order).
 typedef GamePool<CPtrNode> CPtrNodePool;                         // 0xc0189c, slot 8
 typedef GamePool<CPtrNodeDouble> CPtrNodeDoublePool;             // 0xc018a0, slot 0xc

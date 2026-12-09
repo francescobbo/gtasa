@@ -99,22 +99,22 @@ L_63fd26:
     if ((unsigned short)esi->animId == 0x6e || (unsigned short)esi->animId == 0x6f) {
         // 63fd9c branch
         v = esi->hier->totalTime;
-        p0->field_744 = (int)((double)v * 1000.0 + (double)(unsigned)gTimeMs - 1000.0 * esi->currentTime + 100.0);
+        p0->m_nUnconsciousTimer = (int)((double)v * 1000.0 + (double)(unsigned)gTimeMs - 1000.0 * esi->currentTime + 100.0);
         goto L_63ff32;
     }
     // 63fd4d branch
     v = esi->hier->totalTime;
-    p0->field_744 = (int)((double)v * 1000.0 + (double)(unsigned)gTimeMs + 500.0);
+    p0->m_nUnconsciousTimer = (int)((double)v * 1000.0 + (double)(unsigned)gTimeMs + 500.0);
     goto L_63ff32;
 L_63fdf2:
     if (esi == 0) goto L_63fe6a;
     v = esi->hier->totalTime;
     r = ((unsigned)pp->m_randomSeed + (unsigned)gFrameCounter) % 1000u;
-    p0->field_744 = (int)((double)v * 1000.0 + (double)(unsigned)gTimeMs + 500.0 + (double)r);
+    p0->m_nUnconsciousTimer = (int)((double)v * 1000.0 + (double)(unsigned)gTimeMs + 500.0 + (double)r);
     goto L_63ff32;
 L_63fe6a:
     r = ((unsigned)pp->m_randomSeed + (unsigned)gFrameCounter) % 1000u;
-    p0->field_744 = (int)(r + gTimeMs + 1000);
+    p0->m_nUnconsciousTimer = (int)(r + gTimeMs + 1000);
     goto L_63ff32;
 L_63fe94:
     if (!p0->IsPlayer()) {

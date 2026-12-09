@@ -682,8 +682,8 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
         }
         CMatrix* mat = ped->m_matrix;
         CVector right = mat->right, fwd = mat->up;
-        ped->field_4d8 = d.x * right.x + d.y * right.y;
-        ped->field_4dc = d.x * fwd.x + d.y * fwd.y;
+        ped->m_fAnimMovingShiftLocalX = d.x * right.x + d.y * right.y;
+        ped->m_fAnimMovingShiftLocalY = d.x * fwd.x + d.y * fwd.y;
         goto standstill;
     }
     if (st == 4) {
@@ -1122,8 +1122,8 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* p) {
             return new CTaskSimpleStandStill(10, 0, 0, 8.0f);
         }
     }
-    ped->field_478 ^= ((unsigned)spedA << 16 ^ ped->field_478) & 0x10000;
-    m_TargetPed->field_478 ^= ((unsigned)spedB << 16 ^ m_TargetPed->field_478) & 0x10000;
+    ped->m_nFourthPedFlags ^= ((unsigned)spedA << 16 ^ ped->m_nFourthPedFlags) & 0x10000;
+    m_TargetPed->m_nFourthPedFlags ^= ((unsigned)spedB << 16 ^ m_TargetPed->m_nFourthPedFlags) & 0x10000;
     return m_pSubTask;
 }
 

@@ -223,8 +223,8 @@ RwRaster* gMirrorZRaster; // 0xce94fc
 int gMirrorFlags; // 0xce9400
 int gMirrorsOn; // 0xce9500
 CVector gMirrorQuads_94d430[2][4] = {
-    {{-1333.453f, -221.898f, 1079.141f}, {-1333.453f, -189.898f, 1079.141f}, {-1333.453f, -189.898f, 1067.141f}, {-1333.453f, -221.898f, 1067.141f}},
-    {{-1477.845f, -189.969f, 1079.141f}, {-1477.845f, -221.969f, 1079.141f}, {-1477.845f, -221.969f, 1067.141f}, {-1477.845f, -189.969f, 1067.141f}}}; // 0x94d430
+    {CVector(-1333.453f, -221.898f, 1079.141f), CVector(-1333.453f, -189.898f, 1079.141f), CVector(-1333.453f, -189.898f, 1067.141f), CVector(-1333.453f, -221.898f, 1067.141f)},
+    {CVector(-1477.845f, -189.969f, 1079.141f), CVector(-1477.845f, -221.969f, 1079.141f), CVector(-1477.845f, -221.969f, 1067.141f), CVector(-1477.845f, -189.969f, 1067.141f)}}; // 0x94d430
 char gMirrorMatrix_ce9506; // 0xce9506
 float gMirrorDist_ce9404; // 0xce9404
 CVector gMirrorNormal_ced1a0; // 0xced1a0

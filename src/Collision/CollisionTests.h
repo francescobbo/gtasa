@@ -11,4 +11,3 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
 // the line against a col model in matrix m; stored (when set): the triangle hit, in world space
 bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const CColModel* cm, CColPoint* cp, float* minT, char seeThrough,
                                 char unused, CStoredCollPoly* stored); // 0x4162c0
-CVector* DivideVector(CVector* out, const CVector* v, float f); // 0x4102e0 out = v / f

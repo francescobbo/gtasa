@@ -166,7 +166,7 @@ __declspec(noinline) static void ToggleEdge_758860(short* edges, unsigned short*
 }
 
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
-CVector gDir = {1.0f, 1.0f, -2.0f};                                 // 0x94d4c8 (shadow light direction, 0x759800)
+CVector gDir = CVector(1.0f, 1.0f, -2.0f);                                 // 0x94d4c8 (shadow light direction, 0x759800)
 short* gShadowEdges_d0bba8; // 0xd0bba8
 CVector* gShadowLocal_d0bbac; // 0xd0bbac
 CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
@@ -477,16 +477,16 @@ __forceinline static float SphereDist_75(CEntity* e, CVector* p) {
     CColModel* col = e->GetColModel();
     CVector c;
     if (e->m_matrix) {
-        CVector l = col->m_boundSphereCenter;
+        CVector l = col->m_boundSphere.m_center;
         CVector t;
         c = *MultiplyMatrixWithVector(&t, e->m_matrix, &l);
     } else
-        TransformSimple(&c, &e->m_placement, &col->m_boundSphereCenter);
+        TransformSimple(&c, &e->m_placement, &col->m_boundSphere.m_center);
     CVector d;
     d.x = p->x - c.x;
     d.y = p->y - c.y;
     d.z = p->z - c.z;
-    float r = col->m_boundSphereRadius;
+    float r = col->m_boundSphere.m_radius;
     float len = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
     float sign = 1.0f;
     if (r > len)
@@ -897,12 +897,12 @@ void CWaterCannon::Func_75b290() {
         if (alive[cur] && alive[prev]) {
             CVector* a = &m_sectionPoint[cur];
             CVector* b = &m_sectionPoint[prev];
-            CVector d = {b->x - a->x, b->y - a->y, b->z - a->z};
+            CVector d = CVector(b->x - a->x, b->y - a->y, b->z - a->z);
             if (d.x * d.x + d.y * d.y + d.z * d.z < 25.0) {
                 if (!haveWidths) {
                     CVector dd = d;
                     CVector tmp;
-                    widths[0] = *CrossProduct(&tmp, &dd, &gCamera.field_974.up);
+                    widths[0] = (tmp = CrossProduct(dd, gCamera.field_974.up));
                     float len = sqrt(widths[0].x * widths[0].x + widths[0].y * widths[0].y + widths[0].z * widths[0].z);
                     haveWidths = true;
                     float f = 0.05000000074505806 / len;
@@ -1022,7 +1022,7 @@ void CWaterCannon::Func_75ba00() {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* ped = &pool->objects[i];
+        CPed* ped = ((CPed*)(&pool->objects[i]));
         if (!ped || !(ped->m_flags & 1))
             continue;
         if (minX < PLACEABLE_POS(ped)->x && PLACEABLE_POS(ped)->x < maxX && minY < PLACEABLE_POS(ped)->y &&
@@ -1039,7 +1039,7 @@ void CWaterCannon::Func_75ba00() {
                     CEventHitByWaterCannon ev(*pt, *speed);
                     ped->m_intelligence->m_eventGroup.Add(&ev, false);
                     ped->m_nPedFlags &= ~3;
-                    CVector force = {0.0f, 0.0f, gTimeStep};
+                    CVector force = CVector(0.0f, 0.0f, gTimeStep);
                     ped->ApplyMoveForce(force);
                     float dx = (speed->x * 0.10000000149011612 - ped->m_vecMoveSpeed.x) * 0.10000000149011612;
                     if (0.0f < dx * speed->x)
@@ -1051,11 +1051,11 @@ void CWaterCannon::Func_75ba00() {
                     float ux = ped->m_vecMoveSpeed.x * 0.30000001192092896;
                     float uy = ped->m_vecMoveSpeed.y * 0.30000001192092896;
                     float uz = ped->m_vecMoveSpeed.z * 0.30000001192092896;
-                    CVector v1 = {ux, uy, uz};
+                    CVector v1 = CVector(ux, uy, uz);
                     float dx2 = ped->m_vecMoveSpeed.x * -0.30000001192092896;
                     float dy2 = ped->m_vecMoveSpeed.y * -0.30000001192092896;
                     float dz2 = ped->m_vecMoveSpeed.z * -0.30000001192092896;
-                    CVector v2 = {dx2 + 0.0f, dy2 + 0.0f, dz2 + 0.5};
+                    CVector v2 = CVector(dx2 + 0.0f, dy2 + 0.0f, dz2 + 0.5);
                     CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.2f);
                     gFx.prt_smokeII_3_expand->AddParticle(&pos, &v1, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
                     gFx.prt_smokeII_3_expand->AddParticle(&pos, &v2, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
@@ -1079,7 +1079,6 @@ void Func_75bf50() {
 
 extern float gTimeStep;            // 0xc0fd50
 // constants and globals read by the three functions below (0x75bf90, 0x75c770, 0x75ce50), by address
-CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 float __CIatan2();                                           // 0x8547ea
 float __CIcos();                                           // 0x854350 (cos, per Core/Matrix.cpp)
@@ -1122,9 +1121,9 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         CVector* fb = &gCamera.m_cams[idx].m_vecFront;
         float fpi = 3.1415927410125732;
         if (gCamera.m_cams[idx].m_nMode == 0x12) {
-            CVector v = {fb->x, fb->y, fb->z};
+            CVector v = CVector(fb->x, fb->y, fb->z);
             CVector tmp;
-            CVector* pr = Multiply3x3_VM(&tmp, &v, this->m_matrix);
+            CVector* pr = (&(tmp = Multiply3x3_VM(v, *(this->m_matrix))));
             v = *pr;
             float cur = WrapAngleNear((float)atan2(-v.x, v.y), this->m_fDoomVerticalRotation);
             float f4 = cur - this->m_fDoomVerticalRotation;
@@ -1182,8 +1181,8 @@ void CAutomobile::FireTruckControl(CFire* fire) {
     // LAB_0075c49f: the placement / velocity part, for both branches
     CVector pos;
     if (this->m_aCarNodes[20] == 0) {
-        CVector a = {0.0f, 1.5f, 1.8f};
-        CVector b = {0.0f, 1.5f, 1.8f};
+        CVector a = CVector(0.0f, 1.5f, 1.8f);
+        CVector b = CVector(0.0f, 1.5f, 1.8f);
         CVector* r = MultiplyMatrixWithVector(&a, this->m_matrix, &b);
         pos = *r;
     } else {
@@ -1198,7 +1197,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
     float c2 = (float)cos(this->m_fDoomVerticalRotation);
     float y0 = c2 * c1;
     float z0 = (float)sin(this->m_fDoomHorizontalRotation);
-    CVector dir = {x0, y0, z0};
+    CVector dir = CVector(x0, y0, z0);
     CVector rot;
     CVector* pr = Multiply3x3_MV(&rot, this->m_matrix, &dir);
     CVector r = *pr;
@@ -1208,16 +1207,16 @@ void CAutomobile::FireTruckControl(CFire* fire) {
         pos.y = pos.y + r.y * f;
         pos.z = pos.z + f * r.z;
         CVector* p = this->m_matrix == 0 ? this->m_placement.GetPos() : &this->m_matrix->pos;
-        CVector d0 = {pos.x - p->x, pos.y - p->y, pos.z - p->z};
+        CVector d0 = CVector(pos.x - p->x, pos.y - p->y, pos.z - p->z);
         CVector* n = this->GetSpeedAtPoint(&d0, d0); // 0x553ca0 (the result buffer is the point itself)
         pos.x = gTimeStep * n->x + pos.x;
         pos.y = gTimeStep * n->y + pos.y;
         pos.z = gTimeStep * n->z + pos.z;
     }
     float fr = this->m_modelIndex == 0x259 ? 0.4f : 0.5f;
-    float bx = this->m_moveSpeed[0];
-    float by = this->m_moveSpeed[1];
-    float bz = this->m_moveSpeed[2] * 0.30000001192092896;
+    float bx = this->m_vecMoveSpeed.x;
+    float by = this->m_vecMoveSpeed.y;
+    float bz = this->m_vecMoveSpeed.z * 0.30000001192092896;
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
     r.z = bz + fr * ((float)(rand() & 0xf) * 0.0010000000474974513 + r.z);
@@ -1445,7 +1444,7 @@ void Func_75ce50() {
     pos.y = py + ((float)rand() / 32767.0 * 40.0 - 20.0);
     pos.z = pz + ((float)rand() / 32767.0 * 7.0 - 2.0);
     float s = 25.0;
-    CVector vel = {gWindDir.x * s, gWindDir.y * s, gWindDir.z * s};
+    CVector vel = CVector(gWindDir.x * s, gWindDir.y * s, gWindDir.z * s);
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, false);
 }
 float RandomFloat(float lo, float hi); // 0x41cc40
