@@ -3,6 +3,7 @@
 #include "Wanted.h"
 #include "PedGroup.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include "PlayerPed.h"
 #include "Task.h"
 #include "events/EventClasses.h"
@@ -175,19 +176,47 @@ void Vcall_614_void(void* obj, int slot, int arg);                              
 
 static inline unsigned char PedFlag484_614(CPed* p) { return (unsigned char)p->m_createdBy; }
 
-// the event e's task allocator for group g, from its source ped and the members
+// p's pair in pairs: the task replaced by a clone of task when the types differ (the old one deleted), a
+// clone stored when it had none (what 0x612fe0 does with force clear and slot -1; the original inlines it
+// at these sites except the first one)
+static inline void SetTaskInline_614(CPedTaskPair* pairs, CPed* p, CTask* task) {
+    for (int i = 0; i < 8; i++) {
+        if (pairs[i].ped == p) {
+            if (pairs[i].task) {
+                CTask* old = pairs[i].task;
+                int a = old->GetTaskType();
+                int b = task->GetTaskType();
+                if (a != b) {
+                    pairs[i].task = task->Clone();
+                    pairs[i].field_8 = -1;
+                    if (old)
+                        delete old;
+                    break;
+                }
+            }
+            if (!pairs[i].task) {
+                pairs[i].task = task->Clone();
+                pairs[i].field_8 = -1;
+            }
+            break;
+        }
+    }
+}
+
+// the event e's (leader entered a car as driver) response: the members enter it as passengers (a sequence
+// per member when the car's mission sequence is set), the leader and the members then drive; always 0
 // 0x614640
 CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
     (void)p;
     CPedGroupMembership* m = &g->membership;
     CPedGroupIntelligence* in = &g->intel;
     int evType = ((CEventEditableResponse*)e)->field_e;
-    CPed* src = (CPed*)((CEventLeaderEnteredCarAsDriver*)e)->m_vehicle;
+    CVehicle* veh = (CVehicle*)((CEventLeaderEnteredCarAsDriver*)e)->m_vehicle;
     CPed* leader = m->leader;
-    if (!leader || !src)
+    if (!leader || !veh)
         return 0;
 
-    unsigned maxN = PedFlag484_614(src);
+    unsigned maxN = veh->m_nMaxPassengers;
     int fieldWord = in->field_29c;
 
     // members[0..6] whose 0x484 flag is 2 first, then the others
@@ -208,122 +237,66 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
             continue;
         if ((int)count < (int)maxN) {
             // the per-type table row for 0x5e9 events
-            if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && gSequences[fieldWord].tasks[0] != 0) {
-                unsigned flag = 0;
-                if (m->CountFollowers() == 1 && ((intptr_t)src->m_VehDeadInFrontOf) != 9 && src->field_594 != 2) {
-                    CPed* pc = src->field_464;
-                    flag = 1;
-                    if (pc && pc != t) {
-                        bool found = false;
-                        for (int i = 0; i < 7; i++)
-                            if (m->members[i] == pc) {
-                                found = true;
-                                break;
-                            }
-                        if (found || m->leader == pc || (pc->m_nPedFlags & 0x20000000))
-                            flag = 0;
-                    }
+            bool seqMode = evType == 0x5e9 && (unsigned)fieldWord < 0x40 && gSequences[fieldWord].tasks[0] != 0;
+            unsigned flag = 0;
+            if (m->CountFollowers() == 1 && veh->m_nVehicleType != 9 && veh->m_nVehicleSubType != 2) {
+                CPed* pc = veh->m_passengers[0];
+                flag = 1;
+                if (pc && pc != t) {
+                    bool found = false;
+                    for (int i = 0; i < 7; i++)
+                        if (m->members[i] == pc) {
+                            found = true;
+                            break;
+                        }
+                    if (found || m->leader == pc || (pc->m_nPedFlags & 0x20000000))
+                        flag = 0;
                 }
+            }
+            if (seqMode) {
                 CTaskComplexSequence seq; // the temp sequence of the original
-                seq.AddTask(new CTaskComplexEnterCarAsPassengerWait((CVehicle*)src, prev, flag != 0, 6));
+                seq.AddTask(new CTaskComplexEnterCarAsPassengerWait(veh, prev, flag != 0, 6));
                 seq.AddTask(new CTaskComplexUseSequence(fieldWord));
                 CTaskSimpleNone none; // the temp of the original (its ctor and dtor are inlined around the call)
                 in->SetTask_612fe0(t, (CTask*)&seq, in->pairs_c, -1, false);
-                count++;
-                prev = t;
             } else {
-                unsigned flag = 0;
-                if (m->CountFollowers() == 1 && ((intptr_t)src->m_VehDeadInFrontOf) != 9 && src->field_594 != 2) {
-                    CPed* pc = src->field_464;
-                    flag = 1;
-                    if (pc && pc != t) {
-                        bool found = false;
-                        for (int i = 0; i < 7; i++)
-                            if (m->members[i] == pc) {
-                                found = true;
-                                break;
-                            }
-                        if (found || m->leader == pc || (pc->m_nPedFlags & 0x20000000))
-                            flag = 0;
-                    }
-                }
-                CTaskComplexEnterCarAsPassengerWait wait((CVehicle*)src, prev, flag != 0, 6);
+                CTaskComplexEnterCarAsPassengerWait wait(veh, prev, flag != 0, 6);
                 {
-                CTaskSimpleNone none;
-                // the matching pair of the +0xc list: its task replaced when the response differs
-                for (int i = 0; i < 8; i++) {
-                    if (in->pairs_c[i].ped == t) {
-                        if (in->pairs_c[i].task) {
-                            CTask* old = in->pairs_c[i].task;
-                            int a = old->GetTaskType();
-                            int b = wait.GetTaskType();
-                            if (a != b) {
-                                in->pairs_c[i].task = wait.Clone();
-                                in->pairs_c[i].field_8 = -1;
-                                if (old)
-                                    delete old;
-                                break;
-                            }
-                        }
-                        if (!in->pairs_c[i].task) {
-                            in->pairs_c[i].task = wait.Clone();
-                            in->pairs_c[i].field_8 = -1;
-                        }
-                        break;
-                    }
-                }
+                    CTaskSimpleNone none;
+                    SetTaskInline_614(in->pairs_c, t, &wait);
                 }
                 if ((t->m_nThirdPedFlags & 0x2000000) == 0) {
                     t->m_nThirdPedFlags |= 0x2000000;
                     CTaskComplexSequence seq2;
-                    seq2.AddTask(new CTaskSimpleCarDrive((CVehicle*)src, 0, 1));
-                    // the +0x1ec default pair of t: its task replaced when the response differs
-                    for (int i = 0; i < 8; i++) {
-                        if (in->pairs_1ec[i].ped == t) {
-                            if (in->pairs_1ec[i].task) {
-                                int a = in->pairs_1ec[i].task->GetTaskType();
-                                (void)a;
-                            }
-                            break;
-                        }
-                    }
+                    seq2.AddTask(new CTaskSimpleCarDrive(veh, 0, 1));
+                    // then t's default task: the sequence drives first, the old default follows
+                    CTask* oldDefault = FindTask_614(in->pairs_1ec, t);
+                    if (oldDefault)
+                        seq2.AddTask(oldDefault->Clone());
+                    SetTaskInline_614(in->pairs_1ec, t, &seq2);
                 }
-                count++;
-                prev = t;
             }
+            count++;
+            prev = t;
         } else {
             // the count is full: the member's +0xc pair is cleared out of the way
             CTaskComplexLeaveAnyCar leave(0, true, false);
             {
                 CTaskSimpleNone none;
-                for (int i = 0; i < 8; i++) {
-                    if (in->pairs_c[i].ped == t) {
-                        if (in->pairs_c[i].task) {
-                            CTask* old = in->pairs_c[i].task;
-                            if (old->GetTaskType() != leave.GetTaskType()) {
-                                in->pairs_c[i].task = leave.Clone();
-                                in->pairs_c[i].field_8 = -1;
-                                if (old)
-                                    delete old;
-                                break;
-                            }
-                        }
-                        if (!in->pairs_c[i].task) {
-                            in->pairs_c[i].task = leave.Clone();
-                            in->pairs_c[i].field_8 = -1;
-                        }
-                        break;
-                    }
-                }
+                SetTaskInline_614(in->pairs_c, t, &leave);
             }
         }
     }
 
-    // the leader's own response, when the group is not held by the player's command
+    // the leader's own response: its default task drives, then the old default
     if (!leader->IsPlayer() && (leader->m_nThirdPedFlags & 0x2000000) == 0) {
         leader->m_nThirdPedFlags |= 0x2000000;
         CTaskComplexSequence seq3;
-        seq3.AddTask(new CTaskSimpleCarDrive((CVehicle*)src, 0, 1));
+        seq3.AddTask(new CTaskSimpleCarDrive(veh, 0, 1));
+        CTask* oldDefault = FindTask_614(in->pairs_1ec, leader);
+        if (oldDefault)
+            seq3.AddTask(oldDefault->Clone());
+        SetTaskInline_614(in->pairs_1ec, leader, &seq3);
     }
     return 0;
 }

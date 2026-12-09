@@ -225,17 +225,17 @@ bool CTaskSimpleGoToPointFine::ProcessPed(CPed* p) {
     if (r * r >= d2) {
         AbortLook(ped);
         ped->SetMoveState(1);
-        ped->MarkForRemoval();
+        ped->Vfunc23(); // SetMoveAnim (vtable +0x5c at 0x68c0f3): a draft called slot 21 = MarkForRemoval here, deleting every ped that arrived
         ped->SetMoveState(move_state);
-        ped->MarkForRemoval();
+        ped->Vfunc23();
         return true;
     }
     if (HasCircledTarget(ped)) {
         AbortLook(ped);
         ped->SetMoveState(1);
-        ped->MarkForRemoval();
+        ped->Vfunc23(); // SetMoveAnim (vtable +0x5c at 0x68c0f3): a draft called slot 21 = MarkForRemoval here, deleting every ped that arrived
         ped->SetMoveState(move_state);
-        ped->MarkForRemoval();
+        ped->Vfunc23();
         return true;
     }
     SetBlendedMoveAnim(ped);

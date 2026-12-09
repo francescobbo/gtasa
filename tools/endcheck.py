@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Loops (or tests) that stop at the ADDRESS OF ANOTHER GLOBAL because it sits right after their array.
+"""Also: a pointer ordered against a literal address (`(intptr_t)pc > 0xd1624f`): the original's end of a table,
+wrong whenever the table is not at the original's address (WeaponProjectiles AddShot scan: every shot landed in slot 0).
+Write it relative to the array (`&arr[0].f + N`).
+
+Loops (or tests) that stop at the ADDRESS OF ANOTHER GLOBAL because it sits right after their array.
 
 Usage: endcheck.py [--baseline FILE] [--write-baseline]      exit 1 on any hit not in the baseline
 
@@ -57,6 +61,14 @@ def main():
                 n = next(v for v in m.groupdict().values() if v)
                 if n in adjacent and not any(g in code for g in adjacent[n]):
                     hits.append((rel, i, n, adjacent[n][0], line.strip()))
+    # a pointer (cast or `&x`) ordered against a literal in the exe's data range: the original's address of a table end
+    LIT = re.compile(r"(?:\((?:u?intptr_t|unsigned(?: int)?|int|[\w:]+\s*\*+)\)\s*\w+|&\s*\w+[\w\[\].]*|\bp\w*|\bpc\b)\s*" + CMP + r"\s*0x[4-9a-f][0-9a-f]{5}\b|0x[4-9a-f][0-9a-f]{5}\b\s*" + CMP + r"\s*\((?:u?intptr_t|unsigned|int|[\w:]+\s*\*+)\)")
+    for f in files:
+        rel = os.path.relpath(f, ROOT)
+        for i, line in enumerate(open(f, errors="replace"), 1):
+            code = line.split("//")[0]
+            if LIT.search(code) and re.search(r"\b(if|for|while)\b|\}", code):
+                hits.append((rel, i, "literal", "an address literal", line.strip()))
     accepted = set()
     path = args[args.index("--baseline") + 1] if "--baseline" in args else BASELINE
     if os.path.exists(path):
