@@ -16,6 +16,7 @@
 
 EXTERN  _GetModuleHandleA@4:NEAR
 EXTERN  _GetProcAddress@8:NEAR
+EXTERN  _HaspEmptyStdcall1@4:NEAR
 EXTERN  _LoadLibraryA@4:NEAR
 EXTERN  _MD5Final:NEAR
 EXTERN  _MD5Init:NEAR
@@ -1067,7 +1068,7 @@ _HaspInstallCallbacks PROC NEAR
         mov     dword ptr ds:[_HaspData_d2a992], eax
         mov     eax, offset _HaspOs_GlobalAlloc
         mov     dword ptr ds:[_HaspData_d2a99e], eax
-        mov     eax, offset _HaspEmptyStdcall1
+        mov     eax, offset _HaspEmptyStdcall1@4
         mov     dword ptr ds:[_HaspData_d2a996], eax
         mov     eax, offset _HaspOs_GlobalFree
         mov     dword ptr ds:[_HaspData_d2a99a], eax
@@ -2385,22 +2386,12 @@ _HaspOs_closesocket PROC NEAR
         ret
 _HaspOs_closesocket ENDP
 
-; Empty function, one stdcall argument; unoptimized compiler output like the MD5 code.
-; 0x4032a4 target: _HaspEmptyStdcall1
-_HaspEmptyStdcall1 PROC NEAR
-        push    ebp
-        mov     ebp, esp
-        push    ebx
-        push    esi
-        push    edi
-        jmp     L_4032ac
-L_4032ac:
-        pop     edi
-        pop     esi
-        pop     ebx
-        leave
-        ret     4
-_HaspEmptyStdcall1 ENDP
+; 0x4032a4: _HaspEmptyStdcall1@4, compiler output, is in empty.c. The 15 bytes below keep its place: the
+; routines of this file call each other with relative calls that the assembler resolves, so the distances
+; across the gap must stay (in the original, the C listing was part of the same assembly).
+_HaspGap_4032a4 PROC NEAR       ; a PROC so that the routine before it ends here for ./match
+        db      15 dup (0CCh)
+_HaspGap_4032a4 ENDP
 
 ; 0x4032b3 target: _HaspOs_htons
 _HaspOs_htons PROC NEAR

@@ -44,7 +44,7 @@ match: the assembler picks the short jumps and the operand encodings.
 
 | Part | Compiler | Proof |
 |---|---|---|
-| MD5 | Visual C++ 2.0, cl 9.00 (1994), `/Od` | all 4 functions MATCH from `md5.c`. VC 4.0 / 4.1 / 4.2 / 5 / 6 do not: they widen a byte with `xor`+`mov dl` or `movzx`, the original has `mov al` + `and eax, 0FFh`. |
+| MD5, the empty callback `0x4032a4` | Visual C++ 2.0, cl 9.00 (1994), `/Od` | all 4 functions MATCH from `md5.c`, the callback from `empty.c`. VC 4.0 / 4.1 / 4.2 / 5 / 6 do not: they widen a byte with `xor`+`mov dl` or `movzx`, the original has `mov al` + `and eax, 0FFh`. |
 | cipher, encode, decode | Visual C++ 5 or 6, `/O2` (same code from both) | `_HaspCipherDecrypt` (`0x4036c1`) MATCHes from C through a listing; VC 2.0 / 4.x are far (102 bytes against 137). The other three are not matched yet. |
 
 `md5.c` is RSA's first reference `md5.c` (the names `mdContext`, `mdi`, `ii`, `padLen` are RSA's and they
@@ -77,6 +77,6 @@ at the top and 1 before `Transform` in place of the headers we do not have (`Has
 
 1. Read `_HaspAsm_402b5c`, `_HaspAsm_402c1f` (requests to the driver) and name them.
 2. Recover the C of `_HaspCipherEncrypt` (`0x403638`: one stack slot off with VC6), `_HaspEncodeData`
-   (`0x40374c`), `_HaspDecodeData` (`0x403902`) and the empty function `0x4032a4`; then move them and the
+   (`0x40374c`), `_HaspDecodeData` (`0x403902`); then move them and the
    decrypt function out of `hasp.asm` into a `.c` (needs a VC5/VC6 listing rule next to the VC 2.0 one).
 3. `_HaspCore`: find the decode step, then disassemble it into the same file.

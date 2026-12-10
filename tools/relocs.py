@@ -329,6 +329,9 @@ class Checker:
 
         if sym["sec"] == fn["sec"]:  # own labels (jump tables) and the function's own section
             want = fn["addr"] + sym["value"] + addend - fn["value"]
+            own = self.known.get((unit.src, name), self.known.get(name))
+            if own is not None:  # an annotated routine of the same object: its own address (an assembly unit
+                want = own + addend  # need not be contiguous: third_party/hasp has C between its routines)
             yield ok("own label") if orig == want else bad(f"ours {want:#x}, original {orig:#x}")
             return
         if name.startswith("__imp_"):
