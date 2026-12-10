@@ -1121,6 +1121,7 @@ RwVideoMode* RwEngineGetVideoModeInfo(RwVideoMode* info, RwInt32 i) {
 // after the mode change sizes its screen-copy raster from the camera (0x7437b0). SDL's resize sends nothing:
 // without this the camera and the post effects keep the old size (a second, smaller picture over the new one).
 namespace port { HWND InputMainWindow(); }  // platform/input.cpp
+static void PortDemoteExclusiveMode();  // below
 extern "C" int PortWindowResized() {  // 1 if a size the game already had changed
 #ifdef RW_GL3
     if (!gPortWindowSlot || !*gPortWindowSlot) return 0;
@@ -1128,6 +1129,7 @@ extern "C" int PortWindowResized() {  // 1 if a size the game already had change
     SDL_GetWindowSizeInPixels(*gPortWindowSlot, &pw, &ph);
     static int sLastW, sLastH;
     if (pw <= 0 || ph <= 0 || (pw == sLastW && ph == sLastH)) return 0;
+    PortDemoteExclusiveMode();  // before the caller asks for the current mode
     bool first = !sLastW;  // the window's first size (start-up): nothing to resize yet
     sLastW = pw;
     sLastH = ph;
@@ -1163,11 +1165,29 @@ extern "C" void PortToggleFullscreen() {
 #endif
 }
 
+// An exclusive mode is only reported while the window really has its size: the game sizes its camera to an exclusive
+// mode's size where it passes no rectangle (CameraSize 0x763d50), so a window that a tiling window manager keeps at
+// another size gets a camera, post-effect copy and screen globals of the mode's size over the window's frame buffer
+// (a second, translucent picture). Otherwise the desktop mode 0 is reported, as PortToggleFullscreen does.
+static void PortDemoteExclusiveMode() {
+#ifdef RW_GL3
+    if (!gPortWindowSlot || !*gPortWindowSlot) return;
+    const PortVideoMode& m = PortModes()[(size_t)gPortMode];
+    int pw = 0, ph = 0;
+    SDL_GetWindowSizeInPixels(*gPortWindowSlot, &pw, &ph);
+    if (m.flags && pw > 0 && ph > 0 && (pw != m.width || ph != m.height)) gPortMode = 0;
+#endif
+}
+
 // 0x82ce90 (RwD3D9ChangeVideoMode): a mode out of range or the current one changes nothing (returns 1). Otherwise
 // the window takes the mode's size (the desktop mode: the size it was opened with; a fullscreen window leaves
 // fullscreen first) and PortWindowResized follows. Returns 1, as the original does.
 RwBool PortChangeVideoMode(RwInt32 mode) {
-    if (mode < 0 || mode >= (RwInt32)PortModes().size() || mode == gPortMode) return 1;
+    if (mode < 0 || mode >= (RwInt32)PortModes().size()) return 1;
+    if (mode == gPortMode) {
+        PortDemoteExclusiveMode();
+        return 1;
+    }
     gPortMode = mode;
 #ifdef RW_GL3
     if (gPortWindowSlot && *gPortWindowSlot) {
@@ -1178,6 +1198,7 @@ RwBool PortChangeVideoMode(RwInt32 mode) {
         SDL_SetWindowFullscreen(*gPortWindowSlot, false);
         SDL_SetWindowSize(*gPortWindowSlot, w, h);
         SDL_SyncWindow(*gPortWindowSlot);
+        PortDemoteExclusiveMode();
         PortWindowResized();
     }
 #endif
