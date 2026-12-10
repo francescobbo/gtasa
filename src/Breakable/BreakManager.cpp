@@ -657,46 +657,42 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     float local_3c;
     CVector local_38;
     CVector local_2c;
-    float local_20;
-    float local_1c;
-    float local_93f578;
-    float local_93f584;
-    float local_10;
-    float local_c;
+    CVector rnd; // Ghidra had three floats (local_20, local_1c, local_93f578) and passed the first one's address as a vector
+    CVector ref; // likewise local_93f584, local_10, local_c
 
     fVar1 = piece->speed.x * normalArg->x + piece->speed.y * normalArg->y +
             piece->speed.z * normalArg->z;
     fVar1 = (fVar1 + fVar1) * gBranchDraft_94353c;
-    local_93f584 = piece->speed.x - fVar1 * normalArg->x;
-    local_10 = piece->speed.y - normalArg->y * fVar1;
-    local_c = piece->speed.z - fVar1 * normalArg->z;
+    ref.x = piece->speed.x - fVar1 * normalArg->x;
+    ref.y = piece->speed.y - normalArg->y * fVar1;
+    ref.z = piece->speed.z - fVar1 * normalArg->z;
     iVar3 = rand();
-    local_20 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
+    rnd.x = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
     iVar3 = rand();
-    local_1c = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
+    rnd.y = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
     iVar3 = rand();
-    local_93f578 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
+    rnd.z = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
-    RwV3dNormalize((RwV3d *)(&local_20), (const RwV3d *)(&local_20));
+    RwV3dNormalize((RwV3d *)(&rnd), (const RwV3d *)(&rnd));
     fVar1 = gBranchDraft_943538 * param_3;
-    local_20 = local_20 * fVar1;
-    local_1c = local_1c * fVar1;
-    local_93f578 = fVar1 * local_93f578;
-    fVar6 = (long double)RwV3dLength((const RwV3d *)(&local_93f584));
+    rnd.x = rnd.x * fVar1;
+    rnd.y = rnd.y * fVar1;
+    rnd.z = fVar1 * rnd.z;
+    fVar6 = (long double)RwV3dLength((const RwV3d *)(&ref));
     fVar1 = (float)fVar6;
-    local_93f584 = local_20 + local_93f584;
-    local_10 = local_1c + local_10;
-    local_c = local_93f578 + local_c;
-    RwV3dNormalize((RwV3d *)(&local_93f584), (const RwV3d *)(&local_93f584));
+    ref.x = rnd.x + ref.x;
+    ref.y = rnd.y + ref.y;
+    ref.z = rnd.z + ref.z;
+    RwV3dNormalize((RwV3d *)(&ref), (const RwV3d *)(&ref));
     fVar2 = gBranchDraft_943534;
-    local_93f584 = fVar1 * local_93f584;
-    local_10 = fVar1 * local_10;
-    local_c = fVar1 * local_c;
-    piece->speed.x = gBranchDraft_943534 * local_93f584;
-    piece->speed.y = fVar2 * local_10;
-    piece->speed.z = fVar2 * local_c;
+    ref.x = fVar1 * ref.x;
+    ref.y = fVar1 * ref.y;
+    ref.z = fVar1 * ref.z;
+    piece->speed.x = gBranchDraft_943534 * ref.x;
+    piece->speed.y = fVar2 * ref.y;
+    piece->speed.z = fVar2 * ref.z;
     piece->pos.z = piece->height + param_5;
     param_2->spin = 0; // a zero dword (0.0f); the original stores it as an integer (score 26.6 -> 24.8)
     if (fVar1 < (float)0.05000000074505806) {

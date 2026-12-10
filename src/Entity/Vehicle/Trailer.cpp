@@ -179,11 +179,7 @@ bool CTrailer::Vfunc66(int* param_2) {
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CTrailer::PreRender() {
     bool bVar2;
-    unsigned char local_6c[48];
-    float local_3c;
-    float local_38;
-    unsigned int local_2c;
-    unsigned int local_28;
+    CMatrix local_6c; // Ghidra split it into local_6c[48], two floats (its pos.x / pos.y) and local_2c / local_28 (the attached rw matrix and its owner flag, cleared by the inline ctor)
     float local_24;
     float local_20;
     float local_1c;
@@ -192,31 +188,29 @@ void CTrailer::PreRender() {
 
     CAutomobile::PreRender();
     CColData* colData = gModelInfos[this->m_modelIndex]->m_pColModel->m_pColData; // colmodel +0x2c
-    local_2c = 0;
-    local_28 = 0;
     if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->field_6)) &&
         ((this->m_vecMoveSpeed.x != 0.0 ||
            (((this->m_vecMoveSpeed.y != 0.0 || (this->m_vecMoveSpeed.z != 0.0)) ||
               (this->m_vecTurnSpeed.x != 0.0)) ||
              (this->m_vecTurnSpeed.y != 0.0 || (this->m_vecTurnSpeed.z != 0.0)))) ||
           (this->m_restFrames == 0))) {
-        ((CMatrix*)local_6c)->Attach(&this->m_aCarNodes[20]->modelling, false);
+        local_6c.Attach(&this->m_aCarNodes[20]->modelling, false);
         local_93f584 = (this->field_9e4 + this->field_9e0) * (float)0.5;
-        local_24 = local_3c;
-        local_20 = local_38;
+        local_24 = local_6c.pos.x;
+        local_20 = local_6c.pos.y;
         if (this->field_9ec < local_93f584) {
             local_93f584 = this->field_9ec;
         }
         CColLine* lines = colData->m_pLines; // the suspension line records; lines[4] is at +0x80
-        local_93f578 = local_38 / lines[4].start.y;
+        local_93f578 = local_6c.pos.y / lines[4].start.y;
         local_93f584 = (lines[4].end.z - lines[4].start.z) * local_93f584 +
                    lines[4].start.z;
         local_1c = local_93f578 * local_93f584 - (1.0 - local_93f578) * this->m_fFrontHeightAboveRoad;
         if (this->field_9e8 < local_1c) {
             local_1c = this->field_9e8;
         }
-        ((CMatrix*)local_6c)->SetTranslate(local_3c, local_38, local_1c);
-        ((CMatrix*)local_6c)->UpdateRW();
+        local_6c.SetTranslate(local_6c.pos.x, local_6c.pos.y, local_1c);
+        local_6c.UpdateRW();
     }
     if (this->m_modelIndex == 0x262) {
         if ((float)TWO_PI < this->m_fPropRotate) {
@@ -249,7 +243,7 @@ void CTrailer::PreRender() {
         this->m_fPropRotate = local_93f578;
         this->SetComponentRotation(this->m_aCarNodes[21], 0, local_93f578, true);
     }
-    ((CMatrix*)local_6c)->~CMatrix();
+    local_6c.~CMatrix();
     return;
 }
 
