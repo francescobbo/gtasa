@@ -91,6 +91,9 @@ bool Func_5ecd30(void* data, int size); // 0x5ecd30
 // 0x5ec2f0
 void CAnimGroupSlotWrapper::Func_5ec2f0(int a0) { field_0 = a0; }
 
+// 0x5ec300
+CAnimGroupSlotWrapper* CAnimGroupSlotWrapper::Func_5ec300() { return this; }
+
 // 0x5ec940
 char* SaveSlotName(int a0) { return gSaveSlotNames[a0]; }
 
@@ -183,17 +186,17 @@ extern char gSaveFilePrefix[260];                      // 0xca3c98: "<user files
 
 // the save work buffer (names from behaviour)
 unsigned char* gSaveBuffer; // 0xca3c80 0xc801 bytes
-unsigned gSaveBufferPos; // 0xca3c84
+extern unsigned gSaveBufferPos; // 0xca3c84
 FILE* gSaveFile; // 0xca3c88
-unsigned gSaveFilePos; // 0xca3c8c bytes of the file done
-unsigned gSaveFileSize; // 0xca3c90
+extern unsigned gSaveFilePos; // 0xca3c8c bytes of the file done
+extern unsigned gSaveFileSize; // 0xca3c90
 unsigned gSaveBufferFill = 51200; // 0x946384 bytes in the buffer when loading
-bool gSaveFailed; // 0xca3c76
-bool gSaveLoading; // 0xca3c77
+extern bool gSaveFailed; // 0xca3c76
+extern bool gSaveLoading; // 0xca3c77
 unsigned gSaveChecksum; // 0xca2d5c
 char gSaveLoadPath[104]; // 0xca2d60
 char gSaveLoadName[100]; // 0xca2cf8
-char gSavePath[256]; // 0xca3b50
+extern char gSavePath[256]; // 0xca3b50
 char gSaveLastPath[264]; // 0xca2dc8
 char gSaveBlockTag[8] = "BLOCK"; // 0x94637c "BLOCK"
 
@@ -295,7 +298,7 @@ void Func_5ec890(int slot) {
     char path[260];
     path[0] = 0;
     sprintf(path, "%s%i", gSaveFilePrefix, slot + 1);
-    if (strlen(path) > 0x100)
+    if (strlen(path) >= 0x101)
         path[0x101] = 0;
     strcat(path, ".b");
     strcpy(gSavePath, path);
@@ -1061,7 +1064,7 @@ void CGangWarsSaveStructure::Construct() {
     field_20[2] = gGangWaveBase;
     field_20[3] = gGangZoneLastSeen;
     field_20[4] = g_9e25ec;
-    field_20[5] = g_9e25e8;
+    field_34 = g_9e25e8;
     PointOfAttack = gAttackPos_9e2654;
     field_44 = g_9e25e4;
     RadarBlip = gGangBlip;
@@ -1083,7 +1086,7 @@ void CGangWarsSaveStructure::Extract() {
     gGangWaveBase = field_20[2];
     gGangZoneLastSeen = field_20[3];
     g_9e25ec = field_20[4];
-    g_9e25e8 = field_20[5];
+    g_9e25e8 = field_34;
     gAttackPos_9e2654 = PointOfAttack;
     g_9e25e4 = field_44;
     gGangBlip = RadarBlip;
@@ -1314,12 +1317,12 @@ void CSaveGarage::Func_5eebe0(CGarage* g) {
 
 void Func_44d3c0();                                  // 0x44d3c0
 extern char gNoBombCharge;                           // 0x9e3a77
-char gNoResprayCharge_9e3a76; // 0x9e3a76
+extern char gNoResprayCharge_9e3a76; // 0x9e3a76
 extern char g_9e3a75;                                // 0x9e3a75
-int g_9e3a94_44a; // 0x9e3a94
-int g_9e3a90_44a; // 0x9e3a90
-int g_9e3a8c_44a; // 0x9e3a8c
-int g_9e3a7c_44a[4]; // 0x9e3a7c
+extern int g_9e3a94_44a; // 0x9e3a94
+extern int g_9e3a90_44a; // 0x9e3a90
+extern int g_9e3a8c_44a; // 0x9e3a8c
+extern int g_9e3a7c_44a[4]; // 0x9e3a7c
 extern CStoredCar gStoredCars[20][4];                // 0x9e2668 (4 records of 0x40 per garage type; 20 types: StoredCarsIndex_44b9c0 returns 0..19)
 extern unsigned int gGarageMsgEnd; // 0x9e3aac
 extern unsigned int gGarageMsgStart; // 0x9e3ab0
@@ -1395,10 +1398,10 @@ bool Func_5eeff0() {
     return true;
 }
 
-int g_9e230c; // 0x9e230c restart count
+extern int g_9e230c; // 0x9e230c restart count
 char gByte = 1; // 0x9146a0 wasted costs money
 char gByte_9146a1 = 1; // 0x9146a1 busted costs money
-int g_9e2310[16]; // 0x9e2310
+extern int g_9e2310[16]; // 0x9e2310
 CVector g_9e2380[17]; // 0x9e2380 17 entries: next referenced 0x9e244c = next global, gap 204 bytes = 17 CVectors (g_9e2310[16] is the parallel table, unproven)
 
 // 0x5ef020
@@ -1479,20 +1482,20 @@ bool Func_5ef200() {
 extern unsigned short gNumListA_abac14;              // 0xabac14
 extern CVector gListAPos[10];                 // 0xabacb8
 extern float gListARadius[10];                   // 0xabac90
-int gListAValue[10]; // 0xabac68
+extern int gListAValue[10]; // 0xabac68
 extern CVector gListBPos[10];                 // 0xabad30
 extern float gListBRadius[10];                   // 0xabac40
-int gListBValue[10]; // 0xabac18
+extern int gListBValue[10]; // 0xabac18
 extern char g_ababfb; // 0xababfb
-char g_ababfa; // 0xababfa
-char g_ababf9; // 0xababf9
+extern char g_ababfa; // 0xababfa
+extern char g_ababf9; // 0xababf9
 extern CVector g_abada8; // 0xabada8
 extern CVector gPos; // 0xabadb4
 extern CVector gPos_abadc0; // 0xabadc0
-float gFloat; // 0xabac08
-float gFloat_abac04; // 0xabac04
-float gFloat_abac00; // 0xabac00
-float g_ababfc; // 0xababfc
+extern float gFloat; // 0xabac08
+extern float gFloat_abac04; // 0xabac04
+extern float gFloat_abac00; // 0xabac00
+extern float g_ababfc; // 0xababfc
 void Func_464ef0();                          // 0x464ef0
 
 // 0x5ef280
@@ -2298,7 +2301,7 @@ void RemoveIplAndIgnore(int slot);           // 0x405990
 bool Func_5f1150() {
     int count = 0x100;
     Func_5eccb0(&count, 4);
-    for (int i = 1; i < 0x100; i++) {
+    for (unsigned i = 1; i < 0x100; i++) {
         char on;
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
         if (d && d->loaded && d->disableDynamicStreaming)
@@ -2314,7 +2317,7 @@ bool Func_5f1150() {
 bool Func_5f11d0() {
     int count;
     Func_5ecd30(&count, 4);
-    for (int i = 1; i < 0x100; i++) {
+    for (unsigned i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
         char on;
         Func_5ecd30(&on, 1);

@@ -16,9 +16,9 @@
 #include "MenuMgr.h"
 extern short gOldWeather; // 0xd0d070
 extern short gNewWeather; // 0xd0d06c
-float gUnderWaterness; // 0xd0d07c
+extern float gUnderWaterness; // 0xd0d07c
 extern float g_d0d084; // 0xd0d084
-char g_d0d000; // 0xd0d000
+extern char g_d0d000; // 0xd0d000
 extern char g_bd6f3d; // 0xbd6f3d
 
 // Unit 0x578960-0x57a570 (split from FindPlayer.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
@@ -584,3 +584,8 @@ float Func_57a4c0(CVector pos) { // returns st0 (a float); the callers copy a CV
     g_c0f694 = (unsigned int)bVar1;
     return cs.m_fFarClip;
 }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x578e70
+void* __fastcall Func_578e70(void* self) { return self; }

@@ -42,6 +42,11 @@ GLOBAL_DECL = re.compile(r"^\s*(?:extern\s+)?(?:static\s+)?([\w:<>,\s\*&]+?)\s*\
                          r"\s*//\s*0x([0-9a-f]{6,8})\b")
 # `T name[n] = { // 0xADDR`: a definition whose initializer spans lines (the `;` comes later)
 GLOBAL_DEF_OPEN = re.compile(r"^(?:static\s+)?([\w:<>,\s\*&]+?)\s*\b(\w+)\s*((?:\[[^\]]*\])*)\s*=\s*\{\s*//\s*0x([0-9a-f]{6,8})\b")
+# File-scope direct initialization with numeric arguments, e.g. Color fog(70, 70, 70, 255).
+GLOBAL_CTOR_DEF = re.compile(
+    r"^(?:static\s+)?([A-Za-z_][\w:<>]*)\s+(\w+)\(\s*[-+0-9][-+0-9.xXa-fA-Ff, ]*\);"
+    r"\s*//\s*0x([0-9a-fA-F]{6,8})\b"
+)
 
 
 class Exe:
@@ -81,7 +86,14 @@ def decls():
     inc = sorted(glob.glob(os.path.join(ROOT, "src/**/*.inc"), recursive=True))  # data tables: definitions live there too
     for f in sources() + inc:
         for i, l in enumerate(open(f, errors="replace").read().split("\n")):
-            if "0x" not in l or "(" in l.split("//")[0].split("=")[0]:
+            if "0x" not in l:
+                continue
+            ctor = GLOBAL_CTOR_DEF.match(l)
+            if ctor:
+                typ, name, addr = ctor.groups()
+                by.setdefault(int(addr, 16), []).append((f, i, name, False, typ, ""))
+                continue
+            if "(" in l.split("//")[0].split("=")[0]:
                 continue
             m = GLOBAL_DECL.match(l) or GLOBAL_DEF_OPEN.match(l)
             if not m or not m.group(1).strip() or m.group(1).split()[0] in ("return", "typedef", "goto", "case", "using", "delete"):

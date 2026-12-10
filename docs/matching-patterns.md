@@ -667,7 +667,7 @@ Counts are functions/commits where the change was shown to matter.
 15.4% -> 13.7% bytes but size gap 5794 -> 848, instruction alignment 0.52 -> 0.82, calldiff 14 lines -> 1: the byte % is
 meaningless until the structure lines up; track mnemonic alignment (difflib over mnemonics) and the call sequence instead.
 
-- **Missing `gta_missing_at` branches were 5.9 KB of the gap**: the two garage / cull-zone camera setups (`0x5363cc`
+- **Previously unwritten branches were 5.9 KB of the gap**: the two garage / cull-zone camera setups (`0x5363cc`
   vehicle, `0x537271` ped, plus the ped's second "between the two doors" part at `0x537959`). Callees there:
   `CGarage::Func_44d210(&door1, &door2)`, zone `0x75fea0(&out)` (centre), `0x406ec0` (Magnitude2D), `0x410120` (GetMatrix,
   `->right`), `0x582a50` (GroundZ), `0x583820` x2 (line of sight, args `1,0,0,0,0,0,1`), `0x5b3380` (Normalise).
@@ -1251,3 +1251,86 @@ reproduces the original extraction. The full 120-byte function MATCHes with
 separate GetActiveWeapon calls: binding one reference across Update retains the
 pointer instead of the original's slot reload. Its redundant medic/fireman guard
 also retains different instructions as a switch versus an equivalent && test.
+
+## Near misses from return width, allocation form and comparison types (2026-12-09)
+
+- `CPedGroupIntelligence::AddEvent` (0x612ef0) returns a bool in AL. Declaring
+  it as int makes the otherwise matching caller 0x613820 test EAX instead of AL.
+- Typed `new CIplDef[n]` emits the original unsigned multiplication overflow
+  guard in the IPL pool constructor (0x405a00). An explicit call to
+  `operator new[](n * sizeof(CIplDef))` omits that guard.
+- Check inherited fields before adding storage. A duplicate derived ownsArrays
+  increased CIplPool from 0x14 to 0x18 and moved the flag from +0x10 to +0x14.
+  Removing it recovered the allocation-size instruction at 0x405f90.
+- Mixing intptr_t and uintptr_t in the bone-record scan (0x635130) changes
+  the original signed JL to unsigned JB. Both sides use intptr_t for JL.
+- Floating comparisons must preserve unordered behavior. The camera height
+  selection at 0x5197b0 uses `s2 > 1e-6f`; `!(s2 <= 1e-6f)` selects the other
+  result for NaN and emits a different branch.
+
+### Vector temporaries and float rounding (2026-12-10)
+
+In the driver's drive-by shot builder (0x772010), retail stores a vector
+product to float before adding it to the muzzle position. `position += speed *
+timeStep` preserves that step; scalar `position.x += speed.x * timeStep` can
+retain the product in extended x87 precision. Dispersion also passes through a
+float vector before addition. Scaling the muzzle offset precedes the separate
+Z adjustment. These differences changed shot-coordinate bits in isolated
+retail/compiled execution, even when the values agreed within 2e-5.
+
+The drive-by bullet dispatcher (0x76fb50) takes two by-value CVector arguments.
+Using those arguments directly, and keeping the event's boolean expression at
+its construction site, recovers its 0x70 frame and MATCH. In 0x648750, a
+temporary unsigned short clip-size load followed by `(short)clip` reproduces
+MOVZX then CWDE; a direct signed load produces MOVSX instead.
+
+### Vector subtraction, narrow constructor arguments, and EH ordering (2026-12-10)
+
+For a squared distance, reconstruct `CVector d = a - b; d.MagnitudeSqr()` before
+adjusting commutative operand order. Separate scalar component assignments can
+produce the same math but reverse two x87 loads. The vector expression recovered
+the exact instruction order in four FX distance gates, the entry/exit search
+0x442170, fire-event eligibility 0x4bcc90, and the shell effect 0x76e050.
+Check relocations afterwards: three splash drafts used 624 instead of retail's
+625, which the byte matcher masked.
+
+A field's storage width does not establish a constructor argument's width.
+Collision-event clones sign-extend stored char/short movement states to int
+arguments. Narrow constructor parameters let MSVC pass zero-extended values
+instead. Widening the arguments recovers the clones without changing the
+already-matching base constructors. Propagate the int parameters to derived
+forwarding constructors too: otherwise they introduce MOVSX instructions where
+retail forwards full dwords. Both player/ped collision-event units then MATCH
+in full (0x61aec0..0x61b0e7).
+
+The two anger-response switches at 0x4c3c00/0x4c3d40 differed only in EH-state
+numbers. Putting the kill-task case before the duck-task case in source gives
+the original cleanup numbering while preserving branch behavior and code order.
+
+### PREFIX can identify a missing next function (2026-12-10)
+
+When every byte matches through RET but the matcher says PREFIX, inspect the
+next address before changing the implementation. Fifteen GamePool dtors end
+immediately at occupancy counters that Ghidra omitted. Reconstructing those
+counters at their actual addresses confirms both functions without weakening
+the guard. The counters share a 30-byte body; explicit template instances keep
+their real public pool types. More missed getters/resetters were found beside
+other PREFIX cases. Record boundary confirmations separately from changed code.
+
+Float storage and integer storage are not interchangeable just because both
+occupy four bytes. Gang-war save fields +0x34/+0x50/+0x54 were int placeholders
+despite retail's FLD/FSTP float copies. Retyping them removes numeric conversions
+in both Construct and Extract, recovering both matches and the saved values.
+
+### Float comparison placement and inherited storage (2026-12-10)
+
+MSVC can select different constant operand widths for equivalent float
+comparisons: `1.4f < d.MagnitudeSqr()` used FCOMP QWORD, while
+`d.MagnitudeSqr() > 1.4f` recovers retail's FCOMP DWORD at 0x6c3760.
+Check the relocated constant's value and width after changing the spelling.
+
+The redundant inherited-field pattern also affected CTxdPool: a derived
+`ownsMemory` byte enlarged ObjectPool's 0x14 layout to 0x18. Using the inherited
+`ownsArrays` restores the allocation at 0x766560 and keeps the ownership flag at
+the offset read by the base destructor. Check all allocation callers after
+changing a shared pool layout.

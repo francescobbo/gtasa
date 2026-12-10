@@ -623,3 +623,21 @@ void CUserTracks::StopScan_4ff6c0() {
 CUserTracks gUserTracks; // 0xbfaf34
 
 // Shared audio state storage.
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+// 0x4ff8a0
+unsigned Func_4ff8a0() { return 0x3fffffff; }
+
+// 0x4ffc70
+unsigned Func_4ffc70() { return 0x3fffffff; }
+
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x4ff9c0
+unsigned Func_4ff9c0() { return 0; }
+
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x4ff840
+void* __fastcall Func_4ff840(void* self) { return self; }

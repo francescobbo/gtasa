@@ -167,11 +167,8 @@ bool CPedIntelligence::FindRespectedFriendInInformRange() {
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
             CPed* me = m_pPed;
             CVector* mp = me->m_matrix ? &me->m_matrix->pos : (CVector*)&me->m_placement;
-            CVector d;
-            d.x = mp->x - op->x;
-            d.y = mp->y - op->y;
-            d.z = mp->z - op->z;
-            float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+            CVector d = *mp - *op;
+            float d2 = d.MagnitudeSqr();
             float r2 = m_fDmRadius * m_fDmRadius;
             if (d2 < r2)
                 return true;
@@ -653,13 +650,8 @@ unsigned g_c97fe4;                                                              
 bool CPedIntelligence::IsInHearingRange(CVector* pos) {
     CMatrixLink* iVar1 = m_pPed->m_matrix;
     CVector* pfVar2 = iVar1 ? &iVar1->pos : (CVector*)&m_pPed->m_placement;
-    struct {
-        float x, y, z;
-    } d;
-    d.x = pos->x - pfVar2->x;
-    d.y = pos->y - pfVar2->y;
-    d.z = pos->z - pfVar2->z;
-    float m = d.y * d.y + d.x * d.x + d.z * d.z;
+    CVector d = *pos - *pfVar2;
+    float m = d.MagnitudeSqr();
     float rr = m_fHearingRange * m_fHearingRange;
     return m < rr;
 }

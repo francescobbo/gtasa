@@ -351,7 +351,7 @@ void CWanted::UpdateCrimesQ() {
         if (!type)
             continue;
         if (gTimeMs > r->startTime + 500 && !r->reported) {
-            ReportCrimeNow(type, &r->pos, (char)r->flag2);
+            ReportCrimeNow(type, &r->pos, r->flag2);
             r->reported = 1;
         }
         if (gTimeMs > r->startTime + 10000)

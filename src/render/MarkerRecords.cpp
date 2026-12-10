@@ -219,6 +219,13 @@ extern float g_94d49c;
 extern float g_ce9508;
 extern C3dMarker gMarkerArray[32];
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+int gNumActiveMarkers; // 0xce94bc
+int g_ce94dc_752; // 0xce94dc
+int g_ce94e0_752; // 0xce94e0
+float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
+char g_ce94e9; // 0xce94e9
+char g_ce94eb; // 0xce94eb
 CCheckpoint gCheckPtArray[32]; // 0xcebf20
 void* gMarkerClumps[7]; // 0xce94c0
 unsigned int g_ce94f0; // 0xce94f0

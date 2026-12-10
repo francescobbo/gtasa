@@ -90,3 +90,7 @@ CNetworkPC::CNetworkPC() {}
 // CNetworkPC's slot 0 (vtable 0x8b1c50): the scalar deleting dtor stores only CBugstarNetwork's vtable
 // 0x8b1c38 (the base dtor inlined from the header, the own store elided).
 CNetworkPC::~CNetworkPC() {}
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x5b3720
+char Func_5b3720() { return 1; }

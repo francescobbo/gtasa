@@ -84,3 +84,10 @@ bool Func_765bc0() {
     new CDirectory(5000);
     return true;
 }
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x765860
+char Func_765860() { return 1; }
+
+// 0x765870
+char Func_765870() { return 1; }

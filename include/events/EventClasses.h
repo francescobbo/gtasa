@@ -110,7 +110,7 @@ public:
 
 class CEventBuildingCollision : public CEvent { // vtable 0x8a4754
 public:
-    CEventBuildingCollision(short piece, float impulse, CEntity* building, float* a, float* b, short mode); // 0x4b4700
+    CEventBuildingCollision(short piece, float impulse, CEntity* building, float* a, float* b, int mode); // 0x4b4700
     ~CEventBuildingCollision();
     // the original builds it in a stack buffer and calls ctor and dtor out of line (Entity/Ped/PedIntelligenceCore.cpp)
     void* Func_4b4700(short piece, float imp, CEntity* e, CVector* n, CVector* p, short mode);
@@ -200,6 +200,18 @@ public:
     float Func_4b3420();                    // 0x4b3420 health lost + armour lost (response +0x38, +0x3c)
     __declspec(noinline) int Func_4b33e0(); // 0x4b33e0 the response's field_8 and the editable response's flag (see Events/CEvent.cpp)
     void Func_4c1060(int group, int id, float a, float b); // 0x4c1060 stores +0x28, +0x2c, +0x30, +0x34 (no caller)
+    unsigned Func_4c0fb0(); // 0x4c0fb0 returns m_nStartTime
+    CEntity* Func_4c0fc0(); // 0x4c0fc0 returns m_pSourceEntity
+    char Func_4c0fd0(); // 0x4c0fd0 reads the low byte of m_weaponType
+    int Func_4c0fe0(); // 0x4c0fe0 returns m_pedPieceType
+    unsigned char Func_4c0ff0(); // 0x4c0ff0 returns m_ucDirection
+    bool Func_4c1000(); // 0x4c1000 reads m_bFallDown
+    int Func_4c1010(); // 0x4c1010 returns m_nAnimGroup
+    int Func_4c1020(); // 0x4c1020 returns m_nAnimID
+    float Func_4c1030(); // 0x4c1030 returns m_fAnimBlend
+    float Func_4c1040(); // 0x4c1040 returns m_fAnimSpeed
+    bool Func_4c1050(); // 0x4c1050 reads m_bAnimAdded
+    void Func_4c1080(); // 0x4c1080 sets m_bAnimAdded
     bool DoInformVehicleOccupants(CPed* p); // 0x4b5310
     CEvent* CloneEditable();                // 0x4bde10
     CEntity* m_pSourceEntity;                  // +0x14 (gta-reversed, by use)
@@ -681,7 +693,7 @@ public:
 
 class CEventPedCollisionWithPed : public CEvent { // vtable 0x8a46bc
 public:
-    CEventPedCollisionWithPed(short a, float b, CPed* ped, CVector* v1, CVector* v2, short c, short d); // 0x4b41c0
+    CEventPedCollisionWithPed(short a, float b, CPed* ped, CVector* v1, CVector* v2, int c, int d); // 0x4b41c0
     ~CEventPedCollisionWithPed();
     int GetEventType();
     int GetEventPriority();
@@ -700,7 +712,7 @@ public:
 
 class CEventPedCollisionWithPlayer : public CEventPedCollisionWithPed { // vtable 0x8b7664
 public:
-    CEventPedCollisionWithPlayer(short a, float b, CPed* ped, CVector* v1, CVector* v2, short c, short d); // 0x61aec0
+    CEventPedCollisionWithPlayer(short a, float b, CPed* ped, CVector* v1, CVector* v2, int c, int d); // 0x61aec0
     ~CEventPedCollisionWithPlayer();                                                                              // 0x61af00
     CEvent* Clone();                                                                                              // 0x61af20
     int GetEventType();
@@ -748,7 +760,7 @@ public:
 
 class CEventPlayerCollisionWithPed : public CEventPedCollisionWithPed { // vtable 0x8b76ac
 public:
-    CEventPlayerCollisionWithPed(short a, float b, CPed* ped, CVector* v1, CVector* v2, short c, short d); // 0x61afe0
+    CEventPlayerCollisionWithPed(short a, float b, CPed* ped, CVector* v1, CVector* v2, int c, int d); // 0x61afe0
     ~CEventPlayerCollisionWithPed();                                                                              // 0x61b020
     CEvent* Clone();                                                                                              // 0x61b040
     int GetEventType();
@@ -979,7 +991,7 @@ public:
 
 class CEventVehicleCollision : public CEvent { // vtable 0x8a4674
 public:
-    CEventVehicleCollision(short piece, float impulse, CEntity* e, const CVector& normal, const CVector& point, char a, short b); // 0x4b4070
+    CEventVehicleCollision(short piece, float impulse, CEntity* e, const CVector& normal, const CVector& point, int a, short b); // 0x4b4070
     ~CEventVehicleCollision();
     // the original builds it in a stack buffer and calls ctor and dtor out of line (Entity/Ped/PedIntelligenceCore.cpp)
     void* Func_4b4070(short piece, float imp, CEntity* e, CVector* n, CVector* p, int a, short b);
@@ -1062,6 +1074,7 @@ public:
     int GetEventPriority();
     int GetLifeTime();
     float GetLocalSoundLevel();
+    CVehicle* Func_4b6280(); // returns m_vehicle; address-derived name
     CEvent* Clone();                   // 0x4bfd70
     bool AffectsPed(void* p);          // 0x4b6270
     bool IsCriminalEvent();            // 0x4ba1d0

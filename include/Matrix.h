@@ -51,6 +51,7 @@ public:
     CMatrix* Func_5b1e10(CMatrix* m);                               // 0x5b1e10 declaration only: the placeholder spelling of operator= that callers still use
     CMatrix& operator=(const CMatrix& m);                           // 0x5b1e10 the definition; the original declared it operator= (gta-reversed)
     CMatrix& operator*=(const CMatrix& m);                          // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)
+    unsigned Func_410630();                                         // returns bit 0 of +0x1c
     void CopyOnlyMatrix(CMatrix* m);                                   // 0x5b1230 copies the first 0x40 bytes (gta-reversed, by behaviour)
     void ForceUpVector(CVector v);                                    // 0x5b1ab0 (0x55ee80 passes (0, 0, 1)) (gta-reversed, by behaviour)
     void Func_5b22d0(float* q);                                     // 0x5b22d0 rotation rows from the quaternion q (x, y, z, w; Core/Matrix.cpp)

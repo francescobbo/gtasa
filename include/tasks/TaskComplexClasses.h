@@ -1078,6 +1078,7 @@ public:
     class CPedGroup* m_group; // +0xc (gta-reversed, by use)
     CPed* m_ped;           // +0x10 the leader (a ped) (gta-reversed, by use)
     CVector m_pos;         // +0x14 offset from the leader (gta-reversed, by use)
+    char pad_20[4];        // +0x20: retail Clone allocates 0x24; no field access known
 };
 
 class CTaskComplexFollowLeaderInFormation : public CTaskComplex { // vtable 0x8bbf70
@@ -2343,6 +2344,8 @@ public:
     CTask* CloneTasks(void* a, int* idx, void* c); // 0x655060 clone of tasks[*idx] or 0
     void SetClosed(char closed);                   // 0x468520
     void ClearTasks();                            // 0x654f90 deletes the tasks, resets the index and repeat fields
+    CTask* Func_41cd90(); // 0x41cd90 returns tasks[0] at +0x10
+    void Func_41cdb0(); // 0x41cdb0 sets bit 1 in m_RepeatMode at +0x30
     char HasTaskOfType(int id);                      // 0x41cdd0 1 when one of tasks[] (non-null) has task type id (vtable slot 4)
     CTask* CreateNextSubTask(CPed*);
     int m_CurrTaskIdx;     // +0xc current index (gta-reversed, by use)

@@ -66,8 +66,8 @@
 #include "rw_api.h"
 #include "Stats.h"
 #include "Font.h"
-int gSaveSlotState[8]; // 0xca3c54
-char gGxtBuf[552]; // 0xca7c48
+extern int gSaveSlotState[8]; // 0xca3c54
+extern char gGxtBuf[552]; // 0xca7c48
 CMouseControllerState gMouseCur; // 0xc007b8
 CMouseControllerState gMouseOld; // 0xc007cc
 extern CHudColours gHudColours;
@@ -93,7 +93,7 @@ extern char gArr_c358c8 [0x190];
 extern char g_c35de8[7][0x80]; // 0xc35de8 (7 text slots of 0x80; slot 5 is also copied to 0xc35a68 + 5 * 0x80)
 extern char gArr_c36168 [0x190];
 extern const char* gHudZoneNameNext;
-unsigned char g_cb92d3; // 0xcb92d3
+extern unsigned char g_cb92d3; // 0xcb92d3
 extern char gMsg[8]; // 0x9e3aa4
 
 // (the object at 0xc33938), then HUD colours and loading screens (0x59c7a0-; maybe another object).
@@ -372,7 +372,7 @@ unsigned char g_bffbe0; // 0xbffbe0
 extern CText gText;                 // 0x949960
 float g_bfc05c; // 0xbfc05c
 char gField_c33931; // 0xc33931
-char g_cb92d2; // 0xcb92d2
+extern char g_cb92d2; // 0xcb92d2
 float g_940130 = 1.2f; // 0x940130
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 extern CText gText;      // 0x949960
@@ -2496,7 +2496,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             case 0x38: {
                 char** modes = GetVideoModeNames();
                 int mode = this->field_d4;
-                if (!modes || mode < 0 || mode >= RwEngineGetNumVideoModes() || !modes[mode])
+                if (!modes || !modes[mode])
                     break;
                 GxtStrcpy(modes[mode], buf);
                 int k = 0;
@@ -4805,3 +4805,8 @@ void CMenuMgr::Func_5885a0() {
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)
 // the player's stats box (bottom left): stat 0x40, the lung capacity when swimming or the current
 // weapon's skill, then stats 0x16, 0x17, 0x15, 0x19, and the day of the week
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x587ff0
+void* __fastcall Func_587ff0(void* self) { return self; }

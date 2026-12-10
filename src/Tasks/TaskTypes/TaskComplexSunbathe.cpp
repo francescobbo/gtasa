@@ -67,7 +67,7 @@ bool CTaskComplexSunbathe::Func_6544a0() {
     if (!(p->m_nPedFlags & 0x100) || !v) return true;
     float s = v->m_vecMoveSpeed.y * v->m_vecMoveSpeed.y + v->m_vecMoveSpeed.x * v->m_vecMoveSpeed.x +
               v->m_vecMoveSpeed.z * v->m_vecMoveSpeed.z;
-    if (s <= 0.040000003f) return true;
+    if (!(s > 0.040000003f)) return true;
     return false;
 }
 

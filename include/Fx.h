@@ -258,6 +258,7 @@ struct CFxSystemBP : CFxListItem {
     void Render(RwCamera_fx* cam, float brightness, bool b); // 0x4b1790
     void SetBoundingSphere(CVector* centre, float radius);   // 0x4b1820
     bool FreePrtFromPrims(CFxSystem* sys);                   // 0x4b17d0 one particle of sys freed
+    CFxSphere* GetBoundingSphere();                         // 0x4b1810 returns +0x20 (name inferred)
     unsigned m_nameKey;                                      // +0x8
     float m_fLength;                                           // +0xc (gta-reversed, by use)
     float m_fLoopIntervalMin;                                          // +0x10 loop interval min (gta-reversed, by use)

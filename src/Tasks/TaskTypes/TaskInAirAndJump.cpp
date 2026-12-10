@@ -520,19 +520,84 @@ void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
     pos->z = pos->z + Rv;
 }
 
-// draft: only the dispatch on the task's type word (+0x2c) is written. The 0x85 block
-// (0x6a5b... -> 0x6a5e52) and the 0x81 block (0x6a5ed0-0x6a5fe0) are not decoded yet.
-
 // 0x6a5cf0
 void CTaskSimpleClimb::GetCameraStickModifier(CPed* ped, float* pitch, float* heading, float* ud, float* lr) {
     CAnimBlendAssociation* t = m_Anim; // the caller's getter 0x61d520 only returns a task of type 254 (climb)
     if (!t) return;
     short type = t->animId;
     if (type == 0x85) {
-        return; // TODO: 0x85 block
+        // The first pass measures the drop beyond the handhold once. Keep the signed
+        // sentinel check: ProcessPed initializes this to -1 and later calls reuse it.
+        if (field_10 < 0) {
+            CVector handhold;
+            handhold.x = handhold_x;
+            handhold.y = handhold_y;
+            handhold.z = handhold_z;
+            float angle = m_HandholdHeading;
+            CEntity* entity = m_ClimbEntity;
+            unsigned char entityType = entity->m_typeStatus & 7;
+            if (entityType > 1 && entityType < 5) {
+                if (!entity->m_matrix) {
+                    entity->AllocateMatrix();
+                    entity->m_placement.UpdateMatrix(entity->m_matrix);
+                }
+                CVector transformed;
+                handhold = *MultiplyMatrixWithVector(&transformed, entity->m_matrix, &handhold);
+                angle += entity->GetHeading();
+            }
+
+            float s = sinf(angle);
+            float c = cosf(angle);
+            CVector pos;
+            pos.x = handhold.x - s * 0.5f;
+            pos.y = handhold.y + c * 0.5f;
+            pos.z = handhold.z + g_ca66b4;
+            CColPoint colPoint;
+            CEntity* hit = 0;
+            if (ProcessVerticalLine(&pos, pos.z - 3.0f, &colPoint, &hit, true, true, false, true, false, false, 0)) {
+                float drop = pos.z - colPoint.point.z - 1.0f;
+                if (!(drop >= 0.0f))
+                    drop = 0.0f;
+                field_10 = (signed char)(int)(drop * 10.0f);
+            } else {
+                field_10 = 20;
+            }
+        }
+
+        float minPitch = field_10 > 8 ? -0.6f : -0.1f;
+        if (*pitch > minPitch) {
+            float stick = (*pitch - minPitch) * -0.05f;
+            if (stick < -0.05f)
+                stick = -0.05f;
+            *ud = stick;
+        }
+        return;
     }
     if (type == 0x81) {
-        return; // TODO: 0x81 block
+        // This animation keeps the camera side-facing relative to the ped, then
+        // nudges horizontal stick input only when the camera is beyond that angle.
+        float pedHeading;
+        if (ped->m_matrix)
+            pedHeading = (float)atan2(-ped->m_matrix->up.x, ped->m_matrix->up.y);
+        else
+            pedHeading = ped->m_placement.heading;
+        // These operands are doubles in the original x87 sequence; fHeading is
+        // stored as a float between the initial subtraction and the wrap tests.
+        float fHeading = pedHeading - 1.5707963705062866;
+        if (fHeading > *heading + 3.1415927410125732)
+            fHeading -= 6.2831854820251465;
+        else if (fHeading < *heading - 3.1415927410125732)
+            fHeading += 6.2831854820251465;
+
+        if (fHeading > *heading + 1.5707963705062866 + 0.20000000298023224) {
+            *lr = 0.02f;
+        } else if (fHeading > *heading + 1.5707963705062866 && *lr < 0.0f) {
+            *lr = 0.0f;
+        } else if (fHeading < *heading - 1.5707963705062866 - 0.20000000298023224) {
+            *lr = -0.02f;
+        } else if (fHeading < *heading - 1.5707963705062866 && *lr > 0.0f) {
+            *lr = 0.0f;
+        }
     }
 }
 

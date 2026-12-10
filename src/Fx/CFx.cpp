@@ -1789,9 +1789,8 @@ void CFx::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
 }
 
 // 0x4a6200
-// Water splash at `point` for `vehicle`. Draft: the distance and speed gates are decoded;
-// the splash emitter branches (0x4b2990 parameters) and the tail after 0x4a6449 are not.
-// The argument layout (force byte, submerged flag, brightness) follows the 0x1c ret.
+// Water splash at `point` for `vehicle`. Reconstructed from the Steam call/argument sequence;
+// force is consumed as its low byte, and the original's random variation and particle count are retained.
 void CFx::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness) {
     CVehicle* ent = vehicle;
     bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
@@ -1814,13 +1813,50 @@ void CFx::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, 
 near_camera:
     CVector vel = ent->m_vecMoveSpeed;
     float speed = sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
-    if (!(fabsf(speed) > 0.01f || submerged) || force == 0)
+    if (!(fabsf(speed) > 0.01f || (unsigned char)force))
         return;
-    // 0x4a6335: the emitter is built on the stack (ecx = ebp-0x80) with seven floats: (1, 1, 1, 0.05, 0, 1, 0)
+    // 0x4a6335: the emitter is built on the stack (ecx = ebp-0x80) with seven floats.
     CFxPrtMult emitter(1.0f, 1.0f, 1.0f, 0.05f, 0.0f, 1.0f, 0.0f);
-    // 0x4a633a: the branch on `force` (bl) and the speed-length branch (0x408600 call at 0x4a6383) are not written yet
-    gta_missing_at(0x4a633a, "AddWater: splash branch after the emitter");
-    (void)brightness;
+    float speedScale;
+    if ((unsigned char)force) {
+        speedScale = 1.0f;
+    } else {
+        speedScale = speed * 2.0f;
+        if (1.0f < speedScale)
+            speedScale = 1.0f;
+        else
+            speedScale = vel.Magnitude() * 2.0f; // original call at 0x408600 supplies the magnitude
+    }
+    emitter.m_mult[3] = (float)((speedScale + 1.0f) * (submerged ? 0.20000000298023224 : 0.15000000596046448));
+    emitter.m_life = 0.08f;
+    emitter.m_mult[4] = (float)((speedScale + 1.0f) * 0.20000000298023224);
+    float spread = (float)(10.0 * (speedScale + 1.0f));
+    float random = (float)((double)rand() / 32767.0);
+    float minScale = (float)(30.0 - spread);
+    float maxScale = (float)(30.0 + spread);
+    float velocityScale = (float)(minScale + (double)random * (maxScale - minScale));
+    float stepX = vel.x * gTimeStep;
+    float stepY = vel.y * gTimeStep;
+    float stepZ = vel.z * gTimeStep;
+    float distance = sqrtf(stepX * stepX + stepY * stepY + stepZ * stepZ);
+    int count = (int)distance;
+    if (count < 1)
+        count = 1;
+    for (int i = 0; i < count; ++i) {
+        float fraction = (float)i / (float)count;
+        CVector particleVelocity;
+        particleVelocity.x = vel.x * velocityScale;
+        particleVelocity.y = vel.y * velocityScale;
+        particleVelocity.z = vel.z * velocityScale;
+        CVector particlePosition;
+        particlePosition.x = point.x - vel.x * fraction * gTimeStep;
+        particlePosition.y = point.y - vel.y * fraction * gTimeStep;
+        particlePosition.z = (float)(point.z - vel.z * fraction * gTimeStep + 0.25);
+        float verticalRandom = (float)((double)rand() / 32767.0 + 1.0);
+        particleVelocity.z = (float)(particleVelocity.z + verticalRandom * speedScale);
+        gFx.prt_wheeldirt->AddParticle(&particlePosition, &particleVelocity, 0.0f, &emitter,
+                                        -1.0f, brightness, 0.6f, false);
+    }
 }
 
 // Constants of 0x4a6600..0x4a6b30 (values not yet named by evidence).
@@ -1976,12 +2012,9 @@ void CFx::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightn
 // 0x4a7570
 void CFx::Func_4a7570(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    float d[3];
-    d[0] = camera.x - param_1->x;
-    d[1] = camera.y - param_1->y;
-    d[2] = camera.z - param_1->z;
-    float d2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-    if (d2 <= 625.0f) {
+    CVector d = camera - *param_1;
+    float d2 = d.MagnitudeSqr();
+    if (!(d2 > 625.0f)) {
         CFxSystem* sys = gFxManager.CreateFxSystemByName("water_hydrant", param_1, 0, false);
         if (sys) sys->PlayAndKill();
     }
@@ -2060,12 +2093,9 @@ void CFx::AddTankFire(CVector* param_1, CVector* param_2) {
 // 0x4a7890
 void CFx::Func_4a7890(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    float d[3];
-    d[0] = camera.x - param_1->x;
-    d[1] = camera.y - param_1->y;
-    d[2] = camera.z - param_1->z;
-    float dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-    if (!(dist > 624.0f)) {
+    CVector d = camera - *param_1;
+    float dist = d.MagnitudeSqr();
+    if (!(dist > 625.0f)) {
         CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splash_big", param_1, 0, false);
         if (sys) sys->PlayAndKill();
     }
@@ -2074,12 +2104,9 @@ void CFx::Func_4a7890(CVector* param_1) {
 // 0x4a7920
 void CFx::Func_4a7920(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    float d[3];
-    d[0] = camera.x - param_1->x;
-    d[1] = camera.y - param_1->y;
-    d[2] = camera.z - param_1->z;
-    float dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-    if (!(dist > 624.0f)) {
+    CVector d = camera - *param_1;
+    float dist = d.MagnitudeSqr();
+    if (!(dist > 625.0f)) {
         CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splash", param_1, 0, false);
         if (sys) sys->PlayAndKill();
     }
@@ -2088,12 +2115,9 @@ void CFx::Func_4a7920(CVector* param_1) {
 // 0x4a79b0
 void CFx::Func_4a79b0(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
-    float d[3];
-    d[0] = camera.x - param_1->x;
-    d[1] = camera.y - param_1->y;
-    d[2] = camera.z - param_1->z;
-    float dist = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-    if (!(dist > 624.0f)) {
+    CVector d = camera - *param_1;
+    float dist = d.MagnitudeSqr();
+    if (!(dist > 625.0f)) {
         CFxSystem* sys = gFxManager.CreateFxSystemByName("water_splsh_sml", param_1, 0, false);
         if (sys) sys->PlayAndKill();
     }
@@ -2408,11 +2432,11 @@ void Func_4a0c50(int param_1) {
     int iVar2;
 
     iVar1 = 0;
-    if (0 < g_b12018_4a2) {
+    if (0 < (int)g_b12018_4a2) {
         do {
             if (param_1 == g_b0fe98[iVar1][0]) break;
             iVar1 = iVar1 + 1;
-        } while (iVar1 < g_b12018_4a2);
+        } while (iVar1 < (int)g_b12018_4a2);
     }
     if ((iVar1 != g_b12018_4a2) && (iVar2 = g_b12018_4a2 + -1, g_b12018_4a2 = iVar2, 0 < iVar2)) {
         g_b0fe98[iVar1][0] = g_b0fe98[iVar2][0];
@@ -2837,6 +2861,14 @@ LAB_004a262c:
     return;
 }
 
+// 0x4a2cf0
+void CStuntJumpPool::ResetFlags() {
+    for (int i = 0; i < size; i++) {
+        flags[i].free = 1;
+        flags[i].id = 0;
+    }
+}
+
 // 0x4a2cb0 target: ??1CStuntJumpPool@@QAE@XZ
 CStuntJumpPool::~CStuntJumpPool() { Flush(); }
 
@@ -3149,11 +3181,9 @@ void Func_4a1850_lb8(const char* name) {
         int cnt = g_b12014_4a2;
         ShopLayoutEntry* row = &g_b0ff38_ent[cnt];
         row->id = key;
-        memcpy(row->name, strtok(0, " \t,"), 8);
+        strncpy((char*)row->name, strtok(0, " \t,"), 8);
         switch ((int)gNextDraft_b12010) {
             case 4:
-                row->field_8 = atoi(strtok(0, " \t,"));
-                break;
             case 5: {
                 char* a = strtok(0, " \t,");
                 char* b = strtok(0, " \t,");
@@ -3168,6 +3198,9 @@ void Func_4a1850_lb8(const char* name) {
                 row->field_c = (int)HashKeyUpper(b);
                 break;
             }
+            case 9:
+                row->field_8 = atoi(strtok(0, " \t,"));
+                break;
         }
         for (int i = 0; i < 4; i++)
             strtok(0, " \t,");

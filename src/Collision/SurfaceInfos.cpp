@@ -1050,3 +1050,8 @@ void CSurfaceInfos::Func_577bb0() {
 
 // 0x577be0
 float Func_577be0(float a0) { return a0; }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x577bd0
+void* __fastcall Func_577bd0(void* self) { return self; }

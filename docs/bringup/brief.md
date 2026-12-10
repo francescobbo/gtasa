@@ -17,9 +17,10 @@ Ownership (build/claims.txt):
   comment (exactly the definition's signature — check the asm; run tools/declcheck.py) and move on.
 
 Per function: implement in its unit (address order), MATCH if cheap (≤ ~15 min), else behaviourally
-correct, faithful to the asm (no shortcuts that change behaviour; stubbed sub-branches use
-gta_missing_at). Names need evidence. Don't write functions that aren't in your list unless a listed
-one needs a same-unit helper.
+correct, faithful to the asm (no shortcuts that change behaviour). For a dispatcher, implement the
+command cases needed by the requested path and preserve lazy dispatch so unrelated cases remain
+outside it. Names need evidence. Don't write functions that aren't in your list unless a listed one
+needs a same-unit helper.
 
 Checks before reporting and every ~1h: full ./match (no MATCH lost vs your start, no LITERAL),
 python3 -I tools/relocs.py (0 mismatch), python3 -I tools/declcheck.py (exit 0), python3 -I tools/vtcheck.py (no FATAL class of yours: declare

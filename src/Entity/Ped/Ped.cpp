@@ -1770,7 +1770,7 @@ float gF_9441a0_6029 = 0.2f; // 0x9441a0
 float gF_9441a4_6029 = 0.1f; // 0x9441a4
 float gF_9441a8_6029 = 0.2f; // 0x9441a8
 float gF_945090_6029 = 5.0f; // 0x945090
-float g_d0d090; // 0xd0d090
+extern float g_d0d090; // 0xd0d090
 extern float g_d0d074;                                                               // 0xd0d074
 extern CVector gAxisX;                                                               // 0x9456dc (1, 0, 0)
 
@@ -2139,7 +2139,7 @@ void WorldRemove(CEntity* e);                     // 0x57c480
 void ClearBlip(unsigned type, int entity);                 // 0x5a52d0
 void ClearConversationsForPed(CPed* p);               // 0x43cef0
 void PedStatsInit(CPed* ped, char remove);            // 0x62ef40
-int g_c9d010_604; // 0xc9d010 (peds with flag 0x470 bit 16)
+extern int g_c9d010_604; // 0xc9d010 (peds with flag 0x470 bit 16)
 void PedIntelligenceDelete(CPedIntelligence* p);                  // 0x623b00
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
 // 0x603eb0

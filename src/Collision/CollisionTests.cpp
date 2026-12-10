@@ -42,6 +42,8 @@
 #include "Sector.h"
 #include "World.h"
 #include <new> // the CLinkList Init / Shutdown here call operator new[] / delete[] (??_U 0x852ef2, ??_V 0x8533b5)
+// Ownership inferred from monotone .bss order between surrounding globals.
+unsigned char g_9dd15d_532; // 0x9dd15d
 CLinkList<CColData*> gColDataPlanesList; // 0x9dd494
 bool TestLineBox(const float*, const float*); // 0x411720
 void ColDataFreePlanes(CColData*);               // 0x414ab0
@@ -173,6 +175,17 @@ bool CColVariant::Func_410590(short a0) {
 // 0x410640
 void CColVariant::Func_410640(unsigned char a0) { field_1c_b7 = a0; }
 
+// 0x4103a0
+int CColVariant::Func_4103a0() { return field_2c; }
+
+// 0x410520
+float CColVariant::Func_410520() { return field_28; }
+
+// 0x410660
+unsigned CColVariant::Func_410660() { return field_1c_b7; }
+
+// 0x4105b0 target: ??0CMatrix@@QAE@XZ
+
 // 0x410680
 float CColPackedData::Func_410680() { return (float)(field_4 * 0.000244140625); }
 
@@ -239,12 +252,12 @@ void CColPoint::Func_410480(char v) { surfaceA = v; }
 void Func_410780() {}
 
 // spheres (centre, radius) overlap
+// 0x410630
+unsigned CMatrix::Func_410630() { return field_1c & 1; }
+
 // 0x4107d0
 int TestSphereSphere_4107d0(const float* a, const float* b) {
-    CVector d;
-    d.x = a[0] - b[0];
-    d.y = a[1] - b[1];
-    d.z = a[2] - b[2];
+    CVector d = CVector(a[0], a[1], a[2]) - CVector(b[0], b[1], b[2]);
     float r = a[3] + b[3];
     float dd = d.MagnitudeSqr();
     float rr = r * r;
@@ -263,6 +276,7 @@ bool TestSphereBox(const float* s, const float* b) {
 
 // the sphere against a box (min, max, surface +0x18, light +0x1a): the box point nearest the centre, if
 // within the radius and nearer than *minDistSq, fills the col point (normal from it to the centre, depth)
+void Func_410850(const float* box, const float* line, CColPoint* cp); // 0x410850: choose the nearest face for a centre inside the box
 // 0x410a70
 bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* minDistSq) {
     const float* b = &box->m_min.x; // m_min and m_max (0xc bytes each) are contiguous: b[0..2] min, b[3..5] max
@@ -277,6 +291,22 @@ bool ProcessSphereBox(const float* s, const CColBox* box, CColPoint* cp, float* 
             np[a] = b[3 + a];
         else
             np[a] = s[a];
+    }
+    if (b[0] < s[0] && s[0] < b[3] && b[1] < s[1] && s[1] < b[4] && b[2] < s[2] && s[2] < b[5]) {
+        Func_410850(b, s, cp);
+        cp->field_28 += s[3];
+        cp->point.x -= cp->normal.x * s[3];
+        cp->point.y -= cp->normal.y * s[3];
+        cp->point.z -= cp->normal.z * s[3];
+        const CColSphere* sp = (const CColSphere*)s;
+        cp->surfaceA = sp->m_Surface.m_nMaterial;
+        cp->field_21 = sp->m_Surface.m_nPiece;
+        cp->field_22 = sp->m_Surface.m_nLighting;
+        cp->surfaceB = box->m_Surface.m_nMaterial;
+        cp->field_24[0] = box->m_Surface.m_nPiece;
+        cp->field_24[1] = box->m_Surface.m_nLighting;
+        *minDistSq = 0.0f;
+        return true;
     }
     CVector d;
     d.x = s[0] - nearP.x;
@@ -2984,3 +3014,35 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
     }
     return false;
 }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x410270
+void* __fastcall Func_410270(void* self) { return self; }
+
+// 0x4103d0
+void* __fastcall Func_4103d0(void* self) { return self; }
+
+// 0x410720
+void* __fastcall Func_410720(void* self) { return self; }
+
+// 0x4136c0
+void* __fastcall Func_4136c0(void* self) { return self; }
+
+// 0x4136d0
+void* __fastcall Func_4136d0(void* self) { return self; }
+
+// 0x413970
+void* __fastcall Func_413970(void* self) { return self; }
+
+// 0x414790
+void* __fastcall Func_414790(void* self) { return self; }
+
+// 0x414930
+void* __fastcall Func_414930(void* self) { return self; }
+
+// 0x416ab0
+void* __fastcall Func_416ab0(void* self) { return self; }
+
+// 0x416ac0
+void* __fastcall Func_416ac0(void* self) { return self; }

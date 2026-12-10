@@ -49,6 +49,8 @@ public:
     void Func_499120(int v);        // 0x499120 (RadiusAngleOffset instance: stores moveState like SetMoveState 0x499370; owner of the twin not known)
     CEntitySeekPosCalculatorRadiusAngleOffset* Func_49be00(CEntitySeekPosCalculatorRadiusAngleOffset* p); // 0x49be00 (RadiusAngleOffset instance: copies radius and angle into calc)
     void Func_4c5720(float r);      // 0x4c5720 (Standard only, defined in Events/CEventHandler.cpp: the same body as 0x6c3d10, a second copy)
+    CEntity* Func_4c5710();         // 0x4c5710 (Standard only: returns entity)
+    float Func_4c5760();            // 0x4c5760 (Standard only: returns radius2)
     void Func_6c3d10(float r);      // 0x6c3d10 (Standard only, defined in Tasks/TaskTypes/TaskComplexFollowLeaderInFormation.cpp: retarget on a new radius)
     CVector GetSeekPos(CPed* ped) { // 0x4701a0
         CVector p;

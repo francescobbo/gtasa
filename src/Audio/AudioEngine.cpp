@@ -569,3 +569,8 @@ char* gFrontendVolumes; // 0xc5d0fc
 // initial values read from the original's .data (tools/globals.py peek)
 CAEAmbienceTrackManager AEAmbienceTrackManager = {false, 0, 0, -1, -1, 0, -1, -1, 0, 0.0f, 0.0f, {0, 0, 0}}; // 0x91c21c
 CAECutsceneTrackManager AECutsceneTrackManager = {0, 0, {0, 0}, -1, 0, 0, 0, 0, 0, 0, {0, 0, 0, 0, 0, 0, 0}, 0, 0, 0}; // 0x91e68c
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x512c00
+void* __fastcall Func_512c00(void* self) { return self; }

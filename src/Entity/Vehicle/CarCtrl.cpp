@@ -48,6 +48,16 @@
 #include "DataGlobalsC.h"
 #include "KeptCars.h"
 #include "World.h"
+// Ownership inferred from monotone data order; see build/global-ownership/batch02/plan.json.
+// Ownership inferred from monotone .bss order between surrounding globals.
+char g_9e0c01; // 0x9e0c01
+unsigned g_9e0bf0; // 0x9e0bf0
+unsigned g_9e0bf4; // 0x9e0bf4
+int gLastCopCar_9e0bf8; // 0x9e0bf8
+float g_9e0bfc; // 0x9e0bfc a countdown in seconds
+char g_9e0c00; // 0x9e0c00 frames until the initial burst of cars
+char g_9e0c02; // 0x9e0c02
+float g_9141bc = 0.0004f; // 0x9141bc
 extern char gCheatActive[0x5c]; // 0x9e0c58
 CPathFind gPaths; // 0x9e6a90
 CVehicle* g_9e0bc4[2]; // 0x9e0bc4
@@ -57,7 +67,12 @@ CVehicle* g_9e0bc4[2]; // 0x9e0bc4
 int Func_632290(int);             // 0x632290
 void Func_424610(CVehicle*);             // 0x424610
 
-extern float g_9141a4;                 // 0x9141a4
+// Ownership inferred from .data order between 0x91419c and 0x9141ac.
+float g_91419c = 0.0004f; // 0x91419c
+// Unreferenced initialized storage between the surrounding globals in the original.
+float g_9141a0 = 0.00555556f; // 0x9141a0
+float g_9141a4 = 1.0f; // 0x9141a4
+int g_9141a8 = 12; // 0x9141a8
 int gCarCounts[7]; // 0x9e0bd4
 extern unsigned g_9e0bf0;              // 0x9e0bf0
 extern unsigned g_9e0bf4;              // 0x9e0bf4
@@ -836,15 +851,15 @@ int GetLoadedCopCar(int noFifth); // 0x407ef0
 // when loaded, else a normal cop car
 // 0x422b70
 int ChoosePoliceCarModel(int noFifth) {
-    if (FindPlayerWanted(-1)->AreSwatRequired() && gStreamingInfo[427].loadState == 1 && gStreamingInfo[285].loadState == 1) {
+    if ((char)FindPlayerWanted(-1)->AreSwatRequired() && gStreamingInfo[427].loadState == 1 && gStreamingInfo[285].loadState == 1) {
         float r = (rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 3.0) == 2)
             return 0x1ab;
         return GetLoadedCopCar(noFifth);
     }
-    if (FindPlayerWanted(-1)->AreFbiRequired() && gStreamingInfo[490].loadState == 1 && gStreamingInfo[286].loadState == 1)
+    if ((char)FindPlayerWanted(-1)->AreFbiRequired() && gStreamingInfo[490].loadState == 1 && gStreamingInfo[286].loadState == 1)
         return 0x1ea;
-    if (FindPlayerWanted(-1)->AreArmyRequired() && gStreamingInfo[432].loadState == 1 && gStreamingInfo[433].loadState == 1 && gStreamingInfo[287].loadState == 1)
+    if ((char)FindPlayerWanted(-1)->AreArmyRequired() && gStreamingInfo[432].loadState == 1 && gStreamingInfo[433].loadState == 1 && gStreamingInfo[287].loadState == 1)
         return (rand() < 0x3fff) + 0x1b0;
     return GetLoadedCopCar(noFifth);
 }
@@ -1206,11 +1221,10 @@ CColModel* Func_425a40(int a0) { return gModelInfos[a0]->m_pColModel; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
-float g_91419c = 0.0004f; // 0x91419c
 extern float g_c98fa4;                          // 0xc98fa4
 extern float g_c98fa8;                          // 0xc98fa8
-float g_c98fac; // 0xc98fac
-char g_c9d00a; // 0xc9d00a
+extern float g_c98fac; // 0xc98fac
+extern char g_c9d00a; // 0xc9d00a
 extern char g_c9d00c; // 0xc9d00c
 extern int gForcedCarModel;                                // 0xabbe10: a forced car model (-1 none)
 int GangWarFightingGoingOn();                                 // 0x446950
@@ -1765,3 +1779,13 @@ bool Func_423360(CEntity* e) {
             return false;
     }
 }
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x4258e0
+char Func_4258e0() { return 0; }
+
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x422970
+void* __fastcall Func_422970(void* self) { return self; }

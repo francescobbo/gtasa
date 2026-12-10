@@ -874,3 +874,8 @@ int CDarkel::ModelToKill[4];                         // 0x9e21e0
 unsigned int CDarkel::WeaponType;                    // 0x9e21f0
 // CDarkel::Status (0x9e21f4) is not defined here: a short defined in this unit makes Update (0x440380) load it
 // with `movzx ebx, word` where the original has `mov bx, word; movzx eax, bx` (40.6% instead of MATCH)
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x440ab0
+void* __fastcall Func_440ab0(void* self) { return self; }

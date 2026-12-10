@@ -1236,10 +1236,8 @@ public:
     struct CWeaponInfo* m_pWeaponInfo;    // +0x30 the weapon info in use (GetWeaponInfo_7771e0's result)
     CEntity* m_pTargetEntity;               // +0x34 the target (gta-reversed, by use)
     CVector m_vecCoords;                // +0x38 (gta-reversed, by use)
-    CVector field_44;                // +0x44
-    unsigned field_50;               // +0x50 time
-    unsigned field_54;               // +0x54 time
 };
+typedef char CTaskSimpleGangDriveBy_size_check[sizeof(CTaskSimpleGangDriveBy) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleGetUp : public CTaskSimple { // vtable 0x8bb5ec
 public:
@@ -1267,6 +1265,7 @@ public:
     CTaskSimpleGiveCPR(CAccident*);
     int GetTaskType();
     void Func_67f980(CAccident* a0);    // 0x67f980 sets the accident entry
+    CAccident* GetAccident() const; // 0x67f990
     void ReviveDeadPed(CPed* ped); // 0x67fb40 the accident's ped revived (event 0x4b64b0) (gta-reversed, by behaviour)
     void StartCPRAnim(CPed* ped); // 0x6811b0 starts the CPR anim (+0x10)
     char field_8;                // +0x8

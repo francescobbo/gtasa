@@ -1725,3 +1725,8 @@ void Func_74c740(intptr_t id, int type, int a, CVector* pos, float x0, float x1,
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x74c870
+void* __fastcall Func_74c870(void* self) { return self; }

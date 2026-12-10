@@ -4820,9 +4820,9 @@ void CAutomobile::TellHeliToGoToCoors(float param_2, float param_3, float param_
         this->m_fAircraftGoToHeading = fVar1;
         if (6.2831854820251465 < fVar1) {
             float* p = &this->m_fAircraftGoToHeading;
-            double v;
+            double v = *p;
             do {
-                v = *p - 6.2831854820251465;
+                v -= 6.2831854820251465;
             } while (v > 6.2831854820251465);
             *p = (float)v;
         }
@@ -5182,6 +5182,19 @@ bool CAutomobile::BurstTyre(int a0, int a1) {
     return false;
 }
 
+// 0x6d05b0
+void CAutomobile::ReduceHornCounter() {
+    if (m_hornTimer) {
+        --m_hornTimer;
+    }
+}
+
+// 0x6d0bc0
+bool CAutomobile::Func_6d0bc0() {
+    if (m_NumDriveWheelsOnGround == 0) return true;
+    return false;
+}
+
 // 0x6d1140
 void CAutomobile::Fix() {
     CDamageManager* dm = &m_damageManager;
@@ -5209,8 +5222,8 @@ void CAutomobile::Fix() {
     dm->SetWheelStatus(2, 0);
     dm->SetWheelStatus(3, 0);
     this->m_panels[0].field_0 = -1;
-    this->m_panels[2].field_0 = -1;
     this->m_panels[1].field_0 = -1;
+    this->m_panels[2].field_0 = -1;
     this->m_panels[3].field_0 = -1; // the 4th slot's id, one stride past m_panels[3] (+0x70c = m_swingingChassis's first 2 bytes), as the asm continues the sequence
 }
 

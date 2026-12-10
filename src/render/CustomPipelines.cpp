@@ -1847,7 +1847,7 @@ void Func_5f6e80(CPPTriPlant* plant, int set) {
     if (count + 1 > 0x20)
         g_c8fd38.Flush();
     memcpy(&g_c8fd38.m_Buffer[count], plant, sizeof(CPPTriPlant));
-    if (curSet == set && ++count > 0x1f)
+    if (curSet == set && ++count >= 0x20)
         g_c8fd38.Flush();
 }
 
@@ -2863,7 +2863,7 @@ void Func_5f1850() {
             *piVar1 = 0;
         }
         piVar1 = piVar1 + 1;
-    } while (piVar1 < gDirtTextures_c8fb38 + 16);
+    } while ((intptr_t)piVar1 < (intptr_t)(gDirtTextures_c8fb38 + 16)); // retail uses JL
     Func_5f5ca0();
     return;
 }
@@ -3787,3 +3787,29 @@ CPlantSurfProp* Func_5f9330(unsigned short index, char reset) {
     }
     return 0;
 }
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float g_944004; // 0x944004
+// 0x5f1830
+float Func_5f1830() { return g_944004; }
+
+extern float g_944004; // 0x944004
+// 0x5f1940
+float Func_5f1940() { return g_944004; }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x5f1d40
+void* __fastcall Func_5f1d40(void* self) { return self; }
+
+// 0x5f2e60
+void* __fastcall Func_5f2e60(void* self) { return self; }
+
+// 0x5f3bd0
+void* __fastcall Func_5f3bd0(void* self) { return self; }
+
+// 0x5f6730
+void* __fastcall Func_5f6730(void* self) { return self; }
+
+// 0x5f6820
+void* __fastcall Func_5f6820(void* self) { return self; }

@@ -545,6 +545,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
 extern const int g_8ba7a8;   // 0x8ba7a8
 extern float g_9484d4; // 0x9484d4
+void RemoveDistantCar(CVehicle* vehicle); // 0x426990
 
 // 0x6290b0
 void CPed::Func_6290b0() {
@@ -574,6 +575,40 @@ void CPed::Func_6290b0() {
         nt->m_moveState = 4; // sic: written whether or not the allocation succeeded
         CEventScriptCommand command(3, nt, false);
         pedGroup->GetEventGroup()->Add(&command, false);
+    }
+
+    // Update nearby vehicles around the ped, or around its vehicle when it is in one.
+    CPlaceable* distanceEntity = ((m_nPedFlags & 0x100) && m_pVehicle) ? (CPlaceable*)m_pVehicle : (CPlaceable*)this;
+    CVector* distancePos = distanceEntity->m_matrix ? &distanceEntity->m_matrix->pos : (CVector*)&distanceEntity->m_placement;
+    CVector centre = *distancePos;
+    CVector* queryPos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    CVector queryCentre = *queryPos;
+    CEntity* nearby[6];
+    short count = 0;
+    FindObjectsInRange_57dc80(&queryCentre, 15.0f, true, &count, 6, nearby, false, true, false, false, false);
+    for (int i = 0; i < count; ++i) {
+        CVehicle* vehicle = (CVehicle*)nearby[i];
+        if (vehicle->m_nCreatedBy == 2)
+            continue;
+        unsigned char modelType = vehicle->m_typeStatus >> 3;
+        if (modelType == 0 || modelType == 9)
+            continue;
+
+        CPlaceable* vehiclePlace = (CPlaceable*)vehicle;
+        CVector* vehiclePos = vehiclePlace->m_matrix ? &vehiclePlace->m_matrix->pos : (CVector*)&vehiclePlace->m_placement;
+        float dx = vehiclePos->x - centre.x;
+        float dy = vehiclePos->y - centre.y;
+        float dz = vehiclePos->z - centre.z;
+        float distanceSquared = dx * dx + dy * dy + dz * dz;
+        if (distanceSquared > 25.0f) {
+            vehicle->m_autoPilot.m_nTempAction = 1;
+            vehicle->m_autoPilot.m_nTempActionTime = gTimeMs + 5000;
+        } else {
+            float facingDot = -dx * vehiclePlace->m_matrix->up.x - dy * vehiclePlace->m_matrix->up.y;
+            vehicle->m_autoPilot.m_nTempAction = facingDot > 0.0f ? 3 : 9;
+            vehicle->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
+        }
+        RemoveDistantCar(vehicle);
     }
 }
 
@@ -1817,55 +1852,122 @@ bool CPed::AcquireTarget() {
     return true;
 }
 
-// Partial draft of 0x62bc00 (1434 bytes; Ped.h calls it SwitchTarget). Drafted: the setup and the
-// commit of the chosen target. NOT drafted yet: the three pool scans (0xc018a8, 0xc018b4, 0xc018ac) that
-// call 0x62a330, and the task-creation branch with its EH frame (0x4b7f60, 0x4b2b30, 0x612ef0, ...).
-// (redeclaration of Func_602970 dropped: stubbed above)
-// The no-target heading inputs of CPed::SwitchTarget (asm 0x62bcdc): x and y. The exe has no file bytes
-// at these addresses (zero-initialised storage), so they are plain definitions with no initial value.
-
-// The symbol is void (?SwitchTarget@CPed@@QAEXPAVCEntity@@H@Z): the al values at 0x62c18b / 0x62c176 are not a result.
 // 0x62bc00
-void CPed::SwitchTarget(CEntity* arg2, int arg3) {
+void CPed::SwitchTarget(CEntity* target, int wantNegative) {
     CPed* self = this;
-    int b = arg3;
-    unsigned weapon = (unsigned int)self->m_weapons[(unsigned char)self->m_currentWeaponSlot].type;
-    unsigned char skill = this->GetCurrentWeaponSkill();
-    CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
-    float range = wp->m_fTargetRange;
-    CEntity* chosen = 0;
+    int weaponType = self->m_weapons[self->m_currentWeaponSlot].type;
+    unsigned char skill = self->GetCurrentWeaponSkill();
+    CWeaponInfo* weaponInfo = GetWeaponInfo_7771e0(weaponType, skill);
     float bestScore = -10000.0f;
-    (void)b;
-    (void)bestScore;
-    (void)range;
-    // 0x54cbd0 at 0x62bc70: the angle of this's up vector; the result is popped (not used).
+    CEntity* chosen = 0;
+
+    // The original also evaluates this angle and discards it before choosing the camera-relative heading.
     GetATanOfXY(self->m_matrix->up.x, self->m_matrix->up.y);
-    // Heading from this to the camera, or from the constants 0xbfcdcc / 0xbfcdd0 when there is no target.
     float heading;
-    if (arg2 != 0) {
-        float* tp = arg2->m_matrix == 0 ? &arg2->m_placement.x : &arg2->m_matrix->pos.x;
-        CSimpleTransform* camPlacement = &gCamera.m_placement;
-        float* cp = gCamera.m_matrix == 0 ? &camPlacement->x : &gCamera.m_matrix->pos.x;
-        float dx = tp[0] - cp[0];
-        float dy = tp[1] - cp[1];
-        heading = GetATanOfXY(dx, dy);
+    if (target) {
+        CVector* targetPos = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
+        CVector* cameraPos = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        heading = GetATanOfXY(targetPos->x - cameraPos->x, targetPos->y - cameraPos->y);
     } else {
         heading = GetATanOfXY(gCamera.field_974.up.x, gCamera.field_974.up.y);
     }
-    (void)heading;
-    // The three pool scans (0xc018a8 peds at 0x62bcf7, 0xc018b4 objects at 0x62be74, 0xc018ac vehicles at
-    // 0x62bf5f) are not written yet. Without them chosen stays 0 and the original's task/commit branch is
-    // not reached, so the branch fails loudly instead of returning false silently.
-    gta_missing_at(0x62bcf7, "SwitchTarget pool scans");
-    if (chosen == 0)
+
+    // The ped pool is traversed from the last slot down, as in the original.
+    ObjectPool<CPed>* peds = gPedPool;
+    for (int i = peds->size - 1; i >= 0; --i) {
+        if (peds->flags[i].free)
+            continue;
+        CPed* other = (CPed*)&peds->objects[i];
+        if (!other || other == self || other == target)
+            continue;
+        if (other->m_pedState == 54 || other->m_pedState == 55)
+            continue;
+        if (other->m_nPedFlags & 0x100) {
+            CVehicle* vehicle = other->m_pVehicle;
+            if (!vehicle)
+                continue;
+            if (vehicle->m_nVehicleType != 9 && !(vehicle->m_vehicleLowerFlagBytes[1] & 4))
+                continue;
+        }
+        if (other->m_nSecondPedFlags & 0x10000000)
+            continue;
+        if (PedsInSameGroup(other, self))
+            continue;
+        if ((other->m_pedType == 0 || other->m_pedType == 1) && g_9e2365)
+            continue;
+        if (Func_6283b0(self, other))
+            continue;
+        CVector point = other->m_matrix ? other->m_matrix->pos : *other->m_placement.GetPos();
+        CWeapon* currentWeapon = &self->m_weapons[self->m_currentWeaponSlot];
+        if (!((CPlayerPed*)self)->CanIKReachThisTarget(point, currentWeapon, 1))
+            continue;
+        float range = weaponInfo->m_fTargetRange * Func_76de70(other, self);
+        self->Func_62a330(other, &chosen, &bestScore, range, heading, (char)wantNegative);
+    }
+
+    // The object pool contains the full object subclasses in 0x19c-byte slots.
+    ObjectPool<CCutsceneObject>* objects = gObjectPool;
+    for (int i = objects->size - 1; i >= 0; --i) {
+        if (objects->flags[i].free)
+            continue;
+        CObject* object = (CObject*)&objects->objects[i];
+        if (!object || !object->CanBeTargetted() || (object->m_objectFlags & 0x40) || !object->m_rwObject)
+            continue;
+        CVector point = object->m_matrix ? object->m_matrix->pos : *object->m_placement.GetPos();
+        CWeapon* currentWeapon = &self->m_weapons[self->m_currentWeaponSlot];
+        if (!((CPlayerPed*)self)->CanIKReachThisTarget(point, currentWeapon, 1))
+            continue;
+        float range = weaponInfo->m_fTargetRange * Func_76de70(object, self);
+        self->Func_62a330(object, &chosen, &bestScore, range, heading, (char)wantNegative);
+    }
+
+    // Vehicles are candidates only in cooperative play.
+    if (CGameLogic_IsCoopGameGoingOn() & 0xff) {
+        ObjectPool<CVehiclePoolSlot>* vehicles = gVehiclePool;
+        for (int i = vehicles->size - 1; i >= 0; --i) {
+            if (vehicles->flags[i].free)
+                continue;
+            CVehicle* vehicle = (CVehicle*)&vehicles->objects[i];
+            if (!vehicle || (vehicle->m_physicalFlags & 0x20000000) || vehicle->m_nVehicleSubType == 10)
+                continue;
+            CVector point = vehicle->m_matrix ? vehicle->m_matrix->pos : *vehicle->m_placement.GetPos();
+            CWeapon* currentWeapon = &self->m_weapons[self->m_currentWeaponSlot];
+            if (!((CPlayerPed*)self)->CanIKReachThisTarget(point, currentWeapon, 1))
+                continue;
+            float range = weaponInfo->m_fTargetRange * Func_76de70(vehicle, self);
+            self->Func_62a330(vehicle, &chosen, &bestScore, range, heading, (char)wantNegative);
+        }
+    }
+
+    if (!chosen)
         return;
+
+    // A selected ped receives a gun-aimed event when this weapon has a fire type.
+    if ((chosen->m_typeStatus & 7) == 3) {
+        int currentWeaponType = self->m_weapons[self->m_currentWeaponSlot].type;
+        CWeaponInfo* firingInfo = GetWeaponInfo_7771e0(currentWeaponType, 1);
+        if (firingInfo->fireType != 0) {
+            CPed* chosenPed = (CPed*)chosen;
+            CPedGroup* group = FindPedGroupOf(chosenPed);
+            if (group) {
+                if (!PedsInSameGroup(chosenPed, self)) {
+                    CEventGunAimedAt* aimed = new CEventGunAimedAt(self);
+                    CEventGroupEvent grouped(chosenPed, aimed);
+                    group->intel.AddEvent(&grouped);
+                }
+            } else {
+                CEventGunAimedAt aimed(self);
+                chosenPed->GetIntelligence()->GetEventGroup()->Add(&aimed, false);
+            }
+        }
+    }
+
     CEntity** slot = &self->m_pTargetedObject;
-    if (*slot != 0)
+    if (*slot)
         (*slot)->CleanUpOldReference(slot);
     *slot = chosen;
     chosen->RegisterReference(slot);
     self->m_playerData->m_bDontAllowWeaponChange = 1;
-    return;
 }
 
 // The random range 0x62e760 / 0x631af0 (Entity/Ped/PedPopulation.cpp) loads from memory: named constants defined outside that

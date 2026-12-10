@@ -28,7 +28,16 @@ struct CWeaponInfo {
     int GetWeaponReloadTime();                           // 0x777310 reload time  (from WeaponProjectiles.cpp) (gta-reversed, by behaviour)
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
     float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4
+    unsigned Func_76cdc0(); // 0x76cdc0 returns flags (+0x18)
+    float Func_76cdd0(); // 0x76cdd0 returns +0x5c
+    float Func_76cde0(); // 0x76cde0 returns +0x60
+    float Func_76cdf0(); // 0x76cdf0 returns +0x64
+    float Func_76ce00(); // 0x76ce00 returns +0x68
+    CWeaponInfo* Func_76ce10(); // 0x76ce10 returns this
+    float GetMoveSpeed_63b970(); // 0x63b970 returns +0x3c
     float Func_63b980(char duck);                // 0x63b980 duck ? +0x54 : +0x48 (char argument, as the original)
+    int GetAnimGroup_63b940(); // 0x63b940 returns +0x1c
+    float Func_63b9b0(); // 0x63b9b0 returns +0x54
     short clipSize;                              // +0x20
     short m_nDamage;             // +0x22 damage per hit (gta-reversed m_nDamage; read as a short by WeaponProjectiles.cpp)
     CVector m_vecFireOffset;     // +0x24 offset from the weapon origin to the projectile start (gta-reversed m_vecFireOffset; read by TaskSimpleThrowProjectile)

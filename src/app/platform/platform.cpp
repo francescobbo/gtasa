@@ -492,3 +492,8 @@ int Func_637e30(RwCamera* obj) {
     iface->fclose(file);
     return result;
 }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x637ff0
+void* __fastcall Func_637ff0(void* self) { return self; }

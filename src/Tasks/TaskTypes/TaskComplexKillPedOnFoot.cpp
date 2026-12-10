@@ -1501,6 +1501,9 @@ finish:
     return true;
 }
 
+extern float g_946750; // 0x946750 drive-by animation hold point
+extern float g_946754; // 0x946754 drive-by animation repeat point
+extern float g_946758; // 0x946758 drive-by animation fire point
 // 0x64eca0
 bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
     CPed* ped = p;
@@ -1559,7 +1562,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
         ((CBike*)ped->m_pVehicle)->m_nFixLeftHand = 1; // vehicle type 9 is a bike
     if (Func_648750(ped)) {
         CAnimBlendAssociation* an = m_pAnimAssoc;
-        if ((an->flags & 1) && 0.3f < an->currentTime && an->currentTime - an->timeStep <= 0.3f && (m_nLastCommand == 2 || m_nLastCommand == 3))
+        if ((an->flags & 1) && g_946758 < an->currentTime && an->currentTime - an->timeStep <= g_946758 && (m_nLastCommand == 2 || m_nLastCommand == 3))
             Func_648900(ped);
         an = m_pAnimAssoc;
         bool playing = (an->flags & 1) != 0;
@@ -1572,9 +1575,9 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
                 } else if (an->animId != m_nRequiredAnimID) {
                     an->flags |= 1;
                 }
-            } else if (m_nLastCommand == 1 && an->animId == m_nRequiredAnimID && 0.26666668f < an->currentTime && an->currentTime - an->timeStep <= 0.26666668f) {
+            } else if (m_nLastCommand == 1 && an->animId == m_nRequiredAnimID && g_946750 < an->currentTime && an->currentTime - an->timeStep <= g_946750) {
                 an->flags &= 0xfffe;
-                an->SetCurrentTime(0.26666668f);
+                an->SetCurrentTime(g_946750);
             }
         } else {
             an->flags |= 1;
@@ -1583,14 +1586,14 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
             m_nNextCommand = 0;
         }
         an = m_pAnimAssoc;
-        if (an->animId == m_nRequiredAnimID && 0.43333334f < an->currentTime && an->currentTime - an->timeStep <= 0.43333334f) {
+        if (an->animId == m_nRequiredAnimID && g_946754 < an->currentTime && an->currentTime - an->timeStep <= g_946754) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2 && m_nNextCommand <= 2) {
                 m_nNextCommand = 2;
                 m_nAttackTimer = 2000;
             } else {
                 char pend = m_nNextCommand;
                 if (((pend == 2 || pend == 3) || (m_nLastCommand == 3 && m_nBurstShots > 0)) && m_bInRangeToShoot) {
-                    an->SetCurrentTime(0.26666668f);
+                    an->SetCurrentTime(g_946750);
                     m_pAnimAssoc->flags |= 1;
                     if (m_nNextCommand > m_nLastCommand)
                         m_nLastCommand = m_nNextCommand;
@@ -1600,7 +1603,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* p) {
                     else
                         m_nBurstShots = 0;
                 } else if (pend == 1) {
-                    an->SetCurrentTime(0.26666668f);
+                    an->SetCurrentTime(g_946750);
                     m_pAnimAssoc->flags &= 0xfffe;
                     m_nNextCommand = 0;
                     m_nLastCommand = 1;

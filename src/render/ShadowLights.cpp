@@ -362,12 +362,18 @@ extern float g_cdb2b4;
 extern float g_94d3ac;
 extern float g_cdb328;
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+int gD_cda798[180]; // 0xcda798
+int gD_cdaa68[180]; // 0xcdaa68
+int gD_cdad38[180]; // 0xcdad38
+int gSavedRS_cdb1b0[10]; // 0xcdb1b0 render states 10 11 14 20 6 8 7 12 2 9
+char gGrain_cdb1da; // 0xcdb1da
 CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
 CIm2DVertex gCameraRasterQuad[4]; // 0xcdb008 (the camera raster's screen quad, 0x7437b0)
 struct RwRaster* gCameraRaster; // 0xcdb1e0
 char g_cdb1e8; // 0xcdb1e8
-unsigned char g_cdb201_d; // 0xcdb201
-char g_cdb1eb; // 0xcdb1eb
+extern unsigned char g_cdb201_d; // 0xcdb201
+extern char g_cdb1eb; // 0xcdb1eb
 float g_cda790; // 0xcda790
 char g_cdb1e5; // 0xcdb1e5
 char g_cdb1e6; // 0xcdb1e6

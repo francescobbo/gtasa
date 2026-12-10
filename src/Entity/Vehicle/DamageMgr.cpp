@@ -73,7 +73,6 @@ int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char g_bd6f3e;
 extern float gTimeStep;
-void gta_missing_at(unsigned address, const char* reason);
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;
@@ -260,7 +259,6 @@ void CDamageManager::SetEngineStatus(int state) {
 int CDamageManager::GetEngineStatus() { return m_nEngineStatus; }
 
 extern float gTimeStep;              // 0xc0fd50
-void gta_missing_at(unsigned address, const char* reason);
 
 // 0x6f55d0
 void CDamageManager::SetAeroplaneCompStatus(char param_2, int param_3) {

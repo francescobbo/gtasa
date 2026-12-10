@@ -213,6 +213,7 @@ public:
 // name inferred: dead object: a float pair copied by 0x690950, an int at +8, a 4-bit field at +0x1c
 class CPairRecord_690941 {
 public:
+    char Func_690b40();
     void Func_690b30(int a0);
     CPairRecord_690941* Func_690950(CPairRecord_690941* p0);
     void Func_690b50(char a0);

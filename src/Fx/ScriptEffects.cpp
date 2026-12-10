@@ -290,7 +290,7 @@ int gNumBirds_cc9edc; // 0xcc9edc
 void* gCloudTex_cca0a8; // 0xcca0a8
 void* gCloudHighTex; // 0xccb5e8
 void* gCoronaTextures[10]; // 0xccdf98
-unsigned char g_ccdfc8; // 0xccdfc8
+extern unsigned char g_ccdfc8; // 0xccdfc8
 RwGlobals* gRwEngineInstance; // 0xd23664
 int g2dfxTxd_94beac = -1; // 0x94beac (-1 until looked up)
 char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
@@ -754,3 +754,8 @@ bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float*
 // 0x89ca00 target: ??__EgScrRecB_cc79d8@@YAXXZ
 // 0x89df40 target: ??__FgScriptedUserLists@@YAXXZ
 // 0x89df60 target: ??__FgScrRecB_cc79d8@@YAXXZ
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x72a1b0
+void* __fastcall Func_72a1b0(void* self) { return self; }

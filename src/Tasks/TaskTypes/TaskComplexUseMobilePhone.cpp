@@ -1136,7 +1136,7 @@ CTask* CTaskComplexDie::Clone() {
 }
 
 // 0x6586f0
-CTask* CTaskSimpleDead::Clone() { return new CTaskSimpleDead(m_TimeOfDeathMs, (field_c >> 1) & 1); }
+CTask* CTaskSimpleDead::Clone() { return new CTaskSimpleDead(m_TimeOfDeathMs, (((unsigned char)field_c) >> 1) & 1); }
 
 // 0x658770
 CTask* CTaskSimpleTired::Clone() { return new CTaskSimpleTired(m_TiredDurationMs); }

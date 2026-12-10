@@ -677,3 +677,8 @@ void DriveBikeAI(CVehicle* vehicle) {
 
 extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
 char gCheatActive[0x5c]; // 0x9e0c58
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gTimeScale; // 0xc0fd58
+// 0x43a7e0
+float Func_43a7e0() { return gTimeScale; }

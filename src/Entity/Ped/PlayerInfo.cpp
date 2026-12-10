@@ -678,7 +678,7 @@ void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
 void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
 void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
 bool Func_41cb00(int model);                           // 0x41cb00 (always false)
-char g_9e2366_562; // 0x9e2366
+extern char g_9e2366_562; // 0x9e2366
 static inline CTaskManager* TaskMgr_562(CPed* ped) { return &ped->m_intelligence->m_TaskMgr; }
 static inline CPedIntelligence* Intel_562(CPed* ped) { return ped->m_intelligence; }
 // Per-frame player update.

@@ -577,7 +577,7 @@ bool CTaskInteriorSitAtDesk::MakeAbortable(CPed* ped, int priority, CEvent* even
 }
 
 // ---- 0x6a2850 CTaskInteriorLieInBed::ProcessPed (process)
-float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
+extern float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
 float LimitAngle(float a);                                                        // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 // the three interior tasks end alike (inlined in each original): steps the ped (at most g_8a5624 per frame)

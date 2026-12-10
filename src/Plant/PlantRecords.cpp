@@ -263,3 +263,21 @@ void Func_5f7330(CPlantColEntEntry** srcList, CPlantColEntEntry** dstList, CPlan
     if (node->m_next != 0)
         node->m_next->m_prev = node;
 }
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x5f7290
+char Func_5f7290() { return 1; }
+
+// 0x5f72a0
+char Func_5f72a0() { return 1; }
+
+// 0x5f72b0
+char Func_5f72b0() { return 1; }
+
+// 0x5f72c0
+char Func_5f72c0() { return 1; }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x5f6fb0
+void* __fastcall Func_5f6fb0(void* self) { return self; }

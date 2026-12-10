@@ -5,43 +5,56 @@
 
 class CPedGroupDefaultTaskAllocator { // vtable 0x8b73e4
 public:
-    ~CPedGroupDefaultTaskAllocator() {} // non-virtual, user-declared: the six global objects register an atexit destructor that resets the vtable (0x89dba0..)
+    CPedGroupDefaultTaskAllocator();
+    ~CPedGroupDefaultTaskAllocator(); // non-virtual, user-declared: the six global objects register an atexit destructor that resets the vtable (0x89dba0..)
     virtual void AllocateDefaultTasks(CPedGroup* a0, CPed* a1) = 0;
     virtual int GetType() = 0;
 };
 
 class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7414
 public:
+    CPedGroupDefaultTaskAllocatorChat();
+    ~CPedGroupDefaultTaskAllocatorChat();
     void AllocateDefaultTasks(CPedGroup* a0, CPed* a1);
     int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73f0
 public:
+    CPedGroupDefaultTaskAllocatorFollowAnyMeans();
+    ~CPedGroupDefaultTaskAllocatorFollowAnyMeans();
     void AllocateDefaultTasks(CPedGroup* a0, CPed* a1);
     int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73fc
 public:
+    CPedGroupDefaultTaskAllocatorFollowLimited();
+    ~CPedGroupDefaultTaskAllocatorFollowLimited();
     void AllocateDefaultTasks(CPedGroup* a0, CPed* a1);
     int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7420
 public:
+    CPedGroupDefaultTaskAllocatorRandom();
+    ~CPedGroupDefaultTaskAllocatorRandom();
     void AllocateDefaultTasks(CPedGroup* a0, CPed* a1);
     int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator { // vtable 0x8b742c
 public:
+    CPedGroupDefaultTaskAllocatorSitInLeaderCar();
+    ~CPedGroupDefaultTaskAllocatorSitInLeaderCar();
     void AllocateDefaultTasks(CPedGroup* a0, CPed* a1);
     int GetType();
 };
 
 class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7408
 public:
+    CPedGroupDefaultTaskAllocatorStandStill();
+    ~CPedGroupDefaultTaskAllocatorStandStill();
     void AllocateDefaultTasks(CPedGroup* a0, CPed* a1); // 0x612520
     int GetType();
 };

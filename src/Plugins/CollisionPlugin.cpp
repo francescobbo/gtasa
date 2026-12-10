@@ -87,3 +87,8 @@ bool Func_419d00() {
 // 0x24 with disks), lines (0x1c), vertices (6 bytes, padded to 4) and triangles (8).
 // 0x419d40
 void SetColModelInfo(CClumpModelInfo* mi) { gColPluginModelInfo_419 = (CBaseModelInfo*)mi; }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x419d60
+void* __fastcall Func_419d60(void* self) { return self; }

@@ -29,4 +29,3 @@ struct DArg {
 typedef char DArg_size_check[sizeof(DArg) == 4 || sizeof(void*) != 4 ? 1 : -1];
 
 // stops our exe at an unwritten branch (the address is the original's)
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);

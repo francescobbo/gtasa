@@ -170,3 +170,16 @@ CListLink* CList::GetAt(bool fromHead, int i) {
     return n;
 }
 
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gFlt_943ff0; // 0x943ff0
+// 0x4b0570
+float Func_4b0570() { return gFlt_943ff0; }
+
+extern float gFlt_943ff0; // 0x943ff0
+// 0x4b0580
+float Func_4b0580() { return gFlt_943ff0; }
+
+extern float gFlt_943ff0; // 0x943ff0
+// 0x4b0590
+float Func_4b0590() { return gFlt_943ff0; }

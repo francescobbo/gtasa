@@ -913,11 +913,13 @@ static inline float VehicleHeading(CEntity* veh) {
 
 // drive-by helpers (0x648750-0x648fd0), addresses per the original
 float g_946750 = 0.2667f; // 0x946750 anim time for SetCurrentTime
+float g_946754 = 0.4333f; // 0x946754 drive-by animation repeat point
+float g_946758 = 0.3f; // 0x946758 drive-by animation fire point
 void RequestModel_408b00(int id, int flags); // 0x408b00
 void Func_641ba0(CAnimBlendAssociation* assoc, void* task); // 0x641ba0 anim-finished callback
 
 // 0x648750
-// draft: loads the anim block, blends in the drive-by anim and returns whether the shot is ready
+// Loads the anim block, blends in the drive-by anim and returns whether the shot is ready.
 bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
     CAnimBlock* block = gAnimAssocGroups[m_nRequiredAnimGroup].block;
     if (!block)
@@ -935,38 +937,37 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
     if (animId == 0xbf && !m_pAnimAssoc)
         return false;
 
-    CAnimBlendAssociation* prev = m_pAnimAssoc;
-    bool start = false;
-    if (!prev) {
-        start = m_nAttackTimer < 1 && m_bInWeaponRange != 0;
-    } else if (prev->animId != animId) {
-        start = (m_nNextCommand == 1 || m_nNextCommand == 2 || m_nNextCommand == 3) && m_nLastCommand < 4;
-    }
-    if (start) {
-        if (prev) {
-            prev->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
-            prev->flags &= ~1;
+    if ((!m_pAnimAssoc && m_nAttackTimer <= 0 && m_bInWeaponRange) ||
+        (m_pAnimAssoc && m_pAnimAssoc->animId != animId &&
+         (m_nNextCommand == 1 || m_nNextCommand == 2 || m_nNextCommand == 3) &&
+         m_nLastCommand < 4)) {
+        bool replacing = false;
+        if (m_pAnimAssoc) {
+            m_pAnimAssoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            m_pAnimAssoc->flags &= ~1;
+            replacing = true;
         }
-        CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, m_nRequiredAnimGroup, m_nRequiredAnimID, 4.0f);
-        m_pAnimAssoc = anim;
-        anim->SetDeleteCallback(Func_641ba0, this);
-        if (m_nNextCommand == 3 && m_nBurstShots < 2)
-            m_nBurstShots = (char)RandomRange(2, m_pWeaponInfo->clipSize);
-        if (!prev) {
-            m_nLastCommand = m_nNextCommand;
-            m_nNextCommand = 0;
-        } else {
-            anim->SetCurrentTime(g_946750);
-            anim->flags &= ~1;
+        m_pAnimAssoc = CAnimManager::BlendAnimation(ped->m_rwObject, m_nRequiredAnimGroup, m_nRequiredAnimID, 4.0f);
+        m_pAnimAssoc->SetDeleteCallback(Func_641ba0, this);
+        if (m_nNextCommand == 3 && m_nBurstShots <= 1) {
+            // Preserve the unsigned word read before the signed argument conversion.
+            unsigned short clip = m_pWeaponInfo->clipSize;
+            m_nBurstShots = (char)RandomRange(2, (short)clip);
+        }
+        if (replacing) {
+            m_pAnimAssoc->SetCurrentTime(g_946750);
+            m_pAnimAssoc->flags &= ~1;
             m_nNextCommand = 0;
             m_nLastCommand = 1;
             if (!ped->IsPlayer())
                 m_nAttackTimer = 100;
+        } else {
+            m_nLastCommand = m_nNextCommand;
+            m_nNextCommand = 0;
         }
     }
-
     CAnimBlendAssociation* anim = m_pAnimAssoc;
-    if (anim && anim->blendAmount > 0.8999999761581421 && anim->blendDelta > 0.0f)
+    if (anim && anim->blendAmount > 0.8999999761581421 && anim->blendDelta >= 0.0f)
         return true;
     return false;
 }
@@ -1122,7 +1123,7 @@ unsigned short g_946bb0 = 250; // 0x946bb0 the word passed to 0x5fb420
 void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     CVector muzzle = m_pWeaponInfo->m_vecFireOffset;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-    int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, ped->m_apBones[24]->nodeId);
+    int bone = RpHAnimIDGetIndex((RpHAnimHierarchy *)hier, ped->m_apBones[6]->nodeId);
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hier) + bone));
 
     CVehicle* veh = ped->m_pVehicle;
@@ -1747,8 +1748,6 @@ unsigned char Func_760870();                    // 0x760870
 void GiveWeapon(int a, int b, int c);          // 0x602450
 void SetCurrentWeapon(int a);                        // 0x602660
 void* Func_675820(void* veh, CPed* ped, int a); // 0x675820
-void ProcessPed(void* ped);                    // 0x6515b0
-void CTaskSimpleStandStill(int a, int b, int c, float d); // 0x651550
 
 // 0x64c4b0
 CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
@@ -1773,8 +1772,23 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
         if (ped->m_nPedFlags & 0x100) {
             return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
         }
-        (void)local14;
-        // the original adds an optional speech/ped-event call here (FUN_00602450/660/5faca0)
+        // The original equips selected peds when the target is wanted or has just
+        // left a different entity. Keep the range and creation checks from 0x64c8a7.
+        CVector* mine = EntityPos(ped);
+        CVector* theirs = EntityPos(m_PedToKill);
+        float dx = theirs->x - mine->x;
+        float dy = theirs->y - mine->y;
+        float dz = theirs->z - mine->z;
+        float dist = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (local14 &&
+            (Func_760870() || (local14->m_standingOnEntity != 0 &&
+                               local14->m_standingOnEntity != ped->m_standingOnEntity && 5.0f > dist)) &&
+            (local14->m_playerData->m_nPlayerFlags & 1) &&
+            ((unsigned)(ped->m_pedType - 7) <= 9 || ped->m_pedType == 6) && ped->m_createdBy != 2) {
+            ped->GiveWeapon(0x16, 0x3e8, 1);
+            ped->SetCurrentWeapon(0x16);
+            ped->SetMoveState(1);
+        }
         if (!ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {
             return new CTaskComplexKillPedOnFootArmed(m_PedToKill, 0, 0, 0, 0);
         }
@@ -1786,6 +1800,21 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
             return 0;
         }
         if (type != 0xca) return 0;
+        if (ped->m_pedType == 6 && ((CCopPed*)ped)->m_bDontPursuit) {
+            CWanted* wanted = FindPlayerWanted(-1);
+            if (wanted->m_ChanceOnRoadBlock > 0) {
+                return new CTaskComplexKillPedOnFootArmed(
+                    m_PedToKill, m_PedFlags, m_ActionDelay, m_ActionChance, m_Competence);
+            }
+            CTaskSimpleStandStill still(0, 0, 0, 8.0f);
+            still.ProcessPed(ped);
+            return (field_c & 0x60) == 0x60 ? (CTask*)new CTaskSimplePause(10000)
+                                            : (CTask*)new CTaskSimplePause(2000);
+        }
+        if ((field_c & 0x60) == 0x60 && !(FindPlayerWanted(-1)->m_Flags & 4)) {
+            field_c &= ~0x40;
+            return CreateFirstSubTask(ped);
+        }
         ped->m_nThirdPedFlags &= ~0x400000;
         return 0;
     }

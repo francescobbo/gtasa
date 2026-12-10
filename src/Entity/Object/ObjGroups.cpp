@@ -445,3 +445,11 @@ void Func_735bc0() {
         if (gRecs_ccef50[i].active)
             gRecs_ccef50[i].Update();
 }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x735c00
+void* __fastcall Func_735c00(void* self) { return self; }
+
+// 0x735c20
+void* __fastcall Func_735c20(void* self) { return self; }

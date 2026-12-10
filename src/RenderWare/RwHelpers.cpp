@@ -355,7 +355,7 @@ RwBool RwIm2DRenderLine(RwIm2DVertex* verts, RwInt32 n, RwInt32 v1, RwInt32 v2) 
     return gRwEngineInstance->dOpenDevice.fpIm2DRenderLine(verts, n, v1, v2);
 }
 
-DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
+extern DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
 
 // RenderWare engine table +0x34: indexed 2D primitive
 // 0x761d10 target: ?Im2DRenderIndexed@@YAHHPAXH0H@Z

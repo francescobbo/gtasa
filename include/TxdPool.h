@@ -4,6 +4,5 @@
 #include "TxdDef.h"
 struct CTxdPool : ObjectPool<CTxdDef> {
     __declspec(noinline) CTxdPool(int n, const char* name);
-    bool ownsMemory; // +0x10
 };
 extern CTxdPool* gTxdPool; // 0xd14018

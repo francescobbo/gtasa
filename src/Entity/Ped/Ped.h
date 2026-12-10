@@ -22,6 +22,7 @@ public:
     static void* operator new(size_t size);                                                                   // 0x600990 the ped pool, next free slot (size ignored)
     static void* operator new(size_t size, int handle);                                                     // 0x6009a0 the ped pool slot of a handle
     bool Func_5fa440(CEntity* e);                                                                             // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
+    float Func_5fabe0();                                                                                     // 0x5fabe0 returns m_vecFrictionMoveSpeed.z
     void Func_5fabf0(float a0);                                                                               // 0x5fabf0 m_vecTurnSpeed.y = a0 (no caller)
     float Func_5fac00(float a0);                                                                              // 0x5fac00 m_vecTurnSpeed.y += a0, returns it (no caller)
     void Func_5fac60(int a0);                                                                                 // 0x5fac60 m_pedStats = record a0 of the table at 0xc98f84 (no caller)
@@ -115,7 +116,9 @@ public:
     void DoPreRender();                                                                                      // 0x602990 per-frame pre-render (slot 17's body) (name from behaviour)
     int SaveWeaponAndSelectUnarmed();                                                                        // 0x602910 (name from behaviour)
     unsigned char GetCurrentWeaponSkill();                                                                   // 0x602970 the current weapon's skill (name from behaviour)
+    float GetAimingRotation();                                                                            // 0x6909d0 returns +0x55c
     void Func_6909e0(float v);                                                                               // 0x6909e0 sets field_560 (unreferenced)
+    float GetHeadingChangeRate();                                                                           // 0x6909f0 returns +0x560 (name inferred)
     void SetLook(float a0);                                                                              // 0x603e00 (gta-reversed, by behaviour)
     bool Func_5fb3e0(int a);                                                                                 // 0x5fb3e0
     bool IsAlive();                                                                                          // 0x5fbea0 (members failing it leave their group) (name from behaviour)

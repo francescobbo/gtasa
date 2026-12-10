@@ -101,10 +101,10 @@ extern char gClearColours[8];
 extern float gFov;
 char g_ccef35; // 0xccef35 (fade colour g)
 char g_ccef36; // 0xccef36 (fade colour b)
-char g_cceee0; // 0xcceee0
-char g_ca3c74; // 0xca3c74
-char g_ca3c75; // 0xca3c75
-unsigned g_ca3c78_54e; // 0xca3c78
+extern char g_cceee0; // 0xcceee0
+extern char g_ca3c74; // 0xca3c74
+extern char g_ca3c75; // 0xca3c75
+extern unsigned g_ca3c78_54e; // 0xca3c78
 unsigned g_946378_54e = 1750; // 0x946378 1750
 short g_bfff20_54e; // 0xbfff20
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260

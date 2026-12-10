@@ -486,7 +486,6 @@ void CMonsterTruck::PreRender() {
         float angle = (float)this->m_wMiscComponentAngle * g_94b3a4;
         SetComponentRotation(this->m_aCarNodes[22], 0, angle, true);
     }
-    // shortcut: trailing call to 0x5b1130 (dtor of an unidentified local with an EH frame) omitted
 }
 
 // 0x6fca90
@@ -654,30 +653,90 @@ CMonsterTruck::~CMonsterTruck() {}
 // 0x6fd070
 // draft: suspension and wheel contact pass (vtable slot 70). Structure follows the asm, not matched.
 void CMonsterTruck::Vfunc70() {
-    float rest[4][3]; // ebp-0xdc: frame offsets per wheel, scaled
-    float rel[4][3];  // ebp-0x7c: wheel points relative to the centre
+    float spring[4];
+    CVector rest[4]; // frame direction per wheel
+    CVector speed[4]; // relative velocity at each contact point
+    CVector rel[4]; // wheel points relative to this vehicle
     CVector* frame = &this->m_matrix->at;
     for (int i = 0; i < 4; i++) {
-        rest[i][0] = frame->x * (float)-1.0;
-        rest[i][1] = frame->y * (float)-1.0;
-        rest[i][2] = frame->z * (float)-1.0;
-        CVector* wheel = &this->m_wheelColPoint[i].point;
+        rest[i].x = frame->x * (float)-1.0;
+        rest[i].y = frame->y * (float)-1.0;
+        rest[i].z = frame->z * (float)-1.0;
         if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
             CVector* centre = GetPosition();
-            rel[i][0] = wheel->x - centre->x;
-            rel[i][1] = wheel->y - centre->y;
-            rel[i][2] = wheel->z - centre->z;
+            CVector* point = &this->m_wheelColPoint[i].point;
+            rel[i].x = point->x - centre->x;
+            rel[i].y = point->y - centre->y;
+            rel[i].z = point->z - centre->z;
         } else {
-            rel[i][0] = rel[i][1] = rel[i][2] = 0.0f;
+            rel[i].x = rel[i].y = rel[i].z = 0.0f;
         }
     }
     for (int i = 0; i < 4; i++) {
         if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
-            float push = (this->field_998 * g_94b3e0);
-            float* spring = &this->m_wheelColPoint[i].point.z;
-            ApplySpringCollision(push, (CVector*)rest[i], (CVector*)rel[i], push, 0.0f, (CVector*)spring, rest[i]);
+            float bias = this->m_pHandling->m_fSuspensionBiasBetweenFrontAndRear;
+            if (i == 1 || i == 3)
+                bias = 1.0f - bias;
+            ApplySpringCollision(this->m_pHandling->m_fSuspensionForceLevel,
+                                 &rest[i], &rel[i],
+                                 this->m_fWheelsSuspensionCompression[i], bias,
+                                 &this->m_wheelColPoint[i].normal, &spring[i]);
         }
-        this->m_wheelPosition[i] = rest[i][1];
+    }
+
+    for (int i = 0; i < 4; i++) {
+        CVector tmp;
+        CVector* velocity = GetSpeedAtPoint(&tmp, rel[i]);
+        speed[i] = *velocity;
+
+        CPhysical* other = (CPhysical*)this->m_apWheelCollisionEntity[i];
+        if (other) {
+            velocity = other->GetSpeedAtPoint(&tmp, this->m_vWheelCollisionPos[i]);
+            speed[i].x -= velocity->x;
+            speed[i].y -= velocity->y;
+            speed[i].z -= velocity->z;
+        }
+
+        CVector* normal = &this->m_wheelColPoint[i].normal;
+        if (this->m_fWheelsSuspensionCompression[i] < 1.0f && 0.35f < normal->z) {
+            rest[i].x = -normal->x;
+            rest[i].y = -normal->y;
+            rest[i].z = -normal->z;
+        }
+    }
+
+    for (int i = 0; i < 4; i++) {
+        if (this->m_fWheelsSuspensionCompression[i] < 1.0f)
+            ApplySpringDamping(this->m_pHandling->m_fSuspensionDampingLevel, spring[i],
+                               &rest[i], &rel[i], &speed[i]);
+    }
+
+    for (int i = 0; i < 4; i++) {
+        float compression = this->m_fWheelsSuspensionCompression[i];
+        CEntity* entity = this->m_apWheelCollisionEntity[i];
+        if (!(compression < 1.0f) || !entity || (entity->m_typeStatus & 7) != 2)
+            continue;
+
+        CVehicle* vehicle = (CVehicle*)entity;
+        CColPoint* col = &this->m_wheelColPoint[i];
+        if (compression < 0.5f) {
+            vehicle->VehicleDamage((1.0f - compression) * this->m_mass,
+                                   col->field_24[0], this, &col->point, &col->normal, 49);
+        }
+
+        if (col->normal.z > 0.5f) {
+            CVector* vehiclePosition = vehicle->GetPosition();
+            CVector point;
+            point.x = col->point.x - vehiclePosition->x;
+            point.y = col->point.y - vehiclePosition->y;
+            point.z = col->point.z - vehiclePosition->z;
+            float forceScale = g_94b3e0 * (1.0f - compression) * vehicle->m_mass;
+            CVector force;
+            force.x = col->normal.x * forceScale;
+            force.y = col->normal.y * forceScale;
+            force.z = col->normal.z * forceScale;
+            vehicle->ApplyForce(force, point, true);
+        }
     }
 }
 

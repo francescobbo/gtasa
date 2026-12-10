@@ -321,6 +321,9 @@ extern float g_cdb2b4;
 extern float g_94d3ac;
 extern float g_cdb328;
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+char g_cdb1eb; // 0xcdb1eb
+unsigned char g_cdb201_d; // 0xcdb201
 float gHeatHazeAmount_cdb1f8_pfx; // 0xcdb1f8 (one name: 0x743b00 inlines 0x73fcc0's store)
 char gPfxFade; // 0xcdb1ea
 int g_94d224 = 170; // 0x94d224
@@ -331,9 +334,9 @@ int gD_94d218 = 150; // 0x94d218
 int gRandom3Min = 6; // 0x94d21c lower bound of the third random value
 int gRandom3Max = 10; // 0x94d220 upper bound
 int gD_cdb1f0; // 0xcdb1f0
-int gD_cdad38[180]; // 0xcdad38
-int gD_cdaa68[180]; // 0xcdaa68
-int gD_cda798[180]; // 0xcda798
+extern int gD_cdad38[180]; // 0xcdad38
+extern int gD_cdaa68[180]; // 0xcdaa68
+extern int gD_cda798[180]; // 0xcda798
 float g_94d1ec[4] = {1.0f, 0.0f, 0.0f, 1.0f}; // 0x94d1ec infrared light colour (rgba)
 char gAlphaMaskMode_cdb1e9_740; // 0xcdb1e9
 int gRadUOff_94d248_741 = 2; // 0x94d248
@@ -346,12 +349,12 @@ CSpeedFxStep gSpeedFxTable_94d2b8_7423[7] = {{0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {
 unsigned char gSpeedFxAlpha_94d230_7423 = 36; // 0x94d230
 short gQuadIndices_94d29c[6] = {0, 1, 2, 0, 2, 3}; // 0x94d29c
 float gInfraredBlur_94d1e8 = 0.003f; // 0x94d1e8
-int gNoiseSeedCount_cdb23c; // 0xcdb23c
+extern int gNoiseSeedCount_cdb23c; // 0xcdb23c
 float gSpeedFxRadius_cdb214; // 0xcdb214
 float gSpeedFxAngle_cdb20c; // 0xcdb20c
 char gPfxDisabled_cdb1fd; // 0xcdb1fd
-unsigned gPfxInit_cdb250; // 0xcdb250 (bit 0: 0xcdb24c set)
-float gPfxPedValue_cdb24c; // 0xcdb24c
+extern unsigned gPfxInit_cdb250; // 0xcdb250 (bit 0: 0xcdb24c set)
+extern float gPfxPedValue_cdb24c; // 0xcdb24c
 float gPfxPedMax = 0.35f; // 0x94d294
 float g_94d290 = 0.0005f; // 0x94d290
 float g_94d298 = 1.0f; // 0x94d298
@@ -377,25 +380,25 @@ int gRadArg2_94d238 = 2; // 0x94d238
 int gRadArg3_94d23c = 1; // 0x94d23c
 int gRadArg4_94d244 = 35; // 0x94d244
 char g_cdb1ff; // 0xcdb1ff
-int gRainGrainLevel_cdb248; // 0xcdb248
-char gGrain_cdb1da; // 0xcdb1da
+extern int gRainGrainLevel_cdb248; // 0xcdb248
+extern char gGrain_cdb1da; // 0xcdb1da
 int gGrainAlpha_94d1c4 = 64; // 0x94d1c4
-float gHeatHazeTc_d0d02c; // 0xd0d02c
-float gHeatHazeTcAmount_d0d028; // 0xd0d028
+extern float gHeatHazeTc_d0d02c; // 0xd0d02c
+extern float gHeatHazeTcAmount_d0d028; // 0xd0d028
 float gUnderWaterLevel = 0.535f; // 0x94d274
 char gUnderWaterFade_94d236 = 1; // 0x94d236
 float gUnderWaterFadeDist_94d270 = 90.0f; // 0x94d270
 unsigned gUnderWaterCol_94d26c = 0x40404040; // 0x94d26c
-float gUnderWaterTime_cdb244; // 0xcdb244
+extern float gUnderWaterTime_cdb244; // 0xcdb244
 float gUnderWaterXScale_94d25c = 4.0f; // 0x94d25c
 float gUnderWaterYScale_94d260 = 24.0f; // 0x94d260
 int gUnderWaterN_94d258 = 64; // 0x94d258
 float gUnderWaterA_94d264 = 0.0015f; // 0x94d264
 float gUnderWaterB_94d268 = 0.04f; // 0x94d268
-char g_d16229; // 0xd16229
+extern char g_d16229; // 0xd16229
 char gPhotoFlag; // 0xcdb1fe
-char gPhotoPending_cdb241; // 0xcdb241
-char gPhotoSave_cdb240; // 0xcdb240
+extern char gPhotoPending_cdb241; // 0xcdb241
+extern char gPhotoSave_cdb240; // 0xcdb240
 int gShadowGradientFrom_94d360 = 128; // 0x94d360
 int gShadowGradientTo_94d364 = 64; // 0x94d364
 

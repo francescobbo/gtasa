@@ -72,7 +72,6 @@ static float BitsFloat(int i) {
 }
 void StreamSpecialPeds(int a0);                        // 0x40cc20
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
@@ -137,6 +136,9 @@ void InteriorGroup_c::Func_5aa7d0(CPed* a0) {
 
 // 0x5aa800
 CEntity* InteriorGroup_c::GetEntity() { return Entity(); }
+
+// 0x5aa810
+CEntryExit* InteriorGroup_c::GetEntryExit() { return m_EnEx; }
 
 // 0x5aa200
 void InteriorGroup_c::AddInterior(Interior_c* r) {
@@ -224,7 +226,7 @@ void InteriorGroup_c::RemovePed(CPed* param_2) {
     while ((*piVar1 == 0 || (*piVar1 != param_2))) {
         iVar2 = iVar2 + 1;
         piVar1 = piVar1 + 1;
-        if (0xf < iVar2) {
+        if (iVar2 >= 0x10) {
             return;
         }
     }

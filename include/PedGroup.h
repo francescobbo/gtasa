@@ -16,11 +16,17 @@ struct CPedTaskPair {
     CPedTaskPair(CPed* ped, CTask* task, int field8); // 0x605a20 (field_c and field_10 cleared)
     void SetTask(CTask* t); // 0x605a90 deletes the old task
     void Flush();           // 0x605ac0
+    CTask* Func_605a50();   // 0x605a50 returns +0x4
+    int Func_605a60();      // 0x605a60 returns +0x8
+    int Func_605a70();      // 0x605a70 reads the dword at +0x10
     CPed* ped;              // +0x0
     CTask* task;            // +0x4 owned
     int field_8;            // +0x8 -1 when clear
     int field_c;            // +0xc
-    char field_10;          // +0x10
+    union {
+        char field_10;      // +0x10, cleared as a byte by the ctor
+        int field_10_dword; // +0x10, read as a dword by 0x605a70
+    };
 };
 typedef char CPedTaskPair_size_check[sizeof(CPedTaskPair) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -57,7 +63,7 @@ public:
     CPedGroupIntelligence();                                                             // 0x6129f0
     void Flush();                                                                        // 0x612da0
     void Func_612d90(int a0);                                                            // 0x612d90 sets field_298
-    int AddEvent(CEvent* e);                                                             // 0x612ef0
+    bool AddEvent(CEvent* e);                                                            // 0x612ef0
     void SetDefaultTaskAllocatorType(int t);                                             // 0x617720
     void SetTask_612fe0(CPed* p, CTask* t, CPedTaskPair* pairs, int slot, bool force);   // 0x612fe0 a copy of t for p's pair (kept when force is clear and the type is the same)
     void Func_6132f0();                                                                  // 0x6132f0

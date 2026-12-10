@@ -283,25 +283,22 @@ void __stdcall Func_441d30(CPed* ped) {
 // 0x442170
 CEntity* Func_442170(CEntryExit* ee, float radius) {
     float bestDist = radius;
-    float center[3];
-    center[0] = (ee->m_entranceRect.right + ee->m_entranceRect.left) * 0.5;
-    center[1] = (ee->m_entranceRect.top + ee->m_entranceRect.bottom) * 0.5;
-    center[2] = ee->m_entranceZ;
+    CVector center;
+    center.x = (ee->m_entranceRect.right + ee->m_entranceRect.left) * 0.5;
+    center.y = (ee->m_entranceRect.top + ee->m_entranceRect.bottom) * 0.5;
+    center.z = ee->m_entranceZ;
     CEntity* entities[100];
     CEntity* best = 0;
     short count;
-    FindObjectsInRange_57dc80((CVector*)center, radius, false, &count, 100, entities, false, false, false, true, false);
+    FindObjectsInRange_57dc80(&center, radius, false, &count, 100, entities, false, false, false, true, false);
     while (count != 0) {
         --count;
         CEntity* ce = entities[count];
         // the original reads the byte at +0x40, m_physicalFlags' low byte (bit 5)
         if ((((CPhysical*)ce)->m_physicalFlags & 0x20) != 0) {
-            float* pos = (ce->m_matrix != 0) ? &ce->m_matrix->pos.x : &ce->m_placement.x;
-            CVector d;
-            d.x = center[0] - pos[0];
-            d.y = center[1] - pos[1];
-            d.z = center[2] - pos[2];
-            float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+            CVector* pos = ce->m_matrix ? &ce->m_matrix->pos : ce->m_placement.GetPos();
+            CVector d = center - *pos;
+            float dist = d.Magnitude();
             if (dist < bestDist) {
                 bestDist = dist;
                 best = ce;

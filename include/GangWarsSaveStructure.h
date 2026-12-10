@@ -12,13 +12,14 @@ public:
     int field_c;            // +0xc zone info index of 0x9e262c, or -1
     int field_10;           // +0x10 navigation zone index of 0x9e2628, or -1
     CVector StartCoors;     // +0x14 0x9e2648, the player's position when the offensive war started (0x448f50; copied as three dwords)
-    int field_20[6];        // +0x20 0x9e2624, 0x9e25f0, 0x9e25f8, 0x9e25f4, 0x9e25ec, 0x9e25e8
+    int field_20[5];        // +0x20 0x9e2624, 0x9e25f0, 0x9e25f8, 0x9e25f4, 0x9e25ec
+    float field_34;         // +0x34 0x9e25e8 (FLD/FSTP, not integer conversion)
     CVector PointOfAttack;       // +0x38 the attack position (0x9e2654, 0x9e2658, 0x9e265c: copied as three dwords, 0x5ee1d2..) (gta-reversed, by use)
     int field_44;           // +0x44 0x9e25e4
     int RadarBlip;           // +0x48 0x9e2638 (gta-reversed, by use)
     unsigned char field_4c; // +0x4c 0x9e2632
     char pad_4d[3];
-    int field_50; // +0x50 0x9e263c
-    int field_54; // +0x54 0x9e2620
+    float field_50; // +0x50 0x9e263c
+    float field_54; // +0x54 0x9e2620
 };
 typedef char CGangWarsSaveStructure_size_check[sizeof(CGangWarsSaveStructure) == 0x58 || sizeof(void*) != 4 ? 1 : -1];

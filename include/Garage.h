@@ -46,6 +46,8 @@ public:
     void OpenThisGarage();                                        // 0x44ac40 door state 0, 2 or 5 becomes 3
     void CloseThisGarage();                                        // 0x44ac60 door state 1 or 3 becomes 2
     void Func_449f40(unsigned char a0);                        // 0x449f40 m_doorState = a0
+    unsigned char Func_449f50();                                // 0x449f50 m_doorState
+    int Func_44b760();                                          // 0x44b760 result selected from m_nType
 
     CVector m_vPosn;         // +0x0 corner (x, y, bottom z)
     CVector2D m_vDirectionA; // +0xc first edge direction (normalised)

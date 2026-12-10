@@ -94,6 +94,16 @@ void CPedIntelligence::Func_41cda0(CEvent* param_2, bool param_3) {
     return;
 }
 
+// 0x41cd90
+CTask* CTaskComplexSequence::Func_41cd90() {
+    return tasks[0];
+}
+
+// 0x41cdb0
+void CTaskComplexSequence::Func_41cdb0() {
+    *((unsigned char*)&m_RepeatMode) |= 2;
+}
+
 float Func_634b00(float a0, float a1); // 0x634b00
 
 // 0x41cdd0

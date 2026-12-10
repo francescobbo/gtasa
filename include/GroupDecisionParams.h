@@ -4,7 +4,10 @@
 class CGroupDecisionParams {
 public:
     void Func_61aa60(int a0);
+    bool Func_61aa70(); // advances +0, wrapping after +4; returns whether the old value was zero
     void Func_61aa90(int a0);
+    int Func_61ab70() const; // 0x61ab70 returns +4
+    int Func_61abd0() const; // 0x61abd0 returns +0x10
     void Func_61abc0(int a0);
     void Func_61ac90(char a0, char a1, char a2);
     int field_0;   // +0x0

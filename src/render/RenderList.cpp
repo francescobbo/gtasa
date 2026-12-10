@@ -1309,3 +1309,8 @@ int Func_56ae40(CEntity** outEntities, float dist, RwMatrix* matrix) {
     ScanPolygon(tri, 3, matrix ? Func_569620 : Func_5696b0);
     return (int)(gEntityOut_c09aa4 - outEntities);
 }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x56bec0
+void* __fastcall Func_56bec0(void* self) { return self; }

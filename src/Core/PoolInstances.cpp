@@ -215,11 +215,17 @@ template GamePool<CCutsceneObject>::~GamePool();
 // 0x5653e0 target: ??1?$GamePool@VCPtrNode@@@@QAE@XZ
 template GamePool<CPtrNode>::~GamePool();
 
+// 0x565420 target: ?CountUsed@?$GamePool@VCPtrNode@@@@QAEHXZ
+template int GamePool<CPtrNode>::CountUsed();
+
 // 0x565440 target: ??0?$GamePool@VCPtrNodeDouble@@@@QAE@IH@Z
 template GamePool<CPtrNodeDouble>::GamePool(unsigned int count, int); // CPtrNodeDoublePool
 
 // 0x5654a0 target: ??1?$GamePool@VCPtrNodeDouble@@@@QAE@XZ
 template GamePool<CPtrNodeDouble>::~GamePool();
+
+// 0x5654e0 target: ?CountUsed@?$GamePool@VCPtrNodeDouble@@@@QAEHXZ
+template int GamePool<CPtrNodeDouble>::CountUsed();
 
 // 0x565500 target: ??0?$GamePool@VCEntryInfoNode@@@@QAE@IH@Z
 template GamePool<CEntryInfoNode>::GamePool(unsigned int count, int); // CEntryInfoNodePool
@@ -233,41 +239,80 @@ template GamePool<CVehiclePoolSlot>::GamePool(unsigned int count, int); // CVehi
 // 0x565560 target: ??1?$GamePool@VCEntryInfoNode@@@@QAE@XZ
 template GamePool<CEntryInfoNode>::~GamePool();
 
+// 0x5655a0 target: ?CountUsed@?$GamePool@VCEntryInfoNode@@@@QAEHXZ
+template int GamePool<CEntryInfoNode>::CountUsed();
+
 // 0x565620 target: ??1?$GamePool@VCPed@@@@QAE@XZ
 template GamePool<CPed>::~GamePool();
+
+// 0x565660 target: ?CountUsed@?$GamePool@VCPed@@@@QAEHXZ
+template int GamePool<CPed>::CountUsed();
 
 // 0x565780 target: ??1?$GamePool@VCBuilding@@@@QAE@XZ
 template GamePool<CBuilding>::~GamePool();
 
+// 0x5657c0 target: ?CountUsed@?$GamePool@VCBuilding@@@@QAEHXZ
+template int GamePool<CBuilding>::CountUsed();
+
 // 0x5658e0 target: ??1?$GamePool@VCDummy@@@@QAE@XZ
 template GamePool<CDummy>::~GamePool();
+
+// 0x565920 target: ?CountUsed@?$GamePool@VCDummy@@@@QAEHXZ
+template int GamePool<CDummy>::CountUsed();
 
 // 0x5659a0 target: ??1?$GamePool@VCColModel@@@@QAE@XZ
 template GamePool<CColModel>::~GamePool();
 
+// 0x5659e0 target: ?CountUsed@?$GamePool@VCColModel@@@@QAEHXZ
+template int GamePool<CColModel>::CountUsed();
+
 // 0x565a60 target: ??1?$GamePool@UCTaskPoolSlot@@@@QAE@XZ
 template GamePool<CTaskPoolSlot>::~GamePool();
+
+// 0x565aa0 target: ?CountUsed@?$GamePool@UCTaskPoolSlot@@@@QAEHXZ
+template int GamePool<CTaskPoolSlot>::CountUsed();
 
 // 0x565b20 target: ??1?$GamePool@UCEventPoolSlot@@@@QAE@XZ
 template GamePool<CEventPoolSlot>::~GamePool();
 
+// 0x565b60 target: ?CountUsed@?$GamePool@UCEventPoolSlot@@@@QAEHXZ
+template int GamePool<CEventPoolSlot>::CountUsed();
+
 // 0x565be0 target: ??1?$GamePool@UCPointRoute@@@@QAE@XZ
 template GamePool<CPointRoute>::~GamePool();
+
+// 0x565c20 target: ?CountUsed@?$GamePool@UCPointRoute@@@@QAEHXZ
+template int GamePool<CPointRoute>::CountUsed();
 
 // 0x565ca0 target: ??1?$GamePool@VCPatrolRoute@@@@QAE@XZ
 template GamePool<CPatrolRoute>::~GamePool();
 
+// 0x565ce0 target: ?CountUsed@?$GamePool@VCPatrolRoute@@@@QAEHXZ
+template int GamePool<CPatrolRoute>::CountUsed();
+
 // 0x565d60 target: ??1?$GamePool@UCNodeRoute@@@@QAE@XZ
 template GamePool<CNodeRoute>::~GamePool();
+
+// 0x565da0 target: ?CountUsed@?$GamePool@UCNodeRoute@@@@QAEHXZ
+template int GamePool<CNodeRoute>::CountUsed();
 
 // 0x565e20 target: ??1?$GamePool@UCTaskAllocatorPoolSlot@@@@QAE@XZ
 template GamePool<CTaskAllocatorPoolSlot>::~GamePool();
 
+// 0x565e60 target: ?CountUsed@?$GamePool@UCTaskAllocatorPoolSlot@@@@QAEHXZ
+template int GamePool<CTaskAllocatorPoolSlot>::CountUsed();
+
 // 0x565ee0 target: ??1?$GamePool@VCPedIntelligence@@@@QAE@XZ
 template GamePool<CPedIntelligence>::~GamePool();
 
+// 0x565f20 target: ?CountUsed@?$GamePool@VCPedIntelligence@@@@QAEHXZ
+template int GamePool<CPedIntelligence>::CountUsed();
+
 // 0x565fa0 target: ??1?$GamePool@UCPedAttractorSlot@@@@QAE@XZ
 template GamePool<CPedAttractorSlot>::~GamePool();
+
+// 0x565fe0 target: ?CountUsed@?$GamePool@UCPedAttractorSlot@@@@QAEHXZ
+template int GamePool<CPedAttractorSlot>::CountUsed();
 
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
 void PrintBig(const char* text, unsigned time, unsigned short style); // 0x6ccc90

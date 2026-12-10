@@ -48,17 +48,16 @@ bool CTrailer::GetTowHitchPos(CVector* out, bool flag, CVehicle* other) {
 
 // 0x704090
 bool CTrailer::BreakTowLink() {
-    CVehicle** slot = &m_pTowingVehicle;
-    if (*slot != 0) {
-        (*slot)->GetVehicleAudio().AddAudioEvent(0x72, 0.0f);
+    if (m_pTowingVehicle != 0) {
+        m_pTowingVehicle->GetVehicleAudio().AddAudioEvent(0x72, 0.0f);
     }
-    if (*slot != 0) {
-        if ((*slot)->m_pVehicleBeingTowed != 0) {
-            (*slot)->m_pVehicleBeingTowed->CleanUpOldReference((CEntity**)&(*slot)->m_pVehicleBeingTowed);
-            (*slot)->m_pVehicleBeingTowed = 0;
+    if (m_pTowingVehicle != 0) {
+        if (m_pTowingVehicle->m_pVehicleBeingTowed != 0) {
+            m_pTowingVehicle->m_pVehicleBeingTowed->CleanUpOldReference((CEntity**)&m_pTowingVehicle->m_pVehicleBeingTowed);
+            m_pTowingVehicle->m_pVehicleBeingTowed = 0;
         }
-        ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
-        *slot = 0;
+        ((CEntity*)m_pTowingVehicle)->CleanUpOldReference((CEntity**)&m_pTowingVehicle);
+        m_pTowingVehicle = 0;
     }
     unsigned char type = m_typeStatus >> 3;
     if (type != 10 && type != 11) return false;

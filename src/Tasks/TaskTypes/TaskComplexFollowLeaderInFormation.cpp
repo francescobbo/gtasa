@@ -448,7 +448,7 @@ CTask* CTaskComplexFollowPedFootsteps::CreateFirstSubTask(CPed* p) {
     CVector* o = Pos_6c3(ped);
     CVector* t = Pos_6c3((CEntity*)m_TargetPed);
     CVector d = V3(t->x - o->x, t->y - o->y, t->z - o->z);
-    if (1.4f < d.MagnitudeSqr())
+    if (d.MagnitudeSqr() > 1.4f)
         return CreateSubTask(907, ped);
     return CreateSubTask(203, ped);
 }
@@ -593,25 +593,25 @@ void CVehicleSlotPoint::Func_6c4140(CPed* ped, CEntity* veh, CVector* out) {
         fwd = m->up;
         right = m->right;
     }
-    CColModel box = *gModelInfos[veh->m_modelIndex]->m_pColModel; // only the box is copied
+    CColModel* box = gModelInfos[veh->m_modelIndex]->m_pColModel;
     float f;
     CVector p;
     if (field_4 < 3) {
-        f = box.m_vecMin.x - 0.5;
+        f = box->m_vecMin.x - 0.5;
         p = V3(right.x * f + pos.x, pos.y + right.y * f, pos.z + right.z * f);
         if (field_4 == 0)
-            f = 0.5 * box.m_vecMax.y;
+            f = 0.5 * box->m_vecMax.y;
         else if (field_4 == 2)
-            f = 0.5 * box.m_vecMin.y;
+            f = 0.5 * box->m_vecMin.y;
         else
             goto done;
     } else {
-        f = box.m_vecMax.x + 0.5;
+        f = box->m_vecMax.x + 0.5;
         p = V3(right.x * f + pos.x, right.y * f + pos.y, right.z * f + pos.z);
         if (field_4 == 3)
-            f = 0.5 * box.m_vecMax.y;
+            f = 0.5 * box->m_vecMax.y;
         else if (field_4 == 5)
-            f = 0.5 * box.m_vecMin.y;
+            f = 0.5 * box->m_vecMin.y;
         else
             goto done;
     }

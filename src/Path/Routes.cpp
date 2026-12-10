@@ -326,3 +326,7 @@ void CCamera::Func_468390(char a0) {
 
 // 0x4683b0
 void CCameraCutFlags::Func_4683b0(float a0) { field_24 = a0; }
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x4682b0
+unsigned Func_4682b0() { return 0; }

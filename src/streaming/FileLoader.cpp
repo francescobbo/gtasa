@@ -1543,12 +1543,12 @@ void Load2dEffect_5d2050(const char* l) {
     PopCurrentTxd();
 }
 
-CDirectory* g_95c4c8;                                      // 0x95c4c8 directory entries without a model
+extern CDirectory* g_95c4c8;                               // 0x95c4c8 directory entries without a model
 extern CStreamedScripts gStreamedScripts;                  // 0xabf4d0
 extern unsigned gImgPositions_95c874[6];                   // 0x95c874: same declaration as Streaming.cpp
 extern unsigned gImgSize;                                  // 0x95c850: size of GTA3.IMG (bytes, then sectors)
 extern int gImgLastPos;                                    // 0x95c84c
-int gMaxEntrySize;                                         // 0x95c88c largest entry (sectors)
+extern int gMaxEntrySize;                                  // 0x95c88c largest entry (sectors)
 DWORD GetFileSizeSlot0();                                  // 0x4063e0
 void AddVehicleRemapTxd_4d36b0(const char* txd, int slot); // 0x4d36b0
 int FindColSlot_41b0e0(const char*);                       // 0x41b0e0
@@ -1764,23 +1764,23 @@ extern CIdList gLoadedVehicles;                           // 0x95c80c
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
 extern CStreamingInfo* gLoadedList;                               // 0x95c848
 extern CStreamingInfo* g_95c844;                                  // 0x95c844
-int g_95c788_5d3;                                                 // 0x95c788
-int g_95c784_5d3;                                                 // 0x95c784
+extern int g_95c788_5d3;                                          // 0x95c788
+extern int g_95c784_5d3;                                          // 0x95c784
 extern char gIplLoadingDisabled;                                  // 0x95c796
 extern int gChannelError;                                         // 0x95c780
 extern char gLoadingBigModel;                                     // 0x95c4cc
 extern char g_95c4cd_40c6;                                        // 0x95c4cd
 extern char g_95c4ce;                                             // 0x95c4ce
-char g_95c4cf;                                                    // 0x95c4cf
+extern char g_95c4cf;                                             // 0x95c4cf
 extern int gNumPedModels;                                         // 0x95c79c
 extern int gPedModelSlots[8];                                     // 0x95c7e8
 extern int gGroupCursor[18];                                      // 0x95c7a0
 extern int g_95c808;                                              // 0x95c808
 extern short gGangPedsLoaded;                                     // 0x95c798
-int g_95c790_5d3;                                                 // 0x95c790
+extern int g_95c790_5d3;                                          // 0x95c790
 extern int gNumPriorityRequests;                                  // 0x95c78c
 extern int g_914078;                                              // 0x914078
-int g_9dd094_5d3;                                                 // 0x9dd094
+extern int g_9dd094_5d3;                                          // 0x9dd094
 extern CLinkList<CEntity*> gRwObjectList;                         // 0x9dd0b8
 void LoadCdDirectory_5d2be0();                                    // 0x5d2be0
 CEntity* LoadObjectInstance(const char* line);                    // 0x548620: inst line -> entity
@@ -2071,7 +2071,7 @@ void LoadLevel_5d3d30(const char* file) {
             }
             LoadingScreenFile_5cddb0(name);
             LoadScene_5d3370(name);
-        } else if (!strncmp(l, "SPLASH", 6)) {
+        } else if (!strncmp("SPLASH", l, 6)) {
             // the original calls strncmp here and does nothing with the result (both outcomes go on to the next line)
         }
     }

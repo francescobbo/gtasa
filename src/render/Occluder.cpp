@@ -20,6 +20,8 @@
 #include "Zone.h"
 #include "AEAudioGameState.h"
 #include "Occluder.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+float gShakeStrength; // 0xcd4240
 short gOccluderListHead_94d168 = -1; // 0x94d168
 
 // Boundary: unproven: objmap low confidence (0x73be00-0x73e810). Occluders: COccluder / CActiveOccluder (names as in gta-reversed, by behaviour; see include/Occluder.h). Kept as one object.

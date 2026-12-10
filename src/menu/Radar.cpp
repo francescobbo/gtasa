@@ -639,7 +639,6 @@ float Func_561100(int player);                                                  
 float g_c36488; // 0xc36488 radar rotation (cos?)
 float g_c3648c; // 0xc3648c radar rotation (sin?)
 float gRadarAngle; // 0xc36490 radar angle
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 extern CIm2DVertex gSpriteVerts[8];                                            // 0xd0bac0
 extern float gSpriteNearZ;                                                     // 0xd0bab8
@@ -2117,7 +2116,7 @@ unsigned char Func_5a1dd0(int* param_1, int* param_2) {
     if (*param_1 < 0) {
         *param_1 = 0;
     } else {
-        if (*param_1 < 0xc) goto LAB_005a1df3;
+        if (*param_1 <= 0xb) goto LAB_005a1df3;
         *param_1 = 0xb;
     }
     uVar1 = 1;
@@ -2239,7 +2238,7 @@ void Func_5a1eb0() {
         uVar2 = 0;
         piVar3 = piVar1;
         do {
-            if (((local_8 < 0x2d) && (uVar2 < 0xc)) && (*piVar3 != -1)) {
+            if (((local_8 <= 0x2c) && (uVar2 <= 0xb)) && (*piVar3 != -1)) {
                 RemoveModel_408cd0((*piVar3 + 20000));
             }
             uVar2 = uVar2 + 1;
@@ -2247,7 +2246,7 @@ void Func_5a1eb0() {
         } while ((int)uVar2 < 0xc);
         local_8 = local_8 + 4;
         piVar1 = piVar1 + 1;
-    } while (piVar1 < gRadarTxds_c365f8 + 12);
+    } while ((intptr_t)piVar1 < (intptr_t)(gRadarTxds_c365f8 + 12));
     return;
 }
 
@@ -2329,12 +2328,12 @@ void Func_5a2c00() {
         unsigned y = 0;
         int* piVar4 = piVar1;
         do {
-            if (local < 0x2d && y < 12 && *piVar4 != -1)
+            if (local <= 0x2c && y <= 11 && *piVar4 != -1)
                 RemoveModel_408cd0(*piVar4 + 20000);
             y++;
             piVar4 += 12;
         } while ((int)y < 12);
         local += 4;
         piVar1++;
-    } while (piVar1 < gRadarTxds_c365f8 + 12);
+    } while ((intptr_t)piVar1 < (intptr_t)(gRadarTxds_c365f8 + 12));
 }

@@ -3010,3 +3010,17 @@ int GetNumMainAssocs_4e0ae0(void* clump) {
 // 0x899d60 target: ??__EgAnimations@@YAXXZ
 // 0x89d510 target: ??__FgAnimations@@YAXXZ
 CAnimBlendHierarchy gAnimations[2500]; // 0xbc6130
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x4db9d0
+void* __fastcall Func_4db9d0(void* self) { return self; }
+
+// 0x4de040
+void* __fastcall Func_4de040(void* self) { return self; }
+
+// 0x4de050
+void* __fastcall Func_4de050(void* self) { return self; }
+
+// 0x4de1d0
+void* __fastcall Func_4de1d0(void* self) { return self; }

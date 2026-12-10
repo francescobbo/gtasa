@@ -96,6 +96,12 @@
 #include "CPathSearchLink.h"
 #include "RunningScript.h"
 #include "Font.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+char gNoResprayCharge_9e3a76; // 0x9e3a76
+int g_9e3a7c_44a[4]; // 0x9e3a7c
+int g_9e3a8c_44a; // 0x9e3a8c
+int g_9e3a90_44a; // 0x9e3a90
+int g_9e3a94_44a; // 0x9e3a94
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
@@ -475,6 +481,9 @@ void CAEAudioEntity::Func_449f30() { this->~CAEAudioEntity(); }
 
 // 0x449f40
 void CGarage::Func_449f40(unsigned char a0) { m_nDoorState = a0; }
+
+// 0x449f50
+unsigned char CGarage::Func_449f50() { return m_nDoorState; }
 // 0x449f70
 unsigned* Func_449f70(int a0) { return &gCarColours[a0]; }
 
@@ -1048,6 +1057,10 @@ bool CGarage::IsPointInsideGarage(CVector pos, float margin) {
         return false;
     return true;
 }
+
+// The return selects 2 for type 0x10 and 4 for every other type.
+// 0x44b760
+int CGarage::Func_44b760() { return m_nType == 0x10 ? 2 : 4; }
 
 // 0x44b770
 void Func_44b770(CAutomobile* param_1) {

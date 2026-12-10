@@ -90,8 +90,8 @@ The goal is our own exe running the original game path ("until CJ rides a BMX").
 `CRASH`, `HANG`, milestones `FIRST_FRAME`/`FIRST_PRESENT`) → write the function / fix the bug → repeat.
 - What the original runs, in order: `build/trace/coverage.tsv` (`python3 -I tools/trace/run.py`). Write
   functions in first-hit order; Ghidra drafts: `./decomp` (or pre-generate into `build/drafts/`).
-- Behavioural code is fine while bringing up; it must be faithful to the asm (no shortcuts that change
-  behaviour; unwritten branches call `gta_missing_at(<asm addr>)`). Unneeded subsystems can be SHIMmed in
+- Behavioural code is fine while bringing up; implement its branches faithfully from the asm, including
+  original bugs (with `// sic`), and preserve behavior. Unneeded subsystems can be SHIMmed in
   `tools/exe/build.py` (listed, logged), never stubbed in `src/`.
 - Script commands: the interpreter is lazy (each dispatcher keeps the original case labels); decode which
   opcodes a path needs with `tools/scm/` instead of discovering them one run at a time.

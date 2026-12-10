@@ -1360,6 +1360,16 @@ void CPedIK::PitchForSlope() {
 // 0x61aa60
 void CGroupDecisionParams::Func_61aa60(int a0) { field_4 = a0; }
 
+// 0x61aa70
+bool CGroupDecisionParams::Func_61aa70() {
+    bool wasZero = false;
+    if (field_0 == 0)
+        wasZero = true;
+    if (++field_0 > field_4)
+        field_0 = 0;
+    return wasZero;
+}
+
 // 0x61aa90
 void CGroupDecisionParams::Func_61aa90(int a0) { field_0 = a0; }
 
@@ -1396,8 +1406,14 @@ bool Func_61ab30(int type) { return (unsigned)(type - 7) <= 9; }
 // 0x61ab50
 bool CEventHandler::HasEventOfType_61ab50(int type) { return history.HasEventOfType(type); }
 
+// 0x61ab70
+int CGroupDecisionParams::Func_61ab70() const { return field_4; }
+
 // 0x61abc0
 void CGroupDecisionParams::Func_61abc0(int a0) { field_10 = a0; }
+
+// 0x61abd0
+int CGroupDecisionParams::Func_61abd0() const { return field_10; }
 
 // 0x61ac90
 void CGroupDecisionParams::Func_61ac90(char a0, char a1, char a2) {
@@ -1732,3 +1748,23 @@ float g_c96778 = g_945644 * 10.0; // 0xc96778
 float g_945710 = 0.0004f; // 0x945710
 // 0x89bbe0 target: ??__Eg_c97e24@@YAXXZ
 float g_c97e24 = g_945710 * 10.0; // 0xc97e24
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x61abf0
+void* __fastcall Func_61abf0(void* self) { return self; }
+
+// 0x61ac50
+void* __fastcall Func_61ac50(void* self) { return self; }
+
+// 0x61ac80
+void* __fastcall Func_61ac80(void* self) { return self; }
+
+// 0x61acd0
+void* __fastcall Func_61acd0(void* self) { return self; }
+
+// 0x61ad00
+void* __fastcall Func_61ad00(void* self) { return self; }
+
+// 0x61ad40
+void* __fastcall Func_61ad40(void* self) { return self; }

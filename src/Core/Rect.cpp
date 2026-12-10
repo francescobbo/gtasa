@@ -11,6 +11,14 @@ CRect* CRect::Set(float l, float t, float r, float b) {
     return this;
 }
 
+// 0x4041e0
+void CRect::ResetEmpty() {
+    left = 1000000.0f;
+    top = 1000000.0f;
+    right = -1000000.0f;
+    bottom = -1000000.0f;
+}
+
 // 0x404200
 CRect* CRect::Include(const CRect* r) {
     if (r->left < left)
@@ -43,3 +51,7 @@ bool CRect::Func_404290(const float* p0) {
 bool CRect::IsPointInside(float* p, float margin) {
     return left - margin <= p[0] && p[0] <= right + margin && top - margin <= p[1] && p[1] <= bottom + margin;
 }
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+// 0x404340
+unsigned Func_404340() { return 0x100; }

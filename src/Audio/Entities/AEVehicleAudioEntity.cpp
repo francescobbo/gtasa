@@ -203,7 +203,7 @@ void CAEVehicleAudioEntity::UpdateGasPedalAudio(CVehicle* vehicle, int type) {
     } else {
         p = &((CAutomobile*)vehicle)->m_GasPedalAudioRevs;
     }
-    if (!(v <= *p)) {
+    if (v > *p) {
         if (*p + gGasPedalAudioRiseStep < v) {
             *p = *p + gGasPedalAudioRiseStep;
             return;

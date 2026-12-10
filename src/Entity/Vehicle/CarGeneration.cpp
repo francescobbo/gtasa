@@ -64,7 +64,7 @@
 #include "World.h"
 #include "Task.h"
 // definitions of globals that the original unit defined in its preamble
-int gLastCopCar_9e0bf8; // 0x9e0bf8
+extern int gLastCopCar_9e0bf8; // 0x9e0bf8
 struct CZone* gPlayerZone; // 0xc98fd4
 
 

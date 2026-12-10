@@ -69,6 +69,24 @@
 #include "World.h"
 #include "Weather.h"
 #include "events/EventClasses.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+char g_d0d000; // 0xd0d000
+float gWetRoads_72f; // 0xd0d020
+float gHeatHazeTcAmount_d0d028; // 0xd0d028
+float gHeatHazeTc_d0d02c; // 0xd0d02c
+float gRainbow_d0d034; // 0xd0d034
+float gWaterWobble; // 0xd0d038
+float gWind_d0d03c; // 0xd0d03c
+float gWeatherC_d0d048; // 0xd0d048
+float gLowFog; // 0xd0d04c
+float gWeatherA; // 0xd0d050
+float gWeatherB; // 0xd0d054
+float g_d0d058; // 0xd0d058
+short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
+float gUnderWaterness; // 0xd0d07c
+float gCamWaterDepth; // 0xd0d080 camera depth under water
+float gWaterFogDensity_d0d088; // 0xd0d088
+float g_d0d090; // 0xd0d090
 CVector gWindDir; // 0xd0d098
 tWindModifier gWindModifiers_d0d110[16]; // 0xd0d110
 float gSunGlare; // 0xd0d030
@@ -2629,10 +2647,10 @@ CVector* CCullZone::Func_75fea0(CVector* out) {
 }
 
 // 0x760860
-unsigned char Func_760860() { return ((g_d13770 & 0x4) != 0); }
+unsigned char Func_760860() { return (((unsigned char)g_d13770 & 0x4) != 0); }
 
 // 0x760870
-unsigned char Func_760870() { return ((g_d13770 & 0x10) != 0); }
+unsigned char Func_760870() { return (((unsigned char)g_d13770 & 0x10) != 0); }
 
 
 // Reads a count, then that many geometries (each a chunk 0xf + RpGeometryStreamRead) into a new array.
@@ -2666,3 +2684,7 @@ IntArrayDraft* Func_760be0(IntArrayDraft* arr, RwStream* stream) {
     }
     return arr;
 }
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x760bd0
+char Func_760bd0() { return 1; }

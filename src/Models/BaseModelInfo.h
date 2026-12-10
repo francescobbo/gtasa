@@ -17,6 +17,9 @@ struct RpClump;
 struct RwObject;
 class CBaseModelInfo { // vtable 0x8a5714
 public:
+    unsigned GetNameKey_406f60(); // 0x406f60
+    CColModel* GetColModel_406fa0(); // 0x406fa0
+    RwObject* GetRwObject_406fc0(); // 0x406fc0
     CBaseModelInfo();      // 0x4cea20 (the derived constructors call it, never inline it)
     virtual ~CBaseModelInfo() {}                // slot 0: scalar deleting dtor 0x4ceac0 (the dtor itself is inline in every derived one)
     virtual CAtomicModelInfo* AsAtomicModelInfoPtr();       // 0x4cea50

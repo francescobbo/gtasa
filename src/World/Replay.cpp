@@ -56,6 +56,8 @@
 #include "tReplayBulletBlock.h"
 #include "World.h"
 #include "MenuMgr.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+char gReplayMode;          // 0xabaa48
 extern char gStatNameBuf[356]; // 0xbfe9b0 (Stats.cpp)
 extern int gPedTypeCounts_c9bf78[21]; // 0xc9bf78
 extern int gScreenW; // 0xca3db0
@@ -154,8 +156,8 @@ extern char gReplayMode;
 int g_9f7534_462; // 0x9f7534
 char* g_9f7538_462; // 0x9f7538
 char gDebugReplayKeys = 1; // 0x914ac4 (debug replay keys)
-short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
-char g_ce94e9; // 0xce94e9
+extern short gOldWeather; // 0xd0d070 (the record keeps the low bytes)
+extern char g_ce94e9; // 0xce94e9
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
 int g_9f7210[140]; // 0x9f7210
@@ -320,17 +322,42 @@ void CPhysical::SetTurnSpeed(float param_2, float param_3, float param_4) {
     m_vecTurnSpeed = v;
 }
 
+// Owner unknown: the original returns ECX unchanged and takes no stack args.
+// 0x45f550
+void* __fastcall Func_45f550(void* self, int) { return self; }
+
 // 0x45f570
 void CHashSlotAccessors::Func_45f570(float a0) { field_70 = a0; }
 
+// 0x45f580
+float CHashSlotAccessors::Func_45f580() { return field_70; }
+
 // 0x45f590
 void CHashSlotAccessors::Func_45f590(float a0) { field_74 = a0; }
+
+// 0x45f5a0
+float CHashSlotAccessors::Func_45f5a0() { return field_74; }
 
 // 0x45f5d0
 void CAnimBlendAssociation::Func_45f5d0(float a0) { blendAmount = a0; }
 
 // 0x45f5e0
 void CAnimBlendAssociation::Func_45f5e0(float a0) { speed = a0; }
+
+// 0x45f5f0
+float CAnimBlendAssociation::Func_45f5f0() { return speed; }
+
+// 0x45f600
+float CAnimBlendAssociation::Func_45f600() { return currentTime; }
+
+// 0x45f610
+int CAnimBlendAssociation::Func_45f610() { return animId; }
+
+// 0x45f620
+int CAnimBlendAssociation::Func_45f620() { return groupId; }
+
+// 0x45f630
+void CAnimBlendAssociation::Func_45f630() { callback = 0; }
 
 // 0x45f640
 CAnimBlendAssocGroup* Func_45f640(int a0) { return &gAnimAssocGroups[a0]; }
@@ -1697,7 +1724,7 @@ void RecordThisFrame_462de0() {
 void RecordVehicleDeleted(CVehicle* v) {
     if (gReplayMode != 0)
         return;
-    if ((unsigned)(g_9f7534_462 + 4) > 100000)
+    if ((unsigned)(g_9f7534_462 + 4) > 99984)
         Func_462d80();
     tReplayRemoveBlock* b = ReplayWriteCur<tReplayRemoveBlock>();
     b->type = 0xd;
@@ -1711,7 +1738,7 @@ void RecordVehicleDeleted(CVehicle* v) {
 void RecordPedDeleted(CPed* p) {
     if (gReplayMode != 0)
         return;
-    if ((unsigned)(g_9f7534_462 + 4) > 100000)
+    if ((unsigned)(g_9f7534_462 + 4) > 99984)
         Func_462d80();
     tReplayRemoveBlock* b = ReplayWriteCur<tReplayRemoveBlock>();
     b->type = 0xe;

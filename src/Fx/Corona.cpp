@@ -284,6 +284,10 @@ extern float g_cc60d4;
 extern float g_94c410;
 extern tUserList gScriptedUserLists[64];
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+unsigned char g_ccdfc8; // 0xccdfc8
+int g_00cceedc; // 0xcceedc
+char g_cceee0; // 0xcceee0
 RwTexture* gRoadSignFont_ccef0c; // 0xccef0c "roadsignfont" texture (particle txd)
 void* gRoadSignFontPixels_ccef10; // 0xccef10 its raster, locked for reading
 RwTexture* gPlateCharset_cceee4; // 0xcceee4
@@ -353,7 +357,7 @@ CLensFlareDef gSunFlares_94c940[27] = { // 0x94c940 (27 entries, the last with t
     {-9.0f, 14.0f, 70, 50, 70, 200, 4, 0},
     {0.0f, 0.0f, 255, 255, 255, 255, 0, 0},
 };
-float gWetRoads_72f; // 0xd0d020
+extern float gWetRoads_72f; // 0xd0d020
 int gCamChangedFrames_ccdfcc; // 0xccdfcc
 unsigned gCamState_cceed8; // 0xcceed8
 float gSunDirs[16][3]; // 0xc0fc58 (sun direction per time-cycle index)
@@ -373,6 +377,15 @@ CRGBA::CRGBA(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char
     b = b_;
     a = a_;
 }
+// 0x72f360
+unsigned short Func_72f360() { return gCurColours_c0f6a0.m_nSunCoronaRed; }
+
+// 0x72f370
+unsigned short Func_72f370() { return gCurColours_c0f6a0.m_nSunCoronaGreen; }
+
+// 0x72f380
+unsigned short Func_72f380() { return gCurColours_c0f6a0.m_nSunCoronaBlue; }
+
 int FindTxdSlot(const char* name);                           // 0x765ea0
 void PushCurrentTxd();                                       // 0x765cd0
 void PopCurrentTxd();                                        // 0x765ce0
@@ -1333,3 +1346,8 @@ extern char g_cceee0; // 0xcceee0
 
 // 0x89df80 target: ??__FgStatic_89ca50@@YAXXZ
 // 0x89df90 target: ??__FgStatic_89ca60@@YAXXZ
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x72f3b0
+void* __fastcall Func_72f3b0(void* self) { return self; }

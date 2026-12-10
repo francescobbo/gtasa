@@ -296,9 +296,9 @@ CStuckCarCheck gStuckCars;  // 0xb08408
 unsigned char g_9435be = 1; // 0x9435be
 short g_abc4d0;             // 0xabc4d0
 short g_abc4d4;             // 0xabc4d4
-char g_c41b12_p2;           // 0xc41b12
-char g_cb92d0;              // 0xcb92d0
-char g_cb92d1;              // 0xcb92d1
+extern char g_c41b12_p2;           // 0xc41b12
+extern char g_cb92d0;              // 0xcb92d0
+extern char g_cb92d1;              // 0xcb92d1
 char g_bfc061;              // 0xbfc061
 int gForcedCarModel;        // 0xabbe10
 char g_abb9fb;              // 0xabb9fb

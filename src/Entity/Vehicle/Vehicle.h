@@ -28,6 +28,7 @@ public:
     static void* operator new(size_t size, int handle);                                             // 0x71d280 the vehicle pool slot of a handle
     static void operator delete(void* p) { VehicleDelete_71d2e0(p); }                               // vehicle pool (also reached by every deleting dtor of the vehicle classes)
     void ClearVehicleTexture_70b120();                                                              // 0x70b120
+    bool Func_70c5a0();                                                                              // 0x70c5a0 returns true
     bool DriverMatchesModel_70bcf0(int model);                                                      // 0x70bcf0
     bool CanDoorsBeDamaged();                                                                             // 0x70bf10
     bool CarHasRoof();                                                                             // 0x70c730

@@ -73,7 +73,6 @@ int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char g_bd6f3e;
 extern float gTimeStep;
-void gta_missing_at(unsigned address, const char* reason);
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;
@@ -395,7 +394,6 @@ bool CCarGenerator::CheckForBlockage(int modelId) {
 }
 
 // ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                        // 0x560ce0
 extern unsigned char gClockHours;                                                             // 0xbfd4c7
 extern CIdList gAppropriateCars;            // 0xc9bd50
@@ -469,7 +467,8 @@ void CCarGenerator::DoInternalProcessing() {
                 v = (CVehicle*)new CBoat(mi, 3);
                 break;
             default:
-                gta_missing_at(0x6f4d30, "car generator: boat-path vehicle of another type (uninitialised in the original)");
+                // sic: for an unexpected vehicle type retail leaves v uninitialized and then uses it.
+                break;
         }
         z = (float)(this->field_8 * 0.125);
         if (z <= -100.0)
@@ -657,3 +656,7 @@ bool Func_6f52f0() { return false; }
 
 // 0x6f5300
 bool Func_6f5300(CVehicle*) { return false; } // the callers push the vehicle (cdecl); the original ignores it
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x6f52d0
+char Func_6f52d0() { return 0; }

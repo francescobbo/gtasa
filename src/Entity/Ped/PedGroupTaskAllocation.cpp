@@ -91,20 +91,62 @@ int CEventCreatePartnerTask::GetEventPriority() { return 6; }
 // 0x611aa0
 void CTaskAllocatorIntSlot::Func_611aa0(int a0) { field_0 = a0; }
 
+// 0x611ab0
+CPedGroupDefaultTaskAllocator::CPedGroupDefaultTaskAllocator() {}
+
+// 0x611ac0
+CPedGroupDefaultTaskAllocator::~CPedGroupDefaultTaskAllocator() {}
+
+// 0x611ad0
+CPedGroupDefaultTaskAllocatorFollowAnyMeans::CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
+
+// 0x611ae0
+CPedGroupDefaultTaskAllocatorFollowAnyMeans::~CPedGroupDefaultTaskAllocatorFollowAnyMeans() {}
+
 // 0x611af0
 int CPedGroupDefaultTaskAllocatorFollowAnyMeans::GetType() { return 0; }
+
+// 0x611b00
+CPedGroupDefaultTaskAllocatorFollowLimited::CPedGroupDefaultTaskAllocatorFollowLimited() {}
+
+// 0x611b10
+CPedGroupDefaultTaskAllocatorFollowLimited::~CPedGroupDefaultTaskAllocatorFollowLimited() {}
 
 // 0x611b20
 int CPedGroupDefaultTaskAllocatorFollowLimited::GetType() { return 1; }
 
+// 0x611b30
+CPedGroupDefaultTaskAllocatorStandStill::CPedGroupDefaultTaskAllocatorStandStill() {}
+
+// 0x611b40
+CPedGroupDefaultTaskAllocatorStandStill::~CPedGroupDefaultTaskAllocatorStandStill() {}
+
 // 0x611b50
 int CPedGroupDefaultTaskAllocatorStandStill::GetType() { return 2; }
+
+// 0x611b60
+CPedGroupDefaultTaskAllocatorChat::CPedGroupDefaultTaskAllocatorChat() {}
+
+// 0x611b70
+CPedGroupDefaultTaskAllocatorChat::~CPedGroupDefaultTaskAllocatorChat() {}
 
 // 0x611b80
 int CPedGroupDefaultTaskAllocatorChat::GetType() { return 3; }
 
+// 0x611b90
+CPedGroupDefaultTaskAllocatorRandom::CPedGroupDefaultTaskAllocatorRandom() {}
+
+// 0x611ba0
+CPedGroupDefaultTaskAllocatorRandom::~CPedGroupDefaultTaskAllocatorRandom() {}
+
 // 0x611bb0
 int CPedGroupDefaultTaskAllocatorRandom::GetType() { return 5; }
+
+// 0x611bc0
+CPedGroupDefaultTaskAllocatorSitInLeaderCar::CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
+
+// 0x611bd0
+CPedGroupDefaultTaskAllocatorSitInLeaderCar::~CPedGroupDefaultTaskAllocatorSitInLeaderCar() {}
 
 // 0x611be0
 int CPedGroupDefaultTaskAllocatorSitInLeaderCar::GetType() { return 4; }
@@ -477,7 +519,7 @@ void CPedGroupMembership::SetMember(CPed* p, int i) {
     p->RegisterReference((CEntity**)slot);
     if (this != &gPedGroups[0].membership && p) {
         // sic: a search of group 0's followers whose result is not used
-        for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)
+        for (CPed** q = gPedGroups[0].membership.members; (intptr_t)q < (intptr_t)(gPedGroups[0].membership.members + 7); q++) // retail uses JL
             if (*q == p)
                 break;
     }
@@ -645,7 +687,7 @@ void CPedGroupIntelligence::Flush() {
 
 // a group event (type 0x2f) for this group, kept (as a clone) when it beats the current one
 // 0x612ef0
-int CPedGroupIntelligence::AddEvent(CEvent* e) {
+bool CPedGroupIntelligence::AddEvent(CEvent* e) {
     if (e->GetEventType() != 0x2f)
         return false;
     if (!e->AffectsPedGroup(group))

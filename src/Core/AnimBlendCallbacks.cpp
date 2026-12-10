@@ -60,6 +60,8 @@ void Func_6a45d0(CAnimBlendAssociation* assoc, void* data); // 0x6a45d0
 void Func_6a4720(CAnimBlendAssociation* assoc, void* data); // 0x6a4720
 void Func_6bf930(CAnimBlendAssociation* assoc, void* data); // 0x6bf930
 void UseGunAnimFinishCB(CAnimBlendAssociation* assoc, void* data); // 0x63efa0
+// Ownership inferred from monotone .bss order between surrounding globals.
+float gSinTable_c40ef0[256]; // 0xc40ef0
 AnimBlendCallback gAnimBlendCallbacks[45] = { // 0x943410 (45 entries: FindIndexIn943410 searches 45)
     0,
     Func_458260,

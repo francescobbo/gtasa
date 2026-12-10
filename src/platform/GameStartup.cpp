@@ -150,7 +150,7 @@ class CAnimGroupSlotWrapper;
 void Func_5e31d0(int);          // 0x5e31d0
 void Func_5e3190(int);          // 0x5e3190
 extern short gGroupCounts[60];    // 0xc9c018
-short gPedGroupCounts[36]; // 0xc9bfd0 36 entries: gap to gGroupCounts (0xc9c018) is 36 shorts; index 29 used (Streaming.cpp:542)
+extern short gPedGroupCounts[36]; // 0xc9bfd0 36 entries: gap to gGroupCounts (0xc9c018) is 36 shorts; index 29 used (Streaming.cpp:542)
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
@@ -1717,7 +1717,7 @@ void Func_5d9f00() {
 }
 
 extern int g_914078;      // 0x914078: streamed vehicles
-char gDontBuildPaths; // 0x9e6a6e don't build paths
+extern char gDontBuildPaths; // 0x9e6a6e don't build paths
 extern float g_94d290;    // 0x94d290
 extern float gPfxPedMax;  // 0x94d294
 extern float g_94d298;    // 0x94d298

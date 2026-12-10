@@ -366,7 +366,15 @@ extern float gRtShadowFade_94d39c;
 extern CPermanentShadow gPermShadows_ce5b30[48];
 extern float g_94d184;
 
-int gSavedRS_cdb1b0[10]; // 0xcdb1b0 render states 10 11 14 20 6 8 7 12 2 9
+// Ownership inferred from monotone .bss order between surrounding globals.
+int gNoiseSeedCount_cdb23c; // 0xcdb23c
+char gPhotoSave_cdb240; // 0xcdb240
+char gPhotoPending_cdb241; // 0xcdb241
+float gUnderWaterTime_cdb244; // 0xcdb244
+int gRainGrainLevel_cdb248; // 0xcdb248
+float gPfxPedValue_cdb24c; // 0xcdb24c
+unsigned gPfxInit_cdb250; // 0xcdb250 (bit 0: 0xcdb24c set)
+extern int gSavedRS_cdb1b0[10]; // 0xcdb1b0 render states 10 11 14 20 6 8 7 12 2 9
 CRealTimeShadowManager gRealTimeShadows; // 0xcdb260 (its cameras: 0xcdb2a4 and 0xcdb2ac)
 float gTc_c0d0a8[16]; // 0xc0d0a8
 float gTc_c0d068[16]; // 0xc0d068
@@ -1237,3 +1245,17 @@ void InitRtShadowRange_89cda0() {
 }
 
 // 0x89e040 target: ??__FgRealTimeShadows@@YAXXZ
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x7463e0
+void* __fastcall Func_7463e0(void* self) { return self; }
+
+// 0x7463f0
+void* __fastcall Func_7463f0(void* self) { return self; }
+
+// 0x746400
+void* __fastcall Func_746400(void* self) { return self; }
+
+// 0x746410
+void* __fastcall Func_746410(void* self) { return self; }

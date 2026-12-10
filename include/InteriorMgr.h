@@ -46,6 +46,7 @@ struct InteriorGroup_c {
     bool FindClosestInteriorInfo(int kind, float x, float y, float z, float radius, InteriorInfo_t** outEntry, Interior_c** outObj, float* outDist); // 0x5aa430
     CPed* GetPed(int i);                                                                                         // 0x5aa7c0 ids[i]
     CEntity* GetEntity();                                                                                            // 0x5aa800 entity
+    CEntryExit* GetEntryExit();                                                                                      // 0x5aa810
     void Func_5aa7d0(CPed* a0);                                                                                        // 0x5aa7d0
     void Exit();                                                                                                // 0x5aae60
     void CalcIsVisible();                                                                                                // 0x5aadd0

@@ -274,3 +274,18 @@ void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
     this->field_e = param_2;
     return;
 }
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gNearClip; // 0xccef2c
+// 0x421d70
+float Func_421d70() { return gNearClip; }
+
+extern float gFarClip; // 0xccef28
+// 0x421d80
+float Func_421d80() { return gFarClip; }
+
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x421970
+void* __fastcall Func_421970(void* self) { return self; }

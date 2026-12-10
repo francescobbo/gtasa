@@ -479,3 +479,16 @@ bool CCam::Using3rdPersonMouseCam() {
     }
     return false;
 }
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gFov; // 0x94cc04
+// 0x515c60
+float Func_515c60() { return gFov; }
+
+extern float g_ccef30; // 0xccef30
+// 0x515c70
+float Func_515c70() { return g_ccef30; }
+
+extern float g_940130; // 0x940130
+// 0x515f10
+float Func_515f10() { return g_940130; }

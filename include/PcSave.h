@@ -5,6 +5,7 @@
 // 11 write failed (set by 0x5ec730..0x5ecdb0).
 class C_PcSave {
 public:
+    C_PcSave();
     void GenerateGameFilename(int slot, char* path); // 0x636e90 path = "<save prefix><slot + 1>.b" (this unused)
     void PopulateSlotInfo();                         // 0x636f30 scans the eight save files (this unused)
     int error;                                       // +0x0 error code

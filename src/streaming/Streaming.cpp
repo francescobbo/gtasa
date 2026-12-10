@@ -51,7 +51,9 @@
 #include "Camera.h"
 void DeleteRwObjectsBehindCamera(int limit); // 0x40e940 (defined below)
 int GetTxdParent_4086d0(int slot); // 0x4086d0 (TxdParentLookup.cpp)
-unsigned short gPedGroupModels[57][21]; // 0xc9c6b0
+// Ownership inferred from monotone .bss order between surrounding globals.
+int gGroupCursor[18]; // 0x95c7a0 next model per group kind
+extern unsigned short gPedGroupModels[57][21]; // 0xc9c6b0
 CImgSlot gImgs[8]; // 0x95c4d0
 CStreamingChannel gChannels[2]; // 0x95c650
 CStreamingInfo gStreamingInfo[26316]; // 0x95c8a0
@@ -638,8 +640,14 @@ static void Instance_408(Node* n) {
     }
 }
 
-extern CDirectory* g_95c4c8;    // 0x95c4c8
-extern int gMaxEntrySize;       // 0x95c88c
+// Ownership inferred from monotone .bss order between Streaming-owned globals.
+CDirectory* g_95c4c8;           // 0x95c4c8
+char g_95c4cf;                 // 0x95c4cf
+int g_95c784_5d3;              // 0x95c784
+int g_95c788_5d3;              // 0x95c788
+int g_95c790_5d3;              // 0x95c790
+int gMaxEntrySize;             // 0x95c88c
+int g_9dd094_5d3;              // 0x9dd094
 
 // Frees the streaming buffer and the extra-object directory.
 // 0x408850
@@ -1421,8 +1429,8 @@ void AddGangNearPosition(unsigned* mask);                // 0x446c00
 extern CIdList gAppropriateCars;   // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
 int gPedTypeGroups[30] = {42, 42, 42, 43, 43, 43, 44, 44, 44, 45, 45, 45, 46, 46, 46, 47, 47, 47, 48, 48, 48, 49, 49, 49, 50, 50, 50, 51, 51, 51}; // 0x945d98 3 per entry
-short gGroupCounts[60]; // 0xc9c018
-unsigned short gCarGroupModels[34][23]; // 0xc9c090 23 car models per popcycle group (2000: none); 18..27 the gangs' cars
+extern short gGroupCounts[60]; // 0xc9c018
+extern unsigned short gCarGroupModels[34][23]; // 0xc9c090 23 car models per popcycle group (2000: none); 18..27 the gangs' cars
 short gGangPedsLoaded; // 0x95c798 gang bit mask
 short gGangCarsLoaded_95c794; // 0x95c794 gang bit mask
 int g_9dd0b0_40b; // 0x9dd0b0
@@ -2350,7 +2358,7 @@ void Update() {
     CVector tmp;
     if (!gIplLoadingDisabled && !g_bd6f3e && gCurrArea == 0 && gReplayMode != 1 && h < 50.0f) {
         StreamVehiclesAndPeds_40c600(FindPlayerCoors_560ce0(&tmp, -1));
-        if (!IsVeryBusy()) {
+        if (!(char)IsVeryBusy()) { // retail tests AL
             StreamWantedAndZoneModels_40c670();
             StreamZonePeds(FindPlayerCoors_560ce0(&tmp, -1));
         }
@@ -3291,3 +3299,17 @@ void DeleteRwObjectsBehindCamera(int limit) {
         if (!Func_40e1a0(0))
             return;
 }
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gEvictBigScale; // 0x940134
+// 0x407540
+float Func_407540() { return gEvictBigScale; }
+
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x4073d0
+void* __fastcall Func_4073d0(void* self) { return self; }
+
+// 0x408470
+void* __fastcall Func_408470(void* self) { return self; }

@@ -45,6 +45,14 @@ struct GamePool : ObjectPool<T> {
     // 0x5653e0, ... (each after its constructor, PoolInstances.cpp); delete through the pool's own type gives the
     // scalar deleting destructors 0x566ef0-0x5674f0 and ShutdownPools (0x567600) inlines them
     ~GamePool() { this->Flush(); }
+    // Name inferred from the occupied-slot scan emitted after most pool dtors.
+    int CountUsed() {
+        int count = 0;
+        for (int i = 0; i < this->size; i++)
+            if (!this->flags[i].free)
+                count++;
+        return count;
+    }
 };
 // Names ours, after the public element type. ObjectPoolStorage selects each pool's storage stride
 // (gta-reversed names the largest class of each pool, in the same order).

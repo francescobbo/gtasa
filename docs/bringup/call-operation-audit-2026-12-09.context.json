@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audit_sha256": "a702660fca4440226a88b90d343a6d3d924c0cf6844960af43c3884ae9af3a61",
+  "context": {
+    "binary_sha256": "15e3cfedba9a841df67d8194e7249afb493b0e10d6138fb8ebab2c136e543efb",
+    "source_toolchain_sha256": "5e0ad9fde5cf8c0aaf4ce8d8f08d1fa411ea1230928cb08ab6bbc5ad5ad2227b",
+    "flags": "/nologo /c /O2 /Oy- /Gy /EHsc /GS- /Ob0"
+  }
+}

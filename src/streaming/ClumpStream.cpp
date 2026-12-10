@@ -27,6 +27,8 @@
 #include "BoneTableEntry.h"
 #include "RwHelpers.h"
 
+// Ownership inferred from monotone data order; see build/global-ownership/batch02/plan.json.
+DWORD g_lastPhysUsed; // 0xd137ac , previous result of GetPhysMemoryUsedDelta
 IntArrayDraft gIntArr_d137a4; // 0xd137a4
 rwFrameList gStreamingFrameList; // 0xd13798 (the frame list of the clump being streamed)
 int gIndex_94d810 = -1; // 0x94d810

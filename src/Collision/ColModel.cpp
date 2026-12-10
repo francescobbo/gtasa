@@ -519,3 +519,7 @@ bool CColSphere::IntersectLine(const CVector* a, const CVector* b, CVector* in, 
 }
 
 // ---- written by the second bulk pass (address order) ----
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+// 0x41b040
+unsigned Func_41b040() { return 0xff; }

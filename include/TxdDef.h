@@ -1,6 +1,7 @@
 #pragma once
 // A texture dictionary slot of the "TexDictionary" pool (12 bytes; created in 0x766560).
 struct CTxdDef {
+    unsigned GetHash(); // 0x765da0
     void* txd;     // +0x0 the RwTexDictionary
     short field_4; // +0x4 reference count
     short parent;  // +0x6, -1 = none

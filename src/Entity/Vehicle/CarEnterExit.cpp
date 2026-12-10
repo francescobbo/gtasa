@@ -379,6 +379,8 @@ CPed* Func_675780(CVehicle* veh, int door) {
 
 void RequestModel_408b00(int id, int flags);   // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+// Ownership inferred from monotone .bss order between surrounding globals.
+float gAnimOffsets_ca6430[4][3]; // 0xca6430 root translation of the interior anims (0x151, 0x154, 0x148, 0x157)
 char gSeatOffsetsDone_ca6410; // 0xca6410
 extern float gSeatOffset_ca6418[3];             // 0xca6418
 float gSitOffset_ca6424[3]; // 0xca6424
@@ -1129,11 +1131,11 @@ static float SlerpSin_6749(float x) {
 }
 // RtQuatSlerp: from at t <= 0, to at t >= 1
 static void Slerp_6749(RtQuat* out, RtQuat* from, RtQuat* to, RtQuatSlerpCache* c, float t) {
-    if (!(t > 0.0f)) {
+    if (t <= 0.0f) {
         *out = *from;
         return;
     }
-    if (!(t < 1.0f)) {
+    if (t >= 1.0f) {
         *out = *to;
         return;
     }

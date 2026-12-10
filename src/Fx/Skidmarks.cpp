@@ -225,8 +225,8 @@ extern C3dMarker gMarkerArray[32];
 CSkidmark gSkidmarks[32]; // 0xce6890
 void* gSkidTexture_ce6888; // 0xce6888
 short gSkidIndices_ce67c8[96]; // 0xce67c8 (to 0xce6888): 16 quads of 6 indices (loop at line 81); gap to 0xce6888 = 0xc0 bytes = 96 shorts
-float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
-char g_ce94eb; // 0xce94eb
+extern float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
+extern char g_ce94eb; // 0xce94eb
 float gTimeScale; // 0xc0fd58
 unsigned gSkidColours_94d3b4[4] = {0xff000000, 0xff3d4545, 0xff041f2d, 0xff000020}; // 0x94d3b4 types 0, 2, 1, 3 at +0, +4, +8, +0xc
 
@@ -484,3 +484,17 @@ float Func_74d290(float x) { return sin(x); }
 bool CCamera::Func_74d2b0(CVector* c, float r) {
     return IsSphereVisibleM(c, r, &field_a4c) != 0;
 }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x74d2e0
+void* __fastcall Func_74d2e0(void* self) { return self; }
+
+// 0x74d2f0
+void* __fastcall Func_74d2f0(void* self) { return self; }
+
+// 0x74d300
+void* __fastcall Func_74d300(void* self) { return self; }
+
+// 0x74d310
+void* __fastcall Func_74d310(void* self) { return self; }

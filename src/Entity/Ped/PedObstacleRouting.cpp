@@ -1789,3 +1789,7 @@ float g_c9673c = g_945240 * 10.0; // 0xc9673c
 float g_9452fc = 0.0004f; // 0x9452fc
 // 0x89baf0 target: ??__Eg_c96748@@YAXXZ
 float g_c96748 = g_9452fc * 10.0; // 0xc96748
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+// 0x60d0d0
+unsigned Func_60d0d0() { return 0x10; }

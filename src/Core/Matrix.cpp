@@ -914,3 +914,8 @@ void CCompressedMatrix::Decompress(CMatrix* m) {
     ((CMatrix*)param_2)->Reorthogonalise();
     return;
 }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x5b1c50
+void* __fastcall Func_5b1c50(void* self) { return self; }

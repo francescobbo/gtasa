@@ -415,11 +415,8 @@ bool CIkMgr::CanAccept(CPed* ped, float range) {
     if (range < 999.0) {
         CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        CVector d;
-        d.x = pp->x - cp->x;
-        d.y = pp->y - cp->y;
-        d.z = pp->z - cp->z;
-        float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+        CVector d = *pp - *cp;
+        float d2 = d.MagnitudeSqr();
         if (d2 > range * range)
             return false;
     }

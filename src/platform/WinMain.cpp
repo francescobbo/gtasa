@@ -31,8 +31,8 @@
 #include "JoyStruct.h"
 #include "rw_api.h"
 CJoySticks AllValidWinJoys; // 0xd1dc90
-int gField_94db14 = 1; // 0x94db14
-int gWindowActive = 1; // 0x94db20
+extern int gField_94db14; // 0x94db14
+extern int gWindowActive; // 0x94db20
 int gWinMainState; // 0xd19020
 int gSubsystemEventSent; // 0xd1dc48
 
@@ -532,8 +532,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         int n = 0;
         dev->GetDeviceCaps(&caps);
         D3DCAPS9* p = (D3DCAPS9*)RwD3D9GetCaps(); // the game edits RenderWare's copy of the caps (the SDK returns const void*)
-        if (p->NumberOfAdaptersInGroup & 0x80)
-            p->NumberOfAdaptersInGroup &= ~0x80;
+        if (p->DeclTypes & D3DDTCAPS_DEC3N)
+            p->DeclTypes &= ~D3DDTCAPS_DEC3N;
         if (caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA)
             n = 1;
         if (caps.Caps2 & D3DCAPS2_CANCALIBRATEGAMMA)

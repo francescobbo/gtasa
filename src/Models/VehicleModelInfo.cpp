@@ -713,7 +713,7 @@ void CVehicleModelInfo::SetupPipelinesAndMirror() {
 // 0x4d2c60
 char* CVehicleModelInfo::GetCustomCarPlateText() {
     char* n = m_szPlateText;
-    return *n ? n : 0;
+    return (unsigned char)*n ? n : 0;
 }
 
 // 0x4d2c70

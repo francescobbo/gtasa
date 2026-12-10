@@ -101,10 +101,11 @@ annotations and `// 0x...` declaration comments; `./match` ignores them. Merge t
 
 ### Partly written functions
 
-A function written lazily (the script command dispatchers `ProcessCommandsNtoN+99`: only the opcodes
-main.scm has executed so far) calls `gta_missing_at(addr, what)` (runtime.c) for a part that is not
-written yet. It logs `MISSING <addr> <what>` like a stub, with `addr` the original address of that
-part (for an opcode: its case label in the original jump table), so `./next` stops there.
+The script command dispatchers `ProcessCommandsNtoN+99` are lazy: a run only executes the opcodes
+reached by `main.scm`. Implement every case needed by the path being brought up before running it;
+keep unrelated cases outside that path until they are needed. Earlier bring-up used a temporary
+runtime stop at an unwritten opcode's original jump-table label. Current runtime reports missing
+functions through the ordinary missing-function stub.
 
 ### Temporary shims
 

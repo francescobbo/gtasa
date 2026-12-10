@@ -51,7 +51,7 @@ RwTexture* gWaterClearTexture; // 0xcbef3c
 void* gSeabedRaster_cbef40; // 0xcbef40
 RwTexture* gSeaBedTexture; // 0xcbef44
 RwTexture* gWaterWakeTexture; // 0xcbef4c
-unsigned short gTempIndices[0x1000]; // 0xced2a8
+extern unsigned short gTempIndices[0x1000]; // 0xced2a8
 void Func_7218c0(int, int, float, float, float*);               // 0x7218c0
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 
@@ -153,17 +153,18 @@ bool Func_720900(CVector from, CVector to, CVector* out) {
     p.y = lo.y + t * (hi.y - lo.y);
     p.z = lo.z + t * (hi.z - lo.z);
     // cells of the segment's x / y box, 500 units each, origin at -3000
-    int bxMin = (int)floor(xmin / 50.0 + 60.0);
-    int bxMax = (int)floor(xmax / 50.0 + 60.0);
-    int byMin = (int)floor(ymin / 50.0 + 60.0);
-    int byMax = (int)floor(ymax / 50.0 + 60.0);
+    // The original converts double-precision grid coordinates to int (truncating toward zero).
+    int bxMin = (int)((double)xmin / 500.0 + 6.0);
+    int bxMax = (int)((double)xmax / 500.0 + 6.0);
+    int byMin = (int)((double)ymin / 500.0 + 6.0);
+    int byMax = (int)((double)ymax / 500.0 + 6.0);
     if (bxMin > bxMax)
         return false;
     for (int bx = bxMin; bx <= bxMax; bx++) {
         for (int by = byMin; by <= byMax; by++) {
             if ((unsigned)bx >= 12 || (unsigned)by >= 12) {
                 // outside the water grid the sea is flat at z = 0: the crossing point is water in its cell
-                if ((int)floor(p.x / 50.0 + 60.0) == bx && (int)floor(p.y / 50.0 + 60.0) == by) {
+                if ((int)((double)p.x / 500.0 + 6.0) == bx && (int)((double)p.y / 500.0 + 6.0) == by) {
                     *out = p;
                     return true;
                 }
@@ -345,8 +346,8 @@ bool GetWaterLevelInTriangle_7205b0(CWaterTriangle* t, float x, float y, float z
         return false;
     return true;
 }
-int gNumTempVerts; // 0xced22c
-int gNumTempIndices; // 0xced2a0
+extern int gNumTempVerts; // 0xced22c
+extern int gNumTempIndices; // 0xced2a0
 // 0x720e30
 bool Func_720e30(CVector* p, float d, bool flag) {
     float hi = gRwCamera->nearPlane;
@@ -658,8 +659,8 @@ void AddWaterQuad_7225a0(int x1, int y1, CRenPar p1, int x2, int y2, CRenPar p2,
 
 float gWaterWaveScaleX_721[8] = {1.0f, 0.85f, 0.73f, 0.77f, 0.75f, 0.8f, 0.73f, 0.8f}; // 0x94be28
 float gWaterWaveScaleY_721[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f}; // 0x94be48
-float gWaterWobble; // 0xd0d038
-float gSinTable_c40ef0[256]; // 0xc40ef0
+extern float gWaterWobble; // 0xd0d038
+extern float gSinTable_c40ef0[256]; // 0xc40ef0
 // wave height of one grid vertex (x, y in half-cell units): two sine terms of the time-scrolling
 // wave pattern plus a third one scaled by 0.5, all times the wobble scale of the block
 // 0x7218c0
@@ -1370,7 +1371,7 @@ void AddWaterRect_725050(int x0, int y0, int x1, int y1) {
 
 extern char g_94bd45;                      // 0x94bd45
 int gWaterFogLayers_94bd50 = 26; // 0x94bd50
-float gWaterFogDensity_d0d088; // 0xd0d088
+extern float gWaterFogDensity_d0d088; // 0xd0d088
 extern float gUnderWaterLevel;             // 0x94d274
 float gWaterFogFade_cbef78; // 0xcbef78 (0..1, rises while the player is in a rect)
 float gWaterFogHold_cbef7c; // 0xcbef7c
@@ -2155,7 +2156,7 @@ float g_cbef80 = g_94be88 * 10.0; // 0xcbef80
 float gWakeUvX_cbef64; // 0xcbef64
 float gWakeUvY_cbef68; // 0xcbef68
 float gWakeAlphaCurve_94be68[5] = {0.4f, 1.0f, 0.2f, 1.0f, 0.4f}; // 0x94be68
-float gWind_d0d03c; // 0xd0d03c
+extern float gWind_d0d03c; // 0xd0d03c
 void Func_551d80();                                                   // 0x551d80
 static inline float WakeZ_7247(float x, float y, float phase, float amp, float base) {
     double a = (x + 3072.0) * 0.03125, b = (y + 3072.0) * 0.03125;
@@ -2535,3 +2536,8 @@ void SplitWaterTriangleY_727fb0(int at, int x0, int y0, CRenPar a, int x1, int y
     RenderWaterRect_7265a0(qx, x1, y0, at, qa, b, qc, BlendRenPar_7269c0(b, u, c, t));
     RenderWaterTriangle_727c30(qx, at, qc, x1, at, BlendRenPar_7269c0(b, u, c, t), x2, y2, c);
 }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x729630
+void* __fastcall Func_729630(void* self) { return self; }

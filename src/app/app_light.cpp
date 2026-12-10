@@ -15,6 +15,9 @@
 #include "RpLight.h"
 #include "FileIO.h"
 #include "app_light.h"
+// Ownership inferred from monotone data order; see build/global-ownership/batch02/plan.json.
+float gAmbientCol2[3]; // 0xd13c1c
+float gAmbientCol[4]; // 0xd13c2c
 float gDirCol_d13c0c[3]; // 0xd13c0c
 RpLight* gAmbientLight; // 0xd13c40
 RpLight* gDirLight; // 0xd13c44
@@ -288,6 +291,9 @@ void CMemoryHeap::RegisterMalloc(HeapFreeBlockDesc* p0) {
 
 // 0x763290
 void CMemoryHeap::RegisterFree(HeapFreeBlockDesc* p0) { m_nMemUsed += -16 - p0->m_nSize; }
+
+// 0x763030
+void Func_763030() {}
 
 // 0x763040
 void CMemoryHeap::IntegrityCheck() {

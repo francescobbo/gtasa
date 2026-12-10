@@ -458,10 +458,11 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
     int slot = ped->m_weapons[ped->m_currentWeaponSlot].type;
     if (slot == 9) {
         RpHAnimHierarchy* ev = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
-        int idx = RpHAnimIDGetIndex(ev, 0x18) * 0x40;
+        int idx = RpHAnimIDGetIndex(ev, 0x18);
         RwMatrix* base = RpHAnimHierarchyGetMatrixArray(ev);
-        (void)base;
-        (void)idx;
+        CVector direction(base[idx].at.x, base[idx].at.y, base[idx].at.z);
+        CVector across(0.0f, 0.0f, 0.0f);
+        gFx.AddSparks(pos, &direction, 2.0f, 32, across, 1, 0.3f, 1.0f);
     } else {
         vehicle->VehicleDamage(1.0f, a, ped, pos, normal, slot);
     }

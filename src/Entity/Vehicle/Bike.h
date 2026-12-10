@@ -56,6 +56,7 @@ public:
     void PlaceOnRoadProperly();                                                                                // 0x6edb00  (from Entity/Vehicle/CarRoadLinks.cpp); name: gta-reversed (behaviour: ground-test both ends, pitch onto them; sits between BurstTyre and GetCorrectedWorldDoorPosition there as here)
     CVector GetCorrectedWorldDoorPosition(CVector offset, CVector seat);                                       // 0x6ede90  (from unit_6749a5.cpp); name: gta-reversed
     void ReduceHornCounter();                                                                                  // 0x6e4720  (from Entity/Vehicle/Bmx.cpp); name: gta-reversed (same body: +0x514 horn counter, -1 if non-zero)
+    bool Func_6e4ea0();                                                                                        // 0x6e4ea0 tests whether rear-wheel contact byte +0x805 is zero
     struct RwFrame* m_aBikeNodes[10];                                                                          // +0x5a0 gta-reversed (eBikeNodes: 1 chassis, 2 front forks, 3 rear forks, 4 front wheel,
                                                                                                                // 5 rear wheel, 6 mudguard, 7 handlebars, 8 / 9 misc)
     unsigned char m_bLeanMatrixCalculated;                                                                     // +0x5c8 gta-reversed

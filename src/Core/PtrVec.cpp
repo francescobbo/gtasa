@@ -97,7 +97,7 @@
 #include "rw_api.h"
 #include "TextFunctions.h"
 #include "RwHelpers.h"
-char g_cb92e8; // 0xcb92e8
+extern char g_cb92e8; // 0xcb92e8
 extern CRealTimeShadowManager gRealTimeShadows; // 0xcdb260
 class CEntity;
 class CPed;

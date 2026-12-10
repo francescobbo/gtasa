@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "Rect.h"
 #include <new> // with it `new T[n]` calls operator new[] (0x852ef2), as the original does
 #include "Common.h"
 #include "ColAccel.h"
@@ -130,6 +131,15 @@ template CPed* ObjectPool<CPed>::GetAtRef(int ref);
 // 0x404a30 target: ?GetId@?$ObjectPool@VCIplDef@@@@QAEHH@Z
 // 0x404a50 target: ?SetFreeAt@?$ObjectPool@VCIplDef@@@@QAEXH_N@Z
 // 0x404a80 target: ?SetIdAt@?$ObjectPool@VCIplDef@@@@QAEXHE@Z
+// 0x404ae0
+CRect* CRect::InitialiseEmpty() {
+    left = 1000000.0f;
+    top = 1000000.0f;
+    right = -1000000.0f;
+    bottom = -1000000.0f;
+    return this;
+}
+
 // 0x404aa0 target: ?Flush@?$ObjectPool@VCIplDef@@@@QAEXXZ
 
 CIplDef* GetIplDef_404d80(int slot); // 0x404d80
@@ -518,8 +528,8 @@ void IgnoreIplWhenDeleted_4059d0(int slot) {
 
 // 0x405a00
 CIplPool::CIplPool(int n, const char*) {
-    objects = (CIplDef*)operator new[](n * sizeof(CIplDef));
-    flags = (PoolFlags*)operator new[](n);
+    objects = new CIplDef[n];
+    flags = new PoolFlags[n];
     ownsArrays = true;
     size = n;
     firstFree = -1;

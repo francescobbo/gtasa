@@ -15,6 +15,7 @@
 struct CEventHistory {
     bool HasEventOfType(int type);          // 0x4c1bc0 checks current and stored events
     CEvent* GetCurrentEvent();              // 0x4c1cf0 temp, else current
+    CEvent* GetStoredEvent();                // 0x4c1d00 stored event (+0xc)
     void RecordResponse(CPed* ped, CEvent* e); // 0x4c5770 records the event being responded to
     bool IsPriorityOverRecorded(CEvent* e);            // 0x4c5880 does e take priority over the recorded ones?
     void Flush();                           // 0x4c5840

@@ -83,6 +83,10 @@ public:
     void Func_550510(int a);                                                            // 0x550510  (from GangWars.cpp)
     bool Func_4dfb60(); // 0x4dfb60 field_20 set and field_50 clear
     int Func_443d40();                                                                  // 0x443d40 field_16 set and field_46 clear
+    void Func_443d20();                                                                  // 0x443d20 clears field_12c
+    void Func_443d60();                                                                  // 0x443d60 sets bit 8 of field_10e
+    void Func_443d70();                                                                  // 0x443d70 clears bit 8 of field_10e
+    int Func_443d80();                                                                   // 0x443d80 reads the dword at +0x10
     void Func_550470(int a);                                                            // 0x550470  (from PlacedSlotParams.cpp)
     void UpdateMouse();                                                                 // 0x54fe60
     void Update(int index);                                                             // 0x552920
@@ -113,8 +117,13 @@ public:
     short m_NewLeftShoulder2; // +0xa NewState, gta-reversed name (0x551280: held now, not in m_OldLeftShoulder2)
     short m_NewRightShoulder1; // +0xc NewState, gta-reversed name (0x550910: held now, not in m_OldRightShoulder1)
     short m_NewRightShoulder2; // +0xe NewState, gta-reversed name (0x5512b0: held now, not in m_OldRightShoulder2)
-    short field_10; // +0x10
-    short field_12; // +0x12 (from Entity/Ped/PlayerPedControl.cpp)
+    union {
+        int field_10_12; // +0x10 (0x443d80 reads the complete dword)
+        struct {
+            short field_10; // +0x10
+            short field_12; // +0x12 (from Entity/Ped/PlayerPedControl.cpp)
+        };
+    };
     short field_14; // +0x14
     short field_16; // +0x16
     short field_18; // +0x18 (the 13th word of the new state, GetPadState reads it)
@@ -218,7 +227,10 @@ public:
     bool m_bDisablePlayerDisplayVitalStats; // +0x11f
     int m_lastTouchedTime;                          // +0x120 time of the last touch: SetTouched stores gTimeMs, GetTouchedTimeDelta subtracts it (0x54fce0, 0x54fcf0, UpdateMouse 0x54fe60)
     char pad_124[0x8];                      // +0x124
-    unsigned int field_12c;                 // +0x12c a time: StartShake keeps the end of the shake and compares it with gTimeMs (gta-reversed NoShakeBeforeThis is a float; the code uses an integer compare)
+    union {
+        unsigned int field_12c; // +0x12c a time: StartShake compares it with gTimeMs (the original's zeroing helper stores float zero here)
+        float field_12c_float;
+    };
     unsigned char NoShakeFreq;              // +0x130 gta-reversed (by use: StartShake keeps the freq it compares with)
     char pad_131[0x3];                      // +0x131
 };

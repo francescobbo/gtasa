@@ -9,6 +9,8 @@ public:
     void Func_450860(int a0);
     void Func_45f570(float a0);
     void Func_45f590(float a0);
+    float Func_45f580();
+    float Func_45f5a0();
     int Func_450820(int a0);
     // layout from the accesses of its methods only (all dead: no caller in the exe); owner not found
     int field_0; // +0x0

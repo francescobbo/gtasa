@@ -7,6 +7,15 @@
 #include "DataGlobals.h"
 
 // Unit 0x464ef0-0x465600 (split from unit_44ac20.cpp; start: high objmap boundary).
+// Ownership inferred from monotone .bss order between surrounding globals.
+char g_ababf9; // 0xababf9
+char g_ababfa; // 0xababfa
+float g_ababfc; // 0xababfc
+float gFloat_abac00; // 0xabac00
+float gFloat_abac04; // 0xabac04
+float gFloat; // 0xabac08
+int gListBValue[10]; // 0xabac18
+int gListAValue[10]; // 0xabac68
 char g_ababfb; // 0xababfb
 char g_ababf8; // 0xababf8
 CVector g_abadcc; // 0xabadcc (a position: x 0xabadcc, y 0xabadd0, z 0xabadd4; the original copies it as dwords)

@@ -99,6 +99,9 @@ void Func_5b9ef0(int model, CObject* o) {
 CProcSurfaceInfo::CProcSurfaceInfo() {}
 // 0x5ba0b0 target: ??1CProcSurfaceInfo@@QAE@XZ
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+unsigned short gNumTempObjects; // 0xc41b10
+char g_c41b12_p2;           // 0xc41b12
 extern CSurfaceInfos gSurfaceInfos;                  // 0xc0c750
 // false when the model is unknown
 // 0x5ba0c0

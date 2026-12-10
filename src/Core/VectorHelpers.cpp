@@ -31,3 +31,8 @@ CVector2D::CVector2D(const CVector2D& v) {
 
 void RequestModel_408b00(int id, int flags);         // 0x408b00
 void RemoveModel_408cd0(int id);                     // 0x408cd0
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x404380
+void* __fastcall Func_404380(void* self) { return self; }

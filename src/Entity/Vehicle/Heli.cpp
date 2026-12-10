@@ -41,7 +41,7 @@
 #include "Im3DVertex.h"
 #include "MouseState.h"
 extern int gCarCounts[7]; // 0x9e0bd4
-int d6c_cb92d4; // 0xcb92d4
+extern int d6c_cb92d4; // 0xcb92d4
 char g_94b360 = 1; // 0x94b360
 
 RwObject* FindRenderableComponentAtomic(RwObject* atomic, void* out); // 0x6ce120 (callback for 0x825a10)
@@ -1015,8 +1015,6 @@ unsigned char Func_6fb110(float* from, float* to) {
 
 // Draft of 0x6fb260 (a CHeli member: thiscall, drafted as __fastcall with one ignored register). It
 // builds a matrix-rotated probe point, checks ground and water, then spawns the crew.
-// shortcut: no SEH frame (the 0x6fb5a1 cleanup is approximated by explicit dtor calls), and the spawn
-// tail from 0x6fb44e on is gta_missing_at, so this draft does not match.
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                // 0x582a50 (GroundZ)
 
 CPed* AddPed(int type, int model, CVector* pos, bool tasks); // 0x6301e0

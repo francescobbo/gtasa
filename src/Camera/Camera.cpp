@@ -524,7 +524,7 @@ float g_93f5f8_532 = -9999.0f; // 0x93f5f8 the pitch of the last call
 float g_93f5f4_532 = 0.0001f; // 0x93f5f4
 float g_93f5f0_532 = -9999.0f; // 0x93f5f0 the heading of the last call
 float g_93f5ec_532 = 0.0001f; // 0x93f5ec
-unsigned char g_9dd15d_532; // 0x9dd15d
+extern unsigned char g_9dd15d_532; // 0x9dd15d
 // ---- 0x536010 (camera mode selection; placeholder names) ----
 float GroundZ(float, float, float, bool*, CEntity**);                                  // 0x582a50
 extern CAudioEngine AudioEngine; // 0x93c998
@@ -573,7 +573,7 @@ extern char g_bd6f3f;                                                           
 extern float gFov;                                                                    // 0x94cc04
 extern float g_940130;                                                                // 0x940130
 extern float gNearClip;                                                               // 0xccef2c
-float gCamWaterDepth; // 0xd0d080 camera depth under water
+extern float gCamWaterDepth; // 0xd0d080 camera depth under water
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void GxtStrcpy(const char* src, char* dst);                        // 0x735c40
 void GxtStrncpy(char* dst, const char* src, unsigned short n); // 0x6cb690
@@ -2087,11 +2087,11 @@ void CCamera::Func_5197b0(CEntity* p, CVector* a, CVector* b, bool noBlend) {
     if (t && (((CPed*)ped)->m_nPedFlags & 0x4000000) && !t->field_18[1]) {
         float* v = &((CPed*)ped)->m_vecMoveSpeed.x;
         float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
-        target = PedHeightOffset_519(ped, !(s2 <= 1e-6f));
+        target = PedHeightOffset_519(ped, s2 > 1.0000001e-6f);
     }
     if (!noBlend) {
         float diff = target - this->m_fDuckCamMotionFactor;
-        float ts = (float)(gTimeStep * 0.1);
+        float ts = (float)(gTimeStep * 0.10000000149011612);
         this->m_fDuckCamMotionFactor += diff * ts;
     }
     if (a)
@@ -16181,3 +16181,28 @@ CIdleCam gIdleCam = { // 0x93f2d0 (.data holds the constants: Init 0x51b090's de
     0,                                  // m_IdleTickerFrames
     0,                                  // m_Cam
 };
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float g_c007c0; // 0xc007c0
+// 0x515dd0
+float Func_515dd0() { return g_c007c0; }
+
+extern float g_c0f708; // 0xc0f708
+// 0x515e60
+float Func_515e60() { return g_c0f708; }
+
+extern float g_c0f70c; // 0xc0f70c
+// 0x515e70
+float Func_515e70() { return g_c0f70c; }
+
+extern float g_c0f710; // 0xc0f710
+// 0x515e80
+float Func_515e80() { return g_c0f710; }
+
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x51ad70
+char Func_51ad70() { return 1; }
+
+// 0x51ad80
+char Func_51ad80() { return 1; }

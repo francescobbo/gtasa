@@ -212,6 +212,9 @@ void CPlaceName::Func_57ab70() {
 
 DWORD Func_637260(); // 0x637260: time in ms
 
+// 0x57aba0
+void CPlaceName::ClearZone() { m_pZone = 0; }
+
 // 0x57a590
 __int64 Func_57a590() { return Func_637260(); }
 

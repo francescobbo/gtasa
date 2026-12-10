@@ -12,6 +12,8 @@
 #include "Heli.h"
 #include "World.h"
 #include "StreamingInfo_407.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+unsigned int g_cb9048; // 0xcb9048
 tHeliLight gHeliSearchLights[4]; // 0xcb9050
 CHeli* gHelis[2]; // 0xcb903c
 int g_cb9044; // 0xcb9044

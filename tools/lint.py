@@ -383,7 +383,7 @@ def check_no_byte_offset(path, lines):
 
 # ---------------------------------------------------------------- rule: no-address-literal
 
-# the exe's data sections; code addresses (script dispatcher labels) and gta_missing_at() arguments are not this rule
+# the exe's data sections; code addresses (script dispatcher labels) are not this rule
 ADDRESS_LITERAL = re.compile(r"\b0[xX](?:8[5-9a-fA-F]|[9a-cA-C][0-9a-fA-F])[0-9a-fA-F]{4}\b")
 NOT_ADDRESS = ("0x98967f",)  # 9999999, a time
 
@@ -391,7 +391,7 @@ NOT_ADDRESS = ("0x98967f",)  # 9999999, a time
 def check_no_address_literal(path, lines):
     out = []
     for i, c in enumerate(code_lines(lines)):
-        if "0x" not in c and "0X" not in c or "gta_missing_at" in c or re.match(r"\s*case\b", c):
+        if "0x" not in c and "0X" not in c or re.match(r"\s*case\b", c):
             continue  # a case label is a value (an RGB colour), not an address
         for m in ADDRESS_LITERAL.finditer(c):
             if m.group(0).lower() not in NOT_ADDRESS:

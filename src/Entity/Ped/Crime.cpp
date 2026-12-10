@@ -154,3 +154,10 @@ void Func_541b60(const char* str) {} // str: the callers push 0xbfffd0; not read
 
 // 0x541b70
 void Func_541b70() {}
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x541b80
+unsigned Func_541b80() { return 0; }
+
+// 0x541b90
+unsigned Func_541b90() { return 0; }

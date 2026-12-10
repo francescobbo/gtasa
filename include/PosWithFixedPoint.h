@@ -8,6 +8,9 @@ public:
     CPosWithFixedPoint(float x, float y, float z, signed char a, signed char b); // 0x71fa90
     float Func_71fbe0();                                                  // 0x71fbe0
     float Func_71fc00();                                                  // 0x71fc00
+    void Func_71fba0(); // sets (x,y,z) to (0,1,0) and clears both fixed-point bytes
+    float GetY(); // 0x71fbc0 (name inferred)
+    float GetZ(); // 0x71fbd0 (name inferred)
     float x, y, z;                                                        // +0x0, +0x4, +0x8
     signed char field_c;                                                  // +0xc
     signed char field_d;                                                  // +0xd

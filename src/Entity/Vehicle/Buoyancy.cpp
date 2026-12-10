@@ -74,7 +74,6 @@ int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char g_bd6f3e;
 extern float gTimeStep;
-void gta_missing_at(unsigned address, const char* reason);
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;
@@ -220,7 +219,6 @@ void CBuoyancy::FindWaterLevelNorm(const CVector* vecInitialZPos, CVector* outVe
     return;
 }
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // damage factor per component group (the group 0x6f5330 returns, 0..6; name by behaviour)
 
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2); // 0x6f5330

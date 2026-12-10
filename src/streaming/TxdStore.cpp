@@ -202,7 +202,7 @@ void RemoveTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4--; }
 CTxdPool::CTxdPool(int n, const char* name) {
     objects = (CTxdDef*)operator new(n * sizeof(CTxdDef));
     flags = (PoolFlags*)operator new(n);
-    ownsMemory = true;
+    ownsArrays = true;
     size = n;
     firstFree = -1;
     for (int i = 0; i < n; i++) {
@@ -210,6 +210,9 @@ CTxdPool::CTxdPool(int n, const char* name) {
         flags[i].id = 0;
     }
 }
+
+// 0x765da0
+unsigned CTxdDef::GetHash() { return hash; }
 
 unsigned HashKeyUpper(const char* s);          // 0x54d090 (Pad.cpp)
 RwTexture* FindTextureInTxdChain(const char* name); // 0x765d60
@@ -295,7 +298,7 @@ void RemoveTxd(int slot) {
 void Func_766560() {
     if (!gTxdPool)
         gTxdPool = new CTxdPool(5000, "TexDictionary");
-    for (short* p = gTxdSlots; p < gTxdSlots + 4; p++) {
+    for (short* p = gTxdSlots; (intptr_t)p < (intptr_t)(gTxdSlots + 4); p++) {
         CTxdDef* d = gTxdPool->New();
         d->txd = 0;
         d->field_4 = 0;

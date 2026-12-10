@@ -59,6 +59,11 @@ public:
     void Func_458150(float a0);                                                    // 0x458150 blendDelta = a0
     void Func_45f5d0(float a0);                                                    // 0x45f5d0 blendAmount = a0
     void Func_45f5e0(float a0);                                                    // 0x45f5e0 speed = a0
+    float Func_45f5f0();                                                           // 0x45f5f0 speed
+    float Func_45f600();                                                           // 0x45f600 currentTime
+    int Func_45f610();                                                           // 0x45f610 animId
+    int Func_45f620();                                                           // 0x45f620 groupId
+    void Func_45f630();                                                            // 0x45f630 callback = 0
     void Func_4dd8b0(CAnimBlendNode* a0);                                                      // 0x4dd8b0 stores a0 at +0x10 (nodes; no caller)
     void Func_4dd9b0(short a0);                                                    // 0x4dd9b0 flags = a0 (no caller)
 };

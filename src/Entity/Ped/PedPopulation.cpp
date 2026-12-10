@@ -69,6 +69,15 @@
 #include "Placer_6196d0.h"
 #include "CarCounts.h"                                                                                                                    // 0x9e0bd4
 #include "CollisionTests.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+float g_c98fac; // 0xc98fac
+char g_c98fcc; // 0xc98fcc
+short gPedGroupCounts[36]; // 0xc9bfd0 36 entries: gap to gGroupCounts (0xc9c018) is 36 shorts; index 29 used (Streaming.cpp:542)
+short gGroupCounts[60]; // 0xc9c018
+unsigned short gCarGroupModels[34][23]; // 0xc9c090 23 car models per popcycle group (2000: none); 18..27 the gangs' cars
+unsigned short gPedGroupModels[57][21]; // 0xc9c6b0
+char g_c9d00a; // 0xc9d00a
+int g_c9d010_604; // 0xc9d010 (peds with flag 0x470 bit 16)
 int gPedTypeCounts_c9bf78[21]; // 0xc9bf78 live peds per category (indexed by ped type)
 extern char gCheatActive[0x5c]; // 0x9e0c58
 unsigned char gPedGroupChances[8640]; // 0xc98fe8
@@ -150,7 +159,7 @@ void Func_62d150() {}
 
 int g_945cc0[54] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 10, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 39, 39, 40, 40, 40, 41, 41, 41}; // 0x945cc0 three model groups per type, flat: [type * 3 + n]
 extern short gGroupCounts[60];                 // 0xc9c018
-int gGroupCursor[18]; // 0x95c7a0 next model per group kind
+extern int gGroupCursor[18]; // 0x95c7a0 next model per group kind
 // a gang ped type (7..16) for the zone: the gang furthest below its share of the zone's gang
 // densities (zone bytes 0..9), 0 when the zone has none; random with the gangs cheat
 extern float g_c98fb8;                  // 0xc98fb8 the gang quota
@@ -2596,11 +2605,8 @@ void Func_633ef0(CEntity* dummy, CVector* player) {
     if ((area != gCurrArea && area != 13) || !(dummy->m_flags & 0x80))
         return;
     CVector* p = dummy->m_matrix ? &dummy->m_matrix->pos : (CVector*)&dummy->m_placement;
-    CVector d;
-    d.x = p->x - player->x;
-    d.y = p->y - player->y;
-    d.z = p->z - player->z;
-    float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    CVector d = *p - *player;
+    float dist = d.Magnitude();
     int mi = dummy->m_modelIndex;
     float r = (mi == g_93ff34 || mi == g_93ff38) ? 750.0f : 80.0f;
     if (dist < r)
@@ -2922,7 +2928,7 @@ unsigned char Func_62ddc0(int param_1) {
 
 // 0x62de70
 void Func_62de70() {
-    if ((gCurrentZoneInfo != 0) && (gCurrentZoneInfo->DealerStrength != '\0')) {
+    if ((gCurrentZoneInfo != 0) && (gCurrentZoneInfo->DealerStrength > 0)) {
         gCurrentZoneInfo->DealerStrength = gCurrentZoneInfo->DealerStrength + -1;
     }
     return;
@@ -2992,3 +2998,15 @@ void Func_634370() {
         pool = gObjectPool;
     } while (i);
 }
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x62ee80
+char Func_62ee80() { return 0; }
+
+// 0x62f170
+char Func_62f170() { return 0; }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x62e740
+void* __fastcall Func_62e740(void* self) { return self; }

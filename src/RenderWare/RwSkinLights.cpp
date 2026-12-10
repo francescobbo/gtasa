@@ -27,8 +27,8 @@
 #include "BoneTableEntry.h"
 #include "RwHelpers.h"
 
-float gAmbientCol2[3]; // 0xd13c1c
-float gAmbientCol[4]; // 0xd13c2c
+extern float gAmbientCol2[3]; // 0xd13c1c
+extern float gAmbientCol[4]; // 0xd13c2c
 // 0x761e80
 void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm) {
     g_94d814_761 = useLtm;

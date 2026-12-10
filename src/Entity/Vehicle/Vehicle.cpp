@@ -105,6 +105,14 @@
 
 // This unit inlines the dtor (0x63bb50 is its out-of-line copy, in TaskSimpleFightCombo.cpp): it saw an inline definition.
 inline CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
+// Ownership inferred from monotone .bss order between surrounding globals.
+float gHydraulics_6ce[4][10]; // 0xcb9230 4 rows: GetSpecialColModel loop i < 4 (slot index 0..3); per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
+char g_cb92d0;              // 0xcb92d0
+char g_cb92d1;              // 0xcb92d1
+char g_cb92d2; // 0xcb92d2
+unsigned char g_cb92d3; // 0xcb92d3
+int d6c_cb92d4; // 0xcb92d4
+char g_cb92e8; // 0xcb92e8
 extern int gCarCounts[7]; // 0x9e0bd4
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 unsigned short gModelId_93ffe4 = 65535; // 0x93ffe4
@@ -121,8 +129,8 @@ float g_94bbd0 = 0.5f; // 0x94bbd0
 float g_94bbd4 = 0.85f; // 0x94bbd4
 float g_94bbd8 = 0.25f; // 0x94bbd8
 int gTimeCycleIndex; // 0xc0d064
-unsigned short gNumTempObjects; // 0xc41b10
-unsigned int g_cb9048; // 0xcb9048
+extern unsigned short gNumTempObjects; // 0xc41b10
+extern unsigned int g_cb9048; // 0xcb9048
 RpClump* g_cb9228; // 0xcb9228
 CEntity* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8
 char g_cb92e9; // 0xcb92e9 a byte (cmp byte ptr at 0x70eea4)
@@ -697,6 +705,11 @@ bool CVehicle::IsLawEnforcementVehicle() {
             return true;
     }
     return false;
+}
+
+// 0x70c5a0
+bool CVehicle::Func_70c5a0() {
+    return true;
 }
 
 // 0x70c5b0
@@ -1477,7 +1490,7 @@ float CVehicle::GetDooorAngleOpenRatio(int a0) { return 0.0f; }
 extern unsigned char gClockHours;             // 0xbfd4c7
 extern unsigned char gClockMinutes;           // 0xbfd4c6
 extern float gWeatherA;                       // 0xd0d050
-float g_d0d058; // 0xd0d058
+extern float g_d0d058; // 0xd0d058
 extern char g_c98fcc;                         // 0xc98fcc
 bool WheelEffectsInterior();                  // 0x7608d0
 
@@ -3897,6 +3910,20 @@ void CVehicle::UpdatePreviousDriver() {
 CPosWithFixedPoint::CPosWithFixedPoint(float x, float y, float z, signed char a, signed char b)
     : x(x), y(y), z(z), field_c(a), field_d(b) {}
 
+// 0x71fba0
+void CPosWithFixedPoint::Func_71fba0() {
+    x = 0.0f;
+    y = 1.0f;
+    z = 0.0f;
+    field_c = field_d = 0;
+}
+
+// 0x71fbc0
+float CPosWithFixedPoint::GetY() { return y; }
+
+// 0x71fbd0
+float CPosWithFixedPoint::GetZ() { return z; }
+
 // 0x71fbe0
 float CPosWithFixedPoint::Func_71fbe0() {
     return (float)(field_c * 0.015625);
@@ -4915,7 +4942,7 @@ void DraftFunc_70ad60_70c3a0(CVehicle* param_1) {
         param_1->m_driver->MarkForRemoval();
     }
     iVar2 = 0;
-    if (param_1->m_nMaxPassengers != '\0') {
+    if (param_1->m_nMaxPassengers > 0) {
         piVar3 = param_1->m_passengers;
         do {
             if (*piVar3 != 0) {
@@ -5105,7 +5132,7 @@ void CVehicle::SetFiringRateMultiplier(float param_2) {
     unsigned char local_8;
 
     // 0x8bd804 is loaded as a float (the header's double view of it is wrong); 0x8bd808 is a double
-    if (!(param_2 >= 0.0f))
+    if (param_2 < 0.0f)
         param_2 = 0.0f;
     else if ((double)param_2 > 15.9375)
         param_2 = 15.9375f;
@@ -5138,6 +5165,8 @@ unsigned int __fastcall DraftFunc_70ad60_70e360(CVehicle* param_1) {
     }
     switch (param_1->m_modelIndex) {
         case 0x1a9:
+        case 0x1e7:
+        case 0x1f1:
             local_8 = 0x3c;
             break;
         case 0x1bf:
@@ -9227,3 +9256,8 @@ CPosWithFixedPoint* DraftFunc_70ad60_71fb10(CPosWithFixedPoint* out, CPosWithFix
     out->field_d = (signed char)(to.field_d * t + from.field_d * inv);
     return out;
 }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x71fc40
+void* __fastcall Func_71fc40(void* self) { return self; }

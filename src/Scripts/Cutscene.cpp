@@ -79,7 +79,7 @@ char g_c4ed68; // 0xc4ed68
 float g_c4eddc; // 0xc4eddc
 float g_c4edd8; // 0xc4edd8
 extern float g_945cb0;                         // 0x945cb0
-float g_9141a4 = 1.0f; // 0x9141a4
+extern float g_9141a4; // 0x9141a4
 char g_c51074; // 0xc51074
 int g_c51070; // 0xc51070
 extern int g_c0f694;                           // 0xc0f694

@@ -71,7 +71,6 @@ static float BitsFloat(int i) {
 }
 void StreamSpecialPeds(int a0);                        // 0x40cc20
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 static inline void EnsureMatrix_5a74b0(CPlaceable* obj) {
     obj->AllocateMatrix();                                  // 0x560570
     obj->m_placement.UpdateMatrix((CMatrix*)obj->m_matrix); // 0x5600f0
@@ -656,3 +655,8 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
     }
     return iVar6;
 }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x5adf60
+void* __fastcall Func_5adf60(void* self) { return self; }

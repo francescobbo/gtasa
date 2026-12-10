@@ -23,3 +23,12 @@ int CEntity::GetModelIndex() { return m_modelIndex; }
 
 // 0x404450
 void CEntity::SetLod(CEntity* a0) { m_lod = a0; }
+
+// 0x404400
+char CEntity::GetAreaCode() { return m_areaCode; }
+
+// 0x404420
+char CEntity::GetIplIndex() { return m_IplIndex; }
+
+// 0x404440
+CEntity* CEntity::GetLod() { return m_lod; }

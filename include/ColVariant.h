@@ -3,6 +3,9 @@
 // name inferred: tag byte at +0 set to 0..3 by the setters (0 int +4, 1/2 short, 3 short +0xc) next to the collision helpers; no caller
 class CColVariant {
 public:
+    int Func_4103a0(); // 0x4103a0, reads +0x2c
+    float Func_410520(); // 0x410520, reads +0x28
+    unsigned Func_410660(); // 0x410660, bit 7 of +0x1c
     void Func_410490(char a0);
     void Func_4104e0(char a0);
     void Func_4104f0(char a0);

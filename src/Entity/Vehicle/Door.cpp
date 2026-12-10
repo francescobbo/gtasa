@@ -74,7 +74,6 @@ int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char g_bd6f3e;
 extern float gTimeStep;
-void gta_missing_at(unsigned address, const char* reason);
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;
@@ -262,8 +261,8 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
 
     unsigned directionFlag = m_dirn & 0xf;
     float impulse = delta.x;
+    CVector direction;
     if (directionFlag <= 5) {
-        CVector direction;
         switch (directionFlag % 3) {
             case 0: direction = automobile->m_matrix->right; break;
             case 1: direction = automobile->m_matrix->up; break;
@@ -271,15 +270,14 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
         }
         if (directionFlag >= 3) {
             direction = -1.0f * direction;
-            impulse = direction.x;
+            impulse = direction.x; // sic: retail reuses the saved delta.x slot for this temporary.
         }
-        if (door->m_axis == 0 || door->m_axis == 2) {
-            CVector torque;
-            torque = CrossProduct(delta, direction);
-            impulse = door->m_axis == 0 ? torque.x : torque.z;
-        }
-    } else if (door->m_axis == 0 || door->m_axis == 2) {
-        gta_missing_at(0x6f6157, "door opening with uninitialized direction");
+    }
+    // sic: retail consumes the uninitialized direction stack slot for invalid m_dirn values.
+    if (door->m_axis == 0 || door->m_axis == 2) {
+        CVector torque;
+        torque = CrossProduct(delta, direction);
+        impulse = door->m_axis == 0 ? torque.x : torque.z;
     }
 
     float chance = (float)(rand() / 32767.0);
@@ -287,9 +285,9 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
     float threshold = randomized * gDoorOpenThreshold_6f5;
     bool opened;
     if (m_openAngle < door->m_closedAngle)
-        opened = !(impulse >= -threshold);
+        opened = impulse < -threshold;
     else
-        opened = !(impulse <= threshold);
+        opened = impulse > threshold;
     return opened;
 }
 

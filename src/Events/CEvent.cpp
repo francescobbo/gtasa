@@ -495,7 +495,7 @@ bool CEventGunShot::IsCriminalEvent() {
 void CEventGunShot::ReportCriminalEvent(CPed* p) {}
 
 // 0x4b4070
-CEventVehicleCollision::CEventVehicleCollision(short piece, float impulse, CEntity* e, const CVector& normal, const CVector& point, char a, short b) {
+CEventVehicleCollision::CEventVehicleCollision(short piece, float impulse, CEntity* e, const CVector& normal, const CVector& point, int a, short b) {
     m_fDamageIntensity = impulse;
     m_pieceType = piece;
     m_evadeType = b;
@@ -526,7 +526,7 @@ CEventVehicleCollision::~CEventVehicleCollision() {
 bool CEventVehicleCollision::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b41c0
-CEventPedCollisionWithPed::CEventPedCollisionWithPed(short a, float b, CPed* ped, CVector* v1, CVector* v2, short c, short d)
+CEventPedCollisionWithPed::CEventPedCollisionWithPed(short a, float b, CPed* ped, CVector* v1, CVector* v2, int c, int d)
     : m_pieceType(a), m_damageIntensity(b), m_victim(ped), m_collisionImpactVelocity(*v1), m_collisionPos(*v2), m_movestate(c), m_victimMoveState(d) {
     if (m_victim)
         m_victim->RegisterReference((CEntity**)&m_victim);
@@ -639,7 +639,7 @@ bool CEventObjectCollision::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b4700
 CEventBuildingCollision::CEventBuildingCollision(short piece, float impulse, CEntity* building, float* a, float* b,
-                                                 short mode) {
+                                                 int mode) {
     m_pieceType = piece;
     m_moveState = mode;
     m_damageIntensity = impulse;
@@ -1308,6 +1308,9 @@ int CEventVehicleHitAndRun::GetLifeTime() { return 0; }
 
 // 0x4b6270
 bool CEventVehicleHitAndRun::AffectsPed(void* p) { return ((CPed*)p)->IsAlive(); }
+
+// 0x4b6280
+CVehicle* CEventVehicleHitAndRun::Func_4b6280() { return m_vehicle; }
 
 // 0x4b6290
 float CEventVehicleHitAndRun::GetLocalSoundLevel() { return 100.0f; }
@@ -3618,7 +3621,7 @@ bool CEventVehicleOnFire::AffectsPed(void* p) {
     if (ped->IsPlayer() || !ped->IsAlive())
         return false;
     CPedGroup* grp = FindPedGroupOf(ped);
-    if (!grp || grp->membership.IsLeader(ped)) {
+    if (!grp || (char)grp->membership.IsLeader(ped)) { // retail tests AL
         if (ped->m_nPedFlags & 0x100)
             return true;
     } else if (ped->m_nPedFlags & 0x100) {
@@ -3627,11 +3630,8 @@ bool CEventVehicleOnFire::AffectsPed(void* p) {
     CEntity* a = (CEntity*)m_vehicle;
     CVector* pa = a->m_matrix ? &a->m_matrix->pos : (CVector*)&a->m_placement;
     CVector* pb = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CVector d;
-    d.x = pb->x - pa->x;
-    d.y = pb->y - pa->y;
-    d.z = pb->z - pa->z;
-    float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+    CVector d = *pb - *pa;
+    float d2 = d.MagnitudeSqr();
     if (d2 > 100.0)
         return false;
     return true;
@@ -4180,6 +4180,42 @@ void CEventDamage::Func_4c1060(int a0, int a1, float a2, float a3) {
     m_nAnimID = a1;
 }
 
+// 0x4c0fb0
+unsigned CEventDamage::Func_4c0fb0() { return m_nStartTime; }
+
+// 0x4c0fc0
+CEntity* CEventDamage::Func_4c0fc0() { return m_pSourceEntity; }
+
+// 0x4c0fd0
+char CEventDamage::Func_4c0fd0() { return (char)m_weaponType; }
+
+// 0x4c0fe0
+int CEventDamage::Func_4c0fe0() { return m_pedPieceType; }
+
+// 0x4c0ff0
+unsigned char CEventDamage::Func_4c0ff0() { return m_ucDirection; }
+
+// 0x4c1000
+bool CEventDamage::Func_4c1000() { return m_bFallDown; }
+
+// 0x4c1010
+int CEventDamage::Func_4c1010() { return m_nAnimGroup; }
+
+// 0x4c1020
+int CEventDamage::Func_4c1020() { return m_nAnimID; }
+
+// 0x4c1030
+float CEventDamage::Func_4c1030() { return m_fAnimBlend; }
+
+// 0x4c1040
+float CEventDamage::Func_4c1040() { return m_fAnimSpeed; }
+
+// 0x4c1050
+bool CEventDamage::Func_4c1050() { return m_bAnimAdded; }
+
+// 0x4c1080
+void CEventDamage::Func_4c1080() { m_bAnimAdded = true; }
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
@@ -4189,3 +4225,11 @@ float g_b12720 = g_9158bc * 10.0; // 0xb12720
 float g_915f00 = 0.0004f; // 0x915f00
 // 0x899ad0 target: ??__Eg_b12808@@YAXXZ
 float g_b12808 = g_915f00 * 10.0; // 0xb12808
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x4b3960
+void* __fastcall Func_4b3960(void* self) { return self; }
+
+// 0x4b3be0
+void* __fastcall Func_4b3be0(void* self) { return self; }

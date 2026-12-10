@@ -67,7 +67,7 @@ void CAutomobile::SetupModelNodes() {
 }
 
 // --- 0x6ce1a0: hydraulics ---
-float gHydraulics_6ce[4][10]; // 0xcb9230 4 rows: GetSpecialColModel loop i < 4 (slot index 0..3); per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
+extern float gHydraulics_6ce[4][10]; // 0xcb9230 4 rows: GetSpecialColModel loop i < 4 (slot index 0..3); per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
                               // lowered) then four pump values (+0x18..+0x24, set by script 0x7f5)
 extern float gTimeStep; // 0xc0fd50
 float g_94a4a8 = 0.025f; // 0x94a4a8

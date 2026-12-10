@@ -1581,7 +1581,7 @@ void Func_6c0880(CAnimBlendAssociation* param_1, void* data) {
     if (param_1 == 0) {
         return;
     }
-    switch ((unsigned short)param_1->animId) {
+    switch ((short)param_1->animId) {
         case 0x37:
         case 0x8d:
             param_2->m_DuckAnim = 0;

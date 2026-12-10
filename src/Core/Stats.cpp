@@ -590,7 +590,7 @@ char gStatNameBuf[356]; // 0xbfe9b0
 char gStatValBuf_bfe850[352]; // 0xbfe850
 extern unsigned char gPlayerIndex;       // 0xc100bc
 extern char gCheated;                 // 0x9e0cb4
-char gGxtBuf2[552]; // 0xca7a20
+extern char gGxtBuf2[552]; // 0xca7a20
 short gCurrStatId; // 0xc0c6f4
 CStatLineEntry gStatCat0_940200[25] = { // 0x940200 25 entries: first 0xff9d end entry at index 24 (FormatStatLine walks to it)
     {21, 10, 1, 0, 0},
@@ -858,10 +858,16 @@ int SetupChain(intptr_t id, int type, CVector pos, char timed, unsigned char cou
 void ProcessRecords_56f490() {
     if (gReplayMode == 1)
         return;
-    for (CChain* r = gChains; r < gChains + 8; r++)
+    for (CChain* r = gChains; (intptr_t)r < (intptr_t)(gChains + 8); r++) // retail uses JL
         if (r->type)
             r->Func_56da80();
 }
+
+// 0x56f4c0
+unsigned Func_56f4c0() { return gPreRenderCount; }
+
+// 0x56f4d0
+int Func_56f4d0() { return gUSJCount; }
 
 // 0x56f530
 char Func_56f530(short a0) { return (unsigned)a0 < 82; }
@@ -2528,7 +2534,7 @@ int FormatStatLine(int targetIndex, unsigned char category) {
 // 0x5731f0
 void Func_5731f0() {
     UpdateExerciseStats_573((unsigned)gStatReactions_c0c138[30]);
-    double t = gStatTimers[0];
+    double t = (float)gStatTimers[0];
     if (t > gStatReactions_c0c138[35] * 1000.0) {
         gStatTimers[0] = 0;
         IncrementStat_572cd0(0x16, gStatReactions_c0c138[2]);
@@ -2566,3 +2572,8 @@ void Func_573620(char a, char b) {
 void Func_573db0() {
     UpdateExerciseStats_573((unsigned)gStatReactions_c0c138[32]); // unsigned: inline fistp, not _ftol2
 }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x573f20
+void* __fastcall Func_573f20(void* self) { return self; }

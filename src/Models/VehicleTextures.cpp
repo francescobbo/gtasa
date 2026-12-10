@@ -90,3 +90,8 @@ CVehicleStructure::~CVehicleStructure() { // name from gta-reversed (releases th
     }
     // The upgrade slots' destructor at 0x4d1610 is empty.
 }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x4d15a0
+void* __fastcall Func_4d15a0(void* self) { return self; }

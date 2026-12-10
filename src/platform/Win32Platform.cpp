@@ -29,6 +29,11 @@
 #include "rw_api.h"
 #include "utils.h"
 #include "MenuMgr.h"
+// Ownership inferred from monotone data order; see build/global-ownership/batch02/plan.json.
+int gField_94db14 = 1; // 0x94db14
+int gWindowActive = 1; // 0x94db20
+const char* gWindowClassName = "Grand theft auto San Andreas"; // 0x94db28 -> "Grand theft auto San Andreas": lpszClassName of RegisterClassA (0x77ce10)
+unsigned gPadMask_94db2c[14] = {4096, 8192, 16384, 32768, 16, 32, 256, 512, 1, 2, 4, 8, 64, 128}; // 0x94db2c
 IMediaEventEx* gMovie_d1dc3c; // 0xd1dc3c
 IVideoWindow* gMovie_d1dc40; // 0xd1dc40
 IMediaSeeking* gMovie_d1dc44; // 0xd1dc44

@@ -82,13 +82,10 @@ float CPedIntelligence::CanSeeEntityWithLights(CEntity* e, int a) {
     CPed* ped = m_pPed;
     CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
-    CVector d;
-    d.x = op->x - mp->x;
-    d.y = op->y - mp->y;
-    d.z = op->z - mp->z;
-    float dist = d.x * d.x + d.y * d.y + d.z * d.z;
+    CVector d = *op - *mp;
+    float dist = d.MagnitudeSqr();
     dist = sqrtf(dist);
-    dist = (float)(dist - 0.7);
+    dist = (float)(dist - 0.699999988079071); // retail's double constant is widened 0.7f
     float v = light * light - dist / g_945748_621 * (g_945744_621 * g_945744_621);
     if (v > 0.0f)
         return v;

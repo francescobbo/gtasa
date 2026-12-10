@@ -92,6 +92,9 @@ bool CFxSystemBP::FreePrtFromPrims(CFxSystem* sys) {
     return false;
 }
 
+// 0x4b1810
+CFxSphere* CFxSystemBP::GetBoundingSphere() { return m_sphere; }
+
 // 0x4b1820
 void CFxSystemBP::SetBoundingSphere(CVector* centre, float radius) {
     if (!m_sphere && 0.0f < radius) {

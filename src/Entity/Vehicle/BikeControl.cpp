@@ -144,8 +144,13 @@ void CBike::ReduceHornCounter() {
     }
 }
 
+// 0x6e4ea0
+bool CBike::Func_6e4ea0() {
+    if (m_rearWheelContact == 0) return true;
+    return false;
+}
+
 extern float gTimeStep; // 0xc0fd50
-extern "C" void __cdecl gta_missing_at(unsigned addr, const char* what); // (no noreturn: the code after the calls keeps its shape)
 
 // 0x6e4740
 void CBike::ApplyBuoyancy() {

@@ -30,6 +30,9 @@ CTask* CTaskSimpleAbseil::Clone() { return new CTaskSimpleAbseil(); }
 // 0x67f980
 void CTaskSimpleGiveCPR::Func_67f980(CAccident* a0) { m_pAccident = (CAccident*)(intptr_t)a0; }
 
+// 0x67f990
+CAccident* CTaskSimpleGiveCPR::GetAccident() const { return m_pAccident; }
+
 // 0x67faa0
 CTaskSimpleGiveCPR::CTaskSimpleGiveCPR(CAccident* a0) {
     field_8 = field_8 & 253 | 1;

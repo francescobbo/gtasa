@@ -16,11 +16,20 @@
 // 0x605a20 target: ??0CPedTaskPair@@QAE@PAVCPed@@PAVCTask@@H@Z
 CPedTaskPair::CPedTaskPair(CPed* ped, CTask* task, int field8) {
     this->ped = ped;
-    field_8 = field8;
     this->task = task;
+    field_8 = field8;
     field_c = 0;
     field_10 = 0;
 }
+
+// 0x605a50
+CTask* CPedTaskPair::Func_605a50() { return task; }
+
+// 0x605a60
+int CPedTaskPair::Func_605a60() { return field_8; }
+
+// 0x605a70
+int CPedTaskPair::Func_605a70() { return field_10_dword; }
 
 // 0x605a90
 void CPedTaskPair::SetTask(CTask* t) {

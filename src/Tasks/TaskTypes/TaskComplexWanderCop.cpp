@@ -401,3 +401,8 @@ LAB_00465da0:
     }
     return true;
 }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x4657e0
+void* __fastcall Func_4657e0(void* self) { return self; }

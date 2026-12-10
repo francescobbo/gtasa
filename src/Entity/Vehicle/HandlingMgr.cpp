@@ -73,7 +73,6 @@ int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char g_bd6f3e;
 extern float gTimeStep;
-void gta_missing_at(unsigned address, const char* reason);
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;
@@ -297,3 +296,14 @@ bool Func_6f89f0(short a0) { return a0 == 19; }
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 // 0x89c730 target: ??__EgHandlingMgr@@YAXXZ
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x6f84e0
+void* __fastcall Func_6f84e0(void* self) { return self; }
+
+// 0x6f84f0
+void* __fastcall Func_6f84f0(void* self) { return self; }
+
+// 0x6f8a00
+void* __fastcall Func_6f8a00(void* self) { return self; }

@@ -49,6 +49,8 @@ struct CEntityFlags {
 // slot names from behaviour (Entity.cpp)
 class CEntity : public CPlaceable { // vtable 0x8ae4b4
 public:
+    RwObject* GetRwObject_407180(); // 0x407180
+    CEntity* GetLod_407190(); // 0x407190
     bool GetWasPostponed() const { return m_flagBits.bit6; }
     int IsPhysical();                                                                // 0x4e4770: vehicle, ped, or object
     void SetType(char type);                                                         // 0x4e9a70
@@ -116,6 +118,9 @@ public:
     void ResolveReferences();                                                        // 0x568d30 clears every registered pointer, frees the nodes
     void PruneReferences();                                                          // 0x568d80 drops references whose pointer no longer points here
     void RegisterReference(CEntity** ptr);                                              // 0x568e60 registers ptr as a reference to this entity
+    char GetAreaCode();                                                               // 0x404400 +0x2f
+    char GetIplIndex();                                                               // 0x404420 +0x2e
+    CEntity* GetLod();                                                                // 0x404440 +0x30
     int GetStatus();                                                                 // 0x4043f0 m_status
     void Func_41cbb0(char status);                                                   // 0x41cbb0 m_status = status (out-of-line copy of an inline setter)
     int GetModelIndex();                                                             // 0x404430 m_modelIndex (sign-extended)

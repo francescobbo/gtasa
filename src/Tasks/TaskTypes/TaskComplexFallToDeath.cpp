@@ -125,9 +125,32 @@ CTask* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
 // 0x6a4c90
 CTask* CTaskComplexFallToDeath::ControlSubTask(CPed* ped) {
     CPed* edi = ped;
-    if (!(edi->m_physicalFlags & 0x100)) return 0;
-    if (field_21_b1) return 0;
+    if ((edi->m_physicalFlags & 0x100) && !field_21_b1) {
+        field_21_b1 = 1;
+        edi->m_nSecondPedFlags |= 0x80000;
+        return new CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 1.0f, 0, 0, 0, 0);
+    }
+
+    if (!field_21_b0 || field_21_b1 || m_pSubTask->GetTaskType() == 218)
+        return m_pSubTask;
+
+    float speedZ = edi->m_vecMoveSpeed.z;
+    if (speedZ < 0.0f)
+        speedZ = -speedZ;
+    if (!(speedZ < 0.01f))
+        return m_pSubTask;
+
     field_21_b1 = 1;
-    edi->m_nSecondPedFlags |= 0x80000;
-    return new CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 0.0f, 0, 0, 0, 0);
+    field_21_b2 = 1;
+    if (m_nAnimId != -1) {
+        CAnimBlendAssociation* assoc = GetAssociation(edi->m_rwObject, m_nAnimId);
+        if (assoc)
+            assoc->blendDelta = -1000.0f;
+    }
+    if (m_nAnimId1 != -1) {
+        CAnimBlendAssociation* assoc = GetAssociation(edi->m_rwObject, m_nAnimId1);
+        if (assoc)
+            assoc->blendDelta = -1000.0f;
+    }
+    return new CTaskSimpleLand(24);
 }

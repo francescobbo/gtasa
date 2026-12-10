@@ -827,7 +827,7 @@ void Func_5694f0(CEntity* e, float a) {
         e->m_flags &= 0xffff7fff;
         return;
     }
-    if (e->m_numLodChildren && !(e->m_flags & 0x100000)) {
+    if (e->m_numLodChildren > 0 && !(e->m_flags & 0x100000)) {
         gListA[gNumListA++] = e;
         return;
     }
@@ -1119,3 +1119,14 @@ void Func_5696b0(int x, int y) {
         }
     }
 }
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float g_c0f748; // 0xc0f748
+// 0x5691b0
+float Func_5691b0() { return g_c0f748; }
+
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x569950
+void* __fastcall Func_569950(void* self) { return self; }

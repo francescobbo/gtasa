@@ -11694,3 +11694,14 @@ bool __stdcall Func_48edb0(int type, int a, int b, int c) {
     }
     return false;
 }
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gTimeStepMin; // 0xc0fd48
+// 0x48aed0
+float Func_48aed0() { return gTimeStepMin; }
+
+// 0x48ed10
+unsigned Func_48ed10() { return 0x10; }
+
+// 0x493650
+unsigned Func_493650() { return 0x7fffffff; }

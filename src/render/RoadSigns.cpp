@@ -633,3 +633,7 @@ void Func_734230(float f) { gFov = f; }
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x732f60
+char Func_732f60() { return 1; }

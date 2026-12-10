@@ -762,3 +762,14 @@ void SetAtomicRenderCB(RpAtomic* atomic, RpAtomicCallBackRender cb);       // 0x
 
 // 0x89cdf0 target: ??__EgMarkerArray@@YAXXZ
 // 0x89e070 target: ??__FgMarkerArray@@YAXXZ
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x74d340
+void* __fastcall Func_74d340(void* self) { return self; }
+
+// 0x74d350
+void* __fastcall Func_74d350(void* self) { return self; }
+
+// 0x74d360
+void* __fastcall Func_74d360(void* self) { return self; }

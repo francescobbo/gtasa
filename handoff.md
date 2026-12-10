@@ -1,5 +1,407 @@
 # Handoff
 
+## COMPLETED 2026-12-10: 10,000 MATCH milestone and partial-path cleanup
+
+- Full comparison reaches 10000/14718, +48/-0 from 9952; all starting matches
+  retained. New gains are aligned three-byte ECX-to-EAX leaf entries with
+  explicitly unresolved original class ownership. They are recovered entries,
+  not 48 behavioral bugs. Ledger/report: docs/bringup/match10000-2026-12-10.tsv
+  and .md. Evidence: build/match10000-2026-12-10/.
+- The two remaining partial-path stops (Door 6f5ff0 and CarGenerator 6f4810)
+  now follow retail's fallthrough. Both formerly stopped cases use uninitialized
+  values in retail; this original undefined behavior is documented with sic.
+  Runtime helper, unused declarations, obsolete lint/call-analysis machinery,
+  and stale references are removed. General noreturn handling and generated
+  whole-function stubs remain. Repository API-reference search is empty.
+- Independent Door x86 differential: 1114 defined cases, old 54 mismatches,
+  final 0. Threshold comparisons now reject unordered inputs as retail does.
+  Negative directions still overwrite saved delta.x: an initial incorrect
+  reading was caught/reverted by the differential check. Undefined direction
+  reads are excluded, no gameplay-run claim. CarGenerator's default reads an
+  unwritten stack value and has no deterministic fallback to reconstruct.
+- Full private-object checks: 39254 relocations verified, 0 mismatch, 1872
+  globally unknown (unchanged); declcheck 0 dangerous; vtables/ABI 0 fatal;
+  alias WRITE 0; cached unchanged layouts 0 TOO SMALL/member/new. 137 tool tests
+  pass; runtime compiles with the retired symbol absent; diff check clean.
+- User requested commit/push immediately. The accumulated matching, call-audit,
+  ownership and cleanup work is staged with explicit paths; local Wine keeper
+  and lock files are excluded. Upstream gameplay commit 292c1cf3 must be
+  preserved when integrating the push. No game run in this round.
+
+## COMPLETED 2026-12-10: user's round of 200 additional MATCHes
+
+- Requested +200 from 9712; fresh full pass and independent relocation address
+  set confirm **9952/14670, +240/-0**. All 9712 starting matches are preserved.
+  Breakdown: 225 newly annotated/recovered routines, 15 existing implementations
+  brought to MATCH, no boundary-only confirmations. These are matches, not
+  240 behavioral bugs; most gains are small accessors/helpers/allocator methods.
+- Final evidence: build/match200-2026-12-10/. baseline.json holds the starting
+  set; full-match-delta.json and relocation-match-delta.json hold exact gains
+  and losses; final-summary.json records counts. Durable report and 240-row
+  ledger: docs/bringup/match200-2026-12-10.md / .tsv.
+- Relocations: 39254 verified, 0 mismatch, 1872 unknown globally. Three new
+  unknowns (6586f0, 6d1140, 766560) are ___CxxFrameHandler3 -> 8536ff; independently
+  verified against the compiler-library body's 54 bytes and its known internal
+  call target 85e32b (crt-evidence.json). Manual and automatic results stay
+  separate in the ledger. Declcheck 0 dangerous. Vtables 0 fatal, 14 nonfatal
+  class differences; ABI 0 fatal, 746 warnings; alias WRITE 0; fresh sizecheck
+  846 addressed structs, 842 sized, 0 TOO SMALL/member/new. Diff check clean.
+- An unrelated external full-match process was using build/match concurrently.
+  Final verification therefore uses private objects for all 662 annotated units
+  via isolated_checks.py. Compiler flags and checker rules are unchanged.
+  Source/header/input hashes agree through verification (1300 files); object
+  and original artifact hashes are retained. The final units.txt/doc changes
+  happen after the verification and do not change compiled source.
+- Existing implementation gains include original bounds/signedness, direct
+  towing cleanup access (704090), Automobile::Fix stores (6d1140), clone byte
+  shift (6586f0), float comparator constant width (6c3760), and CTxdPool's
+  0x14 layout (766560). TxdPool had a duplicate derived ownsMemory flag beyond
+  ObjectPool; it now uses inherited ownsArrays. Its ctor 766130 is still
+  nonmatching. No gameplay validation or game run is claimed.
+- 35 new ECX-to-EAX leaf entries use fastcall adapters with explicitly unknown
+  original class ownership. Placement follows the current unit map, with no
+  new source-boundary claims. CValueHolder has 14/15 annotated MATCHes: direct
+  dword reset 6a35a0 is faithful memory behavior but remains unmatched; 6a35b0
+  (+270 clear) is unwritten/owner unknown. Do not mark the unit done.
+- Larger FireUpdate target 54ac90 remains at 2968 bytes, frame c8, 879 exact
+  aligned instructions, 98.8% slots. New double/float operand trials emitted
+  identical code; no trial retained. Fight/drive-by work from earlier rounds
+  remains unchanged by this campaign.
+- All workers are frozen/completed. No commits, staging, game runs, or source
+  moves. Preserve all earlier dirty changes. Before snapshots and scoped logs
+  are in the evidence directory's root-before/ and per-agent subdirectories.
+
+## COMPLETED 2026-12-10: user's target of 100 additional MATCHes
+
+- Explicit goal: +100 from 9612, preserve all original matches, check relocations
+  and declarations. All required work and final checks are complete.
+- Full and final relocation passes confirm exactly +100/-0 = 9712/14444. Breakdown: 43 newly
+  reconstructed functions, 31 existing byte-identical functions whose missing
+  next-function boundaries are now established, and 26 existing implementations
+  corrected. These are functions, not 100 behavioral bugs.
+- Evidence: build/match100-2026-12-10/. baseline.json holds all 9612 starting
+  matches; progress.json is the current per-file tally; tally.py recomputes it;
+  check_units.py compiles independent units and writes src_*.cpp.log. pool.after.log
+  is the additional pool-unit pass. Ledger: docs/bringup/match100-2026-12-10.tsv.
+- Final logs: match-all.log, declcheck.log, relocs-final.log, sizecheck.log.
+  Relocs: 39117 verified, 0 mismatch, 1869 unknown globally. Five new unknowns
+  are CRT helpers independently verified against compiler-library bodies and
+  their known call targets (crt-evidence.json). Automatic/manual evidence remains
+  separate in the ledger. Declcheck 0 dangerous. Fresh sizecheck: 0 TOO SMALL,
+  member or new findings (845 addressed structs, 841 sized). Diff check clean.
+  One masked 0.7 double-vs-widened-float constant in 621a80 was caught/corrected;
+  final per-file and relocation-set comparisons retain +100/-0.
+- Major work: 15 GamePool::CountUsed instances plus their 15 preceding dtors;
+  missing accessors/resetters/ctors (class/field ownership inferred where explicit);
+  unsigned/signed return, byte and scan corrections; vector expressions;
+  GangDriveBy removed unused trailing members (sizeof 58->44); FollowLeaderAnyMeans
+  retained 4 bytes of storage proven by original Clone allocation (sizeof 20->24).
+  Global pass must verify all allocation callers after these layout changes.
+- Gang-war save fields +34/+50/+54 are floats, previously ints that converted on
+  save/load. Construct and Extract now MATCH. Several NaN comparisons fixed to
+  original strict/non-strict forms. Audio SetNextStream returns int zero (EAX),
+  timestamp comparisons return boolean in AL. Timestamp 636b10 MATCH; 636b70 is
+  behaviorally equivalent but remains unmatched (layout of returns).
+- Before snapshots: build/match100-2026-12-10/before/ with original relative paths;
+  PoolClasses.before.h / PoolInstances.before.cpp separately. Existing dirty
+  changes from all earlier work must remain. No agents spawned, commits or game run.
+- CValueHolder's eight annotated functions all MATCH; the range still has omitted
+  getters at 6a3540 onward (valueholder-tail.asm). Do NOT mark the whole original
+  unit done merely because all annotations match. Most neighboring tiny functions
+  were missing from Ghidra's original boundary table; no matcher rules were relaxed.
+- Durable report: docs/bringup/match100-2026-12-10.md; per-address ledger is
+  docs/bringup/match100-2026-12-10.tsv. final-summary.json records final counts.
+
+## 2026-12-10 Continued candidate matching: +21, no losses
+
+- Continued autonomously at the user's request. Final match set is 9612/14401,
+  +21/-0 from the preceding 9591 baseline. One full pass recorded 9609; final
+  per-file passes restore two derived-ctor regressions and add the hydrant gate.
+  final-match-delta.json lists the exact final addresses. No game run or commits.
+- Gains: 40f870, 43ec60, 442170, 4633e0, 463450, 4a7570, 4a7890, 4a7920,
+  4a79b0, 4bcc90, 4bf730, 4bf7b0, 4bf8b0, 4c3c00, 4c3d40, 5d3d30,
+  61af20, 61b040, 6c0880, 70e360, 76e050.
+- Concrete behavioral repairs: replay deletion rollover threshold 99984 (not
+  100000), three splash thresholds 625 (not 624), WinMain clears DeclTypes /
+  D3DDTCAPS_DEC3N at D3DCAPS9+ec rather than adapter count at +e8. WinMain still
+  99.8%, only the known gSubsystemEventSent store scheduling difference remains.
+- Collision-event ctor movement-state arguments are int, with byte/short storage.
+  Propagate to derived forwarding ctors (61aec0/61afe0) as well as base ctors.
+  Both derived five-function units now MATCH completely. Header change required
+  checking all other callers; the full pass caught the initial partial change.
+- Vector subtraction followed by MagnitudeSqr/Magnitude recovers original x87
+  operand loads where scalar component assignments were two bytes off. Additional
+  gains include AL-only tests, signed scan/animation ID, switch EH case order,
+  strncmp argument order, and explicit vehicle-model cases sharing the default.
+- 6b4150 operand-order trials made no progress; source remains the prior batch's
+  tested version. WinMain constructor/staging trials did not fix store ordering.
+  Failed trials were discarded. New sources preserve all earlier dirty changes.
+- Evidence: build/matching-next-2026-12-10/. Durable details and verification:
+  docs/bringup/matching-candidates-2026-12-10.md. The final relocation/declaration
+  logs are relocs-final.log / declcheck-final.log in the evidence directory.
+- Final checks completed: relocs 9612 matched functions, 38904 verified,
+  0 mismatch, 1864 unknown. Relocation match-set delta independently confirms
+  +21/-0 after recompiling all stale callers. Declcheck 0 dangerous;
+  git diff --check clean. No second full match compile was needed.
+- Larger candidate inspected: FireUpdate.cpp::Func_54ac90 (2968 bytes, frame c8,
+  879 exact aligned, 98.8% slots). Remaining differences are x87 color scaling
+  and dot-product order. Simple commutative operand/DotProduct trials emitted
+  identical code; no source edit retained. Continue from FireUpdate.before.cpp
+  and fire-manager.log / fire-score.log in this batch's evidence directory.
+
+## 2026-12-10 Fight control, drive-by, and nine MATCH gains
+
+- User redirected work from global ownership/call matching to unmatched functions
+  and gameplay differences, specifically fight stance 0x6b4150 and drive-bys
+  that animate without firing. Work autonomously in batches; full checks only
+  at integration. No commits and no game run in this batch.
+- Fight controller repaired: unlocked input was incorrectly zeroed, timer used
+  the wrong field/type, last-command threshold and direction commands were wrong.
+  Co-op projection, heading input, float staging, target checks and smoothing now
+  follow retail. Still unmatched, 1963 vs 1965 bytes, exact 0x30 frame, 603 exact
+  aligned instructions, 92.20% mnemonic and 91.6% slot agreement. Final source
+  corresponds to fight-variants/final_round.cpp (formatting differs only).
+- Drive-by readiness 0x648750 now MATCHes: blendDelta==0 is accepted. Shot
+  builder 0x648900 uses valid bone slot 6 rather than out-of-range slot 24.
+  ProcessPed 0x64eca0 uses retail's 0.2667f/0.4333f/0.3f animation windows.
+  Driver shot 0x772010 restores vector float rounding for movement, dispersion
+  and scaled muzzle offset. Bullet dispatcher 0x76fb50 now MATCHes, with by-value
+  CVector arguments and original event-expression placement.
+- Isolated x86 differential tests execute retail and compiled code against the
+  same mocked dependencies: fight 2014 cases, readiness 30, passenger process
+  501, passenger shot 301, driver controller 501, driver geometry 1000. All final
+  cases agree (fight/driver geometry bit-exact; passenger shots tolerance 2e-5).
+  These are not whole-game validation or proof that all drive-by bugs are fixed.
+- Integrated preceding seven near-match gains: 405a00, 405f90 (IPL typed arrays /
+  duplicate inherited field); 5197b0 (camera comparison and constants); 5731f0
+  (unsigned-to-float staging); 613820 (AddEvent bool return); 635130 (signed
+  pointer scan); 6cff90 (helicopter heading loop previously failed to progress).
+- Full match: 9591/14401, +9/-0 against global-ownership/batch03 (9582).
+  Final per-file checks retain that set after fight/camera refinements.
+  Relocs: 38587 verified, 0 mismatch, 1856 unknown. Declcheck: 0 dangerous.
+  Abicheck: 0 FATAL, 746 warnings. Sizecheck: 0 TOO SMALL/member/new.
+  Four behavioral units: 270 annotations; six changed functions, two MATCH gains,
+  no MATCH losses; 643b70 unextractable before and after.
+- Evidence, scripts, before objects/source, variants and check logs:
+  build/behavior-matching-2026-12-10/. Durable explanation:
+  docs/bringup/fight-driveby-matching-2026-12-10.md. Earlier near-match snapshots:
+  build/function-matching-2026-12-09/. Preserve all prior dirty changes.
+- Next: continue 6b4150 from final_round.cpp, using stack/operand differences
+  (shape 3 missing / 1 extra). C2 works with
+  UV_PROJECT_ENVIRONMENT="$PWD/build/c2scope-venv" VS8_PREFIX="$PWD/prefix".
+  Avoid concurrent ./match calls for one unit. For gameplay, the next boundary
+  to audit is passenger CWeapon::Fire / FireInstantHit and its impact path;
+  the isolated process test mocks that boundary. Actual in-game reproduction
+  remains needed before claiming the reported drive-by symptom resolved.
+
+## 2026-12-09 Global ownership batches 02 and 03
+
+- Moved another 117 external global definitions using same-owner consensus
+  brackets from globalowners.py. Batch02: 14 globals across 12 files, with no
+  overlap in either owner's primary-code interval. Batch03: 103 zero-initialized
+  primitive scalars/arrays across 54 files; at most 3 destination and 10 source
+  code-interval overlaps. These overlap thresholds select trials and do not
+  prove historical ownership. Dynamic initializer expressions were deferred.
+- Every move remains INFERRED_ORDER, conditional on the unit map and existing
+  surrounding owners. Permanent per-address source/destination, bracket addresses,
+  original definition and final destination hash are recorded in
+  docs/bringup/global-ownership-2026-12-09.tsv. The final ordering analysis has
+  442 remaining proposals in build/global-ownership/after-batch03/.
+- COFF verifies all 117 symbols have exactly one external definition in their
+  selected owner across the affected objects. Batch02: 446 extracted functions,
+  no byte changes, no lost matches. Batch03: 2,498 extracted functions, zero
+  lost matches; only Weather::UpdateWeather_75df20 changes two opcode bytes
+  (mov di,[gOldWeather] becomes movzx edi,word ptr [gOldWeather]). Size stays
+  3,920 bytes and equal-byte count stays 1,153; no new raw match. Four annotated
+  functions were unextractable on both sides. Source snapshots, before/after
+  objects, verification JSON and full-check logs are under
+  build/global-ownership/batch02/ and batch03/.
+- Combined full match is 9,582/14,401 with exactly the same MATCH address set
+  (zero gains/losses). Relocs: 38,477 verified, zero mismatch, 1,851 unknown.
+  Declcheck: zero dangerous. No game run or commits.
+
+## 2026-12-09 Bulk global-owner ordering analysis
+
+- `python3 -I tools/globalowners.py` analyzes current global definitions in
+  `.data` and `.bss` separately. It excludes initializer/atexit function addresses
+  from source code intervals. Dynamic programming finds every maximum-retention
+  ordering solution, reports shared anchors and ambiguity, and proposes owners
+  only for conflicts bracketed by the same owner in every optimal solution.
+  These are conditional minimum-change hypotheses, not independent historical
+  ownership proofs. Each current definition supplies one equal-weight vote.
+- Initial scan: 4,070 definitions analyzed, 474 excluded, 566 proposals. Seven
+  definitions moved from FileLoader.cpp to Streaming.cpp using Streaming-owned
+  consensus brackets: 0x95c4c8, 0x95c4cf, 0x95c784, 0x95c788, 0x95c790,
+  0x95c88c, 0x9dd094. External linkage, types and zero initialization preserved.
+  This repairs inferred object ownership; final offsets within each object's
+  data contribution remain a separate task.
+- COFF verifies Streaming defines all seven and FileLoader imports them.
+  Before/after private objects: 200 extractable functions unchanged, 119 prior
+  raw matches preserved. 0x408600 was unextractable on both sides. Relocs:
+  38,477 verified, zero mismatch, 1,851 unknown. Declcheck: zero dangerous.
+  Full match: 9,582/14,401, unchanged.
+  Two algorithm tests pass, including exhaustive comparison to all solutions
+  for small sequences with overlapping code intervals and tied repairs.
+- Frozen pre-move reports: build/global-ownership/bulk/. Post-move reports:
+  build/global-ownership/bulk-after/ (559 proposals). Before-source snapshots,
+  objects, verification JSON and full-check logs: build/global-ownership/bulk-trial/.
+
+## 2026-12-09 Global ownership trial
+
+- Moved definitions of `0x9141a4` (float 1.0) from Cutscene.cpp and
+  `0x9141a8` (int 12) from CarRoadLinks.cpp into CarCtrl.cpp. External
+  linkage is preserved. Ownership is inferred from bracketing CarCtrl data
+  `0x91419c` and `0x9141ac`, conditional on those existing owners being correct.
+  This establishes a provisional owner, not final ordering of all data within
+  the object. COFF confirms both definitions are emitted in CarCtrl.
+- Private before/after compiles: all 118 extractable functions in the three
+  affected units have identical masked instruction bytes. Relocs: 38,477
+  verified, zero mismatch. Declcheck: zero dangerous. Evidence and full match
+  log in `build/global-ownership/trial01/`.
+- Inventory in `build/global-ownership/`: 4,069 definitions, 179 adjacent
+  owner-order reversals. These are candidates, not proven wrong owners.
+  The first scan includes initializer/atexit function addresses in unit ranges,
+  which can hide reversals; filter to primary game code in a subsequent scan.
+
+## 2026-12-09 Call-operation tooling repair
+
+- Run `python3 -I tools/callops.py`; usage and evidence scopes are in
+  `docs/call-operations.md`. Both `/Ob0` invocation objects and normal proof
+  objects now use isolated, content-keyed caches. Compiler DLLs/SDK headers,
+  included `.inc` data, source and flags are covered; changing inputs or analyzer
+  code during a run prevents publication of a new report.
+- Generic improvements: bounded cross-unit helper expansion; archive-symbol
+  identity with code/data relocation validation (unverified byte-only library
+  aliases are rejected); CFG-derived nullable-pointer accessor recognition,
+  checked against the actual source callee; numeric lowering recognition with
+  saved-control-word provenance, overlap/alias guards and matching widths;
+  bounded math-wrapper expansion with explicit multiplicity questions.
+- Unknown source coverage and indirect dispatch remain uncertainty, rather
+  than being called a missing/extra invocation. `worklist.tsv` contains the
+  unreviewed action queue; `count-questions.tsv` holds static-count questions;
+  `comparisons.tsv` retains every automatic result and separate review evidence.
+- Of the 331 reviewed equivalent cases: **81 now have automatic operation
+  evidence, 247 use dependency-checked human evidence, 3 are absent from the
+  current raw input**. Human evidence never changes automatic classifications;
+  an enabled/disabled full-run comparison verified identical automatic counts.
+  The context is deliberately conservative: any source/header/toolchain/EXE
+  change invalidates the review cache. It never refreshes itself.
+- Current default report: 2,161 raw rows / 850 callers; no unreviewed unmatched
+  caller/target pairs, **124 unresolved candidates** remain in 111 callers.
+  Count/path questions remain separate. This does not establish global zero;
+  `exact_semantic_total` stays unknown.
+- Verification: **139 tests pass**. Recompiled saved pre-fix source snapshots
+  for the nine independently confirmed omissions: all nine still produce
+  the then-current partial-path omission classification with original call-site witnesses. Logs/replay script:
+  `build/call-tool-fix/`. All 437 audit source hashes remain unchanged; this
+  tooling pass made no game-source changes.
+
+## 2026-12-09 Semantic call-operation swarm audit
+
+- Audited the **437 candidate caller/target pairs** (251 original-side + 186
+  source-side), using 11 `gpt-6-luna` workers with root integration and additional
+  independent reviews. These were candidates, not 437 proven behavioral bugs.
+- Final reviewed split: **106 corrected findings, 331 equivalent cases, zero
+  unresolved findings within this batch**. Equivalent cases are false positives,
+  never source fixes. No calls were forced merely to change compiler shape;
+  unnecessary constructor/temporary edits were reverted.
+- Persistent per-pair reasons, original-site evidence and current source hashes:
+  `docs/bringup/call-operation-audit-2026-12-09.tsv`. Scope is the vanilla Steam
+  executable. This review does not prove whole-program equivalence or settle the
+  separate 1,478 target-present/static-count cases.
+- Behavior repairs span 23 callers in 19 units: on-foot and swim task transitions,
+  player targeting/vehicle reactions, police pursuit/events/autopilot, armed task
+  movement/LOS/speech, kill/fall/climb tasks, monster/bike/train physics, collision,
+  path lengths, water particles and sparks. The final conversion audit also fixed
+  water-grid scale/rounding and aircraft damage's extra float-to-int conversion.
+- Final full `./match`: **9,582/14,401**, unchanged. Scoped before/after objects:
+  19 changed units, 446 prior raw-byte matches preserved, zero losses (this count
+  includes some PREFIX cases; it is not the official MATCH count).
+- Checks: 59 callops tests pass; relocs **38,477 verified, zero mismatch**
+  (1,851 unknown); declcheck **zero dangerous**; abicheck **zero FATAL**
+  (747 warnings); vtcheck zero fatal, sizecheck zero too-small/member/new,
+  aliascheck zero WRITE. No game run and no commits.
+- `build/call-swarm/` contains baseline objects, per-worker ledgers, integration
+  checks and logs. `build/callops-after-swarm/` is the refreshed automatic report;
+  it still emits **147 + 183 = 330 unmatched candidates**, including equivalents
+  requiring review. Its exact semantic total remains unknown; this automatic
+  count is not the number of remaining bugs. All normal proof objects are fresh.
+
+## 2026-12-09 Compiler-backed inline-aware call-operation tool
+
+- New entry point: `python3 -I tools/callops.py`. Uses an isolated, content-keyed
+  `/Ob0` diagnostic build to retain source invocations, reachable x86 CFGs of
+  the original, transparent helper expansion in both directions, and bounded
+  Z3 integer-effect proofs against fresh normal-build objects. No source or
+  normal-build object is modified. LLVM C disassembly and existing Z3 are used;
+  GNU objdump fallback. All 250 diagnostic units build, zero failures.
+- Components: tools/callops_cfg.py (guarded/byte-mapped switch tables, explicit
+  unresolved dispatch, real return/tail boundaries); callops_objects.py (COFF
+  relocations, /Ob0 cache, helper chains, stops at noreturn markers, adaptive
+  addressed-helper expansion); callops_equiv.py (integer returns, reads/writes,
+  saved registers, ABI cleanup, composed calls/tailcalls, fail-closed on
+  unsupported branches/x87/SSE); callops.py integrates reports/worklist.
+- Full cached run: 858 callers / 2,264 old raw rows in 18 seconds. Original
+  direct-call CFGs complete for 857 callers; 0x60fd00 has a Ghidra false split
+  at 0x610065 and stays explicitly incomplete. Source named-call inventory
+  complete for 513 callers; unresolved virtual/indirect calls are exposed.
+- Evidence categories: 416 static site counts align, 1,062 targets present on
+  both sides but static counts differ, 251 unmatched original-side operations,
+  186 unmatched source-side operations, 157 synthetic helpers expanded, 46 raw
+  measurement errors, 10 whole-caller effect proofs, 10 void operations proved
+  empty in BOTH implementations, 87 unresolved symbols, 39 other unresolved
+  rows. Thus 1,478 target memberships agree; this does NOT settle branch/path
+  counts, argument correctness or whole-function behavior. Unmatched operations
+  are candidates, not confirmed bugs. Exact semantic total still unknown.
+- The nine independently verified omissions all acquire automatic marked-path
+  witnesses; all 33 reviewed rows are checked as a regression oracle, with zero
+  contradictions. The manual ledger does not drive automatic classification.
+  There are 32 caller-target marked-path witnesses in total; these assume the
+  then-current source-authored partial-path marker address contract and are NOT 32 new confirmed
+  global omissions (a target may also occur on implemented paths).
+- Reports: build/callops/summary.json, comparisons.tsv (per-row evidence),
+  callers.json (original/source inventories and helper chains), worklist.tsv
+  (caller priorities), marked-omissions.json, run.log and tests.log. Effect
+  proofs refuse stale normal objects; current run has none unavailable.
+- Validation: 59 regression tests pass, including original boundary/table
+  artifacts, real wrapper/dead-source probes, wrong field/value/width/ABI
+  counterexamples, private stack assumptions, callee composition, source
+  no-op validation and stale-object rejection. py_compile and diff check pass.
+  Game source remains unchanged apart from the preceding two comment fixes.
+
+## 2026-12-09 Call-operation audit: exclude inlining from the objective
+
+- Owner clarified that emitted CALL/inlining differences in either direction are
+  not findings. Count actual missing/added operations; do not treat calldiff's
+  raw rows, source-reference presence, or unreviewed candidates as semantic bugs.
+- Fresh raw tools/calldiff.py: COUNT 1112, MISSING 648, EXTRA 260, UNRESOLVED
+  244; 2,264 rows in 858 callers. Two internal block comments at 0x64dc42 and
+  0x64dd05 were falsely parsed as function starts, truncating 0x64da60. Rewording
+  them removes 21 measurement artifacts; no code change. All non-debug COFF
+  sections and symbols are identical. Trial EventHandler wrapper expansions
+  were restored: they only improved the now-excluded emitted-call metric.
+- New tools/semantic_calldiff.py inventories resolved source references with
+  libclang, follows unaddressed static local helpers, flags non-executable
+  original targets, and accepts an explicit manual evidence ledger. Reproduce:
+  `python3 -I tools/semantic_calldiff.py --reviewed build/semantic-calls/reviewed.json`.
+  All 154 affected source units parse. Source references are NOT automatic
+  semantic exclusions: labels can re-enter code; references after a terminal
+  partial-path stop can be dead. Final inventory: 278 source-reference rows,
+  2 lexically unreachable references, 15 non-code targets, 1,969 other rows.
+- Bounded evidence review: 9 CONFIRMED_MISSING caller-target pairs in 3 callers,
+  0 CONFIRMED_EXTRA (none established, not proof of absence), 21 equivalent
+  operations excluded, 18 measurement errors, 2,216 UNREVIEWED. Exact global
+  semantic count remains UNKNOWN; nine is only a verified lower bound.
+- Confirmed omissions: CFx::AddWater particle emission; armed kill-ped
+  ControlSubTask speech, duck/gun movement, firing-line query and task transition;
+  CPed::SwitchTarget candidate scoring and two event dispatches. All occur in
+  explicitly unwritten paths. Original sites/source evidence, reviewed ledger,
+  per-row verdicts and JSON summaries: build/semantic-calls/. No game run.
+- Whole-tree match before the two comment corrections: 9,582/14,403 (includes
+  two bogus internal annotations). Full relocation audit after correction:
+  9,582 matched functions, 38,477 verified, zero mismatch, 1,851 unknown.
+  Tool py_compile and git diff --check pass. No behavioural source changes.
+
 ## 2026-12-09 clang-tidy expression cleanup
 
 - Removed 2,701 redundant casts across 221 files. Retained 138 casts in
@@ -1753,7 +2155,7 @@ code. Of the 1,936 game functions the original runs up to 40 s into New Game (`b
 4. **The fade.** The world only renders when the screen isn't fully faded (`0x517530` reads the fade at
    `CCamera+0xbfc`; see `docs/bringup/cammode.md`). The intro script fades out first; the fade-in comes
    later from the intro (mission cleanup `0x46d390` and `0x46a080` are written now).
-5. Missing bottom widescreen border; remaining stubs (`gta_missing_at` sites, SHIMS list in build.py).
+5. Missing bottom widescreen border; remaining whole-function stubs and SHIMS list in build.py.
 
 ## How to work (what worked)
 

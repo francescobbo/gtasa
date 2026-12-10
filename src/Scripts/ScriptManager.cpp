@@ -763,3 +763,22 @@ void ProcessScripts() {
             p->m_intelligence->RecordEventForScript(0, 0);
     }
 }
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x46a060
+char Func_46a060() { return 1; }
+
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x468650
+void* __fastcall Func_468650(void* self) { return self; }
+
+// 0x468660
+void* __fastcall Func_468660(void* self) { return self; }
+
+// 0x4686b0
+void* __fastcall Func_4686b0(void* self) { return self; }
+
+// 0x46a370
+void* __fastcall Func_46a370(void* self) { return self; }

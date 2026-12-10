@@ -269,6 +269,10 @@ void CEventHistory::ClearCurrent_4c1ca0() {
 CEvent* CEventHistory::GetCurrentEvent() { return temp ? temp : current; }
 
 
+// 0x4c1d00
+CEvent* CEventHistory::GetStoredEvent() { return stored; }
+
+
 // 0x4c1d10
 int CEventHandler::GetCurrentEventType() {
     CEvent* event = history.temp ? history.temp : history.current;

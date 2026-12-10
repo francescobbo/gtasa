@@ -286,10 +286,14 @@ extern tUserList gScriptedUserLists[64];
 extern CStaticLifetimeAnchor gStatic_89ca50;
 extern CStaticLifetimeAnchor gStatic_89ca60;
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+unsigned gCloudRot_cca09c; // 0xcca09c
+float gCloudShift; // 0xcca0a0
+float gCloudScroll_ccd9a8[3]; // 0xccd9a8
 char gCloudData_ccb778[0x15e]; // 0xccb778
-float gWeatherB; // 0xd0d054
-float gWeatherC_d0d048; // 0xd0d048
-float gRainbow_d0d034; // 0xd0d034
+extern float gWeatherB; // 0xd0d054
+extern float gWeatherC_d0d048; // 0xd0d048
+extern float gRainbow_d0d034; // 0xd0d034
 float gMoonZOffset_94c41c = -0.1f; // 0x94c41c (added to the far clip: the moon's depth)
 float gStarX_94c12c[9] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f}; // 0x94c12c
 float gStarZ_94c1e4[9] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f}; // 0x94c1e4
@@ -321,7 +325,7 @@ float gFogBallSize_ccc940[0x15e]; // 0xccc940
 float gFogBallAlpha_ccceb8[0x15e]; // 0xccceb8
 float gFogBallMaxAlpha_ccd430[0x15e]; // 0xccd430
 float gFogBallSpeed_ccd9b4[0x15e]; // 0xccd9b4
-float gLowFog; // 0xd0d04c
+extern float gLowFog; // 0xd0d04c
 float gLowFogFade_94c400 = 1.0f; // 0x94c400
 float gCloudAmount_94c000 = 1.0f; // 0x94c000
 float gCloudWindScale_94c004 = 0.1f; // 0x94c004
@@ -1192,3 +1196,8 @@ void RenderLowFog() {
 CVector* FindPlayerCoors_560ce0(CVector* out, int n);       // 0x560ce0
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
 float RandomFloat(float lo, float hi);                  // 0x41cc40
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float gLowFog; // 0xd0d04c
+// 0x72b9c0
+float Func_72b9c0() { return gLowFog; }

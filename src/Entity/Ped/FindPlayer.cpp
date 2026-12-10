@@ -204,7 +204,7 @@ CWanted* FindPlayerWanted(int i) {
     return gPlayerInfos[i].m_PlayerData.m_pWanted;
 }
 
-char g_9e0c01; // 0x9e0c01
+extern char g_9e0c01; // 0x9e0c01
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
 static inline CVehicle* CurrentPlayerVehicle_560f() {
     CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;

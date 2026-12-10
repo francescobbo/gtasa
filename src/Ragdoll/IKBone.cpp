@@ -182,7 +182,7 @@ void CIKBone::Func_634b20(float blend) {
 // 0x634d50
 int Func_634d50(int id) {
     int i = 0;
-    for (CIKBoneRec* p = g_945e60; p < g_945e60 + 32; p++, i++)
+    for (CIKBoneRec* p = g_945e60; (intptr_t)p < (intptr_t)(g_945e60 + 32); p++, i++) // retail uses JL
         if (id == p->id)
             return i;
     return -1;
@@ -373,7 +373,7 @@ void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
             if (this->field_8 == (int)psVar1->id) goto LAB_00635165;
             psVar1 = psVar1 + 1;
             iVar2 = iVar2 + 1;
-        } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutDraft_946360));
+        } while ((intptr_t)psVar1 < (intptr_t)&gLayoutDraft_946360);
         iVar2 = -1;
     LAB_00635165:
         local_2c = g_945e60[iVar2];

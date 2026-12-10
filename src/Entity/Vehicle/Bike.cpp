@@ -709,6 +709,8 @@ void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
 
 // Drafts: callee conventions not verified yet.
 float g_94a558 = 0.02f; // 0x94a558
+extern float g_94a55c; // 0x94a55c minimum speed for the wheel knock-off event
+extern float g_94a560; // 0x94a560 stricter minimum for a bike with no type-status bits
 void d6c_766980(RwObject* clump, int flags); // 0x766980
 float __CIcos();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
@@ -744,8 +746,7 @@ void CBike::BlowUpCar(CEntity* damager, bool noEffect) {
 }
 
 // 0x6ed710
-// shortcut: the original's EH frame and its two local event objects (local_a0, local_64) are not modelled,
-// and the speed test before the wheel impulse (__CIsqrt, 0x94a55c / 0x94a560) is not written yet
+// shortcut: the original's EH frame and its two local event objects (local_a0, local_64) are not modelled
 bool CBike::BurstTyre(int a0, int a1) {
     if ((m_vehicleFlagBytes[3] & 0x80) != 0 || (m_physicalFlags & 0x20000000) != 0) return false;
     unsigned wheel = (unsigned char)a0;
@@ -780,7 +781,14 @@ bool CBike::BurstTyre(int a0, int a1) {
         } else {
             if (1.0f <= m_previousCompression[2] && 1.0f <= m_previousCompression[3]) return result;
         }
-        // draft: the sqrt test and the wheel 0 / wheel 1 bodies below are the original's, not checked
+        // The original uses the 3D speed to suppress wheel-off events below 0.3, or below 0.55
+        // when the bike's type-status high bits are clear.
+        double speed = sqrt((double)m_vecMoveSpeed.x * m_vecMoveSpeed.x +
+                            (double)m_vecMoveSpeed.y * m_vecMoveSpeed.y +
+                            (double)m_vecMoveSpeed.z * m_vecMoveSpeed.z);
+        if (speed <= g_94a55c || (!(m_typeStatus & 0xf8) && speed <= g_94a560))
+            return result;
+        // draft: the wheel 0 / wheel 1 event bodies below are the original's, not checked
         if (wheel == 0) {
             CEventKnockOffBike ev(this, &m_vecMoveSpeed, (CVector*)(&m_vecLastCollisionImpactVelocity.x), 0.0f, 0.0f, 0x31, 0, 0, 0, true, false);
             m_driver->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);

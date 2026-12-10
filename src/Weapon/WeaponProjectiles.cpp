@@ -78,6 +78,8 @@
 #include "Projectile.h"
 #include "ScriptEffects.h"
 #include "AnimBlendAggregate.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+char g_d16229; // 0xd16229
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0
 CBulletInfo gBulletInfos_d14260[8]; // 0xd14260
 CExplosion g_d143d8[16]; // 0xd143d8
@@ -115,6 +117,24 @@ char Func_7696b0(unsigned char i) { return g_d143d8[i].makeSound; }
 
 // 0x7696f0
 CVector* Func_7696f0(unsigned char i) { return &g_d143d8[i].pos; }
+
+// 0x76cdc0
+unsigned CWeaponInfo::Func_76cdc0() { return flags; }
+
+// 0x76cdd0
+float CWeaponInfo::Func_76cdd0() { return m_Speed; }
+
+// 0x76cde0
+float CWeaponInfo::Func_76cde0() { return m_fRadius; }
+
+// 0x76cdf0
+float CWeaponInfo::Func_76cdf0() { return m_fLifespan; }
+
+// 0x76ce00
+float CWeaponInfo::Func_76ce00() { return m_fSpread; }
+
+// 0x76ce10
+CWeaponInfo* CWeaponInfo::Func_76ce10() { return this; }
 
 // 0x76ced0
 void Func_76ced0() {}
@@ -1686,11 +1706,8 @@ void CWeapon::FireAreaEffect_76e050(CVehicle* ownerArg, void* origin, void* dirA
     CVector* ep = owner->m_matrix ? &owner->m_matrix->pos : owner->m_placement.GetPos();
     CSimpleTransform* camPlacement = &gCamera.m_placement;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)camPlacement;
-    float d[3];
-    d[0] = cp->x - ep->x;
-    d[1] = cp->y - ep->y;
-    d[2] = cp->z - ep->z;
-    float dist = d[2] * d[2] + d[1] * d[1] + d[0] * d[0];
+    CVector d = *cp - *ep;
+    float dist = d.MagnitudeSqr();
     if (dist > 100.0)
         return;
     float v[3];
@@ -2202,14 +2219,11 @@ extern CEntity* gIgnoredEntity;           // 0xc100b0 skipped by the line-of-sig
 // 0x76fb50
 // the bullet's shot: the weapon's type decides the gunshot flag, the event and the light go to the owner (or the
 // vehicle), then the line from start to end is probed and the hit (a ped, a vehicle, ...) is handled by DoBulletImpact
-void __fastcall Func_76fb50(CWeapon* self, int, float a2, float a3, float a4, float a5, float a6, float a7, CVehicle* ped, CPed* owner460) { // thiscall, ret 0x20; this = the weapon
-    CVector start = CVector(a2, a3, a4);
-    CVector end = CVector(a5, a6, a7);
-    CEntity* hitEnt = 0;
+void __fastcall Func_76fb50(CWeapon* self, int, CVector start, CVector end, CVehicle* ped, CPed* owner460) { // thiscall, ret 0x20; this = the weapon
     GetWeaponInfo_7771e0(self->type, 1); // the original calls it and drops the result
+    CEntity* hitEnt = 0;
     ReportCrime(1, FindPlayerPed(-1), FindPlayerPed(-1));
-    bool gunShot = self->type == 0x17 || self->type == 0x11;
-    CEventGunShot ev1(owner460 ? (CEntity*)owner460 : (CEntity*)ped, start, end, gunShot);
+    CEventGunShot ev1(owner460 ? (CEntity*)owner460 : (CEntity*)ped, start, end, self->type == 0x17 || self->type == 0x11);
     GetEventGlobalGroup()->Add(&ev1, false);
     g_c97e88.Add(0x16, owner460);
     CVector zero = CVector(0.0f, 0.0f, 0.0f);
@@ -3262,26 +3276,110 @@ bool CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* a
 // fire state. Member stubs live in local structs (CWeapon / CPed headers are not edited).
 float Func_56f8c0();               // 0x56f8c0
 // 0x772010
-// draft: the shot's origin and direction for this weapon (its type is at +0) fired by ped (left / right pick the hand
-// side). Ped state 9 with no held object takes the bone path; the other cases take the weapon's own offset through the
-// matrix. Ends by spawning the shot through 0x76fb50.
+// Driver drive-by muzzle and destination, including vehicle motion and random dispersion.
+// Vector temporaries preserve retail's float rounding before each addition.
 bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
     CVehicle* ped = vehicle;
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
     CVehicleModelInfo* b = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
-    CVector l3c = CVector(0.0f, 0.0f, 0.0f);
-    CVector l30 = CVector(0.0f, 0.0f, 0.0f);
-    CVector l24 = CVector(0.0f, 0.0f, 0.0f);
-    CVector l18 = CVector(0.0f, 0.0f, 0.0f);
+    CVector l3c;
+    CVector l30;
+    CVector l24;
+    CVector l18;
     CMatrix* m = ped->m_matrix;
 
-    if (ped->m_nVehicleType != 9) {
-        // not state 9: the weapon's own offset (scaled when right), through the driver's bone matrix
+    if (ped->m_nVehicleType == 9) {
+        if (ped->m_driver) {
+            // Type 9 with a driver uses the unscaled offset (a second copy in retail).
+            l18.x = info->m_vecFireOffset.x;
+            l18.y = info->m_vecFireOffset.y;
+            l18.z = info->m_vecFireOffset.z;
+            void* u6 = GetAnimHierarchyFromSkinClump(ped->m_driver->m_rwObject);
+            int i7 = RpHAnimIDGetIndex((RpHAnimHierarchy *)u6, ped->m_driver->m_apBones[6]->nodeId);
+            RwMatrix* i8 = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)u6);
+            RwV3dTransformPoints(&l18, &l18, 1, &i8[i7]);
+            CMatrix* pm = ped->m_matrix;
+            l18 += ped->m_vecMoveSpeed * gTimeStep;
+            float sc = info->range;
+            if (!left) {
+                if (!right) {
+                    l3c.x = pm->up.x;
+                    l3c.y = pm->up.y;
+                    l3c.z = pm->up.z;
+                } else {
+                    l3c.x = pm->right.x;
+                    l3c.y = pm->right.y;
+                    l3c.z = pm->right.z;
+                }
+                l3c.x = sc * l3c.x;
+                l3c.y = sc * l3c.y;
+                l3c.z = sc * l3c.z;
+                l30.x = l3c.x + l18.x;
+                l30.y = l3c.y + l18.y;
+                l30.z = l3c.z + l18.z;
+                l24 = l30;
+        } else {
+                l30.x = sc * pm->right.x;
+                l30.y = pm->right.y * sc;
+                l30.z = sc * pm->right.z;
+                l3c.x = l18.x - l30.x;
+                l3c.y = l18.y - l30.y;
+                l3c.z = l18.z - l30.z;
+                l24 = l3c;
+            }
+        } else {
+            // Type 9 without a driver uses the model's dummy positions.
+            CVector* bone = b->m_pVehicleStruct->m_avDummyPos; // Dummy index 4 is at +0x30.
+            if (b->m_nVehicleType != 5)
+                bone += 4;
+            if (!left && !right) {
+                CColModel* e = ((CEntity*)ped)->GetColModel();
+                unsigned char r = (unsigned char)rand();
+                l3c.y = e->m_vecMax.y + bone->y + 0.20000000298023224;
+                l3c.z = bone->z + 0.550000011920929;
+                l3c.x = (float)r * 0.0010000000474974513 - 0.4000000059604645;
+                CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
+                l18 = *pf;
+                l18 += ped->m_vecMoveSpeed * gTimeStep;
+                l3c.x = 0.0f;
+                l3c.y = info->range;
+                l3c.z = bone->z + 0.5;
+            } else if (!left) {
+                unsigned char r = (unsigned char)rand();
+                CColModel* e = ((CEntity*)ped)->GetColModel();
+                l3c.y = (bone->y - 0.18000000715255737) + (float)r * 0.0010000000474974513;
+                l3c.z = bone->z + 0.5199999809265137;
+                l3c.x = e->m_vecMax.x + 0.25;
+                CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
+                l18 = *pf;
+                l18 += ped->m_vecMoveSpeed * gTimeStep;
+                l3c.x = info->range;
+                l3c.y = bone->y;
+                l3c.z = bone->z + 0.5;
+        } else {
+                unsigned char r = (unsigned char)rand();
+                CColModel* e = ((CEntity*)ped)->GetColModel();
+                l3c.y = (bone->y - 0.05000000074505806) + (float)r * 0.0010000000474974513;
+                l3c.z = bone->z + 0.6299999952316284;
+                l3c.x = -e->m_vecMax.x - 0.25;
+                CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
+                l18 = *pf;
+                l18 += ped->m_vecMoveSpeed * gTimeStep;
+                l3c.y = bone->y;
+                l3c.z = bone->z + 0.6000000238418579;
+                l3c.x = -info->range;
+            }
+            CVector* out = MultiplyMatrixWithVector(&l30, m, &l3c);
+            l24 = *out;
+        }
+    } else {
+        // Other vehicle types scale the right-side muzzle offset before transforming it.
         if (right) {
             float k = 1.7999999523162842;
             l18.x = info->m_vecFireOffset.x * k;
             l18.y = info->m_vecFireOffset.y * k;
-            l18.z = k * info->m_vecFireOffset.z - 0.10000000149011612;
+            l18.z = k * info->m_vecFireOffset.z;
+            l18.z -= 0.10000000149011612;
         } else {
             l18.x = info->m_vecFireOffset.x;
             l18.y = info->m_vecFireOffset.y;
@@ -3292,9 +3390,7 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
         RwMatrix* i8 = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)u6);
         RwV3dTransformPoints(&l18, &l18, 1, &i8[i7]);
         CMatrix* pm = ped->m_matrix;
-        l18.x = gTimeStep * ped->m_vecMoveSpeed.x + l18.x;
-        l18.y = ped->m_vecMoveSpeed.y * gTimeStep + l18.y;
-        l18.z = gTimeStep * ped->m_vecMoveSpeed.z + l18.z;
+        l18 += ped->m_vecMoveSpeed * gTimeStep;
         float sc = info->range;
         if (!left) {
             if (!right) {
@@ -3322,106 +3418,18 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l3c.z = l18.z - l30.z;
             l24 = l3c;
         }
-    } else if (ped->m_driver != 0) {
-        // state 9 with a driver: the same through the driver's bone, unscaled offset (second copy in the original)
-        l18.x = info->m_vecFireOffset.x;
-        l18.y = info->m_vecFireOffset.y;
-        l18.z = info->m_vecFireOffset.z;
-        void* u6 = GetAnimHierarchyFromSkinClump(ped->m_driver->m_rwObject);
-        int i7 = RpHAnimIDGetIndex((RpHAnimHierarchy *)u6, ped->m_driver->m_apBones[6]->nodeId);
-        RwMatrix* i8 = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)u6);
-        RwV3dTransformPoints(&l18, &l18, 1, &i8[i7]);
-        CMatrix* pm = ped->m_matrix;
-        l18.x = gTimeStep * ped->m_vecMoveSpeed.x + l18.x;
-        l18.y = ped->m_vecMoveSpeed.y * gTimeStep + l18.y;
-        l18.z = gTimeStep * ped->m_vecMoveSpeed.z + l18.z;
-        float sc = info->range;
-        if (!left) {
-            if (!right) {
-                l3c.x = pm->up.x;
-                l3c.y = pm->up.y;
-                l3c.z = pm->up.z;
-            } else {
-                l3c.x = pm->right.x;
-                l3c.y = pm->right.y;
-                l3c.z = pm->right.z;
-            }
-            l3c.x = sc * l3c.x;
-            l3c.y = sc * l3c.y;
-            l3c.z = sc * l3c.z;
-            l30.x = l3c.x + l18.x;
-            l30.y = l3c.y + l18.y;
-            l30.z = l3c.z + l18.z;
-            l24 = l30;
-        } else {
-            l30.x = sc * pm->right.x;
-            l30.y = pm->right.y * sc;
-            l30.z = sc * pm->right.z;
-            l3c.x = l18.x - l30.x;
-            l3c.y = l18.y - l30.y;
-            l3c.z = l18.z - l30.z;
-            l24 = l3c;
-        }
-    } else {
-        // state 9, no driver: the bone position of the model's dummy table
-        CVector* bone = b->m_pVehicleStruct->m_avDummyPos; // +0x30 bytes below: the fourth dummy position
-        if (b->m_nVehicleType != 5)
-            bone += 4;
-        if (!left && !right) {
-            CColModel* e = ((CEntity*)ped)->GetColModel();
-            unsigned char r = (unsigned char)rand();
-            l3c.y = e->m_vecMax.y + bone->y + 0.20000000298023224;
-            l3c.z = bone->z + 0.550000011920929;
-            l3c.x = (float)r * 0.0010000000474974513 - 0.4000000059604645;
-            CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
-            l18.x = gTimeStep * ped->m_vecMoveSpeed.x + pf->x;
-            l18.y = pf->y + ped->m_vecMoveSpeed.y * gTimeStep;
-            l18.z = pf->z + gTimeStep * ped->m_vecMoveSpeed.z;
-            l3c.x = 0.0f;
-            l3c.y = info->range;
-            l3c.z = bone->z + 0.5;
-        } else if (!left) {
-            unsigned char r = (unsigned char)rand();
-            CColModel* e = ((CEntity*)ped)->GetColModel();
-            l3c.y = (bone->y - 0.18000000715255737) + (float)r * 0.0010000000474974513;
-            l3c.z = bone->z + 0.5199999809265137;
-            l3c.x = e->m_vecMax.x + 0.25;
-            CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
-            l18.x = gTimeStep * ped->m_vecMoveSpeed.x + pf->x;
-            l18.y = pf->y + ped->m_vecMoveSpeed.y * gTimeStep;
-            l18.z = pf->z + gTimeStep * ped->m_vecMoveSpeed.z;
-            l3c.x = info->range;
-            l3c.y = bone->y;
-            l3c.z = bone->z + 0.5;
-        } else {
-            unsigned char r = (unsigned char)rand();
-            CColModel* e = ((CEntity*)ped)->GetColModel();
-            l3c.y = (bone->y - 0.05000000074505806) + (float)r * 0.0010000000474974513;
-            l3c.z = bone->z + 0.6299999952316284;
-            l3c.x = -e->m_vecMax.x - 0.25;
-            CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
-            l18.x = gTimeStep * ped->m_vecMoveSpeed.x + pf->x;
-            l18.y = pf->y + ped->m_vecMoveSpeed.y * gTimeStep;
-            l18.z = pf->z + gTimeStep * ped->m_vecMoveSpeed.z;
-            l3c.y = bone->y;
-            l3c.z = bone->z + 0.6000000238418579;
-            l3c.x = -info->range;
-        }
-        CVector* out = MultiplyMatrixWithVector(&l30, m, &l3c);
-        l24 = *out;
     }
 
     // the random jitter on the aim point
     unsigned char b2 = (unsigned char)rand();
     unsigned char b3 = (unsigned char)rand();
     unsigned char b4 = (unsigned char)rand();
-    float f1 = 0.009999999776482582;
-    float k = 1.2799999713897705;
-    l24.x = ((float)b4 * f1 - k) + l24.x;
-    l24.y = ((float)b3 * f1 - k) + l24.y;
-    l24.z = ((float)b2 * f1 - k) + l24.z;
-    DoDriveByAutoAiming(FindPlayerPed(-1), ped, &l18.x, &l24.x, 0); // the draft read this as one five-argument 0x560ee0 call
-    Func_76fb50(this, 0, l18.x, l18.y, l18.z, l24.x, l24.y, l24.z, ped, ped->m_driver);
+    CVector jitter((float)b4 * 0.009999999776482582 - 1.2799999713897705,
+                   (float)b3 * 0.009999999776482582 - 1.2799999713897705,
+                   (float)b2 * 0.009999999776482582 - 1.2799999713897705);
+    l24 += jitter;
+    DoDriveByAutoAiming(FindPlayerPed(-1), ped, &l18.x, &l24.x, 0);
+    Func_76fb50(this, 0, l18, l24, ped, ped->m_driver);
     return true;
 }
 

@@ -294,16 +294,16 @@ extern tUserList gScriptedUserLists[64];
 extern CStaticLifetimeAnchor gStatic_89ca50;
 extern CStaticLifetimeAnchor gStatic_89ca60;
 
-float gCloudShift; // 0xcca0a0
-unsigned gCloudRot_cca09c; // 0xcca09c
+extern float gCloudShift; // 0xcca0a0
+extern unsigned gCloudRot_cca09c; // 0xcca09c
 CVector gBirdKilledPos_cca078; // 0xcca078 where the last shot bird was
 void* gCloudMaskedTex; // 0xcca0ac
 float gBirdWingY_94bf50[8] = {0.25f, -0.25f, 0.25f, -0.25f, 0.0f, -0.25f, -0.35f, -0.35f}; // 0x94bf50
 float gBirdU_94bf30[8] = {0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.5f}; // 0x94bf30
 float gBirdV_94bf10[8] = {0.5f, 0.5f, 0.75f, 0.75f, 1.0f, 1.0f, 1.0f, 0.5f}; // 0x94bf10
 int gBirdIndices_94bf70[30] = {0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3, 0, 3, 2, 2, 5, 4, 2, 3, 5, 0, 6, 7, 0, 7, 6}; // 0x94bf70 (low shorts used)
-float gWeatherA; // 0xd0d050
-float gCloudScroll_ccd9a8[3]; // 0xccd9a8
+extern float gWeatherA; // 0xd0d050
+extern float gCloudScroll_ccd9a8[3]; // 0xccd9a8
 
 // 0x72a1f0
 void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine) {
@@ -701,3 +701,16 @@ void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, 
 extern void* gCloudMaskedTex;                                                                       // 0xcca0ac
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void Func_74e580();                                                                                 // 0x74e580 (renders the buffered triangles)
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float g_c0f738; // 0xc0f738
+// 0x72b350
+float Func_72b350() { return g_c0f738; }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x72b390
+void* __fastcall Func_72b390(void* self) { return self; }
+
+// 0x72b3a0
+void* __fastcall Func_72b3a0(void* self) { return self; }

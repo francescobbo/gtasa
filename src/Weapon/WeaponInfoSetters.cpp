@@ -5,12 +5,18 @@
 
 #include "WeaponInfoSetters.h"
 
+// 0x63b940
+int CWeaponInfo::GetAnimGroup_63b940() { return animGroup; }
+
 // 0x63b950
 void CWeaponInfoSetters::Func_63b950(CWeaponInfoSetters* p0) {
     p0->field_0 = field_24;
     p0->field_4 = field_28;
     p0->field_8 = field_2c;
 }
+
+// 0x63b970
+float CWeaponInfo::GetMoveSpeed_63b970() { return m_fMoveSpeed; }
 
 // 0x63b980
 float CWeaponInfo::Func_63b980(char duck) {
@@ -23,12 +29,24 @@ float CWeaponInfo::Func_63b980(char duck) {
     return v;
 }
 
+// 0x63b9b0
+float CWeaponInfo::Func_63b9b0() { return m_fAnimLoop2Fire; }
+
 // 0x63b9e0
 void CWeaponInfoSetters::Func_63b9e0(CWeaponInfoSetters* p0) {
     field_18 = p0->field_0;
     field_1c = p0->field_4;
     field_20 = p0->field_8;
 }
+
+// 0x63ba80
+char CWeaponInfoSetters::Func_63ba80() { return (char)field_8; }
+
+// 0x63ba90
+char CWeaponInfoSetters::Func_63ba90() { return field_c; }
+
+// 0x63bb10
+int* CWeaponInfoSetters::Func_63bb10() { return &field_18; }
 
 // 0x63ba30
 void CWeaponInfoSetters::Func_63ba30(float a0, float a1) {
@@ -53,3 +71,8 @@ void CWeaponInfoFlagSetter::Func_63baf0(char a0) { field_35 = a0; }
 
 // 0x63bb00
 void CWeaponInfoSetter33::Func_63bb00(char a0) { field_33 = a0; }
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float g_ca490c; // 0xca490c
+// 0x63ba20
+float Func_63ba20() { return g_ca490c; }

@@ -3,6 +3,9 @@
 // because the asm of these functions conflicts with CWeaponInfo (+0xc bit, +0x10/+0x14 floats, +0x20 int).
 class CWeaponInfoSetters { // name inferred: setter run of CWeaponInfo (0x63b950..0x63bac0) whose offsets conflict with CWeaponInfo
 public:
+    char Func_63ba80();
+    char Func_63ba90();
+    int* Func_63bb10();
     void Func_63b9e0(CWeaponInfoSetters* p0);
     void Func_63ba30(float a0, float a1);
     void Func_63bac0(char a0);
@@ -10,8 +13,13 @@ public:
     int field_0;                  // +0x0
     int field_4;                  // +0x4
     int field_8;                  // +0x8
-    unsigned char field_c_b0 : 1; // +0xc
-    unsigned char : 7;
+    union {
+        unsigned char field_c; // +0xc
+        struct {
+            unsigned char field_c_b0 : 1;
+            unsigned char : 7;
+        };
+    };
     char pad_d[0x3];
     float field_10; // +0x10
     float field_14; // +0x14

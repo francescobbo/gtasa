@@ -27,8 +27,17 @@ void CPathNode::Func_690970(CVector* out) {
     out->z = field_c * 0.125;
 }
 
+// 0x690ae0
+char* CPatrolRoute::PointInfo::GetName() { return name; }
+
+// 0x690af0
+char* CPatrolRoute::PointInfo::GetName2() { return name2; }
+
 // 0x690a80
 bool CPatrolRoute::PointInfo::Func_690a80(const PointInfo* a0) { return Equals(a0) == 0; }
+
+// 0x690b40
+char CPairRecord_690941::Func_690b40() { return field_1c_b0; }
 
 // 0x690b30
 void CPairRecord_690941::Func_690b30(int a0) { field_8 = a0; }
@@ -51,11 +60,17 @@ bool CPointRoute::Func_690d90(const CPointRoute* a0) { return Equals_690d20(a0) 
 // 0x690ee0
 bool CPatrolRoute::Func_690ee0(CPatrolRoute* a0) { return Equals(a0) == 0; }
 
+// 0x690f40
+int CPatrolRoute::Func_690f40() { return count; }
+
 // 0x690f00
 CVector* CPatrolRoute::Func_690f00(int a0) { return &points[a0]; }
 
 // 0x690f20
 CPatrolRoute::PointInfo* CPatrolRoute::Func_690f20(int a0) { return &pairs[a0]; }
+
+// 0x690f70
+int CNodeRoute::Func_690f70() { return count; }
 
 // 0x690f60
 unsigned* CNodeRoute::Func_690f60(int a0) { return &nodes[a0]; }
@@ -69,8 +84,14 @@ void CPositionRecord_690941::Func_690f80(int a0) {
 
 // ---- bulk pass (agent 10): the rest of the row on the real classes
 
+// 0x6909d0
+float CPed::GetAimingRotation() { return m_fAimingRotation; }
+
 // 0x6909e0
 void CPed::Func_6909e0(float v) { m_fHeadingChangeRate = v; }
+
+// 0x6909f0
+float CPed::GetHeadingChangeRate() { return m_fHeadingChangeRate; }
 
 // 0x690a00
 bool CPatrolRoute::PointInfo::Equals(const PointInfo* o) {

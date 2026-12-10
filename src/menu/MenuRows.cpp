@@ -1118,3 +1118,8 @@ CVector2D& CVector2D::operator/=(float f) {
 
 // a list menu's input: the active menu kept on a used one, accept / back sounds, up / down (pad, mouse
 // wheel) to the previous / next enabled labelled row, wrapping
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x59f8a0
+void* __fastcall Func_59f8a0(void* self) { return self; }

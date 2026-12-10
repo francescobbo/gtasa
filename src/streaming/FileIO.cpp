@@ -244,3 +244,19 @@ int FileTell(FILE* stream) {
 int FileError(FILE* stream) { return ferror(stream); }
 
 // rounds up
+
+// Constant-return routines retained by retail; original owning type is unestablished.
+// 0x548a10
+unsigned Func_548a10() { return 0; }
+
+// 0x548a20
+unsigned Func_548a20() { return 0; }
+
+// 0x548a30
+char Func_548a30() { return 0; }
+
+// 0x548a40
+unsigned Func_548a40() { return 0; }
+
+// 0x548a50
+char Func_548a50() { return 0; }

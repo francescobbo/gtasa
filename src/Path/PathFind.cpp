@@ -76,6 +76,8 @@
 #include "CPathSearchLink.h"
 #include "RunningScript.h"
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+char gDontBuildPaths; // 0x9e6a6e don't build paths
 extern int gScreenW;                                                                    // 0xca3db0
 extern int gScreenH;                                                                    // 0xca3db4
 extern CNodeAddress gS_9ef5bc[8];                                                       // 0x9ef5bc (defined below); also read as dwords
@@ -2003,17 +2005,20 @@ CNodeAddress CPathFind::Func_454b10(int param_2) { // ecx = gPaths at the call s
 
 // 0x454b80
 void Func_454b80(unsigned int param_1, char param_2, unsigned short param_3, unsigned short param_4, int param_5, int* param_6) {
-    (void)param_1;
     // param_5: an interior area (0..7), stored from area 64 on
     CAutoPilotNodeAddress* puVar1 = gPaths.m_pNodeLinks[param_5 + 64] + *param_6;
     puVar1->m_wAreaId = param_3;
     puVar1->m_wNodeId = param_4;
-    float fVar5 = sqrtf(0.0f);
-    float fVar4 = 255.0f;
-    if (fVar5 <= (float)255.0) {
-        fVar4 = fVar5;
-    }
-    char len = (char)(int)floorf(fVar4 + 0.5f);
+    CPathNode* from = gPaths.m_pPathNodes[param_1] + param_2;
+    CPathNode* to = gPaths.m_pPathNodes[param_3] + param_4;
+    float dx = (float)(to->field_8 - from->field_8) * 0.125f;
+    float dy = (float)(to->field_a - from->field_a) * 0.125f;
+    float dz = (float)(to->field_c - from->field_c) * 0.125f;
+    double distance = sqrt((double)(dx * dx + dy * dy + dz * dz));
+    if (distance > 255.0)
+        distance = 255.0;
+    // The original temporarily selects truncation for its float-to-int conversion.
+    char len = (char)(int)distance;
     if (len == '\0') {
         len = 1;
     }
@@ -2859,3 +2864,8 @@ void Func_456e00(SearchGridCell* n, short idx, SearchGridCell* table) {
         n->index = idx;
     }
 }
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x450810
+void* __fastcall Func_450810(void* self) { return self; }

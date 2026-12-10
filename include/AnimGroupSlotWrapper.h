@@ -5,6 +5,7 @@
 // CPedModelInfo (0x5cdcb0..0x5cdd70) and CTimeInfo (0x5cdb30, 0x5cdb50).
 class CAnimGroupSlotWrapper {
 public:
+    CAnimGroupSlotWrapper* Func_5ec300();
     void Func_5ec2f0(int a0);
     void Func_5da460(int a0);
     int field_0; // +0x0

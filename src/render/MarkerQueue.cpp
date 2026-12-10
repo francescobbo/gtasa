@@ -221,13 +221,13 @@ CBulletTrace gBulletTraces[16]; // 0xce9510
 CQueuedMarker gQueuedMarkers_ce9920[32]; // 0xce9920
 CIm3DVertex gFrameQuad_ce9410[4]; // 0xce9410
 short gFrameQuadIdx_ce94a0[12]; // 0xce94a0 (12 indices; 0x752ff0 stores them as 6 dwords)
-int g_ce94e0_752; // 0xce94e0
-int g_ce94dc_752; // 0xce94dc
+extern int g_ce94e0_752; // 0xce94e0
+extern int g_ce94dc_752; // 0xce94dc
 float gArrowV_94d3dc[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f}; // 0x94d3dc
 float gArrowU_94d3f4[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f}; // 0x94d3f4
 short gArrowIdx_94d40c[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5}; // 0x94d40c
 float gDiscRadius_94d4a8 = 0.1f; // 0x94d4a8
-int gNumActiveMarkers; // 0xce94bc
+extern int gNumActiveMarkers; // 0xce94bc
 unsigned char gLastMarkerAlpha_94d4a4 = 255; // 0x94d4a4
 unsigned char gMarkerConeAlpha = 255; // 0x94d3db marker cone alpha
 

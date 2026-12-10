@@ -27,6 +27,7 @@ typedef char CPointRoute_size_check[sizeof(CPointRoute) == 0x64 || sizeof(void*)
 
 // Node-route pool record at 0xc018d0 (0x24 bytes): a count and 8 path node addresses (area, node shorts)
 struct CNodeRoute {
+    int Func_690f70(); // 0x690f70 returns count
     void Reverse_690fa0();           // 0x690fa0
     unsigned* Func_690f60(int a0);    // 0x690f60 address of nodes[a0]
     CNodeRoute* Func_692d60(char a0); // 0x692d60 (deleting dtor shape: returns this; frees to the pool when bit 0 of a0 is set)

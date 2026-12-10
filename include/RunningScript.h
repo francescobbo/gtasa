@@ -116,7 +116,6 @@ extern CRunningScript* gActiveScripts;
 extern CRunningScript* gIdleScripts;
 
 // runtime.c: reports a not yet written part of a function (a script command) at its original address
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 // shared by CollectParameters / ReadParametersForNewScript: one value of type t from the script
 static inline int ReadScriptValue_468(CRunningScript* s, char t, bool* known) {

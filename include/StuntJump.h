@@ -20,6 +20,7 @@ typedef char CStuntJump_size_check[sizeof(CStuntJump) == 0x44 || sizeof(void*) !
 struct CStuntJumpPool : ObjectPool<CStuntJump> {
     CStuntJumpPool(unsigned count, int unused); // 0x4a2c50
     ~CStuntJumpPool();                          // 0x4a2cb0 (frees the arrays like Flush)
+    void ResetFlags();                         // 0x4a2cf0 marks every slot free, ID zero (name inferred)
 };
 
 extern ObjectPool<CStuntJump>* gPool_b120b8; // 0xb120b8 (gta-reversed CStuntJumpManager::mp_poolStuntJumps: 0xA9A888 there)

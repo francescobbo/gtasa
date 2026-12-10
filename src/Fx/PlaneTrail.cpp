@@ -145,6 +145,8 @@ extern CStaticLifetimeAnchor gStatic_89caf0;
 extern CSprite2d gFontSprites[2];
 extern CSprite2d gButtonSprites[15];
 
+// Ownership inferred from monotone .bss order between surrounding globals.
+bool gFontsLoaded; // 0xcd1c56
 CPlaneTrail gPlaneTrails_cd1950[3]; // 0xcd1950
 CFontRun gRunState_cd2078; // 0xcd2078
 unsigned short gModelId_93fefc = 65535; // 0x93fefc
@@ -365,3 +367,8 @@ void WorldRemove(class CEntity* e);          // 0x57c480
 void RemoveAllObjGroups_734c30(); // 0x734c30
 // 0x89cab0 target: ??__EgRecs_ccef50@@YAXXZ
 // 0x89dfa0 target: ??__FgRecs_ccef50@@YAXXZ
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x7342c0
+void* __fastcall Func_7342c0(void* self) { return self; }

@@ -18,6 +18,8 @@ public:
     void TellHeliToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6cff90 the heli go-to call (car mission 0x14)
     void TellPlaneToGoToCoors(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 the plane go-to call (car mission 0x16)
     void FixTyre(int wheel);                                                                 // 0x6d12b0
+    void ReduceHornCounter();                                                                // 0x6d05b0 decrements CVehicle's horn timer when nonzero
+    bool Func_6d0bc0();                                                                      // 0x6d0bc0 tests m_NumDriveWheelsOnGround for zero
     void FireTruckControl(CFire* fire);                                                                // 0x75bf90 fire truck / SWAT van water cannon turret (+0x94c/+0x950; a fire truck at a fire, 0x681d90) (gta-reversed, by behaviour)
     void PopBootUsingPhysics();                                                                          // 0x6d2210
     float GetCarRoll();                                                                         // 0x6d3e80

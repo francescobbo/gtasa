@@ -294,7 +294,7 @@ char* FindGameCdDrive() {
 
 // Bit test: is any bit of the table entry at 0x94db2c[idx] set in the ushort at +4 of the object.
 // Names unknown; the table (0x94db2c) is a placeholder and p points at the object (a short flag word at +4).
-unsigned gPadMask_94db2c[14] = {4096, 8192, 16384, 32768, 16, 32, 256, 512, 1, 2, 4, 8, 64, 128}; // 0x94db2c
+extern unsigned gPadMask_94db2c[14]; // 0x94db2c
 // 0x77b300
 bool Func_77b300(unsigned short* p, int idx) {
     if (gPadMask_94db2c[idx] & p[2])

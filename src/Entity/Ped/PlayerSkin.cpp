@@ -103,3 +103,8 @@ RwTexture* GetPlayerSkinTexture(const char* name) {
     }
     return t;
 }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x73eaa0
+void* __fastcall Func_73eaa0(void* self) { return self; }

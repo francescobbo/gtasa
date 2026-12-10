@@ -124,3 +124,8 @@ int gNumActiveAudioSpheres = 0;                // 0xbfb100
 int gActiveAudioBoxIndices[10] = {};           // 0xbfb0ac
 int gNumActiveAudioBoxes = 0;                  // 0xbfb0fc
 float gAudioZonePos_bfc034[3] = {};            // 0xbfc034
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x5144b0
+void* __fastcall Func_5144b0(void* self) { return self; }

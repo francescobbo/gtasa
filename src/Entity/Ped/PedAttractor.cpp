@@ -138,6 +138,9 @@ bool CPedAttractor::IsRegisteredWithPed(CPed* ped) {
     return false;
 }
 
+// 0x606950
+int CPedAttractor::GetQueueSize() { return field_20 - field_1c; }
+
 // the ped's place a1 (a CVector*) in the queue: slot a0 steps of +0x40 back along the queue
 // direction from the effect, jittered by +0x54 across (not for the head)
 // 0x6069e0
@@ -1485,3 +1488,19 @@ template class std::_Vector_const_iterator<std::_Vector_val<CPed*, std::allocato
 template class std::_Vector_iterator<std::_Vector_val<CPed*, std::allocator<CPed*>>>;
 template class std::_Vector_const_iterator<std::_Vector_val<CPedTaskPair, std::allocator<CPedTaskPair>>>;
 template class std::_Vector_const_iterator<std::_Vector_val<CTask*, std::allocator<CTask*>>>;
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+// 0x607570
+unsigned Func_607570() { return 0x3fffffff; }
+
+// 0x6075b0
+unsigned Func_6075b0() { return 0xccccccc; }
+
+// 0x607600
+unsigned Func_607600() { return 0x3fffffff; }
+
+// 0x607640
+unsigned Func_607640() { return 0x15555555; }
+
+// 0x607690
+unsigned Func_607690() { return 0x3fffffff; }

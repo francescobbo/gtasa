@@ -52,8 +52,9 @@ float LimitAngle(float a);                                                      
 bool Func_444bb0(CPed* ped, CVector dir, float f);                                // 0x444bb0
 bool Func_6c0940(CPed* ped);                                                      // 0x6c0940
 extern float gTimeStep;                                                           // 0xc0fd50 time step
+extern float g_94928c;                                                            // 0x94928c duck-to-walk/run blend delta
 int gLastIdleAnim = -1; // 0x949288 the last idle anim
-int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
+extern int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
 void SetModelIsDeletable_40a060(int id);                             // 0x40a060
@@ -633,98 +634,197 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPed* p) {
 // draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
 char IsOtherPlayerPed(const CPed* ped); // 0x444dd0 (GangWars.cpp)
 unsigned Func_41cbe0(); // 0x41cbe0
-// draft (not matched): ground move from the stick while a primary task (0x61d2d0) is active
-// shape follows ./decomp of 0x6b4150; the exact float ops are not verified
+// Fight movement from the stick while 0x61d2d0 is active.
+// The shared command tail follows the original branch structure.
 // 0x6b4150
 void CTaskSimplePlayerOnFoot::Func_6b4150(CPed* p) {
     CPed* ped = p;
-    CPedIntelligence* in = ped->GetIntelligence();
-    if (!in->GetTaskFighting())
+    CTaskSimpleFight* fight = (CTaskSimpleFight*)ped->GetIntelligence()->GetTaskFighting();
+    if (!fight)
         return;
-    CPad* pad = ped->GetPad();
     int wiFirst = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType;
-    float sx = 0.0078125 * (float)pad->Func_550650();
-    float sy = 0.0078125 * (float)pad->Func_550700();
+    bool armed = false;
+    if (wiFirst != 0) armed = true;
+    CPad* pad = ped->GetPad();
+    int command = 0;
+    float mag;
+    float delta;
+    float square;
+    float rawX = (float)pad->Func_550650();
+    float rawY = (float)pad->Func_550700();
+    CVector2D stick;
+    stick.x = 0.0078125 * rawX;
+    stick.y = 0.0078125 * rawY;
     float maxStep = gTimeStep * 0.07000000029802322;
-    float mag = sqrtf(sx * sx + sy * sy);
-    CMatrix* mtx = ped->m_matrix; // the ped's matrix
-    CPlayerPedData* pd = ped->m_playerData;
-    bool active = ped->m_pTargetedObject != 0 || (g_bfc063 && pad->GetTarget());
-    float dirX = sx, dirY = sy;
-    if (!IsOtherPlayerPed(ped)) {
-        if (active && mag > 0.0f) {
-            if (mag > 1.0f)
-                mag = 1.0f;
-            float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -sx, sy) - gCamera.field_150);
+
+    if (IsOtherPlayerPed(ped)) {
+        square = stick.x * stick.x + stick.y * stick.y;
+        mag = sqrtf(square);
+        if (mag > 0.0f) {
+            float h = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -stick.x, stick.y);
+            h -= gCamera.field_150;
+            h = LimitAngle(h);
             float s = sinf(h), c = cosf(h);
-            dirX = mag * (c * mtx->right.y - s * mtx->right.x + mtx->right.z * 0.0f);
-            dirY = -mag * (mtx->up.z * 0.0f + mtx->up.y * c - mtx->up.x * s);
-        } else {
-            dirX = dirY = 0.0f;
+            CVector dir(-s, c, 0.0f);
+            if (Func_444bb0(ped, dir, 0.0f)) {
+                stick.x = DotProduct(dir, ped->m_matrix->right) * mag;
+                stick.y = -DotProduct(dir, ped->m_matrix->up) * mag;
+            } else {
+                stick.x = stick.y = 0.0f;
+            }
         }
-    } else if (mag > 0.0f) {
-        float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -sx, sy) - gCamera.field_150);
-        float s = sinf(h), c = cosf(h);
-        CVector dir;
-        dir.x = -s;
-        dir.y = c;
-        dir.z = 0.0f;
-        bool clear = Func_444bb0(ped, dir, 0.0f);
-        if (clear) {
-            dirX = mag * (c * mtx->right.y - s * mtx->right.x + mtx->right.z * 0.0f);
-            dirY = -mag * (mtx->up.z * 0.0f + mtx->up.y * c - mtx->up.x * s);
-        } else {
-            dirX = dirY = 0.0f;
+    } else if (ped->m_pTargetedObject != 0 || (g_bfc063 && pad->GetTarget())) {
+        square = stick.x * stick.x + stick.y * stick.y;
+        mag = sqrtf(square);
+        if (mag > 0.0f) {
+            if (mag > 1.0f) mag = 1.0f;
+            float h = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -stick.x, stick.y);
+            h -= gCamera.field_150;
+            h = LimitAngle(h);
+            float s = sinf(h), c = cosf(h);
+            CVector dir(-s, c, 0.0f);
+            stick.x = DotProduct(dir, ped->m_matrix->right) * mag;
+            stick.y = -DotProduct(dir, ped->m_matrix->up) * mag;
         }
     }
-    if (active || dirY > 0.0f || ped->m_intelligence == 0) {
-        pd->m_vecFightMovementY = 0.0f;
-    } else {
-        pd->m_vecFightMovementY += (float)Func_41cbe0();
+
+    if (ped->m_pTargetedObject != 0 || (g_bfc063 && pad->GetTarget())) {
+        delta = stick.y - ped->m_playerData->m_vecFightMovementY;
+        if (fabsf(delta) > maxStep) {
+            if (delta > 0.0f) ped->m_playerData->m_vecFightMovementY += maxStep;
+            else ped->m_playerData->m_vecFightMovementY -= maxStep;
+        } else ped->m_playerData->m_vecFightMovementY = stick.y;
+        delta = stick.x - ped->m_playerData->m_vecFightMovementX;
+        if (fabsf(delta) > maxStep) {
+            if (delta > 0.0f) ped->m_playerData->m_vecFightMovementX += maxStep;
+            else ped->m_playerData->m_vecFightMovementX -= maxStep;
+        } else ped->m_playerData->m_vecFightMovementX = stick.x;
+
+        CEntity* target = ped->m_pTargetedObject;
+        if (target) {
+            CVector* a = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
+            CVector* b = target->m_matrix ? &target->m_matrix->pos : target->m_placement.GetPos();
+            CVector distance = *b - *a;
+            if (DotProduct(distance, distance) > 16.0f && fight->m_nLastCommand < 0xb)
+                goto targetRun;
+        }
+        if (!pad->GetSprint() && !armed)
+            goto fightMovement;
+targetRun:
+        if (pad->GetSprint()) {
+            command = 17;
+            goto submitCommand;
+        }
+        if (stick.y < -0.5f) {
+            command = 16;
+            goto submitCommand;
+        }
+        command = 15;
+        goto submitCommand;
     }
-    (void)maxStep;
-    (void)wiFirst;
-    (void)dirX;
+
+    {
+        float angle = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -rawX, rawY);
+        square = stick.x * stick.x + stick.y * stick.y;
+        mag = sqrtf(square);
+        if (mag > 1.0f) mag = 1.0f;
+        if (mag == 0.0f) {
+            ped->m_playerData->m_vecFightMovementX = 0.0f;
+            ped->m_playerData->m_vecFightMovementY = 0.0f;
+        } else if (stick.y <= 0.0f) {
+            delta = -mag - ped->m_playerData->m_vecFightMovementY;
+            if (fabsf(delta) > maxStep) {
+                if (delta > 0.0f) ped->m_playerData->m_vecFightMovementY += maxStep;
+                else ped->m_playerData->m_vecFightMovementY -= maxStep;
+            } else ped->m_playerData->m_vecFightMovementY = -mag;
+            ped->m_playerData->m_vecFightMovementX = 0.0f;
+            ped->m_fAimingRotation = LimitAngle(angle - gCamera.field_150);
+        }
+
+        if (!ped->m_pTargetedObject && stick.y <= 0.0f && fight->m_nLastCommand < 0xb)
+            field_10 = (unsigned)field_10 + Func_41cbe0();
+        else
+            field_10 = 0;
+        if (!pad->GetSprint() && !pad->Func_551130() && !armed && !(stick.y > 0.0f) && (float)(unsigned)field_10 < 2000.0)
+            goto fightMovement;
+        pad->GetSprint();
+        command = mag > 0.5f ? 16 : 15;
+        if (pad->Func_551150() && Func_6c0940(ped)) {
+            ped->GetIntelligence()->SetTaskDuckSecondary(0);
+            command = 18;
+            goto submitCommand;
+        }
+    }
+submitCommand:
+    if (command)
+        fight->Func_63be20(0, command);
+    return;
+fightMovement:
+    CTaskSimpleFight* movementTask = fight;
+    CPlayerPedData* movement = ped->m_playerData;
+    if (fabsf(movement->m_vecFightMovementY) > 0.0f &&
+        fabsf(movement->m_vecFightMovementX) < fabsf(movement->m_vecFightMovementY)) {
+        if (movement->m_vecFightMovementY < 0.0f)
+            movementTask->Func_63be20(0, 3);
+        else
+            movementTask->Func_63be20(0, 5);
+    } else if (fabsf(movement->m_vecFightMovementX) > 0.0f) {
+        if (movement->m_vecFightMovementX > 0.0f)
+            movementTask->Func_63be20(0, 6);
+        else
+            movementTask->Func_63be20(0, 4);
+    }
 }
 
 // 0x6b4900
 void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
     CPed* ped = p;
     CPedIntelligence* in = ped->GetIntelligence();
-    CTask* t = in->GetTaskUseGun();
-    if (!t)
+    CTaskSimpleUseGun* gun = (CTaskSimpleUseGun*)in->GetTaskUseGun();
+    if (!gun)
         return;
     if (((intptr_t)ped->m_attachedTo) != 0)
         return;
     CPad* pad = ped->GetPad();
     float lx = 0.0f, ly = 0.0f;
-    bool onFootTask = (((CTaskSimpleUseGun*)t)->weapon_info->flags >> 2 & 1) == 0;
+    bool onFootTask = (gun->weapon_info->flags >> 2 & 1) == 0;
     if (!onFootTask || IsOtherPlayerPed(ped)) {
         lx = (float)pad->Func_550650();
         ly = (float)pad->Func_550700();
-    } else if (pad->GetTarget()) {
+    } else if (gCamera.Using1stPersonWeaponMode()) {
         lx = (float)(short)pad->Func_551810(ped);
         ly = (float)(short)pad->GetPedWalkUpDown(ped);
     }
     lx *= 0.0078125;
     ly *= 0.0078125;
-    float mag = 0.0f;
     CVector2D move(0.0f, 0.0f);
     if (IsOtherPlayerPed(ped)) {
-        mag = sqrtf(lx * lx + ly * ly);
+        float mag = sqrtf(lx * lx + ly * ly);
+        CEntity* target = ped->m_pTargetedObject;
         if (mag > 0.0f) {
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -lx, ly) - gCamera.field_150);
-            float s = sinf(h), c = cosf(h);
-            ped->m_fAimingRotation = h;
-            if (ped->m_pTargetedObject == 0) {
-                ped->m_fAimingRotation = h;
-                move.x = 0.0f;
-                move.y = -mag;
-            } else {
+            float s = -sinf(h), c = cosf(h);
+            CVector direction(s, c, 0.0f);
+            if (target) {
+                if (!Func_444bb0(ped, direction, 0.0f))
+                    mag = 0.0f;
                 CMatrix* mtx = ped->m_matrix;
-                move.x = mag * (c * mtx->right.y - s * mtx->right.x + mtx->right.z * 0.0f);
-                move.y = -mag * (mtx->up.z * 0.0f + mtx->up.y * c - mtx->up.x * s);
+                move.x = mag * (c * mtx->right.y + s * mtx->right.x + mtx->right.z * 0.0f);
+                move.y = -mag * (c * mtx->up.y + s * mtx->up.x + mtx->up.z * 0.0f);
+            } else {
+                ped->m_fAimingRotation = h;
+                float moveY = 0.0f;
+                if (Func_444bb0(ped, direction, 0.0f))
+                    moveY = mag;
+                move.x = 0.0f;
+                move.y = -moveY;
             }
+        }
+        if (target) {
+            CVector delta;
+            delta.x = target->GetPosition()->x - ped->GetPosition()->x;
+            delta.y = target->GetPosition()->y - ped->GetPosition()->y;
+            ped->m_fAimingRotation = atan2f(-delta.x, delta.y);
         }
     }
     if (sqrtf(move.x * move.x + move.y * move.y) > 1.0f) {
@@ -732,45 +832,94 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPed* p) {
         move.x *= inv;
         move.y *= inv;
     }
-    ((CTaskSimpleUseGun*)t)->ControlGunMove(&move); // 0x63dbe0, this = the task from 0x61d310 (gta-reversed, by behaviour)
+    gun->ControlGunMove(&move); // 0x63dbe0
     if (pad->Func_551150() && Func_6c0940(ped))
-        ped->GetIntelligence()->SetTaskDuckSecondary(0);
+        in->SetTaskDuckSecondary(0);
 }
 
 // 0x6b4c50
 void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPed* p) {
     CPed* ped = p;
     CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-    CTask* sec = tm->GetTaskSecondary(1);
-    if (!sec)
+    CTaskSimpleDuck* duck = (CTaskSimpleDuck*)tm->GetTaskSecondary(1);
+    if (!duck)
         return;
     CPad* pad = ped->GetPad();
-    float sx = 0.0078125 * (float)pad->Func_550650();
-    float sy = 0.0078125 * (float)pad->Func_550700();
-    float speed = sqrtf(sx * sx + sy * sy);
-    if (((intptr_t)ped->m_attachedTo) == 0) {
-        if (speed > 1.0f)
-            speed = 1.0f;
-    } else {
+    if (duck->field_18[0] != 0 || duck->field_18[1] != 0)
+        return;
+
+    float x = 0.0078125f * (float)pad->Func_550650();
+    float y = 0.0078125f * (float)pad->Func_550700();
+    float speed = sqrtf(x * x + y * y);
+    if (ped->m_attachedTo)
         speed = 0.0f;
-    }
-    CTaskSimpleDuck* st = (CTaskSimpleDuck*)sec; // the secondary duck task (its field_18 holds the duck flags)
-    if (st->field_18[0] == 0 && st->field_18[1] == 0) {
-        float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -sx, sy) - gCamera.field_150);
-        float s = sinf(h), c = cosf(h);
-        float outX = -s * speed, outY = c * speed;
-        (void)outX;
-        (void)outY;
-        ped->m_fAimingRotation = h;
-        ((CTaskSimpleDuck*)this)->ControlDuckMove(outX, outY);
-        ped->m_playerData->m_fMoveBlendRatio = 0.0f;
+    else if (speed > 1.0f)
+        speed = 1.0f;
+
+    if (pad->Func_551150() || pad->GetSprint() || pad->Func_5511a0() || pad->ExitVehicleJustDown() || !Func_6c0940(ped)) {
+        ped->m_intelligence->ClearTaskDuckSecondary();
+        CTask* gunTask = ped->m_intelligence->GetTaskUseGun();
+        CTaskSimpleUseGun* gun = (CTaskSimpleUseGun*)gunTask;
+        if (gun && !((gun->weapon_info->flags >> 1) & 1)) {
+            if (speed <= 0.5f)
+                return;
+            CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x32, g_94928c);
+            anim->flags |= 1;
+            ped->m_playerData->m_fMoveBlendRatio = 1.0f;
+            CVector2D move(1.0f, 0.0f);
+            gun->ControlGunMove(&move);
+            return;
+        }
+        if (speed <= 0.5f)
+            return;
+        bool sprint = pad->GetSprint();
+        CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(
+            ped->m_rwObject, ped->m_animGroup, sprint ? 1 : 0, g_94928c);
+        anim->flags |= 1;
+        ped->m_playerData->m_fMoveBlendRatio = 1.5f;
+        ped->m_nMoveState = sprint ? 6 : 4;
+        ped->m_nSwimmingMoveState = sprint ? 6 : 4;
         return;
     }
-    if (speed > 0.0f) {
-        ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -sx, sy) - gCamera.field_150);
+
+    CVector2D move(x, y);
+    bool targeted = pad->GetTarget();
+    bool melee = targeted && ped->GetActiveWeapon().Func_76dcb0();
+    if (!targeted || melee) {
+        if (speed > 0.0f) {
+            float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.field_150);
+            ped->m_fAimingRotation = heading;
+            float s = sinf(heading), c = cosf(heading);
+            if (!Func_444bb0(ped, CVector(-s, c, 0.0f), 0.0f))
+                speed = 0.0f;
+        }
+        move.x = 0.0f;
+        move.y = -speed;
+        ped->m_playerData->m_fMoveBlendRatio = speed;
+        duck->ControlDuckMove(move.x, move.y);
+        return;
     }
-    ped->m_playerData->m_fMoveBlendRatio = speed;
-    ((CTaskSimpleDuck*)this)->ControlDuckMove(0.0f, -speed);
+
+    if (IsOtherPlayerPed(ped)) {
+        float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - gCamera.field_150);
+        float s = sinf(heading), c = cosf(heading);
+        CVector direction(-s, c, 0.0f);
+        if (!Func_444bb0(ped, direction, 0.0f))
+            speed = 0.0f;
+        CMatrix* matrix = ped->m_matrix;
+        move.x = speed * (c * matrix->right.y - s * matrix->right.x + matrix->right.z * 0.0f);
+        move.y = -speed * (matrix->up.z * 0.0f + matrix->up.y * c - matrix->up.x * s);
+        if (ped->m_pTargetedObject) {
+            CVector delta;
+            delta.x = ped->m_pTargetedObject->GetPosition()->x - ped->GetPosition()->x;
+            delta.y = ped->m_pTargetedObject->GetPosition()->y - ped->GetPosition()->y;
+            ped->m_fAimingRotation = atan2f(-delta.x, delta.y);
+        } else {
+            ped->m_fAimingRotation = heading;
+        }
+    }
+    duck->ControlDuckMove(move.x, move.y);
+    ped->m_playerData->m_fMoveBlendRatio = 0.0f;
 }
 
 // 0x6b50f0

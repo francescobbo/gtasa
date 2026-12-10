@@ -103,3 +103,8 @@ void Func_5f3b60(CMaterialPipeParam* p0, int a1) { p0->field_10 = a1; }
 
 // 0x5f3b70
 bool Func_5f3b70(CPipeObjectKind* p0) { return p0->field_10 == 120; }
+
+// Separate retail leaf entries return incoming ECX without accessing storage.
+// The fastcall adapters preserve observed ABI; original class ownership is unestablished.
+// 0x5f3970
+void* __fastcall Func_5f3970(void* self) { return self; }

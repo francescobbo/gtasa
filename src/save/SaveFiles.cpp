@@ -23,6 +23,17 @@
 #include "GameFlags.h"
 #include "TheZones.h"
 #include "SaveGame.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+char gSavePath[256]; // 0xca3b50
+int gSaveSlotState[8]; // 0xca3c54
+char g_ca3c74; // 0xca3c74
+char g_ca3c75; // 0xca3c75
+bool gSaveFailed; // 0xca3c76
+bool gSaveLoading; // 0xca3c77
+unsigned g_ca3c78_54e; // 0xca3c78
+unsigned gSaveBufferPos; // 0xca3c84
+unsigned gSaveFilePos; // 0xca3c8c bytes of the file done
+unsigned gSaveFileSize; // 0xca3c90
 char gSaveSlotNames[8][0x104]; // 0xca3100
 void Func_779920(int);       // 0x779920
 void ShowMouseCursor(BOOL);  // 0x7793d0
@@ -35,6 +46,16 @@ char gSaveSlotDates[8][0x46]; // 0xca2ed0
 // 0x636ae0
 char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates[slot]; }
 
+// 0x636af0
+CGameTimeStamp::CGameTimeStamp() {
+    field_0 = 0;
+    field_4 = 0;
+    field_8 = 0;
+    field_c = 0;
+    field_10 = 0;
+    field_14 = 0;
+}
+
 // 0x636bd0
 bool CGameTimeStamp::Func_636bd0(CGameTimeStamp* p0) {
     if (field_14 == p0->field_14 && field_10 == p0->field_10 && field_c == p0->field_c && field_8 == p0->field_8 && field_4 == p0->field_4 && field_0 == p0->field_0) {
@@ -46,8 +67,14 @@ bool CGameTimeStamp::Func_636bd0(CGameTimeStamp* p0) {
 // 0x636c50
 void Func_636c50() {}
 
+// 0x636c60
+int Func_636c60() { return 0; }
+
 // 0x636de0
 bool Func_636de0() { return false; }
+
+// 0x636df0
+C_PcSave::C_PcSave() : error(0) {}
 
 // 0x636e00
 int* Func_636e00(int a0) { return &gSaveSlotState[a0]; }
@@ -141,35 +168,21 @@ float g_946394 = 0.0004f; // 0x946394
 float g_ca3c94 = g_946394 * 10.0; // 0xca3c94
 
 // 0x636b10
-unsigned int CGameTimeStamp::Func_636b10(CGameTimeStamp* p) {
-    if ((field_14 <= p->field_14) &&
-        (field_14 != p->field_14 ||
-          (field_10 <= p->field_10 &&
-            (field_10 != p->field_10 ||
-              (field_c <= p->field_c &&
-                (field_c != p->field_c ||
-                  (field_8 <= p->field_8 &&
-                    (field_8 != p->field_8 ||
-                      (field_4 <= p->field_4 && (field_4 != p->field_4 || (field_0 <= p->field_0))))))))))) {
-        return 0;
-    }
-    return 1;
+bool CGameTimeStamp::Func_636b10(CGameTimeStamp* p) {
+    if (field_14 > p->field_14)
+        return true;
+    if (field_14 == p->field_14 && (field_10 > p->field_10 || (field_10 == p->field_10 && (field_c > p->field_c || (field_c == p->field_c && (field_8 > p->field_8 || (field_8 == p->field_8 && (field_4 > p->field_4 || (field_4 == p->field_4 && (field_0 > p->field_0))))))))))
+        return true;
+    return false;
 }
 
 // 0x636b70
-unsigned int CGameTimeStamp::Func_636b70(CGameTimeStamp* p) {
-    if ((p->field_14 <= field_14) &&
-        (field_14 != p->field_14 ||
-          (p->field_10 <= field_10 &&
-            (field_10 != p->field_10 ||
-              (p->field_c <= field_c &&
-                (field_c != p->field_c ||
-                  (p->field_8 <= field_8 &&
-                    (field_8 != p->field_8 ||
-                      (p->field_4 <= field_4 && (field_4 != p->field_4 || (p->field_0 <= field_0))))))))))) {
-        return 0;
-    }
-    return 1;
+bool CGameTimeStamp::Func_636b70(CGameTimeStamp* p) {
+    if (p->field_14 > field_14)
+        return true;
+    if (p->field_14 == field_14 && (p->field_10 > field_10 || (p->field_10 == field_10 && (p->field_c > field_c || (p->field_c == field_c && (p->field_8 > field_8 || (p->field_8 == field_8 && (p->field_4 > field_4 || (p->field_4 == field_4 && (p->field_0 > field_0))))))))))
+        return true;
+    return false;
 }
 
 // 0x636c10
@@ -254,6 +267,12 @@ unsigned char Func_637230(unsigned char param_1, int param_2) {
     return (&gIndexedDraft_9463d0)[param_1];
 }
 
+// 0x6372c0
+int Func_6372c0() { return 1; }
+
+// 0x6372d0
+int Func_6372d0() { return 1; }
+
 char* SaveSlotName(int slot); // 0x5ec940
 
 // 0x636ad0
@@ -264,8 +283,7 @@ void* Func_636ad0(int arg0) {
 
 // 0x636e10
 char* Func_636e10(int arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x5ec940.
-    return SaveSlotName(arg0);
+    return gSaveSlotNames[arg0];
 }
 
 // ---- drafts for 0x636e50, 0x636e90, 0x636ec0 (first draft, asm-faithful) ----

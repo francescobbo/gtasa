@@ -172,7 +172,7 @@ void Func_5c07f0(float a0, int* p) {
 // *idx the current segment (advanced here); out gets the camera offset added
 extern int gScreenW;                                                                                   // 0x00ca3db0
 extern int gScreenH;                                                                                   // 0x00ca3db4
-int g_00cceedc; // 0xcceedc
+extern int g_00cceedc; // 0xcceedc
 extern char g_cceee0;                                                                                  // 0x00cceee0
 extern CText gText; // 0x949960
 void Font_736d30(unsigned char a);                                                                       // 0x736d30

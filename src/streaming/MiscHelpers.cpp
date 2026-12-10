@@ -103,3 +103,18 @@ bool CEntity::IsInArea_4071c0(int area) {
         return false;
     return true;
 }
+
+// 0x406f60
+unsigned CBaseModelInfo::GetNameKey_406f60() { return m_nKey; }
+
+// 0x406fa0
+CColModel* CBaseModelInfo::GetColModel_406fa0() { return m_pColModel; }
+
+// 0x406fc0
+RwObject* CBaseModelInfo::GetRwObject_406fc0() { return m_pRwObject; }
+
+// 0x407180
+RwObject* CEntity::GetRwObject_407180() { return m_rwObject; }
+
+// 0x407190
+CEntity* CEntity::GetLod_407190() { return m_lod; }

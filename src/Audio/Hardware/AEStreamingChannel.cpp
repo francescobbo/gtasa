@@ -211,7 +211,7 @@ void CAEStreamingChannel::Play(int startOffsetMs, int trackFlags, float frequenc
 }
 
 // 0x4fd7e0
-bool CAEStreamingChannel::SetNextStream(CAEStreamingDecoder* next) {
+int CAEStreamingChannel::SetNextStream(CAEStreamingDecoder* next) {
     if (m_pNextDecoder) {
         delete m_pNextDecoder;
         m_pNextDecoder = 0;

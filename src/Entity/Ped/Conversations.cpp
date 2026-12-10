@@ -877,7 +877,8 @@ void UpdateRecords() {
                 return;
             g_9e0cd4 = 0;
     }
-    for (CConversationForPed* r = gConversations; r < gConversations + 14; r++)
+    // Signed address comparison reproduces retail's JL at the end of the scan.
+    for (CConversationForPed* r = gConversations; (intptr_t)r < (intptr_t)(gConversations + 14); r++)
         r->Update();
 }
 

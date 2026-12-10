@@ -35,3 +35,33 @@ void CValueHolder::Func_6a34f0(int a0) {
 
 // 0x6a3530
 void CValueHolder::Func_6a3530(char a0) { field_25 = a0; }
+
+// 0x6a3500
+void CValueHolder::Func_6a3500() { field_e = 1; }
+
+// 0x6a3510
+char CValueHolder::Func_6a3510() { return field_e != 0; }
+
+// 0x6a3520
+unsigned CValueHolder::Func_6a3520() { return field_38; }
+
+// 0x6a3540
+char CValueHolder::Func_6a3540() { return field_23; }
+
+// 0x6a3550
+char CValueHolder::Func_6a3550() { return field_21; }
+
+// 0x6a3560
+int CValueHolder::Func_6a3560() { return field_1c; }
+
+// 0x6a3570
+char CValueHolder::Func_6a3570() { return field_c; }
+
+// 0x6a3580
+char CValueHolder::Func_6a3580() { return field_e != 0 || field_10 != 0.0f; }
+
+// 0x6a35a0
+void CValueHolder::Func_6a35a0() { word_c = 0; }
+
+// 0x6a35c0
+int CValueHolder::Func_6a35c0() { return field_18; }

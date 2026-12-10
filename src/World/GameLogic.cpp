@@ -59,6 +59,10 @@
 #include "ScriptModelList.h"
 #include "StreamedScripts.h"
 #include "WaitingForBrain.h"    // gWaitingEntities (0xabf020): entity, short brain index
+// Ownership inferred from monotone .bss order between surrounding globals.
+int g_9e230c; // 0x9e230c restart count
+int g_9e2310[16]; // 0x9e2310
+char g_9e2366_562; // 0x9e2366
 extern char gCheatActive[0x5c]; // 0x9e0c58
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic

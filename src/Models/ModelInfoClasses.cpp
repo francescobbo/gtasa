@@ -219,35 +219,138 @@ bool IsModelOfType(int id) {
     return false;
 }
 
+// Store wrappers share the count at +0 and the inline backing array beginning at +4.
+// 0x4cfe00
+void CModelInfoSlot::Func_4cfe00() { field_0 = 0; }
+
+// 0x4cfe10
+void* CModelInfoSlot::Func_4cfe10() {
+    char* p = (char*)this + 4 + field_0 * 0x20;
+    field_0++;
+    return p;
+}
+
 // 0x4cfe20
 void CModelInfoSlot::Func_4cfe20(int a0) { field_0 = a0; }
+
+// 0x4cfe60
+void CModelInfoSlot::Func_4cfe60() { field_0 = 0; }
+
+// 0x4cfe70
+void* CModelInfoSlot::Func_4cfe70() {
+    char* p = (char*)this + 4 + field_0 * 0x24;
+    field_0++;
+    return p;
+}
 
 // 0x4cfe80
 void CModelInfoSlot::Func_4cfe80(int a0) { field_0 = a0; }
 
+// 0x4cfec0
+void CModelInfoSlot::Func_4cfec0() { field_0 = 0; }
+
+// 0x4cfed0
+void* CModelInfoSlot::Func_4cfed0() {
+    char* p = (char*)this + 4 + field_0 * 0x24;
+    field_0++;
+    return p;
+}
+
 // 0x4cfee0
 void CModelInfoSlot::Func_4cfee0(int a0) { field_0 = a0; }
+
+// 0x4cff20
+void CModelInfoSlot::Func_4cff20() { field_0 = 0; }
+
+// 0x4cff30
+void* CModelInfoSlot::Func_4cff30() {
+    char* p = (char*)this + 4 + field_0 * 0x24;
+    field_0++;
+    return p;
+}
 
 // 0x4cff40
 void CModelInfoSlot::Func_4cff40(int a0) { field_0 = a0; }
 
+// 0x4cff80
+void CModelInfoSlot::Func_4cff80() { field_0 = 0; }
+
+// 0x4cff90
+void* CModelInfoSlot::Func_4cff90() {
+    char* p = (char*)this + 4 + field_0 * 0x28;
+    field_0++;
+    return p;
+}
+
 // 0x4cffa0
 void CModelInfoSlot::Func_4cffa0(int a0) { field_0 = a0; }
+
+// 0x4cffe0
+void CModelInfoSlot::Func_4cffe0() { field_0 = 0; }
+
+// 0x4cfff0
+void* CModelInfoSlot::Func_4cfff0() {
+    char* p = (char*)this + 4 + field_0 * 0x28;
+    field_0++;
+    return p;
+}
 
 // 0x4d0000
 void CModelInfoSlot::Func_4d0000(int a0) { field_0 = a0; }
 
+// 0x4d0040
+void CModelInfoSlot::Func_4d0040() { field_0 = 0; }
+
+// 0x4d0050
+void* CModelInfoSlot::Func_4d0050() {
+    char* p = (char*)this + 4 + field_0 * 0x24;
+    field_0++;
+    return p;
+}
+
 // 0x4d0060
 void CModelInfoSlot::Func_4d0060(int a0) { field_0 = a0; }
+
+// 0x4d00a0
+void CModelInfoSlot::Func_4d00a0() { field_0 = 0; }
+
+// 0x4d00b0
+void* CModelInfoSlot::Func_4d00b0() {
+    char* p = (char*)this + 4 + field_0 * 0x308;
+    field_0++;
+    return p;
+}
 
 // 0x4d00d0
 void CModelInfoSlot::Func_4d00d0(int a0) { field_0 = a0; }
 
+// 0x4d00e0
+void CModelInfoSlot::Func_4d00e0() { field_0 = 0; }
+
+// 0x4d00f0
+void* CModelInfoSlot::Func_4d00f0() {
+    char* p = (char*)this + 4 + field_0 * 0x44;
+    field_0++;
+    return p;
+}
+
 // 0x4d0110
 void CModelInfoSlot::Func_4d0110(int a0) { field_0 = a0; }
 
+// 0x4d0120
+void CModelInfoSlot::Func_4d0120() { field_0 = 0; }
+
 // 0x4d0130
 void CModelInfoSlot::Func_4d0130(int a0) { field_0 = a0; }
+
+// 0x4d0140
+CModelInfoSlot* CModelInfoSlot::Func_4d0140() { return this; }
+
+// 0x4d0a80
+CPtrHolder* CPtrHolder::Func_4d0a80() {
+    field_0 = 0;
+    return this;
+}
 
 // 0x4d0db0
 void CPtrHolder::Func_4d0db0() {

@@ -592,3 +592,65 @@ holds the global / vtable / callee. Splitting a class family over files loses th
 the block stays one file named by content (`Models/ModelInfoClasses.cpp`, `Fx/CFx.cpp`, `render/CustomPipelines.cpp`, ...) with a
 `// Boundary: unproven ...` first line. A `const float` of 4.0f in the same TU as a literal 4.0f is pooled with it
 (`TaskInAirAndJump.cpp`: `g_948dec` is not const for that reason).
+
+### IPL pool allocation and ownership flag (2026-12-09)
+
+The original 0x405f90 allocates 0x14 bytes for CIplPool. Its constructor at
+0x405a00 writes the ownership flag at +0x10, already occupied by the inherited
+ObjectPool::ownsArrays member. There is no additional derived ownership flag.
+The constructor's first array allocation uses an unsigned multiply with an
+overflow guard, reproduced by typed `new CIplDef[n]`.
+
+### Fight and drive-by fields/windows (2026-12-10)
+
+0x6b4150 accumulates an unsigned millisecond timer at task+0x10, not the float
+at +0x14, while no target is selected, stick Y is nonpositive, and the fight
+task's last command is below 0x0b. Direction commands are 3/5 for negative/
+positive Y and 6/4 for positive/negative X. 0x648750 accepts blendDelta==0;
+a settled drive-by animation must still be allowed to fire. The shot routine
+0x648900 loads the bone pointer at ped+0x4a0 (slot 6), within the 19-slot array.
+Its old slot 24 access was outside that array. 0x64eca0 uses 0.2667f and 0.4333f
+from 0x946750/0x946754, not rounded fractions. Evidence and isolated execution
+tests: docs/bringup/fight-driveby-matching-2026-12-10.md.
+
+### Replay rollover and startup D3D caps (2026-12-10)
+
+Replay deletion records at 0x4633e0/0x463450 compare cursor+4 with 0x18690
+(99,984), retaining 16 bytes within each 100,000-byte buffer. The former drafts
+used 100,000 as the limit.
+
+WinMain at 0x77d1c2 reads and clears bit 0x80 at D3DCAPS9+0xec. In the shipped
+SDK layout this is DeclTypes / D3DDTCAPS_DEC3N, not NumberOfAdaptersInGroup at
++0xe8. The draft modified the adapter count. The field fix leaves WinMain at
+99.8%, with a separate instruction-order difference still unresolved.
+
+The model switch at 0x70e360 has explicit entries for 0x1e7 and 0x1f1 returning
+60, alongside 0x1a9. Although the default also returns 60, retail's byte index
+table selects entry 0 for these models and entry 6 for the default.
+
+### Pool counts, task allocation sizes, and gang-war save floats (2026-12-10)
+
+The pool-instance range continues through 0x566000. Fifteen occupied-slot count
+functions at 0x565420..0x565fe0 follow destructors without int3 padding; each
+counts flags whose bit 7 is clear. Missing starts caused the preceding exact
+destructors to remain PREFIX. Sources now annotate the counters themselves.
+
+GangDriveBy Clone 0x643800 allocates 0x44 bytes, and its reconstructed methods
+access through +0x40. Extra fields starting at +0x44 were unsupported. The
+follow-leader-any-means Clone 0x6c3fc0 instead allocates 0x24, proving four bytes
+after its known fields ending at +0x20; those bytes remain unnamed padding.
+
+Gang-war save Construct/Extract 0x5ee100/0x5ee220 transfer floats at structure
++0x34/+0x50/+0x54 to globals 0x9e25e8/0x9e263c/0x9e2620. Numeric conversion from
+the former int placeholders changed stored/reloaded values.
+
+The TXD-pool allocation in 0x766560 requests 0x14 bytes. CTxdPool shares the
+ObjectPool ownership byte at +0x10; the former extra derived ownsMemory byte
+made our allocation 0x18. Removing that duplicate restores the allocation
+instruction and the matching initialization path (2026-12-10).
+
+The 0x6a347c–0x6a35d0 block contains 16 disassembled entry points, including
+getters that Ghidra omitted. Fifteen are annotated; 14 match. The +0x270 clear
+at 0x6a35b0 has no established owner and remains unwritten. The three-byte
+ECX-to-EAX leaf pattern elsewhere establishes observed ABI behavior; class
+ownership still needs independent evidence.

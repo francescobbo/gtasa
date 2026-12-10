@@ -416,7 +416,7 @@ char g_9e2212;                   // 0x9e2212
 // 0x899330 target: ??__EgSavedWeapons@@YAXXZ
 // 0x89d260 target: ??__FgSavedWeapons@@YAXXZ
 CWeapon gSavedWeapons[13]; // 0x9e2458
-char gReplayMode;          // 0xabaa48
+extern char gReplayMode;          // 0xabaa48
 
 // 0x440e00
 void Func_440e00(CEntryExit* param_1) {
@@ -1128,6 +1128,18 @@ int CPad::Func_443d40() {
     }
     return 0;
 }
+
+// 0x443d20
+void CPad::Func_443d20() { field_12c_float = 0.0f; }
+
+// 0x443d60
+void CPad::Func_443d60() { field_10e |= 0x100; }
+
+// 0x443d70
+void CPad::Func_443d70() { field_10e &= 0xfeff; }
+
+// 0x443d80
+int CPad::Func_443d80() { return field_10_12; }
 
 // 0x443d90
 void CPhysical::SetMoveSpeed(float x, float y, float z) {

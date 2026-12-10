@@ -1472,3 +1472,8 @@ void CBrains::MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded(const char* p
 
 // 0x899640 target: ??__EgBrains@@YAXXZ
 CBrains gBrains; // 0xb08648
+
+// Retail leaf entries return incoming ECX without accessing storage. The owning
+// types are unestablished; fastcall adapters preserve the observed x86 ABI.
+// 0x46f550
+void* __fastcall Func_46f550(void* self) { return self; }

@@ -1326,23 +1326,22 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         }
         local_93f584 = fVar1;
         float fv = s->m_pHandling->m_fCollisionDamageMultiplier * p2; // handling +0xc8
-        int iv = (int)fv;
         p6 = s->m_fHealth;
         float fVar1b = s->m_fHealth; // asm: fld dword [+0x4c0]
         float fVar3;
         if (FindPlayerVehicle(-1, false) == s) {
             if ((s->m_vehicleFlagBytes[1] & 0x80) == 0)
-                fVar3 = (float)iv * 0.5;
+                fVar3 = fv * 0.5;
             else
-                fVar3 = (float)iv / 6.0;
+                fVar3 = fv / 6.0;
         } else if ((s->m_vehicleFlagBytes[1] & 0x80) == 0) {
             CEntity* iVar10 = s->m_collisionEntity;
             if (iVar10 == 0 || (intptr_t)iVar10 != (intptr_t)FindPlayerVehicle(-1, false))
-                fVar3 = (float)iv * 0.25;
+                fVar3 = fv * 0.25;
             else
-                fVar3 = (float)iv / 1.5;
+                fVar3 = fv / 1.5;
         } else {
-            fVar3 = (float)iv / 12.0;
+            fVar3 = fv / 12.0;
         }
         s->m_fHealth = fVar1b - fVar3; // asm: fstp dword [+0x4c0]
         if (s->m_fHealth <= 0.0f && 0.0f < p6)

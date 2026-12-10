@@ -18,6 +18,9 @@
 #include "ParamBlock.h"
 #include "RecordTable.h"
 #include "TextFunctions.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+char gGxtBuf2[552]; // 0xca7a20
+char gGxtBuf[552]; // 0xca7c48
 tPreviousBrief gPreviousBriefs[0x14]; // 0xca70c0
 tMessage gOnscreenTimers[8]; // 0xca7340
 tMessage gArr_ca74c0[7][4]; // 0xca74c0

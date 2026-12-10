@@ -14,6 +14,8 @@ public:
         void CopyFrom(const PointInfo* source);           // 0x46f2d0 both names copied (strcpy)
         ~PointInfo();                    // 0x46f2b0 (empty)
         void Func_6966f0(char* source);       // 0x6966f0 both names copied (another out-of-line copy of CopyFrom)
+        char* GetName();                         // 0x690ae0 returns name
+        char* GetName2();                        // 0x690af0 returns name2
         bool Equals(const PointInfo* o); // 0x690a00 both names equal
         bool IsEmpty();                      // 0x690aa0 no anim name
         bool Func_690a80(const PointInfo* o); // 0x690a80 not equal (Equals, negated)
@@ -32,6 +34,7 @@ public:
     bool Func_690ee0(CPatrolRoute* o);      // 0x690ee0 not equal (Equals, negated)
     CVector* Func_690f00(int a0);                // 0x690f00 address of points[a0]
     PointInfo* Func_690f20(int a0);         // 0x690f20 address of pairs[a0]
+    int Func_690f40();                      // 0x690f40 returns count
     int count;                              // +0x0
     PointInfo pairs[8];                     // +0x4
     CVector points[8];                      // +0x144

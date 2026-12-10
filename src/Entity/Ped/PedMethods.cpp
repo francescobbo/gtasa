@@ -72,6 +72,23 @@ float Func_5fab50() { return gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.0039
 // 0x5fab70
 float Func_5fab70() { return (float)(gCurColours_c0f6a0.m_fIllumination * 255.0 * 0.00390625); }
 
+// Owner unknown: these accessors alone establish the two fields.
+struct Obj_5fab90 {
+    char pad_0[0xc];
+    unsigned field_c;
+    char pad_10[8];
+    char field_18;
+};
+
+// 0x5fab90
+char __fastcall Func_5fab90(Obj_5fab90* self, int) { return self->field_18; }
+
+// 0x5faba0
+unsigned __fastcall Func_5faba0(Obj_5fab90* self, int) { return self->field_c; }
+
+// 0x5fabe0
+float CPed::Func_5fabe0() { return m_vecFrictionMoveSpeed.z; }
+
 // 0x5fabf0
 void CPed::Func_5fabf0(float a0) { m_vecTurnSpeed.y = a0; }
 

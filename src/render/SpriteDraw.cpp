@@ -21,6 +21,10 @@
 #include "Sprite2d.h"
 #include "rw_api.h"
 #include "SpriteDraw.h"
+// Ownership inferred from monotone .bss order between surrounding globals.
+int gNumTempVerts; // 0xced22c
+int gNumTempIndices; // 0xced2a0
+unsigned short gTempIndices[0x1000]; // 0xced2a8
 float gFarClip; // 0xccef28
 
 // Boundary: unproven: objmap low confidence (sprite object 0x753ae0-0x756aa0); the screen sprite, quad and batch

@@ -8,6 +8,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "PedGroup.h"
 #include "Pad.h"
 #include "Fx.h"
 #include "FxManager.h"
@@ -30,6 +31,8 @@
 #include "Cam.h"
 #include "DataGlobals.h"
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id); // 0x4e07c0 the clump's anim by id
+// Ownership inferred from monotone .bss order between surrounding globals.
+int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
 float g_949224 = 15.0f; // 0x949224 (15.0)
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 float GetStatModifier(int which); // 0x570260
@@ -90,6 +93,7 @@ float __CIpow();                                                                
 
 static __forceinline float Clamp1(float v) { return v < -1.0 ? -1.0f : (v > 1.0 ? 1.0f : v); }
 static __forceinline float WrapPi(float v) { return v > 3.1415927f ? (v - 6.2831855f) : (v < -3.1415927f ? (v + 6.2831855f) : v); }
+CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 
 // 0x6b57f0
 // The ped-side swim movement (read from the asm at 0x6b57f0..0x6b64a5): the stick gives (lx, ly, len); the state
@@ -319,14 +323,70 @@ void CTaskSimpleSwim::Func_6b64c0(CPed* ped) {
         this->field_18 = entPos[1] - f * dir.y;
         this->field_1c = entPos[2] - f * dir.z;
     }
-    // Draft: the state tests at 0x6b65bb (states 1, 2 and 5) are not transcribed yet; calls at 0x5fb9a0,
-    // 0x6139f0, 0x6120b0, 0x61d410, 0x6ac4c0 and 0x853d40 / 0x8547ea are still missing.
+    // The target position drives the swimming state and possible climb-out probes.
+    CVector toTarget;
+    float* pedPos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
+    toTarget.x = field_14 - pedPos[0];
+    toTarget.y = field_18 - pedPos[1];
+    toTarget.z = field_1c - pedPos[2];
+    bool groupTargetLeader = false;
+    if (field_14 != 0.0f || field_18 != 0.0f || field_1c != 0.0f) {
+        p->m_fAimingRotation = (float)atan2((double)-toTarget.x, (double)toTarget.y); // 0x8547ea
+
+        float minDistance = 1.0f;
+        if (p->IsPlayer()) // 0x5fb9a0
+            minDistance = 0.5f;
+        float distance2d = toTarget.Magnitude2D(); // 0x853d40
+        if (distance2d > minDistance) {
+            m_nSwimState = 1;
+            bool checkAnimSpeed = true;
+            if (m_pPed) {
+                CPedGroup* group = FindPedGroupOf(p); // 0x6139f0
+                if (group) {
+                    // The original repeats the lookup before reading the membership leader.
+                    CPedGroup* groupForLeader = FindPedGroupOf(p); // 0x6139f0
+                    if (groupForLeader->membership.GetLeader() == m_pPed) { // 0x6120b0
+                        groupTargetLeader = true;
+                        checkAnimSpeed = false;
+                        CTask* swimTask = m_pPed->m_intelligence->GetTaskSwim(); // 0x61d410
+                        if (swimTask) {
+                            swimTask = m_pPed->m_intelligence->GetTaskSwim(); // 0x61d410
+                            if (((CTaskSimpleSwim*)swimTask)->m_nSwimState == 2) {
+                                if (toTarget.Magnitude2D() > 5.0f) // 0x406ec0
+                                    m_nSwimState = 2;
+                            }
+                        }
+                    }
+                }
+            }
+            if (checkAnimSpeed && field_10 > 1.0f && toTarget.Magnitude2D() > 2.0f) // 0x853d40
+                m_nSwimState = 2;
+        }
+    }
+
+    // Either a standing, unsubmerged target or a stuck ped close to its target can
+    // start a climb. The frame/seed mask throttles both probes to one in 128 frames.
+    if (m_pPed && m_pPed->bIsStanding && !(m_pPed->m_physicalFlags & 0x100)) {
+        if (!((p->m_randomSeed + gFrameCounter - 4) & 127) &&
+            Func_6ac4c0(p, &climb_point, &climb_heading, &field_4c, 1)) // 0x6ac4c0
+            m_nSwimState = 5;
+    } else if ((p->m_nFourthPedFlags & 0x2000) && !(m_pPed->m_physicalFlags & 0x100) &&
+               toTarget.Magnitude2D() < 1.0f) {
+        // sic: the original reads m_pPed's physical flags here without a null check.
+        if (!((p->m_randomSeed + gFrameCounter - 4) & 127) &&
+            Func_6ac4c0(p, &climb_point, &climb_heading, &field_4c, 1)) // 0x6ac4c0
+            m_nSwimState = 5;
+    }
+
     this->m_fAimingRotation = 0.0f;
     this->m_fUpperTorsoRotationX = 0.0f;
+    if (!groupTargetLeader && !p->IsPlayer() && field_10 < 0.0f) {
+        p->m_fAnimMovingShiftLocalX *= 0.5f;
+        p->m_fAnimMovingShiftLocalY *= 0.5f;
+    }
 }
 
 void SetClumpBlendDelta(char* clump, int flags, float delta); // 0x4e06f0
-CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 void Func_573620(char a, char b); // 0x573620
 float g_949228 = -35.0f; // 0x949228 (-35.0)
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30

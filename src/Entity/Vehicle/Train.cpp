@@ -1410,6 +1410,8 @@ void CTrain::ProcessControl() {
         }
     settled:
         CPhysical::ProcessControl();
+        // The derailed path advances the train by its move speed before buoyancy is applied (0x709b27).
+        ApplyMoveSpeed();
         {
             CVector point, force;
             if (gBuoyancy.ProcessBuoyancy(this, m_buoyancyConstant, &point, &force)) {

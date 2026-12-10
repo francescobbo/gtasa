@@ -91,3 +91,8 @@ int CCamera::VectorMoveRunning() {
 }
 
 // 0x47a190 target: ??_GCTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAXI@Z
+
+// Small out-of-line accessors recovered from retail; original owning type is unestablished.
+extern float g_9e263c; // 0x9e263c
+// 0x479f80
+float Func_479f80() { return g_9e263c; }

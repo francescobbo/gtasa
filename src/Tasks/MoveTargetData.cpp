@@ -24,6 +24,9 @@ void CPointRoute::CopyFrom_65d870(const CPointRoute& source) {
         points[i] = source.points[i];
 }
 
+// 0x65d8b0
+int CMoveTargetData::Func_65d8b0() const { return field_34; }
+
 // 0x65d8c0
 void CMoveTargetData::Func_65d8c0(int a0) { field_34 = a0; }
 
@@ -33,3 +36,15 @@ void CMoveTargetData::Func_65d8d0(CMoveTargetData* p0) {
     field_3c = p0->field_4;
     field_40 = p0->field_8;
 }
+
+// 0x65d900
+unsigned char CMoveTargetData::Func_65d900() const { return field_49; }
+
+// 0x65d910
+void CMoveTargetData::Func_65d910() { field_48 = 1; }
+
+// 0x65d920
+void CMoveTargetData::Func_65d920() { field_12 = 1; }
+
+// 0x65d930
+unsigned char CMoveTargetData::Func_65d930() const { return field_1c; }

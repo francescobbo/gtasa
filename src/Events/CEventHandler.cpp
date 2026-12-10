@@ -713,11 +713,11 @@ void CEventHandler::ComputeLowAngerAtPlayerResponse(CEvent* ev, CTask* active, C
         case 200:
             m_EventResponseTask = 0;
             return;
-        case 0x1ab:
-            t = new CTaskSimpleDuck(0, 0xe0ff, -1);
-            break;
         case 1000:
             t = new CTaskComplexKillPedOnFoot((CPed *)FindPlayerPed(-1), -1, 0, 0, 0, 1);
+            break;
+        case 0x1ab:
+            t = new CTaskSimpleDuck(0, 0xe0ff, -1);
             break;
         default:
             return;
@@ -737,11 +737,11 @@ void CEventHandler::ComputeHighAngerAtPlayerResponse(CEvent* ev, CTask* active, 
         case 200:
             m_EventResponseTask = 0;
             return;
-        case 0x1ab:
-            t = new CTaskSimpleDuck(0, 0xe0ff, -1);
-            break;
         case 1000:
             t = new CTaskComplexKillPedOnFoot((CPed *)FindPlayerPed(-1), -1, 0, 0, 0, 1);
+            break;
+        case 0x1ab:
+            t = new CTaskSimpleDuck(0, 0xe0ff, -1);
             break;
         default:
             return;
@@ -1211,6 +1211,14 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_4c5720(float
         return;
     }
 }
+
+// 0x4c5710 target: ?Func_4c5710@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEPAVCEntity@@XZ
+template <>
+CEntity* CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_4c5710() { return entity; }
+
+// 0x4c5760 target: ?Func_4c5760@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEMXZ
+template <>
+float CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_4c5760() { return radius2; }
 
 
 // placeholder for the event history (+0x4 the event being responded to, +0x8 a temporary one,
