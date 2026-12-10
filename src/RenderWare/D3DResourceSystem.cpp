@@ -530,8 +530,16 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
 // released first and still pooled, as in the original
 // 0x764fd0
 void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
-    if (!g_94d86c)
+    if (!g_94d86c) {
+#ifdef GTA_PORT
+        // the original pools the buffer it has just released (sic); with the port's d3d the Release deletes it,
+        // and GetDesc below runs on freed memory (crash when a game is loaded from the pause menu)
         b->Release();
+        return;
+#else
+        b->Release();
+#endif
+    }
     D3DINDEXBUFFER_DESC d;
     b->GetDesc(&d);
     unsigned k = ((d.Size >> 1) - 1) / 100;
