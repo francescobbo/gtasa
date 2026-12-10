@@ -2853,7 +2853,7 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
     float* pfVar9;
     double fVar10;
     double fVar11;
-    unsigned char local_54[12];
+    CVector local_54;
     CVector zeroScale; // was local_48/44/40 (unsigned zeros)
     CVector local_3c;
     float local_30;
@@ -2962,7 +2962,7 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
     param_1->m_vecSource.x = bodyOffset.x;
     param_1->m_vecSource.y = bodyOffset.y;
     param_1->m_vecSource.z = bodyOffset.z;
-    ((CPed*)this->m_pCamTargetEntity)->GetBonePosition_600510((CVector*)((void*)local_54), 3, 1);
+    ((CPed*)this->m_pCamTargetEntity)->GetBonePosition_600510(&local_54, 3, 1);
     CPad::GetPad(0);
     local_18.y = gMouseCur.x;
     local_18.z = gMouseCur.y;
@@ -3327,7 +3327,7 @@ LAB_0051c075:
     CVector sphereCentre;
     double fVar11;
     double fVar12;
-    CVector local_b4;
+    CColPoint local_b4; // ProcessLineOfSight's col point (was a CVector: 12 bytes too small)
     float local_88;
     float local_84;
     float local_80;
@@ -3495,18 +3495,18 @@ LAB_0051c752:
     param_1->m_vecTargetCoorsForFudgeInter.y = local_24.y;
     param_1->m_vecSource.z = local_38;
     param_1->m_vecTargetCoorsForFudgeInter.z = local_24.z;
-    cVar6 = (int)ProcessLineOfSight(&local_24, (CVector*)pfVar1, (CColPoint*)(&local_b4.x), &pHitEnt, 1, 1, 1, 1, 0, 0, 1, 0);
+    cVar6 = (int)ProcessLineOfSight(&local_24, (CVector*)pfVar1, &local_b4, &pHitEnt, 1, 1, 1, 1, 0, 0, 1, 0);
     if (cVar6 != '\0') {
-        local_40 = local_24.x - local_b4.x;
-        local_3c = local_24.y - local_b4.y;
-        local_38 = local_24.z - local_b4.z;
+        local_40 = local_24.x - local_b4.point.x;
+        local_3c = local_24.y - local_b4.point.y;
+        local_38 = local_24.z - local_b4.point.z;
         fVar11 = sqrt((double)(local_40 * local_40 + local_3c * local_3c + local_38 * local_38));
         fVar5 = 0.6f;
         fVar2 = (float)fVar11;
         if (((pHitEnt->m_typeStatus & 7) != 3) || (fVar3 - fVar2 <= (float)0.4000000059604645)) {
-            *pfVar1 = local_b4.x;
-            param_1->m_vecSource.y = local_b4.y;
-            param_1->m_vecSource.z = local_b4.z;
+            *pfVar1 = local_b4.point.x;
+            param_1->m_vecSource.y = local_b4.point.y;
+            param_1->m_vecSource.z = local_b4.point.z;
             if (fVar2 < fVar5) {
                 fVar2 = fVar2 - (float)0.30000001192092896;
                 if (fVar2 < (float)0.05000000074505806) {
@@ -3515,7 +3515,7 @@ LAB_0051c752:
                 RwCameraSetNearClipPlane(gRwCamera, fVar2);
             }
         } else {
-            cVar6 = (int)ProcessLineOfSight(&local_b4, (CVector*)pfVar1, (CColPoint*)(&local_b4.x), (CEntity**)(&local_8), 1, 1, 1, 1, 0, 0, 1, 0);
+            cVar6 = (int)ProcessLineOfSight(&local_b4.point, (CVector*)pfVar1, &local_b4, &pHitEnt, 1, 1, 1, 1, 0, 0, 1, 0);
             if (cVar6 == '\0') {
                 fVar3 = (fVar3 - fVar2) - (float)0.3499999940395355;
                 if ((float)0.8999999761581421 < fVar3) {
@@ -3523,14 +3523,14 @@ LAB_0051c752:
                 }
                 RwCameraSetNearClipPlane(gRwCamera, fVar3);
             } else {
-                local_30.x = local_24.x - local_b4.x;
-                local_30.y = local_24.y - local_b4.y;
-                local_30.z = local_24.z - local_b4.z;
+                local_30.x = local_24.x - local_b4.point.x;
+                local_30.y = local_24.y - local_b4.point.y;
+                local_30.z = local_24.z - local_b4.point.z;
                 fVar11 = (double)local_30.Magnitude();
                 bVar4 = (float)fVar11 < 0.6f;
-                *pfVar1 = local_b4.x;
-                param_1->m_vecSource.y = local_b4.y;
-                param_1->m_vecSource.z = local_b4.z;
+                *pfVar1 = local_b4.point.x;
+                param_1->m_vecSource.y = local_b4.point.y;
+                param_1->m_vecSource.z = local_b4.point.z;
                 if (bVar4) {
                     fVar3 = (float)fVar11 - (float)0.30000001192092896;
                     if (fVar3 < (float)0.05000000074505806) {
@@ -4566,8 +4566,7 @@ unsigned int CCam::Process_WheelCam(CVector*, float, float, float) {
     CVehicle* pVeh;
     CMatrixLink* pMat;
     CVector* pPos;
-    unsigned char local_88[44];
-    unsigned int local_5c;
+    CEntity* local_5c;
     float local_58;
     CVector local_54;
     float local_48;
@@ -4577,6 +4576,7 @@ unsigned int CCam::Process_WheelCam(CVector*, float, float, float) {
     CVector local_20;
     CVector local_14;
     float local_8;
+    CColPoint local_88;
 
     pEnt = this->m_pCamTargetEntity;
     param_1->m_fFOV = 70.0f;
@@ -4866,7 +4866,7 @@ LAB_0051f616:
     } else {
         pPos = &pMat->pos;
     }
-    cVar3 = (int)ProcessLineOfSight((CVector*)pfVar4, pPos, (CColPoint*)local_88, (CEntity**)(&local_5c), 1, 0, 0, 1, 0, 0, 1, 0);
+    cVar3 = (int)ProcessLineOfSight((CVector*)pfVar4, pPos, &local_88, &local_5c, 1, 0, 0, 1, 0, 0, 1, 0);
     gIgnoredEntity = 0;
     if (cVar3 == '\0') {
         return 1;
@@ -5014,7 +5014,7 @@ LAB_0051f616:
     RpHAnimHierarchy* pHier;
     RwMatrix* pMatrices;
     bool bVar10;
-    unsigned char local_38[12];
+    CVector local_38;
     float local_2c;
     float local_28;
     float local_24;
@@ -5105,9 +5105,9 @@ LAB_0051fd81:
     local_20.z = 1.0;
     this->m_vecUp.y = 0.0f;
     this->m_vecUp.z = 1.0f;
-    *((CVector*)local_38) = CrossProduct(*((const CVector*)pfVar6), *((const CVector*)pUp));
-    ((CVector*)(&local_38))->Normalise();
-    pCross = (&(local_20 = CrossProduct(*((const CVector*)local_38), *((const CVector*)pfVar6))));
+    local_38 = CrossProduct(*((const CVector*)pfVar6), *((const CVector*)pUp));
+    local_38.Normalise();
+    pCross = (&(local_20 = CrossProduct(local_38, *((const CVector*)pfVar6))));
     pUp->x = pCross->x;
     this->m_vecUp.y = pCross->y;
     this->m_vecUp.z = pCross->z;
@@ -5130,8 +5130,8 @@ LAB_0051fd81:
 // 0x51ffa0
 bool CCam::Func_51ffa0(CVector pos) {
     char cVar1;
-    unsigned char local_34[44];
-    unsigned int local_8;
+    CColPoint local_34;
+    CEntity* local_8;
 
     local_8 = 0;
     g_93eb11 = 5;
@@ -5142,7 +5142,7 @@ bool CCam::Func_51ffa0(CVector pos) {
     } else {
         aPos = a->m_placement.GetPos();
     }
-    cVar1 = (int)ProcessLineOfSight((&pos), aPos, (CColPoint*)local_34, (CEntity**)(&local_8), 1, 0, 0, 0, 0, 1, 1, 0);
+    cVar1 = (int)ProcessLineOfSight((&pos), aPos, &local_34, &local_8, 1, 0, 0, 0, 0, 1, 1, 0);
     if (cVar1 != '\0') {
         return false;
     }
@@ -5153,7 +5153,7 @@ bool CCam::Func_51ffa0(CVector pos) {
     } else {
         bPos = b->m_placement.GetPos();
     }
-    cVar1 = (int)ProcessLineOfSight((&pos), bPos, (CColPoint*)local_34, (CEntity**)(&local_8), 1, 0, 0, 0, 0, 1, 1, 0);
+    cVar1 = (int)ProcessLineOfSight((&pos), bPos, &local_34, &local_8, 1, 0, 0, 0, 0, 1, 1, 0);
     return cVar1 == '\0';
 }
 
@@ -5239,7 +5239,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     CVector* pUp;
     CVector* pCross;
     double fVar14;
-    unsigned char local_98[12];
+    CVector local_98;
     CVector local_8c;
     CVector local_80;
     CVector local_74;
@@ -5404,9 +5404,9 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     this->m_vecUp.y = 0.0f;
     this->m_vecUp.z = 1.0f;
     (&param_1->m_vecUp)->Normalise();
-    *((CVector*)local_98) = CrossProduct(*((const CVector*)pUp), *((const CVector*)pfVar11));
-    ((CVector*)(&local_98))->Normalise();
-    pCross = (&(local_20 = CrossProduct(*((const CVector*)pfVar11), *((const CVector*)local_98))));
+    local_98 = CrossProduct(*((const CVector*)pUp), *((const CVector*)pfVar11));
+    local_98.Normalise();
+    pCross = (&(local_20 = CrossProduct(*((const CVector*)pfVar11), *((const CVector*)&local_98))));
     pUp->x = pCross->x;
     this->m_vecUp.y = pCross->y;
     this->m_vecUp.z = pCross->z;
@@ -5625,15 +5625,13 @@ CPed* CCam::Func_520c10(CVector* param_2_v) {
     double fVar5;
     double fVar6;
     float fVar7;
-    float local_74;
-    float local_70;
-    float local_6c;
+    CColPoint colPoint; // ProcessLineOfSight's col point (was local_74/70/6c inside a float slot; the point's x/y/z)
     CVector local_48;
     CVector local_3c;
     CVector local_30;
     CVector v24;
     CVector v18;
-    unsigned int local_c;
+    CEntity* local_c; // the hit entity out-param of ProcessLineOfSight (CEntity**): a pointer, not an unsigned int
     float local_8;
 
     local_8 = 0.0;
@@ -5683,19 +5681,19 @@ CPed* CCam::Func_520c10(CVector* param_2_v) {
     local_30.Normalise();
     gIgnoredEntity = this->m_pFollowedEntity;
     local_c = 0;
-    cVar2 = (int)ProcessLineOfSight((CVector*)param_3, (CVector*)param_4, (CColPoint*)(&local_74), (CEntity**)(&local_c), 1, 0, 0, 1, 0, 0, 1, 0);
+    cVar2 = (int)ProcessLineOfSight((CVector*)param_3, (CVector*)param_4, &colPoint, (CEntity**)(&local_c), 1, 0, 0, 1, 0, 0, 1, 0);
     if (cVar2 != '\0') {
-        *param_4 = local_74;
-        param_4[1] = local_70;
-        param_4[2] = local_6c;
-        local_3c.x = local_74;
-        local_3c.y = local_70;
-        local_3c.z = local_6c;
+        *param_4 = colPoint.point.x;
+        param_4[1] = colPoint.point.y;
+        param_4[2] = colPoint.point.z;
+        local_3c.x = colPoint.point.x;
+        local_3c.y = colPoint.point.y;
+        local_3c.z = colPoint.point.z;
         if ((gDraft_DAT_00bfc099 != '\0') &&
-            (cVar2 = (int)ProcessLineOfSight((CVector*)param_4, (CVector*)param_3, (CColPoint*)(&local_74), (CEntity**)(&local_c), 0, 1, 1, 1, 0, 0, 1, 0), cVar2 != '\0')) {
-            v24.x = *param_4 - local_74;
-            v24.z = param_4[2] - local_6c;
-            v24.y = param_4[1] - local_70;
+            (cVar2 = (int)ProcessLineOfSight((CVector*)param_4, (CVector*)param_3, &colPoint, (CEntity**)(&local_c), 0, 1, 1, 1, 0, 0, 1, 0), cVar2 != '\0')) {
+            v24.x = *param_4 - colPoint.point.x;
+            v24.z = param_4[2] - colPoint.point.z;
+            v24.y = param_4[1] - colPoint.point.y;
             fVar5 = sqrt((double)(v24.y * v24.y + v24.x * v24.x + v24.z * v24.z));
             if (gRwCamera->nearPlane <= (float)fVar5) {
                 v24.x = *param_4 - local_3c.x;
@@ -5708,9 +5706,9 @@ CPed* CCam::Func_520c10(CVector* param_2_v) {
                     param_4[2] = local_3c.z;
                 }
             } else {
-                *param_4 = local_74;
-                param_4[1] = local_70;
-                param_4[2] = local_6c;
+                *param_4 = colPoint.point.x;
+                param_4[1] = colPoint.point.y;
+                param_4[2] = colPoint.point.z;
             }
         }
     }
@@ -6283,7 +6281,7 @@ void CCamera::CameraPedModeSpecialCases() {
     float* pfVar4;
     float* pfVar5;
     float* pfVar6;
-    unsigned char local_34[12];
+    CVector local_34;
     float local_28;
     float local_24;
     float local_20;
@@ -6317,7 +6315,7 @@ void CCamera::CameraPedModeSpecialCases() {
         param_4[2] = local_20;
         local_1c.y = 0;
         local_1c.z = 1.0f;
-        pfVar6 = (float*)(intptr_t)(&(*((CVector*)local_34) = CrossProduct(local_10, local_1c)));
+        pfVar6 = (float*)(intptr_t)(&(local_34 = CrossProduct(local_10, local_1c)));
         local_28 = gDraft__DAT_0093ee78 * *pfVar6;
         local_24 = pfVar6[1] * gDraft__DAT_0093ee78;
         local_20 = gDraft__DAT_0093ee78 * pfVar6[2];
@@ -6351,7 +6349,7 @@ void CCamera::CameraPedModeSpecialCases() {
     short nCount; // the count FindObjectsInRange_57dc80 stores (its out slot was param_3)
     double fVar9;
     CEntity* local_94[16];
-    unsigned char local_54[12];
+    CVector local_54;
     float local_48;
     float local_44;
     float local_3c;
@@ -6405,7 +6403,7 @@ void CCamera::CameraPedModeSpecialCases() {
                                 ((CPlaceable*)iVar2)->AllocateMatrix();
                                 iVar2->m_placement.UpdateMatrix((CMatrix*)((void*)((uintptr_t)iVar2->m_matrix)));
                             }
-                            pfVar7 = (float*)(intptr_t)MultiplyMatrixWithVector((CVector*)local_54, (CMatrix*)((uintptr_t)iVar2->m_matrix), &local_18);
+                            pfVar7 = (float*)(intptr_t)MultiplyMatrixWithVector(&local_54, (CMatrix*)((uintptr_t)iVar2->m_matrix), &local_18);
                             local_18.x = *pfVar7;
                             local_3c = local_18.x - *pfVar4;
                             local_18.y = pfVar7[1];
@@ -6715,7 +6713,8 @@ unsigned int CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, f
     char cVar3;
     unsigned int uVar4;
     bool bVar5;
-    unsigned char local_40[44];
+    CColPoint local_40;
+    CEntity* hitEntity;
     float d[3];
     float fVar1;
 
@@ -6730,7 +6729,7 @@ unsigned int CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, f
     bVar5 = true;
     if (param_5 != '\0') {
         gIgnoredEntity = this->m_pCamTargetEntity;
-        cVar3 = (int)ProcessLineOfSight((CVector*)param_3, (CVector*)param_2, (CColPoint*)local_40, (CEntity**)(&param_5), 1, 1, 0, 0, 0, 0, 0, 0);
+        cVar3 = (int)ProcessLineOfSight((CVector*)param_3, (CVector*)param_2, &local_40, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
         bVar5 = cVar3 == '\0';
         gIgnoredEntity = 0;
     }
@@ -6757,7 +6756,7 @@ unsigned int CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, f
     CWeaponInfo* piVar8;
     float* pfVar9;
     double fVar10;
-    unsigned char local_1c[12];
+    CVector local_1c;
     CVector local_10;
 
     this->m_vecSource = this->m_vecCamFixedModeSource;
@@ -6782,9 +6781,9 @@ unsigned int CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, f
     param_1->m_vecUp.y = param_1->m_vecCamFixedModeUpOffSet.y + param_1->m_vecUp.y;
     param_1->m_vecUp.z = param_1->m_vecCamFixedModeUpOffSet.z + param_1->m_vecUp.z;
     (&param_1->m_vecUp)->Normalise();
-    *((CVector*)local_1c) = CrossProduct(*((const CVector*)pfVar7), *((const CVector*)pfVar9));
-    ((CVector*)(&local_1c))->Normalise();
-    pfVar7 = (float*)(intptr_t)(&(local_10 = CrossProduct(*((const CVector*)local_1c), *((const CVector*)pfVar7))));
+    local_1c = CrossProduct(*((const CVector*)pfVar7), *((const CVector*)pfVar9));
+    local_1c.Normalise();
+    pfVar7 = (float*)(intptr_t)(&(local_10 = CrossProduct(local_1c, *((const CVector*)pfVar7))));
     *pfVar9 = *pfVar7;
     param_1->m_vecFront.y = pfVar7[1];
     param_1->m_vecFront.z = pfVar7[2];
@@ -7387,9 +7386,9 @@ LAB_00525746:
     CVector sphereCentre;
     bool bVar12;
     double fVar13;
-    unsigned char local_a4[12];
-    unsigned char local_98[12];
-    unsigned char local_8c[12];
+    CVector local_a4;
+    CVector local_98;
+    CVector local_8c;
     float local_80;
     float local_7c;
     float local_78;
@@ -7399,15 +7398,11 @@ LAB_00525746:
     float local_38;
     float local_34;
     float local_30;
-    float local_2c;
-    float local_28;
-    float local_24;
+    CVector local_2c; // was three floats local_2c/28/24, passed as a vector
     float local_20;
     float local_1c;
     float local_18;
-    float local_14;
-    float local_10;
-    float local_c;
+    CVector local_14; // was three floats local_14/10/c, passed as a vector
     char local_5;
 
     param_1->m_fFOV = 45.0f;
@@ -7454,117 +7449,117 @@ LAB_00525746:
         }
         if (gDraft_DAT_00bfc08c == 2) {
             if (gDraft_DAT_00bfc090 != 0) {
-                cVar1 = Func_522d20(gCamera.m_pFollowedEntity, gDraft_DAT_00bfc090, &local_44.x, &local_2c);
+                cVar1 = Func_522d20(gCamera.m_pFollowedEntity, gDraft_DAT_00bfc090, &local_44.x, &local_2c.x);
                 fVar6 = gTimeStep * gDraft__DAT_0093ee70 + param_1->m_vecSource.z;
-                if (fVar6 < local_24) {
-                    local_24 = fVar6;
+                if (fVar6 < local_2c.z) {
+                    local_2c.z = fVar6;
                 }
                 if (cVar1 != '\0') goto LAB_005265ba;
             }
         } else if (gDraft_DAT_00bfc08c - 4U < 4) {
-            local_2c = param_1->m_vecSource.x;
-            local_14 = local_44.x - param_1->m_vecSource.x;
-            local_28 = param_1->m_vecSource.y;
-            local_24 = param_1->m_vecSource.z;
-            local_10 = local_44.y - param_1->m_vecSource.y;
-            local_c = local_44.z - param_1->m_vecSource.z;
-            param_1->m_vecFront.x = local_14;
-            param_1->m_vecFront.y = local_10;
-            param_1->m_vecFront.z = local_c;
+            local_2c.x = param_1->m_vecSource.x;
+            local_14.x = local_44.x - param_1->m_vecSource.x;
+            local_2c.y = param_1->m_vecSource.y;
+            local_2c.z = param_1->m_vecSource.z;
+            local_14.y = local_44.y - param_1->m_vecSource.y;
+            local_14.z = local_44.z - param_1->m_vecSource.z;
+            param_1->m_vecFront.x = local_14.x;
+            param_1->m_vecFront.y = local_14.y;
+            param_1->m_vecFront.z = local_14.z;
             param_1->m_vecFront.Normalise();
-            local_14 = 0.0;
-            local_10 = 0.0;
+            local_14.x = 0.0;
+            local_14.y = 0.0;
             param_1->m_vecUp.x = 0.0f;
-            local_c = 1.0;
+            local_14.z = 1.0;
             param_1->m_vecUp.y = 0.0f;
             param_1->m_vecUp.z = 1.0f;
             local_54 = CrossProduct(*((const CVector*)(&param_1->m_vecFront.x)), param_1->m_vecUp);
-            ((CVector*)(&local_a4))->Normalise();
+            local_a4.Normalise();
             if ((gDraft_DAT_00bfc08c == 6) || (gDraft_DAT_00bfc08c == 7)) {
                 fVar6 = (float)-1.0;
                 local_54.x = local_54.x * fVar6;
                 local_54.y = local_54.y * fVar6;
                 local_54.z = fVar6 * local_54.z;
             }
-            local_c = (float)0.5;
-            local_14 = local_54.x * local_c;
-            local_10 = local_54.y * local_c;
-            local_c = local_c * local_54.z;
-            local_38 = param_1->m_vecSource.x + local_14;
-            local_34 = param_1->m_vecSource.y + local_10;
-            local_30 = param_1->m_vecSource.z + local_c;
+            local_14.z = (float)0.5;
+            local_14.x = local_54.x * local_14.z;
+            local_14.y = local_54.y * local_14.z;
+            local_14.z = local_14.z * local_54.z;
+            local_38 = param_1->m_vecSource.x + local_14.x;
+            local_34 = param_1->m_vecSource.y + local_14.y;
+            local_30 = param_1->m_vecSource.z + local_14.z;
             sphereCentre.x = local_38;
             sphereCentre.y = local_34;
             sphereCentre.z = local_30;
             pSphereHit = TestSphereAgainstWorld(sphereCentre, 0.4f, gCamera.m_pFollowedEntity, 1, 1, 0, 1, 0, 1);
             if (pSphereHit == 0) {
-                local_14 = gDraft__DAT_0093ee68 * local_54.x;
-                local_10 = local_54.y * gDraft__DAT_0093ee68;
-                local_c = gDraft__DAT_0093ee68 * local_54.z;
-                local_38 = gTimeStep * local_14;
-                local_34 = local_10 * gTimeStep;
-                local_30 = local_c * gTimeStep;
-                local_2c = local_38 + local_2c;
-                local_28 = local_28 + local_34;
-                local_24 = local_24 + local_30;
+                local_14.x = gDraft__DAT_0093ee68 * local_54.x;
+                local_14.y = local_54.y * gDraft__DAT_0093ee68;
+                local_14.z = gDraft__DAT_0093ee68 * local_54.z;
+                local_38 = gTimeStep * local_14.x;
+                local_34 = local_14.y * gTimeStep;
+                local_30 = local_14.z * gTimeStep;
+                local_2c.x = local_38 + local_2c.x;
+                local_2c.y = local_2c.y + local_34;
+                local_2c.z = local_2c.z + local_30;
                 if ((gDraft_DAT_00bfc08c == 5) || (gDraft_DAT_00bfc08c == 7)) {
-                    local_24 = gTimeStep * gDraft__DAT_0093ee6c + local_24;
+                    local_2c.z = gTimeStep * gDraft__DAT_0093ee6c + local_2c.z;
                 } else {
                     local_5 = '\0';
-                    fVar13 = (double)GroundZ(local_2c, local_28, local_24, (bool*)(&local_5), (CEntity**)0);
+                    fVar13 = (double)GroundZ(local_2c.x, local_2c.y, local_2c.z, (bool*)(&local_5), (CEntity**)0);
                     local_1c = (float)fVar13;
                     if (local_5 != '\0') {
-                        local_24 = local_1c + gDraft__DAT_0093ee7c;
+                        local_2c.z = local_1c + gDraft__DAT_0093ee7c;
                     }
                 }
             LAB_005265ba:
                 pfVar3 = &param_1->m_vecSource.x;
-                *pfVar3 = local_2c;
-                param_1->m_vecSource.y = local_28;
-                param_1->m_vecSource.z = local_24;
-                local_c = local_24;
-                local_14 = local_2c;
-                local_10 = local_28;
-                gCamera.Func_520e50((&local_14), (&local_44.x), (float*)((void*)pfVar3), param_1->m_fFOV);
-                local_14 = local_44.x - *pfVar3;
-                local_10 = local_44.y - param_1->m_vecSource.y;
-                local_c = local_44.z - param_1->m_vecSource.z;
+                *pfVar3 = local_2c.x;
+                param_1->m_vecSource.y = local_2c.y;
+                param_1->m_vecSource.z = local_2c.z;
+                local_14.z = local_2c.z;
+                local_14.x = local_2c.x;
+                local_14.y = local_2c.y;
+                gCamera.Func_520e50(&local_14.x, (&local_44.x), (float*)((void*)pfVar3), param_1->m_fFOV);
+                local_14.x = local_44.x - *pfVar3;
+                local_14.y = local_44.y - param_1->m_vecSource.y;
+                local_14.z = local_44.z - param_1->m_vecSource.z;
                 pfVar3 = &param_1->m_vecFront.x;
-                *pfVar3 = local_14;
-                param_1->m_vecFront.y = local_10;
-                param_1->m_vecFront.z = local_c;
+                *pfVar3 = local_14.x;
+                param_1->m_vecFront.y = local_14.y;
+                param_1->m_vecFront.z = local_14.z;
                 ((CVector*)(intptr_t)pfVar3)->Normalise();
-                local_14 = 0.0;
-                local_10 = 0.0;
+                local_14.x = 0.0;
+                local_14.y = 0.0;
                 param_1->m_vecUp.x = 0.0f;
-                local_c = 1.0;
+                local_14.z = 1.0;
                 param_1->m_vecUp.y = 0.0f;
                 param_1->m_vecUp.z = 1.0f;
-                *((CVector*)local_8c) = CrossProduct(*((const CVector*)pfVar3), param_1->m_vecUp);
-                ((CVector*)(&local_8c))->Normalise();
-                pCross = (&(*((CVector*)local_98) = CrossProduct(*((const CVector*)local_8c), *((const CVector*)pfVar3))));
+                local_8c = CrossProduct(*((const CVector*)pfVar3), param_1->m_vecUp);
+                local_8c.Normalise();
+                pCross = (&(local_98 = CrossProduct(local_8c, *((const CVector*)pfVar3))));
                 param_1->m_vecUp.x = pCross->x;
                 param_1->m_vecUp.y = pCross->y;
                 param_1->m_vecUp.z = pCross->z;
                 return true;
             }
         } else if (gDraft_DAT_00bfc08c == 8) {
-            local_2c = param_1->m_vecSource.x;
-            local_28 = param_1->m_vecSource.y;
-            local_24 = param_1->m_vecSource.z;
-            local_14 = local_44.x - local_2c;
+            local_2c.x = param_1->m_vecSource.x;
+            local_2c.y = param_1->m_vecSource.y;
+            local_2c.z = param_1->m_vecSource.z;
+            local_14.x = local_44.x - local_2c.x;
             pfVar3 = &param_1->m_vecFront.x;
-            local_10 = local_44.y - local_28;
-            *pfVar3 = local_14;
-            param_1->m_vecFront.y = local_10;
-            local_c = local_44.z - local_24;
-            param_1->m_vecFront.z = local_c;
+            local_14.y = local_44.y - local_2c.y;
+            *pfVar3 = local_14.x;
+            param_1->m_vecFront.y = local_14.y;
+            local_14.z = local_44.z - local_2c.z;
+            param_1->m_vecFront.z = local_14.z;
             param_1->m_vecFront.z = 0.0f;
             ((CVector*)(intptr_t)pfVar3)->Normalise();
-            local_14 = 0.0;
-            local_10 = 0.0;
+            local_14.x = 0.0;
+            local_14.y = 0.0;
             param_1->m_vecUp.x = 0.0f;
-            local_c = 1.0;
+            local_14.z = 1.0;
             param_1->m_vecUp.y = 0.0f;
             param_1->m_vecUp.z = 1.0f;
             local_54 = CrossProduct(*((const CVector*)pfVar3), param_1->m_vecUp);
@@ -7572,24 +7567,24 @@ LAB_00525746:
             local_38 = gDraft__DAT_0093ee80 * local_54.x;
             local_34 = local_54.y * gDraft__DAT_0093ee80;
             local_30 = gDraft__DAT_0093ee80 * local_54.z;
-            local_14 = local_44.x - local_2c;
-            local_10 = local_44.y - local_28;
-            local_c = local_44.z - local_24;
-            local_80 = local_14 + local_38;
+            local_14.x = local_44.x - local_2c.x;
+            local_14.y = local_44.y - local_2c.y;
+            local_14.z = local_44.z - local_2c.z;
+            local_80 = local_14.x + local_38;
             *pfVar3 = local_80;
-            local_7c = local_10 + local_34;
+            local_7c = local_14.y + local_34;
             param_1->m_vecFront.y = local_7c;
-            local_78 = local_c + local_30;
+            local_78 = local_14.z + local_30;
             param_1->m_vecFront.z = local_78;
             param_1->m_vecFront.z = 0.0f;
             ((CVector*)(intptr_t)pfVar3)->Normalise();
-            local_c = (float)0.5;
-            local_14 = *pfVar3 * local_c;
-            local_10 = param_1->m_vecFront.y * local_c;
-            local_c = local_c * param_1->m_vecFront.z;
-            local_38 = local_14 + local_2c;
-            local_34 = local_28 + local_10;
-            local_30 = local_24 + local_c;
+            local_14.z = (float)0.5;
+            local_14.x = *pfVar3 * local_14.z;
+            local_14.y = param_1->m_vecFront.y * local_14.z;
+            local_14.z = local_14.z * param_1->m_vecFront.z;
+            local_38 = local_14.x + local_2c.x;
+            local_34 = local_2c.y + local_14.y;
+            local_30 = local_2c.z + local_14.z;
             sphereCentre.x = local_38;
             sphereCentre.y = local_34;
             sphereCentre.z = local_30;
@@ -7598,16 +7593,16 @@ LAB_00525746:
                 local_38 = gTimeStep * gDraft__DAT_0093ee84 * *pfVar3;
                 local_34 = param_1->m_vecFront.y * gDraft__DAT_0093ee84 * gTimeStep;
                 local_30 = gTimeStep * gDraft__DAT_0093ee84 * param_1->m_vecFront.z;
-                local_2c = local_2c + local_38;
-                local_28 = local_28 + local_34;
-                local_24 = local_24 + local_30;
+                local_2c.x = local_2c.x + local_38;
+                local_2c.y = local_2c.y + local_34;
+                local_2c.z = local_2c.z + local_30;
                 goto LAB_005265ba;
             }
         }
-        local_14 = param_1->m_vecSource.x;
-        local_10 = param_1->m_vecSource.y;
-        local_c = param_1->m_vecSource.z;
-        gCamera.Func_520e50((&local_14), (&local_44.x), &param_1->m_vecSource.x, param_1->m_fFOV);
+        local_14.x = param_1->m_vecSource.x;
+        local_14.y = param_1->m_vecSource.y;
+        local_14.z = param_1->m_vecSource.z;
+        gCamera.Func_520e50(&local_14.x, (&local_44.x), &param_1->m_vecSource.x, param_1->m_fFOV);
         return true;
     }
     gDraft_DAT_00bfc08c = 0;
@@ -7684,27 +7679,27 @@ LAB_00525971:
     do {
         if (((gDraft_DAT_00bfc08c != 0) || (5 < (int)local_20)) || (local_74[(int)local_20] < 1)) {
             pfVar3 = &param_1->m_vecSource.x;
-            *pfVar3 = local_2c;
-            param_1->m_vecSource.y = local_28;
-            param_1->m_vecSource.z = local_24;
-            gCamera.Func_520e50((&local_14), (&local_44.x), (float*)((void*)pfVar3), param_1->m_fFOV);
-            local_14 = local_44.x - *pfVar3;
+            *pfVar3 = local_2c.x;
+            param_1->m_vecSource.y = local_2c.y;
+            param_1->m_vecSource.z = local_2c.z;
+            gCamera.Func_520e50(&local_14.x, (&local_44.x), (float*)((void*)pfVar3), param_1->m_fFOV);
+            local_14.x = local_44.x - *pfVar3;
             pfVar3 = &param_1->m_vecFront.x;
-            local_10 = local_44.y - param_1->m_vecSource.y;
-            local_c = local_44.z - param_1->m_vecSource.z;
-            *pfVar3 = local_14;
-            param_1->m_vecFront.y = local_10;
-            param_1->m_vecFront.z = local_c;
+            local_14.y = local_44.y - param_1->m_vecSource.y;
+            local_14.z = local_44.z - param_1->m_vecSource.z;
+            *pfVar3 = local_14.x;
+            param_1->m_vecFront.y = local_14.y;
+            param_1->m_vecFront.z = local_14.z;
             local_54.Normalise();
-            local_14 = 0.0;
-            local_10 = 0.0;
+            local_14.x = 0.0;
+            local_14.y = 0.0;
             param_1->m_vecUp.x = 0.0f;
-            local_c = 1.0;
+            local_14.z = 1.0;
             param_1->m_vecUp.y = 0.0f;
             param_1->m_vecUp.z = 1.0f;
-            *((CVector*)local_8c) = CrossProduct(*((const CVector*)pfVar3), param_1->m_vecUp);
-            ((CVector*)(intptr_t)local_8c)->Normalise();
-            pCross = (&(*((CVector*)local_98) = CrossProduct(*((const CVector*)local_8c), *((const CVector*)pfVar3))));
+            local_8c = CrossProduct(*((const CVector*)pfVar3), param_1->m_vecUp);
+            local_8c.Normalise();
+            pCross = (&(local_98 = CrossProduct(local_8c, *((const CVector*)pfVar3))));
             param_1->m_vecUp.x = pCross->x;
             param_1->m_vecUp.y = pCross->y;
             param_1->m_vecUp.z = pCross->z;
@@ -7759,10 +7754,10 @@ LAB_00525971:
                         gDraft__DAT_00bfd380 = 0.0;
                         gDraft__DAT_00bfd384 = -0.5f;
                     }
-                    local_14 = param_1->m_vecSource.x;
-                    local_10 = param_1->m_vecSource.y;
+                    local_14.x = param_1->m_vecSource.x;
+                    local_14.y = param_1->m_vecSource.y;
                     pfVar3 = &param_1->m_vecSource.x;
-                    local_c = param_1->m_vecSource.z;
+                    local_14.z = param_1->m_vecSource.z;
                     if (gCamera.m_pFollowedEntity->m_matrix == 0) {
                         pfVar5 = &gCamera.m_pFollowedEntity->m_placement.x;
                     } else {
@@ -7797,9 +7792,9 @@ LAB_00525971:
                     local_30 = 1.0;
                     param_1->m_vecUp.y = 0.0f;
                     param_1->m_vecUp.z = 1.0f;
-                    *((CVector*)local_a4) = CrossProduct(*((const CVector*)pfVar5), param_1->m_vecUp);
-                    ((CVector*)(&local_8c))->Normalise();
-                    pCross = (&(*((CVector*)local_98) = CrossProduct(*((const CVector*)local_a4), *((const CVector*)pfVar5))));
+                    local_a4 = CrossProduct(*((const CVector*)pfVar5), param_1->m_vecUp);
+                    local_8c.Normalise(); // sic: normalises the stale local_8c, not the local_a4 just written
+                    pCross = (&(local_98 = CrossProduct(local_a4, *((const CVector*)pfVar5))));
                     param_1->m_vecUp.x = pCross->x;
                     param_1->m_vecUp.y = pCross->y;
                     param_1->m_vecUp.z = pCross->z;
@@ -7810,9 +7805,9 @@ LAB_00525971:
                         pfVar3 = &param_1->m_vecSource.x;
                         cVar1 = (int)IsLineOfSightClear((CVector*)pfVar3, &local_54, 1, 0, 0, 1, 0, 0, 0);
                         if (cVar1 == '\0') {
-                            *pfVar3 = local_14;
-                            param_1->m_vecSource.y = local_10;
-                            param_1->m_vecSource.z = local_c;
+                            *pfVar3 = local_14.x;
+                            param_1->m_vecSource.y = local_14.y;
+                            param_1->m_vecSource.z = local_14.z;
                         }
                         gCamera.m_pFollowedEntity->m_flags = gCamera.m_pFollowedEntity->m_flags & 0xffffff7f;
                         gCamera.m_pFollowedEntity->m_flags = gCamera.m_pFollowedEntity->m_flags & 0xffffff7f;
@@ -7824,7 +7819,7 @@ LAB_00525971:
                 break;
             case 2:
                 if (pSubject != 0) {
-                    local_5 = Func_522d20(gCamera.m_pFollowedEntity, pSubject, &local_44.x, &local_2c);
+                    local_5 = Func_522d20(gCamera.m_pFollowedEntity, pSubject, &local_44.x, &local_2c.x);
                     pEntity = 0;
                     pCop = 0;
                     gDraft_DAT_00bfc090 = pSubject;
@@ -7837,7 +7832,7 @@ LAB_00525971:
                         pEntity = pScanned[iVar10];
                         if ((pEntity != 0) && (pTask = ((CPed*)pEntity)->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x44c), pTask != 0)) {
                             if (((CTaskSimpleArrestPed*)pTask)->m_Ped == FindPlayerPed(0xffffffff)) {
-                                local_5 = Func_522d20(gCamera.m_pFollowedEntity, pEntity, &local_44.x, &local_2c);
+                                local_5 = Func_522d20(gCamera.m_pFollowedEntity, pEntity, &local_44.x, &local_2c.x);
                                 pSubject = pCop;
                                 if (local_5 != '\0') break;
                             }
@@ -7850,7 +7845,7 @@ LAB_00525971:
                 break;
             case 3:
                 if (pSubject != 0) {
-                    local_5 = Func_522f90(gCamera.m_pFollowedEntity, pSubject, &local_44.x, &local_2c);
+                    local_5 = Func_522f90(gCamera.m_pFollowedEntity, pSubject, &local_44.x, &local_2c.x);
                     pEntity = 0;
                     pCop = 0;
                     gDraft_DAT_00bfc090 = pSubject;
@@ -7863,7 +7858,7 @@ LAB_00525971:
                         pEntity = pScanned[iVar10];
                         if ((pEntity != 0) && (pTask = ((CPed*)pEntity)->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x44c), pTask != 0)) {
                             if (((CTaskSimpleArrestPed*)pTask)->m_Ped == FindPlayerPed(0xffffffff)) {
-                                local_5 = Func_522d20(gCamera.m_pFollowedEntity, pEntity, &local_44.x, &local_2c);
+                                local_5 = Func_522d20(gCamera.m_pFollowedEntity, pEntity, &local_44.x, &local_2c.x);
                                 pSubject = pCop;
                                 if (local_5 != '\0') break;
                             }
@@ -7875,7 +7870,7 @@ LAB_00525971:
                 }
                 break;
             case 8:
-                local_5 = Func_523100(gCamera.m_pFollowedEntity, pSubject, &local_44.x, &local_2c);
+                local_5 = Func_523100(gCamera.m_pFollowedEntity, pSubject, &local_44.x, &local_2c.x);
                 pEntity = pSubject;
             LAB_00525e2a:
                 pSubject = pEntity;
@@ -8581,7 +8576,7 @@ void CCamera::Func_527d90() {
     float* pfVar10;
     float fVar11;
     double fVar12;
-    unsigned char local_f8[44];
+    CColPoint local_f8;
     CColSphere local_cc;
     CEntity* camEntity2;
     CVector entRight;
@@ -8591,7 +8586,7 @@ void CCamera::Func_527d90() {
     float local_a0;
     float local_9c;
     float local_98;
-    unsigned char local_94[4];
+    CEntity* local_94;
     CCam* local_90;
     float local_8c;
     float local_88;
@@ -8709,7 +8704,7 @@ void CCamera::Func_527d90() {
                 pSphereHit = TestSphereAgainstWorld(sphereCentre, settings->field_78, 0, 1, 1, 0, 0, 0, 0);
                 if (pSphereHit == 0) {
                     gIgnoredEntity = (CEntity*)(uintptr_t)((intptr_t)local_68);
-                    cVar5 = (int)ProcessLineOfSight(&entPos, (CVector*)pfVar1, (CColPoint*)local_f8, (CEntity**)local_94, 1, 1, 0, 0, 0, 0, 0, 0);
+                    cVar5 = (int)ProcessLineOfSight(&entPos, (CVector*)pfVar1, &local_f8, &local_94, 1, 1, 0, 0, 0, 0, 0, 0);
                     gIgnoredEntity = 0;
                     if (cVar5 == '\0') {
                         iVar8 = rand();
@@ -8837,7 +8832,7 @@ LAB_00528218:
     }
     if (settings->field_40 == '\0') {
         gIgnoredEntity = (CEntity*)(uintptr_t)((intptr_t)local_68);
-        cVar5 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_f8, (CEntity**)local_94, 1, 1, 0, 0, 0, 0, 0, 0);
+        cVar5 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_f8, &local_94, 1, 1, 0, 0, 0, 0, 0, 0);
         gIgnoredEntity = 0;
         if (cVar5 == '\0') {
             settings->field_64 = settings->field_64 + 1;
@@ -8922,14 +8917,15 @@ LAB_005287ba:
     bool bVar9;
     double fVar10;
     float afStackY_200e8[32742];
-    unsigned char local_114[44];
+    CColPoint local_114;
     CEntity* local_e8[16];
     CColSphere local_a8;
     CEntity* camEntity1;
     CEntity* camEntity2;
+    CEntity* hitEntity; // the candidate entity (was stored through &local_10)
     float camTurnLen;
-    unsigned char local_94[12];
-    unsigned char local_88[4];
+    CVector local_94;
+    CEntity* local_88;
     CVector entMove;
     CVector entTurn;
     CVector entRight;
@@ -8972,7 +8968,7 @@ LAB_005287ba:
         entAt.x = gDraft__DAT_0093f49c * entUp.x;
         entAt.y = entUp.y * gDraft__DAT_0093f49c;
         entAt.z = entUp.z * gDraft__DAT_0093f49c;
-        local_10 = 0.0;
+        hitEntity = 0;
         entRight.x = entAt.x + entPos.x;
         entRight.y = entPos.y + entAt.y;
         entRight.z = entPos.z + entAt.z;
@@ -9010,7 +9006,7 @@ LAB_005287ba:
                             local_54.y = pColModel->m_vecMax.y;
                             local_54.z = pColModel->m_vecMax.z;
                             uVar7 = ((CPlaceable*)((intptr_t)iEnt_528820))->GetMatrix();
-                            pfVar5 = (float*)(intptr_t)MultiplyMatrixWithVector((CVector*)local_94, (CMatrix*)uVar7, &local_54); // the third argument was attributed to 0x410120 (GetMatrix) by the draft
+                            pfVar5 = (float*)(intptr_t)MultiplyMatrixWithVector(&local_94, (CMatrix*)uVar7, &local_54); // the third argument was attributed to 0x410120 (GetMatrix) by the draft
                             local_54.x = *pfVar5;
                             local_54.y = pfVar5[1];
                             local_54.z = pfVar5[2];
@@ -9032,7 +9028,7 @@ LAB_005287ba:
                             if ((ABS(entAt.z - entAt.z) < gDraft__DAT_0093f494) &&
                                 (cVar4 = (int)IsLineOfSightClear(&local_54, &entAt, 1, 0, 0, 0, 0, 1, 1), cVar4 != '\0')) {
                                 local_5c = local_14;
-                                *(CEntity**)&local_10 = local_e8[sVar8]; // pointer bits, not a float value
+                                hitEntity = local_e8[sVar8];
                                 savedSrc.x = local_54.x;
                                 savedSrc.y = local_54.y;
                                 savedSrc.z = local_54.z;
@@ -9046,7 +9042,7 @@ LAB_005287ba:
             }
             sVar8 = sVar8 + 1;
         } while (sVar8 < nFound);
-        if (local_10 == 0.0) {
+        if (hitEntity == 0) {
             gDraft_DAT_00bfc0a5 = 1;
             return 0;
         }
@@ -9097,7 +9093,7 @@ LAB_005287ba:
     cVar4 = this->IsTimeToExitThisDWCineyCamMode(0x15, &savedSrc.x, &entPos.x, local_10, 0);
     if (cVar4 == '\0') {
         gIgnoredEntity = camEntity1;
-        cVar4 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_114, (CEntity**)local_88, 1, 1, 0, 0, 0, 0, 0, 0);
+        cVar4 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_114, &local_88, 1, 1, 0, 0, 0, 0, 0, 0);
         gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
         if (cVar4 == '\0') {
             bVar9 = gDraft_DAT_0093f4a0 < gDraft_DAT_00bfd3ec;
@@ -9161,13 +9157,13 @@ LAB_005287ba:
     CEntity* aiStack_6f8[128];
     CEntity* local_4f8[128];
     CEntity* local_2f8[128];
-    unsigned char local_f8[44];
+    CColPoint local_f8;
     CColSphere local_cc;
     CEntity* camEntity2;
     float camMoveLen;
     float camTurnLen;
-    unsigned char local_b8[12];
-    unsigned char local_ac[4];
+    CVector local_b8;
+    CEntity* local_ac;
     CVector entMove;
     CVector entTurn;
     CEntity* local_90;
@@ -9342,7 +9338,7 @@ LAB_005287ba:
                                         pEnt6->AllocateMatrix();
                                         pEnt6->m_placement.UpdateMatrix(pEnt6->m_matrix);
                                     }
-                                    pfVar3 = MultiplyMatrixWithVector((CVector*)local_b8, (CMatrix*)pEnt6->m_matrix, &local_1c);
+                                    pfVar3 = MultiplyMatrixWithVector(&local_b8, (CMatrix*)pEnt6->m_matrix, &local_1c);
                                     local_1c.x = pfVar3->x;
                                     local_1c.y = pfVar3->y;
                                     local_1c.z = pfVar3->z;
@@ -9423,7 +9419,7 @@ LAB_00529602:
     cVar1 = this->IsTimeToExitThisDWCineyCamMode(0x16, &savedSrc.x, &entPos.x, local_38, 0);
     if (cVar1 == '\0') {
         gIgnoredEntity = (CEntity*)(uintptr_t)((intptr_t)local_90);
-        cVar1 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_f8, (CEntity**)local_ac, 1, 1, 0, 0, 0, 0, 0, 0);
+        cVar1 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_f8, &local_ac, 1, 1, 0, 0, 0, 0, 0, 0);
         gIgnoredEntity = 0;
         if (cVar1 == '\0') {
             bVar7 = gDraft_DAT_0093f4bc < gDraft_DAT_00bfd40c;
@@ -9460,7 +9456,7 @@ LAB_00529602:
     int iVar7;
     int iVar8;
     double fVar9;
-    unsigned char local_dc[44];
+    CColPoint local_dc;
     CColSphere local_b0;
     CEntity* camEntity1;
     CEntity* camEntity2;
@@ -9469,9 +9465,7 @@ LAB_00529602:
     CVector entMove;
     CVector entAt;
     CVector entUp;
-    float local_6c;
-    float local_68;
-    float local_64;
+    CColPoint local_6c;
     CVector entTurn;
     CVector entPos;
     CVector savedSrc;
@@ -9511,7 +9505,7 @@ LAB_00529602:
                 gIgnoredEntity = camEntity1;
                 local_c = local_14 + ((float)iVar6 / (float)32767.0) * (local_10 - local_14);
                 savedSrc.y = local_c + savedSrc.y;
-                cVar5 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)(&local_6c), &camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
+                cVar5 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_6c, &camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
                 gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
                 if (cVar5 != '\0') break;
                 iVar8 = iVar8 + 1;
@@ -9520,9 +9514,9 @@ LAB_00529602:
                     return 0;
                 }
             }
-            gDraft_DAT_00bfd428 = local_64 + (float)2.0;
-            gDraft_DAT_00bfd420 = local_6c;
-            gDraft_DAT_00bfd424 = local_68;
+            gDraft_DAT_00bfd428 = local_6c.point.z + (float)2.0;
+            gDraft_DAT_00bfd420 = local_6c.point.x;
+            gDraft_DAT_00bfd424 = local_6c.point.y;
         }
         iVar8 = rand();
         gDraft_DAT_00bfd41c = iVar8 < 0x3fff;
@@ -9576,7 +9570,7 @@ LAB_00529602:
             }
         }
         gIgnoredEntity = camEntity1;
-        cVar5 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_dc, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
+        cVar5 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_dc, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
         gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
         iVar7 = gDraft_DAT_00bfd414;
         if ((gDraft__DAT_00bfd42c & 4) == 0) {
@@ -9615,8 +9609,8 @@ LAB_00529602:
     char cVar3;
     int iVar4;
     double fVar5;
-    unsigned char local_f4[44];
-    unsigned char local_c8[44];
+    CColPoint local_f4;
+    CColPoint local_c8;
     CColSphere local_9c;
     CEntity* camEntity1;
     CEntity* camEntity2;
@@ -9659,7 +9653,7 @@ LAB_00529602:
         gDraft_DAT_00bfc0aa = 0;
         gDraft_DAT_0093f21c = gTimeMs;
         gIgnoredEntity = camEntity1;
-        cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_c8, &camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
+        cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_c8, &camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
         gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
         if (cVar3 != '\0') {
             gDraft_DAT_00bfc0aa = 1;
@@ -9714,7 +9708,7 @@ LAB_00529602:
     savedSrc.x = entAt.x + savedSrc.x;
     savedSrc.y = entAt.y + savedSrc.y;
     savedSrc.z = entAt.z + savedSrc.z;
-    cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_f4, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
+    cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_f4, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
     gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
     iVar4 = gDraft_DAT_00bfd430;
     if ((gDraft__DAT_00bfd434 & 1) == 0) {
@@ -9750,8 +9744,8 @@ LAB_00529602:
     char cVar3;
     int iVar4;
     double fVar5;
-    unsigned char local_f4[44];
-    unsigned char local_c8[44];
+    CColPoint local_f4;
+    CColPoint local_c8;
     CColSphere local_9c;
     CEntity* camEntity1;
     CEntity* camEntity2;
@@ -9788,7 +9782,7 @@ LAB_00529602:
         gDraft_DAT_00bfc0ab = 0;
         gDraft_DAT_0093f21c = gTimeMs;
         gIgnoredEntity = camEntity1;
-        cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_c8, &camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
+        cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_c8,&camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
         gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
         if (cVar3 != '\0') {
             gDraft_DAT_00bfc0ab = 1;
@@ -9848,7 +9842,7 @@ LAB_00529602:
     savedSrc.x = entAt.x + savedSrc.x;
     savedSrc.y = entAt.y + savedSrc.y;
     savedSrc.z = entAt.z + savedSrc.z;
-    cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_f4, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
+    cVar3 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_f4,&hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
     gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
     iVar4 = gDraft_DAT_00bfd43c;
     if ((gDraft__DAT_00bfd440 & 1) == 0) {
@@ -9882,8 +9876,8 @@ LAB_00529602:
     CCam* param_1 = this;
     char cVar1;
     int iVar2;
-    unsigned char local_dc[44];
-    unsigned char local_b0[44];
+    CColPoint local_dc;
+    CColPoint local_b0;
     CColSphere local_84;
     CEntity* camEntity1;
     CEntity* camEntity2;
@@ -9917,7 +9911,7 @@ LAB_00529602:
         gDraft_DAT_00bfc0ac = 0;
         gDraft_DAT_0093f21c = gTimeMs;
         gIgnoredEntity = camEntity1;
-        cVar1 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_b0, &camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
+        cVar1 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_b0,&camEntity2, 1, 1, 0, 0, 0, 0, 0, 0);
         if (cVar1 != '\0') {
             gDraft_DAT_00bfc0ac = 1;
             gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
@@ -9939,7 +9933,7 @@ LAB_00529602:
     savedSrc.x = entTurn.x + entUp.x;
     savedSrc.y = entUp.y + entTurn.y;
     savedSrc.z = entUp.z + entTurn.z;
-    cVar1 = (int)ProcessLineOfSight(&entPos, &savedSrc, (CColPoint*)local_dc, &hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
+    cVar1 = (int)ProcessLineOfSight(&entPos, &savedSrc, &local_dc,&hitEntity, 1, 1, 0, 0, 0, 0, 0, 0);
     gIgnoredEntity = (CEntity*)(uintptr_t)0.0;
     iVar2 = gDraft_DAT_00bfd44c;
     if ((gDraft__DAT_00bfd450 & 1) == 0) {
@@ -10059,24 +10053,24 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
     bool bVar6;
     unsigned short uVar7;
     double fVar8;
-    unsigned char local_f8[12];
-    unsigned char local_ec[12];
-    unsigned char local_e0[12];
-    unsigned char local_d4[12];
-    unsigned char local_c8[12];
-    unsigned char local_bc[12];
-    unsigned char local_b0[12];
-    unsigned char local_a4[12];
-    unsigned char local_98[12];
-    unsigned char local_8c[12];
-    unsigned char local_80[12];
-    unsigned char local_74[12];
-    unsigned char local_68[12];
-    unsigned char local_5c[12];
-    unsigned char local_50[12];
-    unsigned char local_44[12];
-    unsigned char local_38[12];
-    unsigned char local_2c[12];
+    CVector local_f8;
+    CVector local_ec;
+    CVector local_e0;
+    CVector local_d4;
+    CVector local_c8;
+    CVector local_bc;
+    CVector local_b0;
+    CVector local_a4;
+    CVector local_98;
+    CVector local_8c;
+    CVector local_80;
+    CVector local_74;
+    CVector local_68;
+    CVector local_5c;
+    CVector local_50;
+    CVector local_44;
+    CVector local_38;
+    CVector local_2c;
     float local_20;
     CVector local_1c;
     float local_10;
@@ -10137,12 +10131,12 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
                 (this->m_pFollowedEntity->m_modelIndex != 0x1cc)) {
                 return 1;
             }
-            pVec = FindPlayerCoors_560ce0((CVector*)local_8c, 0xffffffff);
+            pVec = FindPlayerCoors_560ce0(&local_8c, 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_44, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors_560ce0(&local_44, 0xffffffff)->x;
             local_1c.x = *pfVar5 - param_1->field_86c.x;
             local_1c.y = pfVar5[1] - param_1->field_86c.y;
             local_8 = pfVar5[2] - param_1->field_86c.z;
@@ -10170,12 +10164,12 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
                 (this->m_pFollowedEntity->m_modelIndex != 0x1cc)) {
                 return 1;
             }
-            pVec = FindPlayerCoors_560ce0((CVector*)local_a4, 0xffffffff);
+            pVec = FindPlayerCoors_560ce0(&local_a4, 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_5c, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors_560ce0(&local_5c, 0xffffffff)->x;
             local_1c.x = *pfVar5 - param_1->field_86c.x;
             local_1c.y = pfVar5[1] - param_1->field_86c.y;
             local_8 = pfVar5[2] - param_1->field_86c.z;
@@ -10208,12 +10202,12 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
             if (gDraft__DAT_0093f538 < fVar1) {
                 return 1;
             }
-            pVec = FindPlayerCoors_560ce0((CVector*)local_d4, 0xffffffff);
+            pVec = FindPlayerCoors_560ce0(&local_d4, 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_74, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors_560ce0(&local_74, 0xffffffff)->x;
             local_1c.x = *pfVar5 - param_1->field_86c.x;
             local_1c.y = pfVar5[1] - param_1->field_86c.y;
             local_8 = pfVar5[2] - param_1->field_86c.z;
@@ -10246,12 +10240,12 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
                 (this->m_pFollowedEntity->m_modelIndex != 0x1cc)) {
                 return 1;
             }
-            pVec = FindPlayerCoors_560ce0((CVector*)local_bc, 0xffffffff);
+            pVec = FindPlayerCoors_560ce0(&local_bc, 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_2c, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors_560ce0(&local_2c, 0xffffffff)->x;
             local_1c.x = *pfVar5 - param_1->field_86c.x;
             local_1c.y = pfVar5[1] - param_1->field_86c.y;
             local_8 = pfVar5[2] - param_1->field_86c.z;
@@ -10308,12 +10302,12 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
             if (pVeh == 0) {
                 return 0;
             }
-            pVec = FindPlayerCoors_560ce0((CVector*)local_ec, 0xffffffff);
+            pVec = FindPlayerCoors_560ce0(&local_ec, 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_38, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors_560ce0(&local_38, 0xffffffff)->x;
             local_1c.x = *pfVar5 - param_1->field_86c.x;
             local_1c.y = pfVar5[1] - param_1->field_86c.y;
             local_8 = pfVar5[2] - param_1->field_86c.z;
@@ -10340,12 +10334,12 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
             if (pVeh == 0) {
                 return 0;
             }
-            pVec = FindPlayerCoors_560ce0((CVector*)local_50, 0xffffffff);
+            pVec = FindPlayerCoors_560ce0(&local_50, 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_68, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors_560ce0(&local_68, 0xffffffff)->x;
             local_1c.x = *pfVar5 - param_1->field_86c.x;
             local_1c.y = pfVar5[1] - param_1->field_86c.y;
             local_8 = pfVar5[2] - param_1->field_86c.z;
@@ -10368,12 +10362,12 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
             if (pVeh == 0) {
                 return 0;
             }
-            pVec = FindPlayerCoors_560ce0((CVector*)local_80, 0xffffffff);
+            pVec = FindPlayerCoors_560ce0(&local_80, 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_98, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors_560ce0(&local_98, 0xffffffff)->x;
             local_1c.x = *pfVar5 - param_1->field_86c.x;
             local_1c.y = pfVar5[1] - param_1->field_86c.y;
             local_8 = pfVar5[2] - param_1->field_86c.z;
@@ -10400,12 +10394,12 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
             if (gDraft__DAT_0093f538 < fVar1) {
                 return 1;
             }
-            pVec = FindPlayerCoors_560ce0((CVector*)local_b0, 0xffffffff);
+            pVec = FindPlayerCoors_560ce0(&local_b0, 0xffffffff);
             cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
             if (cVar2 == '\0') {
                 return 1;
             }
-            pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_c8, 0xffffffff)->x;
+            pfVar5 = &FindPlayerCoors_560ce0(&local_c8, 0xffffffff)->x;
             local_1c.x = *pfVar5 - param_1->field_86c.x;
             local_1c.y = pfVar5[1] - param_1->field_86c.y;
             local_1c.z = pfVar5[2] - param_1->field_86c.z;
@@ -10421,10 +10415,10 @@ void CCam::Process_Fixed(CVector* t, float, float, float) {
             goto LAB_0052b062;
         case 14:
             if (fVar1 <= gDraft__DAT_0093f538) {
-                pVec = FindPlayerCoors_560ce0((CVector*)local_e0, 0xffffffff);
+                pVec = FindPlayerCoors_560ce0(&local_e0, 0xffffffff);
                 cVar2 = IsLineOfSightClear(pVec, &param_1->field_86c, 1, 0, 0, 0, 0, 0, 0);
                 if (cVar2 != '\0') {
-                    pfVar5 = &FindPlayerCoors_560ce0((CVector*)local_f8, 0xffffffff)->x;
+                    pfVar5 = &FindPlayerCoors_560ce0(&local_f8, 0xffffffff)->x;
                     local_1c.x = *pfVar5 - param_1->field_86c.x;
                     local_1c.y = pfVar5[1] - param_1->field_86c.y;
                     local_8 = pfVar5[2] - param_1->field_86c.z;
@@ -10512,44 +10506,44 @@ switchD_0052ae58_caseD_9:
     unsigned int uVar12;
     unsigned int uVar13;
     int nIdx; // pool slot counter of cases 7, 8 (the draft kept it in a float)
-    unsigned char local_244[12];
-    unsigned char local_238[12];
-    unsigned char local_22c[12];
-    unsigned char local_220[12];
-    unsigned char local_214[12];
-    unsigned char local_208[12];
-    unsigned char local_1fc[12];
-    unsigned char local_1f0[12];
-    unsigned char local_1e4[12];
-    unsigned char local_1d8[12];
-    unsigned char local_1cc[12];
-    unsigned char local_1c0[12];
-    unsigned char local_1b4[12];
-    unsigned char local_1a8[12];
-    unsigned char local_19c[12];
-    unsigned char local_190[12];
-    unsigned char local_184[12];
-    unsigned char local_178[12];
-    unsigned char local_16c[12];
-    unsigned char local_160[12];
-    unsigned char local_154[12];
-    unsigned char local_148[12];
-    unsigned char local_13c[12];
-    unsigned char local_130[12];
-    unsigned char local_124[12];
-    unsigned char local_118[12];
-    unsigned char local_10c[12];
-    unsigned char local_100[12];
-    unsigned char local_f4[12];
-    unsigned char local_e8[12];
-    unsigned char local_dc[12];
-    unsigned char local_d0[12];
-    unsigned char local_c4[12];
-    unsigned char local_b8[12];
-    unsigned char local_ac[12];
-    unsigned char local_a0[12];
-    unsigned char local_94[12];
-    unsigned char local_88[12];
+    CVector local_244;
+    CVector local_238;
+    CVector local_22c;
+    CVector local_220;
+    CVector local_214;
+    CVector local_208;
+    CVector local_1fc;
+    CVector local_1f0;
+    CVector local_1e4;
+    CVector local_1d8;
+    CVector local_1cc;
+    CVector local_1c0;
+    CVector local_1b4;
+    CVector local_1a8;
+    CVector local_19c;
+    CVector local_190;
+    CVector local_184;
+    CVector local_178;
+    CVector local_16c;
+    CVector local_160;
+    CVector local_154;
+    CVector local_148;
+    CVector local_13c;
+    CVector local_130;
+    CVector local_124;
+    CVector local_118;
+    CVector local_10c;
+    CVector local_100;
+    CVector local_f4;
+    CVector local_e8;
+    CVector local_dc;
+    CVector local_d0;
+    CVector local_c4;
+    CVector local_b8;
+    CVector local_ac;
+    CVector local_a0;
+    CVector local_94;
+    CVector local_88;
     CVector local_7c;
     CVector local_70;
     float local_64;
@@ -10578,7 +10572,7 @@ switchD_0052ae58_caseD_9:
                 local_70.y = -2.3f;
                 local_70.z = 0.3f;
                 iVar2 = FindPlayerVehicle(0xffffffff, 0);
-                pfVar6 = &Multiply3x3_MV((CVector*)local_118, iVar2->m_matrix, &local_70)->x;
+                pfVar6 = &Multiply3x3_MV(&local_118, iVar2->m_matrix, &local_70)->x;
                 v40.x = *pfVar6;
                 v40.y = pfVar6[1];
                 v40.z = pfVar6[2];
@@ -10605,7 +10599,7 @@ switchD_0052ae58_caseD_9:
             }
             break;
         case 1:
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_a0, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_a0, 0xffffffff)->x;
             local_10.x = *pfVar6;
             local_10.y = pfVar6[1];
             local_10.z = pfVar6[2];
@@ -10638,10 +10632,10 @@ switchD_0052ae58_caseD_9:
             LAB_0052bd64:
                 local_10.z = local_14 + (float)1.5;
             }
-            pCoors = FindPlayerCoors_560ce0((CVector*)local_178, 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0(&local_178, 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
-                pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_b8, 0xffffffff)->x;
+                pfVar6 = &FindPlayerCoors_560ce0(&local_b8, 0xffffffff)->x;
                 v40.x = *pfVar6 - local_10.x;
                 local_20.y = pfVar6[1] - local_10.y;
                 local_20.z = pfVar6[2] - local_10.z;
@@ -10679,7 +10673,7 @@ switchD_0052ae58_caseD_9:
                 (param_1->m_pFollowedEntity->m_modelIndex != 0x1cc)) {
                 return false;
             }
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_238, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_238, 0xffffffff)->x;
             local_10.x = *pfVar6;
             local_10.y = pfVar6[1];
             local_10.z = pfVar6[2];
@@ -10707,10 +10701,10 @@ switchD_0052ae58_caseD_9:
             LAB_0052bfef:
                 local_10.z = local_14 + (float)0.5;
             }
-            pCoors = FindPlayerCoors_560ce0((CVector*)local_d0, 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0(&local_d0, 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
-                pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_190, 0xffffffff)->x;
+                pfVar6 = &FindPlayerCoors_560ce0(&local_190, 0xffffffff)->x;
                 v40.x = *pfVar6 - local_10.x;
                 local_20.y = pfVar6[1] - local_10.y;
                 local_20.z = pfVar6[2] - local_10.z;
@@ -10743,7 +10737,7 @@ switchD_0052ae58_caseD_9:
             }
             break;
         case 3:
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_e8, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_e8, 0xffffffff)->x;
             local_10.x = *pfVar6;
             local_10.y = pfVar6[1];
             local_10.z = pfVar6[2];
@@ -10760,7 +10754,7 @@ switchD_0052ae58_caseD_9:
             local_10.y = local_20.y + local_30.y * fVar9 + local_10.y;
             local_24 = local_20.z + local_10.z + (float)0.0;
             local_10.z = local_24 + (float)16.0;
-            pCoors = FindPlayerCoors_560ce0((CVector*)local_1f0, 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0(&local_1f0, 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
                 local_20.x = 0.0;
@@ -10780,7 +10774,7 @@ switchD_0052ae58_caseD_9:
             }
             break;
         case 5:
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_100, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_100, 0xffffffff)->x;
             local_10.x = *pfVar6;
             local_10.y = pfVar6[1];
             local_10.z = pfVar6[2];
@@ -10808,7 +10802,7 @@ switchD_0052ae58_caseD_9:
             LAB_0052c3b3:
                 local_10.z = local_14 + (float)3.5;
             }
-            pCoors = FindPlayerCoors_560ce0((CVector*)local_1a8, 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0(&local_1a8, 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
                 local_20.x = 0.0;
@@ -10852,7 +10846,7 @@ switchD_0052ae58_caseD_9:
                                 pfVar6 = &iVar7->m_matrix->pos.x;
                             }
                             dx = *pfVar6;
-                            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_88, 0xffffffff)->x;
+                            pfVar6 = &FindPlayerCoors_560ce0(&local_88, 0xffffffff)->x;
                             dx = dx - *pfVar6;
                             if (iVar7->m_matrix == 0) {
                                 pPos = iVar7->m_placement.GetPos();
@@ -10860,13 +10854,13 @@ switchD_0052ae58_caseD_9:
                                 pPos = &iVar7->m_matrix->pos;
                             }
                             dy = pPos->y;
-                            pCoors = FindPlayerCoors_560ce0((CVector*)local_220, 0xffffffff);
+                            pCoors = FindPlayerCoors_560ce0(&local_220, 0xffffffff);
                             pfVar6 = iVar7->m_matrix != 0 ? &iVar7->m_matrix->pos.x : 0;
                             dy = dy - pCoors->y;
                             if (iVar7->m_matrix == 0) {
                                 pfVar6 = &iVar7->m_placement.x;
                             }
-                            pfVar3 = &FindPlayerCoors_560ce0((CVector*)local_130, 0xffffffff)->x;
+                            pfVar3 = &FindPlayerCoors_560ce0(&local_130, 0xffffffff)->x;
                             local_20.x = *pfVar3 - *pfVar6;
                             local_20.y = pfVar3[1] - pfVar6[1];
                             local_20.z = pfVar3[2] - pfVar6[2];
@@ -10920,7 +10914,7 @@ switchD_0052ae58_caseD_9:
                                 pfVar6 = &iVar7->m_matrix->pos.x;
                             }
                             dx = *pfVar6;
-                            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_1c0, 0xffffffff)->x;
+                            pfVar6 = &FindPlayerCoors_560ce0(&local_1c0, 0xffffffff)->x;
                             dx = dx - *pfVar6;
                             if (iVar7->m_matrix == 0) {
                                 pPos = iVar7->m_placement.GetPos();
@@ -10928,13 +10922,13 @@ switchD_0052ae58_caseD_9:
                                 pPos = &iVar7->m_matrix->pos;
                             }
                             dy = pPos->y;
-                            pCoors = FindPlayerCoors_560ce0((CVector*)local_148, 0xffffffff);
+                            pCoors = FindPlayerCoors_560ce0(&local_148, 0xffffffff);
                             pfVar6 = iVar7->m_matrix != 0 ? &iVar7->m_matrix->pos.x : 0;
                             dy = dy - pCoors->y;
                             if (iVar7->m_matrix == 0) {
                                 pfVar6 = &iVar7->m_placement.x;
                             }
-                            pfVar3 = &FindPlayerCoors_560ce0((CVector*)local_208, 0xffffffff)->x;
+                            pfVar3 = &FindPlayerCoors_560ce0(&local_208, 0xffffffff)->x;
                             local_50.x = *pfVar3 - *pfVar6;
                             local_50.y = pfVar3[1] - pfVar6[1];
                             local_50.z = pfVar3[2] - pfVar6[2];
@@ -10957,7 +10951,7 @@ switchD_0052ae58_caseD_9:
                                         local_7c.x = -1.4f;
                                         local_7c.y = -2.3f;
                                         local_7c.z = 0.3f;
-                                        pfVar3 = &Multiply3x3_MV((CVector*)local_160, iVar7->m_matrix, &local_7c)->x;
+                                        pfVar3 = &Multiply3x3_MV(&local_160, iVar7->m_matrix, &local_7c)->x;
                                         pMatA = iVar7->m_matrix;
                                         pfVar6 = pMatA != 0 ? &pMatA->pos.x : 0;
                                         if (pMatA == 0) {
@@ -10994,7 +10988,7 @@ switchD_0052ae58_caseD_9:
         case 0xf:
             iVar7 = FindPlayerVehicle(0xffffffff, 0);
             if (iVar7 != 0) {
-                pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_1d8, 0xffffffff)->x;
+                pfVar6 = &FindPlayerCoors_560ce0(&local_1d8, 0xffffffff)->x;
                 local_10.x = *pfVar6;
                 local_10.y = pfVar6[1];
                 local_10.z = pfVar6[2];
@@ -11010,20 +11004,20 @@ switchD_0052ae58_caseD_9:
                 local_10.x = local_20.x + local_10.x;
                 local_10.y = local_20.y + local_10.y;
                 local_10.z = local_20.z + local_10.z;
-                pCoors = FindPlayerCoors_560ce0((CVector*)local_94, 0xffffffff);
+                pCoors = FindPlayerCoors_560ce0(&local_94, 0xffffffff);
                 local_10.z = pCoors->z + (float)0.5;
                 iVar7 = FindPlayerVehicle(0xffffffff, 0);
                 if (iVar7->m_nVehicleType == 5) {
                     local_10.z = local_10.z + (float)1.0;
                 }
-                pCoors = FindPlayerCoors_560ce0((CVector*)local_ac, 0xffffffff);
+                pCoors = FindPlayerCoors_560ce0(&local_ac, 0xffffffff);
                 cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
                 if (cVar1 != '\0') {
-                    pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_c4, 0xffffffff)->x;
+                    pfVar6 = &FindPlayerCoors_560ce0(&local_c4, 0xffffffff)->x;
                     local_50.x = *pfVar6 - local_10.x;
                     local_50.y = pfVar6[1] - local_10.y;
                     local_50.z = pfVar6[2] - local_10.z;
-                    pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_dc, 0xffffffff)->x;
+                    pfVar6 = &FindPlayerCoors_560ce0(&local_dc, 0xffffffff)->x;
                     v40.x = *pfVar6 - local_10.x;
                     local_20.y = pfVar6[1] - local_10.y;
                     local_20.z = pfVar6[2] - local_10.z;
@@ -11060,7 +11054,7 @@ switchD_0052ae58_caseD_9:
         case 0x10:
             iVar7 = FindPlayerVehicle(0xffffffff, 0);
             if (iVar7 != 0) {
-                pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_f4, 0xffffffff)->x;
+                pfVar6 = &FindPlayerCoors_560ce0(&local_f4, 0xffffffff)->x;
                 local_10.x = *pfVar6;
                 local_10.y = pfVar6[1];
                 local_10.z = pfVar6[2];
@@ -11088,7 +11082,7 @@ switchD_0052ae58_caseD_9:
                 local_10.x = local_20.x + local_10.x;
                 local_10.y = local_20.y + local_10.y;
                 local_10.z = local_20.z + local_10.z;
-                pCoors = FindPlayerCoors_560ce0((CVector*)local_10c, 0xffffffff);
+                pCoors = FindPlayerCoors_560ce0(&local_10c, 0xffffffff);
                 local_10.z = pCoors->z - (float)5.5;
                 local_31 = '\0';
                 fVar10 = (double)FindCeilingZFor3DCoord_582ad0(local_10.x, local_10.y, local_10.z, (bool*)(&local_31));
@@ -11108,10 +11102,10 @@ switchD_0052ae58_caseD_9:
                         }
                     }
                 }
-                pCoors = FindPlayerCoors_560ce0((CVector*)local_124, 0xffffffff);
+                pCoors = FindPlayerCoors_560ce0(&local_124, 0xffffffff);
                 cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
                 if (cVar1 != '\0') {
-                    pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_13c, 0xffffffff)->x;
+                    pfVar6 = &FindPlayerCoors_560ce0(&local_13c, 0xffffffff)->x;
                     local_50.x = *pfVar6 - local_10.x;
                     local_50.y = pfVar6[1] - local_10.y;
                     local_50.z = pfVar6[2] - local_10.z;
@@ -11127,7 +11121,7 @@ switchD_0052ae58_caseD_9:
             if (iVar7 == 0) {
                 return false;
             }
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_154, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_154, 0xffffffff)->x;
             local_10.x = *pfVar6;
             local_10.y = pfVar6[1];
             local_10.z = pfVar6[2];
@@ -11155,7 +11149,7 @@ switchD_0052ae58_caseD_9:
             local_10.x = local_20.x + local_10.x;
             local_10.y = local_20.y + local_10.y;
             local_10.z = local_20.z + local_10.z;
-            pCoors = FindPlayerCoors_560ce0((CVector*)local_16c, 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0(&local_16c, 0xffffffff);
             local_10.z = pCoors->z - (float)1.0;
             local_31 = '\0';
             fVar10 = (double)FindCeilingZFor3DCoord_582ad0(local_10.x, local_10.y, local_10.z, (bool*)(&local_31));
@@ -11175,19 +11169,19 @@ switchD_0052ae58_caseD_9:
                     }
                 }
             }
-            pCoors = FindPlayerCoors_560ce0((CVector*)local_184, 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0(&local_184, 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 == '\0') {
                 return false;
             }
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_19c, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_19c, 0xffffffff)->x;
             v40.x = *pfVar6 - local_10.x;
             local_20.y = pfVar6[1] - local_10.y;
             local_20.z = pfVar6[2] - local_10.z;
             v40.z = local_20.z;
             v40.y = local_20.y;
             local_20.x = v40.x;
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_1b4, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_1b4, 0xffffffff)->x;
             local_60 = *pfVar6 - local_10.x;
             v40.y = pfVar6[1] - local_10.y;
             v40.x = local_60;
@@ -11205,7 +11199,7 @@ switchD_0052ae58_caseD_9:
             }
             goto LAB_0052d318;
         case 0x12:
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_1cc, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_1cc, 0xffffffff)->x;
             local_10.x = *pfVar6;
             local_10.y = pfVar6[1];
             local_10.z = pfVar6[2];
@@ -11260,10 +11254,10 @@ switchD_0052ae58_caseD_9:
                 }
             }
             local_10.z = fVar9;
-            pCoors = FindPlayerCoors_560ce0((CVector*)local_1e4, 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0(&local_1e4, 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 != '\0') {
-                pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_1fc, 0xffffffff)->x;
+                pfVar6 = &FindPlayerCoors_560ce0(&local_1fc, 0xffffffff)->x;
                 local_50.x = *pfVar6 - local_10.x;
                 local_50.y = pfVar6[1] - local_10.y;
                 local_50.z = pfVar6[2] - local_10.z;
@@ -11287,7 +11281,7 @@ switchD_0052ae58_caseD_9:
             }
             break;
         case 0x13:
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_214, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_214, 0xffffffff)->x;
             local_10.x = *pfVar6;
             local_10.y = pfVar6[1];
             local_10.z = pfVar6[2];
@@ -11342,12 +11336,12 @@ switchD_0052ae58_caseD_9:
                 }
             }
             local_10.z = fVar9;
-            pCoors = FindPlayerCoors_560ce0((CVector*)local_22c, 0xffffffff);
+            pCoors = FindPlayerCoors_560ce0(&local_22c, 0xffffffff);
             cVar1 = IsLineOfSightClear(pCoors, &local_10, 1, 0, 0, 0, 0, 0, 0);
             if (cVar1 == '\0') {
                 return false;
             }
-            pfVar6 = &FindPlayerCoors_560ce0((CVector*)local_244, 0xffffffff)->x;
+            pfVar6 = &FindPlayerCoors_560ce0(&local_244, 0xffffffff)->x;
             v40.x = *pfVar6 - local_10.x;
             local_20.y = pfVar6[1] - local_10.y;
             local_20.z = pfVar6[2] - local_10.z;
@@ -13845,14 +13839,10 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
     unsigned int uVar12;
     unsigned int uVar13;
     unsigned int uVar14;
-    float local_74; // the collision point's position (ProcessLineOfSight fills it)
-    float local_70;
-    float local_6c;
-    unsigned char local_48[12];
-    unsigned char local_3c[12];
-    unsigned int local_30;
-    unsigned int local_2c;
-    unsigned int local_28;
+    CColPoint colPoint; // ProcessLineOfSight's collision point (0x2c bytes)
+    CVector local_48;
+    CVector local_3c;
+    CVector local_30; // written by Func_520050 as three floats, passed to Func_51ffa0 by value
     CVector local_24;
     unsigned __int64 local_20;
     CEntity* local_entity; // ProcessLineOfSight's entity out (was written into the high dword of local_20; never read)
@@ -13936,8 +13926,8 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
         } else {
             local_c = (float)0.15000000596046448 * (float)(int)local_18 + param_1->m_fHorizontalAngle;
         }
-        this->Func_520050(local_c, (float*)&local_30, (float*)local_3c, &param_1->m_vecTargetCoorsForFudgeInter.x);
-        cVar4 = this->Func_51ffa0(MakeVecArg_51ff(local_30, local_2c, local_28));
+        this->Func_520050(local_c, &local_30.x, &local_3c.x, &param_1->m_vecTargetCoorsForFudgeInter.x);
+        cVar4 = this->Func_51ffa0(local_30);
         if (cVar4 != '\0') {
             gD_bfc064 = gTimeMs;
             uVar10 = uVar6;
@@ -14011,8 +14001,8 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
     }
     local_18 = ABS(local_10);
     if (0.01f < local_18) {
-        this->Func_520050(local_c, (float*)&local_30, (float*)local_3c, &param_1->m_vecTargetCoorsForFudgeInter.x);
-        cVar4 = this->Func_51ffa0(MakeVecArg_51ff(local_30, local_2c, local_28));
+        this->Func_520050(local_c, &local_30.x, &local_3c.x, &param_1->m_vecTargetCoorsForFudgeInter.x);
+        cVar4 = this->Func_51ffa0(local_30);
         if (cVar4 == '\0') {
             if (((0.0 < local_10) && (0.0 < param_1->m_fBetaSpeed)) ||
                 (local_10 < 0.0 && (param_1->m_fBetaSpeed < 0.0))) {
@@ -14063,8 +14053,8 @@ LAB_0053412f:
         }
         local_20 = (double)CONCAT44(ABS(local_8), (unsigned int)local_20);
         if (0.01f < ABS(local_8)) {
-            this->Func_520050(local_c, (float*)&local_30, (float*)local_3c, &param_1->m_vecTargetCoorsForFudgeInter.x);
-            cVar4 = this->Func_51ffa0(MakeVecArg_51ff(local_30, local_2c, local_28));
+            this->Func_520050(local_c, &local_30.x, &local_3c.x, &param_1->m_vecTargetCoorsForFudgeInter.x);
+            cVar4 = this->Func_51ffa0(local_30);
             if (cVar4 == '\0') {
                 if (((0.0 < local_8) && (0.0 < param_1->m_fBetaSpeed)) ||
                     (local_8 < 0.0 && (param_1->m_fBetaSpeed < 0.0))) {
@@ -14094,11 +14084,11 @@ LAB_0053412f:
     if ((uVar10 == 0x15) && (500 < gTimeMs - gD_bfc064)) {
         local_20 = (double)(local_20 & 0xffffffff);
         g_93eb11 = 5;
-        cVar4 = (int)ProcessLineOfSight(&param_1->m_vecTargetCoorsForFudgeInter, puVar1, (CColPoint*)(&local_74), &local_entity, 1, 0, 0, 0, 0, 1, 1, 0);
+        cVar4 = (int)ProcessLineOfSight(&param_1->m_vecTargetCoorsForFudgeInter, puVar1, &colPoint, &local_entity, 1, 0, 0, 0, 0, 1, 1, 0);
         if (cVar4 != '\0') {
-            puVar1->x = local_74;
-            this->m_vecSource.y = local_70;
-            this->m_vecSource.z = local_6c;
+            puVar1->x = colPoint.point.x;
+            this->m_vecSource.y = colPoint.point.y;
+            this->m_vecSource.z = colPoint.point.z;
         }
         if ((g_9e2368 < gTimeMs) && (g_9e236c < 6)) {
             uVar14 = 0;
@@ -14110,16 +14100,17 @@ LAB_0053412f:
         }
     }
     puVar1 = &param_1->m_vecUp;
-    local_30 = 0;
-    local_2c = 0;
+    local_30.x = 0.0f;
+    local_30.y = 0.0f;
     puVar1->x = 0.0f;
-    local_28 = 0x3f800000;
+    local_30.z = 1.0f;
     this->m_vecUp.y = 0.0f;
     this->m_vecUp.z = 1.0f;
     (&param_1->m_vecUp)->Normalise();
-    *((CVector*)local_48) = CrossProduct(*puVar1, param_1->m_vecFront);
-    ((CVector*)(&local_48))->Normalise();
-    puVar8 = (&(*((CVector*)local_3c) = CrossProduct(param_1->m_vecFront, *((const CVector*)local_48))));
+    local_48 = CrossProduct(*puVar1, param_1->m_vecFront);
+    local_48.Normalise();
+    local_3c = CrossProduct(param_1->m_vecFront, local_48);
+    puVar8 = &local_3c;
     puVar1->x = puVar8->x;
     this->m_vecUp.y = puVar8->y;
     this->m_vecUp.z = puVar8->z;
