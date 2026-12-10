@@ -12,6 +12,8 @@ The mangled name is derived from the definition; for overloads or operators
 give it explicitly: `// 0x4b2380 target: ?SetBit5@CThing@@QAEX_N@Z`.
 Bytes covered by relocations (calls, global addresses) are masked.
 """
+import glob
+import threading
 import difflib, os, re, struct, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +30,12 @@ SRC_DIRS = [os.path.join(ROOT, "src"), os.path.join(ROOT, "third_party")]
 THIRD_PARTY_FLAGS = {"jpeg-6b": "/J"}
 # libraries built by another compiler: (wrapper, full flags) replace ./cl and the game's flags
 _VC6 = ("cl6", "/nologo /c /O2 /Ob2")  # MSVC 6.0 SP5 + Processor Pack, see third_party/zlib-1.1.3/GTA.md
-THIRD_PARTY_CC = {"zlib-1.1.3": _VC6, "libpng-1.0.12": _VC6}
+_MASM615 = ("ml6", "/nologo /c /coff /Cp")  # /Cp: the section names are lower case in the exe  # MASM 6.15.8803 (Processor Pack), see third_party/rw-asm/GTA.md
+THIRD_PARTY_CC = {"zlib-1.1.3": _VC6, "libpng-1.0.12": _VC6, "rw-asm": _MASM615, "hasp": _MASM615}
+# C that reached the original as an assembly listing: cl /Fa, then the assembler (which picks short jumps and
+# its own operand encodings; the compiler's own .obj differs). Folder -> (compiler, flags, include dir of listing.inc)
+THIRD_PARTY_LISTING = {"hasp": ("cl2", "/nologo /c /Od /w", "msvc-2.0/include")}  # Visual C++ 2.0, see third_party/hasp/GTA.md
+SRC_EXTS = (".cpp", ".c", ".asm")
 
 
 def win(path):
@@ -51,6 +58,15 @@ def pe_sections(data):
         out.append((name, base + va, max(vsize, rsize), raw))
         off += 40
     return out
+
+
+def section_ends(data):
+    """Virtual end of every section: the file pads up to the raw size with zeros, which is not code."""
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    nsec = struct.unpack_from("<H", data, pe + 6)[0]
+    off = pe + 24 + struct.unpack_from("<H", data, pe + 20)[0]
+    base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
+    return {base + sum(struct.unpack_from("<II", data, off + 40 * i + 8)) for i in range(nsec)}
 
 
 def exe_bytes(data, addr, n):
@@ -99,16 +115,23 @@ def disasm(blob, vma):
 
 
 ANNOT = re.compile(r"^\s*//\s*0x([0-9a-fA-F]+)\s*(?:target:\s*(\S+))?\s*$")  # address alone, optional target
+ANNOT_ASM = re.compile(r"^\s*;\s*0x([0-9a-fA-F]+)\s+target:\s*(\S+)\s*$")  # .asm: `; 0x89f000 target: _name`
 
 
 def annotations():
     """Yield (addr, src, mangled-or-None, prefix-or-None) for every annotated function."""
     for dirpath, _, files in (w for d in SRC_DIRS for w in os.walk(d)):
         for f in sorted(files):
-            if not f.endswith((".cpp", ".c")):
+            if not f.endswith(SRC_EXTS):
                 continue
             src = os.path.join(dirpath, f)
             lines = open(src).read().splitlines()
+            if f.endswith(".asm"):
+                for l in lines:
+                    m = ANNOT_ASM.match(l)
+                    if m:
+                        yield int(m.group(1), 16), src, m.group(2), None
+                continue
             for i, l in enumerate(lines):
                 m = ANNOT.match(l)
                 if not m:
@@ -167,9 +190,32 @@ def compile_unit(src, flags, obj=None):
     if rel[0] in THIRD_PARTY_CC:  # its own compiler, flags and headers (no game include/)
         cc, flags = THIRD_PARTY_CC[rel[0]]
         inc = []
-    r = run([os.path.join(ROOT, cc), *flags.split(), *inc, "/Fo" + win(obj), win(src)])
+    if src.endswith(".asm"):  # MASM has no INCBIN: every X.bin next to the source can be included as X.bin.inc
+        bins = sorted(f for f in os.listdir(os.path.dirname(src)) if f.endswith(".bin"))
+        if bins:
+            incdir = os.path.join(build, "bininc", *rel[:-1])
+            os.makedirs(incdir, exist_ok=True)
+            for f in bins:
+                out, binp = os.path.join(incdir, f + ".inc"), os.path.join(os.path.dirname(src), f)
+                if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(binp):
+                    data = open(binp, "rb").read()
+                    tmp = f"{out}.{os.getpid()}.{threading.get_ident()}"
+                    with open(tmp, "w") as fh:
+                        fh.write(f"; generated from {f} by tools/match.py\n")
+                        fh.writelines("        db      " + ", ".join(f"0{x:02X}h" for x in data[k:k + 16]) + "\n" for k in range(0, len(data), 16))
+                    os.replace(tmp, out)
+            flags += " /I" + win(incdir)
+    if rel[0] in THIRD_PARTY_LISTING and src.endswith(".c"):
+        lcc, lflags, linc = THIRD_PARTY_LISTING[rel[0]]
+        lst = os.path.splitext(obj)[0] + ".lst.asm"
+        r = run([os.path.join(ROOT, lcc), *lflags.split(), "/Fa" + win(lst), "/Fo" + win(os.path.splitext(obj)[0] + ".cl.obj"), win(src)])
+        if os.path.exists(lst):
+            r2 = run([os.path.join(ROOT, cc), *flags.split(), "/I" + win(os.path.join(ROOT, linc)), "/Fo" + win(obj), win(lst)])
+            r.stdout, r.stderr = r.stdout + r2.stdout, r.stderr + r2.stderr
+    else:
+        r = run([os.path.join(ROOT, cc), *flags.split(), *inc, "/Fo" + win(obj), win(src)])
     msgs = [l for l in (r.stdout + r.stderr).splitlines()
-            if l.strip() and not re.match(r"(MESA|pci id)", l) and l.strip() != os.path.basename(src)]
+            if l.strip() and not re.match(r"(MESA|pci id| Assembling: )", l) and l.strip() != os.path.basename(src) and l.strip().lower() != win(src).lower()]
     ok = os.path.exists(obj) and os.path.getsize(obj) > 0
     res = (coff(open(obj, "rb").read()) if ok else None, msgs)
     if cache:
@@ -193,7 +239,10 @@ def extract(addr, parsed, target, prefix, exe):
     sec = secs[fn["sec"] - 1]
     start = fn["value"]
     # function ends at the next symbol in the same section, or section end
-    ends = sorted(s["value"] for s in syms if s["sec"] == fn["sec"] and s["value"] > start and s["func"])  # not $LN labels (switch tables)
+    # not $LN labels (switch tables); MASM types every code label as a function, and a label that a jump
+    # table names gets a (static) symbol: there only a PROC (external) ends the function
+    masm = any(s["name"] == "@comp.id" and (s["value"] >> 16) in (0x12, 0x2a) for s in syms)  # MASM 6.14 / 6.15 product ids
+    ends = sorted(s["value"] for s in syms if s["sec"] == fn["sec"] and s["value"] > start and s["func"] and (s["cls"] == 2 or not masm))
     end = ends[0] if ends else len(sec["data"])
     mine = bytearray(sec["data"][start:end])
     theirs = bytearray(exe_bytes(exe, addr, len(mine)))
@@ -244,6 +293,10 @@ def _starts():
         p = os.path.join(ROOT, "build", "functions.tsv")
         _STARTS = {int(l.split("\t")[0], 16) for l in open(p)} if os.path.exists(p) else set()
         _STARTS |= {a for a, *_ in annotations()}  # starts Ghidra missed (e.g. VC6 code, nop-padded)
+        # starts of library functions that tools/libscan.py located (Ghidra misses some: the 1-byte atexit
+        # destructor 0x89e160 is followed at once by libcmt's ??__Fnomem at 0x89e161)
+        for hits in glob.glob(os.path.join(ROOT, "build", "*_hits.txt")):
+            _STARTS |= {int(l.split()[0], 16) for l in open(hits) if l.startswith("0x")}
     return _STARTS
 
 
@@ -264,7 +317,7 @@ def compare(addr, src, target, prefix, flags, exe, verbose):
     if mine == theirs:
         # guard against a too-short function matching a prefix: the original must end here
         nxt = exe_bytes(exe, addr + len(mine), 1)
-        if nxt not in (b"\xcc", b"") and (addr + len(mine)) not in _starts():
+        if nxt not in (b"\xcc", b"") and (addr + len(mine)) not in _starts() and (addr + len(mine)) not in section_ends(exe):
             return False, f"{addr:#x}  PREFIX  {name}: ours ends but the original continues"
         # an address the original relocates must be a symbol in ours, not a literal (and vice versa for DIR32)
         lit = [k for k in range(len(mine)) if addr + k in base_relocs(exe) and k not in fn["relstarts"]]

@@ -47,7 +47,7 @@ once frames run, so the first instruction that makes a NaN stops the game as `CR
 | our code | every `src/**/*.c*`, project flags, into `build/exe/obj/` | a unit that fails to compile is excluded (warning); its functions become stubs |
 | `runtime.obj` | `tools/exe/runtime.c` | stub handlers, crash filter, log; DirectInput GUIDs (`INITGUID`, SDK 7.1 has no dxguid.lib) |
 | `stubs.obj` | generated COFF | one stub per function in `build/functions.tsv` we don't define (CRT range excluded), plus every code address the data references |
-| `data.obj` | generated COFF | the original `.rdata`, `.data` (+ `.bss` as zero fill), `_TEXT_HA`, `_rwdseg` with the `.reloc` entries turned into COFF relocations |
+| `data.obj` | generated COFF | the original `.rdata`, `.data` (+ `.bss` as zero fill) (`_rwcseg` and `_rwdseg` come from `third_party/rw-asm`, `_TEXT_HA` from `third_party/hasp`, assembled by `./ml6`) with the `.reloc` entries turned into COFF relocations |
 | `gta.res` | original `.rsrc` | icon, manifest etc.; linked with `/MANIFEST:NO` |
 | CRT | real `libcmt.lib` | its `WinMainCRTStartup` calls our `WinMain` |
 | imports | SDK 7.1 import libs; generated `vorbisfile.lib`, `xinput1_3.lib`, `ddraw.lib` (lib /DEF) | xinput by ordinal 2 as the original; not the SDK's Xinput.lib (xinput9_1_0). SDK 7.1 has no ddraw.lib. Stdcall names (`_DirectDrawCreateEx@16`) get import name type UNDECORATE patched into the generated lib (`undecorate_stdcall`), else the DLL is asked for `DirectDrawCreateEx@16` |
@@ -60,21 +60,28 @@ mspdb100.dll under Wine (LNK1101), so `next` symbolizes with the `.map`.
 
 ### Library code (carried over from the original)
 
+Not copied, linked from the vendor's own library (`ORIG_LIBS` in `build.py`, addresses -> symbols through
+`build/<lib>_hits.txt`): D3DX `0x799830–0x7f8dd8` (`msvc-dx9sdk/Lib/d3dx9.lib`), the DirectInput tables and the
+import thunks `0x84bd20–0x84c8a2` (`dinput8.lib` of the same SDK + import libraries), `std::_X…` throw helpers
+(`libcpmt.lib`). Still copied:
+RenderWare (no SDK) and the QuickTime glue (the 7.3 SDK matches the 697 stubs, not the loader).
+
 Statically linked third-party code we have neither source nor a `.lib` for is copied from the
 original exe as-is, one code section per range (`LIBCODE` in `build.py`):
 
 | Range | What | Evidence |
 |---|---|---|
 | `0x77d704–0x7986b0` | RenderWare 3.6 world/plugins/toolkits | no frame pointers, no imports called, RW plugin-attach shape (`0x784590`, `0x77d760`) |
-| `0x7986b0–0x840ca0` | D3DX, RenderWare 3.6 core + D3D9 driver, libpng, zlib | `//RenderWare/RW36Active/rwsdk/...` id strings; `0x8279b0` is RW's engine init |
+| `0x7f8dd8–0x840ca0` | RenderWare 3.6 plugins, toolkits, core + D3D9 driver (not copied: libpng, zlib, built from `third_party/`; D3DX before it is linked from `d3dx9.lib`) | `//RenderWare/RW36Active/rwsdk/...` id strings; `0x8279b0` is RW's engine init |
 | `0x841eb0–0x852efd` | QuickTime glue + CPU detection | units.txt |
-| `0x89f000–0x89f451` | `_rwcseg` (RW hand-written assembly) | section name; called from RW (`0x89f404`) |
 
-`0x840ca0–0x841eb0` (frame-pointer code between the libraries) is not carried over. Library code
+All RenderWare code is copied, including `0x840ca0–0x841eb0` (baresamp, ssematml) and `0x8801f0–0x882780`
+(d3d9dxttex, among the CRT objects). Library code
 calls CRT functions by address; they map to libcmt through `build/libcmt_hits.txt`, with two fixes:
-narrow/wide wrapper pairs that libscan could not tell apart (fopen/_wfopen, printf/wprintf,
-_getcwd/_wgetcwd) resolve to the narrow name, and `CRT_MANUAL` in `build.py` names the short wrappers
-libscan skipped as ambiguous (fread, operator delete, floor, ceil, `_CI*` intrinsics, atoi/atol,
+narrow/wide wrapper pairs that the first libscan could not tell apart (fopen/_wfopen, printf/wprintf,
+_getcwd/_wgetcwd) resolve to the narrow name (the section-based libscan tells them apart by callee chain,
+so this no longer fires), and `CRT_MANUAL` in `build.py` names the short wrappers
+the first libscan skipped as ambiguous (the current one finds all but `??_V`, `??_U`, `__CIfmod`, `__CIatan2`) (fread, operator delete, floor, ceil, `_CI*` intrinsics, atoi/atol,
 atof, strtod, _vsnprintf, memmove, strlen; evidence in the comment there). An unidentified CRT
 address shows up as `MISSING` in region CRT: identify it (masked bytes plus the call target) and
 add it to `CRT_MANUAL`. Relocations:

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run MASM 6.14.8444 (Rich prodid 18 "Masm614") under Wine, for the D3DX hand-written SIMD assembly
+# in third_party/d3dx-asm. Paths must be Z:\...
+D=$(dirname "$(readlink -f "$0")")
+export WINEPREFIX="$D/prefix" WINEDEBUG=-all
+exec wine "$D/msvc-6.0sp5pp/masm614/ml.exe" "$@"

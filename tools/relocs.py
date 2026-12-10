@@ -231,11 +231,13 @@ def load_vtables():
 
 def load_libcmt():
     lib = collections.defaultdict(set)
-    p = os.path.join(ROOT, "build", "libcmt_hits.txt")
-    for l in open(p) if os.path.exists(p) else []:
-        f = l.split()
-        if len(f) >= 4:
-            lib[f[3]].add(int(f[0], 16))
+    # libcpmt_hits.txt: the C++ standard library part (0x852efd-0x85324b), same format (libscan.py on libcpmt.lib)
+    for name in ("libcmt_hits.txt", "libcpmt_hits.txt"):
+        p = os.path.join(ROOT, "build", name)
+        for l in open(p) if os.path.exists(p) else []:
+            f = l.split()
+            if len(f) >= 4 and f[-1] != "copy":  # "copy": the name may be a twin's (same code, other name)
+                lib[f[3]].add(int(f[0], 16))
     return lib
 
 
@@ -450,7 +452,7 @@ def main():
         ck.known[fnsym["name"]] = addr
         ck.known[(src, fnsym["name"])] = addr
         nxt = exe.read(addr + len(mine), 1)
-        if mine == theirs and (nxt in (b"\xcc", b"") or addr + len(mine) in match._starts()):
+        if mine == theirs and (nxt in (b"\xcc", b"") or addr + len(mine) in match._starts() or addr + len(mine) in match.section_ends(exe.data)):
             fn = next(dict(s, idx=i) for i, s in u.syms.items() if s["name"] == fnsym["name"] and s["sec"] == fnsym["sec"])
             picked.append((addr, u, dict(fn, addr=addr, end=fnsym["value"] + len(mine))))
     if args:

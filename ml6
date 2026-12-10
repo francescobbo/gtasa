@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run MASM 6.15.8803 (VC6 Processor Pack ml.exe, Rich prodid 42 "Masm615") under Wine, for the
+# RenderWare hand-written assembly in third_party/rw-asm. Paths must be Z:\...
+D=$(dirname "$(readlink -f "$0")")
+export WINEPREFIX="$D/prefix" WINEDEBUG=-all
+exec wine "$D/msvc-6.0sp5pp/bin/ml.exe" "$@"

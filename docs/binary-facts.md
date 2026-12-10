@@ -159,14 +159,15 @@ Link order: game objects → static libraries → CRT → `.text$x`.
 
 | Range | Funcs | What |
 |---|---|---|
-| `0x401000–0x77d704` | ~15k | Game code (`/Oy-`). Ends with the `WinMain` file (`0x77c230–0x77d704`, `WinMain` = `0x77ce70`). |
+| `0x401000–0x403d60` | 79 | Aladdin HASP dongle API, unused (`third_party/hasp`); its data is the section `_TEXT_HA`. |
+| `0x403d60–0x77d704` | ~15k | Game code (`/Oy-`). Ends with the `WinMain` file (`0x77c230–0x77d704`, `WinMain` = `0x77ce70`). |
 | `0x77d704–0x7986b0` | | **RenderWare 3.6** (static, no frame pointers, calls no imports). |
-| `0x7986b0–0x7f5b85` | | D3DX (static), incl. HLSL compiler/assembler. No shader sources anywhere. |
-| `0x7f5b85–0x840ca0` | | libpng 1.0.12 + zlib, and more RenderWare (D3D9 driver: engine init `0x8279b0`, raster create `0x82fa80`). Split not mapped. |
+| `0x799830–0x7f8dd8` | | D3DX (static, `d3dx9.lib` of the DirectX 9.0 SDK), incl. HLSL compiler/assembler. No shader sources anywhere. Its last part, `0x7ef140–0x7f8dd8`, is the SSE/3DNow! maths (MASM and C++ inline-assembly objects). |
+| `0x7f8de0–0x840ca0` | | libpng 1.0.12 + zlib, and more RenderWare (D3D9 driver: engine init `0x8279b0`, raster create `0x82fa80`). Split not mapped. |
 | `0x841eb0–0x852efd` | | QuickTime static glue (QTMLClient: selector stubs, dispatcher `0x95a34c`) + CPU detection. |
-| `0x85325f–0x883308` | 1,038 | CRT (`libcmt.lib`, same compiler; 666 identified in `build/libcmt_hits.txt`). Link, don't decompile. |
+| `0x85325f–0x883308` | 1,038 | CRT (`libcmt.lib`, same compiler). `tools/libscan.py` locates 1,012 of the 1,038 (whole member sections, relocation targets as evidence): `build/libcmt_hits.txt` (names), `build/libcmt_sections.txt` (byte ranges, 94% of the range). The block really runs `0x85324b` (`type_info::name`) to `0x883317` (`__SEH_epilog4_GS` at `0x883308`, before the import thunks). Link, don't decompile. |
 | `0x883308–0x89df32` | 4,471 | `.text$x` EH funclets, generated from game functions. |
-| `_rwcseg` `0x89f000` | 8 | Section named after RenderWare; candidate for old-MASM objects. |
+| `_rwcseg` `0x89f000` | 9 | RenderWare hand-written x87 assembly (V3d transforms, matrix multiply, FPU control word); `third_party/rw-asm`. |
 
 - **Frame-pointer test:** share of functions starting with `55 8b ec` per region separates `/Oy-`
   game code from libraries.
@@ -196,8 +197,60 @@ Link order: game objects → static libraries → CRT → `.text$x`.
 ## Hand-written assembly
 
 - 67 VS2010 MASM objects: all appear to be CRT (71 asm functions found from libcmt).
-- 9 objects from MASM 6.14/6.15 (VC6 era, build ids 8444/8803 – mapping from memory): third-party,
-  not located. Inline `__asm` in game code not checked.
+- 9 objects from old MASM (Rich header; tool names from memory, builds are facts): 3 of product id 42 build 8803
+  (MASM 6.15, VC6 Processor Pack) and 6 of product id 18 build 8444 (MASM 6.14).
+  - **The 6 objects of build 8444 (MASM 6.14) are the D3DX SIMD maths `0x7ef140–0x7f8dd8`**: 6 pieces with `int3`
+    linker pads between them (starts `0x7ef140`, `0x7ef200`, `0x7ef2c0`, `0x7ef940`, `0x7f6580`, `0x7f8180`; SSE in
+    the first three, 3DNow!/MMX in the last three). Evidence, tested with both assemblers (`./ml614`, `./ml6`):
+    - every piece starts on a 64-byte boundary. A `PAGE` segment gets COFF alignment 64 from MASM 6.14.8444 and
+      4096 from 6.15.8803; no other segment alignment of either version exceeds 16;
+    - the fill inside the pieces is MASM's `ALIGN` fill (`8d a4 24 00 00 00 00`, `8d 9b 00 00 00 00`, `8b ff`,
+      `90`), with fills up to 30 bytes: `ALIGN 32`/`64`, which needs a segment aligned that much;
+    - 6.14 rejects `pswapd`/`pfnacc`/`pfpnacc` and SSE2, which pieces 4 and 5 contain, but every such
+      instruction there is register-to-register (a `db` macro) or is `66h` + an instruction 6.14 knows
+      (`movapd` = `db 66h` + `movaps`, `pand xmm` = `db 66h` + `pand mm`), memory operands included.
+  - `_rwcseg` (`0x89f000–0x89f451`) is then the 3 objects of build 8803 (MASM 6.15), by elimination: it is
+    hand-written assembly in 3 to 5 pieces (two `int3` pads; two more routine starts are 4-aligned with no pad),
+    and nothing else in the exe is. Both versions assemble it to the same bytes. Reconstructed in
+    `third_party/rw-asm` (`./ml6`), all 9 routines MATCH.
+  - Not MASM: the RenderWare SSE routines `0x841640–0x841eaa` (every function 16-aligned with `nop` pads: VC6
+    compiler output), and `0x7e9000–0x7ef113` (SSE without pads between x87 compiler code; not examined further).
+  - D3DX ends at `0x7f8dd8`; the `nop`-padded RenderWare code starts at `0x7f8de0`. The "six pieces" above are
+    14 objects of `d3dx9.lib` (next item): the 64-byte alignment and the `ALIGN` fills hold for its 6 MASM objects;
+    the instructions 6.14 rejects are in the C++ objects. A MASM reconstruction of the block existed
+    (`tools/masmgen.py`, all bytes equal) and was removed when the library was found.
+- **D3DX is `d3dx9.lib` of the DirectX 9.0 SDK (December 2002), `0x799830–0x7f8dd8`**: `tools/libscan.py` finds 388,477
+  of its 395,048 bytes there (60 objects, first `d3dx9shader.obj` at `0x799830`), nothing outside. The lib gives the
+  real names and corrects the earlier reading of the SIMD part `0x7ef140–0x7f8dd8`:
+  - the 6 MASM 6.14 objects are `d3dxplane`, `d3dxvec4`, `d3dxvec2`, `d3dxvec3` (`AMDSSE_D3DX…Array@24`),
+    `d3dxfloat16` and `amdmath`;
+  - `x3d_quat`, `x3d_matx`, `x3d_vec3`, `x3d_vec2`, `x3d_vec4`, `x3d_plane` (`x3d_D3DX…`, `…_K7` for the Athlon
+    variants), `d3dxtrigsse`, `d3dxtrigsse2` are C++ objects (Rich product 29, build 9178) with inline assembly:
+    that is why they use instructions MASM 6.14 lacks and share constants in `.rdata`. The "six 64-aligned
+    pieces" were 14 objects; only the MASM ones are 64-aligned.
+  - `g_D3DXFastTable` is the table at `0x94ede0`.
+  `dinput8.lib` of the same SDK holds the `c_dfDIMouse2` / `c_dfDIJoystick2` tables in `.text`, byte-equal to
+  `0x84bd40` / `0x84bdf0`. Setup: `docs/setup.md`.
+- **RenderWare is in six places** (units.txt has the source files per range). How they were told apart:
+  - 90 `$Id: //RenderWare/RW36Active/rwsdk/<file>.c` strings in `.rdata` (`0x8c06cf–0x8e3f67`). `.rdata` keeps the
+    link order of the objects, like `.text`, so the code that uses the data next to an id string belongs to
+    that file or a neighbour. Only some files have data that code refers to, so most borders between two files
+    are not known; the order of the files is.
+  - The engine global `0xd23664` (764 uses in `0x81fdd0–0x840ca0`): last use before the QuickTime glue at
+    `0x84bac7`; also used in `0x8801f0–0x882780`.
+  - Ranges: `0x77d704–0x7986b0` anisot + world; `0x7f8de0–0x804610` hanim, skin, uvanim, rtanim, rtbmp, rtpng;
+    `0x81fdd0–0x840ca0` rtquat, rtslerp, core, D3D9 driver; `0x840ca0–0x841eb0` baresamp.c, ssematml.c;
+    `0x841eb0–0x84bd20` cpuext.c, pipeline nodes, osintf, matfx (was listed as QuickTime); `0x8801f0–0x882780`
+    d3d9dxttex.c (inside the CRT range); plus `_rwcseg`.
+  - `0x84bd20–0x84c8a2` is neither: import thunks and the DirectInput data-format tables (`c_dfDI…` records with
+    `GUID_XAxis` …) that dinput8.lib keeps in `.text`. QuickTime glue is `0x84c8a2–0x852efd`; `0x852efd–0x85324b`
+    is libcpmt (std exception classes).
+  - `0x401000–0x403d5f` + the section `_TEXT_HA` is the Aladdin HASP dongle API: objects without a tool id
+    (the Rich header counts 2 such), hand-written assembly with compiler output inside that came in as `cl /Fa`
+    listings: RSA's MD5 built by Visual C++ 2.0 `/Od` (proven: `third_party/hasp/md5.c` MATCHes) and an
+    RC5-shaped cipher built by VC5/VC6 `/O2`. Entry `hasp()` = `0x403d07`; nothing in the exe calls it. Reconstructed in
+    `third_party/hasp` (`./ml6`, `./cl2`), all 79 routines MATCH; the 66 KB core in `_TEXT_HA` (`0xd2a9cf–`) is bytes,
+    not examined. Game code starts at `0x403d60`.
 - Other old objects (VC6 / VS2003 / VS2008 builds) are prebuilt third-party libraries.
 
 ## RenderWare
@@ -226,7 +279,14 @@ Link order: game objects → static libraries → CRT → `.text$x`.
   and the float position is at +0x14. `0x45e000` reconstructs the third basis
   vector with a cross product.
 
-## CRT callees of game code (not in libcmt_hits.txt)
+## CRT callees of game code
+
+Since the section-based `libscan.py` (2026-12) all rows below except `operator delete[]`, `__CIatan2` (and `operator new[]` `0x852ef2`,
+`__CIfmod` `0x85b71a` in `CRT_MANUAL`) are in `build/libcmt_hits.txt` too, with the same names. Those four stay ambiguous from the lib
+alone: e.g. 40 Concurrency-runtime COMDATs are the same `jmp operator delete` as `operator delete[]`.
+The narrow/wide twins are told apart by their callee chain: `0x856e69` = `fopen`, `0x87df70` = `_strnicmp`, `0x87e07d` = `_itoa_s`,
+`0x857cea` = `_strdate` (calls `_strdate_s` `0x857c32`). `0x856ba5` = `fgetc`, `0x856c99` = `getc` (same bytes; section order in `fgetc.obj`).
+`0x4ff310` is a copy of `std::bad_alloc::~bad_alloc` (COMDAT) inside game code.
 
 Identified by masked bytes against `msvc/lib/libcmt.lib` plus what the ambiguous candidates call, or by the
 callers inside located libcmt functions (2026-11 harvest3; also in `tools/lowhang/lift.py` `CRT`/`FCRT`):

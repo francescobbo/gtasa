@@ -6,6 +6,7 @@ Usage: build.py [-v]     (incremental: only stale units are recompiled)
 Outputs in build/exe/: obj/*.obj, data.obj, stubs.obj, runtime.obj, gta.res, *.lib,
 gta-sa-decomp.exe/.map, symbols.tsv (stub records for ./next), build.log (warnings).
 """
+import bisect
 import collections, glob, os, re, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,11 +46,22 @@ def is_code(a):
 # Statically linked third-party libraries we have no source or .lib for: the original's machine code
 # is carried over as-is (one section each, see docs/exe-build.md "Library code").
 LIBCODE = [(0x77d704, 0x7986b0, "RenderWare 3.6 world/plugins/toolkits (no frame pointers, no imports)"),
-           (0x7986b0, 0x804610, "D3DX, RenderWare 3.6 core + D3D9 driver"),
+           (0x7986b0, 0x799830, "RenderWare 3.6 world, last part"),
+           # 0x799830-0x7f8dd8: D3DX = d3dx9.lib of the DirectX 9.0 SDK (ORIG_LIBS), linked, not copied
+           (0x7f8dd8, 0x804610, "RenderWare 3.6 plugins + toolkits: hanim, skin, uvanim, rtanim, rtbmp, rtpng"),
            # 0x804610-0x81fdd0: libpng 1.0.12 + zlib 1.1.3, built from third_party/ (cl6)
-           (0x81fdd0, 0x840ca0, "RenderWare 3.6 D3D9 driver"),
-           (0x841eb0, 0x852efd, "QuickTime glue + CPU detection"),
-           (0x89f000, 0x89f451, "_rwcseg: RenderWare hand-written assembly")]
+           (0x81fdd0, 0x84bd20, "RenderWare 3.6 toolkits, core, D3D9 driver, baresamp, ssematml, cpuext, pipeline nodes, osintf, matfx"),
+           # 0x84bd20-0x84c8a2: import thunks + the DirectInput data-format tables of dinput8.lib (DirectX 9.0 SDK)
+           (0x84c8a2, 0x852efd, "QuickTime glue (qtmlClient)"),
+           (0x8801f0, 0x882780, "RenderWare 3.6 driver/d3d9/d3d9dxttex.c (linked after the CRT objects)")]
+# Original static libraries we have: linked, and addresses inside them resolve to the library's symbols
+# through build/<name>_hits.txt (tools/libscan.py <lib>). docs/setup.md says where each .lib comes from.
+ORIG_LIBS = ["d3dx9"]
+# third_party folders that are the source of code an ORIG_LIBS library already brings (none now): ./match
+# would build them, the exe does not.
+NOT_LINKED = ()
+# 0x89f000-0x89f451 (_rwcseg, RenderWare hand-written assembly) and its data (_rwdseg) are assembled from
+# third_party/rw-asm with MASM 6.15.8803 (./ml6): the objects define both sections themselves.
 
 
 # CRT functions libscan.py left out (short wrappers with several identical candidates), called from
@@ -82,6 +94,20 @@ SHIMS = {
 
 def in_lib(a):
     return any(lo <= a < hi for lo, hi, _ in LIBCODE)
+
+
+_orig_secs = None
+def in_orig_lib(a):
+    """Inside a section that libscan located in an ORIG_LIBS library: linked from that .lib, so no stub."""
+    global _orig_secs
+    if _orig_secs is None:
+        _orig_secs = []
+        for l in ORIG_LIBS:
+            p = os.path.join(ROOT, "build", l + "_sections.txt")
+            _orig_secs += [(int(f[0], 16), int(f[0], 16) + int(f[1])) for f in (x.split() for x in open(p))] if os.path.exists(p) else []
+        _orig_secs.sort()
+    i = bisect.bisect_right(_orig_secs, (a, 1 << 40))
+    return i > 0 and _orig_secs[i - 1][1] > a
 
 
 def lib_rel32(lo, hi):
@@ -205,8 +231,8 @@ def compile_units(verbose):
     subprocess.run(["wineboot", "-u"] if shutil.which("wineboot") else ["wine", "wineboot", "-u"],
                    env=dict(os.environ, WINEPREFIX=os.path.join(ROOT, "prefix"), WINEDEBUG="-all"),
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    srcs = sorted(f for d in match.SRC_DIRS for f in glob.glob(os.path.join(d, "**", "*.c*"), recursive=True)) + pending_sources()
-    srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
+    srcs = sorted(f for d in match.SRC_DIRS for e in ("*.c*", "*.asm") for f in glob.glob(os.path.join(d, "**", e), recursive=True)) + pending_sources()
+    srcs = [s for s in srcs if s.endswith((".c", ".cpp", ".asm")) and not any(os.sep + n + os.sep in s for n in NOT_LINKED)]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True) + glob.glob(os.path.join(ROOT, "src", "**", "*.h"), recursive=True)] + [0])
     deps = unit_dependencies(srcs)  # per unit: the headers it really includes (None: unknown, use `hdr`)
     units, stale, failed = [], [], []
@@ -264,7 +290,10 @@ def lib_symbols(path):
 
 
 def find_lib(name):
-    for d in (os.path.join(ROOT, "msvc", "lib"), os.path.join(ROOT, "msvc", "winsdk", "Lib")):
+    # DirectX 9.0 SDK first: its dinput8.lib has the data-format tables in .text, as the original
+    for d in (os.path.join(ROOT, "msvc-dx9sdk", "Lib"), os.path.join(ROOT, "msvc", "lib"), os.path.join(ROOT, "msvc", "winsdk", "Lib")):
+        if not os.path.isdir(d):
+            continue
         for f in os.listdir(d):
             if f.lower() == name.lower() + ".lib":
                 return os.path.join(d, f)
@@ -742,7 +771,7 @@ def main():
             del undefined[name]
 
     libs = {}
-    for l in ["libcmt", "oldnames"] + SDK_LIBS:
+    for l in ["libcmt", "libcpmt", "oldnames"] + ORIG_LIBS + SDK_LIBS:
         p = find_lib(l)
         if p:
             libs[l] = lib_symbols(p)
@@ -862,13 +891,10 @@ def main():
     blobs = []  # (secno, start, end)
     r = orig.sections[".rdata"]
     d = orig.sections[".data"]
-    t = orig.sections["_TEXT_HA"]
-    w = orig.sections["_rwdseg"]
     layout = [(".rdata", r[0], r[0] + r[1], 0x40D00040),          # align 4096: page offsets as in the original
               (".data", d[0], d[0] + d[2], 0xC0D00040),
-              (".bss", d[0] + d[2], d[0] + d[1], 0xC0D00080),
-              ("_TEXT_HA", t[0], t[0] + t[1], 0xC0D00040),
-              ("_rwdseg", w[0], w[0] + w[1], 0xC0D00040)]
+              (".bss", d[0] + d[2], d[0] + d[1], 0xC0D00080)]
+    # _rwdseg: defined by third_party/rw-asm/x87_3_fpu.asm; _TEXT_HA: by third_party/hasp/hasp.asm
     layout += [(f"LIB{i}", lo, hi, 0x60500020) for i, (lo, hi, _) in enumerate(LIBCODE)]
     raw = {}
     for name, s, e, fl in layout:
@@ -893,7 +919,14 @@ def main():
         return None, None
 
     stub_addrs = set()
-    crt_name = {a: k for k, v in libcmt_hits.items() for a in v if len(v) == 1 and k in libs["libcmt"]}
+    crt_name = {a: k for k, v in libcmt_hits.items() for a in v if len(v) == 1 and (k in libs["libcmt"] or k in libs.get("libcpmt", ()))}
+    for l in ORIG_LIBS:  # one global name at an address, defined by that library
+        hp = os.path.join(ROOT, "build", l + "_hits.txt")
+        byaddr = collections.defaultdict(set)
+        for f in (x.split() for x in open(hp)) if os.path.exists(hp) and l in libs else []:
+            if len(f) >= 4 and f[3] in libs[l] and f[-1] != "copy":
+                byaddr[int(f[0], 16)].add(f[3])
+        crt_name.update({a: next(iter(v)) for a, v in byaddr.items() if len(v) == 1})
     crt_name.update(CRT_MANUAL)
     # libcmt_hits matches code with relocations masked, so a narrow/wide pair of thin wrappers
     # (fopen/_wfopen, printf/wprintf, _getcwd/_wgetcwd) has identical bytes and the scan kept one of
@@ -1030,7 +1063,7 @@ def main():
     for a in SHIMS:
         if a in ours and a not in FORCED_SHIMS:
             warn(f"SHIM {a:#x} is also defined in src ({ours[a]}): the src definition wins")
-    all_stub = {a for a in funcs if not CRT[0] <= a < CRT[1] and a not in ours and not in_lib(a)} | stub_addrs | set(code_alias)
+    all_stub = {a for a in funcs if not CRT[0] <= a < CRT[1] and a not in ours and not in_lib(a) and not in_orig_lib(a)} | stub_addrs | set(code_alias)
     so = Coff()
     text, recs = bytearray(), bytearray()
     tsec = so.section(".text", b"", 0x60500020)
@@ -1164,7 +1197,7 @@ def main():
            "/NODEFAULTLIB:LIBC"]  # VC6-built third_party objects name VC6's single-threaded CRT; the game uses libcmt
     cmd += [win(o) for _, o in objs] + [win(rt_obj), win(os.path.join(B, "data.obj")),
                                          win(os.path.join(B, "stubs.obj")), win(os.path.join(B, "gta.res"))]
-    cmd += [l + ".lib" for l in SDK_LIBS if l in libs] + [win(l) for l in genlibs]
+    cmd += [win(find_lib(l)) for l in ORIG_LIBS + SDK_LIBS if l in libs] + [win(l) for l in genlibs]
     cmd += [f"/ALTERNATENAME:{n}={t}" for n, t in sorted(iat_alias.items())]
     # arguments in a response file: the command line passes Windows' 32767-character limit
     rsp = os.path.join(B, "link.rsp")

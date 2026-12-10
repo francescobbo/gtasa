@@ -36,6 +36,47 @@
   No installer, no registry. Headers are our own minimal C89 set in `tools/vc6/include` (VS2010's don't
   parse under VC6). Check: `./match 81db10` → `MATCH _adler32`. SHA-256 prefixes: `cl.exe`
   `1bf99f206271ecdb`, `c1.dll` `0792033fc3d2fec2`, `c1xx.dll` `f014b3bee650224a`, `c2.dll` `6c8e3988a5ccd69a`.
+- **MASM 6.15.8803** for `third_party/rw-asm` (`./ml6`), into the same `msvc-6.0sp5pp/bin/`:
+  ```
+  curl -LO https://download.microsoft.com/download/vb60ent/update/6/w9x2kxp/en-us/vcpp5.exe
+  7z x -y -opp vcpp5.exe && cp pp/ml.exe pp/ml.err msvc-6.0sp5pp/bin/
+  ```
+  Check: `./ml6` prints `Version 6.15.8803`; `./match 0x89f000` → `MATCH`. SHA-256 prefixes: `vcpp5.exe`
+  `96817df1bb0cb58e`, `ml.exe` `3e4968acb7ae6ee5`, `ml.err` `93d661fc19a87c86`.
+- **Visual C++ 2.0** (cl 9.00) for `third_party/hasp/md5.c` (`./cl2`; why: `third_party/hasp/GTA.md`), into
+  `msvc-2.0/` (ignored). Take 8 files out of the CD image with 7z; do not run its setup:
+  ```
+  curl -LO https://archive.org/download/ms-vc20/MSVC20.ISO
+  7z x -y -ovc20 MSVC20.ISO MSVC20/BIN/CL.EXE MSVC20/BIN/C1.EXE MSVC20/BIN/C2.EXE MSVC20/BIN/DBI.DLL \
+     MSVC20/BIN/C1.ERR MSVC20/BIN/C23.ERR MSVC20/BIN/CL.ERR MSVC20/BIN/CL32.MSG MSVC20/INCLUDE/LISTING.INC
+  mkdir -p msvc-2.0/bin msvc-2.0/include && cp vc20/MSVC20/BIN/* msvc-2.0/bin/
+  cp vc20/MSVC20/INCLUDE/LISTING.INC msvc-2.0/include/listing.inc
+  ```
+  `MSVCRT20.DLL` is Wine's own. `listing.inc` is what a `/Fa` listing includes when MASM assembles it.
+  Check: `./cl2` prints `Version 9.00`; `./match 0x4012e9` → `MATCH _Transform`. SHA-256 prefixes: ISO
+  `a4f7a2b142b285eb`, `CL.EXE` `6e8a2add9b8c8ff8`, `C1.EXE` `35ee6187db994beb`, `C2.EXE` `f28504956bc659c8`,
+  `DBI.DLL` `d8c6180a72ef272e`, `listing.inc` `418ac5c56584f355`.
+- **MASM 6.14.8444** (`./ml614`; optional, no unit needs it: the D3DX objects it built come from `d3dx9.lib`), into `msvc-6.0sp5pp/masm614/`. It ships in the
+  MASM32 SDK; do not run the installer, take the two files out of its 7z payload (offset `0x2fa50` of `install.exe`):
+  ```
+  curl -LO http://www.masm32.com/download/masm32v11r.zip && unzip masm32v11r.zip install.exe
+  tail -c +$((0x2fa50 + 1)) install.exe > payload.7z && 7z x -y -om32 payload.7z bin/ml.exe bin/ml.err
+  mkdir -p msvc-6.0sp5pp/masm614 && cp m32/bin/ml.exe m32/bin/ml.err msvc-6.0sp5pp/masm614/
+  ```
+  Check: `./ml614` prints `Version 6.14.8444`. SHA-256 prefixes: zip
+  `362a88632cd646d4`, `ml.exe` `0767b9b855b21265`.
+- **DirectX 9.0 SDK libraries** (December 2002) into `msvc-dx9sdk/Lib/`: the game's static D3DX and DirectInput
+  tables come from them, and `tools/exe/build.py` links them (`ORIG_LIBS`, `find_lib`).
+  ```
+  curl -LO https://archive.org/download/dx9sdk_202501/dx9sdk.exe     # sha1 267880280b82bae7d399fc2e15f9eaf182328380
+  7z x -y -odx9 dx9sdk.exe Lib/d3dx9.lib Lib/dinput8.lib Lib/dxguid.lib
+  mkdir -p msvc-dx9sdk/Lib && cp dx9/Lib/*.lib msvc-dx9sdk/Lib/
+  python3 -I tools/libscan.py msvc-dx9sdk/Lib/d3dx9.lib --sections build/d3dx9_sections.txt > build/d3dx9_hits.txt
+  python3 -I tools/libscan.py msvc/lib/libcpmt.lib | awk '$1>="0x852ef2" && $1<"0x85324b"' > build/libcpmt_hits.txt
+  ```
+  The installer is not run (7z opens it). SHA-1 prefixes: `d3dx9.lib` `b998f15b563a95b3`, `dinput8.lib`
+  `e4ba8e7fe8a7ec5f`, `dxguid.lib` `d37ea3618697c5f4`. The DirectX 9.0b SDK has the same three files.
+  Check: the d3dx9 scan reports about 1312 functions, 388477 bytes.
 - **Ghidra project:** `/opt/ghidra/support/analyzeHeadless ghidra gta-sa -import ~/Projects/gta-sa/gta-sa.exe` (~2.5 min).
 
 ## clang-tidy
@@ -77,7 +118,7 @@ Only needed after re-analysis:
 ```
 /opt/ghidra/support/analyzeHeadless ghidra gta-sa -process gta-sa.exe -noanalysis -readOnly \
   -scriptPath tools/ghidra -postScript ExportFunctions.java "$PWD/build/functions.tsv"
-python3 -I tools/libscan.py msvc/lib/libcmt.lib > build/libcmt_hits.txt
+python3 -I tools/libscan.py msvc/lib/libcmt.lib --sections build/libcmt_sections.txt > build/libcmt_hits.txt
 python3 -I tools/classmap.py > build/classes.tsv
 python3 -I tools/unitmap.py > units.txt   # overwrites curation – diff first
 ```

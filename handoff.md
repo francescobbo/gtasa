@@ -32,7 +32,7 @@ Read the complete native extent: unordered x87 AH=0x45; equal AH=0x40. Tool evid
 checkpoint1 report retain the audit history. No game run was requested or performed.
 
 Unrelated concurrent library/assembler changes in tools/, AGENTS.md, other docs,
-third_party/rw-asm, third_party/d3dx-asm, ml6/ml614, and the CRT/library unit-map hunks
+third_party/rw-asm, ml6/ml614, msvc-dx9sdk (d3dx9.lib linked), and the CRT/library unit-map hunks
 are outside this commit. Do not discard them or stage them with the campaign changes.
 The final snapshot uses HEAD match/relocs/exe tools and tracked third-party inputs;
 all source/header bytes equal the live campaign tree. Compiler flags were unchanged.

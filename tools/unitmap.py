@@ -26,7 +26,17 @@ def main():
     funcs = sorted((int(a, 16), int(s)) for a, s, _ in
                    (l.rstrip("\n").split("\t") for l in open(os.path.join(B, "functions.tsv"))))
     crt = sorted((int(l.split()[0], 16), int(l.split()[1])) for l in open(os.path.join(B, "libcmt_hits.txt")))
-    crt_start, crt_end = crt[0][0], crt[-1][0] + crt[-1][1]
+    # the CRT block is the dense run of hits: a few libcmt COMDATs also sit in game objects and in .text$x
+    run = [crt[len(crt) // 2]]
+    for h in crt[len(crt) // 2 + 1:]:
+        if h[0] - (run[-1][0] + run[-1][1]) > 0x10000:
+            break
+        run.append(h)
+    for h in reversed(crt[:len(crt) // 2]):
+        if run[0][0] - (h[0] + h[1]) > 0x10000:
+            break
+        run.insert(0, h)
+    crt_start, crt_end = run[0][0], run[-1][0] + run[-1][1]
 
     owners = defaultdict(set)
     rows = list(l.rstrip("\n").split("\t") for l in open(os.path.join(B, "classes.tsv")))[1:]
