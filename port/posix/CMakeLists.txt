@@ -16,6 +16,14 @@ else()
     add_compile_options(-fsigned-char)
 endif()
 
+# AddressSanitizer build (a separate build dir): -DGTA_ASAN=ON. Finds out-of-bounds writes such as a 32-bit layout
+# written into a 64-bit struct; about 2-3x slower.
+option(GTA_ASAN "Build everything with -fsanitize=address" OFF)
+if(GTA_ASAN)
+    add_compile_options(-fsanitize=address -fsanitize-recover=address -fno-omit-frame-pointer -g1)  # recover: ASAN_OPTIONS=halt_on_error=0 keeps going after the original's own out-of-bounds reads
+    add_link_options(-fsanitize=address)
+endif()
+
 get_filename_component(GTA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 file(GLOB_RECURSE GTA_GAME_SOURCES CONFIGURE_DEPENDS "${GTA_ROOT}/src/*.cpp")
 
