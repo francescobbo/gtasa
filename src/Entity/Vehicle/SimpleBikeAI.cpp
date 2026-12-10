@@ -38,7 +38,7 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "StreamingInfo_407.h"
-extern float g_8a1f30; // 0x8a1f30 (the original's 50.0f return operand)
+float g_8a1f30 = 50.0f; // 0x8a1f30 (the original's 50.0f return operand)
 #include "ColModel.h"
 #include "Task.h"
 #include "events/EventClasses.h"

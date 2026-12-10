@@ -709,8 +709,8 @@ void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
 
 // Drafts: callee conventions not verified yet.
 float g_94a558 = 0.02f; // 0x94a558
-extern float g_94a55c; // 0x94a55c minimum speed for the wheel knock-off event
-extern float g_94a560; // 0x94a560 stricter minimum for a bike with no type-status bits
+float g_94a55c = 0.3f; // 0x94a55c minimum speed for the wheel knock-off event
+float g_94a560 = 0.55f; // 0x94a560 stricter minimum for a bike with no type-status bits
 void d6c_766980(RwObject* clump, int flags); // 0x766980
 float __CIcos();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480

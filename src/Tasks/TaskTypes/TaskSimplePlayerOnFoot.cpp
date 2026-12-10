@@ -52,7 +52,7 @@ float LimitAngle(float a);                                                      
 bool Func_444bb0(CPed* ped, CVector dir, float f);                                // 0x444bb0
 bool Func_6c0940(CPed* ped);                                                      // 0x6c0940
 extern float gTimeStep;                                                           // 0xc0fd50 time step
-extern float g_94928c;                                                            // 0x94928c duck-to-walk/run blend delta
+float g_94928c = 4.0f;                                                            // 0x94928c duck-to-walk/run blend delta
 int gLastIdleAnim = -1; // 0x949288 the last idle anim
 extern int gLastIdleAnimTime; // 0xca6d64 time of the last idle anim
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim

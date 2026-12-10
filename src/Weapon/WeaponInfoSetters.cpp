@@ -73,6 +73,6 @@ void CWeaponInfoFlagSetter::Func_63baf0(char a0) { field_35 = a0; }
 void CWeaponInfoSetter33::Func_63bb00(char a0) { field_33 = a0; }
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float g_ca490c; // 0xca490c
+float g_ca490c; // 0xca490c
 // 0x63ba20
 float Func_63ba20() { return g_ca490c; }

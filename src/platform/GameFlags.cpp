@@ -255,11 +255,11 @@ float g_c007e0 = g_940024 * 10.0; // 0xc007e0
 // the object is not identifiable: its dtor is empty
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float g_c0f6f0; // 0xc0f6f0
+float g_c0f6f0; // 0xc0f6f0
 // 0x54d8b0
 float Func_54d8b0() { return g_c0f6f0; }
 
-extern float g_c0f6f4; // 0xc0f6f4
+float g_c0f6f4; // 0xc0f6f4
 // 0x54d8c0
 float Func_54d8c0() { return g_c0f6f4; }
 

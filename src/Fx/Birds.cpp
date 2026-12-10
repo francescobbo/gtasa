@@ -703,7 +703,7 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
 void Func_74e580();                                                                                 // 0x74e580 (renders the buffered triangles)
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float g_c0f738; // 0xc0f738
+float g_c0f738; // 0xc0f738
 // 0x72b350
 float Func_72b350() { return g_c0f738; }
 

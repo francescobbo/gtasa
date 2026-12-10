@@ -20,7 +20,6 @@ float g_94b3e0 = -0.05f; // 0x94b3e0
 float g_94b3e4 = 0.05f; // 0x94b3e4
 void* RwMalloc(size_t size, unsigned int hint);                             // 0x778660 (rw_api.h: RwUInt32 hint)
 void RwFree(void* p);                                                      // 0x778680
-extern double __CIsqrt(...);                                               // 0x853d40 (same as Vehicle.cpp)
 
 // 0x6fc670
 bool CMonsterTruck::SetUpWheelColModel(CColModel* colModel) { return false; }
@@ -872,13 +871,13 @@ CMonsterTruck::CMonsterTruck(int model, int createdBy) : CAutomobile(model, crea
     if (colModel->m_vecMin.z > q) {
         colModel->m_vecMin.z = q;
     }
-    float minLen = (float)__CIsqrt(colModel->m_vecMin.x * colModel->m_vecMin.x + colModel->m_vecMin.y * colModel->m_vecMin.y + colModel->m_vecMin.z * colModel->m_vecMin.z);
-    float maxLen = (float)__CIsqrt(colModel->m_vecMax.x * colModel->m_vecMax.x + colModel->m_vecMax.y * colModel->m_vecMax.y + colModel->m_vecMax.z * colModel->m_vecMax.z);
+    float minLen = (float)sqrt(colModel->m_vecMin.x * colModel->m_vecMin.x + colModel->m_vecMin.y * colModel->m_vecMin.y + colModel->m_vecMin.z * colModel->m_vecMin.z);
+    float maxLen = (float)sqrt(colModel->m_vecMax.x * colModel->m_vecMax.x + colModel->m_vecMax.y * colModel->m_vecMax.y + colModel->m_vecMax.z * colModel->m_vecMax.z);
     float r;
     if (maxLen < minLen) {
         r = minLen;
     } else {
-        r = (float)__CIsqrt(colModel->m_vecMax.x * colModel->m_vecMax.x + colModel->m_vecMax.y * colModel->m_vecMax.y + colModel->m_vecMax.z * colModel->m_vecMax.z);
+        r = (float)sqrt(colModel->m_vecMax.x * colModel->m_vecMax.x + colModel->m_vecMax.y * colModel->m_vecMax.y + colModel->m_vecMax.z * colModel->m_vecMax.z);
     }
     if (colModel->m_boundSphere.m_radius < r) {
         colModel->m_boundSphere.m_radius = r;

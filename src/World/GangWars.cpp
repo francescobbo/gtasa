@@ -142,7 +142,7 @@ void DoStuffWhenPlayerVictorious();                                             
 void StartDefensiveGangWar();                                                                          // 0x447220
 bool CreateDefendingGroup(int unused);                                                            // 0x448290 (the callers push an argument it never reads)
 void StrengthenPlayerInfluenceInZone(int a);                                                                     // 0x448e50
-void DecrementStat(int stat, float v);                                                            // 0x570810
+void DecrementStat(unsigned short stat, float v);                                                            // 0x570810
 unsigned Func_41cbe0();                                                                  // 0x41cbe0 the frame time in ms
 void ChangeBlipDisplay(int handle, unsigned char display);                                              // 0x5a0f00
 void Func_5a5520(int blip);                                                                       // 0x5a5520

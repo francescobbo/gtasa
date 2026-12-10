@@ -275,7 +275,7 @@ char g_c017fc; // 0xc017fc
 unsigned char g_c017fd; // 0xc017fd
 extern CText gText;                                   // 0x949960
 float Func_56f540(unsigned short a0);                // 0x56f540
-void DecrementStat(int stat, float v);                // 0x570810
+void DecrementStat(unsigned short stat, float v);                // 0x570810
 // once per hour change while the player walks free: a counter (+0x144); past 48 it burns fat (stat 0x15)
 // or muscle (0x17), else health (ped +0x540), with a one-time "NOTEAT" message
 // 0x561310

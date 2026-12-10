@@ -16177,19 +16177,19 @@ CIdleCam gIdleCam = { // 0x93f2d0 (.data holds the constants: Init 0x51b090's de
 };
 
 // Small out-of-line accessors recovered from retail; original owning type is unestablished.
-extern float g_c007c0; // 0xc007c0
+float g_c007c0; // 0xc007c0
 // 0x515dd0
 float Func_515dd0() { return g_c007c0; }
 
-extern float g_c0f708; // 0xc0f708
+float g_c0f708; // 0xc0f708
 // 0x515e60
 float Func_515e60() { return g_c0f708; }
 
-extern float g_c0f70c; // 0xc0f70c
+float g_c0f70c; // 0xc0f70c
 // 0x515e70
 float Func_515e70() { return g_c0f70c; }
 
-extern float g_c0f710; // 0xc0f710
+float g_c0f710; // 0xc0f710
 // 0x515e80
 float Func_515e80() { return g_c0f710; }
 

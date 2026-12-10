@@ -378,8 +378,6 @@ bool CQuadBike::Vfunc66(int* flags) {
     return false; // al is 0 here (the original returns ret with its low byte cleared)
 }
 
-float __CIatan2(); // 0x8547ea (x87 args: st0 and st1 of each block below; the values are not expressible in C)
-
 // 0x703b50
 // The three frame blocks (m_aCarNodes[15], [14], [17]) share one shape: Attach the frame's modelling
 // matrix (temporary at ebp-0x74), turn it by an angle (SetRotateY or SetRotateZ clears the translation),
@@ -397,7 +395,7 @@ void CQuadBike::PreRender() {
         // h = m_wheelPosition[0] - wheel.z; ang = atan2(h, |wheel.x|) (x87 operands)
         mat.Attach(&this->m_aCarNodes[15]->modelling, false);
         CVector saved = mat.pos;
-        float ang = __CIatan2();
+        float ang = atan2f(this->m_wheelPosition[0] - wheel.z, fabsf(wheel.x));
         mat.SetRotateY(ang);
         mat.pos.x += saved.x;
         mat.pos.y += saved.y;
@@ -408,7 +406,7 @@ void CQuadBike::PreRender() {
         // h = m_wheelPosition[2] - wheel.z; the angle is negated before SetRotateY (fchs)
         mat.Attach(&this->m_aCarNodes[14]->modelling, false);
         CVector saved = mat.pos;
-        float ang = __CIatan2();
+        float ang = atan2f(this->m_wheelPosition[2] - wheel.z, fabsf(wheel.x));
         mat.SetRotateY(-ang);
         mat.pos.x += saved.x;
         mat.pos.y += saved.y;

@@ -74,8 +74,8 @@ int RandomRange(int lo, int hi);
 void SetClumpPluginInt(void* clump, int a);
 extern char g_bd6f3e;
 extern float gTimeStep;
-extern double g_8a2270; // 0x8a2270: widened float threshold used by CalcBuoyancyForce
-extern double g_8a1dd8; // 0x8a1dd8: zero compare used by CalcBuoyancyForce
+double g_8a2270 = 0.7f; // 0x8a2270: widened float threshold used by CalcBuoyancyForce
+double g_8a1dd8 = 0.0; // 0x8a1dd8: zero compare used by CalcBuoyancyForce
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);
 extern char gVehicleNames[2940];
 extern float gWakeLifetime;

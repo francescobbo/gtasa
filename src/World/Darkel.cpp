@@ -382,7 +382,7 @@ LAB_0044019f:
 }
 
 extern int gStatsB[32];                                               // 0xc0c0b8
-void DecrementStat(int stat, float value);                       // 0x570810
+void DecrementStat(unsigned short stat, float value);                       // 0x570810
 void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370
 void ResetGameLogicState(char keep);                             // 0x4441f0
 int CGameLogic_IsCoopGameGoingOn();                                  // 0x444000

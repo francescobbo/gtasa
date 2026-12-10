@@ -90,7 +90,7 @@ bool IsPlaybackGoingOnForCar(CVehicle* veh);                         // 0x45dd80
 float GetATanOfXY(float x, float y);                              // 0x54cbd0
 int GetActualScriptThingIndex(int handle, unsigned char type);          // 0x488d00
 extern unsigned short gScriptTextIndex;                           // 0xabc4d8
-void DecrementStat(int stat, float v);                            // 0x570810
+void DecrementStat(unsigned short stat, float v);                            // 0x570810
 void Func_572f40(unsigned short stat, float v);                   // 0x572f40
 void RemoveAllFollowers(int group);                               // 0x617470
 void RemoveGroup(int group);                                      // 0x617430
@@ -100,7 +100,7 @@ int FindFreeSequence(char missionCleanup);                        // 0x655200
 extern int gOpenSequence;                                         // 0x946bb8
 int GetScriptedTaskStatus(CPed* ped, int a1);                                 // 0x625070
 int RandomRange(int lo, int hi);                                  // 0x407320
-void DecrementStat(int stat, float v);                            // 0x570810
+void DecrementStat(unsigned short stat, float v);                            // 0x570810
 extern const int g_8ba7a8;                 // 0x8ba7a8
 extern float g_9484d4;               // 0x9484d4
 extern const int g_8bae24 = 50000;   // 0x8bae24
