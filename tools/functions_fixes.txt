@@ -1,0 +1,8 @@
+# Corrections to Ghidra's function list (build/functions.tsv), applied by tools/fixfunctions.py after an export.
+# merge <function> <false start>: the false start is the middle of <function>; its bytes join it and its row goes.
+# Add a line only with proof (no call/jump/pointer to the false start; code falls into it).
+merge 0060fd00 00610065   # inside a run of x87 instructions (fld 0x610062, fmul 0x610065); no reference in the exe
+merge 00690e30 00690e4a   # the body after an early return: `je 0x690e4a` at 0x690e40 is its only reference
+merge 004ff610 004ff62c   # inside CUserTracks::GetDecoder, which MATCHes as one function of 103 bytes
+merge 00655d10 00655d1f   # inside CTaskSimpleIKManager::ProcessPed, which MATCHes as one function of 95 bytes
+merge 006972c0 006976bb   # unaligned, no call, one jump to it from inside CTaskSimpleGoToPoint::ProcessPed

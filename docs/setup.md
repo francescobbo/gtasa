@@ -118,6 +118,7 @@ Only needed after re-analysis:
 ```
 /opt/ghidra/support/analyzeHeadless ghidra gta-sa -process gta-sa.exe -noanalysis -readOnly \
   -scriptPath tools/ghidra -postScript ExportFunctions.java "$PWD/build/functions.tsv"
+python3 -I tools/fixfunctions.py   # false function starts: tools/functions_fixes.txt
 python3 -I tools/libscan.py msvc/lib/libcmt.lib --sections build/libcmt_sections.txt > build/libcmt_hits.txt
 python3 -I tools/classmap.py > build/classes.tsv
 python3 -I tools/unitmap.py > units.txt   # overwrites curation – diff first
