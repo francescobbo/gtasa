@@ -185,8 +185,8 @@ void WorldAdd(CEntity* e);                                                      
 // 0x465b80
 bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
     CMatrix cam; // sic: unused local (its dtor runs)
-    unsigned char local_124[12];
-    unsigned char local_118[12];
+    CVector local_124;
+    CVector local_118;
     float local_f4[18];
     float local_ac[18];
     float local_64[3];
@@ -289,7 +289,7 @@ LAB_00465da0:
             int local_30 = param_2 * 0x18;
             do {
                 float* pfVar15;
-                unsigned char* puVar12;
+                CVector* puVar12;
                 CMatrixLink* uVar5;
                 if (local_11 == '\0') {
                     pfVar15 = local_58;
@@ -297,16 +297,16 @@ LAB_00465da0:
                     local_58[1] = local_ac[local_30 / 4 + 1] * local_40;
                     local_58[2] = local_40 * local_ac[local_30 / 4 + 2];
                     uVar5 = veh->m_matrix;
-                    puVar12 = local_124;
+                    puVar12 = &local_124;
                 } else {
                     pfVar15 = local_64;
                     local_64[0] = local_f4[local_30 / 4] * local_40;
                     local_64[1] = local_f4[local_30 / 4 + 1] * local_40;
                     local_64[2] = local_40 * local_f4[local_30 / 4 + 2];
                     uVar5 = veh->m_matrix;
-                    puVar12 = local_118;
+                    puVar12 = &local_118;
                 }
-                CVector pos = *MultiplyMatrixWithVector((CVector*)puVar12, uVar5, (CVector*)pfVar15);
+                CVector pos = *MultiplyMatrixWithVector(puVar12, uVar5, (CVector*)pfVar15);
                 CPed* obj;
                 if (param_3 == 6) {
                     if (local_28 != 0 && gStreamingInfo[local_24].loadState != '\x01') {

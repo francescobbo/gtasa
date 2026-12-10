@@ -424,23 +424,23 @@ void Func_54e9a0() {
     int a = g_ccef37;
     if (!a)
         return;
-    unsigned char c[4];
-    if (gCamera.m_bFadeTargetIsSplashScreen)
-        *(int*)c = 0;
-    else if (!a)
-        *(int*)c = 0;
-    else {
-        c[0] = (unsigned char)(((unsigned char)g_ccef34 * a) / a);
-        c[1] = (unsigned char)(((unsigned char)g_ccef35 * a) / a);
-        c[2] = (unsigned char)(((unsigned char)g_ccef36 * a) / a);
-        c[3] = (unsigned char)a;
+    CRGBA c;
+    if (gCamera.m_bFadeTargetIsSplashScreen) {
+        c.r = c.g = c.b = c.a = 0;
+    } else if (!a) {
+        c.r = c.g = c.b = c.a = 0;
+    } else {
+        c.r = (unsigned char)(((unsigned char)g_ccef34 * a) / a);
+        c.g = (unsigned char)(((unsigned char)g_ccef35 * a) / a);
+        c.b = (unsigned char)(((unsigned char)g_ccef36 * a) / a);
+        c.a = (unsigned char)a;
     }
     CRect r;
     r.left = -5.0f;
     r.right = (float)(gScreenW + 5);
     r.bottom = -5.0f;
     r.top = (float)(gScreenH + 5);
-    DrawRect(r, *(const CRGBA*)c);
+    DrawRect(r, c);
 }
 
 // Front-end frame (dispatcher event 0x1b): update the menu, then draw it.

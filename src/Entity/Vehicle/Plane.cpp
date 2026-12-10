@@ -1614,25 +1614,23 @@ unsigned char gEhDraft_cb9194; // 0xcb9194
 // 0x6ffa40
 void CPlane::OpenDoor(CPed* param_2, int param_3, int param_4, float param_5, bool param_6) {
     CPlane* param_1 = this;
-    unsigned int local_64[12];
-    unsigned int local_34;
-    float local_30;
-    unsigned int local_2c;
+    // raw storage for the placement-new'd CMatrix (0x48; 0x50 on 64-bit). The union gives pointer alignment (no alignas in VC 2010).
+    union { unsigned char raw[sizeof(CMatrix)]; void* align; } local_64;
     unsigned int local_1c;
     float local_93f578;
     unsigned int local_93f584;
 
     CAutomobile::OpenDoor(param_2, param_3, param_4, param_5, param_6);
     if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
-        ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix(&param_1->m_aCarNodes[param_3]->modelling, false);
-        local_1c = local_34;
-        local_93f584 = local_2c;
+        new ((void*)local_64.raw) CMatrix(&param_1->m_aCarNodes[param_3]->modelling, false); // CMatrix::CMatrix(RwMatrix*, bool)
+        local_1c = *(unsigned int*)&((CMatrix*)local_64.raw)->pos.x;
+        local_93f584 = *(unsigned int*)&((CMatrix*)local_64.raw)->pos.z;
         local_93f578 = (param_1->m_doors[param_4].m_angle -
                     param_1->m_doors[param_4].m_prevAngle) +
-                   local_30;
-        ((CMatrix*)local_64)->SetTranslate(*(float*)&local_34, local_93f578, *(float*)&local_2c);
-        ((CMatrix*)((intptr_t)local_64))->UpdateRW();
-        ((CMatrix*)((intptr_t)local_64))->~CMatrix();
+                   ((CMatrix*)local_64.raw)->pos.y;
+        ((CMatrix*)local_64.raw)->SetTranslate(((CMatrix*)local_64.raw)->pos.x, local_93f578, ((CMatrix*)local_64.raw)->pos.z);
+        ((CMatrix*)local_64.raw)->UpdateRW();
+        ((CMatrix*)local_64.raw)->~CMatrix();
     }
     return;
 }

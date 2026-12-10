@@ -2858,9 +2858,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     unsigned int uVar5;
     float local_2c;
     CVector local_20;
-    float local_14;
-    float local_10;
-    float local_c;
+    CVector local_14; // x/y/z: the three float slots of one vector (was local_14/local_10/local_c)
     CFx* local_8;
 
     local_8 = param_1;
@@ -2907,28 +2905,28 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_20.x = *param_3 * local_20.z;
             local_20.y = param_3[1] * local_20.z;
             local_20.z = local_20.z * param_3[2];
-            local_14 = *param_2 + local_20.x;
-            local_10 = param_2[1] + local_20.y;
-            local_c = param_2[2] + local_20.z;
+            local_14.x = *param_2 + local_20.x;
+            local_14.y = param_2[1] + local_20.y;
+            local_14.z = param_2[2] + local_20.z;
             iVar4 = rand();
-            local_14 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
+            local_14.x = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
                         (float)0.10000000149011612) +
-                       local_14;
+                       local_14.x;
             iVar4 = rand();
             param_1->field_50 = param_1->field_50 + 1;
             uVar5 = (unsigned int)param_1->field_50 & 7;
-            local_10 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
+            local_14.y = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
                         (float)0.10000000149011612) +
-                       local_10;
-            local_c = local_c + (float)1.0;
+                       local_14.y;
+            local_14.z = local_14.z + (float)1.0;
             if (uVar5 == 5) {
                 uVar5 = rand();
-                AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], (CVector*)&local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x7d0, 1.0f);
+                AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &local_14, 0.1f, 0.0f, 0.0f, -0.1f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x7d0, 1.0f);
                 return;
             }
             if (uVar5 == 2) {
                 uVar5 = rand();
-                AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], (CVector*)&local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x1f40, 1.0f);
+                AddPermanentShadow_746680(1, gShadowTextures_cdb2f0[8], &local_14, 0.2f, 0.0f, 0.0f, -0.2f, 0xff, 0xc8, 0, 0, 4.0f, (uVar5 & 0xfff) + 0x1f40, 1.0f);
             }
         }
     }

@@ -86,7 +86,7 @@ void Func_456e00(SearchGridCell* n, short idx, SearchGridCell* table); // 0x456e
 
 // 0x456e70
 void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
-    unsigned char local_44[12];
+    CVector local_44;
     float local_1c = param_1->GetColModel()->m_vecMax.y + (float)0.30000001192092896;
     float local_20 = param_1->GetColModel()->m_vecMin.y - (float)0.30000001192092896;
     float local_93f578 = param_1->GetColModel()->m_vecMax.x + (float)0.30000001192092896;
@@ -102,7 +102,7 @@ void Func_456e70(CEntity* param_1, char* param_2, float* param_3) {
     float local_c = *param_3 - mat->pos.x;
     float local_10 = param_3[1] - mat->pos.y;
     float fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-    CVector* pfVar6 = param_1->GetBoundCentre((CVector*)local_44);
+    CVector* pfVar6 = param_1->GetBoundCentre(&local_44);
     if ((*param_3 <= pfVar6->x + fVar1) &&
         (param_3[1] <= pfVar6->y + fVar1) &&
         (pfVar6->x - fVar1 <= *param_3 + (float)28.0) &&
@@ -185,7 +185,7 @@ void Func_457140(CPtrListDouble* param_1, SearchGridCell* param_2, float* param_
 // the body of the 0x457140 loop for one entity (param_1); starting from the entity's own col model
 // 0x457450
 void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
-    unsigned char local_48[12];
+    CVector local_48;
     float local_3c, local_38, local_30, local_2c, local_24, local_20, local_1c, local_93f584, local_10;
     if ((param_1->m_typeStatus & 7) == 1) {
         local_20 = param_1->GetColModel()->m_vecMax.y + 0.30000001192092896;
@@ -222,14 +222,14 @@ void Func_457450(CEntity* param_1, char* param_2, float* param_3) {
         }
         local_93f584 = param_3[1] - param_1->m_matrix->pos.y;
         float fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
-        CVector* pfVar6 = param_1->GetBoundCentre((CVector*)local_48);
+        CVector* pfVar6 = param_1->GetBoundCentre(&local_48);
         if ((*param_3 <= pfVar6->x + fVar1) &&
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-             param_3[1] <= param_1->GetBoundCentre((CVector*)local_48)->y + fVar1) &&
+             param_3[1] <= param_1->GetBoundCentre(&local_48)->y + fVar1) &&
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-             param_1->GetBoundCentre((CVector*)local_48)->x - fVar1 <= *param_3 + 28.0) &&
+             param_1->GetBoundCentre(&local_48)->x - fVar1 <= *param_3 + 28.0) &&
             (fVar1 = gModelInfos[param_1->m_modelIndex]->m_pColModel->m_boundSphere.m_radius,
-             param_1->GetBoundCentre((CVector*)local_48)->y - fVar1 <= param_3[1] + 28.0)) {
+             param_1->GetBoundCentre(&local_48)->y - fVar1 <= param_3[1] + 28.0)) {
             int ix = 0;
             float step = (float)0.699999988079071;
             int outer = 0x28;

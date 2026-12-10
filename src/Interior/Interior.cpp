@@ -949,7 +949,8 @@ CObject* Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param
     int local_14 = -(int)box->m_height;
     float local_1c = (float)(-(int)box->m_depth) * fVar3 + param_5;
     float local_18 = (fVar3 * (float)local_14 + param_6) - colMin.z;
-    unsigned char local_14c[72], local_104[72], local_bc[72], local_74[72]; // CMatrix is 0x48 bytes
+    // raw storage for the placement-new'd CMatrix (0x48; 0x50 on 64-bit). Declared as void* so it has pointer alignment (no alignas in VC 2010).
+    void* local_14c[sizeof(CMatrix) / sizeof(void*)]; void* local_104[sizeof(CMatrix) / sizeof(void*)]; void* local_bc[sizeof(CMatrix) / sizeof(void*)]; void* local_74[sizeof(CMatrix) / sizeof(void*)];
     float local_44 = 0, local_40 = 0, local_3c = 0;
     int local_34 = 0, local_30 = 0, local_7c = 0, local_78 = 0;
 

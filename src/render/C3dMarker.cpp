@@ -253,10 +253,10 @@ int AddDiamond(float x, float y, float z, int colour) {
     gUser3dMarkers[i].m_vecPosition.x = x;
     gUser3dMarkers[i].m_vecPosition.y = y;
     gUser3dMarkers[i].m_vecPosition.z = z;
-    unsigned char c[4];
-    gUser3dMarkers[i].m_nRed = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->r;
-    gUser3dMarkers[i].m_nGreen = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->g;
-    gUser3dMarkers[i].m_nBlue = gHudColours.GetRGBA((CRGBA*)c, (unsigned char)colour)->b;
+    CRGBA c;
+    gUser3dMarkers[i].m_nRed = gHudColours.GetRGBA(&c, (unsigned char)colour)->r;
+    gUser3dMarkers[i].m_nGreen = gHudColours.GetRGBA(&c, (unsigned char)colour)->g;
+    gUser3dMarkers[i].m_nBlue = gHudColours.GetRGBA(&c, (unsigned char)colour)->b;
     gUser3dMarkers[i].m_bIsUsed = 1;
     return i;
 }

@@ -1127,10 +1127,10 @@ void Func_5952f0(int player, int x, int y) {
     double breath = gPlayerInfos[player].m_ped->m_playerData->m_fBreath; // ped's player data, breath
     float f = (float)(breath / GetStatModifier(8));
     {
-        unsigned char cbuf[4]; // the original passes the out buffer uninitialised
+        CRGBA cbuf; // the original passes the out buffer uninitialised
         DrawBarChart((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 9.0), f * 100.0, 0, 0, 1,
-                     *gHudColours.GetRGBA((CRGBA*)cbuf, 3), CRGBA(0, 0, 0, 0));
+                     *gHudColours.GetRGBA(&cbuf, 3), CRGBA(0, 0, 0, 0));
     }
 }
 
@@ -1154,8 +1154,8 @@ void Func_596520() {
     Font_736e60(1);
     Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736d30(2);
-    unsigned char cbuf[4];
-    FontSetColor(*gHudColours.GetRGBA((CRGBA*)cbuf, 4));
+    CRGBA cbuf;
+    FontSetColor(*gHudColours.GetRGBA(&cbuf, 4));
     double yy = gScreenH / 448.0;
     double xx = gScreenW / 640.0;
     char* s = gText.Get("FEC_TSK");

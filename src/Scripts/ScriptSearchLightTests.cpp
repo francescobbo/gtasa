@@ -203,7 +203,7 @@ void Func_499910() {
     uintptr_t uVar3;
     tScriptSearchlight* rec;
     CPlaceable* pvVar5;
-    unsigned char local_20[12];
+    CVector local_20;
     CVector local_14;
     int local_8;
 
@@ -223,7 +223,7 @@ void Func_499910() {
                     pvVar5->AllocateMatrix();
                     pvVar5->m_placement.UpdateMatrix(pvVar5->m_matrix);
                 }
-                pfVar1 = Multiply3x3_MV((CVector*)local_20, pvVar5->m_matrix, &local_14);
+                pfVar1 = Multiply3x3_MV(&local_20, pvVar5->m_matrix, &local_14);
                 if (pvVar5->m_matrix == 0) {
                     pfVar2 = pvVar5->m_placement.GetPos();
                 } else {
