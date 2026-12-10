@@ -651,7 +651,6 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     unsigned int uVar10;
     unsigned int uVar11;
     unsigned int uVar12;
-    unsigned char local_60[28];
     float local_44;
     float local_40;
     float local_3c;
@@ -660,39 +659,38 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     CVector rnd; // Ghidra had three floats (local_20, local_1c, local_93f578) and passed the first one's address as a vector
     CVector ref; // likewise local_93f584, local_10, local_c
 
-    fVar1 = piece->speed.x * normalArg->x + piece->speed.y * normalArg->y +
-            piece->speed.z * normalArg->z;
-    fVar1 = (fVar1 + fVar1) * gBranchDraft_94353c;
-    ref.x = piece->speed.x - fVar1 * normalArg->x;
-    ref.y = piece->speed.y - normalArg->y * fVar1;
-    ref.z = piece->speed.z - fVar1 * normalArg->z;
+    ref.x = piece->speed.x; // copied first, the dot product reads the copy
+    ref.y = piece->speed.y;
+    ref.z = piece->speed.z;
+    fVar1 = (ref.x * normalArg->x + ref.y * normalArg->y + ref.z * normalArg->z) * 2.0f * gBranchDraft_94353c;
+    ref.x = ref.x - fVar1 * normalArg->x; // ref still holds the copy of speed
+    ref.y = ref.y - normalArg->y * fVar1;
+    ref.z = ref.z - fVar1 * normalArg->z;
     iVar3 = rand();
-    rnd.x = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
-               (float)1.0;
+    fVar1 = (float)(iVar3 / 32767.0);
+    rnd.x = (fVar1 + fVar1) - 1.0;
     iVar3 = rand();
-    rnd.y = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
-               (float)1.0;
+    fVar1 = (float)(iVar3 / 32767.0);
+    rnd.y = (fVar1 + fVar1) - 1.0;
     iVar3 = rand();
-    rnd.z = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
-               (float)1.0;
+    fVar1 = (float)(iVar3 / 32767.0);
+    rnd.z = (fVar1 + fVar1) - 1.0;
     RwV3dNormalize((RwV3d *)(&rnd), (const RwV3d *)(&rnd));
-    fVar1 = gBranchDraft_943538 * param_3;
-    rnd.x = rnd.x * fVar1;
-    rnd.y = rnd.y * fVar1;
-    rnd.z = fVar1 * rnd.z;
+    rnd.x = rnd.x * (gBranchDraft_943538 * param_3);
+    rnd.y = rnd.y * (gBranchDraft_943538 * param_3);
+    rnd.z = (gBranchDraft_943538 * param_3) * rnd.z;
     fVar6 = (long double)RwV3dLength((const RwV3d *)(&ref));
     fVar1 = (float)fVar6;
     ref.x = rnd.x + ref.x;
     ref.y = rnd.y + ref.y;
     ref.z = rnd.z + ref.z;
     RwV3dNormalize((RwV3d *)(&ref), (const RwV3d *)(&ref));
-    fVar2 = gBranchDraft_943534;
     ref.x = fVar1 * ref.x;
     ref.y = fVar1 * ref.y;
     ref.z = fVar1 * ref.z;
     piece->speed.x = gBranchDraft_943534 * ref.x;
-    piece->speed.y = fVar2 * ref.y;
-    piece->speed.z = fVar2 * ref.z;
+    piece->speed.y = gBranchDraft_943534 * ref.y;
+    piece->speed.z = gBranchDraft_943534 * ref.z;
     piece->pos.z = piece->height + param_5;
     param_2->spin = 0; // a zero dword (0.0f); the original stores it as an integer (score 26.6 -> 24.8)
     if (fVar1 < (float)0.05000000074505806) {
@@ -705,31 +703,34 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
         return;
     }
 LAB_005b4a9c:
-    ::new (local_60) CFxPrtMult((float)1.0, (float)1.0, (float)1.0, 0.1f, 0.3f, (float)0.0, 0.15f);
+    CFxPrtMult mult((float)1.0, (float)1.0, (float)1.0, 0.1f, 0.3f, (float)0.0, 0.15f);
     iVar3 = 4;
     do {
-        local_2c.x = piece->pos.x;
-        local_2c.y = piece->pos.y;
-        local_2c.z = param_2->pos.z;
+        local_2c = piece->pos;
         iVar4 = rand();
-        local_2c.x = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c.x;
+        local_2c.x = (float)((float)(iVar4 / 32767.0) - 0.5) + local_2c.x;
         iVar4 = rand();
-        local_2c.y = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c.y;
+        local_2c.y = (float)((float)(iVar4 / 32767.0) - 0.5) + local_2c.y;
         iVar4 = rand();
-        local_38.x = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
+        local_38.x = (float)((float)(iVar4 / 32767.0) * 0.30000001192092896 - 0.15000000596046448);
         iVar4 = rand();
-        local_38.y = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
+        local_38.y = (float)((float)(iVar4 / 32767.0) * 0.30000001192092896 - 0.15000000596046448);
         local_38.z = 0;
-        gFx.prt_smokeII_3_expand->AddParticle(&local_2c, &local_38, (float)0.0, (CFxPrtMult*)local_60, (-1.0f), 1.2f, 0.6f, false);
+        gFx.prt_smokeII_3_expand->AddParticle(&local_2c, &local_38, (float)0.0, &mult, (-1.0f), 1.2f, 0.6f, false);
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     if (field_2 != '\0') {
         // a spark burst at the piece: count by its speed, straight up, no extra movement
         float speedLen = RwV3dLength((const RwV3d *)(&param_2->speed.x));
         CVector position = CVector(param_2->pos.x, param_2->pos.y, param_2->pos.z);
-        CVector up = CVector(0.0f, 0.0f, 1.0f);
-        CVector movement = CVector(0.0f, 0.0f, 0.0f);
-        gFx.AddSparks(&position, &up, 2.0f, (int)(speedLen * 100.0), movement, 1, 0.4f, 1.0f);
+        // up and movement: the loop's dead scratch vectors, as the original reuses them
+        local_2c.x = 0.0f;
+        local_2c.y = 0.0f;
+        local_2c.z = 1.0f;
+        local_38.x = 0.0f;
+        local_38.y = 0.0f;
+        local_38.z = 0.0f;
+        gFx.AddSparks(&position, &local_2c, 2.0f, (int)(speedLen * 100.0), local_38, 1, 0.4f, 1.0f);
     }
     return;
 }

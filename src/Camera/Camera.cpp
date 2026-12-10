@@ -168,9 +168,7 @@ unsigned int gDraft_DAT_0093f23c = 12000; // 0x93f23c
 unsigned int gDraft_DAT_0093f240 = 7000; // 0x93f240
 unsigned int gDraft_DAT_0093f244 = 5000; // 0x93f244
 float gDraft_DAT_0093f248[18] = {3.0f, 3.0f, 1.0f, 3.0f, 5.0f, 3.0f, 3.0f, 3.0f, 3.0f, 185.0f, 100.0f, 100.0f, 100.0f, 30.0f, 30.0f, 100.0f, 100.0f, 100.0f}; // 0x93f248
-unsigned int gDraft_DAT_0093f384 = 0x3d75c28f; // 0x93f384
-unsigned int gDraft_DAT_0093f388 = 0x3d4ccccd; // 0x93f388
-unsigned int gDraft_DAT_0093f38c; // 0x93f38c
+extern CVector g_93f384; // 0x93f384: default body offset (0.06f, 0.05f, 0.0f)
 float gDraft__DAT_0093f390 = -0.5f; // 0x93f390
 float gDraft__DAT_0093f394 = -0.8f; // 0x93f394
 float gDraft__DAT_0093f398 = 0.3f; // 0x93f398
@@ -2876,9 +2874,7 @@ void CIdleCam::GetLookAtPositionOnTarget(CEntity* param_1, CVector* param_2) {
         return;
     }
     if ((pTarget->m_typeStatus & 7) != 3) goto LAB_0051be3e;
-    bodyOffset.x = gDraft_DAT_0093f384;
-    bodyOffset.y = gDraft_DAT_0093f388;
-    bodyOffset.z = gDraft_DAT_0093f38c;
+    bodyOffset = g_93f384;
     pHier = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(pTarget->m_rwObject);
     uVar6 = PedNodeToBoneTag_4dfa10(2);
     iVar7 = RpHAnimIDGetIndex(pHier, uVar6);
@@ -4588,11 +4584,8 @@ unsigned int CCam::Process_WheelCam(CVector*, float, float, float) {
             pEnt->AllocateMatrix();
             pEnt->m_placement.UpdateMatrix(pEnt->m_matrix);
         }
-        pfVar4 = (float*)(intptr_t)Multiply3x3_MV(&local_2c, pEnt->m_matrix, &local_14);
+        param_1->m_vecSource = *Multiply3x3_MV(&local_2c, pEnt->m_matrix, &local_14);
         pfVar8 = &param_1->m_vecSource.x;
-        *pfVar8 = *pfVar4;
-        param_1->m_vecSource.y = pfVar4[1];
-        param_1->m_vecSource.z = pfVar4[2];
         pMat = this->m_pCamTargetEntity->m_matrix;
         if (pMat == 0) {
             pfVar4 = &this->m_pCamTargetEntity->m_placement.x;
@@ -6278,58 +6271,23 @@ void CCamera::CameraPedModeSpecialCases() {
     float fVar1;
     float fVar2;
     float fVar3;
-    float* pfVar4;
-    float* pfVar5;
-    float* pfVar6;
-    CVector local_34;
-    float local_28;
-    float local_24;
-    float local_20;
-    CVector local_1c;
-    CVector local_10;
 
-    pfVar4 = param_3;
     if ((param_1 != 0) && (param_2 != 0)) {
-        CEntity* pEnt = param_2;
-        if (pEnt->m_matrix == 0) {
-            pfVar5 = &pEnt->m_placement.x;
-        } else {
-            pfVar5 = &pEnt->m_matrix->pos.x;
-        }
-        local_28 = *pfVar5;
-        local_24 = pfVar5[1];
-        local_20 = pfVar5[2];
-        local_10.x = *param_3 - local_28;
-        local_10.y = param_3[1] - local_24;
-        local_10.z = 0.0;
+        CVector pos = *PLACEABLE_POS(param_2);
+        CVector local_10(param_3[0] - pos.x, param_3[1] - pos.y, 0.0f);
         local_10.Normalise();
-        pfVar5 = param_4;
-        fVar1 = gDraft__DAT_0093ee74 * local_10.z;
-        local_28 = *pfVar4 + gDraft__DAT_0093ee74 * local_10.x;
-        local_24 = pfVar4[1] + local_10.y * gDraft__DAT_0093ee74;
-        local_20 = pfVar4[2];
-        *param_4 = local_28;
-        local_20 = local_20 + fVar1;
-        param_4[1] = local_24;
-        local_1c.x = 0;
-        param_4[2] = local_20;
-        local_1c.y = 0;
-        local_1c.z = 1.0f;
-        pfVar6 = (float*)(intptr_t)(&(local_34 = CrossProduct(local_10, local_1c)));
-        local_28 = gDraft__DAT_0093ee78 * *pfVar6;
-        local_24 = pfVar6[1] * gDraft__DAT_0093ee78;
-        local_20 = gDraft__DAT_0093ee78 * pfVar6[2];
-        fVar1 = *pfVar5;
-        *pfVar5 = fVar1 + local_28;
-        fVar2 = pfVar5[1];
-        pfVar5[1] = fVar2 + local_24;
-        pfVar5[2] = pfVar5[2] + local_20;
-        fVar3 = pfVar4[2] + (float)5.0;
-        pfVar5[2] = fVar3;
+        CVector v(local_10.x * gDraft__DAT_0093ee74, gDraft__DAT_0093ee74 * local_10.y, local_10.z * gDraft__DAT_0093ee74);
+        *(CVector*)param_4 = CVector(param_3[0] + v.x, param_3[1] + v.y, param_3[2] + v.z);
+        CVector c = gDraft__DAT_0093ee78 * CrossProduct(local_10, CVector(0.0f, 0.0f, 1.0f));
+        param_4[0] = param_4[0] + c.x;
+        param_4[1] = param_4[1] + c.y;
+        param_4[2] = param_4[2] + c.z;
+        fVar3 = param_3[2] + (float)5.0;
+        param_4[2] = fVar3;
         bool bGround = false;
-        float groundZ = GroundZ(fVar1 + local_28, fVar2 + local_24, fVar3, &bGround, (CEntity**)0);
+        float groundZ = GroundZ(param_4[0], param_4[1], fVar3, &bGround, (CEntity**)0);
         if (bGround) {
-            pfVar5[2] = gDraft__DAT_0093ee7c + groundZ;
+            param_4[2] = 0.7f + groundZ;
         }
         return 1;
     }
@@ -6756,44 +6714,36 @@ unsigned int CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, f
     CWeaponInfo* piVar8;
     float* pfVar9;
     double fVar10;
-    CVector local_1c;
-    CVector local_10;
 
     this->m_vecSource = this->m_vecCamFixedModeSource;
-    param_1->m_vecTargetCoorsForFudgeInter.x = *param_2;
-    param_1->m_vecTargetCoorsForFudgeInter.y = param_2[1];
-    param_1->m_vecTargetCoorsForFudgeInter.z = param_2[2];
-    pfVar9 = &param_1->m_vecFront.x;
+    param_1->m_vecTargetCoorsForFudgeInter = *param_2_v;
     param_1->m_vecTargetCoorsForFudgeInter.z = param_1->m_vecTargetCoorsForFudgeInter.z + param_1->m_fSyphonModeTargetZOffSet;
-    fVar1 = param_2[1];
-    fVar2 = param_2[2];
-    *pfVar9 = *param_2 - param_1->m_vecSource.x;
-    param_1->m_vecFront.y = fVar1 - param_1->m_vecSource.y;
-    param_1->m_vecFront.z = fVar2 - param_1->m_vecSource.z;
-    local_10.x = param_1->m_vecCamFixedModeSource.x;
-    local_10.y = param_1->m_vecCamFixedModeSource.y;
-    local_10.z = this->m_vecCamFixedModeSource.z;
-    gCamera.Func_520e50((&local_10.x), &param_1->m_vecTargetCoorsForFudgeInter.x, (float*)((void*)(&param_1->m_vecSource.x)), this->m_fFOV);
+    {
+        CVector diff = *param_2_v - param_1->m_vecSource;
+        param_1->m_vecFront = diff;
+    }
+    {
+        CVector local_10 = param_1->m_vecCamFixedModeSource;
+        gCamera.Func_520e50(&local_10.x, &param_1->m_vecTargetCoorsForFudgeInter.x, &param_1->m_vecSource.x, this->m_fFOV);
+    }
     param_1->m_vecFront.z = param_1->m_vecFront.z + param_1->m_fSyphonModeTargetZOffSet;
     param_1->GetVectorsReadyForRW();
     pfVar7 = &param_1->m_vecUp.x;
     *pfVar7 = param_1->m_vecCamFixedModeUpOffSet.x + *pfVar7;
-    param_1->m_vecUp.y = param_1->m_vecCamFixedModeUpOffSet.y + param_1->m_vecUp.y;
-    param_1->m_vecUp.z = param_1->m_vecCamFixedModeUpOffSet.z + param_1->m_vecUp.z;
+    pfVar7[1] = param_1->m_vecCamFixedModeUpOffSet.y + pfVar7[1];
+    pfVar7[2] = param_1->m_vecCamFixedModeUpOffSet.z + pfVar7[2];
     (&param_1->m_vecUp)->Normalise();
-    local_1c = CrossProduct(*((const CVector*)pfVar7), *((const CVector*)pfVar9));
-    local_1c.Normalise();
-    pfVar7 = (float*)(intptr_t)(&(local_10 = CrossProduct(local_1c, *((const CVector*)pfVar7))));
-    *pfVar9 = *pfVar7;
-    param_1->m_vecFront.y = pfVar7[1];
-    param_1->m_vecFront.z = pfVar7[2];
+    {
+        CVector local_1c = CrossProduct(param_1->m_vecUp, param_1->m_vecFront);
+        local_1c.Normalise();
+        param_1->m_vecFront = CrossProduct(local_1c, param_1->m_vecUp);
+    }
     (&param_1->m_vecFront)->Normalise();
     this->m_fFOV = 70.0f;
     iVar3 = (CPed*)this->m_pCamTargetEntity;
     if (((iVar3 != 0) && ((iVar3->m_typeStatus & 7) == 3)) && (iVar3->m_pTargetedObject != 0)) {
         uVar4 = (unsigned int)iVar3->m_weapons[iVar3->m_currentWeaponSlot].type;
-        uVar6 = (int)((CPed*)this->m_pCamTargetEntity)->GetCurrentWeaponSkill();
-        piVar8 = GetWeaponInfo_7771e0(uVar4, uVar6);
+        piVar8 = GetWeaponInfo_7771e0(uVar4, (unsigned char)iVar3->GetCurrentWeaponSkill());
         if (((piVar8 != 0) &&
              ((piVar8->flags >> 1 & 1) == 0 || ((iVar3->m_nPedFlags & 0x4000000) != 0))) &&
             (piVar8->fireType != 0)) {
@@ -6802,19 +6752,20 @@ unsigned int CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, f
                 pfVar9 = &iVar3->m_placement.x;
             }
             pTargetMat = iVar3->m_pTargetedObject->m_matrix;
-            if (pTargetMat == 0) {
-                pfVar7 = &iVar3->m_pTargetedObject->m_placement.x;
-            } else {
+            if (pTargetMat != 0) {
                 pfVar7 = &pTargetMat->pos.x;
+            } else {
+                pfVar7 = &iVar3->m_pTargetedObject->m_placement.x;
             }
+            CVector local_10;
             local_10.x = *pfVar7 - *pfVar9;
             local_10.y = pfVar7[1] - pfVar9[1];
             fVar10 = atan2(-(double)local_10.x, (double)local_10.y);
             fVar1 = (float)fVar10;
             iVar3->m_fAimingRotation = fVar1;
             iVar3->m_fCurrentRotation = fVar1;
-            ((CPlaceable*)((intptr_t)this))->SetHeading(fVar1);
-            ((CEntity*)(intptr_t)(this))->UpdateRW();
+            iVar3->SetHeading(fVar1);
+            iVar3->UpdateRW();
         }
     }
     return;
@@ -13920,11 +13871,11 @@ void CCam::Process_FollowCar_SA(CVector* t, float h, float a, float s, bool f) {
     uVar6 = 0;
     do {
         uVar10 = uVar6 + 1;
-        local_18 = (float)((int)uVar10 / 2);
+        int iHalf = (int)uVar10 / 2;
         if ((uVar6 & 1) == 0) {
-            local_c = param_1->m_fHorizontalAngle - (float)(int)local_18 * (float)0.15000000596046448;
+            local_c = param_1->m_fHorizontalAngle - (float)iHalf * (float)0.15000000596046448;
         } else {
-            local_c = (float)0.15000000596046448 * (float)(int)local_18 + param_1->m_fHorizontalAngle;
+            local_c = (float)0.15000000596046448 * (float)iHalf + param_1->m_fHorizontalAngle;
         }
         this->Func_520050(local_c, &local_30.x, &local_3c.x, &param_1->m_vecTargetCoorsForFudgeInter.x);
         cVar4 = this->Func_51ffa0(local_30);

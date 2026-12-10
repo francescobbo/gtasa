@@ -539,13 +539,13 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         field_18[2] = 1;
         return true;
     };
-    if (b == 4) {
+    if (b == 2) {
         if (m_DuckAnim) {
             CAnimBlendAssociation* p = m_DuckAnim;
-            if (((p->flags >> 4) & 1) == 0)
-                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
-            else
+            if ((p->flags >> 4) & 1)
                 p->blendDelta = -1000.0f;
+            else
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
             m_DuckAnim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             m_DuckAnim = 0;
         }
@@ -556,7 +556,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         }
         return finish();
     }
-    if (b == 1 && m_ShotWhizzingCounter >= 0 && c != nullptr && c->GetEventType() == 0x31 &&
+    if (b == 1 && m_ShotWhizzingCounter > -1 && c != nullptr && c->GetEventType() == 0x31 &&
         ((CEventEditableResponse*)c)->field_e == 0x137 && c->GetSourceEntity() != 0)
         return finish();
     short taskType14 = m_MoveAnim ? m_MoveAnim->animId : 0;

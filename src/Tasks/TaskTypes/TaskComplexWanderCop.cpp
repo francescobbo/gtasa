@@ -184,7 +184,6 @@ void WorldAdd(CEntity* e);                                                      
 
 // 0x465b80
 bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
-    CMatrix cam; // sic: unused local (its dtor runs)
     CVector local_124;
     CVector local_118;
     float local_f4[18];
@@ -195,6 +194,7 @@ bool Func_465b80(CVehicle* param_1, int param_2, int param_3) {
     int local_24 = 0;
     char local_11 = '\0';
     CVehicle* veh = (CVehicle*)(intptr_t)param_1; // the caller passes a vehicle (0x427520: the law enforcement test)
+    CMatrix cam; // sic: unused local (its dtor runs)
 
     local_ac[0] = -1.5f;
     local_ac[1] = 1.9f;

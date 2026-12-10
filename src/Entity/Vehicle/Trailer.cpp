@@ -179,7 +179,6 @@ bool CTrailer::Vfunc66(int* param_2) {
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CTrailer::PreRender() {
     bool bVar2;
-    CMatrix local_6c; // Ghidra split it into local_6c[48], two floats (its pos.x / pos.y) and local_2c / local_28 (the attached rw matrix and its owner flag, cleared by the inline ctor)
     float local_24;
     float local_20;
     float local_1c;
@@ -188,6 +187,7 @@ void CTrailer::PreRender() {
 
     CAutomobile::PreRender();
     CColData* colData = gModelInfos[this->m_modelIndex]->m_pColModel->m_pColData; // colmodel +0x2c
+    CMatrix local_6c; // Ghidra split it into local_6c[48], two floats (its pos.x / pos.y) and local_2c / local_28 (the attached rw matrix and its owner flag, cleared by the inline ctor)
     if (((this->m_aCarNodes[20] != 0) && ('\x04' < colData->field_6)) &&
         ((this->m_vecMoveSpeed.x != 0.0 ||
            (((this->m_vecMoveSpeed.y != 0.0 || (this->m_vecMoveSpeed.z != 0.0)) ||
@@ -243,7 +243,6 @@ void CTrailer::PreRender() {
         this->m_fPropRotate = local_93f578;
         this->SetComponentRotation(this->m_aCarNodes[21], 0, local_93f578, true);
     }
-    local_6c.~CMatrix();
     return;
 }
 

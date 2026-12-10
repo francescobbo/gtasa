@@ -244,12 +244,15 @@ C3dMarker::~C3dMarker() {
 // a diamond marker at (x, y, z) in hud colour `colour` in the first free slot; its index or -1
 // 0x74d390
 int AddDiamond(float x, float y, float z, int colour) {
-    int i;
+    int i, idx = -1;
     for (i = 0; i < 5; i++)
-        if (!gUser3dMarkers[i].m_bIsUsed)
+        if (!gUser3dMarkers[i].m_bIsUsed) {
+            idx = i;
             break;
-    if (i == 5)
+        }
+    if (idx == -1)
         return -1;
+    i = idx;
     gUser3dMarkers[i].m_vecPosition.x = x;
     gUser3dMarkers[i].m_vecPosition.y = y;
     gUser3dMarkers[i].m_vecPosition.z = z;

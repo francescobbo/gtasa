@@ -2866,10 +2866,10 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     if (!bVar2)
         return;
     {
-        if (gCamera.m_matrix == 0) {
-            pfVar3 = &gCamera.m_placement.x;
-        } else {
+        if (gCamera.m_matrix != 0) {
             pfVar3 = &gCamera.m_matrix->pos.x;
+        } else {
+            pfVar3 = &gCamera.m_placement.x;
         }
         local_20.x = *pfVar3 - *param_2;
         local_20.y = pfVar3[1] - param_2[1];

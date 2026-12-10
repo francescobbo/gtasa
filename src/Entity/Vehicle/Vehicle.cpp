@@ -4689,7 +4689,6 @@ void CVehicle::DeleteRwObject() {
 // 0x7181a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CVehicle::Func_7181a0() {
-    CVehicle* param_1 = this;
     double fVar1;
     float* pfVar2;
     CColData* pvVar3;
@@ -4728,7 +4727,7 @@ void CVehicle::Func_7181a0() {
 
     pfVar5 = &this->m_matrix->pos.x;
     if ((intptr_t)this->m_matrix == 0) {
-        pfVar5 = &param_1->m_placement.x;
+        pfVar5 = &this->m_placement.x;
     }
     if (gCamera.m_matrix == 0) {
         pfVar2 = &gCamera.m_placement.x;
@@ -4738,9 +4737,9 @@ void CVehicle::Func_7181a0() {
     local_18.x = *pfVar2 - *pfVar5;
     local_18.y = pfVar2[1] - pfVar5[1];
     local_18.z = pfVar2[2] - pfVar5[2];
-    local_c = local_18.z * local_18.z + local_18.y * local_18.y + local_18.x * local_18.x;
+    local_c = local_18.MagnitudeSqr();
     if (local_c <= (float)100.0) {
-        pvM = ((CEntity*)param_1)->GetColModel();
+        pvM = ((CEntity*)this)->GetColModel();
         pvVar3 = pvM->m_pColData;
         local_38 = (int)(short)pvVar3->m_nNumTriangles;
         iVar6 = 0;
@@ -4760,9 +4759,9 @@ void CVehicle::Func_7181a0() {
                 local_4c = local_8c.y - local_68.y;
                 local_48 = local_8c.z - local_68.z;
                 iVar4 = (int)(g_d0d074 * -2.0); // fld rain; fmul -2.0; _ftol2_sse (0x853e30); expression from the asm
-                if (0 < 1 - iVar4) {
+                int splashCount = 1 - iVar4;
+                if (0 < splashCount) {
                     local_94 = 1.0 - 0.0;
-                    local_c = (float)(1 - iVar4);
                     do {
                         iVar4 = rand();
                         local_8 = (float)iVar4 / (float)32767.0;
@@ -4787,8 +4786,7 @@ void CVehicle::Func_7181a0() {
                         local_80.z = 0.0f;
                         local_1c = fVar1;
                         gFx.prt_splash->AddParticle(&local_74, &local_80, 0.0f, &local_d4, (-1.0f), 1.2f, 0.6f, false);
-                        local_c = (float)((int)local_c + -1);
-                    } while (local_c != 0.0);
+                    } while (--splashCount);
                 }
                 iVar6 = iVar6 + 1;
             } while (iVar6 < local_38);
@@ -5298,7 +5296,7 @@ LAB_0070eea4:
 
 // 0x70eff0
 void __fastcall DraftFunc_70ad60_70eff0(CVehicle* param_1) {
-    short sVar1;
+    int sVar1;
     int iVar2;
     bool bVar3;
     unsigned char bVar4;
@@ -8888,14 +8886,13 @@ void WaterCreature_c::Update(float param_2) {
     RwObject* rwo;
     RwMatrix* rwm;
     unsigned short wStep;
-    double fVar13;
     CColPoint colPoint;
-    CEntity* hitEntity; // the entity ProcessLineOfSight reports (never read here)
     tWaterCreatureInfo info;
     CVector local_40;
     CVector local_34;
     CVector local_28;
     CVector local_1c;
+    CEntity* hitEntity; // the entity ProcessLineOfSight reports (never read here)
     float local_10;
     float local_c;
     float local_8;
@@ -8905,10 +8902,10 @@ void WaterCreature_c::Update(float param_2) {
     info = gEntryTypes_94bbf8[(unsigned int)this->m_nCreatureType];
     if (follow != 0) {
         fobj = follow->m_pObject;
-        if (fobj->m_matrix == 0) {
-            pos = fobj->m_placement.GetPos();
-        } else {
+        if (fobj->m_matrix != 0) {
             pos = &fobj->m_matrix->pos;
+        } else {
+            pos = fobj->m_placement.GetPos();
         }
         local_1c.x = this->m_vecOffsetFromFollowed.x + pos->x;
         local_1c.y = this->m_vecOffsetFromFollowed.y + pos->y;
@@ -8924,13 +8921,10 @@ void WaterCreature_c::Update(float param_2) {
         local_34.x = local_1c.x - pos->x;
         local_10 = local_34.y;
         local_c = local_34.z;
-        fVar13 = (double)local_34.NormaliseAndMag();
-        local_10 = (float)fVar13;
+        local_10 = local_34.NormaliseAndMag();
         if (0.0 < local_10) {
-            fVar13 = (double)GetRadianAngleBetweenPoints_54cae0(local_34.x, local_34.y, 0, 0);
-            local_c = (float)fVar13;
-            fVar13 = (double)LimitAngle(local_c);
-            local_c = (float)fVar13;
+            local_c = GetRadianAngleBetweenPoints_54cae0(local_34.x, local_34.y, 0, 0);
+            local_c = LimitAngle(local_c);
             if (this->m_pObject->m_matrix == 0) {
                 this->m_pObject->m_placement.heading = local_c;
             } else {
@@ -8998,8 +8992,7 @@ void WaterCreature_c::Update(float param_2) {
         iVar7 = rand();
         local_8 = ((float)iVar7 / (float)32767.0) * 1.0 + 0.0;
         if (local_8 < info.params[7]) {
-            fVar13 = (double)RandomFloat(-3.1415927f, 3.1415927f);
-            this->m_fHeading = (float)fVar13;
+            this->m_fHeading = RandomFloat(-3.1415927f, 3.1415927f);
             turned = true;
         }
     }
@@ -9034,10 +9027,8 @@ void WaterCreature_c::Update(float param_2) {
         if (cVar4 == '\0') {
             this->m_bChangedDir = 0;
         } else {
-            fVar13 = (double)GetRadianAngleBetweenPoints_54cae0(colPoint.normal.x, colPoint.normal.y, 0, 0);
-            local_8 = (float)fVar13;
-            fVar13 = (double)LimitAngle(local_8);
-            this->m_fHeading = (float)fVar13;
+            local_8 = GetRadianAngleBetweenPoints_54cae0(colPoint.normal.x, colPoint.normal.y, 0, 0);
+            this->m_fHeading = LimitAngle(local_8);
             this->m_bChangedDir = 1;
         }
     }
@@ -9045,8 +9036,7 @@ void WaterCreature_c::Update(float param_2) {
     if (obj->m_matrix == 0) {
         local_c = obj->m_placement.heading;
     } else {
-        fVar13 = atan2((double)-obj->m_matrix->up.x, (double)obj->m_matrix->up.y);
-        local_c = (float)fVar13;
+        local_c = (float)atan2((double)-obj->m_matrix->up.x, (double)obj->m_matrix->up.y);
     }
     if (this->m_fHeading <= local_c + (float)3.1415927410125732) {
         if (this->m_fHeading < local_c - (float)3.1415927410125732) {
@@ -9087,8 +9077,7 @@ void WaterCreature_c::Update(float param_2) {
         local_28.x = local_1c.x - pos->x;
         local_10 = local_28.z;
         local_8 = local_28.y;
-        fVar13 = (double)local_28.NormaliseAndMag();
-        if (fVar13 < (double)5.0f) {
+        if (local_28.NormaliseAndMag() < 5.0f) {
             uVar5 = rand();
             local_8 = (float)uVar5 * (float)0.000030517578125;
             cVar4 = (char)((double)local_8 * -15.0);
@@ -9097,10 +9086,8 @@ void WaterCreature_c::Update(float param_2) {
             uVar5 = rand();
             int speedChangeTime = (int)RoundDraft((float)uVar5 * (float)0.000030517578125 * (float)2500.0);
             this->m_wSpeedChangeTotalTime = (unsigned short)speedChangeTime + 2000;
-            fVar13 = (double)GetRadianAngleBetweenPoints_54cae0(local_28.x, local_28.y, 0, 0);
-            local_8 = (float)fVar13;
-            fVar13 = (double)LimitAngle(local_8);
-            local_10 = (float)fVar13;
+            local_8 = GetRadianAngleBetweenPoints_54cae0(local_28.x, local_28.y, 0, 0);
+            local_10 = LimitAngle(local_8);
             cVar4 = (char)this->m_nCreatureType;
             this->m_fHeading = local_10;
             local_8 = local_10;

@@ -421,9 +421,9 @@ void Func_54e9a0() {
             gCamera.ProcessFade();
         }
     }
-    int a = g_ccef37;
-    if (!a)
+    if (!g_ccef37)
         return;
+    int a = g_ccef37;
     CRGBA c;
     if (gCamera.m_bFadeTargetIsSplashScreen) {
         c.r = c.g = c.b = c.a = 0;
@@ -433,7 +433,7 @@ void Func_54e9a0() {
         c.r = (unsigned char)(((unsigned char)g_ccef34 * a) / a);
         c.g = (unsigned char)(((unsigned char)g_ccef35 * a) / a);
         c.b = (unsigned char)(((unsigned char)g_ccef36 * a) / a);
-        c.a = (unsigned char)a;
+        c.a = (unsigned char)(a < 0 ? 0 : a); // a is never negative; the original's compare is kept for its shape
     }
     CRect r;
     r.left = -5.0f;

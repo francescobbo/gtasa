@@ -207,9 +207,9 @@ void Func_499910() {
     CVector local_14;
     int local_8;
 
+    uVar3 = 0x216;
     rec = ScriptSearchLightArray; // the original's pointer is biased to +0x44 (0xb0c704)
     local_8 = 8;
-    uVar3 = 0x216;
     do {
         if (rec->m_bUsed != '\0') {
             pvVar5 = rec->m_AttachedEntity;
@@ -232,8 +232,7 @@ void Func_499910() {
                 local_14.x = pfVar2->x + pfVar1->x;
                 local_14.y = pfVar2->y + pfVar1->y;
                 local_14.z = pfVar2->z + pfVar1->z;
-                CVector lv = CVector(local_14.x, local_14.y, local_14.z);
-                Func_6fa220(uVar3, lv, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
+                Func_6fa220(uVar3, local_14, rec->m_Target, rec->m_fTargetRadius, 1.0f, rec->m_bClipIfColliding, rec->m_bEnableShadow, &rec->m_TargetSpot, &rec->vf64, &rec->vf70, 1, rec->m_fBaseRadius, 0.0f, 0.0f, 1.0f);
             }
         }
         rec = rec + 1;
