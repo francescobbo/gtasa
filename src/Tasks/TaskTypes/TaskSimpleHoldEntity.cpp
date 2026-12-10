@@ -564,7 +564,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         float speed = (b == 1) ? -8.0f : -4.0f;
         if (m_DuckAnim) {
             CAnimBlendAssociation* p = m_DuckAnim;
-            if (p->blendAmount > 0.0f && p->blendDelta > 0.0f) {
+            if (p->blendAmount > 0.0f && p->blendDelta >= 0.0f) { // >= as the original (0x6c0515): a fully blended in anim has delta 0
                 if ((p->flags >> 4) & 1)
                     p->blendDelta = speed;
                 CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, -speed);
@@ -577,7 +577,7 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         }
         if (m_MoveAnim) {
             CAnimBlendAssociation* p = m_MoveAnim;
-            if (p->blendAmount > 0.0f && p->blendDelta > 0.0f &&
+            if (p->blendAmount > 0.0f && p->blendDelta >= 0.0f &&
                 (b == 1 || taskType14 == 0x38 || taskType14 == 0x3a)) {
                 p->blendDelta = speed;
                 p->flags &= 0xfffe;
