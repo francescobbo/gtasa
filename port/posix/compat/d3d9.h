@@ -122,6 +122,7 @@ typedef struct _D3DCAPS9 {
     DWORD VertexTextureFilterCaps, MaxVShaderInstructionsExecuted, MaxPShaderInstructionsExecuted;
     DWORD MaxVertexShader30InstructionSlots, MaxPixelShader30InstructionSlots;
 } D3DCAPS9;
+#define D3DDTCAPS_DEC3N 0x00000080L  // d3d9caps.h
 
 // SDK value types of the interfaces below (d3d9types.h layouts; HMONITOR, RGNDATA, the patch infos by pointer only)
 typedef struct _D3DMATRIX { float m[4][4]; } D3DMATRIX;

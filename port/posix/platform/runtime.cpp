@@ -50,7 +50,9 @@ static std::string ResolveCase(const std::string& path) {
             std::string dir = out.empty() ? "." : out;
             std::string probe = out + part;
             if (access(probe.c_str(), F_OK) != 0) {
-                auto it = dirs.find(dir);
+                std::string key = dir;  // relative folders depend on the cwd, which the game changes
+                if (dir[0] != '/') { char cwd[4096]; if (getcwd(cwd, sizeof cwd)) key = std::string(cwd) + "/" + dir; }
+                auto it = dirs.find(key);
                 if (it == dirs.end()) {
                     std::map<std::string, std::string> names;
                     if (DIR* d = opendir(dir.c_str())) {
@@ -61,7 +63,7 @@ static std::string ResolveCase(const std::string& path) {
                         }
                         closedir(d);
                     }
-                    it = dirs.emplace(dir, std::move(names)).first;
+                    it = dirs.emplace(key, std::move(names)).first;
                 }
                 std::string l = part;
                 for (char& c : l) c = (char)tolower((unsigned char)c);
