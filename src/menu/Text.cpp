@@ -179,7 +179,14 @@ void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6
             if (gPreviousBriefs[i].m_nNumber[0] == n1 && gPreviousBriefs[i].m_nNumber[1] == n2 && gPreviousBriefs[i].m_nNumber[2] == n3 && gPreviousBriefs[i].m_nNumber[3] == n4 && gPreviousBriefs[i].m_nNumber[4] == n5 && gPreviousBriefs[i].m_nNumber[5] == n6 && gPreviousBriefs[i].m_pText == text && gPreviousBriefs[i].m_pString == str)
                 return;
             i++;
+#ifdef GTA_PORT
+        // The original reads gPreviousBriefs[20] here, the first timer's text next to the array, which ends the loop
+        // the same way. That is a read past the array: clang takes i < 20 from it, drops the `i == 0x14` test below
+        // and the shift writes gPreviousBriefs[20], over the first timer message.
+        } while (i < 0x14 && gPreviousBriefs[i].m_pText);
+#else
         } while (gPreviousBriefs[i].m_pText);
+#endif
         if (i) {
             short j = i - 1;
             if (i == 0x14)
