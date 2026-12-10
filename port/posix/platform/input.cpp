@@ -4,7 +4,7 @@
 // DirectInput enumerates none and XInput reports none (user32_dx.cpp).
 //
 // GTA_AUTOKEYS="wait:8000,enter,wait:1500,enter" (as tools/exe/runtime.c): scripted key presses posted as the same
-// messages; wait:N in ms (the clock starts at the first message poll), a key is held 100 ms, key*N for N ms;
+// messages (lmb / rmb: the mouse buttons); wait:N in ms (the clock starts at the first message poll), a key is held 100 ms, key*N for N ms;
 // enter, esc, space, up, down, left, right, single letters a-z.
 #include "platform.h"
 
@@ -149,6 +149,7 @@ struct AutoStep {
 const UINT kAutoSave = 0x10000;  // not a key: the F9 debug save
 const UINT kAutoPass = 0x10001;  // not a key: the F10 mission pass
 const UINT kAutoTeleport = 0x10002;  // not a key: tp:x,y,z
+const UINT kAutoMouseButton = 0x10010;  // not a key: lmb / rmb (+ the DirectInput button index)
 std::vector<AutoStep> gAuto;
 size_t gAutoNext;
 Uint64 gAutoStart;
@@ -193,6 +194,11 @@ void ParseAutoKeys() {
             gAuto.push_back({t, 0, false, false, atoi(tok.c_str() + 3)});
             continue;
         }
+        if (tok == "lmb+" || tok == "lmb-" || tok == "rmb+" || tok == "rmb-") {  // one button down or up, no time passes
+            UINT b = kAutoMouseButton + (tok[0] == 'l' ? 0 : 1);
+            gAuto.push_back({t, b, false, tok[3] == '-', 0});
+            continue;
+        }
         int hold = 100;
         size_t star = tok.find('*');
         if (star != std::string::npos) {
@@ -201,6 +207,7 @@ void ParseAutoKeys() {
         }
         UINT vk = 0;
         bool ext = false;
+        if (tok == "lmb" || tok == "rmb") vk = kAutoMouseButton + (tok == "lmb" ? 0 : 1);  // lmb*N: the left button held N ms
         for (auto& n : names)
             if (tok == n.name) vk = n.vk, ext = n.ext;
         if (!vk && tok.size() == 1 && tok[0] >= 'a' && tok[0] <= 'z') vk = (UINT)(tok[0] - 'a' + 'A');
@@ -239,6 +246,11 @@ void RunAutoKeys() {
         if (!a.vk) {
             fprintf(stderr, "[port] AUTOKEYS mouse %+d\n", a.mx);
             gMouseDx += (float)a.mx;
+            continue;
+        }
+        if (a.vk >= kAutoMouseButton && a.vk < kAutoMouseButton + 8) {
+            fprintf(stderr, "[port] AUTOKEYS mouse button %u %s\n", a.vk - kAutoMouseButton, a.up ? "up" : "down");
+            gMouseButtons[a.vk - kAutoMouseButton] = a.up ? 0 : 0x80;
             continue;
         }
         fprintf(stderr, "[port] AUTOKEYS vk 0x%x %s\n", a.vk, a.up ? "up" : "down");
