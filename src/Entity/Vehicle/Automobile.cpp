@@ -5113,7 +5113,7 @@ bool CAutomobile::SetUpWheelColModel(CColModel* colModel) {
     colModel->m_boundSphere.m_radius = col->m_boundSphere.m_radius;
     CMatrix mat;
     memset(&mat, 0, sizeof(mat));
-    CColSphere* spheres = (CColSphere*)colData->m_pLines; // sic: the code reads +0x10 of the col data as the sphere array
+    CColSphere* spheres = colData->m_pSpheres; // +8 of the col data (0x6d0db1: mov ecx,[edi+8]); a draft read +0x10 (the lines) and crashed
     float rFront = mi->m_fWheelSizeFront * (float)0.5;
     float rRear = mi->m_fWheelSizeRear * (float)0.5;
     mat.Attach(&this->m_aCarNodes[5]->modelling, false);

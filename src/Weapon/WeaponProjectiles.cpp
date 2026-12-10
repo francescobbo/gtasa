@@ -148,7 +148,7 @@ bool Func_76cee0(CEntity* p1, int p2, float p3, float p4, float p5, float p6, fl
     if (g_d150f8[0].active) {
         char* pc = &g_d150f8[0].active;
         do {
-            if ((intptr_t)pc > 0xd1624f) break; // sic: the scan stops at the table end
+            if (pc >= &g_d150f8[0].active + 0x1130) break; // sic: the scan stops at 0xd16250 = past the table end (relative: a normal build lays the table elsewhere)
             pc += 0x2c;
             i++;
         } while (*pc);

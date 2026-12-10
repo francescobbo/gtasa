@@ -1,6 +1,6 @@
 # Handoff
 
-## COMPLETED 2026-12-10: 10,000 MATCH milestone and partial-path cleanup
+## COMPLETED 2026-12-10: 10,001 MATCHes, partial-path cleanup, commit/push
 
 - Full comparison reaches 10000/14718, +48/-0 from 9952; all starting matches
   retained. New gains are aligned three-byte ECX-to-EAX leaf entries with
@@ -23,10 +23,14 @@
   globally unknown (unchanged); declcheck 0 dangerous; vtables/ABI 0 fatal;
   alias WRITE 0; cached unchanged layouts 0 TOO SMALL/member/new. 137 tool tests
   pass; runtime compiles with the retired symbol absent; diff check clean.
-- User requested commit/push immediately. The accumulated matching, call-audit,
-  ownership and cleanup work is staged with explicit paths; local Wine keeper
-  and lock files are excluded. Upstream gameplay commit 292c1cf3 must be
-  preserved when integrating the push. No game run in this round.
+- User requested commit/push immediately. Accumulated matching, call-audit,
+  ownership and cleanup work is committed. Upstream gameplay commit 292c1cf3
+  is integrated: keep our previously differential-tested 6b4150 fight controller,
+  retain upstream 6b4900 weapon-control and other gameplay fixes. Post-merge full
+  comparison and relocation set reach 10001/14718 (+6129f0, no losses from 10000),
+  39255 relocations verified / 0 mismatch / 1872 unknown; declcheck 0 dangerous.
+  Seven changed source units recompiled, unchanged private objects reused with
+  source/header hash checks. Local Wine keeper/lock files are excluded. No game run.
 
 ## COMPLETED 2026-12-10: user's round of 200 additional MATCHes
 

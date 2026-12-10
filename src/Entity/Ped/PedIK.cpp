@@ -835,7 +835,7 @@ void ProcessPedGroups() {
             continue;
         g->membership.Process();
         g->intel.Process();
-        if (g->membership.CountFollowers() == 0 && gPedGroupActive[i]) {
+        if (g->membership.CountMembers() == 0 && gPedGroupActive[i]) { // followers and leader (0x612160 inlined): a leader alone keeps the group
             gPedGroupActive[i] = 0;
             g->membership.Flush();
             g->intel.Flush();

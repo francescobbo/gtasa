@@ -637,6 +637,8 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(CPedGroup
 
 // 0x6129f0
 CPedGroupIntelligence::CPedGroupIntelligence() {
+    field_298 = -1;
+    field_29c = -1;
     for (int i = 0; i < 8; i++) {
         pairs_c[i].ped = 0;
         pairs_c[i].task = 0;
