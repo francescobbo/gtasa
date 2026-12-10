@@ -149,6 +149,14 @@ extern "C" void gta_missing_at(unsigned addr, const char* what) {
 // (port::Path). A read without 'b' is MSVC's text mode: CR LF reads as LF and Ctrl-Z ends the file (the data files
 // have CR LF lines; 0x5d6a50 counts PedEvent.txt's lines and skips only empty ones). The converted file is read
 // from memory (funopen); writes and binary reads are libc's.
+#ifndef __APPLE__
+// The executable's fopen and realloc bind every shared library of the process too (Mesa, NVIDIA's EGL, SDL): only
+// callers inside the executable get the game's behaviour.
+extern "C" char __executable_start, etext;
+static inline bool FromExecutable(void* returnAddress) { return returnAddress >= (void*)&__executable_start && returnAddress < (void*)&etext; }
+#else
+static inline bool FromExecutable(void*) { return true; }
+#endif
 namespace {
 struct TextFile {
     std::string data;
@@ -177,7 +185,7 @@ int TextClose(void* c) {
 extern "C" FILE* fopen(const char* name, const char* mode) {
     using Fopen = FILE* (*)(const char*, const char*);
     static Fopen real = (Fopen)dlsym(RTLD_NEXT, "fopen");
-    if (!name || !mode) return real(name, mode);
+    if (!name || !mode || !FromExecutable(__builtin_return_address(0))) return real(name, mode);
     std::string path = port::Path(name);
     static const bool fileLog = getenv("GTA_FILELOG") && *getenv("GTA_FILELOG") == '1';  // failed opens to stderr
     if (fileLog && access(path.c_str(), F_OK) != 0) fprintf(stderr, "[port] fopen: no file %s (%s)\n", name, path.c_str());
@@ -223,8 +231,13 @@ extern "C" FILE* fopen(const char* name, const char* mode) {
 // size class), so the executable's realloc keeps a block that already has the room.
 extern "C" void* realloc(void* p, size_t n) {
     using Realloc = void* (*)(void*, size_t);
+#if defined(__SANITIZE_ADDRESS__)
+    extern void* __interceptor_realloc(void*, size_t);  // the sanitizer's allocator owns the blocks (GTA_ASAN)
+    static Realloc real = (Realloc)&__interceptor_realloc;
+#else
     static Realloc real = (Realloc)dlsym(RTLD_NEXT, "realloc");
-    if (p && n && n <= malloc_size(p)) return p;
+#endif
+    if (p && n && FromExecutable(__builtin_return_address(0)) && n <= malloc_size(p)) return p;
     return real(p, n);
 }
 
