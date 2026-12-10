@@ -94,9 +94,7 @@ void CPed::Func_5fabf0(float a0) { m_vecTurnSpeed.y = a0; }
 
 // 0x5fac00
 float CPed::Func_5fac00(float a0) {
-    a0 += m_vecTurnSpeed.y;
-    m_vecTurnSpeed.y = a0;
-    return a0;
+    return m_vecTurnSpeed.y += a0;
 }
 
 // 0x5fac50
@@ -211,11 +209,14 @@ bool CPed::CanBeRemoved() {
     CPed* player = (CPed*)FindPlayerPed(-1);
     if (gPedGroups[player->m_playerData->m_nPlayerGroup].membership.IsFollower(this))
         return false;
-    switch (m_createdBy) {
-        case 2:
-        case 3:
-            return false;
-    }
+    unsigned int created = (unsigned char)m_createdBy;
+    if (--created == 0)
+        goto return_true;
+    if (--created == 0)
+        return false;
+    if (--created == 0)
+        return false;
+return_true:
     return true;
 }
 
@@ -224,14 +225,14 @@ RpAtomic* AtomicRemoveAnimFromSkin(RpAtomic* a, void* d);                       
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
 // 0x5fb220
 bool CPed::CanBeDeleted() {
-    // sic: retail decrements the zero-extended creation-source byte through its cases.
     unsigned int created = (unsigned char)m_createdBy;
     if (--created == 0)
         goto return_true;
     if (--created == 0)
-        return false;
+        goto return_false;
     if (--created != 0)
         goto return_true;
+return_false:
     return false;
 return_true:
     return true;
@@ -244,7 +245,8 @@ void CPed::RemoveHeadClump() {
         return;
     GetClumpModelInfo((RpClump*)clump)->RemoveRef();
     void* a = GetFirstAtomic(m_pGogglesObject);
-    if (a && RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0)
+    bool hasSkin = a ? (RpSkinGeometryGetSkin(((RpAtomic*)a)->geometry) != 0) : false;
+    if (hasSkin)
         RpClumpForAllAtomics((RpClump *)m_pGogglesObject, AtomicRemoveAnimFromSkin, 0);
     RpClumpDestroy((RpClump *)m_pGogglesObject);
     m_pGogglesObject = 0;
@@ -311,7 +313,7 @@ float CPed::GetBikeRidingSkill() {
     if (this->m_playerData) {
         skill = (float)(Func_56f540(0xe5) / 1000.0);
         if (skill > 1.0)
-            skill = 1.0f;
+            return 1.0f;
     } else if (m_createdBy == 2)
         skill = 1.0f;
     return skill;
@@ -474,7 +476,8 @@ float CPed::GetWalkAnimationSpeed() {
     short count = sequence->numFrames;
     if (count > 0) {
         char* frames = sequence->frames;
-        char* last = (sequence->flags & 2) ? frames + (count - 1) * 0x20 : frames + (count - 1) * 0x14;
+        int idx = count - 1;
+        char* last = ((sequence->flags >> 1) & 1) ? frames + idx * 0x20 : frames + idx * 0x14;
         // The original rounds the component and each arithmetic result to float.
         // last / frames: trans.y of a KeyFrameTrans (0x20 stride) when the flags have 2; without it the
         // 0x14-stride frames are read at the same +0x18 (the original's bytes, kept)

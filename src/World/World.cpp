@@ -2394,7 +2394,7 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
 
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 bool IsGlassBreakable(CEntity* e);                                                                                                                 // 0x4a3130
-int Func_4a3410(CEntity* e);                                                                                                                        // 0x4a3410 the glass's alpha
+unsigned char Func_4a3410(CEntity* e);                                                                                                                      // 0x4a3410 the glass's alpha
 void Func_4a3340(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
 short gAlphaStep = 8; // 0x9408a0 alpha step
 // glass objects within radius of pos: out = the last one's matrix up vector, alpha raised by the

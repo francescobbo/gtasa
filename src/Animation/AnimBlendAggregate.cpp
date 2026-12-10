@@ -2612,8 +2612,10 @@ void RtAnimBlendKeyFrameApply(void* result, void* voidIFrame) {
 // does the clump have anim blend data with frames (numFrames at +0x8)?
 // 0x4e0670
 bool Func_4e0670(RwObject* clump) {
-    CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
-    return d && d->numFrames;
+    if (*RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim) &&
+        (*RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim))->numFrames)
+        return true;
+    return false;
 }
 
 // 0x4e06a0
@@ -2864,12 +2866,13 @@ bool CAnimBlendNode::UpdateTime() {
 
 // 0x4db9f0
 void CAnimBlendAssociation::UpdateTimeStep(float timeStep, float timeScale) {
-    if ((unsigned char)flags & 1) {
-        if (!((unsigned char)flags & 0x20)) {
-            this->timeStep = speed * timeStep;
-            return;
-        }
+    if ((flags & 1) == 0)
+        return;
+    if ((flags >> 5) & 1) {
         this->timeStep = hier->totalTime * timeScale * timeStep;
+    } else {
+        timeScale = speed;
+        this->timeStep = timeScale * timeStep;
     }
 }
 

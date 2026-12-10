@@ -1072,14 +1072,13 @@ void Func_4a30a0() {
 // model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
 // atomic model with flag bits 11-14 == 6 and without bit 15 (on the atomic info)
 // 0x4a3130
-bool IsGlassBreakable(CEntity* e) {
+int IsGlassBreakable(CEntity* e) {
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-    if (mi->GetRwModelType() == 1) {
-        if ((mi->m_nFlags & 0x7800) == 0x3000 && !(((CBaseModelInfo*)mi->AsAtomicModelInfoPtr())->m_nFlags & 0x8000))
-            return true;
-        return false;
-    }
-    return false;
+    if (mi->GetRwModelType() != 1)
+        return 0;
+    if ((mi->m_nFlags & 0x7800) == 0x3000 && !(((CBaseModelInfo*)mi->AsAtomicModelInfoPtr())->m_nFlags & 0x8000))
+        return 1;
+    return 0;
 }
 
 // 0x4a31b0
@@ -1532,7 +1531,7 @@ void CFx::Func_4a4ef0(RwMatrix* param_1, CVector* param_2, CVector* param_3) {
     param_1->right.y = fVar3;
     fVar4 = param_1->up.y * 0.0 - *pfVar1 * 0.0;
     param_1->right.z = fVar4;
-    param_1->at.x = param_1->up.z * fVar3 - fVar4 * param_1->up.y;
+    param_1->at.x = param_1->up.z * fVar3 - param_1->up.y * fVar4;
     param_1->at.y = fVar4 * *pfVar1 - param_1->up.z * fVar2;
     param_1->at.z = param_1->up.y * fVar2 - fVar3 * *pfVar1;
     RwMatrixUpdate(param_1);
@@ -2341,33 +2340,19 @@ template int ObjectPool<CStuntJump>::GetIndex(CStuntJump* p);
 
 // 0x4a2f00
 void Func_4a2f00() {
-    int* piVar1;
-    int iVar4;
-
-    piVar1 = &gPool_b120b8->size;
-    iVar4 = 0;
-    if (0 < *piVar1) {
-        do {
-            gPool_b120b8->flags[iVar4].id = 0; // sic: the flag byte is or-ed, then and-ed, with 0x80: it ends as 0x80
-            gPool_b120b8->flags[iVar4].free = 1;
-            iVar4 = iVar4 + 1;
-        } while (iVar4 < *piVar1);
-    }
+    ((CStuntJumpPool*)gPool_b120b8)->ResetFlags();
     gUSJCurrent_b120bc = 0;
     gUSJLanded_b120c1 = 0;
     gUSJTimer_b120c4 = 0;
     gUSJState_b120c8 = 0;
     gUSJCount = 0;
     gUSJDone_b120d0 = 0;
-    return;
 }
 
 // 0x4a39a0
 unsigned int Func_4a39a0(float param_1) {
-    if (((float)60.0 < param_1) && (param_1 < 1.5e+02f)) {
-        return 1;
-    }
-    if (((float)240.0 < param_1) && (param_1 < 3.3e+02f)) {
+    if ((((float)60.0 < param_1) && (param_1 < 1.5e+02f)) ||
+        (((float)240.0 < param_1) && (param_1 < 3.3e+02f))) {
         return 1;
     }
     return 2;
@@ -2635,46 +2620,34 @@ int Func_4a0ca0(int param_1) {
     return -1;
 }
 
+static inline int FindShopItem_4a0(int key) {
+    for (int i = 0; i < g_b12014_4a2; i++) {
+        if (g_b0ff38_ent[i].id == key)
+            return i;
+    }
+    return -1;
+}
+
 // 0x4a0d60
 unsigned int Func_4a0d60(int param_1, int param_2) {
-    int iVar1;
-    ShopLayoutEntry* piVar2;
-
-    iVar1 = 0;
-    if (0 < g_b12014_4a2) {
-        piVar2 = g_b0ff38_ent;
-        do {
-            if (piVar2->id == param_1) goto LAB_004a0d87;
-            iVar1 = iVar1 + 1;
-            piVar2 = piVar2 + 1;
-        } while (iVar1 < g_b12014_4a2);
+    int iVar1 = FindShopItem_4a0(param_1);
+    unsigned int ret = 0;
+    switch (param_2) {
+        case 0:
+            ret = g_b0ff38_ent[iVar1].field_8;
+            break;
+        case 1:
+            ret = g_b0ff38_ent[iVar1].field_c;
+            break;
     }
-    iVar1 = -1;
-LAB_004a0d87:
-    if (param_2 == 0) {
-        return g_b0ff38_ent[iVar1].field_8;
-    }
-    if (param_2 == 1) {
-        return g_b0ff38_ent[iVar1].field_c;
-    }
-    return 0;
+    return ret;
 }
 
 // 0x4a11d0
 void Func_4a11d0() {
-    int iVar1;
-    unsigned int* puVar2;
-    unsigned int* puVar3;
-
-    puVar2 = (unsigned int*)gSavedClothes.field_0;
-    puVar3 = (unsigned int*)gPlayerInfos[(unsigned int)gPlayerIndex].m_ped->m_playerData->m_pPedClothesDesc->field_0;
-    for (iVar1 = 0x1e; iVar1 != 0; iVar1 = iVar1 + -1) {
-        *puVar3 = *puVar2;
-        puVar2 = puVar2 + 1;
-        puVar3 = puVar3 + 1;
-    }
+    memcpy(gPlayerInfos[(unsigned int)gPlayerIndex].m_ped->m_playerData->m_pPedClothesDesc->field_0,
+           gSavedClothes.field_0, 0x78);
     g_b0eac1_4a2 = 0;
-    return;
 }
 
 // 0x4a1dc0
@@ -3013,8 +2986,7 @@ float AudioFloatAbs(float); // 0x4e1ac0
 
 // 0x4a7bd0
 float Func_4a7bd0(float arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x4e1ac0.
-    return AudioFloatAbs(arg0);
+    return (float)fabs(arg0);
 }
 
 float g_91521c_tbl[7] = {1.0f, 1.0f, 1.0f, 1.2f, 0.0003125f, 0.02f, 27.777779f}; // 0x91521c
@@ -3034,12 +3006,13 @@ int Func_4a0cd0(int key) {
     if (0 < g_b12014_4a2) {
         ShopLayoutEntry* p = g_b0ff38_ent;
         do {
-            if (p->id == key) break;
+            if (p->id == key) goto found;
             i++;
             p++;
         } while (i < g_b12014_4a2);
     }
-    if (i == g_b12014_4a2) i = -1;
+    i = -1;
+found:
     return (int)(g_b0ff38_ent[i].field_4 * g_91521c_tbl[g_c3099c]); // 0x853e30 is _ftol, not sqrt
 }
 
@@ -3221,16 +3194,10 @@ void Func_4a1850_lb8(const char* name) {
 
 // 0x4a3410
 // the glass's alpha: the entity's RW object (if any) decides, else the pre-render list's byte
-int Func_4a3410(CEntity* e) {
+unsigned char Func_4a3410(CEntity* e) {
     if (e->m_rwObject)
-        return Func_766a40(e->m_rwObject);
-    int i = gPreRenderCount;
-    while (i != 0) {
-        i--;
-        if (gTagDesc[i].Entity == e)
-            return gTagDesc[i].Alpha;
-    }
-    return gTagDesc[0].Alpha; // sic: falls back to entry 0 when not found
+        return (unsigned char)Func_766a40(e->m_rwObject);
+    return FindPreRender_4a31(e)->Alpha; // sic: dereferences null when not found
 }
 
 // 0x4a7b60

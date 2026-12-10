@@ -236,11 +236,12 @@ unsigned char CTrainNode::GetLightingFromCollision() {
     p.z = (float)(z * 0.125 + 1.0);
     CColPoint colPoint;
     CEntity* e;
-    if (!ProcessVerticalLine(&p, -1000.0f, &colPoint, &e, 1, 0, 0, 0, 0, 0, 0))
-        return 0x48;
-    light = colPoint.field_24[1];
-    flags = 1;
-    return light;
+    if (ProcessVerticalLine(&p, -1000.0f, &colPoint, &e, 1, 0, 0, 0, 0, 0, 0)) {
+        light = colPoint.field_24[1];
+        flags = 1;
+        return light;
+    }
+    return 0x48;
 }
 
 RwFrame* BikeClumpNodes(RwObject* clump, RwFrame** nodes); // 0x4cf4a0
@@ -425,9 +426,10 @@ void __fastcall Func_706b10(CTrain* train) {
 // removes every train (+0x590 == 6) with +0x5b8 bit 5 set, except the player's vehicle
 // 0x706ce0
 void Func_706ce0() {
-    for (int i = gVehiclePool->size; i != 0;) {
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
+    for (int i = pool->size; i != 0;) {
         i--;
-        CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
+        CVehiclePoolSlot* v = pool->GetAt(i);
         if (!v || v->m_nVehicleType != 6)
             continue;
         if (v != FindPlayerVehicle(-1, false) && (((CTrain*)v)->field_5b8 & 0x20)) {
@@ -478,9 +480,10 @@ void Func_706d60() {
 // every train other than the player's vehicle loses +0x5b8 bit 5
 // 0x706e20
 void Func_706e20() {
-    for (int i = gVehiclePool->size; i != 0;) {
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
+    for (int i = pool->size; i != 0;) {
         i--;
-        CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
+        CVehiclePoolSlot* v = pool->GetAt(i);
         if (!v || v->m_nVehicleType != 6)
             continue;
         if (v != FindPlayerVehicle(-1, false))
@@ -942,7 +945,7 @@ void MarkEntitiesForPlayback_705fa0(CPtrNodeDouble** list, CPhysical* vehicle) {
         if (entity == vehicle)
             continue;
         entity->m_physicalFlags |= 0x800;
-        if ((entity->m_typeStatus & 7) == 4 && (entity->m_flags & 0x40004)) {
+        if ((entity->m_typeStatus & 7) == 4 && ((entity->m_flags & 4) || (entity->m_flags & 0x40000))) {
             int model = entity->m_modelIndex;
             if (model == gModel_93ff50 || model == gModel_93ff54 ||
                 model == gModel_93ff58) {
@@ -1600,12 +1603,11 @@ CTrain* Func_706150(CTrain* param_1) {
 }
 
 // 0x706170
-void Func_706170(CTrain* param_1) {
-    CTrain* iVar1;
-
-    for (iVar1 = param_1->m_pPrevCarriage; iVar1 != 0; iVar1 = iVar1->m_pPrevCarriage) {
+CTrain* Func_706170(CTrain* param_1) {
+    while (param_1->m_pPrevCarriage != 0) {
+        param_1 = param_1->m_pPrevCarriage;
     }
-    return;
+    return param_1;
 }
 
 // 0x706190
@@ -1742,14 +1744,13 @@ void CTrain::Teleport(CVector pos, char param_5) {
 
 // 0x706660
 bool CTrain::IsInTunnel() {
-    CVector* pos;
     CColPoint colPoint;
     CEntity* hit;
-
-    pos = &m_matrix->pos; // sic: matrix + 0x30 is formed before the null test, as in the original
-    if (m_matrix == 0)
-        pos = m_placement.GetPos();
-    return ProcessVerticalLine(pos, (float)(pos->z + 100.0), &colPoint, &hit, true, false, false, false, false, false, 0);
+    if (ProcessVerticalLine(m_matrix ? &m_matrix->pos : m_placement.GetPos(),
+                            (float)((m_matrix ? &m_matrix->pos : m_placement.GetPos())->z + 100.0),
+                            &colPoint, &hit, true, false, false, false, false, false, 0))
+        return true;
+    return false;
 }
 
 // 0x705b50

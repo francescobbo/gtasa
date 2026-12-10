@@ -545,8 +545,8 @@ CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed* p, char a, char b, char c, 
     m_GiveUpDist = r;
     m_IsLeader = a;
     field_15 = b;
-    m_Partner = p;
     field_16 = c;
+    m_Partner = p;
     m_PrevSide = 0;
     if (p)
         p->RegisterReference((CEntity**)&m_Partner);
@@ -1162,12 +1162,7 @@ CTask* CTaskComplexWalkAlongsidePed::CreateNextSubTask(CPed* p) {
 
 // 0x6ae160
 void CTaskComplexPartner::Func_6ae160(CIntTriple* out) {
-    CIntTriple* t = (CIntTriple*)field_14; // the name area read as three ints
-    out->field_0 = t->field_0;
-    int a = t->field_4;
-    int b = t->field_8;
-    out->field_4 = a;
-    out->field_8 = b;
+    *out = *(CIntTriple*)field_14;
 }
 
 // 0x6ae660
@@ -1182,13 +1177,9 @@ void CTaskComplexPartner::Func_6ae660(unsigned char p0) {
 // 0x6ae5d0
 bool CTaskComplexPartner::Func_6ae5d0(CPed* a0) {
     if (m_partner) {
-        CPedIntelligence* intel = m_partner->m_intelligence;
-        CTask* task = (&intel->m_TaskMgr)->FindActiveTaskByType(m_taskId);
-        if (task) {
-            CPed* owner = ((CTaskComplexPartner*)task)->m_partner;
-            if (owner == a0)
-                return true;
-        }
+        CTaskComplexPartner* task = (CTaskComplexPartner*)m_partner->m_intelligence->m_TaskMgr.FindActiveTaskByType(m_taskId);
+        if (task && task->m_partner == a0)
+            return true;
     }
     return false;
 }

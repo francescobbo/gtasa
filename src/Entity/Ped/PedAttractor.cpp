@@ -124,7 +124,7 @@ unsigned char CMaskedByteArray::Func_606530(int a0) { return field_4[a0] & 127; 
 
 // 0x606940 target: ??$addressof@QAVCPed@@@std@@YAPBQAVCPed@@ABQAV1@@Z
 
-static inline float RandRange_606(float lo, float hi) { return (hi - lo) * (float)(rand() / 32767.0) + lo; }
+static inline float RandRange_606(float lo, float hi) { return (float)(rand() / 32767.0) * (hi - lo) + lo; }
 // 0x606980
 bool CPedAttractor::IsRegisteredWithPed(CPed* ped) {
     int n = field_10 - field_c;
@@ -182,7 +182,7 @@ void CPedAttractor::ComputeAttractHeading(int a0, float* a1) {
     float* out = a1;
     *out = GetRadianAngleBetweenPoints_54cae0(v.x, v.y, 0.0f, 0.0f);
     if (a0)
-        *out += RandRange_606(-m_DeltaHeading, m_DeltaHeading);
+        *out = RandRange_606(-m_DeltaHeading, m_DeltaHeading) + *out;
 }
 
 // 0x606bb0
@@ -203,10 +203,9 @@ int CPedAttractor::Func_606bd0(CPed* ped) {
 
 // 0x606c10
 CPed* CPedAttractor::GetHeadOfQueue() {
-    std::vector<CPed*>& queue = Vec_1c(this);
-    if (queue.size() == 0)
-        return 0;
-    return queue[0];
+    if (GetQueueSize() != 0)
+        return field_1c[0];
+    return 0;
 }
 
 // 0x606c50
@@ -484,8 +483,8 @@ void Func_607cb0(CPedAttractorSlot* p) { gPedAttractorPool->Delete(p); }
 // 0x607cf0
 bool CPedAttractorManager::Func_607cf0(C2dEffectAttractor* fx) {
     switch (fx->type) {
-        case 0: return Func_606cc0(fx, &list_10);
         case 1: return Func_606cc0(fx, &list_00);
+        case 0: return Func_606cc0(fx, &list_10);
         case 2: return Func_606cc0(fx, &list_20);
         case 3: return Func_606cc0(fx, &list_30);
         case 4: return Func_606cc0(fx, &list_40);
@@ -1462,9 +1461,9 @@ void CPedShelterAttractor::ComputeAttractPos(int a0, CVector* a1) {
         return;
     CVector* d = Func_60b1c0(a0);
     CVector v;
-    v.x = d->x + m_Pos.x;
-    v.y = d->y + m_Pos.y;
-    v.z = d->z + m_Pos.z;
+    v.x = m_Pos.x + d->x;
+    v.y = m_Pos.y + d->y;
+    v.z = m_Pos.z + d->z;
     *a1 = v;
 }
 

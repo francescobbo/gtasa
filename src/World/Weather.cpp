@@ -155,7 +155,10 @@ bool Func_7587d0() {
             r.prev = 0;
         else
             r.prev = &gStencilShadowObjects[i - 1];
-        r.next = i == 63 ? 0 : &gStencilShadowObjects[i + 1];
+        if (i == 63)
+            r.next = 0;
+        else
+            r.next = &gStencilShadowObjects[i + 1];
     }
     return true;
 }
@@ -433,16 +436,15 @@ __declspec(noinline) void CStencilShadowObject::Release() {
         r->data = 0;
     }
     // MoveRec_759870(&gRecUsed_d0bba4, &gFreeRecs_d0bba0, r), written out: the original inlines it here
-    CStencilShadowObject* prev = r->prev;
-    if (!prev) {
+    if (!r->prev) {
         gRecUsed_d0bba4 = r->next;
-        if (r->next)
-            r->next->prev = 0;
+        if (gRecUsed_d0bba4)
+            gRecUsed_d0bba4->prev = 0;
     } else if (!r->next) {
-        prev->next = 0;
+        r->prev->next = 0;
     } else {
-        r->next->prev = prev;
-        prev->next = r->next;
+        r->next->prev = r->prev;
+        r->prev->next = r->next;
     }
     r->next = gFreeRecs_d0bba0;
     r->prev = 0;
@@ -468,16 +470,15 @@ void ReleaseAllRecs_75a0a0() {
             r->data = 0;
         }
         // MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r), inlined in the original
-        CStencilShadowObject* prev = r->prev;
-        if (!prev) {
+        if (!r->prev) {
             gRecUsed_d0bba4 = r->next;
-            if (r->next)
-                r->next->prev = 0;
+            if (gRecUsed_d0bba4)
+                gRecUsed_d0bba4->prev = 0;
         } else if (!r->next) {
-            prev->next = 0;
+            r->prev->next = 0;
         } else {
-            r->next->prev = prev;
-            prev->next = r->next;
+            r->next->prev = r->prev;
+            r->prev->next = r->next;
         }
         r->next = gFreeRecs_d0bba0;
         r->prev = 0;
@@ -635,16 +636,15 @@ void Func_75a4c0(char kind) {
                 r->data = 0;
             }
             // MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r), inlined in the original
-            CStencilShadowObject* prev = r->prev;
-            if (!prev) {
+            if (!r->prev) {
                 gRecUsed_d0bba4 = r->next;
-                if (r->next)
-                    r->next->prev = 0;
+                if (gRecUsed_d0bba4)
+                    gRecUsed_d0bba4->prev = 0;
             } else if (!r->next) {
-                prev->next = 0;
+                r->prev->next = 0;
             } else {
-                r->next->prev = prev;
-                prev->next = r->next;
+                r->next->prev = r->prev;
+                r->prev->next = r->next;
             }
             r->next = gFreeRecs_d0bba0;
             r->prev = 0;
@@ -833,8 +833,8 @@ void CWaterCannon::Update_NewInput(const CVector* a, const CVector* b) {
 
 // 0x75b090
 void InitScriptSounds() {
-    for (int i = 0; i < 3; i++) {
-        CWaterCannon* r = &gScriptSounds_d0c498[i];
+    CWaterCannon* r = gScriptSounds_d0c498;
+    for (int i = 0; i < 3; i++, r++) {
         r->m_nId = 0;
         r->m_nSectionsCount = 0;
         r->m_nCreationTime = gTimeMs;
@@ -1087,12 +1087,14 @@ void CWaterCannon::Func_75ba00() {
 // the three 0xd0c498 records: audio update, then the active ones
 // 0x75bf50
 void Func_75bf50() {
-    for (int i = 0; i < 3; i++) {
-        CWaterCannon* r = &gScriptSounds_d0c498[i];
+    CWaterCannon* r = gScriptSounds_d0c498;
+    int n = 3;
+    do {
         r->m_audio.ClearSplashInfo();
         if (r->m_nId)
             r->Func_75b290();
-    }
+        r++;
+    } while (--n);
 }
 
 extern float gTimeStep;            // 0xc0fd50
@@ -2451,21 +2453,21 @@ void AddMirrorZone(const CVector* c, float ax, float ay, float zb, float bx, flo
 // The cull-zone attribute bits in effect at the player / camera (0xd13770, 0xd13774; cleared by
 // 0x75fe80 through int views), one accessor per bit.
 // 0x760840
-bool Func_760840() { return ((g_d13770 & 1) != 0); }
+bool Func_760840() { return ((unsigned char)g_d13770 & 0x1) ? true : false; }
 // 0x760850
-bool Func_760850() { return ((g_d13770 & 0x2) != 0); }
+bool Func_760850() { return ((unsigned char)g_d13770 & 0x2) ? true : false; }
 // 0x760880
 bool Func_760880() { return ((g_d13770 & 0x100) != 0) ? true : false; }
 // 0x7608a0
-bool Func_7608a0() { return ((g_d13770 & 0x8000) != 0); }
+bool Func_7608a0() { return ((g_d13770 & 0x8000) != 0) ? true : false; }
 // 0x7608b0
-bool Func_7608b0() { return ((g_d13770 & 0x400) != 0); }
+bool Func_7608b0() { return ((g_d13770 & 0x400) != 0) ? true : false; }
 // 0x7608d0
-bool WheelEffectsInterior() { return ((gUnderWaterFlags_75d & 0x8) != 0); }
+bool WheelEffectsInterior() { return ((unsigned char)gUnderWaterFlags_75d & 0x8) ? true : false; }
 // 0x7608e0
-bool PlayerNoRain() { return ((g_d13770 & 0x8) != 0); }
+bool PlayerNoRain() { return ((unsigned char)g_d13770 & 0x8) ? true : false; }
 // 0x7608f0
-bool DoExtraAirResistanceForPlayer() { return ((g_d13770 & 0x4000) != 0); }
+bool DoExtraAirResistanceForPlayer() { return ((g_d13770 & 0x4000) != 0) ? true : false; }
 // 0x760900
 bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, float p7, float p8,
                  float p9, float p10) {
@@ -2557,11 +2559,9 @@ CStencilShadowObject* FindOrTakeRec_75a570(CEntity* id, int kind, bool search) {
             if (r->id == id)
                 return r;
     CStencilShadowObject* f = gFreeRecs_d0bba0;
-    if (!f)
-        return 0;
-    if (!f->Init_759f90(id, kind))
-        return 0;
-    return f;
+    if (f && f->Init_759f90(id, kind))
+        return f;
+    return 0;
 }
 
 // 0x75a5c0

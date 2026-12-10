@@ -556,10 +556,9 @@ CTask* CTaskComplexSequence::CreateNextSubTask(CPed* p0) { return (CTask*)CloneN
 
 // 0x65bb70
 CTask* CTaskComplexSequence::CreateFirstSubTask(CPed* p) {
-    CTask** t = &tasks[m_CurrTaskIdx];
-    if (!*t)
+    if (!tasks[m_CurrTaskIdx])
         return 0;
-    return (*t)->Clone();
+    return tasks[m_CurrTaskIdx]->Clone();
 }
 
 // 0x65bbc0
@@ -913,7 +912,8 @@ CTaskComplexUseSequence::CTaskComplexUseSequence(int seq) {
     field_10 = 0;
     nested_progress = -1;
     field_18 = 0;
-    gSequences[seq].m_RefCnt++;
+    CTaskComplexSequence* s = &gSequences[seq];
+    s->m_RefCnt++;
 }
 
 // 0x657990
@@ -954,12 +954,13 @@ CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch() {
 // 0x657b50
 bool CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed(CPed* p) {
     CPed* ped = p;
-    if (m_pedToWaitFor && (g_9e22a4 || m_pedToWaitFor->m_areaCode != ped->m_areaCode)) {
-        if (ped->m_nPedFlags & 0x100)
-            return false;
+    if (!m_pedToWaitFor)
+        return true;
+    if (!g_9e22a4 && m_pedToWaitFor->m_areaCode == ped->m_areaCode)
+        return true;
+    if (!(ped->m_nPedFlags & 0x100))
         return CTaskSimpleStandStill::ProcessPed(p);
-    }
-    return true;
+    return false;
 }
 
 // 0x657ba0
@@ -1000,10 +1001,14 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(CPed* p) {
 // the scripted brain table (0xca6108, 48 entries): by ped / by task
 // 0x657d00
 CTask* GetScriptedBrainTask(void* ped) {
-    for (int i = 0; i < 48; i++)
-        if (gScriptedBrains_ca6108[i].ped == (CEntity*)ped)
-            return gScriptedBrains_ca6108[i].task;
-    return 0;
+    CTask* task = 0;
+    for (int i = 0; i < 48; i++) {
+        if (gScriptedBrains_ca6108[i].ped == (CEntity*)ped) {
+            task = gScriptedBrains_ca6108[i].task;
+            break;
+        }
+    }
+    return task;
 }
 
 // 0x657d30
@@ -1091,9 +1096,9 @@ CTask* CTaskComplexUseScriptedBrain::ControlSubTask(CPed* ped) {
     CTask* t = GetScriptedBrainTask(((void*)ped));
     if (t != m_currTask && m_pSubTask->MakeAbortable(ped, 1, 0)) {
         m_currTask = t;
-        if (t)
-            return t->Clone();
-        return 0;
+        if (!t)
+            return 0;
+        return t->Clone();
     }
     return m_pSubTask;
 }
@@ -1281,10 +1286,10 @@ CTask* EmitHitByGunFromRight(int k) { // not in the original: only makes the com
 // 0x659f30
 void CTaskSimpleDie::StartDeathAnim(CPed* p) {
     CPed* ped = p;
-    if (!m_animHierarchy)
-        m_animAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_animGroupId, m_animId, m_blendDelta);
-    else
+    if (m_animHierarchy)
         m_animAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_animHierarchy, m_animFlags, m_blendDelta);
+    else
+        m_animAssociation = CAnimManager::BlendAnimation(ped->m_rwObject, m_animGroupId, m_animId, m_blendDelta);
     m_animAssociation->SetFinishCallback(Func_651e20, this);
     m_animAssociation->flags &= ~8;
     if (m_animSpeed > 0.0f)
@@ -1363,12 +1368,16 @@ CTask* CTaskComplexDieInCar::ControlSubTask(CPed* p) {
 // 0x65a490
 CTask* CTaskComplexDieInCar::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
+    CTask* next = 0;
     int type = m_pSubTask->GetTaskType();
     if (type == 0xd6)
         return 0;
-    if (type == 0x2c1 && ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
-        return CreateSubTask(0xd6, ped);
-    return 0;
+    if (type == 0x2c1) {
+        if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
+            return CreateSubTask(0xd6, ped);
+        return 0;
+    }
+    return next;
 }
 
 // 0x65a4f0 target: ??_GCTaskSimpleDrown@@UAEPAXI@Z
@@ -1383,7 +1392,8 @@ bool CTaskSimpleTired::ProcessPed(CPed* ped) {
             m_AnimStartMs = gTimeMs;
             field_15 = 0;
         }
-        if ((unsigned)(m_TiredDurationMs_Copy + m_AnimStartMs) <= gTimeMs) {
+        bool done = (unsigned)(m_TiredDurationMs_Copy + m_AnimStartMs) <= gTimeMs;
+        if (done) {
             MakeAbortable(ped, 0, 0);
             return true;
         }
@@ -1396,10 +1406,10 @@ void Func_6531f0(CAnimBlendAssociation* anim, void* task); // 0x6531f0 the sit a
 void CTaskSimpleSitDown::Func_65a6f0(CPed* p) {
     CPed* ped = p;
     CAnimBlendAssociation* a;
-    if (!m_sitOnStep)
-        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x94, 4.0f);
-    else
+    if (m_sitOnStep)
         a = CAnimManager::BlendAnimation(ped->m_rwObject, 0x35, 0x134, 4.0f);
+    else
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x94, 4.0f);
     m_anim = a;
     a->SetFinishCallback(Func_6531f0, this);
 }
@@ -1843,9 +1853,12 @@ CTask* CTaskComplexOnFire::CreateNextSubTask(CPed* p) {
     return 0;
 }
 
+extern float g_9484d4; // 0x9484d4
+extern int g_8ba7a8;   // 0x8ba7a8
+
 // 0x65c340
 CTask* CTaskComplexOnFire::CreateFirstSubTask(CPed* p) {
-    return new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), 0, 1000.0f, 100000, 1000, 1.0f);
+    return new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), 0, 1000.0f, 100000, g_8ba7a8, g_9484d4);
 }
 
 // a fireproof ped puts its fire out; burning: screams, and the fire's creator gets the damage event
@@ -1905,8 +1918,8 @@ void CTaskSimpleIKManager::BlendSlotOut(int slot, int time) {
     if (!c->m_IsBlendingOut) {
         if (c->m_Duration == -1)
             c->m_Duration = 0;
-        c->m_IsBlendingOut = 1;
         c->m_EndTime = gTimeMs + time;
+        c->m_IsBlendingOut = 1;
     }
 }
 
@@ -1985,7 +1998,7 @@ bool CTaskSimpleDie::ProcessPed(CPed* p) {
                 return false;
         }
         CEventDeath ev(m_animId == 0x8c);
-        ped->m_intelligence->GetEventGroup()->Add(&ev, false);
+        ped->GetIntelligence()->GetEventGroup()->Add(&ev, false);
         m_nFlags |= 2;
         ped->m_nFourthPedFlags &= ~0x20u;
     }

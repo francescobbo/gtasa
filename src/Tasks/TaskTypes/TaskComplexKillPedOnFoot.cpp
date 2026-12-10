@@ -373,15 +373,16 @@ CTaskSimpleBeHit::~CTaskSimpleBeHit() {
 // 0x640650
 bool CTaskSimpleBeHit::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 1 || prio == 2) {
-        if (!e || e->GetEventPriority() >= 0x3e) {
-            if (m_Anim) {
-                m_Anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
-                m_Anim = 0;
-            }
-            m_bIsFinished = 1;
-            return true;
+        if (e && e->GetEventPriority() < 0x3e)
+            return false;
+        if (m_Anim) {
+            m_Anim->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
+            m_Anim = 0;
         }
-    } else if (m_Anim && !(m_Anim->flags & 1)) {
+        m_bIsFinished = 1;
+        return true;
+    }
+    if (m_Anim && !(m_Anim->flags & 1)) {
         m_Anim->flags |= 4;
         m_Anim->blendDelta = -4.0f;
     }
@@ -442,12 +443,12 @@ bool CTaskSimpleBeHit::ProcessPed(CPed* p) {
 
 // 0x640900
 CTaskComplexReactToAttack::CTaskComplexReactToAttack(int a, CEntity* attacker, float f, int c, int d) {
-    field_18 = f;
-    field_10 = a;
-    field_1c = c;
     field_c = 0;
     field_d = 0;
+    field_10 = a;
     field_14 = attacker;
+    field_18 = f;
+    field_1c = c;
     field_20 = d;
     if (attacker)
         attacker->RegisterReference(&field_14);
@@ -459,8 +460,9 @@ bool CTaskComplexReactToAttack::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         return true;
     if (prio != 1 && prio != 2)
         return false;
-    field_d = m_pSubTask->MakeAbortable(ped, prio, e);
-    return field_d;
+    bool r = m_pSubTask->MakeAbortable(ped, prio, e);
+    field_d = r;
+    return r;
 }
 
 // 0x640a40
@@ -829,9 +831,9 @@ bool CTaskSimpleGangDriveBy::CheckIfThereNoObstaclesForFiring(CPed* ped, CVector
 
 // 0x641bc0
 CTaskComplexDestroyCar::CTaskComplexDestroyCar(CVehicle* veh, int a, int b, int c) {
+    m_VehicleToDestroy = veh;
     field_14 = a;
     field_18 = b;
-    m_VehicleToDestroy = veh;
     field_1c = c;
     if (veh)
         veh->RegisterReference((CEntity**)&m_VehicleToDestroy);
@@ -856,8 +858,8 @@ CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle* veh) {
     field_2c = 0;
     m_MaxArriveRange = 0.0f;
     m_PauseTimer = -1;
-    if (veh)
-        veh->RegisterReference((CEntity**)&m_VehToDestroy);
+    if (m_VehToDestroy)
+        m_VehToDestroy->RegisterReference((CEntity**)&m_VehToDestroy);
 }
 
 // 0x641dc0
@@ -900,18 +902,19 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed* p, int prio, CEvent* e) {
 // 0x641f30
 CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle* veh, int a, int b, int c) {
     m_VehToDestroy = (CVehicle*)((intptr_t)veh);
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < 9; i++)
         field_14[i] = 0.0f;
     field_58 = a;
+    field_14[9] = 0.0f;
     m_fWeaponRangeClamped = 0.0f;
     field_5c = b;
+    field_60 = c;
     m_PedVehDist = 0.0f;
     field_4c = 0.0f;
     field_3c = 0;
     field_44 = 0;
     m_bGotoPointAndStandStill = 0;
     field_54 = -1;
-    field_60 = c;
     if (veh)
         ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)&veh); // sic: registers the argument, not field_10
 }
@@ -1776,8 +1779,8 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* p) {
 
 // 0x642b20
 bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::ProcessPed(CPed* p) {
-    CPed* ped = p;
-    ped->m_nFourthPedFlags ^= ((unsigned)(unsigned char)field_8 << 9 ^ ped->m_nFourthPedFlags) & 0x200;
+    struct FourthFlagsBits { unsigned int pad : 9; unsigned int bIgnoreWeaponRange : 1; };
+    ((FourthFlagsBits*)&p->m_nFourthPedFlags)->bIgnoreWeaponRange = (unsigned char)field_8;
     return true;
 }
 
@@ -1876,9 +1879,14 @@ CTask* CTaskComplexReactToAttack::Clone() {
 
 // 0x6433d0
 CTask* CTaskComplexKillPedOnFoot::Clone() {
-    CTaskComplexKillPedOnFoot* t = new CTaskComplexKillPedOnFoot(m_PedToKill, m_Time, m_PedFlags, m_ActionDelay, m_ActionChance, m_Competence);
-    t->field_c ^= (t->field_c ^ field_c) & 0x10;
-    t->field_c ^= (t->field_c ^ field_c) & 0x20;
+    CTaskComplexKillPedOnFoot* t = new CTaskComplexKillPedOnFoot(m_PedToKill, m_Time, m_PedFlags, m_ActionDelay, m_ActionChance, *(signed char*)&m_Competence);
+    struct KillFlagsBits {
+        unsigned char pad : 4;
+        unsigned char b4 : 1;
+        unsigned char b5 : 1;
+    };
+    ((KillFlagsBits*)&t->field_c)->b4 = ((KillFlagsBits*)&field_c)->b4;
+    ((KillFlagsBits*)&t->field_c)->b5 = ((KillFlagsBits*)&field_c)->b5;
     return t;
 }
 
@@ -2464,9 +2472,9 @@ int CTaskSimpleFightingControl::CalcMoveCommand(CPed* ped) {
 // 0x645130
 void CTaskSimpleUseGun::Func_645130(CPed* ped, CEntity* target, CVector v, int unused, short b) {
     field_20 = v;
+    field_34 = b;
     field_36 = 0;
     field_c = 0;
-    field_34 = b;
     field_38 = -1;
     AbortIK(ped);
     field_39 = 0;

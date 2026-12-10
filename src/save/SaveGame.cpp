@@ -289,7 +289,7 @@ bool Func_5ec840(bool unused) {
         delete[] gSaveBuffer;
         gSaveBuffer = 0;
     }
-    return FileClose(gSaveFile) == 0;
+    return FileClose(gSaveFile) == 0 ? true : false;
 }
 
 // the save file name of a slot ('?' blanked)
@@ -357,11 +357,13 @@ bool Func_5ecac0() {
     unsigned n;
     if (gSaveFilePos + 0xc800 > gSaveFileSize) {
         n = gSaveFileSize - gSaveFilePos;
-        if (n == 0 || n != ((n + 3) & ~3u))
+        if (n == 0)
             return false;
     } else {
         n = 0xc800;
     }
+    if (n != ((n + 3) & ~3u))
+        return false;
     unsigned got = FileRead(gSaveFile, gSaveBuffer, n);
     int err = FileError(gSaveFile);
     if (err == 0 && got == n) {
@@ -1136,11 +1138,7 @@ bool CVehicle::Load() {
 
 // 0x5ee450
 bool CAutomobile::Load() {
-    CVehicleSaveStructure s;
-    int size;
-    Func_5ecd30(&size, 4);
-    Func_5ecd30(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
-    s.Extract(this);
+    CVehicle::Load();
     Func_5ecd30(&m_damageManager, 0x18);
     return true;
 }
@@ -1149,10 +1147,10 @@ bool CAutomobile::Load() {
 // the streaming flags of every loaded model
 // 0x5ee4d0
 bool Func_5ee4d0() {
-    for (CStreamingInfo* s = gStreamingInfo; s < gStreamingInfo + 26316; s++) {
+    for (int i = 0; i < 26316; i++) {
         unsigned char f = 0xff;
-        if (s->loadState == 1)
-            f = s->flags & ~1;
+        if (gStreamingInfo[i].loadState == 1)
+            f = gStreamingInfo[i].flags & ~1;
         Func_5eccb0(&f, 1);
     }
     return true;
@@ -1160,11 +1158,13 @@ bool Func_5ee4d0() {
 
 // 0x5ee520
 bool Func_5ee520() {
-    for (CStreamingInfo* s = gStreamingInfo; s < gStreamingInfo + 26316; s++) {
+    for (int i = 0; i < 26316; i++) {
         unsigned char f;
         Func_5ecd30(&f, 1);
-        if (s->loadState == 1 && f != 0xff && f != 0xfe)
-            s->flags |= f & 0xfe;
+        if (gStreamingInfo[i].loadState == 1 && f != 0xff && f != 0xfe) {
+            f &= 0xfe;
+            gStreamingInfo[i].flags |= f;
+        }
     }
     return true;
 }
@@ -1295,8 +1295,21 @@ void CSaveGarage::Func_5eeb40(CGarage* g) {
     m_type = g->m_nType;
     m_nDoorState = g->m_nDoorState;
     m_nFlags = g->m_nFlags;
-    for (int i = 0; i < 15; i++)
-        field_4[i] = (&g->m_vPosn.x)[i]; // the first 15 floats of the garage are saved as a block
+    field_4[0] = g->m_vPosn.x;
+    field_4[1] = g->m_vPosn.y;
+    field_4[2] = g->m_vPosn.z;
+    field_4[3] = (&g->m_vPosn.x)[3];
+    field_4[4] = (&g->m_vPosn.x)[4];
+    field_4[5] = (&g->m_vPosn.x)[5];
+    field_4[6] = (&g->m_vPosn.x)[6];
+    field_4[7] = (&g->m_vPosn.x)[7];
+    field_4[8] = (&g->m_vPosn.x)[8];
+    field_4[9] = (&g->m_vPosn.x)[9];
+    field_4[10] = (&g->m_vPosn.x)[10];
+    field_4[11] = (&g->m_vPosn.x)[11];
+    field_4[12] = (&g->m_vPosn.x)[12];
+    field_4[13] = (&g->m_vPosn.x)[13];
+    field_4[14] = (&g->m_vPosn.x)[14];
     m_nTimeToOpen = g->m_nTimeToOpen;
     strcpy(m_name, g->m_anName);
     m_nOriginalType = g->m_nOriginalType;
@@ -1307,8 +1320,21 @@ void CSaveGarage::Func_5eebe0(CGarage* g) {
     g->m_nType = m_type;
     g->m_nDoorState = m_nDoorState;
     g->m_nFlags = m_nFlags;
-    for (int i = 0; i < 15; i++)
-        (&g->m_vPosn.x)[i] = field_4[i];
+    g->m_vPosn.x = field_4[0];
+    g->m_vPosn.y = field_4[1];
+    g->m_vPosn.z = field_4[2];
+    (&g->m_vPosn.x)[3] = field_4[3];
+    (&g->m_vPosn.x)[4] = field_4[4];
+    (&g->m_vPosn.x)[5] = field_4[5];
+    (&g->m_vPosn.x)[6] = field_4[6];
+    (&g->m_vPosn.x)[7] = field_4[7];
+    (&g->m_vPosn.x)[8] = field_4[8];
+    (&g->m_vPosn.x)[9] = field_4[9];
+    (&g->m_vPosn.x)[10] = field_4[10];
+    (&g->m_vPosn.x)[11] = field_4[11];
+    (&g->m_vPosn.x)[12] = field_4[12];
+    (&g->m_vPosn.x)[13] = field_4[13];
+    (&g->m_vPosn.x)[14] = field_4[14];
     g->m_nTimeToOpen = m_nTimeToOpen;
     g->m_pTargetCar = 0;
     strcpy(g->m_anName, m_name);
@@ -1338,15 +1364,12 @@ bool Func_5eec90() {
     Func_5eccb0(&g_9e3a94_44a, 4);
     Func_5eccb0(&g_9e3a90_44a, 4);
     Func_5eccb0(&g_9e3a8c_44a, 4);
-    for (int* p = g_9e3a7c_44a; p < g_9e3a7c_44a + 4; p++)
-        Func_5eccb0(p, 4);
+    for (int i = 0; i < 4; i++)
+        Func_5eccb0(&g_9e3a7c_44a[i], 4);
     Func_5eccb0(&g_9e3a70_44a, 4);
-    for (CStoredCar* t = gStoredCars[0]; t < gStoredCars[0] + 4; t++) {
-        CStoredCar* r = t;
-        for (int i = 20; i != 0; i--) {
-            Func_5eccb0(r, 0x40);
-            r += 4;
-        }
+    for (int j = 0; j < 4; j++) {
+        for (int i = 0; i < 20; i++)
+            Func_5eccb0(&gStoredCars[i][j], 0x40);
     }
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
         CSaveGarage s;
@@ -1366,15 +1389,12 @@ bool Func_5eee30() {
     Func_5ecd30(&g_9e3a94_44a, 4);
     Func_5ecd30(&g_9e3a90_44a, 4);
     Func_5ecd30(&g_9e3a8c_44a, 4);
-    for (int* p = g_9e3a7c_44a; p < g_9e3a7c_44a + 4; p++)
-        Func_5ecd30(p, 4);
+    for (int i = 0; i < 4; i++)
+        Func_5ecd30(&g_9e3a7c_44a[i], 4);
     Func_5ecd30(&g_9e3a70_44a, 4);
-    for (CStoredCar* t = gStoredCars[0]; t < gStoredCars[0] + 4; t++) {
-        CStoredCar* r = t;
-        for (int i = 20; i != 0; i--) {
-            Func_5ecd30(r, 0x40);
-            r += 4;
-        }
+    for (int j = 0; j < 4; j++) {
+        for (int i = 0; i < 20; i++)
+            Func_5ecd30(&gStoredCars[i][j], 0x40);
     }
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
         CSaveGarage s;
@@ -1452,29 +1472,35 @@ extern int ms_PickUpsCollected[20];                  // 0x9f0040
 
 // 0x5ef1a0
 bool Func_5ef1a0() {
-    for (CPickup* p = gPickups; p < gPickups + 620; p++)
-        Func_5eccb0(p, sizeof(CPickup)); // file32: CPickup_File32
+    for (int i = 0; i < 620; i++)
+        Func_5eccb0(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
     Func_5eccb0(&ms_CollectedPickUpIndex, 2);
     Func_5eccb0(&g_914870_458, 1);
-    for (int i = 0; i < 20; i++)
-        Func_5eccb0(&ms_PickUpsCollected[i], 4);
+    int* q = ms_PickUpsCollected;
+    int n = 20;
+    do {
+        Func_5eccb0(q++, 4);
+    } while (--n);
     return true;
 }
 
 // 0x5ef200
 bool Func_5ef200() {
-    for (CPickup* p = gPickups; p < gPickups + 620; p++) {
-        Func_5ecd30(p, sizeof(CPickup)); // file32: CPickup_File32
-        if (p->m_nPickupType && p->m_pObject) {
-            p->m_nFlags &= ~8;
-            p->m_pObject = 0;
+    for (int i = 0; i < 620; i++) {
+        Func_5ecd30(&gPickups[i], sizeof(CPickup)); // file32: CPickup_File32
+        if (gPickups[i].m_nPickupType && gPickups[i].m_pObject) {
+            gPickups[i].m_pObject = 0;
+            gPickups[i].m_nFlags &= ~8;
         }
     }
     ms_NumMessages = 0;
     Func_5ecd30(&ms_CollectedPickUpIndex, 2);
     Func_5ecd30(&g_914870_458, 1);
-    for (int i = 0; i < 20; i++)
-        Func_5ecd30(&ms_PickUpsCollected[i], 4);
+    int* q = ms_PickUpsCollected;
+    int n = 20;
+    do {
+        Func_5ecd30(q++, 4);
+    } while (--n);
     return true;
 }
 
@@ -1595,22 +1621,34 @@ bool Func_5ef610() {
             Func_5ecd30(&gCarGenerators[index], 0x20);
     }
     Func_5ecd30(&gSpecialPlateHandler.m_nCount, 4);
-    for (int i = 0; i < 15; i++)
-        Func_5ecd30(&gSpecialPlateHandler.m_plateTextEntries[i], 0x10);
+    char* plate = (char*)gSpecialPlateHandler.m_plateTextEntries;
+    int n = 15;
+    do {
+        Func_5ecd30(plate, 0x10);
+        plate += 0x10;
+    } while (--n);
     return true;
 }
 
 // 0x5ef6d0
 bool Func_5ef6d0() {
-    for (int i = 0; i < 10; i++)
-        Func_5eccb0(&gGangs[i], 0x10);
+    char* g = (char*)gGangs;
+    int n = 10;
+    do {
+        Func_5eccb0(g, 0x10);
+        g += 0x10;
+    } while (--n);
     return true;
 }
 
 // 0x5ef700
 bool Func_5ef700() {
-    for (int i = 0; i < 10; i++)
-        Func_5ecd30(&gGangs[i], 0x10);
+    char* g = (char*)gGangs;
+    int n = 10;
+    do {
+        Func_5ecd30(g, 0x10);
+        g += 0x10;
+    } while (--n);
     return true;
 }
 
@@ -1646,8 +1684,12 @@ bool Func_5ef7b0() {
     Func_56f5c0();
     Func_5eccb0(gRadioStats, 0x38);
     Func_5eccb0(g_c0bef0, 400);
-    for (int i = 0; i < 0x80; i++)
-        Func_5eccb0(&gStatMessages_c0b428[i].shown, 1);
+    char* s = (char*)&gStatMessages_c0b428[0].shown;
+    int n = 0x80;
+    do {
+        Func_5eccb0(s, 1);
+        s += sizeof(CStatDisplayEntry);
+    } while (--n);
     return true;
 }
 
@@ -1659,8 +1701,12 @@ bool Func_5ef860() {
     Func_5ecd30(gStatsC, 8);
     Func_5ecd30(gRadioStats, 0x38);
     Func_5ecd30(g_c0bef0, 400);
-    for (int i = 0; i < 0x80; i++)
-        Func_5ecd30(&gStatMessages_c0b428[i].shown, 1);
+    char* s = (char*)&gStatMessages_c0b428[0].shown;
+    int n = 0x80;
+    do {
+        Func_5ecd30(s, 1);
+        s += sizeof(CStatDisplayEntry);
+    } while (--n);
     return true;
 }
 
@@ -1752,8 +1798,28 @@ bool Func_5efb60() {
     }
     // the statistics byte by byte, from +0x19 down to +0
     Func_5eccb0(&gRadioStatistics.CitiesPassed, 1);
-    for (int i = 21; i >= 0; i--)
-        Func_5eccb0(&gRadioStatistics.MissionStats[i], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[21], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[20], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[19], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[18], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[17], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[16], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[15], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[14], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[13], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[12], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[11], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[10], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[9], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[8], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[7], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[6], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[5], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[4], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[3], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[2], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[1], 1);
+    Func_5eccb0(&gRadioStatistics.MissionStats[0], 1);
     Func_5eccb0(&gRadioStatistics.LastGameClockDays, 1);
     Func_5eccb0(&gRadioStatistics.LastGameClockHours, 1);
     Func_5eccb0(&gRadioStatistics.TimeoutHours, 1);
@@ -1775,8 +1841,28 @@ bool Func_5efd90() {
             Func_5ecd30(&gRadioDJBanterTrackHistory[s][i], 4);
     }
     Func_5ecd30(&gRadioStatistics.CitiesPassed, 1);
-    for (int i = 21; i >= 0; i--)
-        Func_5ecd30(&gRadioStatistics.MissionStats[i], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[21], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[20], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[19], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[18], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[17], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[16], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[15], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[14], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[13], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[12], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[11], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[10], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[9], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[8], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[7], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[6], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[5], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[4], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[3], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[2], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[1], 1);
+    Func_5ecd30(&gRadioStatistics.MissionStats[0], 1);
     Func_5ecd30(&gRadioStatistics.LastGameClockDays, 1);
     Func_5ecd30(&gRadioStatistics.LastGameClockHours, 1);
     Func_5ecd30(&gRadioStatistics.TimeoutHours, 1);
@@ -1910,8 +1996,8 @@ bool CPlayerPed::Vfunc25() {
 
 // 0x5f0470
 bool CVehicle::Save() {
+    int size = sizeof(CVehicleSaveStructure);
     CVehicleSaveStructure s;
-    int size = sizeof(s);
     s.Construct(this);
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
@@ -1920,13 +2006,7 @@ bool CVehicle::Save() {
 
 // 0x5f04e0
 bool CAutomobile::Save() {
-    {
-        CVehicleSaveStructure s;
-        int size = sizeof(s);
-        s.Construct(this);
-        Func_5eccb0(&size, 4);
-        Func_5eccb0(&s, sizeof(s)); // file32: CVehicleSaveStructure_File32
-    }
+    CVehicle::Save();
     Func_5eccb0(&m_damageManager, 0x18);
     return true;
 }
@@ -2027,8 +2107,8 @@ bool Func_5f0790() {
 // 0x5f0880
 bool Func_5f0880() {
     int count = 0;
-    int size = gPedPool->size;
-    for (int i = 0; i < size; i++) {
+    unsigned int size = gPedPool->size;
+    for (unsigned int i = 0; i < size; i++) {
         if (gPedPool->flags[i].free)
             continue;
         CPed* p = ((CPed*)(&gPedPool->objects[i]));
@@ -2036,7 +2116,7 @@ bool Func_5f0880() {
             count++;
     }
     Func_5eccb0(&count, 4);
-    for (int i = 0; i < size; i++) {
+    for (unsigned int i = 0; i < size; i++) {
         if (gPedPool->flags[i].free)
             continue;
         CPed* p = ((CPed*)(&gPedPool->objects[i]));
@@ -2282,14 +2362,16 @@ void InitRadar();                      // 0x5a5800
 // 0x5f10f0
 bool Func_5f10f0() {
     InitRadar();
-    for (int i = 0; i < 175; i++) {
-        tRadarTrace* blip = &gBlips_c36858[i];
-        Func_5ecd30(blip, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
-        if (blip->m_entryExit) {
-            intptr_t index = (intptr_t)blip->m_entryExit - 1;
-            blip->m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
+    CEntryExit** p = &gBlips_c36858[0].m_entryExit;
+    int n = 175;
+    do {
+        Func_5ecd30((char*)p - 0x20, sizeof(tRadarTrace)); // file32: tRadarTrace_File32
+        if (*p) {
+            intptr_t index = (intptr_t)(*p) - 1;
+            *p = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
         }
-    }
+        p = (CEntryExit**)((char*)p + sizeof(tRadarTrace));
+    } while (--n);
     return true;
 }
 
@@ -2344,7 +2426,7 @@ bool Func_5f1250() {
 bool Func_5f1290() {
     Func_5eccb0(&gUSJCount, 4);
     for (int i = 0; i < 0x100; i++) {
-        if (!gPool_b120b8->flags[i].free)
+        if (((signed char*)gPool_b120b8->flags)[i] >= 0)
             Func_5eccb0(&gPool_b120b8->objects[i], 0x44);
     }
     return true;
@@ -2354,13 +2436,12 @@ extern CEntryExit* gEntryExitStack_9e2200[4]; // 0x9e2200
 
 // 0x5f12e0
 bool Func_5f12e0() {
+    short index;
     Func_5ecd30(&g_9e22a0, 4);
     for (int i = 0; i < g_9e22a0; i++) {
-        short index;
         Func_5ecd30(&index, 2);
         gEntryExitStack_9e2200[i] = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
     }
-    short index;
     Func_5ecd30(&index, 2);
     while (index != -1) {
         CEntryExit* e = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
@@ -2369,10 +2450,10 @@ bool Func_5f12e0() {
         Func_5ecd30(&link, 2);
         if (e) {
             e->m_Flags = a;
-            if (link == -1)
-                e->m_link = 0;
-            else
+            if (link != -1)
                 e->m_link = gEntryExits->flags[link].free ? 0 : &gEntryExits->objects[link];
+            else
+                e->m_link = 0;
         }
         Func_5ecd30(&index, 2);
     }
@@ -2384,8 +2465,8 @@ template bool ObjectPool<CEntryExit>::IsValidPtr(CEntryExit* p);
 
 // 0x5f1450
 bool CPed::Vfunc24() {
+    int size = sizeof(CPedSaveStructure);
     CPedSaveStructure s;
-    int size = sizeof(s);
     s.Construct(this);
     Func_5eccb0(&size, 4);
     Func_5eccb0(&s, sizeof(s)); // file32: CPedSaveStructure_File32
@@ -2394,8 +2475,8 @@ bool CPed::Vfunc24() {
 
 // 0x5f1500
 bool CPlayerPed::Vfunc24() {
+    int size = sizeof(CPlayerPedDataSaveStructure);
     CPlayerPedDataSaveStructure s;
-    int size = sizeof(s);
     s.Construct((CPlayerData*)m_playerData);
     CPed::Vfunc24();
     Func_5eccb0(&size, 4);
@@ -2443,33 +2524,34 @@ bool Func_5f1630() {
 
 // 0x5f16e0
 bool Func_5f16e0() {
+    int index;
     Func_5eccb0(&g_9e22a0, 4);
     for (int i = 0; i < g_9e22a0; i++) {
-        int index = (unsigned short)(gEntryExitStack_9e2200[i] - gEntryExits->objects);
+        index = (unsigned short)(gEntryExitStack_9e2200[i] - gEntryExits->objects);
         Func_5eccb0(&index, 2);
     }
-    for (unsigned i = 0; i < 400; i++) {
+    for (int i = 0; i < 400; i++) {
         if (gEntryExits->flags[i].free)
             continue;
         CEntryExit* e = &gEntryExits->objects[i];
         if (!e)
             continue;
-        int index = (unsigned short)i;
+        index = (unsigned short)i;
         int link;
-        if (!e->m_link) {
-            link = -1;
-        } else {
-            link = e->m_link - gEntryExits->objects;
-            if (link < 0 || link >= gEntryExits->size || gEntryExits->flags[link].free)
-                link = -1;
+        if (e->m_link) {
+            int idx = e->m_link - gEntryExits->objects;
+            if (idx >= 0 && idx < gEntryExits->size && !gEntryExits->flags[idx].free)
+                link = (unsigned short)idx;
             else
-                link &= 0xffff;
+                link = -1;
+        } else {
+            link = -1;
         }
         Func_5eccb0(&index, 2);
         Func_5eccb0(&e->m_Flags, 2);
         Func_5eccb0(&link, 2);
     }
-    int end = -1;
-    Func_5eccb0(&end, 2);
+    index = -1;
+    Func_5eccb0(&index, 2);
     return true;
 }

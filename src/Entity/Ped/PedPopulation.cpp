@@ -409,8 +409,9 @@ void Func_62de90() {
             int k = z->DealerStrength;
             if (z->DealerStrength >= 0xe)
                 k = 0xe;
+            float lo = 0.0f, hi = 1.0f;
             float f = (float)(rand() / 32767.0);
-            f = (1.0f - 0.0f) * f + 0.0f;
+            f = (hi - lo) * f + lo;
             if (f < g_945c5c_62d[k] && z->DealerStrength < 0xf)
                 z->DealerStrength++;
         }
@@ -423,10 +424,10 @@ float g_c98fd0_62d; // 0xc98fd0
 void Func_62df60() {
     CZoneInfo* z = gCurrentZoneInfo;
     g_c98fd0_62d = 0.0f;
-    g_c98fd0_62d = (float)(z->DealerStrength * 0.07 + 0.0);
+    g_c98fd0_62d = (float)(z->DealerStrength * 0.07000000029802322 + 0.0);
     for (int i = 0; i < 10; i++)
-        g_c98fd0_62d = (float)(z->GangStrength[i] * 0.01 + g_c98fd0_62d);
-    if (!(1.0f > g_c98fd0_62d))
+        g_c98fd0_62d = (float)(z->GangStrength[i] * 0.009999999776482582 + g_c98fd0_62d);
+    if (!(g_c98fd0_62d < 1.0f))
         g_c98fd0_62d = 1.0f;
 }
 
@@ -779,9 +780,9 @@ float Func_62f090() {
         float* c = &FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x;
         float* d = &FindPlayerVehicle(-1, false)->m_vecMoveSpeed.x;
         float s = sqrt(d[1] * c[1] + b[0] * a[0]);
-        float r = s - 0.1 + 1.0;
-        if (r < 1.0)
-            r = 1.0;
+        float r = s - 0.1 + 1.0f;
+        if (r < 1.0f)
+            r = 1.0f;
         if (r > 1.5)
             r = 1.5f;
         return r;
@@ -791,10 +792,8 @@ float Func_62f090() {
 
 // 0x62f140
 bool Func_62f140(int model) {
-    int t = ((CPedModelInfo*)gModelInfos[model])->m_nStatType;
-    if (t == 0x26 || t == 0x27)
-        return true;
-    return false;
+    CPedModelInfo* info = (CPedModelInfo*)gModelInfos[model];
+    return info->m_nStatType == 0x26 || info->m_nStatType == 0x27;
 }
 
 // 0x62f1c0
@@ -807,17 +806,17 @@ char Func_62f1c0(int a0, int a1, CVector* a2) {
 // 0x62f1e0
 void AddToAppropriateCars(int model) {
     switch (model) {
-        case 0x199: RequestModel_408b00(0xff, 10); return;
+        case 0x1e1: RequestModel_408b00(0x17, 10); return;
+        case 0x1c0: RequestModel_408b00(0x9b, 10); return;
         case 0x1a4:
         case 0x1b6: RequestModel_408b00(GetRegionalPedModel(), 10); return;
-        case 0x1a7: RequestModel_408b00(0x108, 10); return;
-        case 0x1ac: RequestModel_408b00(0x47, 10); return;
-        case 0x1c0: RequestModel_408b00(0x9b, 10); return;
         case 0x1cf:
             RequestModel_408b00(0xf7, 10);
             RequestModel_408b00(0xf8, 10);
             return;
-        case 0x1e1: RequestModel_408b00(0x17, 10); return;
+        case 0x199: RequestModel_408b00(0xff, 10); return;
+        case 0x1a7: RequestModel_408b00(0x108, 10); return;
+        case 0x1ac: RequestModel_408b00(0x47, 10); return;
     }
 }
 
@@ -825,21 +824,19 @@ void AddToAppropriateCars(int model) {
 // 0x62f2f0
 int Func_62f2f0(int model) {
     switch (model) {
-        case 0x199: return 0xff;
+        case 0x1e1: return 0x17;
+        case 0x1c0: return 0x9b;
         case 0x1a4:
         case 0x1b6: return GetRegionalPedModel();
+        case 0x1cf:
+            switch (RandomRange(0, 3)) {
+                case 0: return 0xf7;
+                case 1: return 0xf8;
+            }
+            break;
+        case 0x199: return 0xff;
         case 0x1a7: return 0x108;
         case 0x1ac: return 0x47;
-        case 0x1c0: return 0x9b;
-        case 0x1cf: {
-            int r = RandomRange(0, 3);
-            if (r == 0)
-                return 0xf7;
-            if (r == 1)
-                return 0xf8;
-            break;
-        }
-        case 0x1e1: return 0x17;
     }
     return -1;
 }
@@ -855,17 +852,17 @@ static inline void Release_62f(int id) {
 // 0x62f3d0
 void ReleaseVehiclePedModels(int vehModel) {
     switch (vehModel) {
-        case 0x199: Release_62f(0xff); return;
+        case 0x1e1: Release_62f(0x17); return;
+        case 0x1c0: Release_62f(0x9b); return;
         case 0x1a4:
         case 0x1b6: Release_62f(GetRegionalPedModel()); return;
-        case 0x1a7: Release_62f(0x108); return;
-        case 0x1ac: Release_62f(0x47); return;
-        case 0x1c0: Release_62f(0x9b); return;
         case 0x1cf:
             Release_62f(0xf7);
             Release_62f(0xf8);
             return;
-        case 0x1e1: Release_62f(0x17); return;
+        case 0x199: Release_62f(0xff); return;
+        case 0x1a7: Release_62f(0x108); return;
+        case 0x1ac: Release_62f(0x47); return;
     }
 }
 
@@ -878,19 +875,8 @@ float Func_62f560() {
 
 // 0x62f590
 void CIdList::Clear() {
-    int* w = (int*)ids; // the original clears it as eleven dwords and a word
-    w[0] = -1;
-    w[1] = -1;
-    w[2] = -1;
-    w[3] = -1;
-    w[4] = -1;
-    w[5] = -1;
-    w[6] = -1;
-    w[7] = -1;
-    w[8] = -1;
-    w[9] = -1;
-    w[10] = -1;
-    ids[22] = -1;
+    for (int i = 0; i < 23; i++)
+        ids[i] = -1;
 }
 
 // list of up to 23 model ids (shorts), ended by a negative one
@@ -907,13 +893,14 @@ void CIdList::Add(short id) {
 // removes the model (nothing when not listed), closing the gap; the last slot becomes -1
 // 0x62f600
 void CIdList::Remove(int id) {
-    int i = 0;
-    for (; ids[i] != id; i++)
-        if (i + 1 >= 0x17)
+    for (int i = 0; i < 0x17; i++) {
+        if (ids[i] == id) {
+            for (int j = i; j < 0x16; j++)
+                ids[j] = ids[j + 1];
+            ids[0x16] = -1;
             return;
-    if (i < 0x16)
-        memmove(&ids[i], &ids[i + 1], (0x16 - i) * 2);
-    ids[0x16] = -1;
+        }
+    }
 }
 
 // 0x62f650
@@ -1933,7 +1920,7 @@ float Func_6321b0(int type, CVector pos) {
         d.x = pos.x - q->x;
         d.y = pos.y - q->y;
         d.z = pos.z - q->z;
-        float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
+        float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
         float dist = sqrtf(d2);
         if (dist < best)
             best = dist;
@@ -2820,22 +2807,21 @@ float g_c9bcec = g_945ca4 * 10.0; // 0xc9bcec
 
 // 0x62f890
 void CIdList::SortByUsage() {
-    int count = 0;
-    while (count < 23 && ids[count] >= 0)
-        ++count;
-    for (int remaining = count - 1; remaining > 0; --remaining) {
-        bool swapped = false;
-        for (int i = 0; i < remaining; ++i) {
-            short left = ids[i], right = ids[i + 1];
+    int n = CountMembers();
+    int limit = n - 1;
+    bool swapped;
+    do {
+        swapped = false;
+        for (int i = 0; i < limit; i++) {
+            short right = ids[i + 1];
+            int left = ids[i];
             if ((signed char)((CVehicleModelInfo*)gModelInfos[left])->field_50 < (signed char)((CVehicleModelInfo*)gModelInfos[right])->field_50) {
                 ids[i] = right;
-                ids[i + 1] = left;
+                ids[i + 1] = (short)left;
                 swapped = true;
             }
         }
-        if (!swapped)
-            break;
-    }
+    } while (swapped);
 }
 
 extern unsigned char gClockHours;  // 0xbfd4c7
@@ -2856,9 +2842,12 @@ bool Func_62f520(C2dEffectAttractor* param_1) {
     if ((((cVar1 != '\0') && (cVar1 != '\x01')) && (cVar1 != '\x02')) && (cVar1 != '\b')) {
         return true;
     }
-    // Retail zero-extends the hour before subtracting, so hours before 9 wrap out of this window.
-    unsigned int hoursAfterNine = (unsigned int)gClockHours - 9;
-    return hoursAfterNine <= 10;
+    switch ((int)gClockHours) {
+        case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19:
+            return true;
+        default:
+            return false;
+    }
 }
 
 
@@ -2948,22 +2937,28 @@ void Func_62de70() {
 
 // 0x62eaa0
 bool Func_62eaa0(int param_1) {
-    CPedModelInfo* info = (CPedModelInfo*)gModelInfos[param_1];
-    int type = info->m_nPedType;
-    unsigned int t = (unsigned)type - 0x11;
-    if (t > 5)
-        return true;
-    return false;
+    switch (((CPedModelInfo*)gModelInfos[param_1])->m_nPedType) {
+        case 0x11:
+        case 0x12:
+        case 0x13:
+        case 0x14:
+        case 0x15:
+        case 0x16:
+            return false;
+        default:
+            return true;
+    }
 }
 
 // 0x62ee20
 bool Func_62ee20(int param_1) {
-    CPedModelInfo* info = (CPedModelInfo*)gModelInfos[param_1];
-    int type = info->m_nPedType;
-    unsigned int t = (unsigned)type - 6;
-    if (t > 0x10)
-        return true;
-    return false;
+    switch (((CPedModelInfo*)gModelInfos[param_1])->m_nPedType) {
+        case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13:
+        case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22:
+            return false;
+        default:
+            return true;
+    }
 }
 
 extern int g_945cb8;      // 0x945cb8 (int)
@@ -2974,13 +2969,13 @@ extern int g_945cbc;      // 0x945cbc
 // 0x62fcf0
 int Func_62fcf0() {
     float v = (float)g_945cb8;
-    float m = g_c98fb0;
-    if (v < m) m = v;
+    float m = v < g_c98fb0 ? v : g_c98fb0;
     int a = (int)m;
     float s = Func_7608b0() ? 0.6f : 1.0f;
     int b = (int)(g_945cb0 * s * (float)a);
     if (gCurrArea != 0) b = g_945cbc;
-    return ((b - gPedTypeCounts_c9bf78[19]) - gPedTypeCounts_c9bf78[20]) + 2;
+    // this order makes the compiler subtract [19] first, as the original does
+    return b - gPedTypeCounts_c9bf78[20] - gPedTypeCounts_c9bf78[19] + 2;
 }
 
 // 0x62fd70
@@ -2990,11 +2985,10 @@ void Func_62fd70() {
     ObjectPool<CPed>* pp = gPedPool;
     for (int i = pp->size; i != 0;) {
         --i;
-        CPed* slot = ((CPed*)(&pp->objects[i]));
         if (pp->flags[i].free) continue;
+        CPed* slot = ((CPed*)(&pp->objects[i]));
         if (slot == 0) continue;
-        CPed* ped = slot;
-        if (ped->CanBeRemoved()) {
+        if (slot->CanBeRemoved()) {
             WorldRemove(slot);
             delete slot;
         }

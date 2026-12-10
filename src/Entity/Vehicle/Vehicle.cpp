@@ -339,7 +339,7 @@ float CVehicle::ProcessWheelRotation(int type, CVector* a, CVector* b, float c) 
         case 1:
             return -1.1f;
         case 3:
-            return 0.0f;
+            return (float)0.0;
     }
     float d = a->y * b->y + a->x * b->x + a->z * b->z;
     return -d / c;
@@ -3205,9 +3205,8 @@ void WaterCreatureManager_c::Update(float t) {
             int type = GetRandomWaterCreatureId();
             if (CanAddWaterCreatureAtPos(type, p)) {
                 tWaterCreatureInfo info = gEntryTypes_94bbf8[type];
-                int n = RandomRange(info.minCount, info.maxCount);
-                if (freeList.Func_4b03d0() < n)
-                    n = freeList.Func_4b03d0();
+                int rnd = RandomRange(info.minCount, info.maxCount);
+                int n = freeList.Func_4b03d0() < rnd ? freeList.Func_4b03d0() : rnd;
                 CListLink* leader = 0;
                 for (int i = 0; i < n; i++) {
                     CListLink* e = freeList.RemoveHead();
@@ -5083,7 +5082,7 @@ void __fastcall DraftFunc_70ad60_70ddb0(CVehicle* param_1) {
             double ba = (double)gChains[iVar2].field_308 * (double)gChains[iVar2].field_31c;
             int n = (int)t;
             local_c = (float)((ba - gChains[iVar2].segLength * n) + local_c);
-            uVar3 = (unsigned int)t;
+            uVar3 = n;
         }
         CVector tmp;
         tmp.x = 0.0f;
@@ -8622,10 +8621,11 @@ CVehicle* CVehicle::Func_71df20(unsigned char param_2) {
 
     this->CVehicle::~CVehicle();
     if ((param_2 & 1) != 0) {
-        iVar1 = ((intptr_t)param_1 - (intptr_t)gVehiclePool->objects) / (int)sizeof(CVehiclePoolSlot);
-        gVehiclePool->flags[iVar1].free = 1;
-        if (iVar1 < gVehiclePool->firstFree) {
-            gVehiclePool->firstFree = iVar1;
+        ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
+        iVar1 = ((intptr_t)param_1 - (intptr_t)pool->objects) / (int)sizeof(CVehiclePoolSlot);
+        pool->flags[iVar1].free = 1;
+        if (iVar1 < pool->firstFree) {
+            pool->firstFree = iVar1;
         }
         return param_1;
     }

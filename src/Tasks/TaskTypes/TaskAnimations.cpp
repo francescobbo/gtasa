@@ -21,6 +21,18 @@
 #include "IkMgr.h"
 #include "AnimManager.h"
 
+struct AnimFlagsBits {
+    bool b0 : 1;
+    bool b1 : 1;
+    bool b2 : 1;
+    bool b3 : 1;
+    bool b4 : 1;
+    bool b5 : 1;
+    bool b6 : 1;
+    bool b7 : 1;
+};
+#define ANIM_FLAGS(t) (*(AnimFlagsBits*)&(t)->field_c)
+
 // 0x639d60
 CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
     field_c = (a0 & 1) + (a0 & 1) + ((a0 & 1) + (a0 & 1)) | field_c & 248;
@@ -319,7 +331,7 @@ CTask* CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed*) {
 
 // 0x63ae20
 CTask* CTaskSimpleRunAnim::Clone() {
-    return new CTaskSimpleRunAnim(m_nAnimGroup, m_nAnimId, m_fBlendDelta, (field_c & 4) >> 2);
+    return new CTaskSimpleRunAnim(m_nAnimGroup, m_nAnimId, m_fBlendDelta, ANIM_FLAGS(this).b2);
 }
 
 // 0x63b120
@@ -341,14 +353,16 @@ CTask* CTaskComplexPlayHandSignalAnim::Clone() {
 // 0x63b5c0
 bool CTaskSimplePlayHandSignalAnim::ProcessPed(CPed* actor) {
     CPed* ped = actor;
-    if (gIkMgr.HasChain(1, ped) || (field_c & 1))
+    if (gIkMgr.HasChain(1, ped))
+        return true;
+    if (field_c & 1)
         return true;
     if (!m_pAnim) {
-        if (gNumTempObjects + 1 > 0x95)
+        if (gNumTempObjects + 1 >= 0x96)
             return true;
         StartAnim(ped);
     }
-    return (field_c & 1) != 0;
+    return ANIM_FLAGS(this).b0;
 }
 
 void RemoveModel_408cd0(int model); // 0x408cd0
@@ -375,7 +389,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
 // 0x63aed0
 CTask* CTaskSimpleRunNamedAnim::Clone() {
     return new CTaskSimpleRunNamedAnim(m_animName, m_animGroupName, this->m_animFlags, m_fBlendDelta, this->m_Time,
-                                       (field_c & 2) >> 1, (field_c & 0x10) >> 4, (field_c & 0x20) >> 5, (field_c & 4) >> 2);
+                                       ANIM_FLAGS(this).b1, ANIM_FLAGS(this).b4, ANIM_FLAGS(this).b5, ANIM_FLAGS(this).b2);
 }
 
 // 0x63b260 target: ??_GCTaskSimpleRunAnim@@UAEPAXI@Z
@@ -393,7 +407,7 @@ bool CTaskSimpleRunAnim::ProcessPed(CPed* p) {
         m_pAnim = a;
         a->SetFinishCallback(Func_639f60, this);
     }
-    return field_c & 1;
+    return ANIM_FLAGS(this).b0;
 }
 
 void Func_63a180(CAnimBlendAssociation* assoc, void* data);                                    // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
@@ -517,7 +531,8 @@ void Func_63a180(CAnimBlendAssociation* assoc, void* data) {
     iVar1->GetCurrentTranslation(&param_2->m_vecOffsetAtEnd.x, (float)0.0);
     param_2->field_c = param_2->field_c | 0x40;
     param_1->flags = param_1->flags | 0x2000;
-    if ((((unsigned char)param_1->flags >> 3 & 1) == 0) && (param_1->callback != 2)) {
+    unsigned char b = (unsigned char)param_1->flags >> 3;
+    if (!(b & 1) && (param_1->callback != 2)) {
         param_1->SetDeleteCallback(Func_639f60, param_2);
         return;
     }
@@ -536,10 +551,10 @@ void CTaskSimpleRunTimedAnim::BlendInAnim(CPed* ped) {
 // 0x63a4e0
 void CTaskSimpleRunAnimLoopedMiddle::BlendInAnim(CPed* ped) {
     CAnimBlendAssociation* a;
-    if (anim_hierarchy == 0)
-        a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, anim_id, blend_delta);
+    if (anim_hierarchy)
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, (CAnimBlendHierarchy*)anim_hierarchy, field_18, blend_delta);
     else
-        a = CAnimManager::BlendAnimation(ped->m_rwObject, (CAnimBlendHierarchy*)anim_hierarchy,field_18, blend_delta);
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, anim_id, blend_delta);
     m_pAnim = a;
     a->SetFinishCallback(Func_639f60, this);
 }
@@ -588,9 +603,8 @@ bool CTaskSimpleRunAnimLoopedMiddle::ProcessPed(CPed* p) {
         return true;
     if (!m_pAnim || GetAssociation(ped->m_rwObject, anim_id == 0)) {
         BlendInAnim(ped);
-        CAnimBlendAssociation* a = m_pAnim;
-        field_54 = field_4c * a->hier->totalTime;
-        field_58 = field_50 * a->hier->totalTime;
+        field_54 = m_pAnim->hier->totalTime * field_4c;
+        field_58 = m_pAnim->hier->totalTime * field_50;
         field_60.start = gTimeMs;
         field_60.length = field_5c;
         field_60.set = true;
@@ -645,7 +659,7 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
 // 0x63af90
 CTask* CTaskSimpleRunTimedAnim::Clone() {
     return new CTaskSimpleRunTimedAnim(this->m_animGrpId, this->m_animId, this->m_blendDelta, this->m_unused1,
-                                       this->m_durationMs, (field_c & 4) >> 2);
+                                       this->m_durationMs, ANIM_FLAGS(this).b2);
 }
 
 // 0x63b020
@@ -653,8 +667,8 @@ CTask* CTaskSimpleRunAnimLoopedMiddle::Clone() {
     if (this->anim_hierarchy)
         return new CTaskSimpleRunAnimLoopedMiddle(anim_name, block_name, this->field_18,
                                                   this->blend_delta, this->field_4c, this->field_50,
-                                                  this->field_5c, (field_c & 4) >> 2);
+                                                  this->field_5c, ANIM_FLAGS(this).b2);
     return new CTaskSimpleRunAnimLoopedMiddle(this->field_10, this->anim_id, this->blend_delta,
                                               this->field_4c, this->field_50, this->field_5c,
-                                              (field_c & 4) >> 2);
+                                              ANIM_FLAGS(this).b2);
 }

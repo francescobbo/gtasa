@@ -354,18 +354,18 @@ invalid_x:
 valid_x:
     if (y < 0 || y > 11 || outside)
         return;
-    const int id = gRadarTxds_c365f8[x + y * 12];
+    const int id = gRadarTxds_c365f8[y * 12 + x];
     if (id != -1)
         RequestModel_408b00(id + 20000, 10);
 }
 
 // 0x5a1e70
 void Func_5a1e70(int x, int y) {
-    if ((unsigned)x > 11 || (unsigned)y > 11)
-        return;
-    const int id = gRadarTxds_c365f8[x + y * 12];
-    if (id != -1)
-        RemoveModel_408cd0(id + 20000);
+    if (x >= 0 && x < 12 && y >= 0 && y < 12) {
+        int id = ((int(*)[12])gRadarTxds_c365f8)[y][x];
+        if (id != -1)
+            RemoveModel_408cd0(id + 20000);
+    }
 }
 
 // radar textures: the 3x3 sections around (x, y) requested, the others removed
@@ -606,13 +606,12 @@ void Func_5a5520(int handle) {
     int i = GetActualBlipArrayIndex(handle);
     if (i == -1 || i < 0 || i >= 175)
         return;
-    tRadarTrace* b = &gBlips_c36858[i];
-    b->m_fSphereRadius = 1.0f;
-    b->m_type &= 0xc0;
-    b->m_nBlipSize = 1;
-    b->m_entryExit = 0;
-    b->m_nBlipSprite = 0;
-    b->m_flags = 1;
+    gBlips_c36858[i].m_fSphereRadius = 1.0f;
+    gBlips_c36858[i].m_type &= 0xc0;
+    gBlips_c36858[i].m_nBlipSize = 1;
+    gBlips_c36858[i].m_entryExit = 0;
+    gBlips_c36858[i].m_nBlipSprite = 0;
+    gBlips_c36858[i].m_flags = 1;
 }
 
 int g_c36480_5a5; // 0xc36480
@@ -1429,6 +1428,13 @@ void DrawRadarLegendEntry(int x, int y, int sprite) {
     }
 }
 
+static inline void CopyRGBA_5a2c80(CRGBAOutOfLine& dst, const CRGBA& src) {
+    dst.r = src.r;
+    dst.g = src.g;
+    dst.b = src.b;
+    dst.a = src.a;
+}
+
 // 0x5a2c80
 void Func_5a2c80() {
     Func_5a0810();
@@ -1437,10 +1443,11 @@ void Func_5a2c80() {
     for (int i = 0; i < 175; ++i)
         gRadarLegendSprites_5a3[i] = 0;
     gRadarLegendCount_5a3 = 0;
-    for (int i = 0; i < 6; ++i) {
-        const CRGBA blank(0, 0, 0, 0);
-        memcpy(&gBlipLegendColours[i], &blank, sizeof(blank));
-    }
+    CRGBAOutOfLine* p = gBlipLegendColours;
+    int n = 6;
+    do {
+        CopyRGBA_5a2c80(*p++, CRGBA(0, 0, 0, 0));
+    } while (--n);
 }
 
 // map page: a legend entry (the sprite id, or for blip markers the negative id: -4 / -3 vehicle or ped
@@ -2219,28 +2226,24 @@ unsigned int Func_5a20c0(float* param_1, float* param_2, float* param_3) {
 
 // 0x59f900
 unsigned int Func_59f900(unsigned int param_1) {
-    unsigned short uVar1;
-
     if (gBlips_c36858[param_1].m_nCounter < 0xfffe) {
-        uVar1 = gBlips_c36858[param_1].m_nCounter + 1;
+        gBlips_c36858[param_1].m_nCounter++;
     } else {
-        uVar1 = 1;
+        gBlips_c36858[param_1].m_nCounter = 1;
     }
-    gBlips_c36858[param_1].m_nCounter = uVar1;
-    return (unsigned int)uVar1 << 0x10 | param_1;
+    return ((unsigned int)gBlips_c36858[param_1].m_nCounter << 16) | param_1;
 }
 
 // 0x5a5280
 void Func_5a5280(unsigned int param_1) {
-    if (param_1 < 0xaf) {
+    if (param_1 <= 0xae) {
         gBlips_c36858[param_1].m_fSphereRadius = 1.0f;
         gBlips_c36858[param_1].m_nBlipSize = 1;
-        gBlips_c36858[param_1].m_type = gBlips_c36858[param_1].m_type & 0xc0;
         gBlips_c36858[param_1].m_entryExit = 0;
+        gBlips_c36858[param_1].m_type &= 0xc0;
         gBlips_c36858[param_1].m_nBlipSprite = 0;
         gBlips_c36858[param_1].m_flags = 1;
     }
-    return;
 }
 
 void Func_48b350(); // 0x48b350
@@ -2275,67 +2278,52 @@ void Func_5a1eb0() {
 // 0x5a0c80
 // Blip record guard (generation at +0x14, in-use bit 2 of +0x25) is inferred from the asm; the caller's meaning is unknown.
 void ChangeBlipColour(unsigned handle, int colour) {
-    if (handle == 0xffffffff) return;
-    unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
-    if (!(gBlips_c36858[i].m_flags & 2)) return;
-    gBlips_c36858[i].m_nColour = colour;
+    int i = GetActualBlipArrayIndex(handle);
+    if (i != -1)
+        gBlips_c36858[i].m_nColour = colour;
 }
 
 // 0x5a0e40
 void Func_5a0e40(unsigned handle, int on) {
-    if (handle == 0xffffffff) return;
-    unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
-    if (!(gBlips_c36858[i].m_flags & 2)) return;
-    if (on == 1) gBlips_c36858[i].m_flags &= ~1;
-    else gBlips_c36858[i].m_flags |= 1;
+    int i = GetActualBlipArrayIndex(handle);
+    if (i != -1) {
+        if (on == 1) gBlips_c36858[i].m_flags &= ~1;
+        else gBlips_c36858[i].m_flags |= 1;
+    }
 }
 
 // 0x5a0f90
 void Func_5a0f90(unsigned handle, char v) {
-    if (handle == 0xffffffff) return;
-    unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
-    if (!(gBlips_c36858[i].m_flags & 2)) return;
-    unsigned char f = gBlips_c36858[i].m_flags;
-    f ^= (((unsigned char)(v << 4)) ^ f) & 0x10;
-    gBlips_c36858[i].m_flags = f;
+    int i = GetActualBlipArrayIndex(handle);
+    if (i != -1)
+        gBlips_c36858[i].m_flags ^= (unsigned char)((v << 4) ^ gBlips_c36858[i].m_flags) & 0x10;
 }
 
 // 0x5a0fe0
 // Blip flag bit 5 (+0x25) is toggled to the low bit of the argument; owner of the flag is unknown.
 void Func_5a0fe0(unsigned handle, char v) {
-    if (handle == 0xffffffff) return;
-    unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
-    if (!(gBlips_c36858[i].m_flags & 2)) return;
-    gBlips_c36858[i].m_flags ^= (unsigned char)((v << 5) ^ gBlips_c36858[i].m_flags) & 0x20;
+    int i = GetActualBlipArrayIndex(handle);
+    if (i != -1)
+        gBlips_c36858[i].m_flags ^= (unsigned char)((v << 5) ^ gBlips_c36858[i].m_flags) & 0x20;
 }
 
 // 0x5a1030
 // Two-bit field at +0x25 (bits 6-7) set from the argument when it is 0..2 and the record's type field (+0x26, bits 2-5) is 4.
 void SetCoordBlipAppearance(unsigned handle, char v) {
-    if (handle == 0xffffffff) return;
-    unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
-    if (!(gBlips_c36858[i].m_flags & 2)) return;
-    if ((gBlips_c36858[i].m_type & 0x3c) != 0x10) return;
-    unsigned char c = (unsigned char)v;
-    if (c > 2) return;
-    gBlips_c36858[i].m_flags = (gBlips_c36858[i].m_flags & 0x3f) | (unsigned char)(c << 6);
+    int i = GetActualBlipArrayIndex(handle);
+    if (i != -1 && ((gBlips_c36858[i].m_type >> 2) & 0xf) == 4) {
+        unsigned char c = (unsigned char)v;
+        if (c <= 2)
+            gBlips_c36858[i].m_flags = (gBlips_c36858[i].m_flags & 0x3f) | (unsigned char)(c << 6);
+    }
 }
 
 // 0x5a10f0
 // Same guard as the neighbours; stores a 32-bit value at +0x20 of the record.
 void SetBlipEntryExit(int handle, CEntryExit* value) { // name from gta-reversed (CRadar::SetBlipEntryExit: m_pEntryExit at +0x20)
-    unsigned h = (unsigned)handle;
-    if (h == 0xffffffff) return;
-    unsigned i = h & 0xffff;
-    if ((short)(h >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
-    if (!(gBlips_c36858[i].m_flags & 2)) return;
-    if (i == 0xffffffff) return;
-    gBlips_c36858[i].m_entryExit = value;
+    int i = GetActualBlipArrayIndex(handle);
+    if (i != -1)
+        gBlips_c36858[i].m_entryExit = value;
 }
 
 // 0x5a2c00

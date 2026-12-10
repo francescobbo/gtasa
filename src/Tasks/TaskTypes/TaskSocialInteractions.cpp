@@ -1666,10 +1666,10 @@ CTask* CTaskComplexGangJoinRespond::ControlSubTask(CPed* p_param_2) {
         pfVar5 = &param_2->m_placement.x;
     }
     pvVar2 = FindPlayerPed((-1));
-    if (pvVar2->m_matrix == 0) {
-        pfVar3 = &pvVar2->m_placement.x;
-    } else {
+    if (pvVar2->m_matrix) {
         pfVar3 = &pvVar2->m_matrix->pos.x;
+    } else {
+        pfVar3 = &pvVar2->m_placement.x;
     }
     local_10.x = *pfVar3 - *pfVar5;
     local_10.y = pfVar3[1] - pfVar5[1];

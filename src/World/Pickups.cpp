@@ -334,11 +334,16 @@ void CPickup::Remove() {
 // within 100 units (2d) of the camera
 // 0x459b80
 bool CPickup::IsVisible() {
-    float px = m_vecPos.x * 0.125f, py = m_vecPos.y * 0.125f;
+    CVector p;
+    p.x = m_vecPos.x * 0.125f;
+    p.y = m_vecPos.y * 0.125f;
     CMatrixLink* m = gCamera.m_matrix;
     float* c = m ? &m->pos.x : &gCamera.m_placement.x;
-    float dx = c[0] - px, dy = c[1] - py;
-    return sqrtf(dx * dx + dy * dy) < 100.0;
+    CVector d;
+    d.x = c[0] - p.x;
+    d.y = c[1] - p.y;
+    float y = d.y;
+    return sqrtf(d.x * d.x + y * y) < 100.0;
 }
 
 extern unsigned char gClockHours;              // 0xbfd4c7
@@ -1314,9 +1319,9 @@ void Func_45e7f0() {
 void Func_45e900(int slot, CVector pos) {
     float best = 999999.875f;
     int size = gPlaybackBufferSize[slot];
+    int off = 0;
     if (size > 0) {
         CVehicleStateEachFrame* frame = gPlaybackBuffer[slot];
-        int off = 0;
         do {
             CVector p;
             p.x = frame->pos.x;
@@ -1731,33 +1736,21 @@ bool TestLineSphere(const float* line, const float* sphere); // 0x415ae0
 
 // 0x458f90
 void ModifyStringLabelForControlSetting(char* param_1) {
-    char cVar1;
-    char* pcVar2;
-    ptrdiff_t iVar3;
-    CPad* pvVar4;
-
-    pcVar2 = param_1;
-    char* pcVar5 = pcVar2 + 1;
-    do {
-        cVar1 = *pcVar2;
-        pcVar2 = pcVar2 + 1;
-    } while (cVar1 != '\0');
-    iVar3 = pcVar2 - pcVar5;
-    if ((2 < iVar3) && (param_1[iVar3 + -2] == '_')) {
-        pvVar4 = CPad::GetPad(0);
+    int iVar3 = (int)strlen(param_1);
+    if ((2 < iVar3) && (param_1[iVar3 - 2] == '_')) {
+        CPad* pvVar4 = CPad::GetPad(0);
         switch (pvVar4->Mode) {
             case 0:
             case 1:
-                param_1[iVar3 + -1] = 'L';
+                param_1[iVar3 - 1] = 'L';
                 return;
             case 2:
-                param_1[iVar3 + -1] = 'T';
+                param_1[iVar3 - 1] = 'T';
                 return;
             case 3:
-                param_1[iVar3 + -1] = 'C';
+                param_1[iVar3 - 1] = 'C';
         }
     }
-    return;
 }
 
 // 0x45ba10
@@ -1770,7 +1763,7 @@ void CPickups::GenerateNewOne_WeaponType(CVector pos, int weaponType, unsigned c
 void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
     bool bVar2;
     CVector* puVar3;
-    float vec[5]; // only 4 are used; the 5th reproduces the original's 0x34 frame (layout, not behaviour)
+    struct { CVector pos; float r; int pad; } sphere; // pad reproduces the original's 0x34 frame
     CColLine line(param_2, param_3);
     if (m_pObject != 0) {
         if (m_pObject->m_matrix != 0) {
@@ -1778,11 +1771,9 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
         } else {
             puVar3 = m_pObject->m_placement.GetPos();
         }
-        vec[0] = puVar3->x;
-        vec[1] = puVar3->y;
-        vec[2] = puVar3->z;
-        vec[3] = 4.0f;
-        bVar2 = TestLineSphere(&line.start.x, vec);
+        sphere.pos = *puVar3;
+        sphere.r = 4.0f;
+        bVar2 = TestLineSphere(&line.start.x, &sphere.pos.x);
         if (bVar2) {
             if (m_pObject->m_matrix != 0) {
                 puVar3 = &m_pObject->m_matrix->pos;
@@ -1985,9 +1976,8 @@ void CPickups::PickedUpOyster() {
         gPlayerInfos[0].m_nMoney += 100000;
         return;
     }
-    int totI = (int)Func_56f540(0xf4);
-    int curI = (int)Func_56f540(0xf3);
-    ShowGarageMessage_44aa80("OY_ONE", (unsigned short)curI, 5000, (unsigned short)totI);
+    ShowGarageMessage_44aa80("OY_ONE", (unsigned short)(int)Func_56f540(0xf3), 5000,
+                             (unsigned short)(int)Func_56f540(0xf4));
 }
 
 // 0x4597a0
@@ -2004,9 +1994,8 @@ void CPickups::PickedUpHorseShoe() {
         gPlayerInfos[0].m_nMoney += 100000;
         return;
     }
-    int totI = (int)Func_56f540(0xf2);
-    int curI = (int)Func_56f540(0xf1);
-    ShowGarageMessage_44aa80("HO_ONE", (unsigned short)curI, 5000, (unsigned short)totI);
+    ShowGarageMessage_44aa80("HO_ONE", (unsigned short)(int)Func_56f540(0xf1), 5000,
+                             (unsigned short)(int)Func_56f540(0xf2));
 }
 
 // 0x459890
@@ -2089,7 +2078,7 @@ void CPickups::DoCollectableEffects(CEntity* entity) {
         RegisterCorona((uintptr_t)entity, 0, c, c, c, 255, &pos, 0.6f, 40.0f, 9,
                        0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
     }
-    float angle = (float)((gTimeMs & 0xfff) * 0.0015283203683793545);
+    float angle = (float)((float)(gTimeMs & 0xfff) * 0.0015283203683793545);
     float co = cosf(angle);
     float si = sinf(angle);
     PlaceableMatrix_458(entity)->right.x = co;
@@ -2120,7 +2109,7 @@ void CPickups::DoMineEffects(CEntity* entity) {
         RegisterCorona((uintptr_t)entity, 0, c, 0, 0, 255, &pos, 0.6f, 40.0f, 9,
                        0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
     }
-    float angle = (float)((gTimeMs & 0xfff) * 0.0015283203683793545);
+    float angle = (float)((float)(gTimeMs & 0x3ff) * 0.006113281473517418);
     float co = cosf(angle);
     float si = sinf(angle);
     PlaceableMatrix_458(entity)->right.x = co;

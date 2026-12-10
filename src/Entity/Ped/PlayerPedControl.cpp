@@ -519,7 +519,7 @@ void CPlayerPed::RenderAimedAtPedMarker() {
 // move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
 // Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
 float Func_76de70(CEntity* a, CEntity* b);  // 0x76de70
-int Func_4a3410(CEntity* e);                     // 0x4a3410 the glass's alpha
+unsigned char Func_4a3410(CEntity* e);                     // 0x4a3410 the glass's alpha
 bool IsGlassBreakable(CEntity* e);                        // 0x4a3130
 
 // 0x628f80
