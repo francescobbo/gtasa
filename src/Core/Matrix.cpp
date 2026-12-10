@@ -884,6 +884,17 @@ void CMatrix::Func_5b22d0(float* param_2) {
 
 // 0x5b1c60
 void CCompressedMatrix::Decompress(CMatrix* m) {
+#ifdef GTA_PORT
+    m->right.x = (float)(int)right[0] / 127.0;
+    m->right.y = (float)(int)right[1] / 127.0;
+    m->right.z = (float)(int)right[2] / 127.0;
+    m->up.x = (float)(int)up[0] / 127.0;
+    m->up.y = (float)(int)up[1] / 127.0;
+    m->up.z = (float)(int)up[2] / 127.0;
+    m->at = CrossProduct(m->right, m->up);
+    m->pos = pos;
+    m->Reorthogonalise();
+#else
     float* param_2 = &m->right.x;
     float* pfVar2;
     unsigned char local_20[12];
@@ -911,6 +922,7 @@ void CCompressedMatrix::Decompress(CMatrix* m) {
     param_2[0xe] = pos.z;
     ((CMatrix*)param_2)->Reorthogonalise();
     return;
+#endif
 }
 
 // Separate retail leaf entries return incoming ECX without accessing storage.
