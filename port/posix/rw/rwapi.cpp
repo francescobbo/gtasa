@@ -1049,7 +1049,13 @@ void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* c) {
     }
     if (cosom > 1.0f) cosom = 1.0f;
     c->omega = acosf(cosom);
-    c->nearlyZeroOm = c->omega < 0.001f;
+    c->nearlyZeroOm = cosom >= 0.99999f;  // 0x820a30: the original's threshold (0x8b1f28)
+    if (!c->nearlyZeroOm) {  // both quaternions are scaled by 1 / sin(omega): the slerp (0x634b20 and the like) only
+                             // weights them by sin(omega * t)
+        float inv = 1.0f / sinf(c->omega);
+        c->from.x *= inv; c->from.y *= inv; c->from.z *= inv; c->from.w *= inv;
+        c->to.x *= inv; c->to.y *= inv; c->to.z *= inv; c->to.w *= inv;
+    }
 }
 RwV3d* RtQuatTransformVectors(RwV3d* out, const RwV3d* in, const RwInt32 n, const RtQuat* q) {
     // v' = v + 2w (u x v) + 2 u x (u x v), u the imaginary part
