@@ -16,6 +16,13 @@ public:
 
 extern unsigned gTimeMs; // 0xc0fd74 game time in ms
 extern unsigned gFrameCounter; // 0xc0fd40
+#ifdef GTA_PORT
+// Visual flashes (the HUD items, the wanted stars, the timers) count frames: gFrameCounter & 8. At 30 fps that is a
+// fixed time; the port runs at the display's rate, so they count the frames of a 30 fps game instead.
+#define gFlashFrame ((unsigned)((unsigned long long)gTimeMs * 30 / 1000))
+#else
+#define gFlashFrame gFrameCounter
+#endif
 extern unsigned gPrevTimeInMs; // 0xc0fd6c game time of the previous frame
 extern unsigned gTime2; // 0xc0fd78
 extern unsigned char gClockDayOfWeek; // 0xbfd4c3

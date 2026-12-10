@@ -484,6 +484,9 @@ void Func_54eaf0() {
 
 unsigned gLastFrameTime; // 0xbfff48 last frame time
 unsigned gMinFrameTime = 10; // 0x93fd78 minimum frame time
+#ifdef GTA_PORT
+int PortFrameRate(); // port/posix/game/debugstart.cpp
+#endif
 extern int gNumPointLights;           // 0xcda008
 void Func_54bc50();                   // 0x54bc50
 void Func_6372f0(CVector2D* v);          // 0x6372f0
@@ -509,7 +512,15 @@ void Func_54e5d0();                       // 0x54e5d0
 void Func_54ecc0(void* arg) {
     TimerRead();
     TimerFreq();
+#ifdef GTA_PORT
+    // the original's 10 ms minimum caps the game at 100 fps: follow the port's frame rate when it is higher
+    unsigned minFrameTime = 1000 / PortFrameRate();
+    if (minFrameTime > gMinFrameTime)
+        minFrameTime = gMinFrameTime;
+    while (TimerRead() / TimerFreq() - gLastFrameTime < minFrameTime);
+#else
     while (TimerRead() / TimerFreq() - gLastFrameTime < gMinFrameTime);
+#endif
     gLastFrameTime = TimerRead() / TimerFreq();
     StreamingEnableTimer();
 #ifdef GTA_PORT

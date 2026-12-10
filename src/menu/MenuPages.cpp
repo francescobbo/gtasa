@@ -769,7 +769,7 @@ void Func_595890();
 
 // 0x5966f0
 void Func_5966f0() {
-    if (g_9e22a4 == 1 || g_9e22a4 == 2 || gMenu.field_24 == 2 || (gFlashItem == 8 && !(gFrameCounter & 8)))
+    if (g_9e22a4 == 1 || g_9e22a4 == 2 || gMenu.field_24 == 2 || (gFlashItem == 8 && !(gFlashFrame & 8)))
         return;
     RwRenderStateSet(9, 2);
     RwRenderStateSet(7, 1);
@@ -1102,7 +1102,7 @@ void Func_597560() {
         }
         CRGBA c;
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
-        if ((gFrameCounter & 4) || !gW_c354b8) {
+        if ((gFlashFrame & 4) || !gW_c354b8) {
             GxtStrcpy(t->m_Clock.m_szDisplayedText, (char*)buf);
             PrintString((float)(SW - SW / 640.0 * 32.0), timerY, (const char*)buf);
             if (t->m_Clock.m_szDescriptionTextKey[0])
@@ -1127,7 +1127,7 @@ void Func_597560() {
             if (gTimerFlash_c354bc[i] > 50)
                 gTimerFlash_c354bc[i] = 0;
         }
-        if (!(gFrameCounter & 4) && gTimerFlash_c354bc[i])
+        if (!(gFlashFrame & 4) && gTimerFlash_c354bc[i])
             continue;
         CRGBA col;
         FontSetColor(*gHudColours.GetRGBA(&col, c->m_nColourId));
@@ -1781,7 +1781,7 @@ void Func_59a0f0() {
         Font_736db0(CRGBA(0, 0, 0, a));
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
-            if (gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFrameCounter & 4)) {
+            if (gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFlashFrame & 4)) {
                 CRGBA c;
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
@@ -1790,7 +1790,7 @@ void Func_59a0f0() {
                     y = (float)(y - hh * 12.0);
                 PrintString(x, y, (const char*)buf);
             }
-        } else if (i < chaos && (gFrameCounter & 4)) {
+        } else if (i < chaos && (gFlashFrame & 4)) {
             FontSetColor(CRGBA((unsigned char)(int)(gChaosColour_c36354[0] * 0.800000011920929),
                                       (unsigned char)(int)(gChaosColour_c36354[1] * 0.800000011920929),
                                       (unsigned char)(int)(gChaosColour_c36354[2] * 0.800000011920929), a));
