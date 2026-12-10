@@ -313,6 +313,11 @@ RwBool RwEngineOpen(RwEngineOpenParams* params) {
 }
 static void PortModeSize(int* w, int* h);  // the video modes, below
 RwBool RwEngineStart() {
+#ifdef RW_GL3
+    // Antialiasing is fixed at start: the window's GL context is multisampled (GTA_MSAA=2/4/8). The game's own menu
+    // setting (RwD3D9ChangeMultiSamplingLevels) does not change it: that needs a multisampled back buffer the port resolves.
+    if (const char* msaa = getenv("GTA_MSAA")) rw::Engine::setMultiSamplingLevels((uint32_t)atoi(msaa));
+#endif
     if (!rw::Engine::start()) return 0;
     // the TXDs hold D3D9 rasters: a native read gives the running driver's raster in RW (librw: GTA.md)
     rw::Texture::convertNativeOnRead = rw::platform != rw::PLATFORM_NULL && rw::platform != rw::PLATFORM_D3D9;
