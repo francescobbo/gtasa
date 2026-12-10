@@ -10,6 +10,9 @@
 #include "AnimBlendAssocGroup.h"
 #include "RpAtomic.h"
 #include "rw_api.h"
+#ifdef GTA_PORT
+#include <stdio.h>
+#endif
 
 // ---- static associations and association groups (exe bring-up). Static association (0x14,
 // vtable 0x8a6278): node count +4, anim id +6, group +8, flags +0xa, nodes +0xc (sequence per
@@ -109,6 +112,13 @@ CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(int id) {
     if (!s)
         return 0;
     CAnimBlendHierarchy* hierarchy = s->hier;
+#ifdef GTA_PORT
+    if (hierarchy < gAnimations || hierarchy >= gAnimations + 2500) { // diagnostic: a bad association (crash seen in the drive-by mission)
+        fprintf(stderr, "[port] CopyAnimation: bad hierarchy %p: group %d id %d idOffset %d numAssocs %d assocs %p s %p anim id/group in assoc %d/%d numNodes %d\n",
+                (void*)hierarchy, groupId, id, idOffset, numAssocs, (void*)assocs, (void*)s, s->animId, s->groupId, s->numNodes);
+        fflush(stderr);
+    }
+#endif
     CAnimManager::UncompressAnimation(hierarchy);
     return new CAnimBlendAssociation(*s);
 }

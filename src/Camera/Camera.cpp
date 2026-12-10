@@ -4498,6 +4498,13 @@ LAB_0051ee24:
 
 // 0x5b3220 (CrossProduct, hidden return pointer spelled out: the original's result temp sits in the caller's scratch CVector)
 CVector* CrossProductPtr(CVector* out, const CVector* a, const CVector* b);
+#ifdef GTA_PORT
+// 0x5b3220 under its by-pointer view (the exe build resolves it by address; the port needs a definition)
+CVector* CrossProductPtr(CVector* out, const CVector* a, const CVector* b) {
+    *out = CrossProduct(*a, *b);
+    return out;
+}
+#endif
 
 // 0x51ee50
 unsigned int CCam::Process_WheelCam(CVector*, float, float, float) {
@@ -6623,7 +6630,11 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* pa
     pfVar7[2] = param_1->m_vecCamFixedModeUpOffSet.z + pfVar7[2];
     (&param_1->m_vecUp)->Normalise();
     {
+#ifdef GTA_PORT
+        CVector local_1c = CrossProduct(param_1->m_vecUp, param_1->m_vecFront); // clang: no non-const reference to a temporary (MSVC extension below)
+#else
         CVector& local_1c = CrossProduct(param_1->m_vecUp, param_1->m_vecFront);
+#endif
         local_1c.Normalise();
         param_1->m_vecFront = CrossProduct(local_1c, param_1->m_vecUp);
     }
